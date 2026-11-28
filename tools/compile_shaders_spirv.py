@@ -37,6 +37,10 @@ SHADERS = [
     ('SceneFragment', 'kSceneFragment', 'frag'),
     ('PresentVertex', 'kPresentVertex', 'vert'),
     ('PresentFragment', 'kPresentFragment', 'frag'),
+    ('SatpixieAccumulate', 'kSatpixieAccumulate', 'frag'),
+    ('SatpixieBlurHoriz', 'kSatpixieBlurHoriz', 'frag'),
+    ('SatpixieBlurVert', 'kSatpixieBlurVert', 'frag'),
+    ('SatpixiePicture', 'kSatpixiePicture', 'frag'),
 ]
 
 

@@ -26,8 +26,9 @@
 // - A slot the shader declares always holds a texture: a 1 x 1 stand-in where
 //   Direct3D 11 binds none, and flag 256 says whether the bit-15 plane is
 //   bound (render_d3d11.cpp asks the texture's size).
-// - Not built, and said so at start-up: the SatPixie look (DIV-0043) and
-//   BOF3X_PIXEL_OFFSET.
+// - The SatPixie look (DIV-0043) is satpixie.cpp's four passes with the same
+//   parameter block (satpixie_params.h), its shaders in GLSL here.
+// - Not built, and said so at start-up: BOF3X_PIXEL_OFFSET.
 #ifndef _WIN32
 
 #include "render/render_sdlgpu.h"
@@ -47,6 +48,7 @@
 #include "render/fb_grab.h"
 #include "render/render_common.h"
 #include "render/render_window.h"
+#include "render/satpixie_params.h"
 #include "render/shaders_spirv.h"
 
 namespace render::sdlgpu {
@@ -68,9 +70,19 @@ layout(location = 3) in vec2 in_uv;
 layout(location = 0) out vec4 v_diffuse;
 layout(location = 1) out vec4 v_specular;
 layout(location = 2) out vec2 v_uv;
+// The position is computed by the operations DXVK makes of Direct3D 11's
+// vertex shader, in their order (its SPIR-V dumped and read, 2026-11-28): the
+// two sums, the division, an fma for each of FXC's two mads, the position
+// invariant and nothing marked precise. A corner one unit in the last place
+// away is, on a few edges, a different pixel: written as plain `* 2.0 - 1.0`
+// with `precise`, three pixels of one shot of textureglitch_ab moved on the
+// Radeon, and with `precise` and fma a block of 23.
+invariant gl_Position;
 void main() {
     float w = in_pos.w > 0.0 ? 1.0 / in_pos.w : 1.0;
-    vec2 ndc = vec2((in_pos.x + view_pad.x + 0.5) / target_size.x * 2.0 - 1.0, 1.0 - (in_pos.y + 0.5) / target_size.y * 2.0);
+    float tx = (in_pos.x + view_pad.x + 0.5) / target_size.x;
+    float ty = (in_pos.y + 0.5) / target_size.y;
+    vec2 ndc = vec2(fma(tx, 2.0, -1.0), fma(-ty, 2.0, 1.0));
     gl_Position = vec4(ndc * w, clamp(in_pos.z, 0.0, 1.0) * w, w);
     v_diffuse = in_diffuse.bgra;
     v_specular = in_specular.bgra;
@@ -172,6 +184,203 @@ layout(location = 0) out vec4 o_color;
 void main() { o_color = vec4(texture(tex, v_uv).rgb, 1.0); }
 )";
 
+// The SatPixie look (DIV-0043): satpixie.cpp's four pixel shaders in GLSL,
+// line for line; its vertex shader is kPresentVertex. The block is
+// satpixie_params.h's.
+const char kSatpixieAccumulate[] = R"(#version 450
+layout(set = 2, binding = 0) uniform sampler2D tex0;   // the previous picture's horizontal blur
+layout(set = 2, binding = 1) uniform sampler2D tex1;   // the source
+layout(set = 3, binding = 0) uniform Params {
+    vec2 source_size; vec2 output_size;
+    float frame_count; float acc_modulate; float blur_x; float blur_y;
+    float natural_vision; float gamma; float ghosting_on; float chroma_on;
+    float chroma_strength; float vignette_on; float vignette_aspect; float wiggle_toggle;
+    float scanroll; float overscan_crop; float shadow_mask; float pad0;
+};
+layout(location = 0) in vec2 v_uv;
+layout(location = 0) out vec4 o_color;
+void main() {
+    vec4 a = texture(tex0, v_uv) * acc_modulate;
+    vec4 b = texture(tex1, v_uv);
+    o_color = max(a, b * 0.96);
+}
+)";
+
+const char kSatpixieBlurHoriz[] = R"(#version 450
+layout(set = 2, binding = 0) uniform sampler2D tex0;
+layout(set = 3, binding = 0) uniform Params {
+    vec2 source_size; vec2 output_size;
+    float frame_count; float acc_modulate; float blur_x; float blur_y;
+    float natural_vision; float gamma; float ghosting_on; float chroma_on;
+    float chroma_strength; float vignette_on; float vignette_aspect; float wiggle_toggle;
+    float scanroll; float overscan_crop; float shadow_mask; float pad0;
+};
+layout(location = 0) in vec2 v_uv;
+layout(location = 0) out vec4 o_color;
+vec4 Blur9(vec2 uv, vec2 blur) {
+    vec4 sum = texture(tex0, uv) * 0.2270270270;
+    sum += texture(tex0, uv - 4.0 * blur) * 0.0162162162;
+    sum += texture(tex0, uv - 3.0 * blur) * 0.0540540541;
+    sum += texture(tex0, uv - 2.0 * blur) * 0.1216216216;
+    sum += texture(tex0, uv - 1.0 * blur) * 0.1945945946;
+    sum += texture(tex0, uv + 1.0 * blur) * 0.1945945946;
+    sum += texture(tex0, uv + 2.0 * blur) * 0.1216216216;
+    sum += texture(tex0, uv + 3.0 * blur) * 0.0540540541;
+    sum += texture(tex0, uv + 4.0 * blur) * 0.0162162162;
+    return sum;
+}
+void main() { o_color = Blur9(v_uv, vec2(blur_x, 0.0) / source_size); }
+)";
+
+const char kSatpixieBlurVert[] = R"(#version 450
+layout(set = 2, binding = 0) uniform sampler2D tex0;
+layout(set = 3, binding = 0) uniform Params {
+    vec2 source_size; vec2 output_size;
+    float frame_count; float acc_modulate; float blur_x; float blur_y;
+    float natural_vision; float gamma; float ghosting_on; float chroma_on;
+    float chroma_strength; float vignette_on; float vignette_aspect; float wiggle_toggle;
+    float scanroll; float overscan_crop; float shadow_mask; float pad0;
+};
+layout(location = 0) in vec2 v_uv;
+layout(location = 0) out vec4 o_color;
+vec4 Blur9(vec2 uv, vec2 blur) {
+    vec4 sum = texture(tex0, uv) * 0.2270270270;
+    sum += texture(tex0, uv - 4.0 * blur) * 0.0162162162;
+    sum += texture(tex0, uv - 3.0 * blur) * 0.0540540541;
+    sum += texture(tex0, uv - 2.0 * blur) * 0.1216216216;
+    sum += texture(tex0, uv - 1.0 * blur) * 0.1945945946;
+    sum += texture(tex0, uv + 1.0 * blur) * 0.1945945946;
+    sum += texture(tex0, uv + 2.0 * blur) * 0.1216216216;
+    sum += texture(tex0, uv + 3.0 * blur) * 0.0540540541;
+    sum += texture(tex0, uv + 4.0 * blur) * 0.0162162162;
+    return sum;
+}
+void main() { o_color = Blur9(v_uv, vec2(0.0, blur_y) / source_size); }
+)";
+
+const char kSatpixiePicture[] = R"(#version 450
+layout(set = 2, binding = 0) uniform sampler2D tex0;   // the second blur: the preset's main colour source
+layout(set = 3, binding = 0) uniform Params {
+    vec2 source_size; vec2 output_size;
+    float frame_count; float acc_modulate; float blur_x; float blur_y;
+    float natural_vision; float gamma; float ghosting_on; float chroma_on;
+    float chroma_strength; float vignette_on; float vignette_aspect; float wiggle_toggle;
+    float scanroll; float overscan_crop; float shadow_mask; float pad0;
+};
+layout(location = 0) in vec2 v_uv;
+layout(location = 0) out vec4 o_color;
+// HLSL's fmod: the remainder with the sign of x.
+float Fmod(float x, float y) { return x - y * trunc(x / y); }
+vec3 tsample(vec2 tc) {
+    if (overscan_crop > 0.5) tc = tc * vec2(1.025, 0.92) + vec2(-0.0125, 0.04);
+    vec3 s = pow(abs(texture(tex0, vec2(tc.x, 1.0 - tc.y)).rgb), vec3(2.2));
+    return s * 1.25;
+}
+vec3 filmic(vec3 c) {
+    vec3 x = max(vec3(0.0), c - 0.004);
+    return (x * (6.2 * x + 0.5)) / (x * (6.2 * x + 1.7) + 0.06);
+}
+float rand(vec2 co) { return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453); }
+void main() {
+    vec2 resolution = output_size;
+    float time = Fmod(frame_count, 849.0) * 36.0;
+    vec2 uv = v_uv;
+    uv.y = 1.0 - uv.y;
+    vec2 scuv = uv;
+    vec3 col;
+    float x = wiggle_toggle * sin(0.1 * time + uv.y * 13.0) * sin(0.23 * time + uv.y * 19.0) *
+              sin(0.3 + 0.11 * time + uv.y * 23.0) * 0.0012;
+    float o = sin(uv.y * 1.5) / resolution.x;
+    x += o * 0.25;
+    time = Fmod(frame_count, 640.0);
+    if (chroma_on > 0.5) {
+        float strength = chroma_strength * 0.0015;
+        col.r = tsample(vec2(x + scuv.x + strength, scuv.y + strength * 0.7)).x + 0.02;
+        col.g = tsample(vec2(x + scuv.x, scuv.y)).y + 0.02;
+        col.b = tsample(vec2(x + scuv.x - strength, scuv.y - strength * 0.7)).z + 0.02;
+    } else {
+        col = tsample(vec2(x + scuv.x, scuv.y)) + 0.02;
+    }
+    float lum = clamp(col.r * 0.299 + col.g * 0.587 + col.b * 0.114, 0.0, 1.0);
+    lum = pow(1.0 - pow(lum, 2.0), 1.0);
+    lum = (1.0 - lum) * 0.85 + 0.15;
+    float ghs = 0.15;
+    if (ghosting_on > 0.5) {
+        float ghost_chroma = chroma_on > 0.5 ? chroma_strength * 0.001 : 0.0;
+        vec3 r = tsample(vec2(x - 0.014 + ghost_chroma, -0.027 + ghost_chroma * 0.7) * 0.85 +
+                         0.007 * vec2(0.35 * sin(1.0 / 7.0 + 15.0 * uv.y + 0.9 * time),
+                                      0.35 * sin(2.0 / 7.0 + 10.0 * uv.y + 1.37 * time)) +
+                         vec2(scuv.x + 0.001, scuv.y + 0.001)) * vec3(0.5, 0.25, 0.25);
+        vec3 g = tsample(vec2(x - 0.019, -0.020) * 0.85 +
+                         0.007 * vec2(0.35 * cos(1.0 / 9.0 + 15.0 * uv.y + 0.5 * time),
+                                      0.35 * sin(2.0 / 9.0 + 10.0 * uv.y + 1.50 * time)) +
+                         vec2(scuv.x + 0.000, scuv.y - 0.002)) * vec3(0.25, 0.5, 0.25);
+        vec3 b = tsample(vec2(x - 0.017 - ghost_chroma, -0.003 - ghost_chroma * 0.7) * 0.85 +
+                         0.007 * vec2(0.35 * sin(2.0 / 3.0 + 15.0 * uv.y + 0.7 * time),
+                                      0.35 * cos(2.0 / 3.0 + 10.0 * uv.y + 1.63 * time)) +
+                         vec2(scuv.x - 0.002, scuv.y + 0.000)) * vec3(0.25, 0.25, 0.5);
+        col += (ghs * (1.0 - 0.299)) * pow(clamp(3.0 * r, 0.0, 1.0), vec3(2.0)) * lum;
+        col += (ghs * (1.0 - 0.587)) * pow(clamp(3.0 * g, 0.0, 1.0), vec3(2.0)) * lum;
+        col += (ghs * (1.0 - 0.114)) * pow(clamp(3.0 * b, 0.0, 1.0), vec3(2.0)) * lum;
+    }
+    if (natural_vision > 0.5) col = pow(col, vec3(gamma / 2.2));
+    else col *= vec3(0.95, 1.05, 0.95);
+    col = clamp(col * 1.3 + 0.75 * col * col + 1.25 * col * col * col * col * col, 0.0, 10.0);
+    if (vignette_on > 0.5) {
+        float vignette = 1.0;
+        vec2 vuv = scuv;
+        if (vignette_aspect > 0.5) {
+            float aspect = resolution.x / resolution.y;
+            float targetAspect = 4.0 / 2.99;
+            float scale = aspect / targetAspect;
+            float border = (1.0 - (1.0 / scale)) * 0.5;
+            if (vuv.x > border && vuv.x < (1.0 - border)) {
+                float vx = (vuv.x - border) / (1.0 - 2.0 * border);
+                float vy = vuv.y;
+                float vig = 16.0 * vx * vy * (1.0 - vx) * (1.0 - vy);
+                vignette = 1.3 * pow(0.1 + vig, 0.5);
+            }
+        } else {
+            float vig = 16.0 * vuv.x * vuv.y * (1.0 - vuv.x) * (1.0 - vuv.y);
+            vignette = 1.3 * pow(0.1 + vig, 0.5);
+        }
+        col *= vignette;
+    }
+    // The roll: satpixie.cpp says why a picture half a frame on takes half of
+    // the preset's shortfall of a turn and not half of 6 radians.
+    float whole = floor(time);
+    float roll = 6.0 * (whole * scanroll) + (6.0 - 6.28318530718) * ((time - whole) * scanroll);
+    time *= scanroll;
+    float scans = clamp(0.35 + 0.18 * sin(roll - scuv.y * resolution.y * 1.5), 0.0, 1.0);
+    float s = pow(scans, 0.9);
+    col = col * s;
+    if (shadow_mask > 0.5) {
+        float maskU = v_uv.x;
+        float warpedPx = maskU * resolution.x;
+        float stripeWidth = 3.0;
+        float idx = warpedPx / stripeWidth;
+        float center = fract(idx) - 0.5;
+        float aa = fwidth(idx);
+        float maskLine = clamp(1.0 - abs(center) / aa, 0.0, 1.0);
+        if (shadow_mask < 1.5) {
+            col *= mix(1.1, 0.8, maskLine);
+        } else {
+            float stripePhase = fract(idx);
+            vec3 phaseOffsets = vec3(0.0, 1.0 / 3.0, 2.0 / 3.0);
+            vec3 rawDistance = abs(stripePhase - phaseOffsets);
+            vec3 circDistance = min(rawDistance, 1.0 - rawDistance);
+            vec3 maskLineRGB = clamp(1.0 - circDistance / aa, 0.0, 1.0);
+            col *= mix(vec3(0.75), vec3(1.5), maskLineRGB);
+        }
+    }
+    col = filmic(col);
+    vec2 seed = scuv * resolution;
+    col -= 0.015 * pow(vec3(rand(seed + time), rand(seed + time * 2.0), rand(seed + time * 3.0)), vec3(1.5));
+    col *= (1.0 - 0.004 * (sin(50.0 * time + uv.y * 2.0) * 0.5 + 0.5));
+    o_color = vec4(col, 1.0);
+}
+)";
+
 // kSceneFragment's DrawConstants (std140: four words, then four vec4).
 struct DrawConstants {
     U flags, ref, func, pad;
@@ -212,6 +421,18 @@ bool g_stp_view;               // BOF3X_STPVIEW, diagnostic: draw bit-15 texels 
 Look g_look = Look::kClean;
 double g_picture_time;         // as render_d3d11.cpp's: the looks' clock, in game frames
 bool g_last_in_between;
+
+// The SatPixie look (DIV-0043), as satpixie.cpp holds it: the picture
+// accumulated, this picture's and the last picture's horizontal blur (the
+// accumulate pass feeds on the last), the second blur; a pipeline a pass.
+enum { kSatAccum, kSatBlur1A, kSatBlur1B, kSatBlur2, kSatTextures };
+SDL_GPUTexture* g_sat_tex[kSatTextures];
+SDL_GPUGraphicsPipeline* g_sat_accumulate;
+SDL_GPUGraphicsPipeline* g_sat_blur_h;
+SDL_GPUGraphicsPipeline* g_sat_blur_v;
+SDL_GPUGraphicsPipeline* g_sat_picture;
+unsigned g_sat_flip;   // which of the two horizontal blurs is this picture's
+U g_sat_w, g_sat_h;
 
 // A scene pipeline: one for each topology and blend a frame has asked for.
 // `mode` 0 no blend; 1 the D3DBLEND pair src / dst; 2 the draw by texel's
@@ -604,27 +825,58 @@ void Grab(const Command& c) {
     SDL_EndGPUCopyPass(copy);
 }
 
-// True when triangles a and b (three vertices each) cover a common area. Two
-// that only touch - a shared edge, a shared corner - do not: no line through
-// the plane has both wholly on one side otherwise. A triangle of no area
-// covers nothing.
+// False only when triangles a and b (three vertices each) cannot cover a
+// common pixel, so that the order of their draws does not show:
+//   - one has no area;
+//   - they share an edge - two corners at the same position - and lie on
+//     opposite sides of it: the rasteriser gives each pixel of a shared edge
+//     to one of the two (the two halves of a quad, two quads of a grid);
+//   - a line through the plane keeps them kMargin of a pixel apart.
+// Two that only touch, or whose edges lie along each other with corners at
+// different places, count as overlapping: the rasteriser snaps corners to a
+// grid of its own, and such a pair can share a row of pixels (measured
+// 2026-11-28, five pixels on a tree's edge in textureglitch_ab, on the Radeon
+// alone).
 bool Overlap(const Vertex* a, const Vertex* b) {
+    constexpr float kMargin = 0.125f;
+    const float area_a = (a[1].x - a[0].x) * (a[2].y - a[0].y) - (a[1].y - a[0].y) * (a[2].x - a[0].x);
+    const float area_b = (b[1].x - b[0].x) * (b[2].y - b[0].y) - (b[1].y - b[0].y) * (b[2].x - b[0].x);
+    if (area_a == 0.0f || area_b == 0.0f) return false;
+    // A shared edge: a's corners i and j are b's corners, and the third corner of each is on its own side.
+    int shared = 0, a_other = 3, b_other = 3, a_first = -1;
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j)
+            if (a[i].x == b[j].x && a[i].y == b[j].y) {
+                ++shared;
+                a_other -= i;
+                b_other -= j;
+                if (a_first < 0) a_first = i;
+            }
+    if (shared == 2) {
+        const Vertex& u = a[a_first];
+        const Vertex& v = a[3 - a_first - a_other];
+        const float side_a = (v.x - u.x) * (a[a_other].y - u.y) - (v.y - u.y) * (a[a_other].x - u.x);
+        const float side_b = (v.x - u.x) * (b[b_other].y - u.y) - (v.y - u.y) * (b[b_other].x - u.x);
+        return !((side_a > 0.0f && side_b < 0.0f) || (side_a < 0.0f && side_b > 0.0f));
+    }
     const Vertex* t[2] = {a, b};
+    const float area[2] = {area_a, area_b};
     for (int which = 0; which < 2; ++which) {
         const Vertex* p = t[which];
         const Vertex* q = t[1 - which];
-        const float area = (p[1].x - p[0].x) * (p[2].y - p[0].y) - (p[1].y - p[0].y) * (p[2].x - p[0].x);
-        if (area == 0.0f) return false;
         for (int e = 0; e < 3; ++e) {
             const Vertex& u = p[e];
             const Vertex& v = p[(e + 1) % 3];
-            // q wholly on the side of edge u-v away from p's third corner, or on the line.
-            bool outside = true;
-            for (int i = 0; i < 3 && outside; ++i) {
-                const float side = (v.x - u.x) * (q[i].y - u.y) - (v.y - u.y) * (q[i].x - u.x);
-                if ((area > 0.0f) ? side > 0.0f : side < 0.0f) outside = false;
+            const float ex = v.x - u.x, ey = v.y - u.y;
+            const float length = SDL_sqrtf(ex * ex + ey * ey);
+            // q wholly beyond edge u-v, on the side away from p's third corner, by the margin.
+            bool apart = true;
+            for (int i = 0; i < 3 && apart; ++i) {
+                const float side = ex * (q[i].y - u.y) - ey * (q[i].x - u.x);
+                const float out = area[which] > 0.0f ? -side : side;   // positive: outside p
+                if (out < kMargin * length) apart = false;
             }
-            if (outside) return false;
+            if (apart) return false;
         }
     }
     return true;
@@ -832,6 +1084,88 @@ void DrawPicture(SDL_GPUTexture* window, SDL_GPUTexture* source, SDL_GPUSampler*
     SDL_EndGPURenderPass(pass);
 }
 
+// --- the SatPixie look (DIV-0043; satpixie.cpp is its Direct3D 11 form) ----------------
+
+// The look's four textures at the target's size, cleared: the first picture
+// accumulates over black.
+void SatpixieMakeSized(U w, U h) {
+    SDL_GPUCommandBuffer* cmd = Made(SDL_AcquireGPUCommandBuffer(g_device), "SDL_AcquireGPUCommandBuffer (SatPixie)");
+    for (int i = 0; i < kSatTextures; ++i) {
+        Release(g_sat_tex[i]);
+        g_sat_tex[i] = MakeTexture(w, h, kFormat, SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET, 1,
+                                   "SDL_CreateGPUTexture (SatPixie)");
+        SDL_GPUColorTargetInfo clear = {};
+        clear.texture = g_sat_tex[i];
+        clear.load_op = SDL_GPU_LOADOP_CLEAR;
+        clear.store_op = SDL_GPU_STOREOP_STORE;
+        SDL_EndGPURenderPass(Made(SDL_BeginGPURenderPass(cmd, &clear, 1, nullptr), "SDL_BeginGPURenderPass (SatPixie)"));
+    }
+    if (!SDL_SubmitGPUCommandBuffer(cmd)) Fail("SDL_SubmitGPUCommandBuffer (SatPixie)");
+    g_sat_w = w;
+    g_sat_h = h;
+    SatpixieKnobs().source_w = static_cast<float>(w);
+    SatpixieKnobs().source_h = static_cast<float>(h);
+}
+
+void SatpixieInit(U w, U h) {
+    SatpixieKnobs();
+    CheckShaderSource("SatPixie accumulate", kSatpixieAccumulate, bof3::shaders_spirv::kSatpixieAccumulateSourceSha256);
+    CheckShaderSource("SatPixie horizontal blur", kSatpixieBlurHoriz, bof3::shaders_spirv::kSatpixieBlurHorizSourceSha256);
+    CheckShaderSource("SatPixie vertical blur", kSatpixieBlurVert, bof3::shaders_spirv::kSatpixieBlurVertSourceSha256);
+    CheckShaderSource("SatPixie picture", kSatpixiePicture, bof3::shaders_spirv::kSatpixiePictureSourceSha256);
+    const SDL_GPUPrimitiveType strip = SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP;
+    g_sat_accumulate = MakePipeline(g_present_vs, MakeShader(bof3::shaders_spirv::kSatpixieAccumulate, SDL_GPU_SHADERSTAGE_FRAGMENT, 2, 1,
+                                                             "SDL_CreateGPUShader (SatPixie accumulate)"), false, strip, kFormat, {});
+    g_sat_blur_h = MakePipeline(g_present_vs, MakeShader(bof3::shaders_spirv::kSatpixieBlurHoriz, SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1,
+                                                         "SDL_CreateGPUShader (SatPixie horizontal blur)"), false, strip, kFormat, {});
+    g_sat_blur_v = MakePipeline(g_present_vs, MakeShader(bof3::shaders_spirv::kSatpixieBlurVert, SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1,
+                                                         "SDL_CreateGPUShader (SatPixie vertical blur)"), false, strip, kFormat, {});
+    g_sat_picture = MakePipeline(g_present_vs, MakeShader(bof3::shaders_spirv::kSatpixiePicture, SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1,
+                                                          "SDL_CreateGPUShader (SatPixie picture)"), false, strip, g_swap_format, {});
+    SatpixieMakeSized(w, h);
+    SatpixieLogLook(w, h);
+}
+
+// One pass of the look: `pipe` drawn over (x, y, w, h) of `out`, reading t0
+// and t1 through the linear sampler. `clear`: the rest of `out` is black (the
+// window); else every pixel of `out` is written and nothing is loaded.
+void SatpixiePass(SDL_GPUGraphicsPipeline* pipe, SDL_GPUTexture* out, bool clear, float x, float y, float w, float h,
+                  SDL_GPUTexture* t0, SDL_GPUTexture* t1) {
+    SDL_GPUColorTargetInfo target = {};
+    target.texture = out;
+    target.load_op = clear ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_DONT_CARE;
+    target.clear_color = {0, 0, 0, 1};
+    target.store_op = SDL_GPU_STOREOP_STORE;
+    SDL_GPURenderPass* pass = Made(SDL_BeginGPURenderPass(g_cmd, &target, 1, nullptr), "SDL_BeginGPURenderPass (SatPixie)");
+    if (w > 0 && h > 0) {
+        const SDL_GPUViewport vp = {x, y, w, h, 0, 1};
+        SDL_SetGPUViewport(pass, &vp);
+        SDL_BindGPUGraphicsPipeline(pass, pipe);
+        const SDL_GPUTextureSamplerBinding in[2] = {{t0, g_sampler_present_linear}, {t1, g_sampler_present_linear}};
+        SDL_BindGPUFragmentSamplers(pass, 0, in, t1 ? 2 : 1);
+        SDL_DrawGPUPrimitives(pass, 4, 1, 0, 0);
+    }
+    SDL_EndGPURenderPass(pass);
+}
+
+// The target drawn onto `window` inside `r` through the look's four passes,
+// as satpixie.cpp's SatpixieDraw. `time` is the picture's time in game frames.
+void SatpixieDraw(SDL_GPUTexture* window, const PictureRect& r, double time) {
+    SatpixieParams& p = SatpixieKnobs();
+    p.frame_count = static_cast<float>(time);
+    p.output_w = static_cast<float>(r.w);
+    p.output_h = static_cast<float>(r.h);
+    SDL_PushGPUFragmentUniformData(g_cmd, 0, &p, sizeof p);
+    const float w = static_cast<float>(g_sat_w), h = static_cast<float>(g_sat_h);
+    const unsigned now = kSatBlur1A + (g_sat_flip & 1), prev = kSatBlur1A + ((g_sat_flip + 1) & 1);
+    SatpixiePass(g_sat_accumulate, g_sat_tex[kSatAccum], false, 0, 0, w, h, g_sat_tex[prev], g_target);
+    SatpixiePass(g_sat_blur_h, g_sat_tex[now], false, 0, 0, w, h, g_sat_tex[kSatAccum], nullptr);
+    SatpixiePass(g_sat_blur_v, g_sat_tex[kSatBlur2], false, 0, 0, w, h, g_sat_tex[now], nullptr);
+    SatpixiePass(g_sat_picture, window, true, static_cast<float>(r.x), static_cast<float>(r.y), static_cast<float>(r.w),
+                 static_cast<float>(r.h), g_sat_tex[kSatBlur2], nullptr);
+    g_sat_flip ^= 1;
+}
+
 void Show(bool in_between) {
     const double step = (in_between || g_last_in_between) ? 0.5 : 1.0;
     g_last_in_between = in_between;
@@ -840,8 +1174,11 @@ void Show(bool in_between) {
     SDL_GPUTexture* window = WindowTexture(&cw, &ch);
     if (window) {
         const PictureRect r = PresentRect(cw, ch, g_target_w, g_target_h, g_opt.snap);   // DIV-0042
-        DrawPicture(window, g_target, g_opt.point_filter ? g_sampler_present_point : g_sampler_present_linear,
-                    static_cast<float>(r.x), static_cast<float>(r.y), static_cast<float>(r.w), static_cast<float>(r.h));
+        if (g_look == Look::kSatpixie)
+            SatpixieDraw(window, r, g_picture_time);
+        else
+            DrawPicture(window, g_target, g_opt.point_filter ? g_sampler_present_point : g_sampler_present_linear,
+                        static_cast<float>(r.x), static_cast<float>(r.y), static_cast<float>(r.w), static_cast<float>(r.h));
     }
     Submit();
     if (g_stats && ++g_stat_frames == 600) {
@@ -923,9 +1260,6 @@ void InitOnStack(const Options& options) {
         bof3::Fatal("render: BOF3X_PIXEL_OFFSET is not built on the SDL GPU backend (its shaders are the build's SPIR-V, "
                     "at 0.5): unset it, or unset BOF3X_RENDER_API for Direct3D 11");
     g_look = LookWanted();
-    if (g_look == Look::kSatpixie)
-        bof3::Fatal("render: the SatPixie look (BOF3X_PRESENT=satpixie, DIV-0043) is not built on the SDL GPU backend yet "
-                    "(docs/sdl-gpu-round.md, stage S3): choose the clean look, or unset BOF3X_RENDER_API for Direct3D 11");
     if (g_device) {
         // The movies made the device on this window (PresentMovie): kept.
         if (SwapChainWindow(options.hwnd) != SwapChainWindow(g_opt.hwnd))
@@ -974,6 +1308,8 @@ void InitOnStack(const Options& options) {
     ScenePipe(0, 1, 5, 2);
     ScenePipe(0, 2, 0, 0);
 
+    if (g_look == Look::kSatpixie) SatpixieInit(g_target_w, g_target_h);
+
     U cw = 0, ch = 0;
     WindowClientSize(options.hwnd, &cw, &ch);
     bof3::Log("render: SDL GPU (%s), window %u x %u, target %u x %u (view %u x %u at %u, %u columns a side), present %s",
@@ -991,6 +1327,7 @@ void ApplyPendingScale() {
     g_scale = k;
     g_pad_x = g_opt.pad_x * k;
     MakeTarget((g_opt.logical_w + 2 * g_opt.pad_x) * k, g_opt.logical_h * k);
+    if (g_look == Look::kSatpixie) SatpixieMakeSized(g_target_w, g_target_h);
     bof3::Log("DIV-0042    target %u x %u at scale %u", g_target_w, g_target_h, k);
     if (g_rescale_hook) g_rescale_hook(k);
 }
