@@ -171,7 +171,24 @@ the blend say, with no card's rounding.
 **The first run.** `bridgeWalk` plays to its end under `sdlgpu`, exit 0, in
 78 s - the same time as under Direct3D 11.
 
-FINAL_TABLE
+**The shots, Direct3D 11 against SDL GPU, the final build of the day** (one
+run of each; a cell is "shots byte-equal of shots; the most pixels that
+differ in one shot of 307,200; pixels over one step in all shots"):
+
+| Recipe | llvmpipe | Radeon |
+|---|---|---|
+| `combat_ab` | **43 of 43** | 3 of 43; 739; 0 |
+| `dragonTransform_ab` | **73 of 73** | 2 of 73; 713; 3 |
+| `worldMapAndAreaTransition_ab` | **35 of 35** | 2 of 35; 3,239; 9 |
+| `shop_ab` | 34 of 35; 260; 260 | 2 of 35; 2,107; 80 |
+| `textureglitch_ab` (an earlier build of the day) | **36 of 36** | 1 of 36; about 1,300 a shot; 2 to 30 by run (5.3) |
+
+`shop_ab`'s one shot on llvmpipe, `f02880`, is not the renderer: the text
+box holds "Good morn" in one run and "Good mornin" in the other. The route
+waits on a sound there, the known exception of the state-hash comparison
+([`STATUS.md`](STATUS.md), "`shop`'s jingle window"); the same shot is the 80
+pixels on the Radeon. Every other shot of the four recipes is byte-equal on
+llvmpipe: 185 of 186.
 
 Read with 5.3 in mind: the two backends draw the same picture wherever the
 arithmetic is exact. On the Radeon they differ in the draw by texel, by one
@@ -232,7 +249,14 @@ SDL's own checks, `BOF3X_D3D_DEBUG=1`, report nothing); whether Direct3D 12
 or another card shows it. The suspects in this backend are the things
 Direct3D 11's path does not do on this target: a render pass ended and
 opened again for each texture sent in the frame, and the target read back
-by a copy. **Until this is traced, a shot comparison against this backend on
+by a copy. **A suspect in SDL, read and not tested:** its Vulkan backend
+defragments its memory - at a submit, when a new block had to be made and
+older blocks have holes, it copies every texture of those blocks to a new
+image (`SDL_gpu_vulkan.c:11018`, started from `:10857`, armed at `:2082`).
+When that happens depends on when earlier frames' work was cleaned up, which
+is the one thing here that differs from run to run, and the game frees and
+makes textures at every scene change. A count of those copies under a
+debugger was tried and did not run with the harness. **Until this is traced, a shot comparison against this backend on
 the Radeon is good to a block of pixels, not to the byte.**
 
 ### 5.4 The SatPixie look
