@@ -277,9 +277,17 @@ constexpr int kClutX = 0x30, kClutY = 0x1E2, kClutCells = 0x40;   // its four CL
 constexpr unsigned kPatternBytes = Menu_BackdropPattern_count;   // the pattern, up to the kinds' starts
 constexpr unsigned kRectCount = Menu_BackdropRects_count / 4;    // the rectangles, up to the pattern
 
+// Gfx_StoreImage's copy made here, row by row from the shadow: that function
+// takes its destination as a 32-bit word, and a vector's block is the C
+// runtime's, which on Linux lies above 4 GB whenever the heap maps it and not
+// the break (D442: the game stopped at the title's load, 2026-11-28).
 void StoreCells(const Cells& c, std::vector<std::uint16_t>& into) {
     into.resize(static_cast<std::size_t>(c.rect[2]) * static_cast<std::size_t>(c.rect[3]));
-    Gfx_StoreImage(c.rect, into.data());
+    const auto* shadow = reinterpret_cast<const std::uint8_t*>(Gfx_VramShadow);
+    const std::size_t row = static_cast<std::size_t>(c.rect[2]) * 2;
+    for (int n = 0; n < c.rect[3]; ++n)
+        std::memcpy(into.data() + static_cast<std::size_t>(n) * static_cast<std::size_t>(c.rect[2]),
+                    shadow + ((static_cast<std::size_t>(c.rect[1] + n) << 10) + static_cast<std::size_t>(c.rect[0])) * 2, row);
 }
 
 // The cells written and the textures under them dropped (Gfx_LoadImage); a
