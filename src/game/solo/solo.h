@@ -60,6 +60,17 @@ bool Solo_ChampionJoined();
 // in solo.cpp, the owner's open call.
 bool Solo_ChampionFights();
 
+// Party_HealJoined's test of one record (0x533E50, field_6.cpp: the rests and
+// scenes that heal the joined records only; the camp's Party_RestoreAll heals
+// all eight and asks nothing). `joined` is the record's +0xB bit 0 as the
+// caller read it. The answer is `joined`, or true for the champion's record
+// while the champion fights (Solo_ChampionFights()): under "champion always"
+// the story can have the champion away, joined bit clear, and still fighting
+// every battle (the owner, 2026-11-28: a cabin rest left the champion
+// poisoned and low). With SoloCharacter off it is `joined` and the mark is
+// not read. Any of the eight records; another index is a Fatal.
+bool Solo_HealedWithJoined(int record, bool joined);
+
 // CharacterRecords[record] +0xB bit 1, the game's "must stay" mark, as the
 // game has it (record 0's permanent mark counts: 6a item 1). Any of the eight
 // records; another index is a Fatal. Asks nothing of the mode.

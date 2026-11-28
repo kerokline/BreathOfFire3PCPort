@@ -17533,6 +17533,19 @@ designed in rather than bolted on.
   can still move skills, and the others stay in the list so their skills
   can go to the notes. The list is the screen's own, rebuilt at each
   opening; no save byte is written for it.
+  **The rests that heal the joined (amended 2026-11-28, the owner's report,
+  round doc 6n).** The original has two heals: the camp's
+  `Party_RestoreAll` `0x580630` sets HP and AP to their maxima on all eight
+  records, and `Party_HealJoined` `0x533E50` (the field tail
+  `FieldTail_HealAndMenu` `0x56DB80`, the rests of areas 141, 151, 169, 171
+  and 193, and the scenes' party passes) does so, and clears the status
+  word, only on the records with `+0xB` bit 0. While the champion fights,
+  `Party_HealJoined` heals the champion's record too, joined or not: under
+  "champion always" the story can have the champion away and still fighting
+  every battle, and a cabin rest left them as they were. No other unjoined
+  record is healed and the bit is not written. With
+  `SoloChampionIfPresent` on the champion fights only while joined, so the
+  test is the original's.
   With the switch off nothing reads or writes the byte, `Area_Enter`'s and
   New Game's calls return at their first test, no battle hook acts, and the
   two screens' reads answer the game's own count and records.
@@ -17601,7 +17614,24 @@ designed in rather than bolted on.
   the masters' join, release and skill grant work as intended. The Skill
   Notes' list: built after that play; the self-test's six cases of the
   order and the hosted fuzz with the switches off; then played by the
-  owner the same day: works as expected.
+  owner the same day: works as expected. **The amendment of 2026-11-28**
+  (round doc 6n): the 32-bit build of `fix/solo-cabin-rest`; the owner's
+  recorded route `restAtMtGauss` (chapter 1, area 23, champion record 1 with
+  the joined bit clear, a rest then battle 25), replayed with the records
+  watched on the build before and on this one: before, record 1 is not
+  written at the rest and enters the battle at HP 17, AP 0, status `0x0080`;
+  on this build the rest sets it to HP 34, AP 42, status 0 (recipe frame
+  487) and it enters the battle so; every other watch (the lists, the count,
+  the set, the mark, the other seven records) is the same in both runs.
+  Hosted `BOF3X_SHADOW='*'`: 922 groups at 0 mismatches with the
+  switches off; `solo self-test: 319 checks passed` (the heal's test over
+  the decision table's cases) and `solo battle self-test: 41`, hosted and
+  on the exe host, exit 0; `ledger_check.py` and `ledger_switches.py
+  --check` pass. Not run: a
+  champion who is joined, `SoloChampionIfPresent` on, the other callers of
+  `Party_HealJoined`, the 64-bit and Linux builds, the state-hash off-proof
+  (with the switch off the new test returns the joined bit before the mark
+  is read). **Not played by the owner.**
 - **Reversible?** Yes - off unless `on=` (or a mod's needs) names it;
   `BOF3X_OFF=SoloCharacter` keeps it off. The mark stays in saves made with
   it.

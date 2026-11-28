@@ -38,6 +38,7 @@
 #include "game/scena_sx_callees.h"
 #include "game/scenario_harness.h"
 #include "game/sprite_clut.h"
+#include "game/solo/solo.h"
 #include "game/sprite_find.h"
 #include "game/text_advance.h"
 #include "game/widescreen.h"
@@ -2141,10 +2142,13 @@ extern "C" void __cdecl Party_ReloadPalettes(void) {
 // eight), the member's record (Character_IndexById of the first list's id,
 // unchecked) copied whole (0xA4 bytes) over ObjTrio record i +0x80. No PSX
 // twin paired; Party_RestoreAll (0x580630, the inn's) is its larger cousin.
+// DIVERGENCE DIV-0228 (amended 2026-11-28): while the solo champion fights,
+// the champion's record is healed with the joined ones, joined or not
+// (solo.h Solo_HealedWithJoined); else the original's test.
 extern "C" void __cdecl Party_HealJoined(void) {
     for (unsigned r = 0; r < 8; ++r) {
         unsigned char* const rec = RecordScenaSx(r);
-        if (!(rec[0xB] & 1)) continue;
+        if (!solo::Solo_HealedWithJoined(static_cast<int>(r), (rec[0xB] & 1) != 0)) continue;
         rec[0x1E] = 0;
         SH_CALL(Char_RecalcStats)(rec);
         rec[0x1C] = rec[0x2E];

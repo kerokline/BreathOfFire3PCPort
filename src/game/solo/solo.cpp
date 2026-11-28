@@ -150,6 +150,12 @@ Answer Decide(const Inputs& in) {
     return a;
 }
 
+// Party_HealJoined's test of a record, from the answer: the game's joined
+// bit, or the champion's record while the champion fights (DIV-0228, amended
+// 2026-11-28). With the mode off, standing down, or SoloChampionIfPresent on
+// (fights only while joined), this is the joined bit alone.
+bool HealedWithJoined(const Answer& a, bool joined, int record) { return joined || (a.fights && record == a.record); }
+
 // The live inputs. The mark and the records are read only with the behaviour
 // on: off, this reads nothing of the save block.
 Inputs LiveInputs() {
@@ -231,6 +237,11 @@ unsigned Solo_ChampionId() { return CharacterRecords[ActiveAnswer("Solo_Champion
 bool Solo_ChampionJoined() { return ActiveAnswer("Solo_ChampionJoined").joined; }
 
 bool Solo_ChampionFights() { return LiveAnswer().fights; }
+
+bool Solo_HealedWithJoined(int record, bool joined) {
+    if (record < 0 || record >= kRecordCount) bof3::Fatal("solo: Solo_HealedWithJoined(%d): a record is 0..7", record);
+    return HealedWithJoined(LiveAnswer(), joined, record);
+}
 
 bool Solo_MustStay(int record) {
     if (record < 0 || record >= kRecordCount) bof3::Fatal("solo: Solo_MustStay(%d): a record is 0..7", record);
@@ -361,6 +372,15 @@ void Solo_SelfTest() {
                         c.on, c.if_present, c.chapter, c.mark, c.env, a.bad_mark, a.active, a.record, a.fights, a.stamp,
                         a.differs);
         if (a.active && a.joined != in.joined[a.record]) bof3::Fatal("solo self-test: the joined bit of record %d", a.record);
+        ++checks;
+        // The joined-only heal: every joined record as the game has it, and
+        // of the others the champion alone, only while the champion fights.
+        for (int r = 0; r < kRecordCount; ++r) {
+            const bool want = in.joined[r] || (c.fights && r == c.record);
+            if (HealedWithJoined(a, in.joined[r], r) != want)
+                bof3::Fatal("solo self-test: the joined-only heal of record %d: on %d, if-present %d, chapter %d, mark %u", r,
+                            c.on, c.if_present, c.chapter, c.mark);
+        }
         ++checks;
     }
     // Every chapter but 0 and 16 lets the mode act.
