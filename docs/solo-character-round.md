@@ -774,6 +774,30 @@ owner on being told, and after play: "that will work"): a member's skills can go
 member's slots, so dropping them from the list would lock those skills away.
 [`solo-character-shops.md`](solo-character-shops.md) 6; DIV-0228, amended.
 
+## 6n. The owner's report (2026-11-28): a rest that heals the joined heals the champion too
+
+The owner, playing champion Nina (record 1) in chapter 1 while the story has
+her away, in their words: "In Solo Character mode, resting in the cabin at mt
+gauss is not restoring the HP of party members not in the party. Resting at a
+normal campsite does work"; asked whether the champion was one of them: "Yup,
+the champion was skipped".
+
+The two rests are two functions. The camp's `Rest_Restore` `0x5805D0` calls
+`Party_RestoreAll(0)` `0x580630`, which heals all eight records and tests
+nothing. The cabin (area 23, measured below) reaches `Party_HealJoined`
+`0x533E50`, which heals only the records with `+0xB` bit 0 - the game's rule,
+and right for a party the story has split. Under "champion always" (6a item
+2) the champion fights with that bit clear, so the one record that fights was
+the one left out.
+
+What it sets: while the champion fights (`Solo_ChampionFights()`, the combat
+swap's own test), `Party_HealJoined` treats the champion's record as joined.
+It is every caller's rule, not the cabin's alone (ours, not the owner's
+words): the five area rests, the field tail `FieldTail_HealAndMenu`
+`0x56DB80` and the scenes' party passes all heal "the party", and in this
+mode the champion is the party that fights. No other unjoined record is
+healed, and the joined bit is not written. DIV-0228, amended.
+
 ## 7. Not in this round
 
 - The champion screen at New Game (I34's sequence).
