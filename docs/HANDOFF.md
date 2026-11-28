@@ -32,6 +32,17 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
 ## Pick up here
 
 00. **Next, 2026-11-16** (the order is the owner's; these are the candidates):
+   - **The SDL GPU render backend (IDEAS I63): stage S1 built on the laptop 2026-11-28, branch
+     `feat/renderer-sdl-gpu`, not merged to `main`** ([`sdl-gpu-round.md`](sdl-gpu-round.md); scratch
+     `~/bof3x-runs/sdlgpu1128`). `BOF3X_RENDER_API=sdlgpu` runs the recorded frame through SDL3's GPU API (Vulkan,
+     Linux only); Direct3D 11 is still the default. The shots are byte-equal to Direct3D 11's on llvmpipe; on the
+     Radeon they differ by one step in the draw by texel, which is two draws there (no second-source factor).
+     **Pick up at its section 5.3:** on the Radeon two runs of one build can differ on a small block of pixels
+     (stable with `RADV_DEBUG=nodcc`; the frames are the same; Direct3D 11 does not do it) - not traced. Then
+     section 6's S2: the look against Direct3D 11's, the wide picture, a real window, frame times. Windows is S3 and
+     nothing of the branch was compiled there: CI's Windows builds are the first. Found on the way and fixed:
+     D442, the quick menu's cells given to `Gfx_StoreImage` from a C runtime block (a stop at the title's load on
+     Linux when glibc maps the block above 4 GB).
    - **State by name (IDEAS I54): RUN on the laptop 2026-11-25, branch `sbn/round`, not merged to `main`, no PR**
      ([`state-by-name-round.md`](state-by-name-round.md) 4b; scratch `~/bof3x-runs/sbn1125`). A quicksave is format 2;
      a take at one of fifteen yield sites loads in another build; anything else another build refuses and offers as

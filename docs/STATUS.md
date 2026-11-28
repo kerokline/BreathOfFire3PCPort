@@ -8,6 +8,17 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
 
+**A second render backend, begun 2026-11-28 (branch `feat/renderer-sdl-gpu`, not merged; IDEAS I63).** The owner's
+word to start towards a renderer that does not hang on one system's API. `render_sdlgpu.cpp` runs the frame the game
+records through SDL3's GPU API - Vulkan on Linux today, with Direct3D 12 and Metal behind the same code later - chosen by
+`BOF3X_RENDER_API=sdlgpu`; Direct3D 11 stays the default and draws what it drew (its shaders untouched, the parts both
+share moved to `render_common`). Headless on the laptop: a recipe plays to its end, the shots are byte-equal to
+Direct3D 11's on Mesa's software driver, and on the Radeon they differ by one colour step where DIV-0160's draw by texel
+is made as two draws. The SatPixie look is drawn. **Open:** on the Radeon two runs of one build can differ on a small
+block of pixels (not traced); nothing was seen in a window; nothing was compiled on Windows; no launcher setting.
+D442 was found and fixed on the way (a stop at the title's load on Linux, the quick menu's). The measurements, the
+stages and the owner's five calls: [`sdl-gpu-round.md`](sdl-gpu-round.md).
+
 **Three scene faults from the owner's play, 2026-11-25 (branch `fix/scene-touchups`, not merged).** Teepo drawn over
 Ryu on the Yraall road (D436) and Rei's tail half over Bunyan's table (D437) were DIV-0071's rule moving a sprite past
 something Capcom's order draws over it: fixed by its amendment (the first for every pair of sprites in one layer, the
