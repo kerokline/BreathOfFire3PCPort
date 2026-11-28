@@ -56,7 +56,7 @@
 #include "video/movie.h"
 #include "os/os.h"
 #ifndef _WIN32
-#include "render/render_d3d11.h"   // the movies' picture off Windows (native::Draw)
+#include "render/render_backend.h"   // the movies' picture off Windows (native::Draw)
 #endif
 
 namespace {

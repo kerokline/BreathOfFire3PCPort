@@ -72,7 +72,7 @@
 #include "hook/stallwatch.h"
 #include "hook/stp_census.h"
 #include "render/fb_grab.h"
-#include "render/render_d3d11.h"
+#include "render/render_backend.h"
 #include "render/render_shim.h"
 #include "os/os.h"
 
@@ -3611,7 +3611,7 @@ extern "C" int __cdecl Display_Setup(void* hwnd_, int* fullscreen, int* device, 
     const render::Options options = ReadOptions(hwnd, *fullscreen != 0);
     if (!display_setup::g_backend_up) {
         render::InitShim(256 * 1024, 32 * 1024, 8 * 1024 * 1024);
-        render::InitD3d11(options);
+        render::InitBackend(options);
         render::SetRescaleHook(&Rescale);
         display_setup::g_backend_up = true;
     }

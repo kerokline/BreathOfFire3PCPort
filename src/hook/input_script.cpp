@@ -23,7 +23,7 @@
 #include "hook/wav_dump.h"
 #include "input/key_codes.h"
 #include "input/sigma.h"
-#include "render/render_d3d11.h"
+#include "render/render_backend.h"
 #include "os/os.h"
 
 // The recipe language (docs/input-script.md has it with examples). One step a
