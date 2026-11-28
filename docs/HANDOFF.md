@@ -37,6 +37,8 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      `~/bof3x-runs/sdlgpu1128`). `BOF3X_RENDER_API=sdlgpu` runs the recorded frame through SDL3's GPU API (Vulkan,
      Linux only); Direct3D 11 is still the default. The shots are byte-equal to Direct3D 11's on llvmpipe; on the
      Radeon they differ by one step in the draw by texel, which is two draws there (no second-source factor).
+     **The owner, 2026-11-28: the branch stays unmerged until the Radeon fault is examined**; the one-step
+     difference is accepted, counted, and DXVK-native stays the Linux default until then.
      **Pick up at its section 5.3:** on the Radeon two runs of one build can differ on a small block of pixels
      (stable with `RADV_DEBUG=nodcc`; the frames are the same; Direct3D 11 does not do it) - not traced. Then
      section 6's S2: the look against Direct3D 11's, the wide picture, a real window, frame times. Windows is S3 and

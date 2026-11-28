@@ -6,7 +6,8 @@ recorded frame, on SDL3's GPU API, chosen by `BOF3X_RENDER_API=sdlgpu`.
 Direct3D 11 stays the default and is not changed in what it draws. Sections 2
 to 5 are measured or built; section 6 is a plan; section 7 lists what is not
 checked. Nothing here was built or run on Windows, and no frame of this
-backend has been seen in a window. **One fault is open** (section 5.3): on
+backend has been seen in a window. **The branch is not merged, by the
+owner's word (2026-11-28): not until the Radeon fault is examined.** **One fault is open** (section 5.3): on
 the laptop's Radeon, two runs of one build can differ on a small block of
 pixels, which Direct3D 11's runs do not.
 
@@ -280,7 +281,7 @@ backend's alone. That comparison is S2's.
 | S4 | A setting in the launcher, its ledger entry, and which backend is the default where | the owner's calls |
 | S5 | The systems that need it: ARM64 Linux (the Pi), Android, macOS (the shaders as MSL; `FpuGuard` is x87 and needs its ARM form) | I73, I75 |
 
-**The owner's calls** (none blocks S2):
+**The owner's calls** (none blocks S2; 2 and 3 answered 2026-11-28):
 
 1. **A player's setting, and its name.** `vulkan-toggle-round.md` proposed a
    "Graphics API" box with "Direct3D 11" and "Vulkan", by DXVK on Windows.
@@ -292,10 +293,12 @@ backend's alone. That comparison is S2's.
    short list of features (`SDL_gpu_vulkan.c:12263`), four of which a caller
    may decline by property (`SDL_gpu.h:237`). Proposed: no change until 5.3
    is traced, S2 is done and every route's shots are compared; then the
-   owner's play decides.
+   owner's play decides. **Answered 2026-11-28: agreed** - DXVK-native stays
+   the Linux default until the Radeon fault is traced.
 3. **The one-step difference of 5.1.** It exists only against a dual-source
    blend on real hardware. Proposed: accept it, counted, as the toggle
    round's gate did for `linear` ("counted, not waved through").
+   **Answered 2026-11-28: accepted, counted.**
 4. **GLSL as the second shader source.** Two texts of each shader must now
    agree (HLSL for Direct3D 11, GLSL for SDL GPU). The other road is one
    HLSL text for both, compiled by DXC or SDL_shadercross at build time,
