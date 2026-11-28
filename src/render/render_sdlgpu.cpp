@@ -477,6 +477,14 @@ U g_upload_size, g_upload_used;
 bool g_upload_fresh;                    // g_upload has not been mapped in this frame yet
 
 // Counts for one line every 600 presents under BOF3X_SDLGPU_STATS.
+// BOF3X_SHOT_PICTURE, diagnostic: SaveFrame writes the picture as the window
+// shows it - the present's scaling and the look included - and not the
+// target. Each present draws its last pass once more into g_shown, a texture
+// of the client's size (a swap chain's texture is not read back).
+bool g_shot_picture;
+SDL_GPUTexture* g_shown;
+U g_shown_w, g_shown_h;
+
 bool g_stats;
 U g_stat_frames, g_stat_passes, g_stat_draws, g_stat_uploads, g_stat_texel_runs, g_stat_texel_triangles;
 
@@ -1150,7 +1158,7 @@ void SatpixiePass(SDL_GPUGraphicsPipeline* pipe, SDL_GPUTexture* out, bool clear
 
 // The target drawn onto `window` inside `r` through the look's four passes,
 // as satpixie.cpp's SatpixieDraw. `time` is the picture's time in game frames.
-void SatpixieDraw(SDL_GPUTexture* window, const PictureRect& r, double time) {
+void SatpixieDraw(SDL_GPUTexture* window, SDL_GPUTexture* copy, const PictureRect& r, double time) {
     SatpixieParams& p = SatpixieKnobs();
     p.frame_count = static_cast<float>(time);
     p.output_w = static_cast<float>(r.w);
@@ -1161,8 +1169,10 @@ void SatpixieDraw(SDL_GPUTexture* window, const PictureRect& r, double time) {
     SatpixiePass(g_sat_accumulate, g_sat_tex[kSatAccum], false, 0, 0, w, h, g_sat_tex[prev], g_target);
     SatpixiePass(g_sat_blur_h, g_sat_tex[now], false, 0, 0, w, h, g_sat_tex[kSatAccum], nullptr);
     SatpixiePass(g_sat_blur_v, g_sat_tex[kSatBlur2], false, 0, 0, w, h, g_sat_tex[now], nullptr);
-    SatpixiePass(g_sat_picture, window, true, static_cast<float>(r.x), static_cast<float>(r.y), static_cast<float>(r.w),
-                 static_cast<float>(r.h), g_sat_tex[kSatBlur2], nullptr);
+    for (SDL_GPUTexture* out : {window, copy})
+        if (out)
+            SatpixiePass(g_sat_picture, out, true, static_cast<float>(r.x), static_cast<float>(r.y), static_cast<float>(r.w),
+                         static_cast<float>(r.h), g_sat_tex[kSatBlur2], nullptr);
     g_sat_flip ^= 1;
 }
 
@@ -1174,11 +1184,25 @@ void Show(bool in_between) {
     SDL_GPUTexture* window = WindowTexture(&cw, &ch);
     if (window) {
         const PictureRect r = PresentRect(cw, ch, g_target_w, g_target_h, g_opt.snap);   // DIV-0042
-        if (g_look == Look::kSatpixie)
-            SatpixieDraw(window, r, g_picture_time);
-        else
-            DrawPicture(window, g_target, g_opt.point_filter ? g_sampler_present_point : g_sampler_present_linear,
-                        static_cast<float>(r.x), static_cast<float>(r.y), static_cast<float>(r.w), static_cast<float>(r.h));
+        SDL_GPUTexture* copy = nullptr;
+        if (g_shot_picture) {
+            if (!g_shown || g_shown_w != cw || g_shown_h != ch) {
+                Release(g_shown);
+                g_shown = MakeTexture(cw, ch, g_swap_format, SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET, 1,
+                                      "SDL_CreateGPUTexture (the picture shown)");
+                g_shown_w = cw;
+                g_shown_h = ch;
+            }
+            copy = g_shown;
+        }
+        if (g_look == Look::kSatpixie) {
+            SatpixieDraw(window, copy, r, g_picture_time);
+        } else {
+            for (SDL_GPUTexture* out : {window, copy})
+                if (out)
+                    DrawPicture(out, g_target, g_opt.point_filter ? g_sampler_present_point : g_sampler_present_linear,
+                                static_cast<float>(r.x), static_cast<float>(r.y), static_cast<float>(r.w), static_cast<float>(r.h));
+        }
     }
     Submit();
     if (g_stats && ++g_stat_frames == 600) {
@@ -1212,6 +1236,8 @@ void MakeTarget(U w, U h) {
 void MakeDevice(const Options& options) {
     g_stp_view = bof3::os::GetEnv("BOF3X_STPVIEW", nullptr, 0) > 0;   // diagnostic (DIV-0160's plane)
     g_stats = bof3::os::GetEnv("BOF3X_SDLGPU_STATS", nullptr, 0) > 0;
+    g_shot_picture = bof3::os::GetEnv("BOF3X_SHOT_PICTURE", nullptr, 0) > 0;
+    if (g_shot_picture) bof3::Log("render: BOF3X_SHOT_PICTURE: a saved frame is the picture the window shows, not the target");
     const bool debug = bof3::os::GetEnv("BOF3X_D3D_DEBUG", nullptr, 0) > 0;   // the one switch for either API's checks
     g_device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, debug, nullptr);
     if (!g_device && debug) {
@@ -1401,9 +1427,11 @@ bool SaveOnStack(const wchar_t* path) {
     FpuGuard fpu;
     if (!g_target) return false;
     SDL_GPUCommandBuffer* cmd = Made(SDL_AcquireGPUCommandBuffer(g_device), "SDL_AcquireGPUCommandBuffer (save)");
-    unsigned char* pixels = ReadBack(cmd, g_target, g_target_w, g_target_h, kFormat);
+    const bool shown = g_shot_picture && g_shown;   // BOF3X_SHOT_PICTURE: the picture as the window showed it
+    const U w = shown ? g_shown_w : g_target_w, h = shown ? g_shown_h : g_target_h;
+    unsigned char* pixels = ReadBack(cmd, shown ? g_shown : g_target, w, h, shown ? g_swap_format : kFormat);
     if (!pixels) return false;
-    const bool ok = WriteBmp(std::filesystem::path(path), pixels, g_target_w, g_target_h, g_target_w * 4);
+    const bool ok = WriteBmp(std::filesystem::path(path), pixels, w, h, w * 4);
     std::free(pixels);
     return ok;
 }
