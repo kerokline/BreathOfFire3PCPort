@@ -197,6 +197,12 @@ endif()
 # from SDL's window (SDL_Vulkan_CreateSurface): SDL's Vulkan support stays in.
 if(NOT WIN32)
   set(SDL_VULKAN ON CACHE BOOL "" FORCE)
+  # SDL's GPU API, for the second render backend (src/render/render_sdlgpu.cpp,
+  # docs/sdl-gpu-round.md; IDEAS I63): its Vulkan backend alone here. SDL's 2D
+  # renderer does not take it as a driver: the launcher keeps the drivers it
+  # was measured on.
+  set(SDL_GPU ON CACHE BOOL "" FORCE)
+  set(SDL_RENDER_GPU OFF CACHE BOOL "" FORCE)
   # SDL refuses to configure for Linux without the X11 or Wayland headers (it
   # loads both at run time, but compiles against their headers). A sysroot
   # without them - this machine's WSL has none, and no sudo to add them - can

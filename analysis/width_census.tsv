@@ -4047,31 +4047,31 @@ site	src/game/field/field_4.cpp	669	narrow_call	image_local	live	fs	AddressEvent
 site	src/game/field/field_4.cpp	1999	narrow_call	image_local	live	c	Address	return static_cast<unsigned char>(Address(c));
 site	src/game/field/field_4.cpp	2241	low32	object_ours	live	&event_leader::g_edge_no_area	Low32	bof3::PatchBytes(" ", Low32(&event_leader::g_edge_no_area),
 site	src/game/field/field_4.cpp	2251	low32	object_ours	live	&field_event::g_mantle_cap	Low32	bof3::PatchBytes(" ", Low32(&field_event::g_mantle_cap), &was, &is, 1);
-site	src/game/field/field_6.cpp	83	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
-site	src/game/field/field_6.cpp	112	uintptr	-	live	std::uintptr_t	-	unsigned char* AtEventObjs(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/field_6.cpp	112	widen	param	live	a	unsigned char*	unsigned char* AtEventObjs(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/field_6.cpp	148	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
-site	src/game/field/field_6.cpp	346	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<unsigned short*>(static_cast<std::uintptr_t>(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<U>(s[5]) << 6)));
-site	src/game/field/field_6.cpp	346	widen	img_place	live	::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<U>(s[5]) << 6)	unsigned short*	return reinterpret_cast<unsigned short*>(static_cast<std::uintptr_t>(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<U>(s[5]) << 6)));
-site	src/game/field/field_6.cpp	393	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<HandlerFieldEvent>(static_cast<std::uintptr_t>(table[index]))();
-site	src/game/field/field_6.cpp	393	widen	param	live	table[index]	HandlerFieldEvent	reinterpret_cast<HandlerFieldEvent>(static_cast<std::uintptr_t>(table[index]))();
-site	src/game/field/field_6.cpp	441	uintptr	-	live	std::uintptr_t	-	const auto callee = reinterpret_cast<std::uintptr_t>(SH_CALL(Sprite_EnsureAnimation));
-site	src/game/field/field_6.cpp	470	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/field_6.cpp	470	widen	param	live	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/field_6.cpp	506	uintptr	-	live	std::uintptr_t	-	F Fn(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_6.cpp	506	widen	param	live	address	F [fn]	F Fn(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_6.cpp	1112	narrow_call	image	live	&Field_ScriptFlags	Address	if (header & 0x20) move_script::At(Address(&Field_ScriptFlags))[0] |= 8;
-site	src/game/field/field_6.cpp	1114	narrow_call	image	live	&Field_ScriptFlags	Address	move_script::At(Address(&Field_ScriptFlags) + 1)[0] |= 1;
-site	src/game/field/field_6.cpp	1115	narrow_call	image	live	&Field_ScriptFlags2	Address	move_script::At(Address(&Field_ScriptFlags2) + 1)[0] |= 0x80;
-site	src/game/field/field_6.cpp	1593	low32	image_local	live	s	Low32	const auto p = Low32(s);
-site	src/game/field/field_6.cpp	2272	naked	-	live	Scenario_CallA	-	extern " " __attribute__((naked)) void __cdecl Scenario_CallA(unsigned) {
-site	src/game/field/field_6.cpp	2273	width_if	asm_pair	live	Scenario_CallA	#if defined(__i386__)	#if defined(__i386__)
-site	src/game/field/field_6.cpp	2277	asm	other	live	movl	movl	asm("movl " BOF3_SYM(Bof3_ImageMove) ", %%edx\n\t"
-site	src/game/field/field_6.cpp	2292	asm	other	live	movslq	movslq	asm("movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%r10\n\t"
-site	src/game/field/field_6.cpp	2313	naked	-	live	Scenario_CallB	-	extern " " __attribute__((naked)) void __cdecl Scenario_CallB(unsigned) {
-site	src/game/field/field_6.cpp	2314	width_if	asm_pair	live	Scenario_CallB	#if defined(__i386__)	#if defined(__i386__)
-site	src/game/field/field_6.cpp	2318	asm	other	live	movl	movl	asm("movl " BOF3_SYM(Bof3_ImageMove) ", %%edx\n\t"
-site	src/game/field/field_6.cpp	2333	asm	other	live	movslq	movslq	asm("movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%r10\n\t"
+site	src/game/field/field_6.cpp	84	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
+site	src/game/field/field_6.cpp	113	uintptr	-	live	std::uintptr_t	-	unsigned char* AtEventObjs(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+site	src/game/field/field_6.cpp	113	widen	param	live	a	unsigned char*	unsigned char* AtEventObjs(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+site	src/game/field/field_6.cpp	149	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
+site	src/game/field/field_6.cpp	347	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<unsigned short*>(static_cast<std::uintptr_t>(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<U>(s[5]) << 6)));
+site	src/game/field/field_6.cpp	347	widen	img_place	live	::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<U>(s[5]) << 6)	unsigned short*	return reinterpret_cast<unsigned short*>(static_cast<std::uintptr_t>(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<U>(s[5]) << 6)));
+site	src/game/field/field_6.cpp	394	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<HandlerFieldEvent>(static_cast<std::uintptr_t>(table[index]))();
+site	src/game/field/field_6.cpp	394	widen	param	live	table[index]	HandlerFieldEvent	reinterpret_cast<HandlerFieldEvent>(static_cast<std::uintptr_t>(table[index]))();
+site	src/game/field/field_6.cpp	442	uintptr	-	live	std::uintptr_t	-	const auto callee = reinterpret_cast<std::uintptr_t>(SH_CALL(Sprite_EnsureAnimation));
+site	src/game/field/field_6.cpp	471	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/game/field/field_6.cpp	471	widen	param	live	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/game/field/field_6.cpp	507	uintptr	-	live	std::uintptr_t	-	F Fn(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
+site	src/game/field/field_6.cpp	507	widen	param	live	address	F [fn]	F Fn(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
+site	src/game/field/field_6.cpp	1113	narrow_call	image	live	&Field_ScriptFlags	Address	if (header & 0x20) move_script::At(Address(&Field_ScriptFlags))[0] |= 8;
+site	src/game/field/field_6.cpp	1115	narrow_call	image	live	&Field_ScriptFlags	Address	move_script::At(Address(&Field_ScriptFlags) + 1)[0] |= 1;
+site	src/game/field/field_6.cpp	1116	narrow_call	image	live	&Field_ScriptFlags2	Address	move_script::At(Address(&Field_ScriptFlags2) + 1)[0] |= 0x80;
+site	src/game/field/field_6.cpp	1594	low32	image_local	live	s	Low32	const auto p = Low32(s);
+site	src/game/field/field_6.cpp	2276	naked	-	live	Scenario_CallA	-	extern " " __attribute__((naked)) void __cdecl Scenario_CallA(unsigned) {
+site	src/game/field/field_6.cpp	2277	width_if	asm_pair	live	Scenario_CallA	#if defined(__i386__)	#if defined(__i386__)
+site	src/game/field/field_6.cpp	2281	asm	other	live	movl	movl	asm("movl " BOF3_SYM(Bof3_ImageMove) ", %%edx\n\t"
+site	src/game/field/field_6.cpp	2296	asm	other	live	movslq	movslq	asm("movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%r10\n\t"
+site	src/game/field/field_6.cpp	2317	naked	-	live	Scenario_CallB	-	extern " " __attribute__((naked)) void __cdecl Scenario_CallB(unsigned) {
+site	src/game/field/field_6.cpp	2318	width_if	asm_pair	live	Scenario_CallB	#if defined(__i386__)	#if defined(__i386__)
+site	src/game/field/field_6.cpp	2322	asm	other	live	movl	movl	asm("movl " BOF3_SYM(Bof3_ImageMove) ", %%edx\n\t"
+site	src/game/field/field_6.cpp	2337	asm	other	live	movslq	movslq	asm("movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%r10\n\t"
 site	src/game/field/field_7.cpp	159	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(field_modes::Long(field_modes::At(table + 4u * static_cast<std::uint32_t>
 site	src/game/field/field_7.cpp	159	widen	word_read	live	static_cast<std::uint32_t>(field_modes::Long(field_modes::At(table + 4u * static_cast<std::uint32_t>(index))))	VoidFn [fn]	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(field_modes::Long(field_modes::At(table + 4u * static_cast<std::uint32_t>
 site	src/game/field/field_7.cpp	179	low32	image	live	Cond_Flags	Low32	const std::uint32_t kCondFlags = Low32(Cond_Flags);
@@ -9483,17 +9483,24 @@ site	src/render/gfx_snapshot.cpp	723	narrow_call	image	live	&D3d_ShadeModeCache	
 site	src/render/interp.cpp	646	fmt_place	word	live	n.object	%08X	bof3::Log("interp-dbg NOTE cmd %u object %08X stands (%.1f, %.1f)", n.index, n.object, n.x, n.y);
 site	src/render/interp.cpp	657	fmt_place	word	live	note->object	%08X	bof3::Log("interp-dbg IDENT cmd %u object %08X tex %u at (%.1f, %.1f) stands (%.1f, %.1f) d (%.1f, %.1f)", i, note->object,
 site	src/render/interp.cpp	922	fmt_place	word	live	n.object	%08X	bof3::Log("interp-fig fc %u object %08X paired %d shown (%.2f, %.2f) kept %d stands (%.2f, %.2f) picture (%.2f, %.2f)",
-site	src/render/render_d3d11.cpp	135	asm	cw	live	fnstcw %0	fnstcw	FpuGuard() { __asm__ volatile("fnstcw %0" : "=m"(cw_)); }
-site	src/render/render_d3d11.cpp	136	asm	cw	live	fldcw %0	fldcw	~FpuGuard() { __asm__ volatile("fldcw %0" : : "m"(cw_)); }
-site	src/render/render_d3d11.cpp	147	long	ul	live	unsigned long	-	if (FAILED(hr)) bof3::Fatal(" ", what, static_cast<unsigned long>(static_cast<std::uint32_t>(hr)));
-site	src/render/render_d3d11.cpp	557	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
-site	src/render/render_d3d11.cpp	568	ptr_overlay	heap	live	std::calloc(1, sizeof(GpuTexture))	GpuTexture	g = static_cast<GpuTexture*>(std::calloc(1, sizeof(GpuTexture)));
-site	src/render/render_d3d11.cpp	968	long	ul	live	unsigned long	-	bof3::Log(" ", static_cast<unsigned long>(static_cast<std::uint32_t>(hr)));
-site	src/render/render_d3d11.cpp	1012	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
-site	src/render/render_d3d11.cpp	1012	fmt_place	pointer	live	options.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
-site	src/render/render_d3d11.cpp	1358	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
-site	src/render/render_d3d11.cpp	1358	fmt_place	pointer	live	m.window	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
-site	src/render/render_d3d11.cpp	1422	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
+site	src/render/render_common.h	26	asm	cw	live	fnstcw %0	fnstcw	FpuGuard() { __asm__ volatile("fnstcw %0" : "=m"(cw_)); }
+site	src/render/render_common.h	27	asm	cw	live	fldcw %0	fldcw	~FpuGuard() { __asm__ volatile("fldcw %0" : : "m"(cw_)); }
+site	src/render/render_d3d11.cpp	125	long	ul	live	unsigned long	-	if (FAILED(hr)) bof3::Fatal(" ", what, static_cast<unsigned long>(static_cast<std::uint32_t>(hr)));
+site	src/render/render_d3d11.cpp	449	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
+site	src/render/render_d3d11.cpp	460	ptr_overlay	heap	live	std::calloc(1, sizeof(GpuTexture))	GpuTexture	g = static_cast<GpuTexture*>(std::calloc(1, sizeof(GpuTexture)));
+site	src/render/render_d3d11.cpp	819	long	ul	live	unsigned long	-	bof3::Log(" ", static_cast<unsigned long>(static_cast<std::uint32_t>(hr)));
+site	src/render/render_d3d11.cpp	863	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
+site	src/render/render_d3d11.cpp	863	fmt_place	pointer	live	options.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
+site	src/render/render_d3d11.cpp	1181	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
+site	src/render/render_d3d11.cpp	1181	fmt_place	pointer	live	m.window	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
+site	src/render/render_d3d11.cpp	1245	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
+site	src/render/render_sdlgpu.cpp	501	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
+site	src/render/render_sdlgpu.cpp	509	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
+site	src/render/render_sdlgpu.cpp	515	ptr_overlay	heap	live	std::calloc(1, sizeof(GpuTexture))	GpuTexture	g = static_cast<GpuTexture*>(std::calloc(1, sizeof(GpuTexture)));
+site	src/render/render_sdlgpu.cpp	932	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
+site	src/render/render_sdlgpu.cpp	932	fmt_place	pointer	live	options.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
+site	src/render/render_sdlgpu.cpp	1109	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
+site	src/render/render_sdlgpu.cpp	1109	fmt_place	pointer	live	m.window	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
 site	src/render/render_shim.cpp	108	long	l	live	long	-	template <int kObject, int kSlot> long __stdcall Unsupported(void*) {
 site	src/render/render_shim.cpp	143	ptr_overlay	unread	live	Bytes(texture) - offsetof(Surface, texture_vtable)	Surface	return reinterpret_cast<Surface*>(Bytes(texture) - offsetof(Surface, texture_vtable));
 site	src/render/render_shim.cpp	291	ptr_overlay	object_ours	live	g_frame.arena + g_frame.arena_used	TexVersion	auto* v = reinterpret_cast<TexVersion*>(g_frame.arena + g_frame.arena_used);
@@ -15522,11 +15529,14 @@ file	src/render/gfx_snapshot.cpp	live	uintptr	-	2
 file	src/render/gfx_snapshot.cpp	live	widen	param	1
 file	src/render/gfx_snapshot.cpp	live	widen	word_read	1
 file	src/render/interp.cpp	live	fmt_place	word	3
-file	src/render/render_d3d11.cpp	live	asm	cw	2
+file	src/render/render_common.h	live	asm	cw	2
 file	src/render/render_d3d11.cpp	live	fmt_place	pointer	4
 file	src/render/render_d3d11.cpp	live	long	ul	2
 file	src/render/render_d3d11.cpp	live	ptr_overlay	heap	1
 file	src/render/render_d3d11.cpp	live	ptr_overlay	unread	2
+file	src/render/render_sdlgpu.cpp	live	fmt_place	pointer	4
+file	src/render/render_sdlgpu.cpp	live	ptr_overlay	heap	1
+file	src/render/render_sdlgpu.cpp	live	ptr_overlay	unread	2
 file	src/render/render_shim.cpp	live	fmt_place	word	5
 file	src/render/render_shim.cpp	live	long	l	62
 file	src/render/render_shim.cpp	live	long	ul	13
@@ -15547,8 +15557,8 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	11495
-#count sites_live	8011
+#count sites	11502
+#count sites_live	8018
 #count sites_fuzz	3484
 #count fuzz_files	250
 #count narrow	357
@@ -15731,17 +15741,17 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count uintptr_-	2003
 #count uintptr_-_live	1337
 #count uintptr_-_live_files	527
-#count fmt_place	596
-#count fmt_place_live	526
-#count fmt_place_live_files	77
+#count fmt_place	600
+#count fmt_place_live	530
+#count fmt_place_live_files	78
 #count fmt_place_fuzz	70
 #count fmt_place_fuzz_files	35
 #count fmt_place_narrowed	28
 #count fmt_place_narrowed_live	21
 #count fmt_place_narrowed_live_files	8
-#count fmt_place_pointer	126
-#count fmt_place_pointer_live	111
-#count fmt_place_pointer_live_files	35
+#count fmt_place_pointer	130
+#count fmt_place_pointer_live	115
+#count fmt_place_pointer_live_files	36
 #count fmt_place_word	442
 #count fmt_place_word_live	394
 #count fmt_place_word_live_files	63
@@ -15831,17 +15841,17 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count handle_array_slot_i686	1
 #count handle_array_slot_i686_live	1
 #count handle_array_slot_i686_live_files	1
-#count ptr_overlay	41
-#count ptr_overlay_live	41
-#count ptr_overlay_live_files	12
+#count ptr_overlay	44
+#count ptr_overlay_live	44
+#count ptr_overlay_live_files	13
 #count ptr_overlay_fuzz	0
 #count ptr_overlay_fuzz_files	0
 #count ptr_overlay_crt	2
 #count ptr_overlay_crt_live	2
 #count ptr_overlay_crt_live_files	1
-#count ptr_overlay_heap	1
-#count ptr_overlay_heap_live	1
-#count ptr_overlay_heap_live_files	1
+#count ptr_overlay_heap	2
+#count ptr_overlay_heap_live	2
+#count ptr_overlay_heap_live_files	2
 #count ptr_overlay_image	4
 #count ptr_overlay_image_live	4
 #count ptr_overlay_image_live_files	2
@@ -15851,9 +15861,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_overlay_object_ours	1
 #count ptr_overlay_object_ours_live	1
 #count ptr_overlay_object_ours_live_files	1
-#count ptr_overlay_unread	28
-#count ptr_overlay_unread_live	28
-#count ptr_overlay_unread_live_files	9
+#count ptr_overlay_unread	30
+#count ptr_overlay_unread_live	30
+#count ptr_overlay_unread_live_files	10
 #count width_if	51
 #count width_if_live	51
 #count width_if_live_files	26

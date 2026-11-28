@@ -1,0 +1,1242 @@
+// SDL3 GPU execution of the recorded frame (render_sdlgpu.h,
+// docs/sdl-gpu-round.md; IDEAS I63). The same frame render_d3d11.cpp runs,
+// through the same rules (render_common.h), on the API SDL carries to Vulkan,
+// Direct3D 12 and Metal. Linux alone at this stage (Vulkan); on Windows this
+// file compiles to nothing.
+//
+// What differs from render_d3d11.cpp, each for a reason of the API:
+//
+// - A draw is a pipeline object, made once for each (topology, blend) pair a
+//   frame asks for and kept.
+// - A texture's pixels and a copy of the target go to the GPU in a copy pass,
+//   which cannot run inside a render pass: a write after the frame's first
+//   draw ends the pass and a new one loads the target. Commands run in the
+//   order they were recorded, so a texture rewritten between two draws still
+//   holds the first pixels for the first draw.
+// - SDL's blend factors have no second-source factor (SDL_gpu.h,
+//   SDL_GPUBlendFactor), which DIV-0160's draw by texel uses under Direct3D
+//   11. Here that draw is two draws of the same triangles: the bit-15 texels
+//   under the draw's own blend, then the other texels under SRC_ALPHA /
+//   ONE_MINUS_SRC_ALPHA with the cover as alpha. A pixel is written by one of
+//   the two, by the same arithmetic the one dual-source draw does. Triangles
+//   that lie over each other must keep their order, so the pair is drawn for
+//   each run of triangles of which no two overlap (Overlap below).
+//   One difference, in a channel nothing reads: the target's alpha after the
+//   second draw is the cover, not the colour's alpha.
+// - A slot the shader declares always holds a texture: a 1 x 1 stand-in where
+//   Direct3D 11 binds none, and flag 256 says whether the bit-15 plane is
+//   bound (render_d3d11.cpp asks the texture's size).
+// - Not built, and said so at start-up: the SatPixie look (DIV-0043) and
+//   BOF3X_PIXEL_OFFSET.
+#ifndef _WIN32
+
+#include "render/render_sdlgpu.h"
+
+#include <SDL3/SDL.h>
+
+#include <cstddef>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <string>
+
+#include "common/sha256.h"
+#include "hook/log.h"
+#include "os/os.h"
+#include "os/own_stack.h"
+#include "render/fb_grab.h"
+#include "render/render_common.h"
+#include "render/render_window.h"
+#include "render/shaders_spirv.h"
+
+namespace render::sdlgpu {
+namespace {
+
+// --- shaders (GLSL 4.50; SPIR-V in shaders_spirv.h, tools/compile_shaders_spirv.py) -------
+//
+// The texts follow render_d3d11.cpp's kSceneShader and kPresentShader line for
+// line; a change to one is a change to the other. SDL's binding rule for
+// SPIR-V (SDL_gpu.h, SDL_CreateGPUShader): a vertex shader's uniforms are set
+// 1, a fragment shader's textures set 2 and its uniforms set 3.
+
+const char kSceneVertex[] = R"(#version 450
+layout(set = 1, binding = 0) uniform FrameConstants { vec2 target_size; vec2 view_pad; };
+layout(location = 0) in vec4 in_pos;        // sx, sy, sz, rhw
+layout(location = 1) in vec4 in_diffuse;    // the D3DCOLOR's bytes in memory order: B, G, R, A
+layout(location = 2) in vec4 in_specular;
+layout(location = 3) in vec2 in_uv;
+layout(location = 0) out vec4 v_diffuse;
+layout(location = 1) out vec4 v_specular;
+layout(location = 2) out vec2 v_uv;
+void main() {
+    float w = in_pos.w > 0.0 ? 1.0 / in_pos.w : 1.0;
+    vec2 ndc = vec2((in_pos.x + view_pad.x + 0.5) / target_size.x * 2.0 - 1.0, 1.0 - (in_pos.y + 0.5) / target_size.y * 2.0);
+    gl_Position = vec4(ndc * w, clamp(in_pos.z, 0.0, 1.0) * w, w);
+    v_diffuse = in_diffuse.bgra;
+    v_specular = in_specular.bgra;
+    v_uv = in_uv;
+}
+)";
+
+// flags: 1 textured, 2 colour-key discard, 4 alpha modulate, 8 specular, 16
+// alpha test, 32 and 128 the page's grabs (DIV-0125), 64 BOF3X_STPVIEW, as
+// render_d3d11.cpp's; 256 the bit-15 plane is bound; 512 and 1024 the two
+// draws of the draw by texel (DIV-0160): 512 keeps the texels the draw
+// blends, 1024 keeps the others and writes the cover as alpha.
+const char kSceneFragment[] = R"(#version 450
+layout(set = 2, binding = 0) uniform sampler2D tex;
+layout(set = 2, binding = 1) uniform sampler2D grab;
+layout(set = 2, binding = 2) uniform sampler2D stp_plane;
+layout(set = 2, binding = 3) uniform sampler2D grab_b;
+layout(set = 3, binding = 0) uniform DrawConstants {
+    uint flags; uint alpha_ref; uint alpha_func; uint draw_pad;
+    vec4 grab0; vec4 grab1; vec4 grab2; vec4 grab3;
+};
+layout(location = 0) in vec4 v_diffuse;
+layout(location = 1) in vec4 v_specular;
+layout(location = 2) in vec2 v_uv;
+layout(location = 0) out vec4 o_color;
+// HLSL's fmod: the remainder with the sign of x.
+vec2 Fmod(vec2 x, vec2 y) { return x - y * trunc(x / y); }
+void main() {
+    vec4 c = v_diffuse;
+    bool blended = true;
+    float cover = 1.0;
+    if ((flags & 1u) != 0u) {
+        vec4 t = texture(tex, v_uv);
+        bool grabbed = false;
+        if ((flags & 32u) != 0u) {
+            vec2 cell = Fmod(v_uv * 256.0, grab0.zw) + grab0.xy;
+            if (all(greaterThanEqual(cell, vec2(-0.5))) && all(lessThan(cell, grab1.xy + 0.5))) {
+                vec4 g = textureLod(grab, cell / grab1.xy, 0.0);
+                t = vec4(g.rgb, any(greaterThan(g.rgb, vec3(0.0))) ? 1.0 : 0.0);
+                grabbed = true;
+            }
+        }
+        if ((flags & 128u) != 0u && !grabbed) {
+            vec2 cell = Fmod(v_uv * 256.0, grab0.zw) + grab2.xy;
+            if (all(greaterThanEqual(cell, vec2(-0.5))) && all(lessThan(cell, grab3.xy + 0.5))) {
+                vec4 g = textureLod(grab_b, cell / grab3.xy, 0.0);
+                t = vec4(g.rgb, any(greaterThan(g.rgb, vec3(0.0))) ? 1.0 : 0.0);
+            }
+        }
+        if ((flags & 2u) != 0u && t.a < 0.5) discard;
+        c.rgb *= t.rgb;
+        if ((flags & 4u) != 0u) {
+            c.a *= t.a;
+            cover = t.a;
+        }
+        if ((flags & 256u) != 0u) {
+            ivec2 size = textureSize(stp_plane, 0);
+            ivec2 p = min(ivec2(clamp(v_uv, 0.0, 1.0) * vec2(size)), size - 1);
+            bool stp = texelFetch(stp_plane, p, 0).r > 0.5;
+            blended = stp || texelFetch(tex, p, 0).a < 0.5;
+            if ((flags & 64u) != 0u && stp) c.rgb = vec3(1.0, 0.0, 1.0);
+        }
+    }
+    if ((flags & 8u) != 0u) c.rgb += v_specular.rgb;
+    if ((flags & 16u) != 0u) {
+        uint a = uint(roundEven(clamp(c.a, 0.0, 1.0) * 255.0));
+        bool keep = true;
+        if (alpha_func == 1u) keep = false;
+        else if (alpha_func == 2u) keep = a < alpha_ref;
+        else if (alpha_func == 3u) keep = a == alpha_ref;
+        else if (alpha_func == 4u) keep = a <= alpha_ref;
+        else if (alpha_func == 5u) keep = a > alpha_ref;
+        else if (alpha_func == 6u) keep = a != alpha_ref;
+        else if (alpha_func == 7u) keep = a >= alpha_ref;
+        if (!keep) discard;
+    }
+    if ((flags & 512u) != 0u && !blended) discard;
+    if ((flags & 1024u) != 0u) {
+        if (blended) discard;
+        c.a = clamp(cover, 0.0, 1.0);
+    }
+    o_color = c;
+}
+)";
+
+const char kPresentVertex[] = R"(#version 450
+layout(location = 0) out vec2 v_uv;
+void main() {
+    vec2 uv = vec2(float(gl_VertexIndex & 1), float(gl_VertexIndex >> 1));
+    gl_Position = vec4(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0, 0.0, 1.0);
+    v_uv = uv;
+}
+)";
+
+const char kPresentFragment[] = R"(#version 450
+layout(set = 2, binding = 0) uniform sampler2D tex;
+layout(location = 0) in vec2 v_uv;
+layout(location = 0) out vec4 o_color;
+void main() { o_color = vec4(texture(tex, v_uv).rgb, 1.0); }
+)";
+
+// kSceneFragment's DrawConstants (std140: four words, then four vec4).
+struct DrawConstants {
+    U flags, ref, func, pad;
+    float grab0[4], grab1[4], grab2[4], grab3[4];
+};
+static_assert(sizeof(DrawConstants) == 80, "kSceneFragment's DrawConstants is 80 bytes under std140");
+
+constexpr SDL_GPUTextureFormat kFormat = SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM;   // the target's and every texture's
+
+// --- state ---------------------------------------------------------------------------
+
+Options g_opt;
+SDL_GPUDevice* g_device;
+SDL_Window* g_window;                // the window the device has claimed
+SDL_GPUTextureFormat g_swap_format;  // the swap chain's, for the present's pipeline
+
+SDL_GPUTexture* g_target;
+U g_target_w, g_target_h;
+U g_pad_x;   // target pixels each side of the game's view (DIV-0041): every vertex x moves by it
+U g_scale;   // the target's k
+U g_pending_scale;   // DIV-0042: a k asked for by RequestScale, applied after the next present; 0 none
+void (*g_rescale_hook)(U);
+
+SDL_GPUShader* g_scene_vs;
+SDL_GPUShader* g_scene_fs;
+SDL_GPUShader* g_present_vs;
+SDL_GPUShader* g_present_fs;
+SDL_GPUGraphicsPipeline* g_present_pipe;
+SDL_GPUBuffer* g_vertices;
+U g_vertex_capacity;
+SDL_GPUSampler* g_sampler_point;            // wrap, as the game's textures are addressed
+SDL_GPUSampler* g_sampler_linear;
+SDL_GPUSampler* g_sampler_present_point;    // clamp: the present, the grabs, the movies
+SDL_GPUSampler* g_sampler_present_linear;
+SDL_GPUTexture* g_none;        // 1 x 1, for a slot Direct3D 11 leaves unbound
+SDL_GPUTexture* g_none_r8;
+bool g_stp_view;               // BOF3X_STPVIEW, diagnostic: draw bit-15 texels magenta
+Look g_look = Look::kClean;
+double g_picture_time;         // as render_d3d11.cpp's: the looks' clock, in game frames
+bool g_last_in_between;
+
+// A scene pipeline: one for each topology and blend a frame has asked for.
+// `mode` 0 no blend; 1 the D3DBLEND pair src / dst; 2 the draw by texel's
+// second draw (SRC_ALPHA / ONE_MINUS_SRC_ALPHA).
+struct PipeEntry {
+    U topology, mode, src, dst;
+    SDL_GPUGraphicsPipeline* pipe;
+};
+PipeEntry g_pipes[64];
+U g_n_pipes;
+
+struct GpuTexture {
+    SDL_GPUTexture* texture;
+    U width, height;
+    SDL_GPUTexture* stp;   // DIV-0160: the bit-15 plane, R8; made on the first upload that carries one
+};
+
+// DIV-0125 (fb_grab.h): a frame-buffer grab's texture, at the scale it was
+// grabbed. Kept across frames, as render_d3d11.cpp's.
+struct GrabSlot {
+    SDL_GPUTexture* texture;
+    U width, height;
+};
+GrabSlot g_grab_slots[fb_grab::kSlots];
+
+std::uint32_t g_main_thread;
+
+// The frame being run: one command buffer from its first upload to the
+// present, at most one pass open in it.
+SDL_GPUCommandBuffer* g_cmd;
+SDL_GPURenderPass* g_pass;          // the scene's, on the target; null between passes
+SDL_GPUGraphicsPipeline* g_bound;   // the pipeline bound in g_pass
+bool g_clear_pending;               // the next scene pass clears the target to g_clear
+SDL_FColor g_clear;
+
+// Upload memory for the frame: one transfer buffer filled from its start, and
+// a larger one made for the frame when it runs out.
+constexpr U kUploadBytes = 8 * 1024 * 1024;
+SDL_GPUTransferBuffer* g_upload;        // kUploadBytes, kept
+SDL_GPUTransferBuffer* g_upload_now;    // the one being filled: g_upload or a frame's own
+U g_upload_size, g_upload_used;
+bool g_upload_fresh;                    // g_upload has not been mapped in this frame yet
+
+// Counts for one line every 600 presents under BOF3X_SDLGPU_STATS.
+bool g_stats;
+U g_stat_frames, g_stat_passes, g_stat_draws, g_stat_uploads, g_stat_texel_runs, g_stat_texel_triangles;
+
+// --- helpers -------------------------------------------------------------------------
+
+[[noreturn]] void Fail(const char* what) { bof3::Fatal("render (SDL GPU): %s failed: %s", what, SDL_GetError()); }
+
+template <class T> T* Made(T* object, const char* what) {
+    if (!object) Fail(what);
+    return object;
+}
+
+void CheckShaderSource(const char* name, const char* source, const char* sha256) {
+    std::string hex;
+    if (!bof3x::Sha256HexBytes(source, std::strlen(source), hex)) bof3::Fatal("render: sha256 of the %s shader failed", name);
+    if (hex != sha256)
+        bof3::Fatal("render: the %s shader's source (sha256 %s) is not the one shaders_spirv.h was made from (%s): "
+                    "run tools/compile_shaders_spirv.py and build again", name, hex.c_str(), sha256);
+}
+
+template <std::size_t N>
+SDL_GPUShader* MakeShader(const unsigned char (&code)[N], SDL_GPUShaderStage stage, U samplers, U uniforms, const char* what) {
+    SDL_GPUShaderCreateInfo info = {};
+    info.code_size = N;
+    info.code = code;
+    info.entrypoint = "main";
+    info.format = SDL_GPU_SHADERFORMAT_SPIRV;
+    info.stage = stage;
+    info.num_samplers = samplers;
+    info.num_uniform_buffers = uniforms;
+    return Made(SDL_CreateGPUShader(g_device, &info), what);
+}
+
+SDL_GPUSampler* MakeSampler(bool point, bool clamp) {
+    SDL_GPUSamplerCreateInfo s = {};
+    s.min_filter = s.mag_filter = point ? SDL_GPU_FILTER_NEAREST : SDL_GPU_FILTER_LINEAR;
+    s.mipmap_mode = point ? SDL_GPU_SAMPLERMIPMAPMODE_NEAREST : SDL_GPU_SAMPLERMIPMAPMODE_LINEAR;
+    s.address_mode_u = s.address_mode_v = s.address_mode_w =
+        clamp ? SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE : SDL_GPU_SAMPLERADDRESSMODE_REPEAT;
+    s.max_lod = 1000.0f;
+    return Made(SDL_CreateGPUSampler(g_device, &s), "SDL_CreateGPUSampler");
+}
+
+SDL_GPUTexture* MakeTexture(U w, U h, SDL_GPUTextureFormat format, SDL_GPUTextureUsageFlags usage, U levels, const char* what) {
+    SDL_GPUTextureCreateInfo d = {};
+    d.type = SDL_GPU_TEXTURETYPE_2D;
+    d.format = format;
+    d.usage = usage;
+    d.width = w;
+    d.height = h;
+    d.layer_count_or_depth = 1;
+    d.num_levels = levels;
+    d.sample_count = SDL_GPU_SAMPLECOUNT_1;
+    return Made(SDL_CreateGPUTexture(g_device, &d), what);
+}
+
+void Release(SDL_GPUTexture*& t) {
+    if (t) SDL_ReleaseGPUTexture(g_device, t);   // SDL keeps it until the commands that use it have run
+    t = nullptr;
+}
+
+// D3DBLEND 1..11 as SDL's factor.
+SDL_GPUBlendFactor Factor(U d3dblend) {
+    switch (d3dblend) {
+    case 1: return SDL_GPU_BLENDFACTOR_ZERO;
+    case 2: return SDL_GPU_BLENDFACTOR_ONE;
+    case 3: return SDL_GPU_BLENDFACTOR_SRC_COLOR;
+    case 4: return SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_COLOR;
+    case 5: return SDL_GPU_BLENDFACTOR_SRC_ALPHA;
+    case 6: return SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+    case 7: return SDL_GPU_BLENDFACTOR_DST_ALPHA;
+    case 8: return SDL_GPU_BLENDFACTOR_ONE_MINUS_DST_ALPHA;
+    case 9: return SDL_GPU_BLENDFACTOR_DST_COLOR;
+    case 10: return SDL_GPU_BLENDFACTOR_ONE_MINUS_DST_COLOR;
+    case 11: return SDL_GPU_BLENDFACTOR_SRC_ALPHA_SATURATE;
+    }
+    bof3::Fatal("render: blend factor %u", d3dblend);
+}
+
+SDL_GPUGraphicsPipeline* MakePipeline(SDL_GPUShader* vs, SDL_GPUShader* fs, bool scene, SDL_GPUPrimitiveType primitive,
+                                      SDL_GPUTextureFormat format, const SDL_GPUColorTargetBlendState& blend) {
+    const SDL_GPUVertexBufferDescription buffer = {0, sizeof(Vertex), SDL_GPU_VERTEXINPUTRATE_VERTEX, 0};
+    const SDL_GPUVertexAttribute attributes[] = {
+        {0, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4, offsetof(Vertex, x)},
+        {1, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, offsetof(Vertex, diffuse)},
+        {2, 0, SDL_GPU_VERTEXELEMENTFORMAT_UBYTE4_NORM, offsetof(Vertex, specular)},
+        {3, 0, SDL_GPU_VERTEXELEMENTFORMAT_FLOAT2, offsetof(Vertex, u)},
+    };
+    SDL_GPUColorTargetDescription target = {};
+    target.format = format;
+    target.blend_state = blend;
+    SDL_GPUGraphicsPipelineCreateInfo info = {};
+    info.vertex_shader = vs;
+    info.fragment_shader = fs;
+    if (scene) {
+        info.vertex_input_state.vertex_buffer_descriptions = &buffer;
+        info.vertex_input_state.num_vertex_buffers = 1;
+        info.vertex_input_state.vertex_attributes = attributes;
+        info.vertex_input_state.num_vertex_attributes = 4;
+    }
+    info.primitive_type = primitive;
+    info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
+    info.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_NONE;
+    info.rasterizer_state.enable_depth_clip = false;   // as Direct3D 11's DepthClipEnable FALSE
+    info.multisample_state.sample_count = SDL_GPU_SAMPLECOUNT_1;
+    info.target_info.color_target_descriptions = &target;
+    info.target_info.num_color_targets = 1;
+    return Made(SDL_CreateGPUGraphicsPipeline(g_device, &info), "SDL_CreateGPUGraphicsPipeline");
+}
+
+// The alpha channel as render_d3d11.cpp's BlendFor writes it: the source's.
+SDL_GPUColorTargetBlendState Blend(SDL_GPUBlendFactor src, SDL_GPUBlendFactor dst) {
+    SDL_GPUColorTargetBlendState b = {};
+    b.enable_blend = true;
+    b.src_color_blendfactor = src;
+    b.dst_color_blendfactor = dst;
+    b.color_blend_op = SDL_GPU_BLENDOP_ADD;
+    b.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE;
+    b.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ZERO;
+    b.alpha_blend_op = SDL_GPU_BLENDOP_ADD;
+    return b;
+}
+
+SDL_GPUGraphicsPipeline* ScenePipe(U topology, U mode, U src, U dst) {
+    if (mode != 1) src = dst = 0;
+    for (U i = 0; i < g_n_pipes; ++i) {
+        const PipeEntry& e = g_pipes[i];
+        if (e.topology == topology && e.mode == mode && e.src == src && e.dst == dst) return e.pipe;
+    }
+    if (g_n_pipes >= 64) bof3::Fatal("render: more than 64 scene pipelines");
+    SDL_GPUColorTargetBlendState blend = {};
+    if (mode == 1) blend = Blend(Factor(src), Factor(dst));
+    if (mode == 2) blend = Blend(SDL_GPU_BLENDFACTOR_SRC_ALPHA, SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA);
+    const SDL_GPUPrimitiveType primitive = topology == 0   ? SDL_GPU_PRIMITIVETYPE_TRIANGLELIST
+                                           : topology == 1 ? SDL_GPU_PRIMITIVETYPE_LINELIST
+                                                           : SDL_GPU_PRIMITIVETYPE_POINTLIST;
+    SDL_GPUGraphicsPipeline* pipe = MakePipeline(g_scene_vs, g_scene_fs, true, primitive, kFormat, blend);
+    g_pipes[g_n_pipes++] = {topology, mode, src, dst, pipe};
+    bof3::Log("render: pipeline %u: topology %u, %s %u / %u", g_n_pipes, topology,
+              mode == 0 ? "no blend" : mode == 1 ? "blend" : "the draw by texel's second draw", src, dst);
+    return pipe;
+}
+
+// --- the frame's passes -----------------------------------------------------------------
+
+void BeginFrame() {
+    if (g_cmd) bof3::Fatal("render: a frame begun inside a frame");
+    g_cmd = Made(SDL_AcquireGPUCommandBuffer(g_device), "SDL_AcquireGPUCommandBuffer");
+    g_upload_now = g_upload;
+    g_upload_size = kUploadBytes;
+    g_upload_used = 0;
+    g_upload_fresh = true;
+}
+
+void EndPass() {
+    if (!g_pass) return;
+    SDL_EndGPURenderPass(g_pass);
+    g_pass = nullptr;
+    g_bound = nullptr;
+}
+
+// The scene's pass on the target, opened if none is: the target's picture
+// kept, or cleared when a clear is pending.
+SDL_GPURenderPass* Pass() {
+    if (g_pass) return g_pass;
+    SDL_GPUColorTargetInfo target = {};
+    target.texture = g_target;
+    target.load_op = g_clear_pending ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
+    target.clear_color = g_clear;
+    target.store_op = SDL_GPU_STOREOP_STORE;
+    g_clear_pending = false;
+    g_pass = Made(SDL_BeginGPURenderPass(g_cmd, &target, 1, nullptr), "SDL_BeginGPURenderPass");
+    const SDL_GPUBufferBinding vertices = {g_vertices, 0};
+    SDL_BindGPUVertexBuffers(g_pass, 0, &vertices, 1);
+    ++g_stat_passes;
+    return g_pass;
+}
+
+// `bytes` of upload memory for this frame, mapped: the block's start in *out,
+// its transfer buffer and offset in *buffer and *offset. Unmap with Unmap().
+void Upload(U bytes, SDL_GPUTransferBuffer** buffer, U* offset, unsigned char** out) {
+    const U aligned = (bytes + 15) & ~15u;
+    if (g_upload_used + aligned > g_upload_size) {
+        // The frame's memory is full: a buffer of its own for what is left,
+        // released at once - SDL keeps it until the frame's commands have run.
+        if (g_upload_now != g_upload) SDL_ReleaseGPUTransferBuffer(g_device, g_upload_now);
+        SDL_GPUTransferBufferCreateInfo info = {};
+        info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+        info.size = aligned > kUploadBytes ? aligned : kUploadBytes;
+        g_upload_now = Made(SDL_CreateGPUTransferBuffer(g_device, &info), "SDL_CreateGPUTransferBuffer");
+        g_upload_size = info.size;
+        g_upload_used = 0;
+    }
+    // The kept buffer's first map of a frame takes fresh memory (cycle): the
+    // last frame's commands may still read the old.
+    const bool cycle = g_upload_now == g_upload && g_upload_fresh;
+    if (g_upload_now == g_upload) g_upload_fresh = false;
+    auto* base = static_cast<unsigned char*>(SDL_MapGPUTransferBuffer(g_device, g_upload_now, cycle));
+    if (!base) Fail("SDL_MapGPUTransferBuffer");
+    *buffer = g_upload_now;
+    *offset = g_upload_used;
+    *out = base + g_upload_used;
+    g_upload_used += aligned;
+}
+
+void EndFrameUploads() {
+    if (g_upload_now != g_upload) SDL_ReleaseGPUTransferBuffer(g_device, g_upload_now);
+    g_upload_now = g_upload;
+}
+
+// Writes w x h texels of `bytes_per_texel` from `pixels` (rows `w *
+// bytes_per_texel` apart) into `texture`. Ends the scene's pass: a copy pass
+// cannot run inside it.
+void PutTexture(SDL_GPUTexture* texture, const unsigned char* pixels, U w, U h, U bytes_per_texel) {
+    EndPass();
+    SDL_GPUTransferBuffer* buffer;
+    U offset;
+    unsigned char* out;
+    Upload(w * h * bytes_per_texel, &buffer, &offset, &out);
+    std::memcpy(out, pixels, w * h * bytes_per_texel);
+    SDL_UnmapGPUTransferBuffer(g_device, buffer);
+    SDL_GPUCopyPass* copy = Made(SDL_BeginGPUCopyPass(g_cmd), "SDL_BeginGPUCopyPass");
+    SDL_GPUTextureTransferInfo src = {};
+    src.transfer_buffer = buffer;
+    src.offset = offset;
+    src.pixels_per_row = w;
+    src.rows_per_layer = h;
+    SDL_GPUTextureRegion dst = {};
+    dst.texture = texture;
+    dst.w = w;
+    dst.h = h;
+    dst.d = 1;
+    // No cycle: the texture keeps its place, and the draws recorded before
+    // this copy run before it.
+    SDL_UploadToGPUTexture(copy, &src, &dst, false);
+    SDL_EndGPUCopyPass(copy);
+    ++g_stat_uploads;
+}
+
+// --- textures ------------------------------------------------------------------------------
+
+void FreeGpu(Surface* s) {
+    auto* g = static_cast<GpuTexture*>(s->gpu);
+    Release(g->stp);
+    Release(g->texture);
+    std::free(g);
+    s->gpu = nullptr;
+}
+
+GpuTexture* GpuOf(Surface* s) {
+    auto* g = static_cast<GpuTexture*>(s->gpu);
+    if (g && (g->width != s->width || g->height != s->height)) {
+        FreeGpu(s);
+        g = nullptr;
+    }
+    if (!g) {
+        g = static_cast<GpuTexture*>(std::calloc(1, sizeof(GpuTexture)));
+        if (!g) bof3::Fatal("render: out of memory for a texture");
+        g->texture = MakeTexture(s->width, s->height, kFormat, SDL_GPU_TEXTUREUSAGE_SAMPLER, 1, "SDL_CreateGPUTexture");
+        g->width = s->width;
+        g->height = s->height;
+        s->gpu = g;
+        s->gpu_serial = 0;
+        s->dirty = true;
+    }
+    return g;
+}
+
+void Put(GpuTexture* g, const Surface* s, const Converted& c) {
+    PutTexture(g->texture, c.bgra, s->width, s->height, 4);
+    if (!c.stp) return;   // DIV-0160: the bit-15 plane, made on the first upload that carries one
+    if (!g->stp)
+        g->stp = MakeTexture(s->width, s->height, SDL_GPU_TEXTUREFORMAT_R8_UNORM, SDL_GPU_TEXTUREUSAGE_SAMPLER, 1,
+                             "SDL_CreateGPUTexture (bit 15)");
+    PutTexture(g->stp, c.stp, s->width, s->height, 1);
+}
+
+// Makes the GPU texture hold what `version` sees, as render_d3d11.cpp's Bind.
+GpuTexture* Bind(TexVersion* version) {
+    Surface* s = version->surface;
+    // A released surface is drawn only through a snapshot taken at its release.
+    if (!s->pixels && !version->pixels) bof3::Fatal("render: a draw uses a released surface with no snapshot");
+    GpuTexture* g = GpuOf(s);
+    if (version->pixels) {
+        // A snapshot: what the surface held when the draw was recorded. Not
+        // sent again while the texture still holds it (gpu_serial): each
+        // send here ends the pass.
+        if (s->gpu_serial != version->serial) {
+            Put(g, s, Convert(s, version->pixels, version->has_color_key, version->color_key));
+            s->gpu_serial = version->serial;
+        }
+        s->dirty = s->pixels != nullptr;   // the live pixels come next, if there are any
+    } else if (s->dirty) {
+        Put(g, s, Convert(s, s->pixels, s->has_color_key, s->color_key));
+        s->gpu_serial = 0;
+        s->dirty = false;
+    }
+    return g;
+}
+
+// --- the frame -------------------------------------------------------------------------------
+
+// DIV-0125: copies the picture's (x, y, w, h), in game pixels, from the
+// target into grab slot `slot` at the target's scale, as render_d3d11.cpp's
+// Grab. What lies outside the target is left transparent black.
+void Grab(const Command& c) {
+    if (c.grab_slot >= static_cast<U>(fb_grab::kSlots)) bof3::Fatal("render: grab slot %u", c.grab_slot);
+    GrabSlot& g = g_grab_slots[c.grab_slot];
+    const int k = static_cast<int>(g_scale);
+    const U w = static_cast<U>(c.grab_w * k), h = static_cast<U>(c.grab_h * k);
+    EndPass();
+    if (g_clear_pending) {   // a clear with no draw before the grab: the grab takes the cleared picture
+        Pass();
+        EndPass();
+    }
+    if (!g.texture || g.width != w || g.height != h) {
+        Release(g.texture);
+        g.texture = MakeTexture(w, h, kFormat, SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET, 1,
+                                "SDL_CreateGPUTexture (grab)");
+        g.width = w;
+        g.height = h;
+    }
+    const int x0 = c.grab_x * k + static_cast<int>(g_pad_x), y0 = c.grab_y * k;
+    const int x1 = x0 + static_cast<int>(w), y1 = y0 + static_cast<int>(h);
+    const int cx0 = x0 < 0 ? 0 : x0, cy0 = y0 < 0 ? 0 : y0;
+    const int cx1 = x1 > static_cast<int>(g_target_w) ? static_cast<int>(g_target_w) : x1;
+    const int cy1 = y1 > static_cast<int>(g_target_h) ? static_cast<int>(g_target_h) : y1;
+    if (cx0 != x0 || cy0 != y0 || cx1 != x1 || cy1 != y1) {
+        SDL_GPUColorTargetInfo clear = {};
+        clear.texture = g.texture;
+        clear.load_op = SDL_GPU_LOADOP_CLEAR;
+        clear.store_op = SDL_GPU_STOREOP_STORE;
+        SDL_EndGPURenderPass(Made(SDL_BeginGPURenderPass(g_cmd, &clear, 1, nullptr), "SDL_BeginGPURenderPass (grab)"));
+    }
+    if (cx0 >= cx1 || cy0 >= cy1) return;
+    SDL_GPUCopyPass* copy = Made(SDL_BeginGPUCopyPass(g_cmd), "SDL_BeginGPUCopyPass (grab)");
+    SDL_GPUTextureLocation src = {};
+    src.texture = g_target;
+    src.x = static_cast<U>(cx0);
+    src.y = static_cast<U>(cy0);
+    SDL_GPUTextureLocation dst = {};
+    dst.texture = g.texture;
+    dst.x = static_cast<U>(cx0 - x0);
+    dst.y = static_cast<U>(cy0 - y0);
+    SDL_CopyGPUTextureToTexture(copy, &src, &dst, static_cast<U>(cx1 - cx0), static_cast<U>(cy1 - cy0), 1, false);
+    SDL_EndGPUCopyPass(copy);
+}
+
+// True when triangles a and b (three vertices each) cover a common area. Two
+// that only touch - a shared edge, a shared corner - do not: no line through
+// the plane has both wholly on one side otherwise. A triangle of no area
+// covers nothing.
+bool Overlap(const Vertex* a, const Vertex* b) {
+    const Vertex* t[2] = {a, b};
+    for (int which = 0; which < 2; ++which) {
+        const Vertex* p = t[which];
+        const Vertex* q = t[1 - which];
+        const float area = (p[1].x - p[0].x) * (p[2].y - p[0].y) - (p[1].y - p[0].y) * (p[2].x - p[0].x);
+        if (area == 0.0f) return false;
+        for (int e = 0; e < 3; ++e) {
+            const Vertex& u = p[e];
+            const Vertex& v = p[(e + 1) % 3];
+            // q wholly on the side of edge u-v away from p's third corner, or on the line.
+            bool outside = true;
+            for (int i = 0; i < 3 && outside; ++i) {
+                const float side = (v.x - u.x) * (q[i].y - u.y) - (v.y - u.y) * (q[i].x - u.x);
+                if ((area > 0.0f) ? side > 0.0f : side < 0.0f) outside = false;
+            }
+            if (outside) return false;
+        }
+    }
+    return true;
+}
+
+void BindPipe(SDL_GPUGraphicsPipeline* pipe) {
+    if (g_bound == pipe) return;
+    SDL_BindGPUGraphicsPipeline(g_pass, pipe);
+    g_bound = pipe;
+}
+
+// One draw, or - by texel - a pair for each run of triangles, in state `s`.
+void Draw(const Frame& frame, const PipeState& s, U first, U count) {
+    DrawConstants c = {};
+    if (s.texture) c.flags |= 1;
+    if (s.texture && s.color_key) c.flags |= 2;
+    if (s.alpha_modulate) c.flags |= 4;
+    if (s.specular) c.flags |= 8;
+    if (s.alpha_test) c.flags |= 16;
+    if (g_stp_view && s.texture) c.flags |= 64;
+    c.ref = s.alpha_ref;
+    c.func = s.alpha_func;
+    // DIV-0125: a draw of a page that holds a grab samples the grab's
+    // texture there, as render_d3d11.cpp's Draw.
+    SDL_GPUTexture* grab = nullptr;
+    SDL_GPUTexture* grab2 = nullptr;
+    if (s.texture && s.grab_slot && g_grab_slots[s.grab_slot - 1].texture) {
+        c.flags |= 32;
+        grab = g_grab_slots[s.grab_slot - 1].texture;
+        c.grab0[0] = s.grab_off[0];
+        c.grab0[1] = s.grab_off[1];
+        c.grab0[2] = s.grab_tile[0];
+        c.grab0[3] = s.grab_tile[1];
+        c.grab1[0] = s.grab_size[0];
+        c.grab1[1] = s.grab_size[1];
+    }
+    if (s.texture && s.grab_slot2 && g_grab_slots[s.grab_slot2 - 1].texture) {   // the page's second grab
+        c.flags |= 128;
+        grab2 = g_grab_slots[s.grab_slot2 - 1].texture;
+        c.grab0[2] = s.grab_tile[0];
+        c.grab0[3] = s.grab_tile[1];
+        c.grab2[0] = s.grab_off2[0];
+        c.grab2[1] = s.grab_off2[1];
+        c.grab3[0] = s.grab_size2[0];
+        c.grab3[1] = s.grab_size2[1];
+    }
+    GpuTexture* bound = s.texture ? Bind(s.texture) : nullptr;   // may end the pass, so before Pass()
+    if (bound && bound->stp) c.flags |= 256;
+    // DIV-0160 step 3: a blended draw of a texture that carries bit 15 blends
+    // only its bit-15 texels. Not a draw inside a DIV-0125 grab: the grab's
+    // texels are the picture's, whose bit 15 the plane does not hold.
+    const bool by_texel = StpBlend() && bound && bound->stp && s.blend_enable && !(c.flags & (32 | 128)) &&
+                          StpFactors(s.src_blend, s.dst_blend);
+    SDL_GPURenderPass* pass = Pass();
+    SDL_GPUSampler* sampler = s.point_filter ? g_sampler_point : g_sampler_linear;
+    SDL_GPUSampler* grab_sampler = s.point_filter ? g_sampler_present_point : g_sampler_present_linear;
+    const SDL_GPUTextureSamplerBinding textures[4] = {
+        {bound ? bound->texture : g_none, sampler},
+        {grab ? grab : g_none, grab_sampler},
+        {bound && bound->stp ? bound->stp : g_none_r8, sampler},
+        {grab2 ? grab2 : g_none, grab_sampler},
+    };
+    SDL_BindGPUFragmentSamplers(pass, 0, textures, 4);
+    if (!by_texel) {
+        BindPipe(ScenePipe(s.topology, s.blend_enable ? 1 : 0, s.src_blend, s.dst_blend));
+        SDL_PushGPUFragmentUniformData(g_cmd, 0, &c, sizeof c);
+        SDL_DrawGPUPrimitives(pass, count, 1, first, 0);
+        ++g_stat_draws;
+        return;
+    }
+    // By texel: the pair for each run of primitives of which no two overlap,
+    // so that a primitive drawn over another still lies over it.
+    SDL_GPUGraphicsPipeline* blend = ScenePipe(s.topology, 1, s.src_blend, s.dst_blend);
+    SDL_GPUGraphicsPipeline* opaque = ScenePipe(s.topology, 2, 0, 0);
+    const U per = s.topology == 0 ? 3 : s.topology == 1 ? 2 : 1;
+    constexpr U kRun = 64;   // triangles a run holds at most: each new one is tested against all of it
+    U run_first = first, run_count = 0;
+    auto flush = [&] {
+        if (run_count == 0) return;
+        DrawConstants pair = c;
+        pair.flags = c.flags | 512;
+        BindPipe(blend);
+        SDL_PushGPUFragmentUniformData(g_cmd, 0, &pair, sizeof pair);
+        SDL_DrawGPUPrimitives(pass, run_count * per, 1, run_first, 0);
+        pair.flags = c.flags | 1024;
+        BindPipe(opaque);
+        SDL_PushGPUFragmentUniformData(g_cmd, 0, &pair, sizeof pair);
+        SDL_DrawGPUPrimitives(pass, run_count * per, 1, run_first, 0);
+        g_stat_draws += 2;
+        ++g_stat_texel_runs;
+        g_stat_texel_triangles += run_count;
+        run_first += run_count * per;
+        run_count = 0;
+    };
+    for (U v = first; v + per <= first + count; v += per) {
+        bool joins = run_count < kRun;
+        if (joins && run_count > 0) {
+            if (s.topology != 0) {
+                joins = false;   // a line or a point: one a run
+            } else {
+                for (U i = 0; i < run_count && joins; ++i)
+                    if (Overlap(frame.vertices + run_first + i * 3, frame.vertices + v)) joins = false;
+            }
+        }
+        if (!joins) flush();
+        ++run_count;
+    }
+    flush();
+}
+
+void RunFrame(Frame& frame) {
+    BeginFrame();
+    // Vertices, once, before the first pass.
+    if (frame.n_vertices > 0) {
+        if (frame.n_vertices > g_vertex_capacity) bof3::Fatal("render: %u vertices exceed the buffer", frame.n_vertices);
+        const U bytes = frame.n_vertices * sizeof(Vertex);
+        SDL_GPUTransferBuffer* buffer;
+        U offset;
+        unsigned char* out;
+        Upload(bytes, &buffer, &offset, &out);
+        std::memcpy(out, frame.vertices, bytes);
+        SDL_UnmapGPUTransferBuffer(g_device, buffer);
+        SDL_GPUCopyPass* copy = Made(SDL_BeginGPUCopyPass(g_cmd), "SDL_BeginGPUCopyPass (vertices)");
+        const SDL_GPUTransferBufferLocation src = {buffer, offset};
+        const SDL_GPUBufferRegion dst = {g_vertices, 0, bytes};
+        SDL_UploadToGPUBuffer(copy, &src, &dst, true);   // cycle: the last frame's draws may still read the old
+        SDL_EndGPUCopyPass(copy);
+    }
+    const struct {
+        float w, h, pad_x, pad_y;
+    } fc = {static_cast<float>(g_target_w), static_cast<float>(g_target_h), static_cast<float>(g_pad_x), 0};
+    SDL_PushGPUVertexUniformData(g_cmd, 0, &fc, sizeof fc);
+
+    // Consecutive draws in one state merge into one call.
+    bool pending = false;
+    PipeState state = {};
+    U first = 0, count = 0;
+    for (U i = 0; i < frame.n_commands; ++i) {
+        const Command& c = frame.commands[i];
+        if (c.kind == Cmd::kClear) {
+            if (pending) Draw(frame, state, first, count);
+            pending = false;
+            EndPass();
+            g_clear = {((c.color >> 16) & 0xFF) / 255.0f, ((c.color >> 8) & 0xFF) / 255.0f, (c.color & 0xFF) / 255.0f, 1.0f};
+            g_clear_pending = true;
+            continue;
+        }
+        if (c.kind == Cmd::kGrab) {   // DIV-0125: the picture so far, before the draws after it
+            if (pending) Draw(frame, state, first, count);
+            pending = false;
+            Grab(c);
+            continue;
+        }
+        if (pending && SameState(state, c.state) && first + count == c.first) {
+            count += c.count;
+            continue;
+        }
+        if (pending) Draw(frame, state, first, count);
+        state = c.state;
+        first = c.first;
+        count = c.count;
+        pending = true;
+    }
+    if (pending) Draw(frame, state, first, count);
+    if (g_clear_pending) Pass();   // a clear nothing was drawn after
+    EndPass();
+}
+
+// The frame's commands sent. The frame is over.
+void Submit() {
+    EndFrameUploads();
+    SDL_GPUCommandBuffer* cmd = g_cmd;
+    g_cmd = nullptr;
+    if (!SDL_SubmitGPUCommandBuffer(cmd)) Fail("SDL_SubmitGPUCommandBuffer");
+}
+
+// The swap chain's texture for this frame, and its size. Null when there is
+// nothing to show: the window is gone (as render_d3d11.cpp's WindowBuffers)
+// or minimised.
+SDL_GPUTexture* WindowTexture(U* w, U* h) {
+    U cw = 0, ch = 0;
+    if (!WindowClientSize(g_opt.hwnd, &cw, &ch)) return nullptr;
+    if (cw == 0 || ch == 0) return nullptr;
+    SDL_GPUTexture* texture = nullptr;
+    if (!SDL_WaitAndAcquireGPUSwapchainTexture(g_cmd, g_window, &texture, w, h)) Fail("SDL_WaitAndAcquireGPUSwapchainTexture");
+    return texture;
+}
+
+// `source` drawn into (x, y, w, h) of `window`, black around it.
+void DrawPicture(SDL_GPUTexture* window, SDL_GPUTexture* source, SDL_GPUSampler* sampler, float x, float y, float w, float h) {
+    SDL_GPUColorTargetInfo target = {};
+    target.texture = window;
+    target.load_op = SDL_GPU_LOADOP_CLEAR;
+    target.clear_color = {0, 0, 0, 1};
+    target.store_op = SDL_GPU_STOREOP_STORE;
+    SDL_GPURenderPass* pass = Made(SDL_BeginGPURenderPass(g_cmd, &target, 1, nullptr), "SDL_BeginGPURenderPass (present)");
+    if (w > 0 && h > 0) {
+        const SDL_GPUViewport vp = {x, y, w, h, 0, 1};
+        SDL_SetGPUViewport(pass, &vp);
+        SDL_BindGPUGraphicsPipeline(pass, g_present_pipe);
+        const SDL_GPUTextureSamplerBinding binding = {source, sampler};
+        SDL_BindGPUFragmentSamplers(pass, 0, &binding, 1);
+        SDL_DrawGPUPrimitives(pass, 4, 1, 0, 0);
+    }
+    SDL_EndGPURenderPass(pass);
+}
+
+void Show(bool in_between) {
+    const double step = (in_between || g_last_in_between) ? 0.5 : 1.0;
+    g_last_in_between = in_between;
+    g_picture_time += step;
+    U cw = 0, ch = 0;
+    SDL_GPUTexture* window = WindowTexture(&cw, &ch);
+    if (window) {
+        const PictureRect r = PresentRect(cw, ch, g_target_w, g_target_h, g_opt.snap);   // DIV-0042
+        DrawPicture(window, g_target, g_opt.point_filter ? g_sampler_present_point : g_sampler_present_linear,
+                    static_cast<float>(r.x), static_cast<float>(r.y), static_cast<float>(r.w), static_cast<float>(r.h));
+    }
+    Submit();
+    if (g_stats && ++g_stat_frames == 600) {
+        bof3::Log("render: 600 presents: %u passes, %u draws, %u uploads, %u runs of %u triangles by texel", g_stat_passes,
+                  g_stat_draws, g_stat_uploads, g_stat_texel_runs, g_stat_texel_triangles);
+        g_stat_frames = g_stat_passes = g_stat_draws = g_stat_uploads = g_stat_texel_runs = g_stat_texel_triangles = 0;
+    }
+}
+
+// --- set-up ----------------------------------------------------------------------------
+
+// The target, cleared to opaque black as render_d3d11.cpp's MakeTarget clears it.
+void MakeTarget(U w, U h) {
+    Release(g_target);
+    g_target = MakeTexture(w, h, kFormat, SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET, 1,
+                           "SDL_CreateGPUTexture (target)");
+    g_target_w = w;
+    g_target_h = h;
+    SDL_GPUCommandBuffer* cmd = Made(SDL_AcquireGPUCommandBuffer(g_device), "SDL_AcquireGPUCommandBuffer (target)");
+    SDL_GPUColorTargetInfo target = {};
+    target.texture = g_target;
+    target.load_op = SDL_GPU_LOADOP_CLEAR;
+    target.clear_color = {0, 0, 0, 1};
+    target.store_op = SDL_GPU_STOREOP_STORE;
+    SDL_EndGPURenderPass(Made(SDL_BeginGPURenderPass(cmd, &target, 1, nullptr), "SDL_BeginGPURenderPass (target)"));
+    if (!SDL_SubmitGPUCommandBuffer(cmd)) Fail("SDL_SubmitGPUCommandBuffer (target)");
+}
+
+// The device, the window claimed for it, and what the present and the movies
+// both draw with.
+void MakeDevice(const Options& options) {
+    g_stp_view = bof3::os::GetEnv("BOF3X_STPVIEW", nullptr, 0) > 0;   // diagnostic (DIV-0160's plane)
+    g_stats = bof3::os::GetEnv("BOF3X_SDLGPU_STATS", nullptr, 0) > 0;
+    const bool debug = bof3::os::GetEnv("BOF3X_D3D_DEBUG", nullptr, 0) > 0;   // the one switch for either API's checks
+    g_device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, debug, nullptr);
+    if (!g_device && debug) {
+        bof3::Log("render: no SDL GPU device with its checks on (%s), retrying without", SDL_GetError());
+        g_device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, false, nullptr);
+    }
+    if (!g_device) Fail("SDL_CreateGPUDevice");
+    g_window = static_cast<SDL_Window*>(SwapChainWindow(options.hwnd));
+    if (!SDL_ClaimWindowForGPUDevice(g_device, g_window)) Fail("SDL_ClaimWindowForGPUDevice");
+    // Without vsync: SDL's IMMEDIATE where the window takes it, else MAILBOX,
+    // else what the window has (VSYNC is always there).
+    SDL_GPUPresentMode mode = SDL_GPU_PRESENTMODE_VSYNC;
+    if (!options.vsync) {
+        if (SDL_WindowSupportsGPUPresentMode(g_device, g_window, SDL_GPU_PRESENTMODE_IMMEDIATE)) mode = SDL_GPU_PRESENTMODE_IMMEDIATE;
+        else if (SDL_WindowSupportsGPUPresentMode(g_device, g_window, SDL_GPU_PRESENTMODE_MAILBOX)) mode = SDL_GPU_PRESENTMODE_MAILBOX;
+    }
+    if (!SDL_SetGPUSwapchainParameters(g_device, g_window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, mode)) Fail("SDL_SetGPUSwapchainParameters");
+    g_swap_format = SDL_GetGPUSwapchainTextureFormat(g_device, g_window);
+    bof3::Log("render: SDL GPU device \"%s\", swap chain format %d, present mode %s%s", SDL_GetGPUDeviceDriver(g_device),
+              static_cast<int>(g_swap_format),
+              mode == SDL_GPU_PRESENTMODE_VSYNC ? "vsync" : mode == SDL_GPU_PRESENTMODE_IMMEDIATE ? "immediate" : "mailbox",
+              !options.vsync && mode == SDL_GPU_PRESENTMODE_VSYNC ? " (no vsync asked; the window has no other mode)" : "");
+
+    CheckShaderSource("present vertex", kPresentVertex, bof3::shaders_spirv::kPresentVertexSourceSha256);
+    CheckShaderSource("present fragment", kPresentFragment, bof3::shaders_spirv::kPresentFragmentSourceSha256);
+    g_present_vs = MakeShader(bof3::shaders_spirv::kPresentVertex, SDL_GPU_SHADERSTAGE_VERTEX, 0, 0, "SDL_CreateGPUShader (present vertex)");
+    g_present_fs = MakeShader(bof3::shaders_spirv::kPresentFragment, SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0, "SDL_CreateGPUShader (present fragment)");
+    g_present_pipe = MakePipeline(g_present_vs, g_present_fs, false, SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, g_swap_format, {});
+    g_sampler_present_point = MakeSampler(true, true);
+    g_sampler_present_linear = MakeSampler(false, true);
+    SDL_GPUTransferBufferCreateInfo upload = {};
+    upload.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+    upload.size = kUploadBytes;
+    g_upload = Made(SDL_CreateGPUTransferBuffer(g_device, &upload), "SDL_CreateGPUTransferBuffer");
+}
+
+// The movies' picture (PresentMovie): a texture of the movie's size, made at
+// the first frame, released when the set-up takes the device over.
+SDL_GPUTexture* g_movie;
+U g_movie_w, g_movie_h;
+bool g_movie_whole;
+
+void InitOnStack(const Options& options) {
+    FpuGuard fpu;
+    if (bof3::os::GetEnv("BOF3X_PIXEL_OFFSET", nullptr, 0) > 0)
+        bof3::Fatal("render: BOF3X_PIXEL_OFFSET is not built on the SDL GPU backend (its shaders are the build's SPIR-V, "
+                    "at 0.5): unset it, or unset BOF3X_RENDER_API for Direct3D 11");
+    g_look = LookWanted();
+    if (g_look == Look::kSatpixie)
+        bof3::Fatal("render: the SatPixie look (BOF3X_PRESENT=satpixie, DIV-0043) is not built on the SDL GPU backend yet "
+                    "(docs/sdl-gpu-round.md, stage S3): choose the clean look, or unset BOF3X_RENDER_API for Direct3D 11");
+    if (g_device) {
+        // The movies made the device on this window (PresentMovie): kept.
+        if (SwapChainWindow(options.hwnd) != SwapChainWindow(g_opt.hwnd))
+            bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
+                        g_opt.hwnd);
+        Release(g_movie);
+        g_movie_w = g_movie_h = 0;
+        g_opt = options;
+        bof3::Log("render: the SDL GPU device the movies made is kept; the set-up makes the rest");
+    } else {
+        g_opt = options;
+        MakeDevice(options);
+    }
+    g_pad_x = options.pad_x * options.scale;
+    g_scale = options.scale;
+    MakeTarget((options.logical_w + 2 * options.pad_x) * options.scale, options.logical_h * options.scale);
+
+    CheckShaderSource("scene vertex", kSceneVertex, bof3::shaders_spirv::kSceneVertexSourceSha256);
+    CheckShaderSource("scene fragment", kSceneFragment, bof3::shaders_spirv::kSceneFragmentSourceSha256);
+    g_scene_vs = MakeShader(bof3::shaders_spirv::kSceneVertex, SDL_GPU_SHADERSTAGE_VERTEX, 0, 1, "SDL_CreateGPUShader (scene vertex)");
+    g_scene_fs = MakeShader(bof3::shaders_spirv::kSceneFragment, SDL_GPU_SHADERSTAGE_FRAGMENT, 4, 1, "SDL_CreateGPUShader (scene fragment)");
+
+    const Frame& frame = CurrentFrame();
+    g_vertex_capacity = frame.max_vertices;
+    SDL_GPUBufferCreateInfo vb = {};
+    vb.usage = SDL_GPU_BUFFERUSAGE_VERTEX;
+    vb.size = g_vertex_capacity * sizeof(Vertex);
+    g_vertices = Made(SDL_CreateGPUBuffer(g_device, &vb), "SDL_CreateGPUBuffer (vertices)");
+    g_sampler_point = MakeSampler(true, false);
+    g_sampler_linear = MakeSampler(false, false);
+    // The stand-ins: one transparent black texel each, written once.
+    g_none = MakeTexture(1, 1, kFormat, SDL_GPU_TEXTUREUSAGE_SAMPLER, 1, "SDL_CreateGPUTexture (stand-in)");
+    g_none_r8 = MakeTexture(1, 1, SDL_GPU_TEXTUREFORMAT_R8_UNORM, SDL_GPU_TEXTUREUSAGE_SAMPLER, 1, "SDL_CreateGPUTexture (stand-in)");
+    BeginFrame();
+    const unsigned char zero[4] = {0, 0, 0, 0};
+    PutTexture(g_none, zero, 1, 1, 4);
+    PutTexture(g_none_r8, zero, 1, 1, 1);
+    Submit();
+    // The pipelines every frame uses, made now and not at the first draw that
+    // asks: triangles with no blend, Capcom's four pairs (D3d_SetBlend), and
+    // the draw by texel's second draw.
+    ScenePipe(0, 0, 0, 0);
+    ScenePipe(0, 1, 5, 6);
+    ScenePipe(0, 1, 2, 2);
+    ScenePipe(0, 1, 1, 4);
+    ScenePipe(0, 1, 5, 2);
+    ScenePipe(0, 2, 0, 0);
+
+    U cw = 0, ch = 0;
+    WindowClientSize(options.hwnd, &cw, &ch);
+    bof3::Log("render: SDL GPU (%s), window %u x %u, target %u x %u (view %u x %u at %u, %u columns a side), present %s",
+              SDL_GetGPUDeviceDriver(g_device), cw, ch, g_target_w, g_target_h, options.logical_w, options.logical_h,
+              options.scale, options.pad_x, options.point_filter ? "point" : "linear");
+    bof3::Log("DIV-0042    present: %s", options.snap ? "whole multiples of the picture" : "the picture fitted to the client");
+}
+
+// DIV-0042: the target remade at the scale RequestScale asked for, as
+// render_d3d11.cpp's ApplyPendingScale.
+void ApplyPendingScale() {
+    const U k = g_pending_scale;
+    g_pending_scale = 0;
+    if (k == 0 || k == g_scale) return;
+    g_scale = k;
+    g_pad_x = g_opt.pad_x * k;
+    MakeTarget((g_opt.logical_w + 2 * g_opt.pad_x) * k, g_opt.logical_h * k);
+    bof3::Log("DIV-0042    target %u x %u at scale %u", g_target_w, g_target_h, k);
+    if (g_rescale_hook) g_rescale_hook(k);
+}
+
+void PresentOnStack(Frame& frame, bool in_between) {
+    FpuGuard fpu;
+    RunFrame(frame);
+    Show(in_between);
+    // PROTOTYPE (interp.h): an in-between picture is the frame still to be
+    // presented, so its surfaces and the target's size stay as they are.
+    if (in_between) return;
+    SweepReleased();
+    ApplyPendingScale();
+}
+
+// `texture` (w x h, `format`) read back: the bytes as B, G, R, A, rows w * 4
+// apart, in memory the caller frees with std::free. Null, with the reason
+// logged, when it cannot be read.
+unsigned char* ReadBack(SDL_GPUCommandBuffer* cmd, SDL_GPUTexture* texture, U w, U h, SDL_GPUTextureFormat format) {
+    SDL_GPUTransferBufferCreateInfo info = {};
+    info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD;
+    info.size = w * h * 4;
+    SDL_GPUTransferBuffer* buffer = SDL_CreateGPUTransferBuffer(g_device, &info);
+    if (!buffer) {
+        bof3::Log("render: SaveFrame: no transfer buffer (%s)", SDL_GetError());
+        SDL_SubmitGPUCommandBuffer(cmd);
+        return nullptr;
+    }
+    SDL_GPUCopyPass* copy = Made(SDL_BeginGPUCopyPass(cmd), "SDL_BeginGPUCopyPass (read back)");
+    SDL_GPUTextureRegion src = {};
+    src.texture = texture;
+    src.w = w;
+    src.h = h;
+    src.d = 1;
+    SDL_GPUTextureTransferInfo dst = {};
+    dst.transfer_buffer = buffer;
+    dst.pixels_per_row = w;
+    dst.rows_per_layer = h;
+    SDL_DownloadFromGPUTexture(copy, &src, &dst);
+    SDL_EndGPUCopyPass(copy);
+    SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
+    if (!fence) Fail("SDL_SubmitGPUCommandBufferAndAcquireFence");
+    if (!SDL_WaitForGPUFences(g_device, true, &fence, 1)) Fail("SDL_WaitForGPUFences");
+    SDL_ReleaseGPUFence(g_device, fence);
+    auto* out = static_cast<unsigned char*>(std::malloc(w * h * 4));
+    const auto* mapped = static_cast<const unsigned char*>(SDL_MapGPUTransferBuffer(g_device, buffer, false));
+    if (!out || !mapped) {
+        bof3::Log("render: SaveFrame: the read back could not be mapped (%s)", mapped ? "out of memory" : SDL_GetError());
+        std::free(out);
+        out = nullptr;
+    } else if (format == SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM) {
+        std::memcpy(out, mapped, w * h * 4);
+    } else if (format == SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM) {
+        for (U i = 0; i < w * h; ++i) {
+            out[i * 4] = mapped[i * 4 + 2];
+            out[i * 4 + 1] = mapped[i * 4 + 1];
+            out[i * 4 + 2] = mapped[i * 4];
+            out[i * 4 + 3] = mapped[i * 4 + 3];
+        }
+    } else {
+        bof3::Log("render: SaveFrame: texture format %d is neither B8G8R8A8 nor R8G8B8A8", static_cast<int>(format));
+        std::free(out);
+        out = nullptr;
+    }
+    if (mapped) SDL_UnmapGPUTransferBuffer(g_device, buffer);
+    SDL_ReleaseGPUTransferBuffer(g_device, buffer);
+    return out;
+}
+
+bool SaveOnStack(const wchar_t* path) {
+    FpuGuard fpu;
+    if (!g_target) return false;
+    SDL_GPUCommandBuffer* cmd = Made(SDL_AcquireGPUCommandBuffer(g_device), "SDL_AcquireGPUCommandBuffer (save)");
+    unsigned char* pixels = ReadBack(cmd, g_target, g_target_w, g_target_h, kFormat);
+    if (!pixels) return false;
+    const bool ok = WriteBmp(std::filesystem::path(path), pixels, g_target_w, g_target_h, g_target_w * 4);
+    std::free(pixels);
+    return ok;
+}
+
+// The movie's frame into its texture, as render_d3d11.cpp's MovieTexture:
+// every mip level when the picture is a fit (each level the average of the
+// one above, so a smaller fit samples an average), one level for a whole
+// multiple, which the point sampler repeats pixel for pixel.
+void MovieTexture(const MoviePicture& m) {
+    if (!g_movie || g_movie_w != m.width || g_movie_h != m.height || g_movie_whole != m.whole) {
+        Release(g_movie);
+        U levels = 1;
+        if (!m.whole)
+            for (U side = m.width > m.height ? m.width : m.height; side > 1; side >>= 1) ++levels;
+        g_movie = MakeTexture(m.width, m.height, kFormat,
+                              SDL_GPU_TEXTUREUSAGE_SAMPLER | (m.whole ? 0u : SDL_GPU_TEXTUREUSAGE_COLOR_TARGET), levels,
+                              "SDL_CreateGPUTexture (movie)");
+        g_movie_w = m.width;
+        g_movie_h = m.height;
+        g_movie_whole = m.whole;
+        bof3::Log("render: the movie's texture %u x %u, %s", m.width, m.height,
+                  m.whole ? "one level, drawn by the point sampler (a whole multiple)" : "every mip level, drawn linear (a fit)");
+    }
+    PutTexture(g_movie, static_cast<const unsigned char*>(m.pixels), m.width, m.height, 4);
+    if (!m.whole) SDL_GenerateMipmapsForGPUTexture(g_cmd, g_movie);
+}
+
+bool MovieOnStack(const MoviePicture& m) {
+    FpuGuard fpu;
+    if (!g_device) {
+        Options early = {};
+        early.hwnd = m.window;
+        early.vsync = bof3::os::GetEnv("BOF3X_VSYNC", nullptr, 0) > 0;   // as ReadOptions reads it (d3d.cpp)
+        g_opt = early;
+        MakeDevice(early);
+        bof3::Log("render: the SDL GPU device brought up for the movies (the owner's call of 2026-11-19: the renderer "
+                  "before the movies on this system); the set-up makes the rest");
+    }
+    if (SwapChainWindow(m.window) != SwapChainWindow(g_opt.hwnd))
+        bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
+    BeginFrame();
+    U cw = 0, ch = 0;
+    SDL_GPUTexture* window = WindowTexture(&cw, &ch);
+    if (!window) {   // gone or minimised: nothing to show, as Show
+        Submit();
+        return true;
+    }
+    MovieTexture(m);
+    SDL_GPUSampler* sampler = m.whole ? g_sampler_present_point : g_sampler_present_linear;
+    DrawPicture(window, g_movie, sampler, static_cast<float>(m.left), static_cast<float>(m.top), static_cast<float>(m.dest_w),
+                static_cast<float>(m.dest_h));
+    bool ok = true;
+    if (m.shot) {
+        // The swap chain's texture cannot be read back: the same picture is
+        // drawn once more into a texture of the client's size and format.
+        SDL_GPUTexture* copy = MakeTexture(cw, ch, g_swap_format, SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET, 1,
+                                           "SDL_CreateGPUTexture (movie shot)");
+        DrawPicture(copy, g_movie, sampler, static_cast<float>(m.left), static_cast<float>(m.top), static_cast<float>(m.dest_w),
+                    static_cast<float>(m.dest_h));
+        EndFrameUploads();
+        SDL_GPUCommandBuffer* cmd = g_cmd;
+        g_cmd = nullptr;
+        unsigned char* pixels = ReadBack(cmd, copy, cw, ch, g_swap_format);   // submits: the frame is shown too
+        ok = pixels && WriteBmp(std::filesystem::path(m.shot), pixels, cw, ch, cw * 4);
+        std::free(pixels);
+        Release(copy);
+        return ok;
+    }
+    Submit();
+    return ok;
+}
+
+// --- the render stack (render_d3d11.cpp, "the fiber": the same reason and the same seam) -----
+
+bof3::os::OwnStack g_render_stack{{256 * 1024, 1024 * 1024, false, false}};
+bool g_stack_used;
+
+enum class Job { kNone, kInit, kPresent, kSave, kMovie };
+Job g_job;
+Frame* g_job_frame;
+bool g_job_in_between;
+const Options* g_job_options;
+const wchar_t* g_job_path;
+const MoviePicture* g_job_movie;
+bool g_job_ok;
+
+void RenderJob(void*) {
+    switch (g_job) {
+    case Job::kInit: InitOnStack(*g_job_options); break;
+    case Job::kPresent: PresentOnStack(*g_job_frame, g_job_in_between); break;
+    case Job::kSave: g_job_ok = SaveOnStack(g_job_path); break;
+    case Job::kMovie: g_job_ok = MovieOnStack(*g_job_movie); break;
+    case Job::kNone: break;
+    }
+    g_job = Job::kNone;
+}
+
+void RunOnStack(Job job) {
+    g_stack_used = true;
+    g_job = job;
+    const bof3::os::OwnStackResult r = g_render_stack.Run(&RenderJob, nullptr);
+    if (r != bof3::os::OwnStackResult::Done)
+        bof3::Fatal("render: %s, error %u", bof3::os::OwnStackFailure(r), bof3::os::LastError());
+}
+
+void PresentFrame(Frame& frame) {
+    if (bof3::os::ThreadId() != g_main_thread) bof3::Fatal("render: the present on thread %u, not the game's", bof3::os::ThreadId());
+    g_job_frame = &frame;
+    g_job_in_between = false;
+    RunOnStack(Job::kPresent);
+}
+
+// PROTOTYPE (interp.h).
+void PresentInBetweenFrame(Frame& frame) {
+    if (bof3::os::ThreadId() != g_main_thread) bof3::Fatal("render: the in-between present on thread %u, not the game's", bof3::os::ThreadId());
+    g_job_frame = &frame;
+    g_job_in_between = true;
+    RunOnStack(Job::kPresent);
+    g_job_in_between = false;
+}
+
+}  // namespace
+
+// --- public ----------------------------------------------------------------------------------
+
+void Init(const Options& options) {
+    g_main_thread = bof3::os::ThreadId();
+    g_job_options = &options;
+    RunOnStack(Job::kInit);
+    SetPresentHook(&PresentFrame);
+    SetInBetweenHook(&PresentInBetweenFrame);
+}
+
+bool PresentMovie(const MoviePicture& picture) {
+    if (g_device && bof3::os::ThreadId() != g_main_thread)
+        bof3::Fatal("render: a movie's present on thread %u, not the game's", bof3::os::ThreadId());
+    g_main_thread = bof3::os::ThreadId();
+    g_job_movie = &picture;
+    g_job_ok = false;
+    RunOnStack(Job::kMovie);
+    return g_job_ok;
+}
+
+bool SaveFrame(const wchar_t* path) {
+    if (!g_stack_used || !g_device) return false;
+    if (bof3::os::ThreadId() != g_main_thread) bof3::Fatal("render: SaveFrame on thread %u, not the game's", bof3::os::ThreadId());
+    g_job_path = path;
+    g_job_ok = false;
+    RunOnStack(Job::kSave);
+    return g_job_ok;
+}
+
+void SweepReleased() {
+    U n;
+    Surface* const* all = AllSurfaces(&n);
+    for (U i = 0; i < n; ++i)
+        if (all[i]->refs == 0 && all[i]->gpu) FreeGpu(all[i]);
+}
+
+U TargetWidth() { return g_target_w; }
+U TargetHeight() { return g_target_h; }
+U TargetScale() { return g_scale; }
+
+void RequestScale(U k) {
+    if (k < 1 || k > 8) bof3::Fatal("render: RequestScale(%u)", k);
+    g_pending_scale = k;
+}
+
+void SetRescaleHook(void (*hook)(U)) { g_rescale_hook = hook; }
+
+}  // namespace render::sdlgpu
+
+#endif  // !_WIN32
