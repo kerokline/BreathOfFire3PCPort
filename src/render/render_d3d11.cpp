@@ -147,8 +147,30 @@ template <class T> void Release(T*& p) {
 
 
 // --- shaders ---------------------------------------------------------------------------
+//
+// The macro SDLGPU makes each text the shader of SDL's GPU API under Direct3D
+// 12 (tools/compile_shaders.py, shaders_d3d12.h; docs/sdl-gpu-round.md 6a).
+// Direct3D 11 never defines it: its bytecode is what it was before the macro.
+// With it: SDL's register spaces (SDL_gpu.h, SDL_CreateGPUShader: a vertex
+// shader's uniforms space1, a pixel shader's textures and samplers space2 and
+// its uniforms space3); the vertex inputs named TEXCOORDn, as SDL names
+// them, with the colours' bytes in memory order; render_sdlgpu.cpp's
+// DrawConstants and flags, and PSGpu in place of PS and PSStp.
 
 const char kSceneShader[] = R"(
+#ifdef SDLGPU
+cbuffer FrameConstants : register(b0, space1) { float2 target_size; float2 view_pad; };
+cbuffer DrawConstants : register(b0, space3) { uint flags; uint alpha_ref; uint alpha_func; uint factors;
+                                                float4 grab0; float4 grab1; float4 grab2; float4 grab3; };
+Texture2D tex : register(t0, space2);
+Texture2D grab : register(t1, space2);
+Texture2D stp_plane : register(t2, space2);
+Texture2D grab_b : register(t3, space2);
+SamplerState smp : register(s0, space2);
+SamplerState grab_smp : register(s1, space2);
+struct VSIn { float4 pos : TEXCOORD0; float4 diffuse : TEXCOORD1; float4 specular : TEXCOORD2; float2 uv : TEXCOORD3; };
+#define VERTEX_COLOUR(c) (c).bgra
+#else
 cbuffer FrameConstants : register(b0) { float2 target_size; float2 view_pad; };
 cbuffer DrawConstants : register(b1) { uint flags; uint alpha_ref; uint alpha_func; uint draw_pad; float4 grab0; float4 grab1;
                                         uint src_blend; uint dst_blend; uint2 draw_pad2; float4 grab2; float4 grab3; };
@@ -159,14 +181,16 @@ Texture2D grab_b : register(t3);
 SamplerState smp : register(s0);
 SamplerState grab_smp : register(s1);
 struct VSIn { float4 pos : POSITION; float4 diffuse : COLOR0; float4 specular : COLOR1; float2 uv : TEXCOORD0; };
+#define VERTEX_COLOUR(c) (c)
+#endif
 struct PSIn { float4 pos : SV_Position; float4 diffuse : COLOR0; float4 specular : COLOR1; float2 uv : TEXCOORD0; };
 PSIn VS(VSIn i) {
     PSIn o;
     float w = i.pos.w > 0.0 ? 1.0 / i.pos.w : 1.0;
     float2 ndc = float2((i.pos.x + view_pad.x + PIXEL_OFFSET) / target_size.x * 2.0 - 1.0, 1.0 - (i.pos.y + PIXEL_OFFSET) / target_size.y * 2.0);
     o.pos = float4(ndc * w, saturate(i.pos.z) * w, w);
-    o.diffuse = i.diffuse;
-    o.specular = i.specular;
+    o.diffuse = VERTEX_COLOUR(i.diffuse);
+    o.specular = VERTEX_COLOUR(i.specular);
     o.uv = i.uv;
     return o;
 }
@@ -218,7 +242,13 @@ float4 Shade(PSIn i, out bool blended, out float cover) {
         }
         uint w, h;
         stp_plane.GetDimensions(w, h);
+        // Under SDL's GPU API a slot is never empty (a 1 x 1 stand-in is
+        // bound): flag 256 says the plane is there.
+#ifdef SDLGPU
+        if (flags & 256u) {
+#else
         if (w > 0u) {
+#endif
             int2 p = min(int2(saturate(i.uv) * float2(w, h)), int2(w - 1u, h - 1u));
             const bool stp = stp_plane.Load(int3(p, 0)).r > 0.5;
             blended = stp || tex.Load(int3(p, 0)).a < 0.5;
@@ -259,6 +289,32 @@ float SourceFactor(uint e, float4 s) {
     if (e == 6u) return 1.0 - s.a;
     return 1.0;
 }
+#ifdef SDLGPU
+// render_sdlgpu.cpp's kSceneFragment from its flag 512 on, line for line: the
+// draw by texel without a second-source factor (docs/sdl-gpu-round.md 4.1).
+// 512 keeps the texels the draw blends; 1024 keeps the others and writes the
+// cover as alpha; 2048 one draw under SRCALPHA / INVSRCALPHA; 4096 one draw
+// under ONE / SRC_ALPHA, the source factor applied here (the factors that are
+// one number alone reach it). `factors`: the D3DBLEND pair, source low byte.
+float4 PSGpu(PSIn i) : SV_Target {
+    bool blended;
+    float cover;
+    float4 c = Shade(i, blended, cover);
+    if ((flags & 512u) && !blended) discard;
+    if (flags & 1024u) {
+        if (blended) discard;
+        c.a = saturate(cover);
+    }
+    if ((flags & 2048u) && !blended) c.a = saturate(cover);
+    if (flags & 4096u) {
+        const float4 s = saturate(c);
+        const float k = saturate(cover);
+        c = blended ? float4(s.rgb * SourceFactor(factors & 255u, s), SourceFactor(factors >> 8, s))
+                    : float4(s.rgb * k, 1.0 - k);
+    }
+    return c;
+}
+#else
 float3 DestFactor(uint e, float4 s) {
     if (e == 1u) return float3(0.0, 0.0, 0.0);
     if (e == 3u) return s.rgb;
@@ -278,11 +334,17 @@ PSOutStp PSStp(PSIn i) {
     o.f = blended ? float4(DestFactor(dst_blend, s), SourceFactor(src_blend, s)) : float4(1.0 - k, 1.0 - k, 1.0 - k, k);
     return o;
 }
+#endif
 )";
 
 const char kPresentShader[] = R"(
+#ifdef SDLGPU
+Texture2D tex : register(t0, space2);
+SamplerState smp : register(s0, space2);
+#else
 Texture2D tex : register(t0);
 SamplerState smp : register(s0);
+#endif
 struct PSIn { float4 pos : SV_Position; float2 uv : TEXCOORD0; };
 PSIn VS(uint id : SV_VertexID) {
     PSIn o;

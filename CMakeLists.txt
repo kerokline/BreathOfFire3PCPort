@@ -192,6 +192,25 @@ if(WIN32)
   foreach(_header DSOUND DINPUT DDRAW D3D9)
     set(HAVE_${_header}_H 0 CACHE INTERNAL "answered by CMakeLists.txt: not looked for")
   endforeach()
+  # SDL's GPU API in the Windows build (docs/sdl-gpu-round.md 6a, the desktop's
+  # prework 1): off, as the build was, until stage S3 turns the backend on.
+  # Its Direct3D 12 backend comes in with dxgi1_6.h, which SDL_DIRECTX looks
+  # for; its Vulkan backend needs SDL's Vulkan support, the second switch.
+  # SDL's 2D renderer takes neither as a driver (SDL_RENDER_GPU,
+  # SDL_RENDER_VULKAN): the launcher keeps the drivers it was measured on.
+  option(BOF3X_WIN_SDL_GPU "Windows: build SDL3 with its GPU API (the Direct3D 12 backend)" OFF)
+  option(BOF3X_WIN_SDL_GPU_VULKAN "Windows: SDL3's GPU API with its Vulkan backend too (needs BOF3X_WIN_SDL_GPU)" OFF)
+  if(BOF3X_WIN_SDL_GPU_VULKAN AND NOT BOF3X_WIN_SDL_GPU)
+    message(FATAL_ERROR "BOF3X_WIN_SDL_GPU_VULKAN needs BOF3X_WIN_SDL_GPU")
+  endif()
+  if(BOF3X_WIN_SDL_GPU)
+    set(SDL_GPU ON CACHE BOOL "" FORCE)
+    set(SDL_RENDER_GPU OFF CACHE BOOL "" FORCE)
+    if(BOF3X_WIN_SDL_GPU_VULKAN)
+      set(SDL_VULKAN ON CACHE BOOL "" FORCE)
+      set(SDL_RENDER_VULKAN OFF CACHE BOOL "" FORCE)
+    endif()
+  endif()
 endif()
 # Off Windows the picture is DXVK-native's, which makes its Vulkan surface
 # from SDL's window (SDL_Vulkan_CreateSurface): SDL's Vulkan support stays in.
@@ -234,6 +253,26 @@ if(WIN32)
   if(NOT _sdl_value)
     message(FATAL_ERROR "SDL was configured without its Direct3D 11 renderer: see the SDL_DIRECTX block above")
   endif()
+  # The GPU API asked for and what SDL made of it (SDL_GPU_D3D12 is set only
+  # when dxgi1_6.h was found), and the 2D renderer's drivers left as they were.
+  foreach(_sdl_out SDL_VIDEO_RENDER_GPU SDL_VIDEO_RENDER_VULKAN)
+    get_directory_property(_sdl_value DIRECTORY "${SDL3_SOURCE_DIR}" DEFINITION ${_sdl_out})
+    if(_sdl_value)
+      message(FATAL_ERROR "SDL was configured with ${_sdl_out}, which this build keeps out of the launcher's renderer")
+    endif()
+  endforeach()
+  get_directory_property(_sdl_gpu_d3d12 DIRECTORY "${SDL3_SOURCE_DIR}" DEFINITION SDL_GPU_D3D12)
+  get_directory_property(_sdl_gpu_vulkan DIRECTORY "${SDL3_SOURCE_DIR}" DEFINITION SDL_GPU_VULKAN)
+  if(BOF3X_WIN_SDL_GPU AND NOT _sdl_gpu_d3d12)
+    message(FATAL_ERROR "BOF3X_WIN_SDL_GPU: SDL found no dxgi1_6.h, so its Direct3D 12 GPU backend is not in the build")
+  endif()
+  if(BOF3X_WIN_SDL_GPU_VULKAN AND NOT _sdl_gpu_vulkan)
+    message(FATAL_ERROR "BOF3X_WIN_SDL_GPU_VULKAN: SDL's Vulkan GPU backend is not in the build")
+  endif()
+  if(NOT BOF3X_WIN_SDL_GPU AND (_sdl_gpu_d3d12 OR _sdl_gpu_vulkan))
+    message(FATAL_ERROR "SDL was configured with its GPU API, which BOF3X_WIN_SDL_GPU did not ask for")
+  endif()
+  message(STATUS "SDL's GPU API on Windows: Direct3D 12 '${_sdl_gpu_d3d12}', Vulkan '${_sdl_gpu_vulkan}'")
 endif()
 
 # --- Dear ImGui, for the drawn launcher (docs/launcher-portable.md, stage P1;

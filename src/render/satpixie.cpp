@@ -32,17 +32,26 @@
 namespace render {
 namespace {
 
+// SDLGPU: SDL's GPU API under Direct3D 12 (render_d3d11.cpp's note on its
+// shaders): a pixel shader's uniforms are space3, its textures and samplers
+// space2. Both textures are bound with one linear sampler there too, so `lin`
+// at s0 serves tex1 as it does here.
 const char kShader[] = R"(
-cbuffer Params : register(b0) {
+#ifdef SDLGPU
+#define REG(r, space) register(r, space)
+#else
+#define REG(r, space) register(r)
+#endif
+cbuffer Params : REG(b0, space3) {
     float2 source_size; float2 output_size;
     float frame_count; float acc_modulate; float blur_x; float blur_y;
     float natural_vision; float gamma; float ghosting_on; float chroma_on;
     float chroma_strength; float vignette_on; float vignette_aspect; float wiggle_toggle;
     float scanroll; float overscan_crop; float shadow_mask; float pad0;
 };
-Texture2D tex0 : register(t0);
-Texture2D tex1 : register(t1);
-SamplerState lin : register(s0);
+Texture2D tex0 : REG(t0, space2);
+Texture2D tex1 : REG(t1, space2);
+SamplerState lin : REG(s0, space2);
 struct V { float4 pos : SV_Position; float2 uv : TEXCOORD0; };
 V VS(uint id : SV_VertexID) {
     V o;
