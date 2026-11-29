@@ -62,13 +62,14 @@ WINDOWS_ONLY = (
 )
 # Files the Windows list never holds that the Linux build adds (cmake_list below), each the Linux half of a
 # WINDOWS_ONLY file or of a definition Windows makes in one (wave B, B1). Every one is compiled by this probe as any
-# other file is (sources()); on Windows each compiles to nothing (#ifndef _WIN32) and no Windows list takes it.
+# other file is (sources()); on Windows each compiles to nothing (#ifndef _WIN32; render_sdlgpu.cpp: BOF3X_SDLGPU)
+# and no Windows list takes it.
 LINUX_ONLY = (
     ('src/hook/exe_host_posix.cpp', "R3: the exe host's start-up as a Linux main (exe_host.cpp is Windows')"),
     ('src/hook/windows_only.cpp', "R2: the Windows-only watchers' entries, each a Fatal when its switch is set"),
     ('src/hook/exe_icon_sdl.cpp', "R3: the window icon through SDL3 (exe_icon.cpp is Windows': HICON and WIC)"),
     ('src/render/render_window_sdl.cpp', 'R9: SwapChainWindow and WindowClientSize over the SDL window'),
-    ('src/render/render_sdlgpu.cpp', "the SDL GPU render backend (docs/sdl-gpu-round.md): Linux first; Windows' SDL is built without its GPU API"),
+    ('src/render/render_sdlgpu.cpp', "the SDL GPU render backend (docs/sdl-gpu-round.md): in no Windows list; CMake's BOF3X_SDLGPU adds it there"),
 )
 # The headers DXVK-native stands in for: a file that fails on one of these first is compiled again with --dxvk.
 DXVK_HEADERS = ('d3d11.h', 'dxgi.h', 'd3dcompiler.h', 'd3dcommon.h')

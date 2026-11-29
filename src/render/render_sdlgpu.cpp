@@ -1,8 +1,15 @@
 // SDL3 GPU execution of the recorded frame (render_sdlgpu.h,
 // docs/sdl-gpu-round.md; IDEAS I63). The same frame render_d3d11.cpp runs,
 // through the same rules (render_common.h), on the API SDL carries to Vulkan,
-// Direct3D 12 and Metal. Linux alone at this stage (Vulkan); on Windows this
-// file compiles to nothing.
+// Direct3D 12 and Metal. Built where BOF3X_SDLGPU is 1 (render_backend.h:
+// Linux, on Vulkan; Windows from stage S3); elsewhere this file compiles to
+// nothing.
+//
+// The window is SDL's own (Options::sdl_window, game_window::SdlWindow): the
+// backend asks SDL for its size and claims it for the device, and does not
+// read Options::hwnd. The driver is SDL's choice of those this build has
+// shaders for, or the one BOF3X_SDLGPU_DRIVER names (MakeDevice); a shader's
+// bytes are a row of a table for each format (kShaders).
 //
 // What differs from render_d3d11.cpp, each for a reason of the API:
 //
@@ -33,14 +40,15 @@
 // - The SatPixie look (DIV-0043) is satpixie.cpp's four passes with the same
 //   parameter block (satpixie_params.h), its shaders in GLSL here.
 // - Not built, and said so at start-up: BOF3X_PIXEL_OFFSET.
-#ifndef _WIN32
-
 #include "render/render_sdlgpu.h"
+
+#if BOF3X_SDLGPU
 
 #include <SDL3/SDL.h>
 
 #include <algorithm>
 #include <cstddef>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -52,7 +60,6 @@
 #include "os/own_stack.h"
 #include "render/fb_grab.h"
 #include "render/render_common.h"
-#include "render/render_window.h"
 #include "render/satpixie_params.h"
 #include "render/shaders_spirv.h"
 
@@ -445,6 +452,7 @@ constexpr SDL_GPUTextureFormat kFormat = SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM;  
 Options g_opt;
 SDL_GPUDevice* g_device;
 SDL_Window* g_window;                // the window the device has claimed
+SDL_GPUShaderFormat g_shader_format; // the one format of kShaders' rows that the device takes
 SDL_GPUTextureFormat g_swap_format;  // the swap chain's, for the present's pipeline
 
 SDL_GPUTexture* g_target;
@@ -553,25 +561,146 @@ template <class T> T* Made(T* object, const char* what) {
     return object;
 }
 
-void CheckShaderSource(const char* name, const char* source, const char* sha256) {
-    std::string hex;
-    if (!bof3x::Sha256HexBytes(source, std::strlen(source), hex)) bof3::Fatal("render: sha256 of the %s shader failed", name);
-    if (hex != sha256)
-        bof3::Fatal("render: the %s shader's source (sha256 %s) is not the one shaders_spirv.h was made from (%s): "
-                    "run tools/compile_shaders_spirv.py and build again", name, hex.c_str(), sha256);
+// --- the shaders' bytes, by format --------------------------------------------------------
+//
+// One row for each format this build has a shader's bytes in. A driver of
+// SDL's takes some formats (SDL_GetGPUShaderFormats): Vulkan SPIR-V, Direct3D
+// 12 DXBC of shader model 5.1 (what FXC writes) or DXIL. The device is asked
+// for with the formats that every shader has a row in, and each shader is
+// then made from its row in the first of them that the device takes. So a
+// driver's shaders are bytes added here - a generated header and a row - and
+// no code. `source` and `sha256`, where a row has them, are the text this
+// program holds and the hash the bytes were made from: a row whose text was
+// edited without its tool being run again stops the start.
+
+struct ShaderCode {
+    SDL_GPUShaderFormat format;   // 0: no row
+    const unsigned char* code;
+    std::size_t size;
+    const char* entry;
+    const char* source;
+    const char* sha256;
+};
+
+constexpr int kShaderRows = 2;
+
+struct ShaderEntry {
+    const char* name;
+    SDL_GPUShaderStage stage;
+    U samplers, uniforms;
+    ShaderCode rows[kShaderRows];
+};
+
+enum ShaderId { kShSceneVertex, kShSceneFragment, kShPresentVertex, kShPresentFragment, kShSatAccumulate, kShSatBlurHoriz,
+                kShSatBlurVert, kShSatPicture, kShaderCount };
+
+// SPIR-V: shaders_spirv.h, made from the GLSL above by tools/compile_shaders_spirv.py.
+#define BOF3X_SPIRV(Name) \
+    { SDL_GPU_SHADERFORMAT_SPIRV, bof3::shaders_spirv::k##Name, sizeof bof3::shaders_spirv::k##Name, "main", k##Name, \
+      bof3::shaders_spirv::k##Name##SourceSha256 }
+
+const ShaderEntry kShaders[kShaderCount] = {
+    {"scene vertex", SDL_GPU_SHADERSTAGE_VERTEX, 0, 1, {BOF3X_SPIRV(SceneVertex)}},
+    {"scene fragment", SDL_GPU_SHADERSTAGE_FRAGMENT, 4, 1, {BOF3X_SPIRV(SceneFragment)}},
+    {"present vertex", SDL_GPU_SHADERSTAGE_VERTEX, 0, 0, {BOF3X_SPIRV(PresentVertex)}},
+    {"present fragment", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0, {BOF3X_SPIRV(PresentFragment)}},
+    {"SatPixie accumulate", SDL_GPU_SHADERSTAGE_FRAGMENT, 2, 1, {BOF3X_SPIRV(SatpixieAccumulate)}},
+    {"SatPixie horizontal blur", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1, {BOF3X_SPIRV(SatpixieBlurHoriz)}},
+    {"SatPixie vertical blur", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1, {BOF3X_SPIRV(SatpixieBlurVert)}},
+    {"SatPixie picture", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1, {BOF3X_SPIRV(SatpixiePicture)}},
+};
+
+#undef BOF3X_SPIRV
+
+const char* ShaderFormatName(SDL_GPUShaderFormat format) {
+    switch (format) {
+        case SDL_GPU_SHADERFORMAT_SPIRV: return "SPIR-V";
+        case SDL_GPU_SHADERFORMAT_DXBC: return "DXBC";
+        case SDL_GPU_SHADERFORMAT_DXIL: return "DXIL";
+        case SDL_GPU_SHADERFORMAT_MSL: return "MSL";
+        case SDL_GPU_SHADERFORMAT_METALLIB: return "metallib";
+        default: return "?";
+    }
 }
 
-template <std::size_t N>
-SDL_GPUShader* MakeShader(const unsigned char (&code)[N], SDL_GPUShaderStage stage, U samplers, U uniforms, const char* what) {
+// The formats every shader has a row in: what the device is asked for with.
+SDL_GPUShaderFormat ShaderFormatsBuilt() {
+    SDL_GPUShaderFormat all = ~static_cast<SDL_GPUShaderFormat>(0);
+    for (const ShaderEntry& e : kShaders) {
+        SDL_GPUShaderFormat has = 0;
+        for (const ShaderCode& c : e.rows) has |= c.format;
+        all &= has;
+    }
+    return all;
+}
+
+// "SPIR-V, DXBC" for a set of formats, into `text`.
+const char* ShaderFormatNames(SDL_GPUShaderFormat formats, char* text, std::size_t size) {
+    std::string names;
+    for (SDL_GPUShaderFormat bit = 1; bit != 0 && bit <= SDL_GPU_SHADERFORMAT_METALLIB; bit <<= 1)
+        if (formats & bit) names += (names.empty() ? "" : ", ") + std::string(ShaderFormatName(bit));
+    if (names.empty()) names = "none";
+    std::snprintf(text, size, "%s", names.c_str());
+    return text;
+}
+
+const ShaderCode& ShaderRow(ShaderId id) {
+    for (const ShaderCode& c : kShaders[id].rows)
+        if (c.format == g_shader_format) return c;
+    bof3::Fatal("render (SDL GPU): the %s shader has no %s bytes in this build", kShaders[id].name, ShaderFormatName(g_shader_format));
+}
+
+SDL_GPUShader* MakeShader(ShaderId id) {
+    const ShaderEntry& e = kShaders[id];
+    const ShaderCode& c = ShaderRow(id);
+    if (c.source) {
+        std::string hex;
+        if (!bof3x::Sha256HexBytes(c.source, std::strlen(c.source), hex)) bof3::Fatal("render: sha256 of the %s shader failed", e.name);
+        if (hex != c.sha256)
+            bof3::Fatal("render: the %s shader's source (sha256 %s) is not the one its %s bytes were made from (%s): "
+                        "run the shader tool (tools/compile_shaders_spirv.py for SPIR-V) and build again",
+                        e.name, hex.c_str(), ShaderFormatName(c.format), c.sha256);
+    }
     SDL_GPUShaderCreateInfo info = {};
-    info.code_size = N;
-    info.code = code;
-    info.entrypoint = "main";
-    info.format = SDL_GPU_SHADERFORMAT_SPIRV;
-    info.stage = stage;
-    info.num_samplers = samplers;
-    info.num_uniform_buffers = uniforms;
-    return Made(SDL_CreateGPUShader(g_device, &info), what);
+    info.code_size = c.size;
+    info.code = c.code;
+    info.entrypoint = c.entry;
+    info.format = c.format;
+    info.stage = e.stage;
+    info.num_samplers = e.samplers;
+    info.num_uniform_buffers = e.uniforms;
+    SDL_GPUShader* shader = SDL_CreateGPUShader(g_device, &info);
+    if (!shader) bof3::Fatal("render (SDL GPU): SDL_CreateGPUShader (%s, %s) failed: %s", e.name, ShaderFormatName(c.format), SDL_GetError());
+    return shader;
+}
+
+// The window's client area in pixels. False when there is no window to ask -
+// it is already destroyed, and the frame in flight still presents after it -
+// with the reason logged; *w and *h are then 0. A minimised window answers
+// true with a size that may be 0. (render_window.h's WindowClientSize, on
+// SDL's window on every system.)
+bool ClientSize(U* w, U* h) {
+    *w = 0;
+    *h = 0;
+    int pw = 0, ph = 0;
+    if (!SDL_GetWindowSizeInPixels(g_window, &pw, &ph)) {
+        bof3::Log("render: SDL_GetWindowSizeInPixels failed (%s) - window gone, nothing shown", SDL_GetError());
+        return false;
+    }
+    *w = static_cast<U>(pw < 0 ? 0 : pw);
+    *h = static_cast<U>(ph < 0 ? 0 : ph);
+    return true;
+}
+
+// The SDL window a caller handed in. A null is the Win32 window path's
+// (game_window::SdlWindow): it has an HWND and no SDL window until stage S3
+// makes one for it (docs/sdl-gpu-round.md 6a).
+SDL_Window* WindowHanded(SDL_Window* window, const char* who) {
+    if (!window)
+        bof3::Fatal("render (SDL GPU): %s handed no SDL window. The game's window is not SDL's here (BOF3X_OFF=WindowSdl, or a "
+                    "window procedure that is Capcom's): this backend draws on an SDL window alone. Unset BOF3X_RENDER_API for "
+                    "Direct3D 11", who);
+    return window;
 }
 
 SDL_GPUSampler* MakeSampler(bool point, bool clamp) {
@@ -1176,7 +1305,7 @@ void Submit() {
 // or minimised.
 SDL_GPUTexture* WindowTexture(U* w, U* h) {
     U cw = 0, ch = 0;
-    if (!WindowClientSize(g_opt.hwnd, &cw, &ch)) return nullptr;
+    if (!ClientSize(&cw, &ch)) return nullptr;
     if (cw == 0 || ch == 0) return nullptr;
     SDL_GPUTexture* texture = nullptr;
     if (!SDL_WaitAndAcquireGPUSwapchainTexture(g_cmd, g_window, &texture, w, h)) Fail("SDL_WaitAndAcquireGPUSwapchainTexture");
@@ -1227,19 +1356,11 @@ void SatpixieMakeSized(U w, U h) {
 
 void SatpixieInit(U w, U h) {
     SatpixieKnobs();
-    CheckShaderSource("SatPixie accumulate", kSatpixieAccumulate, bof3::shaders_spirv::kSatpixieAccumulateSourceSha256);
-    CheckShaderSource("SatPixie horizontal blur", kSatpixieBlurHoriz, bof3::shaders_spirv::kSatpixieBlurHorizSourceSha256);
-    CheckShaderSource("SatPixie vertical blur", kSatpixieBlurVert, bof3::shaders_spirv::kSatpixieBlurVertSourceSha256);
-    CheckShaderSource("SatPixie picture", kSatpixiePicture, bof3::shaders_spirv::kSatpixiePictureSourceSha256);
     const SDL_GPUPrimitiveType strip = SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP;
-    g_sat_accumulate = MakePipeline(g_present_vs, MakeShader(bof3::shaders_spirv::kSatpixieAccumulate, SDL_GPU_SHADERSTAGE_FRAGMENT, 2, 1,
-                                                             "SDL_CreateGPUShader (SatPixie accumulate)"), false, strip, kFormat, {});
-    g_sat_blur_h = MakePipeline(g_present_vs, MakeShader(bof3::shaders_spirv::kSatpixieBlurHoriz, SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1,
-                                                         "SDL_CreateGPUShader (SatPixie horizontal blur)"), false, strip, kFormat, {});
-    g_sat_blur_v = MakePipeline(g_present_vs, MakeShader(bof3::shaders_spirv::kSatpixieBlurVert, SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1,
-                                                         "SDL_CreateGPUShader (SatPixie vertical blur)"), false, strip, kFormat, {});
-    g_sat_picture = MakePipeline(g_present_vs, MakeShader(bof3::shaders_spirv::kSatpixiePicture, SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1,
-                                                          "SDL_CreateGPUShader (SatPixie picture)"), false, strip, g_swap_format, {});
+    g_sat_accumulate = MakePipeline(g_present_vs, MakeShader(kShSatAccumulate), false, strip, kFormat, {});
+    g_sat_blur_h = MakePipeline(g_present_vs, MakeShader(kShSatBlurHoriz), false, strip, kFormat, {});
+    g_sat_blur_v = MakePipeline(g_present_vs, MakeShader(kShSatBlurVert), false, strip, kFormat, {});
+    g_sat_picture = MakePipeline(g_present_vs, MakeShader(kShSatPicture), false, strip, g_swap_format, {});
     SatpixieMakeSized(w, h);
     SatpixieLogLook(w, h);
 }
@@ -1363,6 +1484,92 @@ void SetPresentMode(bool vsync) {
               !vsync && mode == SDL_GPU_PRESENTMODE_VSYNC ? " (no vsync asked; the window has no other mode)" : "");
 }
 
+// SDL's drivers in this build of it, as "vulkan, direct3d12".
+std::string DriversBuilt() {
+    std::string names;
+    for (int i = 0, n = SDL_GetNumGPUDrivers(); i < n; ++i) names += (names.empty() ? "" : ", ") + std::string(SDL_GetGPUDriver(i));
+    return names.empty() ? "none" : names;
+}
+
+bool DriverBuilt(const char* name) {
+    for (int i = 0, n = SDL_GetNumGPUDrivers(); i < n; ++i)
+        if (std::strcmp(SDL_GetGPUDriver(i), name) == 0) return true;
+    return false;
+}
+
+SDL_GPUDevice* TryDevice(SDL_GPUShaderFormat formats, bool debug, const char* driver) {
+    SDL_GPUDevice* device = SDL_CreateGPUDevice(formats, debug, driver);
+    if (!device && debug) {
+        bof3::Log("render: no SDL GPU device%s%s with its checks on (%s), retrying without", driver ? " of driver " : "",
+                  driver ? driver : "", SDL_GetError());
+        device = SDL_CreateGPUDevice(formats, false, driver);
+    }
+    return device;
+}
+
+// The device. The driver is, in this order:
+//   BOF3X_SDLGPU_DRIVER, a developer's switch: one of SDL's names for a
+//     driver in this build of it (vulkan, direct3d12). No other is tried.
+//   On Windows, direct3d12 and then vulkan (the owner, 2026-11-29: Direct3D
+//     12 first, what a player expects there and no Vulkan loader asked of the
+//     machine), each where SDL has it.
+//   Elsewhere SDL's own choice.
+// SDL is handed the formats this build has every shader in, so a driver whose
+// format is not among them is not chosen. No device: a stop that names what
+// was asked, what SDL has, what the build has, and SDL's reason.
+void CreateDevice(bool debug) {
+    const SDL_GPUShaderFormat formats = ShaderFormatsBuilt();
+    char built[64];
+    ShaderFormatNames(formats, built, sizeof built);
+    char named[32] = {};
+    const std::uint32_t n = bof3::os::GetEnv("BOF3X_SDLGPU_DRIVER", named, sizeof named);
+    if (n >= sizeof named) bof3::Fatal("render (SDL GPU): BOF3X_SDLGPU_DRIVER is longer than %u bytes", static_cast<unsigned>(sizeof named - 1));
+    std::string tried;
+    if (n > 0) {
+        if (!DriverBuilt(named))
+            bof3::Fatal("render (SDL GPU): BOF3X_SDLGPU_DRIVER=%s is not a driver of this build's SDL, which has: %s", named,
+                        DriversBuilt().c_str());
+        g_device = TryDevice(formats, debug, named);
+        tried = std::string(named) + ": " + SDL_GetError();
+    } else {
+#ifdef _WIN32
+        static const char* const kOrder[] = {"direct3d12", "vulkan"};
+        for (const char* driver : kOrder) {
+            if (!DriverBuilt(driver)) continue;
+            g_device = TryDevice(formats, debug, driver);
+            if (g_device) break;
+            bof3::Log("render: no SDL GPU device of driver %s (%s)", driver, SDL_GetError());
+            tried += (tried.empty() ? "" : "; ") + std::string(driver) + ": " + SDL_GetError();
+        }
+        if (tried.empty()) tried = "neither direct3d12 nor vulkan is in this build's SDL";
+#else
+        g_device = TryDevice(formats, debug, nullptr);
+        tried = std::string("SDL's choice: ") + SDL_GetError();
+#endif
+    }
+    if (!g_device)
+        bof3::Fatal("render (SDL GPU): no device (%s). This build's SDL has the drivers: %s. This build has its shaders as: %s. "
+                    "BOF3X_SDLGPU_DRIVER names one driver; unset BOF3X_RENDER_API for Direct3D 11",
+                    tried.c_str(), DriversBuilt().c_str(), built);
+    const SDL_GPUShaderFormat takes = SDL_GetGPUShaderFormats(g_device);
+    g_shader_format = 0;
+    for (const ShaderCode& c : kShaders[0].rows)
+        if (c.format && (formats & c.format) && (takes & c.format)) {
+            g_shader_format = c.format;
+            break;
+        }
+    char taken[64];
+    if (!g_shader_format)
+        bof3::Fatal("render (SDL GPU): the device of driver %s takes shaders as %s, and this build has them as %s",
+                    SDL_GetGPUDeviceDriver(g_device), ShaderFormatNames(takes, taken, sizeof taken), built);
+    const SDL_PropertiesID props = SDL_GetGPUDeviceProperties(g_device);
+    bof3::Log("render: SDL GPU driver %s (%s), device \"%s\", its driver \"%s\" %s, shaders %s",
+              SDL_GetGPUDeviceDriver(g_device), n > 0 ? "BOF3X_SDLGPU_DRIVER" : "BOF3X_SDLGPU_DRIVER unset",
+              SDL_GetStringProperty(props, SDL_PROP_GPU_DEVICE_NAME_STRING, "?"),
+              SDL_GetStringProperty(props, SDL_PROP_GPU_DEVICE_DRIVER_NAME_STRING, "?"),
+              SDL_GetStringProperty(props, SDL_PROP_GPU_DEVICE_DRIVER_INFO_STRING, ""), ShaderFormatName(g_shader_format));
+}
+
 // The device, the window claimed for it, and what the present and the movies
 // both draw with.
 void MakeDevice(const Options& options) {
@@ -1377,22 +1584,15 @@ void MakeDevice(const Options& options) {
     g_shot_picture = bof3::os::GetEnv("BOF3X_SHOT_PICTURE", nullptr, 0) > 0;
     if (g_shot_picture) bof3::Log("render: BOF3X_SHOT_PICTURE: a saved frame is the picture the window shows, not the target");
     const bool debug = bof3::os::GetEnv("BOF3X_D3D_DEBUG", nullptr, 0) > 0;   // the one switch for either API's checks
-    g_device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, debug, nullptr);
-    if (!g_device && debug) {
-        bof3::Log("render: no SDL GPU device with its checks on (%s), retrying without", SDL_GetError());
-        g_device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, false, nullptr);
-    }
-    if (!g_device) Fail("SDL_CreateGPUDevice");
-    g_window = static_cast<SDL_Window*>(SwapChainWindow(options.hwnd));
+    g_window = WindowHanded(options.sdl_window, "the game");
+    CreateDevice(debug);
     if (!SDL_ClaimWindowForGPUDevice(g_device, g_window)) Fail("SDL_ClaimWindowForGPUDevice");
     SetPresentMode(options.vsync);
     g_swap_format = SDL_GetGPUSwapchainTextureFormat(g_device, g_window);
-    bof3::Log("render: SDL GPU device \"%s\", swap chain format %d", SDL_GetGPUDeviceDriver(g_device), static_cast<int>(g_swap_format));
+    bof3::Log("render: SDL GPU swap chain format %d", static_cast<int>(g_swap_format));
 
-    CheckShaderSource("present vertex", kPresentVertex, bof3::shaders_spirv::kPresentVertexSourceSha256);
-    CheckShaderSource("present fragment", kPresentFragment, bof3::shaders_spirv::kPresentFragmentSourceSha256);
-    g_present_vs = MakeShader(bof3::shaders_spirv::kPresentVertex, SDL_GPU_SHADERSTAGE_VERTEX, 0, 0, "SDL_CreateGPUShader (present vertex)");
-    g_present_fs = MakeShader(bof3::shaders_spirv::kPresentFragment, SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0, "SDL_CreateGPUShader (present fragment)");
+    g_present_vs = MakeShader(kShPresentVertex);
+    g_present_fs = MakeShader(kShPresentFragment);
     g_present_pipe = MakePipeline(g_present_vs, g_present_fs, false, SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, g_swap_format, {});
     g_sampler_present_point = MakeSampler(true, true);
     g_sampler_present_linear = MakeSampler(false, true);
@@ -1416,9 +1616,9 @@ void InitOnStack(const Options& options) {
     g_look = LookWanted();
     if (g_device) {
         // The movies made the device on this window (PresentMovie): kept.
-        if (SwapChainWindow(options.hwnd) != SwapChainWindow(g_opt.hwnd))
-            bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
-                        g_opt.hwnd);
+        if (options.sdl_window != g_window)
+            bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)",
+                        static_cast<void*>(options.sdl_window), static_cast<void*>(g_window));
         Release(g_movie);
         g_movie_w = g_movie_h = 0;
         // The movies' device took its present mode from BOF3X_VSYNC
@@ -1435,10 +1635,8 @@ void InitOnStack(const Options& options) {
     g_scale = options.scale;
     MakeTarget((options.logical_w + 2 * options.pad_x) * options.scale, options.logical_h * options.scale);
 
-    CheckShaderSource("scene vertex", kSceneVertex, bof3::shaders_spirv::kSceneVertexSourceSha256);
-    CheckShaderSource("scene fragment", kSceneFragment, bof3::shaders_spirv::kSceneFragmentSourceSha256);
-    g_scene_vs = MakeShader(bof3::shaders_spirv::kSceneVertex, SDL_GPU_SHADERSTAGE_VERTEX, 0, 1, "SDL_CreateGPUShader (scene vertex)");
-    g_scene_fs = MakeShader(bof3::shaders_spirv::kSceneFragment, SDL_GPU_SHADERSTAGE_FRAGMENT, 4, 1, "SDL_CreateGPUShader (scene fragment)");
+    g_scene_vs = MakeShader(kShSceneVertex);
+    g_scene_fs = MakeShader(kShSceneFragment);
 
     const Frame& frame = CurrentFrame();
     g_vertex_capacity = frame.max_vertices;
@@ -1469,7 +1667,7 @@ void InitOnStack(const Options& options) {
     if (g_look == Look::kSatpixie) SatpixieInit(g_target_w, g_target_h);
 
     U cw = 0, ch = 0;
-    WindowClientSize(options.hwnd, &cw, &ch);
+    ClientSize(&cw, &ch);
     bof3::Log("render: SDL GPU (%s), window %u x %u, target %u x %u (view %u x %u at %u, %u columns a side), present %s",
               SDL_GetGPUDeviceDriver(g_device), cw, ch, g_target_w, g_target_h, options.logical_w, options.logical_h,
               options.scale, options.pad_x, options.point_filter ? "point" : "linear");
@@ -1601,14 +1799,15 @@ bool MovieOnStack(const MoviePicture& m) {
     if (!g_device) {
         Options early = {};
         early.hwnd = m.window;
+        early.sdl_window = m.sdl_window;
         early.vsync = bof3::os::GetEnv("BOF3X_VSYNC", nullptr, 0) > 0;   // as ReadOptions reads it (d3d.cpp)
         g_opt = early;
         MakeDevice(early);
         bof3::Log("render: the SDL GPU device brought up for the movies (the owner's call of 2026-11-19: the renderer "
                   "before the movies on this system); the set-up makes the rest");
     }
-    if (SwapChainWindow(m.window) != SwapChainWindow(g_opt.hwnd))
-        bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
+    if (m.sdl_window != g_window)
+        bof3::Fatal("render: a movie on window %p, the device's is %p", static_cast<void*>(m.sdl_window), static_cast<void*>(g_window));
     BeginFrame();
     U cw = 0, ch = 0;
     SDL_GPUTexture* window = WindowTexture(&cw, &ch);
@@ -1741,4 +1940,4 @@ void SetRescaleHook(void (*hook)(U)) { g_rescale_hook = hook; }
 
 }  // namespace render::sdlgpu
 
-#endif  // !_WIN32
+#endif  // BOF3X_SDLGPU

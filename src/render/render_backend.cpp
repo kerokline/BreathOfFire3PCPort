@@ -27,11 +27,11 @@ Api ApiWanted() {
     if (n == 0 || (n < sizeof text && std::strcmp(text, "d3d11") == 0)) {
         g_api = Api::kD3d11;
     } else if (n < sizeof text && std::strcmp(text, "sdlgpu") == 0) {
-#ifdef _WIN32
-        bof3::Fatal("BOF3X_RENDER_API=sdlgpu: this build has no SDL GPU backend yet (docs/sdl-gpu-round.md: Linux first); "
-                    "unset it for Direct3D 11");
-#else
+#if BOF3X_SDLGPU
         g_api = Api::kSdlGpu;
+#else
+        bof3::Fatal("BOF3X_RENDER_API=sdlgpu: this build has no SDL GPU backend (it was made with BOF3X_SDLGPU off, "
+                    "docs/sdl-gpu-round.md 6a); unset it for Direct3D 11");
 #endif
     } else {
         bof3::Fatal("BOF3X_RENDER_API=%s: d3d11 or sdlgpu", n < sizeof text ? text : "...");
@@ -41,14 +41,14 @@ Api ApiWanted() {
     return g_api;
 }
 
-#ifdef _WIN32
-#define BOF3X_BACKEND(call) return d3d11::call
-#else
+#if BOF3X_SDLGPU
 #define BOF3X_BACKEND(call)                                \
     do {                                                   \
         if (ApiWanted() == Api::kSdlGpu) return sdlgpu::call; \
         return d3d11::call;                                \
     } while (0)
+#else
+#define BOF3X_BACKEND(call) return d3d11::call
 #endif
 
 void InitBackend(const Options& options) {
@@ -62,6 +62,7 @@ U TargetScale() { BOF3X_BACKEND(TargetScale()); }
 void RequestScale(U k) { BOF3X_BACKEND(RequestScale(k)); }
 void SetRescaleHook(void (*hook)(U k)) { BOF3X_BACKEND(SetRescaleHook(hook)); }
 bool SaveFrame(const wchar_t* path) { BOF3X_BACKEND(SaveFrame(path)); }
+// The movies through the renderer: off Windows alone (render_backend.h).
 #ifndef _WIN32
 bool PresentMovie(const MoviePicture& picture) { BOF3X_BACKEND(PresentMovie(picture)); }
 #endif
