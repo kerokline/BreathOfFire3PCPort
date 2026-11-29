@@ -80,9 +80,12 @@ bool ClientSize(void* window, unsigned* width, unsigned* height);
 void* RendererWindow(void* window);
 
 // The same window as SDL's own, for a renderer that draws through SDL's GPU
-// API (render::Options.sdl_window, render_sdlgpu.cpp). Null when `window` is
-// not the SDL path's: the Win32 window path, or a window handed in by
-// Capcom's WinMain. That renderer stops by name on a null.
+// API (render::Options.sdl_window, render_sdlgpu.cpp). On the SDL path it is
+// the window. A window that is not the SDL path's - the Win32 window path, or
+// one handed in by Capcom's WinMain - has no SDL window: on Windows, when the
+// renderer is the SDL GPU backend, one is made for its HWND at the first call
+// and kept (native::SdlWindowFor); otherwise null, and that renderer stops by
+// name on a null.
 SDL_Window* SdlWindow(void* window);
 
 // After Display_Teardown: the window and SDL's video subsystem go.

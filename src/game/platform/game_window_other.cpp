@@ -64,6 +64,8 @@ bool SizingFromMessages() { return false; }
 
 void* RendererWindow(SDL_Window* window) { return window; }
 
+SDL_Window* SdlWindowFor(void*) { return nullptr; }
+
 void ShowPointer(bool show) {
     if (!(show ? SDL_ShowCursor() : SDL_HideCursor())) bof3::Log("game_window: SDL_%sCursor: %s", show ? "Show" : "Hide", SDL_GetError());
 }

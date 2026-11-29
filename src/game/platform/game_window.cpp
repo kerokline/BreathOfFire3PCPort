@@ -59,6 +59,7 @@
 #include "input/key_sdl.h"
 #include "input/pad_sdl.h"
 #include "os/os.h"
+#include "render/render_backend.h"
 
 namespace game_window {
 
@@ -573,8 +574,11 @@ void* RendererWindow(void* window) {
 }
 
 SDL_Window* SdlWindow(void* window) {
-    if (!g_on || window != g_handle) return nullptr;
-    return g_window;
+    if (g_on && window == g_handle) return g_window;
+    // Not the SDL path's window. Direct3D 11 takes its HWND and nothing is
+    // made; the SDL GPU backend needs SDL's.
+    if (render::ApiWanted() != render::Api::kSdlGpu) return nullptr;
+    return native::SdlWindowFor(window);
 }
 
 void Destroy() {

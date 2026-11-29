@@ -91,6 +91,10 @@ bool KeysAndFocusFromMessages();
 bool SizingFromMessages();
 // What the renderer is handed for this window.
 void* RendererWindow(SDL_Window* window);
+// An SDL window for a window that is not SDL's, for the SDL GPU backend:
+// made for the HWND at the first call and kept (Windows); null where a window
+// that is not SDL's does not exist.
+SDL_Window* SdlWindowFor(void* window);
 // The pointer shown or hidden over the window.
 void ShowPointer(bool show);
 // The system DPI (DIV-0036).
