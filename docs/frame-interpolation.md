@@ -1,6 +1,6 @@
 # Frame interpolation: one in-between frame (prototype)
 
-**Status:** EXPERIMENTAL (prototype 2026-11-13; item 18 closed and two measures added 2026-11-16; figures paired by the game's own object 2026-11-21, section 6 item 20, on branch `render/interp-ident`; a list's highlight no longer slides, item 21, 2026-11-21; ledgered 2026-11-14 as
+**Status:** EXPERIMENTAL (prototype 2026-11-13; item 18 closed and two measures added 2026-11-16; figures paired by the game's own object 2026-11-21, section 6 item 20, on branch `render/interp-ident`; a list's highlight no longer slides, item 21, 2026-11-21; the ground paired by the game's own draw items, item 22, 2026-11-28, on branch `render/interp-map-cells`; ledgered 2026-11-14 as
 DIVERGENCE DIV-0230). Off by default; the launcher's Settings page has the
 box "Smooth motion: 60 frames each second (experimental)" (`interp=1` in
 `bof3x.ini`, which goes out as `BOF3X_INTERP=1`). The open items of section 6
@@ -33,7 +33,7 @@ Colours, textures and draw order in the in-between are frame N's. Only
 | `src/render/interp.h`, `interp.cpp` | `Keep` (a copy of the frame just presented, with a look key per draw) and `Build` (the in-between's vertices). All of the matching. |
 | `src/render/render_shim.cpp` | `Present` calls `interp::Keep`; `PresentInBetween` builds, presents, and puts the frame list back as it was, so `BOF3X_FRAMEHASH` is untouched. Logs a stats line every 150 in-betweens, with the matcher's time (mean and most) and how many order tables were dropped. |
 | `src/render/render_d3d11.cpp` | `PresentInBetweenFrame`: `RunFrame` and `Show`, without the sweep of released textures or a pending scale change. `Show` advances the looks' clock by half a game frame for an in-between and for the present after it. |
-| `src/render/interp_ident.h` | The names: `Sprite_Draw` (`sprite_2.cpp`) tags its primitive with its object, `Gfx_BeginFrame` forgets a pool's tags, `D3d_DrawCellSprite` (`d3d.cpp`) notes the recorded draw's object and where it stands. Nothing unless `BOF3X_INTERP`. |
+| `src/render/interp_ident.h` | The names: `Sprite_Draw` (`sprite_2.cpp`) tags its primitive with its object, `Gfx_BeginFrame` forgets a pool's tags, `D3d_DrawCellSprite` (`d3d.cpp`) notes the recorded draw's object and where it stands; `D3d_DrawPolyFT4` and `D3d_DrawPolyFT3` note a draw that is a map draw item by the item's number (`DrawMapItem`). Nothing unless `BOF3X_INTERP`. |
 | `src/game/platform/magic_080.cpp` | WinMain's loop: the in-between is due at speed 1, not paused, no shot pending; shown in the wait loop. `InterpDump`. |
 
 Switches (the first is the launcher's `interp=`, DIV-0230; the rest are tooling):
@@ -46,6 +46,7 @@ Switches (the first is the launcher's `interp=`, DIV-0230; the rest are tooling)
 | `BOF3X_INTERP_DEBUG=<Frame_Counter>` or `<first>-<last>` | logs those in-betweens' every decision (`interp-dbg` lines: `FRAME` at the head of each, then `DECIDE`, `VERT`, `FAIL`, `RUN`, `CUT?`) |
 | `BOF3X_INTERP_STATS=1` | one `interp-stat` line for each in-between: the draws by the rule that paired them, the runs broken, whether the frame was a cut, the matcher's time, and the time since the present (`after`); `none late` for a pass that drew and shows no in-between (section 6, item 18). `tools/interp_stats.py` reads them. Logs nothing when unset. |
 | `BOF3X_INTERP_IDENT=0` | rule 0 of section 3 off: the game's names for its figures are still kept and logged, the matcher does not use them. For an A/B of the rule. |
+| `BOF3X_INTERP_ITEMS=0` | rule 0's form for the ground off: the map draw items' numbers are still kept, the matcher does not pair by them. For an A/B of the rule (section 6, item 22). |
 | `BOF3X_LATE_EVERY=<n>` | not the in-between's own: WinMain takes the pass at each `Frame_Counter` that is n - 1 past a multiple of n as late and does not draw it, as on a machine that cannot keep the period. With a dump of one in six and n = 12, half the triples follow a late pass. |
 
 ## 3. How draws are matched
@@ -65,6 +66,17 @@ code beside its rule:
    whole, before every other rule - whatever its cel, texture and box did.
    A kept draw with a name is no other draw's candidate. Rules 3's two
    forms of "a cel that changed" still serve what has no name.
+
+   **The ground the same way** (2026-11-28, section 6 item 22). A view
+   cell's quad and its side triangles are draw items of the map's pool
+   (`draw_pool.h`, 0x90 bytes, a half for each display buffer), and an item
+   is its cell's for as long as the cell is in the view's ring. A draw that
+   is an item goes with the kept draw of the same item, vertex by vertex,
+   halfway, within the cap; it is not asked to be rigid (a turning camera
+   moves a quad's corners differently), and rule 7 never shows it unmoved.
+   A kept item is no other draw's candidate: a quad that came into the view
+   has no pair and goes by rule 6. The draw after an item in the list may
+   take the item's motion to agree with.
 1. **Votes.** Each surface's commonest motion, from each draw's nearest
    look-alike - and from its looks drawn once in each frame alone, where it
    has any (section 6, item 15: a row of look-alike pieces, moved more than
@@ -693,6 +705,81 @@ ear and the WAV A/B stay owed (IDEAS I68).
     two routes; the state hash not run (the matcher reads the frame list
     and writes the in-between's vertices only). The owner watched the
     route's replay on the build with the rule: "that looks good".
+
+22. **A seam in the ground as the camera turns** - *fixed 2026-11-28* (the
+    owner, in play at 16:9 on Mt. Gauss: "a terrain seam" while panning the
+    camera; the route `mtGaussTearing`, save `nue`, `--wide 1`,
+    `BOF3X_FILTER=point`, every in-between dumped).
+
+    Frame_Counter 1495 and 1605: lines and wedges of the clear colour open
+    between the ground's quads for one in-between. The decision log of
+    1495: 521 of the frame's 970 draws are ground quads of one look, and 46
+    of the draws on the screen found no pair. A quad of a common look pairs
+    by a motion it is taken to share with its surface - the surface's vote,
+    what the last draw of the surface did, what the draw before it did. As
+    the camera turns there is no such motion: at the middle of the picture
+    the ground moves a pixel, at the edges tens, each quad its own way. The
+    vote was (-32, -34), a tile over; some quads took the quad beside their
+    own, the rest agreed with nothing and stood, or followed by the corners
+    they shared, and the ground opened along the edges between the three.
+
+    **The game says which quad is which.** The ground's quads and the side
+    triangles of its steps are the map's draw items: `MapView_CellItems`
+    gives each view cell an item of the pool for as long as the cell is in
+    the ring, the primitive drawn is the item's half for the display
+    buffer, and the pool's free queue is a ring, so a number given back is
+    handed out again only after every other free one. The item's number is
+    noted on the recorded draw and the matcher pairs by it (section 3,
+    rule 0). Not checked by reading the pool's code further than that: that
+    no number changes cells between two frames; a pair is held to the cap.
+
+    Measured 2026-11-28, one build (`main` `4373dd3f` with the change), the
+    rule off (`BOF3X_INTERP_ITEMS=0`) against on. On `mtGaussTearing` the
+    rule pairs 902 of 970 draws at 1495 and 856 of 893 at 1605;
+    `tools/interp_holes.py` on every in-between of the walk before the turn
+    and the turn (Frame_Counter 1300 to 1867, 562 triples): 21 flagged for
+    44,240 px off, none on. 1495 and 1605 read by eye: whole. The matcher's
+    time went from 1.42 ms to 0.92 on the route. Other routes at
+    `--wide 2`, one triple in six ("differ": in-betweens that are not the
+    same picture, between equal real frames):
+
+    | Route | Draws paired by item | Flagged off | Flagged on | Differ |
+    |---|---|---|---|---|
+    | worldMapAndAreaTransition | 84 % | 1, 42 px | 0 | 23 of 715 |
+    | bridgeWalk | 81 % | 1, 124 px | 0 | 35 of 700 |
+    | bridgeWalk, one in four | | 4, 495 px | 0 | |
+    | shop | 47 % | 13, 8,788 px | 13, 8,788 px | 0 of 1,048 |
+    | combat | 85 % | 10, 10,672 px | 10, 10,672 px | 15 of 873 |
+
+    Read by eye, the largest difference of each: worldMapAndAreaTransition
+    895 (a hill of the world map halfway where it stood before), bridgeWalk
+    2058 (the same picture to the eye), combat 2059 (a spell's sparkles).
+    The rest not read. bridgeWalk has in-betweens with more draws left
+    unmoved with the rule on (Frame_Counter 644, 652, 676, 684: 121 too far
+    and a broken run of 56, against 89 and none); the one-in-four dump
+    holds 644 and flags nothing there. Not looked into.
+
+    **Logic neutrality.** `tools/statehash.py check` on `mtGaussTearing`,
+    two runs with the rule off as the references and one with it on:
+    identical on all 1,857 compared ticks. The owner's machine, not kept
+    quiet. The ten proof routes not run. **Not played.**
+23. **A corner of the cliff that wiggles** - *open, not found 2026-11-28*
+    (the owner, the same route: after the slide down the slope, the lower
+    tip of the cliff to the right of the party "wiggles oddly", about
+    Frame_Counter 736 to 768). Every draw of those frames is paired, by
+    order with the rule of item 22 off and by item with it on, and the
+    in-betweens are the same pictures either way (700 to 800, every one).
+    Points tracked from frame N to the in-between and to frame N+1 in a box
+    over the tip (optical flow, 80 points a frame): the in-between has them
+    within 0.1 to 0.2 px of halfway on average; the few further off are the
+    follower walking through the box. What the frames do show: at 745 to
+    750, as the party turns the corner, the picture's two sides move
+    opposite ways by 6 px a frame - the view itself changes scale - in the
+    game's own frames. Not looked at: the satpixie look (the dumps are
+    taken before it; the owner plays with it on), the pacing of the two
+    presents in live play, and whether the corner does the same with
+    smooth motion off. Where to start: the owner's eye on the same spot
+    with `interp=0`, and with `screen=clean`.
 
 Done 2026-11-14: the `DIVERGENCE.md` entry (DIV-0230) and the launcher's
 box. Before it leaves "experimental": the black and shift checkers in `tools/`, the debug

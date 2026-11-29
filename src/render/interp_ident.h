@@ -36,6 +36,11 @@ std::uint32_t ObjectOf(std::uint32_t prim);
 // The cell sprite handler's: command `index` of the frame being recorded draws
 // `object`, which stands at (x, y) in the vertices' own units.
 void NoteDraw(std::uint32_t index, std::uint32_t object, float x, float y);
+// The textured polygon handlers': command `index` of the frame being recorded
+// draws map draw item `item` (its number in the draw pool, from 1): a view
+// cell's quad or side triangle, the same piece of the ground for as long as
+// the cell is in the view (section 3, rule 0; section 6, item 22).
+void NoteItem(std::uint32_t index, std::uint32_t item);
 // The shim's ResetFrame: the frame's notes are dropped.
 void ForgetDraws();
 // How many commands the frame being recorded holds (render_shim.cpp).
