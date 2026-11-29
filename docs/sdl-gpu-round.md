@@ -5,7 +5,10 @@ on the Linux laptop (branch `feat/renderer-sdl-gpu`): a second GPU half behind
 the recorded frame, on SDL3's GPU API, chosen by `BOF3X_RENDER_API=sdlgpu`.
 Direct3D 11 stays the default and is not changed in what it draws. Sections 2
 to 5 are measured or built; section 6 is a plan; section 7 lists what is not
-checked. Nothing of the backend was run on Windows. **The laptop's four
+checked. **S3 is run on Windows but for a person's eye (6c, 2026-11-29):**
+Direct3D 12 and Vulkan draw the same bytes, and Direct3D 11's but for the
+draw by texel's one step; the movies and the Win32 window path work; the
+look's grain under Vulkan on that card is another grain. **The laptop's four
 edits before S3 are in (5.10, 2026-11-29):** a build switch, the SDL window
 handed over by itself, the driver by name, the shaders as a table by format.
 **The desktop's prework is done too (6b, 2026-11-29):** SDL's GPU API in
@@ -975,17 +978,137 @@ differ in a shot, 3,123 in the 36, none by more than one step - the size of
 the Radeon's difference in 5.1. Which pixels was not looked at. The SDL
 window path alone; no movie played in the run.
 
+## 6c. S3 on the desktop: the backend on Windows (2026-11-29)
+
+The same machine as 6b (the log names the device: `NVIDIA GeForce RTX 3060
+Ti`), the merged tree, built with `-DBOF3X_SDLGPU=ON
+-DBOF3X_SDLGPU_VULKAN=ON` at both widths. Runs as in 6b.4; scratch
+`D:\bof3x-runs\sdlgpu-desk\s3` (shots, logs, `s3chain.sh`, `cmp2.py`).
+Windows' default is unchanged: the switch is still off there, and a build
+without it is the build of before.
+
+### 6c.1 What was built
+
+1. **The Direct3D 12 shaders are rows of `kShaders`** (Windows): each of the
+   eight has a DXBC row beside its SPIR-V one, from `shaders_d3d12.h`, with
+   the HLSL text checked against the hash the bytes were made from.
+   `render_d3d11.cpp` and `satpixie.cpp` hand their texts out for that
+   (`SceneHlsl`, `PresentHlsl`, `SatpixieHlsl`); a row names the tool that
+   writes it, for the stop's sentence. With both formats built, Windows asks
+   for `direct3d12` first, as 5.10 has it, and gets it.
+2. **The movies are the renderer's under `sdlgpu` on Windows** (6b.3's
+   answer). `fmv_play_win32.cpp`'s draw goes to `render::PresentMovie` when
+   `render::MoviesByRenderer()` says so; the Linux draw's body is
+   `fmv_play::DrawByRenderer`, one text for both systems. Under Direct3D 11
+   on Windows the movies are GDI's, as before.
+3. **The Win32 window path has an SDL window under `sdlgpu`**
+   (`game_window::SdlWindow`, `native::SdlWindowFor`): for a window that is
+   not the SDL path's, and only when the renderer is the SDL GPU backend, an
+   SDL window is made for the HWND
+   (`SDL_PROP_WINDOW_CREATE_WIN32_HWND_POINTER`) at the first call and kept.
+   SDL's video comes up for it with the SDL path's two hints and SDL's own
+   window class ("Bof3" is the Win32 path's there; registering it a second
+   time was the first try's stop). SDL's procedure calls the window's own
+   for every message, and the game's pump is the one that runs. Under
+   Direct3D 11 nothing is made.
+
+### 6c.2 The shots
+
+A cell: shots byte-equal of shots; the most pixels that differ in one shot;
+the largest step. 32-bit, the SDL window path, one run each.
+
+| Run | Direct3D 12 against Direct3D 11 (6b.4) | Vulkan against Direct3D 12 |
+|---|---|---|
+| `textureglitch_ab` | 1 of 36; 342 of 307,200; 1 | **36 of 36** |
+| `combat_ab` | 4 of 43; 788; 2 (3 pixels over one step) | **43 of 43** |
+| `dragonTransform_ab` | 5 of 73; 1,080; 1 | **73 of 73** |
+| `worldMapAndAreaTransition_ab` | 3 of 35; 556; 1 | **35 of 35** |
+| `shop_ab` | 2 of 35; 178; 1 | **35 of 35** |
+| `combat_ab`, the shown picture (`BOF3X_SHOT_PICTURE`) | as `combat_ab`; byte-equal to its own target shots | **43 of 43** |
+| `textureglitch_ab`, 16:9, 852 x 480 | 1 of 36; 430; 1 | **36 of 36** |
+| `textureglitch_ab`, 21:9, 1120 x 480 | 1 of 36; 505; 1 | **36 of 36** |
+| `textureglitch_ab`, 16:10, 768 x 480 | 1 of 36; 382; 1 | **36 of 36** |
+| `combat_ab` with the draw by texel off (`BOF3X_OFF=StpBlend`, all three run so) | **43 of 43** | **43 of 43** |
+| `combat_ab`, the look | 0 of 43; 993; 2 | 0 of 43; 152,696; 4 (below) |
+| `combat_ab`, the look, no roll | 1 of 43; 994; 2 | 0 of 43; 48,541; 4 |
+
+- **Direct3D 12 and Vulkan draw the same bytes** wherever the look is not
+  on: 329 of 329 shots.
+- **All of the difference from Direct3D 11 is the draw by texel.** With it
+  off, the three APIs draw `combat_ab` the same bytes. With it on, SDL GPU
+  differs from Direct3D 11 by one step on at most 1,080 pixels of a shot
+  (three pixels of `combat_ab` by two): Direct3D 11 blends it with a
+  second-source factor and SDL GPU with the forms of 4.1, as on the
+  laptop's Radeon (5.1). Not looked at pixel by pixel.
+- **The frames handed over are the same:** `BOF3X_FRAMEHASH`'s lines of
+  `textureglitch_ab` agree on every frame number the runs share (2,178
+  under Direct3D 12, 2,177 under Vulkan, of Direct3D 11's 2,179; the runs
+  end one or two frames apart).
+- **The build's own Direct3D 11 is 6b.4's:** `textureglitch_ab` again, 36 of
+  36 byte-equal to the reference.
+
+### 6c.3 The look under Vulkan on this card: another grain
+
+Under Direct3D 12 the look is Direct3D 11's to the draw by texel's pixels
+(993 against 788 without the look): the same HLSL, the same card. Under
+Vulkan it differs from both on up to half the pixels of a shot, by up to
+four steps. In one shot with the roll off (`f00420`): the differences are
+on every row, and their steps are -4 to 4 in near-equal numbers each way
+(1,476 / 9,798 / 19,982 / 31,545 below, 31,726 / 19,879 / 9,620 / 1,440
+above), mean -0.0008 of a step. That is the size of the grain (0.015 of full
+scale, 3.8 steps) and it has no picture in it.
+
+**Read, not proven:** the grain's hash is `fract(sin(dot(...)) * 43758.5453)`
+(`rand`, in both texts), which takes its value from the last bits of `sin`.
+This card's Vulkan compiler and its Direct3D compiler give `sin` different
+last bits, so the grain is a different grain of the same strength. On the
+laptop both APIs went through one Vulkan driver (DXVK), and the grain was
+equal (5.4). No knob turns the grain alone off, so the rest of the look
+under Vulkan was not shown equal apart from it.
+
+**The owner's call, not taken here:** leave it (a grain is noise, and no two
+cards need draw the same one), or give the look a hash that does not depend
+on `sin` - which changes the grain under every API, Direct3D 11 included,
+and is an amendment to DIV-0043.
+
+### 6c.4 The movies and the windows
+
+| What | Run | Result |
+|---|---|---|
+| The opening's movie by the renderer, the device brought up by it | `textureglitch_ab` under Direct3D 12 and under Vulkan, `BOF3X_FMV_SHOT_DIR` | 112 of 112 frames shown in each; the frames saved (108 and 102: a save is of a frame drawn) are the decoder's own bytes (`bof3x-fmvdump`), 108 of 108, and equal between the two, 102 of 102; the 36 shots after it are the shots of a run before the change |
+| The Win32 window path (`BOF3X_OFF=WindowSdl`) | Direct3D 12 | the SDL window is made for the HWND, the movie plays, 36 of 36 byte-equal to the SDL window path's |
+| The same path under Direct3D 11 | | 36 of 36 byte-equal to 6b.4 |
+| The hosted `BOF3.exe` with Capcom's window procedure (`--host bof3`, `BOF3X_ORIGINAL=Game_WndProc`) | Direct3D 12, then Direct3D 11 | 36 of 36 byte-equal to the SDL window path's under each |
+| The 64-bit build | Direct3D 12, then Direct3D 11 | 36 of 36 byte-equal to the 32-bit build's under each |
+
+### 6c.5 Not done in S3 yet
+
+- **A person's eye on a window**, which 6a left for this machine: a drag of
+  the edge, F8 and the scale change, borderless, minimise and back, the
+  focus lost, a display at 125 %, two monitors, tearing, vsync. Every run
+  here was a 640 x 480 window (or the wide ones) left alone, with vsync as
+  the recipes have it.
+- **The state hash against Direct3D 11.** Not run: it wants a hands-off
+  machine and the `orig7` settings (the owner was at the machine all day).
+- **Frame times** and the draw by texel's cost on this card.
+- **The ending's movie** (a movie after the game has presented): the
+  opening's ran. The path is the same call; not played.
+- **Linux after these edits**: `battle_menu_win.cpp`, `game_window.cpp`,
+  `game_window_other.cpp` and `render_sdlgpu.cpp` changed and were not
+  compiled for Linux here. CI's Linux build on the pull request is the
+  check; the laptop's S2 runs were not repeated.
+- **The device's driver name** is "?" in the log under Direct3D 12: SDL has
+  no such property for that driver. Left.
+- **The switch's default on Windows, and the launcher's setting**: the
+  owner's, with the merge (section 6).
+
 ## 7. Not verified
 
-- **Windows under `sdlgpu`**: nothing of the backend was run there. Both
-  widths compile and run under Direct3D 11 (6b), and SDL's GPU API links
-  into both.
-- **The look's Direct3D 12 shaders** were made into pipelines, not drawn
-  (6b.2). **A movie under `BOF3X_SWAP=flip`** was not tried (6b.3).
-- **5.10's edits on Windows**: compiled at both widths with the switch
-  off, and at 32 bits with it on (6b.5); the 64-bit build with it on was
-  not made. Under Direct3D 12 nothing ran: the eight shaders are not rows
-  of `kShaders` yet. Windows' order of drivers is by reading.
+- **Windows under `sdlgpu`**: what 6c.5 lists - a person's eye on a window,
+  the state hash, frame times, the ending's movie.
+- **The look under Vulkan on the desktop's card** has another grain (6c.3);
+  the rest of the look there was not shown equal apart from it.
+- **A movie under `BOF3X_SWAP=flip`** (Direct3D 11) was not tried (6b.3).
 - **A person's eye on a window.** The window tests of 5.6 ran on a headless
   Mutter and were read from the log, the shots and the compositor's
   screenshots. Not run at all: the laptop's panel, a drag of the window's

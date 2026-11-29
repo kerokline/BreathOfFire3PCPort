@@ -976,31 +976,31 @@ site	src/game/battle/battle_menu_states_fuzz.cpp	67	narrow_call	image_local	fuzz
 site	src/game/battle/battle_menu_states_fuzz.cpp	68	narrow_call	object_ours	fuzz	g_cmd	Address	const std::uint32_t cmd = Address(g_cmd);
 site	src/game/battle/battle_menu_states_fuzz.cpp	170	uintptr	-	fuzz	std::uintptr_t	-	return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(Hash()));
 site	src/game/battle/battle_menu_states_fuzz.cpp	170	widen	other	fuzz	Hash()	const unsigned char*	return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(Hash()));
-site	src/game/battle/battle_menu_win.cpp	84	uintptr	-	live	std::uintptr_t	-	unsigned char* AtBattleDraw(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/battle/battle_menu_win.cpp	84	widen	param	live	address	unsigned char*	unsigned char* AtBattleDraw(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/battle/battle_menu_win.cpp	86	low32	image_local	live	p	Low32	battle_draw::U Addr(const void* p) { return Low32(p); }
-site	src/game/battle/battle_menu_win.cpp	141	uintptr	-	live	std::uintptr_t	-	return AtMenuDrawHelpers(*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr))));
-site	src/game/battle/battle_menu_win.cpp	141	widen	img_place	live	::bof3::Img(BattleWinStates_Current_addr)	volatile std::uint32_t*	return AtMenuDrawHelpers(*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr))));
-site	src/game/battle/battle_menu_win.cpp	153	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4)))))();
-site	src/game/battle/battle_menu_win.cpp	153	widen	other	live	static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4)))	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4)))))();
-site	src/game/battle/battle_menu_win.cpp	193	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
-site	src/game/battle/battle_menu_win.cpp	197	uintptr	-	live	std::uintptr_t	-	unsigned char* RecRest2h() { return AtRest2h(*reinterpret_cast<volatile U*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))); }
-site	src/game/battle/battle_menu_win.cpp	197	widen	img_place	live	::bof3::Img(BattleWinStates_Current_addr)	volatile U*	unsigned char* RecRest2h() { return AtRest2h(*reinterpret_cast<volatile U*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))); }
-site	src/game/battle/battle_menu_win.cpp	215	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(LRest2h(table + 4 * index)))();
-site	src/game/battle/battle_menu_win.cpp	215	widen	other	live	LRest2h(table + 4 * index)	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(LRest2h(table + 4 * index)))();
-site	src/game/battle/battle_menu_win.cpp	261	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(
-site	src/game/battle/battle_menu_win.cpp	261	widen	other	live	*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))	unsigned char*	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(
-site	src/game/battle/battle_menu_win.cpp	262	uintptr	-	live	std::uintptr_t	-	*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))));
-site	src/game/battle/battle_menu_win.cpp	262	widen	img_place	live	::bof3::Img(BattleWinStates_Current_addr)	volatile std::uint32_t*	*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))));
-site	src/game/battle/battle_menu_win.cpp	310	narrow_call	image_local	live	w	Key	static_cast<U>(LongRest2h(w + 0x20)), w[0xD], Key(w));
-site	src/game/battle/battle_menu_win.cpp	543	uintptr	-	live	std::uintptr_t	-	BH_CALL(Equip_PreviewSet)(member, reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(set)), marks,
-site	src/game/battle/battle_menu_win.cpp	543	widen	param	live	set	const unsigned char*	BH_CALL(Equip_PreviewSet)(member, reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(set)), marks,
-site	src/game/battle/battle_menu_win.cpp	775	low32	image_local	live	record	Low32	BattleWinStates_Current = static_cast<std::int32_t>(Low32(record));
-site	src/game/battle/battle_menu_win.cpp	852	low32	object_ours	live	&g_equip_labels_row	Low32	bof3::PatchBytes(" ", Low32(&g_equip_labels_row),
-site	src/game/battle/battle_menu_win.cpp	932	long	l	live	long	-	const long long n = static_cast<long long>(f.tellg());
-site	src/game/battle/battle_menu_win.cpp	932	long	l	live	long	-	const long long n = static_cast<long long>(f.tellg());
-site	src/game/battle/battle_menu_win.cpp	940	long	l	live	long	-	std::snprintf(why, why_n, " ", static_cast<long long>(n));
-site	src/game/battle/battle_menu_win.cpp	1303	low32	object_ours	live	&mode_flow::g_reset_full	Low32	bof3::PatchBytes(" ", Low32(&mode_flow::g_reset_full), &was, &is, 1);
+site	src/game/battle/battle_menu_win.cpp	82	uintptr	-	live	std::uintptr_t	-	unsigned char* AtBattleDraw(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/battle/battle_menu_win.cpp	82	widen	param	live	address	unsigned char*	unsigned char* AtBattleDraw(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/battle/battle_menu_win.cpp	84	low32	image_local	live	p	Low32	battle_draw::U Addr(const void* p) { return Low32(p); }
+site	src/game/battle/battle_menu_win.cpp	139	uintptr	-	live	std::uintptr_t	-	return AtMenuDrawHelpers(*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr))));
+site	src/game/battle/battle_menu_win.cpp	139	widen	img_place	live	::bof3::Img(BattleWinStates_Current_addr)	volatile std::uint32_t*	return AtMenuDrawHelpers(*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr))));
+site	src/game/battle/battle_menu_win.cpp	151	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4)))))();
+site	src/game/battle/battle_menu_win.cpp	151	widen	other	live	static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4)))	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4)))))();
+site	src/game/battle/battle_menu_win.cpp	191	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
+site	src/game/battle/battle_menu_win.cpp	195	uintptr	-	live	std::uintptr_t	-	unsigned char* RecRest2h() { return AtRest2h(*reinterpret_cast<volatile U*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))); }
+site	src/game/battle/battle_menu_win.cpp	195	widen	img_place	live	::bof3::Img(BattleWinStates_Current_addr)	volatile U*	unsigned char* RecRest2h() { return AtRest2h(*reinterpret_cast<volatile U*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))); }
+site	src/game/battle/battle_menu_win.cpp	213	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(LRest2h(table + 4 * index)))();
+site	src/game/battle/battle_menu_win.cpp	213	widen	other	live	LRest2h(table + 4 * index)	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(LRest2h(table + 4 * index)))();
+site	src/game/battle/battle_menu_win.cpp	259	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(
+site	src/game/battle/battle_menu_win.cpp	259	widen	other	live	*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))	unsigned char*	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(
+site	src/game/battle/battle_menu_win.cpp	260	uintptr	-	live	std::uintptr_t	-	*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))));
+site	src/game/battle/battle_menu_win.cpp	260	widen	img_place	live	::bof3::Img(BattleWinStates_Current_addr)	volatile std::uint32_t*	*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))));
+site	src/game/battle/battle_menu_win.cpp	308	narrow_call	image_local	live	w	Key	static_cast<U>(LongRest2h(w + 0x20)), w[0xD], Key(w));
+site	src/game/battle/battle_menu_win.cpp	541	uintptr	-	live	std::uintptr_t	-	BH_CALL(Equip_PreviewSet)(member, reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(set)), marks,
+site	src/game/battle/battle_menu_win.cpp	541	widen	param	live	set	const unsigned char*	BH_CALL(Equip_PreviewSet)(member, reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(set)), marks,
+site	src/game/battle/battle_menu_win.cpp	773	low32	image_local	live	record	Low32	BattleWinStates_Current = static_cast<std::int32_t>(Low32(record));
+site	src/game/battle/battle_menu_win.cpp	850	low32	object_ours	live	&g_equip_labels_row	Low32	bof3::PatchBytes(" ", Low32(&g_equip_labels_row),
+site	src/game/battle/battle_menu_win.cpp	930	long	l	live	long	-	const long long n = static_cast<long long>(f.tellg());
+site	src/game/battle/battle_menu_win.cpp	930	long	l	live	long	-	const long long n = static_cast<long long>(f.tellg());
+site	src/game/battle/battle_menu_win.cpp	938	long	l	live	long	-	std::snprintf(why, why_n, " ", static_cast<long long>(n));
+site	src/game/battle/battle_menu_win.cpp	1306	low32	object_ours	live	&mode_flow::g_reset_full	Low32	bof3::PatchBytes(" ", Low32(&mode_flow::g_reset_full), &was, &is, 1);
 site	src/game/battle/battle_misc.cpp	52	uintptr	-	live	std::uintptr_t	-	template <typename T> T* Fn(U address) { return reinterpret_cast<T*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/battle/battle_misc.cpp	52	widen	param	live	address	T*	template <typename T> T* Fn(U address) { return reinterpret_cast<T*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/battle/battle_misc.cpp	64	uintptr	-	live	std::uintptr_t	-	unsigned char* AtBattleMisc(battle_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
@@ -6821,7 +6821,7 @@ site	src/game/platform/file.cpp	26	uintptr	-	live	std::uintptr_t	-	const char* S
 site	src/game/platform/file.cpp	26	widen	param	live	address	const char*	const char* Str(U address) { return reinterpret_cast<const char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/platform/file.cpp	49	uintptr	-	live	std::uintptr_t	-	const auto drive_type = reinterpret_cast<DriveTypeFn>(static_cast<std::uintptr_t>(drive_type_word));
 site	src/game/platform/file.cpp	49	widen	param	live	drive_type_word	DriveTypeFn [fn]	const auto drive_type = reinterpret_cast<DriveTypeFn>(static_cast<std::uintptr_t>(drive_type_word));
-site	src/game/platform/fmv_play_win32.cpp	94	handle_array	none	live	nullptr	MsgWaitForMultipleObjects	void WaitMessages(unsigned ms) { MsgWaitForMultipleObjects(0, nullptr, FALSE, ms, QS_ALLINPUT); }
+site	src/game/platform/fmv_play_win32.cpp	104	handle_array	none	live	nullptr	MsgWaitForMultipleObjects	void WaitMessages(unsigned ms) { MsgWaitForMultipleObjects(0, nullptr, FALSE, ms, QS_ALLINPUT); }
 site	src/game/platform/game_clock.cpp	97	fmt_place	word	live	(unsigned)Imp_GetTickCount_addr	%08X	if (real == 0) bof3::Fatal("Game_Clock: the import slot 0x%08X is empty: GameClock_Inject before it is bound", (unsigned)Imp_GetTickCount_addr);
 site	src/game/platform/game_clock.cpp	98	low32	func_ours	live	&SessionTickCount	Low32	const auto ours = Low32(&SessionTickCount);
 site	src/game/platform/game_clock.cpp	105	uintptr	-	live	std::uintptr_t	-	g_ours = reinterpret_cast<std::uintptr_t>(Imp_GetTickCount.Native()) == ours;
@@ -6831,6 +6831,11 @@ site	src/game/platform/game_window_win32.cpp	37	uintptr	-	live	std::uintptr_t	-	
 site	src/game/platform/game_window_win32.cpp	37	widen	param	live	address	const char*	const char* StrImage(std::uint32_t address) { return reinterpret_cast<const char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/platform/game_window_win32.cpp	101	uintptr	-	live	std::uintptr_t	-	wc.lpfnWndProc = reinterpret_cast<WNDPROC>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Game_WndProc)));
 site	src/game/platform/game_window_win32.cpp	101	widen	code_place	live	::bof3::Code(bof3::addr::Game_WndProc)	WNDPROC	wc.lpfnWndProc = reinterpret_cast<WNDPROC>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Game_WndProc)));
+site	src/game/platform/game_window_win32.cpp	339	fmt_place	pointer	live	made_for	%p	bof3::Fatal("game_window: an SDL window was made for the window %p, and now one is asked for %p", made_for, window);
+site	src/game/platform/game_window_win32.cpp	339	fmt_place	pointer	live	window	%p	bof3::Fatal("game_window: an SDL window was made for the window %p, and now one is asked for %p", made_for, window);
+site	src/game/platform/game_window_win32.cpp	342	fmt_place	pointer	live	window	%p	if (!IsWindow(static_cast<HWND>(window))) bof3::Fatal("game_window: %p is not a window, so SDL cannot take it", window);
+site	src/game/platform/game_window_win32.cpp	355	fmt_place	pointer	live	window	%p	if (!made) bof3::Fatal("game_window: an SDL window for the Win32 window %p: %s", window, SDL_GetError());
+site	src/game/platform/game_window_win32.cpp	357	fmt_place	pointer	live	window	%p	bof3::Log("game_window: an SDL window made for the Win32 window %p (the SDL GPU backend claims SDL's)", window);
 site	src/game/platform/gfx_texcache.cpp	148	ptr_overlay	image_local	live	o	FakeObject	if (g_release_n < 2 * kEntries) g_release_log[g_release_n] = reinterpret_cast<FakeObject*>(o)->id;
 site	src/game/platform/gfx_texcache.cpp	173	uintptr	-	live	std::uintptr_t	-	if (*reinterpret_cast<const std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(0x5C4168))) == 0) {
 site	src/game/platform/gfx_texcache.cpp	173	widen	img_place	live	::bof3::Img(0x5C4168)	const std::uint32_t*	if (*reinterpret_cast<const std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(0x5C4168))) == 0) {
@@ -9486,21 +9491,21 @@ site	src/render/interp.cpp	987	fmt_place	word	live	n.object	%08X	bof3::Log("inte
 site	src/render/render_common.h	26	asm	cw	live	fnstcw %0	fnstcw	FpuGuard() { __asm__ volatile("fnstcw %0" : "=m"(cw_)); }
 site	src/render/render_common.h	27	asm	cw	live	fldcw %0	fldcw	~FpuGuard() { __asm__ volatile("fldcw %0" : : "m"(cw_)); }
 site	src/render/render_d3d11.cpp	138	long	ul	live	unsigned long	-	if (FAILED(hr)) bof3::Fatal(" ", what, static_cast<unsigned long>(static_cast<std::uint32_t>(hr)));
-site	src/render/render_d3d11.cpp	462	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
-site	src/render/render_d3d11.cpp	473	ptr_overlay	heap	live	std::calloc(1, sizeof(GpuTexture))	GpuTexture	g = static_cast<GpuTexture*>(std::calloc(1, sizeof(GpuTexture)));
-site	src/render/render_d3d11.cpp	872	long	ul	live	unsigned long	-	bof3::Log(" ", static_cast<unsigned long>(static_cast<std::uint32_t>(hr)));
-site	src/render/render_d3d11.cpp	916	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
-site	src/render/render_d3d11.cpp	916	fmt_place	pointer	live	options.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
-site	src/render/render_d3d11.cpp	1242	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
-site	src/render/render_d3d11.cpp	1242	fmt_place	pointer	live	m.window	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
-site	src/render/render_d3d11.cpp	1306	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
-site	src/render/render_sdlgpu.cpp	917	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
-site	src/render/render_sdlgpu.cpp	925	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
-site	src/render/render_sdlgpu.cpp	931	ptr_overlay	heap	live	std::calloc(1, sizeof(GpuTexture))	GpuTexture	g = static_cast<GpuTexture*>(std::calloc(1, sizeof(GpuTexture)));
-site	src/render/render_sdlgpu.cpp	1620	fmt_place	pointer	live	static_cast<void*>(g_window)	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)",
-site	src/render/render_sdlgpu.cpp	1620	fmt_place	pointer	live	static_cast<void*>(options.sdl_window)	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)",
-site	src/render/render_sdlgpu.cpp	1810	fmt_place	pointer	live	static_cast<void*>(g_window)	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", static_cast<void*>(m.sdl_window), static_cast<void*>(g_window));
-site	src/render/render_sdlgpu.cpp	1810	fmt_place	pointer	live	static_cast<void*>(m.sdl_window)	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", static_cast<void*>(m.sdl_window), static_cast<void*>(g_window));
+site	src/render/render_d3d11.cpp	524	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
+site	src/render/render_d3d11.cpp	535	ptr_overlay	heap	live	std::calloc(1, sizeof(GpuTexture))	GpuTexture	g = static_cast<GpuTexture*>(std::calloc(1, sizeof(GpuTexture)));
+site	src/render/render_d3d11.cpp	937	long	ul	live	unsigned long	-	bof3::Log(" ", static_cast<unsigned long>(static_cast<std::uint32_t>(hr)));
+site	src/render/render_d3d11.cpp	981	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
+site	src/render/render_d3d11.cpp	981	fmt_place	pointer	live	options.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
+site	src/render/render_d3d11.cpp	1307	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
+site	src/render/render_d3d11.cpp	1307	fmt_place	pointer	live	m.window	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
+site	src/render/render_d3d11.cpp	1371	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
+site	src/render/render_sdlgpu.cpp	943	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
+site	src/render/render_sdlgpu.cpp	951	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
+site	src/render/render_sdlgpu.cpp	957	ptr_overlay	heap	live	std::calloc(1, sizeof(GpuTexture))	GpuTexture	g = static_cast<GpuTexture*>(std::calloc(1, sizeof(GpuTexture)));
+site	src/render/render_sdlgpu.cpp	1646	fmt_place	pointer	live	static_cast<void*>(g_window)	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)",
+site	src/render/render_sdlgpu.cpp	1646	fmt_place	pointer	live	static_cast<void*>(options.sdl_window)	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)",
+site	src/render/render_sdlgpu.cpp	1836	fmt_place	pointer	live	static_cast<void*>(g_window)	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", static_cast<void*>(m.sdl_window), static_cast<void*>(g_window));
+site	src/render/render_sdlgpu.cpp	1836	fmt_place	pointer	live	static_cast<void*>(m.sdl_window)	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", static_cast<void*>(m.sdl_window), static_cast<void*>(g_window));
 site	src/render/render_shim.cpp	108	long	l	live	long	-	template <int kObject, int kSlot> long __stdcall Unsupported(void*) {
 site	src/render/render_shim.cpp	143	ptr_overlay	unread	live	Bytes(texture) - offsetof(Surface, texture_vtable)	Surface	return reinterpret_cast<Surface*>(Bytes(texture) - offsetof(Surface, texture_vtable));
 site	src/render/render_shim.cpp	291	ptr_overlay	object_ours	live	g_frame.arena + g_frame.arena_used	TexVersion	auto* v = reinterpret_cast<TexVersion*>(g_frame.arena + g_frame.arena_used);
@@ -9600,7 +9605,7 @@ site	src/render/render_shim.cpp	1064	long	l	live	long	-	if (!material || Long(ma
 site	src/render/render_shim.cpp	1075	long	l	live	long	-	long __stdcall Material_GetHandle(void*, void*, U* handle) {
 site	src/render/render_shim.cpp	1076	long	l	live	long	-	if (!handle) return static_cast<long>(kInvalidParams);
 site	src/render/render_shim.cpp	1178	ptr_overlay	unread	live	LowAlloc(sizeof(Surface))	Surface	s = static_cast<Surface*>(LowAlloc(sizeof(Surface)));
-site	src/render/satpixie.cpp	237	long	ul	live	unsigned long	-	if (FAILED(hr)) bof3::Fatal(" ", what, static_cast<unsigned long>(static_cast<std::uint32_t>(hr)));
+site	src/render/satpixie.cpp	246	long	ul	live	unsigned long	-	if (FAILED(hr)) bof3::Fatal(" ", what, static_cast<unsigned long>(static_cast<std::uint32_t>(hr)));
 site	src/video/fmv_dump.cpp	38	long	l	live	long	-	const long size = std::ftell(in);
 site	symbols.toml	607	ptr_member	ours_crt	live	File_Slots	void * [16]	0x7de3e4
 site	symbols.toml	790	long	ctype:unsigned long	live	unsigned long	-	ctype = "unsigned long"
@@ -14740,6 +14745,7 @@ file	src/game/platform/game_clock.cpp	live	low32	func_ours	1
 file	src/game/platform/game_clock.cpp	live	uintptr	-	1
 file	src/game/platform/game_window_other.cpp	live	uintptr	-	1
 file	src/game/platform/game_window_other.cpp	live	widen	param	1
+file	src/game/platform/game_window_win32.cpp	live	fmt_place	pointer	5
 file	src/game/platform/game_window_win32.cpp	live	uintptr	-	2
 file	src/game/platform/game_window_win32.cpp	live	widen	code_place	1
 file	src/game/platform/game_window_win32.cpp	live	widen	param	1
@@ -15557,8 +15563,8 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	11502
-#count sites_live	8018
+#count sites	11507
+#count sites_live	8023
 #count sites_fuzz	3484
 #count fuzz_files	250
 #count narrow	357
@@ -15741,17 +15747,17 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count uintptr_-	2003
 #count uintptr_-_live	1337
 #count uintptr_-_live_files	527
-#count fmt_place	600
-#count fmt_place_live	530
-#count fmt_place_live_files	78
+#count fmt_place	605
+#count fmt_place_live	535
+#count fmt_place_live_files	79
 #count fmt_place_fuzz	70
 #count fmt_place_fuzz_files	35
 #count fmt_place_narrowed	28
 #count fmt_place_narrowed_live	21
 #count fmt_place_narrowed_live_files	8
-#count fmt_place_pointer	130
-#count fmt_place_pointer_live	115
-#count fmt_place_pointer_live_files	36
+#count fmt_place_pointer	135
+#count fmt_place_pointer_live	120
+#count fmt_place_pointer_live_files	37
 #count fmt_place_word	442
 #count fmt_place_word_live	394
 #count fmt_place_word_live_files	63

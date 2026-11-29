@@ -86,12 +86,19 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
           Direct3D 11's bytecode is byte-equal to before. SDL makes the backend's six pipelines of them in a
           Direct3D 12 device and a frame through the scene and present pipelines reads back right; the look's
           four were made, not drawn. They are not yet rows of `kShaders`, and the start-up source check for them is not written: S3's first step.
-     **S3 itself, on the desktop:** the backend on under Direct3D 12, the Win32 window path given an SDL window
-     for its HWND, every recipe's shots against Microsoft's Direct3D 11, then Vulkan. **A first run on Windows, after
-     the merge of the two preworks** (`sdl-gpu-round.md` 6b.5): the 32-bit build compiles with `-DBOF3X_SDLGPU=ON
-     -DBOF3X_SDLGPU_VULKAN=ON`, and `textureglitch_ab` plays to its end under `sdlgpu` with Vulkan on the RTX 3060 Ti:
-     one step on at most 342 pixels of a shot against Direct3D 11. Direct3D 12 has not run: its eight shaders are
-     not rows of `kShaders` yet. Found on the way and fixed: D442 (S1). **The desktop's review**
+     **S3 on the desktop: run 2026-11-29 but for a person's eye** ([`sdl-gpu-round.md`](sdl-gpu-round.md) 6c;
+     scratch `D:of3x-runs\sdlgpu-desk\s3`), built with `-DBOF3X_SDLGPU=ON -DBOF3X_SDLGPU_VULKAN=ON` (the switch
+     is still off by default on Windows). The Direct3D 12 shaders are rows of `kShaders`; the movies are the
+     renderer's under `sdlgpu`; the Win32 window path gets an SDL window for its HWND. On an RTX 3060 Ti:
+     Direct3D 12 and Vulkan draw the same bytes (329 of 329 shots without the look); against Direct3D 11 they
+     differ by one step on at most 1,080 pixels of a shot, and not at all with the draw by texel off; the frame
+     hashes agree; the opening's movie is the decoder's bytes; the Win32 path, the hosted `BOF3.exe` with Capcom's
+     procedure and the 64-bit build each draw the 32-bit SDL path's bytes. **The look under Vulkan on that card has
+     another grain** (its hash reads `sin`'s last bits): the owner's call, leave it or change the hash (DIV-0043).
+     **Left of S3:** the owner's eye on a window (a drag, F8, borderless, minimise, the focus lost, 125 %, vsync),
+     the state hash against Direct3D 11 on a hands-off machine, frame times, the ending's movie, and Linux after
+     these edits (CI builds it; the laptop's runs were not repeated). Then the owner's merge and the launcher's
+     setting. Found on the way and fixed: D442 (S1). **The desktop's review**
      ([`s1-s2-code-review.md`](s1-s2-code-review.md), 2026-11-29): the 32-bit Windows build compiles at `e4b39630`
      (not run), no correctness fault, three findings taken up on the laptop the same day (its section 6).
    - **State by name (IDEAS I54): RUN on the laptop 2026-11-25, branch `sbn/round`, not merged to `main`, no PR**
