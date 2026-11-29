@@ -572,6 +572,11 @@ void* RendererWindow(void* window) {
     return native::RendererWindow(g_window);
 }
 
+SDL_Window* SdlWindow(void* window) {
+    if (!g_on || window != g_handle) return nullptr;
+    return g_window;
+}
+
 void Destroy() {
     if (!g_on || !g_window) return;
     native::BeforeDestroy(g_window);

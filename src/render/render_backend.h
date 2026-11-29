@@ -10,8 +10,9 @@
 //   d3d11    render_d3d11.cpp: Direct3D 11 (Microsoft's on Windows,
 //            DXVK-native's on Linux). The default, and the one every route
 //            was proven on.
-//   sdlgpu   render_sdlgpu.cpp: SDL3's GPU API (IDEAS I63). Linux alone at
-//            this stage; asking for it on a build without it stops by name.
+//   sdlgpu   render_sdlgpu.cpp: SDL3's GPU API (IDEAS I63). In the build
+//            where BOF3X_SDLGPU is 1 (below); asking for it on a build
+//            without it stops by name.
 //
 // Every entry into a GPU API runs on the main thread, on a render stack of
 // its own, 1 MB, since the game calls the present from a 16 KB task stack
@@ -23,10 +24,26 @@
 
 #include "render/render_shim.h"
 
+// The build switch of the SDL GPU backend: 1 when render_sdlgpu.cpp is
+// built and BOF3X_RENDER_API=sdlgpu is a name this build takes. CMake's
+// option BOF3X_SDLGPU sets it (on off Windows; off on Windows until stage S3,
+// docs/sdl-gpu-round.md 6a). A compile outside CMake
+// (tools/linux_probe/linux_tree.py) takes the same defaults from here.
+#ifndef BOF3X_SDLGPU
+#ifdef _WIN32
+#define BOF3X_SDLGPU 0
+#else
+#define BOF3X_SDLGPU 1
+#endif
+#endif
+
+struct SDL_Window;
+
 namespace render {
 
 struct Options {
-    void* hwnd;            // the game's window
+    void* hwnd;            // the game's window, as Direct3D 11 takes it (game_window::RendererWindow)
+    SDL_Window* sdl_window;   // the same window as SDL's, for the SDL GPU backend (game_window::SdlWindow); null when it is not SDL's
     U logical_w, logical_h;   // the view the game draws, in its own pixels: 320 x 240
     U scale;               // integer scale k: the target is (logical_w + 2 pad_x) k x logical_h k
     U pad_x;               // columns each side of the view, in the game's pixels: 32 at 16:10, 53 at 16:9 and 120 at 21:9 (DIV-0041), else 0
@@ -68,16 +85,18 @@ void SetRescaleHook(void (*hook)(U k));
 // file cannot be written; the reason is logged.
 bool SaveFrame(const wchar_t* path);
 
-#ifndef _WIN32
 // The movies' picture on a system with no GDI (docs/replacing-mci.md
 // section 9; the owner's call of 2026-11-19: the renderer comes up before
 // the movies there). fmv_play.cpp's native::Draw calls it with each frame it
 // draws. The first call makes the device and the swap chain on `window` (the
 // renderer's window, game_window::RendererWindow); InitBackend later keeps
 // them and makes the rest. Windows draws its movies with GDI and has no such
-// call.
+// call: the struct is declared there for render_sdlgpu.cpp, whose half of it
+// is built wherever the backend is (whether Windows under sdlgpu takes this
+// path is stage S3's question, docs/sdl-gpu-round.md 6a).
 struct MoviePicture {
-    void* window;              // the renderer's window
+    void* window;              // the renderer's window, as Options::hwnd
+    SDL_Window* sdl_window;    // and as Options::sdl_window
     const void* pixels;        // the decoder's frame: B, G, R, X bytes a pixel, rows top-down, width * 4 bytes each
     U width, height;
     int left, top, dest_w, dest_h;   // DIV-0035's rectangle in the client
@@ -88,6 +107,7 @@ struct MoviePicture {
 // The client cleared to black, the frame drawn into the rectangle, the
 // present. Fatal when the device cannot be made; false, with the reason
 // logged, when a shot asked for cannot be written.
+#ifndef _WIN32
 bool PresentMovie(const MoviePicture& picture);
 #endif
 

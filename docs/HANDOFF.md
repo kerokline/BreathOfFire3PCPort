@@ -54,14 +54,21 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      loader); the Win32 window path stays supported under `sdlgpu`, for the hash checks; draft pull request #302 is
      open so that CI builds every push (it does not merge before S3's end). SDL's Direct3D 12 backend takes the
      DXBC that FXC writes (shader model 5.1), so no DXC and no DXIL: the round's earlier line on that was wrong.
-     **The laptop, before S3** (each testable on Linux; none started):
-       1. A build switch in place of `#ifndef _WIN32`: `render_sdlgpu.cpp` and the `sdlgpu` name behind one CMake
-          define, so Windows turns the backend on with one option.
-       2. The window hand-off: the backend takes the SDL window by a call of its own, not through `Options::hwnd`
-          (`game_window_win32.cpp` hands the HWND today).
-       3. The driver by name (a developer's switch, `direct3d12` or `vulkan`), the driver in the log, and a named
-          stop when there is no device.
-       4. The shaders as a table by format, so Direct3D 12 adds bytes and no code.
+     **The laptop's four edits before S3 are done, 2026-11-29** ([`sdl-gpu-round.md`](sdl-gpu-round.md) 5.10;
+     scratch `~/bof3x-runs/s3pre_1129`): no picture changed (the shots and the movie's frames byte-equal to S2's
+     under both backends on llvmpipe). What the desktop finds:
+       1. **The build switch:** `-DBOF3X_SDLGPU=ON` (off on Windows by default). It adds `render_sdlgpu.cpp`,
+          takes the name `sdlgpu`, and sets `SDL_GPU`; SDL's Vulkan driver on Windows still wants `SDL_VULKAN`.
+          Never configured on Windows.
+       2. **The window:** the backend reads `Options::sdl_window` (`game_window::SdlWindow`), not `hwnd`. The SDL
+          window path needs nothing more; the Win32 window path returns null and the backend stops by name, until
+          S3 makes an SDL window for the HWND and returns it there.
+       3. **The driver:** `BOF3X_SDLGPU_DRIVER=direct3d12|vulkan`; unset, Windows tries `direct3d12` then `vulkan`.
+          The driver, the device and the shader format are one log line; no device is a stop that names what SDL
+          has and what the build has.
+       4. **The shaders:** `kShaders` in `render_sdlgpu.cpp`. Direct3D 12 is a generated header and a second entry
+          in each of the eight rows; nothing else.
+       `render::PresentMovie` is still off Windows alone (the desktop's item 3 decides).
      **The desktop, before S3:**
        1. SDL's GPU API on in the Windows build (Direct3D 12 comes in with `dxgi1_6.h`; Vulkan needs `SDL_VULKAN`):
           that it configures and links, in both widths, and what it adds in size.

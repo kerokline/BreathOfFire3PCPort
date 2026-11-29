@@ -1,13 +1,13 @@
 // The render backend's GPU half on SDL3's GPU API (docs/sdl-gpu-round.md,
 // IDEAS I63): render_backend.h's calls, as BOF3X_RENDER_API=sdlgpu takes
-// them. render_backend.cpp is the one caller. Linux alone at this stage: on
-// Windows render_sdlgpu.cpp compiles to nothing and render_backend.cpp
-// refuses the name.
+// them. render_backend.cpp is the one caller. Where BOF3X_SDLGPU is 0
+// (render_backend.h) render_sdlgpu.cpp compiles to nothing and
+// render_backend.cpp refuses the name.
 #pragma once
 
 #include "render/render_backend.h"
 
-#ifndef _WIN32
+#if BOF3X_SDLGPU
 namespace render::sdlgpu {
 
 void Init(const Options& options);

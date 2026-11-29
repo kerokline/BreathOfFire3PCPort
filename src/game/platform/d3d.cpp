@@ -939,6 +939,7 @@ void Rescale(U k) {
 render::Options ReadOptions(void* hwnd, bool borderless) {
     render::Options o = {};
     o.hwnd = game_window::RendererWindow(hwnd);   // the HWND on Windows, the SDL window elsewhere
+    o.sdl_window = game_window::SdlWindow(hwnd);  // SDL's own, for the SDL GPU backend; null on the Win32 window path
     char text[32];
     // DIV-0042: the client decides, in both modes - the window opened at the
     // remembered size (game_window.cpp) or the BOF3X_SCALE fallback, the

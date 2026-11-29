@@ -1090,6 +1090,7 @@ void Draw(const Picture& p, bool) {
         std::snprintf(shot, sizeof shot, "%s/%s_%04u.bmp", shot_dir, p.movie->Container(), p.movie->FramesDecoded());
     render::MoviePicture m = {};
     m.window = game_window::RendererWindow(p.window);
+    m.sdl_window = game_window::SdlWindow(p.window);
     m.pixels = p.movie->Frame();
     m.width = p.movie->Width();
     m.height = p.movie->Height();

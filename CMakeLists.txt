@@ -197,12 +197,6 @@ endif()
 # from SDL's window (SDL_Vulkan_CreateSurface): SDL's Vulkan support stays in.
 if(NOT WIN32)
   set(SDL_VULKAN ON CACHE BOOL "" FORCE)
-  # SDL's GPU API, for the second render backend (src/render/render_sdlgpu.cpp,
-  # docs/sdl-gpu-round.md; IDEAS I63): its Vulkan backend alone here. SDL's 2D
-  # renderer does not take it as a driver: the launcher keeps the drivers it
-  # was measured on.
-  set(SDL_GPU ON CACHE BOOL "" FORCE)
-  set(SDL_RENDER_GPU OFF CACHE BOOL "" FORCE)
   # SDL refuses to configure for Linux without the X11 or Wayland headers (it
   # loads both at run time, but compiles against their headers). A sysroot
   # without them - this machine's WSL has none, and no sudo to add them - can
@@ -214,6 +208,27 @@ if(NOT WIN32)
     set(SDL_UNIX_CONSOLE_BUILD ON CACHE BOOL "" FORCE)
   endif()
 endif()
+# The SDL GPU render backend (src/render/render_sdlgpu.cpp,
+# docs/sdl-gpu-round.md; IDEAS I63), behind one switch: the backend's source,
+# the name BOF3X_RENDER_API=sdlgpu, and SDL's GPU API in the SDL this build
+# makes. On off Windows (SDL's Vulkan driver). Off on Windows until stage S3
+# (the round's 6a): -DBOF3X_SDLGPU=ON turns it on there, where SDL adds its
+# Direct3D 12 driver when it finds dxgi1_6.h and its Vulkan driver with
+# SDL_VULKAN. SDL's 2D renderer does not take the GPU API as a driver: the
+# launcher keeps the drivers it was measured on.
+if(WIN32)
+  option(BOF3X_SDLGPU "Build the SDL GPU render backend (BOF3X_RENDER_API=sdlgpu)" OFF)
+else()
+  option(BOF3X_SDLGPU "Build the SDL GPU render backend (BOF3X_RENDER_API=sdlgpu)" ON)
+endif()
+if(BOF3X_SDLGPU)
+  set(SDL_GPU ON CACHE BOOL "" FORCE)
+  set(BOF3X_SDLGPU_DEFINE BOF3X_SDLGPU=1)
+else()
+  set(SDL_GPU OFF CACHE BOOL "" FORCE)
+  set(BOF3X_SDLGPU_DEFINE BOF3X_SDLGPU=0)
+endif()
+set(SDL_RENDER_GPU OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(SDL3
   GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
   GIT_TAG release-3.4.16
@@ -404,7 +419,13 @@ if(NOT WIN32)
   include(cmake/linux_target.cmake)
   return()
 endif()
+# The SDL GPU backend's file is in no Windows list (linux_tree.py's
+# LINUX_ONLY, from which the Linux list takes it): the switch adds it here.
+if(BOF3X_SDLGPU)
+  list(APPEND _dll_sources src/render/render_sdlgpu.cpp)
+endif()
 add_library(bof3x SHARED ${_dll_sources})
+target_compile_definitions(bof3x PRIVATE ${BOF3X_SDLGPU_DEFINE})
 add_dependencies(bof3x bof3x_symbols bof3x_rebase)
 target_include_directories(bof3x PRIVATE src third_party "${_gen_dir}")
 set_target_properties(bof3x PROPERTIES PREFIX "" OUTPUT_NAME "bof3x")

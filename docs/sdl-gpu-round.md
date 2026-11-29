@@ -6,7 +6,9 @@ the recorded frame, on SDL3's GPU API, chosen by `BOF3X_RENDER_API=sdlgpu`.
 Direct3D 11 stays the default and is not changed in what it draws. Sections 2
 to 5 are measured or built; section 6 is a plan; section 7 lists what is not
 checked. Nothing here was run on Windows; the 32-bit Windows build compiles
-(5.9). **S2 (sections 5.4 to
+(5.9). **The laptop's four edits before S3 are in (5.10, 2026-11-29):** a build
+switch, the SDL window handed over by itself, the driver by name, the
+shaders as a table by format. **S2 (sections 5.4 to
 5.9, the night of 2026-11-28):** the SatPixie look, the wide picture, the
 scales, the movies and the in-between picture are the same as Direct3D 11's
 on llvmpipe, and both backends pass the same window tests - on a headless
@@ -565,6 +567,81 @@ correctness fault found. Its three findings, each taken up (its section 6):
 - **A shown-picture shot older than the last present** is said once in the
   log, in both backends.
 
+### 5.10 The laptop's edits before S3 (2026-11-29)
+
+The four of section 6a, built and run on Linux. None changes a picture:
+
+| Run (llvmpipe, headless) | Against the run before the edits | Result |
+|---|---|---|
+| `tg900` at scale 1, SDL GPU: 15 shots, and the opening movie's 109 frames (the device brought up by the movie) | S2's `scale1_sg`, `fmv1_sg` | byte-equal, all |
+| The same under Direct3D 11 | S2's `scale1_d3d`, `fmv1_d3d` | byte-equal, all |
+| `textureglitch_ab` at scale 2, SDL GPU, `BOF3X_SDLGPU_DRIVER=vulkan` | S2's `v_textureglitch_ab` | 36 of 36 byte-equal |
+| `combat_ab` with the SatPixie look, the picture shown, every frame drawn (`BOF3X_STATEHASH`), SDL GPU | the ELF of the morning (`s2_1128/elf2`), run again beside it | 43 of 43 byte-equal |
+| The state hash, `orig6`'s settings (5.8): `combat` and `worldMapAndAreaTransition` under SDL GPU, `combat` under Direct3D 11 | S2's runs of the same routes | identical on every tick (2,602, 2,113 and 2,602) |
+
+The look's first pair of runs, without `BOF3X_STATEHASH`, differed by up to
+87 steps, and so did two runs of the one ELF: 5.4's first point again, not
+the edits. The look's two hashed runs were made without the skip list and
+differ on the pages that hold the system's own objects, as two runs of one
+ELF do.
+
+Scratch: `~/bof3x-runs/s3pre_1129` (`batch1.sh`, `batch2.sh`, `sh.sh`).
+
+**1. The build switch.** `BOF3X_SDLGPU` (`render_backend.h`) is 1 where the
+backend is built; CMake's option of the same name sets it, on off Windows
+and off on Windows. It decides three things together: `render_sdlgpu.cpp`
+has a body, `render_backend.cpp` takes the name `sdlgpu`, and SDL is
+configured with `SDL_GPU`. On Windows the option also adds
+`render_sdlgpu.cpp` to the DLL's list (it is in no Windows list: the Linux
+list takes it from `linux_tree.py`'s `LINUX_ONLY`). A compile outside CMake
+(`linux_tree.py`'s probe) takes the same defaults from the header. The
+movies' call, `render::PresentMovie`, stays under `#ifndef _WIN32`: it is
+about GDI, not about the backend (6a, the desktop's item 3);
+`MoviePicture` is declared on every system, so the backend's half of it
+compiles wherever the backend does.
+
+**2. The window.** `render::Options` and `MoviePicture` carry
+`sdl_window` beside `hwnd`, filled from a call of its own,
+`game_window::SdlWindow` (`game_window.cpp`): the SDL path's `SDL_Window`,
+or null for a window that is not SDL's (the Win32 window path; a window
+handed in by Capcom's `WinMain`). The backend reads `sdl_window` alone:
+it no longer goes through `render_window.h` (`SwapChainWindow`,
+`WindowClientSize`), which on Windows are Direct3D 11's and take an HWND.
+A null stops by name (`WindowHanded`). So on Windows the SDL path needs
+nothing more, and the Win32 window path stops with its reason until S3
+makes an SDL window for its HWND and returns it from `SdlWindow`.
+
+**3. The driver.** `BOF3X_SDLGPU_DRIVER`, a developer's switch: one of
+SDL's names for a driver in this build of it. Unset: on Windows
+`direct3d12` and then `vulkan`, each where SDL has it (the owner's order,
+6a); elsewhere SDL's choice. The log has the driver, the device and its
+driver's version, and the shader format:
+
+    render: SDL GPU driver vulkan (BOF3X_SDLGPU_DRIVER unset), device "llvmpipe (LLVM 21.1.8, 256 bits)", its driver "llvmpipe" Mesa 26.0.8-1ubuntu0.3 (LLVM 21.1.8), shaders SPIR-V
+
+The stops, each run here (exit 1 at start):
+
+| Asked | The stop |
+|---|---|
+| `BOF3X_SDLGPU_DRIVER=direct3d12`, or `metal` | `...=direct3d12 is not a driver of this build's SDL, which has: vulkan` |
+| No Vulkan driver on the machine (`VK_DRIVER_FILES` names no file) | `no device (SDL's choice: No supported SDL_GPU backend found!). This build's SDL has the drivers: vulkan. This build has its shaders as: SPIR-V. ...` |
+| The same with `BOF3X_SDLGPU_DRIVER=vulkan` | `no device (vulkan: SDL_HINT_GPU_DRIVER vulkan unsupported!). ...` |
+
+Windows' order of two drivers was not run: Linux has one driver.
+
+**4. The shaders.** `kShaders` (`render_sdlgpu.cpp`): a row for each
+shader - its name, stage, and counts of samplers and uniform blocks - with
+its bytes by format (`ShaderCode`: format, bytes, entry point, and where
+there is one the source text and the hash the bytes were made from). SDL
+is asked for a device with the formats that every shader has bytes in, and
+the device's own list (`SDL_GetGPUShaderFormats`) picks the row. Direct3D
+12 is then a generated header and a second entry in each row
+(`{SDL_GPU_SHADERFORMAT_DXBC, bytes, size, entry, source, hash}`;
+`kShaderRows` is 2), and no code. The counts are SDL's and the same for
+every format; the register spaces they imply for HLSL are in `SDL_gpu.h`
+at `SDL_CreateGPUShader`. Only SPIR-V rows exist, so the choice between
+two formats was not run.
+
 ## 6. The stages, and the owner's calls
 
 | Stage | What | State |
@@ -572,7 +649,7 @@ correctness fault found. Its three findings, each taken up (its section 6):
 | S0 | The interface written down; SDL's GPU API read against it | done (section 2) |
 | S1 | The backend on Linux behind `BOF3X_RENDER_API`: scene, grabs, draw by texel, present, look, read-back, movies | built and measured (sections 3 to 5); 5.3 traced and avoided 2026-11-28 |
 | S2 | What S1 did not run: the look against Direct3D 11's (a shown-picture shot there too), the wide picture and the scale change, the in-between frame, the movies' picture and shot, a window (Wayland: resize, the window modes, vsync, a minimised window), frame times, the ten state-hash routes | measured 2026-11-28 and 29 (sections 5.4 to 5.8), the window on a headless Mutter; **owed: the owner's eye on a window of the laptop's own desktop** |
-| S3 | Windows: SDL's GPU API in the Windows build, Direct3D 12 first and then Vulkan (6a), the renderer handed the SDL window and not the HWND (`game_window_win32.cpp` hands `g_hwnd`), every recipe's shots against Microsoft's Direct3D 11 | staged 2026-11-29 (6a); not started |
+| S3 | Windows: SDL's GPU API in the Windows build, Direct3D 12 first and then Vulkan (6a), the renderer handed the SDL window and not the HWND (`game_window_win32.cpp` hands `g_hwnd`), every recipe's shots against Microsoft's Direct3D 11 | staged 2026-11-29 (6a); the laptop's four edits done (5.10); the desktop's part not started |
 | S4 | A setting in the launcher, its ledger entry, and which backend is the default where | the owner's calls |
 | S5 | The systems that need it: ARM64 Linux (the Pi), Android, macOS (the shaders as MSL; `FpuGuard` is x87 and needs its ARM form) | I73, I75 |
 
@@ -655,7 +732,8 @@ Direct3D 11 and Direct3D 12, and the GLSL serves Vulkan and is held equal to
 what FXC makes of the HLSL (4.2, 4.3). Still the owner's; nothing in S3
 waits on it.
 
-**Before S3, on the laptop** (each testable on Linux):
+**Before S3, on the laptop** (each testable on Linux; **all four done
+2026-11-29, section 5.10**):
 
 1. A build switch in place of `#ifndef _WIN32`: `render_sdlgpu.cpp` and the
    `sdlgpu` name of `render_backend.cpp` behind one CMake define. Windows
@@ -693,6 +771,12 @@ headless Mutter could not (a person's eye, a drag resize, scaling).
   Nothing was run there, the 64-bit build was not made, and the edits after
   that commit (5.9's, `render_d3d11.cpp` among them) are not compiled there
   yet.
+- **5.10's edits on Windows.** Nothing of them was compiled on the laptop
+  for Windows (no llvm-mingw here). With the option off, CI's Windows
+  builds compile the header's changes, `game_window::SdlWindow` and the
+  two callers. With `-DBOF3X_SDLGPU=ON` nothing was ever configured or
+  compiled: `render_sdlgpu.cpp` has never met a Windows compiler with its
+  body in, and Windows' order of drivers is by reading.
 - **A person's eye on a window.** The window tests of 5.6 ran on a headless
   Mutter and were read from the log, the shots and the compositor's
   screenshots. Not run at all: the laptop's panel, a drag of the window's
