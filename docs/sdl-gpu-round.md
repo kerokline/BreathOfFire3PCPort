@@ -7,9 +7,13 @@ Direct3D 11 stays the default and is not changed in what it draws. Sections 2
 to 5 are measured or built; section 6 is a plan; section 7 lists what is not
 checked. Nothing here was built or run on Windows, and no frame of this
 backend has been seen in a window. **The branch is not merged, by the
-owner's word (2026-11-28): not until the Radeon fault is examined.** **One fault is open** (section 5.3): on
-the laptop's Radeon, two runs of one build can differ on a small block of
-pixels, which Direct3D 11's runs do not.
+owner's word (2026-11-28): not until the Radeon fault is examined.** **The
+fault is examined and the backend no longer shows it** (section 5.3, the
+evening of 2026-11-28): the two draws of the draw by texel, one straight
+after the other in one render pass, left 8 x 4 blocks of pixels on the
+laptop's Radeon that differed from run to run. The draw by texel is now one
+draw where its blend allows, and two with a new pass between them where it
+does not (section 4.1). Whether to merge is the owner's call again.
 
 ## 1. What is asked
 
@@ -88,10 +92,12 @@ a frame and hands it over at the present.
   `tools/compile_shaders_spirv.py --check`. Writing the header needs
   `glslangValidator` (on this laptop: `/usr/bin/glslangValidator`).
 - **Two diagnostics.** `BOF3X_SDLGPU_STATS=1` logs one line every 600
-  presents: render passes, draws, texture sends, and the draw by texel's runs
-  and triangles. `BOF3X_SHOT_PICTURE=1` makes a saved frame the picture as
-  the window shows it - the present's scaling and the look included - where
-  a saved frame is otherwise the target.
+  presents: render passes, draws, texture sends, and the draw by texel's
+  single draws, runs and triangles. `BOF3X_SHOT_PICTURE=1` makes a saved
+  frame the picture as the window shows it - the present's scaling and the
+  look included - where a saved frame is otherwise the target.
+- **One more switch, a developer's:** `BOF3X_SDLGPU_TEXEL=single` (section
+  4.1; `exact` is the default and any other word stops the game).
 - **`tools/quicksave_census.py`** has rows for the new files (not run: it
   reads the Windows build's objects).
 
@@ -116,11 +122,24 @@ draw: the pixel shader writes the colour and, as a second output, the two
 blend factors for that pixel - the draw's own D3DBLEND pair where the nearest
 texel has bit 15, and (cover, 1 - cover) where it has not.
 
-Here it is two draws of the same triangles, with one shader:
+Here it is one of two forms, by the draw's blend (since the evening of
+2026-11-28; before that every such draw was the second form, with no new
+pass):
+
+**SRCALPHA / INVSRCALPHA: one draw** (flag 2048), in the draw's own blend
+state. A texel the draw does not blend writes the cover as its alpha, and
+SRC_ALPHA / ONE_MINUS_SRC_ALPHA is then (cover, 1 - cover) for it: the sum
+the dual-source draw makes, factor for factor. No order question, and no
+overlap test. This is most of the draws by texel (section 5.2).
+
+**Any other pair: two draws of the same triangles**, with one shader:
 
 1. flag 512: texels the draw blends are kept, the others discarded; the
    pipeline's blend is the draw's own pair.
-2. flag 1024: the other texels are kept and the blended ones discarded; the
+2. **A new render pass** (the first is ended and one that loads the target
+   is begun). Section 5.3 says why: without it the Radeon's result differed
+   from run to run.
+3. flag 1024: the other texels are kept and the blended ones discarded; the
    colour's alpha is the cover and the blend is SRC_ALPHA /
    ONE_MINUS_SRC_ALPHA.
 
@@ -135,11 +154,29 @@ two quads of a grid), or a line keeps them an eighth of a pixel apart. The
 first form of the test let any two that only touch share a run; five pixels
 on a tree's edge in `textureglitch_ab` then differed from Direct3D 11's by
 up to 14 steps in both runs made with it, and in none of the runs made
-since. (That reading is not certain: the fault of 5.3 also moves small
-groups of pixels.) The cautious test costs draws: section 5.2.
+since. (That reading is not certain: the fault of 5.3 moved small groups of
+pixels in those runs too.)
 
-**One difference, in a channel nothing reads:** after the second draw the
-target's alpha is the cover, where Direct3D 11 writes the colour's alpha. The
+**A third form, not the default: `BOF3X_SDLGPU_TEXEL=single`.** Any pair
+whose destination factor is one number for the three channels (ZERO, ONE,
+SRCALPHA, INVSRCALPHA) in one draw (flag 4096) under ONE / SRC_ALPHA: the
+shader multiplies the colour by the pixel's source factor and writes the
+destination factor as alpha. That leaves two draws only for SRCCOLOR and
+INVSRCCOLOR: 113 runs in 600 presents of `textureglitch_ab`'s field, where
+the default makes 4,122. **Its cost is exactness:** the product is made in
+the shader and rounded to the target's 8 bits before the blend adds it,
+where a blend state multiplies first. On llvmpipe `textureglitch_ab` then
+differs from Direct3D 11's in 3 of 36 shots (3,669 pixels, one of them by
+more than one step; `f00120` to `f00240`), where the default is byte-equal
+in all 36. On the Radeon six runs of the short recipe with it were
+byte-equal to each other. (Those seven runs were of a build that made the
+SRCALPHA / INVSRCALPHA draws this way too. The switch as built now was run
+once on the Radeon, the short recipe: exit 0, 940 passes and 113 runs in 600
+presents; not on llvmpipe.) Kept as a measured option for call 5 of section 6.
+
+**One difference, in a channel nothing reads:** where a draw by texel
+writes a texel it does not blend, the target's alpha is the cover, where
+Direct3D 11 writes the colour's alpha. The
 present, the grabs' shader, the frame save and SatPixie's first pass read the
 target's red, green and blue alone.
 
@@ -151,9 +188,10 @@ DXVK makes of Direct3D 11's compiled shader, in their order - read from the
 SPIR-V DXVK dumps (`DXVK_SHADER_DUMP_PATH`): the two sums, the division, an
 `fma` for each of FXC's two `mad`s, the position `invariant`, nothing marked
 `precise`. Two other spellings were tried and moved pixels on the Radeon
-(three, with `precise` and a plain `* 2.0 - 1.0`). Again not certain, for the
-reason in 5.3; the form kept is the one that is the same operations by
-reading.
+(three, with `precise` and a plain `* 2.0 - 1.0`). Again not certain: those
+runs were made while the fault of 5.3 moved pixels from run to run, and the
+spellings were not tried again after it. The form kept is the one that is
+the same operations by reading.
 
 ## 5. Measured (2026-11-28, the Linux laptop)
 
@@ -172,35 +210,38 @@ the blend say, with no card's rounding.
 **The first run.** `bridgeWalk` plays to its end under `sdlgpu`, exit 0, in
 78 s - the same time as under Direct3D 11.
 
-**The shots, Direct3D 11 against SDL GPU, the final build of the day** (one
-run of each; a cell is "shots byte-equal of shots; the most pixels that
-differ in one shot of 307,200; pixels over one step in all shots"):
+**The shots, Direct3D 11 against SDL GPU, the build with section 4.1's
+forms** (the evening's; Direct3D 11's runs are the morning's, its code
+unchanged; one run of each on llvmpipe, two of SDL GPU on the Radeon; a cell
+is "shots byte-equal of shots; the most pixels that differ in one shot of
+307,200; pixels over one step in all shots"):
 
-| Recipe | llvmpipe | Radeon |
-|---|---|---|
-| `combat_ab` | **43 of 43** | 3 of 43; 739; 0 |
-| `dragonTransform_ab` | **73 of 73** | 2 of 73; 713; 3 |
-| `worldMapAndAreaTransition_ab` | **35 of 35** | 2 of 35; 3,239; 9 |
-| `shop_ab` | 34 of 35; 260; 260 | 2 of 35; 2,107; 80 |
-| `textureglitch_ab` (an earlier build of the day) | **36 of 36** | 1 of 36; about 1,300 a shot; 2 to 30 by run (5.3) |
+| Recipe | llvmpipe | Radeon | The Radeon's two runs |
+|---|---|---|---|
+| `textureglitch_ab` | **36 of 36** | 1 of 36; 1,244; 2 | byte-equal |
+| `combat_ab` | **43 of 43** | 3 of 43; 303; 0 | byte-equal |
+| `dragonTransform_ab` | **73 of 73** | 2 of 73; 275; 3 | byte-equal |
+| `worldMapAndAreaTransition_ab` | **35 of 35** | 2 of 35; 762; 7 | byte-equal |
+| `shop_ab` | 34 of 35; 80; 80 | 2 of 35; 543; 0 in the first run | byte-equal but `f02880` |
 
-`shop_ab`'s one shot on llvmpipe, `f02880`, is not the renderer: the text
-box holds "Good morn" in one run and "Good mornin" in the other. The route
-waits on a sound there, the known exception of the state-hash comparison
-([`STATUS.md`](STATUS.md), "`shop`'s jingle window"); the same shot is the 80
-pixels on the Radeon. Every other shot of the four recipes is byte-equal on
-llvmpipe: 185 of 186.
+`shop_ab`'s shot `f02880` is not the renderer: the text box holds one more
+or one fewer letter of "Good morning" from run to run. The route waits on a
+sound there, the known exception of the state-hash comparison
+([`STATUS.md`](STATUS.md), "`shop`'s jingle window"). It is the 80 pixels on
+llvmpipe and the 260 between the Radeon's two runs. Every other shot of the
+five recipes is byte-equal on llvmpipe: 221 of 222.
 
-Read with 5.3 in mind: the two backends draw the same picture wherever the
-arithmetic is exact. On the Radeon they differ in the draw by texel, by one
-step in a channel: with that draw off (`BOF3X_OFF=StpBlend`) `combat_ab`'s
-43 shots are byte-equal, and 512 of the 654 differing pixels of its shot
-`f00600` lie on bit-15 texels (`BOF3X_STPVIEW`). That is the card's rounding
+The two backends draw the same picture wherever the arithmetic is exact. On
+the Radeon they differ in the draw by texel, by one step in a channel: with
+that draw off (`BOF3X_OFF=StpBlend`) `combat_ab`'s 43 shots were byte-equal
+(the morning's build), and 512 of the 654 differing pixels of its shot
+`f00600` lay on bit-15 texels (`BOF3X_STPVIEW`). That is the card's rounding
 of a dual-source blend against a fixed blend;
 [`vulkan-toggle-round.md`](vulkan-toggle-round.md) 2a already measured that
 dual-source draws differ between two cards under one API. Which of the two
-this card rounds "right" is not decided here. Two pixels of
-`textureglitch_ab`'s shot `f00120` differ by two steps in every run.
+this card rounds "right" is not decided here. The pixels over one step are
+few (12 in 222 shots) and the same in both runs; they were not looked at one
+by one.
 
 **The game hands both the same frames:** `BOF3X_FRAMEHASH=1` logs 2,175
 frame hashes for `textureglitch_ab`, the same file under Direct3D 11 and
@@ -208,20 +249,28 @@ under two SDL GPU runs.
 
 ### 5.2 The cost of the two draws
 
-`BOF3X_SDLGPU_STATS=1`, 600 presents:
+`BOF3X_SDLGPU_STATS=1`, a present, from each recipe's lines of 600 presents
+on the Radeon (the lowest and the highest line):
 
-| Recipe, test | Draws a present | Render passes a present | Runs by texel a present | Triangles by texel a present |
+| Recipe | Draws | Render passes | By texel in one draw | Runs in two draws |
 |---|---|---|---|---|
-| `combat_ab`, the first test (touching shares a run) | 129 | 1.2 to 1.5 | 41 | 1,010 |
-| `textureglitch_ab`, the cautious test | 570 to 1,140 | 1.4 to 1.5 | 280 to 560 | 640 to 1,290 |
+| `textureglitch_ab` | 33 to 88 | 8 to 21 | 15 to 36 | 7 to 19 |
+| `combat_ab` | 26 to 85 | 2 to 12 | 9 to 21 | 1 to 11 |
+| `dragonTransform_ab` | 27 to 143 | 4 to 7 | 21 to 66 | 1 to 4 |
+| `worldMapAndAreaTransition_ab` | 56 to 206 | 8 to 18 | 37 to 171 | 6 to 16 |
+| `shop_ab` | 57 to 228 | 3 to 31 | 44 to 79 | 1 to 28 |
 
-So the cautious test draws about a run for every two triangles in a field
-scene. No frame time was measured; the recipes ran in the same wall time as
-under Direct3D 11, which says only that the game's own pacing was kept.
+Before the evening's change every draw by texel was runs of two draws under
+the cautious overlap test: `textureglitch_ab`'s field made 570 to 1,140
+draws a present in 280 to 560 runs. Each run now costs a render pass, and
+most draws by texel are one draw. No frame time was measured; the recipes
+ran in the same wall time as under Direct3D 11, which says only that the
+game's own pacing was kept.
 
-### 5.3 Open: on the Radeon, two runs can differ
+### 5.3 Traced: on the Radeon, two runs differed
 
-`textureglitch_ab`, 36 shots, the same binary:
+**What was seen (the morning).** `textureglitch_ab`, 36 shots, the same
+binary, the draw by texel as two draws in one pass:
 
 | Runs | Result |
 |---|---|
@@ -230,35 +279,67 @@ under Direct3D 11, which says only that the game's own pacing was kept.
 | SDL GPU, `RADV_DEBUG=nofastclears`, three runs | one differs from the other two on 27 or 28 pixels (the same block) |
 | SDL GPU, `RADV_DEBUG=nodcc`, three runs | the same bytes |
 | SDL GPU, `RADV_DEBUG=nodcc,nofastclears`, two runs | the same bytes; one pixel differs from the `nodcc` runs |
-| SDL GPU, llvmpipe | byte-equal to Direct3D 11's in the run compared; a second run for the pair was not finished (D442 stopped it) |
 | SDL GPU, `BOF3X_OFF=StpBlend`, two runs | the same bytes |
 
-**It is the rendering, not the read-back.** Four more runs with
-`BOF3X_SHOT_PICTURE=1`, whose shots sample the target where the others copy
-it: two have the block of `f00840` and two do not. Against Direct3D 11 the
-runs with the block are the wrong ones there (30 pixels over one step, the
-runs without it 4).
+Four more runs with `BOF3X_SHOT_PICTURE=1`, whose shots sample the target
+where the others copy it, split two and two: it is the rendering, not the
+read-back. The game hands the backend the same frames in both outcomes: the
+two frame-hash runs of 5.1 are one of each (29 pixels apart, the same hash
+file).
 
-What is known: the frames are the same (5.1's hashes), so the difference is
-made on the GPU side of this backend; the groups of pixels that move are
-small, lie inside 8 x 8 blocks, and are the same few places from run to run;
-with the Radeon driver's colour compression off (`nodcc`) five runs of five
-were stable, and with it on about two runs in five moved a block. What is
-not known: whether the driver, SDL's use of it, or this backend's use of SDL
-is at fault (no Vulkan validation layer is installed on this laptop;
-SDL's own checks, `BOF3X_D3D_DEBUG=1`, report nothing); whether Direct3D 12
-or another card shows it. The suspects in this backend are the things
-Direct3D 11's path does not do on this target: a render pass ended and
-opened again for each texture sent in the frame, and the target read back
-by a copy. **A suspect in SDL, read and not tested:** its Vulkan backend
-defragments its memory - at a submit, when a new block had to be made and
-older blocks have holes, it copies every texture of those blocks to a new
-image (`SDL_gpu_vulkan.c:11018`, started from `:10857`, armed at `:2082`).
-When that happens depends on when earlier frames' work was cleaned up, which
-is the one thing here that differs from run to run, and the game frees and
-makes textures at every scene change. A count of those copies under a
-debugger was tried and did not run with the harness. **Until this is traced, a shot comparison against this backend on
-the Radeon is good to a block of pixels, not to the byte.**
+**What was done (the evening).** A short form of the recipe (its first 900
+frames, through `f00900`; 40 s a run) shows the block of `f00840` in about
+half its runs. Against Direct3D 11 the runs with the block are the wrong
+ones (30 pixels over one step; the runs without it 4). Every pixel that
+moves lies in a block 8 wide and 4 high on the target's 8-pixel grid. Runs,
+scripts and the driver's source as read: `~/bof3x-runs/radeon1128/`.
+
+| Tried | Runs | Result |
+|---|---|---|
+| SDL's memory defragmentation, logged from inside SDL (a line in `VULKAN_INTERNAL_MarkAllocationsForDefrag` and one in `VULKAN_INTERNAL_DefragmentMemory`, in the build tree's copy, since put back) | 2 | both with the block; SDL looks for fragmented blocks three times a run and copies nothing. **Not the cause** (the morning's suspect) |
+| `SDL_WaitForGPUIdle` after every submit, so that no clean-up of an earlier frame is still to come | 4 | 2 with the block, 2 without. **Not SDL's clean-up timing** |
+| The Khronos validation layer 1.4.341 with its synchronization checks (the package unpacked beside the runs, not installed) | 1 | with the block; the layer reports nothing but its own settings warning. **No rule of Vulkan is broken that the layer sees**, by SDL or by this backend |
+| `RADV_DEBUG=zerovram` | 4 | 2 with, 2 without: **not memory left over** |
+| `RADV_DEBUG=nobinning` | 4 | 3 differ from the fourth (another 20 pixels) |
+| `RADV_DEBUG=nodcc` | 3 | the same bytes |
+| `BOF3X_OFF=StpBlend` | 4 | the same bytes |
+| The pass ended and begun again **after** each pair of draws | 4 | 2 with the block, 2 without |
+| The pass ended and begun again **between** the two draws of each pair | 4 | the same bytes; 2 pixels over one step against Direct3D 11 |
+| Both | 5 | the same bytes as the row above |
+
+**What that says.** The fault needs three things together: the Radeon's
+colour compression of the target (DCC), the draw by texel as two draws, and
+the second draw coming straight after the first in one render pass. The two
+draws are the same triangles under two blend states, each discarding the
+pixels the other writes, so both write part of the same compression blocks.
+Ending the pass between them makes the driver flush the colour buffer and
+its compression data (a barrier from COLOR_ATTACHMENT_OPTIMAL), and the
+result is then the same in every run and nearer Direct3D 11's than either
+outcome was. **Where the fault lies below that is not known:** the driver
+(Mesa 26.0.8, RADV, `RAVEN`) or the card. The driver's source sets an
+"overwrite combiner" for compressed targets (`radv_cmd_buffer.c`,
+`CB_DCC_CONTROL`), which by its name joins writes to one block; it is a
+candidate by reading alone, and no measure here points at it. Not tried:
+another AMD card, another Mesa, a small program outside the game that shows
+it (what a report to Mesa needs), Direct3D 12.
+
+**What the backend does now** (section 4.1): most draws by texel are one
+draw, and the rest have the new pass between their two. With that:
+
+- the short recipe, five runs: the same bytes;
+- the five recipes in full, two runs each on the Radeon: byte-equal run to
+  run but `shop_ab`'s known shot (5.1's table), `textureglitch_ab`'s 36
+  shots among them;
+- llvmpipe: byte-equal to Direct3D 11's as before (5.1's table).
+
+**What is not shown:** that no other pair of draws the game makes can meet
+the same fault. Two draws of the same triangles one after the other, each
+discarding part, is this backend's own pattern and Direct3D 11's path has
+none like it (its four runs were the same bytes, on DXVK and the same
+card). A draw of the game's own that happens to do the same was not looked
+for. Seven runs of `textureglitch_ab`'s frames with the same bytes, where
+about half differed before, is the evidence; it is not a proof for every
+scene.
 
 ### 5.4 The SatPixie look
 
@@ -275,8 +356,8 @@ backend's alone. That comparison is S2's.
 | Stage | What | State |
 |---|---|---|
 | S0 | The interface written down; SDL's GPU API read against it | done (section 2) |
-| S1 | The backend on Linux behind `BOF3X_RENDER_API`: scene, grabs, draw by texel, present, look, read-back, movies | built and measured (sections 3 to 5); 5.3 open |
-| S2 | 5.3 traced. Then what S1 did not run: the look against Direct3D 11's (a shown-picture shot there too), the wide picture and the scale change, the in-between frame, the movies' picture and shot, a window on the laptop's desktop (Wayland: resize, the window modes, vsync, a minimised window), frame times, the ten state-hash routes | not started |
+| S1 | The backend on Linux behind `BOF3X_RENDER_API`: scene, grabs, draw by texel, present, look, read-back, movies | built and measured (sections 3 to 5); 5.3 traced and avoided 2026-11-28 |
+| S2 | What S1 did not run: the look against Direct3D 11's (a shown-picture shot there too), the wide picture and the scale change, the in-between frame, the movies' picture and shot, a window on the laptop's desktop (Wayland: resize, the window modes, vsync, a minimised window), frame times, the ten state-hash routes | not started |
 | S3 | Windows: SDL's GPU API in the Windows build (Vulkan first; Direct3D 12 needs the shaders as DXIL, from the SPIR-V by SDL_shadercross or from a second source), the renderer handed the SDL window and not the HWND (`game_window_win32.cpp` hands `g_hwnd`), every recipe's shots against Microsoft's Direct3D 11 | not started |
 | S4 | A setting in the launcher, its ledger entry, and which backend is the default where | the owner's calls |
 | S5 | The systems that need it: ARM64 Linux (the Pi), Android, macOS (the shaders as MSL; `FpuGuard` is x87 and needs its ARM form) | I73, I75 |
@@ -294,7 +375,8 @@ backend's alone. That comparison is S2's.
    may decline by property (`SDL_gpu.h:237`). Proposed: no change until 5.3
    is traced, S2 is done and every route's shots are compared; then the
    owner's play decides. **Answered 2026-11-28: agreed** - DXVK-native stays
-   the Linux default until the Radeon fault is traced.
+   the Linux default until the Radeon fault is traced. (Traced the same
+   evening, section 5.3; the call is open again, with S2 still to do.)
 3. **The one-step difference of 5.1.** It exists only against a dual-source
    blend on real hardware. Proposed: accept it, counted, as the toggle
    round's gate did for `linear` ("counted, not waved through").
@@ -304,10 +386,16 @@ backend's alone. That comparison is S2's.
    HLSL text for both, compiled by DXC or SDL_shadercross at build time,
    which needs a tool this laptop and CI do not have. Proposed: keep GLSL
    through S2, decide at S3, where Direct3D 12 needs DXIL in any case.
-5. **The cost of the cautious overlap test** (5.2): a thousand draws a
-   present in a field scene. If a frame time measure says it matters, the
-   runs can be made longer by sorting which triangles truly overlap; if the
-   one-step rule of call 3 is accepted, the question is only speed.
+5. **The cost of the draw by texel** (5.2). It was a thousand draws a
+   present in a field scene; with section 4.1's forms it is 30 to 230 draws
+   and up to 31 render passes. `BOF3X_SDLGPU_TEXEL=single` takes most of the
+   remaining passes away and costs byte-equality with Direct3D 11 on
+   llvmpipe (3 shots of 36 in the one recipe run with it). Proposed: keep
+   the exact form as the default; look again only if a frame time measure
+   (S2) says the passes matter.
+6. **A report to Mesa** of 5.3's fault. It needs a small program that shows
+   it outside the game, which is not written. Proposed: not now; the backend
+   no longer depends on it.
 
 ## 7. Not verified
 

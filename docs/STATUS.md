@@ -14,8 +14,10 @@ records through SDL3's GPU API - Vulkan on Linux today, with Direct3D 12 and Met
 `BOF3X_RENDER_API=sdlgpu`; Direct3D 11 stays the default and draws what it drew (its shaders untouched, the parts both
 share moved to `render_common`). Headless on the laptop: a recipe plays to its end, the shots are byte-equal to
 Direct3D 11's on Mesa's software driver, and on the Radeon they differ by one colour step where DIV-0160's draw by texel
-is made as two draws. The SatPixie look is drawn. **Open:** on the Radeon two runs of one build can differ on a small
-block of pixels (not traced); nothing was seen in a window; nothing was compiled on Windows; no launcher setting.
+is made. The SatPixie look is drawn. On the Radeon two runs of one build differed on small blocks of pixels; traced the
+same evening to that draw's two draws following each other in one pass on a compressed target, and the backend now
+makes it as one draw or with a pass between the two (its section 5.3; the runs are byte-equal since). **Open:** the
+merge is the owner's call; nothing was seen in a window; nothing was compiled on Windows; no launcher setting.
 D442 was found and fixed on the way (a stop at the title's load on Linux, the quick menu's). The measurements, the
 stages and the owner's five calls: [`sdl-gpu-round.md`](sdl-gpu-round.md).
 

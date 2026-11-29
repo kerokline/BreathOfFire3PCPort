@@ -15,14 +15,18 @@
 //   holds the first pixels for the first draw.
 // - SDL's blend factors have no second-source factor (SDL_gpu.h,
 //   SDL_GPUBlendFactor), which DIV-0160's draw by texel uses under Direct3D
-//   11. Here that draw is two draws of the same triangles: the bit-15 texels
-//   under the draw's own blend, then the other texels under SRC_ALPHA /
-//   ONE_MINUS_SRC_ALPHA with the cover as alpha. A pixel is written by one of
-//   the two, by the same arithmetic the one dual-source draw does. Triangles
-//   that lie over each other must keep their order, so the pair is drawn for
-//   each run of triangles of which no two overlap (Overlap below).
-//   One difference, in a channel nothing reads: the target's alpha after the
-//   second draw is the cover, not the colour's alpha.
+//   11. Where the draw's blend is SRCALPHA / INVSRCALPHA it is still one
+//   draw in that blend state: a texel the draw does not blend writes the
+//   cover as alpha. For any other pair it is two draws of the same triangles:
+//   the bit-15 texels under the draw's own blend, then, in a new pass (Draw
+//   says why), the other texels under SRC_ALPHA / ONE_MINUS_SRC_ALPHA with
+//   the cover as alpha. A pixel is written by one of the two, by the same
+//   arithmetic the one dual-source draw does. Triangles that lie over each
+//   other must keep their order, so the pair is drawn for each run of
+//   triangles of which no two overlap (Overlap below).
+//   One difference, in a channel nothing reads: the target's alpha where a
+//   draw by texel wrote an unblended texel is the cover, not the colour's
+//   alpha.
 // - A slot the shader declares always holds a texture: a 1 x 1 stand-in where
 //   Direct3D 11 binds none, and flag 256 says whether the bit-15 plane is
 //   bound (render_d3d11.cpp asks the texture's size).
@@ -94,14 +98,21 @@ void main() {
 // alpha test, 32 and 128 the page's grabs (DIV-0125), 64 BOF3X_STPVIEW, as
 // render_d3d11.cpp's; 256 the bit-15 plane is bound; 512 and 1024 the two
 // draws of the draw by texel (DIV-0160): 512 keeps the texels the draw
-// blends, 1024 keeps the others and writes the cover as alpha.
+// blends, 1024 keeps the others and writes the cover as alpha; 2048 the draw
+// by texel in one draw where the draw's blend is SRCALPHA / INVSRCALPHA: a
+// texel the draw does not blend writes the cover as alpha, and the one blend
+// state serves both; 4096 the draw by texel in one draw under ONE /
+// SRC_ALPHA (BOF3X_SDLGPU_TEXEL=single): the colour times the pixel's source
+// factor, and its destination factor as alpha - render_d3d11.cpp's PSStp with
+// the source factor applied here and not by the blend. `factors` is the
+// draw's D3DBLEND pair, source in the low byte, destination above it.
 const char kSceneFragment[] = R"(#version 450
 layout(set = 2, binding = 0) uniform sampler2D tex;
 layout(set = 2, binding = 1) uniform sampler2D grab;
 layout(set = 2, binding = 2) uniform sampler2D stp_plane;
 layout(set = 2, binding = 3) uniform sampler2D grab_b;
 layout(set = 3, binding = 0) uniform DrawConstants {
-    uint flags; uint alpha_ref; uint alpha_func; uint draw_pad;
+    uint flags; uint alpha_ref; uint alpha_func; uint factors;
     vec4 grab0; vec4 grab1; vec4 grab2; vec4 grab3;
 };
 layout(location = 0) in vec4 v_diffuse;
@@ -110,6 +121,20 @@ layout(location = 2) in vec2 v_uv;
 layout(location = 0) out vec4 o_color;
 // HLSL's fmod: the remainder with the sign of x.
 vec2 Fmod(vec2 x, vec2 y) { return x - y * trunc(x / y); }
+// render_d3d11.cpp's SourceFactor, and its DestFactor for the factors that
+// are one number (flag 4096 is set for no other).
+float SourceFactor(uint e, vec4 s) {
+    if (e == 1u) return 0.0;
+    if (e == 5u) return s.a;
+    if (e == 6u) return 1.0 - s.a;
+    return 1.0;
+}
+float DestFactor(uint e, vec4 s) {
+    if (e == 1u) return 0.0;
+    if (e == 5u) return s.a;
+    if (e == 6u) return 1.0 - s.a;
+    return 1.0;
+}
 void main() {
     vec4 c = v_diffuse;
     bool blended = true;
@@ -163,6 +188,13 @@ void main() {
     if ((flags & 1024u) != 0u) {
         if (blended) discard;
         c.a = clamp(cover, 0.0, 1.0);
+    }
+    if ((flags & 2048u) != 0u && !blended) c.a = clamp(cover, 0.0, 1.0);
+    if ((flags & 4096u) != 0u) {
+        vec4 s = clamp(c, 0.0, 1.0);
+        float k = clamp(cover, 0.0, 1.0);
+        c = blended ? vec4(s.rgb * SourceFactor(factors & 255u, s), DestFactor(factors >> 8, s))
+                    : vec4(s.rgb * k, 1.0 - k);
     }
     o_color = c;
 }
@@ -383,7 +415,7 @@ void main() {
 
 // kSceneFragment's DrawConstants (std140: four words, then four vec4).
 struct DrawConstants {
-    U flags, ref, func, pad;
+    U flags, ref, func, factors;
     float grab0[4], grab1[4], grab2[4], grab3[4];
 };
 static_assert(sizeof(DrawConstants) == 80, "kSceneFragment's DrawConstants is 80 bytes under std140");
@@ -436,7 +468,8 @@ U g_sat_w, g_sat_h;
 
 // A scene pipeline: one for each topology and blend a frame has asked for.
 // `mode` 0 no blend; 1 the D3DBLEND pair src / dst; 2 the draw by texel's
-// second draw (SRC_ALPHA / ONE_MINUS_SRC_ALPHA).
+// second draw (SRC_ALPHA / ONE_MINUS_SRC_ALPHA); 3 the draw by texel in one
+// draw (ONE / SRC_ALPHA).
 struct PipeEntry {
     U topology, mode, src, dst;
     SDL_GPUGraphicsPipeline* pipe;
@@ -485,8 +518,9 @@ bool g_shot_picture;
 SDL_GPUTexture* g_shown;
 U g_shown_w, g_shown_h;
 
+bool g_texel_single;   // BOF3X_SDLGPU_TEXEL=single (Draw)
 bool g_stats;
-U g_stat_frames, g_stat_passes, g_stat_draws, g_stat_uploads, g_stat_texel_runs, g_stat_texel_triangles;
+U g_stat_frames, g_stat_passes, g_stat_draws, g_stat_uploads, g_stat_texel_single, g_stat_texel_runs, g_stat_texel_triangles;
 
 // --- helpers -------------------------------------------------------------------------
 
@@ -618,13 +652,15 @@ SDL_GPUGraphicsPipeline* ScenePipe(U topology, U mode, U src, U dst) {
     SDL_GPUColorTargetBlendState blend = {};
     if (mode == 1) blend = Blend(Factor(src), Factor(dst));
     if (mode == 2) blend = Blend(SDL_GPU_BLENDFACTOR_SRC_ALPHA, SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA);
+    if (mode == 3) blend = Blend(SDL_GPU_BLENDFACTOR_ONE, SDL_GPU_BLENDFACTOR_SRC_ALPHA);
     const SDL_GPUPrimitiveType primitive = topology == 0   ? SDL_GPU_PRIMITIVETYPE_TRIANGLELIST
                                            : topology == 1 ? SDL_GPU_PRIMITIVETYPE_LINELIST
                                                            : SDL_GPU_PRIMITIVETYPE_POINTLIST;
     SDL_GPUGraphicsPipeline* pipe = MakePipeline(g_scene_vs, g_scene_fs, true, primitive, kFormat, blend);
     g_pipes[g_n_pipes++] = {topology, mode, src, dst, pipe};
     bof3::Log("render: pipeline %u: topology %u, %s %u / %u", g_n_pipes, topology,
-              mode == 0 ? "no blend" : mode == 1 ? "blend" : "the draw by texel's second draw", src, dst);
+              mode == 0 ? "no blend" : mode == 1 ? "blend" : mode == 2 ? "the draw by texel's second draw" : "the draw by texel in one draw",
+              src, dst);
     return pipe;
 }
 
@@ -955,8 +991,37 @@ void Draw(const Frame& frame, const PipeState& s, U first, U count) {
         ++g_stat_draws;
         return;
     }
-    // By texel: the pair for each run of primitives of which no two overlap,
-    // so that a primitive drawn over another still lies over it.
+    // By texel under SRCALPHA / INVSRCALPHA: one draw in the draw's own blend
+    // state (flag 2048). The texels it does not blend take the cover as
+    // alpha, which is the pair (cover, 1 - cover) under the same state - the
+    // sum the dual-source draw makes, factor for factor.
+    if (s.src_blend == 5 && s.dst_blend == 6) {
+        c.flags |= 2048;
+        BindPipe(ScenePipe(s.topology, 1, 5, 6));
+        SDL_PushGPUFragmentUniformData(g_cmd, 0, &c, sizeof c);
+        SDL_DrawGPUPrimitives(pass, count, 1, first, 0);
+        ++g_stat_draws;
+        ++g_stat_texel_single;
+        return;
+    }
+    // BOF3X_SDLGPU_TEXEL=single: any other pair whose destination factor is
+    // one number, in one draw (flag 4096). The product of colour and source
+    // factor is then made by the shader and rounded to the target's 8 bits
+    // before the blend adds it, where the blend state multiplies first: up
+    // to one step apart on llvmpipe (docs/sdl-gpu-round.md 4.1), so it is
+    // not the default.
+    if (g_texel_single && (s.dst_blend == 1 || s.dst_blend == 2 || s.dst_blend == 5 || s.dst_blend == 6)) {
+        c.flags |= 4096;
+        c.factors = s.src_blend | (s.dst_blend << 8);
+        BindPipe(ScenePipe(s.topology, 3, 0, 0));
+        SDL_PushGPUFragmentUniformData(g_cmd, 0, &c, sizeof c);
+        SDL_DrawGPUPrimitives(pass, count, 1, first, 0);
+        ++g_stat_draws;
+        ++g_stat_texel_single;
+        return;
+    }
+    // Any other pair: two draws for each run of primitives of which no two
+    // overlap, so that a primitive drawn over another still lies over it.
     SDL_GPUGraphicsPipeline* blend = ScenePipe(s.topology, 1, s.src_blend, s.dst_blend);
     SDL_GPUGraphicsPipeline* opaque = ScenePipe(s.topology, 2, 0, 0);
     const U per = s.topology == 0 ? 3 : s.topology == 1 ? 2 : 1;
@@ -969,6 +1034,14 @@ void Draw(const Frame& frame, const PipeState& s, U first, U count) {
         BindPipe(blend);
         SDL_PushGPUFragmentUniformData(g_cmd, 0, &pair, sizeof pair);
         SDL_DrawGPUPrimitives(pass, run_count * per, 1, run_first, 0);
+        // A new pass between the two: on a Radeon (RADV, Vega 8) with the
+        // target's colour compression on, the second draw of the same
+        // triangles straight after the first left 8 x 4 blocks of pixels that
+        // differ from run to run (docs/sdl-gpu-round.md 5.3; stable in every
+        // run with the pass ended here, and not with it ended after the pair).
+        EndPass();
+        pass = Pass();
+        SDL_BindGPUFragmentSamplers(pass, 0, textures, 4);
         pair.flags = c.flags | 1024;
         BindPipe(opaque);
         SDL_PushGPUFragmentUniformData(g_cmd, 0, &pair, sizeof pair);
@@ -1206,9 +1279,9 @@ void Show(bool in_between) {
     }
     Submit();
     if (g_stats && ++g_stat_frames == 600) {
-        bof3::Log("render: 600 presents: %u passes, %u draws, %u uploads, %u runs of %u triangles by texel", g_stat_passes,
-                  g_stat_draws, g_stat_uploads, g_stat_texel_runs, g_stat_texel_triangles);
-        g_stat_frames = g_stat_passes = g_stat_draws = g_stat_uploads = g_stat_texel_runs = g_stat_texel_triangles = 0;
+        bof3::Log("render: 600 presents: %u passes, %u draws, %u uploads; by texel %u single draws, %u runs of %u triangles in two",
+                  g_stat_passes, g_stat_draws, g_stat_uploads, g_stat_texel_single, g_stat_texel_runs, g_stat_texel_triangles);
+        g_stat_frames = g_stat_passes = g_stat_draws = g_stat_uploads = g_stat_texel_single = g_stat_texel_runs = g_stat_texel_triangles = 0;
     }
 }
 
@@ -1236,6 +1309,12 @@ void MakeTarget(U w, U h) {
 void MakeDevice(const Options& options) {
     g_stp_view = bof3::os::GetEnv("BOF3X_STPVIEW", nullptr, 0) > 0;   // diagnostic (DIV-0160's plane)
     g_stats = bof3::os::GetEnv("BOF3X_SDLGPU_STATS", nullptr, 0) > 0;
+    char texel[16] = {};
+    if (bof3::os::GetEnv("BOF3X_SDLGPU_TEXEL", texel, sizeof texel) > 0) {
+        if (std::strcmp(texel, "single") == 0) g_texel_single = true;
+        else if (std::strcmp(texel, "exact") != 0) bof3::Fatal("render: BOF3X_SDLGPU_TEXEL=%s is neither exact nor single", texel);
+    }
+    if (g_texel_single) bof3::Log("render: BOF3X_SDLGPU_TEXEL=single: the draw by texel in one draw wherever its destination factor is one number");
     g_shot_picture = bof3::os::GetEnv("BOF3X_SHOT_PICTURE", nullptr, 0) > 0;
     if (g_shot_picture) bof3::Log("render: BOF3X_SHOT_PICTURE: a saved frame is the picture the window shows, not the target");
     const bool debug = bof3::os::GetEnv("BOF3X_D3D_DEBUG", nullptr, 0) > 0;   // the one switch for either API's checks
