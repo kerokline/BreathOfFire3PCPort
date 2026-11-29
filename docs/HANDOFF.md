@@ -49,8 +49,33 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      a window that never gets the focus leaves the game at frame 1 (`App_Active`). **Owed: the owner's eye on a
      window of the laptop's own desktop under `BOF3X_RENDER_API=sdlgpu`** (a drag resize, F8, the 125 % scaling),
      in `sdl-gpu-round.md` 5.6's "Not run".
-     **Next is S3, Windows:** SDL's GPU API in the Windows build, the renderer handed the SDL window, every
-     recipe's shots against Microsoft's Direct3D 11. Nothing of the branch was run on Windows. Found on the way and fixed: D442 (S1). **The desktop's review**
+     **Next is S3, Windows, staged 2026-11-29** ([`sdl-gpu-round.md`](sdl-gpu-round.md) 6a has it in full). The
+     owner's answers that day: **Direct3D 12 first** on Windows (what a player expects there; it needs no Vulkan
+     loader); the Win32 window path stays supported under `sdlgpu`, for the hash checks; a draft pull request is
+     open so that CI builds every push (it does not merge before S3's end). SDL's Direct3D 12 backend takes the
+     DXBC that FXC writes (shader model 5.1), so no DXC and no DXIL: the round's earlier line on that was wrong.
+     **The laptop, before S3** (each testable on Linux; none started):
+       1. A build switch in place of `#ifndef _WIN32`: `render_sdlgpu.cpp` and the `sdlgpu` name behind one CMake
+          define, so Windows turns the backend on with one option.
+       2. The window hand-off: the backend takes the SDL window by a call of its own, not through `Options::hwnd`
+          (`game_window_win32.cpp` hands the HWND today).
+       3. The driver by name (a developer's switch, `direct3d12` or `vulkan`), the driver in the log, and a named
+          stop when there is no device.
+       4. The shaders as a table by format, so Direct3D 12 adds bytes and no code.
+     **The desktop, before S3:**
+       1. SDL's GPU API on in the Windows build (Direct3D 12 comes in with `dxgi1_6.h`; Vulkan needs `SDL_VULKAN`):
+          that it configures and links, in both widths, and what it adds in size.
+       2. Reference shots under Microsoft's Direct3D 11 for the recipes, some with `BOF3X_SHOT_PICTURE` and the
+          look: what S3 compares against. The switch's Direct3D 11 half has never been compiled there (the build of
+          the review was at `e4b39630`).
+       3. **The movies on Windows (the owner's word: the desktop looks into it).** They are drawn with GDI there,
+          and the ending's movie plays after the device exists. Not known: whether GDI can draw into a window that
+          an SDL GPU swap chain owns. If not, Windows under `sdlgpu` takes the path Linux has (`PresentMovie`).
+       4. The HLSL with SDL's register spaces, compiled by FXC as `vs_5_1` / `ps_5_1`
+          (`tools/compile_shaders.py`): the Direct3D 12 shaders.
+     **S3 itself, on the desktop:** the backend on under Direct3D 12, the Win32 window path given an SDL window
+     for its HWND, every recipe's shots against Microsoft's Direct3D 11, then Vulkan. Nothing of the branch was
+     run on Windows. Found on the way and fixed: D442 (S1). **The desktop's review**
      ([`s1-s2-code-review.md`](s1-s2-code-review.md), 2026-11-29): the 32-bit Windows build compiles at `e4b39630`
      (not run), no correctness fault, three findings taken up on the laptop the same day (its section 6).
    - **State by name (IDEAS I54): RUN on the laptop 2026-11-25, branch `sbn/round`, not merged to `main`, no PR**

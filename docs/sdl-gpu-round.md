@@ -572,12 +572,12 @@ correctness fault found. Its three findings, each taken up (its section 6):
 | S0 | The interface written down; SDL's GPU API read against it | done (section 2) |
 | S1 | The backend on Linux behind `BOF3X_RENDER_API`: scene, grabs, draw by texel, present, look, read-back, movies | built and measured (sections 3 to 5); 5.3 traced and avoided 2026-11-28 |
 | S2 | What S1 did not run: the look against Direct3D 11's (a shown-picture shot there too), the wide picture and the scale change, the in-between frame, the movies' picture and shot, a window (Wayland: resize, the window modes, vsync, a minimised window), frame times, the ten state-hash routes | measured 2026-11-28 and 29 (sections 5.4 to 5.8), the window on a headless Mutter; **owed: the owner's eye on a window of the laptop's own desktop** |
-| S3 | Windows: SDL's GPU API in the Windows build (Vulkan first; Direct3D 12 needs the shaders as DXIL, from the SPIR-V by SDL_shadercross or from a second source), the renderer handed the SDL window and not the HWND (`game_window_win32.cpp` hands `g_hwnd`), every recipe's shots against Microsoft's Direct3D 11 | not started |
+| S3 | Windows: SDL's GPU API in the Windows build, Direct3D 12 first and then Vulkan (6a), the renderer handed the SDL window and not the HWND (`game_window_win32.cpp` hands `g_hwnd`), every recipe's shots against Microsoft's Direct3D 11 | staged 2026-11-29 (6a); not started |
 | S4 | A setting in the launcher, its ledger entry, and which backend is the default where | the owner's calls |
 | S5 | The systems that need it: ARM64 Linux (the Pi), Android, macOS (the shaders as MSL; `FpuGuard` is x87 and needs its ARM form) | I73, I75 |
 
 **The owner's calls** (1, 2 and 3 answered 2026-11-28; after S2, call 2 is
-open again and call 5 has its measure):
+open again and call 5 has its measure; the answers on S3 are in 6a):
 
 1. **A player's setting, and its name.** `vulkan-toggle-round.md` proposed a
    "Graphics API" box with "Direct3D 11" and "Vulkan", by DXVK on Windows.
@@ -609,6 +609,7 @@ open again and call 5 has its measure):
    HLSL text for both, compiled by DXC or SDL_shadercross at build time,
    which needs a tool this laptop and CI do not have. Proposed: keep GLSL
    through S2, decide at S3, where Direct3D 12 needs DXIL in any case.
+   (It does not: 6a, which also says where the call stands.)
 5. **The cost of the draw by texel** (5.2). It was a thousand draws a
    present in a field scene; with section 4.1's forms it is 30 to 230 draws
    and up to 31 render passes. `BOF3X_SDLGPU_TEXEL=single` takes most of the
@@ -622,6 +623,69 @@ open again and call 5 has its measure):
 6. **A report to Mesa** of 5.3's fault. It needs a small program that shows
    it outside the game, which is not written. Proposed: not now; the backend
    no longer depends on it.
+
+## 6a. S3, staged (2026-11-29)
+
+**A correction first.** This file said Direct3D 12 needs its shaders as
+DXIL. It does not: SDL's Direct3D 12 backend also takes DXBC of shader model
+5.1 (`SDL_gpu.h:1038`, `SDL_GPU_SHADERFORMAT_DXBC`; `SDL_gpu_d3d12.c:8537`
+asks which of the two the caller has), and that is what FXC writes. So the
+Direct3D 12 shaders are the HLSL this project has, with SDL's register
+spaces (`SDL_gpu.h`, at `SDL_CreateGPUShader`), compiled by
+`tools/compile_shaders.py` as `vs_5_1` and `ps_5_1`. No DXC, no
+SDL_shadercross. By reading only: no such shader was compiled yet.
+
+**The owner's answers, 2026-11-29:**
+
+- **Direct3D 12 first on Windows**, then Vulkan: it is what a player expects
+  there, and it asks no Vulkan loader of the machine.
+- **The Win32 window path stays supported under `sdlgpu`.** It is the window
+  of `BOF3X_OFF=WindowSdl` and of a run where `Game_WndProc`, `Fmv_Play` or
+  `Fmv_WndProc` is Capcom's (`game_window.cpp`, `Start`): a developer's
+  path, and the one the hosted hash checks take. The backend needs an SDL
+  window there too: one made for the HWND
+  (`SDL_PROP_WINDOW_CREATE_WIN32_HWND_POINTER`). Not tried.
+- **The movies on Windows: the desktop looks into it** (below).
+- **A draft pull request**, so that CI builds Windows and Linux on every
+  push; CI runs on pull requests and `main` alone. It does not merge before
+  S3's end.
+
+**Call 4 after this** (one shader text or two): the HLSL now serves
+Direct3D 11 and Direct3D 12, and the GLSL serves Vulkan and is held equal to
+what FXC makes of the HLSL (4.2, 4.3). Still the owner's; nothing in S3
+waits on it.
+
+**Before S3, on the laptop** (each testable on Linux):
+
+1. A build switch in place of `#ifndef _WIN32`: `render_sdlgpu.cpp` and the
+   `sdlgpu` name of `render_backend.cpp` behind one CMake define. Windows
+   then turns the backend on with one option, and is as it is until then.
+2. The window hand-off: the backend asks the window layer for the SDL
+   window by a call of its own, and no longer reads `Options::hwnd` as one.
+3. The driver by name - a developer's switch, `direct3d12` or `vulkan`,
+   handed to `SDL_CreateGPUDevice` - the driver in the log, and a stop that
+   names the cause when there is no device.
+4. The shaders as a table by format (SPIR-V, DXBC), so that Direct3D 12
+   adds bytes and no code.
+
+**Before S3, on the desktop:**
+
+1. SDL's GPU API on in the Windows build: Direct3D 12 comes in when
+   `dxgi1_6.h` is found, Vulkan with `SDL_VULKAN` (SDL's `CMakeLists.txt`,
+   `if(SDL_GPU)`). That it configures and links at both widths, and its
+   size.
+2. Reference shots under Microsoft's Direct3D 11, some with
+   `BOF3X_SHOT_PICTURE` and the look.
+3. **The movies.** Windows draws them with GDI, and the ending's plays after
+   the device exists. Whether GDI can draw into a window that an SDL GPU
+   swap chain owns is not known; if it cannot, Windows under `sdlgpu` takes
+   `PresentMovie`, as Linux does.
+4. The Direct3D 12 shaders, as the correction above says.
+
+**S3 itself:** the backend on under Direct3D 12; the Win32 window path; the
+recipes' shots and the state hash against Microsoft's Direct3D 11; then
+Vulkan; then the measures of S2 that a Windows desktop can make and the
+headless Mutter could not (a person's eye, a drag resize, scaling).
 
 ## 7. Not verified
 
