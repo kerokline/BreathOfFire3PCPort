@@ -43,6 +43,9 @@ struct Entry {
     // stood (interp_ident.h).
     U object;
     float ax, ay;
+    // The map draw item this draw is, from 1; 0 when it is none
+    // (interp_ident.h, NoteItem).
+    U item;
 };
 
 // The kept frame.
@@ -67,8 +70,9 @@ struct PrimTag {
 };
 std::vector<PrimTag> g_prim_tags;
 struct DrawNote {
-    U index, object;
+    U index, object;   // object 0: a map draw item, `item`
     float x, y;
+    U item;
 };
 std::vector<DrawNote> g_notes;
 
@@ -203,6 +207,16 @@ bool IdentRuleOn() {
     }
     return on != 0;
 }
+// BOF3X_INTERP_ITEMS=0: the map draw items' numbers are kept and logged, the
+// matcher does not pair by them (for an A/B of the rule).
+bool ItemRuleOn() {
+    static int on = -1;
+    if (on < 0) {
+        char v[8] = "";
+        on = (On() && !(bof3::os::GetEnv("BOF3X_INTERP_ITEMS", v, sizeof v) > 0 && v[0] == '0')) ? 1 : 0;
+    }
+    return on != 0;
+}
 }  // namespace
 
 void TagPrim(std::uint32_t prim, std::uint32_t object) {
@@ -228,7 +242,13 @@ std::uint32_t ObjectOf(std::uint32_t prim) {
 void NoteDraw(std::uint32_t index, std::uint32_t object, float x, float y) {
     if (!IdentOn() || object == 0) return;
     if (!g_notes.empty() && g_notes.back().index >= index) return;   // not in order: not this frame's
-    g_notes.push_back({index, object, x, y});
+    g_notes.push_back({index, object, x, y, 0});
+}
+
+void NoteItem(std::uint32_t index, std::uint32_t item) {
+    if (!IdentOn() || item == 0) return;
+    if (!g_notes.empty() && g_notes.back().index >= index) return;   // not in order: not this frame's
+    g_notes.push_back({index, 0, 0, 0, item});
 }
 
 void ForgetDraws() { g_notes.clear(); }
@@ -241,7 +261,8 @@ void Keep(const Frame& frame) {
         const Command& c = frame.commands[i];
         if (!IsDraw(c)) continue;
         g_entries.push_back(EntryOf(c, frame.vertices + c.first));
-        if (const DrawNote* note = NoteOf(i)) g_entries.back().object = note->object, g_entries.back().ax = note->x, g_entries.back().ay = note->y;
+        if (const DrawNote* note = NoteOf(i))
+            g_entries.back().object = note->object, g_entries.back().ax = note->x, g_entries.back().ay = note->y, g_entries.back().item = note->item;
         surfaces.push_back(SurfaceOf(c));
     }
     MarkAlone(g_entries.data(), surfaces);
@@ -288,7 +309,7 @@ bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // What a matched draw's first vertex moves back by in the in-between
     // picture, for its unmatched neighbours to follow.
     std::vector<float> half_dx(frame.n_commands, 0.0f), half_dy(frame.n_commands, 0.0f);
-    const auto Pair = [&](U index, Entry& e) {
+    const auto Pair = [&](U index, Entry& e, bool named = false) {
         const Command& c = frame.commands[index];
         const Vertex* now = frame.vertices + c.first;
         const Vertex* was = g_vertices.data() + e.first;
@@ -307,7 +328,7 @@ bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
         for (U i = 0; i < c.count; ++i) {
             const float dx = was[i].x - now[i].x, dy = was[i].y - now[i].y;
             if (dx * dx + dy * dy > cap) return false;
-            if ((dx - dx0) * (dx - dx0) + (dy - dy0) * (dy - dy0) > alike) return false;
+            if (!named && (dx - dx0) * (dx - dx0) + (dy - dy0) * (dy - dy0) > alike) return false;
             if (dx != 0 || dy != 0) differs = true;
         }
         if (g_debug)
@@ -365,6 +386,9 @@ bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // Paired by its place in the list alone (GapByOrder): the draws after it
     // do not take its motion for something to agree with.
     std::vector<bool> by_gap(frame.n_commands, false);
+    // Paired by the map draw item it is (rule 0): the pair is the game's own
+    // word, and no later rule shows the draw unmoved.
+    std::vector<bool> by_item(frame.n_commands, false);
     // Pairing is led by motion, not by the nearest draw of the same look: a
     // field is a grid of tiles that look alike, and its animated ones trade
     // looks with their neighbours from frame to frame (the sea), so the
@@ -643,12 +667,53 @@ bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     // figure that left the picture is not what a new piece of it came from.
     if (g_debug)
         for (const DrawNote& n : g_notes)
-            bof3::Log("interp-dbg  NOTE cmd %u object %08X stands (%.1f, %.1f)", n.index, n.object, n.x, n.y);
+            if (n.object != 0) bof3::Log("interp-dbg  NOTE cmd %u object %08X stands (%.1f, %.1f)", n.index, n.object, n.x, n.y);
+    // Rule 0 for the ground: a draw that is a map draw item goes with the
+    // kept draw of the same item, vertex by vertex, halfway. A field's ground
+    // is hundreds of quads of one look (521 of 970 draws on Mt. Gauss), and
+    // what told them apart was a motion the whole surface was taken to share.
+    // While the camera turns it shares none: every quad goes its own way, the
+    // surface's vote and "what the last draw did" are a tile off for most of
+    // the picture, some quads took the quad beside their own and some stood,
+    // and the ground opened along their edges for one in-between (the owner,
+    // 2026-11-28: a terrain seam as the camera pans; Frame_Counter 1495 and
+    // 1605 of mtGaussTearing). The item is the view cell's for as long as the
+    // cell is in the view's ring, and the pool hands a freed number out again
+    // only after every other free one, so the kept draw of the same number
+    // is the same quad a frame ago. Its corners may move differently - that
+    // is a turn - so the pair is not asked to be rigid, only within the cap.
+    // A kept item is no other draw's candidate: a quad that came into the
+    // view has no pair, and goes by the corners it shares (rule 6).
+    if (ItemRuleOn()) {
+        static std::vector<int> kept_of;   // item -> kept entry, -1 none
+        kept_of.assign(kept_of.size(), -1);
+        for (std::size_t k = 0; k < g_entries.size(); ++k) {
+            const U item = g_entries[k].item;
+            if (item == 0) continue;
+            if (item >= kept_of.size()) kept_of.resize(item + 1, -1);
+            kept_of[item] = static_cast<int>(k);
+        }
+        for (U i = 0; i < frame.n_commands; ++i) {
+            const Command& c = frame.commands[i];
+            const DrawNote* note = IsDraw(c) ? NoteOf(i) : nullptr;
+            if (!note || note->item == 0 || note->item >= kept_of.size() || kept_of[note->item] < 0) continue;
+            Entry& e = g_entries[kept_of[note->item]];
+            if (e.used || e.count != c.count) continue;
+            if (g_debug) bof3::Log("interp-dbg  ITEM cmd %u item %u", i, note->item);
+            if (!Pair(i, e, true)) continue;
+            done[i] = 2;
+            by_item[i] = true;
+            ++s.exact;
+            ++s.by_item;
+        }
+        for (Entry& e : g_entries)
+            if (e.item != 0) e.used = true;
+    }
     if (IdentRuleOn()) {
         for (U i = 0; i < frame.n_commands; ++i) {
             const Command& c = frame.commands[i];
             const DrawNote* note = IsDraw(c) ? NoteOf(i) : nullptr;
-            if (!note) continue;
+            if (!note || note->object == 0) continue;
             for (Entry& e : g_entries) {
                 if (e.object != note->object || e.used) continue;
                 const float dx = e.ax - note->x, dy = e.ay - note->y;
@@ -906,7 +971,7 @@ bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
     if (g_figures && !g_notes.empty()) {
         std::vector<float> gx, gy;
         for (U i = 0; i < frame.n_commands; ++i)
-            if (done[i] == 2 && !NoteOf(i)) gx.push_back(half_dx[i]), gy.push_back(half_dy[i]);
+            if (done[i] == 2 && (!NoteOf(i) || NoteOf(i)->object == 0)) gx.push_back(half_dx[i]), gy.push_back(half_dy[i]);
         float mx = 0, my = 0;
         if (!gx.empty()) {
             std::nth_element(gx.begin(), gx.begin() + gx.size() / 2, gx.end());
@@ -914,7 +979,7 @@ bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
             mx = gx[gx.size() / 2], my = gy[gy.size() / 2];
         }
         for (const DrawNote& n : g_notes) {
-            if (n.index >= frame.n_commands) continue;
+            if (n.index >= frame.n_commands || n.object == 0) continue;
             int kept = 0;
             float tx = 0, ty = 0;
             for (const Entry& e : g_entries)
@@ -1069,7 +1134,7 @@ bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
         g_built.push_back({false, 0, 0});
         const Run& r = runs[run_of[i]];
         if (g_debug) bof3::Log("interp-dbg  RUN cmd %u run %u n %u breaks %u letters %d half (%.1f, %.1f)", i, run_of[i], r.n, r.breaks, r.letters, half_dx[i], half_dy[i]);
-        if (!Broken(r)) {
+        if (!Broken(r) || by_item[i]) {
             // A paired draw's motion, for the frame after (Carry).
             if (done[i] == 2) g_built.back() = {true, half_dx[i] * 2, half_dy[i] * 2};
             continue;
