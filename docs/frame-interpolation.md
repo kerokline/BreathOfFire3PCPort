@@ -763,7 +763,7 @@ ear and the WAV A/B stay owed (IDEAS I68).
     two runs with the rule off as the references and one with it on:
     identical on all 1,857 compared ticks. The owner's machine, not kept
     quiet. The ten proof routes not run. **Not played.**
-23. **A corner of the cliff that wiggles** - *open, not found 2026-11-28*
+23. **A corner of the cliff that wiggles** - *not reproduced 2026-11-28, set down*
     (the owner, the same route: after the slide down the slope, the lower
     tip of the cliff to the right of the party "wiggles oddly", about
     Frame_Counter 736 to 768). Every draw of those frames is paired, by
@@ -778,8 +778,16 @@ ear and the WAV A/B stay owed (IDEAS I68).
     game's own frames. Not looked at: the satpixie look (the dumps are
     taken before it; the owner plays with it on), the pacing of the two
     presents in live play, and whether the corner does the same with
-    smooth motion off. Where to start: the owner's eye on the same spot
-    with `interp=0`, and with `screen=clean`.
+    smooth motion off.
+
+    The owner, the same day: not seen again in play on the build with item
+    22's rule, smooth motion on; and not seen in a replay of the route they
+    watched on the build they had played (the files of
+    `gameackups6-11-28_pre-interp-items`, their own `bof3x.ini`, so
+    the satpixie look on). Their call: set down while it does not show.
+    Seen once, in play, on the build before the rule. Where to start if it
+    comes back: a recording of the moment (`BOF3X_RECORD`), then the same
+    spot with `interp=0` and with `screen=clean`.
 
 Done 2026-11-14: the `DIVERGENCE.md` entry (DIV-0230) and the launcher's
 box. Before it leaves "experimental": the black and shift checkers in `tools/`, the debug
