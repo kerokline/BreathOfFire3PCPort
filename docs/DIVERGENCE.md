@@ -17741,7 +17741,11 @@ designed in rather than bolted on.
   the switch off on all ten; with it on, identical on nine and on the
   tenth's repeat, `Music_Staging` included (`check --timing`); the
   tenth's first run differed on the sound page `0x7DE000` at 215 ticks
-  (frame-interpolation.md section 5). **Not verified:** the owner's ear on music with
+  (frame-interpolation.md section 5). 2026-11-28, the ground paired by
+  the map's draw items (section 6, item 22: seams as the camera turns on
+  Mt. Gauss): the state hash on `mtGaussTearing`, the rule on against two
+  runs with it off, identical on all 1,857 ticks; pictures on five
+  routes. **Not verified:** the owner's ear on music with
   the switch on and a WAV A/B; the wide modes since the runs rule
   changed; frame-buffer grab effects, the FMVs, the 64-bit build; vsync
   and pacing against the display. **Not played by the owner** beyond the

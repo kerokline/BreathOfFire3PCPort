@@ -52,6 +52,7 @@
 #include "game/sprt_draw_callees.h"
 #include "game/tex_cells_callees.h"
 #include "render/interp_ident.h"
+#include "game/draw_pool.h"
 #include "game/tex_page_callees.h"
 #include "game/text_advance.h"
 #include "game/text_draw.h"
@@ -2482,6 +2483,25 @@ void D3d_SetShadeMode(unsigned mode) {
 // D3d_BindTexture(tpage, clut). 0x437CC0 with the tpage's bits 0x400 and 0x800,
 // the blend, flat, a triangle list of 3 - the tpage word re-read after each
 // call.
+// The in-between's (interp_ident.h): a primitive that is a map draw item -
+// a view cell's quad or one of its side triangles, a half of a 0x90-byte item
+// of the draw pool (draw_pool.h), the half the display buffer's - is noted on
+// the draw just recorded by the item's number. The item stays the cell's
+// while the cell is in the view's ring, so the number says which piece of the
+// ground the draw is, where a field's ground is hundreds of quads of one
+// look. Nothing unless BOF3X_INTERP; no game memory is written.
+template <class Draw> std::int32_t DrawMapItem(const unsigned char* prim, const Draw& draw) {
+    std::uint32_t item = 0;
+    if (render::interp::IdentOn()) {
+        const unsigned char* const items = draw_pool::Items();
+        if (prim >= items && prim < items + draw_pool::Count() * 0x90u) item = static_cast<std::uint32_t>(prim - items) / 0x90u + 1;
+    }
+    const std::uint32_t before = item != 0 ? render::interp::CommandsRecorded() : 0;
+    const std::int32_t drawn = draw();
+    if (item != 0 && render::interp::CommandsRecorded() == before + 1) render::interp::NoteItem(before, item);
+    return drawn;
+}
+
 std::int32_t D3d_DrawPolyFT3(unsigned char* prim) {
     bool flattened = false;
     const d3d_rest::U uv = d3d_rest::Word(prim + 0x14);
@@ -2508,7 +2528,7 @@ std::int32_t D3d_DrawPolyFT3(unsigned char* prim) {
     d3d_rest::g.ret_only(d3d_rest::Word(prim + 0x26) & 0x800);
     d3d_rest::g.set_blend(prim[7], d3d_rest::Word(prim + 0x26));
     d3d_rest::g.set_shade(1);   // flat
-    return d3d_rest::DrawVertices(4, 3);   // TRIANGLELIST
+    return DrawMapItem(prim, [] { return d3d_rest::DrawVertices(4, 3); });   // TRIANGLELIST
 }
 
 // 0x59FFE0. The texture of a PSX texture page and CLUT, found in or built into
@@ -2831,7 +2851,7 @@ std::int32_t D3d_DrawPolyFT4(const unsigned char* prim) {
     d3d_draw::g.ret_only(d3d_draw::Word(prim + 0x26) & 0x800);
     d3d_draw::g.set_blend(prim[7], d3d_draw::Word(prim + 0x26));
     d3d_draw::g.set_shade(1);   // flat
-    return d3d_draw::DrawVertices(5, 4);   // TRIANGLESTRIP
+    return DrawMapItem(prim, [] { return d3d_draw::DrawVertices(5, 4); });   // TRIANGLESTRIP
 }
 
 // original 0x5A0E80, table entry 4 (code 0x30, called at 0x59F0E2): a Gouraud

@@ -26,6 +26,11 @@ people have been adding over the years (simple cheats, difficulty mods, etc.)
 <p align="center"><img width="560" height="240" alt="Ultrawide Mural" src="docs/images/ultrawideMural.png" /></p>
 <!-- /game-art -->
 
+## Let's Play
+
+To demo some of the new features and show the game in action, I'm recording a Let's Play
+you can watch it on YouTube here -> https://www.youtube.com/playlist?list=PLRBLYnUHFNoM
+
 ## Highlights
 
 Here's a non-exhaustive list of the things that have changed ->
