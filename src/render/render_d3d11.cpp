@@ -872,6 +872,9 @@ void Show(bool in_between) {
 
 }  // namespace
 
+const char* SceneHlsl() { return kSceneShader; }
+const char* PresentHlsl() { return kPresentShader; }
+
 namespace {
 D3D_FEATURE_LEVEL g_level;   // the device's, for InitOnFiber's line
 

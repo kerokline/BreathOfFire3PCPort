@@ -336,6 +336,8 @@ void PutParams(ID3D11DeviceContext* ctx) {
 
 }  // namespace
 
+const char* SatpixieHlsl() { return kShader; }
+
 SatpixieParams& SatpixieKnobs() {
     static bool read;
     if (!read) {

@@ -62,6 +62,10 @@
 #include "render/render_common.h"
 #include "render/satpixie_params.h"
 #include "render/shaders_spirv.h"
+#ifdef _WIN32
+#include "render/render_d3d11.h"
+#include "render/shaders_d3d12.h"
+#endif
 
 namespace render::sdlgpu {
 namespace {
@@ -578,8 +582,9 @@ struct ShaderCode {
     const unsigned char* code;
     std::size_t size;
     const char* entry;
-    const char* source;
+    const char* (*source)();   // the text this program holds, or null
     const char* sha256;
+    const char* tool;          // what writes the bytes from the text
 };
 
 constexpr int kShaderRows = 2;
@@ -596,21 +601,41 @@ enum ShaderId { kShSceneVertex, kShSceneFragment, kShPresentVertex, kShPresentFr
 
 // SPIR-V: shaders_spirv.h, made from the GLSL above by tools/compile_shaders_spirv.py.
 #define BOF3X_SPIRV(Name) \
-    { SDL_GPU_SHADERFORMAT_SPIRV, bof3::shaders_spirv::k##Name, sizeof bof3::shaders_spirv::k##Name, "main", k##Name, \
-      bof3::shaders_spirv::k##Name##SourceSha256 }
+    { SDL_GPU_SHADERFORMAT_SPIRV, bof3::shaders_spirv::k##Name, sizeof bof3::shaders_spirv::k##Name, "main", \
+      [] { return static_cast<const char*>(k##Name); }, bof3::shaders_spirv::k##Name##SourceSha256, \
+      "tools/compile_shaders_spirv.py" }
+// DXBC of shader model 5.1, for Direct3D 12 (Windows): shaders_d3d12.h, made
+// by tools/compile_shaders.py from the HLSL of render_d3d11.cpp and
+// satpixie.cpp with the macro SDLGPU (docs/sdl-gpu-round.md 6b.2). `Set` is
+// the text (Scene, Present, SatPixie), `Entry` the function in it; the look's
+// passes are drawn with the present's vertex shader, as under SPIR-V.
+#ifdef _WIN32
+const char* SceneHlslText() { return d3d11::SceneHlsl(); }
+const char* PresentHlslText() { return d3d11::PresentHlsl(); }
+const char* SatPixieHlslText() { return SatpixieHlsl(); }
+#define BOF3X_DXBC(Set, Entry) \
+    , { SDL_GPU_SHADERFORMAT_DXBC, bof3::shaders_d3d12::k##Set##Entry, sizeof bof3::shaders_d3d12::k##Set##Entry, #Entry, \
+        Set##HlslText, bof3::shaders_d3d12::k##Set##SourceSha256, "tools/compile_shaders.py" }
+#else
+#define BOF3X_DXBC(Set, Entry)
+#endif
 
 const ShaderEntry kShaders[kShaderCount] = {
-    {"scene vertex", SDL_GPU_SHADERSTAGE_VERTEX, 0, 1, {BOF3X_SPIRV(SceneVertex)}},
-    {"scene fragment", SDL_GPU_SHADERSTAGE_FRAGMENT, 4, 1, {BOF3X_SPIRV(SceneFragment)}},
-    {"present vertex", SDL_GPU_SHADERSTAGE_VERTEX, 0, 0, {BOF3X_SPIRV(PresentVertex)}},
-    {"present fragment", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0, {BOF3X_SPIRV(PresentFragment)}},
-    {"SatPixie accumulate", SDL_GPU_SHADERSTAGE_FRAGMENT, 2, 1, {BOF3X_SPIRV(SatpixieAccumulate)}},
-    {"SatPixie horizontal blur", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1, {BOF3X_SPIRV(SatpixieBlurHoriz)}},
-    {"SatPixie vertical blur", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1, {BOF3X_SPIRV(SatpixieBlurVert)}},
-    {"SatPixie picture", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1, {BOF3X_SPIRV(SatpixiePicture)}},
+    {"scene vertex", SDL_GPU_SHADERSTAGE_VERTEX, 0, 1, {BOF3X_SPIRV(SceneVertex) BOF3X_DXBC(Scene, VS)}},
+    {"scene fragment", SDL_GPU_SHADERSTAGE_FRAGMENT, 4, 1, {BOF3X_SPIRV(SceneFragment) BOF3X_DXBC(Scene, PSGpu)}},
+    {"present vertex", SDL_GPU_SHADERSTAGE_VERTEX, 0, 0, {BOF3X_SPIRV(PresentVertex) BOF3X_DXBC(Present, VS)}},
+    {"present fragment", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0, {BOF3X_SPIRV(PresentFragment) BOF3X_DXBC(Present, PS)}},
+    {"SatPixie accumulate", SDL_GPU_SHADERSTAGE_FRAGMENT, 2, 1,
+     {BOF3X_SPIRV(SatpixieAccumulate) BOF3X_DXBC(SatPixie, Accumulate)}},
+    {"SatPixie horizontal blur", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1,
+     {BOF3X_SPIRV(SatpixieBlurHoriz) BOF3X_DXBC(SatPixie, BlurHoriz)}},
+    {"SatPixie vertical blur", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1,
+     {BOF3X_SPIRV(SatpixieBlurVert) BOF3X_DXBC(SatPixie, BlurVert)}},
+    {"SatPixie picture", SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 1, {BOF3X_SPIRV(SatpixiePicture) BOF3X_DXBC(SatPixie, Picture)}},
 };
 
 #undef BOF3X_SPIRV
+#undef BOF3X_DXBC
 
 const char* ShaderFormatName(SDL_GPUShaderFormat format) {
     switch (format) {
@@ -654,12 +679,13 @@ SDL_GPUShader* MakeShader(ShaderId id) {
     const ShaderEntry& e = kShaders[id];
     const ShaderCode& c = ShaderRow(id);
     if (c.source) {
+        const char* text = c.source();
         std::string hex;
-        if (!bof3x::Sha256HexBytes(c.source, std::strlen(c.source), hex)) bof3::Fatal("render: sha256 of the %s shader failed", e.name);
+        if (!bof3x::Sha256HexBytes(text, std::strlen(text), hex)) bof3::Fatal("render: sha256 of the %s shader failed", e.name);
         if (hex != c.sha256)
             bof3::Fatal("render: the %s shader's source (sha256 %s) is not the one its %s bytes were made from (%s): "
-                        "run the shader tool (tools/compile_shaders_spirv.py for SPIR-V) and build again",
-                        e.name, hex.c_str(), ShaderFormatName(c.format), c.sha256);
+                        "run %s and build again",
+                        e.name, hex.c_str(), ShaderFormatName(c.format), c.sha256, c.tool);
     }
     SDL_GPUShaderCreateInfo info = {};
     info.code_size = c.size;

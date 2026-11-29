@@ -18,5 +18,10 @@ bool SaveFrame(const wchar_t* path);
 #ifndef _WIN32
 bool PresentMovie(const MoviePicture& picture);
 #endif
+// The scene's and the present's HLSL, as this program holds them: the SDL GPU
+// backend's Direct3D 12 shaders are made from the same texts
+// (shaders_d3d12.h), and it checks them against the hash those were made from.
+const char* SceneHlsl();
+const char* PresentHlsl();
 
 }  // namespace render::d3d11

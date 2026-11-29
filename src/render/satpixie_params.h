@@ -25,6 +25,10 @@ static_assert(sizeof(SatpixieParams) == 80, "the look's constant block is 80 byt
 // outside the preset's range are Fatal).
 SatpixieParams& SatpixieKnobs();
 
+// The look's HLSL as this program holds it (satpixie.cpp): the SDL GPU
+// backend's Direct3D 12 shaders are made from the same text.
+const char* SatpixieHlsl();
+
 // The look's line in the log, with the textures' size.
 void SatpixieLogLook(U target_w, U target_h);
 
