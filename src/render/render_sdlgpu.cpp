@@ -539,6 +539,10 @@ U g_shown_w, g_shown_h;
 bool g_texel_single;   // BOF3X_SDLGPU_TEXEL=single (Draw)
 bool g_stats;
 U g_stat_frames, g_stat_passes, g_stat_draws, g_stat_uploads, g_stat_texel_single, g_stat_texel_runs, g_stat_texel_triangles;
+U g_stat_texel_thin;        // of the runs, those that are one line or one point (Draw: each is a run of its own)
+bool g_texel_thin_said;     // the first of them is logged, with or without the counts
+bool g_shown_stale;         // BOF3X_SHOT_PICTURE: a present since g_shown was drawn showed nothing
+bool g_shown_stale_said;
 
 // --- helpers -------------------------------------------------------------------------
 
@@ -1067,6 +1071,21 @@ void Draw(const Frame& frame, const PipeState& s, U first, U count) {
         g_stat_draws += 2;
         ++g_stat_texel_runs;
         g_stat_texel_triangles += run_count;
+        if (s.topology != 0) {
+            // A line or a point by texel is a run of its own below: two draws
+            // and a pass each. The game sends none: its six line handlers and
+            // its point handler unbind the texture before they draw (d3d.cpp,
+            // DrawLines and D3d_DrawLineG2 to G4, SetTexture(0, 0)), and a
+            // draw by texel needs one bound. So this path is kept right and
+            // not made fast; the first that comes is named in the log, so
+            // that a change which starts to send them is seen.
+            ++g_stat_texel_thin;
+            if (!g_texel_thin_said) {
+                g_texel_thin_said = true;
+                bof3::Log("render: a %s drawn by texel (blend %u / %u): each is two draws and a render pass of its own",
+                          s.topology == 1 ? "line" : "point", s.src_blend, s.dst_blend);
+            }
+        }
         run_first += run_count * per;
         run_count = 0;
     };
@@ -1298,11 +1317,15 @@ void Show(bool in_between) {
                                 static_cast<float>(r.x), static_cast<float>(r.y), static_cast<float>(r.w), static_cast<float>(r.h));
         }
     }
+    if (g_shot_picture) g_shown_stale = window == nullptr;
     Submit();
     if (g_stats && ++g_stat_frames == 600) {
-        bof3::Log("render: 600 presents: %u passes, %u draws, %u uploads; by texel %u single draws, %u runs of %u triangles in two",
-                  g_stat_passes, g_stat_draws, g_stat_uploads, g_stat_texel_single, g_stat_texel_runs, g_stat_texel_triangles);
+        bof3::Log("render: 600 presents: %u passes, %u draws, %u uploads; by texel %u single draws, %u runs of %u primitives in two, "
+                  "%u of the runs a line or a point",
+                  g_stat_passes, g_stat_draws, g_stat_uploads, g_stat_texel_single, g_stat_texel_runs, g_stat_texel_triangles,
+                  g_stat_texel_thin);
         g_stat_frames = g_stat_passes = g_stat_draws = g_stat_uploads = g_stat_texel_single = g_stat_texel_runs = g_stat_texel_triangles = 0;
+        g_stat_texel_thin = 0;
     }
 }
 
@@ -1323,6 +1346,21 @@ void MakeTarget(U w, U h) {
     target.store_op = SDL_GPU_STOREOP_STORE;
     SDL_EndGPURenderPass(Made(SDL_BeginGPURenderPass(cmd, &target, 1, nullptr), "SDL_BeginGPURenderPass (target)"));
     if (!SDL_SubmitGPUCommandBuffer(cmd)) Fail("SDL_SubmitGPUCommandBuffer (target)");
+}
+
+// The swap chain's present mode for `vsync`, set and logged. Without vsync:
+// SDL's IMMEDIATE where the window takes it, else MAILBOX, else what the
+// window has (VSYNC is always there).
+void SetPresentMode(bool vsync) {
+    SDL_GPUPresentMode mode = SDL_GPU_PRESENTMODE_VSYNC;
+    if (!vsync) {
+        if (SDL_WindowSupportsGPUPresentMode(g_device, g_window, SDL_GPU_PRESENTMODE_IMMEDIATE)) mode = SDL_GPU_PRESENTMODE_IMMEDIATE;
+        else if (SDL_WindowSupportsGPUPresentMode(g_device, g_window, SDL_GPU_PRESENTMODE_MAILBOX)) mode = SDL_GPU_PRESENTMODE_MAILBOX;
+    }
+    if (!SDL_SetGPUSwapchainParameters(g_device, g_window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, mode)) Fail("SDL_SetGPUSwapchainParameters");
+    bof3::Log("render: present mode %s%s",
+              mode == SDL_GPU_PRESENTMODE_VSYNC ? "vsync" : mode == SDL_GPU_PRESENTMODE_IMMEDIATE ? "immediate" : "mailbox",
+              !vsync && mode == SDL_GPU_PRESENTMODE_VSYNC ? " (no vsync asked; the window has no other mode)" : "");
 }
 
 // The device, the window claimed for it, and what the present and the movies
@@ -1347,19 +1385,9 @@ void MakeDevice(const Options& options) {
     if (!g_device) Fail("SDL_CreateGPUDevice");
     g_window = static_cast<SDL_Window*>(SwapChainWindow(options.hwnd));
     if (!SDL_ClaimWindowForGPUDevice(g_device, g_window)) Fail("SDL_ClaimWindowForGPUDevice");
-    // Without vsync: SDL's IMMEDIATE where the window takes it, else MAILBOX,
-    // else what the window has (VSYNC is always there).
-    SDL_GPUPresentMode mode = SDL_GPU_PRESENTMODE_VSYNC;
-    if (!options.vsync) {
-        if (SDL_WindowSupportsGPUPresentMode(g_device, g_window, SDL_GPU_PRESENTMODE_IMMEDIATE)) mode = SDL_GPU_PRESENTMODE_IMMEDIATE;
-        else if (SDL_WindowSupportsGPUPresentMode(g_device, g_window, SDL_GPU_PRESENTMODE_MAILBOX)) mode = SDL_GPU_PRESENTMODE_MAILBOX;
-    }
-    if (!SDL_SetGPUSwapchainParameters(g_device, g_window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, mode)) Fail("SDL_SetGPUSwapchainParameters");
+    SetPresentMode(options.vsync);
     g_swap_format = SDL_GetGPUSwapchainTextureFormat(g_device, g_window);
-    bof3::Log("render: SDL GPU device \"%s\", swap chain format %d, present mode %s%s", SDL_GetGPUDeviceDriver(g_device),
-              static_cast<int>(g_swap_format),
-              mode == SDL_GPU_PRESENTMODE_VSYNC ? "vsync" : mode == SDL_GPU_PRESENTMODE_IMMEDIATE ? "immediate" : "mailbox",
-              !options.vsync && mode == SDL_GPU_PRESENTMODE_VSYNC ? " (no vsync asked; the window has no other mode)" : "");
+    bof3::Log("render: SDL GPU device \"%s\", swap chain format %d", SDL_GetGPUDeviceDriver(g_device), static_cast<int>(g_swap_format));
 
     CheckShaderSource("present vertex", kPresentVertex, bof3::shaders_spirv::kPresentVertexSourceSha256);
     CheckShaderSource("present fragment", kPresentFragment, bof3::shaders_spirv::kPresentFragmentSourceSha256);
@@ -1393,8 +1421,12 @@ void InitOnStack(const Options& options) {
                         g_opt.hwnd);
         Release(g_movie);
         g_movie_w = g_movie_h = 0;
+        // The movies' device took its present mode from BOF3X_VSYNC
+        // (MovieOnStack); the set-up's word is the one that stands.
+        const bool vsync_was = g_opt.vsync;
         g_opt = options;
         bof3::Log("render: the SDL GPU device the movies made is kept; the set-up makes the rest");
+        if (options.vsync != vsync_was) SetPresentMode(options.vsync);
     } else {
         g_opt = options;
         MakeDevice(options);
@@ -1528,6 +1560,11 @@ bool SaveOnStack(const wchar_t* path) {
     if (!g_target) return false;
     SDL_GPUCommandBuffer* cmd = Made(SDL_AcquireGPUCommandBuffer(g_device), "SDL_AcquireGPUCommandBuffer (save)");
     const bool shown = g_shot_picture && g_shown;   // BOF3X_SHOT_PICTURE: the picture as the window showed it
+    if (shown && g_shown_stale && !g_shown_stale_said) {
+        g_shown_stale_said = true;
+        bof3::Log("render: BOF3X_SHOT_PICTURE: the last present showed nothing (the window minimised or gone): this saved "
+                  "frame and any other until a picture is shown is the last one shown, not the frame's (said once)");
+    }
     const U w = shown ? g_shown_w : g_target_w, h = shown ? g_shown_h : g_target_h;
     unsigned char* pixels = ReadBack(cmd, shown ? g_shown : g_target, w, h, shown ? g_swap_format : kFormat);
     if (!pixels) return false;

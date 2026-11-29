@@ -50,8 +50,9 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      window of the laptop's own desktop under `BOF3X_RENDER_API=sdlgpu`** (a drag resize, F8, the 125 % scaling),
      in `sdl-gpu-round.md` 5.6's "Not run".
      **Next is S3, Windows:** SDL's GPU API in the Windows build, the renderer handed the SDL window, every
-     recipe's shots against Microsoft's Direct3D 11. Nothing of the branch was compiled on Windows: CI's Windows
-     builds are the first. Found on the way and fixed: D442 (S1).
+     recipe's shots against Microsoft's Direct3D 11. Nothing of the branch was run on Windows. Found on the way and fixed: D442 (S1). **The desktop's review**
+     ([`s1-s2-code-review.md`](s1-s2-code-review.md), 2026-11-29): the 32-bit Windows build compiles at `e4b39630`
+     (not run), no correctness fault, three findings taken up on the laptop the same day (its section 6).
    - **State by name (IDEAS I54): RUN on the laptop 2026-11-25, branch `sbn/round`, not merged to `main`, no PR**
      ([`state-by-name-round.md`](state-by-name-round.md) 4b; scratch `~/bof3x-runs/sbn1125`). A quicksave is format 2;
      a take at one of fifteen yield sites loads in another build; anything else another build refuses and offers as

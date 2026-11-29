@@ -125,6 +125,8 @@ bool g_shot_picture;
 ID3D11Texture2D* g_shown;
 ID3D11RenderTargetView* g_shown_rtv;
 U g_shown_w, g_shown_h;
+bool g_shown_stale;        // a present since g_shown was drawn showed nothing
+bool g_shown_stale_said;
 
 std::uint32_t g_main_thread;
 
@@ -747,7 +749,11 @@ void ShownToWindow() {
 
 void Show(bool in_between) {
     U cw = 0, ch = 0;
-    if (!WindowBuffers(&cw, &ch)) return;
+    if (!WindowBuffers(&cw, &ch)) {
+        g_shown_stale = g_shot_picture;
+        return;
+    }
+    g_shown_stale = false;
     const PictureRect r = PresentRect(cw, ch, g_target_w, g_target_h, g_opt.snap);   // DIV-0042
     ID3D11RenderTargetView* out = g_window_rtv;
     if (g_shot_picture) {
@@ -1161,7 +1167,14 @@ bool SaveTexture(ID3D11Texture2D* texture, const std::filesystem::path& path) {
 bool SaveOnFiber(const wchar_t* path) {
     FpuGuard fpu;
     if (!g_target) return false;
-    if (g_shot_picture && g_shown) return SaveTexture(g_shown, std::filesystem::path(path));
+    if (g_shot_picture && g_shown) {
+        if (g_shown_stale && !g_shown_stale_said) {
+            g_shown_stale_said = true;
+            bof3::Log("render: BOF3X_SHOT_PICTURE: the last present showed nothing (the window minimised or gone): this saved "
+                      "frame and any other until a picture is shown is the last one shown, not the frame's (said once)");
+        }
+        return SaveTexture(g_shown, std::filesystem::path(path));
+    }
     return SaveTexture(g_target, std::filesystem::path(path));
 }
 

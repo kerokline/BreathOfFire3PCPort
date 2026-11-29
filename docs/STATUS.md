@@ -20,7 +20,7 @@ both backends pass the same window tests on a headless Mutter (the laptop's sess
 second with a draw step under 2.2 ms. On the Radeon two runs of one build differed on small blocks of pixels; traced the
 same evening to that draw's two draws following each other in one pass on a compressed target, and the backend now
 makes it as one draw or with a pass between the two (its section 5.3; the runs are byte-equal since). The owner's word: the branch merges after
-stage S3 (Windows), and a launcher setting waits until then. **Open:** no person has seen it in a window (the owner's eye on the laptop's desktop is owed); nothing was compiled on Windows; no launcher setting.
+stage S3 (Windows), and a launcher setting waits until then. **Open:** no person has seen it in a window (the owner's eye on the laptop's desktop is owed); nothing was run on Windows (its 32-bit build compiles, the desktop's review of 2026-11-29); no launcher setting.
 D442 was found and fixed on the way (a stop at the title's load on Linux, the quick menu's). The measurements, the
 stages and the owner's five calls: [`sdl-gpu-round.md`](sdl-gpu-round.md).
 

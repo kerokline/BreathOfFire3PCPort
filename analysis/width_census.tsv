@@ -9485,22 +9485,22 @@ site	src/render/interp.cpp	657	fmt_place	word	live	note->object	%08X	bof3::Log("
 site	src/render/interp.cpp	922	fmt_place	word	live	n.object	%08X	bof3::Log("interp-fig fc %u object %08X paired %d shown (%.2f, %.2f) kept %d stands (%.2f, %.2f) picture (%.2f, %.2f)",
 site	src/render/render_common.h	26	asm	cw	live	fnstcw %0	fnstcw	FpuGuard() { __asm__ volatile("fnstcw %0" : "=m"(cw_)); }
 site	src/render/render_common.h	27	asm	cw	live	fldcw %0	fldcw	~FpuGuard() { __asm__ volatile("fldcw %0" : : "m"(cw_)); }
-site	src/render/render_d3d11.cpp	136	long	ul	live	unsigned long	-	if (FAILED(hr)) bof3::Fatal(" ", what, static_cast<unsigned long>(static_cast<std::uint32_t>(hr)));
-site	src/render/render_d3d11.cpp	460	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
-site	src/render/render_d3d11.cpp	471	ptr_overlay	heap	live	std::calloc(1, sizeof(GpuTexture))	GpuTexture	g = static_cast<GpuTexture*>(std::calloc(1, sizeof(GpuTexture)));
-site	src/render/render_d3d11.cpp	866	long	ul	live	unsigned long	-	bof3::Log(" ", static_cast<unsigned long>(static_cast<std::uint32_t>(hr)));
-site	src/render/render_d3d11.cpp	910	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
-site	src/render/render_d3d11.cpp	910	fmt_place	pointer	live	options.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
-site	src/render/render_d3d11.cpp	1229	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
-site	src/render/render_d3d11.cpp	1229	fmt_place	pointer	live	m.window	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
-site	src/render/render_d3d11.cpp	1293	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
-site	src/render/render_sdlgpu.cpp	784	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
-site	src/render/render_sdlgpu.cpp	792	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
-site	src/render/render_sdlgpu.cpp	798	ptr_overlay	heap	live	std::calloc(1, sizeof(GpuTexture))	GpuTexture	g = static_cast<GpuTexture*>(std::calloc(1, sizeof(GpuTexture)));
-site	src/render/render_sdlgpu.cpp	1392	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
-site	src/render/render_sdlgpu.cpp	1392	fmt_place	pointer	live	options.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
-site	src/render/render_sdlgpu.cpp	1574	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
-site	src/render/render_sdlgpu.cpp	1574	fmt_place	pointer	live	m.window	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
+site	src/render/render_d3d11.cpp	138	long	ul	live	unsigned long	-	if (FAILED(hr)) bof3::Fatal(" ", what, static_cast<unsigned long>(static_cast<std::uint32_t>(hr)));
+site	src/render/render_d3d11.cpp	462	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
+site	src/render/render_d3d11.cpp	473	ptr_overlay	heap	live	std::calloc(1, sizeof(GpuTexture))	GpuTexture	g = static_cast<GpuTexture*>(std::calloc(1, sizeof(GpuTexture)));
+site	src/render/render_d3d11.cpp	872	long	ul	live	unsigned long	-	bof3::Log(" ", static_cast<unsigned long>(static_cast<std::uint32_t>(hr)));
+site	src/render/render_d3d11.cpp	916	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
+site	src/render/render_d3d11.cpp	916	fmt_place	pointer	live	options.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
+site	src/render/render_d3d11.cpp	1242	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
+site	src/render/render_d3d11.cpp	1242	fmt_place	pointer	live	m.window	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
+site	src/render/render_d3d11.cpp	1306	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
+site	src/render/render_sdlgpu.cpp	788	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
+site	src/render/render_sdlgpu.cpp	796	ptr_overlay	unread	live	s->gpu	GpuTexture	auto* g = static_cast<GpuTexture*>(s->gpu);
+site	src/render/render_sdlgpu.cpp	802	ptr_overlay	heap	live	std::calloc(1, sizeof(GpuTexture))	GpuTexture	g = static_cast<GpuTexture*>(std::calloc(1, sizeof(GpuTexture)));
+site	src/render/render_sdlgpu.cpp	1420	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
+site	src/render/render_sdlgpu.cpp	1420	fmt_place	pointer	live	options.hwnd	%p	bof3::Fatal("render: the set-up's window %p is not the one the movies' device was made on (%p)", options.hwnd,
+site	src/render/render_sdlgpu.cpp	1611	fmt_place	pointer	live	g_opt.hwnd	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
+site	src/render/render_sdlgpu.cpp	1611	fmt_place	pointer	live	m.window	%p	bof3::Fatal("render: a movie on window %p, the device's is %p", m.window, g_opt.hwnd);
 site	src/render/render_shim.cpp	108	long	l	live	long	-	template <int kObject, int kSlot> long __stdcall Unsupported(void*) {
 site	src/render/render_shim.cpp	143	ptr_overlay	unread	live	Bytes(texture) - offsetof(Surface, texture_vtable)	Surface	return reinterpret_cast<Surface*>(Bytes(texture) - offsetof(Surface, texture_vtable));
 site	src/render/render_shim.cpp	291	ptr_overlay	object_ours	live	g_frame.arena + g_frame.arena_used	TexVersion	auto* v = reinterpret_cast<TexVersion*>(g_frame.arena + g_frame.arena_used);

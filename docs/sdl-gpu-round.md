@@ -5,7 +5,8 @@ on the Linux laptop (branch `feat/renderer-sdl-gpu`): a second GPU half behind
 the recorded frame, on SDL3's GPU API, chosen by `BOF3X_RENDER_API=sdlgpu`.
 Direct3D 11 stays the default and is not changed in what it draws. Sections 2
 to 5 are measured or built; section 6 is a plan; section 7 lists what is not
-checked. Nothing here was built or run on Windows. **S2 (sections 5.4 to
+checked. Nothing here was run on Windows; the 32-bit Windows build compiles
+(5.9). **S2 (sections 5.4 to
 5.9, the night of 2026-11-28):** the SatPixie look, the wide picture, the
 scales, the movies and the in-between picture are the same as Direct3D 11's
 on llvmpipe, and both backends pass the same window tests - on a headless
@@ -547,6 +548,23 @@ under each backend, headless on the Radeon:
 So the backend writes no game memory that the hash reads, the rescale
 hook's words among them (`D3d_ScaleX`, `D3d_ScaleY`: the same under both).
 
+### 5.9 The desktop's review (2026-11-29)
+
+[`s1-s2-code-review.md`](s1-s2-code-review.md): a second read of the branch
+on the Windows desktop, and its first Windows build (32-bit, llvm-mingw:
+no error, and no warning in the round's files; not run there). No
+correctness fault found. Its three findings, each taken up (its section 6):
+
+- **Lines and points by texel** would each be two draws and a pass. The game
+  sends none - every line and point handler unbinds the texture, and at
+  scale 2 a line is quads - and 14 routes run with the count on have none.
+  The count is in `BOF3X_SDLGPU_STATS`'s line and the first such draw is
+  logged.
+- **The present mode** is set again by the set-up when its vsync is not the
+  one the movies' early device took.
+- **A shown-picture shot older than the last present** is said once in the
+  log, in both backends.
+
 ## 6. The stages, and the owner's calls
 
 | Stage | What | State |
@@ -607,11 +625,10 @@ open again and call 5 has its measure):
 
 ## 7. Not verified
 
-- **Windows**: nothing was compiled or run there. `render_backend.cpp`,
-  `render_common.cpp`, the edited `render_d3d11.cpp` and `satpixie.cpp` are
-  in the Windows list; CI's Windows builds are their first compile. S2's
-  edit of `render_d3d11.cpp` (`BOF3X_SHOT_PICTURE`) is in that list too.
-- **The 32-bit build** takes the same files; not built here.
+- **Windows**: compiled once, 32-bit, at `e4b39630` (5.9): no error.
+  Nothing was run there, the 64-bit build was not made, and the edits after
+  that commit (5.9's, `render_d3d11.cpp` among them) are not compiled there
+  yet.
 - **A person's eye on a window.** The window tests of 5.6 ran on a headless
   Mutter and were read from the log, the shots and the compositor's
   screenshots. Not run at all: the laptop's panel, a drag of the window's
@@ -623,10 +640,10 @@ open again and call 5 has its measure):
 - **The look's knobs** other than the preset's defaults and `scanroll=0`:
   ghosting, the shadow mask, the overscan crop, the wiggle and the blurs
   were not run under either backend in S2.
-- **The grabs (DIV-0125), a second grab of one page, lines and points by
-  texel**: whether a recipe run here reaches them was not checked. The
-  scene shader's remainder (4.3) is in a grab's path alone, so its change is
-  proven only as far as the recipes reach one.
+- **The grabs (DIV-0125), a second grab of one page**: whether a recipe run
+  here reaches them was not checked. The scene shader's remainder (4.3) is
+  in a grab's path alone, so its change is proven only as far as the recipes
+  reach one. (Lines and points by texel: the game sends none, 5.9.)
 - **Scale 4 and above**: the headless Mutter's screen is 1366 x 768.
 - **Start-up time.** Memory is one number a run (5.7), not a study.
 - **The slow checks** (`linux_tree.py --check`, `fnptr_census.py --check`)

@@ -118,3 +118,18 @@ building `main` here). That is a job of its own, and not this branch's.
   5.1 to 5.8 are the laptop's, and this file takes them as written.
 - It did not compile `render_sdlgpu.cpp`. On Windows that file compiles to
   nothing (`#ifndef _WIN32`), and the Linux build stays the laptop's.
+
+## 6. What the laptop did with the findings (2026-11-29)
+
+Built and run on the Linux laptop, the branch's ELF; the round's section 5.9
+has the same in short.
+
+| Finding | Done | How it was checked |
+|---|---|---|
+| F1 | **The path cannot be reached from the game, and is now counted and named.** By reading: a draw by texel needs a bound texture, and each of the game's six line handlers and its one point handler unbinds it before the draw (`d3d.cpp`: `DrawLines` for F2 and F4, `D3d_DrawLineG2`, `F3`, `G3`, `G4`, and the point's branch of the tile handler - `SetTexture(0, 0)` in each). Those are every caller that hands `DrawVertices` type 1 or 3 (one and five sites). `BOF3X_SDLGPU_STATS`'s line has the count of such runs, and the first one is logged whether the counts are on or not. So `Overlap` for lines was not written | 14 routes under `sdlgpu` with the counts on (the ten state-hash routes, `textureglitch_ab`, `bridgeWalk`, `bossAndFlash`, `camera_rotate`): exit 0, no line or point run in any, and no line or point pipeline made at all - at scale 2 a line is drawn as quads (DIV-0079). One more run at scale 1 (`--wide 1`, the short recipe): the same |
+| F2 | The set-up sets the present mode again when its vsync is not the movies' (`SetPresentMode`, `InitOnStack`). The mode has a log line of its own | Not reached: both read `BOF3X_VSYNC` today. The line itself: `vsync` with the variable set, `mailbox` without, one run of each |
+| F3 | Both backends log once when a saved frame is a shown picture older than the last present | Not reached on this system: a minimised Wayland window still gets its swap-chain texture (the round's 5.6: the shots went on through the minimise). Read only; the Direct3D 11 half is not compiled on Windows yet with this edit |
+| F4 | No work, as the review says. The search for other callers like D442's stays open | - |
+
+After the edits the short recipe's 15 shots under `sdlgpu` are byte-equal to
+Direct3D 11's on llvmpipe, as before.
