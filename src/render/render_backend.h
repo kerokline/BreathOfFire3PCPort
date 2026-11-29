@@ -107,7 +107,12 @@ struct MoviePicture {
 // The client cleared to black, the frame drawn into the rectangle, the
 // present. Fatal when the device cannot be made; false, with the reason
 // logged, when a shot asked for cannot be written.
-#ifndef _WIN32
+// Off Windows every movie is drawn so. On Windows the movies are GDI's under
+// Direct3D 11 (fmv_play_win32.cpp) and the renderer's under the SDL GPU
+// backend: GDI is not shown in a window that an SDL GPU swap chain has
+// presented to (docs/sdl-gpu-round.md 6b.3). MoviesByRenderer says which.
+bool MoviesByRenderer();
+#if !defined(_WIN32) || BOF3X_SDLGPU
 bool PresentMovie(const MoviePicture& picture);
 #endif
 

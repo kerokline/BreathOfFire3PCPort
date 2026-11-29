@@ -62,9 +62,23 @@ U TargetScale() { BOF3X_BACKEND(TargetScale()); }
 void RequestScale(U k) { BOF3X_BACKEND(RequestScale(k)); }
 void SetRescaleHook(void (*hook)(U k)) { BOF3X_BACKEND(SetRescaleHook(hook)); }
 bool SaveFrame(const wchar_t* path) { BOF3X_BACKEND(SaveFrame(path)); }
-// The movies through the renderer: off Windows alone (render_backend.h).
+// The movies through the renderer: off Windows every one, on Windows under
+// the SDL GPU backend alone (render_backend.h).
+bool MoviesByRenderer() {
+#ifdef _WIN32
+    return ApiWanted() == Api::kSdlGpu;
+#else
+    return true;
+#endif
+}
 #ifndef _WIN32
 bool PresentMovie(const MoviePicture& picture) { BOF3X_BACKEND(PresentMovie(picture)); }
+#elif BOF3X_SDLGPU
+bool PresentMovie(const MoviePicture& picture) {
+    if (ApiWanted() != Api::kSdlGpu)
+        bof3::Fatal("render: PresentMovie under Direct3D 11 on Windows, where the movies are GDI's (fmv_play_win32.cpp)");
+    return sdlgpu::PresentMovie(picture);
+}
 #endif
 
 }  // namespace render
