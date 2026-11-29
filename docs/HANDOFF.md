@@ -87,7 +87,7 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
           Direct3D 12 device and a frame through the scene and present pipelines reads back right; the look's
           four were made, not drawn. They are not yet rows of `kShaders`, and the start-up source check for them is not written: S3's first step.
      **S3 on the desktop: run 2026-11-29 but for a person's eye** ([`sdl-gpu-round.md`](sdl-gpu-round.md) 6c;
-     scratch `D:of3x-runs\sdlgpu-desk\s3`), built with `-DBOF3X_SDLGPU=ON -DBOF3X_SDLGPU_VULKAN=ON` (the switch
+     scratch `D:\bof3x-runs\sdlgpu-desk\s3`), built with `-DBOF3X_SDLGPU=ON -DBOF3X_SDLGPU_VULKAN=ON` (the switch
      is still off by default on Windows). The Direct3D 12 shaders are rows of `kShaders`; the movies are the
      renderer's under `sdlgpu`; the Win32 window path gets an SDL window for its HWND. On an RTX 3060 Ti:
      Direct3D 12 and Vulkan draw the same bytes (329 of 329 shots without the look); against Direct3D 11 they
