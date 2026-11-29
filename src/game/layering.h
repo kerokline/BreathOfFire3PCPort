@@ -52,6 +52,17 @@ void Restore();
 // docs/faerie-fix.md), draws its table's side triangles again right after it.
 void BeforeSprite();
 void AfterSprite(const unsigned char* sprite);
+// Sprite_DrawPass's, mode kFloor, in `layer` after its first list and frame
+// nodes, and again after each of its table items: `next_key` is the key of
+// the layer's next table item, or 0x10000 when it has no more. The feet of
+// the sprites that a cell outside the body box kept in an earlier layer are
+// drawn again here, each once, when the next item's key is above its own -
+// where the pass would have drawn the whole sprite (layering.cpp, FeetDraw).
+void FeetUpTo(unsigned layer, unsigned next_key);
+// D3d_DrawCellSprite's: whether the cell sprite at `prim` is one of those
+// copies, and the box (in the primitive's own units, before the Direct3D
+// scale) its quad is clipped to.
+bool FeetClip(std::uint32_t prim, float* x0, float* y0, float* x1, float* y1);
 // After Sprite_AddDrawRecords added `count` records for the model `object`:
 // the union of its quads' screen points kept as the model's box for the next
 // pass, as AfterSprite keeps a sprite's (issue 141: the stop test against a

@@ -143,6 +143,8 @@ A sprite's drawn box holds its shadow and its empty margins, so it reaches tops 
 the sprite touches, and the sprite is then left where the floor cuts its feet - the fault DIV-0071 was
 made for. Withdrawn; Rei at the table is named instead (section 3).
 
+**2026-11-29:** the narrower measure is built: [`layering-opaque-box.md`](layering-opaque-box.md).
+
 ## 5. Verification
 
 The build of this branch (`L2`) against `main` `8a7c4954` (`L`), 16:9, `en-US`, a frame every 8:

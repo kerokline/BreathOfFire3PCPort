@@ -6168,10 +6168,47 @@ designed in rather than bolted on.
   top" is the open question. Both parts only stop or shorten moves: every
   pixel they change is Capcom's order at that spot. Verification: section
   5 of the doc.
+  **Amended 2026-11-29 (the owner's question about Rei's tail;
+  [`layering-opaque-box.md`](layering-opaque-box.md)): the narrower measure,
+  and the feet drawn a second time.** (1) **The opaque cells.** The map's
+  lists are now also tested against one box for each cell the sprite drew
+  last pass, shrunk to that cell's texels that are not clear (`KeepDrawn`,
+  `OpaqueTexels`; at most 32 a sprite), above the feet line. A primitive
+  that is not floor and reaches one stops the move, so a tail, a wing or a
+  hand outside the 28 px body box keeps the sprite in the layer the disc
+  gave it, behind the table or block the disc draws over it. (2) **The feet
+  again.** A sprite stopped that way is drawn whole where it stays, and its
+  own primitive is committed a second time in the layer its body and feet
+  alone reach (`FeetDraw`, `FeetUpTo` from `Sprite_DrawPass`, at the
+  sprite's key), cut by `D3d_DrawCellSprite` to a feet box (`FeetClip`; the
+  28 x 14 box grown to the sprite's texels there, at most 24 px each side
+  and 12 px below). The original draws a sprite once; this is a second
+  draw of part of it, over floor only. A sprite the disc draws after it
+  that reaches the feet box holds the second draw back to its own layer
+  (`Defer`). Not for a blended sprite, the table faerie, or the software
+  renderer, which has no cut. (3) **The upload queue is drained before the
+  sprites are judged** (`Defer` calls `Gfx_FlushUploadQueue`), where the
+  original drains it at the frame's end only: Rei's and Garr's frames are
+  uploaded on demand and the texels read in the pass were a frame old. The
+  same uploads, earlier in the frame. Measured at 16:9, five routes, the
+  rule before against this on one build: 0, 30, 51, 30 and 5 frames differ
+  (`yraallRoad`, `bunyanHouseChoppingMiniGame`, `fairyVillage`,
+  `garrBlocks`, `vaccinationAndFireScene`), Rei's tail behind the bed and
+  the table's corner, a faerie's hand behind a pillar, feet and shadows
+  whole (section 3). **Garr's wing and arm are behind the blocks again,
+  which reverses what the owner accepted on 2026-10-29; the owner's call is
+  owed.** Under the bilinear filter the second draw blends the feet's soft
+  edge twice: an outline one pixel wide, at most 19 of 255 darker, none
+  under `BOF3X_FILTER=point` (section 4; the owner, 2026-11-29: the same to
+  the eye). A quick-save carries no cells: one pass on the body box after a
+  quick-load. `ReiAtTable` is kept. Owed: the state-hash routes, the full
+  self-tests, 4:3 and 21:9, the owner's play.
 - **Reversible?** `BOF3X_LAYERING=0`. `BOF3X_LAYERING_AHEAD`
   (1..8) and `BOF3X_LAYERING_RISE` (0..64) move the two numbers;
   `BOF3X_LAYERING_LOG=1` with a `BOF3X_DRAWORDER` window logs each
-  sprite's verdict and what stopped it.
+  sprite's verdict and what stopped it. `BOF3X_LAYERING_OPAQUE=0` is the
+  body box alone (the rule before 2026-11-29); `BOF3X_LAYERING_FEET=0`
+  keeps the opaque cells and drops the second draw.
 - **Switch:** env:BOF3X_LAYERING=0 - no ini key: `ConfigLoad` has no `layering=` (`src/launcher/config.cpp`); read by `src/game/layering.cpp` `Arm`
 - **Default:** on
 - **Player:** yes
