@@ -51,7 +51,7 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      in `sdl-gpu-round.md` 5.6's "Not run".
      **Next is S3, Windows, staged 2026-11-29** ([`sdl-gpu-round.md`](sdl-gpu-round.md) 6a has it in full). The
      owner's answers that day: **Direct3D 12 first** on Windows (what a player expects there; it needs no Vulkan
-     loader); the Win32 window path stays supported under `sdlgpu`, for the hash checks; a draft pull request is
+     loader); the Win32 window path stays supported under `sdlgpu`, for the hash checks; draft pull request #302 is
      open so that CI builds every push (it does not merge before S3's end). SDL's Direct3D 12 backend takes the
      DXBC that FXC writes (shader model 5.1), so no DXC and no DXIL: the round's earlier line on that was wrong.
      **The laptop, before S3** (each testable on Linux; none started):
