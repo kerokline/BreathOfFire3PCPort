@@ -13,7 +13,9 @@ evening of 2026-11-28): the two draws of the draw by texel, one straight
 after the other in one render pass, left 8 x 4 blocks of pixels on the
 laptop's Radeon that differed from run to run. The draw by texel is now one
 draw where its blend allows, and two with a new pass between them where it
-does not (section 4.1). Whether to merge is the owner's call again.
+does not (section 4.1). **The owner, 2026-11-28 (evening): the branch
+merges into `main` after stage S3, and the launcher's setting waits until
+then too** (section 6).
 
 ## 1. What is asked
 
@@ -362,12 +364,19 @@ backend's alone. That comparison is S2's.
 | S4 | A setting in the launcher, its ledger entry, and which backend is the default where | the owner's calls |
 | S5 | The systems that need it: ARM64 Linux (the Pi), Android, macOS (the shaders as MSL; `FpuGuard` is x87 and needs its ARM form) | I73, I75 |
 
-**The owner's calls** (none blocks S2; 2 and 3 answered 2026-11-28):
+**The owner's calls** (none blocks S2; 1, 2 and 3 answered 2026-11-28):
 
 1. **A player's setting, and its name.** `vulkan-toggle-round.md` proposed a
    "Graphics API" box with "Direct3D 11" and "Vulkan", by DXVK on Windows.
    This backend is another way to the same word. Proposed: one box, and what
    stands behind "Vulkan" on Windows is decided by S3's measure.
+   **Answered 2026-11-28 (evening): no box until after S3**, which is also
+   when the branch merges into `main`. The box is possible today on Linux
+   alone (the backend is chosen at start-up by `BOF3X_RENDER_API`, and the
+   launcher hands its settings to the game as such variables; the Windows
+   build has the backend compiled out). Still to settle when it is built:
+   the two names a player reads - on Linux both choices reach Vulkan, one
+   through DXVK - and its ledger entry.
 2. **Linux: DXVK-native or SDL GPU as the default.** SDL GPU would drop two
    libraries from the tarball (`libdxvk_d3d11.so.0`, `libdxvk_dxgi.so.0`) and
    DXVK's Vulkan 1.3 requirement; SDL's Vulkan backend asks Vulkan 1.0 with a

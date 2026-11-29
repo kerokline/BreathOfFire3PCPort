@@ -44,8 +44,9 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      (it needs the card's colour compression; SDL's defragmentation, its clean-up timing and a broken Vulkan rule
      are each ruled out by a measure). The backend now makes that draw as one draw under SRCALPHA / INVSRCALPHA and
      as two with a new pass between them otherwise: the Radeon's runs are byte-equal run to run, llvmpipe still
-     byte-equal to Direct3D 11's. Whether the driver or the card is at fault below that is not known. **The owner's
-     to decide now: the merge.** Then section 6's S2: the look against Direct3D 11's, the wide picture, a real
+     byte-equal to Direct3D 11's. Whether the driver or the card is at fault below that is not known. **The owner,
+     2026-11-28 (evening): the branch merges into `main` after S3, and the launcher's setting waits until then.**
+     Next is section 6's S2: the look against Direct3D 11's, the wide picture, a real
      window, frame times. Windows is S3 and
      nothing of the branch was compiled there: CI's Windows builds are the first. Found on the way and fixed:
      D442, the quick menu's cells given to `Gfx_StoreImage` from a C runtime block (a stop at the title's load on

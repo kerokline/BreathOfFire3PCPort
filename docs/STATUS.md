@@ -16,8 +16,8 @@ share moved to `render_common`). Headless on the laptop: a recipe plays to its e
 Direct3D 11's on Mesa's software driver, and on the Radeon they differ by one colour step where DIV-0160's draw by texel
 is made. The SatPixie look is drawn. On the Radeon two runs of one build differed on small blocks of pixels; traced the
 same evening to that draw's two draws following each other in one pass on a compressed target, and the backend now
-makes it as one draw or with a pass between the two (its section 5.3; the runs are byte-equal since). **Open:** the
-merge is the owner's call; nothing was seen in a window; nothing was compiled on Windows; no launcher setting.
+makes it as one draw or with a pass between the two (its section 5.3; the runs are byte-equal since). The owner's word: the branch merges after
+stage S3 (Windows), and a launcher setting waits until then. **Open:** nothing was seen in a window; nothing was compiled on Windows; no launcher setting.
 D442 was found and fixed on the way (a stop at the title's load on Linux, the quick menu's). The measurements, the
 stages and the owner's five calls: [`sdl-gpu-round.md`](sdl-gpu-round.md).
 
