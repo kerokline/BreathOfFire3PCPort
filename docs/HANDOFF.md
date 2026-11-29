@@ -62,20 +62,26 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
        3. The driver by name (a developer's switch, `direct3d12` or `vulkan`), the driver in the log, and a named
           stop when there is no device.
        4. The shaders as a table by format, so Direct3D 12 adds bytes and no code.
-     **The desktop, before S3:**
-       1. SDL's GPU API on in the Windows build (Direct3D 12 comes in with `dxgi1_6.h`; Vulkan needs `SDL_VULKAN`):
-          that it configures and links, in both widths, and what it adds in size.
-       2. Reference shots under Microsoft's Direct3D 11 for the recipes, some with `BOF3X_SHOT_PICTURE` and the
-          look: what S3 compares against. The switch's Direct3D 11 half has never been compiled there (the build of
-          the review was at `e4b39630`).
-       3. **The movies on Windows (the owner's word: the desktop looks into it).** They are drawn with GDI there,
-          and the ending's movie plays after the device exists. Not known: whether GDI can draw into a window that
-          an SDL GPU swap chain owns. If not, Windows under `sdlgpu` takes the path Linux has (`PresentMovie`).
-       4. The HLSL with SDL's register spaces, compiled by FXC as `vs_5_1` / `ps_5_1`
-          (`tools/compile_shaders.py`): the Direct3D 12 shaders.
+     **The desktop, before S3: done 2026-11-29** ([`sdl-gpu-round.md`](sdl-gpu-round.md) 6b; scratch
+     `D:\bof3x-runs\sdlgpu-desk`):
+       1. SDL's GPU API links into both Windows widths behind two build options, off by default
+          (`BOF3X_WIN_SDL_GPU`, `BOF3X_WIN_SDL_GPU_VULKAN`: the SDL half of the laptop's switch 1, which turns
+          them on). Direct3D 12 adds about 100 KB to a stripped binary, Vulkan about 165 KB more; no new import.
+       2. Reference shots under Microsoft's Direct3D 11: eighteen runs, exit 0, kept beside the scratch with a
+          digest of each in the doc - the five `_ab` recipes twice (every pair byte-equal), the shown picture,
+          the look (one step on 1 or 2 pixels from run to run), three wide ratios, the frame hashes. The edited
+          Direct3D 11 half compiles at both widths and the 32-bit build ran them; the 64-bit build was not run.
+       3. **The movies: GDI is not shown** in a window that an SDL GPU swap chain has presented to, under
+          Direct3D 12 and Vulkan, at both widths (a probe: the draw succeeds, the screen keeps the last present,
+          also after the window is released). So Windows under `sdlgpu` takes `PresentMovie`, as Linux does.
+       4. The Direct3D 12 shaders exist: `shaders_d3d12.h`, eight shaders as `vs_5_1` / `ps_5_1`, from the one
+          HLSL text with the macro `SDLGPU` (`tools/compile_shaders.py` writes and checks both headers).
+          Direct3D 11's bytecode is byte-equal to before. SDL makes the backend's six pipelines of them in a
+          Direct3D 12 device and a frame through the scene and present pipelines reads back right; the look's
+          four were made, not drawn. The start-up source check for them is the laptop's item 4's.
      **S3 itself, on the desktop:** the backend on under Direct3D 12, the Win32 window path given an SDL window
-     for its HWND, every recipe's shots against Microsoft's Direct3D 11, then Vulkan. Nothing of the branch was
-     run on Windows. Found on the way and fixed: D442 (S1). **The desktop's review**
+     for its HWND, every recipe's shots against Microsoft's Direct3D 11, then Vulkan. Nothing of the SDL GPU
+     backend was run on Windows: it waits on the laptop's four items. Found on the way and fixed: D442 (S1). **The desktop's review**
      ([`s1-s2-code-review.md`](s1-s2-code-review.md), 2026-11-29): the 32-bit Windows build compiles at `e4b39630`
      (not run), no correctness fault, three findings taken up on the laptop the same day (its section 6).
    - **State by name (IDEAS I54): RUN on the laptop 2026-11-25, branch `sbn/round`, not merged to `main`, no PR**

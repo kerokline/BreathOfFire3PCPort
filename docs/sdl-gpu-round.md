@@ -5,8 +5,10 @@ on the Linux laptop (branch `feat/renderer-sdl-gpu`): a second GPU half behind
 the recorded frame, on SDL3's GPU API, chosen by `BOF3X_RENDER_API=sdlgpu`.
 Direct3D 11 stays the default and is not changed in what it draws. Sections 2
 to 5 are measured or built; section 6 is a plan; section 7 lists what is not
-checked. Nothing here was run on Windows; the 32-bit Windows build compiles
-(5.9). **S2 (sections 5.4 to
+checked. Nothing of the backend was run on Windows; the desktop's prework
+for S3 is done (section 6b, 2026-11-29: SDL's GPU API in both Windows
+builds, the Direct3D 12 shaders, the movies' answer, Direct3D 11's reference
+shots). **S2 (sections 5.4 to
 5.9, the night of 2026-11-28):** the SatPixie look, the wide picture, the
 scales, the movies and the in-between picture are the same as Direct3D 11's
 on llvmpipe, and both backends pass the same window tests - on a headless
@@ -687,12 +689,204 @@ recipes' shots and the state hash against Microsoft's Direct3D 11; then
 Vulkan; then the measures of S2 that a Windows desktop can make and the
 headless Mutter could not (a person's eye, a drag resize, scaling).
 
+## 6b. The desktop's prework, done (2026-11-29)
+
+The Windows desktop (Windows 11, llvm-mingw; an NVIDIA GeForce RTX 3060 Ti
+and the processor's AMD Radeon adapter - which of the two drew was not read),
+the branch at `a2d09094` with this section's edits.
+Scratch: `D:\bof3x-runs\sdlgpu-desk` (not in the repository).
+
+### 6b.1 SDL's GPU API in the Windows build
+
+Two build options, both off by default, so the build is as it was:
+`BOF3X_WIN_SDL_GPU` (SDL's GPU API; its Direct3D 12 backend comes in because
+`SDL_DIRECTX` finds `dxgi1_6.h`) and `BOF3X_WIN_SDL_GPU_VULKAN` (its Vulkan
+backend too, by `SDL_VULKAN`). SDL's 2D renderer takes neither as a driver
+(`SDL_RENDER_GPU`, `SDL_RENDER_VULKAN` off), and `CMakeLists.txt` stops the
+configure when SDL's own answer is not what was asked. They are the SDL half
+of the laptop's build switch (6a, its item 1), which is not written yet: that
+switch turns these on.
+
+Both widths configure, compile and link with each (`cmake --preset i686` /
+`x86_64` with `-DBOF3X_WIN_SDL_GPU=ON`, then with
+`-DBOF3X_WIN_SDL_GPU_VULKAN=ON` as well): no error, no new warning of ours,
+and no new import (`llvm-objdump -p`: the DLL list of `bof3x.dll` is the
+same; SDL loads `d3d12.dll` and `vulkan-1.dll` at run time). Sizes in bytes,
+stripped as a release is (`llvm-strip --strip-debug`), nothing of ours
+calling the API yet:
+
+| Binary | Off | Direct3D 12 | Direct3D 12 and Vulkan |
+|---|---|---|---|
+| `bof3x.dll`, 32-bit | 21,910,528 | 22,008,832 (+98,304) | 22,169,088 (+258,560) |
+| `bof3x-launcher.exe`, 32-bit | 6,559,744 | 6,660,096 (+100,352) | 6,819,328 (+259,584) |
+| `bof3x.dll`, 64-bit | 14,507,008 | 14,613,504 (+106,496) | 14,784,000 (+276,992) |
+| `bof3x-launcher.exe`, 64-bit | 6,442,496 | 6,549,504 (+107,008) | 6,720,000 (+277,504) |
+
+Turned off again, each binary is the size it was before the options existed
+(as built and stripped). The launcher grows too: it links the same static
+SDL. As built, with its debug information, the 32-bit `bof3x.dll` goes from
+95,101,440 to 95,584,768 and 96,569,856.
+
+### 6b.2 The Direct3D 12 shaders
+
+**One HLSL text serves Direct3D 11 and Direct3D 12.** The macro `SDLGPU`
+(`render_d3d11.cpp`'s `kSceneShader` and `kPresentShader`, `satpixie.cpp`'s
+`kShader`) gives each text what SDL's Direct3D 12 backend asks:
+
+- SDL's register spaces (`SDL_gpu.h`, at `SDL_CreateGPUShader`): a vertex
+  shader's uniforms `space1`, a pixel shader's textures and samplers
+  `space2`, its uniforms `space3`.
+- The vertex inputs named `TEXCOORD0` to `TEXCOORD3` (SDL names every input
+  so: `SDL_gpu_d3d12.c:3146`), and the two colours swizzled `.bgra`, since
+  SDL has them as `UBYTE4_NORM` in memory order where Direct3D 11's layout
+  says B8G8R8A8.
+- The SDL GPU backend's `DrawConstants` (`factors`, the four grab vectors)
+  and its flags: 256 in place of the plane's size test, and a pixel shader
+  `PSGpu` that is `kSceneFragment` from flag 512 on (section 4.1), in place
+  of `PS` and `PSStp`.
+
+`tools/compile_shaders.py` writes a second header, `shaders_d3d12.h`
+(namespace `bof3::shaders_d3d12`): eight shaders, 27,508 bytes, compiled by
+`d3dcompiler_47.dll` as `vs_5_1` and `ps_5_1` with `SDLGPU=1`. Its `--check`
+reads both headers (CI's step is the same command). The look's four passes
+have no vertex shader of their own there: `kPresentVS` draws them, as
+`kPresentVertex` does under Vulkan.
+
+**Direct3D 11's bytecode did not change.** Written again after the edit,
+`shaders_compiled.h` differs in six lines, the three sources' hashes and
+keys; every byte of the ten shaders is the same. Direct3D 11 never defines
+the macro.
+
+**Checked by disassembly** (`D3DDisassemble` of each array): every binding
+is in the space above (`cb0,space1` for the scene's vertex shader;
+`t0`..`t3` and `s0`, `s1` in `space2` and `cb0,space3` for `PSGpu`; the
+look's `t0`, `t1`, `s0` in `space2` and `cb0,space3`), and the scene's
+vertex inputs are `TEXCOORD` 0 to 3.
+
+**Checked in a Direct3D 12 device** (the probe of 6b.3, both widths): SDL
+makes all eight shaders (`SDL_GPU_SHADERFORMAT_DXBC`) and the six pipelines
+`render_sdlgpu.cpp` makes of them - the scene with its vertex layout, the
+present, the look's four. One frame through two of them: a white 2 x 2
+texture drawn by the scene pipeline (flags 1) over a 320 x 240 target with
+the vertices' colour `D3DCOLOR 0xFF80FF40`, the target drawn onto the swap
+chain by the present pipeline. The screen read R 128 G 255 B 64 at the
+centre and at a corner: the position's arithmetic, the uniform at
+`b0,space1`, the texture and sampler at `space2`, the constants at
+`b0,space3` and the colours' byte order are right. The look's pipelines were
+made, not drawn.
+
+Two things for S3 that this fixes or leaves:
+
+- `grab_b` (slot 3) is sampled with `grab_smp` (`s1`), as under Direct3D 11.
+  `render_sdlgpu.cpp` binds slots 1 and 3 with one sampler, so it is the
+  same sampler; the look's `tex1` is read with `lin` (`s0`) and both slots
+  are bound with one linear sampler too. A change to either binding there
+  is a change here.
+- The source check at start-up (`CheckShaderSource`) for Direct3D 12 needs
+  the HLSL strings, which are private to `render_d3d11.cpp` and
+  `satpixie.cpp`. Not written: it belongs with the laptop's table by format
+  (6a, its item 4).
+
+### 6b.3 The movies: GDI is not shown in a window that an SDL GPU swap chain has presented to
+
+A probe program (SDL built as in 6b.1; a 640 x 480 window, a GPU device, the
+window claimed) presents coloured frames, draws into the window with
+`StretchDIBits` as `fmv_play_win32.cpp` does, and after each step reads the
+composed desktop at the window's centre (`GetPixel` on the screen's DC) and
+the window's own DC:
+
+| Step | The screen shows | The window's DC holds |
+|---|---|---|
+| 30 blue presents | blue | black |
+| One GDI draw, red | **blue** | red |
+| 30 more GDI draws, 66 ms apart, no present between | **blue** | red |
+| 30 green presents | green | red |
+| One more GDI draw | **green** | red |
+| The window released from the device (`SDL_ReleaseWindowFromGPUDevice`), then a GDI draw | **the last present** | red |
+
+The same under Direct3D 12 and under Vulkan, 32-bit and 64-bit (five runs).
+`StretchDIBits` succeeds and the window's DC reads the movie's pixels back,
+but the desktop shows the swap chain's last picture: SDL's Direct3D 12 swap
+chain is a flip chain (`DXGI_SWAP_EFFECT_FLIP_DISCARD`,
+`SDL_gpu_d3d12.c:7017`), and once a flip chain has presented, the window's
+GDI surface is no longer what the compositor shows. Releasing the window
+from the device does not give it back.
+
+**Before the first present GDI is shown:** with the window claimed and
+nothing presented, the red draw is on the screen (one run, Direct3D 12).
+That is the opening's movies if the device is made and nothing is presented
+before them; it is not the ending's.
+
+**So Windows under `sdlgpu` takes `PresentMovie`,** as Linux does: a movie
+after the first present cannot be drawn with GDI. Taking it for every movie
+is one path in place of two. Direct3D 11's default swap chain is the copy
+kind (`BOF3X_SWAP` unset: `DXGI_SWAP_EFFECT_DISCARD`), which is why GDI
+works there; `BOF3X_SWAP=flip` was not tried against a movie.
+
+### 6b.4 Reference shots under Microsoft's Direct3D 11
+
+The 32-bit build at this section's commit, Direct3D 11 as Microsoft ships it
+(feature level 11_0, the copy swap chain), the exe host from a launcher copy
+with no ini. Each run: `tools/input_run.py RECIPE --lang en-US --no-front
+--env BOF3X_SCALE=2` on a game folder with slot 0 alone and the two-line
+`BOF3.CFG` of a state-hash run (windowed, renderer 1), the shots written by
+the game (`BOF3X_SHOT_DIR`), in a window on the desktop, not headless.
+Eighteen runs, every one exit 0. The shots are kept in
+`D:\bof3x-runs\sdlgpu-desk\ref\<run>` with each run's log; they are game
+pictures and are not in the repository. "Pixels" below is the first 16 hex
+digits of the sha256 over each shot's name and RGB bytes in name order
+(`cmp.py` beside them), so that S3 can tell the same pictures without the
+files.
+
+| Run | Switches beside the scale | Shots | Size | Pixels | Against its second run |
+|---|---|---|---|---|---|
+| `textureglitch_ab` | none | 36 | 640 x 480 | `57f6fcac0a6b241e` | 36 of 36 byte-equal |
+| `combat_ab` | none | 43 | 640 x 480 | `41cbc3ed4b998021` | 43 of 43 |
+| `dragonTransform_ab` | none | 73 | 640 x 480 | `31c292564b9be576` | 73 of 73 |
+| `worldMapAndAreaTransition_ab` | none | 35 | 640 x 480 | `984601b9c4e49286` | 35 of 35 |
+| `shop_ab` | none | 35 | 640 x 480 | `5ec05f926b2342cb` | 35 of 35 |
+| `combat_ab`, the shown picture | `BOF3X_SHOT_PICTURE=1` | 43 | 640 x 480 | `41cbc3ed4b998021` | one run: byte-equal to the target's shots above |
+| `combat_ab`, the look | `BOF3X_PRESENT=satpixie`, `BOF3X_SHOT_PICTURE=1`, `BOF3X_STATEHASH` | 43 | 640 x 480 | `fa62bb9a1792c728` and `1e65d2889f435bca` | 38 of 43; the other five differ on 1 or 2 pixels, by one step |
+| `combat_ab`, the look, no roll | the same and `BOF3X_SATPIXIE=scanroll=0` | 43 | 640 x 480 | `428b301403fdc763` | one run |
+| `textureglitch_ab`, 16:9 | `BOF3X_WIDE=1` | 36 | 852 x 480 | `5aff4f6ecdfea2f9` | one run |
+| `textureglitch_ab`, 21:9 | `BOF3X_WIDE=2` | 36 | 1120 x 480 | `6c66b3cf041a106b` | one run |
+| `textureglitch_ab`, 16:10 | `BOF3X_WIDE=3` | 36 | 768 x 480 | `52cbcef5b8b8e23d` | one run |
+| `textureglitch_ab`, frame hashes | `BOF3X_FRAMEHASH=1` | 36 | 640 x 480 | `57f6fcac0a6b241e` | byte-equal to the plain run; the log holds the frames' hashes for S3 |
+
+What they say before S3 uses them:
+
+- **The edited Direct3D 11 half runs on Windows.** It had not been compiled
+  there since the review's build at `e4b39630`; both widths now compile at
+  the head with this section's shader edit, and the 32-bit build draws the
+  ten plain runs the same bytes twice. The 64-bit build was compiled, not
+  run.
+- **`shop_ab`'s two runs are byte-equal here** (the jingle's shot `f02880`
+  differed from run to run on the laptop, 5.1). Two runs: not a claim that
+  it never differs.
+- **A wide picture on Windows is the wide target at scale 2** (852, 1120
+  and 768 x 480): a window on a desktop follows `BOF3X_SCALE`, where the
+  laptop's offscreen driver held the window at 640 and the scale at 1
+  (5.5).
+- **The look differs from run to run by one step on 1 or 2 pixels** of five
+  shots, under one backend on one card. S3's comparison of the look against
+  SDL GPU has that as its floor here. Not looked into.
+- **Not a proof run.** The owner was at the machine, so the runs were not
+  hands-off. The two look runs' state hashes differ from
+  tick 3 on the texture cache's and the display's pages
+  (`statehash.py diff`); that was not looked into, and the hash was set
+  there only so that every frame is drawn (5.4). Take the shots as
+  references and the hashes as nothing.
+- **These are this card's pictures.** S3 compares SDL GPU against Direct3D
+  11 on the same machine and build; a second machine makes its own.
+
 ## 7. Not verified
 
-- **Windows**: compiled once, 32-bit, at `e4b39630` (5.9): no error.
-  Nothing was run there, the 64-bit build was not made, and the edits after
-  that commit (5.9's, `render_d3d11.cpp` among them) are not compiled there
-  yet.
+- **Windows under `sdlgpu`**: nothing of the backend was run there. Both
+  widths compile and run under Direct3D 11 at the branch's head (6b), and
+  SDL's GPU API links into both; `render_sdlgpu.cpp` itself is not compiled
+  on Windows yet (the laptop's build switch, 6a).
+- **The look's Direct3D 12 shaders** were made into pipelines, not drawn
+  (6b.2). **A movie under `BOF3X_SWAP=flip`** was not tried (6b.3).
 - **A person's eye on a window.** The window tests of 5.6 ran on a headless
   Mutter and were read from the log, the shots and the compositor's
   screenshots. Not run at all: the laptop's panel, a drag of the window's
