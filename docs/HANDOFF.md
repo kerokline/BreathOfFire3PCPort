@@ -32,25 +32,26 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
 ## Pick up here
 
 00. **Next, 2026-11-16** (the order is the owner's; these are the candidates):
-   - **The SDL GPU render backend (IDEAS I63): stage S1 built on the laptop 2026-11-28, branch
+   - **The SDL GPU render backend (IDEAS I63): stages S1 and S2 done on the laptop, 2026-11-28 and 29, branch
      `feat/renderer-sdl-gpu`, not merged to `main`** ([`sdl-gpu-round.md`](sdl-gpu-round.md); scratch
-     `~/bof3x-runs/sdlgpu1128`). `BOF3X_RENDER_API=sdlgpu` runs the recorded frame through SDL3's GPU API (Vulkan,
-     Linux only); Direct3D 11 is still the default. The shots are byte-equal to Direct3D 11's on llvmpipe; on the
-     Radeon they differ by one step in the draw by texel, which is two draws there (no second-source factor).
-     **The owner, 2026-11-28: the branch stays unmerged until the Radeon fault is examined**; the one-step
-     difference is accepted, counted, and DXVK-native stays the Linux default until then.
-     **Examined the same evening (its section 5.3; scratch `~/bof3x-runs/radeon1128`):** the draw by texel's two
-     draws, one straight after the other in one pass, left 8 x 4 blocks on the Radeon that differed from run to run
-     (it needs the card's colour compression; SDL's defragmentation, its clean-up timing and a broken Vulkan rule
-     are each ruled out by a measure). The backend now makes that draw as one draw under SRCALPHA / INVSRCALPHA and
-     as two with a new pass between them otherwise: the Radeon's runs are byte-equal run to run, llvmpipe still
-     byte-equal to Direct3D 11's. Whether the driver or the card is at fault below that is not known. **The owner,
-     2026-11-28 (evening): the branch merges into `main` after S3, and the launcher's setting waits until then.**
-     Next is section 6's S2: the look against Direct3D 11's, the wide picture, a real
-     window, frame times. Windows is S3 and
-     nothing of the branch was compiled there: CI's Windows builds are the first. Found on the way and fixed:
-     D442, the quick menu's cells given to `Gfx_StoreImage` from a C runtime block (a stop at the title's load on
-     Linux when glibc maps the block above 4 GB).
+     `~/bof3x-runs/sdlgpu1128`, `radeon1128`, `s2_1128`). `BOF3X_RENDER_API=sdlgpu` runs the recorded frame through
+     SDL3's GPU API (Vulkan, Linux only); Direct3D 11 is still the default. **The owner, 2026-11-28 (evening): the
+     branch merges into `main` after S3, and the launcher's setting waits until then.**
+     **S1:** the shots are byte-equal to Direct3D 11's on llvmpipe; on the Radeon they differ by one step in the
+     draw by texel (accepted, counted). The Radeon's run-to-run fault is traced and avoided (its 5.3).
+     **S2 (its 5.4 to 5.8):** the SatPixie look is Direct3D 11's picture to one step on at most 210 pixels of a
+     shot, once the GLSL's remainder was made what FXC compiles `fmod` to (its 4.3: the look's grain is seeded by
+     it); the wide picture at three ratios, scale 1 to 3, the present's scaling, the movies (a whole multiple and a
+     fit) and the in-between picture are byte-equal on llvmpipe; both backends pass one window sequence (maximise,
+     borderless and back with the scale change, minimise, back) and vsync; a frame's draw step is under 2.2 ms on
+     the game thread under either. `BOF3X_SHOT_PICTURE=1` is now Direct3D 11's too.
+     **The window tests ran on a headless Mutter, not on the laptop's panel:** the laptop's session was locked, and
+     a window that never gets the focus leaves the game at frame 1 (`App_Active`). **Owed: the owner's eye on a
+     window of the laptop's own desktop under `BOF3X_RENDER_API=sdlgpu`** (a drag resize, F8, the 125 % scaling),
+     in `sdl-gpu-round.md` 5.6's "Not run".
+     **Next is S3, Windows:** SDL's GPU API in the Windows build, the renderer handed the SDL window, every
+     recipe's shots against Microsoft's Direct3D 11. Nothing of the branch was compiled on Windows: CI's Windows
+     builds are the first. Found on the way and fixed: D442 (S1).
    - **State by name (IDEAS I54): RUN on the laptop 2026-11-25, branch `sbn/round`, not merged to `main`, no PR**
      ([`state-by-name-round.md`](state-by-name-round.md) 4b; scratch `~/bof3x-runs/sbn1125`). A quicksave is format 2;
      a take at one of fifteen yield sites loads in another build; anything else another build refuses and offers as

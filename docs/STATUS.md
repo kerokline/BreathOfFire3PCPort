@@ -14,10 +14,13 @@ records through SDL3's GPU API - Vulkan on Linux today, with Direct3D 12 and Met
 `BOF3X_RENDER_API=sdlgpu`; Direct3D 11 stays the default and draws what it drew (its shaders untouched, the parts both
 share moved to `render_common`). Headless on the laptop: a recipe plays to its end, the shots are byte-equal to
 Direct3D 11's on Mesa's software driver, and on the Radeon they differ by one colour step where DIV-0160's draw by texel
-is made. The SatPixie look is drawn. On the Radeon two runs of one build differed on small blocks of pixels; traced the
+is made. **Stage S2, 2026-11-29:** the SatPixie look is Direct3D 11's picture to one step on at most 210 pixels of a
+shot; the wide picture, scales 1 to 3, the movies and the in-between picture are byte-equal on the software driver;
+both backends pass the same window tests on a headless Mutter (the laptop's session was locked) and hold 30 frames a
+second with a draw step under 2.2 ms. On the Radeon two runs of one build differed on small blocks of pixels; traced the
 same evening to that draw's two draws following each other in one pass on a compressed target, and the backend now
 makes it as one draw or with a pass between the two (its section 5.3; the runs are byte-equal since). The owner's word: the branch merges after
-stage S3 (Windows), and a launcher setting waits until then. **Open:** nothing was seen in a window; nothing was compiled on Windows; no launcher setting.
+stage S3 (Windows), and a launcher setting waits until then. **Open:** no person has seen it in a window (the owner's eye on the laptop's desktop is owed); nothing was compiled on Windows; no launcher setting.
 D442 was found and fixed on the way (a stop at the title's load on Linux, the quick menu's). The measurements, the
 stages and the owner's five calls: [`sdl-gpu-round.md`](sdl-gpu-round.md).
 

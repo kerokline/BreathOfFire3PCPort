@@ -39,6 +39,7 @@
 
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
@@ -119,8 +120,14 @@ layout(location = 0) in vec4 v_diffuse;
 layout(location = 1) in vec4 v_specular;
 layout(location = 2) in vec2 v_uv;
 layout(location = 0) out vec4 o_color;
-// HLSL's fmod: the remainder with the sign of x.
-vec2 Fmod(vec2 x, vec2 y) { return x - y * trunc(x / y); }
+// HLSL's fmod as FXC compiles it (DXVK's SPIR-V of the compiled shader, read
+// 2026-11-28): the quotient's fraction, with the quotient's sign, times y -
+// not x - y * trunc(x / y), which is exact where this one rounds.
+vec2 Fmod(vec2 x, vec2 y) {
+    vec2 q = x / y;
+    vec2 f = fract(abs(q));
+    return mix(-f, f, greaterThanEqual(q, -q)) * y;
+}
 // render_d3d11.cpp's SourceFactor, and its DestFactor for the factors that
 // are one number (flag 4096 is set for no other).
 float SourceFactor(uint e, vec4 s) {
@@ -301,8 +308,19 @@ layout(set = 3, binding = 0) uniform Params {
 };
 layout(location = 0) in vec2 v_uv;
 layout(location = 0) out vec4 o_color;
-// HLSL's fmod: the remainder with the sign of x.
-float Fmod(float x, float y) { return x - y * trunc(x / y); }
+// HLSL's fmod as FXC compiles it for a constant y (DXVK's SPIR-V of the
+// compiled shader, read 2026-11-28): x times the reciprocal, that product's
+// fraction with its sign, times y. It is not exact: for 934 of the first
+// 2,000 picture times, fmod(frame_count, 640.0) is not the whole number
+// (361.00003 for 361; 5.99998 for 646). The roll is made so that this does
+// not show; the grain's hash takes another value, and with an exact
+// remainder here the grain was another pattern than Direct3D 11's in those
+// pictures (docs/sdl-gpu-round.md 5.4).
+float Fmod(float x, float y) {
+    float q = x * (1.0 / y);
+    float f = fract(abs(q));
+    return (q >= -q ? f : -f) * y;
+}
 vec3 tsample(vec2 tc) {
     if (overscan_crop > 0.5) tc = tc * vec2(1.025, 0.92) + vec2(-0.0125, 0.04);
     vec3 s = pow(abs(texture(tex0, vec2(tc.x, 1.0 - tc.y)).rgb), vec3(2.2));
@@ -709,7 +727,7 @@ void Upload(U bytes, SDL_GPUTransferBuffer** buffer, U* offset, unsigned char** 
         if (g_upload_now != g_upload) SDL_ReleaseGPUTransferBuffer(g_device, g_upload_now);
         SDL_GPUTransferBufferCreateInfo info = {};
         info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
-        info.size = aligned > kUploadBytes ? aligned : kUploadBytes;
+        info.size = std::max(aligned, kUploadBytes);
         g_upload_now = Made(SDL_CreateGPUTransferBuffer(g_device, &info), "SDL_CreateGPUTransferBuffer");
         g_upload_size = info.size;
         g_upload_used = 0;
@@ -1250,12 +1268,15 @@ void SatpixieDraw(SDL_GPUTexture* window, SDL_GPUTexture* copy, const PictureRec
 }
 
 void Show(bool in_between) {
-    const double step = (in_between || g_last_in_between) ? 0.5 : 1.0;
-    g_last_in_between = in_between;
-    g_picture_time += step;
     U cw = 0, ch = 0;
     SDL_GPUTexture* window = WindowTexture(&cw, &ch);
     if (window) {
+        // The looks' clock goes on with a picture shown and not without one,
+        // as render_d3d11.cpp's Show returns before it when there is nothing
+        // to show.
+        const double step = (in_between || g_last_in_between) ? 0.5 : 1.0;
+        g_last_in_between = in_between;
+        g_picture_time += step;
         const PictureRect r = PresentRect(cw, ch, g_target_w, g_target_h, g_opt.snap);   // DIV-0042
         SDL_GPUTexture* copy = nullptr;
         if (g_shot_picture) {

@@ -115,6 +115,17 @@ GrabSlot g_grab_slots[fb_grab::kSlots];
 
 bool g_stp_view;                // BOF3X_STPVIEW, diagnostic: draw bit-15 texels magenta
 
+// BOF3X_SHOT_PICTURE, diagnostic (render_sdlgpu.cpp has the same): SaveFrame
+// writes the picture as the window shows it - the present's scaling and the
+// look included - and not the target. The present then draws into g_shown, a
+// texture of the client's size and the swap chain's format, and copies it to
+// the back buffer: one drawing, so the look's trail advances once, and the
+// back buffer of a DISCARD swap chain is not read after its present.
+bool g_shot_picture;
+ID3D11Texture2D* g_shown;
+ID3D11RenderTargetView* g_shown_rtv;
+U g_shown_w, g_shown_h;
+
 std::uint32_t g_main_thread;
 
 // --- helpers -------------------------------------------------------------------------
@@ -723,13 +734,45 @@ bool WindowBuffers(U* cw, U* ch) {
     return true;
 }
 
+// BOF3X_SHOT_PICTURE: the picture just drawn into g_shown, copied to the back
+// buffer for the present.
+void ShownToWindow() {
+    if (!g_shot_picture) return;
+    g_ctx->OMSetRenderTargets(0, nullptr, nullptr);
+    ID3D11Texture2D* back = nullptr;
+    Check(g_swap->GetBuffer(0, __uuidof(ID3D11Texture2D), reinterpret_cast<void**>(&back)), "GetBuffer (the picture shown)");
+    g_ctx->CopyResource(back, g_shown);
+    Release(back);
+}
+
 void Show(bool in_between) {
     U cw = 0, ch = 0;
     if (!WindowBuffers(&cw, &ch)) return;
     const PictureRect r = PresentRect(cw, ch, g_target_w, g_target_h, g_opt.snap);   // DIV-0042
+    ID3D11RenderTargetView* out = g_window_rtv;
+    if (g_shot_picture) {
+        if (!g_shown || g_shown_w != cw || g_shown_h != ch) {
+            Release(g_shown_rtv);
+            Release(g_shown);
+            D3D11_TEXTURE2D_DESC d = {};
+            d.Width = cw;
+            d.Height = ch;
+            d.MipLevels = 1;
+            d.ArraySize = 1;
+            d.Format = DXGI_FORMAT_B8G8R8A8_UNORM;   // the swap chain's (MakeDevice)
+            d.SampleDesc.Count = 1;
+            d.Usage = D3D11_USAGE_DEFAULT;
+            d.BindFlags = D3D11_BIND_RENDER_TARGET;
+            Check(g_device->CreateTexture2D(&d, nullptr, &g_shown), "CreateTexture2D (the picture shown)");
+            Check(g_device->CreateRenderTargetView(g_shown, nullptr, &g_shown_rtv), "CreateRenderTargetView (the picture shown)");
+            g_shown_w = cw;
+            g_shown_h = ch;
+        }
+        out = g_shown_rtv;
+    }
     const float black[4] = {0, 0, 0, 1};
-    g_ctx->ClearRenderTargetView(g_window_rtv, black);
-    g_ctx->OMSetRenderTargets(1, &g_window_rtv, nullptr);
+    g_ctx->ClearRenderTargetView(out, black);
+    g_ctx->OMSetRenderTargets(1, &out, nullptr);
     D3D11_VIEWPORT vp = {static_cast<float>(r.x), static_cast<float>(r.y), static_cast<float>(r.w), static_cast<float>(r.h), 0, 1};
     g_ctx->RSSetViewports(1, &vp);
     const float factor[4] = {0, 0, 0, 0};
@@ -738,7 +781,8 @@ void Show(bool in_between) {
     g_last_in_between = in_between;
     g_picture_time += step;
     if (g_look == Look::kSatpixie) {
-        SatpixieDraw(g_ctx, g_target_srv, g_window_rtv, vp, g_picture_time);
+        SatpixieDraw(g_ctx, g_target_srv, out, vp, g_picture_time);
+        ShownToWindow();
         const HRESULT hr = g_swap->Present(g_opt.vsync ? 1 : 0, 0);
         if (FAILED(hr) && hr != DXGI_STATUS_OCCLUDED) Check(hr, "Present");
         return;
@@ -753,6 +797,7 @@ void Show(bool in_between) {
     g_ctx->Draw(4, 0);
     ID3D11ShaderResourceView* none = nullptr;
     g_ctx->PSSetShaderResources(0, 1, &none);
+    ShownToWindow();
     const HRESULT hr = g_swap->Present(g_opt.vsync ? 1 : 0, 0);
     if (FAILED(hr) && hr != DXGI_STATUS_OCCLUDED) Check(hr, "Present");
 }
@@ -813,6 +858,8 @@ void MakeDevice(const Options& options) {
     UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
     if (bof3::os::GetEnv("BOF3X_D3D_DEBUG", nullptr, 0) > 0) flags |= D3D11_CREATE_DEVICE_DEBUG;
     g_stp_view = bof3::os::GetEnv("BOF3X_STPVIEW", nullptr, 0) > 0;   // diagnostic (DIV-0160's plane)
+    g_shot_picture = bof3::os::GetEnv("BOF3X_SHOT_PICTURE", nullptr, 0) > 0;
+    if (g_shot_picture) bof3::Log("render: BOF3X_SHOT_PICTURE: a saved frame is the picture the window shows, not the target");
     HRESULT hr = D3D11CreateDeviceAndSwapChain(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, flags, levels, 3,
                                                D3D11_SDK_VERSION, &sd, &g_swap, &g_device, &got, &g_ctx);
     if (FAILED(hr) && (flags & D3D11_CREATE_DEVICE_DEBUG)) {
@@ -1114,6 +1161,7 @@ bool SaveTexture(ID3D11Texture2D* texture, const std::filesystem::path& path) {
 bool SaveOnFiber(const wchar_t* path) {
     FpuGuard fpu;
     if (!g_target) return false;
+    if (g_shot_picture && g_shown) return SaveTexture(g_shown, std::filesystem::path(path));
     return SaveTexture(g_target, std::filesystem::path(path));
 }
 

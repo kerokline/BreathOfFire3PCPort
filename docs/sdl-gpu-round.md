@@ -1,12 +1,16 @@
 # The SDL GPU render backend: a round, begun (IDEAS I63)
 
-**Status: IN PROGRESS, 2026-11-28.** Stage S1 is built and measured on the
-Linux laptop (branch `feat/renderer-sdl-gpu`): a second GPU half behind the
-recorded frame, on SDL3's GPU API, chosen by `BOF3X_RENDER_API=sdlgpu`.
+**Status: IN PROGRESS, 2026-11-28.** Stages S1 and S2 are built and measured
+on the Linux laptop (branch `feat/renderer-sdl-gpu`): a second GPU half behind
+the recorded frame, on SDL3's GPU API, chosen by `BOF3X_RENDER_API=sdlgpu`.
 Direct3D 11 stays the default and is not changed in what it draws. Sections 2
 to 5 are measured or built; section 6 is a plan; section 7 lists what is not
-checked. Nothing here was built or run on Windows, and no frame of this
-backend has been seen in a window. **The branch is not merged, by the
+checked. Nothing here was built or run on Windows. **S2 (sections 5.4 to
+5.9, the night of 2026-11-28):** the SatPixie look, the wide picture, the
+scales, the movies and the in-between picture are the same as Direct3D 11's
+on llvmpipe, and both backends pass the same window tests - on a headless
+Mutter, since the laptop's own session was locked, so **no person has seen a
+frame of this backend in a window yet**. **The branch is not merged, by the
 owner's word (2026-11-28): not until the Radeon fault is examined.** **The
 fault is examined and the backend no longer shows it** (section 5.3, the
 evening of 2026-11-28): the two draws of the draw by texel, one straight
@@ -58,7 +62,7 @@ a frame and hands it over at the present.
 | The read-back | a staging texture, `Map` | a download transfer buffer, a fence waited for |
 | The movies (Linux) | a texture with mips made by `GenerateMips` | the same, `SDL_GenerateMipmapsForGPUTexture`; a shot draws once more into a texture, since a swap chain texture is not read back |
 | The shaders | HLSL in the file, DXBC in `shaders_compiled.h` (`tools/compile_shaders.py`) | GLSL 4.50 in the file, SPIR-V in `shaders_spirv.h` (`tools/compile_shaders_spirv.py`) |
-| The look (DIV-0043) | `satpixie.cpp`: four passes, a parameter block of 80 bytes | the same four passes and block (`satpixie_params.h`), the shaders in GLSL; drawn, not yet compared (section 5.4) |
+| The look (DIV-0043) | `satpixie.cpp`: four passes, a parameter block of 80 bytes | the same four passes and block (`satpixie_params.h`), the shaders in GLSL; the same picture but for one step on at most 210 pixels of a shot (section 5.4) |
 | `BOF3X_PIXEL_OFFSET` | compiled at start-up on Windows | **not built**: asking for it stops by name |
 
 ## 3. What was built (stage S1)
@@ -97,7 +101,10 @@ a frame and hands it over at the present.
   presents: render passes, draws, texture sends, and the draw by texel's
   single draws, runs and triangles. `BOF3X_SHOT_PICTURE=1` makes a saved
   frame the picture as the window shows it - the present's scaling and the
-  look included - where a saved frame is otherwise the target.
+  look included - where a saved frame is otherwise the target. Direct3D 11
+  has the same switch since S2 (its present then draws into a texture and
+  copies that to the back buffer; unset, its present is as it was: 15 shots
+  of the short recipe are the bytes of the day before).
 - **One more switch, a developer's:** `BOF3X_SDLGPU_TEXEL=single` (section
   4.1; `exact` is the default and any other word stops the game).
 - **`tools/quicksave_census.py`** has rows for the new files (not run: it
@@ -195,6 +202,26 @@ runs were made while the fault of 5.3 moved pixels from run to run, and the
 spellings were not tried again after it. The form kept is the one that is
 the same operations by reading.
 
+### 4.3 The remainder
+
+HLSL's `fmod` is not an exact remainder as FXC compiles it. DXVK's SPIR-V of
+the compiled shaders (`DXVK_SHADER_DUMP_PATH`, read with a small lister,
+`spv.py` beside the runs) has, for `fmod(x, y)`: the quotient - `x / y`, or
+`x` times the reciprocal where `y` is a constant - then the fraction of its
+absolute value, the quotient's sign put back, times `y`. For 934 of the first
+2,000 picture times `fmod(frame_count, 640.0)` is then not the whole number:
+763 a little over (361.00003 for 361) and 171 a little under (5.99998 for
+646), by the same arithmetic done in 32-bit floats outside the game. The
+GLSL had `x - y * trunc(x / y)`, which is exact.
+
+It showed in one place: the SatPixie look's grain (section 5.4), whose hash
+is seeded by that time. The look's rolling scan lines are made so that a time
+just under a whole number draws as the whole number does (`satpixie.cpp`,
+"the roll"), so nothing else of the look moved. Both GLSL remainders now do what the compiled HLSL
+does: the look's (a constant `y`) and the scene shader's (the cell inside a
+grab, DIV-0125; `x / y`). The scene's shots did not change by it: the five
+recipes of 5.1 are again 221 of 222 byte-equal to Direct3D 11's on llvmpipe.
+
 ## 5. Measured (2026-11-28, the Linux laptop)
 
 AMD Radeon Vega 8 (RADV) and llvmpipe 26.0.8 (Mesa's software Vulkan driver,
@@ -220,11 +247,17 @@ is "shots byte-equal of shots; the most pixels that differ in one shot of
 
 | Recipe | llvmpipe | Radeon | The Radeon's two runs |
 |---|---|---|---|
-| `textureglitch_ab` | **36 of 36** | 1 of 36; 1,244; 2 | byte-equal |
-| `combat_ab` | **43 of 43** | 3 of 43; 303; 0 | byte-equal |
-| `dragonTransform_ab` | **73 of 73** | 2 of 73; 275; 3 | byte-equal |
-| `worldMapAndAreaTransition_ab` | **35 of 35** | 2 of 35; 762; 7 | byte-equal |
-| `shop_ab` | 34 of 35; 80; 80 | 2 of 35; 543; 0 in the first run | byte-equal but `f02880` |
+| `textureglitch_ab` | **36 of 36** | 1 of 36; 3,172; 2 | byte-equal |
+| `combat_ab` | **43 of 43** | 3 of 43; 739; 0 | byte-equal |
+| `dragonTransform_ab` | **73 of 73** | 2 of 73; 713; 3 | byte-equal |
+| `worldMapAndAreaTransition_ab` | **35 of 35** | 2 of 35; 3,239; 7 | byte-equal |
+| `shop_ab` | 34 of 35; 80; 80 | 2 of 35; 2,030; 0 in the first run | byte-equal but `f02880` |
+
+(The Radeon column's middle numbers were counted again on 2026-11-29 from
+the kept runs, with the evening's own script and with S2's: the table had
+1,244, 303, 275, 762 and 543, which no pair of the kept runs gives. The
+other numbers stand. S2's build draws the same bytes on the Radeon as the
+evening's: `textureglitch_ab` 36 of 36, `shop_ab` 34 of 35.)
 
 `shop_ab`'s shot `f02880` is not the renderer: the text box holds one more
 or one fewer letter of "Good morning" from run to run. The route waits on a
@@ -265,9 +298,7 @@ on the Radeon (the lowest and the highest line):
 Before the evening's change every draw by texel was runs of two draws under
 the cautious overlap test: `textureglitch_ab`'s field made 570 to 1,140
 draws a present in 280 to 560 runs. Each run now costs a render pass, and
-most draws by texel are one draw. No frame time was measured; the recipes
-ran in the same wall time as under Direct3D 11, which says only that the
-game's own pacing was kept.
+most draws by texel are one draw. The frame's time is in section 5.7.
 
 ### 5.3 Traced: on the Radeon, two runs differed
 
@@ -343,15 +374,178 @@ for. Seven runs of `textureglitch_ab`'s frames with the same bytes, where
 about half differed before, is the evidence; it is not a proof for every
 scene.
 
-### 5.4 The SatPixie look
+### 5.4 The SatPixie look, against Direct3D 11's
 
-`combat_ab` under `sdlgpu` with `BOF3X_PRESENT=satpixie` and
-`BOF3X_SHOT_PICTURE=1`: exit 0, 43 shots of the picture as shown. Looked at
-(one shot beside Direct3D 11's plain one): the scan lines, the vignette and
-the trail behind a moving sprite are there, and the log has the look's line
-with the preset's defaults. **Not compared with Direct3D 11's look**: a shot
-there is the target before the look, and `BOF3X_SHOT_PICTURE` is this
-backend's alone. That comparison is S2's.
+**The look is the same picture.** `combat_ab` with `BOF3X_PRESENT=satpixie`,
+`BOF3X_SHOT_PICTURE=1` under both backends (43 shots of the picture as
+shown, 640 x 480), and `BOF3X_STATEHASH` set, which makes every frame drawn
+(below). The build is the one with section 4.3's remainder:
+
+| Compared | Result |
+|---|---|
+| Direct3D 11, two runs, llvmpipe | 43 of 43 byte-equal |
+| Direct3D 11 against SDL GPU, llvmpipe | 2 of 43 byte-equal; at most 210 pixels of 307,200 differ in a shot, each by one step; 3,932 in the 43 |
+| Direct3D 11 against SDL GPU, the Radeon | at most 753 pixels in a shot; the largest step 2; 158 pixels over one step in the 43 |
+| SDL GPU, two runs, the Radeon (before 4.3) | 43 of 43 byte-equal |
+| The look in a maximised window of the headless Mutter (5.6), the picture fitted into 1366 x 699 from a target at scale 3, llvmpipe | 15 shots; at most 565 pixels of 954,834 in a shot, each by one step |
+
+The pixels left are a rounding of the look's arithmetic: the compiled HLSL
+has fused multiply-adds (FXC's `mad`, which DXVK emits as `Fma`) where the
+GLSL multiplies and then adds. They were not made equal one by one.
+
+**Two things had to be right before the numbers said so:**
+
+1. **A late frame is not drawn, and the look's clock counts pictures.** Two
+   runs of one backend at different loads then stand at different clock
+   values on the same shot: the scan lines' phase and the trail behind a
+   moving sprite differ (the first pair of runs: nearly every pixel, up to
+   85 steps at a sprite). A state-hashed run draws every frame
+   (`statehash.h`, D420), so the comparison runs set `BOF3X_STATEHASH`.
+   This is true of Direct3D 11 alone too, and is not a fault: the look's
+   clock is a clock of pictures.
+2. **The grain.** With every frame drawn, 29 of the 43 shots still differed
+   on most of their pixels, by up to 4 steps, in bands with no shape of the
+   picture's: the grain
+   (0.015 of full scale: 3.8 steps). With the look's roll off
+   (`BOF3X_SATPIXIE=scanroll=0`, which also holds the grain's time at 0) all
+   43 agreed to one step on at most 182 pixels. The cause was section 4.3's
+   remainder: the grain's hash is seeded by `fmod(frame_count, 640.0)`,
+   which under Direct3D 11 is not a whole number for about half the
+   picture times. Two guesses made before DXVK's dump was read down to the
+   remainder - the seed's product marked `precise`, then the seeds and the
+   dot product written as fused multiply-adds - changed 24 pixels and none.
+
+### 5.5 The wide picture, the scales, the movies, the in-between
+
+All on llvmpipe, Direct3D 11 against SDL GPU, shots of the target unless
+said. Headless, the window is 640 wide and the scale follows it (2 at 4:3, 1
+in a wide picture: `BOF3X_SCALE` does not size the offscreen driver's
+window), so the larger targets were run in a window of the headless Mutter
+(5.6).
+
+| What | Runs | Result |
+|---|---|---|
+| The wide picture (DIV-0041): 16:9, 21:9, 16:10 at scale 1 (426, 560, 384 x 240) | `textureglitch_ab`, headless | 36 of 36 byte-equal at each |
+| 21:9 at scale 2 (1120 x 480) | the short recipe, in a window | 15 of 15 |
+| 16:9 at scale 2 (852 x 480; the window asked for at scale 3 did not fit the 1366 x 768 screen) | the same | 15 of 15 |
+| Scale 3 at 4:3 (960 x 720) | the same | 15 of 15 |
+| The scale changed in a run (DIV-0042): 2 to 3 to 2 by F8, borderless and back (5.6) | `textureglitch_ab`, the Radeon | both backends remake the target at the same two lines of the log and play on |
+| The present's scaling: the picture fitted into a maximised client (1366 x 699), `BOF3X_SHOT_PICTURE`, linear, then point | the short recipe, in a window | 15 of 15 byte-equal with each filter |
+| The shown picture at 1:1 | `combat_ab`, headless, `BOF3X_SHOT_PICTURE` | 43 of 43 |
+| The movies (`BOF3X_FMV_SHOT_DIR`: each frame drawn, the whole client): a whole multiple, 640 x 480 in 640 x 480 | three runs of each backend | 110, 110 and 109 frames, all byte-equal |
+| The movies in a borderless window, 1366 x 768: at 640 x 480 in the middle (whole multiples) | one run of each | 110 of 110 |
+| The movies as a fit, 1024 x 768 (`BOF3X_SNAP=0`): every mip level, drawn linear | one run of each | 108 of 108 |
+| The in-between picture (DIV-0230, `BOF3X_INTERP=1`, `BOF3X_INTERP_DUMP`), at `BOF3X_FRAME_MS=100` so that no pass is late | the short recipe, headless | 165 in-betweens and 182 frames, 347 of 347 byte-equal; the 15 shots too |
+
+The in-between at the game's own pace on llvmpipe: the 70 in-betweens that
+both runs dumped are byte-equal; 14 of 105 dumped frames differ, each a
+frame after a late pass, where the two runs were late on different passes
+(161 and 97 of them). That is the load, not the backend: the slowed pair
+above has neither.
+
+### 5.6 A window
+
+**The laptop's own desktop could not be used.** Its session was locked
+(`loginctl`: `LockedHint=yes`). A window opened there is made and gets no
+focus, and the game's loop does not start a frame until the window was
+active once (`App_Active`, Capcom's): both backends stood at frame 1 until
+stopped. No backend's fault, and a locked session is not a case a player
+meets.
+
+**The stand-in: a headless Mutter.** `gnome-shell --headless --wayland
+--virtual-monitor 1366x768@60` on a D-Bus session of its own and its own
+socket (`wayland-s2`) is the laptop's compositor (GNOME Shell 50.1) with no
+screen: a real Wayland swap chain (Mesa's, with `wp_fifo_v1` and
+`wp_commit_timing_v1`), SDL's Wayland driver, libdecor's title bar. A
+virtual keyboard through `org.gnome.Mutter.RemoteDesktop` gives the seat a
+keyboard - without one no window gets the focus - leaves the shell's
+start-up overview (Esc), and presses the keys of the tests; Shift+Print
+makes the compositor's own screenshot. The scripts are beside the runs
+(`shell.sh`, `keys.py`, `wtest.sh`). What it is not: the laptop's panel, its
+125 % scaling, a person's eye.
+
+**The same sequence under each backend** (`textureglitch_ab`, 36 shots with
+`BOF3X_SHOT_PICTURE`, the Radeon; the keys by wall time, so the two runs
+change size on different frames):
+
+| Step | Keys | Seen, both backends |
+|---|---|---|
+| The window | - | 640 x 480 with a title bar, the game's picture in it (the compositor's screenshot) |
+| Maximised | Super+Up | the client 1366 x 699; the target stays at scale 2 and is drawn 1:1 in the middle (whole multiples) |
+| Back | Super+Down | 640 x 480 |
+| Borderless | F8 | 1366 x 768; `DIV-0042 target 960 x 720 at scale 3`, drawn in the middle |
+| Windowed | F8 | 640 x 480; `target 640 x 480 at scale 2` |
+| Minimised | Super+H | the compositor's screenshot has no window; the game goes on at 30 frames a second, each shot written on time |
+| Back | Alt+Tab | the screenshot has the window again, with the picture of that moment |
+
+Exit 0 and all 36 shots under both. Where the two runs' shots are of one
+size they differ as 5.1's Radeon runs do (at most 4,057 pixels of a shot;
+two pixels over one step in all).
+
+**Vsync** (`BOF3X_VSYNC=1`, in the window): SDL GPU logs `present mode
+vsync`, Direct3D 11 presents with interval 1; both draw 30 frames in every
+second of the run. Without it SDL GPU takes `mailbox` here (the Wayland
+window offers no `immediate`).
+
+**Not run:** a resize by dragging an edge (the keys' resizes are the
+compositor's own, with the same configure events); a display at 125 %; two
+monitors; the focus lost to another window; the laptop's panel.
+
+### 5.7 Frame times
+
+The Radeon, nothing else running, `BOF3X_FPS_LOG=1`: for each second, the
+game thread's time in the draw step of a frame - the present of the frame
+before (the whole of the backend's work on that thread) and the recording of
+the next. `textureglitch_ab` (72 seconds of field and cutscene) unless said.
+
+| Run | Direct3D 11: median, highest second | SDL GPU: median, highest second |
+|---|---|---|
+| Headless, two runs of each | 0.47 and 0.48 ms; 0.85 ms | 0.86 and 0.86 ms; 1.44 ms |
+| In the window (5.6), no vsync | 0.50 ms; 0.82 ms | 0.95 ms; 1.55 ms |
+| In the window, vsync | 1.58 ms; one second of 13 frames (below) | 0.98 ms; 1.64 ms |
+| In the window, the SatPixie look | 0.51 ms; 0.84 ms | 1.01 ms; 1.54 ms |
+| In the window at scale 3 (960 x 720) | 0.49 ms; 0.80 ms | 0.95 ms; 1.68 ms |
+| `shop_ab`, headless (105 s) | 0.82 ms; 1.23 ms | 1.17 ms; 2.17 ms |
+
+**Both hold the game's 30 frames a second in every second** but two: one
+second of `shop_ab`, the same second under each backend, in which the loop
+itself ran 5 frames (not the draw: 0.68 and 0.93 ms a frame there), and one
+under Direct3D 11 with vsync.
+
+**What the numbers are and are not.** A frame is 33.3 ms; the draw step is
+under 2.2 ms in the worst second of either backend. SDL GPU's number is
+about twice Direct3D 11's, and that is not a like-for-like cost: DXVK hands
+its Vulkan work to a thread of its own, and the number is the game thread's
+alone. The CPU time of a whole run, every thread and the harness with
+it, is 81.9 s under Direct3D 11 and 79.8 s under SDL GPU for 86.7 s of wall
+time (`/usr/bin/time`, one headless run of each); most of it is the game's
+own wait, which spins, so it says only that neither backend adds time that
+shows there. The GPU's load (`gpu_busy_percent`, read each second) has
+means of 5 to 18 % under both, with no order between them; the process's
+memory is 97 MB (SDL GPU) against 111 MB headless and 133 MB against 147 MB
+in the window. So call 5 of section 6 has its measure: the passes of the
+draw by texel do not show in a frame's time on this laptop.
+
+**One stall, Direct3D 11's.** With vsync in the window, one second of the
+Direct3D 11 run drew 13 frames, 415 ms each in the draw step: about five
+seconds in presents. The same run earlier in the night (with another run
+beside it) had none, and neither SDL GPU run with vsync had one. Not looked
+into: it is DXVK's present on the headless Mutter, not this backend.
+
+### 5.8 The state hash
+
+The ten routes of [`state-hash.md`](state-hash.md) 6, `orig6`'s settings
+(`--only-slot0`, `BOF3X_SCALE=2`, the 179-range skip list), the branch's ELF
+under each backend, headless on the Radeon:
+
+| Compared | Result |
+|---|---|
+| Direct3D 11 against SDL GPU, nine routes (`combat`, `caughFish`, `cutsceneAndNue`, `dragonTransform`, `field_menu`, `masterAndManillo`, `menu_screens`, `whelpBoss`, `worldMapAndAreaTransition`) | identical on every tick: 42,151 ticks |
+| SDL GPU against the laptop's reference pair of 2026-11-23 (`main`'s ELF, Direct3D 11), the same nine | identical on every tick where the tool compares (the three ranges added to the list since are left out by it) |
+| `shop`, either way | 9 pages over ticks 2,713 to 2,756 of 3,137: the pages and the ticks on which the two references differ from each other (their ticks 2,712 to 2,755) - the route's wait on a jingle, the known exception |
+
+So the backend writes no game memory that the hash reads, the rescale
+hook's words among them (`D3d_ScaleX`, `D3d_ScaleY`: the same under both).
 
 ## 6. The stages, and the owner's calls
 
@@ -359,12 +553,13 @@ backend's alone. That comparison is S2's.
 |---|---|---|
 | S0 | The interface written down; SDL's GPU API read against it | done (section 2) |
 | S1 | The backend on Linux behind `BOF3X_RENDER_API`: scene, grabs, draw by texel, present, look, read-back, movies | built and measured (sections 3 to 5); 5.3 traced and avoided 2026-11-28 |
-| S2 | What S1 did not run: the look against Direct3D 11's (a shown-picture shot there too), the wide picture and the scale change, the in-between frame, the movies' picture and shot, a window on the laptop's desktop (Wayland: resize, the window modes, vsync, a minimised window), frame times, the ten state-hash routes | not started |
+| S2 | What S1 did not run: the look against Direct3D 11's (a shown-picture shot there too), the wide picture and the scale change, the in-between frame, the movies' picture and shot, a window (Wayland: resize, the window modes, vsync, a minimised window), frame times, the ten state-hash routes | measured 2026-11-28 and 29 (sections 5.4 to 5.8), the window on a headless Mutter; **owed: the owner's eye on a window of the laptop's own desktop** |
 | S3 | Windows: SDL's GPU API in the Windows build (Vulkan first; Direct3D 12 needs the shaders as DXIL, from the SPIR-V by SDL_shadercross or from a second source), the renderer handed the SDL window and not the HWND (`game_window_win32.cpp` hands `g_hwnd`), every recipe's shots against Microsoft's Direct3D 11 | not started |
 | S4 | A setting in the launcher, its ledger entry, and which backend is the default where | the owner's calls |
 | S5 | The systems that need it: ARM64 Linux (the Pi), Android, macOS (the shaders as MSL; `FpuGuard` is x87 and needs its ARM form) | I73, I75 |
 
-**The owner's calls** (none blocks S2; 1, 2 and 3 answered 2026-11-28):
+**The owner's calls** (1, 2 and 3 answered 2026-11-28; after S2, call 2 is
+open again and call 5 has its measure):
 
 1. **A player's setting, and its name.** `vulkan-toggle-round.md` proposed a
    "Graphics API" box with "Direct3D 11" and "Vulkan", by DXVK on Windows.
@@ -385,7 +580,8 @@ backend's alone. That comparison is S2's.
    is traced, S2 is done and every route's shots are compared; then the
    owner's play decides. **Answered 2026-11-28: agreed** - DXVK-native stays
    the Linux default until the Radeon fault is traced. (Traced the same
-   evening, section 5.3; the call is open again, with S2 still to do.)
+   evening, section 5.3. S2 is done, 5.4 to 5.8: the call is the owner's
+   again, and wants the owner's play in a window first.)
 3. **The one-step difference of 5.1.** It exists only against a dual-source
    blend on real hardware. Proposed: accept it, counted, as the toggle
    round's gate did for `linear` ("counted, not waved through").
@@ -402,6 +598,9 @@ backend's alone. That comparison is S2's.
    llvmpipe (3 shots of 36 in the one recipe run with it). Proposed: keep
    the exact form as the default; look again only if a frame time measure
    (S2) says the passes matter.
+   **Measured in S2 (5.7):** the draw step is under 2.2 ms of a 33.3 ms
+   frame in its worst second, passes and all. Proposed: the exact form
+   stays, and `single` stays a developer's switch.
 6. **A report to Mesa** of 5.3's fault. It needs a small program that shows
    it outside the game, which is not written. Proposed: not now; the backend
    no longer depends on it.
@@ -410,22 +609,29 @@ backend's alone. That comparison is S2's.
 
 - **Windows**: nothing was compiled or run there. `render_backend.cpp`,
   `render_common.cpp`, the edited `render_d3d11.cpp` and `satpixie.cpp` are
-  in the Windows list; CI's Windows builds are their first compile.
+  in the Windows list; CI's Windows builds are their first compile. S2's
+  edit of `render_d3d11.cpp` (`BOF3X_SHOT_PICTURE`) is in that list too.
 - **The 32-bit build** takes the same files; not built here.
-- **A real window.** Every run was headless on SDL's offscreen driver:
-  resize, the window modes, vsync, focus loss and a minimised window are
-  S2's.
-- **The wide picture (DIV-0041), a scale other than 2, the in-between frame
-  (DIV-0230)**: the code is there and was not run.
-- **The movies' picture**: drawn in every run (the logo movies); its shot
-  (`MoviePicture::shot`) was not compared with Direct3D 11's.
+- **A person's eye on a window.** The window tests of 5.6 ran on a headless
+  Mutter and were read from the log, the shots and the compositor's
+  screenshots. Not run at all: the laptop's panel, a drag of the window's
+  edge, a display at 125 %, two monitors, the focus lost to another window,
+  tearing or its absence.
+- **The look's last pixels** (5.4): one step on at most 210 pixels of a shot
+  on llvmpipe, from fused multiply-adds in the compiled HLSL. Not made
+  equal.
+- **The look's knobs** other than the preset's defaults and `scanroll=0`:
+  ghosting, the shadow mask, the overscan crop, the wiggle and the blurs
+  were not run under either backend in S2.
 - **The grabs (DIV-0125), a second grab of one page, lines and points by
-  texel**: whether a recipe run here reaches them was not checked.
-- **Frame times, start-up time, memory.**
+  texel**: whether a recipe run here reaches them was not checked. The
+  scene shader's remainder (4.3) is in a grab's path alone, so its change is
+  proven only as far as the recipes reach one.
+- **Scale 4 and above**: the headless Mutter's screen is 1366 x 768.
+- **Start-up time.** Memory is one number a run (5.7), not a study.
 - **The slow checks** (`linux_tree.py --check`, `fnptr_census.py --check`)
   were left to CI, as this machine's notes say.
-- **The state hash**: the renderer writes no game memory but through the
-  rescale hook; the ten routes were not run against their references under
-  `sdlgpu`.
 - **Other callers like D442's**: places that hand a C runtime block to a
   function of the game's that takes a 32-bit address were not searched for.
+- **Direct3D 11's stalled second with vsync** (5.7): seen once, not
+  repeated, not looked into.
