@@ -570,28 +570,24 @@ std::uint32_t g_faerie_sides[kFaerieSides];
 unsigned g_faerie_sides_n;
 Box g_faerie_reach;                          // their union box
 
-// Rei at Bunyan's table (known-defects D437 and DIV-0246, the owner's request
-// of 2026-11-25): in area 8, upstairs in Bunyan's house, Rei stands behind the
+// Rei at Bunyan's table (known-defects D437, the owner's report of
+// 2026-11-25): in area 8, upstairs in Bunyan's house, Rei stands behind the
 // table's near corner, cell (79, 29), and Capcom's order draws the table's
 // tops over his tail from the first frame to the last - the top of cell
 // (80, 28) in his own layer's second list, the top of cell (80, 29) a
 // draw-table item of the next layer. He is known by what he is: a field
 // object (Sprite_Objects) of area 8 running the area's movement script
 // kSwipeScript on that cell.
-//   - D437: DIV-0071 moved him one layer later, past the back cell's top,
-//     which his body box does not reach and his tail does - the tail over
-//     the back cell and under the near one. There he stays in his own layer:
-//     Capcom's order, the table over the tail.
-//   - DIV-0246: while he is turned away from his talking pose (facing 5) -
-//     standing (animation == facing) at facing 6, 7 or 0, the turn that
-//     swings the tail round at the plate, and the turn back - he is drawn
-//     after both tops: one layer later, last of that layer's sprites and
-//     table items. The table's faces, that layer's second list, still cover
-//     his legs.
+// DIV-0071 moved him one layer later, past the back cell's top, which his
+// body box does not reach and his tail does - the tail over the back cell and
+// under the near one. There he stays in his own layer for the whole scene:
+// Capcom's order, the table over his legs and his tail, as the PlayStation
+// draws it through the swing at the plate too (docs/layering-opaque-box.md
+// section 8). DIV-0246, which drew him over the table's tops while he was
+// turned away, was withdrawn on 2026-11-30 (the owner's call).
 constexpr unsigned kSwipeArea = 8;
 constexpr unsigned kSwipeScript = 3;
 constexpr int kSwipeCellX = 79, kSwipeCellZ = 29;
-const unsigned char* g_swipe;   // the sprite drawn over the table this pass, or null
 
 bool ReiAtTable(const unsigned char* sprite, int cell_x, int cell_z) {
     if (Game_AreaNumber != kSwipeArea || cell_x != kSwipeCellX || cell_z != kSwipeCellZ) return false;
@@ -619,11 +615,6 @@ bool PlateOnTable(const unsigned char* sprite, int feet, int cell_x, int cell_z)
     const unsigned char* const objects = reinterpret_cast<const unsigned char*>(::bof3::Img(Sprite_Objects_addr));
     if (sprite < objects || sprite >= objects + 30u * 0xA4u || (sprite - objects) % 0xA4u != 0) return false;
     return sprite[0x83] == kPlateScript && feet == kPlateFeet && !(sprite[0x24] & 0x40);
-}
-
-bool TailSwipe(const unsigned char* sprite) {
-    const unsigned facing = sprite[8];
-    return sprite[0x4B] == facing && (facing == 6 || facing == 7 || facing == 0);
 }
 
 // Each primitive of one of a layer's lists, as ListClear walks it.
@@ -661,17 +652,13 @@ unsigned LayerFor(unsigned index, unsigned layer) {
                       cell_x, cell_z, feet, Get<std::uint32_t>(sprite + 0x34), Get<std::uint32_t>(sprite + 0x38));
         return layer;
     }
-    // Rei at Bunyan's table (ReiAtTable): in his own layer, with no test; or,
-    // through the swipe, one layer later, where Defer gives him the last key.
+    // Rei at Bunyan's table (ReiAtTable): in his own layer, with no test.
     if (ReiAtTable(sprite, cell_x, cell_z)) {
-        const bool swipe = g_swipe == nullptr && layer + 1 < 0x37 && TailSwipe(sprite);
-        if (swipe) g_swipe = sprite;
         if (g_log)
-            bof3::Log("%s    frame %u: Rei %08X (area %u, script %u, cell %d,%d), facing %u: layer %u %s",
-                      swipe ? "DIV-0246" : "D437 fix", static_cast<unsigned>(Frame_Counter), Address(sprite), kSwipeArea,
-                      kSwipeScript, cell_x, cell_z, static_cast<unsigned>(sprite[8]), layer,
-                      swipe ? "drawn last in the next layer, over the table's tops" : "kept, under the table's tops");
-        return swipe ? layer + 1 : layer;
+            bof3::Log("D437 fix    frame %u: Rei %08X (area %u, script %u, cell %d,%d), facing %u: layer %u kept, under the table's tops",
+                      static_cast<unsigned>(Frame_Counter), Address(sprite), kSwipeArea, kSwipeScript, cell_x, cell_z,
+                      static_cast<unsigned>(sprite[8]), layer);
+        return layer;
     }
     // The plate on the table (PlateOnTable): two layers later, with no test.
     if (g_plate == nullptr && layer + 2 < 0x37 && PlateOnTable(sprite, feet, cell_x, cell_z)) {
@@ -914,7 +901,6 @@ bool Defer() {
     if (Gfx_UploadQueueCount != 0) Gfx_FlushUploadQueue();
     g_clip_n[Gfx_BufferIndex & 1u] = 0;   // this buffer's copies of the pass before last
     g_faerie = nullptr;
-    g_swipe = nullptr;
     g_plate = nullptr;
     g_faerie_sides_n = 0;
     // A new generation of record runs: the pass about to draw fills it.
@@ -961,7 +947,7 @@ bool Defer() {
         for (unsigned i = 0; i < count; ++i) {
             const unsigned char* const a = Sprite_DrawList[i];
             const unsigned from = Get<std::uint16_t>(a + 0x32) >> 8;
-            if (layers[i] == from || a == g_swipe || a == g_plate || (a[0x24] & 0x40)) continue;
+            if (layers[i] == from || a == g_plate || (a[0x24] & 0x40)) continue;
             const Box box_a = Reach(a, BoxRound(a, kBodyHalfWidth, kBodyAbove, kBodyBelow));
             for (unsigned j = 0; j < count; ++j) {
                 const unsigned char* const b = Sprite_DrawList[j];
@@ -1032,8 +1018,7 @@ bool Defer() {
         const std::uint16_t key = Get<std::uint16_t>(sprite + 0x32);
         if (layers[i] == static_cast<unsigned>(key >> 8)) continue;
         g_moved[g_moved_n++] = {sprite, key};
-        // Rei's swipe (TailSwipe): the layer's last key, after its table items.
-        const auto later = static_cast<std::uint16_t>(layers[i] << 8 | (sprite == g_swipe ? 0xFFu : key & 0xFFu));
+        const auto later = static_cast<std::uint16_t>(layers[i] << 8 | (key & 0xFFu));
         std::memcpy(sprite + 0x32, &later, 2);
     }
     return g_moved_n != 0;
@@ -1045,7 +1030,6 @@ void Restore() {
     g_feet_n = 0;
     g_faerie = nullptr;
     g_faerie_sides_n = 0;
-    g_swipe = nullptr;
     g_plate = nullptr;
 }
 

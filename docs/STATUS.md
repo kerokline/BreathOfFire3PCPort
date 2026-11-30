@@ -12,7 +12,7 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 Ryu on the Yraall road (D436) and Rei's tail half over Bunyan's table (D437) were DIV-0071's rule moving a sprite past
 something Capcom's order draws over it: fixed by its amendment (the first for every pair of sprites in one layer, the
 second for Rei at that table only - its general form cut feet elsewhere and was withdrawn). Rei's tail over the table during his swipe is new, the
-owner's request (DIV-0246), and so is the plate on that table drawn whole (DIV-0247). **The hosted suite
+owner's request (DIV-0246; withdrawn 2026-11-30 on branch `fix/layering-opaque-box`, the PlayStation's picture kept), and so is the plate on that table drawn whole (DIV-0247). **The hosted suite
 `BOF3X_SHADOW='*'` stops in the sound group on `main`** (D438, `SndBuf_Play`, found by this work, not traced). Area 23's sunset sky staying blue in a wide picture was D284, on record since 2026-10-13 and
 never right at 16:9 or 21:9: the grown ring's rim cells turned the area's backdrop on over the sunset's own sky; fixed by
 DIV-0041's amendment. [`scene-touchups-1125.md`](scene-touchups-1125.md) has the measurements and what was not run.

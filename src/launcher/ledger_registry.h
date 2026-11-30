@@ -71,7 +71,7 @@ struct Entry {
     std::uint8_t languages;        // kLang* bits, or kLangAny
 };
 
-inline constexpr std::size_t kSwitchCount = 242;
+inline constexpr std::size_t kSwitchCount = 241;
 inline constexpr Switch kSwitches[kSwitchCount] = {
     {SwitchForm::Name, "Save_WriteFile", 0, 14},   // DIV-0002
     {SwitchForm::Name, "File_OpenWrite", 0, 14},   // DIV-0003
@@ -310,7 +310,6 @@ inline constexpr Switch kSwitches[kSwitchCount] = {
     {SwitchForm::Ini, "ini:cheat.faerie=1", 4, 12},   // DIV-0243
     {SwitchForm::Name, "ExamineAlwaysLearns", 0, 19},   // DIV-0244
     {SwitchForm::Name, "FasterFaerieVillage", 0, 19},   // DIV-0245
-    {SwitchForm::Env, "env:BOF3X_LAYERING=0", 4, 14},   // DIV-0246
     {SwitchForm::Env, "env:BOF3X_LAYERING=0", 4, 14},   // DIV-0247
     {SwitchForm::Name, "SaveCameFrom", 0, 12},   // DIV-0248
     {SwitchForm::Ini, "ini:opt=", 4, 3},   // DIV-0249
@@ -810,15 +809,15 @@ inline constexpr Entry kEntries[kEntryCount] = {
     {245, "A mod can run the faerie village at five times its speed",
      Tier::Extension, State::Active, 0, 236, 1, false, Player::Yes, 0, kLangAny},
     {246, "Rei's tail is drawn over Bunyan's table while he swings it at the plate",
-     Tier::Intent, State::Active, 0, 237, 1, true, Player::Yes, 0, kLangAny},
+     Tier::Intent, State::Withdrawn, 0, 237, 0, false, Player::Never, 0, kLangAny},
     {247, "The plate on Bunyan's table is drawn whole, over the table's faces",
-     Tier::Intent, State::Active, 0, 238, 1, true, Player::Yes, 0, kLangAny},
+     Tier::Intent, State::Active, 0, 237, 1, true, Player::Yes, 0, kLangAny},
     {248, "A save keeps where the party came from: an edge leads back after a load",
-     Tier::Sensible, State::Active, 0, 239, 1, true, Player::Yes, 0, kLangAny},
+     Tier::Sensible, State::Active, 0, 238, 1, true, Player::Yes, 0, kLangAny},
     {249, "The PSP's graphics draw the PSP's demo badge, whole: its page, its palette, its frame",
-     Tier::Sensible, State::Active, 0, 240, 1, false, Player::Yes, kTowardPsp, kLangAny},
+     Tier::Sensible, State::Active, 0, 239, 1, false, Player::Yes, kTowardPsp, kLangAny},
     {250, "A sequenced song starts after the last song's notes and echo have run out, unheard",
-     Tier::Sensible, State::Active, 0, 241, 1, true, Player::Yes, kTowardPsx | kTowardPsp, kLangAny},
+     Tier::Sensible, State::Active, 0, 240, 1, true, Player::Yes, kTowardPsx | kTowardPsp, kLangAny},
 };
 
 // The switches of one entry.

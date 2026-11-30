@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 250 entries, DIV-0001..0250, DIV-0037 and DIV-0067 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 250 entries, DIV-0001..0250, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -6201,7 +6201,8 @@ designed in rather than bolted on.
   edge twice: an outline one pixel wide, at most 19 of 255 darker, none
   under `BOF3X_FILTER=point` (section 4; the owner, 2026-11-29: the same to
   the eye). A quick-save carries no cells: one pass on the body box after a
-  quick-load. `ReiAtTable` is kept. The full self-tests: 922 lines, 0
+  quick-load. `ReiAtTable` is kept, and since 2026-11-30 it holds him
+  through the swing at the plate too (DIV-0246 withdrawn). The full self-tests: 922 lines, 0
   mismatches. The state hash, ten routes: with `BOF3X_LAYERING=0` the
   branch equals `main`'s side; with the rule on, the VRAM shadow, the
   unpack scratch, the upload queue and the packet pool differ from `main`
@@ -19116,20 +19117,32 @@ designed in rather than bolted on.
 - **Rationale:** the scene is a tail knocking a plate off a table; drawn
   behind the table the tail is not in the picture when it happens. The
   owner's call, for this scene only.
-- **Also in the PSX version?** Not looked at on the PlayStation. The
-  deciding code is `Sprite_DrawPass` and the cell lists, the same functions
-  DIV-0151 read on both platforms; the placing data are the area's. Taken
-  as Capcom's order, not a port fault, from the `BOF3X_LAYERING=0` run.
+- **Also in the PSX version?** Looked at on 2026-11-30 (the Japanese disc
+  in Mednafen, the same save, stepped two frames at a time through the
+  swing; [`layering-opaque-box.md`](layering-opaque-box.md) 8): the table
+  covers his legs and his tail for the whole scene, and the plate slides
+  off with nothing drawn over the table. Capcom's order, as the
+  `BOF3X_LAYERING=0` run said.
 - **Verification:** [`scene-touchups-1125.md`](scene-touchups-1125.md) 5.
   **Not seen in play.**
-- **Reversible?** `BOF3X_LAYERING=0` (with DIV-0071); Capcom's order under
-  `BOF3X_ORIGINAL` (the pass is Capcom's).
-- **Switch:** env:BOF3X_LAYERING=0 - DIV-0071's switch too: the rule runs inside its pass (`src/game/field/layering.cpp` `LayerFor`)
-- **Default:** on
-- **Player:** yes - the launcher has no key for it; both hosts read the variable
-- **Toward:** none - Capcom's order hides the tail
+- **Reversible?** It was `BOF3X_LAYERING=0` (with DIV-0071).
+
+  **Withdrawn 2026-11-30.** The rule moved his whole sprite in front of the
+  table's tops, so his near leg, his shoe and a wedge of his shadow sat on
+  the table's corner with the tail (a capture of every frame, 1,474..1,555).
+  The owner, shown those frames beside the PlayStation's: "drop the rule
+  and just match the PlayStation. That feels more honest". `TailSwipe` is
+  deleted; `ReiAtTable` keeps him in his own layer through the whole scene
+  (DIV-0071's amendment of 2026-11-25, part 2), where the table covers him
+  as Capcom drew it. Drawing the tail alone over the table, by the cut
+  second draw DIV-0071 now has for feet, was the other choice and was not
+  built. The entry stays as the record.
+- **Switch:** none
+- **Default:** off - the rule is deleted
+- **Player:** never - withdrawn 2026-11-30: nothing is left to switch
+- **Toward:** none
 - **Languages:** any
-- **State:** active
+- **State:** withdrawn
 - **Saved state:** unchanged - the layer one object is drawn in, chosen again every pass from bytes the game already holds; no saved byte is read differently (by reading, added when the state-by-name round met this entry at its merge)
 
 ### The plate on Bunyan's table is drawn whole, over the table's faces

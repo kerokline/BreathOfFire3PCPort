@@ -10357,14 +10357,14 @@ switch	env:BOF3X_KEYS	launcher	yes		src/launcher/config.cpp:785 src/game/platfor
 switch	env:BOF3X_LANG	launcher	yes		src/launcher/config.cpp:567 src/game/battle/dat_load.cpp:881 src/game/text/lang_layout.cpp:10 src/game/text/lang_layout.cpp:21 src/game/text/lang_layout.cpp:28 src/hook/input_script.cpp:1224 src/launcher/config.cpp:563 src/launcher/config.cpp:585 src/launcher/config.cpp:1195 src/launcher/config.cpp:1724 src/launcher/config.cpp:1849 src/launcher/config.cpp:2138	read in src/, set by the launcher
 switch	env:BOF3X_LATE_EVERY	env	yes		src/game/platform/magic_080.cpp:645	read in src/
 switch	env:BOF3X_LAUNCHER	env	yes		src/hook/exe_host.cpp:572 src/hook/exe_host_posix.cpp:644 src/launcher/start.cpp:323	read in src/
-switch	env:BOF3X_LAYERING	env	yes		src/game/field/layering.cpp:869 src/hook/snapshot.cpp:508	read in src/
-switch	env:BOF3X_LAYERING_AHEAD	env	yes		src/game/field/layering.cpp:871	read in src/
-switch	env:BOF3X_LAYERING_FEET	env	yes		src/game/field/layering.cpp:877	read in src/
-switch	env:BOF3X_LAYERING_LOG	env	yes		src/game/field/layering.cpp:873	read in src/
-switch	env:BOF3X_LAYERING_OPAQUE	env	yes		src/game/field/layering.cpp:876	read in src/
-switch	env:BOF3X_LAYERING_RECORDS	env	yes		src/game/field/layering.cpp:874	read in src/
-switch	env:BOF3X_LAYERING_RISE	env	yes		src/game/field/layering.cpp:872	read in src/
-switch	env:BOF3X_LAYERING_SPRITEBOX	env	yes		src/game/field/layering.cpp:875	read in src/
+switch	env:BOF3X_LAYERING	env	yes		src/game/field/layering.cpp:856 src/hook/snapshot.cpp:508	read in src/
+switch	env:BOF3X_LAYERING_AHEAD	env	yes		src/game/field/layering.cpp:858	read in src/
+switch	env:BOF3X_LAYERING_FEET	env	yes		src/game/field/layering.cpp:864	read in src/
+switch	env:BOF3X_LAYERING_LOG	env	yes		src/game/field/layering.cpp:860	read in src/
+switch	env:BOF3X_LAYERING_OPAQUE	env	yes		src/game/field/layering.cpp:863	read in src/
+switch	env:BOF3X_LAYERING_RECORDS	env	yes		src/game/field/layering.cpp:861	read in src/
+switch	env:BOF3X_LAYERING_RISE	env	yes		src/game/field/layering.cpp:859	read in src/
+switch	env:BOF3X_LAYERING_SPRITEBOX	env	yes		src/game/field/layering.cpp:862	read in src/
 switch	env:BOF3X_LEARN	launcher	yes		src/launcher/config.cpp:761 src/game/core/cheats.cpp:168 src/game/core/cheats.cpp:172 src/launcher/config.cpp:760 src/launcher/config.cpp:1857	read in src/, set by the launcher
 switch	env:BOF3X_LINES	env	yes		src/game/platform/d3d_lines.cpp:117	read in src/
 switch	env:BOF3X_MP3	env	yes		src/audio/mp3.cpp:602 src/hook/exe_host.cpp:94 src/hook/exe_host_posix.cpp:199 src/launcher/launcher.cpp:77 src/launcher/ui/main.cpp:241	read in src/
@@ -10755,7 +10755,7 @@ entry	DIV-0242	env	yes	env:BOF3X_EXEFILE		tier Sensible; kind launcher
 entry	DIV-0243	launcher	yes	env:BOF3X_FAERIE		tier Extension; kind launcher
 entry	DIV-0244	launcher	yes	env:BOF3X_OFF, ini:on		tier Extension; kind launcher
 entry	DIV-0245	launcher	yes	env:BOF3X_OFF, ini:on		tier Extension; kind launcher
-entry	DIV-0246	env	yes	env:BOF3X_LAYERING		tier Intent; kind launcher
+entry	DIV-0246	env	yes	env:BOF3X_LAYERING		tier Intent; kind launcher; Reversible? is 732 characters: read it by hand
 entry	DIV-0247	env	yes	env:BOF3X_LAYERING		tier Intent; kind launcher
 entry	DIV-0248	code,launcher	yes	SaveCameFrom, env:BOF3X_OFF, ini:off		tier Sensible; kind code
 entry	DIV-0249	launcher	yes	ini:opt		tier Sensible; kind launcher

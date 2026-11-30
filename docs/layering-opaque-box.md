@@ -1,6 +1,6 @@
 # DIV-0071's rule against what a sprite shows: the opaque cells, and the feet drawn again
 
-**Status:** IN PROGRESS (2026-11-29, built and measured on branch `fix/layering-opaque-box`; the full self-tests and the state-hash routes run, section 7; the owner's eye in play is owed)
+**Status:** IN PROGRESS (2026-11-29, built and measured on branch `fix/layering-opaque-box`; the full self-tests and the state-hash routes run, section 7; the PlayStation looked at and DIV-0246 withdrawn, section 8; the owner's eye in play is owed)
 
 The owner's question, 2026-11-29: Rei's tail "clips oddly" in several scenes; is it the fault Garr had,
 a box smaller than the sprite? It is. This is the narrower measure that
@@ -167,3 +167,35 @@ in any), the ten routes, Chinese, 4:3, three sides a route; all 30 runs ended rc
    primitive in the packet pool and the ordering table. The bytes inside those pages were not dumped.
 
 No page of party, script, map, battle or Rand state differs on any route.
+
+## 8. The PlayStation, and the swipe rule withdrawn (2026-11-30)
+
+The Japanese disc in Mednafen (the sibling repo's `tools/mednafen_ctl.py`; a PC recipe save put on a card
+with `tools/save_convert.py pc2psx`; the harness's `psx\drive.py` for frame steps). Mednafen takes timed
+key presses, not a route, so positions are matched by eye. The sibling's cards were backed up and put back.
+
+**The sea bridge (area 60), the owner's question about fences.** `bridgeWalk`'s save with the party set to
+Rei, Garr, Ryu (`party.py`: the lists at `+0x682` / `+0x685`, the party set at `+0x74C`, the checksum; the
+game has no set of Rei, Garr and Momo without Ryu - `PartySet_Find`'s 19 rows). On the PC the route gives
+the same 262 captures with `BOF3X_LAYERING=0`, with `BOF3X_LAYERING_OPAQUE=0`, on this branch and on
+`main`'s build: the rule moves nothing there. Pressed against the near rail, Rei's body is behind the
+netting and his shoes and shadow are over the base rope, on the PC and on the PlayStation alike. A
+draw-order walk of recipe frame 688 (`BOF3X_DRAWORDER`): Rei is in layer 38; the rail piece of layer 38
+(view column 24) is drawn before him and the pieces of layers 39 and 40 after him, so the part of a wide
+sprite that reaches past that column's edge is drawn over the rail (Rei's box reaches 3.8 px past it,
+Nina's stops 3.2 px short). Why the shoes cover the base rope where the rail piece is drawn after him was
+not measured; that the rope is painted in the floor tile is a guess. **Capcom's order on both; left as it
+is (the owner, 2026-11-30).**
+
+**Bunyan's house (area 8), every frame.** `bunyanHouseChoppingMiniGame` cut at recipe frame 2,495, a
+capture every frame. The rule before against section 2's: 228 frames differ, in five stretches (880..1,091
+the tail and a hand behind the bed; 1,177..1,180 the tail behind the table top; 1,767..1,776 the tail's tip
+behind the table's corner; 1,821; 2,191..2,192 the tail behind the cellar's ladder). `main`'s build equals
+the rule-before side on all 2,495.
+
+**The swing at the plate.** With DIV-0246 the PC drew Rei's whole sprite over the table's tops from frame
+1,474 to 1,555: the tail, and with it his near leg, his shoe and a wedge of his shadow on the table's
+corner. On the PlayStation (a state at his last line, two frames a step) the table covers his legs and
+tail for the whole scene; the plate slides off with nothing over the table. The owner chose the
+PlayStation's picture: `TailSwipe` is deleted and DIV-0246 withdrawn. This build against the one before on
+the same 2,495 frames: frames 1,474..1,555 differ and no other.

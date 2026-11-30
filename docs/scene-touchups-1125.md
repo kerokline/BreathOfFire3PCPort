@@ -145,6 +145,8 @@ made for. Withdrawn; Rei at the table is named instead (section 3).
 
 **2026-11-29:** the narrower measure is built: [`layering-opaque-box.md`](layering-opaque-box.md).
 
+**2026-11-30:** the swipe (section 3, DIV-0246) is withdrawn: the PlayStation keeps him behind the table through the swing (that doc's section 8).
+
 ## 5. Verification
 
 The build of this branch (`L2`) against `main` `8a7c4954` (`L`), 16:9, `en-US`, a frame every 8:

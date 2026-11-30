@@ -54,7 +54,7 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
    - **Three scene faults, 2026-11-25 (branch `fix/scene-touchups`, [`scene-touchups-1125.md`](scene-touchups-1125.md)):**
      DIV-0071's two amendments (sprites of one layer keep Capcom's order; Rei kept in his layer at Bunyan's table - the
      general form, a second list tested against what the sprite drew, cut feet on other routes and was withdrawn, so
-     that class is open), DIV-0246 (Rei's tail over Bunyan's table during the swipe), DIV-0247 (the plate drawn whole) and DIV-0041's amendment (D284, the sunset's sky
+     that class is open), DIV-0246 (Rei's tail over Bunyan's table during the swipe; withdrawn 2026-11-30 on branch `fix/layering-opaque-box`), DIV-0247 (the plate drawn whole) and DIV-0041's amendment (D284, the sunset's sky
      in a wide picture). Owed: the owner's eye on the three scenes, the question in
      [`owner-review.md`](owner-review.md)'s top section, ~~D438~~ (the sound group's self-test: traced and fixed in the state-by-name round, `fe203d57`), the ten state-hash routes (DIV-0071 is off in a hashed run, so
      they are expected unchanged; not run), a look at 21:9, and the skies of kind 0x18's sub-kinds 0x15, 0x44 and 0x61
