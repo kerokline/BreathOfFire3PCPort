@@ -113,7 +113,12 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      ticks and against the pair of 2026-11-23; `tg900`, the opening's movie and `textureglitch_ab` byte-equal
      between the backends and to S2's on llvmpipe. Of S2's runs not repeated there: the wide ratios, the
      in-between picture, the window tests. Then the owner's
-     merge and the launcher's setting. Found on the way and fixed: D442 (S1). **The desktop's review**
+     merge (done: PR #302, `3cfbe61d`) and the launcher's setting. **S4 and S5 are staged, 2026-11-30, not launched**
+     ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md)): S4 is the launcher's "Graphics API" box and the backend
+     in the Windows release, with no default changed; S5a makes the renderer ready on the machines that exist (a
+     build with no Direct3D 11, the shaders as MSL, a GPU probe for the Pi, the Mac runners and Android); S5b, the
+     first picture on each system, waits for the based image and the x87 rewrite. Twelve owner's calls, none
+     answered; S4's first item is the owner's eye on a window, which S3 left. Found on the way and fixed: D442 (S1). **The desktop's review**
      ([`s1-s2-code-review.md`](s1-s2-code-review.md), 2026-11-29): the 32-bit Windows build compiles at `e4b39630`
      (not run), no correctness fault, three findings taken up on the laptop the same day (its section 6).
    - **State by name (IDEAS I54): RUN on the laptop 2026-11-25, branch `sbn/round`, not merged to `main`, no PR**
