@@ -8,7 +8,8 @@ to 5 are measured or built; section 6 is a plan; section 7 lists what is not
 checked. **S3 is run on Windows but for a person's eye (6c, 2026-11-29):**
 Direct3D 12 and Vulkan draw the same bytes, and Direct3D 11's but for the
 draw by texel's one step; the movies and the Win32 window path work; the
-look's grain under Vulkan on that card is another grain. **The laptop's four
+look's grain under Vulkan on that card is another grain (the owner,
+2026-11-30: leave it, 6c.7). **The laptop's four
 edits before S3 are in (5.10, 2026-11-29):** a build switch, the SDL window
 handed over by itself, the driver by name, the shaders as a table by format.
 **The desktop's prework is done too (6b, 2026-11-29):** SDL's GPU API in
@@ -1095,8 +1096,8 @@ and is an amendment to DIV-0043.
 - **Linux after these edits**: `battle_menu_win.cpp`, `game_window.cpp`,
   `game_window_other.cpp` and `render_sdlgpu.cpp` changed and were not
   compiled for Linux here. CI's Linux build on the pull request compiles
-  them and passes (the merge `1d199d1e`); the laptop's S2 runs were not
-  repeated, so nothing was run there.
+  them and passes (the merge `1d199d1e`). Run on the laptop 2026-11-30:
+  6c.7 (the state hash and three picture runs; not the rest of S2).
 - **The device's driver name** is "?" in the log under Direct3D 12: SDL has
   no such property for that driver. Left.
 - **The switch's default on Windows, and the launcher's setting**: the
@@ -1152,12 +1153,61 @@ The numbers are 6c.2's: the merge changed no shot of these recipes. The
 look, the wide ratios, the movies and the window paths of 6c.2 to 6c.4 were
 not run again on the merged tree.
 
+### 6c.7 Linux on the merged tree, and the two grains seen (the laptop, 2026-11-30)
+
+The same tree, `1d199d1e`, built on the laptop (the ELF, clang). Scratch
+`~/bof3x-runs/hash1130` (`sh.sh`, `cmpsh.sh`, `all.sh`, `look.sh`).
+
+**The state hash.** The ten routes under `orig6`'s settings (5.8), each
+once under Direct3D 11 (DXVK-native) and once under SDL GPU, on the Radeon,
+headless; all twenty runs ended rc 0.
+
+| Compared | Result |
+|---|---|
+| Direct3D 11 against SDL GPU, the one ELF | identical on every tick of all ten routes: 45,257 ticks |
+| SDL GPU against the laptop's reference pair of 2026-11-23 (`main`'s ELF of that day, Direct3D 11; `statehash.py check`) | identical on every tick of all ten, where the tool compares (the pair was hashed under a shorter skip list: the pages of the ranges added since are left out) |
+| SDL GPU against S2's SDL GPU runs (5.8) | identical on nine routes; `shop` on 9 pages from tick 2,713 - the route's wait on a jingle, the known exception (the pair disagrees with itself on 8 pages there). `shop` under the two backends of this ELF is identical on its 3,137 ticks |
+
+**The pictures**, on llvmpipe, 5.10's runs again:
+
+| Run | SDL GPU against Direct3D 11, this ELF | SDL GPU against S2's run |
+|---|---|---|
+| `tg900` at scale 1 | 15 of 15 byte-equal | 15 of 15 |
+| The opening movie's frames (`BOF3X_FMV_SHOT_DIR`) | 110 of 110 byte-equal | 109 of 109 |
+| `textureglitch_ab` at scale 2 | 36 of 36 byte-equal | 36 of 36 |
+
+So the desktop's S3 edits and the merge changed no picture of these and no
+state on Linux. Not run again: the look against Direct3D 11's shot by shot
+beyond the lines below, the wide ratios, the in-between picture, the window
+tests.
+
+**The two grains (6c.3), on the laptop.** The laptop has them too, between
+its two Vulkan drivers: `combat_ab` with the look, the picture shown, the
+roll off, every frame drawn, under SDL GPU.
+
+| Compared, 43 shots of 640 x 480 | Result |
+|---|---|
+| The Radeon against llvmpipe | no shot equal; up to 285,861 pixels of a shot, the largest step 9 |
+| In `f00420`, the Radeon against llvmpipe, pixels by step | 0: 21,339; 1: 122,887; 2: 90,642; 3: 53,606; 4: 17,567; 5 and over: 1,159 |
+| SDL GPU against Direct3D 11, both on the Radeon | at most 760 pixels of a shot, the largest step 2 (5.4's numbers); 6 pixels of `f00420`, each one step |
+
+The difference, made 28 times as large, is even noise over the whole frame
+with no shape of the picture in it: 6c.3's reading, a second grain of the
+same strength, and here it follows the driver and not the API.
+
+**The owner's call on 6c.3, 2026-11-30: leave it.** The owner looked at
+`f00420` under the two grains, whole and in a crop at four times its size,
+with the difference beside them: "by eye, I don't see any difference. Even
+zoomed in I can't tell". The grain's hash stays; a card may draw its own
+grain of the look; DIV-0043 is not amended.
+
 ## 7. Not verified
 
 - **Windows under `sdlgpu`**: what 6c.5 lists - a person's eye on a window,
   frame times, the ending's movie.
-- **The look under Vulkan on the desktop's card** has another grain (6c.3);
-  the rest of the look there was not shown equal apart from it.
+- **The look under Vulkan on the desktop's card** has another grain (6c.3;
+  the owner's call, 6c.7: leave it); the rest of the look there was not
+  shown equal apart from it.
 - **A movie under `BOF3X_SWAP=flip`** (Direct3D 11) was not tried (6b.3).
 - **A person's eye on a window.** The window tests of 5.6 ran on a headless
   Mutter and were read from the log, the shots and the compositor's
