@@ -211,16 +211,15 @@ endif()
 # The SDL GPU render backend (src/render/render_sdlgpu.cpp,
 # docs/sdl-gpu-round.md; IDEAS I63), behind one switch: the backend's source,
 # the name BOF3X_RENDER_API=sdlgpu, and SDL's GPU API in the SDL this build
-# makes. On off Windows (SDL's Vulkan driver). Off on Windows until stage S3
-# (the round's 6a): -DBOF3X_SDLGPU=ON turns it on there, where SDL adds its
-# Direct3D 12 driver when it finds dxgi1_6.h and its Vulkan driver with
-# SDL_VULKAN. SDL's 2D renderer does not take the GPU API as a driver: the
-# launcher keeps the drivers it was measured on.
-if(WIN32)
-  option(BOF3X_SDLGPU "Build the SDL GPU render backend (BOF3X_RENDER_API=sdlgpu)" OFF)
-else()
-  option(BOF3X_SDLGPU "Build the SDL GPU render backend (BOF3X_RENDER_API=sdlgpu)" ON)
-endif()
+# makes. On everywhere since stage S4 (docs/sdl-gpu-s4-s5-round.md 2.1): the
+# launcher's Graphics API box offers it, and the launcher asks the same SDL
+# which driver can start. Off Windows SDL's driver is its Vulkan one; on
+# Windows SDL adds its Direct3D 12 driver when it finds dxgi1_6.h and its
+# Vulkan driver with SDL_VULKAN (the second switch below).
+# -DBOF3X_SDLGPU=OFF is the build of before, with Direct3D 11 alone. SDL's 2D
+# renderer does not take the GPU API as a driver: the launcher keeps the
+# drivers it was measured on.
+option(BOF3X_SDLGPU "Build the SDL GPU render backend (BOF3X_RENDER_API=sdlgpu)" ON)
 if(BOF3X_SDLGPU)
   set(SDL_GPU ON CACHE BOOL "" FORCE)
   set(BOF3X_SDLGPU_DEFINE BOF3X_SDLGPU=1)
@@ -230,10 +229,11 @@ else()
 endif()
 set(SDL_RENDER_GPU OFF CACHE BOOL "" FORCE)
 # Windows: SDL's Vulkan GPU driver beside its Direct3D 12 one, a second switch
-# (SDL's Vulkan support is off there otherwise). SDL's 2D renderer does not
-# take Vulkan as a driver either (docs/sdl-gpu-round.md 6b.1).
+# (SDL's Vulkan support is off there otherwise), on where the first is. SDL's
+# 2D renderer does not take Vulkan as a driver either
+# (docs/sdl-gpu-round.md 6b.1).
 if(WIN32)
-  option(BOF3X_SDLGPU_VULKAN "Windows: SDL3's GPU API with its Vulkan driver too (needs BOF3X_SDLGPU)" OFF)
+  option(BOF3X_SDLGPU_VULKAN "Windows: SDL3's GPU API with its Vulkan driver too (needs BOF3X_SDLGPU)" ${BOF3X_SDLGPU})
   if(BOF3X_SDLGPU_VULKAN AND NOT BOF3X_SDLGPU)
     message(FATAL_ERROR "BOF3X_SDLGPU_VULKAN needs BOF3X_SDLGPU")
   endif()
@@ -350,6 +350,7 @@ set(BOF3X_LAUNCHER_SOURCES
   src/launcher/ui/ui_imgui.cpp
   "${_ui_assets}"
   src/launcher/config.cpp
+  src/launcher/gpu_probe.cpp
   src/launcher/exe_image.cpp
   src/launcher/save/finds.cpp
   src/launcher/start.cpp

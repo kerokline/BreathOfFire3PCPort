@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 250 entries, DIV-0001..0250, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 251 entries, DIV-0001..0251, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -19384,3 +19384,72 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - the synth's voices and reverb are in no quicksave; the game's music words are written as before
+
+### A player chooses the graphics API: Direct3D 11, Direct3D 12 or Vulkan
+
+- **ID:** DIV-0251
+- **Date:** 2026-11-30
+- **Subsystem:** render (the SDL GPU backend, `src/render/render_sdlgpu.cpp`,
+  chosen in `src/render/render_backend.cpp`); the launcher's Settings tab,
+  page "Graphics API" (`api=` in `bof3x.ini`, `src/launcher/config.cpp`,
+  `src/launcher/gpu_probe.cpp`); [`sdl-gpu-round.md`](sdl-gpu-round.md),
+  [`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) section 2
+- **Tier:** Sensible - presentation and platform only: the game's state is
+  the same on every tick under each API
+- **Original behaviour:** one road to the screen. The shipped port draws
+  through DirectDraw and `IDirect3D3`; this project's renderer records the
+  frame and draws it with Direct3D 11 (Microsoft's on Windows, DXVK-native's
+  over Vulkan on Linux). No setting chooses another API.
+- **New behaviour:** with `api=d3d12` or `api=vulkan` (the launcher's
+  "Graphics API" box) the recorded frame is drawn by the SDL GPU backend
+  under SDL's Direct3D 12 driver (Windows only) or its Vulkan driver. The
+  launcher turns the key into `BOF3X_RENDER_API=sdlgpu` and
+  `BOF3X_SDLGPU_DRIVER=direct3d12` or `vulkan`, when the environment has
+  neither. Before that it asks SDL whether the computer can start the
+  driver: when it cannot, the box's entry is grey with the reason, nothing
+  is sent, and the game starts on Direct3D 11. `api=d3d11`, the default,
+  sends nothing and is the renderer of before. What a player can see
+  differ under the two new entries:
+  - the draw by texel (DIV-0160) is made with fixed blends in place of a
+    second-source factor, and on a real card differs from Direct3D 11's by
+    one colour step on up to 1,080 pixels of a 640 x 480 picture
+    (sdl-gpu-round.md 6c.2; three pixels of one recipe by two steps). The
+    owner's call, 2026-11-28: accepted, counted;
+  - the SatPixie look's grain (DIV-0043) is the card's own under each
+    driver. The owner's call, 2026-11-30: leave it;
+  - on Windows the movies are drawn by the renderer and not by GDI, with
+    the same frames (sdl-gpu-round.md 6c.4);
+  - `BOF3X_PIXEL_OFFSET`, a developer's switch, is not built there and
+    stops the game by name.
+- **Rationale:** the owner's ask (2026-11-28): a renderer that does not
+  depend on one kind of hardware or system - the road to macOS, Android and
+  ARM64 Linux (IDEAS I63, I73, I75), and on Windows a second and third road
+  for a machine whose Direct3D 11 driver draws wrong. A player's setting so
+  that the backend is played before it is any system's default. No default
+  is changed.
+- **Also in the PSX version?** No: not a question the PlayStation has.
+- **Verification:** the backend itself: sdl-gpu-round.md sections 5 and 6c
+  (the ten state-hash routes identical between Direct3D 11, Direct3D 12 and
+  Vulkan on 45,066 ticks; Direct3D 12 and Vulkan the same bytes on 329 of
+  329 shots; all of the difference from Direct3D 11 in the draw by texel).
+  The setting: `config_tests` (`api=` read, written, sent, kept from the
+  environment, refused by the check); 2026-11-30, one recipe
+  (`textureglitch_ab`) started through the launcher with each `api=` word
+  on the desktop's card: the game's log names Direct3D 11, then SDL's
+  `direct3d12` driver, then its `vulkan` driver, each to the end with 36
+  shots byte-equal to that API's shots of sdl-gpu-round.md 6c.6
+  (sdl-gpu-s4-s5-round.md 2a). **Not verified:** the comparison on the release's own builds
+  through the key (sdl-gpu-s4-s5-round.md, group 4C); a computer that
+  cannot start a driver (the grey entry and the start on Direct3D 11 are
+  proved by a stand-in check in `config_tests`, not by such a machine); the
+  owner's eye on a window under each entry; the 32-bit game with its
+  address room nearly full; Linux through the key.
+- **Reversible?** Yes - `api=d3d11`, the default, or the box's first entry.
+  `BOF3X_RENDER_API` in the environment wins over the ini.
+- **Switch:** ini:api=d3d11
+- **Default:** off
+- **Player:** yes - a launcher key (`src/launcher/config.cpp`)
+- **Toward:** none - no release has it
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the backend writes no game memory that a save or a quicksave holds (the state hash, sdl-gpu-round.md 6c.6)

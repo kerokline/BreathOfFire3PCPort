@@ -26,15 +26,11 @@
 
 // The build switch of the SDL GPU backend: 1 when render_sdlgpu.cpp is
 // built and BOF3X_RENDER_API=sdlgpu is a name this build takes. CMake's
-// option BOF3X_SDLGPU sets it (on off Windows; off on Windows until stage S3,
-// docs/sdl-gpu-round.md 6a). A compile outside CMake
-// (tools/linux_probe/linux_tree.py) takes the same defaults from here.
+// option BOF3X_SDLGPU sets it (on everywhere since stage S4,
+// docs/sdl-gpu-s4-s5-round.md 2.1). A compile outside CMake
+// (tools/linux_probe/linux_tree.py) takes the same default from here.
 #ifndef BOF3X_SDLGPU
-#ifdef _WIN32
-#define BOF3X_SDLGPU 0
-#else
 #define BOF3X_SDLGPU 1
-#endif
 #endif
 
 struct SDL_Window;

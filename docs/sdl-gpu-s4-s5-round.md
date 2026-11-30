@@ -1,7 +1,12 @@
 # The SDL GPU backend, stages S4 and S5: a round, staged (IDEAS I63)
 
-**Status: STAGED, 2026-11-30, at `main` `3cfbe61d`. Not launched; nothing
-built.** Asked by the owner the same day, after PR 302 merged stages S1 to S3
+**Status: IN PROGRESS, 2026-11-30. S4's build and launcher groups (4A, 4B)
+are built on the owner's word of the same day, with the ledger entry
+(DIV-0251) and the docs of 4D, on branch `feat/sdl-gpu-s4-launcher`: section
+2a is what was built and measured. The proposals of calls 1 to 5 were built
+as proposed and are still the owner's to change. Of S4, 4C (the comparison
+on the release's builds) and most of 4M are not run. S5 is staged and not
+launched.** Staged at `main` `3cfbe61d`. Asked by the owner the same day, after PR 302 merged stages S1 to S3
 ([`sdl-gpu-round.md`](sdl-gpu-round.md)): a round doc for S4 (the player's
 setting) and S5 (the systems that need this backend). Section 1 is read from
 the tree and cites its lines; sections 2 to 5 are a plan and have run
@@ -219,6 +224,84 @@ round reaches the same word with none.
 4M first, and its item 1 is the owner's alone. 4A and 4B can run side by
 side (they share no file); 4C wants both merged and the machine left alone;
 4D last. One agent each for 4A and 4B is enough: this is a small round.
+
+### 2a. S4 as built (2026-11-30, the desktop)
+
+Windows 11, llvm-mingw, the RTX 3060 Ti. Scratch `D:\bof3x-runs\s4`
+(`run2.sh`, the shots, the logs); the game folder is S3's
+(`D:\bof3x-runs\sdlgpu-desk\game`).
+
+**4M item 2, read: what SDL's question does.**
+`SDL_GPUSupportsShaderFormats` is `SDL_GPUSelectBackend`
+(`SDL_gpu.c:599-637`, :668-694): the named driver's `PrepareDriver`, which
+is also the first thing `SDL_CreateGPUDeviceWithProperties` calls. It needs
+SDL's video up (:605). The Direct3D 12 driver loads `d3d12.dll` and
+`dxgi.dll`, takes the high-performance adapter and makes a device at the
+driver's feature level, then asks its binding tier
+(`SDL_gpu_d3d12.c:8517` on); the Vulkan driver loads the loader, makes an
+instance and looks for a device with its features
+(`SDL_gpu_vulkan.c:12731`). So the launcher's answer is the game's own first
+step, made in another process a moment earlier: a device that fails after
+it is possible and is still the game's stop.
+
+**Timed** (the launcher's own line on stderr, four starts): Direct3D 12 in
+49 to 241 ms, Vulkan in 91 to 107 ms. The question is asked when the
+Graphics API page is first shown, and at a start whose ini names `d3d12` or
+`vulkan`; a start on `d3d11` asks nothing.
+
+**4A, the build.** `BOF3X_SDLGPU` is on by default on every system, and
+`BOF3X_SDLGPU_VULKAN` follows it on Windows. Both presets configure (`SDL's
+GPU API on Windows: Direct3D 12 '1', Vulkan '1'`) and build with no error.
+Stripped (`llvm-strip --strip-debug`), 32-bit, against the main checkout's
+build of 2026-11-27 with the backend off - another commit, so the numbers
+are near, not exact: `bof3x.dll` 21,892,096 to 22,319,616 (+427,520: SDL's
+share and the backend's own file with its Direct3D 12 shaders);
+`bof3x-launcher.exe` 6,558,720 to 6,829,568 (+270,848); `bof3x.exe` the
+same. The DLL's import list is the same list.
+
+**4B, the launcher.**
+
+- `api=d3d11|d3d12|vulkan` (`src/launcher/config.{h,cpp}`): read, written
+  with its comment, and sent as the two variables when the environment has
+  neither. Another word keeps the default.
+- `src/launcher/gpu_probe.{h,cpp}`: why an API cannot start here - the
+  system (Direct3D 12 off Windows), the build (SDL has no such driver), then
+  SDL's answer - asked once in a process. `config.cpp` stays free of SDL: it
+  takes the question as a function (`ConfigSetApiCheck`), which the drawn
+  launcher sets and the tests and the developer's launcher do not.
+- A refused API is not sent: the game starts on Direct3D 11 and the launcher
+  says so on stderr and on the page.
+- **The box is on a page of its own**, "Graphics API", the Settings tab's
+  third: the Settings page has no free row while the row above the text is
+  shown. The box lists the three entries, a grey one with its reason; three
+  lines say what it is for; on Linux one more line says that Direct3D 11
+  uses Vulkan through DXVK there. A preset that sets `api` greys the box as
+  it greys the others. **The owner's eye on the page is owed** (its place,
+  its words).
+- CI's launcher check already opens that page (`open settings 2` in
+  `.github/scripts/linux-build.sh`, which showed the first page again
+  before), so the question is asked on CI's Linux runner too.
+
+**Checked:**
+
+| Check | Result |
+|---|---|
+| `config_tests` on the host, with `TestApi` (read, write, the two variables, the environment's own value kept, a refused API not sent) and the presets fixtures regenerated | 5,380 checks, 0 failures |
+| The launcher's `--check`: the page drawn; `set api=1` on an ini with `api=vulkan` | saves `api=d3d12` |
+| `textureglitch_ab` started **through the ini's key**, no variable set by hand, 32-bit, windowed at scale 2, once for each word | the log names Direct3D 11, then SDL's `direct3d12` driver with DXBC, then its `vulkan` driver with SPIR-V; each plays to its end, 36 shots |
+| Those shots against S3's on the merged tree (`sdl-gpu-round.md` 6c.6, `s3m`), each API against itself | 36 of 36 byte-equal, all three |
+| Direct3D 12 against Direct3D 11, these runs | 1 of 36; at most 342 pixels; one step: 6c.2's numbers |
+| `ledger_check.py`, `ledger_switches.py --check`, `ledger_registry.py --check`, `os_census.py --check` and `--boundary`, `width_census.py --check`, the two shader checks | pass |
+
+**Not done:** 4C whole (the five recipes and the ten state-hash routes on
+both widths through the key, the look, the wide ratios, the movies, a
+quicksave across entries; Linux through the key); 4M's items 1 and 3 to 6;
+the hosted suite, the exe-host run and the moved-base run on this branch;
+`data_census`, `reloc_census`, `quicksave_census`; the 64-bit build was
+built, not run; the Linux build is left to CI; `render-backend.md` and the
+release notes. A first try of the runs left the display at the ini's
+default and so wrote "full screen" into S3's game folder's `BOF3.CFG`; it
+is put back to windowed, and those three runs are not counted.
 
 ### 2.3 What S4 does not do
 

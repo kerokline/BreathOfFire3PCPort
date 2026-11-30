@@ -113,8 +113,12 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      ticks and against the pair of 2026-11-23; `tg900`, the opening's movie and `textureglitch_ab` byte-equal
      between the backends and to S2's on llvmpipe. Of S2's runs not repeated there: the wide ratios, the
      in-between picture, the window tests. Then the owner's
-     merge (done: PR #302, `3cfbe61d`) and the launcher's setting. **S4 and S5 are staged, 2026-11-30, not launched**
-     ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md)): S4 is the launcher's "Graphics API" box and the backend
+     merge (done: PR #302, `3cfbe61d`) and the launcher's setting. **S4's build and launcher are built, 2026-11-30, branch
+     `feat/sdl-gpu-s4-launcher`, not pushed** ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) 2a; scratch
+     `D:\bof3x-runs\s4`): the backend is in both Windows builds by default, `api=d3d11|d3d12|vulkan` and the
+     Settings tab's "Graphics API" page (a grey entry by SDL's answer), DIV-0251; one recipe through the key under
+     each word is byte-equal to S3's shots. Left of S4: the comparison on the release's builds (4C), most of 4M,
+     the hosted suite on the branch, the owner's eye on the page and on a window. **S5 is staged, not launched**: S4 is the launcher's "Graphics API" box and the backend
      in the Windows release, with no default changed; S5a makes the renderer ready on the machines that exist (a
      build with no Direct3D 11, the shaders as MSL, a GPU probe for the Pi, the Mac runners and Android); S5b, the
      first picture on each system, waits for the based image and the x87 rewrite. Twelve owner's calls, none
