@@ -95,10 +95,12 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      hashes agree; the opening's movie is the decoder's bytes; the Win32 path, the hosted `BOF3.exe` with Capcom's
      procedure and the 64-bit build each draw the 32-bit SDL path's bytes. **The look under Vulkan on that card has
      another grain** (its hash reads `sin`'s last bits): the owner's call, leave it or change the hash (DIV-0043).
+     **The state hash, 2026-11-30** (6c.6; the merge of `main` at `1d199d1e`): the ten `o7w` routes under
+     Direct3D 11 twice, Direct3D 12 and Vulkan, identical on all 45,066 ticks; the five shot recipes on the merged
+     tree give 6c.2's numbers. CI's Linux build compiles the S3 edits. The pull request is out of draft.
      **Left of S3:** the owner's eye on a window (a drag, F8, borderless, minimise, the focus lost, 125 %, vsync),
-     the state hash against Direct3D 11 on a hands-off machine, frame times, the ending's movie, and Linux after
-     these edits (CI builds it; the laptop's runs were not repeated). Then the owner's merge and the launcher's
-     setting. Found on the way and fixed: D442 (S1). **The desktop's review**
+     frame times, the ending's movie, and the laptop's runs after these edits (not repeated). Then the owner's
+     merge and the launcher's setting. Found on the way and fixed: D442 (S1). **The desktop's review**
      ([`s1-s2-code-review.md`](s1-s2-code-review.md), 2026-11-29): the 32-bit Windows build compiles at `e4b39630`
      (not run), no correctness fault, three findings taken up on the laptop the same day (its section 6).
    - **State by name (IDEAS I54): RUN on the laptop 2026-11-25, branch `sbn/round`, not merged to `main`, no PR**

@@ -1088,24 +1088,74 @@ and is an amendment to DIV-0043.
   focus lost, a display at 125 %, two monitors, tearing, vsync. Every run
   here was a 640 x 480 window (or the wide ones) left alone, with vsync as
   the recipes have it.
-- **The state hash against Direct3D 11.** Not run: it wants a hands-off
-  machine and the `orig7` settings (the owner was at the machine all day).
+- **The state hash against Direct3D 11.** Run on 2026-11-30: 6c.6.
 - **Frame times** and the draw by texel's cost on this card.
 - **The ending's movie** (a movie after the game has presented): the
   opening's ran. The path is the same call; not played.
 - **Linux after these edits**: `battle_menu_win.cpp`, `game_window.cpp`,
   `game_window_other.cpp` and `render_sdlgpu.cpp` changed and were not
-  compiled for Linux here. CI's Linux build on the pull request is the
-  check; the laptop's S2 runs were not repeated.
+  compiled for Linux here. CI's Linux build on the pull request compiles
+  them and passes (the merge `1d199d1e`); the laptop's S2 runs were not
+  repeated, so nothing was run there.
 - **The device's driver name** is "?" in the log under Direct3D 12: SDL has
   no such property for that driver. Left.
 - **The switch's default on Windows, and the launcher's setting**: the
   owner's, with the merge (section 6).
 
+### 6c.6 The state hash, and the shots again on the merged tree (2026-11-30)
+
+The tree is the merge of `main` at `1d199d1e` (0.1.2-beta.2 and the layering
+change of DIV-0071's amendment), the same 32-bit build with both formats.
+The machine was left alone for the chain; each run waited for a quiet
+machine, and none was set aside (no compiler seen, every run ended rc 0).
+Scratch `D:\bof3x-runs\sdlgpu-desk\hash` (the hash files, the run logs,
+the `check_` and `diff_` texts; `hashchain.py` beside it).
+
+**The state hash.** The ten routes of the `o7w` pairs (docs/state-hash.md),
+with their settings: the install `D:\bof3x-runs\orig6\home`, Chinese,
+`BOF3X_OPT=none`, `BOF3X_LAYERING=0`, `BOF3X_SCALE=2`, the tree's skip list.
+Each route four times: Direct3D 11 twice (the reference pair), SDL GPU
+under Direct3D 12, SDL GPU under Vulkan. `statehash.py check` of each SDL
+GPU run against the pair, and `diff` of the pair and of the two SDL GPU
+runs.
+
+| Route | Ticks | The pair | Direct3D 12 against the pair | Vulkan against the pair | Direct3D 12 against Vulkan |
+|---|---|---|---|---|---|
+| `field_menu` | 1,409 | identical | identical | identical | identical |
+| `menu_screens` | 1,729 | identical | identical | identical | identical |
+| `combat` | 2,561 | identical | identical | identical | identical |
+| `shop` | 3,137 | identical | identical | identical | identical |
+| `dragonTransform` | 4,289 | identical | identical | identical | identical |
+| `cutsceneAndNue` | 7,361 | identical | identical | identical | identical |
+| `whelpBoss` | 13,121 | identical | identical | identical | identical |
+| `worldMapAndAreaTransition` | 2,113 | identical | identical | identical | identical |
+| `caughFish` | 3,841 | identical | identical | identical | identical |
+| `masterAndManillo` | 5,505 | identical | identical | identical | identical |
+
+45,066 ticks; the references disagree on no page of any route, so nothing
+was left out as noise. **The game's state does not depend on which API
+draws it**, on these routes. This is ours against ours on one build: it
+says nothing new of Capcom's side, which the `orig7` pairs are for.
+
+**The shots on the merged tree.** The five recipes of 6c.2 once more under
+each API (English, the scratch install), to `s3m`:
+
+| Recipe | Direct3D 12 against Direct3D 11 | Vulkan against Direct3D 12 | Direct3D 12 against 6c.2's Direct3D 12 |
+|---|---|---|---|
+| `textureglitch_ab` | 1 of 36; 342; 1 | 36 of 36 | 36 of 36 |
+| `combat_ab` | 4 of 43; 788; 2 (3 pixels over one step) | 43 of 43 | 43 of 43 |
+| `dragonTransform_ab` | 5 of 73; 1,080; 1 | 73 of 73 | 73 of 73 |
+| `worldMapAndAreaTransition_ab` | 3 of 35; 556; 1 | 35 of 35 | 35 of 35 |
+| `shop_ab` | 2 of 35; 178; 1 | 35 of 35 | 35 of 35 |
+
+The numbers are 6c.2's: the merge changed no shot of these recipes. The
+look, the wide ratios, the movies and the window paths of 6c.2 to 6c.4 were
+not run again on the merged tree.
+
 ## 7. Not verified
 
 - **Windows under `sdlgpu`**: what 6c.5 lists - a person's eye on a window,
-  the state hash, frame times, the ending's movie.
+  frame times, the ending's movie.
 - **The look under Vulkan on the desktop's card** has another grain (6c.3);
   the rest of the look there was not shown equal apart from it.
 - **A movie under `BOF3X_SWAP=flip`** (Direct3D 11) was not tried (6b.3).
