@@ -11746,7 +11746,7 @@ list tested against what the sprite drew last pass) was built and withdrawn:
 it cut feet on other routes. So the class is open: a sprite whose tail,
 wing or weapon reaches a raised top that its body box does not, moved past
 that top. The tail over the table
-during the swipe is not a repair: it is DIV-0246, the owner's request.
+during the swipe is not a repair: it is DIV-0246, the owner's request (withdrawn 2026-11-30: the table covers him through the swipe, as on the PlayStation).
 **Not seen in play yet.**
 
 ## D438 — The hosted suite stops in the sound group: `SndBuf_Play` differs in 55 of 2,000 rounds (ours; found 2026-11-25; fixed 2026-11-26)
