@@ -8,6 +8,22 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
 
+**A second render backend, begun 2026-11-28 (branch `feat/renderer-sdl-gpu`, not merged; IDEAS I63).** The owner's
+word to start towards a renderer that does not hang on one system's API. `render_sdlgpu.cpp` runs the frame the game
+records through SDL3's GPU API - Vulkan on Linux today, with Direct3D 12 and Metal behind the same code later - chosen by
+`BOF3X_RENDER_API=sdlgpu`; Direct3D 11 stays the default and draws what it drew (its shaders untouched, the parts both
+share moved to `render_common`). Headless on the laptop: a recipe plays to its end, the shots are byte-equal to
+Direct3D 11's on Mesa's software driver, and on the Radeon they differ by one colour step where DIV-0160's draw by texel
+is made. **Stage S2, 2026-11-29:** the SatPixie look is Direct3D 11's picture to one step on at most 210 pixels of a
+shot; the wide picture, scales 1 to 3, the movies and the in-between picture are byte-equal on the software driver;
+both backends pass the same window tests on a headless Mutter (the laptop's session was locked) and hold 30 frames a
+second with a draw step under 2.2 ms. On the Radeon two runs of one build differed on small blocks of pixels; traced the
+same evening to that draw's two draws following each other in one pass on a compressed target, and the backend now
+makes it as one draw or with a pass between the two (its section 5.3; the runs are byte-equal since). The owner's word: the branch merges after
+stage S3 (Windows), and a launcher setting waits until then. **Open:** no person has seen it in a window (the owner's eye on the laptop's desktop is owed); nothing was run on Windows (its 32-bit build compiles, the desktop's review of 2026-11-29); no launcher setting.
+D442 was found and fixed on the way (a stop at the title's load on Linux, the quick menu's). The measurements, the
+stages and the owner's five calls: [`sdl-gpu-round.md`](sdl-gpu-round.md).
+
 **Three scene faults from the owner's play, 2026-11-25 (branch `fix/scene-touchups`, not merged).** Teepo drawn over
 Ryu on the Yraall road (D436) and Rei's tail half over Bunyan's table (D437) were DIV-0071's rule moving a sprite past
 something Capcom's order draws over it: fixed by its amendment (the first for every pair of sprites in one layer, the

@@ -8,8 +8,8 @@
 
 namespace bof3::shaders {
 
-inline constexpr char kSceneSourceSha256[] = "b35f65d650e513b6fea943d0ee40db7dbbed16fdbe65840c69bf19730c9dad1d";
-inline constexpr char kSceneKey[] = "85354887ca5f3f21923abca1b1fe254deeea1f4912895d802c65b2e67dfb8ade";
+inline constexpr char kSceneSourceSha256[] = "efeadf75141b0deaedaaa22d145915896bc7b22b47da3b787cd83af6560c0cdb";
+inline constexpr char kSceneKey[] = "b72e9bf790b33678aa819b8e4f932f52664f9cbeff800a7e5f0d26f672c4d8f0";
 // kSceneShader VS (vs_4_0), 1320 bytes
 inline constexpr unsigned char kSceneVS[] = {
     0x44,0x58,0x42,0x43,0x1B,0x0F,0xA3,0xFD,0x83,0x3A,0x49,0xE5,0x89,0x14,0x2E,0xFC,0xEC,0x31,0x95,0xBB,0x01,0x00,0x00,0x00,
@@ -474,8 +474,8 @@ inline constexpr unsigned char kScenePSStp[] = {
     0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 };
 
-inline constexpr char kPresentSourceSha256[] = "9af6910faef13a12f4860d39217bacc1c22b5dd7a9b975a9e66f7b940f040179";
-inline constexpr char kPresentKey[] = "429475d2787a61c578a131600128691b50df5d48724d678b3339bbecc60c5404";
+inline constexpr char kPresentSourceSha256[] = "a05a780753ee1ae5d5ea030ce2c28b165e82432b6b5db3a175a52481a0ee5d29";
+inline constexpr char kPresentKey[] = "bb851dbde5bd2d2bb899e58a00335186dc2ea6c75a7930b09e4f4c0d9ca16b08";
 // kPresentShader VS (vs_4_0), 688 bytes
 inline constexpr unsigned char kPresentVS[] = {
     0x44,0x58,0x42,0x43,0x1E,0x60,0x01,0x06,0x64,0xAB,0xBA,0x51,0xBF,0x64,0x19,0x10,0x38,0x3A,0x4D,0x2B,0x01,0x00,0x00,0x00,
@@ -538,8 +538,8 @@ inline constexpr unsigned char kPresentPS[] = {
     0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 };
 
-inline constexpr char kSatPixieSourceSha256[] = "dea0b86cab2fd07deb62479bf248b0fcc4d32cc99bb0486b0210c7a1beb1cad1";
-inline constexpr char kSatPixieKey[] = "4cb216393c6f0526aa471dc438157ba6397cbb9596f6e80a495340d0644221c0";
+inline constexpr char kSatPixieSourceSha256[] = "86cb40a527e9d5623e465ad5faa62786d9aa95f3b5369895390843f5e5a5d346";
+inline constexpr char kSatPixieKey[] = "d3c0aa4e3edafe7c4a7c2a2028cf8c71c913ecdd1d51d46cbd6ab483eb588402";
 // kShader VS (vs_4_0), 688 bytes
 inline constexpr unsigned char kSatPixieVS[] = {
     0x44,0x58,0x42,0x43,0x1E,0x60,0x01,0x06,0x64,0xAB,0xBA,0x51,0xBF,0x64,0x19,0x10,0x38,0x3A,0x4D,0x2B,0x01,0x00,0x00,0x00,

@@ -14,6 +14,7 @@
 #include "bof3/symbols.gen.h"
 #include "game/win_main.h"
 #include "hook/detour.h"
+#include "render/render_backend.h"
 #include "video/movie.h"
 
 namespace fmv_play {
@@ -58,6 +59,15 @@ void DrawOn(HDC dc, const Picture& p, bool border) {
 namespace native {
 
 void Draw(const Picture& p, bool border) {
+    // Under the SDL GPU backend the picture is the renderer's: GDI's draw is
+    // not shown once that backend's swap chain has presented to the window
+    // (docs/sdl-gpu-round.md 6b.3).
+#if BOF3X_SDLGPU
+    if (render::MoviesByRenderer()) {
+        DrawByRenderer(p);
+        return;
+    }
+#endif
     HWND hwnd = static_cast<HWND>(p.window);
     HDC dc = GetDC(hwnd);
     if (!dc) return;

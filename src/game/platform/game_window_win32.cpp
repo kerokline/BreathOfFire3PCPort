@@ -320,6 +320,44 @@ bool SizingFromMessages() { return true; }
 
 void* RendererWindow(SDL_Window*) { return g_hwnd; }
 
+// The Win32 window path under the SDL GPU backend (docs/sdl-gpu-round.md 6a:
+// the path stays supported there, for the hash checks): SDL's GPU API claims
+// an SDL_Window, so one is made for the HWND
+// (SDL_PROP_WINDOW_CREATE_WIN32_HWND_POINTER). SDL's video subsystem comes up
+// for it - the Win32 path does not start it. SDL puts its own procedure in
+// front of the window's and calls the window's for every message
+// (SDL_windowsevents.c, WIN_WindowProc: `data->wndproc`), so Game_WndProc and
+// Fmv_WndProc still see what they saw; the game's own pump dispatches, SDL's
+// is not run. SDL does not destroy a window it did not make. One window, kept
+// until the process ends: the Win32 path has one.
+SDL_Window* SdlWindowFor(void* window) {
+    static void* made_for;
+    static SDL_Window* made;
+    if (!window) bof3::Fatal("game_window: an SDL window was asked for no window");
+    if (made) {
+        if (made_for != window)
+            bof3::Fatal("game_window: an SDL window was made for the window %p, and now one is asked for %p", made_for, window);
+        return made;
+    }
+    if (!IsWindow(static_cast<HWND>(window))) bof3::Fatal("game_window: %p is not a window, so SDL cannot take it", window);
+    if (!SDL_WasInit(SDL_INIT_VIDEO)) {
+        // BeforeVideo's two hints, not its class: "Bof3" is the Win32
+        // path's own class here, and SDL registers its default for itself.
+        SDL_SetHint("SDL_WINDOWS_DPI_AWARENESS", "unaware");
+        SDL_SetHint(SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "1");
+        if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) bof3::Fatal("game_window: SDL's video for the Win32 window: %s", SDL_GetError());
+    }
+    const SDL_PropertiesID props = SDL_CreateProperties();
+    if (!props || !SDL_SetPointerProperty(props, SDL_PROP_WINDOW_CREATE_WIN32_HWND_POINTER, window))
+        bof3::Fatal("game_window: the properties of an SDL window for the Win32 window: %s", SDL_GetError());
+    made = SDL_CreateWindowWithProperties(props);
+    SDL_DestroyProperties(props);
+    if (!made) bof3::Fatal("game_window: an SDL window for the Win32 window %p: %s", window, SDL_GetError());
+    made_for = window;
+    bof3::Log("game_window: an SDL window made for the Win32 window %p (the SDL GPU backend claims SDL's)", window);
+    return made;
+}
+
 void ShowPointer(bool show) { ShowCursor(show ? TRUE : FALSE); }
 
 unsigned SystemDpi() { return win32::SystemDpi(); }

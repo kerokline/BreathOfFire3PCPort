@@ -35,6 +35,12 @@ const Picture* Playing();
 // clock stops with the picture, and the audio stream with them.
 void Pause(bool on);
 
+// The current frame by the renderer's device (render::PresentMovie): the
+// client cleared to black and the frame in the rectangle. Every draw off
+// Windows; on Windows the draw under the SDL GPU backend
+// (render::MoviesByRenderer). Not in a build without that backend.
+void DrawByRenderer(const Picture& p);
+
 // ---- the system's half (fmv_play_win32.cpp on Windows) ----------------------
 
 namespace native {

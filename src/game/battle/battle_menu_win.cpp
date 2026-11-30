@@ -55,9 +55,7 @@
 #include "input/sigma.h"
 #include "video/movie.h"
 #include "os/os.h"
-#ifndef _WIN32
-#include "render/render_d3d11.h"   // the movies' picture off Windows (native::Draw)
-#endif
+#include "render/render_backend.h"   // the movies' picture by the renderer (DrawByRenderer)
 
 namespace {
 
@@ -1053,6 +1051,44 @@ void Pause(bool on) {
     }
 }
 
+#if !defined(_WIN32) || BOF3X_SDLGPU
+// The picture by the renderer's device, which comes up for the first movie
+// frame where the movies are drawn so (the owner's call of 2026-11-19;
+// docs/replacing-mci.md section 9; on Windows under the SDL GPU backend,
+// docs/sdl-gpu-round.md 6b.3): render::PresentMovie clears the client to
+// black and draws the frame into DIV-0035's rectangle - whole multiples pixel
+// for pixel, a fit averaged - so `border` is every draw's here.
+// BOF3X_FMV_SHOT_DIR, a developer's switch: each frame drawn is also written
+// there as AVI_<frame>.bmp or STR_<frame>.bmp (the whole client, frame 1 the
+// first), for tools/fmv_compare.py's reading against bof3x-fmvdump.
+void DrawByRenderer(const Picture& p) {
+    static bool asked = false;
+    static char shot_dir[512];
+    if (!asked) {
+        asked = true;
+        const std::uint32_t n = bof3::os::GetEnv("BOF3X_FMV_SHOT_DIR", shot_dir, sizeof shot_dir);
+        if (n >= sizeof shot_dir) bof3::Fatal("BOF3X_FMV_SHOT_DIR: longer than %u bytes", (unsigned)sizeof shot_dir - 1);
+        if (n) bof3::Log("fmv: each movie frame drawn is written to %s (BOF3X_FMV_SHOT_DIR)", shot_dir);
+    }
+    char shot[768];
+    if (shot_dir[0])
+        std::snprintf(shot, sizeof shot, "%s/%s_%04u.bmp", shot_dir, p.movie->Container(), p.movie->FramesDecoded());
+    render::MoviePicture m = {};
+    m.window = game_window::RendererWindow(p.window);
+    m.sdl_window = game_window::SdlWindow(p.window);
+    m.pixels = p.movie->Frame();
+    m.width = p.movie->Width();
+    m.height = p.movie->Height();
+    m.left = p.dest.left;
+    m.top = p.dest.top;
+    m.dest_w = p.dest.width;
+    m.dest_h = p.dest.height;
+    m.whole = p.whole;
+    m.shot = shot_dir[0] ? shot : nullptr;
+    if (!render::PresentMovie(m)) bof3::Log("fmv: the frame's shot %s was not written", shot);
+}
+#endif
+
 #ifndef _WIN32
 // ---- the system's half on a system that is not Windows -----------------------
 
@@ -1068,39 +1104,7 @@ namespace {
 
 }  // namespace
 
-// The picture by the renderer's device, which comes up for the first movie
-// frame on this system (the owner's call of 2026-11-19; docs/replacing-mci.md
-// section 9): render::PresentMovie clears the client to black and draws the
-// frame into DIV-0035's rectangle - whole multiples pixel for pixel, a fit
-// averaged - so `border` is every draw's here. BOF3X_FMV_SHOT_DIR, a
-// developer's switch: each frame drawn is also written there as
-// AVI_<frame>.bmp or STR_<frame>.bmp (the whole client, frame 1 the first), for
-// tools/fmv_compare.py's reading against bof3x-fmvdump.
-void Draw(const Picture& p, bool) {
-    static bool asked = false;
-    static char shot_dir[512];
-    if (!asked) {
-        asked = true;
-        const std::uint32_t n = bof3::os::GetEnv("BOF3X_FMV_SHOT_DIR", shot_dir, sizeof shot_dir);
-        if (n >= sizeof shot_dir) bof3::Fatal("BOF3X_FMV_SHOT_DIR: longer than %u bytes", (unsigned)sizeof shot_dir - 1);
-        if (n) bof3::Log("fmv: each movie frame drawn is written to %s (BOF3X_FMV_SHOT_DIR)", shot_dir);
-    }
-    char shot[768];
-    if (shot_dir[0])
-        std::snprintf(shot, sizeof shot, "%s/%s_%04u.bmp", shot_dir, p.movie->Container(), p.movie->FramesDecoded());
-    render::MoviePicture m = {};
-    m.window = game_window::RendererWindow(p.window);
-    m.pixels = p.movie->Frame();
-    m.width = p.movie->Width();
-    m.height = p.movie->Height();
-    m.left = p.dest.left;
-    m.top = p.dest.top;
-    m.dest_w = p.dest.width;
-    m.dest_h = p.dest.height;
-    m.whole = p.whole;
-    m.shot = shot_dir[0] ? shot : nullptr;
-    if (!render::PresentMovie(m)) bof3::Log("fmv: the frame's shot %s was not written", shot);
-}
+void Draw(const Picture& p, bool) { DrawByRenderer(p); }
 
 std::intptr_t Subclass(void*) { Refuse("movie procedure"); }
 void Unsubclass(void*, std::intptr_t) { Refuse("movie procedure"); }

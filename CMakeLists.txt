@@ -208,6 +208,40 @@ if(NOT WIN32)
     set(SDL_UNIX_CONSOLE_BUILD ON CACHE BOOL "" FORCE)
   endif()
 endif()
+# The SDL GPU render backend (src/render/render_sdlgpu.cpp,
+# docs/sdl-gpu-round.md; IDEAS I63), behind one switch: the backend's source,
+# the name BOF3X_RENDER_API=sdlgpu, and SDL's GPU API in the SDL this build
+# makes. On off Windows (SDL's Vulkan driver). Off on Windows until stage S3
+# (the round's 6a): -DBOF3X_SDLGPU=ON turns it on there, where SDL adds its
+# Direct3D 12 driver when it finds dxgi1_6.h and its Vulkan driver with
+# SDL_VULKAN. SDL's 2D renderer does not take the GPU API as a driver: the
+# launcher keeps the drivers it was measured on.
+if(WIN32)
+  option(BOF3X_SDLGPU "Build the SDL GPU render backend (BOF3X_RENDER_API=sdlgpu)" OFF)
+else()
+  option(BOF3X_SDLGPU "Build the SDL GPU render backend (BOF3X_RENDER_API=sdlgpu)" ON)
+endif()
+if(BOF3X_SDLGPU)
+  set(SDL_GPU ON CACHE BOOL "" FORCE)
+  set(BOF3X_SDLGPU_DEFINE BOF3X_SDLGPU=1)
+else()
+  set(SDL_GPU OFF CACHE BOOL "" FORCE)
+  set(BOF3X_SDLGPU_DEFINE BOF3X_SDLGPU=0)
+endif()
+set(SDL_RENDER_GPU OFF CACHE BOOL "" FORCE)
+# Windows: SDL's Vulkan GPU driver beside its Direct3D 12 one, a second switch
+# (SDL's Vulkan support is off there otherwise). SDL's 2D renderer does not
+# take Vulkan as a driver either (docs/sdl-gpu-round.md 6b.1).
+if(WIN32)
+  option(BOF3X_SDLGPU_VULKAN "Windows: SDL3's GPU API with its Vulkan driver too (needs BOF3X_SDLGPU)" OFF)
+  if(BOF3X_SDLGPU_VULKAN AND NOT BOF3X_SDLGPU)
+    message(FATAL_ERROR "BOF3X_SDLGPU_VULKAN needs BOF3X_SDLGPU")
+  endif()
+  if(BOF3X_SDLGPU_VULKAN)
+    set(SDL_VULKAN ON CACHE BOOL "" FORCE)
+    set(SDL_RENDER_VULKAN OFF CACHE BOOL "" FORCE)
+  endif()
+endif()
 FetchContent_Declare(SDL3
   GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
   GIT_TAG release-3.4.16
@@ -228,6 +262,26 @@ if(WIN32)
   if(NOT _sdl_value)
     message(FATAL_ERROR "SDL was configured without its Direct3D 11 renderer: see the SDL_DIRECTX block above")
   endif()
+  # The GPU API asked for and what SDL made of it (SDL_GPU_D3D12 is set only
+  # when dxgi1_6.h was found), and the 2D renderer's drivers left as they were.
+  foreach(_sdl_out SDL_VIDEO_RENDER_GPU SDL_VIDEO_RENDER_VULKAN)
+    get_directory_property(_sdl_value DIRECTORY "${SDL3_SOURCE_DIR}" DEFINITION ${_sdl_out})
+    if(_sdl_value)
+      message(FATAL_ERROR "SDL was configured with ${_sdl_out}, which this build keeps out of the launcher's renderer")
+    endif()
+  endforeach()
+  get_directory_property(_sdl_gpu_d3d12 DIRECTORY "${SDL3_SOURCE_DIR}" DEFINITION SDL_GPU_D3D12)
+  get_directory_property(_sdl_gpu_vulkan DIRECTORY "${SDL3_SOURCE_DIR}" DEFINITION SDL_GPU_VULKAN)
+  if(BOF3X_SDLGPU AND NOT _sdl_gpu_d3d12)
+    message(FATAL_ERROR "BOF3X_SDLGPU: SDL found no dxgi1_6.h, so its Direct3D 12 GPU backend is not in the build")
+  endif()
+  if(BOF3X_SDLGPU_VULKAN AND NOT _sdl_gpu_vulkan)
+    message(FATAL_ERROR "BOF3X_SDLGPU_VULKAN: SDL's Vulkan GPU backend is not in the build")
+  endif()
+  if(NOT BOF3X_SDLGPU AND (_sdl_gpu_d3d12 OR _sdl_gpu_vulkan))
+    message(FATAL_ERROR "SDL was configured with its GPU API, which BOF3X_SDLGPU did not ask for")
+  endif()
+  message(STATUS "SDL's GPU API on Windows: Direct3D 12 '${_sdl_gpu_d3d12}', Vulkan '${_sdl_gpu_vulkan}'")
 endif()
 
 # --- Dear ImGui, for the drawn launcher (docs/launcher-portable.md, stage P1;
@@ -398,7 +452,13 @@ if(NOT WIN32)
   include(cmake/linux_target.cmake)
   return()
 endif()
+# The SDL GPU backend's file is in no Windows list (linux_tree.py's
+# LINUX_ONLY, from which the Linux list takes it): the switch adds it here.
+if(BOF3X_SDLGPU)
+  list(APPEND _dll_sources src/render/render_sdlgpu.cpp)
+endif()
 add_library(bof3x SHARED ${_dll_sources})
+target_compile_definitions(bof3x PRIVATE ${BOF3X_SDLGPU_DEFINE})
 add_dependencies(bof3x bof3x_symbols bof3x_rebase)
 target_include_directories(bof3x PRIVATE src third_party "${_gen_dir}")
 set_target_properties(bof3x PROPERTIES PREFIX "" OUTPUT_NAME "bof3x")

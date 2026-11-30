@@ -40,6 +40,82 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      (IDEAS I75 step 1). Owed by a person: the probe's app on a phone, the probe on the Pi (the doc's section 5).
 
 00. **Next, 2026-11-16** (the order is the owner's; these are the candidates):
+   - **The SDL GPU render backend (IDEAS I63): stages S1 and S2 done on the laptop, 2026-11-28 and 29, branch
+     `feat/renderer-sdl-gpu`, not merged to `main`** ([`sdl-gpu-round.md`](sdl-gpu-round.md); scratch
+     `~/bof3x-runs/sdlgpu1128`, `radeon1128`, `s2_1128`). `BOF3X_RENDER_API=sdlgpu` runs the recorded frame through
+     SDL3's GPU API (Vulkan, Linux only); Direct3D 11 is still the default. **The owner, 2026-11-28 (evening): the
+     branch merges into `main` after S3, and the launcher's setting waits until then.**
+     **S1:** the shots are byte-equal to Direct3D 11's on llvmpipe; on the Radeon they differ by one step in the
+     draw by texel (accepted, counted). The Radeon's run-to-run fault is traced and avoided (its 5.3).
+     **S2 (its 5.4 to 5.8):** the SatPixie look is Direct3D 11's picture to one step on at most 210 pixels of a
+     shot, once the GLSL's remainder was made what FXC compiles `fmod` to (its 4.3: the look's grain is seeded by
+     it); the wide picture at three ratios, scale 1 to 3, the present's scaling, the movies (a whole multiple and a
+     fit) and the in-between picture are byte-equal on llvmpipe; both backends pass one window sequence (maximise,
+     borderless and back with the scale change, minimise, back) and vsync; a frame's draw step is under 2.2 ms on
+     the game thread under either. `BOF3X_SHOT_PICTURE=1` is now Direct3D 11's too.
+     **The window tests ran on a headless Mutter, not on the laptop's panel:** the laptop's session was locked, and
+     a window that never gets the focus leaves the game at frame 1 (`App_Active`). **Owed: the owner's eye on a
+     window of the laptop's own desktop under `BOF3X_RENDER_API=sdlgpu`** (a drag resize, F8, the 125 % scaling),
+     in `sdl-gpu-round.md` 5.6's "Not run".
+     **Next is S3, Windows, staged 2026-11-29** ([`sdl-gpu-round.md`](sdl-gpu-round.md) 6a has it in full). The
+     owner's answers that day: **Direct3D 12 first** on Windows (what a player expects there; it needs no Vulkan
+     loader); the Win32 window path stays supported under `sdlgpu`, for the hash checks; draft pull request #302 is
+     open so that CI builds every push (it does not merge before S3's end). SDL's Direct3D 12 backend takes the
+     DXBC that FXC writes (shader model 5.1), so no DXC and no DXIL: the round's earlier line on that was wrong.
+     **The laptop's four edits before S3 are done, 2026-11-29** ([`sdl-gpu-round.md`](sdl-gpu-round.md) 5.10;
+     scratch `~/bof3x-runs/s3pre_1129`): no picture changed (the shots and the movie's frames byte-equal to S2's
+     under both backends on llvmpipe). What the desktop finds:
+       1. **The build switch:** `-DBOF3X_SDLGPU=ON` (off on Windows by default). It adds `render_sdlgpu.cpp`,
+          takes the name `sdlgpu`, and sets `SDL_GPU`; SDL's Vulkan driver on Windows still wants `SDL_VULKAN`.
+          Never configured on Windows.
+       2. **The window:** the backend reads `Options::sdl_window` (`game_window::SdlWindow`), not `hwnd`. The SDL
+          window path needs nothing more; the Win32 window path returns null and the backend stops by name, until
+          S3 makes an SDL window for the HWND and returns it there.
+       3. **The driver:** `BOF3X_SDLGPU_DRIVER=direct3d12|vulkan`; unset, Windows tries `direct3d12` then `vulkan`.
+          The driver, the device and the shader format are one log line; no device is a stop that names what SDL
+          has and what the build has.
+       4. **The shaders:** `kShaders` in `render_sdlgpu.cpp`. Direct3D 12 is a generated header and a second entry
+          in each of the eight rows; nothing else.
+       `render::PresentMovie` is still off Windows alone (the desktop's item 3 decides).
+     **The desktop, before S3: done 2026-11-29** ([`sdl-gpu-round.md`](sdl-gpu-round.md) 6b; scratch
+     `D:\bof3x-runs\sdlgpu-desk`):
+       1. SDL's GPU API links into both Windows widths with the laptop's switch on (`BOF3X_SDLGPU`), and
+          its Vulkan driver with a second option, `BOF3X_SDLGPU_VULKAN` (measured before the two were merged, as
+          SDL alone; the backend's own file not yet compiled in). Direct3D 12 adds about 100 KB to a stripped binary, Vulkan about 165 KB more; no new import.
+       2. Reference shots under Microsoft's Direct3D 11: eighteen runs, exit 0, kept beside the scratch with a
+          digest of each in the doc - the five `_ab` recipes twice (every pair byte-equal), the shown picture,
+          the look (one step on 1 or 2 pixels from run to run), three wide ratios, the frame hashes. The edited
+          Direct3D 11 half compiles at both widths and the 32-bit build ran them; the 64-bit build was not run.
+       3. **The movies: GDI is not shown** in a window that an SDL GPU swap chain has presented to, under
+          Direct3D 12 and Vulkan, at both widths (a probe: the draw succeeds, the screen keeps the last present,
+          also after the window is released). So Windows under `sdlgpu` takes `PresentMovie`, as Linux does.
+       4. The Direct3D 12 shaders exist: `shaders_d3d12.h`, eight shaders as `vs_5_1` / `ps_5_1`, from the one
+          HLSL text with the macro `SDLGPU` (`tools/compile_shaders.py` writes and checks both headers).
+          Direct3D 11's bytecode is byte-equal to before. SDL makes the backend's six pipelines of them in a
+          Direct3D 12 device and a frame through the scene and present pipelines reads back right; the look's
+          four were made, not drawn. They are not yet rows of `kShaders`, and the start-up source check for them is not written: S3's first step.
+     **S3 on the desktop: run 2026-11-29 but for a person's eye** ([`sdl-gpu-round.md`](sdl-gpu-round.md) 6c;
+     scratch `D:\bof3x-runs\sdlgpu-desk\s3`), built with `-DBOF3X_SDLGPU=ON -DBOF3X_SDLGPU_VULKAN=ON` (the switch
+     is still off by default on Windows). The Direct3D 12 shaders are rows of `kShaders`; the movies are the
+     renderer's under `sdlgpu`; the Win32 window path gets an SDL window for its HWND. On an RTX 3060 Ti:
+     Direct3D 12 and Vulkan draw the same bytes (329 of 329 shots without the look); against Direct3D 11 they
+     differ by one step on at most 1,080 pixels of a shot, and not at all with the draw by texel off; the frame
+     hashes agree; the opening's movie is the decoder's bytes; the Win32 path, the hosted `BOF3.exe` with Capcom's
+     procedure and the 64-bit build each draw the 32-bit SDL path's bytes. **The look under Vulkan on that card has
+     another grain** (its hash reads `sin`'s last bits). **The owner, 2026-11-30: leave it** - seen side by side on the laptop,
+     where the Radeon and llvmpipe differ the same way, no difference by eye (6c.7); DIV-0043 is not amended.
+     **The state hash, 2026-11-30** (6c.6; the merge of `main` at `1d199d1e`): the ten `o7w` routes under
+     Direct3D 11 twice, Direct3D 12 and Vulkan, identical on all 45,066 ticks; the five shot recipes on the merged
+     tree give 6c.2's numbers. CI's Linux build compiles the S3 edits. The pull request is out of draft.
+     **Left of S3:** the owner's eye on a window (a drag, F8, borderless, minimise, the focus lost, 125 %, vsync),
+     frame times, the ending's movie. **Linux on the merged tree, the laptop, 2026-11-30** (6c.7; scratch
+     `~/bof3x-runs/hash1130`): the ten state-hash routes identical between Direct3D 11 and SDL GPU on all 45,257
+     ticks and against the pair of 2026-11-23; `tg900`, the opening's movie and `textureglitch_ab` byte-equal
+     between the backends and to S2's on llvmpipe. Of S2's runs not repeated there: the wide ratios, the
+     in-between picture, the window tests. Then the owner's
+     merge and the launcher's setting. Found on the way and fixed: D442 (S1). **The desktop's review**
+     ([`s1-s2-code-review.md`](s1-s2-code-review.md), 2026-11-29): the 32-bit Windows build compiles at `e4b39630`
+     (not run), no correctness fault, three findings taken up on the laptop the same day (its section 6).
    - **State by name (IDEAS I54): RUN on the laptop 2026-11-25, branch `sbn/round`, not merged to `main`, no PR**
      ([`state-by-name-round.md`](state-by-name-round.md) 4b; scratch `~/bof3x-runs/sbn1125`). A quicksave is format 2;
      a take at one of fifteen yield sites loads in another build; anything else another build refuses and offers as

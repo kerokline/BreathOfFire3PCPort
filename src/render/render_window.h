@@ -1,7 +1,7 @@
 // The renderer's window: the two things render_d3d11.cpp needs from it
 // (docs/linux-round.md, "The 38 files, staged as one round", R9).
 //
-// `window` is Options::hwnd, as the set-up handed it to InitD3d11. The
+// `window` is Options::hwnd, as the set-up handed it to InitBackend. The
 // renderer does not make, move or size a window; it asks only these two.
 //
 //   Windows: `window` is the game's HWND. Both are defined in render_d3d11.cpp

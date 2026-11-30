@@ -21,6 +21,8 @@
 #include <cstdint>
 #include <vector>
 
+struct SDL_Window;
+
 namespace game_window {
 
 // The switch: 1 through PatchBytes("WindowSdl") in WinMain_Inject; 0 when the
@@ -76,6 +78,15 @@ bool ClientSize(void* window, unsigned* width, unsigned* height);
 // (DXVK-native takes the SDL window as its HWND, docs/linux-round.md 6,
 // call 1); any other window (Capcom's WinMain's) as it was handed in.
 void* RendererWindow(void* window);
+
+// The same window as SDL's own, for a renderer that draws through SDL's GPU
+// API (render::Options.sdl_window, render_sdlgpu.cpp). On the SDL path it is
+// the window. A window that is not the SDL path's - the Win32 window path, or
+// one handed in by Capcom's WinMain - has no SDL window: on Windows, when the
+// renderer is the SDL GPU backend, one is made for its HWND at the first call
+// and kept (native::SdlWindowFor); otherwise null, and that renderer stops by
+// name on a null.
+SDL_Window* SdlWindow(void* window);
 
 // After Display_Teardown: the window and SDL's video subsystem go.
 void Destroy();

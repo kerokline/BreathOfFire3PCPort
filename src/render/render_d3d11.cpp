@@ -18,7 +18,6 @@
 #include "render/render_d3d11.h"
 
 #include <filesystem>
-#include <fstream>
 #include <cstdlib>
 #include <d3d11.h>
 #ifdef _WIN32
@@ -33,12 +32,13 @@
 #include "common/sha256.h"
 #include "hook/log.h"
 #include "render/fb_grab.h"
+#include "render/render_common.h"
 #include "render/render_window.h"
 #include "render/satpixie.h"
 #include "render/shaders_compiled.h"
 #include "os/os.h"
 
-namespace render {
+namespace render::d3d11 {
 namespace {
 
 // --- state ---------------------------------------------------------------------------
@@ -76,7 +76,6 @@ ID3D11SamplerState* g_sampler_present_point;
 ID3D11SamplerState* g_sampler_present_linear;
 ID3D11RasterizerState* g_raster;
 ID3D11BlendState* g_blend_off;
-enum class Look { kClean, kSatpixie };
 Look g_look = Look::kClean;   // DIV-0043 satpixie.cpp (our own CRT, DIV-0037, withdrawn 2026-09-27)
 // The looks' clock, in game frames: +1 a present. With the in-between
 // (interp.h) an in-between and the present after it are half a frame each,
@@ -114,50 +113,29 @@ struct GrabSlot {
 };
 GrabSlot g_grab_slots[fb_grab::kSlots];
 
-unsigned char* g_scratch;   // a texture's pixels converted to B8G8R8A8
-U g_scratch_bytes;
-unsigned char* g_scratch_stp;   // DIV-0160: the same texture's bit-15 plane, one byte a texel
-U g_scratch_stp_bytes;
-bool g_scratch_has_stp;         // Convert's last: the surface carries bit 15 (its plane is in g_scratch_stp)
 bool g_stp_view;                // BOF3X_STPVIEW, diagnostic: draw bit-15 texels magenta
+
+// BOF3X_SHOT_PICTURE, diagnostic (render_sdlgpu.cpp has the same): SaveFrame
+// writes the picture as the window shows it - the present's scaling and the
+// look included - and not the target. The present then draws into g_shown, a
+// texture of the client's size and the swap chain's format, and copies it to
+// the back buffer: one drawing, so the look's trail advances once, and the
+// back buffer of a DISCARD swap chain is not read after its present.
+bool g_shot_picture;
+ID3D11Texture2D* g_shown;
+ID3D11RenderTargetView* g_shown_rtv;
+U g_shown_w, g_shown_h;
+bool g_shown_stale;        // a present since g_shown was drawn showed nothing
+bool g_shown_stale_said;
 
 std::uint32_t g_main_thread;
 
 // --- helpers -------------------------------------------------------------------------
 
-// The game's x87 arithmetic runs under control word 0x027F
-// (docs/psx-library-layer.md section 2, 11 million calls measured), and a
-// driver's present is free to change it - the fixed-point conversions in the
-// frame after went wrong the first time this backend showed a frame. Every
-// entry into Direct3D keeps the word it found.
-class FpuGuard {
-public:
-    FpuGuard() { __asm__ volatile("fnstcw %0" : "=m"(cw_)); }
-    ~FpuGuard() { __asm__ volatile("fldcw %0" : : "m"(cw_)); }
-    FpuGuard(const FpuGuard&) = delete;
-    FpuGuard& operator=(const FpuGuard&) = delete;
-
-private:
-    std::uint16_t cw_;
-};
-
 void Check(HRESULT hr, const char* what) {
     // Through the 32-bit word: a long is 64 bits on Linux, and a negative
     // HRESULT widened to it printed as 0xFFFFFFFF80004005.
     if (FAILED(hr)) bof3::Fatal("render: %s failed, HRESULT 0x%08lX", what, static_cast<unsigned long>(static_cast<std::uint32_t>(hr)));
-}
-
-// BOF3X_PRESENT: clean (unset) or satpixie (DIV-0043). "crt" was our own
-// look (DIV-0037), withdrawn 2026-09-27; asking for it stops loudly rather
-// than silently drawing something else (the launcher maps an old ini's
-// screen=crt to satpixie itself).
-Look LookWanted() {
-    char text[16];
-    const std::uint32_t n = bof3::os::GetEnv("BOF3X_PRESENT", text, sizeof text);
-    if (n == 0) return Look::kClean;
-    if (n < sizeof text && std::strcmp(text, "clean") == 0) return Look::kClean;
-    if (n < sizeof text && std::strcmp(text, "satpixie") == 0) return Look::kSatpixie;
-    bof3::Fatal("BOF3X_PRESENT=%s: clean or satpixie", n < sizeof text ? text : "...");
 }
 
 template <class T> void Release(T*& p) {
@@ -169,8 +147,30 @@ template <class T> void Release(T*& p) {
 
 
 // --- shaders ---------------------------------------------------------------------------
+//
+// The macro SDLGPU makes each text the shader of SDL's GPU API under Direct3D
+// 12 (tools/compile_shaders.py, shaders_d3d12.h; docs/sdl-gpu-round.md 6a).
+// Direct3D 11 never defines it: its bytecode is what it was before the macro.
+// With it: SDL's register spaces (SDL_gpu.h, SDL_CreateGPUShader: a vertex
+// shader's uniforms space1, a pixel shader's textures and samplers space2 and
+// its uniforms space3); the vertex inputs named TEXCOORDn, as SDL names
+// them, with the colours' bytes in memory order; render_sdlgpu.cpp's
+// DrawConstants and flags, and PSGpu in place of PS and PSStp.
 
 const char kSceneShader[] = R"(
+#ifdef SDLGPU
+cbuffer FrameConstants : register(b0, space1) { float2 target_size; float2 view_pad; };
+cbuffer DrawConstants : register(b0, space3) { uint flags; uint alpha_ref; uint alpha_func; uint factors;
+                                                float4 grab0; float4 grab1; float4 grab2; float4 grab3; };
+Texture2D tex : register(t0, space2);
+Texture2D grab : register(t1, space2);
+Texture2D stp_plane : register(t2, space2);
+Texture2D grab_b : register(t3, space2);
+SamplerState smp : register(s0, space2);
+SamplerState grab_smp : register(s1, space2);
+struct VSIn { float4 pos : TEXCOORD0; float4 diffuse : TEXCOORD1; float4 specular : TEXCOORD2; float2 uv : TEXCOORD3; };
+#define VERTEX_COLOUR(c) (c).bgra
+#else
 cbuffer FrameConstants : register(b0) { float2 target_size; float2 view_pad; };
 cbuffer DrawConstants : register(b1) { uint flags; uint alpha_ref; uint alpha_func; uint draw_pad; float4 grab0; float4 grab1;
                                         uint src_blend; uint dst_blend; uint2 draw_pad2; float4 grab2; float4 grab3; };
@@ -181,14 +181,16 @@ Texture2D grab_b : register(t3);
 SamplerState smp : register(s0);
 SamplerState grab_smp : register(s1);
 struct VSIn { float4 pos : POSITION; float4 diffuse : COLOR0; float4 specular : COLOR1; float2 uv : TEXCOORD0; };
+#define VERTEX_COLOUR(c) (c)
+#endif
 struct PSIn { float4 pos : SV_Position; float4 diffuse : COLOR0; float4 specular : COLOR1; float2 uv : TEXCOORD0; };
 PSIn VS(VSIn i) {
     PSIn o;
     float w = i.pos.w > 0.0 ? 1.0 / i.pos.w : 1.0;
     float2 ndc = float2((i.pos.x + view_pad.x + PIXEL_OFFSET) / target_size.x * 2.0 - 1.0, 1.0 - (i.pos.y + PIXEL_OFFSET) / target_size.y * 2.0);
     o.pos = float4(ndc * w, saturate(i.pos.z) * w, w);
-    o.diffuse = i.diffuse;
-    o.specular = i.specular;
+    o.diffuse = VERTEX_COLOUR(i.diffuse);
+    o.specular = VERTEX_COLOUR(i.specular);
     o.uv = i.uv;
     return o;
 }
@@ -240,7 +242,13 @@ float4 Shade(PSIn i, out bool blended, out float cover) {
         }
         uint w, h;
         stp_plane.GetDimensions(w, h);
+        // Under SDL's GPU API a slot is never empty (a 1 x 1 stand-in is
+        // bound): flag 256 says the plane is there.
+#ifdef SDLGPU
+        if (flags & 256u) {
+#else
         if (w > 0u) {
+#endif
             int2 p = min(int2(saturate(i.uv) * float2(w, h)), int2(w - 1u, h - 1u));
             const bool stp = stp_plane.Load(int3(p, 0)).r > 0.5;
             blended = stp || tex.Load(int3(p, 0)).a < 0.5;
@@ -281,6 +289,32 @@ float SourceFactor(uint e, float4 s) {
     if (e == 6u) return 1.0 - s.a;
     return 1.0;
 }
+#ifdef SDLGPU
+// render_sdlgpu.cpp's kSceneFragment from its flag 512 on, line for line: the
+// draw by texel without a second-source factor (docs/sdl-gpu-round.md 4.1).
+// 512 keeps the texels the draw blends; 1024 keeps the others and writes the
+// cover as alpha; 2048 one draw under SRCALPHA / INVSRCALPHA; 4096 one draw
+// under ONE / SRC_ALPHA, the source factor applied here (the factors that are
+// one number alone reach it). `factors`: the D3DBLEND pair, source low byte.
+float4 PSGpu(PSIn i) : SV_Target {
+    bool blended;
+    float cover;
+    float4 c = Shade(i, blended, cover);
+    if ((flags & 512u) && !blended) discard;
+    if (flags & 1024u) {
+        if (blended) discard;
+        c.a = saturate(cover);
+    }
+    if ((flags & 2048u) && !blended) c.a = saturate(cover);
+    if (flags & 4096u) {
+        const float4 s = saturate(c);
+        const float k = saturate(cover);
+        c = blended ? float4(s.rgb * SourceFactor(factors & 255u, s), SourceFactor(factors >> 8, s))
+                    : float4(s.rgb * k, 1.0 - k);
+    }
+    return c;
+}
+#else
 float3 DestFactor(uint e, float4 s) {
     if (e == 1u) return float3(0.0, 0.0, 0.0);
     if (e == 3u) return s.rgb;
@@ -300,11 +334,17 @@ PSOutStp PSStp(PSIn i) {
     o.f = blended ? float4(DestFactor(dst_blend, s), SourceFactor(src_blend, s)) : float4(1.0 - k, 1.0 - k, 1.0 - k, k);
     return o;
 }
+#endif
 )";
 
 const char kPresentShader[] = R"(
+#ifdef SDLGPU
+Texture2D tex : register(t0, space2);
+SamplerState smp : register(s0, space2);
+#else
 Texture2D tex : register(t0);
 SamplerState smp : register(s0);
+#endif
 struct PSIn { float4 pos : SV_Position; float2 uv : TEXCOORD0; };
 PSIn VS(uint id : SV_VertexID) {
     PSIn o;
@@ -480,79 +520,6 @@ void PutConstants(ID3D11Buffer* buffer, const void* data, U bytes) {
 
 // --- textures ------------------------------------------------------------------------------
 
-// The shift and width of a channel mask.
-void MaskBits(U mask, U* shift, U* bits) {
-    *shift = 0;
-    *bits = 0;
-    if (mask == 0) return;
-    while (!((mask >> *shift) & 1)) ++*shift;
-    while (*shift + *bits < 32 && ((mask >> (*shift + *bits)) & 1)) ++*bits;
-}
-// A channel of `raw` under a mask of `bits` at `shift`, widened to 8 bits with
-// the high bits repeated below, as DirectDraw expanded them.
-U Channel(U raw, U mask, U shift, U bits) {
-    if (bits == 0) return 0;
-    const U v = (raw & mask) >> shift;
-    if (bits >= 8) return v >> (bits - 8);
-    return (v << (8 - bits)) | (v >> (2 * bits > 8 ? 2 * bits - 8 : 0));
-}
-
-// Converts `pixels` (the surface's format) to B8G8R8A8 in the scratch buffer:
-// alpha 0 for a texel whose alpha bit is clear (a format with alpha) or that
-// equals the colour key `keyed` / `key`; 255 otherwise. DIV-0160: while the
-// textures carry bit 15 (render_shim.h StpTexels), a texel with its alpha bit
-// clear and a non-zero colour is a colour with bit 15 set - alpha 255 here, as
-// any drawn texel, and 255 in the bit-15 plane g_scratch_stp
-// (g_scratch_has_stp); alpha clear and colour 0 is transparent.
-const unsigned char* Convert(const Surface* s, const unsigned char* pixels, bool keyed, U key) {
-    const U bytes = s->width * s->height * 4;
-    if (bytes > g_scratch_bytes) {
-        if (g_scratch) std::free(g_scratch);
-        g_scratch = static_cast<unsigned char*>(std::malloc(bytes));
-        if (!g_scratch) bof3::Fatal("render: out of memory converting a %u x %u texture", s->width, s->height);
-        g_scratch_bytes = bytes;
-    }
-    g_scratch_has_stp = s->pf_amask != 0 && StpTexels();
-    if (g_scratch_has_stp && bytes / 4 > g_scratch_stp_bytes) {
-        if (g_scratch_stp) std::free(g_scratch_stp);
-        g_scratch_stp = static_cast<unsigned char*>(std::malloc(bytes / 4));
-        if (!g_scratch_stp) bof3::Fatal("render: out of memory converting a %u x %u texture", s->width, s->height);
-        g_scratch_stp_bytes = bytes / 4;
-    }
-    const U colour_mask = s->pf_rmask | s->pf_gmask | s->pf_bmask;
-    U rs, rb, gs, gb, bs, bb;
-    MaskBits(s->pf_rmask, &rs, &rb);
-    MaskBits(s->pf_gmask, &gs, &gb);
-    MaskBits(s->pf_bmask, &bs, &bb);
-    const U raw_mask = (s->bpp == 32 ? 0xFFFFFFFFu : 0xFFFFu) & ~s->pf_amask;
-    for (U y = 0; y < s->height; ++y) {
-        const unsigned char* row = pixels + y * s->pitch;
-        unsigned char* out = g_scratch + y * s->width * 4;
-        for (U x = 0; x < s->width; ++x) {
-            U raw;
-            if (s->bpp == 32) {
-                std::memcpy(&raw, row + x * 4, 4);
-            } else {
-                std::uint16_t p;
-                std::memcpy(&p, row + x * 2, 2);
-                raw = p;
-            }
-            U a = 0xFF;
-            unsigned char stp = 0;
-            if (s->pf_amask && !(raw & s->pf_amask)) {
-                if (g_scratch_has_stp && (raw & colour_mask) != 0) stp = 0xFF;   // DIV-0160: bit 15 set
-                else a = 0;
-            }
-            if (g_scratch_has_stp) g_scratch_stp[y * s->width + x] = stp;
-            if (keyed && ((raw ^ key) & raw_mask) == 0) a = 0;
-            const U v = (a << 24) | (Channel(raw, s->pf_rmask, rs, rb) << 16) | (Channel(raw, s->pf_gmask, gs, gb) << 8) |
-                        Channel(raw, s->pf_bmask, bs, bb);
-            std::memcpy(out + x * 4, &v, 4);
-        }
-    }
-    return g_scratch;
-}
-
 GpuTexture* GpuOf(Surface* s) {
     auto* g = static_cast<GpuTexture*>(s->gpu);
     if (g && (g->width != s->width || g->height != s->height)) {
@@ -588,8 +555,8 @@ GpuTexture* GpuOf(Surface* s) {
 
 // DIV-0160: uploads Convert's bit-15 plane, making the plane's texture on the
 // first upload that carries one.
-void PutStp(GpuTexture* g, const Surface* s) {
-    if (!g_scratch_has_stp) return;
+void PutStp(GpuTexture* g, const Surface* s, const unsigned char* plane) {
+    if (!plane) return;
     if (!g->stp) {
         D3D11_TEXTURE2D_DESC d = {};
         d.Width = s->width;
@@ -603,7 +570,7 @@ void PutStp(GpuTexture* g, const Surface* s) {
         Check(g_device->CreateTexture2D(&d, nullptr, &g->stp), "CreateTexture2D (bit 15)");
         Check(g_device->CreateShaderResourceView(g->stp, nullptr, &g->stp_srv), "CreateShaderResourceView (bit 15)");
     }
-    g_ctx->UpdateSubresource(g->stp, 0, nullptr, g_scratch_stp, s->width, 0);
+    g_ctx->UpdateSubresource(g->stp, 0, nullptr, plane, s->width, 0);
 }
 
 // Makes the GPU texture hold what `version` sees.
@@ -614,34 +581,20 @@ GpuTexture* Bind(TexVersion* version) {
     GpuTexture* g = GpuOf(s);
     if (version->pixels) {
         // A snapshot: what the surface held when the draw was recorded.
-        g_ctx->UpdateSubresource(g->texture, 0, nullptr, Convert(s, version->pixels, version->has_color_key, version->color_key),
-                               s->width * 4, 0);
-        PutStp(g, s);
+        const Converted c = Convert(s, version->pixels, version->has_color_key, version->color_key);
+        g_ctx->UpdateSubresource(g->texture, 0, nullptr, c.bgra, s->width * 4, 0);
+        PutStp(g, s, c.stp);
         s->dirty = s->pixels != nullptr;   // the live pixels come next, if there are any
     } else if (s->dirty) {
-        g_ctx->UpdateSubresource(g->texture, 0, nullptr, Convert(s, s->pixels, s->has_color_key, s->color_key), s->width * 4, 0);
-        PutStp(g, s);
+        const Converted c = Convert(s, s->pixels, s->has_color_key, s->color_key);
+        g_ctx->UpdateSubresource(g->texture, 0, nullptr, c.bgra, s->width * 4, 0);
+        PutStp(g, s, c.stp);
         s->dirty = false;
     }
     return g;
 }
 
 // --- the frame -------------------------------------------------------------------------------
-
-// `flat` is not compared: DrawPrimitive already baked it into the vertices.
-bool SameState(const PipeState& a, const PipeState& b) {
-    return a.texture == b.texture && a.src_blend == b.src_blend && a.dst_blend == b.dst_blend &&
-           a.blend_enable == b.blend_enable && a.alpha_test == b.alpha_test && a.alpha_ref == b.alpha_ref &&
-           a.alpha_func == b.alpha_func && a.color_key == b.color_key && a.specular == b.specular &&
-           a.alpha_modulate == b.alpha_modulate && a.point_filter == b.point_filter && a.topology == b.topology &&
-           a.grab_slot == b.grab_slot &&
-           (a.grab_slot == 0 || (a.grab_off[0] == b.grab_off[0] && a.grab_off[1] == b.grab_off[1] &&
-                                 a.grab_tile[0] == b.grab_tile[0] && a.grab_tile[1] == b.grab_tile[1] &&
-                                 a.grab_size[0] == b.grab_size[0] && a.grab_size[1] == b.grab_size[1])) &&
-           a.grab_slot2 == b.grab_slot2 &&
-           (a.grab_slot2 == 0 || (a.grab_off2[0] == b.grab_off2[0] && a.grab_off2[1] == b.grab_off2[1] &&
-                                  a.grab_size2[0] == b.grab_size2[0] && a.grab_size2[1] == b.grab_size2[1]));
-}
 
 // DIV-0125: copies the picture's (x, y, w, h), in game pixels, from the
 // target into grab slot `slot` at the target's scale - the view's columns
@@ -692,15 +645,6 @@ void Grab(const Command& c) {
 // One Draw call in state `s`. The flag word is kSceneShader's `flags`: 1
 // textured, 2 colour-key discard, 4 alpha modulate, 8 specular, 16 alpha
 // test (`func` a D3DCMP value; 8, ALWAYS, keeps every pixel).
-// DIV-0160 step 3: the D3DBLEND pairs PSStp can express - a source factor that
-// is one number for all three channels and a destination factor that reads
-// only the source. Capcom's D3d_SetBlend uses four: 5 / 6, 2 / 2, 1 / 4, 5 / 2.
-bool StpFactors(U src, U dst) {
-    const bool src_ok = src == 1 || src == 2 || src == 5 || src == 6;
-    const bool dst_ok = dst >= 1 && dst <= 6;
-    return src_ok && dst_ok;
-}
-
 // kSceneShader's DrawConstants; g_cb_draw is made at its size.
 struct DrawConstants {
     U flags, ref, func, pad;
@@ -854,32 +798,50 @@ bool WindowBuffers(U* cw, U* ch) {
     return true;
 }
 
+// BOF3X_SHOT_PICTURE: the picture just drawn into g_shown, copied to the back
+// buffer for the present.
+void ShownToWindow() {
+    if (!g_shot_picture) return;
+    g_ctx->OMSetRenderTargets(0, nullptr, nullptr);
+    ID3D11Texture2D* back = nullptr;
+    Check(g_swap->GetBuffer(0, __uuidof(ID3D11Texture2D), reinterpret_cast<void**>(&back)), "GetBuffer (the picture shown)");
+    g_ctx->CopyResource(back, g_shown);
+    Release(back);
+}
+
 void Show(bool in_between) {
     U cw = 0, ch = 0;
-    if (!WindowBuffers(&cw, &ch)) return;
-    // DIV-0042: with snap, an integer scale of the target on the window,
-    // centred, black borders - and the target follows the client (RequestScale),
-    // so in a window that is 1:1. Without snap, or when the client is smaller
-    // than the target (a window dragged small, or F8 back to a window from a
-    // borderless start, DIV-0036), the largest fit of the target's shape:
-    // the picture fills the client's height or width, never cropped.
-    const U kx = cw / g_target_w, ky = ch / g_target_h;
-    const U k = g_opt.snap ? (kx < ky ? kx : ky) : 0;
-    U w = g_target_w * k, h = g_target_h * k;
-    if (k == 0) {
-        if (static_cast<std::uint64_t>(cw) * g_target_h >= static_cast<std::uint64_t>(ch) * g_target_w) {
-            h = ch;
-            w = static_cast<U>(static_cast<std::uint64_t>(ch) * g_target_w / g_target_h);
-        } else {
-            w = cw;
-            h = static_cast<U>(static_cast<std::uint64_t>(cw) * g_target_h / g_target_w);
+    if (!WindowBuffers(&cw, &ch)) {
+        g_shown_stale = g_shot_picture;
+        return;
+    }
+    g_shown_stale = false;
+    const PictureRect r = PresentRect(cw, ch, g_target_w, g_target_h, g_opt.snap);   // DIV-0042
+    ID3D11RenderTargetView* out = g_window_rtv;
+    if (g_shot_picture) {
+        if (!g_shown || g_shown_w != cw || g_shown_h != ch) {
+            Release(g_shown_rtv);
+            Release(g_shown);
+            D3D11_TEXTURE2D_DESC d = {};
+            d.Width = cw;
+            d.Height = ch;
+            d.MipLevels = 1;
+            d.ArraySize = 1;
+            d.Format = DXGI_FORMAT_B8G8R8A8_UNORM;   // the swap chain's (MakeDevice)
+            d.SampleDesc.Count = 1;
+            d.Usage = D3D11_USAGE_DEFAULT;
+            d.BindFlags = D3D11_BIND_RENDER_TARGET;
+            Check(g_device->CreateTexture2D(&d, nullptr, &g_shown), "CreateTexture2D (the picture shown)");
+            Check(g_device->CreateRenderTargetView(g_shown, nullptr, &g_shown_rtv), "CreateRenderTargetView (the picture shown)");
+            g_shown_w = cw;
+            g_shown_h = ch;
         }
+        out = g_shown_rtv;
     }
     const float black[4] = {0, 0, 0, 1};
-    g_ctx->ClearRenderTargetView(g_window_rtv, black);
-    g_ctx->OMSetRenderTargets(1, &g_window_rtv, nullptr);
-    D3D11_VIEWPORT vp = {static_cast<float>((cw > w ? cw - w : 0) / 2), static_cast<float>((ch > h ? ch - h : 0) / 2),
-                         static_cast<float>(w), static_cast<float>(h), 0, 1};
+    g_ctx->ClearRenderTargetView(out, black);
+    g_ctx->OMSetRenderTargets(1, &out, nullptr);
+    D3D11_VIEWPORT vp = {static_cast<float>(r.x), static_cast<float>(r.y), static_cast<float>(r.w), static_cast<float>(r.h), 0, 1};
     g_ctx->RSSetViewports(1, &vp);
     const float factor[4] = {0, 0, 0, 0};
     g_ctx->OMSetBlendState(g_blend_off, factor, 0xFFFFFFFF);
@@ -887,7 +849,8 @@ void Show(bool in_between) {
     g_last_in_between = in_between;
     g_picture_time += step;
     if (g_look == Look::kSatpixie) {
-        SatpixieDraw(g_ctx, g_target_srv, g_window_rtv, vp, g_picture_time);
+        SatpixieDraw(g_ctx, g_target_srv, out, vp, g_picture_time);
+        ShownToWindow();
         const HRESULT hr = g_swap->Present(g_opt.vsync ? 1 : 0, 0);
         if (FAILED(hr) && hr != DXGI_STATUS_OCCLUDED) Check(hr, "Present");
         return;
@@ -902,11 +865,15 @@ void Show(bool in_between) {
     g_ctx->Draw(4, 0);
     ID3D11ShaderResourceView* none = nullptr;
     g_ctx->PSSetShaderResources(0, 1, &none);
+    ShownToWindow();
     const HRESULT hr = g_swap->Present(g_opt.vsync ? 1 : 0, 0);
     if (FAILED(hr) && hr != DXGI_STATUS_OCCLUDED) Check(hr, "Present");
 }
 
 }  // namespace
+
+const char* SceneHlsl() { return kSceneShader; }
+const char* PresentHlsl() { return kPresentShader; }
 
 namespace {
 D3D_FEATURE_LEVEL g_level;   // the device's, for InitOnFiber's line
@@ -962,6 +929,8 @@ void MakeDevice(const Options& options) {
     UINT flags = D3D11_CREATE_DEVICE_BGRA_SUPPORT;
     if (bof3::os::GetEnv("BOF3X_D3D_DEBUG", nullptr, 0) > 0) flags |= D3D11_CREATE_DEVICE_DEBUG;
     g_stp_view = bof3::os::GetEnv("BOF3X_STPVIEW", nullptr, 0) > 0;   // diagnostic (DIV-0160's plane)
+    g_shot_picture = bof3::os::GetEnv("BOF3X_SHOT_PICTURE", nullptr, 0) > 0;
+    if (g_shot_picture) bof3::Log("render: BOF3X_SHOT_PICTURE: a saved frame is the picture the window shows, not the target");
     HRESULT hr = D3D11CreateDeviceAndSwapChain(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, flags, levels, 3,
                                                D3D11_SDK_VERSION, &sd, &g_swap, &g_device, &got, &g_ctx);
     if (FAILED(hr) && (flags & D3D11_CREATE_DEVICE_DEBUG)) {
@@ -1224,7 +1193,7 @@ void PresentOnFiber(Frame& frame) {
 
 // --- public ----------------------------------------------------------------------------------
 
-void InitD3d11(const Options& options) {
+void Init(const Options& options) {
     g_main_thread = bof3::os::ThreadId();
     g_job_options = &options;
     RunOnFiber(Job::kInit);
@@ -1233,8 +1202,8 @@ void InitD3d11(const Options& options) {
 }
 
 namespace {
-// The target read back through a staging copy and written bottom-up as a
-// 24-bit BMP: no compressor to carry, and PIL reads it.
+// The target read back through a staging copy and written as a BMP
+// (render_common.h WriteBmp).
 bool SaveTexture(ID3D11Texture2D* texture, const std::filesystem::path& path) {
     D3D11_TEXTURE2D_DESC d = {};
     texture->GetDesc(&d);
@@ -1254,35 +1223,7 @@ bool SaveTexture(ID3D11Texture2D* texture, const std::filesystem::path& path) {
         bof3::Log("render: SaveFrame: Map failed");
         return false;
     }
-    // 54 = the 14-byte file header and the 40-byte BITMAPINFOHEADER; rows pad
-    // to 4 bytes; 2835 pixels a metre is 72 DPI.
-    const U w = d.Width, h = d.Height, row = (w * 3 + 3) & ~3u;
-    const U size = 54 + row * h;
-    auto* out = static_cast<unsigned char*>(std::calloc(1, size));
-    bool ok = out != nullptr;
-    if (ok) {
-        unsigned char* p = out;
-        auto put16 = [&](U v) { *p++ = static_cast<unsigned char>(v); *p++ = static_cast<unsigned char>(v >> 8); };
-        auto put32 = [&](U v) { put16(v & 0xFFFF); put16(v >> 16); };
-        *p++ = 'B'; *p++ = 'M';
-        put32(size); put32(0); put32(54);
-        put32(40); put32(w); put32(h); put16(1); put16(24); put32(0); put32(row * h); put32(2835); put32(2835); put32(0); put32(0);
-        for (U y = 0; y < h; ++y) {
-            const unsigned char* src = static_cast<const unsigned char*>(m.pData) + (h - 1 - y) * m.RowPitch;
-            unsigned char* dst = out + 54 + y * row;
-            for (U x = 0; x < w; ++x) {   // B8G8R8A8 -> B G R
-                dst[x * 3] = src[x * 4];
-                dst[x * 3 + 1] = src[x * 4 + 1];
-                dst[x * 3 + 2] = src[x * 4 + 2];
-            }
-        }
-        std::ofstream f(path, std::ios::binary | std::ios::trunc);
-        f.write(reinterpret_cast<const char*>(out), static_cast<std::streamsize>(size));
-        f.close();   // the flush is part of the write: a close that fails is a frame not saved
-        ok = !f.fail();
-        if (!ok) bof3::Log("render: SaveFrame: cannot write the file");
-        std::free(out);
-    }
+    const bool ok = WriteBmp(path, static_cast<const unsigned char*>(m.pData), d.Width, d.Height, m.RowPitch);
     g_ctx->Unmap(staging, 0);
     staging->Release();
     return ok;
@@ -1291,6 +1232,14 @@ bool SaveTexture(ID3D11Texture2D* texture, const std::filesystem::path& path) {
 bool SaveOnFiber(const wchar_t* path) {
     FpuGuard fpu;
     if (!g_target) return false;
+    if (g_shot_picture && g_shown) {
+        if (g_shown_stale && !g_shown_stale_said) {
+            g_shown_stale_said = true;
+            bof3::Log("render: BOF3X_SHOT_PICTURE: the last present showed nothing (the window minimised or gone): this saved "
+                      "frame and any other until a picture is shown is the last one shown, not the frame's (said once)");
+        }
+        return SaveTexture(g_shown, std::filesystem::path(path));
+    }
     return SaveTexture(g_target, std::filesystem::path(path));
 }
 
@@ -1441,6 +1390,9 @@ void RequestScale(U k) {
 void SetRescaleHook(void (*hook)(U)) { g_rescale_hook = hook; }
 U TargetHeight() { return g_target_h; }
 
+}  // namespace render::d3d11
+
+namespace render {
 #ifdef _WIN32
 // render_window.h on Windows: the HWND the set-up handed, and its client
 // rectangle. On Linux the SDL window code defines both (render_window.h).

@@ -11943,3 +11943,37 @@ start's frame and `Decode` mixes it from a second synth.
 build. The same-frame tail is not heard in play yet. Whether any area change
 stops and starts in one frame (its song change would then overlap) was not
 measured: the log line of each start shows it.
+
+## D442 — The quick menu's backdrop save stopped the game on Linux when the C runtime put its buffer above 4 GB (ours, DIV-0147's amendment; fixed 2026-11-28)
+
+**Who saw it, in which configuration:** the SDL GPU round
+([`sdl-gpu-round.md`](sdl-gpu-round.md)), on the Linux ELF of
+`feat/renderer-sdl-gpu`, headless, `textureglitch_ab` with
+`BOF3X_RENDER_API=sdlgpu` on llvmpipe (Mesa's software Vulkan driver): once
+in two runs of one build, then five of five on the next. Not seen under
+Direct3D 11 or on the Radeon, in about forty runs that day.
+
+**What happens:** the game stops at the title's load, about 220 frames in:
+`FATAL: ... d3d.cpp:553 Addr: 0x7... lies above 4 GB, where no word of the
+game can hold it`. The callers (a backtrace added for the hunt and not kept):
+`TitleMode_Load`, `LoadDatFile`, then the quick menu's `StoreCells`
+(`quick_menu.cpp`), which gave a `std::vector`'s block to `Gfx_StoreImage`.
+`Gfx_StoreImage` (`0x59E930`, Capcom's shape) takes its destination as a
+32-bit word. A vector's block is the C runtime's: on Linux it lies below 4 GB
+only while glibc serves it from the break, and above when it maps it, which
+depends on every allocation the process made before - the renderer's and the
+driver's among them. So the fault was in the tree since the backdrop was
+taken at the title's load (DIV-0147's amendment), and any change to what
+shares the process could bring it out. Windows' heap lies low in both builds
+(`render_shim.cpp`, `LowAlloc`'s note) and does not have it.
+
+**Fixed 2026-11-28:** `StoreCells` copies the cells from the shadow itself,
+row by row - `Gfx_StoreImage`'s own copy (a row is `w * 2` bytes, the shadow's
+rows 0x800 apart) with no 32-bit word between. No behaviour changes; no
+ledger entry.
+
+- Three starts of the same run after the fix: no stop.
+- **Not done:** the other places that hand a C runtime block to a function
+  of the game's were not searched for. `Gfx_LoadImage` reads its source
+  through a pointer and has no such limit; `Gfx_StoreImage`'s other callers
+  are the four effect states, whose destinations are in the image.

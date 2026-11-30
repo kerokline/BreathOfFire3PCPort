@@ -16,6 +16,7 @@
 // darkens the middle of a wide picture (DIV-0041) and leaves its bands
 // bright - the owner saw exactly that on the title's mural.
 #include "render/satpixie.h"
+#include "render/satpixie_params.h"
 
 
 #include <cmath>
@@ -31,17 +32,26 @@
 namespace render {
 namespace {
 
+// SDLGPU: SDL's GPU API under Direct3D 12 (render_d3d11.cpp's note on its
+// shaders): a pixel shader's uniforms are space3, its textures and samplers
+// space2. Both textures are bound with one linear sampler there too, so `lin`
+// at s0 serves tex1 as it does here.
 const char kShader[] = R"(
-cbuffer Params : register(b0) {
+#ifdef SDLGPU
+#define REG(r, space) register(r, space)
+#else
+#define REG(r, space) register(r)
+#endif
+cbuffer Params : REG(b0, space3) {
     float2 source_size; float2 output_size;
     float frame_count; float acc_modulate; float blur_x; float blur_y;
     float natural_vision; float gamma; float ghosting_on; float chroma_on;
     float chroma_strength; float vignette_on; float vignette_aspect; float wiggle_toggle;
     float scanroll; float overscan_crop; float shadow_mask; float pad0;
 };
-Texture2D tex0 : register(t0);
-Texture2D tex1 : register(t1);
-SamplerState lin : register(s0);
+Texture2D tex0 : REG(t0, space2);
+Texture2D tex1 : REG(t1, space2);
+SamplerState lin : REG(s0, space2);
 struct V { float4 pos : SV_Position; float2 uv : TEXCOORD0; };
 V VS(uint id : SV_VertexID) {
     V o;
@@ -192,14 +202,8 @@ float4 Picture(V i) : SV_Target {
 // The parameters, the preset's names and defaults (overscan_crop and
 // vignette_aspect 0 here, the file header says why). The first four and
 // frame_count are set by MakeSized and SatpixieDraw, not by a knob.
-struct Params {
-    float source_w, source_h, output_w, output_h;
-    float frame_count, acc_modulate, blur_x, blur_y;
-    float natural_vision, gamma, ghosting_on, chroma_on;
-    float chroma_strength, vignette_on, vignette_aspect, wiggle_toggle;
-    float scanroll, overscan_crop, shadow_mask, pad0;
-};
-static_assert(sizeof(Params) == 80, "the cbuffer's layout");
+// (The block itself is satpixie_params.h's, shared with render_sdlgpu.cpp.)
+using Params = SatpixieParams;
 
 Params g_p = {1, 1, 1, 1,
               0, 0.65f, 0.0f, 0.0f,
@@ -332,10 +336,29 @@ void PutParams(ID3D11DeviceContext* ctx) {
 
 }  // namespace
 
+const char* SatpixieHlsl() { return kShader; }
+
+SatpixieParams& SatpixieKnobs() {
+    static bool read;
+    if (!read) {
+        ReadKnobs();
+        read = true;
+    }
+    return g_p;
+}
+
+void SatpixieLogLook(U target_w, U target_h) {
+    bof3::Log("DIV-0043    SatPixie look: modulate %.2f, blur %.2f / %.2f, natural %g, gamma %.2f, ghosting %g, chroma %g x %.2f, "
+              "vignette %g (aspect %g), interference %g, rolling %g, overscan %g, mask %g; %u x %u",
+              g_p.acc_modulate, g_p.blur_x, g_p.blur_y, g_p.natural_vision, g_p.gamma, g_p.ghosting_on, g_p.chroma_on,
+              g_p.chroma_strength, g_p.vignette_on, g_p.vignette_aspect, g_p.wiggle_toggle, g_p.scanroll, g_p.overscan_crop,
+              g_p.shadow_mask, target_w, target_h);
+}
+
 void SatpixieResize(ID3D11Device* device, U target_w, U target_h, U) { MakeSized(device, target_w, target_h); }
 
 void SatpixieInit(ID3D11Device* device, U target_w, U target_h, U) {
-    ReadKnobs();
+    SatpixieKnobs();
     CheckSource();
     Check(device->CreateVertexShader(bof3::shaders::kSatPixieVS, sizeof bof3::shaders::kSatPixieVS, nullptr, &g_vs), "VS");
     g_accumulate = Pixel(device, "Accumulate", bof3::shaders::kSatPixieAccumulate);
@@ -358,11 +381,7 @@ void SatpixieInit(ID3D11Device* device, U target_w, U target_h, U) {
     s.MaxLOD = D3D11_FLOAT32_MAX;
     Check(device->CreateSamplerState(&s, &g_linear), "sampler");
     MakeSized(device, target_w, target_h);
-    bof3::Log("DIV-0043    SatPixie look: modulate %.2f, blur %.2f / %.2f, natural %g, gamma %.2f, ghosting %g, chroma %g x %.2f, "
-              "vignette %g (aspect %g), interference %g, rolling %g, overscan %g, mask %g; %u x %u",
-              g_p.acc_modulate, g_p.blur_x, g_p.blur_y, g_p.natural_vision, g_p.gamma, g_p.ghosting_on, g_p.chroma_on,
-              g_p.chroma_strength, g_p.vignette_on, g_p.vignette_aspect, g_p.wiggle_toggle, g_p.scanroll, g_p.overscan_crop,
-              g_p.shadow_mask, target_w, target_h);
+    SatpixieLogLook(target_w, target_h);
 }
 
 void SatpixieDraw(ID3D11DeviceContext* ctx, ID3D11ShaderResourceView* target, ID3D11RenderTargetView* window,

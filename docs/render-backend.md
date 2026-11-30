@@ -13,6 +13,12 @@ remains); the zero-depth corner clamp in the
 backend's `DrawPrimitive` (DIV-0044); and the released-surface snapshot fix
 found in the DIV-0048 runs (the last section below).
 
+**A second GPU half** (noted 2026-11-28): `render_d3d11.cpp` is one of two.
+[`sdl-gpu-round.md`](sdl-gpu-round.md) has the other, on SDL3's GPU API, the
+calls both take (`render_backend.h`) and what the two share
+(`render_common.h`). What this file says of Direct3D 11 still holds;
+`InitD3d11` is now `InitBackend`.
+
 ## 1. The shape of it
 
 Every function that draws — the Direct3D handlers, the glyph and cell and
