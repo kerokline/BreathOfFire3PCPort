@@ -6201,8 +6201,12 @@ designed in rather than bolted on.
   edge twice: an outline one pixel wide, at most 19 of 255 darker, none
   under `BOF3X_FILTER=point` (section 4; the owner, 2026-11-29: the same to
   the eye). A quick-save carries no cells: one pass on the body box after a
-  quick-load. `ReiAtTable` is kept. Owed: the state-hash routes, the full
-  self-tests, 4:3 and 21:9, the owner's play.
+  quick-load. `ReiAtTable` is kept. The full self-tests: 922 lines, 0
+  mismatches. The state hash, ten routes: with `BOF3X_LAYERING=0` the
+  branch equals `main`'s side; with the rule on, the VRAM shadow, the
+  unpack scratch, the upload queue and the packet pool differ from `main`
+  and no page of game state (section 7). Owed: pictures at 4:3 and 21:9,
+  the owner's play.
 - **Reversible?** `BOF3X_LAYERING=0`. `BOF3X_LAYERING_AHEAD`
   (1..8) and `BOF3X_LAYERING_RISE` (0..64) move the two numbers;
   `BOF3X_LAYERING_LOG=1` with a `BOF3X_DRAWORDER` window logs each

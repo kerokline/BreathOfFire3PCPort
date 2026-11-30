@@ -1,6 +1,6 @@
 # DIV-0071's rule against what a sprite shows: the opaque cells, and the feet drawn again
 
-**Status:** IN PROGRESS (2026-11-29, built and measured on branch `fix/layering-opaque-box`; the owner's eye in play is owed, and so are the state-hash routes and the full self-tests)
+**Status:** IN PROGRESS (2026-11-29, built and measured on branch `fix/layering-opaque-box`; the full self-tests and the state-hash routes run, section 7; the owner's eye in play is owed)
 
 The owner's question, 2026-11-29: Rei's tail "clips oddly" in several scenes; is it the fault Garr had,
 a box smaller than the sprite? It is. This is the narrower measure that
@@ -130,7 +130,40 @@ Checked: `BOF3X_SELFTEST_ONLY=1` with
 `BOF3.exe`: 15 self-test lines, 0 mismatches. The self-tests pin Capcom's order, so they prove the
 takeovers are unbroken, not the rule.
 
-Not run: `BOF3X_SHADOW='*'`; the state-hash routes (the upload queue's earlier drain wants them); 4:3 and
-21:9; another language or a disc-built install; the 64-bit and Linux builds; the software renderer; the
+Not run: 4:3 and 21:9 in pictures (section 7's hash runs are 4:3); another language or a disc-built install; the 64-bit and Linux builds; the software renderer; the
 owner's play. The scenes where the owner first saw Rei's tail were not named, so none of them is a route
 here beyond Bunyan's house.
+
+## 7. The full self-tests and the state hash (2026-11-29, commit `b2da83b3`'s build)
+
+**Self-tests.** `BOF3X_SELFTEST_ONLY=1 BOF3X_SHADOW='*'`, the hosted `BOF3.exe`, an ini-less launcher
+folder: exit 0, 922 `MISMATCHES` lines, all 0, 0 FATAL (the count of
+[`hardening-1123.md`](hardening-1123.md)'s run).
+
+**State hash.** `sh.py` in the root (rec7's recorder: a quiet machine before each run, no compiler seen
+in any), the ten routes, Chinese, 4:3, three sides a route; all 30 runs ended rc 0.
+
+1. **The rule off** (`BOF3X_LAYERING=0`, the install `<repo>of3`, as the `c7` side): against `c7`
+   (ours, 2026-11-26) identical on every tick of seven routes; on `worldMapAndAreaTransition`, `caughFish`
+   and `masterAndManillo` one page differs, `0x6C3000` (`D3d_BackMaterialHandle`), the run-noise page on
+   record. Against Capcom's pair (`orig7` / `orig7b`) the check reports 3 to 33 pages from tick 0, as `c7`
+   itself does: the sides' standing signature, not read again here. So with the switch off nothing of this
+   branch reaches the game's state.
+2. **The rule on, `main` `421c0d1e` against the branch** (this root's game folder): 17 to 104 pages a
+   route, all of five kinds and none of them game logic:
+
+   | Pages | What | Routes |
+   |---|---|---|
+   | `Gfx_VramShadow` (12 to 92 pages) and `Gfx_UnpackScratch` (2 to 10) | sprite uploads applied in the pass, not at the frame's end; 2 to 146 ticks a page | all ten |
+   | `0x903000`, `0x929000` | `Gfx_UploadQueueCount` is at `0x9035A0`; `0x929000` holds `Gfx_OtPointers`; 3 to 202 ticks | all ten |
+   | `0x7E0000` (`Sprite_DrawRecords`, `Gfx_PacketNext`) | 1 to 1,576 ticks | `cutsceneAndNue`, `shop`, `whelpBoss`, `worldMapAndAreaTransition` |
+   | `0x6C3000` | the run-noise page | three |
+
+3. **Which part gives which page** (`shop`, each switch off on the branch's build): `main` against
+   `BOF3X_LAYERING_OPAQUE=0` differs in the VRAM shadow, the scratch and the two queue pages only: that is
+   the earlier drain. `BOF3X_LAYERING_OPAQUE=0` against `BOF3X_LAYERING_FEET=0` is identical on all 3,137
+   ticks: the opaque cells change the order of draws and no hashed byte. `BOF3X_LAYERING_FEET=0` against
+   the default differs in `0x7E0000` (75 ticks), `0x903000` and `0x929000` (32 and 30): the second draw's
+   primitive in the packet pool and the ordering table. The bytes inside those pages were not dumped.
+
+No page of party, script, map, battle or Rand state differs on any route.
