@@ -31,8 +31,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-15 and macos-26 are Apple silicon; macos-15-intel is x86-64.
-        runner: [macos-15, macos-26, macos-15-intel]
+        # macos-14 and macos-15 are Apple silicon; macos-15-intel is x86-64. (macos-26 got
+        # no runner in 15 minutes on 2026-11-30 and was dropped.)
+        runner: [macos-14, macos-15, macos-15-intel]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
@@ -55,7 +56,7 @@ jobs:
           {
             echo '### macOS low memory, ${{ matrix.runner }}'
             echo '```'
-            cat answers/machine.txt answers/*_*.txt 2>/dev/null | grep -vE '^  free ' || true
+            cat answers/machine.txt answers/*_*.txt 2>/dev/null || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 

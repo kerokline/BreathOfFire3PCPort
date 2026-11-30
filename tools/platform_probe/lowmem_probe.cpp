@@ -16,9 +16,9 @@
 //   facts    the processor, the page size, where this code, its stack and malloc
 //            lie; on macOS the __PAGEZERO this file was linked with and whether the
 //            process is translated (Rosetta); on Linux and Android mmap_min_addr
-//   image    at 0x400000 and then at 0xA00000: mmap by hint, held to the asked
-//            place (a kernel that puts it elsewhere is a miss, with what lies in the
-//            way where the system can say), every page written and read
+//   image    at 0x400000 and then at 0xA00000: memory at the asked place and nowhere
+//            else (a miss says what lies in the way where the system can say),
+//            every page written and read
 //   code     in the image's stub range, made read-and-execute after the write:
 //            x86-64's rel32 jump into this file's code, as bind.cpp writes it (it
 //            reaches only when this code lies within 2 GB); and a thunk that holds a
@@ -48,6 +48,7 @@
 #include <mach-o/dyld.h>
 #include <mach-o/loader.h>
 #include <mach/mach.h>
+#include <mach/mach_error.h>
 #include <mach/mach_vm.h>
 #include <sys/sysctl.h>
 #endif
@@ -189,10 +190,31 @@ void SayFreeBelow4G() {
 
 // ---- the cases ----------------------------------------------------------------------------------
 
-// mmap by hint, held to the asked place. No MAP_FIXED: it would take a range that is in use, and
-// MAP_FIXED_NOREPLACE is Linux's alone.
+// Memory at the asked place and nowhere else, never over a range that is in use. On Linux and
+// Android: mmap by hint, held to the place (MAP_FIXED would take a used range, and
+// MAP_FIXED_NOREPLACE is Linux's alone). On macOS a hint below the program's own end is moved up
+// by the kernel whatever is free there (measured, the first run of 2026-11-30), so the place is
+// asked of Mach, which refuses a range that is in use or outside the map.
 void* MapAt(std::uint64_t place, std::uint64_t bytes, int prot, const char** why) {
     static char buf[160];
+#if defined(__APPLE__)
+    mach_vm_address_t at = place;
+    kern_return_t kr = mach_vm_allocate(mach_task_self(), &at, bytes, VM_FLAGS_FIXED);
+    if (kr != KERN_SUCCESS) {
+        std::snprintf(buf, sizeof buf, "mach_vm_allocate refused: %s", mach_error_string(kr));
+        *why = buf;
+        return nullptr;
+    }
+    void* p = reinterpret_cast<void*>(at);
+    if (prot != (PROT_READ | PROT_WRITE) && mprotect(p, bytes, prot) != 0) {
+        std::snprintf(buf, sizeof buf, "mprotect failed: %s", std::strerror(errno));
+        *why = buf;
+        munmap(p, bytes);
+        return nullptr;
+    }
+    *why = "at the asked place";
+    return p;
+#else
     errno = 0;
     void* p = mmap(reinterpret_cast<void*>(place), bytes, prot, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (p == MAP_FAILED) {
@@ -208,6 +230,7 @@ void* MapAt(std::uint64_t place, std::uint64_t bytes, int prot, const char** why
     }
     *why = "at the asked place";
     return p;
+#endif
 }
 
 // The jump target: an address in this file's code, so distances are measured on the real layout.

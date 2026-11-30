@@ -8,6 +8,8 @@
 #
 # Forms:
 #   def     the linker's defaults: __PAGEZERO covers the low 4 GB
+#   pz4g    __PAGEZERO asked for by size, at the default 4 GB: shows the option alone is harmless
+#   pz2g    __PAGEZERO of 2 GB
 #   pz      __PAGEZERO shrunk to 16 KB
 #   pzlow   the same, and this file's code linked at 0x10000000 (as the Linux ELF is)
 #   nopie   pzlow without PIE, so the code stays at 0x10000000 (x86-64 only is expected to link)
@@ -29,9 +31,11 @@ archs="x86_64"
 [ "$(uname -m)" = "arm64" ] && archs="arm64 x86_64"
 
 for arch in $archs; do
-    for form in def pz pzlow nopie; do
+    for form in def pz4g pz2g pz pzlow nopie; do
         case "$form" in
             def) flags="" ;;
+            pz4g) flags="-Wl,-pagezero_size,0x100000000" ;;
+            pz2g) flags="-Wl,-pagezero_size,0x80000000" ;;
             pz) flags="-Wl,-pagezero_size,0x4000" ;;
             pzlow) flags="-Wl,-pagezero_size,0x4000 -Wl,-image_base,0x10000000" ;;
             nopie) flags="-Wl,-pagezero_size,0x4000 -Wl,-image_base,0x10000000 -Wl,-no_pie" ;;
