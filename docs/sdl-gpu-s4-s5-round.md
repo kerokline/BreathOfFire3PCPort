@@ -303,6 +303,38 @@ release notes. A first try of the runs left the display at the ini's
 default and so wrote "full screen" into S3's game folder's `BOF3.CFG`; it
 is put back to windowed, and those three runs are not counted.
 
+### 2b. 4C on Linux: what the laptop runs (asked 2026-11-30, not run)
+
+The desktop's chain is `D:\bof3x-runs\s4\s4chain.py` (not in the
+repository; its method is below). The same on the Linux build of this
+branch, where the build did not change (the backend was on there already)
+and what is new is the launcher: the key, the page, the question to SDL.
+
+- **Every run through the key.** A `bof3x.ini` beside the launcher with
+  `api=<word>` and `display=windowed`, and neither `BOF3X_RENDER_API` nor
+  `BOF3X_SDLGPU_DRIVER` in the environment. A run counts only when the
+  game's log names the API asked for: `render: API d3d11` for `d3d11`,
+  `SDL GPU driver vulkan` for `vulkan`.
+- **`api=d3d12` on Linux:** the launcher must say on stderr that it is not
+  used, with "Direct3D 12 is on Windows only.", and the game must start on
+  Direct3D 11 (DXVK-native). One run is enough.
+- **The shots:** the five `_ab` recipes under `d3d11` and `vulkan`, on
+  llvmpipe and on the Radeon, against `sdl-gpu-round.md` 6c.7's and 5.1's
+  runs: byte-equal on llvmpipe, and the Radeon's own numbers again.
+- **The state hash:** the ten routes, `d3d11` twice and `vulkan` once, as
+  6c.7 ran them: identical on every tick.
+- **The page:** `bof3x-launcher --check --script "open settings 2"
+  --capture <file.png>` draws it; on Linux it has the line about DXVK, and
+  "Direct3D 12" is grey. Headless (SDL's offscreen or dummy video driver)
+  SDL may refuse Vulkan too - its driver asks the video driver for a Vulkan
+  surface (`SDL_gpu_vulkan.c`, `VULKAN_PrepareDriver`) - so the question's
+  answer on a headless run and in a real session are two things to write
+  down. **If a headless start through the key therefore falls back to
+  Direct3D 11, that is a finding**: the harness's runs are headless, and
+  the key would then not reach the backend there.
+- **The owner's eye**, still owed from S2: the box and a window under each
+  entry on the laptop's own desktop.
+
 ### 2.3 What S4 does not do
 
 - It does not change a default, on any system.
