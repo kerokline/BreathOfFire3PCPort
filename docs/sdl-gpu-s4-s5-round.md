@@ -295,7 +295,7 @@ same. The DLL's import list is the same list.
 
 **Not done:** 4C whole (the five recipes and the ten state-hash routes on
 both widths through the key, the look, the wide ratios, the movies, a
-quicksave across entries; Linux through the key); 4M's items 1 and 3 to 6;
+quicksave across entries; Linux through the key: run the same day, 2c); 4M's items 1 and 3 to 6;
 the hosted suite, the exe-host run and the moved-base run on this branch;
 `data_census`, `reloc_census`, `quicksave_census`; the 64-bit build was
 built, not run; the Linux build is left to CI; `render-backend.md` and the
@@ -303,7 +303,7 @@ release notes. A first try of the runs left the display at the ini's
 default and so wrote "full screen" into S3's game folder's `BOF3.CFG`; it
 is put back to windowed, and those three runs are not counted.
 
-### 2b. 4C on Linux: what the laptop runs (asked 2026-11-30, not run)
+### 2b. 4C on Linux: what the laptop runs (asked 2026-11-30; run that day, 2c)
 
 The desktop's chain is `D:\bof3x-runs\s4\s4chain.py` (not in the
 repository; its method is below). The same on the Linux build of this
@@ -334,6 +334,75 @@ and what is new is the launcher: the key, the page, the question to SDL.
   the key would then not reach the backend there.
 - **The owner's eye**, still owed from S2: the box and a window under each
   entry on the laptop's own desktop.
+
+### 2c. 4C on Linux, run (the laptop, 2026-11-30)
+
+The branch at `f2ec1c5d`, built on the laptop (clang; the ELF and the
+launcher, no error). Scratch `~/bof3x-runs/s4_1130` (`krun.sh`,
+`shots.sh`, `hrun.sh`, `hash.sh`; `L/` is the launcher's folder of the
+runs, `page/` the page's pictures).
+
+**Every run through the key.** A folder with the launcher, the ELF and
+the three libraries; before each run its `bof3x.ini` is written with
+`api=<word>`, `display=windowed`, `scale=2`, `wide=0`, `interp=0`,
+`opt=none`, the language and `cache=`; `tools/input_run.py --launcher`
+starts the launcher there, headless (SDL's offscreen video driver), with
+neither variable in the environment. Each of the 52 runs ended rc 0 and its
+log names the API its ini asked for (`render: API d3d11`, or `render: API
+sdlgpu` with `SDL GPU driver vulkan`).
+
+**Headless, the key reaches the backend.** Under the offscreen video
+driver SDL answers that Vulkan can start (`bof3x-launcher: Vulkan can start
+on this computer (SDL's driver vulkan, asked in 27 ms)`; 39 to 43 ms in the
+page's runs), and the game starts on it. The fall-back 2b asked about does
+not happen on this machine, on llvmpipe or on the Radeon.
+
+**The shots**, the five `_ab` recipes, English, 640 x 480 (a cell is
+"shots byte-equal of shots; the most pixels that differ in one shot; pixels
+over one step in all shots"):
+
+| Recipe | llvmpipe: `vulkan` against `d3d11` | llvmpipe: `vulkan` against S2's SDL GPU run (`sdl-gpu-round.md` 5.4's build, `v_`) | The Radeon: `vulkan` against `d3d11` |
+|---|---|---|---|
+| `textureglitch_ab` | 36 of 36 | 36 of 36 | 1 of 36; 3,172; 2 |
+| `combat_ab` | 43 of 43 | 43 of 43 | 3 of 43; 739; 0 |
+| `dragonTransform_ab` | 73 of 73 | 73 of 73 | 2 of 73; 713; 3 |
+| `worldMapAndAreaTransition_ab` | 35 of 35 | 35 of 35 | 2 of 35; 3,239; 7 |
+| `shop_ab` | 35 of 35 | 35 of 35 | 2 of 35; 2,027; 0 |
+
+The Radeon's column is `sdl-gpu-round.md` 5.1's, number for number, but
+`shop_ab`'s 2,027 for 2,030 (the route's wait on a jingle). `d3d11`'s
+`textureglitch_ab` on llvmpipe is byte-equal to 6c.7's direct run too. So a
+start through the launcher with these ini lines draws what a direct start
+drew.
+
+**The state hash**, the ten routes, `orig6`'s settings but for the start
+(through the key; Chinese, `opt=none`, `BOF3X_LAYERING=0`, the tree's skip
+list), on the Radeon: `d3d11` twice and `vulkan` once.
+
+| Compared | Result |
+|---|---|
+| The two `d3d11` runs | no page differs on any route, `shop` among them |
+| `vulkan` against the pair (`statehash.py check`) | identical on every tick of all ten routes: 45,257 ticks |
+| `vulkan` against 6c.7's SDL GPU runs (a direct start, the variable set by hand) | identical on every tick of all ten |
+
+**`api=d3d12`.** One run: the launcher's stderr has `bof3x-launcher:
+api=d3d12 is not used. Direct3D 12 is on Windows only. The game uses
+Direct3D 11.`, the game's log `render: API d3d11 (BOF3X_RENDER_API unset)`,
+and the run plays to its end (15 shots).
+
+**The page.** `bof3x-launcher --check --script "open settings 2;click 365
+168;shot <file>"` draws it with the box open: "Direct3D 11 (default)",
+"Direct3D 12 - Direct3D 12 is on Windows only." in grey, "Vulkan"; under
+the three lines, "On this system, Direct3D 11 uses Vulkan through DXVK."
+Drawn twice with the same answer from SDL: headless (the offscreen driver)
+and on the laptop's own Wayland session (`wayland-0`; the session was
+locked, so no person saw it). The check saves `api=d3d11`.
+
+**Not run:** the look, the wide ratios, the movies and a quicksave across
+entries through the key; `set api=` in the page's script; the launcher's
+host tests (`config_tests`: CI's); the slow checks (CI's). **Owed, as
+before: the owner's eye** on the box and on a window under each entry on
+the laptop's own desktop.
 
 ### 2.3 What S4 does not do
 
