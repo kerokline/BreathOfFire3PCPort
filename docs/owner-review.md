@@ -13,13 +13,27 @@ Each item says what to do at the machine, what to look or listen for, and
 where the reading behind it is. Nothing here is a divergence until it is in
 [`DIVERGENCE.md`](DIVERGENCE.md).
 
+## 2026-11-29, tails and wings behind furniture, feet whole (branch `fix/layering-opaque-box`)
+
+[`layering-opaque-box.md`](layering-opaque-box.md), DIV-0071's amendment. Built and checked in captures at
+16:9; not seen in play.
+
+- **Bunyan's table, the swing at the plate:** the tail no longer comes over the table (DIV-0246 withdrawn
+  2026-11-30, the owner's call beside the PlayStation's frames); the table covers him throughout.
+- **Rei's tail, anywhere:** behind a table or a bed when his body is; his feet and shadow whole.
+  The scenes of the first report were not named: say where it is still wrong.
+- **Garr beside the push blocks:** his wing and arm are behind the block again (the disc's order). On
+  2026-10-29 they were accepted over it. Which one stays is the owner's call.
+- **Feet of a sprite standing by furniture:** drawn a second time over the floor. To look for: a foot or a
+  shadow drawn over something it should be behind.
+
 ## 2026-11-25, three scenes from the owner's report (branch `fix/scene-touchups`)
 
 [`scene-touchups-1125.md`](scene-touchups-1125.md). Built and checked in captures at 16:9; not seen in play.
 
 - **The Yraall road:** Teepo is behind Ryu through his kick (D436, DIV-0071's amendment).
 - **Bunyan's house, upstairs:** Rei's tail is behind the table while he talks, and over it from the frame he
-  turns away to the frame he turns back (DIV-0246). To settle by eye: whether the tail should come over the
+  turns away to the frame he turns back (DIV-0246; **withdrawn 2026-11-30**, the row above). To settle by eye: whether the tail should come over the
   table that early - it does from his first turn, 35 frames before his back is to the camera - or only once
   his back is turned. The plate is drawn over the tail.
 - **The plate on that table:** whole, its lower edge round (DIV-0247).

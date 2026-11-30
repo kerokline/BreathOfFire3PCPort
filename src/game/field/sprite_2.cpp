@@ -500,6 +500,12 @@ extern "C" void __cdecl Sprite_DrawPass(void) {
                 Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(FrameNode(layer)[1]));
             }
         }
+        // DIV-0071: the feet of a sprite kept in an earlier layer, again (layering.h).
+        const auto feet_again = [&item, layer] {
+            const bool more = item < DrawTable_Count && (DrawTable[item] >> 24) == layer;
+            layering::FeetUpTo(layer, more ? static_cast<std::uint16_t>(DrawTable[item] >> 16) : 0x10000u);
+        };
+        if (layering::g_mode == layering::kFloor) feet_again();
 
         for (;;) {
             count = Sprite_DrawListCount;
@@ -525,6 +531,7 @@ extern "C" void __cdecl Sprite_DrawPass(void) {
                     count = Sprite_DrawListCount;
                 }
                 ++item;
+                if (layering::g_mode == layering::kFloor) feet_again();
             }
 
             // Gather the run of sprites that comes before the table's next item.

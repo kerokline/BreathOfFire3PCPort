@@ -30,6 +30,7 @@ int g_rise = 2;
 // The feet and the shadow, round the sprite's screen point; and another
 // sprite's body, round its own.
 constexpr float kFeetHalfWidth = 14.0f, kFeetAbove = 6.0f, kFeetBelow = 8.0f;
+constexpr float kFeetWide = 24.0f, kFeetWideBelow = 12.0f;   // the feet drawn again (FeetDraw), at most
 constexpr float kBodyHalfWidth = 14.0f, kBodyAbove = 44.0f, kBodyBelow = 6.0f;
 // A cell record this many cells from the sprite's own is taken to be in the way.
 constexpr int kRecordReach = 2;
@@ -143,6 +144,67 @@ bool IsFloor(std::uint32_t prim, int feet) {
 
 enum Need { kNothing, kFloorOnly };
 
+// What a sprite drew in the last pass, cell by cell (amended 2026-11-29,
+// docs/layering-opaque-box.md): for each cell of its cell sprite, the screen
+// box of the cell's texels that are not texel 0, the part above the feet's
+// band only (LayerFor clips them: the shadow lies in that band, and the feet
+// have their own box). `all` is their union. The map's lists are tested
+// against these as well as the body box: a tail, an arm or a weapon outside
+// the 28 px body box is part of the sprite, and a piece of the map that is not
+// floor and reaches it is in the way.
+constexpr unsigned kCells = 32;
+struct Cells {
+    unsigned n;
+    Box box[kCells];   // past kCells, the rest joined into the last
+    Box all;
+};
+bool g_opaque = true;      // BOF3X_LAYERING_OPAQUE=0: the body box alone against the map's lists (a control)
+bool g_by_opaque;          // the last stop was by a cell outside the body box
+
+// The feet again (the same amendment): a sprite that a cell outside its body
+// box kept in an earlier layer than its body and feet alone would be drawn in
+// is drawn whole where it was kept - the table over the tail, Capcom's order -
+// and its feet are drawn a second time in that later layer, where its key
+// would have put the whole sprite among the layer's table items (after those
+// whose key is not above its own, before the rest and before the layer's own
+// sprites): over the floor that would cut them, which is all the rule found
+// under them there. "The feet" are the feet's box of the rule (kFeetHalfWidth,
+// kFeetAbove, kFeetBelow round the sprite's point): a copy of the sprite's
+// primitive, which the Direct3D end clips to that box (AfterSprite, FeetUpTo,
+// FeetClip). The same texture, the same texels at the same place.
+struct FeetDraw {
+    const unsigned char* sprite;
+    unsigned layer;            // drawn again in this layer,
+    unsigned key;              // after its table items whose key is not above this one
+    bool built;
+    unsigned slot;             // the ordering-table slot the sprite went to
+    unsigned char prim[0x20];  // the copy
+    Box box;                   // the feet's box, in the primitive's units
+};
+// The copies committed, by the buffer they went to: the Direct3D end asks by
+// the primitive's address (FeetClip). A buffer's are dropped by the next pass
+// that draws into it.
+struct Clip { std::uint32_t prim; Box box; };
+Clip g_clip[2][0x28];
+unsigned g_clip_n[2];
+FeetDraw g_feet[0x28];
+unsigned g_feet_n;
+bool g_feet_on = true;     // BOF3X_LAYERING_FEET=0: no second draw (a control)
+
+void Grow(Box& box, const Box& by) {
+    if (by.x0 < box.x0) box.x0 = by.x0;
+    if (by.y0 < box.y0) box.y0 = by.y0;
+    if (by.x1 > box.x1) box.x1 = by.x1;
+    if (by.y1 > box.y1) box.y1 = by.y1;
+}
+
+void Add(Cells& cells, const Box& box) {
+    if (cells.n == 0) cells.all = box;
+    else Grow(cells.all, box);
+    if (cells.n < kCells) cells.box[cells.n++] = box;
+    else Grow(cells.box[kCells - 1], box);
+}
+
 // The lowest and highest of a map cell's four corners.
 struct Height { int lo, hi; };
 Height CellHeight(unsigned x, unsigned z) {
@@ -174,21 +236,31 @@ bool SameHeightCell(std::uint32_t prim, const Height& height) {
 // reached her head, not her feet, and she was drawn through it). With
 // `table` (the table faerie, the layer it stands in), the top or a side of
 // a cell as high as the one it stands inside stops nothing.
-bool Stops(std::uint32_t prim, const Box& feet_box, const Box& whole_box, int feet, Need need, const Height* table = nullptr) {
+bool Stops(std::uint32_t prim, const Box& feet_box, const Box& whole_box, int feet, Need need, const Height* table = nullptr,
+           const Cells* cells = nullptr) {
     if (table != nullptr && SameHeightCell(prim, *table)) return false;
     if (Reaches(prim, feet_box) && !(need == kFloorOnly && IsFloor(prim, feet))) return true;
-    return Reaches(prim, whole_box) && !IsFloor(prim, feet);
+    if (Reaches(prim, whole_box) && !IsFloor(prim, feet)) return true;
+    // The sprite's own texels outside the body box (Cells): a piece that is
+    // not floor and reaches one of them.
+    if (cells == nullptr || !Reaches(prim, cells->all) || IsFloor(prim, feet)) return false;
+    for (unsigned k = 0; k < cells->n; ++k)
+        if (Reaches(prim, cells->box[k])) {
+            g_by_opaque = true;
+            return true;
+        }
+    return false;
 }
 
 // One of a layer's three lists (0, 1, 2: the first, the second, the frame
 // nodes): false when a primitive of it stops the sprite (Stops).
 bool ListClear(unsigned layer, unsigned which, const Box& feet_box, const Box& whole_box, int feet, Need need,
-               const Height* table = nullptr) {
+               const Height* table = nullptr, const Cells* cells = nullptr) {
     const std::uint32_t* const list = DrawLayers + which * 4u + (Gfx_BufferIndex + layer * 6u) * 2u;   // first, last
     std::uint32_t at = list[0];
     for (unsigned steps = 0; at != 0; ++steps) {
         if (steps == 256) return false;
-        if (Stops(at, feet_box, whole_box, feet, need, table)) {
+        if (Stops(at, feet_box, whole_box, feet, need, table, cells)) {
             if (g_log && draw_order::Tagging() && InPool(at)) {
                 const unsigned index = (at - Address(draw_pool::Items())) / 0x90u;
                 const unsigned char* const cell = MapView_CellItems + (g_cell_of[index] ? g_cell_of[index] - 1u : 0u) * 4u;
@@ -268,28 +340,77 @@ bool g_run_boxes = true;              // BOF3X_LAYERING_RECORDS=0: the proximity
 // the last pass (culled, new, its packet skipped) has no box, and the body
 // box alone is tested, as before this amendment.
 constexpr unsigned kDrawn = 64;   // Sprite_UpdateScreen lists at most 0x28 a pass
-struct Drawn { std::uint32_t at; Box box; };
+struct Drawn { std::uint32_t at; Box box; Cells cells; };
 Drawn g_drawn[2][kDrawn];
 unsigned g_drawn_n[2];
 std::uint32_t g_drawn_stamp[2];
 unsigned char* g_sprite_mark;            // Gfx_PacketNext before the sprite being drawn, or null
 bool g_sprite_boxes = true;              // BOF3X_LAYERING_SPRITEBOX=0: the body box alone (a control)
 
-const Box* DrawnBox(const unsigned char* sprite) {
+const Drawn* DrawnLast(const unsigned char* sprite) {
     const unsigned g = (g_pass - 1) & 1;
-    if (!g_sprite_boxes || g_drawn_stamp[g] != g_pass - 1) return nullptr;
+    if (g_drawn_stamp[g] != g_pass - 1) return nullptr;
     for (unsigned i = 0; i < g_drawn_n[g]; ++i)
-        if (g_drawn[g][i].at == Address(sprite)) return &g_drawn[g][i].box;
+        if (g_drawn[g][i].at == Address(sprite)) return &g_drawn[g][i];
     return nullptr;
 }
 
-void Keep(const unsigned char* sprite, const Box& box);
+const Box* DrawnBox(const unsigned char* sprite) {
+    if (!g_sprite_boxes) return nullptr;
+    const Drawn* const drawn = DrawnLast(sprite);
+    return drawn != nullptr ? &drawn->box : nullptr;
+}
+
+void Keep(const unsigned char* sprite, const Box& box, const Cells* cells = nullptr);
+
+// The box, in the cell's own texels, of those that are not texel 0: false when
+// there is none. The texels are where D3d_BuildCellTexture's unpackers read
+// them (the record's tpage word +4, u +6, v +7; four-bit low nibble first, a
+// mirrored cell's row reversed). Texel 0 stands for "clear" here: the
+// unpackers skip a texel whose palette entry is 0, which is entry 0 of a
+// sprite's palette; an entry other than 0 that is also 0 would be counted as
+// drawn, the safe side (it can only stop a move).
+bool OpaqueTexels(const unsigned char* rec, int w, int h, int* x0, int* y0, int* x1, int* y1) {
+    const unsigned tpage = Get<std::uint16_t>(rec + 4);
+    const bool eight = (tpage & 0x180) != 0, mirrored = (tpage & 0x200) != 0;
+    const unsigned row = ((tpage & 0x10u) << 4) + rec[7];
+    const unsigned column = ((tpage & 0xFu) << 7) + (eight ? rec[6] : rec[6] >> 1);   // in bytes
+    if (row + static_cast<unsigned>(h) > 512u || column + static_cast<unsigned>(eight ? w : w / 2) > 2048u) {
+        *x0 = 0, *y0 = 0, *x1 = w, *y1 = h;   // off the VRAM image: the whole cell
+        return true;
+    }
+    const unsigned char* const vram = reinterpret_cast<const unsigned char*>(Gfx_VramShadow);
+    int l = w, t = h, r = -1, b = -1;
+    for (int y = 0; y < h; ++y) {
+        const unsigned char* const line = vram + ((row + static_cast<unsigned>(y)) << 11) + column;
+        for (int x = 0; x < w; ++x) {
+            const unsigned texel = eight ? line[x] : (line[x >> 1] >> ((x & 1) * 4)) & 0xFu;
+            if (texel == 0) continue;
+            const int at = mirrored ? w - 1 - x : x;
+            if (at < l) l = at;
+            if (at > r) r = at;
+            if (y < t) t = y;
+            if (y > b) b = y;
+        }
+    }
+    if (r < 0) return false;
+    *x0 = l, *y0 = t, *x1 = r + 1, *y1 = b + 1;
+    return true;
+}
 
 // The cell sprite at `prim`, just committed for `sprite`: its box kept.
 void KeepDrawn(const unsigned char* sprite, const unsigned char* prim) {
     const unsigned first = Get<std::uint16_t>(prim + 0x18), count = Get<std::uint16_t>(prim + 0x1A);
     if (count == 0 || count > 256) return;
+    const float px = Get<float>(prim + 8), py = Get<float>(prim + 0xC);
+    const float sx = Get<float>(prim + 0x10), sy = Get<float>(prim + 0x14);
+    const bool flip = (Get<std::uint16_t>(prim + 0x1E) & 0x400) != 0;
+    const auto on_screen = [&](int l, int t, int r, int b) {
+        return Box{flip ? px - r * sx : px + l * sx, py + t * sy, flip ? px - l * sx : px + r * sx, py + b * sy};
+    };
     int l = 0, r = 0, t = 0, b = 0;
+    static Cells cells;   // one pass, one thread: the draw pass's
+    cells.n = 0;
     for (unsigned i = 0; i < count; ++i) {
         const unsigned char* const rec = SpriteCell_Table + (first + i) * 8u;
         const int x = Get<std::int16_t>(rec), y = static_cast<signed char>(rec[2]);
@@ -298,17 +419,15 @@ void KeepDrawn(const unsigned char* sprite, const unsigned char* prim) {
         if (y < t) t = y;
         if (x + w > r) r = x + w;
         if (y + h > b) b = y + h;
+        int x0, y0, x1, y1;
+        if (w != 0 && h != 0 && OpaqueTexels(rec, w, h, &x0, &y0, &x1, &y1)) Add(cells, on_screen(x + x0, y + y0, x + x1, y + y1));
     }
-    const float x = Get<float>(prim + 8), y = Get<float>(prim + 0xC);
-    const float sx = Get<float>(prim + 0x10), sy = Get<float>(prim + 0x14);
-    const bool flip = (Get<std::uint16_t>(prim + 0x1E) & 0x400) != 0;
-    const Box box = {flip ? x - r * sx : x + l * sx, y + t * sy, flip ? x - l * sx : x + r * sx, y + b * sy};
-    Keep(sprite, box);
+    Keep(sprite, on_screen(l, t, r, b), &cells);
 }
 
 // `box` kept as what `sprite` drew this pass (DrawnBox next pass); boxes off
 // any screen are not (a vertex behind the eye projects to 1e24 and the like).
-void Keep(const unsigned char* sprite, const Box& box) {
+void Keep(const unsigned char* sprite, const Box& box, const Cells* cells) {
     if (!(box.x0 > -kFar && box.x1 < kFar && box.y0 > -kFar && box.y1 < kFar)) return;   // NaN included
     const unsigned g = g_pass & 1;
     if (g_drawn_stamp[g] != g_pass) {
@@ -317,15 +436,18 @@ void Keep(const unsigned char* sprite, const Box& box) {
     }
     for (unsigned i = 0; i < g_drawn_n[g]; ++i) {
         if (g_drawn[g][i].at != Address(sprite)) continue;
-        Box& kept = g_drawn[g][i].box;   // drawn twice in a pass: both
-        if (box.x0 < kept.x0) kept.x0 = box.x0;
-        if (box.y0 < kept.y0) kept.y0 = box.y0;
-        if (box.x1 > kept.x1) kept.x1 = box.x1;
-        if (box.y1 > kept.y1) kept.y1 = box.y1;
+        Grow(g_drawn[g][i].box, box);   // drawn twice in a pass: both
+        if (cells != nullptr)
+            for (unsigned k = 0; k < cells->n; ++k) Add(g_drawn[g][i].cells, cells->box[k]);
         return;
     }
     if (g_drawn_n[g] == kDrawn) return;
-    g_drawn[g][g_drawn_n[g]++] = {Address(sprite), box};
+    Drawn& kept = g_drawn[g][g_drawn_n[g]++];
+    kept.at = Address(sprite);
+    kept.box = box;
+    kept.cells.n = 0;
+    if (cells != nullptr)
+        for (unsigned k = 0; k < cells->n; ++k) Add(kept.cells, cells->box[k]);
 }
 
 Run* FindRun(std::uint32_t at, std::uint32_t stamp, bool claim) {
@@ -448,28 +570,24 @@ std::uint32_t g_faerie_sides[kFaerieSides];
 unsigned g_faerie_sides_n;
 Box g_faerie_reach;                          // their union box
 
-// Rei at Bunyan's table (known-defects D437 and DIV-0246, the owner's request
-// of 2026-11-25): in area 8, upstairs in Bunyan's house, Rei stands behind the
+// Rei at Bunyan's table (known-defects D437, the owner's report of
+// 2026-11-25): in area 8, upstairs in Bunyan's house, Rei stands behind the
 // table's near corner, cell (79, 29), and Capcom's order draws the table's
 // tops over his tail from the first frame to the last - the top of cell
 // (80, 28) in his own layer's second list, the top of cell (80, 29) a
 // draw-table item of the next layer. He is known by what he is: a field
 // object (Sprite_Objects) of area 8 running the area's movement script
 // kSwipeScript on that cell.
-//   - D437: DIV-0071 moved him one layer later, past the back cell's top,
-//     which his body box does not reach and his tail does - the tail over
-//     the back cell and under the near one. There he stays in his own layer:
-//     Capcom's order, the table over the tail.
-//   - DIV-0246: while he is turned away from his talking pose (facing 5) -
-//     standing (animation == facing) at facing 6, 7 or 0, the turn that
-//     swings the tail round at the plate, and the turn back - he is drawn
-//     after both tops: one layer later, last of that layer's sprites and
-//     table items. The table's faces, that layer's second list, still cover
-//     his legs.
+// DIV-0071 moved him one layer later, past the back cell's top, which his
+// body box does not reach and his tail does - the tail over the back cell and
+// under the near one. There he stays in his own layer for the whole scene:
+// Capcom's order, the table over his legs and his tail, as the PlayStation
+// draws it through the swing at the plate too (docs/layering-opaque-box.md
+// section 8). DIV-0246, which drew him over the table's tops while he was
+// turned away, was withdrawn on 2026-11-30 (the owner's call).
 constexpr unsigned kSwipeArea = 8;
 constexpr unsigned kSwipeScript = 3;
 constexpr int kSwipeCellX = 79, kSwipeCellZ = 29;
-const unsigned char* g_swipe;   // the sprite drawn over the table this pass, or null
 
 bool ReiAtTable(const unsigned char* sprite, int cell_x, int cell_z) {
     if (Game_AreaNumber != kSwipeArea || cell_x != kSwipeCellX || cell_z != kSwipeCellZ) return false;
@@ -497,11 +615,6 @@ bool PlateOnTable(const unsigned char* sprite, int feet, int cell_x, int cell_z)
     const unsigned char* const objects = reinterpret_cast<const unsigned char*>(::bof3::Img(Sprite_Objects_addr));
     if (sprite < objects || sprite >= objects + 30u * 0xA4u || (sprite - objects) % 0xA4u != 0) return false;
     return sprite[0x83] == kPlateScript && feet == kPlateFeet && !(sprite[0x24] & 0x40);
-}
-
-bool TailSwipe(const unsigned char* sprite) {
-    const unsigned facing = sprite[8];
-    return sprite[0x4B] == facing && (facing == 6 || facing == 7 || facing == 0);
 }
 
 // Each primitive of one of a layer's lists, as ListClear walks it.
@@ -539,17 +652,13 @@ unsigned LayerFor(unsigned index, unsigned layer) {
                       cell_x, cell_z, feet, Get<std::uint32_t>(sprite + 0x34), Get<std::uint32_t>(sprite + 0x38));
         return layer;
     }
-    // Rei at Bunyan's table (ReiAtTable): in his own layer, with no test; or,
-    // through the swipe, one layer later, where Defer gives him the last key.
+    // Rei at Bunyan's table (ReiAtTable): in his own layer, with no test.
     if (ReiAtTable(sprite, cell_x, cell_z)) {
-        const bool swipe = g_swipe == nullptr && layer + 1 < 0x37 && TailSwipe(sprite);
-        if (swipe) g_swipe = sprite;
         if (g_log)
-            bof3::Log("%s    frame %u: Rei %08X (area %u, script %u, cell %d,%d), facing %u: layer %u %s",
-                      swipe ? "DIV-0246" : "D437 fix", static_cast<unsigned>(Frame_Counter), Address(sprite), kSwipeArea,
-                      kSwipeScript, cell_x, cell_z, static_cast<unsigned>(sprite[8]), layer,
-                      swipe ? "drawn last in the next layer, over the table's tops" : "kept, under the table's tops");
-        return swipe ? layer + 1 : layer;
+            bof3::Log("D437 fix    frame %u: Rei %08X (area %u, script %u, cell %d,%d), facing %u: layer %u kept, under the table's tops",
+                      static_cast<unsigned>(Frame_Counter), Address(sprite), kSwipeArea, kSwipeScript, cell_x, cell_z,
+                      static_cast<unsigned>(sprite[8]), layer);
+        return layer;
     }
     // The plate on the table (PlateOnTable): two layers later, with no test.
     if (g_plate == nullptr && layer + 2 < 0x37 && PlateOnTable(sprite, feet, cell_x, cell_z)) {
@@ -564,6 +673,34 @@ unsigned LayerFor(unsigned index, unsigned layer) {
     // For the record runs and the later sprites: the body and the feet, and
     // what the sprite drew last pass (DrawnBox; docs/garr-fire.md).
     const Box reach_box = Reach(sprite, whole_box);
+    // For the map's lists: the cells it drew last pass, above the feet's band
+    // (Cells). None when it was not drawn then, or after a quick-load (the
+    // quicksave carries the sprite's box, not its cells): the body box alone
+    // for that one pass, as before this amendment.
+    Cells above;
+    above.n = 0;
+    // And the feet as drawn: the feet's box grown to the cells' texels in the
+    // feet's band, no further than kFeetWide to a side and kFeetWideBelow
+    // under the point - a wide stance, a shadow wider than 28 px.
+    Box feet_wide = feet_box;
+    if (g_opaque) {
+        if (const Drawn* const drawn = DrawnLast(sprite)) {
+            const float band = sy - kFeetAbove;
+            for (unsigned k = 0; k < drawn->cells.n; ++k) {
+                Box box = drawn->cells.box[k];
+                if (box.y1 > band) {
+                    const float x0 = box.x0 > sx - kFeetWide ? box.x0 : sx - kFeetWide, x1 = box.x1 < sx + kFeetWide ? box.x1 : sx + kFeetWide;
+                    const float y1 = box.y1 < sy + kFeetWideBelow ? box.y1 : sy + kFeetWideBelow;
+                    if (x0 < x1) Grow(feet_wide, Box{x0, feet_wide.y0, x1, y1});
+                }
+                if (box.y0 >= band) continue;
+                if (box.y1 > band) box.y1 = band;
+                Add(above, box);
+            }
+        }
+    }
+    const Cells* const cells = above.n != 0 ? &above : nullptr;
+    g_by_opaque = false;
     // The same for a sprite beside a model of its own layer: moved, it would
     // leave the depth sort it shares with the model's quads.
     for (unsigned other = 0; other < Sprite_DrawListCount; ++other) {
@@ -581,8 +718,8 @@ unsigned LayerFor(unsigned index, unsigned layer) {
     // this layer's first list, cell records and frame nodes. `passed`: the
     // table faerie's table, whose tops and sides in the second list of the
     // layer before stop nothing.
-    const auto clear_to = [&](unsigned next, const Height* passed) {
-        if (!ListClear(next - 1, 1, feet_box, whole_box, feet, kNothing, passed)) { g_why = "the layer before's second list"; return false; }
+    const auto clear_to = [&](unsigned next, const Height* passed, const Cells* cells, const Box& feet_box) {
+        if (!ListClear(next - 1, 1, feet_box, whole_box, feet, kNothing, passed, cells)) { g_why = "the layer before's second list"; return false; }
         for (unsigned other = index + 1; other < Sprite_DrawListCount; ++other) {
             const unsigned char* const o = Sprite_DrawList[other];
             if (static_cast<unsigned>(Get<std::uint16_t>(o + 0x32) >> 8) > next - 1) break;
@@ -598,15 +735,15 @@ unsigned LayerFor(unsigned index, unsigned layer) {
             if ((entry >> 24) != next - 1) continue;
             const std::uint32_t prim =
                 Address(draw_pool::Items() + (Gfx_BufferIndex + (entry & 0xFFFu) * 2u) * 0x48u);
-            if (Stops(prim, feet_box, whole_box, feet, kFloorOnly)) {
+            if (Stops(prim, feet_box, whole_box, feet, kFloorOnly, nullptr, cells)) {
                 g_why = "a sprite or a table item of the layer before";
                 return false;
             }
         }
-        if (!ListClear(next, 0, feet_box, whole_box, feet, kFloorOnly)) { g_why = "the first list: not floor"; return false; }
+        if (!ListClear(next, 0, feet_box, whole_box, feet, kFloorOnly, nullptr, cells)) { g_why = "the first list: not floor"; return false; }
         if (!RecordsClear(next, cell_x, cell_z)) { g_why = "a cell record nearby"; return false; }
         if (!RunsClear(next, reach_box)) { g_why = "what a cell record drew"; return false; }
-        if (!ListClear(next, 2, feet_box, whole_box, feet, kNothing)) { g_why = "a frame node"; return false; }
+        if (!ListClear(next, 2, feet_box, whole_box, feet, kNothing, nullptr, cells)) { g_why = "a frame node"; return false; }
         return true;
     };
     unsigned drawn_in = layer;
@@ -631,8 +768,34 @@ unsigned LayerFor(unsigned index, unsigned layer) {
         }
     }
     for (unsigned next = layer + 1; next < 0x37 && next <= layer + static_cast<unsigned>(g_ahead); ++next) {
-        if (!clear_to(next, nullptr)) break;
+        if (!clear_to(next, nullptr, cells, feet_box)) break;
         drawn_in = next;
+    }
+    // Kept back by a cell outside the body box: how far the body and the feet
+    // alone would go, and the feet drawn again there (FeetDraw). Not a
+    // blended sprite (drawn twice, its feet would be twice as dense), nor the
+    // table faerie, which has its own rule below, nor on the software
+    // renderer (Gfx_RenderFlags bit 0), whose cell sprite draw has no clip.
+    if (g_feet_on && g_by_opaque && table == nullptr && !(sprite[0] & 0x20) && g_feet_n < 0x28 && !(Gfx_RenderFlags & 1)) {
+        const char* const why = g_why;
+        // The wide box where only floor lies under all of it; else the rule's own.
+        unsigned would = drawn_in;
+        const Box* drawn_box = &feet_wide;
+        for (unsigned pass = 0; pass < 2 && would == drawn_in; ++pass) {
+            drawn_box = pass == 0 ? &feet_wide : &feet_box;
+            for (unsigned next = drawn_in + 1; next < 0x37 && next <= layer + static_cast<unsigned>(g_ahead); ++next) {
+                if (!clear_to(next, nullptr, nullptr, *drawn_box)) break;
+                would = next;
+            }
+        }
+        g_why = why;
+        g_by_opaque = true;
+        if (would > drawn_in) {
+            g_feet[g_feet_n++] = FeetDraw{sprite, would, would << 8 | (Get<std::uint16_t>(sprite + 0x32) & 0xFFu), false, 0, {}, *drawn_box};
+            if (g_log && draw_order::Tagging())
+                bof3::Log("DIV-0071    frame %u: sprite %08X kept in layer %u by a cell outside its body box; its feet drawn again in layer %u",
+                          static_cast<unsigned>(Frame_Counter), Address(sprite), drawn_in, would);
+        }
     }
     // The table faerie (TableFaerie), where DIV-0071 kept it in its layer:
     // one layer later, past its own table's tops and sides, if nothing else
@@ -640,7 +803,7 @@ unsigned LayerFor(unsigned index, unsigned layer) {
     if (table != nullptr && drawn_in == layer) {
         const char* const why = g_why;
         // One faerie a pass: a second object running the same script stays.
-        const bool moved = g_faerie == nullptr && layer + 1 < 0x37 && clear_to(layer + 1, table);
+        const bool moved = g_faerie == nullptr && layer + 1 < 0x37 && clear_to(layer + 1, table, cells, feet_box);
         if (moved) {
             drawn_in = layer + 1;
             g_faerie_sides_n = 0;
@@ -676,11 +839,13 @@ unsigned LayerFor(unsigned index, unsigned layer) {
                       drawn_in == layer ? g_why : "", drawn_in == layer ? 0u : g_faerie_sides_n);
     }
     if (g_log && draw_order::Tagging())
-        bof3::Log("DIV-0071    frame %u: sprite %08X at (%g, %g), cell %d,%d, feet %d, key %04X, pos %08X %08X: layer %u drawn in layer %u; stopped by %s"
+        bof3::Log("DIV-0071    frame %u: sprite %08X at (%g, %g), cell %d,%d, feet %d, key %04X, pos %08X %08X: layer %u drawn in layer %u; stopped by %s%s"
                   " (area %u, animation %u, facing %u, script %u, depth %d, record byte %02X)",
                   static_cast<unsigned>(Frame_Counter), Address(sprite), sx, sy, cell_x, cell_z, feet, Get<std::uint16_t>(sprite + 0x32),
                   Get<std::uint32_t>(sprite + 0x34), Get<std::uint32_t>(sprite + 0x38), layer, drawn_in,
-                  drawn_in == layer + static_cast<unsigned>(g_ahead) ? "nothing" : g_why, static_cast<unsigned>(Game_AreaNumber),
+                  drawn_in == layer + static_cast<unsigned>(g_ahead) ? "nothing" : g_why,
+                  drawn_in != layer + static_cast<unsigned>(g_ahead) && g_by_opaque ? ", reached by a cell outside the body box" : "",
+                  static_cast<unsigned>(Game_AreaNumber),
                   sprite[0x4B], sprite[8], sprite[0x83], Get<std::int16_t>(sprite + 0x60), sprite[0x89]);
     return drawn_in;
 }
@@ -695,6 +860,8 @@ void Arm() {
     g_log = EnvInt("BOF3X_LAYERING_LOG", 0, 0, 1) != 0;
     g_run_boxes = EnvInt("BOF3X_LAYERING_RECORDS", 1, 0, 1) != 0;
     g_sprite_boxes = EnvInt("BOF3X_LAYERING_SPRITEBOX", 1, 0, 1) != 0;
+    g_opaque = EnvInt("BOF3X_LAYERING_OPAQUE", 1, 0, 1) != 0;
+    g_feet_on = EnvInt("BOF3X_LAYERING_FEET", 1, 0, 1) != 0;
     if (g_mode == kFloor)
         bof3::Log("DIV-0071    on: a sprite is drawn up to %d layers later, over floor only (a lowest corner up to %d "
                   "above the feet is floor)", g_ahead, g_rise);
@@ -724,8 +891,16 @@ bool DrawnAfter(unsigned a, unsigned b) {
 
 bool Defer() {
     g_moved_n = 0;
+    g_feet_n = 0;
+    // The pass reads the texels of the sprites it draws (OpaqueTexels). A sprite whose frames are uploaded on demand (+0x24 bit 0:
+    // Garr, Rei) has this frame's image in the upload queue until the frame's
+    // end, and the VRAM image still holds the frame before: the queue is
+    // drained now, in its order, as the frame's end would (and as
+    // sprite_draw's capture does, DIV-0142). Nothing is drawn from the VRAM
+    // image between here and that flush.
+    if (Gfx_UploadQueueCount != 0) Gfx_FlushUploadQueue();
+    g_clip_n[Gfx_BufferIndex & 1u] = 0;   // this buffer's copies of the pass before last
     g_faerie = nullptr;
-    g_swipe = nullptr;
     g_plate = nullptr;
     g_faerie_sides_n = 0;
     // A new generation of record runs: the pass about to draw fills it.
@@ -772,7 +947,7 @@ bool Defer() {
         for (unsigned i = 0; i < count; ++i) {
             const unsigned char* const a = Sprite_DrawList[i];
             const unsigned from = Get<std::uint16_t>(a + 0x32) >> 8;
-            if (layers[i] == from || a == g_swipe || a == g_plate || (a[0x24] & 0x40)) continue;
+            if (layers[i] == from || a == g_plate || (a[0x24] & 0x40)) continue;
             const Box box_a = Reach(a, BoxRound(a, kBodyHalfWidth, kBodyAbove, kBodyBelow));
             for (unsigned j = 0; j < count; ++j) {
                 const unsigned char* const b = Sprite_DrawList[j];
@@ -811,13 +986,39 @@ bool Defer() {
             break;
         }
     }
+    // The feet again, against the other sprites: a sprite that Capcom's pass
+    // draws after this one (a later layer's, or its own layer's by DrawnAfter)
+    // and that reaches the feet's box stays over the feet - they are drawn
+    // again no later than the head of the layer that sprite is drawn in. And
+    // only in a layer after the one the sprite itself is drawn in.
+    for (unsigned f = 0; f < g_feet_n; ++f) {
+        FeetDraw& feet = g_feet[f];
+        unsigned i = 0;
+        while (i < count && Sprite_DrawList[i] != feet.sprite) ++i;
+        if (i == count) {
+            feet.sprite = nullptr;
+            continue;
+        }
+        const unsigned from = Get<std::uint16_t>(feet.sprite + 0x32) >> 8;
+        for (unsigned j = 0; j < count; ++j) {
+            const unsigned char* const b = Sprite_DrawList[j];
+            if (j == i || layers[j] > feet.layer) continue;
+            const unsigned from_b = Get<std::uint16_t>(b + 0x32) >> 8;
+            if (from_b < from || (from_b == from && !DrawnAfter(i, j))) continue;
+            if (!Overlap(Reach(b, BoxRound(b, kBodyHalfWidth, kBodyAbove, kBodyBelow)), feet.box)) continue;
+            if (layers[j] < feet.layer || feet.key != 0) {
+                feet.layer = layers[j];
+                feet.key = 0;   // before every table item and sprite of that layer
+            }
+        }
+        if (layers[i] >= feet.layer) feet.sprite = nullptr;
+    }
     for (unsigned i = 0; i < count; ++i) {
         unsigned char* const sprite = Sprite_DrawList[i];
         const std::uint16_t key = Get<std::uint16_t>(sprite + 0x32);
         if (layers[i] == static_cast<unsigned>(key >> 8)) continue;
         g_moved[g_moved_n++] = {sprite, key};
-        // Rei's swipe (TailSwipe): the layer's last key, after its table items.
-        const auto later = static_cast<std::uint16_t>(layers[i] << 8 | (sprite == g_swipe ? 0xFFu : key & 0xFFu));
+        const auto later = static_cast<std::uint16_t>(layers[i] << 8 | (key & 0xFFu));
         std::memcpy(sprite + 0x32, &later, 2);
     }
     return g_moved_n != 0;
@@ -826,10 +1027,53 @@ bool Defer() {
 void Restore() {
     for (unsigned i = 0; i < g_moved_n; ++i) std::memcpy(g_moved[i].sprite + 0x32, &g_moved[i].key, 2);
     g_moved_n = 0;
+    g_feet_n = 0;
     g_faerie = nullptr;
     g_faerie_sides_n = 0;
-    g_swipe = nullptr;
     g_plate = nullptr;
+}
+
+namespace {
+
+// The cell sprite `prim`, just committed for `sprite`, kept to be drawn again
+// (FeetUpTo): a copy of the primitive - the same cell run, so the Direct3D
+// end's same texture. D3d_DrawCellSprite clips the copy's quad to the box
+// LayerFor chose (FeetClip).
+void BuildFeet(FeetDraw& feet, const unsigned char* sprite, const unsigned char* prim) {
+    std::memcpy(feet.prim, prim, sizeof feet.prim);
+    feet.slot = sprite[0x29];
+    feet.built = true;
+}
+
+}  // namespace
+
+bool FeetClip(std::uint32_t prim, float* x0, float* y0, float* x1, float* y1) {
+    for (unsigned buffer = 0; buffer < 2; ++buffer)
+        for (unsigned i = 0; i < g_clip_n[buffer]; ++i)
+            if (g_clip[buffer][i].prim == prim) {
+                const Box& box = g_clip[buffer][i].box;
+                *x0 = box.x0, *y0 = box.y0, *x1 = box.x1, *y1 = box.y1;
+                return true;
+            }
+    return false;
+}
+
+void FeetUpTo(unsigned layer, unsigned next_key) {
+    for (unsigned f = 0; f < g_feet_n; ++f) {
+        FeetDraw& feet = g_feet[f];
+        if (feet.sprite == nullptr || !feet.built || feet.layer != layer || next_key <= feet.key) continue;
+        feet.built = false;   // once
+        const std::uint32_t limit = (static_cast<std::uint32_t>(Gfx_BufferIndex) << 16) + ::bof3::Img(kPoolLimit);
+        if (limit <= Address(Gfx_PacketNext) + sizeof feet.prim) {
+            if (g_log) bof3::Log("DIV-0071    frame %u: no room in the packet pool for sprite %08X's feet", static_cast<unsigned>(Frame_Counter), Address(feet.sprite));
+            continue;
+        }
+        const unsigned buffer = Gfx_BufferIndex & 1u;
+        if (g_clip_n[buffer] == 0x28) continue;
+        g_clip[buffer][g_clip_n[buffer]++] = Clip{Address(Gfx_PacketNext), feet.box};
+        std::memcpy(Gfx_PacketNext, feet.prim, sizeof feet.prim);
+        Gfx_CommitPrim(feet.slot, sizeof feet.prim);
+    }
 }
 
 void BeforeSprite() { g_sprite_mark = Gfx_PacketNext; }
@@ -837,8 +1081,11 @@ void BeforeSprite() { g_sprite_mark = Gfx_PacketNext; }
 void AfterSprite(const unsigned char* sprite) {
     // What it drew, for the next pass (DrawnBox): Sprite_Draw commits one
     // 0x20-byte cell sprite, or nothing (culled, no frame, the pool full).
-    if (g_sprite_mark != nullptr && Gfx_PacketNext == g_sprite_mark + 0x20 && g_sprite_mark[7] == 0x84)
+    if (g_sprite_mark != nullptr && Gfx_PacketNext == g_sprite_mark + 0x20 && g_sprite_mark[7] == 0x84) {
         KeepDrawn(sprite, g_sprite_mark);
+        for (unsigned f = 0; f < g_feet_n; ++f)
+            if (g_feet[f].sprite == sprite && !g_feet[f].built) BuildFeet(g_feet[f], sprite, g_sprite_mark);
+    }
     g_sprite_mark = nullptr;
     if (sprite != g_faerie || g_faerie == nullptr || g_faerie_sides_n == 0) return;
     // As DrawLayer_Close draws a second list: a draw mode (texture page
@@ -1014,6 +1261,7 @@ void SnapshotRestore(bof3::SnapshotReader& r) {
     for (std::uint32_t i = 0; i < drawn; ++i) {
         g_drawn[g][i].at = r.Get<std::uint32_t>();
         g_drawn[g][i].box = r.Get<Box>();
+        g_drawn[g][i].cells.n = 0;   // not carried: the next pass tests the body box alone (LayerFor)
     }
     g_sprite_mark = nullptr;
 }

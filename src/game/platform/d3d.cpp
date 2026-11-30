@@ -16,6 +16,7 @@
 #include "game/battle_draw.h"
 #include "game/battle_draw_callees.h"
 #include "game/d3d_draw.h"
+#include "game/layering.h"
 #include "game/d3d_draw_callees.h"
 #include "game/d3d_lines.h"
 #include "game/d3d_list_callees.h"
@@ -3321,8 +3322,29 @@ std::int32_t D3d_DrawCellSprite(const unsigned char* prim) {
     const auto full_w = static_cast<std::int32_t>(d3d_draw::Word(e + 4)), full_h = static_cast<std::int32_t>(d3d_draw::Word(e + 6));
     const float u0 = X87DivInt(half, full_w), v0 = X87DivInt(half, full_h);
     const float u1 = X87IntSubDivInt(used_w, half, full_w), v1 = X87IntSubDivInt(used_h, half, full_h);
-    const float xs[4] = {left, right, left, right}, ys[4] = {top, top, bottom, bottom};
-    const float us[4] = {u0, u1, u0, u1}, vs[4] = {v0, v0, v1, v1};
+    float xs[4] = {left, right, left, right}, ys[4] = {top, top, bottom, bottom};
+    float us[4] = {u0, u1, u0, u1}, vs[4] = {v0, v0, v1, v1};
+    // DIVERGENCE DIV-0071 (layering.h, the feet drawn again): a copy of a
+    // sprite's primitive that the draw pass registered is drawn clipped to the
+    // feet's box - the same quad cut down, each texture coordinate moved along
+    // with its corner, so every texel lands where the whole sprite put it.
+    // Nothing is registered during a fuzz (the rule arms after the self-tests).
+    float clip_x0, clip_y0, clip_x1, clip_y1;
+    if (layering::g_mode == layering::kFloor && layering::FeetClip(Low32(prim), &clip_x0, &clip_y0, &clip_x1, &clip_y1)) {
+        const float lo_x = clip_x0 * D3d_ScaleX, hi_x = clip_x1 * D3d_ScaleX, lo_y = clip_y0 * D3d_ScaleY, hi_y = clip_y1 * D3d_ScaleY;
+        const auto cut = [](float a, float b, float ta, float tb, float lo, float hi, float* out, float* tout) {
+            const float c = a < lo ? lo : a > hi ? hi : a;
+            *out = c;
+            *tout = b != a ? ta + (c - a) / (b - a) * (tb - ta) : ta;
+        };
+        float xa, xb, ua, ub, ya, yb, va, vb;
+        cut(left, right, u0, u1, lo_x, hi_x, &xa, &ua);
+        cut(right, left, u1, u0, lo_x, hi_x, &xb, &ub);
+        cut(top, bottom, v0, v1, lo_y, hi_y, &ya, &va);
+        cut(bottom, top, v1, v0, lo_y, hi_y, &yb, &vb);
+        xs[0] = xs[2] = xa, xs[1] = xs[3] = xb, us[0] = us[2] = ua, us[1] = us[3] = ub;
+        ys[0] = ys[1] = ya, ys[2] = ys[3] = yb, vs[0] = vs[1] = va, vs[2] = vs[3] = vb;
+    }
     for (d3d_draw::U i = 0; i < 4; ++i) {
         unsigned char* out = d3d_draw::Vertex(i);
         d3d_draw::PutFloat(out + 0x00, xs[i]);
