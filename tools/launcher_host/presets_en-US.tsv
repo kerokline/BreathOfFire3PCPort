@@ -246,7 +246,7 @@ en-US	as-shipped	never	DIV-0242	env:BOF3X_EXEFILE=1	BOF3.exe is not read after a
 en-US	as-shipped	already-off	DIV-0243	ini:cheat.faerie=1	The faerie village's speed: a Cheats slider	Default off: already off
 en-US	as-shipped	already-off	DIV-0244	ExamineAlwaysLearns	A mod can make an examining member always learn the enemy's skill	Default off: already off
 en-US	as-shipped	already-off	DIV-0245	FasterFaerieVillage	A mod can run the faerie village at five times its speed	Default off: already off
-en-US	as-shipped	off	DIV-0246	env:BOF3X_LAYERING=0	Rei's tail is drawn over Bunyan's table while he swings it at the plate	Player yes
+en-US	as-shipped	inactive	DIV-0246	none	Rei's tail is drawn over Bunyan's table while he swings it at the plate	State withdrawn: no preset switches it
 en-US	as-shipped	off	DIV-0247	env:BOF3X_LAYERING=0	The plate on Bunyan's table is drawn whole, over the table's faces	Player yes
 en-US	as-shipped	off	DIV-0248	SaveCameFrom	A save keeps where the party came from: an edge leads back after a load	Player yes
 en-US	as-shipped	already-off	DIV-0249	ini:opt=	The PSP's graphics draw the PSP's demo badge, whole: its page, its palette, its frame	Default off: already off
@@ -412,6 +412,7 @@ en-US	repaired	never	DIV-0242	env:BOF3X_EXEFILE=1	BOF3.exe is not read after an 
 en-US	repaired	already-off	DIV-0243	ini:cheat.faerie=1	The faerie village's speed: a Cheats slider	Default off: already off
 en-US	repaired	already-off	DIV-0244	ExamineAlwaysLearns	A mod can make an examining member always learn the enemy's skill	Default off: already off
 en-US	repaired	already-off	DIV-0245	FasterFaerieVillage	A mod can run the faerie village at five times its speed	Default off: already off
+en-US	repaired	inactive	DIV-0246	none	Rei's tail is drawn over Bunyan's table while he swings it at the plate	State withdrawn: no preset switches it
 en-US	repaired	off	DIV-0248	SaveCameFrom	A save keeps where the party came from: an edge leads back after a load	Player yes
 en-US	repaired	already-off	DIV-0249	ini:opt=	The PSP's graphics draw the PSP's demo badge, whole: its page, its palette, its frame	Default off: already off
 en-US	repaired	off	DIV-0250	SongStartsQuiet	A sequenced song starts after the last song's notes and echo have run out, unheard	Player yes

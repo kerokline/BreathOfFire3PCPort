@@ -4368,55 +4368,61 @@ site	src/game/field/kind2_object.cpp	218	narrow_call	image	live	&Field_Request	A
 site	src/game/field/kind2_object.cpp	285	narrow_call	image_local	live	table	Address	disp = Address(table);
 site	src/game/field/kind2_object.cpp	300	uintptr	-	live	std::uintptr_t	-	for (unsigned i = 0; i < 256; ++i) g_scripts[i] = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x20000u + i * 0x40u));
 site	src/game/field/kind2_object.cpp	300	widen	other	live	0x20000u + i * 0x40u	const unsigned char*	for (unsigned i = 0; i < 256; ++i) g_scripts[i] = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x20000u + i * 0x40u));
-site	src/game/field/layering.cpp	56	low32	helper_def	live	p	Low32	std::uint32_t Address(const void* p) { return Low32(p); }
-site	src/game/field/layering.cpp	57	uintptr	-	live	std::uintptr_t	-	unsigned char* Pointer(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/layering.cpp	57	widen	param	live	a	unsigned char*	unsigned char* Pointer(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/layering.cpp	73	narrow_call	pool	live	draw_pool::Items()	Address	const std::uint32_t base = Address(draw_pool::Items());
-site	src/game/field/layering.cpp	130	narrow_call	pool	live	draw_pool::Items()	Address	const unsigned index = (prim - Address(draw_pool::Items())) / 0x90u;
-site	src/game/field/layering.cpp	162	narrow_call	pool	live	draw_pool::Items()	Address	const unsigned index = (prim - Address(draw_pool::Items())) / 0x90u;
-site	src/game/field/layering.cpp	193	narrow_call	pool	live	draw_pool::Items()	Address	const unsigned index = (at - Address(draw_pool::Items())) / 0x90u;
-site	src/game/field/layering.cpp	282	narrow_call	image_local	live	sprite	Address	if (g_drawn[g][i].at == Address(sprite)) return &g_drawn[g][i].box;
-site	src/game/field/layering.cpp	319	narrow_call	image_local	live	sprite	Address	if (g_drawn[g][i].at != Address(sprite)) continue;
-site	src/game/field/layering.cpp	328	narrow_call	image_local	live	sprite	Address	g_drawn[g][g_drawn_n[g]++] = {Address(sprite), box};
-site	src/game/field/layering.cpp	374	narrow_call	image	live	AreaMap_Header + (word + (AreaMap_CellBase & 0xFFFFu)) * 4u	Address	const std::uint32_t at = Address(AreaMap_Header + (word + (AreaMap_CellBase & 0xFFFFu)) * 4u);
-site	src/game/field/layering.cpp	379	fmt_place	pointer	live	at	%08X	bof3::Log("DIV-0071 layer %u: the record run at %08X (view column %d) was not drawn last pass", layer, at, column);
-site	src/game/field/layering.cpp	381	fmt_place	pointer	live	at	%08X	bof3::Log("DIV-0071 layer %u: the record run at %08X (view column %d) drew a quad over the sprite last "
-site	src/game/field/layering.cpp	426	widen	img_place	live	::bof3::Img(Sprite_Objects_addr)	const unsigned char*	const unsigned char* const objects = reinterpret_cast<const unsigned char*>(::bof3::Img(Sprite_Objects_addr));
-site	src/game/field/layering.cpp	476	widen	img_place	live	::bof3::Img(Sprite_Objects_addr)	const unsigned char*	const unsigned char* const objects = reinterpret_cast<const unsigned char*>(::bof3::Img(Sprite_Objects_addr));
-site	src/game/field/layering.cpp	497	widen	img_place	live	::bof3::Img(Sprite_Objects_addr)	const unsigned char*	const unsigned char* const objects = reinterpret_cast<const unsigned char*>(::bof3::Img(Sprite_Objects_addr));
-site	src/game/field/layering.cpp	537	fmt_place	narrowed	live	Address(sprite)	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X is a model: layer %u kept (key %04X, at (%g, %g), cell %d,%d, feet %d, pos %08X %08X)",
-site	src/game/field/layering.cpp	537	fmt_place	word	live	cell_z	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X is a model: layer %u kept (key %04X, at (%g, %g), cell %d,%d, feet %d, pos %08X %08X)",
-site	src/game/field/layering.cpp	537	fmt_place	word	live	feet	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X is a model: layer %u kept (key %04X, at (%g, %g), cell %d,%d, feet %d, pos %08X %08X)",
-site	src/game/field/layering.cpp	538	narrow_call	image_local	live	sprite	Address	static_cast<unsigned>(Frame_Counter), Address(sprite), layer, Get<std::uint16_t>(sprite + 0x32), sx, sy,
-site	src/game/field/layering.cpp	548	fmt_place	narrowed	live	Address(sprite)	%08X	bof3::Log("%s frame %u: Rei %08X (area %u, script %u, cell %d,%d), facing %u: layer %u %s",
-site	src/game/field/layering.cpp	549	narrow_call	image_local	live	sprite	Address	swipe ? " " : " ", static_cast<unsigned>(Frame_Counter), Address(sprite), kSwipeArea,
-site	src/game/field/layering.cpp	558	fmt_place	narrowed	live	Address(sprite)	%08X	bof3::Log("DIV-0247 frame %u: the plate %08X (area %u, script %u, cell %d,%d, feet %d): layer %u drawn in layer %u, over the table's faces",
-site	src/game/field/layering.cpp	559	narrow_call	image_local	live	sprite	Address	static_cast<unsigned>(Frame_Counter), Address(sprite), kSwipeArea, kPlateScript, cell_x, cell_z, feet, layer, layer + 2);
-site	src/game/field/layering.cpp	574	fmt_place	narrowed	live	Address(o)	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X beside model %08X in layer %u: kept",
-site	src/game/field/layering.cpp	574	fmt_place	narrowed	live	Address(sprite)	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X beside model %08X in layer %u: kept",
-site	src/game/field/layering.cpp	575	narrow_call	image_local	live	o	Address	static_cast<unsigned>(Frame_Counter), Address(sprite), Address(o), layer);
-site	src/game/field/layering.cpp	575	narrow_call	image_local	live	sprite	Address	static_cast<unsigned>(Frame_Counter), Address(sprite), Address(o), layer);
-site	src/game/field/layering.cpp	600	narrow_call	pool	live	draw_pool::Items() + (Gfx_BufferIndex + (entry & 0xFFFu) * 2u) * 0x48u	Address	Address(draw_pool::Items() + (Gfx_BufferIndex + (entry & 0xFFFu) * 2u) * 0x48u);
-site	src/game/field/layering.cpp	623	widen	img_place	live	::bof3::Img(ObjTrio_addr)	const unsigned char*	const unsigned char* const trio = reinterpret_cast<const unsigned char*>(::bof3::Img(ObjTrio_addr));
-site	src/game/field/layering.cpp	628	fmt_place	narrowed	live	Address(sprite)	%08X	bof3::Log("DIV-0191 frame %u: member %08X on the Zublo strip cell %d,%d: layer %u drawn in layer %u, no stop test",
-site	src/game/field/layering.cpp	629	narrow_call	image_local	live	sprite	Address	static_cast<unsigned>(Frame_Counter), Address(sprite), cell_x, cell_z, layer, drawn_in);
-site	src/game/field/layering.cpp	650	narrow_call	pool	live	draw_pool::Items()	Address	const unsigned item = (prim - Address(draw_pool::Items())) / 0x90u;
-site	src/game/field/layering.cpp	672	fmt_place	narrowed	live	Address(sprite)	%08X	bof3::Log("D300 fix frame %u: the table faerie %08X (area %u, script %u), cell %d,%d (corners %d..%d), feet %d: "
-site	src/game/field/layering.cpp	674	narrow_call	image_local	live	sprite	Address	static_cast<unsigned>(Frame_Counter), Address(sprite), kTableArea, kTableFaerieScript, cell_x, cell_z,
-site	src/game/field/layering.cpp	679	fmt_place	narrowed	live	Address(sprite)	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X at (%g, %g), cell %d,%d, feet %d, key %04X, pos %08X %08X: layer %u drawn in layer %u; stopped by %s"
-site	src/game/field/layering.cpp	679	fmt_place	word	live	Get<std::uint16_t>(sprite + 0x32)	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X at (%g, %g), cell %d,%d, feet %d, key %04X, pos %08X %08X: layer %u drawn in layer %u; stopped by %s"
-site	src/game/field/layering.cpp	679	fmt_place	word	live	feet	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X at (%g, %g), cell %d,%d, feet %d, key %04X, pos %08X %08X: layer %u drawn in layer %u; stopped by %s"
-site	src/game/field/layering.cpp	681	narrow_call	image_local	live	sprite	Address	static_cast<unsigned>(Frame_Counter), Address(sprite), sx, sy, cell_x, cell_z, feet, Get<std::uint16_t>(sprite + 0x32),
-site	src/game/field/layering.cpp	783	fmt_place	narrowed	live	Address(a)	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X drawn in layer %u, not %u: sprite %08X of its layer %u, drawn after it, is drawn in layer %u",
-site	src/game/field/layering.cpp	783	fmt_place	narrowed	live	Address(b)	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X drawn in layer %u, not %u: sprite %08X of its layer %u, drawn after it, is drawn in layer %u",
-site	src/game/field/layering.cpp	784	narrow_call	image_local	live	a	Address	static_cast<unsigned>(Frame_Counter), Address(a), layers[j], layers[i], Address(b), from, layers[j]);
-site	src/game/field/layering.cpp	784	narrow_call	image_local	live	b	Address	static_cast<unsigned>(Frame_Counter), Address(a), layers[j], layers[i], Address(b), from, layers[j]);
-site	src/game/field/layering.cpp	805	fmt_place	narrowed	live	Address(Sprite_DrawList[j])	%08X	bof3::Log("D300 fix frame %u: the table faerie %08X kept in layer %u: sprite %08X, drawn in layer %u, "
-site	src/game/field/layering.cpp	805	fmt_place	narrowed	live	Address(g_faerie)	%08X	bof3::Log("D300 fix frame %u: the table faerie %08X kept in layer %u: sprite %08X, drawn in layer %u, "
-site	src/game/field/layering.cpp	806	narrow_call	object_ours	live	g_faerie	Address	" ", static_cast<unsigned>(Frame_Counter), Address(g_faerie), from,
-site	src/game/field/layering.cpp	807	narrow_call	image	live	Sprite_DrawList[j]	Address	Address(Sprite_DrawList[j]), layers[j]);
-site	src/game/field/layering.cpp	850	narrow_call	pool	live	Gfx_PacketNext	Address	if (limit <= Address(Gfx_PacketNext) + 0xCu + g_faerie_sides_n * 0x48u) {
-site	src/game/field/layering.cpp	916	narrow_call	image_local	live	run	Address	g_run = FindRun(Address(run), g_pass, true);
+site	src/game/field/layering.cpp	57	low32	helper_def	live	p	Low32	std::uint32_t Address(const void* p) { return Low32(p); }
+site	src/game/field/layering.cpp	58	uintptr	-	live	std::uintptr_t	-	unsigned char* Pointer(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+site	src/game/field/layering.cpp	58	widen	param	live	a	unsigned char*	unsigned char* Pointer(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+site	src/game/field/layering.cpp	74	narrow_call	pool	live	draw_pool::Items()	Address	const std::uint32_t base = Address(draw_pool::Items());
+site	src/game/field/layering.cpp	131	narrow_call	pool	live	draw_pool::Items()	Address	const unsigned index = (prim - Address(draw_pool::Items())) / 0x90u;
+site	src/game/field/layering.cpp	224	narrow_call	pool	live	draw_pool::Items()	Address	const unsigned index = (prim - Address(draw_pool::Items())) / 0x90u;
+site	src/game/field/layering.cpp	265	narrow_call	pool	live	draw_pool::Items()	Address	const unsigned index = (at - Address(draw_pool::Items())) / 0x90u;
+site	src/game/field/layering.cpp	354	narrow_call	image_local	live	sprite	Address	if (g_drawn[g][i].at == Address(sprite)) return &g_drawn[g][i];
+site	src/game/field/layering.cpp	438	narrow_call	image_local	live	sprite	Address	if (g_drawn[g][i].at != Address(sprite)) continue;
+site	src/game/field/layering.cpp	446	narrow_call	image_local	live	sprite	Address	kept.at = Address(sprite);
+site	src/game/field/layering.cpp	496	narrow_call	image	live	AreaMap_Header + (word + (AreaMap_CellBase & 0xFFFFu)) * 4u	Address	const std::uint32_t at = Address(AreaMap_Header + (word + (AreaMap_CellBase & 0xFFFFu)) * 4u);
+site	src/game/field/layering.cpp	501	fmt_place	pointer	live	at	%08X	bof3::Log("DIV-0071 layer %u: the record run at %08X (view column %d) was not drawn last pass", layer, at, column);
+site	src/game/field/layering.cpp	503	fmt_place	pointer	live	at	%08X	bof3::Log("DIV-0071 layer %u: the record run at %08X (view column %d) drew a quad over the sprite last "
+site	src/game/field/layering.cpp	548	widen	img_place	live	::bof3::Img(Sprite_Objects_addr)	const unsigned char*	const unsigned char* const objects = reinterpret_cast<const unsigned char*>(::bof3::Img(Sprite_Objects_addr));
+site	src/game/field/layering.cpp	594	widen	img_place	live	::bof3::Img(Sprite_Objects_addr)	const unsigned char*	const unsigned char* const objects = reinterpret_cast<const unsigned char*>(::bof3::Img(Sprite_Objects_addr));
+site	src/game/field/layering.cpp	615	widen	img_place	live	::bof3::Img(Sprite_Objects_addr)	const unsigned char*	const unsigned char* const objects = reinterpret_cast<const unsigned char*>(::bof3::Img(Sprite_Objects_addr));
+site	src/game/field/layering.cpp	650	fmt_place	narrowed	live	Address(sprite)	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X is a model: layer %u kept (key %04X, at (%g, %g), cell %d,%d, feet %d, pos %08X %08X)",
+site	src/game/field/layering.cpp	650	fmt_place	word	live	cell_z	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X is a model: layer %u kept (key %04X, at (%g, %g), cell %d,%d, feet %d, pos %08X %08X)",
+site	src/game/field/layering.cpp	650	fmt_place	word	live	feet	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X is a model: layer %u kept (key %04X, at (%g, %g), cell %d,%d, feet %d, pos %08X %08X)",
+site	src/game/field/layering.cpp	651	narrow_call	image_local	live	sprite	Address	static_cast<unsigned>(Frame_Counter), Address(sprite), layer, Get<std::uint16_t>(sprite + 0x32), sx, sy,
+site	src/game/field/layering.cpp	658	fmt_place	narrowed	live	Address(sprite)	%08X	bof3::Log("D437 fix frame %u: Rei %08X (area %u, script %u, cell %d,%d), facing %u: layer %u kept, under the table's tops",
+site	src/game/field/layering.cpp	659	narrow_call	image_local	live	sprite	Address	static_cast<unsigned>(Frame_Counter), Address(sprite), kSwipeArea, kSwipeScript, cell_x, cell_z,
+site	src/game/field/layering.cpp	667	fmt_place	narrowed	live	Address(sprite)	%08X	bof3::Log("DIV-0247 frame %u: the plate %08X (area %u, script %u, cell %d,%d, feet %d): layer %u drawn in layer %u, over the table's faces",
+site	src/game/field/layering.cpp	668	narrow_call	image_local	live	sprite	Address	static_cast<unsigned>(Frame_Counter), Address(sprite), kSwipeArea, kPlateScript, cell_x, cell_z, feet, layer, layer + 2);
+site	src/game/field/layering.cpp	711	fmt_place	narrowed	live	Address(o)	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X beside model %08X in layer %u: kept",
+site	src/game/field/layering.cpp	711	fmt_place	narrowed	live	Address(sprite)	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X beside model %08X in layer %u: kept",
+site	src/game/field/layering.cpp	712	narrow_call	image_local	live	o	Address	static_cast<unsigned>(Frame_Counter), Address(sprite), Address(o), layer);
+site	src/game/field/layering.cpp	712	narrow_call	image_local	live	sprite	Address	static_cast<unsigned>(Frame_Counter), Address(sprite), Address(o), layer);
+site	src/game/field/layering.cpp	737	narrow_call	pool	live	draw_pool::Items() + (Gfx_BufferIndex + (entry & 0xFFFu) * 2u) * 0x48u	Address	Address(draw_pool::Items() + (Gfx_BufferIndex + (entry & 0xFFFu) * 2u) * 0x48u);
+site	src/game/field/layering.cpp	760	widen	img_place	live	::bof3::Img(ObjTrio_addr)	const unsigned char*	const unsigned char* const trio = reinterpret_cast<const unsigned char*>(::bof3::Img(ObjTrio_addr));
+site	src/game/field/layering.cpp	765	fmt_place	narrowed	live	Address(sprite)	%08X	bof3::Log("DIV-0191 frame %u: member %08X on the Zublo strip cell %d,%d: layer %u drawn in layer %u, no stop test",
+site	src/game/field/layering.cpp	766	narrow_call	image_local	live	sprite	Address	static_cast<unsigned>(Frame_Counter), Address(sprite), cell_x, cell_z, layer, drawn_in);
+site	src/game/field/layering.cpp	796	fmt_place	narrowed	live	Address(sprite)	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X kept in layer %u by a cell outside its body box; its feet drawn again in layer %u",
+site	src/game/field/layering.cpp	797	narrow_call	image_local	live	sprite	Address	static_cast<unsigned>(Frame_Counter), Address(sprite), drawn_in, would);
+site	src/game/field/layering.cpp	813	narrow_call	pool	live	draw_pool::Items()	Address	const unsigned item = (prim - Address(draw_pool::Items())) / 0x90u;
+site	src/game/field/layering.cpp	835	fmt_place	narrowed	live	Address(sprite)	%08X	bof3::Log("D300 fix frame %u: the table faerie %08X (area %u, script %u), cell %d,%d (corners %d..%d), feet %d: "
+site	src/game/field/layering.cpp	837	narrow_call	image_local	live	sprite	Address	static_cast<unsigned>(Frame_Counter), Address(sprite), kTableArea, kTableFaerieScript, cell_x, cell_z,
+site	src/game/field/layering.cpp	842	fmt_place	narrowed	live	Address(sprite)	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X at (%g, %g), cell %d,%d, feet %d, key %04X, pos %08X %08X: layer %u drawn in layer %u; stopped by %s%s"
+site	src/game/field/layering.cpp	842	fmt_place	word	live	Get<std::uint16_t>(sprite + 0x32)	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X at (%g, %g), cell %d,%d, feet %d, key %04X, pos %08X %08X: layer %u drawn in layer %u; stopped by %s%s"
+site	src/game/field/layering.cpp	842	fmt_place	word	live	feet	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X at (%g, %g), cell %d,%d, feet %d, key %04X, pos %08X %08X: layer %u drawn in layer %u; stopped by %s%s"
+site	src/game/field/layering.cpp	844	narrow_call	image_local	live	sprite	Address	static_cast<unsigned>(Frame_Counter), Address(sprite), sx, sy, cell_x, cell_z, feet, Get<std::uint16_t>(sprite + 0x32),
+site	src/game/field/layering.cpp	958	fmt_place	narrowed	live	Address(a)	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X drawn in layer %u, not %u: sprite %08X of its layer %u, drawn after it, is drawn in layer %u",
+site	src/game/field/layering.cpp	958	fmt_place	narrowed	live	Address(b)	%08X	bof3::Log("DIV-0071 frame %u: sprite %08X drawn in layer %u, not %u: sprite %08X of its layer %u, drawn after it, is drawn in layer %u",
+site	src/game/field/layering.cpp	959	narrow_call	image_local	live	a	Address	static_cast<unsigned>(Frame_Counter), Address(a), layers[j], layers[i], Address(b), from, layers[j]);
+site	src/game/field/layering.cpp	959	narrow_call	image_local	live	b	Address	static_cast<unsigned>(Frame_Counter), Address(a), layers[j], layers[i], Address(b), from, layers[j]);
+site	src/game/field/layering.cpp	980	fmt_place	narrowed	live	Address(Sprite_DrawList[j])	%08X	bof3::Log("D300 fix frame %u: the table faerie %08X kept in layer %u: sprite %08X, drawn in layer %u, "
+site	src/game/field/layering.cpp	980	fmt_place	narrowed	live	Address(g_faerie)	%08X	bof3::Log("D300 fix frame %u: the table faerie %08X kept in layer %u: sprite %08X, drawn in layer %u, "
+site	src/game/field/layering.cpp	981	narrow_call	object_ours	live	g_faerie	Address	" ", static_cast<unsigned>(Frame_Counter), Address(g_faerie), from,
+site	src/game/field/layering.cpp	982	narrow_call	image	live	Sprite_DrawList[j]	Address	Address(Sprite_DrawList[j]), layers[j]);
+site	src/game/field/layering.cpp	1067	narrow_call	pool	live	Gfx_PacketNext	Address	if (limit <= Address(Gfx_PacketNext) + sizeof feet.prim) {
+site	src/game/field/layering.cpp	1068	fmt_place	narrowed	live	Address(feet.sprite)	%08X	if (g_log) bof3::Log("DIV-0071 frame %u: no room in the packet pool for sprite %08X's feet", static_cast<unsigned>(Frame_Counter), Address(feet.sprite));
+site	src/game/field/layering.cpp	1068	narrow_call	image_local	live	feet.sprite	Address	if (g_log) bof3::Log(" ", static_cast<unsigned>(Frame_Counter), Address(feet.sprite));
+site	src/game/field/layering.cpp	1073	narrow_call	pool	live	Gfx_PacketNext	Address	g_clip[buffer][g_clip_n[buffer]++] = Clip{Address(Gfx_PacketNext), feet.box};
+site	src/game/field/layering.cpp	1097	narrow_call	pool	live	Gfx_PacketNext	Address	if (limit <= Address(Gfx_PacketNext) + 0xCu + g_faerie_sides_n * 0x48u) {
+site	src/game/field/layering.cpp	1163	narrow_call	image_local	live	run	Address	g_run = FindRun(Address(run), g_pass, true);
 site	src/game/field/leader_panel.cpp	60	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/field/leader_panel.cpp	64	narrow_call	image_local	live	p	Key	U PtrHi(const unsigned char* p) { return Key(p) & 0xFFFF0000u; }
 site	src/game/field/leader_panel.cpp	75	narrow_call	image_local	live	table	Key	who, step, entries, (unsigned)Key(table));
@@ -4929,16 +4935,16 @@ site	src/game/field/sprite_2.cpp	236	low32	image_local	live	object	Low32	render:
 site	src/game/field/sprite_2.cpp	236	low32	pool	live	prim	Low32	render::interp::TagPrim(Low32(prim), Low32(object));
 site	src/game/field/sprite_2.cpp	500	uintptr	-	live	std::uintptr_t	-	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(FrameNode(layer)[1]));
 site	src/game/field/sprite_2.cpp	500	widen	other	live	FrameNode(layer)[1]	std::uint32_t*	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(FrameNode(layer)[1]));
-site	src/game/field/sprite_2.cpp	518	low32	pool	live	draw_pool::Items() + (Gfx_BufferIndex + (DrawTable[item] & 0xFFFu) * 2u) * 0x48u	Low32	return Low32(draw_pool::Items() + (Gfx_BufferIndex + (DrawTable[item] & 0xFFFu) * 2u) * 0x48u);
-site	src/game/field/sprite_2.cpp	524	uintptr	-	live	std::uintptr_t	-	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(at()));
-site	src/game/field/sprite_2.cpp	524	widen	other	live	at()	std::uint32_t*	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(at()));
-site	src/game/field/sprite_2.cpp	552	low32	image_local	live	object	Low32	record[0] = Low32(object);
-site	src/game/field/sprite_2.cpp	583	uintptr	-	live	std::uintptr_t	-	Sprite_Current = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(record[0]));
-site	src/game/field/sprite_2.cpp	583	widen	param	live	record[0]	unsigned char*	Sprite_Current = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(record[0]));
-site	src/game/field/sprite_2.cpp	594	uintptr	-	live	std::uintptr_t	-	unsigned char* const owner = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(record[2]));
-site	src/game/field/sprite_2.cpp	594	widen	param	live	record[2]	unsigned char*	unsigned char* const owner = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(record[2]));
-site	src/game/field/sprite_2.cpp	600	uintptr	-	live	std::uintptr_t	-	Gfx_OtPointers[Sprite_Current[0x29]] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(record[0]));
-site	src/game/field/sprite_2.cpp	600	widen	param	live	record[0]	std::uint32_t*	Gfx_OtPointers[Sprite_Current[0x29]] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(record[0]));
+site	src/game/field/sprite_2.cpp	524	low32	pool	live	draw_pool::Items() + (Gfx_BufferIndex + (DrawTable[item] & 0xFFFu) * 2u) * 0x48u	Low32	return Low32(draw_pool::Items() + (Gfx_BufferIndex + (DrawTable[item] & 0xFFFu) * 2u) * 0x48u);
+site	src/game/field/sprite_2.cpp	530	uintptr	-	live	std::uintptr_t	-	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(at()));
+site	src/game/field/sprite_2.cpp	530	widen	other	live	at()	std::uint32_t*	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(at()));
+site	src/game/field/sprite_2.cpp	559	low32	image_local	live	object	Low32	record[0] = Low32(object);
+site	src/game/field/sprite_2.cpp	590	uintptr	-	live	std::uintptr_t	-	Sprite_Current = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(record[0]));
+site	src/game/field/sprite_2.cpp	590	widen	param	live	record[0]	unsigned char*	Sprite_Current = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(record[0]));
+site	src/game/field/sprite_2.cpp	601	uintptr	-	live	std::uintptr_t	-	unsigned char* const owner = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(record[2]));
+site	src/game/field/sprite_2.cpp	601	widen	param	live	record[2]	unsigned char*	unsigned char* const owner = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(record[2]));
+site	src/game/field/sprite_2.cpp	607	uintptr	-	live	std::uintptr_t	-	Gfx_OtPointers[Sprite_Current[0x29]] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(record[0]));
+site	src/game/field/sprite_2.cpp	607	widen	param	live	record[0]	std::uint32_t*	Gfx_OtPointers[Sprite_Current[0x29]] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(record[0]));
 site	src/game/field/sprite_anim.cpp	35	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/sprite_anim.cpp	35	widen	param	live	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/sprite_anim.cpp	44	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
@@ -6589,106 +6595,107 @@ site	src/game/platform/cell.cpp	20	low32	helper_def	live	p	Low32	U Addr(const vo
 site	src/game/platform/cell.cpp	74	narrow_call	image_local	live	src	Addr	U s = Addr(src);
 site	src/game/platform/cfg.cpp	40	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/platform/cfg.cpp	40	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	110	uintptr	-	live	std::uintptr_t	-	unsigned char* AtBattleDraw(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	110	widen	param	live	address	unsigned char*	unsigned char* AtBattleDraw(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	134	asm	x87	live	flds %1	flds fmuls fstps	__asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-site	src/game/platform/d3d.cpp	141	asm	x87	live	flds %1	fdivs flds fstps	__asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-site	src/game/platform/d3d.cpp	146	uintptr	-	live	std::uintptr_t	-	void** DeviceBattleDraw() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(AtBattleDraw(::bof3::Im
-site	src/game/platform/d3d.cpp	146	widen	other	live	*reinterpret_cast<const volatile std::uint32_t*>(AtBattleDraw(::bof3::Img(D3d_Device_addr)))	void**	void** DeviceBattleDraw() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(AtBattleDraw(::bof3::Im
-site	src/game/platform/d3d.cpp	197	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	197	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	237	asm	x87	live	flds %1	flds fmuls fstps	__asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-site	src/game/platform/d3d.cpp	244	asm	x87	live	flds %1	fdivs flds fstps	__asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-site	src/game/platform/d3d.cpp	251	asm	x87	live	flds %1	flds fstps	__asm__ volatile("flds %1\n\tfstps %0" : "=m"(r) : "m"(a) : "st");
-site	src/game/platform/d3d.cpp	258	asm	x87	live	flds %1	fadds flds fmuls fstps	__asm__ volatile("flds %1\n\tfadds %2\n\tfmuls %3\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b), "m"(c) : "st");
-site	src/game/platform/d3d.cpp	266	asm	x87	live	fildl %1	fildl fmuls fstps fsubrs	__asm__ volatile("fildl %1\n\tfmuls %2\n\tfsubrs %3\n\tfmuls %4\n\tfstps %0"
-site	src/game/platform/d3d.cpp	271	asm	x87	live	fildl %1	fadds fildl fmuls fstps	__asm__ volatile("fildl %1\n\tfmuls %2\n\tfadds %3\n\tfmuls %4\n\tfstps %0"
-site	src/game/platform/d3d.cpp	282	asm	x87	live	flds %1	fidivl flds fstps	__asm__ volatile("flds %1\n\tfidivl %2\n\tfstps %0" : "=m"(r) : "m"(k), "m"(n) : "st");
-site	src/game/platform/d3d.cpp	289	asm	x87	live	fildl %1	fidivl fildl fstps fsubs	__asm__ volatile("fildl %1\n\tfsubs %2\n\tfidivl %3\n\tfstps %0" : "=m"(r) : "m"(e), "m"(k), "m"(n) : "st");
-site	src/game/platform/d3d.cpp	294	uintptr	-	live	std::uintptr_t	-	void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))
-site	src/game/platform/d3d.cpp	294	widen	other	live	*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))	void**	void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))
-site	src/game/platform/d3d.cpp	421	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	421	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	441	uintptr	-	live	std::uintptr_t	-	void** device = reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))));
-site	src/game/platform/d3d.cpp	441	widen	other	live	*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))	void**	void** device = reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))));
-site	src/game/platform/d3d.cpp	552	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	552	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	554	low32	helper_def	live	p	Low32	U Addr(const void* p) { return Low32(p); }
-site	src/game/platform/d3d.cpp	589	asm	x87	live	flds %1	flds fmuls fstps	__asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-site	src/game/platform/d3d.cpp	596	asm	x87	live	flds %1	fdivs flds fstps	__asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-site	src/game/platform/d3d.cpp	603	asm	x87	live	flds %1	flds fstps	__asm__ volatile("flds %1\n\tfstps %0" : "=m"(r) : "m"(a) : "st");
-site	src/game/platform/d3d.cpp	610	asm	x87	live	fildl %1	fildl fmuls fstps	__asm__ volatile("fildl %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(i), "m"(k) : "st");
-site	src/game/platform/d3d.cpp	629	asm	x87	live	flds %[a]	flds fmuls	__asm__ volatile("flds %[a]\n\tfmuls %[b]\n\t" BOF3X_FTOL
-site	src/game/platform/d3d.cpp	640	asm	x87	live	fildl %[i]	fildl fmuls	__asm__ volatile("fildl %[i]\n\tfmuls %[b]\n\t" BOF3X_FTOL
-site	src/game/platform/d3d.cpp	651	asm	x87	live	fildll %[chan]	fildl fildll fmulp fmuls	__asm__ volatile("fildll %[chan]\n\tfildl %[c]\n\tfmuls %[k]\n\tfmulp %%st, %%st(1)\n\t" BOF3X_FTOL
-site	src/game/platform/d3d.cpp	662	asm	x87	live	fildl %[c]	fildl fimull fmuls	__asm__ volatile("fildl %[c]\n\tfmuls %[k]\n\tfimull %[chan]\n\t" BOF3X_FTOL
-site	src/game/platform/d3d.cpp	670	uintptr	-	live	std::uintptr_t	-	void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))
-site	src/game/platform/d3d.cpp	670	widen	other	live	*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))	void**	void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))
-site	src/game/platform/d3d.cpp	702	uintptr	-	live	std::uintptr_t	-	void** SurfaceAt(U address) { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(address)))); }
-site	src/game/platform/d3d.cpp	702	widen	other	live	*reinterpret_cast<const volatile std::uint32_t*>(At(address))	void**	void** SurfaceAt(U address) { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(address)))); }
-site	src/game/platform/d3d.cpp	706	narrow_call	image_local	live	desc	Addr	return reinterpret_cast<Com5>(Method(surface, 0x64))(surface, 0, Addr(desc), 1, 0);
-site	src/game/platform/d3d.cpp	738	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	738	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	779	uintptr	-	live	std::uintptr_t	-	unsigned char* AtDisplaySetup(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	779	widen	param	live	address	unsigned char*	unsigned char* AtDisplaySetup(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	790	low32	image_local	live	p	Low32	void PutPtr(U address, const void* p) { PutLongDisplaySetup(address, Low32(p)); }
-site	src/game/platform/d3d.cpp	925	ptr_overlay	image	live	DDraw_Primary.Native()	Surface	auto* primary = static_cast<render::Surface*>(DDraw_Primary.Native());
-site	src/game/platform/d3d.cpp	926	ptr_overlay	image	live	DDraw_BackBuffer.Native()	Surface	auto* back = static_cast<render::Surface*>(DDraw_BackBuffer.Native());
-site	src/game/platform/d3d.cpp	966	uintptr	-	live	std::uintptr_t	-	unsigned char* AtFieldMisc(field_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	966	widen	param	live	address	unsigned char*	unsigned char* AtFieldMisc(field_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	989	asm	x87	live	flds %1	flds fmuls fstps	__asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-site	src/game/platform/d3d.cpp	996	asm	x87	live	flds %1	fdivs flds fstps	__asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-site	src/game/platform/d3d.cpp	1001	uintptr	-	live	std::uintptr_t	-	void** DeviceFieldMisc() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(AtFieldMisc(::bof3::Img(
-site	src/game/platform/d3d.cpp	1001	widen	other	live	*reinterpret_cast<const volatile std::uint32_t*>(AtFieldMisc(::bof3::Img(D3d_Device_addr)))	void**	void** DeviceFieldMisc() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(AtFieldMisc(::bof3::Img(
-site	src/game/platform/d3d.cpp	1208	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	1208	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	1233	uintptr	-	live	std::uintptr_t	-	void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))
-site	src/game/platform/d3d.cpp	1233	widen	other	live	*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))	void**	void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))
-site	src/game/platform/d3d.cpp	1258	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	1258	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	1299	uintptr	-	live	std::uintptr_t	-	unsigned char* At(std::uint32_t address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	1299	widen	param	live	address	unsigned char*	unsigned char* At(std::uint32_t address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	1301	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
-site	src/game/platform/d3d.cpp	1317	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
-site	src/game/platform/d3d.cpp	1332	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	1332	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	1361	asm	x87	live	flds %1	flds fmuls fstps	__asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-site	src/game/platform/d3d.cpp	1368	asm	x87	live	flds %1	fdivs flds fstps	__asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-site	src/game/platform/d3d.cpp	1375	asm	x87	live	flds %1	flds fstps	__asm__ volatile("flds %1\n\tfstps %0" : "=m"(r) : "m"(a) : "st");
-site	src/game/platform/d3d.cpp	1382	asm	x87	live	flds %1	fadds flds fmuls fstps	__asm__ volatile("flds %1\n\tfadds %2\n\tfmuls %3\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b), "m"(c) : "st");
-site	src/game/platform/d3d.cpp	1389	asm	x87	live	fildl %1	fadds fildl fmuls fstps	__asm__ volatile("fildl %1\n\tfadds %2\n\tfmuls %3\n\tfstps %0" : "=m"(r) : "m"(i), "m"(b), "m"(c) : "st");
-site	src/game/platform/d3d.cpp	1394	uintptr	-	live	std::uintptr_t	-	void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))
-site	src/game/platform/d3d.cpp	1394	widen	other	live	*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))	void**	void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))
-site	src/game/platform/d3d.cpp	1491	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	1491	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	1493	uintptr	-	live	std::uintptr_t	-	void* Ptr(U address) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	1493	widen	param	live	address	void*	void* Ptr(U address) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	1495	low32	helper_def	live	p	Low32	U Addr(const void* p) { return Low32(p); }
-site	src/game/platform/d3d.cpp	1578	asm	x87	live	fildl %[tw]	fidivl fildl fimull fistpll fldcw fnstcw movw orb	__asm__ volatile(
-site	src/game/platform/d3d.cpp	1651	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	1651	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/platform/d3d.cpp	1688	uintptr	-	live	std::uintptr_t	-	void* o = reinterpret_cast<void*>(static_cast<std::uintptr_t>(object));
-site	src/game/platform/d3d.cpp	1688	widen	param	live	object	void*	void* o = reinterpret_cast<void*>(static_cast<std::uintptr_t>(object));
-site	src/game/platform/d3d.cpp	1712	uintptr	-	live	std::uintptr_t	-	void* Surface() const { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(Long(b + 0x24))); }
-site	src/game/platform/d3d.cpp	1712	widen	word_read	live	Long(b + 0x24)	void*	void* Surface() const { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(Long(b + 0x24))); }
-site	src/game/platform/d3d.cpp	1752	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<Fn>(static_cast<std::uintptr_t>(word));
-site	src/game/platform/d3d.cpp	1752	widen	param	live	word	Fn [fn]	return reinterpret_cast<Fn>(static_cast<std::uintptr_t>(word));
-site	src/game/platform/d3d.cpp	1798	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(kRetOnly.v))),
-site	src/game/platform/d3d.cpp	1818	uintptr	-	live	std::uintptr_t	-	Handler H(U address) { return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(::bof3::CodePlace(address))); }
-site	src/game/platform/d3d.cpp	1818	widen	code_place	live	::bof3::CodePlace(address)	Handler [fn]	Handler H(U address) { return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(::bof3::CodePlace(address))); }
-site	src/game/platform/d3d.cpp	1853	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(kRetOnly.v))),
-site	src/game/platform/d3d.cpp	1873	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(kRetOnly.v))),
-site	src/game/platform/d3d.cpp	1889	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(kRetOnly.v))),
-site	src/game/platform/d3d.cpp	2189	low32	pool	live	ot	Low32	d3d_list::U node = Low32(ot);
-site	src/game/platform/d3d.cpp	2353	low32	image_local	live	surface	Low32	tex_page::Com(tex_page::Long(Low32(surface)), kQueryInterface, tex_page::At(kTexture2Iid), texture);
-site	src/game/platform/d3d.cpp	2568	uintptr	-	live	std::uintptr_t	-	render::NoteDirectPage(reinterpret_cast<void*>(static_cast<std::uintptr_t>(texture)),
-site	src/game/platform/d3d.cpp	2568	widen	param	live	texture	void*	render::NoteDirectPage(reinterpret_cast<void*>(static_cast<std::uintptr_t>(texture)),
-site	src/game/platform/d3d.cpp	3342	low32	pool	live	prim	Low32	const std::uint32_t object = render::interp::IdentOn() ? render::interp::ObjectOf(Low32(prim)) : 0;
-site	src/game/platform/d3d.cpp	3819	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<char*>(static_cast<std::uintptr_t>(::bof3::Img(0x6C3A68) + static_cast<U>(device) * 0x13C));
-site	src/game/platform/d3d.cpp	3819	widen	img_place	live	::bof3::Img(0x6C3A68) + static_cast<U>(device) * 0x13C	char*	return reinterpret_cast<char*>(static_cast<std::uintptr_t>(::bof3::Img(0x6C3A68) + static_cast<U>(device) * 0x13C));
-site	src/game/platform/d3d.cpp	3919	narrow_call	image	live	Snd_BufferDesc	Address	const std::uint32_t desc = Address(Snd_BufferDesc);
-site	src/game/platform/d3d.cpp	3932	narrow_call	image	live	Snd_WaveFormat	Address	const std::uint32_t format = Address(Snd_WaveFormat);
-site	src/game/platform/d3d.cpp	4035	low32	object_ours	live	&g_tile1_quad	Low32	bof3::PatchBytes(" ", Low32(&g_tile1_quad),
+site	src/game/platform/d3d.cpp	111	uintptr	-	live	std::uintptr_t	-	unsigned char* AtBattleDraw(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	111	widen	param	live	address	unsigned char*	unsigned char* AtBattleDraw(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	135	asm	x87	live	flds %1	flds fmuls fstps	__asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
+site	src/game/platform/d3d.cpp	142	asm	x87	live	flds %1	fdivs flds fstps	__asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
+site	src/game/platform/d3d.cpp	147	uintptr	-	live	std::uintptr_t	-	void** DeviceBattleDraw() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(AtBattleDraw(::bof3::Im
+site	src/game/platform/d3d.cpp	147	widen	other	live	*reinterpret_cast<const volatile std::uint32_t*>(AtBattleDraw(::bof3::Img(D3d_Device_addr)))	void**	void** DeviceBattleDraw() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(AtBattleDraw(::bof3::Im
+site	src/game/platform/d3d.cpp	198	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	198	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	238	asm	x87	live	flds %1	flds fmuls fstps	__asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
+site	src/game/platform/d3d.cpp	245	asm	x87	live	flds %1	fdivs flds fstps	__asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
+site	src/game/platform/d3d.cpp	252	asm	x87	live	flds %1	flds fstps	__asm__ volatile("flds %1\n\tfstps %0" : "=m"(r) : "m"(a) : "st");
+site	src/game/platform/d3d.cpp	259	asm	x87	live	flds %1	fadds flds fmuls fstps	__asm__ volatile("flds %1\n\tfadds %2\n\tfmuls %3\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b), "m"(c) : "st");
+site	src/game/platform/d3d.cpp	267	asm	x87	live	fildl %1	fildl fmuls fstps fsubrs	__asm__ volatile("fildl %1\n\tfmuls %2\n\tfsubrs %3\n\tfmuls %4\n\tfstps %0"
+site	src/game/platform/d3d.cpp	272	asm	x87	live	fildl %1	fadds fildl fmuls fstps	__asm__ volatile("fildl %1\n\tfmuls %2\n\tfadds %3\n\tfmuls %4\n\tfstps %0"
+site	src/game/platform/d3d.cpp	283	asm	x87	live	flds %1	fidivl flds fstps	__asm__ volatile("flds %1\n\tfidivl %2\n\tfstps %0" : "=m"(r) : "m"(k), "m"(n) : "st");
+site	src/game/platform/d3d.cpp	290	asm	x87	live	fildl %1	fidivl fildl fstps fsubs	__asm__ volatile("fildl %1\n\tfsubs %2\n\tfidivl %3\n\tfstps %0" : "=m"(r) : "m"(e), "m"(k), "m"(n) : "st");
+site	src/game/platform/d3d.cpp	295	uintptr	-	live	std::uintptr_t	-	void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))
+site	src/game/platform/d3d.cpp	295	widen	other	live	*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))	void**	void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))
+site	src/game/platform/d3d.cpp	422	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	422	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	442	uintptr	-	live	std::uintptr_t	-	void** device = reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))));
+site	src/game/platform/d3d.cpp	442	widen	other	live	*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))	void**	void** device = reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))));
+site	src/game/platform/d3d.cpp	553	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	553	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	555	low32	helper_def	live	p	Low32	U Addr(const void* p) { return Low32(p); }
+site	src/game/platform/d3d.cpp	590	asm	x87	live	flds %1	flds fmuls fstps	__asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
+site	src/game/platform/d3d.cpp	597	asm	x87	live	flds %1	fdivs flds fstps	__asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
+site	src/game/platform/d3d.cpp	604	asm	x87	live	flds %1	flds fstps	__asm__ volatile("flds %1\n\tfstps %0" : "=m"(r) : "m"(a) : "st");
+site	src/game/platform/d3d.cpp	611	asm	x87	live	fildl %1	fildl fmuls fstps	__asm__ volatile("fildl %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(i), "m"(k) : "st");
+site	src/game/platform/d3d.cpp	630	asm	x87	live	flds %[a]	flds fmuls	__asm__ volatile("flds %[a]\n\tfmuls %[b]\n\t" BOF3X_FTOL
+site	src/game/platform/d3d.cpp	641	asm	x87	live	fildl %[i]	fildl fmuls	__asm__ volatile("fildl %[i]\n\tfmuls %[b]\n\t" BOF3X_FTOL
+site	src/game/platform/d3d.cpp	652	asm	x87	live	fildll %[chan]	fildl fildll fmulp fmuls	__asm__ volatile("fildll %[chan]\n\tfildl %[c]\n\tfmuls %[k]\n\tfmulp %%st, %%st(1)\n\t" BOF3X_FTOL
+site	src/game/platform/d3d.cpp	663	asm	x87	live	fildl %[c]	fildl fimull fmuls	__asm__ volatile("fildl %[c]\n\tfmuls %[k]\n\tfimull %[chan]\n\t" BOF3X_FTOL
+site	src/game/platform/d3d.cpp	671	uintptr	-	live	std::uintptr_t	-	void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))
+site	src/game/platform/d3d.cpp	671	widen	other	live	*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))	void**	void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))
+site	src/game/platform/d3d.cpp	703	uintptr	-	live	std::uintptr_t	-	void** SurfaceAt(U address) { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(address)))); }
+site	src/game/platform/d3d.cpp	703	widen	other	live	*reinterpret_cast<const volatile std::uint32_t*>(At(address))	void**	void** SurfaceAt(U address) { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(address)))); }
+site	src/game/platform/d3d.cpp	707	narrow_call	image_local	live	desc	Addr	return reinterpret_cast<Com5>(Method(surface, 0x64))(surface, 0, Addr(desc), 1, 0);
+site	src/game/platform/d3d.cpp	739	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	739	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	780	uintptr	-	live	std::uintptr_t	-	unsigned char* AtDisplaySetup(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	780	widen	param	live	address	unsigned char*	unsigned char* AtDisplaySetup(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	791	low32	image_local	live	p	Low32	void PutPtr(U address, const void* p) { PutLongDisplaySetup(address, Low32(p)); }
+site	src/game/platform/d3d.cpp	926	ptr_overlay	image	live	DDraw_Primary.Native()	Surface	auto* primary = static_cast<render::Surface*>(DDraw_Primary.Native());
+site	src/game/platform/d3d.cpp	927	ptr_overlay	image	live	DDraw_BackBuffer.Native()	Surface	auto* back = static_cast<render::Surface*>(DDraw_BackBuffer.Native());
+site	src/game/platform/d3d.cpp	967	uintptr	-	live	std::uintptr_t	-	unsigned char* AtFieldMisc(field_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	967	widen	param	live	address	unsigned char*	unsigned char* AtFieldMisc(field_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	990	asm	x87	live	flds %1	flds fmuls fstps	__asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
+site	src/game/platform/d3d.cpp	997	asm	x87	live	flds %1	fdivs flds fstps	__asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
+site	src/game/platform/d3d.cpp	1002	uintptr	-	live	std::uintptr_t	-	void** DeviceFieldMisc() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(AtFieldMisc(::bof3::Img(
+site	src/game/platform/d3d.cpp	1002	widen	other	live	*reinterpret_cast<const volatile std::uint32_t*>(AtFieldMisc(::bof3::Img(D3d_Device_addr)))	void**	void** DeviceFieldMisc() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(AtFieldMisc(::bof3::Img(
+site	src/game/platform/d3d.cpp	1209	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	1209	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	1234	uintptr	-	live	std::uintptr_t	-	void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))
+site	src/game/platform/d3d.cpp	1234	widen	other	live	*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))	void**	void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))
+site	src/game/platform/d3d.cpp	1259	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	1259	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	1300	uintptr	-	live	std::uintptr_t	-	unsigned char* At(std::uint32_t address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	1300	widen	param	live	address	unsigned char*	unsigned char* At(std::uint32_t address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	1302	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
+site	src/game/platform/d3d.cpp	1318	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
+site	src/game/platform/d3d.cpp	1333	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	1333	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	1362	asm	x87	live	flds %1	flds fmuls fstps	__asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
+site	src/game/platform/d3d.cpp	1369	asm	x87	live	flds %1	fdivs flds fstps	__asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
+site	src/game/platform/d3d.cpp	1376	asm	x87	live	flds %1	flds fstps	__asm__ volatile("flds %1\n\tfstps %0" : "=m"(r) : "m"(a) : "st");
+site	src/game/platform/d3d.cpp	1383	asm	x87	live	flds %1	fadds flds fmuls fstps	__asm__ volatile("flds %1\n\tfadds %2\n\tfmuls %3\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b), "m"(c) : "st");
+site	src/game/platform/d3d.cpp	1390	asm	x87	live	fildl %1	fadds fildl fmuls fstps	__asm__ volatile("fildl %1\n\tfadds %2\n\tfmuls %3\n\tfstps %0" : "=m"(r) : "m"(i), "m"(b), "m"(c) : "st");
+site	src/game/platform/d3d.cpp	1395	uintptr	-	live	std::uintptr_t	-	void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))
+site	src/game/platform/d3d.cpp	1395	widen	other	live	*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))	void**	void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))
+site	src/game/platform/d3d.cpp	1492	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	1492	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	1494	uintptr	-	live	std::uintptr_t	-	void* Ptr(U address) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	1494	widen	param	live	address	void*	void* Ptr(U address) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	1496	low32	helper_def	live	p	Low32	U Addr(const void* p) { return Low32(p); }
+site	src/game/platform/d3d.cpp	1579	asm	x87	live	fildl %[tw]	fidivl fildl fimull fistpll fldcw fnstcw movw orb	__asm__ volatile(
+site	src/game/platform/d3d.cpp	1652	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	1652	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/platform/d3d.cpp	1689	uintptr	-	live	std::uintptr_t	-	void* o = reinterpret_cast<void*>(static_cast<std::uintptr_t>(object));
+site	src/game/platform/d3d.cpp	1689	widen	param	live	object	void*	void* o = reinterpret_cast<void*>(static_cast<std::uintptr_t>(object));
+site	src/game/platform/d3d.cpp	1713	uintptr	-	live	std::uintptr_t	-	void* Surface() const { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(Long(b + 0x24))); }
+site	src/game/platform/d3d.cpp	1713	widen	word_read	live	Long(b + 0x24)	void*	void* Surface() const { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(Long(b + 0x24))); }
+site	src/game/platform/d3d.cpp	1753	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<Fn>(static_cast<std::uintptr_t>(word));
+site	src/game/platform/d3d.cpp	1753	widen	param	live	word	Fn [fn]	return reinterpret_cast<Fn>(static_cast<std::uintptr_t>(word));
+site	src/game/platform/d3d.cpp	1799	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(kRetOnly.v))),
+site	src/game/platform/d3d.cpp	1819	uintptr	-	live	std::uintptr_t	-	Handler H(U address) { return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(::bof3::CodePlace(address))); }
+site	src/game/platform/d3d.cpp	1819	widen	code_place	live	::bof3::CodePlace(address)	Handler [fn]	Handler H(U address) { return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(::bof3::CodePlace(address))); }
+site	src/game/platform/d3d.cpp	1854	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(kRetOnly.v))),
+site	src/game/platform/d3d.cpp	1874	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(kRetOnly.v))),
+site	src/game/platform/d3d.cpp	1890	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(kRetOnly.v))),
+site	src/game/platform/d3d.cpp	2190	low32	pool	live	ot	Low32	d3d_list::U node = Low32(ot);
+site	src/game/platform/d3d.cpp	2354	low32	image_local	live	surface	Low32	tex_page::Com(tex_page::Long(Low32(surface)), kQueryInterface, tex_page::At(kTexture2Iid), texture);
+site	src/game/platform/d3d.cpp	2569	uintptr	-	live	std::uintptr_t	-	render::NoteDirectPage(reinterpret_cast<void*>(static_cast<std::uintptr_t>(texture)),
+site	src/game/platform/d3d.cpp	2569	widen	param	live	texture	void*	render::NoteDirectPage(reinterpret_cast<void*>(static_cast<std::uintptr_t>(texture)),
+site	src/game/platform/d3d.cpp	3332	low32	pool	live	prim	Low32	if (layering::g_mode == layering::kFloor && layering::FeetClip(Low32(prim), &clip_x0, &clip_y0, &clip_x1, &clip_y1)) {
+site	src/game/platform/d3d.cpp	3364	low32	pool	live	prim	Low32	const std::uint32_t object = render::interp::IdentOn() ? render::interp::ObjectOf(Low32(prim)) : 0;
+site	src/game/platform/d3d.cpp	3841	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<char*>(static_cast<std::uintptr_t>(::bof3::Img(0x6C3A68) + static_cast<U>(device) * 0x13C));
+site	src/game/platform/d3d.cpp	3841	widen	img_place	live	::bof3::Img(0x6C3A68) + static_cast<U>(device) * 0x13C	char*	return reinterpret_cast<char*>(static_cast<std::uintptr_t>(::bof3::Img(0x6C3A68) + static_cast<U>(device) * 0x13C));
+site	src/game/platform/d3d.cpp	3941	narrow_call	image	live	Snd_BufferDesc	Address	const std::uint32_t desc = Address(Snd_BufferDesc);
+site	src/game/platform/d3d.cpp	3954	narrow_call	image	live	Snd_WaveFormat	Address	const std::uint32_t format = Address(Snd_WaveFormat);
+site	src/game/platform/d3d.cpp	4057	low32	object_ours	live	&g_tile1_quad	Low32	bof3::PatchBytes(" ", Low32(&g_tile1_quad),
 site	src/game/platform/d3d_draw.cpp	49	uintptr	-	live	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/platform/d3d_draw.cpp	49	widen	param	live	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/platform/d3d_draw.cpp	145	low32	object_ours	live	&g_cell_vram	Low32	bof3::PatchBytes(" ", Low32(&g_cell_vram), &was, &is, 1);
@@ -13661,14 +13668,14 @@ file	src/game/field/kind2_object.cpp	live	narrow_call	image	7
 file	src/game/field/kind2_object.cpp	live	narrow_call	image_local	3
 file	src/game/field/kind2_object.cpp	live	uintptr	-	1
 file	src/game/field/kind2_object.cpp	live	widen	other	1
-file	src/game/field/layering.cpp	live	fmt_place	narrowed	12
+file	src/game/field/layering.cpp	live	fmt_place	narrowed	14
 file	src/game/field/layering.cpp	live	fmt_place	pointer	2
 file	src/game/field/layering.cpp	live	fmt_place	word	4
 file	src/game/field/layering.cpp	live	low32	helper_def	1
 file	src/game/field/layering.cpp	live	narrow_call	image	2
-file	src/game/field/layering.cpp	live	narrow_call	image_local	14
+file	src/game/field/layering.cpp	live	narrow_call	image_local	16
 file	src/game/field/layering.cpp	live	narrow_call	object_ours	1
-file	src/game/field/layering.cpp	live	narrow_call	pool	7
+file	src/game/field/layering.cpp	live	narrow_call	pool	9
 file	src/game/field/layering.cpp	live	uintptr	-	1
 file	src/game/field/layering.cpp	live	widen	img_place	4
 file	src/game/field/layering.cpp	live	widen	param	1
@@ -14667,7 +14674,7 @@ file	src/game/platform/d3d.cpp	live	asm	x87	26
 file	src/game/platform/d3d.cpp	live	low32	helper_def	3
 file	src/game/platform/d3d.cpp	live	low32	image_local	3
 file	src/game/platform/d3d.cpp	live	low32	object_ours	1
-file	src/game/platform/d3d.cpp	live	low32	pool	2
+file	src/game/platform/d3d.cpp	live	low32	pool	3
 file	src/game/platform/d3d.cpp	live	narrow_call	image	2
 file	src/game/platform/d3d.cpp	live	narrow_call	image_local	1
 file	src/game/platform/d3d.cpp	live	ptr_overlay	image	2
@@ -15547,8 +15554,8 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	11495
-#count sites_live	8011
+#count sites	11502
+#count sites_live	8018
 #count sites_fuzz	3484
 #count fuzz_files	250
 #count narrow	357
@@ -15583,8 +15590,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count narrow_windows	4
 #count narrow_windows_live	2
 #count narrow_windows_live_files	2
-#count narrow_call	3377
-#count narrow_call_live	1535
+#count narrow_call	3381
+#count narrow_call_live	1539
 #count narrow_call_live_files	332
 #count narrow_call_fuzz	1842
 #count narrow_call_fuzz_files	234
@@ -15600,14 +15607,14 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count narrow_call_image	1231
 #count narrow_call_image_live	829
 #count narrow_call_image_live_files	194
-#count narrow_call_image_local	1204
-#count narrow_call_image_local_live	535
+#count narrow_call_image_local	1206
+#count narrow_call_image_local_live	537
 #count narrow_call_image_local_live_files	197
 #count narrow_call_object_ours	527
 #count narrow_call_object_ours_live	67
 #count narrow_call_object_ours_live_files	15
-#count narrow_call_pool	79
-#count narrow_call_pool_live	13
+#count narrow_call_pool	81
+#count narrow_call_pool_live	15
 #count narrow_call_pool_live_files	5
 #count narrow_call_unread	86
 #count narrow_call_unread_live	43
@@ -15731,13 +15738,13 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count uintptr_-	2003
 #count uintptr_-_live	1337
 #count uintptr_-_live_files	527
-#count fmt_place	596
-#count fmt_place_live	526
+#count fmt_place	598
+#count fmt_place_live	528
 #count fmt_place_live_files	77
 #count fmt_place_fuzz	70
 #count fmt_place_fuzz_files	35
-#count fmt_place_narrowed	28
-#count fmt_place_narrowed_live	21
+#count fmt_place_narrowed	30
+#count fmt_place_narrowed_live	23
 #count fmt_place_narrowed_live_files	8
 #count fmt_place_pointer	126
 #count fmt_place_pointer_live	111
@@ -15785,8 +15792,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_member_windows_object	10
 #count ptr_member_windows_object_live	10
 #count ptr_member_windows_object_live_files	1
-#count low32	742
-#count low32_live	734
+#count low32	743
+#count low32_live	735
 #count low32_live_files	472
 #count low32_fuzz	8
 #count low32_fuzz_files	1
@@ -15808,8 +15815,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count low32_object_ours	98
 #count low32_object_ours_live	98
 #count low32_object_ours_live_files	67
-#count low32_pool	20
-#count low32_pool_live	20
+#count low32_pool	21
+#count low32_pool_live	21
 #count low32_pool_live_files	14
 #count low32_unread	25
 #count low32_unread_live	25
@@ -15885,8 +15892,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count img_place_Code	631
 #count img_place_Code_fuzz	6
 #count img_place_Code_live	625
-#count img_place_Img	16061
+#count img_place_Img	16062
 #count img_place_Img_fuzz	1070
-#count img_place_Img_live	14991
+#count img_place_Img_live	14992
 #count img_place_VaOf	106
 #count img_place_VaOf_live	106
