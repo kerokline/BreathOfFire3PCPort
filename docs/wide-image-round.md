@@ -5,8 +5,10 @@
 low-memory probes ([`platform-probes.md`](platform-probes.md)): "stage the
 wide image work, and do that before the x87 work". Nothing in `src/` is
 changed. The counts below are measured; the design in sections 2 and 4 is
-proposed and has run nowhere. Six calls for the owner are in section 6, and
-call 1 decides the shape of everything after it.
+proposed and has run nowhere. **The owner answered the six calls on
+2026-11-30 (section 6): the based image is the round; every 64-bit build
+becomes based once stage C passes; Android takes the based image; no Rosetta
+build, the Mac build is ARM64; stage A is held for the owner's word.**
 
 ## 0. Why now
 
@@ -81,8 +83,10 @@ references "at the moment the code is most likely to break" (I53's own words).
 
 **Recommended: (B) now, as this round. (W) stays I53, unchanged, and starts
 from (B) with the proof in hand** - as the 64-bit round said of the narrow
-image. This is a recommendation, not the owner's word; the ask was "the wide
-image", and call 1 is whether (B) is that work.
+image. **The owner's call, 2026-11-30: (B)**, after asking what real pointers
+in the records would give over it (readable fields, which a typed based slot
+like `Slot32<T>` gives most of; no 4 GB cap; no window for our own objects -
+against every format translated and the references lost).
 
 What (B) costs at run time: one addition where a word is dereferenced. Not
 measured. The draw step is under 2.2 ms of a 33.3 ms frame today
@@ -147,7 +151,16 @@ want WA1 and WA3 merged; WB5 is last.
 5. The same on Windows x86-64 (the developer's build), where the low 4 GB
    cannot be emptied: the hashes are the proof there, not the faults.
 
-### Stage D: audit and docs
+### Stage D: every 64-bit build based, audit and docs
+
+By the owner's call 2 the based image becomes the one memory model of the
+64-bit builds once stage C passes: the `x86_64` and `linux-x86_64` presets
+build based, the Linux release with them, and the narrow 64-bit spelling
+(the fixed low link, the low arena's placement, the `rel32` bind rows on
+x86-64) is retired in the same stage, each removal held to the ten routes.
+The 32-bit player's build is not a 64-bit build and does not change. The
+narrow builds' last hashes are the references the based builds were proved
+against; no new references are made.
 
 The census's `--check` in CI; `SCAFFOLDING.md` and `x64-build-design.md`
 amended; STATUS, HANDOFF, I53, I73 and I75 brought to what was built. No
@@ -162,36 +175,32 @@ defect or an entry, by the ledger's rule.
   here: it could run beside stage B if the order is ever relaxed.
 - **ARM64 Linux on the Pi** (I75 step 2) then takes the based build or the
   narrow one; the Pi's kernel allows both.
-- **macOS**: an x86-64 build under Rosetta can be made from the narrow image
-  today (not PIE) or from the based image (PIE, no deprecated option). A native
-  ARM64 build needs this round and the x87 rewrite. Both need the renderer's
-  stage S5 and a person with a Mac.
+- **macOS**: the build is native ARM64 and nothing else (the owner's call 4):
+  no x86-64 Mac build under Rosetta is made. It needs this round, the x87
+  rewrite, the renderer's stage S5 and a person with a Mac.
+- **Android** takes the based image (call 3), so it does not depend on what a
+  phone's process leaves free below 4 GB, and the probe's thunks are not built
+  on. The probe's app on a phone is still worth a run as a record.
 - **Not in this round:** any ARM64 code; the full widening (W); the renderer;
   an Android app; a macOS target in the build.
 
-## 6. For the owner
+## 6. The owner's calls, answered 2026-11-30
 
-1. **Is the based image the work you asked for?** Recommended: yes, as this
-   round, with I53's full widening left as it is for a later day. The other
-   answer is (W) now: then this document's stages do not apply, the first step
-   is I53's own (one record behind a width-conditional accessor), and the
-   state-hash comparison against the references is given up from the start.
-2. **Which builds become based?** Recommended: only those that must (ARM64
-   macOS) or gain by it (Android), with Windows and Linux kept narrow - they
-   are the builds the references were made on. The other answer is every
-   64-bit build, once stage C passes: one memory model, at the price of moving
-   the released builds.
-3. **Android: thunks in low memory, or the based image?** The emulator says
-   thunks work. Recommended: decide after a phone has run the probe's app; the
-   lean is based, since it does not depend on what a vendor leaves free and
-   ARM64 needs the code-word lookup in any case.
-4. **A Mac build under Rosetta before the ARM64 one?** It needs no x87 work.
-   It needs the renderer's S5, a Mach-O target and a tester. I73's call, asked
-   here because this round decides which image it would use.
-5. **The order.** Recorded as given: this round, then the x87 rewrite. PR 302
-   (the renderer, S3) is not touched by either.
-6. **Launch.** Stage A's three groups touch no game source and can start on
-   your word; stage B waits for A's merge and for call 1.
+1. **Is the based image the work asked for?** **Yes: the based image is this
+   round.** I53's full widening stays as written, for a later day, and starts
+   from the based build. (The other answer was (W) now, with the state-hash
+   comparison given up from the start.)
+2. **Which builds become based?** **Every 64-bit build, once stage C passes.**
+   One memory model; the released Linux build moves with it (stage D). The
+   recommendation had been only the builds that must.
+3. **Android: thunks in low memory, or the based image?** **The based image,
+   now**, without waiting for a phone. The recommendation had been to decide
+   after one.
+4. **A Mac build under Rosetta before the ARM64 one?** **No: ARM64 only.**
+5. **The order.** This round, then the x87 rewrite (the owner, the same day).
+   PR 302 (the renderer, S3) is not touched by either.
+6. **Launch.** **Held.** Stage A's three groups touch no game source and start
+   on the owner's word in a later session; stage B waits for A's merge.
 
 ## 7. Not verified, and the measurements missing
 

@@ -34,8 +34,9 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
 000. **The road to macOS and Android, 2026-11-30** (the owner's order): the low-memory probes are run
      ([`platform-probes.md`](platform-probes.md): an ARM64 Mac cannot hold the narrow image; an Android app in the
      emulator can; x86-64 macOS can when not PIE). **Next is the wide-image round, staged and not launched**
-     ([`wide-image-round.md`](wide-image-round.md)): it waits for the owner's six calls there, call 1 first (the based
-     image as the round, or the full widening of I53). Stage A touches no game source. **After it, the x87 rewrite**
+     ([`wide-image-round.md`](wide-image-round.md)): the owner's six calls are answered there (the based image; every
+     64-bit build based once proved; Android based; no Rosetta build). Stage A touches no game source and **waits
+     for the owner's word to launch**. **After it, the x87 rewrite**
      (IDEAS I75 step 1). Owed by a person: the probe's app on a phone, the probe on the Pi (the doc's section 5).
 
 00. **Next, 2026-11-16** (the order is the owner's; these are the candidates):

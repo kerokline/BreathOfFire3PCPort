@@ -130,8 +130,10 @@ Inside the app's process, both images, both starts of the app:
 - On the 16 KB image the probe's sizes round up and every place asked is a
   multiple of 16 KB; nothing differed but the range counts.
 
-So on this evidence the narrow image goes to Android with thunks, and I75 does
-not wait for the wide image. The order of I75's other steps does not change.
+So on this evidence the narrow image could go to Android with thunks, and I75
+does not wait for the full widening. The owner's call of the same day is the
+based image for Android all the same ([`wide-image-round.md`](wide-image-round.md)
+6), which does not depend on these ranges being free on a phone.
 
 ## 5. Not measured
 
