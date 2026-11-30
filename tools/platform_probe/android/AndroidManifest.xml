@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The low-memory probe's app (docs/IDEAS.md I75): one screen, no game data, no
+     permissions. Built by tools/platform_probe/android_build.sh with the SDK's own
+     tools. Not a player file. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.bof3x.probe">
+    <application
+        android:label="BOF3X memory probe"
+        android:extractNativeLibs="true"
+        android:hasCode="true">
+        <activity
+            android:name=".ProbeActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

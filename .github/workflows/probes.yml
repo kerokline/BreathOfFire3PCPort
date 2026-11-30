@@ -1,0 +1,126 @@
+# The low-memory probe on the systems the project has no machine for
+# (docs/IDEAS.md I73 macOS, I75 Android): tools/platform_probe/lowmem_probe.cpp
+# built and run on GitHub's macOS runners (ARM64, x86-64 under Rosetta, and an
+# Intel runner as the base line) and in the Android emulator (x86-64; as a
+# program from the shell and inside an app's process).
+#
+# It runs when the probe changes and by hand, never on an ordinary push, and
+# no other job waits on it. A probe case that fails is an answer, not a broken
+# build: the scripts end 0 when they ran to their end, and the answers are the
+# text in the job's summary and its artifact. Layout constants only; no game
+# data is read or needed.
+name: Probes
+
+on:
+  push:
+    paths:
+      - "tools/platform_probe/**"
+      - ".github/workflows/probes.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: probes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: macOS low memory (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # macos-15 and macos-26 are Apple silicon; macos-15-intel is x86-64.
+        runner: [macos-15, macos-26, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Rosetta, where the runner is Apple silicon
+        if: runner.arch == 'ARM64'
+        run: |
+          if ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+            softwareupdate --install-rosetta --agree-to-license || true
+          fi
+          arch -x86_64 /usr/bin/true && echo "Rosetta runs x86-64 here" || echo "no Rosetta: the x86-64 forms will not start"
+
+      - name: Build and run each form
+        run: bash tools/platform_probe/mac_run.sh answers
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '### macOS low memory, ${{ matrix.runner }}'
+            echo '```'
+            cat answers/machine.txt answers/*_*.txt 2>/dev/null | grep -vE '^  free ' || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lowmem-${{ matrix.runner }}
+          path: answers/*.txt
+          if-no-files-found: warn
+
+  android:
+    name: Android low memory (API ${{ matrix.api }}, ${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 35
+            target: google_apis
+            experimental: false
+          # The system image with 16 KB pages, which newer devices use. Whether the
+          # emulator action takes this image's name is itself not known: allowed to fail.
+          - api: 35
+            target: google_apis_ps16k
+            experimental: true
+    continue-on-error: ${{ matrix.experimental }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Let the runner's user reach KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Build the probe (the SDK's and the NDK's tools, no Gradle)
+        run: bash tools/platform_probe/android_build.sh build-android
+
+      # A third-party action, as the DCO check's is not: it only starts the emulator
+      # and runs the one line below. It gets no secret and the job's token reads only.
+      - name: Run it in the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          force-avd-creation: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: bash tools/platform_probe/android_run.sh build-android answers
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '### Android low memory, API ${{ matrix.api }}, ${{ matrix.target }}'
+            echo '```'
+            cat answers/device.txt answers/shell.txt answers/app_start*.txt 2>/dev/null | grep -vE '^  free |\|   free ' || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lowmem-android-${{ matrix.api }}-${{ matrix.target }}
+          path: answers/*.txt
+          if-no-files-found: warn
