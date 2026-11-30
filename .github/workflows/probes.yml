@@ -1,7 +1,7 @@
 # The low-memory probe on the systems the project has no machine for
 # (docs/IDEAS.md I73 macOS, I75 Android): tools/platform_probe/lowmem_probe.cpp
 # built and run on GitHub's macOS runners (ARM64, x86-64 under Rosetta, and an
-# Intel runner as the base line) and in the Android emulator (x86-64; as a
+# Intel runner as the base line; docs/platform-probes.md has the answers) and in the Android emulator (x86-64; as a
 # program from the shell and inside an app's process).
 #
 # It runs when the probe changes and by hand, never on an ordinary push, and
@@ -31,9 +31,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-14 and macos-15 are Apple silicon; macos-15-intel is x86-64. (macos-26 got
-        # no runner in 15 minutes on 2026-11-30 and was dropped.)
-        runner: [macos-14, macos-15, macos-15-intel]
+        # macos-15 is Apple silicon; macos-15-intel is x86-64. On 2026-11-30 macos-26
+        # got no runner in 15 minutes and macos-14 was cancelled at once.
+        runner: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
