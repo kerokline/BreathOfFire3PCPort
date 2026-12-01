@@ -38,9 +38,15 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      WA2 written on it). The window probe passes on ARM64 macOS and every other form in CI (`platform-probes.md` 6).
      **The owner's three calls, 2026-12-01:** PIE accepted (a quicksave of a moment that is not portable loads exactly
      only in the process that took it; across runs it loads by name or as its save), `Low32` of a function pointer a
-     compile error in the based build, and the census rule in `width_census.py --check-based`. **First, the audit of
-     the places a quicksave is not portable** (owner's ask; branch `wide-image/yield-audit`,
-     `quicksave-portable-audit.md`). Then the round branch's review and merge. **Then stage B** (WB1 549 widenings in 236 files and WB4 495 in 340 run by directory in step; WB3 gains the
+     compile error in the based build, and the census rule in `width_census.py --check-based`. **The audit of the places a quicksave is not portable is done**
+     ([`quicksave-portable-audit.md`](quicksave-portable-audit.md), `tools/yield_audit.py`): 16 live unnamed yields
+     (14 with no locals, 2 with a few bytes), none never portable in a player's build; 28 frames in 22,920 measured
+     (0.12 %, `GameMode8_Leave`, `MenuModeEnter`, `GameMode9_Leave`), none on the battle and cutscene routes. Naming
+     them is known work, before the next beta if wanted. **Stage B must take two finds of it:** `snapshot.cpp:854`'s
+     `entry >> 32` marks every new task not portable in the based build (map the native entry back with
+     `Bind_VaOfFunction`); and `g_warp_message` (`field_7.cpp:439`, stored by `Low32` at `:548-549` through the local
+     `out`) is a static of ours the census classes `image_local` by rule - it must move into the room of ours, and
+     the 537 `image_local` rows want a reading for more of its kind. Then the round branch's review and merge. **Then stage B** (WB1 549 widenings in 236 files and WB4 495 in 340 run by directory in step; WB3 gains the
      `PatchBytes` overload's 97 sites and `span_words.h:183`'s `OurImage`; WB5 needs a Windows placed-stack switch and a
      Windows window probe before stage C step 5: the desktop's). **After the round, the x87 rewrite** (IDEAS I75 step
      1). Owed by a person: the probe's app on a phone, the probe on the Pi (`platform-probes.md` 5).
