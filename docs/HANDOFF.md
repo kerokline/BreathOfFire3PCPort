@@ -31,41 +31,38 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
 
 ## Pick up here
 
-000. **The road to macOS and Android, 2026-11-30** (the owner's order): the low-memory probes are run
-     ([`platform-probes.md`](platform-probes.md): an ARM64 Mac cannot hold the narrow image; an Android app in the
-     emulator can; x86-64 macOS can when not PIE). **The wide-image round's stage A is run, 2026-11-30, branch
-     `wide-image/round`, not merged** ([`wide-image-round.md`](wide-image-round.md); groups WA1, WA3 merged into it,
-     WA2 written on it). The window probe passes on ARM64 macOS and every other form in CI (`platform-probes.md` 6).
-     **The owner's three calls, 2026-12-01:** PIE accepted (a quicksave of a moment that is not portable loads exactly
-     only in the process that took it; across runs it loads by name or as its save), `Low32` of a function pointer a
-     compile error in the based build, and the census rule in `width_census.py --check-based`. **The audit of the places a quicksave is not portable is done**
-     ([`quicksave-portable-audit.md`](quicksave-portable-audit.md), `tools/yield_audit.py`): 16 live unnamed yields
-     (14 with no locals, 2 with a few bytes), none never portable in a player's build; 28 frames in 22,920 measured
-     (0.12 %, `GameMode8_Leave`, `MenuModeEnter`, `GameMode9_Leave`), none on the battle and cutscene routes. Naming
-     them is known work, before the next beta if wanted. **Stage B must take two finds of it:** `snapshot.cpp:854`'s
-     `entry >> 32` marks every new task not portable in the based build (map the native entry back with
-     `Bind_VaOfFunction`); and `g_warp_message` (`field_7.cpp:439`, stored by `Low32` at `:548-549` through the local
-     `out`) is a static of ours the census classes `image_local` by rule - it must move into the room of ours, and
-     the 679 `image_local` rows want a reading (537 `narrow_call` and 142 `low32`; its two stores are `low32` rows) for more of its kind. Then the round branch's review and merge. **The yield track's Y1 is done, 2026-12-01, branch
-     `quicksave/y1-transition` off `main`, pushed, no PR yet** (`state-by-name-sites.md` Part Y1): 11 sites (16 to 26)
-     in `transition.cpp`; the 28 not-portable frames the audit measured now stand at sites (0 left); 11 takes loaded
-     forced-portable in a second process and compared equal for 471 to 488 ticks; `bridgeWalk` and `combat` hash
-     identical to the base; `shisuMinigame` one tick of the music thread's flags, which the base gives both ways;
-     `masterAndManillo` one page from tick 715 - words naming our `fishing_text.cpp` buffers, which moved a page as the
-     code grew (a gap in the state hash, and a static of ours the census classed `image_local`: stage B's W0-r). Not
-     reached by any route: sites 16, 20, 21, 26. **The desktop's checks for Y1, run 2026-12-01** (`d475773c`; scratch `D:\bof3x-runs\s4b`, `y1.sh`): the i686 build
-     compiles; against `main` `b8938ea7`'s objects 1,128 of 1,134 are byte-equal and the code differs in four
-     (`transition.cpp`, and `task.cpp`, `snapshot.cpp`, `task_census.cpp`, which use `task_yield.h`; `codegen_same.py
-     --code-only`); the hosted shadow suite exits 0 with 922 summary lines of 0 mismatches, `rest_3g` and `mode_flow`
-     among them; the exe host's self-test exits 0. Not run for Y1: the moved base (it fails on `main` for another
-     reason: D443, branch `fix/movedbase-snapshot-selftest`), the 64-bit build, the ten routes on Windows. Y2 waits for a design note on the
-     site record (stage B's call 2). **Then stage B** (WB1 549 widenings in 236 files and WB4 495 in 340 run by directory in step; WB3 gains the
-     `PatchBytes` overload's 97 sites and `span_words.h:183`'s `OurImage`; WB5 needs a Windows placed-stack switch before
-     stage C step 5. The Windows window probe has run on the desktop, 2026-12-01: every line passes, and the
-     placed stack with the thread block's three fields set was tried there and works, refused without them
-     (`platform-probes.md` 6.1). The switch in `src/` is still WB5's to write); **stage B is staged in units, waves and gates, with the
-     optional yield track and five calls for the owner: [`wide-image-stage-b.md`](wide-image-stage-b.md).** **After the round, the x87 rewrite** (IDEAS I75 step
-     1). Owed by a person: the probe's app on a phone, the probe on the Pi (`platform-probes.md` 5).
+000. **The road to macOS and Android** (the owner's order, 2026-11-30: the wide-image round, then the x87 rewrite).
+     **Stage A of the wide-image round is merged (PR #307, 2026-12-01)**: the based image (IDEAS I53, road (B)),
+     [`wide-image-round.md`](wide-image-round.md), [`based-image-design.md`](based-image-design.md) (the owner's calls:
+     PIE; `Low32` of a function pointer a compile error in the based build; the function-cast rule in
+     `width_census.py --check-based`), [`based-image-census.md`](based-image-census.md),
+     [`based-image-code-words.md`](based-image-code-words.md), [`quicksave-portable-audit.md`](quicksave-portable-audit.md).
+     The window probe passes on ARM64 macOS, x86-64 macOS, Linux x86-64 and ARM64, the Android emulator and Windows
+     (`platform-probes.md` 6, 6.1; on Windows the placed stack with the thread block's three fields set works).
+     **The yield track's Y1 is this PR's** (`state-by-name-sites.md` Part Y1): 11 sites (16 to 26) in
+     `transition.cpp`; the 28 not-portable frames the audit measured stand at sites; 11 takes loaded forced-portable in a
+     second process, equal for 471 to 488 ticks; `bridgeWalk` and `combat` hash identical to the base, `shisuMinigame`
+     one tick of the music thread's flags (the base gives both), `masterAndManillo` one page from tick 715 (words
+     naming our `fishing_text.cpp` buffers, moved a page as the code grew: a gap in the state hash). The desktop's
+     checks (`D:\bof3x-runs\s4b`, `y1.sh`): the i686 build compiles, 1,128 of 1,134 objects byte-equal to `main`'s,
+     the code differing in `transition.cpp` and the three users of `task_yield.h`; the hosted shadow suite 0 mismatches;
+     the exe host's self-test exit 0. Not run: the moved base (D443, PR #308), the 64-bit build, the ten routes on
+     Windows. Sites 16, 20, 21, 26 no route reaches. `analysis/yield_audit.tsv` carries Y1's sites (`--check` 0).
+     **Next, for a new session (the owner, 2026-12-01: stage B and Y2a go to another session):**
+       1. **Stage B**, as staged in [`wide-image-stage-b.md`](wide-image-stage-b.md) (the owner answered its calls 2
+          to 5 as recommended: per chain for Y1; the compile-only based preset in W0-h; `--check-based` in CI at the
+          end of wave 3; the i686 `codegen_same.py` on the desktop, once per wave). Wave 0 first: W0-h, W0-t, W0-r on
+          the laptop (W0-p, the Windows probe, is done). Its finds to take: `snapshot.cpp:854`'s `entry >> 32`
+          (WB5b); `g_warp_message` (`field_7.cpp:439`) and `fishing_text.cpp`'s `g_lines` / `g_tabs` (`:130`, stored
+          through a local at `:243, 249`), statics of ours the census classed `image_local` (W0-r reads all 679 such
+          rows; WB3a moves what it finds).
+       2. **Y2a**, as decided in [`yield-site-record.md`](yield-site-record.md) (the owner, 2026-12-01): a record per
+          frame for the eight nested statements under one site id (27), `Parse`'s refusal of an unknown frame in
+          `snapshot.cpp`, `Scena17_EndTask` a plain site; `PartySet_ErrorLoop` not named; the scene steps under the
+          menu left not portable. **Y2c and Y2d wait for recipes that reach them** (a chapter-3 object, the stage-8
+          leader panel): a resume entry no take has proved is not built. Y2a builds on Y1: after this PR merges.
+     **After the round, the x87 rewrite** (IDEAS I75 step 1). Owed by a person: the probe's app on a phone, the probe
+     on the Pi (`platform-probes.md` 5); recipes for Y2c and Y2d.
 
 00. **Next, 2026-11-16** (the order is the owner's; these are the candidates):
    - **The SDL GPU render backend (IDEAS I63): stages S1 and S2 done on the laptop, 2026-11-28 and 29, branch
