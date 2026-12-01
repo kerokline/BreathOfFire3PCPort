@@ -41,6 +41,7 @@ struct SubPage {
 constexpr SubPage kSubPages[] = {
     {0, "Settings", nullptr, SettingsPage},
     {0, "Preset", nullptr, PresetPage},
+    {0, "Graphics API", nullptr, GraphicsPage},
     {1, "Directions and buttons", nullptr, ControlsPage1},
     {1, "Shoulders, Start and Select", nullptr, ControlsPage2},
     {1, "Function keys", nullptr, FnKeysPage},
