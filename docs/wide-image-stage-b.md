@@ -1,6 +1,6 @@
 # The wide-image round, stage B: the rewrites, staged
 
-**Status:** STAGED, not launched (2026-12-01, on `wide-image/round` at
+**Status:** STAGED; the yield track's Y1 launched 2026-12-01, the rest waits (2026-12-01, on `wide-image/round` at
 `b6feeade`, the head of PR #307, stage A). Nothing under `src/` is changed
 and nothing was built or run for this document. Stage B of
 [`wide-image-round.md`](wide-image-round.md) section 4, cut into units for a
@@ -270,6 +270,11 @@ Y2, Y3.
 | D-routes | the ten routes on the Windows 64-bit (and 32-bit) exe hosts | after waves 3, 4 and 5 |
 
 ## 7. The owner's calls
+
+**Answered by the owner, 2026-12-01:** call 1, **Y1 now** (launched the same day, while the desktop runs
+PR #307's checks); calls 2 to 5 **as recommended** (per chain for Y1 and a design note before Y2; the
+compile-only based preset in W0-h; `--check-based` in CI at the end of wave 3; i686 `codegen_same.py` on the
+desktop, once per wave).
 
 1. **When does the yield track run?** Recommended: **Y1 now**, beside
    stage A's review and waves 0 to 2 (its one source file is in wave 3's
