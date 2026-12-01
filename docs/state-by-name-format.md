@@ -231,6 +231,16 @@ runnable and leaves the sleep word), so a task that slept *n* frames wakes in
 *n*. The entries become the file's. Nothing of the file's arena is read. At
 an exact load the arena is written back and the entries are the file's.
 
+**A site's locals may name more places (unit Y2a, 2026-12-01;
+[`yield-site-record.md`](yield-site-record.md) 8).** Site 27's sixteen bytes
+are a frame list, and a `kSites` row may carry a check of its locals
+(`task_yield::Site::check`). `Parse` calls it after `FindSite` and the size
+test, so a list with a frame this build does not list is the refusal "(a task
+at an unknown place)" too, before a byte is written. The record's layout and
+size are unchanged, and so is the state revision. The frame marks themselves
+are in no file: an exact load makes them unknown until Field_Task's loop
+marks its next pass (`task_yield::FramesUnknown`).
+
 **Today no yield writes an entry**, so a take is portable only when every
 task is free or created and not yet run - the title's first frames, a start,
 a restart. Every other take is "not portable" by the real test, which A2's

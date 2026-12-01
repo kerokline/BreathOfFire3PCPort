@@ -81,6 +81,11 @@ struct Site {
     const char* name;       // the function that yields there, for the log
     ResumeFn resume;        // the resume entry (null only for id 0)
     std::uint32_t bytes;    // the locals the yield writes and the resume entry reads
+    // Optional (unit Y2a): whether these locals are ones this build can resume
+    // from, beyond their size. The snapshot core's Parse calls it beside
+    // FindSite, so that locals it does not know are a refusal before a byte is
+    // written, not a Fatal in the resume entry. `why` gets a constant string.
+    bool (*check)(const unsigned char* locals, std::uint32_t bytes, const char** why) = nullptr;
 };
 
 // --- the sites (group A2; docs/state-by-name-sites.md) ------------------------
@@ -125,6 +130,12 @@ enum SiteId : std::uint32_t {
     kSiteMode9LeaveSleep1 = 24,     // GameMode9_Leave's first sleep: no locals
     kSiteMode9LeaveSleep2 = 25,     // GameMode9_Leave's second sleep: no locals
     kSiteKind20 = 26,               // Transition_Kind20 (0x4955A0), task 2: Kind20Locals
+    // Unit Y2a (docs/yield-site-record.md): the frame list, one site for every
+    // yield that stands some calls below Field_Task's loop under callers with
+    // work after their call. Its locals are the list (FRAMES below), always
+    // kLocalsMax bytes.
+    kSiteFrames = 27,               // a frame list under Field_Task's loop (transition.cpp ResumeFrames)
+    kSiteScena17EndTask = 28,       // Scena17_EndTask (scena_17.cpp, 0x56D3B0): the loop's top; no locals
 };
 
 // A fade's frame: the level (only its low 16 bits are ever written, by
@@ -198,6 +209,143 @@ void __cdecl ResumeMenuModeSleep2Mode10();
 void __cdecl ResumeMode9LeaveSleep1();
 void __cdecl ResumeMode9LeaveSleep2();
 void __cdecl ResumeKind20();
+void __cdecl ResumeFrames();               // transition.cpp, site 27 (Y2a)
+void __cdecl ResumeScena17EndTask();       // scena_17.cpp, site 28 (Y2a)
+
+// --- FRAMES: a record per frame (unit Y2a; docs/yield-site-record.md 3) --------
+//
+// A yield of task 0 that stands several calls below Field_Task's loop, under
+// callers that branch at every level, is not named by a site per chain. Each
+// caller with work after its call - a frame - marks the call instead, and the
+// yield records the marks that stand at that moment: the frame list. A resume
+// runs each frame's rest, innermost first, then Field_Task's pass end and its
+// loop.
+//
+//   - kFrames: one row a frame. A permanent id (1..254, an id space of its
+//     own, never reused), the rest after the call, the bytes of locals the
+//     rest reads, whether the frame is a leaf (the yield itself: its "call"
+//     is the sleep), and the ids that may stand directly outside it
+//     (kFrameBody: Field_Task's loop).
+//   - A caller wraps its call: { const FrameAt f(id, &locals, bytes); call(); }
+//     then calls its rest - the same function the row names. A caller that
+//     calls last has no rest and no mark.
+//   - Field_Task's loop marks its handler call with FrameBody. Only a list
+//     whose outermost mark is that one is recorded: a yield reached under
+//     another task body sleeps at no site.
+//   - A leaf yields through Task_YieldFrames(leaf, locals, frames, sleep). If
+//     the marks are a path by the table and fit, it sleeps at kSiteFrames with
+//     the packed list; otherwise at no site, as before this unit (a caller
+//     with no mark, a fuzz, a list too long: the take is "not portable").
+//   - The packed list, kLocalsMax bytes: the count n (1..), then n frames
+//     innermost first, each its id byte and its locals; the rest 0.
+//   - The resume entry (transition.cpp ResumeFrames -> Task_ResumeFrames): the
+//     list checked, put back as the marks, then each frame popped and its rest
+//     called, innermost first. The frames still pending are marked while an
+//     inner rest runs, so a yield inside a rest records the right list.
+//
+// The marks are statics of ours, outside the span, one stack a task record.
+// What keeps them true where a task leaves its frames without returning:
+//   - Task_Restart (task_switch_*.h) zeroes the running task's depth: one
+//     store of ours in the switch, as Task_SetStackBase's stack-watch test is.
+//     It is the one way a running task drops its frames (Task_Exit frees the
+//     record, and Task_Create clears the slot it makes).
+//   - an exact quicksave load puts the task stacks back and not the marks, so
+//     it calls Task_FramesUnknown: no list is recorded until Field_Task's loop
+//     marks its next pass (FrameBody).
+constexpr std::uint8_t kFrameBody = 0;         // Field_Task's loop: the outside of every list
+constexpr unsigned kFrameLocalsMax = 8;        // a frame's locals, at most
+constexpr unsigned kMarksMax = 16;             // marks kept a task; a deeper stack is recorded nowhere
+constexpr unsigned kFrameOuterMax = 12;        // the ids a row lists as its outside, at most
+
+// The rest of a frame after its call, with the frame's locals as the take had them.
+using RestFn = void (*)(const unsigned char* locals);
+
+struct Frame {
+    std::uint8_t id;        // permanent; never kFrameBody, never 0xFF
+    const char* name;       // the function whose rest it is, and after which call: for the log and the census
+    RestFn rest;
+    std::uint8_t bytes;     // the locals, 0 .. kFrameLocalsMax
+    bool leaf;              // the yield's own frame: innermost in a list, and nowhere else
+    std::uint8_t outers;    // how many of `outer` are used
+    std::uint8_t outer[kFrameOuterMax];   // the ids that may stand directly outside (kFrameBody among them or not)
+};
+
+struct FrameTable {
+    const Frame* rows;
+    std::uint32_t count;
+    const Frame* Find(std::uint8_t id) const {
+        for (std::uint32_t i = 0; i < count; ++i)
+            if (rows[i].id == id) return &rows[i];
+        return nullptr;
+    }
+};
+
+// The frames this build lists. None yet: unit Y2a builds the record and its
+// walker, Y2b to Y2d add the rows with the calls they mark
+// (docs/yield-site-record.md 5). With no row, no list is a path, so every
+// such yield sleeps at no site and a file at site 27 is refused: as before.
+inline constexpr FrameTable kFrames{nullptr, 0};
+
+struct FrameMark {
+    std::uint8_t id = 0;
+    std::uint8_t bytes = 0;
+    unsigned char locals[kFrameLocalsMax] = {};
+};
+
+// One task's marks, outermost first. Its depth is Task_FrameDepth (below).
+struct FrameStack {
+    FrameMark marks[kMarksMax];
+    bool unknown = false;   // after an exact load: the marks are not the restored stack's
+};
+inline FrameStack g_frames[kTasks];
+
+// A list of `depth` marks (outermost first; marks[0] must be kFrameBody)
+// packed into kLocalsMax bytes. False - nothing written - when the marks are
+// not a path by `table` or do not fit. A mark whose locals are not its row's
+// size is a Fatal: a caller's error, not a place.
+bool FramesPack(const FrameTable& table, const FrameMark* marks, unsigned depth, unsigned char* packed);
+// Whether a packed list is one `table` can resume: the size, the count, every
+// id a row, a leaf innermost and nowhere else, each frame's outside allowed,
+// the outermost under kFrameBody, the bytes after the list 0.
+bool FramesCheck(const FrameTable& table, const unsigned char* packed, std::uint32_t bytes, const char** why);
+// kSiteFrames' check (Site::check): FramesCheck against kFrames.
+bool FramesSiteCheck(const unsigned char* locals, std::uint32_t bytes, const char** why);
+// A checked list into `stack` under kFrameBody, then each frame popped and
+// its rest called, innermost first; `depth` is the stack's depth byte. Ends
+// with the stack empty. A Fatal if the list does not check, or a rest returns
+// with other marks than it was entered with.
+void FramesWalk(const FrameTable& table, const unsigned char* packed, FrameStack* stack, unsigned char* depth);
+// After an exact load (snapshot.cpp): every task's marks unknown.
+void FramesUnknown();
+// The self-test of the four above on a table of its own (snapshot.cpp's
+// BOF3X_SELFTEST calls it). Null, or what failed.
+const char* FramesSelfTest();
+
+// A frame's mark, around the call: the running task's stack one deeper while
+// it lives. A Task_CurrentOffset that is no record's (a fuzz) marks nothing.
+class FrameAt {
+public:
+    explicit FrameAt(std::uint8_t id, const void* locals = nullptr, std::uint32_t bytes = 0);
+    ~FrameAt();
+    FrameAt(const FrameAt&) = delete;
+    FrameAt& operator=(const FrameAt&) = delete;
+
+private:
+    unsigned char* depth_ = nullptr;   // the running task's depth byte, or null
+    unsigned char at_ = 0;             // this mark's place: the depth it found
+};
+// Field_Task's loop around its handler call: the stack is this mark alone,
+// whatever it held, and known again.
+class FrameBody {
+public:
+    FrameBody();
+    ~FrameBody();
+    FrameBody(const FrameBody&) = delete;
+    FrameBody& operator=(const FrameBody&) = delete;
+
+private:
+    unsigned char* depth_ = nullptr;
+};
 
 // The site list (item 3 above).
 inline constexpr Site kSites[] = {
@@ -228,6 +376,8 @@ inline constexpr Site kSites[] = {
     {kSiteMode9LeaveSleep1, "GameMode9_Leave (the first sleep)", &ResumeMode9LeaveSleep1, 0},
     {kSiteMode9LeaveSleep2, "GameMode9_Leave (the second sleep)", &ResumeMode9LeaveSleep2, 0},
     {kSiteKind20, "Transition_Kind20", &ResumeKind20, sizeof(Kind20Locals)},
+    {kSiteFrames, "a frame list (Field_Task)", &ResumeFrames, kLocalsMax, &FramesSiteCheck},
+    {kSiteScena17EndTask, "Scena17_EndTask", &ResumeScena17EndTask, 0},
 };
 
 // The sleep a body yields through: its own callee table's (the fuzz hands a
@@ -256,3 +406,19 @@ void Task_YieldAt(std::uint32_t site, int frames, const void* locals, std::uint3
 // entry cleared. Anything else is a Fatal: a resume entry entered at another
 // site's place.
 void Task_YieldResume(std::uint32_t site, void* locals, std::uint32_t bytes);
+
+// --- the frame list (unit Y2a) -----------------------------------------------
+// The depth of each task's marks, by its record's offset (0, 0x20, 0x40,
+// 0x60): a byte the switch can clear with one store (Task_Restart).
+extern "C" unsigned char Task_FrameDepth[bof3::task_yield::kTasks * 0x20];
+// A leaf's yield: its own frame marked, then - if the running task's marks are
+// a path by kFrames and fit - Task_YieldAt(kSiteFrames) with the packed list;
+// otherwise `sleep(frames)` at no site. `leaf` must be a leaf row of kFrames
+// with `bytes` of locals (a Fatal otherwise) once kFrames lists it; a leaf no
+// row lists sleeps at no site.
+void Task_YieldFrames(std::uint8_t leaf, const void* locals, std::uint32_t bytes, int frames, bof3::task_yield::SleepFn sleep);
+// kSiteFrames' resume entry up to the task body: Task_YieldResume, then
+// FramesWalk on the running task's stack with kFrames. The caller (task 0's
+// ResumeFrames) goes on with Field_Task's pass end and its loop.
+void Task_ResumeFrames();
+

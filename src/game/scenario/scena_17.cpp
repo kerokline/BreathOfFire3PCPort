@@ -16,6 +16,7 @@
 #include "game/widescreen.h"
 #include "hook/detour.h"
 #include "hook/log.h"
+#include "hook/task_yield.h"
 #include "input/sigma.h"
 
 namespace {
@@ -1053,14 +1054,32 @@ SC15_EXPORT void __cdecl Scena17_DrawLogo(int x, int y) {
 // windows reset; then every frame Scena17_EndSteps[Game_Step] (a u16,
 // unchecked) and a frame's sleep. Never returns (the task is restarted from
 // its steps).
+//
+// The yield word (hook/task_yield.h site 28, unit Y2a;
+// docs/yield-site-record.md 4): the sleep ends the loop's pass, so the loop's
+// top is where the site stands and its resume entry is the loop, as
+// Field_Task's (site 1). Nothing is alive across the sleep: the step is
+// Game_Step, in the span, and the table is read again each pass. The sleep
+// goes through the same callee, as Task_YieldAt's last argument.
+namespace {
+[[noreturn]] void Scena17EndTaskLoop() {
+    for (;;) {
+        Handler(::bof3::Img(Scena17_EndSteps_addr), Game_Step, "Scena17_EndTask")();
+        Task_YieldAt(bof3::task_yield::kSiteScena17EndTask, 1, nullptr, 0, SH_CALL(Task_Sleep));
+    }
+}
+}  // namespace
+
 SC15_EXPORT void __cdecl Scena17_EndTask(void) {
     Game_Step = 0;
     SH_CALL(Task_ClearPrivate)();
     SH_CALL(Window_ResetAll)();
-    for (;;) {
-        Handler(::bof3::Img(Scena17_EndSteps_addr), Game_Step, "Scena17_EndTask")();
-        SH_CALL(Task_Sleep)(1);
-    }
+    Scena17EndTaskLoop();
+}
+
+void __cdecl bof3::task_yield::ResumeScena17EndTask() {
+    Task_YieldResume(kSiteScena17EndTask, nullptr, 0);
+    Scena17EndTaskLoop();
 }
 
 // original 0x56D3E0: end step 0: story flag 0x92 set, flags 9..0x16 of

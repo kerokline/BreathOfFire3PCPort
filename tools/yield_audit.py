@@ -58,7 +58,7 @@ def scan():
             if not f.endswith((".cpp", ".h")) or f.endswith("_fuzz.cpp") or f in SKIP_FILES:
                 continue
             path = os.path.join(dirpath, f)
-            rel = os.path.relpath(path, ROOT)
+            rel = os.path.relpath(path, ROOT).replace(os.sep, "/")   # the TSV's paths, on Windows too
             func, ordinal = "-", {}
             with open(path, encoding="utf-8", errors="replace") as fh:
                 for n, line in enumerate(fh, 1):
