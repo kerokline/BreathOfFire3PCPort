@@ -46,7 +46,16 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      `entry >> 32` marks every new task not portable in the based build (map the native entry back with
      `Bind_VaOfFunction`); and `g_warp_message` (`field_7.cpp:439`, stored by `Low32` at `:548-549` through the local
      `out`) is a static of ours the census classes `image_local` by rule - it must move into the room of ours, and
-     the 679 `image_local` rows want a reading (537 `narrow_call` and 142 `low32`; its two stores are `low32` rows) for more of its kind. Then the round branch's review and merge. **Then stage B** (WB1 549 widenings in 236 files and WB4 495 in 340 run by directory in step; WB3 gains the
+     the 679 `image_local` rows want a reading (537 `narrow_call` and 142 `low32`; its two stores are `low32` rows) for more of its kind. Then the round branch's review and merge. **The yield track's Y1 is done, 2026-12-01, branch
+     `quicksave/y1-transition` off `main`, pushed, no PR yet** (`state-by-name-sites.md` Part Y1): 11 sites (16 to 26)
+     in `transition.cpp`; the 28 not-portable frames the audit measured now stand at sites (0 left); 11 takes loaded
+     forced-portable in a second process and compared equal for 471 to 488 ticks; `bridgeWalk` and `combat` hash
+     identical to the base; `shisuMinigame` one tick of the music thread's flags, which the base gives both ways;
+     `masterAndManillo` one page from tick 715 - words naming our `fishing_text.cpp` buffers, which moved a page as the
+     code grew (a gap in the state hash, and a static of ours the census classed `image_local`: stage B's W0-r). Not
+     reached by any route: sites 16, 20, 21, 26. **The desktop owes for Y1:** `codegen_same.py`, the hosted shadow
+     suite and the fuzz (`rest_3g_fuzz.cpp`, `mode_flow_fuzz.cpp`), the i686 build. Y2 waits for a design note on the
+     site record (stage B's call 2). **Then stage B** (WB1 549 widenings in 236 files and WB4 495 in 340 run by directory in step; WB3 gains the
      `PatchBytes` overload's 97 sites and `span_words.h:183`'s `OurImage`; WB5 needs a Windows placed-stack switch and a
      Windows window probe before stage C step 5: the desktop's); **stage B is staged in units, waves and gates, with the
      optional yield track and five calls for the owner: [`wide-image-stage-b.md`](wide-image-stage-b.md).** **After the round, the x87 rewrite** (IDEAS I75 step
