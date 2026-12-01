@@ -7,7 +7,10 @@
 # With it the window probe, tools/platform_probe/window_probe.cpp: the based
 # image's 4 GB window reserved anywhere and the game's words mapped inside it
 # (docs/wide-image-round.md stage A, WA3; docs/based-image-code-words.md), in
-# the same jobs, and on GitHub's Linux runners, x86-64 and ARM64.
+# the same jobs, and on GitHub's Linux runners, x86-64 and ARM64. Its Windows
+# form, tools/platform_probe/window_probe_win.cpp (the window, and the main
+# thread on a stack inside it with the thread block's limits set), on
+# windows-latest; first run on the desktop, 2026-12-01 (docs/platform-probes.md 6).
 #
 # It runs when the probe changes and by hand, never on an ordinary push, and
 # no other job waits on it. A probe case that fails is an answer, not a broken
@@ -192,5 +195,36 @@ jobs:
         if: always()
         with:
           name: window-${{ matrix.runner }}
+          path: answers/*.txt
+          if-no-files-found: warn
+
+  windows:
+    name: Windows window (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      # The runner's MinGW-w64 GCC (no llvm-mingw there); the desktop builds it with
+      # llvm-mingw. Both were run on the desktop on 2026-12-01; this job has not run.
+      - name: Build and run the window probe's Windows form
+        shell: bash
+        run: bash tools/platform_probe/win_run.sh answers 3
+
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo '### Windows window probe, windows-latest'
+            echo '```'
+            cat answers/machine.txt answers/window_win_*.txt 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: window-windows-latest
           path: answers/*.txt
           if-no-files-found: warn
