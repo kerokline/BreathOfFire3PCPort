@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Run the low-memory probe on the Android device adb sees (an emulator in CI, or a phone
-# with USB debugging): as a program from the shell, then inside the app's process, twice.
+# Run the low-memory probe and the window probe on the Android device adb sees (an
+# emulator in CI, or a phone with USB debugging): as programs from the shell, then inside
+# the app's process, twice (the app runs both; the window probe's log lines are
+# prefixed "window-").
 # No game data. The answers are the text; this script ends 0 when it ran to its end.
 #
 #   bash tools/platform_probe/android_run.sh BUILD_DIR [OUT_DIR]
@@ -27,6 +29,14 @@ abi="$(adb shell getprop ro.product.cpu.abi | tr -d '\r')"
     adb shell chmod 755 /data/local/tmp/lowmem_probe
     adb shell '/data/local/tmp/lowmem_probe; echo "exit status $?"' | tr -d '\r'
 } 2>&1 | tee "$out/shell.txt"
+
+{
+    echo
+    echo "== the window probe, a program from the shell ($abi)"
+    adb push "$build/bin/$abi/window_probe" /data/local/tmp/window_probe >/dev/null
+    adb shell chmod 755 /data/local/tmp/window_probe
+    adb shell '/data/local/tmp/window_probe; echo "exit status $?"' | tr -d '\r'
+} 2>&1 | tee "$out/window_shell.txt"
 
 adb install -r "$build/lowmem_probe.apk" 2>&1 | tee "$out/install.txt"
 for run in 1 2; do
