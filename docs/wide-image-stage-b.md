@@ -189,6 +189,35 @@ W0-h, W0-t and W0-r ran in parallel, one worktree each, and are merged into
   `--check`: ok, 8,096 live sites. `--check-based`: ok, 1,093 widenings, 346
   crossings read, 0 unread, 536 bare code-side widenings left.
 
+#### The harness keys, as run (2026-12-01; branch `wide-image/WH-keys`, the owner's word)
+
+Taken ahead of WD8, because the keys hid every other based error. The four
+harnesses' `Call` (`area_harness.h`, `boss_harness.h`, `magic_harness.h`,
+`scenario_harness.h`) keeps today's code on the 32-bit and narrow builds.
+In the based build the stand-in path is a `Fatal` and the key is never made:
+the fuzz runs only in the hosted 32-bit build, so a 64-bit process never sets
+`g_active`. The early return is the same test as today's.
+
+**The based compile after it** (`cmake --build --preset linux-x86_64-based
+-- -k 0`, `-ferror-limit=0`): **12 objects fail, 14 errors**, all item 12a
+(`Low32` of a function pointer). This is the based work order of
+[`based-image-code-words.md`](based-image-code-words.md) 6.1, by unit:
+
+| Site | What | Unit |
+|---|---|---|
+| `sound_sdl.cpp:1258` `&Create`, `game_clock.cpp:98` `&SessionTickCount` | an import slot bound to ours | WD5 (6.1: `BindSlots` takes them in the based build) |
+| `config_text.cpp:418, 475`, `menu_frame.cpp:109`, `menu_verbs.cpp:141`, `yes_no_layout.cpp:368, 375, 377` | a function of ours stored where a word is called | WD9: `OwnCode` |
+| `battle_draw.cpp:162` | the same | WD5: `OwnCode` |
+| `draw_emit.cpp:220`, `wide_rand.cpp:392` | hosted-only stand-ins (6.1) | WD6: `OwnCode`, for one spelling |
+| `kind2_object.cpp:291`, `object_kinds.cpp:512` | a shadow self-test stores a function into a `Slot32` of a function type (`slot32.h:89`) | WD6 |
+| `crt_rest.cpp:555` | `Low32(Crt_GetPtd)` for the hosted call trace | WD8 |
+
+`config_text.cpp:475` stores the same function type as `:418`, so clang
+names it once; it is listed by reading. Every other object compiles in the
+based build. This is the based compile's whole list on today's tree. Other
+code-side work (the bare widenings, `PatchBytes`, the objects of ours) is
+not a compile error in the based build; the census and the runs find it.
+
 ### Waves 1 to 3: the widenings and the switches, by directory (ten units and WB2)
 
 Each WD unit rewrites, in its own files only: the `side = image` and
