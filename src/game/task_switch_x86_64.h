@@ -233,6 +233,8 @@ extern "C" __attribute__((naked)) void __cdecl Task_Restart(void*) {
     asm("movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%r8\n\t"
         "movl %c0(%%r8), %%edx\n\t"        // Task_CurrentOffset
         "movw $2, %c1(%%r8,%%rdx)\n\t"     // state: runnable
+        "leaq " BOF3_SYM(Task_FrameDepth) "(%%rip), %%r9\n\t"
+        "movb $0, (%%r9,%%rdx)\n\t"        // ours: the task's frame marks dropped (the i686 half says why)
         "movl %%edx, %%ebx\n\t"
         "shrl $5, %%ebx\n\t"               // the slot
         "imull $%c4, %%ebx, %%ebx\n\t"     // kStackSize

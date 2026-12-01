@@ -37,6 +37,14 @@ chain and the word are checked against each other, both ways:
     fresh row (created, not yet run) must carry none;
   - it prints the frames per site and task, and every disagreement.
 
+The frame list (unit Y2a; task_yield.h FRAMES; docs/yield-site-record.md). A row
+at site 27 also carries its packed list, and the file the build's frame rows.
+With --sites each frame of the list must be found in the chain, in the list's
+order (innermost first), by the functions FRAME_FUNCTIONS lists for its id, and
+the chain must end in Field_Task's loop or a resume entry of task 0 ("a frame
+the chain does not hold" otherwise). A frame with no function listed here is a
+disagreement too: the unit that adds a row adds its functions.
+
 With --callers, the nested rows (a task that is neither fresh nor, by its chain,
 at a site) are tallied over all runs by their whole chain, named from the
 yielding function up to the task body, innermost first, one return address a
@@ -83,7 +91,16 @@ SITE_FUNCTIONS = {
     7: {"SwingIn", "SwingInOpenLoop", "ResumeSwingInOpen"},
     8: {"SwingIn", "SwingInOpenLoop", "SwingInTurnLoop", "ResumeSwingInTurn"},
     26: {"Transition_Kind20", "Kind20Loop", "ResumeKind20"},   # Y1: task 2's kind 20, the fades' shape
+    28: {"Scena17_EndTask", "Scena17EndTaskLoop", "ResumeScena17EndTask"},   # Y2a: the loop after the roll, site 1's shape
 }
+# Unit Y2a: the frame list (site 27). A leaf yields through Task_YieldFrames, which calls Task_YieldAt (or, with
+# no path, the sleep itself: then the row carries no site and is nested). The functions whose frame each id is -
+# the function that holds the marked call, and those the compiler may inline it into. Empty until Y2b to Y2d add
+# rows to task_yield.h's kFrames; a list naming an id with no entry here disagrees.
+YIELD_FRAMES = "Task_YieldFrames"
+SITE_FRAMES = 27
+FRAME_FUNCTIONS = {}
+FRAMES_RESUME = "ResumeFrames"   # site 27's resume entry: task 0's body, which makes Field_Task's pass end too
 # Field_Task's pass end is its own function since B2; the nested sites' resume entries make it too, and a
 # compiler may inline it into any of them, so each can call Task_YieldAt for site 1.
 NESTED_RESUME = {9: "ResumeWaitEnter", 10: "ResumeWaitToMenu", 11: "ResumeWaitArea", 12: "ResumeWaitMenuBack",
@@ -114,7 +131,8 @@ Y1_HOLDS = {
 }
 for _anchor, _sites in Y1_ANCHORS.items():
     Y1_HOLDS[_anchor] = set(_sites)
-SITE_FUNCTIONS[1] = SITE_FUNCTIONS[1] | {"FieldTaskPassEnd"} | set(NESTED_RESUME.values()) | set(Y1_RESUME.values())
+SITE_FUNCTIONS[1] = (SITE_FUNCTIONS[1] | {"FieldTaskPassEnd", FRAMES_RESUME} | set(NESTED_RESUME.values())
+                     | set(Y1_RESUME.values()))
 
 # Group B2's nested sites (task_yield.h 9..15; docs/state-by-name-sites.md 8). A wait's own yield is
 # Task_YieldAt called by WaitSleep or by the wait's pass, loop or body (any may be inlined into the next); its
@@ -141,6 +159,47 @@ YIELD_AT = "Task_YieldAt"
 # The task bodies and their loops and resume entries: a chain's words past the first of these are above the task's
 # first frame, so stale (--callers cuts there).
 BODIES = (set().union(*SITE_FUNCTIONS.values()) - {"FieldTaskPassEnd"}) | set(NESTED_RESUME.values()) | set(Y1_RESUME.values())
+# The bodies a frame list may stand under: Field_Task's loop and task 0's resume entries (each ends in that loop).
+FIELD_BODIES = {"Field_Task", "FieldTaskLoop", "ResumeFieldTask", FRAMES_RESUME} | set(NESTED_RESUME.values()) | set(Y1_RESUME.values())
+
+
+def frames_of(packed_hex, frame_rows):
+    """A packed frame list (hex of the site's 16 bytes) as [(id, locals bytes)], innermost first; or a string
+    saying why it is none, by the file's frame rows (id -> {"bytes", ...})."""
+    try:
+        b = bytes.fromhex(packed_hex)
+    except ValueError:
+        return f"not hex: {packed_hex!r}"
+    if len(b) != 16 or b[0] == 0:
+        return f"{len(b)} bytes, count {b[0] if b else '-'}"
+    out, at = [], 1
+    for _ in range(b[0]):
+        if at >= len(b) or b[at] not in frame_rows:
+            return f"frame {b[at] if at < len(b) else '-'} is no row of the build's"
+        n = frame_rows[b[at]]["bytes"]
+        out.append((b[at], b[at + 1:at + 1 + n]))
+        at += 1 + n
+    if any(b[at:]):
+        return "bytes after the frames"
+    return out
+
+
+def frames_in_chain(frames, fns):
+    """Whether each frame of a list (innermost first) is in the chain `fns` (names innermost first, cut at the task
+    body) in that order, each by a function FRAME_FUNCTIONS lists for it, under a field body. None, or why not."""
+    names = [base_name(f) for f in fns]
+    at = 0
+    for fid, _ in frames:
+        want = FRAME_FUNCTIONS.get(fid)
+        if not want:
+            return f"frame {fid} has no function listed in FRAME_FUNCTIONS"
+        hit = next((i for i in range(at, len(names)) if names[i] in want), None)
+        if hit is None:
+            return f"frame {fid} ({'/'.join(sorted(want))}) is not in the chain after word {at}"
+        at = hit   # two frames of one function (a wait and its caller inlined) may share a word
+    if not names or names[-1] not in FIELD_BODIES:
+        return f"the chain ends in {names[-1] if names else 'nothing'}, no field body"
+    return None
 
 
 def base_name(fn):
@@ -164,24 +223,28 @@ def name_of(addrs, names, a):
 
 
 def read(path):
-    sites, frames, meta, yields, runs = {}, [], {}, {}, []
+    sites, frames, meta, yields, runs, frame_rows = {}, [], {}, {}, [], {}
     for line in open(path, encoding="utf-8"):
         f = line.rstrip("\n").split("\t")
         if f[0] == "#module":
             meta = {"base": int(f[1], 16), "extent": int(f[2], 16), "frames": int(f[4]), "slice": int(f[6], 16)}
         elif f[0] == "#yieldsite":
             yields[int(f[1])] = {"name": f[2], "bytes": int(f[3])}
+        elif f[0] == "#yieldframe":
+            frame_rows[int(f[1])] = {"name": f[2], "bytes": int(f[3]), "leaf": f[4] == "1",
+                                     "outer": [int(x) for x in f[5].split(",") if x] if len(f) > 5 else []}
         elif f[0] == "site":
             sites[(int(f[1]), int(f[2]))] = {
                 "frames": int(f[3]), "first": int(f[4]), "min": int(f[5], 16), "max": int(f[6], 16),
                 "fresh": int(f[7]), "modes": f[8], "chain": [int(x, 16) for x in f[9].split()],
-                "yield": int(f[10]) if len(f) > 10 else None}
+                "yield": int(f[10]) if len(f) > 10 else None,
+                "list": f[11] if len(f) > 11 and f[11] != "-" else None}
         elif f[0] == "frame":
             frames.append(([int(x) for x in f[1:5]], int(f[5])))
         elif f[0] == "run":
             runs.append({"first": int(f[1]), "frames": int(f[2]), "rows": [int(x) for x in f[3:7]],
                          "yields": [int(x) for x in f[7:11]]})
-    return meta, sites, frames, yields, runs
+    return meta, sites, frames, yields, runs, frame_rows
 
 
 def chain_site(fns):
@@ -195,6 +258,10 @@ def chain_site(fns):
     out = {sid for sid, fset in SITE_FUNCTIONS.items() if names[1] in fset}
     if names[1] in SLEEP_15:
         out.add(15)
+    # Y2a: a leaf's yield, Task_YieldAt called by Task_YieldFrames (or by the leaf it is inlined into: then the
+    # chain names no site and the row disagrees until the leaf is listed in SITE_FUNCTIONS[27]).
+    if names[1] == YIELD_FRAMES or names[1] in SITE_FUNCTIONS.get(SITE_FRAMES, ()):
+        out.add(SITE_FRAMES)
     # a nested wait: Task_YieldAt called by the wait's glue or its own functions. WaitSleep is often inlined into
     # the loop, and a stale word (a return address left in the loop's frame by a call it made, Menu_Frame's) can
     # then lie between Task_YieldAt and the loop: the wait's functions are looked for in the three words above.
@@ -247,7 +314,7 @@ def main():
     disagree_total = collections.Counter()
     callers = {}   # (task, named chain) -> {"frames", "routes": Counter, "min", "max", "modes"}
     for path in a.runs:
-        meta, sites, frames, ysites, runs = read(path)
+        meta, sites, frames, ysites, runs, frame_rows = read(path)
         route = os.path.splitext(os.path.basename(path))[0]
         lo, hi = meta["base"], meta["base"] + meta["extent"]
         print(f"== {route}: {meta['frames']} frames, slice {meta['slice']:#x}")
@@ -314,6 +381,13 @@ def main():
                         bad[f"task {task} row {sid}: carrying site {y} on {nfresh} frames it stood created"] += nfresh
                     elif y and y not in cs:
                         bad[f"task {task} row {sid}: site {y}, the chain names {sorted(cs) or 'no site'}"] += n
+                    elif y == SITE_FRAMES:   # the frame list against the chain, frame by frame
+                        s = sites[(task, sid)]
+                        lst = frames_of(s["list"] or "", frame_rows)
+                        fns = [name_of(addrs, names, x).rsplit("+", 1)[0] if lo <= x < hi else f"{x:#x}" for x in s["chain"]]
+                        why = lst if isinstance(lst, str) else frames_in_chain(lst, cut_at_body(fns))
+                        if why:
+                            bad[f"task {task} row {sid}: the frame list {s['list']}: {why}"] += n
                 flat_frames = carried = 0
                 for ids, n in frames:
                     live = [(t, i) for t, i in enumerate(ids) if i >= 0]

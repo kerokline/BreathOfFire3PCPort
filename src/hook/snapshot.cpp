@@ -1360,6 +1360,13 @@ Parsed Parse(const std::vector<unsigned char>& file, const BuildId& build, const
                 return Refuse(p, reason + " (a task at an unknown place)",
                               detail + Printf("; task %u's site %u (%s) holds %u bytes of locals, this build's %u", k, t.name,
                                               site->name, t.bytes, site->bytes));
+            // A site whose locals name more places (task_yield.h FRAMES, site
+            // 27's frame list): a list this build cannot resume from is the
+            // same refusal, here and not a Fatal in the resume entry.
+            const char* why = "";
+            if (site->check && !site->check(t.locals, t.bytes, &why))
+                return Refuse(p, reason + " (a task at an unknown place)",
+                              detail + Printf("; task %u's site %u (%s): %s", k, t.name, site->name, why));
         }
         p.answer = Answer::Portable;
     }
@@ -1507,6 +1514,10 @@ void Restore(const Parsed& p, const Registry& registry) {
         }
         task_yield::g_entries[k] = e;
     }
+    // The stacks are the file's now and the frame marks are not (they are in
+    // no file): no frame list is recorded until Field_Task's loop marks its
+    // next pass (task_yield.h FRAMES).
+    task_yield::FramesUnknown();
 }
 
 // --- the files ---------------------------------------------------------------
@@ -2498,6 +2509,36 @@ void SelfTestFormat2() {
         q = Parse(g, other, span, top, reg);
         Check(!q.ok && q.why == "another build (a task at an unknown place)" && q.offer_save,
               "a site this build does not list is refused, the save offered");
+        // Unit Y2a: a frame list (site 27) this build cannot resume from is
+        // the same refusal - a frame no row lists, and a list of another
+        // size. (With rows in kFrames a list of them is accepted; the frames'
+        // own self-test, below, checks lists against a table of its own.)
+        {
+            task_yield::Entry frames{task_yield::kSiteFrames, task_yield::kLocalsMax, {1, 0xEE}};
+            task_yield::g_entries[1] = frames;
+            OnOwnStack([&] { g = Take(reg, span, top, &FakeSaveHalf); });
+            task_yield::g_entries[1] = task_yield::Entry{};
+            Stamp(g, build);
+            std::memcpy(t, g.data() + TasksAt(g), sizeof t);
+            Check(ExtOf(g).portable == 1 && t[1].kind == kTaskSite && t[1].name == task_yield::kSiteFrames &&
+                      t[1].bytes == task_yield::kLocalsMax && t[1].locals[0] == 1 && t[1].locals[1] == 0xEE,
+                  "a task at a frame list is portable, the list in the TASKS record");
+            q = Parse(g, other, span, top, reg);
+            Check(!q.ok && q.why == "another build (a task at an unknown place)" && q.offer_save && !task_yield::kFrames.Find(0xEE),
+                  "a frame list with a frame this build does not list is refused, the save offered");
+            frames.bytes = task_yield::kLocalsMax - 1;
+            task_yield::g_entries[1] = frames;
+            OnOwnStack([&] { g = Take(reg, span, top, &FakeSaveHalf); });
+            task_yield::g_entries[1] = task_yield::Entry{};
+            Stamp(g, build);
+            q = Parse(g, other, span, top, reg);
+            Check(!q.ok && q.why == "another build (a task at an unknown place)" && q.offer_save,
+                  "a frame list of another size is refused, the save offered");
+        }
+        {
+            const char* failed = task_yield::FramesSelfTest();
+            Check(failed == nullptr, failed ? failed : "the frame list packs, checks and walks");
+        }
 
         // (4) Another state revision, other settings, damaged settings.
         std::vector<unsigned char> c = f;

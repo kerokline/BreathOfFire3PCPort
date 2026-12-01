@@ -189,12 +189,19 @@ extern "C" __attribute__((naked)) void __cdecl Task_Sleep(int) {
 // Task_Create does from the record offset (>> 5 is the slot), the entry
 // above the six dwords; then the landing - it never returns. ebx is left the
 // new saved esp, eax the entry.
+// One store is ours, not Capcom's (unit Y2a, hook/task_yield.h FRAMES): the
+// running task's frame-mark depth, a byte of ours by the record's offset, is
+// zeroed. The task leaves every frame it stood under without returning
+// through it, so the marks around those calls are never taken off; this is
+// the one place that sees it. A mov: no flag and no register of the
+// original's changes, and nothing of the game reads the byte.
 extern "C" __attribute__((naked)) void __cdecl Task_Restart(void*) {
     // ecx holds the move: the task that held it never resumes from here.
     asm("movl 4(%%esp), %%eax\n\t"         // entry
         "movl " BOF3_SYM(Bof3_ImageMove) ", %%ecx\n\t"
         "movl %c0(%%ecx), %%edx\n\t"       // Task_CurrentOffset
         "movw $2, %c1(%%ecx,%%edx)\n\t"    // state: runnable
+        "movb $0, " BOF3_SYM(Task_FrameDepth) "(%%edx)\n\t"   // ours: the task's frame marks dropped (above)
         "movl %%edx, %%ebx\n\t"
         "shrl $5, %%ebx\n\t"               // the slot
         "imull $0x4000, %%ebx, %%ebx\n\t"
