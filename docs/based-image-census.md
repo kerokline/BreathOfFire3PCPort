@@ -261,3 +261,163 @@ helper uses and 495 code-side widenings of section 3 are the other end.
 - The helper uses (5,081) are counted by name in the helper's file and the
   files that include it. A helper name reused by another file's own function
   of the same name is counted there once each.
+
+## 10. The `image_local` reading (W0-r)
+
+Unit W0-r of [`wide-image-stage-b.md`](wide-image-stage-b.md), 2026-12-01,
+off `main` `133acb6a`. Read from the source; nothing was built or run.
+
+The census's rule (`tools/width_census.py` `classify_native`) gives a
+narrowing in a game file the side `image` when its argument is a local, a
+parameter or a call: "the record the function works on". That is true for
+most rows. This reading looked for the exceptions: an object of ours whose
+address reaches the local. In the based build such an object lies outside
+the window, so its word is wrong.
+
+### 10.1 Method
+
+1. The rows: `analysis/based_census.tsv`, column 5 `image_local`: **679 rows**
+   (537 `narrow_call`, 142 `low32`) in 265 files.
+2. A scratch script found, for each row, the enclosing function, and every
+   assignment to the local between the function's start and the row. For a
+   parameter it listed the call sites in the same file; for an accessor call
+   (`Sc()`, `Owner()`, `Task(n)`...) it printed the accessor's definition in
+   that file.
+3. Each origin was then read. An accessor was accepted only after its body
+   was read (for example `Sc()` is `return Sprite_Current;` in all 169
+   files that define it; `Owner()` is `Pointer(Img(BattleE2_Owner_addr))`).
+   Every row the script could not settle (374) was read by hand.
+
+### 10.2 Counts by pattern
+
+| Pattern | Rows | What the local holds |
+|---|---|---|
+| A | 286 | an image record from an accessor of an image name: `Sprite_Current` (`Sc()`, `S()`, `SC()`, `Sprite()`), the owner, task, member, enemy, mote and pool records, `Field_State`, `Sprite_DrawList[i]`, words read back from the image (`Pointer(Img(..))`) |
+| B | 49 | the draw pool: `Gfx_PacketNext`, `Rect()`, `PoolRect()`, `draw_pool::Items()`, a quad or layer in it (side `image`: the pool is in the image) |
+| C | 76 | a call or view of an image name in the argument itself: `Key(Sc())`, `rv::Bytes(Sprite_Objects)`, `Party(who)`, an image cursor |
+| D | 67 | a parameter: every caller in the file passes an image record, a pool packet or null (`SetPtr(child + 0x80, sc)`, the `Gpu_*Env` functions, `MapCell_*`) |
+| E | 36 | the body of a one-line narrowing helper (`Addr`, `Key`, `AddressOf`, `PtrValue`...): its callers are rows of their own |
+| F | 35 | a dispatch table printed in a `Fatal` or passed by a macro: every table is a `symbols.toml` name (`EffectKind37_States`, `PartyAction2_Forms`) |
+| G | 6 | the pointer branch of a `Put<T>` template that no caller in its file instantiates with a pointer (`event_cond.cpp:165`, `menu_2.cpp:161`, `shisu.cpp:133`, `d3d.cpp:1319`, `sprite_2.cpp:170`, `sprite.cpp:160`) |
+| H | 79 | shadow only: the four harnesses and functions under a `WantsShadow` gate (10.5). `BOF3X_SHADOW` is a `Fatal` in bof3x.exe (`exe_host.cpp:90`) |
+| I | 3 | a stack local of ours on the main thread: `d3d.cpp:707` (`desc`, `:2269`), `widescreen.cpp:562` (`rec`, `:540`), `commu.cpp:112` (`stack_window`, `:553`, or a packet of the pool). The based build runs the engine on the placed stack inside the window (design 2.2, `exe_host_posix.cpp:825`), so these are right |
+| J | 3 | a game heap block: `sound_ours.cpp:1187, 1194, 1229` (`g.malloc`, Crt_malloc). Verdict `heap` |
+| K | 36 | **an object of ours (10.3)**. Verdict `move` |
+| L | 1 | a function of ours: `win_main.cpp:199` writes exittrace's stand-in into an import slot. Verdict `code`, as `wav_dump.cpp:568` |
+| M | 1 | a region the system reports: `draw_pool.cpp:223`, the hosted walk below 16 MB. Verdict `never` (WB5) |
+| N | 1 | a format string printed in a `Fatal`: `crt_rest.cpp:100`. A literal of ours traps there under (B). Verdict `never` |
+| **Sum** | **679** | |
+
+### 10.3 The finds
+
+Each has a row in `analysis/based_verdicts.tsv` (verdict `move` unless
+said).
+
+- **`g_warp_message`** (`field_7.cpp:439`, static). `WarpBuildPage` sets
+  `out = g_warp_message` (`:516`) and stores `Low32(out)` into `Msgbox_Base`
+  and `MenuWindows_ListText` (`:548-549`). The box reads the town warp's page
+  through them. The audit's find ([`quicksave-portable-audit.md`](quicksave-portable-audit.md) 3.5).
+- **`g_lines`, `g_tabs`** (`fishing_text.cpp:130-131`, statics).
+  `FishingText_Apply` passes them to `Repoint` as `buffers` (`:466, 468`);
+  `buffer = buffers + i * room` (`:238`) is compared with the image's line
+  and tab records (`:243`) and stored there (`:249`).
+- **`kLabelCodes`** (`fishing_text.cpp:106`, a `constexpr` table) and
+  **`g_disc_labels`** (`:139`, static). `FishingText_Label` and
+  `FishingText_DiscLabel` (`:477-481, 522-525`) return them;
+  `effect_kind_0f.cpp:133, 136` narrow them into `LabelDraw.text`, and
+  `MessageLine` / `DrawText` widen the word again (`At`, `:165, 177`). The
+  word never reaches the image, but `base + word` is wrong for it. Move them,
+  or make `LabelDraw.text` a native pointer.
+- **The labels buffers** `g_item_types` .. `g_parts_title`
+  (`labels.cpp:247-250`, twelve statics, DIV-0064). `Labels_Apply` narrows
+  `t->buffers[i]` (`:451, 481`) and stores the word into the image's pointer
+  tables (`:486`) for the groups with tables (item types, skill types, sort
+  menus, note sort, village lists). `Labels_Slot` (`:519-526`) hands the
+  buffers to our draws, so `identify.cpp:452, 454` narrow
+  `g_identify_words` (through `DrawHeading`, `:193-201`) for the high half
+  of an argument.
+- **The reading row's composed messages**: `std::malloc` blocks
+  (`dat_load.cpp:380`), the system heap, not the arena. `ruby::Open`
+  (`msgbox.cpp:111-127`) returns one in place of the plain message;
+  `msg_box.cpp:303-304` store it into `Msgbox_Base` and
+  `MenuWindows_ListText`, and `SetPtr` (`msgbox_callees.h:147`) stores it,
+  and the stepper's pointers into it, from `msg_box.cpp:288-289, 1065-1066`
+  and the stepper (`:347-796`). Not a static: the fix is `Crt_malloc`.
+- **The moved system pool** (`msg_pool.cpp:84`, already `move`, DIV-0007):
+  `Msg_SystemPtr`'s answer, through a local, in 15 rows:
+  `battle_action.cpp:1426`; `battle_item_cmd.cpp:1139, 1263, 1586, 1648,
+  1759, 1797, 1830`; `battle_result.cpp:150, 356`; `foretell.cpp:139`;
+  `sanctuary_mote.cpp:290`; `skill_steal.cpp:68, 143`; `steal.cpp:231`.
+- **`g_dd`** (`render_shim.cpp:136`, already `move`):
+  `PutPtr(kDirect3D, render::DirectDrawObject())`, `d3d.cpp:791`.
+- **`g_fakes`** (`sound_ours.cpp:1376`, already `move` as
+  `sound_snapshot::SelfTest`'s stand-ins): `EntryBuffer` widens a bank
+  entry's word to a fake buffer, and `Banks()` narrows it into
+  `Sound_Channels` (`:1671-1673`) and compares (`:1736`, three rows).
+- **The bank payload in the self-test**: `Snd_LoadBank` narrows `payload`
+  (`sound.cpp:763`) and widens it again (`CopyDwords`). On the game's path
+  it is a Crt_malloc file block (`dat_load.cpp:264`); in
+  `sound_snapshot::SelfTest` it is a `std::vector`'s data
+  (`sound_ours.cpp:1665-1667, 1696-1697`), which runs under
+  `BOF3X_SELFTEST_ONLY`.
+
+**Found outside the 679**, in rows the census classed `image` by its
+helper-name rule (`BH_CALL`, `Labels_Slot`, `Widescreen_SlideOperand` in
+`classify_native`):
+
+- the moved system pool: `battle_action.cpp:1384, 1396`,
+  `battle_result.cpp:287` (`Low32(BH_CALL(Msg_SystemPtr)(n))`);
+- `g_guest_name` (`labels.cpp:249`): `battle_extra.cpp:335`, widened again by
+  `Memcpy`;
+- **`g_slides`** (`widescreen.cpp:143`, static): `Widescreen_SlideOperand`
+  (`:334-338`) returns `&s.now`; `menu_list.cpp:601` keeps the word in
+  `menu_draw_helpers::g`, and `shop_win_2.cpp:486` in `g_master_bound`,
+  widened again at `:510`.
+
+With these, `analysis/based_verdicts.tsv` holds 392 rows: 130 `move`, 22
+`handle`, 208 `never`, 17 `heap`, 7 `image`, 4 `open`, 2 `door`, 2 `code`
+(column 8, 2026-12-01). Section 4's table is WA1's.
+
+One more row: `snapshot.cpp:2631` (`Va(kTextA)`) is newer than the census
+and had no verdict, so `--check-based` failed on `main`. It is the same
+object as `snapshot.cpp:2633` and has the same verdict.
+
+### 10.4 What WB3a takes
+
+`BOF3_IN_WINDOW` on `g_warp_message`, `g_lines`, `g_tabs`, `g_heads` (no
+narrowing seen; same file), `g_disc_labels`, `kLabelCodes`, the twelve
+labels buffers and `g_slides`; `Crt_malloc` for the reading row's blocks and
+the self-test's bank payloads. The rest are objects WB3a already moves.
+
+### 10.5 Shadow-only objects of ours (no verdict rows)
+
+These narrow statics or stack buffers of ours, but only under
+`BOF3X_SHADOW`: `effect_1a.cpp:166-221` (`kEmpty`, `kSpace`, `:164-165`);
+`band_census.cpp:483` (`kFrame`); the harnesses' stand-ins (`g_records`,
+`boss_harness.cpp:100`; `g_packets`, `g_scratch`,
+`scenario_harness.cpp:106, 113`); `sprite_records.cpp:23` (`scratch`,
+`:78`); `sprite_anim.cpp:44` (`script`, `frames`, `:75-76`);
+`sprite_draw.cpp:35` (`g_live`, `:387`); `sprite_find.cpp:44` (`g_records`,
+`:81`); `sound_sp.cpp:531-597` (`world`, `:510`); `shoulder_glyphs.cpp:349`
+(`kPlanted`, `kEmpty`, `:345-346`); `kind2_object.cpp:285` (`kTable`,
+`:173`); `field_frame.cpp:524` (`kHandlerStubs`, functions of ours);
+`object_kinds.cpp:533` (a clone of Capcom's code); `psx_gpu.cpp:79` (a
+stack buffer).
+
+### 10.6 Not verified
+
+- A parameter's callers were read in its own file. A function with external
+  linkage could have a caller elsewhere that passes an object of ours; the
+  extern "C" ones (`MapCell_*`, `Gpu_*Env`, `Sprite_*`) were checked by name
+  across `src/`, the others were not.
+- An accessor was read where the script found its definition first in the
+  file. A file with two accessors of one name (an overload) was read by
+  the one that matched the call.
+- "Shadow only" rests on each function's `WantsShadow` gate, read by hand,
+  and on `exe_host.cpp:90`.
+- The reading row's block and the self-test's `std::vector` are above 4 GB
+  only where the system heap is (PIE, design 5.1). Not run.
+- The census's `image` rows by helper name (`BH_CALL`, `Labels_Slot`,
+  `Widescreen_SlideOperand`, `CountList`, `RouteTo`) were read only as far
+  as 10.3 says: 8 rows; `char.cpp:864` (`CountList`) is the image's,
+  `boss_harness_eh.cpp:133` (`RouteTo`) is shadow only.

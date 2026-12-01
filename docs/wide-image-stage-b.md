@@ -355,6 +355,16 @@ message naming the next step; only the hand-back report means merge.
   `move` verdict with its line. Owns `analysis/based_verdicts.tsv` and a new
   section of `based-image-census.md`. Done: every row read, `--check-based`
   passes. Report: what was found, by file.
+  **Done 2026-12-01** ([`based-image-census.md`](based-image-census.md) 10): 36 of the
+  679 rows narrow an object of ours; 42 `move` rows added (those 36, and 6 rows outside the set):
+  - `g_warp_message` (`field_7.cpp:439`; rows `:548-549`);
+  - `g_lines`, `g_tabs` (`fishing_text.cpp:130-131`; rows `:243, 249`);
+  - `kLabelCodes`, `g_disc_labels` (`fishing_text.cpp:106, 139`; rows `effect_kind_0f.cpp:133, 136`);
+  - the twelve labels buffers (`labels.cpp:247-250`; rows `:451, 481`, `identify.cpp:452, 454`, `battle_extra.cpp:335`);
+  - the reading row's `std::malloc` blocks (`dat_load.cpp:380`; rows `msg_box.cpp:303-304`, `msgbox_callees.h:147`);
+  - `g_slides` (`widescreen.cpp:143`; rows `menu_list.cpp:601`, `shop_win_2.cpp:486`);
+  - the self-test's bank payloads (`std::vector`; row `sound.cpp:763`);
+  - objects already moving: the system pool (18 rows), `g_dd` (`d3d.cpp:791`), `g_fakes` (6 rows).
 - **W0-p (desktop).** The Windows window probe. Owns
   `tools/platform_probe/` and `probes.yml`. Done: a passing run on the
   desktop, its window address and each case. Report: as
@@ -374,7 +384,9 @@ message naming the next step; only the hand-back report means merge.
   Linux build compiles; no based compile error in your files; CI green.
   Report: rows rewritten by kind, files, anything the census classed wrong.
 - **WB3a.** The room of ours and every `move` row (section 3, wave 4),
-  `g_warp_message` and W0-r's finds, `LowAlloc`, `OurImage`. Done: i686 0
+  `g_warp_message` and W0-r's finds (`g_lines`, `g_tabs`, `g_disc_labels`,
+  `kLabelCodes`, the labels buffers, `g_slides`; `Crt_malloc` for the reading
+  row's blocks and the self-test's bank payloads), `LowAlloc`, `OurImage`. Done: i686 0
   differ; the narrow Linux ELF's ten routes unchanged; the self-test; the
   based compile. Report: each object, its holder, its size in the room.
 - **WB3b (desktop).** The handle tables. Done: i686 0 differ; the x86-64
