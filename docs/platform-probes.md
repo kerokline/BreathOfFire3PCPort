@@ -4,7 +4,9 @@
 second first-step probe of IDEAS I73 (macOS) and I75 (Android), run on GitHub's
 hosted runners. No machine of the project's own ran any of it, no phone and no
 real Mac's screen is in it, and no game code ran: the probe holds layout
-constants only. What it does not answer is section 5.
+constants only. What it does not answer is section 5. Section 6 (the same day, later, group WA3 of the
+wide-image round): the window probe for the based image, run on Linux only so
+far.
 
 ## 1. The question
 
@@ -155,3 +157,48 @@ based image for Android all the same ([`wide-image-round.md`](wide-image-round.m
 - **How long Rosetta lasts.** Apple's own statements, not read here.
 - The tree compiled for either system (the other first-step probe of both
   ideas), and everything else in I73 and I75.
+
+## 6. The window probe (the based image)
+
+`tools/platform_probe/window_probe.cpp` asks the based image's question
+([`wide-image-round.md`](wide-image-round.md), road (B);
+[`based-image-code-words.md`](based-image-code-words.md) 7): can the process
+reserve one 4 GB window anywhere, and hold inside it, at `base + word`, the
+ranges that the narrow build holds below 4 GB? The ranges are the image at
+word `0x400000` (`.stub` left no access), `.pool`'s 24-bit links, the stack
+at `0x60000` with the stack pointer set to `base + word`, and the arena at
+`0x80000000`. Code words are called through a lookup and need no memory in
+the window. Every unmapped word must fault. It needs no special link and
+holds no game data.
+
+**Linux, x86-64 (this laptop, 2026-11-30; PIE and `-no-pie`, three runs):
+every counted line passes.** The window landed at the first hint,
+`0x200000000000`, on a 4 GB boundary. Each of the 9 unmapped words faulted
+with the signal naming that word, and the system's map inside the window
+was the 9 ranges asked for.
+
+**The `Probes` workflow, run 46565946601 (2026-12-01 UTC, branch
+`wide-image/WA3` at `c5281f7f`): every form passes, `result: ok (0 counted
+lines failed)` in each.**
+
+| Where | Form | Window landed at | Answer |
+|---|---|---|---|
+| `macos-15`, Apple silicon | ARM64, the linker's defaults | `0x200000000000` | **ok**: the case the low-memory probe cannot hold (section 3) |
+| `macos-15` | x86-64 under Rosetta | `0x200000000000` | ok |
+| `macos-15-intel` | x86-64 | `0x200000000000` | ok |
+| `ubuntu-24.04` | x86-64 | `0x200000000000` | ok |
+| `ubuntu-24.04-arm` | ARM64 | `0x200000000000` | ok: the first ARM64 run of the stack switch and the code call |
+| Android API 35, `google_apis` | x86-64, the shell; the app before and after the window (`window-early`, `window-late`) | `0x200000000000` | ok |
+| Android API 35, `google_apis_ps16k` | the same, 16 KB pages | `0x200000000000` | ok |
+
+On ARM64 macOS (`window_arm64.txt`): 16 KB pages; all 9 unmapped words
+faulted with `SIGBUS` naming the word; a call through the code-word lookup
+took 2.96 ns against 2.67 ns through a pointer (10 million calls each, one
+run on a shared runner: an indication, not a measurement of the game). On
+16 KB pages the header's page holds `.stub`'s first `0x3000` bytes, so those
+words of the trap read and do not fault; the probe says so and tests the
+first whole page of `.stub` instead
+([`based-image-code-words.md`](based-image-code-words.md) has it as an open
+question for the design).
+
+Not measured: a phone (the app ran in the emulator only), the Pi, macOS 26.

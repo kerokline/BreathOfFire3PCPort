@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Build the low-memory probe for Android (docs/IDEAS.md I75) with the SDK's and the
-# NDK's own tools, no Gradle: for x86_64 (the emulator) and arm64-v8a (a phone), each as
-# a program for the shell and as a library inside a one-screen app. No game data.
+# Build the low-memory probe and the window probe for Android (docs/IDEAS.md I75;
+# docs/based-image-code-words.md) with the SDK's and the NDK's own tools, no Gradle: for
+# x86_64 (the emulator) and arm64-v8a (a phone), each as a program for the shell and as
+# a library inside one one-screen app. No game data.
 #
 #   ANDROID_HOME=/path/to/sdk bash tools/platform_probe/android_build.sh [OUT_DIR]
 #
 # Wants in the SDK: an NDK, build-tools, one platform; and a JDK on PATH.
-# Leaves OUT_DIR/lowmem_probe.apk and OUT_DIR/bin/<abi>/lowmem_probe.
+# Leaves OUT_DIR/lowmem_probe.apk (both libraries) and OUT_DIR/bin/<abi>/{lowmem,window}_probe.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 out="${1:-lowmem_android}"
@@ -32,6 +33,10 @@ for pair in x86_64:x86_64-linux-android26 arm64-v8a:aarch64-linux-android26; do
         -static-libstdc++ -Wl,-z,max-page-size=16384 "$here/lowmem_probe.cpp" -o "$out/lib/$abi/liblowmem_probe.so"
     "$tc/clang++" --target="$triple" -std=c++20 -O1 -Wall -Wextra -fPIE -pie \
         -static-libstdc++ -Wl,-z,max-page-size=16384 "$here/lowmem_probe.cpp" -o "$out/bin/$abi/lowmem_probe"
+    "$tc/clang++" --target="$triple" -std=c++20 -O1 -Wall -Wextra -fPIC -shared -DBOF3X_PROBE_JNI \
+        -static-libstdc++ -Wl,-z,max-page-size=16384 "$here/window_probe.cpp" -o "$out/lib/$abi/libwindow_probe.so"
+    "$tc/clang++" --target="$triple" -std=c++20 -O1 -Wall -Wextra -fPIE -pie \
+        -static-libstdc++ -Wl,-z,max-page-size=16384 "$here/window_probe.cpp" -o "$out/bin/$abi/window_probe"
 done
 
 javac -source 8 -target 8 -Xlint:-options -cp "$plat/android.jar" -d "$out/obj" \
@@ -47,4 +52,4 @@ keytool -genkeypair -keystore "$out/probe.keystore" -storepass android -keypass 
     -keyalg RSA -keysize 2048 -validity 30 -dname "CN=bof3x probe" >/dev/null 2>&1
 "$bt/apksigner" sign --ks "$out/probe.keystore" --ks-pass pass:android --out "$out/lowmem_probe.apk" "$out/aligned.apk"
 rm -f "$out/base.apk" "$out/aligned.apk" "$out/classes.dex" "$out/probe.keystore"
-ls -l "$out/lowmem_probe.apk" "$out"/bin/*/lowmem_probe
+ls -l "$out/lowmem_probe.apk" "$out"/bin/*/lowmem_probe "$out"/bin/*/window_probe
