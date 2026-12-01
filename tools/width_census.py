@@ -11,7 +11,11 @@
     python tools/width_census.py --based --counts  # the based view's counts only
     python tools/width_census.py --check-based   # fail on a new bare widening (any spelling) the committed
                                                  # analysis/based_census.tsv does not list, or a crossing
-                                                 # of the window with no verdict in analysis/based_verdicts.tsv
+                                                 # of the window with no verdict in analysis/based_verdicts.tsv;
+                                                 # rule 12b: a new bare code-side widening fails with its fix
+    python tools/width_census.py --check-based --no-bare-code
+                                                 # rule 12b in full: every bare code-side widening fails,
+                                                 # listed or not (after stage B's waves 1 to 3: call 4)
 
 The based view (--based, --check-based) is group WA1 of the wide-image round
 (docs/wide-image-round.md 4, docs/based-image-census.md): every live crossing
@@ -20,6 +24,18 @@ spellings this census did not see, and the hand verdicts joined. Its section
 is above "Counts, output, check"; it leaves the default outputs and --check as
 they were. --check-based is for CI after stage B (WB1 rewrites the bare
 widenings to one helper), not before.
+
+Stage B's doors (unit W0-t, docs/wide-image-stage-b.md 3; the doors section
+below): a use of `Wide(T, w)`, `CodeFn(T, w)`, `CodeTarget(w)` or `DInputOf(w)`
+is a `widen_use` row of the based view, not a bare widening, and a door's own
+body is spelled `door`; `OwnCode(f)` and `DInputWord(p)` are `low32` rows (the
+checked narrowing, by construction); a cast inside `BOF3_NOT_ADDRESS(...)` is
+side `not_address` by its spelling (design 9.3), beside the NOT_ADDRESS list
+of lines kept until the markers land; a narrowing of a static declared by
+`BOF3_IN_WINDOW(T, name, ...)` is side `room` (design 5.1). Rule 12b (design
+9.4): in --check-based a bare `widen` row with side `code` fails, naming
+file:line and the door to spell it with; the committed file's rows are
+waves 1 to 3's to rewrite, so only a row it lacks fails until --no-bare-code.
 
 Group XA1 of the 64-bit build round (docs/x64-build-round.md sections 0 and
 3). Reads src/, symbols.toml and src/hook/exe_host.cpp - no game data - and
@@ -226,8 +242,11 @@ U32 = r'(?:std::uint32_t|uint32_t|U|unsigned|unsigned\s+int|unsigned\s+long|DWOR
 UPTR = r'(?:std::uintptr_t|uintptr_t|std::size_t|size_t|ULONG_PTR|DWORD_PTR)'
 NARROW = re.compile(r'static_cast<\s*' + U32 + r'\s*>\s*\(\s*reinterpret_cast<\s*' + UPTR + r'\s*>\s*\(')
 RC_INT = re.compile(r'reinterpret_cast<\s*(?:std::uint32_t|uint32_t|U|unsigned|unsigned\s+long|DWORD|std::int32_t|int)\s*>\s*\(')
-WIDEN = re.compile(r'reinterpret_cast<\s*([^;{}()]*?)\s*>\s*\(\s*static_cast<\s*' + UPTR + r'\s*>\s*\(')
-WIDEN_IMG = re.compile(r'reinterpret_cast<\s*([^;{}()]*?)\s*>\s*\(\s*(?=(?:::)?bof3::(?:Img|Code|CodeToCall|CodePlace|CodePlaceToCall)\s*\()')
+# the target type may spell a function pointer inline, `void (__cdecl*)(int)`: a `(conv*)(params)`
+# declarator and nothing else in parentheses (42 live widenings, all code-side, were unseen before W0-t)
+CAST_T = r'((?:[^;{}()]|\(\s*(?:__\w+\s*|WINAPI\s*|CALLBACK\s*)?\*\s*\)\s*\([^;{}()]*\))*?)'
+WIDEN = re.compile(r'reinterpret_cast<\s*' + CAST_T + r'\s*>\s*\(\s*static_cast<\s*' + UPTR + r'\s*>\s*\(')
+WIDEN_IMG = re.compile(r'reinterpret_cast<\s*' + CAST_T + r'\s*>\s*\(\s*(?=(?:::)?bof3::(?:Img|Code|CodeToCall|CodePlace|CodePlaceToCall)\s*\()')
 HELPER_DEF = re.compile(r'(?:^|[;}\n])[ \t]*(?:(?:static|inline|constexpr)\s+)*(?:std::u?int32_t|U|unsigned|unsigned\s+long)\s+'
                         r'(\w+)\s*\(\s*(?:const\s+)?(?:volatile\s+)?(?:const\s+)?(?:void|unsigned\s+char|char)\s*\*\s*(\w+)\s*\)\s*\{'
                         r'\s*return\s+(?:static_cast<std::int32_t>\()?static_cast<\s*' + U32 + r'\s*>\s*\(\s*reinterpret_cast<\s*' + UPTR)
@@ -265,7 +284,7 @@ POOL_ARG = re.compile(r'draw_pool::|\bpacket\b|\bprim\b|\bpacket_next\b|Gfx_Pack
 FUNC_ARG = re.compile(r'^(?:callee|entry|code|ret|f|fn|handler|target|__builtin_return_address\(\d\)|Bind_Ours\(.*\))$')
 
 # Stage D's classes
-LOW32_CALL = re.compile(r'(?<![\w.>:])(Low32|LowBlock)\s*\(')
+LOW32_CALL = re.compile(r'(?<![\w.>:])(Low32|LowBlock|OwnCode|DInputWord)\s*\(')
 HANDLE_ARRAY = re.compile(r'(?<![\w])((?:Msg)?WaitForMultipleObjects(?:Ex)?|ReadFileScatter|WriteFileGather|(?:\w+\.)msg_wait|msg_wait)\s*\(')
 OVERLAY_CAST = re.compile(r'(?:reinterpret_cast|static_cast)\s*<\s*(?:const\s+)?(?:volatile\s+)?((?:\w+::)*\w+)\s*\*\s*>\s*\(')
 STRUCT_DEF = re.compile(r'\b(?:struct|class)\s+(?:alignas\s*\([^)]*\)\s*)?(\w+)\s*(?::\s*[^{;]*)?\{')
@@ -408,6 +427,96 @@ def fp_aliases(files):
                 out.add(m.group(1))
         for m in re.finditer(r'\btypedef\b[^;]*\(\s*(?:__\w+\s*)?\*\s*(\w+)\s*\)\s*\(', f.code):
             out.add(m.group(1))
+    return out
+
+
+# --------------------------------------------------------------------------
+# The doors (the wide-image round's stage B, unit W0-h: docs/wide-image-stage-b.md
+# 3 wave 0, docs/based-image-design.md 3, docs/based-image-code-words.md 2.3)
+# --------------------------------------------------------------------------
+#
+# The helpers a word crosses the 4 GB window through, defined in src/common/
+# (image_base.h and the code-word header beside it). A use of one is a door,
+# not a bare widening: on the 32-bit and narrow builds each expands to today's
+# cast, on the based build to the window's arithmetic or the code lookup.
+#
+#   Wide(T, w)      a word of the image or the heap -> a pointer T (side word)
+#   CodeFn(T, w)    a code word -> a function pointer T (side code)
+#   CodeTarget(w)   a code word -> void* (side code)
+#   DInputOf(w)     a DirectInput handle word -> the object (side system)
+#   OwnCode(f)      a function of ours -> its code word (a narrowing: a low32 row, func_ours)
+#   DInputWord(p)   a DirectInput object -> its handle word (a narrowing: a low32 row, windows)
+#
+# A door's own body (its #define, with continuation lines, and any function in
+# src/common/ whose name begins with a door's, such as a template `CodeFnOf`
+# the 64-bit macro calls) is the one sanctioned cast: the based view spells its
+# widen rows `door`, which neither the new-row ratchet nor rule 12b counts.
+
+WIDEN_DOORS = {'Wide': 'word', 'CodeFn': 'code', 'CodeTarget': 'code', 'DInputOf': 'system'}
+NARROW_DOORS = {'OwnCode': 'func_ours', 'DInputWord': 'windows'}
+DOORS = tuple(WIDEN_DOORS) + tuple(NARROW_DOORS)
+DOOR_HOME = 'src/common/'
+DOOR_FN = re.compile(r'(?<![\w.:])((?:' + '|'.join(DOORS + ('Widen',)) + r')\w*)\s*\([^;{}]*\)\s*(?:const\s*)?(?:noexcept\s*)?'
+                     r'(?:->\s*[^;{}]*)?\{')
+DOOR_DEFINE = re.compile(r'#[ \t]*define[ \t]+(' + '|'.join(DOORS) + r')\s*\(')
+NOT_ADDRESS_MARK = re.compile(r'(?<![\w])BOF3_NOT_ADDRESS\s*\(')
+IN_WINDOW_MARK = re.compile(r'(?<![\w])BOF3_IN_WINDOW\s*\(')
+_door_cache = {}
+
+
+def _close_brace(code, open_pos):
+    depth = 0
+    for i in range(open_pos, len(code)):
+        if code[i] == '{':
+            depth += 1
+        elif code[i] == '}':
+            depth -= 1
+            if depth == 0:
+                return i
+    return len(code)
+
+
+def door_spans(f):
+    """[(lo, hi, door)] of a src/common/ file: each door's #define (through its
+    continuation lines) and the body of each function named after a door."""
+    if f.rel in _door_cache:
+        return _door_cache[f.rel]
+    out = []
+    if f.rel.startswith(DOOR_HOME):
+        code = f.code
+        for m in DOOR_DEFINE.finditer(code):
+            end = m.end()
+            while True:
+                nl = code.find('\n', end)
+                if nl < 0:
+                    nl = len(code)
+                    break
+                if code[code.rfind('\n', 0, nl) + 1:nl].rstrip(' \t\r').endswith('\\'):
+                    end = nl + 1
+                    continue
+                break
+            out.append((m.start(), nl, m.group(1)))
+        for m in DOOR_FN.finditer(code):
+            door = next((d for d in DOORS if m.group(1).startswith(d)), 'Wide')
+            out.append((m.start(), _close_brace(code, m.end() - 1), door))
+    _door_cache[f.rel] = out
+    return out
+
+
+def in_door(f, pos, door=None):
+    """pos lies in a door's definition (that door's, when one is named)."""
+    return any(lo <= pos <= hi and (door is None or d == door) for lo, hi, d in door_spans(f))
+
+
+def marker_spans(f, rx=NOT_ADDRESS_MARK):
+    """[(lo, hi)] of each use of a marker macro's argument list (not its #define)."""
+    out = []
+    for m in rx.finditer(f.code):
+        line = f.lines[dc.line_of(f.starts, m.start()) - 1]
+        if re.match(r'\s*#\s*define\b', line):
+            continue
+        r = dc.balanced_args(f.code, m.end() - 1)
+        out.append((m.start(), r[1] if r else m.end()))
     return out
 
 
@@ -626,7 +735,7 @@ def scan(toml='symbols.toml'):
         src = f.raw.split('\n')[ln - 1] if raw_line else f.lines[ln - 1]
         sites.append({'file': f.rel, 'line': ln, 'class': klass, 'detail': detail,
                       'standing': standing_of(f.rel), 'token': ' '.join(str(token).split())[:120],
-                      'type': ' '.join(str(typ).split())[:80], 'expr': ' '.join(src.split())[:160]})
+                      'type': ' '.join(str(typ).split())[:80], 'expr': ' '.join(src.split())[:160], 'pos': pos})
 
     helpers = collections.defaultdict(set)   # rel -> {helper name}
     for f in files:
@@ -802,9 +911,15 @@ def scan(toml='symbols.toml'):
             line = f.lines[ln - 1]
             if re.search(r'#\s*define\s+Low32\b|inline\s+std::uint32_t\s+Low32\b|inline\s+void\s*\*\s*LowBlock\b|using\s+::bof3::Low32', line):
                 continue
+            if m.group(1) in NARROW_DOORS and in_door(f, m.start(), m.group(1)):
+                continue   # the door's own definition
             r = dc.balanced_args(code, m.end() - 1)
             arg = r[0][0] if r and r[0] else ''
-            if m.group(1) == 'LowBlock':
+            if m.group(1) in NARROW_DOORS:
+                detail = NARROW_DOORS[m.group(1)]   # what the door narrows, by construction
+            elif in_door(f, m.start()):
+                detail = 'helper_def'   # inside a door's body (OwnCode is Low32 of its argument): its callers are rows
+            elif m.group(1) == 'LowBlock':
                 detail = 'heap'
             elif (hm := HELPER_LINE.search(line)) and hm.group(1) in helpers[f.rel]:
                 detail = 'helper_def'   # its callers are narrow_call rows
@@ -1086,15 +1201,15 @@ def widen_helpers(files, by_rel):
                         break
                 i += 1
             m = body_rx.match(f.code[b + 1:i])
-            if m:
+            if m and name not in DOORS and not in_door(f, b):
                 t = m.group(1) or ''
                 out.setdefault((f.rel, name), 'code' if FP_TYPE.search(t) or re.search(r'Fn\b|\bF\b', t) else 'data')
         for m in re.finditer(r'#\s*define\s+(\w+)\s*\(\s*(\w+)\s*(?:,\s*(\w+)\s*)?\)\s*([^\n]*)', f.code):
             body = m.group(4)
             if re.search(r'reinterpret_cast<[^;]*>\s*\(\s*static_cast<\s*' + UPTR + r'\s*>', body) or \
                     re.search(r'reinterpret_cast<[^;]*>\s*\(\s*(?:::)?bof3::(?:Img|Code|CodeToCall|CodePlace|CodePlaceToCall)\s*\(', body):
-                if m.group(1) == 'Low32':
-                    continue
+                if m.group(1) == 'Low32' or m.group(1) in DOORS:
+                    continue   # Low32 is the narrowing; a door's uses are counted as doors
                 kind = 'code' if re.search(r'Code', body) else 'data'
                 out.setdefault((f.rel, m.group(1)), kind)
     return out
@@ -1153,8 +1268,16 @@ def based_scan(sites):
     live_files = [f for f in files if standing_of(f.rel) == 'live']
     rows = []
 
-    def add(f, pos_or_line, klass, spelling, side, token, typ='-', line=None):
+    marks = {}
+
+    def add(f, pos_or_line, klass, spelling, side, token, typ='-', line=None, pos=None):
         ln = line if line is not None else dc.line_of(f.starts, pos_or_line)
+        p = pos if pos is not None else (pos_or_line if line is None else None)
+        if p is not None and klass in ('widen', 'widen_alt'):
+            if f.rel not in marks:
+                marks[f.rel] = marker_spans(f)
+            if any(lo <= p < hi for lo, hi in marks[f.rel]):
+                side = 'not_address'   # inside BOF3_NOT_ADDRESS(...): by its spelling (design 9.3)
         rows.append({'file': f.rel, 'line': ln, 'class': klass, 'spelling': spelling, 'side': side, 'verdict': '-',
                      'token': ' '.join(str(token).split())[:120], 'type': ' '.join(str(typ).split())[:80],
                      'expr': ' '.join(f.lines[ln - 1].split())[:160]})
@@ -1163,6 +1286,15 @@ def based_scan(sites):
         t = targ.strip()
         return FP_TYPE.search(t) is not None or t.rstrip('*').strip() in aliases \
             or re.match(r'^(?:[\w:]+::)?(?:Handler|HookFn|Step|\w*Fn)$', t) is not None
+
+    # the statics of ours declared by BOF3_IN_WINDOW(T, name, ...): a block of the
+    # room of ours, inside the window by construction (design 5.1)
+    in_window = set()
+    for f in live_files:
+        for lo, hi in marker_spans(f, IN_WINDOW_MARK):
+            r = dc.balanced_args(f.code, f.code.index('(', lo))
+            if r and len(r[0]) >= 2 and re.fullmatch(r'\s*\w+\s*', r[0][1]):
+                in_window.add(r[0][1].strip())
 
     # 1. the census's widenings, with the spelling and the side
     for r in sites:
@@ -1173,6 +1305,8 @@ def based_scan(sites):
             line = f.lines[r['line'] - 1]
             spelling = 'cast_place' if re.search(r'reinterpret_cast<[^;{}()]*?>\s*\(\s*(?:::)?bof3::', line) and \
                 not re.search(r'reinterpret_cast<[^;{}()]*?>\s*\(\s*static_cast<', line) else 'cast_uptr'
+            if in_door(f, r['pos']):
+                spelling = 'door'   # a door's own body: the one sanctioned cast (the doors section above)
             if (r['file'], strip_parens(r['token'])) in NOT_ADDRESS:
                 side = 'not_address'
             elif r['type'].endswith('[fn]') or r['detail'] == 'code_place':
@@ -1181,12 +1315,16 @@ def based_scan(sites):
                 side = 'image'
             else:
                 side = 'word'
-            add(f, None, 'widen', spelling, side, r['token'], r['type'], line=r['line'])
+            add(f, None, 'widen', spelling, side, r['token'], r['type'], line=r['line'], pos=r['pos'])
         else:
             d = r['detail'].replace('rc_int:', '')
             if d == 'helper_def':
                 continue   # its callers are rows
-            add(f, None, r['class'], d, SIDE_OF_DETAIL.get(d, 'unread'), r['token'], r['type'], line=r['line'])
+            side = SIDE_OF_DETAIL.get(d, 'unread')
+            held = re.match(r'^&?\s*(?:::)?(?:\w+::)*(\w+)', strip_parens(r['token']))
+            if side == 'ours' and held and held.group(1) in in_window:
+                side = 'room'   # a BOF3_IN_WINDOW static: in the window (design 5.1)
+            add(f, None, r['class'], d, side, r['token'], r['type'], line=r['line'])
 
     # 2. the widening spellings the census did not see
     for f in live_files:
@@ -1220,7 +1358,28 @@ def based_scan(sites):
                 side = 'not_address' if spelling == 'intptr' and f.rel.startswith('src/launcher/') else 'unread'
                 add(f, m.start(), 'widen_alt', spelling, side, m.group(0))
 
-    # 3. the uses of the one-line widening helpers and macros
+    # 3. the uses of the one-line widening helpers and macros, and of the doors
+    door_home = {}
+    for f in files:
+        for lo, hi, d in door_spans(f):
+            if d in WIDEN_DOORS:
+                door_home.setdefault(d, f.rel)
+    if door_home:
+        rx = re.compile(r'(?<![\w.>:])(?:(?:::)?bof3::(?:\w+::)?)?(' + '|'.join(sorted(door_home, key=len, reverse=True))
+                        + r')\s*(?:<[^<>;()]*(?:<[^<>;()]*>[^<>;()]*)?>)?\s*\(')
+        for g in live_files:
+            closure = {h.rel for h in dc.include_closure(g, by_rel)} | {g.rel}
+            seen = {d for d, rel in door_home.items() if rel in closure}
+            # a file's own function of the same name is not the door (the launcher's Wide(std::string))
+            seen = {d for d in seen if g.rel.startswith(DOOR_HOME)
+                    or not re.search(r'[\w>*&]\s+' + d + r'\s*\([^;{}]*\)\s*\{', g.code)}
+            if not seen:
+                continue
+            for m in rx.finditer(g.code):
+                d = m.group(1)
+                if d not in seen or in_door(g, m.start()):
+                    continue
+                add(g, m.start(), 'widen_use', d, WIDEN_DOORS[d], door_home[d])
     helpers = widen_helpers(files, by_rel)
     by_file = collections.defaultdict(dict)
     for (rel, name), kind in helpers.items():
@@ -1314,6 +1473,8 @@ def needs_verdict(r):
     """The rows a person reads: a narrowing whose other side is not the image,
     the heap or a code word (an object of ours, a system object, unread), a
     Slot32 store of something other than the image or null, a two-step cast."""
+    if r['class'] == 'low32' and r['type'] in NARROW_DOORS:
+        return False   # a door: OwnCode's code word, DInputWord's handle (design 5.4), by construction
     if r['class'] in ('narrow', 'narrow_call', 'low32'):
         return r['side'] in ('ours', 'system', 'unread', 'heap')
     if r['class'] == 'slot_store':
@@ -1411,6 +1572,21 @@ def committed_based_keys(path):
     return c
 
 
+def bare_code(r):
+    """Rule 12b's row: a bare widening whose other side is code (a cast of a
+    code word to a callable pointer that does not go through the door)."""
+    return r['class'] == 'widen' and r['side'] == 'code' and r['spelling'] != 'door'
+
+
+def door_fix(r):
+    """The door a bare code-side widening should be spelled with."""
+    t = r['type'].replace(' [fn]', '').strip()
+    w = strip_parens(r['token'])
+    if re.fullmatch(r'(?:const\s+)?void\s*\*', t):
+        return f'CodeTarget({w})'
+    return f'CodeFn({t}, {w})'
+
+
 def based_main(a, sites):
     rows = based_scan(sites)
     verdicts = load_verdicts(VERDICTS)
@@ -1427,17 +1603,43 @@ def based_main(a, sites):
         if have is None:
             print(f'width_census --check-based: {a.based_out} is missing; run tools/width_census.py --based')
             return 1
-        now = collections.Counter((r['class'], r['spelling'], r['file'], r['token'], r['expr'])
-                                  for r in rows if r['class'] in ('widen', 'widen_alt'))
-        new = [(k, n - have.get(k, 0)) for k, n in now.items() if n > have.get(k, 0)]
+        key = lambda r: (r['class'], r['spelling'], r['file'], r['token'], r['expr'])
+        # a door's body is the sanctioned cast, and a widening of no address crosses nothing (a
+        # BOF3_NOT_ADDRESS cast keeps passing when its line moves: design 9.3)
+        now = collections.Counter(key(r) for r in rows if r['class'] in ('widen', 'widen_alt') and r['spelling'] != 'door'
+                                  and r['side'] != 'not_address')
+        # rule 12b (design 9.4; the owner, 2026-12-01): a bare code-side widening fails. Until waves 1 to 3
+        # rewrite today's (the committed file lists them) only one the committed file lacks fails - the
+        # ratchet of the other rows; with --no-bare-code every one fails (the end of wave 3: call 4)
+        code_now = collections.Counter(key(r) for r in rows if bare_code(r))
+        code_new = {k for k, n in code_now.items() if a.no_bare_code or n > have.get(k, 0)}
+        new = [(k, n - have.get(k, 0)) for k, n in now.items() if n > have.get(k, 0) and k not in code_new]
         unread = [r for r in rows if r['read'] and r['verdict'] == '-']
         print(f"width_census --based: {counts['widen']} widenings, {counts['widen_alt']} in other spellings, "
-              f"{counts['widen_use']} helper uses; {counts['needs_verdict']} crossings read by hand, {len(unread)} unread")
+              f"{counts['widen_use']} helper uses; {counts['needs_verdict']} crossings read by hand, {len(unread)} unread; "
+              f"{sum(code_now.values())} bare code-side widening(s) left")
         bad = 0
+        if code_new:
+            bad = 1
+            by_key = collections.defaultdict(list)
+            for r in rows:
+                if bare_code(r) and key(r) in code_new:
+                    by_key[key(r)].append(r)
+            hits = []
+            for k, rs in by_key.items():
+                # a key the committed file holds n times: the rows past the first n are the new ones
+                hits += rs if a.no_bare_code else rs[have.get(k, 0):]
+            print(f'width_census --check-based: {len(hits)} bare code-side widening(s) (rule 12b, '
+                  f'docs/based-image-design.md 9.4): a code word becomes a callable pointer through CodeFn(T, w), '
+                  f'or CodeTarget(w) for a void*, never through a bare cast or Wide - under the based image base + word '
+                  f'is the closed token range. Rewrite each; regenerating {a.based_out} does not answer this rule:')
+            for r in sorted(hits, key=lambda r: (r['file'], r['line'])):
+                print(f"  {r['file']}:{r['line']}  {r['token'][:50]}  ->  {door_fix(r)[:90]}")
         if new:
             bad = 1
             print(f'width_census --check-based: {sum(n for _, n in new)} new bare widening(s) in live files - a word '
-                  f'becomes an address through the one helper (docs/based-image-census.md 6); if deliberate, rerun '
+                  f'becomes an address through a door: Wide(T, w) for the image or the heap, CodeFn / CodeTarget for '
+                  f'code (docs/based-image-design.md 3, docs/based-image-census.md 6); if deliberate, rerun '
                   f'tools/width_census.py --based and commit {a.based_out}:')
             lines = {}
             for r in rows:
@@ -1547,6 +1749,9 @@ def main():
     ap.add_argument('--based', action='store_true', help=f'the based view: write {BASED_OUT} and {CODE_WORDS}')
     ap.add_argument('--check-based', action='store_true',
                     help=f'fail on a new bare widening the committed {BASED_OUT} does not list, or a crossing with no verdict')
+    ap.add_argument('--no-bare-code', action='store_true',
+                    help='with --check-based: fail on every bare code-side widening, listed or not (rule 12b after '
+                         'stage B\'s waves 1 to 3), not only on one the committed file lacks')
     ap.add_argument('--based-out', default=BASED_OUT)
     a = ap.parse_args()
     os.chdir(ROOT)
@@ -1578,7 +1783,8 @@ def main():
             for r in sites:
                 lines.setdefault(key_of(r), r['line'])
             print(f'width_census --check: {sum(n for _, n in new)} new width assumption(s) in live files - '
-                  f'a narrowing goes through the Low32 helper, a widening through Img / Code, asm by its class '
+                  f'a narrowing goes through the Low32 helper, a widening through Img / Code or a door (Wide, CodeFn, '
+                  f'CodeTarget), asm by its class '
                   f'(docs/x64-build-round.md 3 and 4); if the site is deliberate, rerun tools/width_census.py and commit {a.out}:')
             for (k, d, fl, tok, expr), n in sorted(new, key=lambda x: (x[0][2], lines.get(x[0], 0))):
                 print(f'  {k:12} {d:14} {fl}:{lines[(k, d, fl, tok, expr)]}  {tok[:60]}  (x{n})  {expr[:100]}')

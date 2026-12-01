@@ -8,7 +8,8 @@
 
 Why. A function called through a pointer whose type the compiler did not
 check against the function - `reinterpret_cast<T>(f)`, `As<T>(f)` through
-`void*`, `Fn<T>(::bof3::Code(bof3::addr::Name))` from an address - is called
+`void*`, `Fn<T>(::bof3::Code(bof3::addr::Name))` from an address, `CodeFn(T, w)`
+from a code word (stage B's door) - is called
 with T's shape. On x86-32 every argument is a 4-byte stack slot, so a
 `std::uint32_t` where the function takes a pointer is the same call. On
 x86-64 it is not: an argument past the registers (the 5th and later under
@@ -32,8 +33,9 @@ pointer 8 bytes. Then, in files under src/ (headers too, once each):
         another type: the As<>/Fn<> helpers, whose own cast is on a
         template parameter and so is checked at each call instead.
 
-The operand is followed through parentheses, casts and `&` to what it
-names: a function (its type as this translation unit declares it), or an
+The operand is followed through parentheses, casts, `&` and the code doors
+`CodeFn(T, w)` / `CodeTarget(w)` (and a template the 64-bit macro calls,
+`CodeFn...<T>(w)`: whatever the word argument names) to what it names: a function (its type as this translation unit declares it), or an
 integer the compiler can evaluate - `bof3::addr::Name`, a `CodeVa` constant,
 a literal - taken as a VA and named by symbols.gen.h's `bof3::addr`. The
 callee's real type is then its definition's, from whichever translation unit
@@ -390,6 +392,9 @@ def c_linkage(cursor: CXCursor) -> bool:
     return p.kind == K_TU or L.clang_Cursor_isNull(p) or p.kind == K_NAMESPACE
 
 
+DOOR_CALL = re.compile(r"^(?:CodeFn|CodeTarget)\w*$")
+
+
 def trace(cursor: CXCursor, depth: int = 0):
     """What an operand names: ("fn", cursor) / ("va", int) / ("param", None) / ("runtime", text)."""
     L = lib()
@@ -427,6 +432,14 @@ def trace(cursor: CXCursor, depth: int = 0):
         v = evaluate(cursor)
         if v is not None:
             return ("va", v)
+        # the code doors, CodeFn(T, w) and CodeTarget(w) (and the templates the 64-bit
+        # macros call, CodeFnOf<T>(w) and the like): the word in is the word called, so
+        # what the call names is what its word argument names - a VA, a parameter, a
+        # function, or a runtime word (docs/based-image-design.md 9.4)
+        if DOOR_CALL.match(s(L.clang_getCursorSpelling(cursor))):
+            args = [c for c in children(cursor) if c.kind >= 100 and c.kind < 200]
+            if len(args) >= 2:
+                return trace(args[-1], depth + 1)
         # ::bof3::Code(va), CodeToCall(va), Img(va): the VA argument
         # (the first child is the callee itself, never what the call names; a
         # function found in an argument is not what a call returns - a lambda's
