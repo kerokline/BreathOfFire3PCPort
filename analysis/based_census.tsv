@@ -1113,12 +1113,12 @@ site	src/game/area_harness.cpp	565	uintptr	uintptr	word	-	std::uintptr_t	-	retur
 site	src/game/area_harness.cpp	565	widen	cast_uptr	word	-	key	const void*	return g_slots[i].answer == Answer::kThrough ? reinterpret_cast<const void*>(static_cast<std::uintptr_t>(key)) : StubOf(i);
 site	src/game/area_harness.cpp	615	narrow_call	object_ours	ours	never	g_records	Key	{Key(g_records), sizeof g_records},
 site	src/game/area_harness.cpp	650	narrow_call	func_ours	code	-	StubFor(kept[t][i], group.shadow)	Key	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
-site	src/game/area_harness.h	100	low32	func_ours	code	-	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
-site	src/game/area_harness.h	106	uintptr	uintptr	word	-	std::uintptr_t	-	#define AH_AT(type, address) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
-site	src/game/area_harness.h	106	widen	cast_uptr	code	-	::bof3::CodeToCall(address)	type	#define AH_AT(type, address) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
-site	src/game/area_harness.h	112	uintptr	uintptr	word	-	std::uintptr_t	-	#define AH_WORD(type, word) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
-site	src/game/area_harness.h	112	widen	cast_uptr	code	-	::bof3::CodePlaceToCall(word)	type	#define AH_WORD(type, word) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
-site	src/game/area_harness.h	119	widen_use	AH_WORD	code	-	src/game/area_harness.h	-	inline Handler Phase(std::uint32_t address) { return AH_WORD(Handler, address); }
+site	src/game/area_harness.h	110	low32	func_ours	code	-	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
+site	src/game/area_harness.h	117	uintptr	uintptr	word	-	std::uintptr_t	-	#define AH_AT(type, address) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+site	src/game/area_harness.h	117	widen	cast_uptr	code	-	::bof3::CodeToCall(address)	type	#define AH_AT(type, address) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+site	src/game/area_harness.h	123	uintptr	uintptr	word	-	std::uintptr_t	-	#define AH_WORD(type, word) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+site	src/game/area_harness.h	123	widen	cast_uptr	code	-	::bof3::CodePlaceToCall(word)	type	#define AH_WORD(type, word) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+site	src/game/area_harness.h	130	widen_use	AH_WORD	code	-	src/game/area_harness.h	-	inline Handler Phase(std::uint32_t address) { return AH_WORD(Handler, address); }
 site	src/game/battle/battle.cpp	46	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(address)))));
 site	src/game/battle/battle.cpp	46	widen	cast_uptr	word	-	static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(address)))	unsigned char*	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(address)))));
 site	src/game/battle/battle.cpp	56	widen_use	PtrAtBattleFlow	word	-	src/game/battle/battle.cpp	-	return PtrAtBattleFlow(::bof3::Img(battle_flow::at::kItemRows.v) + 4u * (w >> 8))[w & 0xFF];
@@ -2621,14 +2621,14 @@ site	src/game/boss_harness.cpp	1413	narrow_call	func_ours	code	-	fn	Key	move_scr
 site	src/game/boss_harness.cpp	1414	narrow_call	func_ours	code	-	fn	Key	g_via_fn = Key(fn);
 site	src/game/boss_harness.cpp	1416	uintptr	uintptr	word	-	std::uintptr_t	-	answer = CallTen(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(c.via.dispatcher)), a);
 site	src/game/boss_harness.cpp	1416	widen	cast_uptr	word	-	c.via.dispatcher	const void*	answer = CallTen(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(c.via.dispatcher)), a);
-site	src/game/boss_harness.h	196	low32	func_ours	code	-	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
-site	src/game/boss_harness.h	202	uintptr	uintptr	word	-	std::uintptr_t	-	#define BH_AT(type, address) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
-site	src/game/boss_harness.h	202	widen	cast_uptr	code	-	::bof3::CodeToCall(address)	type	#define BH_AT(type, address) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
-site	src/game/boss_harness.h	208	uintptr	uintptr	word	-	std::uintptr_t	-	#define BH_WORD(type, word) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
-site	src/game/boss_harness.h	208	widen	cast_uptr	code	-	::bof3::CodePlaceToCall(word)	type	#define BH_WORD(type, word) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
-site	src/game/boss_harness.h	219	widen_use	BH_WORD	code	-	src/game/boss_harness.h	-	inline Handler Phase(std::uint32_t address) { return BH_WORD(Handler, address); }
-site	src/game/boss_harness.h	224	widen_use	BH_WORD	code	-	src/game/boss_harness.h	-	inline AnswerHandler PhaseA(std::uint32_t address) { return BH_WORD(AnswerHandler, address); }
-site	src/game/boss_harness.h	225	widen_use	BH_WORD	code	-	src/game/boss_harness.h	-	inline Hook PhaseHook(std::uint32_t address) { return BH_WORD(Hook, address); }
+site	src/game/boss_harness.h	206	low32	func_ours	code	-	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
+site	src/game/boss_harness.h	213	uintptr	uintptr	word	-	std::uintptr_t	-	#define BH_AT(type, address) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+site	src/game/boss_harness.h	213	widen	cast_uptr	code	-	::bof3::CodeToCall(address)	type	#define BH_AT(type, address) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+site	src/game/boss_harness.h	219	uintptr	uintptr	word	-	std::uintptr_t	-	#define BH_WORD(type, word) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+site	src/game/boss_harness.h	219	widen	cast_uptr	code	-	::bof3::CodePlaceToCall(word)	type	#define BH_WORD(type, word) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+site	src/game/boss_harness.h	230	widen_use	BH_WORD	code	-	src/game/boss_harness.h	-	inline Handler Phase(std::uint32_t address) { return BH_WORD(Handler, address); }
+site	src/game/boss_harness.h	235	widen_use	BH_WORD	code	-	src/game/boss_harness.h	-	inline AnswerHandler PhaseA(std::uint32_t address) { return BH_WORD(AnswerHandler, address); }
+site	src/game/boss_harness.h	236	widen_use	BH_WORD	code	-	src/game/boss_harness.h	-	inline Hook PhaseHook(std::uint32_t address) { return BH_WORD(Hook, address); }
 site	src/game/boss_harness_eh.cpp	133	low32	image	image	-	RouteTo(aim)	Low32	const U to = Low32(RouteTo(aim));
 site	src/game/community/commu.cpp	39	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char& B(U address) { return *At(address); }
 site	src/game/community/commu.cpp	41	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned char* Text(U address) { return At(address); }
@@ -7404,12 +7404,12 @@ site	src/game/magic_harness.cpp	533	uintptr	uintptr	word	-	std::uintptr_t	-	retu
 site	src/game/magic_harness.cpp	533	widen	cast_uptr	word	-	key	const void*	return g_slots[i].answer == Answer::kThrough ? reinterpret_cast<const void*>(static_cast<std::uintptr_t>(key)) : StubOf(i);
 site	src/game/magic_harness.cpp	578	narrow_call	object_ours	ours	never	g_records	Key	{Key(g_records), sizeof g_records},
 site	src/game/magic_harness.cpp	626	narrow_call	func_ours	code	-	StubFor(kept[t][i], group.shadow)	Key	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
-site	src/game/magic_harness.h	72	low32	func_ours	code	-	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
-site	src/game/magic_harness.h	78	uintptr	uintptr	word	-	std::uintptr_t	-	#define MH_AT(type, address) ::magic_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
-site	src/game/magic_harness.h	78	widen	cast_uptr	code	-	::bof3::CodeToCall(address)	type	#define MH_AT(type, address) ::magic_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
-site	src/game/magic_harness.h	84	uintptr	uintptr	word	-	std::uintptr_t	-	#define MH_WORD(type, word) ::magic_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
-site	src/game/magic_harness.h	84	widen	cast_uptr	code	-	::bof3::CodePlaceToCall(word)	type	#define MH_WORD(type, word) ::magic_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
-site	src/game/magic_harness.h	91	widen_use	MH_WORD	code	-	src/game/magic_harness.h	-	inline Handler Phase(std::uint32_t address) { return MH_WORD(Handler, address); }
+site	src/game/magic_harness.h	82	low32	func_ours	code	-	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
+site	src/game/magic_harness.h	89	uintptr	uintptr	word	-	std::uintptr_t	-	#define MH_AT(type, address) ::magic_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+site	src/game/magic_harness.h	89	widen	cast_uptr	code	-	::bof3::CodeToCall(address)	type	#define MH_AT(type, address) ::magic_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+site	src/game/magic_harness.h	95	uintptr	uintptr	word	-	std::uintptr_t	-	#define MH_WORD(type, word) ::magic_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+site	src/game/magic_harness.h	95	widen	cast_uptr	code	-	::bof3::CodePlaceToCall(word)	type	#define MH_WORD(type, word) ::magic_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+site	src/game/magic_harness.h	102	widen_use	MH_WORD	code	-	src/game/magic_harness.h	-	inline Handler Phase(std::uint32_t address) { return MH_WORD(Handler, address); }
 site	src/game/map_field_objects_callees.h	87	narrow_call	image	image	-	MapCell_UprightCounts	Of	inline U UprightCountsAt() { return Of(MapCell_UprightCounts); }
 site	src/game/map_field_objects_callees.h	88	narrow_call	image	image	-	MapCell_UprightOffsetsX	Of	inline U UprightOffsetsXAt() { return Of(MapCell_UprightOffsetsX); }
 site	src/game/map_field_objects_callees.h	89	narrow_call	image	image	-	MapCell_UprightOffsetsY	Of	inline U UprightOffsetsYAt() { return Of(MapCell_UprightOffsetsY); }
@@ -9241,12 +9241,12 @@ site	src/game/scenario_harness.cpp	1691	narrow_call	image_local	image	-	SpriteRe
 site	src/game/scenario_harness.cpp	1692	narrow_call	image_local	image	-	Scratch(i)	Key	case Arg::kScratch: a[i] = Key(Scratch(i)); break;
 site	src/game/scenario_harness.cpp	1693	narrow_call	object_ours	ours	never	g_cursor[0]	Key	case Arg::kScript: a[i] = Key(g_cursor[0]); break;
 site	src/game/scenario_harness.cpp	1694	narrow_call	image_local	image	-	EffectRecord(Next())	Key	case Arg::kEffect: a[i] = Key(EffectRecord(Next())); break;
-site	src/game/scenario_harness.h	168	low32	func_ours	code	-	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
-site	src/game/scenario_harness.h	174	uintptr	uintptr	word	-	std::uintptr_t	-	#define SH_AT(type, address) ::scenario_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
-site	src/game/scenario_harness.h	174	widen	cast_uptr	code	-	::bof3::CodeToCall(address)	type	#define SH_AT(type, address) ::scenario_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
-site	src/game/scenario_harness.h	180	uintptr	uintptr	word	-	std::uintptr_t	-	#define SH_WORD(type, word) ::scenario_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
-site	src/game/scenario_harness.h	180	widen	cast_uptr	code	-	::bof3::CodePlaceToCall(word)	type	#define SH_WORD(type, word) ::scenario_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
-site	src/game/scenario_harness.h	187	widen_use	SH_WORD	code	-	src/game/scenario_harness.h	-	inline Handler Phase(std::uint32_t address) { return SH_WORD(Handler, address); }
+site	src/game/scenario_harness.h	178	low32	func_ours	code	-	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
+site	src/game/scenario_harness.h	185	uintptr	uintptr	word	-	std::uintptr_t	-	#define SH_AT(type, address) ::scenario_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+site	src/game/scenario_harness.h	185	widen	cast_uptr	code	-	::bof3::CodeToCall(address)	type	#define SH_AT(type, address) ::scenario_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+site	src/game/scenario_harness.h	191	uintptr	uintptr	word	-	std::uintptr_t	-	#define SH_WORD(type, word) ::scenario_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+site	src/game/scenario_harness.h	191	widen	cast_uptr	code	-	::bof3::CodePlaceToCall(word)	type	#define SH_WORD(type, word) ::scenario_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+site	src/game/scenario_harness.h	198	widen_use	SH_WORD	code	-	src/game/scenario_harness.h	-	inline Handler Phase(std::uint32_t address) { return SH_WORD(Handler, address); }
 site	src/game/scenario_harness_ekh.cpp	51	uintptr	uintptr	word	-	std::uintptr_t	-	const void* InPlace(std::uint32_t address) { return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/scenario_harness_ekh.cpp	51	widen	cast_uptr	word	-	address	const void*	const void* InPlace(std::uint32_t address) { return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/scenario_harness_ekh.cpp	56	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(&::Effect_FindFree)	Key	return reinterpret_cast<std::uint32_t (__cdecl*)()>(const_cast<void*>(sh::StandIn(Key(reinterpret_cast<const void*>(&::Effect_FindFree)))))();

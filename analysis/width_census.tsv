@@ -761,11 +761,11 @@ site	src/game/area_harness.cpp	565	uintptr	-	live	std::uintptr_t	-	return g_slot
 site	src/game/area_harness.cpp	565	widen	param	live	key	const void*	return g_slots[i].answer == Answer::kThrough ? reinterpret_cast<const void*>(static_cast<std::uintptr_t>(key)) : StubOf(i);
 site	src/game/area_harness.cpp	615	narrow_call	object_ours	live	g_records	Key	{Key(g_records), sizeof g_records},
 site	src/game/area_harness.cpp	650	narrow_call	func_ours	live	StubFor(kept[t][i], group.shadow)	Key	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
-site	src/game/area_harness.h	100	low32	func_ours	live	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
-site	src/game/area_harness.h	106	uintptr	-	live	std::uintptr_t	-	#define AH_AT(type, address) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
-site	src/game/area_harness.h	106	widen	code_place	live	::bof3::CodeToCall(address)	type	#define AH_AT(type, address) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
-site	src/game/area_harness.h	112	uintptr	-	live	std::uintptr_t	-	#define AH_WORD(type, word) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
-site	src/game/area_harness.h	112	widen	code_place	live	::bof3::CodePlaceToCall(word)	type	#define AH_WORD(type, word) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+site	src/game/area_harness.h	110	low32	func_ours	live	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
+site	src/game/area_harness.h	117	uintptr	-	live	std::uintptr_t	-	#define AH_AT(type, address) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+site	src/game/area_harness.h	117	widen	code_place	live	::bof3::CodeToCall(address)	type	#define AH_AT(type, address) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+site	src/game/area_harness.h	123	uintptr	-	live	std::uintptr_t	-	#define AH_WORD(type, word) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+site	src/game/area_harness.h	123	widen	code_place	live	::bof3::CodePlaceToCall(word)	type	#define AH_WORD(type, word) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
 site	src/game/battle/battle.cpp	46	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(address)))));
 site	src/game/battle/battle.cpp	46	widen	word_read	live	static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(address)))	unsigned char*	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(address)))));
 site	src/game/battle/battle_2.cpp	34	low32	image_local	live	p	Low32	battle_flow::SetLong(battle_flow::At(address), static_cast<std::int32_t>(Low32(p)));
@@ -1901,11 +1901,11 @@ site	src/game/boss_harness.cpp	1413	narrow_call	func_ours	live	fn	Key	move_scrip
 site	src/game/boss_harness.cpp	1414	narrow_call	func_ours	live	fn	Key	g_via_fn = Key(fn);
 site	src/game/boss_harness.cpp	1416	uintptr	-	live	std::uintptr_t	-	answer = CallTen(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(c.via.dispatcher)), a);
 site	src/game/boss_harness.cpp	1416	widen	param	live	c.via.dispatcher	const void*	answer = CallTen(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(c.via.dispatcher)), a);
-site	src/game/boss_harness.h	196	low32	func_ours	live	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
-site	src/game/boss_harness.h	202	uintptr	-	live	std::uintptr_t	-	#define BH_AT(type, address) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
-site	src/game/boss_harness.h	202	widen	code_place	live	::bof3::CodeToCall(address)	type	#define BH_AT(type, address) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
-site	src/game/boss_harness.h	208	uintptr	-	live	std::uintptr_t	-	#define BH_WORD(type, word) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
-site	src/game/boss_harness.h	208	widen	code_place	live	::bof3::CodePlaceToCall(word)	type	#define BH_WORD(type, word) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+site	src/game/boss_harness.h	206	low32	func_ours	live	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
+site	src/game/boss_harness.h	213	uintptr	-	live	std::uintptr_t	-	#define BH_AT(type, address) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+site	src/game/boss_harness.h	213	widen	code_place	live	::bof3::CodeToCall(address)	type	#define BH_AT(type, address) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+site	src/game/boss_harness.h	219	uintptr	-	live	std::uintptr_t	-	#define BH_WORD(type, word) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+site	src/game/boss_harness.h	219	widen	code_place	live	::bof3::CodePlaceToCall(word)	type	#define BH_WORD(type, word) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
 site	src/game/boss_harness_eh.cpp	133	low32	image	live	RouteTo(aim)	Low32	const U to = Low32(RouteTo(aim));
 site	src/game/community/commu.cpp	112	low32	image_local	live	window	Low32	Low32(window));
 site	src/game/community/commu.cpp	700	narrow	object_ours	live	&rest_4e::g_faerie_name_end	-	bof3::PatchBytes(" ", static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&rest_4e::g_faerie_name_end)), &was, &is, 1);
@@ -6255,11 +6255,11 @@ site	src/game/magic_harness.cpp	533	uintptr	-	live	std::uintptr_t	-	return g_slo
 site	src/game/magic_harness.cpp	533	widen	param	live	key	const void*	return g_slots[i].answer == Answer::kThrough ? reinterpret_cast<const void*>(static_cast<std::uintptr_t>(key)) : StubOf(i);
 site	src/game/magic_harness.cpp	578	narrow_call	object_ours	live	g_records	Key	{Key(g_records), sizeof g_records},
 site	src/game/magic_harness.cpp	626	narrow_call	func_ours	live	StubFor(kept[t][i], group.shadow)	Key	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
-site	src/game/magic_harness.h	72	low32	func_ours	live	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
-site	src/game/magic_harness.h	78	uintptr	-	live	std::uintptr_t	-	#define MH_AT(type, address) ::magic_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
-site	src/game/magic_harness.h	78	widen	code_place	live	::bof3::CodeToCall(address)	type	#define MH_AT(type, address) ::magic_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
-site	src/game/magic_harness.h	84	uintptr	-	live	std::uintptr_t	-	#define MH_WORD(type, word) ::magic_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
-site	src/game/magic_harness.h	84	widen	code_place	live	::bof3::CodePlaceToCall(word)	type	#define MH_WORD(type, word) ::magic_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+site	src/game/magic_harness.h	82	low32	func_ours	live	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
+site	src/game/magic_harness.h	89	uintptr	-	live	std::uintptr_t	-	#define MH_AT(type, address) ::magic_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+site	src/game/magic_harness.h	89	widen	code_place	live	::bof3::CodeToCall(address)	type	#define MH_AT(type, address) ::magic_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+site	src/game/magic_harness.h	95	uintptr	-	live	std::uintptr_t	-	#define MH_WORD(type, word) ::magic_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+site	src/game/magic_harness.h	95	widen	code_place	live	::bof3::CodePlaceToCall(word)	type	#define MH_WORD(type, word) ::magic_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
 site	src/game/map_field_objects_callees.h	86	low32	helper_def	live	p	Low32	inline U Of(const volatile void* p) { return Low32(p); }
 site	src/game/map_field_objects_callees.h	87	narrow_call	image	live	MapCell_UprightCounts	Of	inline U UprightCountsAt() { return Of(MapCell_UprightCounts); }
 site	src/game/map_field_objects_callees.h	88	narrow_call	image	live	MapCell_UprightOffsetsX	Of	inline U UprightOffsetsXAt() { return Of(MapCell_UprightOffsetsX); }
@@ -7904,11 +7904,11 @@ site	src/game/scenario_harness.cpp	1691	narrow_call	image_local	live	SpriteRecor
 site	src/game/scenario_harness.cpp	1692	narrow_call	image_local	live	Scratch(i)	Key	case Arg::kScratch: a[i] = Key(Scratch(i)); break;
 site	src/game/scenario_harness.cpp	1693	narrow_call	object_ours	live	g_cursor[0]	Key	case Arg::kScript: a[i] = Key(g_cursor[0]); break;
 site	src/game/scenario_harness.cpp	1694	narrow_call	image_local	live	EffectRecord(Next())	Key	case Arg::kEffect: a[i] = Key(EffectRecord(Next())); break;
-site	src/game/scenario_harness.h	168	low32	func_ours	live	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
-site	src/game/scenario_harness.h	174	uintptr	-	live	std::uintptr_t	-	#define SH_AT(type, address) ::scenario_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
-site	src/game/scenario_harness.h	174	widen	code_place	live	::bof3::CodeToCall(address)	type	#define SH_AT(type, address) ::scenario_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
-site	src/game/scenario_harness.h	180	uintptr	-	live	std::uintptr_t	-	#define SH_WORD(type, word) ::scenario_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
-site	src/game/scenario_harness.h	180	widen	code_place	live	::bof3::CodePlaceToCall(word)	type	#define SH_WORD(type, word) ::scenario_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+site	src/game/scenario_harness.h	178	low32	func_ours	live	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
+site	src/game/scenario_harness.h	185	uintptr	-	live	std::uintptr_t	-	#define SH_AT(type, address) ::scenario_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+site	src/game/scenario_harness.h	185	widen	code_place	live	::bof3::CodeToCall(address)	type	#define SH_AT(type, address) ::scenario_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+site	src/game/scenario_harness.h	191	uintptr	-	live	std::uintptr_t	-	#define SH_WORD(type, word) ::scenario_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+site	src/game/scenario_harness.h	191	widen	code_place	live	::bof3::CodePlaceToCall(word)	type	#define SH_WORD(type, word) ::scenario_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
 site	src/game/scenario_harness_ekh.cpp	50	low32	helper_def	live	p	Low32	std::uint32_t Key(const void* p) { return Low32(p); }
 site	src/game/scenario_harness_ekh.cpp	51	uintptr	-	live	std::uintptr_t	-	const void* InPlace(std::uint32_t address) { return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/scenario_harness_ekh.cpp	51	widen	param	live	address	const void*	const void* InPlace(std::uint32_t address) { return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address)); }
