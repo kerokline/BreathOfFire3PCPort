@@ -16,6 +16,8 @@
 
 #include <cstdint>
 
+#include "common/image_base.h"  // Low32: the PatchBytes wrapper
+
 namespace bof3 {
 
 // Refuses to continue unless the main module is the exact BOF3.exe that
@@ -69,6 +71,27 @@ bool RetargetCall(const char* name, std::uint32_t site, std::uint32_t expected, 
 // check); outside it the write is the same in both hosts.
 bool PatchBytes(const char* name, std::uint32_t at, const std::uint8_t* expected,
                 const std::uint8_t* replacement, std::uint32_t count);
+
+// The same for a switch of ours - a byte of our module that our code reads,
+// given as its native address (docs/based-image-design.md 5.5): the 97 sites
+// that spell `PatchBytes(name, Low32(&g_switch), ...)` today drop the Low32
+// in stage B. On the 32-bit and narrow 64-bit builds an always-inline wrapper
+// over the word form, so each call is the call it is today
+// (tools/codegen_same.py). In the based build our module lies outside the
+// window, where Low32 is a Fatal, and the overload has its own body, with no
+// linked-span test (a switch of ours is never code), written in detour.cpp
+// by stage B's start-up units; until then nothing defines it, and the based
+// preset compiles and does not link.
+#if defined(BOF3X_BASED)
+bool PatchBytes(const char* name, const volatile void* ours, const std::uint8_t* expected,
+                const std::uint8_t* replacement, std::uint32_t count);
+#else
+[[gnu::always_inline]] inline bool PatchBytes(const char* name, const volatile void* ours,
+                                              const std::uint8_t* expected, const std::uint8_t* replacement,
+                                              std::uint32_t count) {
+    return PatchBytes(name, Low32(ours), expected, replacement, count);
+}
+#endif
 
 // BOF3X_OFF, the player's switch (docs/launcher-settings.md, "off="; the ini
 // key off= sends it): the names of PatchBytes and RetargetCall - the code

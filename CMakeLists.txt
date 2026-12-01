@@ -449,6 +449,19 @@ endif()
 # The Linux build (--preset linux-x86_64): one ELF from this list, by
 # tools/linux_probe/linux_tree.py's rule, and nothing below this line - no
 # DLL, no make_exe.py, no launcher yet (cmake/linux_target.cmake).
+# The based image (docs/based-image-design.md; docs/wide-image-stage-b.md,
+# call 3): -DBOF3X_BASED=ON compiles the ELF's objects with BOF3X_BASED, so
+# the helpers' based branches (common/image_base.h, common/code_word.h) and
+# their compile-time refusals - Wide of a function type, Low32 of a function
+# pointer (the owner, 2026-12-01, item 12a) - are checked from stage B's first
+# unit. Compile only until stage C: the window, the room of ours and the code
+# lookup are not written, so the preset linux-x86_64-based builds
+# bof3x_compile and the ELF is left out of `all`. Linux x86-64 alone for now
+# (the Windows based start-up is stage B's WB5c).
+option(BOF3X_BASED "Compile the based image's objects (no link until stage C; docs/based-image-design.md)" OFF)
+if(BOF3X_BASED AND (WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8))
+  message(FATAL_ERROR "BOF3X_BASED: the based build is 64-bit Linux alone in stage B (docs/wide-image-stage-b.md)")
+endif()
 if(NOT WIN32)
   include(cmake/linux_target.cmake)
   return()

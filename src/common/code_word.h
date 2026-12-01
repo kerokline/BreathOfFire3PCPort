@@ -1,0 +1,141 @@
+// Code words as places to call: CodeFn, CodeTarget, OwnCode, CodeSlot32
+// (docs/based-image-code-words.md 2.3; docs/based-image-design.md 3, 4).
+//
+// A code word is a 32-bit word of the game that names a function: a bound
+// VA's token (0x7C << 24 | VA, src/hook/bind.cpp), the trap Img(va) of an
+// unbound VA, an import slot's thunk, or one of our functions narrowed. The
+// game holds, copies, compares, hashes and saves the word by value; a call
+// through it goes through one of these helpers, so that the based build - in
+// which window + token is a closed range and no row of jumps is written - can
+// look the native function up instead (design 4). The value of every word is
+// the same on every build.
+//
+//   CodeFn(T, w)   a code word as a function pointer of type T, to call;
+//   CodeTarget(w)  a code word as void*, where a function is passed untyped
+//                  (a task entry for Task_Create, Task_Restart);
+//   OwnCode(f)     a function of ours as a code word, to store where the game
+//                  calls a word (design 6.1's ten live sites);
+//   CodeSlot32<T>  the 4-byte cell of a code table of the image (the 26
+//                  code-table members of GameData, written by
+//                  tools/gen_symbols.py in stage B's unit WB2).
+//
+// By build:
+//
+//   32-bit:        macros, the exact tokens of today's casts (CodeFn,
+//                  CodeTarget) and Low32 (OwnCode), so the machine code cannot
+//                  move (tools/codegen_same.py), as Low32's macro; CodeSlot32
+//                  is Slot32.
+//   narrow 64-bit: the same zero-extension through templates that check the
+//                  type; OwnCode is Low32's 4 GB check; CodeSlot32 is Slot32,
+//                  so no member of GameData changes type. The rows and thunks
+//                  a token names stay until stage D.
+//   based:         the lookup: CodeLookup, a table of 16-byte buckets over
+//                  Capcom's code range and the own page (code words design
+//                  2.2), a miss a Fatal naming the VA before the call;
+//                  OwnCode, the own page's token of the function. Both are out
+//                  of line, written with the generated table (stage B's WB2 /
+//                  WB4 and stage C); until then nothing defines them, and the
+//                  based preset (linux-x86_64-based) compiles and does not
+//                  link.
+//
+// Write them unqualified, as Low32 and Wide. T is a pointer type with no
+// comma outside parentheses (a macro argument: name it by an alias first);
+// w is evaluated once.
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <type_traits>
+
+#include "common/image_base.h"
+
+namespace bof3 {
+
+template <class T>
+struct Slot32;
+
+#if defined(BOF3X_BASED)
+// The native function a code word names: a bound VA's token through the
+// bucket table, an own-page token through the own table; any other word is a
+// Fatal naming the word, its VA and its [[func]] (code words design 2.2).
+void* CodeLookup(std::uint32_t word);
+// The own page's token of a function of ours: assigned on its first call,
+// found again on the next (code words design 2.3).
+std::uint32_t OwnToken(const void* function);
+#endif
+
+#if UINTPTR_MAX > 0xFFFFFFFFu
+template <class W>
+[[gnu::always_inline]] inline void* CodeTargetOf(W w) {
+    static_assert(std::is_integral_v<W> || std::is_enum_v<W>, "CodeTarget takes a code word, nothing else");
+#if defined(BOF3X_BASED)
+    return CodeLookup(static_cast<std::uint32_t>(w));
+#else
+    return reinterpret_cast<void*>(static_cast<std::uintptr_t>(w));
+#endif
+}
+template <class T, class W>
+[[gnu::always_inline]] inline T CodeFnOf(W w) {
+    static_assert(std::is_pointer_v<T> && std::is_function_v<std::remove_pointer_t<T>>,
+                  "CodeFn gives a function pointer type; a data word goes through Wide(T, w), an untyped code "
+                  "word through CodeTarget(w)");
+    static_assert(std::is_integral_v<W> || std::is_enum_v<W>, "CodeFn takes a code word, nothing else");
+#if defined(BOF3X_BASED)
+    return reinterpret_cast<T>(CodeLookup(static_cast<std::uint32_t>(w)));
+#else
+    return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+#endif
+}
+template <class F>
+[[gnu::always_inline]] inline std::uint32_t OwnCodeOf(F f, const char* file = __builtin_FILE(),
+                                                      unsigned line = __builtin_LINE(),
+                                                      const char* function = __builtin_FUNCTION()) {
+    static_assert(std::is_pointer_v<F> && std::is_function_v<std::remove_pointer_t<F>>,
+                  "OwnCode takes a function of ours (&f); an object goes through Low32");
+#if defined(BOF3X_BASED)
+    (void)file, (void)line, (void)function;
+    return OwnToken(reinterpret_cast<const void*>(f));
+#else
+    return Low32(f, file, line, function);
+#endif
+}
+#define CodeTarget(w) (::bof3::CodeTargetOf(w))
+#define CodeFn(T, w) (::bof3::CodeFnOf<T>(w))
+#define OwnCode(f) (::bof3::OwnCodeOf(f))
+#else
+#define CodeTarget(w) (reinterpret_cast<void*>(static_cast<std::uintptr_t>(w)))
+#define CodeFn(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
+#define OwnCode(f) Low32(f)
+#endif
+
+#if defined(BOF3X_BASED)
+// A code table's cell in the based build: the 4-byte token, read as the
+// native function by the lookup. A use reads as the pointer, as Slot32's
+// (`table[i]()`, `Handler h = table[i]`, `if (cell)`), through Native(). No
+// store of a native pointer: a function of ours becomes a word only as
+// OwnCode(&f), so a store is spelled `cell.v = OwnCode(&f)` and found by the
+// compiler where it is not.
+template <class T>
+struct CodeSlot32 {
+    std::uint32_t v;
+    [[gnu::always_inline]] inline T* Native() const {
+        return v ? reinterpret_cast<T*>(CodeLookup(v)) : nullptr;
+    }
+    [[gnu::always_inline]] inline operator T*() const { return Native(); }
+    template <class U>
+    [[gnu::always_inline]] inline explicit operator U*() const {
+        return reinterpret_cast<U*>(Native());
+    }
+    [[gnu::always_inline]] inline CodeSlot32& operator=(std::nullptr_t) {
+        v = 0;
+        return *this;
+    }
+};
+static_assert(sizeof(CodeSlot32<void>) == 4 && alignof(CodeSlot32<void>) == 4,
+              "CodeSlot32 is the 4-byte word of the image");
+#else
+template <class T>
+using CodeSlot32 = Slot32<T>;
+#endif
+
+}  // namespace bof3

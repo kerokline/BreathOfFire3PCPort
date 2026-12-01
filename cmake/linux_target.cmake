@@ -93,6 +93,13 @@ add_dependencies(bof3x bof3x_symbols bof3x_rebase)
 target_include_directories(bof3x PRIVATE src third_party "${_gen_dir}")
 target_compile_options(bof3x PRIVATE ${BOF3X_LINUX_COMPILE_OPTIONS})
 target_compile_definitions(bof3x PRIVATE ${BOF3X_SDLGPU_DEFINE})
+# The based image's objects, compiled and not linked (CMakeLists.txt,
+# BOF3X_BASED): `cmake --build --preset linux-x86_64-based` builds
+# bof3x_compile below; a plain build leaves the ELF out.
+if(BOF3X_BASED)
+  target_compile_definitions(bof3x PRIVATE BOF3X_BASED=1)
+  set_target_properties(bof3x PROPERTIES EXCLUDE_FROM_ALL ON)
+endif()
 set_target_properties(bof3x PROPERTIES POSITION_INDEPENDENT_CODE OFF)
 target_link_options(bof3x PRIVATE -no-pie ${_linux_base_flag})
 # Every undefined name at once, not ld.lld's first 20: the list is wave B's
