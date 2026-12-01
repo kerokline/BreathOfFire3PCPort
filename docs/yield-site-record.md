@@ -525,6 +525,28 @@ same worktree.
   Capcom's), `scena_sc15` (chapter 17's functions) and `rest_3g`.
 - **The 64-bit build** (`cmake --preset x86_64`): builds; no warning from a
   changed file but `scena_17.cpp`'s `W`.
+- **The state hash against `main`** (`hash.py`: ours against ours, the exe
+  host at 32 bits on the install `D:/bof3x-runs/orig6/home`, `--no-front`,
+  `BOF3X_SCALE=2`, `BOF3X_OPT=none`, `BOF3X_LAYERING=0`, the skip list; each
+  run started on a quiet machine with no compiler seen, the machine
+  hands-off; the branch's code at `6af70e0f`, `main` `133acb6a`), 16:39 to
+  17:34, `statehash.py diff`:
+
+  | Route | Ticks | `main` against this branch |
+  |---|--:|---|
+  | `combat` | 2,561 | **identical** (and `main` against a second run of `main`: identical) |
+  | `worldMapAndAreaTransition` | 2,113 | **identical** |
+  | `menu_screens` | 1,729 | **identical** |
+  | `cutsceneAndNue` | 7,425 | **identical** |
+  | `masterAndManillo` | 5,505 | **identical** |
+  | `shisuMinigame` | 4,583 | **identical** |
+  | `bridgeWalk` | 2,049 | **identical** |
+  | `bossAndFlash` | 5,505 | **identical** |
+
+  The eight routes of 3d, through modes 3, 4 and 5 and Y1's sites: no page
+  differs on any tick. (`masterAndManillo` showed a page of pointers to our
+  `g_lines` on the laptop's Linux build in Y1's measure; on this build it
+  does not.)
 - **The censuses**: `data_census.py --check` and `--strict`,
   `reloc_census.py --check`, `reloc_bare.py --check`, `width_census.py
   --check`, `tu_census.py --check --strict`, `exe_scan.py --accepted`,
@@ -532,12 +554,6 @@ same worktree.
 
 ### 8.6 Not checked
 
-- **The state hash against `main`.** Owed: the marks sit on every pass of
-  the field task and the switch has a new store, so the routes of 3d
-  (`combat`, `worldMapAndAreaTransition`, `menu_screens`, `cutsceneAndNue`,
-  `masterAndManillo`, `shisuMinigame`, `bridgeWalk`, `bossAndFlash`) want one
-  run of each build, ours against ours. `hash.py` is written and the two
-  launcher copies are built; it needs the machine hands-off and quiet.
 - **Site 28 taken.** `myriaFightAndEnding` reaches `Scena17_EndTask` by its
   header; its census and a forced portable take there were not run (a long
   route, the same hands-off window). Until then site 28 is "built, never
