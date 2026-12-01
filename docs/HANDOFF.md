@@ -36,11 +36,11 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      emulator can; x86-64 macOS can when not PIE). **The wide-image round's stage A is run, 2026-11-30, branch
      `wide-image/round`, not merged** ([`wide-image-round.md`](wide-image-round.md); groups WA1, WA3 merged into it,
      WA2 written on it). The window probe passes on ARM64 macOS and every other form in CI (`platform-probes.md` 6).
-     **Owed by the owner before stage B:** the three calls in [`based-image-design.md`](based-image-design.md) - item 7
-     (a quicksave's exact load holds only in the process that took it, under PIE), 12a (`Low32` of a function pointer a
-     compile error in the based build; recommended yes), 12b (a census rule failing a function-type cast that skips
-     `CodeFn`, in `width_census.py --check-based`, 29 s; recommended yes) - and the round branch's review and merge.
-     **Then stage B** (WB1 549 widenings in 236 files and WB4 495 in 340 run by directory in step; WB3 gains the
+     **The owner's three calls, 2026-12-01:** PIE accepted (a quicksave of a moment that is not portable loads exactly
+     only in the process that took it; across runs it loads by name or as its save), `Low32` of a function pointer a
+     compile error in the based build, and the census rule in `width_census.py --check-based`. **First, the audit of
+     the places a quicksave is not portable** (owner's ask; branch `wide-image/yield-audit`,
+     `quicksave-portable-audit.md`). Then the round branch's review and merge. **Then stage B** (WB1 549 widenings in 236 files and WB4 495 in 340 run by directory in step; WB3 gains the
      `PatchBytes` overload's 97 sites and `span_words.h:183`'s `OurImage`; WB5 needs a Windows placed-stack switch and a
      Windows window probe before stage C step 5: the desktop's). **After the round, the x87 rewrite** (IDEAS I75 step
      1). Owed by a person: the probe's app on a phone, the probe on the Pi (`platform-probes.md` 5).

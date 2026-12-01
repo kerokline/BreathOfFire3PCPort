@@ -17,8 +17,8 @@ and ARM64, and the Android emulator at 4 KB and 16 KB pages ([`platform-probes.m
 (`width_census.py --based`, `--check-based`, not yet in CI) reads every crossing by hand: 343 verdicts, 4 left to the
 design ([`based-image-census.md`](based-image-census.md)); the code words keep their values and are looked up
 ([`based-image-code-words.md`](based-image-code-words.md)); the window's layout and the twelve open items are decided
-or put to the owner ([`based-image-design.md`](based-image-design.md), PROPOSED). **Open:** the owner's three calls
-(the design's item 7 and items 12a, 12b); stage B waits for stage A's merge.
+or put to the owner ([`based-image-design.md`](based-image-design.md), PROPOSED). **The owner's three calls, 2026-12-01:** PIE accepted, items
+12a and 12b yes. **Open:** the audit of the places a quicksave is not portable; stage B waits for stage A's merge.
 
 **A second render backend, begun 2026-11-28 (branch `feat/renderer-sdl-gpu`, not merged; IDEAS I63).** The owner's
 word to start towards a renderer that does not hang on one system's API. `render_sdlgpu.cpp` runs the frame the game

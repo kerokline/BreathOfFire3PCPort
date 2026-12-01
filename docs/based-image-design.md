@@ -433,7 +433,7 @@ as the narrow one, but for one:
   Across the narrow and based builds their words differ (`0x10xxxxxx`
   against an own-page token), so the `rdata_fnv` line differs: expected,
   logged, not a refusal. Stage C step 3 must not read it as a fault.
-- **A consequence of PIE, for the owner to confirm.** The based ELF's code
+- **A consequence of PIE, accepted by the owner on 2026-12-01** (the audit of the places a quicksave is not portable comes first: `quicksave-portable-audit.md`). The based ELF's code
   moves at every run, so `dll_base` differs between two runs and a
   quicksave loads **exactly** only in the process that took it; across runs
   it loads by name (format 2's portable path, `snapshot.cpp:1296-1310`).
@@ -548,13 +548,13 @@ the census's own `--check-based`, which stage D wires into CI.
 | 4 | the 23 two-step narrowings | 7 change, 16 left (9.2) | decided |
 | 5 | the eight non-address widenings | `BOF3_NOT_ADDRESS(...)`, an identity macro the census reads (9.3) | decided |
 | 6 | DirectInput objects | a handle table, `index + 1` (5.4) | decided |
-| 7 | the quicksave's module line; `.rdata` | `dll_base` the page number; `.rdata` not in the span, nothing rebound (7) | decided; the PIE consequence is for the owner to confirm |
+| 7 | the quicksave's module line; `.rdata` | `dll_base` the page number; `.rdata` not in the span, nothing rebound (7) | decided; **the owner, 2026-12-01: PIE accepted**, after an audit of the places a quicksave is not portable (`quicksave-portable-audit.md`) |
 | 8 | `LowAlloc` on Windows | `Crt_calloc`, the arena always on in the based build (5.3) | decided |
 | 9 | the function-type widenings | split by the census's `side`: 495 code rows to WB4; `Wide` refuses a function type (9.1) | decided |
 | 10 | 16 KB pages | the header page closed; `Mode()` a constant (2.5) | decided |
 | 11 | the crash reporter | subtract the base, name the word, the token, the own entry (8) | decided |
-| 12a | `Low32` of a function pointer a compile error in the based build | **recommended: yes.** It finds every site at build time; a missed one otherwise stops only on the path that runs it. Cost: a helper for the 7 message sites (WA3 shape 9) and `OwnCode` or a native key for the 25 harness keys, which are hosted-only | **the owner** |
-| 12b | a census rule failing a function-type cast that skips `CodeFn` | **recommended: yes, in `width_census.py --check-based`** (9.4): no added CI time; `fnptr_census.py` only learns to follow `CodeFn` | **the owner** |
+| 12a | `Low32` of a function pointer a compile error in the based build | **recommended: yes.** It finds every site at build time; a missed one otherwise stops only on the path that runs it. Cost: a helper for the 7 message sites (WA3 shape 9) and `OwnCode` or a native key for the 25 harness keys, which are hosted-only | **the owner, 2026-12-01: yes** |
+| 12b | a census rule failing a function-type cast that skips `CodeFn` | **recommended: yes, in `width_census.py --check-based`** (9.4): no added CI time; `fnptr_census.py` only learns to follow `CodeFn` | **the owner, 2026-12-01: yes** |
 
 ## 11. For stage B: sizes and order
 
