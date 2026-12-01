@@ -4,7 +4,9 @@
 second first-step probe of IDEAS I73 (macOS) and I75 (Android), run on GitHub's
 hosted runners. No machine of the project's own ran any of it, no phone and no
 real Mac's screen is in it, and no game code ran: the probe holds layout
-constants only. What it does not answer is section 5.
+constants only. What it does not answer is section 5. Section 6 (the same day, later, group WA3 of the
+wide-image round): the window probe for the based image, run on Linux only so
+far.
 
 ## 1. The question
 
@@ -155,3 +157,28 @@ based image for Android all the same ([`wide-image-round.md`](wide-image-round.m
 - **How long Rosetta lasts.** Apple's own statements, not read here.
 - The tree compiled for either system (the other first-step probe of both
   ideas), and everything else in I73 and I75.
+
+## 6. The window probe (the based image)
+
+`tools/platform_probe/window_probe.cpp` asks the based image's question
+([`wide-image-round.md`](wide-image-round.md), road (B);
+[`based-image-code-words.md`](based-image-code-words.md) 7): can the process
+reserve one 4 GB window anywhere, and hold inside it, at `base + word`, the
+ranges that the narrow build holds below 4 GB? The ranges are the image at
+word `0x400000` (`.stub` left no access), `.pool`'s 24-bit links, the stack
+at `0x60000` with the stack pointer set to `base + word`, and the arena at
+`0x80000000`. Code words are called through a lookup and need no memory in
+the window. Every unmapped word must fault. It needs no special link and
+holds no game data.
+
+**Linux, x86-64 (this laptop, 2026-11-30; PIE and `-no-pie`, three runs):
+every counted line passes.** The window landed at the first hint,
+`0x200000000000`, on a 4 GB boundary. Each of the 9 unmapped words faulted
+with the signal naming that word, and the system's map inside the window
+was the 9 ranges asked for.
+
+Not run yet: macOS (ARM64, the case that matters, and x86-64), Android
+(the shell and the app), and ARM64 Linux. The `Probes` workflow runs all
+of them (`mac_run.sh`'s `window_<arch>.txt`, the Android job's
+`window_shell.txt` and `window-` log lines, and a new `linux` job on
+`ubuntu-24.04` and `ubuntu-24.04-arm`) when the branch is pushed.
