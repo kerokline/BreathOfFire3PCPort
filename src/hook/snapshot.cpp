@@ -740,6 +740,27 @@ bool NameWord(const WordPlace& wp, U off, U w, U* kind, U* stored, U* np) {
             return true;
         }
     }
+    // A slot of Capcom's holding text of ours, by where it is, before the
+    // folds - the hash's order (statehash.cpp HashNormalised: the slots named,
+    // then the folds; docs/state-by-name-format.md 3). Our module lies above
+    // 16 MB, so a pointer of ours is never folded whole, but its low 24 bits
+    // may lie in a moved image's extent (the self-test's kTextA at 0x10C14A85
+    // in the build of 2026-11-27, under the image at 0xA00000), where Fold24
+    // would take it for an ordering-table link: the slot written as a link,
+    // kept as the take's at a portable load, and a cursor into its text placed
+    // from the folded number at an exact one (the moved-base self-test,
+    // 2026-12-01). At 0x400000 nothing is folded, so the order changes
+    // nothing there.
+    if (span_words::IsSlot(off)) {
+        if (const span_words::Section* s = span_words::g_ours.Named(w)) {
+            if (s->content) {
+                *kind = kWordText;
+                *stored = w;
+                return true;
+            }
+            if (!*np) *np = kNpSlotCode;
+        }
+    }
     if (wp.image_base != span_words::kExeLo) {
         const U folds[1] = {wp.image_base};
         U c;
@@ -752,16 +773,6 @@ bool NameWord(const WordPlace& wp, U off, U w, U* kind, U* stored, U* np) {
             *kind = kWordFold24;
             *stored = c;
             return true;
-        }
-    }
-    if (span_words::IsSlot(off)) {
-        if (const span_words::Section* s = span_words::g_ours.Named(w)) {
-            if (s->content) {
-                *kind = kWordText;
-                *stored = w;
-                return true;
-            }
-            if (!*np) *np = kNpSlotCode;
         }
     }
     return false;
@@ -2374,17 +2385,34 @@ void SelfTestFormat2() {
             OnOwnStack([&] { c = Take(reg, span, top, &FakeSaveHalf); });
             Stamp(c, build);
             const HeaderExt cx = ExtOf(c);
-            U copies = 0, raw_named = 0;
+            // The number's own kind: none at 0x400000. Under a moved image a
+            // number whose low 24 bits lie in its extent reads as a link into
+            // it (Fold24; the hash's limit, statehash.cpp: a number and a
+            // moved link that read alike are not told apart), written as at
+            // 0x400000 and put back as the same number at the same base, the
+            // only base a load takes (docs/state-by-name-format.md 3) - as
+            // kTextA + 3 is in a build whose kTextA has such low bits. Named
+            // by the fold or by nothing, never as a copy of the text.
+            U fold_kind = 0, folded = 0;
+            if (ImageBase() != span_words::kExeLo) {
+                const U folds[1] = {ImageBase()};
+                if (span_words::Fold(folds, 1, text_a + 3, &folded)) fold_kind = kWordFold;
+                else if (span_words::Fold24(folds, 1, text_a + 3, &folded)) fold_kind = kWordFold24;
+            }
+            U copies = 0, raw_named = 0, fold_named = 0;
             const unsigned char* image = c.data() + kSaveHalf + sizeof(Header) + sizeof(HeaderExt);
             for (U i = 0; i < cx.words; ++i) {
                 const U e = U32(c.data() + WordsAt(c) + std::size_t{i} * sizeof(U));
                 const U at = span_words::kDataLo + (e >> 3) * 4;
                 if ((e & 7) == kWordTextCopy && at == cursor && U32(image + (e >> 3) * 4) == (3u << 24 | (line - span_words::kDataLo)))
                     ++copies;
-                if (at == copy) ++raw_named;
+                if (at != copy) continue;
+                if (fold_kind && (e & 7) == fold_kind && U32(image + (e >> 3) * 4) == folded) ++fold_named;
+                else ++raw_named;
             }
-            Check(cx.portable == 1 && copies == 1 && raw_named == 0,
-                  "the cursor is written as its line and how far in, the number is written raw, and the take stays portable");
+            Check(cx.portable == 1 && copies == 1 && raw_named == 0 && fold_named == (fold_kind ? 1u : 0u),
+                  "the cursor is written as its line and how far in, the number is written raw (or by the fold, its low bits "
+                  "in a moved image's extent), and the take stays portable");
             set_word(line, text_b);
             set_word(cursor, 0x5A5A5A5A);
             set_word(copy, 0x5A5A5A5A);
@@ -2595,6 +2623,25 @@ void SelfTestFormat2() {
         Check(NameWord(wp, plain, 0x0BA01234, &kind, &stored, &np) && kind == kWordFold24 && stored == 0x0B401234,
               "a link into the moved image keeps its top byte, its low 24 bits as at 0x400000");
         Check(PlaceWord(wp, kWordFold24, stored, 0, false, &w, why) && w == 0x0BA01234, "and is placed back so");
+        {
+            // A slot holding text of ours under an image whose extent holds
+            // the text's low 24 bits, at any base this process runs at: the
+            // slot by where it is, before the fold; the same value at a word
+            // no rule places is the fold's.
+            const U text = Va(kTextA);
+            wp.image_base = (text & 0xFF0000u) == span_words::kExeLo ? span_words::kExeLo - 0x10000 : text & 0xFF0000u;
+            U first_slot = 0;
+            while (!span_words::IsSlot(first_slot)) first_slot += 4;
+            U folded = 0;
+            const U folds[1] = {wp.image_base};
+            const bool links = !span_words::Fold(folds, 1, text, &folded) && span_words::Fold24(folds, 1, text, &folded);
+            np = 0;
+            Check(links && NameWord(wp, first_slot, text, &kind, &stored, &np) && kind == kWordText && stored == text && np == 0 &&
+                      NameWord(wp, plain, text, &kind, &stored, &np) && kind == kWordFold24 && stored == folded,
+                  "a slot holding text of ours is named as one before the fold takes its low bits for a link into a moved "
+                  "image; a word no rule places with that value is the fold's");
+            np = 0;
+        }
         wp.image_base = span_words::kExeLo;
         Check(!NameWord(wp, plain, span_words::kExeLo + 0x1234, &kind, &stored, &np), "at 0x400000 nothing is folded");
         Check(PlaceWord(wp, kWordText, Va(kTextA), Va(kTextB), true, &w, why) && w == Va(kTextB) &&
