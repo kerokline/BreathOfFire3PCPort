@@ -242,8 +242,11 @@ U32 = r'(?:std::uint32_t|uint32_t|U|unsigned|unsigned\s+int|unsigned\s+long|DWOR
 UPTR = r'(?:std::uintptr_t|uintptr_t|std::size_t|size_t|ULONG_PTR|DWORD_PTR)'
 NARROW = re.compile(r'static_cast<\s*' + U32 + r'\s*>\s*\(\s*reinterpret_cast<\s*' + UPTR + r'\s*>\s*\(')
 RC_INT = re.compile(r'reinterpret_cast<\s*(?:std::uint32_t|uint32_t|U|unsigned|unsigned\s+long|DWORD|std::int32_t|int)\s*>\s*\(')
-WIDEN = re.compile(r'reinterpret_cast<\s*([^;{}()]*?)\s*>\s*\(\s*static_cast<\s*' + UPTR + r'\s*>\s*\(')
-WIDEN_IMG = re.compile(r'reinterpret_cast<\s*([^;{}()]*?)\s*>\s*\(\s*(?=(?:::)?bof3::(?:Img|Code|CodeToCall|CodePlace|CodePlaceToCall)\s*\()')
+# the target type may spell a function pointer inline, `void (__cdecl*)(int)`: a `(conv*)(params)`
+# declarator and nothing else in parentheses (42 live widenings, all code-side, were unseen before W0-t)
+CAST_T = r'((?:[^;{}()]|\(\s*(?:__\w+\s*|WINAPI\s*|CALLBACK\s*)?\*\s*\)\s*\([^;{}()]*\))*?)'
+WIDEN = re.compile(r'reinterpret_cast<\s*' + CAST_T + r'\s*>\s*\(\s*static_cast<\s*' + UPTR + r'\s*>\s*\(')
+WIDEN_IMG = re.compile(r'reinterpret_cast<\s*' + CAST_T + r'\s*>\s*\(\s*(?=(?:::)?bof3::(?:Img|Code|CodeToCall|CodePlace|CodePlaceToCall)\s*\()')
 HELPER_DEF = re.compile(r'(?:^|[;}\n])[ \t]*(?:(?:static|inline|constexpr)\s+)*(?:std::u?int32_t|U|unsigned|unsigned\s+long)\s+'
                         r'(\w+)\s*\(\s*(?:const\s+)?(?:volatile\s+)?(?:const\s+)?(?:void|unsigned\s+char|char)\s*\*\s*(\w+)\s*\)\s*\{'
                         r'\s*return\s+(?:static_cast<std::int32_t>\()?static_cast<\s*' + U32 + r'\s*>\s*\(\s*reinterpret_cast<\s*' + UPTR)
