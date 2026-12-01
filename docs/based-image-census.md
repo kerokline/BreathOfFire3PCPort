@@ -115,13 +115,15 @@ has none.
 | Verdict | Rows | Meaning |
 |---|---|---|
 | move | 87 | the object moves into the window: allocated there at start |
-| handle | 21 | the word becomes an index or a value, never `base + word` |
-| never | 207 | the word never reaches the game |
+| handle | 22 | the word becomes an index or a value, never `base + word` |
+| never | 206 | the word never reaches the game |
 | heap | 14 | resolved: a block of the game heap |
 | image | 7 | resolved: the image after all (a census misreading) |
 | open | 4 | WA2 decides |
 | door | 2 | a helper's body (`Low32` itself, `Slot32::operator=`) |
 | code | 1 | a code word the census read as unread (wav_dump.cpp:568) |
+
+The counts are the TSV's column (`awk -F'\t' '{print $(NF-1)}'`, 2026-12-01). A first draft of this table said 21 and 207, and 77 shadow-only rows; the TSV is the record.
 
 Of section 1's own sets: the 70 objects of ours are 7 move, 60 never, 3
 image. The 7 system objects are 7 never. The 2 run-time ones are the heap.
@@ -167,7 +169,7 @@ from the window, or the window maps our data there. That is WA2's choice.
   `PatchBytes`' address argument, widened again at once
   (detour.cpp:262-263). No one keeps it. Under (B) `Low32` would stop on
   each. WB3 gives `PatchBytes` an overload on a native address.
-- **77 shadow-only rows**: the four harnesses, `frame_callees`, `field_frame`,
+- **76 shadow-only rows**: the four harnesses, `frame_callees`, `field_frame`,
   `draw_pass`'s stubs, `sound_sp`'s and the shadow sound self-tests, the
   `Id()` keys of three shadow logs. `BOF3X_SHADOW` is a Fatal in bof3x.exe
   (exe_host.cpp:90), and on x86-64 `WantsShadow` is a constant false
