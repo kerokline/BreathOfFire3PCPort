@@ -491,5 +491,65 @@ are to statics of ours outside the span (`g_frames`, `Task_FrameDepth`,
 `g_entries`). The one instruction added to Capcom's `Task_Restart` writes a
 byte of ours.
 
-MEASURED_PLACEHOLDER
+### 8.5 Measured (2026-12-01, the desktop)
+
+The outputs are outside the tree, in `D:of3x-runs\y2a` (`gates\`, the
+scripts `y2a.sh`, `prep_base.sh`, `hash.py`; launcher copies `L`, `L64`,
+`Lbase`). The branch at `6af70e0f`, against `main` `133acb6a` built in the
+same worktree.
+
+- **The i686 build**: clean; its two warnings are `main`'s (`ui_imgui.cpp`,
+  and `scena_17.cpp`'s unused `W`).
+- **`codegen_same.py`** against `main`'s objects: 1,134 objects compared,
+  code and data; **1,129 equal, 5 differ** - `task.cpp`, `transition.cpp`,
+  `scena_17.cpp`, `snapshot.cpp`, `task_census.cpp`, the five changed. The
+  other includers of `task_yield.h` (`title.cpp`, `sound.cpp`) are equal.
+  (The base directory needs the build's `CMakeCache.txt` beside its
+  `CMakeFiles`: without it the tool does not fold the source root in
+  `__FILE__` strings and reports 1,131 objects differing in data.)
+- **The exe host's self-test** (`BOF3X_EXEFILE=1 BOF3X_SELFTEST_ONLY=1`, an
+  ini-less launcher copy), 32-bit and 64-bit: exit 0, no Fatal, `snapshot:
+  self-test passed` - with the new cases: a task at a frame list is portable
+  and its list is in the TASKS record; a list with a frame this build does
+  not list, and a list of another size, are refused "another build (a task
+  at an unknown place)" with the save offered; `FramesSelfTest` (a path
+  packs to the bytes it should and checks; six kinds of marks that are no
+  path do not pack and write nothing; a list of exactly 16 bytes packs, one
+  past does not; ten spoiled lists are each refused; the walk runs each rest
+  once, innermost first, with its locals and the frames outside it marked,
+  and ends with no mark standing).
+- **The hosted shadow suite** (`BOF3X_SHADOW=*`, 32-bit): 922 summary lines,
+  **0 with a mismatch**, no Fatal. Among them `task_sched` (20,000 rounds,
+  11,340 restarts through `Task_Restart` with the store in it: the records,
+  the scheduler's words, the four stacks and every entry's registers equal to
+  Capcom's), `scena_sc15` (chapter 17's functions) and `rest_3g`.
+- **The 64-bit build** (`cmake --preset x86_64`): builds; no warning from a
+  changed file but `scena_17.cpp`'s `W`.
+- **The censuses**: `data_census.py --check` and `--strict`,
+  `reloc_census.py --check`, `reloc_bare.py --check`, `width_census.py
+  --check`, `tu_census.py --check --strict`, `exe_scan.py --accepted`,
+  `yield_audit.py --check`: all ok.
+
+### 8.6 Not checked
+
+- **The state hash against `main`.** Owed: the marks sit on every pass of
+  the field task and the switch has a new store, so the routes of 3d
+  (`combat`, `worldMapAndAreaTransition`, `menu_screens`, `cutsceneAndNue`,
+  `masterAndManillo`, `shisuMinigame`, `bridgeWalk`, `bossAndFlash`) want one
+  run of each build, ours against ours. `hash.py` is written and the two
+  launcher copies are built; it needs the machine hands-off and quiet.
+- **Site 28 taken.** `myriaFightAndEnding` reaches `Scena17_EndTask` by its
+  header; its census and a forced portable take there were not run (a long
+  route, the same hands-off window). Until then site 28 is "built, never
+  taken": its resume entry is site 1's text with chapter 17's table.
+- **No take at site 27 exists**: no frame row. The walker is proved by its
+  self-test on a table of its own, not by a load.
+- **The Linux build** (the x86-64 switch header's `leaq` under ELF) and
+  `linux-build.sh tree` / `census`: CI's and the laptop's.
+- **The moved base** (`BOF3X_IMAGEBASE=0xA00000`): not run.
+- `tools/quicksave_census.py --build build check` fails on `main` with
+  statics that have no rule; this unit adds seven (`Task_FrameDepth`,
+  `g_frames` and the self-test's five in `task.cpp`), all outside the span
+  and in no file by design.
+- `tools/task_census.py`'s frame check has run on no file with a list in it.
 
