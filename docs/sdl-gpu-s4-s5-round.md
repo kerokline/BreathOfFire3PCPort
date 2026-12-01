@@ -7,7 +7,7 @@ are built on the owner's word of the same day, with the ledger entry
 as proposed, and the owner kept them (section 6, answered the same day).
 The build is in the owner's play folder for a look before S4 is closed. Of S4, 4C (the comparison
 on the release's builds) is run on Windows (2a: the shots and the state
-hash through the key, equal to S3's) and on Linux (2c, the laptop); most of 4M is not run. S5 is staged and not
+hash through the key, equal to S3's) and on Linux (2c, the laptop); **what PR 306 listed as not verified is run on the desktop, 2026-12-01 (2d)**; some of 4M is still not run. S5 is staged and not
 launched.** Staged at `main` `3cfbe61d`. Asked by the owner the same day, after PR 302 merged stages S1 to S3
 ([`sdl-gpu-round.md`](sdl-gpu-round.md)): a round doc for S4 (the player's
 setting) and S5 (the systems that need this backend). Section 1 is read from
@@ -356,7 +356,7 @@ own item if the owner wants one.
 taken without the skip list and differ on the pages that hold the window's
 handle at tick 0, under every pair; they say nothing.
 
-**Not done:** of 4C, the 64-bit state hash, the in-between picture, a
+**Not done** (most of it run since: 2d)**:** of 4C, the 64-bit state hash, the in-between picture, a
 quicksave across entries (Linux through the key is the laptop's, 2c); 4M's items 1 and
 3 to 6;
 the hosted suite, the exe-host run and the moved-base run on this branch;
@@ -466,6 +466,114 @@ entries through the key; `set api=` in the page's script; the launcher's
 host tests (`config_tests`: CI's); the slow checks (CI's). **Owed, as
 before: the owner's eye** on the box and on a window under each entry on
 the laptop's own desktop.
+
+### 2d. What PR 306 listed as not verified, run on the desktop (2026-12-01)
+
+`main` `b8938ea7` (PR 306's merge; its tree is `0fa545d7`'s), both widths
+built again, so the 64-bit build has the present-mode change too. Scratch
+`D:\bof3x-runs\s4b` (`chain.py`, `chain.log`, `cmp.txt`, `vm.tsv`,
+`gates.sh`, `gates/`, `qs/`). The chain is 2a's method: every run through
+the launcher from an ini with `api=<word>` and `display=windowed`, no render
+variable set by hand; a run counts when the log names the API asked for,
+it ended with code 0 and no compiler ran beside it. The owner was away.
+**127 game runs, none set aside.** Each of the 54 runs outside the quicksave
+matrix that asked for Direct3D 12 or Vulkan logs `present mode mailbox`.
+The references are 2a's runs of 2026-11-30 (`D:\bof3x-runs\s4`).
+
+**The pictures after the present-mode change:**
+
+| What | Direct3D 11 | Direct3D 12 | Vulkan |
+|---|---|---|---|
+| The five `_ab` recipes, 32-bit, against 2a's shots of that API | 222 of 222 byte-equal | 222 of 222 | 222 of 222 |
+| The same, the 64-bit build against 2a's 64-bit shots | 222 of 222 | 222 of 222 | 222 of 222 |
+| The look, `combat_ab` | 40 of 43; at most 4 pixels, one step (Direct3D 11's own grain between runs, as 2a has it) | 43 of 43 | 43 of 43 |
+| The look with no roll | 42 of 43; 1 pixel, one step | 43 of 43 | 43 of 43 |
+| The wide ratios 1, 2, 3, `textureglitch_ab` | 36 of 36, each ratio | 36 of 36, each ratio | 36 of 36, each ratio |
+| The opening movie's frames | none written (GDI's, as 2a) | 108 of 108 | 107 of 107 |
+
+So the present mode changed no frame the game draws, at either width.
+
+**The in-between picture** (4C's item; DIV-0230): `textureglitch_ab`,
+32-bit, `BOF3X_INTERP=1`, `BOF3X_FRAME_MS=100` so that no pass is late,
+`BOF3X_INTERP_DUMP` with `BOF3X_INTERP_DUMP_EVERY=20`: 399 pictures a run,
+218 frames and 181 in-betweens. Direct3D 11 twice, then each of the others.
+
+| Compared | Result |
+|---|---|
+| Direct3D 11 against Direct3D 11 | 399 of 399 byte-equal |
+| Direct3D 12 against Vulkan | 399 of 399 byte-equal |
+| Direct3D 12 (and Vulkan) against Direct3D 11 | 28 of 399; at most 401 pixels in a picture; no pixel over one step: 2a's grain of the plain frames, and no more in an in-between |
+| The recipe's 36 shots with the in-between on, against the plain run's, each API | 36 of 36 |
+
+**The state hash, 64-bit** (the ten routes, 2a's settings, `L64`):
+Direct3D 11, Direct3D 12 and Vulkan once each. **Identical on every tick of
+every route, each pair**, and each 64-bit Direct3D 11 run is identical to
+2a's 32-bit Direct3D 11 run of the route. Ticks: `field_menu` 1,409,
+`menu_screens` 1,729, `combat` 2,561, `shop` 3,137, `dragonTransform` 4,289,
+`cutsceneAndNue` 7,361, `whelpBoss` 13,121 (13,185 between the two Direct3D
+runs), `worldMapAndAreaTransition` 2,113, `caughFish` 3,841,
+`masterAndManillo` 5,505: 45,066. A second Direct3D 11 run was to be made
+only on a difference; none was needed.
+
+**A quicksave across the entries** (4M item 5; `quicksave_check.py matrix`,
+32-bit, three launcher copies that differ in the ini's `api=` word alone,
+the takes `c901`, `s1111`, `s2638`, `w681`, `bf3000` of
+`state_by_name_takes.txt`; each entry takes, the other two load in a second
+process): 30 loads.
+
+- **The key is not among the settings a quicksave compares**: the settings'
+  FNV-1a is `114FA51B` in every file, whichever entry wrote it.
+- **Every load is answered `EXACT`.** 24 of the 30 then play equal to the
+  live run tick for tick, 444 to 448 ticks.
+- The six loads of `s2638` differ from k = 211 on 11 pages, the same in all
+  six pairs. That take is [`state-by-name-proof.md`](state-by-name-proof.md)
+  4's timing class (the shop's jingle, k = 210 to 227 there with one API);
+  it was a poor choice of take and says nothing about the entries.
+
+**The 32-bit game's address room** (4M item 3, in part): the peak virtual
+size and peak commit of the game's process, sampled every 4 s
+(`NtQueryInformationProcess`), over the 52 32-bit runs above. Short recipes,
+640 x 480, one area or two each.
+
+| | Direct3D 11 | Direct3D 12 | Vulkan |
+|---|---|---|---|
+| Peak virtual size | 654 MB | 690 MB | 988 to 997 MB |
+| Peak commit | 152 to 164 MB | 179 to 192 MB | 246 to 263 MB |
+
+The executable is large-address-aware (`make_exe.py`), so the room is 4 GB
+on 64-bit Windows. Vulkan's driver takes about 340 MB more of it than
+Direct3D 11 here. On the 64-bit build Vulkan reserves about 520 GB and
+commits at most 400 MB. Not measured: a long play, a large scale, the room
+nearly full (the toggle round's DXVK failure was at 1,500 MB of 2 GB).
+
+**The gates** (an ini-less launcher copy, the main checkout's `bof3`):
+
+| Gate | Result |
+|---|---|
+| The hosted shadow suite, `BOF3X_SELFTEST_ONLY=1 BOF3X_SHADOW='*'` | exit 0; 10,087 ours; 922 summary lines, each `0 MISMATCHES`; no Fatal |
+| The exe host's self-test (`BOF3X_EXEFILE=1`) | exit 0 |
+| The moved base (`BOF3X_IMAGEBASE=0xA00000`) | **exit 3: five checks of the snapshot self-test fail. Not this PR's**: the same five fail from builds of `250097a6` (2026-11-26), `8dcba922` and `d3a7ce8c`. Diagnosed and fixed on its own branch, below |
+| `data_census.py --check` and `--strict`, `reloc_census.py --check`, `reloc_bare.py --check` | pass (CI's `Ledgers and symbols` job ran them on the PR too) |
+| `quicksave_census.py check`, both builds | **exit 1: 783 objects with no rule on the 32-bit build, 1,301 on the 64-bit**, in about 200 files across `src/game`, `src/hook`, `src/audio` and `src/render`. **None is in a file PR 306 changed** (`render_sdlgpu.cpp`'s objects have their rule). The census is not in CI and its rules have fallen behind the tree; when is not searched |
+
+**Found on the way: the moved base's quicksave naming** (branch
+`fix/movedbase-snapshot-selftest`, a defect entry with it). In
+`snapshot.cpp`'s `NameWord` the fold of an image-shaped word ran before the
+test for a slot that holds text of ours. At the linked base the fold does
+nothing; at `0xA00000` a text pointer of ours whose low 24 bits fall in the
+moved image's range was written as an ordering-table link, so a quicksave
+taken at a moved base placed such a slot wrongly on a load. The moved base
+is a developer's switch (`BOF3X_IMAGEBASE`); no player's path has it. The
+state hash already names slots before it folds
+([`state-by-name-format.md`](state-by-name-format.md) 3). With the fix the
+self-test passes at both bases and the hosted suite is as above. It matters
+for the based image, where no build runs at the linked addresses.
+
+**Still not done:** 4M's item 1 beyond the owner's look of 2026-11-30, item
+2's driver forced absent, item 4 (start-up time to the first present) and
+item 6 (a computer with no Direct3D 12); Linux after the present-mode change
+(its Wayland window took `MAILBOX` already); `render-backend.md` and the
+release notes.
 
 ### 2.3 What S4 does not do
 
@@ -605,9 +713,10 @@ launches S5a.
 - **A machine without Direct3D 12 at feature level 11_0** is not on hand.
   The grey and the notice may have to be proved with a driver forced absent.
 - **The 32-bit game under Direct3D 12 or Vulkan with its address room
-  nearly full** was not measured; S3's 32-bit runs were short recipes.
-- **A quicksave across the entries** was not tried; whether the new key
-  enters the settings a quicksave's header compares was not read.
+  nearly full** was not measured; S3's 32-bit runs were short recipes. 2d has
+  the peak sizes on short recipes (Vulkan under 1 GB of 4 GB).
+- **A quicksave across the entries**: tried 2026-12-01 (2d). The key is not
+  among the settings its header compares, and every load is exact.
 - **Depth clip on** (5B) is expected to move no pixel, by reading the vertex
   shader. Not run.
 - **V3DV's features and limits** on the Pi 4 are from memory or not known;

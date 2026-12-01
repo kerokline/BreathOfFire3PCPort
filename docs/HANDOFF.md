@@ -33,11 +33,39 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
 
 000. **The road to macOS and Android, 2026-11-30** (the owner's order): the low-memory probes are run
      ([`platform-probes.md`](platform-probes.md): an ARM64 Mac cannot hold the narrow image; an Android app in the
-     emulator can; x86-64 macOS can when not PIE). **Next is the wide-image round, staged and not launched**
-     ([`wide-image-round.md`](wide-image-round.md)): the owner's six calls are answered there (the based image; every
-     64-bit build based once proved; Android based; no Rosetta build). Stage A touches no game source and **waits
-     for the owner's word to launch**. **After it, the x87 rewrite**
-     (IDEAS I75 step 1). Owed by a person: the probe's app on a phone, the probe on the Pi (the doc's section 5).
+     emulator can; x86-64 macOS can when not PIE). **The wide-image round's stage A is run, 2026-11-30, branch
+     `wide-image/round`, not merged** ([`wide-image-round.md`](wide-image-round.md); groups WA1, WA3 merged into it,
+     WA2 written on it). The window probe passes on ARM64 macOS and every other form in CI (`platform-probes.md` 6).
+     **The owner's three calls, 2026-12-01:** PIE accepted (a quicksave of a moment that is not portable loads exactly
+     only in the process that took it; across runs it loads by name or as its save), `Low32` of a function pointer a
+     compile error in the based build, and the census rule in `width_census.py --check-based`. **The audit of the places a quicksave is not portable is done**
+     ([`quicksave-portable-audit.md`](quicksave-portable-audit.md), `tools/yield_audit.py`): 16 live unnamed yields
+     (14 with no locals, 2 with a few bytes), none never portable in a player's build; 28 frames in 22,920 measured
+     (0.12 %, `GameMode8_Leave`, `MenuModeEnter`, `GameMode9_Leave`), none on the battle and cutscene routes. Naming
+     them is known work, before the next beta if wanted. **Stage B must take two finds of it:** `snapshot.cpp:854`'s
+     `entry >> 32` marks every new task not portable in the based build (map the native entry back with
+     `Bind_VaOfFunction`); and `g_warp_message` (`field_7.cpp:439`, stored by `Low32` at `:548-549` through the local
+     `out`) is a static of ours the census classes `image_local` by rule - it must move into the room of ours, and
+     the 679 `image_local` rows want a reading (537 `narrow_call` and 142 `low32`; its two stores are `low32` rows) for more of its kind. Then the round branch's review and merge. **The yield track's Y1 is done, 2026-12-01, branch
+     `quicksave/y1-transition` off `main`, pushed, no PR yet** (`state-by-name-sites.md` Part Y1): 11 sites (16 to 26)
+     in `transition.cpp`; the 28 not-portable frames the audit measured now stand at sites (0 left); 11 takes loaded
+     forced-portable in a second process and compared equal for 471 to 488 ticks; `bridgeWalk` and `combat` hash
+     identical to the base; `shisuMinigame` one tick of the music thread's flags, which the base gives both ways;
+     `masterAndManillo` one page from tick 715 - words naming our `fishing_text.cpp` buffers, which moved a page as the
+     code grew (a gap in the state hash, and a static of ours the census classed `image_local`: stage B's W0-r). Not
+     reached by any route: sites 16, 20, 21, 26. **The desktop's checks for Y1, run 2026-12-01** (`d475773c`; scratch `D:\bof3x-runs\s4b`, `y1.sh`): the i686 build
+     compiles; against `main` `b8938ea7`'s objects 1,128 of 1,134 are byte-equal and the code differs in four
+     (`transition.cpp`, and `task.cpp`, `snapshot.cpp`, `task_census.cpp`, which use `task_yield.h`; `codegen_same.py
+     --code-only`); the hosted shadow suite exits 0 with 922 summary lines of 0 mismatches, `rest_3g` and `mode_flow`
+     among them; the exe host's self-test exits 0. Not run for Y1: the moved base (it fails on `main` for another
+     reason: D443, branch `fix/movedbase-snapshot-selftest`), the 64-bit build, the ten routes on Windows. Y2 waits for a design note on the
+     site record (stage B's call 2). **Then stage B** (WB1 549 widenings in 236 files and WB4 495 in 340 run by directory in step; WB3 gains the
+     `PatchBytes` overload's 97 sites and `span_words.h:183`'s `OurImage`; WB5 needs a Windows placed-stack switch before
+     stage C step 5. The Windows window probe has run on the desktop, 2026-12-01: every line passes, and the
+     placed stack with the thread block's three fields set was tried there and works, refused without them
+     (`platform-probes.md` 6.1). The switch in `src/` is still WB5's to write); **stage B is staged in units, waves and gates, with the
+     optional yield track and five calls for the owner: [`wide-image-stage-b.md`](wide-image-stage-b.md).** **After the round, the x87 rewrite** (IDEAS I75 step
+     1). Owed by a person: the probe's app on a phone, the probe on the Pi (`platform-probes.md` 5).
 
 00. **Next, 2026-11-16** (the order is the owner's; these are the candidates):
    - **The SDL GPU render backend (IDEAS I63): stages S1 and S2 done on the laptop, 2026-11-28 and 29, branch
@@ -122,8 +150,14 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      `d3d11` and `vulkan` on llvmpipe and to S2's, the Radeon's numbers again; the ten state-hash routes identical
      on 45,257 ticks; `api=d3d12` is refused in words and starts Direct3D 11; the page draws. **On Windows, the desktop, the same day** (2a): the comparison through the key (4C): the five recipes
      on both widths, the look, the wide ratios and the movie's frames equal to S3's, the state hash identical under
-     the three entries on the ten routes. Left of S4: most of 4M,
-     the hosted suite on the branch, the owner's eye on the page and on a window. **S5 is staged, not launched**: S4 is the launcher's "Graphics API" box and the backend
+     the three entries on the ten routes. **What PR 306 listed as not verified, run on the desktop 2026-12-01** (its
+     section 2d, 127 runs): the shots, the look, the wide ratios and the movie equal to 2a's after the present-mode
+     change, both widths; the in-between picture; the 64-bit state hash identical under the three entries (45,066
+     ticks); a quicksave across the entries exact on 30 loads (the key is not in its settings); the hosted suite and
+     the exe host pass. **Two finds, neither S4's:** the moved base's snapshot self-test fails since 2026-11-26 (a
+     quicksave's word naming at a moved base; fixed on branch `fix/movedbase-snapshot-selftest`, not merged), and
+     `quicksave_census.py check` has 783 objects with no rule (not in CI; its rules are behind the tree). Left of S4:
+     4M's items 2 (a driver forced absent), 4 and 6. **S5 is staged, not launched**: S4 is the launcher's "Graphics API" box and the backend
      in the Windows release, with no default changed; S5a makes the renderer ready on the machines that exist (a
      build with no Direct3D 11, the shaders as MSL, a GPU probe for the Pi, the Mac runners and Android); S5b, the
      first picture on each system, waits for the based image and the x87 rewrite. The twelve owner's calls are answered
