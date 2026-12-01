@@ -63,7 +63,8 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
           `Scena17_EndTask` at site 28, the census's frame check. `PartySet_ErrorLoop` not named (29 stays free).
           Two things the design note lacked: `Task_Restart` zeroes the task's mark depth (one store of ours in each
           switch header - a restart leaves frames without returning through them), and an exact load marks the
-          marks unknown until the loop's next pass. Its section 8.5 has what was run and what was not.
+          marks unknown until the loop's next pass. The state hash is identical to `main`'s on eight routes (its 8.5);
+          site 28 is built and never taken (8.6).
           **Next: Y2b, the scenes** (its section 5 and 8.3: leaves L3-L8, frames 9, 23, 24; chapter-jump saves at
           each step's sleep; `Scena17_Outro00` and site 28 on `myriaFightAndEnding`). The scene steps under the
           menu are left not portable. **Y2c and Y2d wait for recipes that reach them** (a chapter-3 object, the
