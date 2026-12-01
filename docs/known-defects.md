@@ -11977,3 +11977,62 @@ ledger entry.
   of the game's were not searched for. `Gfx_LoadImage` reads its source
   through a pointer and has no such limit; `Gfx_StoreImage`'s other callers
   are the four effect states, whose destinations are in the image.
+
+## D443 — At a moved base a quicksave named a slot's text of ours as an ordering-table link (ours, the state-by-name round's; fixed 2026-12-01)
+
+**Who saw it, in which configuration:** the desktop's run of the gates PR 306
+listed as not run ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) 2d),
+2026-12-01: the 32-bit exe host's self-test at the moved base,
+`BOF3X_SELFTEST_ONLY=1 BOF3X_EXEFILE=1 BOF3X_IMAGEBASE=0xA00000`. A
+developer's switch; no player's start has it. Not PR 306's: the same run
+fails the same way from builds of `250097a6` (`sbn/round`, 2026-11-26),
+`8dcba922` and `d3a7ce8c`. The linked base passes in all of them.
+
+**What happens:** exit 3, `FATAL: snapshot self-test: 5 check(s) failed`:
+"the WORDS list holds the code places as VAs and the text slot", "a portable
+restore keeps the text slot as this process has it", and the three checks of
+a fishing line's cursor (written, placed by a portable restore, placed by an
+exact restore).
+
+**Why:** in `snapshot.cpp`'s `NameWord` the rules ran pool, text copy, code,
+**the folds, then the slot that holds text of ours**. At the linked base
+`0x400000` the folds do nothing, so the order did not matter. At `0xA00000`
+`Fold24` takes any word whose low 24 bits lie in the moved image's range as
+an ordering-table link. Our DLL is linked at `0x10000000` and the self-test's
+strings lie near `0x10C14A85` (read from a build's PE headers), low bits
+`0xC14A85`, inside that range: the slot was written as a `kWordFold24` word
+and not as `kWordText`. The state hash names slots before it folds
+(`statehash.cpp`, `HashNormalised`), and
+[`state-by-name-format.md`](state-by-name-format.md) 3 says the take tests
+words in the hash's order; the take had left that order.
+
+**What a quicksave taken at a moved base got wrong**, for a slot of Capcom's
+holding text of ours whose address has such low bits: a portable load put
+back the taking build's address and not this process's text; an exact load
+placed a fishing line's cursor from the folded number; a slot naming a
+section of ours that is not content was taken as portable.
+
+**Fixed 2026-12-01** (branch `fix/movedbase-snapshot-selftest`): the slot
+test moves before the folds in `NameWord`, after the code test, as the hash
+has it. At the linked base nothing changes: the folds do not run there. The
+self-test's case of a number that is not a cursor (`text + 3` in a word no
+rule places) now expects what the fold makes of it at a moved base - one
+`kWordFold24` entry, none at the linked base - since at a moved base that
+number cannot be told from a link (the state hash's stated limit), and a load
+is allowed only at the same base. A unit check is added that sets the
+image's base so that the text's low bits fall in the range, at any running
+base: the slot is `kWordText`, the same value in an unplaced word is the
+fold's.
+
+- The exe host's self-test at the linked base and at `0xA00000`: exit 0, no
+  failed check, both.
+- The hosted shadow suite (`BOF3X_SHADOW='*'`): exit 0, 922 summary
+  lines, each `0 MISMATCHES`.
+- **Not done:** a quicksave taken and loaded in play at a moved base; the
+  64-bit build (the moved base is the 32-bit developer launcher's); why the
+  slot census counts 13,351 slots at the moved base and 17,516 at the linked
+  one (seen in the two logs, not read).
+- **For the based image** ([`wide-image-round.md`](wide-image-round.md)):
+  there no build runs at the linked addresses, so every rule the folds can
+  shadow matters. This one is found; the order of `NameWord` against
+  `HashNormalised` is worth a reading in stage B.
