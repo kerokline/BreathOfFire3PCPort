@@ -254,6 +254,9 @@ def scan_code_names(inv):
                     inv.problems.append(f'{where}: {api}({first}, ...) - a name argument the tool cannot trace '
                                         'to a caller; tools/ledger_switches.py needs to learn this form')
                     continue
+                if sig.group(1) == api:
+                    continue   # an overload of the API itself (detour.h's native PatchBytes): its callers are
+                               # the API's own calls, read above with their literals
                 params = [p.strip() for p in sig.group(2).split(',')]
                 idx = next(i for i, p in enumerate(params) if re.search(r'\b' + re.escape(first) + r'$', p))
                 wrappers.append((rel, sig.group(1), idx, api, cls, where))

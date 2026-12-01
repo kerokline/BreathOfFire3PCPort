@@ -844,7 +844,7 @@ void Fill(std::uint64_t mask) {
         for (U i = 0; i < g_regions[r].bytes; ++i) At(g_regions[r].at)[i] = static_cast<unsigned char>(Next());
     }
 }
-U Wide(U low, U bits_mask) { return (Next() & ~bits_mask) | (low & bits_mask); }   // noise above the bits read
+U WideNoise(U low, U bits_mask) { return (Next() & ~bits_mask) | (low & bits_mask); }   // noise above the bits read
 
 // The pointers the originals dereference without a test, and the words that
 // index tables, made valid.
@@ -895,7 +895,7 @@ Args Generate(unsigned k) {
     case kListFiles:
         break;
     case kClutRow:
-        x.a[0] = Wide(Next() % 64, 0xFF);
+        x.a[0] = WideNoise(Next() % 64, 0xFF);
         break;
     case kRestore:
         x.a[0] = Pick({0, 1, 0x100, 0xFF, Next()});
@@ -921,16 +921,16 @@ Args Generate(unsigned k) {
     }
     case kScale:
         x.a[0] = Pick({0, 1, 99, 100, 101, 0xFFFFFFFF, Next() % 10000, Next()});
-        x.a[1] = Wide(Pick({0, 1, 50, 70, 80, 100, 0xFFFF, Next()}), 0xFFFF);
+        x.a[1] = WideNoise(Pick({0, 1, 50, 70, 80, 100, 0xFFFF, Next()}), 0xFFFF);
         break;
     case kSell:
-        x.a[0] = Next() % 2 ? Wide(0, 0xFF) : Next() % 3 == 0 ? 0 : Next();
-        x.a[1] = Wide(Pick({0x2A, 0x2B, 0x30, 0x36, 0x37, Next()}), Next() % 2 ? 0xFFFFFFFF : 0xFF);
+        x.a[0] = Next() % 2 ? WideNoise(0, 0xFF) : Next() % 3 == 0 ? 0 : Next();
+        x.a[1] = WideNoise(Pick({0x2A, 0x2B, 0x30, 0x36, 0x37, Next()}), Next() % 2 ? 0xFFFFFFFF : 0xFF);
         x.a[2] = Pick({0, 1, 0x100, Next()});
         break;
     case kEquip: {
-        x.a[0] = Wide(Next() % 16, 0xFF);
-        x.a[1] = Wide(Next() % 8, 0xFF);
+        x.a[0] = WideNoise(Next() % 16, 0xFF);
+        x.a[1] = WideNoise(Next() % 8, 0xFF);
         const U slot = x.a[1] & 0xFF;
         g_equip_target = CharacterRecords_addr + (x.a[0] & 0xFF) * at::kCharStride + (slot >= 1 && slot <= 5 ? 0x12 + slot : 0x12);
         break;
@@ -940,18 +940,18 @@ Args Generate(unsigned k) {
         break;
     case kDrawRow:
         x.a[0] = Pick({0x50, 0x70, 0x90, 0x7FFF, 0x8000, 0xFFFF, Next()});
-        x.a[1] = Wide(Next() % 3, 0xFF);
+        x.a[1] = WideNoise(Next() % 3, 0xFF);
         x.a[2] = Pick({0, 1, 0x100, 0xFF, Next()});
         break;
     case kRollGrowth:
-        x.a[0] = Wide(Next() % 4 ? Next() % 8 : Next() % 48, 0xFF);
+        x.a[0] = WideNoise(Next() % 4 ? Next() % 8 : Next() % 48, 0xFF);
         break;
     case kRollSum: {
         U lo = Next() & 0xFF, hi = Next() % 3 ? (lo + Next() % 12) & 0xFF : Next() & 0xFF;
         if (((hi + 1) & 0xFF) == lo || static_cast<int>(hi) - static_cast<int>(lo) + 1 == 0) hi = lo;
-        x.a[0] = Wide(lo, 0xFF);
-        x.a[1] = Wide(hi, 0xFF);
-        x.a[2] = Wide(Pick({0, 1, 2, 4, 0xFF, Next()}), 0xFF);
+        x.a[0] = WideNoise(lo, 0xFF);
+        x.a[1] = WideNoise(hi, 0xFF);
+        x.a[2] = WideNoise(Pick({0, 1, 2, 4, 0xFF, Next()}), 0xFF);
         break;
     }
     case kDrawPiece:
