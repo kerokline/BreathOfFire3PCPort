@@ -56,8 +56,10 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      reached by any route: sites 16, 20, 21, 26. **The desktop owes for Y1:** `codegen_same.py`, the hosted shadow
      suite and the fuzz (`rest_3g_fuzz.cpp`, `mode_flow_fuzz.cpp`), the i686 build. Y2 waits for a design note on the
      site record (stage B's call 2). **Then stage B** (WB1 549 widenings in 236 files and WB4 495 in 340 run by directory in step; WB3 gains the
-     `PatchBytes` overload's 97 sites and `span_words.h:183`'s `OurImage`; WB5 needs a Windows placed-stack switch and a
-     Windows window probe before stage C step 5: the desktop's); **stage B is staged in units, waves and gates, with the
+     `PatchBytes` overload's 97 sites and `span_words.h:183`'s `OurImage`; WB5 needs a Windows placed-stack switch before
+     stage C step 5. The Windows window probe has run on the desktop, 2026-12-01: every line passes, and the
+     placed stack with the thread block's three fields set was tried there and works, refused without them
+     (`platform-probes.md` 6.1). The switch in `src/` is still WB5's to write); **stage B is staged in units, waves and gates, with the
      optional yield track and five calls for the owner: [`wide-image-stage-b.md`](wide-image-stage-b.md).** **After the round, the x87 rewrite** (IDEAS I75 step
      1). Owed by a person: the probe's app on a phone, the probe on the Pi (`platform-probes.md` 5).
 

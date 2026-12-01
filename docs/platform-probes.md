@@ -5,8 +5,9 @@ second first-step probe of IDEAS I73 (macOS) and I75 (Android), run on GitHub's
 hosted runners. No machine of the project's own ran any of it, no phone and no
 real Mac's screen is in it, and no game code ran: the probe holds layout
 constants only. What it does not answer is section 5. Section 6 (the same day, later, group WA3 of the
-wide-image round): the window probe for the based image, run on Linux only so
-far.
+wide-image round): the window probe for the based image, run on Linux, then
+in CI on macOS, Linux and Android; its Windows form on the desktop on
+2026-12-01 (6.1).
 
 ## 1. The question
 
@@ -190,6 +191,7 @@ lines failed)` in each.**
 | `ubuntu-24.04-arm` | ARM64 | `0x200000000000` | ok: the first ARM64 run of the stack switch and the code call |
 | Android API 35, `google_apis` | x86-64, the shell; the app before and after the window (`window-early`, `window-late`) | `0x200000000000` | ok |
 | Android API 35, `google_apis_ps16k` | the same, 16 KB pages | `0x200000000000` | ok |
+| the desktop, Windows 11 (6.1; not the workflow) | x86-64, `window_probe_win.cpp`, the linker's defaults | `0x200000000000` | ok, 15 counted lines, four runs |
 
 On ARM64 macOS (`window_arm64.txt`): 16 KB pages; all 9 unmapped words
 faulted with `SIGBUS` naming the word; a call through the code-word lookup
@@ -202,3 +204,166 @@ first whole page of `.stub` instead
 question for the design).
 
 Not measured: a phone (the app ran in the emulator only), the Pi, macOS 26.
+
+### 6.1 Windows (the desktop, 2026-12-01)
+
+`tools/platform_probe/window_probe_win.cpp`, run by
+`tools/platform_probe/win_run.sh`. It is its own file because the POSIX form
+is signals, `mmap` and `mprotect` throughout. The layout constants, the
+code-word lookup and the counted lines are `window_probe.cpp`'s, and it ends
+with the same `result:` line. It adds what only Windows asks: three ways to
+reserve the window, and the main thread on a stack inside the window with
+the thread block's limits set ([`based-image-design.md`](based-image-design.md)
+2.3). It is x86-64 only. The based image has no 32-bit meaning: on the
+32-bit build a word is an address.
+
+**The machine:** Windows 11, build 10.0.26300.9974 (26H2), AMD Ryzen 5
+7600X. llvm-mingw clang 22.1.8, `-std=c++20 -O1 -static`, the linker's
+defaults: linked at `0x140000000` with `DYNAMIC_BASE` and `HIGH_ENTROPY_VA`,
+loaded at `0x7FF6...`/`0x7FF7...`. One build run three times, then a fresh
+build run once: **every counted line passed in all four runs (15 counted
+lines, `result: ok (0 counted lines failed)`)**. The answers were the same
+each time. Only the addresses that ASLR chooses changed, and `apphelp.dll`
+was loaded only on the first run of each new build. The same source built
+with MSYS2's GCC 16.2.0 also passed every line, run once.
+
+| Case | Answer |
+|---|---|
+| (a) `VirtualAlloc2`, `MEM_ADDRESS_REQUIREMENTS`, alignment 4 GB | **accepted.** Lowest address 32 TB: landed at exactly `0x200000000000`. Lowest 256 GB, 4 GB or none: landed on a boundary between `0x17500000000` and `0x27500000000` (about 1.5 to 2.5 TB), a different one each run, the same for the three hints within a run; all three are below that address, so the hint did not decide it |
+| (b) 8 GB reserved, released, the aligned 4 GB inside reserved | landed at the same address as (a) without the 32 TB hint, at the first try, every run |
+| (c) an 8 GB placeholder (`MEM_RESERVE_PLACEHOLDER`), split at both boundaries by `VirtualFree(MEM_RELEASE \| MEM_PRESERVE_PLACEHOLDER)`, the ends released, the middle replaced (`MEM_REPLACE_PLACEHOLDER`) | works, and at the same address as (b), with no moment where the room is free |
+| what the 4 GB reservation costs | **0 bytes of commit charge** (`PrivateUsage` the same before and after). Committing 16 MB of the arena cost 16 MB and 36 KB |
+| the image, the pool's 24-bit links, the arena, the code words | as on POSIX: all pass. A call through the lookup took 0.94 to 1.31 ns against 0.95 to 1.26 ns through a pointer |
+| 9 unmapped words | **each raised an access violation whose record names exactly that word** (`ExceptionInformation[1] = base + word`, and read or write as asked), caught by a vectored exception handler (`AddVectoredExceptionHandler`, first). The handler moves `rip` past the access. No frame-based handler is involved |
+| the stack: `rsp = base + word`, a call there | passes; the callee's local at word `0x15FEC7`. `movl %esp` there gives `0x0015FEA0`, the word, as the 4 GB boundary promises. `GetCurrentThreadStackLimits` there gives words `0x5C000..0x160000`: it reads `DeallocationStack` and `StackBase` |
+| `TEB + 0x1478` | is `DeallocationStack` on this build: it equals `VirtualQuery(StackLimit).AllocationBase` for the main thread's own stack |
+| (i) a C++ exception thrown 4 frames deep on the window stack, fields set | **caught** on the window stack (libc++ and libunwind; with GCC, libgcc's unwinder). First in a child process (exit code 0), then in the probe |
+| (iii) an access violation 4 frames deep, fields set | **reaches the frame-based handler** of a frame on the window stack (`.seh_handler`, as `__try` registers one; llvm-mingw has no `__try`). The handler unwinds to its frame with `RtlUnwindEx`. Code `0xC0000005` at word `0x10000000`; the handler's frame at word `0x15FE80` |
+| (ii) the control: the same two with the fields NOT set, each in a child | **refused**: the throw's child ends with `0x20474343`, its exception code, unhandled. The fault's child ends with `0xC0000005`. The system's dispatcher does not use a frame outside `StackLimit..StackBase` |
+| (iv) a touch near the bottom, the stack committed whole | `alloca` down to word `0x60FF0`; the toolchain's `___chkstk_ms` touches every page on the way and does not read the thread block (disassembled) |
+| (iv) a stack with a guard page, in a child | **with the fields set, the system grows it as a thread's stack**: 64 KB committed, a guard page under it, `StackLimit` at the committed bottom. `alloca` down to word `0x70000` left those pages committed and `StackLimit` moved down. **Without the fields** the child ends with `0x80000001`, `STATUS_GUARD_PAGE_VIOLATION` |
+| below 4 GB in this process | **two pages, both the system's**: one private page at `0x7FFE0000` and one at `0x7FFEE000`. 8 KB, the same before and after the cases. No module lies below 4 GB. The exe, `ntdll`, `kernel32`, `kernelbase`, `ucrtbase`, `msvcrt`, `advapi32`, `sechost`, `rpcrt4` (and `apphelp` on a first run) all lie at `0x7FF6...` to `0x7FF8...`. `malloc` and the main stack lie above 4 GB |
+| the system's map inside the window | the 4 committed ranges asked for (stack, header page, `.game` and `.pool`, the arena's 16 MB); the rest reserved, no access |
+
+What this settles for the design: the window may be taken by (a) with the
+32 TB hint where `VirtualAlloc2` exists (Windows 10 1803 and later by
+Microsoft's documentation; only build 26300 was run here). (b) is the
+fallback where it does not exist; (c) needs `VirtualAlloc2` too, so it is no
+fallback for (a), only a race-free form of (b). The placed stack needs the
+three fields, as designed. With them, both the C++ unwinder and structured
+exception dispatch accept the frames, and a guard page grows the stack. The
+low 4 GB of this process holds only two pages of the system's, so on this
+machine "nothing of ours below 4 GB" is true. A missed widening that reads a
+small word still faults here, unless it falls on one of those two pages.
+
+Not verified on Windows: another Windows version (10, Server, or an older
+build of 11); Windows on ARM; a process with a GPU driver, audio, DirectInput
+or SDL loaded, which may place ranges below 4 GB; the game itself; an exe
+linked `/CETCOMPAT` (the user shadow stack was off in this process) and how
+`RtlUnwindEx` behaves under it; the 32-bit build under WOW64 (no meaning
+here); stack overflow on the committed window stack (with no guard page
+growth, the overflow faults on the closed guard, and whether the system can
+still dispatch it there is not tried); and the `windows-latest` job in the
+`Probes` workflow, added but not run (nothing pushed).
+
+One run, the fresh build's first run of three (clang; the machine lines
+`win_run.sh` writes are left out):
+
+```
+window_probe: Windows, x86-64, a program
+Windows 10.0.26300.9974 (26H2)
+processor                AMD Ryzen 5 7600X 6-Core Processor
+page size                0x1000, allocation granularity 0x10000
+this code 00007FF6D1D815D0, its stack 0000009F1E4FE940, malloc(1 MB) 000001B56E079040
+the exe: linked at 0x140000000, loaded at 00007FF6D1D80000; DYNAMIC_BASE yes, HIGH_ENTROPY_VA yes, NX_COMPAT yes, GUARD_CF no
+  the PE header's stack: reserve 0x100000, commit 0x1000
+ASLR policy:  bottom-up 1, force-relocate 0, high-entropy 1; user shadow stack (CET): 0
+  module 0x7ff6d1d80000  0x000a1000 bytes  (this program)
+  module 0x7ff829cf0000  0x0026c000 bytes  ntdll.dll
+  module 0x7ff8281d0000  0x000cb000 bytes  KERNEL32.DLL
+  module 0x7ff827160000  0x00409000 bytes  KERNELBASE.dll
+  module 0x7ff823cc0000  0x0009f000 bytes  apphelp.dll
+  module 0x7ff827570000  0x0014c000 bytes  ucrtbase.dll
+  module 0x7ff8292f0000  0x000bc000 bytes  ADVAPI32.dll
+  module 0x7ff8296a0000  0x000a9000 bytes  msvcrt.dll
+  module 0x7ff8293c0000  0x000a8000 bytes  sechost.dll
+  module 0x7ff828420000  0x00118000 bytes  RPCRT4.dll
+  no module below 4 GB                       ok   (info)  10 modules, 0 below 4 GB
+the main thread's stack: StackBase 0000009F1E500000, StackLimit 0000009F1E4FC000, DeallocationStack (TEB + 0x1478) 0000009F1E400000
+  TEB + 0x1478 is DeallocationStack          ok   (info)  VirtualQuery(StackLimit).AllocationBase 0000009F1E400000
+-- below 4 GB in this process, at start (VirtualQuery)
+  0x7ffe0000  0x000001000 bytes  private
+  0x7ffee000  0x000001000 bytes  private
+  2 reservations (2 VirtualQuery ranges), 0x2000 bytes reserved or committed, 0x2000 committed
+-- the window: 4 GB, no access, on a 4 GB boundary
+  VirtualAlloc2 found in kernelbase.dll
+  (a) VirtualAlloc2, alignment 4 GB, lowest 0x200000000000: landed at 0x200000000000
+  (a) VirtualAlloc2, alignment 4 GB, lowest 0x4000000000: landed at 0x1b600000000
+  (a) VirtualAlloc2, alignment 4 GB, lowest 0x100000000: landed at 0x1b600000000
+  (a) VirtualAlloc2, alignment 4 GB, lowest 0x0: landed at 0x1b600000000
+  (a) MEM_ADDRESS_REQUIREMENTS, 4 GB aligned ok   (info)  a window above 4 GB on a boundary
+  (b) 8 GB reserved, released, 4 GB reserved inside: landed at 0x1b600000000 (try 1)
+  (b) reserve, release, reserve inside       ok   (info)  a window above 4 GB on a boundary
+  (c) 8 GB placeholder split, the middle replaced: landed at 0x1b600000000
+  (c) placeholder, split, replaced           ok   (info)  a window above 4 GB on a boundary, no race
+  the cases run in (a)'s window (the first hint that gave one)
+window reserved                              ok    base 0x200000000000 .. 0x200100000000
+  above 4 GB                                 ok   (info)  nothing of the window lies below 4 GB
+  on a 4 GB boundary                         ok   (info)  so address - base is the address's low 32 bits
+  commit charge (PrivateUsage): 0xc8000 before the reservations, 0xc8000 with the window held: +0 bytes
+-- the image at word 0x400000 (base + 0x400000 = 0000200000400000)
+image: mapped, written and read              ok    words 0x400000..0x401000 and 0x5C4000..0x987000, every 4 KB
+pool: 24-bit links walked through base       ok    64 packets from word 0x93F000, .pool 0x93F000..0x987000
+-- the stack at words 0x60000..0x160000, committed whole; words 0x5C000..0x60000 under it the guard (no access)
+  mapped, written and read                   ok   (info)  the whole 1 MB, every 4 KB
+stack: sp = base + word, a call on it        ok    the callee's local at word 0x15FEC7
+  movl %esp there is the word                ok   (info)  esp 0x0015FEA0: the task switch's 32-bit store holds the word
+  GetCurrentThreadStackLimits there          ok   (info)  words 0x5C000..0x160000 (it reads DeallocationStack and StackBase)
+placed stack: the thread block restored      ok    StackBase, StackLimit, DeallocationStack as before the switch
+-- the placed stack and the system's unwinder (the thread block's three fields set for the time on it)
+  (i) in a child: a C++ throw, fields set    ok   (info)  exit code 0x00000000, the case passed
+placed stack: a C++ throw 4 frames deep caught ok    caught on the window stack; the throwing frame at word 0x15FD83
+  (iii) in a child: a fault to a frame handler, fields set ok   (info)  exit code 0x00000000, the case passed
+placed stack: a fault 4 frames deep reaches its handler ok    code 0xC0000005 at word 0x10000000, the handler's frame at word 0x15FE80, unwound to it by RtlUnwindEx
+  (ii) control, NOT set: the throw refused   ok   (info)  the child's exit code 0x20474343, the C++ throw's code, unhandled
+  (ii) control, NOT set: the fault refused   ok   (info)  the child's exit code 0xC0000005, STATUS_ACCESS_VIOLATION
+placed stack: a touch near its bottom        ok    alloca down to word 0x60FF0, every page probed on the way (committed stack)
+  (iv) in a child: a guard page grows the stack ok   (info)  exit code 0x00000000, the system committed down to word 0x70000 and moved StackLimit
+  (iv) control, NOT set: the stack grows     no   (info)  exit code 0x80000001, STATUS_GUARD_PAGE_VIOLATION
+-- the arena: 1 GB at word 0x80000000, 16 MB of it committed 1 MB at a time as it fills
+arena: committed, written and read           ok    words 0x80000000..0x81000000 of 0x80000000..0xC0000000
+  commit charge for the 16 MB: +16814080 bytes
+-- code words: tokens with no memory behind them
+  the word's low byte is the VA's            ok   (info)  0xD0 (Capcom's logic reads bytes of code words)
+a code token called through the lookup       ok    word 0x7C4976D0 -> 00007FF6D1D815D0, returned 43
+an own-page token called through the lookup  ok    word 0x7C5C4000 -> 00007FF6D1D815E0, returned 42
+a data word is no code word                  ok    0x005DA000, a token + 1 and an own token + 4 look up as nothing
+  the bucket table: 115456 buckets, 230912 bytes (16-bit row indices)
+  a call through the lookup 0.94 ns, a call through a pointer 0.95 ns (10000000 calls each; -O as built)
+-- words outside the mapped ranges: each must fault (a vectored exception handler catches it)
+  read  word 0x00000000                      ok   (info)  the null word: access violation, the record names this word (read)
+  read  word 0x0005FFFC                      ok   (info)  the stack's guard: access violation, the record names this word (read)
+  read  word 0x00401000                      ok   (info)  .stub, the trap (its first whole page): access violation, the record names this word (read)
+  write word 0x00497740                      ok   (info)  .stub, a write: access violation, the record names this word (write)
+  read  word 0x10000000                      ok   (info)  0x10000000, the narrow ELF's place: access violation, the record names this word (read)
+  read  word 0x7C4976D0                      ok   (info)  a code token read as data: access violation, the record names this word (read)
+  write word 0x7C5C4000                      ok   (info)  an own-page token written as data: access violation, the record names this word (write)
+  read  word 0x81000000                      ok   (info)  the arena past its commit: access violation, the record names this word (read)
+  read  word 0xFFFFFFFC                      ok   (info)  the window's last word: access violation, the record names this word (read)
+every unmapped word faults, and is caught    ok    9 cases, each naming its word
+-- an address becomes a word: address - base
+an address in the window narrows to its word ok    0x005DA123
+  this code lies outside the window          ok   (info)  a word cannot hold it: code words are tokens
+  malloc's block lies outside the window     ok   (info)  the game's heap is the arena
+-- the system's map inside the window after the cases
+  word 0x000060000..0x000160000  committed, protect 0x4
+  word 0x000400000..0x000401000  committed, protect 0x4
+  word 0x0005c4000..0x000987000  committed, protect 0x4
+  word 0x080000000..0x081000000  committed, protect 0x4
+  4 committed ranges inside the window; the rest of it reserved, no access
+-- below 4 GB in this process, after the cases (VirtualQuery)
+  0x7ffe0000  0x000001000 bytes  private
+  0x7ffee000  0x000001000 bytes  private
+  2 reservations (2 VirtualQuery ranges), 0x2000 bytes reserved or committed, 0x2000 committed
+result: ok (0 counted lines failed)
+```

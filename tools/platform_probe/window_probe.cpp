@@ -12,6 +12,8 @@
 //   a program            Linux, macOS (mac_run.sh), Android's shell (android_build.sh)
 //   a shared library     -DBOF3X_PROBE_JNI: loaded by ProbeActivity inside an Android
 //                        app's process, beside liblowmem_probe.so
+// Windows has its own file, window_probe_win.cpp (win_run.sh): the same layout and counted
+// lines, and the placed stack with the thread block's limits. Keep the two in step.
 //
 // What it does:
 //   facts    the processor, the page size, where this code, its stack and malloc lie
