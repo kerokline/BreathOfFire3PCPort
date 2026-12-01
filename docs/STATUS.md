@@ -8,6 +8,19 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
 
+**The wide-image round's stage A, run 2026-11-30 (branch `wide-image/round`, not merged; IDEAS I53, road (B), the
+based image).** On the owner's word. Nothing in `src/` changed. **The window probe passes on every system the `Probes`
+workflow runs** (run 46565946601): a 4 GB window, no access, reserved at `0x200000000000` and holding the image, the draw
+pool's 24-bit links, a stack switched to `base + word`, the arena and code words called through a lookup, every
+unmapped word faulting by name - on macOS ARM64 native (where the narrow image cannot hold), macOS x86-64, Linux x86-64
+and ARM64, and the Android emulator at 4 KB and 16 KB pages ([`platform-probes.md`](platform-probes.md) 6). The census
+(`width_census.py --based`, `--check-based`, not yet in CI) reads every crossing by hand: 343 verdicts, 4 left to the
+design ([`based-image-census.md`](based-image-census.md)); the code words keep their values and are looked up
+([`based-image-code-words.md`](based-image-code-words.md)); the window's layout and the twelve open items are decided
+or put to the owner ([`based-image-design.md`](based-image-design.md), PROPOSED). **The owner's three calls, 2026-12-01:** PIE accepted, items
+12a and 12b yes. The audit of the places a quicksave is not portable: 16 unnamed yields, none
+never portable, 0.12 % of frames measured ([`quicksave-portable-audit.md`](quicksave-portable-audit.md)). **Open:** stage B waits for stage A's merge.
+
 **A second render backend, begun 2026-11-28 (branch `feat/renderer-sdl-gpu`, not merged; IDEAS I63).** The owner's
 word to start towards a renderer that does not hang on one system's API. `render_sdlgpu.cpp` runs the frame the game
 records through SDL3's GPU API - Vulkan on Linux today, with Direct3D 12 and Metal behind the same code later - chosen by

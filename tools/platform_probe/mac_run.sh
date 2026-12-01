@@ -13,6 +13,10 @@
 #   pz      __PAGEZERO shrunk to 16 KB
 #   pzlow   the same, and this file's code linked at 0x10000000 (as the Linux ELF is)
 #   nopie   pzlow without PIE, so the code stays at 0x10000000 (x86-64 only is expected to link)
+#
+# Then tools/platform_probe/window_probe.cpp (the based image's 4 GB window,
+# docs/based-image-code-words.md) for each processor, linked with the defaults only: the
+# based image asks nothing of the link. Its answers go to OUT_DIR/window_<arch>.txt.
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 out="${1:-lowmem_out}"
@@ -56,5 +60,19 @@ for arch in $archs; do
             fi
         } 2>&1 | tee "$log"
     done
+done
+
+for arch in $archs; do
+    bin="$out/window_probe_${arch}"
+    {
+        echo
+        echo "== $arch window probe: clang++ -arch $arch (the linker's defaults)"
+        if clang++ -arch "$arch" -std=c++20 -O1 -Wall -Wextra "$here/window_probe.cpp" -o "$bin" 2>&1; then
+            "$bin"
+            echo "exit status $?"
+        else
+            echo "did not link"
+        fi
+    } 2>&1 | tee "$out/window_${arch}.txt"
 done
 exit 0
