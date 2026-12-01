@@ -114,13 +114,15 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      between the backends and to S2's on llvmpipe. Of S2's runs not repeated there: the wide ratios, the
      in-between picture, the window tests. Then the owner's
      merge (done: PR #302, `3cfbe61d`) and the launcher's setting. **S4's build and launcher are built, 2026-11-30, branch
-     `feat/sdl-gpu-s4-launcher`, not pushed** ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) 2a; scratch
+     `feat/sdl-gpu-s4-launcher`, pushed, no PR** ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) 2a; scratch
      `D:\bof3x-runs\s4`): the backend is in both Windows builds by default, `api=d3d11|d3d12|vulkan` and the
      Settings tab's "Graphics API" page (a grey entry by SDL's answer), DIV-0251; one recipe through the key under
      each word is byte-equal to S3's shots. **Linux through the key, the laptop, 2026-11-30** (its 2c; scratch
      `~/bof3x-runs/s4_1130`): headless, `api=vulkan` reaches the backend; the five `_ab` recipes byte-equal between
      `d3d11` and `vulkan` on llvmpipe and to S2's, the Radeon's numbers again; the ten state-hash routes identical
-     on 45,257 ticks; `api=d3d12` is refused in words and starts Direct3D 11; the page draws. Left of S4: the comparison on the release's builds (4C), most of 4M,
+     on 45,257 ticks; `api=d3d12` is refused in words and starts Direct3D 11; the page draws. **On Windows, the desktop, the same day** (2a): the comparison through the key (4C): the five recipes
+     on both widths, the look, the wide ratios and the movie's frames equal to S3's, the state hash identical under
+     the three entries on the ten routes. Left of S4: most of 4M,
      the hosted suite on the branch, the owner's eye on the page and on a window. **S5 is staged, not launched**: S4 is the launcher's "Graphics API" box and the backend
      in the Windows release, with no default changed; S5a makes the renderer ready on the machines that exist (a
      build with no Direct3D 11, the shaders as MSL, a GPU probe for the Pi, the Mac runners and Android); S5b, the

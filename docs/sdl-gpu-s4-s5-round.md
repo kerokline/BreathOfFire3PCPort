@@ -5,7 +5,8 @@ are built on the owner's word of the same day, with the ledger entry
 (DIV-0251) and the docs of 4D, on branch `feat/sdl-gpu-s4-launcher`: section
 2a is what was built and measured. The proposals of calls 1 to 5 were built
 as proposed and are still the owner's to change. Of S4, 4C (the comparison
-on the release's builds) and most of 4M are not run. S5 is staged and not
+on the release's builds) is run on Windows (2a: the shots and the state
+hash through the key, equal to S3's) and on Linux (2c, the laptop); most of 4M is not run. S5 is staged and not
 launched.** Staged at `main` `3cfbe61d`. Asked by the owner the same day, after PR 302 merged stages S1 to S3
 ([`sdl-gpu-round.md`](sdl-gpu-round.md)): a round doc for S4 (the player's
 setting) and S5 (the systems that need this backend). Section 1 is read from
@@ -293,13 +294,52 @@ same. The DLL's import list is the same list.
 | Direct3D 12 against Direct3D 11, these runs | 1 of 36; at most 342 pixels; one step: 6c.2's numbers |
 | `ledger_check.py`, `ledger_switches.py --check`, `ledger_registry.py --check`, `os_census.py --check` and `--boundary`, `width_census.py --check`, the two shader checks | pass |
 
-**Not done:** 4C whole (the five recipes and the ten state-hash routes on
-both widths through the key, the look, the wide ratios, the movies, a
-quicksave across entries; Linux through the key: run the same day, 2c); 4M's items 1 and 3 to 6;
+**4C on Windows, run the same day** (`s4chain.py`, its log `s4chain.log`,
+`cmp_shots.txt` and `cmp_extra.txt` in the scratch folder). 97 runs, each
+started by the launcher from an ini with `api=<word>` and
+`display=windowed` and no render variable set by hand; a run is counted
+only when the game's log names the API asked for, it ended with code 0, and
+no compiler ran beside it. The machine was left alone. The owner closed a
+window once (18:07): three starts of one run (`shop`, Direct3D 12, the
+state hash) ended at the recipe's first frame, were set aside by the chain
+and the fourth played to its end. No other run was set aside.
+
+| What | Direct3D 11 | Direct3D 12 | Vulkan |
+|---|---|---|---|
+| The five `_ab` recipes, 32-bit, against that API's shots of `sdl-gpu-round.md` 6c.6 (36, 43, 73, 35, 35 shots) | 222 of 222 byte-equal | 222 of 222 | 222 of 222 |
+| The same, the 64-bit build against the 32-bit | 222 of 222 | 222 of 222 | 222 of 222 |
+| Against Direct3D 11, the five recipes: files equal; most pixels in a file; largest step | - | 1 of 36, 342, 1; 4 of 43, 788, 2; 5 of 73, 1,080, 1; 3 of 35, 556, 1; 2 of 35, 178, 1 | the same numbers: Vulkan is byte-equal to Direct3D 12 on all 222 |
+| The look (`BOF3X_PRESENT=satpixie`), `combat_ab`, against S3's shots of that API | 38 of 43 against reference `a`, 39 against `b`, at most 2 pixels, one step (the references differ by as much: 38 of 43) | 43 of 43 | 43 of 43 |
+| The look with no roll, the same | 42 of 43, 1 pixel, one step | 43 of 43 | 43 of 43 |
+| The look with no roll against Direct3D 11 | - | 1 of 43; 994; 2 (6c.2's numbers) | 0 of 43; 49,083; 5: the other grain of 6c.3 |
+| The wide ratios 1, 2, 3, `textureglitch_ab`, against S3's shots of that API | 36 of 36, each ratio | 36 of 36, each ratio | 36 of 36, each ratio |
+| The wide ratios against Direct3D 11: most pixels in a file, one step | - | 430, 505, 382 | the same |
+| The opening movie's frames (`BOF3X_FMV_SHOT_DIR`) against S3's | none written: the movie is GDI's under Direct3D 11 on Windows | 108 of 108 byte-equal | 107 written, the 102 that S3 has byte-equal; the 107 byte-equal to Direct3D 12's |
+
+**The state hash through the key** (32-bit, the ten routes, `BOF3X_OPT=none`,
+`BOF3X_LAYERING=0`, the skip list; Direct3D 11 twice, then each of the
+others): on every route the two Direct3D 11 runs are identical, Direct3D 12
+and Vulkan are each identical to them where they agree (`statehash.py
+check`, 0 pages in disagreement), and Direct3D 12 is identical to Vulkan.
+Ticks compared: `field_menu` 1,409, `menu_screens` 1,729, `combat` 2,561,
+`shop` 3,137, `dragonTransform` 4,289, `cutsceneAndNue` 7,361, `whelpBoss`
+13,121, `worldMapAndAreaTransition` 2,113, `caughFish` 3,841,
+`masterAndManillo` 5,505: 45,066 in all.
+
+So the key reaches the backend on both widths, and what it starts is what
+S3 measured. Both game folders' `BOF3.CFG` are windowed after the chain.
+
+**Not counted:** the state hashes written beside the look's runs. They were
+taken without the skip list and differ on the pages that hold the window's
+handle at tick 0, under every pair; they say nothing.
+
+**Not done:** of 4C, the 64-bit state hash, the in-between picture, a
+quicksave across entries (Linux through the key is the laptop's, 2c); 4M's items 1 and
+3 to 6;
 the hosted suite, the exe-host run and the moved-base run on this branch;
-`data_census`, `reloc_census`, `quicksave_census`; the 64-bit build was
-built, not run; the Linux build is left to CI; `render-backend.md` and the
-release notes. A first try of the runs left the display at the ini's
+`data_census`, `reloc_census`, `quicksave_census`; the Linux build is left
+to CI; `render-backend.md` and the release notes. A first try of the runs
+left the display at the ini's
 default and so wrote "full screen" into S3's game folder's `BOF3.CFG`; it
 is put back to windowed, and those three runs are not counted.
 

@@ -19438,8 +19438,12 @@ designed in rather than bolted on.
   on the desktop's card: the game's log names Direct3D 11, then SDL's
   `direct3d12` driver, then its `vulkan` driver, each to the end with 36
   shots byte-equal to that API's shots of sdl-gpu-round.md 6c.6
-  (sdl-gpu-s4-s5-round.md 2a). **Not verified:** the comparison on the release's own builds
-  through the key (sdl-gpu-s4-s5-round.md, group 4C); a computer that
+  (sdl-gpu-s4-s5-round.md 2a). The comparison on the release's own builds
+  through the key, Windows, the same day: the five recipes on both widths
+  byte-equal to that API's shots of 6c.6 (222 of 222, each API, each
+  width), the wide ratios and the movie's frames equal to S3's, and the
+  state hash identical under the three entries on the ten routes (45,066
+  ticks). **Not verified:** a computer that
   cannot start a driver (the grey entry and the start on Direct3D 11 are
   proved by a stand-in check in `config_tests`, not by such a machine); the
   owner's eye on a window under each entry; the 32-bit game with its
