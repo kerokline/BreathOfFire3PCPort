@@ -33,11 +33,17 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
 
 000. **The road to macOS and Android, 2026-11-30** (the owner's order): the low-memory probes are run
      ([`platform-probes.md`](platform-probes.md): an ARM64 Mac cannot hold the narrow image; an Android app in the
-     emulator can; x86-64 macOS can when not PIE). **Next is the wide-image round, staged and not launched**
-     ([`wide-image-round.md`](wide-image-round.md)): the owner's six calls are answered there (the based image; every
-     64-bit build based once proved; Android based; no Rosetta build). Stage A touches no game source and **waits
-     for the owner's word to launch**. **After it, the x87 rewrite**
-     (IDEAS I75 step 1). Owed by a person: the probe's app on a phone, the probe on the Pi (the doc's section 5).
+     emulator can; x86-64 macOS can when not PIE). **The wide-image round's stage A is run, 2026-11-30, branch
+     `wide-image/round`, not merged** ([`wide-image-round.md`](wide-image-round.md); groups WA1, WA3 merged into it,
+     WA2 written on it). The window probe passes on ARM64 macOS and every other form in CI (`platform-probes.md` 6).
+     **Owed by the owner before stage B:** the three calls in [`based-image-design.md`](based-image-design.md) - item 7
+     (a quicksave's exact load holds only in the process that took it, under PIE), 12a (`Low32` of a function pointer a
+     compile error in the based build; recommended yes), 12b (a census rule failing a function-type cast that skips
+     `CodeFn`, in `width_census.py --check-based`, 29 s; recommended yes) - and the round branch's review and merge.
+     **Then stage B** (WB1 549 widenings in 236 files and WB4 495 in 340 run by directory in step; WB3 gains the
+     `PatchBytes` overload's 97 sites and `span_words.h:183`'s `OurImage`; WB5 needs a Windows placed-stack switch and a
+     Windows window probe before stage C step 5: the desktop's). **After the round, the x87 rewrite** (IDEAS I75 step
+     1). Owed by a person: the probe's app on a phone, the probe on the Pi (`platform-probes.md` 5).
 
 00. **Next, 2026-11-16** (the order is the owner's; these are the candidates):
    - **The SDL GPU render backend (IDEAS I63): stages S1 and S2 done on the laptop, 2026-11-28 and 29, branch
