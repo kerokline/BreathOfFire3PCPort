@@ -163,9 +163,20 @@ constexpr std::uint32_t kEnemyStride = 0x128;
 extern bool g_active;
 const void* StandIn(std::uint32_t key);
 
+// The key is the callee's 32-bit address, and the fuzz runs only in the hosted
+// 32-bit build (it calls copies of Capcom's 32-bit code): in a 64-bit process
+// g_active is never set. The based build cannot narrow a function of ours
+// (common/image_base.h, item 12a), so there the stand-in path is a Fatal and
+// the key is never made (docs/based-image-code-words.md 6.1, "the harnesses'
+// stand-in keys"; docs/wide-image-stage-b.md, the harness keys unit).
 template <typename F> inline F Call(F callee) {
     if (!g_active) return callee;
+#if defined(BOF3X_BASED)
+    ::bof3::Fatal("scenario_harness: a fuzz stand-in asked for in the based build, where the shadow fuzz never runs "
+                  "(it is the hosted 32-bit build's)");
+#else
     return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
+#endif
 }
 
 // A named callee, Capcom's or ours alike: SH_CALL(Flags_Test)(row, 3).
