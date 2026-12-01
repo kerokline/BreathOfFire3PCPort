@@ -148,6 +148,9 @@ Unit names are W for this round; the 64-bit round's were X.
 WB1 is the wide, shallow group and can run beside the others; WB3 and WB4
 want WA1 and WA3 merged; WB5 is last.
 
+**Staged in units, waves and gates (2026-12-01):**
+[`wide-image-stage-b.md`](wide-image-stage-b.md).
+
 **The sizes after stage A** ([`based-image-design.md`](based-image-design.md)
 11): the census splits the 1,046 widenings by what lies behind the word.
 **WB1 takes 549 in 236 files** (the image and data words); **WB4 takes 495

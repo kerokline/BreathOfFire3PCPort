@@ -1,0 +1,390 @@
+# The wide-image round, stage B: the rewrites, staged
+
+**Status:** STAGED, not launched (2026-12-01, on `wide-image/round` at
+`b6feeade`, the head of PR #307, stage A). Nothing under `src/` is changed
+and nothing was built or run for this document. Stage B of
+[`wide-image-round.md`](wide-image-round.md) section 4, cut into units for a
+coordinator to launch group by group. It waits for stage A's merge
+(`wide-image-round.md` 6, call 6). Every count below is from the commands
+in section 1, re-run today on this tree, unless a line says otherwise.
+
+## 0. The shape in one paragraph
+
+Stage A designed the based image and counted its sites
+([`based-image-design.md`](based-image-design.md) 11). Stage B rewrites
+them in the builds that exist, so that the 32-bit build's machine code does
+not move (`tools/codegen_same.py`, 0 differ) and the narrow 64-bit builds
+compute what they compute today. One wave of helpers and tools comes first
+(W0). Then ten directory units take the widenings of WB1 and WB4 together,
+one owner per file, with the `PatchBytes` sites of those files (WD1 to
+WD10, waves 1 to 3, beside WB2). Then the objects of ours (WB3, wave 4) and
+the start-up and the switch (WB5, wave 5). A separate, optional track names
+the 16 unnamed yields (Y1, Y2), so that a quicksave under the PIE based
+build loads across runs. It does not depend on stage B, but it shares four
+directories with wave 3.
+
+## 1. The counts, re-derived
+
+| What | Count | Command, or source |
+|---|---|---|
+| widenings, by side | `image` 94 + `word` 455 = **549** in **236** files (WB1); `code` **495** in **340** files (WB4); `not_address` 2 | `python3 tools/width_census.py --based --based-out <scratch>`: the same rows as `analysis/based_census.tsv`; side counted from column 6 of class `widen` |
+| files with both a WB1 and a WB4 row | 87; the union is 489 files | the same TSV |
+| `--check-based` today | "no new bare widening, every crossing read; ok": 1,046 widenings, 26 other spellings, 5,081 helper uses, 343 crossings read, 0 unread | `python3 tools/width_census.py --check-based` (29 s) |
+| `PatchBytes` sites that narrow a switch of ours | **97 in 67 files**: 85 direct `Low32(&g_x)` (61 files), 9 through a per-file helper (`Address`, `AddressOf`, `Addr`), 3 through a bare cast (`commu.cpp:700`, `commu_board.cpp:2976`, `d3d_draw.cpp:152`) | `analysis/based_verdicts.tsv`, rows whose reason names `PatchBytes`; the 85 by a scan of balanced `PatchBytes(...)` arguments over live files |
+| crossings by verdict | 87 `move`, 22 `handle`, 206 `never`, 14 `heap`, 7 `image`, 4 `open`, 2 `door`, 1 `code`; `move` and `handle` in 28 files (32 with `open` and `door`) | `analysis/based_verdicts.tsv` column 8 |
+| **`image_local` rows** | **679 in 265 files: 537 `narrow_call` and 142 `low32`** | `analysis/based_census.tsv`, column 5 `image_local` |
+| the yield audit | 50 statements, 50 rows, 0 differences; 16 live and unnamed: 14 class (a), 2 class (b); places 21 to 73 | `python3 tools/yield_audit.py --check`; `analysis/yield_audit.tsv` columns `places_min`, `places_max` |
+
+**One count differs from what stage A's notes say.** HANDOFF item 000 says
+"the 537 `image_local` rows want a reading". The 537 are the `narrow_call`
+rows alone (the census doc's table, [`based-image-census.md`](based-image-census.md)
+1). **`g_warp_message`'s two stores are not among them:** they are `low32`
+rows (`field_7.cpp:548, 549`, detail `image_local`). So the reading is of
+**679 rows**, not 537 (unit W0-r).
+
+**A second one.** [`based-image-design.md`](based-image-design.md) 9.2 says
+"7 rows change" of the 23 two-step narrowings: `gpu_2.cpp:198` (WB1),
+`mp3.cpp:119` (WB3), `crash.cpp:133`, `crash_posix.cpp:386` and
+`exe_host_posix.cpp:220, 221, 267` (WB5). Its table also gives the four
+diagnostic rows (`gapwatch.cpp:323`, `stackwatch_win32.cpp:80`,
+`stallwatch.cpp:124, 129`) a change in WB5. So 11 rows change if those are
+counted. WB5b takes all four either way.
+
+## 2. The method, as the 64-bit round's
+
+As [`x64-build-round.md`](x64-build-round.md) section 2 and 4, and
+[`wide-image-round.md`](wide-image-round.md) 3:
+
+- **Every change lands in the builds that exist.** On the 32-bit build each
+  new helper is a macro that expands to today's tokens
+  ([`based-image-design.md`](based-image-design.md) 3.1, as `Low32` is a
+  macro there: `image_base.h:141-149`). So each unit's gate is
+  `codegen_same.py`, 0 differ, on i686.
+- **The narrow 64-bit builds keep their code by construction**: `Wide` is
+  the zero-extension there and `CodeFn` the cast (design 3). Their state
+  hash is checked once a wave, not once a unit.
+- **One owner per file.** WB1 and WB4 share 87 files (section 1). The design
+  asks that "two groups never edit one file at once" (design 11). So each
+  directory unit takes both groups' rows in its files, and the `PatchBytes`
+  sites in them too (design 5.5 made those a wave of their own; folded here
+  so a file is opened once). WB3 and WB5 come after, in waves of their own.
+- **Generated files are the coordinator's.** `analysis/width_census.tsv`
+  (CI's `--check`), `analysis/based_census.tsv` and
+  `analysis/based_code_words.tsv` are regenerated by the coordinator after
+  each merge (`python3 tools/width_census.py` and `--based`). A unit does
+  not commit them, so parallel units cannot conflict in them. Both checks
+  fail only on a row the committed file lacks (`width_census.py:1430-1432`),
+  so a unit that only removes bare rows passes against the old file.
+
+### 2.1 Where the gates run
+
+| Gate | Laptop | Desktop | CI |
+|---|---|---|---|
+| `codegen_same.py` on i686 | **no**: it reads `*.obj` alone (`codegen_same.py:202`), looks for `llvm-objdump` by that name (`:187-196`; the laptop has `/usr/bin/llvm-objdump-21`), and there is no i686 build (no llvm-mingw: `CLAUDE.local.md`) | yes | no job runs it |
+| the x86-64 Windows and i686 builds compile | no | yes | yes, every push (`build.yml`, jobs `i686`, `x86_64`) |
+| the Linux build compiles, the self-test | yes (`linux-x86_64`, `-j 2`) | - | yes (`build.yml`, `linux-x86_64`) |
+| the hosted shadow suite (`BOF3X_SHADOW='*'`, 899 s on the desktop: [`hardening-1123.md`](hardening-1123.md) 2) | no: it runs in `BOF3.exe` | yes | no |
+| the ten state-hash routes, narrow Linux ELF | yes (`orig6`'s conditions, [`state-hash.md`](state-hash.md) 6) | - | no |
+| the ten routes, narrow Windows exe hosts | no | yes | no |
+| `width_census.py --check` / `--check-based` | yes (29 s each) | yes | `--check` yes (`checks.yml:171-172`); `--check-based` not yet (call 4) |
+| `fnptr_census.py --check` | no: over 15 minutes (`CLAUDE.local.md`) | - | yes (`build.yml:337`) |
+| `yield_audit.py --check` | yes (under a second) | yes | no |
+
+So the laptop writes and compiles the Linux side and runs the Linux routes;
+the desktop runs i686 `codegen_same.py` and the hosted suite **once per
+wave**, on the wave's merged tip against the wave's base. A unit on the
+laptop is merged on its Linux compile, the census checks and a green CI;
+the wave is closed by the desktop's run. If that run finds a difference,
+the unit whose files differ reopens. This is a looser gate than the 64-bit
+round's per-unit `0 differ`; call 5 asks whether to buy it back.
+
+A fresh worktree's first Linux build is the full build, about 25 minutes at
+`-j 2` (`CLAUDE.local.md`). `/usr/bin/ccache` is installed and CI's Linux
+job uses it (`build.yml:295-300`); configuring a unit's worktree with
+`-DCMAKE_CXX_COMPILER_LAUNCHER=ccache` should share objects between
+worktrees. Not measured here.
+
+## 3. The waves and units
+
+The waves are a batching for the gates and for the yield track's files.
+They are not a dependency inside stage B's waves 1 to 3: the ten directory
+units are disjoint by directory and all need only W0-h. **On the laptop at
+most two agents run at once and one heavy process at a time** (a build or a
+game run behind one `flock`, as [`state-by-name-round.md`](state-by-name-round.md)
+4a did). On the desktop a whole wave can run at once.
+
+### Wave 0: the helpers, the tools, the reading, the probe (four units, all parallel)
+
+| Unit | What | Files | Machine |
+|---|---|---|---|
+| **W0-h** the helpers | `Wide(T, w)` (design 3, 3.1: a macro, today's tokens on i686; on 64-bit a template that refuses a function type); `BOF3_NOT_ADDRESS(expr)` (9.3); `CodeFn(T, w)`, `CodeTarget(w)`, `OwnCode`, `CodeSlot32<T>` as the casts and `Slot32` on the 32-bit and narrow builds ([`based-image-code-words.md`](based-image-code-words.md)); the `PatchBytes` native overload, an always-inline wrapper over the word form (5.5); `BOF3_IN_WINDOW` expanding to the declaration (5.1); `DInputWord` / `DInputOf` as `Low32` and the widening (5.4); the `BOF3X_BASED` branch of each, with `Low32` of a function pointer a compile error there (the owner, 2026-12-01, item 12a). With call 3: a compile-only `linux-x86_64-based` preset | `src/common/image_base.h`, a code-word header beside it, `src/hook/detour.h`, `CMakePresets.json` (call 3) | laptop; desktop for i686 |
+| **W0-t** the tools | `width_census.py`: read `Wide(`, `CodeFn(`, `CodeTarget(` as the door, not a bare widening; class a cast inside `BOF3_NOT_ADDRESS(...)` as `not_address` by spelling, keeping the `NOT_ADDRESS` list (`width_census.py:1019-1022`) until the markers land; **the 12b rule**: in `--check-based`, a bare `widen` row with `side = code` fails (design 9.4; the owner, 2026-12-01). `fnptr_census.py`: follow `CodeFn` and `CodeTarget` as it follows `Code` (`fnptr_census.py:430`), so WA3's some 1,500 sites do not fall to `unresolved` (design 9.4). Optional: `codegen_same.py` given `--ext .o` and `llvm-objdump-NN`, so the laptop can compare two Linux builds' objects (an extra gate; it does not replace i686) | `tools/width_census.py`, `tools/fnptr_census.py`, `tools/codegen_same.py` | laptop (`fnptr_census.py --check` is CI's) |
+| **W0-r** the `image_local` reading | Read the **679** rows (537 `narrow_call`, 142 `low32`, 265 files: section 1) for a static of ours that the rule classed `image` because a local holds it, as `out` holds `g_warp_message` (`field_7.cpp:439`, stored at `:548-549`). Each one found gets a verdict row (`move`), a line in this doc, and goes to WB3a. Most lie in `src/game/magic` (217), `field` (165), `effect` (91) | `analysis/based_verdicts.tsv`, `docs/based-image-census.md` (a section added) | laptop; no build |
+| **W0-p** the Windows window probe | A Windows form of `tools/platform_probe/window_probe.cpp`: `VirtualAlloc2` with `MEM_ADDRESS_REQUIREMENTS` at 4 GB alignment, else reserve 8 GB, release, reserve the aligned 4 GB, retry once (design 2.1). "Owed before stage C step 5" (design 2.1). Run on the desktop and, if it fits, as a Windows job in `probes.yml` | `tools/platform_probe/`, `.github/workflows/probes.yml` | **desktop** |
+
+W0-h merges first: every later unit uses its helpers. W0-t merges before
+any WD unit, so `fnptr_census.py --check` in CI follows the new spelling
+from the first rewrite.
+
+### Waves 1 to 3: the widenings and the switches, by directory (ten units and WB2)
+
+Each WD unit rewrites, in its own files only: the `side = image` and
+`word` widenings to `Wide(T, w)`; the `side = code` widenings to
+`CodeFn(T, w)` (or `CodeTarget(w)` for a `void*`); the per-file helpers'
+bodies (`Widen`, `FrameOf`, the `Fn` helpers: they keep their names,
+design 9.1); and the `PatchBytes` sites to the native overload (drop the
+`Low32`, the helper or the cast). Sizes from section 1's TSVs:
+
+| Unit | Wave | Directories | WB1 rows | WB4 rows | `PatchBytes` rows (files) | Files | Also |
+|---|--:|---|--:|--:|--:|--:|---|
+| **WD1** | 1 | `src/game/effect` | 20 | 144 | 8 (7) | 122 | |
+| **WD2** | 1 | `src/game/magic`, `src/game/boss` | 17 | 108 | 0 | 98 | |
+| **WB2** | 1 | `src/common/slot32.h`, `tools/gen_symbols.py` | - | - | - | 2 | `Slot32<T>`'s two conversions through `Wide` and `Low32`; `CodeSlot32<T>` for the 26 code-table members ([`based-image-code-words.md`](based-image-code-words.md)) |
+| **WD3** | 2 | `src/game/area`, `community`, `minigame` | 43 | 51 | 8 (5) | 75 | |
+| **WD4** | 2 | `src/game/battle`, `src/game/shop` | 67 | 42 | 13 (11) | 33 | |
+| **WD5** | 2 | `src/game/platform`, `src/input`, `src/audio`, `src/render`, `src/os`, `src/common`, `src/launcher` | 94 | 8 | 27 (17) | 38 | `gpu_2.cpp:198`, the two-step row of WB1 (design 9.2); markers at `game_window_other.cpp:56`, `ui_imgui.cpp:1222, 1239, 1468`, `sound_sdl.cpp:1034` (9.3) |
+| **WD6** | 3 | `src/game/field` | 82 | 36 | 14 (9) | 42 | |
+| **WD7** | 3 | `src/game/scenario` | 40 | 66 | 2 (2) | 23 | |
+| **WD8** | 3 | `src/game/*.{cpp,h}` (the four harnesses, `msgbox_callees.h`, `move_script_bytes.h`) | 54 | 8 | 0 | 12 | the 8 harness macro definitions (`area_harness.h:106, 112` and the three others: design 9.1), not their 1,029 uses |
+| **WD9** | 3 | `src/game/menu`, `core`, `text` | 83 | 29 | 25 (16) | 37 | |
+| **WD10** | 3 | `src/hook` | 49 | 3 | 0 | 19 | `task_census.cpp:57`, a `uptr_var` row that carries a word (design 11); markers at `exe_host.cpp:421`, `crash_posix.cpp:295`, `crash_win32.cpp:174` |
+| **total** | | | **549** | **495** | **97 (67)** | **499** | |
+
+The 499 files are the 489 with a widening and 10 with a `PatchBytes` site
+alone. Each WD unit also takes, in its files, the 10 live narrowings of our
+functions (to `OwnCode`) and the 7 message sites of WA3's shape 9
+([`based-image-code-words.md`](based-image-code-words.md) 6.1 and shape 9),
+since item 12a makes each a based compile error.
+
+**Pairs on the laptop:** WD1 and WD2; then WB2 and WD3; then WD4 and WD5;
+then WD6 and WD7; then WD8 and WD9; then WD10 alone. WD1 is the
+largest in files (122, at 1.3 rows a file: mechanical). **Wave 3 is the
+yield track's directories** (`src/game/core`, `field`, `scenario`,
+`src/hook`; section 4): it runs after Y1 and Y2 merge, or before they
+start, never beside them.
+
+**After wave 3:** the coordinator regenerates the census; `--check-based`
+should then show 0 bare widenings but the two `not_address` rows inside
+their markers, and the 12b rule 0 failures. That is the point for call 4.
+
+### Wave 4: the objects of ours (WB3, two units)
+
+| Unit | What | Files | Machine |
+|---|---|---|---|
+| **WB3a** the room of ours and the statics | The room of ours (`0x01000000..0x02000000`, a bump allocator, design 2.2, 5.1) beside `image_base.h`; `BOF3_IN_WINDOW` on the ten hard cases (design 5.2: the render shim's four COM singletons, the sound device and buffer pool, the message pool, the battle, Config and pause rooms, the two particle rooms, `g_far`, `g_extra`; `kCopies` by `Img(pc)`); **`g_warp_message`** (`field_7.cpp:439`, the audit's find: [`quicksave-portable-audit.md`](quicksave-portable-audit.md) 3.5) and any W0-r found; the other `move` rows (render surfaces through `LowAlloc`, the mp3 decoder and `mp3.cpp:119`, `g_roll_text`, the self-tests' stand-ins: design 5.2); `LowAlloc` / `LowFree` as `Crt_calloc` / `Crt_free` and the arena always on in the based build (5.3); `span_words.h:183`'s `OurImage` listing the room of ours as its one content section in the based build (5.6) | `move` rows' files (`analysis/based_verdicts.tsv`): `render_shim.cpp`, `gfx_snapshot.cpp`, `sound_sdl.cpp`, `sound_ours.cpp`, `music.cpp`, `sound.cpp`, `msg_pool.cpp`, the text rooms, `effect_kind_43.cpp`, `effect_kind_a0.cpp`, `sprt_draw.cpp`, `rdata_consts.h`, `map_rim.cpp`, `field_7.cpp`, `mp3.cpp`, `scena_sc15.cpp`, `snapshot.cpp`, `crt_rest.cpp`, `span_words.h`, and the rest of the 28 | laptop; desktop for i686 |
+| **WB3b** the handles | The DirectInput table `g_dinput[8]`, `index + 1` (design 5.4, 6 rows: `d_input.cpp`, `pad_read.cpp`); the `FileToken` as an index (`file_token.h`, `file.cpp`, 7 rows); `Music_Events` kept as a value; `Game_Hwnd` and `Game_HInstance` left as values. Files with handle rows alone: `d_input.cpp`, `pad_read.cpp`, `file.cpp`, `game_window_win32.cpp`, `game_window_other.cpp`, `magic_080.cpp`, `music_seq.cpp`, `sound_in.cpp`; files with both kinds (`sound_ours.cpp`, `music.cpp`, `sound.cpp`) are WB3a's | **desktop** (DirectInput is Windows code; CI compiles it) |
+
+WB3a and WB3b share no file, so they run in parallel.
+
+### Wave 5: the start-up and the switch (WB5, three units)
+
+| Unit | What | Files | Machine |
+|---|---|---|---|
+| **WB5a** the POSIX start-up and the task switch | The window in the `.preinit_array` entry; the layout table, one line per range with `static_assert`s (design 2.2, 2.3); the low fence `[0x10000, 4 GB)` (2.4, recommended there); the header page left closed and `Mode()` the constant 2 (2.5, item 10: the 16 KB page); `exe_host_posix.cpp:220, 221, 267` and `:111` (9.2, the `uptr_var` row); `LowArena::OpenAt` "inside the window" (2.3 step 7); `task_switch_x86_64.h` (design 6: `Bof3_ImageAt`, `sp = base + word`, `Task_Restart`'s entry, `Task_SetStackBase`'s check); then the other x86-64 `asm` blocks, read one by one (23 in all: `wide-image-round.md` 1; a `grep` for `__x86_64__` and `asm` in one live file names 14 files, and `task_switch_x86_64.h` is x86-64 whole) | `src/hook/exe_host_posix.cpp`, `src/os/posix/`, `task_switch_x86_64.h`, `crt_rest.cpp`, `heap_arena.cpp`, the `asm` files | laptop |
+| **WB5b** the snapshot, the reporter, the diagnostics | **`snapshot.cpp:854`'s `entry >> 32`** (the audit's find, [`quicksave-portable-audit.md`](quicksave-portable-audit.md) 3.3): in the based build map the native entry back with `Bind_VaOfFunction`; the census lists lines 852-853 but not 854, so no check catches it. The quicksave's `dll_base` as the module's page number (design 7, `snapshot.cpp:288, 412-413`); the crash reporter (design 8: `crash.cpp:131-139`, `crash_posix.cpp:383-388`, the window named once); the four diagnostic two-step rows (section 1) | `src/hook/snapshot.cpp`, `crash.cpp`, `crash_posix.cpp`, `gapwatch.cpp`, `stackwatch_win32.cpp`, `stallwatch.cpp` | laptop; `crash_win32.cpp` and `stackwatch_win32.cpp` compile on the desktop and in CI |
+| **WB5c** the Windows start-up | The window by `VirtualAlloc2` (after W0-p proves it); the reservations in `src/os/win32` in the order of 2.3, in `bof3x.dll`'s first initialiser (`.CRT$XCB`); **a Windows `RunOnPlacedStack`** that sets the thread block's `StackBase`, `StackLimit` and `DeallocationStack` as a fiber switch does (2.3: "not written, not run"); **`ImageBase()` from `g_runBase` on Windows** and `DetectHost` without `Low32(base)` (3.3, `host_win32.cpp:24`); the based `bof3x.exe` without `.stub`, `.game`, `.pool`, the image mapped into the window (3.3, option (b) of [`x64-build-design.md`](x64-build-design.md) 1.4) | `src/os/win32/`, `src/hook/host_win32.cpp`, `src/hook/exe_host.cpp`, the link | **desktop** |
+
+WB5a and WB5b share no file and run in parallel; WB5c runs on the desktop
+beside them. WB5c is the least known unit: a new loader for the based exe,
+designed but not tried.
+
+## 4. The yield track (optional, parallel to stage B; the order is the owner's)
+
+**Goal:** a quicksave taken under the PIE based build loads across runs as
+today's narrow build does, by naming the places that are not portable now.
+The audit sizes it ([`quicksave-portable-audit.md`](quicksave-portable-audit.md)
+0, 2): 16 live statements, none never portable; 28 frames in 22,920 on four
+routes (0.12 %), every one at a statement of Y1.
+
+**Behaviour-neutral, as the state-by-name round's B2**
+([`state-by-name-sites.md`](state-by-name-sites.md) 9): the game's functions
+call what they called in the same order, cut into functions; the writes are
+to statics of ours outside the span. Gate: the state hash identical tick for
+tick to the track's base on the routes that reach the statements and two
+that do not (`masterAndManillo`, `shisuMinigame`, `bridgeWalk`, `combat`);
+`task_census.py --sites` with 0 disagreements; `yield_audit.py --check`
+updated (each row's `site` column); a quicksave at each reached statement
+loaded across two runs. **It does not depend on stage B**, and stage B does
+not depend on it. It shares files with wave 3 (section 3).
+
+| Unit | Statements | Places (min to max) | Files | Frames measured |
+|---|---|--:|---|--:|
+| **Y1** `transition.cpp` | `WaitWord`'s sleep (`:344-349`, 4 chains), `MenuModeEnter`'s two (`:385, 386`, 2 chains each), `GameMode9_Leave`'s two (`:1470, 1471`), and `Transition_Kind20` (`:511-519`, class (b): `level`, 4 bytes) | 11 to 11 | `src/game/core/transition.cpp`, `src/hook/task_yield.h` (the site list) | all 28 |
+| **Y2** the field and the scenes | `LeaderPanel_S8Leave` (1 to 11 chains), `PartySet_ErrorLoop` (1), six scene steps (1 to 5 each), `Scena17_EndTask` (1), `Scena03_Object5` (class (b): 1 byte, 9 nested in a wait; 1 to 19 chains) | 10 to 62 | `leader_panel.cpp`, `mode_11.cpp`, `scena_03.cpp`, `scena_10_3.cpp`, `scena_13_2.cpp`, `scena_14_2.cpp`, `scena_17.cpp`, `field_3.cpp` (the callers' cuts), `task_yield.h` | 0 |
+| **Y3** (optional) the warp page and the composed row | `kNpRuntimeSlot` / `kNpTextOurs` (audit 3.5): a rule that names a word into `g_warp_message` and the reading row's composed text by buffer and offset, with the buffer's bytes in a participant | - | `snapshot.cpp`, `span_words.h`, `field_7.cpp`, `msgbox.cpp` | 0 (needs the Definitive Edition mod's data, or a reading-row mod) |
+
+The places sum to 21 to 73, the audit's "up to 73 sites"
+(`analysis/yield_audit.tsv`). Site ids: Y1 takes 16 to 26, Y2 from 27, so
+the two can be written without a clash in `task_yield.h`'s `SiteId`
+(`task_yield.h:92-111` ends at 15, B2's last). Y1 and Y2 both touch
+`task_yield.h`; run them one after the other, Y1 first.
+
+**The per-chain or per-frame question** (audit 0, "three things", 2): one
+site per (statement, chain), as B2 did, gives up to 73 sites, most in Y2.
+A site record per frame (each frame on the chain names its own resume
+point) makes the count additive: one cut per call edge. Y1 is one chain a
+statement but `WaitWord` (4) and `MenuModeEnter` (2), so it is the same
+work either way. Y2 is where the choice matters (call 2).
+
+What the track does not cover: `kNpTaskEntry` is stage B's (WB5b);
+`kNpTableUnmeasured` cannot happen in the based build; `kNpSlotCode` is a
+guard never met, and item 12a makes its cause a compile error in the based
+build; `kNpHosted` is the hosted build's alone (audit 3).
+
+## 5. The gates, by group
+
+| Group | Gate | The stage A finds it must take |
+|---|---|---|
+| W0-h | i686 `codegen_same.py` 0 differ (the headers reach every object); the three builds compile; the self-test | `Wide` refusing function types (design 3.1); `Low32` of a function pointer a compile error in the based build (12a); `BOF3_NOT_ADDRESS` (9.3); the `PatchBytes` wrapper (5.5) |
+| W0-t | `width_census.py --check` and `--check-based` pass on today's tree; CI's `fnptr_census.py --check` passes | the 12b rule in `--check-based`, not in `fnptr_census.py` (design 9.4); the marker read by spelling (9.3) |
+| W0-r | every one of the 679 rows read; `--check-based` passes | `g_warp_message` and its kind (audit 3.5; HANDOFF 000) |
+| W0-p | the probe passes on the desktop (a window on a 4 GB boundary, the image's and stack's words mapped, stray words fault) | design 2.1, 12 ("the window on Windows has not run") |
+| WB2 | i686 0 differ; the three builds compile; `sizeof(GameData)` asserts hold (`wide-image-round.md` 4) | - |
+| WD1..WD10 | i686 0 differ (the desktop, once per wave); the three builds compile; CI's `fnptr_census.py --check`; `--check-based` passes; no based compile error left in the unit's files (call 3); the hosted shadow suite on the wave's tip (desktop) | the 8 non-address markers in their units; `gpu_2.cpp:198` (WD5); the 10 own narrowings and 7 message sites (12a); the `PatchBytes` sites |
+| end of wave 3 | the ten routes on the narrow Linux ELF identical to the round base's pair (laptop); the same on the Windows 64-bit exe host (desktop); `--check-based` with no bare widening (call 4) | - |
+| WB3a | i686 0 differ (`BOF3_IN_WINDOW` and the overload are today's tokens there); the three builds compile; the ten routes on the narrow Linux ELF unchanged; the self-test (its stand-ins move) | `g_warp_message`; `span_words.h:183`'s `OurImage`; `mp3.cpp:119` |
+| WB3b | i686 0 differ; the x86-64 Windows build compiles; the hosted suite | - |
+| WB5a | the narrow Linux ELF's ten routes identical (nothing moved: `wide-image-round.md` 4); the self-test; the based compile (call 3) | the 16 KB header page closed (design 2.5); `exe_host_posix.cpp`'s three two-step rows |
+| WB5b | the same; `snapshot.cpp`'s self-test passes; the reporter's text read from a forced fault on the narrow ELF | `snapshot.cpp:854`'s `entry >> 32`; `dll_base` (design 7); the crash reporter's two rows |
+| WB5c | the i686 build's code unchanged (0 differ); the Windows 64-bit exe host's ten routes identical | W0-p's answer; the Windows placed stack |
+| Y1, Y2 | section 4 | the per-chain or per-frame choice (call 2) |
+
+The "three builds" are i686 and x86-64 (llvm-mingw; CI or the desktop) and
+`linux-x86_64` (the laptop and CI).
+
+## 6. Laptop and desktop
+
+**The laptop** (`CLAUDE.local.md`: Linux, about 5 GiB, two agents at most,
+no llvm-mingw): W0-h, W0-t, W0-r; WB2; WD1 to WD10 (writing and the Linux
+compile); WB3a; WB5a, WB5b; the narrow Linux ELF's routes each wave; Y1,
+Y2, Y3.
+
+**The desktop**, named for hand-off:
+
+| Hand-off | What | When |
+|---|---|---|
+| D-gate | i686 `codegen_same.py` of each wave's merged tip against its base; the hosted shadow suite; the i686 and x86-64 builds by hand when CI is not enough | at the end of each wave (0 to 5) |
+| W0-p | the Windows window probe | wave 0; before WB5c and before stage C step 5 |
+| WB3b | the DirectInput handle table | wave 4 |
+| WB5c | the Windows start-up, placed stack, `ImageBase()` on Windows, the based exe | wave 5 |
+| D-routes | the ten routes on the Windows 64-bit (and 32-bit) exe hosts | after waves 3, 4 and 5 |
+
+## 7. The owner's calls
+
+1. **When does the yield track run?** Recommended: **Y1 now**, beside
+   stage A's review and waves 0 to 2 (its one source file is in wave 3's
+   `core`); Y2 after a short note on call 2; both merged before wave 3
+   opens their directories, and before the next beta. The other answer:
+   after stage B, which delays a portable quicksave under PIE to stage C.
+2. **The site record: per chain or per frame?** Recommended: **per chain
+   for Y1** (11 sites, B2's shape, no format question), and **decide for Y2
+   by a short design note** first: Y2 holds up to 62 of the 73 places and
+   no route reached any of its statements. Whether a per-frame record changes
+   the `TASKS` record's format is not checked.
+3. **The based compile in stage B?** Recommended: **yes**. W0-h adds a
+   compile-only `linux-x86_64-based` preset, so `Wide`'s refusal and item
+   12a fail at build time from the first unit. Stage C then makes it link
+   PIE and run (`wide-image-round.md` stage C step 1). The other answer
+   keeps the preset in stage C, and the `BOF3X_BASED` branches are compiled
+   nowhere until then.
+4. **When does `--check-based` enter CI?** Recommended: **at the end of
+   wave 3**, with the 12b rule, once the coordinator's regenerated census
+   shows no bare widening: CI then holds the line while waves 4 and 5 and
+   stage C run. The round doc put it at stage D (`wide-image-round.md` 4).
+5. **Where does the i686 `codegen_same.py` run?** Recommended: **on the
+   desktop, once per wave** (section 2.1). The other answer is a per-unit
+   gate, as the 64-bit round had, which on the laptop needs llvm-mingw
+   fetched as CI fetches it (`build.yml:54-69`) and two i686 builds per
+   check in 5 GiB.
+
+## 8. Not verified
+
+- **Nothing here was built or run.** That `Wide`, `CodeFn`, `BOF3_IN_WINDOW`,
+  `BOF3_NOT_ADDRESS` and the `PatchBytes` wrapper keep the i686 code byte for
+  byte is expected from `Low32`'s history (design 12), not measured.
+- **That the narrow 64-bit code does not move** is by construction, not by a
+  comparison: `codegen_same.py` reads no Linux objects today (W0-t's
+  optional extension would measure it).
+- **The unit sizes** count census rows. A per-file helper's uses (5,081:
+  [`based-image-census.md`](based-image-census.md) 2) are not edited but
+  depend on the helper's body; their compile is the check.
+- **The 10 own narrowings and 7 message sites** were not mapped to units by
+  file here; each unit finds its own from WA3 6.1.
+- **The `image_local` reading** may find more statics of ours than
+  `g_warp_message`; WB3a's size grows by what W0-r finds.
+- **The 23 x86-64 `asm` blocks** are the round doc's count; the 14 files
+  here are a `grep`, not a census.
+- **ccache across worktrees** on the laptop is not measured.
+- **The yield track's place counts** are the audit's reading; it did not
+  follow three callers (audit 5), so Y2's high count may grow.
+- **WB5c** (a based exe with the image mapped by our loader, a Windows
+  placed stack) is designed, not tried. W0-p is its first evidence.
+
+## 9. The brief, per group
+
+Each brief names the goal, the files it owns, the docs to read first
+([`wide-image-round.md`](wide-image-round.md), this doc,
+[`based-image-design.md`](based-image-design.md) 3, 5, 9, 11,
+[`based-image-code-words.md`](based-image-code-words.md),
+[`based-image-census.md`](based-image-census.md)), its worktree and build
+directory, the checks that mean done, and the hand-back report. Rules 1, 3,
+4 and 7 restated: no game data in a doc or a commit; an address is a
+constant, never reformatted; no stub (a based branch is written in full or
+it is a `Fatal` naming the case); every commit `git commit -s`. A unit does
+not commit the generated census files (2). A usage cut resumes with a
+message naming the next step; only the hand-back report means merge.
+
+- **W0-h.** Write the helpers of section 3's wave 0 row, each with its three
+  bodies (32-bit macro, narrow 64-bit, `BOF3X_BASED`). Spell each 32-bit
+  form as the tokens it replaces. Owns `src/common/image_base.h`, a new
+  code-word header, `src/hook/detour.h`, `CMakePresets.json` if call 3 is
+  yes. Done: the three builds compile, the self-test passes, the desktop's
+  i686 `codegen_same.py` 0 differ. Report: each helper's three bodies, the
+  object count compared.
+- **W0-t.** Teach `width_census.py` the new doors, the marker and the 12b
+  rule; teach `fnptr_census.py` `CodeFn` and `CodeTarget`. Owns `tools/`
+  only. Done: both census checks pass on today's tree; a scratch file with a
+  bare function-type widening fails `--check-based`; CI green. Report: the
+  rule's message, the counts before and after.
+- **W0-r.** Read the 679 `image_local` rows; give each static of ours a
+  `move` verdict with its line. Owns `analysis/based_verdicts.tsv` and a new
+  section of `based-image-census.md`. Done: every row read, `--check-based`
+  passes. Report: what was found, by file.
+- **W0-p (desktop).** The Windows window probe. Owns
+  `tools/platform_probe/` and `probes.yml`. Done: a passing run on the
+  desktop, its window address and each case. Report: as
+  [`platform-probes.md`](platform-probes.md) 6's rows.
+- **WB2.** `Slot32` through `Wide` / `Low32`; `CodeSlot32` for the 26
+  code-table members. Owns `src/common/slot32.h`, `tools/gen_symbols.py`.
+  Done: `sizeof(GameData)` asserts hold; the three builds compile; i686 0
+  differ.
+- **WD1 to WD10.** Rewrite every `widen` row of your directories (section 3
+  table) by its census `side`: `image`/`word` to `Wide(T, w)`, `code` to
+  `CodeFn(T, w)` or `CodeTarget(w)`; the `PatchBytes` sites to the native
+  overload; the own narrowings to `OwnCode`; the markers and two-step rows
+  your row names. Touch no file outside your directories. Take the rows from
+  `analysis/based_census.tsv` (`class = widen`) and
+  `analysis/based_verdicts.tsv` (reason names `PatchBytes`). Done: no `widen`
+  row of your files is left in a fresh `--based` run but the markers; the
+  Linux build compiles; no based compile error in your files; CI green.
+  Report: rows rewritten by kind, files, anything the census classed wrong.
+- **WB3a.** The room of ours and every `move` row (section 3, wave 4),
+  `g_warp_message` and W0-r's finds, `LowAlloc`, `OurImage`. Done: i686 0
+  differ; the narrow Linux ELF's ten routes unchanged; the self-test; the
+  based compile. Report: each object, its holder, its size in the room.
+- **WB3b (desktop).** The handle tables. Done: i686 0 differ; the x86-64
+  build compiles; the hosted suite. Report: each handle's reader.
+- **WB5a.** The POSIX window and layout, the low fence, the header page, the
+  task switch, the `asm` blocks. Done: the narrow ELF's routes identical; the
+  self-test; the based compile. Report: each `asm` block's verdict.
+- **WB5b.** `snapshot.cpp:854`, `dll_base`, the crash reporter, the four
+  diagnostics. Done: as WB5a, and a forced fault's report read. Report: the
+  report's lines before and after.
+- **WB5c (desktop).** The Windows start-up and placed stack, `ImageBase()`,
+  the based exe. Done: the i686 code unchanged; the Windows 64-bit exe
+  host's routes identical. Report: what was tried and what the unwinder did.
+- **Y1, Y2.** Name the statements of section 4 as B2 named its sites
+  ([`state-by-name-sites.md`](state-by-name-sites.md) 7 to 9): a site per
+  (statement, chain), or per frame for Y2 if call 2 says so. Owns the files
+  of its row and `task_yield.h`'s ids in its range. Done: section 4's gate.
+  Report: the sites, the frames at no site before and after, the hashes.
