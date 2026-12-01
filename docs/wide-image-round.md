@@ -10,6 +10,17 @@ proposed and has run nowhere. **The owner answered the six calls on
 becomes based once stage C passes; Android takes the based image; no Rosetta
 build, the Mac build is ARM64; stage A is held for the owner's word.**
 
+**Stage A: done but for the owner's review (2026-11-30, branch
+`wide-image/round`).** Its three documents:
+[`based-image-census.md`](based-image-census.md) (WA1, the census),
+[`based-image-code-words.md`](based-image-code-words.md) (WA3, the code words
+and the window probe, which passed in CI on every form:
+[`platform-probes.md`](platform-probes.md) 6) and
+[`based-image-design.md`](based-image-design.md) (WA2, the design; two items
+in its section 10 are the owner's). Section 1's counts below are corrected
+from WA1's census; stage B's sizes are the design's section 11. Stage B
+waits for the owner's review.
+
 ## 0. Why now
 
 The 64-bit builds keep the image narrow: the game's words are 32 bits, so
@@ -38,13 +49,13 @@ ever):
 | What | Count | Where the width lives |
 |---|---|---|
 | `Img(va)` places | 16,082 | a 32-bit word on every host (`src/common/image_base.h`): unchanged by either road below |
-| a native address narrowed into a word | 745 `Low32(p)` in 474 files, 4 `LowBlock` | **one helper**: a `Fatal` at or above 4 GB |
+| a native address narrowed into a word | 735 `Low32(p)` in 472 files (745 was a `grep` that counted comments and the two definitions: WA1), 2 `LowBlock` calls | **one helper**: a `Fatal` at or above 4 GB |
 | a word widened into a native address | **1,046 sites in 490 files** | **no one helper**: `reinterpret_cast<T*>(static_cast<std::uintptr_t>(w))` spelled at each, and in small helpers per file |
 | of them: a word read from memory / a parameter / `Img()` / a code place / other | 364 / 362 / 94 / 30 / 196 | |
 | the generated pointer-typed members | 111, through `Slot32<T>` | one generated type |
-| what the narrowed address is (the helper's callers) | the image 829, a record handed out of the image 537, **an object of ours 67 + 3**, **a function of ours 40 + 1**, the draw pool 15, a system object 5 + 2, our C run time 2, the heap 1, unread 43 + 3 | |
+| what the narrowed address is (the helper's callers) | the image 829, a record handed out of the image 537, **an object of ours 67 + 3**, **a function of ours 40 + 1**, the draw pool 15, a system object 5 + 2, our C run time 2, the heap 1, unread 43 + 3 | WA1: these leave out the 355 direct `Low32` calls; with them **255 narrowings were read by hand**, not 87 |
 | `std::uintptr_t` spelled | 1,337 in 527 files | a reading each: some hold a native address, some a word |
-| `%p` and `%08X` of a place in a message | 528 | 394 print a word, 111 a pointer, 23 narrow |
+| `%p` and `%08X` of a place in a message | 537 (528 before PR 302) | 394 print a word, 120 a pointer, 23 narrow |
 | x86-64 `asm` blocks | 23 (10 to the Win64 rule) | the task switch loads the stack pointer from a 32-bit word |
 | record offset sites, for the full widening | 9,059 record sites and 27,427 raw sites (`data_census.py`, as I53 has them; not counted again today) | |
 
@@ -137,6 +148,16 @@ Unit names are W for this round; the 64-bit round's were X.
 WB1 is the wide, shallow group and can run beside the others; WB3 and WB4
 want WA1 and WA3 merged; WB5 is last.
 
+**The sizes after stage A** ([`based-image-design.md`](based-image-design.md)
+11): the census splits the 1,046 widenings by what lies behind the word.
+**WB1 takes 549 in 236 files** (the image and data words); **WB4 takes 495
+in 340 files** (the code words: WA3's 472 function-type casts plus 23
+`void*` task entries, harness macros and a `WNDPROC`), so WB4 is the larger
+in files and the two share many: run them by directory in step. 2 stay
+casts. **WB3 grows by a wave**: the `PatchBytes` overload's 97 sites in 67
+files, besides the objects in about 30 files and the state hash's sections
+of ours (design 5.6).
+
 ### Stage C: the first based run (one agent, then the coordinator's runs)
 
 1. The preset `linux-x86_64-based`: the same source, `Wide` and `Low32` with
@@ -206,15 +227,21 @@ defect or an entry, by the ledger's rule.
 
 - **Nothing here has been built.** That `Wide` as a macro leaves the 32-bit
   code byte for byte is expected from `Low32`'s history, not measured.
-- **The census sees two spellings of a widening.** A third spelling it does
-  not know would be missed by WB1 and found by stage C as a fault, on Linux.
-  How many there are is not known; WA1's first job is to look.
-- **The cost of the addition** is not measured.
-- **Whether every object of ours can move into the window** is WA1's reading,
-  not done. A static table the game holds a word to is the hard case.
-- **The window on ARM64 macOS** (4 GB reserved above 4 GB, a small part of it
-  mapped) is expected to work and is WA3's probe, not run. Executable memory
-  inside it is not wanted: code words are looked up.
+- **The census sees two spellings of a widening.** Answered by WA1: a search
+  found three more (`uptr_var` 20, `intptr` 3, `int_literal` 3) and 5,081
+  uses of 88 one-line helpers; 8 widenings are not addresses
+  ([`based-image-census.md`](based-image-census.md) 2). A spelling hidden in
+  a template or an `asm` block would still be missed.
+- **The cost of the addition** is not measured. The probe's code-word lookup
+  cost 2.2 to 2.6 ns against 2.2 ns on Linux, 2.96 against 2.67 ns on ARM64
+  macOS: one row, a hot table, not the game.
+- **Whether every object of ours can move into the window**: answered by
+  WA1's reading (87 move, 22 handle, ten of the moves statics) and decided
+  by WA2 (a block each in a room of ours,
+  [`based-image-design.md`](based-image-design.md) 5). Not built.
+- **The window on ARM64 macOS**: answered. WA3's probe passed there and on
+  every other form in CI, the window at `0x200000000000` each time
+  ([`platform-probes.md`](platform-probes.md) 6). No Windows form has run.
 - **The 9,059 and 27,427** are I53's figures from 2026-11-01, not counted
   again.
 - **How long each stage takes.** A guess, not an estimate: stage A is a day's
