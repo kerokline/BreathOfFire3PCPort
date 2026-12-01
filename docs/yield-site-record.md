@@ -1,6 +1,6 @@
 # The yield track's unit Y2: a site per chain, or a record per frame
 
-**Status:** DRAFT - PROPOSED (2026-12-01, read against `quicksave/y2-design`
+**Status:** DECIDED (the owner, 2026-12-01; section 6), not built (2026-12-01, read against `quicksave/y2-design`
 off `quicksave/y1-transition` `d475773c`; nothing built, nothing run). The
 owner's stage B call 2 ([`wide-image-stage-b.md`](wide-image-stage-b.md) 7,
 on the wide-image round's branch): "decide for Y2 by a short design note
@@ -338,6 +338,12 @@ Each unit's gate is 3d's; each updates `yield_audit.py`'s `site` column for
 its rows when the two branches meet (`state-by-name-sites.md` 17).
 
 ## 6. For the owner
+
+**Answered by the owner, 2026-12-01:** 1, the mixed answer, **yes**. 2, **`Parse`'s check**. 3, the scene steps
+under the menu **left not portable** until a route shows a run there. 4, **new recipes first** for Y2c and Y2d:
+a resume entry no take has proved is not built (Y1's four untaken sites share their functions with a taken
+sibling; Y2c's and Y2d's would not). 5, `PartySet_ErrorLoop` **not named**: a data-error screen loads as its save.
+Y2a starts after the desktop's checks of Y1.
 
 1. The mixed answer of section 4: the frame record for the eight nested
    statements, plain sites for the two loops?
