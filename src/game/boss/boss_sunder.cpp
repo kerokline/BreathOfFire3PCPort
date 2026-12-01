@@ -44,7 +44,7 @@ void StoreKindTables(U fc, U f4, U f8) {
 
 using EntryBossSc = U (__cdecl*)(U);
 
-EntryBossSc EntryAt(U table, unsigned index) { return reinterpret_cast<EntryBossSc>(static_cast<std::uintptr_t>(L(At(table + 4 * index)))); }
+EntryBossSc EntryAt(U table, unsigned index) { return CodeFn(EntryBossSc, L(At(table + 4 * index))); }
 
 // jmp [table + 4 * Sprite_Current[at]]: the table's `entries` handlers, a
 // Fatal past them (the original jumps through whatever follows). The jmp

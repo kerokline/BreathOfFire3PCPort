@@ -74,7 +74,7 @@ void StoreKindTables(U fc, U f4, U f8) {
 
 using EntryBossSc = U (__cdecl*)(U);
 
-EntryBossSc EntryAt(U table, unsigned index) { return reinterpret_cast<EntryBossSc>(static_cast<std::uintptr_t>(L(At(table + 4 * index)))); }
+EntryBossSc EntryAt(U table, unsigned index) { return CodeFn(EntryBossSc, L(At(table + 4 * index))); }
 
 // jmp [table + 4 * Sprite_Current[at]]: the table's `entries` handlers, a
 // Fatal past them (the original jumps through whatever follows). The jmp
@@ -156,7 +156,7 @@ void SetCell(unsigned char* p, U value) { SetLong(p, static_cast<std::int32_t>(v
 // reads that word).
 using Forward = void (__cdecl*)(unsigned);
 
-Forward EntryBossSd(U table, unsigned index) { return reinterpret_cast<Forward>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + 4 * index))))); }
+Forward EntryBossSd(U table, unsigned index) { return CodeFn(Forward, static_cast<U>(Long(At(table + 4 * index)))); }
 
 // jmp [table + 4 * Sprite_Current[at]]: the table's `entries` handlers, a
 // Fatal past them (the original jumps through the dword after).

@@ -110,7 +110,7 @@ void Call0(std::uint32_t address) { MH_WORD(Fn0, address)(); }
 // A .data table's entry, read in place, the index unchecked (as the
 // originals' `jmp / call [eax*4 + table]`).
 magic_harness::Handler Entry(std::uint32_t table, unsigned index) {
-    return reinterpret_cast<magic_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * index)))));
+    return CodeFn(magic_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * index))));
 }
 
 // Gpu_SetDrawMode(Gfx_PacketNext, 0, 1, tpage, 0).
@@ -189,7 +189,7 @@ void SendMotes(unsigned char actor) {
         m[1] = 0;
         m[0xB] = actor;
         m[9] = static_cast<unsigned char>(delay);
-        unsigned char* const o = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(owner)));
+        unsigned char* const o = Wide(unsigned char*, static_cast<std::uint32_t>(owner));
         Inc(o[0xB]);
     }
 }

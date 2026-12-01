@@ -99,8 +99,7 @@ void Call0(std::uint32_t address) { MH_WORD(Fn0, address)(); }
 // recorders), the index checked against the table's length.
 magic_harness::Handler Entry(const char* who, std::uint32_t table, unsigned entries, unsigned index) {
     if (index >= entries) PastTable(who, index, entries);
-    return reinterpret_cast<magic_harness::Handler>(
-        static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * index)))));
+    return CodeFn(magic_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * index))));
 }
 
 // Gfx_ClutStrip / Gfx_ClutStripSource word indices: row 26 (0x812980 /

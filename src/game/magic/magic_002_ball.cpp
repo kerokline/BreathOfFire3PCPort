@@ -158,7 +158,7 @@ C3_EXPORT void __cdecl Magic002_Start(void) {
 // +0x80) reaches 0x28.
 C3_EXPORT void __cdecl Magic002_Wait(void) {
     const unsigned char* const slot = Pointer(::bof3::Img(BattleFlow_TaskCurrent_addr));
-    const auto* const ball = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(rv::As<records::BattleTask>(slot)->owner));
+    const auto* const ball = Wide(const unsigned char*, rv::As<records::BattleTask>(slot)->owner);
     if (ball[9] < 0x28) return;
     Inc(Sc()[1]);
 }

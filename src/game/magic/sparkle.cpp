@@ -128,7 +128,7 @@ template <typename T, typename F> T As(F* f) { return reinterpret_cast<T>(reinte
 namespace {
 
 unsigned char* Ptr(std::uint32_t cell) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(magic_fx_reached::Long(magic_fx_reached::At(cell)))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(magic_fx_reached::Long(magic_fx_reached::At(cell))));
 }
 
 std::int32_t PtrValue(const unsigned char* p) {
@@ -313,7 +313,7 @@ unsigned char* ActorRecord(unsigned char actor) {
 // a jmp read in place, the type unchecked (the spawns store 0).
 void Dispatch(const Pool& p) {
     const unsigned type = Cur(p)[kType];
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(move_script::Long(Mem(p.types + 4 * type)))))();
+    CodeFn(Handler, static_cast<std::uint32_t>(move_script::Long(Mem(p.types + 4 * type))))();
 }
 
 // original (e.g. 0x4B9B30): the sparkle's phase +2 through a three-entry
@@ -755,7 +755,7 @@ constexpr std::uint32_t kActor073[6] = {bof3::addr::Magic073_ActorStart, bof3::a
 constexpr std::uint32_t kActor074[6] = {bof3::addr::Magic074_ActorStart, bof3::addr::ActorFx_Tint, bof3::addr::ActorFx_TintUp, bof3::addr::ActorFx_WaitStep4, bof3::addr::ActorFx_Untint, bof3::addr::ActorFx_End};
 
 void CallCell(std::uint32_t table, unsigned index) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(move_script::Long(Mem(table + 4 * index)))))();
+    CodeFn(Handler, static_cast<std::uint32_t>(move_script::Long(Mem(table + 4 * index))))();
 }
 
 }  // namespace
@@ -924,7 +924,7 @@ MFX_EXPORT void __cdecl Sparkle_End(void) {
 // after it are data, and nothing checks the type - 0x4B8D70 sets it to 0.
 extern "C" void __cdecl Sparkle_Dispatch(void) {
     const unsigned type = CurBattleItems()[battle_items::at::kType];
-    reinterpret_cast<void (__cdecl*)()>(static_cast<std::uintptr_t>(battle_items::Long(battle_items::At(::bof3::Img(battle_items::at::kSparkleTypes.v) + 4 * type))))();
+    CodeFn(void (__cdecl*)(), battle_items::Long(battle_items::At(::bof3::Img(battle_items::at::kSparkleTypes.v) + 4 * type)))();
 }
 
 // original 0x4B9000 (PSX MAGIC070's): the sparkle's type 0 (Sparkle_Types'

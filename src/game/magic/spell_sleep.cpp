@@ -137,7 +137,7 @@ void LoadActorMatrix(const unsigned char* sc, const short* angles) {
 // [table + phase * 4]`, bounded.
 Handler TableEntry(const char* who, std::uint32_t table, unsigned entries, unsigned phase) {
     if (phase >= entries) bof3::Fatal("%s: phase %u, past the %u-entry table 0x%X", who, phase, entries, (unsigned)table);
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * phase)))));
+    return CodeFn(Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * phase))));
 }
 
 }  // namespace

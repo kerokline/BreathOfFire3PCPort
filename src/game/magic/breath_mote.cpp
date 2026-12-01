@@ -114,7 +114,7 @@ unsigned char* Record(std::uint32_t pool, unsigned k) { return Mem(pool + k * at
 
 void CallCell(const char* who, std::uint32_t table, unsigned index, unsigned entries) {
     if (index >= entries) PastTable(who, index, entries);
-    reinterpret_cast<magic_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * index)))))();
+    CodeFn(magic_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * index))))();
 }
 
 // Callees of other units, ours now, by name: S37's MagicFx_FreeCurrentRecord
@@ -309,7 +309,7 @@ inline float* Xy(unsigned char* prim, unsigned offset) { return reinterpret_cast
 // A .data table of handlers, read in place as the original reads it (during
 // the fuzz its entries are the harness's recorders).
 Handler DataPhase(std::uint32_t table, unsigned index) {
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * index)))));
+    return CodeFn(Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * index))));
 }
 
 // Callees.

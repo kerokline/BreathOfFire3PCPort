@@ -86,7 +86,7 @@ void Bump(unsigned char& b, int by) { b = static_cast<unsigned char>(b + by); }
 
 // A .data dispatch table's entry, read as the original reads it.
 magic_harness::Handler Entry(std::uint32_t table, unsigned index) {
-    return reinterpret_cast<magic_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * index)))));
+    return CodeFn(magic_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * index))));
 }
 
 // `imul` then `sar`: a 32-bit product that wraps, shifted arithmetically.
@@ -188,7 +188,7 @@ unsigned char* PartyRecord(unsigned i) { return Mem(::bof3::Img(ObjTrio_addr) + 
 unsigned char* EnemyRecord(unsigned i) { return Mem(::bof3::Img(Battle_Enemies_addr) + i * at::kEnemyStride); }
 
 void CallCell(std::uint32_t table, unsigned index) {
-    reinterpret_cast<magic_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(L(table + 4 * index))))();
+    CodeFn(magic_harness::Handler, static_cast<std::uint32_t>(L(table + 4 * index)))();
 }
 
 // The link of a primitive at the task's position: MapView_LinkPrimAt(+0x34,
