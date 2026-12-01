@@ -53,8 +53,12 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      identical to the base; `shisuMinigame` one tick of the music thread's flags, which the base gives both ways;
      `masterAndManillo` one page from tick 715 - words naming our `fishing_text.cpp` buffers, which moved a page as the
      code grew (a gap in the state hash, and a static of ours the census classed `image_local`: stage B's W0-r). Not
-     reached by any route: sites 16, 20, 21, 26. **The desktop owes for Y1:** `codegen_same.py`, the hosted shadow
-     suite and the fuzz (`rest_3g_fuzz.cpp`, `mode_flow_fuzz.cpp`), the i686 build. Y2 waits for a design note on the
+     reached by any route: sites 16, 20, 21, 26. **The desktop's checks for Y1, run 2026-12-01** (`d475773c`; scratch `D:\bof3x-runs\s4b`, `y1.sh`): the i686 build
+     compiles; against `main` `b8938ea7`'s objects 1,128 of 1,134 are byte-equal and the code differs in four
+     (`transition.cpp`, and `task.cpp`, `snapshot.cpp`, `task_census.cpp`, which use `task_yield.h`; `codegen_same.py
+     --code-only`); the hosted shadow suite exits 0 with 922 summary lines of 0 mismatches, `rest_3g` and `mode_flow`
+     among them; the exe host's self-test exits 0. Not run for Y1: the moved base (it fails on `main` for another
+     reason: D443, branch `fix/movedbase-snapshot-selftest`), the 64-bit build, the ten routes on Windows. Y2 waits for a design note on the
      site record (stage B's call 2). **Then stage B** (WB1 549 widenings in 236 files and WB4 495 in 340 run by directory in step; WB3 gains the
      `PatchBytes` overload's 97 sites and `span_words.h:183`'s `OurImage`; WB5 needs a Windows placed-stack switch before
      stage C step 5. The Windows window probe has run on the desktop, 2026-12-01: every line passes, and the
@@ -146,8 +150,14 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      `d3d11` and `vulkan` on llvmpipe and to S2's, the Radeon's numbers again; the ten state-hash routes identical
      on 45,257 ticks; `api=d3d12` is refused in words and starts Direct3D 11; the page draws. **On Windows, the desktop, the same day** (2a): the comparison through the key (4C): the five recipes
      on both widths, the look, the wide ratios and the movie's frames equal to S3's, the state hash identical under
-     the three entries on the ten routes. Left of S4: most of 4M,
-     the hosted suite on the branch, the owner's eye on the page and on a window. **S5 is staged, not launched**: S4 is the launcher's "Graphics API" box and the backend
+     the three entries on the ten routes. **What PR 306 listed as not verified, run on the desktop 2026-12-01** (its
+     section 2d, 127 runs): the shots, the look, the wide ratios and the movie equal to 2a's after the present-mode
+     change, both widths; the in-between picture; the 64-bit state hash identical under the three entries (45,066
+     ticks); a quicksave across the entries exact on 30 loads (the key is not in its settings); the hosted suite and
+     the exe host pass. **Two finds, neither S4's:** the moved base's snapshot self-test fails since 2026-11-26 (a
+     quicksave's word naming at a moved base; fixed on branch `fix/movedbase-snapshot-selftest`, not merged), and
+     `quicksave_census.py check` has 783 objects with no rule (not in CI; its rules are behind the tree). Left of S4:
+     4M's items 2 (a driver forced absent), 4 and 6. **S5 is staged, not launched**: S4 is the launcher's "Graphics API" box and the backend
      in the Windows release, with no default changed; S5a makes the renderer ready on the machines that exist (a
      build with no Direct3D 11, the shaders as MSL, a GPU probe for the Pi, the Mac runners and Android); S5b, the
      first picture on each system, waits for the based image and the x87 rewrite. The twelve owner's calls are answered
