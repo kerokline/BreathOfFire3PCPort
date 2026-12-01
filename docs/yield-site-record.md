@@ -493,7 +493,7 @@ byte of ours.
 
 ### 8.5 Measured (2026-12-01, the desktop)
 
-The outputs are outside the tree, in `D:of3x-runs\y2a` (`gates\`, the
+The outputs are outside the tree, in `D:\bof3x-runs\y2a` (`gates\`, the
 scripts `y2a.sh`, `prep_base.sh`, `hash.py`; launcher copies `L`, `L64`,
 `Lbase`). The branch at `6af70e0f`, against `main` `133acb6a` built in the
 same worktree.
