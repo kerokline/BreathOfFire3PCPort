@@ -330,6 +330,29 @@ Ticks compared: `field_menu` 1,409, `menu_screens` 1,729, `combat` 2,561,
 So the key reaches the backend on both widths, and what it starts is what
 S3 measured. Both game folders' `BOF3.CFG` are windowed after the chain.
 
+**A tear, seen by the owner in the window (2026-11-30), and the present
+mode.** Playing the build, the owner saw a tear under Direct3D 12 and under
+Vulkan and none under Direct3D 11, the look on or off. No comparison above
+can see it: they read the game's frames, not the screen. **Read:** with no
+vsync asked (the default; the launcher has no key for it) Direct3D 11
+presents a one-buffer `DISCARD` swap chain with interval 0
+(`render_d3d11.cpp:925`), which in a window goes through the desktop's
+compositor; the backend asked SDL for `IMMEDIATE` first, and SDL's Direct3D
+12 driver presents that with `DXGI_PRESENT_ALLOW_TEARING`
+(`SDL_gpu_d3d12.c:8086-8095`; `MAILBOX` is the same interval 0 without the
+flag). The owner's log said `render: present mode immediate`. **Changed,
+the owner's word:** `SetPresentMode` asks for `MAILBOX` first, then
+`IMMEDIATE`; neither waits for the display, so the game's pace is its own
+as before. **Checked:** `textureglitch_ab` through the key under each
+driver logs `present mode mailbox`, ends with code 0, and its 36 shots are
+byte-equal to the runs above. **Not verified: that the tear is gone** -
+only a person at the screen can say; the build is in the owner's play
+folder. The Vulkan driver's side of `IMMEDIATE` was not read. Not run
+again with this build: the rest of the chain, the 64-bit build, Linux
+(there the Wayland window had no `IMMEDIATE` and took `MAILBOX` already,
+`sdl-gpu-round.md` 5). A vsync box in the launcher is not built and is its
+own item if the owner wants one.
+
 **Not counted:** the state hashes written beside the look's runs. They were
 taken without the skip list and differ on the pages that hold the window's
 handle at tick 0, under every pair; they say nothing.

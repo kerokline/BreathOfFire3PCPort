@@ -1496,13 +1496,19 @@ void MakeTarget(U w, U h) {
 }
 
 // The swap chain's present mode for `vsync`, set and logged. Without vsync:
-// SDL's IMMEDIATE where the window takes it, else MAILBOX, else what the
-// window has (VSYNC is always there).
+// SDL's MAILBOX where the window takes it, else IMMEDIATE, else what the
+// window has (VSYNC is always there). MAILBOX first, because neither waits
+// for the display and IMMEDIATE tears: a present in the middle of a refresh
+// (SDL's Direct3D 12 driver presents it with DXGI_PRESENT_ALLOW_TEARING,
+// SDL_gpu_d3d12.c:8094; the owner saw the tear under both drivers,
+// 2026-11-30). Direct3D 11 with no vsync does not tear in a window - its
+// one-buffer swap chain goes through the desktop's compositor - and MAILBOX
+// is the mode that does the same: the newest frame, shown at a refresh.
 void SetPresentMode(bool vsync) {
     SDL_GPUPresentMode mode = SDL_GPU_PRESENTMODE_VSYNC;
     if (!vsync) {
-        if (SDL_WindowSupportsGPUPresentMode(g_device, g_window, SDL_GPU_PRESENTMODE_IMMEDIATE)) mode = SDL_GPU_PRESENTMODE_IMMEDIATE;
-        else if (SDL_WindowSupportsGPUPresentMode(g_device, g_window, SDL_GPU_PRESENTMODE_MAILBOX)) mode = SDL_GPU_PRESENTMODE_MAILBOX;
+        if (SDL_WindowSupportsGPUPresentMode(g_device, g_window, SDL_GPU_PRESENTMODE_MAILBOX)) mode = SDL_GPU_PRESENTMODE_MAILBOX;
+        else if (SDL_WindowSupportsGPUPresentMode(g_device, g_window, SDL_GPU_PRESENTMODE_IMMEDIATE)) mode = SDL_GPU_PRESENTMODE_IMMEDIATE;
     }
     if (!SDL_SetGPUSwapchainParameters(g_device, g_window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, mode)) Fail("SDL_SetGPUSwapchainParameters");
     bof3::Log("render: present mode %s%s",
