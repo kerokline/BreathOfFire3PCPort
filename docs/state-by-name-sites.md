@@ -372,20 +372,21 @@ routes identical tick for tick to the round base.
 ## 10. Left, for the list after this round
 
 Every nested yield the staging census (2.1) or this round's measured, that
-is not a site. A take that stands in one is written "not portable" ("a task
+is not a site. (Updated 2026-12-01 by unit Y1, Part Y1: the rows struck
+through are sites now; the scene steps and the field's yields the yield
+audit found are unit Y2's, `wide-image-stage-b.md` 4.) A take that stands in one is written "not portable" ("a task
 stands at no named place (task 0)"), as before; section 11 shows one.
 
 | Function (original) | Frames (staging, 16 routes; this round, 8) | The yields | Alive across them | What a site would need | Why left |
 |---|---|---|---|---|---|
-| `GameMode8_Leave` (`0x4964E0`, mode 8 step 2, the mode's way back to mode 1) | 16 (`masterAndManillo`); 16 (the same) | `WaitLoadRest3g(&Mode8Frame)` (the bank's load, a framed sleep a try) and `WaitWord(&Mode8Frame)` (the transition word, a framed sleep while it is set); the 16 frames are all the second (`GameMode8_Leave+0x167`, both helpers inlined) | nothing of the step's frame (the bank byte and the music test are read before, the return cells after); the helpers' frame callback, which is constant per call | the two helpers taking a site from their caller as the waits do (`WaitAt`), the step cut after each (`Music_FadeOut` test, `Transition_Start(0)`, the word's wait; then `Field_ChangeArea` from the return cells, `Music_FadeOutStop` test, mode 1, step 0), two sites with no locals, resume entries "the rest of the helper's loop, the rest of the step, the pass end, the loop" | not a caller of the two waits (the brief's first order); one route, one 16-frame window; its proof needs takes inside that window on `masterAndManillo` |
-| `GameMode9_Leave` (`0x496660`, modes 9 and 10 step 2) | 6 (`shisuMinigame`); not run this round | two `Task_Sleep(1)`, then `WaitWord(&LoadingFrame)` | nothing (the bank, the transition, the mode words are all after) | three sites (the two sleeps, the framed wait), the step cut after each, no locals | as above; `shisuMinigame` was not among this round's routes |
-| `MenuModeEnter` (`0x4965D0` / `0x4966F0`, modes 9 and 10 step 0) | 6 (`shisuMinigame`); not run | `WaitWord(&LoadingFrame)`, two `Task_Sleep(1)`, `WaitLoadRest3g(nullptr)` | **the argument `file`** (the DAT number, `0xCB` or `0x31A`), an `int` read after the first three yields: four bytes of locals, or one site per caller (`GameMode9_Enter`, `GameMode10_Enter`) | four sites (or eight, per caller), `file` in the locals, the step cut after each yield | as above |
-| `WaitLoad` in `GameMode3_Enter` (the menu's DAT) and `GameMode3_Leave` (the party set, the commu file) | 0 on every route measured (File_LoadDone answers at once here) | a sleep a try while `File_LoadDone` is 0 | nothing | a site each, no locals, resume "the loop's test, the rest of the step" (for `GameMode3_Leave` the cut functions are already there) | never reached: no take could prove it |
-| `Transition_Kind20` (task 2; A2's 1) | 0 | its own sleeping loop | A2's 1 | A2's 1 | A2's |
+| ~~`GameMode8_Leave`~~, ~~`GameMode9_Leave`~~, ~~`MenuModeEnter`~~ (modes 8, 9, 10) | 16 + 6 + 6 | the transition word's framed wait (`WaitWord`) and the steps' sleeps | - | - | **named by unit Y1** (Part Y1 below, sites 16 to 25): no frame of the routes measured stands at no site now. Their `WaitLoadRest3g` (the bank's or the file's load, a framed sleep a try) stays at no site: never reached, as `WaitLoad` below |
+| `WaitLoad` in `GameMode3_Enter` (the menu's DAT) and `GameMode3_Leave` (the party set, the commu file); `WaitLoadRest3g` in `GameMode8_Leave`, `GameMode9_Enter`, `GameMode10_Enter` (Y1's steps); `WaitLoadFramed` in `Shop_Open`, `Shop_Close` | 0 on every route measured (File_LoadDone answers at once here) | a sleep a try while `File_LoadDone` is 0 | nothing (in `MenuModeEnter`: `file`, already read) | a site each, no locals, resume "the loop's test, the rest of the step" (for `GameMode3_Leave` and Y1's steps the cut functions are already there) | never reached: no take could prove it |
+| ~~`Transition_Kind20`~~ (task 2) | 0 | its own sleeping loop | `level` | - | **named by unit Y1** (site 26); still reached by no route measured |
 | The scene scripts' and the battle's waits | 0 on 16 routes (2.1, answer 1) | - | - | - | none seen; the round doc's 8 |
 
 The census of a route that reaches none of these leaves task 0 at a site on
-every frame (section 11): of the eight routes this round, seven.
+every frame (section 11): of the eight routes this round, seven. With Y1's
+sites the eighth, `masterAndManillo`, too, and `shisuMinigame` (section 16).
 
 ## 11. Measured (2026-11-25, the laptop, the Linux x86-64 ELF of `sbn/B2`)
 
@@ -520,3 +521,234 @@ and logs, `bin/` the scripts, `selftest1.log`.
 - The hosted build with Capcom's waits in the callee tables: a step's
   `WaitAt` sets the word, Capcom's wait never takes it, the `WaitAt` clears
   it, and the take is not portable (no entry written). By the source; not run.
+
+---
+
+# Part Y1: the mode steps' wait and sleeps (sections 13 to 18)
+
+**Status:** STABLE (2026-12-01, verified the same day on the laptop, the
+Linux x86-64 build of `quicksave/y1-transition` off `main` `b8938ea7`;
+section 16 has the measurements). The yield track's unit Y1
+(`wide-image-stage-b.md` 4 and 9, on the wide-image round's branch; the yield
+audit, `quicksave-portable-audit.md` there). Built: eleven sites, ids 16 to
+26 (`task_yield.h`), one per (statement, chain) as B2 did (the owner's call):
+`WaitWord`'s sleep under its four callers, `MenuModeEnter`'s two sleeps under
+its two callers, `GameMode9_Leave`'s two sleeps, and `Transition_Kind20`'s
+loop; their resume entries and the steps cut into functions the resume
+entries share (`src/game/core/transition.cpp`); the census tool's chain check
+for them (`tools/task_census.py`). No change to `snapshot.cpp`, `task.cpp` or
+the probe. No ledger entry: no behaviour changes (section 15). Not played by
+the owner. Kept in this file, not a new doc: Part Y1 is B2's shape applied to
+the rows of B2's section 10, and section 10 points here.
+
+## 13. The callers, counted
+
+**From the code** (`grep` of `WaitWord`, `MenuModeEnter`, the steps and
+`Transition_Kind20` over `src/`): `WaitWord` and `MenuModeEnter` are
+anonymous-namespace helpers of `transition.cpp`, called by name only - no
+callee table, no `SH_CALL`, no fuzz calls them by themselves (the fuzz,
+`rest_3g_fuzz.cpp`, runs the steps). The plan's counts hold, read against
+the source at `b8938ea7`:
+
+| Statement (base lines) | Callers (chains) | Rest after the yield | Alive across it |
+|---|---|---|---|
+| `WaitWord`'s sleep (`:344-349`) | `MenuModeEnter` under `GameMode9_Enter` (`0x4965D0`) and under `GameMode10_Enter` (`0x4966F0`); `GameMode8_Leave` (`0x4964E0`); `GameMode9_Leave` (`0x496660`): **4** | the loop's test; then the caller's rest | the frame callback (`LoadingFrame` or `Mode8Frame`), a constant of each caller; in `MenuModeEnter` also `file` |
+| `MenuModeEnter`'s two sleeps (`:385`, `:386`) | `GameMode9_Enter`, `GameMode10_Enter`: **2 each** | (the second sleep,) `LoadDatFile(file)`, the load's wait, the CLUT rows, step up, the dirty byte | **`file`** (`0xCB` or `0x31A`), read after all three yields: a constant of each caller, so a site per caller keeps no locals |
+| `GameMode9_Leave`'s two sleeps (`:1470`, `:1471`) | `GameMode9_Run` and `GameMode10_Run` both dispatch it as step 2 (`GameMode9_Steps[2]`, `GameMode10_Steps[2]`); `StepDispatchRest3g` calls it last and both `Run`s return at once: **1 each** | (the second sleep,) the bank, `Transition_Start(3)`, the word's wait, the mode words, `Field_Frame` | nothing |
+| `Transition_Kind20`'s sleep (`:511-519`), task 2 | task 2's body through `Transition_Task`'s table: **1** | the loop's test, `SetFadeHold(0)`, `Task_Exit` | **`level`**, 4 bytes (class (b)); the angle word is `Cond_AngleFB`, in the span |
+
+So 4 + 2 x 2 + 2 + 1 = **11 sites**, the plan's "11 to 11". Nothing needed
+more than B2's shape: no restructure, no locals beyond one word. Every
+handler between `Field_Task` and the step (`GameModeN_Run`'s
+`StepDispatchRest3g`) calls the step last, so a resume entry is "the rest of
+the helper, the rest of the step, `FieldTaskPassEnd`, `FieldTaskLoop`" as in
+B2. `GameMode8_Leave`'s, `MenuModeEnter`'s and `GameMode9_Leave`'s other
+yields, the loads' `WaitLoadRest3g`, stay at no site: never reached
+(`File_LoadDone` answers at once here; the audit's "dead"), as B2's `WaitLoad`.
+
+## 14. The sites
+
+| Id | Name (`kSites`) | The yield | Resume entry | Locals |
+|--:|---|---|---|---|
+| 16 | `WaitWord (MenuModeEnter, GameMode9_Enter)` | `WaitWord` in `MenuModeEnter(0xCB)` | `ResumeWaitWordMode9Enter`: `WaitWord` from its test (`LoadingFrame`), `MenuModeAfterWait(0xCB, mode 9's sites)`, the pass end, the loop | none (0) |
+| 17 | `WaitWord (MenuModeEnter, GameMode10_Enter)` | the same in `MenuModeEnter(0x31A)` | `ResumeWaitWordMode10Enter`: the same with `0x31A` and mode 10's sites | none |
+| 18 | `WaitWord (GameMode8_Leave)` | `WaitWord` in `GameMode8_Leave` | `ResumeWaitWordMode8Leave`: `WaitWord` from its test (`Mode8Frame`), `Mode8LeaveAfterWait`, the pass end, the loop | none |
+| 19 | `WaitWord (GameMode9_Leave)` | `WaitWord` in `GameMode9_Leave` | `ResumeWaitWordMode9Leave`: `WaitWord` from its test (`LoadingFrame`), `Mode9LeaveAfterWait`, the pass end, the loop | none |
+| 20 | `MenuModeEnter (GameMode9_Enter, the first sleep)` | the first `Task_Sleep(1)` | `ResumeMenuModeSleep1Mode9`: `MenuModeAfterSleep1(0xCB, ...)` (site 21's sleep, then the rest), the pass end, the loop | none |
+| 21 | `MenuModeEnter (GameMode9_Enter, the second sleep)` | the second | `ResumeMenuModeSleep2Mode9`: `MenuModeAfterSleeps(0xCB)`, the pass end, the loop | none |
+| 22 | `MenuModeEnter (GameMode10_Enter, the first sleep)` | as 20 under mode 10 | `ResumeMenuModeSleep1Mode10` | none |
+| 23 | `MenuModeEnter (GameMode10_Enter, the second sleep)` | as 21 under mode 10 | `ResumeMenuModeSleep2Mode10` | none |
+| 24 | `GameMode9_Leave (the first sleep)` | its first `Task_Sleep(1)` | `ResumeMode9LeaveSleep1`: `Mode9LeaveAfterSleep1` (site 25's sleep, the bank, the transition, site 19's wait, the rest), the pass end, the loop | none |
+| 25 | `GameMode9_Leave (the second sleep)` | its second | `ResumeMode9LeaveSleep2`: `Mode9LeaveAfterSleeps`, the pass end, the loop | none |
+| 26 | `Transition_Kind20` | task 2's loop | `ResumeKind20`: `Kind20Loop` from its test with the take's level | `Kind20Locals` (4): the level |
+
+**How a yield knows its site.** B2's waits are called through callee tables
+with one byte, so their callers name the site in a static (`WaitAt`,
+`g_waitSite`). `WaitWord` and `MenuModeEnter` are ours alone, called by name,
+so the site is an argument: `WaitWord(site, frame)`, and `MenuModeEnter(file,
+sites)` with a `MenuModeSites` triple (the wait, the first sleep, the second)
+that `GameMode9_Enter` and `GameMode10_Enter` hand as constants beside their
+file (`kMode9File`/`kMode9Sites`, `kMode10File`/`kMode10Sites`). No static of
+B2's is touched. Each yield sleeps through `Task_YieldAt(site, 1, nullptr, 0,
+SH_CALL(Task_Sleep))` (kind 20 through `mode_flow::g.sleep`, its own callee),
+in place of the callee's `sleep(1)`.
+
+**One text, entered two ways.** `WaitWord` sleeps at its loop's end, so its
+resume entries call `WaitWord` itself (the loop from its test). Each step is
+cut after each of its yields into functions of the span and the caller's
+constants, each calling the next (`MenuModeEnter` -> `MenuModeAfterWait` ->
+`MenuModeAfterSleep1` -> `MenuModeAfterSleeps`; `GameMode8_Leave` ->
+`Mode8LeaveAfterWait`; `GameMode9_Leave` -> `Mode9LeaveAfterSleep1` ->
+`Mode9LeaveAfterSleeps` -> `Mode9LeaveAfterWait`), called by the step and by
+the resume entries, so a resume entry at any site runs exactly the rest,
+including the later yields. Kind 20 is the fades' shape (A2's sites 4, 5):
+`Kind20Loop` entered from its test, by the body with level 0 and by the
+resume entry with the take's.
+
+## 15. No behaviour changes
+
+The game's functions call what they called, in the order they called it,
+through the same callees: the sleeps go through `SH_CALL(Task_Sleep)` /
+`mode_flow::g.sleep`, now as `Task_YieldAt`'s fifth argument; the steps'
+statements are the same statements in the same order, cut into functions;
+the file numbers and frame callbacks are the same constants. The only writes
+added are to `task_yield::g_entries`, a static of ours outside the span. The
+fuzz of the steps (`rest_3g_fuzz.cpp`, `mode_flow_fuzz.cpp` for kind 20) sees
+the same recorded calls: `SH_CALL(Task_Sleep)` is still evaluated once a
+sleep, and `Task_YieldAt` calls the recorder it is handed. What changes on
+the machine: the stack is deeper by `Task_YieldAt`'s frame (`0x318`..`0x368`
+from the slice's top at sites 17 to 25, against `0x308`..`0x318` at the base),
+and the code and our statics move (section 16 shows one consequence in the
+hash, not in the game). The state hash shows it: four routes identical tick
+for tick to the base, but for that address and one run-dependent tick of the
+music thread (section 16).
+
+## 16. Measured (2026-12-01, the laptop, the Linux x86-64 ELF of `quicksave/y1-transition`)
+
+The captures are outside the tree, in `~/bof3x-runs/y1_1201/` on the laptop
+(they hold game data): `base/` and `y1/` the two ELFs, `sh/` the state-hash
+runs with the census probe on and the census tables (`census_base.txt`,
+`census_y1.txt`), `dump/` the raw dumps of section 16's two differences,
+`qs/` the takes, their recipes and logs (`all.txt`), `bin/` the scripts,
+`selftest.log`.
+
+- **The build** (`cmake --build build-linux-x86_64 -j 2`, incremental on the
+  base build of `b8938ea7` in the same worktree): clean; the one warning, an
+  unused `kDialogueGlyphs` in `title.cpp`, is the base's (`title.cpp`
+  includes `task_yield.h`).
+- **The self-test**: exit 0, 10,428 log lines, `snapshot: self-test passed`.
+- **The state hash.** `masterAndManillo`, `shisuMinigame` (they reach the
+  statements), `bridgeWalk`, `combat` (they do not), headless, `--direct`,
+  `en-US`, under `orig6`'s conditions (`--only-slot0`, `BOF3X_SCALE=2`,
+  `BOF3X_OPT=none`, `BOF3X_LAYERING=0`, the skip list), this build against
+  the base built first in the same worktree, both with the census probe on;
+  `statehash.py diff`:
+
+  | Route | Ticks | Base against base (a second run) | Y1 against base |
+  |---|--:|---|---|
+  | `bridgeWalk` | 2,074 | - | **identical** |
+  | `combat` | 2,602 | - | **identical** |
+  | `masterAndManillo` | 5,505 | identical | one page, `0x7E1000`, from tick 715 on: **a pointer to our `g_lines` (`fishing_text.cpp`), moved by the build** (below) |
+  | `shisuMinigame` | 4,583 | identical | two pages at tick 3,590 alone (`0x7DE000`, `0x803000`): **the music thread's timing, seen in the base too** (below) |
+
+  *`masterAndManillo`'s page.* Raw dumps (`BOF3X_STATEHASH_DUMP`) of both
+  builds at ticks 715, 3300, 3400 and 5400: every differing word of the page
+  is in `Effect_Objects` (`+0x3D0`, and at 3300 four more at `+0x450`..`+0x4D4`)
+  and holds an address in our `g_lines`, the fishing text's buffer that
+  `fishing_text.cpp` repoints the game's line records at: base
+  `0x11521260 + k`, Y1 `0x11522260 + k`, with the same offset `k` (0, 4,
+  0xCB, 0xCC, 0x102, 0x10C) in both. `nm` puts `g_lines` at `0x11521260` in
+  the base ELF and `0x11522260` in Y1's: the buffer moved one page because
+  `transition.cpp`'s code grew, and the text the game points at is the same.
+  This is the language overlay's class ([`state-hash.md`](state-hash.md) 6:
+  "under a language overlay the pair is recorded with the build under
+  test"); `BOF3SH3` names our pointers by their text only in the slots it
+  knows, and these copies in `Effect_Objects` are not among them (a finding
+  for the hash, not for this unit). No other page differed on any tick.
+
+  *`shisuMinigame`'s tick.* At tick 3,590 alone `Music_Loops`,
+  `Music_Finished` and `MoveScript_Var7` (one apart) differ, and agree again
+  at 3,591: the frame on which the music thread's end of track is seen. It is
+  run-dependent and not the build's: the route cut at 3,620 frames, run on
+  each ELF, gave the base the outcome Y1's full runs give (cut base against
+  full Y1, and cut Y1 against full Y1: identical on all 3,607 ticks; cut
+  base against full base: these two pages at 3,590). Two full runs of each
+  ELF gave the same outcome per ELF, so it is stable on a quiet machine but
+  falls either way.
+- **The census agrees.** `task_census.py --sites` over the four routes of
+  this build: **0 disagreements**, every frame of all four flat by its chain
+  with every live task carrying its site (5,520, 4,560, 2,040 and 2,580
+  frames). Task 0 at no site: base **28 frames** (`GameMode8_Leave` 16,
+  `MenuModeEnter` 6, `GameMode9_Leave` 6 - the audit's frames to the frame),
+  Y1 **0**. The frames per site (`--list-runs`):
+
+  | Site | Frames | Where (`Frame_Counter`) | Return address after `Task_YieldAt` |
+  |--:|--:|---|---|
+  | 18 | 16 | `masterAndManillo` 3290..3305 (task 2 at site 4 on the first 15) | `GameMode8_Leave+0x173` (`WaitWord` inlined) |
+  | 17 | 4 | `shisuMinigame` 1153..1156 | `MenuModeEnter+0x71` (`WaitWord` inlined), under `GameMode10_Enter+0x57` |
+  | 22 | 1 | 1157 | `MenuModeAfterWait+0x4c` |
+  | 23 | 1 | 1158 | `MenuModeAfterWait+0x84` (`MenuModeAfterSleep1` inlined) |
+  | 24 | 1 | 1845 | `GameMode9_Leave+0x8c` (`mov $0x18,%edi` before the call) |
+  | 25 | 1 | 1846 | `GameMode9_Leave+0xc7` (`mov $0x19,%edi`) |
+  | 19 | 4 | 1847..1850 | `Mode9LeaveAfterSleeps+0xb3` |
+
+  So the frames the audit measured - `GameMode8_Leave` 16 (at `WaitWord`),
+  `MenuModeEnter` 6, `GameMode9_Leave` 6 - all stand at named sites. Sites
+  16, 20, 21 (mode 9, `Field_Request` 7) and 26 (kind 20) were reached by no
+  route. The census matches a Y1 site from two ends of the chain (the
+  function that called `Task_YieldAt` and the first step or resume entry
+  above it), looking past one stale word as it does for the waits (the frame
+  callback's `Field_LoadingFrame+0x2e`, an old `Boot_Task+0x1f7`); where the
+  compiler merged two yields of a step into one function the chain names a
+  set, and the return addresses above, each carrying one site only, tell them
+  apart.
+- **Portable loads in a live game, forced** (as in 11: `qs/run.sh` - the live
+  proof form, then the cross form, a fresh process in the live run's folder
+  with `--run-game none` and `BOF3X_QSPORTABLE=1`, then `quicksave_check.py
+  cross`; `orig6`'s conditions; the routes cut to the take's frame and 500
+  after). Every loaded run logged `restored PORTABLE`; the site is the file's
+  TASKS record as read back:
+
+  | Take (route, `Frame_Counter`) | Task 0 | Task 2 | Cross |
+  |---|---|---|---|
+  | `shisuMinigame` 1153 | site 17, the wait's first frame | site 4, level `0x2000` | **equal, 476 ticks** |
+  | `shisuMinigame` 1156 | site 17, its last frame | free | **equal, 473** |
+  | `shisuMinigame` 1157 | site 22 | free | **equal, 472** |
+  | `shisuMinigame` 1158 | site 23 | free | **equal, 471** |
+  | `shisuMinigame` 1845 | site 24 | free | **equal, 488** |
+  | `shisuMinigame` 1846 | site 25 | free | **equal, 487** |
+  | `shisuMinigame` 1847 | site 19, the wait's first frame | site 4, level `0x5FFF`, a fade in | **equal, 486** |
+  | `shisuMinigame` 1850 | site 19, its last frame | free | **equal, 483** |
+  | `masterAndManillo` 3291 | site 18, early | site 4, level `0x1000` | **equal, 482** |
+  | **`masterAndManillo` 3297** | site 18 (B2's take, "not portable" then: section 11) | site 4, level `0x4000` | **equal, 477** |
+  | `masterAndManillo` 3305 | site 18, its last frame | free | **equal, 480** |
+
+  Eleven takes, every reached site in them (18, 17, 22, 23, 24, 25, 19), each
+  wait early and on its last frame, with task 2 in a fade or free: **every
+  one equal tick for tick** from the restore, in a second process. So no
+  resume entry skips or repeats any of the work after its yield, as far as
+  some 470 ticks of play after it show. The take B2 could not make portable
+  (FC 3297) is portable now.
+
+## 17. Not checked
+
+- **The hosted shadow suite and the i686 build** (`codegen_same.py`, the
+  fuzz of `rest_3g_fuzz.cpp` and `mode_flow_fuzz.cpp`): the 32-bit hosted
+  build is the desktop's; this laptop has no i686 toolchain. By the source the
+  recorded calls are the same, in the same order, through the same callees;
+  a reading, not a run. **Owed on the desktop.**
+- Sites 16, 20, 21 (mode 9: no route measured enters it) and 26 (kind 20: no
+  route measured runs it): built, in the self-test's site list, never taken.
+  Their resume entries are the same text as 17, 22, 23 with mode 9's
+  constants, and A2's fade shape with kind 20's.
+- Portable loads **across builds** (B3's matrix) and the desktop's width and
+  system rows: not run for these sites.
+- `linux_tree.py --check`, `fnptr_census.py --check`: CI's.
+- `yield_audit.py --check` (on the wide-image round's branch, not on this
+  one): its TSV's `site` column for the Y1 rows wants 16..19, 20..23, 24, 25
+  and 26 when the two branches meet.
+
+## 18. Left
+
+Unit Y2's statements (`wide-image-stage-b.md` 4: the field's and the
+scenes'), and section 10's loads that are never reached.

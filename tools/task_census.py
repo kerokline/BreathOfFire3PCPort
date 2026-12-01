@@ -82,12 +82,39 @@ SITE_FUNCTIONS = {
     6: {"SwingOut", "SwingOutLoop", "ResumeSwingOut"},
     7: {"SwingIn", "SwingInOpenLoop", "ResumeSwingInOpen"},
     8: {"SwingIn", "SwingInOpenLoop", "SwingInTurnLoop", "ResumeSwingInTurn"},
+    26: {"Transition_Kind20", "Kind20Loop", "ResumeKind20"},   # Y1: task 2's kind 20, the fades' shape
 }
 # Field_Task's pass end is its own function since B2; the nested sites' resume entries make it too, and a
 # compiler may inline it into any of them, so each can call Task_YieldAt for site 1.
 NESTED_RESUME = {9: "ResumeWaitEnter", 10: "ResumeWaitToMenu", 11: "ResumeWaitArea", 12: "ResumeWaitMenuBack",
                  13: "ResumeMenuWaitOpen", 14: "ResumeMenuWaitClose", 15: "ResumeMenuLeaveSleep"}
-SITE_FUNCTIONS[1] = SITE_FUNCTIONS[1] | {"FieldTaskPassEnd"} | set(NESTED_RESUME.values())
+# Unit Y1's nested sites (task_yield.h 16..25; docs/state-by-name-sites.md Part Y1): the mode steps of modes 8, 9
+# and 10. Each is named from two ends of the chain: the function that called Task_YieldAt holds some sites (its own
+# yields and those the compiler may inline into it, Y1_HOLDS), and the first anchor above it - the step, or a resume
+# entry - reaches some sites (Y1_ANCHORS); the chain names the sites in both. Where inlining merges two yields of
+# one step into one function the answer is a set, and the return address tells them apart (the notes pin it).
+Y1_RESUME = {16: "ResumeWaitWordMode9Enter", 17: "ResumeWaitWordMode10Enter", 18: "ResumeWaitWordMode8Leave",
+             19: "ResumeWaitWordMode9Leave", 20: "ResumeMenuModeSleep1Mode9", 21: "ResumeMenuModeSleep2Mode9",
+             22: "ResumeMenuModeSleep1Mode10", 23: "ResumeMenuModeSleep2Mode10", 24: "ResumeMode9LeaveSleep1",
+             25: "ResumeMode9LeaveSleep2"}
+Y1_ANCHORS = {
+    "GameMode9_Enter": {16, 20, 21}, "GameMode10_Enter": {17, 22, 23}, "GameMode8_Leave": {18},
+    "GameMode9_Leave": {19, 24, 25},
+    # a resume entry: the sites the rest after its yield reaches
+    "ResumeWaitWordMode9Enter": {16, 20, 21}, "ResumeWaitWordMode10Enter": {17, 22, 23},
+    "ResumeWaitWordMode8Leave": {18}, "ResumeWaitWordMode9Leave": {19},
+    "ResumeMenuModeSleep1Mode9": {21}, "ResumeMenuModeSleep2Mode9": set(),
+    "ResumeMenuModeSleep1Mode10": {23}, "ResumeMenuModeSleep2Mode10": set(),
+    "ResumeMode9LeaveSleep1": {25, 19}, "ResumeMode9LeaveSleep2": {19},
+}
+Y1_HOLDS = {
+    "WaitWord": {16, 17, 18, 19},
+    "MenuModeAfterSleep1": {21, 23}, "MenuModeAfterWait": {20, 21, 22, 23}, "MenuModeEnter": {16, 17, 20, 21, 22, 23},
+    "Mode9LeaveAfterSleeps": {19}, "Mode9LeaveAfterSleep1": {25, 19},
+}
+for _anchor, _sites in Y1_ANCHORS.items():
+    Y1_HOLDS[_anchor] = set(_sites)
+SITE_FUNCTIONS[1] = SITE_FUNCTIONS[1] | {"FieldTaskPassEnd"} | set(NESTED_RESUME.values()) | set(Y1_RESUME.values())
 
 # Group B2's nested sites (task_yield.h 9..15; docs/state-by-name-sites.md 8). A wait's own yield is
 # Task_YieldAt called by WaitSleep or by the wait's pass, loop or body (any may be inlined into the next); its
@@ -113,7 +140,7 @@ NESTED_CALLERS = set().union(*(c for _, c in NESTED_WAITS.values())) | set(NESTE
 YIELD_AT = "Task_YieldAt"
 # The task bodies and their loops and resume entries: a chain's words past the first of these are above the task's
 # first frame, so stale (--callers cuts there).
-BODIES = (set().union(*SITE_FUNCTIONS.values()) - {"FieldTaskPassEnd"}) | set(NESTED_RESUME.values())
+BODIES = (set().union(*SITE_FUNCTIONS.values()) - {"FieldTaskPassEnd"}) | set(NESTED_RESUME.values()) | set(Y1_RESUME.values())
 
 
 def base_name(fn):
@@ -179,6 +206,14 @@ def chain_site(fns):
         for sid, (wait, callers) in NESTED_WAITS.items():
             if caller == NESTED_RESUME[sid] or (caller in callers and kind in wait):
                 out.add(sid)
+    # Y1: the yielder's sites, narrowed by the first anchor at or above it. As for the waits, a stale word (the
+    # frame callback's return, Field_LoadingFrame's; an old Boot_Task word) can lie between Task_YieldAt and the
+    # yielder, so the yielder is the first function of Y1_HOLDS in the three words above.
+    yielder = next((n for n in names[1:4] if n in Y1_HOLDS), None)
+    if yielder is not None:
+        anchor = next((n for n in names[names.index(yielder):] if n in Y1_ANCHORS), None)
+        if anchor is not None:
+            out |= Y1_HOLDS[yielder] & Y1_ANCHORS[anchor]
     return out
 
 

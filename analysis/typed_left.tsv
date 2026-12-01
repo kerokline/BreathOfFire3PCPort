@@ -9458,11 +9458,11 @@ src/game/core/title.cpp	Title_Sprite	record	Word	entry + 6	0	-	base=Title_Sprite
 src/game/core/title.cpp	Title_Sprite	record	Word	entry + 8	0	-	base=Title_Sprites;stride=0xa	no-family	`entry`: a table entry	b1-field
 src/game/core/transition.cpp	SetFadeHold	global	At	ModeFlow_FadeHoldA_addr	0	0x90393d	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (ModeFlow_FadeHoldA_addr - -)	c4-tc
 src/game/core/transition.cpp	SetFadeHold	global	At	ModeFlow_FadeHoldB_addr	0	0x9038ad	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (ModeFlow_FadeHoldB_addr - -)	c4-tc
-src/game/core/transition.cpp	SwingIn	global	At	Cond_AngleFB_addr	0	0x929ecc	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_AngleFB_addr - -)	c4-tc
 src/game/core/transition.cpp	SwingInTurnLoop	global	At	Cond_AngleFB_addr	0	0x929ecc	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_AngleFB_addr - -)	c4-tc
+src/game/core/transition.cpp	SwingIn	global	At	Cond_AngleFB_addr	0	0x929ecc	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_AngleFB_addr - -)	c4-tc
 src/game/core/transition.cpp	UL	record	UL	table + 4 * step	0	-	-	computed	offset computed at run time: table + 4 * step	b1-field
 src/game/core/transition.cpp	Entry	record	At	table + 4u * static_cast<std::uint32_t>(index)	0	-	param	computed	computed offset or index (param)	b1-scen_ui
-src/game/core/transition.cpp	Transition_Kind13	global	At	Cond_AngleFB_addr	0	0x929ecc	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_AngleFB_addr - -)	c4-tc
+src/game/core/transition.cpp	Kind20Loop	global	At	Cond_AngleFB_addr	0	0x929ecc	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_AngleFB_addr - -)	c4-tc
 src/game/core/transition.cpp	Transition_DrawTile	record	SetLong	tile + 8	0	-	base=Gfx_PacketNext	no-family	`tile`: a tile record	b1-field
 src/game/core/transition.cpp	Transition_DrawTile	record	SetLong	tile + 0xC	0	-	base=Gfx_PacketNext	no-family	`tile`: a tile record	b1-field
 src/game/core/transition.cpp	Transition_DrawTile	record	SetLong	tile + 0x14	0	-	base=Gfx_PacketNext	no-family	`tile`: a tile record	b1-field
@@ -9519,10 +9519,10 @@ src/game/core/transition.cpp	GameMode_Shop	record	Long	o + 0x18	0	-	base=Sprite_
 src/game/core/transition.cpp	GameMode8_Enter	record	SetWord	rect + 2	0	-	-	no-struct	SetWord(rect + 2): a local, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
 src/game/core/transition.cpp	GameMode8_Enter	record	SetWord	rect + 4	0	-	-	no-struct	SetWord(rect + 4): a local, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
 src/game/core/transition.cpp	GameMode8_Enter	record	SetWord	rect + 6	0	-	-	no-struct	SetWord(rect + 6): a local, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
+src/game/core/transition.cpp	Mode8LeaveAfterWait	global	ULRest3g	rest_3g::at::kReturnZ	0	0x7e0920	-	width	at::kReturnZ 0x7e0920 MoveScript_TintRecords+0x220	b0
+src/game/core/transition.cpp	Mode8LeaveAfterWait	global	ULRest3g	rest_3g::at::kReturnX	0	0x7e091c	-	width	at::kReturnX 0x7e091c MoveScript_TintRecords+0x21c	b0
 src/game/core/transition.cpp	GameMode8_Leave	global	At	Field_ScriptFlags2_addr	0	0x905ba4	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_ScriptFlags2_addr - -)	c4-tc
 src/game/core/transition.cpp	GameMode8_Leave	global	At	Field_ScriptFlags2_addr	1	0x905ba4	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_ScriptFlags2_addr - -)	c4-tc
-src/game/core/transition.cpp	GameMode8_Leave	global	ULRest3g	rest_3g::at::kReturnZ	0	0x7e0920	-	width	at::kReturnZ 0x7e0920 MoveScript_TintRecords+0x220	b0
-src/game/core/transition.cpp	GameMode8_Leave	global	ULRest3g	rest_3g::at::kReturnX	0	0x7e091c	-	width	at::kReturnX 0x7e091c MoveScript_TintRecords+0x21c	b0
 src/game/core/transition.cpp	GameMode11_LookEnd	global	At	Cond_AngleFB_addr	0	0x929ecc	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_AngleFB_addr - -)	c4-tc
 src/game/core/transition.cpp	Game_ClockTick	global	At	mode_flow::at::kClock	0	0x9040c8	-	no-entry	at::kClock 0x9040c8 -	b0
 src/game/core/transition.cpp	Look_PadControl	global	At	Gfx_UnpackScratch_addr + 0x1f006	0	0x903586	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc

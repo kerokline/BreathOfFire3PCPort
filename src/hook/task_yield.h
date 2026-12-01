@@ -109,6 +109,22 @@ enum SiteId : std::uint32_t {
     kSiteMenuWaitOpen = 13,  // Menu_WaitTransition (0x496830) in GameMode3_Enter (0x495BC0): WaitLocals
     kSiteMenuWaitClose = 14, // Menu_WaitTransition in GameMode3_Leave: WaitLocals
     kSiteMenuLeaveSleep = 15,// GameMode3_Leave's own sleep after its menu wait: no locals
+    // Unit Y1 (docs/state-by-name-sites.md Part Y1, 13..18): the mode steps' framed
+    // wait and sleeps in transition.cpp, a site for each (statement, chain). The
+    // caller passes the site to the shared helper (WaitWord, MenuModeEnter); the
+    // resume entry is the rest of the helper, the rest of the step, then
+    // Field_Task's pass end and its loop. Kind 20 is task 2's body, as the fades.
+    kSiteWaitWordMode9Enter = 16,   // WaitWord in MenuModeEnter under GameMode9_Enter (0x4965D0): no locals
+    kSiteWaitWordMode10Enter = 17,  // WaitWord in MenuModeEnter under GameMode10_Enter (0x4966F0): no locals
+    kSiteWaitWordMode8Leave = 18,   // WaitWord in GameMode8_Leave (0x4964E0): no locals
+    kSiteWaitWordMode9Leave = 19,   // WaitWord in GameMode9_Leave (0x496660, modes 9 and 10 step 2): no locals
+    kSiteMenuModeSleep1Mode9 = 20,  // MenuModeEnter's first sleep under GameMode9_Enter: no locals
+    kSiteMenuModeSleep2Mode9 = 21,  // MenuModeEnter's second sleep under GameMode9_Enter: no locals
+    kSiteMenuModeSleep1Mode10 = 22, // MenuModeEnter's first sleep under GameMode10_Enter: no locals
+    kSiteMenuModeSleep2Mode10 = 23, // MenuModeEnter's second sleep under GameMode10_Enter: no locals
+    kSiteMode9LeaveSleep1 = 24,     // GameMode9_Leave's first sleep: no locals
+    kSiteMode9LeaveSleep2 = 25,     // GameMode9_Leave's second sleep: no locals
+    kSiteKind20 = 26,               // Transition_Kind20 (0x4955A0), task 2: Kind20Locals
 };
 
 // A fade's frame: the level (only its low 16 bits are ever written, by
@@ -143,6 +159,14 @@ struct WaitLocals {
 };
 constexpr std::uint32_t kWaitTop = 0, kWaitLast = 1;
 static_assert(sizeof(WaitLocals) == 8, "a wait's locals are two words");
+// Kind 20's frame (site 26): the level, as a fade's (only its low 16 bits are
+// written, by Transition_DrawTile; the high 16 are the 0 the start gave). Its
+// step, semi, slot and abr are constants of the kind; the angle word it turns
+// is Cond_AngleFB, in the span.
+struct Kind20Locals {
+    std::int32_t level;
+};
+static_assert(sizeof(Kind20Locals) == 4, "kind 20's locals are one word");
 static_assert(sizeof(FadeLocals) == 16 && sizeof(FadeLocals) <= kLocalsMax, "a fade's locals fill the entry");
 static_assert(sizeof(SwingOutLocals) == 8 && sizeof(SwingInOpenLocals) == 8 && sizeof(SwingInTurnLocals) == 8,
               "the swings' locals are two words");
@@ -163,6 +187,17 @@ void __cdecl ResumeWaitMenuBack();
 void __cdecl ResumeMenuWaitOpen();
 void __cdecl ResumeMenuWaitClose();
 void __cdecl ResumeMenuLeaveSleep();
+void __cdecl ResumeWaitWordMode9Enter();   // transition.cpp, sites 16..26 (Y1)
+void __cdecl ResumeWaitWordMode10Enter();
+void __cdecl ResumeWaitWordMode8Leave();
+void __cdecl ResumeWaitWordMode9Leave();
+void __cdecl ResumeMenuModeSleep1Mode9();
+void __cdecl ResumeMenuModeSleep2Mode9();
+void __cdecl ResumeMenuModeSleep1Mode10();
+void __cdecl ResumeMenuModeSleep2Mode10();
+void __cdecl ResumeMode9LeaveSleep1();
+void __cdecl ResumeMode9LeaveSleep2();
+void __cdecl ResumeKind20();
 
 // The site list (item 3 above).
 inline constexpr Site kSites[] = {
@@ -182,6 +217,17 @@ inline constexpr Site kSites[] = {
     {kSiteMenuWaitOpen, "Menu_WaitTransition (GameMode3_Enter)", &ResumeMenuWaitOpen, sizeof(WaitLocals)},
     {kSiteMenuWaitClose, "Menu_WaitTransition (GameMode3_Leave)", &ResumeMenuWaitClose, sizeof(WaitLocals)},
     {kSiteMenuLeaveSleep, "GameMode3_Leave (its sleep)", &ResumeMenuLeaveSleep, 0},
+    {kSiteWaitWordMode9Enter, "WaitWord (MenuModeEnter, GameMode9_Enter)", &ResumeWaitWordMode9Enter, 0},
+    {kSiteWaitWordMode10Enter, "WaitWord (MenuModeEnter, GameMode10_Enter)", &ResumeWaitWordMode10Enter, 0},
+    {kSiteWaitWordMode8Leave, "WaitWord (GameMode8_Leave)", &ResumeWaitWordMode8Leave, 0},
+    {kSiteWaitWordMode9Leave, "WaitWord (GameMode9_Leave)", &ResumeWaitWordMode9Leave, 0},
+    {kSiteMenuModeSleep1Mode9, "MenuModeEnter (GameMode9_Enter, the first sleep)", &ResumeMenuModeSleep1Mode9, 0},
+    {kSiteMenuModeSleep2Mode9, "MenuModeEnter (GameMode9_Enter, the second sleep)", &ResumeMenuModeSleep2Mode9, 0},
+    {kSiteMenuModeSleep1Mode10, "MenuModeEnter (GameMode10_Enter, the first sleep)", &ResumeMenuModeSleep1Mode10, 0},
+    {kSiteMenuModeSleep2Mode10, "MenuModeEnter (GameMode10_Enter, the second sleep)", &ResumeMenuModeSleep2Mode10, 0},
+    {kSiteMode9LeaveSleep1, "GameMode9_Leave (the first sleep)", &ResumeMode9LeaveSleep1, 0},
+    {kSiteMode9LeaveSleep2, "GameMode9_Leave (the second sleep)", &ResumeMode9LeaveSleep2, 0},
+    {kSiteKind20, "Transition_Kind20", &ResumeKind20, sizeof(Kind20Locals)},
 };
 
 // The sleep a body yields through: its own callee table's (the fuzz hands a

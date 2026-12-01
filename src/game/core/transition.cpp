@@ -341,10 +341,18 @@ void StepDispatchRest3g(const char* who, U table, unsigned entries) {
 
 // The two framed waits of the mode steps: while the wait word is not 0, a frame
 // and a sleep; while File_LoadDone answers 0, `frame` (if any) and a sleep.
-void WaitWord(void (*frame)()) {
+//
+// The yield word (docs/state-by-name-sites.md Part Y1): WaitWord's sleep is a
+// site for each of its four callers (16..19), which name it: the helper is ours
+// alone, called by name, so the site is an argument (B2's waits, called through
+// callee tables, take theirs from WaitAt instead). The sleep ends the loop's
+// pass, so the resume entry is the loop from its test; the frame callback is a
+// constant of each caller, so nothing is kept. WaitLoadRest3g stays at no site
+// (never reached: File_LoadDone answers at once here; the audit's "dead").
+void WaitWord(std::uint32_t site, void (*frame)()) {
     while (Transition_Busy != 0) {
         frame();
-        SH_CALL(Task_Sleep)(1);
+        Task_YieldAt(site, 1, nullptr, 0, SH_CALL(Task_Sleep));
     }
 }
 
@@ -379,17 +387,42 @@ void LoadBank() {
 // Transition_Start(2) and its framed wait (Field_LoadingFrame); two sleeps; the
 // file loaded and waited for (a sleep a try); the CLUT strip's rows 1 and 2
 // copied; Game_Step up; Gfx_ClutStripDirty 1.
-void MenuModeEnter(int file) {
-    SH_CALL(Transition_Start)(2);
-    WaitWord(&LoadingFrame);
-    SH_CALL(Task_Sleep)(1);
-    SH_CALL(Task_Sleep)(1);
+//
+// The yield word (docs/state-by-name-sites.md Part Y1): its three yields are
+// sites per caller - the wait (16, 17), the first sleep (20, 22), the second
+// (21, 23) - because `file`, read after all three, is a constant of each caller
+// (0xCB, 0x31A): a site per caller keeps no locals. The caller hands its file
+// and its three sites; the step is cut after each yield into functions of the
+// span and the two constants, each calling the next, called here and by the
+// sites' resume entries.
+struct MenuModeSites {
+    std::uint32_t wait, sleep1, sleep2;
+};
+constexpr int kMode9File = 0xCB, kMode10File = 0x31A;
+constexpr MenuModeSites kMode9Sites{bof3::task_yield::kSiteWaitWordMode9Enter, bof3::task_yield::kSiteMenuModeSleep1Mode9,
+                                    bof3::task_yield::kSiteMenuModeSleep2Mode9};
+constexpr MenuModeSites kMode10Sites{bof3::task_yield::kSiteWaitWordMode10Enter, bof3::task_yield::kSiteMenuModeSleep1Mode10,
+                                     bof3::task_yield::kSiteMenuModeSleep2Mode10};
+void MenuModeAfterSleeps(int file) {
     SH_CALL(LoadDatFile)(file);
     WaitLoadRest3g(nullptr);
     SH_CALL(Gfx_ClutStripCopyRow)(1);
     SH_CALL(Gfx_ClutStripCopyRow)(2);
     Game_Step = static_cast<unsigned short>(Game_Step + 1);
     Gfx_ClutStripDirty = 1;
+}
+void MenuModeAfterSleep1(int file, const MenuModeSites& sites) {
+    Task_YieldAt(sites.sleep2, 1, nullptr, 0, SH_CALL(Task_Sleep));
+    MenuModeAfterSleeps(file);
+}
+void MenuModeAfterWait(int file, const MenuModeSites& sites) {
+    Task_YieldAt(sites.sleep1, 1, nullptr, 0, SH_CALL(Task_Sleep));
+    MenuModeAfterSleep1(file, sites);
+}
+void MenuModeEnter(int file, const MenuModeSites& sites) {
+    SH_CALL(Transition_Start)(2);
+    WaitWord(sites.wait, &LoadingFrame);
+    MenuModeAfterWait(file, sites);
 }
 
 }  // namespace
@@ -508,14 +541,29 @@ extern "C" void __cdecl Transition_Kind19(void) { mode_flow::g.fade_sub(0x100, 1
 //
 // As the original has it: the angle is read as a dword, masked, and stored as
 // a word - its upper word is left alone.
-extern "C" void __cdecl Transition_Kind20(void) {
-    std::int32_t level = 0;
-    while (mode_flow::g.draw_tile(reinterpret_cast<short*>(&level), 0x800, 1, 0, 2) == 0) {
+//
+// The yield word (docs/state-by-name-sites.md Part Y1): the sleep is site 26,
+// the fades' shape - the loop entered from its test, fresh with the level 0
+// and from the site with the take's level (Kind20Locals); the rest of its
+// arguments are constants of the kind.
+namespace {
+using bof3::task_yield::Kind20Locals;
+void Kind20Loop(Kind20Locals l) {
+    while (mode_flow::g.draw_tile(reinterpret_cast<short*>(&l.level), 0x800, 1, 0, 2) == 0) {
         mode_flow::SetWord(mode_flow::At(::bof3::Img(Cond_AngleFB_addr)), (Cond_AngleFB + 0x20u) & 0xFFFu);
-        mode_flow::g.sleep(1);
+        Task_YieldAt(bof3::task_yield::kSiteKind20, 1, &l, sizeof l, mode_flow::g.sleep);
     }
     SetFadeHold(0);
     mode_flow::g.task_exit();
+}
+}  // namespace
+
+extern "C" void __cdecl Transition_Kind20(void) { Kind20Loop({0}); }
+
+void __cdecl bof3::task_yield::ResumeKind20() {
+    Kind20Locals l;
+    Task_YieldResume(kSiteKind20, &l, sizeof l);
+    Kind20Loop(l);
 }
 
 // original 0x495620: a fade through a subtractive full-screen tile (the
@@ -1430,6 +1478,26 @@ extern "C" void __cdecl GameMode8_Enter(void) {
 // wait on the wait word; Field_ChangeArea(the word 0x802290, the dwords
 // 0x7E091C, 0x7E0920, 4); Music_FadeOutStop(0xA) if the track changes; Game_Mode
 // 1, Game_Step 0.
+//
+// The yield word (docs/state-by-name-sites.md Part Y1): the word's wait is site
+// 18. Nothing of this frame is alive across it (the bank byte and the music
+// test are before, the return cells read after), so the rest of the step is
+// Mode8LeaveAfterWait, called here and by the site's resume entry. The bank's
+// wait (WaitLoadRest3g) stays at no site.
+namespace {
+void Mode8LeaveAfterWait() {
+    {
+        const U z = ULRest3g(::bof3::Img(rest_3g::at::kReturnZ.v));
+        const U x = ULRest3g(::bof3::Img(rest_3g::at::kReturnX.v));
+        const unsigned area = AreaW2c_LastArea;
+        SH_CALL(Field_ChangeArea)(area, I(x), I(z), 4);
+    }
+    if (MusicChanges()) SH_CALL(Music_FadeOutStop)(0xA);
+    Game_Mode = 1;
+    Game_Step = 0;
+}
+}  // namespace
+
 extern "C" void __cdecl GameMode8_Leave(void) {
     {
         const unsigned char was = AreaW0b_PartySet;
@@ -1441,16 +1509,8 @@ extern "C" void __cdecl GameMode8_Leave(void) {
     WaitLoadRest3g(&Mode8Frame);
     if (MusicChanges()) SH_CALL(Music_FadeOut)(0x10);
     SH_CALL(Transition_Start)(0);
-    WaitWord(&Mode8Frame);
-    {
-        const U z = ULRest3g(::bof3::Img(rest_3g::at::kReturnZ.v));
-        const U x = ULRest3g(::bof3::Img(rest_3g::at::kReturnX.v));
-        const unsigned area = AreaW2c_LastArea;
-        SH_CALL(Field_ChangeArea)(area, I(x), I(z), 4);
-    }
-    if (MusicChanges()) SH_CALL(Music_FadeOutStop)(0xA);
-    Game_Mode = 1;
-    Game_Step = 0;
+    WaitWord(bof3::task_yield::kSiteWaitWordMode8Leave, &Mode8Frame);
+    Mode8LeaveAfterWait();
 }
 
 // original 0x4965C0 (GameMode_Handlers[9]): jmp [GameMode9_Steps + Game_Step *
@@ -1460,22 +1520,41 @@ extern "C" void __cdecl GameMode9_Run(void) {
 }
 
 // original 0x4965D0 (GameMode9_Steps[0]; PSX 0x80199780): the file 0xCB.
-extern "C" void __cdecl GameMode9_Enter(void) { MenuModeEnter(0xCB); }
+extern "C" void __cdecl GameMode9_Enter(void) { MenuModeEnter(kMode9File, kMode9Sites); }
 
 // original 0x496660 (GameMode9_Steps[2] and GameMode10_Steps[2]; PSX 0x8019983C): two sleeps;
 // the sound bank (0x90412C) loaded, not waited for; Transition_Start(3) and its
 // framed wait (Field_LoadingFrame); Game_Mode 2, Game_Step 0, Field_Request 0;
 // a tail jump to Field_Frame.
-extern "C" void __cdecl GameMode9_Leave(void) {
-    SH_CALL(Task_Sleep)(1);
-    SH_CALL(Task_Sleep)(1);
-    LoadBank();
-    SH_CALL(Transition_Start)(3);
-    WaitWord(&LoadingFrame);
+//
+// The yield word (docs/state-by-name-sites.md Part Y1): its three yields are
+// sites - the two sleeps (24, 25) and the word's wait (19). One function under
+// modes 9 and 10, whose dispatch has no rest after it, so one site each.
+// Nothing of this frame is alive across any of them; the step is cut after
+// each into functions of the span alone, each calling the next, called here
+// and by the sites' resume entries.
+namespace {
+void Mode9LeaveAfterWait() {
     Game_Mode = 2;
     Game_Step = 0;
     Field_Request = 0;
     SH_CALL(Field_Frame)();
+}
+void Mode9LeaveAfterSleeps() {
+    LoadBank();
+    SH_CALL(Transition_Start)(3);
+    WaitWord(bof3::task_yield::kSiteWaitWordMode9Leave, &LoadingFrame);
+    Mode9LeaveAfterWait();
+}
+void Mode9LeaveAfterSleep1() {
+    Task_YieldAt(bof3::task_yield::kSiteMode9LeaveSleep2, 1, nullptr, 0, SH_CALL(Task_Sleep));
+    Mode9LeaveAfterSleeps();
+}
+}  // namespace
+
+extern "C" void __cdecl GameMode9_Leave(void) {
+    Task_YieldAt(bof3::task_yield::kSiteMode9LeaveSleep1, 1, nullptr, 0, SH_CALL(Task_Sleep));
+    Mode9LeaveAfterSleep1();
 }
 
 // original 0x4966E0 (GameMode_Handlers[10]): jmp [GameMode10_Steps + Game_Step
@@ -1485,7 +1564,7 @@ extern "C" void __cdecl GameMode10_Run(void) {
 }
 
 // original 0x4966F0 (GameMode10_Steps[0]; PSX 0x80199940): the file 0x31A.
-extern "C" void __cdecl GameMode10_Enter(void) { MenuModeEnter(0x31A); }
+extern "C" void __cdecl GameMode10_Enter(void) { MenuModeEnter(kMode10File, kMode10Sites); }
 
 // original 0x496780 (GameMode_Handlers[11]): jmp [GameMode11_Steps + Game_Step
 // * 4], unchecked.
@@ -1661,6 +1740,88 @@ void __cdecl bof3::task_yield::ResumeMenuWaitClose() {
 void __cdecl bof3::task_yield::ResumeMenuLeaveSleep() {
     Task_YieldResume(kSiteMenuLeaveSleep, nullptr, 0);
     MenuCloseAfterSleep();
+    FieldTaskPassEnd();
+    FieldTaskLoop();
+}
+
+// The resume entries of sites 16..25 (task_yield.h; docs/state-by-name-sites.md
+// Part Y1). Each is task 0's body entered at a yield of a mode step of modes 8,
+// 9 or 10: the rest of the yield's loop (for the word's wait, WaitWord from its
+// test with the caller's frame), the rest of the caller's step (the same
+// functions the step calls, with the caller's constants), then Field_Task's
+// pass end and its loop. The handlers between Field_Task and the step
+// (GameModeN_Run's StepDispatchRest3g) call the step last and return at once,
+// so nothing of theirs is left. No site here keeps locals.
+void __cdecl bof3::task_yield::ResumeWaitWordMode9Enter() {
+    Task_YieldResume(kSiteWaitWordMode9Enter, nullptr, 0);
+    WaitWord(kSiteWaitWordMode9Enter, &LoadingFrame);
+    MenuModeAfterWait(kMode9File, kMode9Sites);
+    FieldTaskPassEnd();
+    FieldTaskLoop();
+}
+
+void __cdecl bof3::task_yield::ResumeWaitWordMode10Enter() {
+    Task_YieldResume(kSiteWaitWordMode10Enter, nullptr, 0);
+    WaitWord(kSiteWaitWordMode10Enter, &LoadingFrame);
+    MenuModeAfterWait(kMode10File, kMode10Sites);
+    FieldTaskPassEnd();
+    FieldTaskLoop();
+}
+
+void __cdecl bof3::task_yield::ResumeWaitWordMode8Leave() {
+    Task_YieldResume(kSiteWaitWordMode8Leave, nullptr, 0);
+    WaitWord(kSiteWaitWordMode8Leave, &Mode8Frame);
+    Mode8LeaveAfterWait();
+    FieldTaskPassEnd();
+    FieldTaskLoop();
+}
+
+void __cdecl bof3::task_yield::ResumeWaitWordMode9Leave() {
+    Task_YieldResume(kSiteWaitWordMode9Leave, nullptr, 0);
+    WaitWord(kSiteWaitWordMode9Leave, &LoadingFrame);
+    Mode9LeaveAfterWait();
+    FieldTaskPassEnd();
+    FieldTaskLoop();
+}
+
+void __cdecl bof3::task_yield::ResumeMenuModeSleep1Mode9() {
+    Task_YieldResume(kSiteMenuModeSleep1Mode9, nullptr, 0);
+    MenuModeAfterSleep1(kMode9File, kMode9Sites);
+    FieldTaskPassEnd();
+    FieldTaskLoop();
+}
+
+void __cdecl bof3::task_yield::ResumeMenuModeSleep2Mode9() {
+    Task_YieldResume(kSiteMenuModeSleep2Mode9, nullptr, 0);
+    MenuModeAfterSleeps(kMode9File);
+    FieldTaskPassEnd();
+    FieldTaskLoop();
+}
+
+void __cdecl bof3::task_yield::ResumeMenuModeSleep1Mode10() {
+    Task_YieldResume(kSiteMenuModeSleep1Mode10, nullptr, 0);
+    MenuModeAfterSleep1(kMode10File, kMode10Sites);
+    FieldTaskPassEnd();
+    FieldTaskLoop();
+}
+
+void __cdecl bof3::task_yield::ResumeMenuModeSleep2Mode10() {
+    Task_YieldResume(kSiteMenuModeSleep2Mode10, nullptr, 0);
+    MenuModeAfterSleeps(kMode10File);
+    FieldTaskPassEnd();
+    FieldTaskLoop();
+}
+
+void __cdecl bof3::task_yield::ResumeMode9LeaveSleep1() {
+    Task_YieldResume(kSiteMode9LeaveSleep1, nullptr, 0);
+    Mode9LeaveAfterSleep1();
+    FieldTaskPassEnd();
+    FieldTaskLoop();
+}
+
+void __cdecl bof3::task_yield::ResumeMode9LeaveSleep2() {
+    Task_YieldResume(kSiteMode9LeaveSleep2, nullptr, 0);
+    Mode9LeaveAfterSleeps();
     FieldTaskPassEnd();
     FieldTaskLoop();
 }
