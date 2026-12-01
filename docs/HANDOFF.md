@@ -41,8 +41,10 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      compile error in the based build, and the census rule in `width_census.py --check-based`. **First, the audit of
      the places a quicksave is not portable** (owner's ask; branch `wide-image/yield-audit`,
      `quicksave-portable-audit.md`). Then the round branch's review and merge. **Then stage B** (WB1 549 widenings in 236 files and WB4 495 in 340 run by directory in step; WB3 gains the
-     `PatchBytes` overload's 97 sites and `span_words.h:183`'s `OurImage`; WB5 needs a Windows placed-stack switch and a
-     Windows window probe before stage C step 5: the desktop's). **After the round, the x87 rewrite** (IDEAS I75 step
+     `PatchBytes` overload's 97 sites and `span_words.h:183`'s `OurImage`; WB5 needs a Windows placed-stack switch before
+     stage C step 5. The Windows window probe has run on the desktop, 2026-12-01: every line passes, and the
+     placed stack with the thread block's three fields set was tried there and works, refused without them
+     (`platform-probes.md` 6.1, branch `wide-image/win-probe`). The switch in `src/` is still WB5's to write). **After the round, the x87 rewrite** (IDEAS I75 step
      1). Owed by a person: the probe's app on a phone, the probe on the Pi (`platform-probes.md` 5).
 
 00. **Next, 2026-11-16** (the order is the owner's; these are the candidates):

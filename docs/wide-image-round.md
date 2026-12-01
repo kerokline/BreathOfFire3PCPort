@@ -241,7 +241,12 @@ defect or an entry, by the ledger's rule.
   [`based-image-design.md`](based-image-design.md) 5). Not built.
 - **The window on ARM64 macOS**: answered. WA3's probe passed there and on
   every other form in CI, the window at `0x200000000000` each time
-  ([`platform-probes.md`](platform-probes.md) 6). No Windows form has run.
+  ([`platform-probes.md`](platform-probes.md) 6). The Windows form
+  (`window_probe_win.cpp`) ran on the desktop on 2026-12-01 (Windows 11
+  build 26300, x86-64): every counted line passes, the window at
+  `0x200000000000`, and the main thread on the window stack with the
+  thread block's limits set, the unwinder accepting its frames
+  ([`platform-probes.md`](platform-probes.md) 6.1).
 - **The 9,059 and 27,427** are I53's figures from 2026-11-01, not counted
   again.
 - **How long each stage takes.** A guess, not an estimate: stage A is a day's

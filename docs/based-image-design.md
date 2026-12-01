@@ -36,7 +36,8 @@ build's references byte for byte, and why stage D is mostly deletion.
 | A 4 GB window reserved on a 4 GB boundary; image, stack, pool links, arena, code-token lookup inside; 9 stray words fault | **yes** | `window_probe.cpp`, the `Probes` workflow run 46565946601: macOS ARM64 and x86-64 (and Rosetta), Linux x86-64 and ARM64, Android API 35 at 4 KB and 16 KB pages; the window landed at `0x200000000000` each time ([`platform-probes.md`](platform-probes.md) 6) |
 | `address - base` equals the address's low 32 bits | **yes**, checked by the probe | `window_probe.cpp:187` |
 | The stack pointer set to `base + word`, a call made there | **yes** (x86-64 and ARM64) | the probe's stack case, [`based-image-code-words.md`](based-image-code-words.md) 7 |
-| A window on Windows | **no** | the probe has no Windows form |
+| A window on Windows, the same cases inside it | **yes** (2026-12-01, the desktop, Windows 11 build 26300, x86-64) | `window_probe_win.cpp`: `VirtualAlloc2` with a 4 GB alignment landed at `0x200000000000`; 15 counted lines pass, four runs ([`platform-probes.md`](platform-probes.md) 6.1) |
+| The main thread on a window stack on Windows, the unwinder accepting its frames | **yes**, in the probe, with `StackBase`, `StackLimit`, `DeallocationStack` set; **refused** without them | the same probe (2.3); `RunOnPlacedStack` for Windows under `src/` is not written |
 | Anything in this document under `src/` | **no** | nothing built |
 | The cost of `base + word` in the game | **no** | stage C measures it |
 
@@ -58,11 +59,21 @@ build's references byte for byte, and why stage D is mostly deletion.
   start-up before any initialiser of ours runs, never changed. A second
   `image::g_imageAt = g_window + ImageBase() - 0x400000` serves the `asm`
   blocks (section 6).
-- **Windows** (not run): `VirtualAlloc2` with `MEM_ADDRESS_REQUIREMENTS`
-  (alignment 4 GB) where the system has it, else the probe's method
-  (reserve 8 GB, release, reserve the aligned 4 GB inside, retry once).
-  Windows cannot trim a reservation as `munmap` does, hence the release.
-  **A Windows form of the window probe is owed before stage C step 5.**
+- **Windows** (run 2026-12-01 on the desktop, Windows 11 build 26300;
+  [`platform-probes.md`](platform-probes.md) 6.1): `VirtualAlloc2` with
+  `MEM_ADDRESS_REQUIREMENTS`, alignment 4 GB and lowest address 32 TB,
+  **landed at exactly `0x200000000000`** in each of four runs, as on POSIX.
+  Without the 32 TB hint (or with 256 GB or 4 GB) it landed on a boundary
+  between 1.5 and 2.5 TB, a different one each run. The fallback, where
+  `VirtualAlloc2` is missing, is the probe's method (reserve 8 GB, release,
+  reserve the aligned 4 GB inside, retry); it took the first try in every run.
+  Windows cannot trim a reservation as `munmap` does, hence the release. A
+  third method also works: an 8 GB placeholder split at both boundaries and
+  its middle replaced by a reservation. It has no race, but it needs
+  `VirtualAlloc2` as well, so it is no fallback for the first. **The
+  4 GB reservation costs no commit charge** (measured: `PrivateUsage`
+  unchanged). Each of the 9 unmapped words raised an access violation whose
+  record names `base + word`.
 
 ### 2.2 The layout, in words
 
@@ -125,11 +136,30 @@ first `Wide`.
 
 Then `main` runs the engine on the placed stack, as today
 (`exe_host_posix.cpp:825` `RunOnPlacedStack`). **Windows needs a
-`RunOnPlacedStack` of its own** (not written, not run): today the PE
-header's stack is the main stack (`exe_layout.h` `kStackReserve`). A switch
-onto a window stack on Windows must also set the thread block's
-`StackBase`, `StackLimit` and `DeallocationStack`, as a fiber switch does,
-or the unwinder refuses the frames.
+`RunOnPlacedStack` of its own** (not written under `src/`; WB5's): today the
+PE header's stack is the main stack (`exe_layout.h` `kStackReserve`). A
+switch onto a window stack on Windows must also set the thread block's
+`StackBase`, `StackLimit` and `DeallocationStack` (`TEB + 0x1478` on x64),
+as a fiber switch does, and restore them after. **Tried in the probe
+(2026-12-01, [`platform-probes.md`](platform-probes.md) 6.1):** with the
+three fields set to the window stack (`base + 0x160000`, `base + 0x60000`,
+`base + 0x5C000`), a C++ exception thrown 4 frames deep was caught there,
+and an access violation 4 frames deep reached a frame-based handler there,
+which unwound to its frame by `RtlUnwindEx`. **Without the fields, each
+case ended its process unhandled** (`0x20474343`, the throw's code;
+`0xC0000005`), so the design's "or the unwinder refuses the frames" is
+measured, not assumed. `GetCurrentThreadStackLimits` on the window stack
+reports the window stack once the fields are set.
+
+**The window stack is committed whole** (decided here): 1 MB of commit
+charge, as POSIX maps it whole today, and nothing depends on the kernel's
+stack growth. The probe also showed the other form works: with the fields
+set, 64 KB committed and a `PAGE_GUARD` page under it, the system grew the
+stack down as it grows a thread's stack and moved `StackLimit`. Without the
+fields, the guard page raised `STATUS_GUARD_PAGE_VIOLATION` and the process
+ended. So guard-page growth is there if the commit charge ever matters, but
+only with the fields set. The toolchain's stack probe (`___chkstk_ms`)
+touches each page and reads no thread-block field, so either form serves it.
 
 ### 2.4 What the rest of the window and the process are
 
@@ -148,7 +178,12 @@ or the unwinder refuses the frames.
   - Windows and Android: the low 4 GB holds the system's own ranges
     ([`x64-build-design.md`](x64-build-design.md) 1.3, 2;
     [`platform-probes.md`](platform-probes.md) 4). There the state hash is the
-    proof, not the faults (`wide-image-round.md` stage C step 5).
+    proof, not the faults (`wide-image-round.md` stage C step 5). Measured
+    on Windows in the probe's process (2026-12-01, a high-entropy ASLR
+    build): only two pages of the system's lie below 4 GB, at `0x7FFE0000`
+    and `0x7FFEE000`; no module, heap or stack does. A process with the
+    game's drivers loaded is not measured, and the system may place more
+    there, so the state hash stays the proof.
 
 ### 2.5 The header page on 16 KB pages (item 10)
 
@@ -590,9 +625,18 @@ beside it, which is small and comes first in WB3. WB5 last.
 - **Nothing here has been built.** That `BOF3_IN_WINDOW`, `Wide(T, w)`,
   `BOF3_NOT_ADDRESS` and the `PatchBytes` wrapper leave the 32-bit machine
   code byte for byte is expected from `Low32`'s history, not measured.
-- **The window on Windows** has not run: no Windows form of the probe.
-- **The Windows placed stack** (2.3) is designed from what a fiber switch
-  does, not tried.
+- **The window on Windows** has run on one machine only: Windows 11 build
+  26300 on an AMD Zen 4 desktop, in the probe's process
+  ([`platform-probes.md`](platform-probes.md) 6.1). Not run: other Windows
+  versions (10, Server), Windows on ARM, a process with a GPU driver,
+  DirectInput, audio or SDL loaded, and the `windows-latest` job in the
+  `Probes` workflow (added, not run).
+- **The Windows placed stack** (2.3) is tried in the probe only, not
+  written under `src/`: `RunOnPlacedStack` for Windows is WB5's. Not tried:
+  an exe linked `/CETCOMPAT` (user shadow stacks were off in the probe's
+  process), a stack overflow on the committed window stack (whether the
+  system can still dispatch the fault there), and the crash reporter's
+  stack walk from it.
 - **The low fence on Linux** (2.4) is not tried.
 - **The cost** of `Wide`'s null test and add, and of `CodeTarget` in the
   game, is not measured.
