@@ -345,9 +345,8 @@ the owner's word:** `SetPresentMode` asks for `MAILBOX` first, then
 `IMMEDIATE`; neither waits for the display, so the game's pace is its own
 as before. **Checked:** `textureglitch_ab` through the key under each
 driver logs `present mode mailbox`, ends with code 0, and its 36 shots are
-byte-equal to the runs above. **Not verified: that the tear is gone** -
-only a person at the screen can say; the build is in the owner's play
-folder. The Vulkan driver's side of `IMMEDIATE` was not read. Not run
+byte-equal to the runs above. **The owner, at the screen, the same day:
+"Gone on both"** (the play folder's build, Direct3D 12 and Vulkan). The Vulkan driver's side of `IMMEDIATE` was not read. Not run
 again with this build: the rest of the chain, the 64-bit build, Linux
 (there the Wayland window had no `IMMEDIATE` and took `MAILBOX` already,
 `sdl-gpu-round.md` 5). A vsync box in the launcher is not built and is its
