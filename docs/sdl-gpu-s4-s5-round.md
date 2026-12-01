@@ -4,14 +4,15 @@
 are built on the owner's word of the same day, with the ledger entry
 (DIV-0251) and the docs of 4D, on branch `feat/sdl-gpu-s4-launcher`: section
 2a is what was built and measured. The proposals of calls 1 to 5 were built
-as proposed and are still the owner's to change. Of S4, 4C (the comparison
+as proposed, and the owner kept them (section 6, answered the same day).
+The build is in the owner's play folder for a look before S4 is closed. Of S4, 4C (the comparison
 on the release's builds) is run on Windows (2a: the shots and the state
 hash through the key, equal to S3's) and on Linux (2c, the laptop); most of 4M is not run. S5 is staged and not
 launched.** Staged at `main` `3cfbe61d`. Asked by the owner the same day, after PR 302 merged stages S1 to S3
 ([`sdl-gpu-round.md`](sdl-gpu-round.md)): a round doc for S4 (the player's
 setting) and S5 (the systems that need this backend). Section 1 is read from
 the tree and cites its lines; sections 2 to 5 are a plan and have run
-nowhere; section 6 is the owner's calls, none answered; section 7 lists what
+nowhere; section 6 is the owner's calls, answered 2026-11-30; section 7 lists what
 is not checked. Statements made from memory are named as such where they
 stand.
 
@@ -520,7 +521,14 @@ stage A launches or beside it; S5a's 5E beside stage A as well (it is a
 probe, like that stage's own); 5A, 5B and 5D before stage B starts or after
 it ends, never during.
 
-## 6. The owner's calls (none answered)
+## 6. The owner's calls (answered 2026-11-30, but call 12's last part)
+
+**The owner, 2026-11-30:** calls 1 to 5 "all make sense to me as built";
+calls 6, 7, 9, 10 and 11 are taken as proposed; call 8, "I might have a mac
+we can test a build on, but otherwise yeah we can try generating the
+shaders from spirv-cross"; call 12, the build is copied into the owner's
+`game\` folder "so I can check it out before we wrap s4" - S4 is not
+closed until the owner has looked. No word yet launches S5a.
 
 1. **The names in the box.** Proposed: "Direct3D 11", "Direct3D 12",
    "Vulkan", the same three on every system, with the one line on Linux that
