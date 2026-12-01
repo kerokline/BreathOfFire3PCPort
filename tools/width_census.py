@@ -6,6 +6,20 @@
     python tools/width_census.py --counts        # print the counts only, write nothing
     python tools/width_census.py --check         # fail on a live site the committed file does not list
     python tools/width_census.py --list CLASS    # print every site of one class, write nothing
+    python tools/width_census.py --based         # the based view: write analysis/based_census.tsv and
+                                                 # analysis/based_code_words.tsv, print its counts
+    python tools/width_census.py --based --counts  # the based view's counts only
+    python tools/width_census.py --check-based   # fail on a new bare widening (any spelling) the committed
+                                                 # analysis/based_census.tsv does not list, or a crossing
+                                                 # of the window with no verdict in analysis/based_verdicts.tsv
+
+The based view (--based, --check-based) is group WA1 of the wide-image round
+(docs/wide-image-round.md 4, docs/based-image-census.md): every live crossing
+of the 4 GB window classed by what lies on the other side, the widening
+spellings this census did not see, and the hand verdicts joined. Its section
+is above "Counts, output, check"; it leaves the default outputs and --check as
+they were. --check-based is for CI after stage B (WB1 rewrites the bare
+widenings to one helper), not before.
 
 Group XA1 of the 64-bit build round (docs/x64-build-round.md sections 0 and
 3). Reads src/, symbols.toml and src/hook/exe_host.cpp - no game data - and
@@ -871,6 +885,9 @@ def scan(toml='symbols.toml'):
     # the slots
     sites.extend(slot_rows(data_entries, block_entries))
     sites.sort(key=lambda r: (r['file'], r['line'], r['class'], r['detail'], r['token']))
+    # kept for the based view (based_scan), which reads the same sources
+    scan.state = {'files': files, 'by_rel': by_rel, 'typed': typed, 'aliases': aliases, 'funcs': funcs,
+                  'toml_funcs': toml_funcs, 'data_entries': data_entries, 'block_entries': block_entries}
     return sites, extra
 
 
@@ -933,6 +950,516 @@ def slot_rows(data_entries, block_entries):
                      'standing': 'live', 'token': name, 'type': ct + (f' [{e["count"]}]' if e.get('count', 1) != 1 else ''),
                      'expr': f'{e["pc"]:#x}'})
     return rows
+
+
+# --------------------------------------------------------------------------
+# The based view (group WA1 of docs/wide-image-round.md; docs/based-image-census.md)
+# --------------------------------------------------------------------------
+#
+# Under road (B) a word becomes an address by `base + word` and an address a
+# word by `address - base`, checked against a 4 GB window. So each live
+# crossing is classed by what lies on the other side (`side`):
+#
+#   image       a place in the image (Img, a typed name, a record handed out of it,
+#               the draw pool): inside the window by construction
+#   heap        a block of the game's heap (Crt_malloc, the arena): inside the window
+#               once the arena is placed there (WA2)
+#   ours        an object of ours (a static, a buffer, a C++ allocation): outside the
+#               window unless moved; each row has a verdict (analysis/based_verdicts.tsv)
+#   code        a function of ours, or a code place: a code word (group WA3's lookup;
+#               the list is analysis/based_code_words.tsv)
+#   system      an object, handle or region of the system's: never in the window
+#   word        a widening of a word whose other side is whatever the word names: right
+#               under (B) when every narrowing that made such a word is right
+#   not_address a widening of an integer that is no address (a window id, an ordinal):
+#               it must NOT become base + word
+#   native      an integer that holds a native address and is cast back (a round trip
+#               within one width): not a crossing of the window
+#   unread      read by hand: the verdict file says what it is
+#
+# `spelling` says how a widening is written: the two the census has always seen
+# (cast_uptr: reinterpret_cast<T>(static_cast<std::uintptr_t>(w)); cast_place:
+# reinterpret_cast<T>(::bof3::Img/Code...(...))), and the ones it did not:
+#
+#   uptr_var    reinterpret_cast<T*>(x) where x is a std::uintptr_t parameter or local
+#               (the zero-extension happened earlier, at an assignment or a call)
+#   intptr      reinterpret_cast<T*>(static_cast<std::intptr_t>(x))
+#   int_literal reinterpret_cast<T*>(0x10), reinterpret_cast<void*>(1)
+#   bit_cast    std::bit_cast<T*>(x)                      (none today)
+#   cstyle      (T*)(uintptr_t)x, (T*)Img(...)            (none today)
+#   use         a call of a one-line widening helper or macro (`Mem(w)`, `Widen<T>(w)`,
+#               `MH_AT(type, va)`): the helper's own body is a cast_uptr row; the uses
+#               are where the word becomes an address
+#
+# and a narrowing: the census's narrow / narrow_call / low32 rows, plus
+#
+#   slot_store  a store into a generated Slot32<T> row (`Snd_Device = p`): narrowed by
+#               Slot32::operator= (slot32.h), one Low32 row for all of them
+#   two_step    static_cast<std::uint32_t>(x) where x is a std::uintptr_t local that
+#               holds a native address (`d->frame = static_cast<std::uint32_t>(frame)`)
+#
+# The 1,337 std::uintptr_t spellings (class `uintptr`) get a `side` too: word (it
+# carries a word into an address), address (it holds a native address), integer
+# (a size, an offset, a count), param (a parameter: what it holds is its callers'),
+# unread.
+
+BASED_OUT = 'analysis/based_census.tsv'
+VERDICTS = 'analysis/based_verdicts.tsv'
+CODE_WORDS = 'analysis/based_code_words.tsv'
+BASED_HDR = ['rec', 'file', 'line', 'class', 'spelling', 'side', 'verdict', 'token', 'type', 'expr']
+VERDICT_HDR = ['file', 'line', 'class', 'detail', 'token', 'expr', 'object', 'verdict', 'why']
+VERDICT_KINDS = ('move', 'handle', 'never', 'open', 'image', 'heap', 'code', 'system', 'door')
+SIDE_OF_DETAIL = {'image': 'image', 'image_local': 'image', 'pool': 'image', 'heap': 'heap', 'object_ours': 'ours',
+                  'crt': 'ours', 'func_ours': 'code', 'windows': 'system', 'unread': 'unread'}
+SIDE_OF_SLOT = {'image': 'image', 'heap': 'heap', 'code_table': 'code', 'windows_function': 'code',
+                'ours_render': 'ours', 'ours_decoder': 'ours', 'ours_crt': 'ours',
+                'windows_object': 'ours', 'windows_handle': 'system'}
+# The widenings whose word is no address (read by hand, docs/based-image-census.md 3):
+# (file, token) -> why. A blind `base + word` here is a defect.
+NOT_ADDRESS = {
+    ('src/game/platform/game_window_other.cpp', 'id'): 'an SDL window id stored as Game_Hwnd (a handle, not a place)',
+    ('src/hook/exe_host.cpp', 's.ordinal'): 'a GetProcAddress ordinal (MAKEINTRESOURCE): Windows reads it as a number',
+}
+# The uptr_var widenings that carry a word (read by hand): (file, function) -> why.
+# Every other uptr_var row is a round trip of a native address (`native`).
+UPTR_WORD = {
+    ('src/hook/task_census.cpp', 'Native'): 'called with ::bof3::Img(...) and words read from the task records',
+    ('src/hook/exe_host_posix.cpp', 'AtU'): 'called with the window constants kImageBase, kStackLo (WB5: the reservations)',
+}
+ALT_RC = re.compile(r'reinterpret_cast<\s*([^;{}()]*?\*\s*(?:const\s*)?)>\s*\(')
+UPTR_DECL = r'(?:const\s+)?(?:std::)?(?:uintptr_t|ULONG_PTR|DWORD_PTR)'
+TWO_STEP = re.compile(r'static_cast<\s*' + U32 + r'\s*>\s*\(\s*(\w+)\s*(?:[-+][^()]*)?\)')
+BIT_CAST_PTR = re.compile(r'\bbit_cast\s*<\s*[^<>;]*\*\s*>\s*\(')
+CSTYLE_WIDEN = re.compile(r'\(\s*(?:const\s+)?[\w:]+\s*\*+\s*\)\s*\(?\s*(?:\(\s*(?:std::)?u?intptr_t\s*\)|(?:::)?(?:bof3::)?(?:Img|Code|CodePlace)\s*\()')
+INTPTR_WIDEN = re.compile(r'reinterpret_cast<\s*[^;{}()]*\*\s*(?:const\s*)?>\s*\(\s*static_cast<\s*(?:std::)?intptr_t\s*>\s*\(')
+
+
+def _func_spans(f):
+    """(start, body_open, name) of every function definition in the file."""
+    return [(m.start(), m.end() - 1, m.group(1)) for m in FUNC_DEF.finditer(f.code) if f.code[m.end() - 1] == '{']
+
+
+def _enclosing(spans, pos):
+    best = None
+    for s, b, n in spans:
+        if b < pos:
+            best = (s, b, n)
+        else:
+            break
+    return best
+
+
+def _decl_type(code, name, lo, pos):
+    """The declared type of `name` between lo and pos (the last declaration), or None."""
+    before = code[lo:pos]
+    ds = list(re.finditer(r'(?:^|[(,;{\s])((?:const\s+)?(?:volatile\s+)?[\w:]+(?:\s*<[^<>;]*>)?(?:\s*[*&]+\s*|\s+))(?:const\s+)?'
+                          + re.escape(name) + r'\s*(=|;|,|\)|\{|\[)', before))
+    if not ds:
+        return None
+    t = ds[-1].group(1).strip()
+    if ds[-1].group(2) == '[':
+        return t + '[]'
+    return t
+
+
+def widen_helpers(files, by_rel):
+    """name -> (file, kind, fn) for every one-line widening helper and macro:
+    a function whose body is one `return reinterpret_cast<T>(static_cast<
+    std::uintptr_t>(...))` (or a place cast), or a `#define NAME(...)` whose
+    body is one. kind is `code` when T is a function type, else `data`."""
+    out = {}
+    body_rx = re.compile(r'^\s*return\s+(?:reinterpret_cast<([^;{}()]*?)>\s*\(\s*(?:static_cast<\s*' + UPTR
+                         + r'\s*>|(?:::)?bof3::(?:Img|Code|CodeToCall|CodePlace|CodePlaceToCall)\s*\())[^;]*;\s*$')
+    for f in files:
+        if standing_of(f.rel) != 'live':
+            continue
+        for s, b, name in _func_spans(f):
+            r = dc.balanced_args(f.code, b) if False else None
+            depth, i = 0, b
+            while i < len(f.code):
+                c = f.code[i]
+                if c == '{':
+                    depth += 1
+                elif c == '}':
+                    depth -= 1
+                    if depth == 0:
+                        break
+                i += 1
+            m = body_rx.match(f.code[b + 1:i])
+            if m:
+                t = m.group(1) or ''
+                out.setdefault((f.rel, name), 'code' if FP_TYPE.search(t) or re.search(r'Fn\b|\bF\b', t) else 'data')
+        for m in re.finditer(r'#\s*define\s+(\w+)\s*\(\s*(\w+)\s*(?:,\s*(\w+)\s*)?\)\s*([^\n]*)', f.code):
+            body = m.group(4)
+            if re.search(r'reinterpret_cast<[^;]*>\s*\(\s*static_cast<\s*' + UPTR + r'\s*>', body) or \
+                    re.search(r'reinterpret_cast<[^;]*>\s*\(\s*(?:::)?bof3::(?:Img|Code|CodeToCall|CodePlace|CodePlaceToCall)\s*\(', body):
+                if m.group(1) == 'Low32':
+                    continue
+                kind = 'code' if re.search(r'Code', body) else 'data'
+                out.setdefault((f.rel, m.group(1)), kind)
+    return out
+
+
+def uintptr_reading(code, pos):
+    """The side of one std::uintptr_t spelling at pos: word, address, integer,
+    param, unread (the rules in the section comment above)."""
+    pre = code[max(0, pos - 300):pos]
+    post = code[pos:pos + 200]
+    if re.search(r'sizeof\s*\(\s*(?:std::)?$', pre) or re.search(r'sizeof\s*\(\s*$', pre):
+        return 'integer'
+    if re.search(r'reinterpret_cast<\s*(?:const\s+)?(?:volatile\s+)?(?:std::)?$', pre):
+        if re.match(r'(?:std::)?uintptr_t\s*\*', post) or re.match(r'uintptr_t\s*\*', post):
+            return 'address'   # a native word in memory: a stack scan, a vtable
+        return 'address'
+    if re.search(r'static_cast<\s*(?:std::)?$', pre):
+        # static_cast<std::uintptr_t>(x): inside a reinterpret_cast to a pointer it widens a word
+        if re.search(r'reinterpret_cast<[^;{}()]*>\s*\(\s*static_cast<\s*(?:std::)?$', pre):
+            return 'word'
+        return 'integer'
+    if re.search(r'(?:^|[^\w])(?:std::)?$', pre) and re.match(r'(?:std::)?uintptr_t\s*[{(]', post):
+        return 'integer'
+    if re.search(r'\(\s*(?:__\w+\s*)?\*\s*\w*\s*\)\s*\([^;{}]*$', pre):
+        return 'param'   # a parameter of a function-pointer type: what it holds is the callers'
+    m = re.match(r'(?:std::)?uintptr_t\s*(?:const\s+)?([*&]?)\s*(\w+)\s*(=|;|,|\)|\{|\[)', post)
+    if m and re.fullmatch(r'off|offset|size|bytes|count|n|page', m.group(2)):
+        return 'integer'
+    if m:
+        if m.group(1) == '*':
+            return 'address'
+        # a declaration: the initializer decides; a parameter is its callers'
+        if m.group(3) in (',', ')') and re.search(r'[(,]\s*(?:const\s+)?(?:std::)?$', pre):
+            return 'param'
+        init = post[m.end():m.end() + 160] if m.group(3) in ('=', '{') else ''
+        if re.match(r'\s*reinterpret_cast<|\s*bof3::Ctx|\s*(?:bof3::)?Ctx(?:Sp|Ip)\b|\s*\w+\s*\.\s*(?:base|lo|hi)\b|\s*&', init):
+            return 'address'
+        if re.match(r'\s*(?:::)?(?:bof3::)?(?:Img|Code|Long|UL|D|Dword)\s*\(|\s*static_cast<\s*(?:std::)?uint32_t', init):
+            return 'word'
+        if re.match(r'\s*(?:0x[0-9A-Fa-f]+|\d+)', init) or re.match(r'\s*~', init):
+            return 'integer'
+        if m.group(3) == ';' or m.group(3) == ',':
+            return 'address' if re.search(r'\b(?:lo|hi|base|top|end|at|sp|ip|addr|address|p)\b', m.group(2)) else 'unread'
+        return 'unread'
+    if re.match(r'(?:std::)?uintptr_t\s*>', post):
+        return 'integer'   # a template argument (std::numeric_limits<std::uintptr_t>, a vector's type)
+    return 'unread'
+
+
+def based_scan(sites):
+    """The based view's rows: every live crossing of the window (the census's
+    widen / narrow / narrow_call / low32 rows with a side, and the spellings
+    the census did not see), and every std::uintptr_t spelling read."""
+    st = scan.state
+    files, by_rel, aliases = st['files'], st['by_rel'], st['aliases']
+    live_files = [f for f in files if standing_of(f.rel) == 'live']
+    rows = []
+
+    def add(f, pos_or_line, klass, spelling, side, token, typ='-', line=None):
+        ln = line if line is not None else dc.line_of(f.starts, pos_or_line)
+        rows.append({'file': f.rel, 'line': ln, 'class': klass, 'spelling': spelling, 'side': side, 'verdict': '-',
+                     'token': ' '.join(str(token).split())[:120], 'type': ' '.join(str(typ).split())[:80],
+                     'expr': ' '.join(f.lines[ln - 1].split())[:160]})
+
+    def is_fn(targ):
+        t = targ.strip()
+        return FP_TYPE.search(t) is not None or t.rstrip('*').strip() in aliases \
+            or re.match(r'^(?:[\w:]+::)?(?:Handler|HookFn|Step|\w*Fn)$', t) is not None
+
+    # 1. the census's widenings, with the spelling and the side
+    for r in sites:
+        if r['standing'] != 'live' or r['class'] not in ('widen', 'narrow', 'narrow_call', 'low32'):
+            continue
+        f = by_rel[r['file']]
+        if r['class'] == 'widen':
+            line = f.lines[r['line'] - 1]
+            spelling = 'cast_place' if re.search(r'reinterpret_cast<[^;{}()]*?>\s*\(\s*(?:::)?bof3::', line) and \
+                not re.search(r'reinterpret_cast<[^;{}()]*?>\s*\(\s*static_cast<', line) else 'cast_uptr'
+            if (r['file'], strip_parens(r['token'])) in NOT_ADDRESS:
+                side = 'not_address'
+            elif r['type'].endswith('[fn]') or r['detail'] == 'code_place':
+                side = 'code'
+            elif r['detail'] == 'img_place':
+                side = 'image'
+            else:
+                side = 'word'
+            add(f, None, 'widen', spelling, side, r['token'], r['type'], line=r['line'])
+        else:
+            d = r['detail'].replace('rc_int:', '')
+            if d == 'helper_def':
+                continue   # its callers are rows
+            add(f, None, r['class'], d, SIDE_OF_DETAIL.get(d, 'unread'), r['token'], r['type'], line=r['line'])
+
+    # 2. the widening spellings the census did not see
+    for f in live_files:
+        code = f.code
+        spans = _func_spans(f)
+        for m in ALT_RC.finditer(code):
+            targ = m.group(1)
+            r = dc.balanced_args(code, m.end() - 1)
+            if not r or not r[0]:
+                continue
+            arg = ' '.join(r[0][0].split())
+            if re.match(r'^static_cast<\s*' + UPTR + r'\s*>|^(?:::)?bof3::(?:Img|Code)', arg):
+                continue   # the census's two spellings
+            if re.match(r'^(?:0x[0-9A-Fa-f]+|\d+)[uUlL]*$', arg):
+                add(f, m.start(), 'widen_alt', 'int_literal', 'not_address', arg, targ)
+                continue
+            mm = re.match(r'^(\w+)(?:\s*[-+]\s*.+)?$', arg)
+            if not mm:
+                continue
+            enc = _enclosing(spans, m.start())
+            lo = enc[0] if enc else max(0, m.start() - 4000)
+            t = _decl_type(code, mm.group(1), lo, m.start())
+            if t and not t.endswith('[]') and re.fullmatch(UPTR_DECL, t):
+                fn = enc[2] if enc else '-'
+                side = 'word' if (f.rel, fn) in UPTR_WORD else 'native'
+                add(f, m.start(), 'widen_alt', 'uptr_var', side, arg, targ)
+            elif t and not t.endswith('[]') and re.fullmatch(r'(?:const\s+)?' + U32, t):
+                add(f, m.start(), 'widen_alt', 'int_name', 'unread', arg, targ)
+        for rx, spelling in ((INTPTR_WIDEN, 'intptr'), (BIT_CAST_PTR, 'bit_cast'), (CSTYLE_WIDEN, 'cstyle')):
+            for m in rx.finditer(code):
+                side = 'not_address' if spelling == 'intptr' and f.rel.startswith('src/launcher/') else 'unread'
+                add(f, m.start(), 'widen_alt', spelling, side, m.group(0))
+
+    # 3. the uses of the one-line widening helpers and macros
+    helpers = widen_helpers(files, by_rel)
+    by_file = collections.defaultdict(dict)
+    for (rel, name), kind in helpers.items():
+        by_file[rel][name] = kind
+    includers = collections.defaultdict(list)
+    for g in live_files:
+        for h in dc.include_closure(g, by_rel):
+            if h.rel in by_file:
+                includers[h.rel].append(g)
+    for rel, names in sorted(by_file.items()):
+        pool = [by_rel[rel]] + includers.get(rel, [])
+        rx = re.compile(r'(?<![\w.>:])(' + '|'.join(re.escape(n) for n in sorted(names, key=len, reverse=True))
+                        + r')\s*(?:<[^<>;()]*(?:<[^<>;()]*>[^<>;()]*)?>)?\s*\(')
+        for g in pool:
+            for m in rx.finditer(g.code):
+                ln = dc.line_of(g.starts, m.start())
+                line = g.lines[ln - 1]
+                if re.search(r'#\s*define\s+' + re.escape(m.group(1)) + r'\b', line) or \
+                        re.search(r'[\w>*&]\s+' + re.escape(m.group(1)) + r'\s*(?:<[^<>]*>)?\s*\([^;]*\)\s*(?:const\s*)?\{', line):
+                    continue   # the definition
+                kind = names[m.group(1)]
+                add(g, m.start(), 'widen_use', m.group(1), 'code' if kind == 'code' else 'word', rel)
+
+    # 4. the narrowings the census did not see: Slot32 stores, two-step casts
+    slot_detail, slot_array = {}, set()
+    for r in sites:
+        if r['class'] == 'ptr_member':
+            slot_detail[r['token']] = r['detail']
+            if r['type'].endswith(']'):
+                slot_array.add(r['token'])   # an array of slots: `Name[i] = p` stores into slot i
+    srx = re.compile(r'(?<![\w.:>])(?:(?:::)?bof3::(?:addr::)?)?(' + '|'.join(sorted(map(re.escape, slot_detail), key=len, reverse=True))
+                     + r')(\s*\[[^\]]*\])?\s*(=(?!=)|\+=|-=|\+\+|--)')
+    for f in live_files:
+        code = f.code
+        for m in srx.finditer(code):
+            # a declaration of a local of the same name is not a store
+            pre = code[max(0, m.start() - 40):m.start()]
+            if re.search(r'(?:auto|const|[\w:]+\s*[*&])\s*$', pre) and not re.search(r'(?:return|[=(,;{}])\s*$', pre):
+                continue
+            if m.group(2) and m.group(1) not in slot_array:
+                continue   # `Name[i] = v` writes through a single slot's pointer, not into the slot
+            end = code.find(';', m.end())
+            rhs = ' '.join(code[m.end():end if end > 0 else m.end() + 80].split())
+            rhs = rhs.split(',')[0].strip()
+            d = slot_detail[m.group(1)]
+            side = 'null' if re.match(r'^(?:nullptr|0|NULL)$', rhs) else SIDE_OF_SLOT.get(d, 'unread')
+            add(f, m.start(), 'slot_store', d, side, f'{m.group(1)} = {rhs}'[:120])
+        spans = _func_spans(f)
+        for m in TWO_STEP.finditer(code):
+            name = m.group(1)
+            enc = _enclosing(spans, m.start())
+            lo = enc[0] if enc else max(0, m.start() - 4000)
+            t = _decl_type(code, name, lo, m.start())
+            if t and re.fullmatch(UPTR_DECL, t) or t in ('auto', 'const auto') and re.search(
+                    r'\bauto\s+' + re.escape(name) + r'\s*=\s*reinterpret_cast<\s*(?:std::)?uintptr_t\s*>', code[lo:m.start()]):
+                add(f, m.start(), 'two_step', 'two_step', 'unread', m.group(0))
+
+    # 5. the std::uintptr_t spellings, read
+    for f in live_files:
+        for m in UINTPTR.finditer(f.code):
+            side = uintptr_reading(f.code, m.start())
+            if side == 'unread' and re.match(r'src/(?:hook|os|common)/', f.rel):
+                # read by hand (docs/based-image-census.md 5): the hook and platform layers'
+                # declarations hold register values, stack words, module and region bounds
+                side = 'address'
+            add(f, m.start(), 'uintptr', 'uintptr', side, m.group(0))
+
+    rows.sort(key=lambda r: (r['file'], r['line'], r['class'], r['spelling'], r['token']))
+    return rows
+
+
+def verdict_key(r):
+    return (r['class'], r['file'], r['token'], r['expr'])
+
+
+def load_verdicts(path):
+    """(class, file, token, expr) -> the verdict row of analysis/based_verdicts.tsv."""
+    out = {}
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding='utf-8') as fh:
+        for line in fh:
+            if line.startswith('#') or not line.strip():
+                continue
+            v = dict(zip(VERDICT_HDR, line.rstrip('\n').split('\t')))
+            out[(v['class'], v['file'], v['token'], v['expr'])] = v
+    return out
+
+
+def needs_verdict(r):
+    """The rows a person reads: a narrowing whose other side is not the image,
+    the heap or a code word (an object of ours, a system object, unread), a
+    Slot32 store of something other than the image or null, a two-step cast."""
+    if r['class'] in ('narrow', 'narrow_call', 'low32'):
+        return r['side'] in ('ours', 'system', 'unread', 'heap')
+    if r['class'] == 'slot_store':
+        return r['side'] not in ('image', 'null', 'code')
+    if r['class'] == 'two_step':
+        return True
+    return False
+
+
+def based_counts(rows):
+    c = collections.OrderedDict()
+    for k in ('widen', 'widen_alt', 'widen_use', 'narrow', 'narrow_call', 'low32', 'slot_store', 'two_step', 'uintptr'):
+        rs = [r for r in rows if r['class'] == k]
+        c[k] = len(rs)
+        c[f'{k}_files'] = len({r['file'] for r in rs})
+        for sp in sorted({r['spelling'] for r in rs}):
+            if k in ('widen', 'widen_alt', 'slot_store', 'two_step'):
+                c[f'{k}_spelling_{sp}'] = sum(1 for r in rs if r['spelling'] == sp)
+        for sd in sorted({r['side'] for r in rs}):
+            c[f'{k}_side_{sd}'] = sum(1 for r in rs if r['side'] == sd)
+        vs = collections.Counter(r['verdict'] for r in rs if r['verdict'] != '-')
+        for v, n in sorted(vs.items()):
+            c[f'{k}_verdict_{v}'] = n
+    c['widen_use_helpers'] = len({(r['type'], r['spelling']) for r in rows if r['class'] == 'widen_use'})
+    c['needs_verdict'] = sum(1 for r in rows if r.get('read', needs_verdict(r)))
+    c['needs_verdict_unread'] = sum(1 for r in rows if r.get('read', needs_verdict(r)) and r['verdict'] == '-')
+    return c
+
+
+def write_based(path, rows, counts):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    clean = lambda s: str(s).replace('\t', ' ')
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write('# tools/width_census.py --based: every live crossing of the window under the based image, by what lies on '
+                'the other side. Our own source lines, addresses and names only (docs/based-image-census.md).\n')
+        f.write('#' + '\t'.join(BASED_HDR) + '\n')
+        for r in rows:
+            f.write('site\t' + '\t'.join(clean(r[k]) for k in BASED_HDR[1:]) + '\n')
+        for k, v in counts.items():
+            f.write(f'#count {k}\t{v}\n')
+
+
+# Code-word rows read by hand (docs/based-image-census.md 7): (file, token) -> note.
+CODE_NOTES = {
+    ('src/game/field/event_cond.cpp', 'entry'): 'misread: an image record (the sprite entry), not a function - image',
+    ('src/game/area/world_map_ours.cpp', 'entry'): 'misread: an image table entry, printed in a Fatal - image',
+    ('src/game/scenario_harness.cpp', '&base'): 'misread: a local on the stack (OnStack) - shadow only',
+    ('src/game/menu/text_immediate.cpp', 'code'): 'a clone\'s copy of Capcom\'s code (SelfTest(clone)) - shadow only',
+    ('src/game/text/text_draw.cpp', 'code'): 'a clone\'s copy of Capcom\'s code (SelfTest) - shadow only',
+    ('src/game/move_script_bytes.h', 'code'): 'a clone\'s copy of Capcom\'s code (Relocate) - shadow only',
+    ('src/game/core/title_states.cpp', 'entry'): 'a stand-in\'s argument recorded for the shadow log - shadow only',
+    ('src/hook/detour.cpp', 'callee'): 'CloneOriginal, a Fatal on x86-64 (detour.cpp:291-296) - hosted only',
+    ('src/game/crt_rest.cpp', 'ret'): 'a return address printed by CallerText - diagnostic',
+    ('src/hook/wav_dump.cpp', 'to'): 'a hook of ours put into an image slot (PatchSlotWord)',
+}
+
+
+def code_note(r):
+    n = CODE_NOTES.get((r['file'], r['token']))
+    if n:
+        return n
+    if re.match(r'src/game/(?:area|boss|magic|scenario)_harness', r['file']) or r['file'] == 'src/game/effect/frame_callees.cpp':
+        return 'a stand-in of the shadow harness - shadow only'
+    if r['file'] == 'src/hook/gapwatch.cpp' or r['file'] == 'src/hook/bind.cpp' and 'SelfTest' in r['expr']:
+        return 'a self-test compares a function\'s place with a word - diagnostic'
+    if '__builtin_return_address' in r['token']:
+        return 'a return address kept as a word (a log, a resume point)'
+    return '-'
+
+
+def write_code_words(path, rows):
+    """The code words: every live narrowing of a function of ours, and every
+    Slot32 store of a code table - group WA3's input."""
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write('# tools/width_census.py --based: every live narrowing of a function of ours into a word (a code word), '
+                'for group WA3 (docs/wide-image-round.md 4). Our own source lines and names only.\n')
+        f.write('#file\tline\tclass\ttoken\tnote\texpr\n')
+        for r in rows:
+            if r['side'] == 'code' and r['class'] in ('narrow', 'narrow_call', 'low32', 'slot_store'):
+                r = dict(r, note=code_note(r))
+                f.write('\t'.join(str(r[k]).replace('\t', ' ') for k in ('file', 'line', 'class', 'token', 'note', 'expr')) + '\n')
+
+
+def committed_based_keys(path):
+    c = collections.Counter()
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding='utf-8') as f:
+        for row in f:
+            if not row.startswith('site\t'):
+                continue
+            r = dict(zip(BASED_HDR, row.rstrip('\n').split('\t')))
+            if r['class'] in ('widen', 'widen_alt'):
+                c[(r['class'], r['spelling'], r['file'], r['token'], r['expr'])] += 1
+    return c
+
+
+def based_main(a, sites):
+    rows = based_scan(sites)
+    verdicts = load_verdicts(VERDICTS)
+    for r in rows:
+        r['read'] = needs_verdict(r)   # before a verdict names the side it turned out to be
+        v = verdicts.get(verdict_key(r))
+        if v:
+            r['verdict'] = v['verdict']
+            if r['side'] == 'unread' and v['verdict'] in ('image', 'heap', 'code', 'system'):
+                r['side'] = v['verdict']
+    counts = based_counts(rows)
+    if a.check_based:
+        have = committed_based_keys(a.based_out)
+        if have is None:
+            print(f'width_census --check-based: {a.based_out} is missing; run tools/width_census.py --based')
+            return 1
+        now = collections.Counter((r['class'], r['spelling'], r['file'], r['token'], r['expr'])
+                                  for r in rows if r['class'] in ('widen', 'widen_alt'))
+        new = [(k, n - have.get(k, 0)) for k, n in now.items() if n > have.get(k, 0)]
+        unread = [r for r in rows if r['read'] and r['verdict'] == '-']
+        print(f"width_census --based: {counts['widen']} widenings, {counts['widen_alt']} in other spellings, "
+              f"{counts['widen_use']} helper uses; {counts['needs_verdict']} crossings read by hand, {len(unread)} unread")
+        bad = 0
+        if new:
+            bad = 1
+            print(f'width_census --check-based: {sum(n for _, n in new)} new bare widening(s) in live files - a word '
+                  f'becomes an address through the one helper (docs/based-image-census.md 6); if deliberate, rerun '
+                  f'tools/width_census.py --based and commit {a.based_out}:')
+            lines = {}
+            for r in rows:
+                lines.setdefault((r['class'], r['spelling'], r['file'], r['token'], r['expr']), r['line'])
+            for k, n in sorted(new, key=lambda x: (x[0][2], lines.get(x[0], 0))):
+                print(f'  {k[0]:10} {k[1]:11} {k[2]}:{lines[k]}  {k[3][:60]}  (x{n})')
+        if unread:
+            bad = 1
+            print(f'width_census --check-based: {len(unread)} crossing(s) with no verdict in {VERDICTS} - read each '
+                  f'and give it one (move / handle / never / open, or the side it turned out to be):')
+            for r in unread[:60]:
+                print(f"  {r['class']:11} {r['side']:7} {r['file']}:{r['line']}  {r['token'][:70]}")
+        if not bad:
+            print('width_census --check-based: no new bare widening, every crossing read; ok')
+        return bad
+    for k, v in counts.items():
+        print(f'{k}\t{v}')
+    if not a.counts:
+        write_based(a.based_out, rows, counts)
+        write_code_words(CODE_WORDS, rows)
+        print(f'wrote {a.based_out}: {len(rows)} rows; {CODE_WORDS}')
+    return 0
 
 
 # --------------------------------------------------------------------------
@@ -1017,9 +1544,15 @@ def main():
     ap.add_argument('--counts', action='store_true', help='print the counts, write nothing')
     ap.add_argument('--check', action='store_true', help='fail on a live site the committed --out file does not list')
     ap.add_argument('--list', metavar='CLASS', help='print every site of one class (or CLASS:DETAIL), write nothing')
+    ap.add_argument('--based', action='store_true', help=f'the based view: write {BASED_OUT} and {CODE_WORDS}')
+    ap.add_argument('--check-based', action='store_true',
+                    help=f'fail on a new bare widening the committed {BASED_OUT} does not list, or a crossing with no verdict')
+    ap.add_argument('--based-out', default=BASED_OUT)
     a = ap.parse_args()
     os.chdir(ROOT)
     sites, extra = scan(a.toml)
+    if a.based or a.check_based:
+        return based_main(a, sites)
     counts = counts_of(sites, extra)
     if a.list:
         k, _, d = a.list.partition(':')
