@@ -65,6 +65,10 @@ constexpr const char* kLanguageOriginal = "original";
 
 enum class Filter { kLinear, kPoint };   // the original's, and DIV-0012's
 enum class Display { kFullscreen, kWindowed };
+// The graphics API the game draws with (docs/sdl-gpu-s4-s5-round.md 2.1):
+// Direct3D 11, the default (Microsoft's on Windows, DXVK-native's on Linux),
+// or the SDL GPU backend under one of SDL's drivers.
+enum class Api { kD3d11, kD3d12, kVulkan };
 
 // The presets (the owner's call 2 of 2026-10-27, docs/ledger-fields-round.md
 // section 5; docs/launcher-settings.md "preset="): one choice that turns off a
@@ -240,6 +244,12 @@ struct Config {
     // when on; any other value is dropped to the default (0, the original's
     // pace of pictures), as snap= is.
     bool interp = false;
+    // The graphics API: api=d3d11|d3d12|vulkan. d3d11 sends nothing (the
+    // game's default); d3d12 and vulkan send BOF3X_RENDER_API=sdlgpu with
+    // BOF3X_SDLGPU_DRIVER=direct3d12 or vulkan, when the environment has
+    // neither and the machine can start that driver (ConfigSetApiCheck). Any
+    // other word is dropped to the default.
+    Api api = Api::kD3d11;
     // DIV-0045 / DIV-0046 / DIV-0187: the cheats on the Cheats sub-page
     // (docs/cheats.md). The multipliers, 0..10, go out as BOF3X_EXP /
     // BOF3X_ZENNY when not 1; the steal switch as BOF3X_STEAL=1 when on; the
@@ -316,6 +326,21 @@ bool ConfigSetLine(Config& cfg, const std::string& key, const std::string& value
 // it sets (ConfigOptHosted), with one line naming them. A BOF3X_OPT already in
 // the environment is the DLL's to refuse, as before.
 void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, bool hosted = false);
+
+// api= as the ini has it ("d3d11", "d3d12", "vulkan"), and the name a player
+// reads ("Direct3D 11", "Direct3D 12", "Vulkan").
+const char* ConfigApiWord(Api api);
+const char* ConfigApiLabel(Api api);
+// The question ConfigApplyEnvironment asks before it sends api=d3d12 or
+// api=vulkan to the game: why this machine cannot start that API, or empty
+// when it can. The drawn launcher gives SDL's answer (launcher/gpu_probe.h);
+// with none set (the tests, the developer's launcher) every API is sent as
+// the ini has it. When the answer is a reason, nothing is sent - the game
+// starts on Direct3D 11 - and the reason is said on stderr.
+void ConfigSetApiCheck(std::string (*why_not)(Api));
+// The API the game gets for these settings by that rule: cfg.api, or
+// Direct3D 11 when the check refuses it. It does not read the environment.
+Api ConfigApiPlayed(const Config& cfg, std::string* why = nullptr);
 
 // The parts of an optional layer the hosted build cannot take: "exe" (the exe tables,
 // dat_load.cpp ReadOptLayers' refusal). The engine's rule, by part kind.

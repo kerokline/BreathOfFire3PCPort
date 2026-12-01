@@ -1,6 +1,9 @@
 # The Vulkan / Direct3D 11 toggle: a round, staged (IDEAS I63)
 
-**Status: STAGED, 2026-11-18. Not launched; nothing built.** The owner
+**Status: SUPERSEDED, 2026-11-30, by [`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md)
+(the owner's call 6 there): the player's Vulkan entry is SDL's GPU backend,
+not DXVK loaded by choice. Nothing here was built; stage V0's measurements
+stay as the record they are. As staged:** STAGED, 2026-11-18. The owner
 asked for it the same day, while the Linux round's wave 2 ran. It launches
 at the owner's word, after wave 2's R9 is on `main` (R9 edits the files this
 round edits). Sections 2 and 2a are measured (stage V0 ran the same day and changed the

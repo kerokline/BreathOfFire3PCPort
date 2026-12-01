@@ -119,6 +119,7 @@
 #include "input/bindings.h"
 #include "input/key_sdl.h"
 #include "launcher/config.h"
+#include "launcher/gpu_probe.h"
 #include "launcher/start.h"
 #include "launcher/ui/frame.h"
 #include "launcher/ui/pages.h"
@@ -728,6 +729,9 @@ int main(int argc, char* argv[]) {
     // A windowed program started from a terminal writes its lines there; with
     // its output redirected (a script's pipe or file) nothing changes.
     bof3::os::AttachParentTerminal();
+    // api=d3d12 or api=vulkan goes to the game only when SDL says that this
+    // computer can start it (docs/sdl-gpu-s4-s5-round.md 2.1).
+    bof3x::ConfigSetApiCheck(bof3x::GpuApiWhyNot);
     std::wstring named;
     std::vector<std::wstring> game_args;
     std::string capture, page = "title", ini, save;

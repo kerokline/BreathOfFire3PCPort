@@ -2184,6 +2184,83 @@ void TestWide() {
     Remove(a);
 }
 
+// The graphics API (docs/sdl-gpu-s4-s5-round.md 2.1): api= reads its three
+// words and writes back the same; d3d11 sends nothing, d3d12 and vulkan send
+// BOF3X_RENDER_API=sdlgpu with the driver's name; a word that is not one of
+// the three is the default; either variable already set (a run tool's --env)
+// keeps both as they are; an API the check refuses is not sent.
+std::string g_api_refused;
+std::string ApiRefuse(bof3x::Api api) {
+    return g_api_refused == bof3x::ConfigApiWord(api) ? "This computer has no such device." : std::string();
+}
+
+void TestApi() {
+    const std::wstring a = Temp(L"bof3x_config_tests_api.ini"), game = Temp(L"bof3x_api_game");
+    MakeDirs(game + P(L"\\DAT"));
+    std::string err;
+    struct Row {
+        const char* word;
+        bof3x::Api api;
+        const char* render;
+        const char* driver;
+    };
+    const Row rows[] = {{"d3d11", bof3x::Api::kD3d11, "", ""},
+                        {"d3d12", bof3x::Api::kD3d12, "sdlgpu", "direct3d12"},
+                        {"vulkan", bof3x::Api::kVulkan, "sdlgpu", "vulkan"}};
+    auto clear = [] {
+        bof3::os::SetEnv("BOF3X_RENDER_API", nullptr);
+        bof3::os::SetEnv("BOF3X_SDLGPU_DRIVER", nullptr);
+    };
+    for (const Row& row : rows) {
+        WriteAll(a, std::string("[bof3x]\r\napi=") + row.word + "\r\n");
+        bof3x::Config c;
+        Check(bof3x::ConfigLoad(a, c, err) && err.empty() && c.api == row.api, "api= read", row.word);
+        Check(bof3x::ConfigSave(a, c), "save");
+        Check(ReadAll(a).find(std::string("\r\napi=") + row.word + "\r\n") != std::string::npos, "the api= line written",
+              row.word);
+        clear();
+        bof3x::ConfigApplyEnvironment(game, c, false);
+        Check(Env("BOF3X_RENDER_API") == row.render && Env("BOF3X_SDLGPU_DRIVER") == row.driver,
+              "BOF3X_RENDER_API and BOF3X_SDLGPU_DRIVER from api=", Env("BOF3X_RENDER_API") + " " + Env("BOF3X_SDLGPU_DRIVER"));
+        // the environment's own value of either keeps both
+        clear();
+        bof3::os::SetEnv("BOF3X_RENDER_API", "d3d11");
+        bof3x::ConfigApplyEnvironment(game, c, false);
+        Check(Env("BOF3X_RENDER_API") == "d3d11" && Env("BOF3X_SDLGPU_DRIVER").empty(), "a BOF3X_RENDER_API already set is kept",
+              Env("BOF3X_RENDER_API") + " " + Env("BOF3X_SDLGPU_DRIVER"));
+        clear();
+        bof3::os::SetEnv("BOF3X_SDLGPU_DRIVER", "vulkan");
+        bof3x::ConfigApplyEnvironment(game, c, false);
+        Check(Env("BOF3X_RENDER_API").empty() && Env("BOF3X_SDLGPU_DRIVER") == "vulkan",
+              "a BOF3X_SDLGPU_DRIVER already set is kept, and no API is sent", Env("BOF3X_RENDER_API"));
+        // the check refuses this API: nothing is sent, the game's default plays
+        clear();
+        g_api_refused = row.word;
+        bof3x::ConfigSetApiCheck(ApiRefuse);
+        bof3x::ConfigApplyEnvironment(game, c, false);
+        Check(Env("BOF3X_RENDER_API").empty() && Env("BOF3X_SDLGPU_DRIVER").empty(), "a refused API is not sent", row.word);
+        std::string why;
+        Check(bof3x::ConfigApiPlayed(c, &why) == bof3x::Api::kD3d11 && (row.api == bof3x::Api::kD3d11) == why.empty(),
+              "a refused API plays as Direct3D 11, with the reason", why);
+        // the check refuses another API: this one is sent as before
+        clear();
+        g_api_refused = row.api == bof3x::Api::kVulkan ? "d3d12" : "vulkan";
+        bof3x::ConfigApplyEnvironment(game, c, false);
+        Check(Env("BOF3X_RENDER_API") == row.render && Env("BOF3X_SDLGPU_DRIVER") == row.driver,
+              "an API the check does not refuse is sent", row.word);
+        bof3x::ConfigSetApiCheck(nullptr);
+    }
+    WriteAll(a, "[bof3x]\r\n");
+    bof3x::Config none;
+    Check(bof3x::ConfigLoad(a, none, err) && none.api == bof3x::Api::kD3d11, "no api= line is Direct3D 11");
+    for (const char* bad : {"sdlgpu", "direct3d12", "D3D12", "opengl", "1", ""}) {
+        WriteAll(a, std::string("[bof3x]\r\napi=") + bad + "\r\n");
+        bof3x::Config c;
+        Check(bof3x::ConfigLoad(a, c, err) && c.api == bof3x::Api::kD3d11, (std::string("api=") + bad + " is the default").c_str());
+    }
+    clear();
+}
+
 // DIV-0230, the in-between frame (docs/frame-interpolation.md): interp= 0 or 1
 // reads, writes back the same, and goes out as BOF3X_INTERP=1 (nothing for
 // 0); an ini without the line is off; another value is dropped to the
@@ -2683,6 +2760,8 @@ int main() {
     TestWide();
     std::printf("interp= (DIV-0230: the in-between frame)\n");
     TestInterp();
+    std::printf("api= (the graphics API)\n");
+    TestApi();
     std::printf("cache path code page\n");
     TestCacheCodePage();
     std::printf("the row above the text (docs/mods.md)\n");

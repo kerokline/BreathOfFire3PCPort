@@ -110,6 +110,7 @@ void SettingsOpen(Pages& p);
 void SettingsApply(Pages& p);
 void SettingsPage(Pages& p);
 void PresetPage(Pages& p);
+void GraphicsPage(Pages& p);
 // Mods, Extras, Page 1: the launcher's extras (page_extras.cpp).
 void ExtrasOpen(Pages& p);
 void ExtrasApply(Pages& p);

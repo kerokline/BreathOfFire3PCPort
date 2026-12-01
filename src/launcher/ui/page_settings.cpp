@@ -6,11 +6,13 @@
 
 #include "common/home.h"
 #include "input/bindings.h"
+#include "launcher/gpu_probe.h"
 #include "launcher/ledger_registry.h"
 #include "launcher/ui/ui.h"
 
 #include <algorithm>
 #include <cstdio>
+#include <filesystem>
 #include <iterator>
 
 namespace bof3x::ui {
@@ -39,8 +41,39 @@ struct Boxes {
     std::vector<bool> preset_usable;
     std::vector<std::wstring> preset_why;
     unsigned preset_stamp = 0;
+    // The Graphics API box (docs/sdl-gpu-s4-s5-round.md 2.1): the entry is
+    // the ini's api=. Its entries are made when the page is first shown,
+    // since a grey one is SDL's answer and the question takes time.
+    int api = 0;
+    bool api_made = false;
+    std::vector<std::string> api_items;
+    std::vector<bool> api_usable;
+    std::vector<std::string> api_why;
 };
 Boxes g_boxes;
+
+constexpr Api kApis[] = {Api::kD3d11, Api::kD3d12, Api::kVulkan};
+// The system is Windows: its file names are (page_sources.cpp's test).
+constexpr bool kWindowsNames = std::filesystem::path::preferred_separator == L'\\';
+
+// Every API is listed; one this computer cannot start is grey and says why
+// (launcher/gpu_probe.h).
+void ApiRefresh() {
+    Boxes& b = g_boxes;
+    if (b.api_made) return;
+    b.api_made = true;
+    b.api_items.clear();
+    b.api_usable.clear();
+    b.api_why.clear();
+    for (Api api : kApis) {
+        const std::string why = GpuApiWhyNot(api);
+        std::string label = ConfigApiLabel(api);
+        if (api == Api::kD3d11) label += " (default)";
+        b.api_items.push_back(why.empty() ? label : label + " - " + why);
+        b.api_usable.push_back(why.empty());
+        b.api_why.push_back(why);
+    }
+}
 
 const wchar_t* LanguageLabel(const std::string& code) {
     for (const LanguageInfo& lang : kLanguages)
@@ -231,6 +264,7 @@ void SettingsOpen(Pages& p) {
     b.wide = cfg.wide >= 1 && cfg.wide <= 3 ? cfg.wide : 0;   // DIV-0041: the box's entry is the ini's wide=
     b.snap = cfg.snap;
     b.interp = cfg.interp;   // DIV-0230
+    b.api = static_cast<int>(cfg.api);
     b.show = cfg.show_launcher;
     p.preset = 0;
     for (std::size_t i = 0; i < std::size(kPresets); ++i)
@@ -250,6 +284,7 @@ void SettingsApply(Pages& p) {
     cfg.display = b.display == 1 ? Display::kWindowed : Display::kFullscreen;
     cfg.snap = b.snap;
     cfg.interp = b.interp;
+    cfg.api = kApis[b.api >= 0 && static_cast<std::size_t>(b.api) < std::size(kApis) ? b.api : 0];
     cfg.background = b.background;
     cfg.wide = b.wide >= 1 && b.wide <= 3 ? b.wide : 0;
     cfg.show_launcher = b.show;
@@ -349,6 +384,45 @@ void SettingsPage(Pages& p) {
     // Why a setting of this page is grey.
     if (PagesPresetSets(p, "display") || PagesPresetSets(p, "background") || PagesPresetSets(p, "wide")) {
         Place(0, Dy(166 - up));
+        Label("A grey setting: the preset (Preset page) sets it when the game starts.");
+    }
+}
+
+// Settings, Graphics API: which API the game draws with. Direct3D 11 is the
+// default; the two others are the SDL GPU backend's drivers.
+void GraphicsPage(Pages& p) {
+    Boxes& b = g_boxes;
+    ApiRefresh();
+    GroupBegin("Graphics API", 0, 0, Dx(336), Dy(96));
+    Place(Dx(9), Dy(17));
+    Label("Graphics API:");
+    Place(Dx(77), Dy(15));
+    Size(Dx(250));
+    if (PagesPresetSets(p, "api")) Grey(kPresetGreyReason);
+    ComboGreyed("api", &b.api, b.api_items, b.api_usable);
+    Place(Dx(9), Dy(34));
+    Size(Dx(320));
+    Label("The game draws the picture with this API. Direct3D 11 is the default.\n"
+          "Select a different API only if the picture is incorrect or slow.\n"
+          "If the game does not start after you change this setting, select Direct3D 11.");
+    float y = 66;
+    if (!kWindowsNames) {
+        Place(Dx(9), Dy(y));
+        Size(Dx(320));
+        Label("On this system, Direct3D 11 uses Vulkan through DXVK.");
+        y += 12;
+    }
+    // bof3x.ini can name an API whose entry is grey: the game then starts on Direct3D 11.
+    const std::size_t sel = b.api >= 0 && static_cast<std::size_t>(b.api) < std::size(kApis) ? b.api : 0;
+    if (!b.api_why[sel].empty()) {
+        Place(Dx(9), Dy(y));
+        Size(Dx(320));
+        Label(("The game uses Direct3D 11. " + b.api_why[sel]).c_str());
+        y += 12;
+    }
+    GroupEnd();
+    if (PagesPresetSets(p, "api")) {
+        Place(0, Dy(98));
         Label("A grey setting: the preset (Preset page) sets it when the game starts.");
     }
 }

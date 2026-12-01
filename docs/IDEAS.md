@@ -2642,6 +2642,8 @@ _(2026-11-28, the owner's word to start) stage S1 of [`sdl-gpu-round.md`](sdl-gp
 
 _(2026-11-29) stage S2 is measured on the laptop: the block fault was traced and avoided the evening before; the SatPixie look is Direct3D 11's picture to one step on at most 210 pixels of a shot (the GLSL's remainder made what FXC compiles `fmod` to); the wide picture, scales 1 to 3, the movies and the in-between picture are byte-equal on llvmpipe; both backends pass the same window tests on a headless Mutter, the laptop's own session being locked, so the owner's eye on a real window is owed. Next: S3, Windows._
 
+_(2026-11-30) S3 is run on Windows and the branch is merged (PR #302). Stages S4 (the launcher's setting) and S5 (the Pi, Android, macOS) are staged in [`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md); nothing of them is built._
+
 ## I64 — A sequencer truer to the PlayStation's
 
 **Ask (2026-11-11, the owner, in the disc-patch round's call 5):** frost had a good idea, a more true-to-PSX sequencer; write it down as an idea for later.

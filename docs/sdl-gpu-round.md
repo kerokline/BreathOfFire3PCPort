@@ -656,8 +656,8 @@ two formats was not run.
 | S1 | The backend on Linux behind `BOF3X_RENDER_API`: scene, grabs, draw by texel, present, look, read-back, movies | built and measured (sections 3 to 5); 5.3 traced and avoided 2026-11-28 |
 | S2 | What S1 did not run: the look against Direct3D 11's (a shown-picture shot there too), the wide picture and the scale change, the in-between frame, the movies' picture and shot, a window (Wayland: resize, the window modes, vsync, a minimised window), frame times, the ten state-hash routes | measured 2026-11-28 and 29 (sections 5.4 to 5.8), the window on a headless Mutter; **owed: the owner's eye on a window of the laptop's own desktop** |
 | S3 | Windows: SDL's GPU API in the Windows build, Direct3D 12 first and then Vulkan (6a), the renderer handed the SDL window and not the HWND (`game_window_win32.cpp` hands `g_hwnd`), every recipe's shots against Microsoft's Direct3D 11 | staged 2026-11-29 (6a); the laptop's four edits done (5.10); the desktop's part not started |
-| S4 | A setting in the launcher, its ledger entry, and which backend is the default where | the owner's calls |
-| S5 | The systems that need it: ARM64 Linux (the Pi), Android, macOS (the shaders as MSL; `FpuGuard` is x87 and needs its ARM form) | I73, I75 |
+| S4 | A setting in the launcher, its ledger entry, and which backend is the default where | staged 2026-11-30 ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md)); the owner's calls |
+| S5 | The systems that need it: ARM64 Linux (the Pi), Android, macOS (the shaders as MSL; `FpuGuard` is x87 and needs its ARM form) | I73, I75; staged 2026-11-30 in two parts, the same doc |
 
 **The owner's calls** (1, 2 and 3 answered 2026-11-28; after S2, call 2 is
 open again and call 5 has its measure; the answers on S3 are in 6a):
