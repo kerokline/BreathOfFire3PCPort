@@ -1,8 +1,9 @@
 # The wide-image round, stage B: the rewrites, staged
 
-**Status:** STAGED; the yield track's Y1 launched 2026-12-01, the rest waits (2026-12-01, on `wide-image/round` at
-`b6feeade`, the head of PR #307, stage A). Nothing under `src/` is changed
-and nothing was built or run for this document. Stage B of
+**Status:** IN PROGRESS (2026-12-01: wave 0 run on the laptop and merged into `wide-image/stage-b`
+off `main` `133acb6a`, section 3 "Wave 0 as run"; the i686 D-gate of wave 0 is owed by the desktop; the yield
+track's Y1 is merged, PR #309). The staging below was written on `wide-image/round` at `b6feeade`, the head of
+PR #307, stage A, and its counts are that tree's unless a line says otherwise. Stage B of
 [`wide-image-round.md`](wide-image-round.md) section 4, cut into units for a
 coordinator to launch group by group. It waits for stage A's merge
 (`wide-image-round.md` 6, call 6). Every count below is from the commands
@@ -125,6 +126,68 @@ game run behind one `flock`, as [`state-by-name-round.md`](state-by-name-round.m
 W0-h merges first: every later unit uses its helpers. W0-t merges before
 any WD unit, so `fnptr_census.py --check` in CI follows the new spelling
 from the first rewrite.
+
+#### Wave 0 as run (2026-12-01, the laptop; branch `wide-image/stage-b`)
+
+W0-h, W0-t and W0-r ran in parallel, one worktree each, and are merged into
+`wide-image/stage-b` (W0-h `a4bf08d2`, W0-t `eea5b393` and `5aade5dc`, W0-r
+`1c20e755`). W0-p was done before (`platform-probes.md` 6.1).
+
+- **W0-h.** The helpers are in `src/common/image_base.h` (`Wide`,
+  `BOF3_NOT_ADDRESS`, `BOF3_IN_WINDOW` with `_ALIGNED` and `_EXTERN`,
+  `DInputWord` / `DInputOf(T, w)`, the based `Low32` and `LowBlock`), in the
+  new `src/common/code_word.h` (`CodeFn`, `CodeTarget`, `OwnCode`,
+  `CodeSlot32`) and in `src/hook/detour.h` (the native `PatchBytes`
+  overload). On i686 each is a macro of today's tokens; on the narrow 64-bit
+  builds a template named after its door (`WidenWord`, `CodeFnOf`, ...), so
+  W0-t's census reads its body as the door. The based branches declare what
+  later units define: `image::g_window` (WB5a), `window::RoomTake` (WB3a),
+  `CodeLookup` and `OwnToken` (WB2, WB4, stage C), `DInputHandle` /
+  `DInputObject` (WB3b), the based `PatchBytes` body. So the based build
+  compiles and does not link. `-DBOF3X_BASED=ON` and the preset
+  `linux-x86_64-based` build `bof3x_compile` and leave the ELF out of `all`.
+  **Measured:** the Linux build, 1,269 steps, 0 errors; its self-test exit 0
+  (12,665 log lines). A scratch file compiled in the narrow and based modes;
+  each refusal fires where design 3.1 and item 12a say (`Wide` of a function
+  type on both 64-bit builds; `Low32` of a function pointer and `OwnCode` of
+  an object in the based build only). **The based compile today:** 616 objects
+  fail, every error item 12a's refusal (5,985 shown before clang's error
+  limit). About 97 % are the four harnesses' `Call` key
+  (`scenario_harness.h:168, 172`, `magic_harness.h:72, 76`,
+  `area_harness.h:100, 104`, `boss_harness.h:196, 200`), reached by every use
+  of a harness: the "25 harness keys" of
+  [`based-image-code-words.md`](based-image-code-words.md) 6.1, which are
+  hosted only. They hide what else each file holds, so the based error list is
+  read again once WD8 gives the keys `OwnCode` or a native key. **Not run:**
+  the i686 build (no llvm-mingw here: CI's job and the desktop's
+  `codegen_same.py`, the D-gate); the 64-bit Windows build (CI).
+- **W0-t.** `width_census.py` reads `Wide(`, `CodeFn(`, `CodeTarget(`,
+  `DInputOf(` as doors (`widen_use` rows) only in a file that includes the
+  header defining them (the launcher has its own `Wide` functions);
+  `OwnCode` and `DInputWord` as `low32` rows that need no verdict; a cast in
+  `BOF3_NOT_ADDRESS(...)` as `not_address` by spelling; a narrowing of a
+  `BOF3_IN_WINDOW` static as side `room`. **Rule 12b** in `--check-based`: a
+  bare code-side `widen` row the committed `based_census.tsv` lacks fails,
+  with its own message; `--no-bare-code` fails on every one, for the end of
+  wave 3 (call 4). `fnptr_census.py` follows `CodeFn` and `CodeTarget` as it
+  follows `Code` (one scratch file; the full `--check` is CI's).
+  `codegen_same.py` takes `--ext .o` and `--objdump`, so two Linux builds'
+  objects compare (an extra gate, not i686's). **A census gap it found and
+  closed (`5aade5dc`):** a cast to a function pointer spelled inline
+  (`reinterpret_cast<void (__cdecl*)()>(...)`) was no row. **41 live code-side
+  widenings in 24 files** were missed; WB4's count is **536**, not 495, and
+  the live `widen` rows 1,093 with the helpers' own bodies.
+- **W0-r.** All 679 rows read: 36 narrow an object of ours, and 6 more rows
+  outside the set do (the census classed them `image` by a helper's name).
+  The finds, the pattern counts and what WB3a takes:
+  [`based-image-census.md`](based-image-census.md) section 10. It also gave
+  `snapshot.cpp:2631` (PR #308's, newer than the census) its verdict, without
+  which `--check-based` failed on `main`.
+- **The coordinator.** Regenerated `analysis/width_census.tsv` and
+  `analysis/based_census.tsv` on the merged tip, and gave the `PatchBytes`
+  wrapper's own `Low32(ours)` (`detour.h:92`) a `never` verdict.
+  `--check`: ok, 8,096 live sites. `--check-based`: ok, 1,093 widenings, 346
+  crossings read, 0 unread, 536 bare code-side widenings left.
 
 ### Waves 1 to 3: the widenings and the switches, by directory (ten units and WB2)
 
