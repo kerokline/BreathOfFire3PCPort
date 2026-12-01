@@ -177,8 +177,28 @@ every counted line passes.** The window landed at the first hint,
 with the signal naming that word, and the system's map inside the window
 was the 9 ranges asked for.
 
-Not run yet: macOS (ARM64, the case that matters, and x86-64), Android
-(the shell and the app), and ARM64 Linux. The `Probes` workflow runs all
-of them (`mac_run.sh`'s `window_<arch>.txt`, the Android job's
-`window_shell.txt` and `window-` log lines, and a new `linux` job on
-`ubuntu-24.04` and `ubuntu-24.04-arm`) when the branch is pushed.
+**The `Probes` workflow, run 46565946601 (2026-12-01 UTC, branch
+`wide-image/WA3` at `c5281f7f`): every form passes, `result: ok (0 counted
+lines failed)` in each.**
+
+| Where | Form | Window landed at | Answer |
+|---|---|---|---|
+| `macos-15`, Apple silicon | ARM64, the linker's defaults | `0x200000000000` | **ok**: the case the low-memory probe cannot hold (section 3) |
+| `macos-15` | x86-64 under Rosetta | `0x200000000000` | ok |
+| `macos-15-intel` | x86-64 | `0x200000000000` | ok |
+| `ubuntu-24.04` | x86-64 | `0x200000000000` | ok |
+| `ubuntu-24.04-arm` | ARM64 | `0x200000000000` | ok: the first ARM64 run of the stack switch and the code call |
+| Android API 35, `google_apis` | x86-64, the shell; the app before and after the window (`window-early`, `window-late`) | `0x200000000000` | ok |
+| Android API 35, `google_apis_ps16k` | the same, 16 KB pages | `0x200000000000` | ok |
+
+On ARM64 macOS (`window_arm64.txt`): 16 KB pages; all 9 unmapped words
+faulted with `SIGBUS` naming the word; a call through the code-word lookup
+took 2.96 ns against 2.67 ns through a pointer (10 million calls each, one
+run on a shared runner: an indication, not a measurement of the game). On
+16 KB pages the header's page holds `.stub`'s first `0x3000` bytes, so those
+words of the trap read and do not fault; the probe says so and tests the
+first whole page of `.stub` instead
+([`based-image-code-words.md`](based-image-code-words.md) has it as an open
+question for the design).
+
+Not measured: a phone (the app ran in the emulator only), the Pi, macOS 26.
