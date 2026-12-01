@@ -278,8 +278,8 @@ same. The DLL's import list is the same list.
   shown. The box lists the three entries, a grey one with its reason; three
   lines say what it is for; on Linux one more line says that Direct3D 11
   uses Vulkan through DXVK there. A preset that sets `api` greys the box as
-  it greys the others. **The owner's eye on the page is owed** (its place,
-  its words).
+  it greys the others. The owner's eye on the page (its place, its
+  words): given 2026-11-30, section 6.
 - CI's launcher check already opens that page (`open settings 2` in
   `.github/scripts/linux-build.sh`, which showed the first page again
   before), so the question is asked on CI's Linux runner too.
@@ -550,7 +550,10 @@ calls 6, 7, 9, 10 and 11 are taken as proposed; call 8, "I might have a mac
 we can test a build on, but otherwise yeah we can try generating the
 shaders from spirv-cross"; call 12, the build is copied into the owner's
 `game\` folder "so I can check it out before we wrap s4" - S4 is not
-closed until the owner has looked. No word yet launches S5a.
+closed until the owner has looked. **Looked, the same day:** "wording and
+screen works for me" (the Graphics API page), a window played under each
+entry, and the pull request opened on the owner's word. No word yet
+launches S5a.
 
 1. **The names in the box.** Proposed: "Direct3D 11", "Direct3D 12",
    "Vulkan", the same three on every system, with the one line on Linux that
