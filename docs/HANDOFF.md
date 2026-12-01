@@ -56,11 +56,18 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
           (WB5b); `g_warp_message` (`field_7.cpp:439`) and `fishing_text.cpp`'s `g_lines` / `g_tabs` (`:130`, stored
           through a local at `:243, 249`), statics of ours the census classed `image_local` (W0-r reads all 679 such
           rows; WB3a moves what it finds).
-       2. **Y2a**, as decided in [`yield-site-record.md`](yield-site-record.md) (the owner, 2026-12-01): a record per
-          frame for the eight nested statements under one site id (27), `Parse`'s refusal of an unknown frame in
-          `snapshot.cpp`, `Scena17_EndTask` a plain site; `PartySet_ErrorLoop` not named; the scene steps under the
-          menu left not portable. **Y2c and Y2d wait for recipes that reach them** (a chapter-3 object, the stage-8
-          leader panel): a resume entry no take has proved is not built. Y2a builds on Y1: after this PR merges.
+       2. **Y2a is built (2026-12-01, the desktop, branch `quicksave/y2a-frame-record`;
+          [`yield-site-record.md`](yield-site-record.md) 8)**: the frame record - the table (`kFrames`, no row yet),
+          the marks (`FrameAt`, `FrameBody` around `FieldTaskLoop`'s handler call), `Task_YieldFrames`, the list at
+          site 27 and its walker (`ResumeFrames`), `Parse`'s refusal of a list this build cannot resume from,
+          `Scena17_EndTask` at site 28, the census's frame check. `PartySet_ErrorLoop` not named (29 stays free).
+          Two things the design note lacked: `Task_Restart` zeroes the task's mark depth (one store of ours in each
+          switch header - a restart leaves frames without returning through them), and an exact load marks the
+          marks unknown until the loop's next pass. Its section 8.5 has what was run and what was not.
+          **Next: Y2b, the scenes** (its section 5 and 8.3: leaves L3-L8, frames 9, 23, 24; chapter-jump saves at
+          each step's sleep; `Scena17_Outro00` and site 28 on `myriaFightAndEnding`). The scene steps under the
+          menu are left not portable. **Y2c and Y2d wait for recipes that reach them** (a chapter-3 object, the
+          stage-8 leader panel): a resume entry no take has proved is not built.
      **After the round, the x87 rewrite** (IDEAS I75 step 1). Owed by a person: the probe's app on a phone, the probe
      on the Pi (`platform-probes.md` 5); recipes for Y2c and Y2d.
 
