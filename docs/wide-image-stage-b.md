@@ -507,8 +507,11 @@ wave 3 (section 5).
   `Code(...)` (the other spellings' unit). `--no-bare-code` names those seven
   and nothing else.
 
-**Wave 3's state against section 5's gate:** the based compile is read on
-the merged tip next; the ten state-hash routes on the narrow Linux ELF and the
+**Wave 3's state against section 5's gate:** **the based compile of the
+merged tip (`185f9d2a`, `cmake --build build-linux-x86_64-based --target
+bof3x_compile -- -k 0`) has 0 errors in 0 objects** - 616 failing objects at
+wave 0, every one item 12a's refusal, all resolved (it compiles; it does not
+link until the window, the room of ours and the code lookup exist); the ten state-hash routes on the narrow Linux ELF and the
 Windows exe hosts, and the desktop's D-gate for wave 3, are owed; call 4
 (`--check-based` in CI) waits for the other spellings' unit, which takes the
 seven bare code-side rows to 0.
