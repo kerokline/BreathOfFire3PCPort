@@ -894,8 +894,8 @@ literal	src/game/field/field_blocked.cpp	0x518620	5	{{0x5e, 0x518620}, {0x6c, 0x
 literal	src/game/field/field_blocked.cpp	0x51864D	1	if (target != (NibbleBlocks(nibble) ? 0x51864Du : 0x518650u)) return false;
 literal	src/game/field/field_blocked.cpp	0x518650	1	if (target != (NibbleBlocks(nibble) ? 0x51864Du : 0x518650u)) return false;
 literal	src/game/field/field_blocked.cpp	0x518654	1	bof3::OperandRule(" ", 0x518654, 0x10C, &CellTableIsOurs);
-literal	src/game/field/field_blocked.cpp	0x518654	1	const auto* const jumps = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x518654));
-literal	src/game/field/field_blocked.cpp	0x518660	1	const auto* const bytes = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x518660));
+literal	src/game/field/field_blocked.cpp	0x518654	1	const auto* const jumps = Wide(const unsigned char*, 0x518654);
+literal	src/game/field/field_blocked.cpp	0x518660	1	const auto* const bytes = Wide(const unsigned char*, 0x518660);
 literal	src/game/field/field_blocked.cpp	0x518760	1	case 0x518760: return f(&StubSteep);
 literal	src/game/field/field_blocked.cpp	0x518760	1	{" ", 0x518760, 0x3F, {{0x1f, 0x5722D0}}, 1},
 literal	src/game/field/field_blocked.cpp	0x518760	2	{0x149, 0x518760}, {0x156, 0x518760}, {0x17a, 0x518620}, {0x188, 0x518620}, {0x1aa, 0x518620}, {0x1ba, 0x518620},

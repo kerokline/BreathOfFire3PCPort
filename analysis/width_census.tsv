@@ -2925,33 +2925,11 @@ site	src/game/field/area_entry_fuzz.cpp	272	narrow_call	object_ours	fuzz	g_fake.
 site	src/game/field/area_entry_fuzz.cpp	343	narrow_call	object_ours	fuzz	g_fake.list	Address	x.a[1] = Address(g_fake.list);
 site	src/game/field/area_entry_fuzz.cpp	396	fmt_place	word	fuzz	ours.result	%08X	bof3::Log("shadow area_entry self-test MISMATCH: round %u, %s, result %08X / %08X, log %u / %u, "
 site	src/game/field/area_entry_fuzz.cpp	396	fmt_place	word	fuzz	theirs.result	%08X	bof3::Log("shadow area_entry self-test MISMATCH: round %u, %s, result %08X / %08X, log %u / %u, "
-site	src/game/field/area_map.cpp	116	uintptr	-	live	std::uintptr_t	-	unsigned char* AtAreaBackdrop(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/area_map.cpp	116	widen	param	live	a	unsigned char*	unsigned char* AtAreaBackdrop(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/area_map.cpp	173	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(MapCell_Handlers[dword >> 24]))(record, b1, b0);
-site	src/game/field/area_map.cpp	173	widen	param	live	MapCell_Handlers[dword >> 24]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(MapCell_Handlers[dword >> 24]))(record, b1, b0);
-site	src/game/field/area_map.cpp	193	uintptr	-	live	std::uintptr_t	-	Gfx_OtPointers[6] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(cell[1]));
-site	src/game/field/area_map.cpp	193	widen	param	live	cell[1]	std::uint32_t*	Gfx_OtPointers[6] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(cell[1]));
 site	src/game/field/area_map.cpp	293	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
-site	src/game/field/area_map.cpp	322	uintptr	-	live	std::uintptr_t	-	unsigned char* AtFieldMisc(field_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/area_map.cpp	322	widen	param	live	address	unsigned char*	unsigned char* AtFieldMisc(field_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/area_map.cpp	393	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
-site	src/game/field/area_map.cpp	408	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/area_map.cpp	408	widen	param	live	w	T [tmpl:scalar]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/area_map.cpp	653	uintptr	-	live	std::uintptr_t	-	unsigned char* AtMapFieldObjects(map_field_objects::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/area_map.cpp	653	widen	param	live	address	unsigned char*	unsigned char* AtMapFieldObjects(map_field_objects::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/area_map.cpp	692	uintptr	-	live	std::uintptr_t	-	unsigned char* PacketNext() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(DwordMapFieldObjects(AtMapFieldObjects(map_field_objects::at::
-site	src/game/field/area_map.cpp	692	widen	other	live	DwordMapFieldObjects(AtMapFieldObjects(map_field_objects::at::PacketNextAt()))	unsigned char*	unsigned char* PacketNext() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(DwordMapFieldObjects(AtMapFieldObjects(map_field_objects::at::
 site	src/game/field/area_map.cpp	718	low32	helper_def	live	p	Low32	std::uint32_t Address(const void* p) { return Low32(p); }
 site	src/game/field/area_map.cpp	751	narrow_call	image_local	live	p	Address	std::uint32_t AsLong(const void* p) { return static_cast<std::uint32_t>(Address(p)); }
-site	src/game/field/area_map.cpp	893	uintptr	-	live	std::uintptr_t	-	auto* const scratch = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(SharedScratch_addr)));
-site	src/game/field/area_map.cpp	893	widen	img_place	live	::bof3::Img(SharedScratch_addr)	unsigned char*	auto* const scratch = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(SharedScratch_addr)));
 site	src/game/field/area_map.cpp	1018	low32	helper_def	live	p	Low32	std::uint32_t AddressMoveCmds(const volatile void* p) { return Low32(p); }
-site	src/game/field/area_map.cpp	1034	uintptr	-	live	std::uintptr_t	-	unsigned char* AtWorldMap(world_map::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/area_map.cpp	1034	widen	param	live	address	unsigned char*	unsigned char* AtWorldMap(world_map::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/area_map.cpp	1073	uintptr	-	live	std::uintptr_t	-	template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/area_map.cpp	1073	widen	param	live	address	T [tmpl:fn] [fn]	template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/area_map.cpp	1133	widen	code_place	live	::bof3::Code(kTinyFont.v)	const unsigned char* (__cdecl*)(int, int, unsigned, unsigned, const unsigned cha	reinterpret_cast<const unsigned char* (__cdecl*)(int, int, unsigned, unsigned, const unsigned char*)>(
-site	src/game/field/area_map.cpp	1134	uintptr	-	live	std::uintptr_t	-	static_cast<std::uintptr_t>(::bof3::Code(kTinyFont.v))),
 site	src/game/field/area_map.cpp	1480	low32	pool	live	head	Low32	const std::uint32_t none = 0, self = Low32(head);
 site	src/game/field/area_map.cpp	1668	fmt_place	word	live	Dword(texture - 4)	%08X	bof3::Log("map_layers: cell %u,%u: below side item %u texture word %08X (cell's %08X)", x, y, below,
 site	src/game/field/area_map.cpp	1668	fmt_place	word	live	Dword(texture)	%08X	bof3::Log("map_layers: cell %u,%u: below side item %u texture word %08X (cell's %08X)", x, y, below,
@@ -2959,16 +2937,10 @@ site	src/game/field/area_map.cpp	1689	fmt_place	word	live	x	%08X	"with %08X, not
 site	src/game/field/area_map.cpp	1689	fmt_place	word	live	y	%08X	"with %08X, not %08X", x, y, file == 1 ? "south" : "east", Dword(texture),
 site	src/game/field/area_map.cpp	1696	fmt_place	word	live	Dword(texture)	%08X	bof3::Log("map_layers: cell %u,%u: next side item %u texture word %08X", x, y, next, Dword(texture));
 site	src/game/field/area_map.cpp	1820	low32	image	live	MapView_CellItems	Low32	const std::uint32_t cell = Low32(MapView_CellItems) + static_cast<std::uint32_t>(row * 28 + col) * 4;
-site	src/game/field/area_map.cpp	1880	uintptr	-	live	std::uintptr_t	-	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(cell[1]));
-site	src/game/field/area_map.cpp	1880	widen	param	live	cell[1]	std::uint32_t*	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(cell[1]));
 site	src/game/field/area_map.cpp	2079	narrow_call	image_local	live	record	Key	if (SH_CALL(Area_TestCondition)(WFieldE2(Key(record))) == 0) return;
 site	src/game/field/area_map.cpp	2094	narrow_call	image_local	live	record	Key	(unsigned)Key(record), (unsigned)(at * 4u));
 site	src/game/field/area_map.cpp	2182	narrow_call	image_local	live	record	Key	if (SH_CALL(Area_TestCondition)(WFieldE2(Key(record))) == 0) return;
 site	src/game/field/area_map.cpp	2233	narrow_call	image_local	live	record	Key	if (SH_CALL(Area_TestCondition)(WFieldE2(Key(record))) == 0) return;
-site	src/game/field/area_map.cpp	2521	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(AreaMap_SetupHandlers[(e >> 24) & 0x3Fu]))(entry);
-site	src/game/field/area_map.cpp	2521	widen	param	live	AreaMap_SetupHandlers[(e >> 24) & 0x3Fu]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(AreaMap_SetupHandlers[(e >> 24) & 0x3Fu]))(entry);
-site	src/game/field/area_map.cpp	2661	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(AreaMap_EntryHandlers[(e >> 24) & 0x7Fu]))(p);
-site	src/game/field/area_map.cpp	2661	widen	param	live	AreaMap_EntryHandlers[(e >> 24) & 0x7Fu]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(AreaMap_EntryHandlers[(e >> 24) & 0x7Fu]))(p);
 site	src/game/field/area_map.cpp	3094	naked	-	live	MoveCmd_TestFB	-	extern " " __attribute__((naked)) unsigned char __cdecl MoveCmd_TestFB(short, short) {
 site	src/game/field/area_map.cpp	3095	asm	stack	live	jmp	jmp	asm("jmp " BOF3_SYM(FieldMisc_TestFB));
 site	src/game/field/area_map.cpp	3098	naked	-	live	MoveCmd_TestFC	-	extern " " __attribute__((naked)) unsigned char __cdecl MoveCmd_TestFC(short, short) {
@@ -2978,16 +2950,12 @@ site	src/game/field/area_map.cpp	3298	fmt_place	word	live	prim	%08X	bof3::Log("d
 site	src/game/field/area_map.cpp	3299	low32	func_ours	live	__builtin_return_address(0)	Low32	Low32(__builtin_return_address(0)));
 site	src/game/field/area_map.cpp	3303	fmt_place	narrowed	live	Low32(__builtin_return_address(0))	%08X	bof3::Log("draworder packet pool full: a %u-byte primitive for row %d skipped (MapView_LinkPrimAt) from %08X", bytes, row,
 site	src/game/field/area_map.cpp	3304	low32	func_ours	live	__builtin_return_address(0)	Low32	Low32(__builtin_return_address(0)));
-site	src/game/field/area_map.cpp	3309	uintptr	-	live	std::uintptr_t	-	world_map::g.link_prim(reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(LongWorldMap(slot))), prim);
-site	src/game/field/area_map.cpp	3309	widen	other	live	LongWorldMap(slot)	std::uint32_t*	world_map::g.link_prim(reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(LongWorldMap(slot))), prim);
 site	src/game/field/area_map.cpp	3548	narrow_call	image	live	Field_MoveSpeeds	AddressMoveCmds	const unsigned char speed = At(AddressMoveCmds(Field_MoveSpeeds))[k2[kK2Speed]];
 site	src/game/field/area_slope_fuzz.cpp	42	naked	-	fuzz	CallFramed	-	__attribute__((naked)) std::int32_t __cdecl CallFramed(const void*, unsigned char*) {
 site	src/game/field/area_slope_fuzz.cpp	43	asm	stack	fuzz	push %esi	call cld mov pop push rep ret sub	__asm__ volatile(
 site	src/game/field/area_slope_fuzz.cpp	146	fmt_place	word	fuzz	(unsigned)x	%08X	bof3::Log("shadow area_slope self-test MISMATCH: round %u, (%08X, %08X, %02X), %08lX / %08lX, flag %u / %u", round,
 site	src/game/field/area_slope_fuzz.cpp	146	fmt_place	word	fuzz	(unsigned)y	%08X	bof3::Log("shadow area_slope self-test MISMATCH: round %u, (%08X, %08X, %02X), %08lX / %08lX, flag %u / %u", round,
 site	src/game/field/band_census.cpp	50	low32	helper_def	live	p	Low32	std::uint32_t Address(const void* p) { return Low32(p); }
-site	src/game/field/band_census.cpp	51	uintptr	-	live	std::uintptr_t	-	const unsigned char* Pointer(std::uint32_t a) { return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/band_census.cpp	51	widen	param	live	a	const unsigned char*	const unsigned char* Pointer(std::uint32_t a) { return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(a)); }
 site	src/game/field/band_census.cpp	145	fmt_place	word	live	AsVa(r.sprite)	%08X	std::fprintf(g_out, "%u\t%d\t%u\t%s\t%d\t%u\t%08X\t%u\t%u\t%u\t%u\t%u\t%.1f\t%.1f\t%.1f\t%.1f\t%s\t%s\t%s\t%u\t%02X\t%s\t%s\n",
 site	src/game/field/band_census.cpp	316	narrow_call	image	live	Area_Descriptors[area]	Address	const std::uint32_t descriptor = Address(Area_Descriptors[area]);
 site	src/game/field/band_census.cpp	328	narrow_call	image_local	live	s	Address	const std::uint32_t a = Address(s);
@@ -2998,18 +2966,16 @@ site	src/game/field/band_census.cpp	341	narrow_call	image_local	live	rv::Bytes(&
 site	src/game/field/band_census.cpp	386	narrow_call	image_local	live	s	Address	Process(Address(s), x);
 site	src/game/field/band_census.cpp	483	narrow_call	image_local	live	kFrame	Address	const std::uint32_t table = Address(kFrame);
 site	src/game/field/draw_emit.cpp	106	fmt_place	pointer	live	static_cast<void*>(input.packet_next)	%p	bof3::Log("shadow draw_emit self-test MISMATCH: %s, round %u, buffer %u, packet pointer %p",
-site	src/game/field/draw_emit.cpp	220	low32	func_ours	live	&OpenStandIn0	Low32	Low32(&OpenStandIn0),
-site	src/game/field/draw_emit.cpp	221	low32	func_ours	live	&OpenStandIn1	Low32	Low32(&OpenStandIn1),
-site	src/game/field/draw_emit.cpp	222	low32	func_ours	live	&OpenStandIn2	Low32	Low32(&OpenStandIn2),
-site	src/game/field/draw_emit.cpp	223	low32	func_ours	live	&OpenStandIn3	Low32	Low32(&OpenStandIn3)};
+site	src/game/field/draw_emit.cpp	220	low32	func_ours	live	&OpenStandIn0	OwnCode	OwnCode(&OpenStandIn0),
+site	src/game/field/draw_emit.cpp	221	low32	func_ours	live	&OpenStandIn1	OwnCode	OwnCode(&OpenStandIn1),
+site	src/game/field/draw_emit.cpp	222	low32	func_ours	live	&OpenStandIn2	OwnCode	OwnCode(&OpenStandIn2),
+site	src/game/field/draw_emit.cpp	223	low32	func_ours	live	&OpenStandIn3	OwnCode	OwnCode(&OpenStandIn3)};
 site	src/game/field/draw_layers.cpp	85	fmt_place	word	live	static_cast<std::uint32_t>(Scratch_Swap)	%08X	bof3::Log("shadow DrawTable_Sort self-test MISMATCH round %u: count %u, scratch 0x%08X vs ours 0x%08X",
 site	src/game/field/draw_layers.cpp	85	fmt_place	word	live	their_scratch	%08X	bof3::Log("shadow DrawTable_Sort self-test MISMATCH round %u: count %u, scratch 0x%08X vs ours 0x%08X",
 site	src/game/field/draw_pass.cpp	64	low32	image	live	Sprite_Current.Native()	Low32	if (g_log_n < kLog) g_log[g_log_n] = {what, arg, Low32(Sprite_Current.Native())};
 site	src/game/field/draw_pass.cpp	81	low32	object_ours	live	&g_prims[h >> 20 & (kPrims - 1)]	Low32	record[3 * i] = Low32(&g_prims[h >> 20 & (kPrims - 1)]);
 site	src/game/field/draw_pass.cpp	83	low32	object_ours	live	g_objects[h >> 4 & 31u]	Low32	record[3 * i + 2] = Low32(g_objects[h >> 4 & 31u]);
 site	src/game/field/draw_pass.cpp	189	low32	object_ours	live	&g_prims[next() % kPrims]	Low32	pairs[d + 1] = Low32(&g_prims[next() % kPrims]);
-site	src/game/field/draw_pool.cpp	199	uintptr	-	live	std::uintptr_t	-	auto* p = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(bof3::exe_layout::kPoolVa)));
-site	src/game/field/draw_pool.cpp	199	widen	img_place	live	::bof3::Img(bof3::exe_layout::kPoolVa)	unsigned char*	auto* p = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(bof3::exe_layout::kPoolVa)));
 site	src/game/field/draw_pool.cpp	201	fmt_place	word	live	(unsigned)::bof3::Img(bof3::exe_layout::kPoolVa)	%08X	bof3::Fatal("DIV-0062: bof3x.exe's .pool at 0x%08X (VA 0x%08X) does not carry the stamp",
 site	src/game/field/draw_pool.cpp	201	fmt_place	word	live	(unsigned)bof3::exe_layout::kPoolVa	%08X	bof3::Fatal("DIV-0062: bof3x.exe's .pool at 0x%08X (VA 0x%08X) does not carry the stamp",
 site	src/game/field/draw_pool.cpp	209	uintptr	-	live	std::uintptr_t	-	auto* p = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(at));
@@ -3059,13 +3025,8 @@ site	src/game/field/effect_1f_fuzz.cpp	331	uintptr	-	fuzz	std::uintptr_t	-	const
 site	src/game/field/effect_1f_fuzz.cpp	331	widen	other	fuzz	Fish_Kinds_addr + 0x10 + 36 * kind + 0xF	const unsigned char*	const U threshold = *reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(Fish_Kinds_addr + 0x10 + 36 * kind + 0xF));
 site	src/game/field/effect_1f_fuzz.cpp	369	narrow_call	unread	fuzz	s + ((v & 1) ? 0x60 : 0x3C)	Key	if (sh::InRegions(s, 0x80)) Put32(Key(s + ((v & 1) ? 0x60 : 0x3C)), v >> 2);
 site	src/game/field/encounter.cpp	110	low32	image_local	live	picked	Low32	FieldHidden_RowUsed = static_cast<std::int32_t>(Low32(picked));
-site	src/game/field/encounter.cpp	685	low32	object_ours	live	&g_on_screen_lower_bounds	Low32	Low32(&g_on_screen_lower_bounds),
-site	src/game/field/event_cond.cpp	96	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Field_ObjectHandlers[object[1]]))(object);
-site	src/game/field/event_cond.cpp	96	widen	other	live	Field_ObjectHandlers[object[1]]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Field_ObjectHandlers[object[1]]))(object);
 site	src/game/field/event_cond.cpp	159	low32	helper_def	live	p	Low32	std::uint32_t AddressMoveCmds(const volatile void* p) { return Low32(p); }
 site	src/game/field/event_cond.cpp	165	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
-site	src/game/field/event_cond.cpp	260	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/event_cond.cpp	260	widen	param	live	w	T [tmpl:data]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/event_cond.cpp	270	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
 site	src/game/field/event_cond.cpp	313	low32	image_local	live	start	Low32	return Low32(start) + quads * kPrimBytes <= limit;
 site	src/game/field/event_cond.cpp	453	low32	func_ours	live	entry	Low32	rv::Store<std::uint32_t>(rv::Current<records::SpriteHead>()->frames, Low32(entry));
@@ -3105,8 +3066,6 @@ site	src/game/field/event_objs_fuzz.cpp	37	uintptr	-	fuzz	std::uintptr_t	-	std::
 site	src/game/field/event_objs_fuzz.cpp	38	uintptr	-	fuzz	std::uintptr_t	-	unsigned char* At(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
 site	src/game/field/event_objs_fuzz.cpp	38	widen	param	fuzz	a	unsigned char*	unsigned char* At(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
 site	src/game/field/event_objs_fuzz.cpp	147	narrow_call	image_local	fuzz	dst	Address	Record(7, Address(dst), index);
-site	src/game/field/event_op.cpp	52	uintptr	-	live	std::uintptr_t	-	unsigned char* AtEventScript(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/event_op.cpp	52	widen	param	live	a	unsigned char*	unsigned char* AtEventScript(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
 site	src/game/field/event_ops_fuzz.cpp	49	narrow	helper_def	fuzz	p	-	std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/event_ops_fuzz.cpp	49	uintptr	-	fuzz	std::uintptr_t	-	std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/event_ops_fuzz.cpp	280	low32	func_ours	fuzz	&StubChapterArrive<0>	Low32	{{0, 0}, Low32(&StubChapterStep<0>), Low32(&StubChapterArrive<0>)},
@@ -3129,11 +3088,7 @@ site	src/game/field/event_ops_fuzz.cpp	895	fmt_place	narrowed	fuzz	static_cast<u
 site	src/game/field/event_ops_fuzz.cpp	896	narrow_call	object_ours	fuzz	g_r[region].at	Address	round, region, static_cast<unsigned>(Address(g_r[region].at)), at - base, g_out[0][at], g_out[1][at]);
 site	src/game/field/event_ops_fuzz.cpp	1195	narrow_call	unread	fuzz	reinterpret_cast<PV>(f)()	Address	case kPassage: g_result = Address(reinterpret_cast<PV>(f)()); break;
 site	src/game/field/event_ops_fuzz.cpp	1200	narrow	rc_int:func_ours	fuzz	f	-	default: g_result = reinterpret_cast<U>(f)(); break;
-site	src/game/field/event_script.cpp	46	uintptr	-	live	std::uintptr_t	-	unsigned char* AtEventScript(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/event_script.cpp	46	widen	param	live	a	unsigned char*	unsigned char* AtEventScript(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
 site	src/game/field/event_script.cpp	83	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
-site	src/game/field/event_script.cpp	317	uintptr	-	live	std::uintptr_t	-	unsigned char* AtMapFieldObjects(map_field_objects::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/event_script.cpp	317	widen	param	live	address	unsigned char*	unsigned char* AtMapFieldObjects(map_field_objects::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/event_script_fuzz.cpp	36	narrow	helper_def	fuzz	p	-	std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/event_script_fuzz.cpp	36	uintptr	-	fuzz	std::uintptr_t	-	std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/event_script_fuzz.cpp	37	uintptr	-	fuzz	std::uintptr_t	-	unsigned char* At(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
@@ -3169,10 +3124,6 @@ site	src/game/field/event_script_fuzz.cpp	798	narrow_call	image_local	fuzz	p	Add
 site	src/game/field/event_script_fuzz.cpp	798	narrow_call	image_local	fuzz	position	Address	[&] { const unsigned char* p = position; g_result = Theirs<Cond>(fn)(&p) & 0xFF; g_result |= Address(p) != Address(position) ? 0x100 : 0; },
 site	src/game/field/event_script_fuzz.cpp	799	narrow_call	image_local	fuzz	p	Address	[&] { const unsigned char* p = position; g_result = reinterpret_cast<Cond>(ours)(&p) & 0xFF; g_result |= Address(p) != Address(position) ? 0x100 : 0; }, bad);
 site	src/game/field/event_script_fuzz.cpp	799	narrow_call	image_local	fuzz	position	Address	[&] { const unsigned char* p = position; g_result = reinterpret_cast<Cond>(ours)(&p) & 0xFF; g_result |= Address(p) != Address(position) ? 0x100 : 0; }, bad);
-site	src/game/field/event_script_ours.cpp	33	uintptr	-	live	std::uintptr_t	-	unsigned char* AtEventScript(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/event_script_ours.cpp	33	widen	param	live	a	unsigned char*	unsigned char* AtEventScript(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/event_script_ours.cpp	143	low32	object_ours	live	&g_mountain_passes	Low32	bof3::PatchBytes(" ", Low32(&g_mountain_passes), &was, &is, 1);
-site	src/game/field/event_script_ours.cpp	167	low32	object_ours	live	&event_script::g_reach_word	Low32	bof3::PatchBytes(" ", Low32(&event_script::g_reach_word), &was, &is, 1);
 site	src/game/field/faerie_ring.cpp	118	long	l	live	long	-	const long long file_size = static_cast<long long>(h.tellg());
 site	src/game/field/faerie_ring.cpp	118	long	l	live	long	-	const long long file_size = static_cast<long long>(h.tellg());
 site	src/game/field/faerie_ring.cpp	321	fmt_place	word	live	g_ring.word	%08X	bof3::Log("DIV-0204 the ring laid: page-0 cell 0x%02x, palette %u entries %u..255, texture word %08X",
@@ -3180,84 +3131,36 @@ site	src/game/field/field_2.cpp	76	low32	helper_def	live	p	Low32	U Addr(const vo
 site	src/game/field/field_2.cpp	92	low32	helper_def	live	p	Low32	std::int32_t Address(const void* p) { return static_cast<std::int32_t>(Low32(p)); }
 site	src/game/field/field_2.cpp	100	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
 site	src/game/field/field_2.cpp	113	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %%ecx" : "=a"(quot), "=&d"(rem) : "a"(dividend), "c"(divisor) : "cc");
-site	src/game/field/field_2.cpp	148	uintptr	-	live	std::uintptr_t	-	unsigned char* Ptr(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/field_2.cpp	148	widen	param	live	a	unsigned char*	unsigned char* Ptr(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/field_2.cpp	150	uintptr	-	live	std::uintptr_t	-	unsigned char* AtSaveMenu(save_menu::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_2.cpp	150	widen	param	live	address	unsigned char*	unsigned char* AtSaveMenu(save_menu::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_2.cpp	171	uintptr	-	live	std::uintptr_t	-	template <class To> To Fn(std::uint32_t address) { return reinterpret_cast<To>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_2.cpp	171	widen	param	live	address	To [tmpl:fn] [fn]	template <class To> To Fn(std::uint32_t address) { return reinterpret_cast<To>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/field_2.cpp	180	widen	img_place	live	::bof3::Img(Field_LeaderStates_addr)	const std::uint32_t*	Sprite_RestoreClut, Field_CopyInput, reinterpret_cast<const std::uint32_t*>(::bof3::Img(Field_LeaderStates_addr)),
 site	src/game/field/field_2.cpp	182	widen	img_place	live	::bof3::Img(Field_LeaderControlSteps_addr)	const std::uint32_t*	reinterpret_cast<const std::uint32_t*>(::bof3::Img(Field_LeaderControlSteps_addr)), Sprite_ScriptTick,
 site	src/game/field/field_2.cpp	195	widen	img_place	live	::bof3::Img(Field_PendingJumps_addr)	const std::uint32_t*	reinterpret_cast<const std::uint32_t*>(::bof3::Img(Field_PendingJumps_addr)),
-site	src/game/field/field_2.cpp	212	uintptr	-	live	std::uintptr_t	-	const frame_callees::CalleesFrameCallees kOriginals = {reinterpret_cast<void (__cdecl*)(unsigned char)>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Fie
-site	src/game/field/field_2.cpp	212	widen	code_place	live	::bof3::Code(bof3::addr::Field_RunSlot)	void (__cdecl*)(unsigned char) [fn]	const frame_callees::CalleesFrameCallees kOriginals = {reinterpret_cast<void (__cdecl*)(unsigned char)>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Fie
 site	src/game/field/field_2.cpp	275	narrow_call	image_local	live	object	Addr	if (LBattleE6(move_script::At(::bof3::Img(Field_Slots_addr) + 0xC + 0x10 * i)) == Addr(object)) BH_CALL(Field_SlotRelease)(i);
 site	src/game/field/field_2.cpp	358	narrow_call	image_local	live	sprite	Address	battle_sprites::SetLong(rec + 8, Address(sprite));
 site	src/game/field/field_2.cpp	382	narrow_call	image_local	live	sprite	Address	if (static_cast<std::uint32_t>(move_script::Long(move_script::At(::bof3::Img(MoveScript_TintRecords_addr) + 0x8 + i * 12))) == Address(sprite))
 site	src/game/field/field_2.cpp	520	narrow_call	image_local	live	object	Addr	SetL(slot + 0xC, Addr(object));
-site	src/game/field/field_3.cpp	62	uintptr	-	live	std::uintptr_t	-	unsigned char* AtBattleMisc(battle_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_3.cpp	62	widen	param	live	address	unsigned char*	unsigned char* AtBattleMisc(battle_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/field_3.cpp	124	low32	helper_def	live	p	Low32	template <typename T> U AddressOf(T* p) { return Low32(p); }
 site	src/game/field/field_3.cpp	132	narrow_call	image	live	Field_DirectionSteps	AddressOf	U DirStepX(unsigned d) { return ULong(move_script::At(AddressOf(Field_DirectionSteps) + d * 8)); }
 site	src/game/field/field_3.cpp	134	narrow_call	image	live	Field_DirectionSteps	AddressOf	U DirStepZ(unsigned d) { return ULong(move_script::At(AddressOf(Field_DirectionSteps) + 4 + d * 8)); }
-site	src/game/field/field_3.cpp	183	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Field_ObjectHandlers[object[1]]))(object);
-site	src/game/field/field_3.cpp	183	widen	other	live	Field_ObjectHandlers[object[1]]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Field_ObjectHandlers[object[1]]))(object);
 site	src/game/field/field_3.cpp	186	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
 site	src/game/field/field_3.cpp	190	low32	image	live	Field_ActiveMember.Native()	Low32	const auto distance = static_cast<std::int32_t>(Low32(Field_ActiveMember.Native()) - Address(rv::Bytes(Sprite_ObjectsExtra)));
 site	src/game/field/field_3.cpp	190	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	Address	const auto distance = static_cast<std::int32_t>(Low32(Field_ActiveMember.Native()) - Address(rv::Bytes(Sprite_ObjectsExtra)));
 site	src/game/field/field_3.cpp	194	low32	helper_def	live	p	Low32	std::uint32_t AddressMoveCmds(const volatile void* p) { return Low32(p); }
 site	src/game/field/field_3.cpp	206	narrow_call	image	live	Sprite_DirectionAngles	AddressMoveCmds	std::uint16_t DirectionAngle(unsigned char direction) { return move_script::Word(move_script::At(AddressMoveCmds(Sprite_DirectionAngles) + direction * 2u)); }
-site	src/game/field/field_3.cpp	219	uintptr	-	live	std::uintptr_t	-	return {reinterpret_cast<const ::bof3::CodeSlot<object_kinds::PaceFn>*>(static_cast<std::uintptr_t>(::bof3::Img(kPaceTable))),
-site	src/game/field/field_3.cpp	219	widen	img_place	live	::bof3::Img(kPaceTable)	const ::bof3::CodeSlot<object_kinds::PaceFn>*	return {reinterpret_cast<const ::bof3::CodeSlot<object_kinds::PaceFn>*>(static_cast<std::uintptr_t>(::bof3::Img(kPaceTable))),
-site	src/game/field/field_3.cpp	238	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned short)>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Msg_OpenScript))),
-site	src/game/field/field_3.cpp	238	widen	code_place	live	::bof3::Code(bof3::addr::Msg_OpenScript)	void (__cdecl*)(unsigned short) [fn]	reinterpret_cast<void (__cdecl*)(unsigned short)>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Msg_OpenScript))),
-site	src/game/field/field_3.cpp	239	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Msg_OpenSystem)))};
-site	src/game/field/field_3.cpp	239	widen	code_place	live	::bof3::Code(bof3::addr::Msg_OpenSystem)	void (__cdecl*)(unsigned) [fn]	reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Msg_OpenSystem)))};
-site	src/game/field/field_3.cpp	428	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(kRetOnly.v))),
-site	src/game/field/field_3.cpp	428	widen	code_place	live	::bof3::Code(kRetOnly.v)	void (__cdecl*)(unsigned) [fn]	reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(kRetOnly.v))),
 site	src/game/field/field_3.cpp	840	narrow_call	image_local	live	object	Address	const auto offset = static_cast<std::int32_t>(Address(object) - Address(rv::Bytes(Sprite_Objects)));
 site	src/game/field/field_3.cpp	840	narrow_call	image_local	live	rv::Bytes(Sprite_Objects)	Address	const auto offset = static_cast<std::int32_t>(Address(object) - Address(rv::Bytes(Sprite_Objects)));
-site	src/game/field/field_3.cpp	1163	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned char*)>(static_cast<std::uintptr_t>(Field_ObjectHandlers[n]))(member);
-site	src/game/field/field_3.cpp	1163	widen	param	live	Field_ObjectHandlers[n]	void (__cdecl*)(unsigned char*) [fn]	reinterpret_cast<void (__cdecl*)(unsigned char*)>(static_cast<std::uintptr_t>(Field_ObjectHandlers[n]))(member);
 site	src/game/field/field_3.cpp	1322	narrow_call	image_local	live	object	AddressMoveCmds	const std::int32_t index = static_cast<std::int32_t>(AddressMoveCmds(object) - AddressMoveCmds(rv::Bytes(Sprite_ObjectsExtra))) / 0xA4;
 site	src/game/field/field_3.cpp	1322	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	AddressMoveCmds	const std::int32_t index = static_cast<std::int32_t>(AddressMoveCmds(object) - AddressMoveCmds(rv::Bytes(Sprite_ObjectsExtra))) / 0xA4;
 site	src/game/field/field_3.cpp	1328	narrow_call	image	live	Field_DirectionSteps	AddressMoveCmds	const unsigned char* const step = move_script::At(AddressMoveCmds(Field_DirectionSteps) + direction * 8u);
-site	src/game/field/field_4.cpp	68	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<const ::bof3::CodeSlot<Handler>*>(static_cast<std::uintptr_t>(address));
-site	src/game/field/field_4.cpp	68	widen	param	live	address	const ::bof3::CodeSlot<Handler>*	return reinterpret_cast<const ::bof3::CodeSlot<Handler>*>(static_cast<std::uintptr_t>(address));
 site	src/game/field/field_4.cpp	126	low32	helper_def	live	p	Low32	std::uint32_t AddressEventOps(const void* p) { return Low32(p); }
 site	src/game/field/field_4.cpp	159	narrow_call	image_local	live	sc	AddressEventOps	std::uint32_t v = AddressEventOps(sc);
 site	src/game/field/field_4.cpp	160	asm	other	live	movb 8(%1), %b0	movb	__asm__ volatile("movb 8(%1), %b0" : "+q"(v) : "r"(sc) : "memory");
 site	src/game/field/field_4.cpp	167	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
-site	src/game/field/field_4.cpp	218	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(entry));
-site	src/game/field/field_4.cpp	218	widen	param	live	entry	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(entry));
 site	src/game/field/field_4.cpp	229	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
-site	src/game/field/field_4.cpp	232	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<HandlerFieldEvent>(static_cast<std::uintptr_t>(table[index]))();
-site	src/game/field/field_4.cpp	232	widen	param	live	table[index]	HandlerFieldEvent	reinterpret_cast<HandlerFieldEvent>(static_cast<std::uintptr_t>(table[index]))();
-site	src/game/field/field_4.cpp	244	uintptr	-	live	std::uintptr_t	-	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_4.cpp	244	widen	param	live	address	T [tmpl:fn] [fn]	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_4.cpp	265	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<const ::bof3::Slot32<const ChapterHooks>*>(static_cast<std::uintptr_t>(::bof3::Img(Scenario_Hooks_addr))),
-site	src/game/field/field_4.cpp	265	widen	img_place	live	::bof3::Img(Scenario_Hooks_addr)	const ::bof3::Slot32<const ChapterHooks>*	reinterpret_cast<const ::bof3::Slot32<const ChapterHooks>*>(static_cast<std::uintptr_t>(::bof3::Img(Scenario_Hooks_addr))),
-site	src/game/field/field_4.cpp	310	uintptr	-	live	std::uintptr_t	-	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_4.cpp	310	widen	param	live	address	T [tmpl:fn] [fn]	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_4.cpp	339	uintptr	-	live	std::uintptr_t	-	F Fn(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_4.cpp	339	widen	param	live	address	F [fn]	F Fn(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/field_4.cpp	669	narrow_call	image_local	live	fs	AddressEventOps	return static_cast<unsigned char>(AddressEventOps(fs));
 site	src/game/field/field_4.cpp	1999	narrow_call	image_local	live	c	Address	return static_cast<unsigned char>(Address(c));
-site	src/game/field/field_4.cpp	2241	low32	object_ours	live	&event_leader::g_edge_no_area	Low32	bof3::PatchBytes(" ", Low32(&event_leader::g_edge_no_area),
-site	src/game/field/field_4.cpp	2251	low32	object_ours	live	&field_event::g_mantle_cap	Low32	bof3::PatchBytes(" ", Low32(&field_event::g_mantle_cap), &was, &is, 1);
 site	src/game/field/field_6.cpp	84	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
-site	src/game/field/field_6.cpp	113	uintptr	-	live	std::uintptr_t	-	unsigned char* AtEventObjs(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/field_6.cpp	113	widen	param	live	a	unsigned char*	unsigned char* AtEventObjs(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
 site	src/game/field/field_6.cpp	149	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
-site	src/game/field/field_6.cpp	347	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<unsigned short*>(static_cast<std::uintptr_t>(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<U>(s[5]) << 6)));
-site	src/game/field/field_6.cpp	347	widen	img_place	live	::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<U>(s[5]) << 6)	unsigned short*	return reinterpret_cast<unsigned short*>(static_cast<std::uintptr_t>(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<U>(s[5]) << 6)));
-site	src/game/field/field_6.cpp	394	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<HandlerFieldEvent>(static_cast<std::uintptr_t>(table[index]))();
-site	src/game/field/field_6.cpp	394	widen	param	live	table[index]	HandlerFieldEvent	reinterpret_cast<HandlerFieldEvent>(static_cast<std::uintptr_t>(table[index]))();
 site	src/game/field/field_6.cpp	442	uintptr	-	live	std::uintptr_t	-	const auto callee = reinterpret_cast<std::uintptr_t>(SH_CALL(Sprite_EnsureAnimation));
-site	src/game/field/field_6.cpp	471	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/field_6.cpp	471	widen	param	live	w	T [tmpl:scalar]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/field_6.cpp	507	uintptr	-	live	std::uintptr_t	-	F Fn(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_6.cpp	507	widen	param	live	address	F [fn]	F Fn(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/field_6.cpp	546	widen	code_place	live	::bof3::Code(kChangeArea.v)	void (__cdecl*)(int, int, int, int) [fn]	reinterpret_cast<void (__cdecl*)(int, int, int, int)>(::bof3::Code(kChangeArea.v)),
 site	src/game/field/field_6.cpp	547	widen	code_place	live	::bof3::Code(kStartMusic.v)	void (__cdecl*)(int) [fn]	reinterpret_cast<void (__cdecl*)(int)>(::bof3::Code(kStartMusic.v)),
 site	src/game/field/field_6.cpp	550	widen	code_place	live	::bof3::Code(kTaskEnd.v)	void (__cdecl*)() [fn]	reinterpret_cast<void (__cdecl*)()>(::bof3::Code(kTaskEnd.v)),
@@ -3277,38 +3180,14 @@ site	src/game/field/field_6.cpp	2317	naked	-	live	Scenario_CallB	-	extern " " __
 site	src/game/field/field_6.cpp	2318	width_if	asm_pair	live	Scenario_CallB	#if defined(__i386__)	#if defined(__i386__)
 site	src/game/field/field_6.cpp	2322	asm	other	live	movl	movl	asm("movl " BOF3_SYM(Bof3_ImageMove) ", %%edx\n\t"
 site	src/game/field/field_6.cpp	2337	asm	other	live	movslq	movslq	asm("movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%r10\n\t"
-site	src/game/field/field_7.cpp	159	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(field_modes::Long(field_modes::At(table + 4u * static_cast<std::uint32_t>
-site	src/game/field/field_7.cpp	159	widen	word_read	live	static_cast<std::uint32_t>(field_modes::Long(field_modes::At(table + 4u * static_cast<std::uint32_t>(index))))	VoidFn [fn]	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(field_modes::Long(field_modes::At(table + 4u * static_cast<std::uint32_t>
 site	src/game/field/field_7.cpp	179	low32	image	live	Cond_Flags	Low32	const std::uint32_t kCondFlags = Low32(Cond_Flags);
-site	src/game/field/field_7.cpp	248	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned char*)>(static_cast<std::uintptr_t>(entry))(object);
-site	src/game/field/field_7.cpp	248	widen	param	live	entry	void (__cdecl*)(unsigned char*) [fn]	reinterpret_cast<void (__cdecl*)(unsigned char*)>(static_cast<std::uintptr_t>(entry))(object);
-site	src/game/field/field_7.cpp	263	uintptr	-	live	std::uintptr_t	-	int r = static_cast<signed char>(reinterpret_cast<Hook>(static_cast<std::uintptr_t>(record->step))(x, z));
-site	src/game/field/field_7.cpp	263	widen	param	live	record->step	Hook [fn]	int r = static_cast<signed char>(reinterpret_cast<Hook>(static_cast<std::uintptr_t>(record->step))(x, z));
-site	src/game/field/field_7.cpp	274	uintptr	-	live	std::uintptr_t	-	int r = static_cast<signed char>(reinterpret_cast<Hook>(static_cast<std::uintptr_t>(record->arrive))(x, z));
-site	src/game/field/field_7.cpp	274	widen	param	live	record->arrive	Hook [fn]	int r = static_cast<signed char>(reinterpret_cast<Hook>(static_cast<std::uintptr_t>(record->arrive))(x, z));
-site	src/game/field/field_7.cpp	292	uintptr	-	live	std::uintptr_t	-	const unsigned char answer = reinterpret_cast<unsigned char (__cdecl*)(unsigned, unsigned)>(static_cast<std::uintptr_t>(entry))(x, z);
-site	src/game/field/field_7.cpp	292	widen	param	live	entry	unsigned char (__cdecl*)(unsigned, unsigned) [fn]	const unsigned char answer = reinterpret_cast<unsigned char (__cdecl*)(unsigned, unsigned)>(static_cast<std::uintptr_t>(entry))(x, z);
 site	src/game/field/field_7.cpp	548	low32	image_local	live	out	Low32	Msgbox_Base = Low32(out);
 site	src/game/field/field_7.cpp	549	low32	image_local	live	out	Low32	MenuWindows_ListText = Low32(out);
 site	src/game/field/field_7.cpp	565	fmt_place	word	live	static_cast<unsigned>(TownWarp_Visited)	%08X	bof3::Log("DIV-0225 TownWarp: the menu opens in area %u (visited 0x%08X)", static_cast<unsigned>(Game_AreaNumber),
 site	src/game/field/field_7.cpp	688	widen	img_place	live	::bof3::Img(bof3::addr::MessagePools)	unsigned char*	unsigned char* TextArena() { return reinterpret_cast<unsigned char*>(::bof3::Img(bof3::addr::MessagePools)); }
-site	src/game/field/field_7.cpp	1308	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(CodeAtFieldE2(::bof3::Img(WorldMap_FieldHooks_addr), index, " ")))();
-site	src/game/field/field_7.cpp	1308	widen	other	live	CodeAtFieldE2(::bof3::Img(WorldMap_FieldHooks_addr), index, " ")	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(CodeAtFieldE2(::bof3::Img(WorldMap_FieldHooks_addr), index, " ")))();
-site	src/game/field/field_7.cpp	1413	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned char*, unsigned char*)>(static_cast<std::uintptr_t>(entry))(object, move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa
-site	src/game/field/field_7.cpp	1413	widen	param	live	entry	void (__cdecl*)(unsigned char*, unsigned char*) [fn]	reinterpret_cast<void (__cdecl*)(unsigned char*, unsigned char*)>(static_cast<std::uintptr_t>(entry))(object, move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa
-site	src/game/field/field_7.cpp	1484	uintptr	-	live	std::uintptr_t	-	const auto handler = reinterpret_cast<area_harness::Hook>(static_cast<std::uintptr_t>(
-site	src/game/field/field_7.cpp	1484	widen	word_read	live	static_cast<std::uint32_t>(move_script::Long(area_harness::Mem(::bof3::Img(Area_CellHooks_addr) + at::kPairStride * i + 	area_harness::Hook	const auto handler = reinterpret_cast<area_harness::Hook>(static_cast<std::uintptr_t>(
-site	src/game/field/field_7.cpp	1524	low32	object_ours	live	&field_e2::g_name_nul	Low32	bof3::PatchBytes(" ", Low32(&field_e2::g_name_nul), &was, &is, 1);
-site	src/game/field/field_ability.cpp	178	uintptr	-	live	std::uintptr_t	-	const auto handler = reinterpret_cast<Effect>(static_cast<std::uintptr_t>(static_cast<U>(Long(move_script::At(::bof3::Img(FieldAbility_Effects_addr) + 4 * index
-site	src/game/field/field_ability.cpp	178	widen	word_read	live	static_cast<U>(Long(move_script::At(::bof3::Img(FieldAbility_Effects_addr) + 4 * index)))	Effect [fn]	const auto handler = reinterpret_cast<Effect>(static_cast<std::uintptr_t>(static_cast<U>(Long(move_script::At(::bof3::Img(FieldAbility_Effects_addr) + 4 * index
-site	src/game/field/field_ability.cpp	205	low32	object_ours	live	&rest_2d::g_field_heal_party	Low32	bof3::PatchBytes(" ", Low32(&rest_2d::g_field_heal_party), &was, &is, 1);
-site	src/game/field/field_ability_2.cpp	94	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(move_script::At(table + 4 * index)))))();
-site	src/game/field/field_ability_2.cpp	94	widen	word_read	live	static_cast<U>(Long(move_script::At(table + 4 * index)))	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(move_script::At(table + 4 * index)))))();
 site	src/game/field/field_ability_2.cpp	136	low32	helper_def	live	p	Low32	U AddrOf(const void* p) { return Low32(p); }
 site	src/game/field/field_ability_2.cpp	523	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/field/field_ability_2.cpp	535	narrow_call	image_local	live	table	Key	who, byte, index, entries, (unsigned)Key(table));
-site	src/game/field/field_ability_2.cpp	536	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
-site	src/game/field/field_ability_2.cpp	536	widen	param	live	table[index]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
 site	src/game/field/field_ability_2.cpp	994	narrow_call	image	live	FieldItems_ArrangeRows	AddrOf	if (S8Rest2e(c) < 0) BRest2e(::bof3::Img(0x803363)) = static_cast<UC>(BRest2e(AddrOf(FieldItems_ArrangeRows) + 6u * BRest2e(::bof3::Img(0x803362))) - 1);
 site	src/game/field/field_ability_2.cpp	998	narrow_call	image	live	FieldItems_ArrangeRows	AddrOf	const int last = static_cast<int>(BRest2e(AddrOf(FieldItems_ArrangeRows) + 6u * BRest2e(::bof3::Img(0x803362)))) - 1;
 site	src/game/field/field_ability_2.cpp	1005	narrow_call	image	live	FieldItems_ArrangeRows	AddrOf	const UC how = BRest2e(AddrOf(FieldItems_ArrangeRows) + 1 + 6u * BRest2e(::bof3::Img(0x803362)) + BRest2e(::bof3::Img(0x803363)));
@@ -3324,13 +3203,8 @@ site	src/game/field/field_ability_2.cpp	2100	narrow_call	image	live	FieldAbility
 site	src/game/field/field_ability_2.cpp	2446	narrow_call	image	live	FieldAbility_ArrangeSteps	AddrOf	Entry(AddrOf(FieldAbility_ArrangeSteps), 3, FieldS_Step, " "))();
 site	src/game/field/field_ability_2.cpp	2511	narrow_call	image	live	FieldAbility_ArrangeRows	AddrOf	const U rows = AddrOf(FieldAbility_ArrangeRows) + 6 * which;
 site	src/game/field/field_ability_2.cpp	2646	narrow_call	image	live	FieldAbility_ViewSteps	AddrOf	Entry(AddrOf(FieldAbility_ViewSteps), 5, FieldS_Step, " "))();
-site	src/game/field/field_ability_2.cpp	3624	low32	object_ours	live	&rest_2e::g_sort_by_id	Low32	bof3::PatchBytes(" ", Low32(&rest_2e::g_sort_by_id), &was, &is, 1);
 site	src/game/field/field_blocked.cpp	32	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
 site	src/game/field/field_blocked.cpp	121	narrow_call	image_local	live	p	Address	return Address(p);
-site	src/game/field/field_blocked.cpp	436	uintptr	-	live	std::uintptr_t	-	const auto* const bytes = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x518660));
-site	src/game/field/field_blocked.cpp	436	widen	param	live	0x518660	const unsigned char*	const auto* const bytes = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x518660));
-site	src/game/field/field_blocked.cpp	437	uintptr	-	live	std::uintptr_t	-	const auto* const jumps = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x518654));
-site	src/game/field/field_blocked.cpp	437	widen	param	live	0x518654	const unsigned char*	const auto* const jumps = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x518654));
 site	src/game/field/field_c3_fuzz.cpp	184	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/field_c3_fuzz.cpp	184	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/field_c3_fuzz.cpp	185	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
@@ -3353,13 +3227,9 @@ site	src/game/field/field_c3_fuzz.cpp	319	narrow_call	image	fuzz	FieldCore_Recoi
 site	src/game/field/field_c3_fuzz.cpp	328	narrow_call	image	fuzz	MoveScript_TintRecords	Key	{Key(MoveScript_TintRecords), kTints * 12},
 site	src/game/field/field_core.cpp	68	low32	helper_def	live	p	Low32	template <typename T> U AddressOf(T* p) { return Low32(p); }
 site	src/game/field/field_core.cpp	82	narrow_call	image_local	live	table	AddressOf	who, at, state, entries, (unsigned)AddressOf(table));
-site	src/game/field/field_core.cpp	83	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[state]))();
-site	src/game/field/field_core.cpp	83	widen	param	live	table[state]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[state]))();
 site	src/game/field/field_core.cpp	129	narrow_call	image	live	Field_DirectionSteps	AddressOf	U DirStepX(unsigned d) { return ULong(move_script::At(AddressOf(Field_DirectionSteps) + d * 8)); }
 site	src/game/field/field_core.cpp	131	narrow_call	image	live	Field_DirectionSteps	AddressOf	U DirStepZ(unsigned d) { return ULong(move_script::At(AddressOf(Field_DirectionSteps) + 4 + d * 8)); }
 site	src/game/field/field_core.cpp	146	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
-site	src/game/field/field_core.cpp	176	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<mode_states::Handler>(static_cast<std::uintptr_t>(
-site	src/game/field/field_core.cpp	176	widen	word_read	live	static_cast<std::uint32_t>(mode_states::Long(mode_states::At(table + 4u * static_cast<std::uint32_t>(index))))	mode_states::Handler [fn]	return reinterpret_cast<mode_states::Handler>(static_cast<std::uintptr_t>(
 site	src/game/field/field_core.cpp	1676	narrow_call	image_local	live	s	Address	if (Address(s) == ::bof3::Img(FieldEvent_Object905DA0_addr)) return (s[0xB] & 1) ? 0 : 0xFF;
 site	src/game/field/field_e1_fuzz.cpp	38	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/field_e1_fuzz.cpp	38	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
@@ -3455,8 +3325,6 @@ site	src/game/field/field_event_fuzz.cpp	826	narrow_call	image_local	fuzz	Sprite
 site	src/game/field/field_event_fuzz.cpp	833	narrow_call	object_ours	fuzz	g_zones	Address	SetLong(At(list_at), static_cast<std::int32_t>(Address(g_zones)));
 site	src/game/field/field_frame.cpp	30	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
 site	src/game/field/field_frame.cpp	33	uintptr	-	live	std::uintptr_t	-	template <class To, class From> To Cast(From f) { return reinterpret_cast<To>(reinterpret_cast<std::uintptr_t>(f)); }
-site	src/game/field/field_frame.cpp	80	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Field_ObjectHandlers[object[1]]))(object);
-site	src/game/field/field_frame.cpp	80	widen	other	live	Field_ObjectHandlers[object[1]]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Field_ObjectHandlers[object[1]]))(object);
 site	src/game/field/field_frame.cpp	125	narrow_call	image	live	Sprite_Current	Address	if (g_log_n < kLog) g_log[g_log_n] = {what, Address(Sprite_Current), a, b};
 site	src/game/field/field_frame.cpp	175	narrow_call	image_local	live	object	Address	template <unsigned Id> void __cdecl StubObject(unsigned char* object) { Record(Id, Address(object)); Disturb(); }
 site	src/game/field/field_frame.cpp	176	narrow_call	image_local	live	object	Address	template <unsigned K> void __cdecl StubHandler(unsigned char* object) { Record(100 + K, Address(object)); Disturb(); }
@@ -3501,14 +3369,6 @@ site	src/game/field/field_hidden_fuzz.cpp	518	narrow_call	image_local	fuzz	buffe
 site	src/game/field/field_hidden_fuzz.cpp	527	narrow_call	object_ours	fuzz	g_op	Address	args.a[0] = Address(g_op);
 site	src/game/field/field_hidden_fuzz.cpp	551	narrow_call	image_local	fuzz	row	Address	args.a[0] = Address(row);
 site	src/game/field/field_input.cpp	66	fmt_place	word	live	held	%08X	bof3::Log("shadow Field_CopyInput self-test MISMATCH round %u: held 0x%08X flags 0x%02X count %u: "
-site	src/game/field/field_menu.cpp	50	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<Step>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(menu_lists::Long(menu_lists::At(table + index * 4)))));
-site	src/game/field/field_menu.cpp	50	widen	word_read	live	static_cast<std::uint32_t>(menu_lists::Long(menu_lists::At(table + index * 4)))	Step [fn]	return reinterpret_cast<Step>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(menu_lists::Long(menu_lists::At(table + index * 4)))));
-site	src/game/field/field_menu.cpp	72	uintptr	-	live	std::uintptr_t	-	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_menu.cpp	72	widen	param	live	address	T [tmpl:fn] [fn]	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_menu_status.cpp	50	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(move_script::At(table + 4 * index)))))();
-site	src/game/field/field_menu_status.cpp	50	widen	word_read	live	static_cast<U>(Long(move_script::At(table + 4 * index)))	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(move_script::At(table + 4 * index)))))();
-site	src/game/field/field_misc.cpp	47	uintptr	-	live	std::uintptr_t	-	unsigned char* AtFieldMisc(field_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_misc.cpp	47	widen	param	live	address	unsigned char*	unsigned char* AtFieldMisc(field_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/field_misc_fuzz.cpp	37	uintptr	-	fuzz	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/field_misc_fuzz.cpp	37	widen	param	fuzz	address	unsigned char*	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/field_misc_fuzz.cpp	38	narrow	helper_def	fuzz	p	-	U Addr(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
@@ -3555,8 +3415,8 @@ site	src/game/field/field_objects.cpp	205	narrow_call	image_local	live	rv::Bytes
 site	src/game/field/field_objects.cpp	206	narrow_call	image	live	MoveScript_PartyRecords	Address	{Address(MoveScript_PartyRecords), MoveScript_PartyRecords_count},
 site	src/game/field/field_objects.cpp	208	narrow_call	image	live	&Field_Request	Address	{Address(&Field_Request), 1},
 site	src/game/field/field_objects.cpp	209	narrow_call	image_local	live	rv::Bytes(Sprite_Objects)	Address	{Address(rv::Bytes(Sprite_Objects)), (Sprite_Objects_count * sizeof(records::SpriteObject))},
-site	src/game/field/field_objects.cpp	265	uintptr	-	live	std::uintptr_t	-	for (unsigned i = 0; i < 256; ++i) g_scripts[i] = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x10000u + i * 0x40u));
-site	src/game/field/field_objects.cpp	265	widen	other	live	0x10000u + i * 0x40u	const unsigned char*	for (unsigned i = 0; i < 256; ++i) g_scripts[i] = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x10000u + i * 0x40u));
+site	src/game/field/field_objects.cpp	265	uintptr	-	live	std::uintptr_t	-	for (unsigned i = 0; i < 256; ++i) g_scripts[i] = BOF3_VALUE_IN_POINTER(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x10000u + i * 0x40u)
+site	src/game/field/field_objects.cpp	265	widen	other	live	0x10000u + i * 0x40u	const unsigned char*	for (unsigned i = 0; i < 256; ++i) g_scripts[i] = BOF3_VALUE_IN_POINTER(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x10000u + i * 0x40u)
 site	src/game/field/field_objects.cpp	278	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	Address	input.active = At(Address(rv::Bytes(Sprite_ObjectsExtra)) + slot * 0xA4 + (slot < 7 ? Next() % 3 : 0));
 site	src/game/field/field_trigger_01.cpp	40	low32	image_local	live	object	Low32	Rest4d_Pointer = Low32(object);
 site	src/game/field/field_trigger_01.cpp	47	low32	image_local	live	object	Low32	Rest4d_Pointer = Low32(object);
@@ -3574,11 +3434,10 @@ site	src/game/field/kind2_object.cpp	216	narrow_call	image	live	&MoveScript_FAWo
 site	src/game/field/kind2_object.cpp	217	narrow_call	image	live	&MapView_Elevation	Address	{Address(&MapView_Elevation), 4},
 site	src/game/field/kind2_object.cpp	218	narrow_call	image	live	&Field_Request	Address	{Address(&Field_Request), 1},
 site	src/game/field/kind2_object.cpp	285	narrow_call	image_local	live	table	Address	disp = Address(table);
-site	src/game/field/kind2_object.cpp	300	uintptr	-	live	std::uintptr_t	-	for (unsigned i = 0; i < 256; ++i) g_scripts[i] = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x20000u + i * 0x40u));
-site	src/game/field/kind2_object.cpp	300	widen	other	live	0x20000u + i * 0x40u	const unsigned char*	for (unsigned i = 0; i < 256; ++i) g_scripts[i] = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x20000u + i * 0x40u));
+site	src/game/field/kind2_object.cpp	294	low32	func_ours	live	kEntries[i]	OwnCode	for (unsigned i = 0; i < 7; ++i) kTable[i].v = OwnCode(kEntries[i]);
+site	src/game/field/kind2_object.cpp	306	uintptr	-	live	std::uintptr_t	-	for (unsigned i = 0; i < 256; ++i) g_scripts[i] = BOF3_VALUE_IN_POINTER(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x20000u + i * 0x40u)
+site	src/game/field/kind2_object.cpp	306	widen	other	live	0x20000u + i * 0x40u	const unsigned char*	for (unsigned i = 0; i < 256; ++i) g_scripts[i] = BOF3_VALUE_IN_POINTER(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x20000u + i * 0x40u)
 site	src/game/field/layering.cpp	57	low32	helper_def	live	p	Low32	std::uint32_t Address(const void* p) { return Low32(p); }
-site	src/game/field/layering.cpp	58	uintptr	-	live	std::uintptr_t	-	unsigned char* Pointer(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/layering.cpp	58	widen	param	live	a	unsigned char*	unsigned char* Pointer(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
 site	src/game/field/layering.cpp	74	narrow_call	pool	live	draw_pool::Items()	Address	const std::uint32_t base = Address(draw_pool::Items());
 site	src/game/field/layering.cpp	131	narrow_call	pool	live	draw_pool::Items()	Address	const unsigned index = (prim - Address(draw_pool::Items())) / 0x90u;
 site	src/game/field/layering.cpp	224	narrow_call	pool	live	draw_pool::Items()	Address	const unsigned index = (prim - Address(draw_pool::Items())) / 0x90u;
@@ -3634,22 +3493,12 @@ site	src/game/field/layering.cpp	1163	narrow_call	image_local	live	run	Address	g
 site	src/game/field/leader_panel.cpp	60	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/field/leader_panel.cpp	64	narrow_call	image_local	live	p	Key	U PtrHi(const unsigned char* p) { return Key(p) & 0xFFFF0000u; }
 site	src/game/field/leader_panel.cpp	75	narrow_call	image_local	live	table	Key	who, step, entries, (unsigned)Key(table));
-site	src/game/field/leader_panel.cpp	76	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[step]))();
-site	src/game/field/leader_panel.cpp	76	widen	param	live	table[step]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[step]))();
 site	src/game/field/leader_panel.cpp	86	narrow_call	image_local	live	rv::Bytes(Sprite_Objects)	Key	who, n, at::kSpriteCount, (unsigned)(Key(rv::Bytes(Sprite_Objects)) + n * effect_1e::at::kSpriteStride));
-site	src/game/field/leader_panel.cpp	214	uintptr	-	live	std::uintptr_t	-	unsigned char* AtEffect1f(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/leader_panel.cpp	214	widen	param	live	a	unsigned char*	unsigned char* AtEffect1f(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
 site	src/game/field/leader_panel.cpp	249	narrow_call	image_local	live	table	Key	who, by, index, entries, Key(table));
-site	src/game/field/leader_panel.cpp	250	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
-site	src/game/field/leader_panel.cpp	250	widen	param	live	table[index]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
 site	src/game/field/leader_panel.cpp	284	low32	helper_def	live	p	Low32	std::uint32_t KeyFieldE1(const void* p) { return Low32(p); }
 site	src/game/field/leader_panel.cpp	329	low32	image_local	live	table	Low32	who, by, index, count, static_cast<unsigned>(::bof3::VaOf(Low32(table))));
-site	src/game/field/leader_panel.cpp	330	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
-site	src/game/field/leader_panel.cpp	330	widen	param	live	table[index]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
 site	src/game/field/leader_panel.cpp	443	low32	helper_def	live	p	Low32	U AddrOf(const void* p) { return Low32(p); }
 site	src/game/field/leader_panel.cpp	472	narrow_call	image_local	live	table	Key	who, byte, index, entries, (unsigned)Key(table));
-site	src/game/field/leader_panel.cpp	473	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
-site	src/game/field/leader_panel.cpp	473	widen	param	live	table[index]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
 site	src/game/field/leader_panel.cpp	862	narrow_call	image_local	live	s + 0xC	Key	SetL(Key(s + 0xC), held & 0xA000u);
 site	src/game/field/leader_panel.cpp	864	narrow_call	image_local	live	t + 0xC	Key	SetL(::bof3::Img(at::kEff0StepX.v), static_cast<U>(L(Key(t + 0xC))) != 0x8000u ? 0x800u : 0xFFFFF800u);
 site	src/game/field/leader_panel.cpp	869	narrow_call	image_local	live	s + 0xC	Key	if ((Input_Held & static_cast<U>(L(Key(s + 0xC)))) == 0 || x <= 0x60000 || x >= 0x150000) {
@@ -3682,12 +3531,6 @@ site	src/game/field/leader_panel.cpp	3290	narrow_call	image_local	live	name	KeyF
 site	src/game/field/leader_panel.cpp	3296	narrow_call	image_local	live	name	KeyFieldE1	TextFieldE1(0x27 - r * 25, 0x73, 0, 3, KeyFieldE1(name));
 site	src/game/field/leader_panel.cpp	3299	narrow_call	image_local	live	name	KeyFieldE1	TextFieldE1(r * 25 + 0xE7, 0x73, 0, 3, KeyFieldE1(name));
 site	src/game/field/leader_panel.cpp	3340	narrow_call	image_local	live	text	KeyFieldE1	TextFieldE1(x + 0x3D, y + 9, 0, 5, KeyFieldE1(text));
-site	src/game/field/leader_panel.cpp	3543	low32	object_ours	live	&g_shop_ask_row	Low32	bof3::PatchBytes(" ", Low32(&g_shop_ask_row), &was,
-site	src/game/field/leader_panel.cpp	3550	low32	object_ours	live	&g_fish_panel_duck	Low32	bof3::PatchBytes(" ", Low32(&g_fish_panel_duck),
-site	src/game/field/leader_panel.cpp	3557	low32	object_ours	live	&g_fish_leave_hold	Low32	bof3::PatchBytes(" ", Low32(&g_fish_leave_hold), &was, &is, 1);
-site	src/game/field/leader_panel.cpp	3563	low32	object_ours	live	&g_fish_count_word	Low32	bof3::PatchBytes(" ", Low32(&g_fish_count_word), &was, &is, 1);
-site	src/game/field/map_cells.cpp	27	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/map_cells.cpp	27	widen	param	live	w	T [tmpl:data]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/map_cells.cpp	64	asm	cw	live	fnstcw %0	fnstcw	__asm__("fnstcw %0" : "=m"(cw));
 site	src/game/field/map_cells.cpp	67	asm	cw	live	fldcw %0	fldcw	void SetControlWord(unsigned short cw) { __asm__("fldcw %0" : : "m"(cw)); }
 site	src/game/field/map_cells.cpp	151	fmt_place	word	live	code	%08X	bof3::Log("shadow map_cells Area_TestCondition MISMATCH: round %u, code %08X, %02X / %02X", round, code,
@@ -3695,10 +3538,6 @@ site	src/game/field/map_cells.cpp	198	fmt_place	word	live	our	%08X	bof3::Log("sh
 site	src/game/field/map_cells.cpp	198	fmt_place	word	live	their	%08X	bof3::Log("shadow map_cells AreaMap_Elevation MISMATCH: round %u, (%08X, %08X), %08X / %08X", round,
 site	src/game/field/map_cells.cpp	198	fmt_place	word	live	x	%08X	bof3::Log("shadow map_cells AreaMap_Elevation MISMATCH: round %u, (%08X, %08X), %08X / %08X", round,
 site	src/game/field/map_cells.cpp	198	fmt_place	word	live	y	%08X	bof3::Log("shadow map_cells AreaMap_Elevation MISMATCH: round %u, (%08X, %08X), %08X / %08X", round,
-site	src/game/field/map_field_objects.cpp	56	uintptr	-	live	std::uintptr_t	-	unsigned char* AtMapFieldObjects(map_field_objects::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/map_field_objects.cpp	56	widen	param	live	address	unsigned char*	unsigned char* AtMapFieldObjects(map_field_objects::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/map_field_objects.cpp	76	uintptr	-	live	std::uintptr_t	-	unsigned char* PacketNext() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(DwordMapFieldObjects(AtMapFieldObjects(map_field_objects::at::
-site	src/game/field/map_field_objects.cpp	76	widen	other	live	DwordMapFieldObjects(AtMapFieldObjects(map_field_objects::at::PacketNextAt()))	unsigned char*	unsigned char* PacketNext() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(DwordMapFieldObjects(AtMapFieldObjects(map_field_objects::at::
 site	src/game/field/map_field_objects_fuzz.cpp	35	naked	-	fuzz	MapFieldObjects_CallEax	-	extern " " __attribute__((naked)) std::uint32_t __cdecl MapFieldObjects_CallEax(const void*, std::uint32_t) {
 site	src/game/field/map_field_objects_fuzz.cpp	36	asm	stack	fuzz	pushl %ebp	call movl popl pushl ret	asm("pushl %ebp\n\t"
 site	src/game/field/map_field_objects_fuzz.cpp	54	uintptr	-	fuzz	std::uintptr_t	-	unsigned char* At(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
@@ -3795,14 +3634,6 @@ site	src/game/field/map_view.cpp	107	fmt_place	word	live	y	%08X	bof3::Log("shado
 site	src/game/field/map_view.cpp	157	fmt_place	word	live	static_cast<unsigned>(value)	%08X	bof3::Log("shadow MapView_SetElevation self-test MISMATCH round %u: value 0x%08X: elevation %d vs %d, "
 site	src/game/field/member.cpp	54	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
 site	src/game/field/member.cpp	57	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	unsigned char* Member(unsigned i) { return move_script::At(Address(rv::Bytes(ObjTrio)) + i * kMemberBytes); }
-site	src/game/field/member.cpp	66	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
-site	src/game/field/member.cpp	66	widen	param	live	table[index]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
-site	src/game/field/member.cpp	126	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<HandlerRest1a>(static_cast<std::uintptr_t>(static_cast<URest1a>(L(cell))));
-site	src/game/field/member.cpp	126	widen	other	live	static_cast<URest1a>(L(cell))	HandlerRest1a [fn]	return reinterpret_cast<HandlerRest1a>(static_cast<std::uintptr_t>(static_cast<URest1a>(L(cell))));
-site	src/game/field/member.cpp	136	uintptr	-	live	std::uintptr_t	-	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/member.cpp	136	widen	param	live	address	T [tmpl:fn] [fn]	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/member.cpp	184	uintptr	-	live	std::uintptr_t	-	template <class To> To Fn(std::uint32_t address) { return reinterpret_cast<To>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/member.cpp	184	widen	param	live	address	To [tmpl:fn] [fn]	template <class To> To Fn(std::uint32_t address) { return reinterpret_cast<To>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/member.cpp	193	widen	img_place	live	::bof3::Img(Member_States_addr)	const std::uint32_t*	Sprite_RestoreClut, reinterpret_cast<const std::uint32_t*>(::bof3::Img(Member_States_addr)),
 site	src/game/field/member.cpp	195	widen	img_place	live	::bof3::Img(at::kControlStates.v)	const std::uint32_t*	reinterpret_cast<const std::uint32_t*>(::bof3::Img(at::kControlStates.v)), Sprite_ScriptTick,
 site	src/game/field/member_sprites_fuzz.cpp	50	narrow	helper_def	fuzz	p	-	std::uint32_t Address(const volatile void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
@@ -3848,11 +3679,7 @@ site	src/game/field/mode_11.cpp	134	asm	x87	live	flds (%[a])	fadds flds fstps fs
 site	src/game/field/mode_11.cpp	150	asm	x87	live	flds (%[a])	fistpll fldcw flds fnstcw movw orb	__asm__ volatile(
 site	src/game/field/mode_11.cpp	180	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
 site	src/game/field/mode_11.cpp	212	narrow_call	image_local	live	dst	Address	const std::uint32_t d = Address(dst);
-site	src/game/field/mode_11.cpp	414	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(CodeAtFieldE2(::bof3::Img(Mode11_ObjectStates_addr), state, " ")))();
-site	src/game/field/mode_11.cpp	414	widen	other	live	CodeAtFieldE2(::bof3::Img(Mode11_ObjectStates_addr), state, " ")	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(CodeAtFieldE2(::bof3::Img(Mode11_ObjectStates_addr), state, " ")))();
 site	src/game/field/mode_11.cpp	577	narrow_call	image	live	Sprite_Current	Key	SetL(Key(Sprite_Current) + 0x60, static_cast<U>(z));
-site	src/game/field/mode_11.cpp	689	widen	word_read	live	static_cast<U>(Long(At(::bof3::Img(MoveScript_TintRecords_addr) + 0x180)))	const unsigned char*	const unsigned char* const records = reinterpret_cast<const unsigned char*>(
-site	src/game/field/mode_11.cpp	690	uintptr	-	live	std::uintptr_t	-	static_cast<std::uintptr_t>(static_cast<U>(Long(At(::bof3::Img(MoveScript_TintRecords_addr) + 0x180)))));
 site	src/game/field/move_cmds_fuzz.cpp	25	narrow	helper_def	fuzz	p	-	std::uint32_t Address(const volatile void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/move_cmds_fuzz.cpp	25	uintptr	-	fuzz	std::uintptr_t	-	std::uint32_t Address(const volatile void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/move_cmds_fuzz.cpp	99	narrow_call	image	fuzz	Sprite_Current	Address	default: return static_cast<int>(Address(Sprite_Current));
@@ -3907,19 +3734,13 @@ site	src/game/field/move_groups.cpp	278	narrow_call	image	live	&Field_Request	Ad
 site	src/game/field/move_groups.cpp	279	narrow_call	image	live	&Transition_Busy	Address	{Address(&Transition_Busy), 2},
 site	src/game/field/move_groups.cpp	280	narrow_call	image	live	&Field_Kind2Hold	Address	{Address(&Field_Kind2Hold), 1},
 site	src/game/field/move_groups.cpp	281	narrow_call	image	live	&MapView_Elevation	Address	{Address(&MapView_Elevation), 4},
-site	src/game/field/move_groups.cpp	377	uintptr	-	live	std::uintptr_t	-	for (auto& s : g_scripts18) s = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Next()));
-site	src/game/field/move_groups.cpp	377	widen	other	live	Next()	unsigned char*	for (auto& s : g_scripts18) s = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Next()));
+site	src/game/field/move_groups.cpp	377	uintptr	-	live	std::uintptr_t	-	for (auto& s : g_scripts18) s = BOF3_VALUE_IN_POINTER(reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Next())));
+site	src/game/field/move_groups.cpp	377	widen	other	live	Next()	unsigned char*	for (auto& s : g_scripts18) s = BOF3_VALUE_IN_POINTER(reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Next())));
 site	src/game/field/move_groups.cpp	394	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	Address	input.active = At(Address(rv::Bytes(Sprite_ObjectsExtra)) + slot * 0xA4 + (slot < 7 ? Next() % 3 : 0));
 site	src/game/field/move_script.cpp	55	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/field/move_script.cpp	78	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
 site	src/game/field/move_script.cpp	96	low32	image	live	Field_ActiveMember.Native()	Low32	const auto distance = static_cast<std::int32_t>(Low32(Field_ActiveMember.Native()) - Address(rv::Bytes(Sprite_ObjectsExtra)));
 site	src/game/field/move_script.cpp	96	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	Address	const auto distance = static_cast<std::int32_t>(Low32(Field_ActiveMember.Native()) - Address(rv::Bytes(Sprite_ObjectsExtra)));
-site	src/game/field/move_script.cpp	271	uintptr	-	live	std::uintptr_t	-	const auto* const table = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(handlers));
-site	src/game/field/move_script.cpp	271	widen	param	live	handlers	const unsigned char*	const auto* const table = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(handlers));
-site	src/game/field/move_script.cpp	272	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<AreaHandler>(static_cast<std::uintptr_t>(Long(table + 4u * p[1])))();
-site	src/game/field/move_script.cpp	272	widen	word_read	live	Long(table + 4u * p[1])	AreaHandler [fn]	reinterpret_cast<AreaHandler>(static_cast<std::uintptr_t>(Long(table + 4u * p[1])))();
-site	src/game/field/move_script.cpp	733	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<AreaHandler>(static_cast<std::uintptr_t>(Long(At(handlers + 4u * p[1]))))();
-site	src/game/field/move_script.cpp	733	widen	word_read	live	Long(At(handlers + 4u * p[1]))	AreaHandler [fn]	reinterpret_cast<AreaHandler>(static_cast<std::uintptr_t>(Long(At(handlers + 4u * p[1]))))();
 site	src/game/field/move_script.cpp	1191	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	Key	const std::int32_t slot = static_cast<std::int32_t>(static_cast<U>(Key(rv::Bytes(fam))) - static_cast<U>(Key(rv::Bytes(Sprite_ObjectsExtra)))) / 0xA4;
 site	src/game/field/move_script.cpp	1191	narrow_call	image_local	live	rv::Bytes(fam)	Key	const std::int32_t slot = static_cast<std::int32_t>(static_cast<U>(Key(rv::Bytes(fam))) - static_cast<U>(Key(rv::Bytes(Sprite_ObjectsExtra)))) / 0xA4;
 site	src/game/field/move_script_ours.cpp	77	low32	helper_def	live	g_script	Low32	return Low32(p) - Low32(g_script);
@@ -3936,45 +3757,24 @@ site	src/game/field/move_script_ours.cpp	161	narrow_call	image_local	live	object
 site	src/game/field/move_script_ours.cpp	179	narrow_call	image_local	live	p	Rel	Record(50 + I, Rel(p));
 site	src/game/field/move_script_ours.cpp	180	narrow_call	image_local	live	p	Rel	return g_skip[Rel(p) & 0xFFFF];
 site	src/game/field/object_kinds.cpp	33	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
-site	src/game/field/object_kinds.cpp	47	uintptr	-	live	std::uintptr_t	-	return {reinterpret_cast<const ::bof3::CodeSlot<object_kinds::PaceFn>*>(static_cast<std::uintptr_t>(::bof3::Img(kPaceTable))),
-site	src/game/field/object_kinds.cpp	47	widen	img_place	live	::bof3::Img(kPaceTable)	const ::bof3::CodeSlot<object_kinds::PaceFn>*	return {reinterpret_cast<const ::bof3::CodeSlot<object_kinds::PaceFn>*>(static_cast<std::uintptr_t>(::bof3::Img(kPaceTable))),
-site	src/game/field/object_kinds.cpp	66	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned short)>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Msg_OpenScript))),
-site	src/game/field/object_kinds.cpp	66	widen	code_place	live	::bof3::Code(bof3::addr::Msg_OpenScript)	void (__cdecl*)(unsigned short) [fn]	reinterpret_cast<void (__cdecl*)(unsigned short)>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Msg_OpenScript))),
-site	src/game/field/object_kinds.cpp	67	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Msg_OpenSystem)))};
-site	src/game/field/object_kinds.cpp	67	widen	code_place	live	::bof3::Code(bof3::addr::Msg_OpenSystem)	void (__cdecl*)(unsigned) [fn]	reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Msg_OpenSystem)))};
 site	src/game/field/object_kinds.cpp	120	narrow_call	image_local	live	p	Address	return Address(p);
 site	src/game/field/object_kinds.cpp	174	narrow_call	image_local	live	p	Address	void __cdecl StubEventScript(const unsigned char* p) { Record(18, Address(p)); Disturb(); }
 site	src/game/field/object_kinds.cpp	297	narrow_call	image	live	&Field_Request	Address	{Address(&Field_Request), 1},
 site	src/game/field/object_kinds.cpp	298	narrow_call	image	live	&Game_Mode	Address	{Address(&Game_Mode), 2},
 site	src/game/field/object_kinds.cpp	301	narrow_call	image	live	&Field_ScriptFlags	Address	{Address(&Field_ScriptFlags), 2},
 site	src/game/field/object_kinds.cpp	304	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), 0x100},
-site	src/game/field/object_kinds.cpp	530	narrow_call	object_ours	live	g_pace_stubs	Address	for (int i = 0; i < c.n_pace; ++i) Patch32(clones[k], c.pace[i], kPaceTable, Address(g_pace_stubs), c.name);
-site	src/game/field/object_kinds.cpp	533	narrow_call	image_local	live	clones[kFadeOut]	Address	const std::uint32_t moved = Address(clones[kFadeOut]) - kFadeBase.v;
-site	src/game/field/object_kinds.cpp	540	narrow_call	object_ours	live	&g_fade_table[0]	Address	Patch32(clones[kFadeOut], 0xE, 0x65F654, Address(&g_fade_table[0]), " ");
-site	src/game/field/object_kinds.cpp	541	narrow_call	object_ours	live	&g_fade_table[2]	Address	Patch32(clones[kFadeOut], 0x13E, 0x65F65C, Address(&g_fade_table[2]), " ");
-site	src/game/field/party_action.cpp	55	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(At(table + 4 * index)))));
-site	src/game/field/party_action.cpp	55	widen	word_read	live	static_cast<std::uint32_t>(Long(At(table + 4 * index)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(At(table + 4 * index)))));
-site	src/game/field/party_action.cpp	199	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<HandlerRest1a>(static_cast<std::uintptr_t>(static_cast<URest1a>(L(cell))));
-site	src/game/field/party_action.cpp	199	widen	other	live	static_cast<URest1a>(L(cell))	HandlerRest1a [fn]	return reinterpret_cast<HandlerRest1a>(static_cast<std::uintptr_t>(static_cast<URest1a>(L(cell))));
+site	src/game/field/object_kinds.cpp	515	low32	func_ours	live	eight[i % 8]	OwnCode	for (unsigned i = 0; i < 256; ++i) g_pace_stubs[i].v = OwnCode(eight[i % 8]);
+site	src/game/field/object_kinds.cpp	536	narrow_call	object_ours	live	g_pace_stubs	Address	for (int i = 0; i < c.n_pace; ++i) Patch32(clones[k], c.pace[i], kPaceTable, Address(g_pace_stubs), c.name);
+site	src/game/field/object_kinds.cpp	539	narrow_call	image_local	live	clones[kFadeOut]	Address	const std::uint32_t moved = Address(clones[kFadeOut]) - kFadeBase.v;
+site	src/game/field/object_kinds.cpp	546	narrow_call	object_ours	live	&g_fade_table[0]	Address	Patch32(clones[kFadeOut], 0xE, 0x65F654, Address(&g_fade_table[0]), " ");
+site	src/game/field/object_kinds.cpp	547	narrow_call	object_ours	live	&g_fade_table[2]	Address	Patch32(clones[kFadeOut], 0x13E, 0x65F65C, Address(&g_fade_table[2]), " ");
 site	src/game/field/party_action.cpp	382	low32	helper_def	live	table	Low32	U TableAt(const std::uint32_t* table) { return Low32(table); }
-site	src/game/field/party_action.cpp	396	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(cell)))));
-site	src/game/field/party_action.cpp	396	widen	word_read	live	static_cast<U>(Long(At(cell)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(cell)))));
 site	src/game/field/party_action.cpp	674	narrow_call	image_local	live	t	TableAt	#define R1B_TABLE(t) TableAt(t), t##_count
 site	src/game/field/party_action.cpp	706	low32	image_local	live	t.table	Low32	if (Low32(t.table) == table) return t.count;
-site	src/game/field/party_action.cpp	721	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(at)))));
-site	src/game/field/party_action.cpp	721	widen	word_read	live	static_cast<U>(Long(At(at)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(at)))));
-site	src/game/field/party_action.cpp	1093	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(entry))();
-site	src/game/field/party_action.cpp	1093	widen	param	live	entry	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(entry))();
-site	src/game/field/party_action.cpp	1334	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<HandlerRest1e>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + 4 * index)))))();
-site	src/game/field/party_action.cpp	1334	widen	word_read	live	static_cast<U>(Long(At(table + 4 * index)))	HandlerRest1e	reinterpret_cast<HandlerRest1e>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + 4 * index)))))();
 site	src/game/field/party_action.cpp	1339	low32	helper_def	live	t	Low32	U Table(const std::uint32_t* t) { return Low32(t); }
 site	src/game/field/party_action.cpp	1456	low32	image_local	live	s	Low32	U upper = Low32(s) & 0xFFFFFF00u;
 site	src/game/field/party_action.cpp	1457	asm	other	live	(empty)	-	asm volatile("" : "+r"(upper));
 site	src/game/field/party_action.cpp	1628	low32	image_local	live	table	Low32	who, by, index, count, static_cast<unsigned>(::bof3::VaOf(Low32(table))));
-site	src/game/field/party_action.cpp	1629	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
-site	src/game/field/party_action.cpp	1629	widen	param	live	table[index]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
-site	src/game/field/party_action.cpp	2138	uintptr	-	live	std::uintptr_t	-	SH_CALL(Sprite_LoadPalette)(reinterpret_cast<unsigned short*>(static_cast<std::uintptr_t>(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<URest1a>
-site	src/game/field/party_action.cpp	2138	widen	img_place	live	::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<URest1a>(Sc()[5]) << 6)	unsigned short*	SH_CALL(Sprite_LoadPalette)(reinterpret_cast<unsigned short*>(static_cast<std::uintptr_t>(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<URest1a>
 site	src/game/field/party_action.cpp	3181	narrow_call	image	live	PartyFormAction13_Form1States	Table	extern " " void __cdecl PartyFormAction13_Form1(void) { ByState2(" ", Table(PartyFormAction13_Form1States), 3); }
 site	src/game/field/party_action.cpp	3183	narrow_call	image	live	PartyAction13_Form1States	Table	extern " " void __cdecl PartyAction13_Form1(void) { ByState2(" ", Table(PartyAction13_Form1States), 3); }
 site	src/game/field/party_action.cpp	3185	narrow_call	image	live	PartyFormAction13_Form2States	Table	extern " " void __cdecl PartyFormAction13_Form2(void) { ByState2(" ", Table(PartyFormAction13_Form2States), 3); }
@@ -4003,8 +3803,6 @@ site	src/game/field/party_action.cpp	3322	narrow_call	image	live	PartyFormAction
 site	src/game/field/party_action.cpp	3324	narrow_call	image	live	PartyAction16_Form1Modes	Table	extern " " void __cdecl PartyAction16_Form1(void) { ByState2(" ", Table(PartyAction16_Form1Modes), 2); }
 site	src/game/field/party_action.cpp	3326	narrow_call	image	live	PartyAction16_Mode0States	Table	extern " " void __cdecl PartyAction16_Form1Mode0(void) { ByState3(" ", Table(PartyAction16_Mode0States), 5); }
 site	src/game/field/party_action.cpp	3334	narrow_call	image	live	PartyAction16_Mode1States	Table	extern " " void __cdecl PartyAction16_Form1Mode1(void) { ByState3(" ", Table(PartyAction16_Mode1States), 3); }
-site	src/game/field/party_form.cpp	107	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(LRest2c(table + 4 * index)))();
-site	src/game/field/party_form.cpp	107	widen	other	live	LRest2c(table + 4 * index)	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(LRest2c(table + 4 * index)))();
 site	src/game/field/quake.cpp	53	low32	helper_def	live	p	Low32	U Addr(const void* p) { return Low32(p); }
 site	src/game/field/quake.cpp	109	narrow_call	image_local	live	record	Addr	who, (unsigned)Addr(record), len, first, step);
 site	src/game/field/quake.cpp	606	narrow_call	image_local	live	record	Addr	(unsigned)Addr(record));
@@ -4093,8 +3891,6 @@ site	src/game/field/rest_2f_fuzz.cpp	380	narrow_call	image_local	fuzz	ShisuList(
 site	src/game/field/rest_2f_fuzz.cpp	477	narrow_call	image_local	fuzz	sh::Scratch(0)	Key	a[0] = Key(sh::Scratch(0));
 site	src/game/field/rest_2f_fuzz.cpp	487	narrow_call	image_local	fuzz	Mem(Rec(g_arg_rec, 0))	Key	case kDrawItemList: a[0] = Key(Mem(Rec(g_arg_rec, 0))); break;
 site	src/game/field/rest_2f_fuzz.cpp	553	narrow_call	object_ours	fuzz	g_text	Key	regions[sizeof kRegions / sizeof kRegions[0] - 1].at = Key(g_text);
-site	src/game/field/save.cpp	28	uintptr	-	live	std::uintptr_t	-	unsigned char* AtSaveMenu(save_menu::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/save.cpp	28	widen	param	live	address	unsigned char*	unsigned char* AtSaveMenu(save_menu::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/scena_se_fuzz.cpp	64	narrow	helper_def	fuzz	p	-	std::uint32_t Key(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/scena_se_fuzz.cpp	64	uintptr	-	fuzz	std::uintptr_t	-	std::uint32_t Key(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/scena_se_fuzz.cpp	65	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
@@ -4115,13 +3911,7 @@ site	src/game/field/scena_sx_fuzz.cpp	193	narrow_call	image	fuzz	Gfx_ClutStrip	K
 site	src/game/field/scena_sx_fuzz.cpp	196	narrow_call	image_local	fuzz	rv::Bytes(ObjTrio)	Key	{Key(rv::Bytes(ObjTrio)) - at::kObjStride, at::kObjStride},
 site	src/game/field/scena_sx_fuzz.cpp	197	narrow_call	object_ours	fuzz	g_cells	Key	{Key(g_cells), sizeof g_cells},
 site	src/game/field/scena_sx_fuzz.cpp	353	narrow_call	object_ours	fuzz	g_cells	Key	a[0] = Key(g_cells);
-site	src/game/field/sprite.cpp	54	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(field_hidden::Long(at))));
-site	src/game/field/sprite.cpp	54	widen	word_read	live	static_cast<std::uint32_t>(field_hidden::Long(at))	unsigned char*	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(field_hidden::Long(at))));
-site	src/game/field/sprite.cpp	91	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/sprite.cpp	91	widen	param	live	w	T [tmpl:data]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/sprite.cpp	101	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
-site	src/game/field/sprite.cpp	150	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/sprite.cpp	150	widen	param	live	w	T [tmpl:data]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/sprite.cpp	160	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
 site	src/game/field/sprite.cpp	236	low32	image_local	live	base	Low32	return At(Low32(base) + by);
 site	src/game/field/sprite.cpp	255	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t o = reinterpret_cast<std::uintptr_t>(object);
@@ -4132,44 +3922,20 @@ site	src/game/field/sprite.cpp	411	low32	image_local	live	to	Low32	rv::Current<r
 site	src/game/field/sprite.cpp	468	low32	image_local	live	Offset(table, move_script::Word(table + sprite->animation * 2u))	Low32	sprite->script = static_cast<std::int32_t>(Low32(Offset(table, move_script::Word(table + sprite->animation * 2u))));
 site	src/game/field/sprite.cpp	582	low32	image_local	live	image	Low32	move_script::SetLong(move_script::At(::bof3::Img(Gfx_UploadQueueRecord_addr) + count * 4u), static_cast<std::int32_t>(Low32(image)));
 site	src/game/field/sprite.cpp	588	low32	image_local	live	script	Low32	rv::Current<records::SpriteObject>()->script = static_cast<std::int32_t>(Low32(script));
-site	src/game/field/sprite.cpp	705	low32	object_ours	live	&sprite_pose::g_reach_word	Low32	bof3::PatchBytes(" ", Low32(&sprite_pose::g_reach_word), &was, &is, 1);
 site	src/game/field/sprite_2.cpp	88	low32	pool	live	draw_pool::Items() + (Gfx_BufferIndex + index * 2u) * 0x48u	Low32	const auto at = Low32(draw_pool::Items() + (Gfx_BufferIndex + index * 2u) * 0x48u);
-site	src/game/field/sprite_2.cpp	90	uintptr	-	live	std::uintptr_t	-	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(at));
-site	src/game/field/sprite_2.cpp	90	widen	param	live	at	std::uint32_t*	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(at));
-site	src/game/field/sprite_2.cpp	108	uintptr	-	live	std::uintptr_t	-	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(FrameNode(kLayer)[1]));
-site	src/game/field/sprite_2.cpp	108	widen	other	live	FrameNode(kLayer)[1]	std::uint32_t*	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(FrameNode(kLayer)[1]));
-site	src/game/field/sprite_2.cpp	160	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/sprite_2.cpp	160	widen	param	live	w	T [tmpl:data]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/sprite_2.cpp	170	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
 site	src/game/field/sprite_2.cpp	236	low32	image_local	live	object	Low32	render::interp::TagPrim(Low32(prim), Low32(object));
 site	src/game/field/sprite_2.cpp	236	low32	pool	live	prim	Low32	render::interp::TagPrim(Low32(prim), Low32(object));
-site	src/game/field/sprite_2.cpp	500	uintptr	-	live	std::uintptr_t	-	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(FrameNode(layer)[1]));
-site	src/game/field/sprite_2.cpp	500	widen	other	live	FrameNode(layer)[1]	std::uint32_t*	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(FrameNode(layer)[1]));
 site	src/game/field/sprite_2.cpp	524	low32	pool	live	draw_pool::Items() + (Gfx_BufferIndex + (DrawTable[item] & 0xFFFu) * 2u) * 0x48u	Low32	return Low32(draw_pool::Items() + (Gfx_BufferIndex + (DrawTable[item] & 0xFFFu) * 2u) * 0x48u);
-site	src/game/field/sprite_2.cpp	530	uintptr	-	live	std::uintptr_t	-	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(at()));
-site	src/game/field/sprite_2.cpp	530	widen	other	live	at()	std::uint32_t*	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(at()));
 site	src/game/field/sprite_2.cpp	559	low32	image_local	live	object	Low32	record[0] = Low32(object);
-site	src/game/field/sprite_2.cpp	590	uintptr	-	live	std::uintptr_t	-	Sprite_Current = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(record[0]));
-site	src/game/field/sprite_2.cpp	590	widen	param	live	record[0]	unsigned char*	Sprite_Current = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(record[0]));
-site	src/game/field/sprite_2.cpp	601	uintptr	-	live	std::uintptr_t	-	unsigned char* const owner = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(record[2]));
-site	src/game/field/sprite_2.cpp	601	widen	param	live	record[2]	unsigned char*	unsigned char* const owner = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(record[2]));
-site	src/game/field/sprite_2.cpp	607	uintptr	-	live	std::uintptr_t	-	Gfx_OtPointers[Sprite_Current[0x29]] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(record[0]));
-site	src/game/field/sprite_2.cpp	607	widen	param	live	record[0]	std::uint32_t*	Gfx_OtPointers[Sprite_Current[0x29]] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(record[0]));
-site	src/game/field/sprite_anim.cpp	35	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/sprite_anim.cpp	35	widen	param	live	w	T [tmpl:scalar]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/sprite_anim.cpp	44	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
-site	src/game/field/sprite_draw.cpp	26	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/sprite_draw.cpp	26	widen	param	live	w	T [tmpl:data]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/sprite_draw.cpp	35	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
 site	src/game/field/sprite_draw.cpp	362	asm	cw	live	fnstcw %0	fnstcw	__asm__("fnstcw %0" : "=m"(cw));
 site	src/game/field/sprite_draw.cpp	365	asm	cw	live	fldcw %0	fldcw	void SetControlWord(unsigned short cw) { __asm__("fldcw %0" : : "m"(cw)); }
 site	src/game/field/sprite_draw.cpp	477	low32	pool	live	input.packet_next	Low32	if (limit <= Low32(input.packet_next) + kPrimBytes)
-site	src/game/field/sprite_draw.cpp	782	low32	object_ours	live	&g_sprite_capture	Low32	Low32(&g_sprite_capture), was, is, 4);
-site	src/game/field/sprite_find.cpp	35	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/sprite_find.cpp	35	widen	param	live	w	T [tmpl:scalar]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/sprite_find.cpp	44	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
-site	src/game/field/sprite_order.cpp	35	uintptr	-	live	std::uintptr_t	-	for (auto& p : input) p = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Rng()));
-site	src/game/field/sprite_order.cpp	35	widen	other	live	Rng()	unsigned char*	for (auto& p : input) p = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Rng()));
+site	src/game/field/sprite_order.cpp	35	uintptr	-	live	std::uintptr_t	-	for (auto& p : input) p = BOF3_VALUE_IN_POINTER(reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Rng())));
+site	src/game/field/sprite_order.cpp	35	widen	other	live	Rng()	unsigned char*	for (auto& p : input) p = BOF3_VALUE_IN_POINTER(reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Rng())));
 site	src/game/field/sprite_order.cpp	49	fmt_place	word	live	i	%08X	bof3::Log("shadow Sprite_DrawListSwap self-test MISMATCH round %u: i 0x%08X j 0x%08X", round, i, j);
 site	src/game/field/sprite_order.cpp	49	fmt_place	word	live	j	%08X	bof3::Log("shadow Sprite_DrawListSwap self-test MISMATCH round %u: i 0x%08X j 0x%08X", round, i, j);
 site	src/game/field/sprite_pose_fuzz.cpp	47	narrow	helper_def	fuzz	p	-	std::uint32_t Address(const volatile void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
@@ -4195,11 +3961,9 @@ site	src/game/field/sprite_screen.cpp	104	narrow_call	image	live	&Sprite_Overlay
 site	src/game/field/sprite_screen.cpp	105	narrow_call	image	live	MapView_Origin	Address	{Address(MapView_Origin), 4},
 site	src/game/field/sprite_screen.cpp	106	narrow_call	image	live	&Draw_OtSlot	Address	{Address(&Draw_OtSlot), 1},
 site	src/game/field/sprite_screen.cpp	107	narrow_call	image	live	&Draw_SortOnX	Address	{Address(&Draw_SortOnX), 1},
-site	src/game/field/wide_rand.cpp	392	low32	func_ours	live	&OtherStandIn	Low32	MapCell_Handlers[i] = Low32(&OtherStandIn);
-site	src/game/field/wide_rand.cpp	393	low32	func_ours	live	&RisingStandIn	Low32	MapCell_Handlers[kRising] = Low32(&RisingStandIn);
+site	src/game/field/wide_rand.cpp	392	low32	func_ours	live	&OtherStandIn	OwnCode	MapCell_Handlers[i] = OwnCode(&OtherStandIn);
+site	src/game/field/wide_rand.cpp	393	low32	func_ours	live	&RisingStandIn	OwnCode	MapCell_Handlers[kRising] = OwnCode(&RisingStandIn);
 site	src/game/field/wide_staging.cpp	42	low32	helper_def	live	p	Low32	std::uint32_t Address(const void* p) { return Low32(p); }
-site	src/game/field/wide_staging.cpp	43	uintptr	-	live	std::uintptr_t	-	const unsigned char* Pointer(std::uint32_t a) { return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/field/wide_staging.cpp	43	widen	param	live	a	const unsigned char*	const unsigned char* Pointer(std::uint32_t a) { return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(a)); }
 site	src/game/field/wide_staging.cpp	328	fmt_place	narrowed	live	Address(oldest->context)	%08X	bof3::Log("DIV-0122 the live table is full: an entry from frame %u (context %08X) dropped", oldest->frame,
 site	src/game/field/wide_staging.cpp	329	narrow_call	image_local	live	oldest->context	Address	Address(oldest->context));
 site	src/game/field/wide_staging.cpp	576	narrow_call	image_local	live	op	Address	const std::uint32_t a = Address(op);
@@ -6258,8 +6022,6 @@ site	src/game/scenario/linked_object.cpp	71	narrow_call	image_local	live	rv::Byt
 site	src/game/scenario/linked_object.cpp	114	low32	image	live	Field_ActiveMember.Native()	Low32	const auto offset = static_cast<std::int32_t>(Low32(Field_ActiveMember.Native()) -
 site	src/game/scenario/linked_object.cpp	115	narrow_call	image_local	live	rv::Bytes(Sprite_Objects)	Addr	Addr(rv::Bytes(Sprite_Objects)));
 site	src/game/scenario/linked_object.cpp	229	narrow_call	image	live	Area_ObjectFallbacks	Addr	index, Area_ObjectFallbacks_count, static_cast<unsigned>(Addr(Area_ObjectFallbacks) + 4 * index));
-site	src/game/scenario/linked_object.cpp	232	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(entry))(n);
-site	src/game/scenario/linked_object.cpp	232	widen	param	live	entry	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(entry))(n);
 site	src/game/scenario/linked_object.cpp	335	narrow_call	image	live	LinkedObjectD_Amounts	Addr	LinkedObjectD_Amounts_count, static_cast<unsigned>(Addr(LinkedObjectD_Amounts) + state));
 site	src/game/scenario/rest_2a_fuzz.cpp	43	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/scenario/rest_2a_fuzz.cpp	43	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
@@ -6271,215 +6033,26 @@ site	src/game/scenario/rest_2a_fuzz.cpp	324	narrow_call	image	fuzz	Area74_Handle
 site	src/game/scenario/rest_2a_fuzz.cpp	326	narrow_call	image	fuzz	Area_ObjectFallbacks	Key	{Key(Area_ObjectFallbacks), Area_ObjectFallbacks_count},
 site	src/game/scenario/rest_2a_fuzz.cpp	327	narrow_call	image	fuzz	Area74_Handlers	Key	{Key(Area74_Handlers), Area74_Handlers_count},
 site	src/game/scenario/scena_00.cpp	117	uintptr	-	live	std::uintptr_t	-	const auto callee = reinterpret_cast<std::uintptr_t>(SH_CALL(Sprite_EnsureAnimation));
-site	src/game/scenario/scena_01_2.cpp	42	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<mode_states::Handler>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_01_2.cpp	42	widen	word_read	live	static_cast<std::uint32_t>(mode_states::Long(mode_states::At(table + 4u * static_cast<std::uint32_t>(index))))	mode_states::Handler [fn]	return reinterpret_cast<mode_states::Handler>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_01_2.cpp	490	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(At(table + 4u * index)))));
-site	src/game/scenario/scena_01_2.cpp	490	widen	word_read	live	static_cast<std::uint32_t>(Long(At(table + 4u * index)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(At(table + 4u * index)))));
-site	src/game/scenario/scena_01_2.cpp	2282	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(At(::bof3::Img(Scena01_ObjectHandlers_addr) + 4 * k)))))(object, At(::bof
-site	src/game/scenario/scena_01_2.cpp	2282	widen	word_read	live	static_cast<std::uint32_t>(Long(At(::bof3::Img(Scena01_ObjectHandlers_addr) + 4 * k)))	ObjectFn [fn]	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(At(::bof3::Img(Scena01_ObjectHandlers_addr) + 4 * k)))))(object, At(::bof
-site	src/game/scenario/scena_01_2.cpp	2515	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<CellFn>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(At(::bof3::Img(Scena01_CellHandlers_addr) + 4u * found)))))(x, z);
-site	src/game/scenario/scena_01_2.cpp	2515	widen	word_read	live	static_cast<std::uint32_t>(Long(At(::bof3::Img(Scena01_CellHandlers_addr) + 4u * found)))	CellFn [fn]	return reinterpret_cast<CellFn>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(At(::bof3::Img(Scena01_CellHandlers_addr) + 4u * found)))))(x, z);
-site	src/game/scenario/scena_02_2.cpp	637	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena02_States_addr), static_cast<unsigned>(state))))();
-site	src/game/scenario/scena_02_2.cpp	637	widen	other	live	Entry(::bof3::Img(Scena02_States_addr), static_cast<unsigned>(state))	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena02_States_addr), static_cast<unsigned>(state))))();
-site	src/game/scenario/scena_02_2.cpp	672	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena02_Runs_addr), static_cast<unsigned>(run))))();
-site	src/game/scenario/scena_02_2.cpp	672	widen	other	live	Entry(::bof3::Img(Scena02_Runs_addr), static_cast<unsigned>(run))	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena02_Runs_addr), static_cast<unsigned>(run))))();
-site	src/game/scenario/scena_02_2.cpp	2387	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena02_ObjectHandlers_addr), k)))(object, At(::bof3::Img(Cond_Flags_addr) + 0x10));
-site	src/game/scenario/scena_02_2.cpp	2387	widen	other	live	Entry(::bof3::Img(Scena02_ObjectHandlers_addr), k)	ObjectFn [fn]	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena02_ObjectHandlers_addr), k)))(object, At(::bof3::Img(Cond_Flags_addr) + 0x10));
 site	src/game/scenario/scena_03.cpp	77	low32	helper_def	live	p	Low32	std::uint32_t Key(const void* p) { return Low32(p); }
-site	src/game/scenario/scena_03.cpp	192	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena03_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]))))();
-site	src/game/scenario/scena_03.cpp	192	widen	other	live	Entry(::bof3::Img(Scena03_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]))	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena03_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]))))();
-site	src/game/scenario/scena_03.cpp	313	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena03_Runs_addr), MoveScript_Var7)))();
-site	src/game/scenario/scena_03.cpp	313	widen	other	live	Entry(::bof3::Img(Scena03_Runs_addr), MoveScript_Var7)	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena03_Runs_addr), MoveScript_Var7)))();
 site	src/game/scenario/scena_03.cpp	1267	narrow_call	image_local	live	rec	Key	SetLong(At(::bof3::Img(Sprite_Current_addr)), static_cast<std::int32_t>(Key(rec)));
 site	src/game/scenario/scena_03.cpp	1268	narrow_call	image_local	live	rec	Key	SetLong(At(::bof3::Img(Field_ActiveMember_addr)), static_cast<std::int32_t>(Key(rec)));
-site	src/game/scenario/scena_03.cpp	1314	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectHandler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena03_ObjectHandlers_addr), static_cast<int>(index))))(object, bank);
-site	src/game/scenario/scena_03.cpp	1314	widen	other	live	Entry(::bof3::Img(Scena03_ObjectHandlers_addr), static_cast<int>(index))	ObjectHandler [fn]	reinterpret_cast<ObjectHandler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena03_ObjectHandlers_addr), static_cast<int>(index))))(object, bank);
-site	src/game/scenario/scena_03.cpp	1516	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena03_CellHandlers_addr), static_cast<signed char>(r))))();
-site	src/game/scenario/scena_03.cpp	1516	widen	other	live	Entry(::bof3::Img(Scena03_CellHandlers_addr), static_cast<signed char>(r))	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena03_CellHandlers_addr), static_cast<signed char>(r))))();
-site	src/game/scenario/scena_04_2.cpp	384	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena04_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]))))();
-site	src/game/scenario/scena_04_2.cpp	384	widen	other	live	Entry(::bof3::Img(Scena04_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]))	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena04_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]))))();
-site	src/game/scenario/scena_04_2.cpp	475	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena04_Runs_addr), MoveScript_Var7)))();
-site	src/game/scenario/scena_04_2.cpp	475	widen	other	live	Entry(::bof3::Img(Scena04_Runs_addr), MoveScript_Var7)	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena04_Runs_addr), MoveScript_Var7)))();
-site	src/game/scenario/scena_04_2.cpp	758	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectHandler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena04_ObjectHandlers_addr), static_cast<int>(index))))(object, bank);
-site	src/game/scenario/scena_04_2.cpp	758	widen	other	live	Entry(::bof3::Img(Scena04_ObjectHandlers_addr), static_cast<int>(index))	ObjectHandler [fn]	reinterpret_cast<ObjectHandler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena04_ObjectHandlers_addr), static_cast<int>(index))))(object, bank);
-site	src/game/scenario/scena_04_2.cpp	823	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena04_CellHandlers_addr), static_cast<signed char>(r))))();
-site	src/game/scenario/scena_04_2.cpp	823	widen	other	live	Entry(::bof3::Img(Scena04_CellHandlers_addr), static_cast<signed char>(r))	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena04_CellHandlers_addr), static_cast<signed char>(r))))();
-site	src/game/scenario/scena_05_2.cpp	31	uintptr	-	live	std::uintptr_t	-	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_05_2.cpp	31	widen	param	live	a	unsigned char*	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_05_2.cpp	33	uintptr	-	live	std::uintptr_t	-	std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_05_2.cpp	33	widen	param	live	a	std::uint16_t*	std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_05_2.cpp	35	uintptr	-	live	std::uintptr_t	-	std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_05_2.cpp	35	widen	param	live	a	std::uint32_t*	std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_05_2.cpp	79	uintptr	-	live	std::uintptr_t	-	unsigned char* Story() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(Cond_Flags_addr) + 0xa0)); }
-site	src/game/scenario/scena_05_2.cpp	79	widen	img_place	live	::bof3::Img(Cond_Flags_addr) + 0xa0	unsigned char*	unsigned char* Story() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(Cond_Flags_addr) + 0xa0)); }
-site	src/game/scenario/scena_05_2.cpp	586	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena05_States_addr), state, scena_sc5::at::kStateCount, " ")))();
-site	src/game/scenario/scena_05_2.cpp	586	widen	other	live	Entry(::bof3::Img(Scena05_States_addr), state, scena_sc5::at::kStateCount, " ")	VoidFn [fn]	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena05_States_addr), state, scena_sc5::at::kStateCount, " ")))();
-site	src/game/scenario/scena_05_2.cpp	601	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena05_Runs_addr), run, scena_sc5::at::kRunCount, " ")))();
-site	src/game/scenario/scena_05_2.cpp	601	widen	other	live	Entry(::bof3::Img(Scena05_Runs_addr), run, scena_sc5::at::kRunCount, " ")	VoidFn [fn]	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena05_Runs_addr), run, scena_sc5::at::kRunCount, " ")))();
-site	src/game/scenario/scena_05_2.cpp	1759	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_05_2.cpp	1759	widen	other	live	Entry(::bof3::Img(Scena05_Objects_addr), static_cast<int>(index), scena_sc5::at::kObjectCount, " ")	ObjectEntry [fn]	reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
 site	src/game/scenario/scena_05_2.cpp	1845	widen	img_place	live	::bof3::Img(Scena05_CellRecords_addr)	const void*	const unsigned char found = SH_AT(CellFindFn, scena_sc5::at::kCellFind.v)(reinterpret_cast<const void*>(::bof3::Img(Scena05_CellRecords_addr)), 2, a, b);
-site	src/game/scenario/scena_05_2.cpp	1848	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<CellEntry>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_05_2.cpp	1848	widen	other	live	Entry(::bof3::Img(Scena05_CellHooks_addr), index, scena_sc5::at::kCellHookCount, " ")	CellEntry [fn]	return reinterpret_cast<CellEntry>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_06_3.cpp	39	uintptr	-	live	std::uintptr_t	-	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_06_3.cpp	39	widen	param	live	a	unsigned char*	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_06_3.cpp	41	uintptr	-	live	std::uintptr_t	-	std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_06_3.cpp	41	widen	param	live	a	std::uint16_t*	std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_06_3.cpp	43	uintptr	-	live	std::uintptr_t	-	std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_06_3.cpp	43	widen	param	live	a	std::uint32_t*	std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_06_3.cpp	441	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena06_States_addr), state, scena_sc6::at::kStateCount, " ")))();
-site	src/game/scenario/scena_06_3.cpp	441	widen	other	live	Entry(::bof3::Img(Scena06_States_addr), state, scena_sc6::at::kStateCount, " ")	VoidFn [fn]	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena06_States_addr), state, scena_sc6::at::kStateCount, " ")))();
-site	src/game/scenario/scena_06_3.cpp	596	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena06_Runs_addr), run, scena_sc6::at::kRunCount, " ")))();
-site	src/game/scenario/scena_06_3.cpp	596	widen	other	live	Entry(::bof3::Img(Scena06_Runs_addr), run, scena_sc6::at::kRunCount, " ")	VoidFn [fn]	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena06_Runs_addr), run, scena_sc6::at::kRunCount, " ")))();
-site	src/game/scenario/scena_06_3.cpp	2058	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_06_3.cpp	2058	widen	other	live	Entry(::bof3::Img(Scena06_Objects_addr), static_cast<int>(index), scena_sc6::at::kObjectCount, " ")	ObjectEntry [fn]	reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_06_3.cpp	2154	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<LeapEntry>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_06_3.cpp	2154	widen	other	live	Entry(::bof3::Img(Scena06_LeapPhases_addr), static_cast<int>(phase), scena_sc6::at::kLeapPhaseCount, " ")	LeapEntry [fn]	return reinterpret_cast<LeapEntry>(static_cast<std::uintptr_t>(
 site	src/game/scenario/scena_06_3.cpp	2315	widen	img_place	live	::bof3::Img(Scena06_Cells_addr)	const void*	const unsigned char found = SH_AT(CellFindFn, scena_sc6::at::kCellFind.v)(reinterpret_cast<const void*>(::bof3::Img(Scena06_Cells_addr)), 4, x, z);
-site	src/game/scenario/scena_06_3.cpp	2320	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<CellEntry>(static_cast<std::uintptr_t>(entry))(x, z);
-site	src/game/scenario/scena_06_3.cpp	2320	widen	param	live	entry	CellEntry [fn]	return reinterpret_cast<CellEntry>(static_cast<std::uintptr_t>(entry))(x, z);
-site	src/game/scenario/scena_07_2.cpp	209	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena07_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]))))();
-site	src/game/scenario/scena_07_2.cpp	209	widen	other	live	Entry(::bof3::Img(Scena07_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]))	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena07_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]))))();
-site	src/game/scenario/scena_07_2.cpp	294	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena07_Runs_addr), MoveScript_Var7)))();
-site	src/game/scenario/scena_07_2.cpp	294	widen	other	live	Entry(::bof3::Img(Scena07_Runs_addr), MoveScript_Var7)	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena07_Runs_addr), MoveScript_Var7)))();
-site	src/game/scenario/scena_07_2.cpp	1177	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectHandler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena07_ObjectHandlers_addr), static_cast<int>(index))))(object, bank);
-site	src/game/scenario/scena_07_2.cpp	1177	widen	other	live	Entry(::bof3::Img(Scena07_ObjectHandlers_addr), static_cast<int>(index))	ObjectHandler [fn]	reinterpret_cast<ObjectHandler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena07_ObjectHandlers_addr), static_cast<int>(index))))(object, bank);
-site	src/game/scenario/scena_07_2.cpp	1329	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena07_CellHandlers_addr), static_cast<signed char>(r))))();
-site	src/game/scenario/scena_07_2.cpp	1329	widen	other	live	Entry(::bof3::Img(Scena07_CellHandlers_addr), static_cast<signed char>(r))	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena07_CellHandlers_addr), static_cast<signed char>(r))))();
-site	src/game/scenario/scena_07_2.cpp	1371	low32	object_ours	live	&scena_sc7::g_gift_chest_row	Low32	bof3::PatchBytes(" ", Low32(&scena_sc7::g_gift_chest_row), &was, &is, 1);
-site	src/game/scenario/scena_08_2.cpp	199	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena08_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]))))();
-site	src/game/scenario/scena_08_2.cpp	199	widen	other	live	Entry(::bof3::Img(Scena08_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]))	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena08_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]))))();
 site	src/game/scenario/scena_08_2.cpp	320	low32	image_local	live	bank	Low32	SH_CALL(Flags_Set)(bank, Low32(bank) & 0xFF);
-site	src/game/scenario/scena_08_2.cpp	360	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena08_Runs_addr), MoveScript_Var7)))();
-site	src/game/scenario/scena_08_2.cpp	360	widen	other	live	Entry(::bof3::Img(Scena08_Runs_addr), MoveScript_Var7)	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena08_Runs_addr), MoveScript_Var7)))();
-site	src/game/scenario/scena_08_2.cpp	1442	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectHandler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena08_ObjectHandlers_addr), static_cast<int>(index))))(object, bank);
-site	src/game/scenario/scena_08_2.cpp	1442	widen	other	live	Entry(::bof3::Img(Scena08_ObjectHandlers_addr), static_cast<int>(index))	ObjectHandler [fn]	reinterpret_cast<ObjectHandler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena08_ObjectHandlers_addr), static_cast<int>(index))))(object, bank);
 site	src/game/scenario/scena_09.cpp	196	naked	-	live	ScenaCall_SaveAndLeave	-	extern " " __attribute__((naked)) void __cdecl ScenaCall_SaveAndLeave(void) {
 site	src/game/scenario/scena_09.cpp	197	width_if	asm_pair	live	ScenaCall_SaveAndLeave	#if defined(__i386__)	#if defined(__i386__)
 site	src/game/scenario/scena_09.cpp	198	asm	stack	live	pushl %ecx	call pushl	__asm__ volatile(
 site	src/game/scenario/scena_09.cpp	204	asm	stack	live	jmp	jmp	__asm__ volatile("jmp " BOF3_SYM(scena_calls_SaveAndLeave)); // the caller's ecx is the body's first argument already
-site	src/game/scenario/scena_09_2.cpp	32	uintptr	-	live	std::uintptr_t	-	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_09_2.cpp	32	widen	param	live	a	unsigned char*	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_09_2.cpp	34	uintptr	-	live	std::uintptr_t	-	std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_09_2.cpp	34	widen	param	live	a	std::uint16_t*	std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_09_2.cpp	36	uintptr	-	live	std::uintptr_t	-	std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_09_2.cpp	36	widen	param	live	a	std::uint32_t*	std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_09_2.cpp	571	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena09_States_addr), state, scena_sc9a::at::kStateCount, " ")))();
-site	src/game/scenario/scena_09_2.cpp	571	widen	other	live	Entry(::bof3::Img(Scena09_States_addr), state, scena_sc9a::at::kStateCount, " ")	VoidFn [fn]	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena09_States_addr), state, scena_sc9a::at::kStateCount, " ")))();
-site	src/game/scenario/scena_09_2.cpp	587	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena09_Runs_addr), run, scena_sc9a::at::kRunCount, " ")))();
-site	src/game/scenario/scena_09_2.cpp	587	widen	other	live	Entry(::bof3::Img(Scena09_Runs_addr), run, scena_sc9a::at::kRunCount, " ")	VoidFn [fn]	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena09_Runs_addr), run, scena_sc9a::at::kRunCount, " ")))();
-site	src/game/scenario/scena_09_2.cpp	1905	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_09_2.cpp	1905	widen	other	live	Entry(::bof3::Img(Scena09_Objects_addr), static_cast<int>(index), scena_sc9a::at::kObjectCount, " ")	ObjectEntry [fn]	reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
 site	src/game/scenario/scena_09_2.cpp	1992	widen	img_place	live	::bof3::Img(Scena09_Cells_addr)	const void*	const unsigned char found = SH_AT(CellFindFn, scena_sc9b::at::kCellFind.v)(reinterpret_cast<const void*>(::bof3::Img(Scena09_Cells_addr)), 0xE, x, z);
-site	src/game/scenario/scena_09_2.cpp	1995	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<CellEntry>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_09_2.cpp	1995	widen	other	live	EntryScenaSc9b(::bof3::Img(Scena09_CellHooks_addr), index, scena_sc9b::at::kCell9Count, " ")	CellEntry [fn]	return reinterpret_cast<CellEntry>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_10_3.cpp	33	uintptr	-	live	std::uintptr_t	-	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_10_3.cpp	33	widen	param	live	a	unsigned char*	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_10_3.cpp	35	uintptr	-	live	std::uintptr_t	-	std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_10_3.cpp	35	widen	param	live	a	std::uint16_t*	std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_10_3.cpp	37	uintptr	-	live	std::uintptr_t	-	std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_10_3.cpp	37	widen	param	live	a	std::uint32_t*	std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_10_3.cpp	870	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(EntryScenaSc9b(::bof3::Img(Scena10_States_addr), state, scena_sc9b::at::kState10Count, " ")))();
-site	src/game/scenario/scena_10_3.cpp	870	widen	other	live	EntryScenaSc9b(::bof3::Img(Scena10_States_addr), state, scena_sc9b::at::kState10Count, " ")	VoidFn [fn]	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(EntryScenaSc9b(::bof3::Img(Scena10_States_addr), state, scena_sc9b::at::kState10Count, " ")))();
-site	src/game/scenario/scena_10_3.cpp	903	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(EntryScenaSc9b(::bof3::Img(Scena10_Runs_addr), run, scena_sc9b::at::kRun10Count, " ")))();
-site	src/game/scenario/scena_10_3.cpp	903	widen	other	live	EntryScenaSc9b(::bof3::Img(Scena10_Runs_addr), run, scena_sc9b::at::kRun10Count, " ")	VoidFn [fn]	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(EntryScenaSc9b(::bof3::Img(Scena10_Runs_addr), run, scena_sc9b::at::kRun10Count, " ")))();
 site	src/game/scenario/scena_10_3.cpp	1316	widen	img_place	live	::bof3::Img(Scena10_SpriteScript_addr)	const unsigned char*	SH_CALL(EventOp_0x)(reinterpret_cast<const unsigned char*>(::bof3::Img(Scena10_SpriteScript_addr)));
-site	src/game/scenario/scena_10_3.cpp	1813	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_10_3.cpp	1813	widen	other	live	EntryScenaSc9b(::bof3::Img(Scena10_Objects_addr), static_cast<int>(index), scena_sc9b::at::kObject10Count, " ")	ObjectEntry [fn]	reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_11.cpp	63	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_11.cpp	63	widen	word_read	live	static_cast<std::uint32_t>(Long(At(table + 4u * static_cast<std::uint32_t>(index))))	VoidFn [fn]	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_12_2.cpp	33	uintptr	-	live	std::uintptr_t	-	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_12_2.cpp	33	widen	param	live	a	unsigned char*	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_12_2.cpp	35	uintptr	-	live	std::uintptr_t	-	std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_12_2.cpp	35	widen	param	live	a	std::uint16_t*	std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_12_2.cpp	37	uintptr	-	live	std::uintptr_t	-	std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_12_2.cpp	37	widen	param	live	a	std::uint32_t*	std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_12_2.cpp	399	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena12_States_addr), state, scena_sc12::at::kStateCount, " ")))();
-site	src/game/scenario/scena_12_2.cpp	399	widen	other	live	Entry(::bof3::Img(Scena12_States_addr), state, scena_sc12::at::kStateCount, " ")	VoidFn [fn]	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena12_States_addr), state, scena_sc12::at::kStateCount, " ")))();
-site	src/game/scenario/scena_12_2.cpp	417	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena12_Runs_addr), run, scena_sc12::at::kRunCount, " ")))();
-site	src/game/scenario/scena_12_2.cpp	417	widen	other	live	Entry(::bof3::Img(Scena12_Runs_addr), run, scena_sc12::at::kRunCount, " ")	VoidFn [fn]	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena12_Runs_addr), run, scena_sc12::at::kRunCount, " ")))();
-site	src/game/scenario/scena_12_2.cpp	1302	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_12_2.cpp	1302	widen	other	live	Entry(::bof3::Img(Scena12_Objects_addr), static_cast<int>(index), scena_sc12::at::kObjectCount, " ")	ObjectEntry [fn]	reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
 site	src/game/scenario/scena_12_2.cpp	1460	widen	img_place	live	::bof3::Img(Scena12_CellRecords_addr)	const void*	const unsigned char found = SH_AT(CellFindFn, scena_sc12::at::kCellFind.v)(reinterpret_cast<const void*>(::bof3::Img(Scena12_CellRecords_addr)), 4, a, b);
-site	src/game/scenario/scena_12_2.cpp	1463	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<CellEntry>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_12_2.cpp	1463	widen	other	live	Entry(::bof3::Img(Scena12_CellHooks_addr), index, scena_sc12::at::kCellHookCount, " ")	CellEntry [fn]	return reinterpret_cast<CellEntry>(static_cast<std::uintptr_t>(
 site	src/game/scenario/scena_12_2.cpp	1492	low32	image_local	live	sprite	Low32	SH_CALL(MoveCmd_TestFB)(static_cast<short>(W(Low32(sprite) + 0x36)),
 site	src/game/scenario/scena_12_2.cpp	1493	low32	image_local	live	sprite	Low32	static_cast<short>(W(Low32(sprite) + 0x3A)));
-site	src/game/scenario/scena_13_2.cpp	40	uintptr	-	live	std::uintptr_t	-	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_13_2.cpp	40	widen	param	live	a	unsigned char*	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_13_2.cpp	42	uintptr	-	live	std::uintptr_t	-	std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_13_2.cpp	42	widen	param	live	a	std::uint16_t*	std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_13_2.cpp	44	uintptr	-	live	std::uintptr_t	-	std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_13_2.cpp	44	widen	param	live	a	std::uint32_t*	std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_13_2.cpp	90	uintptr	-	live	std::uintptr_t	-	unsigned char* Story() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(Cond_Flags_addr) + 0xa0)); }
-site	src/game/scenario/scena_13_2.cpp	90	widen	img_place	live	::bof3::Img(Cond_Flags_addr) + 0xa0	unsigned char*	unsigned char* Story() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(Cond_Flags_addr) + 0xa0)); }
-site	src/game/scenario/scena_13_2.cpp	319	uintptr	-	live	std::uintptr_t	-	SH_CALL(EventOp_6x)(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(first)));
-site	src/game/scenario/scena_13_2.cpp	319	widen	param	live	first	const unsigned char*	SH_CALL(EventOp_6x)(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(first)));
-site	src/game/scenario/scena_13_2.cpp	321	uintptr	-	live	std::uintptr_t	-	SH_CALL(EventOp_6x)(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(second)));
-site	src/game/scenario/scena_13_2.cpp	321	widen	param	live	second	const unsigned char*	SH_CALL(EventOp_6x)(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(second)));
-site	src/game/scenario/scena_13_2.cpp	360	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena13_States_addr), state, scena_sc13::at::kStateCount13, " ")))();
-site	src/game/scenario/scena_13_2.cpp	360	widen	other	live	Entry(::bof3::Img(Scena13_States_addr), state, scena_sc13::at::kStateCount13, " ")	VoidFn [fn]	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena13_States_addr), state, scena_sc13::at::kStateCount13, " ")))();
-site	src/game/scenario/scena_13_2.cpp	385	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena13_Runs_addr), run, scena_sc13::at::kRunCount13, " ")))();
-site	src/game/scenario/scena_13_2.cpp	385	widen	other	live	Entry(::bof3::Img(Scena13_Runs_addr), run, scena_sc13::at::kRunCount13, " ")	VoidFn [fn]	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena13_Runs_addr), run, scena_sc13::at::kRunCount13, " ")))();
-site	src/game/scenario/scena_13_2.cpp	1225	uintptr	-	live	std::uintptr_t	-	SH_CALL(Text_DrawAt)(0x50, 0x3C, 0, 0xFF, reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(text)));
-site	src/game/scenario/scena_13_2.cpp	1225	widen	param	live	text	const unsigned char*	SH_CALL(Text_DrawAt)(0x50, 0x3C, 0, 0xFF, reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(text)));
-site	src/game/scenario/scena_13_2.cpp	1289	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_13_2.cpp	1289	widen	other	live	Entry(::bof3::Img(Scena13_Objects_addr), static_cast<int>(index), scena_sc13::at::kObjectCount13, " ")	ObjectEntry [fn]	reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_14_2.cpp	32	uintptr	-	live	std::uintptr_t	-	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_14_2.cpp	32	widen	param	live	a	unsigned char*	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_14_2.cpp	34	uintptr	-	live	std::uintptr_t	-	std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_14_2.cpp	34	widen	param	live	a	std::uint16_t*	std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_14_2.cpp	36	uintptr	-	live	std::uintptr_t	-	std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_14_2.cpp	36	widen	param	live	a	std::uint32_t*	std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_14_2.cpp	78	uintptr	-	live	std::uintptr_t	-	unsigned char* Story() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(Cond_Flags_addr) + 0xa0)); }
-site	src/game/scenario/scena_14_2.cpp	78	widen	img_place	live	::bof3::Img(Cond_Flags_addr) + 0xa0	unsigned char*	unsigned char* Story() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(Cond_Flags_addr) + 0xa0)); }
-site	src/game/scenario/scena_14_2.cpp	348	uintptr	-	live	std::uintptr_t	-	SH_CALL(Scena14_TalkByMember)(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(who)),
-site	src/game/scenario/scena_14_2.cpp	348	widen	param	live	who	const unsigned char*	SH_CALL(Scena14_TalkByMember)(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(who)),
-site	src/game/scenario/scena_14_2.cpp	349	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<const std::uint16_t*>(static_cast<std::uintptr_t>(lines)));
-site	src/game/scenario/scena_14_2.cpp	349	widen	param	live	lines	const std::uint16_t*	reinterpret_cast<const std::uint16_t*>(static_cast<std::uintptr_t>(lines)));
-site	src/game/scenario/scena_14_2.cpp	463	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena14_States_addr), state, scena_sc13::at::kStateCount14, " ")))();
-site	src/game/scenario/scena_14_2.cpp	463	widen	other	live	Entry(::bof3::Img(Scena14_States_addr), state, scena_sc13::at::kStateCount14, " ")	VoidFn [fn]	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena14_States_addr), state, scena_sc13::at::kStateCount14, " ")))();
-site	src/game/scenario/scena_14_2.cpp	512	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena14_Runs_addr), run, scena_sc13::at::kRunCount14, " ")))();
-site	src/game/scenario/scena_14_2.cpp	512	widen	other	live	Entry(::bof3::Img(Scena14_Runs_addr), run, scena_sc13::at::kRunCount14, " ")	VoidFn [fn]	reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena14_Runs_addr), run, scena_sc13::at::kRunCount14, " ")))();
-site	src/game/scenario/scena_14_2.cpp	1574	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
-site	src/game/scenario/scena_14_2.cpp	1574	widen	other	live	Entry(::bof3::Img(Scena14_Objects_addr), static_cast<int>(index), scena_sc13::at::kObjectCount14, " ")	ObjectEntry [fn]	reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
 site	src/game/scenario/scena_15.cpp	34	naked	-	live	Scena15_LeaveAllParty7	-	extern " " __attribute__((naked)) void __cdecl Scena15_LeaveAllParty7(void) {
 site	src/game/scenario/scena_15.cpp	35	width_if	asm_pair	live	Scena15_LeaveAllParty7	#if defined(__i386__)	#if defined(__i386__)
 site	src/game/scenario/scena_15.cpp	36	asm	stack	live	pushl %ecx	call pushl	__asm__ volatile(
 site	src/game/scenario/scena_15.cpp	42	asm	stack	live	jmp	jmp	__asm__ volatile("jmp " BOF3_SYM(scena_calls_LeaveAllParty7)); // the caller's ecx is the body's first argument already
-site	src/game/scenario/scena_15_2.cpp	131	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
-site	src/game/scenario/scena_15_2.cpp	131	widen	other	live	CodeAt(table, index, who)	VoidFn [fn]	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
-site	src/game/scenario/scena_15_2.cpp	138	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
-site	src/game/scenario/scena_15_2.cpp	138	widen	other	live	CodeAt(table, object[0x86], who)	ObjectFn [fn]	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
-site	src/game/scenario/scena_15_2.cpp	1095	uintptr	-	live	std::uintptr_t	-	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kBootTask.v))));
-site	src/game/scenario/scena_15_2.cpp	1095	widen	code_place	live	::bof3::Code(kBootTask.v)	void*	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kBootTask.v))));
 site	src/game/scenario/scena_15_2.cpp	1553	low32	image_local	live	object	Low32	const uint32_t who = (Low32(object) & 0xFFFFFF00u) |
-site	src/game/scenario/scena_16_2.cpp	52	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(field_modes::Long(field_modes::At(table + 4u * static_cast<std::uint32_t>
-site	src/game/scenario/scena_16_2.cpp	52	widen	word_read	live	static_cast<std::uint32_t>(field_modes::Long(field_modes::At(table + 4u * static_cast<std::uint32_t>(index))))	VoidFn [fn]	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(field_modes::Long(field_modes::At(table + 4u * static_cast<std::uint32_t>
-site	src/game/scenario/scena_16_2.cpp	72	uintptr	-	live	std::uintptr_t	-	g.text(x, y, 0, 0xFF, reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(text)));
-site	src/game/scenario/scena_16_2.cpp	72	widen	param	live	text	const unsigned char*	g.text(x, y, 0, 0xFF, reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(text)));
-site	src/game/scenario/scena_16_2.cpp	159	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
-site	src/game/scenario/scena_16_2.cpp	159	widen	other	live	CodeAt(table, object[0x86], who)	ObjectFn [fn]	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
-site	src/game/scenario/scena_17.cpp	141	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
-site	src/game/scenario/scena_17.cpp	141	widen	other	live	CodeAt(table, index, who)	VoidFn [fn]	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
-site	src/game/scenario/scena_17.cpp	148	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
-site	src/game/scenario/scena_17.cpp	148	widen	other	live	CodeAt(table, object[0x86], who)	ObjectFn [fn]	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
-site	src/game/scenario/scena_17.cpp	725	uintptr	-	live	std::uintptr_t	-	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kBootTask.v))));
-site	src/game/scenario/scena_17.cpp	725	widen	code_place	live	::bof3::Code(kBootTask.v)	void*	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kBootTask.v))));
-site	src/game/scenario/scena_17.cpp	733	uintptr	-	live	std::uintptr_t	-	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kEndTask.v))));
-site	src/game/scenario/scena_17.cpp	733	widen	code_place	live	::bof3::Code(kEndTask.v)	void*	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kEndTask.v))));
-site	src/game/scenario/scena_17.cpp	971	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(entry)));
-site	src/game/scenario/scena_17.cpp	971	widen	param	live	entry	const unsigned char*	reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(entry)));
-site	src/game/scenario/scena_17.cpp	1135	uintptr	-	live	std::uintptr_t	-	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kBootTask.v))));
-site	src/game/scenario/scena_17.cpp	1135	widen	code_place	live	::bof3::Code(kBootTask.v)	void*	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kBootTask.v))));
-site	src/game/scenario/scena_18.cpp	59	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
-site	src/game/scenario/scena_18.cpp	59	widen	other	live	CodeAt(table, index, who)	VoidFn [fn]	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
-site	src/game/scenario/scena_18.cpp	66	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
-site	src/game/scenario/scena_18.cpp	66	widen	other	live	CodeAt(table, object[0x86], who)	ObjectFn [fn]	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
-site	src/game/scenario/scena_19.cpp	63	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
-site	src/game/scenario/scena_19.cpp	63	widen	other	live	CodeAt(table, index, who)	VoidFn [fn]	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
-site	src/game/scenario/scena_19.cpp	70	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
-site	src/game/scenario/scena_19.cpp	70	widen	other	live	CodeAt(table, object[0x86], who)	ObjectFn [fn]	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
 site	src/game/scenario/scena_calls_fuzz.cpp	39	asm	stack	fuzz	movl _g_calls_ecx, %ecx	jmp movl	__attribute__((naked)) void CallsSaveAndLeaveOurs() { asm("movl _g_calls_ecx, %ecx\n\tjmp _ScenaCall_SaveAndLeave"); }
 site	src/game/scenario/scena_calls_fuzz.cpp	39	asm_symbol	underscore	fuzz	_ScenaCall_SaveAndLeave	jmp _ScenaCall_SaveAndLeave	__attribute__((naked)) void CallsSaveAndLeaveOurs() { asm("movl _g_calls_ecx, %ecx\n\tjmp _ScenaCall_SaveAndLeave"); }
 site	src/game/scenario/scena_calls_fuzz.cpp	39	asm_symbol	underscore	fuzz	_g_calls_ecx	movl _g_calls_ecx, %ecx	__attribute__((naked)) void CallsSaveAndLeaveOurs() { asm("movl _g_calls_ecx, %ecx\n\tjmp _ScenaCall_SaveAndLeave"); }
@@ -6544,12 +6117,7 @@ site	src/game/scenario/scena_sc13_fuzz.cpp	283	uintptr	-	fuzz	std::uintptr_t	-	s
 site	src/game/scenario/scena_sc13_fuzz.cpp	284	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
 site	src/game/scenario/scena_sc13_fuzz.cpp	292	narrow_call	image_local	fuzz	object	Key	sh::Record(0x564120, I, Key(object), row);
 site	src/game/scenario/scena_sc13_fuzz.cpp	296	narrow_call	image_local	fuzz	object	Key	sh::Record(0x5677B0, I, Key(object), row);
-site	src/game/scenario/scena_sc15.cpp	136	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
-site	src/game/scenario/scena_sc15.cpp	136	widen	other	live	CodeAt(table, index, who)	VoidFn [fn]	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
-site	src/game/scenario/scena_sc15.cpp	142	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
-site	src/game/scenario/scena_sc15.cpp	142	widen	other	live	CodeAt(table, object[0x86], who)	ObjectFn [fn]	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
 site	src/game/scenario/scena_sc15.cpp	213	low32	object_ours	live	g_roll_text.data() + (w - 1)	Low32	Low32(g_roll_text.data() + (w - 1));
-site	src/game/scenario/scena_sc15.cpp	253	low32	object_ours	live	&scena_sc15::g_fin_night	Low32	bof3::PatchBytes(" ", Low32(&scena_sc15::g_fin_night), &was, &is, 1);
 site	src/game/scenario/scena_sc15_fuzz.cpp	43	narrow	image_local	fuzz	p	-	template <typename T> std::uint32_t KeyOf(T p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/scenario/scena_sc15_fuzz.cpp	43	uintptr	-	fuzz	std::uintptr_t	-	template <typename T> std::uint32_t KeyOf(T p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/scenario/scena_sc15_fuzz.cpp	93	narrow	func_ours	fuzz	f	-	return reinterpret_cast<F>(const_cast<void*>(sh::StandIn(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(f)))));
@@ -6635,10 +6203,6 @@ site	src/game/scenario/scena_sc7_fuzz.cpp	456	narrow_call	image_local	fuzz	kObjE
 site	src/game/scenario/scena_sc7_fuzz.cpp	458	narrow_call	image_local	fuzz	kObjEntries7[i]	Key	for (unsigned i = 0; i < 5; ++i) SetLong(sh::Mem(Scena07_ObjectHandlers_addr + 4 * i), static_cast<std::int32_t>(Key(kObjEntries7[i])));
 site	src/game/scenario/scena_sc7_fuzz.cpp	497	narrow_call	image_local	fuzz	sh::SpriteRecord(sh::Next())	Key	a[0] = Key(sh::SpriteRecord(sh::Next()));
 site	src/game/scenario/scena_sc7_fuzz.cpp	498	narrow_call	image_local	fuzz	sh::FlagRow()	Key	a[1] = Key(sh::FlagRow());
-site	src/game/scenario/scena_sc9a.cpp	41	uintptr	-	live	std::uintptr_t	-	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_sc9a.cpp	41	widen	param	live	a	unsigned char*	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_sc9a.cpp	42	uintptr	-	live	std::uintptr_t	-	std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_sc9a.cpp	42	widen	param	live	a	std::uint16_t*	std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
 site	src/game/scenario/scena_sc9a_fuzz.cpp	93	narrow	func_ours	fuzz	f	-	return reinterpret_cast<F>(const_cast<void*>(sh::StandIn(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(f)))));
 site	src/game/scenario/scena_sc9a_fuzz.cpp	93	uintptr	-	fuzz	std::uintptr_t	-	return reinterpret_cast<F>(const_cast<void*>(sh::StandIn(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(f)))));
 site	src/game/scenario/scena_sc9a_fuzz.cpp	103	uintptr	-	fuzz	std::uintptr_t	-	void __cdecl TPartyPass() { Stub(reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(at::kPartyPass.v)))(); }
@@ -6654,10 +6218,6 @@ site	src/game/scenario/scena_sc9a_fuzz.cpp	191	uintptr	-	fuzz	std::uintptr_t	-	s
 site	src/game/scenario/scena_sc9a_fuzz.cpp	192	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
 site	src/game/scenario/scena_sc9a_fuzz.cpp	200	narrow_call	image_local	fuzz	object	Key	sh::Record(0x5570D0, I, Key(object), row);
 site	src/game/scenario/scena_sc9a_fuzz.cpp	391	narrow_call	image_local	fuzz	sh::SpriteRecord(0)	Key	if (k == kObjectTrigger) a[0] = Key(sh::SpriteRecord(0));
-site	src/game/scenario/scena_sc9b.cpp	49	uintptr	-	live	std::uintptr_t	-	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_sc9b.cpp	49	widen	param	live	a	unsigned char*	unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_sc9b.cpp	50	uintptr	-	live	std::uintptr_t	-	std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
-site	src/game/scenario/scena_sc9b.cpp	50	widen	param	live	a	std::uint32_t*	std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
 site	src/game/scenario/scena_sc9b_fuzz.cpp	145	narrow	func_ours	fuzz	f	-	return reinterpret_cast<F>(const_cast<void*>(sh::StandIn(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(f)))));
 site	src/game/scenario/scena_sc9b_fuzz.cpp	145	uintptr	-	fuzz	std::uintptr_t	-	return reinterpret_cast<F>(const_cast<void*>(sh::StandIn(static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(f)))));
 site	src/game/scenario/scena_sc9b_fuzz.cpp	184	asm	stack	fuzz	jmp *_g_sc9b_run6_copy	jmp	__attribute__((naked)) void Sc9bRun6Theirs() { asm("jmp *_g_sc9b_run6_copy"); }
@@ -11711,11 +11271,6 @@ file	src/game/field/area_map.cpp	live	low32	pool	1
 file	src/game/field/area_map.cpp	live	naked	-	2
 file	src/game/field/area_map.cpp	live	narrow_call	image	1
 file	src/game/field/area_map.cpp	live	narrow_call	image_local	5
-file	src/game/field/area_map.cpp	live	uintptr	-	15
-file	src/game/field/area_map.cpp	live	widen	code_place	1
-file	src/game/field/area_map.cpp	live	widen	img_place	1
-file	src/game/field/area_map.cpp	live	widen	other	2
-file	src/game/field/area_map.cpp	live	widen	param	11
 file	src/game/field/area_slope_fuzz.cpp	fuzz	asm	stack	1
 file	src/game/field/area_slope_fuzz.cpp	fuzz	fmt_place	word	2
 file	src/game/field/area_slope_fuzz.cpp	fuzz	naked	-	1
@@ -11723,8 +11278,6 @@ file	src/game/field/band_census.cpp	live	fmt_place	word	1
 file	src/game/field/band_census.cpp	live	low32	helper_def	1
 file	src/game/field/band_census.cpp	live	narrow_call	image	1
 file	src/game/field/band_census.cpp	live	narrow_call	image_local	7
-file	src/game/field/band_census.cpp	live	uintptr	-	1
-file	src/game/field/band_census.cpp	live	widen	param	1
 file	src/game/field/draw_emit.cpp	live	fmt_place	pointer	1
 file	src/game/field/draw_emit.cpp	live	low32	func_ours	4
 file	src/game/field/draw_layers.cpp	live	fmt_place	word	2
@@ -11735,8 +11288,7 @@ file	src/game/field/draw_pool.cpp	live	fmt_place	pointer	1
 file	src/game/field/draw_pool.cpp	live	fmt_place	word	2
 file	src/game/field/draw_pool.cpp	live	low32	image_local	1
 file	src/game/field/draw_pool.cpp	live	low32	pool	1
-file	src/game/field/draw_pool.cpp	live	uintptr	-	6
-file	src/game/field/draw_pool.cpp	live	widen	img_place	1
+file	src/game/field/draw_pool.cpp	live	uintptr	-	5
 file	src/game/field/draw_pool.cpp	live	widen	param	3
 file	src/game/field/effect_1e_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/field/effect_1e_fuzz.cpp	fuzz	narrow_call	func_ours	1
@@ -11751,7 +11303,6 @@ file	src/game/field/effect_1f_fuzz.cpp	fuzz	uintptr	-	5
 file	src/game/field/effect_1f_fuzz.cpp	fuzz	widen	img_place	3
 file	src/game/field/effect_1f_fuzz.cpp	fuzz	widen	other	1
 file	src/game/field/encounter.cpp	live	low32	image_local	1
-file	src/game/field/encounter.cpp	live	low32	object_ours	1
 file	src/game/field/event_cond.cpp	live	asm	stack	2
 file	src/game/field/event_cond.cpp	live	low32	func_ours	1
 file	src/game/field/event_cond.cpp	live	low32	helper_def	1
@@ -11759,9 +11310,6 @@ file	src/game/field/event_cond.cpp	live	low32	image_local	4
 file	src/game/field/event_cond.cpp	live	naked	-	1
 file	src/game/field/event_cond.cpp	live	narrow_call	image	1
 file	src/game/field/event_cond.cpp	live	narrow_call	image_local	6
-file	src/game/field/event_cond.cpp	live	uintptr	-	2
-file	src/game/field/event_cond.cpp	live	widen	other	1
-file	src/game/field/event_cond.cpp	live	widen	param	1
 file	src/game/field/event_cond.cpp	live	width_if	asm_pair	1
 file	src/game/field/event_leader_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/field/event_leader_fuzz.cpp	fuzz	narrow_call	image	3
@@ -11774,8 +11322,6 @@ file	src/game/field/event_objs_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/field/event_objs_fuzz.cpp	fuzz	narrow_call	image_local	1
 file	src/game/field/event_objs_fuzz.cpp	fuzz	uintptr	-	2
 file	src/game/field/event_objs_fuzz.cpp	fuzz	widen	param	1
-file	src/game/field/event_op.cpp	live	uintptr	-	1
-file	src/game/field/event_op.cpp	live	widen	param	1
 file	src/game/field/event_ops_fuzz.cpp	fuzz	fmt_place	narrowed	1
 file	src/game/field/event_ops_fuzz.cpp	fuzz	low32	func_ours	8
 file	src/game/field/event_ops_fuzz.cpp	fuzz	narrow	helper_def	1
@@ -11786,8 +11332,6 @@ file	src/game/field/event_ops_fuzz.cpp	fuzz	narrow_call	object_ours	2
 file	src/game/field/event_ops_fuzz.cpp	fuzz	narrow_call	unread	1
 file	src/game/field/event_ops_fuzz.cpp	fuzz	uintptr	-	1
 file	src/game/field/event_script.cpp	live	asm	other	1
-file	src/game/field/event_script.cpp	live	uintptr	-	2
-file	src/game/field/event_script.cpp	live	widen	param	2
 file	src/game/field/event_script_fuzz.cpp	fuzz	fmt_place	narrowed	1
 file	src/game/field/event_script_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/field/event_script_fuzz.cpp	fuzz	narrow_call	func_ours	2
@@ -11796,67 +11340,36 @@ file	src/game/field/event_script_fuzz.cpp	fuzz	narrow_call	image_local	20
 file	src/game/field/event_script_fuzz.cpp	fuzz	narrow_call	unread	4
 file	src/game/field/event_script_fuzz.cpp	fuzz	uintptr	-	2
 file	src/game/field/event_script_fuzz.cpp	fuzz	widen	param	1
-file	src/game/field/event_script_ours.cpp	live	low32	object_ours	2
-file	src/game/field/event_script_ours.cpp	live	uintptr	-	1
-file	src/game/field/event_script_ours.cpp	live	widen	param	1
 file	src/game/field/faerie_ring.cpp	live	fmt_place	word	1
 file	src/game/field/faerie_ring.cpp	live	long	l	2
 file	src/game/field/field_2.cpp	live	asm	other	1
 file	src/game/field/field_2.cpp	live	low32	helper_def	3
 file	src/game/field/field_2.cpp	live	narrow_call	image_local	4
-file	src/game/field/field_2.cpp	live	uintptr	-	4
-file	src/game/field/field_2.cpp	live	widen	code_place	1
 file	src/game/field/field_2.cpp	live	widen	img_place	3
-file	src/game/field/field_2.cpp	live	widen	param	3
 file	src/game/field/field_3.cpp	live	low32	helper_def	3
 file	src/game/field/field_3.cpp	live	low32	image	1
 file	src/game/field/field_3.cpp	live	narrow_call	image	4
 file	src/game/field/field_3.cpp	live	narrow_call	image_local	5
-file	src/game/field/field_3.cpp	live	uintptr	-	7
-file	src/game/field/field_3.cpp	live	widen	code_place	3
-file	src/game/field/field_3.cpp	live	widen	img_place	1
-file	src/game/field/field_3.cpp	live	widen	other	1
-file	src/game/field/field_3.cpp	live	widen	param	2
 file	src/game/field/field_4.cpp	live	asm	other	2
 file	src/game/field/field_4.cpp	live	low32	helper_def	2
-file	src/game/field/field_4.cpp	live	low32	object_ours	2
 file	src/game/field/field_4.cpp	live	narrow_call	image_local	3
-file	src/game/field/field_4.cpp	live	uintptr	-	7
-file	src/game/field/field_4.cpp	live	widen	img_place	1
-file	src/game/field/field_4.cpp	live	widen	param	6
 file	src/game/field/field_6.cpp	live	asm	other	5
 file	src/game/field/field_6.cpp	live	low32	helper_def	1
 file	src/game/field/field_6.cpp	live	low32	image_local	1
 file	src/game/field/field_6.cpp	live	naked	-	2
 file	src/game/field/field_6.cpp	live	narrow_call	image	3
-file	src/game/field/field_6.cpp	live	uintptr	-	6
+file	src/game/field/field_6.cpp	live	uintptr	-	1
 file	src/game/field/field_6.cpp	live	widen	code_place	7
-file	src/game/field/field_6.cpp	live	widen	img_place	1
-file	src/game/field/field_6.cpp	live	widen	param	4
 file	src/game/field/field_6.cpp	live	width_if	asm_pair	2
 file	src/game/field/field_7.cpp	live	fmt_place	word	1
 file	src/game/field/field_7.cpp	live	low32	image	1
 file	src/game/field/field_7.cpp	live	low32	image_local	2
-file	src/game/field/field_7.cpp	live	low32	object_ours	1
-file	src/game/field/field_7.cpp	live	uintptr	-	8
 file	src/game/field/field_7.cpp	live	widen	img_place	1
-file	src/game/field/field_7.cpp	live	widen	other	1
-file	src/game/field/field_7.cpp	live	widen	param	5
-file	src/game/field/field_7.cpp	live	widen	word_read	2
-file	src/game/field/field_ability.cpp	live	low32	object_ours	1
-file	src/game/field/field_ability.cpp	live	uintptr	-	1
-file	src/game/field/field_ability.cpp	live	widen	word_read	1
 file	src/game/field/field_ability_2.cpp	live	low32	helper_def	2
-file	src/game/field/field_ability_2.cpp	live	low32	object_ours	1
 file	src/game/field/field_ability_2.cpp	live	narrow_call	image	15
 file	src/game/field/field_ability_2.cpp	live	narrow_call	image_local	1
-file	src/game/field/field_ability_2.cpp	live	uintptr	-	2
-file	src/game/field/field_ability_2.cpp	live	widen	param	1
-file	src/game/field/field_ability_2.cpp	live	widen	word_read	1
 file	src/game/field/field_blocked.cpp	live	low32	helper_def	1
 file	src/game/field/field_blocked.cpp	live	narrow_call	image_local	1
-file	src/game/field/field_blocked.cpp	live	uintptr	-	2
-file	src/game/field/field_blocked.cpp	live	widen	param	2
 file	src/game/field/field_c3_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/field/field_c3_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/field/field_c3_fuzz.cpp	fuzz	narrow_call	image	11
@@ -11865,9 +11378,6 @@ file	src/game/field/field_c3_fuzz.cpp	fuzz	widen	param	3
 file	src/game/field/field_core.cpp	live	low32	helper_def	2
 file	src/game/field/field_core.cpp	live	narrow_call	image	2
 file	src/game/field/field_core.cpp	live	narrow_call	image_local	2
-file	src/game/field/field_core.cpp	live	uintptr	-	2
-file	src/game/field/field_core.cpp	live	widen	param	1
-file	src/game/field/field_core.cpp	live	widen	word_read	1
 file	src/game/field/field_e1_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/field/field_e1_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/field/field_e1_fuzz.cpp	fuzz	narrow_call	image_local	2
@@ -11896,21 +11406,13 @@ file	src/game/field/field_frame.cpp	live	low32	helper_def	1
 file	src/game/field/field_frame.cpp	live	narrow_call	image	14
 file	src/game/field/field_frame.cpp	live	narrow_call	image_local	8
 file	src/game/field/field_frame.cpp	live	narrow_call	object_ours	2
-file	src/game/field/field_frame.cpp	live	uintptr	-	2
-file	src/game/field/field_frame.cpp	live	widen	other	1
+file	src/game/field/field_frame.cpp	live	uintptr	-	1
 file	src/game/field/field_hidden_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/field/field_hidden_fuzz.cpp	fuzz	narrow_call	image_local	14
 file	src/game/field/field_hidden_fuzz.cpp	fuzz	narrow_call	object_ours	1
 file	src/game/field/field_hidden_fuzz.cpp	fuzz	uintptr	-	2
 file	src/game/field/field_hidden_fuzz.cpp	fuzz	widen	other	1
 file	src/game/field/field_input.cpp	live	fmt_place	word	1
-file	src/game/field/field_menu.cpp	live	uintptr	-	2
-file	src/game/field/field_menu.cpp	live	widen	param	1
-file	src/game/field/field_menu.cpp	live	widen	word_read	1
-file	src/game/field/field_menu_status.cpp	live	uintptr	-	1
-file	src/game/field/field_menu_status.cpp	live	widen	word_read	1
-file	src/game/field/field_misc.cpp	live	uintptr	-	1
-file	src/game/field/field_misc.cpp	live	widen	param	1
 file	src/game/field/field_misc_fuzz.cpp	fuzz	asm	cw	2
 file	src/game/field/field_misc_fuzz.cpp	fuzz	fmt_place	word	2
 file	src/game/field/field_misc_fuzz.cpp	fuzz	narrow	helper_def	1
@@ -11938,6 +11440,7 @@ file	src/game/field/field_objects.cpp	live	widen	other	1
 file	src/game/field/field_trigger_01.cpp	live	low32	image_local	2
 file	src/game/field/inventory_ops_fuzz.cpp	fuzz	asm	cw	2
 file	src/game/field/inventory_ops_fuzz.cpp	fuzz	uintptr	-	1
+file	src/game/field/kind2_object.cpp	live	low32	func_ours	1
 file	src/game/field/kind2_object.cpp	live	low32	helper_def	1
 file	src/game/field/kind2_object.cpp	live	narrow_call	image	7
 file	src/game/field/kind2_object.cpp	live	narrow_call	image_local	3
@@ -11951,25 +11454,15 @@ file	src/game/field/layering.cpp	live	narrow_call	image	2
 file	src/game/field/layering.cpp	live	narrow_call	image_local	16
 file	src/game/field/layering.cpp	live	narrow_call	object_ours	1
 file	src/game/field/layering.cpp	live	narrow_call	pool	9
-file	src/game/field/layering.cpp	live	uintptr	-	1
 file	src/game/field/layering.cpp	live	widen	img_place	4
-file	src/game/field/layering.cpp	live	widen	param	1
 file	src/game/field/leader_panel.cpp	live	low32	helper_def	3
 file	src/game/field/leader_panel.cpp	live	low32	image_local	1
-file	src/game/field/leader_panel.cpp	live	low32	object_ours	4
 file	src/game/field/leader_panel.cpp	live	narrow_call	image	3
 file	src/game/field/leader_panel.cpp	live	narrow_call	image_local	28
 file	src/game/field/leader_panel.cpp	live	narrow_call	object_ours	3
 file	src/game/field/leader_panel.cpp	live	narrow_call	pool	3
-file	src/game/field/leader_panel.cpp	live	uintptr	-	5
-file	src/game/field/leader_panel.cpp	live	widen	param	5
 file	src/game/field/map_cells.cpp	live	asm	cw	2
 file	src/game/field/map_cells.cpp	live	fmt_place	word	5
-file	src/game/field/map_cells.cpp	live	uintptr	-	1
-file	src/game/field/map_cells.cpp	live	widen	param	1
-file	src/game/field/map_field_objects.cpp	live	uintptr	-	2
-file	src/game/field/map_field_objects.cpp	live	widen	other	1
-file	src/game/field/map_field_objects.cpp	live	widen	param	1
 file	src/game/field/map_field_objects_fuzz.cpp	fuzz	asm	cw	2
 file	src/game/field/map_field_objects_fuzz.cpp	fuzz	asm	stack	1
 file	src/game/field/map_field_objects_fuzz.cpp	fuzz	fmt_place	pointer	1
@@ -12003,10 +11496,7 @@ file	src/game/field/map_scroll_fuzz.cpp	fuzz	uintptr	-	1
 file	src/game/field/map_view.cpp	live	fmt_place	word	3
 file	src/game/field/member.cpp	live	low32	helper_def	1
 file	src/game/field/member.cpp	live	narrow_call	image_local	1
-file	src/game/field/member.cpp	live	uintptr	-	4
 file	src/game/field/member.cpp	live	widen	img_place	2
-file	src/game/field/member.cpp	live	widen	other	1
-file	src/game/field/member.cpp	live	widen	param	3
 file	src/game/field/member_sprites_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/field/member_sprites_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/field/member_sprites_fuzz.cpp	fuzz	narrow_call	image	27
@@ -12017,9 +11507,6 @@ file	src/game/field/mode_11.cpp	live	asm	x87	4
 file	src/game/field/mode_11.cpp	live	low32	helper_def	2
 file	src/game/field/mode_11.cpp	live	narrow_call	image	1
 file	src/game/field/mode_11.cpp	live	narrow_call	image_local	1
-file	src/game/field/mode_11.cpp	live	uintptr	-	2
-file	src/game/field/mode_11.cpp	live	widen	other	1
-file	src/game/field/mode_11.cpp	live	widen	word_read	1
 file	src/game/field/move_cmds_fuzz.cpp	fuzz	asm	cw	2
 file	src/game/field/move_cmds_fuzz.cpp	fuzz	fmt_place	word	4
 file	src/game/field/move_cmds_fuzz.cpp	fuzz	narrow	helper_def	1
@@ -12037,30 +11524,18 @@ file	src/game/field/move_groups.cpp	live	widen	other	1
 file	src/game/field/move_script.cpp	live	low32	helper_def	2
 file	src/game/field/move_script.cpp	live	low32	image	1
 file	src/game/field/move_script.cpp	live	narrow_call	image_local	3
-file	src/game/field/move_script.cpp	live	uintptr	-	3
-file	src/game/field/move_script.cpp	live	widen	param	1
-file	src/game/field/move_script.cpp	live	widen	word_read	2
 file	src/game/field/move_script_ours.cpp	live	low32	helper_def	2
 file	src/game/field/move_script_ours.cpp	live	narrow_call	image_local	11
+file	src/game/field/object_kinds.cpp	live	low32	func_ours	1
 file	src/game/field/object_kinds.cpp	live	low32	helper_def	1
 file	src/game/field/object_kinds.cpp	live	narrow_call	image	3
 file	src/game/field/object_kinds.cpp	live	narrow_call	image_local	4
 file	src/game/field/object_kinds.cpp	live	narrow_call	object_ours	3
-file	src/game/field/object_kinds.cpp	live	uintptr	-	3
-file	src/game/field/object_kinds.cpp	live	widen	code_place	2
-file	src/game/field/object_kinds.cpp	live	widen	img_place	1
 file	src/game/field/party_action.cpp	live	asm	other	1
 file	src/game/field/party_action.cpp	live	low32	helper_def	2
 file	src/game/field/party_action.cpp	live	low32	image_local	3
 file	src/game/field/party_action.cpp	live	narrow_call	image	28
 file	src/game/field/party_action.cpp	live	narrow_call	image_local	1
-file	src/game/field/party_action.cpp	live	uintptr	-	8
-file	src/game/field/party_action.cpp	live	widen	img_place	1
-file	src/game/field/party_action.cpp	live	widen	other	1
-file	src/game/field/party_action.cpp	live	widen	param	2
-file	src/game/field/party_action.cpp	live	widen	word_read	4
-file	src/game/field/party_form.cpp	live	uintptr	-	1
-file	src/game/field/party_form.cpp	live	widen	other	1
 file	src/game/field/quake.cpp	live	low32	helper_def	1
 file	src/game/field/quake.cpp	live	narrow_call	image_local	2
 file	src/game/field/rest_0a_fuzz.cpp	fuzz	narrow	helper_def	1
@@ -12108,8 +11583,6 @@ file	src/game/field/rest_2f_fuzz.cpp	fuzz	narrow_call	image_local	3
 file	src/game/field/rest_2f_fuzz.cpp	fuzz	narrow_call	object_ours	1
 file	src/game/field/rest_2f_fuzz.cpp	fuzz	uintptr	-	4
 file	src/game/field/rest_2f_fuzz.cpp	fuzz	widen	param	3
-file	src/game/field/save.cpp	live	uintptr	-	1
-file	src/game/field/save.cpp	live	widen	param	1
 file	src/game/field/scena_se_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/field/scena_se_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/field/scena_se_fuzz.cpp	fuzz	narrow_call	image	2
@@ -12127,27 +11600,14 @@ file	src/game/field/scena_sx_fuzz.cpp	fuzz	narrow_call	object_ours	2
 file	src/game/field/scena_sx_fuzz.cpp	fuzz	uintptr	-	1
 file	src/game/field/sprite.cpp	live	fmt_place	word	2
 file	src/game/field/sprite.cpp	live	low32	image_local	7
-file	src/game/field/sprite.cpp	live	low32	object_ours	1
-file	src/game/field/sprite.cpp	live	uintptr	-	5
-file	src/game/field/sprite.cpp	live	widen	param	2
-file	src/game/field/sprite.cpp	live	widen	word_read	1
+file	src/game/field/sprite.cpp	live	uintptr	-	2
 file	src/game/field/sprite_2.cpp	live	low32	image_local	3
 file	src/game/field/sprite_2.cpp	live	low32	pool	3
-file	src/game/field/sprite_2.cpp	live	uintptr	-	8
-file	src/game/field/sprite_2.cpp	live	widen	other	3
-file	src/game/field/sprite_2.cpp	live	widen	param	5
 file	src/game/field/sprite_anim.cpp	live	low32	image_local	1
-file	src/game/field/sprite_anim.cpp	live	uintptr	-	1
-file	src/game/field/sprite_anim.cpp	live	widen	param	1
 file	src/game/field/sprite_draw.cpp	live	asm	cw	2
 file	src/game/field/sprite_draw.cpp	live	low32	image_local	1
-file	src/game/field/sprite_draw.cpp	live	low32	object_ours	1
 file	src/game/field/sprite_draw.cpp	live	low32	pool	1
-file	src/game/field/sprite_draw.cpp	live	uintptr	-	1
-file	src/game/field/sprite_draw.cpp	live	widen	param	1
 file	src/game/field/sprite_find.cpp	live	low32	image_local	1
-file	src/game/field/sprite_find.cpp	live	uintptr	-	1
-file	src/game/field/sprite_find.cpp	live	widen	param	1
 file	src/game/field/sprite_order.cpp	live	fmt_place	word	2
 file	src/game/field/sprite_order.cpp	live	uintptr	-	1
 file	src/game/field/sprite_order.cpp	live	widen	other	1
@@ -12168,8 +11628,6 @@ file	src/game/field/wide_staging.cpp	live	fmt_place	pointer	1
 file	src/game/field/wide_staging.cpp	live	fmt_place	word	2
 file	src/game/field/wide_staging.cpp	live	low32	helper_def	1
 file	src/game/field/wide_staging.cpp	live	narrow_call	image_local	11
-file	src/game/field/wide_staging.cpp	live	uintptr	-	1
-file	src/game/field/wide_staging.cpp	live	widen	param	1
 file	src/game/field_misc_callees.h	live	low32	helper_def	1
 file	src/game/field_misc_callees.h	live	low32	pool	1
 file	src/game/field_misc_callees.h	live	narrow_call	image	18
@@ -13011,82 +12469,27 @@ file	src/game/scenario/linked_object.cpp	live	low32	helper_def	1
 file	src/game/scenario/linked_object.cpp	live	low32	image	1
 file	src/game/scenario/linked_object.cpp	live	narrow_call	image	2
 file	src/game/scenario/linked_object.cpp	live	narrow_call	image_local	3
-file	src/game/scenario/linked_object.cpp	live	uintptr	-	1
-file	src/game/scenario/linked_object.cpp	live	widen	param	1
 file	src/game/scenario/rest_2a_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/scenario/rest_2a_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/scenario/rest_2a_fuzz.cpp	fuzz	narrow_call	image	6
 file	src/game/scenario/rest_2a_fuzz.cpp	fuzz	uintptr	-	1
 file	src/game/scenario/scena_00.cpp	live	uintptr	-	1
-file	src/game/scenario/scena_01_2.cpp	live	uintptr	-	4
-file	src/game/scenario/scena_01_2.cpp	live	widen	word_read	4
-file	src/game/scenario/scena_02_2.cpp	live	uintptr	-	3
-file	src/game/scenario/scena_02_2.cpp	live	widen	other	3
 file	src/game/scenario/scena_03.cpp	live	low32	helper_def	1
 file	src/game/scenario/scena_03.cpp	live	narrow_call	image_local	2
-file	src/game/scenario/scena_03.cpp	live	uintptr	-	4
-file	src/game/scenario/scena_03.cpp	live	widen	other	4
-file	src/game/scenario/scena_04_2.cpp	live	uintptr	-	4
-file	src/game/scenario/scena_04_2.cpp	live	widen	other	4
-file	src/game/scenario/scena_05_2.cpp	live	uintptr	-	8
-file	src/game/scenario/scena_05_2.cpp	live	widen	img_place	2
-file	src/game/scenario/scena_05_2.cpp	live	widen	other	4
-file	src/game/scenario/scena_05_2.cpp	live	widen	param	3
-file	src/game/scenario/scena_06_3.cpp	live	uintptr	-	8
+file	src/game/scenario/scena_05_2.cpp	live	widen	img_place	1
 file	src/game/scenario/scena_06_3.cpp	live	widen	img_place	1
-file	src/game/scenario/scena_06_3.cpp	live	widen	other	4
-file	src/game/scenario/scena_06_3.cpp	live	widen	param	4
-file	src/game/scenario/scena_07_2.cpp	live	low32	object_ours	1
-file	src/game/scenario/scena_07_2.cpp	live	uintptr	-	4
-file	src/game/scenario/scena_07_2.cpp	live	widen	other	4
 file	src/game/scenario/scena_08_2.cpp	live	low32	image_local	1
-file	src/game/scenario/scena_08_2.cpp	live	uintptr	-	3
-file	src/game/scenario/scena_08_2.cpp	live	widen	other	3
 file	src/game/scenario/scena_09.cpp	live	asm	stack	2
 file	src/game/scenario/scena_09.cpp	live	naked	-	1
 file	src/game/scenario/scena_09.cpp	live	width_if	asm_pair	1
-file	src/game/scenario/scena_09_2.cpp	live	uintptr	-	7
 file	src/game/scenario/scena_09_2.cpp	live	widen	img_place	1
-file	src/game/scenario/scena_09_2.cpp	live	widen	other	4
-file	src/game/scenario/scena_09_2.cpp	live	widen	param	3
-file	src/game/scenario/scena_10_3.cpp	live	uintptr	-	6
 file	src/game/scenario/scena_10_3.cpp	live	widen	img_place	1
-file	src/game/scenario/scena_10_3.cpp	live	widen	other	3
-file	src/game/scenario/scena_10_3.cpp	live	widen	param	3
-file	src/game/scenario/scena_11.cpp	live	uintptr	-	1
-file	src/game/scenario/scena_11.cpp	live	widen	word_read	1
 file	src/game/scenario/scena_12_2.cpp	live	low32	image_local	2
-file	src/game/scenario/scena_12_2.cpp	live	uintptr	-	7
 file	src/game/scenario/scena_12_2.cpp	live	widen	img_place	1
-file	src/game/scenario/scena_12_2.cpp	live	widen	other	4
-file	src/game/scenario/scena_12_2.cpp	live	widen	param	3
-file	src/game/scenario/scena_13_2.cpp	live	uintptr	-	10
-file	src/game/scenario/scena_13_2.cpp	live	widen	img_place	1
-file	src/game/scenario/scena_13_2.cpp	live	widen	other	3
-file	src/game/scenario/scena_13_2.cpp	live	widen	param	6
-file	src/game/scenario/scena_14_2.cpp	live	uintptr	-	9
-file	src/game/scenario/scena_14_2.cpp	live	widen	img_place	1
-file	src/game/scenario/scena_14_2.cpp	live	widen	other	3
-file	src/game/scenario/scena_14_2.cpp	live	widen	param	5
 file	src/game/scenario/scena_15.cpp	live	asm	stack	2
 file	src/game/scenario/scena_15.cpp	live	naked	-	1
 file	src/game/scenario/scena_15.cpp	live	width_if	asm_pair	1
 file	src/game/scenario/scena_15_2.cpp	live	low32	image_local	1
-file	src/game/scenario/scena_15_2.cpp	live	uintptr	-	3
-file	src/game/scenario/scena_15_2.cpp	live	widen	code_place	1
-file	src/game/scenario/scena_15_2.cpp	live	widen	other	2
-file	src/game/scenario/scena_16_2.cpp	live	uintptr	-	3
-file	src/game/scenario/scena_16_2.cpp	live	widen	other	1
-file	src/game/scenario/scena_16_2.cpp	live	widen	param	1
-file	src/game/scenario/scena_16_2.cpp	live	widen	word_read	1
-file	src/game/scenario/scena_17.cpp	live	uintptr	-	6
-file	src/game/scenario/scena_17.cpp	live	widen	code_place	3
-file	src/game/scenario/scena_17.cpp	live	widen	other	2
-file	src/game/scenario/scena_17.cpp	live	widen	param	1
-file	src/game/scenario/scena_18.cpp	live	uintptr	-	2
-file	src/game/scenario/scena_18.cpp	live	widen	other	2
-file	src/game/scenario/scena_19.cpp	live	uintptr	-	2
-file	src/game/scenario/scena_19.cpp	live	widen	other	2
 file	src/game/scenario/scena_calls_fuzz.cpp	fuzz	asm	stack	2
 file	src/game/scenario/scena_calls_fuzz.cpp	fuzz	asm_symbol	underscore	4
 file	src/game/scenario/scena_calls_fuzz.cpp	fuzz	naked	-	2
@@ -13126,9 +12529,7 @@ file	src/game/scenario/scena_sc13_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/scenario/scena_sc13_fuzz.cpp	fuzz	narrow_call	image_local	2
 file	src/game/scenario/scena_sc13_fuzz.cpp	fuzz	uintptr	-	4
 file	src/game/scenario/scena_sc13_fuzz.cpp	fuzz	widen	param	1
-file	src/game/scenario/scena_sc15.cpp	live	low32	object_ours	2
-file	src/game/scenario/scena_sc15.cpp	live	uintptr	-	2
-file	src/game/scenario/scena_sc15.cpp	live	widen	other	2
+file	src/game/scenario/scena_sc15.cpp	live	low32	object_ours	1
 file	src/game/scenario/scena_sc15_fuzz.cpp	fuzz	asm	stack	3
 file	src/game/scenario/scena_sc15_fuzz.cpp	fuzz	asm_symbol	underscore	3
 file	src/game/scenario/scena_sc15_fuzz.cpp	fuzz	fmt_place	pointer	1
@@ -13170,8 +12571,6 @@ file	src/game/scenario/scena_sc7_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/scenario/scena_sc7_fuzz.cpp	fuzz	narrow_call	image_local	9
 file	src/game/scenario/scena_sc7_fuzz.cpp	fuzz	narrow_call	object_ours	2
 file	src/game/scenario/scena_sc7_fuzz.cpp	fuzz	uintptr	-	1
-file	src/game/scenario/scena_sc9a.cpp	live	uintptr	-	2
-file	src/game/scenario/scena_sc9a.cpp	live	widen	param	2
 file	src/game/scenario/scena_sc9a_fuzz.cpp	fuzz	asm	stack	1
 file	src/game/scenario/scena_sc9a_fuzz.cpp	fuzz	asm_symbol	underscore	1
 file	src/game/scenario/scena_sc9a_fuzz.cpp	fuzz	fmt_place	pointer	1
@@ -13183,8 +12582,6 @@ file	src/game/scenario/scena_sc9a_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/scenario/scena_sc9a_fuzz.cpp	fuzz	narrow_call	image_local	2
 file	src/game/scenario/scena_sc9a_fuzz.cpp	fuzz	uintptr	-	4
 file	src/game/scenario/scena_sc9a_fuzz.cpp	fuzz	widen	param	1
-file	src/game/scenario/scena_sc9b.cpp	live	uintptr	-	2
-file	src/game/scenario/scena_sc9b.cpp	live	widen	param	2
 file	src/game/scenario/scena_sc9b_fuzz.cpp	fuzz	asm	stack	1
 file	src/game/scenario/scena_sc9b_fuzz.cpp	fuzz	asm_symbol	underscore	1
 file	src/game/scenario/scena_sc9b_fuzz.cpp	fuzz	fmt_place	pointer	1
@@ -13608,8 +13005,8 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	10350
-#count sites_live	6865
+#count sites	9910
+#count sites_live	6425
 #count sites_fuzz	3485
 #count fuzz_files	250
 #count narrow	354
@@ -13676,26 +13073,26 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count narrow_call_windows	11
 #count narrow_call_windows_live	5
 #count narrow_call_windows_live_files	2
-#count widen	818
-#count widen_live	507
-#count widen_live_files	141
+#count widen	605
+#count widen_live	294
+#count widen_live_files	92
 #count widen_fuzz	311
 #count widen_fuzz_files	147
-#count widen_code_place	46
-#count widen_code_place_live	46
-#count widen_code_place_live_files	20
-#count widen_img_place	77
-#count widen_img_place_live	72
-#count widen_img_place_live_files	41
-#count widen_other	131
-#count widen_other_live	117
-#count widen_other_live_files	58
-#count widen_param	521
-#count widen_param_live	238
-#count widen_param_live_files	95
-#count widen_word_read	43
-#count widen_word_read_live	34
-#count widen_word_read_live_files	23
+#count widen_code_place	35
+#count widen_code_place_live	35
+#count widen_code_place_live_files	14
+#count widen_img_place	67
+#count widen_img_place_live	62
+#count widen_img_place_live_files	32
+#count widen_other	63
+#count widen_other_live	49
+#count widen_other_live_files	29
+#count widen_param	418
+#count widen_param_live	135
+#count widen_param_live_files	53
+#count widen_word_read	22
+#count widen_word_read_live	13
+#count widen_word_read_live_files	10
 #count long	2346
 #count long_live	2345
 #count long_live_files	56
@@ -13784,14 +13181,14 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count sizeof_ptr_-	19
 #count sizeof_ptr_-_live	19
 #count sizeof_ptr_-_live_files	10
-#count uintptr	1423
-#count uintptr_live	757
-#count uintptr_live_files	177
+#count uintptr	1210
+#count uintptr_live	544
+#count uintptr_live_files	121
 #count uintptr_fuzz	666
 #count uintptr_fuzz_files	249
-#count uintptr_-	1423
-#count uintptr_-_live	757
-#count uintptr_-_live_files	177
+#count uintptr_-	1210
+#count uintptr_-_live	544
+#count uintptr_-_live_files	121
 #count fmt_place	609
 #count fmt_place_live	539
 #count fmt_place_live_files	79
@@ -13846,17 +13243,17 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_member_windows_object	10
 #count ptr_member_windows_object_live	10
 #count ptr_member_windows_object_live_files	1
-#count low32	703
-#count low32_live	695
-#count low32_live_files	457
+#count low32	689
+#count low32_live	681
+#count low32_live_files	454
 #count low32_fuzz	8
 #count low32_fuzz_files	1
 #count low32_crt	1
 #count low32_crt_live	1
 #count low32_crt_live_files	1
-#count low32_func_ours	44
-#count low32_func_ours_live	36
-#count low32_func_ours_live_files	27
+#count low32_func_ours	46
+#count low32_func_ours_live	38
+#count low32_func_ours_live_files	29
 #count low32_helper_def	382
 #count low32_helper_def_live	382
 #count low32_helper_def_live_files	338
@@ -13866,9 +13263,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count low32_image_local	142
 #count low32_image_local_live	142
 #count low32_image_local_live_files	90
-#count low32_object_ours	54
-#count low32_object_ours_live	54
-#count low32_object_ours_live_files	35
+#count low32_object_ours	38
+#count low32_object_ours_live	38
+#count low32_object_ours_live_files	25
 #count low32_pool	21
 #count low32_pool_live	21
 #count low32_pool_live_files	14
@@ -13927,7 +13324,7 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count width_if_logic_live	33
 #count width_if_logic_live_files	15
 #count asm_live_x87_only_files	42
-#count widen_live_fnptr	161
+#count widen_live_fnptr	46
 #count long_src	557
 #count long_src_game	51
 #count long_src_game_ul	1

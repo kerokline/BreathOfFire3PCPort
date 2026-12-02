@@ -390,6 +390,60 @@ before (`platform-probes.md` 6.1). **Not run:** the ten state-hash routes on
 the Windows exe hosts (D-routes) and on the narrow Linux ELF, owed after
 wave 3 (section 5).
 
+#### Before wave 3: the template-helper rule and the marker's name (2026-12-02)
+
+- **W3-census** (`c43280d3`): a widening whose target is a template parameter
+  takes its side from the helper's callers in the file (and the files that
+  include a header): all function types `code`, all data `word`, both kinds
+  `template_mixed` (the unit decides), none `uncalled` (`code` for a helper
+  named `Fn` / `Raw` / `*Fn`, else `word`). On the pre-rewrite tree
+  `9d290115` the 23 template-helper rows waves 1 and 2 rewrote to `CodeFn` all
+  come out `code` and `shisu.cpp:123` stays `word`. In wave 3's directories
+  13 rows move to `code`; `item_trade.cpp:219` and `menu_list.cpp:520` are
+  `template_mixed`.
+- **`BOF3_NOT_ADDRESS` is `BOF3_VALUE_IN_POINTER`** (`501f8547`), the census
+  side `value_in_pointer` (the owner, 2026-12-02: the name says what each site
+  is; design 9.3). The five GTE rows WD5 left are wrapped: thirteen sites in
+  all. The macro is its argument, so no code changes.
+- At `501f8547`: the whole narrow tree builds and the self-test exits 0; the
+  based compile fails in 9 objects, all in wave 3's files.
+
+#### WD6 and WD7, as run (2026-12-02, the laptop, two agents in parallel)
+
+- **WD6** (`src/game/field`, `31bc60b3`): 54 `Wide`, 58 `CodeFn`, the 14
+  `PatchBytes` sites, 6 `OwnCode` (`draw_emit.cpp:220-223`,
+  `wide_rand.cpp:392-393`), 4 `BOF3_VALUE_IN_POINTER` (sentinel script ids and
+  random values in self-tests); 44 files. **The slot stores**
+  (`kind2_object.cpp:291`, `object_kinds.cpp:512`): under `#if
+  defined(BOF3X_BASED)`, `cell.v = OwnCode(f)`; the `#else` keeps today's
+  `cell = f` line verbatim (one spelling cannot serve all three builds: `.v`
+  is `T*` on 32-bit). 4 rows misclassed (`HandlerFieldEvent`,
+  `HandlerRest1e`, `area_harness::Hook`: function types the census called
+  `word`); the template rows were right. 64 objects narrow and based, 0
+  errors: **WD6's four based errors are gone.**
+- **WD7** (`src/game/scenario`, `0e2ba003`): 35 `Wide`, 62 `CodeFn`, 4
+  `CodeTarget` (`Task_Restart`'s `void*`: `scena_15_2.cpp:1095`,
+  `scena_17.cpp:725, 733, 1135`), the 2 `PatchBytes` sites; 23 files; no row
+  misclassed, no yield site moved. 47 objects narrow and based, 0 errors.
+  `scena_17.cpp:971`'s `Wide` reads a roll entry that in the language roll is
+  `Low32` of `g_roll_text`, a heap vector: right in the based build only once
+  WB3a moves it (its `move` verdict stands).
+- **The coordinator**, after both merged: `width_census`, `reloc_census`
+  (`abs_call` 1,417) and `reloc_bare` regenerated - `reloc_bare` keys a row by
+  its line's text too, so a rewritten hosted-only line
+  (`field_blocked.cpp:436, 437`, Capcom's code read at its VA on purpose)
+  reads as new until it is regenerated. **Later units also run
+  `reloc_bare.py --check`.** `--check` and `--check-based` ok: **294
+  widenings, 273 crossings read, 0 unread, 62 bare code-side left.**
+- **The other spellings, a unit of their own after wave 3.** Each WD unit
+  left the casts not spelled the macro's way: `reinterpret_cast<T>(Img(...))`
+  with no `uintptr_t` step (WD4 1, WD5 3, WD6 10, WD7 5; the census's 27
+  "other spellings") and `reinterpret_cast<Fn>(Code(k.v))` (`field_6.cpp`, 7).
+  They compile in the based build and compute the wrong place there. Through
+  `Wide` / `CodeFn` they gain a `static_cast<std::uintptr_t>` around a 32-bit
+  word, which should leave the i686 code as it is but is not today's tokens:
+  so one unit, gated by the desktop's `codegen_same.py` at once.
+
 ### Waves 1 to 3: the widenings and the switches, by directory (ten units and WB2)
 
 Each WD unit rewrites, in its own files only: the `side = image` and

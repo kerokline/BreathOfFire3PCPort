@@ -28,13 +28,15 @@ src/game/effect/frame_callees.cpp	120	narrow_call	reinterpret_cast<Raw>(&StubKin
 src/game/effect/frame_callees.cpp	123	narrow_call	reinterpret_cast<Raw>(&StubState<S>)	a stand-in of the shadow harness - shadow only	((table[S] = Address(reinterpret_cast<Raw>(&StubState<S>))), ...);
 src/game/field/area_map.cpp	3299	low32	__builtin_return_address(0)	a return address kept as a word (a log, a resume point)	Low32(__builtin_return_address(0)));
 src/game/field/area_map.cpp	3304	low32	__builtin_return_address(0)	a return address kept as a word (a log, a resume point)	Low32(__builtin_return_address(0)));
-src/game/field/draw_emit.cpp	220	low32	&OpenStandIn0	-	Low32(&OpenStandIn0),
-src/game/field/draw_emit.cpp	221	low32	&OpenStandIn1	-	Low32(&OpenStandIn1),
-src/game/field/draw_emit.cpp	222	low32	&OpenStandIn2	-	Low32(&OpenStandIn2),
-src/game/field/draw_emit.cpp	223	low32	&OpenStandIn3	-	Low32(&OpenStandIn3)};
+src/game/field/draw_emit.cpp	220	low32	&OpenStandIn0	-	OwnCode(&OpenStandIn0),
+src/game/field/draw_emit.cpp	221	low32	&OpenStandIn1	-	OwnCode(&OpenStandIn1),
+src/game/field/draw_emit.cpp	222	low32	&OpenStandIn2	-	OwnCode(&OpenStandIn2),
+src/game/field/draw_emit.cpp	223	low32	&OpenStandIn3	-	OwnCode(&OpenStandIn3)};
 src/game/field/event_cond.cpp	453	low32	entry	misread: an image record (the sprite entry), not a function - image	rv::Store<std::uint32_t>(rv::Current<records::SpriteHead>()->frames, Low32(entry));
-src/game/field/wide_rand.cpp	392	low32	&OtherStandIn	-	MapCell_Handlers[i] = Low32(&OtherStandIn);
-src/game/field/wide_rand.cpp	393	low32	&RisingStandIn	-	MapCell_Handlers[kRising] = Low32(&RisingStandIn);
+src/game/field/kind2_object.cpp	294	low32	kEntries[i]	-	for (unsigned i = 0; i < 7; ++i) kTable[i].v = OwnCode(kEntries[i]);
+src/game/field/object_kinds.cpp	515	low32	eight[i % 8]	-	for (unsigned i = 0; i < 256; ++i) g_pace_stubs[i].v = OwnCode(eight[i % 8]);
+src/game/field/wide_rand.cpp	392	low32	&OtherStandIn	-	MapCell_Handlers[i] = OwnCode(&OtherStandIn);
+src/game/field/wide_rand.cpp	393	low32	&RisingStandIn	-	MapCell_Handlers[kRising] = OwnCode(&RisingStandIn);
 src/game/magic_harness.cpp	49	narrow_call	reinterpret_cast<const void*>(f)	a stand-in of the shadow harness - shadow only	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
 src/game/magic_harness.cpp	460	narrow_call	StubFor(had, c.name)	a stand-in of the shadow harness - shadow only	const std::uint32_t to = Key(StubFor(had, c.name));
 src/game/magic_harness.cpp	626	narrow_call	StubFor(kept[t][i], group.shadow)	a stand-in of the shadow harness - shadow only	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
