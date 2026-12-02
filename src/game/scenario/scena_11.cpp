@@ -60,8 +60,8 @@ unsigned char& B(std::uint32_t address) { return At(address)[0]; }
 // A table of code pointers in the exe's data, read as the original reads it:
 // afresh, and indexed without a bound.
 VoidFn Entry(std::uint32_t table, int index) {
-    return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(
-        static_cast<std::uint32_t>(Long(At(table + 4u * static_cast<std::uint32_t>(index))))));
+    return CodeFn(VoidFn,
+        static_cast<std::uint32_t>(Long(At(table + 4u * static_cast<std::uint32_t>(index)))));
 }
 
 unsigned char* Flags() { return reinterpret_cast<unsigned char*>(Chapter_FlagRow); }

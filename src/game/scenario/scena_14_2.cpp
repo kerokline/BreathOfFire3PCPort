@@ -29,11 +29,11 @@ using scena_sc13::ScriptIdFn;
 
 using scena_sc13::VoidFn;
 
-unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char& B(std::uint32_t a) { return *Wide(unsigned char*, a); }
 
-std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
+std::uint16_t& W(std::uint32_t a) { return *Wide(std::uint16_t*, a); }
 
-std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
+std::uint32_t& D(std::uint32_t a) { return *Wide(std::uint32_t*, a); }
 
 unsigned Area() { return Game_AreaNumber; }
 
@@ -75,7 +75,7 @@ bool TimerRuns() {
 // originals load the dword before each push.
 unsigned char* Bits() { return reinterpret_cast<unsigned char*>(Chapter_FlagRow); }
 
-unsigned char* Story() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(Cond_Flags_addr) + 0xa0)); }
+unsigned char* Story() { return Wide(unsigned char*, ::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
 bool Flag(unsigned i) { return SH_CALL(Flags_Test)(Bits(), i) != 0; }   // test al, al
 
@@ -345,8 +345,8 @@ static void TrioFlags48() {
 static void Scroll() { SH_CALL(Scena14_ScrollView)(); }
 
 static void Talk(std::uint32_t who, std::uint32_t lines) {
-    SH_CALL(Scena14_TalkByMember)(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(who)),
-                                  reinterpret_cast<const std::uint16_t*>(static_cast<std::uintptr_t>(lines)));
+    SH_CALL(Scena14_TalkByMember)(Wide(const unsigned char*, who),
+                                  Wide(const std::uint16_t*, lines));
 }
 
 // Run 6's four repeated handlers (the jump table holds each at several steps):
@@ -460,7 +460,7 @@ static void AreaLine(unsigned who) {
 // state 0x8034E2: 0 ScenaShared_State0, 1 Scena14_EnterArea, 2 Scena14_Run.
 SC13_EXPORT void __cdecl Scena14_Frame(void) {
     const int state = static_cast<signed char>(MoveScript_PartyRecords[0x62]);
-    reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena14_States_addr), state, scena_sc13::at::kStateCount14, "Scena14_Frame")))();
+    CodeFn(VoidFn, Entry(::bof3::Img(Scena14_States_addr), state, scena_sc13::at::kStateCount14, "Scena14_Frame"))();
 }
 
 // original 0x5646B0: state 0 of chapters 5, 9, 10, 12, 14, 15, 18 and 19 (the
@@ -509,7 +509,7 @@ SC13_EXPORT unsigned char __cdecl Scena14_SpawnEffect(unsigned kind, unsigned x,
 // 0, 8 and 9 a bare ret (0x437CC0), 1..7 Run1..Run7.
 SC13_EXPORT void __cdecl Scena14_Run(void) {
     const int run = MoveScript_Var7;
-    reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena14_Runs_addr), run, scena_sc13::at::kRunCount14, "Scena14_Run")))();
+    CodeFn(VoidFn, Entry(::bof3::Img(Scena14_Runs_addr), run, scena_sc13::at::kRunCount14, "Scena14_Run"))();
 }
 
 // original 0x564F00: run 1, steps 0..7, 0x14, 0x19 (the byte table 0x56521C
@@ -1571,8 +1571,8 @@ SC13_EXPORT void __cdecl Scena14_Run7(void) {
 SC13_EXPORT void __cdecl Scena14_ObjectTrigger(unsigned char* object) {
     const std::uint32_t bits = Chapter_FlagRow;
     const unsigned index = object[0x86];
-    reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
-        Entry(::bof3::Img(Scena14_Objects_addr), static_cast<int>(index), scena_sc13::at::kObjectCount14, "Scena14_ObjectTrigger")))(object, bits);
+    CodeFn(ObjectEntry,
+        Entry(::bof3::Img(Scena14_Objects_addr), static_cast<int>(index), scena_sc13::at::kObjectCount14, "Scena14_ObjectTrigger"))(object, bits);
 }
 
 // original 0x5677D0 / 0x567810 / 0x567850 / 0x567890 / 0x5678D0: entries 0..4,

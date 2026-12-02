@@ -37,11 +37,11 @@ using scena_sc13::PlaceFn;
 
 using scena_sc13::VoidFn;
 
-unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char& B(std::uint32_t a) { return *Wide(unsigned char*, a); }
 
-std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
+std::uint16_t& W(std::uint32_t a) { return *Wide(std::uint16_t*, a); }
 
-std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
+std::uint32_t& D(std::uint32_t a) { return *Wide(std::uint32_t*, a); }
 
 std::int32_t S16(std::uint32_t a) { return static_cast<std::int16_t>(W(a)); }
 
@@ -87,7 +87,7 @@ void AddElevOffset(std::uint16_t v) { MapView_ElevationOffset = static_cast<std:
 // originals load the dword before each push.
 unsigned char* Bits() { return reinterpret_cast<unsigned char*>(Chapter_FlagRow); }
 
-unsigned char* Story() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(Cond_Flags_addr) + 0xa0)); }
+unsigned char* Story() { return Wide(unsigned char*, ::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
 bool Flag(unsigned i) { return SH_CALL(Flags_Test)(Bits(), i) != 0; }   // test al, al
 
@@ -316,9 +316,9 @@ static void SpawnPair(std::uint32_t first, std::uint32_t second) {
     }
     scena_sc13::at::kSlotWord.w_00 = a;
     Sprite(b)[0] = 1;
-    SH_CALL(EventOp_6x)(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(first)));
+    SH_CALL(EventOp_6x)(Wide(const unsigned char*, first));
     scena_sc13::at::kSlotWord.w_00 = b;
-    SH_CALL(EventOp_6x)(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(second)));
+    SH_CALL(EventOp_6x)(Wide(const unsigned char*, second));
 }
 
 // original 0x563390: two sound voices' levels from the dial angle a (16-bit):
@@ -357,7 +357,7 @@ static bool In(std::uint32_t v, unsigned lo, unsigned n) { return static_cast<st
 // Scena13_Start, 1 Scena13_EnterArea, 2 Scena13_Run.
 SC13_EXPORT void __cdecl Scena13_Frame(void) {
     const int state = static_cast<signed char>(MoveScript_PartyRecords[0x62]);
-    reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena13_States_addr), state, scena_sc13::at::kStateCount13, "Scena13_Frame")))();
+    CodeFn(VoidFn, Entry(::bof3::Img(Scena13_States_addr), state, scena_sc13::at::kStateCount13, "Scena13_Frame"))();
 }
 
 // original 0x561DC0: state 0 - ScriptFlags_Set40, Draw_PassFlags 0x1F, the
@@ -382,7 +382,7 @@ SC13_EXPORT void __cdecl Scena13_EnterArea(void) {
 // MoveScript_Var7: 0 a bare ret (0x437CC0), 1..8 Run1..Run8.
 SC13_EXPORT void __cdecl Scena13_Run(void) {
     const int run = MoveScript_Var7;
-    reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena13_Runs_addr), run, scena_sc13::at::kRunCount13, "Scena13_Run")))();
+    CodeFn(VoidFn, Entry(::bof3::Img(Scena13_Runs_addr), run, scena_sc13::at::kRunCount13, "Scena13_Run"))();
 }
 
 // original 0x562290: run 1, steps 0..5.
@@ -1222,7 +1222,7 @@ SC13_EXPORT void __cdecl Scena13_Caption(unsigned index, unsigned seconds) {
         return;
     }
     const std::uint32_t text = ::bof3::Img(scena_sc13::at::kCaptionText) + 2 + W(::bof3::Img(scena_sc13::at::kCaptionText) + 2 * (index & 0xFFFF));
-    SH_CALL(Text_DrawAt)(0x50, 0x3C, 0, 0xFF, reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(text)));
+    SH_CALL(Text_DrawAt)(0x50, 0x3C, 0, 0xFF, Wide(const unsigned char*, text));
     const std::uint16_t now = scena_sc13::at::kSlotWord.w_00;
     if (now < 0x20) {
         SH_CALL(ClutStrip_FadeTo)(now & 0xFF);
@@ -1286,8 +1286,8 @@ SC13_EXPORT void __cdecl Scena13_Run8(void) {
 SC13_EXPORT void __cdecl Scena13_ObjectTrigger(unsigned char* object) {
     const std::uint32_t bits = Chapter_FlagRow;
     const unsigned index = object[0x86];
-    reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
-        Entry(::bof3::Img(Scena13_Objects_addr), static_cast<int>(index), scena_sc13::at::kObjectCount13, "Scena13_ObjectTrigger")))(object, bits);
+    CodeFn(ObjectEntry,
+        Entry(::bof3::Img(Scena13_Objects_addr), static_cast<int>(index), scena_sc13::at::kObjectCount13, "Scena13_ObjectTrigger"))(object, bits);
 }
 
 // original 0x564140: Scena13_Objects entry 0 - the object's word +0x8A + 1.

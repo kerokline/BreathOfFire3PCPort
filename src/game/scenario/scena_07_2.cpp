@@ -206,7 +206,7 @@ void ObjectReward(unsigned flag, unsigned step) {
 // original 0x54F080: slot 0 of Scena07_Hooks, Field_ModeDispatch's call - a
 // tail jump through Scena07_States 0x6611CC on the s8 0x8034E2, unchecked.
 extern "C" void __cdecl Scena07_Frame(void) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena07_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]))))();
+    CodeFn(Handler, Entry(::bof3::Img(Scena07_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62])))();
 }
 
 // original 0x54F090: state 0, the chapter's start - chapter 7's flag row
@@ -291,7 +291,7 @@ extern "C" void __cdecl Scena07_EnterArea(void) {
 // original 0x54F330: state 2, the run - a tail jump through Scena07_Runs
 // 0x6611D8 on MoveScript_Var7 (s8), unchecked.
 extern "C" void __cdecl Scena07_Run(void) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena07_Runs_addr), MoveScript_Var7)))();
+    CodeFn(Handler, Entry(::bof3::Img(Scena07_Runs_addr), MoveScript_Var7))();
 }
 
 // original 0x54F340: run 1, steps 0..3 (a jump table of 4 after it at
@@ -1174,7 +1174,7 @@ extern "C" void __cdecl Scena07_Scene8(void) {
 extern "C" void __cdecl Scena07_ObjectHook(unsigned char* object) {
     unsigned char* const bank = Bank();
     const unsigned index = object[0x86];
-    reinterpret_cast<ObjectHandler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena07_ObjectHandlers_addr), static_cast<int>(index))))(object, bank);
+    CodeFn(ObjectHandler, Entry(::bof3::Img(Scena07_ObjectHandlers_addr), static_cast<int>(index)))(object, bank);
 }
 
 // original 0x550B70: object handler 0 - flag 0xA (the row 0x929ED0 names, not
@@ -1326,7 +1326,7 @@ extern "C" unsigned char __cdecl Scena07_PartyHas89State2(void) {
 extern "C" unsigned char __cdecl Scena07_CellHook(int x, int z) {
     const unsigned char r = CellFind(::bof3::Img(Scena07_Cells_addr), 1, x, z);
     if (static_cast<signed char>(r) < 0) return 0xFF;
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena07_CellHandlers_addr), static_cast<signed char>(r))))();
+    CodeFn(Handler, Entry(::bof3::Img(Scena07_CellHandlers_addr), static_cast<signed char>(r)))();
     return 1;
 }
 
@@ -1368,7 +1368,7 @@ void Scena072_Inject() {
     {
         // DIV-0210: after the self-test, which compared Capcom's row.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("GiftChestRow", Low32(&scena_sc7::g_gift_chest_row), &was, &is, 1);
+        bof3::PatchBytes("GiftChestRow", &scena_sc7::g_gift_chest_row, &was, &is, 1);
         bof3::Log("DIV-0210    chapter 7 records the two gift chests in chapter 6's row (on unless the line above says OFF)");
     }
 }

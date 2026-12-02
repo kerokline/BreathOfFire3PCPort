@@ -46,8 +46,8 @@ namespace {
 
 namespace at = scena_sc9b::at;
 
-unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
+unsigned char& B(std::uint32_t a) { return *Wide(unsigned char*, a); }
+std::uint32_t& D(std::uint32_t a) { return *Wide(std::uint32_t*, a); }
 
 unsigned Area() { return Game_AreaNumber; }
 void SetCounterScenaSc9b(unsigned k, unsigned char v) { B(::bof3::Img(scena_sc9b::at::kCounters) + k) = v; }

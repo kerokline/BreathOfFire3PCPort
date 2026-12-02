@@ -229,7 +229,7 @@ extern "C" void __cdecl Area_ObjectHandler(unsigned short n) {
                         index, Area_ObjectFallbacks_count, static_cast<unsigned>(Addr(Area_ObjectFallbacks) + 4 * index));
         entry = static_cast<U>(Area_ObjectFallbacks[index]);
     }
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(entry))(n);
+    CodeFn(Handler, entry)(n);
 }
 
 // original 0x537580: the word at [0x7E0880] + (index & 0xFFFF) * 8 - an
