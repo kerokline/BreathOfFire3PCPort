@@ -31,8 +31,6 @@
 #ifndef _WIN32
 
 #include <SDL3/SDL.h>
-#include <sys/mman.h>
-#include <unistd.h>
 
 #include <cerrno>
 #include <cstdio>
@@ -70,6 +68,7 @@
 #include "hook/wav_dump.h"
 #include "hook/window_layout.h"
 #include "hook/write_watch.h"
+#include "os/addr_window.h"
 #include "os/os.h"
 #include "version.gen.h"
 
@@ -138,11 +137,8 @@ struct Reserved {
     int fence_errno = -1;          // row 2 (a moved base only)
     int stack_errno = -1;          // row 3
 #if defined(BOF3X_BASED)
-    int window_errno = -1;         // row 0: the window (an errno of the last hint refused)
-    std::uint64_t window_hint = 0; // the hint the window was reserved at
-    std::uint64_t fence_bytes = 0; // row 4: the low fence, bytes reserved no access
-    std::uint64_t fence_held = 0;  //   bytes of [64 KB, 4 GB) something held before the entry ran
-    int fence_error = 0;           //   a refusal other than "held" (the fence stopped there)
+    os::AddrWindow window;         // row 0: the window (os/addr_window.h)
+    os::Fenced low;                // row 4: the low fence [64 KB, 4 GB)
 #endif
 };
 Reserved g_reserved;
@@ -196,65 +192,6 @@ std::uint32_t BaseAsked(char** envp, bool* asked) {
 // fixed ranges are made before anything else can map there. Only system
 // calls and the variable's store: no allocation, no C++ library object.
 #if defined(BOF3X_BASED)
-// Row 0, the window (docs/based-image-design.md 2.1): 8 GB with no access at a
-// hint, trimmed to the 4 GB inside it that starts on a 4 GB boundary, the
-// hints high first - 32 TB, 256 GB, 4 GB, none - as the window probe
-// (tools/platform_probe/window_probe.cpp, docs/platform-probes.md 6), which
-// landed at the first on every system it ran on. The base is never 0: a 4 GB
-// boundary above a mapping's start. 0 and `*error` the last errno when every
-// hint is refused.
-std::uintptr_t ReserveWindow(int* error, std::uint64_t* hint_taken) {
-    constexpr std::uint64_t k4G = window_layout::kWindowBytes;
-    const std::uint64_t hints[] = {0x200000000000ull, 0x4000000000ull, k4G, 0};
-    for (const std::uint64_t hint : hints) {
-        void* const p = mmap(reinterpret_cast<void*>(hint), 2 * k4G, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
-        if (p == MAP_FAILED) {
-            *error = errno;
-            continue;
-        }
-        const std::uintptr_t lo = reinterpret_cast<std::uintptr_t>(p);
-        const std::uintptr_t base = (lo + k4G - 1) & ~(k4G - 1);
-        if (base > lo) munmap(p, base - lo);
-        if (lo + 2 * k4G > base + k4G) munmap(reinterpret_cast<void*>(base + k4G), lo + 2 * k4G - (base + k4G));
-        *error = 0;
-        *hint_taken = hint;
-        return base;
-    }
-    return 0;
-}
-
-// Row 4, the low fence (design 2.4): [lo, hi) reserved with no access around
-// whatever lies there already - the whole run when it is free, else its two
-// halves, down to a page; a page something holds is counted, not taken. A
-// refusal other than "held" stops the fence where it is (counted in `error`):
-// a kernel before 4.17 reads MAP_FIXED_NOREPLACE as a hint and maps elsewhere,
-// which is given back at once.
-void FenceLow(std::uintptr_t lo, std::uintptr_t hi, std::uintptr_t page, Reserved* r) {
-    if (hi <= lo || r->fence_error != 0) return;
-    void* const p = mmap(reinterpret_cast<void*>(lo), hi - lo, PROT_NONE,
-                         MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED_NOREPLACE, -1, 0);
-    if (p == reinterpret_cast<void*>(lo)) {
-        r->fence_bytes += hi - lo;
-        return;
-    }
-    if (p != MAP_FAILED) {
-        munmap(p, hi - lo);
-        r->fence_error = EOPNOTSUPP;
-        return;
-    }
-    if (errno != EEXIST) {
-        r->fence_error = errno;
-        return;
-    }
-    if (hi - lo <= page) {
-        r->fence_held += hi - lo;
-        return;
-    }
-    const std::uintptr_t mid = lo + (((hi - lo) / 2) & ~(page - 1));
-    FenceLow(lo, mid, page, r);
-    FenceLow(mid, hi, page, r);
-}
-
 // The based entry: the window first, then the image and the stack opened in
 // it at their words (hook/window_layout.h), then the low fence. Inside the
 // window nothing can collide - it was born no access and is ours whole - so
@@ -265,7 +202,8 @@ void PreInit(int, char**, char** envp) {
     r.base = BaseAsked(envp, &r.base_asked);
     SetImageBase(r.base);
     // Row 0: the window, and the two words the asm reads.
-    image::g_window = ReserveWindow(&r.window_errno, &r.window_hint);
+    r.window = os::ReserveAddrWindow();
+    image::g_window = r.window.base;
     if (image::g_window == 0) return;   // step 8 names it; until then the room of ours refuses with its own sentence
     image::g_imageAt = image::g_window + r.base - kImageBase;
     // Row 1: the image's span is the window's, closed already. Row 1a: the
@@ -285,8 +223,8 @@ void PreInit(int, char**, char** envp) {
         r.stack_errno = EEXIST;
     else
         r.stack_errno = os::MemCommit(At(kStackLo), kStackHi - kStackLo, os::Prot::ReadWrite) ? 0 : (errno ? errno : EINVAL);
-    // Row 4: the low fence, outside the window.
-    FenceLow(window_layout::kFenceLo, window_layout::kFenceHi, static_cast<std::uintptr_t>(getpagesize()), &r);
+    // Row 4: the low fence, outside the window (design 2.4).
+    os::FenceRange(window_layout::kFenceLo, window_layout::kFenceHi, &r.low);
 }
 #else
 void PreInit(int, char**, char** envp) {
@@ -406,7 +344,7 @@ void RefuseWindow() {
     if (image::g_window != 0) return;
     Fatal("start-up: the window, 4 GB on a 4 GB boundary, could not be reserved: 8 GB with no access was refused at "
           "each hint 32 TB, 256 GB, 4 GB and none (errno %d, %s; docs/based-image-design.md 2.1)",
-          r.window_errno, std::strerror(r.window_errno));
+          r.window.error, std::strerror(r.window.error));
 }
 #endif
 
@@ -431,19 +369,19 @@ void Fence() {
         "(the room of ours, the code tokens and the arena open as they are taken: docs/based-image-design.md 2.2, "
         "hook/window_layout.h)",
         static_cast<unsigned long long>(image::g_window), static_cast<unsigned long long>(Native(window_layout::kWindowBytes)),
-        static_cast<unsigned long long>(r.window_hint), (unsigned)Img(kGameVa), (unsigned)Img(kPoolVa + kPoolSize),
+        static_cast<unsigned long long>(r.window.hint), (unsigned)Img(kGameVa), (unsigned)Img(kPoolVa + kPoolSize),
         (unsigned)kStackLo, (unsigned)kStackHi, (unsigned)ImageBase(), (unsigned)Img(kStubVa + kStubSize));
-    if (r.fence_error != 0)
+    if (r.low.error != 0)
         Log("fence: the low fence [0x%llX, 4 GB) was NOT completed: %llu bytes reserved no access before the system "
             "refused (errno %d, %s); a word read as a native address there may not fault (docs/based-image-design.md "
             "2.4)",
-            static_cast<unsigned long long>(window_layout::kFenceLo), static_cast<unsigned long long>(r.fence_bytes),
-            r.fence_error, std::strerror(r.fence_error));
+            static_cast<unsigned long long>(window_layout::kFenceLo), static_cast<unsigned long long>(r.low.bytes),
+            r.low.error, std::strerror(r.low.error));
     else
         Log("fence: the low fence [0x%llX, 4 GB) reserved no access before any initialiser: 0x%llX bytes; 0x%llX bytes "
             "held already by what the loader mapped there, left as they were (docs/based-image-design.md 2.4)",
-            static_cast<unsigned long long>(window_layout::kFenceLo), static_cast<unsigned long long>(r.fence_bytes),
-            static_cast<unsigned long long>(r.fence_held));
+            static_cast<unsigned long long>(window_layout::kFenceLo), static_cast<unsigned long long>(r.low.bytes),
+            static_cast<unsigned long long>(r.low.held));
     if (ImageBase() != kImageBase)
         Log("window: the image at word 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X is closed with the "
             "window",
