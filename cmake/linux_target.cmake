@@ -98,6 +98,8 @@ target_compile_definitions(bof3x PRIVATE ${BOF3X_SDLGPU_DEFINE})
 # bof3x_compile below; a plain build leaves the ELF out.
 if(BOF3X_BASED)
   target_compile_definitions(bof3x PRIVATE BOF3X_BASED=1)
+  # The room of ours (docs/based-image-design.md 5.1): the based build's alone.
+  target_sources(bof3x PRIVATE src/common/window_room.cpp)
   set_target_properties(bof3x PROPERTIES EXCLUDE_FROM_ALL ON)
 endif()
 set_target_properties(bof3x PROPERTIES POSITION_INDEPENDENT_CODE OFF)

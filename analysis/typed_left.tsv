@@ -12720,7 +12720,7 @@ src/game/effect/effect_kind_3d.cpp	EffectKind40_ShardFind	global	SetULEffect2c	a
 src/game/effect/effect_kind_3d.cpp	EffectKind40_DrawDisc	global	SetULEffect2c	at::kDiscCentre	0	0x92c280	-	width	at::kDiscCentre 0x92c280 EffectKind30_Shards+0x300	b0
 src/game/effect/effect_kind_3d.cpp	EffectKind40_DrawDisc	global	SetULEffect2c	at::kDiscCentre	1	0x92c280	-	width	at::kDiscCentre 0x92c280 EffectKind30_Shards+0x300	b0
 src/game/effect/effect_kind_3d.cpp	EffectKind40_DrawDisc	global	SetULEffect2c	at::kDiscCentre	2	0x92c280	-	width	at::kDiscCentre 0x92c280 EffectKind30_Shards+0x300	b0
-src/game/effect/effect_kind_43.cpp	alignas	global	-	at::kPixels	0	0x92ec80	-	no-entry	at::kPixels 0x92ec80 - (DIV-0186's fallback to the original's room)	b0
+src/game/effect/effect_kind_43.cpp	BOF3_IN_WINDOW_ALIGNED	global	-	at::kPixels	0	0x92ec80	-	no-entry	at::kPixels 0x92ec80 - (DIV-0186's fallback to the original's room)	b0
 src/game/effect/effect_kind_43.cpp	EffectKind43_Wait	global	B	at::kCounter	0	0x903848	-	no-entry	at::kCounter 0x903848 -	b0
 src/game/effect/effect_kind_43.cpp	EffectKind6B_Capture	global	ULEffect2c	at::kSprite2	0	0x7defc8	-	width	at::kSprite2 0x7defc8 Sprite_Objects+0x148	b0
 src/game/effect/effect_kind_43.cpp	EffectKind6B_Store	global	At	EffectKind30_Shards_addr	0	0x92bf80	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (EffectKind30_Shards_addr - -)	c4-tc
@@ -14123,7 +14123,7 @@ src/game/effect/effect_kind_a0.cpp	S	record	UL	from + i	0	-	-	computed	UL(from +
 src/game/effect/effect_kind_a0.cpp	S	record	SetUL	to + i	0	-	-	computed	SetUL(to + -): the offset is not a constant	b1-effect
 src/game/effect/effect_kind_a0.cpp	P	global	-	at::kPixTable	0	0x655208	-	no-entry	at::kPixTable 0x655208 -	b0
 src/game/effect/effect_kind_a0.cpp	P	global	-	at::kPixTable	1	0x655208	-	no-entry	at::kPixTable 0x655208 -	b0
-src/game/effect/effect_kind_a0.cpp	alignas	global	-	at::kParticles	0	0x931980	-	no-entry	at::kParticles 0x931980 - (Particles(): the original's pool when DIV-0206's room is off)	b0
+src/game/effect/effect_kind_a0.cpp	BOF3_IN_WINDOW_ALIGNED	global	-	at::kParticles	0	0x931980	-	no-entry	at::kParticles 0x931980 - (Particles(): the original's pool when DIV-0206's room is off)	b0
 src/game/effect/effect_kind_a0.cpp	CaptureSprite	record	SetUL	e + i	0	-	base=Effect_Objects	computed	base=Effect_Objects (SetUL(e + i))	b1-rest
 src/game/effect/effect_kind_a0.cpp	CaptureSprite	record	UL	from + i	0	-	via=P	computed	via=P (UL(from + i))	b1-rest
 src/game/effect/effect_kind_a0.cpp	SplitPixels	record	Long	sprite + 0x34	0	-	via=P	no-struct	Long(sprite + 0x34): via=P, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
@@ -27150,7 +27150,7 @@ src/hook/snapshot.cpp	Same	record	At	top - kArenaBytes	1	-	via=Va	platform	outsi
 src/hook/snapshot.cpp	Same	record	At	top - kArenaBytes	2	-	via=Va	platform	outside src/game: platform or tooling code (the strict rule covers src/game)	c4-rule
 src/hook/snapshot.cpp	Same	record	At	at + kKept[i].bytes	0	-	via=Img	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (hook file, by width since the 64-bit round)	x64-b1
 src/hook/snapshot.cpp	Same	record	At	top - kArenaBytes	3	-	via=Va	platform	outside src/game: platform or tooling code (the strict rule covers src/game)	c4-rule
-src/hook/snapshot.cpp	SelfTestFormat2	record	At	top - kArenaBytes	0	-	via=Va	platform	outside src/game: platform or tooling code (the strict rule covers src/game)	c4-rule
+src/hook/snapshot.cpp	BOF3_IN_WINDOW	record	At	top - kArenaBytes	0	-	via=Va	platform	outside src/game: platform or tooling code (the strict rule covers src/game)	c4-rule
 src/hook/stackwatch_win32.cpp	StackWatch_Start	record	Word	g_teb + kTebStackBase	0	-	via=TebOf	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (hook file, by width since the 64-bit round)	x64-b1
 src/hook/stackwatch_win32.cpp	StackWatch_Start	record	Word	g_teb + kTebStackLimit	0	-	via=TebOf	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (hook file, by width since the 64-bit round)	x64-b1
 src/hook/stackwatch_win32.cpp	StackWatch_Start	record	Word	g_teb + kTebDeallocationStack	0	-	via=TebOf	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (hook file, by width since the 64-bit round)	x64-b1

@@ -317,7 +317,10 @@ template <class T, class W>
 // as its type, T[N]. `static` is written in front of the macro as in front of
 // the declaration; an alignment is not (the based form is a reference, which
 // takes none): BOF3_IN_WINDOW_ALIGNED(A, T, name, ...) gives the object
-// alignas(A).
+// alignas(A), with or without `static` in front. On the 32-bit and narrow
+// builds its alignas follows the name (`T name alignas(A)`, which appertains
+// to the object as a leading alignas does), since `static alignas(A) T name`
+// does not compile.
 //
 //   32-bit and narrow 64-bit: the declaration as written (T name = init;),
 //                  so the code is unchanged by construction.
@@ -330,11 +333,18 @@ template <class T, class W>
 // BOF3_IN_WINDOW_EXTERN(T, name) declares one in another file.
 #if defined(BOF3X_BASED)
 namespace window {
-// A block of the room of ours: `bytes` at `align`, inside the window, never
-// freed; ready before any initialiser (design 2.3 step 1). Defined by stage
-// B's objects unit (WB3a); until then nothing defines it, and the based
-// preset compiles and does not link.
+// The room of ours, as words of the window (design 2.2): 16 MB above the
+// 24-bit reach, committed as blocks are taken.
+inline constexpr std::uint32_t kRoomLo = 0x01000000;
+inline constexpr std::uint32_t kRoomHi = 0x02000000;
+// A block of the room of ours: `bytes` at `align` (a power of two), inside the
+// window, never freed; ready before any initialiser (design 2.3 step 1): a
+// bump allocator whose cursor is constant-initialised (common/window_room.cpp).
+// A room that cannot hold the block, or a commit the system refuses, is a
+// Fatal naming the block.
 void* RoomTake(std::size_t bytes, std::size_t align);
+// The bytes taken so far, from kRoomLo (for a message).
+std::size_t RoomUsed();
 // The object and its initialiser in one aggregate, so an array is
 // constructed in place as a scalar is (an array placement new is not).
 template <class T, std::size_t A = alignof(T)>
@@ -351,7 +361,7 @@ struct alignas(A) Box {
 #define BOF3_IN_WINDOW_EXTERN(T, name) extern std::type_identity_t<T>& name
 #else
 #define BOF3_IN_WINDOW(T, name, ...) std::type_identity_t<T> name __VA_OPT__(= __VA_ARGS__)
-#define BOF3_IN_WINDOW_ALIGNED(A, T, name, ...) alignas(A) std::type_identity_t<T> name __VA_OPT__(= __VA_ARGS__)
+#define BOF3_IN_WINDOW_ALIGNED(A, T, name, ...) std::type_identity_t<T> name alignas(A) __VA_OPT__(= __VA_ARGS__)
 #define BOF3_IN_WINDOW_EXTERN(T, name) extern std::type_identity_t<T> name
 #endif
 

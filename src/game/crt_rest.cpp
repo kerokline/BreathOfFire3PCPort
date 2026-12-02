@@ -372,7 +372,14 @@ bof3::os::LowArena* OpenArena() {
     char v[8] = {};
     const std::uint32_t n = bof3::os::GetEnv("BOF3X_ARENA", v, sizeof v);
     const bool exact = bof3::os::HeapHasExactSize();
+#if defined(BOF3X_BASED)
+    // The based build (docs/based-image-design.md 5.3): the arena on every
+    // system, for the C runtime's heap lies outside the window, where no word
+    // of the game can name a block.
+    bool on = true;
+#else
     bool on = !exact;   // the default: the arena where the C runtime cannot say a block's exact size
+#endif
     if (n != 0) {
         if (n == 1 && v[0] == '1')
             on = true;
@@ -381,6 +388,11 @@ bof3::os::LowArena* OpenArena() {
         else
             bof3::Fatal("BOF3X_ARENA=%s: the heap arena's switch is 1 (on) or 0 (off)", v);
     }
+#if defined(BOF3X_BASED)
+    if (!on)
+        bof3::Fatal("BOF3X_ARENA=0: in the based build the game's heap is the arena, inside the window, where a word "
+                    "of the game can name a block (docs/based-image-design.md 5.3); the arena cannot be off");
+#endif
     if (!on && !exact)
         bof3::Fatal("BOF3X_ARENA=0: this system's C runtime has no exact block size (the quicksave's SOUND "
                     "record needs one) and its heap may lie above 4 GB; the arena cannot be off here");

@@ -204,7 +204,9 @@ U PixRecord(const char* who) {
     return ::bof3::Img(at::kPixTable.v) + 8 * k;
 }
 
-alignas(4) unsigned char g_pixels[at::kPartRoom * at::kPartStride];
+// A word of the effect's record names it: the room of ours when based
+// (docs/based-image-design.md 5.2).
+BOF3_IN_WINDOW_ALIGNED(4, unsigned char[at::kPartRoom * at::kPartStride], g_pixels);
 
 U Particles() { return rest_3f::g_pixel_room ? Low32(g_pixels) : ::bof3::Img(at::kParticles.v); }
 

@@ -65,16 +65,18 @@ void* Alloc(U bytes) { return std::calloc(1, bytes); }
 // runtime maps large and late blocks above 4 GB (measured on Linux: a battle's
 // surface, PutObject's Low32 Fatal), so they come from the game's chokepoint,
 // whose blocks are R10's arena below 4 GB (docs/linux-round.md, "R10 as run");
-// Crt_free hands a block that is not the arena's to free().
+// Crt_free hands a block that is not the arena's to free(). The based build:
+// the arena on every system, inside the window (docs/based-image-design.md
+// 5.3), where the C runtime's heap does not lie.
 void* LowAlloc(U bytes) {
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(BOF3X_BASED)
     return std::calloc(1, bytes);
 #else
     return Crt_calloc(1, bytes);
 #endif
 }
 void LowFree(void* p) {
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(BOF3X_BASED)
     std::free(p);
 #else
     Crt_free(p);
@@ -133,10 +135,13 @@ void* g_material_vtable[kSlots];
 struct Object {
     void* const* vtable;
 };
-Object g_dd = {g_dd_vtable};
-Object g_device = {g_device_vtable};
-Object g_viewport = {g_viewport_vtable};
-Object g_material = {g_material_vtable};
+// The game holds each in a word (D3d_Device, ...), so in the based build each
+// lies in the room of ours (docs/based-image-design.md 5.2); its vtable stays
+// in our image, a native pointer the game never reads as a word.
+BOF3_IN_WINDOW(Object, g_dd, {g_dd_vtable});
+BOF3_IN_WINDOW(Object, g_device, {g_device_vtable});
+BOF3_IN_WINDOW(Object, g_viewport, {g_viewport_vtable});
+BOF3_IN_WINDOW(Object, g_material, {g_material_vtable});
 
 // The IDirect3DTexture2 pointer of a surface is the surface's second word.
 Surface* SurfaceOfTexture(void* texture) {
