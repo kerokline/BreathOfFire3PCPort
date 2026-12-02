@@ -8,6 +8,16 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
 
+**The wide-image round's stage B, waves 0 to 3, 2026-12-01..02 (branch `wide-image/stage-b`, PR #312).** Every
+crossing of the based image's window that stage A counted is written through one door: `Wide` for a game word to a data
+pointer, `CodeFn` / `CodeTarget` for a code word, `OwnCode` for a function of ours, `BOF3_VALUE_IN_POINTER` for a value
+a pointer only carries; on the 32-bit build each door is a macro of today's tokens. Bare widenings 1,093 to 34, bare
+code-side 536 to 0; the compile-only based preset `linux-x86_64-based` compiles every object (616 failed at wave 0). The
+narrow Linux ELF's ten routes are identical to the round's base on all 45,257 ticks; the desktop's i686 `codegen_same.py`
+for waves 0 to 2 is 0 differ of 1,134 objects. CI runs `width_census.py --check-based --no-bare-code`. Nothing a player
+sees changes; no ledger entry. **Open:** the Windows routes and wave 3's D-gate (the desktop); waves 4 and 5, then stage
+C, the first based run ([`wide-image-stage-b.md`](wide-image-stage-b.md)).
+
 **The wide-image round's stage A, run 2026-11-30 (branch `wide-image/round`, not merged; IDEAS I53, road (B), the
 based image).** On the owner's word. Nothing in `src/` changed. **The window probe passes on every system the `Probes`
 workflow runs** (run 46565946601): a 4 GB window, no access, reserved at `0x200000000000` and holding the image, the draw
@@ -19,7 +29,7 @@ design ([`based-image-census.md`](based-image-census.md)); the code words keep t
 ([`based-image-code-words.md`](based-image-code-words.md)); the window's layout and the twelve open items are decided
 or put to the owner ([`based-image-design.md`](based-image-design.md), PROPOSED). **The owner's three calls, 2026-12-01:** PIE accepted, items
 12a and 12b yes. The audit of the places a quicksave is not portable: 16 unnamed yields, none
-never portable, 0.12 % of frames measured ([`quicksave-portable-audit.md`](quicksave-portable-audit.md)). **Open:** stage B waits for stage A's merge.
+never portable, 0.12 % of frames measured ([`quicksave-portable-audit.md`](quicksave-portable-audit.md)). Stage A merged as PR #307; stage B is the paragraph above.
 
 **A second render backend, begun 2026-11-28 (branch `feat/renderer-sdl-gpu`, not merged; IDEAS I63).** The owner's
 word to start towards a renderer that does not hang on one system's API. `render_sdlgpu.cpp` runs the frame the game
