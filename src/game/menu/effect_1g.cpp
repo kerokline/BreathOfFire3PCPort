@@ -113,7 +113,7 @@ void Effect1G_Inject() {
     // compares the original's prompt; a Latin overlay only (DIV-0056).
     if (Lang_Latin()) {
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("TradeLeaveLayout", Low32(&g_trade_leave_layout),
+        bof3::PatchBytes("TradeLeaveLayout", &g_trade_leave_layout,
                          &was, &is, 1);
         bof3::Log("DIV-0027    Manillo's \"Will that be all?\": answers re-spaced, the hand two units left of each");
     }

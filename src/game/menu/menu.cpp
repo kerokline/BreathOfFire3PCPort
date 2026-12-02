@@ -145,7 +145,7 @@ template <typename T, typename F> T As(F f) { return reinterpret_cast<T>(reinter
 
 namespace {
 
-unsigned char* AtMapFieldObjects(map_field_objects::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtMapFieldObjects(map_field_objects::U address) { return Wide(unsigned char*, address); }
 
 map_field_objects::U Byte(map_field_objects::U address) { return AtMapFieldObjects(address)[0]; }
 
@@ -157,7 +157,7 @@ map_field_objects::U DwordMapFieldObjects(const unsigned char* p) {
 
 void SetFloatMapFieldObjects(unsigned char* p, float f) { std::memcpy(p, &f, sizeof f); }
 
-unsigned char* PacketNext() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(DwordMapFieldObjects(AtMapFieldObjects(map_field_objects::at::PacketNextAt())))); }
+unsigned char* PacketNext() { return Wide(unsigned char*, DwordMapFieldObjects(AtMapFieldObjects(map_field_objects::at::PacketNextAt()))); }
 
 }  // namespace
 
@@ -1533,7 +1533,7 @@ void MenuFromFieldO_Inject() {
     if (Lang_Latin()) {
         static const std::uint8_t was = 0, is = 1;
         bof3::PatchBytes("FormationNameCentre",
-                         Low32(&field_o::g_wheel_name_centre),
+                         &field_o::g_wheel_name_centre,
                          &was, &is, 1);
         bof3::Log("DIV-0084    formation names centred: %s", field_o::g_wheel_name_centre ? "on" : "off");
     }
@@ -1541,7 +1541,7 @@ void MenuFromFieldO_Inject() {
     // owner's call of 2026-10-31, docs/exe-gap-round.md 7).
     {
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("SaveSlotBlank", Low32(&field_o::g_empty_slot_blank),
+        bof3::PatchBytes("SaveSlotBlank", &field_o::g_empty_slot_blank,
                          &was, &is, 1);
         bof3::Log("SaveSlotBlank  an empty save slot draws %s", field_o::g_empty_slot_blank ? "no text" : "the port's text (0x669CCC)");
     }
@@ -1549,7 +1549,7 @@ void MenuFromFieldO_Inject() {
     // frame, and the bar's length held to its track.
     {
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("SaveSlotExpBar", Low32(&field_o::g_exp_bar_fixed),
+        bof3::PatchBytes("SaveSlotExpBar", &field_o::g_exp_bar_fixed,
                          &was, &is, 1);
         bof3::Log("DIV-0227    the save slot's EXP bar over its frame, the bar held to its track: %s", field_o::g_exp_bar_fixed ? "on" : "off");
     }

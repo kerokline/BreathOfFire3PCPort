@@ -120,7 +120,7 @@ constexpr std::uint8_t kSubNops[] = {0x90, 0x90};       // DIV-0196: no width ta
 
 // Hosted only (OperandRule): the n bytes of Capcom's code at va are `want`.
 bool CodeIs(std::uint32_t va, const std::uint8_t* want, std::size_t n) {
-    return std::memcmp(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(va)), want, n) == 0;
+    return std::memcmp(Wide(const void*, va), want, n) == 0;
 }
 bool AnchorBigAsRead() {
     const std::uint8_t b[] = {static_cast<std::uint8_t>(g_ops.anchor)};
@@ -266,8 +266,8 @@ void ConfigText_Apply(std::uint32_t tag, const std::uint8_t* payload, std::uint3
         if (std::strlen(s) + 1 > kRecordRoom)
             bof3::Fatal("config chunk: option %u is %u bytes, the record holds %u", (unsigned)i,
                         (unsigned)std::strlen(s) + 1, (unsigned)kRecordRoom);
-        auto* rec = reinterpret_cast<std::uint8_t*>(
-            static_cast<std::uintptr_t>(::bof3::Img(kRecordBase.v) + i * kRecordStride));
+        auto* rec = Wide(std::uint8_t*,
+            ::bof3::Img(kRecordBase.v) + i * kRecordStride);
         rec[0] = count;
         rec[1] = x;
         std::memset(rec + 2, 0, kRecordRoom);
@@ -283,8 +283,8 @@ void ConfigText_Apply(std::uint32_t tag, const std::uint8_t* payload, std::uint3
             bof3::Fatal("config chunk: controller name %u is %u bytes, room is %u", (unsigned)i,
                         (unsigned)std::strlen(s) + 1, (unsigned)kCtrlRoom);
         std::memcpy(g_ctrl[i], s, std::strlen(s) + 1);
-        auto* entry = reinterpret_cast<std::uint32_t*>(
-            static_cast<std::uintptr_t>(::bof3::Img(kCtrlPointers.v) + i * sizeof(std::uint32_t)));
+        auto* entry = Wide(std::uint32_t*,
+            ::bof3::Img(kCtrlPointers.v) + i * sizeof(std::uint32_t));
         if (*entry != ::bof3::Img(kCtrlExpected[i]))   // a pointer word: the place
             bof3::Fatal("config: controller pointer %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", (unsigned)i,
                         (unsigned)*entry, (unsigned)::bof3::Img(kCtrlExpected[i]), (unsigned)kCtrlExpected[i]);
@@ -314,7 +314,7 @@ const ConfigTextOperands& ConfigText_Operands() { return g_ops; }
 void ConfigText_ArmJapanese() {
     if (Lang_Latin() || !Lang_Japanese()) return;
     static const std::uint8_t was = 0, is = 1;
-    bof3::PatchBytes("ConfigJapaneseIcons", Low32(&config_text::g_ja_icons),
+    bof3::PatchBytes("ConfigJapaneseIcons", &config_text::g_ja_icons,
                      &was, &is, 1);
     bof3::Log("DIV-0051    the Config panel's button cell under ja-JP: the Japan disc's icons %s",
               config_text::g_ja_icons ? "on" : "OFF (BOF3X_ORIGINAL=ConfigJapaneseIcons)");
@@ -415,7 +415,7 @@ void ConfigText_Inject() {
         g_ops.anchor = anchor_is[0];
         g_ops.label_x4 = true;
         g_ops.option_x8 = true;
-        g_ops.big_draw = Low32(&ConfigText_DrawSelected);
+        g_ops.big_draw = OwnCode(&ConfigText_DrawSelected);
     }
 
     // --- the controller panel (DIV-0026) ------------------------------------
@@ -472,7 +472,7 @@ void ConfigText_Inject() {
         static const std::uint8_t frame_is[] = {0x6A, 0x0D, 0x32};   // the owner: a cell past the box, as at the left
         bof3::PatchBytes("ConfigController", 0x461A61, frame_was, frame_is, 3);
         if (ctrl_on) {
-            g_ops.name_draw = Low32(&ConfigText_DrawSelected);
+            g_ops.name_draw = OwnCode(&ConfigText_DrawSelected);
             g_ops.name_x4 = true;
             g_ops.name_edge = edge_is[2];
             g_ops.box_width = box_is[1];

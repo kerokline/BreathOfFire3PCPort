@@ -455,14 +455,14 @@ void Labels_Apply(std::uint32_t tag, const std::uint8_t* payload, std::uint32_t 
             bof3::OperandExpect(t->what, slot.named_at, &expect, sizeof expect);
         } else {
             std::uint32_t named;
-            std::memcpy(&named, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(::bof3::Img(slot.named_at))),
+            std::memcpy(&named, Wide(const void*, ::bof3::Img(slot.named_at)),
                         sizeof named);
             if (named != ::bof3::Img(expect) && named != ours)
                 bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
                             (unsigned)named, (unsigned)::bof3::Img(expect), (unsigned)expect);
         }
         if (len == 0) continue;   // the overlay's builder had no string that fits: as shipped
-        auto* dest = t->buffers ? t->buffers[i] : reinterpret_cast<char*>(static_cast<std::uintptr_t>(::bof3::Img(slot.va)));
+        auto* dest = t->buffers ? t->buffers[i] : Wide(char*, ::bof3::Img(slot.va));
         std::memset(dest, 0, t->buffers ? kBufferMax : room);
         std::memcpy(dest, s, len);
         ++written;
@@ -477,7 +477,7 @@ void Labels_Apply(std::uint32_t tag, const std::uint8_t* payload, std::uint32_t 
             for (std::uint32_t k = 0; k < table.count; ++k) {
                 const std::uint32_t i = table.first + k;
                 if (i >= count) continue;   // an older chunk's: not sent, so not re-aimed
-                auto* entry = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(table.at) + 4 * k));
+                auto* entry = Wide(std::uint32_t*, ::bof3::Img(table.at) + 4 * k);
                 const auto ours = Low32(t->buffers[i]);
                 if (*entry != ::bof3::Img(t->slots[i].va) && *entry != ours)
                     bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
@@ -521,7 +521,7 @@ const unsigned char* Labels_Slot(std::uint32_t tag, std::uint32_t i) {
         if (t.tag != tag) continue;
         if (i >= t.count) bof3::Fatal("Labels_Slot: %s has no slot %u", t.what, (unsigned)i);
         if (t.buffers && t.buffers[i][0]) return reinterpret_cast<const unsigned char*>(t.buffers[i]);
-        return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(t.slots[i].va)));
+        return Wide(const unsigned char*, ::bof3::Img(t.slots[i].va));
     }
     bof3::Fatal("Labels_Slot: no group %u", (unsigned)tag);
 }
@@ -532,7 +532,7 @@ unsigned Labels_MaxWidth(std::uint32_t tag) {
         if (t.tag != tag) continue;
         for (std::uint32_t i = 0; i < t.count; ++i) {
             const auto* text = t.buffers ? reinterpret_cast<const unsigned char*>(t.buffers[i])
-                                         : reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(t.slots[i].va)));
+                                         : Wide(const unsigned char*, ::bof3::Img(t.slots[i].va));
             if (!text[0]) continue;
             const unsigned w = TextAdvance_Width(text);
             if (w > widest) widest = w;

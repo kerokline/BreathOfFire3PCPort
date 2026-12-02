@@ -863,7 +863,7 @@ extern "C" unsigned short __cdecl Inventory_Count(unsigned category, unsigned it
         const unsigned char* const ids = IdList(cat);
         const std::uint32_t counts = Low32(CountList(cat));
         for (unsigned i = 0; i < 0x80; ++i)
-            if (ids[i] == id) return *reinterpret_cast<const volatile unsigned char*>(static_cast<std::uintptr_t>(counts + i));
+            if (ids[i] == id) return *Wide(const volatile unsigned char*, counts + i);
         return 0;
     }
     unsigned char n = 0;

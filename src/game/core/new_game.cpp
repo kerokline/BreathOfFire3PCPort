@@ -470,8 +470,8 @@ void Arm() {
     if (bof3::WantsShadow("new_game")) SelfTest();
     {
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("NewGameNameEntry", Low32(&g_name_on), &was, &is, 1);
-        bof3::PatchBytes("NewGameOptions", Low32(&g_options_on), &was, &is, 1);
+        bof3::PatchBytes("NewGameNameEntry", &g_name_on, &was, &is, 1);
+        bof3::PatchBytes("NewGameOptions", &g_options_on, &was, &is, 1);
     }
     bof3::Log("New Game: name entry %s (%s), options %s", g_name_on ? "on" : "off",
               name_grid::NameGrid_Available() ? "a grid is taken" : name_grid::NameGrid_Why(), g_options_on ? "on" : "off");

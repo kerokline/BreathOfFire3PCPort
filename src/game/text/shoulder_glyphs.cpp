@@ -146,8 +146,8 @@ Code GlyphCode(std::uint16_t button, bool latin, bool ja) {
             c.text[1] = static_cast<unsigned char>(g & 0xFF);
         } else {
             std::uint32_t at;
-            std::memcpy(&at, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(::bof3::Img(kStandIns.v) + 4u * k)), 4);
-            const unsigned char* const s = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(at));
+            std::memcpy(&at, Wide(const void*, ::bof3::Img(kStandIns.v) + 4u * k), 4);
+            const unsigned char* const s = Wide(const unsigned char*, at);
             if (s[0] == 0 || s[0] >= 0x80 || s[1] != 0)
                 bof3::Fatal("ShoulderGlyphs: 0x66A2FC[%d] is not a one-byte glyph string", k);
             c.text[0] = s[0];
@@ -329,7 +329,7 @@ void SelfTest() {
     // The geometry the plans assume, against the live rectangle table.
     unsigned rects = 0;
     for (const Label& l : kLabels) {
-        const unsigned char* r = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(0x663C8Cu) + 4u * l.id));
+        const unsigned char* r = Wide(const unsigned char*, ::bof3::Img(0x663C8Cu) + 4u * l.id);
         Check(r[2] == kPieceW && r[3] == (l.id == 0x16 ? 16 : 24), "a labelled piece's size", static_cast<int>(l.id), r[2], r[3]);
         ++rects;
     }
@@ -344,7 +344,7 @@ void SelfTest() {
     static const int kColour[6] = {2, 1, 6, 5, 0, 0};
     static const unsigned char kPlanted[6][2] = {{'b', 0}, {'c', 0}, {'d', 0}, {'e', 0}, {'f', 0}, {'g', 0}};
     static const unsigned char kEmpty[2] = {0, 0};
-    auto entry = [](int k) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Img(0x66A2FCu) + 4u * k)); };
+    auto entry = [](int k) { return Wide(void*, ::bof3::Img(0x66A2FCu) + 4u * k); };
     auto plant = [&](int k, const unsigned char* s) {
         const auto at = Low32(s);
         std::memcpy(entry(k), &at, 4);
@@ -428,7 +428,7 @@ void Arm() {
                   : "a PSP base: L / R, the Config panel's glyphs";
     }
     static const std::uint8_t was = 0, is = 1;
-    bof3::PatchBytes("ShoulderGlyphs", Low32(&g_on), &was, &is, 1);
+    bof3::PatchBytes("ShoulderGlyphs", &g_on, &was, &is, 1);
     bof3::Log("ShoulderGlyphs the item lists' L1 / R1 corner as sigma has it: %s (%s)",
               g_on ? "on" : "OFF (BOF3X_ORIGINAL=ShoulderGlyphs)", how.c_str());
 }

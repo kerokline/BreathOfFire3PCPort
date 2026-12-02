@@ -28,15 +28,15 @@ using move_script::Word;
 
 namespace {
 
-template <typename T> T As(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T As(std::uint32_t address) { return Wide(T, address); }
 
 // The record the layer is running, re-read from 0x905B84 at every point the
 // original re-reads it - after every call, and in most of these functions
 // after every store too (the port's compiler never kept it in a register
 // across one). Volatile so that ours cannot cache it either.
 unsigned char* Rec() {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(
-        *reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))));
+    return Wide(unsigned char*,
+        *Wide(volatile std::uint32_t*, ::bof3::Img(BattleWinStates_Current_addr)));
 }
 
 // rv::As<records::WindowRecord>(p) views a window record
@@ -102,7 +102,7 @@ unsigned char Area_ZoneTrack(const unsigned char* zone) {
 void AreaKeepStoppingNone_Arm() {
     static const std::uint8_t was = 0, is = 1;
     bof3::PatchBytes("AreaKeepStoppingNone",
-                     Low32(&g_keep_stopping_none), &was, &is, 1);
+                     &g_keep_stopping_none, &was, &is, 1);
     bof3::Log("DIV-0143    an area change that keeps the track while it is fading to a stop keeps none "
               "(on unless the line above says OFF)");
 }

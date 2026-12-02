@@ -75,7 +75,7 @@ namespace display_env {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 U Addr(const volatile void* p) { return Low32(p); }
 
@@ -100,7 +100,7 @@ void CopyDwords(U dst, U src, U n) {
 
 namespace {
 
-unsigned char* AtSaveMenu(save_menu::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtSaveMenu(save_menu::U address) { return Wide(unsigned char*, address); }
 
 save_menu::U AddrSaveMenu(const volatile void* p) { return Low32(p); }
 
@@ -187,7 +187,7 @@ std::uint32_t UScenaSx2(std::int32_t v) { return static_cast<std::uint32_t>(v); 
 
 std::uint32_t AddrScenaSx2(const void* p) { return Low32(p); }
 
-unsigned char* AtShopStates2(shop_states2::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtShopStates2(shop_states2::U address) { return Wide(unsigned char*, address); }
 
 shop_states2::U LongShopStates2(shop_states2::U address) {
     shop_states2::U v;
@@ -204,7 +204,7 @@ using Handler = void (__cdecl*)();
 Handler Entry(shop_states2::U table, shop_states2::U index, const char* who) {
     const shop_states2::U target = LongShopStates2(table + index * 4);
     if (target == 0) bof3::Fatal("%s: entry %u of the table 0x%X is null", who, static_cast<unsigned>(index), static_cast<unsigned>(table));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(target));
+    return CodeFn(Handler, target);
 }
 
 }  // namespace
@@ -213,7 +213,7 @@ namespace sound {
 
 namespace {
 
-unsigned char* At(std::uint32_t address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(std::uint32_t address) { return Wide(unsigned char*, address); }
 
 std::uint32_t Dword(std::uint32_t address) {
     std::uint32_t v;
@@ -269,7 +269,7 @@ namespace sound_rest {
 
 namespace {
 
-unsigned char* At(std::uint32_t address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(std::uint32_t address) { return Wide(unsigned char*, address); }
 
 std::uint32_t Address(const volatile void* p) { return Low32(p); }
 
@@ -310,7 +310,7 @@ template <class Fn>
 Fn Import(std::uint32_t slot) {
     std::uint32_t word;   // the import slot is a 32-bit word: Windows' function on i686, its thunk on x86-64 (design 4)
     std::memcpy(&word, At(slot), sizeof word);
-    return reinterpret_cast<Fn>(static_cast<std::uintptr_t>(word));
+    return CodeFn(Fn, word);
 }
 void* __stdcall ImportCreateEvent(void* security, int manual, int initial, const char* name) {
     return Import<void* (__stdcall*)(void*, int, int, const char*)>(::bof3::Img(Sound_ImportCreateEvent_addr))(security, manual, initial, name);
@@ -1278,7 +1278,7 @@ extern "C" void __cdecl TitleFlow_EnterGame(void) {
         save_menu::g.roll_growth(i);
         save_menu::g.recalc(AtSaveMenu(::bof3::Img(CharacterRecords_addr) + i * save_menu::at::kCharStride));
     }
-    save_menu::g.task_restart(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(save_menu::at::kGameTask.v))));
+    save_menu::g.task_restart(CodeTarget(::bof3::Code(save_menu::at::kGameTask.v)));
 }
 
 // 0x588880 (docs/title-menu.md section 2). With something to load, rows 0, 1,

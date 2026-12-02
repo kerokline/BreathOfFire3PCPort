@@ -82,14 +82,14 @@ void CharNames_Apply(std::uint32_t tag, const std::uint8_t* payload, std::uint32
         if (len == 0 || len + 1 > kNameRoom)
             bof3::Fatal("character name %u is %u bytes, the field holds %u", (unsigned)i, (unsigned)len + 1,
                         (unsigned)kNameRoom);
-        auto* field = reinterpret_cast<char*>(static_cast<std::uintptr_t>(::bof3::Img(kRecords.v) + i * kStride));
+        auto* field = Wide(char*, ::bof3::Img(kRecords.v) + i * kStride);
         std::memset(field, 0, kNameRoom);
         std::memcpy(field, s, len);
         if (i == kCount - 1) {
             if (len + 1 > kWhelpSlotRoom)
                 bof3::Fatal("the whelp's name is %u bytes, its reset slot holds %u", (unsigned)len + 1,
                             (unsigned)kWhelpSlotRoom);
-            auto* slot = reinterpret_cast<char*>(static_cast<std::uintptr_t>(::bof3::Img(kWhelpSlot.v)));
+            auto* slot = Wide(char*, ::bof3::Img(kWhelpSlot.v));
             std::memset(slot, 0, kWhelpSlotRoom);
             std::memcpy(slot, s, len);
         }
@@ -108,7 +108,7 @@ constexpr std::uint32_t kRoom = 8;
     if (size < 2 || size > kRoom || payload[size - 1] != 0 || std::strlen(reinterpret_cast<const char*>(payload)) != size - 1)
         bof3::Fatal("merchant name chunk: %u bytes is not one name of at most %u with its NUL", (unsigned)size,
                     (unsigned)kRoom);
-    auto* slot = reinterpret_cast<char*>(static_cast<std::uintptr_t>(::bof3::Img(kSlot.v)));
+    auto* slot = Wide(char*, ::bof3::Img(kSlot.v));
     std::memset(slot, 0, kRoom);
     std::memcpy(slot, payload, size - 1);
     bof3::Log("DIV-0020: the merchant's name");

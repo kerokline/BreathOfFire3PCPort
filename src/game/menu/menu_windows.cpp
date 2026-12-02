@@ -51,7 +51,7 @@ namespace menu_windows {
 using move_script::At;
 
 namespace {
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 }  // namespace
 
 }  // namespace menu_windows

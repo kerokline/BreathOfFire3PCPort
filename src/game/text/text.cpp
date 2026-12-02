@@ -50,7 +50,7 @@ using namespace msgbox;
 
 namespace {
 
-unsigned char* AtBattleMisc(battle_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtBattleMisc(battle_misc::U address) { return Wide(unsigned char*, address); }
 
 battle_misc::U Addr(const void* p) { return Low32(p); }
 

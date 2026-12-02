@@ -17,7 +17,7 @@ namespace task_sched {
 
 namespace {
 
-unsigned char* At(std::uint32_t address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(std::uint32_t address) { return Wide(unsigned char*, address); }
 
 void SetWord(unsigned char* at, unsigned v) {
     const auto w = static_cast<std::uint16_t>(v);

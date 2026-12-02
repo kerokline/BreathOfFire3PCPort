@@ -216,7 +216,12 @@ using move_script::Word;
 
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+// Called with a function type (a code word: CodeFn) and with a data pointer
+// (a place: Wide); both expand to the same cast on the 32-bit build.
+template <typename T> T Fn(std::uint32_t address) {
+    if constexpr (std::is_function_v<std::remove_pointer_t<T>>) return CodeFn(T, address);
+    else return Wide(T, address);
+}
 
 }  // namespace
 
@@ -247,7 +252,7 @@ using move_script::Word;
 namespace window_task {
 namespace {
 
-template <typename T> T As(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T As(std::uint32_t address) { return CodeFn(T, address); }
 
 }  // namespace
 
@@ -308,7 +313,7 @@ extern "C" void __cdecl ItemTrade_Dispatch(void) {
         bof3::Fatal("ItemTrade_Dispatch: the trade state 0x93985C is %u, past the %u entries of ItemTrade_States 0x66A470 - "
                     "the original jumps through the dword after (docs/game-last.md section 4)",
                     state, ItemTrade_States_count);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(ItemTrade_States[state]))();
+    CodeFn(Handler, ItemTrade_States[state])();
 }
 
 // original 0x593960 (ItemTrade_States[0]; PSX 0x800F5048): the open step (ItemTrade_OpenSteps
@@ -316,7 +321,7 @@ extern "C" void __cdecl ItemTrade_Dispatch(void) {
 // into what is not code), then the frame 0x469750(0x14, 0x12, 0x118, 0x13, 0),
 // the list 0x594410(0), 0x5947D0 and a tail jump to 0x5942C0.
 extern "C" void __cdecl ItemTrade_Open(void) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(CodeAtFieldE2(::bof3::Img(ItemTrade_OpenSteps_addr), Effect1g_TradeStep, "ItemTrade_Open")))();
+    CodeFn(Handler, CodeAtFieldE2(::bof3::Img(ItemTrade_OpenSteps_addr), Effect1g_TradeStep, "ItemTrade_Open"))();
     TradeBox();
     TradeList(0);
     SH_AT(void (__cdecl*)(), field_e2::at::kTradeCursor.v)();
@@ -347,7 +352,7 @@ extern "C" void __cdecl ItemTrade_OpenWait(void) {
 // 0x5942C0, 0x5947D0 and, with the pick's bits 6 and 7 clear, the hand at
 // (0x1A, 0x51 + 13 * the s8 pick).
 extern "C" void __cdecl ItemTrade_Run(void) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(CodeAtFieldE2(::bof3::Img(ItemTrade_RunSteps_addr), Effect1g_TradeStep, "ItemTrade_Run")))();
+    CodeFn(Handler, CodeAtFieldE2(::bof3::Img(ItemTrade_RunSteps_addr), Effect1g_TradeStep, "ItemTrade_Run"))();
     SH_AT(void (__cdecl*)(), field_e2::at::kTradeFrame.v)();
     SH_AT(void (__cdecl*)(), field_e2::at::kTradeCursor.v)();
     const unsigned char pick = static_cast<unsigned char>(Effect1g_TradePick);
@@ -564,7 +569,7 @@ extern "C" void __cdecl ItemTrade_FullMessage(void) {
 // ItemTrade_LeaveSteps 0x66A494 by the step byte 0x93985E, unbounded, as the
 // original (past the two entries ours aborts where the table runs into bytes).
 extern "C" void __cdecl ItemTrade_Leave(void) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(CodeAt(::bof3::Img(ItemTrade_LeaveSteps_addr), Effect1g_TradeStep, "ItemTrade_Leave")))();
+    CodeFn(Handler, CodeAt(::bof3::Img(ItemTrade_LeaveSteps_addr), Effect1g_TradeStep, "ItemTrade_Leave"))();
 }
 
 // original 0x594100 (ItemTrade_LeaveSteps[0], hidden in Sprite_ClutWord's
@@ -1249,7 +1254,7 @@ void ItemTradeFromFieldE2_Inject() {
     // compares the original's prompt; a Latin overlay only (DIV-0056).
     if (Lang_Latin()) {
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("TradeConfirmLayout", Low32(&g_trade_confirm_layout),
+        bof3::PatchBytes("TradeConfirmLayout", &g_trade_confirm_layout,
                          &was, &is, 1);
         bof3::Log("DIV-0027    Manillo's \"Is <item> OK?\": answers re-spaced, the hand two units left of each");
     }
