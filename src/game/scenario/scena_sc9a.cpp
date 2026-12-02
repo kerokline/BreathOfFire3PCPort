@@ -38,8 +38,8 @@ namespace {
 
 namespace at = scena_sc9a::at;
 
-unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
-std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
+unsigned char& B(std::uint32_t a) { return *Wide(unsigned char*, a); }
+std::uint16_t& W(std::uint32_t a) { return *Wide(std::uint16_t*, a); }
 
 unsigned char Counter(unsigned k) { return B(::bof3::Img(scena_sc9a::at::kCounters) + k); }
 void SetCounter(unsigned k, unsigned char v) { B(::bof3::Img(scena_sc9a::at::kCounters) + k) = v; }

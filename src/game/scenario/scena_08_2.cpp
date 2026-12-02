@@ -196,7 +196,7 @@ unsigned char* Slot850() { return EffectAt(static_cast<std::uint32_t>(scena_sc7:
 // original 0x551020: slot 0 of Scena08_Hooks, Field_ModeDispatch's call - a
 // tail jump through Scena08_States 0x66137C on the s8 0x8034E2, unchecked.
 extern "C" void __cdecl Scena08_Frame(void) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena08_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]))))();
+    CodeFn(Handler, Entry(::bof3::Img(Scena08_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62])))();
 }
 
 // original 0x551030: state 0, the chapter's start - state 1, chapter 8's flag
@@ -357,7 +357,7 @@ extern "C" void __cdecl Scena08_EnterArea(void) {
 // original 0x551580: state 2, the run - a tail jump through Scena08_Runs
 // 0x661388 on MoveScript_Var7 (s8), unchecked.
 extern "C" void __cdecl Scena08_Run(void) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena08_Runs_addr), MoveScript_Var7)))();
+    CodeFn(Handler, Entry(::bof3::Img(Scena08_Runs_addr), MoveScript_Var7))();
 }
 
 // original 0x551590: run 1, steps 0..0xC (a jump table of 13 after it at
@@ -1439,7 +1439,7 @@ extern "C" void __cdecl Scena08_SetUpRecord4(void) {
 extern "C" void __cdecl Scena08_ObjectHook(unsigned char* object) {
     unsigned char* const bank = Bank();
     const unsigned index = object[0x86];
-    reinterpret_cast<ObjectHandler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena08_ObjectHandlers_addr), static_cast<int>(index))))(object, bank);
+    CodeFn(ObjectHandler, Entry(::bof3::Img(Scena08_ObjectHandlers_addr), static_cast<int>(index)))(object, bank);
 }
 
 // original 0x5536B0: object handler 0 - counter 0 cleared, run 7 with a

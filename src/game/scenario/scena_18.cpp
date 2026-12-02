@@ -56,14 +56,14 @@ uint32_t CodeAt(uint32_t table, int index, const char* who) {
 }
 
 VoidFn Handler(uint32_t table, int index, const char* who) {
-    return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
+    return CodeFn(VoidFn, CodeAt(table, index, who));
 }
 
 // An object hook's handler, called (object, the flag row) as 0x56D6D0's slot 1
 // calls through a chapter's object table.
 void CallObject(uint32_t table, unsigned char* object, const char* who) {
     unsigned char* const row = AtScenaSc15(Chapter_FlagRow);
-    reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
+    CodeFn(ObjectFn, CodeAt(table, object[0x86], who))(object, row);
 }
 
 }  // namespace

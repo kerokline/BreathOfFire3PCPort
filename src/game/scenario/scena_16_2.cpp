@@ -49,7 +49,7 @@ using VoidFn = void (__cdecl*)();
 // A table of code pointers in the exe's data, read as the original reads it:
 // afresh, and indexed without a bound.
 VoidFn Entry(std::uint32_t table, int index) {
-    return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(field_modes::Long(field_modes::At(table + 4u * static_cast<std::uint32_t>(index))))));
+    return CodeFn(VoidFn, static_cast<std::uint32_t>(field_modes::Long(field_modes::At(table + 4u * static_cast<std::uint32_t>(index)))));
 }
 
 unsigned char& Step() { return MoveScript_PartyRecords[0x65]; }
@@ -69,7 +69,7 @@ short Angle(unsigned i) { return static_cast<short>(Word(AngleAt(i))); }
 // base, drawn at (x, y) in colour 0, whole (count 0xFF).
 void Line(int x, int y, unsigned id) {
     const std::uint32_t text = ::bof3::Img(bof3::addr::MessagePools) + Word(At(::bof3::Img(bof3::addr::MessagePools) + 2 * id));
-    g.text(x, y, 0, 0xFF, reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(text)));
+    g.text(x, y, 0, 0xFF, Wide(const unsigned char*, text));
 }
 
 // Takes an effect slot and, when there is one, sets its record up: kind 0x13
@@ -156,7 +156,7 @@ uint32_t CodeAt(uint32_t table, int index, const char* who) {
 // calls through a chapter's object table.
 void CallObject(uint32_t table, unsigned char* object, const char* who) {
     unsigned char* const row = AtScenaSc15(Chapter_FlagRow);
-    reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
+    CodeFn(ObjectFn, CodeAt(table, object[0x86], who))(object, row);
 }
 
 }  // namespace

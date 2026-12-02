@@ -381,7 +381,7 @@ bool LeaderFree() {
 // original 0x545010: slot 0 of Scena04_Hooks - Scena04_States 0x660FE4 on the
 // s8 0x8034E2, unchecked.
 extern "C" void __cdecl Scena04_Frame(void) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena04_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]))))();
+    CodeFn(Handler, Entry(::bof3::Img(Scena04_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62])))();
 }
 
 // original 0x545020: state 0 - state 1, chapter 4's row 0x903FB0 cleared.
@@ -472,7 +472,7 @@ extern "C" void __cdecl Scena04_EnterArea(void) {
 // original 0x545330: state 2, the run - Scena04_Runs 0x660FF0 on
 // MoveScript_Var7 (s8), unchecked.
 extern "C" void __cdecl Scena04_Run(void) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena04_Runs_addr), MoveScript_Var7)))();
+    CodeFn(Handler, Entry(::bof3::Img(Scena04_Runs_addr), MoveScript_Var7))();
 }
 
 // original 0x545340: run 1, steps 0..0x1E (the jump table 0x545948 of 31;
@@ -755,7 +755,7 @@ extern "C" void __cdecl Scena04_Tremor(void) {
 extern "C" void __cdecl Scena04_ObjectHook(unsigned char* object) {
     unsigned char* const bank = Bank();
     const unsigned index = object[0x86];
-    reinterpret_cast<ObjectHandler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena04_ObjectHandlers_addr), static_cast<int>(index))))(object, bank);
+    CodeFn(ObjectHandler, Entry(::bof3::Img(Scena04_ObjectHandlers_addr), static_cast<int>(index)))(object, bank);
 }
 
 // original 0x546180: object handler 0 - flag 0 on the row given; 0.
@@ -820,7 +820,7 @@ extern "C" unsigned char __cdecl Scena04_Message(unsigned char id) {
 extern "C" unsigned char __cdecl Scena04_CellHook(int x, int z) {
     const unsigned char r = CellFind(::bof3::Img(Scena04_Cells_addr), 1, x, z);
     if (static_cast<signed char>(r) < 0) return 0xFF;
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena04_CellHandlers_addr), static_cast<signed char>(r))))();
+    CodeFn(Handler, Entry(::bof3::Img(Scena04_CellHandlers_addr), static_cast<signed char>(r)))();
     return 1;
 }
 
