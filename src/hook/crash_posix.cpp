@@ -292,7 +292,7 @@ int FindExtent(dl_phdr_info* info, size_t, void* data) {
 void SelfTest(unsigned long seconds) {
     std::this_thread::sleep_for(std::chrono::seconds(seconds));
     Log("crash reporter: BOF3X_CRASH_TEST faulting now");
-    volatile int* nowhere = reinterpret_cast<int*>(0x10);
+    volatile int* nowhere = BOF3_VALUE_IN_POINTER(reinterpret_cast<int*>(0x10));
     std::printf("%d\n", *nowhere);
 }
 

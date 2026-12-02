@@ -171,7 +171,7 @@ void Inject(const char* name, std::uint32_t original, void* ours, bool instrumen
     // ours - is already its place in the bind table, a jmp to the function that must
     // be this one (bind.cpp; docs/relocatable-image-design.md 4.1). The pair
     // is recorded, as hosted, for IsOwned and IsEnabled.
-    auto* orig = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(Img(original)));
+    auto* orig = Wide(std::uint8_t*, Img(original));
     auto* mine = static_cast<std::uint8_t*>(ours);
     if (!InCode(original)) Fatal("%s: Inject at 0x%08X, outside Capcom's code range", name, (unsigned)original);
     if (g_enabled + g_disabled == kMaxOwned) Fatal("%s: more than %d injected functions", name, kMaxOwned);
@@ -213,7 +213,7 @@ bool RetargetCall(const char* name, std::uint32_t site, std::uint32_t expected, 
     // (docs/operand-store.md); hosted, Operands_Check compares it with the call.
     const bool exe = IsExeHost();
     if (exe && !InCode(site)) Fatal("%s: RetargetCall at 0x%08X, outside Capcom's code", name, (unsigned)site);
-    auto* at = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(Img(site)));   // hosted only: the identity
+    auto* at = Wide(std::uint8_t*, Img(site));   // hosted only: the identity
     std::int32_t rel = 0;
     if (!exe) {
         std::memcpy(&rel, at + 1, sizeof rel);
@@ -260,7 +260,7 @@ bool PatchBytes(const char* name, std::uint32_t address, const std::uint8_t* exp
     // launcher's reservation, and exe_host.cpp's Fence is a Fatal on any
     // module mapped in the span).
     const bool linked = address >= image::kBase && address < exe_layout::kOwnVa;
-    auto* at = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(linked ? Img(address) : address));
+    auto* at = Wide(std::uint8_t*, linked ? Img(address) : address);
     if (!exe && std::memcmp(at, expected, count) != 0)
         Fatal("%s: the %u bytes at 0x%08X are not the ones expected", name, (unsigned)count, (unsigned)address);
     if (const char* off = CodeOff(name)) {
@@ -295,7 +295,7 @@ void* CloneOriginal(const char* name, std::uint32_t original, std::uint32_t size
     Fatal("%s: CloneOriginal(0x%08X) in the 64-bit DLL, which is never hosted in BOF3.exe (docs/x64-build-round.md 2)", name,
           (unsigned)original);
 #else
-    auto* orig = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(original));
+    auto* orig = Wide(const std::uint8_t*, original);
     if (IsOwned(original)) Fatal("%s: CloneOriginal after Inject - the entry is already a jmp", name);
     // A tracer or debugger patch at the entry would be copied as a relative
     // jmp or a breakpoint (CC, int3), and run wrong from the new address. A function

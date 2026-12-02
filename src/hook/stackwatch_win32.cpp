@@ -133,12 +133,12 @@ std::uintptr_t TebOf(HANDLE thread) {
 std::uint32_t RunDown(std::uint32_t address, DWORD* state, DWORD* protect) {
     MEMORY_BASIC_INFORMATION m{};
     *state = 0, *protect = 0;
-    if (!VirtualQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address)), &m, sizeof m)) return 0;
+    if (!VirtualQuery(Wide(const void*, address), &m, sizeof m)) return 0;
     *state = m.State, *protect = m.Protect;
     std::uint32_t low = Low32(m.BaseAddress);
     while (low >= 0x1000) {
         MEMORY_BASIC_INFORMATION b{};
-        if (!VirtualQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(low - 1)), &b, sizeof b)) break;
+        if (!VirtualQuery(Wide(const void*, low - 1), &b, sizeof b)) break;
         if (b.State != m.State || b.Protect != m.Protect) break;
         low = Low32(b.BaseAddress);
     }
@@ -161,7 +161,7 @@ void Regions(std::uint32_t from, std::uint32_t to, char* out, std::size_t size) 
     out[0] = '\0';
     for (std::uint32_t a = from; a < to && n < size;) {
         MEMORY_BASIC_INFORMATION m{};
-        if (!VirtualQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(a)), &m, sizeof m)) break;
+        if (!VirtualQuery(Wide(const void*, a), &m, sizeof m)) break;
         const char* state = m.State == MEM_COMMIT ? "commit" : m.State == MEM_RESERVE ? "reserve" : "free";
         const int w = std::snprintf(out + n, size - n, "%s0x%08X+0x%X %s/0x%lX", n ? ", " : "", (unsigned)a,
                                     (unsigned)m.RegionSize, state, m.Protect);
@@ -370,7 +370,7 @@ void StackWatch_Start() {
                      : "ecx", "edx", "cc", "memory");
         g_checking = false;
         const std::uint32_t stored = Long(Img(kTaskStackTop));
-        std::memcpy(reinterpret_cast<void*>(static_cast<std::uintptr_t>(Img(kTaskStackTop))), &saved, sizeof saved);
+        std::memcpy(Wide(void*, Img(kTaskStackTop)), &saved, sizeof saved);
         if (eax != stored || ecx != 0x11111111u || edx != 0x22222222u)
             Fatal("stackwatch: the armed Task_SetStackBase left eax 0x%08X (stored 0x%08X), ecx 0x%08X, edx 0x%08X",
                   (unsigned)eax, (unsigned)stored, (unsigned)ecx, (unsigned)edx);
@@ -382,7 +382,7 @@ void StackWatch_Start() {
         Task_SetStackBase();
         g_checking = false;
         const std::uint32_t stored = Long(Img(kTaskStackTop));
-        std::memcpy(reinterpret_cast<void*>(static_cast<std::uintptr_t>(Img(kTaskStackTop))), &saved, sizeof saved);
+        std::memcpy(Wide(void*, Img(kTaskStackTop)), &saved, sizeof saved);
         const std::uint32_t here = Narrow(reinterpret_cast<std::uintptr_t>(&saved), "this frame");
         if (stored >= here || here - stored > kSlice + 0x1000)
             Fatal("stackwatch: the armed Task_SetStackBase stored 0x%08X, called from a frame at 0x%08X (a slice is 0x%X)",
@@ -462,7 +462,7 @@ extern "C" void __cdecl StackWatch_AtSetStackBase(unsigned long arrival_esp) {
         if (g_snap_lo < g_snap_hi) {
             g_snap = static_cast<unsigned char*>(std::malloc(g_snap_hi - g_snap_lo));
             if (!g_snap) Fatal("stackwatch: no memory for the slices' copy");
-            std::memcpy(g_snap, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(g_snap_lo)), g_snap_hi - g_snap_lo);
+            std::memcpy(g_snap, Wide(const void*, g_snap_lo), g_snap_hi - g_snap_lo);
         }
     }
 }

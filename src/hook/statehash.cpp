@@ -186,7 +186,7 @@ unsigned g_count_lines = 0;
 
 inline std::uint32_t WordAt(std::uint32_t va) {
     std::uint32_t w;
-    std::memcpy(&w, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(va)), 4);
+    std::memcpy(&w, Wide(const void*, va), 4);
     return w;
 }
 
@@ -213,7 +213,7 @@ inline bool InImage(std::uint32_t v) {
 std::uint32_t Identity(const Section& s, std::uint32_t target) {
     if (!s.content) return kTagCode;
     std::uint32_t h = 2166136261u;
-    const auto* p = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(target));
+    const auto* p = Wide(const unsigned char*, target);
     const std::uint32_t room = s.hi - target < kContentMax ? s.hi - target : kContentMax;
     for (std::uint32_t i = 0; i < room; ++i) {
         h = (h ^ p[i]) * 16777619u;
@@ -594,7 +594,7 @@ void Dump() {
     std::snprintf(path, sizeof path, "%s.%lu.bin", g_path.c_str(), static_cast<unsigned long>(g_tick));
     FILE* f = std::fopen(path, "wb");
     if (!f) Fatal("BOF3X_STATEHASH_DUMP: cannot open %s for writing", path);
-    std::fwrite(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(g_data)), 1, kEnd - kBase, f);
+    std::fwrite(Wide(const void*, g_data), 1, kEnd - kBase, f);
     std::fclose(f);
     Log("statehash   tick %lu (Frame_Counter %lu): .data dumped to %s", static_cast<unsigned long>(g_tick),
         static_cast<unsigned long>(Frame_Counter), path);
@@ -814,7 +814,7 @@ void StateHash_Tick() {
     unsigned char masked[kPage];
     std::uint32_t normalised = 0;
     for (std::uint32_t i = 0; i < kPages; ++i) {
-        const unsigned char* const page = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(g_data + i * kPage));
+        const unsigned char* const page = Wide(const unsigned char*, g_data + i * kPage);
         sites.clear();
         for (std::uint32_t k = g_page_sites[i]; k < g_page_sites[i + 1]; ++k) sites.push_back(g_sites[k] - i * kPage);
         const std::uint32_t h = HashNormalised(page, g_page_skips[i], sites.data(), static_cast<std::uint32_t>(sites.size()),

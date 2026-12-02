@@ -171,7 +171,7 @@ LONG CALLBACK OnException(EXCEPTION_POINTERS* info) {
 DWORD WINAPI SelfTest(LPVOID seconds) {
     Sleep(static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(seconds)) * 1000);
     Log("crash reporter: BOF3X_CRASH_TEST faulting now");
-    volatile int* nowhere = reinterpret_cast<int*>(0x10);
+    volatile int* nowhere = BOF3_VALUE_IN_POINTER(reinterpret_cast<int*>(0x10));
     return static_cast<DWORD>(*nowhere);
 }
 

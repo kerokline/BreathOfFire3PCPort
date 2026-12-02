@@ -599,7 +599,7 @@ void HookBufferVtable(void* object) {
 void* SlotObject(void** out) {
     std::uint32_t word = 0;
     std::memcpy(&word, out, 4);
-    return reinterpret_cast<void*>(static_cast<std::uintptr_t>(word));
+    return Wide(void*, word);
 }
 
 long __stdcall HookCreateBuffer(void* device, const BufferDesc* desc, void** out, void* outer) {
@@ -613,7 +613,7 @@ long __stdcall HookCreateBuffer(void* device, const BufferDesc* desc, void** out
     }
     Guard g;
     AdvanceNow();
-    const WaveFormat* const f = reinterpret_cast<const WaveFormat*>(static_cast<std::uintptr_t>(desc->format));
+    const WaveFormat* const f = Wide(const WaveFormat*, desc->format);
     if (!f) Fatal("wav: a secondary buffer with no format");
     if (f->wFormatTag != kWaveFormatPcm || (f->wBitsPerSample != 8 && f->wBitsPerSample != 16) || f->nChannels < 1 ||
         f->nChannels > 2 || f->nBlockAlign != f->nChannels * f->wBitsPerSample / 8)
@@ -727,7 +727,7 @@ void WavDump_Start() {
     // - our Create (sound_sdl.cpp): the dump wraps either the same way, the
     // device's vtable and each buffer's, so the two sides of the owner's A/B
     // listen are dumped by one model. A 32-bit word of .rdata, read as one.
-    void** const slot = reinterpret_cast<void**>(static_cast<std::uintptr_t>(Img(Imp_DirectSoundCreate_addr)));
+    void** const slot = Wide(void**, Img(Imp_DirectSoundCreate_addr));
     void* const held = SlotObject(slot);
     const char* holder = nullptr;
     if (SoundSdl_IsCreate(held)) {
