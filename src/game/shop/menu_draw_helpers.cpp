@@ -66,7 +66,7 @@ constexpr auto& WordMenuDrawHelpers = move_script::Word;
 using Handler = void (__cdecl*)();
 
 unsigned char* RecMenuDrawHelpers() {
-    return AtMenuDrawHelpers(*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr))));
+    return AtMenuDrawHelpers(*Wide(volatile std::uint32_t*, ::bof3::Img(BattleWinStates_Current_addr)));
 }
 
 // rv::As<records::WindowRecord>(p) views a window record
@@ -80,7 +80,7 @@ unsigned Y(const unsigned char* w) { return rv::As<records::WindowRecord>(w)->y;
 // `call / jmp [table + index * 4]`: the .data dword read at the call, the
 // index unbounded as in the original (a byte, zero-extended).
 void Dispatch(menu_draw_helpers::U table, unsigned index) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4)))))();
+    CodeFn(Handler, static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4))))();
 }
 // The step: the current record's byte +3 through a step table.
 void Step(menu_draw_helpers::U table) { Dispatch(table, RecMenuDrawHelpers()[3]); }

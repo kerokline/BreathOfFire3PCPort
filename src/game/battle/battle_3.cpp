@@ -64,7 +64,7 @@ namespace {
 // so ours reads exactly what the original's jmp would.
 using Handler = void (__cdecl*)();
 
-void Dispatch(const std::uint32_t* table, unsigned index) { reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))(); }
+void Dispatch(const std::uint32_t* table, unsigned index) { CodeFn(Handler, table[index])(); }
 
 using move_script::At;
 
@@ -193,7 +193,7 @@ unsigned char* EnemyObject(unsigned index) { return battle_flow::At(::bof3::Img(
 // extended 16-bit value, then fstp.
 std::int32_t FloatOfShort(int v) { return std::bit_cast<std::int32_t>(static_cast<float>(static_cast<short>(v))); }
 
-unsigned char* AtBattleMisc(battle_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtBattleMisc(battle_misc::U address) { return Wide(unsigned char*, address); }
 
 battle_misc::U WordBattleMisc(const unsigned char* p) {
     std::uint16_t v;
@@ -434,7 +434,7 @@ int Percent(int value, int percent, int cap) {
 namespace battle_actor_copies {
 namespace {
 
-template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(U address) { return CodeFn(T, address); }
 template <typename T, typename F> T As(F f) { return reinterpret_cast<T>(reinterpret_cast<void*>(f)); }
 using F0 = U (__cdecl*)();
 using F1 = U (__cdecl*)(U);
@@ -466,7 +466,7 @@ Callees g = kOriginals;
 namespace battle_damage {
 namespace {
 
-template <class To> To Fn(std::uint32_t address) { return reinterpret_cast<To>(static_cast<std::uintptr_t>(address)); }
+template <class To> To Fn(std::uint32_t address) { return CodeFn(To, address); }
 
 }  // namespace
 
@@ -503,7 +503,7 @@ Callees g = kOriginals;
 namespace battle_misc {
 namespace {
 
-template <typename T> T* Fn(U address) { return reinterpret_cast<T*>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T* Fn(U address) { return CodeFn(T*, address); }
 template <typename T, typename F> T As(F f) { return reinterpret_cast<T>(reinterpret_cast<void*>(f)); }
 using F0 = U __cdecl();
 
@@ -2227,7 +2227,7 @@ extern "C" void __cdecl Battle_InitActorContexts(void) {
         const battle_misc::U object = ::bof3::Img(Battle_Enemies_addr) + i * kEnemyStride;
         if (AtBattleMisc(object)[0] & 1) {
             SetSpriteCurrent(object);
-            BattleE3_CurrentEnemy = reinterpret_cast<records::BattleEnemy*>(static_cast<std::uintptr_t>(object));
+            BattleE3_CurrentEnemy = Wide(records::BattleEnemy*, object);
             battle_misc::g.init_context();
         } else {
             battle_misc::g.alloc_context(0, 0);
@@ -2419,7 +2419,7 @@ void Battle3FromBattleWindowDraw_Inject() {
     {
         // DIV-0161: after the self-test, which compared Capcom's unsigned reading.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("BattleDrawSigned", Low32(&battle_window_draw::g_draw_signed), &was, &is, 1);
+        bof3::PatchBytes("BattleDrawSigned", &battle_window_draw::g_draw_signed, &was, &is, 1);
         bof3::Log("DIV-0161    the battle strip cell takes its x and y signed, as the PlayStation (on unless the line above says OFF)");
     }
 }

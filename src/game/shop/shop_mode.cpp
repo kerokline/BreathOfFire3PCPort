@@ -18,7 +18,7 @@ namespace shop_states {
 
 namespace {
 
-template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(U address) { return CodeFn(T, address); }
 
 }  // namespace
 
@@ -26,7 +26,7 @@ template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<s
 
 namespace {
 
-unsigned char* AtShopStates(shop_states::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtShopStates(shop_states::U address) { return Wide(unsigned char*, address); }
 
 unsigned char& BShopStates(shop_states::U address) { return *AtShopStates(address); }
 

@@ -79,7 +79,7 @@ using namespace window_task;
 
 namespace {
 
-unsigned char* AtBattleDraw(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtBattleDraw(U address) { return Wide(unsigned char*, address); }
 
 battle_draw::U Addr(const void* p) { return Low32(p); }
 
@@ -136,7 +136,7 @@ constexpr auto& WordMenuDrawHelpers = move_script::Word;
 using Handler = void (__cdecl*)();
 
 unsigned char* RecMenuDrawHelpers() {
-    return AtMenuDrawHelpers(*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr))));
+    return AtMenuDrawHelpers(*Wide(volatile std::uint32_t*, ::bof3::Img(BattleWinStates_Current_addr)));
 }
 
 // rv::As<records::WindowRecord>(p) views a window record
@@ -148,7 +148,7 @@ short S(const unsigned char* p) { return static_cast<short>(WordMenuDrawHelpers(
 // `call / jmp [table + index * 4]`: the .data dword read at the call, the
 // index unbounded as in the original (a byte, zero-extended).
 void Dispatch(menu_draw_helpers::U table, unsigned index) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4)))))();
+    CodeFn(Handler, static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4))))();
 }
 
 // The step: the current record's byte +3 through a step table.
@@ -192,7 +192,7 @@ U Key(const void* p) { return Low32(p); }
 
 // The current window record, re-read at every use (the originals reload
 // 0x905B84 after each call).
-unsigned char* RecRest2h() { return AtRest2h(*reinterpret_cast<volatile U*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))); }
+unsigned char* RecRest2h() { return AtRest2h(*Wide(volatile U*, ::bof3::Img(BattleWinStates_Current_addr))); }
 
 int XRest2h(const unsigned char* w) { return rv::As<records::WindowRecord>(w)->x; }
 
@@ -210,7 +210,7 @@ void StepRest2h(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: the window's step +3 is %u, past the %u entries of 0x%X - the original jumps through the "
                     "dword after (docs/rest_2h.md section 7)",
                     who, index, entries, (unsigned)::bof3::VaOf(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(LRest2h(table + 4 * index)))();
+    CodeFn(Handler, LRest2h(table + 4 * index))();
 }
 
 // A slide: x (+4) or y (+6) moved by `by`; past `bound` (signed 16-bit; `below`
@@ -256,8 +256,8 @@ namespace {
 // after every store too (the port's compiler never kept it in a register
 // across one). Volatile so that ours cannot cache it either.
 unsigned char* Rec() {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(
-        *reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))));
+    return Wide(unsigned char*,
+        *Wide(volatile std::uint32_t*, ::bof3::Img(BattleWinStates_Current_addr)));
 }
 
 }  // namespace
@@ -538,7 +538,7 @@ extern "C" void __cdecl BattleEquipWin_Draw(U member, U x, U y, U set, U flags, 
     if ((flags & 1) == 0) {
         unsigned char marks[4];
         unsigned short values[4];
-        BH_CALL(Equip_PreviewSet)(member, reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(set)), marks,
+        BH_CALL(Equip_PreviewSet)(member, Wide(const unsigned char*, set), marks,
                                   values);
         for (unsigned k = 0; k < 4; ++k) {
             const unsigned mark = marks[k];
@@ -847,7 +847,7 @@ void BattleMenuWinFromBattleE7_Inject() {
     // DIVERGENCE DIV-0065: after the self-test, which compares the original's rows.
     {
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("BattleEquipLabelsRow", Low32(&g_equip_labels_row),
+        bof3::PatchBytes("BattleEquipLabelsRow", &g_equip_labels_row,
                          &was, &is, 1);
         bof3::Log("DIV-0065    the battle equip window's stat labels beside their values");
     }
@@ -1303,7 +1303,7 @@ void BattleMenuWinFromModeFlow_Inject() {
     {
         // DIV-0175: after the self-test, which compared Capcom's five-field reset.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("WindowResetFull", Low32(&mode_flow::g_reset_full), &was, &is, 1);
+        bof3::PatchBytes("WindowResetFull", &mode_flow::g_reset_full, &was, &is, 1);
         bof3::Log("DIV-0175    the window reset clears +0..+0x1F of every record, as the US disc (on unless the line above says OFF)");
     }
 }

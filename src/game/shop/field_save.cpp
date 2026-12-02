@@ -83,7 +83,7 @@ void Jump(U table, unsigned count, unsigned index, const char* who) {
     if (index >= count)
         bof3::Fatal("%s: state %u is past its table's %u entries at 0x%X; the original jumps through 0x%X", who, index, count,
                     static_cast<unsigned>(::bof3::VaOf(table)), static_cast<unsigned>(::bof3::VaOf(table + 4 * index)));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(LRest2c(table + 4 * index)))();
+    CodeFn(Handler, LRest2c(table + 4 * index))();
 }
 
 // The screen title's box the inn and save states draw first: (0x14, 0x12),
@@ -124,7 +124,7 @@ unsigned char FormOf(unsigned char id) {
     return story == 5 || story == 0xC ? id : static_cast<unsigned char>(0xB);
 }
 
-unsigned char* AtSaveMenu(save_menu::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtSaveMenu(save_menu::U address) { return Wide(unsigned char*, address); }
 
 save_menu::U AddrSaveMenu(const volatile void* p) { return Low32(p); }
 
@@ -151,7 +151,7 @@ namespace shop_states {
 
 namespace {
 
-template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(U address) { return CodeFn(T, address); }
 
 }  // namespace
 
@@ -159,7 +159,7 @@ template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<s
 
 namespace {
 
-unsigned char* AtShopStates(shop_states::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtShopStates(shop_states::U address) { return Wide(unsigned char*, address); }
 
 unsigned char& BShopStates(shop_states::U address) { return *AtShopStates(address); }
 
@@ -830,7 +830,7 @@ extern "C" void __cdecl Rest_PlaceParty(void) {
     Field_Kind2Z = static_cast<std::int32_t>(static_cast<U>(ObjTrio[0].z));
     SH_CALL(Field_ViewReset)();
     const U descriptor = L(::bof3::Img(field_s::at::kAreaDescriptors) + 4 * static_cast<std::uint32_t>(Game_AreaNumber));
-    SH_CALL(Area_RunPlacement)(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(L(descriptor))));
+    SH_CALL(Area_RunPlacement)(Wide(const unsigned char*, L(descriptor)));
     FieldS_State = static_cast<unsigned char>(FieldS_State + 1);
 }
 
@@ -1047,7 +1047,7 @@ void FieldSaveFromRest2c_Inject() {
     {
         static const std::uint8_t was = 0, is = 1;
         bof3::PatchBytes("SaveSummaryRecord0",
-                         Low32(&g_summary_record0), &was, &is, 1);
+                         &g_summary_record0, &was, &is, 1);
         bof3::Log("DIV-0076    the save slot's summary names record 0, whose level it already shows");
     }
 }

@@ -87,7 +87,7 @@ unsigned char Low(battle_actor_copies::U eax) { return static_cast<unsigned char
 // so ours reads exactly what the original's jmp would.
 using Handler = void (__cdecl*)();
 
-void Dispatch(const std::uint32_t* table, unsigned index) { reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))(); }
+void Dispatch(const std::uint32_t* table, unsigned index) { CodeFn(Handler, table[index])(); }
 
 // The pick states' common head: the cancel buttons against Input_Pressed
 // (sub = 4), then the confirm buttons (sub = 3); else Input_AutoRepeat of its
@@ -207,7 +207,7 @@ void DispatchStep4(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: the sub-state 0x904AA4 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/battle_e4.md section 7)",
                     who, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(move_script::Long(move_script::At(table + 4 * state)))))();
+    CodeFn(Handler, static_cast<U>(move_script::Long(move_script::At(table + 4 * state))))();
 }
 
 // The members' records refreshed from their character records after an
@@ -344,7 +344,7 @@ namespace {
 
 // A pointer the original keeps in a dword of .data / .bss, read afresh.
 unsigned char* PtrAtBattleMenuStates(std::uint32_t address) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(battle_menu_states::Long(battle_menu_states::At(address)))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(battle_menu_states::Long(battle_menu_states::At(address))));
 }
 
 unsigned char& Byte(std::uint32_t address) { return battle_menu_states::At(address)[0]; }
@@ -360,7 +360,7 @@ unsigned char* List() { return battle_menu_states::At(::bof3::Img(Window16_addr)
 // Entry i of a dispatch table in .data, read at the dispatch: no bound, as
 // the original has it - an index past the table reads the next one's.
 Handler Entry(std::uint32_t table, unsigned i) {
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(battle_menu_states::Long(battle_menu_states::At(table + 4 * i)))));
+    return CodeFn(Handler, static_cast<std::uint32_t>(battle_menu_states::Long(battle_menu_states::At(table + 4 * i))));
 }
 
 // The list's item: the id at the cursor row of the category's id list. The
@@ -418,7 +418,7 @@ template <typename T, typename F> T As(F f) { return reinterpret_cast<T>(reinter
 
 namespace {
 
-unsigned char* AtBattleMisc(battle_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtBattleMisc(battle_misc::U address) { return Wide(unsigned char*, address); }
 
 battle_misc::U LongBattleMisc(const unsigned char* p) {
     battle_misc::U v;
@@ -445,7 +445,7 @@ void DispatchRest3b(const char* who, U cell, U table, unsigned entries) {
         bof3::Fatal("%s: the state byte 0x%X is %u, past the %u entries of 0x%X - the original jumps through the dword "
                     "after (docs/rest_3b.md section 5)",
                     who, (unsigned)::bof3::VaOf(cell), state, entries, (unsigned)::bof3::VaOf(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(L(table + 4 * state)))();
+    CodeFn(Handler, L(table + 4 * state))();
 }
 
 // The cancels' common head: cue 0x106, then (for the two that close a
@@ -479,7 +479,7 @@ void CloseWait() {
 namespace battle_menu_states {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 }  // namespace
 

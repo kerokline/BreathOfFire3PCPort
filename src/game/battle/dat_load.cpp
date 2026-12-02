@@ -924,6 +924,6 @@ void DatLoad_Inject() {
     if (dat_load::g_datlog) bof3::Log("datlog      BOF3X_DATLOG: a line per file LoadDatFile walks");
     {
         const std::uint8_t was = 0, is = 1;  // DIV-0203: a language layer's corrected text blocks (TakeCorrected)
-        bof3::PatchBytes("DesertDirections", Low32(&g_desert_directions), &was, &is, 1);
+        bof3::PatchBytes("DesertDirections", &g_desert_directions, &was, &is, 1);
     }
 }

@@ -93,7 +93,7 @@ unsigned CheckedState(const char* who, U table, unsigned entries, unsigned at) {
 // BattleObj_RunState's entries read no word, and their eax reaches only
 // callers that drop it (battle_obj_states.md section 2).
 void Run(const char* who, U table, unsigned entries, unsigned at) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(EntryBattleE3(table, CheckedState(who, table, entries, at))))();
+    CodeFn(Handler, EntryBattleE3(table, CheckedState(who, table, entries, at)))();
 }
 
 // BattleTask_Create's slot: a Fatal on 0xFF (all 48 taken), where the original
@@ -159,7 +159,7 @@ unsigned char* Task(unsigned index) { return battle_obj_states::At(::bof3::Img(B
 // A code pointer out of one of the tables, called; the index is not checked
 // (a byte, as the original's).
 void Dispatch(const std::uint32_t* table, unsigned index) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
+    CodeFn(Handler, table[index])();
 }
 
 void Pose(unsigned add) { battle_obj_states::g.ensure_animation(static_cast<unsigned char>(rv::As<records::PartyMember>(S())->direction + add)); }
@@ -190,7 +190,7 @@ unsigned char* MemberBattleWindows(unsigned i) { return battle_windows::At(::bof
 namespace battle_obj_states {
 namespace {
 
-const std::uint32_t* Table(std::uint32_t address) { return reinterpret_cast<const std::uint32_t*>(static_cast<std::uintptr_t>(address)); }
+const std::uint32_t* Table(std::uint32_t address) { return Wide(const std::uint32_t*, address); }
 
 }  // namespace
 
@@ -211,7 +211,7 @@ Callees g = kOriginals;
 namespace battle_windows {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 }  // namespace
 
@@ -240,7 +240,7 @@ const Callees kOriginals = {
     Fn<void (__cdecl*)(int, int, int, int, unsigned, unsigned, unsigned)>(::bof3::Code(kLineSemi1.v)),
     Fn<unsigned (__cdecl*)(unsigned)>(::bof3::Code(kEnemyNameShown.v)),
     Fn<const unsigned char* (__cdecl*)(int, int, unsigned, unsigned, const unsigned char*)>(::bof3::Code(kTinyFont.v)),
-    reinterpret_cast<const std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleObj_StateTable_addr))),
+    Wide(const std::uint32_t*, ::bof3::Img(BattleObj_StateTable_addr)),
     {at::kKindHandlers[0], at::kKindHandlers[1], at::kKindHandlers[2]},
     BattleObj_RunState,
     BattleWin_DrawCommandIcon,
@@ -304,7 +304,7 @@ extern "C" unsigned __cdecl BattleObj_RunState() {
     unsigned char* const s = Sprite();
     if ((s[0] & 1) == 0) return Addr(s);
     using Handler = unsigned (__cdecl*)();
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(battle_windows::g.state_table[s[1]]))();
+    return CodeFn(Handler, battle_windows::g.state_table[s[1]])();
 }
 
 // original 0x441200 (PSX 0x801DEEC8, paired as Battle_InitMemberActor): the

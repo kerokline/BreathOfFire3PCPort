@@ -33,7 +33,7 @@ constexpr auto& WordMenuDrawHelpers = move_script::Word;
 using Handler = void (__cdecl*)();
 
 unsigned char* RecMenuDrawHelpers() {
-    return AtMenuDrawHelpers(*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr))));
+    return AtMenuDrawHelpers(*Wide(volatile std::uint32_t*, ::bof3::Img(BattleWinStates_Current_addr)));
 }
 
 // rv::As<records::WindowRecord>(p) views a window record
@@ -49,7 +49,7 @@ unsigned Y(const unsigned char* w) { return rv::As<records::WindowRecord>(w)->y;
 // `call / jmp [table + index * 4]`: the .data dword read at the call, the
 // index unbounded as in the original (a byte, zero-extended).
 void Dispatch(menu_draw_helpers::U table, unsigned index) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4)))))();
+    CodeFn(Handler, static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4))))();
 }
 
 // The step: the current record's byte +3 through a step table.
@@ -169,7 +169,7 @@ void ShopWin_Inject() {
     // compares the original's line; a Latin overlay only (DIV-0056).
     if (Lang_Latin()) {
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("ShopYesNoLayout", Low32(&g_shop_yes_no_line),
+        bof3::PatchBytes("ShopYesNoLayout", &g_shop_yes_no_line,
                          &was, &is, 1);
         bof3::Log("DIV-0027    the shop's yes / no line re-spaced as Menu_YesNo's");
     }

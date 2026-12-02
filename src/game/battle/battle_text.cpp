@@ -48,7 +48,7 @@ std::uint32_t g_room = kPcRoom;
 
 void BattleMessages_Apply(std::uint32_t tag, const std::uint8_t* payload, std::uint32_t size) {
     if (tag != 0) bof3::Fatal("battle message chunk tag is 0x%X, expected 0", (unsigned)tag);
-    auto* const table = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(kTable.v)));
+    auto* const table = Wide(std::uint32_t*, ::bof3::Img(kTable.v));
     const std::uint8_t* p = payload;
     const std::uint8_t* const end = payload + size;
     if (p >= end || *p++ != kCount) bof3::Fatal("battle message chunk: count is not %u", (unsigned)kCount);
