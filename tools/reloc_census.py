@@ -461,8 +461,23 @@ def fp_cast_spans(code, fp_alias):
         if r is None:
             continue
         out.append((ostart, r[1], code[r[1]:r[1] + 3].lstrip().startswith('(')))
+    # CodeFn(T, w), the based image's door from a code word to a function
+    # pointer (common/code_word.h; docs/wide-image-stage-b.md): the cast
+    # above under another spelling, T a function-pointer type by its own
+    # check. Its second argument is the operand.
+    for m in re.finditer(r'(?<![\w.>:])(?:::bof3::)?CodeFn\s*\(', code):
+        r = dc.balanced_args(code, m.end() - 1)
+        if r is None or len(r[0]) != 2:
+            continue
+        ostart = m.end() + len(r[0][0]) + 1
+        out.append((ostart - 1, r[1], code[r[1]:r[1] + 3].lstrip().startswith('(')))
     return out
 
+
+# The based image's data doors (common/image_base.h): their body casts a word
+# to the type argument as a call-through macro's does, but the pointer they
+# give is data, never called, so they are no call-through helper.
+DATA_DOORS = {'Wide', 'DInputOf'}
 
 INT_PARAM = re.compile(r'^(?:const\s+)?(?:std::)?(?:uint32_t|uintptr_t|U|unsigned(?:\s+(?:int|long))?|'
                        r'unsigned\s+long|int|long)\s+(\w+)$')
@@ -479,14 +494,18 @@ def find_callers(files, fp_alias, by_rel):
     macros = {}
     for f in files:
         for m in re.finditer(r'#[ \t]*define[ \t]+(\w+)\(([^)]*)\)((?:[^\n]*\\\n)*[^\n]*)', f.raw):
+            if m.group(1) in DATA_DOORS:
+                continue
             params = [p.strip() for p in m.group(2).split(',')]
             body = m.group(3)
             for ti, t in enumerate(params):
-                if not t or not re.search(r'reinterpret_cast\s*<\s*' + re.escape(t) + r'\s*>', body):
+                # today's cast, or the door CodeFn(t, ...) that spells it (stage B, WD8)
+                cast = (r'(?:reinterpret_cast\s*<\s*' + re.escape(t) + r'\s*>\s*\(|\bCodeFn\s*\(\s*'
+                        + re.escape(t) + r'\s*,)')
+                if not t or not re.search(cast, body):
                     continue
                 for ai, a in enumerate(params):
-                    if ai != ti and a and re.search(
-                            r'reinterpret_cast\s*<\s*' + re.escape(t) + r'\s*>\s*\([^;]*\b' + re.escape(a) + r'\b', body):
+                    if ai != ti and a and re.search(cast + r'[^;]*\b' + re.escape(a) + r'\b', body):
                         macros[m.group(1)] = ai
     funcs = collections.defaultdict(list)
     defs = []

@@ -444,6 +444,46 @@ wave 3 (section 5).
   word, which should leave the i686 code as it is but is not today's tokens:
   so one unit, gated by the desktop's `codegen_same.py` at once.
 
+#### WD8 and WD9, as run (2026-12-02, the laptop, two agents in parallel)
+
+- **WD8** (the files directly in `src/game/`, `73b48172`): 54 `Wide`, the 8
+  harness macro definitions through `CodeFn(type, ::bof3::CodeToCall(...))` /
+  `CodePlaceToCall(...)` (none of their 1,037 uses changed; each use parsed:
+  two top-level arguments, no `type` with a top-level comma), `OwnCode` at
+  `crt_rest.cpp:555`; 13 files. The full narrow `bof3x_compile` 0 errors.
+  Code addresses through `Wide(const void*, ...)` on the harnesses' hosted
+  fuzz paths (`StubOf`, `ForOurs`, `boss_harness.cpp:1210, 1400, 1416`):
+  `CodeTarget` would change the 32-bit tokens (`void*`, not `const void*`),
+  and in the based build `Call` stops before them.
+- **WD9** (`src/game/menu`, `core`, `text`; `5401de2b`): 65 `Wide`, 39
+  `CodeFn`, 5 `CodeTarget` (task entries), the 25 `PatchBytes` sites, 7
+  `OwnCode` (the item-12a sites); 38 files. **The two `template_mixed`
+  helpers** (`item_trade.cpp`'s `Fn`, `menu_list.cpp`'s `As`): one body,
+  `if constexpr (std::is_function_v<std::remove_pointer_t<T>>) return
+  CodeFn(T, w); else return Wide(T, w);` - the same cast on 32-bit per
+  instantiation; **the D-gate should look at these two objects.** The shape-9
+  sites (`title.cpp:1582, 1587`, `text.cpp:182`, `msg_box.cpp:1433`: a
+  return address narrowed for a message or a compare) are left: each wants a
+  message helper outside the unit, and each `Fatal`s in the based build only
+  when its developer switch is on. `sound.cpp:645` (`rdata::Const`) is
+  WB3a's. 55 objects narrow and based, 0 errors.
+- **The based compile has no error left** in any directory WD1..WD9 own; WD10
+  (`src/hook`) is the last of wave 3.
+- **A census blind spot, fixed by the coordinator** (`tools/reloc_census.py`):
+  `find_callers` knew a call-through macro by `reinterpret_cast<type>` in its
+  body, so once WD8 spelled the harness macros through `CodeFn`, about 1,300
+  uses fell out of `abs_call` (1,417 to 118) - and the ratchet, which fails
+  only on a count going up, did not see it. `CodeFn(T, w)` is now a
+  function-pointer cast to the census, as to `fnptr_census.py` (W0-t). And the
+  data doors `Wide` / `DInputOf` are no call-through macro: their body casts
+  to the type argument too, so since WD6 two hosted reads of Capcom's code
+  bytes (`field_blocked.cpp:436, 437`) had been counted as calls. `abs_call`
+  1,415 after both (1,417 before, less those two). **A count that falls is
+  read as well as one that rises.**
+- **The coordinator**, after both merged: every census regenerated; `--check`,
+  `--check-based`, `reloc_census`, `reloc_bare`, `data_census --strict`, the
+  ledger, OS and importer checks, `build_reuse lint` pass.
+
 ### Waves 1 to 3: the widenings and the switches, by directory (ten units and WB2)
 
 Each WD unit rewrites, in its own files only: the `side = image` and

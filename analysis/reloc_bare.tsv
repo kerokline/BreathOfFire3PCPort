@@ -1,7 +1,7 @@
 # tools/reloc_bare.py: the bare image addresses in src/game, src/input, src/render (not the fuzz) - our own source lines, addresses and names only (docs/relocatable-image-round.md 5).
 #shape	file	token	count	line
 accessor	src/game/area_harness.cpp	AreaMap_Header_addr	1	SetPointer(AreaMap_Bytes_addr, Mem(AreaMap_Header_addr + 0x800));
-accessor	src/game/area_harness.cpp	Area_Descriptors_addr	1	static_cast<std::uint32_t>(move_script::Long(Mem(Area_Descriptors_addr + 4 * area)))));
+accessor	src/game/area_harness.cpp	Area_Descriptors_addr	1	static_cast<std::uint32_t>(move_script::Long(Mem(Area_Descriptors_addr + 4 * area))));
 accessor	src/game/area_harness.cpp	Battle_Enemies_addr	1	return Mem(Battle_Enemies_addr + static_cast<std::uint32_t>((static_cast<int>(target) - 3) * static_cast<int>(at::kEnemyStride)));
 accessor	src/game/area_harness.cpp	Cond_Flags_addr	1	case 8: Mem(Cond_Flags_addr + (h >> 20) % 0x1D0)[0] = static_cast<unsigned char>(v); break;
 accessor	src/game/area_harness.cpp	Field_MemberCount_addr	1	Mem(Field_MemberCount_addr)[0] = static_cast<unsigned char>(1 + Next() % 3);
@@ -73,7 +73,6 @@ accessor	src/game/scenario_harness.cpp	Cond_ByteFA_addr	1	static_cast<std::uint3
 accessor	src/game/scenario_harness.cpp	Cond_Flags_addr	1	SetPointer(Chapter_FlagRow_addr, Mem(Cond_Flags_addr + 8u * static_cast<std::uint32_t>(static_cast<int>(static_cast<signed char>(chapter)))));
 accessor	src/game/scenario_harness.cpp	Cond_Flags_addr	2	return p >= Mem(Cond_Flags_addr) && p + 8 <= Mem(Cond_Flags_addr + at::kCondFlagsSize);
 accessor	src/game/scenario_harness.cpp	Draw_PassFlags_addr	1	if (!(Byte(Draw_PassFlags_addr)[0] & 4)) return answer;
-accessor	src/game/scenario_harness.cpp	EffectKind30_Shards_addr	1	std::uint32_t FxSparkFindFree(const std::uint32_t*, std::uint32_t answer) { return FirstFree(EffectKind30_Shards_addr, 0x1C, 8, answer); }
 accessor	src/game/scenario_harness.cpp	Effect_Objects_addr	1	unsigned char* EffectRecord(unsigned k) { return Mem(Effect_Objects_addr + (k % at::kEffectCount) * at::kEffectStride); }
 accessor	src/game/scenario_harness.cpp	FieldS_State_addr	1	Byte(FieldS_State_addr)[0] = static_cast<unsigned char>(Next() % g.menu_span);
 accessor	src/game/scenario_harness.cpp	FieldS_State_addr	1	else Byte(v & 1 ? FieldS_Step_addr : FieldS_State_addr)[0] = span ? static_cast<unsigned char>(b % span) : b;
@@ -99,12 +98,6 @@ accessor	src/game/scenario_harness.cpp	Sprite_Objects_addr	1	unsigned char* Spri
 accessor	src/game/scenario_harness.cpp	Transition_Busy_addr	1	case 2: move_script::SetWord(Mem(Transition_Busy_addr), b & 1 ? 0u : h >> 16); break;
 accessor	src/game/scenario_harness.cpp	at::kCounter	1	case 6: Byte(at::kCounter)[0] = b; break;
 accessor	src/game/scenario_harness.cpp	at::kMenuTimer	1	if (v % 3 == 2) Byte(at::kMenuTimer)[0] = b;
-accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectAngle_Mean	1	{" ", bof3::addr::EffectAngle_Mean, 0x44, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectAngle_Mean), 0xFFFFFFFFu, false, Shape::kCall},
-accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind01_Start	1	{" ", bof3::addr::EffectKind01_Start, 0x23, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind01_Start), 0, false, Shape::kEffect, 0, 2, 0, 1},
-accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind18Sub0F_Open	1	{" ", bof3::addr::EffectKind18Sub0F_Open, 0xD1, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18Sub0F_Open), 0, false, Shape::kEffect, 0, 16, 6, 0x18},
-accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind18_04_Run	1	{" ", bof3::addr::EffectKind18_04_Run, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18_04_Run), 0, false, Shape::kEffect, 0, 0, 4, 0x18},
-accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind21_Run	1	{" ", bof3::addr::EffectKind21_Run, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind21_Run), 0, false, Shape::kEffect, 0, 6, 0, 0x21},
-accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind73_SparkInit	1	{" ", bof3::addr::EffectKind73_SparkInit, 0x41, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind73_SparkInit), 0, false, Shape::kCall, ArgAt(0, Arg::kEffect)},
 literal	src/game/area/area_100.cpp	0x460000	1	tE->x = 0x460000;
 literal	src/game/area/area_100.cpp	0x478000	1	case 1: AH_CALL(Field_ChangeArea)(0x24, 0x478000, 0x240000, 0x81); break;
 literal	src/game/area/area_100.cpp	0x478000	1	case 2: AH_CALL(Field_ChangeArea)(0x74, 0x478000, 0x340000, 0x81); break;
@@ -1594,7 +1587,7 @@ literal	src/game/menu/menu_frame.cpp	0x59AA98	1	constexpr std::uint32_t kReserve
 literal	src/game/menu/menu_verbs.cpp	0x57499B	1	constexpr std::uint32_t kRowLabelCall = 0x57499B;
 literal	src/game/menu/yes_no_layout.cpp	0x5747D2	1	constexpr std::uint32_t kLineCall = 0x5747D2;
 literal	src/game/menu/yes_no_layout.cpp	0x5747F0	1	bof3::OperandRule(" ", 0x5747F0, sizeof kStopsOriginal, &StopsAsRead);
-literal	src/game/menu/yes_no_layout.cpp	0x5747F0	1	const auto* const code = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(0x5747F0));
+literal	src/game/menu/yes_no_layout.cpp	0x5747F0	1	const auto* const code = Wide(const std::uint8_t*, 0x5747F0);
 literal	src/game/menu/yes_no_layout.cpp	0x5747F0	1	const bool stop = bof3::PatchBytes(" ", 0x5747F0, stop_was, stop_is, 5);
 literal	src/game/menu/yes_no_layout.cpp	0x5747F7	1	const bool step = bof3::PatchBytes(" ", 0x5747F7, step_was, step_is, 3);
 literal	src/game/menu/yes_no_layout.cpp	0x5747FC	1	const bool shift = bof3::PatchBytes(" ", 0x5747FC, shift_was, shift_is, 3);
