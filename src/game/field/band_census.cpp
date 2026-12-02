@@ -48,7 +48,7 @@ template <class T> T Get(const unsigned char* p, unsigned offset) {
     return v;
 }
 std::uint32_t Address(const void* p) { return Low32(p); }
-const unsigned char* Pointer(std::uint32_t a) { return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(a)); }
+const unsigned char* Pointer(std::uint32_t a) { return Wide(const unsigned char*, a); }
 // A pointer the game holds is a place: the image's span at its base.
 bool InImage(std::uint32_t a) { return a >= ::bof3::Img(kImageLo) && a < ::bof3::Img(kImageHi); }
 // A place in the image as the VA the file prints (docs/relocatable-image-design.md 9).

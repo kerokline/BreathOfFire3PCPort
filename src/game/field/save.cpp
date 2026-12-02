@@ -25,7 +25,7 @@ using namespace save_menu;
 
 namespace {
 
-unsigned char* AtSaveMenu(save_menu::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtSaveMenu(save_menu::U address) { return Wide(unsigned char*, address); }
 
 }  // namespace
 

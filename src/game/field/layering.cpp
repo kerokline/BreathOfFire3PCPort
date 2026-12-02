@@ -55,7 +55,7 @@ T Get(const void* p) {
     return v;
 }
 std::uint32_t Address(const void* p) { return Low32(p); }
-unsigned char* Pointer(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* Pointer(std::uint32_t a) { return Wide(unsigned char*, a); }
 
 int EnvInt(const char* name, int fallback, int lo, int hi) {
     char text[16];

@@ -47,7 +47,7 @@ using Step = void (__cdecl*)();
 
 // Entry `index` of a code-pointer table in .data, read afresh and unchecked.
 Step Entry(std::uint32_t table, unsigned index) {
-    return reinterpret_cast<Step>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(menu_lists::Long(menu_lists::At(table + index * 4)))));
+    return CodeFn(Step, static_cast<std::uint32_t>(menu_lists::Long(menu_lists::At(table + index * 4))));
 }
 
 unsigned char& Byte(std::uint32_t address) { return At(address)[0]; }
@@ -69,7 +69,7 @@ unsigned char& BRest2d(U a) { return move_script::At(a)[0]; }
 namespace menu_lists {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 }  // namespace
 

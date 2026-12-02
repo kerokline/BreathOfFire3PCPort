@@ -175,7 +175,7 @@ extern "C" unsigned char __cdecl FieldAbility_Use(unsigned caster, unsigned targ
         // so the AP cost is taken; else 3, handler 0's own answer.
         answer = field_idle::TownWarpUse();
     } else {
-        const auto handler = reinterpret_cast<Effect>(static_cast<std::uintptr_t>(static_cast<U>(Long(move_script::At(::bof3::Img(FieldAbility_Effects_addr) + 4 * index)))));
+        const auto handler = CodeFn(Effect, static_cast<U>(Long(move_script::At(::bof3::Img(FieldAbility_Effects_addr) + 4 * index))));
         answer = static_cast<unsigned char>(handler(caster, target, battle));
     }
     if (answer == 1 || answer == 5) {
@@ -202,7 +202,7 @@ void FieldAbility_Inject() {
     {
         // DIV-0208: after the self-test, which compared Capcom's walk.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("FieldHealParty", Low32(&rest_2d::g_field_heal_party), &was, &is, 1);
+        bof3::PatchBytes("FieldHealParty", &rest_2d::g_field_heal_party, &was, &is, 1);
         bof3::Log("DIV-0208    a field heal for the whole party walks the party list (on unless the line above says OFF)");
     }
 }

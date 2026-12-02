@@ -40,7 +40,7 @@ using move_script::SetWord;
 // Sprite_Kind2 record.
 
 std::uint32_t Address(const void* p) { return Low32(p); }
-const unsigned char* Pointer(std::uint32_t a) { return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(a)); }
+const unsigned char* Pointer(std::uint32_t a) { return Wide(const unsigned char*, a); }
 // A table's script or placement op: a VA (tools/wide_staging_check.py reads the
 // table as VAs), at its place in the image.
 const unsigned char* AtVa(std::uint32_t va) { return Pointer(::bof3::Img(va)); }

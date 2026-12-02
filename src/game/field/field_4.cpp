@@ -65,7 +65,7 @@ unsigned char& ByteEventLeader(std::uint32_t a) { return *event_leader::At(a); }
 // index is a whole byte and unchecked, so an index past the end calls what
 // the next table holds (docs/event_leader.md section 3).
 const ::bof3::CodeSlot<Handler>* TableEventLeader(std::uint32_t address) {   // 32-bit code words
-    return reinterpret_cast<const ::bof3::CodeSlot<Handler>*>(static_cast<std::uintptr_t>(address));
+    return Wide(const ::bof3::CodeSlot<Handler>*, address);
 }
 
 unsigned char* Member(unsigned i) { return rv::Bytes(&ObjTrio[i]); }
@@ -215,7 +215,7 @@ Handler CodeAt(std::uint32_t table, unsigned index, const char* who) {
     if (!scenario_harness::g_active && !::bof3::IsCodeWord(entry))
         bof3::Fatal("%s: index %u reads 0x%X at 0x%X (VA 0x%X), not code - past its table (the original jumps there)", who,
                     index, (unsigned)entry, (unsigned)cell, (unsigned)::bof3::VaOf(cell));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(entry));
+    return CodeFn(Handler, entry);
 }
 
 bool ScriptFlag8() { return ((BFieldE1(::bof3::Img(field_e1::at::kFlags2Lo)) | BFieldE1(::bof3::Img(field_e1::at::kFlagsLo))) & 8) != 0; }
@@ -229,7 +229,7 @@ constexpr unsigned kMemberBytes = 0x14C, kActorBytes = 0xA4;
 std::uint32_t Address(const volatile void* p) { return Low32(p); }
 
 void Dispatch(const std::uint32_t* table, unsigned index) {
-    reinterpret_cast<HandlerFieldEvent>(static_cast<std::uintptr_t>(table[index]))();
+    CodeFn(HandlerFieldEvent, table[index])();
 }
 
 using u32 = std::uint32_t;
@@ -241,7 +241,7 @@ using u32 = std::uint32_t;
 namespace event_ops {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 }  // namespace
 
@@ -262,7 +262,7 @@ const Callees kOriginals = {
     Party_CanSwap, Field_EffectAhead, Area_PassageAhead, Field_FacingObject, Field_ObjectInPath, Field_CellAround,
     Field_CellAroundNear, Field_LeaderTalkTo, Scenario_StepHook, Scenario_ArriveHook, Area_StepHook,
     Area_ArriveHook, Area_ReturnGate,
-    reinterpret_cast<const ::bof3::Slot32<const ChapterHooks>*>(static_cast<std::uintptr_t>(::bof3::Img(Scenario_Hooks_addr))),
+    Wide(const ::bof3::Slot32<const ChapterHooks>*, ::bof3::Img(Scenario_Hooks_addr)),
     Field_LeaderAnimation, Sprite_ClearSteps, Sprite_EnsureAnimation, AreaMap_ByteAt, Field_EncounterThresholdRoll,
     Party_Count, Area_ZoneAt, Rand, Sound_PlayEffect, Area_LinkAt, MapView_GroundAt, Sprite_ScriptTick,
     Sprite_ObjectAt, Sprite_PointInReach, Field_ChangeArea, Flags_Test, Flags_Clear, EventObj_Reset,
@@ -307,7 +307,7 @@ Callees g = kOriginals;
 namespace event_leader {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 }  // namespace
 
@@ -336,7 +336,7 @@ namespace inventory_ops {
 namespace {
 
 template <typename F>
-F Fn(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
+F Fn(std::uint32_t address) { return CodeFn(F, address); }
 
 }  // namespace
 
@@ -2238,7 +2238,7 @@ void Field4FromEventLeader_Inject() {
     {
         // DIV-0121: armed after the fuzz above, which sees Capcom's rule.
         const std::uint8_t was[] = {0, 0, 0, 0}, is[] = {1, 0, 0, 0};
-        bof3::PatchBytes("EdgeNoArea", Low32(&event_leader::g_edge_no_area),
+        bof3::PatchBytes("EdgeNoArea", &event_leader::g_edge_no_area,
                          was, is, 4);
         bof3::Log("DIV-0121    a map edge that leads to no area (a game loaded in an encounter field) holds (on unless the line above says OFF)");
     }
@@ -2248,7 +2248,7 @@ void Field4FromFieldEvent_Inject() {
     {
         // DIV-0153: after the self-test, which compared Capcom's roll.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("MantleCap", Low32(&field_event::g_mantle_cap), &was, &is, 1);
+        bof3::PatchBytes("MantleCap", &field_event::g_mantle_cap, &was, &is, 1);
         bof3::Log("DIV-0153    the Holy Mantle's doubled encounter threshold stops at 255 instead of wrapping (on unless the line above says OFF)");
     }
 }

@@ -77,7 +77,7 @@ void BandRestore() {
 
 using Handler = void (__cdecl*)(unsigned char*);
 void CallHandler(unsigned char* object) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Field_ObjectHandlers[object[1]]))(object);
+    CodeFn(Handler, Field_ObjectHandlers[object[1]])(object);
 }
 
 // Field_ObjectTalk returns 0 or 1 in al (0x517EAA, 0x517F21), which

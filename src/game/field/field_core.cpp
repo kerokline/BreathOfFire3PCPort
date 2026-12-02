@@ -80,7 +80,7 @@ void Run(const char* who, std::uint32_t* table, unsigned entries, unsigned at) {
         bof3::Fatal("%s: state byte +%u is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/field_c3.md section 6)",
                     who, at, state, entries, (unsigned)AddressOf(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[state]))();
+    CodeFn(Handler, table[state])();
 }
 
 // Sprite_EnsureAnimation with the byte it compares and hands on (the callers
@@ -173,8 +173,8 @@ namespace {
 // A table of code pointers in the exe's data, read as the original reads it:
 // afresh, and indexed without a bound.
 mode_states::Handler Entry(std::uint32_t table, int index) {
-    return reinterpret_cast<mode_states::Handler>(static_cast<std::uintptr_t>(
-        static_cast<std::uint32_t>(mode_states::Long(mode_states::At(table + 4u * static_cast<std::uint32_t>(index))))));
+    return CodeFn(mode_states::Handler,
+        static_cast<std::uint32_t>(mode_states::Long(mode_states::At(table + 4u * static_cast<std::uint32_t>(index)))));
 }
 
 using move_script::At;

@@ -110,7 +110,7 @@ std::int32_t Abs(std::uint32_t v) {
     return static_cast<std::int32_t>((v ^ s) - s);
 }
 
-unsigned char* AtEventObjs(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* AtEventObjs(std::uint32_t a) { return Wide(unsigned char*, a); }
 
 std::uint16_t WordEventObjs(const unsigned char* p) {
     std::uint16_t v;
@@ -344,7 +344,7 @@ void Ensure(unsigned animation) { SH_CALL(Sprite_EnsureAnimation)(static_cast<un
 U ClutWord(const unsigned char* s) { return ::bof3::Img(Gfx_ClutStrip_addr) + 0x1e3e + (static_cast<U>(s[5]) << 6); }
 
 unsigned short* Palette(const unsigned char* s) {
-    return reinterpret_cast<unsigned short*>(static_cast<std::uintptr_t>(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<U>(s[5]) << 6)));
+    return Wide(unsigned short*, ::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<U>(s[5]) << 6));
 }
 
 // The pace's reach: Field_DirectionSteps[+8] times (+0x70 + 2), from +0x34 / +0x38.
@@ -391,7 +391,7 @@ constexpr unsigned kMemberBytes = 0x14C, kActorBytes = 0xA4;
 unsigned char* Actor(unsigned a) { return move_script::At(::bof3::Img(CharacterRecords_addr)) + a * kActorBytes; }
 
 void Dispatch(const std::uint32_t* table, unsigned index) {
-    reinterpret_cast<HandlerFieldEvent>(static_cast<std::uintptr_t>(table[index]))();
+    CodeFn(HandlerFieldEvent, table[index])();
 }
 
 // `rep movsd` of 0x29 dwords: an actor record into a member's +0x80.
@@ -468,7 +468,7 @@ template <class T> T GetSpriteFind(const unsigned char* at, unsigned offset) {
     if constexpr (std::is_pointer_v<T>) {
         std::uint32_t w;
         std::memcpy(&w, at + offset, sizeof w);
-        return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+        return Wide(T, w);
     } else {
         T v;
         std::memcpy(&v, at + offset, sizeof v);
@@ -504,7 +504,7 @@ namespace event_objs {
 namespace {
 
 template <typename F>
-F Fn(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
+F Fn(std::uint32_t address) { return CodeFn(F, address); }
 
 }  // namespace
 

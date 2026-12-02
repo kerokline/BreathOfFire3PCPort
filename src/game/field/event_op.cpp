@@ -49,7 +49,7 @@ std::uint32_t Coordinate(unsigned char half, unsigned char whole) {
     return (half ? 0x8000u : 0u) | static_cast<std::uint32_t>(whole) << 16;
 }
 
-unsigned char* AtEventScript(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* AtEventScript(std::uint32_t a) { return Wide(unsigned char*, a); }
 
 std::uint32_t Dword(const unsigned char* p) {
     std::uint32_t v;

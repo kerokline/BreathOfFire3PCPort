@@ -23,7 +23,7 @@ template <class T> T Get(const unsigned char* p, unsigned offset) {
     if constexpr (std::is_pointer_v<T>) {
         std::uint32_t w;
         std::memcpy(&w, p + offset, sizeof w);
-        return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+        return Wide(T, w);
     } else {
         T v;
         std::memcpy(&v, p + offset, sizeof v);
@@ -779,7 +779,7 @@ void SpriteDraw_Inject() {
         // DIV-0142: armed after the fuzz, which compares Capcom's rule.
         const std::uint8_t was[] = {0, 0, 0, 0}, is[] = {1, 0, 0, 0};
         bof3::PatchBytes("SpriteCapture",
-                         Low32(&g_sprite_capture), was, is, 4);
+                         &g_sprite_capture, was, is, 4);
         bof3::Log("DIV-0142    a sprite with +0x24 bit 3 is drawn into VRAM (0x340, 0x100) as on the PlayStation (on "
                   "unless the line above says OFF)");
     }

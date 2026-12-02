@@ -433,8 +433,8 @@ void SelfTest(void* const (&theirs)[kCount]) {
 // 0x518654, which is the `mov al, 1` at 0x51864D or the `xor al, al` at
 // 0x518650. Run hosted only (Operands_Check), where the code is mapped.
 bool CellTableIsOurs() {
-    const auto* const bytes = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x518660));
-    const auto* const jumps = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x518654));
+    const auto* const bytes = Wide(const unsigned char*, 0x518660);
+    const auto* const jumps = Wide(const unsigned char*, 0x518654);
     for (unsigned nibble = 0; nibble < 16; ++nibble) {
         const unsigned char index = bytes[nibble * 0x10];
         if (index > 2) return false;

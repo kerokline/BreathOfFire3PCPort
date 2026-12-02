@@ -52,7 +52,7 @@ unsigned char Al(std::uint32_t eax) { return static_cast<unsigned char>(eax); }
 // A .data dispatch table's entry, read as the original reads it: in place,
 // the index unchecked.
 Handler Entry(std::uint32_t table, unsigned index) {
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(At(table + 4 * index)))));
+    return CodeFn(Handler, static_cast<std::uint32_t>(Long(At(table + 4 * index))));
 }
 
 // Field_DirectionSteps' row for a direction (two longs, x then z), the
@@ -196,7 +196,7 @@ HandlerRest1a CodeAt(URest1a table, unsigned count, unsigned index, const char* 
     if (index >= count)
         bof3::Fatal("%s: index %u is past its table's %u entries at 0x%X; the original jumps through 0x%X", who, index,
                     count, static_cast<unsigned>(::bof3::VaOf(table)), static_cast<unsigned>(::bof3::VaOf(cell)));
-    return reinterpret_cast<HandlerRest1a>(static_cast<std::uintptr_t>(static_cast<URest1a>(L(cell))));
+    return CodeFn(HandlerRest1a, static_cast<URest1a>(L(cell)));
 }
 
 // Sprite_ObjectAt's answer marked: bit 0 of the object's +0x80 - 0..0x1D a
@@ -393,7 +393,7 @@ Handler CodeAtRest1b(U table, unsigned count, unsigned index, const char* who) {
     if (index >= count)
         bof3::Fatal("%s: index %u is past its table's %u entries at 0x%X; the original jumps through 0x%X", who, index,
                     count, static_cast<unsigned>(::bof3::VaOf(table)), static_cast<unsigned>(::bof3::VaOf(cell)));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(cell)))));
+    return CodeFn(Handler, static_cast<U>(Long(At(cell))));
 }
 
 void ByForm(U table, unsigned count, const char* who) { CodeAtRest1b(table, count, rv::As<records::PartyMember>(S())->column, who)(); }
@@ -718,7 +718,7 @@ Handler EntryRest1c(U table, unsigned index, const char* who) {
     if (index >= count)
         bof3::Fatal("%s: index %u is past its table's %u entries at 0x%X; the original jumps through 0x%X", who, index,
                     count, (unsigned)table, (unsigned)at);
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(at)))));
+    return CodeFn(Handler, static_cast<U>(Long(At(at))));
 }
 
 void ByFormRest1c(U table, const char* who) { EntryRest1c(table, rv::Current<records::PartyMember>()->column, who)(); }
@@ -1090,7 +1090,7 @@ void Jump(U table, unsigned count, unsigned index, const char* who) {
         bof3::Fatal("%s: state %u is past its table's %u entries at 0x%X; the original jumps through 0x%X", who, index, count,
                     static_cast<unsigned>(::bof3::VaOf(table)), static_cast<unsigned>(::bof3::VaOf(table + 4 * index)));
     const auto entry = static_cast<U>(Long(At(table + 4 * index)));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(entry))();
+    CodeFn(Handler, entry)();
 }
 
 // Field_DirectionSteps' row for a direction, read in place with the byte
@@ -1331,7 +1331,7 @@ void Dispatch(const char* who, const char* by, U table, unsigned index, unsigned
         bof3::Fatal("%s: %s is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_1e.md section 5)",
                     who, by, index, entries, static_cast<unsigned>(::bof3::VaOf(table)));
-    reinterpret_cast<HandlerRest1e>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + 4 * index)))))();
+    CodeFn(HandlerRest1e, static_cast<U>(Long(At(table + 4 * index))))();
 }
 
 // A state table's address (symbols.toml [[data]]: the name is a pointer to its
@@ -1626,7 +1626,7 @@ void DispatchRest1f(const char* who, const char* by, const std::uint32_t* table,
         bof3::Fatal("%s: %s is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_1f.md section 7)",
                     who, by, index, count, static_cast<unsigned>(::bof3::VaOf(Low32(table))));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
+    CodeFn(Handler, table[index])();
 }
 
 void ByStateRest1f(const char* who, const std::uint32_t* table, unsigned count) {
@@ -2135,7 +2135,7 @@ extern "C" void __cdecl PartyAction2_Form2Strike(void) {
 // first).
 extern "C" void __cdecl PartyAction_FinishPalette(void) {
     if (Sc()[0xB] == 1) {
-        SH_CALL(Sprite_LoadPalette)(reinterpret_cast<unsigned short*>(static_cast<std::uintptr_t>(::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<URest1a>(Sc()[5]) << 6))), 0);
+        SH_CALL(Sprite_LoadPalette)(Wide(unsigned short*, ::bof3::Img(Gfx_ClutStripSource_addr) + 0x1e00 + (static_cast<URest1a>(Sc()[5]) << 6)), 0);
         Sc()[0xB] = 2;
     }
     const unsigned char b = Sc()[0xB];
