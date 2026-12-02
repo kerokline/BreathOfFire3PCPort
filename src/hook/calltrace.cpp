@@ -130,7 +130,7 @@ int Find(std::uint32_t addr) {
 }
 
 std::uint8_t* At(std::uint32_t addr) {
-    return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(addr));
+    return Wide(std::uint8_t*, addr);
 }
 
 void Hash(std::uint32_t v) {

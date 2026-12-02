@@ -75,7 +75,7 @@ namespace {
 
 using namespace exe_layout;
 
-void* At(std::uint32_t place) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(place)); }
+void* At(std::uint32_t place) { return Wide(void*, place); }
 void* Place(std::uint32_t va) { return At(Img(va)); }
 
 bool EnvSet(const char* name) {
@@ -614,7 +614,7 @@ void BindSlots() {
     std::uint32_t tick_word = 0;
     std::memcpy(&tick_word, Place(Imp_GetTickCount_addr), 4);
     const std::uint32_t before = os::TickMs32();
-    const std::uint32_t through = reinterpret_cast<std::uint32_t(*)()>(static_cast<std::uintptr_t>(tick_word))();
+    const std::uint32_t through = CodeFn(std::uint32_t(*)(), tick_word)();
     const std::uint32_t after = os::TickMs32();
     if (through < before || through > after)
         Fatal("slots: GetTickCount through 0x5C407C's thunk answered %u, outside %u..%u", through, before, after);

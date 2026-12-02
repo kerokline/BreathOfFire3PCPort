@@ -28,7 +28,7 @@ unsigned g_frames = 0;           // Direct3D frames walked
 unsigned g_frames_changed = 0;   // of them, frames with a draw holding a bit-15-clear texel
 bool g_frame_changed = false;
 
-const unsigned char* At(std::uint32_t a) { return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(a)); }
+const unsigned char* At(std::uint32_t a) { return Wide(const unsigned char*, a); }
 unsigned Cell(unsigned x, unsigned y) { return Gfx_VramShadow[((y & 511u) << 10) + (x & 1023u)]; }
 
 unsigned Now() {

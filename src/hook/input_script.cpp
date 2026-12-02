@@ -277,7 +277,7 @@ unsigned Width(int line, const std::string& tok) {
 std::uint32_t Address(int line, const std::string& tok, unsigned width) {
     const std::uint32_t a = Number(line, tok);
     os::MemInfo mi;
-    const void* p = reinterpret_cast<const void*>(static_cast<std::uintptr_t>(::bof3::Img(a)));
+    const void* p = Wide(const void*, ::bof3::Img(a));
     if (!os::MemQuery(p, &mi) || mi.state != os::MemState::Committed || !(mi.readable || mi.writable || mi.executable) ||
         mi.guard || ::bof3::Img(a) + width > mi.base + mi.size)
         ParseError(line, "address not readable", tok);
@@ -286,7 +286,7 @@ std::uint32_t Address(int line, const std::string& tok, unsigned width) {
 
 // A place: a pointer the game holds, or Img of a VA.
 std::uint32_t Read(std::uint32_t addr, unsigned width) {
-    const void* p = reinterpret_cast<const void*>(static_cast<std::uintptr_t>(addr));
+    const void* p = Wide(const void*, addr);
     if (width == 1) return *static_cast<const volatile std::uint8_t*>(p);
     if (width == 2) return *static_cast<const volatile std::uint16_t*>(p);
     return *static_cast<const volatile std::uint32_t*>(p);
@@ -414,7 +414,7 @@ void Load(const char* path) {
             st.addr = Address(line, t[1], st.width);
             st.value = Number(line, t[3]);
             os::MemInfo mi;
-            os::MemQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(::bof3::Img(st.addr))), &mi);
+            os::MemQuery(Wide(const void*, ::bof3::Img(st.addr)), &mi);
             if (!mi.writable)
                 ParseError(line, "address not writable", t[1]);
         } else if (w == "music") {
@@ -615,7 +615,7 @@ bool Readable(std::uint32_t a, std::uint32_t n);
 std::uint32_t Read(std::uint32_t addr, unsigned width);
 void WatchRead(std::uint32_t addr, unsigned len, unsigned char* out) {
     if (Readable(addr, len)) {
-        std::memcpy(out, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(addr)), len);
+        std::memcpy(out, Wide(const void*, addr), len);
         return;
     }
     if (addr < 0x10000) { std::memset(out, 0xEE, len); return; }
@@ -684,7 +684,7 @@ constexpr std::uint32_t kPendingXAddr = 0x903860;   // Field_ChangeArea's x (win
 bool Readable(std::uint32_t a, std::uint32_t n) {
     if (a < 0x10000 || n == 0) return false;
     os::MemInfo mi;
-    if (!os::MemQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(a)), &mi)) return false;
+    if (!os::MemQuery(Wide(const void*, a), &mi)) return false;
     if (mi.state != os::MemState::Committed || !(mi.readable || mi.writable || mi.executable) || mi.guard) return false;
     return a + n <= mi.base + mi.size;
 }
@@ -887,7 +887,7 @@ unsigned short NextWord() {
             Advance();
             continue;
         case Kind::Poke: {
-            void* const p = reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Img(s.addr)));
+            void* const p = Wide(void*, ::bof3::Img(s.addr));
             if (s.width == 1) *static_cast<volatile std::uint8_t*>(p) = static_cast<std::uint8_t>(s.value);
             else if (s.width == 2) *static_cast<volatile std::uint16_t*>(p) = static_cast<std::uint16_t>(s.value);
             else *static_cast<volatile std::uint32_t*>(p) = s.value;

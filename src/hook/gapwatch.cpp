@@ -131,7 +131,7 @@ unsigned g_ticks = 0;
 LARGE_INTEGER g_t0{}, g_freq{};
 
 std::uint32_t Va(const void* p) { return Low32(p); }   // a place of the image or the DLL: below 4 GB, or a Fatal
-void* Ptr(std::uint32_t va) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(va)); }
+void* Ptr(std::uint32_t va) { return Wide(void*, va); }
 // A place in the image as its VA, for the file and the log.
 std::uint32_t ToVa(std::uint32_t place) { return place - ImageBase() + image::kBase; }
 

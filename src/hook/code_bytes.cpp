@@ -51,7 +51,7 @@ bool UnderJmp(std::uint32_t va, std::uint32_t n) {
     return false;
 }
 
-const std::uint8_t* Code(std::uint32_t va) { return reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(va)); }
+const std::uint8_t* Code(std::uint32_t va) { return Wide(const std::uint8_t*, va); }
 
 void CheckOne(Entry& e) {
     e.compared = true;

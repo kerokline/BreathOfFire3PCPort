@@ -69,7 +69,7 @@ void Put(std::uint32_t addr, Kind kind, unsigned slot, unsigned layer, unsigned 
 
 template <class T> T Get(std::uint32_t addr) {
     T v;
-    std::memcpy(&v, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(addr)), sizeof v);
+    std::memcpy(&v, Wide(const void*, addr), sizeof v);
     return v;
 }
 
