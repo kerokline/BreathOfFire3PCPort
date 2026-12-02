@@ -51,7 +51,7 @@ void Dispatch(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_1d.md section 2)",
                     who, state, entries, (unsigned)table);
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * state))))();
+    CodeFn(scenario_harness::Handler, UL(At(table + 4 * state)))();
 }
 
 // Effect_FindFree's record (answer & 0xFF, as the originals widen it): a Fatal

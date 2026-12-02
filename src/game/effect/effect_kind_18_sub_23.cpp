@@ -59,7 +59,7 @@ void Dispatch(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: sub-state byte +2 is %u, past the %u entries of 0x%X - the original jumps through the dword "
                     "after (docs/effect_5e.md section 6)",
                     who, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(table + 4 * state)))();
+    CodeFn(Handler, UL(table + 4 * state))();
 }
 
 // +2 up, Sprite_Current read afresh.

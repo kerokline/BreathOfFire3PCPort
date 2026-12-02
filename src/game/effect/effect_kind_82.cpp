@@ -60,7 +60,7 @@ void Dispatch(const char* who, U table, unsigned entries, unsigned byte) {
         bof3::Fatal("%s: state byte +%u is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_3d.md section 7)",
                     who, byte, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(table + 4 * state)))();
+    CodeFn(Handler, UL(table + 4 * state))();
 }
 
 // Field_State the leader; true when Sprite_Objects record 0's x is the
@@ -95,7 +95,7 @@ void Check(unsigned next) {
 
 std::int32_t SL(U a) { return Long(At(a)); }
 
-unsigned char* P(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* P(U a) { return Wide(unsigned char*, a); }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp [table + eax * 4]:
 // the table's `entries` handlers read in place (the fuzz swaps the cells for
@@ -107,7 +107,7 @@ void DispatchEffect4a(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_4a.md section 7)",
                     who, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(P(table + 4 * state))))();
+    CodeFn(Handler, UL(P(table + 4 * state)))();
 }
 
 // Field_State the leader; true when the dword at `x` (a record's +0x34) is the

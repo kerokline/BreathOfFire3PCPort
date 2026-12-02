@@ -84,7 +84,7 @@ Handler Entry(U table, unsigned index, const char* who) {
     if (!scenario_harness::g_active && !::bof3::IsCodeWord(entry))
         bof3::Fatal("%s: index %u reads 0x%X at 0x%X (VA 0x%X), not code - past its table (the original jumps there)", who,
                     index, (unsigned)entry, (unsigned)cell, (unsigned)::bof3::VaOf(cell));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(entry));
+    return CodeFn(Handler, entry);
 }
 
 // A Sprite_Objects record the original only reads, by an unchecked byte: read
@@ -98,7 +98,7 @@ void Tick() {
 
 using Fn = void (__cdecl*)();
 
-Fn HandlerFrameCallees(std::uint32_t entry) { return reinterpret_cast<Fn>(static_cast<std::uintptr_t>(entry)); }
+Fn HandlerFrameCallees(std::uint32_t entry) { return CodeFn(Fn, entry); }
 
 // `cdq` / `idiv`: the original's signed division, faults included - a zero
 // divisor raises the same #DE at the same point of the same computation,
@@ -129,7 +129,7 @@ void Dispatch(const char* who, const void* table, unsigned entries) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_3e.md section 7)",
                     who, state, entries, (unsigned)::bof3::VaOf(AddressOfRest3e(table)));
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(ULRest3e(static_cast<const unsigned char*>(table) + 4 * state)))();
+    CodeFn(scenario_harness::Handler, ULRest3e(static_cast<const unsigned char*>(table) + 4 * state))();
 }
 
 constexpr auto& AtScenaSx2 = move_script::At;
@@ -156,7 +156,7 @@ namespace {
 
 // A handler read from a .data table in place, as the originals' `call` /
 // `jmp [index * 4 + table]` do: the index is not checked.
-Handler EntryWorldmapArea(U address) { return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(worldmap_area::Long(worldmap_area::At(address))))); }
+Handler EntryWorldmapArea(U address) { return CodeFn(Handler, static_cast<U>(worldmap_area::Long(worldmap_area::At(address)))); }
 
 }  // namespace
 

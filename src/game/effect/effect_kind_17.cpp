@@ -57,7 +57,7 @@ Handler StepAt(U table, unsigned index, unsigned count, const char* who) {
     if (index >= count)
         bof3::Fatal("%s: index %u past the %u entries of 0x%X (the original jumps through what follows)", who, index,
                     count, (unsigned)::bof3::VaOf(table));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + 4 * index)))));
+    return CodeFn(Handler, static_cast<U>(Long(At(table + 4 * index))));
 }
 
 using move_script::Word;
@@ -79,7 +79,7 @@ Handler Entry(U table, unsigned index, unsigned entries, const char* who) {
     if (index >= entries)
         bof3::Fatal("%s: index %u past the %u entries of the table at 0x%X (the original jumps through 0x%X)", who,
                     index, entries, (unsigned)table, (unsigned)(table + 4u * index));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(At(table + 4u * index))));
+    return CodeFn(Handler, UL(At(table + 4u * index)));
 }
 
 using move_script::SetLong;
@@ -213,7 +213,7 @@ void Dispatch(const char* who, const void* table, unsigned entries) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_3e.md section 7)",
                     who, state, entries, (unsigned)::bof3::VaOf(AddressOfRest3e(table)));
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(ULRest3e(static_cast<const unsigned char*>(table) + 4 * state)))();
+    CodeFn(scenario_harness::Handler, ULRest3e(static_cast<const unsigned char*>(table) + 4 * state))();
 }
 
 }  // namespace

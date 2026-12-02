@@ -66,7 +66,7 @@ void Dispatch(const char* who, U table, unsigned entries, unsigned byte) {
         bof3::Fatal("%s: state byte +%u is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_2g.md section 6)",
                     who, byte, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(ULEffect2g(table + 4 * state)))();
+    CodeFn(Handler, ULEffect2g(table + 4 * state))();
 }
 
 using move_script::SetLong;
@@ -94,7 +94,7 @@ void DispatchEffect3a(const char* who, const void* table, unsigned entries) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_3a.md section 6)",
                     who, state, entries, (unsigned)AddressOf(table));
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(UL(static_cast<const unsigned char*>(table) + 4 * state)))();
+    CodeFn(scenario_harness::Handler, UL(static_cast<const unsigned char*>(table) + 4 * state))();
 }
 
 // The draw-mode packet the draws open with: Gpu_GetTPage(0, abr, x, y),

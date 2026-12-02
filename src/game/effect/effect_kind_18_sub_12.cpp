@@ -76,7 +76,7 @@ void DispatchEffect5c(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: sub-state byte +2 is %u, past the %u entries of 0x%X - the original jumps through the dword "
                     "after (docs/effect_5c.md section 6)",
                     who, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * state))))();
+    CodeFn(Handler, UL(At(table + 4 * state)))();
 }
 
 // The map: AreaMap_Header's first byte the row length, AreaMap_Bytes a byte a
@@ -521,12 +521,12 @@ extern "C" void __cdecl EffectKind18Sub15_LinkLayer(unsigned size) {
         // Layer 0's frame node: its last pointer for this buffer is DrawLayers
         // dword 9 + 2 * buffer (layer 15's, below, is dword 0xBD + 2 * buffer).
         std::uint32_t& last = DrawLayers[9u + 2u * (buffer & 1u)];
-        SH_CALL(Gpu_LinkPrim)(reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(last)), AddressOf(next));
+        SH_CALL(Gpu_LinkPrim)(Wide(std::uint32_t*, last), AddressOf(next));
         last = AddressOf(next);
         Gfx_PacketNext = next + bytes;
         return;
     }
-    SH_CALL(Gpu_LinkPrim)(reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(UL(At(::bof3::Img(DrawLayers_addr) + 0x2f4 + 8 * buffer)))),
+    SH_CALL(Gpu_LinkPrim)(Wide(std::uint32_t*, UL(At(::bof3::Img(DrawLayers_addr) + 0x2f4 + 8 * buffer))),
                           AddressOf(next));
     unsigned char* const now = Gfx_PacketNext;
     SetUL(At(::bof3::Img(DrawLayers_addr) + 0x2f4 + 8u * Gfx_BufferIndex), AddressOf(now));

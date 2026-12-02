@@ -56,7 +56,7 @@ void Dispatch(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_2a.md section 2)",
                     who, state, entries, (unsigned)table);
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * state))))();
+    CodeFn(scenario_harness::Handler, UL(At(table + 4 * state)))();
 }
 
 // +1 up, Sprite_Current read afresh.

@@ -62,7 +62,7 @@ void Dispatch(const char* who, U table, unsigned entries, unsigned byte) {
         bof3::Fatal("%s: state byte +%u is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_2g.md section 6)",
                     who, byte, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(ULEffect2g(table + 4 * state)))();
+    CodeFn(Handler, ULEffect2g(table + 4 * state))();
 }
 
 // Sprite_Objects record `index` (the effect record's +0xB), as the originals

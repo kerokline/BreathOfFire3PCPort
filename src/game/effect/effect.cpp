@@ -180,7 +180,7 @@ constexpr Drain kDrainHp = {4, 0x98, 0xA0, 0xA4, 0xB0, 4, 1, false};
 
 constexpr Drain kDrainAp = {6, 0x9A, 0xA2, 0xA6, 0xB2, 8, 2, true};
 
-unsigned char* AtBattleMisc(battle_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtBattleMisc(battle_misc::U address) { return Wide(unsigned char*, address); }
 
 battle_misc::U WordBattleMisc(const unsigned char* p) {
     std::uint16_t v;
@@ -213,7 +213,7 @@ template <typename T, typename F> T As(F f) { return reinterpret_cast<T>(reinter
 
 namespace {
 
-unsigned char* AtBattleOdds(battle_odds::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtBattleOdds(battle_odds::U address) { return Wide(unsigned char*, address); }
 
 unsigned char* P(unsigned actor) { return move_script::At(battle_setup::at::Party(actor)); }
 
@@ -915,7 +915,7 @@ extern "C" void __cdecl Effect_ApplyResult() {
         const unsigned item = Word(At(BattleSprites_Action) + 2);
         handler = At(U32(Long(At(::bof3::Img(battle_damage::at::kItemHandlers.v) + 4 * (item >> 8)))))[item & 0xFF];
     }
-    reinterpret_cast<void (__cdecl*)()>(static_cast<std::uintptr_t>(U32(Long(At(::bof3::Img(Effect_Handlers_addr) + 4 * handler)))))();
+    CodeFn(void (__cdecl*)(), U32(Long(At(::bof3::Img(Effect_Handlers_addr) + 4 * handler))))();
 
     const unsigned t = Byte(::bof3::Img(battle_damage::at::kTarget.v));
     if (t <= 2 ? (static_cast<std::int32_t>(rv::As<records::PartyMember>(Party(t) - 0x10)->flags_130) & 0x10000) : (static_cast<std::int32_t>(rv::As<records::BattleEnemy>(Enemy(t) + battle_damage::at::kEObject)->flags_110) & 0x10000)) {

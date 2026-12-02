@@ -60,7 +60,7 @@ void Dispatch(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: sub-state byte +2 is %u, past the %u entries of 0x%X - the original jumps through the dword "
                     "after (docs/effect_5a.md section 7)",
                     who, sub, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(TL(table + 4 * sub)))();
+    CodeFn(Handler, TL(table + 4 * sub))();
 }
 
 // An index into one of the image's tables by a byte or word of the record,

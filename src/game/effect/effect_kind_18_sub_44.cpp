@@ -64,7 +64,7 @@ void Dispatch(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: sub-state byte +2 is %u, past the %u entries of 0x%X - the original jumps through the dword "
                     "after (docs/effect_6b.md section 7)",
                     who, sub, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * sub))))();
+    CodeFn(Handler, UL(At(table + 4 * sub)))();
 }
 
 // The quad's four corners projected into the POLY_FT4 at p, its depths set.
@@ -722,7 +722,7 @@ extern "C" void __cdecl AreaMapBD_BuildView(void) {
             {
                 const U last = ::bof3::Img(at::kLayerLast.v) + (Gfx_BufferIndex - row * 6u) * 8u;
                 unsigned char* const quad = item + Gfx_BufferIndex * 0x48u;
-                SH_CALL(Gpu_LinkPrim)(reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(ULRest3g(last))), AddressOf(quad));
+                SH_CALL(Gpu_LinkPrim)(Wide(std::uint32_t*, ULRest3g(last)), AddressOf(quad));
             }
             SetULRest3g(::bof3::Img(at::kLayerLast.v) + (Gfx_BufferIndex - row * 6u) * 8u, AddressOf(item + Gfx_BufferIndex * 0x48u));
             {
@@ -1236,7 +1236,7 @@ extern "C" void __cdecl EffectKind18Sub44_Commit(unsigned size) {
     const U bytes = size & 0xFFu;
     const U limit = (static_cast<U>(buffer) << 16) + ::bof3::Img(at::kPoolLimit);
     if (limit <= AddressOf(next) + bytes) return;
-    SH_CALL(Gpu_LinkPrim)(reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(ULEffect6c(::bof3::Img(at::kLayerTails.v) + 8 * buffer))),
+    SH_CALL(Gpu_LinkPrim)(Wide(std::uint32_t*, ULEffect6c(::bof3::Img(at::kLayerTails.v) + 8 * buffer)),
                           AddressOf(next));
     unsigned char* const now = Gfx_PacketNext;
     SetUL(::bof3::Img(at::kLayerTails.v) + 8u * Gfx_BufferIndex, AddressOf(now));

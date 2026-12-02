@@ -62,7 +62,7 @@ void DispatchEffect6d(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: sub-state byte +2 is %u, past the %u entries of 0x%X - the original jumps through the dword "
                     "after (docs/effect_6d.md section 7)",
                     who, sub, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(table + 4 * sub)))();
+    CodeFn(Handler, UL(table + 4 * sub))();
 }
 
 // The variant the spawn's x cell (+0x36, movsx) names, checked against the
@@ -110,7 +110,7 @@ void StepUp() { S()[2] = static_cast<unsigned char>(S()[2] + 1); }
 
 // The enemy record +0xC holds (Place stores it): its bytes +1 and +2, read
 // again for every test.
-const unsigned char* Watched() { return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(rv::As<records::EffectWork>(S())->work_0c)); }
+const unsigned char* Watched() { return Wide(const unsigned char*, rv::As<records::EffectWork>(S())->work_0c); }
 
 bool WatchedIs(unsigned char a, unsigned char b) {
     const unsigned char* const r = Watched();

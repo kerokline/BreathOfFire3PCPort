@@ -53,7 +53,7 @@ std::int32_t S16(U v) { return static_cast<std::int16_t>(v & 0xFFFFu); }
 
 U AddressOf(const void* p) { return Low32(p); }
 
-unsigned char* P(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* P(U a) { return Wide(unsigned char*, a); }
 
 void Copy4(unsigned char* to, const unsigned char* from) { std::memcpy(to, from, 4); }   // mov reg, [from]; mov [to], reg
 
@@ -114,7 +114,7 @@ void Dispatch(const char* who, U table, unsigned entries, unsigned byte) {
         bof3::Fatal("%s: state byte +%u is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_3d.md section 7)",
                     who, byte, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(table + 4 * state)))();
+    CodeFn(Handler, UL(table + 4 * state))();
 }
 
 void NextState() { S()[1] = static_cast<unsigned char>(S()[1] + 1); }

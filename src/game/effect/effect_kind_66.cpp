@@ -93,7 +93,7 @@ void Jump(const char* who, U table, unsigned entries, unsigned index) {
         bof3::Fatal("%s: state byte is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_2f.md section 2)",
                     who, index, entries, (unsigned)table);
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * index))))();
+    CodeFn(scenario_harness::Handler, UL(At(table + 4 * index)))();
 }
 
 // A Sprite_ObjectsExtra record by the dword +0x18: a Fatal past the four.
@@ -140,7 +140,7 @@ void Dispatch(const char* who, U table, unsigned entries, unsigned byte) {
         bof3::Fatal("%s: state byte +%u is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_2g.md section 6)",
                     who, byte, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(ULEffect2g(table + 4 * state)))();
+    CodeFn(Handler, ULEffect2g(table + 4 * state))();
 }
 
 // The growing / shrinking outline of the window at frame count b (+9):

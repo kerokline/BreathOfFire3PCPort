@@ -76,7 +76,7 @@ void Dispatch(const char* who, U table, unsigned entries, unsigned which) {
         bof3::Fatal("%s: byte +%u is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_2d.md section 2)",
                     who, which, state, entries, (unsigned)table);
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * state))))();
+    CodeFn(scenario_harness::Handler, UL(At(table + 4 * state)))();
 }
 
 unsigned char* SparkEffect2d(unsigned i) { return EffectKind30_Shards + i * effect_2d::at::kSparkStride; }
@@ -113,7 +113,7 @@ void DispatchEffect2e(const char* who, U table, unsigned entries, unsigned byte)
         bof3::Fatal("%s: byte +%u is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_2e.md section 2)",
                     who, byte, index, entries, (unsigned)table);
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * index))))();
+    CodeFn(scenario_harness::Handler, UL(At(table + 4 * index)))();
 }
 
 // +2 up, Sprite_Current read afresh.
@@ -959,8 +959,8 @@ extern "C" unsigned char __cdecl EffectGlowSparks_Run(void) {
             bof3::Fatal("EffectGlowSparks_Run: spark %u's state +1 is %u, past the %u entries of EffectGlowSparks_States - "
                         "the original calls through the dword after (docs/rest_3e.md section 7)",
                         i, state, EffectGlowSparks_States_count);
-        reinterpret_cast<void (__cdecl*)(unsigned char*)>(
-            static_cast<std::uintptr_t>(ULRest3e(reinterpret_cast<const unsigned char*>(EffectGlowSparks_States) + 4 * state)))(k);
+        CodeFn(void (__cdecl*)(unsigned char*),
+               ULRest3e(reinterpret_cast<const unsigned char*>(EffectGlowSparks_States) + 4 * state))(k);
         SH_CALL(EffectGlowSparks_Draw)(k);
         any = 1;
     }

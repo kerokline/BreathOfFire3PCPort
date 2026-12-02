@@ -56,7 +56,7 @@ void Dispatch(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: sub-state byte +2 is %u, past the %u entries of 0x%X - the original jumps through the dword "
                     "after (docs/effect_5a.md section 7)",
                     who, sub, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(TL(table + 4 * sub)))();
+    CodeFn(Handler, TL(table + 4 * sub))();
 }
 
 // Prim_VertexScratch's four SVECTORs (x, y, z words at +0, +2, +4; the pads
@@ -146,7 +146,7 @@ void DispatchEffect5b(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: sub-state byte +2 is %u, past the %u entries of 0x%X - the original jumps through the dword "
                     "after (docs/effect_5b.md section 7)",
                     who, sub, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * sub))))();
+    CodeFn(Handler, UL(At(table + 4 * sub)))();
 }
 
 // One of the image's byte arrays by an index the record supplies (unchecked by

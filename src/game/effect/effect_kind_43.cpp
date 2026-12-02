@@ -122,7 +122,7 @@ void Dispatch(const char* who, const void* table, unsigned entries, unsigned sta
         bof3::Fatal("%s: state byte is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_2c.md section 6)",
                     who, state, entries, (unsigned)AddressOfEffect2c(table));
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(ULEffect2c(static_cast<const unsigned char*>(table) + 4 * state)))();
+    CodeFn(scenario_harness::Handler, ULEffect2c(static_cast<const unsigned char*>(table) + 4 * state))();
 }
 
 // Effect_FindFree's record (answer & 0xFF, as the original widens it): a Fatal
@@ -567,7 +567,7 @@ void EffectKind43_Inject() {
     // DIV-0186: armed after the self-test, which compares ours with Capcom's at
     // 0x92EC80.
     static const std::uint8_t ash_was = 0, ash_is = 1;
-    bof3::PatchBytes("AshRoom", AddressOfEffect2c(&effect_2c::g_ash_room), &ash_was, &ash_is, 1);
+    bof3::PatchBytes("AshRoom", &effect_2c::g_ash_room, &ash_was, &ash_is, 1);
     bof3::Log("DIV-0186    kind 0x6B's particles in a room of %u (the original's holds 1,881): %s", at::kPixelRoom,
               effect_2c::g_ash_room ? "on" : "OFF (BOF3X_ORIGINAL=AshRoom)");
 }

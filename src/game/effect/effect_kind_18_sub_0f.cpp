@@ -84,7 +84,7 @@ void DispatchEffect5b(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: sub-state byte +2 is %u, past the %u entries of 0x%X - the original jumps through the dword "
                     "after (docs/effect_5b.md section 7)",
                     who, sub, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * sub))))();
+    CodeFn(Handler, UL(At(table + 4 * sub)))();
 }
 
 // One of the image's byte arrays by an index the record supplies (unchecked by
@@ -211,7 +211,7 @@ void DispatchEffect5c(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: sub-state byte +2 is %u, past the %u entries of 0x%X - the original jumps through the dword "
                     "after (docs/effect_5c.md section 6)",
                     who, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * state))))();
+    CodeFn(Handler, UL(At(table + 4 * state)))();
 }
 
 // --- sub-kind 0x50's small tables (the variant and the flag index) -----------------------
