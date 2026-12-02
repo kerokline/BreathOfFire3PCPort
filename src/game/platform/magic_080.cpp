@@ -683,7 +683,7 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
         bof3::Log("DIV-0100    no CAPCOM.AVI and no PC disc: a disc-only install (BOF3X_EXEIMAGE's disc-built image) "
                   "starts as a local install, the CD root empty");
     }
-    Game_HInstance = hinstance;
+    Game_HInstance.SetValue(hinstance);   // a value, never window + word (docs/based-image-design.md 5.4)
 
     // The window class, or SDL's video (game_window.h): where the port
     // registered its class. The window procedure, the FMV player and the

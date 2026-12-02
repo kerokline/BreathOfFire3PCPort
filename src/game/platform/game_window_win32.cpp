@@ -147,7 +147,7 @@ void* Create(void* hinstance, bool borderless) {
     const DWORD style = borderless ? kBorderlessStyle : kWindowedStyle;
     HWND hwnd = CreateWindowExA(0, StrImage(::bof3::Img(kStrClass.v)), kTitle, style, r.left, r.top, r.right - r.left,
                                 r.bottom - r.top, nullptr, nullptr, static_cast<HINSTANCE>(hinstance), nullptr);
-    Game_Hwnd = hwnd;
+    Game_Hwnd.SetValue(hwnd);   // a value, never window + word (docs/based-image-design.md 5.4)
     bof3::Log("DIV-0032    window %s: %ld,%ld %ld x %ld%s", borderless ? "borderless" : "windowed", r.left, r.top,
               r.right - r.left, r.bottom - r.top, win_main::g_background ? "; DIV-0033 runs unfocused" : "");
     ShowWindow(hwnd, SW_SHOW);
@@ -300,7 +300,7 @@ void* AfterCreate(SDL_Window* window, void* hinstance_) {
     HINSTANCE hinstance = static_cast<HINSTANCE>(hinstance_);
     g_hwnd = static_cast<HWND>(SDL_GetPointerProperty(SDL_GetWindowProperties(window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr));
     if (!g_hwnd) bof3::Fatal("game_window: the SDL window has no HWND: %s", SDL_GetError());
-    Game_Hwnd = g_hwnd;
+    Game_Hwnd.SetValue(g_hwnd);   // a value (docs/based-image-design.md 5.4)
     // The port's class icon, BOF3.exe's BOF3_ICON (DIV-0095's exe host sets
     // its own once a frame is drawn, exe_icon.cpp), and its black background.
     const char* icon = StrImage(::bof3::Img(kStrIcon.v));

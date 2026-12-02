@@ -366,9 +366,10 @@ struct alignas(A) Box {
 //   32-bit:        DInputWord(p) is Low32(p); DInputOf(T, w) the widening's
 //                  tokens (macros, as Low32 and Wide).
 //   narrow 64-bit: Low32's check and the zero-extension.
-//   based:         the table's lookups, out of line, written with the table by
-//                  stage B's handle unit (WB3b); until then nothing defines
-//                  them, and the based preset compiles and does not link.
+//   based:         the table's lookups, out of line, defined with the table
+//                  g_dinput at the end of game/platform/d_input.cpp (stage
+//                  B's handle unit, WB3b); the slots' stores and reads there
+//                  spell them through d_input.cpp's DInputSet and DInputAs.
 #if defined(BOF3X_BASED)
 std::uint32_t DInputHandle(void* object);
 void* DInputObject(std::uint32_t handle);
