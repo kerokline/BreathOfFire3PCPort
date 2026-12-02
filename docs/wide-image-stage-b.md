@@ -218,6 +218,36 @@ based build. This is the based compile's whole list on today's tree. Other
 code-side work (the bare widenings, `PatchBytes`, the objects of ours) is
 not a compile error in the based build; the census and the runs find it.
 
+**Two traps from CI on wave 0** (fixed in `c06e8b56`): a 32-bit-only file
+(`save_menu_fuzz.cpp`) defined its own two-argument `Wide`, which the 32-bit
+macro swallowed - the Linux build never compiles fuzz files, so only CI's
+i686 job sees such a clash (renamed `WideNoise`); and
+`tools/ledger_switches.py` read the native `PatchBytes` overload as a wrapper
+with no literal (it now skips an overload of the API itself).
+
+#### WD1 and WD2, as run (2026-12-01, the laptop, two agents in parallel)
+
+- **WD1** (`src/game/effect`, `e066a4c0`): 20 `Wide`, 149 `CodeFn`, the 8
+  `PatchBytes` sites on the native overload; 123 files. Every site was
+  today's exact spelling; no row left, none misclassed. The 129 effect
+  objects compile narrow and based, 0 errors. `frame_callees.cpp:120, 123`
+  store our functions through `Address(reinterpret_cast<const void*>(&f))`,
+  not `Low32(&f)`: hosted only (code words 6.1), no based compile error,
+  left.
+- **WD2** (`src/game/magic`, `boss`, `21a5eb7e`): 17 `Wide`, 109 `CodeFn`;
+  98 files. One row misclassed: `ebonfire_ring.cpp:176`, a `Fn` helper the
+  census gave side `word`; every caller passes a function type and a
+  `Code(...)` word, so it is `CodeFn`. The 195 objects compile narrow and
+  based, 0 errors.
+- **The coordinator**, after both merged: `--check` ok; `--check-based` ok,
+  798 widenings, 338 crossings read, 0 unread, **278 bare code-side
+  widenings left** (536 before). A rewrite changes the text of a line that
+  also holds a narrowing, and the census keys a row by its text, so a unit's
+  `--check` reports those rows as new until the coordinator regenerates
+  (WD1: 4). Regenerate before every push.
+- **Not run:** i686 `codegen_same.py` (the desktop's D-gate for wave 1), CI's
+  `fnptr_census.py --check` (this PR's run), a game run.
+
 ### Waves 1 to 3: the widenings and the switches, by directory (ten units and WB2)
 
 Each WD unit rewrites, in its own files only: the `side = image` and
