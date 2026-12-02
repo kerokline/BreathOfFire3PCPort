@@ -8,15 +8,32 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
 
-**The wide-image round's stage B, waves 0 to 3, 2026-12-01..02 (branch `wide-image/stage-b`, PR #312).** Every
+**The wide-image round's stage B, waves 4 and 5, 2026-12-02 (branch `wide-image/stage-b2` off `main` `c06ca0a5`, not
+merged, no PR yet).** Run on the desktop, six Opus agents in worktrees, the Linux halves in the WSL. Wave 4 put our
+objects in the window: the room of ours (`0x01000000..0x02000000`, a bump allocator; 42 objects, 905,126 bytes), the
+`move` rows on the arena, the DirectInput handles as a table, the FileToken as an index, `Music_Events` as an index
+table, `Game_Hwnd` / `Game_HInstance` through `Slot32::Value()` / `SetValue()`. Wave 5 wrote the start-up: the layout
+table (15 ranges), the window and the low fence on POSIX, the task switch's based form, the snapshot's task entry and
+`dll_base` page (the quicksave format unchanged), the crash reporter, and the Windows start-up with a placed stack
+whose first frame handles what nothing else does (a probe, 29 lines, 0 failed); a compile-only `x86_64-based` preset;
+a census tool unit (W5-t) so that orphan verdicts fail. i686 `codegen_same.py` 0 differ of 1,134 on every unit's
+branch and on the wave 4 tip (the wave 5 tip's gate is the doc's); the based compile 0 errors on Linux and Windows; it does not link (three names: `CodeLookup`, `PatchBytes`,
+`OwnToken`). Nothing a player sees changes; no ledger entry. **Open:** the ten routes for waves 4 and 5 (the Windows
+exe hosts at both widths, the narrow Linux ELF), the PR at the owner's word, the `Game_HInstance` call (stage B doc
+section 7, call 6); then stage C, the first based run ([`wide-image-stage-b.md`](wide-image-stage-b.md) section 3,
+"What waves 4 and 5 leave for stage C").
+
+**The wide-image round's stage B, waves 0 to 3, 2026-12-01..02 (branch `wide-image/stage-b`, PR #312, merged as `main`
+`c06ca0a5`).** Every
 crossing of the based image's window that stage A counted is written through one door: `Wide` for a game word to a data
 pointer, `CodeFn` / `CodeTarget` for a code word, `OwnCode` for a function of ours, `BOF3_VALUE_IN_POINTER` for a value
 a pointer only carries; on the 32-bit build each door is a macro of today's tokens. Bare widenings 1,093 to 34, bare
 code-side 536 to 0; the compile-only based preset `linux-x86_64-based` compiles every object (616 failed at wave 0). The
 narrow Linux ELF's ten routes are identical to the round's base on all 45,257 ticks; the desktop's i686 `codegen_same.py`
 for waves 0 to 2 is 0 differ of 1,134 objects. CI runs `width_census.py --check-based --no-bare-code`. Nothing a player
-sees changes; no ledger entry. **Open:** the Windows routes and wave 3's D-gate (the desktop); waves 4 and 5, then stage
-C, the first based run ([`wide-image-stage-b.md`](wide-image-stage-b.md)).
+sees changes; no ledger entry. The desktop's wave 3 checks ran on 2026-12-02 (PR #312's comments; the doc's "The
+desktop's gates for wave 3"): i686 0 differ, the hosted suite 0 mismatches, and the ten routes on the Windows exe hosts
+identical to the base at 64 and 32 bits; `f490088c` alone 0 differ.
 
 **The wide-image round's stage A, run 2026-11-30 (branch `wide-image/round`, not merged; IDEAS I53, road (B), the
 based image).** On the owner's word. Nothing in `src/` changed. **The window probe passes on every system the `Probes`

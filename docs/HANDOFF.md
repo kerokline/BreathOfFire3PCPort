@@ -1,6 +1,7 @@
 # Handoff — next session
 
-**Status:** IN PROGRESS (2026-11-23: `main` is `1071ec91`, the PR #278 merge, the PSP preset; item 00's first bullet is that day's proofs, run at the tip before it, `0805b220`; the rest of this file is as of 2026-11-20: `main` was `e9c1fb41`, the PR #267 merge; `v0.1.0-beta.1` was published on 2026-11-08 from `44fd3204`, the PR #212 merge; merged since the beta: PRs #213, #214, #217..#222, #224 and #227..#267 ([`STATUS.md`](STATUS.md) has a line each), none of it released; the item numbers below were not renumbered by this pass)
+**Status:** IN PROGRESS (2026-12-02: item 000's step 1 rewritten for the wide-image round's stage B, waves 4 and 5 on
+branch `wide-image/stage-b2` off `main` `c06ca0a5`, the PR #312 merge; 2026-11-23: `main` is `1071ec91`, the PR #278 merge, the PSP preset; item 00's first bullet is that day's proofs, run at the tip before it, `0805b220`; the rest of this file is as of 2026-11-20: `main` was `e9c1fb41`, the PR #267 merge; `v0.1.0-beta.1` was published on 2026-11-08 from `44fd3204`, the PR #212 merge; merged since the beta: PRs #213, #214, #217..#222, #224 and #227..#267 ([`STATUS.md`](STATUS.md) has a line each), none of it released; the item numbers below were not renumbered by this pass)
 [`STATUS.md`](STATUS.md) says where the project stands. This file is what to
 pick up, how, and the traps already paid for. It **points at evidence rather
 than restating it**.
@@ -49,22 +50,23 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      the exe host's self-test exit 0. Not run: the moved base (D443, PR #308), the 64-bit build, the ten routes on
      Windows. Sites 16, 20, 21, 26 no route reaches. `analysis/yield_audit.tsv` carries Y1's sites (`--check` 0).
      **Next, for a new session (the owner, 2026-12-01: stage B and Y2a go to another session):**
-       1. **Stage B: waves 0 to 3 done, PR #312** ([`wide-image-stage-b.md`](wide-image-stage-b.md) section 3, the
-          "as run" subsections; 2026-12-01..02, the laptop, units in worktrees, two agents at a time). The helpers
-          (`Wide`, `CodeFn`, `CodeTarget`, `OwnCode`, `CodeSlot32`, `BOF3_VALUE_IN_POINTER`, `BOF3_IN_WINDOW`, the native
-          `PatchBytes`), the compile-only preset `linux-x86_64-based`, and every widening of WB1 and WB4 written
-          through them: **1,093 bare widenings to 34, 536 bare code-side to 0; the based compile 616 failing objects
-          to 0** (it compiles; it does not link). The narrow Linux ELF's ten routes identical to the base `9d290115` on
-          all 45,257 ticks; the desktop's D-gate for waves 0 to 2, 0 differ of 1,134. **Call 4 done:** `--check-based
-          --no-bare-code` in CI (`checks.yml`). Three census blind spots found and fixed on the way (a count that falls
-          is read too): `reloc_census` and `reloc_bare` did not know the doors, and the census's template helpers
-          took their side from the wrong place. **Owed, the desktop:** the ten routes on the Windows exe hosts, and
-          `codegen_same.py` for wave 3 and for `f490088c` alone (it adds a `uintptr_t` step; the doc's "other
-          spellings"). **Next, after PR #312 merges (the owner, 2026-12-02): wave 4** - WB3a on the laptop (the room
-          of ours, `BOF3_IN_WINDOW` on the ten statics, every `move` verdict and W0-r's finds, `LowAlloc` on the
-          arena, `OurImage`; also the leftovers: `task_census.cpp`'s `Native`, `wav_dump.cpp:568`, a message helper
-          for the four return-address sites), WB3b on the desktop (the DirectInput handles); then wave 5 (WB5a, WB5b
-          here, WB5c on the desktop); then stage C, the first based run.
+       1. **Stage B: waves 0 to 3 merged (PR #312, `main` `c06ca0a5`); waves 4 and 5 run on the desktop on branch
+          `wide-image/stage-b2`, not merged, no PR yet** ([`wide-image-stage-b.md`](wide-image-stage-b.md) section 3,
+          the "as run" subsections). Waves 0 to 3 (2026-12-01..02, the laptop): every widening through the doors,
+          1,093 bare widenings to 34, 536 bare code-side to 0, the based compile 616 failing objects to 0; call 4
+          (`--check-based --no-bare-code` in CI). **The desktop's wave 3 checks ran** (2026-12-02, PR #312's comments,
+          now the doc's "The desktop's gates for wave 3"): i686 0 differ of 1,134, the hosted suite 0 mismatches, the
+          ten routes on the Windows exe hosts identical to the base at 64 and 32 bits, and `f490088c` alone 0 differ.
+          Waves 4 and 5 (2026-12-02, the desktop, six Opus agents in worktrees under `D:\bof3x-runs\sb2`, the Linux
+          halves in the WSL): the room of ours and our statics in it, the handles, the start-up on POSIX and
+          Windows, the task switch, the snapshot and the reporter, and W5-t's orphan-verdict check; i686 0 differ on
+          every unit and on the wave 4 tip, the based compile 0 errors on Linux and on the new `x86_64-based`
+          preset; it does not link. **Owed:** the ten routes for waves 4 and 5 on the Windows exe hosts at both
+          widths and on the narrow Linux ELF (the desktop quiet and hands-off); the final tip's gate if the doc's
+          line for it is still a placeholder; the PR, at the owner's word. **For the owner:** `Game_HInstance` in a
+          based Windows exe (the doc's section 7, call 6: two answers, neither chosen). **Next: stage C, the first
+          based run** - the list is the doc's "What waves 4 and 5 leave for stage C" (the link's three names
+          `CodeLookup`, `PatchBytes`, `OwnToken`; the PIE link; `make_exe.py`'s based PE; and the rest).
        2. **Y2a is built (2026-12-01, the desktop, branch `quicksave/y2a-frame-record`;
           [`yield-site-record.md`](yield-site-record.md) 8)**: the frame record - the table (`kFrames`, no row yet),
           the marks (`FrameAt`, `FrameBody` around `FieldTaskLoop`'s handler call), `Task_YieldFrames`, the list at

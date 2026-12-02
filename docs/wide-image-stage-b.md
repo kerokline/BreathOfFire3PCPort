@@ -2,7 +2,9 @@
 
 **Status:** IN PROGRESS (2026-12-01: wave 0 run on the laptop and merged into `wide-image/stage-b`
 off `main` `133acb6a`, section 3 "Wave 0 as run"; waves 1 to 3 and the other spellings merged, the desktop's D-gate for waves 0 to 2 passed (0 differ), the narrow Linux ELF's ten routes identical to the base, and call 4 done (`--check-based --no-bare-code` in CI), 2026-12-02; the yield
-track's Y1 is merged, PR #309). The staging below was written on `wide-image/round` at `b6feeade`, the head of
+track's Y1 is merged, PR #309; PR #312 merged as `main` `c06ca0a5`, the desktop's wave 3 gates and D-routes
+passed, section 3; waves 4 and 5 run on the desktop on `wide-image/stage-b2`, not merged, the routes for them owed,
+2026-12-02, section 3 "Wave 4 as run" and "Wave 5 as run"). The staging below was written on `wide-image/round` at `b6feeade`, the head of
 PR #307, stage A, and its counts are that tree's unless a line says otherwise. Stage B of
 [`wide-image-round.md`](wide-image-round.md) section 4, cut into units for a
 coordinator to launch group by group. It waits for stage A's merge
@@ -570,6 +572,522 @@ Radeon; scratch `~/bof3x-runs/sb1202` (`all.sh`, `all.out`).
 times on both sides. So the narrow Linux build computes what it computed
 before stage B, as the helpers' narrow bodies promise.
 
+#### The desktop's gates for wave 3, as run (2026-12-02)
+
+From PR #312's two comments of that day (17:56Z and 21:07Z), and one
+comparison run after them.
+
+**The D-gate, wave 3.** Run on the Windows desktop at the tip `984089c5`
+against `9d290115` (the merge base with `main`, unchanged; its build of that
+morning reused), so the comparison covers waves 0 to 3 together.
+
+| Check | Result |
+|---|---|
+| the i686 build (llvm-mingw) of the tip | builds, 0 errors |
+| `codegen_same.py <base>/build <tip>/build`, code and data | 1,134 objects compared, **0 differ** |
+| the hosted shadow suite (`BOF3X_SELFTEST_ONLY=1 BOF3X_SHADOW='*' BOF3X_LANG=original`, a launcher copy with no ini) | `done` in 959 s, exit 0; 922 `MISMATCHES` lines, all 0; no FATAL |
+| the exe host's self-test, 32-bit (`BOF3X_EXEFILE=1 --host exe`) | exit 0, 10,422 log lines, no FATAL |
+| the same on the moved base (`BOF3X_IMAGEBASE=0xA00000`) | exit 0, 10,422 log lines, no FATAL |
+
+The objects the doc asked the D-gate to look at (WD9's two `template_mixed`
+helpers, `item_trade.cpp` and `menu_list.cpp`) are among the 0 differ, as is
+every other object.
+
+**The other spellings on their own.** `codegen_same.py` of `main` `c06ca0a5`
+(PR #312's merge) against the build of the wave 3 tip `984089c5`, so the
+commit `f490088c` alone: **1,134 objects, 0 differ** (the desktop,
+2026-12-02, `D:\bof3x-runs\sb2\codegen_f490.txt`). Its `uintptr_t` step on a
+32-bit word changes no i686 byte.
+
+**The D-routes after wave 3.** The ten state-hash routes on the Windows exe
+hosts, ours against ours: the tip `984089c5` against `9d290115`, at 64 and 32
+bits, on the install `D:\bof3x-runs\orig6\home` (`BOF3X_OPT=none`,
+`BOF3X_LAYERING=0`, `BOF3X_SCALE=2`, the tip's `tools/statehash_skip.txt`;
+the conditions of Y2a's check and of `o7w32` / `o7w64`). 42 runs, each rc 0
+at its first attempt, on a quiet machine with the owner away; no compiler
+seen during any; none set aside.
+
+| Route | Ticks compared | base64 against tip64 | base32 against tip32 | tip32 against tip64 |
+|---|---|---|---|---|
+| `field_menu` | 1,409 | identical | identical | identical |
+| `menu_screens` | 1,729 | identical | identical | identical |
+| `combat` | 2,561 | identical | identical | identical |
+| `shop` | 3,137 | identical | identical | identical |
+| `dragonTransform` | 4,289 | identical | identical | identical |
+| `cutsceneAndNue` | 7,425 (7,361 at 32 bits) | identical | identical | identical |
+| `whelpBoss` | 13,185 (13,121 at 32 bits) | identical | identical | identical |
+| `worldMapAndAreaTransition` | 2,113 | identical | identical | identical |
+| `caughFish` | 3,841 | identical | identical | identical |
+| `masterAndManillo` | 5,505 | identical | identical | identical |
+
+- **The noise floor:** a second base run of `field_menu` at each width is
+  identical to the first on all 1,409 ticks.
+- **64 ticks:** on `cutsceneAndNue` and `whelpBoss` the 32-bit runs are 64
+  ticks shorter than the 64-bit runs, on the base and the tip alike, so it is
+  not stage B's. Not looked into.
+- **Not compared:** Capcom's side (the `orig7` pairs).
+
+With these, everything section 6 names as the desktop's after wave 3 is run.
+
+#### Wave 4 as run (2026-12-02, the desktop; branch `wide-image/stage-b2` off `main` `c06ca0a5`)
+
+Wave 4 ran on the desktop, not on the laptop as section 6 planned for WB3a:
+two Opus agents in parallel, each in a worktree under `D:\bof3x-runs\sb2`,
+the Linux half built in the WSL. Merge order on `wide-image/stage-b2`: WB3b
+(`697435db`; census `9073364f`), then WB3a (`da56fdfd`), then the
+coordinator's `1f5d406d`.
+
+**WB3b, the handles** (one commit, `162c2392`). Every based branch written in
+full; on i686 and the narrow 64-bit builds each change is today's tokens.
+
+- **The DirectInput table** (design 5.4). `d_input.cpp` spells the four
+  slots' stores and reads through two local macros, `DInputSet(slot, p)` and
+  `DInputAs(T, slot)`: the slot's own `=` and `static_cast` on the 32-bit and
+  narrow builds, `slot.v = DInputWord(p)` and `DInputOf(T, slot.v)` in the
+  based build (the macros are needed because on i686 the slot's `v` is the
+  pointer, so `slot.v = DInputWord(p)` cannot be written for every build).
+  `g_dinput[8]` and the lookups `DInputHandle` / `DInputObject` that wave 0
+  declared are defined at the end of `d_input.cpp` (based only). A handle is
+  index + 1; the same object stored twice keeps its handle; an entry no slot
+  names is taken again, so the table cannot fill (four slots, eight entries).
+  `pad_read.cpp`'s self-test copies the two slots' words (`.v`) and puts them
+  back without a door.
+- **The FileToken as an index.** In the based build every stream goes into
+  `file_token.cpp`'s table (64 slots) and the token is `Wide(char*, index + 1)`;
+  `File_Slots[slot]` and Cfg_Load's local store it through `Slot32` as any
+  word (0 stays "no stream" for File_Open's scan). A token outside the window
+  or past the table is a Fatal. `file.cpp`, `music_seq.cpp`, `sound_in.cpp`
+  needed no code change; the 32-bit and narrow builds keep D412's table.
+- **`Game_Hwnd`, `Game_HInstance`: what the design had wrong.** It said "left
+  as values", but a `Slot32` store is `Low32`, a Fatal in the based build for an
+  HWND, an SDL window id or a module handle, and a read is window + word. New
+  `Slot32::Value()` / `SetValue(p)` (`slot32.h`): the slot's own read and
+  store on the 32-bit and narrow builds; in the based build the 32 bits
+  themselves (`Value()` inside `BOF3_VALUE_IN_POINTER`), and `SetValue` a
+  Fatal for a value above 4 GB. Writers `game_window_win32.cpp:150, 303`,
+  `game_window_other.cpp:57`, `magic_080.cpp:686`; readers moved to
+  `Value()` `game_window.cpp:539`, `shell.cpp:135`,
+  `input_script.cpp:796, 803`.
+- **Census corrections.** `Music_File` is not a FileToken: it is the
+  `Crt_malloc` block the BGM file is read into (`symbols.toml`), so
+  `music_seq.cpp:267` and `sound_in.cpp:387` are `heap` (and WB3a's
+  `sound.cpp:538`, `sound_ours.cpp:1453` the same). `sound_in.cpp:238` stores
+  the self-test's stand-in `file[16]`, a static of ours: a `move`
+  (`BOF3_IN_WINDOW_ALIGNED`). One verdict added: `slot32.h:143` `two_step`,
+  `handle`.
+- **`Music_Events` could not be done as written** in WB3b's files: on POSIX
+  the event is the address of an object in `os/posix/event.cpp`'s static
+  `g_pool`, outside the window. Left to WB3a (below).
+- **Measured:** i686 `codegen_same.py` against `D:\bof3x-runs\sb2\base\build`
+  1,134 objects, 0 differ; the x86-64 Windows build rc 0; eleven changed
+  files compiled for Windows x86-64 with `-DBOF3X_BASED -fsyntax-only` (the
+  DirectInput branch is Windows code the Linux based preset does not
+  compile), 0 errors; the preprocessed `d_input.cpp` holds 4 `DInputHandle`
+  and 8 `DInputObject` uses; in the WSL the narrow `linux-x86_64` build and
+  the based `bof3x_compile` rc 0, 0 errors. The exe host's self-test at 32 and
+  64 bits: exit 0, 10,422 lines, 0 FATAL each. `reloc_census`, `data_census
+  --strict`, `reloc_bare`, `--check-based --no-bare-code` ok;
+  `width_census --check` 4 new rows, all deliberate. **Not run:**
+  `pad_read`'s own self-test (only under `BOF3X_SHADOW=pad_read`); the based
+  branches (no link before stage C).
+
+**WB3a, the room of ours and the statics** (`6360c022`, `39de3c07`, then WB3b
+merged in with no conflict, `f0d4eb6a`, then `70178955`, `97606639`).
+
+- **The room of ours** (`src/common/window_room.cpp`, compiled in the based
+  build alone): `window::RoomTake(bytes, align)`, a bump allocator over the
+  window's words `0x01000000..0x02000000` (`window::kRoomLo`, `kRoomHi` in
+  `image_base.h`'s based block), the cursor a `constinit` atomic (ready before
+  any initialiser), a block's pages committed in 64 KB grains by
+  `os::MemCommit` when taken; a Fatal for no room, a bad alignment, a refused
+  commit, or `g_window` still 0. `window::RoomUsed()` for a message.
+- **`BOF3_IN_WINDOW` on 42 objects** (sizes from the narrow x86-64 ELF,
+  `nm -S`):
+
+  | Objects | Size |
+  |---|---|
+  | render shim `g_dd`, `g_device`, `g_viewport`, `g_material` | 8 B each |
+  | sound `g_device`; `g_pool` | 0x18; 0x3C000 |
+  | the self-test's `fmt_mono`, `fmt_ring`, `fmt_8` | 0x12 each |
+  | the moved system pool (function-local) | 0x8000 |
+  | `g_messages` | 0x9C |
+  | `g_ctrl`, `g_labels` | 0xC0 each |
+  | pause `g_text` | 0x180 |
+  | `g_particles`, `g_pixels` (both `_ALIGNED(4)`) | 0x1C200, 0x38400 |
+  | `g_far`; `g_extra` | 0x40400; 0x30 |
+  | `g_warp_message` | 0x400 |
+  | `kLabelCodes`, `g_lines`, `g_tabs`, `g_heads`, `g_disc_labels` | 0x12, 0x340, 0x30, 0x40, 0x18 |
+  | the twelve labels buffers | 0x800 together |
+  | `g_slides` (now `Slide[14]`) | 0xE0 |
+  | `g_fakes`, `g_fake_device` | 0x3000, 0x30 |
+  | snapshot's `kTextA`, `kTextB`, `g_test_warp_page` | 0x1F, 0x23, 0x40 |
+
+  **The room's total: 905,126 bytes (0xDCFA6), at most 905,197 with
+  alignment, 5.4 % of its 16 MB.**
+- **From the arena in the based build** (`game/arena_alloc.h`, a standard
+  allocator over `Crt_malloc` / `Crt_free`): the mp3 `Decoder` (placement in a
+  `Crt_malloc` block, its frame word `Low32(&d->frame_store)`), `g_roll_text`,
+  the reading row's blocks (`READING_ROW_MALLOC` / `_FREE` in `dat_load.cpp`),
+  the SOUND self-test's bank payloads, snapshot's stand-in arenas. `LowAlloc` /
+  `LowFree` are `Crt_calloc` / `Crt_free` on every based system; the arena is
+  always on there (`BOF3X_ARENA=0` a Fatal).
+- `rdata::Const` answers `Img(pc)` in the based build; its five readers in
+  WB3a's files (`music.cpp:419, 420, 625, 626`, `sound.cpp:645`) go through
+  `Wide(const float*, ...)`. `OurImage` (`span_words.h`) lists the room as its
+  one content section in the based build.
+- Wave 3's leftovers: `task_census.cpp` `WordPlace(U)` for the three word
+  callers (`Native` keeps the return address); `wav_dump.cpp`'s
+  `PatchSlotWord(slot, OwnCode(&HookDirectSoundCreate))`; `CallerTag(p)` in
+  `code_word.h` (`Low32` on 32-bit and narrow; the offset into our module in
+  the based build) at `title.cpp:1581, 1586`, `area_map.cpp:3298, 3303`,
+  `text.cpp:182`, `msg_box.cpp:1433`.
+- **`Music_Events` kept as a value, by an index table, not the window: what
+  the design had wrong.** In the based build the slots hold index + 1 into a
+  table in `music.cpp` (`MUSIC_EVENT_SET` / `MUSIC_EVENT` /
+  `MUSIC_EVENT_CLOSED`), not `os/posix/event.cpp`'s `g_pool` moved into the
+  window: `bof3x_os` is compiled without `BOF3X_BASED` (the launcher links
+  it), so `BOF3_IN_WINDOW` there would stay the plain declaration.
+  `BOF3_IN_WINDOW_ALIGNED` puts `alignas` after the name on the 32-bit and
+  narrow builds, so `static` in front compiles.
+- **Measured:** i686 `codegen_same.py` against `D:\bof3x-runs\sb2\base\build`
+  1,134 objects, 0 differ (before and after the WB3b merge); i686 and x86-64
+  Windows builds and the narrow Linux ELF, 0 errors; the based `bof3x_compile`
+  0 errors (`window_room.cpp` among the objects); self-tests exit 0, 0 FATAL:
+  the exe host at 32 and 64 bits (10,422 lines each), the narrow ELF in the
+  WSL (10,542 lines). On the unit's branch `--check-based --no-bare-code` ok
+  (31 widenings, 224 crossings read, 0 unread, 0 bare code-side);
+  `reloc_census`, `reloc_bare`, `data_census --strict`, `yield_audit` ok;
+  `typed_left --check` stale as at the base (3 new, 0 gone). **Not run:** the
+  routes, the hosted suite, anything based at run time.
+
+**The coordinator's part.** WB3a left two `rdata::Const` readers in WB3b's
+file: `d_input.cpp`'s keyboard GUID and joystick IID, now `Wide(T, word)` as
+`music.cpp`'s and `sound.cpp`'s (`1f5d406d`). The census regenerated after
+each merge; at `1f5d406d` **29 widenings, 224 crossings read, 0 unread, 0
+bare code-side**. The merged tip `1f5d406d` against `c06ca0a5`: i686
+`codegen_same.py` **1,134 objects, 0 differ**; the x86-64 Windows build
+compiles.
+
+**The gate on `1f5d406d`** (`D:\bof3x-runs\sb2\gate4`, `run.sh`, `out.txt`):
+
+| Check | Result |
+|---|---|
+| the hosted shadow suite (`BOF3X_SELFTEST_ONLY=1 BOF3X_SHADOW='*' BOF3X_LANG=original`) | exit 0 in 1,700 s (beside the wave 5 agents' builds), 32,225 lines; 922 `MISMATCHES` lines, all 0; no FATAL |
+| the exe host's self-test, 32-bit (`BOF3X_EXEFILE=1 --host exe --no-config`) | exit 0, 10,422 lines, no FATAL |
+| the same on the moved base (`BOF3X_IMAGEBASE=0xA00000`) | exit 0, 10,422 lines, no FATAL |
+
+`out.txt`'s "nonzero 845" column for the hosted suite is the script's own
+pattern (it looks for a digit after the word; the log writes "0 MISMATCHES"):
+counted again, the log holds 926 matches of `[0-9,]* MISMATCHES`, every one
+"0 MISMATCHES". **An incident:** a self-test started without `--no-config`
+opens the player's launcher window.
+
+#### Wave 5 as run (2026-12-02, the desktop)
+
+Four Opus agents in parallel, in worktrees under `D:\bof3x-runs\sb2` off the
+wave 4 tip `1f5d406d`: WB5a, WB5b, WB5c, and **W5-t, a tools unit not in the
+staging**, added because wave 4's new spellings (`SetValue`, `Value()`,
+`DInputSet`, `MUSIC_EVENT*`, `CallerTag`) took rows out of the census and left
+verdict rows that named no row, and no check saw it. Merge order: W5-t
+(`08818ad2`, census `d15b2168`), WB5b (`695bc1bc`), WB5a (`e8e8c6af`, census
+`eaa68c9d`), WB5c (`c12b8800`), then the censuses (`53e5f8bf`).
+
+**W5-t, the census's slot doors and orphan verdicts** (`c199d26a`).
+
+- **A fourth census blind spot** (`tools/width_census.py`): wave 4 took 12
+  `slot_store` rows and 6 `low32` rows out of the census (slot stores 767 to
+  755, `low32` 274 to 272 at `1f5d406d`), and 113 verdict rows of
+  `analysis/based_verdicts.tsv` named no row any more. `--check-based` saw
+  none of it: its ratchet reads widenings only.
+- **The rules.** `CallerTag(p)` is a narrowing door as `OwnCode` is (`low32`,
+  `func_ours`, no verdict; its `#define` the door body). The slot doors are
+  rows by spelling, none taking a verdict: `Slot.SetValue(p)` a `slot_store`,
+  side `value_in_pointer`; `Slot.Value()` a `widen_use` `Value`, side
+  `value_in_pointer`; `Slot.v = w` a `slot_store`, side `word`; `DInputSet` /
+  `MUSIC_EVENT_SET` a `slot_store`, side `handle`; `DInputAs` / `MUSIC_EVENT`
+  a `widen_use`, side `system`; `MUSIC_EVENT_CLOSED` a `widen_use`, side
+  `handle`. `READING_ROW_MALLOC` / `_FREE` and `ArenaAllocator` need no rule:
+  they cast nothing.
+- **`--check-based` now fails on an orphan verdict** (its key - class, file,
+  token, the line's text - names no row) and on a macro over a slot that
+  `SLOT_DOOR_MACROS` does not name. A planted verdict row and a planted
+  unknown macro each failed the check (rc 1).
+- **The verdict file: 398 rows to 285.** Removed: 97 `PatchBytes` switch
+  narrowings (all 181 `PatchBytes(` calls now pass the pointer; `detour.h:92`'s
+  verdict kept), 12 wave 4 slot stores now through a slot door, 3 now
+  `OwnCode` (`crt_rest.cpp:567`, `win_main.cpp:199`, `wav_dump.cpp:746`), 1
+  `CallerTag`'s `#define`; re-keyed 1 (`gpu_2.cpp:198`'s `open` verdict to the
+  `Low32` row that replaced its `two_step`). Counts on the branch: `widen_use`
+  1,050 to 1,070, `slot_store` 755 to 767, `low32` 272 to 277, crossings read
+  224 to 223, orphan verdicts 114 to 0 (the tip's 113 and the `#define`'s).
+  `reloc_census --check` and `reloc_bare --check` ok: neither is blinded by
+  these spellings. **Not run:** builds (nothing under `src/` changed).
+
+**WB5b, the snapshot, the reporter, the diagnostics** (`eae98fe0`, `4cb6cf39`).
+
+- **`snapshot.cpp` `TaskPlace`** (the audit's find, 3.3; now line 887): in the
+  based build a new task's entry is `CodeTarget`'s native function, named back
+  by a based-only overload `Bind_VaOfFunction(const void*)` (`bind.h` /
+  `bind.cpp`, the rows sorted by `kBind[i].ours` as a native address). The
+  self-test's entry check compares with the same in the based build.
+- **`dll_base`** (design 7): `static_cast<U>(module >> 12)` in the based
+  build; the refusals say "our code was at page ..., here at page ..." there
+  (`BOF3X_DLL_WAS`). **The quicksave format is unchanged:** the field keeps its
+  32 bits, the header its size, no new revision; a narrow or 32-bit build
+  writes what it wrote. A based file and a narrow file never share a sha, so
+  a page and a base are never compared.
+- **The reporter** (design 8): `crash.cpp` names the window once; an access
+  in the window by its word (`.stub` the trap line, a bound token, the own page
+  by entry and kind only since `g_own` does not exist yet, else "window word
+  0x%08X"); `VaOf` prints the VA for every address in the image.
+  `crash_posix.cpp` and `crash_win32.cpp` `Where` likewise; on Windows the
+  image's range from its words in the window, not the executable.
+- **Diagnostics** (design 9.2): `gapwatch.cpp` tests the window in place of
+  "above 4 GB"; `stackwatch_win32.cpp` `Narrow` a Fatal outside the window;
+  `stallwatch.cpp` names a window address by its word. Six verdict rows.
+- **The reporter, before and after** (the forced fault, `BOF3X_CRASH_TEST=0`
+  under `BOF3X_SELFTEST_ONLY=1`): the narrow ELF gives the same eight `CRASH 0`
+  lines before and after (`signal 11 ... at 0x0000000010088216
+  (bof3x+0x88216)`, `reading 0x0000000000000010`), launcher exit 139, and
+  `crash_report.py --log` names `SelfTest(unsigned long) (crash_posix.cpp:296)`
+  both times; Windows 32-bit the same seven lines before and after
+  (`exception 0xC0000005 at 0x10060FCC (bof3x.dll+0x60FCC)`, the dump
+  written); 64-bit after, eight lines at `0x000000001006D12C
+  (bof3x.dll+0x6D12C)`.
+- **Measured:** i686 `codegen_same.py` 1,134 objects, 0 differ; i686 and
+  x86-64 Windows builds rc 0; the narrow ELF builds; the based `bof3x_compile`
+  0 errors (one error at first, `lower_bound` over mixed pointer types, fixed
+  in `4cb6cf39`); self-tests exit 0, 0 FATAL (narrow ELF 10,542 lines with
+  "snapshot: self-test passed"; exe host 32 and 64 bits 10,422 lines each).
+  On the branch `--check-based --no-bare-code` ok (29 widenings, 230
+  crossings read). **Not run:** the based reporter's own lines; the
+  quicksave-across-builds proofs; a Windows based compile of `crash_win32.cpp`,
+  `gapwatch.cpp`, `stackwatch_win32.cpp` (no preset then; WB5c's
+  `x86_64-based` compiles them since its merge).
+
+**WB5a, the POSIX start-up and the task switch** (`e1eaafdb`, `a091c574`,
+`96124654`).
+
+- **The layout table**, `src/hook/window_layout.h` (new), 15 ranges tiling
+  the words 0 to 4 GB:
+
+  | Range | Words | Open |
+  |---|---|---|
+  | null | `0..0x5C000` | no |
+  | the stack's guard (16 KB) | `0x5C000..0x60000` | no |
+  | the stack | `0x60000..0x160000` | RW |
+  | nothing | to `0x400000` | no |
+  | the header page | `0x400000..0x401000` | no |
+  | `.stub` | to `0x5C4000` | no |
+  | `.game` | to `0x93F000` | RW |
+  | `.pool` | to `0x987000` | RW |
+  | the rest of the 24-bit reach | to `0x1000000` | no |
+  | the room of ours | `0x1000000..0x2000000` | as taken |
+  | nothing | to `0x7C400000` | no |
+  | the code tokens | to `0x7C5D0000` | no |
+  | nothing | to `0x80000000` | no |
+  | the arena | `0x80000000..0x90000000` | as the arena opens it |
+  | nothing | to 4 GB | no |
+
+  The image's bounds are `exe_layout.h`'s names. `static_assert`s: the ranges
+  tile in order, none empty; no open range touches the tokens; tokens and
+  arena on 64 KB grains; the image's sizes are `exe_layout.h`'s; `.pool` below
+  16 MB; guard and stack on whole 16 KB pages; the room equals `kRoomLo` /
+  `kRoomHi` and the arena `crt_rest.cpp`'s `kArenaBytes`.
+- **The window and the low fence** (`src/os/addr_window.h`,
+  `src/os/posix/addr_window.cpp`, in `bof3x_os`, so without `BOF3X_BASED`;
+  system calls only): `ReserveAddrWindow()` is the probe's method (8 GB with
+  no access at 32 TB, 256 GB, 4 GB, none; trimmed to the 4 GB boundary);
+  `FenceRange(lo, hi)` reserves `[lo, hi)` around what is mapped there,
+  halving down to a page. The fence's bounds `[0x10000, 4 GB)`.
+- **The `.preinit_array` entry, based** (`exe_host_posix.cpp`): the window,
+  `image::g_window`, `image::g_imageAt` (asm names `Bof3_Window`,
+  `Bof3_ImageAt`); `.game`, `.pool` and the stack opened, the header page and
+  the guard closed; a moved image over the guard or the stack refused
+  (`EEXIST`); then the low fence. `LogLowFreeRun`, `CheckSection` and
+  `TrapStub` take a run's end through `WordEnd(native)`; `AtU` is gone (its
+  uses are `At`); one verdict row (`WordEnd`, `image`) replaces the three of
+  the old lines 220, 221, 267. The hinstance, based: the word `ImageBase()`
+  inside `BOF3_VALUE_IN_POINTER`.
+- **`Mode()` the constant 2** (`bind.cpp`, based only: `g_table` `0x7C << 24`;
+  `Reserve` and `BuildTable` not compiled). `Bind_ImportThunk`, based, is a
+  Fatal naming stage C. The arena opens inside the window
+  (`LowArena::OpenInWindow`, at `Wide(void*, 0x80000000)`).
+- **The task switch** (`task_switch_x86_64.h`): five macros, today's text on
+  the narrow build: the image's place `movq Bof3_ImageAt(%rip)` (6 places); a
+  saved sp as `movl rec, %ecx; addq Bof3_Window(%rip), %rcx; movq %rcx, %rsp`;
+  `Task_Restart`'s `addq Bof3_Window(%rip), %rbx`; `Task_SetStackBase`'s check
+  `(rsp - window) >> 32`, its Fatal `TaskSched_StackOutsideWindow`. The `movl
+  %esp` stores are unchanged (the window is on a 4 GB boundary).
+- **The `asm` blocks:** `task_switch_x86_64.h` and `Scenario_CallA` /
+  `CallB` (`field_6.cpp`, three `BOF3_SCENARIO_*` macros, today's text on the
+  narrow build) change; every other block was read and is unchanged.
+- **Measured:** i686 `codegen_same.py` 1,134 objects, 0 differ (`96124654`);
+  i686, x86-64 Windows (1,175 steps) and the narrow ELF build, 0 errors; the
+  based `bof3x_compile` 0 errors; narrow objects against the base's
+  (`objdump -d -r`): `task.cpp.o`, `field_6.cpp.o`, `bind.cpp.o` identical,
+  `crt_rest.cpp.o` three `__LINE__` immediates, `heap_arena.cpp.o` the added
+  `OpenInWindow`, `exe_host_posix.cpp.o` rewritten. The narrow ELF's self-test
+  in the WSL: exit 0, 10,542 lines, 0 FATAL, 0 CRASH, the log equal to WB3a's
+  but the build id. `typed_left --check` stale as at the base (6 new: the
+  base's 3 and 3 of WB5a's).
+- **A start-up test** (`D:\bof3x-runs\sb2\wb5a-scratch\based_start_test.cpp`,
+  not a repo file; linking `addr_window.cpp`, `memory.cpp`, `heap_arena.cpp`,
+  `placed.cpp`, `window_layout.h` and the based `task_switch_x86_64.h`, built
+  with `BOF3X_BASED`, run in the WSL): **33 counted lines, 0 failed.** The
+  window at `0x200000000000`; the fence `0xFFFF0000` bytes, nothing held (a
+  PIE program); 11 words fault where they must (the null word, the guard, the
+  header page, `.stub`, the room, a token, the arena, and native `0x10000`,
+  `0x5C4000`, `0x10000000`, `0xFFFFF000`); the arena's blocks' words widen
+  back; two tasks run on the window's stack in the walk's order `10 30 11 12
+  20`, a local kept across each yield; `Task_SetStackBase` off the window and
+  `Low32` of a static of ours stop with their Fatals.
+- **The based link** (`cmake --build build-linux-x86_64-based --target
+  bof3x`): three undefined names remain, `bof3::CodeLookup(unsigned)` (228
+  references), `bof3::PatchBytes(const char*, const volatile void*, ...)`
+  (95), `bof3::OwnToken(const void*)` (16).
+- **Not run:** anything in the based ELF; the fence in its own process (the
+  based preset still links non-PIE at `0x10000000`, so its fence would hold
+  the ELF's pages and its `brk` heap); `Scenario_CallA`/`CallB`'s based text
+  (it needs `CodeLookup`).
+
+**WB5c, the Windows start-up** (`6630e345`, `29601c00`, `560a5634`,
+`2b395ad6`, `cca15e6b`, `21499eea`). Written and compiled; its system-facing
+parts run outside the game by a probe that links them unchanged.
+
+- `src/os/win32/placed.cpp`: **`os::RunOnPlacedStack` for Windows x86-64**,
+  setting the thread block's `StackBase`, `StackLimit` and `DeallocationStack`
+  (TEB + 0x1478) for the run and putting them back after; two `asm` routines
+  with unwind data (`Bof3_PlacedSwitch`, `Bof3_PlacedBottom`), the bottom one
+  carrying a frame-based handler (`.seh_handler`) that does what the thread's
+  first frame does for an unhandled exception: `UnhandledExceptionFilter`, then
+  the process ended with the code.
+- `src/os/win32/addr_window.cpp`: the Windows backend of `ReserveAddrWindow`
+  (`VirtualAlloc2`, `MEM_ADDRESS_REQUIREMENTS`, 4 GB alignment, the hints 32
+  TB, 256 GB, 4 GB, none; else 8 GB reserved, released, the aligned 4 GB
+  reserved, twice). Not in the 32-bit build. No Windows `FenceRange` (design
+  2.4 fences on Linux alone).
+- `src/hook/exe_window_win32.cpp` (based Windows only): the `.CRT$XCB` entry
+  in design 2.3's order (the window; `SetImageBase`; `g_window`, `g_imageAt`,
+  `g_ownBase`; `.game`, `.pool` and the stack committed; the header page,
+  `.stub` and the rest closed) on WB5a's `window_layout.h`. `ImageBase()` from
+  `g_runBase` on Windows too; the based `DetectHost` reads the executable's
+  identity (PE32+, our stamp, no `.stub`; a narrow `bof3x.exe` refused);
+  `exe_host.cpp`'s based `CheckLayout`, `Fence`, `BindSlots` (the 14 import
+  slots to own-page tokens through `OwnToken`, read back through `CodeLookup`),
+  and `Engine_Main` on the window stack by `os::RunOnPlacedStack`.
+- **The preset `x86_64-based`**, compile only (`bof3x_compile`; the DLL and
+  both executables out of `all`).
+
+**The probe** (`tools/platform_probe/based_start_win.cpp`, `.sh`): a DLL
+compiled with `BOF3X_BASED` from `exe_window_win32.cpp`, `addr_window.cpp`,
+`placed.cpp`, `memory.cpp`, `own_stack.cpp`, and a thin exe importing its one
+function as `bof3x.exe` imports `Engine_Main`; llvm-mingw clang 22.1.8,
+`-O1 -static`, Windows 11 build 26300. Three runs, each **29 counted lines, 0
+failed**:
+
+| Case | Answer |
+|---|---|
+| order | the `.CRT$XCB` entry ran before a `.CRT$XCC` entry, before the namespace-scope constructors (which saw `ImageBase()` 0x400000), before `DllMain` |
+| the window | `VirtualAlloc2` at the 32 TB hint, at `0x200000000000`; a second, `0x200100000000`; `g_imageAt` = the window |
+| the rows | all 15 rows as the system maps them: the stack, `.game`, `.pool` committed read-write, the other 12 reserved with no access |
+| a function on the window stack | a local at word `0x15FF9F`; `movl %esp` = `0x0015FF70`; the thread block and `GetCurrentThreadStackLimits` give words `0x60000..0x160000`; the caller's limits back after |
+| a C++ throw 4 frames deep | caught on the window stack |
+| an access violation 4 frames deep | reached a frame-based handler there, unwound by `RtlUnwindEx` (`0xC0000005` at word `0x10000000`) |
+| a crash dump across it | a vectored handler wrote a minidump; its thread stack words `0x15D268..0x160000`, the exception's rsp word `0x15FF78` |
+| an OwnStack (a fiber) run from it | ran; a throw caught on the fiber's stack; each stack's limits right before, during and after |
+| unhandled, a filter set | an access violation and a C++ throw each reached the filter (exit codes `0x5EF1`, `0x5EF2`) |
+| unhandled, no filter | `0xC0000005` |
+| control: fields set, no handler on the window stack | the filter did **not** run: `0xC0000005`, and `0x20474343` for the throw |
+
+**What the unwinder did:** with the three fields set, the C++ unwinder and the
+system's structured dispatch accept the window stack's frames (as W0-p
+found), and a minidump records it. It does not walk from the window stack to
+the caller's frames on the executable's stack: an exception nothing on the
+window stack handles ends the process unfiltered unless a handler sits on the
+window stack's first frame. That handler is now part of `RunOnPlacedStack`.
+
+- **Measured** (on `21499eea`, the unit with `wide-image/stage-b2` at
+  `e8e8c6af` merged in): i686 `codegen_same.py` 1,134 objects, 0 differ (also
+  before the merge); i686 and x86-64 Windows builds rc 0; the exe host's
+  self-test (`--no-config --host exe`) rc 0 at both widths, 10,422 lines each,
+  the same 27 self-test "refused" lines as wave 4's logs; `x86_64-based`
+  `bof3x_compile` 0 errors, 1,155 steps (nothing else in the tree fails the
+  based compile on Windows); in the WSL `linux-x86_64` and the
+  `linux-x86_64-based` compile 0 errors before and after the merge;
+  `yield_audit --check` 0 differences.
+- **`Game_HInstance` in a based Windows exe.** WB5a passes `ImageBase()` as
+  the hinstance on POSIX. Windows cannot alone: `game_window_win32.cpp`
+  registers its class and loads the icon with it, and `DInput_Init` hands it
+  to DirectInput, so `Engine_Main` passes the executable's real handle (above
+  4 GB: the based exe has `DYNAMIC_BASE`), and `magic_080.cpp:686`'s
+  `Game_HInstance.SetValue(hinstance)` stops there by its Fatal. Two answers,
+  in the stage C list below.
+- **Not run:** a based `bof3x.exe` (`make_exe.py` writes no based form); the
+  based DLL linked; the fallback window method; a stack overflow on the window
+  stack; `/CETCOMPAT`; another Windows version.
+
+**The coordinator's part.** W5-t merged clean. At WB5b's merge,
+`analysis/based_verdicts.tsv` had one conflict (W5-t removed three rows
+beside the six WB5b adds); the first resolution brought the three removed
+rows back, and **W5-t's new orphan check caught it**; the merge keeps both
+sides (`695bc1bc`). After WB5a, the stale `AtU` entry was removed from
+`width_census.py` (`eaa68c9d`). WB5c had merged the round branch itself
+(`cca15e6b`) before its last commit, so **the merged sources equal its tested
+tree `21499eea`**: `git diff 21499eea c12b8800` touches only
+`analysis/based_census.tsv`, `based_code_words.tsv`, `width_census.tsv` and
+`tools/width_census.py`'s `AtU` line (`eaa68c9d`). After the last merge
+`reloc_census` `range_cmp` 103 to 104, deliberate: `exe_window_win32.cpp`'s
+`BaseAsked`, the Windows twin of `exe_host_posix.cpp`'s counted range test
+(`53e5f8bf`). On the final tip `53e5f8bf`: `width_census --check`,
+`--check-based --no-bare-code` (0 unread, 0 orphan verdicts), `reloc_bare`,
+`data_census --strict`, `yield_audit`, `ledger_check` ok.
+
+**The final tip's gate:** <COORDINATOR FILLS>
+
+**The ten state-hash routes for waves 4 and 5:** owed (the desktop, quiet and hands-off; and the narrow Linux ELF's).
+
+#### What waves 4 and 5 leave for stage C
+
+- **The based link's three names:** `bof3::CodeLookup(unsigned)` (228
+  references), `bof3::PatchBytes(const char*, const volatile void*, ...)`
+  (95), `bof3::OwnToken(const void*)` (16).
+- **`Bind_ImportThunk`**, based, is a Fatal naming stage C: the own page's
+  `g_own` and `CodeLookup`.
+- **`g_own` in the reporter:** the based reporter names the own page by entry
+  and kind only until `g_own` exists.
+- **A based Windows build's diagnostics:** `gapwatch.cpp`'s `Va()` and
+  `stackwatch_win32.cpp:270` (it `Narrow`s the executable's `ImageBase` plus
+  its entry point, which a based exe puts above 4 GB), compiled by
+  `x86_64-based` since WB5c but never run.
+- **`Game_HInstance` on based Windows - an owner's call** (section 7, call 6).
+  One answer (WB5c's proposal): the word holds `ImageBase()` (0x400000, its
+  value in every narrow build, so quicksaves and the state hash agree) in
+  every based build, and the readers that hand a module to the system take
+  `GetModuleHandleW(nullptr)` on based Windows (`magic_080.cpp:686`, the store;
+  `shell.cpp:135`, `DInput_Init`'s argument; `game_window_win32.cpp` already
+  takes the native argument). The other answer: a based exe at a fixed base
+  below 4 GB, which keeps the store as it is but puts the executable (and,
+  without `DYNAMIC_BASE`, the process's own allocations:
+  [`x64-build-design.md`](x64-build-design.md) 2) back below 4 GB, where a
+  missed widening would read it instead of faulting.
+- **`make_exe.py`'s based PE:** no based `bof3x.exe` is written yet.
+- **The PIE link, and the low fence in the ELF's own process:** the based
+  preset links non-PIE at `0x10000000`, so the fence would hold the ELF's
+  pages and its `brk` heap.
+- **Risks named, not tried:** `MAP_32BIT`, and the own stacks (`OwnStack`
+  run from the window stack ran in WB5c's probe; a stack overflow on the
+  window stack, whose guard is a closed range and not a guard page, was not
+  tried).
+- **`effect_kind_64.cpp:177`'s `g_pixels`** (a static of ours, `alignas(4)`,
+  not `effect_kind_a0.cpp:209`'s, which WB3a put in the room, and not
+  `BOF3_IN_WINDOW`) and **`crt_rest.cpp`'s
+  `CallerText`** (`:81`), named by the units for stage C to read.
+- **The done `move` verdicts** that W5-t says may want reading again as
+  `heap` (as `Music_File`'s turned out to be).
+- **`typed_left --check`** is stale as at the base (6 new at WB5a: the base's
+  3 and 3 of WB5a's).
+
 ### Waves 1 to 3: the widenings and the switches, by directory (ten units and WB2)
 
 Each WD unit rewrites, in its own files only: the `side = image` and
@@ -620,6 +1138,9 @@ their markers, and the 12b rule 0 failures. That is the point for call 4.
 
 WB3a and WB3b share no file, so they run in parallel.
 
+*As run (a note; the table above is the staging):* both units ran on the
+desktop on 2026-12-02, WB3a's Linux half in the WSL ("Wave 4 as run").
+
 ### Wave 5: the start-up and the switch (WB5, three units)
 
 | Unit | What | Files | Machine |
@@ -631,6 +1152,10 @@ WB3a and WB3b share no file, so they run in parallel.
 WB5a and WB5b share no file and run in parallel; WB5c runs on the desktop
 beside them. WB5c is the least known unit: a new loader for the based exe,
 designed but not tried.
+
+*As run (a note; the table above is the staging):* all three ran on the
+desktop on 2026-12-02, beside a fourth unit, W5-t (the census tools), the
+Linux halves in the WSL ("Wave 5 as run").
 
 ## 4. The yield track (optional, parallel to stage B; the order is the owner's)
 
@@ -713,6 +1238,16 @@ Y2, Y3.
 | WB5c | the Windows start-up, placed stack, `ImageBase()` on Windows, the based exe | wave 5 |
 | D-routes | the ten routes on the Windows 64-bit (and 32-bit) exe hosts | after waves 3, 4 and 5 |
 
+**As run (2026-12-02).** Waves 0 to 3 ran as planned: the units on the
+laptop, the desktop's D-gate after waves 0 to 2 and after wave 3, and its
+D-routes after wave 3 (section 3, "The desktop's gates for wave 3"). **Waves
+4 and 5 ran wholly on the desktop**, on branch `wide-image/stage-b2`: every
+unit (WB3a, WB3b; WB5a, WB5b, WB5c, W5-t) as an Opus agent in a worktree
+under `D:\bof3x-runs\sb2`, the Linux builds and the narrow ELF's self-tests
+in the WSL, the gates by the coordinator there. Owed: the ten routes for
+waves 4 and 5 on the Windows exe hosts at both widths and on the narrow Linux
+ELF.
+
 ## 7. The owner's calls
 
 **Answered by the owner, 2026-12-01:** call 1, **Y1 now** (launched the same day, while the desktop runs
@@ -745,6 +1280,16 @@ desktop, once per wave).
    gate, as the 64-bit round had, which on the laptop needs llvm-mingw
    fetched as CI fetches it (`build.yml:54-69`) and two i686 builds per
    check in 5 GiB.
+
+**Open (2026-12-02, raised by WB5c):**
+
+6. **`Game_HInstance` in a based Windows exe.** Not answered; both answers
+   are in section 3, "What waves 4 and 5 leave for stage C". One: the word
+   holds `ImageBase()` (0x400000) in every based build, and the readers that
+   hand a module to the system take `GetModuleHandleW(nullptr)` on based
+   Windows. The other: a based exe at a fixed base below 4 GB, which keeps
+   the store as it is and puts the executable (and, without `DYNAMIC_BASE`,
+   the process's own allocations) back below 4 GB.
 
 ## 8. Not verified
 
