@@ -456,11 +456,13 @@ endif()
 # pointer (the owner, 2026-12-01, item 12a) - are checked from stage B's first
 # unit. Compile only until stage C: the window, the room of ours and the code
 # lookup are not written, so the preset linux-x86_64-based builds
-# bof3x_compile and the ELF is left out of `all`. Linux x86-64 alone for now
-# (the Windows based start-up is stage B's WB5c).
+# bof3x_compile and the ELF is left out of `all`. On Windows the preset
+# x86_64-based does the same for bof3x.dll (stage B's WB5c: the window's
+# .CRT$XCB entry, src/hook/exe_window_win32.cpp): its objects compiled with
+# BOF3X_BASED, the DLL and bof3x.exe left out of `all`, nothing linked.
 option(BOF3X_BASED "Compile the based image's objects (no link until stage C; docs/based-image-design.md)" OFF)
-if(BOF3X_BASED AND (WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8))
-  message(FATAL_ERROR "BOF3X_BASED: the based build is 64-bit Linux alone in stage B (docs/wide-image-stage-b.md)")
+if(BOF3X_BASED AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+  message(FATAL_ERROR "BOF3X_BASED: the based build is 64-bit alone (docs/based-image-design.md 3)")
 endif()
 if(NOT WIN32)
   include(cmake/linux_target.cmake)
@@ -494,6 +496,18 @@ target_link_libraries(bof3x PRIVATE bof3x_media d3d11 dxgi d3dcompiler_47 uuid w
 # failing to load (the hosted build inside BOF3.exe), and the quicksave's
 # header check refuses the mismatch.
 target_link_options(bof3x PRIVATE -Wl,--disable-dynamicbase -Wl,--image-base,0x10000000)
+# The based image's objects (BOF3X_BASED, the preset x86_64-based): compiled,
+# not linked until stage C, so the DLL and the executables made from it are
+# left out of `all`; `cmake --build --preset x86_64-based` builds bof3x_compile.
+set(_bof3x_all ALL)
+if(BOF3X_BASED)
+  target_compile_definitions(bof3x PRIVATE BOF3X_BASED=1)
+  # The room of ours (docs/based-image-design.md 5.1) and the window's
+  # .CRT$XCB entry (2.3): the based build's alone.
+  target_sources(bof3x PRIVATE src/common/window_room.cpp src/hook/exe_window_win32.cpp)
+  set_target_properties(bof3x PROPERTIES EXCLUDE_FROM_ALL ON)
+  set(_bof3x_all "")
+endif()
 
 # --- bof3x.exe, our own executable (docs/state3-design.md section 1.3) ------
 # Written by tools/make_exe.py, not linked: lld will not place a section
@@ -527,7 +541,7 @@ add_custom_command(
           "${_gen_dir}/version.gen.h"
   COMMENT "Writing and verifying bof3x.exe (tools/make_exe.py)"
   VERBATIM)
-add_custom_target(bof3x_exe ALL DEPENDS "${_exe_stamp}")
+add_custom_target(bof3x_exe ${_bof3x_all} DEPENDS "${_exe_stamp}")
 
 # The same executable at base 0xA00000, for the relocatable image's proof
 # (docs/relocatable-image-design.md 1.5): its span 0xA00000..0xF8F000 lies in
@@ -553,7 +567,7 @@ add_custom_command(
           "${_gen_dir}/version.gen.h"
   COMMENT "Writing and verifying bof3x-A00000.exe (tools/make_exe.py --image-base)"
   VERBATIM)
-add_custom_target(bof3x_exe_moved ALL DEPENDS "${_exe_moved_stamp}")
+add_custom_target(bof3x_exe_moved ${_bof3x_all} DEPENDS "${_exe_moved_stamp}")
 
 # --- the launchers -------------------------------------------------------------
 # The player's launcher, bof3x-launcher.exe, is the drawn one since the
