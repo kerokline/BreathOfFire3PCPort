@@ -484,6 +484,35 @@ wave 3 (section 5).
   `--check-based`, `reloc_census`, `reloc_bare`, `data_census --strict`, the
   ledger, OS and importer checks, `build_reuse lint` pass.
 
+#### WD10, as run (2026-12-02, the laptop): wave 3 complete
+
+- **WD10** (`src/hook`, `e0d7c9c3`): 49 `Wide`, 2 `CodeFn` (the
+  `GetTickCount` word read from its import slot, `exe_host.cpp:458`,
+  `exe_host_posix.cpp:617`), 3 `CodeTarget` (task entries in `snapshot.cpp`),
+  the three value markers (`exe_host.cpp:421`, `crash_posix.cpp:295`,
+  `crash_win32.cpp:174`); 21 files, 6 of them compiled only in CI or on the
+  desktop (`exe_host.cpp`, `crash_win32.cpp`, `stackwatch_win32.cpp`,
+  `write_watch.cpp`, `calltrace.cpp`, `gapwatch.cpp`). No wave 5 row touched;
+  no yield site moved. 26 objects narrow and based, 0 errors; the self-test
+  exit 0. **Left:** `task_census.cpp:66` `Native(std::uintptr_t a)` carries
+  both 32-bit words (`:149, 167, 170`) and a native return address (`:80`,
+  `AfterCall`): `Wide` in the body would be wrong for the second, so the word
+  callers want a helper of their own (a caller change, the coordinator's
+  unit); `wav_dump.cpp:568` `Low32(to)` narrows a `void*` the verdict calls a
+  code word (`OwnCode` takes only a function pointer); `bind.cpp`'s table keys
+  and `statehash.cpp:496` (code words 6.1, stage C's).
+- **The coordinator**, after the merge: every census regenerated; all checks
+  pass. **`--check-based`: 67 widenings left, 247 crossings read, 0 unread,
+  7 bare code-side** - exactly the `field_6.cpp:546-565` casts of
+  `Code(...)` (the other spellings' unit). `--no-bare-code` names those seven
+  and nothing else.
+
+**Wave 3's state against section 5's gate:** the based compile is read on
+the merged tip next; the ten state-hash routes on the narrow Linux ELF and the
+Windows exe hosts, and the desktop's D-gate for wave 3, are owed; call 4
+(`--check-based` in CI) waits for the other spellings' unit, which takes the
+seven bare code-side rows to 0.
+
 ### Waves 1 to 3: the widenings and the switches, by directory (ten units and WB2)
 
 Each WD unit rewrites, in its own files only: the `side = image` and

@@ -3562,55 +3562,32 @@ site	src/game/world_map_callees.h	84	narrow_call	image	image	-	reinterpret_cast<
 site	src/game/world_map_callees.h	85	narrow_call	image	image	-	MapView_Origin	Of	inline U MapView_OriginAt() { return Of(MapView_Origin); }
 site	src/game/world_map_callees.h	86	narrow_call	image	image	-	&Gfx_BufferIndex	Of	inline U Gfx_BufferIndexAt() { return Of(&Gfx_BufferIndex); }
 site	src/game/world_map_callees.h	87	low32	pool	image	-	draw_pool::Items()	Low32	inline U DrawItemsAt() { return Low32(draw_pool::Items()); }
-site	src/hook/bind.cpp	45	uintptr	uintptr	word	-	std::uintptr_t	-	std::memcpy(&fn, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(Img(kDirectSoundSlot))), sizeof fn);
-site	src/hook/bind.cpp	45	widen	cast_uptr	word	-	Img(kDirectSoundSlot)	const void*	std::memcpy(&fn, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(Img(kDirectSoundSlot))), sizeof fn);
-site	src/hook/bind.cpp	111	uintptr	uintptr	word	-	std::uintptr_t	-	void* const at = os::MemAlloc(reinterpret_cast<void*>(static_cast<std::uintptr_t>(lo)), bytes, os::Prot::ReadWrite);
-site	src/hook/bind.cpp	111	widen	cast_uptr	word	-	lo	void*	void* const at = os::MemAlloc(reinterpret_cast<void*>(static_cast<std::uintptr_t>(lo)), bytes, os::Prot::ReadWrite);
-site	src/hook/bind.cpp	112	uintptr	uintptr	word	-	std::uintptr_t	-	if (at == reinterpret_cast<void*>(static_cast<std::uintptr_t>(lo))) return at;
-site	src/hook/bind.cpp	112	widen	cast_uptr	word	-	lo	void*	if (at == reinterpret_cast<void*>(static_cast<std::uintptr_t>(lo))) return at;
-site	src/hook/bind.cpp	140	uintptr	uintptr	word	-	std::uintptr_t	-	auto* const t = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(top | kSpanLo));
-site	src/hook/bind.cpp	140	widen	cast_uptr	word	-	top | kSpanLo	std::uint8_t*	auto* const t = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(top | kSpanLo));
+site	src/hook/bind.cpp	45	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&fn, Wide(const void*, Img(kDirectSoundSlot)), sizeof fn);
+site	src/hook/bind.cpp	111	widen_use	Wide	word	-	src/common/image_base.h	-	void* const at = os::MemAlloc(Wide(void*, lo), bytes, os::Prot::ReadWrite);
+site	src/hook/bind.cpp	112	widen_use	Wide	word	-	src/common/image_base.h	-	if (at == Wide(void*, lo)) return at;
+site	src/hook/bind.cpp	140	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const t = Wide(std::uint8_t*, top | kSpanLo);
 site	src/hook/bind.cpp	144	narrow_call	func_ours	code	-	kBind[i].ours	Key	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
 site	src/hook/bind.cpp	144	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(&DirectSoundThunk)	Key	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
-site	src/hook/bind.cpp	146	uintptr	uintptr	word	-	std::uintptr_t	-	auto* e = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(from));
-site	src/hook/bind.cpp	146	widen	cast_uptr	word	-	from	std::uint8_t*	auto* e = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(from));
-site	src/hook/bind.cpp	192	uintptr	uintptr	word	-	std::uintptr_t	-	const auto* base = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(ImageBase()));
-site	src/hook/bind.cpp	192	widen	cast_uptr	word	-	ImageBase()	const std::uint8_t*	const auto* base = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(ImageBase()));
+site	src/hook/bind.cpp	146	widen_use	Wide	word	-	src/common/image_base.h	-	auto* e = Wide(std::uint8_t*, from);
+site	src/hook/bind.cpp	192	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* base = Wide(const std::uint8_t*, ImageBase());
 site	src/hook/bind.cpp	292	narrow_call	func_ours	code	-	kBind[a].ours	Key	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
 site	src/hook/bind.cpp	292	narrow_call	func_ours	code	-	kBind[b].ours	Key	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
 site	src/hook/bind.cpp	298	narrow_call	func_ours	code	-	kBind[i].ours	Key	std::lower_bound(begin, end, ours, [](std::uint16_t i, std::uint32_t v) { return Key(kBind[i].ours) < v; });
 site	src/hook/bind.cpp	299	narrow_call	func_ours	code	-	kBind[*p].ours	Key	return p != end && Key(kBind[*p].ours) == ours ? kBind[*p].va : 0;
-site	src/hook/bind.cpp	312	uintptr	uintptr	word	-	std::uintptr_t	-	auto* const e = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(place));
-site	src/hook/bind.cpp	312	widen	cast_uptr	word	-	place	std::uint8_t*	auto* const e = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(place));
+site	src/hook/bind.cpp	312	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const e = Wide(std::uint8_t*, place);
 site	src/hook/bind.cpp	320	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uint64_t t = reinterpret_cast<std::uintptr_t>(target);
-site	src/hook/bind.cpp	400	uintptr	uintptr	word	-	std::uintptr_t	-	std::memcpy(&w, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(Img(va))), 4);
-site	src/hook/bind.cpp	400	widen	cast_uptr	word	-	Img(va)	const void*	std::memcpy(&w, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(Img(va))), 4);
+site	src/hook/bind.cpp	400	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&w, Wide(const void*, Img(va)), 4);
 site	src/hook/bind.cpp	433	narrow_call	func_ours	code	-	r.ours	Key	if (Bind_VaOf(Key(r.ours)) != 0) Fatal(" ", r.ours);
-site	src/hook/bind.cpp	448	uintptr	uintptr	word	-	std::uintptr_t	-	const auto* e = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(expect));
-site	src/hook/bind.cpp	448	widen	cast_uptr	word	-	expect	const std::uint8_t*	const auto* e = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(expect));
+site	src/hook/bind.cpp	448	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* e = Wide(const std::uint8_t*, expect);
 site	src/hook/bind.cpp	451	narrow_call	func_ours	code	-	r.ours	Key	if (e[0] != 0xE9 || expect + 5 + static_cast<std::uint32_t>(rel) != Key(r.ours))
-site	src/hook/bind.cpp	475	uintptr	uintptr	word	-	std::uintptr_t	-	std::memcpy(&slot, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(Img(kDirectSoundSlot))), 4);
-site	src/hook/bind.cpp	475	widen	cast_uptr	word	-	Img(kDirectSoundSlot)	const void*	std::memcpy(&slot, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(Img(kDirectSoundSlot))), 4);
+site	src/hook/bind.cpp	475	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&slot, Wide(const void*, Img(kDirectSoundSlot)), 4);
 site	src/hook/bind.cpp	478	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(&DirectSoundThunk)	Key	Bind_VaOf(Key(reinterpret_cast<const void*>(&DirectSoundThunk))) != 0)
-site	src/hook/calltrace.cpp	133	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(addr));
-site	src/hook/calltrace.cpp	133	widen	cast_uptr	word	-	addr	std::uint8_t*	return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(addr));
-site	src/hook/calltrace.cpp	230	widen_use	At	word	-	src/hook/calltrace.cpp	-	*At(p.entry) = kInt3;
+site	src/hook/calltrace.cpp	133	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(std::uint8_t*, addr);
 site	src/hook/calltrace.cpp	253	low32	windows	system	never	rec->ExceptionAddress	Low32	auto addr = Low32(rec->ExceptionAddress);
-site	src/hook/calltrace.cpp	258	widen_use	At	word	-	src/hook/calltrace.cpp	-	*At(addr) = g_byte[i];
 site	src/hook/calltrace.cpp	259	low32	unread	unread	never	reinterpret_cast<const void*>(*reinterpret_cast<const std::uintptr_t*>(CtxSp(*ctx)))	Low32	std::uint32_t caller = Low32(reinterpret_cast<const void*>(*reinterpret_cast<const std::uintptr_t*>(CtxSp(*ctx))));
 site	src/hook/calltrace.cpp	259	uintptr	uintptr	address	-	std::uintptr_t	-	std::uint32_t caller = Low32(reinterpret_cast<const void*>(*reinterpret_cast<const std::uintptr_t*>(CtxSp(*ctx))));
 site	src/hook/calltrace.cpp	365	low32	windows	system	never	dll	Low32	g_dll.lo = Low32(dll);
-site	src/hook/calltrace.cpp	426	widen_use	At	word	-	src/hook/calltrace.cpp	-	if (!VirtualProtect(At(lo), hi - lo, PAGE_EXECUTE_READWRITE, &old))
-site	src/hook/calltrace.cpp	438	widen_use	At	word	-	src/hook/calltrace.cpp	-	g_byte[i] = *At(g_entry[i]);
-site	src/hook/calltrace.cpp	440	widen_use	At	word	-	src/hook/calltrace.cpp	-	*At(g_entry[i]) = kInt3;
-site	src/hook/calltrace.cpp	442	widen_use	At	word	-	src/hook/calltrace.cpp	-	FlushInstructionCache(GetCurrentProcess(), At(lo), hi - lo);
-site	src/hook/code_bytes.cpp	54	uintptr	uintptr	word	-	std::uintptr_t	-	const std::uint8_t* Code(std::uint32_t va) { return reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(va)); }
-site	src/hook/code_bytes.cpp	54	widen	cast_uptr	word	-	va	const std::uint8_t*	const std::uint8_t* Code(std::uint32_t va) { return reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(va)); }
-site	src/hook/code_bytes.cpp	63	widen_use	Code	word	-	src/hook/code_bytes.cpp	-	if (Code(e.va)[k] != e.ours[k])
-site	src/hook/code_bytes.cpp	65	widen_use	Code	word	-	src/hook/code_bytes.cpp	-	(unsigned)(e.va + k), Code(e.va)[k], e.ours[k], (unsigned)e.n, (unsigned)e.va);
-site	src/hook/code_bytes.cpp	70	widen_use	Code	word	-	src/hook/code_bytes.cpp	-	std::memcpy(&rel, Code(e.va) + 1, 4);
-site	src/hook/code_bytes.cpp	71	widen_use	Code	word	-	src/hook/code_bytes.cpp	-	if (Code(e.va)[0] != 0xE8 || e.va + 5 + rel != target)
-site	src/hook/code_bytes.cpp	73	widen_use	Code	word	-	src/hook/code_bytes.cpp	-	(unsigned)e.va, (unsigned)target, Code(e.va)[0], (unsigned)(e.va + 5 + rel));
+site	src/hook/code_bytes.cpp	54	widen_use	Wide	word	-	src/common/image_base.h	-	const std::uint8_t* Code(std::uint32_t va) { return Wide(const std::uint8_t*, va); }
 site	src/hook/cpu_context.h	25	uintptr	uintptr	integer	-	std::uintptr_t	-	char text[2 * sizeof(std::uintptr_t) + 1];
 site	src/hook/cpu_context.h	27	uintptr	uintptr	param	-	std::uintptr_t	-	inline CtxText CtxHex(std::uintptr_t v) {
 site	src/hook/cpu_context.h	29	uintptr	uintptr	integer	-	std::uintptr_t	-	std::snprintf(t.text, sizeof t.text, " ", static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(v));
@@ -3646,7 +3623,7 @@ site	src/hook/crash_posix.cpp	264	uintptr	uintptr	integer	-	std::uintptr_t	-	Nam
 site	src/hook/crash_posix.cpp	271	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t inside, lo, hi;
 site	src/hook/crash_posix.cpp	275	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t lo = UINTPTR_MAX, hi = 0;
 site	src/hook/crash_posix.cpp	279	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t a = info->dlpi_addr + p.p_vaddr;
-site	src/hook/crash_posix.cpp	295	widen_alt	int_literal	value_in_pointer	-	0x10	int*	volatile int* nowhere = reinterpret_cast<int*>(0x10);
+site	src/hook/crash_posix.cpp	295	widen_alt	int_literal	value_in_pointer	-	0x10	int*	volatile int* nowhere = BOF3_VALUE_IN_POINTER(reinterpret_cast<int*>(0x10));
 site	src/hook/crash_posix.cpp	312	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ip = g[REG_RIP], sp = g[REG_RSP];
 site	src/hook/crash_posix.cpp	314	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ip = g[REG_EIP], sp = g[REG_ESP];
 site	src/hook/crash_posix.cpp	335	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ip = g[REG_RIP];
@@ -3677,101 +3654,66 @@ site	src/hook/crash_report.h	50	uintptr	uintptr	param	-	std::uintptr_t	-	void Wh
 site	src/hook/crash_win32.cpp	83	uintptr	uintptr	address	-	std::uintptr_t	-	f.addr = reinterpret_cast<std::uintptr_t>(r.ExceptionAddress);
 site	src/hook/crash_win32.cpp	172	narrow	unread	unread	never	seconds	-	Sleep(static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(seconds)) * 1000);
 site	src/hook/crash_win32.cpp	172	uintptr	uintptr	address	-	std::uintptr_t	-	Sleep(static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(seconds)) * 1000);
-site	src/hook/crash_win32.cpp	174	widen_alt	int_literal	value_in_pointer	-	0x10	int*	volatile int* nowhere = reinterpret_cast<int*>(0x10);
+site	src/hook/crash_win32.cpp	174	widen_alt	int_literal	value_in_pointer	-	0x10	int*	volatile int* nowhere = BOF3_VALUE_IN_POINTER(reinterpret_cast<int*>(0x10));
 site	src/hook/crash_win32.cpp	185	low32	unread	unread	never	base	Low32	auto b = Low32(base);
 site	src/hook/crash_win32.cpp	216	uintptr	uintptr	param	-	std::uintptr_t	-	bool Peek(std::uintptr_t addr, void* out, size_t n) {
 site	src/hook/crash_win32.cpp	221	uintptr	uintptr	param	-	std::uintptr_t	-	void Where(std::uintptr_t addr, char* out, size_t cap) {
 site	src/hook/crash_win32.cpp	228	uintptr	uintptr	address	-	std::uintptr_t	-	(unsigned long)(addr - reinterpret_cast<std::uintptr_t>(mbi.AllocationBase)));
 site	src/hook/crash_win32.cpp	261	uintptr	uintptr	integer	-	std::uintptr_t	-	auto seconds = static_cast<std::uintptr_t>(std::strtoul(num, nullptr, 10));
-site	src/hook/detour.cpp	174	uintptr	uintptr	word	-	std::uintptr_t	-	auto* orig = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(Img(original)));
-site	src/hook/detour.cpp	174	widen	cast_uptr	word	-	Img(original)	std::uint8_t*	auto* orig = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(Img(original)));
-site	src/hook/detour.cpp	216	uintptr	uintptr	word	-	std::uintptr_t	-	auto* at = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(Img(site)));
-site	src/hook/detour.cpp	216	widen	cast_uptr	word	-	Img(site)	std::uint8_t*	auto* at = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(Img(site)));
-site	src/hook/detour.cpp	263	uintptr	uintptr	word	-	std::uintptr_t	-	auto* at = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(linked ? Img(address) : address));
-site	src/hook/detour.cpp	263	widen	cast_uptr	word	-	linked ? Img(address) : address	std::uint8_t*	auto* at = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(linked ? Img(address) : address));
-site	src/hook/detour.cpp	298	uintptr	uintptr	word	-	std::uintptr_t	-	auto* orig = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(original));
-site	src/hook/detour.cpp	298	widen	cast_uptr	word	-	original	const std::uint8_t*	auto* orig = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(original));
+site	src/hook/detour.cpp	174	widen_use	Wide	word	-	src/common/image_base.h	-	auto* orig = Wide(std::uint8_t*, Img(original));
+site	src/hook/detour.cpp	216	widen_use	Wide	word	-	src/common/image_base.h	-	auto* at = Wide(std::uint8_t*, Img(site));
+site	src/hook/detour.cpp	263	widen_use	Wide	word	-	src/common/image_base.h	-	auto* at = Wide(std::uint8_t*, linked ? Img(address) : address);
+site	src/hook/detour.cpp	298	widen_use	Wide	word	-	src/common/image_base.h	-	auto* orig = Wide(const std::uint8_t*, original);
 site	src/hook/detour.cpp	332	narrow	func_ours	code	-	callee	-	const auto callee_va = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(callee));
 site	src/hook/detour.cpp	332	uintptr	uintptr	address	-	std::uintptr_t	-	const auto callee_va = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(callee));
 site	src/hook/detour.h	92	low32	unread	unread	never	ours	Low32	return PatchBytes(name, Low32(ours), expected, replacement, count);
-site	src/hook/draw_order.cpp	72	uintptr	uintptr	word	-	std::uintptr_t	-	std::memcpy(&v, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(addr)), sizeof v);
-site	src/hook/draw_order.cpp	72	widen	cast_uptr	word	-	addr	const void*	std::memcpy(&v, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(addr)), sizeof v);
 site	src/hook/draw_order.cpp	119	low32	image	image	-	SpriteCell_Table	Low32	const std::uint32_t rec = Low32(SpriteCell_Table) + (first + i) * 8u;
 site	src/hook/draw_order.cpp	144	low32	pool	image	-	draw_pool::Items()	Low32	const std::uint32_t items = Low32(draw_pool::Items());
 site	src/hook/draw_order.cpp	151	low32	image	image	-	MapView_CellItems	Low32	const std::uint32_t cell = Low32(MapView_CellItems) + c * 4u;
 site	src/hook/draw_order.cpp	270	low32	pool	image	-	Gfx_PacketNext.Native()	Low32	const std::uint32_t next = Low32(Gfx_PacketNext.Native());
 site	src/hook/draw_order.cpp	278	low32	pool	image	-	ot	Low32	const std::uint32_t env = Low32(ot) - 7u * 4u;
 site	src/hook/draw_order.cpp	283	low32	pool	image	-	ot	Low32	std::uint32_t node = Low32(ot);
-site	src/hook/exe_host.cpp	78	uintptr	uintptr	word	-	std::uintptr_t	-	void* At(std::uint32_t place) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(place)); }
-site	src/hook/exe_host.cpp	78	widen	cast_uptr	word	-	place	void*	void* At(std::uint32_t place) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(place)); }
-site	src/hook/exe_host.cpp	79	widen_use	At	word	-	src/hook/exe_host.cpp	-	void* Place(std::uint32_t va) { return At(Img(va)); }
-site	src/hook/exe_host.cpp	114	widen_use	At	word	-	src/hook/exe_host.cpp	-	if (!VirtualQuery(At(a), &m, sizeof m)) Fatal(" ", (unsigned)a, GetLastError());
-site	src/hook/exe_host.cpp	119	widen_use	At	word	-	src/hook/exe_host.cpp	-	if (m.State != MEM_COMMIT || m.Type != MEM_IMAGE || m.AllocationBase != At(ImageBase()) || !writable ||
+site	src/hook/exe_host.cpp	78	widen_use	Wide	word	-	src/common/image_base.h	-	void* At(std::uint32_t place) { return Wide(void*, place); }
 site	src/hook/exe_host.cpp	125	narrow_call	windows	system	never	m.BaseAddress	AsU32	a = AsU32(m.BaseAddress) + static_cast<std::uint32_t>(m.RegionSize);
-site	src/hook/exe_host.cpp	147	widen_use	At	word	-	src/hook/exe_host.cpp	-	const auto* base = static_cast<const std::uint8_t*>(At(ImageBase()));
-site	src/hook/exe_host.cpp	171	widen_use	At	word	-	src/hook/exe_host.cpp	-	if (!VirtualQuery(At(a), &m, sizeof m)) break;
 site	src/hook/exe_host.cpp	172	narrow_call	windows	system	never	m.BaseAddress	AsU32	const std::uint32_t r_lo = AsU32(m.BaseAddress);
-site	src/hook/exe_host.cpp	192	widen_use	At	word	-	src/hook/exe_host.cpp	-	if (!VirtualQuery(At(a), &m, sizeof m)) Fatal(" ", (unsigned)a, GetLastError());
 site	src/hook/exe_host.cpp	193	narrow_call	windows	system	never	m.BaseAddress	AsU32	const std::uint32_t r_lo = AsU32(m.BaseAddress);
-site	src/hook/exe_host.cpp	201	widen_use	At	word	-	src/hook/exe_host.cpp	-	if (!VirtualAlloc(At(from), r_hi - from, MEM_RESERVE, PAGE_NOACCESS))
-site	src/hook/exe_host.cpp	421	uintptr	uintptr	word	-	std::uintptr_t	-	: GetProcAddress(dll, reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal)));
-site	src/hook/exe_host.cpp	421	widen	cast_uptr	value_in_pointer	-	s.ordinal	LPCSTR	: GetProcAddress(dll, reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal)));
-site	src/hook/exe_host.cpp	450	widen_use	At	word	-	src/hook/exe_host.cpp	-	std::memcpy(&target, static_cast<const std::uint8_t*>(At(now)) + 6, sizeof target);
+site	src/hook/exe_host.cpp	421	uintptr	uintptr	word	-	std::uintptr_t	-	: GetProcAddress(dll, BOF3_VALUE_IN_POINTER(reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal))));
+site	src/hook/exe_host.cpp	421	widen	cast_uptr	value_in_pointer	-	s.ordinal	LPCSTR	: GetProcAddress(dll, BOF3_VALUE_IN_POINTER(reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal))));
 site	src/hook/exe_host.cpp	451	uintptr	uintptr	address	-	std::uintptr_t	-	if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(Resolve(s)))
-site	src/hook/exe_host.cpp	458	uintptr	uintptr	integer	-	std::uintptr_t	-	const DWORD through = reinterpret_cast<DWORD(WINAPI*)()>(static_cast<std::uintptr_t>(tick_word))();
-site	src/hook/exe_host.cpp	458	widen	cast_uptr	code	-	tick_word	DWORD(WINAPI*)() [fn]	const DWORD through = reinterpret_cast<DWORD(WINAPI*)()>(static_cast<std::uintptr_t>(tick_word))();
-site	src/hook/exe_host.cpp	519	widen_use	At	word	-	src/hook/exe_host.cpp	-	if (!VirtualQuery(At(a), &m, sizeof m)) Fatal(" ", (unsigned)a, GetLastError());
+site	src/hook/exe_host.cpp	458	widen_use	CodeFn	code	-	src/common/code_word.h	-	const DWORD through = CodeFn(DWORD(WINAPI*)(), tick_word)();
 site	src/hook/exe_host.cpp	521	narrow_call	windows	system	never	m.BaseAddress	AsU32	a = AsU32(m.BaseAddress) + static_cast<std::uint32_t>(m.RegionSize);
 site	src/hook/exe_host.cpp	538	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
 site	src/hook/exe_host.cpp	542	narrow	windows	system	never	info->ExceptionRecord->ExceptionAddress	-	static_cast<unsigned long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
 site	src/hook/exe_host.cpp	542	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
 site	src/hook/exe_host_posix.cpp	71	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_ownBase = 0;
-site	src/hook/exe_host_posix.cpp	78	uintptr	uintptr	word	-	std::uintptr_t	-	void* At(std::uint32_t place) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(place)); }
-site	src/hook/exe_host_posix.cpp	78	widen	cast_uptr	word	-	place	void*	void* At(std::uint32_t place) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(place)); }
-site	src/hook/exe_host_posix.cpp	79	widen_use	At	word	-	src/hook/exe_host_posix.cpp	-	void* Place(std::uint32_t va) { return At(Img(va)); }
+site	src/hook/exe_host_posix.cpp	78	widen_use	Wide	word	-	src/common/image_base.h	-	void* At(std::uint32_t place) { return Wide(void*, place); }
 site	src/hook/exe_host_posix.cpp	111	uintptr	uintptr	param	-	std::uintptr_t	-	void* AtU(std::uintptr_t a) { return reinterpret_cast<void*>(a); }
 site	src/hook/exe_host_posix.cpp	111	widen_alt	uptr_var	word	-	a	void*	void* AtU(std::uintptr_t a) { return reinterpret_cast<void*>(a); }
 site	src/hook/exe_host_posix.cpp	182	uintptr	uintptr	param	-	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, int error) {
 site	src/hook/exe_host_posix.cpp	182	uintptr	uintptr	param	-	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, int error) {
-site	src/hook/exe_host_posix.cpp	217	widen_use	At	word	-	src/hook/exe_host_posix.cpp	-	if (!os::MemQuery(At(a), &m)) break;
 site	src/hook/exe_host_posix.cpp	218	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t r_hi = m.base + m.size;
 site	src/hook/exe_host_posix.cpp	220	two_step	two_step	unread	never	static_cast<std::uint32_t>(r_hi - a)	-	if (m.state == os::MemState::Free && r_hi - a > best) best = static_cast<std::uint32_t>(r_hi - a), best_at = a;
 site	src/hook/exe_host_posix.cpp	221	two_step	two_step	unread	never	static_cast<std::uint32_t>(r_hi)	-	a = static_cast<std::uint32_t>(r_hi);
-site	src/hook/exe_host_posix.cpp	258	widen_use	At	word	-	src/hook/exe_host_posix.cpp	-	if (!os::MemQuery(At(a), &m)) Fatal(" ", (unsigned)a, os::LastError());
 site	src/hook/exe_host_posix.cpp	265	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t next = m.base + m.size;
 site	src/hook/exe_host_posix.cpp	267	two_step	two_step	unread	never	static_cast<std::uint32_t>(next)	-	a = next > 0xFFFFFFFFu ? 0xFFFFFFFFu : static_cast<std::uint32_t>(next);
-site	src/hook/exe_host_posix.cpp	291	widen_use	At	word	-	src/hook/exe_host_posix.cpp	-	if (!os::MemQuery(At(a), &m)) Fatal(" ", (unsigned)a, os::LastError());
 site	src/hook/exe_host_posix.cpp	432	uintptr	uintptr	integer	-	std::uintptr_t	-	const std::uintptr_t kCurrentProcess = ~static_cast<std::uintptr_t>(0);
 site	src/hook/exe_host_posix.cpp	432	uintptr	uintptr	integer	-	std::uintptr_t	-	const std::uintptr_t kCurrentProcess = ~static_cast<std::uintptr_t>(0);
 site	src/hook/exe_host_posix.cpp	528	uintptr	uintptr	address	-	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(process) != kCurrentProcess)
 site	src/hook/exe_host_posix.cpp	562	uintptr	uintptr	address	-	std::uintptr_t	-	SDL_Window* parent = hwnd ? SDL_GetWindowFromID(static_cast<SDL_WindowID>(reinterpret_cast<std::uintptr_t>(hwnd))) : nullptr;
-site	src/hook/exe_host_posix.cpp	609	widen_use	At	word	-	src/hook/exe_host_posix.cpp	-	std::memcpy(&target, static_cast<const std::uint8_t*>(At(now)) + 6, sizeof target);
 site	src/hook/exe_host_posix.cpp	610	uintptr	uintptr	address	-	std::uintptr_t	-	if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(s.ours))
-site	src/hook/exe_host_posix.cpp	617	uintptr	uintptr	integer	-	std::uintptr_t	-	const std::uint32_t through = reinterpret_cast<std::uint32_t(*)()>(static_cast<std::uintptr_t>(tick_word))();
-site	src/hook/exe_host_posix.cpp	617	widen	cast_uptr	code	-	tick_word	std::uint32_t(*)() [fn]	const std::uint32_t through = reinterpret_cast<std::uint32_t(*)()>(static_cast<std::uintptr_t>(tick_word))();
-site	src/hook/exe_host_posix.cpp	721	widen_use	At	word	-	src/hook/exe_host_posix.cpp	-	void* const hinstance = At(ImageBase());
+site	src/hook/exe_host_posix.cpp	617	widen_use	CodeFn	code	-	src/common/code_word.h	-	const std::uint32_t through = CodeFn(std::uint32_t(*)(), tick_word)();
 site	src/hook/exe_host_posix.cpp	726	uintptr	uintptr	address	-	std::uintptr_t	-	show, os::ThreadId(), static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.limit)),
 site	src/hook/exe_host_posix.cpp	727	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.base)));
-site	src/hook/exe_host_posix.cpp	825	widen_use	At	word	-	src/hook/exe_host_posix.cpp	-	if (!os::RunOnPlacedStack(At(kStackLo), At(kStackHi), &EngineMain, &run))
-site	src/hook/exe_host_posix.cpp	825	widen_use	At	word	-	src/hook/exe_host_posix.cpp	-	if (!os::RunOnPlacedStack(At(kStackLo), At(kStackHi), &EngineMain, &run))
-site	src/hook/exe_icon_picture.cpp	232	widen	cast_uptr	image	-	::bof3::Img(menu_windows::at::kIconRects) + kIcon * 4	const std::uint8_t*	const auto* p = reinterpret_cast<const std::uint8_t*>(
-site	src/hook/exe_icon_picture.cpp	233	uintptr	uintptr	word	-	std::uintptr_t	-	static_cast<std::uintptr_t>(::bof3::Img(menu_windows::at::kIconRects) + kIcon * 4));
+site	src/hook/exe_icon_picture.cpp	232	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* p = Wide(const std::uint8_t*,
 site	src/hook/exe_icon_sdl.cpp	251	uintptr	uintptr	address	-	std::uintptr_t	-	const auto id = static_cast<SDL_WindowID>(reinterpret_cast<std::uintptr_t>(hwnd));
-site	src/hook/exe_image.cpp	596	uintptr	uintptr	word	-	std::uintptr_t	-	auto* live = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Img(va)));
-site	src/hook/exe_image.cpp	596	widen	cast_uptr	word	-	Img(va)	unsigned char*	auto* live = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Img(va)));
-site	src/hook/exe_image.cpp	1380	uintptr	uintptr	word	-	std::uintptr_t	-	const auto* live = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(Img(im.va)));
-site	src/hook/exe_image.cpp	1380	widen	cast_uptr	word	-	Img(im.va)	const unsigned char*	const auto* live = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(Img(im.va)));
-site	src/hook/exe_own.cpp	345	uintptr	uintptr	word	-	std::uintptr_t	-	const auto* live = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(Img(kDataVa)));
-site	src/hook/exe_own.cpp	345	widen	cast_uptr	word	-	Img(kDataVa)	const std::uint8_t*	const auto* live = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(Img(kDataVa)));
+site	src/hook/exe_image.cpp	596	widen_use	Wide	word	-	src/common/image_base.h	-	auto* live = Wide(unsigned char*, Img(va));
+site	src/hook/exe_image.cpp	1380	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* live = Wide(const unsigned char*, Img(im.va));
+site	src/hook/exe_own.cpp	345	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* live = Wide(const std::uint8_t*, Img(kDataVa));
 site	src/hook/gapwatch.cpp	61	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t eip;
 site	src/hook/gapwatch.cpp	63	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t callers[kCallers];
 site	src/hook/gapwatch.cpp	65	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t w_eip;
 site	src/hook/gapwatch.cpp	70	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t edge_eip;
 site	src/hook/gapwatch.cpp	78	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t top_eip[kTop];
-site	src/hook/gapwatch.cpp	134	uintptr	uintptr	word	-	std::uintptr_t	-	void* Ptr(std::uint32_t va) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(va)); }
-site	src/hook/gapwatch.cpp	134	widen	cast_uptr	word	-	va	void*	void* Ptr(std::uint32_t va) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(va)); }
-site	src/hook/gapwatch.cpp	161	widen_use	Ptr	word	-	src/hook/gapwatch.cpp	-	VirtualProtect(Ptr(g_page[p].base), kPage, g_page[p].protect | PAGE_GUARD, &old);
-site	src/hook/gapwatch.cpp	165	widen_use	Ptr	word	-	src/hook/gapwatch.cpp	-	VirtualProtect(Ptr(g_page[p].base), kPage, g_page[p].protect, &old);
 site	src/hook/gapwatch.cpp	168	uintptr	uintptr	param	-	std::uintptr_t	-	bool InDll(std::uintptr_t v) { return v >= g_dll_lo + 6 && v < g_dll_hi; }
 site	src/hook/gapwatch.cpp	172	uintptr	uintptr	param	-	std::uintptr_t	-	bool AfterCall(std::uintptr_t v) {
 site	src/hook/gapwatch.cpp	174	widen_alt	uptr_var	native	-	v - 6	const std::uint8_t*	const auto* b = reinterpret_cast<const std::uint8_t*>(v - 6);
@@ -3785,23 +3727,17 @@ site	src/hook/gapwatch.cpp	189	uintptr	uintptr	address	-	std::uintptr_t	-	const 
 site	src/hook/gapwatch.cpp	198	uintptr	uintptr	param	-	std::uintptr_t	-	void Top(WPage& pg, std::uintptr_t eip) {
 site	src/hook/gapwatch.cpp	218	uintptr	uintptr	param	-	std::uintptr_t	-	void Read(WRange& r, std::uintptr_t eip, std::uint32_t kind, const CONTEXT* ctx, LONG me) {
 site	src/hook/gapwatch.cpp	225	narrow_call	image	image	-	&Frame_Counter	Va	r.frame = *static_cast<const volatile std::uint32_t*>(Ptr(Va(&Frame_Counter)));
-site	src/hook/gapwatch.cpp	225	widen_use	Ptr	word	-	src/hook/gapwatch.cpp	-	r.frame = *static_cast<const volatile std::uint32_t*>(Ptr(Va(&Frame_Counter)));
 site	src/hook/gapwatch.cpp	226	narrow_call	image	image	-	&Game_AreaNumber	Va	r.area = *static_cast<const volatile std::uint16_t*>(Ptr(Va(&Game_AreaNumber)));
-site	src/hook/gapwatch.cpp	226	widen_use	Ptr	word	-	src/hook/gapwatch.cpp	-	r.area = *static_cast<const volatile std::uint16_t*>(Ptr(Va(&Game_AreaNumber)));
 site	src/hook/gapwatch.cpp	233	uintptr	uintptr	param	-	std::uintptr_t	-	void Written(WRange& r, std::uintptr_t eip) {
 site	src/hook/gapwatch.cpp	237	narrow_call	image	image	-	&Frame_Counter	Va	r.w_frame = *static_cast<const volatile std::uint32_t*>(Ptr(Va(&Frame_Counter)));
-site	src/hook/gapwatch.cpp	237	widen_use	Ptr	word	-	src/hook/gapwatch.cpp	-	r.w_frame = *static_cast<const volatile std::uint32_t*>(Ptr(Va(&Frame_Counter)));
 site	src/hook/gapwatch.cpp	321	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t fault = rec->ExceptionInformation[1];
 site	src/hook/gapwatch.cpp	323	two_step	two_step	unread	never	static_cast<std::uint32_t>(fault)	-	const auto addr = static_cast<std::uint32_t>(fault);
 site	src/hook/gapwatch.cpp	329	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t eip = CtxIp(*ctx);
-site	src/hook/gapwatch.cpp	377	widen_use	Ptr	word	-	src/hook/gapwatch.cpp	-	if (!VirtualQuery(Ptr(b), &m, sizeof m) || m.State != MEM_COMMIT || (m.Protect & (PAGE_GUARD | PAGE_NOACCESS)))
 site	src/hook/gapwatch.cpp	472	uintptr	uintptr	param	-	std::uintptr_t	-	void Name(std::uintptr_t v, char* out, size_t cap) {
 site	src/hook/gapwatch.cpp	484	uintptr	uintptr	address	-	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(m) == ImageBase())
 site	src/hook/gapwatch.cpp	487	uintptr	uintptr	address	-	std::uintptr_t	-	std::snprintf(out, cap, " ", base, (unsigned)(v - reinterpret_cast<std::uintptr_t>(m)));
 site	src/hook/gapwatch.cpp	515	narrow_call	image	image	-	&Frame_Counter	Va	g_ticks, (unsigned)*static_cast<const volatile std::uint32_t*>(Ptr(Va(&Frame_Counter))), InputScript_Frame(), secs,
-site	src/hook/gapwatch.cpp	515	widen_use	Ptr	word	-	src/hook/gapwatch.cpp	-	g_ticks, (unsigned)*static_cast<const volatile std::uint32_t*>(Ptr(Va(&Frame_Counter))), InputScript_Frame(), secs,
 site	src/hook/gapwatch.cpp	581	narrow_call	unread	unread	never	base	Va	g_dll_lo = Va(base);
-site	src/hook/gapwatch.cpp	591	widen_use	Ptr	word	-	src/hook/gapwatch.cpp	-	return VirtualQuery(Ptr(va), &m, sizeof m) && (m.Protect & PAGE_GUARD);
 site	src/hook/gapwatch.cpp	640	narrow_call	unread	unread	never	s	Va	const std::uint32_t b = Va(s);
 site	src/hook/gapwatch.cpp	669	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t first_eip = g_range[0].eip;
 site	src/hook/gapwatch.cpp	670	narrow_call	func_ours	code	-	reinterpret_cast<void*>(&PlantedRead)	Va	Check(first_eip >= Va(reinterpret_cast<void*>(&PlantedRead)) && first_eip < Va(reinterpret_cast<void*>(&PlantedRead)) + 64,
@@ -3814,89 +3750,37 @@ site	src/hook/gapwatch.cpp	848	narrow_call	image	image	-	&Frame_Counter	Va	for (
 site	src/hook/gapwatch.cpp	848	narrow_call	image	image	-	&Game_AreaNumber	Va	for (std::uint32_t at : {Va(&Frame_Counter), Va(&Game_AreaNumber)})
 site	src/hook/host_win32.cpp	24	low32	unread	unread	open	base	Low32	const auto at = Low32(base);
 site	src/hook/host_win32.cpp	81	uintptr	uintptr	address	-	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(base) != image::kBase)
-site	src/hook/input_script.cpp	280	uintptr	uintptr	word	-	std::uintptr_t	-	const void* p = reinterpret_cast<const void*>(static_cast<std::uintptr_t>(::bof3::Img(a)));
-site	src/hook/input_script.cpp	280	widen	cast_uptr	image	-	::bof3::Img(a)	const void*	const void* p = reinterpret_cast<const void*>(static_cast<std::uintptr_t>(::bof3::Img(a)));
-site	src/hook/input_script.cpp	289	uintptr	uintptr	word	-	std::uintptr_t	-	const void* p = reinterpret_cast<const void*>(static_cast<std::uintptr_t>(addr));
-site	src/hook/input_script.cpp	289	widen	cast_uptr	word	-	addr	const void*	const void* p = reinterpret_cast<const void*>(static_cast<std::uintptr_t>(addr));
-site	src/hook/input_script.cpp	417	uintptr	uintptr	word	-	std::uintptr_t	-	os::MemQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(::bof3::Img(st.addr))), &mi);
-site	src/hook/input_script.cpp	417	widen	cast_uptr	image	-	::bof3::Img(st.addr)	const void*	os::MemQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(::bof3::Img(st.addr))), &mi);
-site	src/hook/input_script.cpp	618	uintptr	uintptr	word	-	std::uintptr_t	-	std::memcpy(out, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(addr)), len);
-site	src/hook/input_script.cpp	618	widen	cast_uptr	word	-	addr	const void*	std::memcpy(out, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(addr)), len);
-site	src/hook/input_script.cpp	687	uintptr	uintptr	word	-	std::uintptr_t	-	if (!os::MemQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(a)), &mi)) return false;
-site	src/hook/input_script.cpp	687	widen	cast_uptr	word	-	a	const void*	if (!os::MemQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(a)), &mi)) return false;
-site	src/hook/input_script.cpp	890	uintptr	uintptr	word	-	std::uintptr_t	-	void* const p = reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Img(s.addr)));
-site	src/hook/input_script.cpp	890	widen	cast_uptr	image	-	::bof3::Img(s.addr)	void*	void* const p = reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Img(s.addr)));
-site	src/hook/snapshot.cpp	283	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* At(U va) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(va)); }
-site	src/hook/snapshot.cpp	283	widen	cast_uptr	word	-	va	unsigned char*	unsigned char* At(U va) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(va)); }
-site	src/hook/snapshot.cpp	310	widen_use	At	word	-	src/hook/snapshot.cpp	-	for (U i = 0; i < r.bytes; ++i) h = (h ^ At(r.base)[i]) * 0x01000193u;
+site	src/hook/input_script.cpp	280	widen_use	Wide	word	-	src/common/image_base.h	-	const void* p = Wide(const void*, ::bof3::Img(a));
+site	src/hook/input_script.cpp	289	widen_use	Wide	word	-	src/common/image_base.h	-	const void* p = Wide(const void*, addr);
+site	src/hook/input_script.cpp	417	widen_use	Wide	word	-	src/common/image_base.h	-	os::MemQuery(Wide(const void*, ::bof3::Img(st.addr)), &mi);
+site	src/hook/input_script.cpp	618	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(out, Wide(const void*, addr), len);
+site	src/hook/input_script.cpp	687	widen_use	Wide	word	-	src/common/image_base.h	-	if (!os::MemQuery(Wide(const void*, a), &mi)) return false;
+site	src/hook/input_script.cpp	890	widen_use	Wide	word	-	src/common/image_base.h	-	void* const p = Wide(void*, ::bof3::Img(s.addr));
+site	src/hook/snapshot.cpp	283	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* At(U va) { return Wide(unsigned char*, va); }
 site	src/hook/snapshot.cpp	324	narrow_call	pool	image	-	draw_pool::Items()	Va	const U items = Va(draw_pool::Items());
-site	src/hook/snapshot.cpp	333	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (!os::MemQuery(At(at), &mbi)) return false;
 site	src/hook/snapshot.cpp	335	narrow_call	unread	image	image	reinterpret_cast<const void*>(mbi.base)	Va	at = Va(reinterpret_cast<const void*>(mbi.base)) + static_cast<U>(mbi.size);
-site	src/hook/snapshot.cpp	346	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (!os::MemQuery(At(at), &mbi) || mbi.state != os::MemState::Committed)
 site	src/hook/snapshot.cpp	348	narrow_call	unread	image	image	reinterpret_cast<const void*>(mbi.base)	Va	U end = Va(reinterpret_cast<const void*>(mbi.base)) + static_cast<U>(mbi.size);
-site	src/hook/snapshot.cpp	352	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (!open && !os::MemProtect(At(at), end - at, os::Prot::ReadWrite, &old))
-site	src/hook/snapshot.cpp	354	widen_use	At	word	-	src/hook/snapshot.cpp	-	std::memcpy(At(at), from + (at - base), end - at);
-site	src/hook/snapshot.cpp	355	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (!open) os::MemRestore(At(at), end - at, old);
-site	src/hook/snapshot.cpp	368	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (!os::MemQuery(At(lo - 1), &mbi)) break;
 site	src/hook/snapshot.cpp	370	narrow_call	unread	image	image	reinterpret_cast<const void*>(mbi.base)	Va	const U region = Va(reinterpret_cast<const void*>(mbi.base));
-site	src/hook/snapshot.cpp	382	widen_use	At	word	-	src/hook/snapshot.cpp	-	volatile unsigned char probe = *At(at);
 site	src/hook/snapshot.cpp	405	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t module = 0;
 site	src/hook/snapshot.cpp	412	narrow_call	windows	system	never	reinterpret_cast<const void*>(module)	Va	build.dll_base = Va(reinterpret_cast<const void*>(module));
 site	src/hook/snapshot.cpp	412	widen_alt	uptr_var	native	-	module	const void*	build.dll_base = Va(reinterpret_cast<const void*>(module));
 site	src/hook/snapshot.cpp	593	narrow_call	unread	unread	move	pool	Va	wp.pool = pool ? Va(pool) : 0;
-site	src/hook/snapshot.cpp	663	widen_use	At	word	-	src/hook/snapshot.cpp	-	std::memcpy(&w, At(data + off), sizeof w);
-site	src/hook/snapshot.cpp	677	widen_use	At	word	-	src/hook/snapshot.cpp	-	const auto* p = reinterpret_cast<const char*>(At(v));
-site	src/hook/snapshot.cpp	724	widen_use	At	word	-	src/hook/snapshot.cpp	-	const bool cursor = record && LineCursorField(va, At(Img(record)));
-site	src/hook/snapshot.cpp	833	widen_use	At	word	-	src/hook/snapshot.cpp	-	unsigned char* TaskRecord(U k) { return At(Img(bof3::addr::Task_Records) + k * task_sched::kRecordSize); }
 site	src/hook/snapshot.cpp	863	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t entry = 0;
-site	src/hook/snapshot.cpp	864	widen_use	At	word	-	src/hook/snapshot.cpp	-	std::memcpy(&entry, At(sp + task_sched::kEntrySlot), sizeof entry);
-site	src/hook/snapshot.cpp	942	widen_use	At	word	-	src/hook/snapshot.cpp	-	const U w = U32(At(data + off));
-site	src/hook/snapshot.cpp	949	widen_use	At	word	-	src/hook/snapshot.cpp	-	const U w = U32(At(Img(va)));
-site	src/hook/snapshot.cpp	1012	widen_use	At	word	-	src/hook/snapshot.cpp	-	const U w = U32(At(data + off));
-site	src/hook/snapshot.cpp	1046	widen_use	At	word	-	src/hook/snapshot.cpp	-	std::memcpy(p, At(span.image.base), span.image.bytes);
-site	src/hook/snapshot.cpp	1048	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (span.pool.bytes) std::memcpy(p, At(span.pool.base), span.pool.bytes);
-site	src/hook/snapshot.cpp	1050	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (arena) std::memcpy(p, At(arena_top - arena), arena);
 site	src/hook/snapshot.cpp	1084	narrow_call	image	image	-	&Frame_Counter	Va	std::memcpy(&frame, image + (Va(&Frame_Counter) - span.image.base), 4);
-site	src/hook/snapshot.cpp	1386	widen_use	At	word	-	src/hook/snapshot.cpp	-	U place_kind = kind, file_value = U32(p.placed.data() + off), live_value = U32(At(data + off)), delta = 0;
-site	src/hook/snapshot.cpp	1407	widen_use	At	word	-	src/hook/snapshot.cpp	-	live_value = U32(At(data + slot));
-site	src/hook/snapshot.cpp	1454	uintptr	uintptr	word	-	std::uintptr_t	-	entry = reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(t.name)));
-site	src/hook/snapshot.cpp	1454	widen	cast_uptr	code	-	::bof3::Code(t.name)	void*	entry = reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(t.name)));
-site	src/hook/snapshot.cpp	1488	widen_use	At	word	-	src/hook/snapshot.cpp	-	live[i].assign(At(Img(kKept[i].at)), At(Img(kKept[i].at) + kKept[i].bytes));
-site	src/hook/snapshot.cpp	1488	widen_use	At	word	-	src/hook/snapshot.cpp	-	live[i].assign(At(Img(kKept[i].at)), At(Img(kKept[i].at) + kKept[i].bytes));
-site	src/hook/snapshot.cpp	1506	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (h.arena_bytes) std::memcpy(At(h.arena_top - h.arena_bytes), p.arena, h.arena_bytes);
+site	src/hook/snapshot.cpp	1454	widen_use	CodeTarget	code	-	src/common/code_word.h	-	entry = CodeTarget(::bof3::Code(t.name));
 site	src/hook/snapshot.cpp	1720	slot_store	image	image	-	Overlay_Text = g_overlay	-	Overlay_Text = g_overlay;
-site	src/hook/snapshot.cpp	2037	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (r.bytes) std::memcpy(v.data(), At(r.base), r.bytes);
-site	src/hook/snapshot.cpp	2047	widen_use	At	word	-	src/hook/snapshot.cpp	-	bool Same(const Range& r, const std::vector<unsigned char>& v) { return r.bytes == v.size() && std::memcmp(At(r.base), v.data(), r.bytes) == 0; }
 site	src/hook/snapshot.cpp	2058	narrow_call	object_ours	ours	move	arena_block.data()	Va	const U top = (Va(arena_block.data()) + kArenaBytes + kPage - 1) & ~(kPage - 1);
 site	src/hook/snapshot.cpp	2059	narrow_call	object_ours	ours	move	arena_block.data()	Va	if (top - kArenaBytes < Va(arena_block.data())) Fatal(" ");
-site	src/hook/snapshot.cpp	2060	widen_use	At	word	-	src/hook/snapshot.cpp	-	for (U i = 0; i < kArenaBytes; ++i) At(top - kArenaBytes)[i] = static_cast<unsigned char>(i ^ (i >> 8));
-site	src/hook/snapshot.cpp	2061	widen_use	At	word	-	src/hook/snapshot.cpp	-	const std::vector<unsigned char> arena0(At(top - kArenaBytes), At(top));
-site	src/hook/snapshot.cpp	2061	widen_use	At	word	-	src/hook/snapshot.cpp	-	const std::vector<unsigned char> arena0(At(top - kArenaBytes), At(top));
 site	src/hook/snapshot.cpp	2064	narrow_call	image	image	-	&Task_StackTop	Va	WriteRange(Va(&Task_StackTop), reinterpret_cast<const unsigned char*>(&t), 4);
-site	src/hook/snapshot.cpp	2099	widen_use	At	word	-	src/hook/snapshot.cpp	-	for (U i = 0; i < kArenaBytes; ++i) At(top - kArenaBytes)[i] = static_cast<unsigned char>(~i);
-site	src/hook/snapshot.cpp	2104	widen_use	At	word	-	src/hook/snapshot.cpp	-	kept_now[i].assign(At(at), At(at + kKept[i].bytes));
-site	src/hook/snapshot.cpp	2104	widen_use	At	word	-	src/hook/snapshot.cpp	-	kept_now[i].assign(At(at), At(at + kKept[i].bytes));
-site	src/hook/snapshot.cpp	2122	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (!kept_byte[at] && At(span.image.base)[at] != image1[at] && ++wrong <= 4)
-site	src/hook/snapshot.cpp	2124	widen_use	At	word	-	src/hook/snapshot.cpp	-	At(span.image.base)[at], image1[at]);
-site	src/hook/snapshot.cpp	2129	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (std::memcmp(At(Img(kKept[i].at)), kept_now[i].data(), kKept[i].bytes) != 0) kept_ok = false;
-site	src/hook/snapshot.cpp	2132	widen_use	At	word	-	src/hook/snapshot.cpp	-	Check(std::memcmp(At(top - kArenaBytes), arena0.data(), kArenaBytes) == 0, " ");
 site	src/hook/snapshot.cpp	2221	narrow_call	object_ours	ours	move	arena_block.data()	Va	const U top = (Va(arena_block.data()) + kArenaBytes + kPage - 1) & ~(kPage - 1);
 site	src/hook/snapshot.cpp	2222	narrow_call	object_ours	ours	move	arena_block.data()	Va	if (top - kArenaBytes < Va(arena_block.data())) Fatal(" ");
-site	src/hook/snapshot.cpp	2223	widen_use	At	word	-	src/hook/snapshot.cpp	-	unsigned char* const low = At(top - kArenaBytes);
-site	src/hook/snapshot.cpp	2228	widen_use	At	word	-	src/hook/snapshot.cpp	-	const auto word = [](U va) { return U32(At(Img(va))); };
-site	src/hook/snapshot.cpp	2256	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (!kept && At(span.image.base)[at] != want[at] && ++wrong <= 4)
-site	src/hook/snapshot.cpp	2258	widen_use	At	word	-	src/hook/snapshot.cpp	-	At(span.image.base)[at], want[at]);
-site	src/hook/snapshot.cpp	2293	uintptr	uintptr	word	-	std::uintptr_t	-	::Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
-site	src/hook/snapshot.cpp	2293	widen	cast_uptr	code	-	::bof3::Code(bof3::addr::Boot_Task)	void*	::Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
+site	src/hook/snapshot.cpp	2293	widen_use	CodeTarget	code	-	src/common/code_word.h	-	::Task_Create(0, CodeTarget(::bof3::Code(bof3::addr::Boot_Task)));
 site	src/hook/snapshot.cpp	2306	narrow_call	unread	unread	move	kTextA	Va	const U text_a = Va(kTextA), text_b = Va(kTextB);
 site	src/hook/snapshot.cpp	2306	narrow_call	unread	unread	move	kTextB	Va	const U text_a = Va(kTextA), text_b = Va(kTextB);
 site	src/hook/snapshot.cpp	2349	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t entry = 0;
 site	src/hook/snapshot.cpp	2352	uintptr	uintptr	integer	-	std::uintptr_t	-	entry == static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task)) &&
-site	src/hook/snapshot.cpp	2387	widen_use	At	word	-	src/hook/snapshot.cpp	-	std::vector<unsigned char> rec0(At(Img(rec)), At(Img(rec)) + span_words::kEffectStride);
-site	src/hook/snapshot.cpp	2387	widen_use	At	word	-	src/hook/snapshot.cpp	-	std::vector<unsigned char> rec0(At(Img(rec)), At(Img(rec)) + span_words::kEffectStride);
 site	src/hook/snapshot.cpp	2468	narrow_call	object_ours	ours	move	g_test_warp_page	Va	set_word(Msgbox_Base_addr, Va(g_test_warp_page));
-site	src/hook/snapshot.cpp	2603	uintptr	uintptr	word	-	std::uintptr_t	-	::Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
-site	src/hook/snapshot.cpp	2603	widen	cast_uptr	code	-	::bof3::Code(bof3::addr::Boot_Task)	void*	::Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
+site	src/hook/snapshot.cpp	2603	widen_use	CodeTarget	code	-	src/common/code_word.h	-	::Task_Create(0, CodeTarget(::bof3::Code(bof3::addr::Boot_Task)));
 site	src/hook/snapshot.cpp	2672	narrow_call	unread	unread	move	kTextA	Va	const U text = Va(kTextA);
 site	src/hook/snapshot.cpp	2688	narrow_call	unread	unread	move	kTextA	Va	Check(PlaceWord(wp, kWordText, Va(kTextA), Va(kTextB), true, &w, why) && w == Va(kTextB) &&
 site	src/hook/snapshot.cpp	2688	narrow_call	unread	unread	move	kTextB	Va	Check(PlaceWord(wp, kWordText, Va(kTextA), Va(kTextB), true, &w, why) && w == Va(kTextB) &&
@@ -3910,8 +3794,6 @@ site	src/hook/snapshot.cpp	2704	narrow_call	unread	unread	move	kTextA	Va	Check(!
 site	src/hook/snapshot.cpp	2704	narrow_call	unread	unread	move	kTextA	Va	Check(!NameWord(wp, plain, Va(kTextA), &kind, &stored, &np) && !NameWord(wp, plain, Va(kTextA) + 5, &kind, &stored, &np) &&
 site	src/hook/snapshot.cpp	2707	narrow_call	unread	unread	move	kTextA	Va	Check(NameWord(wp, battle, Va(kTextA), &kind, &stored, &np) && kind == kWordTextCopy && stored == line_slot &&
 site	src/hook/snapshot.cpp	2708	narrow_call	unread	unread	move	kTextA	Va	NameWord(wp, battle, Va(kTextA) + 5, &kind, &stored, &np) && stored == (5u << 24 | line_slot),
-site	src/hook/snapshot.cpp	2713	widen_use	At	word	-	src/hook/snapshot.cpp	-	std::vector<unsigned char> rec0(At(Img(rec)), At(Img(rec)) + span_words::kEffectStride);
-site	src/hook/snapshot.cpp	2713	widen_use	At	word	-	src/hook/snapshot.cpp	-	std::vector<unsigned char> rec0(At(Img(rec)), At(Img(rec)) + span_words::kEffectStride);
 site	src/hook/snapshot.cpp	2721	narrow_call	unread	unread	move	kTextA	Va	Check(NameWord(wp, typing, Va(kTextA) + 5, &kind, &stored, &np) && kind == kWordTextCopy && stored == (5u << 24 | line_slot) &&
 site	src/hook/snapshot.cpp	2722	narrow_call	unread	unread	move	kTextA	Va	NameWord(wp, scrolling, Va(kTextA) + end, &kind, &stored, &np) && stored == (end << 24 | line_slot) &&
 site	src/hook/snapshot.cpp	2723	narrow_call	unread	unread	move	kTextA	Va	!NameWord(wp, scrolling, Va(kTextA) + end + 1, &kind, &stored, &np) &&
@@ -3942,8 +3824,7 @@ site	src/hook/snapshot.cpp	2961	narrow_call	image	image	-	Gfx_ClutRows	Va	Va(Gfx
 site	src/hook/snapshot.cpp	2962	narrow_call	image	image	-	&D3d_Device	Va	Va(&D3d_Device), Va(&Desktop_Bpp)};
 site	src/hook/snapshot.cpp	2962	narrow_call	image	image	-	&Desktop_Bpp	Va	Va(&D3d_Device), Va(&Desktop_Bpp)};
 site	src/hook/span_words.h	184	low32	unread	image	image	reinterpret_cast<const void*>(image.base)	Low32	const auto base = Low32(reinterpret_cast<const void*>(image.base));
-site	src/hook/span_words.h	233	uintptr	uintptr	word	-	std::uintptr_t	-	std::memcpy(&w, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(data + off)), 4);
-site	src/hook/span_words.h	233	widen	cast_uptr	word	-	data + off	const void*	std::memcpy(&w, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(data + off)), 4);
+site	src/hook/span_words.h	233	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&w, Wide(const void*, data + off), 4);
 site	src/hook/stackwatch_win32.cpp	62	uintptr	uintptr	integer	-	std::uintptr_t	-	constexpr std::uintptr_t kTebStackBase = 0x04, kTebStackLimit = 0x08, kTebDeallocationStack = 0xE0C;
 site	src/hook/stackwatch_win32.cpp	64	uintptr	uintptr	integer	-	std::uintptr_t	-	constexpr std::uintptr_t kTebStackBase = 0x08, kTebStackLimit = 0x10, kTebDeallocationStack = 0x1478;
 site	src/hook/stackwatch_win32.cpp	72	uintptr	uintptr	param	-	std::uintptr_t	-	std::uint32_t Narrow(std::uintptr_t v, const char* what) {
@@ -3957,26 +3838,20 @@ site	src/hook/stackwatch_win32.cpp	116	uintptr	uintptr	address	-	std::uintptr_t	
 site	src/hook/stackwatch_win32.cpp	117	widen_alt	uptr_var	native	-	address	const void*	std::memcpy(&v, reinterpret_cast<const void*>(address), sizeof v);
 site	src/hook/stackwatch_win32.cpp	121	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t TebOf(HANDLE thread) {
 site	src/hook/stackwatch_win32.cpp	127	uintptr	uintptr	address	-	std::uintptr_t	-	return reinterpret_cast<std::uintptr_t>(info.teb);
-site	src/hook/stackwatch_win32.cpp	136	uintptr	uintptr	word	-	std::uintptr_t	-	if (!VirtualQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address)), &m, sizeof m)) return 0;
-site	src/hook/stackwatch_win32.cpp	136	widen	cast_uptr	word	-	address	const void*	if (!VirtualQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address)), &m, sizeof m)) return 0;
+site	src/hook/stackwatch_win32.cpp	136	widen_use	Wide	word	-	src/common/image_base.h	-	if (!VirtualQuery(Wide(const void*, address), &m, sizeof m)) return 0;
 site	src/hook/stackwatch_win32.cpp	138	low32	windows	system	never	m.BaseAddress	Low32	std::uint32_t low = Low32(m.BaseAddress);
-site	src/hook/stackwatch_win32.cpp	141	uintptr	uintptr	word	-	std::uintptr_t	-	if (!VirtualQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(low - 1)), &b, sizeof b)) break;
-site	src/hook/stackwatch_win32.cpp	141	widen	cast_uptr	word	-	low - 1	const void*	if (!VirtualQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(low - 1)), &b, sizeof b)) break;
+site	src/hook/stackwatch_win32.cpp	141	widen_use	Wide	word	-	src/common/image_base.h	-	if (!VirtualQuery(Wide(const void*, low - 1), &b, sizeof b)) break;
 site	src/hook/stackwatch_win32.cpp	143	low32	windows	system	never	b.BaseAddress	Low32	low = Low32(b.BaseAddress);
-site	src/hook/stackwatch_win32.cpp	164	uintptr	uintptr	word	-	std::uintptr_t	-	if (!VirtualQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(a)), &m, sizeof m)) break;
-site	src/hook/stackwatch_win32.cpp	164	widen	cast_uptr	word	-	a	const void*	if (!VirtualQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(a)), &m, sizeof m)) break;
+site	src/hook/stackwatch_win32.cpp	164	widen_use	Wide	word	-	src/common/image_base.h	-	if (!VirtualQuery(Wide(const void*, a), &m, sizeof m)) break;
 site	src/hook/stackwatch_win32.cpp	263	uintptr	uintptr	integer	-	std::uintptr_t	-	Narrow(static_cast<std::uintptr_t>(nt->OptionalHeader.ImageBase) + nt->OptionalHeader.AddressOfEntryPoint, " ");
 site	src/hook/stackwatch_win32.cpp	291	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t own = reinterpret_cast<std::uintptr_t>(NtCurrentTeb());
 site	src/hook/stackwatch_win32.cpp	291	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t own = reinterpret_cast<std::uintptr_t>(NtCurrentTeb());
 site	src/hook/stackwatch_win32.cpp	292	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t queried = TebOf(GetCurrentThread());
 site	src/hook/stackwatch_win32.cpp	305	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t rsp;
-site	src/hook/stackwatch_win32.cpp	373	uintptr	uintptr	word	-	std::uintptr_t	-	std::memcpy(reinterpret_cast<void*>(static_cast<std::uintptr_t>(Img(kTaskStackTop))), &saved, sizeof saved);
-site	src/hook/stackwatch_win32.cpp	373	widen	cast_uptr	word	-	Img(kTaskStackTop)	void*	std::memcpy(reinterpret_cast<void*>(static_cast<std::uintptr_t>(Img(kTaskStackTop))), &saved, sizeof saved);
-site	src/hook/stackwatch_win32.cpp	385	uintptr	uintptr	word	-	std::uintptr_t	-	std::memcpy(reinterpret_cast<void*>(static_cast<std::uintptr_t>(Img(kTaskStackTop))), &saved, sizeof saved);
-site	src/hook/stackwatch_win32.cpp	385	widen	cast_uptr	word	-	Img(kTaskStackTop)	void*	std::memcpy(reinterpret_cast<void*>(static_cast<std::uintptr_t>(Img(kTaskStackTop))), &saved, sizeof saved);
+site	src/hook/stackwatch_win32.cpp	373	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(Wide(void*, Img(kTaskStackTop)), &saved, sizeof saved);
+site	src/hook/stackwatch_win32.cpp	385	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(Wide(void*, Img(kTaskStackTop)), &saved, sizeof saved);
 site	src/hook/stackwatch_win32.cpp	386	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uint32_t here = Narrow(reinterpret_cast<std::uintptr_t>(&saved), " ");
-site	src/hook/stackwatch_win32.cpp	465	uintptr	uintptr	word	-	std::uintptr_t	-	std::memcpy(g_snap, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(g_snap_lo)), g_snap_hi - g_snap_lo);
-site	src/hook/stackwatch_win32.cpp	465	widen	cast_uptr	word	-	g_snap_lo	const void*	std::memcpy(g_snap, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(g_snap_lo)), g_snap_hi - g_snap_lo);
+site	src/hook/stackwatch_win32.cpp	465	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(g_snap, Wide(const void*, g_snap_lo), g_snap_hi - g_snap_lo);
 site	src/hook/stallwatch.cpp	39	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_stack_base = 0;
 site	src/hook/stallwatch.cpp	70	uintptr	uintptr	param	-	std::uintptr_t	-	bool Executable(std::uintptr_t a, os::MemInfo* last) {
 site	src/hook/stallwatch.cpp	72	widen_alt	uptr_var	native	-	a	const void*	if (!os::MemQuery(reinterpret_cast<const void*>(a), last)) {
@@ -3999,18 +3874,11 @@ site	src/hook/stallwatch.cpp	126	uintptr	uintptr	integer	-	std::uintptr_t	-	if (
 site	src/hook/stallwatch.cpp	129	two_step	two_step	unread	never	static_cast<unsigned>(a)	-	std::snprintf(out, cap, " ", static_cast<unsigned>(a));
 site	src/hook/stallwatch.cpp	144	uintptr	uintptr	integer	-	std::uintptr_t	-	if (sizeof(std::uintptr_t) > 4)
 site	src/hook/stallwatch.cpp	213	uintptr	uintptr	address	-	std::uintptr_t	-	g_stack_base = reinterpret_cast<std::uintptr_t>(os::CurrentStack().base);
-site	src/hook/statehash.cpp	189	uintptr	uintptr	word	-	std::uintptr_t	-	std::memcpy(&w, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(va)), 4);
-site	src/hook/statehash.cpp	189	widen	cast_uptr	word	-	va	const void*	std::memcpy(&w, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(va)), 4);
-site	src/hook/statehash.cpp	216	uintptr	uintptr	word	-	std::uintptr_t	-	const auto* p = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(target));
-site	src/hook/statehash.cpp	216	widen	cast_uptr	word	-	target	const unsigned char*	const auto* p = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(target));
+site	src/hook/statehash.cpp	189	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&w, Wide(const void*, va), 4);
+site	src/hook/statehash.cpp	216	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* p = Wide(const unsigned char*, target);
 site	src/hook/statehash.cpp	496	low32	func_ours	code	-	Bind_Ours(Bind_RowVa((next() >> 8) % rows))	Low32	w = Low32(Bind_Ours(Bind_RowVa((next() >> 8) % rows)));
-site	src/hook/statehash.cpp	597	uintptr	uintptr	word	-	std::uintptr_t	-	std::fwrite(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(g_data)), 1, kEnd - kBase, f);
-site	src/hook/statehash.cpp	597	widen	cast_uptr	word	-	g_data	const void*	std::fwrite(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(g_data)), 1, kEnd - kBase, f);
-site	src/hook/statehash.cpp	817	uintptr	uintptr	word	-	std::uintptr_t	-	const unsigned char* const page = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(g_data + i * kPage));
-site	src/hook/statehash.cpp	817	widen	cast_uptr	word	-	g_data + i * kPage	const unsigned char*	const unsigned char* const page = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(g_data + i * kPage));
-site	src/hook/stp_census.cpp	31	uintptr	uintptr	word	-	std::uintptr_t	-	const unsigned char* At(std::uint32_t a) { return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/hook/stp_census.cpp	31	widen	cast_uptr	word	-	a	const unsigned char*	const unsigned char* At(std::uint32_t a) { return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(a)); }
-site	src/hook/stp_census.cpp	141	widen_use	At	word	-	src/hook/stp_census.cpp	-	const unsigned char* const prim = At(p);
+site	src/hook/statehash.cpp	597	widen_use	Wide	word	-	src/common/image_base.h	-	std::fwrite(Wide(const void*, g_data), 1, kEnd - kBase, f);
+site	src/hook/statehash.cpp	817	widen_use	Wide	word	-	src/common/image_base.h	-	const unsigned char* const page = Wide(const unsigned char*, g_data + i * kPage);
 site	src/hook/task_census.cpp	25	uintptr	uintptr	integer	-	std::uintptr_t	-	using Chain = std::vector<std::uintptr_t>;
 site	src/hook/task_census.cpp	66	uintptr	uintptr	param	-	std::uintptr_t	-	const unsigned char* Native(std::uintptr_t a) { return reinterpret_cast<const unsigned char*>(a); }
 site	src/hook/task_census.cpp	66	widen_alt	uptr_var	word	-	a	const unsigned char*	const unsigned char* Native(std::uintptr_t a) { return reinterpret_cast<const unsigned char*>(a); }
@@ -4019,16 +3887,12 @@ site	src/hook/task_census.cpp	78	uintptr	uintptr	param	-	std::uintptr_t	-	bool A
 site	src/hook/task_census.cpp	118	uintptr	uintptr	address	-	std::uintptr_t	-	for (std::uintptr_t a : chain) {
 site	src/hook/task_census.cpp	166	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t word;
 site	src/hook/wav_dump.cpp	568	low32	unread	code	code	to	Low32	const std::uint32_t word = Low32(to);
-site	src/hook/wav_dump.cpp	602	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<void*>(static_cast<std::uintptr_t>(word));
-site	src/hook/wav_dump.cpp	602	widen	cast_uptr	word	-	word	void*	return reinterpret_cast<void*>(static_cast<std::uintptr_t>(word));
-site	src/hook/wav_dump.cpp	616	uintptr	uintptr	word	-	std::uintptr_t	-	const WaveFormat* const f = reinterpret_cast<const WaveFormat*>(static_cast<std::uintptr_t>(desc->format));
-site	src/hook/wav_dump.cpp	616	widen	cast_uptr	word	-	desc->format	const WaveFormat*	const WaveFormat* const f = reinterpret_cast<const WaveFormat*>(static_cast<std::uintptr_t>(desc->format));
-site	src/hook/wav_dump.cpp	730	uintptr	uintptr	word	-	std::uintptr_t	-	void** const slot = reinterpret_cast<void**>(static_cast<std::uintptr_t>(Img(Imp_DirectSoundCreate_addr)));
-site	src/hook/wav_dump.cpp	730	widen	cast_uptr	word	-	Img(Imp_DirectSoundCreate_addr)	void**	void** const slot = reinterpret_cast<void**>(static_cast<std::uintptr_t>(Img(Imp_DirectSoundCreate_addr)));
+site	src/hook/wav_dump.cpp	602	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(void*, word);
+site	src/hook/wav_dump.cpp	616	widen_use	Wide	word	-	src/common/image_base.h	-	const WaveFormat* const f = Wide(const WaveFormat*, desc->format);
+site	src/hook/wav_dump.cpp	730	widen_use	Wide	word	-	src/common/image_base.h	-	void** const slot = Wide(void**, Img(Imp_DirectSoundCreate_addr));
 site	src/hook/write_watch.cpp	30	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t ip;
 site	src/hook/write_watch.cpp	44	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_dll_lo = 0, g_dll_hi = 0;
-site	src/hook/write_watch.cpp	47	uintptr	uintptr	word	-	std::uintptr_t	-	return *reinterpret_cast<const volatile std::uint32_t*>(static_cast<std::uintptr_t>(place));
-site	src/hook/write_watch.cpp	47	widen	cast_uptr	word	-	place	const volatile std::uint32_t*	return *reinterpret_cast<const volatile std::uint32_t*>(static_cast<std::uintptr_t>(place));
+site	src/hook/write_watch.cpp	47	widen_use	Wide	word	-	src/common/image_base.h	-	return *Wide(const volatile std::uint32_t*, place);
 site	src/hook/write_watch.cpp	50	uintptr	uintptr	param	-	std::uintptr_t	-	bool InDll(std::uintptr_t v) { return v >= g_dll_lo + 6 && v < g_dll_hi; }
 site	src/hook/write_watch.cpp	54	uintptr	uintptr	param	-	std::uintptr_t	-	bool AfterCall(std::uintptr_t v) {
 site	src/hook/write_watch.cpp	56	widen_alt	uptr_var	native	-	v - 6	const std::uint8_t*	const auto* b = reinterpret_cast<const std::uint8_t*>(v - 6);
@@ -4044,10 +3908,8 @@ site	src/hook/write_watch.cpp	85	uintptr	uintptr	address	-	std::uintptr_t	-	stat
 site	src/hook/write_watch.cpp	92	uintptr	uintptr	param	-	std::uintptr_t	-	bool Note(Word& w, std::uintptr_t ip, unsigned* count) {
 site	src/hook/write_watch.cpp	108	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ip = bof3::CtxIp(*ctx);
 site	src/hook/write_watch.cpp	113	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t c[kCallers];
-site	src/hook/write_watch.cpp	122	uintptr	uintptr	word	-	std::uintptr_t	-	const unsigned area = *reinterpret_cast<const volatile std::uint16_t*>(static_cast<std::uintptr_t>(bof3::Img(Game_AreaNumber_addr)));
-site	src/hook/write_watch.cpp	122	widen	cast_uptr	image	-	bof3::Img(Game_AreaNumber_addr)	const volatile std::uint16_t*	const unsigned area = *reinterpret_cast<const volatile std::uint16_t*>(static_cast<std::uintptr_t>(bof3::Img(Game_AreaNumber_addr)));
-site	src/hook/write_watch.cpp	163	uintptr	uintptr	word	-	std::uintptr_t	-	if (!VirtualQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(bof3::Img(at))), &mbi, sizeof mbi) ||
-site	src/hook/write_watch.cpp	163	widen	cast_uptr	image	-	bof3::Img(at)	const void*	if (!VirtualQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(bof3::Img(at))), &mbi, sizeof mbi) ||
+site	src/hook/write_watch.cpp	122	widen_use	Wide	word	-	src/common/image_base.h	-	const unsigned area = *Wide(const volatile std::uint16_t*, bof3::Img(Game_AreaNumber_addr));
+site	src/hook/write_watch.cpp	163	widen_use	Wide	word	-	src/common/image_base.h	-	if (!VirtualQuery(Wide(const void*, bof3::Img(at)), &mbi, sizeof mbi) ||
 site	src/hook/write_watch.cpp	214	uintptr	uintptr	address	-	std::uintptr_t	-	g_dll_lo = reinterpret_cast<std::uintptr_t>(self);
 site	src/input/button_tests.cpp	112	widen_use	Wide	word	-	src/common/image_base.h	-	return *Wide(const U16*, ::bof3::Img(Battle_CommandPadMasks_addr) + 2 * k);
 site	src/input/button_tests.cpp	208	widen_use	Wide	word	-	src/common/image_base.h	-	U16* Words() { return Wide(U16*, ::bof3::Img(0x903580)); }
@@ -4173,15 +4035,15 @@ site	src/render/render_shim.cpp	561	low32	unread	unread	move	object	Low32	const 
 site	src/render/render_shim.cpp	689	low32	unread	unread	move	s->pixels	Low32	if (with_surface) PutLong(d + kDescSurface, Low32(s->pixels));
 site	src/render/render_shim.cpp	757	low32	unread	unread	move	self	Low32	*handle = Low32(self);
 site	src/render/render_shim.cpp	1005	low32	unread	unread	never	texture	Low32	if (logged++ < 8) bof3::Log(" ", Low32(texture));
-#count widen	121
-#count widen_files	50
+#count widen	67
+#count widen_files	32
 #count widen_spelling_cast_place	26
-#count widen_spelling_cast_uptr	89
+#count widen_spelling_cast_uptr	35
 #count widen_spelling_door	6
-#count widen_side_code	12
-#count widen_side_image	32
+#count widen_side_code	7
+#count widen_side_image	26
 #count widen_side_value_in_pointer	11
-#count widen_side_word	66
+#count widen_side_word	23
 #count widen_alt	27
 #count widen_alt_files	16
 #count widen_alt_spelling_int_literal	3
@@ -4190,10 +4052,10 @@ site	src/render/render_shim.cpp	1005	low32	unread	unread	never	texture	Low32	if 
 #count widen_alt_side_native	19
 #count widen_alt_side_value_in_pointer	6
 #count widen_alt_side_word	2
-#count widen_use	1053
-#count widen_use_files	460
-#count widen_use_side_code	558
-#count widen_use_side_word	495
+#count widen_use	1023
+#count widen_use_files	469
+#count widen_use_side_code	563
+#count widen_use_side_word	460
 #count narrow	6
 #count narrow_files	6
 #count narrow_side_code	1
@@ -4257,12 +4119,12 @@ site	src/render/render_shim.cpp	1005	low32	unread	unread	never	texture	Low32	if 
 #count two_step_verdict_move	1
 #count two_step_verdict_never	18
 #count two_step_verdict_open	3
-#count uintptr	371
-#count uintptr_files	82
+#count uintptr	317
+#count uintptr_files	72
 #count uintptr_side_address	158
-#count uintptr_side_integer	58
+#count uintptr_side_integer	56
 #count uintptr_side_param	69
-#count uintptr_side_word	86
-#count widen_use_helpers	11
+#count uintptr_side_word	34
+#count widen_use_helpers	8
 #count needs_verdict	247
 #count needs_verdict_unread	0

@@ -18917,7 +18917,7 @@ site	src/game/worldmap_area_callees.h	82	const_def	derived	kSetCell	0x579f00	cod
 site	src/game/worldmap_area_callees.h	83	const_def	derived	kFlagsClear40	0x57c7a0	code	game	field	module	ScriptFlags_Clear40	-	constexpr ::bof3::image::CodeVa kFlagsClear40{bof3::addr::ScriptFlags_Clear40};
 site	src/hook/bind.cpp	38	const_def	literal	kDirectSoundThunk	0x5acbbc	code	platform	hook	module	-	-	constexpr std::uint32_t kDirectSoundThunk = 0x5ACBBC;
 site	src/hook/bind.cpp	39	const_def	literal	kDirectSoundSlot	0x5c4014	data	platform	hook	module	Imp_DirectSoundCreate	-	constexpr std::uint32_t kDirectSoundSlot = 0x5C4014;
-site	src/hook/bind.cpp	45	module_const	-	kDirectSoundSlot	0x5c4014	data	platform	hook	base_helper	Imp_DirectSoundCreate	file	std::memcpy(&fn, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(Img(kDirectSoundSlot))), sizeof fn);
+site	src/hook/bind.cpp	45	module_const	-	kDirectSoundSlot	0x5c4014	data	platform	hook	base_helper	Imp_DirectSoundCreate	file	std::memcpy(&fn, Wide(const void*, Img(kDirectSoundSlot)), sizeof fn);
 site	src/hook/bind.cpp	49	code_const	module	kDirectSoundThunk	0x5acbbc	code	platform	hook	call	-	file	(unsigned)kDirectSoundThunk, (unsigned)kDirectSoundSlot);
 site	src/hook/bind.cpp	49	module_const	-	kDirectSoundSlot	0x5c4014	data	platform	hook	call	Imp_DirectSoundCreate	file	(unsigned)kDirectSoundThunk, (unsigned)kDirectSoundSlot);
 site	src/hook/bind.cpp	79	const_def	derived	kSpanHi	0x5c4000	data	platform	hook	module	Imp_DirectDrawEnumerateA	-	constexpr std::uint32_t kSpanLo = image::kCodeLo, kSpanHi = image::kCodeHi;
@@ -18925,7 +18925,7 @@ site	src/hook/bind.cpp	79	const_def	derived	kSpanLo	0x401000	code	platform	hook	
 site	src/hook/bind.cpp	109	code_const	module	kSpanLo	0x401000	code	platform	hook	-	Area00_ChoiceVars3And6	file	const std::uint32_t lo = (top | kSpanLo) & ~0xFFFFu;
 site	src/hook/bind.cpp	110	module_const	-	kSpanHi	0x5c4000	data	platform	hook	-	Imp_DirectDrawEnumerateA	file	const std::size_t bytes = (top | kSpanHi) + kThunkBytes - lo;
 site	src/hook/bind.cpp	139	code_const	module	kSpanLo	0x401000	code	platform	hook	call	Area00_ChoiceVars3And6	file	(unsigned)kSpan, (unsigned)kSpanLo, static_cast<unsigned long>(bof3::os::LastError()));
-site	src/hook/bind.cpp	140	code_const	module	kSpanLo	0x401000	code	platform	hook	cast	Area00_ChoiceVars3And6	file	auto* const t = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(top | kSpanLo));
+site	src/hook/bind.cpp	140	code_const	module	kSpanLo	0x401000	code	platform	hook	call	Area00_ChoiceVars3And6	file	auto* const t = Wide(std::uint8_t*, top | kSpanLo);
 site	src/hook/bind.cpp	143	code_const	module	kDirectSoundThunk	0x5acbbc	code	platform	hook	-	-	file	const std::uint32_t va = i < kRows ? kBind[i].va : kDirectSoundThunk;
 site	src/hook/bind.cpp	171	code_const	module	kSpanLo	0x401000	code	platform	hook	-	Area00_ChoiceVars3And6	file	if (!os::MemProtect(at, kSpan + (kSpanLo & 0xFFFF) + kThunkBytes, os::Prot::ReadExec))
 site	src/hook/bind.cpp	232	addr_eq	==	kDirectSoundThunk	0x5acbbc	code	platform	hook	-	-	file	if (Find(va) || va == kDirectSoundThunk) return PlaceAt(va);
@@ -18949,7 +18949,7 @@ site	src/hook/bind.cpp	428	range_cmp	>=	image::kCodeHi	0x5c4000	data	platform	ho
 site	src/hook/bind.cpp	428	range_cmp	<	image::kCodeLo	0x401000	code	platform	hook	-	Area00_ChoiceVars3And6	include	if (r.va < image::kCodeLo || r.va >= image::kCodeHi)
 site	src/hook/bind.cpp	463	code_const	module	image::kCodeLo	0x401000	code	platform	hook	call	Area00_ChoiceVars3And6	include	if (Bind_Ours(kBind[kRows - 1].va + 1) != nullptr || Bind_Ours(image::kCodeLo - 1) != nullptr)
 site	src/hook/bind.cpp	472	base_offset	-	0x5DA000	0x5da000	data	platform	hook	base_helper	-	-	if (IsCodeWord(Img(0x5DA000)) || IsCodeWord(Img(kBind[0].va + 1)))
-site	src/hook/bind.cpp	475	module_const	-	kDirectSoundSlot	0x5c4014	data	platform	hook	base_helper	Imp_DirectSoundCreate	file	std::memcpy(&slot, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(Img(kDirectSoundSlot))), 4);
+site	src/hook/bind.cpp	475	module_const	-	kDirectSoundSlot	0x5c4014	data	platform	hook	base_helper	Imp_DirectSoundCreate	file	std::memcpy(&slot, Wide(const void*, Img(kDirectSoundSlot)), 4);
 site	src/hook/bind.cpp	476	code_const	module	kDirectSoundThunk	0x5acbbc	code	platform	hook	base_helper	-	file	if (Code(kDirectSoundThunk) != PlaceAt(kDirectSoundThunk) || CodeToCall(kDirectSoundThunk) != PlaceAt(kDirectSoundThunk) ||
 site	src/hook/bind.cpp	476	code_const	module	kDirectSoundThunk	0x5acbbc	code	platform	hook	call	-	file	if (Code(kDirectSoundThunk) != PlaceAt(kDirectSoundThunk) || CodeToCall(kDirectSoundThunk) != PlaceAt(kDirectSoundThunk) ||
 site	src/hook/bind.cpp	476	code_const	module	kDirectSoundThunk	0x5acbbc	code	platform	hook	call	-	file	if (Code(kDirectSoundThunk) != PlaceAt(kDirectSoundThunk) || CodeToCall(kDirectSoundThunk) != PlaceAt(kDirectSoundThunk) ||
@@ -19124,7 +19124,7 @@ site	src/hook/exe_host_posix.cpp	589	raw_literal	-	0x5C4164	0x5c4164	data	platfo
 site	src/hook/exe_host_posix.cpp	590	raw_literal	-	0x5C4168	0x5c4168	data	platform	hook	init	-	-	{0x5C4168, " ", " ", reinterpret_cast<const void*>(&SlotIntersectRect)},
 site	src/hook/exe_host_posix.cpp	591	raw_literal	-	0x5C4174	0x5c4174	data	platform	hook	init	PsxRest_ImportMessageBoxA	symbol	{0x5C4174, " ", " ", reinterpret_cast<const void*>(&SlotMessageBoxA)},
 site	src/hook/exe_host_posix.cpp	818	code_const	module	kSpan	0x587000	code	platform	hook	init	-	file	SetHost(HostFound{HostKind::Exe, g_reserved.base, kTimestamp, kSpan});
-site	src/hook/exe_icon_picture.cpp	233	at_global	-	menu_windows::at::kIconRects	0x66367c	data	platform	hook	base_helper	-	-	static_cast<std::uintptr_t>(::bof3::Img(menu_windows::at::kIconRects) + kIcon * 4));
+site	src/hook/exe_icon_picture.cpp	233	at_global	-	menu_windows::at::kIconRects	0x66367c	data	platform	hook	base_helper	-	-	::bof3::Img(menu_windows::at::kIconRects) + kIcon * 4);
 site	src/hook/exe_image.cpp	97	raw_literal	-	0x653910	0x653910	data	platform	hook	-	WorldMap_Records	symbol	const std::uint32_t at = 0x653910 + 0x1C * k + 0x18;
 site	src/hook/exe_image.cpp	106	raw_literal	-	0x669868	0x669868	data	platform	hook	-	-	-	out.push_back({0x669868, 0x669883, " ",
 site	src/hook/exe_image.cpp	106	raw_literal	-	0x669883	0x669883	data	platform	hook	-	-	-	out.push_back({0x669868, 0x669883, " ",
@@ -19200,7 +19200,7 @@ site	src/hook/exe_own.cpp	294	module_const	-	kDataVa	0x5da000	data	platform	hook
 site	src/hook/exe_own.cpp	296	range_cmp	>	kDataVa	0x5da000	data	platform	hook	-	-	file	if (r.region.lo < end || r.region.hi <= r.region.lo || r.region.hi > kDataVa + kDataBytes) return false;
 site	src/hook/exe_own.cpp	321	ptr_sub	runtime_left	kDataVa	0x5da000	data	platform	hook	-	-	file	std::uint8_t* at = data_base + (r.region.lo - kDataVa);
 site	src/hook/exe_own.cpp	332	ptr_sub	runtime_left	kDataVa	0x5da000	data	platform	hook	-	-	file	const std::uint32_t o = r.region.lo - kDataVa, size = r.region.hi - r.region.lo;
-site	src/hook/exe_own.cpp	345	module_const	-	kDataVa	0x5da000	data	platform	hook	base_helper	-	file	const auto* live = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(Img(kDataVa)));
+site	src/hook/exe_own.cpp	345	module_const	-	kDataVa	0x5da000	data	platform	hook	base_helper	-	file	const auto* live = Wide(const std::uint8_t*, Img(kDataVa));
 site	src/hook/exe_own.cpp	357	module_const	-	kDataVa	0x5da000	data	platform	hook	call	-	file	ExeFile_Read(kDataVa, file.data(), kDataBytes);
 site	src/hook/exe_own.cpp	373	module_const	-	kDataVa	0x5da000	data	platform	hook	-	-	file	const std::uint32_t a = kDataVa + o;
 site	src/hook/gapwatch.cpp	136	image_meta	-	image::kBase	0x400000	base	platform	hook	-	-	-	std::uint32_t ToVa(std::uint32_t place) { return place - ImageBase() + image::kBase; }
@@ -19336,7 +19336,7 @@ site	src/hook/snapshot.cpp	1411	module_const	-	span_words::kDataLo	0x5da000	data
 site	src/hook/snapshot.cpp	1418	module_const	-	span_words::kDataLo	0x5da000	data	platform	hook	call	-	include	if (kind == kWordCode && !CodeWordPlace(span_words::kDataLo + off))
 site	src/hook/snapshot.cpp	2253	module_const	-	span_words::kDataLo	0x5da000	data	platform	hook	-	-	include	const U va = span_words::kDataLo + at;
 site	src/hook/snapshot.cpp	2283	code_const	gen_func	bof3::addr::Boot_Task	0x496b60	code	platform	hook	call	Boot_Task	-	const bool can = IsExeHost() && Bind_Active() && Bind_TableMeasured() && Bind_Rows() > 0 && Bind_Ours(bof3::addr::Boot_Task);
-site	src/hook/snapshot.cpp	2293	code_const	gen_func	bof3::addr::Boot_Task	0x496b60	code	platform	hook	base_helper	Boot_Task	-	::Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
+site	src/hook/snapshot.cpp	2293	code_const	gen_func	bof3::addr::Boot_Task	0x496b60	code	platform	hook	base_helper	Boot_Task	-	::Task_Create(0, CodeTarget(::bof3::Code(bof3::addr::Boot_Task)));
 site	src/hook/snapshot.cpp	2296	module_const	-	span_words::kDataLo	0x5da000	data	platform	hook	-	-	include	const U va = span_words::kDataLo + off;
 site	src/hook/snapshot.cpp	2322	addr_eq	==	span_words::kDataLo	0x5da000	data	platform	hook	-	-	include	if ((e & 7) == kWordText && span_words::kDataLo + (e >> 3) * 4 == slot) ++text_words;
 site	src/hook/snapshot.cpp	2325	addr_eq	==	bof3::addr::Boot_Task	0x496b60	code	platform	hook	call	Boot_Task	-	Check(t[0].kind == kTaskCreated && t[0].name == bof3::addr::Boot_Task && t[1].kind == kTaskFree,
@@ -19354,7 +19354,7 @@ site	src/hook/snapshot.cpp	2454	ptr_sub	runtime_left	span_words::kDataLo	0x5da00
 site	src/hook/snapshot.cpp	2456	ptr_sub	runtime_left	span_words::kDataLo	0x5da000	data	platform	hook	-	-	include	unsigned char* w = bad.data() + kSaveHalf + sizeof(Header) + sizeof(HeaderExt) + (copy - span_words::kDataLo);
 site	src/hook/snapshot.cpp	2457	ptr_sub	runtime_left	span_words::kDataLo	0x5da000	data	platform	hook	-	-	include	const U named = 3u << 24 | (line - span_words::kDataLo);
 site	src/hook/snapshot.cpp	2598	module_const	-	span_words::kDataLo	0x5da000	data	platform	hook	call	-	include	!CodeWordPlace(Battle_Enemies_addr + 0x10) && !CodeWordPlace(span_words::kDataLo),
-site	src/hook/snapshot.cpp	2603	code_const	gen_func	bof3::addr::Boot_Task	0x496b60	code	platform	hook	base_helper	Boot_Task	-	::Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
+site	src/hook/snapshot.cpp	2603	code_const	gen_func	bof3::addr::Boot_Task	0x496b60	code	platform	hook	base_helper	Boot_Task	-	::Task_Create(0, CodeTarget(::bof3::Code(bof3::addr::Boot_Task)));
 site	src/hook/snapshot.cpp	2604	code_const	gen_func	bof3::addr::Boot_Task	0x496b60	code	platform	hook	base_helper	Boot_Task	-	const U place = ::bof3::Code(bof3::addr::Boot_Task);
 site	src/hook/snapshot.cpp	2615	module_const	-	span_words::kDataLo	0x5da000	data	platform	hook	-	-	include	const U va = span_words::kDataLo + (e >> 3) * 4;
 site	src/hook/snapshot.cpp	2634	ptr_sub	runtime_left	span_words::kDataLo	0x5da000	data	platform	hook	-	-	include	const U as_code = ((number - span_words::kDataLo) >> 2) << 3 | kWordCode;
@@ -19409,9 +19409,9 @@ site	src/hook/span_words.h	231	range_cmp	<	kDataHi	0x93e000	data	platform	hook	-
 site	src/hook/stackwatch_win32.cpp	55	const_def	literal	kTaskStackTop	0x66c858	data	platform	hook	module	Task_StackTop	-	constexpr std::uint32_t kTaskStackTop = 0x66C858;
 site	src/hook/stackwatch_win32.cpp	358	module_const	-	kTaskStackTop	0x66c858	data	platform	hook	base_helper	Task_StackTop	file	const std::uint32_t saved = Long(Img(kTaskStackTop));
 site	src/hook/stackwatch_win32.cpp	372	module_const	-	kTaskStackTop	0x66c858	data	platform	hook	base_helper	Task_StackTop	file	const std::uint32_t stored = Long(Img(kTaskStackTop));
-site	src/hook/stackwatch_win32.cpp	373	module_const	-	kTaskStackTop	0x66c858	data	platform	hook	base_helper	Task_StackTop	file	std::memcpy(reinterpret_cast<void*>(static_cast<std::uintptr_t>(Img(kTaskStackTop))), &saved, sizeof saved);
+site	src/hook/stackwatch_win32.cpp	373	module_const	-	kTaskStackTop	0x66c858	data	platform	hook	base_helper	Task_StackTop	file	std::memcpy(Wide(void*, Img(kTaskStackTop)), &saved, sizeof saved);
 site	src/hook/stackwatch_win32.cpp	384	module_const	-	kTaskStackTop	0x66c858	data	platform	hook	base_helper	Task_StackTop	file	const std::uint32_t stored = Long(Img(kTaskStackTop));
-site	src/hook/stackwatch_win32.cpp	385	module_const	-	kTaskStackTop	0x66c858	data	platform	hook	base_helper	Task_StackTop	file	std::memcpy(reinterpret_cast<void*>(static_cast<std::uintptr_t>(Img(kTaskStackTop))), &saved, sizeof saved);
+site	src/hook/stackwatch_win32.cpp	385	module_const	-	kTaskStackTop	0x66c858	data	platform	hook	base_helper	Task_StackTop	file	std::memcpy(Wide(void*, Img(kTaskStackTop)), &saved, sizeof saved);
 site	src/hook/stackwatch_win32.cpp	423	module_const	-	kTaskStackTop	0x66c858	data	platform	hook	base_helper	Task_StackTop	file	const std::uint32_t top = Long(Img(kTaskStackTop));
 site	src/hook/stackwatch_win32.cpp	447	module_const	-	kTaskStackTop	0x66c858	data	platform	hook	base_helper	Task_StackTop	file	const std::uint32_t top = Long(Img(kTaskStackTop));
 site	src/hook/statehash.cpp	130	module_const	-	span_words::kExeHi	0x93f000	end	platform	hook	-	-	include	using span_words::kExeHi;
@@ -19462,8 +19462,8 @@ site	src/hook/statehash.cpp	575	range_cmp	>	kEnd	0x93e000	data	platform	hook	-	-
 site	src/hook/statehash.cpp	583	ptr_sub	runtime_left	kBase	0x5da000	data	platform	hook	-	-	file	const std::uint32_t page = (a - kBase) / kPage;
 site	src/hook/statehash.cpp	584	module_const	-	kBase	0x5da000	data	platform	hook	-	-	file	const std::uint32_t page_end = kBase + (page + 1) * kPage;
 site	src/hook/statehash.cpp	586	ptr_sub	runtime_left	kBase	0x5da000	data	platform	hook	-	-	file	g_page_skips[page].push_back({a - (kBase + page * kPage), stop - a});
-site	src/hook/statehash.cpp	597	module_const	-	kEnd	0x93e000	data	platform	hook	call	-	file	std::fwrite(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(g_data)), 1, kEnd - kBase, f);
-site	src/hook/statehash.cpp	597	ptr_sub	two_constants	kBase	0x5da000	data	platform	hook	call	-	file	std::fwrite(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(g_data)), 1, kEnd - kBase, f);
+site	src/hook/statehash.cpp	597	module_const	-	kEnd	0x93e000	data	platform	hook	call	-	file	std::fwrite(Wide(const void*, g_data), 1, kEnd - kBase, f);
+site	src/hook/statehash.cpp	597	ptr_sub	two_constants	kBase	0x5da000	data	platform	hook	call	-	file	std::fwrite(Wide(const void*, g_data), 1, kEnd - kBase, f);
 site	src/hook/statehash.cpp	609	module_const	-	kBase	0x5da000	data	platform	hook	-	-	file	g_data = g_image + (kBase - kExeLo);
 site	src/hook/statehash.cpp	609	ptr_sub	two_constants	kExeLo	0x400000	base	platform	hook	-	-	include	g_data = g_image + (kBase - kExeLo);
 site	src/hook/statehash.cpp	635	addr_eq	!=	kExeLo	0x400000	base	platform	hook	-	-	include	if (g_image != kExeLo) g_folds[g_nfolds++] = g_image;
