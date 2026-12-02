@@ -56,7 +56,7 @@ void Jump(U table, unsigned count, unsigned index, const char* who) {
     if (index >= count)
         bof3::Fatal("%s: state %u is past its table's %u entries at 0x%X; the original jumps through 0x%X", who, index, count,
                     static_cast<unsigned>(::bof3::VaOf(table)), static_cast<unsigned>(::bof3::VaOf(table + 4 * index)));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(L(table + 4 * index)))();
+    CodeFn(Handler, L(table + 4 * index))();
 }
 
 void SlotPanel(int x, int y, unsigned slot, unsigned flag) {
@@ -1375,7 +1375,7 @@ void CommuName_Inject() {
     {
         static const std::uint8_t was = 0, is = 1;
         bof3::PatchBytes("CommuNameEntryAbandons",
-                         Low32(&rest_4d::g_entry_abandons), &was, &is, 1);
+                         &rest_4d::g_entry_abandons, &was, &is, 1);
         bof3::Log("DIV-0075    the community's name entry ends unanswered where the original never leaves its step");
     }
     // CommuNameGrid (the New Game round's CR; its ledger entry is stage C's):
@@ -1384,7 +1384,7 @@ void CommuName_Inject() {
     // Capcom's entry steps with the byte 0.
     {
         static const std::uint8_t was = 0, is = 1;
-        if (bof3::PatchBytes("CommuNameGrid", Low32(&commu_name::g_grid), &was, &is, 1))
+        if (bof3::PatchBytes("CommuNameGrid", &commu_name::g_grid, &was, &is, 1))
             bof3::Log("CommuNameGrid the community's name entry runs the name grid where the language layer has one");
     }
     if (bof3::WantsShadow("rest_4d")) {

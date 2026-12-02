@@ -73,7 +73,7 @@ extern "C" void __cdecl Area34_ChoiceTail5(void) {
     }
     if (B(::bof3::Img(AreaW0c_ChoiceAnswer_addr)) == 2) return;
     if (static_cast<unsigned char>(Cond_ByteFA) != 8) return;
-    const auto row = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))));
+    const auto row = Wide(const unsigned char*, static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr)))));
     if (AH_CALL(Flags_Test)(row, 3) != 0) return;
     B(::bof3::Img(AreaW0a_TailKind_addr)) = 0;
     AH_CALL(ScriptFlags_Set40)();

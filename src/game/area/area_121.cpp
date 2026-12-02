@@ -47,7 +47,7 @@ std::int32_t S16(const unsigned char* p) { return static_cast<std::int16_t>(Word
 Handler StateEntry(const char* who, const char* what, U table, unsigned count, unsigned index) {
     if (index >= count)
         bof3::Fatal("%s_%s: state %u is past its %u-entry table 0x%X", who, what, index, count, static_cast<unsigned>(table));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
+    return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
 }
 
 // Sprite_Objects k, or Sprite_ObjectsExtra k - 0x1E, as the original indexes
@@ -1033,7 +1033,7 @@ extern "C" void __cdecl Area121_Kind5CStart(void) {
     if (area >= 200) bof3::Fatal("Area121_Kind5CStart: area %u is past Area_Descriptors' 200", area);
     const unsigned char* const descriptor = Area_Descriptors[area];
     if (descriptor == nullptr) bof3::Fatal("Area121_Kind5CStart: area %u has no descriptor", area);
-    unsigned char* const entry = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(descriptor + 8)) + 8u));
+    unsigned char* const entry = Wide(unsigned char*, static_cast<U>(Long(descriptor + 8)) + 8u);
     AH_CALL(Sprite_InitFromEntry)(entry);
     Cur()[0x5D] = 0x80;
     Cur()[0x5E] = 0x80;

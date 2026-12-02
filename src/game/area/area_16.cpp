@@ -41,7 +41,7 @@ std::int32_t S16(const unsigned char* p) { return static_cast<std::int16_t>(Word
 
 // A handler read from a .data table in place, as the originals' `call` /
 // `jmp [index * 4 + table]`: the index is not checked.
-Handler Entry(U address) { return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(address))))); }
+Handler Entry(U address) { return CodeFn(Handler, static_cast<U>(Long(At(address)))); }
 
 // Area 16's own functions another of them calls directly, by their original
 // addresses (each is patched to ours; the fuzz stands a recorder in).

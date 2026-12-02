@@ -38,7 +38,7 @@ unsigned char& B(U address) { return *Mem(address); }
 
 void AddWord(unsigned char* p, int v) { SetWord(p, static_cast<unsigned>(Word(p) + v)); }
 
-unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
+unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 
 unsigned char* Cur() { return Sprite_Current; }
 
@@ -63,7 +63,7 @@ void ScriptBack2() { AddWord(MoveScript_Object + 0xA, -2); }
 // aborts past the table (what follows is data).
 Handler StateEntry(const char* who, U table, unsigned count, unsigned index) {
     if (index >= count) bof3::Fatal("%s: state %u is past its %u-entry table 0x%X", who, index, count, static_cast<unsigned>(table));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+    return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 }
 
 // The tail armed from a choice: ScriptFlags_Set40, then kind and state (the

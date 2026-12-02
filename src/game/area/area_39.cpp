@@ -50,7 +50,7 @@ unsigned char* EffectAt(unsigned slot) { return rv::Bytes(&Effect_Objects[slot])
 Handler StateEntry(const char* who, U table, unsigned count, unsigned index) {
     if (index >= count)
         bof3::Fatal("%s: state %u is past its %u-entry table 0x%X", who, index, count, static_cast<unsigned>(table));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+    return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 }
 
 // Field_ActiveMember's word +0x8A less 2 (area 39's handlers).

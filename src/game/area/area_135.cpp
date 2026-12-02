@@ -88,7 +88,7 @@ void RunState(const char* who, U table, unsigned reach) {
         bof3::Fatal("%s: the running object's state %u is past the %u code pointers from 0x%X (the original jumps "
                     "through the dword after them)",
                     who, state, reach, static_cast<unsigned>(table));
-    reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(D(table + state * 4)))();
+    CodeFn(area_harness::Handler, D(table + state * 4))();
 }
 
 // Handlers 1 and 2's rise: the running object's word +0x3E += its word +0x14,
@@ -949,7 +949,7 @@ void Area135_Inject() {
     {
         // DIV-0180: after the self-test, which compared Capcom's init.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("Area135MarkerPlaced", Low32(&area_w3d::g_place_marker), &was, &is, 1);
+        bof3::PatchBytes("Area135MarkerPlaced", &area_w3d::g_place_marker, &was, &is, 1);
         bof3::Log("DIV-0180    area 135 places its marker before showing it when it was never placed (on unless the line above says OFF)");
     }
 }

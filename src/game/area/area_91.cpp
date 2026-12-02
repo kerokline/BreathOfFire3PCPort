@@ -37,7 +37,7 @@ using U = std::uint32_t;
 unsigned char& B(U address) { return *Mem(address); }
 
 // The dword at `cell` as a pointer.
-unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
+unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 
 unsigned char* StoryFlags() { return Mem(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
@@ -67,7 +67,7 @@ Handler StateEntry(const char* who, U table, unsigned count, unsigned index) {
         bof3::Fatal("%s: state %u is past its %u-entry table 0x%X (the original jumps to itself forever at %u, "
                     "through the descriptor's words above it)",
                     who, index, count, static_cast<unsigned>(table), count);
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+    return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 }
 
 // Area 91's CLUT strips as words, by an index that may run before a row.

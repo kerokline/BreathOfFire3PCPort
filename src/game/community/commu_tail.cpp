@@ -62,7 +62,7 @@ void Jump(U table, unsigned count, int index, const char* who) {
     if (index < 0 || static_cast<unsigned>(index) >= count)
         bof3::Fatal("%s: state %d is outside its table's %u entries at 0x%X; the original jumps through 0x%X", who, index, count,
                     static_cast<unsigned>(::bof3::VaOf(table)), static_cast<unsigned>(::bof3::VaOf(table + 4 * static_cast<U>(index))));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(L(table + 4 * static_cast<U>(index))))();
+    CodeFn(Handler, L(table + 4 * static_cast<U>(index)))();
 }
 
 // The community record k (0x9046D0 + 8k): ours writes only the 60; past them

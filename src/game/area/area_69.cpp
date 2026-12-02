@@ -45,7 +45,7 @@ void RunState(const char* who, std::uint32_t table) {
         bof3::Fatal("%s: the running object's state %u is past its 2-entry table 0x%X (the original jumps through the "
                     "bytes after it)",
                     who, state, static_cast<unsigned>(table));
-    reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + state * 4)))))();
+    CodeFn(area_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + state * 4))))();
 }
 
 // The glides' state 0 (0x40D090, 0x40D380): the running object's count +0xA =

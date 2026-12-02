@@ -49,7 +49,7 @@ std::uint32_t BySignedAnswer(std::uint32_t table, unsigned stride, unsigned offs
 
 // The pointer 0x903804 (a field object), read afresh at each use.
 unsigned char* Focus() {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(AreaW1a_FocusObject_addr))))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(Long(Mem(::bof3::Img(AreaW1a_FocusObject_addr)))));
 }
 
 // Areas 55, 61's object triggers 23 / 21 and area 59's 24 begin so:
