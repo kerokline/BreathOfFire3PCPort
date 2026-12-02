@@ -682,9 +682,16 @@ void FieldTaskPassEnd() {
     mode_flow::g.clock_tick();
     Task_YieldAt(bof3::task_yield::kSiteFieldTask, 1, nullptr, 0, mode_flow::g.sleep);
 }
+// The handler call is marked as the outside of every frame list
+// (task_yield.h FRAMES, unit Y2a): a yield below it that records its frames
+// is resumed by ResumeFrames, which ends as this loop's pass does. The mark
+// is a static of ours; the handler is called as before.
 [[noreturn]] void FieldTaskLoop() {
     for (;;) {
-        reinterpret_cast<mode_flow::Handler>(GameMode_Handlers[Game_Mode].Native())();
+        {
+            const bof3::task_yield::FrameBody body;
+            reinterpret_cast<mode_flow::Handler>(GameMode_Handlers[Game_Mode].Native())();
+        }
         FieldTaskPassEnd();
     }
 }
@@ -715,6 +722,17 @@ extern "C" void __cdecl Field_Task(void) {
 
 void __cdecl bof3::task_yield::ResumeFieldTask() {
     Task_YieldResume(kSiteFieldTask, nullptr, 0);
+    FieldTaskLoop();
+}
+
+// Site 27's resume entry (task_yield.h FRAMES; docs/yield-site-record.md 3):
+// task 0's body entered at a yield some frames below the loop's handler call.
+// Task_ResumeFrames runs the rest of each recorded frame, innermost first -
+// the rest of the handler's pass - then the pass ends and the loop goes on, as
+// the nested sites' entries do.
+void __cdecl bof3::task_yield::ResumeFrames() {
+    Task_ResumeFrames();
+    FieldTaskPassEnd();
     FieldTaskLoop();
 }
 

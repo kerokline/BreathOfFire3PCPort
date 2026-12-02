@@ -8,6 +8,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "bof3/symbols.gen.h"
@@ -40,7 +41,15 @@ std::string g_path;
 bof3::os::ModuleImageInfo g_module;
 // A row is a chain and the yield word the task carried with it (task_yield.h:
 // the site id, 0 for none), so that a chain seen with two words is two rows.
-using Key = std::pair<Chain, U>;
+// At the frame-list site (kSiteFrames, unit Y2a) the word is the site and its
+// packed list, as hex: a chain seen with two lists is two rows, and
+// tools/task_census.py checks each frame of the list against the chain.
+struct Key {
+    Chain chain;
+    U yield = 0;
+    std::string frames;   // empty but at kSiteFrames
+    bool operator<(const Key& o) const { return std::tie(chain, yield, frames) < std::tie(o.chain, o.yield, o.frames); }
+};
 std::array<std::map<Key, Site>, task_sched::kTasks> g_sites;
 std::map<std::array<int, task_sched::kTasks>, U> g_frames;   // each task's site id (-1: free) -> frames
 U g_seen = 0;
@@ -87,10 +96,16 @@ void Write() {
                  static_cast<unsigned long long>(g_module.extent), g_seen, task_sched::kStackSize);
     for (const bof3::task_yield::Site& y : bof3::task_yield::kSites)
         std::fprintf(f, "#yieldsite\t%u\t%s\t%u\n", y.id, y.name, y.bytes);
-    std::fprintf(f, "#rec\ttask\tsite\tframes\tfirst_frame\tmin_depth\tmax_depth\tfresh\tmodes\tchain\tyield\n");
+    for (U i = 0; i < bof3::task_yield::kFrames.count; ++i) {
+        const bof3::task_yield::Frame& r = bof3::task_yield::kFrames.rows[i];
+        std::fprintf(f, "#yieldframe\t%u\t%s\t%u\t%u\t", r.id, r.name, r.bytes, r.leaf ? 1u : 0u);
+        for (unsigned o = 0; o < r.outers; ++o) std::fprintf(f, "%s%u", o ? "," : "", r.outer[o]);
+        std::fputc('\n', f);
+    }
+    std::fprintf(f, "#rec\ttask\tsite\tframes\tfirst_frame\tmin_depth\tmax_depth\tfresh\tmodes\tchain\tyield\tlist\n");
     for (U k = 0; k < task_sched::kTasks; ++k)
         for (const auto& [key, s] : g_sites[k]) {
-            const Chain& chain = key.first;
+            const Chain& chain = key.chain;
             std::fprintf(f, "site\t%u\t%d\t%u\t%u\t0x%X\t0x%X\t%u\t", k, s.id, s.count, s.first_frame, s.min_depth, s.max_depth,
                          s.fresh);
             bool first = true;
@@ -104,7 +119,7 @@ void Write() {
                 std::fprintf(f, "%s0x%llX", first ? "" : " ", static_cast<unsigned long long>(a));
                 first = false;
             }
-            std::fprintf(f, "\t%u\n", key.second);
+            std::fprintf(f, "\t%u\t%s\n", key.yield, key.frames.empty() ? "-" : key.frames.c_str());
         }
     for (const auto& [ids, n] : g_frames) std::fprintf(f, "frame\t%d\t%d\t%d\t%d\t%u\n", ids[0], ids[1], ids[2], ids[3], n);
     for (const Run& r : g_runs)
@@ -161,7 +176,13 @@ void Frame() {
         const U yield = bof3::task_yield::g_entries[k].site;
         yields[k] = static_cast<int>(yield);
         std::map<Key, Site>& sites = g_sites[k];
-        const Key key{chain, yield};
+        Key key{chain, yield, {}};
+        if (yield == bof3::task_yield::kSiteFrames) {
+            const bof3::task_yield::Entry& e = bof3::task_yield::g_entries[k];
+            char hex[2 * bof3::task_yield::kLocalsMax + 1] = {};
+            for (U i = 0; i < e.bytes && i < bof3::task_yield::kLocalsMax; ++i) std::snprintf(hex + 2 * i, 3, "%02X", e.locals[i]);
+            key.frames = hex;
+        }
         auto it = sites.find(key);
         if (it == sites.end()) {
             it = sites.emplace(key, Site{}).first;

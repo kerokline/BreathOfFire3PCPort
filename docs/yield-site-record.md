@@ -1,11 +1,15 @@
 # The yield track's unit Y2: a site per chain, or a record per frame
 
-**Status:** DECIDED (the owner, 2026-12-01; section 6), not built (2026-12-01, read against `quicksave/y2-design`
-off `quicksave/y1-transition` `d475773c`; nothing built, nothing run). The
-owner's stage B call 2 ([`wide-image-stage-b.md`](wide-image-stage-b.md) 7,
-on the wide-image round's branch): "decide for Y2 by a short design note
-first". Every count here is a reading of the source; section 7 says what was
-not checked.
+**Status:** DECIDED (the owner, 2026-12-01; section 6). **Unit Y2a is built
+(2026-12-01, the desktop, branch `quicksave/y2a-frame-record` off `main`
+`133acb6a`; section 8 says what was built, what differs from sections 3 to 5,
+and what was run).** Y2b to Y2d are not built. Sections 0 to 7 are the design
+note as the owner answered it, read against `quicksave/y2-design` off
+`quicksave/y1-transition` `d475773c` with nothing built or run: every count
+there is a reading of the source, and section 7 says what was not checked.
+The note answers the owner's stage B call 2
+([`wide-image-stage-b.md`](wide-image-stage-b.md) 7): "decide for Y2 by a
+short design note first".
 
 ## 0. The answer
 
@@ -382,3 +386,186 @@ Y2a starts after the desktop's checks of Y1.
   `codegen_same.py` and the fuzz are the desktop's.
 - The cost of the marks on the objects' loop (a push and a pop around each
   `idle` call): read as small, not measured.
+
+## 8. Unit Y2a, as built (2026-12-01)
+
+Branch `quicksave/y2a-frame-record` off `main` `133acb6a` (Y1 merged, PR
+#309). The record, its walker, `Parse`'s check, the census's frame check and
+site 28. **No frame row yet and no call marked but the body's:** Y2b to Y2d
+add the rows with the calls they mark, so no take stands at site 27 in this
+build and none can be loaded at it. No ledger entry: no behaviour changes
+(8.4).
+
+### 8.1 What was built
+
+| Piece | Where | What |
+|---|---|---|
+| The table | `src/hook/task_yield.h` `Frame`, `FrameTable`, `kFrames` | a row a frame: a permanent id (1..254), its name, the rest after the call (`RestFn`, called with the frame's locals), the locals' size (at most 8), whether it is a leaf, and up to 12 ids that may stand directly outside it (`kFrameBody`, 0, is Field_Task's loop). `kFrames` has no row |
+| The marks | `FrameAt`, `FrameBody`; `g_frames`, `Task_FrameDepth` | a stack a task record, 16 marks deep, statics of ours outside the span. `FrameAt(id, locals, bytes)` around a call pushes and pops; `FrameBody` around `FieldTaskLoop`'s handler call (`transition.cpp`) makes the stack that one mark |
+| The yield | `Task_YieldFrames(leaf, locals, bytes, frames, sleep)` in `task.cpp` | marks the leaf, and if the marks are a path by the table under `kFrameBody` and pack into 16 bytes, sleeps through `Task_YieldAt(kSiteFrames, ...)` with the list; otherwise through `sleep(frames)` at no site, as before |
+| The list | `FramesPack`, `FramesCheck` | 16 bytes: the count, then each frame innermost first as its id byte and its locals, then 0. The check: the size, a count of 1 or more, every id a row, a leaf innermost and nowhere else, each frame's outside one its row lists, the outermost under the body, 0 after the list |
+| The resume | `ResumeFrames` (`transition.cpp`), `Task_ResumeFrames`, `FramesWalk` (`task.cpp`) | site 27's entry: the list read and checked, put back as the marks under `kFrameBody`, then each frame popped and its rest called, innermost first (a Fatal if a rest returns with other marks standing than it was entered with); then `FieldTaskPassEnd`, `FieldTaskLoop` |
+| The refusal | `task_yield::Site::check`; `snapshot.cpp` `Parse` | a site may carry a check of its locals; `Parse` calls it beside `FindSite` and the size test. Site 27's is `FramesSiteCheck` (`FramesCheck` against `kFrames`): a list this build cannot resume from is "(a task at an unknown place)", before a byte is written, the save half offered |
+| Site 28 | `scena_17.cpp` `Scena17EndTaskLoop`, `ResumeScena17EndTask` | `Scena17_EndTask`'s loop, site 1's shape: the sleep ends the pass, the resume entry is the loop, no locals |
+| The census | `src/hook/task_census.cpp`, `tools/task_census.py` | a row at site 27 carries its list (a `list` column; a chain seen with two lists is two rows) and the file the build's frame rows (`#yieldframe`); `--sites` checks each frame of a list against the chain by `FRAME_FUNCTIONS` (empty until a unit adds rows) and the chain's end against the field bodies; site 28 is in `SITE_FUNCTIONS` |
+| The audit | `analysis/yield_audit.tsv`, `tools/yield_audit.py` | `Scena17_EndTask`'s row is `Scena17EndTaskLoop`, site 28; `--check` compared the TSV's `/` paths with the platform's separator and reported every row on Windows (50 statements, 100 differences on `main`): the path is normalised, 0 differences |
+
+Ids: site 27 `kSiteFrames`, site 28 `kSiteScena17EndTask`. **29 is not
+used**: `PartySet_ErrorLoop` is not named (the owner's answer 5), and the id
+stays free for it.
+
+### 8.2 Two things sections 3 to 5 did not have
+
+**(a) `Task_Restart` leaves frames without returning through them.**
+`Scena17_Outro12` restarts the field task at `Scena17_EndTask` from inside a
+scene step (`scena_17.cpp`, the `Task_Restart` calls; `battle_loss.cpp` and
+`scena_15_2.cpp` restart at `Boot_Task` the same way): the task's stack is
+dropped where it stood, so the `FrameAt` marks around the calls above it are
+never taken off, and the next list recorded would begin with them. Section
+7 did not list this; `task_yield.h`'s item 2 says a running task's *entry* is
+always clear, which is true and does not hold for marks. Nothing of ours runs
+between the restart and the new body, and the address of a mark cannot tell a
+stale one from a live one when the new body marks a shallower call. So
+`Task_Restart` itself zeroes the running task's depth: **one store of ours in
+each switch header** (`task_switch_i686.h`: `movb $0, Task_FrameDepth(%edx)`;
+`task_switch_x86_64.h`: a `leaq` and the store through `r9`), as
+`Task_SetStackBase` already carries the stack watch's test. The depth is a
+byte array of ours indexed by the record's offset (0, 0x20, 0x40, 0x60) so
+that one instruction reaches it. A `mov`: no flag and no register the
+original's instructions read changes. `Task_Create` clears the slot it makes;
+`Task_Exit` needs nothing (the record is free until a `Task_Create`).
+
+**(b) An exact load puts the stacks back and not the marks.** The marks are
+in no file (the format does not change). After an exact load the restored
+stack's `FrameAt` objects pop to depths that are right, over marks that are
+this process's from before the load. So the exact load calls
+`task_yield::FramesUnknown`: `Task_YieldFrames` records no list for a task
+whose marks are unknown, and `FrameBody` - the loop's next pass, where no
+frame stands - makes them known again. A take in the rest of the pass an
+exact load landed in is "not portable" at a frame-list yield; one frame
+later it is as before. A portable load has no such gap: `PlaceTasks` makes
+each task again and `ResumeFrames` puts the list back.
+
+Also decided while building, each smaller:
+
+- **The body is a mark.** Section 3b's "the outermost may stand under the
+  task body" is checked against a real mark: only `FieldTaskLoop`'s handler
+  call pushes `kFrameBody`, and a list is recorded only under it. A marked
+  function reached under another task body (`Scena17_EndTask`'s steps, a
+  resume entry's rests before the loop) sleeps at no site and does not
+  resume into the wrong body. `ResumeFrames` puts the body's mark back before
+  the rests run, so 3b's "a second yield inside a rest records the right
+  list" holds there. **B2's and Y1's resume entries do not**: a frame-list
+  yield reached from the rest of one of sites 9 to 25 is "not portable" until
+  the loop's next pass. Left so: one pass, and their rests are the ends of
+  mode steps.
+- **Locals are copied at the mark**, not pointed at: a loop's counter is the
+  value at the call. At most 8 bytes a frame.
+- **A caller's error is loud, a place is not.** A mark whose locals are not
+  its row's size, or a leaf that is no leaf row, is a Fatal; marks that are no
+  path (an unmarked caller between two, a fuzz, more than 16 marks or 16
+  bytes) sleep at no site.
+- **`FramesCheck` takes the table**, so the self-test runs on a table of its
+  own and Y2b's rows change no test.
+
+### 8.3 What a unit that adds frames does
+
+1. A row in `kFrames` for each frame of 1.4 it builds (and the leaf's), with
+   the rest function - the same function the caller calls after its call.
+2. `{ const bof3::task_yield::FrameAt f(kFrameX, &locals, bytes); call(); }`
+   then the rest, at each such call; `Task_YieldFrames(kLeafX, ...)` in place
+   of the leaf's sleep, with the leaf's callee as the sleep.
+3. Frames 28 and 29 (the waits): B2's rests after each wait, by the site in
+   the frame's locals (3b).
+4. `tools/task_census.py` `FRAME_FUNCTIONS`: the functions each id's marked
+   call can lie in, inlining included.
+5. `yield_audit.tsv`'s `site` column for its statements (27).
+
+### 8.4 No behaviour changes
+
+The game's functions call what they called, in the order they called it,
+through the same callees: `Scena17_EndTask`'s sleep goes through
+`SH_CALL(Task_Sleep)`, now as `Task_YieldAt`'s last argument, evaluated once
+a sleep as before; `FieldTaskLoop` calls the same handler. The writes added
+are to statics of ours outside the span (`g_frames`, `Task_FrameDepth`,
+`g_entries`). The one instruction added to Capcom's `Task_Restart` writes a
+byte of ours.
+
+### 8.5 Measured (2026-12-01, the desktop)
+
+The outputs are outside the tree, in `D:\bof3x-runs\y2a` (`gates\`, the
+scripts `y2a.sh`, `prep_base.sh`, `hash.py`; launcher copies `L`, `L64`,
+`Lbase`). The branch at `6af70e0f`, against `main` `133acb6a` built in the
+same worktree.
+
+- **The i686 build**: clean; its two warnings are `main`'s (`ui_imgui.cpp`,
+  and `scena_17.cpp`'s unused `W`).
+- **`codegen_same.py`** against `main`'s objects: 1,134 objects compared,
+  code and data; **1,129 equal, 5 differ** - `task.cpp`, `transition.cpp`,
+  `scena_17.cpp`, `snapshot.cpp`, `task_census.cpp`, the five changed. The
+  other includers of `task_yield.h` (`title.cpp`, `sound.cpp`) are equal.
+  (The base directory needs the build's `CMakeCache.txt` beside its
+  `CMakeFiles`: without it the tool does not fold the source root in
+  `__FILE__` strings and reports 1,131 objects differing in data.)
+- **The exe host's self-test** (`BOF3X_EXEFILE=1 BOF3X_SELFTEST_ONLY=1`, an
+  ini-less launcher copy), 32-bit and 64-bit: exit 0, no Fatal, `snapshot:
+  self-test passed` - with the new cases: a task at a frame list is portable
+  and its list is in the TASKS record; a list with a frame this build does
+  not list, and a list of another size, are refused "another build (a task
+  at an unknown place)" with the save offered; `FramesSelfTest` (a path
+  packs to the bytes it should and checks; six kinds of marks that are no
+  path do not pack and write nothing; a list of exactly 16 bytes packs, one
+  past does not; ten spoiled lists are each refused; the walk runs each rest
+  once, innermost first, with its locals and the frames outside it marked,
+  and ends with no mark standing).
+- **The hosted shadow suite** (`BOF3X_SHADOW=*`, 32-bit): 922 summary lines,
+  **0 with a mismatch**, no Fatal. Among them `task_sched` (20,000 rounds,
+  11,340 restarts through `Task_Restart` with the store in it: the records,
+  the scheduler's words, the four stacks and every entry's registers equal to
+  Capcom's), `scena_sc15` (chapter 17's functions) and `rest_3g`.
+- **The 64-bit build** (`cmake --preset x86_64`): builds; no warning from a
+  changed file but `scena_17.cpp`'s `W`.
+- **The state hash against `main`** (`hash.py`: ours against ours, the exe
+  host at 32 bits on the install `D:/bof3x-runs/orig6/home`, `--no-front`,
+  `BOF3X_SCALE=2`, `BOF3X_OPT=none`, `BOF3X_LAYERING=0`, the skip list; each
+  run started on a quiet machine with no compiler seen, the machine
+  hands-off; the branch's code at `6af70e0f`, `main` `133acb6a`), 16:39 to
+  17:34, `statehash.py diff`:
+
+  | Route | Ticks | `main` against this branch |
+  |---|--:|---|
+  | `combat` | 2,561 | **identical** (and `main` against a second run of `main`: identical) |
+  | `worldMapAndAreaTransition` | 2,113 | **identical** |
+  | `menu_screens` | 1,729 | **identical** |
+  | `cutsceneAndNue` | 7,425 | **identical** |
+  | `masterAndManillo` | 5,505 | **identical** |
+  | `shisuMinigame` | 4,583 | **identical** |
+  | `bridgeWalk` | 2,049 | **identical** |
+  | `bossAndFlash` | 5,505 | **identical** |
+
+  The eight routes of 3d, through modes 3, 4 and 5 and Y1's sites: no page
+  differs on any tick. (`masterAndManillo` showed a page of pointers to our
+  `g_lines` on the laptop's Linux build in Y1's measure; on this build it
+  does not.)
+- **The censuses**: `data_census.py --check` and `--strict`,
+  `reloc_census.py --check`, `reloc_bare.py --check`, `width_census.py
+  --check`, `tu_census.py --check --strict`, `exe_scan.py --accepted`,
+  `yield_audit.py --check`: all ok.
+
+### 8.6 Not checked
+
+- **Site 28 taken.** `myriaFightAndEnding` reaches `Scena17_EndTask` by its
+  header; its census and a forced portable take there were not run (a long
+  route, the same hands-off window). Until then site 28 is "built, never
+  taken": its resume entry is site 1's text with chapter 17's table.
+- **No take at site 27 exists**: no frame row. The walker is proved by its
+  self-test on a table of its own, not by a load.
+- **The Linux build** (the x86-64 switch header's `leaq` under ELF) and
+  `linux-build.sh tree` / `census`: CI's and the laptop's.
+- **The moved base** (`BOF3X_IMAGEBASE=0xA00000`): not run.
+- `tools/quicksave_census.py --build build check` fails on `main` with
+  statics that have no rule; this unit adds seven (`Task_FrameDepth`,
+  `g_frames` and the self-test's five in `task.cpp`), all outside the span
+  and in no file by design.
+- `tools/task_census.py`'s frame check has run on no file with a list in it.
+
