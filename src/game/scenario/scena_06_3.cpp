@@ -36,11 +36,11 @@ using scena_sc6::VoidFn;
 
 using scena_sc6::ZennyFn;
 
-unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char& B(std::uint32_t a) { return *Wide(unsigned char*, a); }
 
-std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
+std::uint16_t& W(std::uint32_t a) { return *Wide(std::uint16_t*, a); }
 
-std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
+std::uint32_t& D(std::uint32_t a) { return *Wide(std::uint32_t*, a); }
 
 std::int32_t Get32(const unsigned char* p) {
     std::int32_t v;
@@ -438,7 +438,7 @@ bool Within(int v, int lo, int hi) { return v >= lo && v <= hi; }
 // 1 Scena06_EnterArea, 2 Scena06_Run.
 SC6_EXPORT void __cdecl Scena06_Frame(void) {
     const int state = static_cast<signed char>(MoveScript_PartyRecords[0x62]);
-    reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena06_States_addr), state, scena_sc6::at::kStateCount, "Scena06_Frame")))();
+    CodeFn(VoidFn, Entry(::bof3::Img(Scena06_States_addr), state, scena_sc6::at::kStateCount, "Scena06_Frame"))();
 }
 
 // original 0x54A920: state 0 - Scena06_GuestRecord, then state 1.
@@ -593,7 +593,7 @@ SC6_EXPORT void __cdecl Scena06_EnterArea(void) {
 // MoveScript_Var7: 0 a bare ret (0x437CC0), 1..17 Scena06_Run01..17.
 SC6_EXPORT void __cdecl Scena06_Run(void) {
     const int run = MoveScript_Var7;
-    reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena06_Runs_addr), run, scena_sc6::at::kRunCount, "Scena06_Run")))();
+    CodeFn(VoidFn, Entry(::bof3::Img(Scena06_Runs_addr), run, scena_sc6::at::kRunCount, "Scena06_Run"))();
 }
 
 // original 0x54ADE0: run 1, steps 0..4, 7, 0xA.
@@ -2055,8 +2055,8 @@ SC6_EXPORT void __cdecl Scena06_PartyCalls(void) {
 SC6_EXPORT void __cdecl Scena06_ObjectTrigger(unsigned char* object) {
     const std::uint32_t bits = Chapter_FlagRow;
     const unsigned index = object[0x86];
-    reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
-        Entry(::bof3::Img(Scena06_Objects_addr), static_cast<int>(index), scena_sc6::at::kObjectCount, "Scena06_ObjectTrigger")))(object, bits);
+    CodeFn(ObjectEntry,
+        Entry(::bof3::Img(Scena06_Objects_addr), static_cast<int>(index), scena_sc6::at::kObjectCount, "Scena06_ObjectTrigger"))(object, bits);
 }
 
 // original 0x54E460 .. 0x54E6C0: Scena06_Objects entries 1..13 (entry 0 is
@@ -2151,8 +2151,8 @@ SC6_EXPORT void __cdecl Scena06_GuestRecord(void) {
 SC6_EXPORT unsigned char __cdecl Scena06_Leap(unsigned char* object, unsigned dx, unsigned dz, unsigned lift,
                                               unsigned gravity, unsigned animation, unsigned flag) {
     const unsigned phase = Sprite()[4];
-    return reinterpret_cast<LeapEntry>(static_cast<std::uintptr_t>(
-        Entry(::bof3::Img(Scena06_LeapPhases_addr), static_cast<int>(phase), scena_sc6::at::kLeapPhaseCount, "Scena06_Leap")))(
+    return CodeFn(LeapEntry,
+        Entry(::bof3::Img(Scena06_LeapPhases_addr), static_cast<int>(phase), scena_sc6::at::kLeapPhaseCount, "Scena06_Leap"))(
         object, dx, dz, lift, gravity, animation, flag);
 }
 
@@ -2312,12 +2312,12 @@ SC6_EXPORT unsigned char __cdecl Scena06_StepHook(int x, int z) {
 // Scena06_CellHandlers with (x, z), whose al is the answer. Entry 1 is the
 // bare ret 0x437CC0: its al is what 0x56D800 left in eax, the index found.
 SC6_EXPORT unsigned char __cdecl Scena06_CellHook(int x, int z) {
-    const unsigned char found = SH_AT(CellFindFn, scena_sc6::at::kCellFind.v)(reinterpret_cast<const void*>(::bof3::Img(Scena06_Cells_addr)), 4, x, z);
+    const unsigned char found = SH_AT(CellFindFn, scena_sc6::at::kCellFind.v)(Wide(const void*, ::bof3::Img(Scena06_Cells_addr)), 4, x, z);
     const int index = static_cast<signed char>(found);
     if (index < 0) return 0xFF;
     const std::uint32_t entry = Entry(::bof3::Img(Scena06_CellHandlers_addr), index, scena_sc6::at::kCellHandlerCount, "Scena06_CellHook");
     if (entry == ::bof3::Code(scena_sc6::at::kBareRet.v)) return found;   // a code word in .data: BareRet as the word holds it (bound, or hosted the VA)
-    return reinterpret_cast<CellEntry>(static_cast<std::uintptr_t>(entry))(x, z);
+    return CodeFn(CellEntry, entry)(x, z);
 }
 
 // original 0x54EF00: Scena06_CellHandlers entry 0: run 0xB from step 0 when

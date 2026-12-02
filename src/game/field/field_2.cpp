@@ -145,9 +145,9 @@ void SetUL(unsigned char* p, U v) { move_script::SetLong(p, static_cast<std::int
 
 void SetUL(U a, U v) { SetUL(move_script::At(a), v); }
 
-unsigned char* Ptr(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* Ptr(U a) { return Wide(unsigned char*, a); }
 
-unsigned char* AtSaveMenu(save_menu::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtSaveMenu(save_menu::U address) { return Wide(unsigned char*, address); }
 
 save_menu::U WordSaveMenu(save_menu::U address) {
     std::uint16_t v;
@@ -168,7 +168,7 @@ namespace field_event {
 namespace {
 
 // A function pointer as another function type, through an integer.
-template <class To> To Fn(std::uint32_t address) { return reinterpret_cast<To>(static_cast<std::uintptr_t>(address)); }
+template <class To> To Fn(std::uint32_t address) { return CodeFn(To, address); }
 
 }  // namespace
 
@@ -177,9 +177,9 @@ template <class To> To Fn(std::uint32_t address) { return reinterpret_cast<To>(s
 // typed from their call sites and, where read, their first instructions
 // (docs/field-event.md, section 3).
 const Callees kOriginals = {
-    Sprite_RestoreClut, Field_CopyInput, reinterpret_cast<const std::uint32_t*>(::bof3::Img(Field_LeaderStates_addr)),
+    Sprite_RestoreClut, Field_CopyInput, Wide(const std::uint32_t*, ::bof3::Img(Field_LeaderStates_addr)),
     Sprite_ClearSteps, MapView_GroundAt, Field_LeaderAnimation,
-    reinterpret_cast<const std::uint32_t*>(::bof3::Img(Field_LeaderControlSteps_addr)), Sprite_ScriptTick,
+    Wide(const std::uint32_t*, ::bof3::Img(Field_LeaderControlSteps_addr)), Sprite_ScriptTick,
     Fn<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Field_Tile89)), Fn<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Field_Tile8A)),
     Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderIdleTest)),
     {Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderCellEvent)), Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderTalkTest)),
@@ -192,7 +192,7 @@ const Callees kOriginals = {
     Flags_Test, Sprite_SetAnimationBank, Field_MemberSprite, Field_PartyLoad, Sprite_ReleaseTint, Sprite_LoadPalette,
     Field_PartyPosition, Fn<void (__cdecl*)(std::int32_t, std::int32_t, unsigned)>(::bof3::Code(bof3::addr::Field_LeaderPlaceOffset)),
     Party_ClearActive, Field_LeaderFrame, Field_MemberFrame,
-    reinterpret_cast<const std::uint32_t*>(::bof3::Img(Field_PendingJumps_addr)),
+    Wide(const std::uint32_t*, ::bof3::Img(Field_PendingJumps_addr)),
     Party_ClearAll, Sprite_SetTint, Field_MemberTimers,
     Party_JoinReset, Member_ClearState,
     PartySet_LoadFirst, PartySet_LoadSecond, File_LoadDone, Task_Sleep, PartySet_Find, PartySet_Select,
@@ -209,7 +209,7 @@ Callees g = kOriginals;
 namespace frame_callees {
 namespace {
 
-const frame_callees::CalleesFrameCallees kOriginals = {reinterpret_cast<void (__cdecl*)(unsigned char)>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Field_RunSlot))),   // R4A's (round 14): by address, the value unchanged
+const frame_callees::CalleesFrameCallees kOriginals = {CodeFn(void (__cdecl*)(unsigned char), ::bof3::Code(bof3::addr::Field_RunSlot)),   // R4A's (round 14): by address, the value unchanged
                             Sprite_UpdateScreenSlot, Sprite_UpdateScreen, Effect_Release};
 
 }  // namespace

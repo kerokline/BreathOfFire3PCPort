@@ -40,7 +40,7 @@ using U = std::uint32_t;
 unsigned char& B(U address) { return *Mem(address); }
 void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 // The dword at `cell` as a pointer.
-unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
+unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 unsigned char* StoryFlags() { return Mem(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 unsigned char* Focus() { return Ptr(::bof3::Img(AreaW1a_FocusObject_addr)); }
 // Field object `index` (Sprite_Objects, 0xA4 bytes); effect record `slot`

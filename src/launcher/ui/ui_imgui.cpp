@@ -30,6 +30,8 @@
 #include <string>
 #include <vector>
 
+#include "common/image_base.h"   // BOF3_VALUE_IN_POINTER (docs/based-image-design.md 9.3)
+
 namespace bof3x::ui {
 
 struct Picture {
@@ -1219,7 +1221,7 @@ void PickFile(int ask, const char* kind, const char* pattern, const char* title)
     SDL_SetPointerProperty(props, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, g.window);
     if (title) SDL_SetStringProperty(props, SDL_PROP_FILE_DIALOG_TITLE_STRING, title);
     SDL_ShowFileDialogWithProperties(SDL_FILEDIALOG_OPENFILE, PickDone,
-                                     reinterpret_cast<void*>(static_cast<std::intptr_t>(ask)), props);
+                                     BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::intptr_t>(ask))), props);
     SDL_DestroyProperties(props);   // SDL copies what it keeps before it returns
 }
 
@@ -1236,7 +1238,7 @@ void PickFolder(int ask, const char* title) {
     SDL_SetPointerProperty(props, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, g.window);
     if (title) SDL_SetStringProperty(props, SDL_PROP_FILE_DIALOG_TITLE_STRING, title);
     SDL_ShowFileDialogWithProperties(SDL_FILEDIALOG_OPENFOLDER, PickDone,
-                                     reinterpret_cast<void*>(static_cast<std::intptr_t>(ask)), props);
+                                     BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::intptr_t>(ask))), props);
     SDL_DestroyProperties(props);
 }
 
@@ -1465,7 +1467,7 @@ void PickFileIn(int ask, const std::vector<PickFilter>& filters, const char* fol
     if (folder && *folder) SDL_SetStringProperty(props, SDL_PROP_FILE_DIALOG_LOCATION_STRING, folder);
     if (title) SDL_SetStringProperty(props, SDL_PROP_FILE_DIALOG_TITLE_STRING, title);
     SDL_ShowFileDialogWithProperties(may_be_new ? SDL_FILEDIALOG_SAVEFILE : SDL_FILEDIALOG_OPENFILE, PickDone,
-                                     reinterpret_cast<void*>(static_cast<std::intptr_t>(ask)), props);
+                                     BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::intptr_t>(ask))), props);
     SDL_DestroyProperties(props);   // SDL copies what it keeps before it returns
 }
 

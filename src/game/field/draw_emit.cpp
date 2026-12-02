@@ -217,10 +217,10 @@ void SelfTestOpen(OpenFn theirs) {
     // (common/image_base.h): put back before the self-test returns, and the
     // shadow self-test runs hosted only (exe_host.cpp refuses BOF3X_SHADOW).
     const std::uint32_t stand_ins[4] = {
-        Low32(&OpenStandIn0),
-        Low32(&OpenStandIn1),
-        Low32(&OpenStandIn2),
-        Low32(&OpenStandIn3)};
+        OwnCode(&OpenStandIn0),
+        OwnCode(&OpenStandIn1),
+        OwnCode(&OpenStandIn2),
+        OwnCode(&OpenStandIn3)};
     for (unsigned i = 0; i < 77; ++i) MapCell_Handlers[i] = stand_ins[i % 4];
 
     std::uint32_t rng = 0x56FD2011u;

@@ -57,7 +57,7 @@ constexpr int kTile = 0x20;
 
 // Kind-0 payloads land at this base plus the chunk tag: the port's image of
 // PSX RAM from 0x80010000 (symbols.toml, MessagePools).
-std::uint8_t* Arena() { return reinterpret_cast<std::uint8_t*>(::bof3::Img(bof3::addr::MessagePools)); }
+std::uint8_t* Arena() { return Wide(std::uint8_t*, ::bof3::Img(bof3::addr::MessagePools)); }
 
 // Kind 1. The tag packs a tile grid: byte 3 = x, byte 2 = y, byte 1 = columns,
 // all in 32-px tiles. The payload is size >> 11 tiles, uploaded left to right
@@ -924,6 +924,6 @@ void DatLoad_Inject() {
     if (dat_load::g_datlog) bof3::Log("datlog      BOF3X_DATLOG: a line per file LoadDatFile walks");
     {
         const std::uint8_t was = 0, is = 1;  // DIV-0203: a language layer's corrected text blocks (TakeCorrected)
-        bof3::PatchBytes("DesertDirections", Low32(&g_desert_directions), &was, &is, 1);
+        bof3::PatchBytes("DesertDirections", &g_desert_directions, &was, &is, 1);
     }
 }

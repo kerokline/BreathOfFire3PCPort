@@ -45,7 +45,7 @@ unsigned char* StoryFlags() { return Mem(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 Handler StateEntry(const char* who, U table, unsigned index) {
     if (index >= at::kStateCount)
         bof3::Fatal("%s: state %u is past its %u-entry table 0x%X", who, index, at::kStateCount, static_cast<unsigned>(table));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+    return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 }
 
 // The tail armed: ScriptFlags_Set40, then kind `kind`, state 0, sub-kind

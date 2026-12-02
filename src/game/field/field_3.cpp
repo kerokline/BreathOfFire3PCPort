@@ -59,7 +59,7 @@ using namespace move_cmds;
 
 namespace {
 
-unsigned char* AtBattleMisc(battle_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtBattleMisc(battle_misc::U address) { return Wide(unsigned char*, address); }
 
 void PutLong(unsigned char* p, battle_misc::U v) { std::memcpy(p, &v, sizeof v); }
 
@@ -180,7 +180,7 @@ constexpr unsigned kObjectBytes = 0xA4, kObjects = 30, kExtra = 4, kMemberBytes 
 using Handler = void (__cdecl*)(unsigned char*);
 
 void CallHandler(unsigned char* object) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Field_ObjectHandlers[object[1]]))(object);
+    CodeFn(Handler, Field_ObjectHandlers[object[1]])(object);
 }
 
 std::uint32_t Address(const volatile void* p) { return Low32(p); }
@@ -216,7 +216,7 @@ namespace {
 constexpr std::uint32_t kPaceTable = 0x65F5DC;      // 7 handlers, by Sprite_Current[2], no bound
 
 object_kinds::CalleesObjectKinds OriginalsObjectKinds() {
-    return {reinterpret_cast<const ::bof3::CodeSlot<object_kinds::PaceFn>*>(static_cast<std::uintptr_t>(::bof3::Img(kPaceTable))),
+    return {Wide(const ::bof3::CodeSlot<object_kinds::PaceFn>*, ::bof3::Img(kPaceTable)),
             Field_Pace0,
             Rand,
             Field_ObjectRandomTurn,
@@ -235,8 +235,8 @@ object_kinds::CalleesObjectKinds OriginalsObjectKinds() {
             Area_ObjectHandler,
             Field_ObjectTrigger,
             EventScript_Run,
-            reinterpret_cast<void (__cdecl*)(unsigned short)>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Msg_OpenScript))),
-            reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Msg_OpenSystem)))};
+            CodeFn(void (__cdecl*)(unsigned short), ::bof3::Code(bof3::addr::Msg_OpenScript)),
+            CodeFn(void (__cdecl*)(unsigned), ::bof3::Code(bof3::addr::Msg_OpenSystem))};
 }
 
 }  // namespace
@@ -425,7 +425,7 @@ const Callees kOriginals = {
     MapView_CheckHeightScale,
     AreaMap_Slope,
     D3d_PrimColor,
-    reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(kRetOnly.v))),
+    CodeFn(void (__cdecl*)(unsigned), ::bof3::Code(kRetOnly.v)),
     D3d_SetBlend,
     D3d_SetShadeMode,
 };
@@ -1160,7 +1160,7 @@ extern "C" void __cdecl MoveCmd_OpE7(unsigned char n) {
         bof3::Fatal("MoveCmd_OpE7: handler %u is past the %u of Field_ObjectHandlers (0x65F5F8) - the original calls "
                     "through the dword after (docs/field_c3.md section 6)",
                     (unsigned)n, Field_ObjectHandlers_count);
-    reinterpret_cast<void (__cdecl*)(unsigned char*)>(static_cast<std::uintptr_t>(Field_ObjectHandlers[n]))(member);
+    CodeFn(void (__cdecl*)(unsigned char*), Field_ObjectHandlers[n])(member);
 }
 
 // original 0x518B40 (PSX FUN_801A37CC): an object pushed for more than 30

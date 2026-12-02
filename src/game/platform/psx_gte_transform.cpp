@@ -143,9 +143,9 @@ void SelfTest(Entry* entries, unsigned n) {
             void* a[9];
             for (unsigned i = 0; i < 9; ++i) a[i] = scratch + at[i];
             if (e.by_value) {
-                a[0] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value)));
-                a[1] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2)));
-                a[2] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value3)));
+                a[0] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value))));
+                a[1] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2))));
+                a[2] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value3))));
             }
             if (color_out) a[2] = color_out;
             if (pass == 0) SetControlWord(kGameControlWord);

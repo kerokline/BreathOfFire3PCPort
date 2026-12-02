@@ -280,7 +280,7 @@ constexpr Kept kKept[] = {
 };
 constexpr std::size_t kKeptCount = sizeof kKept / sizeof kKept[0];
 
-unsigned char* At(U va) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(va)); }
+unsigned char* At(U va) { return Wide(unsigned char*, va); }
 // A pointer as the 32-bit word the file holds (BuildId.dll_base, the arena's
 // top): a Fatal above 4 GB (image_base.h Low32; docs/x64-build-design.md 10
 // keeps dll_base a 32-bit word, since the 64-bit loader honours the DLL's
@@ -1451,7 +1451,7 @@ void PlaceTasks(const Parsed& p) {
         if (t.kind == kTaskFree) continue;
         void* entry = nullptr;
         if (t.kind == kTaskCreated) {
-            entry = reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(t.name)));
+            entry = CodeTarget(::bof3::Code(t.name));
         } else {
             const task_yield::Site* site = task_yield::FindSite(t.name);
             if (t.kind != kTaskSite || !site) Fatal("snapshot: task %u stands at site %u (kind %u), checked before the restore began", k, t.name, t.kind);
@@ -2290,7 +2290,7 @@ void SelfTestFormat2() {
         WriteRange(span.image.base, take1.data(), span.image.bytes);   // the live span again: the code places as bound
         set_word(Task_StackTop_addr, top);
         scribble_arena(0);
-        ::Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
+        ::Task_Create(0, CodeTarget(::bof3::Code(bof3::addr::Boot_Task)));
         U slot = 0;
         for (const U off : span_words::g_slots) {
             const U va = span_words::kDataLo + off;
@@ -2600,7 +2600,7 @@ void SelfTestFormat2() {
             WriteRange(span.image.base, take1.data(), span.image.bytes);
             set_word(Task_StackTop_addr, top);
             scribble_arena(0);
-            ::Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
+            ::Task_Create(0, CodeTarget(::bof3::Code(bof3::addr::Boot_Task)));
             const U place = ::bof3::Code(bof3::addr::Boot_Task);
             const U hook = BattleHook_End_addr, number = Battle_Enemies_addr + 0x10;
             set_word(hook, place);

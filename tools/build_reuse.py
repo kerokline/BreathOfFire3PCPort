@@ -89,10 +89,12 @@ MEMOS = [("cache_inventory", "_psp_table", None), ("exe_tables", "_PC_POINTER_BY
 # runs in a process of its own for each step; the others are not the setup's
 # (mem_dump's _move is the open game process's image move, proc_image.py;
 # move_funcs's _eol is the checkout's line ending, the source mover's;
-# linux_run's _mount_root is WSL's drive mount, read once for a harness run).
+# linux_run's _mount_root is WSL's drive mount, read once for a harness run;
+# width_census's _door_cache is the census's own per-run reading of which
+# files define the based image's doors, docs/wide-image-stage-b.md wave 0).
 LINT_EXEMPT = {"loc_build", "attract_run", "band_rows", "close_probe", "input_run", "magic_rows", "scenario_rows",
                "statehash", "build_reuse", "data_census", "quicksave_check", "quicksave_census", "quicksave_frames",
-               "mem_dump", "move_funcs", "linux_run", "fnptr_census"}
+               "mem_dump", "move_funcs", "linux_run", "fnptr_census", "width_census"}
 
 _MON_ID = 4                     # a sys.monitoring tool id no debugger, coverage or profiler takes
 _CO_FUNCTION = 0x0001 | 0x0002  # CO_OPTIMIZED | CO_NEWLOCALS: a function's body, not a module's or class's

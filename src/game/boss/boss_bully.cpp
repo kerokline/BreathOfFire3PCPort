@@ -49,7 +49,7 @@ void DispatchBossSe(const char* who, U table, unsigned entries, unsigned at) {
                     "(docs/boss_se.md section 6)",
                     who, at, state, entries, (unsigned)table);
     // the entry as read: the fuzz swaps the table's cells for its recorders
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + 4 * state)))))();
+    CodeFn(Handler, static_cast<U>(Long(At(table + 4 * state))))();
 }
 
 // An enemy's +0xF4 hook: mov eax, [esp + 4]; and eax, 0xFF; jmp [table + 4 *
@@ -62,7 +62,7 @@ void DispatchHook(const char* who, U table, unsigned word) {
         bof3::Fatal("%s(0x%X): past the 3 entries of 0x%X - the original jumps through the dword after "
                     "(docs/boss_se.md section 6)",
                     who, word, (unsigned)table);
-    reinterpret_cast<HookFn>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + 4 * i)))))(word);
+    CodeFn(HookFn, static_cast<U>(Long(At(table + 4 * i))))(word);
 }
 
 }  // namespace

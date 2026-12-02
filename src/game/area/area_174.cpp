@@ -127,14 +127,12 @@ void EffectOnObject(const char* who, unsigned char kind) {
 const unsigned char* ScriptBase() {
     const unsigned char* const desc = Area_Descriptors[Game_AreaNumber];
     const U table = static_cast<U>(Long(desc + at::kDescScripts));
-    return reinterpret_cast<const unsigned char*>(
-        static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + MoveScript_Object[3] * 4u)))));
+    return Wide(const unsigned char*, static_cast<U>(Long(Mem(table + MoveScript_Object[3] * 4u))));
 }
 
 // Area174_PoseTables[b] (read in place, unchecked).
 const unsigned char* PoseTable(unsigned char b) {
-    return reinterpret_cast<const unsigned char*>(
-        static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(::bof3::Img(Area174_PoseTables_addr) + b * 4u)))));
+    return Wide(const unsigned char*, static_cast<U>(Long(Mem(::bof3::Img(Area174_PoseTables_addr) + b * 4u))));
 }
 
 // Area 174's handlers 13 and 14: the running object's direction +8 turned one
@@ -284,7 +282,7 @@ extern "C" void __cdecl Area174_EffectA1(void) { EffectOnObject("Area174_EffectA
 extern "C" void __cdecl Area174_StepByScript(void) {
     const unsigned offset = rv::As<records::ScriptContext>(MoveScript_Object)->position;
     const unsigned char* const script =
-        reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(static_cast<std::int32_t>(rv::As<records::MemberFieldTail>(Field_State + 0x124)->script))));
+        Wide(const unsigned char*, static_cast<U>(static_cast<std::int32_t>(rv::As<records::MemberFieldTail>(Field_State + 0x124)->script)));
     const unsigned char limit = B(::bof3::Img(at::kStepLimit.v));
     const unsigned char b = script[offset + 2];
     unsigned char* const cur = Sprite_Current;

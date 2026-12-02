@@ -87,7 +87,7 @@ template <typename T, typename F> T As(F* f) { return reinterpret_cast<T>(reinte
 namespace {
 
 unsigned char* Ptr(std::uint32_t cell) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(magic_fx_reached::Long(magic_fx_reached::At(cell)))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(magic_fx_reached::Long(magic_fx_reached::At(cell))));
 }
 
 std::int32_t PtrValue(const unsigned char* p) {
@@ -101,7 +101,7 @@ unsigned char Byte(std::uint32_t address) { return magic_fx_reached::At(address)
 
 // A .data dispatch table's entry, read as the original reads it.
 Handler Entry(std::uint32_t table, unsigned index) {
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(magic_fx_reached::Long(magic_fx_reached::At(table + 4 * index)))));
+    return CodeFn(Handler, static_cast<std::uint32_t>(magic_fx_reached::Long(magic_fx_reached::At(table + 4 * index))));
 }
 
 // Sprite_Current's position copied from `from`: the actor byte +8 and the

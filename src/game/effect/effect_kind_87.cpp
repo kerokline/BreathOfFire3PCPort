@@ -45,7 +45,7 @@ U UL(const unsigned char* p) { return static_cast<U>(Long(p)); }
 
 U AddressOf(const void* p) { return Low32(p); }
 
-unsigned char* P(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* P(U a) { return Wide(unsigned char*, a); }
 
 using Handler = scenario_harness::Handler;
 
@@ -59,7 +59,7 @@ void DispatchEffect4a(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_4a.md section 7)",
                     who, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(P(table + 4 * state))))();
+    CodeFn(Handler, UL(P(table + 4 * state)))();
 }
 
 using move_script::SetLong;

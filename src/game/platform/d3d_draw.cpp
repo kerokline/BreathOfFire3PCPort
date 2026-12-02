@@ -46,7 +46,7 @@ namespace d3d_draw {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 U Long(const unsigned char* p) {
     U v;
     std::memcpy(&v, p, sizeof v);
@@ -142,14 +142,14 @@ void D3dDraw_Inject() {
         // fuzzed builds noted footprints over fake entries: those are forgotten here.
         std::memset(d3d_draw::g_cell_foot, 0, sizeof d3d_draw::g_cell_foot);
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("CellTextureVram", Low32(&g_cell_vram), &was, &is, 1);
+        bof3::PatchBytes("CellTextureVram", &g_cell_vram, &was, &is, 1);
         bof3::Log("DIV-0181    a cell texture is rebuilt after an upload over its cells (on unless the line above says OFF)");
     }
     {
         // DIV-0199: the textured quads' far texture edge, after the self-tests
         // (which compare Capcom's texture coordinates).
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("QuadFarEdge", static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&d3d_draw::g_quad_far)), &was, &is, 1);
+        bof3::PatchBytes("QuadFarEdge", &d3d_draw::g_quad_far, &was, &is, 1);
         bof3::Log("DIV-0199    a screen-rectangle textured quad samples the texels the PlayStation draws: %s",
                   d3d_draw::g_quad_far ? "on" : "OFF (BOF3X_ORIGINAL=QuadFarEdge)");
     }

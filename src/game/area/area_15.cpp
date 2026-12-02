@@ -40,7 +40,7 @@ void RunState(std::uint32_t table, const char* who) {
     if (state >= at::kArea15States)
         bof3::Fatal("%s: Sprite_Current[4] is %u, past the two-entry state table 0x%X (the original jumps into data)", who,
                     state, (unsigned)table);
-    reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * state)))))();
+    CodeFn(area_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * state))))();
 }
 
 // Area 15's first state of each table: the pose pair by frame parity, a

@@ -77,7 +77,7 @@ namespace psx_rest {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 U Long(U address) {
     U v;
@@ -107,7 +107,7 @@ namespace sound {
 
 namespace {
 
-unsigned char* At(std::uint32_t address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(std::uint32_t address) { return Wide(unsigned char*, address); }
 
 std::uint32_t Dword(std::uint32_t address) {
     std::uint32_t v;
@@ -332,7 +332,7 @@ extern "C" unsigned __cdecl Wave_FindData(const unsigned char* wave, const unsig
 extern "C" std::int32_t __cdecl SndBuf_Write(void* buffer, const void* src, unsigned offset, unsigned size) {
     void* first = nullptr;
     std::uint32_t first_bytes = sound::Address(buffer);
-    void* second = reinterpret_cast<void*>(static_cast<std::uintptr_t>(offset));
+    void* second = Wide(void*, offset);
     std::uint32_t second_bytes = size;
     std::int32_t result = sound::Method<ComLock>(buffer, kLock)(buffer, offset, size, &first, &first_bytes, &second, &second_bytes, 0);
     if (result == kBufferLost) {
@@ -501,7 +501,7 @@ extern "C" void* __cdecl Music_OpenDecoder(const void* file, unsigned size) {
     sound::g.mp3_memory_io(io);
     sound::g.mp3_set_io(decoder, io);
     char name[0x20];
-    sound::g.sprintf(name, reinterpret_cast<const char*>(::bof3::Img(kMemoryName.v)), size, file);
+    sound::g.sprintf(name, Wide(const char*, ::bof3::Img(kMemoryName.v)), size, file);
     if (sound::g.mp3_open(decoder, name, -1) != 0) return nullptr;
     return sound::g.mp3_start(decoder) == 0 ? decoder : nullptr;
 }

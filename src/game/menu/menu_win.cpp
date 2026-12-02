@@ -28,7 +28,7 @@ constexpr auto& AtMenuDrawHelpers = move_script::At;
 constexpr auto& WordMenuDrawHelpers = move_script::Word;
 
 unsigned char* RecMenuDrawHelpers() {
-    return AtMenuDrawHelpers(*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr))));
+    return AtMenuDrawHelpers(*Wide(volatile std::uint32_t*, ::bof3::Img(BattleWinStates_Current_addr)));
 }
 
 // rv::As<records::WindowRecord>(p) views a window record

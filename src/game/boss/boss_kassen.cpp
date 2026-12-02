@@ -38,7 +38,7 @@ using Entry = std::uint32_t (__cdecl*)(unsigned);
 
 std::uint32_t CallEntry(U table, unsigned index, unsigned word) {
     // the entry as read: the fuzz swaps the table's cells for its recorders
-    return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + 4 * index)))))(word);
+    return CodeFn(Entry, static_cast<U>(Long(At(table + 4 * index))))(word);
 }
 
 // jmp [table + 4 * Sprite_Current[at]]: the table's `entries` handlers, a

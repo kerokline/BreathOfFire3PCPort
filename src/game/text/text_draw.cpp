@@ -33,7 +33,7 @@ constexpr int kRecordBytes = 0x20;
 using EmitFn = void (__cdecl*)(int, int, int, int, int, int, int);
 }  namespace text_draw { EmitFn g_emit = Text_EmitGlyph; }
 namespace {
-const std::uint8_t* Records() { return reinterpret_cast<const std::uint8_t*>(::bof3::Img(bof3::addr::Text_Records)); }
+const std::uint8_t* Records() { return Wide(const std::uint8_t*, ::bof3::Img(bof3::addr::Text_Records)); }
 
 unsigned ClutOf(unsigned color) { return 0x7800u | (color & 0xFu); }
 
@@ -313,7 +313,7 @@ unsigned GlyphIndex(const std::uint8_t* g) {
 // MsgBox_Step (every glyph), from the tail of the area text block, the
 // switch as given. Returns the glyphs drawn.
 unsigned DrawBoth(const std::uint8_t* msg, std::size_t len, bool on, Draw* ds, Draw* mb) {
-    std::uint8_t* const at = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(::bof3::Img(kPool + kPoolRoom - 0x40)));
+    std::uint8_t* const at = Wide(std::uint8_t*, ::bof3::Img(kPool + kPoolRoom - 0x40));
     std::memcpy(at, msg, len);
     g_button_text = on ? 1 : 0;
     Text_PenX = 0x10;
@@ -347,7 +347,7 @@ void ButtonTextSelfTest() {
     unsigned char* const saved_packet = Gfx_PacketNext;
     const unsigned short saved_area = Game_AreaNumber;
     static std::uint8_t saved_pool[0x40], prim[0x40];
-    std::uint8_t* const tail = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(::bof3::Img(kPool + kPoolRoom - 0x40)));
+    std::uint8_t* const tail = Wide(std::uint8_t*, ::bof3::Img(kPool + kPoolRoom - 0x40));
     std::memcpy(saved_pool, tail, sizeof saved_pool);
     Gfx_PacketNext = prim;
     text_draw::g_emit = &RecordEmit;
@@ -512,8 +512,8 @@ void ButtonText_Arm() {
     // and that draws the blank cell docs/button-dialogue.md 4 accepts.
     bool port = true;
     for (int i = 0; i < 6 && port; ++i) {
-        const auto p = reinterpret_cast<const std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(kStandIns.v)))[i];
-        const auto* s = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(p));
+        const auto p = Wide(const std::uint32_t*, ::bof3::Img(kStandIns.v))[i];
+        const auto* s = Wide(const std::uint8_t*, p);
         port = p >= ::bof3::Img(0x400000u) && p < ::bof3::Img(0x700000u) && button_text::IsPortStandIn(s[0]) && s[1] == 0;   // a pointer word: a place
         if (!port && g_bt.layer == button_text::Layer::kNone)
             bof3::Fatal("ButtonText: 0x461C00's stand-in %d (0x%08X) is not a one-byte stand-in, and with no "
@@ -521,8 +521,8 @@ void ButtonText_Arm() {
                         i, (unsigned)p);
     }
     for (int i = 0; i < 6; ++i) {
-        const auto p = reinterpret_cast<const std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(kStandIns.v)))[i];   // a 32-bit place
-        g_bt.port[i] = port ? reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(p))[0] : 0;
+        const auto p = Wide(const std::uint32_t*, ::bof3::Img(kStandIns.v))[i];   // a 32-bit place
+        g_bt.port[i] = port ? Wide(const std::uint8_t*, p)[0] : 0;
     }
     if (!port) bof3::Log("ButtonText  this image holds no port stand-ins at 0x66A2FC (a disc-built image): a layer's "
                          "codes only");
@@ -530,7 +530,7 @@ void ButtonText_Arm() {
     if (bof3::WantsShadow("button_text")) ButtonTextSelfTest();
     static const std::uint8_t was = 0, is = 1;
     const bool on = bof3::PatchBytes(
-        "ButtonText", Low32(&g_button_text), &was, &is, 1);
+        "ButtonText", &g_button_text, &was, &is, 1);
     static const char* const kLayer[] = {"no layer: the PC's colour cue", "a Latin layer's codes", "ja-JP's codes"};
     bof3::Log("ButtonText  the dialogue's button mentions drawn as Sigma's button (DIV-0140): %s, %s",
               on ? "on" : "OFF (BOF3X_ORIGINAL=ButtonText)", kLayer[static_cast<int>(g_bt.layer)]);

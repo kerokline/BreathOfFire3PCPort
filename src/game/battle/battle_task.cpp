@@ -39,7 +39,7 @@ namespace {
 
 // A pointer the original keeps in a dword of .data / .bss, read afresh.
 unsigned char* PtrAtBattleFlow(std::uint32_t address) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(address)))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(address))));
 }
 
 unsigned char* CurrentTask() { return PtrAtBattleFlow(::bof3::Img(BattleFlow_TaskCurrent_addr)); }

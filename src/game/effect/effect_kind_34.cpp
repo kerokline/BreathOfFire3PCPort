@@ -68,7 +68,7 @@ Handler Entry(U table, unsigned index, const char* who) {
     if (!scenario_harness::g_active && !::bof3::IsCodeWord(entry))
         bof3::Fatal("%s: index %u reads 0x%X at 0x%X (VA 0x%X), not code - past its table (the original jumps there)", who,
                     index, (unsigned)entry, (unsigned)cell, (unsigned)::bof3::VaOf(cell));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(entry));
+    return CodeFn(Handler, entry);
 }
 
 // The records the handlers write by an index byte the original never checks.
@@ -141,7 +141,7 @@ void Run(const char* who, U table, unsigned entries, unsigned at) {
         bof3::Fatal("%s: state byte +%u is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/field_c2.md section 2)",
                     who, at, state, entries, (unsigned)table);
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * state))))();
+    CodeFn(scenario_harness::Handler, UL(At(table + 4 * state)))();
 }
 
 // Effect_FindFree's record: a Fatal on an answer past the twenty (the callee
@@ -249,7 +249,7 @@ void Dispatch(const char* who, const void* table, unsigned entries) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_3e.md section 7)",
                     who, state, entries, (unsigned)::bof3::VaOf(AddressOfRest3e(table)));
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(ULRest3e(static_cast<const unsigned char*>(table) + 4 * state)))();
+    CodeFn(scenario_harness::Handler, ULRest3e(static_cast<const unsigned char*>(table) + 4 * state))();
 }
 
 }  // namespace
@@ -272,7 +272,7 @@ namespace {
 
 // A handler read from a .data table in place, as the originals' `call` /
 // `jmp [index * 4 + table]` do: the index is not checked.
-Handler EntryWorldmapArea(U address) { return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(worldmap_area::Long(worldmap_area::At(address))))); }
+Handler EntryWorldmapArea(U address) { return CodeFn(Handler, static_cast<U>(worldmap_area::Long(worldmap_area::At(address)))); }
 
 }  // namespace
 
@@ -1448,11 +1448,11 @@ extern "C" void __cdecl EffectKind41_DrawNumber(int x, int y, int /*unused*/, un
 // +9 = 0x10.
 extern "C" void __cdecl EffectShards_LoadModel(void) {
     unsigned char* s = S();
-    std::int32_t n = static_cast<std::int8_t>(reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(rv::As<records::EffectObject>(s)->frames))[0]) *
+    std::int32_t n = static_cast<std::int8_t>(Wide(unsigned char*, rv::As<records::EffectObject>(s)->frames)[0]) *
                      static_cast<std::int32_t>(rest_3e::at::kModelFace);
     unsigned char* to = At(::bof3::Img(rest_3e::at::kModelCopy.v));
     for (; n > 0; --n) {
-        *to++ = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(rv::As<records::EffectObject>(s)->script))[0];
+        *to++ = Wide(unsigned char*, rv::As<records::EffectObject>(s)->script)[0];
         rv::As<records::EffectObject>(s)->script = rv::As<records::EffectObject>(s)->script + 1;
         s = S();
     }

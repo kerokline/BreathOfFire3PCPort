@@ -65,7 +65,7 @@ std::uint32_t Dispatch(const char* who, U table, unsigned index, unsigned entrie
         bof3::Fatal("%s: the step byte is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/battle_e1.md section 7)",
                     who, index, entries, (unsigned)table);
-    return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(LBattleE1(table + 4 * index)))(through);
+    return CodeFn(Entry, LBattleE1(table + 4 * index))(through);
 }
 
 // A texture page and draw mode for the next primitives: Gpu_GetTPage(tp, abr,
@@ -218,7 +218,7 @@ extern "C" void __cdecl BattleLoss_Restart(void) {
     BH_AT(void (__cdecl*)(), at::kEnemiesClear.v)();
     BH_CALL(BattleTask_ClearAll)();
     BH_CALL(Sound_StopChannels)();
-    BH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
+    BH_CALL(Task_Restart)(CodeTarget(::bof3::Code(bof3::addr::Boot_Task)));
 }
 
 // original 0x4327F0: three SPRTs of page (0x340, 0x100) and CLUT (0, 0x1FA)

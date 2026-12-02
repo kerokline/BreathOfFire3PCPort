@@ -48,7 +48,7 @@ template <typename T> U AddressOf(T* p) { return Low32(p); }
 using ForwardBossSg = U (__cdecl*)(unsigned);
 
 ForwardBossSg EntryBossSg(U table, unsigned index) {
-    return reinterpret_cast<ForwardBossSg>(static_cast<std::uintptr_t>(L(At(table + 4 * index))));   // as read: the fuzz swaps the cells
+    return CodeFn(ForwardBossSg, L(At(table + 4 * index)));   // as read: the fuzz swaps the cells
 }
 
 // jmp [table + 4 * Sprite_Current[at]]: the table's `entries` handlers, a
@@ -106,7 +106,7 @@ unsigned char* PointerAt(U cell) { return At(static_cast<U>(Long(At(cell)))); }
 using EntryBossSh = U (__cdecl*)(U);
 
 EntryBossSh EntryAtBossSh(U table, unsigned index) {
-    return reinterpret_cast<EntryBossSh>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + 4 * index)))));
+    return CodeFn(EntryBossSh, static_cast<U>(Long(At(table + 4 * index))));
 }
 
 // jmp [table + 4 * Sprite_Current[at]]: the table's `entries` handlers, a

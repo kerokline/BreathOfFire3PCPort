@@ -129,7 +129,7 @@ void Run(const char* who, const std::uint32_t* table, unsigned entries, unsigned
         bof3::Fatal("%s: %s is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_2f.md section 7)",
                     who, byte, index, entries, (unsigned)Key(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
+    CodeFn(Handler, table[index])();
 }
 
 using TitleFn = const unsigned char* (__cdecl*)(int, int, int, int, const unsigned char*);
@@ -148,7 +148,7 @@ constexpr std::uint32_t kCharacterRecord = 0xA4;
 constexpr std::uint32_t kTextRecord = 0x20;
 
 const std::uint8_t* AtTextImmediate(std::uint32_t address) {
-    return reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(address));
+    return Wide(const std::uint8_t*, address);
 }
 
 }  // namespace
@@ -163,7 +163,7 @@ using move_script::Word;
 
 namespace {
 
-template <typename T> T As(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T As(std::uint32_t address) { return Wide(T, address); }
 
 void PutFloat(unsigned char* at, float v) { std::memcpy(at, &v, sizeof v); }
 
@@ -174,8 +174,8 @@ float Flt(int v) { return static_cast<float>(v); }
 // after every store too (the port's compiler never kept it in a register
 // across one). Volatile so that ours cannot cache it either.
 unsigned char* Rec() {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(
-        *reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))));
+    return Wide(unsigned char*,
+        *Wide(volatile std::uint32_t*, ::bof3::Img(BattleWinStates_Current_addr)));
 }
 
 // DIV-0041 (psp-widescreen-placements.md 2.6, the owner's answer of
@@ -1207,7 +1207,7 @@ extern "C" void __cdecl Win2_DrawItemList(unsigned char* rec) {
         const int x = static_cast<int>((6u * (13u - n) + rv::As<records::WindowRecord>(rec)->x) & 0xFFFF);
         const U site = rest_2f::g_title_call;
         if (site == 0 || site == bof3::addr::Text_DrawAt) SH_CALL(Text_DrawAt)(x, y7, static_cast<int>(grey), 0x10, title);
-        else reinterpret_cast<TitleFn>(static_cast<std::uintptr_t>(::bof3::CodePlace(site)))(x, y7, static_cast<int>(grey), 0x10, title);
+        else CodeFn(TitleFn, ::bof3::CodePlace(site))(x, y7, static_cast<int>(grey), 0x10, title);
     }
     {
         const unsigned char cat = rec[0xA];

@@ -58,7 +58,7 @@ unsigned char& B(U address) { return *At(address); }
 Handler StateEntry(const char* who, const char* what, U table, unsigned count, unsigned index) {
     if (index >= count)
         bof3::Fatal("%s_%s: state %u is past its %u-entry table 0x%X", who, what, index, count, static_cast<unsigned>(table));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
+    return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
 }
 
 // An effect record by a slot Effect_FindFree answered: the originals do not

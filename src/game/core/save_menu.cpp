@@ -50,7 +50,7 @@
 namespace save_menu {
 
 namespace {
-template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(U address) { return CodeFn(T, address); }
 }  // namespace
 
 
@@ -60,7 +60,7 @@ using namespace save_menu;
 
 namespace {
 
-unsigned char* AtSaveMenu(save_menu::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtSaveMenu(save_menu::U address) { return Wide(unsigned char*, address); }
 save_menu::U AddrSaveMenu(const volatile void* p) { return Low32(p); }
 save_menu::U Byte(save_menu::U address) { return AtSaveMenu(address)[0]; }
 void PutByte(save_menu::U address, save_menu::U v) { AtSaveMenu(address)[0] = static_cast<unsigned char>(v); }

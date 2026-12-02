@@ -217,7 +217,7 @@ std::uint32_t __cdecl Stub(std::uint32_t a0, std::uint32_t a1, std::uint32_t a2,
     const std::uint32_t a[kArgs] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9};
     std::uint32_t r[kArgs] = {};
     for (unsigned i = 0; i < s.nargs && i < kArgs; ++i)
-        r[i] = s.deref[i] ? HashBytes(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(a[i])), s.deref[i])
+        r[i] = s.deref[i] ? HashBytes(Wide(const void*, a[i]), s.deref[i])
                           : a[i] & s.masks[i];
     const unsigned entry = g_log_n;
     Log5(I, r[0], r[1], r[2], r[3]);
@@ -395,7 +395,7 @@ void RegisterHandler(std::uint32_t address, unsigned nargs) {
 const void* StubOf(unsigned i) {
     const Slot& s = g_slots[i];
     if (s.custom) return s.custom;
-    if (s.answer == Answer::kThrough) return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(s.address));
+    if (s.answer == Answer::kThrough) return Wide(const void*, s.address);
     return reinterpret_cast<const void*>(kStubs.f[i]);
 }
 unsigned SlotFor(std::uint32_t address, const char* who) {
@@ -515,12 +515,12 @@ unsigned char* EnemyOf(unsigned char target) {
 }
 unsigned char* PartyOf(unsigned char member) { return Mem(ObjTrio_addr + (member % at::kPartyCount) * at::kPartyStride); }
 const unsigned char* Descriptor(unsigned area) {
-    return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(
-        static_cast<std::uint32_t>(move_script::Long(Mem(Area_Descriptors_addr + 4 * area)))));
+    return Wide(const unsigned char*,
+        static_cast<std::uint32_t>(move_script::Long(Mem(Area_Descriptors_addr + 4 * area))));
 }
 void SetPointer(std::uint32_t cell, const void* p) { move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(p))); }
 unsigned char* Pointer(std::uint32_t cell) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(move_script::Long(Mem(cell)))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(move_script::Long(Mem(cell))));
 }
 void SetRandHint(std::uint32_t hint) { g_rand_hint = hint; }
 void SetRandFirst(int first) { g_rand_first = first; }
@@ -562,7 +562,7 @@ std::uint32_t HashBytes(const void* p, unsigned n) {
 }
 
 const void* ForOurs(unsigned i, std::uint32_t key) {
-    return g_slots[i].answer == Answer::kThrough ? reinterpret_cast<const void*>(static_cast<std::uintptr_t>(key)) : StubOf(i);
+    return g_slots[i].answer == Answer::kThrough ? Wide(const void*, key) : StubOf(i);
 }
 
 const void* StandIn(std::uint32_t key) {

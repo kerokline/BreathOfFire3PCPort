@@ -92,7 +92,7 @@ void SetTickStep(std::uint32_t amount) { BattleResult_TickStep = amount < 30 ? 1
 // read inside .data, and a slot past the end is the next table's entry.
 void RunStep(std::uint32_t table) {
     const unsigned index = BattleE4_Step4;
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Dword(table + index * 4)))();
+    CodeFn(Handler, Dword(table + index * 4))();
 }
 
 }  // namespace
@@ -102,7 +102,7 @@ void RunStep(std::uint32_t table) {
 namespace battle_result {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 }  // namespace
 

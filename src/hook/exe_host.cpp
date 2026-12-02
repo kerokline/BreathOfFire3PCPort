@@ -75,7 +75,7 @@ using namespace exe_layout;
 // exe_layout.h is a VA, in the frame the image was linked in; the image lies
 // at ImageBase(), 0x400000 for the player's executable, and the log prints
 // both where they differ.
-void* At(std::uint32_t place) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(place)); }
+void* At(std::uint32_t place) { return Wide(void*, place); }
 void* Place(std::uint32_t va) { return At(Img(va)); }
 std::uint32_t AsU32(const void* p) { return Low32(p); }   // a region's base inside the image: below 4 GB, or a Fatal
 
@@ -418,7 +418,7 @@ FARPROC Resolve(const Slot& s) {
     if (!dll) dll = LoadLibraryA(s.dll);
     if (!dll) Fatal("slots: cannot load %s for the slot 0x%08X, error %lu", s.dll, (unsigned)s.at, GetLastError());
     FARPROC fn = s.name ? GetProcAddress(dll, s.name)
-                        : GetProcAddress(dll, reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal)));
+                        : GetProcAddress(dll, BOF3_VALUE_IN_POINTER(reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal))));
     if (!fn) Fatal("slots: %s has no %s%s (#%u) for the slot 0x%08X", s.dll, s.name ? s.name : "ordinal", s.name ? "" : "",
                    s.ordinal, (unsigned)s.at);
     return fn;
@@ -455,7 +455,7 @@ void BindSlots() {
     std::uint32_t tick_word = 0;
     std::memcpy(&tick_word, Place(Imp_GetTickCount_addr), 4);   // the slot's VA (the bare name is the accessor macro)
     const DWORD before = GetTickCount();
-    const DWORD through = reinterpret_cast<DWORD(WINAPI*)()>(static_cast<std::uintptr_t>(tick_word))();
+    const DWORD through = CodeFn(DWORD(WINAPI*)(), tick_word)();
     const DWORD after = GetTickCount();
     if (through < before || through > after)
         Fatal("slots: GetTickCount through 0x5C407C's thunk answered %lu, outside %lu..%lu", through, before, after);

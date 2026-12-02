@@ -51,7 +51,7 @@ unsigned char* PartyBattleE4(unsigned member) { return move_script::At(::bof3::I
 
 unsigned char* CharRecord(unsigned index) { return move_script::At(::bof3::Img(CharacterRecords_addr) + (index & 0xFF) * battle_e4::at::kCharStride); }
 
-unsigned char* AtBattleMisc(battle_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtBattleMisc(battle_misc::U address) { return Wide(unsigned char*, address); }
 
 battle_misc::U LongBattleMisc(const unsigned char* p) {
     battle_misc::U v;
@@ -83,7 +83,7 @@ void FillBanner(unsigned char* entry, battle_misc::U kind, battle_misc::U b2, ba
     entry[0xA] = 0;
 }
 
-unsigned char* AtBattleOdds(battle_odds::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtBattleOdds(battle_odds::U address) { return Wide(unsigned char*, address); }
 
 battle_odds::U WordBattleOdds(const unsigned char* p) {
     std::uint16_t v;

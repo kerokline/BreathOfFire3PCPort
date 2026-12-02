@@ -226,7 +226,7 @@ void StepDispatch(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: Game_Step is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/mode-rest.md section 6)",
                     who, step, entries, (unsigned)table);
-    reinterpret_cast<HandlerModeRest>(static_cast<std::uintptr_t>(UL(table + 4 * step)))();
+    CodeFn(HandlerModeRest, UL(table + 4 * step))();
 }
 
 // call File_LoadDone; test eax, eax; jne done; loop: Task_Sleep(1);
@@ -288,8 +288,8 @@ namespace {
 // A table of code pointers in the exe's data, read as the original reads it:
 // afresh, and indexed without a bound.
 mode_states::Handler Entry(std::uint32_t table, int index) {
-    return reinterpret_cast<mode_states::Handler>(static_cast<std::uintptr_t>(
-        static_cast<std::uint32_t>(mode_states::Long(mode_states::At(table + 4u * static_cast<std::uint32_t>(index))))));
+    return CodeFn(mode_states::Handler,
+        static_cast<std::uint32_t>(mode_states::Long(mode_states::At(table + 4u * static_cast<std::uint32_t>(index)))));
 }
 
 // The camera words: yaw Camera_Angles[0] and the pitch word Camera_Angles[2]
@@ -336,7 +336,7 @@ void StepDispatchRest3g(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: Game_Step is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_3g.md section 7)",
                     who, step, entries, (unsigned)table);
-    reinterpret_cast<HandlerRest3g>(static_cast<std::uintptr_t>(ULRest3g(table + 4 * step)))();
+    CodeFn(HandlerRest3g, ULRest3g(table + 4 * step))();
 }
 
 // The two framed waits of the mode steps: while the wait word is not 0, a frame
@@ -432,7 +432,7 @@ void MenuModeEnter(int file, const MenuModeSites& sites) {
 namespace mode_states {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 }  // namespace
 
@@ -467,7 +467,7 @@ Callees g = kOriginals;
 extern "C" void __cdecl Transition_Start(unsigned char kind) {
     if (Transition_Busy != 0) return;
     ModeFlow_TransitionKind = SlotByte(kind);
-    mode_flow::g.task_create(2, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kTransitionEntry.v))));
+    mode_flow::g.task_create(2, CodeTarget(::bof3::Code(kTransitionEntry.v)));
 }
 
 // original 0x495070: task 2's body (PSX 0x8014EC28). Builds a 21-entry table
@@ -2010,7 +2010,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl Boot_Task(void) {
     mode_flow::SetLong(mode_flow::At(::bof3::Img(MoveScript_TintRecords_addr) + 0x180), ::bof3::Img(0x8C3584));
     mode_flow::g.clut_restore();
     Gfx_ClutStripDirty = static_cast<unsigned char>(Gfx_ClutStripDirty + 1);
-    mode_flow::g.task_create(1, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kTitleLoadEntry.v))));
+    mode_flow::g.task_create(1, CodeTarget(::bof3::Code(kTitleLoadEntry.v)));
     mode_flow::g.task_exit();
 }
 
@@ -2064,13 +2064,13 @@ void TransitionFromModeRest_Inject() {
         // GameMode_Start) ran earlier in InjectAll; both fuzzes see Capcom's rule.
         const std::uint8_t was[] = {0, 0, 0, 0}, is[] = {1, 0, 0, 0};
         bof3::PatchBytes("AreaTrackFallback",
-                         Low32(&mode_flow::g_area_track_fallback), was, is, 4);
+                         &mode_flow::g_area_track_fallback, was, is, 4);
         bof3::Log("DIV-0092    the field's music after a battle, and after a load of a save without a track, is the area's own (on unless the line above says OFF)");
     }
     {
         // DIV-0149: after the self-test, which compared Capcom's GameMode5_Load.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("EventBattleKeepsMusic", Low32(&mode_rest::g_event_keeps_music),
+        bof3::PatchBytes("EventBattleKeepsMusic", &mode_rest::g_event_keeps_music,
                          &was, &is, 1);
         bof3::Log("DIV-0149    an event battle with no music of its own leaves the scene's song playing (on unless the line above says OFF)");
     }

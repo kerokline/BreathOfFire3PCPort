@@ -87,7 +87,7 @@ void DispatchEffect5d(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: sub-state byte +2 is %u, past the %u entries of 0x%X - the original jumps through the dword "
                     "after (docs/effect_5d.md section 7)",
                     who, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(ULEffect5d(table + 4 * state)))();
+    CodeFn(Handler, ULEffect5d(table + 4 * state))();
 }
 
 }  // namespace

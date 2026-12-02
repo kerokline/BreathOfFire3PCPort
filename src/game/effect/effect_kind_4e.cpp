@@ -51,7 +51,7 @@ void DispatchEffect2e(const char* who, U table, unsigned entries, unsigned byte)
         bof3::Fatal("%s: byte +%u is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_2e.md section 2)",
                     who, byte, index, entries, (unsigned)table);
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * index))))();
+    CodeFn(scenario_harness::Handler, UL(At(table + 4 * index)))();
 }
 
 void NextState() {
@@ -116,7 +116,7 @@ void Jump(const char* who, U table, unsigned entries, unsigned index) {
         bof3::Fatal("%s: state byte is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_2f.md section 2)",
                     who, index, entries, (unsigned)table);
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * index))))();
+    CodeFn(scenario_harness::Handler, UL(At(table + 4 * index)))();
 }
 
 // A Sprite_Objects record by the index a state keeps: a Fatal past the thirty

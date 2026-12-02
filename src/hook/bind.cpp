@@ -42,7 +42,7 @@ using CreateFn = long(__stdcall*)(const void*, void**, void*);
 
 long __stdcall DirectSoundThunk(const void* guid, void** out, void* outer) {
     CreateFn fn = nullptr;
-    std::memcpy(&fn, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(Img(kDirectSoundSlot))), sizeof fn);
+    std::memcpy(&fn, Wide(const void*, Img(kDirectSoundSlot)), sizeof fn);
     if (!fn)
         Fatal("bind: DirectSoundCreate's thunk 0x%08X called before its import slot 0x%08X is bound (exe_host.cpp "
               "BindSlots)",
@@ -108,8 +108,8 @@ unsigned g_refused = 0;   // top bytes tried that the process could not reserve
 void* Reserve(std::uint32_t top) {
     const std::uint32_t lo = (top | kSpanLo) & ~0xFFFFu;
     const std::size_t bytes = (top | kSpanHi) + kThunkBytes - lo;
-    void* const at = os::MemAlloc(reinterpret_cast<void*>(static_cast<std::uintptr_t>(lo)), bytes, os::Prot::ReadWrite);
-    if (at == reinterpret_cast<void*>(static_cast<std::uintptr_t>(lo))) return at;
+    void* const at = os::MemAlloc(Wide(void*, lo), bytes, os::Prot::ReadWrite);
+    if (at == Wide(void*, lo)) return at;
     if (at) os::MemRelease(at, bytes);
     ++g_refused;
     return nullptr;
@@ -137,13 +137,13 @@ void BuildTable() {
         Fatal("bind: cannot reserve the table of code places (0x%X bytes at (top << 24) | 0x%X) under any top byte "
               "0x20..0x7F, error %lu: the address space is full",
               (unsigned)kSpan, (unsigned)kSpanLo, static_cast<unsigned long>(bof3::os::LastError()));
-    auto* const t = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(top | kSpanLo));
+    auto* const t = Wide(std::uint8_t*, top | kSpanLo);
     std::memset(t, 0xCC, kSpan);
     for (unsigned i = 0; i <= kRows; ++i) {
         const std::uint32_t va = i < kRows ? kBind[i].va : kDirectSoundThunk;
         const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
         const std::uint32_t from = top | va;
-        auto* e = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(from));
+        auto* e = Wide(std::uint8_t*, from);
         // All five bytes: rows are written in VA order, and a VA within four
         // bytes of the last row's would land in its rel32 - whose byte may
         // happen to read 0xCC. The table's nearest rows are 11 bytes apart
@@ -189,7 +189,7 @@ int Mode() {
     // ImageBaseAddress: mapped before any DLL initialises). bof3x.exe by its
     // timestamp, as DetectHost tells it (host.cpp); anything else is BOF3.exe
     // here, and DetectHost refuses a third module before the game starts.
-    const auto* base = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(ImageBase()));
+    const auto* base = Wide(const std::uint8_t*, ImageBase());
     std::uint32_t lfanew = 0, stamp = 0;
     std::memcpy(&lfanew, base + 0x3C, 4);
     std::memcpy(&stamp, base + lfanew + 8, 4);
@@ -309,7 +309,7 @@ std::uint32_t Bind_ImportThunk(unsigned index, const void* target) {
     if (!g_table) Fatal("bind: an import thunk asked for before the table of code places was built (Mode)");
     if (index >= kThunks) Fatal("bind: import thunk %u, past the thunk page's %u", index, kThunks);
     const std::uint32_t place = (g_table | kSpanHi) + index * kThunkStride;
-    auto* const e = reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(place));
+    auto* const e = Wide(std::uint8_t*, place);
     if (!os::MemProtect(e, kThunkStride, os::Prot::ReadWrite))
         Fatal("bind: MemProtect(thunk %u, read-write) failed, error %lu", index, (unsigned long)os::LastError());
     // FF 25 00000000: jmp [rip + 0], the 8-byte target right after it -
@@ -397,7 +397,7 @@ void Bind_Report() {
         std::uint32_t first_pages[8] = {};
         for (std::uint32_t va = kLo; va < kHi; va += 4) {
             std::uint32_t w;
-            std::memcpy(&w, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(Img(va))), 4);
+            std::memcpy(&w, Wide(const void*, Img(va)), 4);
             if (!Bind_VaOf(w)) continue;
             ++words;
             const unsigned page = (va - kLo) / kPage + 1;
@@ -445,7 +445,7 @@ void Bind_SelfTest() {
             if (Bind_VaOf(expect) != r.va || Bind_VaOf(expect + 1) != 0 || Bind_VaOf(expect + 4) != 0 ||
                 (expect & 0xFFFFFFu) != r.va)
                 Fatal("bind self-test: the place 0x%08X does not map back to 0x%08X alone", (unsigned)expect, (unsigned)r.va);
-            const auto* e = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(expect));
+            const auto* e = Wide(const std::uint8_t*, expect);
             std::int32_t rel = 0;
             std::memcpy(&rel, e + 1, 4);
             if (e[0] != 0xE9 || expect + 5 + static_cast<std::uint32_t>(rel) != Key(r.ours))
@@ -472,7 +472,7 @@ void Bind_SelfTest() {
         if (IsCodeWord(Img(0x5DA000)) || IsCodeWord(Img(kBind[0].va + 1)))
             Fatal("bind self-test: a data place or the trap reads as a code word");
         std::uint32_t slot = 0;
-        std::memcpy(&slot, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(Img(kDirectSoundSlot))), 4);
+        std::memcpy(&slot, Wide(const void*, Img(kDirectSoundSlot)), 4);
         if (Code(kDirectSoundThunk) != PlaceAt(kDirectSoundThunk) || CodeToCall(kDirectSoundThunk) != PlaceAt(kDirectSoundThunk) ||
             Bind_VaOf(PlaceAt(kDirectSoundThunk)) != kDirectSoundThunk || !IsCodeWord(PlaceAt(kDirectSoundThunk)) || slot == 0 ||
             Bind_VaOf(Key(reinterpret_cast<const void*>(&DirectSoundThunk))) != 0)

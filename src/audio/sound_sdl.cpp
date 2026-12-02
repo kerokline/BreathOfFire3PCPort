@@ -122,7 +122,7 @@ constexpr std::uint32_t kIidNotifyVa = 0x5C45B8;
 // --- Width helpers ----------------------------------------------------------
 
 template <class T>
-T* Widen(std::uint32_t place) { return reinterpret_cast<T*>(static_cast<std::uintptr_t>(place)); }
+T* Widen(std::uint32_t place) { return Wide(T*, place); }
 
 std::uint32_t U32At(const void* p, unsigned off) {
     std::uint32_t v;
@@ -1031,7 +1031,7 @@ void SelfTest() {
     for (int i = 0; i < 400; ++i) src[i] = static_cast<std::int16_t>(10 * i);
     {
         void* first = nullptr;
-        void* second = reinterpret_cast<void*>(1);
+        void* second = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(1));
         std::uint32_t n1 = 0, n2 = 7;
         SDL_CHECK(Method<MLock>(ramp, 0x2C)(ramp, 0, 800, &first, &n1, &second, &n2, 0) == kOk && first == Self(ramp)->data && n1 == 800 &&
                       second == nullptr && n2 == 0,
@@ -1255,7 +1255,7 @@ void SoundSdl_Start() {
     constexpr std::uint32_t kSlotVa = Imp_DirectSoundCreate_addr;
     unsigned char now[4], ours[4];
     std::memcpy(now, Widen<const void>(Img(kSlotVa)), 4);
-    const std::uint32_t create = Low32(&Create);
+    const std::uint32_t create = OwnCode(&Create);
     std::memcpy(ours, &create, 4);
     std::uint32_t before;
     std::memcpy(&before, now, 4);

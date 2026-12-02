@@ -214,14 +214,55 @@ def check_fixed_width():
             fail(f'fixed_width({text!r}) is {got!r}, want {want!r}')
 
 
-def slot_type(ct):
+# The code tables of the image: the 26 [[data]] rows whose words are code
+# words the game calls through (tools/width_census.py's `ptr_member`
+# `code_table` rows: `--list ptr_member:code_table`;
+# docs/based-image-code-words.md 3, shape 5). Each is spelled
+# `::bof3::CodeSlot32<T>` (src/common/code_word.h), not Slot32<T>: on the
+# 32-bit and narrow 64-bit builds CodeSlot32<T> is Slot32<T> itself (an
+# alias), so no type, no member's address and no object's code changes
+# there; on the based build it is the code word's 4-byte cell, whose read is
+# the lookup, not window + word (the wide-image round's stage B, unit WB2).
+CODE_TABLES = frozenset((
+    'EventScript_Conditions', 'GameMode_Handlers', 'InkInkActor_Kinds', 'InkInkActor_Phases',
+    'InkInkPuff_Kinds', 'InkInkPuff_Phases', 'InkPuff_Kinds', 'InkPuff_Phases', 'ItemUse_Handlers',
+    'Magic073_ActorPhases', 'Magic074_ActorPhases', 'Magic213Actor_Kinds', 'Magic213Actor_Phases',
+    'Magic213Mote_Kinds', 'Magic213Mote_Phases', 'MoveScript_CounterOps', 'PentagramBand_Phases',
+    'PentagramChild_Kinds', 'PentagramRing_Phases', 'PentagramSprite_Phases',
+    'PentagramStar_Phases', 'SuddenDeathBurst_Steps', 'SuddenDeathChild_Kinds',
+    'SuddenDeathMote_Kinds', 'SuddenDeathOrbit_Steps', 'Title_States',
+))
+# width_census.py's name rule for a code table (its SLOT_RULES), so that a
+# row the census classes `code_table` and this list misses stops the build.
+CODE_TABLE_NAME = re.compile(r'(_Kinds|_Phases|_Steps|_Handlers|_States|_CounterOps|_Conditions|_Types)$')
+
+
+def check_code_tables(entries):
+    """Every CODE_TABLES name is a typed entry with a `void *` ctype, and no
+    other pointer-typed entry has a code table's name."""
+    by_name = {e['name']: e for e in entries}
+    for n in sorted(CODE_TABLES):
+        e = by_name.get(n)
+        if e is None:
+            fail(f'{n}: a CODE_TABLES name with no typed [[data]] or [[block]] entry')
+        if fixed_width(e['ctype'].strip()) != 'void *':
+            fail(f'{n}: a code table\'s ctype is `void *`, not {e["ctype"]!r} (CODE_TABLES)')
+    for e in entries:
+        if e['name'] not in CODE_TABLES and e['ctype'].strip().endswith('*') and CODE_TABLE_NAME.search(e['name']):
+            fail(f'{e["name"]}: a pointer-typed entry with a code table\'s name (tools/width_census.py\'s '
+                 f'SLOT_RULES) that is not in CODE_TABLES: add it there, or rename it')
+
+
+def slot_type(ct, name=None):
     """The C++ type a ctype is spelled as: a pointer ctype `T *` as the 4-byte
-    slot `::bof3::Slot32<T>` (the module docstring); `long` / `unsigned long`
+    slot `::bof3::Slot32<T>` (the module docstring), or, for a code table
+    (CODE_TABLES above), `::bof3::CodeSlot32<T>`; `long` / `unsigned long`
     as the fixed-width type (fixed_width above; 0 differ on Win32, where the
     two are the same width); anything else itself."""
     c = fixed_width(ct.strip())
     if c.endswith('*'):
-        return f'::bof3::Slot32<{c[:-1].strip()}>'
+        slot = 'CodeSlot32' if name in CODE_TABLES else 'Slot32'
+        return f'::bof3::{slot}<{c[:-1].strip()}>'
     return c
 
 
@@ -283,7 +324,7 @@ def emit_game_data(w, start, end, members):
             w(f"    unsigned char pad_{cur:x}[{pc - cur:#x}];")
         packed = " __attribute__((packed, aligned(1)))" if pc % al else ""
         dim = f"[{n}]" if n is not None else ""
-        w(f"    using {name}_type = {slot_type(ct)};")
+        w(f"    using {name}_type = {slot_type(ct, name)};")
         w(f"    {name}_type {name}{dim}{packed};")
         cur = pc + size
     if end > cur:
@@ -437,7 +478,9 @@ def main():
     w('#include "common/image_base.h"')
     w('')
     w('// Slot32<T>: a pointer-typed row as the 4-byte slot it is on every width')
-    w('// (docs/x64-build-design.md 9).')
+    w('// (docs/x64-build-design.md 9). A code table\'s row is CodeSlot32<T>')
+    w('// (common/code_word.h, through image_base.h): Slot32<T> itself on every')
+    w('// build but the based one.')
     w('#include "common/slot32.h"')
     w('')
     w('namespace bof3::image {')
@@ -567,6 +610,7 @@ def main():
         if b['record_count'] != 1:
             e['count'] = b['record_count']
         typed_blocks.append(e)
+    check_code_tables(typed_blocks + [e for e in datas if 'ctype' in e])
     gd_start, gd_end, gd_members, gd_others = game_data_layout(
         meta, typed_blocks + [e for e in datas if 'ctype' in e and '_field' not in e])
     emit_game_data(w, gd_start, gd_end, gd_members)
@@ -577,7 +621,7 @@ def main():
         # typed entry its literal pc
         at = f'{e["name"]}_addr' if e['name'] in in_gd else f'{e["pc"]:#x}'
         at = f'::bof3::Img({at})'
-        ty = slot_type(ty)
+        ty = slot_type(ty, e['name'])
         if 'count' in e:
             return f'#define {e["name"]} (reinterpret_cast<{ty} *>({at}))'
         return f'#define {e["name"]} (*reinterpret_cast<{ty} *>({at}))'

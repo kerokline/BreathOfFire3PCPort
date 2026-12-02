@@ -96,7 +96,7 @@ void Dispatch(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: sub-state byte +2 is %u, past the %u entries of 0x%X - the original jumps through the dword "
                     "after (docs/effect_6c.md section 7)",
                     who, sub, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(ULEffect6c(At(table + 4 * sub))))();
+    CodeFn(Handler, ULEffect6c(At(table + 4 * sub)))();
 }
 
 #define E6C_TABLE(name) AddressOf(name), name##_count

@@ -49,13 +49,22 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
      the exe host's self-test exit 0. Not run: the moved base (D443, PR #308), the 64-bit build, the ten routes on
      Windows. Sites 16, 20, 21, 26 no route reaches. `analysis/yield_audit.tsv` carries Y1's sites (`--check` 0).
      **Next, for a new session (the owner, 2026-12-01: stage B and Y2a go to another session):**
-       1. **Stage B**, as staged in [`wide-image-stage-b.md`](wide-image-stage-b.md) (the owner answered its calls 2
-          to 5 as recommended: per chain for Y1; the compile-only based preset in W0-h; `--check-based` in CI at the
-          end of wave 3; the i686 `codegen_same.py` on the desktop, once per wave). Wave 0 first: W0-h, W0-t, W0-r on
-          the laptop (W0-p, the Windows probe, is done). Its finds to take: `snapshot.cpp:854`'s `entry >> 32`
-          (WB5b); `g_warp_message` (`field_7.cpp:439`) and `fishing_text.cpp`'s `g_lines` / `g_tabs` (`:130`, stored
-          through a local at `:243, 249`), statics of ours the census classed `image_local` (W0-r reads all 679 such
-          rows; WB3a moves what it finds).
+       1. **Stage B: waves 0 to 3 done, PR #312** ([`wide-image-stage-b.md`](wide-image-stage-b.md) section 3, the
+          "as run" subsections; 2026-12-01..02, the laptop, units in worktrees, two agents at a time). The helpers
+          (`Wide`, `CodeFn`, `CodeTarget`, `OwnCode`, `CodeSlot32`, `BOF3_VALUE_IN_POINTER`, `BOF3_IN_WINDOW`, the native
+          `PatchBytes`), the compile-only preset `linux-x86_64-based`, and every widening of WB1 and WB4 written
+          through them: **1,093 bare widenings to 34, 536 bare code-side to 0; the based compile 616 failing objects
+          to 0** (it compiles; it does not link). The narrow Linux ELF's ten routes identical to the base `9d290115` on
+          all 45,257 ticks; the desktop's D-gate for waves 0 to 2, 0 differ of 1,134. **Call 4 done:** `--check-based
+          --no-bare-code` in CI (`checks.yml`). Three census blind spots found and fixed on the way (a count that falls
+          is read too): `reloc_census` and `reloc_bare` did not know the doors, and the census's template helpers
+          took their side from the wrong place. **Owed, the desktop:** the ten routes on the Windows exe hosts, and
+          `codegen_same.py` for wave 3 and for `f490088c` alone (it adds a `uintptr_t` step; the doc's "other
+          spellings"). **Next, after PR #312 merges (the owner, 2026-12-02): wave 4** - WB3a on the laptop (the room
+          of ours, `BOF3_IN_WINDOW` on the ten statics, every `move` verdict and W0-r's finds, `LowAlloc` on the
+          arena, `OurImage`; also the leftovers: `task_census.cpp`'s `Native`, `wav_dump.cpp:568`, a message helper
+          for the four return-address sites), WB3b on the desktop (the DirectInput handles); then wave 5 (WB5a, WB5b
+          here, WB5c on the desktop); then stage C, the first based run.
        2. **Y2a is built (2026-12-01, the desktop, branch `quicksave/y2a-frame-record`;
           [`yield-site-record.md`](yield-site-record.md) 8)**: the frame record - the table (`kFrames`, no row yet),
           the marks (`FrameAt`, `FrameBody` around `FieldTaskLoop`'s handler call), `Task_YieldFrames`, the list at

@@ -71,7 +71,7 @@ void Dispatch(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_4b.md section 6)",
                     who, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * state))))();
+    CodeFn(Handler, UL(At(table + 4 * state)))();
 }
 
 // ObjTrio record m; past the three, ours aborts (the original writes what
@@ -486,6 +486,6 @@ void EffectKind9d_Inject() {
     {
         // DIV-0142's amendment (issue #191): armed after the fuzz, which compares Capcom's start.
         const std::uint8_t was[] = {0, 0, 0, 0}, is[] = {1, 0, 0, 0};
-        bof3::PatchBytes("SpriteCapture", Low32(&effect_4b::g_hologram_clear), was, is, 4);
+        bof3::PatchBytes("SpriteCapture", &effect_4b::g_hologram_clear, was, is, 4);
     }
 }

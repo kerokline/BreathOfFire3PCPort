@@ -268,8 +268,8 @@ extern "C" unsigned char __cdecl MoveScript_Flow(unsigned char* object, const un
         case 0x03: {   // 03 n: the area's handler n
             const unsigned char* const descriptor = Area_Descriptors[Game_AreaNumber];
             const auto handlers = static_cast<std::uint32_t>(Long(descriptor + 0x3C));   // a table of 32-bit code words
-            const auto* const table = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(handlers));
-            reinterpret_cast<AreaHandler>(static_cast<std::uintptr_t>(Long(table + 4u * p[1])))();
+            const auto* const table = Wide(const unsigned char*, handlers);
+            CodeFn(AreaHandler, Long(table + 4u * p[1]))();
             result = rv::Current<records::SpriteHead>()->direction;
             SetPos(object, Pos(object) + 2u);
             break;
@@ -730,7 +730,7 @@ extern "C" unsigned char __cdecl MoveScript_GroupD(unsigned char* object, const 
     case 0xDE: {   // DE n: the area's handler n, as flow op 03
         const unsigned char* const descriptor = Area_Descriptors[Game_AreaNumber];
         const auto handlers = static_cast<std::uint32_t>(Long(descriptor + 0x3C));   // a table of 32-bit code words
-        reinterpret_cast<AreaHandler>(static_cast<std::uintptr_t>(Long(At(handlers + 4u * p[1]))))();
+        CodeFn(AreaHandler, Long(At(handlers + 4u * p[1])))();
         const unsigned char result = rv::Current<records::SpriteHead>()->direction;
         SetPos(object, Pos(object) + 1u);
         return result;

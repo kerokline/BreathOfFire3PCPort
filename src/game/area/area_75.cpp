@@ -71,7 +71,7 @@ void RunState(const char* who, std::uint32_t table) {
         bof3::Fatal("%s: the running object's state %u is past its 2-entry table 0x%X (the original jumps through the "
                     "bytes after it)",
                     who, state, static_cast<unsigned>(table));
-    reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + state * 4)))))();
+    CodeFn(area_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + state * 4))))();
 }
 
 // The press scenes' opening of a move (the tail's states 5 and 0xA): the
@@ -535,8 +535,7 @@ extern "C" void __cdecl Area75_PhaseRun(void) {
         bof3::Fatal("Area75_PhaseRun: the phase byte %u is past Area75_Phases' %u entries (the original calls through "
                     "the bytes after it)",
                     phase, at::kArea75PhaseCount);
-    reinterpret_cast<area_harness::Handler>(
-        static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Area75_Phases_addr) + phase * 4)))))();
+    CodeFn(area_harness::Handler, static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Area75_Phases_addr) + phase * 4))))();
     AH_CALL(Area75_DrawCounters)();
 }
 

@@ -77,7 +77,7 @@ void Run(const char* who, U table, unsigned entries, unsigned state) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_1a.md section 6)",
                     who, state, entries, (unsigned)::bof3::VaOf(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(L(table + 4 * state)))();
+    CodeFn(Handler, L(table + 4 * state))();
 }
 
 // Sprite_Objects record `index` (the byte 0x939A1C): thirty of them.
@@ -336,7 +336,7 @@ Handler StepAt(U table, unsigned index, unsigned count, const char* who) {
     if (index >= count)
         bof3::Fatal("%s: index %u past the %u entries of 0x%X (the original jumps through what follows)", who, index,
                     count, (unsigned)::bof3::VaOf(table));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + 4 * index)))));
+    return CodeFn(Handler, static_cast<U>(Long(At(table + 4 * index))));
 }
 
 // A byte of one of the image's scripts or tables: past its end the original
@@ -513,7 +513,7 @@ void Dispatch(const char* who, U table, unsigned entries, unsigned index, const 
         bof3::Fatal("%s: %s is %u, past the %u handlers of 0x%X - the original jumps through the dword after "
                     "(docs/rest_4f.md section 7)",
                     who, byte, index, entries, (unsigned)::bof3::VaOf(table));
-    reinterpret_cast<HandlerRest4f>(static_cast<std::uintptr_t>(LRest4f(table + 4 * index)))();
+    CodeFn(HandlerRest4f, LRest4f(table + 4 * index))();
 }
 
 // EffectHud_Draw(0xC, y): y the word +0x10 under `upper` (the original pushes eax

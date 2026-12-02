@@ -128,7 +128,7 @@ void Step(const std::uint32_t* table, unsigned entries, unsigned phase, const ch
 
 // A .data table's dispatch, read in place and unchecked.
 void CallCell(std::uint32_t table, unsigned index) {
-    reinterpret_cast<magic_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * index)))))();
+    CodeFn(magic_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * index))))();
 }
 
 // A task's pool walk: every record with bit 0 of +0 becomes the current task,

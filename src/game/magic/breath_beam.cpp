@@ -99,7 +99,7 @@ unsigned char* TaskSlot(unsigned slot) { return Mem(::bof3::Img(BattleTask_Slots
 
 void CallCell(const char* who, std::uint32_t table, unsigned index, unsigned entries) {
     if (index >= entries) PastTable(who, index, entries);
-    reinterpret_cast<magic_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * index)))))();
+    CodeFn(magic_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * index))))();
 }
 
 // The offset from the targets' centre toward the caster's side, as MAGIC122

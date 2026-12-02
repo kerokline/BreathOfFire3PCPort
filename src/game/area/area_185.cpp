@@ -35,7 +35,7 @@ using U = std::uint32_t;
 
 unsigned char& B(U address) { return *Mem(address); }
 
-unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
+unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 
 // The high word of a 16.16 position, as the step hook reads it (a word at +2).
 std::uint16_t High(std::int32_t v) { return static_cast<std::uint16_t>(static_cast<U>(v) >> 16); }

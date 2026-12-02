@@ -16,7 +16,7 @@ constexpr std::uint32_t kTextRecord = 0x20;
 
 namespace {
 const std::uint8_t* AtTextImmediate(std::uint32_t address) {
-    return reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(address));
+    return Wide(const std::uint8_t*, address);
 }
 
 // --- BOF3X_SHADOW=text_immediate ------------------------------------------------

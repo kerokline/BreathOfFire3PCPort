@@ -30,7 +30,7 @@ namespace {
 
 // using event_script::g;   (B6: every use written event_script::g, so the moves copy no using-declaration)
 
-unsigned char* AtEventScript(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* AtEventScript(std::uint32_t a) { return Wide(unsigned char*, a); }
 std::uint32_t Dword(const unsigned char* p) {
     std::uint32_t v;
     std::memcpy(&v, p, sizeof v);
@@ -140,7 +140,7 @@ namespace event_script { std::uint8_t g_reach_word = 0; }
 // compare with Capcom's unarmed code).
 void MountainPasses_Arm() {
     const std::uint8_t was = 0, is = 1;
-    bof3::PatchBytes("MountainPasses", Low32(&g_mountain_passes), &was, &is, 1);
+    bof3::PatchBytes("MountainPasses", &g_mountain_passes, &was, &is, 1);
     bof3::Log("DIV-0191    Mt. Zublo (chapter 9 on) and Mt. Levett (once crossed) passable on the world map: %s",
               g_mountain_passes ? "on" : "OFF (BOF3X_ORIGINAL=MountainPasses)");
 }
@@ -164,7 +164,7 @@ void EventScript_Inject() {
     {
         // DIV-0164: after the self-test, which compared Capcom's byte store.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("SpriteReachWord", Low32(&event_script::g_reach_word), &was, &is, 1);
+        bof3::PatchBytes("SpriteReachWord", &event_script::g_reach_word, &was, &is, 1);
         bof3::Log("DIV-0164    op Bx stores the extra object's reach byte as a whole dword +0x70 (on unless the line above says OFF)");
     }
 }

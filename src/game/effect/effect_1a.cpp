@@ -75,7 +75,7 @@ void Run(const char* who, U table, unsigned entries, unsigned state) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_1a.md section 6)",
                     who, state, entries, (unsigned)::bof3::VaOf(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(L(table + 4 * state)))();
+    CodeFn(Handler, L(table + 4 * state))();
 }
 
 U MessageLine(U pen, U text, U width, U x) {
@@ -239,9 +239,9 @@ bool FishingEmpty_LowGlyphNone() { return g_low_glyph_none != 0; }
 
 void FishingEmpty_Arm() {
     static const std::uint8_t was = 0, is = 1;
-    bof3::PatchBytes("FishingEmptyLine", Low32(&effect_1a::g_empty_line_none),
+    bof3::PatchBytes("FishingEmptyLine", &effect_1a::g_empty_line_none,
                      &was, &is, 1);
-    bof3::PatchBytes("FishingLowGlyph", Low32(&g_low_glyph_none),
+    bof3::PatchBytes("FishingLowGlyph", &g_low_glyph_none,
                      &was, &is, 1);
     bof3::Log("DIV-0144    the fishing banner draws no glyph for an empty line (%s) nor for a one-byte code below "
               "0x26 (%s)", effect_1a::g_empty_line_none ? "on" : "OFF", g_low_glyph_none ? "on" : "OFF");

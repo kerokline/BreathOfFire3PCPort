@@ -240,7 +240,7 @@ unsigned char* MemberBattleWinStates(unsigned m) { return battle_win_states::At(
 
 using Handler = void (__cdecl*)();
 
-void Run(std::uint32_t handler) { reinterpret_cast<Handler>(static_cast<std::uintptr_t>(::bof3::CodePlace(handler)))(); }
+void Run(std::uint32_t handler) { CodeFn(Handler, ::bof3::CodePlace(handler))(); }
 
 // A state or kind byte past its stack table: the original calls through the
 // words above the table on its own stack - its return address first - which
@@ -306,13 +306,13 @@ constexpr auto& AtMenuDrawHelpers = move_script::At;
 constexpr auto& LongMenuDrawHelpers = move_script::Long;
 
 unsigned char* RecMenuDrawHelpers() {
-    return AtMenuDrawHelpers(*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr))));
+    return AtMenuDrawHelpers(*Wide(volatile std::uint32_t*, ::bof3::Img(BattleWinStates_Current_addr)));
 }
 
 // `call / jmp [table + index * 4]`: the .data dword read at the call, the
 // index unbounded as in the original (a byte, zero-extended).
 void Dispatch(menu_draw_helpers::U table, unsigned index) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4)))))();
+    CodeFn(Handler, static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4))))();
 }
 
 }  // namespace
@@ -335,15 +335,15 @@ using Step = void (__cdecl*)();
 
 // Entry `index` of a code-pointer table in .data, read afresh and unchecked.
 Step Entry(std::uint32_t table, unsigned index) {
-    return reinterpret_cast<Step>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(menu_lists::Long(menu_lists::At(table + index * 4)))));
+    return CodeFn(Step, static_cast<std::uint32_t>(menu_lists::Long(menu_lists::At(table + index * 4))));
 }
 
 // The record the window layer is running, re-read from 0x905B84 wherever the
 // original re-reads it. Volatile so that ours cannot cache it either: the
 // fuzz's stand-ins repoint it between calls.
 unsigned char* RecMenuLists() {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(
-        *reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))));
+    return Wide(unsigned char*,
+        *Wide(volatile std::uint32_t*, ::bof3::Img(BattleWinStates_Current_addr)));
 }
 
 short SMenuLists(const unsigned char* p) { return static_cast<short>(menu_lists::Word(p)); }
@@ -384,7 +384,7 @@ std::int32_t Sx(const unsigned char* p) { return static_cast<std::int32_t>(SRest
 // original re-reads it. Volatile so that ours cannot cache it either: the
 // fuzz's stand-ins repoint it between calls.
 unsigned char* RecRest2g() {
-    return move_script::At(*reinterpret_cast<volatile U*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr))));
+    return move_script::At(*Wide(volatile U*, ::bof3::Img(BattleWinStates_Current_addr)));
 }
 
 // `call [table + 4 * record +3]` over a .data table of `entries` handlers, read
@@ -397,7 +397,7 @@ void State(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: the window record's +3 is %u, past the %u states of 0x%X - the original calls through the dword "
                     "after (docs/rest_2g.md section 7)",
                     who, s, entries, (unsigned)::bof3::VaOf(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(move_script::Long(move_script::At(table + 4 * s)))))();
+    CodeFn(Handler, static_cast<U>(move_script::Long(move_script::At(table + 4 * s))))();
 }
 
 // `call [esp + 4 * byte]` over a stack table of `n` immediates: a Fatal past
@@ -464,7 +464,7 @@ int S8Rest2h(unsigned v) { return static_cast<signed char>(static_cast<unsigned 
 
 // The current window record, re-read at every use (the originals reload
 // 0x905B84 after each call).
-unsigned char* RecRest2h() { return AtRest2h(*reinterpret_cast<volatile U*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))); }
+unsigned char* RecRest2h() { return AtRest2h(*Wide(volatile U*, ::bof3::Img(BattleWinStates_Current_addr))); }
 
 int XRest2h(const unsigned char* w) { return rv::As<records::WindowRecord>(w)->x; }
 
@@ -482,7 +482,7 @@ void StepRest2h(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: the window's step +3 is %u, past the %u entries of 0x%X - the original jumps through the "
                     "dword after (docs/rest_2h.md section 7)",
                     who, index, entries, (unsigned)::bof3::VaOf(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(LRest2h(table + 4 * index)))();
+    CodeFn(Handler, LRest2h(table + 4 * index))();
 }
 
 // CharacterRecords' record n (0xA4 each), unchecked; a member id's record
@@ -517,14 +517,19 @@ using move_script::Word;
 
 namespace {
 
-template <typename T> T As(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+// Called with a function type (a code word: CodeFn) and with a data pointer
+// (a place: Wide); both expand to the same cast on the 32-bit build.
+template <typename T> T As(std::uint32_t address) {
+    if constexpr (std::is_function_v<std::remove_pointer_t<T>>) return CodeFn(T, address);
+    else return Wide(T, address);
+}
 
 // The record the window layer is running, re-read from 0x905B84 wherever the
 // original re-reads it (after every call out). Volatile so that ours cannot
 // cache it either: the fuzz's stand-ins repoint it between calls.
 unsigned char* Rec() {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(
-        *reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))));
+    return Wide(unsigned char*,
+        *Wide(volatile std::uint32_t*, ::bof3::Img(BattleWinStates_Current_addr)));
 }
 
 short S(const unsigned char* at) { return static_cast<short>(Word(at)); }
@@ -989,7 +994,7 @@ extern "C" __attribute__((disable_tail_calls, noinline)) unsigned __cdecl Window
     // `step` as 0x00402FD8'0093BA04 and faulted (quick_combat, area 0x1D).
     using Handler = unsigned (__cdecl*)(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t,
                                         std::uintptr_t, std::uintptr_t, std::uintptr_t);
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(::bof3::CodePlace(handler)))(a0, a1, a2, a3, a4, a5, a6, a7);
+    return CodeFn(Handler, ::bof3::CodePlace(handler))(a0, a1, a2, a3, a4, a5, a6, a7);
 }
 
 // original 0x597A80, gauge state 0 (settled). When the max HP changed since
@@ -2808,7 +2813,7 @@ void MenuListFromBattleE7_Inject() {
     {
         // DIV-0161: after the self-test, which compared Capcom's unsigned reading.
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("BattleDrawSigned", Low32(&battle_e7::g_cursor_box_signed),
+        bof3::PatchBytes("BattleDrawSigned", &battle_e7::g_cursor_box_signed,
                          &was, &is, 1);
         bof3::Log("DIV-0161    the gene list's cursor box takes its corners signed, as the PlayStation (on unless the line above says OFF)");
     }
@@ -2822,7 +2827,7 @@ void MenuListFromMenuLists_Inject() {
         if (Lang_Latin()) {
             static const std::uint8_t was = 0, is = 1;
             bof3::PatchBytes("MenuTitleCentre",
-                             Low32(&g_title_centre),
+                             &g_title_centre,
                              &was, &is, 1);
             bof3::Log("DIV-0058    menu screen title centred on its width: %s", g_title_centre ? "on" : "off");
         }
@@ -2836,7 +2841,7 @@ void MenuListFromBattleWinStates_Inject() {
         if (Lang_Latin()) {
             static const std::uint8_t was = 0, is = 1;
             bof3::PatchBytes("BattleBannerCentre",
-                             Low32(&g_banner_centre),
+                             &g_banner_centre,
                              &was, &is, 1);
             bof3::Log("DIV-0061    action banners centred on their width: %s", g_banner_centre ? "on" : "off");
         }
@@ -2850,7 +2855,7 @@ void MenuListFromBattleResult_Inject() {
         if (Lang_Latin()) {
             static const std::uint8_t was = 0, is = 1;
             bof3::PatchBytes("BattleResultExpLayout",
-                             Low32(&g_exp_layout_us),
+                             &g_exp_layout_us,
                              &was, &is, 1);
             bof3::Log("DIV-0060    EXP line in the US layout: %s", g_exp_layout_us ? "on" : "off");
         }

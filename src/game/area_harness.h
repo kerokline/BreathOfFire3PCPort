@@ -95,21 +95,32 @@ constexpr std::uint32_t kEnemyStride = 0x128;
 extern bool g_active;
 const void* StandIn(std::uint32_t key);
 
+// The key is the callee's 32-bit address, and the fuzz runs only in the hosted
+// 32-bit build (it calls copies of Capcom's 32-bit code): in a 64-bit process
+// g_active is never set. The based build cannot narrow a function of ours
+// (common/image_base.h, item 12a), so there the stand-in path is a Fatal and
+// the key is never made (docs/based-image-code-words.md 6.1, "the harnesses'
+// stand-in keys"; docs/wide-image-stage-b.md, the harness keys unit).
 template <typename F> inline F Call(F callee) {
     if (!g_active) return callee;
+#if defined(BOF3X_BASED)
+    ::bof3::Fatal("area_harness: a fuzz stand-in asked for in the based build, where the shadow fuzz never runs "
+                  "(it is the hosted 32-bit build's)");
+#else
     return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
+#endif
 }
 
 // A named callee, Capcom's or ours alike: AH_CALL(Flags_Test)(bits, 0x13).
 #define AH_CALL(name) ::area_harness::Call(name)
 // An unnamed one, by its address: AH_AT(void (__cdecl*)(unsigned, unsigned, unsigned), 0x579F00)(x, z, 0).
-#define AH_AT(type, address) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+#define AH_AT(type, address) ::area_harness::Call(CodeFn(type, ::bof3::CodeToCall(address)))
 // One known only at run time - a cell of our own table of VAs, a helper's
 // parameter, or a word the game holds - through ::bof3::CodePlaceToCall,
 // which tells a VA from a word that already is a place
 // (src/common/image_base.h). In bof3x.exe a VA with no function of ours
 // behind it is a Fatal naming it, at the call (AH_AT's CodeToCall too).
-#define AH_WORD(type, word) ::area_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+#define AH_WORD(type, word) ::area_harness::Call(CodeFn(type, ::bof3::CodePlaceToCall(word)))
 
 // A phase an area function dispatches to through a table (a stack table's
 // immediate, a .data entry): called by the address the table holds, which in

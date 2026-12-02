@@ -64,7 +64,7 @@ void DispatchEffect6d(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: sub-state byte +2 is %u, past the %u entries of 0x%X - the original jumps through the dword "
                     "after (docs/effect_6d.md section 7)",
                     who, sub, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(table + 4 * sub)))();
+    CodeFn(Handler, UL(table + 4 * sub))();
 }
 
 // The variant the spawn's x cell (+0x36, movsx) names, checked against the

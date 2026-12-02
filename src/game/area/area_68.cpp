@@ -59,7 +59,7 @@ void RunState(const char* who, std::uint32_t table) {
         bof3::Fatal("%s: the running object's state %u is past its 2-entry table 0x%X (the original jumps through the "
                     "bytes after it)",
                     who, state, static_cast<unsigned>(table));
-    reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + state * 4)))))();
+    CodeFn(area_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + state * 4))))();
 }
 
 // Area 68's handlers 0, 1, 4, 5, 7, 8 (0x40CFD0 ...): Effect_Spawn(kind, 0,

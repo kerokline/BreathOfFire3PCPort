@@ -37,7 +37,7 @@ inline std::int32_t Long(const unsigned char* at) {
     return v;
 }
 inline void SetLong(unsigned char* at, std::int32_t v) { std::memcpy(at, &v, sizeof v); }
-inline unsigned char* At(std::uint32_t address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+inline unsigned char* At(std::uint32_t address) { return Wide(unsigned char*, address); }
 
 // The PSX scratchpad's first words (0x1F800000), where the PC keeps them; the
 // A ops' counters sit in the 8 bytes below.

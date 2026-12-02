@@ -55,7 +55,7 @@ T Get(const void* p) {
     return v;
 }
 std::uint32_t Address(const void* p) { return Low32(p); }
-unsigned char* Pointer(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* Pointer(std::uint32_t a) { return Wide(unsigned char*, a); }
 
 int EnvInt(const char* name, int fallback, int lo, int hi) {
     char text[16];
@@ -545,7 +545,7 @@ constexpr unsigned kTableFaerieScript = 1;
 // `height` gets that cell's.
 bool TableFaerie(const unsigned char* sprite, int feet, int cell_x, int cell_z, Height* height) {
     if (Game_AreaNumber != kTableArea) return false;
-    const unsigned char* const objects = reinterpret_cast<const unsigned char*>(::bof3::Img(Sprite_Objects_addr));
+    const unsigned char* const objects = Wide(const unsigned char*, ::bof3::Img(Sprite_Objects_addr));
     if (sprite < objects || sprite >= objects + 30u * 0xA4u || (sprite - objects) % 0xA4u != 0) return false;
     if (sprite[0x83] != kTableFaerieScript) return false;
     if (cell_x <= 0 || cell_z <= 0 || cell_x >= AreaMap_Header[0] || cell_z >= AreaMap_Header[1]) return false;
@@ -591,7 +591,7 @@ constexpr int kSwipeCellX = 79, kSwipeCellZ = 29;
 
 bool ReiAtTable(const unsigned char* sprite, int cell_x, int cell_z) {
     if (Game_AreaNumber != kSwipeArea || cell_x != kSwipeCellX || cell_z != kSwipeCellZ) return false;
-    const unsigned char* const objects = reinterpret_cast<const unsigned char*>(::bof3::Img(Sprite_Objects_addr));
+    const unsigned char* const objects = Wide(const unsigned char*, ::bof3::Img(Sprite_Objects_addr));
     if (sprite < objects || sprite >= objects + 30u * 0xA4u || (sprite - objects) % 0xA4u != 0) return false;
     return sprite[0x83] == kSwipeScript && !(sprite[0x24] & 0x40);
 }
@@ -612,7 +612,7 @@ const unsigned char* g_plate;   // the plate drawn two layers later this pass, o
 
 bool PlateOnTable(const unsigned char* sprite, int feet, int cell_x, int cell_z) {
     if (Game_AreaNumber != kSwipeArea || cell_z != kSwipeCellZ || cell_x != kSwipeCellX + 1) return false;
-    const unsigned char* const objects = reinterpret_cast<const unsigned char*>(::bof3::Img(Sprite_Objects_addr));
+    const unsigned char* const objects = Wide(const unsigned char*, ::bof3::Img(Sprite_Objects_addr));
     if (sprite < objects || sprite >= objects + 30u * 0xA4u || (sprite - objects) % 0xA4u != 0) return false;
     return sprite[0x83] == kPlateScript && feet == kPlateFeet && !(sprite[0x24] & 0x40);
 }
@@ -757,7 +757,7 @@ unsigned LayerFor(unsigned index, unsigned layer) {
     // paint and ground (the hut stands behind, up-left). The owner's eye,
     // 2026-10-30 night: "render on top of the road".
     if (g_mountain_passes && Game_AreaNumber == 87 && (cell_z == 0x1C || cell_z == 0x1B) && cell_x == 0x38) {
-        const unsigned char* const trio = reinterpret_cast<const unsigned char*>(::bof3::Img(ObjTrio_addr));
+        const unsigned char* const trio = Wide(const unsigned char*, ::bof3::Img(ObjTrio_addr));
         if (sprite >= trio && sprite < trio + 3u * 0x14Cu) {
             drawn_in = layer + static_cast<unsigned>(g_ahead);
             if (drawn_in > 0x36) drawn_in = 0x36;

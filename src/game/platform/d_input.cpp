@@ -443,7 +443,7 @@ void DInput_Inject() {
         // BOF3X_OFF=KeyboardSdl keeps DirectInput's keyboard, on Windows, as
         // the proof tool: it compares the two fills while SDL's window is up.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("KeyboardSdl", Low32(&g_keyboard_sdl), &was, &is, 1);
+        bof3::PatchBytes("KeyboardSdl", &g_keyboard_sdl, &was, &is, 1);
 #ifndef _WIN32
         if (!g_keyboard_sdl)
             bof3::Fatal("BOF3X_OFF=KeyboardSdl: DirectInput's keyboard is Windows only; unset the switch (docs/linux-round.md, R5)");

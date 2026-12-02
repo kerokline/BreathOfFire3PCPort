@@ -50,7 +50,7 @@ U DispatchBossSa(const char* who, U table, unsigned entries, unsigned at) {
         bof3::Fatal("%s: state byte +%u is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/boss_sa.md section 6)",
                     who, at, state, entries, (unsigned)table);
-    return reinterpret_cast<AnswerHandler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + 4 * state)))))();
+    return CodeFn(AnswerHandler, static_cast<U>(Long(At(table + 4 * state))))();
 }
 
 // An enemy's +0xF4 hook: jmp [table + 4 * (word & 0xFF)] - the handler gets
@@ -61,7 +61,7 @@ U HookDispatch(const char* who, U table, unsigned entries, unsigned word) {
         bof3::Fatal("%s: hook word %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/boss_sa.md section 6)",
                     who, i, entries, (unsigned)table);
-    return reinterpret_cast<Hook>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + 4 * i)))))(word);
+    return CodeFn(Hook, static_cast<U>(Long(At(table + 4 * i))))(word);
 }
 
 // A kind's state 0 (0x437A30's shape, five kinds): 0x939AD8's +0xFC (the

@@ -32,7 +32,7 @@ template <class T> T Get(const unsigned char* object, unsigned at) {
     if constexpr (std::is_pointer_v<T>) {
         std::uint32_t w;
         std::memcpy(&w, object + at, sizeof w);
-        return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+        return Wide(T, w);
     } else {
         T v;
         std::memcpy(&v, object + at, sizeof v);

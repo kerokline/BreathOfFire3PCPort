@@ -75,7 +75,7 @@ void CommitChoice() {
     const unsigned id = ItemUse_ChoiceId;
     if (id < 0x80) {
         const unsigned char* const desc = Area_Descriptors[field_idle::TextArea(Game_AreaNumber)];
-        const auto table = reinterpret_cast<const ::bof3::CodeSlot<Choice>*>(static_cast<std::uintptr_t>(move_script::Long(desc + 0x34)));   // 32-bit code words
+        const auto table = Wide(const ::bof3::CodeSlot<Choice>*, move_script::Long(desc + 0x34));   // 32-bit code words
         table[id]();
     } else {
         item_use::g.system_choice();
@@ -164,7 +164,7 @@ unsigned g_instant_page = 0;
 namespace menu_windows {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 }  // namespace
 
@@ -237,13 +237,13 @@ const Callees kOriginals = {
     {MsgBox_State2Press, MsgBox_State2Closed},
     {MsgBox_State3Arrow, MsgBox_State3Step},
     {MsgBox_State3Arrow, MsgBox_ChoiceOpen, MsgBox_ChoiceWaitOpen, MsgBox_ChoiceInput, MsgBox_ChoiceWaitShut,
-     reinterpret_cast<void (__cdecl*)()>(static_cast<std::uintptr_t>(::bof3::Code(kChoiceCommit))), MsgBox_ChoiceReopen,
+     CodeFn(void (__cdecl*)(), ::bof3::Code(kChoiceCommit)), MsgBox_ChoiceReopen,
      MsgBox_ChoiceDone},
     {MsgBox_MenuOpen, MsgBox_MenuWaitOpen, MsgBox_MenuInput,
-     reinterpret_cast<void (__cdecl*)()>(static_cast<std::uintptr_t>(::bof3::Code(kMenuCommit))), MsgBox_MenuDone,
+     CodeFn(void (__cdecl*)(), ::bof3::Code(kMenuCommit)), MsgBox_MenuDone,
      MsgBox_State3Step},
     {MsgBox_State7Delay, MsgBox_State2Closed},
-    {reinterpret_cast<void (__cdecl*)()>(static_cast<std::uintptr_t>(::bof3::Code(kRetOnly))), MsgBox_EffectShake,
+    {CodeFn(void (__cdecl*)(), ::bof3::Code(kRetOnly)), MsgBox_EffectShake,
      MsgBox_EffectGrow, MsgBox_EffectGrow, MsgBox_EffectWander, MsgBox_EffectRise},
     {MsgBox_ShakeOut, MsgBox_ShakeBack},
     {MsgBox_GrowStart, MsgBox_GrowStep},
@@ -257,8 +257,8 @@ const Callees kOriginals = {
     Sound_PlayEffect,
     MsgBox_DrawChar,   // DIV-0006; Text_DrawAt when no advance table is loaded
     MsgBox_EffectDraw,
-    reinterpret_cast<void (__cdecl*)(int, int)>(static_cast<std::uintptr_t>(::bof3::Code(kPageArrow))),
-    reinterpret_cast<unsigned (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(kAutoRepeat))),
+    CodeFn(void (__cdecl*)(int, int), ::bof3::Code(kPageArrow)),
+    CodeFn(unsigned (__cdecl*)(unsigned), ::bof3::Code(kAutoRepeat)),
     Text_DrawString,
     Gpu_SetCode6C,
     Gpu_SetSemiTrans,
@@ -1432,7 +1432,7 @@ extern "C" __attribute__((noinline, disable_tail_calls)) void __cdecl MsgBox_Sys
     if (id == 0x90) {
         const std::uint32_t resume = Address(__builtin_return_address(0));
         if (resume == mode_states::g.tails[0] || resume == mode_states::g.tails[1]) {
-            reinterpret_cast<mode_states::Handler>(static_cast<std::uintptr_t>(resume))();
+            CodeFn(mode_states::Handler, resume)();
             return;
         }
         bof3::Fatal("MsgBox_SystemChoice: choice id 0x90 calls its caller's resume point 0x%X, not a commit's tail",

@@ -39,7 +39,7 @@ namespace {
 
 constexpr ::bof3::image::Va kKeyboardFormat{0x5C4948};   // the format's place, named on every system   // DInput_KeyboardFormat, Capcom's c_dfDIKeyboard
 
-unsigned char* At(std::uint32_t va) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(va)); }
+unsigned char* At(std::uint32_t va) { return Wide(unsigned char*, va); }
 
 // `n` bytes of BOF3.exe at `va`: the mapped image hosted, the file in the exe host.
 void Theirs(std::uint32_t va, void* to, std::uint32_t n) {

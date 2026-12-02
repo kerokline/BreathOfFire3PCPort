@@ -133,13 +133,13 @@ uint32_t CodeAt(uint32_t table, int index, const char* who) {
     return entry;
 }
 VoidFn Handler(uint32_t table, int index, const char* who) {
-    return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
+    return CodeFn(VoidFn, CodeAt(table, index, who));
 }
 // An object hook's handler, called (object, the flag row) as 0x56D6D0's slot 1
 // calls through a chapter's object table.
 void CallObject(uint32_t table, unsigned char* object, const char* who) {
     unsigned char* const row = AtScenaSc15(Chapter_FlagRow);
-    reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
+    CodeFn(ObjectFn, CodeAt(table, object[0x86], who))(object, row);
 }
 
 void SetAt(uint32_t row, unsigned n) { SH_CALL(Flags_Set)(AtScenaSc15(row), n); }
@@ -250,7 +250,7 @@ void ScenaSc15_Inject() {
     if (bof3::WantsShadow("scena_sc15")) scena_sc15::SelfTest();
     {   // DIV-0207: armed after the self-test, which compared Capcom's disc.
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("FinNight", Low32(&scena_sc15::g_fin_night), &was, &is, 1);
+        bof3::PatchBytes("FinNight", &scena_sc15::g_fin_night, &was, &is, 1);
         bof3::Log("DIV-0207    the ending's disc held at %u, the night kept under the Fin panel: %s", kFinRadius,
                   scena_sc15::g_fin_night ? "on" : "OFF (BOF3X_ORIGINAL=FinNight)");
     }

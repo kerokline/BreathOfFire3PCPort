@@ -42,8 +42,8 @@ To Cast(From f) { return reinterpret_cast<To>(reinterpret_cast<void*>(f)); }
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-const char* Str(U address) { return reinterpret_cast<const char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
+const char* Str(U address) { return Wide(const char*, address); }
 
 }  // namespace
 }  // namespace shell
@@ -156,7 +156,7 @@ void Shell_Inject() {
     // DIVERGENCE DIV-0078: after the self-test, which compares Capcom's frame.
     {
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("CfgOwnKeyTable", Low32(&g_cfg_own_table),
+        bof3::PatchBytes("CfgOwnKeyTable", &g_cfg_own_table,
                          &was, &is, 1);
         bof3::Log("DIV-0078    BOF3.CFG's key lines scan into a 32-entry table of our own; lines past it are ignored");
     }

@@ -28,11 +28,11 @@ using scena_sc5::PlaceFn;
 
 using scena_sc5::VoidFn;
 
-unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char& B(std::uint32_t a) { return *Wide(unsigned char*, a); }
 
-std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
+std::uint16_t& W(std::uint32_t a) { return *Wide(std::uint16_t*, a); }
 
-std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
+std::uint32_t& D(std::uint32_t a) { return *Wide(std::uint32_t*, a); }
 
 unsigned Area() { return Game_AreaNumber; }
 
@@ -76,7 +76,7 @@ void ClearCounters123() {
 // originals load the dword before each push.
 unsigned char* Bits() { return reinterpret_cast<unsigned char*>(Chapter_FlagRow); }
 
-unsigned char* Story() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(Cond_Flags_addr) + 0xa0)); }
+unsigned char* Story() { return Wide(unsigned char*, ::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
 bool Flag(unsigned i) { return SH_CALL(Flags_Test)(Bits(), i) != 0; }   // test al, al
 
@@ -583,7 +583,7 @@ const Pair kPairs6[6] = {{0, 1, 0xB}, {0, 6, 0xC}, {1, 0, 0xD}, {1, 6, 0xE}, {6,
 // (group SC13's), 1 Scena05_EnterArea, 2 Scena05_Run.
 SC5_EXPORT void __cdecl Scena05_Frame(void) {
     const int state = static_cast<signed char>(MoveScript_PartyRecords[0x62]);
-    reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena05_States_addr), state, scena_sc5::at::kStateCount, "Scena05_Frame")))();
+    CodeFn(VoidFn, Entry(::bof3::Img(Scena05_States_addr), state, scena_sc5::at::kStateCount, "Scena05_Frame"))();
 }
 
 // original 0x5463A0: state 1, the chapter's entry to an area (above); every
@@ -598,7 +598,7 @@ SC5_EXPORT void __cdecl Scena05_EnterArea(void) {
 // 16..22 the runs below.
 SC5_EXPORT void __cdecl Scena05_Run(void) {
     const int run = MoveScript_Var7;
-    reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena05_Runs_addr), run, scena_sc5::at::kRunCount, "Scena05_Run")))();
+    CodeFn(VoidFn, Entry(::bof3::Img(Scena05_Runs_addr), run, scena_sc5::at::kRunCount, "Scena05_Run"))();
 }
 
 // original 0x546AC0: run 1 - 0 message 5; 1 when the message closed, counter
@@ -1756,8 +1756,8 @@ SC5_EXPORT void __cdecl Scena05_SpawnMember(unsigned char kind) {
 SC5_EXPORT void __cdecl Scena05_ObjectTrigger(unsigned char* object) {
     const std::uint32_t bits = Chapter_FlagRow;
     const unsigned index = object[0x86];
-    reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
-        Entry(::bof3::Img(Scena05_Objects_addr), static_cast<int>(index), scena_sc5::at::kObjectCount, "Scena05_ObjectTrigger")))(object, bits);
+    CodeFn(ObjectEntry,
+        Entry(::bof3::Img(Scena05_Objects_addr), static_cast<int>(index), scena_sc5::at::kObjectCount, "Scena05_ObjectTrigger"))(object, bits);
 }
 
 // original 0x54A2C0: entry 1 - with flag 2 clear, Flags_Set(2) and run 0x15.
@@ -1842,11 +1842,11 @@ SC5_EXPORT unsigned char __cdecl Scena05_StepHook(int x, int z) {
 // match, or 0xFF; negative (as a signed byte) answers 0xFF; else a tail jump
 // through Scena05_CellHooks with (a, b), whose al is the answer.
 SC5_EXPORT unsigned char __cdecl Scena05_CellHook(unsigned a, unsigned b) {
-    const unsigned char found = SH_AT(CellFindFn, scena_sc5::at::kCellFind.v)(reinterpret_cast<const void*>(::bof3::Img(Scena05_CellRecords_addr)), 2, a, b);
+    const unsigned char found = SH_AT(CellFindFn, scena_sc5::at::kCellFind.v)(Wide(const void*, ::bof3::Img(Scena05_CellRecords_addr)), 2, a, b);
     const int index = static_cast<signed char>(found);
     if (index < 0) return 0xFF;
-    return reinterpret_cast<CellEntry>(static_cast<std::uintptr_t>(
-        Entry(::bof3::Img(Scena05_CellHooks_addr), index, scena_sc5::at::kCellHookCount, "Scena05_CellHook")))(a, b);
+    return CodeFn(CellEntry,
+        Entry(::bof3::Img(Scena05_CellHooks_addr), index, scena_sc5::at::kCellHookCount, "Scena05_CellHook"))(a, b);
 }
 
 // original 0x54A830: entry 0 - story flag 0x26, step 1.

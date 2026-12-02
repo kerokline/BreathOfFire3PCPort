@@ -9172,10 +9172,10 @@ src/game/core/save_menu_fuzz.cpp	StubReadFile	global	PutWord	Save_Staging_addr +
 src/game/core/save_menu_fuzz.cpp	StubDrawRows	global	PutByte	at::kCounter	0	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
 src/game/core/save_menu_fuzz.cpp	StubDrawRows	global	PutByte	SaveMenu_Cursor_addr	0	0x6bdf85	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (SaveMenu_Cursor_addr - -)	c4-tc
 src/game/core/save_menu_fuzz.cpp	StubDrawRows	global	PutByte	at::kRowBright	0	0x6bdf90	-	no-entry	at::kRowBright 0x6bdf90 -	b0
-src/game/core/save_menu_fuzz.cpp	Wide	global	PutLong	Gfx_PacketNext_addr	0	0x7e0670	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Gfx_PacketNext_addr - -)	c4-tc
-src/game/core/save_menu_fuzz.cpp	Wide	global	PutWord	Transition_Busy_addr	0	0x66c810	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Transition_Busy_addr - -)	c4-tc
-src/game/core/save_menu_fuzz.cpp	Wide	global	PutLong	Rest2c_Slot_addr	0	0x9036d4	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Rest2c_Slot_addr - -)	c4-tc
-src/game/core/save_menu_fuzz.cpp	Wide	global	PutLong	at::kSlotTop	0	0x8034d0	-	name	at::kSlotTop 0x8034d0 MoveScript_PartyRecords+0x50	b0
+src/game/core/save_menu_fuzz.cpp	WideNoise	global	PutLong	Gfx_PacketNext_addr	0	0x7e0670	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Gfx_PacketNext_addr - -)	c4-tc
+src/game/core/save_menu_fuzz.cpp	WideNoise	global	PutWord	Transition_Busy_addr	0	0x66c810	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Transition_Busy_addr - -)	c4-tc
+src/game/core/save_menu_fuzz.cpp	WideNoise	global	PutLong	Rest2c_Slot_addr	0	0x9036d4	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Rest2c_Slot_addr - -)	c4-tc
+src/game/core/save_menu_fuzz.cpp	WideNoise	global	PutLong	at::kSlotTop	0	0x8034d0	-	name	at::kSlotTop 0x8034d0 MoveScript_PartyRecords+0x50	b0
 src/game/core/save_menu_fuzz.cpp	Generate	global	PutWord	Game_Step_addr	0	0x66c7ea	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Game_Step_addr - -)	c4-tc
 src/game/core/save_menu_fuzz.cpp	Generate	global	PutByte	SaveMenu_FlowState_addr	0	0x6bdf86	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (SaveMenu_FlowState_addr - -)	c4-tc
 src/game/core/save_menu_fuzz.cpp	Generate	global	PutByte	SaveMenu_Cursor_addr	0	0x6bdf85	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (SaveMenu_Cursor_addr - -)	c4-tc
@@ -16336,7 +16336,7 @@ src/game/field/member.cpp	Address	global	At	member_sprites::at::kCells	0	0x90385
 src/game/field/member.cpp	RowX	record	At	table + dir * 8	0	-	param	computed	offset computed at run time: table + dir * 8	b1-field
 src/game/field/member.cpp	RowX	record	At	table + dir * 8 + 4	0	-	param	no-family	`table + dir * 8`: not shown to point at one of the nine record families	b1-field
 src/game/field/member.cpp	RowX	record	Bytes	rv::Bytes(c)	0	-	base=c	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/member.cpp	-	global	-	at::kControlStates	0	0x65f99c	-	no-entry	at::kControlStates 0x65f99c -	b0
+src/game/field/member.cpp	Wide	global	-	at::kControlStates	0	0x65f99c	-	no-entry	at::kControlStates 0x65f99c -	b0
 src/game/field/member.cpp	Member_Follow	record	Bytes	rv::Bytes(state)	0	-	base=state	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
 src/game/field/member.cpp	Member_FollowStep	record	Bytes	rv::Bytes(c)	0	-	base=c	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
 src/game/field/member.cpp	Member_FollowStep	record	Bytes	rv::Bytes(c)	1	-	base=c	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
@@ -22958,7 +22958,6 @@ src/game/menu/menu_list.cpp	Addr	global	At	ObjTrio_addr + battle_win_states::at:
 src/game/menu/menu_list.cpp	SideDx	global	S8	battle_win_states::at::kSideDx	0	0x64e2bc	-	no-entry	at::kSideDx 0x64e2bc -	b0
 src/game/menu/menu_list.cpp	PtrBattleWindows	global	PtrBattleWindows	battle_windows::at::kCurrent	0	0x905b84	-	pointer-in-integer	at::kCurrent 0x905b84 BattleWinStates_Current	b0
 src/game/menu/menu_list.cpp	void	record	At	table + index * 4	0	-	param	computed	computed offset or index (param)	b1-scen_ui
-src/game/menu/menu_list.cpp	Key	global	At	*reinterpret_cast<volatile U*>(static_cast<std::uintptr_t>(B	0	0x905b84	-	no-entry	no typed symbols.toml entry covers the address with this width	c4-rule
 src/game/menu/menu_list.cpp	State	record	At	table + 4 * s	0	-	param	computed	param (At(table + 4 * s))	b1-rest
 src/game/menu/menu_list.cpp	PartyRecord	global	BRest2g	rest_2g::at::kMemberRecord	0	0x66972c	-	gate	at::kMemberRecord 0x66972c Character_IndexById	b0
 src/game/menu/menu_list.cpp	PartyRecord	global	BRest2g	rest_2g::at::kParty	0	0x904062	-	gate	at::kParty 0x904062 Cond_Flags+0xd2	b0

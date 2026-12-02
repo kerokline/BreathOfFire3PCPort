@@ -80,7 +80,7 @@ inline unsigned char* Mote(unsigned index) { return Mem(::bof3::Img(cell::kMoteP
 // A .data table of handlers, read in place as the original reads it (during
 // the fuzz its entries are the harness's recorders).
 Handler DataPhase(std::uint32_t table, unsigned index) {
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * index)))));
+    return CodeFn(Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * index))));
 }
 
 // Callees.

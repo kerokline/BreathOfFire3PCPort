@@ -95,14 +95,23 @@ void GameClock_Inject() {
     std::uint32_t real;
     std::memcpy(&real, expected, 4);
     if (real == 0) bof3::Fatal("Game_Clock: the import slot 0x%08X is empty: GameClock_Inject before it is bound", (unsigned)Imp_GetTickCount_addr);
-    const auto ours = Low32(&SessionTickCount);
+    const auto ours = OwnCode(&SessionTickCount);
     std::memcpy(replacement, &ours, 4);
     // PatchBytes takes the slot's VA, a name (detour.cpp: a VA in the linked
     // span is written at its place, Img(va)); &Imp_GetTickCount is already the
     // place, which at a moved base PatchBytes would only write right by its
     // "not in the linked span" branch, and name in its messages.
     bof3::PatchBytes("Game_Clock", Imp_GetTickCount_addr, expected, replacement, 4);
+#if defined(BOF3X_BASED)
+    // In the based build the slot holds a token of the own page (OwnCode;
+    // docs/based-image-code-words.md 2.1, 2.3), and the slot read as a
+    // pointer is never that word: the word itself is compared.
+    std::uint32_t now;
+    std::memcpy(&now, &Imp_GetTickCount, 4);
+    g_ours = now == ours;
+#else
     g_ours = reinterpret_cast<std::uintptr_t>(Imp_GetTickCount.Native()) == ours;
+#endif
     if (g_ours)
         bof3::Log("DIV-0022    game clock: milliseconds since the game started, from %u", static_cast<std::uint32_t>(g_base));
 }

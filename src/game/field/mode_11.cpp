@@ -411,7 +411,7 @@ extern "C" void __cdecl Mode11_ObjectFrame(void) {
     Sprite_Current = move_script::At(::bof3::Img(FieldEvent_Object905DA0_addr));
     Field_State = rv::Bytes(ObjTrio);
     Field_InputHeld = held;
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(CodeAtFieldE2(::bof3::Img(Mode11_ObjectStates_addr), state, "Mode11_ObjectFrame")))();
+    CodeFn(Handler, CodeAtFieldE2(::bof3::Img(Mode11_ObjectStates_addr), state, "Mode11_ObjectFrame"))();
 }
 
 // original 0x536B90: state 0: +5 = 0, +0xB = the leader's flag byte
@@ -686,8 +686,8 @@ extern "C" void __cdecl Mode11_ListedSpriteScreens(void) {
             continue;
         }
         const unsigned count = At(::bof3::Img(at::kBankCount.v))[0];
-        const unsigned char* const records = reinterpret_cast<const unsigned char*>(
-            static_cast<std::uintptr_t>(static_cast<U>(Long(At(::bof3::Img(MoveScript_TintRecords_addr) + 0x180)))));
+        const unsigned char* const records = Wide(const unsigned char*,
+            static_cast<U>(Long(At(::bof3::Img(MoveScript_TintRecords_addr) + 0x180))));
         const unsigned bank_byte = rv::As<records::SpriteObject>(s)->column;
         unsigned i = 0;
         while (i < count && records[i * 8 + 7] != bank_byte) ++i;

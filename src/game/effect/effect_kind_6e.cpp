@@ -80,7 +80,7 @@ void Through(const char* who, U table, unsigned entries, unsigned index, unsigne
         bof3::Fatal("%s: +%u is %u, past the %u entries of 0x%X - the original goes through the dword after "
                     "(docs/effect_3b.md section 7)",
                     who, byte, index, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(table + 4 * index)))();
+    CodeFn(Handler, UL(table + 4 * index))();
 }
 
 unsigned char* Spark() { return reinterpret_cast<unsigned char*>(Effect3c_ShardCursor); }
@@ -116,7 +116,7 @@ void Dispatch(const char* who, U table, unsigned entries, unsigned byte) {
         bof3::Fatal("%s: state byte +%u is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_3c.md section 6)",
                     who, byte, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * state))))();
+    CodeFn(Handler, UL(At(table + 4 * state)))();
 }
 
 // +1 (or +2) up, Sprite_Current read afresh.

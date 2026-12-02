@@ -47,7 +47,7 @@ template <typename T> U AddressOf(T* p) { return Low32(p); }
 using EntryBossSh = U (__cdecl*)(U);
 
 EntryBossSh EntryAtBossSh(U table, unsigned index) {
-    return reinterpret_cast<EntryBossSh>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + 4 * index)))));
+    return CodeFn(EntryBossSh, static_cast<U>(Long(At(table + 4 * index))));
 }
 
 // jmp [table + 4 * Sprite_Current[at]]: the table's `entries` handlers, a

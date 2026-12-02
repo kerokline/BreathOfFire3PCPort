@@ -312,7 +312,7 @@ std::uint32_t __cdecl Stub(std::uint32_t a0, std::uint32_t a1, std::uint32_t a2,
     const std::uint32_t a[kArgs] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11};
     std::uint32_t r[kArgs] = {};
     for (unsigned i = 0; i < s.nargs && i < kArgs; ++i) {
-        const void* const p = reinterpret_cast<const void*>(static_cast<std::uintptr_t>(a[i]));
+        const void* const p = Wide(const void*, a[i]);
         if (s.deref[i] == kDerefString)
             r[i] = Readable(p, 1) ? HashString(p) : a[i] & s.masks[i];
         else
@@ -464,12 +464,12 @@ const Callee kStandard[] = {
 
 // Effects (the same on both passes: they draw from Noise() and the state only).
 void FillNoise(std::uint32_t at, unsigned n) {
-    void* const p = reinterpret_cast<void*>(static_cast<std::uintptr_t>(at));
+    void* const p = Wide(void*, at);
     if (Writable(p, n)) FillBytes(p, n);
 }
 void FillFloats(std::uint32_t at, unsigned n) {
     // small whole numbers, not raw bytes: an x87 caller converts them back
-    void* const p = reinterpret_cast<void*>(static_cast<std::uintptr_t>(at));
+    void* const p = Wide(void*, at);
     if (!Writable(p, 4 * n)) return;
     for (unsigned i = 0; i < n; ++i) {
         const float f = static_cast<float>(static_cast<std::int16_t>(Noise() >> 9));
@@ -506,7 +506,7 @@ std::uint32_t FxStoreDepthF4(const std::uint32_t* a, std::uint32_t answer) {
 }
 std::uint32_t FxSprintf(const std::uint32_t* a, std::uint32_t answer) {
     // up to seven letters and a NUL where the caller's buffer is ours to write
-    auto* const dst = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[0]));
+    auto* const dst = Wide(unsigned char*, a[0]);
     if (!Writable(dst, 8)) return answer;
     const unsigned n = Noise() % 8;
     for (unsigned i = 0; i < n; ++i) dst[i] = static_cast<unsigned char>('0' + Noise() % 43);
@@ -535,8 +535,8 @@ std::uint32_t FxZennyAdd(const std::uint32_t* a, std::uint32_t answer) {
     return (answer & 0xFFFFFF00u) | (held ? 0u : 1u);
 }
 std::uint32_t FxSwap(const std::uint32_t* a, std::uint32_t answer) {
-    auto* const x = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[0]));
-    auto* const y = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[1]));
+    auto* const x = Wide(unsigned char*, a[0]);
+    auto* const y = Wide(unsigned char*, a[1]);
     if (InRegions(x, 1) && InRegions(y, 1)) std::swap(*x, *y);
     return answer;
 }
@@ -545,7 +545,7 @@ std::uint32_t FxSwap(const std::uint32_t* a, std::uint32_t answer) {
 // Gte_SetTransMatrix reads the MATRIX's translation, +0x14..+0x1F (psx_gte.cpp):
 // noted where readable; the rotation it never reads is not hashed (FC2, FE2).
 std::uint32_t FxSetTrans(const std::uint32_t* a, std::uint32_t answer) {
-    const auto* const t = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(a[0] + 0x14));
+    const auto* const t = Wide(const unsigned char*, a[0] + 0x14);
     if (Readable(t, 12)) NoteBytes(t, 12);
     else Note(0xFFFFFFFFu);
     return answer;
@@ -561,7 +561,7 @@ std::uint32_t FxSloped(const std::uint32_t*, std::uint32_t answer) {
 // +0x124), which FieldCore_ScriptMoveNext reads after it (FC3).
 std::uint32_t FxStepFlag(const std::uint32_t* a, std::uint32_t answer) {
     const std::uint32_t n = Noise();
-    auto* const p = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[0]));
+    auto* const p = Wide(unsigned char*, a[0]);
     if ((n & 1) && InRegions(p, 1)) p[0] = static_cast<unsigned char>(n >> 8);
     return answer;
 }
@@ -569,10 +569,10 @@ std::uint32_t FxStepFlag(const std::uint32_t* a, std::uint32_t answer) {
 // offset any byte, moving 0 or 1; the top and the state as a step can leave
 // them. The panels read all four after it (FS).
 std::uint32_t FxListScroll(const std::uint32_t* a, std::uint32_t answer) {
-    auto* const top = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[0]));
-    auto* const offset = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[1]));
-    auto* const moving = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[2]));
-    auto* const state = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[3]));
+    auto* const top = Wide(unsigned char*, a[0]);
+    auto* const offset = Wide(unsigned char*, a[1]);
+    auto* const moving = Wide(unsigned char*, a[2]);
+    auto* const state = Wide(unsigned char*, a[3]);
     const std::uint32_t n = Noise();
     if (Writable(offset, 1)) *offset = static_cast<unsigned char>(n);
     if (Writable(moving, 1)) *moving = static_cast<unsigned char>((n >> 8) & 1);
@@ -585,8 +585,8 @@ std::uint32_t FxListScroll(const std::uint32_t* a, std::uint32_t answer) {
 // notes both, so the draws after read the same bytes on both passes (FO;
 // the standard row hashed the two buffers before anything had filled them).
 std::uint32_t FxPreviewSet(const std::uint32_t* a, std::uint32_t answer) {
-    auto* const marks = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[2]));
-    auto* const values = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[3]));
+    auto* const marks = Wide(unsigned char*, a[2]);
+    auto* const values = Wide(unsigned char*, a[3]);
     static const unsigned char kMarks[] = {0, 1, 2, 4};
     if (Writable(marks, 4)) {
         for (unsigned i = 0; i < 4; ++i) marks[i] = kMarks[Noise() % 4];
@@ -606,7 +606,7 @@ std::uint32_t FxPreviewSet(const std::uint32_t* a, std::uint32_t answer) {
 // writes the 0x40 bytes with noise where they are in the regions, so the
 // destination is compared after the call when a group keeps it.
 std::uint32_t FxPalette(const std::uint32_t* a, std::uint32_t answer) {
-    unsigned char* const dst = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[0]));
+    unsigned char* const dst = Wide(unsigned char*, a[0]);
     if (InRegions(dst, 0x40)) FillBytes(dst, 0x40);
     return answer;
 }
@@ -921,13 +921,13 @@ std::uint32_t FxMemberState2_8(const std::uint32_t* a, std::uint32_t answer) {
 }
 std::uint32_t FxToggle(const std::uint32_t* a, std::uint32_t answer) {
     // bits[(index & 0xFF) >> 3] ^= 1 << (index & 7), inside the regions
-    auto* const p = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[0])) + ((a[1] & 0xFF) >> 3);
+    auto* const p = Wide(unsigned char*, a[0]) + ((a[1] & 0xFF) >> 3);
     if (InRegions(p, 1)) *p ^= static_cast<unsigned char>(1u << (a[1] & 7));
     return answer;
 }
 std::uint32_t FxLinkPrim(const std::uint32_t* a, std::uint32_t answer) {
     // *tail = item
-    auto* const p = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[0]));
+    auto* const p = Wide(unsigned char*, a[0]);
     if (Writable(p, 4)) std::memcpy(p, &a[1], 4);
     return answer;
 }
@@ -975,7 +975,7 @@ std::uint32_t FxPrim0_12(const std::uint32_t* a, std::uint32_t answer) { FillNoi
 // A finite float with a fraction, 2^-17..2^18 in size, either sign: the callers
 // round (_ftol) and compare, which FillFloats' whole numbers do not test.
 void FillFractions(std::uint32_t at, unsigned n) {
-    void* const p = reinterpret_cast<void*>(static_cast<std::uintptr_t>(at));
+    void* const p = Wide(void*, at);
     if (!Writable(p, 4 * n)) return;
     for (unsigned i = 0; i < n; ++i) {
         const std::uint32_t bits = (Noise() & 0x807FFFFFu) | ((0x6Eu + Noise() % 0x24u) << 23);
@@ -990,7 +990,7 @@ std::uint32_t FxProjectPoint(const std::uint32_t* a, std::uint32_t answer) {
 std::uint32_t FxProjectSize(const std::uint32_t* a, std::uint32_t answer) {
     // EffectGte_ProjectSize(in, size, out): out's two s16, small and positive
     // half the time, as a radius is
-    void* const p = reinterpret_cast<void*>(static_cast<std::uintptr_t>(a[2]));
+    void* const p = Wide(void*, a[2]);
     if (Writable(p, 4)) {
         const std::uint32_t n = Noise();
         const std::uint32_t v = (n & 1) ? (n >> 1) : ((n >> 1) & 0x003F003Fu);
@@ -1023,7 +1023,7 @@ std::uint32_t FxLinkAdvance(const std::uint32_t* a, std::uint32_t answer) {
 std::uint32_t FirstFree(std::uint32_t base, unsigned stride, unsigned n, std::uint32_t answer) {
     // as the real finds: the first record whose +0 is 0, or null; null also a
     // quarter of the time, and whenever the pool is not in the regions
-    auto* const p = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(base));
+    auto* const p = Wide(unsigned char*, base);
     if (answer % 4 == 0 || !InRegions(p, stride * n)) return 0;
     for (unsigned i = 0; i < n; ++i)
         if (p[i * stride] == 0) return base + i * stride;
@@ -1225,7 +1225,7 @@ void RegisterHandler(std::uint32_t address) {
 const void* StubOf(unsigned i) {
     const Slot& s = g_slots[i];
     if (s.custom) return s.custom;
-    if (s.answer == Answer::kThrough) return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(s.address));
+    if (s.answer == Answer::kThrough) return Wide(const void*, s.address);
     return reinterpret_cast<const void*>(kStubs.f[i]);
 }
 unsigned SlotFor(std::uint32_t address, const char* who) {
@@ -1441,7 +1441,7 @@ bool InEffectRuns(std::uint32_t address) {
 }
 void SetPointer(std::uint32_t cell, const void* p) { move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(p))); }
 unsigned char* Pointer(std::uint32_t cell) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(move_script::Long(Mem(cell)))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(move_script::Long(Mem(cell))));
 }
 void SetRandHint(std::uint32_t hint) { g_rand_hint = hint; }
 void SetRandFirst(int first) { g_rand_first = first; }
@@ -1483,7 +1483,7 @@ std::uint32_t HashBytes(const void* p, unsigned n) {
 }
 
 const void* ForOurs(unsigned i, std::uint32_t key) {
-    return g_slots[i].answer == Answer::kThrough ? reinterpret_cast<const void*>(static_cast<std::uintptr_t>(key)) : StubOf(i);
+    return g_slots[i].answer == Answer::kThrough ? Wide(const void*, key) : StubOf(i);
 }
 
 const void* StandIn(std::uint32_t key) {

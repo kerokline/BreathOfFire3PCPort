@@ -65,7 +65,7 @@ int S8Rest2h(unsigned v) { return static_cast<signed char>(static_cast<unsigned 
 
 // The current window record, re-read at every use (the originals reload
 // 0x905B84 after each call).
-unsigned char* RecRest2h() { return AtRest2h(*reinterpret_cast<volatile U*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))); }
+unsigned char* RecRest2h() { return AtRest2h(*Wide(volatile U*, ::bof3::Img(BattleWinStates_Current_addr))); }
 int XRest2h(const unsigned char* w) { return rv::As<records::WindowRecord>(w)->x; }
 int YRest2h(const unsigned char* w) { return rv::As<records::WindowRecord>(w)->y; }
 unsigned char Style() { return static_cast<unsigned char>(Config_WindowColour); }
@@ -80,7 +80,7 @@ void StepRest2h(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: the window's step +3 is %u, past the %u entries of 0x%X - the original jumps through the "
                     "dword after (docs/rest_2h.md section 7)",
                     who, index, entries, (unsigned)::bof3::VaOf(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(LRest2h(table + 4 * index)))();
+    CodeFn(Handler, LRest2h(table + 4 * index))();
 }
 
 // A slide: x (+4) or y (+6) moved by `by`; past `bound` (signed 16-bit; `below`

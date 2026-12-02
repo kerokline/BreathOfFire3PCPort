@@ -262,7 +262,7 @@ void Emit(int x, int y, unsigned index, const unsigned char* at, unsigned clut_b
     const unsigned glyphs = TextDraw_GlyphCount();
     if (index > (glyphs ? glyphs - 1 : 0xA00u)) Refuse(at, "is a glyph past the loaded table, in a ruby row");
     if (g_hidden) return;   // the study key: laid out, not drawn
-    const std::uint8_t* const pair = reinterpret_cast<const std::uint8_t*>(::bof3::Img(bof3::addr::Text_ClipPairs)) + ((clut_byte & 0xFF) >> 4) * 2;
+    const std::uint8_t* const pair = Wide(const std::uint8_t*, ::bof3::Img(bof3::addr::Text_ClipPairs)) + ((clut_byte & 0xFF) >> 4) * 2;
     const int u = pair[0], v = pair[1];
     unsigned char* const p = Gfx_PacketNext;
     const auto put = [](unsigned char* to, unsigned value) {
@@ -758,7 +758,7 @@ void MsgBox_Inject() {
     {
         static const std::uint8_t was = 0, is = 1;
         bof3::PatchBytes("MsgBoxEffectSpaceSkips",
-                         Low32(&g_effect_space_skips), &was, &is, 1);
+                         &g_effect_space_skips, &was, &is, 1);
         bof3::Log("DIV-0070    a space in a growing or shrinking shout commits no primitive");
     }
 }

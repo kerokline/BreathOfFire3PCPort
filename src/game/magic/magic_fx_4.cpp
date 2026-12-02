@@ -82,7 +82,7 @@ namespace {
 
 // A .data dispatch table's entry, read as the original reads it.
 Handler Entry(std::uint32_t table, unsigned index) {
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(magic_fx_reached::Long(magic_fx_reached::At(table + 4 * index)))));
+    return CodeFn(Handler, static_cast<std::uint32_t>(magic_fx_reached::Long(magic_fx_reached::At(table + 4 * index))));
 }
 
 void Bump(unsigned char& b, int by) { b = static_cast<unsigned char>(b + by); }
@@ -474,7 +474,7 @@ MLIB_EXPORT void __cdecl MagicFx_LinkByDepth(unsigned x, unsigned z, int* keys, 
         const std::uint32_t prim = prims + sz * best;
         keys[best] = 0;
         unsigned char* const head = Mem(::bof3::Img(DrawLayers_addr) + 0x24 + (Gfx_BufferIndex + row) * 8);
-        MH_CALL(Gpu_LinkPrim)(reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(U32(head))), prim);
+        MH_CALL(Gpu_LinkPrim)(Wide(std::uint32_t*, U32(head)), prim);
         move_script::SetLong(Mem(::bof3::Img(DrawLayers_addr) + 0x24 + (Gfx_BufferIndex + row) * 8), I32(prim));
     }
 }
@@ -643,7 +643,7 @@ extern "C" void __cdecl BattleActor_PlaySound(unsigned first, unsigned second) {
     }
     auto* const enemy_rec = rv::AsConst<records::BattleEnemy>(battle_items::At(::bof3::Img(Battle_Enemies_addr) + (index - 3u) * battle_items::at::kEnemyStride));
     if (EventBattle_Id != 0) {
-        const auto* const cue = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::int32_t>(enemy_rec->cue_table)));
+        const auto* const cue = Wide(const unsigned char*, static_cast<std::int32_t>(enemy_rec->cue_table));
         battle_items::g.enemy_sound(battle_items::Word(cue));
     } else {
         battle_items::g.play_by_id(enemy_rec->data_id * 2u + 0x600);

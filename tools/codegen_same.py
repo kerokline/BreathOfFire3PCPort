@@ -5,6 +5,9 @@ spell a memory access, never what the access is. The strongest check of
 that needs no game run: the two builds' objects disassemble the same.
 
     python tools/codegen_same.py BASE_BUILD NEW_BUILD [--only GLOB ...]
+    python3 tools/codegen_same.py BASE NEW --ext .o [--objdump /usr/bin/llvm-objdump-21]
+                                         # two Linux builds' ELF objects (an extra gate beside
+                                         # i686's, docs/wide-image-stage-b.md 2.1; not a substitute)
 
 BASE_BUILD and NEW_BUILD are cmake build directories (each `build/` of a
 worktree). For every `CMakeFiles/**/*.obj` present in both, the code
@@ -183,11 +186,25 @@ import sys
 from pathlib import Path
 
 
-def find_objdump() -> str:
+def find_objdump(given: str | None = None) -> str:
+    if given:
+        p = shutil.which(given)
+        if not p:
+            sys.exit(f"codegen_same: --objdump {given}: not found")
+        return p
     for name in ("llvm-objdump", "llvm-objdump.exe"):
         p = shutil.which(name)
         if p:
             return p
+    # a distribution's versioned name (Ubuntu's /usr/bin/llvm-objdump-21), the newest first
+    versioned = []
+    for d in os.environ.get("PATH", "").split(os.pathsep):
+        for c in Path(d or ".").glob("llvm-objdump-[0-9]*"):
+            m = re.fullmatch(r"llvm-objdump-(\d+)", c.name)
+            if m and os.access(c, os.X_OK):
+                versioned.append((int(m.group(1)), str(c)))
+    if versioned:
+        return max(versioned)[1]
     cxx = shutil.which("i686-w64-mingw32-clang++")
     if cxx:
         cand = Path(cxx).with_name("llvm-objdump.exe")
@@ -196,10 +213,10 @@ def find_objdump() -> str:
     sys.exit("codegen_same: llvm-objdump not found (it ships with the llvm-mingw toolchain)")
 
 
-def objects(build: Path) -> dict[str, Path]:
+def objects(build: Path, ext: str = ".obj") -> dict[str, Path]:
     root = build / "CMakeFiles"
     out = {}
-    for p in root.rglob("*.obj"):
+    for p in root.rglob("*" + ext):
         out[p.relative_to(root).as_posix()] = p
     return out
 
@@ -1125,6 +1142,10 @@ def main() -> int:
     ap.add_argument("--allow-new", action="append", default=[], help="glob of objects allowed only in NEW")
     ap.add_argument("--allow-gone", action="append", default=[], help="glob of objects allowed only in BASE")
     ap.add_argument("--code-only", action="store_true", help="compare the code sections only, not the data")
+    ap.add_argument("--ext", default=".obj",
+                    help="object mode: the objects' extension (.o for the Linux build's ELF objects; default .obj)")
+    ap.add_argument("--objdump", metavar="PATH",
+                    help="object mode: the llvm-objdump to run (default: llvm-objdump on PATH, else the newest llvm-objdump-NN)")
     ap.add_argument("--by-function", action="store_true",
                     help="compare symbol by symbol across objects (the source-layout round's gate)")
     ap.add_argument("--show", metavar="NAME", help="with --by-function: print one symbol's normalised bodies")
@@ -1148,16 +1169,16 @@ def main() -> int:
     if a.exception_classes and not a.exceptions:
         ap.error("--exception-classes belongs to --exceptions")
     if a.by_function:
-        if a.allow_new or a.allow_gone or a.code_only:
-            ap.error("--allow-new, --allow-gone and --code-only belong to the object mode")
+        if a.allow_new or a.allow_gone or a.code_only or a.ext != ".obj" or a.objdump:
+            ap.error("--allow-new, --allow-gone, --code-only, --ext and --objdump belong to the object mode")
         return by_function(a)
 
-    objdump = find_objdump()
+    objdump = find_objdump(a.objdump)
     for d in (a.base, a.new):
         if not (d / "CMakeFiles").is_dir():
             print(f"codegen_same: {d} has no CMakeFiles: not a build directory")
             return 2
-    base, new = objects(a.base), objects(a.new)
+    base, new = objects(a.base, a.ext), objects(a.new, a.ext)
     broots, nroots = source_roots(a.base), source_roots(a.new)
 
     def wanted(k: str) -> bool:

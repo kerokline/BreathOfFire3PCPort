@@ -189,7 +189,7 @@ void Bob(std::uint32_t table, unsigned mask) {
 // original 0x5428C0: slot 0 of Scena03_Hooks, Field_ModeDispatch's call - a
 // tail jump through Scena03_States 0x660F64 on the s8 0x8034E2, unchecked.
 extern "C" void __cdecl Scena03_Frame(void) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena03_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]))))();
+    CodeFn(Handler, Entry(::bof3::Img(Scena03_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62])))();
 }
 
 // original 0x5428D0: state 0, the chapter's start - state 1 and chapter 3's
@@ -310,7 +310,7 @@ extern "C" void __cdecl Scena03_EnterArea(void) {
 // original 0x542CA0: state 2, the run - a tail jump through Scena03_Runs
 // 0x660F70 on MoveScript_Var7 (s8), unchecked.
 extern "C" void __cdecl Scena03_Run(void) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena03_Runs_addr), MoveScript_Var7)))();
+    CodeFn(Handler, Entry(::bof3::Img(Scena03_Runs_addr), MoveScript_Var7))();
 }
 
 // original 0x542CB0: run 1, steps 0..7 (a jump table of 8 after it at
@@ -1311,7 +1311,7 @@ extern "C" void __cdecl Scena03_BobParty2(void) { Bob(::bof3::Img(Scena03_Bob2_a
 extern "C" void __cdecl Scena03_ObjectHook(unsigned char* object) {
     unsigned char* const bank = Bank();
     const unsigned index = object[0x86];
-    reinterpret_cast<ObjectHandler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena03_ObjectHandlers_addr), static_cast<int>(index))))(object, bank);
+    CodeFn(ObjectHandler, Entry(::bof3::Img(Scena03_ObjectHandlers_addr), static_cast<int>(index)))(object, bank);
 }
 
 // original 0x544A10: object handler 0 - flag 0x14 on the row given; run 4.
@@ -1513,7 +1513,7 @@ extern "C" unsigned char __cdecl Scena03_ArriveArea47(int x, int z) {
 extern "C" unsigned char __cdecl Scena03_CellHook(int x, int z) {
     const unsigned char r = CellFind(::bof3::Img(Scena03_Cells_addr), 1, x, z);
     if (static_cast<signed char>(r) < 0) return 0xFF;
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena03_CellHandlers_addr), static_cast<signed char>(r))))();
+    CodeFn(Handler, Entry(::bof3::Img(Scena03_CellHandlers_addr), static_cast<signed char>(r)))();
     return 1;
 }
 

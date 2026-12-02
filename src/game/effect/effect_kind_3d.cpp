@@ -70,7 +70,7 @@ Handler Entry(U table, unsigned index, unsigned entries, const char* who) {
     if (index >= entries)
         bof3::Fatal("%s: index %u past the %u entries of the table at 0x%X (the original jumps through 0x%X)", who,
                     index, entries, (unsigned)table, (unsigned)(table + 4u * index));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(At(table + 4u * index))));
+    return CodeFn(Handler, UL(At(table + 4u * index)));
 }
 
 // Gpu_GetTPage(0, abr, x, y) and a draw mode of it at Gfx_PacketNext (dfe 0,
@@ -192,7 +192,7 @@ void Dispatch(const char* who, const void* table, unsigned entries, unsigned sta
         bof3::Fatal("%s: state byte is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_2c.md section 6)",
                     who, state, entries, (unsigned)AddressOfEffect2c(table));
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(ULEffect2c(static_cast<const unsigned char*>(table) + 4 * state)))();
+    CodeFn(scenario_harness::Handler, ULEffect2c(static_cast<const unsigned char*>(table) + 4 * state))();
 }
 
 // The draw-mode packet every draw here opens with: Gpu_GetTPage(0, abr, x, y),

@@ -39,7 +39,7 @@ constexpr std::uint32_t kModelRecordsMax = 127;     // the count is a signed byt
 
 std::uint8_t g_on = 0;   // 1 through PatchBytes("AreaDataReload") in AreaDataReload_Inject
 
-std::uint8_t* Mem(std::uint32_t at) { return reinterpret_cast<std::uint8_t*>(static_cast<std::uintptr_t>(at)); }
+std::uint8_t* Mem(std::uint32_t at) { return Wide(std::uint8_t*, at); }
 
 // Area 108: the extra-object entries at Area108_Model (8 bytes each: an s8
 // quad count, two bytes, a flags byte, a pointer to count records of 0x28) and
@@ -115,7 +115,7 @@ bool PutBackArea108() {
 void AreaDataReload_Inject() {
     Snapshot();
     const std::uint8_t was = 0, is = 1;
-    bof3::PatchBytes("AreaDataReload", Low32(&g_on), &was, &is, 1);
+    bof3::PatchBytes("AreaDataReload", &g_on, &was, &is, 1);
     bof3::Log("DIV-0182    area 108's models, area 52's scene byte and area 196's hill shades put back at the area's load (on unless the line above says OFF); "
               "%u models, %u record bytes from 0x%08X",
               g_model_count, g_records_len, g_models[0].records - (::bof3::ImageBase() - ::bof3::image::kBase));   // its VA

@@ -87,7 +87,7 @@ void SortDrawList() {
 void LinkTableItem(unsigned index) {
     const auto at = Low32(draw_pool::Items() + (Gfx_BufferIndex + index * 2u) * 0x48u);
     Gpu_LinkPrim(Gfx_OtPointers[Draw_OtSlot], at);
-    Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(at));
+    Gfx_OtPointers[Draw_OtSlot] = Wide(std::uint32_t*, at);
 }
 
 void GrownLayerAbove() {
@@ -105,7 +105,7 @@ void GrownLayerBelow(unsigned char item) {
         if (first != 0) {
             if (draw_order::g_on) draw_order::TagList(first, FrameNode(kLayer)[1], draw_order::kFrameNode, kLayer, Draw_OtSlot);
             Gpu_LinkPrim(Gfx_OtPointers[Draw_OtSlot], first);
-            Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(FrameNode(kLayer)[1]));
+            Gfx_OtPointers[Draw_OtSlot] = Wide(std::uint32_t*, FrameNode(kLayer)[1]);
         }
     }
     for (; item < DrawTable_Count && (DrawTable[item] >> 24) == kLayer; ++item)
@@ -157,7 +157,7 @@ template <class T> T Get(const unsigned char* p, unsigned offset) {
     if constexpr (std::is_pointer_v<T>) {
         std::uint32_t w;
         std::memcpy(&w, p + offset, sizeof w);
-        return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+        return Wide(T, w);
     } else {
         T v;
         std::memcpy(&v, p + offset, sizeof v);
@@ -497,7 +497,7 @@ extern "C" void __cdecl Sprite_DrawPass(void) {
                 if (draw_order::g_on)
                     draw_order::TagList(first, FrameNode(layer)[1], draw_order::kFrameNode, layer, Draw_OtSlot);
                 Gpu_LinkPrim(Gfx_OtPointers[Draw_OtSlot], first);
-                Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(FrameNode(layer)[1]));
+                Gfx_OtPointers[Draw_OtSlot] = Wide(std::uint32_t*, FrameNode(layer)[1]);
             }
         }
         // DIV-0071: the feet of a sprite kept in an earlier layer, again (layering.h).
@@ -527,7 +527,7 @@ extern "C" void __cdecl Sprite_DrawPass(void) {
                         draw_order::TagOne(at(), draw_order::kTable, layer, Draw_OtSlot, DrawTable[item] >> 16,
                                            DrawTable[item] & 0xFFFu);
                     Gpu_LinkPrim(Gfx_OtPointers[Draw_OtSlot], at());
-                    Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(at()));
+                    Gfx_OtPointers[Draw_OtSlot] = Wide(std::uint32_t*, at());
                     count = Sprite_DrawListCount;
                 }
                 ++item;
@@ -587,7 +587,7 @@ extern "C" void __cdecl Sprite_DrawPass(void) {
                 const unsigned char flags = Draw_PassFlags;
                 if (record[1] & 0x80000000u) {
                     if (flags & 2) {
-                        Sprite_Current = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(record[0]));
+                        Sprite_Current = Wide(unsigned char*, record[0]);
                         if (draw_order::g_on)
                             draw_order::Set(draw_order::kSprite, layer, Key(Sprite_Current),
                                             static_cast<unsigned>(record[0]));
@@ -598,13 +598,13 @@ extern "C" void __cdecl Sprite_DrawPass(void) {
                         if (layering::g_mode == layering::kFloor) layering::AfterSprite(Sprite_Current);
                     }
                 } else if (flags & 8) {
-                    unsigned char* const owner = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(record[2]));
+                    unsigned char* const owner = Wide(unsigned char*, record[2]);
                     const std::uint32_t prim = record[0];
                     if (draw_order::g_on)
                         draw_order::TagOne(prim, draw_order::kRecord, layer, owner[0x29], static_cast<unsigned>(record[2]), 0);
                     Sprite_Current = owner;
                     Gpu_LinkPrim(Gfx_OtPointers[owner[0x29]], prim);
-                    Gfx_OtPointers[Sprite_Current[0x29]] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(record[0]));
+                    Gfx_OtPointers[Sprite_Current[0x29]] = Wide(std::uint32_t*, record[0]);
                 }
             }
         }

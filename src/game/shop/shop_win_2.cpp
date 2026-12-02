@@ -55,7 +55,7 @@ constexpr auto& WordMenuDrawHelpers = move_script::Word;
 using Handler = void (__cdecl*)();
 
 unsigned char* RecMenuDrawHelpers() {
-    return AtMenuDrawHelpers(*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr))));
+    return AtMenuDrawHelpers(*Wide(volatile std::uint32_t*, ::bof3::Img(BattleWinStates_Current_addr)));
 }
 
 // rv::As<records::WindowRecord>(p) views a window record
@@ -71,7 +71,7 @@ unsigned Y(const unsigned char* w) { return rv::As<records::WindowRecord>(w)->y;
 // `call / jmp [table + index * 4]`: the .data dword read at the call, the
 // index unbounded as in the original (a byte, zero-extended).
 void Dispatch(menu_draw_helpers::U table, unsigned index) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4)))))();
+    CodeFn(Handler, static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4))))();
 }
 
 // The step: the current record's byte +3 through a step table.
@@ -170,7 +170,7 @@ int S8Rest2h(unsigned v) { return static_cast<signed char>(static_cast<unsigned 
 
 // The current window record, re-read at every use (the originals reload
 // 0x905B84 after each call).
-unsigned char* RecRest2h() { return AtRest2h(*reinterpret_cast<volatile U*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))); }
+unsigned char* RecRest2h() { return AtRest2h(*Wide(volatile U*, ::bof3::Img(BattleWinStates_Current_addr))); }
 
 int XRest2h(const unsigned char* w) { return rv::As<records::WindowRecord>(w)->x; }
 
@@ -188,7 +188,7 @@ void StepRest2h(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: the window's step +3 is %u, past the %u entries of 0x%X - the original jumps through the "
                     "dword after (docs/rest_2h.md section 7)",
                     who, index, entries, (unsigned)::bof3::VaOf(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(LRest2h(table + 4 * index)))();
+    CodeFn(Handler, LRest2h(table + 4 * index))();
 }
 
 // A slide: x (+4) or y (+6) moved by `by`; past `bound` (signed 16-bit; `below`
@@ -771,7 +771,7 @@ void ShopWin2FromRest2h_Inject() {
     if (Lang_Latin()) {
         static const std::uint8_t was = 0, is = 1;
         bof3::PatchBytes("MasterPupilLabel",
-                         Low32(&rest_2h::g_pupil_label_off),
+                         &rest_2h::g_pupil_label_off,
                          &was, &is, 1);
         bof3::Log("DIV-0083    the pupils box's label left out: %s", rest_2h::g_pupil_label_off ? "on" : "off");
     }

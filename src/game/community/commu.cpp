@@ -697,6 +697,6 @@ void CommuFromRest4e_Inject() {
     {
         // DIV-0200, after the self-test (which compares Capcom's draws).
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("FaerieNameEnd", static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&rest_4e::g_faerie_name_end)), &was, &is, 1);
+        bof3::PatchBytes("FaerieNameEnd", &rest_4e::g_faerie_name_end, &was, &is, 1);
     }
 }

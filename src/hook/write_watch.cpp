@@ -44,7 +44,7 @@ DWORD g_thread = 0;
 std::uintptr_t g_dll_lo = 0, g_dll_hi = 0;
 
 std::uint32_t Read32(std::uint32_t place) {
-    return *reinterpret_cast<const volatile std::uint32_t*>(static_cast<std::uintptr_t>(place));
+    return *Wide(const volatile std::uint32_t*, place);
 }
 
 bool InDll(std::uintptr_t v) { return v >= g_dll_lo + 6 && v < g_dll_hi; }
@@ -119,7 +119,7 @@ void Hit(Word& w, const CONTEXT* ctx) {
         len += static_cast<std::size_t>(std::snprintf(callers + len, sizeof callers - len, " %s", one));
     }
     const std::uint32_t frame = Read32(bof3::Img(Frame_Counter_addr));
-    const unsigned area = *reinterpret_cast<const volatile std::uint16_t*>(static_cast<std::uintptr_t>(bof3::Img(Game_AreaNumber_addr)));
+    const unsigned area = *Wide(const volatile std::uint16_t*, bof3::Img(Game_AreaNumber_addr));
     bof3::Log("writewatch  0x%08X: %08X -> %08X by %s (that writer's write %u, the word's %u); frame %u, recipe frame %u, "
               "area %u; callers:%s",
               w.va, was, now, where, count, w.writes, frame, bof3::InputScript_Frame(), area, n ? callers : " none in the DLL");
@@ -160,7 +160,7 @@ LONG CALLBACK OnException(EXCEPTION_POINTERS* info) {
 bool Committed(std::uint32_t va, std::uint32_t length) {
     for (std::uint32_t at = va & ~3u; at < va + length; at += 4) {
         MEMORY_BASIC_INFORMATION mbi{};
-        if (!VirtualQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(bof3::Img(at))), &mbi, sizeof mbi) ||
+        if (!VirtualQuery(Wide(const void*, bof3::Img(at)), &mbi, sizeof mbi) ||
             mbi.State != MEM_COMMIT ||
             !(mbi.Protect & (PAGE_READWRITE | PAGE_WRITECOPY | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY)))
             return false;

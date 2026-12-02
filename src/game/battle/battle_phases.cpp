@@ -33,7 +33,7 @@ using move_script::SetLong;
 using move_script::Word;
 
 namespace {
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 }  // namespace
 
 
@@ -45,7 +45,7 @@ namespace {
 
 unsigned char& BBattlePhases(std::uint32_t address) { return *battle_phases::At(address); }
 unsigned char* PtrAtBattlePhases(std::uint32_t address) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(battle_phases::Long(battle_phases::At(address)))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(battle_phases::Long(battle_phases::At(address))));
 }
 unsigned char* MemberBattlePhases(unsigned index) { return battle_phases::At(::bof3::Img(ObjTrio_addr) + index * battle_phases::at::kMemberSize); }
 unsigned char* EnemyObject(unsigned index) { return battle_phases::At(::bof3::Img(Battle_Enemies_addr) + index * battle_phases::at::kEnemySize); }
@@ -100,7 +100,7 @@ namespace battle_phases { std::uint8_t g_init_pick_clear = 0; }
 
 void BattlePhases_ArmPickClear() {
     const std::uint8_t was = 0, is = 1;
-    bof3::PatchBytes("BattleInitPickClear", Low32(&battle_phases::g_init_pick_clear), &was, &is, 1);
+    bof3::PatchBytes("BattleInitPickClear", &battle_phases::g_init_pick_clear, &was, &is, 1);
     bof3::Log("DIV-0163    a battle's start clears the target-pick flag, as the US disc (on unless the line above says OFF)");
 }
 

@@ -288,7 +288,13 @@ void AimTable(void* copy, const Clone& c, const ::bof3::CodeSlot<kind2_object::H
 }
 
 void SelfTest(void* const (&theirs)[kCount]) {
+#if defined(BOF3X_BASED)
+    // A based CodeSlot32 holds the word and takes no native pointer
+    // (common/code_word.h): our stand-ins go in as their own-page tokens.
+    for (unsigned i = 0; i < 7; ++i) kTable[i].v = OwnCode(kEntries[i]);
+#else
     for (unsigned i = 0; i < 7; ++i) kTable[i] = kEntries[i];
+#endif
     constexpr unsigned kRounds = 40000;
     unsigned region_bytes = 0;
     for (const Region& r : kRegions) region_bytes += r.size;
@@ -297,7 +303,7 @@ void SelfTest(void* const (&theirs)[kCount]) {
     Capture(saved);
     const unsigned char* const* const scripts = g_scripts;
     std::memcpy(g_descriptor + 0x1C, &scripts, sizeof scripts);
-    for (unsigned i = 0; i < 256; ++i) g_scripts[i] = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x20000u + i * 0x40u));
+    for (unsigned i = 0; i < 256; ++i) g_scripts[i] = BOF3_VALUE_IN_POINTER(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x20000u + i * 0x40u)));
     kind2_object::gKind2Object = kStubs;
 
     // Kind2_Script's branches as the original took them: wait, end, glide

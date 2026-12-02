@@ -51,7 +51,7 @@ template <typename T> U AddressOf(T* p) { return Low32(p); }
 // byte, a hook's code - reads that word), its eax passed back.
 using ForwardBossSf = U (__cdecl*)(unsigned);
 
-ForwardBossSf EntryBossSf(U table, unsigned index) { return reinterpret_cast<ForwardBossSf>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + 4 * index))))); }
+ForwardBossSf EntryBossSf(U table, unsigned index) { return CodeFn(ForwardBossSf, static_cast<U>(Long(At(table + 4 * index)))); }
 
 // jmp [table + 4 * Sprite_Current[at]]: the table's `entries` handlers, as
 // read (the fuzz swaps the cells for recorders); a Fatal past them (the

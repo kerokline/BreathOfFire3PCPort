@@ -230,7 +230,7 @@ inline void BeforeInjects(void* module) {
     const std::uint32_t data = Img(kDataLo), lo = Img(kExeLo), size = kExeHi - kExeLo;
     for (std::uint32_t off = 0; off < kDataHi - kDataLo; off += 4) {
         std::uint32_t w;
-        std::memcpy(&w, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(data + off)), 4);
+        std::memcpy(&w, Wide(const void*, data + off), 4);
         if (w - lo < size) g_slots.push_back(off);
     }
     g_slots_taken = true;

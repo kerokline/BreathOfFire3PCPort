@@ -30,11 +30,11 @@ using scena_sc9b::PlaceFn;
 
 using scena_sc9b::VoidFn;
 
-unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char& B(std::uint32_t a) { return *Wide(unsigned char*, a); }
 
-std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
+std::uint16_t& W(std::uint32_t a) { return *Wide(std::uint16_t*, a); }
 
-std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
+std::uint32_t& D(std::uint32_t a) { return *Wide(std::uint32_t*, a); }
 
 unsigned Area() { return Game_AreaNumber; }
 
@@ -867,7 +867,7 @@ bool Run7Body() {
 // (group SC13's block), 1 Scena10_EnterArea, 2 Scena10_Run.
 SC9B_EXPORT void __cdecl Scena10_Frame(void) {
     const int state = static_cast<signed char>(MoveScript_PartyRecords[0x62]);
-    reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(EntryScenaSc9b(::bof3::Img(Scena10_States_addr), state, scena_sc9b::at::kState10Count, "Scena10_Frame")))();
+    CodeFn(VoidFn, EntryScenaSc9b(::bof3::Img(Scena10_States_addr), state, scena_sc9b::at::kState10Count, "Scena10_Frame"))();
 }
 
 // original 0x558150: state 1, the chapter's area entry - by the area (read
@@ -900,7 +900,7 @@ SC9B_EXPORT void __cdecl Scena10_StartRun1(void) {
 // are 0.
 SC9B_EXPORT void __cdecl Scena10_Run(void) {
     const int run = MoveScript_Var7;
-    reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(EntryScenaSc9b(::bof3::Img(Scena10_Runs_addr), run, scena_sc9b::at::kRun10Count, "Scena10_Run")))();
+    CodeFn(VoidFn, EntryScenaSc9b(::bof3::Img(Scena10_Runs_addr), run, scena_sc9b::at::kRun10Count, "Scena10_Run"))();
 }
 
 // original 0x558600: run 1 - steps 0..0xC: the effect, a load, two
@@ -1313,7 +1313,7 @@ SC9B_EXPORT void __cdecl Scena10_SpriteOp(void) {
     const unsigned char v = SH_AT(ByteFn, scena_sc9b::at::kSpriteFindFree.v)();
     scena_sc9b::at::kEffectSlot.w_00 = v;
     if (v == 0xFF) return;
-    SH_CALL(EventOp_0x)(reinterpret_cast<const unsigned char*>(::bof3::Img(Scena10_SpriteScript_addr)));
+    SH_CALL(EventOp_0x)(Wide(const unsigned char*, ::bof3::Img(Scena10_SpriteScript_addr)));
 }
 
 // original 0x559500: run 4 - steps 0..4, 6, 8..0xA, 0x14..0x18, 0x1E, 0x1F
@@ -1810,8 +1810,8 @@ SC9B_EXPORT unsigned short __cdecl Scena10_MsgByMemberC(void) {
 SC9B_EXPORT void __cdecl Scena10_ObjectTrigger(unsigned char* object) {
     const std::uint32_t bits = Chapter_FlagRow;
     const unsigned index = object[0x86];
-    reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
-        EntryScenaSc9b(::bof3::Img(Scena10_Objects_addr), static_cast<int>(index), scena_sc9b::at::kObject10Count, "Scena10_ObjectTrigger")))(object, bits);
+    CodeFn(ObjectEntry,
+        EntryScenaSc9b(::bof3::Img(Scena10_Objects_addr), static_cast<int>(index), scena_sc9b::at::kObject10Count, "Scena10_ObjectTrigger"))(object, bits);
 }
 
 // original 0x55B6F0: object 0 - ScriptFlags_Set40, Party_DropIn(1).

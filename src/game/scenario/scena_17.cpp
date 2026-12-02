@@ -138,14 +138,14 @@ uint32_t CodeAt(uint32_t table, int index, const char* who) {
 }
 
 VoidFn Handler(uint32_t table, int index, const char* who) {
-    return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
+    return CodeFn(VoidFn, CodeAt(table, index, who));
 }
 
 // An object hook's handler, called (object, the flag row) as 0x56D6D0's slot 1
 // calls through a chapter's object table.
 void CallObject(uint32_t table, unsigned char* object, const char* who) {
     unsigned char* const row = AtScenaSc15(Chapter_FlagRow);
-    reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
+    CodeFn(ObjectFn, CodeAt(table, object[0x86], who))(object, row);
 }
 
 void SetAt(uint32_t row, unsigned n) { SH_CALL(Flags_Set)(AtScenaSc15(row), n); }
@@ -722,7 +722,7 @@ SC15_EXPORT void __cdecl Scena17_Outro11(void) {
         return;
     }
     SH_AT(VoidFn, kSoundStop.v)();
-    SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kBootTask.v))));
+    SH_CALL(Task_Restart)(CodeTarget(::bof3::Code(kBootTask.v)));
 }
 
 // original 0x56CB60: step 12: part 0, step 0, the task restarted at
@@ -730,7 +730,7 @@ SC15_EXPORT void __cdecl Scena17_Outro11(void) {
 SC15_EXPORT void __cdecl Scena17_Outro12(void) {
     MoveScript_PartyRecords[0x63] = 0;
     MoveScript_Var7 = 0;
-    SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kEndTask.v))));
+    SH_CALL(Task_Restart)(CodeTarget(::bof3::Code(kEndTask.v)));
 }
 
 // original 0x56CB80: chapter 17's vtable slot 1 (PSX 0x801F88C4):
@@ -968,7 +968,7 @@ SC15_EXPORT unsigned char __cdecl Scena17_ScrollRoll(void) {
         if (entry == 0xFFFFFFFFu || entry == 0) continue;
         const uint32_t y = i * 22u - ((entry & 0xFFFF0000u) | Scena15_Bytes[6]);
         SH_CALL(Scena17_DrawLine)(0x10, static_cast<int>(y),
-                                  reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(entry)));
+                                  Wide(const unsigned char*, entry));
     }
     if (RollEntry(L(::bof3::Img(kRollLine)) & 0xFFFFu) == 0xFFFFFFFFu) return 1;
     Scena15_Bytes[6] = static_cast<unsigned char>(Scena15_Bytes[6] + 1);
@@ -1132,7 +1132,7 @@ SC15_EXPORT void __cdecl Scena17_EndRestart(void) {
     B(::bof3::Img(kCounter2)) = 0;
     B(::bof3::Img(kCounter3)) = 0;
     SH_AT(VoidFn, kSoundStop.v)();
-    SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kBootTask.v))));
+    SH_CALL(Task_Restart)(CodeTarget(::bof3::Code(kBootTask.v)));
 }
 
 void Scena17_Inject() {

@@ -191,21 +191,32 @@ bool InEngineBands(std::uint32_t address);
 extern bool g_active;
 const void* StandIn(std::uint32_t key);
 
+// The key is the callee's 32-bit address, and the fuzz runs only in the hosted
+// 32-bit build (it calls copies of Capcom's 32-bit code): in a 64-bit process
+// g_active is never set. The based build cannot narrow a function of ours
+// (common/image_base.h, item 12a), so there the stand-in path is a Fatal and
+// the key is never made (docs/based-image-code-words.md 6.1, "the harnesses'
+// stand-in keys"; docs/wide-image-stage-b.md, the harness keys unit).
 template <typename F> inline F Call(F callee) {
     if (!g_active) return callee;
+#if defined(BOF3X_BASED)
+    ::bof3::Fatal("boss_harness: a fuzz stand-in asked for in the based build, where the shadow fuzz never runs "
+                  "(it is the hosted 32-bit build's)");
+#else
     return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
+#endif
 }
 
 // A named callee, Capcom's or ours alike: BH_CALL(Sprite_ScriptTick)().
 #define BH_CALL(name) ::boss_harness::Call(name)
 // An unnamed one, by its address: BH_AT(void (__cdecl*)(), 0x446E20)().
-#define BH_AT(type, address) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodeToCall(address))))
+#define BH_AT(type, address) ::boss_harness::Call(CodeFn(type, ::bof3::CodeToCall(address)))
 // One known only at run time - a cell of our own table of VAs, a helper's
 // parameter, or a word the game holds - through ::bof3::CodePlaceToCall,
 // which tells a VA from a word that already is a place
 // (src/common/image_base.h). In bof3x.exe a VA with no function of ours
 // behind it is a Fatal naming it, at the call (BH_AT's CodeToCall too).
-#define BH_WORD(type, word) ::boss_harness::Call(reinterpret_cast<type>(static_cast<std::uintptr_t>(::bof3::CodePlaceToCall(word))))
+#define BH_WORD(type, word) ::boss_harness::Call(CodeFn(type, ::bof3::CodePlaceToCall(word)))
 
 // A handler a boss function reaches by an address in its own code (a stack
 // table's immediate, a direct call to a function of its group): called by that

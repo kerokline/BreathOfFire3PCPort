@@ -59,7 +59,7 @@ void RecordHandler(const char* who, U slot) {
         bof3::Fatal("%s: world map record %u has no handler at +0x%X (area 104's record) - the original jumps to 0 "
                     "(docs/effect_1a.md section 6)",
                     who, (unsigned)index, (unsigned)(slot - ::bof3::Img(0x653910)));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(handler))();
+    CodeFn(Handler, handler)();
 }
 
 using move_script::Long;
@@ -80,7 +80,7 @@ namespace {
 
 // A handler read from a .data table in place, as the originals' `call` /
 // `jmp [index * 4 + table]` do: the index is not checked.
-Handler EntryWorldmapArea(U address) { return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(worldmap_area::Long(worldmap_area::At(address))))); }
+Handler EntryWorldmapArea(U address) { return CodeFn(Handler, static_cast<U>(worldmap_area::Long(worldmap_area::At(address)))); }
 
 // A world-map record's code pointer at `slot`, by WorldMap_RecordIndex's low
 // byte, read in place. Index 11 (no world map) reads the dwords after the

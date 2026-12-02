@@ -552,7 +552,7 @@ void CrtRest_Inject() {
          bof3::os::GetEnv("BOF3X_RECORD", nullptr, 0) > 0) &&
         bof3::os::GetEnv("BOF3X_CALLTRACE", nullptr, 0) == 0 && !bof3::IsExeHost()) {
         constexpr std::uint32_t kRandSize = 0x22;
-        const auto get_ptd = Low32(Crt_GetPtd);   // still Capcom's
+        const auto get_ptd = OwnCode(Crt_GetPtd);   // still Capcom's
         const bof3::CloneCall calls[] = {{0, nullptr, get_ptd}};
         g_original_copy = reinterpret_cast<int (__cdecl*)()>(
             bof3::CloneOriginal("Rand", bof3::addr::Rand, kRandSize, calls, 1));

@@ -27,8 +27,20 @@
 // and so does the launcher (src/launcher/exe_image.cpp).
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
+#include <new>
 #include <type_traits>
+
+// The based image (docs/based-image-design.md; IDEAS I53, road (B)): the
+// game's words stay 32 bits and name places in a 4 GB window that lies
+// anywhere, so a word becomes a place as window + word. BOF3X_BASED is that
+// build: the compile-only preset linux-x86_64-based today
+// (docs/wide-image-stage-b.md, call 3), linked and run from stage C. Only a
+// 64-bit build can be based.
+#if defined(BOF3X_BASED) && UINTPTR_MAX <= 0xFFFFFFFFu
+#error "BOF3X_BASED is a 64-bit build: the 32-bit build's words are its addresses (docs/based-image-design.md 3)"
+#endif
 
 namespace bof3 {
 
@@ -154,7 +166,39 @@ void SetImageBase(std::uint32_t base);
 // never convert to a data pointer, and the volatile objects the helpers take
 // (`Addr(const volatile void*)`). Anything that is not a pointer is refused
 // at compile time: a word, a Va or a Slot32 is not an address to narrow.
-#if UINTPTR_MAX > 0xFFFFFFFFu
+//
+// The based build (docs/based-image-design.md 3.2): null gives 0; any other
+// address must lie in the window, whose low 32 bits are then its word; and a
+// function pointer is refused at compile time (the owner, 2026-12-01, item
+// 12a): our functions lie outside the window, so a function of ours becomes a
+// word only as OwnCode(&f) (common/code_word.h), and every site still
+// narrowing one is found by the compiler, not by a run.
+#if defined(BOF3X_BASED)
+namespace image {
+// The window's native base: 4 GB on a 4 GB boundary, reserved by the
+// start-up before any initialiser (docs/based-image-design.md 2.1, 2.3).
+// Defined by stage B's start-up unit (WB5a); until then nothing defines it,
+// and the based preset compiles and does not link.
+extern std::uintptr_t g_window;
+}  // namespace image
+template <class P>
+[[gnu::always_inline]] inline std::uint32_t Low32(P p, const char* file = __builtin_FILE(), unsigned line = __builtin_LINE(),
+                                                  const char* function = __builtin_FUNCTION()) {
+    static_assert(std::is_pointer_v<P>, "Low32 narrows a pointer (an object's address), nothing else");
+    static_assert(!std::is_function_v<std::remove_pointer_t<P>>,
+                  "Low32 of a function pointer: in the based build a function of ours becomes a word only as "
+                  "OwnCode(&f) (docs/based-image-design.md 10, item 12a)");
+    if (!p) return 0;
+    const auto v = reinterpret_cast<std::uintptr_t>(p);
+    if ((v >> 32) != (image::g_window >> 32))
+        Fatal("%s:%u %s: %p lies outside the window 0x%llX..0x%llX, where no word of the game can name it "
+              "(docs/based-image-design.md 3.2)",
+              file, line, function, reinterpret_cast<const void*>(v),
+              static_cast<unsigned long long>(image::g_window),
+              static_cast<unsigned long long>(image::g_window) + 0x100000000ull);
+    return static_cast<std::uint32_t>(v);
+}
+#elif UINTPTR_MAX > 0xFFFFFFFFu
 template <class P>
 [[gnu::always_inline]] inline std::uint32_t Low32(P p, const char* file = __builtin_FILE(), unsigned line = __builtin_LINE(),
                                                   const char* function = __builtin_FUNCTION()) {
@@ -185,7 +229,18 @@ namespace bof3 {
 // chokepoint, Crt_malloc and Crt_calloc in crt_rest.cpp): the block itself,
 // checked as Low32 checks; the message names the size. Null passes - a
 // refused allocation is the caller's to see, as today.
-#if UINTPTR_MAX > 0xFFFFFFFFu
+//
+// The based build: the block must lie in the window (the arena is always on
+// there and lies inside it: docs/based-image-design.md 5.3).
+#if defined(BOF3X_BASED)
+[[gnu::always_inline]] inline void* LowBlock(void* p, unsigned bytes, const char* function = __builtin_FUNCTION()) {
+    if (p && (reinterpret_cast<std::uintptr_t>(p) >> 32) != (image::g_window >> 32))
+        Fatal("%s: a heap block of %u bytes at %p lies outside the window 0x%llX, where no word of the game can "
+              "name it (docs/based-image-design.md 5.3: the arena lies inside the window)",
+              function, bytes, p, static_cast<unsigned long long>(image::g_window));
+    return p;
+}
+#elif UINTPTR_MAX > 0xFFFFFFFFu
 [[gnu::always_inline]] inline void* LowBlock(void* p, unsigned bytes, const char* function = __builtin_FUNCTION()) {
     if (reinterpret_cast<std::uintptr_t>(p) > 0xFFFFFFFFu)
         Fatal("%s: a heap block of %u bytes at %p lies above 4 GB, where no word of the game can hold it "
@@ -195,6 +250,133 @@ namespace bof3 {
 }
 #else
 [[gnu::always_inline]] inline void* LowBlock(void* p, unsigned) { return p; }
+#endif
+
+// --- A word as a place: Wide (docs/based-image-design.md 3, 3.1) -------------
+//
+// The one door from a 32-bit word of the game - an image address, a pool
+// packet, a heap block, a stack slot - to a native pointer of type T. Stage B
+// writes every data-side widening through it (WD1..WD10); a code word goes
+// through CodeFn or CodeTarget (common/code_word.h), never this, since
+// window + token is the closed token range.
+//
+//   32-bit:        a macro, the exact tokens of today's widening, so the
+//                  machine code cannot move (tools/codegen_same.py), as
+//                  Low32's macro (above).
+//   narrow 64-bit: the same zero-extension (a signed word converts as
+//                  static_cast<std::uintptr_t> converts it today), through a
+//                  template that refuses a function type.
+//   based:         a null word gives a null pointer, so the game's null tests
+//                  after a widening still hold (3.1); any other word is
+//                  window + word. A function type is refused here too.
+//
+// Write it unqualified, Wide(T, w), as Low32. T is a pointer type with no
+// comma outside parentheses (a macro argument: name a template type by an
+// alias first); w is evaluated once.
+#if UINTPTR_MAX > 0xFFFFFFFFu
+template <class T, class W>
+[[gnu::always_inline]] inline T WidenWord(W w) {
+    static_assert(std::is_pointer_v<T>, "Wide gives a pointer type");
+    static_assert(!std::is_function_v<std::remove_pointer_t<T>>,
+                  "Wide of a function type: a code word becomes a function through CodeFn(T, w) "
+                  "(docs/based-image-design.md 3.1, 9.1)");
+    static_assert(std::is_integral_v<W> || std::is_enum_v<W>, "Wide widens a word, nothing else");
+#if defined(BOF3X_BASED)
+    const auto word = static_cast<std::uint32_t>(w);
+    return word ? reinterpret_cast<T>(image::g_window + word) : nullptr;
+#else
+    return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+#endif
+}
+#define Wide(T, w) (::bof3::WidenWord<T>(w))
+#else
+#define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
+#endif
+
+// --- A value carried in a pointer (docs/based-image-design.md 9.3) ----------
+//
+// A cast whose pointer carries a plain value and names no place in the game's
+// memory - an SDL window id, a GetProcAddress ordinal, an ImGui id, a
+// sentinel, a crash test's deliberate fault address, a number passed in a
+// pointer-typed argument - wrapped so that tools/width_census.py classes it
+// `value_in_pointer` by its spelling, not by a list of lines. The argument
+// itself on every build.
+#define BOF3_VALUE_IN_POINTER(expr) (expr)
+
+// --- An object of ours a word names (docs/based-image-design.md 5.1, 5.2) ----
+//
+// A static of ours whose address the game's words hold - a COM singleton the
+// game calls through, a room the game reads text from - must lie in the
+// window in the based build, where our own data section does not. One macro
+// declares each:
+//
+//   BOF3_IN_WINDOW(Device, g_device, {g_device_vtable, 0, false, 0});
+//   static BOF3_IN_WINDOW(Message[8], g_messages);
+//
+// The third argument, if any, is a braced initialiser; an array is written
+// as its type, T[N]. `static` is written in front of the macro as in front of
+// the declaration; an alignment is not (the based form is a reference, which
+// takes none): BOF3_IN_WINDOW_ALIGNED(A, T, name, ...) gives the object
+// alignas(A).
+//
+//   32-bit and narrow 64-bit: the declaration as written (T name = init;),
+//                  so the code is unchanged by construction.
+//   based:         a reference, bound in a dynamic initialiser to a block of
+//                  the room of ours (a bump allocator inside the window,
+//                  design 2.2, 5.1), the object constructed there from the
+//                  same initialiser (value-initialised without one, as a
+//                  static is zero-initialised). Uses keep their spelling.
+//
+// BOF3_IN_WINDOW_EXTERN(T, name) declares one in another file.
+#if defined(BOF3X_BASED)
+namespace window {
+// A block of the room of ours: `bytes` at `align`, inside the window, never
+// freed; ready before any initialiser (design 2.3 step 1). Defined by stage
+// B's objects unit (WB3a); until then nothing defines it, and the based
+// preset compiles and does not link.
+void* RoomTake(std::size_t bytes, std::size_t align);
+// The object and its initialiser in one aggregate, so an array is
+// constructed in place as a scalar is (an array placement new is not).
+template <class T, std::size_t A = alignof(T)>
+struct alignas(A) Box {
+    T v;
+};
+}  // namespace window
+#define BOF3_IN_WINDOW_BOX(A, T, name, ...)                                                                           \
+    std::type_identity_t<T>& name = (::new (::bof3::window::RoomTake(sizeof(::bof3::window::Box<T, A>), A))        \
+                                         ::bof3::window::Box<T, A>{__VA_ARGS__})                                      \
+                                        ->v
+#define BOF3_IN_WINDOW(T, name, ...) BOF3_IN_WINDOW_BOX(alignof(T), T, name __VA_OPT__(, ) __VA_ARGS__)
+#define BOF3_IN_WINDOW_ALIGNED(A, T, name, ...) BOF3_IN_WINDOW_BOX(A, T, name __VA_OPT__(, ) __VA_ARGS__)
+#define BOF3_IN_WINDOW_EXTERN(T, name) extern std::type_identity_t<T>& name
+#else
+#define BOF3_IN_WINDOW(T, name, ...) std::type_identity_t<T> name __VA_OPT__(= __VA_ARGS__)
+#define BOF3_IN_WINDOW_ALIGNED(A, T, name, ...) alignas(A) std::type_identity_t<T> name __VA_OPT__(= __VA_ARGS__)
+#define BOF3_IN_WINDOW_EXTERN(T, name) extern std::type_identity_t<T> name
+#endif
+
+// --- A DirectInput object as a word (docs/based-image-design.md 5.4) ---------
+//
+// The game's slots DInput_Object, DInput_Keyboard and DInput_Joystick hold a
+// DirectInput object of the system's (dinput.dll), which in the based build
+// lies outside the window. There the word is a handle - index + 1 into a
+// table of ours, so 0 stays null and a stray widening of one lands in the
+// closed first range - and its readers look it up.
+//
+//   32-bit:        DInputWord(p) is Low32(p); DInputOf(T, w) the widening's
+//                  tokens (macros, as Low32 and Wide).
+//   narrow 64-bit: Low32's check and the zero-extension.
+//   based:         the table's lookups, out of line, written with the table by
+//                  stage B's handle unit (WB3b); until then nothing defines
+//                  them, and the based preset compiles and does not link.
+#if defined(BOF3X_BASED)
+std::uint32_t DInputHandle(void* object);
+void* DInputObject(std::uint32_t handle);
+#define DInputWord(p) (::bof3::DInputHandle(p))
+#define DInputOf(T, w) (static_cast<T>(::bof3::DInputObject(w)))
+#else
+#define DInputWord(p) Low32(p)
+#define DInputOf(T, w) Wide(T, w)
 #endif
 
 // The linked range of Capcom's code, 0x401000..0x5C4000 (BOF3.exe's .text to
@@ -315,3 +497,7 @@ constexpr bool operator==(CodeVa a, CodeVa b) { return a.v == b.v; }
 [[gnu::always_inline]] inline std::uint32_t Img(image::Va va) { return Img(va.v); }
 
 }  // namespace bof3
+
+// The code words' helpers (CodeFn, CodeTarget, OwnCode, CodeSlot32), so that
+// every file that places an address has both doors.
+#include "common/code_word.h"

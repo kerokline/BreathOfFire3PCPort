@@ -39,8 +39,8 @@ namespace {
 // A table of code pointers in the exe's data, read as the original reads it:
 // afresh, and indexed without a bound.
 mode_states::Handler Entry(std::uint32_t table, int index) {
-    return reinterpret_cast<mode_states::Handler>(static_cast<std::uintptr_t>(
-        static_cast<std::uint32_t>(mode_states::Long(mode_states::At(table + 4u * static_cast<std::uint32_t>(index))))));
+    return CodeFn(mode_states::Handler,
+        static_cast<std::uint32_t>(mode_states::Long(mode_states::At(table + 4u * static_cast<std::uint32_t>(index)))));
 }
 
 // The field's load wait: File_LoadDone asked first, then a frame's sleep and
@@ -487,7 +487,7 @@ bool Zoom(int delta, unsigned frames, bool pass_flags = false) {
 }
 
 Handler EntryScenaSc1(std::uint32_t table, unsigned index) {
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(At(table + 4u * index)))));
+    return CodeFn(Handler, static_cast<std::uint32_t>(Long(At(table + 4u * index))));
 }
 
 // Scena01_Scene08 step 0's two places (the leader's cell x word 0x1B or 0x1C,
@@ -2279,7 +2279,7 @@ extern "C" void __cdecl Scena01_ObjectHook(unsigned char* object) {
     if (k >= scena_sc1::at::kObjectCount)
         bof3::Fatal("Scena01_ObjectHook: object +0x86 %u past Scena01_ObjectHandlers (%u entries)", k, scena_sc1::at::kObjectCount);
     using ObjectFn = void (__cdecl*)(unsigned char*, unsigned char*);
-    reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(At(::bof3::Img(Scena01_ObjectHandlers_addr) + 4 * k)))))(object, At(::bof3::Img(Cond_Flags_addr) + 0x8));
+    CodeFn(ObjectFn, static_cast<std::uint32_t>(Long(At(::bof3::Img(Scena01_ObjectHandlers_addr) + 4 * k))))(object, At(::bof3::Img(Cond_Flags_addr) + 0x8));
 }
 
 // original 0x53D490: object handler 1: once (flag 0x14), counter 0 = 0, run
@@ -2512,7 +2512,7 @@ extern "C" unsigned char __cdecl Scena01_CellHook(int x, int z) {
     if (found >= scena_sc1::at::kCellCount)
         bof3::Fatal("Scena01_CellHook: cell %u past Scena01_CellHandlers (%u entries)", found, scena_sc1::at::kCellCount);
     using CellFn = unsigned char (__cdecl*)(int, int);
-    return reinterpret_cast<CellFn>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(At(::bof3::Img(Scena01_CellHandlers_addr) + 4u * found)))))(x, z);
+    return CodeFn(CellFn, static_cast<std::uint32_t>(Long(At(::bof3::Img(Scena01_CellHandlers_addr) + 4u * found))))(x, z);
 }
 
 // original 0x53DD50: both of Scena01_CellHandlers' entries: with flag 3 set

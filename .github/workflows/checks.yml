@@ -65,6 +65,13 @@
 #                           block, a naked function, an `unsigned long`, a
 #                           `%p` print - beyond the ones analysis/width_census.tsv
 #                           lists (docs/x64-build-round.md 3, XA1)
+#   tools/width_census.py   the based image's view (docs/wide-image-stage-b.md,
+#     --check-based         call 4): no new bare widening of a game word, every
+#     --no-bare-code        crossing to an object of ours read (a verdict in
+#                           analysis/based_verdicts.tsv), and no code word made
+#                           a callable pointer except through CodeFn /
+#                           CodeTarget (rule 12b, docs/based-image-design.md
+#                           9.4)
 #   tools/tu_renames.py     the source-layout round's rename record,
 #     --check               analysis/tu_renames.tsv: every row well formed,
 #                           its source file in the tree (or moved, by
@@ -170,6 +177,9 @@ jobs:
 
       - name: The width census - no new site in a live file that assumes a 32-bit pointer (no game data)
         run: python tools/width_census.py --check
+
+      - name: The based image's census - no new bare widening, every crossing read, no bare code-side cast (no game data)
+        run: python tools/width_census.py --check-based --no-bare-code
 
       - name: The compiled shaders are made from today's shader sources (no game data)
         run: python tools/compile_shaders.py --check

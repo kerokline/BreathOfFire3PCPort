@@ -24,11 +24,19 @@
       "binaryDir": "${sourceDir}/build-linux-x86_64",
       "toolchainFile": "${sourceDir}/cmake/x86_64-linux.cmake",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
+    },
+    {
+      "name": "linux-x86_64-based",
+      "displayName": "64-bit Linux, the based image's objects: compile only until stage C (docs/based-image-design.md; build target bof3x_compile)",
+      "inherits": "linux-x86_64",
+      "binaryDir": "${sourceDir}/build-linux-x86_64-based",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "BOF3X_BASED": "ON" }
     }
   ],
   "buildPresets": [
     { "name": "i686", "configurePreset": "i686" },
     { "name": "x86_64", "configurePreset": "x86_64" },
-    { "name": "linux-x86_64", "configurePreset": "linux-x86_64" }
+    { "name": "linux-x86_64", "configurePreset": "linux-x86_64" },
+    { "name": "linux-x86_64-based", "configurePreset": "linux-x86_64-based", "targets": ["bof3x_compile"] }
   ]
 }

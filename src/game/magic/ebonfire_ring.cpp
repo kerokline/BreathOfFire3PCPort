@@ -74,7 +74,7 @@ template <typename T, typename F> T As(F* f) { return reinterpret_cast<T>(reinte
 namespace {
 
 unsigned char* Ptr(std::uint32_t cell) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(magic_fx_reached::Long(magic_fx_reached::At(cell)))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(magic_fx_reached::Long(magic_fx_reached::At(cell))));
 }
 
 unsigned char Byte(std::uint32_t address) { return magic_fx_reached::At(address)[0]; }
@@ -173,7 +173,7 @@ void Rtp4(unsigned char* prim, unsigned step) {
 namespace battle_items {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 }  // namespace
 

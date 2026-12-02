@@ -116,7 +116,7 @@ void DispatchEffect4e(const char* who, const void* table, unsigned entries) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_4e.md section 6)",
                     who, state, entries, (unsigned)AddressOf(table));
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(UL(static_cast<const unsigned char*>(table) + 4 * state)))();
+    CodeFn(scenario_harness::Handler, UL(static_cast<const unsigned char*>(table) + 4 * state))();
 }
 
 // Gpu_GetTPage(0, abr, x, y), then Gpu_SetDrawMode(cursor, 0, dtd, the page's
@@ -190,7 +190,7 @@ constexpr unsigned kMostDots = 0x400;
 
 namespace {
 
-unsigned char* P(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* P(U a) { return Wide(unsigned char*, a); }
 
 std::int32_t* PointRest3f(unsigned char* p) { return reinterpret_cast<std::int32_t*>(p); }
 
@@ -1221,7 +1221,7 @@ void EffectKindA0FromRest3f_Inject() {
     // DIV-0206: armed after the self-test, which compares ours with Capcom's at
     // 0x931980.
     static const std::uint8_t pixel_was = 0, pixel_is = 1;
-    bof3::PatchBytes("PixelRoom", Low32(&rest_3f::g_pixel_room), &pixel_was, &pixel_is, 1);
+    bof3::PatchBytes("PixelRoom", &rest_3f::g_pixel_room, &pixel_was, &pixel_is, 1);
     bof3::Log("DIV-0206    kinds 0xA1 / 0xA3's particles in a room of %u (the original's holds 1,306): %s", at::kPartRoom,
               rest_3f::g_pixel_room ? "on" : "OFF (BOF3X_ORIGINAL=PixelRoom)");
 }

@@ -634,7 +634,7 @@ extern "C" void __cdecl Scena02_Frame(void) {
     const int state = static_cast<signed char>(MoveScript_PartyRecords[0x62]);
     if (state < 0 || state >= static_cast<int>(at::kStateCount))
         bof3::Fatal("Scena02_Frame: state %d past Scena02_States (%u entries)", state, at::kStateCount);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena02_States_addr), static_cast<unsigned>(state))))();
+    CodeFn(Handler, Entry(::bof3::Img(Scena02_States_addr), static_cast<unsigned>(state)))();
 }
 
 // original 0x53DDB0: chapter 2's state 0 (Scena02_States entry 0): state 1,
@@ -669,7 +669,7 @@ extern "C" void __cdecl Scena02_Run(void) {
     const int run = MoveScript_Var7;
     if (run < 0 || run >= static_cast<int>(at::kRunCount))
         bof3::Fatal("Scena02_Run: run %d past Scena02_Runs (%u entries)", run, at::kRunCount);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena02_Runs_addr), static_cast<unsigned>(run))))();
+    CodeFn(Handler, Entry(::bof3::Img(Scena02_Runs_addr), static_cast<unsigned>(run)))();
 }
 
 // original 0x53E3E0: run 0, while no scene runs. Only in area 0x1A without
@@ -2384,7 +2384,7 @@ extern "C" void __cdecl Scena02_ObjectHook(unsigned char* object) {
     if (k >= at::kObjectCount)
         bof3::Fatal("Scena02_ObjectHook: object +0x86 %u past Scena02_ObjectHandlers (%u entries)", k, at::kObjectCount);
     using ObjectFn = void (__cdecl*)(unsigned char*, unsigned char*);
-    reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena02_ObjectHandlers_addr), k)))(object, At(::bof3::Img(Cond_Flags_addr) + 0x10));
+    CodeFn(ObjectFn, Entry(::bof3::Img(Scena02_ObjectHandlers_addr), k))(object, At(::bof3::Img(Cond_Flags_addr) + 0x10));
 }
 
 // original 0x541D30..0x542060: the object handlers (object, row), neither

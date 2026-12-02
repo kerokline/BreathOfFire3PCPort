@@ -120,7 +120,7 @@ const unsigned char* FormTable() {
     const unsigned facing = Owner()[8];
     const unsigned kind = Mem(::bof3::Img(BattlePhases_B89_addr))[0];
     const std::uint32_t cell = ::bof3::Img(kFormFiles.v) + kind * 8u + (facing == 0 || facing == 1 ? 0u : 4u);
-    return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(U(move_script::Long(Mem(cell)))));
+    return Wide(const unsigned char*, U(move_script::Long(Mem(cell))));
 }
 
 }  // namespace

@@ -18,10 +18,9 @@ bool MusicLogOn();  // sound.cpp: BOF3X_MUSIC_LOG
 namespace sound_st {
 namespace {
 
-std::uint32_t Address(const volatile void* p) { return Low32(p); }
 std::uint32_t Dword(std::uint32_t address) {
     std::uint32_t v;
-    std::memcpy(&v, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address)), sizeof v);
+    std::memcpy(&v, Wide(const void*, address), sizeof v);
     return v;
 }
 
@@ -49,7 +48,7 @@ void CutStop(int frames) {
 
 void ArmStopCuts() {
     const std::uint8_t was = 0, is = 1;
-    bof3::PatchBytes("StopCuts", Address(&g_stop_cuts), &was, &is, 1);
+    bof3::PatchBytes("StopCuts", &g_stop_cuts, &was, &is, 1);
     bof3::Log("DIV-0173    a music stop cuts the song, as the PlayStation's SsSepStop does, instead of fading it "
               "(on unless the line above says OFF)");
 }
@@ -80,7 +79,7 @@ void KeyOffOneShots() {
         bool looping = false;
         for (unsigned c = 0; c < kChannels; ++c) looping = looping || Sound_Channels[c] == shot.buffer;
         if (looping) continue;
-        sound::g.sndbuf_stop(reinterpret_cast<void*>(static_cast<std::uintptr_t>(shot.buffer)));
+        sound::g.sndbuf_stop(Wide(void*, shot.buffer));
     }
 }
 
@@ -95,7 +94,7 @@ void Released(std::uint32_t buffer) {
 
 void ArmOneShotKeyOff() {
     const std::uint8_t was = 0, is = 1;
-    bof3::PatchBytes("OneShotKeyOff", Address(&g_one_shot_key_off), &was, &is, 1);
+    bof3::PatchBytes("OneShotKeyOff", &g_one_shot_key_off, &was, &is, 1);
     bof3::Log("DIV-0174    a battle action's effect stops the one-shot sound effects the last one left sounding "
               "(on unless the line above says OFF)");
 }

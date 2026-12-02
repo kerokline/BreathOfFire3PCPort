@@ -81,7 +81,7 @@ void DispatchEffect5c(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: sub-state byte +2 is %u, past the %u entries of 0x%X - the original jumps through the dword "
                     "after (docs/effect_5c.md section 6)",
                     who, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * state))))();
+    CodeFn(Handler, UL(At(table + 4 * state)))();
 }
 
 // The map: AreaMap_Header's first byte the row length, AreaMap_Bytes a byte a

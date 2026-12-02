@@ -30,11 +30,11 @@ using scena_sc12::PlaceFn;
 
 using scena_sc12::VoidFn;
 
-unsigned char& B(std::uint32_t a) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char& B(std::uint32_t a) { return *Wide(unsigned char*, a); }
 
-std::uint16_t& W(std::uint32_t a) { return *reinterpret_cast<std::uint16_t*>(static_cast<std::uintptr_t>(a)); }
+std::uint16_t& W(std::uint32_t a) { return *Wide(std::uint16_t*, a); }
 
-std::uint32_t& D(std::uint32_t a) { return *reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(a)); }
+std::uint32_t& D(std::uint32_t a) { return *Wide(std::uint32_t*, a); }
 
 unsigned Area() { return Game_AreaNumber; }
 
@@ -396,7 +396,7 @@ void BattleBytes() { SH_AT(KindFn, scena_sc12::at::kBattleBytes.v)(0x26); }
 // (group SC13's), 1 Scena12_EnterArea, 2 Scena12_Run.
 SC12_EXPORT void __cdecl Scena12_Frame(void) {
     const int state = static_cast<signed char>(MoveScript_PartyRecords[0x62]);
-    reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena12_States_addr), state, scena_sc12::at::kStateCount, "Scena12_Frame")))();
+    CodeFn(VoidFn, Entry(::bof3::Img(Scena12_States_addr), state, scena_sc12::at::kStateCount, "Scena12_Frame"))();
 }
 
 // original 0x55E4F0: state 1, once per area entered - by Game_AreaNumber
@@ -414,7 +414,7 @@ SC12_EXPORT void __cdecl Scena12_EnterArea(void) {
 // MoveScript_Var7: 0, 3 a bare ret (0x437CC0), 1 Run1, 2 Run2, 4..9 Run4..9.
 SC12_EXPORT void __cdecl Scena12_Run(void) {
     const int run = MoveScript_Var7;
-    reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(Entry(::bof3::Img(Scena12_Runs_addr), run, scena_sc12::at::kRunCount, "Scena12_Run")))();
+    CodeFn(VoidFn, Entry(::bof3::Img(Scena12_Runs_addr), run, scena_sc12::at::kRunCount, "Scena12_Run"))();
 }
 
 // original 0x55EA90: run 1. Step 0xA: unless the request byte is 2, counter 0
@@ -1299,8 +1299,8 @@ SC12_EXPORT void __cdecl Scena12_Run9(void) {
 SC12_EXPORT void __cdecl Scena12_ObjectTrigger(unsigned char* object) {
     const std::uint32_t bits = Chapter_FlagRow;
     const unsigned index = object[0x86];
-    reinterpret_cast<ObjectEntry>(static_cast<std::uintptr_t>(
-        Entry(::bof3::Img(Scena12_Objects_addr), static_cast<int>(index), scena_sc12::at::kObjectCount, "Scena12_ObjectTrigger")))(object, bits);
+    CodeFn(ObjectEntry,
+        Entry(::bof3::Img(Scena12_Objects_addr), static_cast<int>(index), scena_sc12::at::kObjectCount, "Scena12_ObjectTrigger"))(object, bits);
 }
 
 // original 0x5618A0: entry 6 - run 1, step 0.
@@ -1457,11 +1457,11 @@ SC12_EXPORT unsigned char __cdecl Scena12_StepHook(int x, int z) {
 // match, or 0xFF; negative (as a signed byte) answers 0xFF; else a tail jump
 // through Scena12_CellHooks with (a, b), whose al is the answer.
 SC12_EXPORT unsigned char __cdecl Scena12_CellHook(unsigned a, unsigned b) {
-    const unsigned char found = SH_AT(CellFindFn, scena_sc12::at::kCellFind.v)(reinterpret_cast<const void*>(::bof3::Img(Scena12_CellRecords_addr)), 4, a, b);
+    const unsigned char found = SH_AT(CellFindFn, scena_sc12::at::kCellFind.v)(Wide(const void*, ::bof3::Img(Scena12_CellRecords_addr)), 4, a, b);
     const int index = static_cast<signed char>(found);
     if (index < 0) return 0xFF;
-    return reinterpret_cast<CellEntry>(static_cast<std::uintptr_t>(
-        Entry(::bof3::Img(Scena12_CellHooks_addr), index, scena_sc12::at::kCellHookCount, "Scena12_CellHook")))(a, b);
+    return CodeFn(CellEntry,
+        Entry(::bof3::Img(Scena12_CellHooks_addr), index, scena_sc12::at::kCellHookCount, "Scena12_CellHook"))(a, b);
 }
 
 // original 0x561D10: Scena12_CellHooks entries 0..2: ScriptFlags_Set40, the

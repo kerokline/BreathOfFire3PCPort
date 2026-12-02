@@ -63,7 +63,7 @@ unsigned char& Cell(unsigned i) { return move_script::At(::bof3::Img(member_spri
 std::uint32_t U(const unsigned char* at) { return static_cast<std::uint32_t>(move_script::Long(at)); }
 
 void Dispatch(const std::uint32_t* table, unsigned index) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
+    CodeFn(Handler, table[index])();
 }
 
 // `cdq; xor eax, edx; sub eax, edx`: INT_MIN stays INT_MIN.
@@ -123,7 +123,7 @@ HandlerRest1a CodeAt(URest1a table, unsigned count, unsigned index, const char* 
     if (index >= count)
         bof3::Fatal("%s: index %u is past its table's %u entries at 0x%X; the original jumps through 0x%X", who, index,
                     count, static_cast<unsigned>(::bof3::VaOf(table)), static_cast<unsigned>(::bof3::VaOf(cell)));
-    return reinterpret_cast<HandlerRest1a>(static_cast<std::uintptr_t>(static_cast<URest1a>(L(cell))));
+    return CodeFn(HandlerRest1a, static_cast<URest1a>(L(cell)));
 }
 
 }  // namespace
@@ -133,7 +133,7 @@ HandlerRest1a CodeAt(URest1a table, unsigned count, unsigned index, const char* 
 namespace field_hidden {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 }  // namespace
 
@@ -181,7 +181,7 @@ Callees g = kOriginals;
 namespace member_sprites {
 namespace {
 
-template <class To> To Fn(std::uint32_t address) { return reinterpret_cast<To>(static_cast<std::uintptr_t>(address)); }
+template <class To> To Fn(std::uint32_t address) { return CodeFn(To, address); }
 
 }  // namespace
 
@@ -190,9 +190,9 @@ template <class To> To Fn(std::uint32_t address) { return reinterpret_cast<To>(s
 // nobody's, Capcom's addresses typed from their call sites and, where read,
 // their first instructions (docs/member-sprites.md, section 3).
 const Callees kOriginals = {
-    Sprite_RestoreClut, reinterpret_cast<const std::uint32_t*>(::bof3::Img(Member_States_addr)),
+    Sprite_RestoreClut, Wide(const std::uint32_t*, ::bof3::Img(Member_States_addr)),
     Sprite_ClearSteps, MapView_GroundAt, Sprite_SetAnimation,
-    reinterpret_cast<const std::uint32_t*>(::bof3::Img(at::kControlStates.v)), Sprite_ScriptTick,
+    Wide(const std::uint32_t*, ::bof3::Img(at::kControlStates.v)), Sprite_ScriptTick,
     Fn<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Field_Tile89)), Fn<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Field_Tile8A)),
     Sprite_EnsureAnimation, Member_Idle, Member_FollowStep,
     Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderPushObjects)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_JumpSetUp)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_JumpCheckHeight)),

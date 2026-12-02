@@ -76,7 +76,7 @@ void Jump(U table, unsigned count, int index, const char* who) {
     if (index < 0 || static_cast<unsigned>(index) >= count)
         bof3::Fatal("%s: state %d is outside its table's %u entries at 0x%X; the original jumps through 0x%X", who, index, count,
                     static_cast<unsigned>(::bof3::VaOf(table)), static_cast<unsigned>(::bof3::VaOf(table + 4 * static_cast<U>(index))));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(L(table + 4 * static_cast<U>(index))))();
+    CodeFn(Handler, L(table + 4 * static_cast<U>(index)))();
 }
 
 // The community record k (0x9046D0 + 8k): ours writes only the 60; past them
@@ -206,7 +206,7 @@ void Dispatch(const char* who, const std::uint32_t* table, unsigned entries, U b
         bof3::Fatal("%s: the byte 0x%X is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_4c.md section 7)",
                     who, (unsigned)::bof3::VaOf(byte_address), index, entries, (unsigned)::bof3::VaOf(Key(table)));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
+    CodeFn(Handler, table[index])();
 }
 
 // An index into a run of bytes or a table outside its room: the original reads
@@ -2289,8 +2289,7 @@ extern "C" void __cdecl CommuHiLo_DrawChoice(int x, int y, unsigned label, unsig
         SH_CALL(Text_DrawAt)(word_x, y + 3, m == 2 ? 7 : 0, 0xFF, word);
         return;
     }
-    const auto* const text = reinterpret_cast<const unsigned char*>(
-        static_cast<std::uintptr_t>(L(::bof3::Img(at::kChoiceLabels.v) + 4 * i)));
+    const auto* const text = Wide(const unsigned char*, L(::bof3::Img(at::kChoiceLabels.v) + 4 * i));
     SH_CALL(Text_DrawAt)(x + 0xB, y + 3, m == 2 ? 7 : 0, 2, text);
 }
 
@@ -2973,13 +2972,13 @@ void CommuBoardFromRest4b_Inject() {
     {
         // DIV-0200, after the self-test (which compares Capcom's draw).
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("FaerieNameEnd", static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&rest_4b::g_faerie_name_end)), &was, &is, 1);
+        bof3::PatchBytes("FaerieNameEnd", &rest_4b::g_faerie_name_end, &was, &is, 1);
     }
     // DIVERGENCE DIV-0027 (amended 2026-10-26): after the self-test, which
     // compares the original's panel; a Latin overlay only (DIV-0056).
     if (Lang_Latin()) {
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("BoardYesNoLayout", Low32(&g_board_yes_no_layout),
+        bof3::PatchBytes("BoardYesNoLayout", &g_board_yes_no_layout,
                          &was, &is, 1);
         bof3::Log("DIV-0027    the faerie board's \"Do you accept?\": answers re-spaced, the tile over each");
     }

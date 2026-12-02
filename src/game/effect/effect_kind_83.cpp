@@ -33,7 +33,7 @@ U UL(const unsigned char* p) { return static_cast<U>(Long(p)); }
 
 void SetUL(unsigned char* p, U v) { SetLong(p, static_cast<std::int32_t>(v)); }
 
-unsigned char* P(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* P(U a) { return Wide(unsigned char*, a); }
 
 // Sprite_Current pointed at `object` for `count` adds of `step` to its dword
 // `offset`, then +1 `next` (and +9 `wait` when given) on the effect record and

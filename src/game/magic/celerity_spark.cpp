@@ -34,7 +34,7 @@ using namespace battle_odds;
 
 namespace {
 
-unsigned char* AtBattleOdds(battle_odds::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtBattleOdds(battle_odds::U address) { return Wide(unsigned char*, address); }
 
 U Long(const unsigned char* p) {
     U v;
@@ -134,7 +134,7 @@ float* Fl(unsigned char* p) { return reinterpret_cast<float*>(p); }
 // (the originals' is not).
 void CallCell(const std::uint32_t* table, unsigned entries, unsigned index, const char* who) {
     if (index >= entries) bof3::Fatal("%s: index %u, past the %u-entry table", who, index, entries);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
+    CodeFn(Handler, table[index])();
 }
 
 // A stack table's handler by the phase +1.

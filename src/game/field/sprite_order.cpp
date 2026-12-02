@@ -32,7 +32,7 @@ void SelfTestListSwap(ListSwapFn theirs) {
     std::memcpy(saved, Sprite_DrawList, sizeof saved);
     unsigned bad = 0, same_index = 0, beyond = 0;
     for (unsigned round = 0; round < kRounds; ++round) {
-        for (auto& p : input) p = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Rng()));
+        for (auto& p : input) p = BOF3_VALUE_IN_POINTER(reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Rng())));
         // The caller's arguments are whole registers with only the low byte
         // meant, so the upper 24 bits are noise here too.
         unsigned i = Rng(), j = Rng() % 8 == 0 ? (Rng() & ~0xFFu) | (i & 0xFF) : Rng();

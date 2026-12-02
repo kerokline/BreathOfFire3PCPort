@@ -51,7 +51,7 @@ namespace {
 // any object whose first 0x80 bytes are a sprite object's.
 // A pointer the original keeps in a dword, read afresh.
 unsigned char* PtrIn(const unsigned char* at) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(field_hidden::Long(at))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(field_hidden::Long(at)));
 }
 
 }  // namespace
@@ -88,7 +88,7 @@ template <class T> T Get(const unsigned char* object, unsigned at) {
     if constexpr (std::is_pointer_v<T>) {
         std::uint32_t w;
         std::memcpy(&w, object + at, sizeof w);
-        return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+        return Wide(T, w);
     } else {
         T v;
         std::memcpy(&v, object + at, sizeof v);
@@ -147,7 +147,7 @@ template <class T> T GetSpriteFind(const unsigned char* at, unsigned offset) {
     if constexpr (std::is_pointer_v<T>) {
         std::uint32_t w;
         std::memcpy(&w, at + offset, sizeof w);
-        return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+        return Wide(T, w);
     } else {
         T v;
         std::memcpy(&v, at + offset, sizeof v);
@@ -702,7 +702,7 @@ void SpriteFromSpritePose_Inject() {
     {
         // DIV-0164: after the self-test, which compared Capcom's masked store.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("SpriteReachWord", Low32(&sprite_pose::g_reach_word), &was, &is, 1);
+        bof3::PatchBytes("SpriteReachWord", &sprite_pose::g_reach_word, &was, &is, 1);
         bof3::Log("DIV-0164    the bank setter stores the sprite's reach byte as a whole dword +0x70 (on unless the line above says OFF)");
     }
 }

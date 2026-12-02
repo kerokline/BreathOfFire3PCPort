@@ -108,7 +108,7 @@ using namespace tex_page;
 
 namespace {
 
-unsigned char* AtBattleDraw(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtBattleDraw(U address) { return Wide(unsigned char*, address); }
 
 battle_draw::U LongBattleDraw(const unsigned char* p) {
     battle_draw::U v;
@@ -144,7 +144,7 @@ inline float X87DivBattleDraw(float a, float b) {
 }
 
 // D3d_Device, read afresh before every COM call as the original does.
-void** DeviceBattleDraw() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(AtBattleDraw(::bof3::Img(D3d_Device_addr))))); }
+void** DeviceBattleDraw() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(AtBattleDraw(::bof3::Img(D3d_Device_addr)))); }
 
 void* MethodBattleDraw(void** device, U offset) { return (*reinterpret_cast<void***>(device))[offset / 4]; }
 
@@ -195,7 +195,7 @@ namespace d3d_draw {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 U Word(const unsigned char* p) {
     std::uint16_t v;
@@ -292,7 +292,7 @@ inline float X87IntSubDivInt(std::int32_t e, float k, std::int32_t n) {
 }
 
 // D3d_Device, read afresh before every COM call as the original does.
-void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr))))); }
+void** Device() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))); }
 
 void* Method(void** device, U offset) { return (*reinterpret_cast<void***>(device))[offset / 4]; }
 
@@ -419,7 +419,7 @@ namespace d3d_list {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 U Long(U address) {
     U v;
@@ -439,7 +439,7 @@ void PutWord(U address, U v) {
 }
 
 void Scene(U offset) {   // 0x24 BeginScene, 0x28 EndScene; the device re-read each time
-    void** device = reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))));
+    void** device = Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr))));
     reinterpret_cast<std::int32_t(__stdcall*)(void*)>((*reinterpret_cast<void***>(device))[offset / 4])(device);
 }
 
@@ -550,7 +550,7 @@ namespace d3d_rest {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 U Addr(const void* p) { return Low32(p); }
 
@@ -668,7 +668,7 @@ inline U X87FimulFtol(std::int32_t c, float k, std::int32_t chan) {
 }
 
 // D3d_Device, read afresh before every call as the original does.
-void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr))))); }
+void** Device() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))); }
 
 void* Method(void** object, U offset) { return (*reinterpret_cast<void***>(object))[offset / 4]; }
 
@@ -700,7 +700,7 @@ std::int32_t DrawVertices(U type, U count) {
 }
 
 // A surface pointer read from its global at the moment of the call.
-void** SurfaceAt(U address) { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(address)))); }   // the slot's 32-bit word
+void** SurfaceAt(U address) { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(At(address))); }   // the slot's 32-bit word
 
 // IDirectDrawSurface4::Lock(rect, desc, flags, event), Unlock(rect), Blt(dst rect, src, src rect, flags, fx).
 std::int32_t Lock(void** surface, void* desc) {
@@ -736,7 +736,7 @@ namespace display_env {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 U Long(U address) {
     U v;
@@ -777,7 +777,7 @@ namespace {
 
 using U = std::uint32_t;
 
-unsigned char* AtDisplaySetup(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtDisplaySetup(U address) { return Wide(unsigned char*, address); }
 
 void PutLongDisplaySetup(U address, U v) { std::memcpy(AtDisplaySetup(address), &v, sizeof v); }
 
@@ -965,7 +965,7 @@ render::Options ReadOptions(void* hwnd, bool borderless) {
     return o;
 }
 
-unsigned char* AtFieldMisc(field_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtFieldMisc(field_misc::U address) { return Wide(unsigned char*, address); }
 
 field_misc::U LongFieldMisc(const unsigned char* p) {
     field_misc::U v;
@@ -1000,7 +1000,7 @@ inline float X87DivFieldMisc(float a, float b) {
 }
 
 // D3d_Device, read afresh before every COM call as the original does.
-void** DeviceFieldMisc() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(AtFieldMisc(::bof3::Img(D3d_Device_addr))))); }
+void** DeviceFieldMisc() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(AtFieldMisc(::bof3::Img(D3d_Device_addr)))); }
 
 void* MethodFieldMisc(void** device, U offset) { return (*reinterpret_cast<void***>(device))[offset / 4]; }
 
@@ -1207,7 +1207,7 @@ namespace {
 
 using U = std::uint32_t;
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 U Word(const unsigned char* p) {
     std::uint16_t v;
@@ -1232,7 +1232,7 @@ void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
 
 // The device, read afresh before every COM call as the original does.
-void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr))))); }
+void** Device() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))); }
 
 void* Method(void** device, U offset) { return (*reinterpret_cast<void***>(device))[offset / 4]; }
 
@@ -1257,7 +1257,7 @@ namespace psx_rest {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 U Long(U address) {
     U v;
@@ -1298,7 +1298,7 @@ namespace sound_rest {
 
 namespace {
 
-unsigned char* At(std::uint32_t address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(std::uint32_t address) { return Wide(unsigned char*, address); }
 
 std::uint32_t Address(const volatile void* p) { return Low32(p); }
 
@@ -1331,7 +1331,7 @@ namespace sprt_draw {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 U Word(const unsigned char* p) {
     std::uint16_t v;
@@ -1393,7 +1393,7 @@ inline float X87IntAddMul(std::int32_t i, float b, float c) {
 }
 
 // D3d_Device, read afresh before the COM call as the original does.
-void** Device() { return reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr))))); }
+void** Device() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))); }
 
 void* Method(void** device, U offset) { return (*reinterpret_cast<void***>(device))[offset / 4]; }
 
@@ -1490,9 +1490,9 @@ namespace tex_cells {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
-void* Ptr(U address) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(address)); }
+void* Ptr(U address) { return Wide(void*, address); }
 
 U Addr(const void* p) { return Low32(p); }
 
@@ -1650,7 +1650,7 @@ namespace tex_page {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 U Long(U address) {
     U v;
@@ -1687,7 +1687,7 @@ void PutWord(unsigned char* p, U v) {
 
 // One COM call: slot `offset` of the object's vtable, stdcall, `this` first.
 template <typename... A> std::int32_t Com(U object, U offset, A... args) {
-    void* o = reinterpret_cast<void*>(static_cast<std::uintptr_t>(object));
+    void* o = Wide(void*, object);
     auto fn = reinterpret_cast<std::int32_t(__stdcall*)(void*, A...)>((*reinterpret_cast<void***>(o))[offset / 4]);
     return fn(o, args...);
 }
@@ -1711,7 +1711,7 @@ constexpr void* kNoRect = nullptr;     // Lock's RECT *: the whole surface
 struct alignas(4) Desc {
     unsigned char b[0x7C];
     U Pitch() const { return Long(b + 0x10); }
-    void* Surface() const { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(Long(b + 0x24))); }
+    void* Surface() const { return Wide(void*, Long(b + 0x24)); }
 };
 
 // The rectangle every Blt of a page names on both sides: {0, 0, 256, 256}.
@@ -1751,7 +1751,7 @@ template <class Fn>
 Fn Import(U slot) {
     std::uint32_t word;   // the import slot is a 32-bit word: Windows' function on i686, its thunk on x86-64 (design 4)
     std::memcpy(&word, At(slot), sizeof word);
-    return reinterpret_cast<Fn>(static_cast<std::uintptr_t>(word));
+    return CodeFn(Fn, word);
 }
 std::uint32_t __stdcall ImportSetTextColor(void* hdc, std::uint32_t color) {
     return Import<std::uint32_t (__stdcall*)(void*, std::uint32_t)>(::bof3::Img(PsxRest_ImportSetTextColor_addr))(hdc, color);
@@ -1797,7 +1797,7 @@ namespace d3d_draw {
 const Callees kOriginals = {
     D3d_PrimColor,
     D3d_BindTexture,
-    reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(kRetOnly.v))),
+    CodeFn(void (__cdecl*)(unsigned), ::bof3::Code(kRetOnly.v)),
     D3d_SetBlend,
     D3d_SetShadeMode,
     D3d_CellTexture,
@@ -1817,7 +1817,7 @@ namespace d3d_list {
 namespace {
 
 using Handler = std::int32_t(__cdecl*)(const unsigned char*);
-Handler H(U address) { return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(::bof3::CodePlace(address))); }
+Handler H(U address) { return CodeFn(Handler, ::bof3::CodePlace(address)); }
 
 }  // namespace
 
@@ -1852,7 +1852,7 @@ namespace d3d_rest {
 const Callees kOriginals = {
     D3d_PrimColor,
     D3d_BindTexture,
-    reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(kRetOnly.v))),
+    CodeFn(void (__cdecl*)(unsigned), ::bof3::Code(kRetOnly.v)),
     D3d_SetBlend,
     D3d_SetShadeMode,
     Gfx_ClutPixels,
@@ -1872,7 +1872,7 @@ namespace glyph_draw {
 const Callees kOriginals = {
     D3d_PrimColor,
     Font_GlyphTexture,
-    reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(kRetOnly.v))),
+    CodeFn(void (__cdecl*)(unsigned), ::bof3::Code(kRetOnly.v)),
     D3d_SetBlend,
     D3d_SetShadeMode,
     Font_BuildGlyphTexture,
@@ -1888,7 +1888,7 @@ namespace sprt_draw {
 const Callees kOriginals = {
     D3d_PrimColor,
     D3d_BindTexture,
-    reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(kRetOnly.v))),
+    CodeFn(void (__cdecl*)(unsigned), ::bof3::Code(kRetOnly.v)),
     D3d_SetBlend,
     D3d_SetShadeMode,
 };
@@ -2567,7 +2567,7 @@ std::int32_t D3d_BindTexture(unsigned tpage, unsigned clut) {
     // sampled. Does nothing under Capcom's DirectX 6 objects.
     if (mode & 2) {
         const unsigned char* key = d3d_draw::At(::bof3::Img(Gfx_TexCacheKey_addr));
-        render::NoteDirectPage(reinterpret_cast<void*>(static_cast<std::uintptr_t>(texture)),
+        render::NoteDirectPage(Wide(void*, texture),
                                (page & 0xF) * 64 + d3d_draw::Short(key), (page & 0x10) * 16 + d3d_draw::Short(key + 2), d3d_draw::Short(key + 4),
                                d3d_draw::Short(key + 6));
     }
@@ -3839,7 +3839,7 @@ extern "C" void __cdecl D3d_ReleaseAfterDraw() {
 }
 
 extern "C" char* __cdecl Display_DeviceName(int device) {
-    return reinterpret_cast<char*>(static_cast<std::uintptr_t>(::bof3::Img(0x6C3A68) + static_cast<U>(device) * 0x13C));
+    return Wide(char*, ::bof3::Img(0x6C3A68) + static_cast<U>(device) * 0x13C);
 }
 
 // original 0x5A66B0. GDI text on the back buffer: GetDC on DDraw_BackBuffer as
@@ -4055,7 +4055,7 @@ void D3dFromD3dRest_Inject() {
         if (n > 1 || (n == 1 && text[0] != '0' && text[0] != '1')) bof3::Fatal("BOF3X_TILE1 must be 0 or 1");
         if (!off) {
             static const std::uint8_t was = 0, is = 1;
-            bof3::PatchBytes("Tile1Quad", Low32(&g_tile1_quad),
+            bof3::PatchBytes("Tile1Quad", &g_tile1_quad,
                              &was, &is, 1);
             bof3::Log("DIV-0077    TILE_1 drawn as a scale-sized quad, the PlayStation pixel's footprint (BOF3X_TILE1=0 for the point)");
         }

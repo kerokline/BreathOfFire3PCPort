@@ -51,7 +51,7 @@ struct Decoder {
 static_assert(offsetof(Decoder, frame) == 0x14, "the frame pointer is read at decoder + 0x14");
 static_assert(offsetof(Frame, bytes) == 8, "the frame's bytes are read at frame + 8");
 
-Frame* FrameOf(Decoder* d) { return reinterpret_cast<Frame*>(static_cast<std::uintptr_t>(d->frame)); }
+Frame* FrameOf(Decoder* d) { return Wide(Frame*, d->frame); }
 
 // What the frame's byte count holds after the end of the stream is reported:
 // Capcom's decoder writes nothing to `out` and leaves the last frame's count,
@@ -136,7 +136,7 @@ int __stdcall Open(void* decoder, const char* name, int mode) {
     Decoder* d = D(decoder);
     std::uint32_t size, address;
     if (!ParseName(name, &size, &address)) bof3::Fatal("DIV-0091: Mp3_Open's name \"%s\" is not size@address", name);
-    d->data = reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(address));
+    d->data = Wide(const std::uint8_t*, address);
     d->size = size;
     d->pos = 0;
     d->opened = true;
@@ -327,7 +327,7 @@ struct Run {
 std::uint32_t FrameBytes(void* decoder) {
     std::uint32_t frame, bytes;
     std::memcpy(&frame, static_cast<const unsigned char*>(decoder) + 0x14, 4);
-    std::memcpy(&bytes, reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(frame)) + 8, 4);
+    std::memcpy(&bytes, Wide(const unsigned char*, frame) + 8, 4);
     return bytes;
 }
 

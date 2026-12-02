@@ -74,7 +74,7 @@ unsigned char B(std::uint32_t address) { return battle_actions::At(address)[0]; 
 void SetB(std::uint32_t address, unsigned v) { battle_actions::At(address)[0] = static_cast<unsigned char>(v); }
 
 unsigned char* PtrAt(std::uint32_t address) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(battle_actions::Long(battle_actions::At(address)))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(battle_actions::Long(battle_actions::At(address))));
 }
 
 void SetPtrAt(std::uint32_t address, const unsigned char* p) {
@@ -96,7 +96,7 @@ unsigned char* Enemy(unsigned actor) { return battle_actions::At(::bof3::Img(Bat
 using Handler = void (__cdecl*)();
 
 Handler StepBattleActions(std::uint32_t table, unsigned index) {
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(L(table + (index & 0xFF) * 4))));
+    return CodeFn(Handler, static_cast<std::uint32_t>(L(table + (index & 0xFF) * 4)));
 }
 
 // DIV-0216 (DoubleHitSwords): the Definitive Edition hack's one test, shared by
@@ -223,7 +223,7 @@ std::uint32_t Dispatch(const char* who, U table, unsigned index, unsigned entrie
         bof3::Fatal("%s: the step byte is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/battle_e1.md section 7)",
                     who, index, entries, (unsigned)table);
-    return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(LBattleE1(table + 4 * index)))(through);
+    return CodeFn(Entry, LBattleE1(table + 4 * index))(through);
 }
 
 // The party's +0x130 dword (the loss steps' and the notices' flag bits).
@@ -252,7 +252,7 @@ namespace {
 unsigned char& BBattlePhases(std::uint32_t address) { return *battle_phases::At(address); }
 
 unsigned char* PtrAtBattlePhases(std::uint32_t address) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(battle_phases::Long(battle_phases::At(address)))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(battle_phases::Long(battle_phases::At(address))));
 }
 
 void SetPtrAtBattlePhases(std::uint32_t address, const unsigned char* p) {
@@ -275,7 +275,7 @@ unsigned char* MenuRecord() { return PtrAtBattlePhases(::bof3::Img(battle_phases
 // read at the jump, the index not checked (the tables are followed by more
 // tables and data; docs/battle_phases.md section 3).
 void JumpThrough(std::uint32_t table, unsigned index) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(battle_phases::Long(battle_phases::At(table + index * 4)))))();
+    CodeFn(Handler, static_cast<std::uint32_t>(battle_phases::Long(battle_phases::At(table + index * 4))))();
 }
 
 // The command record's +0x10 (the actor's +0x134) bit 1 greys commands 2 and
@@ -350,7 +350,7 @@ void Inc(std::uint32_t address) { ++*move_script::At(address); }
 // state byte of the combat route stays inside its table, and one past it
 // reads the next table's first entry, the same code either way.
 Step EntryBattleTurnSteps(std::uint32_t table, unsigned index) {
-    return reinterpret_cast<Step>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(move_script::Long(move_script::At(table + index * 4)))));
+    return CodeFn(Step, static_cast<std::uint32_t>(move_script::Long(move_script::At(table + index * 4))));
 }
 
 U LRest3a(U address) { return static_cast<U>(move_script::Long(move_script::At(address))); }
@@ -360,7 +360,7 @@ std::uint32_t DispatchRest3a(const char* who, U table, unsigned index, unsigned 
         bof3::Fatal("%s: the step byte is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_3a.md section 7)",
                     who, index, entries, (unsigned)::bof3::VaOf(table));
-    return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(LRest3a(table + 4 * index)))(through);
+    return CodeFn(Entry, LRest3a(table + 4 * index))(through);
 }
 
 }  // namespace
@@ -370,7 +370,7 @@ std::uint32_t DispatchRest3a(const char* who, U table, unsigned index, unsigned 
 namespace battle_setup {
 namespace {
 
-template <typename F> F Fn(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
+template <typename F> F Fn(std::uint32_t address) { return CodeFn(F, address); }
 
 }  // namespace
 
@@ -406,7 +406,7 @@ Callees g = kOriginals;
 namespace battle_actions {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 }  // namespace
 
@@ -447,7 +447,7 @@ Callees g = kOriginals;
 namespace battle_turn_steps {
 namespace {
 
-template <typename F> F Fn(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
+template <typename F> F Fn(std::uint32_t address) { return CodeFn(F, address); }
 
 }  // namespace
 
@@ -1472,7 +1472,7 @@ extern "C" void __cdecl BattleAction_End(void) {
         const std::uint32_t flags = static_cast<std::uint32_t>(battle_actions::Long(a <= 2 ? Party(a) + 0x130 : Enemy(a) + 0x110));
         CopyStats(a);
         const std::uint32_t text = static_cast<std::uint32_t>(L((flags & 0x8000) != 0 ? ::bof3::Img(BattleActions_TextCounter_addr) : ::bof3::Img(BattleActions_TextMiss_addr)));
-        battle_actions::g.banner_add(1, 0, 0, 0xF, reinterpret_cast<const char*>(static_cast<std::uintptr_t>(text)));
+        battle_actions::g.banner_add(1, 0, 0, 0xF, Wide(const char*, text));
         WindowRecords[4].state = 1;
         BattleActions_Step = 0;
         BattleE4_Step2 = 1;
@@ -2274,7 +2274,7 @@ void BattleActionFromBattleActions_Inject() {
     {
         // DIV-0167: after the self-test, which compared Capcom's preload.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("EffectKeyOff", Low32(&battle_actions::g_effect_key_off), &was, &is, 1);
+        bof3::PatchBytes("EffectKeyOff", &battle_actions::g_effect_key_off, &was, &is, 1);
         bof3::Log("DIV-0167    a battle action's effect stops the sound-effect channels the last one left (on unless the line above says OFF)");
     }
     sound_st::ArmOneShotKeyOff();  // DIV-0174: after the self-test, which compared Capcom's preload
@@ -2297,7 +2297,7 @@ void BattleActionFromBattleTurnSteps_Inject() {
     {
         // DIV-0154: after the self-test, which compared Capcom's bounds.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("ExtraRoundClear", Low32(&battle_turn_steps::g_extra_round_clear), &was, &is, 1);
+        bof3::PatchBytes("ExtraRoundClear", &battle_turn_steps::g_extra_round_clear, &was, &is, 1);
         bof3::Log("DIV-0154    the round's end clears the faster-side mark from every member and enemy (on unless the line above says OFF)");
     }
 }

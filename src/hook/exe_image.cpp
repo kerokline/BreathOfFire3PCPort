@@ -593,7 +593,7 @@ void ExeImage_Check() {
               (unsigned)im.va, (unsigned)im.size, (unsigned)im.bss_end, (unsigned)va, (unsigned)raw, (unsigned)(va + vsz));
     std::vector<unsigned char> bin = ReadBin(exe_dir + im.file, im.size);
     ComposeBase(exe_dir, im, bin);   // the table files, laid where data.bin leaves them out
-    auto* live = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Img(va)));
+    auto* live = Wide(unsigned char*, Img(va));
 
     // .bss: zero-initialised by the loader, as state 3's engine must do itself.
     for (std::uint32_t a = va + raw; a < im.bss_end; ++a)
@@ -1377,7 +1377,7 @@ void ExeImage_CompareWithFile() {
     }
     std::vector<unsigned char> pc(im.size);
     ExeFile_Read(im.va, pc.data(), im.size);
-    const auto* live = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(Img(im.va)));
+    const auto* live = Wide(const unsigned char*, Img(im.va));
     struct Count {
         std::uint32_t ranges, bytes, differ_ranges, differ;
     } by[sizeof kClasses / sizeof kClasses[0]] = {};

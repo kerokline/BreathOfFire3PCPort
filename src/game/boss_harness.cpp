@@ -307,7 +307,7 @@ std::uint32_t __cdecl Stub(std::uint32_t a0, std::uint32_t a1, std::uint32_t a2,
     const std::uint32_t a[kArgs] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9};
     std::uint32_t r[kArgs] = {};
     for (unsigned i = 0; i < s.nargs && i < kArgs; ++i)
-        r[i] = s.deref[i] ? HashBytes(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(a[i])), s.deref[i])
+        r[i] = s.deref[i] ? HashBytes(Wide(const void*, a[i]), s.deref[i])
                           : a[i] & s.masks[i];
     const unsigned entry = g_log_n;
     Log5(I, r[0], r[1], r[2], r[3]);
@@ -419,10 +419,10 @@ namespace {
 // quieter stand-in answered - is noted as unreadable, never followed.
 bool Readable(std::uint32_t p) {
     if (p >= Key(g_text) && p < Key(g_text) + kTextBytes) return true;
-    if (InRegions(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(p)), 1)) return true;
+    if (InRegions(Wide(const unsigned char*, p), 1)) return true;
     const std::uint32_t image = 0x400000;
-    const std::uint32_t pe = image + *reinterpret_cast<const std::uint32_t*>(static_cast<std::uintptr_t>(image + 0x3C));
-    const std::uint32_t size = *reinterpret_cast<const std::uint32_t*>(static_cast<std::uintptr_t>(pe + 24 + 56));   // SizeOfImage
+    const std::uint32_t pe = image + *Wide(const std::uint32_t*, image + 0x3C);
+    const std::uint32_t size = *Wide(const std::uint32_t*, pe + 24 + 56);   // SizeOfImage
     if (p >= image + 0x1000 && p < image + size) return true;
     // The thread's stack (os/stack.h: on Windows the TIB's StackLimit and
     // StackBase, which follow a fiber); this is hosted, i686-only code,
@@ -436,7 +436,7 @@ bool Readable(std::uint32_t p) {
 // the regions would keep what the self-test wrote).
 bool Writable(std::uint32_t p, unsigned n) {
     if (p >= Key(g_text) && p + n <= Key(g_text) + kTextBytes) return true;
-    if (InRegions(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(p)), n)) return true;
+    if (InRegions(Wide(const unsigned char*, p), n)) return true;
     // The thread's stack (os/stack.h: on Windows the TIB's StackLimit and
     // StackBase, which follow a fiber); this is hosted, i686-only code,
     // where a stack address is 32 bits.
@@ -453,7 +453,7 @@ unsigned NoteString(std::uint32_t p) {
         Note(0xFFFFFFFFu);
         return 0;
     }
-    const auto* s = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(p));
+    const auto* s = Wide(const unsigned char*, p);
     while (n < 64 && Readable(p + n) && s[n] != 0) hash = (hash ^ s[n++]) * 0x01000193u;
     Note(hash, n);
     return n;
@@ -500,8 +500,8 @@ std::uint32_t SprintfEffect(const std::uint32_t* a, std::uint32_t answer) {
         NoteString(a[1]);
         return answer;
     }
-    auto* d = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[0]));
-    const auto* f = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(a[1]));
+    auto* d = Wide(unsigned char*, a[0]);
+    const auto* f = Wide(const unsigned char*, a[1]);
     unsigned n = 0;
     if (Readable(a[1]))
         while (n < 15 && Readable(a[1] + n) && f[n] != 0) {
@@ -589,7 +589,7 @@ std::uint32_t TurnEffect(const std::uint32_t* a, std::uint32_t answer) {
     const bool record = (p >= Key(SpriteRecord(0)) && p + 0x14 <= Key(SpriteRecord(0)) + 0x140) ||
                         (p >= Key(SpriteRecord(1)) && p + 0x14 <= Key(SpriteRecord(1)) + 0x140);
     if (!enemy && !member && !record) return answer;
-    auto* s = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(p));
+    auto* s = Wide(unsigned char*, p);
     const auto x = static_cast<std::uint32_t>(move_script::Long(s + 0xC)), y = static_cast<std::uint32_t>(move_script::Long(s + 0x10));
     switch (s[8]) {
     case 1: move_script::SetLong(s + 0xC, static_cast<std::int32_t>(0u - y)); move_script::SetLong(s + 0x10, static_cast<std::int32_t>(x)); break;
@@ -604,8 +604,8 @@ std::uint32_t TurnEffect(const std::uint32_t* a, std::uint32_t answer) {
 // a stat - and notes both, so the draws after read the same bytes on both
 // passes (BE7; the standard row left them unfilled, "the group's").
 std::uint32_t PreviewEffect(const std::uint32_t* a, std::uint32_t answer) {
-    auto* const marks = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[2]));
-    auto* const values = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a[3]));
+    auto* const marks = Wide(unsigned char*, a[2]);
+    auto* const values = Wide(unsigned char*, a[3]);
     static const unsigned char kMarks[] = {0, 1, 2, 4};
     for (unsigned i = 0; i < 4; ++i) marks[i] = kMarks[Noise() % 4];
     FillBytes(values, 8);
@@ -919,7 +919,7 @@ unsigned RegisterHandler(std::uint32_t address, unsigned nargs, const char* name
 const void* StubOf(unsigned i) {
     const Slot& s = g_slots[i];
     if (s.custom) return s.custom;
-    if (s.answer == Answer::kThrough) return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(s.address));
+    if (s.answer == Answer::kThrough) return Wide(const void*, s.address);
     return reinterpret_cast<const void*>(kStubs.f[i]);
 }
 unsigned SlotFor(std::uint32_t address, const char* who) {
@@ -1148,7 +1148,7 @@ std::uint32_t HookStub(std::uint32_t cell) {
 }
 void SetPointer(std::uint32_t cell, const void* p) { move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(p))); }
 unsigned char* Pointer(std::uint32_t cell) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(move_script::Long(Mem(cell)))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(move_script::Long(Mem(cell))));
 }
 void SetRandHint(std::uint32_t hint) { g_rand_hint = hint; }
 void SetRandFirst(int first) { g_rand_first = first; }
@@ -1201,13 +1201,13 @@ std::uint32_t HashBytes(const void* p, unsigned n) {
 }
 
 const void* ForOurs(unsigned i, std::uint32_t key) {
-    return g_slots[i].answer == Answer::kThrough ? reinterpret_cast<const void*>(static_cast<std::uintptr_t>(key)) : StubOf(i);
+    return g_slots[i].answer == Answer::kThrough ? Wide(const void*, key) : StubOf(i);
 }
 
 const void* StandIn(std::uint32_t key) {
     // a Via's planted function, reached through a dispatcher that is ours by
     // now (a later group's): it is the function under test, not a callee
-    if (key == g_via_fn && key != 0) return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(key));
+    if (key == g_via_fn && key != 0) return Wide(const void*, key);
     for (unsigned i = 0; i < g_slot_n; ++i)
         if (g_slots[i].key == key) return ForOurs(i, key);
     std::uint32_t address = key;
@@ -1397,7 +1397,7 @@ void Run(const Group& group) {
             g_probe_hit = false;
             std::uint32_t probe_args[kArgs];
             std::memcpy(probe_args, a, sizeof probe_args);
-            CallTen(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(c.via.dispatcher)), probe_args);
+            CallTen(Wide(const void*, c.via.dispatcher), probe_args);
             g_via_fn = 0;
             move_script::SetLong(Mem(c.via.cell), was);
             g_rng = rng;
@@ -1413,7 +1413,7 @@ void Run(const Group& group) {
                 move_script::SetLong(Mem(c.via.cell), static_cast<std::int32_t>(Key(fn)));
                 g_via_fn = Key(fn);
                 g_active = pass == 1;
-                answer = CallTen(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(c.via.dispatcher)), a);
+                answer = CallTen(Wide(const void*, c.via.dispatcher), a);
                 g_active = false;
                 g_via_fn = 0;
                 move_script::SetLong(Mem(c.via.cell), was);

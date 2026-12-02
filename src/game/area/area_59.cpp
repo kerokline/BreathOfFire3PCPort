@@ -38,7 +38,7 @@ std::uint32_t Key(const void* p) { return Low32(p); }
 Handler StateEntry(const char* who, std::uint32_t table, unsigned count, unsigned index) {
     if (index >= count)
         bof3::Fatal("%s: state %u is past its %u-entry table 0x%X", who, index, count, static_cast<unsigned>(table));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))));
+    return CodeFn(Handler, static_cast<std::uint32_t>(Long(Mem(table + index * 4u))));
 }
 
 // The message box's answer, and the message word a choice leaves.
@@ -54,7 +54,7 @@ void MessageMarked(unsigned id) {
 
 // The pointer 0x903804 (a field object), read afresh at each use.
 unsigned char* Focus() {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(AreaW1a_FocusObject_addr))))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(Long(Mem(::bof3::Img(AreaW1a_FocusObject_addr)))));
 }
 
 // Area 59's handlers 2 and 3 (0x40B360, 0x40B3B0): cells x 0x47..0x49 of row

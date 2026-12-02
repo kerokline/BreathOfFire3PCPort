@@ -116,7 +116,7 @@ U Key(const unsigned char* p) { return Low32(p); }
 
 using Entry = U (__cdecl*)(U);
 
-Entry EntryAt(U table, unsigned index) { return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(L(table + 4 * index))); }
+Entry EntryAt(U table, unsigned index) { return CodeFn(Entry, L(table + 4 * index)); }
 
 // jmp [table + 4 * byte 0x904AA4]: the table's `entries` steps, a Fatal past
 // them (the original jumps through whatever follows: the next table's steps,
@@ -344,7 +344,7 @@ void TaskDispatch(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: the task's state +1 is %u, past the %u entries of 0x%X - the original calls through the dword after "
                     "(docs/battle_e6.md section 7)",
                     who, state, entries, (unsigned)table);
-    reinterpret_cast<void (__cdecl*)()>(static_cast<std::uintptr_t>(LBattleE6(move_script::At(table + 4 * state))))();   // as read (the fuzz swaps the cells)
+    CodeFn(void (__cdecl*)(), LBattleE6(move_script::At(table + 4 * state)))();   // as read (the fuzz swaps the cells)
     if (Sprite_Current[0] != 0) BH_CALL(Sprite_UpdateScreen)();
 }
 
@@ -563,7 +563,7 @@ U UL(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
 
 U UL(U a) { return UL(move_script::At(a)); }
 
-unsigned char* AtSaveMenu(save_menu::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtSaveMenu(save_menu::U address) { return Wide(unsigned char*, address); }
 
 save_menu::U AddrSaveMenu(const volatile void* p) { return Low32(p); }
 
@@ -594,7 +594,7 @@ void TakeBank(void*, const dat_cache::Chunk& c, std::uint8_t* payload) {
 namespace mode_flow {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 }  // namespace
 
@@ -624,7 +624,7 @@ Callees g = kOriginals;
 namespace save_menu {
 namespace {
 
-template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(U address) { return CodeFn(T, address); }
 
 }  // namespace
 
@@ -668,7 +668,7 @@ Callees g = kOriginals;
 // (docs/source-layout-round.md 5): the group's lowest function lives in this file.
 namespace battle_sprites {
 
-template <class F> F Raw(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
+template <class F> F Raw(std::uint32_t address) { return CodeFn(F, address); }
 const Callees kOriginals = {
     Raw<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Battle_ActorIsOut)),
     Rand,
@@ -876,7 +876,7 @@ extern "C" std::uint32_t __cdecl DragonCmd_PartDispatch(std::uint32_t through) {
                     "through the dword after (docs/rest_3d.md section 7)",
                     part, DragonCmd_Parts_count);
     using Part = std::uint32_t (__cdecl*)(std::uint32_t);
-    const auto entry = reinterpret_cast<Part>(static_cast<std::uintptr_t>(DragonCmd_Parts[part]));
+    const auto entry = CodeFn(Part, DragonCmd_Parts[part]);
     return entry(through);   // as read: the fuzz swaps the table's cells for its recorders
 }
 
@@ -3050,7 +3050,7 @@ void DragonCmdFromBattleE5_Inject() {
     {
         // DIV-0162: after the self-test, which compared Capcom's dword read.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("StoreAskWord", Low32(&battle_e5::g_store_ask_word), &was, &is, 1);
+        bof3::PatchBytes("StoreAskWord", &battle_e5::g_store_ask_word, &was, &is, 1);
         bof3::Log("DIV-0162    the dragon store prompt's hand reads its answer as the word every writer stores (on unless the line above says OFF)");
     }
 }
