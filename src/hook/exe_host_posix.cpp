@@ -120,7 +120,6 @@ constexpr std::uint32_t kGuardLo = window_layout::kStackGuard.lo;
 static_assert(kStackLo == window_layout::kStack.lo && kStackHi == window_layout::kStack.hi &&
                   window_layout::kStackGuard.hi == kStackLo,
               "the stack and its guard are the layout table's (hook/window_layout.h)");
-static_assert(kSpan == window_layout::kPool.hi - window_layout::kHeader.lo, "the image's span is the layout table's");
 #else
 constexpr std::uint32_t kGuardLo = kStackLo - kGuard;
 #endif
@@ -205,7 +204,10 @@ void PreInit(int, char**, char** envp) {
     r.window = os::ReserveAddrWindow();
     image::g_window = r.window.base;
     if (image::g_window == 0) return;   // step 8 names it; until then the room of ours refuses with its own sentence
-    image::g_imageAt = image::g_window + r.base - kImageBase;
+    // Img(0) is the image's move, ImageBase() - 0x400000, a 32-bit difference
+    // read signed as the narrow asm's movslq reads Bof3_ImageMove (a base below
+    // 0x400000 moves down).
+    image::g_imageAt = image::g_window + static_cast<std::int32_t>(Img(0));
     // Row 1: the image's span is the window's, closed already. Row 1a: the
     // header page stays closed (design 2.5). Rows 1c, 1d: .game and .pool
     // read-write, and the pool's stamp as make_exe.py writes it.
@@ -219,7 +221,7 @@ void PreInit(int, char**, char** envp) {
     // whose span would cover either is refused here, as the narrow build's
     // stack reservation refuses it (EEXIST): inside the window the two would
     // not collide on their own.
-    if (r.base < window_layout::kStack.hi && r.base + kSpan > window_layout::kStackGuard.lo)
+    if (r.base < kStackHi && Img(kOwnVa) > kGuardLo)   // [base, the span's end) against [guard, stack end)
         r.stack_errno = EEXIST;
     else
         r.stack_errno = os::MemCommit(At(kStackLo), kStackHi - kStackLo, os::Prot::ReadWrite) ? 0 : (errno ? errno : EINVAL);
@@ -330,7 +332,7 @@ void LogLowFreeRun() {
 #if defined(BOF3X_BASED)
     Log("window: the largest closed run below word 16 MB outside the image's span is 0x%X bytes at word 0x%08X (the "
         "image takes 0x%X)",
-        (unsigned)best, (unsigned)best_at, (unsigned)(kPoolVa + kPoolSize - kImageBase));
+        (unsigned)best, (unsigned)best_at, (unsigned)kSpan);
 #else
     Log("fence: the largest free run below 16 MB at main is 0x%X bytes at 0x%08X (the image takes 0x%X)", (unsigned)best,
         (unsigned)best_at, (unsigned)(kPoolVa + kPoolSize - kImageBase));
@@ -382,7 +384,7 @@ void Fence() {
             "held already by what the loader mapped there, left as they were (docs/based-image-design.md 2.4)",
             static_cast<unsigned long long>(window_layout::kFenceLo), static_cast<unsigned long long>(r.low.bytes),
             static_cast<unsigned long long>(r.low.held));
-    if (ImageBase() != kImageBase)
+    if (Img(0) != 0)   // the image's move: a developer's BOF3X_IMAGEBASE
         Log("window: the image at word 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X is closed with the "
             "window",
             (unsigned)ImageBase(), (unsigned)kImageBase, (unsigned)kImageBase, (unsigned)(kImageBase + kSpan));
@@ -425,7 +427,7 @@ void CheckSection(const char* name, std::uint32_t va, std::uint32_t size, bool w
 
 void CheckLayout() {
 #if defined(BOF3X_BASED)
-    CheckSection("the header page", kImageBase, kStubVa - kImageBase, false);   // closed (design 2.5)
+    CheckSection("the header page", kImageBase, 0x1000, false);   // closed (design 2.5)
 #endif
     CheckSection(".stub", kStubVa, kStubSize, false);
     CheckSection(".game", kGameVa, kGameSize, true);

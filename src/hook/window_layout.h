@@ -36,12 +36,14 @@ inline constexpr std::uint64_t kWindowBytes = 0x100000000ull;   // 4 GB, on a 4 
 inline constexpr Range kNull{0x00000000, 0x0005C000};       // null, small integers, handles (5.4)  none
 inline constexpr Range kStackGuard{0x0005C000, 0x00060000}; // the stack's guard, 16 KB (2.5)        none
 inline constexpr Range kStack{0x00060000, 0x00160000};      // the main thread's stack, 4 task slices RW
-inline constexpr Range kBelowImage{0x00160000, 0x00400000}; // nothing                              none
-inline constexpr Range kHeader{0x00400000, 0x00401000};     // the image's header page, closed (2.5) none
-inline constexpr Range kStub{0x00401000, 0x005C4000};       // .stub: the trap for an unbound VA     none
-inline constexpr Range kGame{0x005C4000, 0x0093F000};       // .game: .rdata, .data, .bss           RW
-inline constexpr Range kPool{0x0093F000, 0x00987000};       // .pool: the draw items                RW
-inline constexpr Range kReach{0x00987000, 0x01000000};      // the rest of the 24-bit reach, free    none
+// The image's five, by exe_layout.h's names (0x400000, 0x401000, 0x5C4000,
+// 0x93F000, 0x987000): one spelling of each VA.
+inline constexpr Range kBelowImage{0x00160000, exe_layout::kImageBase};             // nothing                     none
+inline constexpr Range kHeader{exe_layout::kImageBase, exe_layout::kStubVa};        // the header page, closed (2.5) none
+inline constexpr Range kStub{exe_layout::kStubVa, exe_layout::kGameVa};             // .stub: the trap             none
+inline constexpr Range kGame{exe_layout::kGameVa, exe_layout::kPoolVa};             // .game: .rdata, .data, .bss  RW
+inline constexpr Range kPool{exe_layout::kPoolVa, exe_layout::kOwnVa};              // .pool: the draw items       RW
+inline constexpr Range kReach{exe_layout::kOwnVa, 0x01000000};                      // the rest of the 24-bit reach none
 inline constexpr Range kRoom{0x01000000, 0x02000000};       // the room of ours (5.1)               RW where taken
 inline constexpr Range kBelowTokens{0x02000000, 0x7C400000};// nothing                              none
 inline constexpr Range kTokens{0x7C400000, 0x7C5D0000};     // the code tokens (code words 2.1)     none
@@ -70,11 +72,11 @@ static_assert(Apart(kStack, kTokens) && Apart(kGame, kTokens) && Apart(kPool, kT
               "no open range touches the code tokens 0x7C400000..0x7C5D0000 (code words 2.1)");
 static_assert(kTokens.lo % 0x10000 == 0 && kTokens.hi % 0x10000 == 0, "the token range is 64 KB-aligned");
 
-// The image's ranges are exe_layout.h's, at the linked base.
-static_assert(kHeader.lo == exe_layout::kImageBase && kHeader.hi == exe_layout::kStubVa, "the header page");
-static_assert(kStub.lo == exe_layout::kStubVa && kStub.hi == exe_layout::kStubVa + exe_layout::kStubSize, ".stub");
-static_assert(kGame.lo == exe_layout::kGameVa && kGame.hi == exe_layout::kGameVa + exe_layout::kGameSize, ".game");
-static_assert(kPool.lo == exe_layout::kPoolVa && kPool.hi == exe_layout::kPoolVa + exe_layout::kPoolSize, ".pool");
+// The image's ranges are exe_layout.h's sizes, at the linked base.
+static_assert(kHeader.hi - kHeader.lo == 0x1000, "the header page");
+static_assert(kStub.hi - kStub.lo == exe_layout::kStubSize, ".stub");
+static_assert(kGame.hi - kGame.lo == exe_layout::kGameSize, ".game");
+static_assert(kPool.hi - kPool.lo == exe_layout::kPoolSize, ".pool");
 static_assert(kPool.hi <= 0x1000000, ".pool lies below word 16 MB, for the packets' 24-bit links");
 static_assert(kRoom.lo >= 0x1000000, "the room of ours lies above the 24-bit reach a moved image may take");
 
