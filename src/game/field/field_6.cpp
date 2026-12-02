@@ -2264,6 +2264,48 @@ extern "C" void __cdecl Party_Remove(unsigned id_arg) {
     Field_MemberCount = static_cast<unsigned char>(now - 1);
 }
 
+#if defined(__x86_64__) && defined(BOF3X_BASED)
+// The x86-64 halves of Scenario_CallA and Scenario_CallB in the based build
+// (docs/based-image-design.md 6): the image's place is the native
+// Bof3_ImageAt; the chapter's table word is a place in the window, so window
+// + word; and the entry's code word is a token with no memory behind it, so
+// the native function is looked up (docs/based-image-code-words.md 2.2) with
+// every argument register of the Win64 convention kept - rcx, rdx, r8, r9 and
+// xmm0..xmm3, since the entries take whatever their callers passed. At the
+// naked entry rsp is 8 mod 16; four pushes keep that, and 0x68 more (32 bytes
+// of home space, four xmm slots, 8 to align) leave it 0 mod 16 for the call.
+// A miss is CodeLookup's Fatal, before any jump. The narrow build's text is
+// the three macros' other spelling: today's instructions.
+extern "C" void* __cdecl Scenario_CodeLookup(std::uint32_t word) { return ::bof3::CodeLookup(word); }
+#define BOF3_SCENARIO_IMAGE "movq " BOF3_SYM(Bof3_ImageAt) "(%%rip), %%r10\n\t"
+#define BOF3_SCENARIO_TABLE_PLACE "addq " BOF3_SYM(Bof3_Window) "(%%rip), %%r10\n\t"
+#define BOF3_SCENARIO_LOOKUP                                                                                   \
+    "pushq %%rcx\n\t"                                                                                          \
+    "pushq %%rdx\n\t"                                                                                          \
+    "pushq %%r8\n\t"                                                                                           \
+    "pushq %%r9\n\t"                                                                                           \
+    "subq $0x68, %%rsp\n\t"                                                                                    \
+    "movups %%xmm0, 0x20(%%rsp)\n\t"                                                                           \
+    "movups %%xmm1, 0x30(%%rsp)\n\t"                                                                           \
+    "movups %%xmm2, 0x40(%%rsp)\n\t"                                                                           \
+    "movups %%xmm3, 0x50(%%rsp)\n\t"                                                                           \
+    "movl %%eax, %%ecx\n\t"                                                                                    \
+    "call " BOF3_SYM(Scenario_CodeLookup) "\n\t"                                                               \
+    "movups 0x20(%%rsp), %%xmm0\n\t"                                                                           \
+    "movups 0x30(%%rsp), %%xmm1\n\t"                                                                           \
+    "movups 0x40(%%rsp), %%xmm2\n\t"                                                                           \
+    "movups 0x50(%%rsp), %%xmm3\n\t"                                                                           \
+    "addq $0x68, %%rsp\n\t"                                                                                    \
+    "popq %%r9\n\t"                                                                                            \
+    "popq %%r8\n\t"                                                                                            \
+    "popq %%rdx\n\t"                                                                                           \
+    "popq %%rcx\n\t"
+#elif defined(__x86_64__)
+#define BOF3_SCENARIO_IMAGE "movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%r10\n\t"
+#define BOF3_SCENARIO_TABLE_PLACE ""
+#define BOF3_SCENARIO_LOOKUP ""
+#endif
+
 // original 0x5341A0 (PSX 0x801C2DE8): entry (n & 0xFF) of the current chapter's call table
 // (0x660B84[chapter], PSX Scenario_CallA 0x801C2DE8 through 0x801CDC4C).
 // Kept a tail jump: the entries take the caller's arguments where they lie,
@@ -2293,11 +2335,15 @@ extern "C" __attribute__((naked)) void __cdecl Scenario_CallA(unsigned) {
     // i686 wrap does); the table word is a 32-bit code place, loaded into
     // eax and jumped through; r10 is the scratch (volatile, not an
     // argument). The entry sees ecx = n & 0xFF, as the i686 entry does.
-    asm("movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%r10\n\t"
+    // The based build's three differences are the BOF3_SCENARIO_* macros
+    // (above): the image's place, the table word's place, the lookup.
+    asm(BOF3_SCENARIO_IMAGE
         "movsbq %c0(%%r10), %%rax\n\t"          // Cond_ByteFA, the chapter
         "andl $0xFF, %%ecx\n\t"
         "movl %c1(%%r10,%%rax,4), %%r10d\n\t"   // the chapter's table, a 32-bit place
+        BOF3_SCENARIO_TABLE_PLACE
         "movl (%%r10,%%rcx,4), %%eax\n\t"       // the entry's code word
+        BOF3_SCENARIO_LOOKUP
         "jmp *%%rax"
         :
         : "i"(0x8034E0), "i"(0x660B84));
@@ -2334,11 +2380,15 @@ extern "C" __attribute__((naked)) void __cdecl Scenario_CallB(unsigned) {
     // i686 wrap does); the table word is a 32-bit code place, loaded into
     // eax and jumped through; r10 is the scratch (volatile, not an
     // argument). The entry sees ecx = n & 0xFF, as the i686 entry does.
-    asm("movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%r10\n\t"
+    // The based build's three differences are the BOF3_SCENARIO_* macros
+    // (above): the image's place, the table word's place, the lookup.
+    asm(BOF3_SCENARIO_IMAGE
         "movsbq %c0(%%r10), %%rax\n\t"          // Cond_ByteFA, the chapter
         "andl $0xFF, %%ecx\n\t"
         "movl %c1(%%r10,%%rax,4), %%r10d\n\t"   // the chapter's table, a 32-bit place
+        BOF3_SCENARIO_TABLE_PLACE
         "movl (%%r10,%%rcx,4), %%eax\n\t"       // the entry's code word
+        BOF3_SCENARIO_LOOKUP
         "jmp *%%rax"
         :
         : "i"(0x8034E0), "i"(0x660BD4));

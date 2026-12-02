@@ -102,6 +102,7 @@ std::uint32_t PlaceAt(std::uint32_t va) { return g_table | va; }
 bool g_measured = false;
 unsigned g_refused = 0;   // top bytes tried that the process could not reserve
 
+#if !defined(BOF3X_BASED)   // the based build writes no table (Mode, below)
 // The range (top << 24) | 0x401000 .. | 0x5C4000 (and the thunk page after
 // it on x86-64), reserved and committed read-write at that address, or null
 // when something else holds part of it.
@@ -173,6 +174,7 @@ void BuildTable() {
     os::FlushCode(t, kSpan);
     g_table = top;
 }
+#endif
 
 // The entry of a VA the table binds, or 0.
 std::uint32_t PlaceOf(std::uint32_t va);
@@ -183,6 +185,24 @@ std::uint32_t PlaceOf(std::uint32_t va);
 // DllMain and before this file's own dynamic initialisers (it has none).
 int g_mode = 0;
 
+#if defined(BOF3X_BASED)
+// The based build is bof3x by construction, so Mode() is the constant 2 and
+// reads no memory: the image's header page stays closed (docs/based-image-
+// design.md 2.5, item 10), and with it .stub's first 0x3000 bytes on 16 KB
+// pages, so the trap is whole there. The table of code places is the window's
+// token range 0x7C401000..0x7C5C4000, born no access with the window and
+// never written: a code word is the token (0x7C << 24) | VA, and a call looks
+// the native function up (docs/based-image-code-words.md 2.1 to 2.3). The top
+// byte is fixed there, so it is always the measured one.
+int Mode() {
+    if (!g_mode) {
+        g_table = static_cast<std::uint32_t>(kTops[0]) << 24;
+        g_measured = true;
+        g_mode = 2;
+    }
+    return 2;
+}
+#else
 int Mode() {
     if (g_mode) return g_mode;
     // The main module's header, where ImageBase() says it is (the PEB's
@@ -203,6 +223,7 @@ int Mode() {
     g_mode = mode;
     return mode;
 }
+#endif
 
 const bind_gen::Row* Find(std::uint32_t va) {
     const bind_gen::Row* const end = kBind + kRows;
@@ -324,7 +345,19 @@ bool Bind_TableMeasured() { return g_measured; }
 std::uint32_t Bind_TableLo() { return g_table ? g_table | kSpanLo : 0; }
 std::uint32_t Bind_TableHi() { return g_table ? g_table | kSpanHi : 0; }
 
-#if defined(__x86_64__)
+#if defined(__x86_64__) && defined(BOF3X_BASED)
+// The based build writes no thunk: the token range stays closed, and an import
+// slot's word is the own page's token (0x7C5C4000 + 16 * index, the narrow
+// build's thunk place), which the lookup answers with `target` from the own
+// table g_own (docs/based-image-code-words.md 2.2, 2.3). That table and the
+// lookup are written together, with the generated bucket table (stage C), so
+// until then a slot cannot be bound and this stops by name.
+std::uint32_t Bind_ImportThunk(unsigned index, const void*) {
+    Fatal("bind: import slot %u in the based build: the own page's table g_own and CodeLookup are not written yet "
+          "(docs/based-image-code-words.md 2.2, 2.3; stage C)",
+          index);
+}
+#elif defined(__x86_64__)
 std::uint32_t Bind_ImportThunk(unsigned index, const void* target) {
     if (!g_table) Fatal("bind: an import thunk asked for before the table of code places was built (Mode)");
     if (index >= kThunks) Fatal("bind: import thunk %u, past the thunk page's %u", index, kThunks);

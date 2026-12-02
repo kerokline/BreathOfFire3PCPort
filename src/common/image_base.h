@@ -41,6 +41,9 @@
 #if defined(BOF3X_BASED) && UINTPTR_MAX <= 0xFFFFFFFFu
 #error "BOF3X_BASED is a 64-bit build: the 32-bit build's words are its addresses (docs/based-image-design.md 3)"
 #endif
+#if defined(BOF3X_BASED)
+#include "common/asm_name.h"   // image::g_window's and g_imageAt's names for the asm (below)
+#endif
 
 namespace bof3 {
 
@@ -176,10 +179,16 @@ void SetImageBase(std::uint32_t base);
 #if defined(BOF3X_BASED)
 namespace image {
 // The window's native base: 4 GB on a 4 GB boundary, reserved by the
-// start-up before any initialiser (docs/based-image-design.md 2.1, 2.3).
-// Defined by stage B's start-up unit (WB5a); until then nothing defines it,
-// and the based preset compiles and does not link.
-extern std::uintptr_t g_window;
+// start-up before any initialiser (docs/based-image-design.md 2.1, 2.3), set
+// once there and never changed; 0 before. Defined by the system's start-up
+// (POSIX: hook/exe_host_posix.cpp's .preinit_array entry). The asm reads it
+// as Bof3_Window (game/task_switch_x86_64.h: sp = window + word).
+extern std::uintptr_t g_window BOF3_ASM_NAME(Bof3_Window);
+// The image's place for the asm that addresses it with a VA as the
+// displacement (design 2.1, 6): g_window + ImageBase() - 0x400000, what
+// Bof3_ImageMove is to the narrow builds' asm. Set with g_window; the asm
+// reads it as Bof3_ImageAt.
+extern std::uintptr_t g_imageAt BOF3_ASM_NAME(Bof3_ImageAt);
 }  // namespace image
 template <class P>
 [[gnu::always_inline]] inline std::uint32_t Low32(P p, const char* file = __builtin_FILE(), unsigned line = __builtin_LINE(),

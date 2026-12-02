@@ -117,6 +117,25 @@ bool LowArena::OpenAt(void* base, std::size_t bytes) {
     return true;
 }
 
+#if UINTPTR_MAX > 0xFFFFFFFFu
+bool LowArena::OpenInWindow(void* base, std::size_t bytes, std::uintptr_t window) {
+    std::lock_guard<std::mutex> hold(lock_);
+    const auto b = reinterpret_cast<std::uintptr_t>(base);
+    if (base_ != 0 || b == 0 || b % kGrain != 0 || bytes < kMinBlock || bytes % 0x1000 != 0 || window % k4G != 0 ||
+        b < window || b - window > k4G || bytes > k4G - (b - window))
+        return false;
+    base_ = b;
+    reserved_ = bytes;
+    committed_ = 0;
+    end_ = 0;
+    tail_ = 0;
+    free_ = kNone;
+    in_use_ = 0;
+    high_ = 0;
+    return true;
+}
+#endif
+
 LowArena::Head* LowArena::HeadAt(std::uint32_t off) const {
     static_assert(sizeof(Head) == kHeader, "the block header");
     return reinterpret_cast<Head*>(base_ + off);
