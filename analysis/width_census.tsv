@@ -131,33 +131,34 @@ site	src/common/file_token.cpp	51	uintptr	-	live	std::uintptr_t	-	if (reinterpre
 site	src/common/file_token.cpp	57	fmt_place	pointer	live	static_cast<void*>(stream)	%p	Log("file: the C runtime's FILE %p lies above 4 GB (Wine's ucrtbase); the game's words hold slots of a "
 site	src/common/file_token.cpp	58	fmt_place	pointer	live	static_cast<void*>(stream)	%p	"table of ours at %p (known-defects D412)", static_cast<void*>(stream), static_cast<void*>(&g_streams[0]));
 site	src/common/file_token.cpp	69	fmt_place	pointer	live	token	%p	if (!stream) Fatal("file: the stream token %p names an empty slot (used after its close?)", token);
-site	src/common/image_base.h	88	width_if	logic	live	-	#if defined(__i386__)	#if defined(__i386__)
-site	src/common/image_base.h	90	asm	fs	live	movl %%fs:0x30, %0	movl	asm("movl %%fs:0x30, %0\n\t"
-site	src/common/image_base.h	90	fs_read	asm	live	movl %%fs:0x30, %0	-	asm("movl %%fs:0x30, %0\n\t"
-site	src/common/image_base.h	95	uintptr	-	live	std::uintptr_t	-	std::uintptr_t peb;
-site	src/common/image_base.h	96	asm	other	live	movq %%gs:0x60, %0	movq	asm("movq %%gs:0x60, %0" : "=r"(peb));
-site	src/common/image_base.h	97	uintptr	-	live	std::uintptr_t	-	std::uintptr_t base;
-site	src/common/image_base.h	98	asm	other	live	movq 0x10(%1), %0	movq	asm("movq 0x10(%1), %0" : "=r"(base) : "r"(peb));
-site	src/common/image_base.h	114	uintptr	-	live	std::uintptr_t	-	extern std::uintptr_t g_ownBase;
-site	src/common/image_base.h	182	uintptr	-	live	std::uintptr_t	-	extern std::uintptr_t g_window;
-site	src/common/image_base.h	192	uintptr	-	live	std::uintptr_t	-	const auto v = reinterpret_cast<std::uintptr_t>(p);
-site	src/common/image_base.h	194	fmt_place	pointer	live	reinterpret_cast<const void*>(v)	%p	Fatal("%s:%u %s: %p lies outside the window 0x%llX..0x%llX, where no word of the game can name it "
-site	src/common/image_base.h	197	long	l	live	long	-	static_cast<unsigned long long>(image::g_window),
-site	src/common/image_base.h	198	long	l	live	long	-	static_cast<unsigned long long>(image::g_window) + 0x100000000ull);
-site	src/common/image_base.h	206	uintptr	-	live	std::uintptr_t	-	const auto v = reinterpret_cast<std::uintptr_t>(p);
-site	src/common/image_base.h	208	fmt_place	pointer	live	reinterpret_cast<const void*>(v)	%p	Fatal("%s:%u %s: %p lies above 4 GB, where no word of the game can hold it (docs/x64-build-design.md 2)", file,
-site	src/common/image_base.h	213	narrow	unread	live	p	-	#define Low32(p) (static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)))
-site	src/common/image_base.h	213	uintptr	-	live	std::uintptr_t	-	#define Low32(p) (static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)))
-site	src/common/image_base.h	237	uintptr	-	live	std::uintptr_t	-	if (p && (reinterpret_cast<std::uintptr_t>(p) >> 32) != (image::g_window >> 32))
-site	src/common/image_base.h	238	fmt_place	pointer	live	p	%p	Fatal("%s: a heap block of %u bytes at %p lies outside the window 0x%llX, where no word of the game can "
-site	src/common/image_base.h	240	long	l	live	long	-	function, bytes, p, static_cast<unsigned long long>(image::g_window));
-site	src/common/image_base.h	245	uintptr	-	live	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(p) > 0xFFFFFFFFu)
-site	src/common/image_base.h	246	fmt_place	pointer	live	p	%p	Fatal("%s: a heap block of %u bytes at %p lies above 4 GB, where no word of the game can hold it "
-site	src/common/image_base.h	288	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/common/image_base.h	288	widen	param	live	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/common/image_base.h	293	uintptr	-	live	std::uintptr_t	-	#define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
-site	src/common/image_base.h	293	widen	param	live	w	T	#define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
-site	src/common/image_base.h	389	low32	helper_def	live	p	Low32	#define DInputWord(p) Low32(p)
+site	src/common/image_base.h	91	width_if	logic	live	-	#if defined(__i386__)	#if defined(__i386__)
+site	src/common/image_base.h	93	asm	fs	live	movl %%fs:0x30, %0	movl	asm("movl %%fs:0x30, %0\n\t"
+site	src/common/image_base.h	93	fs_read	asm	live	movl %%fs:0x30, %0	-	asm("movl %%fs:0x30, %0\n\t"
+site	src/common/image_base.h	98	uintptr	-	live	std::uintptr_t	-	std::uintptr_t peb;
+site	src/common/image_base.h	99	asm	other	live	movq %%gs:0x60, %0	movq	asm("movq %%gs:0x60, %0" : "=r"(peb));
+site	src/common/image_base.h	100	uintptr	-	live	std::uintptr_t	-	std::uintptr_t base;
+site	src/common/image_base.h	101	asm	other	live	movq 0x10(%1), %0	movq	asm("movq 0x10(%1), %0" : "=r"(base) : "r"(peb));
+site	src/common/image_base.h	117	uintptr	-	live	std::uintptr_t	-	extern std::uintptr_t g_ownBase;
+site	src/common/image_base.h	186	uintptr	-	live	std::uintptr_t	-	extern std::uintptr_t g_window BOF3_ASM_NAME(Bof3_Window);
+site	src/common/image_base.h	191	uintptr	-	live	std::uintptr_t	-	extern std::uintptr_t g_imageAt BOF3_ASM_NAME(Bof3_ImageAt);
+site	src/common/image_base.h	201	uintptr	-	live	std::uintptr_t	-	const auto v = reinterpret_cast<std::uintptr_t>(p);
+site	src/common/image_base.h	203	fmt_place	pointer	live	reinterpret_cast<const void*>(v)	%p	Fatal("%s:%u %s: %p lies outside the window 0x%llX..0x%llX, where no word of the game can name it "
+site	src/common/image_base.h	206	long	l	live	long	-	static_cast<unsigned long long>(image::g_window),
+site	src/common/image_base.h	207	long	l	live	long	-	static_cast<unsigned long long>(image::g_window) + 0x100000000ull);
+site	src/common/image_base.h	215	uintptr	-	live	std::uintptr_t	-	const auto v = reinterpret_cast<std::uintptr_t>(p);
+site	src/common/image_base.h	217	fmt_place	pointer	live	reinterpret_cast<const void*>(v)	%p	Fatal("%s:%u %s: %p lies above 4 GB, where no word of the game can hold it (docs/x64-build-design.md 2)", file,
+site	src/common/image_base.h	222	narrow	unread	live	p	-	#define Low32(p) (static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)))
+site	src/common/image_base.h	222	uintptr	-	live	std::uintptr_t	-	#define Low32(p) (static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)))
+site	src/common/image_base.h	246	uintptr	-	live	std::uintptr_t	-	if (p && (reinterpret_cast<std::uintptr_t>(p) >> 32) != (image::g_window >> 32))
+site	src/common/image_base.h	247	fmt_place	pointer	live	p	%p	Fatal("%s: a heap block of %u bytes at %p lies outside the window 0x%llX, where no word of the game can "
+site	src/common/image_base.h	249	long	l	live	long	-	function, bytes, p, static_cast<unsigned long long>(image::g_window));
+site	src/common/image_base.h	254	uintptr	-	live	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(p) > 0xFFFFFFFFu)
+site	src/common/image_base.h	255	fmt_place	pointer	live	p	%p	Fatal("%s: a heap block of %u bytes at %p lies above 4 GB, where no word of the game can hold it "
+site	src/common/image_base.h	297	uintptr	-	live	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/common/image_base.h	297	widen	param	live	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/common/image_base.h	302	uintptr	-	live	std::uintptr_t	-	#define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
+site	src/common/image_base.h	302	widen	param	live	w	T	#define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
+site	src/common/image_base.h	398	low32	helper_def	live	p	Low32	#define DInputWord(p) Low32(p)
 site	src/common/slot32.h	115	low32	unread	live	p	Low32	v = Low32(p);
 site	src/common/slot32.h	135	uintptr	-	live	std::uintptr_t	-	return BOF3_VALUE_IN_POINTER(reinterpret_cast<T*>(static_cast<std::uintptr_t>(v)));
 site	src/common/slot32.h	135	widen	param	live	v	T*	return BOF3_VALUE_IN_POINTER(reinterpret_cast<T*>(static_cast<std::uintptr_t>(v)));
@@ -1674,23 +1675,25 @@ site	src/game/core/transition.cpp	1465	narrow_call	image	live	GameMode8_Steps	Ad
 site	src/game/core/transition.cpp	1537	narrow_call	image	live	GameMode9_Steps	AddressOf	StepDispatchRest3g(" ", AddressOf(GameMode9_Steps), GameMode9_Steps_count);
 site	src/game/core/transition.cpp	1581	narrow_call	image	live	GameMode10_Steps	AddressOf	StepDispatchRest3g(" ", AddressOf(GameMode10_Steps), GameMode10_Steps_count);
 site	src/game/core/transition.cpp	1590	narrow_call	image	live	GameMode11_Steps	AddressOf	StepDispatchRest3g(" ", AddressOf(GameMode11_Steps), GameMode11_Steps_count);
-site	src/game/crt_rest.cpp	79	low32	func_ours	live	ret	Low32	const auto at = Low32(ret);
-site	src/game/crt_rest.cpp	81	low32	object_ours	live	&__ImageBase	Low32	const auto dll = Low32(&__ImageBase);
-site	src/game/crt_rest.cpp	83	low32	unread	live	reinterpret_cast<const void*>(::bof3::image::g_ownBase)	Low32	const auto dll = Low32(reinterpret_cast<const void*>(::bof3::image::g_ownBase));
-site	src/game/crt_rest.cpp	86	fmt_place	pointer	live	static_cast<unsigned>(::bof3::VaOf(at))	%08X	std::snprintf(out, cap, "VA 0x%08X", static_cast<unsigned>(::bof3::VaOf(at)));
-site	src/game/crt_rest.cpp	98	fmt_place	word	live	Low32(fmt)	%08X	bof3::Fatal("Crt_sprintf: \"%s\" (at 0x%08X) has the conversion \"%.*s\", which no format of the game uses and "
-site	src/game/crt_rest.cpp	100	low32	image_local	live	fmt	Low32	fmt, Low32(fmt), static_cast<int>(len), spec,
-site	src/game/crt_rest.cpp	406	long	l	live	long	-	static_cast<unsigned>(kArenaBytes >> 20), static_cast<unsigned long long>(arena->Base()),
-site	src/game/crt_rest.cpp	407	long	l	live	long	-	static_cast<unsigned long long>(arena->Base() + arena->Reserved()));
-site	src/game/crt_rest.cpp	417	long	l	live	long	-	[[noreturn]] void ArenaFull(const char* call, unsigned long long bytes) {
-site	src/game/crt_rest.cpp	421	long	l	live	long	-	static_cast<unsigned long long>(a->InUse()), static_cast<unsigned long long>(a->End()));
-site	src/game/crt_rest.cpp	421	long	l	live	long	-	static_cast<unsigned long long>(a->InUse()), static_cast<unsigned long long>(a->End()));
-site	src/game/crt_rest.cpp	437	long	l	live	long	-	const unsigned long long bytes = static_cast<unsigned long long>(count) * size;
-site	src/game/crt_rest.cpp	437	long	l	live	long	-	const unsigned long long bytes = static_cast<unsigned long long>(count) * size;
-site	src/game/crt_rest.cpp	449	fmt_place	pointer	live	ptr	%p	if (!a->Free(ptr)) bof3::Fatal("Crt_free(%p): inside the heap arena (BOF3X_ARENA) but not a live block (freed twice?)", ptr);
-site	src/game/crt_rest.cpp	456	fmt_place	pointer	live	block	%p	if (!a->SizeOf(block, &bytes)) bof3::Fatal("crt_rest::BlockBytes(%p): inside the heap arena but not a live block", block);
-site	src/game/crt_rest.cpp	460	fmt_place	pointer	live	block	%p	bof3::Fatal("crt_rest::BlockBytes(%p): a block outside the heap arena, and this system's C runtime has no exact "
-site	src/game/crt_rest.cpp	567	low32	func_ours	live	Crt_GetPtd	OwnCode	const auto get_ptd = OwnCode(Crt_GetPtd);
+site	src/game/crt_rest.cpp	82	low32	func_ours	live	ret	Low32	const auto at = Low32(ret);
+site	src/game/crt_rest.cpp	84	low32	object_ours	live	&__ImageBase	Low32	const auto dll = Low32(&__ImageBase);
+site	src/game/crt_rest.cpp	86	low32	unread	live	reinterpret_cast<const void*>(::bof3::image::g_ownBase)	Low32	const auto dll = Low32(reinterpret_cast<const void*>(::bof3::image::g_ownBase));
+site	src/game/crt_rest.cpp	89	fmt_place	pointer	live	static_cast<unsigned>(::bof3::VaOf(at))	%08X	std::snprintf(out, cap, "VA 0x%08X", static_cast<unsigned>(::bof3::VaOf(at)));
+site	src/game/crt_rest.cpp	101	fmt_place	word	live	Low32(fmt)	%08X	bof3::Fatal("Crt_sprintf: \"%s\" (at 0x%08X) has the conversion \"%.*s\", which no format of the game uses and "
+site	src/game/crt_rest.cpp	103	low32	image_local	live	fmt	Low32	fmt, Low32(fmt), static_cast<int>(len), spec,
+site	src/game/crt_rest.cpp	417	fmt_place	word	live	static_cast<unsigned>(bof3::window_layout::kArena.lo)	%08X	bof3::Fatal("the heap arena: %u MB at the window's word 0x%08X could not be opened (window 0x%llX)",
+site	src/game/crt_rest.cpp	419	long	l	live	long	-	static_cast<unsigned long long>(bof3::image::g_window));
+site	src/game/crt_rest.cpp	427	long	l	live	long	-	static_cast<unsigned>(kArenaBytes >> 20), static_cast<unsigned long long>(arena->Base()),
+site	src/game/crt_rest.cpp	428	long	l	live	long	-	static_cast<unsigned long long>(arena->Base() + arena->Reserved()));
+site	src/game/crt_rest.cpp	438	long	l	live	long	-	[[noreturn]] void ArenaFull(const char* call, unsigned long long bytes) {
+site	src/game/crt_rest.cpp	442	long	l	live	long	-	static_cast<unsigned long long>(a->InUse()), static_cast<unsigned long long>(a->End()));
+site	src/game/crt_rest.cpp	442	long	l	live	long	-	static_cast<unsigned long long>(a->InUse()), static_cast<unsigned long long>(a->End()));
+site	src/game/crt_rest.cpp	458	long	l	live	long	-	const unsigned long long bytes = static_cast<unsigned long long>(count) * size;
+site	src/game/crt_rest.cpp	458	long	l	live	long	-	const unsigned long long bytes = static_cast<unsigned long long>(count) * size;
+site	src/game/crt_rest.cpp	470	fmt_place	pointer	live	ptr	%p	if (!a->Free(ptr)) bof3::Fatal("Crt_free(%p): inside the heap arena (BOF3X_ARENA) but not a live block (freed twice?)", ptr);
+site	src/game/crt_rest.cpp	477	fmt_place	pointer	live	block	%p	if (!a->SizeOf(block, &bytes)) bof3::Fatal("crt_rest::BlockBytes(%p): inside the heap arena but not a live block", block);
+site	src/game/crt_rest.cpp	481	fmt_place	pointer	live	block	%p	bof3::Fatal("crt_rest::BlockBytes(%p): a block outside the heap arena, and this system's C runtime has no exact "
+site	src/game/crt_rest.cpp	588	low32	func_ours	live	Crt_GetPtd	OwnCode	const auto get_ptd = OwnCode(Crt_GetPtd);
 site	src/game/crt_rest_fuzz.cpp	54	fmt_place	word	fuzz	(unsigned)ours	%08X	bof3::Log("shadow crt_rest self-test MISMATCH: %s, round %u: original %08X, ours %08X", what, round,
 site	src/game/crt_rest_fuzz.cpp	54	fmt_place	word	fuzz	(unsigned)theirs	%08X	bof3::Log("shadow crt_rest self-test MISMATCH: %s, round %u: original %08X, ours %08X", what, round,
 site	src/game/crt_rest_fuzz.cpp	123	narrow	crt	fuzz	Crt_GetPtd	-	const auto get_ptd = static_cast<U>(reinterpret_cast<std::uintptr_t>(Crt_GetPtd));
@@ -3043,14 +3046,15 @@ site	src/game/field/field_6.cpp	1113	narrow_call	image	live	&Field_ScriptFlags	A
 site	src/game/field/field_6.cpp	1115	narrow_call	image	live	&Field_ScriptFlags	Address	move_script::At(Address(&Field_ScriptFlags) + 1)[0] |= 1;
 site	src/game/field/field_6.cpp	1116	narrow_call	image	live	&Field_ScriptFlags2	Address	move_script::At(Address(&Field_ScriptFlags2) + 1)[0] |= 0x80;
 site	src/game/field/field_6.cpp	1594	low32	image_local	live	s	Low32	const auto p = Low32(s);
-site	src/game/field/field_6.cpp	2276	naked	-	live	Scenario_CallA	-	extern " " __attribute__((naked)) void __cdecl Scenario_CallA(unsigned) {
-site	src/game/field/field_6.cpp	2277	width_if	asm_pair	live	Scenario_CallA	#if defined(__i386__)	#if defined(__i386__)
-site	src/game/field/field_6.cpp	2281	asm	other	live	movl	movl	asm("movl " BOF3_SYM(Bof3_ImageMove) ", %%edx\n\t"
-site	src/game/field/field_6.cpp	2296	asm	other	live	movslq	movslq	asm("movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%r10\n\t"
-site	src/game/field/field_6.cpp	2317	naked	-	live	Scenario_CallB	-	extern " " __attribute__((naked)) void __cdecl Scenario_CallB(unsigned) {
-site	src/game/field/field_6.cpp	2318	width_if	asm_pair	live	Scenario_CallB	#if defined(__i386__)	#if defined(__i386__)
-site	src/game/field/field_6.cpp	2322	asm	other	live	movl	movl	asm("movl " BOF3_SYM(Bof3_ImageMove) ", %%edx\n\t"
-site	src/game/field/field_6.cpp	2337	asm	other	live	movslq	movslq	asm("movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%r10\n\t"
+site	src/game/field/field_6.cpp	2267	width_if	logic	live	if	#if defined(__x86_64__) && defined(BOF3X_BASED)	#if defined(__x86_64__) && defined(BOF3X_BASED)
+site	src/game/field/field_6.cpp	2318	naked	-	live	Scenario_CallA	-	extern " " __attribute__((naked)) void __cdecl Scenario_CallA(unsigned) {
+site	src/game/field/field_6.cpp	2319	width_if	asm_pair	live	Scenario_CallA	#if defined(__i386__)	#if defined(__i386__)
+site	src/game/field/field_6.cpp	2323	asm	other	live	movl	movl	asm("movl " BOF3_SYM(Bof3_ImageMove) ", %%edx\n\t"
+site	src/game/field/field_6.cpp	2340	asm	other	live	(empty)	-	asm(BOF3_SCENARIO_IMAGE
+site	src/game/field/field_6.cpp	2363	naked	-	live	Scenario_CallB	-	extern " " __attribute__((naked)) void __cdecl Scenario_CallB(unsigned) {
+site	src/game/field/field_6.cpp	2364	width_if	asm_pair	live	Scenario_CallB	#if defined(__i386__)	#if defined(__i386__)
+site	src/game/field/field_6.cpp	2368	asm	other	live	movl	movl	asm("movl " BOF3_SYM(Bof3_ImageMove) ", %%edx\n\t"
+site	src/game/field/field_6.cpp	2385	asm	other	live	(empty)	-	asm(BOF3_SCENARIO_IMAGE
 site	src/game/field/field_7.cpp	179	low32	image	live	Cond_Flags	Low32	const std::uint32_t kCondFlags = Low32(Cond_Flags);
 site	src/game/field/field_7.cpp	550	low32	image_local	live	out	Low32	Msgbox_Base = Low32(out);
 site	src/game/field/field_7.cpp	551	low32	image_local	live	out	Low32	MenuWindows_ListText = Low32(out);
@@ -6122,20 +6126,24 @@ site	src/game/task_switch_i686.h	198	naked	-	live	Task_Restart	-	extern " " __at
 site	src/game/task_switch_i686.h	200	asm	stack	live	movl 4(%%esp), %%eax	movl	asm("movl 4(%%esp), %%eax\n\t" // entry
 site	src/game/task_switch_i686.h	224	naked	-	live	Task_Exit	-	extern " " __attribute__((naked)) void __cdecl Task_Exit(void) {
 site	src/game/task_switch_i686.h	226	asm	other	live	movl	movl	asm("movl " BOF3_SYM(Bof3_ImageMove) ", %%ecx\n\t"
-site	src/game/task_switch_x86_64.h	107	uintptr	-	live	std::uintptr_t	-	extern " " [[noreturn]] void __cdecl TaskSched_StackAbove4G(std::uintptr_t rsp) {
-site	src/game/task_switch_x86_64.h	111	long	l	live	long	-	static_cast<unsigned long long>(rsp));
-site	src/game/task_switch_x86_64.h	118	naked	-	live	Task_RunAll	-	extern " " __attribute__((naked)) void __cdecl Task_RunAll(void) {
-site	src/game/task_switch_x86_64.h	119	asm	other	live	(empty)	-	asm(BOF3_TASK_PUSH_SET
-site	src/game/task_switch_x86_64.h	152	naked	-	live	Task_BackToScheduler	-	extern " " __attribute__((naked)) void __cdecl Task_BackToScheduler(void) {
-site	src/game/task_switch_x86_64.h	153	asm	other	live	movslq	movslq	asm("movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%rbx\n\t"
-site	src/game/task_switch_x86_64.h	166	naked	-	live	Task_SetStackBase	-	extern " " __attribute__((naked)) void __cdecl Task_SetStackBase(void) {
-site	src/game/task_switch_x86_64.h	167	asm	stack	live	movq %%rsp, %%rax	andq jnz movq movslq pushq shrq subq	asm("movq %%rsp, %%rax\n\t"
-site	src/game/task_switch_x86_64.h	213	naked	-	live	Task_Sleep	-	extern " " __attribute__((naked)) void __cdecl Task_Sleep(int) {
-site	src/game/task_switch_x86_64.h	214	asm	other	live	(empty)	-	asm(BOF3_TASK_PUSH_SET
-site	src/game/task_switch_x86_64.h	232	naked	-	live	Task_Restart	-	extern " " __attribute__((naked)) void __cdecl Task_Restart(void*) {
-site	src/game/task_switch_x86_64.h	233	asm	other	live	movslq	movslq	asm("movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%r8\n\t"
-site	src/game/task_switch_x86_64.h	259	naked	-	live	Task_Exit	-	extern " " __attribute__((naked)) void __cdecl Task_Exit(void) {
-site	src/game/task_switch_x86_64.h	260	asm	other	live	movslq	movslq	asm("movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%rcx\n\t"
+site	src/game/task_switch_x86_64.h	149	uintptr	-	live	std::uintptr_t	-	extern " " [[noreturn]] void __cdecl TaskSched_StackOutsideWindow(std::uintptr_t rsp) {
+site	src/game/task_switch_x86_64.h	153	long	l	live	long	-	static_cast<unsigned long long>(rsp), static_cast<unsigned long long>(bof3::image::g_window),
+site	src/game/task_switch_x86_64.h	153	long	l	live	long	-	static_cast<unsigned long long>(rsp), static_cast<unsigned long long>(bof3::image::g_window),
+site	src/game/task_switch_x86_64.h	154	long	l	live	long	-	static_cast<unsigned long long>(bof3::image::g_window) + 0x100000000ull);
+site	src/game/task_switch_x86_64.h	159	uintptr	-	live	std::uintptr_t	-	extern " " [[noreturn]] void __cdecl TaskSched_StackAbove4G(std::uintptr_t rsp) {
+site	src/game/task_switch_x86_64.h	163	long	l	live	long	-	static_cast<unsigned long long>(rsp));
+site	src/game/task_switch_x86_64.h	171	naked	-	live	Task_RunAll	-	extern " " __attribute__((naked)) void __cdecl Task_RunAll(void) {
+site	src/game/task_switch_x86_64.h	172	asm	other	live	(empty)	-	asm(BOF3_TASK_PUSH_SET
+site	src/game/task_switch_x86_64.h	205	naked	-	live	Task_BackToScheduler	-	extern " " __attribute__((naked)) void __cdecl Task_BackToScheduler(void) {
+site	src/game/task_switch_x86_64.h	206	asm	other	live	(empty)	-	asm(BOF3_TASK_IMAGE("rbx")
+site	src/game/task_switch_x86_64.h	219	naked	-	live	Task_SetStackBase	-	extern " " __attribute__((naked)) void __cdecl Task_SetStackBase(void) {
+site	src/game/task_switch_x86_64.h	220	asm	other	live	(empty)	-	asm(BOF3_TASK_RSP_HIGH
+site	src/game/task_switch_x86_64.h	265	naked	-	live	Task_Sleep	-	extern " " __attribute__((naked)) void __cdecl Task_Sleep(int) {
+site	src/game/task_switch_x86_64.h	266	asm	other	live	(empty)	-	asm(BOF3_TASK_PUSH_SET
+site	src/game/task_switch_x86_64.h	284	naked	-	live	Task_Restart	-	extern " " __attribute__((naked)) void __cdecl Task_Restart(void*) {
+site	src/game/task_switch_x86_64.h	285	asm	other	live	(empty)	-	asm(BOF3_TASK_IMAGE("r8")
+site	src/game/task_switch_x86_64.h	312	naked	-	live	Task_Exit	-	extern " " __attribute__((naked)) void __cdecl Task_Exit(void) {
+site	src/game/task_switch_x86_64.h	313	asm	other	live	(empty)	-	asm(BOF3_TASK_IMAGE("rcx")
 site	src/game/text/fishing_text.cpp	223	low32	helper_def	live	p	Low32	std::uint32_t Addr(const void* p) { return Low32(p); }
 site	src/game/text/fishing_text.cpp	248	narrow_call	image_local	live	buffer	Addr	if (*entry != ::bof3::Img(shipped[i]) && *entry != Addr(buffer))
 site	src/game/text/fishing_text.cpp	249	fmt_place	pointer	live	(unsigned)(at + stride * i)	%08X	bof3::Fatal("fishing %s: 0x%08X holds 0x%08X, expected 0x%08X", what, (unsigned)(at + stride * i),
@@ -6211,57 +6219,57 @@ site	src/hook/bind.cpp	43	long	l	live	long	-	long __stdcall DirectSoundThunk(con
 site	src/hook/bind.cpp	47	fmt_place	word	live	(unsigned)kDirectSoundSlot	%08X	Fatal("bind: DirectSoundCreate's thunk 0x%08X called before its import slot 0x%08X is bound (exe_host.cpp "
 site	src/hook/bind.cpp	47	fmt_place	word	live	(unsigned)kDirectSoundThunk	%08X	Fatal("bind: DirectSoundCreate's thunk 0x%08X called before its import slot 0x%08X is bound (exe_host.cpp "
 site	src/hook/bind.cpp	88	width_if	logic	live	fn	#if defined(__x86_64__)	#if defined(__x86_64__)
-site	src/hook/bind.cpp	139	long	ul	live	unsigned long	-	(unsigned)kSpan, (unsigned)kSpanLo, static_cast<unsigned long>(bof3::os::LastError()));
-site	src/hook/bind.cpp	144	narrow_call	func_ours	live	kBind[i].ours	Key	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
-site	src/hook/bind.cpp	144	narrow_call	func_ours	live	reinterpret_cast<const void*>(&DirectSoundThunk)	Key	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
-site	src/hook/bind.cpp	153	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: the place of 0x%08X overlaps another's jump at byte %u (a row within five bytes of it)",
-site	src/hook/bind.cpp	155	width_if	logic	live	BuildTable	#if defined(__x86_64__)	#if defined(__x86_64__)
-site	src/hook/bind.cpp	163	fmt_place	word	live	(unsigned)from	%08X	Fatal("bind: our function at 0x%08X is beyond a jmp rel32's reach from its row at 0x%08X: bof3x.dll must "
-site	src/hook/bind.cpp	163	fmt_place	word	live	(unsigned)to	%08X	Fatal("bind: our function at 0x%08X is beyond a jmp rel32's reach from its row at 0x%08X: bof3x.dll must "
-site	src/hook/bind.cpp	172	long	ul	live	unsigned long	-	Fatal(" ", (unsigned long)os::LastError());
-site	src/hook/bind.cpp	252	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: a call to 0x%08X (%s%s+0x%X), which no function of ours stands for in bof3x.exe: Capcom's code is "
-site	src/hook/bind.cpp	292	narrow_call	func_ours	live	kBind[a].ours	Key	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
-site	src/hook/bind.cpp	292	narrow_call	func_ours	live	kBind[b].ours	Key	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
-site	src/hook/bind.cpp	298	narrow_call	func_ours	live	kBind[i].ours	Key	std::lower_bound(begin, end, ours, [](std::uint16_t i, std::uint32_t v) { return Key(kBind[i].ours) < v; });
-site	src/hook/bind.cpp	299	narrow_call	func_ours	live	kBind[*p].ours	Key	return p != end && Key(kBind[*p].ours) == ours ? kBind[*p].va : 0;
-site	src/hook/bind.cpp	307	uintptr	-	live	std::uintptr_t	-	const auto at = [](std::uint16_t i) { return reinterpret_cast<std::uintptr_t>(kBind[i].ours); };
-site	src/hook/bind.cpp	313	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t key = reinterpret_cast<std::uintptr_t>(ours);
-site	src/hook/bind.cpp	313	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t key = reinterpret_cast<std::uintptr_t>(ours);
-site	src/hook/bind.cpp	317	uintptr	-	live	std::uintptr_t	-	std::lower_bound(begin, end, key, [&](std::uint16_t i, std::uintptr_t v) { return at(i) < v; });
-site	src/hook/bind.cpp	327	width_if	logic	live	Bind_TableHi	#if defined(__x86_64__)	#if defined(__x86_64__)
-site	src/hook/bind.cpp	334	long	ul	live	unsigned long	-	Fatal(" ", index, (unsigned long)os::LastError());
-site	src/hook/bind.cpp	340	uintptr	-	live	std::uintptr_t	-	const std::uint64_t t = reinterpret_cast<std::uintptr_t>(target);
-site	src/hook/bind.cpp	344	long	ul	live	unsigned long	-	Fatal(" ", index, (unsigned long)os::LastError());
-site	src/hook/bind.cpp	363	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: %s is injected at 0x%08X, which the bind table does not name: a function of ours with no `impl` "
-site	src/hook/bind.cpp	367	fmt_place	pointer	live	ours	%p	Fatal("bind: %s at 0x%08X is injected as %p, but the bind table binds that VA to %p", name, (unsigned)va, ours,
-site	src/hook/bind.cpp	367	fmt_place	pointer	live	r->ours	%p	Fatal("bind: %s at 0x%08X is injected as %p, but the bind table binds that VA to %p", name, (unsigned)va, ours,
-site	src/hook/bind.cpp	367	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: %s at 0x%08X is injected as %p, but the bind table binds that VA to %p", name, (unsigned)va, ours,
-site	src/hook/bind.cpp	392	fmt_place	word	live	g_checked	%08X	"places jumps at 0x%08X..0x%08X, one per VA under its low three bytes; .stub the trap; %u distinct VAs a table placed with "
-site	src/hook/bind.cpp	392	fmt_place	word	live	kRows	%08X	"places jumps at 0x%08X..0x%08X, one per VA under its low three bytes; .stub the trap; %u distinct VAs a table placed with "
-site	src/hook/bind.cpp	396	fmt_place	word	live	(unsigned)Bind_TableLo()	%08X	Log("bind: place table at 0x%08X: not a measured top byte (the five measured were taken: %u ranges "
-site	src/hook/bind.cpp	402	fmt_place	word	live	(unsigned)g_miss[i]	%08X	Log("bind: 0x%08X %s+0x%X", (unsigned)g_miss[i], fn ? fn : "(no [[func]])", (unsigned)(g_miss[i] - start));
-site	src/hook/bind.cpp	408	fmt_place	word	live	(unsigned)kBind[i].va	%08X	if (listed++ < 16) Log("bind: bound, not injected in this start: 0x%08X", (unsigned)kBind[i].va);
-site	src/hook/bind.cpp	441	fmt_place	word	live	(unsigned)kBind[i - 1].va	%08X	Fatal("bind self-test: rows %u and %u are not ascending (0x%08X, 0x%08X)", i - 1, i, (unsigned)kBind[i - 1].va,
-site	src/hook/bind.cpp	441	fmt_place	word	live	(unsigned)kBind[i].va	%08X	Fatal("bind self-test: rows %u and %u are not ascending (0x%08X, 0x%08X)", i - 1, i, (unsigned)kBind[i - 1].va,
-site	src/hook/bind.cpp	449	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: row %u, 0x%08X, is outside the code range", i, (unsigned)r.va);
-site	src/hook/bind.cpp	450	fmt_place	word	live	(unsigned)r.va	%08X	if (Bind_Ours(r.va) != r.ours) Fatal("bind self-test: 0x%08X does not look up as its row", (unsigned)r.va);
-site	src/hook/bind.cpp	453	fmt_place	pointer	live	r.ours	%p	if (Bind_VaOf(Key(r.ours)) != 0) Fatal("bind self-test: our function %p reads as a code place", r.ours);
-site	src/hook/bind.cpp	453	narrow_call	func_ours	live	r.ours	Key	if (Bind_VaOf(Key(r.ours)) != 0) Fatal(" ", r.ours);
-site	src/hook/bind.cpp	456	fmt_place	word	live	(unsigned)r.va	%08X	if (!fn || start != r.va) Fatal("bind self-test: 0x%08X has no [[func]] of its own", (unsigned)r.va);
-site	src/hook/bind.cpp	459	fmt_place	word	live	(unsigned)Code(r.va)	%08X	Fatal("bind self-test: 0x%08X places as 0x%08X, not 0x%08X", (unsigned)r.va, (unsigned)Code(r.va),
-site	src/hook/bind.cpp	459	fmt_place	word	live	(unsigned)expect	%08X	Fatal("bind self-test: 0x%08X places as 0x%08X, not 0x%08X", (unsigned)r.va, (unsigned)Code(r.va),
-site	src/hook/bind.cpp	459	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: 0x%08X places as 0x%08X, not 0x%08X", (unsigned)r.va, (unsigned)Code(r.va),
-site	src/hook/bind.cpp	461	fmt_place	word	live	(unsigned)r.va	%08X	if (CodePlace(expect) != expect) Fatal("bind self-test: the place of 0x%08X is placed again", (unsigned)r.va);
-site	src/hook/bind.cpp	462	fmt_place	word	live	(unsigned)r.va	%08X	if (IsCodeWord(expect) != true) Fatal("bind self-test: 0x%08X's place is not a code word", (unsigned)r.va);
-site	src/hook/bind.cpp	467	fmt_place	word	live	(unsigned)expect	%08X	Fatal("bind self-test: the place 0x%08X does not map back to 0x%08X alone", (unsigned)expect, (unsigned)r.va);
-site	src/hook/bind.cpp	467	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: the place 0x%08X does not map back to 0x%08X alone", (unsigned)expect, (unsigned)r.va);
-site	src/hook/bind.cpp	471	narrow_call	func_ours	live	r.ours	Key	if (e[0] != 0xE9 || expect + 5 + static_cast<std::uint32_t>(rel) != Key(r.ours))
-site	src/hook/bind.cpp	472	fmt_place	pointer	live	r.ours	%p	Fatal("bind self-test: the place 0x%08X does not jump to %p", (unsigned)expect, r.ours);
-site	src/hook/bind.cpp	472	fmt_place	word	live	(unsigned)expect	%08X	Fatal("bind self-test: the place 0x%08X does not jump to %p", (unsigned)expect, r.ours);
-site	src/hook/bind.cpp	476	fmt_place	word	live	(unsigned)r.va	%08X	if (Bind_Ours(r.va + 1) != nullptr) Fatal("bind self-test: 0x%08X + 1 looks up", (unsigned)r.va);
-site	src/hook/bind.cpp	479	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: the word 0x%08X + 1 is not the trap", (unsigned)r.va);
-site	src/hook/bind.cpp	498	narrow_call	func_ours	live	reinterpret_cast<const void*>(&DirectSoundThunk)	Key	Bind_VaOf(Key(reinterpret_cast<const void*>(&DirectSoundThunk))) != 0)
-site	src/hook/bind.cpp	499	fmt_place	word	live	(unsigned)kDirectSoundSlot	%08X	Fatal("bind self-test: DirectSoundCreate's thunk is not ours, or its slot 0x%08X is empty",
+site	src/hook/bind.cpp	140	long	ul	live	unsigned long	-	(unsigned)kSpan, (unsigned)kSpanLo, static_cast<unsigned long>(bof3::os::LastError()));
+site	src/hook/bind.cpp	145	narrow_call	func_ours	live	kBind[i].ours	Key	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
+site	src/hook/bind.cpp	145	narrow_call	func_ours	live	reinterpret_cast<const void*>(&DirectSoundThunk)	Key	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
+site	src/hook/bind.cpp	154	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: the place of 0x%08X overlaps another's jump at byte %u (a row within five bytes of it)",
+site	src/hook/bind.cpp	156	width_if	logic	live	BuildTable	#if defined(__x86_64__)	#if defined(__x86_64__)
+site	src/hook/bind.cpp	164	fmt_place	word	live	(unsigned)from	%08X	Fatal("bind: our function at 0x%08X is beyond a jmp rel32's reach from its row at 0x%08X: bof3x.dll must "
+site	src/hook/bind.cpp	164	fmt_place	word	live	(unsigned)to	%08X	Fatal("bind: our function at 0x%08X is beyond a jmp rel32's reach from its row at 0x%08X: bof3x.dll must "
+site	src/hook/bind.cpp	173	long	ul	live	unsigned long	-	Fatal(" ", (unsigned long)os::LastError());
+site	src/hook/bind.cpp	273	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: a call to 0x%08X (%s%s+0x%X), which no function of ours stands for in bof3x.exe: Capcom's code is "
+site	src/hook/bind.cpp	313	narrow_call	func_ours	live	kBind[a].ours	Key	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
+site	src/hook/bind.cpp	313	narrow_call	func_ours	live	kBind[b].ours	Key	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
+site	src/hook/bind.cpp	319	narrow_call	func_ours	live	kBind[i].ours	Key	std::lower_bound(begin, end, ours, [](std::uint16_t i, std::uint32_t v) { return Key(kBind[i].ours) < v; });
+site	src/hook/bind.cpp	320	narrow_call	func_ours	live	kBind[*p].ours	Key	return p != end && Key(kBind[*p].ours) == ours ? kBind[*p].va : 0;
+site	src/hook/bind.cpp	328	uintptr	-	live	std::uintptr_t	-	const auto at = [](std::uint16_t i) { return reinterpret_cast<std::uintptr_t>(kBind[i].ours); };
+site	src/hook/bind.cpp	334	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t key = reinterpret_cast<std::uintptr_t>(ours);
+site	src/hook/bind.cpp	334	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t key = reinterpret_cast<std::uintptr_t>(ours);
+site	src/hook/bind.cpp	338	uintptr	-	live	std::uintptr_t	-	std::lower_bound(begin, end, key, [&](std::uint16_t i, std::uintptr_t v) { return at(i) < v; });
+site	src/hook/bind.cpp	348	width_if	logic	live	Bind_TableHi	#if defined(__x86_64__) && defined(BOF3X_BASED)	#if defined(__x86_64__) && defined(BOF3X_BASED)
+site	src/hook/bind.cpp	367	long	ul	live	unsigned long	-	Fatal(" ", index, (unsigned long)os::LastError());
+site	src/hook/bind.cpp	373	uintptr	-	live	std::uintptr_t	-	const std::uint64_t t = reinterpret_cast<std::uintptr_t>(target);
+site	src/hook/bind.cpp	377	long	ul	live	unsigned long	-	Fatal(" ", index, (unsigned long)os::LastError());
+site	src/hook/bind.cpp	396	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: %s is injected at 0x%08X, which the bind table does not name: a function of ours with no `impl` "
+site	src/hook/bind.cpp	400	fmt_place	pointer	live	ours	%p	Fatal("bind: %s at 0x%08X is injected as %p, but the bind table binds that VA to %p", name, (unsigned)va, ours,
+site	src/hook/bind.cpp	400	fmt_place	pointer	live	r->ours	%p	Fatal("bind: %s at 0x%08X is injected as %p, but the bind table binds that VA to %p", name, (unsigned)va, ours,
+site	src/hook/bind.cpp	400	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: %s at 0x%08X is injected as %p, but the bind table binds that VA to %p", name, (unsigned)va, ours,
+site	src/hook/bind.cpp	425	fmt_place	word	live	g_checked	%08X	"places jumps at 0x%08X..0x%08X, one per VA under its low three bytes; .stub the trap; %u distinct VAs a table placed with "
+site	src/hook/bind.cpp	425	fmt_place	word	live	kRows	%08X	"places jumps at 0x%08X..0x%08X, one per VA under its low three bytes; .stub the trap; %u distinct VAs a table placed with "
+site	src/hook/bind.cpp	429	fmt_place	word	live	(unsigned)Bind_TableLo()	%08X	Log("bind: place table at 0x%08X: not a measured top byte (the five measured were taken: %u ranges "
+site	src/hook/bind.cpp	435	fmt_place	word	live	(unsigned)g_miss[i]	%08X	Log("bind: 0x%08X %s+0x%X", (unsigned)g_miss[i], fn ? fn : "(no [[func]])", (unsigned)(g_miss[i] - start));
+site	src/hook/bind.cpp	441	fmt_place	word	live	(unsigned)kBind[i].va	%08X	if (listed++ < 16) Log("bind: bound, not injected in this start: 0x%08X", (unsigned)kBind[i].va);
+site	src/hook/bind.cpp	474	fmt_place	word	live	(unsigned)kBind[i - 1].va	%08X	Fatal("bind self-test: rows %u and %u are not ascending (0x%08X, 0x%08X)", i - 1, i, (unsigned)kBind[i - 1].va,
+site	src/hook/bind.cpp	474	fmt_place	word	live	(unsigned)kBind[i].va	%08X	Fatal("bind self-test: rows %u and %u are not ascending (0x%08X, 0x%08X)", i - 1, i, (unsigned)kBind[i - 1].va,
+site	src/hook/bind.cpp	482	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: row %u, 0x%08X, is outside the code range", i, (unsigned)r.va);
+site	src/hook/bind.cpp	483	fmt_place	word	live	(unsigned)r.va	%08X	if (Bind_Ours(r.va) != r.ours) Fatal("bind self-test: 0x%08X does not look up as its row", (unsigned)r.va);
+site	src/hook/bind.cpp	486	fmt_place	pointer	live	r.ours	%p	if (Bind_VaOf(Key(r.ours)) != 0) Fatal("bind self-test: our function %p reads as a code place", r.ours);
+site	src/hook/bind.cpp	486	narrow_call	func_ours	live	r.ours	Key	if (Bind_VaOf(Key(r.ours)) != 0) Fatal(" ", r.ours);
+site	src/hook/bind.cpp	489	fmt_place	word	live	(unsigned)r.va	%08X	if (!fn || start != r.va) Fatal("bind self-test: 0x%08X has no [[func]] of its own", (unsigned)r.va);
+site	src/hook/bind.cpp	492	fmt_place	word	live	(unsigned)Code(r.va)	%08X	Fatal("bind self-test: 0x%08X places as 0x%08X, not 0x%08X", (unsigned)r.va, (unsigned)Code(r.va),
+site	src/hook/bind.cpp	492	fmt_place	word	live	(unsigned)expect	%08X	Fatal("bind self-test: 0x%08X places as 0x%08X, not 0x%08X", (unsigned)r.va, (unsigned)Code(r.va),
+site	src/hook/bind.cpp	492	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: 0x%08X places as 0x%08X, not 0x%08X", (unsigned)r.va, (unsigned)Code(r.va),
+site	src/hook/bind.cpp	494	fmt_place	word	live	(unsigned)r.va	%08X	if (CodePlace(expect) != expect) Fatal("bind self-test: the place of 0x%08X is placed again", (unsigned)r.va);
+site	src/hook/bind.cpp	495	fmt_place	word	live	(unsigned)r.va	%08X	if (IsCodeWord(expect) != true) Fatal("bind self-test: 0x%08X's place is not a code word", (unsigned)r.va);
+site	src/hook/bind.cpp	500	fmt_place	word	live	(unsigned)expect	%08X	Fatal("bind self-test: the place 0x%08X does not map back to 0x%08X alone", (unsigned)expect, (unsigned)r.va);
+site	src/hook/bind.cpp	500	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: the place 0x%08X does not map back to 0x%08X alone", (unsigned)expect, (unsigned)r.va);
+site	src/hook/bind.cpp	504	narrow_call	func_ours	live	r.ours	Key	if (e[0] != 0xE9 || expect + 5 + static_cast<std::uint32_t>(rel) != Key(r.ours))
+site	src/hook/bind.cpp	505	fmt_place	pointer	live	r.ours	%p	Fatal("bind self-test: the place 0x%08X does not jump to %p", (unsigned)expect, r.ours);
+site	src/hook/bind.cpp	505	fmt_place	word	live	(unsigned)expect	%08X	Fatal("bind self-test: the place 0x%08X does not jump to %p", (unsigned)expect, r.ours);
+site	src/hook/bind.cpp	509	fmt_place	word	live	(unsigned)r.va	%08X	if (Bind_Ours(r.va + 1) != nullptr) Fatal("bind self-test: 0x%08X + 1 looks up", (unsigned)r.va);
+site	src/hook/bind.cpp	512	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: the word 0x%08X + 1 is not the trap", (unsigned)r.va);
+site	src/hook/bind.cpp	531	narrow_call	func_ours	live	reinterpret_cast<const void*>(&DirectSoundThunk)	Key	Bind_VaOf(Key(reinterpret_cast<const void*>(&DirectSoundThunk))) != 0)
+site	src/hook/bind.cpp	532	fmt_place	word	live	(unsigned)kDirectSoundSlot	%08X	Fatal("bind self-test: DirectSoundCreate's thunk is not ours, or its slot 0x%08X is empty",
 site	src/hook/bind.h	98	width_if	logic	live	Bind_SelfTest	#if defined(__x86_64__)	#if defined(__x86_64__)
 site	src/hook/calltrace.cpp	170	long	l	live	long	-	(long)g_frame);
 site	src/hook/calltrace.cpp	175	long	ul	live	unsigned long	-	(unsigned long)g_entry[i], (unsigned long)g_count[i]);
@@ -6641,80 +6649,107 @@ site	src/hook/exe_host.cpp	542	narrow	windows	live	info->ExceptionRecord->Except
 site	src/hook/exe_host.cpp	542	uintptr	-	live	std::uintptr_t	-	static_cast<unsigned long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
 site	src/hook/exe_host.cpp	608	fmt_place	pointer	live	hinstance	%p	Log("Engine_Main: hinstance %p, show %d, on thread %lu", hinstance, show, GetCurrentThreadId());
 site	src/hook/exe_host.cpp	651	fmt_place	pointer	live	hinstance	%p	Log("Engine_Main: Game_WinMain(0x%p, null, \"%s\", %d) on the main thread", hinstance, line, show);
-site	src/hook/exe_host_posix.cpp	64	width_if	asm_pair	live	-	#if !defined(__x86_64__)	#if !defined(__x86_64__)
-site	src/hook/exe_host_posix.cpp	71	uintptr	-	live	std::uintptr_t	-	std::uintptr_t g_ownBase = 0;
-site	src/hook/exe_host_posix.cpp	111	uintptr	-	live	std::uintptr_t	-	void* AtU(std::uintptr_t a) { return reinterpret_cast<void*>(a); }
-site	src/hook/exe_host_posix.cpp	127	long	l	live	long	-	const unsigned long long v = std::strtoull(text, &end, 0);
-site	src/hook/exe_host_posix.cpp	182	uintptr	-	live	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, int error) {
-site	src/hook/exe_host_posix.cpp	182	uintptr	-	live	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, int error) {
-site	src/hook/exe_host_posix.cpp	185	long	l	live	long	-	static_cast<unsigned long long>(lo), static_cast<unsigned long long>(hi), error, std::strerror(error),
-site	src/hook/exe_host_posix.cpp	185	long	l	live	long	-	static_cast<unsigned long long>(lo), static_cast<unsigned long long>(hi), error, std::strerror(error),
-site	src/hook/exe_host_posix.cpp	218	uintptr	-	live	std::uintptr_t	-	std::uintptr_t r_hi = m.base + m.size;
-site	src/hook/exe_host_posix.cpp	223	fmt_place	word	live	(unsigned)best_at	%08X	Log("fence: the largest free run below 16 MB at main is 0x%X bytes at 0x%08X (the image takes 0x%X)", (unsigned)best,
-site	src/hook/exe_host_posix.cpp	236	fmt_place	word	live	(unsigned)(ImageBase() + kSpan)	%08X	Log("fence: the image's span 0x%08X..0x%08X reserved by the start-up before any initialiser, .game and .pool "
-site	src/hook/exe_host_posix.cpp	236	fmt_place	word	live	(unsigned)ImageBase()	%08X	Log("fence: the image's span 0x%08X..0x%08X reserved by the start-up before any initialiser, .game and .pool "
-site	src/hook/exe_host_posix.cpp	237	fmt_place	word	live	(unsigned)(ImageBase() + kSpan)	%08X	"read-write in it; the main thread's stack 0x%08X..0x%08X, its guard page under it (docs/linux-round.md, "
-site	src/hook/exe_host_posix.cpp	237	fmt_place	word	live	(unsigned)ImageBase()	%08X	"read-write in it; the main thread's stack 0x%08X..0x%08X, its guard page under it (docs/linux-round.md, "
-site	src/hook/exe_host_posix.cpp	241	fmt_place	word	live	(unsigned)kImageBase	%08X	Log("fence: the image at its linked base 0x%08X; nothing to fence", (unsigned)kImageBase);
-site	src/hook/exe_host_posix.cpp	245	fmt_place	word	live	(unsigned)(kImageBase + kSpan)	%08X	Log("fence: the image at 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X reserved no-access whole, "
-site	src/hook/exe_host_posix.cpp	245	fmt_place	word	live	(unsigned)ImageBase()	%08X	Log("fence: the image at 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X reserved no-access whole, "
-site	src/hook/exe_host_posix.cpp	245	fmt_place	word	live	(unsigned)kImageBase	%08X	Log("fence: the image at 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X reserved no-access whole, "
-site	src/hook/exe_host_posix.cpp	245	fmt_place	word	live	(unsigned)kImageBase	%08X	Log("fence: the image at 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X reserved no-access whole, "
-site	src/hook/exe_host_posix.cpp	258	fmt_place	word	live	(unsigned)a	%08X	if (!os::MemQuery(At(a), &m)) Fatal("layout: MemQuery(0x%08X) failed, errno %u", (unsigned)a, os::LastError());
-site	src/hook/exe_host_posix.cpp	262	fmt_place	word	live	(unsigned)(a - Img(va) + va)	%08X	Fatal("layout: %s at 0x%08X (VA 0x%08X) is not the start-up's %s mapping (state %u, r%u w%u x%u, private %u)",
-site	src/hook/exe_host_posix.cpp	262	fmt_place	word	live	(unsigned)a	%08X	Fatal("layout: %s at 0x%08X (VA 0x%08X) is not the start-up's %s mapping (state %u, r%u w%u x%u, private %u)",
-site	src/hook/exe_host_posix.cpp	265	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t next = m.base + m.size;
-site	src/hook/exe_host_posix.cpp	266	fmt_place	word	live	(unsigned)a	%08X	if (next <= a) Fatal("layout: MemQuery(0x%08X) answered an empty run", (unsigned)a);
-site	src/hook/exe_host_posix.cpp	275	fmt_place	word	live	(unsigned)kGameVa	%08X	Log("layout: .stub 0x%08X +0x%X no access, .game 0x%08X +0x%X RW, .pool 0x%08X +0x%X RW, as exe_layout.h (VAs; the "
-site	src/hook/exe_host_posix.cpp	275	fmt_place	word	live	(unsigned)kPoolVa	%08X	Log("layout: .stub 0x%08X +0x%X no access, .game 0x%08X +0x%X RW, .pool 0x%08X +0x%X RW, as exe_layout.h (VAs; the "
-site	src/hook/exe_host_posix.cpp	275	fmt_place	word	live	(unsigned)kStubVa	%08X	Log("layout: .stub 0x%08X +0x%X no access, .game 0x%08X +0x%X RW, .pool 0x%08X +0x%X RW, as exe_layout.h (VAs; the "
-site	src/hook/exe_host_posix.cpp	276	fmt_place	word	live	(unsigned)kStubVa	%08X	"image at 0x%08X, an anonymous mapping of the start-up's)",
-site	src/hook/exe_host_posix.cpp	291	fmt_place	word	live	(unsigned)a	%08X	if (!os::MemQuery(At(a), &m)) Fatal("stub: MemQuery(0x%08X) failed, errno %u", (unsigned)a, os::LastError());
-site	src/hook/exe_host_posix.cpp	292	fmt_place	word	live	(unsigned)a	%08X	if (m.readable || m.writable || m.executable) Fatal("stub: 0x%08X is still accessible after the change", (unsigned)a);
-site	src/hook/exe_host_posix.cpp	295	fmt_place	word	live	(unsigned)(kStubVa + kStubSize)	%08X	Log("stub: .stub 0x%08X..0x%08X (VA 0x%08X..0x%08X) is no-access: the trap for a code value that is not bound",
-site	src/hook/exe_host_posix.cpp	295	fmt_place	word	live	(unsigned)Img(kStubVa + kStubSize)	%08X	Log("stub: .stub 0x%08X..0x%08X (VA 0x%08X..0x%08X) is no-access: the trap for a code value that is not bound",
-site	src/hook/exe_host_posix.cpp	295	fmt_place	word	live	(unsigned)Img(kStubVa)	%08X	Log("stub: .stub 0x%08X..0x%08X (VA 0x%08X..0x%08X) is no-access: the trap for a code value that is not bound",
-site	src/hook/exe_host_posix.cpp	295	fmt_place	word	live	(unsigned)kStubVa	%08X	Log("stub: .stub 0x%08X..0x%08X (VA 0x%08X..0x%08X) is no-access: the trap for a code value that is not bound",
-site	src/hook/exe_host_posix.cpp	350	fmt_place	word	live	(unsigned)(kGameVa + i)	%08X	if (game[i]) Fatal("data: .game is not zero at VA 0x%08X before the copy", (unsigned)(kGameVa + i));
-site	src/hook/exe_host_posix.cpp	362	fmt_place	word	live	(unsigned)a	%08X	if (*static_cast<const std::uint8_t*>(Place(a))) Fatal("data: .bss is not zero at VA 0x%08X after the copy", (unsigned)a);
-site	src/hook/exe_host_posix.cpp	363	fmt_place	word	live	(unsigned)kDataVa	%08X	Log("data: .rdata 0x%08X + 0x%X bytes the engine's (none from the file), .data 0x%08X + 0x%X bytes from %s; .bss "
-site	src/hook/exe_host_posix.cpp	363	fmt_place	word	live	(unsigned)kRdataVa	%08X	Log("data: .rdata 0x%08X + 0x%X bytes the engine's (none from the file), .data 0x%08X + 0x%X bytes from %s; .bss "
-site	src/hook/exe_host_posix.cpp	364	fmt_place	word	live	(unsigned)kDataVa	%08X	"zero 0x%08X..0x%08X (virtual end 0x%08X)",
-site	src/hook/exe_host_posix.cpp	364	fmt_place	word	live	(unsigned)kRdataBytes	%08X	"zero 0x%08X..0x%08X (virtual end 0x%08X)",
-site	src/hook/exe_host_posix.cpp	364	fmt_place	word	live	(unsigned)kRdataVa	%08X	"zero 0x%08X..0x%08X (virtual end 0x%08X)",
-site	src/hook/exe_host_posix.cpp	389	fmt_place	word	live	(unsigned)r.pc	%08X	Fatal("rebase: the run 0x%08X x%u lies outside .data's file bytes", (unsigned)r.pc, (unsigned)r.words);
-site	src/hook/exe_host_posix.cpp	395	fmt_place	word	live	(unsigned)v	%08X	Fatal("rebase: the %s pointer word at VA 0x%08X holds 0x%08X, outside 0x%08X..0x%08X: not the pointer "
-site	src/hook/exe_host_posix.cpp	395	fmt_place	word	live	(unsigned)va	%08X	Fatal("rebase: the %s pointer word at VA 0x%08X holds 0x%08X, outside 0x%08X..0x%08X: not the pointer "
-site	src/hook/exe_host_posix.cpp	395	fmt_place	word	live	(unsigned)want.hi	%08X	Fatal("rebase: the %s pointer word at VA 0x%08X holds 0x%08X, outside 0x%08X..0x%08X: not the pointer "
-site	src/hook/exe_host_posix.cpp	395	fmt_place	word	live	(unsigned)want.lo	%08X	Fatal("rebase: the %s pointer word at VA 0x%08X holds 0x%08X, outside 0x%08X..0x%08X: not the pointer "
-site	src/hook/exe_host_posix.cpp	413	fmt_place	word	live	words[rebase::kData]	%08X	"their linked ranges; the data words moved by 0x%X (the image at 0x%08X); the code words bound, %u to their places "
-site	src/hook/exe_host_posix.cpp	432	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t kCurrentProcess = ~static_cast<std::uintptr_t>(0);
-site	src/hook/exe_host_posix.cpp	432	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t kCurrentProcess = ~static_cast<std::uintptr_t>(0);
-site	src/hook/exe_host_posix.cpp	438	long	l	live	long	-	long SlotDirectSoundCreate(const void*, void**, void*) {
-site	src/hook/exe_host_posix.cpp	448	fmt_place	pointer	live	(unsigned)slot	%08X	Fatal("GDI32's %s was called through its import slot 0x%08X, but this system has no GDI and the renderer hands out "
-site	src/hook/exe_host_posix.cpp	528	uintptr	-	live	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(process) != kCurrentProcess)
-site	src/hook/exe_host_posix.cpp	529	fmt_place	pointer	live	process	%p	Fatal("TerminateProcess through its import slot of a process that is not this one (%p)", process);
-site	src/hook/exe_host_posix.cpp	562	uintptr	-	live	std::uintptr_t	-	SDL_Window* parent = hwnd ? SDL_GetWindowFromID(static_cast<SDL_WindowID>(reinterpret_cast<std::uintptr_t>(hwnd))) : nullptr;
-site	src/hook/exe_host_posix.cpp	610	uintptr	-	live	std::uintptr_t	-	if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(s.ours))
-site	src/hook/exe_host_posix.cpp	611	fmt_place	pointer	live	(unsigned)s.at	%08X	Fatal("slots: 0x%08X does not read back as the thunk 0x%08X of our %s!%s", (unsigned)s.at, (unsigned)thunk[i], s.dll,
-site	src/hook/exe_host_posix.cpp	611	fmt_place	word	live	(unsigned)thunk[i]	%08X	Fatal("slots: 0x%08X does not read back as the thunk 0x%08X of our %s!%s", (unsigned)s.at, (unsigned)thunk[i], s.dll,
-site	src/hook/exe_host_posix.cpp	621	fmt_place	word	live	(unsigned)thunk[0]	%08X	Log("slots: %u import slots bound to 14-byte thunks at 0x%08X.. of functions of ours (no system library holds "
-site	src/hook/exe_host_posix.cpp	632	asm	cw	live	fnstcw %0	fnstcw	asm volatile("fnstcw %0" : "=m"(before));
-site	src/hook/exe_host_posix.cpp	633	asm	cw	live	fldcw %0	fldcw	asm volatile("fldcw %0" : : "m"(cw));
-site	src/hook/exe_host_posix.cpp	634	asm	cw	live	fnstcw %0	fnstcw	asm volatile("fnstcw %0" : "=m"(after));
-site	src/hook/exe_host_posix.cpp	635	asm	cw	live	stmxcsr %0	stmxcsr	asm volatile("stmxcsr %0" : "=m"(mxcsr));
-site	src/hook/exe_host_posix.cpp	638	fmt_place	word	live	before	%08X	"Capcom's start-up left it); MXCSR 0x%08X, not set", before, after, mxcsr);
-site	src/hook/exe_host_posix.cpp	708	ptr_overlay	unread	live	p	Run	Run& run = *static_cast<Run*>(p);
-site	src/hook/exe_host_posix.cpp	725	fmt_place	pointer	live	hinstance	%p	Log("Engine_Main: hinstance %p, show %d, on thread %u, its stack 0x%llX..0x%llX (the placed stack, row 3)", hinstance,
-site	src/hook/exe_host_posix.cpp	726	long	l	live	long	-	show, os::ThreadId(), static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.limit)),
-site	src/hook/exe_host_posix.cpp	726	uintptr	-	live	std::uintptr_t	-	show, os::ThreadId(), static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.limit)),
-site	src/hook/exe_host_posix.cpp	727	long	l	live	long	-	static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.base)));
-site	src/hook/exe_host_posix.cpp	727	uintptr	-	live	std::uintptr_t	-	static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.base)));
-site	src/hook/exe_host_posix.cpp	778	fmt_place	pointer	live	hinstance	%p	Log("Engine_Main: Game_WinMain(%p, null, \"%s\", %d) on the main thread", hinstance, line, show);
-site	src/hook/exe_host_posix.cpp	802	long	l	live	long	-	Log(" ", os::ProcessId(), static_cast<unsigned long long>(self.base),
-site	src/hook/exe_host_posix.cpp	803	long	l	live	long	-	static_cast<unsigned long long>(self.base + self.extent));
-site	src/hook/exe_host_posix.cpp	826	fmt_place	word	live	(unsigned)kStackHi	%08X	Fatal("start-up: the switch onto the main thread's placed stack 0x%08X..0x%08X failed, errno %u", (unsigned)kStackLo,
-site	src/hook/exe_host_posix.cpp	826	fmt_place	word	live	(unsigned)kStackLo	%08X	Fatal("start-up: the switch onto the main thread's placed stack 0x%08X..0x%08X failed, errno %u", (unsigned)kStackLo,
+site	src/hook/exe_host_posix.cpp	75	width_if	asm_pair	live	-	#if !defined(__x86_64__)	#if !defined(__x86_64__)
+site	src/hook/exe_host_posix.cpp	82	uintptr	-	live	std::uintptr_t	-	std::uintptr_t g_ownBase = 0;
+site	src/hook/exe_host_posix.cpp	84	uintptr	-	live	std::uintptr_t	-	std::uintptr_t g_window = 0;
+site	src/hook/exe_host_posix.cpp	85	uintptr	-	live	std::uintptr_t	-	std::uintptr_t g_imageAt = 0;
+site	src/hook/exe_host_posix.cpp	147	uintptr	-	live	std::uintptr_t	-	std::uintptr_t Native(std::uint64_t word) {
+site	src/hook/exe_host_posix.cpp	151	uintptr	-	live	std::uintptr_t	-	return static_cast<std::uintptr_t>(word);
+site	src/hook/exe_host_posix.cpp	159	uintptr	-	live	std::uintptr_t	-	std::uint32_t WordEnd(std::uintptr_t native) {
+site	src/hook/exe_host_posix.cpp	161	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t d = native - image::g_window;
+site	src/hook/exe_host_posix.cpp	163	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t d = native;
+site	src/hook/exe_host_posix.cpp	182	long	l	live	long	-	const unsigned long long v = std::strtoull(text, &end, 0);
+site	src/hook/exe_host_posix.cpp	277	uintptr	-	live	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, int error) {
+site	src/hook/exe_host_posix.cpp	277	uintptr	-	live	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, int error) {
+site	src/hook/exe_host_posix.cpp	280	long	l	live	long	-	static_cast<unsigned long long>(lo), static_cast<unsigned long long>(hi), error, std::strerror(error),
+site	src/hook/exe_host_posix.cpp	280	long	l	live	long	-	static_cast<unsigned long long>(lo), static_cast<unsigned long long>(hi), error, std::strerror(error),
+site	src/hook/exe_host_posix.cpp	333	fmt_place	word	live	(unsigned)best_at	%08X	Log("window: the largest closed run below word 16 MB outside the image's span is 0x%X bytes at word 0x%08X (the "
+site	src/hook/exe_host_posix.cpp	337	fmt_place	word	live	(unsigned)best_at	%08X	Log("fence: the largest free run below 16 MB at main is 0x%X bytes at 0x%08X (the image takes 0x%X)", (unsigned)best,
+site	src/hook/exe_host_posix.cpp	369	fmt_place	word	live	static_cast<unsigned long long>(Native(window_layout::kWindowBytes))	%08X	"before any initialiser; opened in it: .game and .pool at words 0x%08X..0x%08X, the main thread's stack "
+site	src/hook/exe_host_posix.cpp	369	fmt_place	word	live	static_cast<unsigned long long>(image::g_window)	%08X	"before any initialiser; opened in it: .game and .pool at words 0x%08X..0x%08X, the main thread's stack "
+site	src/hook/exe_host_posix.cpp	370	fmt_place	word	live	(unsigned)Img(kGameVa)	%08X	"0x%08X..0x%08X; closed: the header page and .stub 0x%08X..0x%08X, the stack's 16 KB guard, every other word "
+site	src/hook/exe_host_posix.cpp	370	fmt_place	word	live	static_cast<unsigned long long>(Native(window_layout::kWindowBytes))	%08X	"0x%08X..0x%08X; closed: the header page and .stub 0x%08X..0x%08X, the stack's 16 KB guard, every other word "
+site	src/hook/exe_host_posix.cpp	370	fmt_place	word	live	static_cast<unsigned long long>(image::g_window)	%08X	"0x%08X..0x%08X; closed: the header page and .stub 0x%08X..0x%08X, the stack's 16 KB guard, every other word "
+site	src/hook/exe_host_posix.cpp	370	fmt_place	word	live	static_cast<unsigned long long>(r.window.hint)	%08X	"0x%08X..0x%08X; closed: the header page and .stub 0x%08X..0x%08X, the stack's 16 KB guard, every other word "
+site	src/hook/exe_host_posix.cpp	373	long	l	live	long	-	static_cast<unsigned long long>(image::g_window), static_cast<unsigned long long>(Native(window_layout::kWindowBytes)),
+site	src/hook/exe_host_posix.cpp	373	long	l	live	long	-	static_cast<unsigned long long>(image::g_window), static_cast<unsigned long long>(Native(window_layout::kWindowBytes)),
+site	src/hook/exe_host_posix.cpp	374	long	l	live	long	-	static_cast<unsigned long long>(r.window.hint), (unsigned)Img(kGameVa), (unsigned)Img(kPoolVa + kPoolSize),
+site	src/hook/exe_host_posix.cpp	380	long	l	live	long	-	static_cast<unsigned long long>(window_layout::kFenceLo), static_cast<unsigned long long>(r.low.bytes),
+site	src/hook/exe_host_posix.cpp	380	long	l	live	long	-	static_cast<unsigned long long>(window_layout::kFenceLo), static_cast<unsigned long long>(r.low.bytes),
+site	src/hook/exe_host_posix.cpp	385	long	l	live	long	-	static_cast<unsigned long long>(window_layout::kFenceLo), static_cast<unsigned long long>(r.low.bytes),
+site	src/hook/exe_host_posix.cpp	385	long	l	live	long	-	static_cast<unsigned long long>(window_layout::kFenceLo), static_cast<unsigned long long>(r.low.bytes),
+site	src/hook/exe_host_posix.cpp	386	long	l	live	long	-	static_cast<unsigned long long>(r.low.held));
+site	src/hook/exe_host_posix.cpp	388	fmt_place	word	live	(unsigned)(kImageBase + kSpan)	%08X	Log("window: the image at word 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X is closed with the "
+site	src/hook/exe_host_posix.cpp	388	fmt_place	word	live	(unsigned)ImageBase()	%08X	Log("window: the image at word 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X is closed with the "
+site	src/hook/exe_host_posix.cpp	388	fmt_place	word	live	(unsigned)kImageBase	%08X	Log("window: the image at word 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X is closed with the "
+site	src/hook/exe_host_posix.cpp	388	fmt_place	word	live	(unsigned)kImageBase	%08X	Log("window: the image at word 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X is closed with the "
+site	src/hook/exe_host_posix.cpp	393	fmt_place	word	live	(unsigned)(ImageBase() + kSpan)	%08X	Log("fence: the image's span 0x%08X..0x%08X reserved by the start-up before any initialiser, .game and .pool "
+site	src/hook/exe_host_posix.cpp	393	fmt_place	word	live	(unsigned)ImageBase()	%08X	Log("fence: the image's span 0x%08X..0x%08X reserved by the start-up before any initialiser, .game and .pool "
+site	src/hook/exe_host_posix.cpp	394	fmt_place	word	live	(unsigned)(ImageBase() + kSpan)	%08X	"read-write in it; the main thread's stack 0x%08X..0x%08X, its guard page under it (docs/linux-round.md, "
+site	src/hook/exe_host_posix.cpp	394	fmt_place	word	live	(unsigned)ImageBase()	%08X	"read-write in it; the main thread's stack 0x%08X..0x%08X, its guard page under it (docs/linux-round.md, "
+site	src/hook/exe_host_posix.cpp	398	fmt_place	word	live	(unsigned)kImageBase	%08X	Log("fence: the image at its linked base 0x%08X; nothing to fence", (unsigned)kImageBase);
+site	src/hook/exe_host_posix.cpp	402	fmt_place	word	live	(unsigned)(kImageBase + kSpan)	%08X	Log("fence: the image at 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X reserved no-access whole, "
+site	src/hook/exe_host_posix.cpp	402	fmt_place	word	live	(unsigned)ImageBase()	%08X	Log("fence: the image at 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X reserved no-access whole, "
+site	src/hook/exe_host_posix.cpp	402	fmt_place	word	live	(unsigned)kImageBase	%08X	Log("fence: the image at 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X reserved no-access whole, "
+site	src/hook/exe_host_posix.cpp	402	fmt_place	word	live	(unsigned)kImageBase	%08X	Log("fence: the image at 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X reserved no-access whole, "
+site	src/hook/exe_host_posix.cpp	415	fmt_place	word	live	(unsigned)a	%08X	if (!os::MemQuery(At(a), &m)) Fatal("layout: MemQuery(0x%08X) failed, errno %u", (unsigned)a, os::LastError());
+site	src/hook/exe_host_posix.cpp	419	fmt_place	word	live	(unsigned)(a - Img(va) + va)	%08X	Fatal("layout: %s at 0x%08X (VA 0x%08X) is not the start-up's %s mapping (state %u, r%u w%u x%u, private %u)",
+site	src/hook/exe_host_posix.cpp	419	fmt_place	word	live	(unsigned)a	%08X	Fatal("layout: %s at 0x%08X (VA 0x%08X) is not the start-up's %s mapping (state %u, r%u w%u x%u, private %u)",
+site	src/hook/exe_host_posix.cpp	423	fmt_place	word	live	(unsigned)a	%08X	if (next <= a) Fatal("layout: MemQuery(0x%08X) answered an empty run", (unsigned)a);
+site	src/hook/exe_host_posix.cpp	435	fmt_place	word	live	(unsigned)kGameVa	%08X	Log("layout: .stub 0x%08X +0x%X no access, .game 0x%08X +0x%X RW, .pool 0x%08X +0x%X RW, as exe_layout.h (VAs; the "
+site	src/hook/exe_host_posix.cpp	435	fmt_place	word	live	(unsigned)kPoolVa	%08X	Log("layout: .stub 0x%08X +0x%X no access, .game 0x%08X +0x%X RW, .pool 0x%08X +0x%X RW, as exe_layout.h (VAs; the "
+site	src/hook/exe_host_posix.cpp	435	fmt_place	word	live	(unsigned)kStubVa	%08X	Log("layout: .stub 0x%08X +0x%X no access, .game 0x%08X +0x%X RW, .pool 0x%08X +0x%X RW, as exe_layout.h (VAs; the "
+site	src/hook/exe_host_posix.cpp	436	fmt_place	word	live	(unsigned)kStubVa	%08X	"image at 0x%08X, an anonymous mapping of the start-up's)",
+site	src/hook/exe_host_posix.cpp	451	fmt_place	word	live	(unsigned)a	%08X	if (!os::MemQuery(At(a), &m)) Fatal("stub: MemQuery(0x%08X) failed, errno %u", (unsigned)a, os::LastError());
+site	src/hook/exe_host_posix.cpp	452	fmt_place	word	live	(unsigned)a	%08X	if (m.readable || m.writable || m.executable) Fatal("stub: 0x%08X is still accessible after the change", (unsigned)a);
+site	src/hook/exe_host_posix.cpp	455	fmt_place	word	live	(unsigned)(kStubVa + kStubSize)	%08X	Log("stub: .stub 0x%08X..0x%08X (VA 0x%08X..0x%08X) is no-access: the trap for a code value that is not bound",
+site	src/hook/exe_host_posix.cpp	455	fmt_place	word	live	(unsigned)Img(kStubVa + kStubSize)	%08X	Log("stub: .stub 0x%08X..0x%08X (VA 0x%08X..0x%08X) is no-access: the trap for a code value that is not bound",
+site	src/hook/exe_host_posix.cpp	455	fmt_place	word	live	(unsigned)Img(kStubVa)	%08X	Log("stub: .stub 0x%08X..0x%08X (VA 0x%08X..0x%08X) is no-access: the trap for a code value that is not bound",
+site	src/hook/exe_host_posix.cpp	455	fmt_place	word	live	(unsigned)kStubVa	%08X	Log("stub: .stub 0x%08X..0x%08X (VA 0x%08X..0x%08X) is no-access: the trap for a code value that is not bound",
+site	src/hook/exe_host_posix.cpp	510	fmt_place	word	live	(unsigned)(kGameVa + i)	%08X	if (game[i]) Fatal("data: .game is not zero at VA 0x%08X before the copy", (unsigned)(kGameVa + i));
+site	src/hook/exe_host_posix.cpp	522	fmt_place	word	live	(unsigned)a	%08X	if (*static_cast<const std::uint8_t*>(Place(a))) Fatal("data: .bss is not zero at VA 0x%08X after the copy", (unsigned)a);
+site	src/hook/exe_host_posix.cpp	523	fmt_place	word	live	(unsigned)kDataVa	%08X	Log("data: .rdata 0x%08X + 0x%X bytes the engine's (none from the file), .data 0x%08X + 0x%X bytes from %s; .bss "
+site	src/hook/exe_host_posix.cpp	523	fmt_place	word	live	(unsigned)kRdataVa	%08X	Log("data: .rdata 0x%08X + 0x%X bytes the engine's (none from the file), .data 0x%08X + 0x%X bytes from %s; .bss "
+site	src/hook/exe_host_posix.cpp	524	fmt_place	word	live	(unsigned)kDataVa	%08X	"zero 0x%08X..0x%08X (virtual end 0x%08X)",
+site	src/hook/exe_host_posix.cpp	524	fmt_place	word	live	(unsigned)kRdataBytes	%08X	"zero 0x%08X..0x%08X (virtual end 0x%08X)",
+site	src/hook/exe_host_posix.cpp	524	fmt_place	word	live	(unsigned)kRdataVa	%08X	"zero 0x%08X..0x%08X (virtual end 0x%08X)",
+site	src/hook/exe_host_posix.cpp	549	fmt_place	word	live	(unsigned)r.pc	%08X	Fatal("rebase: the run 0x%08X x%u lies outside .data's file bytes", (unsigned)r.pc, (unsigned)r.words);
+site	src/hook/exe_host_posix.cpp	555	fmt_place	word	live	(unsigned)v	%08X	Fatal("rebase: the %s pointer word at VA 0x%08X holds 0x%08X, outside 0x%08X..0x%08X: not the pointer "
+site	src/hook/exe_host_posix.cpp	555	fmt_place	word	live	(unsigned)va	%08X	Fatal("rebase: the %s pointer word at VA 0x%08X holds 0x%08X, outside 0x%08X..0x%08X: not the pointer "
+site	src/hook/exe_host_posix.cpp	555	fmt_place	word	live	(unsigned)want.hi	%08X	Fatal("rebase: the %s pointer word at VA 0x%08X holds 0x%08X, outside 0x%08X..0x%08X: not the pointer "
+site	src/hook/exe_host_posix.cpp	555	fmt_place	word	live	(unsigned)want.lo	%08X	Fatal("rebase: the %s pointer word at VA 0x%08X holds 0x%08X, outside 0x%08X..0x%08X: not the pointer "
+site	src/hook/exe_host_posix.cpp	573	fmt_place	word	live	words[rebase::kData]	%08X	"their linked ranges; the data words moved by 0x%X (the image at 0x%08X); the code words bound, %u to their places "
+site	src/hook/exe_host_posix.cpp	592	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t kCurrentProcess = ~static_cast<std::uintptr_t>(0);
+site	src/hook/exe_host_posix.cpp	592	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t kCurrentProcess = ~static_cast<std::uintptr_t>(0);
+site	src/hook/exe_host_posix.cpp	598	long	l	live	long	-	long SlotDirectSoundCreate(const void*, void**, void*) {
+site	src/hook/exe_host_posix.cpp	608	fmt_place	pointer	live	(unsigned)slot	%08X	Fatal("GDI32's %s was called through its import slot 0x%08X, but this system has no GDI and the renderer hands out "
+site	src/hook/exe_host_posix.cpp	688	uintptr	-	live	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(process) != kCurrentProcess)
+site	src/hook/exe_host_posix.cpp	689	fmt_place	pointer	live	process	%p	Fatal("TerminateProcess through its import slot of a process that is not this one (%p)", process);
+site	src/hook/exe_host_posix.cpp	722	uintptr	-	live	std::uintptr_t	-	SDL_Window* parent = hwnd ? SDL_GetWindowFromID(static_cast<SDL_WindowID>(reinterpret_cast<std::uintptr_t>(hwnd))) : nullptr;
+site	src/hook/exe_host_posix.cpp	773	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
+site	src/hook/exe_host_posix.cpp	773	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
+site	src/hook/exe_host_posix.cpp	778	uintptr	-	live	std::uintptr_t	-	if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(s.ours))
+site	src/hook/exe_host_posix.cpp	779	fmt_place	pointer	live	(unsigned)s.at	%08X	Fatal("slots: 0x%08X does not read back as the thunk 0x%08X of our %s!%s", (unsigned)s.at, (unsigned)thunk[i], s.dll,
+site	src/hook/exe_host_posix.cpp	779	fmt_place	word	live	(unsigned)thunk[i]	%08X	Fatal("slots: 0x%08X does not read back as the thunk 0x%08X of our %s!%s", (unsigned)s.at, (unsigned)thunk[i], s.dll,
+site	src/hook/exe_host_posix.cpp	789	fmt_place	word	live	(unsigned)thunk[0]	%08X	Log("slots: %u import slots bound to 14-byte thunks at 0x%08X.. of functions of ours (no system library holds "
+site	src/hook/exe_host_posix.cpp	800	asm	cw	live	fnstcw %0	fnstcw	asm volatile("fnstcw %0" : "=m"(before));
+site	src/hook/exe_host_posix.cpp	801	asm	cw	live	fldcw %0	fldcw	asm volatile("fldcw %0" : : "m"(cw));
+site	src/hook/exe_host_posix.cpp	802	asm	cw	live	fnstcw %0	fnstcw	asm volatile("fnstcw %0" : "=m"(after));
+site	src/hook/exe_host_posix.cpp	803	asm	cw	live	stmxcsr %0	stmxcsr	asm volatile("stmxcsr %0" : "=m"(mxcsr));
+site	src/hook/exe_host_posix.cpp	806	fmt_place	word	live	before	%08X	"Capcom's start-up left it); MXCSR 0x%08X, not set", before, after, mxcsr);
+site	src/hook/exe_host_posix.cpp	876	ptr_overlay	unread	live	p	Run	Run& run = *static_cast<Run*>(p);
+site	src/hook/exe_host_posix.cpp	894	uintptr	-	live	std::uintptr_t	-	void* const hinstance = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(ImageBase())));
+site	src/hook/exe_host_posix.cpp	894	widen	other	live	ImageBase()	void*	void* const hinstance = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(ImageBase())));
+site	src/hook/exe_host_posix.cpp	901	fmt_place	pointer	live	hinstance	%p	Log("Engine_Main: hinstance %p, show %d, on thread %u, its stack 0x%llX..0x%llX (the placed stack, row 3)", hinstance,
+site	src/hook/exe_host_posix.cpp	902	long	l	live	long	-	show, os::ThreadId(), static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.limit)),
+site	src/hook/exe_host_posix.cpp	902	uintptr	-	live	std::uintptr_t	-	show, os::ThreadId(), static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.limit)),
+site	src/hook/exe_host_posix.cpp	903	long	l	live	long	-	static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.base)));
+site	src/hook/exe_host_posix.cpp	903	uintptr	-	live	std::uintptr_t	-	static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.base)));
+site	src/hook/exe_host_posix.cpp	954	fmt_place	pointer	live	hinstance	%p	Log("Engine_Main: Game_WinMain(%p, null, \"%s\", %d) on the main thread", hinstance, line, show);
+site	src/hook/exe_host_posix.cpp	978	long	l	live	long	-	Log(" ", os::ProcessId(), static_cast<unsigned long long>(self.base),
+site	src/hook/exe_host_posix.cpp	979	long	l	live	long	-	static_cast<unsigned long long>(self.base + self.extent));
+site	src/hook/exe_host_posix.cpp	1006	fmt_place	word	live	(unsigned)kStackHi	%08X	Fatal("start-up: the switch onto the main thread's placed stack 0x%08X..0x%08X failed, errno %u", (unsigned)kStackLo,
+site	src/hook/exe_host_posix.cpp	1006	fmt_place	word	live	(unsigned)kStackLo	%08X	Fatal("start-up: the switch onto the main thread's placed stack 0x%08X..0x%08X failed, errno %u", (unsigned)kStackLo,
 site	src/hook/exe_icon.cpp	105	long	ul	live	unsigned long	-	wsprintfA(t, " ", static_cast<unsigned long>(hr));
 site	src/hook/exe_icon_sdl.cpp	251	uintptr	-	live	std::uintptr_t	-	const auto id = static_cast<SDL_WindowID>(reinterpret_cast<std::uintptr_t>(hwnd));
 site	src/hook/gapwatch.cpp	61	uintptr	-	live	std::uintptr_t	-	std::uintptr_t eip;
@@ -7299,11 +7334,13 @@ site	src/launcher/launcher.cpp	137	fmt_place	word	live	kLo	%08X	std::fwprintf(st
 site	src/launcher/launcher.cpp	154	uintptr	-	live	std::uintptr_t	-	void* block = VirtualAllocEx(process, reinterpret_cast<void*>(static_cast<std::uintptr_t>(at)), kBytes,
 site	src/launcher/launcher.cpp	154	valloc_addr	-	live	reinterpret_cast<void*>(static_cast<std::uintptr_t>(at))	-	void* block = VirtualAllocEx(process, reinterpret_cast<void*>(static_cast<std::uintptr_t>(at)), kBytes,
 site	src/launcher/launcher.cpp	154	widen	param	live	at	void*	void* block = VirtualAllocEx(process, reinterpret_cast<void*>(static_cast<std::uintptr_t>(at)), kBytes,
+site	src/os/addr_window.h	25	uintptr	-	live	std::uintptr_t	-	std::uintptr_t base = 0;
 site	src/os/env.h	33	uintptr	-	live	std::uintptr_t	-	bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base = nullptr);
 site	src/os/heap.h	36	uintptr	-	live	std::uintptr_t	-	void* MemReserveBelow4G(std::size_t size, std::uintptr_t floor);
-site	src/os/heap.h	85	uintptr	-	live	std::uintptr_t	-	const auto a = reinterpret_cast<std::uintptr_t>(p);
-site	src/os/heap.h	89	uintptr	-	live	std::uintptr_t	-	std::uintptr_t Base() const noexcept { return base_; }
-site	src/os/heap.h	113	uintptr	-	live	std::uintptr_t	-	std::uintptr_t base_ = 0;
+site	src/os/heap.h	76	uintptr	-	live	std::uintptr_t	-	bool OpenInWindow(void* base, std::size_t bytes, std::uintptr_t window);
+site	src/os/heap.h	96	uintptr	-	live	std::uintptr_t	-	const auto a = reinterpret_cast<std::uintptr_t>(p);
+site	src/os/heap.h	100	uintptr	-	live	std::uintptr_t	-	std::uintptr_t Base() const noexcept { return base_; }
+site	src/os/heap.h	124	uintptr	-	live	std::uintptr_t	-	std::uintptr_t base_ = 0;
 site	src/os/heap_arena.cpp	52	uintptr	-	live	std::uintptr_t	-	void* MemReserveBelow4G(std::size_t size, std::uintptr_t floor) {
 site	src/os/heap_arena.cpp	61	uintptr	-	live	std::uintptr_t	-	if (!MemQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(a)), &m)) break;
 site	src/os/heap_arena.cpp	61	widen	param	live	a	const void*	if (!MemQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(a)), &m)) break;
@@ -7312,16 +7349,20 @@ site	src/os/heap_arena.cpp	74	widen	other	live	hi - bytes	void*	void* const at =
 site	src/os/heap_arena.cpp	89	uintptr	-	live	std::uintptr_t	-	if (q && reinterpret_cast<std::uintptr_t>(q) + static_cast<std::uint64_t>(n) <= k4G)
 site	src/os/heap_arena.cpp	94	uintptr	-	live	std::uintptr_t	-	if (!p) p = MemReserveBelow4G(n, static_cast<std::uintptr_t>(kGrain));
 site	src/os/heap_arena.cpp	105	uintptr	-	live	std::uintptr_t	-	const auto b = reinterpret_cast<std::uintptr_t>(base);
-site	src/os/heap_arena.cpp	125	narrow	unread	live	h	-	return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(h) - base_);
-site	src/os/heap_arena.cpp	125	uintptr	-	live	std::uintptr_t	-	return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(h) - base_);
-site	src/os/heap_arena.cpp	156	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t rel = reinterpret_cast<std::uintptr_t>(p) - base_;
-site	src/os/heap_arena.cpp	156	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t rel = reinterpret_cast<std::uintptr_t>(p) - base_;
+site	src/os/heap_arena.cpp	121	uintptr	-	live	std::uintptr_t	-	bool LowArena::OpenInWindow(void* base, std::size_t bytes, std::uintptr_t window) {
+site	src/os/heap_arena.cpp	123	uintptr	-	live	std::uintptr_t	-	const auto b = reinterpret_cast<std::uintptr_t>(base);
+site	src/os/heap_arena.cpp	144	narrow	unread	live	h	-	return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(h) - base_);
+site	src/os/heap_arena.cpp	144	uintptr	-	live	std::uintptr_t	-	return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(h) - base_);
+site	src/os/heap_arena.cpp	175	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t rel = reinterpret_cast<std::uintptr_t>(p) - base_;
+site	src/os/heap_arena.cpp	175	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t rel = reinterpret_cast<std::uintptr_t>(p) - base_;
 site	src/os/memory.h	58	uintptr	-	live	std::uintptr_t	-	std::uintptr_t base = 0;
 site	src/os/memory.h	59	uintptr	-	live	std::uintptr_t	-	std::uintptr_t alloc_base = 0;
 site	src/os/module.h	28	uintptr	-	live	std::uintptr_t	-	std::uintptr_t lo = 0, hi = 0;
 site	src/os/module.h	34	uintptr	-	live	std::uintptr_t	-	std::uintptr_t base = 0;
 site	src/os/placed.h	41	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
 site	src/os/placed.h	41	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
+site	src/os/posix/addr_window.cpp	69	uintptr	-	live	std::uintptr_t	-	const std::uint64_t lo = reinterpret_cast<std::uintptr_t>(p);
+site	src/os/posix/addr_window.cpp	74	uintptr	-	live	std::uintptr_t	-	w.base = reinterpret_cast<std::uintptr_t>(base);
 site	src/os/posix/env.cpp	44	uintptr	-	live	std::uintptr_t	-	bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
 site	src/os/posix/env.cpp	48	uintptr	-	live	std::uintptr_t	-	if (base) *base = reinterpret_cast<std::uintptr_t>(info.dli_fbase);
 site	src/os/posix/event.cpp	45	uintptr	-	live	std::uintptr_t	-	const auto at = reinterpret_cast<std::uintptr_t>(e), lo = reinterpret_cast<std::uintptr_t>(g_pool);
@@ -9473,7 +9514,7 @@ file	src/common/image_base.h	live	fs_read	asm	1
 file	src/common/image_base.h	live	long	l	3
 file	src/common/image_base.h	live	low32	helper_def	1
 file	src/common/image_base.h	live	narrow	unread	1
-file	src/common/image_base.h	live	uintptr	-	11
+file	src/common/image_base.h	live	uintptr	-	12
 file	src/common/image_base.h	live	widen	param	2
 file	src/common/image_base.h	live	width_if	logic	1
 file	src/common/slot32.h	live	low32	unread	1
@@ -10110,8 +10151,8 @@ file	src/game/core/title_states.cpp	live	uintptr	-	3
 file	src/game/core/transition.cpp	live	low32	helper_def	1
 file	src/game/core/transition.cpp	live	narrow_call	image	6
 file	src/game/crt_rest.cpp	live	fmt_place	pointer	4
-file	src/game/crt_rest.cpp	live	fmt_place	word	1
-file	src/game/crt_rest.cpp	live	long	l	7
+file	src/game/crt_rest.cpp	live	fmt_place	word	2
+file	src/game/crt_rest.cpp	live	long	l	8
 file	src/game/crt_rest.cpp	live	low32	func_ours	2
 file	src/game/crt_rest.cpp	live	low32	image_local	1
 file	src/game/crt_rest.cpp	live	low32	object_ours	1
@@ -10850,6 +10891,7 @@ file	src/game/field/field_6.cpp	live	naked	-	2
 file	src/game/field/field_6.cpp	live	narrow_call	image	3
 file	src/game/field/field_6.cpp	live	uintptr	-	1
 file	src/game/field/field_6.cpp	live	width_if	asm_pair	2
+file	src/game/field/field_6.cpp	live	width_if	logic	1
 file	src/game/field/field_7.cpp	live	fmt_place	word	1
 file	src/game/field/field_7.cpp	live	low32	image	1
 file	src/game/field/field_7.cpp	live	low32	image_local	2
@@ -12080,11 +12122,10 @@ file	src/game/task_switch.h	live	width_if	asm_pair	1
 file	src/game/task_switch_i686.h	live	asm	other	3
 file	src/game/task_switch_i686.h	live	asm	stack	3
 file	src/game/task_switch_i686.h	live	naked	-	6
-file	src/game/task_switch_x86_64.h	live	asm	other	5
-file	src/game/task_switch_x86_64.h	live	asm	stack	1
-file	src/game/task_switch_x86_64.h	live	long	l	1
+file	src/game/task_switch_x86_64.h	live	asm	other	6
+file	src/game/task_switch_x86_64.h	live	long	l	4
 file	src/game/task_switch_x86_64.h	live	naked	-	6
-file	src/game/task_switch_x86_64.h	live	uintptr	-	1
+file	src/game/task_switch_x86_64.h	live	uintptr	-	2
 file	src/game/text/fishing_text.cpp	live	fmt_place	pointer	1
 file	src/game/text/fishing_text.cpp	live	fmt_place	word	2
 file	src/game/text/fishing_text.cpp	live	low32	helper_def	1
@@ -12192,10 +12233,11 @@ file	src/hook/exe_host.cpp	live	widen	param	1
 file	src/hook/exe_host.cpp	live	width_if	logic	2
 file	src/hook/exe_host_posix.cpp	live	asm	cw	4
 file	src/hook/exe_host_posix.cpp	live	fmt_place	pointer	5
-file	src/hook/exe_host_posix.cpp	live	fmt_place	word	42
-file	src/hook/exe_host_posix.cpp	live	long	l	8
+file	src/hook/exe_host_posix.cpp	live	fmt_place	word	53
+file	src/hook/exe_host_posix.cpp	live	long	l	16
 file	src/hook/exe_host_posix.cpp	live	ptr_overlay	unread	1
-file	src/hook/exe_host_posix.cpp	live	uintptr	-	13
+file	src/hook/exe_host_posix.cpp	live	uintptr	-	20
+file	src/hook/exe_host_posix.cpp	live	widen	other	1
 file	src/hook/exe_host_posix.cpp	live	width_if	asm_pair	1
 file	src/hook/exe_icon.cpp	live	long	ul	1
 file	src/hook/exe_icon_sdl.cpp	live	uintptr	-	1
@@ -12281,15 +12323,17 @@ file	src/launcher/launcher.cpp	live	uintptr	-	6
 file	src/launcher/launcher.cpp	live	valloc_addr	-	2
 file	src/launcher/launcher.cpp	live	widen	other	1
 file	src/launcher/launcher.cpp	live	widen	param	4
+file	src/os/addr_window.h	live	uintptr	-	1
 file	src/os/env.h	live	uintptr	-	1
-file	src/os/heap.h	live	uintptr	-	4
+file	src/os/heap.h	live	uintptr	-	5
 file	src/os/heap_arena.cpp	live	narrow	unread	1
-file	src/os/heap_arena.cpp	live	uintptr	-	9
+file	src/os/heap_arena.cpp	live	uintptr	-	11
 file	src/os/heap_arena.cpp	live	widen	other	1
 file	src/os/heap_arena.cpp	live	widen	param	1
 file	src/os/memory.h	live	uintptr	-	2
 file	src/os/module.h	live	uintptr	-	2
 file	src/os/placed.h	live	uintptr	-	2
+file	src/os/posix/addr_window.cpp	live	uintptr	-	2
 file	src/os/posix/env.cpp	live	uintptr	-	2
 file	src/os/posix/event.cpp	live	ptr_overlay	unread	1
 file	src/os/posix/event.cpp	live	uintptr	-	2
@@ -12353,8 +12397,8 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9439
-#count sites_live	5954
+#count sites	9480
+#count sites_live	5995
 #count sites_fuzz	3485
 #count fuzz_files	250
 #count narrow	354
@@ -12421,25 +12465,25 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count narrow_call_windows	11
 #count narrow_call_windows_live	5
 #count narrow_call_windows_live_files	2
-#count widen	340
-#count widen_live	29
-#count widen_live_files	15
+#count widen	341
+#count widen_live	30
+#count widen_live_files	16
 #count widen_fuzz	311
 #count widen_fuzz_files	147
 #count widen_img_place	5
 #count widen_img_place_live	0
 #count widen_img_place_live_files	0
-#count widen_other	26
-#count widen_other_live	12
-#count widen_other_live_files	9
+#count widen_other	27
+#count widen_other_live	13
+#count widen_other_live_files	10
 #count widen_param	300
 #count widen_param_live	17
 #count widen_param_live_files	8
 #count widen_word_read	9
 #count widen_word_read_live	0
 #count widen_word_read_live_files	0
-#count long	2353
-#count long_live	2352
+#count long	2365
+#count long_live	2364
 #count long_live_files	57
 #count long_fuzz	1
 #count long_fuzz_files	1
@@ -12452,8 +12496,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count long_ctype:unsigned long *	1
 #count long_ctype:unsigned long *_live	1
 #count long_ctype:unsigned long *_live_files	1
-#count long_l	344
-#count long_l_live	343
+#count long_l	356
+#count long_l_live	355
 #count long_l_live_files	45
 #count long_ul	220
 #count long_ul_live	220
@@ -12469,12 +12513,12 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count asm_fs	27
 #count asm_fs_live	1
 #count asm_fs_live_files	1
-#count asm_other	29
-#count asm_other_live	29
+#count asm_other	30
+#count asm_other_live	30
 #count asm_other_live_files	17
-#count asm_stack	80
-#count asm_stack_live	34
-#count asm_stack_live_files	12
+#count asm_stack	79
+#count asm_stack_live	33
+#count asm_stack_live_files	11
 #count asm_x87	115
 #count asm_x87_live	111
 #count asm_x87_live_files	46
@@ -12526,16 +12570,16 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count sizeof_ptr_-	19
 #count sizeof_ptr_-_live	19
 #count sizeof_ptr_-_live_files	10
-#count uintptr	1005
-#count uintptr_live	339
-#count uintptr_live_files	71
+#count uintptr	1020
+#count uintptr_live	354
+#count uintptr_live_files	73
 #count uintptr_fuzz	666
 #count uintptr_fuzz_files	249
-#count uintptr_-	1005
-#count uintptr_-_live	339
-#count uintptr_-_live_files	71
-#count fmt_place	623
-#count fmt_place_live	553
+#count uintptr_-	1020
+#count uintptr_-_live	354
+#count uintptr_-_live_files	73
+#count fmt_place	635
+#count fmt_place_live	565
 #count fmt_place_live_files	82
 #count fmt_place_fuzz	70
 #count fmt_place_fuzz_files	35
@@ -12545,8 +12589,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count fmt_place_pointer	138
 #count fmt_place_pointer_live	123
 #count fmt_place_pointer_live_files	38
-#count fmt_place_word	455
-#count fmt_place_word_live	407
+#count fmt_place_word	467
+#count fmt_place_word_live	419
 #count fmt_place_word_live_files	65
 #count import_slot	14
 #count import_slot_live	14
@@ -12654,21 +12698,21 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_overlay_unread	30
 #count ptr_overlay_unread_live	30
 #count ptr_overlay_unread_live_files	10
-#count width_if	51
-#count width_if_live	51
+#count width_if	52
+#count width_if_live	52
 #count width_if_live_files	26
 #count width_if_fuzz	0
 #count width_if_fuzz_files	0
 #count width_if_asm_pair	18
 #count width_if_asm_pair_live	18
 #count width_if_asm_pair_live_files	12
-#count width_if_logic	33
-#count width_if_logic_live	33
-#count width_if_logic_live_files	15
+#count width_if_logic	34
+#count width_if_logic_live	34
+#count width_if_logic_live_files	16
 #count asm_live_x87_only_files	42
 #count widen_live_fnptr	0
-#count long_src	564
-#count long_src_game	51
+#count long_src	576
+#count long_src_game	55
 #count long_src_game_ul	1
 #count long_ctype	1789
 #count callconv_CALLBACK	8
@@ -12676,17 +12720,17 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count callconv_CALLBACK_live	7
 #count callconv_WINAPI	11
 #count callconv_WINAPI_live	11
-#count callconv___cdecl	16440
+#count callconv___cdecl	16442
 #count callconv___cdecl_fuzz	2015
-#count callconv___cdecl_live	14425
+#count callconv___cdecl_live	14427
 #count callconv___stdcall	366
 #count callconv___stdcall_fuzz	96
 #count callconv___stdcall_live	270
 #count img_place_Code	632
 #count img_place_Code_fuzz	6
 #count img_place_Code_live	626
-#count img_place_Img	16076
+#count img_place_Img	16082
 #count img_place_Img_fuzz	1070
-#count img_place_Img_live	15006
+#count img_place_Img_live	15012
 #count img_place_VaOf	107
 #count img_place_VaOf_live	107

@@ -1354,7 +1354,6 @@ VALUE_IN_POINTER = {
 # Every other uptr_var row is a round trip of a native address (`native`).
 UPTR_WORD = {
     ('src/hook/task_census.cpp', 'Native'): 'called with ::bof3::Img(...) and words read from the task records',
-    ('src/hook/exe_host_posix.cpp', 'AtU'): 'called with the window constants kImageBase, kStackLo (WB5: the reservations)',
 }
 # The per-file macros over a slot (the slot doors above): name -> (kind, the slot's
 # argument index, side). store: the other argument is the value stored.
