@@ -20,11 +20,15 @@ src/game/boss_harness.cpp	1414	narrow_call	fn	a stand-in of the shadow harness -
 src/game/boss_harness.h	206	low32	callee	a stand-in of the shadow harness - shadow only	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
 src/game/core/config_text.cpp	418	low32	&ConfigText_DrawSelected	-	g_ops.big_draw = OwnCode(&ConfigText_DrawSelected);
 src/game/core/config_text.cpp	475	low32	&ConfigText_DrawSelected	-	g_ops.name_draw = OwnCode(&ConfigText_DrawSelected);
+src/game/core/title.cpp	1582	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	size, slot & 0xFF, next, limit, CallerTag(__builtin_return_address(0)));
+src/game/core/title.cpp	1587	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	draw_order::TagCommit(next, slot, CallerTag(__builtin_return_address(0)));
 src/game/core/title_states.cpp	140	low32	entry	a stand-in's argument recorded for the shadow log - shadow only	Record(12, static_cast<std::uint32_t>(slot), Low32(entry));
 src/game/crt_rest.cpp	79	low32	ret	a return address printed by CallerText - diagnostic	const auto at = Low32(ret);
 src/game/crt_rest.cpp	567	low32	Crt_GetPtd	-	const auto get_ptd = OwnCode(Crt_GetPtd);
 src/game/effect/frame_callees.cpp	120	narrow_call	reinterpret_cast<Raw>(&StubKind<K>)	a stand-in of the shadow harness - shadow only	((table[K] = Address(reinterpret_cast<Raw>(&StubKind<K>))), ...);
 src/game/effect/frame_callees.cpp	123	narrow_call	reinterpret_cast<Raw>(&StubState<S>)	a stand-in of the shadow harness - shadow only	((table[S] = Address(reinterpret_cast<Raw>(&StubState<S>))), ...);
+src/game/field/area_map.cpp	3299	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	CallerTag(__builtin_return_address(0)));
+src/game/field/area_map.cpp	3304	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	CallerTag(__builtin_return_address(0)));
 src/game/field/draw_emit.cpp	220	low32	&OpenStandIn0	-	OwnCode(&OpenStandIn0),
 src/game/field/draw_emit.cpp	221	low32	&OpenStandIn1	-	OwnCode(&OpenStandIn1),
 src/game/field/draw_emit.cpp	222	low32	&OpenStandIn2	-	OwnCode(&OpenStandIn2),
@@ -56,6 +60,8 @@ src/game/scenario_harness.cpp	1640	narrow_call	StubFor(kept[t][i], group.shadow)
 src/game/scenario_harness.h	178	low32	callee	a stand-in of the shadow harness - shadow only	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
 src/game/scenario_harness_ekh.cpp	56	narrow_call	reinterpret_cast<const void*>(&::Effect_FindFree)	a stand-in of the shadow harness - shadow only	return reinterpret_cast<std::uint32_t (__cdecl*)()>(const_cast<void*>(sh::StandIn(Key(reinterpret_cast<const void*>(&::Effect_FindFree)))))();
 src/game/scenario_harness_ekh.cpp	59	narrow_call	reinterpret_cast<const void*>(&::Effect_Release)	a stand-in of the shadow harness - shadow only	return reinterpret_cast<std::uint32_t (__cdecl*)()>(const_cast<void*>(sh::StandIn(Key(reinterpret_cast<const void*>(&::Effect_Release)))))();
+src/game/text/msg_box.cpp	1433	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	const std::uint32_t resume = CallerTag(__builtin_return_address(0));
+src/game/text/text.cpp	182	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	TextLog(CallerTag(__builtin_return_address(0)), text);
 src/game/text/text_draw.cpp	129	low32	code	a clone's copy of Capcom's code (SelfTest) - shadow only	const std::uint32_t moved = Low32(code) - kBody.v;
 src/hook/bind.cpp	144	narrow_call	kBind[i].ours	-	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
 src/hook/bind.cpp	144	narrow_call	reinterpret_cast<const void*>(&DirectSoundThunk)	-	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));

@@ -124,7 +124,7 @@ site	src/common/code_word.h	126	uintptr	-	live	std::uintptr_t	-	const std::uintp
 site	src/common/code_word.h	126	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(p), base = image::g_ownBase;
 site	src/common/code_word.h	128	fmt_place	pointer	live	p	%p	Fatal("CallerTag: the return address %p is not in our module at 0x%llX (docs/based-image-code-words.md, "
 site	src/common/code_word.h	130	long	l	live	long	-	p, static_cast<unsigned long long>(base));
-site	src/common/code_word.h	135	low32	unread	live	p	Low32	#define CallerTag(p) Low32(p)
+site	src/common/code_word.h	135	low32	helper_def	live	p	Low32	#define CallerTag(p) Low32(p)
 site	src/common/file_token.cpp	27	uintptr	-	live	std::uintptr_t	-	const auto p = reinterpret_cast<std::uintptr_t>(token);
 site	src/common/file_token.cpp	28	uintptr	-	live	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(&g_streams[0]);
 site	src/common/file_token.cpp	51	uintptr	-	live	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(stream) <= 0xFFFFFFFFu) return stream;
@@ -1658,6 +1658,8 @@ site	src/game/core/title.cpp	1577	low32	pool	live	Gfx_PacketNext.Native()	Low32	
 site	src/game/core/title.cpp	1581	fmt_place	narrowed	live	CallerTag(__builtin_return_address(0))	%08X	bof3::Log("draworder packet pool full: a %u-byte primitive for slot %u skipped (next %08X, limit %08X) from %08X",
 site	src/game/core/title.cpp	1581	fmt_place	word	live	limit	%08X	bof3::Log("draworder packet pool full: a %u-byte primitive for slot %u skipped (next %08X, limit %08X) from %08X",
 site	src/game/core/title.cpp	1581	fmt_place	word	live	next	%08X	bof3::Log("draworder packet pool full: a %u-byte primitive for slot %u skipped (next %08X, limit %08X) from %08X",
+site	src/game/core/title.cpp	1582	low32	func_ours	live	__builtin_return_address(0)	CallerTag	size, slot & 0xFF, next, limit, CallerTag(__builtin_return_address(0)));
+site	src/game/core/title.cpp	1587	low32	func_ours	live	__builtin_return_address(0)	CallerTag	draw_order::TagCommit(next, slot, CallerTag(__builtin_return_address(0)));
 site	src/game/core/title.cpp	1640	fmt_place	word	live	static_cast<std::uint32_t>(Low32(record))	%08X	bof3::Log("poselog frame %u upload %u/%u at %d,%d size %dx%d kind %u record %08X", static_cast<std::uint32_t>(Frame_Counter),
 site	src/game/core/title.cpp	1642	low32	image_local	live	record	Low32	static_cast<std::uint32_t>(kind), static_cast<std::uint32_t>(Low32(record)));
 site	src/game/core/title_menu.cpp	58	fmt_place	word	live	(unsigned)tag	%08X	bof3::Fatal("title menu chunk: tag 0x%08X, %u bytes - wants tag 0 and 3", (unsigned)tag, (unsigned)size);
@@ -2826,7 +2828,9 @@ site	src/game/field/area_map.cpp	3098	naked	-	live	MoveCmd_TestFC	-	extern " " _
 site	src/game/field/area_map.cpp	3099	asm	stack	live	jmp	jmp	asm("jmp " BOF3_SYM(FieldMisc_TestFC));
 site	src/game/field/area_map.cpp	3298	fmt_place	narrowed	live	CallerTag(__builtin_return_address(0))	%08X	bof3::Log("draworder linked %08X (%u bytes) into row %d from %08X", prim, bytes, row,
 site	src/game/field/area_map.cpp	3298	fmt_place	word	live	prim	%08X	bof3::Log("draworder linked %08X (%u bytes) into row %d from %08X", prim, bytes, row,
+site	src/game/field/area_map.cpp	3299	low32	func_ours	live	__builtin_return_address(0)	CallerTag	CallerTag(__builtin_return_address(0)));
 site	src/game/field/area_map.cpp	3303	fmt_place	narrowed	live	CallerTag(__builtin_return_address(0))	%08X	bof3::Log("draworder packet pool full: a %u-byte primitive for row %d skipped (MapView_LinkPrimAt) from %08X", bytes, row,
+site	src/game/field/area_map.cpp	3304	low32	func_ours	live	__builtin_return_address(0)	CallerTag	CallerTag(__builtin_return_address(0)));
 site	src/game/field/area_map.cpp	3548	narrow_call	image	live	Field_MoveSpeeds	AddressMoveCmds	const unsigned char speed = At(AddressMoveCmds(Field_MoveSpeeds))[k2[kK2Speed]];
 site	src/game/field/area_slope_fuzz.cpp	42	naked	-	fuzz	CallFramed	-	__attribute__((naked)) std::int32_t __cdecl CallFramed(const void*, unsigned char*) {
 site	src/game/field/area_slope_fuzz.cpp	43	asm	stack	fuzz	push %esi	call cld mov pop push rep ret sub	__asm__ volatile(
@@ -6153,6 +6157,7 @@ site	src/game/text/msg_box.cpp	112	low32	helper_def	live	p	Low32	std::uint32_t A
 site	src/game/text/msg_box.cpp	123	low32	helper_def	live	p	Low32	std::uint32_t Address(const void* p) { return Low32(p); }
 site	src/game/text/msg_box.cpp	303	narrow_call	image_local	live	text	Addr	Msgbox_Base = Addr(text);
 site	src/game/text/msg_box.cpp	304	narrow_call	image_local	live	text	Addr	MenuWindows_ListText = Addr(text);
+site	src/game/text/msg_box.cpp	1433	low32	func_ours	live	__builtin_return_address(0)	CallerTag	const std::uint32_t resume = CallerTag(__builtin_return_address(0));
 site	src/game/text/msg_pool.cpp	67	fmt_place	word	live	id	%08X	bof3::Log("shadow Msg_SystemPtr self-test MISMATCH id %08X: %d / %d / %d", id,
 site	src/game/text/msg_pool.cpp	88	fmt_place	pointer	live	(void*)pool	%p	bof3::Log("DIV-0007: system pool relocated out of the arena, to %p", (void*)pool);
 site	src/game/text/msgbox_fuzz.cpp	52	uintptr	-	fuzz	std::uintptr_t	-	const auto at = reinterpret_cast<std::uintptr_t>(p);
@@ -6180,6 +6185,7 @@ site	src/game/text/text.cpp	100	uintptr	-	live	std::uintptr_t	-	const std::uint6
 site	src/game/text/text.cpp	115	fmt_place	narrowed	live	(unsigned)reinterpret_cast<std::uintptr_t>(text)	%08X	bof3::Log("textlog caller 0x%08X text 0x%08X frame %u: %s", (unsigned)caller,
 site	src/game/text/text.cpp	115	fmt_place	word	live	(unsigned)caller	%08X	bof3::Log("textlog caller 0x%08X text 0x%08X frame %u: %s", (unsigned)caller,
 site	src/game/text/text.cpp	116	uintptr	-	live	std::uintptr_t	-	(unsigned)reinterpret_cast<std::uintptr_t>(text), (unsigned)Frame_Counter, hex);
+site	src/game/text/text.cpp	182	low32	func_ours	live	__builtin_return_address(0)	CallerTag	TextLog(CallerTag(__builtin_return_address(0)), text);
 site	src/game/text/text_draw.cpp	62	low32	image_local	live	p	Low32	const auto a = Low32(p);
 site	src/game/text/text_draw.cpp	78	fmt_place	narrowed	live	(unsigned)reinterpret_cast<std::uintptr_t>(p)	%08X	bof3::Fatal("ButtonText (docs/button-dialogue.md 4): %s, at 0x%08X in area %u (bytes %02X %02X %02X %02X %02X %02X "
 site	src/game/text/text_draw.cpp	80	uintptr	-	live	std::uintptr_t	-	why, (unsigned)reinterpret_cast<std::uintptr_t>(p), (unsigned)Game_AreaNumber, p[0], p[1], p[2], p[3],
@@ -9416,8 +9422,7 @@ file	src/audio/sound_sdl.cpp	live	uintptr	-	3
 file	src/common/asm_name.h	live	asm	other	1
 file	src/common/code_word.h	live	fmt_place	pointer	1
 file	src/common/code_word.h	live	long	l	1
-file	src/common/code_word.h	live	low32	helper_def	2
-file	src/common/code_word.h	live	low32	unread	1
+file	src/common/code_word.h	live	low32	helper_def	3
 file	src/common/code_word.h	live	uintptr	-	6
 file	src/common/code_word.h	live	widen	param	4
 file	src/common/file_token.cpp	live	fmt_place	pointer	3
@@ -10055,6 +10060,7 @@ file	src/game/core/task_sched_fuzz.cpp	fuzz	uintptr	-	2
 file	src/game/core/task_sched_fuzz.cpp	fuzz	widen	param	1
 file	src/game/core/title.cpp	live	fmt_place	narrowed	1
 file	src/game/core/title.cpp	live	fmt_place	word	3
+file	src/game/core/title.cpp	live	low32	func_ours	2
 file	src/game/core/title.cpp	live	low32	helper_def	1
 file	src/game/core/title.cpp	live	low32	image_local	2
 file	src/game/core/title.cpp	live	low32	pool	1
@@ -10710,6 +10716,7 @@ file	src/game/field/area_map.cpp	live	asm	other	1
 file	src/game/field/area_map.cpp	live	asm	stack	2
 file	src/game/field/area_map.cpp	live	fmt_place	narrowed	2
 file	src/game/field/area_map.cpp	live	fmt_place	word	6
+file	src/game/field/area_map.cpp	live	low32	func_ours	2
 file	src/game/field/area_map.cpp	live	low32	helper_def	3
 file	src/game/field/area_map.cpp	live	low32	image	1
 file	src/game/field/area_map.cpp	live	low32	pool	1
@@ -12046,6 +12053,7 @@ file	src/game/text/fishing_text.cpp	live	narrow_call	image_local	2
 file	src/game/text/labels.cpp	live	fmt_place	pointer	2
 file	src/game/text/labels.cpp	live	fmt_place	word	6
 file	src/game/text/labels.cpp	live	low32	image_local	3
+file	src/game/text/msg_box.cpp	live	low32	func_ours	1
 file	src/game/text/msg_box.cpp	live	low32	helper_def	2
 file	src/game/text/msg_box.cpp	live	narrow_call	image_local	2
 file	src/game/text/msg_pool.cpp	live	fmt_place	pointer	1
@@ -12062,6 +12070,7 @@ file	src/game/text/shoulder_glyphs.cpp	live	low32	image_local	1
 file	src/game/text/text.cpp	live	asm	other	1
 file	src/game/text/text.cpp	live	fmt_place	narrowed	1
 file	src/game/text/text.cpp	live	fmt_place	word	1
+file	src/game/text/text.cpp	live	low32	func_ours	1
 file	src/game/text/text.cpp	live	low32	image_local	1
 file	src/game/text/text.cpp	live	uintptr	-	2
 file	src/game/text/text_draw.cpp	live	fmt_place	narrowed	1
@@ -12303,8 +12312,8 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9394
-#count sites_live	5909
+#count sites	9400
+#count sites_live	5915
 #count sites_fuzz	3485
 #count fuzz_files	250
 #count narrow	354
@@ -12538,16 +12547,16 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_member_windows_object	10
 #count ptr_member_windows_object_live	10
 #count ptr_member_windows_object_live_files	1
-#count low32	662
-#count low32_live	654
+#count low32	668
+#count low32_live	660
 #count low32_live_files	449
 #count low32_fuzz	8
 #count low32_fuzz_files	1
-#count low32_func_ours	43
-#count low32_func_ours_live	35
-#count low32_func_ours_live_files	27
-#count low32_helper_def	382
-#count low32_helper_def_live	382
+#count low32_func_ours	49
+#count low32_func_ours_live	41
+#count low32_func_ours_live_files	31
+#count low32_helper_def	383
+#count low32_helper_def_live	383
 #count low32_helper_def_live_files	338
 #count low32_image	28
 #count low32_image_live	28
@@ -12561,9 +12570,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count low32_pool	21
 #count low32_pool_live	21
 #count low32_pool_live_files	14
-#count low32_unread	27
-#count low32_unread_live	27
-#count low32_unread_live_files	15
+#count low32_unread	26
+#count low32_unread_live	26
+#count low32_unread_live_files	14
 #count low32_windows	6
 #count low32_windows_live	6
 #count low32_windows_live_files	4
