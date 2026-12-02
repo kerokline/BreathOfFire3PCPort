@@ -121,7 +121,7 @@ extern Callees g;
 // ptr [imm32]`: every store is the original's width, so the arithmetic wraps
 // where the original's does.
 inline unsigned char* At(std::uint32_t address) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address));
+    return Wide(unsigned char*, address);
 }
 inline unsigned char B(std::uint32_t address) { return *At(address); }
 inline void SetB(std::uint32_t address, unsigned v) { *At(address) = static_cast<unsigned char>(v); }
@@ -141,7 +141,7 @@ inline std::uint32_t L(std::uint32_t address) {
 }
 inline void SetL(std::uint32_t address, std::uint32_t v) { std::memcpy(At(address), &v, sizeof v); }
 inline const unsigned char* Ptr(std::uint32_t address) {
-    return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(L(address)));
+    return Wide(const unsigned char*, L(address));
 }
 inline void SetPtr(std::uint32_t address, const unsigned char* p) {
     SetL(address, Low32(p));

@@ -27,7 +27,7 @@ using sh::Arg;
 using sh::ArgAt;
 using sh::Shape;
 
-const void* InPlace(std::uint32_t address) { return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address)); }
+const void* InPlace(std::uint32_t address) { return Wide(const void*, address); }
 
 // base, size: the extent to the last instruction; the original in place is "ours".
 #define FH_CLONE(name, base, size) name, base, size, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(base)
