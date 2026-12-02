@@ -49,7 +49,7 @@ using U = std::uint32_t;
 #pragma pop_macro("D3d_ScaleY")
 #pragma pop_macro("D3d_ScaleX")
 
-unsigned char* At(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* At(U a) { return Wide(unsigned char*, a); }
 float FloatAt(const unsigned char* p) {
     float v;
     std::memcpy(&v, p, sizeof v);
@@ -61,7 +61,7 @@ using Com6 = std::int32_t(__stdcall*)(void*, U, U, U, U, U);
 // DrawPrimitive(TRIANGLESTRIP, D3DFVF_TLVERTEX, D3d_Vertices, 4, 0), the device
 // read afresh as the handlers read it.
 std::int32_t DrawStrip4() {
-    void** device = reinterpret_cast<void**>(static_cast<std::uintptr_t>(*reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))));
+    void** device = Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr))));
     void* method = (*reinterpret_cast<void***>(device))[0x70 / 4];
     return reinterpret_cast<Com6>(method)(device, 5, 0x1C4, ::bof3::Img(D3d_Vertices_addr), 4, 0);
 }
@@ -121,7 +121,7 @@ void Arm() {
         return;
     }
     static const std::uint8_t was = 0, is = 1;
-    bof3::PatchBytes("LinesWide", Low32(&g_wide), &was, &is, 1);
+    bof3::PatchBytes("LinesWide", &g_wide, &was, &is, 1);
     bof3::Log("DIV-0079    LINE primitives drawn as quads of the scale's width (BOF3X_LINES=0 for the strip)");
 }
 

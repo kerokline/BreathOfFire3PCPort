@@ -190,13 +190,13 @@ int __stdcall TracedMessageBoxA(void* h, const char* text, const char* caption, 
 // rule, HANDOFF Traps 2026-09-23).
 template <typename F>
 void PatchImport(U slot, F& real, F ours) {
-    void* at = reinterpret_cast<void*>(static_cast<std::uintptr_t>(slot));
+    void* at = Wide(void*, slot);
     std::uint32_t word;   // the slot is a 32-bit word on every width (a thunk's place on x86-64)
     std::memcpy(&word, at, 4);
-    real = reinterpret_cast<F>(static_cast<std::uintptr_t>(word));
+    real = CodeFn(F, word);
     bof3::os::ProtSave old;
     if (!bof3::os::MemProtect(at, 4, bof3::os::Prot::ReadWrite, &old)) bof3::Fatal("exittrace: MemProtect of the import slot 0x%08X failed", ::bof3::VaOf(slot));
-    word = Low32(reinterpret_cast<const void*>(ours));
+    word = OwnCode(ours);
     std::memcpy(at, &word, 4);
     bof3::os::MemRestore(at, 4, old);
 }
@@ -216,13 +216,13 @@ void WinMain_Inject() {
     {
         // DIV-0152: Start + Select held a second returns to the title.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("PadReset", Low32(&win_main::g_pad_reset), &was, &is, 1);
+        bof3::PatchBytes("PadReset", &win_main::g_pad_reset, &was, &is, 1);
         bof3::Log("DIV-0152    Start + Select held 60 frames returns to the title, as on the Western discs (on unless the line above says OFF)");
     }
     {
         // DIV-0202: Capcom's logo alone before the title.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("CapcomMovieOnly", Low32(&win_main::g_capcom_movie_only), &was, &is, 1);
+        bof3::PatchBytes("CapcomMovieOnly", &win_main::g_capcom_movie_only, &was, &is, 1);
         bof3::Log("DIV-0202    the start plays CAPCOM.AVI alone: %s",
                   win_main::g_capcom_movie_only ? "on" : "OFF (LOGOS.AVI plays if it is in the folder)");
     }
@@ -231,7 +231,7 @@ void WinMain_Inject() {
         // docs/linux-round.md, wave 2, R6). BOF3X_OFF=WindowSdl keeps the
         // Win32 window the port had, on Windows.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("WindowSdl", Low32(&game_window::g_sdl), &was, &is, 1);
+        bof3::PatchBytes("WindowSdl", &game_window::g_sdl, &was, &is, 1);
         bof3::Log("window      SDL3's window: %s", game_window::g_sdl ? "on" : "OFF (the Win32 window)");
     }
 }

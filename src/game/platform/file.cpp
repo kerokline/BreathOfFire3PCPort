@@ -21,9 +21,9 @@ namespace shell {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
-const char* Str(U address) { return reinterpret_cast<const char*>(static_cast<std::uintptr_t>(address)); }
+const char* Str(U address) { return Wide(const char*, address); }
 
 }  // namespace
 
@@ -46,7 +46,7 @@ extern "C" int __cdecl Disc_Probe(const char* local_file, const char* disc_file)
     }
     std::uint32_t drive_type_word;   // the import slot is a 32-bit word (the function, or its thunk on x86-64)
     std::memcpy(&drive_type_word, At(g.drive_type_slot), sizeof drive_type_word);
-    const auto drive_type = reinterpret_cast<DriveTypeFn>(static_cast<std::uintptr_t>(drive_type_word));
+    const auto drive_type = CodeFn(DriveTypeFn, drive_type_word);
     char path[0x50];
     for (U i = 0; i < 10; ++i) {
         File_CdRootBuf[0] = static_cast<unsigned char>('C' + i);

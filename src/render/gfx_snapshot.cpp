@@ -29,7 +29,7 @@ using U = std::uint32_t;
 using bof3::Fatal;
 using bof3::Log;
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 template <class T>
 U Va(T* p) {
     return Low32(p);
@@ -140,7 +140,7 @@ unsigned char* Block(U y) {
     return At(block);
 }
 
-void* Object(U slot) { return reinterpret_cast<void*>(static_cast<std::uintptr_t>(Long(slot))); }
+void* Object(U slot) { return Wide(void*, Long(slot)); }
 
 // Every object the live caches hold, in the order the teardown releases them
 // (Gfx_ReleaseTexCache, Font_ReleaseTexCache, D3d_FreeCellTextures): the

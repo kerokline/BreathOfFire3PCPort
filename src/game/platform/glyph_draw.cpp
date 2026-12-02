@@ -56,7 +56,7 @@ void GlyphDraw_Inject() {
     std::memcpy(was_bytes, &was, 4);
     std::memcpy(is_bytes, &is, 4);
     bof3::PatchBytes("GlyphTexelCentres",
-                     Low32(&glyph_draw::g_texel_inset),
+                     &glyph_draw::g_texel_inset,
                      was_bytes, is_bytes, 4);
     bof3::Log("DIV-0025    glyph texels: (2u + 1/scale + 1/256) / 32, %s (0.5 at every scale until 2026-09-27)",
               glyph_draw::g_texel_inset != 0.0f ? "on" : "off");
@@ -64,7 +64,7 @@ void GlyphDraw_Inject() {
     // D18's fix (docs/new-game-round.md 4c-PK): a full glyph cache rebuilds
     // an entry in turn instead of running past the table.
     static const std::uint8_t reuse_was = 0, reuse_is = 1;
-    bof3::PatchBytes("GlyphCacheReuse", Low32(&glyph_draw::g_full_cache_reuse), &reuse_was, &reuse_is, 1);
+    bof3::PatchBytes("GlyphCacheReuse", &glyph_draw::g_full_cache_reuse, &reuse_was, &reuse_is, 1);
     bof3::Log("D18         glyph cache full: %s", glyph_draw::g_full_cache_reuse ? "an entry rebuilt in turn (GlyphCacheReuse)"
                                                                                : "Capcom's overrun (GlyphCacheReuse off)");
 }

@@ -109,7 +109,7 @@ constexpr Site kSites[] = {
 // kPadMasks: now Battle_CommandPadMasks (symbols.toml).
 constexpr unsigned kNPadMasks = 6;
 U16 PadMask(unsigned k) {
-    return *reinterpret_cast<const U16*>(static_cast<std::uintptr_t>(::bof3::Img(Battle_CommandPadMasks_addr) + 2 * k));
+    return *Wide(const U16*, ::bof3::Img(Battle_CommandPadMasks_addr) + 2 * k);
 }
 
 unsigned g_bad = 0;
@@ -205,8 +205,8 @@ unsigned PureMasks() {
 }
 
 // Part 2: four of ours under the live table.
-U16* Words() { return reinterpret_cast<U16*>(static_cast<std::uintptr_t>(::bof3::Img(0x903580))); }
-unsigned char& B(U address) { return *reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+U16* Words() { return Wide(U16*, ::bof3::Img(0x903580)); }
+unsigned char& B(U address) { return *Wide(unsigned char*, address); }
 
 struct Cell { U address, size; };
 const Cell kCells[] = {
@@ -232,14 +232,14 @@ struct Saved { unsigned char bytes[64]; };
 void SaveCells(Saved& s) {
     unsigned at = 0;
     for (const Cell& c : kCells) {
-        std::memcpy(s.bytes + at, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(c.address)), c.size);
+        std::memcpy(s.bytes + at, Wide(const void*, c.address), c.size);
         at += c.size;
     }
 }
 void RestoreCells(const Saved& s) {
     unsigned at = 0;
     for (const Cell& c : kCells) {
-        std::memcpy(reinterpret_cast<void*>(static_cast<std::uintptr_t>(c.address)), s.bytes + at, c.size);
+        std::memcpy(Wide(void*, c.address), s.bytes + at, c.size);
         at += c.size;
     }
 }

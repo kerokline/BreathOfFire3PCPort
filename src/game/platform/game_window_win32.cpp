@@ -34,7 +34,7 @@ constexpr ::bof3::image::Va kStrClass{0x65DA84};   // "Bof3"
 
 constexpr ::bof3::image::Va kStrIcon{0x65DA8C};    // "BOF3_ICON"
 
-const char* StrImage(std::uint32_t address) { return reinterpret_cast<const char*>(static_cast<std::uintptr_t>(address)); }
+const char* StrImage(std::uint32_t address) { return Wide(const char*, address); }
 
 Rect FromRect(const RECT& r) { return {static_cast<int>(r.left), static_cast<int>(r.top), static_cast<int>(r.right), static_cast<int>(r.bottom)}; }
 
@@ -98,7 +98,7 @@ bool Register(void* hinstance_) {
     HINSTANCE hinstance = static_cast<HINSTANCE>(hinstance_);
     WNDCLASSA wc = {};
     wc.style = 0;
-    wc.lpfnWndProc = reinterpret_cast<WNDPROC>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Game_WndProc)));
+    wc.lpfnWndProc = CodeFn(WNDPROC, ::bof3::Code(bof3::addr::Game_WndProc));
     wc.hInstance = hinstance;
     wc.hIcon = LoadIconA(hinstance, StrImage(::bof3::Img(kStrIcon.v)));
     wc.hCursor = LoadCursorA(nullptr, IDC_ARROW);

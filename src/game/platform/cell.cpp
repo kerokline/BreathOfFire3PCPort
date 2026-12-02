@@ -15,7 +15,7 @@ namespace tex_cells {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 U Addr(const void* p) { return Low32(p); }
 

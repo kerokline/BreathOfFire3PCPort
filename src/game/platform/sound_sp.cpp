@@ -86,11 +86,11 @@ struct Callees {
 const Callees kCallees = {Sound_PlayEffect, Music_SetVolume, Music_Start};
 Callees g = kCallees;
 
-unsigned char* At(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* At(std::uint32_t a) { return Wide(unsigned char*, a); }
 std::uint32_t Dword(std::uint32_t a) { std::uint32_t v; std::memcpy(&v, At(a), 4); return v; }
 std::int32_t Long(const unsigned char* q) { std::int32_t v; std::memcpy(&v, q, 4); return v; }
 std::int32_t S16(const unsigned char* q) { std::int16_t v; std::memcpy(&v, q, 2); return v; }
-unsigned char* Current() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Dword(p.current))); }
+unsigned char* Current() { return Wide(unsigned char*, Dword(p.current)); }
 
 // --- The voices this module has changed ------------------------------------
 // A bank entry's buffer is shared by every cue that names that voice, so a
@@ -183,8 +183,8 @@ void ForEachBuffer(unsigned short id, Fn fn) {
     for (std::uint32_t n = 0; n < 4; ++n) {
         const std::uint32_t word = Dword(cue + n * 4);
         if (word == 0 || (word & 0xFF) == 0xFF) continue;
-        void* const buffer = reinterpret_cast<void*>(static_cast<std::uintptr_t>(
-            Dword(p.banks + base + sound::kVoices + (word & 0xFF) * 8 + 4)));
+        void* const buffer = Wide(void*, 
+            Dword(p.banks + base + sound::kVoices + (word & 0xFF) * 8 + 4));
         if (buffer) fn(buffer);
     }
 }
@@ -666,12 +666,12 @@ void SelfTest() {
 void Arm() {
     if (bof3::WantsShadow("sound_sp")) SelfTest();
     const std::uint8_t was = 0, is = 1;
-    bof3::PatchBytes("MoveB8Restart", Addr(&g_b8), &was, &is, 1);
+    bof3::PatchBytes("MoveB8Restart", &g_b8, &was, &is, 1);
     bof3::Log("DIV-0170    op B8 restarts the song from its top at the script's level (on unless the line above says OFF)");
-    bof3::PatchBytes("SpriteVoicePosition", Addr(&g_position), &was, &is, 1);
+    bof3::PatchBytes("SpriteVoicePosition", &g_position, &was, &is, 1);
     bof3::Log("DIV-0171    Sound_PlayById's voices follow their sprite: volume and pan by its place (on unless the line "
               "above says OFF)");
-    bof3::PatchBytes("SoundLevelGate", Addr(&g_level), &was, &is, 1);
+    bof3::PatchBytes("SoundLevelGate", &g_level, &was, &is, 1);
     bof3::Log("DIV-0172    ops BC / BD / D1 and the scenario's level cues play at their level and only near their object "
               "(on unless the line above says OFF)");
 }
