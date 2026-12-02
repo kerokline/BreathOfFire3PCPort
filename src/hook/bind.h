@@ -46,6 +46,14 @@ std::uint32_t Bind_VaOf(std::uint32_t place);
 // not its place), or 0. For the state hash's watch on words that hold one in
 // bof3x.exe (statehash.cpp Watch): a code word stored without Code().
 std::uint32_t Bind_VaOfFunction(std::uint32_t ours);
+#if defined(BOF3X_BASED)
+// The same keyed on the native pointer: in the based build our code lies
+// outside the window, where no word holds it. For a new task's entry,
+// CodeTarget's function (snapshot.cpp TaskPlace;
+// docs/quicksave-portable-audit.md 3.3, docs/based-image-code-words.md's
+// `Key` row).
+std::uint32_t Bind_VaOfFunction(const void* ours);
+#endif
 
 // Whether the table lies under one of the five measured top bytes (0x7C,
 // 0x70, 0x7E, 0x7B, 0x7D), under which no .data word of the measured dumps

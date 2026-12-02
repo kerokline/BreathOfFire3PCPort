@@ -132,7 +132,7 @@ struct Header {
     U host;                // kHostBof3 (bof3x.dll in BOF3.exe) or kHostExe (bof3x.exe)
     char tag[32];          // BOF3X_VERSION_TAG, NUL-padded
     char dll_sha256[64];   // bof3x.dll's file, lowercase hex
-    U dll_base;            // where bof3x.dll was loaded: our code, which the task stacks' return addresses name
+    U dll_base;            // where bof3x.dll was loaded: our code, which the task stacks' return addresses name (the based build: its page, base >> 12)
     U frame_counter;       // Frame_Counter at the take
     U span_base, span_bytes;     // the image's span
     U pool_base, pool_bytes;     // the hosted build's draw pool (DIV-0062); 0, 0 when inside the span
@@ -290,6 +290,14 @@ unsigned char* At(U va) { return Wide(unsigned char*, va); }
 // base 0x10000000 as the 32-bit one does).
 U Va(const void* p) { return Low32(p); }
 
+// A refusal's words for two dll_base fields: a base, or in the based build
+// the module's page number (EnsureBuild).
+#if defined(BOF3X_BASED)
+#define BOF3X_DLL_WAS "our code was at page 0x%08X, here at page 0x%08X"
+#else
+#define BOF3X_DLL_WAS "bof3x.dll was at 0x%08X, here at 0x%08X"
+#endif
+
 std::string Printf(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
 std::string Printf(const char* fmt, ...) {
     char text[512];
@@ -412,9 +420,19 @@ const BuildId& EnsureBuild() {
     if (!bof3x::Sha256Hex(os::ToWide(path.c_str()).c_str(), hex, why) || hex.size() != sizeof build.sha)
         Fatal("snapshot: cannot hash bof3x.dll (%s): %s", path.c_str(), why.c_str());
     std::memcpy(build.sha, hex.data(), sizeof build.sha);
+#if defined(BOF3X_BASED)
+    // Our code lies outside the window, where Va is the Fatal: the field is
+    // the module's page number (docs/based-image-design.md 7). Two bases give
+    // the same number only 16 TB apart; the field keeps its 32 bits and its
+    // rule, and the log names the native base.
+    build.dll_base = static_cast<U>(module >> 12);
+    Log("quicksave   this build: %s, bof3x.dll sha256 %.64s at 0x%llX (page 0x%08X), %s host", build.tag, build.sha,
+        static_cast<unsigned long long>(module), build.dll_base, build.host == kHostExe ? "exe" : "BOF3.exe");
+#else
     build.dll_base = Va(reinterpret_cast<const void*>(module));
     Log("quicksave   this build: %s, bof3x.dll sha256 %.64s at 0x%08X, %s host", build.tag, build.sha, build.dll_base,
         build.host == kHostExe ? "exe" : "BOF3.exe");
+#endif
     done = true;
     return build;
 }
@@ -865,7 +883,14 @@ TaskRec TaskPlace(U k, U top, U* np) {
         // what the scheduler's ret pops, a pointer's width.
         std::uintptr_t entry = 0;
         std::memcpy(&entry, At(sp + task_sched::kEntrySlot), sizeof entry);
+#if defined(BOF3X_BASED)
+        // CodeTarget's native function (docs/based-image-design.md 9.1), above
+        // 4 GB: named back by our function's own address
+        // (docs/quicksave-portable-audit.md 3.3).
+        const U va = Bind_VaOfFunction(reinterpret_cast<const void*>(entry));
+#else
         const U va = static_cast<std::uint64_t>(entry) >> 32 ? 0 : Bind_VaOf(static_cast<U>(entry));
+#endif
         if (va) {
             t.kind = kTaskCreated;
             t.name = va;
@@ -1215,7 +1240,7 @@ Parsed ParseFormat1(Parsed p, const std::vector<unsigned char>& file, const Buil
                              Field(h.tag, sizeof h.tag).c_str(), h.dll_sha256, Field(build.tag, sizeof build.tag).c_str(), build.sha));
     if (h.dll_base != build.dll_base)
         return Refuse(p, "another process",
-                      Printf("bof3x.dll was at 0x%08X, here at 0x%08X: the task stacks name its code where it was", h.dll_base,
+                      Printf(BOF3X_DLL_WAS ": the task stacks name its code where it was", h.dll_base,
                              build.dll_base));
     if (!SameSpan(h, span)) return Refuse(p, "another span", SpanText(h, span));
     if (h.arena_top != arena_top || h.arena_bytes > kArenaBytes)
@@ -1314,7 +1339,7 @@ Parsed Parse(const std::vector<unsigned char>& file, const BuildId& build, const
                         Field(build.tag, sizeof build.tag).c_str(), build.sha);
     } else if (h.dll_base != build.dll_base) {
         reason = "another process";
-        detail = Printf("bof3x.dll was at 0x%08X, here at 0x%08X: the task stacks name its code where it was", h.dll_base, build.dll_base);
+        detail = Printf(BOF3X_DLL_WAS ": the task stacks name its code where it was", h.dll_base, build.dll_base);
     } else if (h.arena_top != arena_top || h.arena_bytes > kArenaBytes) {
         reason = "another process";
         detail = Printf("the task stacks hung from 0x%08X (0x%X bytes), here from 0x%08X", h.arena_top, h.arena_bytes, arena_top);
@@ -2364,10 +2389,17 @@ void SelfTestFormat2() {
             Check(!slot || word(slot) == text_b, "a portable restore keeps the text slot as this process has it");
             std::uintptr_t entry = 0;
             std::memcpy(&entry, low + (FirstFrame(top, 0) + task_sched::kEntrySlot - (top - kArenaBytes)), sizeof entry);
+#if defined(BOF3X_BASED)
+// the entry is CodeTarget's native function (PlaceTasks)
+#define BOF3X_BOOT_ENTRY reinterpret_cast<std::uintptr_t>(CodeTarget(::bof3::Code(bof3::addr::Boot_Task)))
+#else
+#define BOF3X_BOOT_ENTRY static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))
+#endif
             Check(U32(TaskRecord(0) + task_sched::kSavedEsp) == FirstFrame(top, 0) &&
-                      entry == static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task)) &&
+                      entry == BOF3X_BOOT_ENTRY &&
                       U16(TaskRecord(0) + task_sched::kState) == task_sched::kRunnable,
                   "a portable restore starts task 0 on a fresh first frame at the code place of its VA");
+#undef BOF3X_BOOT_ENTRY
             Check(low[kArenaBytes - kSlice - 0x100] == deep, "a portable restore reads nothing of the file's arena");
             Check(g_test_restored == g_test_record, "a portable restore restores the participant's record");
         }
