@@ -132,7 +132,7 @@ extern "C" void* __cdecl Shell_GameInitBody(void) {
     g.init_geom();
     g.set_geom_offset(0xA0, 0x78);
     g.set_geom_screen(1000);
-    g.dinput_init(Game_HInstance, Game_Hwnd);
+    g.dinput_init(Game_HInstance.Value(), Game_Hwnd.Value());
     g.sound_setup(Game_Hwnd);   // read again: DInput_Init may have changed it
     g.dropped_call(0);
     unsigned char* const block0 = At(::bof3::Img(kBlocks));
