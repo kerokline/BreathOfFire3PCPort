@@ -66,7 +66,7 @@ using namespace window_layout;
 static_assert(window_layout::kRoomLo == window::kRoomLo && window_layout::kRoomHi == window::kRoomHi,
               "the room of ours: exe_window.h and image_base.h agree");
 
-constexpr std::uint32_t kSpan = kOwnVa - kImageBase;   // the image's span here: Capcom's sections and .pool
+constexpr std::uint32_t kSpan = kImageSpan;   // the image's span here: Capcom's sections and .pool
 
 void* WordAt(std::uint64_t window, std::uint32_t word) { return reinterpret_cast<void*>(window + word); }
 

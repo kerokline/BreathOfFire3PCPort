@@ -12,6 +12,9 @@
 #include "bof3/symbols.gen.h"
 #include "hook/detour.h"
 #include "hook/exe_layout.h"
+#if defined(BOF3X_BASED)
+#include "hook/exe_window.h"
+#endif
 #include "hook/log.h"
 
 namespace bof3 {
@@ -53,7 +56,7 @@ void DetectHost() {
     // The checks of the place, the state and the log line: the portable part
     // (host.cpp), with the image's word base and its span here - Capcom's
     // sections and .pool, as the POSIX start-up's (exe_host_posix.cpp kSpan).
-    SetHost(HostFound{HostKind::Exe, ImageBase(), stamp, exe_layout::kOwnVa - exe_layout::kImageBase});
+    SetHost(HostFound{HostKind::Exe, ImageBase(), stamp, window_layout::kImageSpan});
 }
 #else
 void DetectHost() {

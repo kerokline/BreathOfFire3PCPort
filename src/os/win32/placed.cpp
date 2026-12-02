@@ -187,12 +187,14 @@ WindowReserved ReserveWindow4G(std::uintptr_t lowest) noexcept {
             r.method = "8 GB reserve refused";
             return r;
         }
-        const std::uintptr_t at = (reinterpret_cast<std::uintptr_t>(p) + k4G - 1) & ~(k4G - 1);
+        // The first 4 GB boundary inside the 8 GB, as a place in it: the
+        // distance up to the boundary added to the block's own address.
+        void* const at = static_cast<char*>(p) + (k4G - reinterpret_cast<std::uintptr_t>(p) % k4G) % k4G;
         VirtualFree(p, 0, MEM_RELEASE);
         ++r.tries;
-        void* w = VirtualAlloc(reinterpret_cast<void*>(at), k4G, MEM_RESERVE, PAGE_NOACCESS);
-        if (w == reinterpret_cast<void*>(at)) {
-            r.base = at;
+        void* w = VirtualAlloc(at, k4G, MEM_RESERVE, PAGE_NOACCESS);
+        if (w == at) {
+            r.base = reinterpret_cast<std::uintptr_t>(w);
             r.method = t == 0 ? "8 GB reserved, released, the aligned 4 GB reserved inside"
                               : "8 GB reserved, released, the aligned 4 GB reserved inside (second try)";
             r.error = 0;

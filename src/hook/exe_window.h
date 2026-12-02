@@ -45,6 +45,10 @@ inline constexpr std::uint32_t kTokenLo = 0x7C400000;    // the code tokens (cod
 inline constexpr std::uint32_t kTokenHi = 0x7C5D0000;
 inline constexpr std::uint32_t kArenaLo = 0x80000000;    // the arena (5.3): crt_rest.cpp kArenaBytes from here
 inline constexpr std::uint32_t kArenaHi = 0x90000000;
+// The image's span in the window: its header page, Capcom's sections and
+// .pool, 0x400000..0x987000 at the player's base (the POSIX start-up's kSpan;
+// exe_layout.h asserts that the three sections follow one another).
+inline constexpr std::uint32_t kImageSpan = 0x1000 + exe_layout::kStubSize + exe_layout::kGameSize + exe_layout::kPoolSize;
 
 inline constexpr Range kRanges[] = {
     {0x00000000, kNullHi, "nothing: null, small integers, the handles", false},
