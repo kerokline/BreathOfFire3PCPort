@@ -120,7 +120,7 @@ template <class T> T Get(const unsigned char* p, unsigned offset) {
     if constexpr (std::is_pointer_v<T>) {
         std::uint32_t w;
         std::memcpy(&w, p + offset, sizeof w);
-        return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+        return Wide(T, w);
     } else {
         T v;
         std::memcpy(&v, p + offset, sizeof v);
@@ -145,7 +145,7 @@ void Run(const char* who, const std::uint32_t* table, unsigned entries, unsigned
         bof3::Fatal("%s: %s is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_2b.md section 7)",
                     who, byte, index, entries, (unsigned)Key(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
+    CodeFn(Handler, table[index])();
 }
 
 // --- the callees ------------------------------------------------------------------------

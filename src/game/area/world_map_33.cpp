@@ -63,7 +63,7 @@ void AddWord(unsigned char* p, int v) { SetWord(p, static_cast<unsigned>(Word(p)
 Handler StateEntry(const char* who, std::uint32_t table, unsigned count, unsigned index) {
     if (index >= count)
         bof3::Fatal("%s: state %u is past its %u-entry table 0x%X", who, index, count, static_cast<unsigned>(table));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))));
+    return CodeFn(Handler, static_cast<std::uint32_t>(Long(Mem(table + index * 4u))));
 }
 
 using boss_harness::Phase;
@@ -74,7 +74,7 @@ short S16Rest3a(const unsigned char* p) { return static_cast<short>(Word(p)); }
 // each read afresh where the original reads it.
 unsigned char* Sc() { return Sprite_Current; }
 
-unsigned char* AtWorldMap(world_map::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtWorldMap(world_map::U address) { return Wide(unsigned char*, address); }
 
 world_map::U WordWorldMap(const unsigned char* p) {
     std::uint16_t v;
@@ -129,7 +129,7 @@ std::int32_t S16WorldmapArea(const unsigned char* p) { return static_cast<std::i
 
 // A handler read from a .data table in place, as the originals' `call` /
 // `jmp [index * 4 + table]` do: the index is not checked.
-Handler EntryWorldmapArea(U address) { return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(worldmap_area::Long(worldmap_area::At(address))))); }
+Handler EntryWorldmapArea(U address) { return CodeFn(Handler, static_cast<U>(worldmap_area::Long(worldmap_area::At(address)))); }
 
 // The region box's leave test the HUD machine's states share (0x404274 ..
 // 0x404297 and its copies): the map's mode byte set while the object's +0xB

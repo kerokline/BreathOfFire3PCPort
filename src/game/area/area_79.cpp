@@ -96,8 +96,8 @@ extern "C" void __cdecl Area79_ObjectState(void) {
     if (state >= at::kArea79StateCount)
         bof3::Fatal("Area79_ObjectState: state %u outside Area79_States' %u at 0x%X", state, at::kArea79StateCount,
                     static_cast<unsigned>(::bof3::Img(Area79_States_addr)));
-    reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(
-        static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Area79_States_addr) + state * 4)))))();
+    CodeFn(area_harness::Handler, 
+        static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Area79_States_addr) + state * 4))))();
 }
 
 // original 0x40F430 (Area79_States[1]): with a count at Sprite_Current +0xA,

@@ -91,7 +91,7 @@ void Run(const char* who, U table, unsigned entries, unsigned index, const char*
         bof3::Fatal("%s: %s is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_4e.md section 7)",
                     who, byte, index, entries, (unsigned)table);
-    reinterpret_cast<HandlerRest4e>(static_cast<std::uintptr_t>(L(table + 4 * index)))();
+    CodeFn(HandlerRest4e, L(table + 4 * index))();
 }
 
 // --- the callees ------------------------------------------------------------------------

@@ -40,7 +40,7 @@ unsigned char* PartyAt(unsigned member) { return rv::Bytes(&ObjTrio[member]); }
 
 // The chapter's flag row (a pointer the chapters keep at 0x929ED0).
 unsigned char* FlagRow() {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr)))));
 }
 
 // The choice answer, as every choice of the band reads it: a signed byte.

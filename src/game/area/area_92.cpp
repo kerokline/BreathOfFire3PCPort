@@ -34,7 +34,7 @@ using U = std::uint32_t;
 unsigned char& B(U address) { return *Mem(address); }
 
 // The dword at `cell` as a pointer.
-unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
+unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 
 // The chapter's flag row (a pointer the chapters keep at 0x929ED0).
 unsigned char* FlagRow() { return Ptr(::bof3::Img(Chapter_FlagRow_addr)); }

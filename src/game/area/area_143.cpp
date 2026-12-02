@@ -40,7 +40,7 @@ unsigned char& B(U address) { return *Mem(address); }
 
 void AddWord(unsigned char* p, int v) { SetWord(p, static_cast<unsigned>(Word(p) + v)); }
 
-unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
+unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 
 // The high word of a 16.16 position, as the hooks read it (a word at +2).
 std::uint16_t High(U v) { return static_cast<std::uint16_t>(v >> 16); }
@@ -58,7 +58,7 @@ void ScriptStep(int v) { AddWord(MoveScript_Object + 0xA, v); }
 Handler StateEntry(const char* who, U table, unsigned index) {
     if (index >= at::kStateCount)
         bof3::Fatal("%s: state %u is past its %u-entry table 0x%X", who, index, at::kStateCount, static_cast<unsigned>(table));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+    return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 }
 
 // The leader's pose is one the hooks accept: 0, 7 or 6.

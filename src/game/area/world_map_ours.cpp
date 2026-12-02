@@ -42,7 +42,7 @@
 namespace world_map {
 
 template <typename T, typename F> T As(F f) { return reinterpret_cast<T>(reinterpret_cast<void*>(f)); }
-template <typename T> T Raw(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Raw(U address) { return CodeFn(T, address); }
 
 const Callees kOriginals = {
     Raw<void (__cdecl*)()>(::bof3::Code(kState0.v)),
@@ -76,7 +76,7 @@ namespace {
 
 using namespace world_map;
 
-unsigned char* AtWorldMap(world_map::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtWorldMap(world_map::U address) { return Wide(unsigned char*, address); }
 world_map::U WordWorldMap(const unsigned char* p) {
     std::uint16_t v;
     std::memcpy(&v, p, sizeof v);
@@ -422,14 +422,14 @@ void Start(int x, int y, bool withheld) {
 void Arm() {
     if (bof3::WantsShadow("world_map_legend")) LegendSelfTest();
     static const std::uint8_t was = 0, is = 1;
-    bof3::PatchBytes("WorldMapLegend", Low32(&g_legend_on), &was, &is, 1);
+    bof3::PatchBytes("WorldMapLegend", &g_legend_on, &was, &is, 1);
     bof3::Log("WorldMapLegend the world map's legend: the port's key names painted over and its stand-ins drawn on "
               "the port's own page: %s",
               g_legend_on ? "on" : "OFF (BOF3X_ORIGINAL=WorldMapLegend)");
     // DIV-0184: the dial's semi-transparency bit, the PlayStation's operand; armed
     // here, after world_map_fuzz compared WorldMap_DrawSprite with the port's.
     static const std::uint8_t dial_was = 0, dial_is = 1;
-    bof3::PatchBytes("DialTranslucent", Low32(&world_map_dial::g_dial_semi),
+    bof3::PatchBytes("DialTranslucent", &world_map_dial::g_dial_semi,
                      &dial_was, &dial_is, 1);
     bof3::Log("DIV-0184    the world map's dial drawn semi-transparent as on the PlayStation (its glass blends by "
               "texel under DIV-0160): %s",
