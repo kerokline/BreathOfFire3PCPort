@@ -298,7 +298,7 @@ bool OpenDirectInput(void* hinstance, void* hwnd) {
     // .text - int3 in the exe host); the GUID (0x5C4828 = GUID_SysKeyboard)
     // is the engine's copy of the same 16 bytes (rdata_consts.h).
     constexpr rdata::Const kKeyboardGuid{0x5C4828};   // DInput_KeyboardGuid
-    const GUID& guid = *reinterpret_cast<const GUID*>(static_cast<std::uintptr_t>(kKeyboardGuid));
+    const GUID& guid = *Wide(const GUID*, static_cast<std::uint32_t>(kKeyboardGuid));
     const DIDATAFORMAT* format = rdata::KeyboardFormat();
     if (di->CreateDevice(guid, &kb, nullptr) == DI_OK && kb) {
         // CreateDevice (vtable +0xC), then SetDataFormat (+0x2C),
@@ -385,7 +385,7 @@ extern "C" int __stdcall DInput_EnumJoystick(const void* instance, void* context
     if (created != 0) return 1;
     auto* const joy = DInputAs(IUnknown*, DInput_Joystick);
     void* joystick2 = DInputAs(void*, DInput_Joystick2);
-    joy->QueryInterface(*reinterpret_cast<const IID*>(static_cast<std::uintptr_t>(rest_2h::at::kJoystickIid)), &joystick2);
+    joy->QueryInterface(*Wide(const IID*, static_cast<std::uint32_t>(rest_2h::at::kJoystickIid)), &joystick2);
     DInputSet(DInput_Joystick2, joystick2);
     const int differs = SH_CALL(Crt_stricmp)(
         reinterpret_cast<const char*>(inst + 0x12C), reinterpret_cast<const char*>(AtRest2h(::bof3::Img(rest_2h::at::kProductName.v))));
