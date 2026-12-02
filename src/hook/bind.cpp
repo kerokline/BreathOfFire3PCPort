@@ -311,9 +311,10 @@ std::uint32_t Bind_VaOfFunction(const void* ours) {
         built = true;
     }
     const std::uintptr_t key = reinterpret_cast<std::uintptr_t>(ours);
+    const std::uint16_t* const begin = by_ours;
     const std::uint16_t* const end = by_ours + kRows;
     const std::uint16_t* p =
-        std::lower_bound(by_ours, end, key, [&](std::uint16_t i, std::uintptr_t v) { return at(i) < v; });
+        std::lower_bound(begin, end, key, [&](std::uint16_t i, std::uintptr_t v) { return at(i) < v; });
     return p != end && at(*p) == key ? kBind[*p].va : 0;
 }
 #endif
