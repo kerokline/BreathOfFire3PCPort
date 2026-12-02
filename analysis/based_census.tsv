@@ -2265,7 +2265,7 @@ site	src/game/core/new_game.cpp	179	low32	image_local	image	-	r	Low32	SH_CALL(Gp
 site	src/game/core/new_game.cpp	473	low32	object_ours	ours	never	&g_name_on	Low32	bof3::PatchBytes(" ", Low32(&g_name_on), &was, &is, 1);
 site	src/game/core/new_game.cpp	474	low32	object_ours	ours	never	&g_options_on	Low32	bof3::PatchBytes(" ", Low32(&g_options_on), &was, &is, 1);
 site	src/game/core/save_menu.cpp	53	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/core/save_menu.cpp	53	widen	cast_uptr	word	-	address	T	template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+site	src/game/core/save_menu.cpp	53	widen	cast_uptr	code	-	address	T [tmpl:uncalled] [fn]	template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
 site	src/game/core/save_menu.cpp	63	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* AtSaveMenu(save_menu::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/core/save_menu.cpp	63	widen	cast_uptr	word	-	address	unsigned char*	unsigned char* AtSaveMenu(save_menu::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/core/save_menu.cpp	64	low32	image_local	image	-	p	Low32	save_menu::U AddrSaveMenu(const volatile void* p) { return Low32(p); }
@@ -2372,7 +2372,7 @@ site	src/game/core/title.cpp	241	uintptr	uintptr	word	-	std::uintptr_t	-	reinter
 site	src/game/core/title.cpp	241	widen	cast_uptr	code	-	L(table + 4 * index)	HandlerRest4e [fn]	reinterpret_cast<HandlerRest4e>(static_cast<std::uintptr_t>(L(table + 4 * index)))();
 site	src/game/core/title.cpp	258	low32	image_local	image	-	window	Low32	Low32(window));
 site	src/game/core/title.cpp	275	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/core/title.cpp	275	widen	cast_uptr	word	-	address	T	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+site	src/game/core/title.cpp	275	widen	cast_uptr	code	-	address	T [tmpl:fn] [fn]	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
 site	src/game/core/title.cpp	331	widen_use	At	word	-	src/game/move_script_bytes.h	-	return At(L(::bof3::Img(bof3::addr::Inventory_IdLists) + 4 * tab));
 site	src/game/core/title.cpp	362	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(reinterpret_cast<char*>(At(::bof3::Img(kTextBuffer.v))),
 site	src/game/core/title.cpp	363	narrow_call	image	image	-	Boss26Fx_CountFormat	Key	reinterpret_cast<const char*>(At(Key(Boss26Fx_CountFormat))), BRest4e(count));
@@ -2433,7 +2433,7 @@ site	src/game/core/transition.cpp	291	widen	cast_uptr	code	-	static_cast<std::ui
 site	src/game/core/transition.cpp	339	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<HandlerRest3g>(static_cast<std::uintptr_t>(ULRest3g(table + 4 * step)))();
 site	src/game/core/transition.cpp	339	widen	cast_uptr	word	-	ULRest3g(table + 4 * step)	HandlerRest3g	reinterpret_cast<HandlerRest3g>(static_cast<std::uintptr_t>(ULRest3g(table + 4 * step)))();
 site	src/game/core/transition.cpp	435	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/core/transition.cpp	435	widen	cast_uptr	word	-	address	T	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+site	src/game/core/transition.cpp	435	widen	cast_uptr	code	-	address	T [tmpl:fn] [fn]	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
 site	src/game/core/transition.cpp	470	uintptr	uintptr	word	-	std::uintptr_t	-	mode_flow::g.task_create(2, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kTransitionEntry.v))));
 site	src/game/core/transition.cpp	470	widen	cast_uptr	code	-	::bof3::Code(kTransitionEntry.v)	void*	mode_flow::g.task_create(2, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kTransitionEntry.v))));
 site	src/game/core/transition.cpp	966	narrow_call	image	image	-	GameMode3_Steps	AddressOf	StepDispatch(" ", AddressOf(GameMode3_Steps), GameMode3_Steps_count);
@@ -4305,7 +4305,7 @@ site	src/game/field/area_map.cpp	351	widen_use	AtFieldMisc	word	-	src/game/field
 site	src/game/field/area_map.cpp	353	widen_use	AtFieldMisc	word	-	src/game/field/area_map.cpp	-	std::int32_t Column() { return Short(WordFieldMisc(AtFieldMisc(field_misc::at::MapView_ColumnAt()))); }
 site	src/game/field/area_map.cpp	355	widen_use	AtFieldMisc	word	-	src/game/field/area_map.cpp	-	unsigned char BufferIndex() { return AtFieldMisc(field_misc::at::Gfx_BufferIndexAt())[0]; }
 site	src/game/field/area_map.cpp	408	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/area_map.cpp	408	widen	cast_uptr	word	-	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/game/field/area_map.cpp	408	widen	cast_uptr	word	-	w	T [tmpl:scalar]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/area_map.cpp	587	slot_store	image	image	-	Gfx_PacketNext = s.packet_next	-	Gfx_PacketNext = s.packet_next;
 site	src/game/field/area_map.cpp	588	slot_store	image	image	-	Gfx_OtPointers = s.ot[k]	-	for (unsigned k = 0; k < 8; ++k) Gfx_OtPointers[k] = s.ot[k];
 site	src/game/field/area_map.cpp	653	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* AtMapFieldObjects(map_field_objects::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
@@ -4328,7 +4328,7 @@ site	src/game/field/area_map.cpp	974	slot_store	image	image	-	MapView_CornerPtr 
 site	src/game/field/area_map.cpp	1034	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* AtWorldMap(world_map::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/area_map.cpp	1034	widen	cast_uptr	word	-	address	unsigned char*	unsigned char* AtWorldMap(world_map::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/area_map.cpp	1073	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/area_map.cpp	1073	widen	cast_uptr	word	-	address	T	template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+site	src/game/field/area_map.cpp	1073	widen	cast_uptr	code	-	address	T [tmpl:fn] [fn]	template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/area_map.cpp	1133	widen	cast_uptr	code	-	::bof3::Code(kTinyFont.v)	const unsigned char* (__cdecl*)(int, int, unsigned, unsigned, const unsigned cha	reinterpret_cast<const unsigned char* (__cdecl*)(int, int, unsigned, unsigned, const unsigned char*)>(
 site	src/game/field/area_map.cpp	1134	uintptr	uintptr	integer	-	std::uintptr_t	-	static_cast<std::uintptr_t>(::bof3::Code(kTinyFont.v))),
 site	src/game/field/area_map.cpp	1480	low32	pool	image	-	head	Low32	const std::uint32_t none = 0, self = Low32(head);
@@ -4478,7 +4478,7 @@ site	src/game/field/event_cond.cpp	96	uintptr	uintptr	word	-	std::uintptr_t	-	re
 site	src/game/field/event_cond.cpp	96	widen	cast_uptr	code	-	Field_ObjectHandlers[object[1]]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Field_ObjectHandlers[object[1]]))(object);
 site	src/game/field/event_cond.cpp	165	low32	image_local	image	-	v	Low32	const std::uint32_t w = Low32(v);
 site	src/game/field/event_cond.cpp	260	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/event_cond.cpp	260	widen	cast_uptr	word	-	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/game/field/event_cond.cpp	260	widen	cast_uptr	word	-	w	T [tmpl:data]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/event_cond.cpp	270	low32	image_local	image	-	v	Low32	const std::uint32_t w = Low32(v);
 site	src/game/field/event_cond.cpp	313	low32	image_local	image	-	start	Low32	return Low32(start) + quads * kPrimBytes <= limit;
 site	src/game/field/event_cond.cpp	334	slot_store	image	image	-	Sprite_Current = object	-	Sprite_Current = object;
@@ -4556,7 +4556,7 @@ site	src/game/field/field_2.cpp	150	widen	cast_uptr	word	-	address	unsigned char
 site	src/game/field/field_2.cpp	154	widen_use	AtSaveMenu	word	-	src/game/field/field_2.cpp	-	std::memcpy(&v, AtSaveMenu(address), sizeof v);
 site	src/game/field/field_2.cpp	160	widen_use	AtSaveMenu	word	-	src/game/field/field_2.cpp	-	std::memcpy(AtSaveMenu(address), &w, sizeof w);
 site	src/game/field/field_2.cpp	171	uintptr	uintptr	word	-	std::uintptr_t	-	template <class To> To Fn(std::uint32_t address) { return reinterpret_cast<To>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_2.cpp	171	widen	cast_uptr	word	-	address	To	template <class To> To Fn(std::uint32_t address) { return reinterpret_cast<To>(static_cast<std::uintptr_t>(address)); }
+site	src/game/field/field_2.cpp	171	widen	cast_uptr	code	-	address	To [tmpl:fn] [fn]	template <class To> To Fn(std::uint32_t address) { return reinterpret_cast<To>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/field_2.cpp	180	widen	cast_place	image	-	::bof3::Img(Field_LeaderStates_addr)	const std::uint32_t*	Sprite_RestoreClut, Field_CopyInput, reinterpret_cast<const std::uint32_t*>(::bof3::Img(Field_LeaderStates_addr)),
 site	src/game/field/field_2.cpp	182	widen	cast_place	image	-	::bof3::Img(Field_LeaderControlSteps_addr)	const std::uint32_t*	reinterpret_cast<const std::uint32_t*>(::bof3::Img(Field_LeaderControlSteps_addr)), Sprite_ScriptTick,
 site	src/game/field/field_2.cpp	195	widen	cast_place	image	-	::bof3::Img(Field_PendingJumps_addr)	const std::uint32_t*	reinterpret_cast<const std::uint32_t*>(::bof3::Img(Field_PendingJumps_addr)),
@@ -4627,57 +4627,57 @@ site	src/game/field/field_4.cpp	218	widen	cast_uptr	code	-	entry	Handler [fn]	re
 site	src/game/field/field_4.cpp	232	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<HandlerFieldEvent>(static_cast<std::uintptr_t>(table[index]))();
 site	src/game/field/field_4.cpp	232	widen	cast_uptr	word	-	table[index]	HandlerFieldEvent	reinterpret_cast<HandlerFieldEvent>(static_cast<std::uintptr_t>(table[index]))();
 site	src/game/field/field_4.cpp	244	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_4.cpp	244	widen	cast_uptr	word	-	address	T	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+site	src/game/field/field_4.cpp	244	widen	cast_uptr	code	-	address	T [tmpl:fn] [fn]	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/field_4.cpp	265	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<const ::bof3::Slot32<const ChapterHooks>*>(static_cast<std::uintptr_t>(::bof3::Img(Scenario_Hooks_addr))),
 site	src/game/field/field_4.cpp	265	widen	cast_uptr	image	-	::bof3::Img(Scenario_Hooks_addr)	const ::bof3::Slot32<const ChapterHooks>*	reinterpret_cast<const ::bof3::Slot32<const ChapterHooks>*>(static_cast<std::uintptr_t>(::bof3::Img(Scenario_Hooks_addr))),
-site	src/game/field/field_4.cpp	285	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	{Fn<Hook>(::bof3::CodePlace(kStepHandlers[0])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[1])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[2])), Fn<Hook>(::bof3::C
-site	src/game/field/field_4.cpp	285	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	{Fn<Hook>(::bof3::CodePlace(kStepHandlers[0])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[1])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[2])), Fn<Hook>(::bof3::C
-site	src/game/field/field_4.cpp	285	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	{Fn<Hook>(::bof3::CodePlace(kStepHandlers[0])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[1])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[2])), Fn<Hook>(::bof3::C
-site	src/game/field/field_4.cpp	285	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	{Fn<Hook>(::bof3::CodePlace(kStepHandlers[0])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[1])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[2])), Fn<Hook>(::bof3::C
-site	src/game/field/field_4.cpp	286	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[4])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[5])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[6])), Fn<Hook>(::bof3::Co
-site	src/game/field/field_4.cpp	286	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[4])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[5])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[6])), Fn<Hook>(::bof3::Co
-site	src/game/field/field_4.cpp	286	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[4])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[5])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[6])), Fn<Hook>(::bof3::Co
-site	src/game/field/field_4.cpp	286	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[4])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[5])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[6])), Fn<Hook>(::bof3::Co
-site	src/game/field/field_4.cpp	287	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[8])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[9])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[10])), Fn<Hook>(::bof3::C
-site	src/game/field/field_4.cpp	287	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[8])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[9])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[10])), Fn<Hook>(::bof3::C
-site	src/game/field/field_4.cpp	287	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[8])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[9])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[10])), Fn<Hook>(::bof3::C
-site	src/game/field/field_4.cpp	287	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[8])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[9])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[10])), Fn<Hook>(::bof3::C
-site	src/game/field/field_4.cpp	288	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[12])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[13])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[14])),
-site	src/game/field/field_4.cpp	288	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[12])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[13])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[14])),
-site	src/game/field/field_4.cpp	288	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[12])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[13])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[14])),
-site	src/game/field/field_4.cpp	289	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[15])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[16])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[17])),
-site	src/game/field/field_4.cpp	289	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[15])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[16])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[17])),
-site	src/game/field/field_4.cpp	289	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[15])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[16])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[17])),
-site	src/game/field/field_4.cpp	290	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[18])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[19])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[20])),
-site	src/game/field/field_4.cpp	290	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[18])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[19])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[20])),
-site	src/game/field/field_4.cpp	290	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[18])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[19])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[20])),
-site	src/game/field/field_4.cpp	291	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[21])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[22])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[23])),
-site	src/game/field/field_4.cpp	291	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[21])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[22])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[23])),
-site	src/game/field/field_4.cpp	291	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[21])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[22])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[23])),
-site	src/game/field/field_4.cpp	292	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[24])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[25])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[26])),
-site	src/game/field/field_4.cpp	292	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[24])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[25])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[26])),
-site	src/game/field/field_4.cpp	292	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[24])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[25])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[26])),
-site	src/game/field/field_4.cpp	293	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[27])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[28])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[29])),
-site	src/game/field/field_4.cpp	293	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[27])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[28])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[29])),
-site	src/game/field/field_4.cpp	293	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[27])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[28])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[29])),
-site	src/game/field/field_4.cpp	294	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[30])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[31])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[32])),
-site	src/game/field/field_4.cpp	294	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[30])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[31])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[32])),
-site	src/game/field/field_4.cpp	294	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[30])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[31])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[32])),
-site	src/game/field/field_4.cpp	295	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[33])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[34])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[35])),
-site	src/game/field/field_4.cpp	295	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[33])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[34])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[35])),
-site	src/game/field/field_4.cpp	295	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[33])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[34])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[35])),
-site	src/game/field/field_4.cpp	296	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[36])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[37]))},
-site	src/game/field/field_4.cpp	296	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[36])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[37]))},
-site	src/game/field/field_4.cpp	297	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	{Fn<Hook>(::bof3::CodePlace(kArriveHandlers[0])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[1])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[2])),
-site	src/game/field/field_4.cpp	297	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	{Fn<Hook>(::bof3::CodePlace(kArriveHandlers[0])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[1])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[2])),
-site	src/game/field/field_4.cpp	297	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	{Fn<Hook>(::bof3::CodePlace(kArriveHandlers[0])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[1])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[2])),
-site	src/game/field/field_4.cpp	298	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kArriveHandlers[3])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[4])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[5])),
-site	src/game/field/field_4.cpp	298	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kArriveHandlers[3])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[4])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[5])),
-site	src/game/field/field_4.cpp	298	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kArriveHandlers[3])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[4])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[5])),
-site	src/game/field/field_4.cpp	299	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kArriveHandlers[6])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[7]))},
-site	src/game/field/field_4.cpp	299	widen_use	Fn	word	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kArriveHandlers[6])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[7]))},
+site	src/game/field/field_4.cpp	285	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	{Fn<Hook>(::bof3::CodePlace(kStepHandlers[0])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[1])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[2])), Fn<Hook>(::bof3::C
+site	src/game/field/field_4.cpp	285	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	{Fn<Hook>(::bof3::CodePlace(kStepHandlers[0])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[1])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[2])), Fn<Hook>(::bof3::C
+site	src/game/field/field_4.cpp	285	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	{Fn<Hook>(::bof3::CodePlace(kStepHandlers[0])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[1])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[2])), Fn<Hook>(::bof3::C
+site	src/game/field/field_4.cpp	285	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	{Fn<Hook>(::bof3::CodePlace(kStepHandlers[0])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[1])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[2])), Fn<Hook>(::bof3::C
+site	src/game/field/field_4.cpp	286	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[4])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[5])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[6])), Fn<Hook>(::bof3::Co
+site	src/game/field/field_4.cpp	286	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[4])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[5])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[6])), Fn<Hook>(::bof3::Co
+site	src/game/field/field_4.cpp	286	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[4])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[5])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[6])), Fn<Hook>(::bof3::Co
+site	src/game/field/field_4.cpp	286	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[4])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[5])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[6])), Fn<Hook>(::bof3::Co
+site	src/game/field/field_4.cpp	287	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[8])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[9])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[10])), Fn<Hook>(::bof3::C
+site	src/game/field/field_4.cpp	287	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[8])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[9])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[10])), Fn<Hook>(::bof3::C
+site	src/game/field/field_4.cpp	287	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[8])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[9])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[10])), Fn<Hook>(::bof3::C
+site	src/game/field/field_4.cpp	287	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[8])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[9])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[10])), Fn<Hook>(::bof3::C
+site	src/game/field/field_4.cpp	288	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[12])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[13])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[14])),
+site	src/game/field/field_4.cpp	288	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[12])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[13])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[14])),
+site	src/game/field/field_4.cpp	288	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[12])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[13])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[14])),
+site	src/game/field/field_4.cpp	289	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[15])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[16])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[17])),
+site	src/game/field/field_4.cpp	289	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[15])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[16])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[17])),
+site	src/game/field/field_4.cpp	289	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[15])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[16])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[17])),
+site	src/game/field/field_4.cpp	290	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[18])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[19])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[20])),
+site	src/game/field/field_4.cpp	290	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[18])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[19])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[20])),
+site	src/game/field/field_4.cpp	290	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[18])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[19])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[20])),
+site	src/game/field/field_4.cpp	291	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[21])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[22])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[23])),
+site	src/game/field/field_4.cpp	291	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[21])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[22])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[23])),
+site	src/game/field/field_4.cpp	291	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[21])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[22])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[23])),
+site	src/game/field/field_4.cpp	292	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[24])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[25])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[26])),
+site	src/game/field/field_4.cpp	292	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[24])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[25])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[26])),
+site	src/game/field/field_4.cpp	292	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[24])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[25])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[26])),
+site	src/game/field/field_4.cpp	293	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[27])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[28])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[29])),
+site	src/game/field/field_4.cpp	293	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[27])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[28])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[29])),
+site	src/game/field/field_4.cpp	293	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[27])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[28])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[29])),
+site	src/game/field/field_4.cpp	294	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[30])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[31])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[32])),
+site	src/game/field/field_4.cpp	294	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[30])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[31])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[32])),
+site	src/game/field/field_4.cpp	294	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[30])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[31])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[32])),
+site	src/game/field/field_4.cpp	295	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[33])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[34])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[35])),
+site	src/game/field/field_4.cpp	295	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[33])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[34])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[35])),
+site	src/game/field/field_4.cpp	295	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[33])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[34])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[35])),
+site	src/game/field/field_4.cpp	296	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[36])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[37]))},
+site	src/game/field/field_4.cpp	296	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kStepHandlers[36])), Fn<Hook>(::bof3::CodePlace(kStepHandlers[37]))},
+site	src/game/field/field_4.cpp	297	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	{Fn<Hook>(::bof3::CodePlace(kArriveHandlers[0])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[1])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[2])),
+site	src/game/field/field_4.cpp	297	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	{Fn<Hook>(::bof3::CodePlace(kArriveHandlers[0])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[1])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[2])),
+site	src/game/field/field_4.cpp	297	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	{Fn<Hook>(::bof3::CodePlace(kArriveHandlers[0])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[1])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[2])),
+site	src/game/field/field_4.cpp	298	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kArriveHandlers[3])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[4])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[5])),
+site	src/game/field/field_4.cpp	298	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kArriveHandlers[3])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[4])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[5])),
+site	src/game/field/field_4.cpp	298	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kArriveHandlers[3])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[4])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[5])),
+site	src/game/field/field_4.cpp	299	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kArriveHandlers[6])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[7]))},
+site	src/game/field/field_4.cpp	299	widen_use	Fn	code	-	src/game/field/field_4.cpp	-	Fn<Hook>(::bof3::CodePlace(kArriveHandlers[6])), Fn<Hook>(::bof3::CodePlace(kArriveHandlers[7]))},
 site	src/game/field/field_4.cpp	310	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_4.cpp	310	widen	cast_uptr	word	-	address	T	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+site	src/game/field/field_4.cpp	310	widen	cast_uptr	code	-	address	T [tmpl:fn] [fn]	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/field_4.cpp	339	uintptr	uintptr	word	-	std::uintptr_t	-	F Fn(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/field_4.cpp	339	widen	cast_uptr	code	-	address	F [fn]	F Fn(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/field_4.cpp	669	narrow_call	image_local	image	-	fs	AddressEventOps	return static_cast<unsigned char>(AddressEventOps(fs));
@@ -4713,7 +4713,7 @@ site	src/game/field/field_6.cpp	394	uintptr	uintptr	word	-	std::uintptr_t	-	rein
 site	src/game/field/field_6.cpp	394	widen	cast_uptr	word	-	table[index]	HandlerFieldEvent	reinterpret_cast<HandlerFieldEvent>(static_cast<std::uintptr_t>(table[index]))();
 site	src/game/field/field_6.cpp	442	uintptr	uintptr	address	-	std::uintptr_t	-	const auto callee = reinterpret_cast<std::uintptr_t>(SH_CALL(Sprite_EnsureAnimation));
 site	src/game/field/field_6.cpp	471	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/field_6.cpp	471	widen	cast_uptr	word	-	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/game/field/field_6.cpp	471	widen	cast_uptr	word	-	w	T [tmpl:scalar]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/field_6.cpp	507	uintptr	uintptr	word	-	std::uintptr_t	-	F Fn(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/field_6.cpp	507	widen	cast_uptr	code	-	address	F [fn]	F Fn(std::uint32_t address) { return reinterpret_cast<F>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/field_6.cpp	546	widen	cast_uptr	code	-	::bof3::Code(kChangeArea.v)	void (__cdecl*)(int, int, int, int) [fn]	reinterpret_cast<void (__cdecl*)(int, int, int, int)>(::bof3::Code(kChangeArea.v)),
@@ -4914,7 +4914,7 @@ site	src/game/field/field_menu.cpp	50	uintptr	uintptr	word	-	std::uintptr_t	-	re
 site	src/game/field/field_menu.cpp	50	widen	cast_uptr	code	-	static_cast<std::uint32_t>(menu_lists::Long(menu_lists::At(table + index * 4)))	Step [fn]	return reinterpret_cast<Step>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(menu_lists::Long(menu_lists::At(table + index * 4)))));
 site	src/game/field/field_menu.cpp	53	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char& Byte(std::uint32_t address) { return At(address)[0]; }
 site	src/game/field/field_menu.cpp	72	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/field_menu.cpp	72	widen	cast_uptr	word	-	address	T	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+site	src/game/field/field_menu.cpp	72	widen	cast_uptr	code	-	address	T [tmpl:fn] [fn]	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/field_menu.cpp	112	widen_use	Entry	word	-	src/game/field/field_menu.cpp	-	const Step step = Entry(::bof3::Img(FieldMenu_States_addr), BattleE1_Mode);
 site	src/game/field/field_menu.cpp	149	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned member = At(::bof3::Img(Cond_Flags_addr) + 0xd2 + static_cast<std::int32_t>(i))[0];
 site	src/game/field/field_menu.cpp	150	widen_use	At	word	-	src/game/move_script_bytes.h	-	g.recalc_stats(At(::bof3::Img(CharacterRecords_addr) + Character_IndexById[member] * menu_lists::at::kCharRecordSize));
@@ -5161,7 +5161,7 @@ site	src/game/field/leader_panel.cpp	3550	low32	object_ours	ours	never	&g_fish_p
 site	src/game/field/leader_panel.cpp	3557	low32	object_ours	ours	never	&g_fish_leave_hold	Low32	bof3::PatchBytes(" ", Low32(&g_fish_leave_hold), &was, &is, 1);
 site	src/game/field/leader_panel.cpp	3563	low32	object_ours	ours	never	&g_fish_count_word	Low32	bof3::PatchBytes(" ", Low32(&g_fish_count_word), &was, &is, 1);
 site	src/game/field/map_cells.cpp	27	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/map_cells.cpp	27	widen	cast_uptr	word	-	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/game/field/map_cells.cpp	27	widen	cast_uptr	word	-	w	T [tmpl:data]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/map_cells.cpp	308	slot_store	image	image	-	Gfx_PacketNext = packet	-	Gfx_PacketNext = packet;
 site	src/game/field/map_cells.cpp	310	slot_store	image	image	-	Gfx_OtPointers = &g_tails[Next() % 8]	-	for (unsigned k = 0; k < 8; ++k) Gfx_OtPointers[k] = &g_tails[Next() % 8];
 site	src/game/field/map_field_objects.cpp	56	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* AtMapFieldObjects(map_field_objects::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
@@ -5182,17 +5182,17 @@ site	src/game/field/member.cpp	66	widen	cast_uptr	code	-	table[index]	Handler [f
 site	src/game/field/member.cpp	126	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<HandlerRest1a>(static_cast<std::uintptr_t>(static_cast<URest1a>(L(cell))));
 site	src/game/field/member.cpp	126	widen	cast_uptr	code	-	static_cast<URest1a>(L(cell))	HandlerRest1a [fn]	return reinterpret_cast<HandlerRest1a>(static_cast<std::uintptr_t>(static_cast<URest1a>(L(cell))));
 site	src/game/field/member.cpp	136	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/member.cpp	136	widen	cast_uptr	word	-	address	T	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/member.cpp	141	widen_use	Fn	word	-	src/game/field/member.cpp	-	Fn<Byte0>(::bof3::Code(bof3::addr::Sprite_ScriptTick)),
-site	src/game/field/member.cpp	142	widen_use	Fn	word	-	src/game/field/member.cpp	-	Fn<Byte0>(::bof3::Code(bof3::addr::Sprite_ScriptTickOnce)),
-site	src/game/field/member.cpp	143	widen_use	Fn	word	-	src/game/field/member.cpp	-	Fn<Byte0>(::bof3::Code(bof3::addr::Effect_FindFree)),
-site	src/game/field/member.cpp	146	widen_use	Fn	word	-	src/game/field/member.cpp	-	Fn<Byte0>(::bof3::Code(kTargetAhead.v)),
-site	src/game/field/member.cpp	164	widen_use	Fn	word	-	src/game/field/member.cpp	-	Fn<Byte0>(::bof3::Code(bof3::addr::Encounter_PickRow)),
-site	src/game/field/member.cpp	166	widen_use	Fn	word	-	src/game/field/member.cpp	-	Fn<Byte0>(::bof3::Code(bof3::addr::Encounter_PlaceParty)),
-site	src/game/field/member.cpp	167	widen_use	Fn	word	-	src/game/field/member.cpp	-	Fn<Byte0>(::bof3::Code(bof3::addr::Encounter_PlaceEnemies)),
-site	src/game/field/member.cpp	168	widen_use	Fn	word	-	src/game/field/member.cpp	-	Fn<Byte0>(::bof3::Code(bof3::addr::Encounter_EnemiesReachable)),
+site	src/game/field/member.cpp	136	widen	cast_uptr	code	-	address	T [tmpl:fn] [fn]	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+site	src/game/field/member.cpp	141	widen_use	Fn	code	-	src/game/field/member.cpp	-	Fn<Byte0>(::bof3::Code(bof3::addr::Sprite_ScriptTick)),
+site	src/game/field/member.cpp	142	widen_use	Fn	code	-	src/game/field/member.cpp	-	Fn<Byte0>(::bof3::Code(bof3::addr::Sprite_ScriptTickOnce)),
+site	src/game/field/member.cpp	143	widen_use	Fn	code	-	src/game/field/member.cpp	-	Fn<Byte0>(::bof3::Code(bof3::addr::Effect_FindFree)),
+site	src/game/field/member.cpp	146	widen_use	Fn	code	-	src/game/field/member.cpp	-	Fn<Byte0>(::bof3::Code(kTargetAhead.v)),
+site	src/game/field/member.cpp	164	widen_use	Fn	code	-	src/game/field/member.cpp	-	Fn<Byte0>(::bof3::Code(bof3::addr::Encounter_PickRow)),
+site	src/game/field/member.cpp	166	widen_use	Fn	code	-	src/game/field/member.cpp	-	Fn<Byte0>(::bof3::Code(bof3::addr::Encounter_PlaceParty)),
+site	src/game/field/member.cpp	167	widen_use	Fn	code	-	src/game/field/member.cpp	-	Fn<Byte0>(::bof3::Code(bof3::addr::Encounter_PlaceEnemies)),
+site	src/game/field/member.cpp	168	widen_use	Fn	code	-	src/game/field/member.cpp	-	Fn<Byte0>(::bof3::Code(bof3::addr::Encounter_EnemiesReachable)),
 site	src/game/field/member.cpp	184	uintptr	uintptr	word	-	std::uintptr_t	-	template <class To> To Fn(std::uint32_t address) { return reinterpret_cast<To>(static_cast<std::uintptr_t>(address)); }
-site	src/game/field/member.cpp	184	widen	cast_uptr	word	-	address	To	template <class To> To Fn(std::uint32_t address) { return reinterpret_cast<To>(static_cast<std::uintptr_t>(address)); }
+site	src/game/field/member.cpp	184	widen	cast_uptr	code	-	address	To [tmpl:fn] [fn]	template <class To> To Fn(std::uint32_t address) { return reinterpret_cast<To>(static_cast<std::uintptr_t>(address)); }
 site	src/game/field/member.cpp	193	widen	cast_place	image	-	::bof3::Img(Member_States_addr)	const std::uint32_t*	Sprite_RestoreClut, reinterpret_cast<const std::uint32_t*>(::bof3::Img(Member_States_addr)),
 site	src/game/field/member.cpp	195	widen	cast_place	image	-	::bof3::Img(at::kControlStates.v)	const std::uint32_t*	reinterpret_cast<const std::uint32_t*>(::bof3::Img(at::kControlStates.v)), Sprite_ScriptTick,
 site	src/game/field/member.cpp	476	slot_store	image	image	-	Field_State = Member(0)	-	Field_State = Member(0);
@@ -5459,10 +5459,10 @@ site	src/game/field/save.cpp	88	widen_use	AtSaveMenu	word	-	src/game/field/save.
 site	src/game/field/sprite.cpp	54	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(field_hidden::Long(at))));
 site	src/game/field/sprite.cpp	54	widen	cast_uptr	word	-	static_cast<std::uint32_t>(field_hidden::Long(at))	unsigned char*	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(field_hidden::Long(at))));
 site	src/game/field/sprite.cpp	91	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/sprite.cpp	91	widen	cast_uptr	word	-	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/game/field/sprite.cpp	91	widen	cast_uptr	word	-	w	T [tmpl:data]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/sprite.cpp	101	low32	image_local	image	-	v	Low32	const std::uint32_t w = Low32(v);
 site	src/game/field/sprite.cpp	150	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/sprite.cpp	150	widen	cast_uptr	word	-	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/game/field/sprite.cpp	150	widen	cast_uptr	word	-	w	T [tmpl:data]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/sprite.cpp	160	low32	image_local	image	-	v	Low32	const std::uint32_t w = Low32(v);
 site	src/game/field/sprite.cpp	233	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Ptr(std::uint32_t address) { return At(static_cast<std::uint32_t>(Long(At(address)))); }
 site	src/game/field/sprite.cpp	233	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Ptr(std::uint32_t address) { return At(static_cast<std::uint32_t>(Long(At(address)))); }
@@ -5487,7 +5487,7 @@ site	src/game/field/sprite_2.cpp	108	uintptr	uintptr	word	-	std::uintptr_t	-	Gfx
 site	src/game/field/sprite_2.cpp	108	widen	cast_uptr	word	-	FrameNode(kLayer)[1]	std::uint32_t*	Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(FrameNode(kLayer)[1]));
 site	src/game/field/sprite_2.cpp	135	slot_store	image	image	-	Sprite_DrawList = b.sprite	-	Sprite_DrawList[n] = b.sprite;
 site	src/game/field/sprite_2.cpp	160	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/sprite_2.cpp	160	widen	cast_uptr	word	-	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/game/field/sprite_2.cpp	160	widen	cast_uptr	word	-	w	T [tmpl:data]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/sprite_2.cpp	170	low32	image_local	image	-	v	Low32	const std::uint32_t w = Low32(v);
 site	src/game/field/sprite_2.cpp	236	low32	image_local	image	-	object	Low32	render::interp::TagPrim(Low32(prim), Low32(object));
 site	src/game/field/sprite_2.cpp	236	low32	pool	image	-	prim	Low32	render::interp::TagPrim(Low32(prim), Low32(object));
@@ -5515,7 +5515,7 @@ site	src/game/field/sprite_2.cpp	607	widen	cast_uptr	word	-	record[0]	std::uint3
 site	src/game/field/sprite_2.cpp	629	slot_store	image	image	-	Sprite_DrawList = at_i	-	Sprite_DrawList[j] = at_i;
 site	src/game/field/sprite_2.cpp	630	slot_store	image	image	-	Sprite_DrawList = at_j	-	Sprite_DrawList[i] = at_j;
 site	src/game/field/sprite_anim.cpp	35	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/sprite_anim.cpp	35	widen	cast_uptr	word	-	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/game/field/sprite_anim.cpp	35	widen	cast_uptr	word	-	w	T [tmpl:scalar]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/sprite_anim.cpp	44	low32	image_local	image	-	v	Low32	const std::uint32_t w = Low32(v);
 site	src/game/field/sprite_anim.cpp	104	slot_store	image	image	-	Sprite_Current = object	-	Sprite_Current = object;
 site	src/game/field/sprite_anim.cpp	125	slot_store	image	image	-	Sprite_Current = saved	-	Sprite_Current = saved;
@@ -5524,7 +5524,7 @@ site	src/game/field/sprite_clut.cpp	57	slot_store	image	image	-	Sprite_Current =
 site	src/game/field/sprite_clut.cpp	71	slot_store	image	image	-	Field_State = saved_state	-	Field_State = saved_state;
 site	src/game/field/sprite_clut.cpp	72	slot_store	image	image	-	Sprite_Current = saved_current	-	Sprite_Current = saved_current;
 site	src/game/field/sprite_draw.cpp	26	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/sprite_draw.cpp	26	widen	cast_uptr	word	-	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/game/field/sprite_draw.cpp	26	widen	cast_uptr	word	-	w	T [tmpl:data]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/sprite_draw.cpp	35	low32	image_local	image	-	v	Low32	const std::uint32_t w = Low32(v);
 site	src/game/field/sprite_draw.cpp	406	slot_store	image	image	-	Gfx_PacketNext = s.packet_next	-	Gfx_PacketNext = s.packet_next;
 site	src/game/field/sprite_draw.cpp	410	slot_store	image	image	-	Sprite_Current = s.current	-	Sprite_Current = s.current;
@@ -5534,7 +5534,7 @@ site	src/game/field/sprite_draw.cpp	716	slot_store	image	image	-	Sprite_Current 
 site	src/game/field/sprite_draw.cpp	744	slot_store	image	image	-	Sprite_Current = saved_current	-	Sprite_Current = saved_current;
 site	src/game/field/sprite_draw.cpp	782	low32	object_ours	ours	never	&g_sprite_capture	Low32	Low32(&g_sprite_capture), was, is, 4);
 site	src/game/field/sprite_find.cpp	35	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/field/sprite_find.cpp	35	widen	cast_uptr	word	-	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/game/field/sprite_find.cpp	35	widen	cast_uptr	word	-	w	T [tmpl:scalar]	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/game/field/sprite_find.cpp	44	low32	image_local	image	-	v	Low32	const std::uint32_t w = Low32(v);
 site	src/game/field/sprite_find.cpp	133	slot_store	image	image	-	Sprite_Current = current	-	Sprite_Current = current;
 site	src/game/field/sprite_find.cpp	146	slot_store	image	image	-	Sprite_Current = saved_current	-	Sprite_Current = saved_current;
@@ -6388,41 +6388,41 @@ site	src/game/menu/item_trade.cpp	164	widen_use	SH_AT	code	-	src/game/scenario_h
 site	src/game/menu/item_trade.cpp	166	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	void TradeList(unsigned flag) { SH_AT(void (__cdecl*)(unsigned), field_e2::at::kTradeList.v)(flag); }
 site	src/game/menu/item_trade.cpp	169	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	return SH_AT(unsigned char (__cdecl*)(unsigned, unsigned), field_e2::at::kTradeLacks.v)(k, quantity);
 site	src/game/menu/item_trade.cpp	219	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/menu/item_trade.cpp	219	widen	cast_uptr	word	-	address	T	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+site	src/game/menu/item_trade.cpp	219	widen	cast_uptr	template_mixed	-	address	T [tmpl:mixed]	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
 site	src/game/menu/item_trade.cpp	250	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T As(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/menu/item_trade.cpp	250	widen	cast_uptr	word	-	address	T	template <typename T> T As(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/menu/item_trade.cpp	273	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kListSetUp.v)),
-site	src/game/menu/item_trade.cpp	274	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kListDraw.v)),
-site	src/game/menu/item_trade.cpp	275	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kListCursorDraw.v)),
-site	src/game/menu/item_trade.cpp	276	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kSetDraw.v)),
-site	src/game/menu/item_trade.cpp	277	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kSetCursorDraw.v)),
-site	src/game/menu/item_trade.cpp	278	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(kRecordHandlers[0])), As<Handler>(::bof3::Code(kRecordHandlers[1])), As<Handler>(::bof3::Code(kRecordHandlers[2])),
-site	src/game/menu/item_trade.cpp	278	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(kRecordHandlers[0])), As<Handler>(::bof3::Code(kRecordHandlers[1])), As<Handler>(::bof3::Code(kRecordHandlers[2])),
-site	src/game/menu/item_trade.cpp	278	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(kRecordHandlers[0])), As<Handler>(::bof3::Code(kRecordHandlers[1])), As<Handler>(::bof3::Code(kRecordHandlers[2])),
-site	src/game/menu/item_trade.cpp	279	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kRecordHandlers[3])), As<Handler>(::bof3::Code(kRecordHandlers[4])), As<Handler>(::bof3::Code(kRecordHandlers[5])),
-site	src/game/menu/item_trade.cpp	279	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kRecordHandlers[3])), As<Handler>(::bof3::Code(kRecordHandlers[4])), As<Handler>(::bof3::Code(kRecordHandlers[5])),
-site	src/game/menu/item_trade.cpp	279	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kRecordHandlers[3])), As<Handler>(::bof3::Code(kRecordHandlers[4])), As<Handler>(::bof3::Code(kRecordHandlers[5])),
-site	src/game/menu/item_trade.cpp	280	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kRecordHandlers[6])), As<Handler>(::bof3::Code(kRecordHandlers[7])), As<Handler>(::bof3::Code(kRecordHandlers[8]))},
-site	src/game/menu/item_trade.cpp	280	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kRecordHandlers[6])), As<Handler>(::bof3::Code(kRecordHandlers[7])), As<Handler>(::bof3::Code(kRecordHandlers[8]))},
-site	src/game/menu/item_trade.cpp	280	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kRecordHandlers[6])), As<Handler>(::bof3::Code(kRecordHandlers[7])), As<Handler>(::bof3::Code(kRecordHandlers[8]))},
-site	src/game/menu/item_trade.cpp	281	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::Window_Kind0States)), As<Handler>(::bof3::Code(bof3::addr::Window_Kind1States)),
-site	src/game/menu/item_trade.cpp	281	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::Window_Kind0States)), As<Handler>(::bof3::Code(bof3::addr::Window_Kind1States)),
-site	src/game/menu/item_trade.cpp	282	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_Kind2States))},
-site	src/game/menu/item_trade.cpp	283	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::Window_Kind0Open)), As<Handler>(::bof3::Code(bof3::addr::Window_Grow)),
-site	src/game/menu/item_trade.cpp	283	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::Window_Kind0Open)), As<Handler>(::bof3::Code(bof3::addr::Window_Grow)),
-site	src/game/menu/item_trade.cpp	284	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_Kind0Frame)), As<Handler>(::bof3::Code(bof3::addr::Window_Shrink)),
-site	src/game/menu/item_trade.cpp	284	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_Kind0Frame)), As<Handler>(::bof3::Code(bof3::addr::Window_Shrink)),
-site	src/game/menu/item_trade.cpp	285	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_Kind0Close))},
-site	src/game/menu/item_trade.cpp	286	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::Window_Kind1Open)), As<Handler>(::bof3::Code(bof3::addr::Window_Grow)),
-site	src/game/menu/item_trade.cpp	286	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::Window_Kind1Open)), As<Handler>(::bof3::Code(bof3::addr::Window_Grow)),
-site	src/game/menu/item_trade.cpp	287	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_Kind1Frame)), As<Handler>(::bof3::Code(bof3::addr::Window_Shrink)),
-site	src/game/menu/item_trade.cpp	287	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_Kind1Frame)), As<Handler>(::bof3::Code(bof3::addr::Window_Shrink)),
-site	src/game/menu/item_trade.cpp	288	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_FreeState))},
-site	src/game/menu/item_trade.cpp	289	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::Window_Kind2Open)), As<Handler>(::bof3::Code(bof3::addr::Window_Grow)),
-site	src/game/menu/item_trade.cpp	289	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::Window_Kind2Open)), As<Handler>(::bof3::Code(bof3::addr::Window_Grow)),
-site	src/game/menu/item_trade.cpp	290	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_Kind2Frame)), As<Handler>(::bof3::Code(bof3::addr::Window_Shrink)),
-site	src/game/menu/item_trade.cpp	290	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_Kind2Frame)), As<Handler>(::bof3::Code(bof3::addr::Window_Shrink)),
-site	src/game/menu/item_trade.cpp	291	widen_use	As	word	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_FreeState))},
+site	src/game/menu/item_trade.cpp	250	widen	cast_uptr	code	-	address	T [tmpl:fn] [fn]	template <typename T> T As(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+site	src/game/menu/item_trade.cpp	273	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kListSetUp.v)),
+site	src/game/menu/item_trade.cpp	274	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kListDraw.v)),
+site	src/game/menu/item_trade.cpp	275	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kListCursorDraw.v)),
+site	src/game/menu/item_trade.cpp	276	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kSetDraw.v)),
+site	src/game/menu/item_trade.cpp	277	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kSetCursorDraw.v)),
+site	src/game/menu/item_trade.cpp	278	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(kRecordHandlers[0])), As<Handler>(::bof3::Code(kRecordHandlers[1])), As<Handler>(::bof3::Code(kRecordHandlers[2])),
+site	src/game/menu/item_trade.cpp	278	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(kRecordHandlers[0])), As<Handler>(::bof3::Code(kRecordHandlers[1])), As<Handler>(::bof3::Code(kRecordHandlers[2])),
+site	src/game/menu/item_trade.cpp	278	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(kRecordHandlers[0])), As<Handler>(::bof3::Code(kRecordHandlers[1])), As<Handler>(::bof3::Code(kRecordHandlers[2])),
+site	src/game/menu/item_trade.cpp	279	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kRecordHandlers[3])), As<Handler>(::bof3::Code(kRecordHandlers[4])), As<Handler>(::bof3::Code(kRecordHandlers[5])),
+site	src/game/menu/item_trade.cpp	279	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kRecordHandlers[3])), As<Handler>(::bof3::Code(kRecordHandlers[4])), As<Handler>(::bof3::Code(kRecordHandlers[5])),
+site	src/game/menu/item_trade.cpp	279	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kRecordHandlers[3])), As<Handler>(::bof3::Code(kRecordHandlers[4])), As<Handler>(::bof3::Code(kRecordHandlers[5])),
+site	src/game/menu/item_trade.cpp	280	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kRecordHandlers[6])), As<Handler>(::bof3::Code(kRecordHandlers[7])), As<Handler>(::bof3::Code(kRecordHandlers[8]))},
+site	src/game/menu/item_trade.cpp	280	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kRecordHandlers[6])), As<Handler>(::bof3::Code(kRecordHandlers[7])), As<Handler>(::bof3::Code(kRecordHandlers[8]))},
+site	src/game/menu/item_trade.cpp	280	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(kRecordHandlers[6])), As<Handler>(::bof3::Code(kRecordHandlers[7])), As<Handler>(::bof3::Code(kRecordHandlers[8]))},
+site	src/game/menu/item_trade.cpp	281	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::Window_Kind0States)), As<Handler>(::bof3::Code(bof3::addr::Window_Kind1States)),
+site	src/game/menu/item_trade.cpp	281	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::Window_Kind0States)), As<Handler>(::bof3::Code(bof3::addr::Window_Kind1States)),
+site	src/game/menu/item_trade.cpp	282	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_Kind2States))},
+site	src/game/menu/item_trade.cpp	283	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::Window_Kind0Open)), As<Handler>(::bof3::Code(bof3::addr::Window_Grow)),
+site	src/game/menu/item_trade.cpp	283	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::Window_Kind0Open)), As<Handler>(::bof3::Code(bof3::addr::Window_Grow)),
+site	src/game/menu/item_trade.cpp	284	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_Kind0Frame)), As<Handler>(::bof3::Code(bof3::addr::Window_Shrink)),
+site	src/game/menu/item_trade.cpp	284	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_Kind0Frame)), As<Handler>(::bof3::Code(bof3::addr::Window_Shrink)),
+site	src/game/menu/item_trade.cpp	285	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_Kind0Close))},
+site	src/game/menu/item_trade.cpp	286	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::Window_Kind1Open)), As<Handler>(::bof3::Code(bof3::addr::Window_Grow)),
+site	src/game/menu/item_trade.cpp	286	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::Window_Kind1Open)), As<Handler>(::bof3::Code(bof3::addr::Window_Grow)),
+site	src/game/menu/item_trade.cpp	287	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_Kind1Frame)), As<Handler>(::bof3::Code(bof3::addr::Window_Shrink)),
+site	src/game/menu/item_trade.cpp	287	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_Kind1Frame)), As<Handler>(::bof3::Code(bof3::addr::Window_Shrink)),
+site	src/game/menu/item_trade.cpp	288	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_FreeState))},
+site	src/game/menu/item_trade.cpp	289	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::Window_Kind2Open)), As<Handler>(::bof3::Code(bof3::addr::Window_Grow)),
+site	src/game/menu/item_trade.cpp	289	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::Window_Kind2Open)), As<Handler>(::bof3::Code(bof3::addr::Window_Grow)),
+site	src/game/menu/item_trade.cpp	290	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_Kind2Frame)), As<Handler>(::bof3::Code(bof3::addr::Window_Shrink)),
+site	src/game/menu/item_trade.cpp	290	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_Kind2Frame)), As<Handler>(::bof3::Code(bof3::addr::Window_Shrink)),
+site	src/game/menu/item_trade.cpp	291	widen_use	As	code	-	src/game/menu/item_trade.cpp	-	As<Handler>(::bof3::Code(bof3::addr::Window_FreeState))},
 site	src/game/menu/item_trade.cpp	311	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(ItemTrade_States[state]))();
 site	src/game/menu/item_trade.cpp	311	widen	cast_uptr	code	-	ItemTrade_States[state]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(ItemTrade_States[state]))();
 site	src/game/menu/item_trade.cpp	319	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(CodeAtFieldE2(::bof3::Img(ItemTrade_OpenSteps_addr), Effect1g_TradeStep, " ")))();
@@ -6447,7 +6447,7 @@ site	src/game/menu/item_trade.cpp	992	widen_use	Fn	word	-	src/game/menu/item_tra
 site	src/game/menu/item_trade.cpp	993	widen_use	Fn	word	-	src/game/menu/item_trade.cpp	-	const unsigned char* const own = Fn<const unsigned char*>(
 site	src/game/menu/item_trade.cpp	998	widen_use	Fn	word	-	src/game/menu/item_trade.cpp	-	mode_flow::g.colour_matrix(Fn<const std::uint32_t*>(::bof3::Img(mode_flow::at::kDefaultColour)));
 site	src/game/menu/item_trade.cpp	1015	widen_use	Fn	word	-	src/game/menu/item_trade.cpp	-	mode_flow::g.run_placement(Fn<const unsigned char*>(static_cast<std::uint32_t>(mode_flow::Long(Area_Descriptors[Game_AreaNumber]))));
-site	src/game/menu/item_trade.cpp	1017	widen_use	Fn	word	-	src/game/menu/item_trade.cpp	-	if (hook != 0) Fn<mode_flow::Handler>(hook)();
+site	src/game/menu/item_trade.cpp	1017	widen_use	Fn	code	-	src/game/menu/item_trade.cpp	-	if (hook != 0) Fn<mode_flow::Handler>(hook)();
 site	src/game/menu/item_trade.cpp	1252	low32	object_ours	ours	never	&g_trade_confirm_layout	Low32	bof3::PatchBytes(" ", Low32(&g_trade_confirm_layout),
 site	src/game/menu/item_use.cpp	229	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (g.flags_test(At(::bof3::Img(Cond_Flags_addr) + 0xa0), static_cast<unsigned>(flag)) != 0) break;
 site	src/game/menu/item_use.cpp	235	widen_use	At	word	-	src/game/move_script_bytes.h	-	std::memcpy(At(::bof3::Img(AreaW2d_ReturnPoint_addr)), At(::bof3::Img(ObjTrio_addr) + 0x34), 8);
@@ -6591,22 +6591,22 @@ site	src/game/menu/menu_list.cpp	467	widen	cast_uptr	image	-	::bof3::Img(BattleW
 site	src/game/menu/menu_list.cpp	485	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(LRest2h(table + 4 * index)))();
 site	src/game/menu/menu_list.cpp	485	widen	cast_uptr	code	-	LRest2h(table + 4 * index)	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(LRest2h(table + 4 * index)))();
 site	src/game/menu/menu_list.cpp	520	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T As(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/menu/menu_list.cpp	520	widen	cast_uptr	word	-	address	T	template <typename T> T As(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+site	src/game/menu/menu_list.cpp	520	widen	cast_uptr	template_mixed	-	address	T [tmpl:mixed]	template <typename T> T As(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
 site	src/game/menu/menu_list.cpp	526	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(
 site	src/game/menu/menu_list.cpp	526	widen	cast_uptr	word	-	*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))	unsigned char*	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(
 site	src/game/menu/menu_list.cpp	527	uintptr	uintptr	word	-	std::uintptr_t	-	*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))));
 site	src/game/menu/menu_list.cpp	527	widen	cast_uptr	image	-	::bof3::Img(BattleWinStates_Current_addr)	volatile std::uint32_t*	*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))));
-site	src/game/menu/menu_list.cpp	549	widen_use	As	word	-	src/game/menu/menu_list.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::BattleWin_BannerSlideIn)), As<Handler>(::bof3::Code(kNop.v)), As<Handler>(::bof3::Code(bof3::addr::BattleWin_BannerSlideOu
-site	src/game/menu/menu_list.cpp	549	widen_use	As	word	-	src/game/menu/menu_list.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::BattleWin_BannerSlideIn)), As<Handler>(::bof3::Code(kNop.v)), As<Handler>(::bof3::Code(bof3::addr::BattleWin_BannerSlideOu
-site	src/game/menu/menu_list.cpp	549	widen_use	As	word	-	src/game/menu/menu_list.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::BattleWin_BannerSlideIn)), As<Handler>(::bof3::Code(kNop.v)), As<Handler>(::bof3::Code(bof3::addr::BattleWin_BannerSlideOu
-site	src/game/menu/menu_list.cpp	550	widen_use	As	word	-	src/game/menu/menu_list.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::BattleWin_MessageWait)), As<Handler>(::bof3::Code(bof3::addr::BattleWin_MessageSlideIn)),
-site	src/game/menu/menu_list.cpp	550	widen_use	As	word	-	src/game/menu/menu_list.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::BattleWin_MessageWait)), As<Handler>(::bof3::Code(bof3::addr::BattleWin_MessageSlideIn)),
-site	src/game/menu/menu_list.cpp	551	widen_use	As	word	-	src/game/menu/menu_list.cpp	-	As<Handler>(::bof3::Code(bof3::addr::BattleWin_MessageShow)), As<Handler>(::bof3::Code(bof3::addr::BattleWin_MessageSlideOut))},
-site	src/game/menu/menu_list.cpp	551	widen_use	As	word	-	src/game/menu/menu_list.cpp	-	As<Handler>(::bof3::Code(bof3::addr::BattleWin_MessageShow)), As<Handler>(::bof3::Code(bof3::addr::BattleWin_MessageSlideOut))},
-site	src/game/menu/menu_list.cpp	552	widen_use	As	word	-	src/game/menu/menu_list.cpp	-	{As<Handler>(::bof3::Code(kResultKinds[0])), As<Handler>(::bof3::Code(kResultKinds[1])), nullptr, nullptr, As<Handler>(::bof3::Code(kResultKinds[4])),
-site	src/game/menu/menu_list.cpp	552	widen_use	As	word	-	src/game/menu/menu_list.cpp	-	{As<Handler>(::bof3::Code(kResultKinds[0])), As<Handler>(::bof3::Code(kResultKinds[1])), nullptr, nullptr, As<Handler>(::bof3::Code(kResultKinds[4])),
-site	src/game/menu/menu_list.cpp	552	widen_use	As	word	-	src/game/menu/menu_list.cpp	-	{As<Handler>(::bof3::Code(kResultKinds[0])), As<Handler>(::bof3::Code(kResultKinds[1])), nullptr, nullptr, As<Handler>(::bof3::Code(kResultKinds[4])),
-site	src/game/menu/menu_list.cpp	553	widen_use	As	word	-	src/game/menu/menu_list.cpp	-	As<Handler>(::bof3::Code(kResultKinds[5]))},
+site	src/game/menu/menu_list.cpp	549	widen_use	As	code	-	src/game/menu/menu_list.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::BattleWin_BannerSlideIn)), As<Handler>(::bof3::Code(kNop.v)), As<Handler>(::bof3::Code(bof3::addr::BattleWin_BannerSlideOu
+site	src/game/menu/menu_list.cpp	549	widen_use	As	code	-	src/game/menu/menu_list.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::BattleWin_BannerSlideIn)), As<Handler>(::bof3::Code(kNop.v)), As<Handler>(::bof3::Code(bof3::addr::BattleWin_BannerSlideOu
+site	src/game/menu/menu_list.cpp	549	widen_use	As	code	-	src/game/menu/menu_list.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::BattleWin_BannerSlideIn)), As<Handler>(::bof3::Code(kNop.v)), As<Handler>(::bof3::Code(bof3::addr::BattleWin_BannerSlideOu
+site	src/game/menu/menu_list.cpp	550	widen_use	As	code	-	src/game/menu/menu_list.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::BattleWin_MessageWait)), As<Handler>(::bof3::Code(bof3::addr::BattleWin_MessageSlideIn)),
+site	src/game/menu/menu_list.cpp	550	widen_use	As	code	-	src/game/menu/menu_list.cpp	-	{As<Handler>(::bof3::Code(bof3::addr::BattleWin_MessageWait)), As<Handler>(::bof3::Code(bof3::addr::BattleWin_MessageSlideIn)),
+site	src/game/menu/menu_list.cpp	551	widen_use	As	code	-	src/game/menu/menu_list.cpp	-	As<Handler>(::bof3::Code(bof3::addr::BattleWin_MessageShow)), As<Handler>(::bof3::Code(bof3::addr::BattleWin_MessageSlideOut))},
+site	src/game/menu/menu_list.cpp	551	widen_use	As	code	-	src/game/menu/menu_list.cpp	-	As<Handler>(::bof3::Code(bof3::addr::BattleWin_MessageShow)), As<Handler>(::bof3::Code(bof3::addr::BattleWin_MessageSlideOut))},
+site	src/game/menu/menu_list.cpp	552	widen_use	As	code	-	src/game/menu/menu_list.cpp	-	{As<Handler>(::bof3::Code(kResultKinds[0])), As<Handler>(::bof3::Code(kResultKinds[1])), nullptr, nullptr, As<Handler>(::bof3::Code(kResultKinds[4])),
+site	src/game/menu/menu_list.cpp	552	widen_use	As	code	-	src/game/menu/menu_list.cpp	-	{As<Handler>(::bof3::Code(kResultKinds[0])), As<Handler>(::bof3::Code(kResultKinds[1])), nullptr, nullptr, As<Handler>(::bof3::Code(kResultKinds[4])),
+site	src/game/menu/menu_list.cpp	552	widen_use	As	code	-	src/game/menu/menu_list.cpp	-	{As<Handler>(::bof3::Code(kResultKinds[0])), As<Handler>(::bof3::Code(kResultKinds[1])), nullptr, nullptr, As<Handler>(::bof3::Code(kResultKinds[4])),
+site	src/game/menu/menu_list.cpp	553	widen_use	As	code	-	src/game/menu/menu_list.cpp	-	As<Handler>(::bof3::Code(kResultKinds[5]))},
 site	src/game/menu/menu_list.cpp	601	low32	image	image	move	Widescreen_SlideOperand(at::kSlideLeftBound)	Low32	Low32(Widescreen_SlideOperand(at::kSlideLeftBound)),
 site	src/game/menu/menu_list.cpp	756	narrow_call	image_local	image	-	e + 0x24	Addr	battle_win_states::g.dispatch_kind(Addr(w + 0xB), Addr(e + 0x30), Addr(w + 0x1C), Addr(w + 0x14), Addr(e + 0x24), Addr(w + 0xD),
 site	src/game/menu/menu_list.cpp	756	narrow_call	image_local	image	-	e + 0x30	Addr	battle_win_states::g.dispatch_kind(Addr(w + 0xB), Addr(e + 0x30), Addr(w + 0x1C), Addr(w + 0x14), Addr(e + 0x24), Addr(w + 0xD),
@@ -6703,7 +6703,7 @@ site	src/game/menu/menu_verbs.cpp	141	low32	func_ours	code	-	&MenuVerbs_DrawLabe
 site	src/game/menu/menu_win.cpp	31	uintptr	uintptr	word	-	std::uintptr_t	-	return AtMenuDrawHelpers(*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr))));
 site	src/game/menu/menu_win.cpp	31	widen	cast_uptr	image	-	::bof3::Img(BattleWinStates_Current_addr)	volatile std::uint32_t*	return AtMenuDrawHelpers(*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr))));
 site	src/game/menu/menu_windows.cpp	54	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/menu/menu_windows.cpp	54	widen	cast_uptr	word	-	address	T	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+site	src/game/menu/menu_windows.cpp	54	widen	cast_uptr	code	-	address	T [tmpl:uncalled] [fn]	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
 site	src/game/menu/menu_windows.cpp	93	slot_store	image	image	-	Gfx_PacketNext = r + 8	-	Gfx_PacketNext = r + 8;
 site	src/game/menu/name_grid.cpp	330	widen_use	At	word	-	src/game/move_script_bytes.h	-	bool Empty(const Grid& g, const Cells& c) { return At(g, c.page, c.row, c.column).kind == kEmpty; }
 site	src/game/menu/name_grid.cpp	379	widen_use	At	word	-	src/game/move_script_bytes.h	-	const bool special_here = At(g, c.page, c.row, c.column).kind == kSpecial;
@@ -6726,7 +6726,7 @@ site	src/game/menu/window.cpp	132	widen	cast_uptr	code	-	table[index]	Handler [f
 site	src/game/menu/window.cpp	151	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(address));
 site	src/game/menu/window.cpp	151	widen	cast_uptr	word	-	address	const std::uint8_t*	return reinterpret_cast<const std::uint8_t*>(static_cast<std::uintptr_t>(address));
 site	src/game/menu/window.cpp	166	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T As(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/menu/window.cpp	166	widen	cast_uptr	word	-	address	T	template <typename T> T As(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+site	src/game/menu/window.cpp	166	widen	cast_uptr	word	-	address	T [tmpl:uncalled]	template <typename T> T As(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
 site	src/game/menu/window.cpp	177	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(
 site	src/game/menu/window.cpp	177	widen	cast_uptr	word	-	*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))	unsigned char*	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(
 site	src/game/menu/window.cpp	178	uintptr	uintptr	word	-	std::uintptr_t	-	*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))));
@@ -6799,7 +6799,7 @@ site	src/game/menu/window_2.cpp	33	widen	cast_uptr	image	-	::bof3::Img(BattleWin
 site	src/game/menu/window_2.cpp	43	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4)))))();
 site	src/game/menu/window_2.cpp	43	widen	cast_uptr	code	-	static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4)))	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4)))))();
 site	src/game/menu/window_task.cpp	31	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T As(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/menu/window_task.cpp	31	widen	cast_uptr	word	-	address	T	template <typename T> T As(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+site	src/game/menu/window_task.cpp	31	widen	cast_uptr	word	-	address	T [tmpl:uncalled]	template <typename T> T As(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
 site	src/game/menu/window_task.cpp	38	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(
 site	src/game/menu/window_task.cpp	38	widen	cast_uptr	word	-	*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))	unsigned char*	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(
 site	src/game/menu/window_task.cpp	39	uintptr	uintptr	word	-	std::uintptr_t	-	*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)))));
@@ -7986,7 +7986,7 @@ site	src/game/text/labels.cpp	535	widen	cast_uptr	image	-	::bof3::Img(t.slots[i]
 site	src/game/text/msg_box.cpp	78	uintptr	uintptr	word	-	std::uintptr_t	-	const auto table = reinterpret_cast<const ::bof3::CodeSlot<Choice>*>(static_cast<std::uintptr_t>(move_script::Long(desc + 0x34)));
 site	src/game/text/msg_box.cpp	78	widen	cast_uptr	word	-	move_script::Long(desc + 0x34)	const ::bof3::CodeSlot<Choice>*	const auto table = reinterpret_cast<const ::bof3::CodeSlot<Choice>*>(static_cast<std::uintptr_t>(move_script::Long(desc + 0x34)));
 site	src/game/text/msg_box.cpp	167	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/text/msg_box.cpp	167	widen	cast_uptr	word	-	address	T	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+site	src/game/text/msg_box.cpp	167	widen	cast_uptr	code	-	address	T [tmpl:fn] [fn]	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
 site	src/game/text/msg_box.cpp	240	uintptr	uintptr	integer	-	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)()>(static_cast<std::uintptr_t>(::bof3::Code(kChoiceCommit))), MsgBox_ChoiceReopen,
 site	src/game/text/msg_box.cpp	240	widen	cast_uptr	code	-	::bof3::Code(kChoiceCommit)	void (__cdecl*)() [fn]	reinterpret_cast<void (__cdecl*)()>(static_cast<std::uintptr_t>(::bof3::Code(kChoiceCommit))), MsgBox_ChoiceReopen,
 site	src/game/text/msg_box.cpp	243	uintptr	uintptr	integer	-	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)()>(static_cast<std::uintptr_t>(::bof3::Code(kMenuCommit))), MsgBox_MenuDone,
@@ -8715,10 +8715,11 @@ site	src/render/render_shim.cpp	1005	low32	unread	unread	never	texture	Low32	if 
 #count widen_spelling_cast_place	26
 #count widen_spelling_cast_uptr	475
 #count widen_spelling_door	6
-#count widen_side_code	169
+#count widen_side_code	182
 #count widen_side_image	72
 #count widen_side_not_address	2
-#count widen_side_word	264
+#count widen_side_template_mixed	2
+#count widen_side_word	249
 #count widen_alt	27
 #count widen_alt_files	16
 #count widen_alt_spelling_int_literal	3
@@ -8729,8 +8730,8 @@ site	src/render/render_shim.cpp	1005	low32	unread	unread	never	texture	Low32	if 
 #count widen_alt_side_word	2
 #count widen_use	4779
 #count widen_use_files	600
-#count widen_use_side_code	1437
-#count widen_use_side_word	3342
+#count widen_use_side_code	1535
+#count widen_use_side_word	3244
 #count narrow	6
 #count narrow_files	6
 #count narrow_side_code	1
