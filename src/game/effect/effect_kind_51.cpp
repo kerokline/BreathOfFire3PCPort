@@ -108,7 +108,7 @@ void Jump(const char* who, U table, unsigned entries, unsigned index) {
         bof3::Fatal("%s: state byte is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_2f.md section 2)",
                     who, index, entries, (unsigned)table);
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * index))))();
+    CodeFn(scenario_harness::Handler, UL(At(table + 4 * index)))();
 }
 
 // +1 up, Sprite_Current read afresh.
@@ -868,8 +868,8 @@ extern "C" unsigned char __cdecl EffectKind52_MoveSparks(void) {
             bof3::Fatal("EffectKind52_MoveSparks: spark %u's state +1 is %u, past the %u entries of EffectKind52_SparkStates - "
                         "the original calls through the dword after (docs/effect_2f.md section 2)",
                         i, state, EffectKind52_SparkStates_count);
-        reinterpret_cast<void (__cdecl*)(unsigned char*)>(
-            static_cast<std::uintptr_t>(::bof3::CodePlace(UL(At(AddressOf(EffectKind52_SparkStates) + 4 * state)))))(k);
+        CodeFn(void (__cdecl*)(unsigned char*),
+               ::bof3::CodePlace(UL(At(AddressOf(EffectKind52_SparkStates) + 4 * state))))(k);
         SH_AT(void (__cdecl*)(unsigned char*), at::kSparkDraw.v)(k);
         any = 1;
     }

@@ -61,7 +61,7 @@ void Dispatch(const char* who, U table, unsigned entries, unsigned byte) {
         bof3::Fatal("%s: state byte +%u is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_2g.md section 6)",
                     who, byte, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(ULEffect2g(table + 4 * state)))();
+    CodeFn(Handler, ULEffect2g(table + 4 * state))();
 }
 
 }  // namespace
@@ -330,7 +330,7 @@ void Glyph(int x, int y, Shape s) {
         SH_CALL(Text_DrawAt)(x, y, kShapeColour[s], 3, code);
         return;
     }
-    const auto* text = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(ULRest3e(::bof3::Img(kStandIns.v) + 4 * s)));
+    const auto* text = Wide(const unsigned char*, ULRest3e(::bof3::Img(kStandIns.v) + 4 * s));
     SH_CALL(Text_DrawAt)(x, y, kShapeColour[s], 3, text);
 }
 
@@ -731,7 +731,7 @@ void EffectKind5dFromRest3e_Inject() {
     // DIVERGENCE: DIV-0137, the dock's legend from the Config (after the
     // fuzz above, which compares Capcom's one quad).
     static const std::uint8_t was = 0, is = 1;
-    bof3::PatchBytes("DockLegend", Low32(&rest_3e::dock::g_on), &was, &is, 1);
+    bof3::PatchBytes("DockLegend", &rest_3e::dock::g_on, &was, &is, 1);
     bof3::Log("DockLegend the dock's legend shows the buttons the Config has its three tests on: %s",
               rest_3e::dock::g_on ? "on" : "OFF (BOF3X_ORIGINAL=DockLegend)");
 }

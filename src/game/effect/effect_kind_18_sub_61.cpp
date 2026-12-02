@@ -99,7 +99,7 @@ extern "C" void __cdecl EffectKind18Sub61_Run(void) {
         bof3::Fatal("EffectKind18Sub61_Run: Cond_ByteFE is %u, past the %u steps of 0x%X - the original calls through "
                     "the dword after (docs/effect_6d.md section 7)",
                     step, (unsigned)EffectKind18Sub61_Steps_count, (unsigned)AddressOf(EffectKind18Sub61_Steps));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(AddressOf(EffectKind18Sub61_Steps) + 4 * step)))();
+    CodeFn(Handler, UL(AddressOf(EffectKind18Sub61_Steps) + 4 * step))();
     SH_CALL(EffectKind18Sub61_DrawTracks)();
     SH_CALL(EffectKind18Sub61_DrawMist)();
 }

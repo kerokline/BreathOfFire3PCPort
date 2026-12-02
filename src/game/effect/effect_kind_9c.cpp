@@ -91,7 +91,7 @@ void DispatchEffect4e(const char* who, const void* table, unsigned entries) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_4e.md section 6)",
                     who, state, entries, (unsigned)AddressOf(table));
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(UL(static_cast<const unsigned char*>(table) + 4 * state)))();
+    CodeFn(scenario_harness::Handler, UL(static_cast<const unsigned char*>(table) + 4 * state))();
 }
 
 // Gpu_GetTPage(0, abr, x, y), then Gpu_SetDrawMode(cursor, 0, dtd, the page's

@@ -58,7 +58,7 @@ void Run(const char* who, U table, unsigned entries, unsigned state) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_1a.md section 6)",
                     who, state, entries, (unsigned)::bof3::VaOf(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(L(table + 4 * state)))();
+    CodeFn(Handler, L(table + 4 * state))();
 }
 
 // Sprite_ObjectsExtra record `index` (a dword of the effect record): four of them.

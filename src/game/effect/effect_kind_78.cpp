@@ -69,7 +69,7 @@ void Dispatch(const char* who, U table, unsigned entries, unsigned byte) {
         bof3::Fatal("%s: state byte +%u is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_3d.md section 7)",
                     who, byte, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(table + 4 * state)))();
+    CodeFn(Handler, UL(table + 4 * state))();
 }
 
 void NextState() { S()[1] = static_cast<unsigned char>(S()[1] + 1); }

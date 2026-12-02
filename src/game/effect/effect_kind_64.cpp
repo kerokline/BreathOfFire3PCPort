@@ -109,7 +109,7 @@ void DispatchEffect3a(const char* who, const void* table, unsigned entries) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_3a.md section 6)",
                     who, state, entries, (unsigned)AddressOf(table));
-    reinterpret_cast<scenario_harness::Handler>(static_cast<std::uintptr_t>(UL(static_cast<const unsigned char*>(table) + 4 * state)))();
+    CodeFn(scenario_harness::Handler, UL(static_cast<const unsigned char*>(table) + 4 * state))();
 }
 
 // The draw-mode packet the draws open with: Gpu_GetTPage(0, abr, x, y),
@@ -1053,8 +1053,8 @@ extern "C" unsigned char __cdecl EffectKind68_StepMotes(void) {
             bof3::Fatal("EffectKind68_StepMotes: mote %u's state +1 is %u, past the %u entries of EffectKind68_MoteStates - "
                         "the original calls through the dword after (docs/effect_3a.md section 6)",
                         i, state, EffectKind68_MoteStates_count);
-        reinterpret_cast<void (__cdecl*)(unsigned char*)>(
-            static_cast<std::uintptr_t>(::bof3::CodePlace(UL(reinterpret_cast<const unsigned char*>(EffectKind68_MoteStates) + 4 * state))))(mote);
+        CodeFn(void (__cdecl*)(unsigned char*),
+               ::bof3::CodePlace(UL(reinterpret_cast<const unsigned char*>(EffectKind68_MoteStates) + 4 * state)))(mote);
         SH_CALL(EffectKind68_DrawMote)(mote);
         any = 1;
     }
@@ -1355,7 +1355,7 @@ void EffectKind64_Inject() {
     // DIV-0206: armed after the self-test, which compares ours with Capcom's at
     // 0x92DF80.
     static const std::uint8_t pixel_was = 0, pixel_is = 1;
-    bof3::PatchBytes("PixelRoom", AddressOf(&effect_3a::g_pixel_room), &pixel_was, &pixel_is, 1);
+    bof3::PatchBytes("PixelRoom", &effect_3a::g_pixel_room, &pixel_was, &pixel_is, 1);
     bof3::Log("DIV-0206    kind 0x61's particles in a room of %u (the original's holds 2,048): %s", at::kParticleRoom,
               effect_3a::g_pixel_room ? "on" : "OFF (BOF3X_ORIGINAL=PixelRoom)");
 }

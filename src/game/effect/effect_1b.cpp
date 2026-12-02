@@ -103,7 +103,7 @@ Handler StepAt(U table, unsigned index, unsigned count, const char* who) {
     if (index >= count)
         bof3::Fatal("%s: index %u past the %u entries of 0x%X (the original jumps through what follows)", who, index,
                     count, (unsigned)::bof3::VaOf(table));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + 4 * index)))));
+    return CodeFn(Handler, static_cast<U>(Long(At(table + 4 * index))));
 }
 
 }  // namespace

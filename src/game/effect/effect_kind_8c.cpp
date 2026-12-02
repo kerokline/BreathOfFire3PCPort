@@ -64,7 +64,7 @@ void Dispatch(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_4b.md section 6)",
                     who, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(UL(At(table + 4 * state))))();
+    CodeFn(Handler, UL(At(table + 4 * state)))();
 }
 
 unsigned short Pad() { return Input_Pressed; }
