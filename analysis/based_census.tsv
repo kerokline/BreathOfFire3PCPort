@@ -62,19 +62,18 @@ site	src/common/image_base.h	288	uintptr	uintptr	word	-	std::uintptr_t	-	return 
 site	src/common/image_base.h	288	widen	door	word	-	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/common/image_base.h	293	uintptr	uintptr	word	-	std::uintptr_t	-	#define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
 site	src/common/image_base.h	293	widen	door	word	-	w	T	#define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
-site	src/common/slot32.h	64	uintptr	uintptr	word	-	std::uintptr_t	-	BOF3_SLOT_INLINE T* Native() const { return reinterpret_cast<T*>(static_cast<std::uintptr_t>(v)); }
-site	src/common/slot32.h	64	widen	cast_uptr	word	-	v	T*	BOF3_SLOT_INLINE T* Native() const { return reinterpret_cast<T*>(static_cast<std::uintptr_t>(v)); }
-site	src/common/slot32.h	89	low32	unread	unread	door	p	Low32	v = Low32(p);
+site	src/common/slot32.h	81	widen_use	Wide	word	-	src/common/image_base.h	-	BOF3_SLOT_INLINE T* Native() const { return Wide(T*, v); }
+site	src/common/slot32.h	85	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(T*, v);
+site	src/common/slot32.h	87	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(T*, v);
+site	src/common/slot32.h	115	low32	unread	unread	door	p	Low32	v = Low32(p);
 site	src/game/area/area_01.cpp	33	narrow_call	image_local	image	-	object	Key	const auto d = static_cast<std::int32_t>(Key(object) - ::bof3::Img(Sprite_Objects_addr));
 site	src/game/area/area_08.cpp	35	narrow_call	image_local	image	-	object	Key	const auto d = static_cast<std::int32_t>(Key(object) - ::bof3::Img(Sprite_Objects_addr));
-site	src/game/area/area_100.cpp	54	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_100.cpp	54	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+site	src/game/area/area_100.cpp	54	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_100.cpp	295	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(const std::int32_t*), at::kRingAt.v)(point);
 site	src/game/area/area_104.cpp	51	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 site	src/game/area/area_104.cpp	53	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char& B(U address) { return *At(address); }
-site	src/game/area/area_104.cpp	61	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_104.cpp	61	widen	cast_uptr	code	-	static_cast<U>(Long(At(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_104.cpp	61	widen_use	At	word	-	src/game/move_script_bytes.h	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
+site	src/game/area/area_104.cpp	61	widen_use	At	word	-	src/game/move_script_bytes.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
+site	src/game/area/area_104.cpp	61	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
 site	src/game/area/area_104.cpp	69	widen_use	At	word	-	src/game/move_script_bytes.h	-	return At(::bof3::Img(Effect_Objects_addr) + static_cast<U>(slot) * at::kEffectStride);
 site	src/game/area/area_104.cpp	171	widen_use	At	word	-	src/game/move_script_bytes.h	-	while (Word(At(entry)) != place) entry += 4;
 site	src/game/area/area_104.cpp	173	widen_use	At	word	-	src/game/move_script_bytes.h	-	animation = At(entry + 2)[0];
@@ -138,11 +137,8 @@ site	src/game/area/area_106.cpp	33	widen_use	At	word	-	src/game/move_script_byte
 site	src/game/area/area_106.cpp	35	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char& B(U address) { return *At(address); }
 site	src/game/area/area_106.cpp	99	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned char* const pair = At(::bof3::Img(Area106_Cells_addr) + k * 2);
 site	src/game/area/area_106.cpp	155	widen_use	AH_AT	code	-	src/game/area_harness.h	-	const auto arm = AH_AT(ValueFn, kArmTail36.v);
-site	src/game/area/area_108.cpp	39	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_108.cpp	39	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_108.cpp	75	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_108.cpp	75	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_108.cpp	463	widen_use	Ptr	word	-	src/game/area/area_108.cpp	-	unsigned char* p = Ptr(::bof3::Img(Area108_Model_addr) + 0x4) + 2;
+site	src/game/area/area_108.cpp	39	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
+site	src/game/area/area_108.cpp	75	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_109.cpp	41	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char T(U a) { return *At(a); }
 site	src/game/area/area_109.cpp	61	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	const U pattern = SH_AT(Fn, at::kPattern.v)();
 site	src/game/area/area_109.cpp	63	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	const U again = SH_AT(Fn, at::kPattern.v)();
@@ -157,14 +153,11 @@ site	src/game/area/area_109.cpp	101	widen_use	At	word	-	src/game/move_script_byt
 site	src/game/area/area_11.cpp	52	slot_store	image	image	-	Sprite_Current = Mem(::bof3::Img(ObjTrio_addr))	-	Sprite_Current = Mem(::bof3::Img(ObjTrio_addr));
 site	src/game/area/area_111.cpp	80	narrow_call	image	image	-	Field_State	Addr	const auto d = static_cast<std::int32_t>(Addr(Field_State) - ::bof3::Img(ObjTrio_addr));
 site	src/game/area/area_111.cpp	87	narrow_call	image	image	-	Field_ActiveMember	Addr	return static_cast<std::int32_t>(Addr(Field_ActiveMember) - ::bof3::Img(Sprite_ObjectsExtra_addr)) / static_cast<std::int32_t>(at::kExtraStride);
-site	src/game/area/area_112.cpp	56	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_112.cpp	56	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+site	src/game/area/area_112.cpp	56	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_112.cpp	246	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(const std::int32_t*), at::kRingAt.v)(point);
-site	src/game/area/area_115.cpp	37	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_115.cpp	37	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_115.cpp	63	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_115.cpp	63	widen	cast_uptr	code	-	static_cast<U>(Long(At(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_115.cpp	63	widen_use	At	word	-	src/game/move_script_bytes.h	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
+site	src/game/area/area_115.cpp	37	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
+site	src/game/area/area_115.cpp	63	widen_use	At	word	-	src/game/move_script_bytes.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
+site	src/game/area/area_115.cpp	63	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
 site	src/game/area/area_115.cpp	102	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (Word(At(a)) == place) break;
 site	src/game/area/area_115.cpp	104	widen_use	At	word	-	src/game/move_script_bytes.h	-	AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(At(t.place_messages + static_cast<U>(index * 2)))));
 site	src/game/area/area_115.cpp	109	widen_use	At	word	-	src/game/move_script_bytes.h	-	while (!(At(cell)[0] == cx && At(cell)[1] == cz)) cell += 4;
@@ -177,12 +170,10 @@ site	src/game/area/area_115.cpp	119	widen_use	At	word	-	src/game/move_script_byt
 site	src/game/area/area_115.cpp	125	widen_use	At	word	-	src/game/move_script_bytes.h	-	item == 0x16 ? At(::bof3::Img(AreaW0b_ItemNameKey_addr)) : AH_CALL(Item_NamePtr)(0, (item + 0x38) & 0xFF);
 site	src/game/area/area_115.cpp	186	widen_use	At	word	-	src/game/move_script_bytes.h	-	while (Word(At(entry)) != place) entry += 4;
 site	src/game/area/area_115.cpp	188	widen_use	At	word	-	src/game/move_script_bytes.h	-	animation = At(entry + 2)[0];
-site	src/game/area/area_115.cpp	302	widen_use	Ptr	word	-	src/game/area/area_115.cpp	-	unsigned char* const focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
 site	src/game/area/area_115_2.cpp	43	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 site	src/game/area/area_115_2.cpp	48	widen_use	At	word	-	src/game/move_script_bytes.h	-	void SetMessage(unsigned id) { SetWord(At(::bof3::Img(at::kMessage.v)), id); }
-site	src/game/area/area_115_2.cpp	56	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_115_2.cpp	56	widen	cast_uptr	code	-	static_cast<U>(Long(At(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_115_2.cpp	56	widen_use	At	word	-	src/game/move_script_bytes.h	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
+site	src/game/area/area_115_2.cpp	56	widen_use	At	word	-	src/game/move_script_bytes.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
+site	src/game/area/area_115_2.cpp	56	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
 site	src/game/area/area_115_2.cpp	88	widen_use	AH_WORD	code	-	src/game/area_harness.h	-	AH_WORD(DrawAt, t.fn_draw_frame)(0x10, S16(Cur() + 0x2E));
 site	src/game/area/area_115_2.cpp	104	widen_use	AH_WORD	code	-	src/game/area_harness.h	-	AH_WORD(DrawAt, t.fn_draw_frame)(0x10, S16(o + 0x2E));
 site	src/game/area/area_115_2.cpp	122	widen_use	AH_WORD	code	-	src/game/area_harness.h	-	AH_WORD(DrawAt, t.fn_draw_hud)(0x5C, S16(o + 0x30));
@@ -258,17 +249,15 @@ site	src/game/area/area_119.cpp	49	slot_store	image	image	-	Sprite_Current = Par
 site	src/game/area/area_119.cpp	50	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned char slot = AH_CALL(Effect_Spawn)(kind, 0, static_cast<signed char>(At(table + id)[0]), x, z);
 site	src/game/area/area_119.cpp	91	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (cursor == 0) At(::bof3::Img(at::kCounter0.v))[0] = 0xA;
 site	src/game/area/area_119.cpp	92	widen_use	At	word	-	src/game/move_script_bytes.h	-	else if (cursor == 1) At(::bof3::Img(at::kCounter0.v))[0] = 0x14;
-site	src/game/area/area_12.cpp	40	uintptr	uintptr	word	-	std::uintptr_t	-	const auto bank = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))));
-site	src/game/area/area_12.cpp	40	widen	cast_uptr	word	-	static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))	unsigned char*	const auto bank = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))));
+site	src/game/area/area_12.cpp	40	widen_use	Wide	word	-	src/common/image_base.h	-	const auto bank = Wide(unsigned char*, static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr)))));
 site	src/game/area/area_120.cpp	40	widen_use	At	word	-	src/game/move_script_bytes.h	-	SetWord(At(::bof3::Img(kMessage.v)), 0xFFFF);
 site	src/game/area/area_120.cpp	41	widen_use	At	word	-	src/game/move_script_bytes.h	-	At(::bof3::Img(at::kScriptVar3.v))[0] = answer != 0 ? 0x14 : 0x0A;
 site	src/game/area/area_120.cpp	48	widen_use	At	word	-	src/game/move_script_bytes.h	-	SetWord(At(::bof3::Img(kMessage.v)), 0xFFFF);
 site	src/game/area/area_120.cpp	49	widen_use	At	word	-	src/game/move_script_bytes.h	-	At(::bof3::Img(at::kScriptVar3.v))[0] = answer != 0 ? 0x1E : 0x28;
 site	src/game/area/area_120.cpp	57	widen_use	At	word	-	src/game/move_script_bytes.h	-	SetWord(At(::bof3::Img(kMessage.v)), 0x35);
 site	src/game/area/area_120.cpp	61	widen_use	At	word	-	src/game/move_script_bytes.h	-	SetWord(At(::bof3::Img(kMessage.v)), 0xFFFF);
-site	src/game/area/area_121.cpp	50	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_121.cpp	50	widen	cast_uptr	code	-	static_cast<U>(Long(At(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_121.cpp	50	widen_use	At	word	-	src/game/move_script_bytes.h	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
+site	src/game/area/area_121.cpp	50	widen_use	At	word	-	src/game/move_script_bytes.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
+site	src/game/area/area_121.cpp	50	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
 site	src/game/area/area_121.cpp	119	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (Word(At(a)) == place) break;
 site	src/game/area/area_121.cpp	176	widen_use	At	word	-	src/game/move_script_bytes.h	-	while (Word(At(entry)) != place) entry += 4;
 site	src/game/area/area_121.cpp	178	widen_use	At	word	-	src/game/move_script_bytes.h	-	animation = At(entry + 2)[0];
@@ -319,8 +308,7 @@ site	src/game/area/area_121.cpp	968	widen_use	At	word	-	src/game/move_script_byt
 site	src/game/area/area_121.cpp	968	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned buttons = Word(At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f002)) | Word(At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f000)) | 0xF000u;
 site	src/game/area/area_121.cpp	970	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(Handler, area_w3b::kLeaderControl.v)();
 site	src/game/area/area_121.cpp	996	widen_use	At	word	-	src/game/move_script_bytes.h	-	if ((Word(At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f006)) & Field_InputHeld) == 0) return 0;
-site	src/game/area/area_121.cpp	1036	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* const entry = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(descriptor + 8)) + 8u));
-site	src/game/area/area_121.cpp	1036	widen	cast_uptr	word	-	static_cast<U>(Long(descriptor + 8)) + 8u	unsigned char*	unsigned char* const entry = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(descriptor + 8)) + 8u));
+site	src/game/area/area_121.cpp	1036	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* const entry = Wide(unsigned char*, static_cast<U>(Long(descriptor + 8)) + 8u);
 site	src/game/area/area_121.cpp	1042	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(Handler, area_w3b::kKind5CFollow.v)();
 site	src/game/area/area_121.cpp	1068	widen_use	AH_AT	code	-	src/game/area_harness.h	-	const auto gauge = AH_AT(GaugeFn, area_w3b::kGaugeSprite.v);
 site	src/game/area/area_121.cpp	1069	widen_use	AH_AT	code	-	src/game/area_harness.h	-	const auto row = AH_AT(RowFn, area_w3b::kGaugeRow104.v);
@@ -333,53 +321,33 @@ site	src/game/area/area_121.cpp	1173	widen_use	AH_AT	code	-	src/game/area_harnes
 site	src/game/area/area_121.cpp	1188	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(Handler, area_w3b::kRingRise.v)();
 site	src/game/area/area_121.cpp	1250	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(Pers4, bof3::addr::Gte_RotTransPers4)(sv, sv + 4, sv + 8, sv + 12, reinterpret_cast<float*>(prim + 8),
 site	src/game/area/area_121.cpp	1283	widen_use	At	word	-	src/game/move_script_bytes.h	-	const float height = static_cast<float>(At(::bof3::Img(Area121_BandHeights_addr) + Cond_ByteFE)[0]);
-site	src/game/area/area_127.cpp	35	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_127.cpp	35	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_127.cpp	46	widen_use	Ptr	word	-	src/game/area/area_127.cpp	-	unsigned char* const member = Ptr(::bof3::Img(Field_ActiveMember_addr));
-site	src/game/area/area_128.cpp	43	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_128.cpp	43	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_128.cpp	47	widen_use	Ptr	word	-	src/game/area/area_128.cpp	-	unsigned char* Focus() { return Ptr(::bof3::Img(AreaW1a_FocusObject_addr)); }
+site	src/game/area/area_127.cpp	35	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
+site	src/game/area/area_128.cpp	43	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 site	src/game/area/area_130.cpp	58	slot_store	image	image	-	Sprite_Current = PartyAt(member)	-	Sprite_Current = PartyAt(member);
-site	src/game/area/area_133.cpp	41	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_133.cpp	41	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_133.cpp	43	widen_use	Ptr	word	-	src/game/area/area_133.cpp	-	unsigned char* Focus() { return Ptr(::bof3::Img(AreaW1a_FocusObject_addr)); }
+site	src/game/area/area_133.cpp	41	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 site	src/game/area/area_133.cpp	61	slot_store	image	image	-	Sprite_Current = PartyAt(member)	-	Sprite_Current = PartyAt(member);
 site	src/game/area/area_134.cpp	51	slot_store	image	image	-	Sprite_Current = PartyAt(member)	-	Sprite_Current = PartyAt(member);
-site	src/game/area/area_135.cpp	91	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(D(table + state * 4)))();
-site	src/game/area/area_135.cpp	91	widen	cast_uptr	code	-	D(table + state * 4)	area_harness::Handler [fn]	reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(D(table + state * 4)))();
+site	src/game/area/area_135.cpp	91	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(area_harness::Handler, D(table + state * 4))();
 site	src/game/area/area_135.cpp	234	narrow_call	image	image	-	Field_State	Key	const auto delta = static_cast<std::int32_t>(Key(Field_State) - ::bof3::Img(ObjTrio_addr));
 site	src/game/area/area_135.cpp	453	slot_store	image	image	-	Sprite_Current = self	-	Sprite_Current = self;
 site	src/game/area/area_135.cpp	454	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(), area_w3d::kEngine46D710.v)();
 site	src/game/area/area_135.cpp	475	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(), area_w3d::kEngine46D770.v)();
 site	src/game/area/area_135.cpp	486	slot_store	image	image	-	Sprite_Current = rv::Bytes(ObjTrio)	-	Sprite_Current = rv::Bytes(ObjTrio);
-site	src/game/area/area_135.cpp	952	low32	object_ours	ours	never	&area_w3d::g_place_marker	Low32	bof3::PatchBytes(" ", Low32(&area_w3d::g_place_marker), &was, &is, 1);
-site	src/game/area/area_136.cpp	37	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_136.cpp	37	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_136.cpp	44	widen_use	Ptr	word	-	src/game/area/area_136.cpp	-	unsigned char* FlagRow() { return Ptr(::bof3::Img(Chapter_FlagRow_addr)); }
+site	src/game/area/area_136.cpp	37	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 site	src/game/area/area_136.cpp	57	slot_store	image	image	-	Sprite_Current = r	-	Sprite_Current = r;
-site	src/game/area/area_140.cpp	56	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_140.cpp	56	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_141.cpp	54	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_141.cpp	54	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_142.cpp	48	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_142.cpp	48	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_143.cpp	43	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_143.cpp	43	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_143.cpp	61	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_143.cpp	61	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+site	src/game/area/area_140.cpp	56	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
+site	src/game/area/area_141.cpp	54	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
+site	src/game/area/area_142.cpp	48	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
+site	src/game/area/area_143.cpp	43	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
+site	src/game/area/area_143.cpp	61	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_143.cpp	97	widen_use	AH_AT	code	-	src/game/area_harness.h	-	void Project(const std::int32_t* v, std::uint32_t* out) { AH_AT(ProjectFn, at::kProjectPoint.v)(v, out); }
 site	src/game/area/area_143.cpp	122	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(), at::kSetMapCamera.v)();
-site	src/game/area/area_143.cpp	240	widen_use	Ptr	word	-	src/game/area/area_143.cpp	-	unsigned char* const focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
-site	src/game/area/area_144.cpp	41	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_144.cpp	41	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_144.cpp	52	widen_use	Ptr	word	-	src/game/area/area_144.cpp	-	unsigned char* FlagRow() { return Ptr(::bof3::Img(Chapter_FlagRow_addr)); }
+site	src/game/area/area_144.cpp	41	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 site	src/game/area/area_144.cpp	167	narrow_call	image	image	-	Field_ActiveMember	Key	const auto index = static_cast<std::int32_t>(Key(Field_ActiveMember) - ::bof3::Img(0x7DEE80u)) / 0xA4;
-site	src/game/area/area_145.cpp	67	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_145.cpp	67	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+site	src/game/area/area_145.cpp	67	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_145.cpp	218	narrow_call	image	image	-	Field_ActiveMember	Key	const auto index = static_cast<unsigned char>(static_cast<std::int32_t>(Key(Field_ActiveMember) - ::bof3::Img(Sprite_ObjectsExtra_addr)) / 0xA4);
 site	src/game/area/area_145.cpp	248	narrow_call	image	image	-	Field_State	Key	const auto index = static_cast<std::int32_t>(Key(Field_State) - ::bof3::Img(0x802D40u)) / 0x14C;
-site	src/game/area/area_146.cpp	48	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_146.cpp	48	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+site	src/game/area/area_146.cpp	48	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_146.cpp	76	widen_use	AH_AT	code	-	src/game/area_harness.h	-	void Project(const std::int32_t* v, std::uint32_t* out) { AH_AT(ProjectFn, at::kProjectPoint.v)(v, out); }
 site	src/game/area/area_146.cpp	101	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(), at::kSetMapCamera.v)();
 site	src/game/area/area_148.cpp	47	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
@@ -388,9 +356,8 @@ site	src/game/area/area_148.cpp	51	widen_use	At	word	-	src/game/move_script_byte
 site	src/game/area/area_148.cpp	56	widen_use	At	word	-	src/game/move_script_bytes.h	-	void SetMessage(unsigned id) { SetWord(At(::bof3::Img(at::kMessage.v)), id); }
 site	src/game/area/area_148.cpp	67	widen_use	At	word	-	src/game/move_script_bytes.h	-	const auto t = static_cast<std::uint16_t>(Word(At(::bof3::Img(at::kTailTimer.v))) - 1u);
 site	src/game/area/area_148.cpp	68	widen_use	At	word	-	src/game/move_script_bytes.h	-	SetWord(At(::bof3::Img(at::kTailTimer.v)), t);
-site	src/game/area/area_148.cpp	78	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_148.cpp	78	widen	cast_uptr	code	-	static_cast<U>(Long(At(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_148.cpp	78	widen_use	At	word	-	src/game/move_script_bytes.h	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
+site	src/game/area/area_148.cpp	78	widen_use	At	word	-	src/game/move_script_bytes.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
+site	src/game/area/area_148.cpp	78	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
 site	src/game/area/area_148.cpp	142	widen_use	At	word	-	src/game/move_script_bytes.h	-	AH_CALL(Msg_OpenScript)(Word(At(messages + i * 2)));
 site	src/game/area/area_148.cpp	280	widen_use	At	word	-	src/game/move_script_bytes.h	-	SetWord(At(::bof3::Img(at::kTailTimer.v)), 0x20);
 site	src/game/area/area_148.cpp	303	widen_use	At	word	-	src/game/move_script_bytes.h	-	SetWord(At(::bof3::Img(at::kTailTimer.v)), 0xF);
@@ -407,21 +374,18 @@ site	src/game/area/area_149.cpp	39	widen_use	At	word	-	src/game/move_script_byte
 site	src/game/area/area_149.cpp	41	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* EffectAt(U slot) { return At(::bof3::Img(Effect_Objects_addr) + slot * at::kEffectStride); }
 site	src/game/area/area_149.cpp	52	widen_use	At	word	-	src/game/move_script_bytes.h	-	const auto t = static_cast<std::uint16_t>(Word(At(::bof3::Img(at::kTailTimer.v))) - 1u);
 site	src/game/area/area_149.cpp	53	widen_use	At	word	-	src/game/move_script_bytes.h	-	SetWord(At(::bof3::Img(at::kTailTimer.v)), t);
-site	src/game/area/area_149.cpp	63	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_149.cpp	63	widen	cast_uptr	code	-	static_cast<U>(Long(At(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_149.cpp	63	widen_use	At	word	-	src/game/move_script_bytes.h	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
+site	src/game/area/area_149.cpp	63	widen_use	At	word	-	src/game/move_script_bytes.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
+site	src/game/area/area_149.cpp	63	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
 site	src/game/area/area_149.cpp	99	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(), area_w3g::kViewShift.v)();
 site	src/game/area/area_149.cpp	242	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* const x0 = At(::bof3::Img(Sprite_ObjectsExtra_addr));
 site	src/game/area/area_149.cpp	255	widen_use	At	word	-	src/game/move_script_bytes.h	-	SetWord(At(::bof3::Img(at::kTailTimer.v)), 0x5A);
 site	src/game/area/area_149.cpp	264	widen_use	At	word	-	src/game/move_script_bytes.h	-	SetWord(At(::bof3::Img(at::kTailTimer.v)), 0x5A);
-site	src/game/area/area_15.cpp	43	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * state)))))();
-site	src/game/area/area_15.cpp	43	widen	cast_uptr	code	-	static_cast<std::uint32_t>(Long(Mem(table + 4 * state)))	area_harness::Handler [fn]	reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * state)))))();
+site	src/game/area/area_15.cpp	43	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(area_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * state))))();
 site	src/game/area/area_151.cpp	45	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 site	src/game/area/area_151.cpp	47	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Bank904000() { return At(::bof3::Img(Cond_Flags_addr) + 0x70); }
 site	src/game/area/area_151.cpp	52	widen_use	At	word	-	src/game/move_script_bytes.h	-	void SetMessage(unsigned id) { SetWord(At(::bof3::Img(at::kMessage.v)), id); }
-site	src/game/area/area_151.cpp	67	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_151.cpp	67	widen	cast_uptr	code	-	static_cast<U>(Long(At(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_151.cpp	67	widen_use	At	word	-	src/game/move_script_bytes.h	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
+site	src/game/area/area_151.cpp	67	widen_use	At	word	-	src/game/move_script_bytes.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
+site	src/game/area/area_151.cpp	67	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
 site	src/game/area/area_151.cpp	116	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (Word(At(a)) == place) break;
 site	src/game/area/area_151.cpp	118	widen_use	At	word	-	src/game/move_script_bytes.h	-	AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(At(t.place_messages + static_cast<U>(index * 2)))));
 site	src/game/area/area_151.cpp	120	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned char* items = At(t.name_items);
@@ -462,9 +426,8 @@ site	src/game/area/area_151.cpp	610	widen_use	At	word	-	src/game/move_script_byt
 site	src/game/area/area_151.cpp	621	widen_use	At	word	-	src/game/move_script_bytes.h	-	SetMessage(Word(At(::bof3::Img(Area150_MessagesB_addr) + static_cast<U>(static_cast<std::int32_t>(cursor) * 2))));
 site	src/game/area/area_151.cpp	665	widen_use	At	word	-	src/game/move_script_bytes.h	-	SetWord(At(::bof3::Img(Cond_Flags_addr) + 0xcc), 0);
 site	src/game/area/area_152.cpp	43	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
-site	src/game/area/area_152.cpp	53	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_152.cpp	53	widen	cast_uptr	code	-	static_cast<U>(Long(At(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_152.cpp	53	widen_use	At	word	-	src/game/move_script_bytes.h	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
+site	src/game/area/area_152.cpp	53	widen_use	At	word	-	src/game/move_script_bytes.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
+site	src/game/area/area_152.cpp	53	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
 site	src/game/area/area_152.cpp	98	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (Word(At(a)) == place) break;
 site	src/game/area/area_152.cpp	100	widen_use	At	word	-	src/game/move_script_bytes.h	-	AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(At(t.place_rows + static_cast<U>(index * 2)))));
 site	src/game/area/area_152.cpp	156	widen_use	At	word	-	src/game/move_script_bytes.h	-	while (Word(At(entry)) != place) entry += 4;
@@ -504,9 +467,8 @@ site	src/game/area/area_154.cpp	71	widen_use	At	word	-	src/game/move_script_byte
 site	src/game/area/area_154.cpp	76	widen_use	At	word	-	src/game/move_script_bytes.h	-	AH_CALL(Flags_Set)(At(::bof3::Img(Cond_Flags_addr) + 0x68), 1);
 site	src/game/area/area_154.cpp	81	widen_use	At	word	-	src/game/move_script_bytes.h	-	AH_CALL(Flags_Set)(At(::bof3::Img(Cond_Flags_addr) + 0x68), 1);
 site	src/game/area/area_155.cpp	37	widen_use	At	word	-	src/game/move_script_bytes.h	-	void SetMessage(unsigned v) { SetWord(At(::bof3::Img(at::kMessage.v)), v); }
-site	src/game/area/area_16.cpp	44	uintptr	uintptr	word	-	std::uintptr_t	-	Handler Entry(U address) { return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(address))))); }
-site	src/game/area/area_16.cpp	44	widen	cast_uptr	code	-	static_cast<U>(Long(At(address)))	Handler [fn]	Handler Entry(U address) { return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(address))))); }
-site	src/game/area/area_16.cpp	44	widen_use	At	word	-	src/game/move_script_bytes.h	-	Handler Entry(U address) { return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(address))))); }
+site	src/game/area/area_16.cpp	44	widen_use	At	word	-	src/game/move_script_bytes.h	-	Handler Entry(U address) { return CodeFn(Handler, static_cast<U>(Long(At(address)))); }
+site	src/game/area/area_16.cpp	44	widen_use	CodeFn	code	-	src/common/code_word.h	-	Handler Entry(U address) { return CodeFn(Handler, static_cast<U>(Long(At(address)))); }
 site	src/game/area/area_16.cpp	110	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (Word(At(a)) == place) break;
 site	src/game/area/area_16.cpp	112	widen_use	At	word	-	src/game/move_script_bytes.h	-	AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(At(::bof3::Img(Area16_PlaceMessages_addr) + static_cast<U>(index * 2)))));
 site	src/game/area/area_16.cpp	117	widen_use	At	word	-	src/game/move_script_bytes.h	-	while (!(At(cell)[0] == cx && At(cell)[1] == cz)) cell += 4;
@@ -517,14 +479,10 @@ site	src/game/area/area_16.cpp	122	widen_use	At	word	-	src/game/move_script_byte
 site	src/game/area/area_16.cpp	126	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* const out = At(row);
 site	src/game/area/area_16.cpp	127	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (At(::bof3::Img(at::kItemsHeld.v) + item)[0] == 0) {
 site	src/game/area/area_16.cpp	133	widen_use	At	word	-	src/game/move_script_bytes.h	-	item == 0x16 ? At(::bof3::Img(AreaW0b_ItemNameKey_addr)) : AH_CALL(Item_NamePtr)(0, (item + 0x38) & 0xFF);
-site	src/game/area/area_16.cpp	165	widen_use	Entry	word	-	src/game/area/area_16.cpp	-	Entry(::bof3::Img(Area16_PlateStates_addr) + Cur()[1] * 4u)();
 site	src/game/area/area_16.cpp	198	widen_use	At	word	-	src/game/move_script_bytes.h	-	while (entry < end && Word(At(entry)) != place) entry += 4;
 site	src/game/area/area_16.cpp	201	widen_use	At	word	-	src/game/move_script_bytes.h	-	animation = At(entry + 2)[0];
-site	src/game/area/area_16.cpp	277	widen_use	Entry	word	-	src/game/area/area_16.cpp	-	extern " " void __cdecl Area16_HudRun(void) { Entry(::bof3::Img(Area16_HudStates_addr) + Cur()[1] * 4u)(); }
-site	src/game/area/area_16.cpp	289	widen_use	Entry	word	-	src/game/area/area_16.cpp	-	extern " " void __cdecl Area16_FrameStep(void) { Entry(::bof3::Img(Area16_FrameStates_addr) + Cur()[2] * 4u)(); }
 site	src/game/area/area_16.cpp	305	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(DrawAt, kDrawFrame16.v)(0x10, S16(Cur() + 0x2E));
 site	src/game/area/area_16.cpp	322	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(DrawAt, kDrawFrame16.v)(0x10, S16(o + 0x2E));
-site	src/game/area/area_16.cpp	328	widen_use	Entry	word	-	src/game/area/area_16.cpp	-	extern " " void __cdecl Area16_BoxStep(void) { Entry(::bof3::Img(Area16_BoxStates_addr) + Cur()[3] * 4u)(); }
 site	src/game/area/area_16.cpp	345	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(DrawAt, kDrawHud16.v)(0x5C, S16(o + 0x30));
 site	src/game/area/area_16.cpp	365	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(DrawAt, kDrawHud16.v)(0x5C, S16(o + 0x30));
 site	src/game/area/area_16.cpp	383	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(DrawAt, kDrawHud16.v)(0x5C, S16(o + 0x30));
@@ -545,11 +503,9 @@ site	src/game/area/area_16.cpp	458	widen_use	AH_AT	code	-	src/game/area_harness.
 site	src/game/area/area_16.cpp	459	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(DrawSpriteAt, kDrawSprite16.v)(x + 0x80, y, 5);
 site	src/game/area/area_16.cpp	460	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned char* const text = At(::bof3::Img(at::kAreaText.v) + (static_cast<U>(Long(At(::bof3::Img(at::kAreaTextOffset.v)))) & 0xFFFF));
 site	src/game/area/area_16.cpp	460	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned char* const text = At(::bof3::Img(at::kAreaText.v) + (static_cast<U>(Long(At(::bof3::Img(at::kAreaTextOffset.v)))) & 0xFFFF));
-site	src/game/area/area_16.cpp	467	widen_use	Entry	word	-	src/game/area/area_16.cpp	-	extern " " void __cdecl Area16_Record8Run(void) { Entry(::bof3::Img(Area16_Record8States_addr) + Cur()[1] * 4u)(); }
 site	src/game/area/area_16.cpp	479	widen_use	At	word	-	src/game/move_script_bytes.h	-	const auto dir = [](const unsigned char* o, U half) { return static_cast<std::int16_t>(Word(At(::bof3::Img(Area16_Directions_addr) + half + o[8] * 4u))); };
 site	src/game/area/area_16.cpp	510	widen_use	At	word	-	src/game/move_script_bytes.h	-	AH_CALL(Sprite_SetAnimation)(At(::bof3::Img(Area16_Record8Anims_addr) + Cur()[8] * 2u)[0]);
 site	src/game/area/area_16.cpp	513	widen_use	At	word	-	src/game/move_script_bytes.h	-	o[0x2A] = At(::bof3::Img(Area16_Record8Anims_addr) + 1 + o[8] * 2u)[0];
-site	src/game/area/area_16.cpp	520	widen_use	Entry	word	-	src/game/area/area_16.cpp	-	extern " " void __cdecl Area16_Record4Run(void) { Entry(::bof3::Img(Area16_Record4States_addr) + Cur()[1] * 4u)(); }
 site	src/game/area/area_16.cpp	544	widen_use	At	word	-	src/game/move_script_bytes.h	-	const U z = At(record + 1)[0];
 site	src/game/area/area_16.cpp	545	widen_use	At	word	-	src/game/move_script_bytes.h	-	const U x = At(record)[0];
 site	src/game/area/area_16.cpp	576	widen_use	At	word	-	src/game/move_script_bytes.h	-	std::int32_t dx = S16(At(::bof3::Img(at::kLeaderCellX.v))) - S16(o + 0x36);
@@ -569,10 +525,7 @@ site	src/game/area/area_167.cpp	353	widen_use	At	word	-	src/game/move_script_byt
 site	src/game/area/area_167.cpp	353	widen_use	At	word	-	src/game/move_script_bytes.h	-	SetWord(At(::bof3::Img(at::kTailTimer.v)), Word(At(::bof3::Img(at::kTailTimer.v))) - 1u);
 site	src/game/area/area_167.cpp	354	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (Word(At(::bof3::Img(at::kTailTimer.v))) != 0) return;
 site	src/game/area/area_167.cpp	390	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned char* const r = At(a);
-site	src/game/area/area_168.cpp	38	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_168.cpp	38	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_168.cpp	103	widen_use	Ptr	word	-	src/game/area/area_168.cpp	-	unsigned char* focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
-site	src/game/area/area_168.cpp	105	widen_use	Ptr	word	-	src/game/area/area_168.cpp	-	focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
+site	src/game/area/area_168.cpp	38	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 site	src/game/area/area_169.cpp	97	slot_store	image	image	-	Field_State = record	-	Field_State = record;
 site	src/game/area/area_169.cpp	98	slot_store	image	image	-	Sprite_Current = record	-	Sprite_Current = record;
 site	src/game/area/area_169.cpp	99	widen_use	AH_WORD	code	-	src/game/area_harness.h	-	const unsigned char found = AH_WORD(RectFn, t.fn_rect)(m);
@@ -584,70 +537,36 @@ site	src/game/area/area_171.cpp	131	slot_store	image	image	-	Sprite_Current = re
 site	src/game/area/area_171.cpp	132	widen_use	AH_WORD	code	-	src/game/area_harness.h	-	const unsigned char found = AH_WORD(RectFn, t.fn_rect)(m);
 site	src/game/area/area_171.cpp	180	slot_store	image	image	-	Sprite_Current = caller	-	Sprite_Current = caller;
 site	src/game/area/area_171.cpp	221	low32	image	image	-	Field_ActiveMember.Native()	Low32	const auto distance = static_cast<std::int32_t>(Low32(Field_ActiveMember.Native()) - ::bof3::Img(Sprite_Objects_addr));
-site	src/game/area/area_172.cpp	71	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_172.cpp	71	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+site	src/game/area/area_172.cpp	71	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_172.cpp	98	low32	image	image	-	Field_ActiveMember.Native()	Low32	const auto distance = static_cast<std::int32_t>(Low32(Field_ActiveMember.Native()) - ::bof3::Img(Sprite_Objects_addr));
 site	src/game/area/area_173.cpp	57	narrow_call	image	image	-	Field_ActiveMember	Key	const auto diff = static_cast<std::int32_t>(Key(Field_ActiveMember) - ::bof3::Img(Sprite_Objects_addr));
 site	src/game/area/area_174.cpp	65	narrow_call	image	image	-	Field_ActiveMember	Key	const auto diff = static_cast<std::int32_t>(Key(Field_ActiveMember) - ::bof3::Img(Sprite_Objects_addr));
 site	src/game/area/area_174.cpp	121	narrow_call	image_local	image	-	cur	Key	rv::Store<std::int32_t>(rv::As<records::EffectObject>(EffectAt(who, cur[0xB]))->anim_data, static_cast<std::int32_t>(Key(cur)));
-site	src/game/area/area_174.cpp	130	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(table + MoveScript_Object[3] * 4u)))	const unsigned char*	return reinterpret_cast<const unsigned char*>(
-site	src/game/area/area_174.cpp	131	uintptr	uintptr	word	-	std::uintptr_t	-	static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + MoveScript_Object[3] * 4u)))));
-site	src/game/area/area_174.cpp	136	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(::bof3::Img(Area174_PoseTables_addr) + b * 4u)))	const unsigned char*	return reinterpret_cast<const unsigned char*>(
-site	src/game/area/area_174.cpp	137	uintptr	uintptr	word	-	std::uintptr_t	-	static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(::bof3::Img(Area174_PoseTables_addr) + b * 4u)))));
-site	src/game/area/area_174.cpp	156	widen_use	PoseTable	word	-	src/game/area/area_174.cpp	-	AH_CALL(Area174_SetPose)(PoseTable(b), direction);
-site	src/game/area/area_174.cpp	171	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(ObjectFn, area_w4c::kSlotsReleaseFor.v)(Sprite_Current);
-site	src/game/area/area_174.cpp	172	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(SlotFn, area_w4c::kSlotStart.v)(Sprite_Current, Mem(::bof3::Img(Area174_SlotScript_addr)));
-site	src/game/area/area_174.cpp	287	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(static_cast<std::int32_t>(rv::As<records::MemberFieldTail>(Field_State + 0x124
-site	src/game/area/area_174.cpp	287	widen	cast_uptr	word	-	static_cast<U>(static_cast<std::int32_t>(rv::As<records::MemberFieldTail>(Field_State + 0x124)->script))	const unsigned char*	reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(static_cast<std::int32_t>(rv::As<records::MemberFieldTail>(Field_State + 0x124
-site	src/game/area/area_174.cpp	326	widen_use	PoseTable	word	-	src/game/area/area_174.cpp	-	AH_CALL(Area174_SetPose)(PoseTable(b), direction);
-site	src/game/area/area_174.cpp	404	widen_use	AH_AT	code	-	src/game/area_harness.h	-	if (Field_Request == 5) AH_AT(ObjectFn, area_w4c::kSlotsReleaseFor.v)(Sprite_Current);
-site	src/game/area/area_175.cpp	44	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_175.cpp	44	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_175.cpp	59	widen_use	Ptr	word	-	src/game/area/area_175.cpp	-	unsigned char* const focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
-site	src/game/area/area_175.cpp	73	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_175.cpp	73	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+site	src/game/area/area_174.cpp	130	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(const unsigned char*, static_cast<U>(Long(Mem(table + MoveScript_Object[3] * 4u))));
+site	src/game/area/area_174.cpp	135	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(const unsigned char*, static_cast<U>(Long(Mem(::bof3::Img(Area174_PoseTables_addr) + b * 4u))));
+site	src/game/area/area_174.cpp	169	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(ObjectFn, area_w4c::kSlotsReleaseFor.v)(Sprite_Current);
+site	src/game/area/area_174.cpp	170	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(SlotFn, area_w4c::kSlotStart.v)(Sprite_Current, Mem(::bof3::Img(Area174_SlotScript_addr)));
+site	src/game/area/area_174.cpp	285	widen_use	Wide	word	-	src/common/image_base.h	-	Wide(const unsigned char*, static_cast<U>(static_cast<std::int32_t>(rv::As<records::MemberFieldTail>(Field_State + 0x124)->script)));
+site	src/game/area/area_174.cpp	402	widen_use	AH_AT	code	-	src/game/area_harness.h	-	if (Field_Request == 5) AH_AT(ObjectFn, area_w4c::kSlotsReleaseFor.v)(Sprite_Current);
+site	src/game/area/area_175.cpp	44	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
+site	src/game/area/area_175.cpp	73	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_179.cpp	55	widen_use	AH_AT	code	-	src/game/area_harness.h	-	if (Cond_ByteFA > 7) AH_AT(void (__cdecl*)(void), at::kFieldReset.v)();
 site	src/game/area/area_18.cpp	32	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Pointer(U cell) { return At(static_cast<U>(Long(At(cell)))); }
 site	src/game/area/area_18.cpp	32	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Pointer(U cell) { return At(static_cast<U>(Long(At(cell)))); }
-site	src/game/area/area_184.cpp	34	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_184.cpp	34	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_184.cpp	43	widen_use	Ptr	word	-	src/game/area/area_184.cpp	-	unsigned char* const focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
-site	src/game/area/area_185.cpp	38	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_185.cpp	38	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_185.cpp	50	widen_use	Ptr	word	-	src/game/area/area_185.cpp	-	unsigned char* const focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
-site	src/game/area/area_187.cpp	38	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_187.cpp	38	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_187.cpp	59	widen_use	Ptr	word	-	src/game/area/area_187.cpp	-	unsigned char* const focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
-site	src/game/area/area_187.cpp	63	widen_use	Ptr	word	-	src/game/area/area_187.cpp	-	unsigned char* const again = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
-site	src/game/area/area_188.cpp	39	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_188.cpp	39	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_188.cpp	75	widen_use	Ptr	word	-	src/game/area/area_188.cpp	-	unsigned char* focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
-site	src/game/area/area_188.cpp	79	widen_use	Ptr	word	-	src/game/area/area_188.cpp	-	focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
-site	src/game/area/area_189.cpp	61	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_189.cpp	61	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+site	src/game/area/area_184.cpp	34	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
+site	src/game/area/area_185.cpp	38	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
+site	src/game/area/area_187.cpp	38	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
+site	src/game/area/area_188.cpp	39	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
+site	src/game/area/area_189.cpp	61	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_189.cpp	81	widen_use	AH_AT	code	-	src/game/area_harness.h	-	short HeightAt(U x, U z) { return AH_AT(HeightFn, at::kHeightAt.v)(static_cast<std::int32_t>(x), static_cast<std::int32_t>(z)); }
-site	src/game/area/area_191.cpp	41	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_191.cpp	41	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_191.cpp	54	widen_use	Ptr	word	-	src/game/area/area_191.cpp	-	unsigned char* FlagRow() { return Ptr(::bof3::Img(Chapter_FlagRow_addr)); }
-site	src/game/area/area_191.cpp	66	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_191.cpp	66	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_191.cpp	90	widen_use	Ptr	word	-	src/game/area/area_191.cpp	-	unsigned char* focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
-site	src/game/area/area_191.cpp	94	widen_use	Ptr	word	-	src/game/area/area_191.cpp	-	focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
+site	src/game/area/area_191.cpp	41	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
+site	src/game/area/area_191.cpp	66	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_191.cpp	219	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(), at::kRestoreRecords.v)();
-site	src/game/area/area_192.cpp	38	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_192.cpp	38	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_192.cpp	54	widen_use	Ptr	word	-	src/game/area/area_192.cpp	-	unsigned char* focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
-site	src/game/area/area_192.cpp	58	widen_use	Ptr	word	-	src/game/area/area_192.cpp	-	focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
-site	src/game/area/area_192.cpp	249	widen_use	Ptr	word	-	src/game/area/area_192.cpp	-	if (AH_CALL(Flags_Test)(Ptr(::bof3::Img(Chapter_FlagRow_addr)), 2) != 0) return B(::bof3::Img(Area192_TalkMessagesF_addr) + index);
-site	src/game/area/area_193.cpp	40	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_193.cpp	40	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_193.cpp	56	widen_use	Ptr	word	-	src/game/area/area_193.cpp	-	unsigned char* focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
-site	src/game/area/area_193.cpp	60	widen_use	Ptr	word	-	src/game/area/area_193.cpp	-	focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
-site	src/game/area/area_197.cpp	54	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_197.cpp	54	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+site	src/game/area/area_192.cpp	38	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
+site	src/game/area/area_193.cpp	40	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
+site	src/game/area/area_197.cpp	54	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_197.cpp	61	narrow_call	image	image	-	Field_ActiveMember	Key	const auto d = static_cast<std::int32_t>(Key(Field_ActiveMember) - ::bof3::Img(Sprite_Objects_addr));
-site	src/game/area/area_198.cpp	59	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_198.cpp	59	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+site	src/game/area/area_198.cpp	59	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_198.cpp	66	narrow_call	image	image	-	Field_ActiveMember	Key	const auto d = static_cast<std::int32_t>(Key(Field_ActiveMember) - ::bof3::Img(Sprite_Objects_addr));
 site	src/game/area/area_198.cpp	75	widen_use	AH_AT	code	-	src/game/area_harness.h	-	void ReleaseSlots(unsigned char* object) { AH_AT(ObjectFn, at::kSlotsReleaseFor.v)(object); }
 site	src/game/area/area_198.cpp	79	widen_use	AH_AT	code	-	src/game/area_harness.h	-	void StartSlot(unsigned char* object, U script) { AH_AT(SlotFn, at::kSlotStart.v)(object, Mem(script)); }
@@ -686,37 +605,25 @@ site	src/game/area/area_26.cpp	79	widen_use	At	word	-	src/game/move_script_bytes
 site	src/game/area/area_26.cpp	141	slot_store	image	image	-	Sprite_Current = At(::bof3::Img(ObjTrio_addr))	-	Sprite_Current = At(::bof3::Img(ObjTrio_addr));
 site	src/game/area/area_26.cpp	141	widen_use	At	word	-	src/game/move_script_bytes.h	-	Sprite_Current = At(::bof3::Img(ObjTrio_addr));
 site	src/game/area/area_26.cpp	142	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned char kind = At(::bof3::Img(Area26_EffectKinds_addr) + member)[0];
-site	src/game/area/area_29.cpp	43	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/area/area_29.cpp	43	widen	cast_uptr	word	-	address	T	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+site	src/game/area/area_29.cpp	43	widen_use	CodeFn	code	-	src/common/code_word.h	-	template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 site	src/game/area/area_29.cpp	103	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (i != keep) At(::bof3::Img(Sprite_Objects_addr) + i * at::kFieldObjectSize)[0] = 0;
 site	src/game/area/area_29.cpp	106	widen_use	At	word	-	src/game/move_script_bytes.h	-	records::SpriteObject* const o = rv::As<records::SpriteObject>(At(::bof3::Img(Sprite_Objects_addr) + keep * at::kFieldObjectSize));
 site	src/game/area/area_29.cpp	114	widen_use	At	word	-	src/game/move_script_bytes.h	-	Field_StepCount = static_cast<unsigned short>(Long(At(::bof3::Img(ObjTrio_addr) + 0x134)) - 5);
-site	src/game/area/area_32.cpp	50	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_32.cpp	50	widen	cast_uptr	code	-	static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))));
+site	src/game/area/area_32.cpp	50	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<std::uint32_t>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_32.cpp	92	slot_store	image	image	-	Sprite_Current = rv::Bytes(ObjTrio)	-	Sprite_Current = rv::Bytes(ObjTrio);
 site	src/game/area/area_32.cpp	94	slot_store	image	image	-	Sprite_Current = kept	-	Sprite_Current = kept;
 site	src/game/area/area_32.cpp	196	low32	image	image	-	Field_ActiveMember.Native()	Low32	const auto from = static_cast<std::int32_t>(Low32(Field_ActiveMember.Native()) - ::bof3::Img(Sprite_Objects_addr));
-site	src/game/area/area_34.cpp	76	uintptr	uintptr	word	-	std::uintptr_t	-	const auto row = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))));
-site	src/game/area/area_34.cpp	76	widen	cast_uptr	word	-	static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))	const unsigned char*	const auto row = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))));
-site	src/game/area/area_35.cpp	37	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_35.cpp	37	widen	cast_uptr	code	-	static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))));
+site	src/game/area/area_34.cpp	76	widen_use	Wide	word	-	src/common/image_base.h	-	const auto row = Wide(const unsigned char*, static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr)))));
+site	src/game/area/area_35.cpp	37	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<std::uint32_t>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_35.cpp	100	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(std::int32_t*), at::kPositionHook.v)(position);
-site	src/game/area/area_39.cpp	53	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_39.cpp	53	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+site	src/game/area/area_39.cpp	53	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_39.cpp	68	slot_store	image	image	-	Sprite_Current = Mem(record)	-	Sprite_Current = Mem(record);
 site	src/game/area/area_39.cpp	186	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(unsigned), at::kKeyItemAdd.v)(4);
-site	src/game/area/area_40.cpp	42	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_40.cpp	42	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
+site	src/game/area/area_40.cpp	42	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 site	src/game/area/area_40.cpp	97	widen_use	AH_AT	code	-	src/game/area_harness.h	-	const unsigned char free = AH_AT(unsigned char (__cdecl*)(), at::kFreeObject.v)();
-site	src/game/area/area_40.cpp	118	widen_use	Ptr	word	-	src/game/area/area_40.cpp	-	unsigned char* const row = Ptr(::bof3::Img(Chapter_FlagRow_addr));
 site	src/game/area/area_40.cpp	342	low32	pool	image	-	draw_pool::Items()	Low32	X87Copy(p + kTo[i], Mem(Low32(draw_pool::Items()) +
-site	src/game/area/area_41.cpp	44	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_41.cpp	44	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_41.cpp	52	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_41.cpp	52	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_41.cpp	113	widen_use	Ptr	word	-	src/game/area/area_41.cpp	-	Ptr(::bof3::Img(AreaW1a_FocusObject_addr))[0] = 0;
-site	src/game/area/area_41.cpp	126	widen_use	Ptr	word	-	src/game/area/area_41.cpp	-	if (AH_CALL(Flags_Test)(Ptr(::bof3::Img(Chapter_FlagRow_addr)), 6) != 0) return;
-site	src/game/area/area_41.cpp	129	widen_use	Ptr	word	-	src/game/area/area_41.cpp	-	AH_CALL(Flags_Set)(Ptr(::bof3::Img(Chapter_FlagRow_addr)), 6);
+site	src/game/area/area_41.cpp	44	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
+site	src/game/area/area_41.cpp	52	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_41.cpp	148	widen_use	AH_AT	code	-	src/game/area_harness.h	-	for (unsigned item : kItems) AH_AT(void (__cdecl*)(unsigned, unsigned, unsigned, unsigned), at::kInventoryTake.v)(0, item, 1, 0);
 site	src/game/area/area_42.cpp	36	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 site	src/game/area/area_42.cpp	62	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(CheckAllFn, kCheckAll42.v)();
@@ -742,17 +649,12 @@ site	src/game/area/area_42.cpp	332	widen_use	AH_AT	code	-	src/game/area_harness.
 site	src/game/area/area_42.cpp	333	widen_use	At	word	-	src/game/move_script_bytes.h	-	SetWord(At(::bof3::Img(at::kFoundSlot_addr.v)), found);
 site	src/game/area/area_42.cpp	334	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (found != 0xFF) AH_CALL(EventOp_9x)(At(::bof3::Img(Area42_Placements_addr) + Area42_Rank * 13u));
 site	src/game/area/area_43.cpp	38	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
-site	src/game/area/area_43.cpp	52	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_43.cpp	52	widen	cast_uptr	code	-	static_cast<U>(Long(At(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_43.cpp	52	widen_use	At	word	-	src/game/move_script_bytes.h	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
+site	src/game/area/area_43.cpp	52	widen_use	At	word	-	src/game/move_script_bytes.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
+site	src/game/area/area_43.cpp	52	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
 site	src/game/area/area_45.cpp	54	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
-site	src/game/area/area_45.cpp	68	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_45.cpp	68	widen	cast_uptr	code	-	static_cast<U>(Long(At(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_45.cpp	68	widen_use	At	word	-	src/game/move_script_bytes.h	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_45.cpp	109	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* AtWorldMap(world_map::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/area/area_45.cpp	109	widen	cast_uptr	word	-	address	unsigned char*	unsigned char* AtWorldMap(world_map::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/area/area_45.cpp	123	widen_use	AtWorldMap	word	-	src/game/area/area_45.cpp	-	unsigned char* PacketNext() { return AtWorldMap(LongWorldMap(AtWorldMap(world_map::at::Gfx_PacketNextAt()))); }
-site	src/game/area/area_45.cpp	123	widen_use	AtWorldMap	word	-	src/game/area/area_45.cpp	-	unsigned char* PacketNext() { return AtWorldMap(LongWorldMap(AtWorldMap(world_map::at::Gfx_PacketNextAt()))); }
+site	src/game/area/area_45.cpp	68	widen_use	At	word	-	src/game/move_script_bytes.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
+site	src/game/area/area_45.cpp	68	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
+site	src/game/area/area_45.cpp	109	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtWorldMap(world_map::U address) { return Wide(unsigned char*, address); }
 site	src/game/area/area_45.cpp	168	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* const e0 = At(::bof3::Img(Sprite_ObjectsExtra_addr));
 site	src/game/area/area_45.cpp	169	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* const e1 = At(::bof3::Img(Sprite_ObjectsExtra_addr) + 0xa4);
 site	src/game/area/area_45.cpp	173	widen_use	At	word	-	src/game/move_script_bytes.h	-	rv::Store<unsigned>(rv::As<records::SpriteObject>(e0)->x_whole, At(::bof3::Img(Area44_Gate0_addr) + a * 2)[0]);
@@ -804,8 +706,6 @@ site	src/game/area/area_45.cpp	828	widen_use	At	word	-	src/game/move_script_byte
 site	src/game/area/area_45.cpp	829	widen_use	At	word	-	src/game/move_script_bytes.h	-	static_cast<short>(Word(At(::bof3::Img(area_w1b::at::kLeaderCellZ.v))))) != 0;
 site	src/game/area/area_45.cpp	833	widen_use	AH_AT	code	-	src/game/area_harness.h	-	if (third) AH_AT(DrawSpriteAt, kDrawSprite45.v)(x + 0x30, y + 0x18, 3);
 site	src/game/area/area_45.cpp	856	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned char* const entry = At(::bof3::Img(Area45_Sprites_addr) + (index & 0xFF) * 4u);
-site	src/game/area/area_45.cpp	878	widen_use	AtWorldMap	word	-	src/game/area/area_45.cpp	-	g.rot_matrix(reinterpret_cast<const short*>(AtWorldMap(world_map::at::Camera_AnglesAt())), reinterpret_cast<short*>(matrix));
-site	src/game/area/area_45.cpp	885	widen_use	AtWorldMap	word	-	src/game/area/area_45.cpp	-	unsigned char* const scratch = AtWorldMap(world_map::at::Prim_VertexScratchAt());
 site	src/game/area/area_45.cpp	926	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(DrawSpriteAt, kDrawSprite45.v)(x, y, 4);
 site	src/game/area/area_45.cpp	927	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(DrawSpriteAt, kDrawSprite45.v)(x + 0x80, y, 5);
 site	src/game/area/area_45.cpp	928	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned char* const text = At(::bof3::Img(area_w1b::at::kAreaText.v) + (static_cast<U>(Long(At(::bof3::Img(area_w1b::at::kAreaTextOffset45.v)))) & 0xFFFF
@@ -823,39 +723,25 @@ site	src/game/area/area_45.cpp	1114	widen_use	At	word	-	src/game/move_script_byt
 site	src/game/area/area_45.cpp	1115	widen_use	At	word	-	src/game/move_script_bytes.h	-	const U vbase = At(::bof3::Img(Area45_DriftUV_addr) + 0x4 + static_cast<U>(e))[0];
 site	src/game/area/area_46.cpp	30	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 site	src/game/area/area_48.cpp	35	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(unsigned char*, unsigned), at::kFlagsToggle.v)(bits, index);
-site	src/game/area/area_49.cpp	41	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))));
-site	src/game/area/area_49.cpp	41	widen	cast_uptr	word	-	static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))	unsigned char*	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))));
+site	src/game/area/area_49.cpp	41	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(unsigned char*, static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr)))));
 site	src/game/area/area_49.cpp	48	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(unsigned char*, unsigned), at::kFlagsToggle.v)(bits, index);
 site	src/game/area/area_49.cpp	66	slot_store	image	image	-	Sprite_Current = PartyAt(member)	-	Sprite_Current = PartyAt(member);
-site	src/game/area/area_49.cpp	102	widen_use	FlagRow	word	-	src/game/area/area_49.cpp	-	AH_CALL(Flags_Set)(FlagRow(), 0x3B);
 site	src/game/area/area_49.cpp	162	slot_store	image	image	-	Field_State = record	-	Field_State = record;
 site	src/game/area/area_49.cpp	163	slot_store	image	image	-	Sprite_Current = record	-	Sprite_Current = record;
 site	src/game/area/area_49.cpp	210	slot_store	image	image	-	Sprite_Current = effect	-	Sprite_Current = effect;
 site	src/game/area/area_49.cpp	245	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(unsigned), at::kSpawnKind4.v)(0xF);
-site	src/game/area/area_49.cpp	252	widen_use	FlagRow	word	-	src/game/area/area_49.cpp	-	extern " " void __cdecl Area49_SetRowFlag3F(void) { AH_CALL(Flags_Set)(FlagRow(), 0x3F); }
 site	src/game/area/area_51.cpp	49	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(unsigned, unsigned), at::kMemberSetState.v)(member, 1);
 site	src/game/area/area_52.cpp	50	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(unsigned char*, unsigned), at::kFlagsToggle.v)(bits, index);
 site	src/game/area/area_52.cpp	54	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(std::uint32_t, std::uint32_t, unsigned), at::kSetLayerByte.v)(x, z, value);
-site	src/game/area/area_55.cpp	52	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(AreaW1a_FocusObject_addr))))));
-site	src/game/area/area_55.cpp	52	widen	cast_uptr	word	-	static_cast<std::uint32_t>(Long(Mem(::bof3::Img(AreaW1a_FocusObject_addr))))	unsigned char*	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(AreaW1a_FocusObject_addr))))));
-site	src/game/area/area_55.cpp	69	widen_use	Focus	word	-	src/game/area/area_55.cpp	-	unsigned char* focus = Focus();
-site	src/game/area/area_55.cpp	73	widen_use	Focus	word	-	src/game/area/area_55.cpp	-	focus = Focus();
-site	src/game/area/area_56.cpp	43	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_56.cpp	43	widen	cast_uptr	code	-	static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))));
+site	src/game/area/area_55.cpp	52	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(unsigned char*, static_cast<std::uint32_t>(Long(Mem(::bof3::Img(AreaW1a_FocusObject_addr)))));
+site	src/game/area/area_56.cpp	43	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<std::uint32_t>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_57.cpp	62	slot_store	image	image	-	Sprite_Current = rv::Bytes(ObjTrio)	-	Sprite_Current = rv::Bytes(ObjTrio);
-site	src/game/area/area_59.cpp	41	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_59.cpp	41	widen	cast_uptr	code	-	static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_59.cpp	57	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(AreaW1a_FocusObject_addr))))));
-site	src/game/area/area_59.cpp	57	widen	cast_uptr	word	-	static_cast<std::uint32_t>(Long(Mem(::bof3::Img(AreaW1a_FocusObject_addr))))	unsigned char*	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(AreaW1a_FocusObject_addr))))));
-site	src/game/area/area_59.cpp	111	widen_use	Focus	word	-	src/game/area/area_59.cpp	-	Focus()[1] = 4;
-site	src/game/area/area_59.cpp	112	widen_use	Focus	word	-	src/game/area/area_59.cpp	-	Focus()[0x83] = 0;
-site	src/game/area/area_59.cpp	113	widen_use	Focus	word	-	src/game/area/area_59.cpp	-	SetWord(Focus() + 0x8A, 0);
+site	src/game/area/area_59.cpp	41	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<std::uint32_t>(Long(Mem(table + index * 4u))));
+site	src/game/area/area_59.cpp	57	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(unsigned char*, static_cast<std::uint32_t>(Long(Mem(::bof3::Img(AreaW1a_FocusObject_addr)))));
 site	src/game/area/area_59.cpp	114	narrow_call	image_local	image	-	Focus()	Key	const auto offset = static_cast<std::int32_t>(Key(Focus()) - ::bof3::Img(Sprite_Objects_addr));
-site	src/game/area/area_59.cpp	114	widen_use	Focus	word	-	src/game/area/area_59.cpp	-	const auto offset = static_cast<std::int32_t>(Key(Focus()) - ::bof3::Img(Sprite_Objects_addr));
 site	src/game/area/area_59.cpp	147	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(std::int32_t*), at::kPositionHook.v)(position);
-site	src/game/area/area_65.cpp	85	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_65.cpp	85	widen	cast_uptr	code	-	static_cast<U>(Long(At(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_65.cpp	85	widen_use	At	word	-	src/game/move_script_bytes.h	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
+site	src/game/area/area_65.cpp	85	widen_use	At	word	-	src/game/move_script_bytes.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
+site	src/game/area/area_65.cpp	85	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
 site	src/game/area/area_65.cpp	160	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (Word(At(a)) == place) break;
 site	src/game/area/area_65.cpp	162	widen_use	At	word	-	src/game/move_script_bytes.h	-	AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(At(::bof3::Img(Area65_PlaceMessages_addr) + static_cast<U>(index * 2)))));
 site	src/game/area/area_65.cpp	167	widen_use	At	word	-	src/game/move_script_bytes.h	-	while (!(At(cell)[0] == cx && At(cell)[1] == cz)) cell += 4;
@@ -912,43 +798,34 @@ site	src/game/area/area_67.cpp	155	widen_use	At	word	-	src/game/move_script_byte
 site	src/game/area/area_67.cpp	159	widen_use	At	word	-	src/game/move_script_bytes.h	-	extern " " void __cdecl Area67_Object1XUp(void) { AddLong(At(::bof3::Img(Sprite_Objects_addr) + 0xd8), 0x800); }
 site	src/game/area/area_67.cpp	163	widen_use	At	word	-	src/game/move_script_bytes.h	-	extern " " void __cdecl Area67_Object1XDown(void) { AddLong(At(::bof3::Img(Sprite_Objects_addr) + 0xd8), static_cast<U>(-0x800)); }
 site	src/game/area/area_68.cpp	47	low32	image_local	image	-	record	Low32	const auto delta = static_cast<std::int32_t>(Low32(record) -
-site	src/game/area/area_68.cpp	62	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + state * 4)))))();
-site	src/game/area/area_68.cpp	62	widen	cast_uptr	code	-	static_cast<std::uint32_t>(Long(Mem(table + state * 4)))	area_harness::Handler [fn]	reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + state * 4)))))();
+site	src/game/area/area_68.cpp	62	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(area_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + state * 4))))();
 site	src/game/area/area_68.cpp	76	slot_store	image	image	-	Sprite_Current = PartyAt(member)	-	Sprite_Current = PartyAt(member);
-site	src/game/area/area_69.cpp	48	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + state * 4)))))();
-site	src/game/area/area_69.cpp	48	widen	cast_uptr	code	-	static_cast<std::uint32_t>(Long(Mem(table + state * 4)))	area_harness::Handler [fn]	reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + state * 4)))))();
+site	src/game/area/area_69.cpp	48	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(area_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + state * 4))))();
 site	src/game/area/area_71.cpp	36	low32	image_local	image	-	record	Low32	const auto delta = static_cast<std::int32_t>(Low32(record) -
 site	src/game/area/area_75.cpp	56	low32	image_local	image	-	record	Low32	const auto delta = static_cast<std::int32_t>(Low32(record) -
-site	src/game/area/area_75.cpp	74	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + state * 4)))))();
-site	src/game/area/area_75.cpp	74	widen	cast_uptr	code	-	static_cast<std::uint32_t>(Long(Mem(table + state * 4)))	area_harness::Handler [fn]	reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + state * 4)))))();
+site	src/game/area/area_75.cpp	74	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(area_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + state * 4))))();
 site	src/game/area/area_75.cpp	85	slot_store	image	image	-	Sprite_Current = ObjectAt(index)	-	Sprite_Current = ObjectAt(index);
 site	src/game/area/area_75.cpp	175	slot_store	image	image	-	Sprite_Current = self	-	Sprite_Current = self;
 site	src/game/area/area_75.cpp	176	slot_store	image	image	-	Field_ActiveMember = member	-	Field_ActiveMember = member;
 site	src/game/area/area_75.cpp	342	slot_store	image	image	-	Sprite_Current = ObjectAt(index)	-	Sprite_Current = ObjectAt(index);
 site	src/game/area/area_75.cpp	420	slot_store	image	image	-	Sprite_Current = ObjectAt(a)	-	Sprite_Current = ObjectAt(a);
 site	src/game/area/area_75.cpp	424	slot_store	image	image	-	Sprite_Current = ObjectAt(b)	-	Sprite_Current = ObjectAt(b);
-site	src/game/area/area_75.cpp	538	widen	cast_uptr	code	-	static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Area75_Phases_addr) + phase * 4)))	area_harness::Handler [fn]	reinterpret_cast<area_harness::Handler>(
-site	src/game/area/area_75.cpp	539	uintptr	uintptr	word	-	std::uintptr_t	-	static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Area75_Phases_addr) + phase * 4)))))();
-site	src/game/area/area_75.cpp	560	slot_store	image	image	-	Sprite_Current = ObjectAt(B(::bof3::Img(AreaW1f_ObjectB_addr)))	-	Sprite_Current = ObjectAt(B(::bof3::Img(AreaW1f_ObjectB_addr)));
-site	src/game/area/area_75.cpp	590	slot_store	image	image	-	Sprite_Current = ObjectAt(B(::bof3::Img(AreaW1f_ObjectB_addr)))	-	Sprite_Current = ObjectAt(B(::bof3::Img(AreaW1f_ObjectB_addr)));
-site	src/game/area/area_75.cpp	679	slot_store	image	image	-	Sprite_Current = ObjectAt(B(::bof3::Img(at::kObjectA.v)))	-	Sprite_Current = ObjectAt(B(::bof3::Img(at::kObjectA.v)));
-site	src/game/area/area_75.cpp	698	slot_store	image	image	-	Sprite_Current = Mem(::bof3::Img(ObjTrio_addr))	-	Sprite_Current = Mem(::bof3::Img(ObjTrio_addr));
-site	src/game/area/area_75.cpp	712	slot_store	image	image	-	Sprite_Current = Mem(::bof3::Img(ObjTrio_addr))	-	Sprite_Current = Mem(::bof3::Img(ObjTrio_addr));
-site	src/game/area/area_75.cpp	765	slot_store	image	image	-	Gfx_PacketNext = rect0 + 8	-	Gfx_PacketNext = rect0 + 8;
-site	src/game/area/area_75.cpp	771	low32	image_local	image	-	rect0	Low32	Low32(rect0));
-site	src/game/area/area_75.cpp	902	slot_store	image	image	-	Gfx_PacketNext = rect1 + 8	-	Gfx_PacketNext = rect1 + 8;
-site	src/game/area/area_75.cpp	908	low32	image_local	image	-	rect1	Low32	Low32(rect1));
-site	src/game/area/area_77.cpp	43	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))));
-site	src/game/area/area_77.cpp	43	widen	cast_uptr	word	-	static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))	unsigned char*	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))));
+site	src/game/area/area_75.cpp	538	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(area_harness::Handler, static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Area75_Phases_addr) + phase * 4))))();
+site	src/game/area/area_75.cpp	559	slot_store	image	image	-	Sprite_Current = ObjectAt(B(::bof3::Img(AreaW1f_ObjectB_addr)))	-	Sprite_Current = ObjectAt(B(::bof3::Img(AreaW1f_ObjectB_addr)));
+site	src/game/area/area_75.cpp	589	slot_store	image	image	-	Sprite_Current = ObjectAt(B(::bof3::Img(AreaW1f_ObjectB_addr)))	-	Sprite_Current = ObjectAt(B(::bof3::Img(AreaW1f_ObjectB_addr)));
+site	src/game/area/area_75.cpp	678	slot_store	image	image	-	Sprite_Current = ObjectAt(B(::bof3::Img(at::kObjectA.v)))	-	Sprite_Current = ObjectAt(B(::bof3::Img(at::kObjectA.v)));
+site	src/game/area/area_75.cpp	697	slot_store	image	image	-	Sprite_Current = Mem(::bof3::Img(ObjTrio_addr))	-	Sprite_Current = Mem(::bof3::Img(ObjTrio_addr));
+site	src/game/area/area_75.cpp	711	slot_store	image	image	-	Sprite_Current = Mem(::bof3::Img(ObjTrio_addr))	-	Sprite_Current = Mem(::bof3::Img(ObjTrio_addr));
+site	src/game/area/area_75.cpp	764	slot_store	image	image	-	Gfx_PacketNext = rect0 + 8	-	Gfx_PacketNext = rect0 + 8;
+site	src/game/area/area_75.cpp	770	low32	image_local	image	-	rect0	Low32	Low32(rect0));
+site	src/game/area/area_75.cpp	901	slot_store	image	image	-	Gfx_PacketNext = rect1 + 8	-	Gfx_PacketNext = rect1 + 8;
+site	src/game/area/area_75.cpp	907	low32	image_local	image	-	rect1	Low32	Low32(rect1));
+site	src/game/area/area_77.cpp	43	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(unsigned char*, static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr)))));
 site	src/game/area/area_77.cpp	72	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(unsigned char*, unsigned), at::kFlagsToggle.v)(bits, index);
 site	src/game/area/area_77.cpp	87	slot_store	image	image	-	Sprite_Current = PartyAt(member)	-	Sprite_Current = PartyAt(member);
 site	src/game/area/area_77.cpp	129	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(unsigned), at::kSpawnKind4.v)(0xF);
-site	src/game/area/area_77.cpp	265	widen_use	FlagRow	word	-	src/game/area/area_77.cpp	-	unsigned char* const row = FlagRow();
-site	src/game/area/area_79.cpp	99	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(
-site	src/game/area/area_79.cpp	99	widen	cast_uptr	code	-	static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Area79_States_addr) + state * 4)))	area_harness::Handler [fn]	reinterpret_cast<area_harness::Handler>(static_cast<std::uintptr_t>(
-site	src/game/area/area_82.cpp	35	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))));
-site	src/game/area/area_82.cpp	35	widen	cast_uptr	word	-	static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))	unsigned char*	return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr))))));
-site	src/game/area/area_82.cpp	65	widen_use	FlagRow	word	-	src/game/area/area_82.cpp	-	AH_CALL(Msg_OpenScript)(AH_CALL(Flags_Test)(FlagRow(), 4) ? 8 : 3);
+site	src/game/area/area_79.cpp	99	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(area_harness::Handler,
+site	src/game/area/area_82.cpp	35	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(unsigned char*, static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr)))));
 site	src/game/area/area_85.cpp	36	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 site	src/game/area/area_85.cpp	38	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* PartyRecord(U index) { return At(::bof3::Img(ObjTrio_addr) + index * at::kPartyStride); }
 site	src/game/area/area_85.cpp	155	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(ObjectFn, area_w2b::kSlotsReleaseFor.v)(Cur());
@@ -966,9 +843,8 @@ site	src/game/area/area_85.cpp	221	widen_use	AH_AT	code	-	src/game/area_harness.
 site	src/game/area/area_85.cpp	226	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(BitsFn, area_w2b::kFlagsToggle.v)(Bank(), At(::bof3::Img(Area86_Switches_addr) + 3 + k * 4)[0]);
 site	src/game/area/area_85.cpp	226	widen_use	At	word	-	src/game/move_script_bytes.h	-	AH_AT(BitsFn, area_w2b::kFlagsToggle.v)(Bank(), At(::bof3::Img(Area86_Switches_addr) + 3 + k * 4)[0]);
 site	src/game/area/area_85.cpp	228	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(ValueFn, area_w2b::kSpawnKind4.v)(0xF);
-site	src/game/area/area_87.cpp	55	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_87.cpp	55	widen	cast_uptr	code	-	static_cast<U>(Long(At(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
-site	src/game/area/area_87.cpp	55	widen_use	At	word	-	src/game/move_script_bytes.h	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + index * 4u)))));
+site	src/game/area/area_87.cpp	55	widen_use	At	word	-	src/game/move_script_bytes.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
+site	src/game/area/area_87.cpp	55	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
 site	src/game/area/area_87.cpp	107	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (Word(At(a)) == place) break;
 site	src/game/area/area_87.cpp	109	widen_use	At	word	-	src/game/move_script_bytes.h	-	AH_CALL(Msg_OpenScript)(static_cast<unsigned short>(Word(At(t.place_messages + static_cast<U>(index * 2)))));
 site	src/game/area/area_87.cpp	114	widen_use	At	word	-	src/game/move_script_bytes.h	-	while (!(At(cell)[0] == cx && At(cell)[1] == cz)) cell += 4;
@@ -1009,90 +885,36 @@ site	src/game/area/area_87.cpp	573	widen_use	AH_AT	code	-	src/game/area_harness.
 site	src/game/area/area_87.cpp	598	widen_use	At	word	-	src/game/move_script_bytes.h	-	const U m = At(t.drift_size + static_cast<U>(e))[0];
 site	src/game/area/area_87.cpp	599	widen_use	At	word	-	src/game/move_script_bytes.h	-	const U ubase = At(t.drift_u + static_cast<U>(e))[0];
 site	src/game/area/area_87.cpp	600	widen_use	At	word	-	src/game/move_script_bytes.h	-	const U vbase = At(t.drift_v + static_cast<U>(e))[0];
-site	src/game/area/area_91.cpp	40	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_91.cpp	40	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_91.cpp	70	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_91.cpp	70	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_91.cpp	85	widen_use	Ptr	word	-	src/game/area/area_91.cpp	-	unsigned char* focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
-site	src/game/area/area_91.cpp	89	widen_use	Ptr	word	-	src/game/area/area_91.cpp	-	focus = Ptr(::bof3::Img(AreaW1a_FocusObject_addr));
+site	src/game/area/area_91.cpp	40	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
+site	src/game/area/area_91.cpp	70	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_91.cpp	185	slot_store	image	image	-	Sprite_Current = object	-	Sprite_Current = object;
-site	src/game/area/area_92.cpp	37	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_92.cpp	37	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_92.cpp	40	widen_use	Ptr	word	-	src/game/area/area_92.cpp	-	unsigned char* FlagRow() { return Ptr(::bof3::Img(Chapter_FlagRow_addr)); }
+site	src/game/area/area_92.cpp	37	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 site	src/game/area/area_92.cpp	72	slot_store	image	image	-	Sprite_Current = Mem(record)	-	Sprite_Current = Mem(record);
-site	src/game/area/area_94.cpp	37	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_94.cpp	37	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_94.cpp	40	widen_use	Ptr	word	-	src/game/area/area_94.cpp	-	unsigned char* FlagRow() { return Ptr(::bof3::Img(Chapter_FlagRow_addr)); }
+site	src/game/area/area_94.cpp	37	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 site	src/game/area/area_94.cpp	71	slot_store	image	image	-	Sprite_Current = Mem(record)	-	Sprite_Current = Mem(record);
-site	src/game/area/area_98.cpp	35	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_98.cpp	35	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_98.cpp	44	widen_use	Ptr	word	-	src/game/area/area_98.cpp	-	unsigned char* FlagRow() { return Ptr(::bof3::Img(Chapter_FlagRow_addr)); }
-site	src/game/area/area_98.cpp	149	widen_use	Ptr	word	-	src/game/area/area_98.cpp	-	Ptr(::bof3::Img(AreaW1a_FocusObject_addr))[1] = 4;
-site	src/game/area/area_98.cpp	150	widen_use	Ptr	word	-	src/game/area/area_98.cpp	-	Ptr(::bof3::Img(AreaW1a_FocusObject_addr))[0x83] = 0;
-site	src/game/area/area_98.cpp	151	widen_use	Ptr	word	-	src/game/area/area_98.cpp	-	SetWord(Ptr(::bof3::Img(AreaW1a_FocusObject_addr)) + 0x8A, 0);
-site	src/game/area/area_99.cpp	43	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_99.cpp	43	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_99.cpp	50	widen_use	Ptr	word	-	src/game/area/area_99.cpp	-	unsigned char* FlagRow() { return Ptr(::bof3::Img(Chapter_FlagRow_addr)); }
-site	src/game/area/area_99.cpp	58	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
-site	src/game/area/area_99.cpp	58	widen	cast_uptr	code	-	static_cast<U>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(table + index * 4u)))));
+site	src/game/area/area_98.cpp	35	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
+site	src/game/area/area_99.cpp	43	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
+site	src/game/area/area_99.cpp	58	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(Mem(table + index * 4u))));
 site	src/game/area/area_99.cpp	63	widen_use	AH_AT	code	-	src/game/area_harness.h	-	AH_AT(void (__cdecl*)(unsigned char*, unsigned), at::kFlagsToggle.v)(bits, index);
-site	src/game/area/area_w3c.cpp	43	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_w3c.cpp	43	widen	cast_uptr	word	-	static_cast<U>(Long(Mem(cell)))	unsigned char*	unsigned char* Ptr(U cell) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<U>(Long(Mem(cell))))); }
-site	src/game/area/area_w3c.cpp	45	widen_use	Ptr	word	-	src/game/area/area_w3c.cpp	-	unsigned char* Focus() { return Ptr(::bof3::Img(AreaW1a_FocusObject_addr)); }
+site	src/game/area/area_w3c.cpp	43	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 site	src/game/area/area_w3c.cpp	100	slot_store	image	image	-	Sprite_Current = PartyAt(member)	-	Sprite_Current = PartyAt(member);
 site	src/game/area/area_w4a.cpp	61	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 site	src/game/area/area_w4a.cpp	63	widen_use	At	word	-	src/game/move_script_bytes.h	-	void SetMessage(unsigned v) { SetWord(At(::bof3::Img(at::kMessage.v)), v); }
-site	src/game/area/world_map_33.cpp	66	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))));
-site	src/game/area/world_map_33.cpp	66	widen	cast_uptr	code	-	static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))	Handler [fn]	return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + index * 4u)))));
-site	src/game/area/world_map_33.cpp	77	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* AtWorldMap(world_map::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/area/world_map_33.cpp	77	widen	cast_uptr	word	-	address	unsigned char*	unsigned char* AtWorldMap(world_map::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/area/world_map_33.cpp	93	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	unsigned char* Object() { return AtWorldMap(LongWorldMap(AtWorldMap(world_map::at::Sprite_CurrentAt()))); }
-site	src/game/area/world_map_33.cpp	93	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	unsigned char* Object() { return AtWorldMap(LongWorldMap(AtWorldMap(world_map::at::Sprite_CurrentAt()))); }
-site	src/game/area/world_map_33.cpp	97	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	unsigned char* PacketNext() { return AtWorldMap(LongWorldMap(AtWorldMap(world_map::at::Gfx_PacketNextAt()))); }
-site	src/game/area/world_map_33.cpp	97	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	unsigned char* PacketNext() { return AtWorldMap(LongWorldMap(AtWorldMap(world_map::at::Gfx_PacketNextAt()))); }
-site	src/game/area/world_map_33.cpp	132	uintptr	uintptr	word	-	std::uintptr_t	-	Handler EntryWorldmapArea(U address) { return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(worldmap_area::Long(worldmap_area::At(address
-site	src/game/area/world_map_33.cpp	132	widen	cast_uptr	code	-	static_cast<U>(worldmap_area::Long(worldmap_area::At(address)))	Handler [fn]	Handler EntryWorldmapArea(U address) { return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(worldmap_area::Long(worldmap_area::At(address
+site	src/game/area/world_map_33.cpp	66	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<std::uint32_t>(Long(Mem(table + index * 4u))));
+site	src/game/area/world_map_33.cpp	77	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtWorldMap(world_map::U address) { return Wide(unsigned char*, address); }
+site	src/game/area/world_map_33.cpp	132	widen_use	CodeFn	code	-	src/common/code_word.h	-	Handler EntryWorldmapArea(U address) { return CodeFn(Handler, static_cast<U>(worldmap_area::Long(worldmap_area::At(address)))); }
 site	src/game/area/world_map_33.cpp	184	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (Word(At(a)) == place) break;
 site	src/game/area/world_map_33.cpp	186	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned message = Word(At(::bof3::Img(WorldMap33_PlaceMessages_addr) + static_cast<U>(index * 2)));
-site	src/game/area/world_map_33.cpp	226	widen_use	EntryWorldmapArea	word	-	src/game/area/world_map_33.cpp	-	EntryWorldmapArea(::bof3::Img(WorldMap33_PlateStates_addr) + rv::As<records::EffectObject>(Cur())->state * 4u)();
 site	src/game/area/world_map_33.cpp	250	widen_use	At	word	-	src/game/move_script_bytes.h	-	while (entry < end && Word(At(entry)) != place) entry += 4;
 site	src/game/area/world_map_33.cpp	253	widen_use	At	word	-	src/game/move_script_bytes.h	-	animation = At(entry + 2)[0];
-site	src/game/area/world_map_33.cpp	330	widen_use	EntryWorldmapArea	word	-	src/game/area/world_map_33.cpp	-	extern " " void __cdecl WorldMapHud_Run(void) { EntryWorldmapArea(::bof3::Img(WorldMapHud_States_addr) + rv::As<records::EffectObject>(Cur())->state * 4u)(); }
-site	src/game/area/world_map_33.cpp	436	widen_use	EntryWorldmapArea	word	-	src/game/area/world_map_33.cpp	-	extern " " void __cdecl WorldMapHud_BoxStep(void) { EntryWorldmapArea(::bof3::Img(WorldMapHud_BoxStates_addr) + Cur()[3] * 4u)(); }
-site	src/game/area/world_map_33.cpp	520	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	if (!(AtWorldMap(world_map::at::Draw_PassFlagsAt())[0] & 0x1B)) return;
-site	src/game/area/world_map_33.cpp	526	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	world_map::g.byte_at(static_cast<short>(WordWorldMap(AtWorldMap(::bof3::Img(kLeaderCellX)))), static_cast<short>(WordWorldMap(AtWorldMap(::bof3::Img(kLeaderCell
-site	src/game/area/world_map_33.cpp	526	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	world_map::g.byte_at(static_cast<short>(WordWorldMap(AtWorldMap(::bof3::Img(kLeaderCellX)))), static_cast<short>(WordWorldMap(AtWorldMap(::bof3::Img(kLeaderCell
-site	src/game/area/world_map_33.cpp	528	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	cell == 0xA0 || cell == 0xA1 || cell == 0xAE || (WordWorldMap(AtWorldMap(world_map::at::Field_ScriptFlags2At())) & 0x1000) != 0;
-site	src/game/area/world_map_33.cpp	530	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	world_map_legend::Key(world_map::g.draw_sprite, ::bof3::Img(kButtonTable), 6, LongWorldMap(AtWorldMap(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f000)), x + 0x38,
-site	src/game/area/world_map_33.cpp	533	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	world_map_legend::Key(world_map::g.draw_sprite, ::bof3::Img(kButtonTable), 8, LongWorldMap(AtWorldMap(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f00c)), x + 0x38,
-site	src/game/area/world_map_33.cpp	535	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	world_map::g.cell_event(static_cast<short>(WordWorldMap(AtWorldMap(::bof3::Img(kLeaderCellX)))), static_cast<short>(WordWorldMap(AtWorldMap(::bof3::Img(kLeaderC
-site	src/game/area/world_map_33.cpp	535	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	world_map::g.cell_event(static_cast<short>(WordWorldMap(AtWorldMap(::bof3::Img(kLeaderCellX)))), static_cast<short>(WordWorldMap(AtWorldMap(::bof3::Img(kLeaderC
-site	src/game/area/world_map_33.cpp	537	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	if (!third) third = (WordWorldMap(AtWorldMap(world_map::at::Field_ScriptFlags2At())) & 0x1000) != 0;
-site	src/game/area/world_map_33.cpp	539	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	if (!third) third = (WordWorldMap(AtWorldMap(world_map::at::Field_ScriptFlagsAt())) & 0x4000) != 0;
-site	src/game/area/world_map_33.cpp	555	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	const unsigned char* const entry = AtWorldMap(::bof3::Img(kSpriteTable) + (index & 0xFF) * 4u);
-site	src/game/area/world_map_33.cpp	570	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	if (!(AtWorldMap(world_map::at::Draw_PassFlagsAt())[0] & 0x1B)) return;
-site	src/game/area/world_map_33.cpp	573	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	const unsigned char* text = AtWorldMap(::bof3::Img(kAreaText) + (LongWorldMap(AtWorldMap(::bof3::Img(kAreaTextOffset))) & 0xFFFF));
-site	src/game/area/world_map_33.cpp	573	widen_use	AtWorldMap	word	-	src/game/area/world_map_33.cpp	-	const unsigned char* text = AtWorldMap(::bof3::Img(kAreaText) + (LongWorldMap(AtWorldMap(::bof3::Img(kAreaTextOffset))) & 0xFFFF));
 site	src/game/area/world_map_33.cpp	701	widen_use	At	word	-	src/game/move_script_bytes.h	-	std::int32_t dx = S16WorldmapArea(At(::bof3::Img(worldmap_area::at::kLeaderCellX))) - S16WorldmapArea(rv::Bytes(o) + 0x36);
 site	src/game/area/world_map_33.cpp	704	widen_use	At	word	-	src/game/move_script_bytes.h	-	std::int32_t dz = S16WorldmapArea(At(::bof3::Img(worldmap_area::at::kLeaderCellZ))) - S16WorldmapArea(rv::Bytes(o) + 0x3A);
 site	src/game/area/world_map_33.cpp	758	widen_use	At	word	-	src/game/move_script_bytes.h	-	const U m = At(::bof3::Img(WorldMap33_DriftUV_addr) + 0x8 + static_cast<U>(e))[0];
 site	src/game/area/world_map_33.cpp	759	widen_use	At	word	-	src/game/move_script_bytes.h	-	const U ubase = At(::bof3::Img(WorldMap33_DriftUV_addr) + static_cast<U>(e))[0];
 site	src/game/area/world_map_33.cpp	760	widen_use	At	word	-	src/game/move_script_bytes.h	-	const U vbase = At(::bof3::Img(WorldMap33_DriftUV_addr) + 0x4 + static_cast<U>(e))[0];
-site	src/game/area/world_map_ours.cpp	45	uintptr	uintptr	word	-	std::uintptr_t	-	template <typename T> T Raw(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/area/world_map_ours.cpp	45	widen	cast_uptr	word	-	address	T	template <typename T> T Raw(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
-site	src/game/area/world_map_ours.cpp	79	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* AtWorldMap(world_map::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/area/world_map_ours.cpp	79	widen	cast_uptr	word	-	address	unsigned char*	unsigned char* AtWorldMap(world_map::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/area/world_map_ours.cpp	95	widen_use	AtWorldMap	word	-	src/game/area/world_map_ours.cpp	-	unsigned char* PacketNext() { return AtWorldMap(LongWorldMap(AtWorldMap(world_map::at::Gfx_PacketNextAt()))); }
-site	src/game/area/world_map_ours.cpp	95	widen_use	AtWorldMap	word	-	src/game/area/world_map_ours.cpp	-	unsigned char* PacketNext() { return AtWorldMap(LongWorldMap(AtWorldMap(world_map::at::Gfx_PacketNextAt()))); }
-site	src/game/area/world_map_ours.cpp	230	widen_use	AtWorldMap	word	-	src/game/area/world_map_ours.cpp	-	return AtWorldMap(LongWorldMap(AtWorldMap(::bof3::Img(kStandInStrings) + s.string * 4)));
-site	src/game/area/world_map_ours.cpp	230	widen_use	AtWorldMap	word	-	src/game/area/world_map_ours.cpp	-	return AtWorldMap(LongWorldMap(AtWorldMap(::bof3::Img(kStandInStrings) + s.string * 4)));
-site	src/game/area/world_map_ours.cpp	288	widen_use	AtWorldMap	word	-	src/game/area/world_map_ours.cpp	-	const unsigned char* const uv = AtWorldMap(::bof3::Img(kSmallUV) + (colour >> 4) * 2);
-site	src/game/area/world_map_ours.cpp	300	widen_use	AtWorldMap	word	-	src/game/area/world_map_ours.cpp	-	const unsigned char* const entry = AtWorldMap(buttons + k * 4);
+site	src/game/area/world_map_ours.cpp	45	widen_use	CodeFn	code	-	src/common/code_word.h	-	template <typename T> T Raw(U address) { return CodeFn(T, address); }
+site	src/game/area/world_map_ours.cpp	79	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtWorldMap(world_map::U address) { return Wide(unsigned char*, address); }
 site	src/game/area/world_map_ours.cpp	401	low32	func_ours	code	-	entry	Low32	word, Low32(entry), WordWorldMap(entry));
-site	src/game/area/world_map_ours.cpp	410	widen_use	AtWorldMap	word	-	src/game/area/world_map_ours.cpp	-	const unsigned char* const uv = AtWorldMap(::bof3::Img(kSmallUV));
-site	src/game/area/world_map_ours.cpp	425	low32	object_ours	ours	never	&g_legend_on	Low32	bof3::PatchBytes(" ", Low32(&g_legend_on), &was, &is, 1);
-site	src/game/area/world_map_ours.cpp	432	low32	object_ours	ours	never	&world_map_dial::g_dial_semi	Low32	bof3::PatchBytes(" ", Low32(&world_map_dial::g_dial_semi),
-site	src/game/area/world_map_ours.cpp	497	widen_use	AtWorldMap	word	-	src/game/area/world_map_ours.cpp	-	const unsigned char* const entry = AtWorldMap(::bof3::Img(kButtonTable) + k * 4);
 site	src/game/area_harness.cpp	45	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(f)	Key	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
 site	src/game/area_harness.cpp	98	narrow_call	image_local	image	-	p	Key	const std::uint32_t a = Key(p);
 site	src/game/area_harness.cpp	115	slot_store	image	image	-	Sprite_Current = ObjectOrMember(v)	-	case 0: Sprite_Current = ObjectOrMember(v); break;
@@ -2532,21 +2354,17 @@ site	src/game/community/commu.cpp	527	slot_store	image	image	-	Gfx_PacketNext = 
 site	src/game/community/commu.cpp	608	widen_use	At	word	-	src/game/move_script_bytes.h	-	return At(::bof3::Img(CharacterRecords_addr) + kMemberStride * i);
 site	src/game/community/commu.cpp	636	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	const unsigned i = SH_AT(unsigned char (__cdecl*)(unsigned), rest_4e::at::kEntryNth.v)(static_cast<unsigned char>(Rest4c_Count)) & 0xFF;
 site	src/game/community/commu.cpp	641	widen_use	At	word	-	src/game/move_script_bytes.h	-	return At(::bof3::Img(kEntryNames.v) + 5 * i);
-site	src/game/community/commu.cpp	700	narrow	object_ours	ours	never	&rest_4e::g_faerie_name_end	-	bof3::PatchBytes(" ", static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&rest_4e::g_faerie_name_end)), &was, &is, 1);
-site	src/game/community/commu.cpp	700	uintptr	uintptr	address	-	std::uintptr_t	-	bof3::PatchBytes(" ", static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&rest_4e::g_faerie_name_end)), &was, &is, 1);
 site	src/game/community/commu_board.cpp	46	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char& B(U address) { return *At(address); }
 site	src/game/community/commu_board.cpp	48	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned W(U address) { return Word(At(address)); }
 site	src/game/community/commu_board.cpp	52	widen_use	At	word	-	src/game/move_script_bytes.h	-	void PutW(U address, unsigned v) { SetWord(At(address), v); }
 site	src/game/community/commu_board.cpp	54	widen_use	At	word	-	src/game/move_script_bytes.h	-	void PutL(U address, U v) { SetLong(At(address), static_cast<std::int32_t>(v)); }
 site	src/game/community/commu_board.cpp	56	widen_use	At	word	-	src/game/move_script_bytes.h	-	short S16(U address) { return static_cast<short>(Word(At(address))); }
-site	src/game/community/commu_board.cpp	79	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(L(table + 4 * static_cast<U>(index))))();
-site	src/game/community/commu_board.cpp	79	widen	cast_uptr	code	-	L(table + 4 * static_cast<U>(index))	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(L(table + 4 * static_cast<U>(index))))();
+site	src/game/community/commu_board.cpp	79	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, L(table + 4 * static_cast<U>(index)))();
 site	src/game/community/commu_board.cpp	119	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	SH_AT(void (__cdecl*)(int, int, unsigned), at::kR4EHand.v)(x, y, flash);
 site	src/game/community/commu_board.cpp	184	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char& BRest4c(U address) { return At(address)[0]; }
 site	src/game/community/commu_board.cpp	186	widen_use	At	word	-	src/game/move_script_bytes.h	-	void SetL(U address, U v) { SetLong(At(address), static_cast<std::int32_t>(v)); }
 site	src/game/community/commu_board.cpp	208	narrow_call	image_local	image	-	table	Key	who, (unsigned)::bof3::VaOf(byte_address), index, entries, (unsigned)::bof3::VaOf(Key(table)));
-site	src/game/community/commu_board.cpp	209	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
-site	src/game/community/commu_board.cpp	209	widen	cast_uptr	code	-	table[index]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
+site	src/game/community/commu_board.cpp	209	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, table[index])();
 site	src/game/community/commu_board.cpp	240	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	SH_AT(void (__cdecl*)(int, int, unsigned), at::kGuessPanel.v)(x, y, flag);
 site	src/game/community/commu_board.cpp	244	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	SH_AT(void (__cdecl*)(int, int, unsigned, unsigned), at::kGuessRow.v)(x, y, row, flag);
 site	src/game/community/commu_board.cpp	247	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	void Secret(int x, int y, unsigned show) { SH_AT(void (__cdecl*)(int, int, unsigned), at::kSecret.v)(x, y, show); }
@@ -2577,30 +2395,25 @@ site	src/game/community/commu_board.cpp	1577	widen_use	At	word	-	src/game/move_s
 site	src/game/community/commu_board.cpp	1770	widen_use	At	word	-	src/game/move_script_bytes.h	-	SetWord(At(::bof3::Img(at::kPicks.v) + 9), 0);
 site	src/game/community/commu_board.cpp	2055	widen_use	At	word	-	src/game/move_script_bytes.h	-	const U factor = Word(At(::bof3::Img(at::kPayouts.v) + 2 * t));
 site	src/game/community/commu_board.cpp	2174	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	SH_AT(void (__cdecl*)(unsigned char*), at::kSetPolyF3.v)(p);
-site	src/game/community/commu_board.cpp	2292	widen	cast_uptr	word	-	L(::bof3::Img(at::kChoiceLabels.v) + 4 * i)	const unsigned char*	const auto* const text = reinterpret_cast<const unsigned char*>(
-site	src/game/community/commu_board.cpp	2293	uintptr	uintptr	word	-	std::uintptr_t	-	static_cast<std::uintptr_t>(L(::bof3::Img(at::kChoiceLabels.v) + 4 * i)));
-site	src/game/community/commu_board.cpp	2361	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned char* const e = At(::bof3::Img(at::kPieces.v) + 4 * i);
-site	src/game/community/commu_board.cpp	2385	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(Buffer(), reinterpret_cast<const char*>(At(::bof3::Img(at::kFmtWide.v))), Party_Zenny);
-site	src/game/community/commu_board.cpp	2442	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(Buffer(), reinterpret_cast<const char*>(At(format)), amount);
-site	src/game/community/commu_board.cpp	2539	widen_use	At	word	-	src/game/move_script_bytes.h	-	std::memset(At(::bof3::Img(at::kRecords.v)), 1, 40);
-site	src/game/community/commu_board.cpp	2653	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* const rec = At(::bof3::Img(at::kRecords.v) + 5 * r);
-site	src/game/community/commu_board.cpp	2662	widen_use	At	word	-	src/game/move_script_bytes.h	-	char* const text_a = reinterpret_cast<char*>(At(::bof3::Img(bof3::addr::Text_Records)));
-site	src/game/community/commu_board.cpp	2663	widen_use	At	word	-	src/game/move_script_bytes.h	-	const auto* const format = reinterpret_cast<const char*>(At(::bof3::Img(bof3::addr::Area08_MessageFormat)));
-site	src/game/community/commu_board.cpp	2666	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(reinterpret_cast<char*>(At(::bof3::Img(at::kTextB.v))), format, static_cast<unsigned>(blows));
-site	src/game/community/commu_board.cpp	2686	widen_use	At	word	-	src/game/move_script_bytes.h	-	std::memcpy(At(::bof3::Img(at::kTextB.v)), name, 16);
-site	src/game/community/commu_board.cpp	2711	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* const rec = At(::bof3::Img(at::kRecords.v) + 5 * r);
-site	src/game/community/commu_board.cpp	2866	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(buf, reinterpret_cast<const char*>(At(::bof3::Img(at::kBoardBlankB.v))));
-site	src/game/community/commu_board.cpp	2868	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(buf, reinterpret_cast<const char*>(At(::bof3::Img(at::kBoardBlankA.v))));
-site	src/game/community/commu_board.cpp	2873	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(buf, reinterpret_cast<const char*>(At(::bof3::Img(at::kBoardFmt3.v))), a, b, c);
-site	src/game/community/commu_board.cpp	2876	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(buf, reinterpret_cast<const char*>(At(::bof3::Img(at::kNumberFmt.v))), d);
-site	src/game/community/commu_board.cpp	2879	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(buf, reinterpret_cast<const char*>(At(::bof3::Img(at::kNumberFmt.v))), e);
-site	src/game/community/commu_board.cpp	2883	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(buf, reinterpret_cast<const char*>(At(::bof3::Img(at::kBoardBlankB.v))));
-site	src/game/community/commu_board.cpp	2885	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(buf, reinterpret_cast<const char*>(At(::bof3::Img(at::kBoardBlankA.v))));
-site	src/game/community/commu_board.cpp	2976	narrow	object_ours	ours	never	&rest_4b::g_faerie_name_end	-	bof3::PatchBytes(" ", static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&rest_4b::g_faerie_name_end)), &was, &is, 1);
-site	src/game/community/commu_board.cpp	2976	uintptr	uintptr	address	-	std::uintptr_t	-	bof3::PatchBytes(" ", static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(&rest_4b::g_faerie_name_end)), &was, &is, 1);
-site	src/game/community/commu_board.cpp	2982	low32	object_ours	ours	never	&g_board_yes_no_layout	Low32	bof3::PatchBytes(" ", Low32(&g_board_yes_no_layout),
-site	src/game/community/commu_music.cpp	94	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<HandlerRest4e>(static_cast<std::uintptr_t>(L(table + 4 * index)))();
-site	src/game/community/commu_music.cpp	94	widen	cast_uptr	code	-	L(table + 4 * index)	HandlerRest4e [fn]	reinterpret_cast<HandlerRest4e>(static_cast<std::uintptr_t>(L(table + 4 * index)))();
+site	src/game/community/commu_board.cpp	2292	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* const text = Wide(const unsigned char*, L(::bof3::Img(at::kChoiceLabels.v) + 4 * i));
+site	src/game/community/commu_board.cpp	2360	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned char* const e = At(::bof3::Img(at::kPieces.v) + 4 * i);
+site	src/game/community/commu_board.cpp	2384	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(Buffer(), reinterpret_cast<const char*>(At(::bof3::Img(at::kFmtWide.v))), Party_Zenny);
+site	src/game/community/commu_board.cpp	2441	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(Buffer(), reinterpret_cast<const char*>(At(format)), amount);
+site	src/game/community/commu_board.cpp	2538	widen_use	At	word	-	src/game/move_script_bytes.h	-	std::memset(At(::bof3::Img(at::kRecords.v)), 1, 40);
+site	src/game/community/commu_board.cpp	2652	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* const rec = At(::bof3::Img(at::kRecords.v) + 5 * r);
+site	src/game/community/commu_board.cpp	2661	widen_use	At	word	-	src/game/move_script_bytes.h	-	char* const text_a = reinterpret_cast<char*>(At(::bof3::Img(bof3::addr::Text_Records)));
+site	src/game/community/commu_board.cpp	2662	widen_use	At	word	-	src/game/move_script_bytes.h	-	const auto* const format = reinterpret_cast<const char*>(At(::bof3::Img(bof3::addr::Area08_MessageFormat)));
+site	src/game/community/commu_board.cpp	2665	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(reinterpret_cast<char*>(At(::bof3::Img(at::kTextB.v))), format, static_cast<unsigned>(blows));
+site	src/game/community/commu_board.cpp	2685	widen_use	At	word	-	src/game/move_script_bytes.h	-	std::memcpy(At(::bof3::Img(at::kTextB.v)), name, 16);
+site	src/game/community/commu_board.cpp	2710	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* const rec = At(::bof3::Img(at::kRecords.v) + 5 * r);
+site	src/game/community/commu_board.cpp	2865	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(buf, reinterpret_cast<const char*>(At(::bof3::Img(at::kBoardBlankB.v))));
+site	src/game/community/commu_board.cpp	2867	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(buf, reinterpret_cast<const char*>(At(::bof3::Img(at::kBoardBlankA.v))));
+site	src/game/community/commu_board.cpp	2872	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(buf, reinterpret_cast<const char*>(At(::bof3::Img(at::kBoardFmt3.v))), a, b, c);
+site	src/game/community/commu_board.cpp	2875	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(buf, reinterpret_cast<const char*>(At(::bof3::Img(at::kNumberFmt.v))), d);
+site	src/game/community/commu_board.cpp	2878	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(buf, reinterpret_cast<const char*>(At(::bof3::Img(at::kNumberFmt.v))), e);
+site	src/game/community/commu_board.cpp	2882	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(buf, reinterpret_cast<const char*>(At(::bof3::Img(at::kBoardBlankB.v))));
+site	src/game/community/commu_board.cpp	2884	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Crt_sprintf)(buf, reinterpret_cast<const char*>(At(::bof3::Img(at::kBoardBlankA.v))));
+site	src/game/community/commu_music.cpp	94	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(HandlerRest4e, L(table + 4 * index))();
 site	src/game/community/commu_music.cpp	115	narrow_call	image	image	-	CommuMusic_Modes	Key	Run(" ", Key(CommuMusic_Modes), CommuMusic_Modes_count, Rest4b_BoardState,
 site	src/game/community/commu_music.cpp	122	narrow_call	image	image	-	CommuMusic_OpenSteps	Key	Run(" ", Key(CommuMusic_OpenSteps), CommuMusic_OpenSteps_count,
 site	src/game/community/commu_music.cpp	131	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned char* const record = At(::bof3::Img(CharacterRecords_addr) + kMemberStride * i);
@@ -2622,8 +2435,7 @@ site	src/game/community/commu_music.cpp	386	narrow_call	image	image	-	CommuItem_
 site	src/game/community/commu_name.cpp	34	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char& B(U address) { return *At(address); }
 site	src/game/community/commu_name.cpp	36	widen_use	At	word	-	src/game/move_script_bytes.h	-	int S8(U address) { return static_cast<signed char>(*At(address)); }
 site	src/game/community/commu_name.cpp	44	widen_use	At	word	-	src/game/move_script_bytes.h	-	const unsigned char* Text(U address) { return At(address); }
-site	src/game/community/commu_name.cpp	59	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(L(table + 4 * index)))();
-site	src/game/community/commu_name.cpp	59	widen	cast_uptr	code	-	L(table + 4 * index)	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(L(table + 4 * index)))();
+site	src/game/community/commu_name.cpp	59	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, L(table + 4 * index))();
 site	src/game/community/commu_name.cpp	63	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	SH_AT(void (__cdecl*)(int, int, unsigned, unsigned), at::kSlotPanel.v)(x, y, slot, flag);
 site	src/game/community/commu_name.cpp	66	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	void SlotHand(int x, int y, unsigned flag) { SH_AT(void (__cdecl*)(int, int, unsigned), at::kSlotHand.v)(x, y, flag); }
 site	src/game/community/commu_name.cpp	68	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	U RandomName() { return SH_AT(U (__cdecl*)(), at::kRandomName.v)(); }
@@ -2645,8 +2457,6 @@ site	src/game/community/commu_name.cpp	969	widen_use	At	word	-	src/game/move_scr
 site	src/game/community/commu_name.cpp	1204	widen_use	At	word	-	src/game/move_script_bytes.h	-	commu_name::GridEntryIn(commu_name::LiveEntryBytes(), At(::bof3::Img(CharacterRecords_addr) + at::kRecordStride * record),
 site	src/game/community/commu_name.cpp	1274	widen_use	At	word	-	src/game/move_script_bytes.h	-	At(::bof3::Img(Char_DefaultRecords_addr) + at::kRecordStride * record), commu_name::kMemberRoom);
 site	src/game/community/commu_name.cpp	1301	widen_use	At	word	-	src/game/move_script_bytes.h	-	B(::bof3::Img(at::kName.v) + i) = *At(name + i);
-site	src/game/community/commu_name.cpp	1378	low32	object_ours	ours	never	&rest_4d::g_entry_abandons	Low32	Low32(&rest_4d::g_entry_abandons), &was, &is, 1);
-site	src/game/community/commu_name.cpp	1387	low32	object_ours	ours	never	&commu_name::g_grid	Low32	if (bof3::PatchBytes(" ", Low32(&commu_name::g_grid), &was, &is, 1))
 site	src/game/community/commu_sim.cpp	45	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Rec(U i) { return At(::bof3::Img(Community_Records_addr) + 8u * i); }
 site	src/game/community/commu_sim.cpp	47	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* Bld(U b) { return At(::bof3::Img(Community_Buildings_addr) + 8u * b); }
 site	src/game/community/commu_sim.cpp	49	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char Trait(U i, U field) { return At(::bof3::Img(at::kRecordTraits.v) + at::kTraitStride * i + field)[0]; }
@@ -2706,8 +2516,7 @@ site	src/game/community/commu_tail.cpp	40	widen_use	At	word	-	src/game/move_scri
 site	src/game/community/commu_tail.cpp	42	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned W(U address) { return Word(At(address)); }
 site	src/game/community/commu_tail.cpp	46	widen_use	At	word	-	src/game/move_script_bytes.h	-	void PutW(U address, unsigned v) { SetWord(At(address), v); }
 site	src/game/community/commu_tail.cpp	48	widen_use	At	word	-	src/game/move_script_bytes.h	-	void PutL(U address, U v) { SetLong(At(address), static_cast<std::int32_t>(v)); }
-site	src/game/community/commu_tail.cpp	65	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(L(table + 4 * static_cast<U>(index))))();
-site	src/game/community/commu_tail.cpp	65	widen	cast_uptr	code	-	L(table + 4 * static_cast<U>(index))	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(L(table + 4 * static_cast<U>(index))))();
+site	src/game/community/commu_tail.cpp	65	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, L(table + 4 * static_cast<U>(index)))();
 site	src/game/community/commu_tail.cpp	156	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	SH_AT(void (__cdecl*)(), at::kR4ACountSlots.v)();
 site	src/game/community/commu_tail.cpp	157	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	SH_AT(void (__cdecl*)(), at::kR4ASettle.v)();
 site	src/game/community/commu_tail.cpp	165	widen_use	At	word	-	src/game/move_script_bytes.h	-	unsigned char* const o = At(object);
@@ -7310,12 +7119,10 @@ site	src/game/menu/yes_no_layout.cpp	377	low32	func_ours	code	-	&MasterAsk_Hand	
 site	src/game/minigame/shisu.cpp	108	widen_use	At	word	-	src/game/move_script_bytes.h	-	U W(U address) { return Word(At(address)); }
 site	src/game/minigame/shisu.cpp	110	widen_use	At	word	-	src/game/move_script_bytes.h	-	void SetW(U address, U v) { SetWord(At(address), v); }
 site	src/game/minigame/shisu.cpp	114	widen_use	At	word	-	src/game/move_script_bytes.h	-	void SetL(U address, U v) { SetLong(At(address), static_cast<std::int32_t>(v)); }
-site	src/game/minigame/shisu.cpp	123	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/game/minigame/shisu.cpp	123	widen	cast_uptr	word	-	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/game/minigame/shisu.cpp	123	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(T, w);
 site	src/game/minigame/shisu.cpp	133	low32	image_local	image	-	v	Low32	const std::uint32_t w = Low32(v);
 site	src/game/minigame/shisu.cpp	147	narrow_call	image_local	image	-	table	Key	who, byte, index, entries, (unsigned)Key(table));
-site	src/game/minigame/shisu.cpp	148	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
-site	src/game/minigame/shisu.cpp	148	widen	cast_uptr	code	-	table[index]	Handler [fn]	reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
+site	src/game/minigame/shisu.cpp	148	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, table[index])();
 site	src/game/minigame/shisu.cpp	763	widen_use	At	word	-	src/game/move_script_bytes.h	-	SH_CALL(Shisu_DrawModel)(At(::bof3::Img(kModelB.v)));
 site	src/game/minigame/shisu.cpp	789	slot_store	image	image	-	Sprite_Current = record	-	Sprite_Current = record;
 site	src/game/minigame/shisu.cpp	827	widen_use	At	word	-	src/game/move_script_bytes.h	-	PutRest2b<float>(p, 8 + 0x10 * k, Get<float>(p, 8 + 0x10 * k) + Get<float>(At(kOffsetX), 0));
@@ -9677,15 +9484,15 @@ site	src/render/render_shim.cpp	561	low32	unread	unread	move	object	Low32	const 
 site	src/render/render_shim.cpp	689	low32	unread	unread	move	s->pixels	Low32	if (with_surface) PutLong(d + kDescSurface, Low32(s->pixels));
 site	src/render/render_shim.cpp	757	low32	unread	unread	move	self	Low32	*handle = Low32(self);
 site	src/render/render_shim.cpp	1005	low32	unread	unread	never	texture	Low32	if (logged++ < 8) bof3::Log(" ", Low32(texture));
-#count widen	798
-#count widen_files	274
+#count widen	703
+#count widen_files	199
 #count widen_spelling_cast_place	26
-#count widen_spelling_cast_uptr	766
+#count widen_spelling_cast_uptr	671
 #count widen_spelling_door	6
-#count widen_side_code	278
+#count widen_side_code	227
 #count widen_side_image	94
 #count widen_side_not_address	2
-#count widen_side_word	424
+#count widen_side_word	380
 #count widen_alt	26
 #count widen_alt_files	16
 #count widen_alt_spelling_int_literal	3
@@ -9694,20 +9501,20 @@ site	src/render/render_shim.cpp	1005	low32	unread	unread	never	texture	Low32	if 
 #count widen_alt_side_native	18
 #count widen_alt_side_not_address	6
 #count widen_alt_side_word	2
-#count widen_use	5114
-#count widen_use_files	571
-#count widen_use_side_code	1308
-#count widen_use_side_word	3806
-#count narrow	9
-#count narrow_files	9
+#count widen_use	5121
+#count widen_use_files	587
+#count widen_use_side_code	1362
+#count widen_use_side_word	3759
+#count narrow	7
+#count narrow_files	7
 #count narrow_side_code	1
 #count narrow_side_heap	1
-#count narrow_side_ours	3
+#count narrow_side_ours	1
 #count narrow_side_system	2
 #count narrow_side_unread	2
 #count narrow_verdict_door	1
 #count narrow_verdict_heap	1
-#count narrow_verdict_never	6
+#count narrow_verdict_never	4
 #count narrow_call	1538
 #count narrow_call_files	332
 #count narrow_call_side_code	40
@@ -9720,12 +9527,12 @@ site	src/render/render_shim.cpp	1005	low32	unread	unread	never	texture	Low32	if 
 #count narrow_call_verdict_image	6
 #count narrow_call_verdict_move	61
 #count narrow_call_verdict_never	62
-#count low32	350
-#count low32_files	183
+#count low32	344
+#count low32_files	180
 #count low32_side_code	36
 #count low32_side_heap	1
 #count low32_side_image	192
-#count low32_side_ours	93
+#count low32_side_ours	87
 #count low32_side_system	5
 #count low32_side_unread	23
 #count low32_verdict_code	2
@@ -9733,7 +9540,7 @@ site	src/render/render_shim.cpp	1005	low32	unread	unread	never	texture	Low32	if 
 #count low32_verdict_heap	1
 #count low32_verdict_image	1
 #count low32_verdict_move	45
-#count low32_verdict_never	101
+#count low32_verdict_never	95
 #count low32_verdict_open	1
 #count slot_store	767
 #count slot_store_files	205
@@ -9762,12 +9569,12 @@ site	src/render/render_shim.cpp	1005	low32	unread	unread	never	texture	Low32	if 
 #count two_step_verdict_move	1
 #count two_step_verdict_never	18
 #count two_step_verdict_open	4
-#count uintptr	1051
-#count uintptr_files	308
-#count uintptr_side_address	161
+#count uintptr	954
+#count uintptr_files	232
+#count uintptr_side_address	159
 #count uintptr_side_integer	84
 #count uintptr_side_param	69
-#count uintptr_side_word	737
-#count widen_use_helpers	78
-#count needs_verdict	338
+#count uintptr_side_word	642
+#count widen_use_helpers	74
+#count needs_verdict	330
 #count needs_verdict_unread	0

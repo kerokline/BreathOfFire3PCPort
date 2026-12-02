@@ -248,6 +248,37 @@ with no literal (it now skips an overload of the API itself).
 - **Not run:** i686 `codegen_same.py` (the desktop's D-gate for wave 1), CI's
   `fnptr_census.py --check` (this PR's run), a game run.
 
+#### WB2 and WD3, as run (2026-12-02, the laptop, two agents in parallel)
+
+- **WB2** (`9db71740`): `Slot32<T>`'s 32-bit body is untouched. On the narrow
+  64-bit build `Native()` is `CodeFn(T*, v)` for a function type and
+  `Wide(T*, v)` otherwise (the same zero-extension); in the based build a
+  `Slot32` over a function type is refused (`static_assert`), and
+  `CodeSlot<Fn>` is `CodeSlot32<remove_pointer_t<Fn>>` on every build (an
+  alias of `Slot32` on the 32-bit and narrow builds, the lookup's cell
+  based). `gen_symbols.py` spells the 26 code-table members
+  `::bof3::CodeSlot32<void>` from an explicit list, checked both ways (a
+  listed name must be a `void *` row; an unlisted row with a code-table name
+  fails the run). One file outside its two: `sudden_death_child.cpp`'s
+  `CellCall` / `MoteRun` take `const CodeSlot32<void>*`. The full narrow build
+  0 errors, the self-test exit 0; the based build the same 14 errors as
+  before. **Left:** the two function stores into a slot (`kind2_object.cpp:291`,
+  `object_kinds.cpp:512`, WD6) want `cell.v = OwnCode(f)` in the based build
+  and today's `cell = f` elsewhere (`v` is `T*` on 32-bit); `AimTable` points a
+  cloned `jmp [eax*4 + table]` at our `kTable`, outside the window (WB3a, WD6;
+  hosted only today).
+- **WD3** (`0fc018b5`): 41 `Wide`, 53 `CodeFn`, the 8 `PatchBytes` sites on the
+  native overload (two bare casts among them, `commu.cpp:700`,
+  `commu_board.cpp:2976`); 75 files; no row left, no name clash. The 160
+  objects compile narrow and based, 0 errors. **Two rows misclassed**
+  (`area_29.cpp:43`, `world_map_ours.cpp:45`): as WD2's `ebonfire_ring.cpp:176`,
+  a template helper `Fn<T>` / `Raw<T>` over a `T` the census calls `word`,
+  every caller passing a function type and a `Code(...)` word, so `CodeFn`.
+  **Later units: expect this pattern in per-file template helpers.**
+- **The coordinator**, after both merged: `--check` ok; `--check-based` ok, 703
+  widenings, 330 crossings read, 0 unread, **227 bare code-side left**; the
+  ledger, data, relocation, OS and importer checks pass.
+
 ### Waves 1 to 3: the widenings and the switches, by directory (ten units and WB2)
 
 Each WD unit rewrites, in its own files only: the `side = image` and
