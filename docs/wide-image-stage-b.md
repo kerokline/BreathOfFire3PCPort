@@ -335,6 +335,40 @@ no crossing; the based compile of the merged tip is the same 12 objects and
   `side` for a template helper should come from its callers (a W0-t-sized
   change, before or with wave 3).
 
+#### W3-t, the census's template-helper rule (2026-12-02, the laptop)
+
+`tools/width_census.py` now reads a widening whose target is a template
+parameter of the function it is in from that helper's callers: the explicit
+template argument at each use of its name in the file (a header's: in the live
+files that include it; a use qualified by a namespace the helper is not in is
+another function). A function-pointer type (spelled, or an alias the census
+knows) votes `fn`, any other pointer `data`, a scalar does not vote (it never
+reaches the cast: the `if constexpr (std::is_pointer_v<T>)` helpers). The row's
+`type` gains ` [tmpl:fn|data|mixed|scalar|uncalled]`, and ` [fn]` (side `code`)
+when every vote is `fn`, or when an uncalled helper is named `Fn`, `Raw` or
+`*Fn` (the choice WD4 and WD5 made for three). `mixed` is side
+`template_mixed` in the based view, for the unit to decide; `scalar`,
+`uncalled` (another name) and `data` keep `word`. A use of a one-line
+template helper (`widen_use`) takes its own argument's side. No row key
+changes, so `--check` and `--check-based` pass on the tree as it is.
+
+- **On the pre-rewrite base `9d290115`:** the 20 `T` / `To` template helpers
+  waves 1 and 2 rewrote to `CodeFn` come out `code` (17 by their callers, 3
+  uncalled by the name rule: `battle_phases.cpp:36`, `battle_windows.cpp:43`,
+  `battle_draw.cpp:47`); the 3 `F` helpers (`battle_action.cpp:373, 450`,
+  `dragon_cmd.cpp:671`) were `code` already. `shisu.cpp:123` stays `word`
+  (`[tmpl:data]`).
+- **Wave 3's directories, today's tree:** 13 rows `word` -> `code`
+  (`core`: `save_menu.cpp:53` uncalled `Fn`, `title.cpp:275`,
+  `transition.cpp:435`; `field`: `area_map.cpp:1073`, `field_2.cpp:171`,
+  `field_4.cpp:244, 310`, `field_menu.cpp:72`, `member.cpp:136, 184`; `menu`:
+  `item_trade.cpp:250`, `menu_windows.cpp:54` uncalled `Fn`; `text`:
+  `msg_box.cpp:167`), 2 `word` -> `template_mixed` (`item_trade.cpp:219`'s
+  `Fn` and `menu_list.cpp:520`'s `As`: each called with `Handler` and with
+  `const unsigned char*` - the unit splits the helper or rewrites at the
+  callers). `scenario`, the harnesses and `src/hook` have none. Bare
+  code-side widenings left: 182 (169 + 13); `widen_live_fnptr` 148 -> 161.
+
 #### The desktop's D-gate, waves 0 to 2 (2026-12-02; PR #312's comment of that day)
 
 Run on the Windows desktop at the tip `16a8f133` against `9d290115` (the
