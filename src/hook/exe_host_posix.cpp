@@ -17,11 +17,22 @@
 // the engine there, as Windows runs Engine_Main on the stack its header
 // placed.
 //
+// The based build (BOF3X_BASED; docs/based-image-design.md 2.2 to 2.5): the
+// same entry reserves first the window - 4 GB on a 4 GB boundary, no access,
+// where every word of the game is a place as window + word - and opens the
+// image, the stack and nothing else inside it at their words
+// (hook/window_layout.h, the table of ranges); then the low fence, the native
+// [64 KB, 4 GB) reserved no access, so that a word read as an address
+// faults. The image's header page stays closed (bind.cpp's Mode() reads no
+// memory there), and the main thread runs on the window's stack.
+//
 // The Windows builds do not compile this file's body; the Linux build adds
 // it (tools/linux_probe/linux_tree.py, LINUX_ONLY).
 #ifndef _WIN32
 
 #include <SDL3/SDL.h>
+#include <sys/mman.h>
+#include <unistd.h>
 
 #include <cerrno>
 #include <cstdio>
@@ -57,6 +68,7 @@
 #include "hook/statehash.h"
 #include "hook/stp_census.h"
 #include "hook/wav_dump.h"
+#include "hook/window_layout.h"
 #include "hook/write_watch.h"
 #include "os/os.h"
 #include "version.gen.h"
@@ -69,7 +81,16 @@ namespace bof3 {
 
 namespace image {
 std::uintptr_t g_ownBase = 0;   // image_base.h: the ELF's own base, step 5
+#if defined(BOF3X_BASED)
+std::uintptr_t g_window = 0;    // image_base.h: the window, step 1 (the .preinit_array entry)
+std::uintptr_t g_imageAt = 0;   // image_base.h: g_window + ImageBase() - 0x400000, for the asm
+#endif
 }  // namespace image
+
+#if defined(BOF3X_BASED)
+static_assert(window::kRoomLo == window_layout::kRoom.lo && window::kRoomHi == window_layout::kRoom.hi,
+              "the room of ours is the layout table's (image_base.h, hook/window_layout.h)");
+#endif
 
 namespace {
 
@@ -93,6 +114,17 @@ constexpr std::uint32_t kSpan = kOwnVa - kImageBase;
 // The main thread's stack at its Windows place (docs/x64-build-design.md 7.1,
 // the 1 MB reservation 0x60000..0x160000), with one guard page under it.
 constexpr std::uint32_t kStackLo = 0x60000, kStackHi = 0x160000, kGuard = 0x1000;
+#if defined(BOF3X_BASED)
+// In the window the guard is 16 KB, a whole page on 16 KB systems, closed with
+// the window (docs/based-image-design.md 2.2, 2.5).
+constexpr std::uint32_t kGuardLo = window_layout::kStackGuard.lo;
+static_assert(kStackLo == window_layout::kStack.lo && kStackHi == window_layout::kStack.hi &&
+                  window_layout::kStackGuard.hi == kStackLo,
+              "the stack and its guard are the layout table's (hook/window_layout.h)");
+static_assert(kSpan == window_layout::kPool.hi - window_layout::kHeader.lo, "the image's span is the layout table's");
+#else
+constexpr std::uint32_t kGuardLo = kStackLo - kGuard;
+#endif
 
 // What the .preinit_array entry did, for steps 8 to 10 to report: the log is
 // not open that early, and nothing there may Fatal with a message the player
@@ -105,10 +137,38 @@ struct Reserved {
     int commit_errno = -1;         // rows 1c and 1d
     int fence_errno = -1;          // row 2 (a moved base only)
     int stack_errno = -1;          // row 3
+#if defined(BOF3X_BASED)
+    int window_errno = -1;         // row 0: the window (an errno of the last hint refused)
+    std::uint64_t window_hint = 0; // the hint the window was reserved at
+    std::uint64_t fence_bytes = 0; // row 4: the low fence, bytes reserved no access
+    std::uint64_t fence_held = 0;  //   bytes of [64 KB, 4 GB) something held before the entry ran
+    int fence_error = 0;           //   a refusal other than "held" (the fence stopped there)
+#endif
 };
 Reserved g_reserved;
 
-void* AtU(std::uintptr_t a) { return reinterpret_cast<void*>(a); }
+// A word as the native address a message names (RefuseRange): the word on
+// the narrow build, window + word on the based one.
+std::uintptr_t Native(std::uint64_t word) {
+#if defined(BOF3X_BASED)
+    return image::g_window + word;
+#else
+    return static_cast<std::uintptr_t>(word);
+#endif
+}
+
+// The end of a run the memory walks reached (MemQuery's base + size, a native
+// address) as a word, the last word for a run at or past the window's end:
+// on the narrow build the address itself, on the based one its distance from
+// the window (below the window wraps high, so it ends the walk too).
+std::uint32_t WordEnd(std::uintptr_t native) {
+#if defined(BOF3X_BASED)
+    const std::uintptr_t d = native - image::g_window;
+#else
+    const std::uintptr_t d = native;
+#endif
+    return d > 0xFFFFFFFFu ? 0xFFFFFFFFu : static_cast<std::uint32_t>(d);
+}
 
 // The image's base: BOF3X_IMAGEBASE when it names a base the 16 MB window
 // holds at a 64 KB boundary, else 0x400000 - and a BOF3X_IMAGEBASE that is
@@ -135,12 +195,106 @@ std::uint32_t BaseAsked(char** envp, bool* asked) {
 // before any namespace-scope table that places an address is built, and the
 // fixed ranges are made before anything else can map there. Only system
 // calls and the variable's store: no allocation, no C++ library object.
+#if defined(BOF3X_BASED)
+// Row 0, the window (docs/based-image-design.md 2.1): 8 GB with no access at a
+// hint, trimmed to the 4 GB inside it that starts on a 4 GB boundary, the
+// hints high first - 32 TB, 256 GB, 4 GB, none - as the window probe
+// (tools/platform_probe/window_probe.cpp, docs/platform-probes.md 6), which
+// landed at the first on every system it ran on. The base is never 0: a 4 GB
+// boundary above a mapping's start. 0 and `*error` the last errno when every
+// hint is refused.
+std::uintptr_t ReserveWindow(int* error, std::uint64_t* hint_taken) {
+    constexpr std::uint64_t k4G = window_layout::kWindowBytes;
+    const std::uint64_t hints[] = {0x200000000000ull, 0x4000000000ull, k4G, 0};
+    for (const std::uint64_t hint : hints) {
+        void* const p = mmap(reinterpret_cast<void*>(hint), 2 * k4G, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+        if (p == MAP_FAILED) {
+            *error = errno;
+            continue;
+        }
+        const std::uintptr_t lo = reinterpret_cast<std::uintptr_t>(p);
+        const std::uintptr_t base = (lo + k4G - 1) & ~(k4G - 1);
+        if (base > lo) munmap(p, base - lo);
+        if (lo + 2 * k4G > base + k4G) munmap(reinterpret_cast<void*>(base + k4G), lo + 2 * k4G - (base + k4G));
+        *error = 0;
+        *hint_taken = hint;
+        return base;
+    }
+    return 0;
+}
+
+// Row 4, the low fence (design 2.4): [lo, hi) reserved with no access around
+// whatever lies there already - the whole run when it is free, else its two
+// halves, down to a page; a page something holds is counted, not taken. A
+// refusal other than "held" stops the fence where it is (counted in `error`):
+// a kernel before 4.17 reads MAP_FIXED_NOREPLACE as a hint and maps elsewhere,
+// which is given back at once.
+void FenceLow(std::uintptr_t lo, std::uintptr_t hi, std::uintptr_t page, Reserved* r) {
+    if (hi <= lo || r->fence_error != 0) return;
+    void* const p = mmap(reinterpret_cast<void*>(lo), hi - lo, PROT_NONE,
+                         MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED_NOREPLACE, -1, 0);
+    if (p == reinterpret_cast<void*>(lo)) {
+        r->fence_bytes += hi - lo;
+        return;
+    }
+    if (p != MAP_FAILED) {
+        munmap(p, hi - lo);
+        r->fence_error = EOPNOTSUPP;
+        return;
+    }
+    if (errno != EEXIST) {
+        r->fence_error = errno;
+        return;
+    }
+    if (hi - lo <= page) {
+        r->fence_held += hi - lo;
+        return;
+    }
+    const std::uintptr_t mid = lo + (((hi - lo) / 2) & ~(page - 1));
+    FenceLow(lo, mid, page, r);
+    FenceLow(mid, hi, page, r);
+}
+
+// The based entry: the window first, then the image and the stack opened in
+// it at their words (hook/window_layout.h), then the low fence. Inside the
+// window nothing can collide - it was born no access and is ours whole - so
+// each range is opened by a protection change (os::MemCommit), and what is
+// not opened stays closed.
+void PreInit(int, char**, char** envp) {
+    Reserved& r = g_reserved;
+    r.base = BaseAsked(envp, &r.base_asked);
+    SetImageBase(r.base);
+    // Row 0: the window, and the two words the asm reads.
+    image::g_window = ReserveWindow(&r.window_errno, &r.window_hint);
+    if (image::g_window == 0) return;   // step 8 names it; until then the room of ours refuses with its own sentence
+    image::g_imageAt = image::g_window + r.base - kImageBase;
+    // Row 1: the image's span is the window's, closed already. Row 1a: the
+    // header page stays closed (design 2.5). Rows 1c, 1d: .game and .pool
+    // read-write, and the pool's stamp as make_exe.py writes it.
+    r.image_errno = 0;
+    r.header_errno = 0;
+    r.commit_errno = os::MemCommit(Place(kGameVa), kGameSize + kPoolSize, os::Prot::ReadWrite) ? 0 : (errno ? errno : EINVAL);
+    if (r.commit_errno == 0) std::memcpy(Place(kPoolVa), draw_pool_room::kStamp, sizeof draw_pool_room::kStamp);
+    // Row 2 goes: at a moved base the linked span is closed with the window.
+    r.fence_errno = 0;
+    // Row 3: the stack read-write, its 16 KB guard left closed. A moved image
+    // whose span would cover either is refused here, as the narrow build's
+    // stack reservation refuses it (EEXIST): inside the window the two would
+    // not collide on their own.
+    if (r.base < window_layout::kStack.hi && r.base + kSpan > window_layout::kStackGuard.lo)
+        r.stack_errno = EEXIST;
+    else
+        r.stack_errno = os::MemCommit(At(kStackLo), kStackHi - kStackLo, os::Prot::ReadWrite) ? 0 : (errno ? errno : EINVAL);
+    // Row 4: the low fence, outside the window.
+    FenceLow(window_layout::kFenceLo, window_layout::kFenceHi, static_cast<std::uintptr_t>(getpagesize()), &r);
+}
+#else
 void PreInit(int, char**, char** envp) {
     Reserved& r = g_reserved;
     r.base = BaseAsked(envp, &r.base_asked);
     SetImageBase(r.base);
     // Row 1: the span reserved, no access; .game and .pool committed in it.
-    if (os::MemReserve(AtU(r.base), kSpan)) {
+    if (os::MemReserve(At(r.base), kSpan)) {
         r.image_errno = 0;
         // Row 1a: the header page read-only, holding what is read of
         // bof3x.exe's PE header: bind.cpp's Mode, at the first Code() of an
@@ -148,8 +302,8 @@ void PreInit(int, char**, char** envp) {
         // header's TimeDateStamp (e_lfanew at +0x3C, the stamp at e_lfanew +
         // 8), as Windows' loader maps it. The DOS and PE signatures and the
         // machine as make_exe.py writes them; nothing else of the header.
-        if (os::MemCommit(AtU(r.base), 0x1000, os::Prot::ReadWrite)) {
-            auto* h = static_cast<std::uint8_t*>(AtU(r.base));
+        if (os::MemCommit(At(r.base), 0x1000, os::Prot::ReadWrite)) {
+            auto* h = static_cast<std::uint8_t*>(At(r.base));
             const std::uint32_t lfanew = 0x40, pe = 0x00004550, stamp = kTimestamp;
             const std::uint16_t mz = 0x5A4D, machine = 0x8664;
             std::memcpy(h, &mz, 2);
@@ -169,13 +323,14 @@ void PreInit(int, char**, char** envp) {
         r.image_errno = errno ? errno : EEXIST;
     }
     // Row 2: at a moved base, the linked span fenced.
-    if (r.base != kImageBase) r.fence_errno = os::MemReserve(AtU(kImageBase), kSpan) ? 0 : (errno ? errno : EEXIST);
+    if (r.base != kImageBase) r.fence_errno = os::MemReserve(At(kImageBase), kSpan) ? 0 : (errno ? errno : EEXIST);
     // Row 3: the main thread's stack and its guard.
-    if (os::MemAlloc(AtU(kStackLo - kGuard), kStackHi - kStackLo + kGuard, os::Prot::ReadWrite))
-        r.stack_errno = os::MemProtect(AtU(kStackLo - kGuard), kGuard, os::Prot::None) ? 0 : errno;
+    if (os::MemAlloc(At(kStackLo - kGuard), kStackHi - kStackLo + kGuard, os::Prot::ReadWrite))
+        r.stack_errno = os::MemProtect(At(kStackLo - kGuard), kGuard, os::Prot::None) ? 0 : errno;
     else
         r.stack_errno = errno ? errno : EEXIST;
 }
+#endif
 
 __attribute__((section(".preinit_array"), used)) void (*g_preinit)(int, char**, char**) = &PreInit;
 
@@ -209,30 +364,92 @@ void RefuseHostedSwitches() {
 
 // --- 8. The fence: the reservations reported --------------------------------
 
-// The largest free run below 16 MB (exe_host.cpp LogLowFreeRun's measure).
+// The largest free run below 16 MB (exe_host.cpp LogLowFreeRun's measure),
+// in words. The based build's window holds no free run - every word is ours,
+// closed or opened - so there the measure is the largest closed run below word
+// 16 MB outside the image's span: the room a moved image could take.
 void LogLowFreeRun() {
     std::uint32_t best = 0, best_at = 0;
+    const auto consider = [&](std::uint32_t lo, std::uint32_t hi) {
+        if (hi > lo && hi - lo > best) best = hi - lo, best_at = lo;
+    };
     for (std::uint32_t a = 0x10000; a < 0x1000000;) {
         os::MemInfo m;
         if (!os::MemQuery(At(a), &m)) break;
-        std::uintptr_t r_hi = m.base + m.size;
+        std::uint32_t r_hi = WordEnd(m.base + m.size);
         if (r_hi > 0x1000000 || r_hi <= a) r_hi = 0x1000000;
-        if (m.state == os::MemState::Free && r_hi - a > best) best = static_cast<std::uint32_t>(r_hi - a), best_at = a;
-        a = static_cast<std::uint32_t>(r_hi);
+#if defined(BOF3X_BASED)
+        if (m.state == os::MemState::Reserved) {
+            const std::uint32_t img_lo = ImageBase(), img_hi = ImageBase() + kSpan;
+            consider(a, r_hi < img_lo ? r_hi : img_lo);
+            consider(a > img_hi ? a : img_hi, r_hi);
+        }
+#else
+        if (m.state == os::MemState::Free) consider(a, r_hi);
+#endif
+        a = r_hi;
     }
+#if defined(BOF3X_BASED)
+    Log("window: the largest closed run below word 16 MB outside the image's span is 0x%X bytes at word 0x%08X (the "
+        "image takes 0x%X)",
+        (unsigned)best, (unsigned)best_at, (unsigned)(kPoolVa + kPoolSize - kImageBase));
+#else
     Log("fence: the largest free run below 16 MB at main is 0x%X bytes at 0x%08X (the image takes 0x%X)", (unsigned)best,
         (unsigned)best_at, (unsigned)(kPoolVa + kPoolSize - kImageBase));
+#endif
 }
+
+#if defined(BOF3X_BASED)
+// Row 0 refused: nothing of the game can be placed (main and step 8 call it).
+void RefuseWindow() {
+    const Reserved& r = g_reserved;
+    if (image::g_window != 0) return;
+    Fatal("start-up: the window, 4 GB on a 4 GB boundary, could not be reserved: 8 GB with no access was refused at "
+          "each hint 32 TB, 256 GB, 4 GB and none (errno %d, %s; docs/based-image-design.md 2.1)",
+          r.window_errno, std::strerror(r.window_errno));
+}
+#endif
 
 void Fence() {
     const Reserved& r = g_reserved;
-    if (r.image_errno != 0) RefuseRange("the image's span (row 1)", ImageBase(), ImageBase() + kSpan, r.image_errno);
-    if (r.header_errno != 0) RefuseRange("the image's header page (row 1a)", ImageBase(), ImageBase() + 0x1000, r.header_errno);
+#if defined(BOF3X_BASED)
+    RefuseWindow();
+#endif
+    if (r.image_errno != 0) RefuseRange("the image's span (row 1)", Native(ImageBase()), Native(ImageBase() + kSpan), r.image_errno);
+    if (r.header_errno != 0)
+        RefuseRange("the image's header page (row 1a)", Native(ImageBase()), Native(ImageBase() + 0x1000), r.header_errno);
     if (r.commit_errno != 0)
-        RefuseRange("the image's .game and .pool (rows 1c, 1d)", Img(kGameVa), Img(kPoolVa + kPoolSize), r.commit_errno);
+        RefuseRange("the image's .game and .pool (rows 1c, 1d)", Native(Img(kGameVa)), Native(Img(kPoolVa + kPoolSize)),
+                    r.commit_errno);
     if (r.stack_errno != 0)
-        RefuseRange("the main thread's stack at its Windows place (row 3)", kStackLo - kGuard, kStackHi, r.stack_errno);
+        RefuseRange("the main thread's stack at its Windows place (row 3)", Native(kGuardLo), Native(kStackHi), r.stack_errno);
     LogLowFreeRun();
+#if defined(BOF3X_BASED)
+    Log("window: 4 GB at 0x%llX..0x%llX (the hint 0x%llX), on a 4 GB boundary, reserved no access by the start-up "
+        "before any initialiser; opened in it: .game and .pool at words 0x%08X..0x%08X, the main thread's stack "
+        "0x%08X..0x%08X; closed: the header page and .stub 0x%08X..0x%08X, the stack's 16 KB guard, every other word "
+        "(the room of ours, the code tokens and the arena open as they are taken: docs/based-image-design.md 2.2, "
+        "hook/window_layout.h)",
+        static_cast<unsigned long long>(image::g_window), static_cast<unsigned long long>(Native(window_layout::kWindowBytes)),
+        static_cast<unsigned long long>(r.window_hint), (unsigned)Img(kGameVa), (unsigned)Img(kPoolVa + kPoolSize),
+        (unsigned)kStackLo, (unsigned)kStackHi, (unsigned)ImageBase(), (unsigned)Img(kStubVa + kStubSize));
+    if (r.fence_error != 0)
+        Log("fence: the low fence [0x%llX, 4 GB) was NOT completed: %llu bytes reserved no access before the system "
+            "refused (errno %d, %s); a word read as a native address there may not fault (docs/based-image-design.md "
+            "2.4)",
+            static_cast<unsigned long long>(window_layout::kFenceLo), static_cast<unsigned long long>(r.fence_bytes),
+            r.fence_error, std::strerror(r.fence_error));
+    else
+        Log("fence: the low fence [0x%llX, 4 GB) reserved no access before any initialiser: 0x%llX bytes; 0x%llX bytes "
+            "held already by what the loader mapped there, left as they were (docs/based-image-design.md 2.4)",
+            static_cast<unsigned long long>(window_layout::kFenceLo), static_cast<unsigned long long>(r.fence_bytes),
+            static_cast<unsigned long long>(r.fence_held));
+    if (ImageBase() != kImageBase)
+        Log("window: the image at word 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X is closed with the "
+            "window",
+            (unsigned)ImageBase(), (unsigned)kImageBase, (unsigned)kImageBase, (unsigned)(kImageBase + kSpan));
+    return;
+#endif
     Log("fence: the image's span 0x%08X..0x%08X reserved by the start-up before any initialiser, .game and .pool "
         "read-write in it; the main thread's stack 0x%08X..0x%08X, its guard page under it (docs/linux-round.md, "
         "\"B1 as run\")",
@@ -241,7 +458,7 @@ void Fence() {
         Log("fence: the image at its linked base 0x%08X; nothing to fence", (unsigned)kImageBase);
         return;
     }
-    if (r.fence_errno != 0) RefuseRange("the linked span's fence (row 2)", kImageBase, kImageBase + kSpan, r.fence_errno);
+    if (r.fence_errno != 0) RefuseRange("the linked span's fence (row 2)", Native(kImageBase), Native(kImageBase + kSpan), r.fence_errno);
     Log("fence: the image at 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X reserved no-access whole, "
         "before any initialiser",
         (unsigned)ImageBase(), (unsigned)kImageBase, (unsigned)kImageBase, (unsigned)(kImageBase + kSpan));
@@ -262,13 +479,16 @@ void CheckSection(const char* name, std::uint32_t va, std::uint32_t size, bool w
             Fatal("layout: %s at 0x%08X (VA 0x%08X) is not the start-up's %s mapping (state %u, r%u w%u x%u, private %u)",
                   name, (unsigned)a, (unsigned)(a - Img(va) + va), writable ? "read-write" : "no-access",
                   (unsigned)m.state, m.readable, m.writable, m.executable, m.is_private);
-        const std::uintptr_t next = m.base + m.size;
+        const std::uint32_t next = WordEnd(m.base + m.size);
         if (next <= a) Fatal("layout: MemQuery(0x%08X) answered an empty run", (unsigned)a);
-        a = next > 0xFFFFFFFFu ? 0xFFFFFFFFu : static_cast<std::uint32_t>(next);
+        a = next;
     }
 }
 
 void CheckLayout() {
+#if defined(BOF3X_BASED)
+    CheckSection("the header page", kImageBase, kStubVa - kImageBase, false);   // closed (design 2.5)
+#endif
     CheckSection(".stub", kStubVa, kStubSize, false);
     CheckSection(".game", kGameVa, kGameSize, true);
     CheckSection(".pool", kPoolVa, kPoolSize, true);
@@ -290,7 +510,7 @@ void TrapStub() {
         os::MemInfo m;
         if (!os::MemQuery(At(a), &m)) Fatal("stub: MemQuery(0x%08X) failed, errno %u", (unsigned)a, os::LastError());
         if (m.readable || m.writable || m.executable) Fatal("stub: 0x%08X is still accessible after the change", (unsigned)a);
-        a = static_cast<std::uint32_t>(m.base + m.size);
+        a = WordEnd(m.base + m.size);
     }
     Log("stub: .stub 0x%08X..0x%08X (VA 0x%08X..0x%08X) is no-access: the trap for a code value that is not bound",
         (unsigned)Img(kStubVa), (unsigned)Img(kStubVa + kStubSize), (unsigned)kStubVa, (unsigned)(kStubVa + kStubSize));
@@ -605,8 +825,16 @@ void BindSlots() {
         const Slot& s = kSlots[i];
         std::uint32_t now = 0;
         std::memcpy(&now, Place(s.at), 4);
+#if defined(BOF3X_BASED)
+        // The slot's word is the own page's token, with no memory behind it:
+        // the native function is what the lookup answers for it (docs/based-
+        // image-code-words.md 2.2, 2.3; row 7 of section 3: the same words as
+        // the narrow build's thunks).
+        const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
+#else
         std::uint64_t target = 0;
         std::memcpy(&target, static_cast<const std::uint8_t*>(At(now)) + 6, sizeof target);
+#endif
         if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(s.ours))
             Fatal("slots: 0x%08X does not read back as the thunk 0x%08X of our %s!%s", (unsigned)s.at, (unsigned)thunk[i], s.dll,
                   s.name);
@@ -718,7 +946,15 @@ void EngineMain(void* p) {
     // 1 (the hinstance): Capcom's WinMain received the image's base, which
     // the game keeps in a 32-bit word (Game_HInstance); the image is ours to
     // place here, so its base stands in for GetModuleHandle(nullptr).
+#if defined(BOF3X_BASED)
+    // In the window the image's base is window + word, which no 32-bit word
+    // holds; the game keeps the hinstance as a value (Game_HInstance's
+    // SetValue, docs/based-image-design.md 5.4), so it is handed the word
+    // itself, the value the narrow build hands it.
+    void* const hinstance = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(ImageBase())));
+#else
     void* const hinstance = At(ImageBase());
+#endif
     const int show = kShowDefault;
     // 6. The thread, and the narrow encoding in place of the code page line.
     const os::StackRange stack = os::CurrentStack();
@@ -815,11 +1051,15 @@ int main(int argc, char** argv) {
     // .preinit_array entry set.
     Log("start-up: ImageBase() 0x%X was set by the .preinit_array entry, before every initialiser (BOF3X_IMAGEBASE %s)",
         (unsigned)ImageBase(), g_reserved.base_asked ? "set" : "unset");
+#if defined(BOF3X_BASED)
+    RefuseWindow();   // row 0: nothing of the game has a place without it
+#endif
     SetHost(HostFound{HostKind::Exe, g_reserved.base, kTimestamp, kSpan});
     // Rows 1 and 3 must be there before the switch onto the stack (row 3) and
     // before step 8 reads them: a refusal here names the range.
     if (g_reserved.stack_errno != 0)
-        RefuseRange("the main thread's stack at its Windows place (row 3)", kStackLo - kGuard, kStackHi, g_reserved.stack_errno);
+        RefuseRange("the main thread's stack at its Windows place (row 3)", Native(kGuardLo), Native(kStackHi),
+                    g_reserved.stack_errno);
 
     Run run{module, CommandLine(argc, argv), 0};
     if (!os::RunOnPlacedStack(At(kStackLo), At(kStackHi), &EngineMain, &run))

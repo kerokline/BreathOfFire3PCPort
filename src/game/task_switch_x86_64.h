@@ -31,6 +31,19 @@
 // displacement, as the i686 half has it. Symbol spellings through
 // common/asm_name.h.
 //
+// The based build (BOF3X_BASED; docs/based-image-design.md 6): the same five
+// functions and contract; the records' saved stack pointers stay 32-bit
+// words. Four instructions differ, through the BOF3_TASK_* macros below, which
+// on the narrow build are today's text: the image's place is the native
+// g_imageAt (movq Bof3_ImageAt, one instruction for one); a saved sp is
+// loaded as window + word through rcx, so rsp never holds the bare word, not
+// even between two instructions (a signal there finds a valid stack); a
+// stored sp is still `movl %esp`, since the window lies on a 4 GB boundary and
+// an address in it has its word as its low 32 bits; Task_Restart's entry is
+// stored at window + the fresh sp; and Task_SetStackBase's check is that the
+// arrival rsp lies in the window (rsp - window below 4 GB), the stack being
+// the window's (exe_host_posix.cpp runs the engine on it).
+//
 // The slice: kStackSize is 0x8000, twice the i686 slice, from the frame
 // growth XA2 measured (design 7.4: 64-bit frames about 2.18 times the i686
 // ones over 722 functions; slice 0's deepest i686 use 0x2B14 of 0x4000). An
@@ -58,6 +71,9 @@ constexpr std::uint32_t kEntrySlot = 0xE0;
 
 #include "common/asm_name.h"
 #include "hook/log.h"
+#if defined(BOF3X_BASED)
+#include "common/image_base.h"   // image::g_window, for the check's message
+#endif
 
 // The set, pushed (rsp 8 mod 16 before and after) and popped. The xmm stores
 // are unaligned by design: eight pushes leave rsp at 8 mod 16.
@@ -102,6 +118,42 @@ constexpr std::uint32_t kEntrySlot = 0xE0;
     "popq %%rbp\n\t"                                                                                           \
     "popq %%rbx\n\t"
 
+// The four places the based build differs (the comment above). `reg` is a
+// 64-bit register's name, `rec` a memory operand's text.
+#if defined(BOF3X_BASED)
+// The image's place, native: window + ImageBase() - 0x400000.
+#define BOF3_TASK_IMAGE(reg) "movq " BOF3_SYM(Bof3_ImageAt) "(%%rip), %%" reg "\n\t"
+// rsp = window + the saved word; rcx is free at each use (the walk's enter,
+// the landing: the set is popped after, rax kept for contract point 2).
+#define BOF3_TASK_LOAD_SP(rec)                                                                                \
+    "movl " rec ", %%ecx\n\t"                                                                               \
+    "addq " BOF3_SYM(Bof3_Window) "(%%rip), %%rcx\n\t"                                                     \
+    "movq %%rcx, %%rsp\n\t"
+// Task_Restart: rbx from the fresh sp word to its native place.
+#define BOF3_TASK_SP_PLACE(reg) "addq " BOF3_SYM(Bof3_Window) "(%%rip), %%" reg "\n\t"
+// Task_SetStackBase: rax = rsp's distance from the window, whose top 32 bits
+// must be 0.
+#define BOF3_TASK_RSP_HIGH "movq %%rsp, %%rax\n\t" "subq " BOF3_SYM(Bof3_Window) "(%%rip), %%rax\n\t" "shrq $32, %%rax\n\t"
+#define BOF3_TASK_STACK_FATAL BOF3_SYM(TaskSched_StackOutsideWindow)
+#else
+#define BOF3_TASK_IMAGE(reg) "movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%" reg "\n\t"
+#define BOF3_TASK_LOAD_SP(rec) "movl " rec ", %%esp\n\t"
+#define BOF3_TASK_SP_PLACE(reg) ""
+#define BOF3_TASK_RSP_HIGH "movq %%rsp, %%rax\n\t" "shrq $32, %%rax\n\t"
+#define BOF3_TASK_STACK_FATAL BOF3_SYM(TaskSched_StackAbove4G)
+#endif
+
+#if defined(BOF3X_BASED)
+// Task_SetStackBase's check failed: the arrival rsp lies outside the window,
+// so no word of the game could name a task's stack pointer.
+extern "C" [[noreturn]] void __cdecl TaskSched_StackOutsideWindow(std::uintptr_t rsp) {
+    bof3::Fatal("Task_SetStackBase: the main thread's stack pointer 0x%llX lies outside the window 0x%llX..0x%llX, "
+                "where the task records' 32-bit words cannot name it (docs/based-image-design.md 6: the engine runs "
+                "on the window's stack, exe_host_posix.cpp RunOnPlacedStack)",
+                static_cast<unsigned long long>(rsp), static_cast<unsigned long long>(bof3::image::g_window),
+                static_cast<unsigned long long>(bof3::image::g_window) + 0x100000000ull);
+}
+#else
 // Task_SetStackBase's check failed: the arrival rsp has a bit above the low
 // 32 set, so no word of the game could hold a task's stack pointer.
 extern "C" [[noreturn]] void __cdecl TaskSched_StackAbove4G(std::uintptr_t rsp) {
@@ -110,6 +162,7 @@ extern "C" [[noreturn]] void __cdecl TaskSched_StackAbove4G(std::uintptr_t rsp) 
                 "off, or the task stacks need an arena below 4 GB)",
                 static_cast<unsigned long long>(rsp));
 }
+#endif
 
 // The walk as the i686 half's (its comment says what each step is): the set
 // pushed, the scheduler's sp stored as a 32-bit word, the records by edx = 0,
@@ -117,7 +170,7 @@ extern "C" [[noreturn]] void __cdecl TaskSched_StackAbove4G(std::uintptr_t rsp) 
 // 32-bit load into esp (zero-extended into rsp), the set popped, ret.
 extern "C" __attribute__((naked)) void __cdecl Task_RunAll(void) {
     asm(BOF3_TASK_PUSH_SET
-        "movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%rbx\n\t"
+        BOF3_TASK_IMAGE("rbx")
         "movl %%esp, %c0(%%rbx)\n\t"       // Task_SchedulerEsp, 32 bits
         "xorl %%edx, %%edx\n"
         ".Ltask_sched_walk:\n\t"
@@ -130,7 +183,7 @@ extern "C" __attribute__((naked)) void __cdecl Task_RunAll(void) {
         "jne .Ltask_sched_next\n\t"
         "movw $2, %c2(%%rbx,%%rdx)\n"
         ".Ltask_sched_enter:\n\t"
-        "movl %c4(%%rbx,%%rdx), %%esp\n\t" // the task's saved sp, zero-extended into rsp
+        BOF3_TASK_LOAD_SP("%c4(%%rbx,%%rdx)") // the task's saved sp, zero-extended into rsp (based: window + it)
         BOF3_TASK_POP_SET
         "ret\n"                            // into the task
         ".Ltask_sched_next:\n\t"
@@ -150,8 +203,8 @@ extern "C" __attribute__((naked)) void __cdecl Task_RunAll(void) {
 // The landing, with edx = the leaving task's record offset: the scheduler's
 // sp back (zero-extended), the base in rbx again, the walk's next record.
 extern "C" __attribute__((naked)) void __cdecl Task_BackToScheduler(void) {
-    asm("movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%rbx\n\t"
-        "movl %c0(%%rbx), %%esp\n\t"       // Task_SchedulerEsp
+    asm(BOF3_TASK_IMAGE("rbx")
+        BOF3_TASK_LOAD_SP("%c0(%%rbx)")    // Task_SchedulerEsp
         "jmp .Ltask_sched_next"
         :
         : "i"(0x66C854));
@@ -164,14 +217,13 @@ extern "C" __attribute__((naked)) void __cdecl Task_BackToScheduler(void) {
 // with the volatile registers and the flags saved by name (pushal has no
 // 64-bit form); the callee-saved ones the callee keeps.
 extern "C" __attribute__((naked)) void __cdecl Task_SetStackBase(void) {
-    asm("movq %%rsp, %%rax\n\t"
-        "shrq $32, %%rax\n\t"
+    asm(BOF3_TASK_RSP_HIGH
         "jnz .Ltask_sched_setbase_high\n\t"
         "movq %%rsp, %%rax\n\t"
         "subq $%c1, %%rax\n\t"
         "andq $-16, %%rax\n\t"
         "pushq %%rcx\n\t"
-        "movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%rcx\n\t"
+        BOF3_TASK_IMAGE("rcx")
         "movl %%eax, %c0(%%rcx)\n\t"       // Task_StackTop
         "popq %%rcx\n\t"
         "cmpb $0, " BOF3_SYM(StackWatch_Armed) "(%%rip)\n\t"
@@ -186,7 +238,7 @@ extern "C" __attribute__((naked)) void __cdecl Task_SetStackBase(void) {
         "pushq %%r10\n\t"
         "pushq %%r11\n\t"
         "pushfq\n\t"
-        "leaq 64(%%rsp), %%rcx\n\t"        // the arrival rsp (below 4 GB: checked above)
+        "leaq 64(%%rsp), %%rcx\n\t"        // the arrival rsp (below 4 GB, or in the window: checked above)
         "subq $40, %%rsp\n\t"              // the home space, and rsp to 0 mod 16 for the call
         "call " BOF3_SYM(StackWatch_AtSetStackBase) "\n\t"
         "addq $40, %%rsp\n\t"
@@ -202,7 +254,7 @@ extern "C" __attribute__((naked)) void __cdecl Task_SetStackBase(void) {
         ".Ltask_sched_setbase_high:\n\t"
         "movq %%rsp, %%rcx\n\t"
         "subq $40, %%rsp\n\t"
-        "call " BOF3_SYM(TaskSched_StackAbove4G)   // never returns
+        "call " BOF3_TASK_STACK_FATAL   // never returns
         :
         : "i"(0x66C858), "i"(task_sched::kStackSize));
 }
@@ -212,7 +264,7 @@ extern "C" __attribute__((naked)) void __cdecl Task_SetStackBase(void) {
 // landing with edx = the record offset.
 extern "C" __attribute__((naked)) void __cdecl Task_Sleep(int) {
     asm(BOF3_TASK_PUSH_SET
-        "movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%r8\n\t"
+        BOF3_TASK_IMAGE("r8")
         "movl %c0(%%r8), %%edx\n\t"        // Task_CurrentOffset
         "movw $1, %c1(%%r8,%%rdx)\n\t"     // state: sleeping
         "movw %%cx, %c2(%%r8,%%rdx)\n\t"   // the sleep word
@@ -230,7 +282,7 @@ extern "C" __attribute__((naked)) void __cdecl Task_Sleep(int) {
 // Task_Create's), the entry stored as eight bytes at kEntrySlot above it,
 // the landing. The task that held the registers never resumes from here.
 extern "C" __attribute__((naked)) void __cdecl Task_Restart(void*) {
-    asm("movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%r8\n\t"
+    asm(BOF3_TASK_IMAGE("r8")
         "movl %c0(%%r8), %%edx\n\t"        // Task_CurrentOffset
         "movw $2, %c1(%%r8,%%rdx)\n\t"     // state: runnable
         "leaq " BOF3_SYM(Task_FrameDepth) "(%%rip), %%r9\n\t"
@@ -242,6 +294,7 @@ extern "C" __attribute__((naked)) void __cdecl Task_Restart(void*) {
         "negl %%ebx\n\t"
         "subl $%c5, %%ebx\n\t"             // kFirstFrame; the 32-bit ops zero rbx's upper half
         "movl %%ebx, %c3(%%r8,%%rdx)\n\t"  // the saved sp
+        BOF3_TASK_SP_PLACE("rbx")          // (based: rbx = window + the saved sp)
         "movq %%rcx, %c6(%%rbx)\n\t"       // the entry at kEntrySlot, where the ret reaches it
         "jmp " BOF3_SYM(Task_BackToScheduler)
         :
@@ -257,7 +310,7 @@ extern "C" __attribute__((naked)) void __cdecl Task_Restart(void*) {
 // The current task ends: the six dwords +0..+0x17 of its record zeroed
 // (+0x18..+0x1F kept), the landing.
 extern "C" __attribute__((naked)) void __cdecl Task_Exit(void) {
-    asm("movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%rcx\n\t"
+    asm(BOF3_TASK_IMAGE("rcx")
         "movl %c0(%%rcx), %%edx\n\t"       // Task_CurrentOffset
         "movl $0, %c1(%%rcx,%%rdx)\n\t"
         "movl $0, %c2(%%rcx,%%rdx)\n\t"
@@ -278,5 +331,10 @@ extern "C" __attribute__((naked)) void __cdecl Task_Exit(void) {
 
 #undef BOF3_TASK_PUSH_SET
 #undef BOF3_TASK_POP_SET
+#undef BOF3_TASK_IMAGE
+#undef BOF3_TASK_LOAD_SP
+#undef BOF3_TASK_SP_PLACE
+#undef BOF3_TASK_RSP_HIGH
+#undef BOF3_TASK_STACK_FATAL
 
 #endif  // BOF3_TASK_SWITCH_FUNCTIONS
