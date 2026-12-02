@@ -73,7 +73,7 @@ void Run(const char* who, const std::uint32_t* table, unsigned entries) {
         bof3::Fatal("%s: step byte +3 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_1e.md section 6)",
                     who, step, entries, (unsigned)Key(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[step]))();
+    CodeFn(Handler, table[step])();
 }
 
 // The Sprite_Objects record 0x939A1C names (0x7DEE80 + 0xA4 * n), unchecked in
@@ -211,7 +211,7 @@ void WaitThenMode(unsigned mode) {
 
 using SEffect1f = std::int32_t;
 
-unsigned char* AtEffect1f(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* AtEffect1f(U a) { return Wide(unsigned char*, a); }
 
 unsigned char& BEffect1f(U a) { return *AtEffect1f(a); }
 
@@ -247,7 +247,7 @@ void Dispatch(const char* who, const std::uint32_t* table, unsigned entries, uns
         bof3::Fatal("%s: %s is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/effect_1f.md section 6)",
                     who, by, index, entries, Key(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
+    CodeFn(Handler, table[index])();
 }
 
 void HandEffect1f(int x, int y) { SH_CALL(Menu_DrawHand)(x, y, 0); }
@@ -327,7 +327,7 @@ void DispatchRest1f(const char* who, const char* by, const std::uint32_t* table,
         bof3::Fatal("%s: %s is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_1f.md section 7)",
                     who, by, index, count, static_cast<unsigned>(::bof3::VaOf(Low32(table))));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
+    CodeFn(Handler, table[index])();
 }
 
 void ByStateRest1f(const char* who, const std::uint32_t* table, unsigned count) {
@@ -470,7 +470,7 @@ void RunRest1g(const char* who, const std::uint32_t* table, unsigned entries, un
         bof3::Fatal("%s: %s is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_1g.md section 7)",
                     who, byte, index, entries, (unsigned)Key(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
+    CodeFn(Handler, table[index])();
 }
 
 unsigned char TickRest1g() { return SH_CALL(Sprite_ScriptTick)(); }
@@ -3540,27 +3540,27 @@ void LeaderPanelFromEffect1e_Inject() {
     // compares the original's hand; a Latin overlay only (DIV-0056).
     if (Lang_Latin()) {
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("ShopAskRow", Low32(&g_shop_ask_row), &was,
+        bof3::PatchBytes("ShopAskRow", &g_shop_ask_row, &was,
                          &is, 1);
         bof3::Log("DIV-0027    the field panel's message 0x44: the hand on the row of its first answer");
     }
     // DIVERGENCE DIV-0132: after the self-test, which compares Capcom's fades.
     {
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("FishPanelDuck", Low32(&g_fish_panel_duck),
+        bof3::PatchBytes("FishPanelDuck", &g_fish_panel_duck,
                          &was, &is, 1);
         bof3::Log("DIV-0132    the fishing panel ducks the music as the PlayStation does (on unless the line above says OFF)");
     }
     // DIVERGENCE DIV-0121 (amended 2026-11-26): after the self-test, which compares Capcom's rule.
     {
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("EdgeNoArea", Low32(&g_fish_leave_hold), &was, &is, 1);
+        bof3::PatchBytes("EdgeNoArea", &g_fish_leave_hold, &was, &is, 1);
         bof3::Log("DIV-0121    the fishing's leave choice holds in a game loaded at the spot with no came-from place (on unless the line above says OFF)");
     }
     // DIVERGENCE DIV-0209: after the self-test, which compares Capcom's byte count.
     {
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("FishCountWord", Low32(&g_fish_count_word), &was, &is, 1);
+        bof3::PatchBytes("FishCountWord", &g_fish_count_word, &was, &is, 1);
         bof3::Log("DIV-0209    the catch panel counts a size past 255 and the record keeps 255 (on unless the line above says OFF)");
     }
 }

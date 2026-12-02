@@ -145,9 +145,9 @@ void SetUL(unsigned char* p, U v) { move_script::SetLong(p, static_cast<std::int
 
 void SetUL(U a, U v) { SetUL(move_script::At(a), v); }
 
-unsigned char* Ptr(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* Ptr(U a) { return Wide(unsigned char*, a); }
 
-unsigned char* AtSaveMenu(save_menu::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtSaveMenu(save_menu::U address) { return Wide(unsigned char*, address); }
 
 save_menu::U WordSaveMenu(save_menu::U address) {
     std::uint16_t v;
@@ -168,7 +168,7 @@ namespace field_event {
 namespace {
 
 // A function pointer as another function type, through an integer.
-template <class To> To Fn(std::uint32_t address) { return reinterpret_cast<To>(static_cast<std::uintptr_t>(address)); }
+template <class To> To Fn(std::uint32_t address) { return CodeFn(To, address); }
 
 }  // namespace
 
@@ -209,7 +209,7 @@ Callees g = kOriginals;
 namespace frame_callees {
 namespace {
 
-const frame_callees::CalleesFrameCallees kOriginals = {reinterpret_cast<void (__cdecl*)(unsigned char)>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Field_RunSlot))),   // R4A's (round 14): by address, the value unchanged
+const frame_callees::CalleesFrameCallees kOriginals = {CodeFn(void (__cdecl*)(unsigned char), ::bof3::Code(bof3::addr::Field_RunSlot)),   // R4A's (round 14): by address, the value unchanged
                             Sprite_UpdateScreenSlot, Sprite_UpdateScreen, Effect_Release};
 
 }  // namespace

@@ -113,7 +113,7 @@ void SetDword(unsigned char* p, std::uint32_t v) { std::memcpy(p, &v, sizeof v);
 
 void SetFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
 
-unsigned char* AtAreaBackdrop(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* AtAreaBackdrop(std::uint32_t a) { return Wide(unsigned char*, a); }
 
 // A 5-bit colour channel of a packed entry colour, as the PSX's 15-bit
 // (r, g, b) unpacked to 8 bits: the original's `and al, 0x1F; shl al, 3`.
@@ -170,7 +170,7 @@ void RunCell(unsigned word, int layer, unsigned row, unsigned column, bool band,
         std::memcpy(&dword, record, 4);
         if (draw_order::g_on)
             draw_order::Set(draw_order::kCell, static_cast<unsigned>(layer), row, column, dword >> 24, b1 << 8 | b0);
-        reinterpret_cast<Handler>(static_cast<std::uintptr_t>(MapCell_Handlers[dword >> 24]))(record, b1, b0);
+        CodeFn(Handler, MapCell_Handlers[dword >> 24])(record, b1, b0);
         record += record[2] * 4u;
     }
     if (layering::g_in_run) layering::RunEnd();
@@ -190,7 +190,7 @@ void LinkFirst(int layer) {
         Gpu_LinkPrim(Gfx_OtPointers[6], cell[0]);
         // The index is read again after the call, as the original reads it.
         cell = at();
-        Gfx_OtPointers[6] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(cell[1]));
+        Gfx_OtPointers[6] = Wide(std::uint32_t*, cell[1]);
     }
 }
 
@@ -319,7 +319,7 @@ void Project4(short* v, unsigned char* prim) {
                               reinterpret_cast<float*>(prim + 0x40), reinterpret_cast<float*>(prim + 0x10));
 }
 
-unsigned char* AtFieldMisc(field_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtFieldMisc(field_misc::U address) { return Wide(unsigned char*, address); }
 
 field_misc::U WordFieldMisc(const unsigned char* p) {
     std::uint16_t v;
@@ -405,7 +405,7 @@ template <class T> T Get(const unsigned char* p, unsigned offset) {
     if constexpr (std::is_pointer_v<T>) {
         std::uint32_t w;
         std::memcpy(&w, p + offset, sizeof w);
-        return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+        return Wide(T, w);
     } else {
         T v;
         std::memcpy(&v, p + offset, sizeof v);
@@ -650,7 +650,7 @@ template <typename T, typename F> T As(F f) { return reinterpret_cast<T>(reinter
 
 namespace {
 
-unsigned char* AtMapFieldObjects(map_field_objects::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtMapFieldObjects(map_field_objects::U address) { return Wide(unsigned char*, address); }
 
 map_field_objects::U Byte(map_field_objects::U address) { return AtMapFieldObjects(address)[0]; }
 
@@ -689,7 +689,7 @@ short* Vertex(map_field_objects::U address) { return reinterpret_cast<short*>(At
 
 float* FloatAt(map_field_objects::U address) { return reinterpret_cast<float*>(AtMapFieldObjects(address)); }
 
-unsigned char* PacketNext() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(DwordMapFieldObjects(AtMapFieldObjects(map_field_objects::at::PacketNextAt())))); }
+unsigned char* PacketNext() { return Wide(unsigned char*, DwordMapFieldObjects(AtMapFieldObjects(map_field_objects::at::PacketNextAt()))); }
 
 map_field_objects::U OtSlot() { return Byte(map_field_objects::at::OtSlotAt()); }
 
@@ -890,7 +890,7 @@ void BuildCell(unsigned char* cell, int layer, int threshold) {
         // byte's sign flipped, so the lowest s8 is the smallest byte). Each
         // new minimum passes through SharedScratch's byte, as the original
         // keeps it there.
-        auto* const scratch = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(SharedScratch_addr)));
+        auto* const scratch = Wide(unsigned char*, ::bof3::Img(SharedScratch_addr));
         const unsigned char* const c = MapView_CornerPtr;
         *scratch = static_cast<unsigned char>(c[0] ^ 0x80);
         for (unsigned k = 1; k < 4; ++k) {
@@ -1031,7 +1031,7 @@ constexpr unsigned kTexPrimBytes = 0x48, kTexPrims = 6;
 
 std::uint32_t UScenaSx2(std::int32_t v) { return static_cast<std::uint32_t>(v); }
 
-unsigned char* AtWorldMap(world_map::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtWorldMap(world_map::U address) { return Wide(unsigned char*, address); }
 
 world_map::U WordWorldMap(const unsigned char* p) {
     std::uint16_t v;
@@ -1070,7 +1070,7 @@ Callees g = kOriginals;
 namespace battle_draw {
 namespace {
 
-template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(U address) { return CodeFn(T, address); }
 
 }  // namespace
 
@@ -1130,8 +1130,8 @@ const Callees kOriginals = {
     As<const unsigned char* (__cdecl*)(int, int, int, int, const unsigned char*)>(Text_DrawAt),
     As<int (*)(char*, const char*, unsigned)>(Crt_sprintf),
     As<void (__cdecl*)(int, int, int, const unsigned char*)>(Text_DrawFont8),
-    reinterpret_cast<const unsigned char* (__cdecl*)(int, int, unsigned, unsigned, const unsigned char*)>(
-        static_cast<std::uintptr_t>(::bof3::Code(kTinyFont.v))),
+    CodeFn(const unsigned char* (__cdecl*)(int, int, unsigned, unsigned, const unsigned char*),
+        ::bof3::Code(kTinyFont.v)),
     As<U (__cdecl*)(int, int, const unsigned char*, int)>(Menu_DrawPieces),
     As<U (__cdecl*)(int, int, unsigned, unsigned, unsigned)>(Menu_DrawExpBar),
     As<void (__cdecl*)(unsigned char*)>(Gpu_SetSprt8),
@@ -1877,7 +1877,7 @@ extern "C" void __cdecl DrawLayer_Close(int layer) {
     Gpu_LinkPrim(Gfx_OtPointers[Draw_OtSlot], cell[0]);
     // The index is read again after the call, as the original reads it.
     cell = at();
-    Gfx_OtPointers[Draw_OtSlot] = reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(cell[1]));
+    Gfx_OtPointers[Draw_OtSlot] = Wide(std::uint32_t*, cell[1]);
 }
 
 // original 0x56FF00 (PSX 0x80156938): a record's condition. The high byte of the u16 `code`
@@ -2518,7 +2518,7 @@ extern "C" void __cdecl AreaMap_SetupEntries(void) {
     Cond_ByteFF = static_cast<unsigned char>(Field_StatusBits & 1);
     const unsigned char* entry = AreaMap_Header + base * 4u;
     for (std::uint32_t e = Dword(entry); e != 0; e = Dword(entry)) {
-        reinterpret_cast<Handler>(static_cast<std::uintptr_t>(AreaMap_SetupHandlers[(e >> 24) & 0x3Fu]))(entry);
+        CodeFn(Handler, AreaMap_SetupHandlers[(e >> 24) & 0x3Fu])(entry);
         entry += entry[2] * 4u;
     }
     gMapScroll.clut_start();
@@ -2658,7 +2658,7 @@ extern "C" void __cdecl AreaMap_HeaderPass(void) {
     if (!(Draw_PassFlags & 4)) return;
     const unsigned char* p = AreaMap_Header + AreaMap_EntryBase * 4u;
     for (std::uint32_t e = Dword(p); e != 0; e = Dword(p)) {
-        reinterpret_cast<Handler>(static_cast<std::uintptr_t>(AreaMap_EntryHandlers[(e >> 24) & 0x7Fu]))(p);
+        CodeFn(Handler, AreaMap_EntryHandlers[(e >> 24) & 0x7Fu])(p);
         p += p[2] * 4u;
     }
 }
@@ -3306,7 +3306,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl MapView_LinkPrimAt(s
     }
     const world_map::U slot_index = static_cast<world_map::U>(row) * 6u;
     unsigned char* const slot = AtWorldMap(::bof3::Img(DrawLayers_addr) + 0x24 + (slot_index + AtWorldMap(world_map::at::Gfx_BufferIndexAt())[0]) * 8u);
-    world_map::g.link_prim(reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(LongWorldMap(slot))), prim);
+    world_map::g.link_prim(Wide(std::uint32_t*, LongWorldMap(slot)), prim);
     const world_map::U next = LongWorldMap(AtWorldMap(world_map::at::Gfx_PacketNextAt()));
     PutLong(AtWorldMap(::bof3::Img(DrawLayers_addr) + 0x24 + (slot_index + AtWorldMap(world_map::at::Gfx_BufferIndexAt())[0]) * 8u), next);
     PutLong(AtWorldMap(world_map::at::Gfx_PacketNextAt()), next + bytes);

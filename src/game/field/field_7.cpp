@@ -156,7 +156,7 @@ using VoidFn = void (__cdecl*)();
 // A table of code pointers in the exe's data, read as the original reads it:
 // afresh, and indexed without a bound.
 VoidFn Entry(std::uint32_t table, int index) {
-    return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(field_modes::Long(field_modes::At(table + 4u * static_cast<std::uint32_t>(index))))));
+    return CodeFn(VoidFn, static_cast<std::uint32_t>(field_modes::Long(field_modes::At(table + 4u * static_cast<std::uint32_t>(index)))));
 }
 
 using move_script::At;
@@ -245,7 +245,7 @@ extern "C" void __cdecl Field_ObjectTrigger(unsigned char* object) {
     } else {
         const U hooks = LFieldE2(::bof3::Img(field_e2::at::kScenarioHooks) + 4u * static_cast<U>(static_cast<std::int32_t>(Cond_ByteFA)));
         const U entry = CodeAtFieldE2(hooks, 1, "Field_ObjectTrigger");
-        reinterpret_cast<void (__cdecl*)(unsigned char*)>(static_cast<std::uintptr_t>(entry))(object);
+        CodeFn(void (__cdecl*)(unsigned char*), entry)(object);
     }
     object[0x86] = 0xFF;
 }
@@ -260,7 +260,7 @@ extern "C" void __cdecl Field_SetStatus80(void) { Field_StatusBits = static_cast
 extern "C" int __cdecl Scenario_StepHook(std::int32_t x, std::int32_t z) {
     const ChapterHooks* const record = event_ops::g.chapter_hooks[Cond_ByteFA];
     unsigned char* const saved = Sprite_Current;
-    int r = static_cast<signed char>(reinterpret_cast<Hook>(static_cast<std::uintptr_t>(record->step))(x, z));
+    int r = static_cast<signed char>(CodeFn(Hook, record->step)(x, z));
     if (r == 0) r = event_ops::g.area_step(x, z);
     Sprite_Current = saved;
     return r;
@@ -271,7 +271,7 @@ extern "C" int __cdecl Scenario_StepHook(std::int32_t x, std::int32_t z) {
 extern "C" int __cdecl Scenario_ArriveHook(std::int32_t x, std::int32_t z) {
     const ChapterHooks* const record = event_ops::g.chapter_hooks[Cond_ByteFA];
     unsigned char* const saved = Sprite_Current;
-    int r = static_cast<signed char>(reinterpret_cast<Hook>(static_cast<std::uintptr_t>(record->arrive))(x, z));
+    int r = static_cast<signed char>(CodeFn(Hook, record->arrive)(x, z));
     if (r == 0) r = event_ops::g.area_arrive(x, z);
     Sprite_Current = saved;
     return r;
@@ -289,7 +289,7 @@ extern "C" int __cdecl Scenario_CellHook(unsigned x, unsigned z) {
     const U hook = LFieldE2(hooks + 0x10);
     if (hook != 0) {
         const U entry = CodeAtFieldE2(hooks, 4, "Scenario_CellHook");
-        const unsigned char answer = reinterpret_cast<unsigned char (__cdecl*)(unsigned, unsigned)>(static_cast<std::uintptr_t>(entry))(x, z);
+        const unsigned char answer = CodeFn(unsigned char (__cdecl*)(unsigned, unsigned), entry)(x, z);
         if (static_cast<signed char>(answer) >= 0) {
             Sprite_Current = kept;
             return 1;
@@ -1305,7 +1305,7 @@ extern "C" void __cdecl FieldTail_Message(void) {
 // the original jumps into Field_ObjectTriggers).
 extern "C" void __cdecl FieldTail_WorldMapHook(void) {
     const U index = SH_CALL(WorldMap_RecordIndex)() & 0xFF;
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(CodeAtFieldE2(::bof3::Img(WorldMap_FieldHooks_addr), index, "FieldTail_WorldMapHook")))();
+    CodeFn(Handler, CodeAtFieldE2(::bof3::Img(WorldMap_FieldHooks_addr), index, "FieldTail_WorldMapHook"))();
 }
 
 // original 0x56DE50 (slot 44): 0 - unless a message is up: bit (argument) of
@@ -1410,7 +1410,7 @@ extern "C" void __cdecl FieldTail_StoryWarp(void) {
 // PSX twin 0x801A96D4 (call, a hypothesis).
 extern "C" void __cdecl Field_ObjectTriggerByKind(unsigned char* object) {
     const U entry = CodeAtFieldE2(::bof3::Img(WorldMap_FieldHooks_addr) + 0x2c, object[0x86], "Field_ObjectTriggerByKind");
-    reinterpret_cast<void (__cdecl*)(unsigned char*, unsigned char*)>(static_cast<std::uintptr_t>(entry))(object, move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa0));
+    CodeFn(void (__cdecl*)(unsigned char*, unsigned char*), entry)(object, move_script::At(::bof3::Img(Cond_Flags_addr) + 0xa0));
 }
 
 // original 0x56E040: Field_ObjectTriggers[1] (0x662E20) - the chapters'
@@ -1481,8 +1481,8 @@ extern "C" int __cdecl Area_CellHook(unsigned x, unsigned z) {
     unsigned i = 0;
     while (i < at::kPairCount && area_harness::Mem(::bof3::Img(Area_CellHooks_addr) + at::kPairStride * i)[0] != area) ++i;
     if (i == at::kPairCount) return 0;
-    const auto handler = reinterpret_cast<area_harness::Hook>(static_cast<std::uintptr_t>(
-        static_cast<std::uint32_t>(move_script::Long(area_harness::Mem(::bof3::Img(Area_CellHooks_addr) + at::kPairStride * i + 4)))));
+    const auto handler = CodeFn(area_harness::Hook,
+        static_cast<std::uint32_t>(move_script::Long(area_harness::Mem(::bof3::Img(Area_CellHooks_addr) + at::kPairStride * i + 4))));
     return static_cast<signed char>(handler(x, z));
 }
 
@@ -1521,7 +1521,7 @@ void Field7FromFieldE2_Inject() {
     {
         // DIV-0166: after the self-test, which compared Capcom's unterminated copy.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("GeneNameNul", Low32(&field_e2::g_name_nul), &was, &is, 1);
+        bof3::PatchBytes("GeneNameNul", &field_e2::g_name_nul, &was, &is, 1);
         bof3::Log("DIV-0166    message 0xFA's gene name is terminated after its 8-byte copy (on unless the line above says OFF)");
     }
 }

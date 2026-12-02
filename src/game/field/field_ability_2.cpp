@@ -91,7 +91,7 @@ void Jump(U table, unsigned count, unsigned index, const char* who) {
     if (index >= count)
         bof3::Fatal("%s: step %u is past its table's %u entries at 0x%X; the original jumps through 0x%X", who, index, count,
                     static_cast<unsigned>(::bof3::VaOf(table)), static_cast<unsigned>(::bof3::VaOf(table + 4 * index)));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(move_script::At(table + 4 * index)))))();
+    CodeFn(Handler, static_cast<U>(Long(move_script::At(table + 4 * index))))();
 }
 
 // A record the original writes by an index it never bounds. Past the array it
@@ -533,7 +533,7 @@ void Run(const char* who, const std::uint32_t* table, unsigned entries, unsigned
         bof3::Fatal("%s: %s is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_2f.md section 7)",
                     who, byte, index, entries, (unsigned)Key(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
+    CodeFn(Handler, table[index])();
 }
 
 void SoundRest2f(unsigned id) { SH_CALL(Sound_PlayEffect)(static_cast<unsigned short>(id)); }
@@ -3621,7 +3621,7 @@ void FieldAbility2FromRest2e_Inject() {
         // DIV-0189: armed after the self-test, which compares the two
         // consumable sorts with Capcom's partition.
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("ItemSortById", Low32(&rest_2e::g_sort_by_id), &was, &is, 1);
+        bof3::PatchBytes("ItemSortById", &rest_2e::g_sort_by_id, &was, &is, 1);
         bof3::Log("DIV-0189    the Items screen's NormalItem / CombatItem sorts order each half by item id: %s",
                   rest_2e::g_sort_by_id ? "on" : "OFF (BOF3X_ORIGINAL=ItemSortById)");
     }

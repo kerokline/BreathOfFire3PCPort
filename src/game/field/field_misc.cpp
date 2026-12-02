@@ -44,7 +44,7 @@ namespace {
 
 using namespace field_misc;
 
-unsigned char* AtFieldMisc(field_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtFieldMisc(field_misc::U address) { return Wide(unsigned char*, address); }
 field_misc::U WordFieldMisc(const unsigned char* p) {
     std::uint16_t v;
     std::memcpy(&v, p, sizeof v);

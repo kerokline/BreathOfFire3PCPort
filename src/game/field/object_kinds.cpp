@@ -44,7 +44,7 @@ constexpr std::uint32_t kLeaderDirection = 0x802D48;  // ObjTrio +8
 constexpr std::uint32_t kLinkArgument = 0x802DC9;   // ObjTrio +0x89
 
 object_kinds::CalleesObjectKinds OriginalsObjectKinds() {
-    return {reinterpret_cast<const ::bof3::CodeSlot<object_kinds::PaceFn>*>(static_cast<std::uintptr_t>(::bof3::Img(kPaceTable))),
+    return {Wide(const ::bof3::CodeSlot<object_kinds::PaceFn>*, ::bof3::Img(kPaceTable)),
             Field_Pace0,
             Rand,
             Field_ObjectRandomTurn,
@@ -63,8 +63,8 @@ object_kinds::CalleesObjectKinds OriginalsObjectKinds() {
             Area_ObjectHandler,
             Field_ObjectTrigger,
             EventScript_Run,
-            reinterpret_cast<void (__cdecl*)(unsigned short)>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Msg_OpenScript))),
-            reinterpret_cast<void (__cdecl*)(unsigned)>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Msg_OpenSystem)))};
+            CodeFn(void (__cdecl*)(unsigned short), ::bof3::Code(bof3::addr::Msg_OpenScript)),
+            CodeFn(void (__cdecl*)(unsigned), ::bof3::Code(bof3::addr::Msg_OpenSystem))};
 }
 }  // namespace (object_kinds::gObjectKinds is beside its first reader, in field/field_3.cpp)
 namespace {
@@ -509,7 +509,13 @@ void SelfTest(void* const (&theirs)[kCount]) {
 template <int... K>
 void FillPaceStubs(std::integer_sequence<int, K...>) {
     const object_kinds::PaceFn eight[] = {&StubPace<K>...};
+#if defined(BOF3X_BASED)
+    // A based CodeSlot32 holds the word and takes no native pointer
+    // (common/code_word.h): our stand-ins go in as their own-page tokens.
+    for (unsigned i = 0; i < 256; ++i) g_pace_stubs[i].v = OwnCode(eight[i % 8]);
+#else
     for (unsigned i = 0; i < 256; ++i) g_pace_stubs[i] = eight[i % 8];
+#endif
 }
 
 }  // namespace

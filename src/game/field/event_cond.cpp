@@ -93,7 +93,7 @@ void BandNote(unsigned char* sprite) {
 using Handler = void (__cdecl*)(unsigned char*);
 
 void CallHandler(unsigned char* object) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(Field_ObjectHandlers[object[1]]))(object);
+    CodeFn(Handler, Field_ObjectHandlers[object[1]])(object);
 }
 
 // `fld dword` then `fstp dword`: exact, except that a signalling NaN comes
@@ -257,7 +257,7 @@ template <class T> T Get(const unsigned char* p, unsigned offset) {
     if constexpr (std::is_pointer_v<T>) {
         std::uint32_t w;
         std::memcpy(&w, p + offset, sizeof w);
-        return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+        return Wide(T, w);
     } else {
         T v;
         std::memcpy(&v, p + offset, sizeof v);

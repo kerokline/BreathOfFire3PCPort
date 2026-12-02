@@ -374,7 +374,7 @@ void SelfTest(void* const (&theirs)[kGroupCount]) {
         const Group& grp = kGroups[k];
         auto* bytes = reinterpret_cast<unsigned char*>(&input);
         for (unsigned i = 0; i < offsetof(State, log); ++i) bytes[i] = static_cast<unsigned char>(Next());
-        for (auto& s : g_scripts18) s = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Next()));
+        for (auto& s : g_scripts18) s = BOF3_VALUE_IN_POINTER(reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Next())));
         const unsigned start = Next() % 0xFF00;
         for (unsigned i = 0; i < 16; ++i) g_script[start + i] = static_cast<unsigned char>(Next());
         const unsigned span = grp.last_op - grp.first_op + 1u;

@@ -262,7 +262,7 @@ void SelfTest(void* const (&theirs)[kCount]) {
     Capture(saved);
     const unsigned char* const* const scripts = g_scripts;
     std::memcpy(g_descriptor + 0x10, &scripts, sizeof scripts);
-    for (unsigned i = 0; i < 256; ++i) g_scripts[i] = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x10000u + i * 0x40u));
+    for (unsigned i = 0; i < 256; ++i) g_scripts[i] = BOF3_VALUE_IN_POINTER(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x10000u + i * 0x40u)));
     const short* const vectors = g_vectors;
     std::memcpy(g_descriptor + 0xC, &vectors, sizeof vectors);
     field_objects::g = kStubs;

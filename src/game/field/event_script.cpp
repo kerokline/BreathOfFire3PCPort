@@ -43,7 +43,7 @@ using namespace map_field_objects;
 
 namespace {
 
-unsigned char* AtEventScript(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+unsigned char* AtEventScript(std::uint32_t a) { return Wide(unsigned char*, a); }
 
 void SetWord(unsigned char* p, unsigned v) {
     const auto w = static_cast<std::uint16_t>(v);
@@ -314,7 +314,7 @@ template <typename T, typename F> T As(F f) { return reinterpret_cast<T>(reinter
 
 namespace {
 
-unsigned char* AtMapFieldObjects(map_field_objects::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtMapFieldObjects(map_field_objects::U address) { return Wide(unsigned char*, address); }
 
 map_field_objects::U Byte(map_field_objects::U address) { return AtMapFieldObjects(address)[0]; }
 
