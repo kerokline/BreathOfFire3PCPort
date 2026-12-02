@@ -8,7 +8,8 @@
 //
 //   src/hook/exe_window_win32.cpp   the .CRT$XCB entry: the window, the image's
 //                                   word base, .game and .pool, the stack
-//   src/os/win32/placed.cpp         os::ReserveWindow4G, os::RunOnPlacedStack
+//   src/os/win32/addr_window.cpp    os::ReserveAddrWindow (os/addr_window.h)
+//   src/os/win32/placed.cpp         os::RunOnPlacedStack
 //   src/os/win32/memory.cpp         os::MemCommit and the rest
 //   src/os/win32/own_stack.cpp      os::OwnStack (the renderer's and the
 //                                   quicksave's fibers), run from the placed stack
@@ -17,9 +18,9 @@
 //
 //   order    does the .CRT$XCB entry run before the DLL's namespace-scope
 //            constructors and before DllMain (design 2.3 step 1)?
-//   window   where the window landed, by which method; ReserveWindow4G asked a
+//   window   where the window landed, at which hint; ReserveAddrWindow asked a
 //            second time with no hint; the system's map of every row of the
-//            layout table (exe_window.h) after the entry
+//            layout table (hook/window_layout.h) after the entry
 //   placed   a function run on the window stack by os::RunOnPlacedStack: its
 //            frames' words, the 32-bit `movl %esp`, the thread block's limits
 //            there and after; a C++ throw caught on it; an access violation
@@ -101,6 +102,26 @@ namespace {
 
 using bof3::exe_window::g_reserved;
 namespace layout = bof3::window_layout;
+constexpr std::uint32_t kStackLo = layout::kStack.lo;
+constexpr std::uint32_t kStackHi = static_cast<std::uint32_t>(layout::kStack.hi);
+
+// The layout table's rows by name, and which the entry opens read-write.
+struct Row {
+    layout::Range r;
+    const char* what;
+    bool opened;
+};
+constexpr Row kRows[] = {
+    {layout::kNull, "null, small integers, handles", false},   {layout::kStackGuard, "the stack's guard", false},
+    {layout::kStack, "the main thread's stack", true},         {layout::kBelowImage, "nothing", false},
+    {layout::kHeader, "the image's header page", false},       {layout::kStub, ".stub, the trap", false},
+    {layout::kGame, ".game: .rdata, .data, .bss", true},       {layout::kPool, ".pool, the draw items", true},
+    {layout::kReach, "the rest of the 24-bit reach", false},   {layout::kRoom, "the room of ours (taken as it fills)", false},
+    {layout::kBelowTokens, "nothing", false},                  {layout::kTokens, "the code tokens", false},
+    {layout::kBelowArena, "nothing", false},                   {layout::kArena, "the arena (committed as it fills)", false},
+    {layout::kTop, "nothing", false},
+};
+static_assert(sizeof kRows / sizeof kRows[0] == sizeof layout::kRanges / sizeof layout::kRanges[0], "every row named");
 
 // ---- the order of the start-up ------------------------------------------------------------------
 
@@ -427,7 +448,7 @@ void UnhandledThrow(void*) {
 
 int Child(const char* mode) {
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
-    if (!g_reserved.window || g_reserved.stack_error) return 0x10;
+    if (!g_reserved.window.base || g_reserved.stack_error) return 0x10;
     const bool fault = std::strstr(mode, "fault") != nullptr;
     const bool bare = std::strstr(mode, "bare") != nullptr;
     const bool filter = std::strstr(mode, "nofilter") == nullptr;
@@ -437,12 +458,12 @@ int Child(const char* mode) {
         // The three fields set as RunOnPlacedStack sets them, the switch with no
         // handler on the window stack.
         NT_TIB* tib = reinterpret_cast<NT_TIB*>(NtCurrentTeb());
-        tib->StackBase = At(layout::kStackHi);
-        tib->StackLimit = At(layout::kStackLo);
-        *reinterpret_cast<void**>(reinterpret_cast<char*>(NtCurrentTeb()) + 0x1478) = At(layout::kStackLo);
-        ProbeBareSwitch(At(layout::kStackHi), fn, nullptr);
+        tib->StackBase = At(kStackHi);
+        tib->StackLimit = At(kStackLo);
+        *reinterpret_cast<void**>(reinterpret_cast<char*>(NtCurrentTeb()) + 0x1478) = At(kStackLo);
+        ProbeBareSwitch(At(kStackHi), fn, nullptr);
     } else {
-        if (!bof3::os::RunOnPlacedStack(At(layout::kStackLo), At(layout::kStackHi), fn, nullptr)) return 0x11;
+        if (!bof3::os::RunOnPlacedStack(At(kStackLo), At(kStackHi), fn, nullptr)) return 0x11;
     }
     return 0x12;   // not reached: the case ends the process
 }
@@ -542,20 +563,21 @@ int Main() {
     Line("order: the constructors before DllMain", g_ctor_step > 0 && g_dllmain_step > g_ctor_step, "DllMain at step %d",
          g_dllmain_step);
 
-    Say("-- the window (os::ReserveWindow4G, from the entry)");
-    const std::uint64_t w = g_reserved.window;
-    Say("  %s; %u reservations asked; error %lu", g_reserved.method, g_reserved.tries, (unsigned long)g_reserved.window_error);
+    Say("-- the window (os::ReserveAddrWindow, from the entry)");
+    const std::uint64_t w = g_reserved.window.base;
+    Say("  hint 0x%llX; error %d; Bof3_ImageAt 0x%llX", U(g_reserved.window.hint), g_reserved.window.error, U(bof3::image::g_imageAt));
     Line("window reserved", w != 0 && bof3::image::g_window == w, "base 0x%llX .. 0x%llX", U(w), U(w + layout::kWindowBytes));
     if (!w) {
         Say("result: %d counted lines, %d failed", g_counted, g_failed);
         return 1;
     }
     Line("  on a 4 GB boundary, above 4 GB", w % layout::kWindowBytes == 0 && w >= layout::kWindowBytes,
-         "the hint 0x%llX; landed %s", U(layout::kWindowHint), w == layout::kWindowHint ? "at the hint" : "elsewhere");
+         "the hint 0x%llX; landed %s", U(g_reserved.window.hint), w == g_reserved.window.hint ? "at the hint" : "elsewhere");
+    Line("  g_imageAt is window + ImageBase() - 0x400000", bof3::image::g_imageAt == w, "0x%llX", U(bof3::image::g_imageAt));
     {
-        const bof3::os::WindowReserved again = bof3::os::ReserveWindow4G(0);
-        Line("  a second window, no hint", again.base && again.base % layout::kWindowBytes == 0 && again.base != w,
-             "0x%llX by %s (%u asked), released", U(again.base), again.method, again.tries);
+        const bof3::os::AddrWindow again = bof3::os::ReserveAddrWindow();
+        Line("  a second window", again.base && again.base % layout::kWindowBytes == 0 && again.base != w,
+             "0x%llX at the hint 0x%llX, released", U(again.base), U(again.hint));
         if (again.base) VirtualFree(reinterpret_cast<void*>(again.base), 0, MEM_RELEASE);
     }
     Line("image: the word base", bof3::ImageBase() == g_reserved.base && g_reserved.base == 0x400000,
@@ -565,47 +587,46 @@ int Main() {
     Line("stack: committed whole", g_reserved.stack_error == 0, "error %lu", (unsigned long)g_reserved.stack_error);
     {
         bool all = true;
-        for (const layout::Range& r : layout::kRanges) {
+        for (const Row& row : kRows) {
             char why[160] = "";
-            std::uint64_t lo = r.lo, hi = r.hi;
-            // .game and .pool commit to the page: rows end on pages already.
-            const bool ok = RangeIs(lo, hi, r.opened, why, sizeof why);
+            const std::uint64_t lo = row.r.lo, hi = row.r.hi;
+            const bool ok = RangeIs(lo, hi, row.opened, why, sizeof why);
             all &= ok;
-            Say("  word 0x%08llX..0x%08llX  %-44s %s%s%s", U(lo), U(hi), r.what, r.opened ? "committed RW" : "no access",
+            Say("  word 0x%08llX..0x%08llX  %-44s %s%s%s", U(lo), U(hi), row.what, row.opened ? "committed RW" : "no access",
                 ok ? "" : "  -- NOT: ", why);
         }
-        Line("the layout table's rows as the system maps them", all, "%u rows", (unsigned)(sizeof layout::kRanges / sizeof layout::kRanges[0]));
+        Line("the layout table's rows as the system maps them", all, "%u rows", (unsigned)(sizeof kRows / sizeof kRows[0]));
     }
 
-    Say("-- the window stack (os::RunOnPlacedStack, words 0x%X..0x%X)", (unsigned)layout::kStackLo, (unsigned)layout::kStackHi);
+    Say("-- the window stack (os::RunOnPlacedStack, words 0x%X..0x%X)", (unsigned)kStackLo, (unsigned)kStackHi);
     const Limits before = ReadLimits();
     {
         OnStack o;
-        const bool ran = bof3::os::RunOnPlacedStack(At(layout::kStackLo), At(layout::kStackHi), &Look, &o);
+        const bool ran = bof3::os::RunOnPlacedStack(At(kStackLo), At(kStackHi), &Look, &o);
         const Limits after = ReadLimits();
-        Line("placed: a function runs there", ran && o.local_word >= layout::kStackLo && o.local_word < layout::kStackHi,
+        Line("placed: a function runs there", ran && o.local_word >= kStackLo && o.local_word < kStackHi,
              "a local at word 0x%X", (unsigned)o.local_word);
-        Line("  movl %esp there is the word", o.esp > layout::kStackLo && o.esp < layout::kStackHi,
+        Line("  movl %esp there is the word", o.esp > kStackLo && o.esp < kStackHi,
              "esp 0x%08X", (unsigned)o.esp);
-        Line("  the thread block's limits there", o.tib.base == At(layout::kStackHi) && o.tib.limit == At(layout::kStackLo) &&
-                                                       o.tib.dealloc == At(layout::kStackLo),
+        Line("  the thread block's limits there", o.tib.base == At(kStackHi) && o.tib.limit == At(kStackLo) &&
+                                                       o.tib.dealloc == At(kStackLo),
              "StackBase %p StackLimit %p DeallocationStack %p", o.tib.base, o.tib.limit, o.tib.dealloc);
-        Line("  GetCurrentThreadStackLimits there", o.lim_lo == reinterpret_cast<ULONG_PTR>(At(layout::kStackLo)) &&
-                                                        o.lim_hi == reinterpret_cast<ULONG_PTR>(At(layout::kStackHi)),
+        Line("  GetCurrentThreadStackLimits there", o.lim_lo == reinterpret_cast<ULONG_PTR>(At(kStackLo)) &&
+                                                        o.lim_hi == reinterpret_cast<ULONG_PTR>(At(kStackHi)),
              "words 0x%llX..0x%llX", U(o.lim_lo - w), U(o.lim_hi - w));
         Line("  the limits restored after", Same(before, after), "StackBase %p StackLimit %p DeallocationStack %p", after.base,
              after.limit, after.dealloc);
     }
     {
         int r = 0;
-        bof3::os::RunOnPlacedStack(At(layout::kStackLo), At(layout::kStackHi), &ThrowCatch, &r);
+        bof3::os::RunOnPlacedStack(At(kStackLo), At(kStackHi), &ThrowCatch, &r);
         Line("placed: a C++ throw 4 frames deep caught there", r == 1, "result %d; the throwing frame at word 0x%X", r,
              (unsigned)g_deep_word);
     }
     {
         int r = 0;
         g_seh_code = 0;
-        bof3::os::RunOnPlacedStack(At(layout::kStackLo), At(layout::kStackHi), &SehOnPlaced, &r);
+        bof3::os::RunOnPlacedStack(At(kStackLo), At(kStackHi), &SehOnPlaced, &r);
         std::uint32_t fw = 0;
         WordOf(reinterpret_cast<void*>(g_seh_frame), &fw);
         Line("placed: a fault 4 frames deep reaches a frame handler", r == 1 && g_seh_code == 0xC0000005u &&
@@ -619,7 +640,7 @@ int Main() {
         std::snprintf(g_dump_path, sizeof g_dump_path, "%sbased_start_win_%lu.dmp", dir, GetCurrentProcessId());
         void* vh = AddVectoredExceptionHandler(1, &DumpingHandler);
         int r = 0;
-        bof3::os::RunOnPlacedStack(At(layout::kStackLo), At(layout::kStackHi), &FaultForDump, &r);
+        bof3::os::RunOnPlacedStack(At(kStackLo), At(kStackHi), &FaultForDump, &r);
         RemoveVectoredExceptionHandler(vh);
         std::uint64_t lo = 0, size = 0, rsp = 0;
         DWORD threads = 0;
@@ -631,8 +652,8 @@ int Main() {
         Line("placed: a vectored handler's minidump there", r == 2 && g_vh_code == 0xC0000005u && g_dump_ok,
              "the handler saw 0x%08lX with rsp at word 0x%X; MiniDumpWriteDump %s (error %lu)", g_vh_code, (unsigned)vh_w,
              g_dump_ok ? "wrote the dump" : "failed", (unsigned long)g_dump_err);
-        Line("  the dump's thread stack is the window stack", read && lo_w >= layout::kStackLo && lo <= g_vh_rsp &&
-                                                                  lo + size == reinterpret_cast<std::uintptr_t>(At(layout::kStackHi)) &&
+        Line("  the dump's thread stack is the window stack", read && lo_w >= kStackLo && lo <= g_vh_rsp &&
+                                                                  lo + size == reinterpret_cast<std::uintptr_t>(At(kStackHi)) &&
                                                                   rsp == g_vh_rsp,
              "%lu threads; this thread's stack memory words 0x%X..0x%llX (0x%llX bytes, the fault's frames inside); the "
              "exception stream's rsp word 0x%X", threads, (unsigned)lo_w, U(lo + size - w), U(size), (unsigned)rsp_w);
@@ -640,7 +661,7 @@ int Main() {
     }
     {
         OwnCase c;
-        bof3::os::RunOnPlacedStack(At(layout::kStackLo), At(layout::kStackHi), &OwnFromPlaced, &c);
+        bof3::os::RunOnPlacedStack(At(kStackLo), At(kStackHi), &OwnFromPlaced, &c);
         const Limits after = ReadLimits();
         Line("placed: an OwnStack (a fiber) run from there", c.result == bof3::os::OwnStackResult::Done && c.caught == 1 &&
                                                                  c.own_local_word == 0xFFFFFFFF,

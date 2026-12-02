@@ -3,6 +3,11 @@
 if(WIN32)
   file(GLOB _os_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/win32/*.cpp ${CMAKE_CURRENT_LIST_DIR}/file.cpp
        ${CMAKE_CURRENT_LIST_DIR}/heap_arena.cpp)
+  # The based image's window (os/addr_window.h): the 64-bit build's alone, so
+  # the 32-bit build's objects stay as they were (tools/codegen_same.py).
+  if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+    list(FILTER _os_sources EXCLUDE REGEX "/win32/addr_window\.cpp$")
+  endif()
 else()
   file(GLOB _os_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_LIST_DIR}/posix/*.cpp ${CMAKE_CURRENT_LIST_DIR}/file.cpp
        ${CMAKE_CURRENT_LIST_DIR}/heap_arena.cpp)

@@ -154,12 +154,12 @@ void CheckLayout() {
     CheckRange(".stub", Img(kStubVa), Img(kGameVa), false);
     CheckRange(".game", Img(kGameVa), Img(kPoolVa), true);
     CheckRange(".pool", Img(kPoolVa), Img(kOwnVa), true);
-    CheckRange("the stack's guard", kGuardLo, kStackLo, false);
-    CheckRange("the main thread's stack", kStackLo, kStackHi, true);
+    CheckRange("the stack's guard", kStackGuard.lo, kStack.lo, false);
+    CheckRange("the main thread's stack", kStack.lo, static_cast<std::uint32_t>(kStack.hi), true);
     Log("layout: in the window, the header page and .stub no access; .game 0x%08X +0x%X and .pool 0x%08X +0x%X "
         "read-write (VAs; the image at word 0x%08X); the stack words 0x%08X..0x%08X read-write over its 16 KB guard",
         (unsigned)kGameVa, (unsigned)kGameSize, (unsigned)kPoolVa, (unsigned)kPoolSize, (unsigned)ImageBase(),
-        (unsigned)kStackLo, (unsigned)kStackHi);
+        (unsigned)kStack.lo, (unsigned)kStack.hi);
 }
 
 // What the entry did, refused by name where it failed; and at a moved base
@@ -170,20 +170,22 @@ void Fence() {
     if (!r.ran)
         Fatal("start-up: bof3x.dll's .CRT$XCB entry did not run (exe_window_win32.cpp): no window was reserved, and "
               "every place would be wrong");
-    if (!r.window)
-        RefuseRange("the 4 GB window on a 4 GB boundary (docs/based-image-design.md 2.1; the last method tried: see "
-                    "the next line)",
-                    kWindowHint, kWindowHint + kWindowBytes, r.window_error);
-    Log("window: 0x%llX..0x%llX, 4 GB with no access on a 4 GB boundary, by %s (%u reservations asked), before every "
-        "initialiser of ours (.CRT$XCB)",
-        static_cast<unsigned long long>(r.window), static_cast<unsigned long long>(r.window + kWindowBytes), r.method,
-        r.tries);
+    if (!r.window.base)
+        Fatal("start-up: no 4 GB window on a 4 GB boundary could be reserved (VirtualAlloc2 at every hint, then 8 GB "
+              "reserved and the aligned 4 GB inside, twice; the last error %d): the based image has no place "
+              "(docs/based-image-design.md 2.1)",
+              r.window.error);
+    Log("window: 0x%llX..0x%llX, 4 GB with no access on a 4 GB boundary, %s 0x%llX, before every initialiser of "
+        "ours (.CRT$XCB, os::ReserveAddrWindow)",
+        static_cast<unsigned long long>(r.window.base), static_cast<unsigned long long>(r.window.base + kWindowBytes),
+        r.window.hint ? "VirtualAlloc2 at the hint" : "VirtualAlloc2 with no hint, or 8 GB reserved and the aligned 4 GB inside; hint",
+        static_cast<unsigned long long>(r.window.hint));
     if (r.image_error != 0)
         RefuseRange("the image's .game and .pool in the window", image::g_window + Img(kGameVa), image::g_window + Img(kOwnVa),
                     r.image_error);
     if (r.stack_error != 0)
-        RefuseRange("the main thread's stack in the window", image::g_window + kStackLo, image::g_window + kStackHi,
-                    r.stack_error);
+        RefuseRange("the main thread's stack and its guard in the window (a moved image's span may cover them)",
+                    image::g_window + kStackGuard.lo, image::g_window + kStack.hi, r.stack_error);
     Log("fence: the image at word 0x%08X (host: says whether it moved); the rest of the window, the linked span "
         "included, no access since the window was born (docs/based-image-design.md 2.3)",
         (unsigned)ImageBase());
@@ -761,10 +763,10 @@ void EngineOnWindow(void* p) {
 extern "C" __declspec(dllexport) int __cdecl Engine_Main(void* hinstance, const char* command_line, int show) {
     using namespace bof3;
     EngineRun run{hinstance, command_line, show, 0};
-    if (!os::RunOnPlacedStack(At(window_layout::kStackLo), At(window_layout::kStackHi), &EngineOnWindow, &run))
+    if (!os::RunOnPlacedStack(At(window_layout::kStack.lo), At(static_cast<std::uint32_t>(window_layout::kStack.hi)), &EngineOnWindow, &run))
         Fatal("start-up: the switch onto the main thread's placed stack, words 0x%08X..0x%08X in the window, failed "
               "(error %lu)",
-              (unsigned)window_layout::kStackLo, (unsigned)window_layout::kStackHi, GetLastError());
+              (unsigned)window_layout::kStack.lo, (unsigned)window_layout::kStack.hi, GetLastError());
     return run.code;
 }
 #endif

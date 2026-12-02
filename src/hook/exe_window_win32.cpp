@@ -38,19 +38,20 @@
 #include "common/image_base.h"
 #include "game/draw_pool_room.h"
 #include "os/memory.h"
-#include "os/placed.h"
+#include "os/addr_window.h"
 
 extern "C" IMAGE_DOS_HEADER __ImageBase;   // this DLL's own base (the PE linker's)
 
 namespace bof3 {
 
 namespace image {
-// image_base.h: the window's native base, set once below; and this DLL's own
-// base, for a message that names an address of ours as module + offset
-// (code_word.h CallerTag; crt_rest.cpp). On POSIX both are the POSIX
-// start-up's (exe_host_posix.cpp, WB5a); if one file comes to define them for
-// both systems, these two lines go there.
+// image_base.h: the window's native base and the image's place for the asm
+// (g_window + ImageBase() - 0x400000; the based task switch reads them as
+// Bof3_Window and Bof3_ImageAt), set once below; and this DLL's own base, for
+// a message that names an address of ours as module + offset (code_word.h
+// CallerTag; crt_rest.cpp). On POSIX the three are exe_host_posix.cpp's.
 std::uintptr_t g_window = 0;
+std::uintptr_t g_imageAt = 0;
 std::uintptr_t g_ownBase = 0;
 }  // namespace image
 
@@ -63,17 +64,17 @@ namespace {
 using namespace exe_layout;
 using namespace window_layout;
 
-static_assert(window_layout::kRoomLo == window::kRoomLo && window_layout::kRoomHi == window::kRoomHi,
-              "the room of ours: exe_window.h and image_base.h agree");
+static_assert(window::kRoomLo == kRoom.lo && window::kRoomHi == kRoom.hi,
+              "the room of ours is the layout table's (image_base.h, hook/window_layout.h)");
 
 constexpr std::uint32_t kSpan = kImageSpan;   // the image's span here: Capcom's sections and .pool
 
 void* WordAt(std::uint64_t window, std::uint32_t word) { return reinterpret_cast<void*>(window + word); }
 
 // The image's word base: BOF3X_IMAGEBASE when it names a base the 16 MB reach
-// (below the room of ours, kRoomLo) holds at a 64 KB boundary, else 0x400000 - a value that is not such a base
-// is SetHost's to refuse with its own sentence (as exe_host_posix.cpp
-// BaseAsked). GetEnvironmentVariableA: kernel32, ready before any initialiser.
+// (below the room of ours) holds at a 64 KB boundary, else 0x400000 - a value
+// that is not such a base is SetHost's to refuse with its own sentence (as
+// exe_host_posix.cpp BaseAsked). GetEnvironmentVariableA: kernel32, ready before any initialiser.
 std::uint32_t BaseAsked(bool* asked) {
     char text[32];
     const DWORD n = GetEnvironmentVariableA("BOF3X_IMAGEBASE", text, sizeof text);
@@ -81,7 +82,7 @@ std::uint32_t BaseAsked(bool* asked) {
     if (n == 0 || n >= sizeof text) return kImageBase;
     char* end = nullptr;
     const unsigned long long v = std::strtoull(text, &end, 0);
-    if (!end || *end || v < 0x10000 || v % 0x10000 || v + kSpan > kRoomLo) return kImageBase;
+    if (!end || *end || v < 0x10000 || v % 0x10000 || v + kSpan > kRoom.lo) return kImageBase;
     return static_cast<std::uint32_t>(v);
 }
 
@@ -89,32 +90,37 @@ void Reserve() {
     exe_window::Reserved& r = exe_window::g_reserved;
     r.ran = true;
     // 1. The window.
-    const os::WindowReserved w = os::ReserveWindow4G(kWindowHint);
-    r.window = w.base;
-    r.method = w.method;
-    r.tries = w.tries;
-    r.window_error = w.error;
+    r.window = os::ReserveAddrWindow();
+    const std::uintptr_t window = r.window.base;
     // 2. The bases. ImageBase() is set even without a window, so the tables
     // built from places still build; Engine_Main refuses the start then.
     r.base = BaseAsked(&r.base_asked);
     SetImageBase(r.base);
     image::g_ownBase = reinterpret_cast<std::uintptr_t>(&__ImageBase);
-    if (!w.base) return;
-    image::g_window = w.base;
+    if (!window) return;
+    image::g_window = window;
+    // Img(0) is the image's move, ImageBase() - 0x400000, read signed as the
+    // narrow asm reads Bof3_ImageMove (as exe_host_posix.cpp sets it).
+    image::g_imageAt = window + static_cast<std::int32_t>(Img(0));
     // 3. The image: .game and .pool, and the stamp DrawPool_Reserve looks
     // for, as make_exe.py writes it into the narrow file's .pool.
-    void* const game = WordAt(w.base, Img(kGameVa));
+    void* const game = WordAt(window, Img(kGameVa));
     if (os::MemCommit(game, kGameSize + kPoolSize, os::Prot::ReadWrite) == game) {
-        std::memcpy(WordAt(w.base, Img(kPoolVa)), draw_pool_room::kStamp, sizeof draw_pool_room::kStamp);
+        std::memcpy(WordAt(window, Img(kPoolVa)), draw_pool_room::kStamp, sizeof draw_pool_room::kStamp);
         r.image_error = 0;
     } else {
         r.image_error = GetLastError();
     }
     // 4. The stack, committed whole (design 2.3: 1 MB of commit charge, and
     // nothing depends on the system's stack growth); the guard under it is
-    // the window's own no access.
-    void* const stack = WordAt(w.base, kStackLo);
-    r.stack_error = os::MemCommit(stack, kStackHi - kStackLo, os::Prot::ReadWrite) == stack ? 0 : GetLastError();
+    // the window's own no access. A moved image whose span would cover either
+    // is refused, as the narrow build's stack reservation refuses it: inside
+    // the window the two would not collide on their own.
+    void* const stack = WordAt(window, kStack.lo);
+    if (r.base < kStack.hi && Img(kOwnVa) > kStackGuard.lo)
+        r.stack_error = ERROR_ALREADY_EXISTS;
+    else
+        r.stack_error = os::MemCommit(stack, kStack.hi - kStack.lo, os::Prot::ReadWrite) == stack ? 0 : GetLastError();
 }
 
 // The C runtime's initialiser table (_initterm, __xc_a..__xc_z): .CRT$XCB sorts

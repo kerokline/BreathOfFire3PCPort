@@ -1,5 +1,5 @@
-// bof3::os on Windows: a run on a placed stack, the based image's window, and
-// what holds a range is VirtualQuery's answer (os/placed.h).
+// bof3::os on Windows: a run on a placed stack, and what holds a range is
+// VirtualQuery's answer (os/placed.h).
 #include "os/placed.h"
 
 #include <windows.h>
@@ -129,83 +129,6 @@ bool RunOnPlacedStack(void* limit, void* base, void (*fn)(void*), void* arg) noe
     return true;
 }
 
-namespace {
-
-constexpr std::uintptr_t k4G = 0x100000000ull;
-
-using VirtualAlloc2Fn = PVOID(WINAPI*)(HANDLE, PVOID, SIZE_T, ULONG, ULONG, MEM_EXTENDED_PARAMETER*, ULONG);
-
-// VirtualAlloc2 (Windows 10 1803 and later), looked up: the executable must
-// still load where it is missing, and then the fallback serves.
-VirtualAlloc2Fn FindVirtualAlloc2() {
-    HMODULE kb = GetModuleHandleW(L"kernelbase.dll");
-    if (!kb) return nullptr;
-    return reinterpret_cast<VirtualAlloc2Fn>(reinterpret_cast<void*>(GetProcAddress(kb, "VirtualAlloc2")));
-}
-
-}  // namespace
-
-// The window (os/placed.h): (a) VirtualAlloc2 aligned, at `lowest` then
-// anywhere; (b) reserve 8 GB, release, reserve the aligned 4 GB inside, twice.
-WindowReserved ReserveWindow4G(std::uintptr_t lowest) noexcept {
-    WindowReserved r{0, "no method tried", 0, 0};
-    if (const VirtualAlloc2Fn va2 = FindVirtualAlloc2()) {
-        const std::uintptr_t hints[2] = {lowest, 0};
-        for (unsigned i = 0; i < (lowest ? 2u : 1u); ++i) {
-            MEM_ADDRESS_REQUIREMENTS req{};
-            req.LowestStartingAddress = reinterpret_cast<PVOID>(hints[i]);
-            req.HighestEndingAddress = nullptr;
-            req.Alignment = k4G;
-            MEM_EXTENDED_PARAMETER param{};
-            param.Type = MemExtendedParameterAddressRequirements;
-            param.Pointer = &req;
-            ++r.tries;
-            void* p = va2(GetCurrentProcess(), nullptr, k4G, MEM_RESERVE, PAGE_NOACCESS, &param, 1);
-            if (p && reinterpret_cast<std::uintptr_t>(p) % k4G == 0) {
-                r.base = reinterpret_cast<std::uintptr_t>(p);
-                r.method = i == 0 && lowest ? "VirtualAlloc2, MEM_ADDRESS_REQUIREMENTS (4 GB aligned), at the hint"
-                                            : "VirtualAlloc2, MEM_ADDRESS_REQUIREMENTS (4 GB aligned), anywhere";
-                r.error = 0;
-                return r;
-            }
-            if (p) {   // not on a boundary: never seen; let it go, and say so
-                VirtualFree(p, 0, MEM_RELEASE);
-                r.error = ERROR_INVALID_ADDRESS;
-            } else {
-                r.error = GetLastError();
-            }
-            r.method = "VirtualAlloc2 refused";
-        }
-    } else {
-        r.method = "VirtualAlloc2 missing";
-    }
-    for (unsigned t = 0; t < 2; ++t) {
-        ++r.tries;
-        void* p = VirtualAlloc(nullptr, 2 * k4G, MEM_RESERVE, PAGE_NOACCESS);
-        if (!p) {
-            r.error = GetLastError();
-            r.method = "8 GB reserve refused";
-            return r;
-        }
-        // The first 4 GB boundary inside the 8 GB, as a place in it: the
-        // distance up to the boundary added to the block's own address.
-        void* const at = static_cast<char*>(p) + (k4G - reinterpret_cast<std::uintptr_t>(p) % k4G) % k4G;
-        VirtualFree(p, 0, MEM_RELEASE);
-        ++r.tries;
-        void* w = VirtualAlloc(at, k4G, MEM_RESERVE, PAGE_NOACCESS);
-        if (w == at) {
-            r.base = reinterpret_cast<std::uintptr_t>(w);
-            r.method = t == 0 ? "8 GB reserved, released, the aligned 4 GB reserved inside"
-                              : "8 GB reserved, released, the aligned 4 GB reserved inside (second try)";
-            r.error = 0;
-            return r;
-        }
-        r.error = w ? ERROR_INVALID_ADDRESS : GetLastError();
-        if (w) VirtualFree(w, 0, MEM_RELEASE);
-        r.method = "the aligned 4 GB taken between the release and the reserve";
-    }
-    return r;
-}
 #else
 // Refused, nothing run (os/placed.h): the 32-bit build's loader places the
 // main thread's stack from the executable's header, and no Windows start-up of

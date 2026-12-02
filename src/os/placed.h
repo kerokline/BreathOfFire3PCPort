@@ -34,20 +34,6 @@
 // 32-bit build's words are its addresses, and its loader places the main
 // thread's stack from the executable's header.
 //
-// ReserveWindow4G: the based image's window (docs/based-image-design.md 2.1):
-// 4 GB of address space reserved with no access, on a 4 GB boundary, at or
-// above `lowest` where the system can say so. Windows x86-64: VirtualAlloc2
-// with MEM_ADDRESS_REQUIREMENTS (alignment 4 GB) at `lowest`, then anywhere;
-// where VirtualAlloc2 is missing or refuses, 8 GB reserved anywhere, released,
-// and the aligned 4 GB inside it reserved at its address - twice, since
-// another thread may take the room between. Only system calls: it runs
-// before any initialiser of ours (a .CRT$XCB entry), with nothing allocated.
-// `base` 0 when no method gave a window; `error` the last system error.
-// Windows i686: not defined (no caller: the based build is 64-bit, and the
-// 32-bit objects stay as they were, tools/codegen_same.py). POSIX: not defined here
-// (the POSIX start-up, WB5a, maps its window in the .preinit_array entry; a
-// posix/placed.cpp body of this declaration may join the two).
-//
 // MemHolders: the mappings that overlap [lo, hi), one per line ("lo-hi
 // protection name"), for a refusal's message. POSIX: /proc/self/maps.
 // Windows: VirtualQuery's regions, a module's file name for an image.
@@ -65,14 +51,6 @@
 namespace bof3::os {
 
 bool RunOnPlacedStack(void* limit, void* base, void (*fn)(void*), void* arg) noexcept;
-
-struct WindowReserved {
-    std::uintptr_t base;   // the window's first byte, on a 4 GB boundary; 0: none
-    const char* method;    // static text: how it was taken, or what failed last
-    unsigned tries;        // reservations asked of the system
-    std::uint32_t error;   // the last system error (0 when base is not 0)
-};
-WindowReserved ReserveWindow4G(std::uintptr_t lowest) noexcept;
 
 std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
 
