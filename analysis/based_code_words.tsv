@@ -69,15 +69,15 @@ src/hook/bind.cpp	292	narrow_call	kBind[a].ours	-	[](std::uint16_t a, std::uint1
 src/hook/bind.cpp	292	narrow_call	kBind[b].ours	-	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
 src/hook/bind.cpp	298	narrow_call	kBind[i].ours	-	std::lower_bound(begin, end, ours, [](std::uint16_t i, std::uint32_t v) { return Key(kBind[i].ours) < v; });
 src/hook/bind.cpp	299	narrow_call	kBind[*p].ours	-	return p != end && Key(kBind[*p].ours) == ours ? kBind[*p].va : 0;
-src/hook/bind.cpp	433	narrow_call	r.ours	-	if (Bind_VaOf(Key(r.ours)) != 0) Fatal(" ", r.ours);
-src/hook/bind.cpp	451	narrow_call	r.ours	-	if (e[0] != 0xE9 || expect + 5 + static_cast<std::uint32_t>(rel) != Key(r.ours))
-src/hook/bind.cpp	478	narrow_call	reinterpret_cast<const void*>(&DirectSoundThunk)	-	Bind_VaOf(Key(reinterpret_cast<const void*>(&DirectSoundThunk))) != 0)
+src/hook/bind.cpp	453	narrow_call	r.ours	-	if (Bind_VaOf(Key(r.ours)) != 0) Fatal(" ", r.ours);
+src/hook/bind.cpp	471	narrow_call	r.ours	-	if (e[0] != 0xE9 || expect + 5 + static_cast<std::uint32_t>(rel) != Key(r.ours))
+src/hook/bind.cpp	498	narrow_call	reinterpret_cast<const void*>(&DirectSoundThunk)	-	Bind_VaOf(Key(reinterpret_cast<const void*>(&DirectSoundThunk))) != 0)
 src/hook/detour.cpp	332	narrow	callee	CloneOriginal, a Fatal on x86-64 (detour.cpp:291-296) - hosted only	const auto callee_va = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(callee));
-src/hook/gapwatch.cpp	670	narrow_call	reinterpret_cast<void*>(&PlantedRead)	a self-test compares a function's place with a word - diagnostic	Check(first_eip >= Va(reinterpret_cast<void*>(&PlantedRead)) && first_eip < Va(reinterpret_cast<void*>(&PlantedRead)) + 64,
-src/hook/gapwatch.cpp	670	narrow_call	reinterpret_cast<void*>(&PlantedRead)	a self-test compares a function's place with a word - diagnostic	Check(first_eip >= Va(reinterpret_cast<void*>(&PlantedRead)) && first_eip < Va(reinterpret_cast<void*>(&PlantedRead)) + 64,
-src/hook/gapwatch.cpp	682	narrow_call	reinterpret_cast<void*>(&PlantedWrite)	a self-test compares a function's place with a word - diagnostic	Check(g_range[0].w_eip >= Va(reinterpret_cast<void*>(&PlantedWrite)) &&
-src/hook/gapwatch.cpp	683	narrow_call	reinterpret_cast<void*>(&PlantedWrite)	a self-test compares a function's place with a word - diagnostic	g_range[0].w_eip < Va(reinterpret_cast<void*>(&PlantedWrite)) + 64,
-src/hook/gapwatch.cpp	736	narrow_call	reinterpret_cast<void*>(&PlantedRead)	a self-test compares a function's place with a word - diagnostic	Check(g_range[2].eip >= Va(reinterpret_cast<void*>(&PlantedRead)) &&
-src/hook/gapwatch.cpp	737	narrow_call	reinterpret_cast<void*>(&PlantedRead)	a self-test compares a function's place with a word - diagnostic	g_range[2].eip < Va(reinterpret_cast<void*>(&PlantedRead)) + 64,
+src/hook/gapwatch.cpp	678	narrow_call	reinterpret_cast<void*>(&PlantedRead)	a self-test compares a function's place with a word - diagnostic	Check(first_eip >= Va(reinterpret_cast<void*>(&PlantedRead)) && first_eip < Va(reinterpret_cast<void*>(&PlantedRead)) + 64,
+src/hook/gapwatch.cpp	678	narrow_call	reinterpret_cast<void*>(&PlantedRead)	a self-test compares a function's place with a word - diagnostic	Check(first_eip >= Va(reinterpret_cast<void*>(&PlantedRead)) && first_eip < Va(reinterpret_cast<void*>(&PlantedRead)) + 64,
+src/hook/gapwatch.cpp	690	narrow_call	reinterpret_cast<void*>(&PlantedWrite)	a self-test compares a function's place with a word - diagnostic	Check(g_range[0].w_eip >= Va(reinterpret_cast<void*>(&PlantedWrite)) &&
+src/hook/gapwatch.cpp	691	narrow_call	reinterpret_cast<void*>(&PlantedWrite)	a self-test compares a function's place with a word - diagnostic	g_range[0].w_eip < Va(reinterpret_cast<void*>(&PlantedWrite)) + 64,
+src/hook/gapwatch.cpp	744	narrow_call	reinterpret_cast<void*>(&PlantedRead)	a self-test compares a function's place with a word - diagnostic	Check(g_range[2].eip >= Va(reinterpret_cast<void*>(&PlantedRead)) &&
+src/hook/gapwatch.cpp	745	narrow_call	reinterpret_cast<void*>(&PlantedRead)	a self-test compares a function's place with a word - diagnostic	g_range[2].eip < Va(reinterpret_cast<void*>(&PlantedRead)) + 64,
 src/hook/statehash.cpp	496	low32	Bind_Ours(Bind_RowVa((next() >> 8) % rows))	-	w = Low32(Bind_Ours(Bind_RowVa((next() >> 8) % rows)));
 src/hook/wav_dump.cpp	746	low32	&HookDirectSoundCreate	-	PatchSlotWord(slot, OwnCode(&HookDirectSoundCreate));

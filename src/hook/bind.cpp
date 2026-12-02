@@ -299,6 +299,26 @@ std::uint32_t Bind_VaOfFunction(std::uint32_t ours) {
     return p != end && Key(kBind[*p].ours) == ours ? kBind[*p].va : 0;
 }
 
+#if defined(BOF3X_BASED)
+std::uint32_t Bind_VaOfFunction(const void* ours) {
+    // the rows' indices by our native address, sorted on first use (the game's thread)
+    static std::uint16_t by_ours[kRows];
+    static bool built = false;
+    const auto at = [](std::uint16_t i) { return reinterpret_cast<std::uintptr_t>(kBind[i].ours); };
+    if (!built) {
+        for (unsigned i = 0; i < kRows; ++i) by_ours[i] = static_cast<std::uint16_t>(i);
+        std::sort(by_ours, by_ours + kRows, [&](std::uint16_t a, std::uint16_t b) { return at(a) < at(b); });
+        built = true;
+    }
+    const std::uintptr_t key = reinterpret_cast<std::uintptr_t>(ours);
+    const std::uint16_t* const begin = by_ours;
+    const std::uint16_t* const end = by_ours + kRows;
+    const std::uint16_t* p =
+        std::lower_bound(begin, end, key, [&](std::uint16_t i, std::uintptr_t v) { return at(i) < v; });
+    return p != end && at(*p) == key ? kBind[*p].va : 0;
+}
+#endif
+
 bool Bind_TableMeasured() { return g_measured; }
 
 std::uint32_t Bind_TableLo() { return g_table ? g_table | kSpanLo : 0; }

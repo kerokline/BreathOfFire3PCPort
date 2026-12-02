@@ -70,7 +70,14 @@ constexpr std::uintptr_t kTebStackBase = 0x08, kTebStackLimit = 0x10, kTebDeallo
 // the 32-bit build; on the 64-bit one a Fatal at or above 4 GB, where no
 // word of the game could hold it (x64-build-design.md 7.1).
 std::uint32_t Narrow(std::uintptr_t v, const char* what) {
-#if UINTPTR_MAX > 0xFFFFFFFFu
+#if defined(BOF3X_BASED)
+    // The based build: the main stack lies in the window, and its word is the
+    // address less the window's base (docs/based-image-design.md 2.2, 9.2).
+    if (v - image::g_window > 0xFFFFFFFFu)
+        Fatal("stackwatch: %s 0x%llX lies outside the window 0x%llX.., where no word of the game can hold it", what,
+              static_cast<unsigned long long>(v), static_cast<unsigned long long>(image::g_window));
+    return static_cast<std::uint32_t>(v - image::g_window);
+#elif UINTPTR_MAX > 0xFFFFFFFFu
     if (v > 0xFFFFFFFFu)
         Fatal("stackwatch: %s 0x%llX lies at or above 4 GB, where no word of the game can hold it", what,
               static_cast<unsigned long long>(v));
