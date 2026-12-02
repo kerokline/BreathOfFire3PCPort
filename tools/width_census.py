@@ -99,6 +99,12 @@ the live files alone; --check gates the live rows only.
                   other         anything else (the argument is in `token`)
                 and `fnptr` in `type`'s suffix ` [fn]` when T is a function-pointer
                 type (spelled, or an alias `using X = R (__cdecl*)(...)`).
+                When T is a template parameter of the function the cast is in
+                (`template <typename T> T Fn(U a) { return reinterpret_cast<T>(...); }`),
+                its callers decide (template_side below): `type` gains
+                ` [tmpl:fn]`, ` [tmpl:data]`, ` [tmpl:mixed]`, ` [tmpl:scalar]`
+                or ` [tmpl:uncalled]`, and ` [fn]` when every instantiation is
+                a function pointer (or an uncalled helper is named `Fn` / `Raw`).
   long          `unsigned long` and `long` spelled in src/ (not `long long`,
                 not `long double`): `detail` ul or l. And the generated ctypes:
                 one row per symbols.toml [[data]] / [[block]] entry whose ctype
@@ -419,6 +425,168 @@ def typed_names(toml):
     return typed, {e['name'] for e in funcs}, data, blocks
 
 
+# --------------------------------------------------------------------------
+# A widening whose target is a template parameter (W3-t, before stage B's wave 3)
+# --------------------------------------------------------------------------
+#
+# `template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(
+# static_cast<std::uintptr_t>(address)); }`: T is not visibly a function type, so
+# the type mark alone would call the row `word`, yet every caller may spell
+# `Fn<void (__cdecl*)(int)>(::bof3::Code(k.v))` - a code word (22 rows of waves 1
+# and 2 were this; docs/wide-image-stage-b.md 3). The side comes from the callers:
+# the explicit template arguments at every use of the helper's name in its file
+# (and, for a header, in the live files that include it). One argument is
+#   fn      a function-pointer type, spelled or an alias the census knows (fp_aliases,
+#           and the named rule of the type mark: Handler, HookFn, Step, *Fn)
+#   data    a pointer type that is no function pointer (it spells `*`)
+#   (none)  anything else, a scalar (`Get<short>`): it never reaches the cast
+#           (shisu.cpp's `if constexpr (std::is_pointer_v<T>)`), so it does not vote
+# and the row is `fn` if every vote is fn, `data` if every one is data, `mixed`
+# with both, `scalar` when it is called but never with a pointer (area_map.cpp's
+# `Get<float>`: the cast's branch is never instantiated), `uncalled` with no
+# call that spells its arguments. An uncalled helper named `Fn` or `Raw` (or
+# ending in `Fn`) counts as fn by its name - the units of waves 1 and 2 chose
+# CodeFn for three uncalled `Fn<T>` helpers so; any other uncalled, scalar or mixed row
+# keeps its side by the type mark (word) and shows its mark in `type`
+# (the based view's side `template_mixed` for a mixed one), for a person to read.
+
+TEMPLATE_KW = re.compile(r'\btemplate\s*<')
+TEMPLATE_PARAM = re.compile(r'^\s*(?:typename|class)\s*(?:\.\.\.\s*)?(\w+)')
+
+
+def angle_args(code, lt):
+    """The top-level comma-separated arguments of the template argument list
+    whose '<' is at lt, and the position after its '>'; None if unbalanced."""
+    depth, paren, args, start = 0, 0, [], lt + 1
+    for i in range(lt, min(len(code), lt + 2000)):
+        c = code[i]
+        if c in '([{':
+            paren += 1
+        elif c in ')]}':
+            paren -= 1
+            if paren < 0:
+                return None
+        elif c == ';' and paren == 0:
+            return None
+        elif paren == 0 and c == '<':
+            depth += 1
+        elif paren == 0 and c == '>':
+            depth -= 1
+            if depth == 0:
+                args.append(code[start:i])
+                return [' '.join(a.split()) for a in args], i + 1
+        elif paren == 0 and depth == 1 and c == ',':
+            args.append(code[start:i])
+            start = i + 1
+    return None
+
+
+def template_functions(f):
+    """(body_lo, body_hi, name, [param names]) of every function template
+    defined in the file."""
+    out = []
+    code = f.code
+    for m in TEMPLATE_KW.finditer(code):
+        r = angle_args(code, m.end() - 1)
+        if not r:
+            continue
+        params, after = r
+        names = [pm.group(1) if pm else None for pm in (TEMPLATE_PARAM.match(p) for p in params)]
+        hm = re.match(r'\s*(?:(?:static|inline|constexpr|\[\[\w+\]\])\s+)*[^;{}()=]*?\b(\w+)\s*\(', code[after:after + 400])
+        if not hm or hm.group(1) in ('if', 'while', 'for', 'switch', 'return', 'sizeof', 'decltype'):
+            continue
+        pa = dc.balanced_args(code, after + hm.end() - 1)
+        if not pa:
+            continue
+        bm = re.match(r'\s*(?:const\s*)?(?:noexcept\s*)?(?:->\s*[^;{}]*)?\{', code[pa[1]:pa[1] + 200])
+        if not bm:
+            continue
+        lo = pa[1] + bm.end() - 1
+        out.append((lo, _close_brace(code, lo), hm.group(1), names))
+    return out
+
+
+def fn_type(t, aliases):
+    t = t.strip()
+    return FP_TYPE.search(t) is not None or t.rstrip('*').strip() in aliases \
+        or re.match(r'^(?:[\w:]+::)?(?:Handler|HookFn|Step|\w*Fn)$', t) is not None
+
+
+def template_vote(arg, aliases):
+    """fn, data or None for one explicit template argument (the section above)."""
+    a = re.sub(r'^(?:const|volatile|typename)\s+', '', arg.strip())
+    if fn_type(a, aliases):
+        return 'fn'
+    if a.endswith('*') or re.search(r'\*\s*(?:const\s*)?$', a):
+        return 'data'
+    return None
+
+
+def template_calls(g, name, k, aliases, own_ns=None):
+    """The votes of the explicit template arguments at the uses of `name` in g:
+    [(pos, vote)] for the k-th argument (vote fn, data or None). With own_ns
+    (the namespaces the helper is defined in) a use qualified by another
+    namespace is another function (menu_list.cpp's `As` beside `rv::As`;
+    shop_mode.cpp's `shop_states::Fn<Handler>` is its own)."""
+    out = []
+    for m in re.finditer(r'(?<![\w.])((?:(?:::)?\w+::)*)' + re.escape(name) + r'\s*<', g.code):
+        q = re.findall(r'(\w+)::', m.group(1))
+        if q and own_ns is not None and q[-1] not in own_ns:
+            continue
+        r = angle_args(g.code, m.end() - 1)
+        if not r or len(r[0]) <= k:
+            continue
+        out.append((m.start(), template_vote(r[0][k], aliases)))
+    return out
+
+
+def template_side(f, pos, targ, files, by_rel, aliases, memo):
+    """The template mark of the widening at pos in f whose target is targ:
+    (how, fn, k) with how fn / data / mixed / scalar / uncalled and k the parameter's
+    index, or None when targ is not a
+    template parameter of the function the cast is in. memo is the run's own
+    cache (file -> its templates; file -> the files that include it)."""
+    t = targ.strip()
+    if not re.fullmatch(r'\w+', t):
+        return None
+    if ('tf', f.rel) not in memo:
+        memo[('tf', f.rel)] = template_functions(f)
+    enc = [x for x in memo[('tf', f.rel)] if x[0] < pos < x[1]]
+    if not enc:
+        return None
+    lo, hi, name, params = max(enc, key=lambda x: x[0])   # the innermost
+    if t not in params:
+        return None
+    k = params.index(t)
+    pool = [f]
+    if f.rel.endswith('.h'):
+        if 'includers' not in memo:
+            inc = collections.defaultdict(list)
+            for g in files:
+                if standing_of(g.rel) == 'live':
+                    for h in dc.include_closure(g, by_rel):
+                        if h.rel != g.rel:
+                            inc[h.rel].append(g)
+            memo['includers'] = inc
+        pool += memo['includers'].get(f.rel, [])
+    own_ns = None
+    if not f.rel.endswith('.h'):
+        own_ns = {m.group(1) for m in re.finditer(r'\bnamespace\s+(\w+)\s*\{', f.code[:lo])
+                  if _close_brace(f.code, m.end() - 1) > lo}
+    calls = [v for g in pool for p, v in template_calls(g, name, k, aliases, own_ns)
+             if not (g is f and lo <= p < hi)]
+    votes = {v for v in calls if v is not None}
+    if votes == {'fn'}:
+        return 'fn', True, k
+    if votes == {'data'}:
+        return 'data', False, k
+    if votes:
+        return 'mixed', False, k
+    if calls:
+        return 'scalar', False, k   # called, never with a pointer: the cast is not instantiated
+    return 'uncalled', re.match(r'^(?:Fn|Raw|\w*Fn)$', name) is not None, k
+
+
 def fp_aliases(files):
     out = set()
     for f in files:
@@ -727,6 +895,7 @@ def scan(toml='symbols.toml'):
     funcs = defined_functions(files)
     typed, toml_funcs, data_entries, block_entries = typed_names(toml)
     aliases = fp_aliases(files)
+    tmemo = {}   # template_side's per-run cache
     sites = []
     extra = collections.Counter()
 
@@ -788,6 +957,9 @@ def scan(toml='symbols.toml'):
                 detail = classify_word(arg)
                 fn = FP_TYPE.search(targ) is not None or targ.strip().rstrip('*').strip() in aliases \
                     or re.match(r'^(?:[\w:]+::)?(?:Handler|HookFn|Step|\w*Fn)$', targ.strip()) is not None
+                tm = None if fn or in_door(f, m.start()) else template_side(f, m.start(), targ, files, by_rel, aliases, tmemo)
+                if tm:
+                    targ, fn = f'{targ} [tmpl:{tm[0]}]', tm[1]   # its callers decide (the template section above)
                 add(f, m.start(), 'widen', detail, arg, targ + (' [fn]' if fn else ''))
 
         # long
@@ -1177,12 +1349,16 @@ def _decl_type(code, name, lo, pos):
     return t
 
 
-def widen_helpers(files, by_rel):
-    """name -> (file, kind, fn) for every one-line widening helper and macro:
+def widen_helpers(files, by_rel, aliases):
+    """(file, name) -> kind for every one-line widening helper and macro:
     a function whose body is one `return reinterpret_cast<T>(static_cast<
     std::uintptr_t>(...))` (or a place cast), or a `#define NAME(...)` whose
-    body is one. kind is `code` when T is a function type, else `data`."""
+    body is one. kind is `code` when T is a function type, else `data`; for a
+    template helper whose T is its k-th parameter, ('tmpl', k, kind) - each
+    use's own template argument decides that use (template_side's votes), the
+    helper's kind by its callers any use whose argument does not vote."""
     out = {}
+    tmemo = {}
     body_rx = re.compile(r'^\s*return\s+(?:reinterpret_cast<([^;{}()]*?)>\s*\(\s*(?:static_cast<\s*' + UPTR
                          + r'\s*>|(?:::)?bof3::(?:Img|Code|CodeToCall|CodePlace|CodePlaceToCall)\s*\())[^;]*;\s*$')
     for f in files:
@@ -1203,7 +1379,9 @@ def widen_helpers(files, by_rel):
             m = body_rx.match(f.code[b + 1:i])
             if m and name not in DOORS and not in_door(f, b):
                 t = m.group(1) or ''
-                out.setdefault((f.rel, name), 'code' if FP_TYPE.search(t) or re.search(r'Fn\b|\bF\b', t) else 'data')
+                kind = 'code' if FP_TYPE.search(t) or re.search(r'Fn\b|\bF\b', t) else 'data'
+                tm = None if kind == 'code' else template_side(f, b + 1, t, files, by_rel, aliases, tmemo)
+                out.setdefault((f.rel, name), ('tmpl', tm[2], 'code' if tm[1] else 'data') if tm else kind)
         for m in re.finditer(r'#\s*define\s+(\w+)\s*\(\s*(\w+)\s*(?:,\s*(\w+)\s*)?\)\s*([^\n]*)', f.code):
             body = m.group(4)
             if re.search(r'reinterpret_cast<[^;]*>\s*\(\s*static_cast<\s*' + UPTR + r'\s*>', body) or \
@@ -1311,6 +1489,8 @@ def based_scan(sites):
                 side = 'not_address'
             elif r['type'].endswith('[fn]') or r['detail'] == 'code_place':
                 side = 'code'
+            elif r['type'].endswith('[tmpl:mixed]'):
+                side = 'template_mixed'   # its callers instantiate it with code and data (the template section)
             elif r['detail'] == 'img_place':
                 side = 'image'
             else:
@@ -1380,7 +1560,7 @@ def based_scan(sites):
                 if d not in seen or in_door(g, m.start()):
                     continue
                 add(g, m.start(), 'widen_use', d, WIDEN_DOORS[d], door_home[d])
-    helpers = widen_helpers(files, by_rel)
+    helpers = widen_helpers(files, by_rel, aliases)
     by_file = collections.defaultdict(dict)
     for (rel, name), kind in helpers.items():
         by_file[rel][name] = kind
@@ -1401,6 +1581,10 @@ def based_scan(sites):
                         re.search(r'[\w>*&]\s+' + re.escape(m.group(1)) + r'\s*(?:<[^<>]*>)?\s*\([^;]*\)\s*(?:const\s*)?\{', line):
                     continue   # the definition
                 kind = names[m.group(1)]
+                if isinstance(kind, tuple):   # a template helper: this use's own argument, if it votes
+                    ta = angle_args(g.code, g.code.index('<', m.start())) if '<' in m.group(0) else None
+                    vote = template_vote(ta[0][kind[1]], aliases) if ta and len(ta[0]) > kind[1] else None
+                    kind = {'fn': 'code', 'data': 'data'}.get(vote, kind[2])
                 add(g, m.start(), 'widen_use', m.group(1), 'code' if kind == 'code' else 'word', rel)
 
     # 4. the narrowings the census did not see: Slot32 stores, two-step casts
