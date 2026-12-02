@@ -541,9 +541,34 @@ for the other spellings' unit, which takes the seven bare code-side rows to 0.
   widenings left, 0 bare code-side** - the value markers, the native
   addresses (`draw_pool`, `heap_arena`, the launcher's child process), the
   `rdata::Const` rows (WB3a) and the doors' own bodies. Call 4's condition is
-  met. Still owed: the ten state-hash routes on the narrow Linux ELF and
-  the Windows exe hosts, and the desktop's D-gate for wave 3 and for this
-  commit.
+  met. Still owed: the ten routes on the Windows exe hosts, and the
+  desktop's D-gate for wave 3 and for this commit.
+
+#### Wave 3's state-hash gate on the narrow Linux ELF (2026-12-02, the laptop)
+
+The round's tip (the ELF of `f490088c`, whose sources are the tip's) against
+its base `9d290115` (the merge base with `main` after Y2a, the D-gate's base),
+both built here, the ten routes under `orig6`'s settings
+([`state-hash.md`](state-hash.md) 6: `--only-slot0`, `BOF3X_SCALE=2`,
+`BOF3X_OPT=none`, `BOF3X_LAYERING=0`, the skip list), Direct3D 11 on the
+Radeon; scratch `~/bof3x-runs/sb1202` (`all.sh`, `all.out`).
+
+| Route | Ticks | Tip against base |
+|---|--:|---|
+| `combat` | 2,602 | identical |
+| `caughFish` | 3,881 | identical |
+| `cutsceneAndNue` | 7,396 | identical |
+| `dragonTransform` | 4,322 | identical |
+| `field_menu` | 1,409 | identical |
+| `masterAndManillo` | 5,505 | identical |
+| `menu_screens` | 1,729 | identical |
+| `shop` | 3,137 | identical |
+| `whelpBoss` | 13,163 | identical |
+| `worldMapAndAreaTransition` | 2,113 | identical |
+
+**Identical on all 45,257 ticks**, every route ending `done`, the same run
+times on both sides. So the narrow Linux build computes what it computed
+before stage B, as the helpers' narrow bodies promise.
 
 ### Waves 1 to 3: the widenings and the switches, by directory (ten units and WB2)
 
