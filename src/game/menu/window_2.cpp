@@ -30,7 +30,7 @@ constexpr auto& LongMenuDrawHelpers = move_script::Long;
 using Handler = void (__cdecl*)();
 
 unsigned char* RecMenuDrawHelpers() {
-    return AtMenuDrawHelpers(*reinterpret_cast<volatile std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr))));
+    return AtMenuDrawHelpers(*Wide(volatile std::uint32_t*, ::bof3::Img(BattleWinStates_Current_addr)));
 }
 
 unsigned X(const unsigned char* w) { return rv::As<records::WindowRecord>(w)->x; }
@@ -40,7 +40,7 @@ unsigned Y(const unsigned char* w) { return rv::As<records::WindowRecord>(w)->y;
 // `call / jmp [table + index * 4]`: the .data dword read at the call, the
 // index unbounded as in the original (a byte, zero-extended).
 void Dispatch(menu_draw_helpers::U table, unsigned index) {
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4)))))();
+    CodeFn(Handler, static_cast<menu_draw_helpers::U>(LongMenuDrawHelpers(AtMenuDrawHelpers(table + index * 4))))();
 }
 
 }  // namespace

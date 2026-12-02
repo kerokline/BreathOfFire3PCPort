@@ -758,7 +758,7 @@ void MsgBox_Inject() {
     {
         static const std::uint8_t was = 0, is = 1;
         bof3::PatchBytes("MsgBoxEffectSpaceSkips",
-                         Low32(&g_effect_space_skips), &was, &is, 1);
+                         &g_effect_space_skips, &was, &is, 1);
         bof3::Log("DIV-0070    a space in a growing or shrinking shout commits no primitive");
     }
 }

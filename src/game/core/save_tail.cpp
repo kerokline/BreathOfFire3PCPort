@@ -123,7 +123,7 @@ std::uint16_t g_saved_area = 0;
 
 // The two position dwords: MoveScript_TintRecords + 0x21C, + 0x220 (0x7E091C, 0x7E0920).
 constexpr std::uint32_t kFromX = 0x21C, kFromZ = 0x220;
-unsigned char* Tint() { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(MoveScript_TintRecords_addr))); }
+unsigned char* Tint() { return Wide(unsigned char*, ::bof3::Img(MoveScript_TintRecords_addr)); }
 
 CameFrom Live() {
     CameFrom f;
@@ -268,7 +268,7 @@ void SaveTail_Forget() {
 void SaveTail_Inject(bool selftest) {
     if (selftest) SelfTest();
     static const std::uint8_t was = 0, is = 1;
-    if (PatchBytes("SaveCameFrom", Low32(&g_on), &was, &is, 1))
+    if (PatchBytes("SaveCameFrom", &g_on, &was, &is, 1))
         Log("save        the came-from place is written in a save's tail and put back at a load (DIV draft C)");
 }
 

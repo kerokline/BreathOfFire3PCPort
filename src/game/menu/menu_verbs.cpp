@@ -103,12 +103,12 @@ void ApplySlots(const SlotTable& t, std::uint32_t tag, const std::uint8_t* paylo
                         (unsigned)len + 1, (unsigned)t.room);
         // Every write is into BOF3.exe's .data, so check first that the slot
         // is the one the pointer table names.
-        const auto* entry = reinterpret_cast<const std::uint32_t*>(
-            static_cast<std::uintptr_t>(t.pointers + i * sizeof(std::uint32_t)));
+        const auto* entry = Wide(const std::uint32_t*,
+            t.pointers + i * sizeof(std::uint32_t));
         if (*entry != t.slots + i * t.room)
             bof3::Fatal("%s: pointer %u holds 0x%08X, expected 0x%08X", t.what, (unsigned)i, (unsigned)*entry,
                         (unsigned)(t.slots + i * t.room));
-        auto* slot = reinterpret_cast<char*>(static_cast<std::uintptr_t>(t.slots + i * t.room));
+        auto* slot = Wide(char*, t.slots + i * t.room);
         std::memset(slot, 0, t.room);
         std::memcpy(slot, s, len);
     }
@@ -138,7 +138,7 @@ void MenuVerbs_Inject() {
     // every Latin layout tests it, Lang_Latin), and not a full-width language.
     if (!Lang_Latin()) return;   // DIV-0056: full-width verbs centre as the original does
     if (bof3::RetargetCall("MenuVerbs", kRowLabelCall, kTextDrawAt.v, reinterpret_cast<void*>(&MenuVerbs_DrawLabel)))
-        g_label_call = Low32(&MenuVerbs_DrawLabel);
+        g_label_call = OwnCode(&MenuVerbs_DrawLabel);
 }
 
 // Menu_DrawButtonRow 0x574890 is ours since the sixth round

@@ -19,7 +19,7 @@ namespace tex_cells {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 U Long(U address) {
     U v;
@@ -63,7 +63,7 @@ namespace tex_page {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 U Long(U address) {
     U v;
@@ -276,7 +276,7 @@ void TexFromTexPage_Inject() {
         // DIV-0159: armed after the fuzz, which compares Capcom's rule.
         const std::uint8_t was[] = {0, 0, 0, 0}, is[] = {1, 0, 0, 0};
         const bool direct = bof3::PatchBytes(
-            "DirectOpaque", Low32(&g_direct_opaque), was, is, 4);
+            "DirectOpaque", &g_direct_opaque, was, is, 4);
         bof3::Log("DIV-0159    a direct-colour page's texels are opaque but for 0, as Gfx_ConvertRow's are (on unless "
                   "the line above says OFF)");
         // DIV-0160: the textures carry bit 15 - armed after the gfx_clut and
@@ -284,12 +284,12 @@ void TexFromTexPage_Inject() {
         // texel has alpha clear on a colour, which DIV-0160 reads as drawn.
         if (direct) {
             const bool texels = bof3::PatchBytes(
-                "StpTexels", Low32(&render::g_stp_texels), was, is, 4);
+                "StpTexels", &render::g_stp_texels, was, is, 4);
             bof3::Log("DIV-0160    the textures carry the PlayStation's bit 15 (alpha clear on a colour), under our "
                       "backend (on unless the line above says OFF)");
             if (texels) {
                 bof3::PatchBytes("StpBlend",
-                                 Low32(&render::g_stp_blend), was, is, 4);
+                                 &render::g_stp_blend, was, is, 4);
                 bof3::Log("DIV-0160    a semi-transparent primitive blends only its bit-15 texels, the others opaque "
                           "(on unless the line above says OFF)");
             }

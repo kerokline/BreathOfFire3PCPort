@@ -49,7 +49,7 @@ void Jump(U table, unsigned count, unsigned index, const char* who) {
     if (index >= count)
         bof3::Fatal("%s: step %u is past its table's %u entries at 0x%X; the original jumps through 0x%X", who, index, count,
                     static_cast<unsigned>(::bof3::VaOf(table)), static_cast<unsigned>(::bof3::VaOf(table + 4 * index)));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(move_script::At(table + 4 * index)))))();
+    CodeFn(Handler, static_cast<U>(Long(move_script::At(table + 4 * index))))();
 }
 
 // A record the original writes by an index it never bounds. Past the array it
@@ -129,7 +129,7 @@ const unsigned char* AskLine(U message) {
     const U target = YesNoLayout_MasterLineDraw();
     using Fn = const unsigned char* (__cdecl*)(int, int, int, int, const unsigned char*);
     if (target == bof3::addr::Text_DrawAt) return SH_CALL(Text_DrawAt)(0x1B, 0x13, 0, 0xFF, MessageText(message));
-    return reinterpret_cast<Fn>(static_cast<std::uintptr_t>(::bof3::CodePlace(target)))(0x1B, 0x13, 0, 0xFF, MessageText(message));
+    return CodeFn(Fn, ::bof3::CodePlace(target))(0x1B, 0x13, 0, 0xFF, MessageText(message));
 }
 
 void AskHand(U x) {
@@ -139,7 +139,7 @@ void AskHand(U x) {
         SH_CALL(Menu_DrawHand)(static_cast<int>(x), 0x15, 0);
         return;
     }
-    reinterpret_cast<Fn>(static_cast<std::uintptr_t>(::bof3::CodePlace(target)))(static_cast<int>(x), 0x15, 0);
+    CodeFn(Fn, ::bof3::CodePlace(target))(static_cast<int>(x), 0x15, 0);
 }
 
 // The state handlers' wait-then-message shape: once no message is open

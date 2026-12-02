@@ -754,7 +754,7 @@ void Menu2FromMenuWindows_Inject() {
     {
         // DIV-0165: after the self-test, which compared Capcom's unsigned words.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("MenuSignedXY", Low32(&menu_windows::g_signed_xy), &was, &is, 1);
+        bof3::PatchBytes("MenuSignedXY", &menu_windows::g_signed_xy, &was, &is, 1);
         bof3::Log("DIV-0165    Menu_DrawBox and Menu_DrawIcon8 take x and y as signed words (on unless the line above says OFF)");
     }
 }

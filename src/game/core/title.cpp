@@ -238,7 +238,7 @@ void Run(const char* who, U table, unsigned entries, unsigned index, const char*
         bof3::Fatal("%s: %s is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_4e.md section 7)",
                     who, byte, index, entries, (unsigned)table);
-    reinterpret_cast<HandlerRest4e>(static_cast<std::uintptr_t>(L(table + 4 * index)))();
+    CodeFn(HandlerRest4e, L(table + 4 * index))();
 }
 
 // The entry 0x9039F5 indexes the 60-entry table; past it the original writes
@@ -272,7 +272,7 @@ void Box(int x, int y, int w, int h, int flags) { SH_CALL(Menu_DrawBox)(x, y, w,
 namespace item_use {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 }  // namespace
 
@@ -411,7 +411,7 @@ void Dispatch(const char* who, U table, unsigned entries, unsigned index, const 
         bof3::Fatal("%s: %s is %u, past the %u handlers of 0x%X - the original jumps through the dword after "
                     "(docs/rest_4f.md section 7)",
                     who, byte, index, entries, (unsigned)::bof3::VaOf(table));
-    reinterpret_cast<HandlerRest4f>(static_cast<std::uintptr_t>(LRest4f(table + 4 * index)))();
+    CodeFn(HandlerRest4f, LRest4f(table + 4 * index))();
 }
 
 void Sound(unsigned id) { SH_CALL(Sound_PlayEffect)(static_cast<unsigned short>(id)); }
@@ -1340,7 +1340,7 @@ extern "C" void __cdecl Config_DrawRowLabel(int x, int y, unsigned row, unsigned
     if (r >= 6)
         bof3::Fatal("Config_DrawRowLabel: row %u - the original reads its own stack frame past the six labels", r);
     const ConfigTextOperands& ops = ConfigText_Operands();   // at::kRowLabelOperands .. kRowAnchorSmall, as config_text.cpp holds them
-    const auto* const label = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(ops.label[r]));
+    const auto* const label = Wide(const unsigned char*, ops.label[r]);
     const int len = static_cast<int>(std::strlen(reinterpret_cast<const char*>(label)));
     // DIV-0196 (ops.label_left, ja-JP): the `sub` that takes the width off x is
     // two nops in the original's code, so the label is left-aligned at x + anchor.
@@ -1522,8 +1522,8 @@ extern "C" void __cdecl Config_DrawControllerCell(int x, int y, unsigned int wor
     for (unsigned i = 0; i < sizeof kCells / sizeof kCells[0]; ++i) {
         const Cell& c = kCells[i];
         if (!(word & c.bit)) continue;
-        const auto* glyph = reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(
-            *reinterpret_cast<const std::uint32_t*>(static_cast<std::uintptr_t>(::bof3::Img(kGlyphPointers.v) + 4 * i))));
+        const auto* glyph = Wide(const unsigned char*,
+            *Wide(const std::uint32_t*, ::bof3::Img(kGlyphPointers.v) + 4 * i));
         // DIV-0051's 2026-10-21 amendment: under ja-JP the stand-in behind
         // 0x66A2FC is empty (no Japanese layer writes it); the Japan disc's
         // own icon, in the same colour at the same place.
@@ -1540,7 +1540,7 @@ extern "C" void __cdecl Config_DrawControllerCell(int x, int y, unsigned int wor
         }
         SH_CALL(Text_DrawAt)(x + 4, y, c.color, 3, glyph);
         SH_CALL(Text_DrawAt)(x - 0x10, y, 0, c.letter_count,
-                             reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(c.letter))));
+                             Wide(const unsigned char*, ::bof3::Img(c.letter)));
         return;
     }
     if (!(word & 0x100)) return;
@@ -1785,7 +1785,7 @@ const title_states::CalleesTitleStates kOriginalsTitleStates = {
     Port_DroppedCall, LoadDatFile, File_LoadDone, Task_Sleep, Gfx_ClutStripRestore, Music_Play, Transition_Start,
     Title_FadeMusic, Title_StopMusic, Effect_ClearAll, Scenario_Start, Task_Create, Music_FadeOut, Music_FadeOutStop,
     Title_DrawBadge, Task_Exit, Gpu_SetDrawMode, Gfx_CommitPrim, Title_Sprite, Prim_SetShade, Scenario_Load,
-    Field_LoadingFrame, reinterpret_cast<void (__cdecl*)()>(static_cast<std::uintptr_t>(::bof3::Code(kModeDispatch.v))),
+    Field_LoadingFrame, CodeFn(void (__cdecl*)(), ::bof3::Code(kModeDispatch.v)),
 };
 
 }  // namespace
@@ -1874,7 +1874,7 @@ extern "C" void __cdecl Title_StateStartDemo(void) {
     move_script::At(::bof3::Img(kPlayClock.v))[0] = 0;
     Draw_PassFlags = 0;
     title_states::gTitleStates.scenario_start(0x10);
-    title_states::gTitleStates.task_create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kDemoEntry.v))));
+    title_states::gTitleStates.task_create(0, CodeTarget(::bof3::Code(kDemoEntry.v)));
     BumpState();
 }
 
@@ -1931,7 +1931,7 @@ extern "C" void __cdecl Title_StateMenu(void) {
     if (Transition_Busy != 0) return;
     title_states::gTitleStates.stop_music();
     title_states::gTitleStates.dropped(0);
-    title_states::gTitleStates.task_create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kMenuEntry.v))));
+    title_states::gTitleStates.task_create(0, CodeTarget(::bof3::Code(kMenuEntry.v)));
     title_states::gTitleStates.task_exit();
 }
 

@@ -60,7 +60,7 @@ void Run(const char* who, const std::uint32_t* table, unsigned entries, unsigned
         bof3::Fatal("%s: %s is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_2f.md section 7)",
                     who, byte, index, entries, (unsigned)Key(table));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(table[index]))();
+    CodeFn(Handler, table[index])();
 }
 
 // --- the callees ------------------------------------------------------------------------

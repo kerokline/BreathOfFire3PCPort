@@ -22958,7 +22958,6 @@ src/game/menu/menu_list.cpp	Addr	global	At	ObjTrio_addr + battle_win_states::at:
 src/game/menu/menu_list.cpp	SideDx	global	S8	battle_win_states::at::kSideDx	0	0x64e2bc	-	no-entry	at::kSideDx 0x64e2bc -	b0
 src/game/menu/menu_list.cpp	PtrBattleWindows	global	PtrBattleWindows	battle_windows::at::kCurrent	0	0x905b84	-	pointer-in-integer	at::kCurrent 0x905b84 BattleWinStates_Current	b0
 src/game/menu/menu_list.cpp	void	record	At	table + index * 4	0	-	param	computed	computed offset or index (param)	b1-scen_ui
-src/game/menu/menu_list.cpp	Key	global	At	*reinterpret_cast<volatile U*>(static_cast<std::uintptr_t>(B	0	0x905b84	-	no-entry	no typed symbols.toml entry covers the address with this width	c4-rule
 src/game/menu/menu_list.cpp	State	record	At	table + 4 * s	0	-	param	computed	param (At(table + 4 * s))	b1-rest
 src/game/menu/menu_list.cpp	PartyRecord	global	BRest2g	rest_2g::at::kMemberRecord	0	0x66972c	-	gate	at::kMemberRecord 0x66972c Character_IndexById	b0
 src/game/menu/menu_list.cpp	PartyRecord	global	BRest2g	rest_2g::at::kParty	0	0x904062	-	gate	at::kParty 0x904062 Cond_Flags+0xd2	b0
