@@ -16,6 +16,9 @@
 #include "common/image_base.h"
 #include "hook/cpu_context.h"
 #include "hook/crash_report.h"
+#if defined(BOF3X_BASED)
+#include "hook/exe_layout.h"
+#endif
 #include "hook/log.h"
 
 namespace bof3 {
@@ -178,6 +181,18 @@ DWORD WINAPI SelfTest(LPVOID seconds) {
 // A module's extent, from its own headers (the width's: host.cpp), as the
 // 32-bit words the image and the DLL fit - Low32 is the Fatal if either lies
 // above 4 GB (image_base.h).
+#if defined(BOF3X_BASED)
+// The based build: the engine's module lies outside the window, so its extent
+// is native; the executable is not the image (docs/based-image-design.md 3.3),
+// which Crash_Start names by its words in the window.
+void ImageRange(const void* module, std::uintptr_t* lo, std::uintptr_t* hi) {
+    auto* base = static_cast<const std::uint8_t*>(module);
+    auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
+    auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
+    *lo = reinterpret_cast<std::uintptr_t>(base);
+    *hi = *lo + nt->OptionalHeader.SizeOfImage;
+}
+#else
 void ImageRange(const void* module, std::uint32_t* lo, std::uint32_t* hi) {
     auto* base = static_cast<const std::uint8_t*>(module);
     auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
@@ -186,6 +201,7 @@ void ImageRange(const void* module, std::uint32_t* lo, std::uint32_t* hi) {
     *lo = b;
     *hi = b + nt->OptionalHeader.SizeOfImage;
 }
+#endif
 
 // The exit trace's handler (crash.h Crash_WatchBreaks). Called last, so it
 // sees only what every other vectored handler passed on - the calltrace's
@@ -219,6 +235,19 @@ bool Peek(std::uintptr_t addr, void* out, size_t n) {
 }
 
 void Where(std::uintptr_t addr, char* out, size_t cap) {
+#if defined(BOF3X_BASED)
+    // The image and the rest of the window are no module (docs/based-image-design.md 8):
+    // an address there is window + word, named by the word.
+    if (addr - image::g_window <= 0xFFFFFFFFu) {
+        const std::uint32_t word = static_cast<std::uint32_t>(addr - image::g_window);
+        const std::uint32_t image_lo = Img(exe_layout::kImageBase), image_hi = Img(exe_layout::kPoolVa + exe_layout::kPoolSize);
+        if (word >= image_lo && word < image_hi)
+            std::snprintf(out, cap, "the game's image, VA 0x%08X", (unsigned)(word - ImageBase() + image::kBase));
+        else
+            std::snprintf(out, cap, "the window, word 0x%08X", (unsigned)word);
+        return;
+    }
+#endif
     MEMORY_BASIC_INFORMATION mbi;
     char path[MAX_PATH];
     if (VirtualQuery(reinterpret_cast<LPCVOID>(addr), &mbi, sizeof mbi) && mbi.AllocationBase &&
@@ -236,10 +265,18 @@ const char* EngineTag() { return "bof3x.dll"; }
 }  // namespace crash
 
 void Crash_Start(void* dll_module) {
+#if defined(BOF3X_BASED)
+    std::uintptr_t dll_lo = 0, dll_hi = 0;
+    ImageRange(dll_module, &dll_lo, &dll_hi);
+    // the image in the window, from its base to the end of the pool, as crash_posix.cpp's
+    crash::SetRanges(dll_lo, dll_hi, reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kImageBase))),
+                     reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize))));
+#else
     std::uint32_t dll_lo = 0, dll_hi = 0, image_lo = 0, image_hi = 0;
     ImageRange(dll_module, &dll_lo, &dll_hi);
     ImageRange(GetModuleHandleW(nullptr), &image_lo, &image_hi);
     crash::SetRanges(dll_lo, dll_hi, image_lo, image_hi);
+#endif
 
     DWORD len = GetModuleFileNameW(static_cast<HMODULE>(dll_module), g_dump_path, MAX_PATH);
     if (len < 4 || len + 32 > MAX_PATH) Fatal("crash reporter: DLL path unusable for dump files");

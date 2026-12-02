@@ -64,6 +64,17 @@ public:
     // An arena over memory the caller already reserved (tests): `base` 64 KB
     // aligned, the whole run below 4 GB. False if not.
     bool OpenAt(void* base, std::size_t bytes);
+#if UINTPTR_MAX > 0xFFFFFFFFu
+    // The based image's arena (docs/based-image-design.md 2.3 step 7, 5.3):
+    // OpenAt "inside the window" - over memory the caller reserved, `base`
+    // 64 KB aligned and the whole run inside the 4 GB window at `window` (a
+    // 4 GB boundary), where a word of the game names a block as its distance
+    // from the window. With `window` 0 that is OpenAt's own test. False if
+    // not, or if already open. The 64-bit builds' alone (this library is
+    // compiled without BOF3X_BASED: the launcher links it), so the 32-bit
+    // build's code does not move.
+    bool OpenInWindow(void* base, std::size_t bytes, std::uintptr_t window);
+#endif
 
     // A block of at least `n` bytes, or null (n above kMaxRequest, or no room:
     // no free block fits and the reservation cannot rise, or a commit failed).
