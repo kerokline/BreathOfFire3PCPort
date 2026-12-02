@@ -77,9 +77,9 @@ constexpr int kCell = 12;
 
 constexpr int kRecordBytes = 0x20;
 
-const std::uint8_t* ClipPairs() { return reinterpret_cast<const std::uint8_t*>(::bof3::Img(bof3::addr::Text_ClipPairs)); }
+const std::uint8_t* ClipPairs() { return Wide(const std::uint8_t*, ::bof3::Img(bof3::addr::Text_ClipPairs)); }
 
-const std::uint8_t* Records() { return reinterpret_cast<const std::uint8_t*>(::bof3::Img(bof3::addr::Text_Records)); }
+const std::uint8_t* Records() { return Wide(const std::uint8_t*, ::bof3::Img(bof3::addr::Text_Records)); }
 
 // The original's answer to a glyph index above 0xA00: `mov dx, 0x1000` /
 // `in al, dx` (0x516C9B), a privileged instruction, which in user mode is a

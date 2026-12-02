@@ -501,7 +501,7 @@ extern "C" void* __cdecl Music_OpenDecoder(const void* file, unsigned size) {
     sound::g.mp3_memory_io(io);
     sound::g.mp3_set_io(decoder, io);
     char name[0x20];
-    sound::g.sprintf(name, reinterpret_cast<const char*>(::bof3::Img(kMemoryName.v)), size, file);
+    sound::g.sprintf(name, Wide(const char*, ::bof3::Img(kMemoryName.v)), size, file);
     if (sound::g.mp3_open(decoder, name, -1) != 0) return nullptr;
     return sound::g.mp3_start(decoder) == 0 ? decoder : nullptr;
 }

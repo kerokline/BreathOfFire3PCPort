@@ -190,9 +190,9 @@ template <class To> To Fn(std::uint32_t address) { return CodeFn(To, address); }
 // nobody's, Capcom's addresses typed from their call sites and, where read,
 // their first instructions (docs/member-sprites.md, section 3).
 const Callees kOriginals = {
-    Sprite_RestoreClut, reinterpret_cast<const std::uint32_t*>(::bof3::Img(Member_States_addr)),
+    Sprite_RestoreClut, Wide(const std::uint32_t*, ::bof3::Img(Member_States_addr)),
     Sprite_ClearSteps, MapView_GroundAt, Sprite_SetAnimation,
-    reinterpret_cast<const std::uint32_t*>(::bof3::Img(at::kControlStates.v)), Sprite_ScriptTick,
+    Wide(const std::uint32_t*, ::bof3::Img(at::kControlStates.v)), Sprite_ScriptTick,
     Fn<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Field_Tile89)), Fn<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Field_Tile8A)),
     Sprite_EnsureAnimation, Member_Idle, Member_FollowStep,
     Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderPushObjects)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_JumpSetUp)), Fn<void (__cdecl*)()>(::bof3::Code(bof3::addr::Field_JumpCheckHeight)),

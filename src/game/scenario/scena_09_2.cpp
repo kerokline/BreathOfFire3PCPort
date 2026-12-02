@@ -1989,7 +1989,7 @@ SC9B_EXPORT unsigned char __cdecl Scena09_StepHook(int x, int z) { return StepHo
 // 14, x, z); a negative answer (as a signed byte) answers 0xFF; else a tail
 // jump through Scena09_CellHooks with (x, z) in place, whose al is the answer.
 SC9B_EXPORT unsigned char __cdecl Scena09_CellHook(int x, int z) {
-    const unsigned char found = SH_AT(CellFindFn, scena_sc9b::at::kCellFind.v)(reinterpret_cast<const void*>(::bof3::Img(Scena09_Cells_addr)), 0xE, x, z);
+    const unsigned char found = SH_AT(CellFindFn, scena_sc9b::at::kCellFind.v)(Wide(const void*, ::bof3::Img(Scena09_Cells_addr)), 0xE, x, z);
     const int index = static_cast<signed char>(found);
     if (index < 0) return 0xFF;
     return CodeFn(CellEntry,

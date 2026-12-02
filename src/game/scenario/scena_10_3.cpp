@@ -1313,7 +1313,7 @@ SC9B_EXPORT void __cdecl Scena10_SpriteOp(void) {
     const unsigned char v = SH_AT(ByteFn, scena_sc9b::at::kSpriteFindFree.v)();
     scena_sc9b::at::kEffectSlot.w_00 = v;
     if (v == 0xFF) return;
-    SH_CALL(EventOp_0x)(reinterpret_cast<const unsigned char*>(::bof3::Img(Scena10_SpriteScript_addr)));
+    SH_CALL(EventOp_0x)(Wide(const unsigned char*, ::bof3::Img(Scena10_SpriteScript_addr)));
 }
 
 // original 0x559500: run 4 - steps 0..4, 6, 8..0xA, 0x14..0x18, 0x1E, 0x1F
