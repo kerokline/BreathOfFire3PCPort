@@ -35,24 +35,24 @@ site	src/common/file_token.cpp	28	uintptr	uintptr	address	-	std::uintptr_t	-	con
 site	src/common/file_token.cpp	37	widen_use	Wide	word	-	src/common/image_base.h	-	const auto index = static_cast<char*>(token) - Wide(char*, 1);
 site	src/common/file_token.cpp	51	uintptr	uintptr	address	-	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(stream) <= 0xFFFFFFFFu) return stream;
 site	src/common/file_token.cpp	83	widen_use	Wide	word	-	src/common/image_base.h	-	if (g_streams[i].compare_exchange_strong(empty, stream)) return Wide(char*, i + 1);
-site	src/common/image_base.h	98	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t peb;
-site	src/common/image_base.h	100	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t base;
-site	src/common/image_base.h	102	two_step	two_step	unread	open	static_cast<std::uint32_t>(base)	-	return static_cast<std::uint32_t>(base);
-site	src/common/image_base.h	117	uintptr	uintptr	address	-	std::uintptr_t	-	extern std::uintptr_t g_ownBase;
-site	src/common/image_base.h	186	uintptr	uintptr	address	-	std::uintptr_t	-	extern std::uintptr_t g_window BOF3_ASM_NAME(Bof3_Window);
-site	src/common/image_base.h	191	uintptr	uintptr	address	-	std::uintptr_t	-	extern std::uintptr_t g_imageAt BOF3_ASM_NAME(Bof3_ImageAt);
-site	src/common/image_base.h	201	uintptr	uintptr	address	-	std::uintptr_t	-	const auto v = reinterpret_cast<std::uintptr_t>(p);
-site	src/common/image_base.h	208	two_step	two_step	unread	open	static_cast<std::uint32_t>(v)	-	return static_cast<std::uint32_t>(v);
-site	src/common/image_base.h	215	uintptr	uintptr	address	-	std::uintptr_t	-	const auto v = reinterpret_cast<std::uintptr_t>(p);
-site	src/common/image_base.h	219	two_step	two_step	unread	open	static_cast<std::uint32_t>(v)	-	return static_cast<std::uint32_t>(v);
-site	src/common/image_base.h	222	narrow	unread	unread	door	p	-	#define Low32(p) (static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)))
-site	src/common/image_base.h	222	uintptr	uintptr	address	-	std::uintptr_t	-	#define Low32(p) (static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)))
-site	src/common/image_base.h	246	uintptr	uintptr	address	-	std::uintptr_t	-	if (p && (reinterpret_cast<std::uintptr_t>(p) >> 32) != (image::g_window >> 32))
-site	src/common/image_base.h	254	uintptr	uintptr	address	-	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(p) > 0xFFFFFFFFu)
-site	src/common/image_base.h	297	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/common/image_base.h	297	widen	door	word	-	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-site	src/common/image_base.h	302	uintptr	uintptr	word	-	std::uintptr_t	-	#define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
-site	src/common/image_base.h	302	widen	door	word	-	w	T	#define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
+site	src/common/image_base.h	104	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t peb;
+site	src/common/image_base.h	106	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t base;
+site	src/common/image_base.h	108	two_step	two_step	unread	open	static_cast<std::uint32_t>(base)	-	return static_cast<std::uint32_t>(base);
+site	src/common/image_base.h	124	uintptr	uintptr	address	-	std::uintptr_t	-	extern std::uintptr_t g_ownBase;
+site	src/common/image_base.h	193	uintptr	uintptr	address	-	std::uintptr_t	-	extern std::uintptr_t g_window BOF3_ASM_NAME(Bof3_Window);
+site	src/common/image_base.h	198	uintptr	uintptr	address	-	std::uintptr_t	-	extern std::uintptr_t g_imageAt BOF3_ASM_NAME(Bof3_ImageAt);
+site	src/common/image_base.h	208	uintptr	uintptr	address	-	std::uintptr_t	-	const auto v = reinterpret_cast<std::uintptr_t>(p);
+site	src/common/image_base.h	215	two_step	two_step	unread	open	static_cast<std::uint32_t>(v)	-	return static_cast<std::uint32_t>(v);
+site	src/common/image_base.h	222	uintptr	uintptr	address	-	std::uintptr_t	-	const auto v = reinterpret_cast<std::uintptr_t>(p);
+site	src/common/image_base.h	226	two_step	two_step	unread	open	static_cast<std::uint32_t>(v)	-	return static_cast<std::uint32_t>(v);
+site	src/common/image_base.h	229	narrow	unread	unread	door	p	-	#define Low32(p) (static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)))
+site	src/common/image_base.h	229	uintptr	uintptr	address	-	std::uintptr_t	-	#define Low32(p) (static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)))
+site	src/common/image_base.h	253	uintptr	uintptr	address	-	std::uintptr_t	-	if (p && (reinterpret_cast<std::uintptr_t>(p) >> 32) != (image::g_window >> 32))
+site	src/common/image_base.h	261	uintptr	uintptr	address	-	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(p) > 0xFFFFFFFFu)
+site	src/common/image_base.h	304	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/common/image_base.h	304	widen	door	word	-	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
+site	src/common/image_base.h	309	uintptr	uintptr	word	-	std::uintptr_t	-	#define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
+site	src/common/image_base.h	309	widen	door	word	-	w	T	#define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
 site	src/common/slot32.h	81	widen_use	Wide	word	-	src/common/image_base.h	-	BOF3_SLOT_INLINE T* Native() const { return Wide(T*, v); }
 site	src/common/slot32.h	85	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(T*, v);
 site	src/common/slot32.h	87	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(T*, v);
@@ -3716,18 +3716,22 @@ site	src/hook/draw_order.cpp	151	low32	image	image	-	MapView_CellItems	Low32	con
 site	src/hook/draw_order.cpp	270	low32	pool	image	-	Gfx_PacketNext.Native()	Low32	const std::uint32_t next = Low32(Gfx_PacketNext.Native());
 site	src/hook/draw_order.cpp	278	low32	pool	image	-	ot	Low32	const std::uint32_t env = Low32(ot) - 7u * 4u;
 site	src/hook/draw_order.cpp	283	low32	pool	image	-	ot	Low32	std::uint32_t node = Low32(ot);
-site	src/hook/exe_host.cpp	78	widen_use	Wide	word	-	src/common/image_base.h	-	void* At(std::uint32_t place) { return Wide(void*, place); }
-site	src/hook/exe_host.cpp	125	narrow_call	windows	system	never	m.BaseAddress	AsU32	a = AsU32(m.BaseAddress) + static_cast<std::uint32_t>(m.RegionSize);
-site	src/hook/exe_host.cpp	172	narrow_call	windows	system	never	m.BaseAddress	AsU32	const std::uint32_t r_lo = AsU32(m.BaseAddress);
-site	src/hook/exe_host.cpp	193	narrow_call	windows	system	never	m.BaseAddress	AsU32	const std::uint32_t r_lo = AsU32(m.BaseAddress);
-site	src/hook/exe_host.cpp	421	uintptr	uintptr	word	-	std::uintptr_t	-	: GetProcAddress(dll, BOF3_VALUE_IN_POINTER(reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal))));
-site	src/hook/exe_host.cpp	421	widen	cast_uptr	value_in_pointer	-	s.ordinal	LPCSTR	: GetProcAddress(dll, BOF3_VALUE_IN_POINTER(reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal))));
-site	src/hook/exe_host.cpp	451	uintptr	uintptr	address	-	std::uintptr_t	-	if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(Resolve(s)))
-site	src/hook/exe_host.cpp	458	widen_use	CodeFn	code	-	src/common/code_word.h	-	const DWORD through = CodeFn(DWORD(WINAPI*)(), tick_word)();
-site	src/hook/exe_host.cpp	521	narrow_call	windows	system	never	m.BaseAddress	AsU32	a = AsU32(m.BaseAddress) + static_cast<std::uint32_t>(m.RegionSize);
-site	src/hook/exe_host.cpp	538	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
-site	src/hook/exe_host.cpp	542	narrow	windows	system	never	info->ExceptionRecord->ExceptionAddress	-	static_cast<unsigned long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
-site	src/hook/exe_host.cpp	542	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
+site	src/hook/exe_host.cpp	82	widen_use	Wide	word	-	src/common/image_base.h	-	void* At(std::uint32_t place) { return Wide(void*, place); }
+site	src/hook/exe_host.cpp	125	uintptr	uintptr	param	-	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, std::uint32_t error) {
+site	src/hook/exe_host.cpp	125	uintptr	uintptr	param	-	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, std::uint32_t error) {
+site	src/hook/exe_host.cpp	148	uintptr	uintptr	address	-	std::uintptr_t	-	a = reinterpret_cast<std::uintptr_t>(m.BaseAddress) + m.RegionSize - image::g_window;
+site	src/hook/exe_host.cpp	209	narrow_call	windows	system	never	m.BaseAddress	AsU32	a = AsU32(m.BaseAddress) + static_cast<std::uint32_t>(m.RegionSize);
+site	src/hook/exe_host.cpp	256	narrow_call	windows	system	never	m.BaseAddress	AsU32	const std::uint32_t r_lo = AsU32(m.BaseAddress);
+site	src/hook/exe_host.cpp	277	narrow_call	windows	system	never	m.BaseAddress	AsU32	const std::uint32_t r_lo = AsU32(m.BaseAddress);
+site	src/hook/exe_host.cpp	506	uintptr	uintptr	word	-	std::uintptr_t	-	: GetProcAddress(dll, BOF3_VALUE_IN_POINTER(reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal))));
+site	src/hook/exe_host.cpp	506	widen	cast_uptr	value_in_pointer	-	s.ordinal	LPCSTR	: GetProcAddress(dll, BOF3_VALUE_IN_POINTER(reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal))));
+site	src/hook/exe_host.cpp	540	widen_use	CodeFn	code	-	src/common/code_word.h	-	const DWORD through = CodeFn(DWORD(WINAPI*)(), tick_word)();
+site	src/hook/exe_host.cpp	570	uintptr	uintptr	address	-	std::uintptr_t	-	if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(Resolve(s)))
+site	src/hook/exe_host.cpp	577	widen_use	CodeFn	code	-	src/common/code_word.h	-	const DWORD through = CodeFn(DWORD(WINAPI*)(), tick_word)();
+site	src/hook/exe_host.cpp	650	narrow_call	windows	system	never	m.BaseAddress	AsU32	a = AsU32(m.BaseAddress) + static_cast<std::uint32_t>(m.RegionSize);
+site	src/hook/exe_host.cpp	668	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
+site	src/hook/exe_host.cpp	672	narrow	windows	system	never	info->ExceptionRecord->ExceptionAddress	-	static_cast<unsigned long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
+site	src/hook/exe_host.cpp	672	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
 site	src/hook/exe_host_posix.cpp	82	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_ownBase = 0;
 site	src/hook/exe_host_posix.cpp	84	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_window = 0;
 site	src/hook/exe_host_posix.cpp	85	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_imageAt = 0;
@@ -3758,6 +3762,11 @@ site	src/hook/exe_icon_sdl.cpp	251	uintptr	uintptr	address	-	std::uintptr_t	-	co
 site	src/hook/exe_image.cpp	596	widen_use	Wide	word	-	src/common/image_base.h	-	auto* live = Wide(unsigned char*, Img(va));
 site	src/hook/exe_image.cpp	1380	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* live = Wide(const unsigned char*, Img(im.va));
 site	src/hook/exe_own.cpp	345	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* live = Wide(const std::uint8_t*, Img(kDataVa));
+site	src/hook/exe_window_win32.cpp	53	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_window = 0;
+site	src/hook/exe_window_win32.cpp	54	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_imageAt = 0;
+site	src/hook/exe_window_win32.cpp	55	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_ownBase = 0;
+site	src/hook/exe_window_win32.cpp	94	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t window = r.window.base;
+site	src/hook/exe_window_win32.cpp	99	uintptr	uintptr	address	-	std::uintptr_t	-	image::g_ownBase = reinterpret_cast<std::uintptr_t>(&__ImageBase);
 site	src/hook/gapwatch.cpp	61	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t eip;
 site	src/hook/gapwatch.cpp	63	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t callers[kCallers];
 site	src/hook/gapwatch.cpp	65	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t w_eip;
@@ -3798,8 +3807,8 @@ site	src/hook/gapwatch.cpp	744	narrow_call	func_ours	code	-	reinterpret_cast<voi
 site	src/hook/gapwatch.cpp	745	narrow_call	func_ours	code	-	reinterpret_cast<void*>(&PlantedRead)	Va	g_range[2].eip < Va(reinterpret_cast<void*>(&PlantedRead)) + 64,
 site	src/hook/gapwatch.cpp	856	narrow_call	image	image	-	&Frame_Counter	Va	for (std::uint32_t at : {Va(&Frame_Counter), Va(&Game_AreaNumber)})
 site	src/hook/gapwatch.cpp	856	narrow_call	image	image	-	&Game_AreaNumber	Va	for (std::uint32_t at : {Va(&Frame_Counter), Va(&Game_AreaNumber)})
-site	src/hook/host_win32.cpp	24	low32	unread	unread	open	base	Low32	const auto at = Low32(base);
-site	src/hook/host_win32.cpp	81	uintptr	uintptr	address	-	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(base) != image::kBase)
+site	src/hook/host_win32.cpp	67	low32	unread	unread	open	base	Low32	const auto at = Low32(base);
+site	src/hook/host_win32.cpp	125	uintptr	uintptr	address	-	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(base) != image::kBase)
 site	src/hook/input_script.cpp	280	widen_use	Wide	word	-	src/common/image_base.h	-	const void* p = Wide(const void*, ::bof3::Img(a));
 site	src/hook/input_script.cpp	289	widen_use	Wide	word	-	src/common/image_base.h	-	const void* p = Wide(const void*, addr);
 site	src/hook/input_script.cpp	417	widen_use	Wide	word	-	src/common/image_base.h	-	os::MemQuery(Wide(const void*, ::bof3::Img(st.addr)), &mi);
@@ -4019,8 +4028,8 @@ site	src/os/memory.h	58	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_
 site	src/os/memory.h	59	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t alloc_base = 0;
 site	src/os/module.h	28	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t lo = 0, hi = 0;
 site	src/os/module.h	34	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t base = 0;
-site	src/os/placed.h	41	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
-site	src/os/placed.h	41	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
+site	src/os/placed.h	55	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
+site	src/os/placed.h	55	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
 site	src/os/posix/addr_window.cpp	69	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uint64_t lo = reinterpret_cast<std::uintptr_t>(p);
 site	src/os/posix/addr_window.cpp	74	uintptr	uintptr	address	-	std::uintptr_t	-	w.base = reinterpret_cast<std::uintptr_t>(base);
 site	src/os/posix/env.cpp	44	uintptr	uintptr	address	-	std::uintptr_t	-	bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
@@ -4050,6 +4059,9 @@ site	src/os/posix/thread.cpp	52	uintptr	uintptr	param	-	std::uintptr_t	-	bool Sa
 site	src/os/posix/thread.cpp	52	uintptr	uintptr	param	-	std::uintptr_t	-	bool SampleThread(SampledThread*, void (*)(void*, std::uintptr_t, std::uintptr_t), void*) noexcept {
 site	src/os/sampler.h	35	uintptr	uintptr	param	-	std::uintptr_t	-	bool SampleThread(SampledThread* t, void (*read)(void* ctx, std::uintptr_t ip, std::uintptr_t sp), void* ctx) noexcept;
 site	src/os/sampler.h	35	uintptr	uintptr	param	-	std::uintptr_t	-	bool SampleThread(SampledThread* t, void (*read)(void* ctx, std::uintptr_t ip, std::uintptr_t sp), void* ctx) noexcept;
+site	src/os/win32/addr_window.cpp	59	uintptr	uintptr	address	-	std::uintptr_t	-	const auto at = reinterpret_cast<std::uintptr_t>(p);
+site	src/os/win32/addr_window.cpp	81	uintptr	uintptr	address	-	std::uintptr_t	-	void* const at = static_cast<char*>(p) + (k4G - reinterpret_cast<std::uintptr_t>(p) % k4G) % k4G;
+site	src/os/win32/addr_window.cpp	85	uintptr	uintptr	address	-	std::uintptr_t	-	w.base = reinterpret_cast<std::uintptr_t>(got);
 site	src/os/win32/env.cpp	24	uintptr	uintptr	address	-	std::uintptr_t	-	bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
 site	src/os/win32/env.cpp	29	uintptr	uintptr	address	-	std::uintptr_t	-	if (base) *base = reinterpret_cast<std::uintptr_t>(m);
 site	src/os/win32/memory.cpp	54	uintptr	uintptr	address	-	std::uintptr_t	-	out->base = reinterpret_cast<std::uintptr_t>(m.BaseAddress);
@@ -4060,12 +4072,14 @@ site	src/os/win32/module.cpp	36	uintptr	uintptr	integer	-	std::uintptr_t	-	std::
 site	src/os/win32/module.cpp	70	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t base = 0;
 site	src/os/win32/module.cpp	80	widen_alt	uptr_var	native	-	base + dir.VirtualAddress	const IMAGE_DEBUG_DIRECTORY*	const auto* e = reinterpret_cast<const IMAGE_DEBUG_DIRECTORY*>(base + dir.VirtualAddress);
 site	src/os/win32/module.cpp	86	widen_alt	uptr_var	native	-	base + e->AddressOfRawData	const unsigned char*	const auto* d = reinterpret_cast<const unsigned char*>(base + e->AddressOfRawData);
-site	src/os/win32/placed.cpp	19	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
-site	src/os/win32/placed.cpp	19	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
-site	src/os/win32/placed.cpp	21	uintptr	uintptr	address	-	std::uintptr_t	-	for (std::uintptr_t a = lo; a < hi;) {
-site	src/os/win32/placed.cpp	23	widen_alt	uptr_var	native	-	a	const void*	if (!VirtualQuery(reinterpret_cast<const void*>(a), &m, sizeof m)) break;
-site	src/os/win32/placed.cpp	24	uintptr	uintptr	address	-	std::uintptr_t	-	const auto r_lo = reinterpret_cast<std::uintptr_t>(m.BaseAddress);
-site	src/os/win32/placed.cpp	25	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t r_hi = r_lo + m.RegionSize;
+site	src/os/win32/placed.cpp	120	uintptr	uintptr	address	-	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(limit), hi = reinterpret_cast<std::uintptr_t>(base);
+site	src/os/win32/placed.cpp	120	uintptr	uintptr	address	-	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(limit), hi = reinterpret_cast<std::uintptr_t>(base);
+site	src/os/win32/placed.cpp	142	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
+site	src/os/win32/placed.cpp	142	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
+site	src/os/win32/placed.cpp	144	uintptr	uintptr	address	-	std::uintptr_t	-	for (std::uintptr_t a = lo; a < hi;) {
+site	src/os/win32/placed.cpp	146	widen_alt	uptr_var	native	-	a	const void*	if (!VirtualQuery(reinterpret_cast<const void*>(a), &m, sizeof m)) break;
+site	src/os/win32/placed.cpp	147	uintptr	uintptr	address	-	std::uintptr_t	-	const auto r_lo = reinterpret_cast<std::uintptr_t>(m.BaseAddress);
+site	src/os/win32/placed.cpp	148	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t r_hi = r_lo + m.RegionSize;
 site	src/os/win32/thread.cpp	41	uintptr	uintptr	param	-	std::uintptr_t	-	bool SampleThread(SampledThread* t, void (*read)(void* ctx, std::uintptr_t ip, std::uintptr_t sp), void* ctx) noexcept {
 site	src/os/win32/thread.cpp	41	uintptr	uintptr	param	-	std::uintptr_t	-	bool SampleThread(SampledThread* t, void (*read)(void* ctx, std::uintptr_t ip, std::uintptr_t sp), void* ctx) noexcept {
 site	src/render/gfx_snapshot.cpp	32	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* At(U address) { return Wide(unsigned char*, address); }
@@ -4112,9 +4126,9 @@ site	src/render/render_shim.cpp	1010	low32	unread	unread	never	texture	Low32	if 
 #count widen_alt_side_native	19
 #count widen_alt_side_value_in_pointer	6
 #count widen_alt_side_word	1
-#count widen_use	1078
+#count widen_use	1079
 #count widen_use_files	477
-#count widen_use_side_code	572
+#count widen_use_side_code	573
 #count widen_use_side_handle	2
 #count widen_use_side_system	14
 #count widen_use_side_value_in_pointer	5
@@ -4189,11 +4203,11 @@ site	src/render/render_shim.cpp	1010	low32	unread	unread	never	texture	Low32	if 
 #count two_step_verdict_move	1
 #count two_step_verdict_never	23
 #count two_step_verdict_open	3
-#count uintptr	354
-#count uintptr_files	73
-#count uintptr_side_address	186
-#count uintptr_side_integer	62
-#count uintptr_side_param	76
+#count uintptr	367
+#count uintptr_files	75
+#count uintptr_side_address	194
+#count uintptr_side_integer	65
+#count uintptr_side_param	78
 #count uintptr_side_word	30
 #count widen_use_helpers	8
 #count needs_verdict	227
