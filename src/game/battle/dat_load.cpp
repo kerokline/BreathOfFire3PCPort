@@ -297,6 +297,18 @@ ReadingRowSide g_reading_row[3] = {{0, 0, nullptr, 0, 0, 0, nullptr, 0, 0},
                                    {0x4000, 1, nullptr, 0, 0, 0, nullptr, 0, 0}};
 bool g_reading_row_any;     // a side chunk was ever taken: nothing below runs until then
 constexpr std::uint32_t kReadingRowPad = 16;
+// The composed messages are named by the game's words (Msgbox_Base,
+// MenuWindows_ListText, the stepper's SetPtr): in the based build they come
+// from the game's heap, the arena inside the window (docs/based-image-census.md
+// 10.3); elsewhere from the C runtime's heap, as before. Macros, so the other
+// builds keep their tokens.
+#if defined(BOF3X_BASED)
+#define READING_ROW_MALLOC(n) Crt_malloc(n)
+#define READING_ROW_FREE(p) Crt_free(p)
+#else
+#define READING_ROW_MALLOC(n) std::malloc(n)
+#define READING_ROW_FREE(p) std::free(p)
+#endif
 
 ReadingRowSide* ReadingRowKey(std::uint32_t tag, std::uint32_t half) {
     for (auto& s : g_reading_row)
@@ -330,7 +342,7 @@ std::uint32_t ReadingRowHash(const unsigned char* block, std::uint32_t n) {
 
 void ReadingRowRetire(ReadingRowSide& s) {
     if (!s.data) return;
-    std::free(s.retired);
+    READING_ROW_FREE(s.retired);
     s.retired = s.data;
     s.retired_size = s.size;
     s.retired_n = s.n;
@@ -377,7 +389,7 @@ void ReadingRowTake(const ChunkHeader& h, const std::uint8_t* payload) {
         bof3::Fatal("reading row: tag 0x%X half %u has %u slots, the block it lands over %u (a layer built on "
                     "another text layer)", tag, half, n, slots);
     ReadingRowRetire(*s);
-    s->data = static_cast<unsigned char*>(std::malloc(size + kReadingRowPad));
+    s->data = static_cast<unsigned char*>(READING_ROW_MALLOC(size + kReadingRowPad));
     if (!s->data) bof3::Fatal("reading row: no memory for %u bytes", size);
     std::memcpy(s->data, payload, size);
     std::memset(s->data + size, 0, kReadingRowPad);
@@ -601,8 +613,8 @@ void DatLoad_TextBlockPutSideBack() {
     // retired copy, unread since the swap, is freed now.
     unsigned char* const landed = s.data;
     const std::uint32_t landed_size = s.size, landed_n = s.n;
-    std::free(s.retired);
-    std::free(g_text_side_aside.retired);
+    READING_ROW_FREE(s.retired);
+    READING_ROW_FREE(g_text_side_aside.retired);
     s = g_text_side_aside;
     s.retired = landed;
     s.retired_size = landed_size;

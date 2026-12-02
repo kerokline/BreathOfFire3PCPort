@@ -217,8 +217,11 @@ struct Device {
 void* g_device_vtable[0x2C / 4];
 void* g_buffer_vtable[0x54 / 4];
 void* g_notify_vtable[0x10 / 4];
-Device g_device = {g_device_vtable, 0, false, 0};
-Buffer g_pool[kPool];
+// The game holds the device and each buffer in a word (Snd_Device, a voice
+// entry, ...: PutObject), so in the based build both lie in the room of ours
+// (docs/based-image-design.md 5.2).
+BOF3_IN_WINDOW(Device, g_device, {g_device_vtable, 0, false, 0});
+BOF3_IN_WINDOW(Buffer[kPool], g_pool);
 unsigned g_live = 0, g_live_max = 0, g_made = 0;
 SDL_AudioStream* g_stream = nullptr;
 bool g_audio_up = false;   // SDL_InitSubSystem(AUDIO) succeeded
@@ -1019,7 +1022,7 @@ void SelfTest() {
     }
 
     // A 16-bit mono 22,050 Hz buffer of 400 frames holding a ramp s[i] = 10 i.
-    static unsigned char fmt_mono[kFormatSize];
+    static BOF3_IN_WINDOW(unsigned char[kFormatSize], fmt_mono);   // a word of the descriptor names it
     WriteFormat(Format{1, 1, 2, 16, 0, 22050, 44100}, fmt_mono);
     const TestDesc sdesc = MakeDesc(0x180E2, 800, Low32(fmt_mono));
     std::uint32_t words[2] = {0, 0x12345678u};
@@ -1116,7 +1119,7 @@ void SelfTest() {
 
     // A ring with two notifications, the music's shape: 16-bit stereo 44,100,
     // 1,000 frames (4,000 bytes), events at 0 and 2,000.
-    static unsigned char fmt_ring[kFormatSize];
+    static BOF3_IN_WINDOW(unsigned char[kFormatSize], fmt_ring);   // a word of the descriptor names it
     WriteFormat(Format{1, 2, 4, 16, 0, 44100, 176400}, fmt_ring);
     const TestDesc rdesc = MakeDesc(0x181E0, 4000, Low32(fmt_ring));
     std::uint32_t ring_word = 0;
@@ -1157,7 +1160,7 @@ void SelfTest() {
     os::EventClose(e1);
 
     // Two full-scale buffers clip; an 8-bit source is centred at 0x80.
-    static unsigned char fmt_8[kFormatSize];
+    static BOF3_IN_WINDOW(unsigned char[kFormatSize], fmt_8);   // a word of the descriptor names it
     WriteFormat(Format{1, 1, 1, 8, 0, 44100, 44100}, fmt_8);
     const TestDesc d8 = MakeDesc(0x180E2, 4, Low32(fmt_8));
     std::uint32_t w8 = 0;

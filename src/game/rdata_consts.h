@@ -136,8 +136,16 @@ struct Const {
     consteval Const(std::uint32_t a) : pc(a) {
         if (!Held(a)) throw "rdata::Const: not a constant rdata_consts.h holds";
     }
+    // The based build (docs/based-image-design.md 5.2): no copy in the room of
+    // ours. Map() has written the same bytes at their PC addresses in the exe
+    // host's .rdata (start-up step 3, before any reader), so the constant's
+    // place is the image's own; kCopies stays for Verify.
     operator std::uint32_t() const {
+#if defined(BOF3X_BASED)
+        return ::bof3::Img(pc);
+#else
         return Low32(&kCopies[(pc - kLo) / 4]);
+#endif
     }
 };
 

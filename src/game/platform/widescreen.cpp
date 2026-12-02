@@ -140,7 +140,10 @@ struct Slide {
     int bound;          // the original's; negative slides off the left, positive off the right
     std::int32_t now;   // the bound in this build: `bound` (an imm16's in its low word)
 };
-Slide g_slides[] = {
+// Widescreen_SlideOperand hands out &now, which our draws keep as a word: the
+// room of ours when based (docs/based-image-census.md 10.3).
+constexpr unsigned kSlideCount = 14;
+BOF3_IN_WINDOW(Slide[kSlideCount], g_slides, {
     {0X596926, 4, -170, -170},
     {0X599CC6, 4, -300, -300},
     {0X599DF6, 4, -100, -100},
@@ -155,7 +158,7 @@ Slide g_slides[] = {
     {0X599061, 2, -165, -165},
     {0X599451, 2, 347, 347},
     {0X599551, 2, 323, 323},
-};
+});
 
 // ---------------------------------------------------------------------------
 // The faster slide (widescreen.h; docs/ultrawide-slides.md).

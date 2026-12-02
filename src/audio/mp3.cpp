@@ -106,6 +106,19 @@ bool g_active;
 }  // namespace
 
 int __stdcall Create(void** decoder) {
+#if defined(BOF3X_BASED)
+    // The game holds the decoder in a word (Music_Decoder) and reads its frame
+    // through one: in the based build it comes from the arena, inside the
+    // window (docs/based-image-design.md 5.2), constructed in place.
+    static_assert(alignof(Decoder) <= 16, "the arena's blocks are 16-byte aligned");
+    void* const block = Crt_malloc(sizeof(Decoder));
+    if (!block) bof3::Fatal("DIV-0091: the game's heap has no %u bytes for a decoder", static_cast<unsigned>(sizeof(Decoder)));
+    Decoder* d = new (block) Decoder();
+    std::memset(d, 0, sizeof *d);
+    // The frame's place as the 32-bit word the game reads at +0x14: a word of
+    // the window (design 9.2).
+    d->frame = Low32(&d->frame_store);
+#else
     Decoder* d = new Decoder();
     std::memset(d, 0, sizeof *d);
     // The frame's place as the 32-bit word the game reads at +0x14: the heap
@@ -117,6 +130,7 @@ int __stdcall Create(void** decoder) {
         bof3::Fatal("DIV-0091: the decoder at %p lies above 4 GB, where the game's word for its frame cannot reach it",
                     static_cast<void*>(d));
     d->frame = static_cast<std::uint32_t>(frame);
+#endif
     mp3dec_init(&d->dec);
     *decoder = d;
     return 0;
@@ -280,7 +294,12 @@ int __stdcall Seek(void* decoder, int position) {
 
 int __stdcall Destroy(void* decoder) {
     delete D(decoder)->clip;
+#if defined(BOF3X_BASED)
+    D(decoder)->~Decoder();   // Create's block, the arena's
+    Crt_free(decoder);
+#else
     delete D(decoder);
+#endif
     return 0;
 }
 

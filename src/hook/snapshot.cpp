@@ -26,6 +26,9 @@
 #include "common/sha256.h"
 #include "game/draw_pool.h"
 #include "game/crt_rest.h"
+#if defined(BOF3X_BASED)
+#include "game/arena_alloc.h"
+#endif
 #include "game/draw_pool_room.h"
 #include "game/msg_pool.h"
 #include "game/psp_code.h"
@@ -2044,6 +2047,15 @@ void Scribble(const Range& r, U seed) {
     WriteRange(r.base, v.data(), r.bytes);
 }
 
+// The stand-in arena's bytes: the game's words (Task_StackTop, a task's saved
+// sp) name them, so in the based build they come from the game's heap, the
+// arena inside the window (docs/based-image-design.md 5.2).
+#if defined(BOF3X_BASED)
+using StandInBytes = std::vector<unsigned char, ArenaAllocator<unsigned char>>;
+#else
+using StandInBytes = std::vector<unsigned char>;
+#endif
+
 bool Same(const Range& r, const std::vector<unsigned char>& v) { return r.bytes == v.size() && std::memcmp(At(r.base), v.data(), r.bytes) == 0; }
 
 // The span and the arena: a take into a file, a scribble over every page,
@@ -2054,7 +2066,7 @@ void SelfTestSpan(const fs::path& dir) {
     const Span span = CurrentSpan();
     const auto image0 = ReadRaw(span.image), pool0 = ReadRaw(span.pool);
     // A stand-in arena on the heap: at start-up Task_StackTop is not set yet.
-    std::vector<unsigned char> arena_block(kArenaBytes + kPage);
+    StandInBytes arena_block(kArenaBytes + kPage);
     const U top = (Va(arena_block.data()) + kArenaBytes + kPage - 1) & ~(kPage - 1);
     if (top - kArenaBytes < Va(arena_block.data())) Fatal("snapshot self-test: the stand-in arena does not fit");
     for (U i = 0; i < kArenaBytes; ++i) At(top - kArenaBytes)[i] = static_cast<unsigned char>(i ^ (i >> 8));
@@ -2208,16 +2220,20 @@ void SelfTestSpan(const fs::path& dir) {
 // does not bind and another set of bound functions are each refused with
 // their reasons. The word tests' other kinds on single words. Everything put
 // back from raw copies at the end.
-const char kTextA[] = "state-by-name: the take's text";
-const char kTextB[] = "state-by-name: this process's text";
-unsigned char g_test_warp_page[0x40];   // B1b: a stand-in for DIV-0225's page, a buffer of ours the message box reads
+// The game's text words name these as they name a room of ours: in the based
+// build they lie in the room of ours (docs/based-image-design.md 5.2), so the
+// self-test's words are words of the window. Sized by hand: the macro takes
+// an array's type whole (a longer text does not compile).
+BOF3_IN_WINDOW(const char[31], kTextA, "state-by-name: the take's text");
+BOF3_IN_WINDOW(const char[35], kTextB, "state-by-name: this process's text");
+BOF3_IN_WINDOW(unsigned char[0x40], g_test_warp_page);   // B1b: a stand-in for DIV-0225's page, a buffer of ours the message box reads
 
 void SelfTestFormat2() {
     const Span span = CurrentSpan();
     const auto image0 = ReadRaw(span.image), pool0 = ReadRaw(span.pool);
     task_yield::Entry entries0[task_yield::kTasks];
     std::memcpy(entries0, task_yield::g_entries, sizeof entries0);
-    std::vector<unsigned char> arena_block(kArenaBytes + kPage);
+    StandInBytes arena_block(kArenaBytes + kPage);
     const U top = (Va(arena_block.data()) + kArenaBytes + kPage - 1) & ~(kPage - 1);
     if (top - kArenaBytes < Va(arena_block.data())) Fatal("snapshot self-test: the stand-in arena does not fit");
     unsigned char* const low = At(top - kArenaBytes);   // the stand-in arena's lowest byte

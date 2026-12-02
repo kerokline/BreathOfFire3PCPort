@@ -50,7 +50,7 @@ const Line kLines[] = {
 };
 constexpr U kRoom = 96;   // bytes a line, its NUL included; a 26-glyph Japanese line is 53
 
-char g_text[4][kRoom];
+BOF3_IN_WINDOW(char[4][kRoom], g_text);   // the lines' words name them: the room of ours when based (design 5.2)
 bool g_applied = false;
 
 bool IsOurs(const unsigned char* line) {

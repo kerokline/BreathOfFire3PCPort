@@ -244,15 +244,31 @@ struct Table {
     std::uint32_t buffer_room = kRoom;   // the bytes a chunk may put in each buffer, its NUL included
 };
 
-char g_item_types[5][kBufferMax], g_skill_types[5][kBufferMax], g_sort_menus[11][kBufferMax],
-    g_village_lists[20][kBufferMax], g_village_words[5][kBufferMax], g_identify_words[6][kBufferMax],
-    g_turn_words[3][kBufferMax], g_hilo_words[3][kBufferMax], g_guest_name[1][kBufferMax], g_chop_count[2][kBufferMax],
-    g_note_sort[2][kBufferMax], g_parts_title[1][kBufferMax];
+// The image's pointer tables and our draws (Labels_Slot) name the buffers by
+// words: the room of ours when based (docs/based-image-census.md 10.3).
+BOF3_IN_WINDOW(char[5][kBufferMax], g_item_types);
+BOF3_IN_WINDOW(char[5][kBufferMax], g_skill_types);
+BOF3_IN_WINDOW(char[11][kBufferMax], g_sort_menus);
+BOF3_IN_WINDOW(char[20][kBufferMax], g_village_lists);
+BOF3_IN_WINDOW(char[5][kBufferMax], g_village_words);
+BOF3_IN_WINDOW(char[6][kBufferMax], g_identify_words);
+BOF3_IN_WINDOW(char[3][kBufferMax], g_turn_words);
+BOF3_IN_WINDOW(char[3][kBufferMax], g_hilo_words);
+BOF3_IN_WINDOW(char[1][kBufferMax], g_guest_name);
+BOF3_IN_WINDOW(char[2][kBufferMax], g_chop_count);
+BOF3_IN_WINDOW(char[2][kBufferMax], g_note_sort);
+BOF3_IN_WINDOW(char[1][kBufferMax], g_parts_title);
 
 constexpr std::uint32_t kFormations = 0x6636B0, kFormationBase = 0x573FC6;
 constexpr std::uint32_t kFaeries = 0x653210;   // the trait records: four stats, a name of 16
 
+// In the based build the buffers are references bound at start (above), so
+// the table that names them is built at start too, after them.
+#if defined(BOF3X_BASED)
+const Table kTables[] = {
+#else
 constexpr Table kTables[] = {
+#endif
     {1, "status words", 2, {{0x66A0E8, 8, 0x573661}, {0x66A0F0, 8, 0x57368F}}, {}, nullptr, true},
     {2, "menu stats", 4, {{0x66A0F8, 8, 0x5738CD}, {0x66A100, 8, 0x573928}, {0x66A108, 8, 0x573965},
                           {0x66A110, 8, 0x5739AB}}, {}, nullptr, false},

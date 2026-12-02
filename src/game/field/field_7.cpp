@@ -436,7 +436,9 @@ std::uint32_t g_warp_name_bytes[kWarpMaxTowns] = {};
 // The page as built (the hack's buffer 0x80017000 and its entry ids
 // 0x80016F10): the box reads the bytes from Msgbox_Base, so they are saved
 // with the quicksave.
-unsigned char g_warp_message[kWarpMessageRoom];
+// Msgbox_Base and MenuWindows_ListText name it by a word: the room of ours
+// when based (docs/quicksave-portable-audit.md 3.5; based-image-design.md 5.1).
+BOF3_IN_WINDOW(unsigned char[kWarpMessageRoom], g_warp_message);
 std::uint32_t g_warp_message_bytes = 0;
 unsigned char g_warp_ids[kWarpEntries];
 std::uint8_t g_warp_count = 0;

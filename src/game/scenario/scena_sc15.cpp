@@ -45,6 +45,9 @@
 // are unchanged - the fuzz keys on them - and the comments' "nobody owns" is as
 // of the wave that wrote them.
 #include "game/move_script_bytes.h"
+#if defined(BOF3X_BASED)
+#include "game/arena_alloc.h"
+#endif
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scena_sc15_callees.h"
@@ -187,7 +190,14 @@ unsigned char NewEffect(unsigned char kind) {
 // original text, a Japanese or PSP layer): .data's table, the Japanese roll.
 constexpr char kRollMagic[8] = {'B', 'O', 'F', '3', 'X', 'R', 'L', '2'};
 constexpr uint32_t kRollMinLines = 100, kRollMaxLines = 1024, kRollMaxText = 0x4000, kRollAfter = 14, kRollAhead = 15;
+// The roll's words (g_roll_lines) name the text: in the based build its bytes
+// come from the game's heap, the arena inside the window
+// (docs/based-image-design.md 5.2).
+#if defined(BOF3X_BASED)
+std::vector<unsigned char, ::bof3::ArenaAllocator<unsigned char>> g_roll_text;
+#else
 std::vector<unsigned char> g_roll_text;
+#endif
 }  namespace scena_sc15 { std::vector<uint32_t> g_roll_lines; }
 namespace {
 void LoadRoll(unsigned tag, const unsigned char* payload, unsigned size) {

@@ -330,11 +330,18 @@ template <class T, class W>
 // BOF3_IN_WINDOW_EXTERN(T, name) declares one in another file.
 #if defined(BOF3X_BASED)
 namespace window {
-// A block of the room of ours: `bytes` at `align`, inside the window, never
-// freed; ready before any initialiser (design 2.3 step 1). Defined by stage
-// B's objects unit (WB3a); until then nothing defines it, and the based
-// preset compiles and does not link.
+// The room of ours, as words of the window (design 2.2): 16 MB above the
+// 24-bit reach, committed as blocks are taken.
+inline constexpr std::uint32_t kRoomLo = 0x01000000;
+inline constexpr std::uint32_t kRoomHi = 0x02000000;
+// A block of the room of ours: `bytes` at `align` (a power of two), inside the
+// window, never freed; ready before any initialiser (design 2.3 step 1): a
+// bump allocator whose cursor is constant-initialised (common/window_room.cpp).
+// A room that cannot hold the block, or a commit the system refuses, is a
+// Fatal naming the block.
 void* RoomTake(std::size_t bytes, std::size_t align);
+// The bytes taken so far, from kRoomLo (for a message).
+std::size_t RoomUsed();
 // The object and its initialiser in one aggregate, so an array is
 // constructed in place as a scalar is (an array placement new is not).
 template <class T, std::size_t A = alignof(T)>

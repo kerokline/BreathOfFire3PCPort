@@ -174,6 +174,18 @@ struct OurImage {
 
     void Read(void* module) {
         if (read) return;
+#if defined(BOF3X_BASED)
+        // The based build (docs/based-image-design.md 5.6): our module lies
+        // outside the window, where no word of the game can name it, and every
+        // object of ours a word names lies in the room of ours
+        // (BOF3_IN_WINDOW). So the room is the one section a pointer can name,
+        // hashed by its bytes, and the module is not read.
+        (void)module;
+        lo = named_lo = window::kRoomLo;
+        hi = named_hi = window::kRoomHi;
+        sections.push_back({window::kRoomLo, window::kRoomHi, true});
+        read = true;
+#else
         // The loader's image of the module (os/module.h): the PE headers on
         // Windows - every section but the discardable ones - the PT_LOAD
         // segments on POSIX. `module` is the module's handle, its base, on
@@ -196,6 +208,7 @@ struct OurImage {
         }
         if (sections.empty()) Fatal("statehash: our module at 0x%08lX has no section a pointer can name", (unsigned long)base);
         read = true;
+#endif
     }
 
     bool InImage(std::uint32_t v) const { return v >= lo && v < hi; }

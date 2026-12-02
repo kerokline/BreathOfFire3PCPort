@@ -416,8 +416,8 @@ extern "C" void __cdecl SndBuf_SetVolume(void* buffer, int level) {
         "fistpll %[value]\n\t"
         "fldcw %[saved]\n\t"
         : [value] "=m"(value), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [level] "m"(level), [inverse] "m"(*reinterpret_cast<const float*>(static_cast<std::uintptr_t>(sound::kInverse127At))),
-          [scale] "m"(*reinterpret_cast<const float*>(static_cast<std::uintptr_t>(sound::k10000At)))
+        : [level] "m"(level), [inverse] "m"(*Wide(const float*, static_cast<std::uint32_t>(sound::kInverse127At))),
+          [scale] "m"(*Wide(const float*, static_cast<std::uint32_t>(sound::k10000At)))
         : "eax", "st");
     sound::Method<ComValue>(buffer, sound::kSetVolume)(buffer, static_cast<std::uint32_t>(static_cast<std::uint64_t>(value)));
 }
@@ -622,8 +622,8 @@ extern "C" void __cdecl Music_SetVolume(float volume) {
         "fistpll %[level]\n\t"
         "fldcw %[saved]\n\t"
         : [level] "=m"(level), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [volume] "m"(volume), [inverse] "m"(*reinterpret_cast<const float*>(static_cast<std::uintptr_t>(kInverse127At))),
-          [scale] "m"(*reinterpret_cast<const float*>(static_cast<std::uintptr_t>(k10000At)))
+        : [volume] "m"(volume), [inverse] "m"(*Wide(const float*, static_cast<std::uint32_t>(kInverse127At))),
+          [scale] "m"(*Wide(const float*, static_cast<std::uint32_t>(k10000At)))
         : "eax", "st");
     sound::Method<ComValue>(buffer, kSetVolume)(buffer, static_cast<std::uint32_t>(static_cast<std::uint64_t>(level)));
 }

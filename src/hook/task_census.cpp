@@ -62,8 +62,12 @@ struct Run {
 };
 std::vector<Run> g_runs;
 
-// A native address (a task slice, our code, the image where it lies): not a VA.
+// A native address (a return address on a task's stack, in our code): not a
+// word of the game.
 const unsigned char* Native(std::uintptr_t a) { return reinterpret_cast<const unsigned char*>(a); }
+// A word of the game (a task slice's sp, the image's task records) as a place:
+// window + word in the based build (docs/based-image-design.md 3).
+const unsigned char* WordPlace(U w) { return Wide(const unsigned char*, w); }
 
 bool Executable(std::uintptr_t a) {
     for (const bof3::os::ModulePart& p : g_module.parts)
@@ -146,7 +150,7 @@ void Frame() {
     if (!g_on) return;
 
     using namespace task_sched;
-    const unsigned char* records = Native(::bof3::Img(bof3::addr::Task_Records));
+    const unsigned char* records = WordPlace(::bof3::Img(bof3::addr::Task_Records));
     const U top0 = static_cast<U>(Task_StackTop);
     const unsigned mode = static_cast<std::uint16_t>(Game_Mode);   // task 0's own word +0x18 (docs/task_sched.md 1)
     std::array<int, kTasks> ids{}, yields{};
@@ -164,10 +168,10 @@ void Frame() {
             bof3::Fatal("BOF3X_TASKCENSUS: task %u's saved sp 0x%08X is outside its slice under 0x%08X", k, sp, top);
         Chain chain;
         std::uintptr_t word;
-        std::memcpy(&word, Native(sp + kEntrySlot), sizeof word);
+        std::memcpy(&word, WordPlace(sp + kEntrySlot), sizeof word);
         chain.push_back(word);   // what the scheduler's ret pops: Task_Sleep's return address, or a fresh task's entry
         for (U at = sp + kEntrySlot + sizeof word; at + sizeof word <= top && chain.size() < kMaxChain; at += sizeof word) {
-            std::memcpy(&word, Native(at), sizeof word);
+            std::memcpy(&word, WordPlace(at), sizeof word);
             if (Executable(word) && AfterCall(word)) chain.push_back(word);
         }
         // The yield word at this frame (task_yield.h): what a take would write

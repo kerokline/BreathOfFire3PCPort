@@ -108,6 +108,33 @@ template <class F>
 #define OwnCode(f) Low32(f)
 #endif
 
+// --- A return address in a message (code words shape 9) ---------------------
+//
+// CallerTag(p): a return address of ours, __builtin_return_address(0), as the
+// 32 bits a diagnostic prints or keys on (the draw-order log's caller, the
+// text log's, a refusal's message). It is no word of the game and is never
+// stored where the game reads one.
+//
+//   32-bit, narrow 64-bit: Low32(p), today's tokens and today's value (a macro,
+//                  so the narrow build's check names the caller as before).
+//   based:         our code lies outside the window, where Low32 traps; the
+//                  offset into our module (image::g_ownBase), what CallerText
+//                  prints as bof3x+offset (crt_rest.cpp). A Fatal past 4 GB of
+//                  the module's base, which no return address of ours is.
+#if defined(BOF3X_BASED)
+[[gnu::always_inline]] inline std::uint32_t CallerTagOf(const void* p) {
+    const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(p), base = image::g_ownBase;
+    if (at < base || at - base > 0xFFFFFFFFu)
+        Fatal("CallerTag: the return address %p is not in our module at 0x%llX (docs/based-image-code-words.md, "
+              "shape 9)",
+              p, static_cast<unsigned long long>(base));
+    return static_cast<std::uint32_t>(at - base);
+}
+#define CallerTag(p) (::bof3::CallerTagOf(p))
+#else
+#define CallerTag(p) Low32(p)
+#endif
+
 #if defined(BOF3X_BASED)
 // A code table's cell in the based build: the 4-byte token, read as the
 // native function by the lookup. A use reads as the pointer, as Slot32's
