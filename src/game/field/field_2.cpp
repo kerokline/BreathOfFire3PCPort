@@ -177,9 +177,9 @@ template <class To> To Fn(std::uint32_t address) { return CodeFn(To, address); }
 // typed from their call sites and, where read, their first instructions
 // (docs/field-event.md, section 3).
 const Callees kOriginals = {
-    Sprite_RestoreClut, Field_CopyInput, reinterpret_cast<const std::uint32_t*>(::bof3::Img(Field_LeaderStates_addr)),
+    Sprite_RestoreClut, Field_CopyInput, Wide(const std::uint32_t*, ::bof3::Img(Field_LeaderStates_addr)),
     Sprite_ClearSteps, MapView_GroundAt, Field_LeaderAnimation,
-    reinterpret_cast<const std::uint32_t*>(::bof3::Img(Field_LeaderControlSteps_addr)), Sprite_ScriptTick,
+    Wide(const std::uint32_t*, ::bof3::Img(Field_LeaderControlSteps_addr)), Sprite_ScriptTick,
     Fn<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Field_Tile89)), Fn<unsigned char (__cdecl*)(unsigned)>(::bof3::Code(bof3::addr::Field_Tile8A)),
     Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderIdleTest)),
     {Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderCellEvent)), Fn<unsigned char (__cdecl*)()>(::bof3::Code(bof3::addr::Field_LeaderTalkTest)),
@@ -192,7 +192,7 @@ const Callees kOriginals = {
     Flags_Test, Sprite_SetAnimationBank, Field_MemberSprite, Field_PartyLoad, Sprite_ReleaseTint, Sprite_LoadPalette,
     Field_PartyPosition, Fn<void (__cdecl*)(std::int32_t, std::int32_t, unsigned)>(::bof3::Code(bof3::addr::Field_LeaderPlaceOffset)),
     Party_ClearActive, Field_LeaderFrame, Field_MemberFrame,
-    reinterpret_cast<const std::uint32_t*>(::bof3::Img(Field_PendingJumps_addr)),
+    Wide(const std::uint32_t*, ::bof3::Img(Field_PendingJumps_addr)),
     Party_ClearAll, Sprite_SetTint, Field_MemberTimers,
     Party_JoinReset, Member_ClearState,
     PartySet_LoadFirst, PartySet_LoadSecond, File_LoadDone, Task_Sleep, PartySet_Find, PartySet_Select,

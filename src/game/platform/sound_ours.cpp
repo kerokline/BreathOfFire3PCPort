@@ -890,8 +890,8 @@ int MusicFileSize(unsigned track) {
     const bool pc_first = music_seq::PcFirst();  // DIV-0150, as Music_LoadFile
     if (!pc_first && music_seq::Probe(track, &size)) return size;
     char looping[0x28], once[0x28];
-    g.sprintf(looping, reinterpret_cast<const char*>(::bof3::Img(kLoopingName.v)), track);
-    g.sprintf(once, reinterpret_cast<const char*>(::bof3::Img(kOnceName.v)), track);
+    g.sprintf(looping, Wide(const char*, ::bof3::Img(kLoopingName.v)), track);
+    g.sprintf(once, Wide(const char*, ::bof3::Img(kOnceName.v)), track);
     int handle = g.file_open(looping, 0, 0);
     if (handle == -1) handle = g.file_open(once, 0, 0);
     if (handle == -1) return pc_first && music_seq::Probe(track, &size) ? size : -1;

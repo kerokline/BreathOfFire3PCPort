@@ -521,8 +521,8 @@ extern "C" int __cdecl Music_LoadFile(unsigned track) {
     const bool pc_first = music_seq::PcFirst();               // DIV-0150
     if (!pc_first && music_seq::LoadFile(track)) return 0;  // DIV-0087
     char looping[0x28], once[0x28];
-    sound::g.sprintf(looping, reinterpret_cast<const char*>(::bof3::Img(kLoopingName.v)), track);
-    sound::g.sprintf(once, reinterpret_cast<const char*>(::bof3::Img(kOnceName.v)), track);
+    sound::g.sprintf(looping, Wide(const char*, ::bof3::Img(kLoopingName.v)), track);
+    sound::g.sprintf(once, Wide(const char*, ::bof3::Img(kOnceName.v)), track);
     Music_FileLoops = 1;
     int handle = sound::g.file_open(looping, 0, 0);
     if (handle == -1) {

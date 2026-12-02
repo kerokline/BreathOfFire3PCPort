@@ -1842,7 +1842,7 @@ SC5_EXPORT unsigned char __cdecl Scena05_StepHook(int x, int z) {
 // match, or 0xFF; negative (as a signed byte) answers 0xFF; else a tail jump
 // through Scena05_CellHooks with (a, b), whose al is the answer.
 SC5_EXPORT unsigned char __cdecl Scena05_CellHook(unsigned a, unsigned b) {
-    const unsigned char found = SH_AT(CellFindFn, scena_sc5::at::kCellFind.v)(reinterpret_cast<const void*>(::bof3::Img(Scena05_CellRecords_addr)), 2, a, b);
+    const unsigned char found = SH_AT(CellFindFn, scena_sc5::at::kCellFind.v)(Wide(const void*, ::bof3::Img(Scena05_CellRecords_addr)), 2, a, b);
     const int index = static_cast<signed char>(found);
     if (index < 0) return 0xFF;
     return CodeFn(CellEntry,

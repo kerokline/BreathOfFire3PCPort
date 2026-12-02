@@ -685,7 +685,7 @@ constexpr std::uint32_t kTextRoom = 0x8000;
 unsigned char g_master_saved[kTextRoom];
 std::uint32_t g_master_saved_bytes = 0;
 
-unsigned char* TextArena() { return reinterpret_cast<unsigned char*>(::bof3::Img(bof3::addr::MessagePools)); }
+unsigned char* TextArena() { return Wide(unsigned char*, ::bof3::Img(bof3::addr::MessagePools)); }
 
 }  // namespace
 

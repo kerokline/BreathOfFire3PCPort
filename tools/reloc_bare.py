@@ -207,6 +207,14 @@ IDENT_DEF = re.compile(r'^[ \t]*(?:template\s*<[^>\n]*>\s*)?(?:(?:inline|static|
                        r'std::uintptr_t)\s+(\w+)\s*(?:,[^)]*)?\)\s*(?:const\s*)?\{', re.M)
 
 
+# The based image's doors (common/image_base.h, common/code_word.h): Wide(T, w),
+# CodeFn(T, w), CodeTarget(w), DInputOf(T, w) are the cast to a pointer that
+# stage B wrote in place of reinterpret_cast<T>(static_cast<std::uintptr_t>(w)),
+# so a helper that widens its parameter through one is an identity accessor,
+# and a VA name handed to one bare is a bare address, as through the cast.
+DOOR_CALL = r'(?<![\w.>:])(?:Wide|CodeFn|CodeTarget|DInputOf)\s*\('
+
+
 def identity_accessors(srcs):
     """Names of functions in the scope whose integer parameter is cast straight
     to a pointer (or memcpy'd from, or handed to At) with no placer in the body."""
@@ -218,6 +226,8 @@ def identity_accessors(srcs):
                 continue
             p = re.escape(m.group(2))
             if (re.search(r'reinterpret_cast<[^>]*\*[^>]*>\(\s*(?:static_cast<\s*std::uintptr_t\s*>\(\s*)?' + p + r'\b', body)
+                    # the based image's doors spell that cast (docs/wide-image-stage-b.md)
+                    or re.search(DOOR_CALL + r'[^;]*?\b' + p + r'\b', body)
                     or re.search(r'memcpy\([^;]*\b' + p + r'\b', body) or re.search(r'\bAt\(\s*' + p + r'\b', body)):
                 names.add(m.group(1))
     return names
@@ -256,7 +266,7 @@ def scan(src, ints, accessors, aliases, sites):
     # accessor: a VA name in a non-placing accessor's arguments
     if accessors:
         call = re.compile(r'(?<![\w.>:])(?:' + '|'.join(map(re.escape, sorted(accessors, key=len, reverse=True)))
-                          + r')\s*\(|\breinterpret_cast<[^<>;]*\*\s*>\s*\(')
+                          + r')\s*\(|\breinterpret_cast<[^<>;]*\*\s*>\s*\(|' + DOOR_CALL)
         names_rx = re.compile(VA_NAME + (r'|(?<![\w.:])(?:at::)?(?:' + '|'.join(map(re.escape, sorted(ints))) + r')\b(?![\w.(\[])'
                                          if ints else ''))
         for m in call.finditer(t):
@@ -274,6 +284,30 @@ def scan(src, ints, accessors, aliases, sites):
                 if t[n.end():n.end() + 1] == '(':
                     continue   # a call: Name_addr() does not exist; k...() is a function
                 add('accessor', n.start(), n.group(0).strip())
+
+    # fncast through the door: CodeFn(T, 0x4...) names a code address bare
+    for m in re.finditer(r'(?<![\w.>:])CodeFn\s*\(', t):
+        if cov[m.start()]:
+            continue
+        ae = close_paren(t, m.end())
+        inner = t[m.end():ae - 1]
+        depth, cut = 0, -1
+        for i, ch in enumerate(inner):
+            if ch in '(<[':
+                depth += 1
+            elif ch in ')>]':
+                depth -= 1
+            elif ch == ',' and depth == 0:
+                cut = i
+                break
+        if cut < 0:
+            continue
+        arg = inner[cut + 1:]
+        if re.match(r'\s*(?:\(\s*)*' + PLACERS.pattern, arg):
+            continue
+        c = CODE_START.match(arg)
+        if c and is_code_token(c.group(1)):
+            add('fncast', m.end() + cut + 1 + c.start(1), c.group(1))
 
     # fncast
     for m in re.finditer(r'\b(\w+)\s*<', t):

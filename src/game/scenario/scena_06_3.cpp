@@ -2312,7 +2312,7 @@ SC6_EXPORT unsigned char __cdecl Scena06_StepHook(int x, int z) {
 // Scena06_CellHandlers with (x, z), whose al is the answer. Entry 1 is the
 // bare ret 0x437CC0: its al is what 0x56D800 left in eax, the index found.
 SC6_EXPORT unsigned char __cdecl Scena06_CellHook(int x, int z) {
-    const unsigned char found = SH_AT(CellFindFn, scena_sc6::at::kCellFind.v)(reinterpret_cast<const void*>(::bof3::Img(Scena06_Cells_addr)), 4, x, z);
+    const unsigned char found = SH_AT(CellFindFn, scena_sc6::at::kCellFind.v)(Wide(const void*, ::bof3::Img(Scena06_Cells_addr)), 4, x, z);
     const int index = static_cast<signed char>(found);
     if (index < 0) return 0xFF;
     const std::uint32_t entry = Entry(::bof3::Img(Scena06_CellHandlers_addr), index, scena_sc6::at::kCellHandlerCount, "Scena06_CellHook");

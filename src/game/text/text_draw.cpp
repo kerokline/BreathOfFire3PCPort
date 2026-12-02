@@ -33,7 +33,7 @@ constexpr int kRecordBytes = 0x20;
 using EmitFn = void (__cdecl*)(int, int, int, int, int, int, int);
 }  namespace text_draw { EmitFn g_emit = Text_EmitGlyph; }
 namespace {
-const std::uint8_t* Records() { return reinterpret_cast<const std::uint8_t*>(::bof3::Img(bof3::addr::Text_Records)); }
+const std::uint8_t* Records() { return Wide(const std::uint8_t*, ::bof3::Img(bof3::addr::Text_Records)); }
 
 unsigned ClutOf(unsigned color) { return 0x7800u | (color & 0xFu); }
 
