@@ -507,14 +507,43 @@ wave 3 (section 5).
   `Code(...)` (the other spellings' unit). `--no-bare-code` names those seven
   and nothing else.
 
-**Wave 3's state against section 5's gate:** **the based compile of the
+**Wave 3's state against section 5's gate** (as of WD10): **the based compile of the
 merged tip (`185f9d2a`, `cmake --build build-linux-x86_64-based --target
 bof3x_compile -- -k 0`) has 0 errors in 0 objects** - 616 failing objects at
 wave 0, every one item 12a's refusal, all resolved (it compiles; it does not
-link until the window, the room of ours and the code lookup exist); the ten state-hash routes on the narrow Linux ELF and the
-Windows exe hosts, and the desktop's D-gate for wave 3, are owed; call 4
-(`--check-based` in CI) waits for the other spellings' unit, which takes the
-seven bare code-side rows to 0.
+link until the window, the room of ours and the code lookup exist); the ten
+state-hash routes on the narrow Linux ELF and the Windows exe hosts, and the
+desktop's D-gate for wave 3, are owed; call 4 (`--check-based` in CI) waits
+for the other spellings' unit, which takes the seven bare code-side rows to 0.
+
+#### The other spellings, as run (2026-12-02, the laptop; `f490088c`)
+
+- **26 `reinterpret_cast<T>(::bof3::Img(X))` -> `Wide(T, ::bof3::Img(X))`**
+  (`dat_load`, `sound`, `field_2`, `field_7`, `layering`, `member`, `music`,
+  `sound_ours`, the five scenario cell finds, `msg_pool`, `msgbox`, `text`,
+  `text_draw`) and **7 `reinterpret_cast<Fn>(::bof3::Code(k.v))` ->
+  `CodeFn(Fn, ::bof3::Code(k.v))`** (`field_6.cpp:546-565`); 18 files. On
+  i686 each gains a `static_cast<std::uintptr_t>` around a 32-bit word, an
+  identity there: **not today's exact tokens, so the desktop's
+  `codegen_same.py` reads this commit on its own.**
+- **A third census blind spot** (`tools/reloc_bare.py`): it knew a
+  non-placing accessor by `reinterpret_cast<T*>(static_cast<std::uintptr_t>(p))`
+  in its body and flagged a VA name handed to `reinterpret_cast<T*>(...)`;
+  once the waves spelled those `Wide`, seven accessor sites in the harnesses
+  (`scenario_harness.cpp:1034`, six `InPlace` rows in
+  `scenario_harness_ekh.cpp`) fell out of its list, and the ratchet did not see
+  it. The doors are now the cast for it, and `CodeFn(T, 0x4...)` a bare code
+  literal: `accessor` 109, `main`'s count before stage B.
+- `analysis/typed_left.tsv`: `member.cpp`'s `kControlStates` row keyed under
+  the function `data_census` now reads it in (a line that starts `Wide(`).
+- **Measured:** the whole narrow tree builds; the based `bof3x_compile` 0
+  errors; the self-test exit 0. **`--check-based --no-bare-code` passes: 34
+  widenings left, 0 bare code-side** - the value markers, the native
+  addresses (`draw_pool`, `heap_arena`, the launcher's child process), the
+  `rdata::Const` rows (WB3a) and the doors' own bodies. Call 4's condition is
+  met. Still owed: the ten state-hash routes on the narrow Linux ELF and
+  the Windows exe hosts, and the desktop's D-gate for wave 3 and for this
+  commit.
 
 ### Waves 1 to 3: the widenings and the switches, by directory (ten units and WB2)
 
