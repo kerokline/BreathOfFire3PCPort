@@ -119,7 +119,7 @@ extern "C" void __cdecl Battle_InitBossEncounter(void) {
     const unsigned id = EventBattle_Id;
     const std::uint32_t handler = static_cast<std::uint32_t>(Long(At(::bof3::Img(Boss_SetupTable_addr) + id * 4u)));
     bof3::Log("boss encounter: id %u (0x%02X) -> set-up 0x%08X", id, id, static_cast<unsigned>(handler));
-    reinterpret_cast<void (__cdecl*)()>(static_cast<std::uintptr_t>(handler))();
+    CodeFn(void (__cdecl*)(), handler)();
 }
 
 // original 0x4942C0 (0x800A8B60): the enemy count to 0; each used record of

@@ -103,7 +103,7 @@ U Dispatch(const char* who, U table, unsigned n, unsigned at_, U word) {
         bof3::Fatal("%s: state byte +%u is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/battle_e2.md section 7)",
                     who, at_, state, n, (unsigned)table);
-    return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(UL(move_script::At(table + 4 * state))))(word);
+    return CodeFn(Entry, UL(move_script::At(table + 4 * state)))(word);
 }
 
 using boss_harness::Handler;
@@ -147,7 +147,7 @@ unsigned CheckedState(const char* who, U table, unsigned entries, unsigned at) {
 }
 
 U DispatchBattleE3(const char* who, U table, unsigned entries, unsigned at, unsigned passed) {
-    return reinterpret_cast<Forward>(static_cast<std::uintptr_t>(EntryBattleE3(table, CheckedState(who, table, entries, at))))(passed);
+    return CodeFn(Forward, EntryBattleE3(table, CheckedState(who, table, entries, at)))(passed);
 }
 
 // The two moves the objects make: +0x34 / +0x38 by the velocity +0xC / +0x10,
@@ -177,7 +177,7 @@ namespace {
 
 // A pointer the original keeps in a dword of .data / .bss, read afresh.
 unsigned char* PtrAtBattleFlow(std::uint32_t address) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(address)))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(address))));
 }
 
 unsigned char* EnemyObject(unsigned index) { return battle_flow::At(::bof3::Img(Battle_Enemies_addr) + index * battle_flow::at::kEnemySize); }
@@ -211,11 +211,11 @@ namespace {
 
 // A pointer the original keeps in a dword, read afresh.
 unsigned char* PtrAtEnemyAiOps(std::uint32_t address) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(enemy_ai_ops::Long(enemy_ai_ops::At(address)))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(enemy_ai_ops::Long(enemy_ai_ops::At(address))));
 }
 
 unsigned char* PtrInEnemyAiOps(const unsigned char* p) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(enemy_ai_ops::Long(p))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(enemy_ai_ops::Long(p)));
 }
 
 void SetPtrAt(std::uint32_t address, const unsigned char* p) {
@@ -230,7 +230,7 @@ void SetULongEnemyAiOps(unsigned char* p, std::uint32_t v) { enemy_ai_ops::SetLo
 // originals have it, the index is not checked - it is one of the object's
 // step bytes, and a step past a table's end runs the next table's entries.
 enemy_ai_ops::Handler EntryEnemyAiOps(std::uint32_t table, unsigned index) {
-    return reinterpret_cast<const ::bof3::CodeSlot<enemy_ai_ops::Handler>*>(static_cast<std::uintptr_t>(table))[index];   // 32-bit code words
+    return Wide(const ::bof3::CodeSlot<enemy_ai_ops::Handler>*, table)[index];   // 32-bit code words
 }
 
 // The 24-byte ability record's flag bytes, by the word 0x904B80 read afresh.
@@ -252,7 +252,7 @@ unsigned char* EnemyByActor(unsigned actor, const char* who) {
 namespace enemy_ai_ops {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 }  // namespace
 
@@ -289,12 +289,12 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleEnemy_RunAll(v
         Sprite_Current = e;
         BattleE3_CurrentEnemy = reinterpret_cast<records::BattleEnemy*>(e);
         if (event != 0) {
-            if (enemy_rec->state != 0) reinterpret_cast<HookFn>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(static_cast<std::int32_t>(enemy_rec->event_hook))))(2);
+            if (enemy_rec->state != 0) CodeFn(HookFn, static_cast<std::uint32_t>(static_cast<std::int32_t>(enemy_rec->event_hook)))(2);
             const unsigned state = rv::As<records::BattleEnemy>(Enemy())->run_state;
-            reinterpret_cast<const ::bof3::CodeSlot<battle_flow::Handler>*>(static_cast<std::uintptr_t>(::bof3::Img(BattleEnemy_States_addr) + 4))[state]();
+            Wide(const ::bof3::CodeSlot<battle_flow::Handler>*, ::bof3::Img(BattleEnemy_States_addr) + 4)[state]();
         } else {
             const unsigned state = enemy_rec->run_state;
-            reinterpret_cast<const ::bof3::CodeSlot<battle_flow::Handler>*>(static_cast<std::uintptr_t>(::bof3::Img(BattleEnemy_States_addr)))[state]();
+            Wide(const ::bof3::CodeSlot<battle_flow::Handler>*, ::bof3::Img(BattleEnemy_States_addr))[state]();
         }
     }
 }
@@ -421,7 +421,7 @@ extern "C" void __cdecl BattleEnemy_PickAction(unsigned enemy) {
     if (EventBattle_Id != 0) {
         BattleE3_CurrentEnemy = reinterpret_cast<records::BattleEnemy*>(e);
         Sprite_Current = e;
-        reinterpret_cast<boss_harness::Hook>(static_cast<std::uintptr_t>(static_cast<U>(enemy_rec->event_hook)))(0);
+        CodeFn(boss_harness::Hook, static_cast<U>(enemy_rec->event_hook))(0);
     }
     if (B(::bof3::Img(battle_e2::at::kTarget.v)) == 0xFF) {
         enemy_rec->command_kind = 0;
@@ -1337,7 +1337,7 @@ extern "C" unsigned char __cdecl EnemyOp_CastCue(void) {
 // then a tail jump to EnemyOp_CastDoneCheck.
 extern "C" void __cdecl EnemyOp_CastDoneDispatch(void) {
     const unsigned state = CheckedState("EnemyOp_CastDoneDispatch", AddressOf(EnemyOp_CastDoneSubs), 3, 2);
-    reinterpret_cast<boss_harness::Handler>(static_cast<std::uintptr_t>(EntryBattleE3(AddressOf(EnemyOp_CastDoneSubs), state)))();
+    CodeFn(boss_harness::Handler, EntryBattleE3(AddressOf(EnemyOp_CastDoneSubs), state))();
     BH_CALL(EnemyOp_CastDoneCheck)();
 }
 

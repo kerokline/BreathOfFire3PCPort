@@ -49,7 +49,7 @@
 namespace battle_misc {
 
 namespace {
-template <typename T> T* Fn(U address) { return reinterpret_cast<T*>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T* Fn(U address) { return CodeFn(T*, address); }
 template <typename T, typename F> T As(F f) { return reinterpret_cast<T>(reinterpret_cast<void*>(f)); }
 using F0 = U __cdecl();
 }  // namespace
@@ -61,7 +61,7 @@ namespace {
 
 using namespace battle_misc;
 
-unsigned char* AtBattleMisc(battle_misc::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtBattleMisc(battle_misc::U address) { return Wide(unsigned char*, address); }
 battle_misc::U WordBattleMisc(const unsigned char* p) {
     std::uint16_t v;
     std::memcpy(&v, p, sizeof v);

@@ -68,13 +68,13 @@ void Jump(U table, unsigned count, unsigned index, const char* who) {
     if (index >= count)
         bof3::Fatal("%s: state %u is past its table's %u entries at 0x%X; the original jumps through 0x%X", who, index, count,
                     static_cast<unsigned>(::bof3::VaOf(table)), static_cast<unsigned>(::bof3::VaOf(table + 4 * index)));
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(LRest2c(table + 4 * index)))();
+    CodeFn(Handler, LRest2c(table + 4 * index))();
 }
 
 // The window record n's byte / word at +off.
 U Win(unsigned n, unsigned off) { return ::bof3::Img(WindowRecords_addr) + n * rest_2c::at::kWindowStride + off; }
 
-unsigned char* AtSaveMenu(save_menu::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtSaveMenu(save_menu::U address) { return Wide(unsigned char*, address); }
 
 save_menu::U Byte(save_menu::U address) { return AtSaveMenu(address)[0]; }
 
@@ -94,7 +94,7 @@ unsigned char g_shop_yes_no_hand = 0;
 
 namespace {
 
-unsigned char* AtShopStates2(shop_states2::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtShopStates2(shop_states2::U address) { return Wide(unsigned char*, address); }
 
 shop_states2::U ByteShopStates2(shop_states2::U address) { return AtShopStates2(address)[0]; }
 
@@ -250,7 +250,7 @@ void MarkPanels(shop_states2::U self, shop_states2::U other) {
 Handler Entry(shop_states2::U table, shop_states2::U index, const char* who) {
     const shop_states2::U target = LongShopStates2(table + index * 4);
     if (target == 0) bof3::Fatal("%s: entry %u of the table 0x%X is null", who, static_cast<unsigned>(index), static_cast<unsigned>(table));
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(target));
+    return CodeFn(Handler, target);
 }
 
 }  // namespace
@@ -1286,7 +1286,7 @@ extern "C" void __cdecl Shop_Equip(unsigned record, unsigned slot, unsigned item
 void ShopTradeFromShopStates2_Inject() {
     if (Lang_Latin()) {   // DIVERGENCE DIV-0027 (amended 2026-10-03), DIV-0056
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("ShopYesNoLayout", Low32(&g_shop_yes_no_hand),
+        bof3::PatchBytes("ShopYesNoLayout", &g_shop_yes_no_hand,
                          &was, &is, 1);
         bof3::Log("DIV-0027    the shop's buy / equip / sell yes / no hand over the re-spaced line");
     }

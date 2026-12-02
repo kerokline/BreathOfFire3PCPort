@@ -284,7 +284,7 @@ namespace {
 
 // A pointer the original keeps in a dword of .data / .bss, read afresh.
 unsigned char* PtrAtBattleFlow(std::uint32_t address) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(address)))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(address))));
 }
 
 unsigned char* CurrentTask() { return PtrAtBattleFlow(::bof3::Img(BattleFlow_TaskCurrent_addr)); }
@@ -397,7 +397,7 @@ void TintTile() {
 namespace battle_fx_tasks {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 Handler H(std::uint32_t address) { return Fn<Handler>(::bof3::CodePlace(address)); }
 
 }  // namespace
@@ -651,7 +651,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFxFlash_Dispat
 // slot's +0xC = 0x100, +0x10 = 0, +9 = 2, +1 up (the slot read again each).
 extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleFxFlash_Banner(void) {
     const U text = B(::bof3::Img(rest_3a::at::kActor.v)) < 3 ? Rest3a_BannerParty : Rest3a_BannerEnemy;
-    BH_CALL(BattleBanner_Add)(1, 0, 0, 0x1E, reinterpret_cast<const char*>(static_cast<std::uintptr_t>(text)));
+    BH_CALL(BattleBanner_Add)(1, 0, 0, 0x1E, Wide(const char*, text));
     unsigned char* const s = Slot();
     B(::bof3::Img(0x8031F3)) = 1;
     move_script::SetLong(s + 0xC, 0x100);

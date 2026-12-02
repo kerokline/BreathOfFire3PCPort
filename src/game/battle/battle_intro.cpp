@@ -33,7 +33,7 @@ namespace {
 
 // A pointer the original keeps in a dword of .data / .bss, read afresh.
 unsigned char* PtrAtBattleFlow(std::uint32_t address) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(address)))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(address))));
 }
 
 // The event hook 0x904B6C and the enemies' +0xF4 hooks.
@@ -60,7 +60,7 @@ namespace {
 unsigned char& BBattlePhases(std::uint32_t address) { return *battle_phases::At(address); }
 
 unsigned char* PtrAtBattlePhases(std::uint32_t address) {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(battle_phases::Long(battle_phases::At(address)))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(battle_phases::Long(battle_phases::At(address))));
 }
 
 unsigned char* MemberBattlePhases(unsigned index) { return battle_phases::At(::bof3::Img(ObjTrio_addr) + index * battle_phases::at::kMemberSize); }
@@ -78,7 +78,7 @@ int S8(std::uint32_t address) { return static_cast<signed char>(BBattlePhases(ad
 namespace battle_flow {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 constexpr ::bof3::image::CodeVa kBossFxDispatch{bof3::addr::BattleBossFx_Dispatch};
 
 }  // namespace
@@ -106,7 +106,7 @@ Callees g = kOriginals;
 namespace battle_phases {
 namespace {
 
-template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 
 }  // namespace
 

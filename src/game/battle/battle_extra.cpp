@@ -69,7 +69,7 @@ std::uint32_t Dispatch(const char* who, U table, unsigned index, unsigned entrie
         bof3::Fatal("%s: the step byte is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/battle_e1.md section 7)",
                     who, index, entries, (unsigned)table);
-    return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(LBattleE1(table + 4 * index)))(through);
+    return CodeFn(Entry, LBattleE1(table + 4 * index))(through);
 }
 
 // The CRT's strncpy (Crt_strncpy, ours since crt_rest: a NUL-stopping, zero-padding copy).
@@ -87,7 +87,7 @@ void Backdrop() { BH_CALL(Menu_DrawBackdrop)(Config_Background); }
 // name of the PC's and of a Latin layer is at most five with its NUL, so the
 // count stays five for them.
 static U NameCopy(U name) {
-    const std::size_t len = std::strlen(reinterpret_cast<const char*>(static_cast<std::uintptr_t>(name)));
+    const std::size_t len = std::strlen(Wide(const char*, name));
     if (len + 1 > 9) bof3::Fatal("BattleExtra: the name copied over character 7's is %u bytes, the field holds 9",
                                  (unsigned)len + 1);
     return len + 1 > 5 ? static_cast<U>(len + 1) : 5u;
@@ -104,7 +104,7 @@ std::uint32_t DispatchRest3a(const char* who, U table, unsigned index, unsigned 
         bof3::Fatal("%s: the step byte is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/rest_3a.md section 7)",
                     who, index, entries, (unsigned)::bof3::VaOf(table));
-    return reinterpret_cast<Entry>(static_cast<std::uintptr_t>(LRest3a(table + 4 * index)))(through);
+    return CodeFn(Entry, LRest3a(table + 4 * index))(through);
 }
 
 void W16(U address, unsigned v) { SetWord(At(address), v); }
@@ -362,7 +362,7 @@ extern "C" void __cdecl BattleExtra_EquipRun(void) {
         bof3::Fatal("BattleExtra_EquipRun: 0x929F02 is %u, past the 2 entries of 0x64ADF8 - the original calls through "
                     "the dword after (docs/battle_e1.md section 7)",
                     sub);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(BattleExtra_EquipRunSteps[sub]))();
+    CodeFn(Handler, BattleExtra_EquipRunSteps[sub])();
     Backdrop();
 }
 
