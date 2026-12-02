@@ -279,6 +279,62 @@ with no literal (it now skips an overload of the API itself).
   widenings, 330 crossings read, 0 unread, **227 bare code-side left**; the
   ledger, data, relocation, OS and importer checks pass.
 
+**`main` merged in after Y2a (PR #310, `5f25c268`):** Y2a adds no widening and
+no crossing; the based compile of the merged tip is the same 12 objects and
+14 errors as before.
+
+#### WD4 and WD5, as run (2026-12-02, the laptop, two agents in parallel)
+
+- **WD4** (`src/game/battle`, `shop`; `dbd5edbb`): 47 `Wide`, 62 `CodeFn`, 1
+  `CodeTarget` (`battle_loss.cpp:221`, `Task_Restart`'s `void*`), the 13
+  `PatchBytes` sites; 34 files. **19 rows misclassed**: 18 template `Fn<T>`
+  helpers the census calls `word` (three of them with no caller) and
+  `enemy_op.cpp:424` (a `boss_harness::Hook` called through). Left:
+  `dat_load.cpp:60`, `reinterpret_cast<std::uint8_t*>(Img(...))`, a
+  `cast_place` row with no `uintptr_t` step. 40 objects narrow and based, 0
+  errors.
+- **WD5** (`src/game/platform`, `input`, `audio`, `render`, `os`, `common`,
+  `launcher`; `652383ae`): 72 `Wide`, 13 `CodeFn`, 1 `CodeTarget`, the 27
+  `PatchBytes` sites, 4 `OwnCode`, the 5 markers of design 9.3; 36 files.
+  - **The import slots** (`sound_sdl.cpp:1258`, `game_clock.cpp:98`):
+    `OwnCode(&f)`, as code words 6.1 lists them; the based build stores the
+    own page's token, which `CodeLookup` resolves. **A quiet fault found on
+    the way:** `game_clock.cpp`'s `Imp_GetTickCount.Native() == ours` is
+    always false in the based build (a slot read as a pointer is never the
+    token), which would turn the game clock off with no message; a based
+    branch compares the slot's word instead.
+  - `win_main.cpp:199`, `Low32(reinterpret_cast<const void*>(ours))` (the exit
+    trace's import slot, which the census's `func_ours` rule cannot see
+    through the cast): `OwnCode(ours)`. **On i686 its tokens differ from
+    today's by that cast alone: the D-gate should look at it.**
+  - `gpu_2.cpp:198` (design 9.2): `Low32(reinterpret_cast<void*>(at - 4u)) |
+    kLinkFlag`, the same word on 32-bit; the narrow build gains Low32's check.
+  - Left, with reasons: `rdata::Const`'s 6 rows (`music.cpp:419, 420, 625,
+    626`, `d_input.cpp:284, 371`: the conversion is `Low32(&kCopies[...])`,
+    WB3a's); 3 `cast_place` rows; 5 rows in `psx_gte_float.cpp` /
+    `psx_gte_transform.cpp` that pass numbers in pointer-typed slots
+    (**markers or not is the owner's call**: design 9.3 names eight); 5 rows
+    in `launcher.cpp` (addresses in the child process, Windows only); 2 in
+    `heap_arena.cpp` (native addresses); the helpers' own bodies.
+  - Misclassed: `mp3.cpp:54` (`Frame` is a struct of ours: `Wide`, not code),
+    `battle_draw.cpp:47` (a template `Fn<T>`).
+  - A dormant clash: `src/os/win32/running.cpp:15` defines a three-argument
+    `Wide` and includes no `image_base.h`; it would meet the 32-bit macro if
+    it ever did.
+  - Windows-only lines edited (CI is their check): `game_window_win32.cpp:37,
+    101`, `d_input.cpp:446`. 35 objects narrow and based, 0 errors; the
+    self-test exit 0.
+- **The coordinator**, after both merged: `width_census` and `reloc_census`
+  regenerated (`abs_call` 1,415: WD5's `CodeFn(WNDPROC, ...)` is now read as
+  a call through `CodeFn`); `--check` and `--check-based` ok, 507 widenings,
+  289 crossings read, 0 unread, **169 bare code-side left**; the ledger,
+  data, relocation, OS and importer checks pass.
+- **The census's template-helper rule:** 22 rows across WD2..WD5 were template
+  helpers `Fn<T>` / `Raw<T>` the census calls `word`. Wave 3 holds more; the
+  units follow the type, so nothing is wrong in the tree, but the census's
+  `side` for a template helper should come from its callers (a W0-t-sized
+  change, before or with wave 3).
+
 ### Waves 1 to 3: the widenings and the switches, by directory (ten units and WB2)
 
 Each WD unit rewrites, in its own files only: the `side = image` and

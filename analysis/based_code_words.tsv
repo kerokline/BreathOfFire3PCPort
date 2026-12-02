@@ -1,6 +1,6 @@
 # tools/width_census.py --based: every live narrowing of a function of ours into a word (a code word), for group WA3 (docs/wide-image-round.md 4). Our own source lines and names only.
 #file	line	class	token	note	expr
-src/audio/sound_sdl.cpp	1258	low32	&Create	-	const std::uint32_t create = Low32(&Create);
+src/audio/sound_sdl.cpp	1258	low32	&Create	-	const std::uint32_t create = OwnCode(&Create);
 src/game/area/world_map_ours.cpp	401	low32	entry	misread: an image table entry, printed in a Fatal - image	word, Low32(entry), WordWorldMap(entry));
 src/game/area_harness.cpp	45	narrow_call	reinterpret_cast<const void*>(f)	a stand-in of the shadow harness - shadow only	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
 src/game/area_harness.cpp	487	narrow_call	StubFor(had, c.name)	a stand-in of the shadow harness - shadow only	const std::uint32_t to = Key(StubFor(had, c.name));
@@ -46,9 +46,10 @@ src/game/menu/yes_no_layout.cpp	368	low32	&YesNo_Line	-	g_line_call = Low32(&Yes
 src/game/menu/yes_no_layout.cpp	375	low32	&MasterAsk_Line	-	g_master_line_call = Low32(&MasterAsk_Line);
 src/game/menu/yes_no_layout.cpp	377	low32	&MasterAsk_Hand	-	g_master_hand_call = Low32(&MasterAsk_Hand);
 src/game/move_script_bytes.h	51	low32	code	a clone's copy of Capcom's code (Relocate) - shadow only	const std::uint32_t moved = Low32(code) - base;
-src/game/platform/battle_draw.cpp	162	low32	&ListTitle_DrawAt	-	if (a) g_title_site_draw = Low32(&ListTitle_DrawAt);
-src/game/platform/game_clock.cpp	98	low32	&SessionTickCount	-	const auto ours = Low32(&SessionTickCount);
+src/game/platform/battle_draw.cpp	162	low32	&ListTitle_DrawAt	-	if (a) g_title_site_draw = OwnCode(&ListTitle_DrawAt);
+src/game/platform/game_clock.cpp	98	low32	&SessionTickCount	-	const auto ours = OwnCode(&SessionTickCount);
 src/game/platform/widescreen.cpp	431	low32	s.ours	-	const U ours = Low32(s.ours);
+src/game/platform/win_main.cpp	199	low32	ours	-	word = OwnCode(ours);
 src/game/scenario_harness.cpp	60	narrow_call	reinterpret_cast<const void*>(f)	a stand-in of the shadow harness - shadow only	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
 src/game/scenario_harness.cpp	146	low32	&base	misread: a local on the stack (OnStack) - shadow only	const auto here = Low32(&base);
 src/game/scenario_harness.cpp	1390	narrow_call	StubFor(had, c.name)	a stand-in of the shadow harness - shadow only	const std::uint32_t to = Key(StubFor(had, c.name));
