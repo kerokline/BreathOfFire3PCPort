@@ -119,12 +119,12 @@ site	src/common/code_word.h	106	widen	param	live	w	void*	#define CodeTarget(w) (
 site	src/common/code_word.h	107	uintptr	-	live	std::uintptr_t	-	#define CodeFn(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
 site	src/common/code_word.h	107	widen	param	live	w	T	#define CodeFn(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
 site	src/common/code_word.h	108	low32	helper_def	live	f	Low32	#define OwnCode(f) Low32(f)
-site	src/common/file_token.cpp	21	uintptr	-	live	std::uintptr_t	-	const auto p = reinterpret_cast<std::uintptr_t>(token);
-site	src/common/file_token.cpp	22	uintptr	-	live	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(&g_streams[0]);
-site	src/common/file_token.cpp	30	uintptr	-	live	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(stream) <= 0xFFFFFFFFu) return stream;
-site	src/common/file_token.cpp	36	fmt_place	pointer	live	static_cast<void*>(stream)	%p	Log("file: the C runtime's FILE %p lies above 4 GB (Wine's ucrtbase); the game's words hold slots of a "
-site	src/common/file_token.cpp	37	fmt_place	pointer	live	static_cast<void*>(stream)	%p	"table of ours at %p (known-defects D412)", static_cast<void*>(stream), static_cast<void*>(&g_streams[0]));
-site	src/common/file_token.cpp	48	fmt_place	pointer	live	token	%p	if (!stream) Fatal("file: the stream token %p names an empty slot (used after its close?)", token);
+site	src/common/file_token.cpp	27	uintptr	-	live	std::uintptr_t	-	const auto p = reinterpret_cast<std::uintptr_t>(token);
+site	src/common/file_token.cpp	28	uintptr	-	live	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(&g_streams[0]);
+site	src/common/file_token.cpp	51	uintptr	-	live	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(stream) <= 0xFFFFFFFFu) return stream;
+site	src/common/file_token.cpp	57	fmt_place	pointer	live	static_cast<void*>(stream)	%p	Log("file: the C runtime's FILE %p lies above 4 GB (Wine's ucrtbase); the game's words hold slots of a "
+site	src/common/file_token.cpp	58	fmt_place	pointer	live	static_cast<void*>(stream)	%p	"table of ours at %p (known-defects D412)", static_cast<void*>(stream), static_cast<void*>(&g_streams[0]));
+site	src/common/file_token.cpp	69	fmt_place	pointer	live	token	%p	if (!stream) Fatal("file: the stream token %p names an empty slot (used after its close?)", token);
 site	src/common/image_base.h	88	width_if	logic	live	-	#if defined(__i386__)	#if defined(__i386__)
 site	src/common/image_base.h	90	asm	fs	live	movl %%fs:0x30, %0	movl	asm("movl %%fs:0x30, %0\n\t"
 site	src/common/image_base.h	90	fs_read	asm	live	movl %%fs:0x30, %0	-	asm("movl %%fs:0x30, %0\n\t"
@@ -151,8 +151,11 @@ site	src/common/image_base.h	288	uintptr	-	live	std::uintptr_t	-	return reinterp
 site	src/common/image_base.h	288	widen	param	live	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/common/image_base.h	293	uintptr	-	live	std::uintptr_t	-	#define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
 site	src/common/image_base.h	293	widen	param	live	w	T	#define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
-site	src/common/image_base.h	378	low32	helper_def	live	p	Low32	#define DInputWord(p) Low32(p)
+site	src/common/image_base.h	379	low32	helper_def	live	p	Low32	#define DInputWord(p) Low32(p)
 site	src/common/slot32.h	115	low32	unread	live	p	Low32	v = Low32(p);
+site	src/common/slot32.h	135	uintptr	-	live	std::uintptr_t	-	return BOF3_VALUE_IN_POINTER(reinterpret_cast<T*>(static_cast<std::uintptr_t>(v)));
+site	src/common/slot32.h	135	widen	param	live	v	T*	return BOF3_VALUE_IN_POINTER(reinterpret_cast<T*>(static_cast<std::uintptr_t>(v)));
+site	src/common/slot32.h	138	uintptr	-	live	std::uintptr_t	-	const auto value = reinterpret_cast<std::uintptr_t>(p);
 site	src/common/strto32.h	28	long	l	live	long	-	inline std::int32_t Narrow32(long long wide) {
 site	src/common/strto32.h	45	long	l	live	long	-	inline std::uint32_t NarrowU32(unsigned long long wide, bool minus, bool overflowed) {
 site	src/common/strto32.h	46	long	l	live	long	-	const unsigned long long magnitude = minus ? 0ull - wide : wide;
@@ -5237,13 +5240,14 @@ site	src/game/platform/d3d_rest_fuzz.cpp	709	narrow_call	unread	fuzz	Next() % 2 
 site	src/game/platform/d3d_rest_fuzz.cpp	710	narrow_call	unread	fuzz	Next() % 2 ? kTexA : kTexB	Addr	PutLong(At(D3d_CaptureTexSurface_addr), Addr(Next() % 2 ? kTexA : kTexB));
 site	src/game/platform/d3d_rest_fuzz.cpp	712	narrow_call	unread	fuzz	Next() % 2 ? kBackA : kBackB	Addr	PutLong(At(DDraw_BackBuffer_addr), Addr(Next() % 2 ? kBackA : kBackB));
 site	src/game/platform/d3d_rest_fuzz.cpp	867	narrow_call	object_ours	fuzz	g_palette	Addr	g_palette_at = Addr(g_palette);
-site	src/game/platform/d_input.cpp	272	fmt_place	pointer	live	hinstance	%p	bof3::Log("pad: DirectInputCreateA failed (dinput.dll %p, entry %p, hinstance %p, hr %#x) - no keyboard through DirectInput",
-site	src/game/platform/d_input.cpp	272	fmt_place	pointer	live	reinterpret_cast<void*>(create)	%p	bof3::Log("pad: DirectInputCreateA failed (dinput.dll %p, entry %p, hinstance %p, hr %#x) - no keyboard through DirectInput",
-site	src/game/platform/d_input.cpp	272	fmt_place	pointer	live	static_cast<void*>(dinput)	%p	bof3::Log("pad: DirectInputCreateA failed (dinput.dll %p, entry %p, hinstance %p, hr %#x) - no keyboard through DirectInput",
-site	src/game/platform/d_input.cpp	284	uintptr	-	live	std::uintptr_t	-	const GUID& guid = *reinterpret_cast<const GUID*>(static_cast<std::uintptr_t>(kKeyboardGuid));
-site	src/game/platform/d_input.cpp	284	widen	param	live	kKeyboardGuid	const GUID*	const GUID& guid = *reinterpret_cast<const GUID*>(static_cast<std::uintptr_t>(kKeyboardGuid));
-site	src/game/platform/d_input.cpp	371	uintptr	-	live	std::uintptr_t	-	joy->QueryInterface(*reinterpret_cast<const IID*>(static_cast<std::uintptr_t>(rest_2h::at::kJoystickIid)), &joystick2);
-site	src/game/platform/d_input.cpp	371	widen	param	live	rest_2h::at::kJoystickIid	const IID*	joy->QueryInterface(*reinterpret_cast<const IID*>(static_cast<std::uintptr_t>(rest_2h::at::kJoystickIid)), &joystick2);
+site	src/game/platform/d_input.cpp	77	low32	windows	live	p	DInputWord	#define DInputSet(slot, p) ((slot).v = DInputWord(p))
+site	src/game/platform/d_input.cpp	289	fmt_place	pointer	live	hinstance	%p	bof3::Log("pad: DirectInputCreateA failed (dinput.dll %p, entry %p, hinstance %p, hr %#x) - no keyboard through DirectInput",
+site	src/game/platform/d_input.cpp	289	fmt_place	pointer	live	reinterpret_cast<void*>(create)	%p	bof3::Log("pad: DirectInputCreateA failed (dinput.dll %p, entry %p, hinstance %p, hr %#x) - no keyboard through DirectInput",
+site	src/game/platform/d_input.cpp	289	fmt_place	pointer	live	static_cast<void*>(dinput)	%p	bof3::Log("pad: DirectInputCreateA failed (dinput.dll %p, entry %p, hinstance %p, hr %#x) - no keyboard through DirectInput",
+site	src/game/platform/d_input.cpp	301	uintptr	-	live	std::uintptr_t	-	const GUID& guid = *reinterpret_cast<const GUID*>(static_cast<std::uintptr_t>(kKeyboardGuid));
+site	src/game/platform/d_input.cpp	301	widen	param	live	kKeyboardGuid	const GUID*	const GUID& guid = *reinterpret_cast<const GUID*>(static_cast<std::uintptr_t>(kKeyboardGuid));
+site	src/game/platform/d_input.cpp	388	uintptr	-	live	std::uintptr_t	-	joy->QueryInterface(*reinterpret_cast<const IID*>(static_cast<std::uintptr_t>(rest_2h::at::kJoystickIid)), &joystick2);
+site	src/game/platform/d_input.cpp	388	widen	param	live	rest_2h::at::kJoystickIid	const IID*	joy->QueryInterface(*reinterpret_cast<const IID*>(static_cast<std::uintptr_t>(rest_2h::at::kJoystickIid)), &joystick2);
 site	src/game/platform/dat_cache.cpp	72	long	l	live	long	-	const long long size = static_cast<long long>(h.tellg());
 site	src/game/platform/dat_cache.cpp	72	long	l	live	long	-	const long long size = static_cast<long long>(h.tellg());
 site	src/game/platform/dat_cache.cpp	74	long	l	live	long	-	long long off = 0;
@@ -5577,7 +5581,7 @@ site	src/game/platform/sound_fuzz.cpp	1068	narrow_call	func_ours	fuzz	op.ours	Ad
 site	src/game/platform/sound_fuzz.cpp	1114	fmt_place	word	fuzz	ours.result	%08X	bof3::Log("shadow sound self-test MISMATCH: round %u, %s, result %08X / %08X, log %u / %u", round,
 site	src/game/platform/sound_fuzz.cpp	1114	fmt_place	word	fuzz	theirs.result	%08X	bof3::Log("shadow sound self-test MISMATCH: round %u, %s, result %08X / %08X, log %u / %u", round,
 site	src/game/platform/sound_in.cpp	194	uintptr	-	live	std::uintptr_t	-	g_trace += " " + std::to_string(reinterpret_cast<std::uintptr_t>(file)) + " " + std::to_string(size) + " " +
-site	src/game/platform/sound_in.cpp	225	uintptr	-	live	std::uintptr_t	-	const std::string file_id = std::to_string(reinterpret_cast<std::uintptr_t>(file));
+site	src/game/platform/sound_in.cpp	232	uintptr	-	live	std::uintptr_t	-	const std::string file_id = std::to_string(reinterpret_cast<std::uintptr_t>(file));
 site	src/game/platform/sound_ours.cpp	55	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
 site	src/game/platform/sound_ours.cpp	202	narrow_call	image	live	&Music_Volume	Address	SetVolumeBits(Dword(Address(&Music_Volume)));
 site	src/game/platform/sound_ours.cpp	922	narrow_call	image	live	Sound_Banks	Address	std::uint32_t BankRecord(unsigned b) { return Address(Sound_Banks) + b * kBankBytes; }
@@ -9434,6 +9438,8 @@ file	src/common/image_base.h	live	uintptr	-	11
 file	src/common/image_base.h	live	widen	param	2
 file	src/common/image_base.h	live	width_if	logic	1
 file	src/common/slot32.h	live	low32	unread	1
+file	src/common/slot32.h	live	uintptr	-	2
+file	src/common/slot32.h	live	widen	param	1
 file	src/common/strto32.h	live	long	l	5
 file	src/common/strto32.h	live	long	ul	2
 file	src/game/area/area_01.cpp	live	low32	helper_def	1
@@ -11690,6 +11696,7 @@ file	src/game/platform/d3d_rest_fuzz.cpp	fuzz	uintptr	-	3
 file	src/game/platform/d3d_rest_fuzz.cpp	fuzz	widen	other	1
 file	src/game/platform/d3d_rest_fuzz.cpp	fuzz	widen	param	1
 file	src/game/platform/d_input.cpp	live	fmt_place	pointer	3
+file	src/game/platform/d_input.cpp	live	low32	windows	1
 file	src/game/platform/d_input.cpp	live	uintptr	-	2
 file	src/game/platform/d_input.cpp	live	widen	param	2
 file	src/game/platform/dat_cache.cpp	live	long	l	10
@@ -12308,8 +12315,8 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9398
-#count sites_live	5913
+#count sites	9402
+#count sites_live	5917
 #count sites_fuzz	3485
 #count fuzz_files	250
 #count narrow	354
@@ -12376,9 +12383,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count narrow_call_windows	11
 #count narrow_call_windows_live	5
 #count narrow_call_windows_live_files	2
-#count widen	345
-#count widen_live	34
-#count widen_live_files	16
+#count widen	346
+#count widen_live	35
+#count widen_live_files	17
 #count widen_fuzz	311
 #count widen_fuzz_files	147
 #count widen_img_place	5
@@ -12387,9 +12394,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count widen_other	25
 #count widen_other_live	11
 #count widen_other_live_files	8
-#count widen_param	306
-#count widen_param_live	23
-#count widen_param_live_files	10
+#count widen_param	307
+#count widen_param_live	24
+#count widen_param_live_files	11
 #count widen_word_read	9
 #count widen_word_read_live	0
 #count widen_word_read_live_files	0
@@ -12481,14 +12488,14 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count sizeof_ptr_-	19
 #count sizeof_ptr_-_live	19
 #count sizeof_ptr_-_live_files	10
-#count uintptr	983
-#count uintptr_live	317
-#count uintptr_live_files	72
+#count uintptr	985
+#count uintptr_live	319
+#count uintptr_live_files	73
 #count uintptr_fuzz	666
 #count uintptr_fuzz_files	249
-#count uintptr_-	983
-#count uintptr_-_live	317
-#count uintptr_-_live_files	72
+#count uintptr_-	985
+#count uintptr_-_live	319
+#count uintptr_-_live_files	73
 #count fmt_place	609
 #count fmt_place_live	539
 #count fmt_place_live_files	79
@@ -12543,9 +12550,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_member_windows_object	10
 #count ptr_member_windows_object_live	10
 #count ptr_member_windows_object_live_files	1
-#count low32	664
-#count low32_live	656
-#count low32_live_files	448
+#count low32	665
+#count low32_live	657
+#count low32_live_files	449
 #count low32_fuzz	8
 #count low32_fuzz_files	1
 #count low32_func_ours	47
@@ -12569,9 +12576,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count low32_unread	26
 #count low32_unread_live	26
 #count low32_unread_live_files	15
-#count low32_windows	5
-#count low32_windows_live	5
-#count low32_windows_live_files	3
+#count low32_windows	6
+#count low32_windows_live	6
+#count low32_windows_live_files	4
 #count handle_array	3
 #count handle_array_live	3
 #count handle_array_live_files	2
