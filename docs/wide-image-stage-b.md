@@ -1,7 +1,7 @@
 # The wide-image round, stage B: the rewrites, staged
 
 **Status:** IN PROGRESS (2026-12-01: wave 0 run on the laptop and merged into `wide-image/stage-b`
-off `main` `133acb6a`, section 3 "Wave 0 as run"; the i686 D-gate of wave 0 is owed by the desktop; the yield
+off `main` `133acb6a`, section 3 "Wave 0 as run"; waves 1 and 2 merged and the desktop's D-gate for waves 0 to 2 passed (0 differ), 2026-12-02; the yield
 track's Y1 is merged, PR #309). The staging below was written on `wide-image/round` at `b6feeade`, the head of
 PR #307, stage A, and its counts are that tree's unless a line says otherwise. Stage B of
 [`wide-image-round.md`](wide-image-round.md) section 4, cut into units for a
@@ -334,6 +334,27 @@ no crossing; the based compile of the merged tip is the same 12 objects and
   units follow the type, so nothing is wrong in the tree, but the census's
   `side` for a template helper should come from its callers (a W0-t-sized
   change, before or with wave 3).
+
+#### The desktop's D-gate, waves 0 to 2 (2026-12-02; PR #312's comment of that day)
+
+Run on the Windows desktop at the tip `16a8f133` against `9d290115` (the
+merge base with `main`, after Y2a), so that a difference would be stage B's
+alone. One comparison covers waves 0, 1 and 2.
+
+| Check | Result |
+|---|---|
+| the i686 build (llvm-mingw) of the tip and of the base | both build, 0 errors |
+| `codegen_same.py <base>/build <tip>/build`, code and data | 1,134 objects compared, **0 differ** |
+| the hosted shadow suite (`BOF3X_SELFTEST_ONLY=1 BOF3X_SHADOW='*' BOF3X_LANG=original`, a launcher copy with no ini) | `done` in 924 s, exit 0; 922 `MISMATCHES` lines, all 0; no FATAL |
+| the exe host's self-test, 32-bit (`BOF3X_EXEFILE=1 --host exe`) | exit 0, 10,422 log lines, no FATAL |
+| the same on the moved base (`BOF3X_IMAGEBASE=0xA00000`) | exit 0, 10,422 log lines, no FATAL |
+
+`win_main.cpp:199` (WD5's `OwnCode(ours)`, whose i686 tokens lost a
+pointer-to-pointer cast) is among the 0 differ. **So the 32-bit machine code
+did not move in waves 0 to 2**, as the helpers' macro form promised. W0-p ran
+before (`platform-probes.md` 6.1). **Not run:** the ten state-hash routes on
+the Windows exe hosts (D-routes) and on the narrow Linux ELF, owed after
+wave 3 (section 5).
 
 ### Waves 1 to 3: the widenings and the switches, by directory (ten units and WB2)
 
