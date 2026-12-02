@@ -317,7 +317,10 @@ template <class T, class W>
 // as its type, T[N]. `static` is written in front of the macro as in front of
 // the declaration; an alignment is not (the based form is a reference, which
 // takes none): BOF3_IN_WINDOW_ALIGNED(A, T, name, ...) gives the object
-// alignas(A).
+// alignas(A), with or without `static` in front. On the 32-bit and narrow
+// builds its alignas follows the name (`T name alignas(A)`, which appertains
+// to the object as a leading alignas does), since `static alignas(A) T name`
+// does not compile.
 //
 //   32-bit and narrow 64-bit: the declaration as written (T name = init;),
 //                  so the code is unchanged by construction.
@@ -358,7 +361,7 @@ struct alignas(A) Box {
 #define BOF3_IN_WINDOW_EXTERN(T, name) extern std::type_identity_t<T>& name
 #else
 #define BOF3_IN_WINDOW(T, name, ...) std::type_identity_t<T> name __VA_OPT__(= __VA_ARGS__)
-#define BOF3_IN_WINDOW_ALIGNED(A, T, name, ...) alignas(A) std::type_identity_t<T> name __VA_OPT__(= __VA_ARGS__)
+#define BOF3_IN_WINDOW_ALIGNED(A, T, name, ...) std::type_identity_t<T> name alignas(A) __VA_OPT__(= __VA_ARGS__)
 #define BOF3_IN_WINDOW_EXTERN(T, name) extern std::type_identity_t<T> name
 #endif
 
