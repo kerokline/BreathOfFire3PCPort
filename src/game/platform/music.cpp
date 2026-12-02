@@ -526,7 +526,7 @@ void* MusicEventWord(void* event) {
     for (unsigned i = 0; i < kMusicEvents; ++i)
         if (!g_music_events[i]) {
             g_music_events[i] = event;
-            return reinterpret_cast<void*>(static_cast<std::uintptr_t>(i + 1));
+            return BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(i + 1)));   // a handle, not a place
         }
     bof3::Fatal("Music_Events: all %u entries of the event table are taken (docs/based-image-design.md 5.4)",
                 kMusicEvents);
