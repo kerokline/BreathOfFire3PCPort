@@ -536,7 +536,7 @@ bool Pump() {
 // DIV-0032: F8's half - the window's style and placement follow
 // Cfg_Fullscreen; the display objects stay.
 void ApplyMode() {
-    if (!g_on) return win32::ApplyMode(static_cast<void*>(Game_Hwnd));
+    if (!g_on) return win32::ApplyMode(Game_Hwnd.Value());
     Rect r;
     if (Cfg_Fullscreen) {
         if (!(SDL_GetWindowFlags(g_window) & SDL_WINDOW_FULLSCREEN)) NoteWindowedRect(OuterNow(), false);

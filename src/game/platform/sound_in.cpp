@@ -221,7 +221,14 @@ void SelfTest() {
     const int saved_loops = Music_FileLoops;
     const float saved_volume = Music_Volume;
     g = Calls{RecHeard, RecHalt, RecPend, RecStart, RecVolume, RecPlaying, RecKept};
+    // The stand-in file the game's word Music_File holds: in the based build
+    // in the window (the room of ours), as the self-tests' other stand-ins
+    // (docs/based-image-design.md 5.2), since a store narrows it with Low32.
+#if defined(BOF3X_BASED)
+    static BOF3_IN_WINDOW_ALIGNED(4, unsigned char[16], file);
+#else
     alignas(4) static unsigned char file[16];
+#endif
     const std::string file_id = std::to_string(reinterpret_cast<std::uintptr_t>(file));
 
     int failures = 0;

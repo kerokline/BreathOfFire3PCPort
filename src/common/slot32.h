@@ -123,6 +123,30 @@ struct Slot32 {
         return *this;
     }
 
+    // A slot that holds a value, not a place: a window handle (Game_Hwnd: an
+    // HWND, or an SDL window id off Windows) or the module handle
+    // (Game_HInstance), which the game hands back to the system and never
+    // dereferences (docs/based-image-design.md 5.4, 9.3). On the 32-bit and
+    // narrow builds the slot's own read and store, today's tokens. In the
+    // based build the 32 bits themselves, never window + word: a value that
+    // does not fit them is a Fatal naming the storing line.
+#if defined(BOF3X_BASED)
+    BOF3_SLOT_INLINE T* Value() const {
+        return BOF3_VALUE_IN_POINTER(reinterpret_cast<T*>(static_cast<std::uintptr_t>(v)));
+    }
+    BOF3_SLOT_INLINE void SetValue(T* p, const char* file = __builtin_FILE(), unsigned line = __builtin_LINE()) {
+        const auto value = reinterpret_cast<std::uintptr_t>(p);
+        if (value > 0xFFFFFFFFu)
+            Fatal("%s:%u: a value above 4 GB does not fit the game's 32-bit word, which holds it as a value "
+                  "(docs/based-image-design.md 5.4)",
+                  file, line);
+        v = static_cast<std::uint32_t>(value);
+    }
+#else
+    BOF3_SLOT_INLINE T* Value() const { return *this; }
+    BOF3_SLOT_INLINE void SetValue(T* p) { *this = p; }
+#endif
+
     // Pointer arithmetic on the slot itself (`Gfx_PacketNext += size`): the
     // built-in compound operators want an lvalue of pointer type, which the
     // slot is not; the result is narrowed as a store is. For a sized T only.
