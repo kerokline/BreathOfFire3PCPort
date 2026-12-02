@@ -208,7 +208,7 @@ calls are stopped by `CodeTarget` before any memory is read (WA3 2.2).
 | `LowBlock(p, n)` | identity (`:197`) | Fatal above 4 GB (`:189-195`) | Fatal outside the window |
 | `Slot32<T>` | the pointer itself (`slot32.h:64-66`) | a word; `Native()` zero-extends (`slot32.h:61-62`); `operator=` is `Low32` (`:86-91`) | `Native()` is `Wide(T*, v)`; `operator=` is `Low32` |
 | `CodeSlot32<T>`, `CodeTarget`, `CodeFn`, `OwnCode` (WA3) | the casts; `CodeSlot32` is `Slot32` | the same | the lookup and the own page (section 4) |
-| `BOF3_NOT_ADDRESS(expr)` (new) | `(expr)` | `(expr)` | `(expr)`: a marker the census reads (section 9) |
+| `BOF3_VALUE_IN_POINTER(expr)` (new) | `(expr)` | `(expr)` | `(expr)`: a marker the census reads (section 9) |
 | `image::g_window` | - | - | the window's native base |
 
 ### 3.1 `Wide` and null
@@ -394,7 +394,7 @@ A handle word is a value, never `base + word`. Its readers call a lookup.
 | a DirectInput object (`DInput_*`, Windows; 6 rows: `d_input.cpp`, `pad_read.cpp`) | the system's object, narrowed | **a handle table**: `g_dinput[8]` of native pointers; the word holds `index + 1`, so 0 stays null and a stray widening of a handle lands in the closed first range. Readers call `DInputOf(word)`. On the 32-bit and narrow builds `DInputWord(p)` is `Low32(p)` and `DInputOf(w)` the widening |
 | a `FileToken` (`File_Slots`, `Music_File`; 7 rows) | on x86-64 the address of a slot of a table of ours (`file_token.h`, D412) | the slot's index; reader `FileOfToken` |
 | `Music_Events` (5 rows) | an event of ours | kept as a value |
-| `Game_Hwnd` (an SDL window id on Linux, an HWND on Windows; 3 rows), `Game_HInstance` (1 row) | values | values; their widenings are `BOF3_NOT_ADDRESS` (section 9) |
+| `Game_Hwnd` (an SDL window id on Linux, an HWND on Windows; 3 rows), `Game_HInstance` (1 row) | values | values; their widenings are `BOF3_VALUE_IN_POINTER` (section 9) |
 
 ### 5.5 `PatchBytes` on a switch of ours (item 3)
 
@@ -522,7 +522,7 @@ named by the reporter (section 8).
 |---|---|---|---|
 | `image` + `word` | 94 + 455 = **549** | **236** | WB1 |
 | `code` | **495** | **340** | WB4 |
-| `not_address` | 2 | 2 | left (9.3) |
+| `value_in_pointer` | 2 | 2 | left (9.3) |
 
 The 5,081 helper uses keep their spelling: the 88 helper bodies are rows
 above, 1,051 code-side uses (the `*_AT` / `*_WORD` calls) and 4,030
@@ -546,19 +546,26 @@ WA1 lists 23 `two_step` rows. By verdict:
 
 So 7 rows change, in WB1 (1), WB3 (1) and WB5 (5); the rest are left.
 
-### 9.3 The eight non-address widenings (item 5)
+### 9.3 The values carried in a pointer (item 5)
 
 `game_window_other.cpp:56` (an SDL window id), `exe_host.cpp:421` (a
 `GetProcAddress` ordinal), the launcher's three ImGui ids
-(`ui_imgui.cpp:1222, 1239, 1468`), `sound_sdl.cpp:1034`, and the two crash
-tests' fault addresses (`crash_posix.cpp:295`, `crash_win32.cpp:174`).
+(`ui_imgui.cpp:1222, 1239, 1468`), `sound_sdl.cpp:1034` (a sentinel), and
+the two crash tests' fault addresses (`crash_posix.cpp:295`,
+`crash_win32.cpp:174`). Stage B's WD5 found five more: the GTE shadow
+tests pass numbers in pointer-typed argument slots when `e.by_value`
+(`psx_gte_float.cpp:178, 181`, `psx_gte_transform.cpp:146-148`).
 
-**Decision: each is wrapped in `BOF3_NOT_ADDRESS(...)`, a macro that
+**Decision: each is wrapped in `BOF3_VALUE_IN_POINTER(...)`, a macro that
 expands to its argument on every build.** The code cannot change, by
 construction. `width_census.py` classes a cast inside the marker as
-`not_address` by its spelling, in place of today's `NOT_ADDRESS` list of
-lines, so `--check-based` keeps passing when the lines move. Stage B's
-rewrite skips the marker.
+`value_in_pointer` by its spelling, in place of the tool's list of lines,
+so `--check-based` keeps passing when the lines move. Stage B's rewrite
+skips the marker. (Named `BOF3_NOT_ADDRESS`, side `not_address`, until
+2026-12-02, when the owner asked for a name that says what each site is: a
+plain value - an id, an ordinal, a count, a deliberate fault address, a
+number - carried in a pointer type, naming no place in the game's memory.
+The thirteen sites above are the class.)
 
 ### 9.4 The census rules (item 12, part 2)
 
@@ -581,7 +588,7 @@ the census's own `--check-based`, which stage D wires into CI.
 | 2 | `ImageBase()` on Windows | the image's word base from `g_runBase` on every system; the based `bof3x.exe` drops the three big sections and maps the image into the window (3.3) | decided |
 | 3 | `PatchBytes` on a native address | the overload; an inline wrapper on the other builds (5.5) | decided |
 | 4 | the 23 two-step narrowings | 7 change, 16 left (9.2) | decided |
-| 5 | the eight non-address widenings | `BOF3_NOT_ADDRESS(...)`, an identity macro the census reads (9.3) | decided |
+| 5 | the eight non-address widenings | `BOF3_VALUE_IN_POINTER(...)`, an identity macro the census reads (9.3) | decided |
 | 6 | DirectInput objects | a handle table, `index + 1` (5.4) | decided |
 | 7 | the quicksave's module line; `.rdata` | `dll_base` the page number; `.rdata` not in the span, nothing rebound (7) | decided; **the owner, 2026-12-01: PIE accepted**, after an audit of the places a quicksave is not portable (`quicksave-portable-audit.md`) |
 | 8 | `LowAlloc` on Windows | `Crt_calloc`, the arena always on in the based build (5.3) | decided |
@@ -623,7 +630,7 @@ beside it, which is small and comes first in WB3. WB5 last.
 ## 12. Not verified
 
 - **Nothing here has been built.** That `BOF3_IN_WINDOW`, `Wide(T, w)`,
-  `BOF3_NOT_ADDRESS` and the `PatchBytes` wrapper leave the 32-bit machine
+  `BOF3_VALUE_IN_POINTER` and the `PatchBytes` wrapper leave the 32-bit machine
   code byte for byte is expected from `Low32`'s history, not measured.
 - **The window on Windows** has run on one machine only: Windows 11 build
   26300 on an AMD Zen 4 desktop, in the probe's process

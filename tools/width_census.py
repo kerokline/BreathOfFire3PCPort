@@ -29,8 +29,8 @@ Stage B's doors (unit W0-t, docs/wide-image-stage-b.md 3; the doors section
 below): a use of `Wide(T, w)`, `CodeFn(T, w)`, `CodeTarget(w)` or `DInputOf(w)`
 is a `widen_use` row of the based view, not a bare widening, and a door's own
 body is spelled `door`; `OwnCode(f)` and `DInputWord(p)` are `low32` rows (the
-checked narrowing, by construction); a cast inside `BOF3_NOT_ADDRESS(...)` is
-side `not_address` by its spelling (design 9.3), beside the NOT_ADDRESS list
+checked narrowing, by construction); a cast inside `BOF3_VALUE_IN_POINTER(...)` is
+side `value_in_pointer` by its spelling (design 9.3), beside the VALUE_IN_POINTER list
 of lines kept until the markers land; a narrowing of a static declared by
 `BOF3_IN_WINDOW(T, name, ...)` is side `room` (design 5.1). Rule 12b (design
 9.4): in --check-based a bare `widen` row with side `code` fails, naming
@@ -627,7 +627,7 @@ DOOR_HOME = 'src/common/'
 DOOR_FN = re.compile(r'(?<![\w.:])((?:' + '|'.join(DOORS + ('Widen',)) + r')\w*)\s*\([^;{}]*\)\s*(?:const\s*)?(?:noexcept\s*)?'
                      r'(?:->\s*[^;{}]*)?\{')
 DOOR_DEFINE = re.compile(r'#[ \t]*define[ \t]+(' + '|'.join(DOORS) + r')\s*\(')
-NOT_ADDRESS_MARK = re.compile(r'(?<![\w])BOF3_NOT_ADDRESS\s*\(')
+VALUE_IN_POINTER_MARK = re.compile(r'(?<![\w])BOF3_VALUE_IN_POINTER\s*\(')
 IN_WINDOW_MARK = re.compile(r'(?<![\w])BOF3_IN_WINDOW\s*\(')
 _door_cache = {}
 
@@ -676,7 +676,7 @@ def in_door(f, pos, door=None):
     return any(lo <= pos <= hi and (door is None or d == door) for lo, hi, d in door_spans(f))
 
 
-def marker_spans(f, rx=NOT_ADDRESS_MARK):
+def marker_spans(f, rx=VALUE_IN_POINTER_MARK):
     """[(lo, hi)] of each use of a marker macro's argument list (not its #define)."""
     out = []
     for m in rx.finditer(f.code):
@@ -1258,7 +1258,7 @@ def slot_rows(data_entries, block_entries):
 #   system      an object, handle or region of the system's: never in the window
 #   word        a widening of a word whose other side is whatever the word names: right
 #               under (B) when every narrowing that made such a word is right
-#   not_address a widening of an integer that is no address (a window id, an ordinal):
+#   value_in_pointer a widening of an integer that is no address (a window id, an ordinal):
 #               it must NOT become base + word
 #   native      an integer that holds a native address and is cast back (a round trip
 #               within one width): not a crossing of the window
@@ -1303,7 +1303,7 @@ SIDE_OF_SLOT = {'image': 'image', 'heap': 'heap', 'code_table': 'code', 'windows
                 'windows_object': 'ours', 'windows_handle': 'system'}
 # The widenings whose word is no address (read by hand, docs/based-image-census.md 3):
 # (file, token) -> why. A blind `base + word` here is a defect.
-NOT_ADDRESS = {
+VALUE_IN_POINTER = {
     ('src/game/platform/game_window_other.cpp', 'id'): 'an SDL window id stored as Game_Hwnd (a handle, not a place)',
     ('src/hook/exe_host.cpp', 's.ordinal'): 'a GetProcAddress ordinal (MAKEINTRESOURCE): Windows reads it as a number',
 }
@@ -1455,7 +1455,7 @@ def based_scan(sites):
             if f.rel not in marks:
                 marks[f.rel] = marker_spans(f)
             if any(lo <= p < hi for lo, hi in marks[f.rel]):
-                side = 'not_address'   # inside BOF3_NOT_ADDRESS(...): by its spelling (design 9.3)
+                side = 'value_in_pointer'   # inside BOF3_VALUE_IN_POINTER(...): by its spelling (design 9.3)
         rows.append({'file': f.rel, 'line': ln, 'class': klass, 'spelling': spelling, 'side': side, 'verdict': '-',
                      'token': ' '.join(str(token).split())[:120], 'type': ' '.join(str(typ).split())[:80],
                      'expr': ' '.join(f.lines[ln - 1].split())[:160]})
@@ -1485,8 +1485,8 @@ def based_scan(sites):
                 not re.search(r'reinterpret_cast<[^;{}()]*?>\s*\(\s*static_cast<', line) else 'cast_uptr'
             if in_door(f, r['pos']):
                 spelling = 'door'   # a door's own body: the one sanctioned cast (the doors section above)
-            if (r['file'], strip_parens(r['token'])) in NOT_ADDRESS:
-                side = 'not_address'
+            if (r['file'], strip_parens(r['token'])) in VALUE_IN_POINTER:
+                side = 'value_in_pointer'
             elif r['type'].endswith('[fn]') or r['detail'] == 'code_place':
                 side = 'code'
             elif r['type'].endswith('[tmpl:mixed]'):
@@ -1519,7 +1519,7 @@ def based_scan(sites):
             if re.match(r'^static_cast<\s*' + UPTR + r'\s*>|^(?:::)?bof3::(?:Img|Code)', arg):
                 continue   # the census's two spellings
             if re.match(r'^(?:0x[0-9A-Fa-f]+|\d+)[uUlL]*$', arg):
-                add(f, m.start(), 'widen_alt', 'int_literal', 'not_address', arg, targ)
+                add(f, m.start(), 'widen_alt', 'int_literal', 'value_in_pointer', arg, targ)
                 continue
             mm = re.match(r'^(\w+)(?:\s*[-+]\s*.+)?$', arg)
             if not mm:
@@ -1535,7 +1535,7 @@ def based_scan(sites):
                 add(f, m.start(), 'widen_alt', 'int_name', 'unread', arg, targ)
         for rx, spelling in ((INTPTR_WIDEN, 'intptr'), (BIT_CAST_PTR, 'bit_cast'), (CSTYLE_WIDEN, 'cstyle')):
             for m in rx.finditer(code):
-                side = 'not_address' if spelling == 'intptr' and f.rel.startswith('src/launcher/') else 'unread'
+                side = 'value_in_pointer' if spelling == 'intptr' and f.rel.startswith('src/launcher/') else 'unread'
                 add(f, m.start(), 'widen_alt', spelling, side, m.group(0))
 
     # 3. the uses of the one-line widening helpers and macros, and of the doors
@@ -1789,9 +1789,9 @@ def based_main(a, sites):
             return 1
         key = lambda r: (r['class'], r['spelling'], r['file'], r['token'], r['expr'])
         # a door's body is the sanctioned cast, and a widening of no address crosses nothing (a
-        # BOF3_NOT_ADDRESS cast keeps passing when its line moves: design 9.3)
+        # BOF3_VALUE_IN_POINTER cast keeps passing when its line moves: design 9.3)
         now = collections.Counter(key(r) for r in rows if r['class'] in ('widen', 'widen_alt') and r['spelling'] != 'door'
-                                  and r['side'] != 'not_address')
+                                  and r['side'] != 'value_in_pointer')
         # rule 12b (design 9.4; the owner, 2026-12-01): a bare code-side widening fails. Until waves 1 to 3
         # rewrite today's (the committed file lists them) only one the committed file lacks fails - the
         # ratchet of the other rows; with --no-bare-code every one fails (the end of wave 3: call 4)

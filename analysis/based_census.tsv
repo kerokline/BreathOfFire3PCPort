@@ -13,7 +13,7 @@ site	src/audio/sound_sdl.cpp	249	uintptr	uintptr	address	-	std::uintptr_t	-	cons
 site	src/audio/sound_sdl.cpp	249	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(b), lo = reinterpret_cast<std::uintptr_t>(g_pool);
 site	src/audio/sound_sdl.cpp	989	low32	object_ours	ours	move	&g_device	Low32	SDL_CHECK(slot_words[0] == Low32(&g_device) && slot_words[1] == 0xCAFEF00Du, " ");
 site	src/audio/sound_sdl.cpp	1024	low32	unread	unread	move	fmt_mono	Low32	const TestDesc sdesc = MakeDesc(0x180E2, 800, Low32(fmt_mono));
-site	src/audio/sound_sdl.cpp	1034	widen_alt	int_literal	not_address	-	1	void*	void* second = BOF3_NOT_ADDRESS(reinterpret_cast<void*>(1));
+site	src/audio/sound_sdl.cpp	1034	widen_alt	int_literal	value_in_pointer	-	1	void*	void* second = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(1));
 site	src/audio/sound_sdl.cpp	1121	low32	unread	unread	move	fmt_ring	Low32	const TestDesc rdesc = MakeDesc(0x181E0, 4000, Low32(fmt_ring));
 site	src/audio/sound_sdl.cpp	1162	low32	unread	unread	move	fmt_8	Low32	const TestDesc d8 = MakeDesc(0x180E2, 4, Low32(fmt_8));
 site	src/audio/sound_sdl.cpp	1173	low32	unread	unread	move	fmt_mono	Low32	const TestDesc dl = MakeDesc(0x180E2, 8, Low32(fmt_mono));
@@ -6927,8 +6927,8 @@ site	src/game/platform/file.cpp	131	slot_store	ours_crt	ours	handle	File_Slots =
 site	src/game/platform/file.cpp	165	slot_store	ours_crt	null	-	File_Slots = nullptr	-	File_Slots[handle] = nullptr;
 site	src/game/platform/game_clock.cpp	98	low32	func_ours	code	-	&SessionTickCount	OwnCode	const auto ours = OwnCode(&SessionTickCount);
 site	src/game/platform/game_clock.cpp	113	uintptr	uintptr	address	-	std::uintptr_t	-	g_ours = reinterpret_cast<std::uintptr_t>(Imp_GetTickCount.Native()) == ours;
-site	src/game/platform/game_window_other.cpp	56	uintptr	uintptr	word	-	std::uintptr_t	-	void* handle = BOF3_NOT_ADDRESS(reinterpret_cast<void*>(static_cast<std::uintptr_t>(id)));
-site	src/game/platform/game_window_other.cpp	56	widen	cast_uptr	not_address	-	id	void*	void* handle = BOF3_NOT_ADDRESS(reinterpret_cast<void*>(static_cast<std::uintptr_t>(id)));
+site	src/game/platform/game_window_other.cpp	56	uintptr	uintptr	word	-	std::uintptr_t	-	void* handle = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(id)));
+site	src/game/platform/game_window_other.cpp	56	widen	cast_uptr	value_in_pointer	-	id	void*	void* handle = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(id)));
 site	src/game/platform/game_window_other.cpp	57	slot_store	windows_handle	system	handle	Game_Hwnd = handle	-	Game_Hwnd = handle;
 site	src/game/platform/game_window_win32.cpp	150	slot_store	windows_handle	system	handle	Game_Hwnd = hwnd	-	Game_Hwnd = hwnd;
 site	src/game/platform/game_window_win32.cpp	303	slot_store	windows_handle	system	handle	Game_Hwnd = g_hwnd	-	Game_Hwnd = g_hwnd;
@@ -7021,17 +7021,17 @@ site	src/game/platform/pad_read.cpp	163	slot_store	windows_object	ours	handle	DI
 site	src/game/platform/pad_read.cpp	164	slot_store	windows_object	ours	handle	DInput_Keyboard = saved_kb	-	DInput_Keyboard = saved_kb;
 site	src/game/platform/pillarbox.cpp	79	widen_use	Wide	word	-	src/common/image_base.h	-	if (*Wide(const volatile std::uint16_t*, ::bof3::Img(kTaskSlot0State)) == 0) {
 site	src/game/platform/psx_gpu.cpp	79	low32	image_local	image	-	base	Low32	const std::uint32_t low = v & ~kLinkFlag, from = Low32(base);
-site	src/game/platform/psx_gte_float.cpp	178	uintptr	uintptr	word	-	std::uintptr_t	-	void* a0 = e.by_value ? reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value)))
-site	src/game/platform/psx_gte_float.cpp	178	widen	cast_uptr	word	-	static_cast<std::uint32_t>(value)	void*	void* a0 = e.by_value ? reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value)))
-site	src/game/platform/psx_gte_float.cpp	181	uintptr	uintptr	word	-	std::uintptr_t	-	void* a1 = e.by_value ? reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2)))
-site	src/game/platform/psx_gte_float.cpp	181	widen	cast_uptr	word	-	static_cast<std::uint32_t>(value2)	void*	void* a1 = e.by_value ? reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2)))
+site	src/game/platform/psx_gte_float.cpp	178	uintptr	uintptr	word	-	std::uintptr_t	-	void* a0 = e.by_value ? BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value))))
+site	src/game/platform/psx_gte_float.cpp	178	widen	cast_uptr	value_in_pointer	-	static_cast<std::uint32_t>(value)	void*	void* a0 = e.by_value ? BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value))))
+site	src/game/platform/psx_gte_float.cpp	181	uintptr	uintptr	word	-	std::uintptr_t	-	void* a1 = e.by_value ? BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2))))
+site	src/game/platform/psx_gte_float.cpp	181	widen	cast_uptr	value_in_pointer	-	static_cast<std::uint32_t>(value2)	void*	void* a1 = e.by_value ? BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2))))
 site	src/game/platform/psx_gte_matrix.cpp	88	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t value = 0;
-site	src/game/platform/psx_gte_transform.cpp	146	uintptr	uintptr	word	-	std::uintptr_t	-	a[0] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value)));
-site	src/game/platform/psx_gte_transform.cpp	146	widen	cast_uptr	word	-	static_cast<std::uint32_t>(value)	void*	a[0] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value)));
-site	src/game/platform/psx_gte_transform.cpp	147	uintptr	uintptr	word	-	std::uintptr_t	-	a[1] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2)));
-site	src/game/platform/psx_gte_transform.cpp	147	widen	cast_uptr	word	-	static_cast<std::uint32_t>(value2)	void*	a[1] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2)));
-site	src/game/platform/psx_gte_transform.cpp	148	uintptr	uintptr	word	-	std::uintptr_t	-	a[2] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value3)));
-site	src/game/platform/psx_gte_transform.cpp	148	widen	cast_uptr	word	-	static_cast<std::uint32_t>(value3)	void*	a[2] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value3)));
+site	src/game/platform/psx_gte_transform.cpp	146	uintptr	uintptr	word	-	std::uintptr_t	-	a[0] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value))));
+site	src/game/platform/psx_gte_transform.cpp	146	widen	cast_uptr	value_in_pointer	-	static_cast<std::uint32_t>(value)	void*	a[0] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value))));
+site	src/game/platform/psx_gte_transform.cpp	147	uintptr	uintptr	word	-	std::uintptr_t	-	a[1] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2))));
+site	src/game/platform/psx_gte_transform.cpp	147	widen	cast_uptr	value_in_pointer	-	static_cast<std::uint32_t>(value2)	void*	a[1] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2))));
+site	src/game/platform/psx_gte_transform.cpp	148	uintptr	uintptr	word	-	std::uintptr_t	-	a[2] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value3))));
+site	src/game/platform/psx_gte_transform.cpp	148	widen	cast_uptr	value_in_pointer	-	static_cast<std::uint32_t>(value3)	void*	a[2] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value3))));
 site	src/game/platform/rdata_consts.cpp	42	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* At(std::uint32_t va) { return Wide(unsigned char*, va); }
 site	src/game/platform/rdata_consts.cpp	76	low32	windows	system	never	ours.rgodf	Low32	ours.dwNumObjs, Low32(ours.rgodf)};
 site	src/game/platform/shell.cpp	45	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* At(U address) { return Wide(unsigned char*, address); }
@@ -8183,7 +8183,7 @@ site	src/hook/crash_posix.cpp	264	uintptr	uintptr	integer	-	std::uintptr_t	-	Nam
 site	src/hook/crash_posix.cpp	271	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t inside, lo, hi;
 site	src/hook/crash_posix.cpp	275	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t lo = UINTPTR_MAX, hi = 0;
 site	src/hook/crash_posix.cpp	279	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t a = info->dlpi_addr + p.p_vaddr;
-site	src/hook/crash_posix.cpp	295	widen_alt	int_literal	not_address	-	0x10	int*	volatile int* nowhere = reinterpret_cast<int*>(0x10);
+site	src/hook/crash_posix.cpp	295	widen_alt	int_literal	value_in_pointer	-	0x10	int*	volatile int* nowhere = reinterpret_cast<int*>(0x10);
 site	src/hook/crash_posix.cpp	312	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ip = g[REG_RIP], sp = g[REG_RSP];
 site	src/hook/crash_posix.cpp	314	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ip = g[REG_EIP], sp = g[REG_ESP];
 site	src/hook/crash_posix.cpp	335	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ip = g[REG_RIP];
@@ -8214,7 +8214,7 @@ site	src/hook/crash_report.h	50	uintptr	uintptr	param	-	std::uintptr_t	-	void Wh
 site	src/hook/crash_win32.cpp	83	uintptr	uintptr	address	-	std::uintptr_t	-	f.addr = reinterpret_cast<std::uintptr_t>(r.ExceptionAddress);
 site	src/hook/crash_win32.cpp	172	narrow	unread	unread	never	seconds	-	Sleep(static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(seconds)) * 1000);
 site	src/hook/crash_win32.cpp	172	uintptr	uintptr	address	-	std::uintptr_t	-	Sleep(static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(seconds)) * 1000);
-site	src/hook/crash_win32.cpp	174	widen_alt	int_literal	not_address	-	0x10	int*	volatile int* nowhere = reinterpret_cast<int*>(0x10);
+site	src/hook/crash_win32.cpp	174	widen_alt	int_literal	value_in_pointer	-	0x10	int*	volatile int* nowhere = reinterpret_cast<int*>(0x10);
 site	src/hook/crash_win32.cpp	185	low32	unread	unread	never	base	Low32	auto b = Low32(base);
 site	src/hook/crash_win32.cpp	216	uintptr	uintptr	param	-	std::uintptr_t	-	bool Peek(std::uintptr_t addr, void* out, size_t n) {
 site	src/hook/crash_win32.cpp	221	uintptr	uintptr	param	-	std::uintptr_t	-	void Where(std::uintptr_t addr, char* out, size_t cap) {
@@ -8252,7 +8252,7 @@ site	src/hook/exe_host.cpp	192	widen_use	At	word	-	src/hook/exe_host.cpp	-	if (!
 site	src/hook/exe_host.cpp	193	narrow_call	windows	system	never	m.BaseAddress	AsU32	const std::uint32_t r_lo = AsU32(m.BaseAddress);
 site	src/hook/exe_host.cpp	201	widen_use	At	word	-	src/hook/exe_host.cpp	-	if (!VirtualAlloc(At(from), r_hi - from, MEM_RESERVE, PAGE_NOACCESS))
 site	src/hook/exe_host.cpp	421	uintptr	uintptr	word	-	std::uintptr_t	-	: GetProcAddress(dll, reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal)));
-site	src/hook/exe_host.cpp	421	widen	cast_uptr	not_address	-	s.ordinal	LPCSTR	: GetProcAddress(dll, reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal)));
+site	src/hook/exe_host.cpp	421	widen	cast_uptr	value_in_pointer	-	s.ordinal	LPCSTR	: GetProcAddress(dll, reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal)));
 site	src/hook/exe_host.cpp	450	widen_use	At	word	-	src/hook/exe_host.cpp	-	std::memcpy(&target, static_cast<const std::uint8_t*>(At(now)) + 6, sizeof target);
 site	src/hook/exe_host.cpp	451	uintptr	uintptr	address	-	std::uintptr_t	-	if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(Resolve(s)))
 site	src/hook/exe_host.cpp	458	uintptr	uintptr	integer	-	std::uintptr_t	-	const DWORD through = reinterpret_cast<DWORD(WINAPI*)()>(static_cast<std::uintptr_t>(tick_word))();
@@ -8608,9 +8608,9 @@ site	src/launcher/launcher.cpp	128	uintptr	uintptr	word	-	std::uintptr_t	-	if (!
 site	src/launcher/launcher.cpp	128	widen	cast_uptr	word	-	from	LPVOID	if (!VirtualAllocEx(process, reinterpret_cast<LPVOID>(static_cast<std::uintptr_t>(from)), hi - from, MEM_RESERVE,
 site	src/launcher/launcher.cpp	154	uintptr	uintptr	word	-	std::uintptr_t	-	void* block = VirtualAllocEx(process, reinterpret_cast<void*>(static_cast<std::uintptr_t>(at)), kBytes,
 site	src/launcher/launcher.cpp	154	widen	cast_uptr	word	-	at	void*	void* block = VirtualAllocEx(process, reinterpret_cast<void*>(static_cast<std::uintptr_t>(at)), kBytes,
-site	src/launcher/ui/ui_imgui.cpp	1224	widen_alt	intptr	not_address	-	reinterpret_cast<void*>(static_cast<std::intptr_t>(	-	BOF3_NOT_ADDRESS(reinterpret_cast<void*>(static_cast<std::intptr_t>(ask))), props);
-site	src/launcher/ui/ui_imgui.cpp	1241	widen_alt	intptr	not_address	-	reinterpret_cast<void*>(static_cast<std::intptr_t>(	-	BOF3_NOT_ADDRESS(reinterpret_cast<void*>(static_cast<std::intptr_t>(ask))), props);
-site	src/launcher/ui/ui_imgui.cpp	1470	widen_alt	intptr	not_address	-	reinterpret_cast<void*>(static_cast<std::intptr_t>(	-	BOF3_NOT_ADDRESS(reinterpret_cast<void*>(static_cast<std::intptr_t>(ask))), props);
+site	src/launcher/ui/ui_imgui.cpp	1224	widen_alt	intptr	value_in_pointer	-	reinterpret_cast<void*>(static_cast<std::intptr_t>(	-	BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::intptr_t>(ask))), props);
+site	src/launcher/ui/ui_imgui.cpp	1241	widen_alt	intptr	value_in_pointer	-	reinterpret_cast<void*>(static_cast<std::intptr_t>(	-	BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::intptr_t>(ask))), props);
+site	src/launcher/ui/ui_imgui.cpp	1470	widen_alt	intptr	value_in_pointer	-	reinterpret_cast<void*>(static_cast<std::intptr_t>(	-	BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::intptr_t>(ask))), props);
 site	src/os/env.h	33	uintptr	uintptr	address	-	std::uintptr_t	-	bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base = nullptr);
 site	src/os/heap.h	36	uintptr	uintptr	param	-	std::uintptr_t	-	void* MemReserveBelow4G(std::size_t size, std::uintptr_t floor);
 site	src/os/heap.h	85	uintptr	uintptr	address	-	std::uintptr_t	-	const auto a = reinterpret_cast<std::uintptr_t>(p);
@@ -8717,16 +8717,16 @@ site	src/render/render_shim.cpp	1005	low32	unread	unread	never	texture	Low32	if 
 #count widen_spelling_door	6
 #count widen_side_code	182
 #count widen_side_image	72
-#count widen_side_not_address	2
 #count widen_side_template_mixed	2
-#count widen_side_word	249
+#count widen_side_value_in_pointer	7
+#count widen_side_word	244
 #count widen_alt	27
 #count widen_alt_files	16
 #count widen_alt_spelling_int_literal	3
 #count widen_alt_spelling_intptr	3
 #count widen_alt_spelling_uptr_var	21
 #count widen_alt_side_native	19
-#count widen_alt_side_not_address	6
+#count widen_alt_side_value_in_pointer	6
 #count widen_alt_side_word	2
 #count widen_use	4779
 #count widen_use_files	600

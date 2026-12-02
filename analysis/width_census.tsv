@@ -151,7 +151,7 @@ site	src/common/image_base.h	288	uintptr	-	live	std::uintptr_t	-	return reinterp
 site	src/common/image_base.h	288	widen	param	live	w	T	return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
 site	src/common/image_base.h	293	uintptr	-	live	std::uintptr_t	-	#define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
 site	src/common/image_base.h	293	widen	param	live	w	T	#define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
-site	src/common/image_base.h	376	low32	helper_def	live	p	Low32	#define DInputWord(p) Low32(p)
+site	src/common/image_base.h	378	low32	helper_def	live	p	Low32	#define DInputWord(p) Low32(p)
 site	src/common/slot32.h	115	low32	unread	live	p	Low32	v = Low32(p);
 site	src/common/strto32.h	28	long	l	live	long	-	inline std::int32_t Narrow32(long long wide) {
 site	src/common/strto32.h	45	long	l	live	long	-	inline std::uint32_t NarrowU32(unsigned long long wide, bool minus, bool overflowed) {
@@ -5811,8 +5811,8 @@ site	src/game/platform/fmv_play_win32.cpp	104	handle_array	none	live	nullptr	Msg
 site	src/game/platform/game_clock.cpp	97	fmt_place	word	live	(unsigned)Imp_GetTickCount_addr	%08X	if (real == 0) bof3::Fatal("Game_Clock: the import slot 0x%08X is empty: GameClock_Inject before it is bound", (unsigned)Imp_GetTickCount_addr);
 site	src/game/platform/game_clock.cpp	98	low32	func_ours	live	&SessionTickCount	OwnCode	const auto ours = OwnCode(&SessionTickCount);
 site	src/game/platform/game_clock.cpp	113	uintptr	-	live	std::uintptr_t	-	g_ours = reinterpret_cast<std::uintptr_t>(Imp_GetTickCount.Native()) == ours;
-site	src/game/platform/game_window_other.cpp	56	uintptr	-	live	std::uintptr_t	-	void* handle = BOF3_NOT_ADDRESS(reinterpret_cast<void*>(static_cast<std::uintptr_t>(id)));
-site	src/game/platform/game_window_other.cpp	56	widen	param	live	id	void*	void* handle = BOF3_NOT_ADDRESS(reinterpret_cast<void*>(static_cast<std::uintptr_t>(id)));
+site	src/game/platform/game_window_other.cpp	56	uintptr	-	live	std::uintptr_t	-	void* handle = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(id)));
+site	src/game/platform/game_window_other.cpp	56	widen	param	live	id	void*	void* handle = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(id)));
 site	src/game/platform/game_window_win32.cpp	339	fmt_place	pointer	live	made_for	%p	bof3::Fatal("game_window: an SDL window was made for the window %p, and now one is asked for %p", made_for, window);
 site	src/game/platform/game_window_win32.cpp	339	fmt_place	pointer	live	window	%p	bof3::Fatal("game_window: an SDL window was made for the window %p, and now one is asked for %p", made_for, window);
 site	src/game/platform/game_window_win32.cpp	342	fmt_place	pointer	live	window	%p	if (!IsWindow(static_cast<HWND>(window))) bof3::Fatal("game_window: %p is not a window, so SDL cannot take it", window);
@@ -5908,22 +5908,22 @@ site	src/game/platform/music_seq.cpp	1220	long	l	live	long	-	static_cast<unsigne
 site	src/game/platform/psx_gpu.cpp	79	low32	image_local	live	base	Low32	const std::uint32_t low = v & ~kLinkFlag, from = Low32(base);
 site	src/game/platform/psx_gte_float.cpp	31	asm	cw	live	fnstcw %0	fnstcw	__asm__("fnstcw %0" : "=m"(cw));
 site	src/game/platform/psx_gte_float.cpp	34	asm	cw	live	fldcw %0	fldcw	void SetControlWord(unsigned short cw) { __asm__("fldcw %0" : : "m"(cw)); }
-site	src/game/platform/psx_gte_float.cpp	178	uintptr	-	live	std::uintptr_t	-	void* a0 = e.by_value ? reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value)))
-site	src/game/platform/psx_gte_float.cpp	178	widen	other	live	static_cast<std::uint32_t>(value)	void*	void* a0 = e.by_value ? reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value)))
-site	src/game/platform/psx_gte_float.cpp	181	uintptr	-	live	std::uintptr_t	-	void* a1 = e.by_value ? reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2)))
-site	src/game/platform/psx_gte_float.cpp	181	widen	other	live	static_cast<std::uint32_t>(value2)	void*	void* a1 = e.by_value ? reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2)))
+site	src/game/platform/psx_gte_float.cpp	178	uintptr	-	live	std::uintptr_t	-	void* a0 = e.by_value ? BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value))))
+site	src/game/platform/psx_gte_float.cpp	178	widen	other	live	static_cast<std::uint32_t>(value)	void*	void* a0 = e.by_value ? BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value))))
+site	src/game/platform/psx_gte_float.cpp	181	uintptr	-	live	std::uintptr_t	-	void* a1 = e.by_value ? BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2))))
+site	src/game/platform/psx_gte_float.cpp	181	widen	other	live	static_cast<std::uint32_t>(value2)	void*	void* a1 = e.by_value ? BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2))))
 site	src/game/platform/psx_gte_float.cpp	194	fmt_place	word	live	input.transformed[2]	%08X	"z %d near %d, results %08X / %08X", e.name, round, kWords[word_index],
 site	src/game/platform/psx_gte_float.cpp	194	fmt_place	word	live	kWords[word_index]	%08X	"z %d near %d, results %08X / %08X", e.name, round, kWords[word_index],
 site	src/game/platform/psx_gte_matrix.cpp	88	uintptr	-	live	std::uintptr_t	-	std::uintptr_t value = 0;
 site	src/game/platform/psx_gte_matrix.cpp	139	fmt_place	word	live	static_cast<std::uint32_t>(value)	%08X	bof3::Log("shadow psx_gte_matrix self-test MISMATCH: %s, round %u, cells %u %u %u, value %08X, "
 site	src/game/platform/psx_gte_transform.cpp	30	asm	cw	live	fnstcw %0	fnstcw	__asm__("fnstcw %0" : "=m"(cw));
 site	src/game/platform/psx_gte_transform.cpp	33	asm	cw	live	fldcw %0	fldcw	void SetControlWord(unsigned short cw) { __asm__("fldcw %0" : : "m"(cw)); }
-site	src/game/platform/psx_gte_transform.cpp	146	uintptr	-	live	std::uintptr_t	-	a[0] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value)));
-site	src/game/platform/psx_gte_transform.cpp	146	widen	other	live	static_cast<std::uint32_t>(value)	void*	a[0] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value)));
-site	src/game/platform/psx_gte_transform.cpp	147	uintptr	-	live	std::uintptr_t	-	a[1] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2)));
-site	src/game/platform/psx_gte_transform.cpp	147	widen	other	live	static_cast<std::uint32_t>(value2)	void*	a[1] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2)));
-site	src/game/platform/psx_gte_transform.cpp	148	uintptr	-	live	std::uintptr_t	-	a[2] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value3)));
-site	src/game/platform/psx_gte_transform.cpp	148	widen	other	live	static_cast<std::uint32_t>(value3)	void*	a[2] = reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value3)));
+site	src/game/platform/psx_gte_transform.cpp	146	uintptr	-	live	std::uintptr_t	-	a[0] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value))));
+site	src/game/platform/psx_gte_transform.cpp	146	widen	other	live	static_cast<std::uint32_t>(value)	void*	a[0] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value))));
+site	src/game/platform/psx_gte_transform.cpp	147	uintptr	-	live	std::uintptr_t	-	a[1] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2))));
+site	src/game/platform/psx_gte_transform.cpp	147	widen	other	live	static_cast<std::uint32_t>(value2)	void*	a[1] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2))));
+site	src/game/platform/psx_gte_transform.cpp	148	uintptr	-	live	std::uintptr_t	-	a[2] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value3))));
+site	src/game/platform/psx_gte_transform.cpp	148	widen	other	live	static_cast<std::uint32_t>(value3)	void*	a[2] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value3))));
 site	src/game/platform/psx_gte_transform.cpp	160	fmt_place	word	live	e.name	%08X	"results %08X / %08X", e.name, round, at[0], at[1], at[2], at[3], at[4], at[5], at[6], at[7],
 site	src/game/platform/psx_gte_transform.cpp	160	fmt_place	word	live	round	%08X	"results %08X / %08X", e.name, round, at[0], at[1], at[2], at[3], at[4], at[5], at[6], at[7],
 site	src/game/platform/psx_rest_fuzz.cpp	44	uintptr	-	fuzz	std::uintptr_t	-	unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }

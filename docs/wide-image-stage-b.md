@@ -28,7 +28,7 @@ directories with wave 3.
 
 | What | Count | Command, or source |
 |---|---|---|
-| widenings, by side | `image` 94 + `word` 455 = **549** in **236** files (WB1); `code` **495** in **340** files (WB4); `not_address` 2 | `python3 tools/width_census.py --based --based-out <scratch>`: the same rows as `analysis/based_census.tsv`; side counted from column 6 of class `widen` |
+| widenings, by side | `image` 94 + `word` 455 = **549** in **236** files (WB1); `code` **495** in **340** files (WB4); `value_in_pointer` 2 | `python3 tools/width_census.py --based --based-out <scratch>`: the same rows as `analysis/based_census.tsv`; side counted from column 6 of class `widen` |
 | files with both a WB1 and a WB4 row | 87; the union is 489 files | the same TSV |
 | `--check-based` today | "no new bare widening, every crossing read; ok": 1,046 widenings, 26 other spellings, 5,081 helper uses, 343 crossings read, 0 unread | `python3 tools/width_census.py --check-based` (29 s) |
 | `PatchBytes` sites that narrow a switch of ours | **97 in 67 files**: 85 direct `Low32(&g_x)` (61 files), 9 through a per-file helper (`Address`, `AddressOf`, `Addr`), 3 through a bare cast (`commu.cpp:700`, `commu_board.cpp:2976`, `d3d_draw.cpp:152`) | `analysis/based_verdicts.tsv`, rows whose reason names `PatchBytes`; the 85 by a scan of balanced `PatchBytes(...)` arguments over live files |
@@ -118,8 +118,8 @@ game run behind one `flock`, as [`state-by-name-round.md`](state-by-name-round.m
 
 | Unit | What | Files | Machine |
 |---|---|---|---|
-| **W0-h** the helpers | `Wide(T, w)` (design 3, 3.1: a macro, today's tokens on i686; on 64-bit a template that refuses a function type); `BOF3_NOT_ADDRESS(expr)` (9.3); `CodeFn(T, w)`, `CodeTarget(w)`, `OwnCode`, `CodeSlot32<T>` as the casts and `Slot32` on the 32-bit and narrow builds ([`based-image-code-words.md`](based-image-code-words.md)); the `PatchBytes` native overload, an always-inline wrapper over the word form (5.5); `BOF3_IN_WINDOW` expanding to the declaration (5.1); `DInputWord` / `DInputOf` as `Low32` and the widening (5.4); the `BOF3X_BASED` branch of each, with `Low32` of a function pointer a compile error there (the owner, 2026-12-01, item 12a). With call 3: a compile-only `linux-x86_64-based` preset | `src/common/image_base.h`, a code-word header beside it, `src/hook/detour.h`, `CMakePresets.json` (call 3) | laptop; desktop for i686 |
-| **W0-t** the tools | `width_census.py`: read `Wide(`, `CodeFn(`, `CodeTarget(` as the door, not a bare widening; class a cast inside `BOF3_NOT_ADDRESS(...)` as `not_address` by spelling, keeping the `NOT_ADDRESS` list (`width_census.py:1019-1022`) until the markers land; **the 12b rule**: in `--check-based`, a bare `widen` row with `side = code` fails (design 9.4; the owner, 2026-12-01). `fnptr_census.py`: follow `CodeFn` and `CodeTarget` as it follows `Code` (`fnptr_census.py:430`), so WA3's some 1,500 sites do not fall to `unresolved` (design 9.4). Optional: `codegen_same.py` given `--ext .o` and `llvm-objdump-NN`, so the laptop can compare two Linux builds' objects (an extra gate; it does not replace i686) | `tools/width_census.py`, `tools/fnptr_census.py`, `tools/codegen_same.py` | laptop (`fnptr_census.py --check` is CI's) |
+| **W0-h** the helpers | `Wide(T, w)` (design 3, 3.1: a macro, today's tokens on i686; on 64-bit a template that refuses a function type); `BOF3_VALUE_IN_POINTER(expr)` (9.3); `CodeFn(T, w)`, `CodeTarget(w)`, `OwnCode`, `CodeSlot32<T>` as the casts and `Slot32` on the 32-bit and narrow builds ([`based-image-code-words.md`](based-image-code-words.md)); the `PatchBytes` native overload, an always-inline wrapper over the word form (5.5); `BOF3_IN_WINDOW` expanding to the declaration (5.1); `DInputWord` / `DInputOf` as `Low32` and the widening (5.4); the `BOF3X_BASED` branch of each, with `Low32` of a function pointer a compile error there (the owner, 2026-12-01, item 12a). With call 3: a compile-only `linux-x86_64-based` preset | `src/common/image_base.h`, a code-word header beside it, `src/hook/detour.h`, `CMakePresets.json` (call 3) | laptop; desktop for i686 |
+| **W0-t** the tools | `width_census.py`: read `Wide(`, `CodeFn(`, `CodeTarget(` as the door, not a bare widening; class a cast inside `BOF3_VALUE_IN_POINTER(...)` as `value_in_pointer` by spelling, keeping the `VALUE_IN_POINTER` list (`width_census.py:1019-1022`) until the markers land; **the 12b rule**: in `--check-based`, a bare `widen` row with `side = code` fails (design 9.4; the owner, 2026-12-01). `fnptr_census.py`: follow `CodeFn` and `CodeTarget` as it follows `Code` (`fnptr_census.py:430`), so WA3's some 1,500 sites do not fall to `unresolved` (design 9.4). Optional: `codegen_same.py` given `--ext .o` and `llvm-objdump-NN`, so the laptop can compare two Linux builds' objects (an extra gate; it does not replace i686) | `tools/width_census.py`, `tools/fnptr_census.py`, `tools/codegen_same.py` | laptop (`fnptr_census.py --check` is CI's) |
 | **W0-r** the `image_local` reading | Read the **679** rows (537 `narrow_call`, 142 `low32`, 265 files: section 1) for a static of ours that the rule classed `image` because a local holds it, as `out` holds `g_warp_message` (`field_7.cpp:439`, stored at `:548-549`). A second, found by Y1's state hash on 2026-12-01: `fishing_text.cpp`'s `g_lines` and `g_tabs` (`:130`), stored into the image's line and tab records through the local `buffer` (`Addr(buffer)`, `:243, 249`, rows classed `image_local`); `masterAndManillo`'s hash differs at page `0x7E1000` when our `.bss` moves a page, because the state hash does not name those words either. Each one found gets a verdict row (`move`), a line in this doc, and goes to WB3a. Most lie in `src/game/magic` (217), `field` (165), `effect` (91) | `analysis/based_verdicts.tsv`, `docs/based-image-census.md` (a section added) | laptop; no build |
 | **W0-p** the Windows window probe | A Windows form of `tools/platform_probe/window_probe.cpp`: `VirtualAlloc2` with `MEM_ADDRESS_REQUIREMENTS` at 4 GB alignment, else reserve 8 GB, release, reserve the aligned 4 GB, retry once (design 2.1). "Owed before stage C step 5" (design 2.1). Run on the desktop and, if it fits, as a Windows job in `probes.yml` | `tools/platform_probe/`, `.github/workflows/probes.yml` | **desktop** |
 
@@ -134,7 +134,7 @@ W0-h, W0-t and W0-r ran in parallel, one worktree each, and are merged into
 `1c20e755`). W0-p was done before (`platform-probes.md` 6.1).
 
 - **W0-h.** The helpers are in `src/common/image_base.h` (`Wide`,
-  `BOF3_NOT_ADDRESS`, `BOF3_IN_WINDOW` with `_ALIGNED` and `_EXTERN`,
+  `BOF3_VALUE_IN_POINTER`, `BOF3_IN_WINDOW` with `_ALIGNED` and `_EXTERN`,
   `DInputWord` / `DInputOf(T, w)`, the based `Low32` and `LowBlock`), in the
   new `src/common/code_word.h` (`CodeFn`, `CodeTarget`, `OwnCode`,
   `CodeSlot32`) and in `src/hook/detour.h` (the native `PatchBytes`
@@ -165,7 +165,7 @@ W0-h, W0-t and W0-r ran in parallel, one worktree each, and are merged into
   `DInputOf(` as doors (`widen_use` rows) only in a file that includes the
   header defining them (the launcher has its own `Wide` functions);
   `OwnCode` and `DInputWord` as `low32` rows that need no verdict; a cast in
-  `BOF3_NOT_ADDRESS(...)` as `not_address` by spelling; a narrowing of a
+  `BOF3_VALUE_IN_POINTER(...)` as `value_in_pointer` by spelling; a narrowing of a
   `BOF3_IN_WINDOW` static as side `room`. **Rule 12b** in `--check-based`: a
   bare code-side `widen` row the committed `based_census.tsv` lacks fails,
   with its own message; `--no-bare-code` fails on every one, for the end of
@@ -428,7 +428,7 @@ yield track's directories** (`src/game/core`, `field`, `scenario`,
 start, never beside them.
 
 **After wave 3:** the coordinator regenerates the census; `--check-based`
-should then show 0 bare widenings but the two `not_address` rows inside
+should then show 0 bare widenings but the two `value_in_pointer` rows inside
 their markers, and the 12b rule 0 failures. That is the point for call 4.
 
 ### Wave 4: the objects of ours (WB3, two units)
@@ -499,7 +499,7 @@ build; `kNpHosted` is the hosted build's alone (audit 3).
 
 | Group | Gate | The stage A finds it must take |
 |---|---|---|
-| W0-h | i686 `codegen_same.py` 0 differ (the headers reach every object); the three builds compile; the self-test | `Wide` refusing function types (design 3.1); `Low32` of a function pointer a compile error in the based build (12a); `BOF3_NOT_ADDRESS` (9.3); the `PatchBytes` wrapper (5.5) |
+| W0-h | i686 `codegen_same.py` 0 differ (the headers reach every object); the three builds compile; the self-test | `Wide` refusing function types (design 3.1); `Low32` of a function pointer a compile error in the based build (12a); `BOF3_VALUE_IN_POINTER` (9.3); the `PatchBytes` wrapper (5.5) |
 | W0-t | `width_census.py --check` and `--check-based` pass on today's tree; CI's `fnptr_census.py --check` passes | the 12b rule in `--check-based`, not in `fnptr_census.py` (design 9.4); the marker read by spelling (9.3) |
 | W0-r | every one of the 679 rows read; `--check-based` passes | `g_warp_message` and its kind (audit 3.5; HANDOFF 000) |
 | W0-p | the probe passes on the desktop (a window on a 4 GB boundary, the image's and stack's words mapped, stray words fault) | design 2.1, 12 ("the window on Windows has not run") |
@@ -569,7 +569,7 @@ desktop, once per wave).
 ## 8. Not verified
 
 - **Nothing here was built or run.** That `Wide`, `CodeFn`, `BOF3_IN_WINDOW`,
-  `BOF3_NOT_ADDRESS` and the `PatchBytes` wrapper keep the i686 code byte for
+  `BOF3_VALUE_IN_POINTER` and the `PatchBytes` wrapper keep the i686 code byte for
   byte is expected from `Low32`'s history (design 12), not measured.
 - **That the narrow 64-bit code does not move** is by construction, not by a
   comparison: `codegen_same.py` reads no Linux objects today (W0-t's

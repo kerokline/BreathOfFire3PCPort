@@ -293,13 +293,15 @@ template <class T, class W>
 #define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
 #endif
 
-// --- A cast that is not an address (docs/based-image-design.md 9.3) ----------
+// --- A value carried in a pointer (docs/based-image-design.md 9.3) ----------
 //
-// A widening or narrowing whose value is not an address at all - an SDL
-// window id, a GetProcAddress ordinal, an ImGui id, a crash test's fault
-// address - wrapped so that tools/width_census.py classes it `not_address` by
-// its spelling, not by a list of lines. The argument itself on every build.
-#define BOF3_NOT_ADDRESS(expr) (expr)
+// A cast whose pointer carries a plain value and names no place in the game's
+// memory - an SDL window id, a GetProcAddress ordinal, an ImGui id, a
+// sentinel, a crash test's deliberate fault address, a number passed in a
+// pointer-typed argument - wrapped so that tools/width_census.py classes it
+// `value_in_pointer` by its spelling, not by a list of lines. The argument
+// itself on every build.
+#define BOF3_VALUE_IN_POINTER(expr) (expr)
 
 // --- An object of ours a word names (docs/based-image-design.md 5.1, 5.2) ----
 //

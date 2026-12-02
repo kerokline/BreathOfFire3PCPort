@@ -70,11 +70,11 @@ C++ turns an integer into a pointer found the following. Counts are rows of
 | **helper and macro uses** | 5,081 uses of 88 helpers | **new as a count** | a one-line helper or macro whose body is a `cast_uptr` row (`Mem(w)`, `At(w)`, `Ptr(cell)`, `Widen<T>(w)`, the harnesses' `AH_AT` / `MH_WORD`...). The body is one row; the uses are where words become addresses. 1,051 are code (the `*_AT` / `*_WORD` calls), 4,030 data. WB1 rewrites the body; the uses keep their spelling |
 | `Slot32<T>::Native()` | 1 row (slot32.h:64) | known | the 111 generated slots; WB2 |
 
-**Two widenings are not addresses at all** (`side` `not_address`): the SDL
+**Two widenings are not addresses at all** (`side` `value_in_pointer`): the SDL
 window id kept as `Game_Hwnd` (game_window_other.cpp:56), and a
 `GetProcAddress` ordinal (exe_host.cpp:421). A blind `base + word` there is a
 defect. With the six `intptr` and `int_literal` rows, eight widenings must
-stay casts. The tool keeps them in `NOT_ADDRESS`.
+stay casts. The tool keeps them in `VALUE_IN_POINTER`.
 
 **Narrowings the census did not see:**
 
@@ -88,7 +88,7 @@ stay casts. The tool keeps them in `NOT_ADDRESS`.
 
 `side` per row (`analysis/based_census.tsv`):
 
-| Class | Rows | image | heap | ours | code | system | word | not_address | native |
+| Class | Rows | image | heap | ours | code | system | word | value_in_pointer | native |
 |---|---|---|---|---|---|---|---|---|---|
 | widen | 1,046 | 94 | | | 495 | | 455 | 2 | |
 | widen_alt | 26 | | | | | | 2 | 6 | 18 |
@@ -208,7 +208,7 @@ from the window, or the window maps our data there. That is WA2's choice.
 Tried: with one row taken out of a copy of the census, it names that row
 (game_window_other.cpp:56). It is not in CI. Stage B rewrites the
 widenings to `Wide`; then the census is regenerated, the bare rows fall to
-the eight `not_address` ones and the `native` round trips, and stage D wires
+the eight `value_in_pointer` ones and the `native` round trips, and stage D wires
 the check in.
 
 ## 7. The code words (WA3's input)

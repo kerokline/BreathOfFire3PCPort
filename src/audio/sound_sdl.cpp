@@ -1031,7 +1031,7 @@ void SelfTest() {
     for (int i = 0; i < 400; ++i) src[i] = static_cast<std::int16_t>(10 * i);
     {
         void* first = nullptr;
-        void* second = BOF3_NOT_ADDRESS(reinterpret_cast<void*>(1));
+        void* second = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(1));
         std::uint32_t n1 = 0, n2 = 7;
         SDL_CHECK(Method<MLock>(ramp, 0x2C)(ramp, 0, 800, &first, &n1, &second, &n2, 0) == kOk && first == Self(ramp)->data && n1 == 800 &&
                       second == nullptr && n2 == 0,

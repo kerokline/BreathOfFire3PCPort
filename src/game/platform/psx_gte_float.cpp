@@ -175,10 +175,10 @@ void SelfTest(Entry* entries, unsigned n) {
         std::int32_t result[2] = {0, 0};
         for (int pass = 0; pass < 2; ++pass) {
             Apply(input, scratch);
-            void* a0 = e.by_value ? reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value)))
+            void* a0 = e.by_value ? BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value))))
                                   : out[0];
             if (pass == 0) SetControlWord(kWords[word_index]);
-            void* a1 = e.by_value ? reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2)))
+            void* a1 = e.by_value ? BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value2))))
                                   : out[1];
             result[pass] = (pass ? e.ours : e.theirs)(a0, a1, out[2], out[3]);
             if (pass == 0) SetControlWord(saved_word);
