@@ -184,9 +184,9 @@ void Fence() {
     if (r.stack_error != 0)
         RefuseRange("the main thread's stack in the window", image::g_window + kStackLo, image::g_window + kStackHi,
                     r.stack_error);
-    Log("fence: the image at word 0x%08X%s; the rest of the window, the linked span included, no access since the "
-        "window was born (docs/based-image-design.md 2.3)",
-        (unsigned)ImageBase(), ImageBase() == kImageBase ? ", where it was linked" : ", moved from 0x400000");
+    Log("fence: the image at word 0x%08X (host: says whether it moved); the rest of the window, the linked span "
+        "included, no access since the window was born (docs/based-image-design.md 2.3)",
+        (unsigned)ImageBase());
 }
 
 #else

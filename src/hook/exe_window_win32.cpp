@@ -71,7 +71,7 @@ constexpr std::uint32_t kSpan = kImageSpan;   // the image's span here: Capcom's
 void* WordAt(std::uint64_t window, std::uint32_t word) { return reinterpret_cast<void*>(window + word); }
 
 // The image's word base: BOF3X_IMAGEBASE when it names a base the 16 MB reach
-// holds at a 64 KB boundary, else 0x400000 - a value that is not such a base
+// (below the room of ours, kRoomLo) holds at a 64 KB boundary, else 0x400000 - a value that is not such a base
 // is SetHost's to refuse with its own sentence (as exe_host_posix.cpp
 // BaseAsked). GetEnvironmentVariableA: kernel32, ready before any initialiser.
 std::uint32_t BaseAsked(bool* asked) {
@@ -81,7 +81,7 @@ std::uint32_t BaseAsked(bool* asked) {
     if (n == 0 || n >= sizeof text) return kImageBase;
     char* end = nullptr;
     const unsigned long long v = std::strtoull(text, &end, 0);
-    if (!end || *end || v < 0x10000 || v % 0x10000 || v + kSpan > 0x1000000) return kImageBase;
+    if (!end || *end || v < 0x10000 || v % 0x10000 || v + kSpan > kRoomLo) return kImageBase;
     return static_cast<std::uint32_t>(v);
 }
 
