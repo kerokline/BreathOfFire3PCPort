@@ -48,7 +48,7 @@ using sh::ArgAt;
 using sh::Shape;
 
 std::uint32_t Key(const void* p) { return Low32(p); }
-const void* InPlace(std::uint32_t address) { return reinterpret_cast<const void*>(static_cast<std::uintptr_t>(address)); }
+const void* InPlace(std::uint32_t address) { return Wide(const void*, address); }
 
 // The two callees the copies standing in as ours reach: the harness's stand-in
 // for each, asked for at the call (the harness registers it inside Run).
