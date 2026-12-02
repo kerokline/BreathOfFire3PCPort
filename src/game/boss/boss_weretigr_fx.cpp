@@ -50,7 +50,7 @@ template <typename T> U AddressOf(T* p) { return Low32(p); }
 using ForwardBossSg = U (__cdecl*)(unsigned);
 
 ForwardBossSg EntryBossSg(U table, unsigned index) {
-    return reinterpret_cast<ForwardBossSg>(static_cast<std::uintptr_t>(L(At(table + 4 * index))));   // as read: the fuzz swaps the cells
+    return CodeFn(ForwardBossSg, L(At(table + 4 * index)));   // as read: the fuzz swaps the cells
 }
 
 // jmp [table + 4 * Sprite_Current[at]]: the table's `entries` handlers, a
@@ -73,7 +73,7 @@ void TaskSteps(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: state byte +2 is %u, past the %u entries of 0x%X - the original calls through the dword after "
                     "(docs/boss_sg.md section 6)",
                     who, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(L(At(table + 4 * state))))();
+    CodeFn(Handler, L(At(table + 4 * state)))();
     if (Sprite_Current[0] != 0) BH_CALL(Sprite_UpdateScreen)();
 }
 

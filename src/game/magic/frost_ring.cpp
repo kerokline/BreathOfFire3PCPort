@@ -78,7 +78,7 @@ unsigned char* TargetRecord() {
 }
 
 void CallCell(std::uint32_t table, unsigned index) {
-    reinterpret_cast<magic_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(L(table + 4 * index))))();
+    CodeFn(magic_harness::Handler, static_cast<std::uint32_t>(L(table + 4 * index)))();
 }
 
 // The link of a primitive at the task's position: MapView_LinkPrimAt(+0x34,

@@ -47,7 +47,7 @@ unsigned char* Sc() { return Sprite_Current; }
 
 // [[0x93B8C4] + 0x80]: the current slot's owner - the caster's sprite.
 unsigned char* Caster() {
-    return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(static_cast<std::int32_t>(rv::As<records::BattleTask>(Pointer(::bof3::Img(BattleFlow_TaskCurrent_addr)))->owner))));
+    return Wide(unsigned char*, static_cast<std::uint32_t>(static_cast<std::int32_t>(rv::As<records::BattleTask>(Pointer(::bof3::Img(BattleFlow_TaskCurrent_addr)))->owner)));
 }
 
 void Inc(unsigned char& b) { b = static_cast<unsigned char>(b + 1); }

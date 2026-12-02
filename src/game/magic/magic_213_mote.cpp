@@ -90,7 +90,7 @@ void StackCall(const std::uint32_t* phases, unsigned n, unsigned phase, const ch
 // follows is the next table or data.
 void CellCall(std::uint32_t table, unsigned n, unsigned phase, const char* who) {
     if (phase >= n) PastTable(who, phase, n);
-    reinterpret_cast<magic_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * phase)))))();
+    CodeFn(magic_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * phase))))();
 }
 
 // Gfx_ClutStrip entries first..last - 1 from Gfx_ClutStripSource, with or

@@ -52,7 +52,7 @@ unsigned char* Owner() { return Pointer(::bof3::Img(BattleE2_Owner_addr)); }
 
 // A .data handler table's cell, read in place.
 Handler Cell(std::uint32_t table, unsigned index) {
-    return reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * index)))));
+    return CodeFn(Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * index))));
 }
 
 void Put16(std::uint32_t a, std::uint32_t v) { SetWord(Mem(a), v & 0xFFFF); }

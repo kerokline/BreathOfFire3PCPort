@@ -120,7 +120,7 @@ void StackCall(const std::uint32_t* phases, unsigned n, unsigned phase, const ch
 // fuzz swaps the cells for recorders); the table's own entries only.
 void CellCall(std::uint32_t table, unsigned n, unsigned phase, const char* who) {
     if (phase >= n) PastTable(who, phase, n);
-    reinterpret_cast<magic_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * phase)))))();
+    CodeFn(magic_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * phase))))();
 }
 
 using Rtp4Fn = std::int32_t (__cdecl*)(const short*, const short*, const short*, const short*, unsigned char*, unsigned char*,

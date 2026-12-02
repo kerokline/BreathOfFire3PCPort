@@ -56,7 +56,7 @@ void DispatchTask(const char* who, U table, unsigned entries) {
         bof3::Fatal("%s: state byte +1 is %u, past the %u entries of 0x%X - the original jumps through the dword after "
                     "(docs/boss_sj.md section 6)",
                     who, state, entries, (unsigned)table);
-    reinterpret_cast<Handler>(static_cast<std::uintptr_t>(static_cast<U>(Long(At(table + 4 * state)))))();
+    CodeFn(Handler, static_cast<U>(Long(At(table + 4 * state))))();
 }
 
 // A stack table: sub esp, 4n; mov [esp + 4i], handler i; call [esp + 4 * +2].

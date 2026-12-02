@@ -31,7 +31,7 @@ using namespace battle_odds;
 
 namespace {
 
-unsigned char* AtBattleOdds(battle_odds::U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtBattleOdds(battle_odds::U address) { return Wide(unsigned char*, address); }
 
 U Long(const unsigned char* p) {
     U v;

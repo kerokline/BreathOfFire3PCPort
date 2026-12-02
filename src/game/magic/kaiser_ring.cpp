@@ -159,8 +159,7 @@ void Rtp4(unsigned char* prim) {
 // recorders), the index checked against the table's length.
 magic_harness::Handler Entry(const char* who, std::uint32_t table, unsigned entries, unsigned index) {
     if (index >= entries) PastTable(who, index, entries);
-    return reinterpret_cast<magic_harness::Handler>(
-        static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * index)))));
+    return CodeFn(magic_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * index))));
 }
 
 }  // namespace

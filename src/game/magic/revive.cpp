@@ -76,7 +76,7 @@ std::uint32_t Key(const void* p) { return Low32(p); }
 // A .data table's entry, read in place, the index unchecked (as the
 // originals' `jmp / call [eax*4 + table]`).
 magic_harness::Handler Entry(std::uint32_t table, unsigned index) {
-    return reinterpret_cast<magic_harness::Handler>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(Long(Mem(table + 4 * index)))));
+    return CodeFn(magic_harness::Handler, static_cast<std::uint32_t>(Long(Mem(table + 4 * index))));
 }
 
 // `imul` then `sar 0xC`: a 32-bit product that wraps, shifted arithmetically.
