@@ -83,7 +83,13 @@ inline constexpr std::uint32_t kBase = 0x400000;
 // Fatal (host.cpp). The places built at namespace scope run before main, so
 // that start-up sets it ahead of them. The Windows spelling below is the one
 // it always had: its machine code is unchanged (tools/codegen_same.py).
-#if defined(_WIN32)
+//
+// The based build reads the variable on Windows too (docs/based-image-design.md
+// 3.3, item 2): the based bof3x.exe is not the image - the image lies in the
+// window, at its word base 0x400000 or BOF3X_IMAGEBASE, which the start-up
+// sets (hook/exe_window_win32.cpp, bof3x.dll's .CRT$XCB entry) before any
+// initialiser - so the PEB's main-module base is not ImageBase() there.
+#if defined(_WIN32) && !defined(BOF3X_BASED)
 [[gnu::always_inline]] inline std::uint32_t ImageBase() {
 #if defined(__i386__)
     std::uint32_t base;
@@ -110,7 +116,8 @@ extern std::uint32_t g_runBase;
 // The engine's own module's base, the ELF's load address: what the PE
 // linker's __ImageBase is on Windows (the DLL's own base), for a message that
 // names an address of ours as module + offset (crt_rest.cpp). Set once by the
-// start-up (exe_host_posix.cpp, step 5); 0 until then.
+// start-up (exe_host_posix.cpp, step 5; the based Windows build's
+// exe_window_win32.cpp, &__ImageBase); 0 until then.
 extern std::uintptr_t g_ownBase;
 }  // namespace image
 
