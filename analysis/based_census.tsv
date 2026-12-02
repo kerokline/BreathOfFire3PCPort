@@ -2665,12 +2665,12 @@ site	src/game/core/sound.cpp	1431	widen_use	AtSaveMenu	word	-	src/game/core/soun
 site	src/game/core/sound.cpp	1432	widen_use	AtSaveMenu	word	-	src/game/core/sound.cpp	-	reinterpret_cast<const volatile save_menu::U*>(AtSaveMenu(::bof3::Img(Rest2c_Slot_addr))));
 site	src/game/core/sound.cpp	1441	widen_use	AtSaveMenu	word	-	src/game/core/sound.cpp	-	save_menu::ReadSummaries(AtSaveMenu(::bof3::Img(Save_Directory_addr)), AtSaveMenu(::bof3::Img(save_menu::at::kSummaries.v)), &StagedRead, nullptr);
 site	src/game/core/sound.cpp	1441	widen_use	AtSaveMenu	word	-	src/game/core/sound.cpp	-	save_menu::ReadSummaries(AtSaveMenu(::bof3::Img(Save_Directory_addr)), AtSaveMenu(::bof3::Img(save_menu::at::kSummaries.v)), &StagedRead, nullptr);
-site	src/game/core/task.cpp	19	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* At(std::uint32_t address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/core/task.cpp	19	widen	cast_uptr	word	-	address	unsigned char*	unsigned char* At(std::uint32_t address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
-site	src/game/core/task.cpp	45	widen_use	At	word	-	src/game/core/task.cpp	-	unsigned char* record = At(::bof3::Img(bof3::addr::Task_Records) + k * kRecordSize);
-site	src/game/core/task.cpp	49	uintptr	uintptr	address	-	std::uintptr_t	-	const auto e = reinterpret_cast<std::uintptr_t>(entry);
-site	src/game/core/task.cpp	50	widen_use	At	word	-	src/game/core/task.cpp	-	std::memcpy(At(sp + kEntrySlot), &e, sizeof e);
-site	src/game/core/task.cpp	110	widen_use	At	word	-	src/game/core/task.cpp	-	unsigned char* record = At(::bof3::Img(bof3::addr::Task_Records) + static_cast<std::uint32_t>(Task_CurrentOffset));
+site	src/game/core/task.cpp	20	uintptr	uintptr	word	-	std::uintptr_t	-	unsigned char* At(std::uint32_t address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/core/task.cpp	20	widen	cast_uptr	word	-	address	unsigned char*	unsigned char* At(std::uint32_t address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+site	src/game/core/task.cpp	46	widen_use	At	word	-	src/game/core/task.cpp	-	unsigned char* record = At(::bof3::Img(bof3::addr::Task_Records) + k * kRecordSize);
+site	src/game/core/task.cpp	50	uintptr	uintptr	address	-	std::uintptr_t	-	const auto e = reinterpret_cast<std::uintptr_t>(entry);
+site	src/game/core/task.cpp	51	widen_use	At	word	-	src/game/core/task.cpp	-	std::memcpy(At(sp + kEntrySlot), &e, sizeof e);
+site	src/game/core/task.cpp	404	widen_use	At	word	-	src/game/core/task.cpp	-	unsigned char* record = At(::bof3::Img(bof3::addr::Task_Records) + static_cast<std::uint32_t>(Task_CurrentOffset));
 site	src/game/core/title.cpp	241	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<HandlerRest4e>(static_cast<std::uintptr_t>(L(table + 4 * index)))();
 site	src/game/core/title.cpp	241	widen	cast_uptr	code	-	L(table + 4 * index)	HandlerRest4e [fn]	reinterpret_cast<HandlerRest4e>(static_cast<std::uintptr_t>(L(table + 4 * index)))();
 site	src/game/core/title.cpp	258	low32	image_local	image	-	window	Low32	Low32(window));
@@ -2739,18 +2739,18 @@ site	src/game/core/transition.cpp	435	uintptr	uintptr	word	-	std::uintptr_t	-	te
 site	src/game/core/transition.cpp	435	widen	cast_uptr	word	-	address	T	template <typename T> T Fn(std::uint32_t address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
 site	src/game/core/transition.cpp	470	uintptr	uintptr	word	-	std::uintptr_t	-	mode_flow::g.task_create(2, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kTransitionEntry.v))));
 site	src/game/core/transition.cpp	470	widen	cast_uptr	code	-	::bof3::Code(kTransitionEntry.v)	void*	mode_flow::g.task_create(2, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kTransitionEntry.v))));
-site	src/game/core/transition.cpp	948	narrow_call	image	image	-	GameMode3_Steps	AddressOf	StepDispatch(" ", AddressOf(GameMode3_Steps), GameMode3_Steps_count);
-site	src/game/core/transition.cpp	1108	narrow_call	image	image	-	GameMode5_Steps	AddressOf	StepDispatch(" ", AddressOf(GameMode5_Steps), GameMode5_Steps_count);
-site	src/game/core/transition.cpp	1379	widen_use	Entry	word	-	src/game/core/transition.cpp	-	extern " " void __cdecl GameMode_Shop(void) { Entry(::bof3::Img(GameMode_ShopSteps_addr), Game_Step)(); }
-site	src/game/core/transition.cpp	1397	slot_store	image	image	-	Sprite_Current = o	-	Sprite_Current = o;
-site	src/game/core/transition.cpp	1447	narrow_call	image	image	-	GameMode8_Steps	AddressOf	StepDispatchRest3g(" ", AddressOf(GameMode8_Steps), GameMode8_Steps_count);
-site	src/game/core/transition.cpp	1519	narrow_call	image	image	-	GameMode9_Steps	AddressOf	StepDispatchRest3g(" ", AddressOf(GameMode9_Steps), GameMode9_Steps_count);
-site	src/game/core/transition.cpp	1563	narrow_call	image	image	-	GameMode10_Steps	AddressOf	StepDispatchRest3g(" ", AddressOf(GameMode10_Steps), GameMode10_Steps_count);
-site	src/game/core/transition.cpp	1572	narrow_call	image	image	-	GameMode11_Steps	AddressOf	StepDispatchRest3g(" ", AddressOf(GameMode11_Steps), GameMode11_Steps_count);
-site	src/game/core/transition.cpp	1995	uintptr	uintptr	word	-	std::uintptr_t	-	mode_flow::g.task_create(1, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kTitleLoadEntry.v))));
-site	src/game/core/transition.cpp	1995	widen	cast_uptr	code	-	::bof3::Code(kTitleLoadEntry.v)	void*	mode_flow::g.task_create(1, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kTitleLoadEntry.v))));
-site	src/game/core/transition.cpp	2049	low32	object_ours	ours	never	&mode_flow::g_area_track_fallback	Low32	Low32(&mode_flow::g_area_track_fallback), was, is, 4);
-site	src/game/core/transition.cpp	2055	low32	object_ours	ours	never	&mode_rest::g_event_keeps_music	Low32	bof3::PatchBytes(" ", Low32(&mode_rest::g_event_keeps_music),
+site	src/game/core/transition.cpp	966	narrow_call	image	image	-	GameMode3_Steps	AddressOf	StepDispatch(" ", AddressOf(GameMode3_Steps), GameMode3_Steps_count);
+site	src/game/core/transition.cpp	1126	narrow_call	image	image	-	GameMode5_Steps	AddressOf	StepDispatch(" ", AddressOf(GameMode5_Steps), GameMode5_Steps_count);
+site	src/game/core/transition.cpp	1397	widen_use	Entry	word	-	src/game/core/transition.cpp	-	extern " " void __cdecl GameMode_Shop(void) { Entry(::bof3::Img(GameMode_ShopSteps_addr), Game_Step)(); }
+site	src/game/core/transition.cpp	1415	slot_store	image	image	-	Sprite_Current = o	-	Sprite_Current = o;
+site	src/game/core/transition.cpp	1465	narrow_call	image	image	-	GameMode8_Steps	AddressOf	StepDispatchRest3g(" ", AddressOf(GameMode8_Steps), GameMode8_Steps_count);
+site	src/game/core/transition.cpp	1537	narrow_call	image	image	-	GameMode9_Steps	AddressOf	StepDispatchRest3g(" ", AddressOf(GameMode9_Steps), GameMode9_Steps_count);
+site	src/game/core/transition.cpp	1581	narrow_call	image	image	-	GameMode10_Steps	AddressOf	StepDispatchRest3g(" ", AddressOf(GameMode10_Steps), GameMode10_Steps_count);
+site	src/game/core/transition.cpp	1590	narrow_call	image	image	-	GameMode11_Steps	AddressOf	StepDispatchRest3g(" ", AddressOf(GameMode11_Steps), GameMode11_Steps_count);
+site	src/game/core/transition.cpp	2013	uintptr	uintptr	word	-	std::uintptr_t	-	mode_flow::g.task_create(1, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kTitleLoadEntry.v))));
+site	src/game/core/transition.cpp	2013	widen	cast_uptr	code	-	::bof3::Code(kTitleLoadEntry.v)	void*	mode_flow::g.task_create(1, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kTitleLoadEntry.v))));
+site	src/game/core/transition.cpp	2067	low32	object_ours	ours	never	&mode_flow::g_area_track_fallback	Low32	Low32(&mode_flow::g_area_track_fallback), was, is, 4);
+site	src/game/core/transition.cpp	2073	low32	object_ours	ours	never	&mode_rest::g_event_keeps_music	Low32	bof3::PatchBytes(" ", Low32(&mode_rest::g_event_keeps_music),
 site	src/game/crt_rest.cpp	79	low32	func_ours	code	-	ret	Low32	const auto at = Low32(ret);
 site	src/game/crt_rest.cpp	81	low32	object_ours	ours	never	&__ImageBase	Low32	const auto dll = Low32(&__ImageBase);
 site	src/game/crt_rest.cpp	83	low32	unread	unread	never	reinterpret_cast<const void*>(::bof3::image::g_ownBase)	Low32	const auto dll = Low32(reinterpret_cast<const void*>(::bof3::image::g_ownBase));
@@ -8341,28 +8341,28 @@ site	src/game/scenario/scena_16_2.cpp	534	widen_use	At	word	-	src/game/move_scri
 site	src/game/scenario/scena_16_2.cpp	556	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (At(::bof3::Img(kCounters))[0] != 5) return;
 site	src/game/scenario/scena_16_2.cpp	561	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (At(::bof3::Img(kCounters))[0] != 8) return;
 site	src/game/scenario/scena_16_2.cpp	570	widen_use	At	word	-	src/game/move_script_bytes.h	-	if (At(::bof3::Img(kCounters))[0] != 0xB) return;
-site	src/game/scenario/scena_17.cpp	140	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
-site	src/game/scenario/scena_17.cpp	140	widen	cast_uptr	code	-	CodeAt(table, index, who)	VoidFn [fn]	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
-site	src/game/scenario/scena_17.cpp	147	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
-site	src/game/scenario/scena_17.cpp	147	widen	cast_uptr	code	-	CodeAt(table, object[0x86], who)	ObjectFn [fn]	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
-site	src/game/scenario/scena_17.cpp	241	widen_use	Handler	code	-	src/game/scenario/scena_17.cpp	-	Handler(::bof3::Img(Scena17_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]), " ")();
-site	src/game/scenario/scena_17.cpp	291	widen_use	Handler	code	-	src/game/scenario/scena_17.cpp	-	Handler(::bof3::Img(Scena17_Parts_addr), static_cast<signed char>(MoveScript_PartyRecords[0x63]), " ")();
-site	src/game/scenario/scena_17.cpp	297	widen_use	Handler	code	-	src/game/scenario/scena_17.cpp	-	Handler(::bof3::Img(Scena17_Part1Steps_addr), MoveScript_Var7, " ")();
-site	src/game/scenario/scena_17.cpp	513	widen_use	Handler	code	-	src/game/scenario/scena_17.cpp	-	Handler(::bof3::Img(Scena17_Part2Steps_addr), MoveScript_Var7, " ")();
-site	src/game/scenario/scena_17.cpp	552	widen_use	Handler	code	-	src/game/scenario/scena_17.cpp	-	Handler(::bof3::Img(Scena17_Part3Steps_addr), MoveScript_Var7, " ")();
-site	src/game/scenario/scena_17.cpp	723	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	SH_AT(VoidFn, kSoundStop.v)();
-site	src/game/scenario/scena_17.cpp	724	uintptr	uintptr	word	-	std::uintptr_t	-	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kBootTask.v))));
-site	src/game/scenario/scena_17.cpp	724	widen	cast_uptr	code	-	::bof3::Code(kBootTask.v)	void*	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kBootTask.v))));
-site	src/game/scenario/scena_17.cpp	732	uintptr	uintptr	word	-	std::uintptr_t	-	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kEndTask.v))));
-site	src/game/scenario/scena_17.cpp	732	widen	cast_uptr	code	-	::bof3::Code(kEndTask.v)	void*	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kEndTask.v))));
-site	src/game/scenario/scena_17.cpp	970	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(entry)));
-site	src/game/scenario/scena_17.cpp	970	widen	cast_uptr	word	-	entry	const unsigned char*	reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(entry)));
-site	src/game/scenario/scena_17.cpp	1024	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	SH_AT(void (__cdecl*)(unsigned char*), kPrimSprt16.v)(p);
-site	src/game/scenario/scena_17.cpp	1061	widen_use	Handler	code	-	src/game/scenario/scena_17.cpp	-	Handler(::bof3::Img(Scena17_EndSteps_addr), Game_Step, " ")();
-site	src/game/scenario/scena_17.cpp	1077	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	SH_AT(VoidFn, kPartyPass.v)();
-site	src/game/scenario/scena_17.cpp	1115	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	SH_AT(VoidFn, kSoundStop.v)();
-site	src/game/scenario/scena_17.cpp	1116	uintptr	uintptr	word	-	std::uintptr_t	-	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kBootTask.v))));
-site	src/game/scenario/scena_17.cpp	1116	widen	cast_uptr	code	-	::bof3::Code(kBootTask.v)	void*	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kBootTask.v))));
+site	src/game/scenario/scena_17.cpp	141	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
+site	src/game/scenario/scena_17.cpp	141	widen	cast_uptr	code	-	CodeAt(table, index, who)	VoidFn [fn]	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
+site	src/game/scenario/scena_17.cpp	148	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
+site	src/game/scenario/scena_17.cpp	148	widen	cast_uptr	code	-	CodeAt(table, object[0x86], who)	ObjectFn [fn]	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
+site	src/game/scenario/scena_17.cpp	242	widen_use	Handler	code	-	src/game/scenario/scena_17.cpp	-	Handler(::bof3::Img(Scena17_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]), " ")();
+site	src/game/scenario/scena_17.cpp	292	widen_use	Handler	code	-	src/game/scenario/scena_17.cpp	-	Handler(::bof3::Img(Scena17_Parts_addr), static_cast<signed char>(MoveScript_PartyRecords[0x63]), " ")();
+site	src/game/scenario/scena_17.cpp	298	widen_use	Handler	code	-	src/game/scenario/scena_17.cpp	-	Handler(::bof3::Img(Scena17_Part1Steps_addr), MoveScript_Var7, " ")();
+site	src/game/scenario/scena_17.cpp	514	widen_use	Handler	code	-	src/game/scenario/scena_17.cpp	-	Handler(::bof3::Img(Scena17_Part2Steps_addr), MoveScript_Var7, " ")();
+site	src/game/scenario/scena_17.cpp	553	widen_use	Handler	code	-	src/game/scenario/scena_17.cpp	-	Handler(::bof3::Img(Scena17_Part3Steps_addr), MoveScript_Var7, " ")();
+site	src/game/scenario/scena_17.cpp	724	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	SH_AT(VoidFn, kSoundStop.v)();
+site	src/game/scenario/scena_17.cpp	725	uintptr	uintptr	word	-	std::uintptr_t	-	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kBootTask.v))));
+site	src/game/scenario/scena_17.cpp	725	widen	cast_uptr	code	-	::bof3::Code(kBootTask.v)	void*	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kBootTask.v))));
+site	src/game/scenario/scena_17.cpp	733	uintptr	uintptr	word	-	std::uintptr_t	-	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kEndTask.v))));
+site	src/game/scenario/scena_17.cpp	733	widen	cast_uptr	code	-	::bof3::Code(kEndTask.v)	void*	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kEndTask.v))));
+site	src/game/scenario/scena_17.cpp	971	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(entry)));
+site	src/game/scenario/scena_17.cpp	971	widen	cast_uptr	word	-	entry	const unsigned char*	reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(entry)));
+site	src/game/scenario/scena_17.cpp	1025	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	SH_AT(void (__cdecl*)(unsigned char*), kPrimSprt16.v)(p);
+site	src/game/scenario/scena_17.cpp	1067	widen_use	Handler	code	-	src/game/scenario/scena_17.cpp	-	Handler(::bof3::Img(Scena17_EndSteps_addr), Game_Step, " ")();
+site	src/game/scenario/scena_17.cpp	1096	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	SH_AT(VoidFn, kPartyPass.v)();
+site	src/game/scenario/scena_17.cpp	1134	widen_use	SH_AT	code	-	src/game/scenario_harness.h	-	SH_AT(VoidFn, kSoundStop.v)();
+site	src/game/scenario/scena_17.cpp	1135	uintptr	uintptr	word	-	std::uintptr_t	-	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kBootTask.v))));
+site	src/game/scenario/scena_17.cpp	1135	widen	cast_uptr	code	-	::bof3::Code(kBootTask.v)	void*	SH_CALL(Task_Restart)(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(kBootTask.v))));
 site	src/game/scenario/scena_18.cpp	59	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
 site	src/game/scenario/scena_18.cpp	59	widen	cast_uptr	code	-	CodeAt(table, index, who)	VoidFn [fn]	return reinterpret_cast<VoidFn>(static_cast<std::uintptr_t>(CodeAt(table, index, who)));
 site	src/game/scenario/scena_18.cpp	66	uintptr	uintptr	word	-	std::uintptr_t	-	reinterpret_cast<ObjectFn>(static_cast<std::uintptr_t>(CodeAt(table, object[0x86], who)))(object, row);
@@ -9124,90 +9124,90 @@ site	src/hook/snapshot.cpp	1046	widen_use	At	word	-	src/hook/snapshot.cpp	-	std:
 site	src/hook/snapshot.cpp	1048	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (span.pool.bytes) std::memcpy(p, At(span.pool.base), span.pool.bytes);
 site	src/hook/snapshot.cpp	1050	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (arena) std::memcpy(p, At(arena_top - arena), arena);
 site	src/hook/snapshot.cpp	1084	narrow_call	image	image	-	&Frame_Counter	Va	std::memcpy(&frame, image + (Va(&Frame_Counter) - span.image.base), 4);
-site	src/hook/snapshot.cpp	1379	widen_use	At	word	-	src/hook/snapshot.cpp	-	U place_kind = kind, file_value = U32(p.placed.data() + off), live_value = U32(At(data + off)), delta = 0;
-site	src/hook/snapshot.cpp	1400	widen_use	At	word	-	src/hook/snapshot.cpp	-	live_value = U32(At(data + slot));
-site	src/hook/snapshot.cpp	1447	uintptr	uintptr	word	-	std::uintptr_t	-	entry = reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(t.name)));
-site	src/hook/snapshot.cpp	1447	widen	cast_uptr	code	-	::bof3::Code(t.name)	void*	entry = reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(t.name)));
-site	src/hook/snapshot.cpp	1481	widen_use	At	word	-	src/hook/snapshot.cpp	-	live[i].assign(At(Img(kKept[i].at)), At(Img(kKept[i].at) + kKept[i].bytes));
-site	src/hook/snapshot.cpp	1481	widen_use	At	word	-	src/hook/snapshot.cpp	-	live[i].assign(At(Img(kKept[i].at)), At(Img(kKept[i].at) + kKept[i].bytes));
-site	src/hook/snapshot.cpp	1499	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (h.arena_bytes) std::memcpy(At(h.arena_top - h.arena_bytes), p.arena, h.arena_bytes);
-site	src/hook/snapshot.cpp	1709	slot_store	image	image	-	Overlay_Text = g_overlay	-	Overlay_Text = g_overlay;
-site	src/hook/snapshot.cpp	2026	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (r.bytes) std::memcpy(v.data(), At(r.base), r.bytes);
-site	src/hook/snapshot.cpp	2036	widen_use	At	word	-	src/hook/snapshot.cpp	-	bool Same(const Range& r, const std::vector<unsigned char>& v) { return r.bytes == v.size() && std::memcmp(At(r.base), v.data(), r.bytes) == 0; }
-site	src/hook/snapshot.cpp	2047	narrow_call	object_ours	ours	move	arena_block.data()	Va	const U top = (Va(arena_block.data()) + kArenaBytes + kPage - 1) & ~(kPage - 1);
-site	src/hook/snapshot.cpp	2048	narrow_call	object_ours	ours	move	arena_block.data()	Va	if (top - kArenaBytes < Va(arena_block.data())) Fatal(" ");
-site	src/hook/snapshot.cpp	2049	widen_use	At	word	-	src/hook/snapshot.cpp	-	for (U i = 0; i < kArenaBytes; ++i) At(top - kArenaBytes)[i] = static_cast<unsigned char>(i ^ (i >> 8));
-site	src/hook/snapshot.cpp	2050	widen_use	At	word	-	src/hook/snapshot.cpp	-	const std::vector<unsigned char> arena0(At(top - kArenaBytes), At(top));
-site	src/hook/snapshot.cpp	2050	widen_use	At	word	-	src/hook/snapshot.cpp	-	const std::vector<unsigned char> arena0(At(top - kArenaBytes), At(top));
-site	src/hook/snapshot.cpp	2053	narrow_call	image	image	-	&Task_StackTop	Va	WriteRange(Va(&Task_StackTop), reinterpret_cast<const unsigned char*>(&t), 4);
-site	src/hook/snapshot.cpp	2088	widen_use	At	word	-	src/hook/snapshot.cpp	-	for (U i = 0; i < kArenaBytes; ++i) At(top - kArenaBytes)[i] = static_cast<unsigned char>(~i);
-site	src/hook/snapshot.cpp	2093	widen_use	At	word	-	src/hook/snapshot.cpp	-	kept_now[i].assign(At(at), At(at + kKept[i].bytes));
-site	src/hook/snapshot.cpp	2093	widen_use	At	word	-	src/hook/snapshot.cpp	-	kept_now[i].assign(At(at), At(at + kKept[i].bytes));
-site	src/hook/snapshot.cpp	2111	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (!kept_byte[at] && At(span.image.base)[at] != image1[at] && ++wrong <= 4)
-site	src/hook/snapshot.cpp	2113	widen_use	At	word	-	src/hook/snapshot.cpp	-	At(span.image.base)[at], image1[at]);
-site	src/hook/snapshot.cpp	2118	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (std::memcmp(At(Img(kKept[i].at)), kept_now[i].data(), kKept[i].bytes) != 0) kept_ok = false;
-site	src/hook/snapshot.cpp	2121	widen_use	At	word	-	src/hook/snapshot.cpp	-	Check(std::memcmp(At(top - kArenaBytes), arena0.data(), kArenaBytes) == 0, " ");
-site	src/hook/snapshot.cpp	2210	narrow_call	object_ours	ours	move	arena_block.data()	Va	const U top = (Va(arena_block.data()) + kArenaBytes + kPage - 1) & ~(kPage - 1);
-site	src/hook/snapshot.cpp	2211	narrow_call	object_ours	ours	move	arena_block.data()	Va	if (top - kArenaBytes < Va(arena_block.data())) Fatal(" ");
-site	src/hook/snapshot.cpp	2212	widen_use	At	word	-	src/hook/snapshot.cpp	-	unsigned char* const low = At(top - kArenaBytes);
-site	src/hook/snapshot.cpp	2217	widen_use	At	word	-	src/hook/snapshot.cpp	-	const auto word = [](U va) { return U32(At(Img(va))); };
-site	src/hook/snapshot.cpp	2245	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (!kept && At(span.image.base)[at] != want[at] && ++wrong <= 4)
-site	src/hook/snapshot.cpp	2247	widen_use	At	word	-	src/hook/snapshot.cpp	-	At(span.image.base)[at], want[at]);
-site	src/hook/snapshot.cpp	2282	uintptr	uintptr	word	-	std::uintptr_t	-	::Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
-site	src/hook/snapshot.cpp	2282	widen	cast_uptr	code	-	::bof3::Code(bof3::addr::Boot_Task)	void*	::Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
-site	src/hook/snapshot.cpp	2295	narrow_call	unread	unread	move	kTextA	Va	const U text_a = Va(kTextA), text_b = Va(kTextB);
-site	src/hook/snapshot.cpp	2295	narrow_call	unread	unread	move	kTextB	Va	const U text_a = Va(kTextA), text_b = Va(kTextB);
-site	src/hook/snapshot.cpp	2338	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t entry = 0;
-site	src/hook/snapshot.cpp	2341	uintptr	uintptr	integer	-	std::uintptr_t	-	entry == static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task)) &&
-site	src/hook/snapshot.cpp	2376	widen_use	At	word	-	src/hook/snapshot.cpp	-	std::vector<unsigned char> rec0(At(Img(rec)), At(Img(rec)) + span_words::kEffectStride);
-site	src/hook/snapshot.cpp	2376	widen_use	At	word	-	src/hook/snapshot.cpp	-	std::vector<unsigned char> rec0(At(Img(rec)), At(Img(rec)) + span_words::kEffectStride);
-site	src/hook/snapshot.cpp	2457	narrow_call	object_ours	ours	move	g_test_warp_page	Va	set_word(Msgbox_Base_addr, Va(g_test_warp_page));
-site	src/hook/snapshot.cpp	2562	uintptr	uintptr	word	-	std::uintptr_t	-	::Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
-site	src/hook/snapshot.cpp	2562	widen	cast_uptr	code	-	::bof3::Code(bof3::addr::Boot_Task)	void*	::Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
-site	src/hook/snapshot.cpp	2631	narrow_call	unread	unread	move	kTextA	Va	const U text = Va(kTextA);
-site	src/hook/snapshot.cpp	2647	narrow_call	unread	unread	move	kTextA	Va	Check(PlaceWord(wp, kWordText, Va(kTextA), Va(kTextB), true, &w, why) && w == Va(kTextB) &&
-site	src/hook/snapshot.cpp	2647	narrow_call	unread	unread	move	kTextB	Va	Check(PlaceWord(wp, kWordText, Va(kTextA), Va(kTextB), true, &w, why) && w == Va(kTextB) &&
-site	src/hook/snapshot.cpp	2647	narrow_call	unread	unread	move	kTextB	Va	Check(PlaceWord(wp, kWordText, Va(kTextA), Va(kTextB), true, &w, why) && w == Va(kTextB) &&
-site	src/hook/snapshot.cpp	2648	narrow_call	unread	unread	move	kTextA	Va	PlaceWord(wp, kWordText, Va(kTextA), Va(kTextB), false, &w, why) && w == Va(kTextA) &&
-site	src/hook/snapshot.cpp	2648	narrow_call	unread	unread	move	kTextA	Va	PlaceWord(wp, kWordText, Va(kTextA), Va(kTextB), false, &w, why) && w == Va(kTextA) &&
-site	src/hook/snapshot.cpp	2648	narrow_call	unread	unread	move	kTextB	Va	PlaceWord(wp, kWordText, Va(kTextA), Va(kTextB), false, &w, why) && w == Va(kTextA) &&
-site	src/hook/snapshot.cpp	2649	narrow_call	unread	unread	move	kTextA	Va	!PlaceWord(wp, kWordText, Va(kTextA), 0x1234, true, &w, why),
-site	src/hook/snapshot.cpp	2660	narrow_call	unread	unread	move	kTextA	Va	wp.texts = {{Va(kTextA), line_slot}};
-site	src/hook/snapshot.cpp	2663	narrow_call	unread	unread	move	kTextA	Va	Check(!NameWord(wp, plain, Va(kTextA), &kind, &stored, &np) && !NameWord(wp, plain, Va(kTextA) + 5, &kind, &stored, &np) &&
-site	src/hook/snapshot.cpp	2663	narrow_call	unread	unread	move	kTextA	Va	Check(!NameWord(wp, plain, Va(kTextA), &kind, &stored, &np) && !NameWord(wp, plain, Va(kTextA) + 5, &kind, &stored, &np) &&
-site	src/hook/snapshot.cpp	2666	narrow_call	unread	unread	move	kTextA	Va	Check(NameWord(wp, battle, Va(kTextA), &kind, &stored, &np) && kind == kWordTextCopy && stored == line_slot &&
-site	src/hook/snapshot.cpp	2667	narrow_call	unread	unread	move	kTextA	Va	NameWord(wp, battle, Va(kTextA) + 5, &kind, &stored, &np) && stored == (5u << 24 | line_slot),
-site	src/hook/snapshot.cpp	2672	widen_use	At	word	-	src/hook/snapshot.cpp	-	std::vector<unsigned char> rec0(At(Img(rec)), At(Img(rec)) + span_words::kEffectStride);
-site	src/hook/snapshot.cpp	2672	widen_use	At	word	-	src/hook/snapshot.cpp	-	std::vector<unsigned char> rec0(At(Img(rec)), At(Img(rec)) + span_words::kEffectStride);
-site	src/hook/snapshot.cpp	2680	narrow_call	unread	unread	move	kTextA	Va	Check(NameWord(wp, typing, Va(kTextA) + 5, &kind, &stored, &np) && kind == kWordTextCopy && stored == (5u << 24 | line_slot) &&
-site	src/hook/snapshot.cpp	2681	narrow_call	unread	unread	move	kTextA	Va	NameWord(wp, scrolling, Va(kTextA) + end, &kind, &stored, &np) && stored == (end << 24 | line_slot) &&
-site	src/hook/snapshot.cpp	2682	narrow_call	unread	unread	move	kTextA	Va	!NameWord(wp, scrolling, Va(kTextA) + end + 1, &kind, &stored, &np) &&
-site	src/hook/snapshot.cpp	2683	narrow_call	unread	unread	move	kTextA	Va	!NameWord(wp, other_field, Va(kTextA) + 5, &kind, &stored, &np),
-site	src/hook/snapshot.cpp	2688	narrow_call	unread	unread	move	kTextA	Va	Check(NameWord(wp, typing, Va(kTextA) + 5, &kind, &stored, &np) && kind == kWordTextCopy,
-site	src/hook/snapshot.cpp	2693	narrow_call	unread	unread	move	kTextA	Va	wp.texts = {{Va(kTextA), text_slot}};
-site	src/hook/snapshot.cpp	2694	narrow_call	unread	unread	move	kTextA	Va	Check(!NameWord(wp, typing, Va(kTextA) + 5, &kind, &stored, &np) && np == kNpTextOurs,
-site	src/hook/snapshot.cpp	2699	narrow_call	unread	unread	move	kTextA	Va	wp.texts = {{Va(kTextA), line_slot}};
-site	src/hook/snapshot.cpp	2700	narrow_call	unread	unread	move	kTextA	Va	Check(!NameWord(wp, typing, Va(kTextA) + 5, &kind, &stored, &np) && np == 0,
-site	src/hook/snapshot.cpp	2703	narrow_call	unread	unread	move	kTextA	Va	wp.texts = {{Va(kTextA), text_slot}};
-site	src/hook/snapshot.cpp	2704	narrow_call	unread	unread	move	kTextB	Va	Check(!NameWord(wp, box, Va(kTextB), &kind, &stored, &np) && np == kNpTextOurs,
-site	src/hook/snapshot.cpp	2917	narrow_call	image	image	-	&Frame_Deadline	Va	const U names[] = {Va(&Task_SchedulerEsp), Va(&Game_Hwnd), Va(&Game_HInstance), Va(&Frame_Deadline),
-site	src/hook/snapshot.cpp	2917	narrow_call	image	image	-	&Game_HInstance	Va	const U names[] = {Va(&Task_SchedulerEsp), Va(&Game_Hwnd), Va(&Game_HInstance), Va(&Frame_Deadline),
-site	src/hook/snapshot.cpp	2917	narrow_call	image	image	-	&Game_Hwnd	Va	const U names[] = {Va(&Task_SchedulerEsp), Va(&Game_Hwnd), Va(&Game_HInstance), Va(&Frame_Deadline),
-site	src/hook/snapshot.cpp	2917	narrow_call	image	image	-	&Task_SchedulerEsp	Va	const U names[] = {Va(&Task_SchedulerEsp), Va(&Game_Hwnd), Va(&Game_HInstance), Va(&Frame_Deadline),
-site	src/hook/snapshot.cpp	2918	narrow_call	image	image	-	&App_Active	Va	Va(&Fps_Shown), Va(&App_Active), Va(&Cfg_Fullscreen), Va(&Cfg_RenderMode),
-site	src/hook/snapshot.cpp	2918	narrow_call	image	image	-	&Cfg_Fullscreen	Va	Va(&Fps_Shown), Va(&App_Active), Va(&Cfg_Fullscreen), Va(&Cfg_RenderMode),
-site	src/hook/snapshot.cpp	2918	narrow_call	image	image	-	&Cfg_RenderMode	Va	Va(&Fps_Shown), Va(&App_Active), Va(&Cfg_Fullscreen), Va(&Cfg_RenderMode),
-site	src/hook/snapshot.cpp	2918	narrow_call	image	image	-	&Fps_Shown	Va	Va(&Fps_Shown), Va(&App_Active), Va(&Cfg_Fullscreen), Va(&Cfg_RenderMode),
-site	src/hook/snapshot.cpp	2919	narrow_call	image	image	-	&DInput_Object	Va	Va(Key_Table), Va(&DInput_Object), Va(&Font_GlyphData), Va(Gfx_WindowRect),
-site	src/hook/snapshot.cpp	2919	narrow_call	image	image	-	&Font_GlyphData	Va	Va(Key_Table), Va(&DInput_Object), Va(&Font_GlyphData), Va(Gfx_WindowRect),
-site	src/hook/snapshot.cpp	2919	narrow_call	image	image	-	Gfx_WindowRect	Va	Va(Key_Table), Va(&DInput_Object), Va(&Font_GlyphData), Va(Gfx_WindowRect),
-site	src/hook/snapshot.cpp	2919	narrow_call	image	image	-	Key_Table	Va	Va(Key_Table), Va(&DInput_Object), Va(&Font_GlyphData), Va(Gfx_WindowRect),
-site	src/hook/snapshot.cpp	2920	narrow_call	image	image	-	&Dd_DirectDraw	Va	Va(Gfx_ClutRows), Va(D3d_DeviceDesc), Va(&Dd_DirectDraw), Va(&Dd_StageSurface),
-site	src/hook/snapshot.cpp	2920	narrow_call	image	image	-	&Dd_StageSurface	Va	Va(Gfx_ClutRows), Va(D3d_DeviceDesc), Va(&Dd_DirectDraw), Va(&Dd_StageSurface),
-site	src/hook/snapshot.cpp	2920	narrow_call	image	image	-	D3d_DeviceDesc	Va	Va(Gfx_ClutRows), Va(D3d_DeviceDesc), Va(&Dd_DirectDraw), Va(&Dd_StageSurface),
-site	src/hook/snapshot.cpp	2920	narrow_call	image	image	-	Gfx_ClutRows	Va	Va(Gfx_ClutRows), Va(D3d_DeviceDesc), Va(&Dd_DirectDraw), Va(&Dd_StageSurface),
-site	src/hook/snapshot.cpp	2921	narrow_call	image	image	-	&D3d_Device	Va	Va(&D3d_Device), Va(&Desktop_Bpp)};
-site	src/hook/snapshot.cpp	2921	narrow_call	image	image	-	&Desktop_Bpp	Va	Va(&D3d_Device), Va(&Desktop_Bpp)};
+site	src/hook/snapshot.cpp	1386	widen_use	At	word	-	src/hook/snapshot.cpp	-	U place_kind = kind, file_value = U32(p.placed.data() + off), live_value = U32(At(data + off)), delta = 0;
+site	src/hook/snapshot.cpp	1407	widen_use	At	word	-	src/hook/snapshot.cpp	-	live_value = U32(At(data + slot));
+site	src/hook/snapshot.cpp	1454	uintptr	uintptr	word	-	std::uintptr_t	-	entry = reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(t.name)));
+site	src/hook/snapshot.cpp	1454	widen	cast_uptr	code	-	::bof3::Code(t.name)	void*	entry = reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(t.name)));
+site	src/hook/snapshot.cpp	1488	widen_use	At	word	-	src/hook/snapshot.cpp	-	live[i].assign(At(Img(kKept[i].at)), At(Img(kKept[i].at) + kKept[i].bytes));
+site	src/hook/snapshot.cpp	1488	widen_use	At	word	-	src/hook/snapshot.cpp	-	live[i].assign(At(Img(kKept[i].at)), At(Img(kKept[i].at) + kKept[i].bytes));
+site	src/hook/snapshot.cpp	1506	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (h.arena_bytes) std::memcpy(At(h.arena_top - h.arena_bytes), p.arena, h.arena_bytes);
+site	src/hook/snapshot.cpp	1720	slot_store	image	image	-	Overlay_Text = g_overlay	-	Overlay_Text = g_overlay;
+site	src/hook/snapshot.cpp	2037	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (r.bytes) std::memcpy(v.data(), At(r.base), r.bytes);
+site	src/hook/snapshot.cpp	2047	widen_use	At	word	-	src/hook/snapshot.cpp	-	bool Same(const Range& r, const std::vector<unsigned char>& v) { return r.bytes == v.size() && std::memcmp(At(r.base), v.data(), r.bytes) == 0; }
+site	src/hook/snapshot.cpp	2058	narrow_call	object_ours	ours	move	arena_block.data()	Va	const U top = (Va(arena_block.data()) + kArenaBytes + kPage - 1) & ~(kPage - 1);
+site	src/hook/snapshot.cpp	2059	narrow_call	object_ours	ours	move	arena_block.data()	Va	if (top - kArenaBytes < Va(arena_block.data())) Fatal(" ");
+site	src/hook/snapshot.cpp	2060	widen_use	At	word	-	src/hook/snapshot.cpp	-	for (U i = 0; i < kArenaBytes; ++i) At(top - kArenaBytes)[i] = static_cast<unsigned char>(i ^ (i >> 8));
+site	src/hook/snapshot.cpp	2061	widen_use	At	word	-	src/hook/snapshot.cpp	-	const std::vector<unsigned char> arena0(At(top - kArenaBytes), At(top));
+site	src/hook/snapshot.cpp	2061	widen_use	At	word	-	src/hook/snapshot.cpp	-	const std::vector<unsigned char> arena0(At(top - kArenaBytes), At(top));
+site	src/hook/snapshot.cpp	2064	narrow_call	image	image	-	&Task_StackTop	Va	WriteRange(Va(&Task_StackTop), reinterpret_cast<const unsigned char*>(&t), 4);
+site	src/hook/snapshot.cpp	2099	widen_use	At	word	-	src/hook/snapshot.cpp	-	for (U i = 0; i < kArenaBytes; ++i) At(top - kArenaBytes)[i] = static_cast<unsigned char>(~i);
+site	src/hook/snapshot.cpp	2104	widen_use	At	word	-	src/hook/snapshot.cpp	-	kept_now[i].assign(At(at), At(at + kKept[i].bytes));
+site	src/hook/snapshot.cpp	2104	widen_use	At	word	-	src/hook/snapshot.cpp	-	kept_now[i].assign(At(at), At(at + kKept[i].bytes));
+site	src/hook/snapshot.cpp	2122	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (!kept_byte[at] && At(span.image.base)[at] != image1[at] && ++wrong <= 4)
+site	src/hook/snapshot.cpp	2124	widen_use	At	word	-	src/hook/snapshot.cpp	-	At(span.image.base)[at], image1[at]);
+site	src/hook/snapshot.cpp	2129	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (std::memcmp(At(Img(kKept[i].at)), kept_now[i].data(), kKept[i].bytes) != 0) kept_ok = false;
+site	src/hook/snapshot.cpp	2132	widen_use	At	word	-	src/hook/snapshot.cpp	-	Check(std::memcmp(At(top - kArenaBytes), arena0.data(), kArenaBytes) == 0, " ");
+site	src/hook/snapshot.cpp	2221	narrow_call	object_ours	ours	move	arena_block.data()	Va	const U top = (Va(arena_block.data()) + kArenaBytes + kPage - 1) & ~(kPage - 1);
+site	src/hook/snapshot.cpp	2222	narrow_call	object_ours	ours	move	arena_block.data()	Va	if (top - kArenaBytes < Va(arena_block.data())) Fatal(" ");
+site	src/hook/snapshot.cpp	2223	widen_use	At	word	-	src/hook/snapshot.cpp	-	unsigned char* const low = At(top - kArenaBytes);
+site	src/hook/snapshot.cpp	2228	widen_use	At	word	-	src/hook/snapshot.cpp	-	const auto word = [](U va) { return U32(At(Img(va))); };
+site	src/hook/snapshot.cpp	2256	widen_use	At	word	-	src/hook/snapshot.cpp	-	if (!kept && At(span.image.base)[at] != want[at] && ++wrong <= 4)
+site	src/hook/snapshot.cpp	2258	widen_use	At	word	-	src/hook/snapshot.cpp	-	At(span.image.base)[at], want[at]);
+site	src/hook/snapshot.cpp	2293	uintptr	uintptr	word	-	std::uintptr_t	-	::Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
+site	src/hook/snapshot.cpp	2293	widen	cast_uptr	code	-	::bof3::Code(bof3::addr::Boot_Task)	void*	::Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
+site	src/hook/snapshot.cpp	2306	narrow_call	unread	unread	move	kTextA	Va	const U text_a = Va(kTextA), text_b = Va(kTextB);
+site	src/hook/snapshot.cpp	2306	narrow_call	unread	unread	move	kTextB	Va	const U text_a = Va(kTextA), text_b = Va(kTextB);
+site	src/hook/snapshot.cpp	2349	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t entry = 0;
+site	src/hook/snapshot.cpp	2352	uintptr	uintptr	integer	-	std::uintptr_t	-	entry == static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task)) &&
+site	src/hook/snapshot.cpp	2387	widen_use	At	word	-	src/hook/snapshot.cpp	-	std::vector<unsigned char> rec0(At(Img(rec)), At(Img(rec)) + span_words::kEffectStride);
+site	src/hook/snapshot.cpp	2387	widen_use	At	word	-	src/hook/snapshot.cpp	-	std::vector<unsigned char> rec0(At(Img(rec)), At(Img(rec)) + span_words::kEffectStride);
+site	src/hook/snapshot.cpp	2468	narrow_call	object_ours	ours	move	g_test_warp_page	Va	set_word(Msgbox_Base_addr, Va(g_test_warp_page));
+site	src/hook/snapshot.cpp	2603	uintptr	uintptr	word	-	std::uintptr_t	-	::Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
+site	src/hook/snapshot.cpp	2603	widen	cast_uptr	code	-	::bof3::Code(bof3::addr::Boot_Task)	void*	::Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
+site	src/hook/snapshot.cpp	2672	narrow_call	unread	unread	move	kTextA	Va	const U text = Va(kTextA);
+site	src/hook/snapshot.cpp	2688	narrow_call	unread	unread	move	kTextA	Va	Check(PlaceWord(wp, kWordText, Va(kTextA), Va(kTextB), true, &w, why) && w == Va(kTextB) &&
+site	src/hook/snapshot.cpp	2688	narrow_call	unread	unread	move	kTextB	Va	Check(PlaceWord(wp, kWordText, Va(kTextA), Va(kTextB), true, &w, why) && w == Va(kTextB) &&
+site	src/hook/snapshot.cpp	2688	narrow_call	unread	unread	move	kTextB	Va	Check(PlaceWord(wp, kWordText, Va(kTextA), Va(kTextB), true, &w, why) && w == Va(kTextB) &&
+site	src/hook/snapshot.cpp	2689	narrow_call	unread	unread	move	kTextA	Va	PlaceWord(wp, kWordText, Va(kTextA), Va(kTextB), false, &w, why) && w == Va(kTextA) &&
+site	src/hook/snapshot.cpp	2689	narrow_call	unread	unread	move	kTextA	Va	PlaceWord(wp, kWordText, Va(kTextA), Va(kTextB), false, &w, why) && w == Va(kTextA) &&
+site	src/hook/snapshot.cpp	2689	narrow_call	unread	unread	move	kTextB	Va	PlaceWord(wp, kWordText, Va(kTextA), Va(kTextB), false, &w, why) && w == Va(kTextA) &&
+site	src/hook/snapshot.cpp	2690	narrow_call	unread	unread	move	kTextA	Va	!PlaceWord(wp, kWordText, Va(kTextA), 0x1234, true, &w, why),
+site	src/hook/snapshot.cpp	2701	narrow_call	unread	unread	move	kTextA	Va	wp.texts = {{Va(kTextA), line_slot}};
+site	src/hook/snapshot.cpp	2704	narrow_call	unread	unread	move	kTextA	Va	Check(!NameWord(wp, plain, Va(kTextA), &kind, &stored, &np) && !NameWord(wp, plain, Va(kTextA) + 5, &kind, &stored, &np) &&
+site	src/hook/snapshot.cpp	2704	narrow_call	unread	unread	move	kTextA	Va	Check(!NameWord(wp, plain, Va(kTextA), &kind, &stored, &np) && !NameWord(wp, plain, Va(kTextA) + 5, &kind, &stored, &np) &&
+site	src/hook/snapshot.cpp	2707	narrow_call	unread	unread	move	kTextA	Va	Check(NameWord(wp, battle, Va(kTextA), &kind, &stored, &np) && kind == kWordTextCopy && stored == line_slot &&
+site	src/hook/snapshot.cpp	2708	narrow_call	unread	unread	move	kTextA	Va	NameWord(wp, battle, Va(kTextA) + 5, &kind, &stored, &np) && stored == (5u << 24 | line_slot),
+site	src/hook/snapshot.cpp	2713	widen_use	At	word	-	src/hook/snapshot.cpp	-	std::vector<unsigned char> rec0(At(Img(rec)), At(Img(rec)) + span_words::kEffectStride);
+site	src/hook/snapshot.cpp	2713	widen_use	At	word	-	src/hook/snapshot.cpp	-	std::vector<unsigned char> rec0(At(Img(rec)), At(Img(rec)) + span_words::kEffectStride);
+site	src/hook/snapshot.cpp	2721	narrow_call	unread	unread	move	kTextA	Va	Check(NameWord(wp, typing, Va(kTextA) + 5, &kind, &stored, &np) && kind == kWordTextCopy && stored == (5u << 24 | line_slot) &&
+site	src/hook/snapshot.cpp	2722	narrow_call	unread	unread	move	kTextA	Va	NameWord(wp, scrolling, Va(kTextA) + end, &kind, &stored, &np) && stored == (end << 24 | line_slot) &&
+site	src/hook/snapshot.cpp	2723	narrow_call	unread	unread	move	kTextA	Va	!NameWord(wp, scrolling, Va(kTextA) + end + 1, &kind, &stored, &np) &&
+site	src/hook/snapshot.cpp	2724	narrow_call	unread	unread	move	kTextA	Va	!NameWord(wp, other_field, Va(kTextA) + 5, &kind, &stored, &np),
+site	src/hook/snapshot.cpp	2729	narrow_call	unread	unread	move	kTextA	Va	Check(NameWord(wp, typing, Va(kTextA) + 5, &kind, &stored, &np) && kind == kWordTextCopy,
+site	src/hook/snapshot.cpp	2734	narrow_call	unread	unread	move	kTextA	Va	wp.texts = {{Va(kTextA), text_slot}};
+site	src/hook/snapshot.cpp	2735	narrow_call	unread	unread	move	kTextA	Va	Check(!NameWord(wp, typing, Va(kTextA) + 5, &kind, &stored, &np) && np == kNpTextOurs,
+site	src/hook/snapshot.cpp	2740	narrow_call	unread	unread	move	kTextA	Va	wp.texts = {{Va(kTextA), line_slot}};
+site	src/hook/snapshot.cpp	2741	narrow_call	unread	unread	move	kTextA	Va	Check(!NameWord(wp, typing, Va(kTextA) + 5, &kind, &stored, &np) && np == 0,
+site	src/hook/snapshot.cpp	2744	narrow_call	unread	unread	move	kTextA	Va	wp.texts = {{Va(kTextA), text_slot}};
+site	src/hook/snapshot.cpp	2745	narrow_call	unread	unread	move	kTextB	Va	Check(!NameWord(wp, box, Va(kTextB), &kind, &stored, &np) && np == kNpTextOurs,
+site	src/hook/snapshot.cpp	2958	narrow_call	image	image	-	&Frame_Deadline	Va	const U names[] = {Va(&Task_SchedulerEsp), Va(&Game_Hwnd), Va(&Game_HInstance), Va(&Frame_Deadline),
+site	src/hook/snapshot.cpp	2958	narrow_call	image	image	-	&Game_HInstance	Va	const U names[] = {Va(&Task_SchedulerEsp), Va(&Game_Hwnd), Va(&Game_HInstance), Va(&Frame_Deadline),
+site	src/hook/snapshot.cpp	2958	narrow_call	image	image	-	&Game_Hwnd	Va	const U names[] = {Va(&Task_SchedulerEsp), Va(&Game_Hwnd), Va(&Game_HInstance), Va(&Frame_Deadline),
+site	src/hook/snapshot.cpp	2958	narrow_call	image	image	-	&Task_SchedulerEsp	Va	const U names[] = {Va(&Task_SchedulerEsp), Va(&Game_Hwnd), Va(&Game_HInstance), Va(&Frame_Deadline),
+site	src/hook/snapshot.cpp	2959	narrow_call	image	image	-	&App_Active	Va	Va(&Fps_Shown), Va(&App_Active), Va(&Cfg_Fullscreen), Va(&Cfg_RenderMode),
+site	src/hook/snapshot.cpp	2959	narrow_call	image	image	-	&Cfg_Fullscreen	Va	Va(&Fps_Shown), Va(&App_Active), Va(&Cfg_Fullscreen), Va(&Cfg_RenderMode),
+site	src/hook/snapshot.cpp	2959	narrow_call	image	image	-	&Cfg_RenderMode	Va	Va(&Fps_Shown), Va(&App_Active), Va(&Cfg_Fullscreen), Va(&Cfg_RenderMode),
+site	src/hook/snapshot.cpp	2959	narrow_call	image	image	-	&Fps_Shown	Va	Va(&Fps_Shown), Va(&App_Active), Va(&Cfg_Fullscreen), Va(&Cfg_RenderMode),
+site	src/hook/snapshot.cpp	2960	narrow_call	image	image	-	&DInput_Object	Va	Va(Key_Table), Va(&DInput_Object), Va(&Font_GlyphData), Va(Gfx_WindowRect),
+site	src/hook/snapshot.cpp	2960	narrow_call	image	image	-	&Font_GlyphData	Va	Va(Key_Table), Va(&DInput_Object), Va(&Font_GlyphData), Va(Gfx_WindowRect),
+site	src/hook/snapshot.cpp	2960	narrow_call	image	image	-	Gfx_WindowRect	Va	Va(Key_Table), Va(&DInput_Object), Va(&Font_GlyphData), Va(Gfx_WindowRect),
+site	src/hook/snapshot.cpp	2960	narrow_call	image	image	-	Key_Table	Va	Va(Key_Table), Va(&DInput_Object), Va(&Font_GlyphData), Va(Gfx_WindowRect),
+site	src/hook/snapshot.cpp	2961	narrow_call	image	image	-	&Dd_DirectDraw	Va	Va(Gfx_ClutRows), Va(D3d_DeviceDesc), Va(&Dd_DirectDraw), Va(&Dd_StageSurface),
+site	src/hook/snapshot.cpp	2961	narrow_call	image	image	-	&Dd_StageSurface	Va	Va(Gfx_ClutRows), Va(D3d_DeviceDesc), Va(&Dd_DirectDraw), Va(&Dd_StageSurface),
+site	src/hook/snapshot.cpp	2961	narrow_call	image	image	-	D3d_DeviceDesc	Va	Va(Gfx_ClutRows), Va(D3d_DeviceDesc), Va(&Dd_DirectDraw), Va(&Dd_StageSurface),
+site	src/hook/snapshot.cpp	2961	narrow_call	image	image	-	Gfx_ClutRows	Va	Va(Gfx_ClutRows), Va(D3d_DeviceDesc), Va(&Dd_DirectDraw), Va(&Dd_StageSurface),
+site	src/hook/snapshot.cpp	2962	narrow_call	image	image	-	&D3d_Device	Va	Va(&D3d_Device), Va(&Desktop_Bpp)};
+site	src/hook/snapshot.cpp	2962	narrow_call	image	image	-	&Desktop_Bpp	Va	Va(&D3d_Device), Va(&Desktop_Bpp)};
 site	src/hook/span_words.h	184	low32	unread	image	image	reinterpret_cast<const void*>(image.base)	Low32	const auto base = Low32(reinterpret_cast<const void*>(image.base));
 site	src/hook/span_words.h	233	uintptr	uintptr	word	-	std::uintptr_t	-	std::memcpy(&w, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(data + off)), 4);
 site	src/hook/span_words.h	233	widen	cast_uptr	word	-	data + off	const void*	std::memcpy(&w, reinterpret_cast<const void*>(static_cast<std::uintptr_t>(data + off)), 4);
@@ -9278,13 +9278,13 @@ site	src/hook/statehash.cpp	817	widen	cast_uptr	word	-	g_data + i * kPage	const 
 site	src/hook/stp_census.cpp	31	uintptr	uintptr	word	-	std::uintptr_t	-	const unsigned char* At(std::uint32_t a) { return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(a)); }
 site	src/hook/stp_census.cpp	31	widen	cast_uptr	word	-	a	const unsigned char*	const unsigned char* At(std::uint32_t a) { return reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(a)); }
 site	src/hook/stp_census.cpp	141	widen_use	At	word	-	src/hook/stp_census.cpp	-	const unsigned char* const prim = At(p);
-site	src/hook/task_census.cpp	24	uintptr	uintptr	integer	-	std::uintptr_t	-	using Chain = std::vector<std::uintptr_t>;
-site	src/hook/task_census.cpp	57	uintptr	uintptr	param	-	std::uintptr_t	-	const unsigned char* Native(std::uintptr_t a) { return reinterpret_cast<const unsigned char*>(a); }
-site	src/hook/task_census.cpp	57	widen_alt	uptr_var	word	-	a	const unsigned char*	const unsigned char* Native(std::uintptr_t a) { return reinterpret_cast<const unsigned char*>(a); }
-site	src/hook/task_census.cpp	59	uintptr	uintptr	param	-	std::uintptr_t	-	bool Executable(std::uintptr_t a) {
-site	src/hook/task_census.cpp	69	uintptr	uintptr	param	-	std::uintptr_t	-	bool AfterCall(std::uintptr_t a) {
-site	src/hook/task_census.cpp	103	uintptr	uintptr	address	-	std::uintptr_t	-	for (std::uintptr_t a : chain) {
-site	src/hook/task_census.cpp	151	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t word;
+site	src/hook/task_census.cpp	25	uintptr	uintptr	integer	-	std::uintptr_t	-	using Chain = std::vector<std::uintptr_t>;
+site	src/hook/task_census.cpp	66	uintptr	uintptr	param	-	std::uintptr_t	-	const unsigned char* Native(std::uintptr_t a) { return reinterpret_cast<const unsigned char*>(a); }
+site	src/hook/task_census.cpp	66	widen_alt	uptr_var	word	-	a	const unsigned char*	const unsigned char* Native(std::uintptr_t a) { return reinterpret_cast<const unsigned char*>(a); }
+site	src/hook/task_census.cpp	68	uintptr	uintptr	param	-	std::uintptr_t	-	bool Executable(std::uintptr_t a) {
+site	src/hook/task_census.cpp	78	uintptr	uintptr	param	-	std::uintptr_t	-	bool AfterCall(std::uintptr_t a) {
+site	src/hook/task_census.cpp	118	uintptr	uintptr	address	-	std::uintptr_t	-	for (std::uintptr_t a : chain) {
+site	src/hook/task_census.cpp	166	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t word;
 site	src/hook/wav_dump.cpp	568	low32	unread	code	code	to	Low32	const std::uint32_t word = Low32(to);
 site	src/hook/wav_dump.cpp	602	uintptr	uintptr	word	-	std::uintptr_t	-	return reinterpret_cast<void*>(static_cast<std::uintptr_t>(word));
 site	src/hook/wav_dump.cpp	602	widen	cast_uptr	word	-	word	void*	return reinterpret_cast<void*>(static_cast<std::uintptr_t>(word));
