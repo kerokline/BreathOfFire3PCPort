@@ -44,7 +44,7 @@
 namespace battle_draw {
 
 namespace {
-template <typename T> T Fn(U address) { return reinterpret_cast<T>(static_cast<std::uintptr_t>(address)); }
+template <typename T> T Fn(U address) { return CodeFn(T, address); }
 }  // namespace
 
 
@@ -54,7 +54,7 @@ namespace {
 
 using namespace battle_draw;
 
-unsigned char* AtBattleDraw(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* AtBattleDraw(U address) { return Wide(unsigned char*, address); }
 battle_draw::U LongBattleDraw(const unsigned char* p) {
     battle_draw::U v;
     std::memcpy(&v, p, sizeof v);
@@ -151,7 +151,7 @@ void BattleDraw_Inject() {
         if (Lang_Latin()) {
             static const std::uint8_t was = 0, is = 1;
             bof3::PatchBytes("BattleListTitleCentre",
-                             Low32(&g_list_title_centre),
+                             &g_list_title_centre,
                              &was, &is, 1);
             bof3::Log("DIV-0059    list titles centred on their width: %s", g_list_title_centre ? "on" : "off");
             const bool a = bof3::RetargetCall("BattleListTitleCentre", kTitleCallA.v, kTextDrawAt.v,
@@ -159,7 +159,7 @@ void BattleDraw_Inject() {
             const bool b = bof3::RetargetCall("BattleListTitleCentre", kTitleCallB.v, kTextDrawAt.v,
                                               reinterpret_cast<void*>(&ListTitle_DrawAt));
             if (a != b) bof3::Fatal("DIV-0059: one title call re-aimed and not the other");   // one name: both or neither
-            if (a) g_title_site_draw = Low32(&ListTitle_DrawAt);
+            if (a) g_title_site_draw = OwnCode(&ListTitle_DrawAt);
         }
     }
 }

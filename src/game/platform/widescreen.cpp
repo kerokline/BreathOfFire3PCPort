@@ -438,7 +438,7 @@ void Widescreen_Inject() {
         // so BOF3X_ORIGINAL=Widescreen leaves it off and every box slides and
         // parks as Capcom's does, at Capcom's bounds.
         static const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("Widescreen", Low32(&g_slide_switch), &was, &is, 1);
+        bof3::PatchBytes("Widescreen", &g_slide_switch, &was, &is, 1);
     }
     g_live = columns;
     g_logic = logic;
@@ -532,7 +532,7 @@ void Widescreen_CheckSlides() {
     static const unsigned kWidths[] = {0, kColumns16x10, kColumns16x9, kColumns21x9};
     constexpr int kMaxFrames = 0x10000 / 0x20 + 8;
 
-    volatile U* const current = reinterpret_cast<volatile U*>(static_cast<std::uintptr_t>(::bof3::Img(BattleWinStates_Current_addr)));
+    volatile U* const current = Wide(volatile U*, ::bof3::Img(BattleWinStates_Current_addr));
     const U current_was = *current;
     alignas(4) unsigned char rec[kRecordSize];
     Split split;

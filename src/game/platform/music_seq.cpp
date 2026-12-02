@@ -115,7 +115,7 @@ void Objects() {
     g_s.synth = new psx::MusicSynth;
 }
 
-bool Mono() { return *reinterpret_cast<const volatile unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(Rest4f_Setting3_addr))) != 0; }
+bool Mono() { return *Wide(const volatile unsigned char*, ::bof3::Img(Rest4f_Setting3_addr)) != 0; }
 
 // The whole of `path` through the sound layer's file callees into `out`
 // (the bank; the song is read in LoadFile as the original reads an MP3).
@@ -507,7 +507,7 @@ void Arm() {
         // DIV-0250: after every self-test, which ran the seam without it but
         // for its own case
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("SongStartsQuiet", Low32(&g_song_starts_quiet), &was, &is, 1);
+        bof3::PatchBytes("SongStartsQuiet", &g_song_starts_quiet, &was, &is, 1);
         bof3::Log("DIV-0250    a sequenced song starts after the last one's notes and echo have run out, unheard "
                   "(on unless the line above says OFF)");
     }

@@ -120,9 +120,9 @@ namespace shell {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
-std::uint32_t* Longs(U address) { return reinterpret_cast<std::uint32_t*>(static_cast<std::uintptr_t>(address)); }
+std::uint32_t* Longs(U address) { return Wide(std::uint32_t*, address); }
 
 U Addr(const volatile void* p) { return Low32(p); }
 
@@ -163,7 +163,7 @@ constexpr ::bof3::image::Va kStrCapcomAvi{0x65DAB8};    // "CAPCOM.AVI"
 
 constexpr ::bof3::image::Va kStrBof3Exe{0x65DAC4};      // "BOF3.EXE"
 
-const char* StrWinMain(U address) { return reinterpret_cast<const char*>(static_cast<std::uintptr_t>(address)); }
+const char* StrWinMain(U address) { return Wide(const char*, address); }
 
 // The pacing constants (.rdata): the first deadline's offset, the frame
 // period, and the wrap the float deadline is held under.
@@ -310,7 +310,7 @@ const Callees kOriginals = {
     Cfg_SetKeyTable, Cfg_SetDefaultKeys,
     Cast<int (*)(char*, const char*, const char*, const char*)>(Crt_sprintf), ::bof3::Img(Shell_ImportGetDriveType_addr),
     Gte_InitGeom, Gte_SetGeomOffset, Gte_SetGeomScreen, DInput_Init,
-    reinterpret_cast<void (__cdecl*)(void*)>(static_cast<std::uintptr_t>(::bof3::Code(kSoundSetup.v))), Port_DroppedCall,
+    CodeFn(void (__cdecl*)(void*), ::bof3::Code(kSoundSetup.v)), Port_DroppedCall,
     Gpu_SetDefDrawEnv, Gpu_SetDefDispEnv, Gfx_InitBufferBlock, Gfx_BeginFrame, Task_SetStackBase,
     Gpu_ClearOTagR, Gpu_AddPrim,
 };
@@ -753,7 +753,7 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
         bool shown_last_pass = false;      // the pass before drew and presented (the in-between, render/interp.h)
         bool drawn_once = false;           // a frame has been recorded: one may wait unshown (DIV-0237)
         while (!quit) {
-            Task_Create(0, reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))));
+            Task_Create(0, CodeTarget(::bof3::Code(bof3::addr::Boot_Task)));
             deadline_base = Now() + kFirstFrameMs;
             deadline_frames = 0;
             for (;;) {
@@ -905,7 +905,7 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
                 ++deadline_frames;
                 shown_last_pass = shown_this_pass;
                 Gfx_BufferIndex ^= 1;
-                unsigned char* env = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(::bof3::Img(kEnvBase.v) + Gfx_BufferIndex * kEnvStride));
+                unsigned char* env = Wide(unsigned char*, ::bof3::Img(kEnvBase.v) + Gfx_BufferIndex * kEnvStride);
                 Gfx_CurrentEnv = env;
                 Gpu_ClearOTagR(reinterpret_cast<std::uint32_t*>(env + 0x70), 8);
                 Gfx_BeginFrame();

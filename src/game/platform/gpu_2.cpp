@@ -33,7 +33,7 @@ namespace display_env {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 U Addr(const volatile void* p) { return Low32(p); }
 
@@ -85,7 +85,7 @@ namespace psx_rest {
 
 namespace {
 
-unsigned char* At(U address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 void PutLong(U address, U v) { std::memcpy(At(address), &v, sizeof v); }
 
@@ -195,7 +195,7 @@ unsigned char* Gpu_SetDefDrawEnv(unsigned char* env, int x, int y, int w, int h)
 extern "C" void __cdecl Gpu_ClearOTagR(std::uint32_t* ot, int n) {
     std::uintptr_t at = reinterpret_cast<std::uintptr_t>(ot) + static_cast<std::uintptr_t>(n) * 4u - 4u;
     for (int k = n - 1; k > 0; --k) {
-        *reinterpret_cast<std::uint32_t*>(at) = static_cast<std::uint32_t>(at - 4u) | kLinkFlag;
+        *reinterpret_cast<std::uint32_t*>(at) = Low32(reinterpret_cast<void*>(at - 4u)) | kLinkFlag;
         at -= 4u;
     }
     *reinterpret_cast<std::uint32_t*>(at) =

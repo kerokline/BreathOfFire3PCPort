@@ -45,7 +45,7 @@
 namespace sound {
 namespace {
 
-unsigned char* At(std::uint32_t address) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(address)); }
+unsigned char* At(std::uint32_t address) { return Wide(unsigned char*, address); }
 std::uint32_t Dword(std::uint32_t address) {
     std::uint32_t v;
     std::memcpy(&v, At(address), sizeof v);
@@ -821,7 +821,7 @@ void FadePerFrame_Inject() {
     if (bof3::WantsShadow("sound")) music_seq::SelfTest();  // DIV-0087's seam on a synthetic song
     if (bof3::WantsShadow("sound")) mp3dec::SelfTest();     // DIV-0091: ours against Capcom's decoder on one track
     const std::uint8_t was[] = {0, 0, 0, 0}, is[] = {1, 0, 0, 0};
-    bof3::PatchBytes("MusicFadePerFrame", Address(&sound::g_fade_per_frame), was, is, 4);
+    bof3::PatchBytes("MusicFadePerFrame", &sound::g_fade_per_frame, was, is, 4);
     bof3::Log("DIV-0028    music fades step once per logic frame (on unless the line above says OFF)");
 }
 
@@ -1333,7 +1333,7 @@ void Sound_Inject() {
     {
         // DIV-0168: after every self-test above, which ran Capcom's rule.
         const std::uint8_t was = 0, is = 1;
-        bof3::PatchBytes("MusicPlayRefusesNone", Address(&sound::g_play_refuses_none), &was, &is, 1);
+        bof3::PatchBytes("MusicPlayRefusesNone", &sound::g_play_refuses_none, &was, &is, 1);
         bof3::Log("DIV-0168    Music_Play refuses track 0xFF, as the PlayStation does (on unless the line above says OFF)");
     }
     sound_st::ArmStopCuts();  // DIV-0173: after every self-test above, which ran Capcom's fade
