@@ -309,6 +309,32 @@ template <class T, class W>
 #define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
 #endif
 
+// --- A word handed to a method of ours as an argument -----------------------
+//
+// The game's COM calls (d3d.cpp's call types and its two Com helpers) pass
+// their arguments as 32-bit words, and the methods of ours they reach (the
+// render shim's) take pointers. On the 32-bit and the narrow 64-bit builds a
+// word is the address itself: WordArg is the word. In the based build it is a
+// pointer-wide argument: a word goes as Wide makes it (window + word, null for
+// 0), so a pointer parameter receives the place and a 32-bit parameter (a
+// count, flags, a colour) reads the word back as the low half; a pointer of
+// ours (a local, a rect) goes as it is. A 32-bit argument alone would leave the
+// register's high half undefined (a null word came with 0x00007FFF above it),
+// and the callee cannot tell a word from a pointer of ours outside the window:
+// the snapshot's own stack, where a restore rebuilt the glyph textures
+// (WC4-r, 2026-12-03).
+#if defined(BOF3X_BASED)
+struct WordArg {
+    std::uintptr_t v;
+    WordArg(std::uint32_t w) : v(reinterpret_cast<std::uintptr_t>(Wide(void*, w))) {}
+    template <class T> WordArg(T* p) : v(reinterpret_cast<std::uintptr_t>(p)) {}
+};
+static_assert(sizeof(WordArg) == sizeof(void*) && std::is_trivially_copyable_v<WordArg>,
+              "WordArg goes in a register, as a pointer argument does");
+#else
+using WordArg = std::uint32_t;
+#endif
+
 // --- A named place of the image, for the generated header -------------------
 //
 // tools/gen_symbols.py's named-data macros (Cond_Flags, BOF3_GAME, every

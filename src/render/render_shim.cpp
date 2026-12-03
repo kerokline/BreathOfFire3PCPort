@@ -567,33 +567,9 @@ template <class P> void PutObject(P** out, const void* object) {
     std::memcpy(out, &word, sizeof word);
 }
 
-// A pointer argument the game handed a method, as a native pointer. The game's
-// COM calls pass their pointer arguments as 32-bit words (d3d.cpp's ComN
-// types: a texture, Img(D3d_Vertices_addr), Addr(desc), an out-slot's word),
-// which on i686 and the narrow 64-bit build are the addresses themselves. In
-// the based build a word has the window under it. A value whose high half is
-// the window's is a native pointer into it (a local of the game's stack, an
-// object a caller widened), kept; any other value is a word in its low half,
-// widened. The high half of a word passed as a 32-bit argument is not defined
-// by the x64 calling conventions: a null word came with 0x00007FFF above it
-// (WC4-r, 2026-12-03). WC4-r's first route, the same day: SetTexture's texture
-// word 0x80164098 read as an address.
-template <class T> [[gnu::always_inline]] inline T* Arg(T* p) {
-#if defined(BOF3X_BASED)
-    const auto v = reinterpret_cast<std::uintptr_t>(p);
-    if ((v >> 32) == (bof3::image::g_window >> 32)) return p;
-    return Wide(T*, static_cast<std::uint32_t>(v));
-#else
-    return p;
-#endif
-}
-
 // --- IDirectDrawSurface4 -----------------------------------------------------------
 
 long __stdcall Surface_QueryInterface(void* self, const void* iid, void** out) {
-    self = Arg(self);
-    iid = Arg(iid);
-    out = Arg(out);
     // IID_IDirect3DTexture2 {93281502-8CF8-11D0-89AB-00A0C9054129}
     static const unsigned char kTexture2[16] = {0x02, 0x15, 0x28, 0x93, 0xF8, 0x8C, 0xD0, 0x11,
                                                 0x89, 0xAB, 0x00, 0xA0, 0xC9, 0x05, 0x41, 0x29};
@@ -644,11 +620,6 @@ unsigned long __stdcall Surface_Release(void* self) {
 }
 
 long __stdcall Surface_Blt(void* self, const Coord* dst_rect, void* src_surface, const Coord* src_rect, U flags, void* fx) {
-    self = Arg(self);
-    dst_rect = Arg(dst_rect);
-    src_surface = Arg(src_surface);
-    src_rect = Arg(src_rect);
-    fx = Arg(fx);
     auto* dst = static_cast<Surface*>(self);
     if (dst->is_primary) {
         // The present: the back buffer onto the primary.
@@ -691,9 +662,6 @@ long __stdcall Surface_Blt(void* self, const Coord* dst_rect, void* src_surface,
 }
 
 long __stdcall Surface_BltFast(void* self, U x, U y, void* src_surface, const Coord* src_rect, U trans) {
-    self = Arg(self);
-    src_surface = Arg(src_surface);
-    src_rect = Arg(src_rect);
     auto* dst = static_cast<Surface*>(self);
     auto* src = static_cast<Surface*>(src_surface);
     if (!src || !IsSurface(src)) return static_cast<long>(kInvalidParams);
@@ -737,8 +705,6 @@ void FillDesc(const Surface* s, unsigned char* d, bool with_surface) {
 }
 
 long __stdcall Surface_GetSurfaceDesc(void* self, void* desc) {
-    self = Arg(self);
-    desc = Arg(desc);
     if (!desc || Long(desc) != kDescBytes) return static_cast<long>(kInvalidParams);
     FillDesc(static_cast<Surface*>(self), Bytes(desc), false);
     return kDdOk;
@@ -748,9 +714,6 @@ long __stdcall Surface_IsLost(void*) { return kDdOk; }
 long __stdcall Surface_Restore(void*) { return kDdOk; }
 
 long __stdcall Surface_Lock(void* self, const Coord* rect, void* desc, U, void*) {
-    self = Arg(self);
-    rect = Arg(rect);
-    desc = Arg(desc);
     auto* s = static_cast<Surface*>(self);
     if (!desc || Long(desc) != kDescBytes) return static_cast<long>(kInvalidParams);
     if (s->is_primary || s->is_back) bof3::Fatal("render: Lock of the %s surface - not built", s->is_primary ? "primary" : "back");
@@ -770,8 +733,6 @@ long __stdcall Surface_Unlock(void* self, const void*) {
 }
 
 long __stdcall Surface_SetColorKey(void* self, U flags, const U* key) {
-    self = Arg(self);
-    key = Arg(key);
     auto* s = static_cast<Surface*>(self);
     if (flags != 8) return static_cast<long>(kUnsupported);   // DDCKEY_SRCBLT only
     // The key is part of how the pixels upload, so setting or clearing one is a
@@ -790,14 +751,11 @@ long __stdcall Surface_SetColorKey(void* self, U flags, const U* key) {
 // --- IDirect3DTexture2 --------------------------------------------------------------
 
 long __stdcall Texture_QueryInterface(void* self, const void* iid, void** out) {
-    self = Arg(self);
     return Surface_QueryInterface(SurfaceOfTexture(self), iid, out);
 }
 unsigned long __stdcall Texture_AddRef(void* self) { return Surface_AddRef(SurfaceOfTexture(self)); }
 unsigned long __stdcall Texture_Release(void* self) { return Surface_Release(SurfaceOfTexture(self)); }
 long __stdcall Texture_GetHandle(void* self, void*, U* handle) {
-    self = Arg(self);
-    handle = Arg(handle);
     if (!handle) return static_cast<long>(kInvalidParams);
     // The interface pointer itself; nothing here takes a handle back
     // (SetTexture takes the interface).
@@ -806,8 +764,6 @@ long __stdcall Texture_GetHandle(void* self, void*, U* handle) {
 }
 long __stdcall Texture_PaletteChanged(void*, U, U) { return kDdOk; }
 long __stdcall Texture_Load(void* self, void* from) {
-    self = Arg(self);
-    from = Arg(from);
     auto* dst = SurfaceOfTexture(self);
     if (!from || !IsTexture(from)) return static_cast<long>(kInvalidParams);
     auto* src = SurfaceOfTexture(from);
@@ -823,7 +779,6 @@ long __stdcall Texture_Load(void* self, void* from) {
 // --- IDirectDraw4 ---------------------------------------------------------------------
 
 long __stdcall Dd_QueryInterface(void*, const void*, void** out) {
-    out = Arg(out);
     if (out) PutObject(out, nullptr);
     return static_cast<long>(kNoInterface);
 }
@@ -831,8 +786,6 @@ unsigned long __stdcall Dd_AddRef(void*) { return 1; }
 unsigned long __stdcall Dd_Release(void*) { return 1; }
 
 long __stdcall Dd_CreateSurface(void*, const void* desc, Surface** out, void*) {
-    desc = Arg(desc);
-    out = Arg(out);
     if (!desc || !out || Long(desc) != kDescBytes) return static_cast<long>(kInvalidParams);
     const unsigned char* d = Bytes(desc);
     const U flags = Long(d + kDescFlags);
@@ -865,7 +818,6 @@ long __stdcall Dd_CreateSurface(void*, const void* desc, Surface** out, void*) {
 // --- IDirect3DDevice3 -------------------------------------------------------------
 
 long __stdcall Device_QueryInterface(void*, const void*, void** out) {
-    out = Arg(out);
     if (out) PutObject(out, nullptr);
     return static_cast<long>(kNoInterface);
 }
@@ -934,7 +886,6 @@ constexpr float kZNearest = 1.0f / 4096.0f;      // the smallest depth Gte_PrimD
 constexpr float kRhwNearest = 0.1f / kZNearest;  // 409.6, the port's rhw at that depth
 
 long __stdcall Device_DrawPrimitive(void*, U type, U fvf, const void* vertices, U count, U) {
-    vertices = Arg(vertices);
     if (fvf != 0x1C4) bof3::Fatal("render: DrawPrimitive with vertex format 0x%X (not TLVERTEX)", fvf);
     if (!vertices || count == 0) return static_cast<long>(kInvalidParams);
     const auto* in = static_cast<const Vertex*>(vertices);
@@ -1047,7 +998,6 @@ long __stdcall Device_DrawPrimitive(void*, U type, U fvf, const void* vertices, 
 }
 
 long __stdcall Device_SetTexture(void*, U stage, void* texture) {
-    texture = Arg(texture);
     if (stage != 0) bof3::Fatal("render: SetTexture on stage %u", stage);
     if (!texture) {
         g_state.texture = nullptr;
@@ -1087,7 +1037,6 @@ long __stdcall Device_SetTextureStageState(void*, U stage, U type, U value) {
 // --- IDirect3DViewport3 --------------------------------------------------------------
 
 long __stdcall Viewport_QueryInterface(void*, const void*, void** out) {
-    out = Arg(out);
     if (out) PutObject(out, nullptr);
     return static_cast<long>(kNoInterface);
 }
@@ -1098,7 +1047,6 @@ long __stdcall Viewport_SetBackground(void*, U handle) {
     return kDdOk;
 }
 long __stdcall Viewport_Clear(void*, U count, const Coord* rects, U flags) {
-    rects = Arg(rects);
     if (!(flags & 1)) return kDdOk;   // D3DCLEAR_TARGET
     if (count != 1 || !rects) bof3::Fatal("render: Clear of %u rectangles - not built", count);
     // The one rectangle is not read: the clear covers the whole target (RunFrame).
@@ -1112,14 +1060,12 @@ long __stdcall Viewport_Clear(void*, U count, const Coord* rects, U flags) {
 // --- IDirect3DMaterial3 --------------------------------------------------------------
 
 long __stdcall Material_QueryInterface(void*, const void*, void** out) {
-    out = Arg(out);
     if (out) PutObject(out, nullptr);
     return static_cast<long>(kNoInterface);
 }
 unsigned long __stdcall Material_AddRef(void*) { return 1; }
 unsigned long __stdcall Material_Release(void*) { return 1; }
 long __stdcall Material_SetMaterial(void*, const void* material) {
-    material = Arg(material);
     if (!material || Long(material) != 0x50) return static_cast<long>(kInvalidParams);   // D3DMATERIAL's dwSize
     float rgba[4];
     std::memcpy(rgba, Bytes(material) + 4, sizeof rgba);   // dcvDiffuse
@@ -1132,7 +1078,6 @@ long __stdcall Material_SetMaterial(void*, const void* material) {
     return kDdOk;
 }
 long __stdcall Material_GetHandle(void*, void*, U* handle) {
-    handle = Arg(handle);
     if (!handle) return static_cast<long>(kInvalidParams);
     *handle = kMaterialHandle;
     return kDdOk;
