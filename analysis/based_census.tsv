@@ -85,7 +85,7 @@ site	src/game/area/area_118.cpp	154	slot_store	image	image	-	Sprite_Current = ca
 site	src/game/area/area_119.cpp	49	slot_store	image	image	-	Sprite_Current = PartyRecord(member)	-	Sprite_Current = PartyRecord(member);
 site	src/game/area/area_12.cpp	40	widen_use	Wide	word	-	src/common/image_base.h	-	const auto bank = Wide(unsigned char*, static_cast<std::uint32_t>(Long(Mem(::bof3::Img(Chapter_FlagRow_addr)))));
 site	src/game/area/area_121.cpp	50	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
-site	src/game/area/area_121.cpp	1036	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* const entry = Wide(unsigned char*, static_cast<U>(Long(descriptor + 8)) + 8u);
+site	src/game/area/area_121.cpp	1037	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* const entry = Wide(unsigned char*, static_cast<U>(Long(descriptor + 8)) + 8u);
 site	src/game/area/area_127.cpp	35	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 site	src/game/area/area_128.cpp	43	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Ptr(U cell) { return Wide(unsigned char*, static_cast<U>(Long(Mem(cell)))); }
 site	src/game/area/area_130.cpp	58	slot_store	image	image	-	Sprite_Current = PartyAt(member)	-	Sprite_Current = PartyAt(member);

@@ -77,13 +77,13 @@ site	src/game/area/area_104.cpp	76	const_def	derived	kObjectAhead121	0x4152b0	co
 site	src/game/area/area_104.cpp	78	const_def	derived	kTurnToFree	0x4153f0	code	game	area	module	Area104_TurnToFree	-	constexpr ::bof3::image::CodeVa kTurnToFree{bof3::addr::Area104_TurnToFree};
 site	src/game/area/area_104.cpp	80	const_def	derived	kStartOnObject121	0x415460	code	game	area	module	Area104_StartOnObject121	-	constexpr ::bof3::image::CodeVa kStartOnObject121{bof3::addr::Area104_StartOnObject121};
 site	src/game/area/area_104.cpp	82	const_def	derived	kStopMotion	0x415640	code	game	area	module	Area104_StopMotion	-	constexpr ::bof3::image::CodeVa kStopMotion{bof3::addr::Area104_StopMotion};
-site	src/game/area/area_104.cpp	84	const_def	derived	kPoseByCharge	0x415680	code	game	area	module	Area104_PoseByCharge	-	constexpr ::bof3::image::CodeVa kPoseByCharge{bof3::addr::Area104_PoseByCharge};
-site	src/game/area/area_104.cpp	86	const_def	derived	kLeaderCharge	0x4156c0	code	game	area	module	Area104_LeaderCharge	-	constexpr ::bof3::image::CodeVa kLeaderCharge{bof3::addr::Area104_LeaderCharge};
-site	src/game/area/area_104.cpp	88	const_def	derived	kKind5CFollow	0x415860	code	game	area	module	Area104_Kind5CFollow	-	constexpr ::bof3::image::CodeVa kKind5CFollow{bof3::addr::Area104_Kind5CFollow};
-site	src/game/area/area_104.cpp	90	const_def	derived	kDrawGauge	0x415940	code	game	area	module	Area104_DrawGauge	-	constexpr ::bof3::image::CodeVa kDrawGauge{bof3::addr::Area104_DrawGauge};
-site	src/game/area/area_104.cpp	92	const_def	derived	kKind5CTurn	0x415a10	code	game	area	module	Area104_Kind5CTurn	-	constexpr ::bof3::image::CodeVa kKind5CTurn{bof3::addr::Area104_Kind5CTurn};
-site	src/game/area/area_104.cpp	94	const_def	derived	kKind5CTurnStep	0x415a70	code	game	area	module	Area104_Kind5CTurnStep	-	constexpr ::bof3::image::CodeVa kKind5CTurnStep{bof3::addr::Area104_Kind5CTurnStep};
-site	src/game/area/area_104.cpp	96	const_def	derived	kKind5CSpin	0x415b40	code	game	area	module	Area104_Kind5CSpin	-	constexpr ::bof3::image::CodeVa kKind5CSpin{bof3::addr::Area104_Kind5CSpin};
+site	src/game/area/area_104.cpp	84	const_def	derived	kPoseByEngine	0x415680	code	game	area	module	Area104_PoseByEngine	-	constexpr ::bof3::image::CodeVa kPoseByEngine{bof3::addr::Area104_PoseByEngine};
+site	src/game/area/area_104.cpp	86	const_def	derived	kEngineStamina	0x4156c0	code	game	area	module	Area104_EngineStamina	-	constexpr ::bof3::image::CodeVa kEngineStamina{bof3::addr::Area104_EngineStamina};
+site	src/game/area/area_104.cpp	88	const_def	derived	kBoatFollow	0x415860	code	game	area	module	Area104_BoatFollow	-	constexpr ::bof3::image::CodeVa kBoatFollow{bof3::addr::Area104_BoatFollow};
+site	src/game/area/area_104.cpp	90	const_def	derived	kDrawEngineGauge	0x415940	code	game	area	module	Area104_DrawEngineGauge	-	constexpr ::bof3::image::CodeVa kDrawEngineGauge{bof3::addr::Area104_DrawEngineGauge};
+site	src/game/area/area_104.cpp	92	const_def	derived	kBoatTurn	0x415a10	code	game	area	module	Area104_BoatTurn	-	constexpr ::bof3::image::CodeVa kBoatTurn{bof3::addr::Area104_BoatTurn};
+site	src/game/area/area_104.cpp	94	const_def	derived	kBoatTurnStep	0x415a70	code	game	area	module	Area104_BoatTurnStep	-	constexpr ::bof3::image::CodeVa kBoatTurnStep{bof3::addr::Area104_BoatTurnStep};
+site	src/game/area/area_104.cpp	96	const_def	derived	kBoatSpin	0x415b40	code	game	area	module	Area104_BoatSpin	-	constexpr ::bof3::image::CodeVa kBoatSpin{bof3::addr::Area104_BoatSpin};
 site	src/game/area/area_104.cpp	98	const_def	derived	kDrawPanel	0x4161f0	code	game	area	module	Area104_DrawPanel	-	constexpr ::bof3::image::CodeVa kDrawPanel{bof3::addr::Area104_DrawPanel};
 site	src/game/area/area_104.cpp	100	const_def	derived	kBuildMinimap	0x416020	code	game	area	module	Area104_BuildMinimap	-	constexpr ::bof3::image::CodeVa kBuildMinimap{bof3::addr::Area104_BuildMinimap};
 site	src/game/area/area_104.cpp	102	const_def	derived	kMinimapShade	0x4160e0	code	game	area	module	Area104_MinimapShade	-	constexpr ::bof3::image::CodeVa kMinimapShade{bof3::addr::Area104_MinimapShade};
@@ -93,7 +93,7 @@ site	src/game/area/area_104.cpp	358	at_global	-	at::kLeaderCellX	0x905e66	data	g
 site	src/game/area/area_104.cpp	359	at_global	-	at::kLeaderCellZ	0x905e62	data	game	area	base_helper	Field_Kind2Z+0x2	-	static_cast<short>(Word(At(::bof3::Img(at::kLeaderCellZ.v))))) != 0;
 site	src/game/area/area_104.cpp	403	at_global	-	at::kAreaText	0x803580	data	game	area	base_helper	-	-	const unsigned char* const text = At(::bof3::Img(at::kAreaText.v) + (static_cast<U>(Long(At(t.label_offset))) & 0xFFFF));
 site	src/game/area/area_104.cpp	440	abs_call	via=Phase	kBuildMinimap	0x416020	code	game	area	call	Area104_BuildMinimap	file	area_harness::Phase(kBuildMinimap.v)();
-site	src/game/area/area_104.cpp	555	abs_call	via=Phase	kLeaderCharge	0x4156c0	code	game	area	call	Area104_LeaderCharge	file	area_harness::Phase(kLeaderCharge.v)();
+site	src/game/area/area_104.cpp	555	abs_call	via=Phase	kEngineStamina	0x4156c0	code	game	area	call	Area104_EngineStamina	file	area_harness::Phase(kEngineStamina.v)();
 site	src/game/area/area_104.cpp	584	abs_call	via=AH_AT	kStartOnObject121	0x415460	code	game	area	call	Area104_StartOnObject121	file	if (AH_AT(AnswerFn, kStartOnObject121.v)() != 0) return;
 site	src/game/area/area_104.cpp	586	at_global	-	area_w2e::at::kScriptFlags2	0x905ba4	data	game	area	base_helper	Field_ScriptFlags2	-	if ((B(::bof3::Img(area_w2e::at::kScriptFlags2.v)) & 0x40) != 0) return;
 site	src/game/area/area_104.cpp	592	at_global	-	area_w2e::at::kActorStates	0x903a80	data	game	area	base_helper	Field_ActorStates	-	if ((B(::bof3::Img(area_w2e::at::kActorStates.v) + actor * area_w2e::at::kActorStride) & 0x20) == 0) state[0x136] = 0;
@@ -102,31 +102,31 @@ site	src/game/area/area_104.cpp	597	abs_call	via=AH_AT	area_w2e::kHoldButton121	
 site	src/game/area/area_104.cpp	599	abs_call	via=AH_AT	area_w2e::kTurnKeys121	0x41c110	code	game	area	call	Area121_TurnInput	include	const unsigned char turned = AH_AT(AnswerFn, area_w2e::kTurnKeys121.v)();
 site	src/game/area/area_104.cpp	607	abs_call	via=Phase	kStopMotion	0x415640	code	game	area	call	Area104_StopMotion	file	area_harness::Phase(kStopMotion.v)();
 site	src/game/area/area_104.cpp	646	abs_call	via=Phase	kObjectAhead121	0x4152b0	code	game	area	call	Area104_ObjectAhead121	file	area_harness::Phase(kObjectAhead121.v)();
-site	src/game/area/area_104.cpp	649	abs_call	via=Phase	kPoseByCharge	0x415680	code	game	area	call	Area104_PoseByCharge	file	area_harness::Phase(kPoseByCharge.v)();
+site	src/game/area/area_104.cpp	649	abs_call	via=Phase	kPoseByEngine	0x415680	code	game	area	call	Area104_PoseByEngine	file	area_harness::Phase(kPoseByEngine.v)();
 site	src/game/area/area_104.cpp	689	abs_call	via=AH_AT	kTurnToFree	0x4153f0	code	game	area	call	Area104_TurnToFree	file	if (AH_AT(TurnToFreeFn, kTurnToFree.v)(x, z, object) == 0) return;
 site	src/game/area/area_104.cpp	705	abs_call	via=AH_AT	area_w2e::kTurnToward121	0x41be10	code	game	area	call	Area121_DirectionTo	include	Cur()[8] = AH_AT(Turn121Fn, area_w2e::kTurnToward121.v)(x, z, object);
 site	src/game/area/area_104.cpp	726	abs_call	via=AH_AT	kTurnToFree	0x4153f0	code	game	area	call	Area104_TurnToFree	file	if (AH_AT(TurnToFreeFn, kTurnToFree.v)(static_cast<U>(rv::As<records::SpriteHead>(o)->x), static_cast<U>(rv::As<records::SpriteHead>(o)->z), object) == 0) retur
 site	src/game/area/area_104.cpp	770	abs_call	via=Phase	kStopMotion	0x415640	code	game	area	call	Area104_StopMotion	file	area_harness::Phase(kStopMotion.v)();
 site	src/game/area/area_104.cpp	776	at_global	-	area_w2e::at::kScriptFlags2	0x905ba4	data	game	area	base_helper	Field_ScriptFlags2	-	if ((Field_ScriptFlags & 0x100) == 0 && (B(::bof3::Img(area_w2e::at::kScriptFlags2.v)) & 0x40) == 0) {
 site	src/game/area/area_104.cpp	779	abs_call	via=Phase	kLeaderIdle	0x415040	code	game	area	call	Area104_LeaderIdle	file	area_harness::Phase(kLeaderIdle.v)();
-site	src/game/area/area_104.cpp	873	abs_call	via=Phase	kKind5CFollow	0x415860	code	game	area	call	Area104_Kind5CFollow	file	area_harness::Phase(kKind5CFollow.v)();
-site	src/game/area/area_104.cpp	900	abs_call	via=AH_AT	area_w2e::kGaugeFrame121	0x41c350	code	game	area	call	Area121_GaugeSprite	include	const auto frame = AH_AT(GaugeFrameFn, area_w2e::kGaugeFrame121.v);
-site	src/game/area/area_104.cpp	901	abs_call	via=AH_AT	kDrawGauge	0x415940	code	game	area	call	Area104_DrawGauge	file	const auto bar = AH_AT(GaugeFn, kDrawGauge.v);
-site	src/game/area/area_104.cpp	965	abs_call	via=AH_AT	kKind5CTurnStep	0x415a70	code	game	area	call	Area104_Kind5CTurnStep	file	const auto step = AH_AT(TurnStepFn, kKind5CTurnStep.v);
-site	src/game/area/area_104.cpp	971	abs_call	via=Phase	kKind5CFollow	0x415860	code	game	area	call	Area104_Kind5CFollow	file	area_harness::Phase(kKind5CFollow.v)();
-site	src/game/area/area_104.cpp	1002	abs_call	via=Phase	kKind5CSpin	0x415b40	code	game	area	call	Area104_Kind5CSpin	file	area_harness::Phase(kKind5CSpin.v)();
-site	src/game/area/area_104.cpp	1018	abs_call	via=Phase	kKind5CTurn	0x415a10	code	game	area	call	Area104_Kind5CTurn	file	area_harness::Phase(kKind5CTurn.v)();
-site	src/game/area/area_104.cpp	1021	abs_call	via=Phase	kKind5CFollow	0x415860	code	game	area	call	Area104_Kind5CFollow	file	area_harness::Phase(kKind5CFollow.v)();
-site	src/game/area/area_104.cpp	1035	raw_literal	-	0x800000u	0x800000	data	game	area	cast	Gfx_PacketPools+0x1e400	aligned_8000	const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u);
-site	src/game/area/area_104.cpp	1037	abs_call	via=AH_AT	area_w2e::kKind5CState4	0x41c5b0	code	game	area	call	Area121_RingRise	include	AH_AT(area_harness::Handler, area_w2e::kKind5CState4.v)();
-site	src/game/area/area_104.cpp	1158	at_global	-	area_w2e::at::kCountdownFormat	0x61bc74	data	game	area	base_helper	-	-	AH_CALL(Crt_sprintf)(reinterpret_cast<char*>(At(::bof3::Img(area_w2e::at::kCountdownText.v))), reinterpret_cast<const char*>(At(::bof3::Img(area_w2e::at::kCount
-site	src/game/area/area_104.cpp	1158	at_global	-	area_w2e::at::kCountdownText	0x904ba0	data	game	area	base_helper	-	-	AH_CALL(Crt_sprintf)(reinterpret_cast<char*>(At(::bof3::Img(area_w2e::at::kCountdownText.v))), reinterpret_cast<const char*>(At(::bof3::Img(area_w2e::at::kCount
-site	src/game/area/area_104.cpp	1161	at_global	-	area_w2e::at::kCountdownText	0x904ba0	data	game	area	base_helper	-	-	AH_CALL(Text_DrawFont12)(0x84, 0x30, blink ? 2 : 0, At(::bof3::Img(area_w2e::at::kCountdownText.v)));
-site	src/game/area/area_104.cpp	1162	abs_call	via=Phase	kDrawPanel	0x4161f0	code	game	area	call	Area104_DrawPanel	file	area_harness::Phase(kDrawPanel.v)();
-site	src/game/area/area_104.cpp	1177	abs_call	via=AH_AT	area_w2e::kSetPolyF3	0x5a7570	code	game	area	call	Gpu_SetPolyF3	include	const auto f3 = AH_AT(PrimFn, area_w2e::kSetPolyF3.v);
-site	src/game/area/area_104.cpp	1216	abs_call	via=AH_AT	kMinimapShade	0x4160e0	code	game	area	call	Area104_MinimapShade	file	const auto shade = AH_AT(ShadeFn, kMinimapShade.v);
-site	src/game/area/area_104.cpp	1286	abs_call	via=AH_AT	area_w2e::kSetPolyF3	0x5a7570	code	game	area	call	Gpu_SetPolyF3	include	const auto f3 = AH_AT(PrimFn, area_w2e::kSetPolyF3.v);
-site	src/game/area/area_104.cpp	1287	at_global	-	area_w2e::at::kPanelTrisEnd	0x61bc74	data	game	area	base_helper	-	-	for (U row = ::bof3::Img(Area104_PanelTris_addr); row < ::bof3::Img(area_w2e::at::kPanelTrisEnd.v); row += 0xC) {
+site	src/game/area/area_104.cpp	875	abs_call	via=Phase	kBoatFollow	0x415860	code	game	area	call	Area104_BoatFollow	file	area_harness::Phase(kBoatFollow.v)();
+site	src/game/area/area_104.cpp	902	abs_call	via=AH_AT	area_w2e::kGaugeFrame121	0x41c350	code	game	area	call	Area121_DrawEnginePlate	include	const auto frame = AH_AT(GaugeFrameFn, area_w2e::kGaugeFrame121.v);
+site	src/game/area/area_104.cpp	903	abs_call	via=AH_AT	kDrawEngineGauge	0x415940	code	game	area	call	Area104_DrawEngineGauge	file	const auto bar = AH_AT(GaugeFn, kDrawEngineGauge.v);
+site	src/game/area/area_104.cpp	967	abs_call	via=AH_AT	kBoatTurnStep	0x415a70	code	game	area	call	Area104_BoatTurnStep	file	const auto step = AH_AT(TurnStepFn, kBoatTurnStep.v);
+site	src/game/area/area_104.cpp	973	abs_call	via=Phase	kBoatFollow	0x415860	code	game	area	call	Area104_BoatFollow	file	area_harness::Phase(kBoatFollow.v)();
+site	src/game/area/area_104.cpp	1004	abs_call	via=Phase	kBoatSpin	0x415b40	code	game	area	call	Area104_BoatSpin	file	area_harness::Phase(kBoatSpin.v)();
+site	src/game/area/area_104.cpp	1020	abs_call	via=Phase	kBoatTurn	0x415a10	code	game	area	call	Area104_BoatTurn	file	area_harness::Phase(kBoatTurn.v)();
+site	src/game/area/area_104.cpp	1023	abs_call	via=Phase	kBoatFollow	0x415860	code	game	area	call	Area104_BoatFollow	file	area_harness::Phase(kBoatFollow.v)();
+site	src/game/area/area_104.cpp	1037	raw_literal	-	0x800000u	0x800000	data	game	area	cast	Gfx_PacketPools+0x1e400	aligned_8000	const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u);
+site	src/game/area/area_104.cpp	1039	abs_call	via=AH_AT	area_w2e::kSteamRise	0x41c5b0	code	game	area	call	Area121_SteamRise	include	AH_AT(area_harness::Handler, area_w2e::kSteamRise.v)();
+site	src/game/area/area_104.cpp	1160	at_global	-	area_w2e::at::kCountdownFormat	0x61bc74	data	game	area	base_helper	-	-	AH_CALL(Crt_sprintf)(reinterpret_cast<char*>(At(::bof3::Img(area_w2e::at::kCountdownText.v))), reinterpret_cast<const char*>(At(::bof3::Img(area_w2e::at::kCount
+site	src/game/area/area_104.cpp	1160	at_global	-	area_w2e::at::kCountdownText	0x904ba0	data	game	area	base_helper	-	-	AH_CALL(Crt_sprintf)(reinterpret_cast<char*>(At(::bof3::Img(area_w2e::at::kCountdownText.v))), reinterpret_cast<const char*>(At(::bof3::Img(area_w2e::at::kCount
+site	src/game/area/area_104.cpp	1163	at_global	-	area_w2e::at::kCountdownText	0x904ba0	data	game	area	base_helper	-	-	AH_CALL(Text_DrawFont12)(0x84, 0x30, blink ? 2 : 0, At(::bof3::Img(area_w2e::at::kCountdownText.v)));
+site	src/game/area/area_104.cpp	1164	abs_call	via=Phase	kDrawPanel	0x4161f0	code	game	area	call	Area104_DrawPanel	file	area_harness::Phase(kDrawPanel.v)();
+site	src/game/area/area_104.cpp	1179	abs_call	via=AH_AT	area_w2e::kSetPolyF3	0x5a7570	code	game	area	call	Gpu_SetPolyF3	include	const auto f3 = AH_AT(PrimFn, area_w2e::kSetPolyF3.v);
+site	src/game/area/area_104.cpp	1218	abs_call	via=AH_AT	kMinimapShade	0x4160e0	code	game	area	call	Area104_MinimapShade	file	const auto shade = AH_AT(ShadeFn, kMinimapShade.v);
+site	src/game/area/area_104.cpp	1288	abs_call	via=AH_AT	area_w2e::kSetPolyF3	0x5a7570	code	game	area	call	Gpu_SetPolyF3	include	const auto f3 = AH_AT(PrimFn, area_w2e::kSetPolyF3.v);
+site	src/game/area/area_104.cpp	1289	at_global	-	area_w2e::at::kPanelTrisEnd	0x61bc74	data	game	area	base_helper	-	-	for (U row = ::bof3::Img(Area104_PanelTris_addr); row < ::bof3::Img(area_w2e::at::kPanelTrisEnd.v); row += 0xC) {
 site	src/game/area/area_106.cpp	37	const_def	derived	kArmTail36	0x4168c0	code	game	area	module	Area106_ArmTail36	-	constexpr ::bof3::image::CodeVa kArmTail36{bof3::addr::Area106_ArmTail36};
 site	src/game/area/area_106.cpp	52	at_global	-	at::kEffectStates	0x66972c	data	game	area	base_helper	Character_IndexById	-	if (B(::bof3::Img(at::kEffectStates.v) + ObjTrio[0].char_id) != 0) return;
 site	src/game/area/area_106.cpp	155	abs_call	via=AH_AT	kArmTail36	0x4168c0	code	game	area	call	Area106_ArmTail36	file	const auto arm = AH_AT(ValueFn, kArmTail36.v);
@@ -227,31 +227,31 @@ site	src/game/area/area_121.cpp	608	at_global	-	at::kScriptVar3	0x903848	data	ga
 site	src/game/area/area_121.cpp	609	at_global	-	at::kScriptVar4	0x903849	data	game	area	base_helper	-	-	At(::bof3::Img(at::kScriptVar4.v))[0] = 0;
 site	src/game/area/area_121.cpp	610	at_global	-	at::kScriptVar5	0x90384a	data	game	area	base_helper	-	-	At(::bof3::Img(at::kScriptVar5.v))[0] = 0;
 site	src/game/area/area_121.cpp	611	at_global	-	at::kScriptVar6	0x90384b	data	game	area	base_helper	-	-	At(::bof3::Img(at::kScriptVar6.v))[0] = 0;
-site	src/game/area/area_121.cpp	732	abs_call	via=AH_AT	area_w3b::kLeaderCharge104	0x4156c0	code	game	area	call	Area104_LeaderCharge	include	AH_AT(Handler, area_w3b::kLeaderCharge104.v)();
-site	src/game/area/area_121.cpp	754	abs_call	via=AH_AT	area_w3b::kStepOffObject	0x41bec0	code	game	area	call	Area121_StepOffObject	include	if (AH_AT(ByteFn, area_w3b::kStepOffObject.v)() != 0) return;
-site	src/game/area/area_121.cpp	764	abs_call	via=AH_AT	area_w3b::kMenuButton	0x41c0a0	code	game	area	call	Area121_MenuButton	include	if (AH_AT(ByteFn, area_w3b::kMenuButton.v)() != 0) return;
-site	src/game/area/area_121.cpp	766	abs_call	via=AH_AT	area_w3b::kRequest4Button	0x41c0e0	code	game	area	call	Area121_Request4Button	include	if (AH_AT(ByteFn, area_w3b::kRequest4Button.v)() != 0) return;
-site	src/game/area/area_121.cpp	768	abs_call	via=AH_AT	area_w3b::kTurnInput	0x41c110	code	game	area	call	Area121_TurnInput	include	const unsigned char turned = AH_AT(ByteFn, area_w3b::kTurnInput.v)();
-site	src/game/area/area_121.cpp	774	abs_call	via=AH_AT	area_w3b::kLeaderHalt104	0x415640	code	game	area	call	Area104_StopMotion	include	AH_AT(Handler, area_w3b::kLeaderHalt104.v)();
-site	src/game/area/area_121.cpp	820	abs_call	via=AH_AT	area_w3b::kPushObject	0x41bc60	code	game	area	call	Area121_PushObject	include	AH_AT(Handler, area_w3b::kPushObject.v)();
-site	src/game/area/area_121.cpp	823	abs_call	via=AH_AT	area_w3b::kLeaderPace104	0x415680	code	game	area	call	Area104_PoseByCharge	include	AH_AT(Handler, area_w3b::kLeaderPace104.v)();
-site	src/game/area/area_121.cpp	862	abs_call	via=AH_AT	area_w3b::kStepAround	0x41bda0	code	game	area	call	Area121_StepAround	include	if (AH_AT(StepFn, area_w3b::kStepAround.v)(x, z, k) == 0) return;
-site	src/game/area/area_121.cpp	877	abs_call	via=AH_AT	area_w3b::kDirectionTo	0x41be10	code	game	area	call	Area121_DirectionTo	include	const unsigned char direction = AH_AT(StepFn, area_w3b::kDirectionTo.v)(x, z, k);
-site	src/game/area/area_121.cpp	912	abs_call	via=AH_AT	area_w3b::kStepAround	0x41bda0	code	game	area	call	Area121_StepAround	include	if (AH_AT(StepFn, area_w3b::kStepAround.v)(rv::As<records::SpriteHead>(o)->x, rv::As<records::SpriteHead>(o)->z, k) == 0) return 0;
-site	src/game/area/area_121.cpp	960	abs_call	via=AH_AT	area_w3b::kLeaderHalt104	0x415640	code	game	area	call	Area104_StopMotion	include	AH_AT(Handler, area_w3b::kLeaderHalt104.v)();
-site	src/game/area/area_121.cpp	970	abs_call	via=AH_AT	area_w3b::kLeaderControl	0x41b9f0	code	game	area	call	Area121_LeaderControl	include	AH_AT(Handler, area_w3b::kLeaderControl.v)();
-site	src/game/area/area_121.cpp	1042	abs_call	via=AH_AT	area_w3b::kKind5CFollow	0x41c270	code	game	area	call	Area121_Kind5CFollow	include	AH_AT(Handler, area_w3b::kKind5CFollow.v)();
-site	src/game/area/area_121.cpp	1068	abs_call	via=AH_AT	area_w3b::kGaugeSprite	0x41c350	code	game	area	call	Area121_GaugeSprite	include	const auto gauge = AH_AT(GaugeFn, area_w3b::kGaugeSprite.v);
-site	src/game/area/area_121.cpp	1069	abs_call	via=AH_AT	area_w3b::kGaugeRow104	0x415940	code	game	area	call	Area104_DrawGauge	include	const auto row = AH_AT(RowFn, area_w3b::kGaugeRow104.v);
-site	src/game/area/area_121.cpp	1120	abs_call	via=AH_AT	area_w3b::kKind5CTurnStep	0x41c440	code	game	area	call	Area121_Kind5CTurnStep	include	if (AH_AT(TurnFn, area_w3b::kKind5CTurnStep.v)(Cur()[8], ObjTrio[0].direction) != 0) return;
-site	src/game/area/area_121.cpp	1121	abs_call	via=AH_AT	area_w3b::kKind5CTurnStep	0x41c440	code	game	area	call	Area121_Kind5CTurnStep	include	if (AH_AT(TurnFn, area_w3b::kKind5CTurnStep.v)(Cur()[8] ^ 4u, ObjTrio[0].direction) != 0) return;
-site	src/game/area/area_121.cpp	1124	abs_call	via=AH_AT	area_w3b::kKind5CFollow	0x41c270	code	game	area	call	Area121_Kind5CFollow	include	AH_AT(Handler, area_w3b::kKind5CFollow.v)();
-site	src/game/area/area_121.cpp	1155	abs_call	via=AH_AT	area_w3b::kKind5CTurn	0x41c510	code	game	area	call	Area121_Kind5CTurn	include	AH_AT(Handler, area_w3b::kKind5CTurn.v)();
-site	src/game/area/area_121.cpp	1170	abs_call	via=AH_AT	area_w3b::kKind5CFace	0x41c3e0	code	game	area	call	Area121_Kind5CFace	include	AH_AT(Handler, area_w3b::kKind5CFace.v)();
-site	src/game/area/area_121.cpp	1173	abs_call	via=AH_AT	area_w3b::kKind5CFollow	0x41c270	code	game	area	call	Area121_Kind5CFollow	include	AH_AT(Handler, area_w3b::kKind5CFollow.v)();
-site	src/game/area/area_121.cpp	1187	raw_literal	-	0x800000u	0x800000	data	game	area	cast	Gfx_PacketPools+0x1e400	aligned_8000	rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u));
-site	src/game/area/area_121.cpp	1188	abs_call	via=AH_AT	area_w3b::kRingRise	0x41c5b0	code	game	area	call	Area121_RingRise	include	AH_AT(Handler, area_w3b::kRingRise.v)();
-site	src/game/area/area_121.cpp	1250	abs_call	via=AH_AT	bof3::addr::Gte_RotTransPers4	0x5a85f0	code	game	area	call	Gte_RotTransPers4	-	AH_AT(Pers4, bof3::addr::Gte_RotTransPers4)(sv, sv + 4, sv + 8, sv + 12, reinterpret_cast<float*>(prim + 8),
+site	src/game/area/area_121.cpp	733	abs_call	via=AH_AT	area_w3b::kEngineStamina104	0x4156c0	code	game	area	call	Area104_EngineStamina	include	AH_AT(Handler, area_w3b::kEngineStamina104.v)();
+site	src/game/area/area_121.cpp	755	abs_call	via=AH_AT	area_w3b::kStepOffObject	0x41bec0	code	game	area	call	Area121_StepOffObject	include	if (AH_AT(ByteFn, area_w3b::kStepOffObject.v)() != 0) return;
+site	src/game/area/area_121.cpp	765	abs_call	via=AH_AT	area_w3b::kMenuButton	0x41c0a0	code	game	area	call	Area121_MenuButton	include	if (AH_AT(ByteFn, area_w3b::kMenuButton.v)() != 0) return;
+site	src/game/area/area_121.cpp	767	abs_call	via=AH_AT	area_w3b::kRequest4Button	0x41c0e0	code	game	area	call	Area121_Request4Button	include	if (AH_AT(ByteFn, area_w3b::kRequest4Button.v)() != 0) return;
+site	src/game/area/area_121.cpp	769	abs_call	via=AH_AT	area_w3b::kTurnInput	0x41c110	code	game	area	call	Area121_TurnInput	include	const unsigned char turned = AH_AT(ByteFn, area_w3b::kTurnInput.v)();
+site	src/game/area/area_121.cpp	775	abs_call	via=AH_AT	area_w3b::kLeaderHalt104	0x415640	code	game	area	call	Area104_StopMotion	include	AH_AT(Handler, area_w3b::kLeaderHalt104.v)();
+site	src/game/area/area_121.cpp	821	abs_call	via=AH_AT	area_w3b::kPushObject	0x41bc60	code	game	area	call	Area121_PushObject	include	AH_AT(Handler, area_w3b::kPushObject.v)();
+site	src/game/area/area_121.cpp	824	abs_call	via=AH_AT	area_w3b::kLeaderPace104	0x415680	code	game	area	call	Area104_PoseByEngine	include	AH_AT(Handler, area_w3b::kLeaderPace104.v)();
+site	src/game/area/area_121.cpp	863	abs_call	via=AH_AT	area_w3b::kStepAround	0x41bda0	code	game	area	call	Area121_StepAround	include	if (AH_AT(StepFn, area_w3b::kStepAround.v)(x, z, k) == 0) return;
+site	src/game/area/area_121.cpp	878	abs_call	via=AH_AT	area_w3b::kDirectionTo	0x41be10	code	game	area	call	Area121_DirectionTo	include	const unsigned char direction = AH_AT(StepFn, area_w3b::kDirectionTo.v)(x, z, k);
+site	src/game/area/area_121.cpp	913	abs_call	via=AH_AT	area_w3b::kStepAround	0x41bda0	code	game	area	call	Area121_StepAround	include	if (AH_AT(StepFn, area_w3b::kStepAround.v)(rv::As<records::SpriteHead>(o)->x, rv::As<records::SpriteHead>(o)->z, k) == 0) return 0;
+site	src/game/area/area_121.cpp	961	abs_call	via=AH_AT	area_w3b::kLeaderHalt104	0x415640	code	game	area	call	Area104_StopMotion	include	AH_AT(Handler, area_w3b::kLeaderHalt104.v)();
+site	src/game/area/area_121.cpp	971	abs_call	via=AH_AT	area_w3b::kLeaderControl	0x41b9f0	code	game	area	call	Area121_LeaderControl	include	AH_AT(Handler, area_w3b::kLeaderControl.v)();
+site	src/game/area/area_121.cpp	1043	abs_call	via=AH_AT	area_w3b::kBoatFollow	0x41c270	code	game	area	call	Area121_BoatFollow	include	AH_AT(Handler, area_w3b::kBoatFollow.v)();
+site	src/game/area/area_121.cpp	1069	abs_call	via=AH_AT	area_w3b::kEnginePlate	0x41c350	code	game	area	call	Area121_DrawEnginePlate	include	const auto gauge = AH_AT(GaugeFn, area_w3b::kEnginePlate.v);
+site	src/game/area/area_121.cpp	1070	abs_call	via=AH_AT	area_w3b::kGaugeRow104	0x415940	code	game	area	call	Area104_DrawEngineGauge	include	const auto row = AH_AT(RowFn, area_w3b::kGaugeRow104.v);
+site	src/game/area/area_121.cpp	1121	abs_call	via=AH_AT	area_w3b::kBoatTurnStep	0x41c440	code	game	area	call	Area121_BoatTurnStep	include	if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8], ObjTrio[0].direction) != 0) return;
+site	src/game/area/area_121.cpp	1122	abs_call	via=AH_AT	area_w3b::kBoatTurnStep	0x41c440	code	game	area	call	Area121_BoatTurnStep	include	if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8] ^ 4u, ObjTrio[0].direction) != 0) return;
+site	src/game/area/area_121.cpp	1125	abs_call	via=AH_AT	area_w3b::kBoatFollow	0x41c270	code	game	area	call	Area121_BoatFollow	include	AH_AT(Handler, area_w3b::kBoatFollow.v)();
+site	src/game/area/area_121.cpp	1156	abs_call	via=AH_AT	area_w3b::kBoatTurn	0x41c510	code	game	area	call	Area121_BoatTurn	include	AH_AT(Handler, area_w3b::kBoatTurn.v)();
+site	src/game/area/area_121.cpp	1171	abs_call	via=AH_AT	area_w3b::kBoatFace	0x41c3e0	code	game	area	call	Area121_BoatFace	include	AH_AT(Handler, area_w3b::kBoatFace.v)();
+site	src/game/area/area_121.cpp	1174	abs_call	via=AH_AT	area_w3b::kBoatFollow	0x41c270	code	game	area	call	Area121_BoatFollow	include	AH_AT(Handler, area_w3b::kBoatFollow.v)();
+site	src/game/area/area_121.cpp	1189	raw_literal	-	0x800000u	0x800000	data	game	area	cast	Gfx_PacketPools+0x1e400	aligned_8000	rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u));
+site	src/game/area/area_121.cpp	1190	abs_call	via=AH_AT	area_w3b::kSteamRise	0x41c5b0	code	game	area	call	Area121_SteamRise	include	AH_AT(Handler, area_w3b::kSteamRise.v)();
+site	src/game/area/area_121.cpp	1252	abs_call	via=AH_AT	bof3::addr::Gte_RotTransPers4	0x5a85f0	code	game	area	call	Gte_RotTransPers4	-	AH_AT(Pers4, bof3::addr::Gte_RotTransPers4)(sv, sv + 4, sv + 8, sv + 12, reinterpret_cast<float*>(prim + 8),
 site	src/game/area/area_128.cpp	40	at_global	-	at::kMessage	0x7dee48	data	game	area	base_helper	-	-	void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 site	src/game/area/area_128.cpp	74	at_global	-	at::kCounter0	0x903848	data	game	area	base_helper	-	-	B(::bof3::Img(at::kCounter0.v)) = 0xF;
 site	src/game/area/area_128.cpp	96	code_literal	literal	0x4E8000	0x4e8000	code	game	area	-	-	aligned_8000	rv::Current<records::SpriteObject>()->x = 0x4E8000;
@@ -1374,8 +1374,8 @@ site	src/game/area_w2e_callees.h	160	const_def	derived	kTurnToward121	0x41be10	c
 site	src/game/area_w2e_callees.h	161	const_def	derived	kMenuButton121	0x41c0a0	code	game	area	module	Area121_MenuButton	-	constexpr ::bof3::image::CodeVa kMenuButton121{bof3::addr::Area121_MenuButton};
 site	src/game/area_w2e_callees.h	162	const_def	derived	kHoldButton121	0x41c0e0	code	game	area	module	Area121_Request4Button	-	constexpr ::bof3::image::CodeVa kHoldButton121{bof3::addr::Area121_Request4Button};
 site	src/game/area_w2e_callees.h	163	const_def	derived	kTurnKeys121	0x41c110	code	game	area	module	Area121_TurnInput	-	constexpr ::bof3::image::CodeVa kTurnKeys121{bof3::addr::Area121_TurnInput};
-site	src/game/area_w2e_callees.h	164	const_def	derived	kGaugeFrame121	0x41c350	code	game	area	module	Area121_GaugeSprite	-	constexpr ::bof3::image::CodeVa kGaugeFrame121{bof3::addr::Area121_GaugeSprite};
-site	src/game/area_w2e_callees.h	165	const_def	derived	kKind5CState4	0x41c5b0	code	game	area	module	Area121_RingRise	-	constexpr ::bof3::image::CodeVa kKind5CState4{bof3::addr::Area121_RingRise};
+site	src/game/area_w2e_callees.h	164	const_def	derived	kGaugeFrame121	0x41c350	code	game	area	module	Area121_DrawEnginePlate	-	constexpr ::bof3::image::CodeVa kGaugeFrame121{bof3::addr::Area121_DrawEnginePlate};
+site	src/game/area_w2e_callees.h	165	const_def	derived	kSteamRise	0x41c5b0	code	game	area	module	Area121_SteamRise	-	constexpr ::bof3::image::CodeVa kSteamRise{bof3::addr::Area121_SteamRise};
 site	src/game/area_w2e_callees.h	166	const_def	derived	kSetPolyF3	0x5a7570	code	game	area	module	Gpu_SetPolyF3	-	constexpr ::bof3::image::CodeVa kSetPolyF3{bof3::addr::Gpu_SetPolyF3};
 site	src/game/area_w2f_callees.h	28	const_def	literal	at::kMessage	0x7dee48	data	game	area	at	-	-	constexpr ::bof3::image::Va kMessage{0x7DEE48};
 site	src/game/area_w2f_callees.h	34	const_def	literal	at::kTailTimer	0x9039f6	data	game	area	at	-	-	constexpr ::bof3::image::Va kTailTimer{0x9039F6};
@@ -1480,9 +1480,9 @@ site	src/game/area_w3b_callees.h	127	code_const	gen_func	bof3::addr::Area121_Dra
 site	src/game/area_w3b_callees.h	127	code_const	gen_func	bof3::addr::Area121_DrawHud	0x41b470	code	game	area	init	Area121_DrawHud	-	bof3::addr::Area121_DrawFrame, bof3::addr::Area121_DrawSprite, bof3::addr::Area121_DrawHud,
 site	src/game/area_w3b_callees.h	127	code_const	gen_func	bof3::addr::Area121_DrawSprite	0x41b3b0	code	game	area	init	Area121_DrawSprite	-	bof3::addr::Area121_DrawFrame, bof3::addr::Area121_DrawSprite, bof3::addr::Area121_DrawHud,
 site	src/game/area_w3b_callees.h	133	const_def	derived	kLeaderHalt104	0x415640	code	game	area	module	Area104_StopMotion	-	constexpr ::bof3::image::CodeVa kLeaderHalt104{bof3::addr::Area104_StopMotion};
-site	src/game/area_w3b_callees.h	134	const_def	derived	kLeaderPace104	0x415680	code	game	area	module	Area104_PoseByCharge	-	constexpr ::bof3::image::CodeVa kLeaderPace104{bof3::addr::Area104_PoseByCharge};
-site	src/game/area_w3b_callees.h	135	const_def	derived	kLeaderCharge104	0x4156c0	code	game	area	module	Area104_LeaderCharge	-	constexpr ::bof3::image::CodeVa kLeaderCharge104{bof3::addr::Area104_LeaderCharge};
-site	src/game/area_w3b_callees.h	136	const_def	derived	kGaugeRow104	0x415940	code	game	area	module	Area104_DrawGauge	-	constexpr ::bof3::image::CodeVa kGaugeRow104{bof3::addr::Area104_DrawGauge};
+site	src/game/area_w3b_callees.h	134	const_def	derived	kLeaderPace104	0x415680	code	game	area	module	Area104_PoseByEngine	-	constexpr ::bof3::image::CodeVa kLeaderPace104{bof3::addr::Area104_PoseByEngine};
+site	src/game/area_w3b_callees.h	135	const_def	derived	kEngineStamina104	0x4156c0	code	game	area	module	Area104_EngineStamina	-	constexpr ::bof3::image::CodeVa kEngineStamina104{bof3::addr::Area104_EngineStamina};
+site	src/game/area_w3b_callees.h	136	const_def	derived	kGaugeRow104	0x415940	code	game	area	module	Area104_DrawEngineGauge	-	constexpr ::bof3::image::CodeVa kGaugeRow104{bof3::addr::Area104_DrawEngineGauge};
 site	src/game/area_w3b_callees.h	140	const_def	derived	kPushObject	0x41bc60	code	game	area	module	Area121_PushObject	-	constexpr ::bof3::image::CodeVa kPushObject{bof3::addr::Area121_PushObject};
 site	src/game/area_w3b_callees.h	141	const_def	derived	kStepAround	0x41bda0	code	game	area	module	Area121_StepAround	-	constexpr ::bof3::image::CodeVa kStepAround{bof3::addr::Area121_StepAround};
 site	src/game/area_w3b_callees.h	142	const_def	derived	kDirectionTo	0x41be10	code	game	area	module	Area121_DirectionTo	-	constexpr ::bof3::image::CodeVa kDirectionTo{bof3::addr::Area121_DirectionTo};
@@ -1491,12 +1491,12 @@ site	src/game/area_w3b_callees.h	144	const_def	derived	kLeaderControl	0x41b9f0	c
 site	src/game/area_w3b_callees.h	145	const_def	derived	kMenuButton	0x41c0a0	code	game	area	module	Area121_MenuButton	-	constexpr ::bof3::image::CodeVa kMenuButton{bof3::addr::Area121_MenuButton};
 site	src/game/area_w3b_callees.h	146	const_def	derived	kRequest4Button	0x41c0e0	code	game	area	module	Area121_Request4Button	-	constexpr ::bof3::image::CodeVa kRequest4Button{bof3::addr::Area121_Request4Button};
 site	src/game/area_w3b_callees.h	147	const_def	derived	kTurnInput	0x41c110	code	game	area	module	Area121_TurnInput	-	constexpr ::bof3::image::CodeVa kTurnInput{bof3::addr::Area121_TurnInput};
-site	src/game/area_w3b_callees.h	148	const_def	derived	kKind5CFollow	0x41c270	code	game	area	module	Area121_Kind5CFollow	-	constexpr ::bof3::image::CodeVa kKind5CFollow{bof3::addr::Area121_Kind5CFollow};
-site	src/game/area_w3b_callees.h	149	const_def	derived	kGaugeSprite	0x41c350	code	game	area	module	Area121_GaugeSprite	-	constexpr ::bof3::image::CodeVa kGaugeSprite{bof3::addr::Area121_GaugeSprite};
-site	src/game/area_w3b_callees.h	150	const_def	derived	kKind5CFace	0x41c3e0	code	game	area	module	Area121_Kind5CFace	-	constexpr ::bof3::image::CodeVa kKind5CFace{bof3::addr::Area121_Kind5CFace};
-site	src/game/area_w3b_callees.h	151	const_def	derived	kKind5CTurnStep	0x41c440	code	game	area	module	Area121_Kind5CTurnStep	-	constexpr ::bof3::image::CodeVa kKind5CTurnStep{bof3::addr::Area121_Kind5CTurnStep};
-site	src/game/area_w3b_callees.h	152	const_def	derived	kKind5CTurn	0x41c510	code	game	area	module	Area121_Kind5CTurn	-	constexpr ::bof3::image::CodeVa kKind5CTurn{bof3::addr::Area121_Kind5CTurn};
-site	src/game/area_w3b_callees.h	153	const_def	derived	kRingRise	0x41c5b0	code	game	area	module	Area121_RingRise	-	constexpr ::bof3::image::CodeVa kRingRise{bof3::addr::Area121_RingRise};
+site	src/game/area_w3b_callees.h	148	const_def	derived	kBoatFollow	0x41c270	code	game	area	module	Area121_BoatFollow	-	constexpr ::bof3::image::CodeVa kBoatFollow{bof3::addr::Area121_BoatFollow};
+site	src/game/area_w3b_callees.h	149	const_def	derived	kEnginePlate	0x41c350	code	game	area	module	Area121_DrawEnginePlate	-	constexpr ::bof3::image::CodeVa kEnginePlate{bof3::addr::Area121_DrawEnginePlate};
+site	src/game/area_w3b_callees.h	150	const_def	derived	kBoatFace	0x41c3e0	code	game	area	module	Area121_BoatFace	-	constexpr ::bof3::image::CodeVa kBoatFace{bof3::addr::Area121_BoatFace};
+site	src/game/area_w3b_callees.h	151	const_def	derived	kBoatTurnStep	0x41c440	code	game	area	module	Area121_BoatTurnStep	-	constexpr ::bof3::image::CodeVa kBoatTurnStep{bof3::addr::Area121_BoatTurnStep};
+site	src/game/area_w3b_callees.h	152	const_def	derived	kBoatTurn	0x41c510	code	game	area	module	Area121_BoatTurn	-	constexpr ::bof3::image::CodeVa kBoatTurn{bof3::addr::Area121_BoatTurn};
+site	src/game/area_w3b_callees.h	153	const_def	derived	kSteamRise	0x41c5b0	code	game	area	module	Area121_SteamRise	-	constexpr ::bof3::image::CodeVa kSteamRise{bof3::addr::Area121_SteamRise};
 site	src/game/area_w3c_callees.h	22	const_def	literal	at::kMessage	0x7dee48	data	game	area	at	-	-	constexpr ::bof3::image::Va kMessage{0x7DEE48};
 site	src/game/area_w3c_callees.h	25	const_def	literal	at::kFocusObject	0x903804	data	game	area	at	AreaW1a_FocusObject	-	constexpr ::bof3::image::Va kFocusObject{0x903804};
 site	src/game/area_w3c_callees.h	32	const_def	literal	at::kCounter0	0x903848	data	game	area	at	-	-	constexpr ::bof3::image::Va kCounter0{0x903848};
@@ -28193,7 +28193,7 @@ file	src/render/render_shim.cpp	platform	render	accessor	8
 #count const_def_derived	1107
 #count value_literal	28
 #count base_offset	1320
-#count module_srcwide_not_counted	1368
+#count module_srcwide_not_counted	1366
 #count asm_operands_all	575
 #count at_ambiguous	16
 #count raw_literal_ctx_accessor	10

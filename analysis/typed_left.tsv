@@ -116,15 +116,15 @@ src/game/area/area_104.cpp	Area104_ObjectAhead121	global	At	Gfx_UnpackScratch_ad
 src/game/area/area_104.cpp	Area104_LeaderStep	global	B	area_w2e::at::kScriptFlags2	0	0x905ba4	-	width	at::kScriptFlags2 0x905ba4 Field_ScriptFlags2	b0
 src/game/area/area_104.cpp	Area104_LeaderStep	global	At	Gfx_UnpackScratch_addr + 0x1f000	0	0x903580	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
 src/game/area/area_104.cpp	Area104_LeaderStep	global	At	Gfx_UnpackScratch_addr + 0x1f002	0	0x903582	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
-src/game/area/area_104.cpp	Area104_PoseByCharge	global	At	Gfx_UnpackScratch_addr + 0x1f002	0	0x903582	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
-src/game/area/area_104.cpp	Area104_LeaderCharge	global	At	Gfx_UnpackScratch_addr + 0x1f002	0	0x903582	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
-src/game/area/area_104.cpp	Area104_Kind5CStart	global	At	Area_Descriptors_addr + area * 4	0	0x667590	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Area_Descriptors_addr - -)	c4-tc
-src/game/area/area_104.cpp	Area104_Kind5CStart	record	At	descriptor + 8	0	-	stride=0x4	family	At(descriptor + 8): descriptor: no local declaration with a known family	b1-area
-src/game/area/area_104.cpp	Area104_Kind5CFollow	record	Bytes	rv::Bytes(ObjTrio)	0	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/area/area_104.cpp	Area104_Kind5CFollow	record	Bytes	rv::Bytes(ObjTrio)	1	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/area/area_104.cpp	Area104_Kind6ACountdown	global	At	area_w2e::at::kCountdownFormat	0	0x61bc74	-	no-entry	at::kCountdownFormat 0x61bc74 -	b0
-src/game/area/area_104.cpp	Area104_Kind6ACountdown	global	At	area_w2e::at::kCountdownText	0	0x904ba0	-	no-entry	at::kCountdownText 0x904ba0 -	b0
-src/game/area/area_104.cpp	Area104_Kind6ACountdown	global	At	area_w2e::at::kCountdownText	1	0x904ba0	-	no-entry	at::kCountdownText 0x904ba0 -	b0
+src/game/area/area_104.cpp	Area104_PoseByEngine	global	At	Gfx_UnpackScratch_addr + 0x1f002	0	0x903582	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
+src/game/area/area_104.cpp	Area104_EngineStamina	global	At	Gfx_UnpackScratch_addr + 0x1f002	0	0x903582	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
+src/game/area/area_104.cpp	Area104_BoatStart	global	At	Area_Descriptors_addr + area * 4	0	0x667590	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Area_Descriptors_addr - -)	c4-tc
+src/game/area/area_104.cpp	Area104_BoatStart	record	At	descriptor + 8	0	-	stride=0x4	family	At(descriptor + 8): descriptor: no local declaration with a known family	b1-area
+src/game/area/area_104.cpp	Area104_BoatFollow	record	Bytes	rv::Bytes(ObjTrio)	0	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/area/area_104.cpp	Area104_BoatFollow	record	Bytes	rv::Bytes(ObjTrio)	1	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/area/area_104.cpp	Area104_TideCountdown	global	At	area_w2e::at::kCountdownFormat	0	0x61bc74	-	no-entry	at::kCountdownFormat 0x61bc74 -	b0
+src/game/area/area_104.cpp	Area104_TideCountdown	global	At	area_w2e::at::kCountdownText	0	0x904ba0	-	no-entry	at::kCountdownText 0x904ba0 -	b0
+src/game/area/area_104.cpp	Area104_TideCountdown	global	At	area_w2e::at::kCountdownText	1	0x904ba0	-	no-entry	at::kCountdownText 0x904ba0 -	b0
 src/game/area/area_104.cpp	Area104_BuildMinimap	global	At	Gfx_UnpackScratch_addr	0	0x8e4580	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
 src/game/area/area_104.cpp	Area104_BuildMinimap	global	At	Gfx_UnpackScratch_addr + 2	0	0x8e4582	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
 src/game/area/area_104.cpp	Area104_BuildMinimap	global	At	Gfx_UnpackScratch_addr + 4	0	0x8e4584	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
@@ -425,9 +425,9 @@ src/game/area/area_121.cpp	Area121_PushObject	global	At	Gfx_UnpackScratch_addr +
 src/game/area/area_121.cpp	Area121_LeaderStep	global	At	Gfx_UnpackScratch_addr + 0x1f000	0	0x903580	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
 src/game/area/area_121.cpp	Area121_LeaderStep	global	At	Gfx_UnpackScratch_addr + 0x1f002	0	0x903582	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
 src/game/area/area_121.cpp	Area121_Request4Button	global	At	Gfx_UnpackScratch_addr + 0x1f006	0	0x903586	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
-src/game/area/area_121.cpp	Area121_Kind5CRun	record	Long	descriptor + 8	0	-	base=Area_Descriptors	family	Long(descriptor + 8): descriptor = Area_Descriptors[area]: family not established	b1-area
-src/game/area/area_121.cpp	Area121_Kind5CFollow	record	Bytes	rv::Bytes(ObjTrio)	0	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/area/area_121.cpp	Area121_Kind5CFollow	record	Bytes	rv::Bytes(ObjTrio)	1	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/area/area_121.cpp	Area121_BoatRun	record	Long	descriptor + 8	0	-	base=Area_Descriptors	family	Long(descriptor + 8): descriptor = Area_Descriptors[area]: family not established	b1-area
+src/game/area/area_121.cpp	Area121_BoatFollow	record	Bytes	rv::Bytes(ObjTrio)	0	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/area/area_121.cpp	Area121_BoatFollow	record	Bytes	rv::Bytes(ObjTrio)	1	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
 src/game/area/area_121.cpp	Area121_DrawTopBand	record	SetLong	prim + 0xC	0	-	base=Gfx_PacketNext	family	SetLong(prim + 0xC): prim = Gfx_PacketNext: family not established	b1-area
 src/game/area/area_121.cpp	Area121_DrawTopBand	record	SetLong	prim + 0x1C	0	-	base=Gfx_PacketNext	family	SetLong(prim + 0x1C): prim = Gfx_PacketNext: family not established	b1-area
 src/game/area/area_121.cpp	Area121_DrawTopBand	global	At	Area121_BandHeights_addr + Cond_ByteFE	0	0x624720	-	expr	the address is part of a larger expression typed_convert does not rewrite (Area121_BandHeights_addr - -)	c4-tc
