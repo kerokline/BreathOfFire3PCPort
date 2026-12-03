@@ -96,7 +96,10 @@ the live files alone; --check gates the live rows only.
                                 read by hand (the argument is in `token`)
   narrow_call   a call of a narrowing helper defined in the same file (or in a
                 header the file includes), classified like `narrow`; the helper
-                in `type`
+                in `type`. A call spelled with a qualifier is one when the
+                qualifier names a namespace the helper's definition lies in
+                (`sound::Address(p)`, helper_ns); another qualifier or a member
+                call is another function (unit WC1-c, 2026-12-03)
   widen         a 32-bit word used as a native address:
                 `reinterpret_cast<T>(static_cast<std::uintptr_t>(w))` and
                 `reinterpret_cast<T>(::bof3::Img(va))` (Img returns the 32-bit
@@ -191,7 +194,8 @@ The four classes below were added for stage D's audit (docs/x64-build-round.md
 list what the 64-bit build runs, so that a reader can say which of it could
 `Fatal` and which of it the i686 build still forks by width.
 
-  low32         every call of `Low32(p)` / `LowBlock(p, n)` (src/common/
+  low32         every call of `Low32(p)` / `LowBlock(p, n)`, bare or spelled
+                `::bof3::` (src/common/
                 image_base.h: the one checked narrowing, a Fatal at or above
                 4 GB on x86-64); `detail` is the narrowed argument's class as
                 `narrow`'s (classify_native; `heap` for LowBlock, whose
@@ -302,7 +306,10 @@ POOL_ARG = re.compile(r'draw_pool::|\bpacket\b|\bprim\b|\bpacket_next\b|Gfx_Pack
 FUNC_ARG = re.compile(r'^(?:callee|entry|code|ret|f|fn|handler|target|__builtin_return_address\(\d\)|Bind_Ours\(.*\))$')
 
 # Stage D's classes
-LOW32_CALL = re.compile(r'(?<![\w.>:])(Low32|LowBlock|OwnCode|DInputWord|CallerTag)\s*\(')
+# the helpers live in namespace bof3 (common/image_base.h, code_word.h): a call may be
+# spelled `::bof3::LowBlock(` (crt_rest.cpp's Crt_malloc); any other qualifier, or a
+# member call, is another function of the same name (WC1-c)
+LOW32_CALL = re.compile(r'(?<![\w.>:])(?:(?:::)?bof3::)?(Low32|LowBlock|OwnCode|DInputWord|CallerTag)\s*\(')
 HANDLE_ARRAY = re.compile(r'(?<![\w])((?:Msg)?WaitForMultipleObjects(?:Ex)?|ReadFileScatter|WriteFileGather|(?:\w+\.)msg_wait|msg_wait)\s*\(')
 OVERLAY_CAST = re.compile(r'(?:reinterpret_cast|static_cast)\s*<\s*(?:const\s+)?(?:volatile\s+)?((?:\w+::)*\w+)\s*\*\s*>\s*\(')
 STRUCT_DEF = re.compile(r'\b(?:struct|class)\s+(?:alignas\s*\([^)]*\)\s*)?(\w+)\s*(?::\s*[^{;]*)?\{')
@@ -908,6 +915,30 @@ POINTER_FMT_ARG = re.compile(r'\((?:const\s+)?void\s*\*\)|<(?:const\s+)?void\s*\
 # The scan
 # --------------------------------------------------------------------------
 
+NAMESPACE_OPEN = re.compile(r'\bnamespace\s+(\w+(?:::\w+)*)\s*\{')
+
+
+def helper_ns(hf, name):
+    """The named namespaces a definition of the narrowing helper `name` in file
+    hf lies in (`sound` for music.cpp's `namespace sound { namespace {
+    std::uint32_t Address(const volatile void* p) ... } }`): the qualifiers a
+    call of it may be spelled with (scan's narrow_call). Read only when a
+    qualified call is found."""
+    key = (hf.rel, name)
+    if key not in helper_ns.memo:
+        out = set()
+        opens = [(m.start(), m.end() - 1, m.group(1)) for m in NAMESPACE_OPEN.finditer(hf.code)]
+        for d in re.finditer(r'[\w:>]\s+' + re.escape(name) + r'\s*\([^;{}()]*\*\s*\w+\s*\)\s*\{', hf.code):
+            for s, o, ns in opens:
+                if s < d.start() < _close_brace(hf.code, o):
+                    out.update(ns.split('::'))
+        helper_ns.memo[key] = out
+    return helper_ns.memo[key]
+
+
+helper_ns.memo = {}
+
+
 def scan(toml='symbols.toml'):
     files = dc.load_sources()
     by_rel = {f.rel: f for f in files}
@@ -1165,13 +1196,21 @@ def scan(toml='symbols.toml'):
             add(f, pos, 'width_if', detail, fn, f.lines[ln - 1].strip())
 
     # narrow_call: every call of a narrowing helper, in its file and in the
-    # files that include it when it is a header
+    # files that include it when it is a header. A call spelled with a
+    # qualifier (`sound::Address(p)`, `d3d_rest::Addr(p)`: a helper defined in
+    # a named namespace, called from outside it) is the helper's when the
+    # qualifier's last name is a namespace its definition lies in (helper_ns);
+    # any other qualified call of the same name (`other::Addr(...)`), and a
+    # member call (`x.Addr(`, `p->Addr(`), names another function - what the
+    # lookbehind alone excluded before WC1-c, the qualified helper calls with it
     for rel, names in sorted(helpers.items()):
         hf = by_rel[rel]
         pool = [hf] + ([g for g in files if hf in dc.include_closure(g, by_rel)] if rel.endswith('.h') else [])
         for g in pool:
             for name in sorted(names):
-                for m in re.finditer(r'(?<![\w.>:])' + re.escape(name) + r'\s*\(', g.code):
+                for m in re.finditer(r'(?<![\w.>:])((?:::)?(?:\w+::)*)' + re.escape(name) + r'\s*\(', g.code):
+                    if m.group(1) and m.group(1).rstrip(':').split('::')[-1] not in helper_ns(hf, name):
+                        continue   # another namespace's function of the same name
                     ln = dc.line_of(g.starts, m.start())
                     if re.match(r'\s*(?:template\s*<[^>]*>\s*)?(?:(?:static|inline|constexpr)\s+)*(?:std::u?int32_t|U|unsigned|unsigned\s+long)\s+'
                                 + re.escape(name) + r'\s*\(', g.lines[ln - 1]):
@@ -1300,7 +1339,14 @@ def slot_rows(data_entries, block_entries):
 # and a narrowing: the census's narrow / narrow_call / low32 rows, plus
 #
 #   slot_store  a store into a generated Slot32<T> row (`Snd_Device = p`): narrowed by
-#               Slot32::operator= (slot32.h), one Low32 row for all of them
+#               Slot32::operator= (slot32.h), one Low32 row for all of them. Its side is
+#               the slot's (SIDE_OF_SLOT, from the ptr_member detail), except for a data
+#               slot (side image): there the value's spelling decides where it can
+#               (slot_value_side, unit WC1-c) - a string literal, a static of ours
+#               (`g_x`, `kX`, with an offset, an element or a member), `&x`, `x.data()`
+#               are `ours` (or `room`, `image`) and asked for a verdict; a call, a typed
+#               name, a local or a parameter leave the slot's side, `type` `-`; the
+#               value's reading is in `type` (`value:literal`, `value:name`...)
 #   two_step    static_cast<std::uint32_t>(x) where x is a std::uintptr_t local that
 #               holds a native address (`d->frame = static_cast<std::uint32_t>(frame)`)
 #
@@ -1365,7 +1411,7 @@ SLOT_DOOR_MACROS = {
     'MUSIC_EVENT_CLOSED': ('release', 0, 'handle'),  # music.cpp: MusicEventClosed((slot).Value())
 }
 # the sides a slot_store takes no verdict for: the image, null, a code word, and the doors' own
-SLOT_STORE_SETTLED = ('image', 'null', 'code', 'value_in_pointer', 'handle', 'word')
+SLOT_STORE_SETTLED = ('image', 'null', 'code', 'value_in_pointer', 'handle', 'word', 'room')
 MACRO_DEF = re.compile(r'^[ \t]*#[ \t]*define[ \t]+(\w+)\(([^)]*)\)(.*(?:\\\n.*)*)', re.M)
 ALT_RC = re.compile(r'reinterpret_cast<\s*([^;{}()]*?\*\s*(?:const\s*)?)>\s*\(')
 UPTR_DECL = r'(?:const\s+)?(?:std::)?(?:uintptr_t|ULONG_PTR|DWORD_PTR)'
@@ -1491,12 +1537,70 @@ def uintptr_reading(code, pos):
     return 'unread'
 
 
+def _top_ternary(a):
+    """(then, else) of a top-level `c ? x : y`, or None."""
+    depth, q = 0, -1
+    for i, c in enumerate(a):
+        if c in '([{':
+            depth += 1
+        elif c in ')]}':
+            depth -= 1
+        elif depth == 0 and c == '?' and q < 0:
+            q = i
+        elif depth == 0 and c == ':' and q >= 0 and a[i - 1:i + 1] != '::' and a[i:i + 2] != '::':
+            return a[q + 1:i].strip(), a[i + 1:].strip()
+    return None
+
+
+def slot_value_side(rhs, typed, in_window):
+    """The side of the value a data slot is assigned, read from its spelling
+    (WC1-c): (side, how), or None when the spelling does not say and the slot's
+    declared side stands. A string literal, a static of ours (`g_x`, `kX`, with
+    an offset, an element or a member), `&x` and `x.data()` say; a call, a
+    typed name and a local or parameter (`Slot = p`) do not: a local, a
+    parameter or a call that hands back an object of ours is the rule's blind
+    spot (docs/based-image-census.md 11.5, WC0-v's find)."""
+    a = strip_parens(rhs)
+    while True:
+        m = re.match(r'^(?:reinterpret_cast|static_cast|const_cast)\s*<[^<>;]*(?:<[^<>;]*>[^<>;]*)*>\s*\((.*)\)$', a)
+        if not m or dc.balanced_args(a, m.start(1) - 1) is None or dc.balanced_args(a, m.start(1) - 1)[1] != len(a):
+            break
+        a = strip_parens(m.group(1))
+    t = _top_ternary(a)
+    if t:
+        sides = [slot_value_side(x, typed, in_window) for x in t]
+        rank = {'unread': 3, 'ours': 2, 'room': 1, 'image': 0}
+        got = [s for s in sides if s]
+        if not got:
+            return None
+        return max(got, key=lambda s: rank[s[0]])
+    if re.match(r'^(?:u8|L|u|U)?"', a):
+        return 'ours', 'literal'   # a string literal of ours: our .rdata, outside the window
+    m = re.match(r'^&\s*((?:::)?(?:\w+::)*)(\w+)', a)
+    if m:
+        name = m.group(2)
+        if name in typed:
+            return 'image', 'address'
+        if name in in_window:
+            return 'room', 'address'
+        if re.match(r'g_|k[A-Z]', name) or m.group(1):
+            return 'ours', 'address'
+        return 'unread', 'address'   # the address of a local, a parameter's member: read by hand
+    m = re.match(r'^((?:::)?(?:\w+::)*)(\w+)(?:(?:\.|->)\w+|\[[^\]]*\])*\s*\.\s*data\s*\(\s*\)', a)
+    if m:
+        return ('image' if m.group(2) in typed else 'ours'), 'data'
+    m = re.match(r'^(?:(?:::)?(?:\w+::)*)(g_\w+|k[A-Z]\w*)\b(?!\s*[(<])', a)
+    if m and m.group(1) not in typed:
+        return ('room' if m.group(1) in in_window else 'ours'), 'name'
+    return None
+
+
 def based_scan(sites):
     """The based view's rows: every live crossing of the window (the census's
     widen / narrow / narrow_call / low32 rows with a side, and the spellings
     the census did not see), and every std::uintptr_t spelling read."""
     st = scan.state
-    files, by_rel, aliases = st['files'], st['by_rel'], st['aliases']
+    files, by_rel, aliases, typed = st['files'], st['by_rel'], st['aliases'], st['typed']
     live_files = [f for f in files if standing_of(f.rel) == 'live']
     rows = []
 
@@ -1667,7 +1771,13 @@ def based_scan(sites):
             rhs = rhs.split(',')[0].strip()
             d = slot_detail[m.group(1)]
             side = 'null' if re.match(r'^(?:nullptr|0|NULL)$', rhs) else SIDE_OF_SLOT.get(d, 'unread')
-            add(f, m.start(), 'slot_store', d, side, f'{m.group(1)} = {rhs}'[:120])
+            how = '-'
+            if side == 'image':
+                # a data slot: the value's side where its spelling says (WC1-c), not the slot's type
+                by_value = slot_value_side(rhs, typed, in_window)
+                if by_value:
+                    side, how = by_value[0], 'value:' + by_value[1]
+            add(f, m.start(), 'slot_store', d, side, f'{m.group(1)} = {rhs}'[:120], how)
         # the slot doors (the section comment above): a slot's own SetValue / Value / .v
         for m in drx.finditer(code):
             if m.group(2) and m.group(1) not in slot_array:

@@ -1588,10 +1588,13 @@ site	src/game/core/sound.cpp	105	low32	image_local	live	p	Low32	save_menu::U Add
 site	src/game/core/sound.cpp	188	low32	helper_def	live	p	Low32	std::uint32_t AddrScenaSx2(const void* p) { return Low32(p); }
 site	src/game/core/sound.cpp	226	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
 site	src/game/core/sound.cpp	274	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
+site	src/game/core/sound.cpp	354	narrow_call	image	live	Sound_Banks	Address	std::uint32_t cue = sound::Address(Sound_Banks) + base + (cue_id & 0xFF) * 16;
+site	src/game/core/sound.cpp	375	narrow_call	image	live	Sound_Banks	Address	const std::uint32_t entry = sound::Address(Sound_Banks) + base + sound::kVoices + voice * 8;
 site	src/game/core/sound.cpp	393	narrow_call	image	live	Sound_Channels	AddrScenaSx2	for (std::uint32_t p = AddrScenaSx2(Sound_Channels); p < ::bof3::Img(scena_sx2::at::kChannelsEnd); p += 4) {
 site	src/game/core/sound.cpp	412	narrow_call	image	live	Sound_Banks	AddrScenaSx2	const std::uint32_t cue_at = AddrScenaSx2(Sound_Banks) + bank + (c & 0xFF) * 16;
 site	src/game/core/sound.cpp	416	narrow_call	image	live	Sound_Banks	AddrScenaSx2	const std::uint32_t buffer = UScenaSx2(LongScenaSx2(AtScenaSx2(AddrScenaSx2(Sound_Banks) + scena_sx2::at::kBankVoices + bank + (voice & 0xFF) * 8)));
 site	src/game/core/sound.cpp	564	fmt_place	pointer	live	Music_LoadedTrack	%p	MUSIC_LOG("Music_Play(%u, %d) track %u loaded %d from %p", Frame_Counter, track, frames, (unsigned)Music_Track, Music_LoadedTrack, __builtin_return_address(0));
+site	src/game/core/sound.cpp	571	narrow_call	image	live	&Music_Volume	Address	sound::SetDword(sound::Address(&Music_Volume), 0);
 site	src/game/core/sound.cpp	589	fmt_place	pointer	live	(unsigned)Music_Track	%p	MUSIC_LOG("Music_FadeOutStop(%d) track %u from %p", Frame_Counter, frames, (unsigned)Music_Track, __builtin_return_address(0));
 site	src/game/core/sound.cpp	593	asm	x87	live	fildll %[n]	fchs fdivrs fildll fstps	__asm__ volatile(
 site	src/game/core/sound.cpp	612	naked	-	live	Sound_StopMusic	-	extern " " __attribute__((naked)) void __cdecl Sound_StopMusic(void) {
@@ -1610,7 +1613,9 @@ site	src/game/core/sound.cpp	674	naked	-	live	Sound_MusicPlaying	-	extern " " __
 site	src/game/core/sound.cpp	675	width_if	asm_pair	live	Sound_MusicPlaying	#if defined(__i386__)	#if defined(__i386__)
 site	src/game/core/sound.cpp	676	asm	stack	live	jmp *(	jmp	__asm__ volatile("jmp *(" BOF3_SYM(SoundRest_g) "+16)");
 site	src/game/core/sound.cpp	678	asm	stack	live	jmp *%c0+	jmp	__asm__ volatile("jmp *%c0+" BOF3_SYM(SoundRest_g) "(%%rip)" : : "i"(offsetof(sound_rest::Callees, music_playing)));
+site	src/game/core/sound.cpp	695	narrow_call	image	live	Sound_Channels	Address	for (std::uint32_t p = sound_rest::Address(Sound_Channels); p < ::bof3::Img(sound_rest::kChannelsEnd); p += 4) {
 site	src/game/core/sound.cpp	717	asm	x87	live	flds %[step]	fadds flds fstps	__asm__ volatile(
+site	src/game/core/sound.cpp	724	narrow_call	image	live	&Music_Volume	Address	SetVolumeBits(sound::Dword(sound::Address(&Music_Volume)));
 site	src/game/core/sound.cpp	763	narrow_call	image_local	live	payload	Addr	const display_env::U src = Addr(payload);
 site	src/game/core/sound.cpp	766	narrow_call	heap	live	display_env::g.malloc(bytes)	Addr	const display_env::U data = Addr(display_env::g.malloc(bytes));
 site	src/game/core/sound.cpp	776	narrow_call	unread	live	display_env::g.from_wave(display_env::At(sample))	Addr	PutLong(entry + 4, Addr(display_env::g.from_wave(display_env::At(sample))));
@@ -1688,6 +1693,8 @@ site	src/game/crt_rest.cpp	428	long	l	live	long	-	static_cast<unsigned long long
 site	src/game/crt_rest.cpp	438	long	l	live	long	-	[[noreturn]] void ArenaFull(const char* call, unsigned long long bytes) {
 site	src/game/crt_rest.cpp	442	long	l	live	long	-	static_cast<unsigned long long>(a->InUse()), static_cast<unsigned long long>(a->End()));
 site	src/game/crt_rest.cpp	442	long	l	live	long	-	static_cast<unsigned long long>(a->InUse()), static_cast<unsigned long long>(a->End()));
+site	src/game/crt_rest.cpp	449	low32	heap	live	std::malloc(size)	LowBlock	if (!a) return ::bof3::LowBlock(std::malloc(size), size);
+site	src/game/crt_rest.cpp	457	low32	heap	live	std::calloc(count, size)	LowBlock	if (!a) return ::bof3::LowBlock(std::calloc(count, size), count * size);
 site	src/game/crt_rest.cpp	458	long	l	live	long	-	const unsigned long long bytes = static_cast<unsigned long long>(count) * size;
 site	src/game/crt_rest.cpp	458	long	l	live	long	-	const unsigned long long bytes = static_cast<unsigned long long>(count) * size;
 site	src/game/crt_rest.cpp	470	fmt_place	pointer	live	ptr	%p	if (!a->Free(ptr)) bof3::Fatal("Crt_free(%p): inside the heap arena (BOF3X_ARENA) but not a live block (freed twice?)", ptr);
@@ -5201,8 +5208,13 @@ site	src/game/platform/d3d.cpp	1384	asm	x87	live	flds %1	fadds flds fmuls fstps	
 site	src/game/platform/d3d.cpp	1391	asm	x87	live	fildl %1	fadds fildl fmuls fstps	__asm__ volatile("fildl %1\n\tfadds %2\n\tfmuls %3\n\tfstps %0" : "=m"(r) : "m"(i), "m"(b), "m"(c) : "st");
 site	src/game/platform/d3d.cpp	1497	low32	helper_def	live	p	Low32	U Addr(const void* p) { return Low32(p); }
 site	src/game/platform/d3d.cpp	1580	asm	x87	live	fildl %[tw]	fidivl fildl fimull fistpll fldcw fnstcw movw orb	__asm__ volatile(
+site	src/game/platform/d3d.cpp	1973	narrow_call	image_local	live	to	Addr	d3d_rest::U dest = d3d_rest::Addr(to);
 site	src/game/platform/d3d.cpp	2191	low32	pool	live	ot	Low32	d3d_list::U node = Low32(ot);
+site	src/game/platform/d3d.cpp	2301	narrow_call	image_local	live	dst_rect	Addr	reinterpret_cast<d3d_rest::Com6>(d3d_rest::Method(texture, 0x14))(texture, d3d_rest::Addr(dst_rect), d3d_rest::Addr(source), d3d_rest::Addr(src_rect), 0x1000000
+site	src/game/platform/d3d.cpp	2301	narrow_call	image_local	live	source	Addr	reinterpret_cast<d3d_rest::Com6>(d3d_rest::Method(texture, 0x14))(texture, d3d_rest::Addr(dst_rect), d3d_rest::Addr(source), d3d_rest::Addr(src_rect), 0x1000000
+site	src/game/platform/d3d.cpp	2301	narrow_call	image_local	live	src_rect	Addr	reinterpret_cast<d3d_rest::Com6>(d3d_rest::Method(texture, 0x14))(texture, d3d_rest::Addr(dst_rect), d3d_rest::Addr(source), d3d_rest::Addr(src_rect), 0x1000000
 site	src/game/platform/d3d.cpp	2355	low32	image_local	live	surface	Low32	tex_page::Com(tex_page::Long(Low32(surface)), kQueryInterface, tex_page::At(kTexture2Iid), texture);
+site	src/game/platform/d3d.cpp	3296	narrow_call	image_local	live	surface	Addr	return tex_cells::Com(tex_cells::Addr(surface), tex_cells::kBlt, tex_cells::kNoRect, tex_cells::kNoRect, tex_cells::kNoRect, kBltColorFillWait, static_cast<void
 site	src/game/platform/d3d.cpp	3333	low32	pool	live	prim	Low32	if (layering::g_mode == layering::kFloor && layering::FeetClip(Low32(prim), &clip_x0, &clip_y0, &clip_x1, &clip_y1)) {
 site	src/game/platform/d3d.cpp	3365	low32	pool	live	prim	Low32	const std::uint32_t object = render::interp::IdentOn() ? render::interp::ObjectOf(Low32(prim)) : 0;
 site	src/game/platform/d3d.cpp	3942	narrow_call	image	live	Snd_BufferDesc	Address	const std::uint32_t desc = Address(Snd_BufferDesc);
@@ -5364,13 +5376,30 @@ site	src/game/platform/magic_080.cpp	1045	low32	image_local	live	pool	Low32	rend
 site	src/game/platform/magic_080.cpp	1057	low32	image_local	live	node	Low32	node[1] = Low32(node);
 site	src/game/platform/magic_080.cpp	1074	narrow_call	image	live	Gfx_CurrentEnv	Addr	const U block = Addr(Gfx_CurrentEnv);
 site	src/game/platform/music.cpp	122	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
+site	src/game/platform/music.cpp	158	narrow_call	image	live	Music_Decoder	Address	decoder = sound::Address(Music_Decoder);
+site	src/game/platform/music.cpp	169	narrow_call	image	live	Music_Decoder	Address	std::uint32_t decoder = sound::Address(Music_Decoder);
+site	src/game/platform/music.cpp	209	narrow_call	image	live	Music_Decoder	Address	decoder = sound::Address(Music_Decoder);
+site	src/game/platform/music.cpp	286	narrow_call	image	live	Snd_WaveFormat	Address	const std::uint32_t format = sound::Address(Snd_WaveFormat);
+site	src/game/platform/music.cpp	287	narrow_call	image_local	live	wave	Address	for (unsigned i = 0; i < 16; i += 4) sound::SetDword(format + i, sound::Dword(sound::Address(wave) + 0x14 + i));
+site	src/game/platform/music.cpp	291	narrow_call	image	live	Snd_BufferDesc	Address	const std::uint32_t desc = sound::Address(Snd_BufferDesc);
+site	src/game/platform/music.cpp	311	narrow_call	image_local	live	wave	Address	const std::uint32_t base = sound::Address(wave);
+site	src/game/platform/music.cpp	334	narrow_call	image_local	live	buffer	Address	std::uint32_t first_bytes = sound::Address(buffer);
+site	src/game/platform/music.cpp	390	narrow_call	image_local	live	buffer	Address	if (Playing(buffer, sound::Address(buffer))) sound::Method<sound::ComCall>(buffer, kStop)(buffer);
 site	src/game/platform/music.cpp	406	asm	x87	live	fildl %[level]	fildl fistpll fldcw fmuls fnstcw fsubs movw orb	__asm__ volatile(
+site	src/game/platform/music.cpp	428	narrow_call	image_local	live	buffer	Address	if (Playing(buffer, sound::Address(buffer))) sound::Method<sound::ComCall>(buffer, kStop)(buffer);
 site	src/game/platform/music.cpp	442	fmt_place	pointer	live	(unsigned)Music_Track	%p	MUSIC_LOG("Music_Start(%p, %u, %d) track %u from %p", Frame_Counter, file, size, loops, (unsigned)Music_Track, __builtin_return_address(0));
 site	src/game/platform/music.cpp	442	fmt_place	pointer	live	Frame_Counter	%p	MUSIC_LOG("Music_Start(%p, %u, %d) track %u from %p", Frame_Counter, file, size, loops, (unsigned)Music_Track, __builtin_return_address(0));
 site	src/game/platform/music.cpp	529	uintptr	-	live	std::uintptr_t	-	return BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(i + 1)));
 site	src/game/platform/music.cpp	529	widen	other	live	i + 1	void*	return BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(i + 1)));
 site	src/game/platform/music.cpp	535	uintptr	-	live	std::uintptr_t	-	const auto i = reinterpret_cast<std::uintptr_t>(word);
 site	src/game/platform/music.cpp	543	uintptr	-	live	std::uintptr_t	-	const auto i = reinterpret_cast<std::uintptr_t>(word);
+site	src/game/platform/music.cpp	581	narrow_call	image	live	Snd_WaveFormat	Address	const std::uint32_t format = sound::Address(Snd_WaveFormat);
+site	src/game/platform/music.cpp	589	narrow_call	image	live	Snd_BufferDesc	Address	const std::uint32_t desc = sound::Address(Snd_BufferDesc);
+site	src/game/platform/music.cpp	616	narrow_call	image	live	Music_Decoder	Address	std::uint32_t decoder = sound::Address(Music_Decoder);
+site	src/game/platform/music.cpp	624	narrow_call	image_local	live	dst	Address	const int result = sound::g.mp3_decode(sound::At(decoder), sound::At(filled + sound::Address(dst)));
+site	src/game/platform/music.cpp	625	narrow_call	image	live	Music_Decoder	Address	decoder = sound::Address(Music_Decoder);
+site	src/game/platform/music.cpp	629	narrow_call	image_local	live	dst	Address	std::memset(sound::At(sound::Address(dst) + filled), 0, static_cast<std::uint32_t>(size) - filled);
+site	src/game/platform/music.cpp	634	narrow_call	image	live	Music_Decoder	Address	decoder = sound::Address(Music_Decoder);
 site	src/game/platform/music.cpp	659	asm	x87	live	flds %[volume]	fistpll fldcw flds fmuls fnstcw fsubs movw orb	__asm__ volatile(
 site	src/game/platform/music.cpp	683	naked	-	live	Music_Halt	-	extern " " __attribute__((naked)) int __cdecl Music_Halt(void) {
 site	src/game/platform/music.cpp	684	width_if	asm_pair	live	Music_Halt	#if defined(__i386__)	#if defined(__i386__)
@@ -6150,17 +6179,17 @@ site	src/game/text/fishing_text.cpp	249	fmt_place	pointer	live	(unsigned)(at + s
 site	src/game/text/fishing_text.cpp	249	fmt_place	word	live	(unsigned)*entry	%08X	bof3::Fatal("fishing %s: 0x%08X holds 0x%08X, expected 0x%08X", what, (unsigned)(at + stride * i),
 site	src/game/text/fishing_text.cpp	249	fmt_place	word	live	(unsigned)shipped[i]	%08X	bof3::Fatal("fishing %s: 0x%08X holds 0x%08X, expected 0x%08X", what, (unsigned)(at + stride * i),
 site	src/game/text/fishing_text.cpp	254	narrow_call	image_local	live	buffer	Addr	*entry = Addr(buffer);
-site	src/game/text/labels.cpp	467	low32	image_local	live	t->buffers[i]	Low32	const auto ours = t->buffers ? Low32(t->buffers[i])
-site	src/game/text/labels.cpp	477	fmt_place	pointer	live	(unsigned)slot.named_at	%08X	bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
-site	src/game/text/labels.cpp	477	fmt_place	word	live	(unsigned)::bof3::Img(expect)	%08X	bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
-site	src/game/text/labels.cpp	477	fmt_place	word	live	(unsigned)expect	%08X	bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
-site	src/game/text/labels.cpp	477	fmt_place	word	live	(unsigned)named	%08X	bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
-site	src/game/text/labels.cpp	497	low32	image_local	live	t->buffers[i]	Low32	const auto ours = Low32(t->buffers[i]);
-site	src/game/text/labels.cpp	499	fmt_place	pointer	live	(unsigned)table.at	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
-site	src/game/text/labels.cpp	499	fmt_place	word	live	(unsigned)*entry	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
-site	src/game/text/labels.cpp	499	fmt_place	word	live	(unsigned)::bof3::Img(t->slots[i].va)	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
-site	src/game/text/labels.cpp	499	fmt_place	word	live	(unsigned)t->slots[i].va	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
-site	src/game/text/labels.cpp	513	low32	image_local	live	text	Low32	const auto at = Low32(text);
+site	src/game/text/labels.cpp	470	low32	image_local	live	t->buffers[i]	Low32	const auto ours = t->buffers ? Low32(t->buffers[i])
+site	src/game/text/labels.cpp	480	fmt_place	pointer	live	(unsigned)slot.named_at	%08X	bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
+site	src/game/text/labels.cpp	480	fmt_place	word	live	(unsigned)::bof3::Img(expect)	%08X	bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
+site	src/game/text/labels.cpp	480	fmt_place	word	live	(unsigned)expect	%08X	bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
+site	src/game/text/labels.cpp	480	fmt_place	word	live	(unsigned)named	%08X	bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
+site	src/game/text/labels.cpp	500	low32	image_local	live	t->buffers[i]	Low32	const auto ours = Low32(t->buffers[i]);
+site	src/game/text/labels.cpp	502	fmt_place	pointer	live	(unsigned)table.at	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
+site	src/game/text/labels.cpp	502	fmt_place	word	live	(unsigned)*entry	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
+site	src/game/text/labels.cpp	502	fmt_place	word	live	(unsigned)::bof3::Img(t->slots[i].va)	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
+site	src/game/text/labels.cpp	502	fmt_place	word	live	(unsigned)t->slots[i].va	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
+site	src/game/text/labels.cpp	516	low32	image_local	live	text	Low32	const auto at = Low32(text);
 site	src/game/text/msg_box.cpp	112	low32	helper_def	live	p	Low32	std::uint32_t Addr(const void* p) { return Low32(p); }
 site	src/game/text/msg_box.cpp	123	low32	helper_def	live	p	Low32	std::uint32_t Address(const void* p) { return Low32(p); }
 site	src/game/text/msg_box.cpp	303	narrow_call	image_local	live	text	Addr	Msgbox_Base = Addr(text);
@@ -7400,8 +7429,8 @@ site	src/os/memory.h	58	uintptr	-	live	std::uintptr_t	-	std::uintptr_t base = 0;
 site	src/os/memory.h	59	uintptr	-	live	std::uintptr_t	-	std::uintptr_t alloc_base = 0;
 site	src/os/module.h	28	uintptr	-	live	std::uintptr_t	-	std::uintptr_t lo = 0, hi = 0;
 site	src/os/module.h	34	uintptr	-	live	std::uintptr_t	-	std::uintptr_t base = 0;
-site	src/os/placed.h	55	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
-site	src/os/placed.h	55	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
+site	src/os/placed.h	56	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
+site	src/os/placed.h	56	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
 site	src/os/posix/addr_window.cpp	69	uintptr	-	live	std::uintptr_t	-	const std::uint64_t lo = reinterpret_cast<std::uintptr_t>(p);
 site	src/os/posix/addr_window.cpp	74	uintptr	-	live	std::uintptr_t	-	w.base = reinterpret_cast<std::uintptr_t>(base);
 site	src/os/posix/env.cpp	44	uintptr	-	live	std::uintptr_t	-	bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
@@ -7467,13 +7496,13 @@ site	src/os/win32/placed.cpp	32	asm	stack	live	Bof3_PlacedSwitch:	addq callq mov
 site	src/os/win32/placed.cpp	87	width_if	logic	live	Bof3_PlacedHandler	#if defined(__x86_64__)	#if defined(__x86_64__)
 site	src/os/win32/placed.cpp	120	uintptr	-	live	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(limit), hi = reinterpret_cast<std::uintptr_t>(base);
 site	src/os/win32/placed.cpp	120	uintptr	-	live	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(limit), hi = reinterpret_cast<std::uintptr_t>(base);
-site	src/os/win32/placed.cpp	142	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
-site	src/os/win32/placed.cpp	142	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
-site	src/os/win32/placed.cpp	144	uintptr	-	live	std::uintptr_t	-	for (std::uintptr_t a = lo; a < hi;) {
-site	src/os/win32/placed.cpp	147	uintptr	-	live	std::uintptr_t	-	const auto r_lo = reinterpret_cast<std::uintptr_t>(m.BaseAddress);
-site	src/os/win32/placed.cpp	148	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t r_hi = r_lo + m.RegionSize;
-site	src/os/win32/placed.cpp	154	long	l	live	long	-	static_cast<unsigned long long>(r_lo), static_cast<unsigned long long>(r_hi), m.State, m.Type,
-site	src/os/win32/placed.cpp	154	long	l	live	long	-	static_cast<unsigned long long>(r_lo), static_cast<unsigned long long>(r_hi), m.State, m.Type,
+site	src/os/win32/placed.cpp	147	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
+site	src/os/win32/placed.cpp	147	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
+site	src/os/win32/placed.cpp	149	uintptr	-	live	std::uintptr_t	-	for (std::uintptr_t a = lo; a < hi;) {
+site	src/os/win32/placed.cpp	152	uintptr	-	live	std::uintptr_t	-	const auto r_lo = reinterpret_cast<std::uintptr_t>(m.BaseAddress);
+site	src/os/win32/placed.cpp	153	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t r_hi = r_lo + m.RegionSize;
+site	src/os/win32/placed.cpp	159	long	l	live	long	-	static_cast<unsigned long long>(r_lo), static_cast<unsigned long long>(r_hi), m.State, m.Type,
+site	src/os/win32/placed.cpp	159	long	l	live	long	-	static_cast<unsigned long long>(r_lo), static_cast<unsigned long long>(r_hi), m.State, m.Type,
 site	src/os/win32/thread.cpp	41	uintptr	-	live	std::uintptr_t	-	bool SampleThread(SampledThread* t, void (*read)(void* ctx, std::uintptr_t ip, std::uintptr_t sp), void* ctx) noexcept {
 site	src/os/win32/thread.cpp	41	uintptr	-	live	std::uintptr_t	-	bool SampleThread(SampledThread* t, void (*read)(void* ctx, std::uintptr_t ip, std::uintptr_t sp), void* ctx) noexcept {
 site	src/os/win32/thread.cpp	52	width_if	logic	live	-	#if defined(__x86_64__)	#if defined(__x86_64__)
@@ -10176,7 +10205,7 @@ file	src/game/core/sound.cpp	live	low32	helper_def	4
 file	src/game/core/sound.cpp	live	low32	image_local	1
 file	src/game/core/sound.cpp	live	naked	-	4
 file	src/game/core/sound.cpp	live	narrow_call	heap	1
-file	src/game/core/sound.cpp	live	narrow_call	image	3
+file	src/game/core/sound.cpp	live	narrow_call	image	8
 file	src/game/core/sound.cpp	live	narrow_call	image_local	1
 file	src/game/core/sound.cpp	live	narrow_call	unread	1
 file	src/game/core/sound.cpp	live	width_if	asm_pair	4
@@ -10205,6 +10234,7 @@ file	src/game/crt_rest.cpp	live	fmt_place	pointer	4
 file	src/game/crt_rest.cpp	live	fmt_place	word	2
 file	src/game/crt_rest.cpp	live	long	l	8
 file	src/game/crt_rest.cpp	live	low32	func_ours	2
+file	src/game/crt_rest.cpp	live	low32	heap	2
 file	src/game/crt_rest.cpp	live	low32	image_local	1
 file	src/game/crt_rest.cpp	live	low32	object_ours	1
 file	src/game/crt_rest.cpp	live	low32	unread	1
@@ -11803,7 +11833,7 @@ file	src/game/platform/d3d.cpp	live	low32	helper_def	3
 file	src/game/platform/d3d.cpp	live	low32	image_local	3
 file	src/game/platform/d3d.cpp	live	low32	pool	3
 file	src/game/platform/d3d.cpp	live	narrow_call	image	2
-file	src/game/platform/d3d.cpp	live	narrow_call	image_local	1
+file	src/game/platform/d3d.cpp	live	narrow_call	image_local	6
 file	src/game/platform/d3d.cpp	live	ptr_overlay	image	2
 file	src/game/platform/d3d_draw_fuzz.cpp	fuzz	asm	cw	2
 file	src/game/platform/d3d_draw_fuzz.cpp	fuzz	narrow	func_ours	1
@@ -11876,6 +11906,8 @@ file	src/game/platform/music.cpp	live	handle_array	native	1
 file	src/game/platform/music.cpp	live	handle_array	slot_i686	1
 file	src/game/platform/music.cpp	live	low32	helper_def	1
 file	src/game/platform/music.cpp	live	naked	-	3
+file	src/game/platform/music.cpp	live	narrow_call	image	10
+file	src/game/platform/music.cpp	live	narrow_call	image_local	7
 file	src/game/platform/music.cpp	live	uintptr	-	3
 file	src/game/platform/music.cpp	live	widen	other	1
 file	src/game/platform/music.cpp	live	width_if	asm_pair	3
@@ -12457,8 +12489,8 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9531
-#count sites_live	6046
+#count sites	9560
+#count sites_live	6075
 #count sites_fuzz	3485
 #count fuzz_files	250
 #count narrow	354
@@ -12493,9 +12525,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count narrow_windows	4
 #count narrow_windows_live	2
 #count narrow_windows_live_files	2
-#count narrow_call	3372
-#count narrow_call_live	1530
-#count narrow_call_live_files	331
+#count narrow_call	3399
+#count narrow_call_live	1557
+#count narrow_call_live_files	332
 #count narrow_call_fuzz	1842
 #count narrow_call_fuzz_files	234
 #count narrow_call_crt	2
@@ -12507,12 +12539,12 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count narrow_call_heap	1
 #count narrow_call_heap_live	1
 #count narrow_call_heap_live_files	1
-#count narrow_call_image	1231
-#count narrow_call_image_live	829
-#count narrow_call_image_live_files	194
-#count narrow_call_image_local	1206
-#count narrow_call_image_local_live	537
-#count narrow_call_image_local_live_files	197
+#count narrow_call_image	1246
+#count narrow_call_image_live	844
+#count narrow_call_image_live_files	195
+#count narrow_call_image_local	1218
+#count narrow_call_image_local_live	549
+#count narrow_call_image_local_live_files	198
 #count narrow_call_object_ours	518
 #count narrow_call_object_ours_live	58
 #count narrow_call_object_ours_live_files	13
@@ -12692,14 +12724,17 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_member_windows_object	10
 #count ptr_member_windows_object_live	10
 #count ptr_member_windows_object_live_files	1
-#count low32	668
-#count low32_live	660
+#count low32	670
+#count low32_live	662
 #count low32_live_files	449
 #count low32_fuzz	8
 #count low32_fuzz_files	1
 #count low32_func_ours	49
 #count low32_func_ours_live	41
 #count low32_func_ours_live_files	31
+#count low32_heap	2
+#count low32_heap_live	2
+#count low32_heap_live_files	1
 #count low32_helper_def	383
 #count low32_helper_def_live	383
 #count low32_helper_def_live_files	338
