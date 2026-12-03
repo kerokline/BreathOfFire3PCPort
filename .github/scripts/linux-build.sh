@@ -11,10 +11,16 @@
 #   .github/scripts/linux-build.sh selftest    the checks that need no game data
 #   .github/scripts/linux-build.sh tree        linux_tree.py --check (after configure)
 #   .github/scripts/linux-build.sh census      fnptr_census.py --check (after build)
+#   .github/scripts/linux-build.sh start       the based ELF's start with no game data (after build)
 #   .github/scripts/linux-build.sh versions    the tools' versions (configure prints them too)
 #
 # Run from the repository's root. Reads no game data and writes only under
-# build-linux-x86_64/ and $LINUX_CHECK_DIR (default build-linux-x86_64/ci-check).
+# build-<preset>/ and $LINUX_CHECK_DIR (default build-<preset>/ci-check).
+#
+# The preset is $BOF3X_LINUX_PRESET: linux-x86_64 (the default, the narrow ELF)
+# or linux-x86_64-based (the based ELF, linked PIE: docs/based-image-design.md,
+# docs/wide-image-stage-c.md unit WC2-ci). `check` holds each one's shape;
+# `start` is the based ELF's alone.
 #
 # The preset is the WSL build of waves A and B (cmake/x86_64-linux.cmake,
 # cmake/linux_target.cmake): clang, non-PIE, linked at 0x10000000, SDL3 shared,
@@ -24,7 +30,13 @@
 # undefined name".
 set -euo pipefail
 
-BUILD=build-linux-x86_64
+PRESET=${BOF3X_LINUX_PRESET:-linux-x86_64}
+case "$PRESET" in
+  linux-x86_64) BASED=0 ;;
+  linux-x86_64-based) BASED=1 ;;
+  *) echo "::error::BOF3X_LINUX_PRESET is $PRESET: linux-x86_64 or linux-x86_64-based" >&2; exit 2 ;;
+esac
+BUILD=build-$PRESET
 CHECK_DIR=${LINUX_CHECK_DIR:-$BUILD/ci-check}
 
 # What the build needs beyond the runner image (Ubuntu2404-Readme: clang 18,
@@ -80,7 +92,7 @@ configure() {
   if [ -n "${BOF3X_VERSION_TAG:-}" ]; then
     args+=("-DBOF3X_VERSION_TAG=$BOF3X_VERSION_TAG")
   fi
-  cmake --preset linux-x86_64 "${args[@]}"
+  cmake --preset "$PRESET" "${args[@]}"
 }
 
 build() {
@@ -99,11 +111,18 @@ check() {
   for f in bof3x bof3x-launcher; do
     echo "== $BUILD/$f"
     readelf -h "$BUILD/$f" | grep -E '^\s*(Class|Type|Machine):' | tee "$CHECK_DIR.hdr"
-    # Non-PIE (stage LA2): the image's code reaches ours by rel32.
-    if ! grep -qE 'Type:\s+EXEC' "$CHECK_DIR.hdr"; then
+    readelf -d "$BUILD/$f" | grep -E '\((NEEDED|RUNPATH|RPATH|FLAGS_1)\)' | tee "$CHECK_DIR.dyn"
+    if [ $BASED = 1 ] && [ "$f" = bof3x ]; then
+      # The based ELF is PIE (WC1-x): our code and statics lie where the
+      # loader puts them, above 4 GB, outside the window. `start` reads where.
+      if ! grep -qE 'Type:\s+DYN' "$CHECK_DIR.hdr" || ! grep -qE 'Flags:.*\bPIE\b' "$CHECK_DIR.dyn"; then
+        echo "::error file=cmake/linux_target.cmake::the based $f is not a PIE executable (type DYN, FLAGS_1 PIE; above)"; fail=1
+      fi
+    # Non-PIE (stage LA2): the image's code reaches ours by rel32. The
+    # launcher is the narrow build's in both trees.
+    elif ! grep -qE 'Type:\s+EXEC' "$CHECK_DIR.hdr"; then
       echo "::error file=cmake/linux_target.cmake::$f is not a non-PIE executable (above)"; fail=1
     fi
-    readelf -d "$BUILD/$f" | grep -E '\((NEEDED|RUNPATH|RPATH)\)' | tee "$CHECK_DIR.dyn"
     if ! grep -qF 'Library runpath: [$ORIGIN]' "$CHECK_DIR.dyn"; then
       echo "::error file=cmake/linux_target.cmake::$f has no RUNPATH \$ORIGIN (above)"; fail=1
     fi
@@ -124,12 +143,19 @@ check() {
       echo "::error::$f needs a library that is not found (above)"; fail=1
     fi
   done
-  # Linked high (stage LA2): the first segment at 0x10000000, clear of the
-  # image's 0x400000..0x987000 and the moved base's 0xA00000..0xF87000.
   local first
   first=$(readelf -lW "$BUILD/bof3x" | awk '$1 == "LOAD" { print $3; exit }')
   echo "bof3x: first LOAD segment at $first"
-  if [ "$((first))" -ne $((0x10000000)) ]; then
+  if [ $BASED = 1 ]; then
+    # PIE: its segments are offsets from the base the loader picks; the first
+    # at 0 is the ELF header, where the .preinit_array entry finds the base
+    # (__ehdr_start, exe_host_posix.cpp).
+    if [ "$((first))" -ne 0 ]; then
+      echo "::error file=cmake/linux_target.cmake::the based bof3x's first segment is at $first, not 0"; fail=1
+    fi
+  # Linked high (stage LA2): the first segment at 0x10000000, clear of the
+  # image's 0x400000..0x987000 and the moved base's 0xA00000..0xF87000.
+  elif [ "$((first))" -ne $((0x10000000)) ]; then
     echo "::error file=cmake/linux_target.cmake::bof3x's first segment is at $first, not 0x10000000"; fail=1
   fi
   size "$BUILD/bof3x"
@@ -184,6 +210,42 @@ census() {
   python tools/fnptr_census.py --build "$BUILD" --check --jobs "$(nproc)"
 }
 
+# The based ELF's start with no game data (docs/wide-image-stage-c.md 2.1,
+# step 2): headless, with no image named, it reserves the window and the low
+# fence before any initialiser, reaches Engine_Main on the placed stack, and
+# stops at the first read of game data with the Fatal that names
+# BOF3X_EXEIMAGE. Held: the ELF placed above 4 GB, the window's and the
+# fence's lines, Engine_Main's, that Fatal as the last line, and no CRASH. A
+# refused window (RefuseWindow) or fence is a different Fatal, so it fails.
+start() {
+  [ $BASED = 1 ] || { echo "::error::start is the based ELF's (BOF3X_LINUX_PRESET=linux-x86_64-based)"; exit 2; }
+  mkdir -p "$CHECK_DIR/no-game"
+  local game log rc=0 fail=0
+  game=$(cd "$CHECK_DIR/no-game" && pwd)
+  log="$BUILD/bof3x.log"
+  rm -f "$log"
+  # BOF3X_LAUNCHER=1: without it the ELF hands itself to the launcher.
+  env -u BOF3X_CACHE -u BOF3X_EXEIMAGE -u BOF3X_EXEFILE BOF3X_LAUNCHER=1 \
+    SDL_VIDEO_DRIVER=offscreen SDL_AUDIO_DRIVER=dummy timeout 120 "$BUILD/bof3x" --game "$game" || rc=$?
+  echo "bof3x exited $rc"
+  test -s "$log" || { echo "::error file=src/hook/exe_host_posix.cpp::the based ELF wrote no log"; exit 1; }
+  cat "$log"
+  local at
+  at=$(sed -nE 's/^bof3x started as process [0-9]+ \(the ELF at (0x[0-9A-Fa-f]+)\.\..*/\1/p' "$log" | head -1)
+  if [ -z "$at" ] || [ "$((at))" -lt $((0x100000000)) ]; then
+    echo "::error file=src/hook/exe_host_posix.cpp::the based ELF is not placed above 4 GB (at '${at}')"; fail=1
+  fi
+  local want
+  for want in '^window: 4 GB at 0x' '^fence: the low fence ' '^Engine_Main: '; do
+    grep -qE "$want" "$log" || { echo "::error file=src/hook/exe_host_posix.cpp::no line '$want' in the log"; fail=1; }
+  done
+  if grep -q '^CRASH' "$log"; then echo "::error file=src/hook/crash.cpp::the start crashed (above)"; fail=1; fi
+  if ! tail -1 "$log" | grep -q '^FATAL: data: BOF3X_EXEIMAGE unset'; then
+    echo "::error file=src/hook/exe_host_posix.cpp::the start did not stop at the first read of game data (the last line above)"; fail=1
+  fi
+  exit $fail
+}
+
 case "${1:-}" in
   deps) deps ;;
   versions) versions ;;
@@ -193,5 +255,6 @@ case "${1:-}" in
   selftest) selftest ;;
   tree) tree ;;
   census) census ;;
-  *) echo "usage: $0 deps|versions|configure|build|check|selftest|tree" >&2; exit 2 ;;
+  start) start ;;
+  *) echo "usage: $0 deps|versions|configure|build|check|selftest|tree|census|start" >&2; exit 2 ;;
 esac
