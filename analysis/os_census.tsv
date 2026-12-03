@@ -597,65 +597,66 @@ site	src/hook/exe_host.cpp	505	call	process	module	GetProcAddress
 site	src/hook/exe_host.cpp	505	type	type_only	type	FARPROC
 site	src/hook/exe_host.cpp	506	call	process	module	GetProcAddress
 site	src/hook/exe_host.cpp	506	type	type_only	type	LPCSTR
-site	src/hook/exe_host.cpp	539	call	clock	tick	GetTickCount
-site	src/hook/exe_host.cpp	539	type	type_only	type	DWORD
-site	src/hook/exe_host.cpp	540	type	type_only	type	DWORD
-site	src/hook/exe_host.cpp	540	type	type_only	type	DWORD
-site	src/hook/exe_host.cpp	541	call	clock	tick	GetTickCount
-site	src/hook/exe_host.cpp	541	type	type_only	type	DWORD
-site	src/hook/exe_host.cpp	576	call	clock	tick	GetTickCount
-site	src/hook/exe_host.cpp	576	type	type_only	type	DWORD
-site	src/hook/exe_host.cpp	577	type	type_only	type	DWORD
-site	src/hook/exe_host.cpp	577	type	type_only	type	DWORD
-site	src/hook/exe_host.cpp	578	call	clock	tick	GetTickCount
-site	src/hook/exe_host.cpp	578	type	type_only	type	DWORD
-site	src/hook/exe_host.cpp	588	type	type_only	type	FARPROC
-site	src/hook/exe_host.cpp	593	type	type_only	type	FARPROC
-site	src/hook/exe_host.cpp	597	call	clock	tick	GetTickCount
-site	src/hook/exe_host.cpp	597	type	type_only	type	DWORD
-site	src/hook/exe_host.cpp	598	type	type_only	type	DWORD
-site	src/hook/exe_host.cpp	598	type	type_only	type	DWORD
-site	src/hook/exe_host.cpp	599	call	clock	tick	GetTickCount
-site	src/hook/exe_host.cpp	599	type	type_only	type	DWORD
-site	src/hook/exe_host.cpp	643	type	type_only	type	DWORD
-site	src/hook/exe_host.cpp	644	call	memory	virtual	VirtualProtect
-site	src/hook/exe_host.cpp	644	const	memory	const	PAGE_NOACCESS
-site	src/hook/exe_host.cpp	645	call	process	error	GetLastError
-site	src/hook/exe_host.cpp	647	type	type_only	type	MEMORY_BASIC_INFORMATION
+site	src/hook/exe_host.cpp	542	call	clock	tick	GetTickCount
+site	src/hook/exe_host.cpp	542	type	type_only	type	DWORD
+site	src/hook/exe_host.cpp	543	type	type_only	type	DWORD
+site	src/hook/exe_host.cpp	543	type	type_only	type	DWORD
+site	src/hook/exe_host.cpp	544	call	clock	tick	GetTickCount
+site	src/hook/exe_host.cpp	544	type	type_only	type	DWORD
+site	src/hook/exe_host.cpp	579	call	clock	tick	GetTickCount
+site	src/hook/exe_host.cpp	579	type	type_only	type	DWORD
+site	src/hook/exe_host.cpp	580	type	type_only	type	DWORD
+site	src/hook/exe_host.cpp	580	type	type_only	type	DWORD
+site	src/hook/exe_host.cpp	581	call	clock	tick	GetTickCount
+site	src/hook/exe_host.cpp	581	type	type_only	type	DWORD
+site	src/hook/exe_host.cpp	591	type	type_only	type	FARPROC
+site	src/hook/exe_host.cpp	596	type	type_only	type	FARPROC
+site	src/hook/exe_host.cpp	600	call	clock	tick	GetTickCount
+site	src/hook/exe_host.cpp	600	type	type_only	type	DWORD
+site	src/hook/exe_host.cpp	601	type	type_only	type	DWORD
+site	src/hook/exe_host.cpp	601	type	type_only	type	DWORD
+site	src/hook/exe_host.cpp	602	call	clock	tick	GetTickCount
+site	src/hook/exe_host.cpp	602	type	type_only	type	DWORD
+site	src/hook/exe_host.cpp	646	type	type_only	type	DWORD
+site	src/hook/exe_host.cpp	647	call	memory	virtual	VirtualProtect
+site	src/hook/exe_host.cpp	647	const	memory	const	PAGE_NOACCESS
 site	src/hook/exe_host.cpp	648	call	process	error	GetLastError
-site	src/hook/exe_host.cpp	648	call	memory	virtual	VirtualQuery
-site	src/hook/exe_host.cpp	649	const	memory	const	PAGE_NOACCESS
-site	src/hook/exe_host.cpp	663	const	fault	const	EXCEPTION_POINTERS
-site	src/hook/exe_host.cpp	663	type	type_only	type	LONG
-site	src/hook/exe_host.cpp	703	const	file	const	MAX_PATH
-site	src/hook/exe_host.cpp	704	call	process	module	GetModuleFileNameW
-site	src/hook/exe_host.cpp	704	const	file	const	MAX_PATH
-site	src/hook/exe_host.cpp	704	type	type_only	type	DWORD
-site	src/hook/exe_host.cpp	705	const	file	const	MAX_PATH
-site	src/hook/exe_host.cpp	709	call	file	name	GetFileAttributesW
-site	src/hook/exe_host.cpp	709	const	file	const	INVALID_FILE_ATTRIBUTES
-site	src/hook/exe_host.cpp	710	call	process	environment	SetEnvironmentVariableW
-site	src/hook/exe_host.cpp	712	type	type_only	type	STARTUPINFOW
-site	src/hook/exe_host.cpp	714	const	process	const	PROCESS_INFORMATION
-site	src/hook/exe_host.cpp	715	call	process	process	CreateProcessW
-site	src/hook/exe_host.cpp	716	call	process	error	GetLastError
-site	src/hook/exe_host.cpp	717	call	file	handle	CloseHandle
-site	src/hook/exe_host.cpp	718	call	file	handle	CloseHandle
-site	src/hook/exe_host.cpp	722	call	process	process	GetCurrentProcess
-site	src/hook/exe_host.cpp	722	call	process	process	TerminateProcess
-site	src/hook/exe_host.cpp	769	call	process	error	GetLastError
-site	src/hook/exe_host.cpp	787	type	type_only	type	HMODULE
-site	src/hook/exe_host.cpp	788	call	process	module	GetModuleHandleExW
-site	src/hook/exe_host.cpp	789	type	type_only	type	LPCWSTR
-site	src/hook/exe_host.cpp	790	call	thread	id	GetCurrentThreadId
-site	src/hook/exe_host.cpp	793	call	process	codepage	GetACP
-site	src/hook/exe_host.cpp	793	call	process	codepage	GetACP
-site	src/hook/exe_host.cpp	793	const	process	const	CP_UTF8
-site	src/hook/exe_host.cpp	809	call	process	process	GetCurrentProcessId
-site	src/hook/exe_host.cpp	810	call	thread	event	CreateEventW
-site	src/hook/exe_host.cpp	821	call	process	process	GetCurrentProcess
-site	src/hook/exe_host.cpp	821	call	process	process	TerminateProcess
-site	src/hook/exe_host.cpp	831	call	fault	filter	SetUnhandledExceptionFilter
+site	src/hook/exe_host.cpp	650	type	type_only	type	MEMORY_BASIC_INFORMATION
+site	src/hook/exe_host.cpp	651	call	process	error	GetLastError
+site	src/hook/exe_host.cpp	651	call	memory	virtual	VirtualQuery
+site	src/hook/exe_host.cpp	652	const	memory	const	PAGE_NOACCESS
+site	src/hook/exe_host.cpp	666	const	fault	const	EXCEPTION_POINTERS
+site	src/hook/exe_host.cpp	666	type	type_only	type	LONG
+site	src/hook/exe_host.cpp	706	const	file	const	MAX_PATH
+site	src/hook/exe_host.cpp	707	call	process	module	GetModuleFileNameW
+site	src/hook/exe_host.cpp	707	const	file	const	MAX_PATH
+site	src/hook/exe_host.cpp	707	type	type_only	type	DWORD
+site	src/hook/exe_host.cpp	708	const	file	const	MAX_PATH
+site	src/hook/exe_host.cpp	712	call	file	name	GetFileAttributesW
+site	src/hook/exe_host.cpp	712	const	file	const	INVALID_FILE_ATTRIBUTES
+site	src/hook/exe_host.cpp	713	call	process	environment	SetEnvironmentVariableW
+site	src/hook/exe_host.cpp	715	type	type_only	type	STARTUPINFOW
+site	src/hook/exe_host.cpp	717	const	process	const	PROCESS_INFORMATION
+site	src/hook/exe_host.cpp	718	call	process	process	CreateProcessW
+site	src/hook/exe_host.cpp	719	call	process	error	GetLastError
+site	src/hook/exe_host.cpp	720	call	file	handle	CloseHandle
+site	src/hook/exe_host.cpp	721	call	file	handle	CloseHandle
+site	src/hook/exe_host.cpp	725	call	process	process	GetCurrentProcess
+site	src/hook/exe_host.cpp	725	call	process	process	TerminateProcess
+site	src/hook/exe_host.cpp	754	call	process	module	GetModuleHandleW
+site	src/hook/exe_host.cpp	776	call	process	error	GetLastError
+site	src/hook/exe_host.cpp	794	type	type_only	type	HMODULE
+site	src/hook/exe_host.cpp	795	call	process	module	GetModuleHandleExW
+site	src/hook/exe_host.cpp	796	type	type_only	type	LPCWSTR
+site	src/hook/exe_host.cpp	797	call	thread	id	GetCurrentThreadId
+site	src/hook/exe_host.cpp	800	call	process	codepage	GetACP
+site	src/hook/exe_host.cpp	800	call	process	codepage	GetACP
+site	src/hook/exe_host.cpp	800	const	process	const	CP_UTF8
+site	src/hook/exe_host.cpp	816	call	process	process	GetCurrentProcessId
+site	src/hook/exe_host.cpp	817	call	thread	event	CreateEventW
+site	src/hook/exe_host.cpp	828	call	process	process	GetCurrentProcess
+site	src/hook/exe_host.cpp	828	call	process	process	TerminateProcess
+site	src/hook/exe_host.cpp	838	call	fault	filter	SetUnhandledExceptionFilter
 site	src/hook/exe_icon.cpp	15	include	umbrella	api	windows.h
 site	src/hook/exe_icon.cpp	17	include	process	header	objidl.h
 site	src/hook/exe_icon.cpp	18	include	process	header	wincodec.h
@@ -1486,18 +1487,18 @@ site	src/os/win32/placed.cpp	104	type	type_only	type	NT_TIB
 site	src/os/win32/placed.cpp	109	call	thread	id	NtCurrentTeb
 site	src/os/win32/placed.cpp	109	type	type_only	type	NT_TIB
 site	src/os/win32/placed.cpp	109	type	type_only	type	NT_TIB
-site	src/os/win32/placed.cpp	122	call	process	error	SetLastError
-site	src/os/win32/placed.cpp	122	const	process	const	ERROR_INVALID_PARAMETER
-site	src/os/win32/placed.cpp	137	call	process	error	SetLastError
-site	src/os/win32/placed.cpp	137	const	process	const	ERROR_NOT_SUPPORTED
-site	src/os/win32/placed.cpp	145	type	type_only	type	MEMORY_BASIC_INFORMATION
-site	src/os/win32/placed.cpp	146	call	memory	virtual	VirtualQuery
-site	src/os/win32/placed.cpp	149	const	memory	const	MEM_FREE
-site	src/os/win32/placed.cpp	150	const	file	const	MAX_PATH
-site	src/os/win32/placed.cpp	151	call	process	module	GetModuleFileNameA
-site	src/os/win32/placed.cpp	151	const	memory	const	MEM_IMAGE
-site	src/os/win32/placed.cpp	151	type	type_only	type	HMODULE
-site	src/os/win32/placed.cpp	152	const	file	const	MAX_PATH
+site	src/os/win32/placed.cpp	125	call	process	error	SetLastError
+site	src/os/win32/placed.cpp	125	const	process	const	ERROR_INVALID_PARAMETER
+site	src/os/win32/placed.cpp	142	call	process	error	SetLastError
+site	src/os/win32/placed.cpp	142	const	process	const	ERROR_NOT_SUPPORTED
+site	src/os/win32/placed.cpp	150	type	type_only	type	MEMORY_BASIC_INFORMATION
+site	src/os/win32/placed.cpp	151	call	memory	virtual	VirtualQuery
+site	src/os/win32/placed.cpp	154	const	memory	const	MEM_FREE
+site	src/os/win32/placed.cpp	155	const	file	const	MAX_PATH
+site	src/os/win32/placed.cpp	156	call	process	module	GetModuleFileNameA
+site	src/os/win32/placed.cpp	156	const	memory	const	MEM_IMAGE
+site	src/os/win32/placed.cpp	156	type	type_only	type	HMODULE
+site	src/os/win32/placed.cpp	157	const	file	const	MAX_PATH
 site	src/os/win32/process.cpp	6	include	umbrella	api	windows.h
 site	src/os/win32/process.cpp	13	call	process	environment	SetEnvironmentVariableA
 site	src/os/win32/process.cpp	14	call	process	environment	SetEnvironmentVariableW
@@ -2023,7 +2024,7 @@ file	src/game/shop/rest_2h_fuzz.cpp	game/shop	harness-only	type_only	type_only	6
 file	src/hook/calltrace.cpp	hook	harness-only	api	fault,file,memory,process,thread,type_only	101
 file	src/hook/crash_win32.cpp	hook	live	api	clock,crt,fault,file,memory,process,thread,type_only,window	118
 file	src/hook/dllmain.cpp	hook	live	api	process,thread,type_only	16
-file	src/hook/exe_host.cpp	hook	live	api	clock,fault,file,memory,process,thread,type_only	117
+file	src/hook/exe_host.cpp	hook	live	api	clock,fault,file,memory,process,thread,type_only	118
 file	src/hook/exe_icon.cpp	hook	live	api	file,input,memory,process,type_only,window	155
 file	src/hook/exe_window_win32.cpp	hook	live	api	process,type_only	6
 file	src/hook/gapwatch.cpp	hook	harness-only	api	clock,fault,file,memory,process,thread,type_only	155
@@ -2059,7 +2060,7 @@ file	src/os/win32/window_key.cpp	os	live	api	type_only,window	8
 file	src/render/render_d3d11.cpp	render	live		graphics,process,type_only,window	231
 file	src/render/satpixie.cpp	render	live		graphics,process,type_only	50
 file	src/render/satpixie.h	render	live		graphics	7
-#count	sites	2010
+#count	sites	2011
 #count	files_with_a_site	48
 #count	class:clock	13
 #count	class:crt	30
@@ -2072,17 +2073,17 @@ file	src/render/satpixie.h	render	live		graphics	7
 #count	class:input	19
 #count	class:launcher	121
 #count	class:memory	109
-#count	class:process	255
+#count	class:process	256
 #count	class:sound	1
 #count	class:thread	74
 #count	class:type_only	391
 #count	class:umbrella	38
 #count	class:window	174
-#count	kind:call	562
+#count	kind:call	563
 #count	kind:const	732
 #count	kind:include	57
 #count	kind:type	659
-#count	live_sites	1562
+#count	live_sites	1563
 #count	call_or_keyword_class:clock	16
 #count	call_or_keyword_class:crt	11
 #count	call_or_keyword_class:dialog	1
@@ -2091,7 +2092,7 @@ file	src/render/satpixie.h	render	live		graphics	7
 #count	call_or_keyword_class:file	76
 #count	call_or_keyword_class:graphics	3
 #count	call_or_keyword_class:memory	48
-#count	call_or_keyword_class:process	201
+#count	call_or_keyword_class:process	202
 #count	call_or_keyword_class:thread	98
 #count	call_or_keyword_class:window	91
 #count	files_in:game(root)	1
