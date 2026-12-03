@@ -164,7 +164,7 @@ PC offsets within the record (the PlayStation's are 4 lower from `+0x09` on).
     fish at its kind's top size M grow by up to M / 10 + 1, and the record and
     the catch panel's count hold a byte. Read from the owner's exe with the
     layout `Fish_Kinds` `0x66A690 + 36 * kind + 0x1F`: one kind has an M that
-    lets the size pass 255. The catch panel's count-up (`LeaderPanel_S4Count`)
+    lets the size pass 255. The catch panel's count-up (`FishingPanel_S4Count`)
     then never ends, which is D208's fishing case, listed there as latent.
     Out of reach in practice: the size must spawn at exactly M (one value in
     256), and the growth stops at the first even roll, so 16 odd rolls in a row

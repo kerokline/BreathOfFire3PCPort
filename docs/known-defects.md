@@ -5121,7 +5121,7 @@ doc's table is the fuller):
   `EffectKind22_Run` `0x46F450`, `EffectKind23_Run` `0x46F790`,
   `EffectKind24_Run` `0x46F820`, `EffectKind25_Run` `0x46F900`,
   `EffectKind26_Run` `0x46FE60`, `EffectKind27_Run` `0x46FEE0`.
-- E1E ([`effect_1e.md`](effect_1e.md) §10, 1): `LeaderPanel_S2` `0x528F50`.
+- E1E ([`effect_1e.md`](effect_1e.md) §10, 1): `FishingPanel_S2` `0x528F50`.
 - E1F ([`effect_1f.md`](effect_1f.md) §6, 2): `ChoiceMenu_Run` `0x52A6C0`,
   `ExtraSlots_Step` `0x52A6D0`.
 - E1G ([`effect_1g.md`](effect_1g.md) §6, 1): `ItemTrade_Leave` `0x5940F0`.
@@ -5812,9 +5812,9 @@ E1E's §10, E3A's §6). Kind 0x45's segment hang is D233's.
   above) is `movsx`'d in kind 0x1E's model draw and the loop runs
   `0xFF80..0xFFFF` times, reading far past the model. No reach is
   established; ours aborts.
-- E1E L2: `LeaderPanel_S4Count` `0x529AE0` compares the byte `+9` with the
+- E1E L2: `FishingPanel_S4Count` `0x529AE0` compares the byte `+9` with the
   picked record's word `+0x9C`: at 0x100 or more the step never ends;
-  `LeaderPanel_S4Best` `0x5298F0` compares the word with a byte best and stores
+  `FishingPanel_S4Best` `0x5298F0` compares the word with a byte best and stores
   its low byte. **Reach established 2026-11-10** (the save-block map): by
   `Fish_Spawn`'s growth a kind whose top size is 232 or more can pass 255, and
   the PC's fish table has one such kind; it needs a spawn at exactly the top
@@ -7822,7 +7822,7 @@ signal on `cutsceneAndNue` ([`d56-encounter-bounds.md`](d56-encounter-bounds.md)
 so nine areas' dialogue (32 mentions under en-US) names the US layout's
 buttons, while the code is Japan's: area 75 says cross where the code tests
 circle `0x20`; the fishing help lines (areas 30, 89, 129) say cross where
-stage 1's cast and `LeaderPanel_S2Steer` test circle; the crane (135) the
+stage 1's cast and `FishingPanel_S2Steer` test circle; the crane (135) the
 same. Wrong whatever the save's mapping where the code is hard-coded. Read,
 not played. **The owner's call:** that doc's section 10 (translate the
 text's icons, or pair them with a US layout preset).
@@ -8818,8 +8818,8 @@ disc draws it.
 **Found:** the owner, 2026-10-17, listening to `caughFish.txt` on a PSX-only
 install: the music "pausing during the menu", playing on in Manillo's shop.
 
-**Established:** `LeaderPanel_S9Begin` `0x52A440` fades the music to volume 0
-(`Music_FadeOut(0x10)`) and `LeaderPanel_S9Menu` `0x52A4A0` back to 127 on
+**Established:** `FishingPanel_S9Begin` `0x52A440` fades the music to volume 0
+(`Music_FadeOut(0x10)`) and `FishingPanel_S9Menu` `0x52A4A0` back to 127 on
 cancel; the PlayStation's twins duck it by 20 sequence-volume units over 16
 VSyncs (`SsSepSetDecrescendo` / `SsSepSetCrescendo`). Measured with the WAV
 dump: silent over frames 866..966 on the PC install's MP3s and on PSX-US

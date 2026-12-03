@@ -69,7 +69,7 @@ the question, 16 spaces, `Yes No`; Manillo's 10 spaces; system message `0xF`
    254 over its line at 28), which DIV-0027 moved only inside `Menu_YesNo`. (The
    help window's x itself was not read; the captures put the line where
    `Menu_YesNo`'s is.)
-4. **Manillo's "Want to buy anything?"** - `LeaderPanel_S4Again` `0x529FA0`
+4. **Manillo's "Want to buy anything?"** - `FishingPanel_S4Again` `0x529FA0`
    (ours, E1E's, `effect_1e.cpp`; stage 4 of the leader's state 9, which the
    panel's messages `0x43` / `0x44` now identify as Manillo's shop entry):
    `FieldPanel_DrawMessage(8, 0x94, 0x44)` puts the text at (0x12, 0x9C),
@@ -109,7 +109,7 @@ own advances (DIV-0006), not assumed at 8 units:
   `Menu_YesNo`'s (`YesNoLayout_SystemLine`); the two hand sites take
   `YesNoLayout_ShopHandX(window x + 7, answer)`. Three bytes, one switch
   `ShopYesNoLayout`.
-- "Want to buy": `LeaderPanel_S4Again` counts message `0x44`'s newlines
+- "Want to buy": `FishingPanel_S4Again` counts message `0x44`'s newlines
   (stepping `0x05` / `0x07` arguments and two-byte codes): the first answer's
   row is newlines - 1; the hand moves by 12 per row past the original's
   row 1, so a one-row question draws exactly the original. Switch
@@ -132,14 +132,14 @@ there, x and y in game units (320 x 240):
 
 | Where | Function (ours) | Hand at | Changed? |
 |---|---|---|---|
-| "Want to buy anything?  Yes / No" (panel 3, 4) | `LeaderPanel_S4Again` `0x529FA0` (`effect_1e.cpp`) | (0x20, 0xAA + 12 * answer) | **yes**, a row lower under English (section 3) |
+| "Want to buy anything?  Yes / No" (panel 3, 4) | `FishingPanel_S4Again` `0x529FA0` (`effect_1e.cpp`) | (0x20, 0xAA + 12 * answer) | **yes**, a row lower under English (section 3) |
 | the trade list (panels 5..7) | `ItemTrade_Run` `0x5939F0` (`field_e2.cpp`) | (0x1A, 0x51 + 13 * pick), hidden while the pick has bit 6 or 7 | no (not marked) |
 | "How many do you want?" | `ItemTrade_PickCount` `0x593C60` (`field_e2.cpp`) | (0x1A, 0x6B) | no |
 | "Is <item> OK?  Yes No" per item | `ItemTrade_Confirm` `0x593E60` (`field_e2.cpp`) | (0xDC + 36 * answer, 0x16); "Yes No" drawn at (0xDE, 0x14), so English `Yes` 222, `No` 254: on `No` the hand (sprite 234..257) covers `Yes` | **no - likely the same fault, not marked** |
 | "Will that be all?  Yes No" (panels 8, 9) | `ItemTrade_LeaveAsk` `0x594100`, `ItemTrade_LeaveWait` `0x594240` (`effect_1g.cpp`) | (0xE0 + 36 * answer, 0x16) | **yes** (section 3) |
 
-Nearby in the same machine, not seen on Manillo's screen: `LeaderPanel_S1Choose`
-(0x70, 0x82 - 16 * answer), `LeaderPanel_S9Menu` (0x58 + 48 * choice,
+Nearby in the same machine, not seen on Manillo's screen: `FishingPanel_S1Choose`
+(0x70, 0x82 - 16 * answer), `FishingPanel_S9Menu` (0x58 + 48 * choice,
 0x2E), `ExtraSlots_*` (0x1C, 0x58 + 16 * slot) and (0xA8, 0x5A + 13 * row).
 
 ## 5. The masters screen's headers (`campingFishing.txt` frame 2400)

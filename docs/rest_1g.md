@@ -14,14 +14,14 @@ controls refused (section 6).
 Six `.data` tables named. Fuzz only here; two recorded routes reach the fish
 (section 9).
 
-**Source layout (2026-11-09):** the 45 functions this group took live in the file of their translation unit now: `src/game/field/leader_panel.cpp` ([`source-layout.md`](source-layout.md)). `src/game/rest_1g.cpp` itself is retired. A `src/game/rest_1g.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/rest_1g.cpp:LINE` answers it.
+**Source layout (2026-11-09):** the 45 functions this group took live in the file of their translation unit now: `src/game/field/fishing_panel.cpp` ([`source-layout.md`](source-layout.md)). `src/game/rest_1g.cpp` itself is retired. A `src/game/rest_1g.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/rest_1g.cpp:LINE` answers it.
 
 **What the band is.** Not the party sets' field actions: everything here is
 the fishing spot's code ([`fishing-text.md`](fishing-text.md) places the
 machine; the names below say what the code does, not what the player sees -
 no gameplay fact is stated from memory). Two machines:
 
-- **The leader's state 9** (`LeaderPanel_*`, E1E's in round thirteen,
+- **The leader's state 9** (`FishingPanel_*`, E1E's in round thirteen,
   [`effect_1e.md`](effect_1e.md)): its stage 1 dispatcher and steps 0..4 and
   7, stage 9's step 4, stages 10 and 11 with their steps, the two pages of
   the menu E1F's `ChoiceMenu_Run` jumps to, and the eight helpers E1E called
@@ -34,31 +34,31 @@ no gameplay fact is stated from memory). Two machines:
 
 | Function | Entry | Bytes | Reached by | What |
 |---|---|--:|---|---|
-| `LeaderPanel_S1` | `0x5289A0` | 0x12 | `LeaderPanel_Stages[1]` | jmp through `LeaderPanel_Stage1Steps` by `+3` (11) |
-| `LeaderPanel_S1Begin` | `0x5289C0` | 0xA2 | Stage1Steps[0] | the record pointers, sprite index 0xFF, `+0xC..+0x23` and `+9` cleared, record 3's mode 0 / 6 by the two item bytes, the animation by `Field_State +0x89`, `+3` up |
-| `LeaderPanel_S1Wait` | `0x528A70` | 0x12 | [1] | record 3 at 6: `+3` up |
-| `LeaderPanel_S1Buttons` | `0x528A90` | 0x14D | [2] | a byte-indexed switch on `Input_Pressed & 0x74` exactly: 0x04 stage 10, 0x10 stage 9, 0x40 `+3` up, 0x20 stage 2 (or a first-time warning through `Inventory_Holds38To4DAt99`, or stage 9 when an item byte is 0) |
-| `LeaderPanel_S1Idle` | `0x528BE0` | 0x35 | [3] and [7] | records 3 idle and 1 at 1: `+9` = 4, sound 0x102, `+3` up; tail `FieldPanel_DrawShade` |
-| `LeaderPanel_S1Box3In` | `0x528C20` | 0xA8 | [4] | box 3 slid by `+9` (x from the pointer's upper half, as E1E's `PtrHi`), the shade, the prompt box and message |
+| `FishingPanel_S1` | `0x5289A0` | 0x12 | `FishingPanel_Stages[1]` | jmp through `FishingPanel_Stage1Steps` by `+3` (11) |
+| `FishingPanel_S1Begin` | `0x5289C0` | 0xA2 | Stage1Steps[0] | the record pointers, sprite index 0xFF, `+0xC..+0x23` and `+9` cleared, record 3's mode 0 / 6 by the two item bytes, the animation by `Field_State +0x89`, `+3` up |
+| `FishingPanel_S1Wait` | `0x528A70` | 0x12 | [1] | record 3 at 6: `+3` up |
+| `FishingPanel_S1Buttons` | `0x528A90` | 0x14D | [2] | a byte-indexed switch on `Input_Pressed & 0x74` exactly: 0x04 stage 10, 0x10 stage 9, 0x40 `+3` up, 0x20 stage 2 (or a first-time warning through `Inventory_Holds38To4DAt99`, or stage 9 when an item byte is 0) |
+| `FishingPanel_S1Idle` | `0x528BE0` | 0x35 | [3] and [7] | records 3 idle and 1 at 1: `+9` = 4, sound 0x102, `+3` up; tail `FieldPanel_DrawShade` |
+| `FishingPanel_S1Box3In` | `0x528C20` | 0xA8 | [4] | box 3 slid by `+9` (x from the pointer's upper half, as E1E's `PtrHi`), the shade, the prompt box and message |
 | `ChoiceMenu_DataPage` | `0x52ADA0` | 0xE0 | `ChoiceMenu_Choices[1]` | the title; record 6 at 8: 0x2000 / 0x8000 turn the page word `+0x3C` from `+0x3E` +/- 1 over 23 pages; cancel back |
 | `ChoiceMenu_RulePage` | `0x52AE80` | 0xAC | [2] | the title; record 6 at 0xE, `+8` clear: cancel back, 0x4000 / 0x1000 turn over 6 pages |
-| `LeaderPanel_S9Back` | `0x52AF30` | 0x29 | Stage9Steps[4] | record 6 idle: record 1 up, stage 1 step 0 |
-| `LeaderPanel_S10` | `0x52AF60` | 0x12 | Stages[10] | jmp through `LeaderPanel_Stage10Steps` (2) |
-| `LeaderPanel_S10Look` | `0x52AF80` | 0x12A | Stage10Steps[0] | `Field_Kind2Z` moved 0x8000 a frame (divisor 0x20) until held 0x40 or at 0x150000 with record 3 idle (divisor 0x40, z 0x3C0000, `+3` = 1); five F2 lines on frames with bit 2 |
-| `LeaderPanel_S10End` | `0x52B0B0` | 0x29 | [1] | `Field_Kind2Hold` clear: record 1 up, stage 1 |
-| `LeaderPanel_S11` | `0x52B0E0` | 0x12 | Stages[11] | jmp through `LeaderPanel_Stage11Steps` (4) |
-| `LeaderPanel_S11FadeOut` | `0x52B100` | 0x1C | Stage11Steps[0] | record 3 idle: `Transition_Start(0)` |
-| `LeaderPanel_S11Switch` | `0x52B120` | 0x36 | [1] | wait word clear: `0x93985C..F`, `Draw_PassFlags` cleared, `Game_Step` = 3 |
-| `LeaderPanel_S11FadeIn` | `0x52B160` | 0x1A | [2] | `Transition_Start(1)`, `Draw_PassFlags` 0x1F |
-| `LeaderPanel_S11End` | `0x52B180` | 0x2A | [3] | wait word clear: record 1 up, stage 1 |
-| `LeaderPanel_PoseSound` | `0x52B1B0` | 0x48 | E8 (S3Run, S4Run) | sound 0x203 / 0x202 / 0x205 for pose 0 / 1 / 2 when it differs from the pose before |
-| `LeaderPanel_UseItemEnd` | `0x52B200` | 0x42 | Stage7Steps[0], UseItem's tail | animation 9, sound 0x204, record 3 = 7, record 4 up and its `+6` = 3, `+3` up, tail `Sprite_ScriptTick` |
-| `LeaderPanel_SetRecords` | `0x52B250` | 0x43 | E8 (S1Begin) | `0x939A24` / `0x939A20` from the item bytes `0x90412E` / `0x904130` (20- and 10-byte records at `0x66A528` / `0x66A4E8`) |
-| `LeaderPanel_Effect3Mode` | `0x52B2A0` | 0x34 | E8 (6 sites) | record 3's `+6` = mode; at state 0, 4 or 6 also `+7` = 1 and state up |
-| `LeaderPanel_HoldTest` | `0x52B2E0` | 0x4A | E8 (S3Run) | `0x903850` and `+0xA` by bit 0x4000 pressed / held |
-| `LeaderPanel_LeaveOnPress` | `0x52B330` | 0x35 | E8 (Leave) | (pressed & buttons) & 0xFFFF: `Transition_Start(2)`, stage 8, al 1 |
-| `LeaderPanel_EffectsStep` | `0x52B370` | 0xE2 | E8 (S3Run) | `LeaderPanel_PressLatch`, then four button sequences (`0x66A4C8`) stepped; a completed one sets record 0's `+7` / `+0xA` from the 20-byte record |
-| `LeaderPanel_PressLatch` | `0x52B460` | 0x1E | E8 (EffectsStep) | `0x6BC708` = `0x6BC717`; `0x6BC717` = pressed & 0xE020 != 0 |
+| `FishingPanel_S9Back` | `0x52AF30` | 0x29 | Stage9Steps[4] | record 6 idle: record 1 up, stage 1 step 0 |
+| `FishingPanel_S10` | `0x52AF60` | 0x12 | Stages[10] | jmp through `FishingPanel_Stage10Steps` (2) |
+| `FishingPanel_S10Look` | `0x52AF80` | 0x12A | Stage10Steps[0] | `Field_Kind2Z` moved 0x8000 a frame (divisor 0x20) until held 0x40 or at 0x150000 with record 3 idle (divisor 0x40, z 0x3C0000, `+3` = 1); five F2 lines on frames with bit 2 |
+| `FishingPanel_S10End` | `0x52B0B0` | 0x29 | [1] | `Field_Kind2Hold` clear: record 1 up, stage 1 |
+| `FishingPanel_S11` | `0x52B0E0` | 0x12 | Stages[11] | jmp through `FishingPanel_Stage11Steps` (4) |
+| `FishingPanel_S11FadeOut` | `0x52B100` | 0x1C | Stage11Steps[0] | record 3 idle: `Transition_Start(0)` |
+| `FishingPanel_S11Switch` | `0x52B120` | 0x36 | [1] | wait word clear: `0x93985C..F`, `Draw_PassFlags` cleared, `Game_Step` = 3 |
+| `FishingPanel_S11FadeIn` | `0x52B160` | 0x1A | [2] | `Transition_Start(1)`, `Draw_PassFlags` 0x1F |
+| `FishingPanel_S11End` | `0x52B180` | 0x2A | [3] | wait word clear: record 1 up, stage 1 |
+| `FishingPanel_PoseSound` | `0x52B1B0` | 0x48 | E8 (S3Run, S4Run) | sound 0x203 / 0x202 / 0x205 for pose 0 / 1 / 2 when it differs from the pose before |
+| `FishingPanel_UseItemEnd` | `0x52B200` | 0x42 | Stage7Steps[0], UseItem's tail | animation 9, sound 0x204, record 3 = 7, record 4 up and its `+6` = 3, `+3` up, tail `Sprite_ScriptTick` |
+| `FishingPanel_SetRecords` | `0x52B250` | 0x43 | E8 (S1Begin) | `0x939A24` / `0x939A20` from the item bytes `0x90412E` / `0x904130` (20- and 10-byte records at `0x66A528` / `0x66A4E8`) |
+| `FishingPanel_Effect3Mode` | `0x52B2A0` | 0x34 | E8 (6 sites) | record 3's `+6` = mode; at state 0, 4 or 6 also `+7` = 1 and state up |
+| `FishingPanel_HoldTest` | `0x52B2E0` | 0x4A | E8 (S3Run) | `0x903850` and `+0xA` by bit 0x4000 pressed / held |
+| `FishingPanel_LeaveOnPress` | `0x52B330` | 0x35 | E8 (Leave) | (pressed & buttons) & 0xFFFF: `Transition_Start(2)`, stage 8, al 1 |
+| `FishingPanel_EffectsStep` | `0x52B370` | 0xE2 | E8 (S3Run) | `FishingPanel_PressLatch`, then four button sequences (`0x66A4C8`) stepped; a completed one sets record 0's `+7` / `+0xA` from the 20-byte record |
+| `FishingPanel_PressLatch` | `0x52B460` | 0x1E | E8 (EffectsStep) | `0x6BC708` = `0x6BC717`; `0x6BC717` = pressed & 0xE020 != 0 |
 | `Fish_Spawn` | `0x52B480` | 0x23D | E8 (`0x496440`, R3G) | the records from the spot's counts; size, strength, growth by `Rand` (PSX twin `0x801DE218`) |
 | `Fish_RunAll` | `0x52B6C0` | 0x84 | E8 (`GameMode8_Frame`) | each record in use through `Fish_States` by `+1`; `+0x5D..+0x5F` by the depth |
 | `Fish_Begin` | `0x52B750` | 0x192 | `Fish_States[0]` | bank, depth, x / z / height from `Rand`, kept off the ground; state 1 |
@@ -107,30 +107,30 @@ clamped to 0x1000.
 None. `DIVERGENCE.md`, `cheats.cpp`, `widescreen.cpp` and `fishing_text.cpp`
 name no address in `0x5289A0..0x52CD46` nor the tables `0x66022C..0x66033F`,
 `0x660350..0x660363` (grep, 2026-10-04); DIV-0069's patches are in the kind
-0xF draws and the text tables, not here. `LeaderPanel_S10Look`'s lines are 3D
+0xF draws and the text tables, not here. `FishingPanel_S10Look`'s lines are 3D
 F2 lines, not a full-frame fill (nothing for DIV-0041).
 
 ## 3. Arguments and answers
 
-- `LeaderPanel_Effect3Mode` reads `[esp+4]`'s byte; `LeaderPanel_LeaveOnPress`
+- `FishingPanel_Effect3Mode` reads `[esp+4]`'s byte; `FishingPanel_LeaveOnPress`
   the dword, of which `and eax, edx; test ax, ax` keeps 16 bits; al 0 / 1
   (`ret_mask` 0xFF). `Fish_AdjustStrength` reads `movsx cx, byte [esp+4]`;
   `Fish_Chance` `[esp+4] & 0xFF` and `imul byte [esp+8]`, and **writes both
   argument slots** (the caller's stack, never read again); its eax is 0 / 1
   whole. `Fish_LureInReach` / `Fish_LureClose` answer al (callers `test al,
   al`). The rest are `void`; the tail-jmp `Sprite_ScriptTick` answers of
-  `LeaderPanel_UseItemEnd`, `Fish_S5Move` and `Fish_S6Wait` are no caller's.
+  `FishingPanel_UseItemEnd`, `Fish_S5Move` and `Fish_S6Wait` are no caller's.
 - **Leftovers above what callees read**, handed on as the callee reads them:
   `Fish_Hooked` hands `Fish_Chance` a stack dword whose upper three bytes are
   uninitialised (low byte the edge); the banks are pushed as `cx` / `ax` over
   a callee's leftovers (`Sprite_SetAnimationBank` reads a word); the
   animations as `al` / `dl` over the `Sprite_Current` pointer or leftovers (a
   byte); `Fish_LureInReach` pushes the height as `dx` over its caller's `edx`
-  (`Sprite_PointInReach` reads a short); `LeaderPanel_S1Box3In`'s box and text
+  (`Sprite_PointInReach` reads a short); `FishingPanel_S1Box3In`'s box and text
   y are `movzx` over a callee's leftovers (the draws read 16 bits). Its box x
   is the `Sprite_Current` pointer's upper half above `+9`, multiplied whole:
   ours computes the same 32 bits (E1E's `PtrHi`).
-- `LeaderPanel_S10Look` calls `Gte_RotTransPers` with four arguments; ours
+- `FishingPanel_S10Look` calls `Gte_RotTransPers` with four arguments; ours
   (three) has no flag argument, which the original never reads
   (`psx_gte_transform.cpp`).
 - **Same-expression ordering** (round thirteen's E3B trap): every `Rand` is
@@ -152,7 +152,7 @@ by `E8` (`SetRecords`, `Effect3Mode`, `PressLatch`, `LureInReach`,
 ours with the width each reads (section 3); `Rand` is the standard `kRand`.
 **Louder stand-ins:** `AreaMap_Elevation` answers at the record's height give
 or take one two times in three; `Fish_Heading` logs the `+8` it is handed
-and half the time writes a new one (0..8: its callers read it after); `LeaderPanel_PressLatch` writes `0x6BC717` 0..2;
+and half the time writes a new one (0..8: its callers read it after); `FishingPanel_PressLatch` writes `0x6BC717` 0..2;
 `Gfx_CommitPrim` moves the packet cursor on 0x20 (each line its own packet).
 `Gte_RotTransPers` hashes its vertex (6 bytes on the stack) and logs the
 packet's sxy pointer.
@@ -222,7 +222,7 @@ mismatches and none other (among them `rest_1g`, 608,236 calls, and
   by address (table cells, a tail jmp for `0x52B200`); `0x528A90` and
   `0x52BBD0` carry their own jump tables inside their extents (clone
   `JumpTable`s); the byte table `0x528BA0` is read in place.
-- **The labels**: "LeaderPanel_Stage1Steps", "ChoiceMenu_Choices" were right;
+- **The labels**: "FishingPanel_Stage1Steps", "ChoiceMenu_Choices" were right;
   "Boot: field, map and sprites" and the `0x66030C` / `0x660314` units are
   stages 10 and 11; the `hypothesis` row `0x52B480` is the fish spawn.
 
@@ -245,51 +245,51 @@ conditions in `Fish_Hooked` / `Fish_Swim` or the rule page's wrap.
 
 | # | Function | Plant | Refused (rounds of 6,000) |
 |---|---|---|--:|
-| C01 | `LeaderPanel_S1` | the step index + 1 (mod 11) | 6,000 of 84,000 |
-| C02 | `LeaderPanel_S1Begin` | the sprite index 0xFE | 5,958 |
-| C03 | `LeaderPanel_S1Begin` | record 3's mode 5 for 6 | 2,114 |
-| C04 | `LeaderPanel_S1Wait` | record 3 at 7 | 2,010 |
-| C05 | `LeaderPanel_S1Buttons` | the mask 0x75 | 35 |
-| C06 | `LeaderPanel_S1Buttons` | the warning 2 | 127 |
-| C07 | `LeaderPanel_S1Buttons` | stage 11 for 10 | 773 |
-| C08 | `LeaderPanel_S1Idle` | record 1 at 2 | 821 |
-| C09 | `LeaderPanel_S1Idle` | +9 = 5 | 821 |
-| C10 | `LeaderPanel_S1Box3In` | the pointer's upper half dropped | 6,000 |
-| C11 | `LeaderPanel_S1Box3In` | the message one lower | 6,000 |
+| C01 | `FishingPanel_S1` | the step index + 1 (mod 11) | 6,000 of 84,000 |
+| C02 | `FishingPanel_S1Begin` | the sprite index 0xFE | 5,958 |
+| C03 | `FishingPanel_S1Begin` | record 3's mode 5 for 6 | 2,114 |
+| C04 | `FishingPanel_S1Wait` | record 3 at 7 | 2,010 |
+| C05 | `FishingPanel_S1Buttons` | the mask 0x75 | 35 |
+| C06 | `FishingPanel_S1Buttons` | the warning 2 | 127 |
+| C07 | `FishingPanel_S1Buttons` | stage 11 for 10 | 773 |
+| C08 | `FishingPanel_S1Idle` | record 1 at 2 | 821 |
+| C09 | `FishingPanel_S1Idle` | +9 = 5 | 821 |
+| C10 | `FishingPanel_S1Box3In` | the pointer's upper half dropped | 6,000 |
+| C11 | `FishingPanel_S1Box3In` | the message one lower | 6,000 |
 | C12 | `ChoiceMenu_DataPage` | 22 pages | 57 |
 | C13 | `ChoiceMenu_DataPage` | the wrap down to 0x15 | 48 |
 | C14 | `ChoiceMenu_DataPage` | +0x3E + 1 read from +0x3C | 263 |
 | C15 | `ChoiceMenu_RulePage` | seven pages | 11 |
 | C16 | `ChoiceMenu_RulePage` | +8 = 0xFE | 85 |
-| C17 | `LeaderPanel_S9Back` | record 6 at 1 | 839 |
-| C18 | `LeaderPanel_S10` | the step index ^ 1 | 6,000 of 18,000 |
-| C19 | `LeaderPanel_S10Look` | the camera 0x7000 nearer | 3,039 |
-| C20 | `LeaderPanel_S10Look` | frames with bit 3 | 2,287 |
-| C21 | `LeaderPanel_S10Look` | the far end 0xCE00 | 1,505 |
-| C22 | `LeaderPanel_S10Look` | a primitive of 0x1C | 1,505 |
-| C23 | `LeaderPanel_S10End` | Field_Kind2Hold 1 holds | 1,997 |
-| C24 | `LeaderPanel_S11` | the step index + 1 (mod 4) | 6,000 of 30,000 |
-| C25 | `LeaderPanel_S11FadeOut` | transition 3 | 2,024 |
-| C26 | `LeaderPanel_S11Switch` | Game_Step 4 | 4,026 |
-| C27 | `LeaderPanel_S11Switch` | 0x93985F left | 4,004 |
-| C28 | `LeaderPanel_S11FadeIn` | pass flags 0x1E | 6,000 |
-| C29 | `LeaderPanel_S11End` | the wait word 1 | 4,026 |
-| C30 | `LeaderPanel_PoseSound` | pose 2's sound 0x206 | 459 |
-| C31 | `LeaderPanel_PoseSound` | no test against the pose before | 2,170 |
-| C32 | `LeaderPanel_UseItemEnd` | record 4's +6 = 2 | 6,000 |
-| C33 | `LeaderPanel_UseItemEnd` | record 4 read before the calls | 38 |
-| C34 | `LeaderPanel_SetRecords` | the 20-byte base 0x1B | 4,859 |
-| C35 | `LeaderPanel_SetRecords` | the 10-byte stride 12 | 3,607 |
-| C36 | `LeaderPanel_Effect3Mode` | state 5 for 4 | 960 |
-| C37 | `LeaderPanel_HoldTest` | +0xA = 7 | 943 |
-| C38 | `LeaderPanel_HoldTest` | held bit 0x2000 | 2,022 |
-| C39 | `LeaderPanel_LeaveOnPress` | the low byte only | 256 |
-| C40 | `LeaderPanel_LeaveOnPress` | stage 9 | 1,901 |
-| C41 | `LeaderPanel_EffectsStep` | frames 0xB | 2,023 |
-| C42 | `LeaderPanel_EffectsStep` | 4 frames left still steps | 238 |
-| C43 | `LeaderPanel_EffectsStep` | +0xA from the record's +0x11 | 64 |
-| C44 | `LeaderPanel_EffectsStep` | the depth not carried | 46 |
-| C45 | `LeaderPanel_PressLatch` | the mask 0xE000 | 1,472 |
+| C17 | `FishingPanel_S9Back` | record 6 at 1 | 839 |
+| C18 | `FishingPanel_S10` | the step index ^ 1 | 6,000 of 18,000 |
+| C19 | `FishingPanel_S10Look` | the camera 0x7000 nearer | 3,039 |
+| C20 | `FishingPanel_S10Look` | frames with bit 3 | 2,287 |
+| C21 | `FishingPanel_S10Look` | the far end 0xCE00 | 1,505 |
+| C22 | `FishingPanel_S10Look` | a primitive of 0x1C | 1,505 |
+| C23 | `FishingPanel_S10End` | Field_Kind2Hold 1 holds | 1,997 |
+| C24 | `FishingPanel_S11` | the step index + 1 (mod 4) | 6,000 of 30,000 |
+| C25 | `FishingPanel_S11FadeOut` | transition 3 | 2,024 |
+| C26 | `FishingPanel_S11Switch` | Game_Step 4 | 4,026 |
+| C27 | `FishingPanel_S11Switch` | 0x93985F left | 4,004 |
+| C28 | `FishingPanel_S11FadeIn` | pass flags 0x1E | 6,000 |
+| C29 | `FishingPanel_S11End` | the wait word 1 | 4,026 |
+| C30 | `FishingPanel_PoseSound` | pose 2's sound 0x206 | 459 |
+| C31 | `FishingPanel_PoseSound` | no test against the pose before | 2,170 |
+| C32 | `FishingPanel_UseItemEnd` | record 4's +6 = 2 | 6,000 |
+| C33 | `FishingPanel_UseItemEnd` | record 4 read before the calls | 38 |
+| C34 | `FishingPanel_SetRecords` | the 20-byte base 0x1B | 4,859 |
+| C35 | `FishingPanel_SetRecords` | the 10-byte stride 12 | 3,607 |
+| C36 | `FishingPanel_Effect3Mode` | state 5 for 4 | 960 |
+| C37 | `FishingPanel_HoldTest` | +0xA = 7 | 943 |
+| C38 | `FishingPanel_HoldTest` | held bit 0x2000 | 2,022 |
+| C39 | `FishingPanel_LeaveOnPress` | the low byte only | 256 |
+| C40 | `FishingPanel_LeaveOnPress` | stage 9 | 1,901 |
+| C41 | `FishingPanel_EffectsStep` | frames 0xB | 2,023 |
+| C42 | `FishingPanel_EffectsStep` | 4 frames left still steps | 238 |
+| C43 | `FishingPanel_EffectsStep` | +0xA from the record's +0x11 | 64 |
+| C44 | `FishingPanel_EffectsStep` | the depth not carried | 46 |
+| C45 | `FishingPanel_PressLatch` | the mask 0xE000 | 1,472 |
 | C46 | `Fish_Spawn` | +0 = 0x20 | 6,000 |
 | C47 | `Fish_Spawn` | kind 0x14 not grown | 65 |
 | C48 | `Fish_Spawn` | the growth bound M / 8 | 68 |
@@ -379,8 +379,8 @@ the 103 controls again, **103 refused**, the thinnest C56 10, C77 83, C15
 
 | # | Function | Plant | Refused (rounds of 60,000) |
 |---|---|---|--:|
-| D05 | `LeaderPanel_S1Box3In` | case 0: `+9` read before `FieldPanel_DrawBox3`, for the test at 0 | 50 |
-| D06 | `LeaderPanel_S1Box3In` | case 0: `+9` read before the shade, for the window's y | 115 |
+| D05 | `FishingPanel_S1Box3In` | case 0: `+9` read before `FieldPanel_DrawBox3`, for the test at 0 | 50 |
+| D06 | `FishingPanel_S1Box3In` | case 0: `+9` read before the shade, for the window's y | 115 |
 | D07 | `Fish_Begin` | case 3: the height read before `AreaMap_Elevation` | 71 |
 | D08 | `Fish_Approach` | case 3: the height read before `Fish_Heading` and `AreaMap_Elevation` | 82 |
 | D09 | `Fish_Hooked` | case 6: the run's test from `+0x9A` read before the `Rand`s | 6 |
@@ -433,7 +433,7 @@ the first paragraph of this section says.
 
 ## 7. Latent defects and ranges (Capcom's, described, not fixed)
 
-- **The dispatchers are unbounded**: `LeaderPanel_S1` / `_S10` / `_S11` by
+- **The dispatchers are unbounded**: `FishingPanel_S1` / `_S10` / `_S11` by
   `+3`, `Fish_RunAll` by each record's `+1`, `Fish_S5` / `_S6` by `+2` - the
   original jumps through the dword after each table. Ours aborts with a
   message. Not seen in play.
@@ -459,13 +459,13 @@ the first paragraph of this section says.
   `shr`, so any fraction gives a step near 0x1FFFF000; eight such steps wrap
   back to the half cell. Reproduced.
 - **`Fish_Chance` writes its caller's argument slots** (harmless: never read).
-- **`LeaderPanel_SetRecords`** gives a pointer before its table for an item
+- **`FishingPanel_SetRecords`** gives a pointer before its table for an item
   byte below 0x1C / 0x2E (nothing read there by it; the readers then read
   whatever lies before). Reproduced.
 
 Nothing here needs a ledger entry: no original read of never-written memory
 reaches a draw or a decision (the uninitialised upper bytes of `Fish_Chance`'s
-edge and of `LeaderPanel_S10Look`'s vertex pad are never read by the callees).
+edge and of `FishingPanel_S10Look`'s vertex pad are never read by the callees).
 
 ## 8. Calls across groups, inbound
 
@@ -478,9 +478,9 @@ every callee is ours or the group's own.
 |---|---|---|---|
 | `0x496440` (game mode 8's entry) | R3G (wave three) | `Fish_Spawn` | E8 |
 | `GameMode8_Frame` | E1F (ours) | `Fish_RunAll` | `SH_AT(at::kMode8Panel)`, rebound |
-| `LeaderPanel_S3Run`, `_S4Run`, `_S4Music`, `_S5Wait`, `_S6Wait`, `_S7Wait`, `_Leave`, `_UseItem` | E1E (ours) | `PoseSound`, `Effect3Mode`, `HoldTest`, `EffectsStep`, `LeaveOnPress`, `UseItemEnd` | `SH_AT` of `effect_1e_callees.h`, rebound |
+| `FishingPanel_S3Run`, `_S4Run`, `_S4Music`, `_S5Wait`, `_S6Wait`, `_S7Wait`, `_Leave`, `_UseItem` | E1E (ours) | `PoseSound`, `Effect3Mode`, `HoldTest`, `EffectsStep`, `LeaveOnPress`, `UseItemEnd` | `SH_AT` of `effect_1e_callees.h`, rebound |
 | `ChoiceMenu_Run` | E1F | the two pages | `ChoiceMenu_Choices` |
-| `Field_LeaderStates[9]` `0x528880` | R1F | the three dispatchers | `LeaderPanel_Stages` |
+| `Field_LeaderStates[9]` `0x528880` | R1F | the three dispatchers | `FishingPanel_Stages` |
 
 **Harness rows that list functions of this group by address**
 (`scenario_harness.cpp`, the effect-standard rows of round thirteen):
@@ -512,7 +512,7 @@ hash / state hash on both routes.
 
 | File | Change |
 |---|---|
-| `effect_1e_callees.h` | `kPoseSound`, `kUseItemEnd`, `kEffect3Mode`, `kHoldTest`, `kEffectsStep`, `kLeaveOnPress` = `bof3::addr::LeaderPanel_...` (values unchanged) |
+| `effect_1e_callees.h` | `kPoseSound`, `kUseItemEnd`, `kEffect3Mode`, `kHoldTest`, `kEffectsStep`, `kLeaveOnPress` = `bof3::addr::FishingPanel_...` (values unchanged) |
 | `effect_1f_callees.h` | `kMode8Panel = bof3::addr::Fish_RunAll` (value unchanged; the header now includes `symbols.gen.h`) |
 
 **Left raw, on purpose**: `effect_1e_fuzz.cpp`'s `CallSite` tables and its six

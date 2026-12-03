@@ -1957,7 +1957,7 @@ designed in rather than bolted on.
     the hand stops over it (`BOF3X_ORIGINAL=ShopYesNoLayout`, all three
     sites);
   - **Manillo's "Want to buy anything?"** (message `0x44` of area 30's
-    pool, `LeaderPanel_S4Again`, ours, `effect_1e.cpp`): the hand's row,
+    pool, `FishingPanel_S4Again`, ours, `effect_1e.cpp`): the hand's row,
     not its x. The original puts it at `0xAA + 12 * answer`, the second row
     of the message - right for a one-row question; the English question
     wraps, so the hand pointed at its second row. The owner: "it just needs
@@ -10052,9 +10052,9 @@ designed in rather than bolted on.
   the spot"; known-defects D439). The same cause by another road: the fishing
   spot is a mode-8 area, and its leave (`GameMode8_Leave` `0x4964E0`) calls
   `Field_ChangeArea` with the same came-from word and position. The step
-  that leads there is the fishing menu's (`LeaderPanel_S1Choose` `0x528CD0`,
-  `LeaderPanel_Stage1Steps[5]`): a confirm press on the choice whose `+6` is
-  0 moves on, and `LeaderPanel_S1Out` `0x528DA0` raises `Game_Step`.
+  that leads there is the fishing menu's (`FishingPanel_S1Choose` `0x528CD0`,
+  `FishingPanel_Stage1Steps[5]`): a confirm press on the choice whose `+6` is
+  0 moves on, and `FishingPanel_S1Out` `0x528DA0` raises `Game_Step`.
   **Original:** in a game loaded at the spot from a save with no came-from
   place the word is `0xFFFF` and the leave stops the game in
   `Area_ZoneAtIn`. **Ours:** while the word is `0xFFFF`, a confirm press on
@@ -10062,7 +10062,7 @@ designed in rather than bolted on.
   the cancel button are Capcom's. The player fishes on and leaves by loading
   another save. A save made with DIV-0248 leaves as Capcom's code does.
   The same switch, `EdgeNoArea` (a second flag, `g_fish_leave_hold` in
-  `src/game/field/leader_panel.cpp`, armed after the panel's self-test).
+  `src/game/field/fishing_panel.cpp`, armed after the panel's self-test).
   **Verification:** the owner's route `tools/recipes/fishQuicksave.txt`
   (their save of 2026-11-26 at the spot, no tag; the 32-bit exe host, their
   install and ini): with `BOF3X_OFF=EdgeNoArea` the game stops, `0xC0000005`
@@ -10713,8 +10713,8 @@ designed in rather than bolted on.
 
 - **ID:** DIV-0132
 - **Date:** 2026-10-17
-- **Subsystem:** the fishing spot's panel - `LeaderPanel_S9Begin` `0x52A440`
-  and `LeaderPanel_S9Menu` `0x52A4A0` (ours, `src/game/effect_1e.cpp`); the
+- **Subsystem:** the fishing spot's panel - `FishingPanel_S9Begin` `0x52A440`
+  and `FishingPanel_S9Menu` `0x52A4A0` (ours, `src/game/effect_1e.cpp`); the
   duck itself `sound::DuckMusic` / `UnduckMusic` (`src/game/sound.cpp`), on
   the fade state `Sound_Tick` `0x587C70` steps.
 - **Tier:** Intent - a port bug (the owner, 2026-10-17: "I would class this
@@ -16145,10 +16145,10 @@ designed in rather than bolted on.
 
 - **ID:** DIV-0209
 - **Date:** 2026-11-10
-- **Subsystem:** fishing, the catch panel - `LeaderPanel_S4Count` `0x529AE0`,
-  `LeaderPanel_S4Best` `0x5298F0`, the panel's head and its way out, and
+- **Subsystem:** fishing, the catch panel - `FishingPanel_S4Count` `0x529AE0`,
+  `FishingPanel_S4Best` `0x5298F0`, the panel's head and its way out, and
   `FieldPanel_DrawKindRow` `0x52D140` (all ours,
-  `src/game/field/leader_panel.cpp`); known-defects D208, its fishing case
+  `src/game/field/fishing_panel.cpp`); known-defects D208, its fishing case
 - **Tier:** Intent - Capcom's bug; the count plainly means to reach the size
 - **Original behaviour:** a fish's size is a word. `Fish_Spawn` lets a fish at
   its kind's top size grow by one for each odd roll, up to a tenth of the top
@@ -16168,7 +16168,7 @@ designed in rather than bolted on.
   holds no more, and let the number count up so that the count ends. Found by
   the save-block map ([`save-block.md`](save-block.md) section 6).
 - **Also in the PSX version?** By the twins' addresses, yes
-  (`LeaderPanel_S4Best` PSX `0x801DB5D4`, `Fish_Spawn` PSX `0x801DE218`); the
+  (`FishingPanel_S4Best` PSX `0x801DB5D4`, `Fish_Spawn` PSX `0x801DE218`); the
   PlayStation code was not read for this entry.
 - **Verification:** builds; armed after the self-test, which compares Capcom's
   byte count. Not seen in play, and not likely to be: the size must spawn at

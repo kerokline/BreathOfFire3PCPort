@@ -103,7 +103,7 @@ addresses the pool by displacement. The rest were read:
 - Not sprite byte 0: text lead bytes (`Text_*`, `MsgBox_Step`, `Commu*`,
   `EffectKind0F_*`), `BattleObj_IdleTint*` (`[0x939FA0]`'s byte),
   `BattleWin_MemberGaugeWait` (a target byte), `EffectKind7D_Input`
-  (`[+0x4C]`'s byte), `LeaderPanel_EffectsStep`, and `Fx105_MoteDraw`
+  (`[+0x4C]`'s byte), `FishingPanel_EffectsStep`, and `Fx105_MoteDraw`
   (a frame piece's flag).
 - `Field_ObjectUpdate` `0x517D47` reads the object's `+0x80` context byte.
   `MoveCmd_Move` `0x578CB1` reads the move-script object `MoveScript_Object`

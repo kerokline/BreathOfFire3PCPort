@@ -39,8 +39,8 @@ and (c) the re-run map places the new citation in that overlay and no other.
 after step 2's retirements (58 of them never taken over).
 
 Two citations were the function ahead of the twin, a pairs-file hypothesis
-copied into `symbols.toml`: `LeaderPanel_S1Choose` `0x528CD0` cited
-`0x801DA068` and `LeaderPanel_S4Run` `0x5295F0` `0x801DB03C`; the read twins
+copied into `symbols.toml`: `FishingPanel_S1Choose` `0x528CD0` cited
+`0x801DA068` and `FishingPanel_S4Run` `0x5295F0` `0x801DB03C`; the read twins
 are `0x801DA1E8` (the box at `(0x6C, 0x56)`, sounds `0x100` / `0x106` /
 `0x103`) and `0x801DB1C0` in AREA030 section 4. Comments and `psx` fields
 corrected.
@@ -106,8 +106,8 @@ three PlayStation functions, the read names all three), `0x437CC0:801F341C`
 | `0x5183C0` | `AreaMap_BlockedNarrow` | `0x801A2C64` | game | call | cites-other `0x801A2EE0` |
 | `0x51AD60` | `Member_Follow` | `0x801BD3B0`, `0x801BD3F8` | game | callers | cites-other `0x801BCFF8` |
 | `0x5253E0` | `FieldCore_ScriptMoveAlign` | `0x801B7BC0` | game | callers | read-mispair |
-| `0x528CD0` | `LeaderPanel_S1Choose` | `0x801DA068`, `0x801DA588` | area030 | callers | cites-other `0x801DA1E8` |
-| `0x5295F0` | `LeaderPanel_S4Run` | `0x801DB03C`, `0x801DC654`, `0x801DC710` | area030 | callers | cites-other `0x801DB1C0` |
+| `0x528CD0` | `FishingPanel_S1Choose` | `0x801DA068`, `0x801DA588` | area030 | callers | cites-other `0x801DA1E8` |
+| `0x5295F0` | `FishingPanel_S4Run` | `0x801DB03C`, `0x801DC654`, `0x801DC710` | area030 | callers | cites-other `0x801DB1C0` |
 | `0x532860` | `Encounter_PartyToPlaces` | `0x801B8980`, `0x801B8E6C` | game | callers | cites-other `0x801C0114` |
 | `0x5353E0` | `AreaMap_CellsAll4` | `0x801C4B70` | game | call | cites-other `0x801C4A10` |
 | `0x535490` | `AreaMap_CellsAllWide` | `0x801C4A10` | game | call | read-mispair |

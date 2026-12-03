@@ -151,8 +151,8 @@ But the table shifts were real. Nothing of that tier is in the written pairs.
 
 The 5 entries with a `psx` the seeding could not place (2,767 against 2,734):
 
-- `0x528CD0` `LeaderPanel_S1Choose` (`0x801DA068`, derived `0x801DA1E8`, `order`)
-  and `0x5295F0` `LeaderPanel_S4Run` (`0x801DB03C`, derived `0x801DB1C0`,
+- `0x528CD0` `FishingPanel_S1Choose` (`0x801DA068`, derived `0x801DA1E8`, `order`)
+  and `0x5295F0` `FishingPanel_S4Run` (`0x801DB03C`, derived `0x801DB1C0`,
   `tables`). Both derivations equal OT's `differs` pairs (OT 3). Two methods
   that share nothing agree against the entry, which OT already suspected was
   the one wrong.
@@ -160,7 +160,7 @@ The 5 entries with a `psx` the seeding could not place (2,767 against 2,734):
   `AREA135`) and `0x42C200` `Area192_Init`, all by `order-align`. Not read.
 
 Correcting any `psx` an earlier round wrote is the coordinator's or the owner's
-call. The two `LeaderPanel` rows and `Effect_CameraTurn` are the ones the
+call. The two `FishingPanel` rows and `Effect_CameraTurn` are the ones the
 evidence supports.
 
 ## 3. The feed

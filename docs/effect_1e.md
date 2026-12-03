@@ -1,4 +1,4 @@
-# Group E1E: the leader's state 9 - `LeaderPanel_Stages`' steps
+# Group E1E: the leader's state 9 - `FishingPanel_Stages`' steps
 
 **Status:** MEASURED (2026-09-29) - round thirteen
 ([`takeover-queue-round13.md`](takeover-queue-round13.md) sections 9 and
@@ -10,7 +10,7 @@ its last instruction with capstone and fuzzed through the scenario harness's
 8): 144,000 rounds, **0 mismatches**; 58 of 58 controls refused. Ten `.data` tables
 named. No route recorded so far enters any of the 48: fuzz only (section 9).
 
-**Source layout (2026-11-09):** the 48 functions this group took live in the file of their translation unit now: `src/game/field/leader_panel.cpp` ([`source-layout.md`](source-layout.md)). What `src/game/effect_1e.cpp` still held of ours is `src/game/field/effect_1e.cpp` now. A `src/game/effect_1e.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/effect_1e.cpp:LINE` answers it.
+**Source layout (2026-11-09):** the 48 functions this group took live in the file of their translation unit now: `src/game/field/fishing_panel.cpp` ([`source-layout.md`](source-layout.md)). What `src/game/effect_1e.cpp` still held of ours is `src/game/field/effect_1e.cpp` now. A `src/game/effect_1e.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/effect_1e.cpp:LINE` answers it.
 
 **The cut's label does not hold.** The 48 are not effect-kind states. Every
 one is a step of the **leader's state 9**: `Field_LeaderStates[9]` (`0x528880`,
@@ -29,14 +29,14 @@ names cells 0x400 below the ones that hold them (`0x660240` ..; section 5).
 
 ## 1. What each function does
 
-Names by shape (`LeaderPanel_`, after FE1's `FieldPanel_*` draws they call;
+Names by shape (`FishingPanel_`, after FE1's `FieldPanel_*` draws they call;
 `S<n>` the stage, `+2`'s value). What the machine is **in the game** is not
 stated here: nothing in the code names it, and the owner has not said
 (CLAUDE.md, game facts come from the owner). The cells it drives:
 
 | Cell | What the code does with it |
 |---|---|
-| `Sprite_Current` `+2` / `+3` | the stage (`LeaderPanel_Stages`) / the step (each stage's table) |
+| `Sprite_Current` `+2` / `+3` | the stage (`FishingPanel_Stages`) / the step (each stage's table) |
 | `+6`, `+7`, `+9`, `+0xB`, `+0xC` | a yes / no choice bit, a started flag, a frame / slide count, a result code (1 or 2), the held button bits |
 | `0x7E11E1`.. (effect record 0) | `+1` its state; `+0xB` a hold; `+0xC` / `+0x10` / `+0x14` its step x / y / z; `+0x34` / `+0x38` its x / z; `+0x3E` its height |
 | records 1..6 | `+1` state bytes the stages advance or wait on; record 4 `+6` a mode; record 5 `+0xA` a counter and `+0x10` a frame; record 6 `+6` a three-way choice, `+0xB` a hold |
@@ -51,16 +51,16 @@ stated here: nothing in the code names it, and the owner has not said
 
 | Table | Entries | Indexed by | Entries' owners |
 |---|--:|---|---|
-| `LeaderPanel_Stages` `0x6601F0` | 12 | `0x528880` by `+2` | `0x5288A0`, `0x5289A0` (stages 0 and 1, not in the cut), `LeaderPanel_S2` .. `LeaderPanel_S9`, `0x52AF60`, `0x52B0E0` (stages 10, 11, not in the cut) |
-| `LeaderPanel_Stage1Steps` `0x66022C` | 11 | `0x5289A0` by `+3` | five of them ours (entries 5, 6, 8, 9, 10); 0..4 and 7 not in the cut |
-| `LeaderPanel_Stage2Steps` `0x660258` | 4 | `LeaderPanel_S2` | all ours |
-| `LeaderPanel_Stage3Steps` `0x660268` | 4 | `LeaderPanel_S3` | all ours |
-| `LeaderPanel_Stage4Steps` `0x660278` | 15 | `LeaderPanel_S4` | all ours |
-| `LeaderPanel_Stage5Steps` `0x6602B4` | 3 | `LeaderPanel_S5` | `LeaderPanel_UseItem`, `S5Wait`, `LeaderPanel_Leave` |
-| `LeaderPanel_Stage6Steps` `0x6602C0` | 3 | `LeaderPanel_S6` | `UseItem`, `S6Wait`, `Leave` |
-| `LeaderPanel_Stage7Steps` `0x6602CC` | 3 | `LeaderPanel_S7` | `0x52B200` (not in the cut), `S7Wait`, `Leave` |
-| `LeaderPanel_Stage8Steps` `0x6602D8` | 2 | `LeaderPanel_S8` | `S8Leave`, `S8End` |
-| `LeaderPanel_Stage9Steps` `0x6602E0` | 5 | `LeaderPanel_S9` | `S9Begin`, `S9Wait`, `S9Menu`, `0x52A6C0` (E1F), `0x52AF30` (not in the cut) |
+| `FishingPanel_Stages` `0x6601F0` | 12 | `0x528880` by `+2` | `0x5288A0`, `0x5289A0` (stages 0 and 1, not in the cut), `FishingPanel_S2` .. `FishingPanel_S9`, `0x52AF60`, `0x52B0E0` (stages 10, 11, not in the cut) |
+| `FishingPanel_Stage1Steps` `0x66022C` | 11 | `0x5289A0` by `+3` | five of them ours (entries 5, 6, 8, 9, 10); 0..4 and 7 not in the cut |
+| `FishingPanel_Stage2Steps` `0x660258` | 4 | `FishingPanel_S2` | all ours |
+| `FishingPanel_Stage3Steps` `0x660268` | 4 | `FishingPanel_S3` | all ours |
+| `FishingPanel_Stage4Steps` `0x660278` | 15 | `FishingPanel_S4` | all ours |
+| `FishingPanel_Stage5Steps` `0x6602B4` | 3 | `FishingPanel_S5` | `FishingPanel_UseItem`, `S5Wait`, `FishingPanel_Leave` |
+| `FishingPanel_Stage6Steps` `0x6602C0` | 3 | `FishingPanel_S6` | `UseItem`, `S6Wait`, `Leave` |
+| `FishingPanel_Stage7Steps` `0x6602CC` | 3 | `FishingPanel_S7` | `0x52B200` (not in the cut), `S7Wait`, `Leave` |
+| `FishingPanel_Stage8Steps` `0x6602D8` | 2 | `FishingPanel_S8` | `S8Leave`, `S8End` |
+| `FishingPanel_Stage9Steps` `0x6602E0` | 5 | `FishingPanel_S9` | `S9Begin`, `S9Wait`, `S9Menu`, `0x52A6C0` (E1F), `0x52AF30` (not in the cut) |
 
 Each count is the run of code pointers to the next table a dispatcher indexes
 (`0x660220` is `0x5288A0`'s, `0x6602F4` `0x52A6C0`'s), checked by hand; none of
@@ -71,54 +71,54 @@ mov al, [ecx + 3]; jmp [eax * 4 + T]`).
 
 | Function | Address | Size | Table entry | What |
 |---|---|--:|---|---|
-| `LeaderPanel_S1Choose` | `0x528CD0` | 0xC8 | Stage1Steps[5] | box 3 at (0x6C, 0x56); `Input_Pressed` 0x5000 toggles `+6` (sound 0x100), 0x60 takes it (0x40 sets `+6`, sound 0x106; else 0x103) and `+3` up; the hand by `+6`, the shade, the prompt box (`0x469750`) and its message (`MessagePools` + the word `0x803600`) |
-| `LeaderPanel_S1Out` | `0x528DA0` | 0xCE | [6] | `+9` up, box 3 slid 0x50 a count; at 5: `+6` clear `Game_Step` up, else record 1 `+1` up and `+3` = 0; the prompt drawn 8 higher a count while `+9` |
-| `LeaderPanel_S1Box2In` | `0x528E70` | 0x48 | [8] | `+9` down, box 2 slid in; at 0 `+6` = 1, `+3` up |
-| `LeaderPanel_S1Box2Wait` | `0x528EC0` | 0x2F | [9] | box 2; confirm or cancel: `+3` up |
-| `LeaderPanel_S1Box2Out` | `0x528EF0` | 0x60 | [10] | `+9` up, box 2 slid out; at 4 sound 0x102, `+6` = 1, `+3` = 4 |
-| `LeaderPanel_S2` | `0x528F50` | 0x12 | Stages[2] | dispatcher |
-| `LeaderPanel_S2Begin` | `0x528F70` | 0x22 | Stage2Steps[0] | record 2 `+1` up, animation 1, `+3` = 1 |
-| `LeaderPanel_S2Wait` | `0x528FA0` | 0x8C | [1] | confirm: record 2's `+0x18` = 0, sound 0x200, both poses 0xFF, animation 2, `+0x38` = 0x410000, `+9` = 0, `+3` = 2; cancel with record 3 idle: back to stage 1 |
-| `LeaderPanel_S2Anim` | `0x529030` | 0x37 | [2] | `Sprite_ScriptTick`; at frame word `+0x58` 6: record 0 `+1` up, `+0xB` = `+7` = 0, `+3` = 3 |
-| `LeaderPanel_S2Steer` | `0x529070` | 0xD5 | [3] | record 0 at state 3: stage 3; else record 0's y step lowered on 0x20; the first 0xA000 held sets the x step (0x800 / -0x800), let go or out of x (0x60000, 0x150000) stops it |
-| `LeaderPanel_S3` | `0x529150` | 0x12 | Stages[3] | dispatcher |
-| `LeaderPanel_S3Begin` | `0x529170` | 0x58 | Stage3Steps[0] | records 1 `+2` / 4 `+1` up, record 4 mode 1, `+6` = 1, `0x6BC70C` = 0, `+7` = `+0xB` = 0, animation 3, `+3` up |
-| `LeaderPanel_S3Run` | `0x5291D0` | 0x2F6 | [1] | record 0 moved by the pad: its z past 0x3E8000 ends the stage; on the ground a `Rand` chance against the 20-byte record's `+0x11` every 16th frame goes to stage 5; else the pose, record 0's steps and the animation by `Input_Held` and `0x903850`, the camera's z clamped to 0x150000..0x3C0000, the x step stopped at the edges |
-| `LeaderPanel_S3Hold` | `0x5294D0` | 0x25 | [2] | `Field_Kind2Hold` clear: the divisor 0x40, the camera's z 0x3C0000, `+3` up |
-| `LeaderPanel_S3End` | `0x529500` | 0x26 | [3] | `Field_Kind2Hold` and record 3 clear: back to stage 1 |
-| `LeaderPanel_S4` | `0x529530` | 0x12 | Stages[4] | dispatcher |
-| `LeaderPanel_S4Begin` | `0x529550` | 0x4F | Stage4Steps[0] | record 4 `+1` up, record 2 idle, record 4 mode 2, the camera's z the picked sprite record's, `Music_FadeOut(8)`, record 3 `+1` = 7 |
-| `LeaderPanel_S4Music` | `0x5295A0` | 0x47 | [1] | record 4 at 3: track 0x29, record 3 mode 2, record 5 `+1` up, `+9` = 0 |
-| `LeaderPanel_S4Run` | `0x5295F0` | 0x265 | [2] | record 0's z past 0x3E8000 lands it (records set, the picked record `+1` = 6, track 0x2A, animation 0xA, `+3` = 3); else by the pad 0xC000 / 0x3000 / 0x20 the pose, record 5's frame and counter, the picked record's `+0x1C` pulled or blinked; each way `0x52B1B0` |
-| `LeaderPanel_S4Pose` | `0x529860` | 0x3B | (called) | pose 2 and the 10-byte record's `+7` while `+9`, else pose 1 and its `+4` |
-| `LeaderPanel_S4Blink` | `0x5298A0` | 0x44 | (called) | the picked record's `+0x1C` 0 or 0xFF by `Frame_Counter` & (3 >> the record's `+3`) |
-| `LeaderPanel_S4Best` | `0x5298F0` | 0x69 | [3] | record 4 at 4: the picked fish's size over the kind's record replaces it (blink on); sound 0x102, `+9` = 8 |
-| `LeaderPanel_S4HeaderIn` | `0x529960` | 0x8E | [4] | the header slid in; at 0 sound 0x20C or 0x20B by the kind's byte of `0x66A6AD` (36 a kind) |
-| `LeaderPanel_S4IconIn` | `0x5299F0` | 0x6A | [5] | the kind's icon slid in |
-| `LeaderPanel_S4RowIn` | `0x529A60` | 0x74 | [6] | the kind's row, count 0, rolled in |
-| `LeaderPanel_S4Count` | `0x529AE0` | 0xE3 | [7] | the count up to the picked record's `+0x9C` (0x20 jumps to it); at it sound 0x20D (blink) and 0x102 |
-| `LeaderPanel_S4TotalIn` | `0x529BD0` | 0x9B | [8] | the total slid in, the blink |
-| `LeaderPanel_S4Take` | `0x529C70` | 0x105 | [9] | 0x60: kind 0x16 result 1; else `Inventory_Add(0, kind + 0x38, 1)` - refused result 2, taken `+3` = 0xD (then up to 0xE) |
-| `LeaderPanel_S4Result` | `0x529D80` | 0xE7 | [10] | the result's message (0x43 / 0x42) slid in; result 1 goes to step 0xC with `+6` = 0, 2 to 0xB |
-| `LeaderPanel_S4ResultWait` | `0x529E70` | 0x8C | [11] | message 0x42; 0x60: step 0xE |
-| `LeaderPanel_S4AnyKey` | `0x529F00` | 0x95 | [12] | message 0x43; any button: `+6` = 0, `+3` up |
-| `LeaderPanel_S4Again` | `0x529FA0` | 0xF5 | [13] | message 0x44 and a yes / no hand on `+6` |
-| `LeaderPanel_S4Out` | `0x52A0A0` | 0x162 | [14] | the panel slid out; at 4 stage 0xB (result 1, `+6` clear) or stage 1 with record 1 `+1` up; track 0x28 |
-| `LeaderPanel_S5` | `0x52A210` | 0x12 | Stages[5] | dispatcher |
-| `LeaderPanel_UseItem` | `0x52A230` | 0x27 | Stage5Steps[0], Stage6Steps[0] | `Inventory_Remove(3, 0x90412E, 1)`; refused clears `0x90412E` / `F`; tail `jmp 0x52B200` |
-| `LeaderPanel_S5Wait` | `0x52A260` | 0x20 | Stage5Steps[1] | record 4 at 3: record 3 mode 3, `+3` up |
-| `LeaderPanel_Leave` | `0x52A280` | 0xF | Stage5/6/7Steps[2] | `0x52B330(0x60)`: a press of 0x60 goes to stage 8 |
-| `LeaderPanel_S6` | `0x52A290` | 0x12 | Stages[6] | dispatcher |
-| `LeaderPanel_S6Wait` | `0x52A2B0` | 0x3A | Stage6Steps[1] | record 4 at 3: track 0x28, sound 0x203, record 3 mode 4 |
-| `LeaderPanel_S7` | `0x52A2F0` | 0x12 | Stages[7] | dispatcher |
-| `LeaderPanel_S7Wait` | `0x52A310` | 0x3A | Stage7Steps[1] | the same, mode 5 |
-| `LeaderPanel_S8` | `0x52A350` | 0x12 | Stages[8] | dispatcher |
-| `LeaderPanel_S8Leave` | `0x52A370` | 0x74 | Stage8Steps[0] | wait word clear: `Task_Sleep(1)`, the camera to (0xF0000, 0x3C0000), `Field_ViewReset`, `0x52CE20` (the effect records cleared), `Transition_Start(3)`, the standing animation by `Field_State +0x89` |
-| `LeaderPanel_S8End` | `0x52A3F0` | 0x28 | [1] | wait word clear: stage 1, `+3` = `+4` = 0 |
-| `LeaderPanel_S9` | `0x52A420` | 0x17 | Stages[9] | `FieldPanel_DrawShade`, then the dispatch (`+3` read after the call) |
-| `LeaderPanel_S9Begin` | `0x52A440` | 0x3D | Stage9Steps[0] | record 3 idle: `Music_FadeOut(0x10)`, sound 0x102, record 6 `+1` up, `+6` = 0 |
-| `LeaderPanel_S9Wait` | `0x52A480` | 0x12 | [1] | record 6 at 3: `+3` up |
-| `LeaderPanel_S9Menu` | `0x52A4A0` | 0x211 | [2] | record 6's three-way choice by the auto-repeated up / down; cancel and confirm move record 6 `+1` (3 / 4 -> 5, 8 -> 0xB, 0xE -> 0xF, by the choice for confirm); at step 2 the choice's message and the hand |
+| `FishingPanel_S1Choose` | `0x528CD0` | 0xC8 | Stage1Steps[5] | box 3 at (0x6C, 0x56); `Input_Pressed` 0x5000 toggles `+6` (sound 0x100), 0x60 takes it (0x40 sets `+6`, sound 0x106; else 0x103) and `+3` up; the hand by `+6`, the shade, the prompt box (`0x469750`) and its message (`MessagePools` + the word `0x803600`) |
+| `FishingPanel_S1Out` | `0x528DA0` | 0xCE | [6] | `+9` up, box 3 slid 0x50 a count; at 5: `+6` clear `Game_Step` up, else record 1 `+1` up and `+3` = 0; the prompt drawn 8 higher a count while `+9` |
+| `FishingPanel_S1Box2In` | `0x528E70` | 0x48 | [8] | `+9` down, box 2 slid in; at 0 `+6` = 1, `+3` up |
+| `FishingPanel_S1Box2Wait` | `0x528EC0` | 0x2F | [9] | box 2; confirm or cancel: `+3` up |
+| `FishingPanel_S1Box2Out` | `0x528EF0` | 0x60 | [10] | `+9` up, box 2 slid out; at 4 sound 0x102, `+6` = 1, `+3` = 4 |
+| `FishingPanel_S2` | `0x528F50` | 0x12 | Stages[2] | dispatcher |
+| `FishingPanel_S2Begin` | `0x528F70` | 0x22 | Stage2Steps[0] | record 2 `+1` up, animation 1, `+3` = 1 |
+| `FishingPanel_S2Wait` | `0x528FA0` | 0x8C | [1] | confirm: record 2's `+0x18` = 0, sound 0x200, both poses 0xFF, animation 2, `+0x38` = 0x410000, `+9` = 0, `+3` = 2; cancel with record 3 idle: back to stage 1 |
+| `FishingPanel_S2Anim` | `0x529030` | 0x37 | [2] | `Sprite_ScriptTick`; at frame word `+0x58` 6: record 0 `+1` up, `+0xB` = `+7` = 0, `+3` = 3 |
+| `FishingPanel_S2Steer` | `0x529070` | 0xD5 | [3] | record 0 at state 3: stage 3; else record 0's y step lowered on 0x20; the first 0xA000 held sets the x step (0x800 / -0x800), let go or out of x (0x60000, 0x150000) stops it |
+| `FishingPanel_S3` | `0x529150` | 0x12 | Stages[3] | dispatcher |
+| `FishingPanel_S3Begin` | `0x529170` | 0x58 | Stage3Steps[0] | records 1 `+2` / 4 `+1` up, record 4 mode 1, `+6` = 1, `0x6BC70C` = 0, `+7` = `+0xB` = 0, animation 3, `+3` up |
+| `FishingPanel_S3Run` | `0x5291D0` | 0x2F6 | [1] | record 0 moved by the pad: its z past 0x3E8000 ends the stage; on the ground a `Rand` chance against the 20-byte record's `+0x11` every 16th frame goes to stage 5; else the pose, record 0's steps and the animation by `Input_Held` and `0x903850`, the camera's z clamped to 0x150000..0x3C0000, the x step stopped at the edges |
+| `FishingPanel_S3Hold` | `0x5294D0` | 0x25 | [2] | `Field_Kind2Hold` clear: the divisor 0x40, the camera's z 0x3C0000, `+3` up |
+| `FishingPanel_S3End` | `0x529500` | 0x26 | [3] | `Field_Kind2Hold` and record 3 clear: back to stage 1 |
+| `FishingPanel_S4` | `0x529530` | 0x12 | Stages[4] | dispatcher |
+| `FishingPanel_S4Begin` | `0x529550` | 0x4F | Stage4Steps[0] | record 4 `+1` up, record 2 idle, record 4 mode 2, the camera's z the picked sprite record's, `Music_FadeOut(8)`, record 3 `+1` = 7 |
+| `FishingPanel_S4Music` | `0x5295A0` | 0x47 | [1] | record 4 at 3: track 0x29, record 3 mode 2, record 5 `+1` up, `+9` = 0 |
+| `FishingPanel_S4Run` | `0x5295F0` | 0x265 | [2] | record 0's z past 0x3E8000 lands it (records set, the picked record `+1` = 6, track 0x2A, animation 0xA, `+3` = 3); else by the pad 0xC000 / 0x3000 / 0x20 the pose, record 5's frame and counter, the picked record's `+0x1C` pulled or blinked; each way `0x52B1B0` |
+| `FishingPanel_S4Pose` | `0x529860` | 0x3B | (called) | pose 2 and the 10-byte record's `+7` while `+9`, else pose 1 and its `+4` |
+| `FishingPanel_S4Blink` | `0x5298A0` | 0x44 | (called) | the picked record's `+0x1C` 0 or 0xFF by `Frame_Counter` & (3 >> the record's `+3`) |
+| `FishingPanel_S4Best` | `0x5298F0` | 0x69 | [3] | record 4 at 4: the picked fish's size over the kind's record replaces it (blink on); sound 0x102, `+9` = 8 |
+| `FishingPanel_S4HeaderIn` | `0x529960` | 0x8E | [4] | the header slid in; at 0 sound 0x20C or 0x20B by the kind's byte of `0x66A6AD` (36 a kind) |
+| `FishingPanel_S4IconIn` | `0x5299F0` | 0x6A | [5] | the kind's icon slid in |
+| `FishingPanel_S4RowIn` | `0x529A60` | 0x74 | [6] | the kind's row, count 0, rolled in |
+| `FishingPanel_S4Count` | `0x529AE0` | 0xE3 | [7] | the count up to the picked record's `+0x9C` (0x20 jumps to it); at it sound 0x20D (blink) and 0x102 |
+| `FishingPanel_S4TotalIn` | `0x529BD0` | 0x9B | [8] | the total slid in, the blink |
+| `FishingPanel_S4Take` | `0x529C70` | 0x105 | [9] | 0x60: kind 0x16 result 1; else `Inventory_Add(0, kind + 0x38, 1)` - refused result 2, taken `+3` = 0xD (then up to 0xE) |
+| `FishingPanel_S4Result` | `0x529D80` | 0xE7 | [10] | the result's message (0x43 / 0x42) slid in; result 1 goes to step 0xC with `+6` = 0, 2 to 0xB |
+| `FishingPanel_S4ResultWait` | `0x529E70` | 0x8C | [11] | message 0x42; 0x60: step 0xE |
+| `FishingPanel_S4AnyKey` | `0x529F00` | 0x95 | [12] | message 0x43; any button: `+6` = 0, `+3` up |
+| `FishingPanel_S4Again` | `0x529FA0` | 0xF5 | [13] | message 0x44 and a yes / no hand on `+6` |
+| `FishingPanel_S4Out` | `0x52A0A0` | 0x162 | [14] | the panel slid out; at 4 stage 0xB (result 1, `+6` clear) or stage 1 with record 1 `+1` up; track 0x28 |
+| `FishingPanel_S5` | `0x52A210` | 0x12 | Stages[5] | dispatcher |
+| `FishingPanel_UseItem` | `0x52A230` | 0x27 | Stage5Steps[0], Stage6Steps[0] | `Inventory_Remove(3, 0x90412E, 1)`; refused clears `0x90412E` / `F`; tail `jmp 0x52B200` |
+| `FishingPanel_S5Wait` | `0x52A260` | 0x20 | Stage5Steps[1] | record 4 at 3: record 3 mode 3, `+3` up |
+| `FishingPanel_Leave` | `0x52A280` | 0xF | Stage5/6/7Steps[2] | `0x52B330(0x60)`: a press of 0x60 goes to stage 8 |
+| `FishingPanel_S6` | `0x52A290` | 0x12 | Stages[6] | dispatcher |
+| `FishingPanel_S6Wait` | `0x52A2B0` | 0x3A | Stage6Steps[1] | record 4 at 3: track 0x28, sound 0x203, record 3 mode 4 |
+| `FishingPanel_S7` | `0x52A2F0` | 0x12 | Stages[7] | dispatcher |
+| `FishingPanel_S7Wait` | `0x52A310` | 0x3A | Stage7Steps[1] | the same, mode 5 |
+| `FishingPanel_S8` | `0x52A350` | 0x12 | Stages[8] | dispatcher |
+| `FishingPanel_S8Leave` | `0x52A370` | 0x74 | Stage8Steps[0] | wait word clear: `Task_Sleep(1)`, the camera to (0xF0000, 0x3C0000), `Field_ViewReset`, `0x52CE20` (the effect records cleared), `Transition_Start(3)`, the standing animation by `Field_State +0x89` |
+| `FishingPanel_S8End` | `0x52A3F0` | 0x28 | [1] | wait word clear: stage 1, `+3` = `+4` = 0 |
+| `FishingPanel_S9` | `0x52A420` | 0x17 | Stages[9] | `FieldPanel_DrawShade`, then the dispatch (`+3` read after the call) |
+| `FishingPanel_S9Begin` | `0x52A440` | 0x3D | Stage9Steps[0] | record 3 idle: `Music_FadeOut(0x10)`, sound 0x102, record 6 `+1` up, `+6` = 0 |
+| `FishingPanel_S9Wait` | `0x52A480` | 0x12 | [1] | record 6 at 3: `+3` up |
+| `FishingPanel_S9Menu` | `0x52A4A0` | 0x211 | [2] | record 6's three-way choice by the auto-repeated up / down; cancel and confirm move record 6 `+1` (3 / 4 -> 5, 8 -> 0xB, 0xE -> 0xF, by the choice for confirm); at step 2 the choice's message and the hand |
 
 ### 1.3 The PSX twins
 
@@ -216,7 +216,7 @@ callee listed.
   extents that swallowed their neighbours (`entries_logic.txt` had `005287B0
   10A5` and `005298A0 190A`); `0x5287B0` is `Field_CellKind`'s caller (a
   0xC3-byte function, not ours, not in the cut) and `0x5298A0` is
-  `LeaderPanel_S4Blink` (0x44 bytes). Every hidden row is an entry by
+  `FishingPanel_S4Blink` (0x44 bytes). Every hidden row is an entry by
   address (a table cell), none a fall-through.
 - **Not a function / shared tails**: none. `0x529860` and `0x5298A0` are
   reached only by `E8` from `0x5295F0` - helpers, taken as functions of their
@@ -233,64 +233,64 @@ A script (session scratchpad `e1e/controls.py`) planted each change in `effect_1
 
 | # | Function | Plant | Result |
 |---|---|---|---|
-| C1 | `LeaderPanel_S1Choose` | `Hand(0x70, 0x82u` -> `Hand(0x70, 0x83u` | refused, 3,000 of 3,000 rounds |
-| C2 | `LeaderPanel_S1Out` | `if (s[9] == 5) {` -> `if (s[9] == 4) {` | refused, 635 of 3,000 rounds |
-| C3 | `LeaderPanel_S1Out` | `BoxPrims(0x12u - (count << 3));` -> `BoxPrims(0x13u - (count << 3));` | refused, 2,673 of 3,000 rounds |
-| C4 | `LeaderPanel_S1Box2In` | `(PtrHi(s) | s[9]) + 0x44u)` -> `(PtrHi(s) | s[9]) + 0x45u)` | refused, 3,000 of 3,000 rounds |
-| C5 | `LeaderPanel_S1Box2Wait` | `if (Input_Pressed & (Field_CancelButtons | Field_ConfirmButtons)) {` -> `if (Input_Pressed & (Field_CancelButtons)) {` | refused, 556 of 3,000 rounds |
-| C6 | `LeaderPanel_S1Box2Out` | `S()[3] = 4; } Shade();` -> `S()[3] = 5; } Shade();` | refused, 306 of 3,000 rounds |
-| C7 | `LeaderPanel_S2` | `LeaderPanel_Stage2Steps, LeaderPanel_Stage2Steps_count);` -> `LeaderPanel_Stage2Steps + 1, LeaderPanel_Stage2Steps_count);` | refused, 3,000 of 3,000 rounds |
-| C8 | `LeaderPanel_S2Begin` | `Animate(1);` -> `Animate(2);` | refused, 3,000 of 3,000 rounds |
-| C9 | `LeaderPanel_S2Wait` | `SetLong(S() + 0x38, 0x410000);` -> `SetLong(S() + 0x38, 0x420000);` | refused, 948 of 3,000 rounds |
-| C10 | `LeaderPanel_S2Anim` | `if (Word(s + 0x58) != 6) return;` -> `if (Word(s + 0x58) != 7) return;` | refused, 1,983 of 3,000 rounds |
-| C11 | `LeaderPanel_S2Steer` | `!= 0x8000u ? 0x800u : 0xFFFFF800u` -> `!= 0x8000u ? 0x801u : 0xFFFFF800u` | refused, 55 of 3,000 rounds |
-| C12 | `LeaderPanel_S2Steer` | `x <= 0x60000 || x >= 0x150000` -> `x < 0x60000 || x >= 0x150000` | refused, 15 of 3,000 rounds |
-| C13 | `LeaderPanel_S3` | `LeaderPanel_Stage3Steps, LeaderPanel_Stage3Steps_count);` -> `LeaderPanel_Stage3Steps + 1, LeaderPanel_Stage3Steps_count);` | refused, 3,000 of 3,000 rounds |
-| C14 | `LeaderPanel_S3Begin` | `B(at::kEff4Mode) = 1;` -> `B(at::kEff4Mode) = 3;` | refused, 3,000 of 3,000 rounds |
-| C15 | `LeaderPanel_S3Run` | `(x >= 0x120000 && dx > 0)` -> `(x > 0x120000 && dx > 0)` | refused, 87 of 3,000 rounds |
-| C16 | `LeaderPanel_S3Run` | `t[2] = 5;` -> `t[2] = 6;` | refused, 359 of 3,000 rounds |
-| C17 | `LeaderPanel_S3Run` | `animation = 6;` -> `animation = 7;` | refused, 419 of 3,000 rounds |
-| C18 | `LeaderPanel_S3Run` | `if (step > 0) Tick();` -> `if (step >= 0) Tick();` | refused, 255 of 3,000 rounds |
-| C19 | `LeaderPanel_S3Run` | `SetL(at::kEff0StepZ, static_cast<U>(Long(r + 4)));` -> `SetL(at::kEff0StepZ, static_cast<U>(Long(r + 8)));` | refused, 70 of 3,000 rounds |
-| C20 | `LeaderPanel_S3Hold` | `MoveScript_F3Divisor = 0x40;` -> `MoveScript_F3Divisor = 0x41;` | refused, 2,056 of 3,000 rounds |
-| C21 | `LeaderPanel_S3End` | `if (Field_Kind2Hold != 0 || B(at::kEff3State) != 0) return;` -> `if (Field_Kind2Hold != 0) return;` | refused, 1,215 of 3,000 rounds |
-| C22 | `LeaderPanel_S4` | `LeaderPanel_Stage4Steps, LeaderPanel_Stage4Steps_count);` -> `LeaderPanel_Stage4Steps + 1, LeaderPanel_Stage4Steps_count);` | refused, 3,000 of 3,000 rounds |
-| C23 | `LeaderPanel_S4Begin` | `SH_CALL(Music_FadeOut)(8);` -> `SH_CALL(Music_FadeOut)(9);` | refused, 3,000 of 3,000 rounds |
-| C24 | `LeaderPanel_S4Music` | `MusicTo(0x29);` -> `MusicTo(0x2B);` | refused, 1,214 of 3,000 rounds |
-| C25 | `LeaderPanel_S4Run` | `p[1] = 6;` -> `p[1] = 7;` | refused, 575 of 3,000 rounds |
-| C26 | `LeaderPanel_S4Run` | `Animate(8);` -> `Animate(9);` | refused, 470 of 3,000 rounds |
-| C27 | `LeaderPanel_S4Run` | `B(at::kEff5Count) = static_cast<unsigned char>(B(at::kEff5Count) - 1);` -> `B(at::kEff5Count) = static_cast<unsigned char>(B(at::kEff5Count) + 1);` | refused, 813 of 3,000 rounds |
-| C28 | `LeaderPanel_S4Run` | `static_cast<signed char>(RecordA()[5])` -> `static_cast<signed char>(RecordA()[6])` | refused, 468 of 3,000 rounds |
-| C29 | `LeaderPanel_S4Pose` | `static_cast<signed char>(a[7])` -> `static_cast<signed char>(a[6])` | refused, 2,380 of 3,000 rounds |
-| C30 | `LeaderPanel_S4Blink` | `!= 0 ? 0 : 0xFF);` -> `!= 0 ? 0 : 0xFE);` | refused, 2,611 of 3,000 rounds |
-| C31 | `LeaderPanel_S4Best` | `if (Word(p + 0x9C) > best) {` -> `if (Word(p + 0x9C) >= best) {` | refused, 63 of 3,000 rounds |
-| C32 | `LeaderPanel_S4HeaderIn` | `36u * kind) >= 2 ? 0x20C` -> `36u * kind) >= 3 ? 0x20C` | refused, 72 of 3,000 rounds |
-| C33 | `LeaderPanel_S4IconIn` | `PickedKind("LeaderPanel_S4IconIn"); Icon(48u * S()[9] + 0x80u, kind);` -> `PickedKind("LeaderPanel_S4IconIn"); Icon(48u * S()[9] + 0x81u, kind);` | refused, 3,000 of 3,000 rounds |
-| C34 | `LeaderPanel_S4RowIn` | `KindRow(PickedKind("LeaderPanel_S4RowIn"), 0, row);` -> `KindRow(PickedKind("LeaderPanel_S4RowIn"), 1, row);` | refused, 3,000 of 3,000 rounds |
-| C35 | `LeaderPanel_S4Count` | `if (B(at::kBlink) != 0) Sound(0x20D);` -> `if (B(at::kBlink) == 0) Sound(0x20D);` | refused, 894 of 3,000 rounds |
-| C36 | `LeaderPanel_S4TotalIn` | `Total(30u * S()[9] + 0x9Cu); SH_CALL(FieldPanel_DrawBlink)();` -> `Total(31u * S()[9] + 0x9Cu); SH_CALL(FieldPanel_DrawBlink)();` | refused, 2,413 of 3,000 rounds |
-| C37 | `LeaderPanel_S4Take` | `static_cast<unsigned char>(kind + 0x38)` -> `static_cast<unsigned char>(kind + 0x39)` | refused, 696 of 3,000 rounds |
-| C38 | `LeaderPanel_S4Result` | `S()[3] = 0xC;` -> `S()[3] = 0xD;` | refused, 153 of 3,000 rounds |
-| C39 | `LeaderPanel_S4ResultWait` | `if (Input_Pressed & 0x60) S()[3] = 0xE;` -> `if (Input_Pressed & 0x60) S()[3] = 0xF;` | refused, 1,067 of 3,000 rounds |
-| C40 | `LeaderPanel_S4AnyKey` | `Message(0x94, 0x43); if (Input_Pressed != 0) {` -> `Message(0x94, 0x45); if (Input_Pressed != 0) {` | refused, 3,000 of 3,000 rounds |
-| C41 | `LeaderPanel_S4Again` | `Hand(0x20, 12u * S()[6] + 0xAAu);` -> `Hand(0x20, 12u * S()[6] + 0xABu);` | refused, 3,000 of 3,000 rounds |
-| C42 | `LeaderPanel_S4Out` | `t[2] = 0xB;` -> `t[2] = 0xC;` | refused, 24 of 3,000 rounds |
-| C43 | `LeaderPanel_S5` | `LeaderPanel_Stage5Steps, LeaderPanel_Stage5Steps_count);` -> `LeaderPanel_Stage5Steps + 1, LeaderPanel_Stage5Steps_count);` | refused, 3,000 of 3,000 rounds |
-| C44 | `LeaderPanel_UseItem` | `SH_CALL(Inventory_Remove)(3, B(at::kItemA), 1)` -> `SH_CALL(Inventory_Remove)(3, B(at::kItemA), 2)` | refused, 3,000 of 3,000 rounds |
-| C45 | `LeaderPanel_S5Wait` | `Effect3Mode(3);` -> `Effect3Mode(6);` | refused, 1,271 of 3,000 rounds |
-| C46 | `LeaderPanel_Leave` | `at::kLeaveOnPress)(0x60);` -> `at::kLeaveOnPress)(0x61);` | refused, 3,000 of 3,000 rounds |
-| C47 | `LeaderPanel_S6` | `LeaderPanel_Stage6Steps, LeaderPanel_Stage6Steps_count);` -> `LeaderPanel_Stage6Steps + 1, LeaderPanel_Stage6Steps_count);` | refused, 3,000 of 3,000 rounds |
-| C48 | `LeaderPanel_S6Wait` | `LeaderPanel_S6Wait(void) { WaitThenMode(4); }` -> `LeaderPanel_S6Wait(void) { WaitThenMode(6); }` | refused, 1,182 of 3,000 rounds |
-| C49 | `LeaderPanel_S7` | `LeaderPanel_Stage7Steps, LeaderPanel_Stage7Steps_count);` -> `LeaderPanel_Stage7Steps + 1, LeaderPanel_Stage7Steps_count);` | refused, 3,000 of 3,000 rounds |
-| C50 | `LeaderPanel_S7Wait` | `LeaderPanel_S7Wait(void) { WaitThenMode(5); }` -> `LeaderPanel_S7Wait(void) { WaitThenMode(6); }` | refused, 1,189 of 3,000 rounds |
-| C51 | `LeaderPanel_S8` | `LeaderPanel_Stage8Steps, LeaderPanel_Stage8Steps_count);` -> `LeaderPanel_Stage8Steps + 1, LeaderPanel_Stage8Steps_count);` | refused, 3,000 of 3,000 rounds |
-| C52 | `LeaderPanel_S8Leave` | `SH_CALL(Sprite_SetAnimationAt)(0xA, 2);` -> `SH_CALL(Sprite_SetAnimationAt)(0xA, 3);` | refused, 957 of 3,000 rounds |
-| C53 | `LeaderPanel_S8End` | `S()[4] = 0;` -> `S()[4] = 1;` | refused, 2,026 of 3,000 rounds |
-| C54 | `LeaderPanel_S9` | `Shade(); Run("LeaderPanel_S9"` -> `Run("LeaderPanel_S9"` | refused, 3,000 of 3,000 rounds |
-| C55 | `LeaderPanel_S9Begin` | `SH_CALL(Music_FadeOut)(0x10);` -> `SH_CALL(Music_FadeOut)(0x11);` | refused, 1,223 of 3,000 rounds |
-| C56 | `LeaderPanel_S9Wait` | `if (B(at::kEff6State) != 3) return;` -> `if (B(at::kEff6State) != 4) return;` | refused, 1,015 of 3,000 rounds |
-| C57 | `LeaderPanel_S9Menu` | `if (c > 2) B(at::kEff6Choice) = 0;` -> `if (c > 3) B(at::kEff6Choice) = 0;` | refused, 121 of 3,000 rounds |
-| C58 | `LeaderPanel_S9Menu` | `else if (choice <= 1 && state == 0xE)` -> `else if (choice <= 2 && state == 0xE)` | refused, 3 of 3,000 rounds |
+| C1 | `FishingPanel_S1Choose` | `Hand(0x70, 0x82u` -> `Hand(0x70, 0x83u` | refused, 3,000 of 3,000 rounds |
+| C2 | `FishingPanel_S1Out` | `if (s[9] == 5) {` -> `if (s[9] == 4) {` | refused, 635 of 3,000 rounds |
+| C3 | `FishingPanel_S1Out` | `BoxPrims(0x12u - (count << 3));` -> `BoxPrims(0x13u - (count << 3));` | refused, 2,673 of 3,000 rounds |
+| C4 | `FishingPanel_S1Box2In` | `(PtrHi(s) | s[9]) + 0x44u)` -> `(PtrHi(s) | s[9]) + 0x45u)` | refused, 3,000 of 3,000 rounds |
+| C5 | `FishingPanel_S1Box2Wait` | `if (Input_Pressed & (Field_CancelButtons | Field_ConfirmButtons)) {` -> `if (Input_Pressed & (Field_CancelButtons)) {` | refused, 556 of 3,000 rounds |
+| C6 | `FishingPanel_S1Box2Out` | `S()[3] = 4; } Shade();` -> `S()[3] = 5; } Shade();` | refused, 306 of 3,000 rounds |
+| C7 | `FishingPanel_S2` | `FishingPanel_Stage2Steps, FishingPanel_Stage2Steps_count);` -> `FishingPanel_Stage2Steps + 1, FishingPanel_Stage2Steps_count);` | refused, 3,000 of 3,000 rounds |
+| C8 | `FishingPanel_S2Begin` | `Animate(1);` -> `Animate(2);` | refused, 3,000 of 3,000 rounds |
+| C9 | `FishingPanel_S2Wait` | `SetLong(S() + 0x38, 0x410000);` -> `SetLong(S() + 0x38, 0x420000);` | refused, 948 of 3,000 rounds |
+| C10 | `FishingPanel_S2Anim` | `if (Word(s + 0x58) != 6) return;` -> `if (Word(s + 0x58) != 7) return;` | refused, 1,983 of 3,000 rounds |
+| C11 | `FishingPanel_S2Steer` | `!= 0x8000u ? 0x800u : 0xFFFFF800u` -> `!= 0x8000u ? 0x801u : 0xFFFFF800u` | refused, 55 of 3,000 rounds |
+| C12 | `FishingPanel_S2Steer` | `x <= 0x60000 || x >= 0x150000` -> `x < 0x60000 || x >= 0x150000` | refused, 15 of 3,000 rounds |
+| C13 | `FishingPanel_S3` | `FishingPanel_Stage3Steps, FishingPanel_Stage3Steps_count);` -> `FishingPanel_Stage3Steps + 1, FishingPanel_Stage3Steps_count);` | refused, 3,000 of 3,000 rounds |
+| C14 | `FishingPanel_S3Begin` | `B(at::kEff4Mode) = 1;` -> `B(at::kEff4Mode) = 3;` | refused, 3,000 of 3,000 rounds |
+| C15 | `FishingPanel_S3Run` | `(x >= 0x120000 && dx > 0)` -> `(x > 0x120000 && dx > 0)` | refused, 87 of 3,000 rounds |
+| C16 | `FishingPanel_S3Run` | `t[2] = 5;` -> `t[2] = 6;` | refused, 359 of 3,000 rounds |
+| C17 | `FishingPanel_S3Run` | `animation = 6;` -> `animation = 7;` | refused, 419 of 3,000 rounds |
+| C18 | `FishingPanel_S3Run` | `if (step > 0) Tick();` -> `if (step >= 0) Tick();` | refused, 255 of 3,000 rounds |
+| C19 | `FishingPanel_S3Run` | `SetL(at::kEff0StepZ, static_cast<U>(Long(r + 4)));` -> `SetL(at::kEff0StepZ, static_cast<U>(Long(r + 8)));` | refused, 70 of 3,000 rounds |
+| C20 | `FishingPanel_S3Hold` | `MoveScript_F3Divisor = 0x40;` -> `MoveScript_F3Divisor = 0x41;` | refused, 2,056 of 3,000 rounds |
+| C21 | `FishingPanel_S3End` | `if (Field_Kind2Hold != 0 || B(at::kEff3State) != 0) return;` -> `if (Field_Kind2Hold != 0) return;` | refused, 1,215 of 3,000 rounds |
+| C22 | `FishingPanel_S4` | `FishingPanel_Stage4Steps, FishingPanel_Stage4Steps_count);` -> `FishingPanel_Stage4Steps + 1, FishingPanel_Stage4Steps_count);` | refused, 3,000 of 3,000 rounds |
+| C23 | `FishingPanel_S4Begin` | `SH_CALL(Music_FadeOut)(8);` -> `SH_CALL(Music_FadeOut)(9);` | refused, 3,000 of 3,000 rounds |
+| C24 | `FishingPanel_S4Music` | `MusicTo(0x29);` -> `MusicTo(0x2B);` | refused, 1,214 of 3,000 rounds |
+| C25 | `FishingPanel_S4Run` | `p[1] = 6;` -> `p[1] = 7;` | refused, 575 of 3,000 rounds |
+| C26 | `FishingPanel_S4Run` | `Animate(8);` -> `Animate(9);` | refused, 470 of 3,000 rounds |
+| C27 | `FishingPanel_S4Run` | `B(at::kEff5Count) = static_cast<unsigned char>(B(at::kEff5Count) - 1);` -> `B(at::kEff5Count) = static_cast<unsigned char>(B(at::kEff5Count) + 1);` | refused, 813 of 3,000 rounds |
+| C28 | `FishingPanel_S4Run` | `static_cast<signed char>(RecordA()[5])` -> `static_cast<signed char>(RecordA()[6])` | refused, 468 of 3,000 rounds |
+| C29 | `FishingPanel_S4Pose` | `static_cast<signed char>(a[7])` -> `static_cast<signed char>(a[6])` | refused, 2,380 of 3,000 rounds |
+| C30 | `FishingPanel_S4Blink` | `!= 0 ? 0 : 0xFF);` -> `!= 0 ? 0 : 0xFE);` | refused, 2,611 of 3,000 rounds |
+| C31 | `FishingPanel_S4Best` | `if (Word(p + 0x9C) > best) {` -> `if (Word(p + 0x9C) >= best) {` | refused, 63 of 3,000 rounds |
+| C32 | `FishingPanel_S4HeaderIn` | `36u * kind) >= 2 ? 0x20C` -> `36u * kind) >= 3 ? 0x20C` | refused, 72 of 3,000 rounds |
+| C33 | `FishingPanel_S4IconIn` | `PickedKind("FishingPanel_S4IconIn"); Icon(48u * S()[9] + 0x80u, kind);` -> `PickedKind("FishingPanel_S4IconIn"); Icon(48u * S()[9] + 0x81u, kind);` | refused, 3,000 of 3,000 rounds |
+| C34 | `FishingPanel_S4RowIn` | `KindRow(PickedKind("FishingPanel_S4RowIn"), 0, row);` -> `KindRow(PickedKind("FishingPanel_S4RowIn"), 1, row);` | refused, 3,000 of 3,000 rounds |
+| C35 | `FishingPanel_S4Count` | `if (B(at::kBlink) != 0) Sound(0x20D);` -> `if (B(at::kBlink) == 0) Sound(0x20D);` | refused, 894 of 3,000 rounds |
+| C36 | `FishingPanel_S4TotalIn` | `Total(30u * S()[9] + 0x9Cu); SH_CALL(FieldPanel_DrawBlink)();` -> `Total(31u * S()[9] + 0x9Cu); SH_CALL(FieldPanel_DrawBlink)();` | refused, 2,413 of 3,000 rounds |
+| C37 | `FishingPanel_S4Take` | `static_cast<unsigned char>(kind + 0x38)` -> `static_cast<unsigned char>(kind + 0x39)` | refused, 696 of 3,000 rounds |
+| C38 | `FishingPanel_S4Result` | `S()[3] = 0xC;` -> `S()[3] = 0xD;` | refused, 153 of 3,000 rounds |
+| C39 | `FishingPanel_S4ResultWait` | `if (Input_Pressed & 0x60) S()[3] = 0xE;` -> `if (Input_Pressed & 0x60) S()[3] = 0xF;` | refused, 1,067 of 3,000 rounds |
+| C40 | `FishingPanel_S4AnyKey` | `Message(0x94, 0x43); if (Input_Pressed != 0) {` -> `Message(0x94, 0x45); if (Input_Pressed != 0) {` | refused, 3,000 of 3,000 rounds |
+| C41 | `FishingPanel_S4Again` | `Hand(0x20, 12u * S()[6] + 0xAAu);` -> `Hand(0x20, 12u * S()[6] + 0xABu);` | refused, 3,000 of 3,000 rounds |
+| C42 | `FishingPanel_S4Out` | `t[2] = 0xB;` -> `t[2] = 0xC;` | refused, 24 of 3,000 rounds |
+| C43 | `FishingPanel_S5` | `FishingPanel_Stage5Steps, FishingPanel_Stage5Steps_count);` -> `FishingPanel_Stage5Steps + 1, FishingPanel_Stage5Steps_count);` | refused, 3,000 of 3,000 rounds |
+| C44 | `FishingPanel_UseItem` | `SH_CALL(Inventory_Remove)(3, B(at::kItemA), 1)` -> `SH_CALL(Inventory_Remove)(3, B(at::kItemA), 2)` | refused, 3,000 of 3,000 rounds |
+| C45 | `FishingPanel_S5Wait` | `Effect3Mode(3);` -> `Effect3Mode(6);` | refused, 1,271 of 3,000 rounds |
+| C46 | `FishingPanel_Leave` | `at::kLeaveOnPress)(0x60);` -> `at::kLeaveOnPress)(0x61);` | refused, 3,000 of 3,000 rounds |
+| C47 | `FishingPanel_S6` | `FishingPanel_Stage6Steps, FishingPanel_Stage6Steps_count);` -> `FishingPanel_Stage6Steps + 1, FishingPanel_Stage6Steps_count);` | refused, 3,000 of 3,000 rounds |
+| C48 | `FishingPanel_S6Wait` | `FishingPanel_S6Wait(void) { WaitThenMode(4); }` -> `FishingPanel_S6Wait(void) { WaitThenMode(6); }` | refused, 1,182 of 3,000 rounds |
+| C49 | `FishingPanel_S7` | `FishingPanel_Stage7Steps, FishingPanel_Stage7Steps_count);` -> `FishingPanel_Stage7Steps + 1, FishingPanel_Stage7Steps_count);` | refused, 3,000 of 3,000 rounds |
+| C50 | `FishingPanel_S7Wait` | `FishingPanel_S7Wait(void) { WaitThenMode(5); }` -> `FishingPanel_S7Wait(void) { WaitThenMode(6); }` | refused, 1,189 of 3,000 rounds |
+| C51 | `FishingPanel_S8` | `FishingPanel_Stage8Steps, FishingPanel_Stage8Steps_count);` -> `FishingPanel_Stage8Steps + 1, FishingPanel_Stage8Steps_count);` | refused, 3,000 of 3,000 rounds |
+| C52 | `FishingPanel_S8Leave` | `SH_CALL(Sprite_SetAnimationAt)(0xA, 2);` -> `SH_CALL(Sprite_SetAnimationAt)(0xA, 3);` | refused, 957 of 3,000 rounds |
+| C53 | `FishingPanel_S8End` | `S()[4] = 0;` -> `S()[4] = 1;` | refused, 2,026 of 3,000 rounds |
+| C54 | `FishingPanel_S9` | `Shade(); Run("FishingPanel_S9"` -> `Run("FishingPanel_S9"` | refused, 3,000 of 3,000 rounds |
+| C55 | `FishingPanel_S9Begin` | `SH_CALL(Music_FadeOut)(0x10);` -> `SH_CALL(Music_FadeOut)(0x11);` | refused, 1,223 of 3,000 rounds |
+| C56 | `FishingPanel_S9Wait` | `if (B(at::kEff6State) != 3) return;` -> `if (B(at::kEff6State) != 4) return;` | refused, 1,015 of 3,000 rounds |
+| C57 | `FishingPanel_S9Menu` | `if (c > 2) B(at::kEff6Choice) = 0;` -> `if (c > 3) B(at::kEff6Choice) = 0;` | refused, 121 of 3,000 rounds |
+| C58 | `FishingPanel_S9Menu` | `else if (choice <= 1 && state == 0xE)` -> `else if (choice <= 2 && state == 0xE)` | refused, 3 of 3,000 rounds |
 
 **2026-10-05, under the repaired disturbance (round fourteen's review, item
 1).** Before `b9dfe34` the group's `Disturb` switched on `h % 12`, which never
@@ -306,10 +306,10 @@ the same plant with the old switch put back in a scratch build:
 
 | # | Function | Plant | Result |
 |---|---|---|---|
-| C59 | `LeaderPanel_S3Run` | record 4's state read once on entry, not again after `Effect3Mode(1)` (case 0) | refused, 1 of 3,000 rounds; under `h % 12` 0 |
-| C60 | `LeaderPanel_S3Run` | the pose for `0x6BC71C` read before `0x52B2E0`, not after `0x52B370` (case 3) | refused, 1,000 of 3,000 rounds; under `h % 12` 989 |
-| C61 | `LeaderPanel_S1Out` | `+6` read on entry, not after `FieldPanel_DrawBox3` (case 6) | refused, 2 of 3,000 rounds; under `h % 12` 2 |
-| C62 | `LeaderPanel_S3Run` | record 0's y step read before `0x52B1B0`, not after (case 9) | refused, 7 of 3,000 rounds; under `h % 12` 0 |
+| C59 | `FishingPanel_S3Run` | record 4's state read once on entry, not again after `Effect3Mode(1)` (case 0) | refused, 1 of 3,000 rounds; under `h % 12` 0 |
+| C60 | `FishingPanel_S3Run` | the pose for `0x6BC71C` read before `0x52B2E0`, not after `0x52B370` (case 3) | refused, 1,000 of 3,000 rounds; under `h % 12` 989 |
+| C61 | `FishingPanel_S1Out` | `+6` read on entry, not after `FieldPanel_DrawBox3` (case 6) | refused, 2 of 3,000 rounds; under `h % 12` 2 |
+| C62 | `FishingPanel_S3Run` | record 0's y step read before `0x52B1B0`, not after (case 9) | refused, 7 of 3,000 rounds; under `h % 12` 0 |
 
 All four refused. C59 and C62 test only the formerly dead cases (0 under the
 old switch) and are refused thinly, 1 and 7 rounds: `S3Run` reads record 4's
@@ -327,9 +327,9 @@ rounds, 0 mismatches.
 
 **2026-10-05, the round's end (debt 17): two louder stand-ins.** For C59 and
 C62 the stand-ins of the calls just before the re-read now move the cell, a
-quarter of the time each, from the noise: `LeaderPanel_Effect3Mode`
+quarter of the time each, from the noise: `FishingPanel_Effect3Mode`
 (`0x52B2A0`) record 4's state (0 half of those, else 0..4), and
-`LeaderPanel_PoseSound` (`0x52B1B0`) record 0's y step (0 half of those, else
+`FishingPanel_PoseSound` (`0x52B1B0`) record 0's y step (0 half of those, else
 a value from the noise). The same script, in this worktree, 3,000 rounds: the
 group's shadow 144,000 rounds, 0 mismatches; **62 of 62 refused by a count**.
 C59 1 -> **19**, C62 7 -> **449**; C60 992, C61 2 (the harness's case 4, as
@@ -337,9 +337,9 @@ above), the weakest of the rest C58 3, C12 18, C42 28 as before; the other
 counts moved by a few rounds at most (C2 549, C15 80, C19 62, C31 71).
 
 **C58 and C61 made cheap (2026-10-06, [`round-14-cleanup.md`](round-14-cleanup.md)
-section 7):** the seed puts `LeaderPanel_S9Menu`'s record 6 on choice 2 and
+section 7):** the seed puts `FishingPanel_S9Menu`'s record 6 on choice 2 and
 state 0xE half the time (the one pair whose confirm the original leaves be),
-and `LeaderPanel_S1Out`'s slide at 4 (one short of its end) half the time;
+and `FishingPanel_S1Out`'s slide at 4 (one short of its end) half the time;
 `FieldPanel_DrawBox3`'s stand-in (`Box3Effect`) turns the record's `+6` over
 half the time under `S1Out`, which reads it again after the box. Of 3,000:
 **C58 3 -> 62, C61 2 -> 791**; C12 23, C42 40.
@@ -371,7 +371,7 @@ dispatcher, `Field_LeaderStates[9]`), stages 0, 1, 10, 11 (`0x5288A0`,
 group's names.
 
 **Inbound**: none from outside the group but the tables - the only
-references to the 48 are the cells of `LeaderPanel_Stages` and the steps
+references to the 48 are the cells of `FishingPanel_Stages` and the steps
 tables, and `0x5295F0`'s two `E8` to `0x529860` / `0x5298A0`.
 
 **Rebinding**: `grep -rn -i` for each of the 48 addresses over `src/game`

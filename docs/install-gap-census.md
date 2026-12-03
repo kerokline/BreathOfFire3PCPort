@@ -876,7 +876,7 @@ New from the round, each one line in [`owner-review.md`](owner-review.md)
 - `0x66A094`'s layout;
 - the FR / DE music-player labels;
 - D310's format against a disc copy;
-- the two disputed `LeaderPanel` `psx` entries;
+- the two disputed `FishingPanel` `psx` entries;
 - the Defender exclusion.
 
 ## For the other files

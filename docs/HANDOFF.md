@@ -85,7 +85,7 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
           **Next: Y2b, the scenes** (its section 5 and 8.3: leaves L3-L8, frames 9, 23, 24; chapter-jump saves at
           each step's sleep; `Scena17_Outro00` and site 28 on `myriaFightAndEnding`). The scene steps under the
           menu are left not portable. **Y2c and Y2d wait for recipes that reach them** (a chapter-3 object, the
-          stage-8 leader panel): a resume entry no take has proved is not built.
+          stage-8 fishing panel): a resume entry no take has proved is not built.
      **After the round, the x87 rewrite** (IDEAS I75 step 1). Owed by a person: the probe's app on a phone, the probe
      on the Pi (`platform-probes.md` 5); recipes for Y2c and Y2d.
 
