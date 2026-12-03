@@ -416,8 +416,8 @@ extern "C" void __cdecl SndBuf_SetVolume(void* buffer, int level) {
         "fistpll %[value]\n\t"
         "fldcw %[saved]\n\t"
         : [value] "=m"(value), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [level] "m"(level), [inverse] "m"(*reinterpret_cast<const float*>(static_cast<std::uintptr_t>(sound::kInverse127At))),
-          [scale] "m"(*reinterpret_cast<const float*>(static_cast<std::uintptr_t>(sound::k10000At)))
+        : [level] "m"(level), [inverse] "m"(*Wide(const float*, static_cast<std::uint32_t>(sound::kInverse127At))),
+          [scale] "m"(*Wide(const float*, static_cast<std::uint32_t>(sound::k10000At)))
         : "eax", "st");
     sound::Method<ComValue>(buffer, sound::kSetVolume)(buffer, static_cast<std::uint32_t>(static_cast<std::uint64_t>(value)));
 }
@@ -506,6 +506,53 @@ extern "C" void* __cdecl Music_OpenDecoder(const void* file, unsigned size) {
     return sound::g.mp3_start(decoder) == 0 ? decoder : nullptr;
 }
 
+// Music_Events, kept as a value (docs/based-image-design.md 5.4): the game
+// holds the two events in 32-bit slots and hands them back to the system,
+// never dereferencing them. On the 32-bit and narrow builds the slot holds
+// the event itself, as today (the macros are the slot's own store and read).
+// In the based build the event lies outside the window (a kernel handle on
+// Windows; on POSIX an object of the seam's static pool, os/posix/event.cpp,
+// which the based start-up does not place in the window), so the slot holds
+// index + 1 into a table of ours, as the DirectInput objects do (d_input.cpp):
+// 0 stays null, and the readers below look the event up. An entry is given
+// back when its event is closed; the slot keeps the stale index, as the
+// original keeps the closed handle.
+namespace {
+#if defined(BOF3X_BASED)
+constexpr unsigned kMusicEvents = 8;
+void* g_music_events[kMusicEvents];
+void* MusicEventWord(void* event) {
+    if (!event) return nullptr;
+    for (unsigned i = 0; i < kMusicEvents; ++i)
+        if (!g_music_events[i]) {
+            g_music_events[i] = event;
+            return BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(i + 1)));   // a handle, not a place
+        }
+    bof3::Fatal("Music_Events: all %u entries of the event table are taken (docs/based-image-design.md 5.4)",
+                kMusicEvents);
+}
+void* MusicEventOf(void* word) {
+    const auto i = reinterpret_cast<std::uintptr_t>(word);
+    if (i == 0) return nullptr;
+    if (i > kMusicEvents || !g_music_events[i - 1])
+        bof3::Fatal("Music_Events: the word %u names no live event of the table (docs/based-image-design.md 5.4)",
+                    static_cast<unsigned>(i));
+    return g_music_events[i - 1];
+}
+void MusicEventClosed(void* word) {
+    const auto i = reinterpret_cast<std::uintptr_t>(word);
+    if (i != 0 && i <= kMusicEvents) g_music_events[i - 1] = nullptr;
+}
+#define MUSIC_EVENT_SET(slot, event) ((slot).SetValue(MusicEventWord(event)))
+#define MUSIC_EVENT(slot) (MusicEventOf((slot).Value()))
+#define MUSIC_EVENT_CLOSED(slot) (MusicEventClosed((slot).Value()))
+#else
+#define MUSIC_EVENT_SET(slot, event) ((slot) = (event))
+#define MUSIC_EVENT(slot) (slot)
+#define MUSIC_EVENT_CLOSED(slot) ((void)0)
+#endif
+}  // namespace
+
 // original 0x5A6DF0: the streaming buffer's two notifications - one event as
 // the play cursor passes the start, one at the half.
 // As the original has it: QueryInterface's result is not looked at; the first
@@ -515,11 +562,11 @@ extern "C" std::int32_t __cdecl Music_SetNotify(void* buffer) {
     // The slot as QueryInterface's out parameter (void**): the 32-bit spelling,
     // as Snd_Init's (sound_rest.cpp); B5's sound layer replaces it.
     sound::Method<ComQuery>(buffer, kQueryInterface)(buffer, sound::At(kIidNotify), reinterpret_cast<void**>(&Music_Notify));
-    Music_Events[0] = sound::g.create_event(nullptr, 0, 0, nullptr);
+    MUSIC_EVENT_SET(Music_Events[0], sound::g.create_event(nullptr, 0, 0, nullptr));
     void* const second = sound::g.create_event(nullptr, 0, 0, nullptr);
-    Music_Events[1] = second;
+    MUSIC_EVENT_SET(Music_Events[1], second);
     struct Position { std::uint32_t offset; void* event; };
-    const Position positions[2] = {{0, Music_Events[0]}, {kHalf, second}};
+    const Position positions[2] = {{0, MUSIC_EVENT(Music_Events[0])}, {kHalf, second}};
     void* const notify = Music_Notify;
     return sound::Method<ComPositions>(notify, kSetNotificationPositions)(notify, 2, positions);
 }
@@ -622,8 +669,8 @@ extern "C" void __cdecl Music_SetVolume(float volume) {
         "fistpll %[level]\n\t"
         "fldcw %[saved]\n\t"
         : [level] "=m"(level), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [volume] "m"(volume), [inverse] "m"(*reinterpret_cast<const float*>(static_cast<std::uintptr_t>(kInverse127At))),
-          [scale] "m"(*reinterpret_cast<const float*>(static_cast<std::uintptr_t>(k10000At)))
+        : [volume] "m"(volume), [inverse] "m"(*Wide(const float*, static_cast<std::uint32_t>(kInverse127At))),
+          [scale] "m"(*Wide(const float*, static_cast<std::uint32_t>(k10000At)))
         : "eax", "st");
     sound::Method<ComValue>(buffer, kSetVolume)(buffer, static_cast<std::uint32_t>(static_cast<std::uint64_t>(level)));
 }
@@ -722,10 +769,12 @@ extern "C" void __cdecl Music_Release(void) {
     void* const notify = Music_Notify;
     if (notify) {
         sound::Method<sound::ComCall>(notify, sound::kRelease)(notify);
-        void* const first = Music_Events[0];
+        void* const first = MUSIC_EVENT(Music_Events[0]);
         Music_Notify = nullptr;
         sound::g.close_handle(first);
-        sound::g.close_handle(Music_Events[1]);
+        MUSIC_EVENT_CLOSED(Music_Events[0]);
+        sound::g.close_handle(MUSIC_EVENT(Music_Events[1]));
+        MUSIC_EVENT_CLOSED(Music_Events[1]);
     }
     void* const decoder = Music_Decoder;
     if (decoder) {
@@ -807,7 +856,7 @@ extern "C" void __cdecl Music_Pump(void) {
     // on x86-64; Music_Events is two 32-bit image slots. Handed on as they
     // stand, the wait read one merged handle and the word after them, failed
     // every frame, and the ring was never refilled after its first half.
-    void* const events[2] = {Music_Events[0], Music_Events[1]};
+    void* const events[2] = {MUSIC_EVENT(Music_Events[0]), MUSIC_EVENT(Music_Events[1])};
     const unsigned signalled = sound::g.msg_wait(2, events, 0, 0, 0xFF);
 #endif
     if (signalled >= 2) return;

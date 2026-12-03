@@ -1579,12 +1579,12 @@ extern "C" void __cdecl Gfx_CommitPrim(unsigned slot, unsigned size) {
         // Diagnostic only (BOF3X_DRAWORDER): the original's silent skip.
         if (draw_order::Tagging())
             bof3::Log("draworder   packet pool full: a %u-byte primitive for slot %u skipped (next %08X, limit %08X) from %08X",
-                      size, slot & 0xFF, next, limit, Low32(__builtin_return_address(0)));
+                      size, slot & 0xFF, next, limit, CallerTag(__builtin_return_address(0)));
         return;
     }
     slot &= 0xFF;
     if (draw_order::g_on)   // BOF3X_DRAWORDER, diagnostic only
-        draw_order::TagCommit(next, slot, Low32(__builtin_return_address(0)));
+        draw_order::TagCommit(next, slot, CallerTag(__builtin_return_address(0)));
     // DIV-0071 (layering.h): what a map cell's record run draws, for the next
     // pass's verdicts; only while DrawLayer_Open runs a record under mode 1.
     if (layering::g_in_run) layering::RunPrim(Gfx_PacketNext, size);

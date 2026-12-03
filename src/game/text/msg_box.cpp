@@ -1430,7 +1430,7 @@ extern "C" __attribute__((noinline, disable_tail_calls)) void __cdecl MsgBox_Sys
         return;
     }
     if (id == 0x90) {
-        const std::uint32_t resume = Address(__builtin_return_address(0));
+        const std::uint32_t resume = CallerTag(__builtin_return_address(0));   // tails: the fuzz's alone (code words shape 9)
         if (resume == mode_states::g.tails[0] || resume == mode_states::g.tails[1]) {
             CodeFn(mode_states::Handler, resume)();
             return;

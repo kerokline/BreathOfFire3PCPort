@@ -35,10 +35,11 @@ extern "C" __attribute__((used)) std::uint32_t Bof3_ImageMove = 0;
 
 namespace bof3 {
 
-#if !defined(_WIN32)
+#if !defined(_WIN32) || defined(BOF3X_BASED)
 // ImageBase()'s source off Windows (image_base.h): no process environment
 // block holds the image's base, so the start-up that mapped the image says
-// where, once, before anything places an address.
+// where, once, before anything places an address. The based build on Windows
+// too: its executable is not the image (docs/based-image-design.md 3.3).
 namespace image {
 std::uint32_t g_runBase = 0;
 

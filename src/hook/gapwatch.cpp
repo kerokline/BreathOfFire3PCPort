@@ -319,8 +319,16 @@ LONG CALLBACK OnException(EXCEPTION_POINTERS* info) {
     // The guarded pages are the image's, below 4 GB: a guard fault above it
     // (a thread stack's, on x86-64) is someone else's before any narrowing.
     const std::uintptr_t fault = rec->ExceptionInformation[1];
+#if defined(BOF3X_BASED)
+    // The based build: the image lies in the window, a guard fault outside it
+    // is someone else's, and the page is named by its word
+    // (docs/based-image-design.md 9.2).
+    if (fault - image::g_window > 0xFFFFFFFFu) return EXCEPTION_CONTINUE_SEARCH;
+    const auto addr = static_cast<std::uint32_t>(fault - image::g_window);
+#else
     if (fault > 0xFFFFFFFFu) return EXCEPTION_CONTINUE_SEARCH;
     const auto addr = static_cast<std::uint32_t>(fault);
+#endif
     const int pi = FindPage(addr & ~(kPage - 1));
     if (pi < 0) return EXCEPTION_CONTINUE_SEARCH;   // not ours: a thread stack's guard, someone else's
     WPage& pg = g_page[pi];

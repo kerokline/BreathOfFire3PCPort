@@ -3296,12 +3296,12 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl MapView_LinkPrimAt(s
     // row alone; this says who linked it.
     if (draw_order::Tagging())
         bof3::Log("draworder   linked %08X (%u bytes) into row %d from %08X", prim, bytes, row,
-                  Low32(__builtin_return_address(0)));
+                  CallerTag(__builtin_return_address(0)));
     const world_map::U bound = (static_cast<world_map::U>(AtWorldMap(world_map::at::Gfx_BufferIndexAt())[0]) << 16) + ::bof3::Img(kPoolBound);
     if (bound <= prim + bytes) {
         if (draw_order::Tagging())
             bof3::Log("draworder   packet pool full: a %u-byte primitive for row %d skipped (MapView_LinkPrimAt) from %08X", bytes, row,
-                      Low32(__builtin_return_address(0)));
+                      CallerTag(__builtin_return_address(0)));
         return;
     }
     const world_map::U slot_index = static_cast<world_map::U>(row) * 6u;

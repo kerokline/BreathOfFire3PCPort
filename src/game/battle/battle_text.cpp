@@ -41,7 +41,9 @@ constexpr std::uint32_t kPcRoom = 8;      // the PC's (0x44A8E4, push 8)
 constexpr std::uint32_t kShipped[kCount] = {0x669D7C, 0x669D84, 0x669D8C, 0x669D94, 0x669D9C, 0x669DA4,
                                             0x669DAC, 0x669DB4, 0x669DBC, 0x669DC4, 0x669DD0, 0x669DD8};
 
-char g_messages[kCount][kRoom + 1];
+// The shipped table's words name them: in the based build they lie in the
+// room of ours (docs/based-image-design.md 5.2).
+BOF3_IN_WINDOW(char[kCount][kRoom + 1], g_messages);
 std::uint32_t g_room = kPcRoom;
 
 }  // namespace

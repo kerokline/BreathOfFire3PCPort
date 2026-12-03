@@ -103,8 +103,10 @@ constexpr std::uint32_t kIconCircle = 0xA00 + 100 + 1;
 constexpr unsigned kEntries = 6;
 #define FISH_ICON(k)                                                               \
     {static_cast<unsigned char>(0x80 | ((kIconCircle + (k)) >> 8)), static_cast<unsigned char>(kIconCircle + (k)), 0}
-constexpr unsigned char kLabelCodes[kEntries][3] = {FISH_ICON(0), FISH_ICON(1), FISH_ICON(2),
-                                                    FISH_ICON(3), FISH_ICON(4), FISH_ICON(5)};
+// A word of a label draw names a row (effect_kind_0f.cpp LabelDraw.text): the
+// room of ours when based (docs/based-image-census.md 10.3).
+BOF3_IN_WINDOW(const unsigned char[kEntries][3], kLabelCodes, {FISH_ICON(0), FISH_ICON(1), FISH_ICON(2),
+                                                             FISH_ICON(3), FISH_ICON(4), FISH_ICON(5)});
 #undef FISH_ICON
 
 // DIV-0136: the label through sigma. The six entries of 0x66A2FC in the
@@ -127,9 +129,12 @@ constexpr unsigned kNameCount = 8, kNameCountLatin = 12;   // the PC's count; th
 
 namespace sg = bof3x::input::sigma;
 
-char g_lines[kLineCount][kLineRoom];
-char g_tabs[kTabCount][kTabRoom];
-char g_heads[kHeadCount][kHeadRoom];
+// The image's line and tab records name these by words (Repoint), and a label
+// draw g_disc_labels: the room of ours when based (docs/based-image-census.md
+// 10.3, 10.4; g_heads beside them).
+BOF3_IN_WINDOW(char[kLineCount][kLineRoom], g_lines);
+BOF3_IN_WINDOW(char[kTabCount][kTabRoom], g_tabs);
+BOF3_IN_WINDOW(char[kHeadCount][kHeadRoom], g_heads);
 // D279 (2026-10-18): tag 4, the disc's own three button labels (a Japanese
 // disc's; tools/loc_build.py convert_fishing_ja), one character each by the
 // label byte's entry (circle, cross, triangle), read by Label() in place of
@@ -137,7 +142,7 @@ char g_heads[kHeadCount][kHeadRoom];
 // Capcom's reads).
 constexpr unsigned kDiscLabelCount = 3;            // tools/loc_build.py FISH_LABEL_COUNT
 constexpr unsigned kDiscLabelRoom = 8;             // tools/loc_build.py FISH_LABEL_ROOM
-char g_disc_labels[kDiscLabelCount][kDiscLabelRoom];
+BOF3_IN_WINDOW(char[kDiscLabelCount][kDiscLabelRoom], g_disc_labels);
 bool g_disc_labels_armed = false;
 bool g_on = false;
 // PatchBytes "FishingLabelSigma" (DIV-0136), set by FishingText_Arm.

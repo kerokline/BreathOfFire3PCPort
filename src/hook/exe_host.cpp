@@ -65,6 +65,10 @@
 #include "hook/statehash.h"
 #include "hook/wav_dump.h"
 #include "audio/sound_sdl.h"
+#if defined(BOF3X_BASED)
+#include "hook/exe_window.h"
+#include "os/placed.h"
+#endif
 
 namespace bof3 {
 namespace {
@@ -77,7 +81,9 @@ using namespace exe_layout;
 // both where they differ.
 void* At(std::uint32_t place) { return Wide(void*, place); }
 void* Place(std::uint32_t va) { return At(Img(va)); }
+#if !defined(BOF3X_BASED)
 std::uint32_t AsU32(const void* p) { return Low32(p); }   // a region's base inside the image: below 4 GB, or a Fatal
+#endif
 
 bool EnvSet(const char* name) { return GetEnvironmentVariableA(name, nullptr, 0) > 0; }
 
@@ -108,6 +114,84 @@ void RefuseHostedSwitches() {
 
 // --- 2. The layout ---------------------------------------------------------
 
+#if defined(BOF3X_BASED)
+// The based build (docs/based-image-design.md 2.3, 3.3): no section of the
+// executable is the image. bof3x.dll's .CRT$XCB entry reserved the window and
+// opened its rows before any initialiser (exe_window_win32.cpp); here what it
+// did is reported and read back from the system, and what it could not do is
+// refused by name.
+using namespace window_layout;
+
+[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, std::uint32_t error) {
+    const std::string held = os::MemHolders(lo, hi);
+    Fatal("start-up: %s, 0x%llX..0x%llX, could not be made (error %lu); what holds it now (VirtualQuery):\n%s", what,
+          static_cast<unsigned long long>(lo), static_cast<unsigned long long>(hi), static_cast<unsigned long>(error),
+          held.empty() ? "(nothing: it was taken and given back, or the system refused it)" : held.c_str());
+}
+
+// Each part of the words [lo, hi) as the entry left it: `opened` committed
+// read-write, private, not executable; else reserved with no access. Both in
+// the window's one reservation.
+void CheckRange(const char* name, std::uint32_t lo, std::uint32_t hi, bool opened) {
+    for (std::uint64_t a = lo; a < hi;) {
+        MEMORY_BASIC_INFORMATION m{};
+        const auto word = static_cast<std::uint32_t>(a);
+        if (!VirtualQuery(At(word), &m, sizeof m)) Fatal("layout: VirtualQuery(word 0x%08X) failed, error %lu", (unsigned)word, GetLastError());
+        const bool ok = m.AllocationBase == reinterpret_cast<void*>(image::g_window) &&
+                        (opened ? m.State == MEM_COMMIT && m.Type == MEM_PRIVATE && m.Protect == PAGE_READWRITE
+                                : m.State == MEM_RESERVE);
+        if (!ok)
+            Fatal("layout: %s at word 0x%08X is not as the start-up left it (%s; state 0x%lX type 0x%lX protect 0x%lX "
+                  "allocation %p, the window at 0x%llX)",
+                  name, (unsigned)word, opened ? "committed read-write" : "reserved, no access", m.State, m.Type,
+                  m.Protect, m.AllocationBase, static_cast<unsigned long long>(image::g_window));
+        a = reinterpret_cast<std::uintptr_t>(m.BaseAddress) + m.RegionSize - image::g_window;
+    }
+}
+
+void CheckLayout() {
+    CheckRange("the image's header page", Img(kImageBase), Img(kStubVa), false);
+    CheckRange(".stub", Img(kStubVa), Img(kGameVa), false);
+    CheckRange(".game", Img(kGameVa), Img(kPoolVa), true);
+    CheckRange(".pool", Img(kPoolVa), Img(kOwnVa), true);
+    CheckRange("the stack's guard", kStackGuard.lo, kStack.lo, false);
+    CheckRange("the main thread's stack", kStack.lo, static_cast<std::uint32_t>(kStack.hi), true);
+    Log("layout: in the window, the header page and .stub no access; .game 0x%08X +0x%X and .pool 0x%08X +0x%X "
+        "read-write (VAs; the image at word 0x%08X); the stack words 0x%08X..0x%08X read-write over its 16 KB guard",
+        (unsigned)kGameVa, (unsigned)kGameSize, (unsigned)kPoolVa, (unsigned)kPoolSize, (unsigned)ImageBase(),
+        (unsigned)kStack.lo, (unsigned)kStack.hi);
+}
+
+// What the entry did, refused by name where it failed; and at a moved base
+// nothing to fence: the linked span lies in the window, closed since the
+// window was born (design 2.3 step 3).
+void Fence() {
+    const exe_window::Reserved& r = exe_window::g_reserved;
+    if (!r.ran)
+        Fatal("start-up: bof3x.dll's .CRT$XCB entry did not run (exe_window_win32.cpp): no window was reserved, and "
+              "every place would be wrong");
+    if (!r.window.base)
+        Fatal("start-up: no 4 GB window on a 4 GB boundary could be reserved (VirtualAlloc2 at every hint, then 8 GB "
+              "reserved and the aligned 4 GB inside, twice; the last error %d): the based image has no place "
+              "(docs/based-image-design.md 2.1)",
+              r.window.error);
+    Log("window: 0x%llX..0x%llX, 4 GB with no access on a 4 GB boundary, %s 0x%llX, before every initialiser of "
+        "ours (.CRT$XCB, os::ReserveAddrWindow)",
+        static_cast<unsigned long long>(r.window.base), static_cast<unsigned long long>(r.window.base + kWindowBytes),
+        r.window.hint ? "VirtualAlloc2 at the hint" : "VirtualAlloc2 with no hint, or 8 GB reserved and the aligned 4 GB inside; hint",
+        static_cast<unsigned long long>(r.window.hint));
+    if (r.image_error != 0)
+        RefuseRange("the image's .game and .pool in the window", image::g_window + Img(kGameVa), image::g_window + Img(kOwnVa),
+                    r.image_error);
+    if (r.stack_error != 0)
+        RefuseRange("the main thread's stack and its guard in the window (a moved image's span may cover them)",
+                    image::g_window + kStackGuard.lo, image::g_window + kStack.hi, r.stack_error);
+    Log("fence: the image at word 0x%08X (host: says whether it moved); the rest of the window, the linked span "
+        "included, no access since the window was born (docs/based-image-design.md 2.3)",
+        (unsigned)ImageBase());
+}
+
+#else
 void CheckSection(const char* name, std::uint32_t va, std::uint32_t size, bool exec) {
     for (std::uint32_t a = Img(va); a < Img(va) + size;) {
         MEMORY_BASIC_INFORMATION m{};
@@ -233,6 +317,7 @@ void Fence() {
         (unsigned)ImageBase(), (unsigned)lo, (unsigned)fenced, (unsigned)lo, (unsigned)hi, (unsigned)regions,
         (unsigned)other);
 }
+#endif
 
 // --- 3. The data -----------------------------------------------------------
 
@@ -426,7 +511,41 @@ FARPROC Resolve(const Slot& s) {
 
 constexpr unsigned kSlotCount = sizeof kSlots / sizeof kSlots[0];
 
-#if defined(__x86_64__)
+#if defined(BOF3X_BASED)
+// The based build (docs/based-image-design.md 2.3 step 6; code words design,
+// docs/based-image-code-words.md): a word of the game names no native place
+// outside the window, and the import thunks below 4 GB are gone. Each slot
+// holds an own-page token instead, bound to the system's function in WA3's
+// own table (OwnToken, code_word.h), and the game calls through the slot as
+// before - CodeFn looks the token up. The self-test reads every slot word back
+// as its token, looks each up as the function it was bound to, and calls
+// GetTickCount through the slot's word the way the callee headers do.
+void BindSlots() {
+    std::uint32_t token[kSlotCount];
+    for (unsigned i = 0; i < kSlotCount; ++i) {
+        token[i] = OwnToken(reinterpret_cast<const void*>(Resolve(kSlots[i])));
+        std::memcpy(Place(kSlots[i].at), &token[i], 4);
+    }
+    for (unsigned i = 0; i < kSlotCount; ++i) {
+        const Slot& s = kSlots[i];
+        std::uint32_t now = 0;
+        std::memcpy(&now, Place(s.at), 4);
+        if (now != token[i] || CodeLookup(now) != reinterpret_cast<const void*>(Resolve(s)))
+            Fatal("slots: 0x%08X does not read back as the token 0x%08X of %s!%s", (unsigned)s.at, (unsigned)token[i], s.dll,
+                  s.name ? s.name : "#1");
+    }
+    std::uint32_t tick_word = 0;
+    std::memcpy(&tick_word, Place(Imp_GetTickCount_addr), 4);   // the slot's VA (the bare name is the accessor macro)
+    const DWORD before = GetTickCount();
+    const DWORD through = CodeFn(DWORD(WINAPI*)(), tick_word)();
+    const DWORD after = GetTickCount();
+    if (through < before || through > after)
+        Fatal("slots: GetTickCount through 0x5C407C's token answered %lu, outside %lu..%lu", through, before, after);
+    Log("slots: %u import slots bound to own-page tokens from 0x%08X (code words design; docs/based-image-design.md 2.3) "
+        "and read back (DSOUND #1, GDI32 3, KERNEL32 6, USER32 4); GetTickCount through 0x5C407C answers %lu",
+        kSlotCount, (unsigned)token[0], through);
+}
+#elif defined(__x86_64__)
 // The 64-bit host (docs/x64-build-design.md 4): a system DLL's function lies
 // at 0x7FFA... in a 64-bit process, above what a 4-byte slot can hold, so
 // each slot gets the place of a 14-byte `jmp [rip+0]` thunk of ours below
@@ -510,6 +629,16 @@ void SetX87() {
 // [[func]] (crash.cpp). Nothing writes it: Inject records its pair, and
 // PatchBytes and RetargetCall write no code in this host
 // (docs/operand-store.md).
+#if defined(BOF3X_BASED)
+// The based build: .stub was born with no access, as the whole window was, and
+// the start-up never opened it (design 2.3 step 3); CheckLayout read that
+// back page by page. Nothing to change.
+void TrapStub() {
+    Log("stub: .stub words 0x%08X..0x%08X (VA 0x%08X..0x%08X) no access since the window was born: the trap for a code "
+        "value that is not bound",
+        (unsigned)Img(kStubVa), (unsigned)Img(kStubVa + kStubSize), (unsigned)kStubVa, (unsigned)(kStubVa + kStubSize));
+}
+#else
 void TrapStub() {
     DWORD old = 0;
     if (!VirtualProtect(Place(kStubVa), kStubSize, PAGE_NOACCESS, &old))
@@ -523,6 +652,7 @@ void TrapStub() {
     Log("stub: .stub 0x%08X..0x%08X (VA 0x%08X..0x%08X) is no-access: the trap for a code value that is not bound",
         (unsigned)Img(kStubVa), (unsigned)Img(kStubVa + kStubSize), (unsigned)kStubVa, (unsigned)(kStubVa + kStubSize));
 }
+#endif
 
 // --- 7. The exception nobody handled ----------------------------------------
 
@@ -595,7 +725,59 @@ void HandOffToLauncher() {
 }  // namespace
 }  // namespace bof3
 
+#if defined(BOF3X_BASED)
+// The based build (docs/based-image-design.md 2.3): the engine runs on the
+// main thread's stack in the window, words 0x60000..0x160000, where the task
+// slices' 32-bit stack words can hold it - the executable's own stack lies
+// wherever the loader put it. os::RunOnPlacedStack sets the thread block's
+// limits for the run (without them the system's dispatcher and the C++
+// unwinder refuse the frames) and puts an exception nobody handled through
+// the filter Engine_Main sets, as the thread's own first frame would
+// (os/placed.h; measured by tools/platform_probe/based_start_win.cpp).
+//
+// The hinstance is the executable's handle, as the loader gave it to the
+// entry, and Game_WinMain receives it as in every build: game_window registers
+// its class and loads the icon from it. Where the game keeps it in its 32-bit
+// word Game_HInstance (magic_080.cpp, Slot32::SetValue), the based build
+// cannot keep a handle above 4 GB; that store is a Fatal naming its line
+// until stage C settles the word (WB5c's report: the word holds the image's
+// word base, 0x400000, as in every narrow build, and the one reader that
+// hands it to the system, shell.cpp's DInput_Init call, is given
+// GetModuleHandle(nullptr)).
+namespace bof3 {
+namespace {
+int EngineMainOnWindow(void* hinstance, const char* command_line, int show);
+struct EngineRun {
+    void* hinstance;
+    const char* command_line;
+    int show;
+    int code;
+};
+void EngineOnWindow(void* p) {
+    auto* run = static_cast<EngineRun*>(p);
+    run->code = EngineMainOnWindow(run->hinstance, run->command_line, run->show);
+}
+}  // namespace
+}  // namespace bof3
+
 extern "C" __declspec(dllexport) int __cdecl Engine_Main(void* hinstance, const char* command_line, int show) {
+    using namespace bof3;
+    EngineRun run{hinstance, command_line, show, 0};
+    if (!os::RunOnPlacedStack(At(window_layout::kStack.lo), At(static_cast<std::uint32_t>(window_layout::kStack.hi)), &EngineOnWindow, &run))
+        Fatal("start-up: the switch onto the main thread's placed stack, words 0x%08X..0x%08X in the window, failed "
+              "(error %lu)",
+              (unsigned)window_layout::kStack.lo, (unsigned)window_layout::kStack.hi, GetLastError());
+    return run.code;
+}
+#endif
+
+#if defined(BOF3X_BASED)
+namespace bof3 {
+namespace {
+int EngineMainOnWindow(void* hinstance, const char* command_line, int show) {
+#else
+extern "C" __declspec(dllexport) int __cdecl Engine_Main(void* hinstance, const char* command_line, int show) {
+#endif
     using namespace bof3;
     static bool entered = false;
     if (entered) Fatal("Engine_Main entered twice");
@@ -654,5 +836,9 @@ extern "C" __declspec(dllexport) int __cdecl Engine_Main(void* hinstance, const 
     Log("Engine_Main: Game_WinMain returned %d, the exit code", code);
     return code;
 }
+#if defined(BOF3X_BASED)
+}  // namespace
+}  // namespace bof3
+#endif
 
 // ExeFile_Present and ExeFile_Read: exe_file.cpp, portable.

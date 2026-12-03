@@ -64,6 +64,23 @@ namespace at = rest_2h::at;
 
 }  // namespace
 
+// The game's four DirectInput slots (DInput_Object, DInput_Keyboard,
+// DInput_Joystick, DInput_Joystick2: Slot32<void> rows) hold the system's
+// objects (dinput.dll's). On the 32-bit and narrow builds a store and a read
+// are the slot's own (the pointer; Low32's check and the zero-extension):
+// today's tokens. In the based build the object lies outside the window, so
+// the slot's word is a handle of ours, index + 1 into g_dinput (the end of
+// this file), through image_base.h's DInputWord and DInputOf
+// (docs/based-image-design.md 5.4). A null store stays `slot = nullptr` (the
+// word 0, no handle) on every build.
+#if defined(BOF3X_BASED)
+#define DInputSet(slot, p) ((slot).v = DInputWord(p))
+#define DInputAs(T, slot) DInputOf(T, (slot).v)
+#else
+#define DInputSet(slot, p) ((slot) = (p))
+#define DInputAs(T, slot) (static_cast<T>(slot))
+#endif
+
 namespace {
 
 namespace input = bof3x::input;
@@ -109,7 +126,7 @@ void ReadSdl(unsigned char* to) {
 
 constexpr HRESULT kInputLost = static_cast<HRESULT>(0x8007001E);   // DIERR_INPUTLOST
 
-IDirectInputDeviceA* Keyboard() { return static_cast<IDirectInputDeviceA*>(DInput_Keyboard); }
+IDirectInputDeviceA* Keyboard() { return DInputAs(IDirectInputDeviceA*, DInput_Keyboard); }
 
 // GetDeviceState into Key_State, re-acquiring on DIERR_INPUTLOST as the
 // original does (0x5A97ED..0x5A981D); any other failure leaves the bytes as
@@ -273,7 +290,7 @@ bool OpenDirectInput(void* hinstance, void* hwnd) {
                   static_cast<void*>(dinput), reinterpret_cast<void*>(create), hinstance, static_cast<std::uint32_t>(created));
         return false;
     }
-    DInput_Object = di;
+    DInputSet(DInput_Object, di);
     LPDIRECTINPUTDEVICEA kb = nullptr;
     // The data format is the SDK's c_dfDIKeyboard, which rdata::Verify finds
     // equal to the one the original passes (0x5C4948: dwSize 0x18, dwObjSize
@@ -281,12 +298,12 @@ bool OpenDirectInput(void* hinstance, void* hwnd) {
     // .text - int3 in the exe host); the GUID (0x5C4828 = GUID_SysKeyboard)
     // is the engine's copy of the same 16 bytes (rdata_consts.h).
     constexpr rdata::Const kKeyboardGuid{0x5C4828};   // DInput_KeyboardGuid
-    const GUID& guid = *reinterpret_cast<const GUID*>(static_cast<std::uintptr_t>(kKeyboardGuid));
+    const GUID& guid = *Wide(const GUID*, static_cast<std::uint32_t>(kKeyboardGuid));
     const DIDATAFORMAT* format = rdata::KeyboardFormat();
     if (di->CreateDevice(guid, &kb, nullptr) == DI_OK && kb) {
         // CreateDevice (vtable +0xC), then SetDataFormat (+0x2C),
         // SetCooperativeLevel (+0x34) and Acquire (+0x1C): 0x5A95CC..0x5A960C.
-        DInput_Keyboard = kb;
+        DInputSet(DInput_Keyboard, kb);
         kb->SetDataFormat(format);
         kb->SetCooperativeLevel(static_cast<HWND>(hwnd), DISCL_NONEXCLUSIVE | DISCL_BACKGROUND);
         kb->Acquire();
@@ -355,21 +372,21 @@ extern "C" void __cdecl DInput_Init(void* hinstance, void* hwnd) {
 // BOF3X_ORIGINAL=DInput_Init reaches it; faithful for that.
 extern "C" int __stdcall DInput_EnumJoystick(const void* instance, void* context) {
     (void)context;
-    auto* const di = static_cast<IDirectInputA*>(DInput_Object);
+    auto* const di = DInputAs(IDirectInputA*, DInput_Object);
     const auto* const inst = static_cast<const unsigned char*>(instance);
     // The two objects land in native locals seeded from the slots and are
     // stored back (Slot32<void>, common/slot32.h): DirectInput writes a
     // native pointer, which the original's direct write into the 4-byte slot
     // cannot hold on x86-64. A slot reads as the original's once the call has
     // returned, whether the callee wrote its out parameter or not.
-    auto joystick = static_cast<LPDIRECTINPUTDEVICEA>(DInput_Joystick.Native());
+    auto joystick = DInputAs(LPDIRECTINPUTDEVICEA, DInput_Joystick);
     const HRESULT created = di->CreateDevice(*reinterpret_cast<const GUID*>(inst + 4), &joystick, nullptr);
-    DInput_Joystick = joystick;
+    DInputSet(DInput_Joystick, joystick);
     if (created != 0) return 1;
-    auto* const joy = static_cast<IUnknown*>(DInput_Joystick);
-    void* joystick2 = DInput_Joystick2;
-    joy->QueryInterface(*reinterpret_cast<const IID*>(static_cast<std::uintptr_t>(rest_2h::at::kJoystickIid)), &joystick2);
-    DInput_Joystick2 = joystick2;
+    auto* const joy = DInputAs(IUnknown*, DInput_Joystick);
+    void* joystick2 = DInputAs(void*, DInput_Joystick2);
+    joy->QueryInterface(*Wide(const IID*, static_cast<std::uint32_t>(rest_2h::at::kJoystickIid)), &joystick2);
+    DInputSet(DInput_Joystick2, joystick2);
     const int differs = SH_CALL(Crt_stricmp)(
         reinterpret_cast<const char*>(inst + 0x12C), reinterpret_cast<const char*>(AtRest2h(::bof3::Img(rest_2h::at::kProductName.v))));
     if (differs == 0) DInput_JoystickFound = 1;
@@ -390,12 +407,12 @@ extern "C" int __stdcall DInput_EnumJoystick(const void*, void*) {
 // is null. Then SDL is stopped.
 extern "C" void __cdecl DInput_Shutdown(void) {
 #ifdef _WIN32
-    if (auto* joy = static_cast<IDirectInputDeviceA*>(DInput_Joystick)) {
+    if (auto* joy = DInputAs(IDirectInputDeviceA*, DInput_Joystick)) {
         joy->Unacquire();
         joy->Release();
         DInput_Joystick = nullptr;
     }
-    if (auto* joy2 = static_cast<IUnknown*>(DInput_Joystick2)) {
+    if (auto* joy2 = DInputAs(IUnknown*, DInput_Joystick2)) {
         joy2->Release();
         DInput_Joystick2 = nullptr;
     }
@@ -404,7 +421,7 @@ extern "C" void __cdecl DInput_Shutdown(void) {
         kb->Release();
         DInput_Keyboard = nullptr;
     }
-    if (auto* di = static_cast<IUnknown*>(DInput_Object)) {
+    if (auto* di = DInputAs(IUnknown*, DInput_Object)) {
         di->Release();
         DInput_Object = nullptr;
     }
@@ -455,3 +472,53 @@ void DInput_Inject() {
     BOF3_INJECT(DInput_Shutdown);
     BOF3_INJECT(Pad_Read);
 }
+
+#if defined(BOF3X_BASED)
+// --- The based build's DirectInput handles (docs/based-image-design.md 5.4) ----
+// image_base.h declares the two lookups; the table is here, beside its only
+// users (DInputSet and DInputAs above). A handle is index + 1, so the word 0
+// stays null and a stray widening of a handle lands in the window's closed
+// first range. The same object stored twice (DInput_EnumJoystick stores
+// back what it read) keeps its handle; an entry no game slot names any more
+// (a slot zeroed by DInput_Shutdown, or overwritten) is taken again, so the
+// table never fills: at most the four slots' objects are live, and the
+// eight entries leave room for the one a store is replacing.
+namespace bof3 {
+namespace {
+
+void* g_dinput[8];
+
+bool Named(std::uint32_t handle) {
+    return DInput_Object.v == handle || DInput_Keyboard.v == handle || DInput_Joystick.v == handle ||
+           DInput_Joystick2.v == handle;
+}
+
+}  // namespace
+
+std::uint32_t DInputHandle(void* object) {
+    if (!object) return 0;
+    constexpr std::uint32_t kEntries = sizeof g_dinput / sizeof g_dinput[0];
+    for (std::uint32_t i = 0; i < kEntries; ++i)
+        if (g_dinput[i] == object) return i + 1;
+    for (std::uint32_t i = 0; i < kEntries; ++i) {
+        if (g_dinput[i] && Named(i + 1)) continue;
+        g_dinput[i] = object;
+        return i + 1;
+    }
+    Fatal("DInputHandle: the %u entries of d_input.cpp's DirectInput table are all named by the game's slots; "
+          "a new object has no handle (docs/based-image-design.md 5.4)",
+          kEntries);
+}
+
+void* DInputObject(std::uint32_t handle) {
+    if (handle == 0) return nullptr;
+    constexpr std::uint32_t kEntries = sizeof g_dinput / sizeof g_dinput[0];
+    if (handle > kEntries || !g_dinput[handle - 1])
+        Fatal("DInputObject: the word 0x%X names no DirectInput object of d_input.cpp's table (1..%u) "
+              "(docs/based-image-design.md 5.4)",
+              handle, kEntries);
+    return g_dinput[handle - 1];
+}
+
+}  // namespace bof3
+#endif

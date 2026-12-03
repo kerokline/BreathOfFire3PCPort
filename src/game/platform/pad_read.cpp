@@ -132,8 +132,12 @@ void SelfTest(WordFn theirs) {
     unsigned short saved_table[kKeyTableEntries * 2];
     std::memcpy(saved_state, Key_State, sizeof saved_state);
     std::memcpy(saved_table, Key_Table, sizeof saved_table);
-    void* const saved_joy = DInput_Joystick;
-    void* const saved_kb = DInput_Keyboard;
+    // The slots' words themselves, put back as they were: the object's
+    // address on the 32-bit and narrow builds, a handle of ours in the based
+    // build (d_input.cpp; docs/based-image-design.md 5.4) - a copy of the
+    // word, read through no door.
+    const auto saved_joy = DInput_Joystick.v;
+    const auto saved_kb = DInput_Keyboard.v;
     DInput_Joystick = nullptr;
     DInput_Keyboard = nullptr;
 
@@ -160,8 +164,8 @@ void SelfTest(WordFn theirs) {
         }
     }
 
-    DInput_Joystick = saved_joy;
-    DInput_Keyboard = saved_kb;
+    DInput_Joystick.v = saved_joy;
+    DInput_Keyboard.v = saved_kb;
     std::memcpy(Key_State, saved_state, sizeof saved_state);
     std::memcpy(Key_Table, saved_table, sizeof saved_table);
     bof3::Log("pad_read shadow: %u rounds, %u differ, %u non-zero words, %u short tables%s", kRounds, bad, nonzero,

@@ -11,7 +11,9 @@
     python tools/width_census.py --based --counts  # the based view's counts only
     python tools/width_census.py --check-based   # fail on a new bare widening (any spelling) the committed
                                                  # analysis/based_census.tsv does not list, or a crossing
-                                                 # of the window with no verdict in analysis/based_verdicts.tsv;
+                                                 # of the window with no verdict in analysis/based_verdicts.tsv,
+                                                 # or a verdict no row takes (an orphan), or a macro over a
+                                                 # slot the census does not know;
                                                  # rule 12b: a new bare code-side widening fails with its fix
     python tools/width_census.py --check-based --no-bare-code
                                                  # rule 12b in full: every bare code-side widening fails,
@@ -36,6 +38,16 @@ of lines kept until the markers land; a narrowing of a static declared by
 9.4): in --check-based a bare `widen` row with side `code` fails, naming
 file:line and the door to spell it with; the committed file's rows are
 waves 1 to 3's to rewrite, so only a row it lacks fails until --no-bare-code.
+`CallerTag(p)` (code_word.h) is a narrowing door as OwnCode is: a `low32`
+row, func_ours. Wave 4's slot doors - `Slot.SetValue(p)`, `Slot.Value()`,
+`Slot.v = w` and the per-file macros DInputSet / DInputAs / MUSIC_EVENT_SET /
+MUSIC_EVENT / MUSIC_EVENT_CLOSED - are rows of the based view by their
+spelling, with no verdict (the slot doors section there; unit W5-t).
+
+A verdict row of analysis/based_verdicts.tsv is keyed by (class, file,
+token, the line's text); one whose key no row of the based view holds is an
+orphan - the site was rewritten, or the census stopped seeing it - and
+--check-based fails on it (unit W5-t: a count that falls is read too).
 
 Group XA1 of the 64-bit build round (docs/x64-build-round.md sections 0 and
 3). Reads src/, symbols.toml and src/hook/exe_host.cpp - no game data - and
@@ -290,7 +302,7 @@ POOL_ARG = re.compile(r'draw_pool::|\bpacket\b|\bprim\b|\bpacket_next\b|Gfx_Pack
 FUNC_ARG = re.compile(r'^(?:callee|entry|code|ret|f|fn|handler|target|__builtin_return_address\(\d\)|Bind_Ours\(.*\))$')
 
 # Stage D's classes
-LOW32_CALL = re.compile(r'(?<![\w.>:])(Low32|LowBlock|OwnCode|DInputWord)\s*\(')
+LOW32_CALL = re.compile(r'(?<![\w.>:])(Low32|LowBlock|OwnCode|DInputWord|CallerTag)\s*\(')
 HANDLE_ARRAY = re.compile(r'(?<![\w])((?:Msg)?WaitForMultipleObjects(?:Ex)?|ReadFileScatter|WriteFileGather|(?:\w+\.)msg_wait|msg_wait)\s*\(')
 OVERLAY_CAST = re.compile(r'(?:reinterpret_cast|static_cast)\s*<\s*(?:const\s+)?(?:volatile\s+)?((?:\w+::)*\w+)\s*\*\s*>\s*\(')
 STRUCT_DEF = re.compile(r'\b(?:struct|class)\s+(?:alignas\s*\([^)]*\)\s*)?(\w+)\s*(?::\s*[^{;]*)?\{')
@@ -614,6 +626,13 @@ def fp_aliases(files):
 #   DInputOf(w)     a DirectInput handle word -> the object (side system)
 #   OwnCode(f)      a function of ours -> its code word (a narrowing: a low32 row, func_ours)
 #   DInputWord(p)   a DirectInput object -> its handle word (a narrowing: a low32 row, windows)
+#   CallerTag(p)    a return address of ours -> the 32 bits a diagnostic prints or keys on
+#                   (code_word.h: Low32 on 32-bit and narrow, the offset into our module in
+#                   the based build; a low32 row, func_ours, so a code word's row as before)
+#
+# The slot doors of wave 4 (slot32.h; the per-file macros of d_input.cpp and
+# music.cpp) are read in the based view, beside the Slot32 stores: the slot
+# doors section there.
 #
 # A door's own body (its #define, with continuation lines, and any function in
 # src/common/ whose name begins with a door's, such as a template `CodeFnOf`
@@ -621,7 +640,7 @@ def fp_aliases(files):
 # widen rows `door`, which neither the new-row ratchet nor rule 12b counts.
 
 WIDEN_DOORS = {'Wide': 'word', 'CodeFn': 'code', 'CodeTarget': 'code', 'DInputOf': 'system'}
-NARROW_DOORS = {'OwnCode': 'func_ours', 'DInputWord': 'windows'}
+NARROW_DOORS = {'OwnCode': 'func_ours', 'DInputWord': 'windows', 'CallerTag': 'func_ours'}
 DOORS = tuple(WIDEN_DOORS) + tuple(NARROW_DOORS)
 DOOR_HOME = 'src/common/'
 DOOR_FN = re.compile(r'(?<![\w.:])((?:' + '|'.join(DOORS + ('Widen',)) + r')\w*)\s*\([^;{}]*\)\s*(?:const\s*)?(?:noexcept\s*)?'
@@ -1285,6 +1304,30 @@ def slot_rows(data_entries, block_entries):
 #   two_step    static_cast<std::uint32_t>(x) where x is a std::uintptr_t local that
 #               holds a native address (`d->frame = static_cast<std::uint32_t>(frame)`)
 #
+# The slot doors (stage B wave 4, unit W5-t): a slot's word stored or read
+# through a door, not through Slot32's own operator= and conversion. Each is a
+# row again, by its spelling, and none takes a verdict - the door is the
+# decision, made once where it is defined:
+#
+#   Slot.SetValue(p)    slot_store, side value_in_pointer: a value kept in the word
+#                       (Game_Hwnd, Game_HInstance: slot32.h; design 5.4, 9.3), the
+#                       32 bits themselves in the based build, a Fatal above 4 GB
+#   Slot.Value()        widen_use `Value`, side value_in_pointer: the word read back
+#                       as that value, never window + word
+#   Slot.v = w          slot_store, side word: the word itself copied back (a
+#                       self-test restoring what it saved); any narrowing that made
+#                       w is a row of its own
+#   a per-file macro over a slot (SLOT_DOOR_MACROS): DInputSet(slot, p) /
+#                       MUSIC_EVENT_SET(slot, e) a slot_store, side handle (index + 1
+#                       into a table of ours in the based build); DInputAs(T, slot) /
+#                       MUSIC_EVENT(slot) a widen_use, side system (the table's
+#                       object); MUSIC_EVENT_CLOSED(slot) a widen_use, side handle
+#                       (the entry released, no address made). `type` is the macro.
+#
+# A macro of a live file whose body reaches a slot through `(param).v`,
+# `(param).Value()` or `(param).SetValue(` and that SLOT_DOOR_MACROS does not
+# name is a blind spot: --check-based fails on it until it is taught here.
+#
 # The 1,337 std::uintptr_t spellings (class `uintptr`) get a `side` too: word (it
 # carries a word into an address), address (it holds a native address), integer
 # (a size, an offset, a count), param (a parameter: what it holds is its callers'),
@@ -1311,8 +1354,19 @@ VALUE_IN_POINTER = {
 # Every other uptr_var row is a round trip of a native address (`native`).
 UPTR_WORD = {
     ('src/hook/task_census.cpp', 'Native'): 'called with ::bof3::Img(...) and words read from the task records',
-    ('src/hook/exe_host_posix.cpp', 'AtU'): 'called with the window constants kImageBase, kStackLo (WB5: the reservations)',
 }
+# The per-file macros over a slot (the slot doors above): name -> (kind, the slot's
+# argument index, side). store: the other argument is the value stored.
+SLOT_DOOR_MACROS = {
+    'DInputSet': ('store', 0, 'handle'),          # d_input.cpp: DInputWord(p) in the based build
+    'DInputAs': ('read', 1, 'system'),            # d_input.cpp: DInputOf(T, (slot).v)
+    'MUSIC_EVENT_SET': ('store', 0, 'handle'),    # music.cpp: (slot).SetValue(MusicEventWord(e))
+    'MUSIC_EVENT': ('read', 0, 'system'),         # music.cpp: MusicEventOf((slot).Value())
+    'MUSIC_EVENT_CLOSED': ('release', 0, 'handle'),  # music.cpp: MusicEventClosed((slot).Value())
+}
+# the sides a slot_store takes no verdict for: the image, null, a code word, and the doors' own
+SLOT_STORE_SETTLED = ('image', 'null', 'code', 'value_in_pointer', 'handle', 'word')
+MACRO_DEF = re.compile(r'^[ \t]*#[ \t]*define[ \t]+(\w+)\(([^)]*)\)(.*(?:\\\n.*)*)', re.M)
 ALT_RC = re.compile(r'reinterpret_cast<\s*([^;{}()]*?\*\s*(?:const\s*)?)>\s*\(')
 UPTR_DECL = r'(?:const\s+)?(?:std::)?(?:uintptr_t|ULONG_PTR|DWORD_PTR)'
 TWO_STEP = re.compile(r'static_cast<\s*' + U32 + r'\s*>\s*\(\s*(\w+)\s*(?:[-+][^()]*)?\)')
@@ -1596,6 +1650,9 @@ def based_scan(sites):
                 slot_array.add(r['token'])   # an array of slots: `Name[i] = p` stores into slot i
     srx = re.compile(r'(?<![\w.:>])(?:(?:::)?bof3::(?:addr::)?)?(' + '|'.join(sorted(map(re.escape, slot_detail), key=len, reverse=True))
                      + r')(\s*\[[^\]]*\])?\s*(=(?!=)|\+=|-=|\+\+|--)')
+    drx = re.compile(r'(?<![\w.:>])(?:(?:::)?bof3::(?:addr::)?)?(' + '|'.join(sorted(map(re.escape, slot_detail), key=len, reverse=True))
+                     + r')(\s*\[[^\]]*\])?\s*\.\s*(?:(SetValue|Value)\s*\(|(v)\s*=(?!=))')
+    unknown_slot_macros = []
     for f in live_files:
         code = f.code
         for m in srx.finditer(code):
@@ -1611,6 +1668,55 @@ def based_scan(sites):
             d = slot_detail[m.group(1)]
             side = 'null' if re.match(r'^(?:nullptr|0|NULL)$', rhs) else SIDE_OF_SLOT.get(d, 'unread')
             add(f, m.start(), 'slot_store', d, side, f'{m.group(1)} = {rhs}'[:120])
+        # the slot doors (the section comment above): a slot's own SetValue / Value / .v
+        for m in drx.finditer(code):
+            if m.group(2) and m.group(1) not in slot_array:
+                continue
+            d = slot_detail[m.group(1)]
+            slot = m.group(1) + (m.group(2) or '').replace(' ', '')
+            how = m.group(3) or 'v'
+            if how == 'Value':
+                add(f, m.start(), 'widen_use', 'Value', 'value_in_pointer', 'src/common/slot32.h', 'Value')
+                continue
+            if how == 'SetValue':
+                r = dc.balanced_args(code, m.end() - 1)
+                rhs = ' '.join(r[0][0].split()) if r and r[0] else ''
+                side, tok = 'value_in_pointer', f'{slot}.SetValue({rhs})'
+            else:
+                end = code.find(';', m.end())
+                rhs = ' '.join(code[m.end():end if end > 0 else m.end() + 80].split())
+                side, tok = 'word', f'{slot}.v = {rhs}'
+            if re.match(r'^(?:nullptr|0|NULL)$', rhs):
+                side = 'null'
+            add(f, m.start(), 'slot_store', d, side, tok[:120], how)
+        # the per-file macros over a slot (SLOT_DOOR_MACROS), in the file that defines them
+        defined = {dm.group(1) for dm in MACRO_DEF.finditer(code)}
+        for dm in MACRO_DEF.finditer(code):
+            params = [p.strip() for p in dm.group(2).split(',')]
+            body = dm.group(3)
+            if dm.group(1) not in SLOT_DOOR_MACROS and any(
+                    re.search(r'\(\s*' + re.escape(p) + r'\s*\)\s*\.\s*(?:v\b|Value\s*\(|SetValue\s*\()', body)
+                    for p in params if p):
+                unknown_slot_macros.append((f.rel, dc.line_of(f.starts, dm.start()), dm.group(1)))
+        names = [n for n in SLOT_DOOR_MACROS if n in defined]
+        if names:
+            mrx = re.compile(r'(?<![\w.>:])(' + '|'.join(sorted(names, key=len, reverse=True)) + r')\s*\(')
+            for m in mrx.finditer(code):
+                ln = dc.line_of(f.starts, m.start())
+                if re.match(r'\s*#\s*define\b', f.lines[ln - 1]):
+                    continue   # the macro's own definition
+                kind, at, side = SLOT_DOOR_MACROS[m.group(1)]
+                r = dc.balanced_args(code, m.end() - 1)
+                args = [' '.join(x.split()) for x in r[0]] if r else []
+                slot = args[at] if len(args) > at else ''
+                sm = re.match(r'^(?:(?:::)?bof3::(?:addr::)?)?(\w+)\s*(\[[^\]]*\])?$', slot)
+                d = slot_detail.get(sm.group(1), 'unread') if sm else 'unread'
+                if kind == 'store':
+                    rhs = args[1 - at] if len(args) == 2 else ''
+                    add(f, m.start(), 'slot_store', d, 'null' if re.match(r'^(?:nullptr|0|NULL)$', rhs) else side,
+                        f'{m.group(1)}({slot}, {rhs})'[:120], m.group(1))
+                else:
+                    add(f, m.start(), 'widen_use', m.group(1), side, f.rel, m.group(1))
         spans = _func_spans(f)
         for m in TWO_STEP.finditer(code):
             name = m.group(1)
@@ -1632,6 +1738,7 @@ def based_scan(sites):
             add(f, m.start(), 'uintptr', 'uintptr', side, m.group(0))
 
     rows.sort(key=lambda r: (r['file'], r['line'], r['class'], r['spelling'], r['token']))
+    based_scan.unknown_slot_macros = unknown_slot_macros
     return rows
 
 
@@ -1653,16 +1760,34 @@ def load_verdicts(path):
     return out
 
 
+def orphan_verdicts(path, rows):
+    """[(line in the verdict file, verdict row)] of each verdict whose key no
+    row of the based view holds: the site was rewritten or left the census."""
+    have = {verdict_key(r) for r in rows}
+    out = []
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding='utf-8') as fh:
+        for ln, line in enumerate(fh, 1):
+            if line.startswith('#') or not line.strip():
+                continue
+            v = dict(zip(VERDICT_HDR, line.rstrip('\n').split('\t')))
+            if (v['class'], v['file'], v['token'], v['expr']) not in have:
+                out.append((ln, v))
+    return out
+
+
 def needs_verdict(r):
     """The rows a person reads: a narrowing whose other side is not the image,
     the heap or a code word (an object of ours, a system object, unread), a
-    Slot32 store of something other than the image or null, a two-step cast."""
+    Slot32 store of something other than the image, null, a code word or a
+    slot door's (SLOT_STORE_SETTLED), a two-step cast."""
     if r['class'] == 'low32' and r['type'] in NARROW_DOORS:
         return False   # a door: OwnCode's code word, DInputWord's handle (design 5.4), by construction
     if r['class'] in ('narrow', 'narrow_call', 'low32'):
         return r['side'] in ('ours', 'system', 'unread', 'heap')
     if r['class'] == 'slot_store':
-        return r['side'] not in ('image', 'null', 'code')
+        return r['side'] not in SLOT_STORE_SETTLED
     if r['class'] == 'two_step':
         return True
     return False
@@ -1724,6 +1849,8 @@ def code_note(r):
         return 'a stand-in of the shadow harness - shadow only'
     if r['file'] == 'src/hook/gapwatch.cpp' or r['file'] == 'src/hook/bind.cpp' and 'SelfTest' in r['expr']:
         return 'a self-test compares a function\'s place with a word - diagnostic'
+    if r['type'] == 'CallerTag':
+        return 'CallerTag: a return address as a diagnostic\'s 32 bits (code_word.h), no word of the game'
     if '__builtin_return_address' in r['token']:
         return 'a return address kept as a word (a log, a resume point)'
     return '-'
@@ -1799,10 +1926,29 @@ def based_main(a, sites):
         code_new = {k for k, n in code_now.items() if a.no_bare_code or n > have.get(k, 0)}
         new = [(k, n - have.get(k, 0)) for k, n in now.items() if n > have.get(k, 0) and k not in code_new]
         unread = [r for r in rows if r['read'] and r['verdict'] == '-']
+        orphans = orphan_verdicts(VERDICTS, rows)
+        unknown = getattr(based_scan, 'unknown_slot_macros', [])
         print(f"width_census --based: {counts['widen']} widenings, {counts['widen_alt']} in other spellings, "
-              f"{counts['widen_use']} helper uses; {counts['needs_verdict']} crossings read by hand, {len(unread)} unread; "
+              f"{counts['widen_use']} helper uses, {counts['slot_store']} slot stores; {counts['needs_verdict']} crossings "
+              f"read by hand, {len(unread)} unread, {len(orphans)} orphan verdict(s); "
               f"{sum(code_now.values())} bare code-side widening(s) left")
         bad = 0
+        if orphans:
+            # a verdict whose row is gone: the site was rewritten (its line's text, a door) or the census
+            # stopped seeing it (a blind spot: docs/wide-image-stage-b.md, "W5-t"). Either way it is read again
+            bad = 1
+            print(f'width_census --check-based: {len(orphans)} verdict row(s) of {VERDICTS} that no census row takes - '
+                  f'its key (class, file, token, the line\'s text) names no live crossing. Read the site: re-key the row '
+                  f'to the line that now holds it, or remove it if the crossing is gone (a door, a rewrite); if the '
+                  f'site is still a crossing the census does not see, teach the census:')
+            for ln, v in orphans:
+                print(f"  {VERDICTS}:{ln}  {v['class']:11} {v['file']}:{v['line']}  {v['token'][:60]}  ({v['verdict']})")
+        if unknown:
+            bad = 1
+            print(f'width_census --check-based: {len(unknown)} macro(s) over a slot the census does not know - its '
+                  f'uses store or read a slot\'s word unseen; add it to SLOT_DOOR_MACROS (tools/width_census.py):')
+            for rel, ln, name in unknown:
+                print(f'  {rel}:{ln}  {name}')
         if code_new:
             bad = 1
             by_key = collections.defaultdict(list)
@@ -1837,7 +1983,7 @@ def based_main(a, sites):
             for r in unread[:60]:
                 print(f"  {r['class']:11} {r['side']:7} {r['file']}:{r['line']}  {r['token'][:70]}")
         if not bad:
-            print('width_census --check-based: no new bare widening, every crossing read; ok')
+            print('width_census --check-based: no new bare widening, every crossing read, every verdict taken; ok')
         return bad
     for k, v in counts.items():
         print(f'{k}\t{v}')

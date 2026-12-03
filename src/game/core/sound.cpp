@@ -642,7 +642,7 @@ int Music_FadeInEax(int frames) {
         "fidivl %[n]\n\t"
         "fstps %[step]\n\t"
         : [step] "=m"(Music_FadeStep)
-        : [full] "m"(*reinterpret_cast<const float*>(static_cast<std::uintptr_t>(k127At))), [volume] "m"(Music_Volume), [n] "m"(frames)
+        : [full] "m"(*Wide(const float*, static_cast<std::uint32_t>(k127At))), [volume] "m"(Music_Volume), [n] "m"(frames)
         : "st");
     Music_FadeStops = 0;
     Music_FadeCount = frames;

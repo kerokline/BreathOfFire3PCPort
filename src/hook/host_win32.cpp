@@ -12,10 +12,53 @@
 #include "bof3/symbols.gen.h"
 #include "hook/detour.h"
 #include "hook/exe_layout.h"
+#if defined(BOF3X_BASED)
+#include "hook/exe_window.h"
+#endif
 #include "hook/log.h"
 
 namespace bof3 {
 
+#if defined(BOF3X_BASED)
+// The based build (docs/based-image-design.md 3.3, item 2): the executable is
+// not the image. The image lies in the window at its word base, ImageBase(),
+// which bof3x.dll's .CRT$XCB entry set (exe_window_win32.cpp); the executable
+// is a PE32+ without .stub, .game and .pool, wherever the loader put it
+// (DYNAMIC_BASE allowed), so its base is logged with %p and never narrowed.
+// Its identity is its header: our TimeDateStamp, and no .stub - a narrow
+// bof3x.exe, whose image the loader maps at 0x400000, cannot hold a based DLL,
+// which would read the window's image and leave the executable's.
+void DetectHost() {
+    const auto* base = reinterpret_cast<const std::uint8_t*>(GetModuleHandleW(nullptr));
+    const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
+    const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
+    const bool pe = dos->e_magic == IMAGE_DOS_SIGNATURE && nt->Signature == IMAGE_NT_SIGNATURE;
+    const std::uint32_t stamp = pe ? nt->FileHeader.TimeDateStamp : 0;
+    if (pe && nt->OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR64_MAGIC)
+        Fatal("host: the main module at %p has optional-header magic 0x%X, not a PE32+'s 0x%X: the based bof3x.dll "
+              "runs in the based x86-64 bof3x.exe alone (docs/based-image-design.md 3.3)",
+              static_cast<const void*>(base), (unsigned)nt->OptionalHeader.Magic, (unsigned)IMAGE_NT_OPTIONAL_HDR64_MAGIC);
+    if (pe && stamp == image::kTimestamp)
+        Fatal("host: the main module is BOF3.exe, which a 64-bit bof3x.dll cannot be hosted in; the hosted build is the "
+              "32-bit one (bof3x-launcher --host bof3)");
+    if (!pe || stamp != exe_layout::kTimestamp)
+        Fatal("the main module at %p (timestamp 0x%lX) is not bof3x.exe (0x%X): every address would be wrong; refusing "
+              "to start",
+              static_cast<const void*>(base), static_cast<unsigned long>(stamp), (unsigned)exe_layout::kTimestamp);
+    if (nt->FileHeader.NumberOfSections > 0 && std::memcmp(IMAGE_FIRST_SECTION(nt)->Name, ".stub\0\0\0", 8) == 0)
+        Fatal("host: the main module at %p is the narrow bof3x.exe (its first section is .stub, the image at its own "
+              "base); the based bof3x.dll maps the image into its window and runs in the based bof3x.exe alone, which "
+              "has no .stub, .game or .pool (docs/based-image-design.md 3.3)",
+              static_cast<const void*>(base));
+    Log("host: the based bof3x.exe at %p (SizeOfImage 0x%lX); the image in the window at word 0x%X "
+        "(docs/based-image-design.md 3.3)",
+        static_cast<const void*>(base), static_cast<unsigned long>(nt->OptionalHeader.SizeOfImage), (unsigned)ImageBase());
+    // The checks of the place, the state and the log line: the portable part
+    // (host.cpp), with the image's word base and its span here - Capcom's
+    // sections and .pool, as the POSIX start-up's (exe_host_posix.cpp kSpan).
+    SetHost(HostFound{HostKind::Exe, ImageBase(), stamp, window_layout::kImageSpan});
+}
+#else
 void DetectHost() {
     // The main module's base as the 32-bit word every place is built on
     // (image_base.h): Low32 is a Fatal above 4 GB, where the 64-bit loader
@@ -66,6 +109,7 @@ void DetectHost() {
     // (host.cpp). SizeOfImage is the exe host's linked span there.
     SetHost(HostFound{kind, at, stamp, static_cast<std::uint32_t>(nt->OptionalHeader.SizeOfImage)});
 }
+#endif
 
 // detour.h's VerifyImage: the hosted build's check of BOF3.exe's header. It
 // lived in detour.cpp until the Linux round's R3 moved it to host.cpp, beside

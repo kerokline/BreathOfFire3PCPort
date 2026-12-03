@@ -41,6 +41,9 @@
 #if defined(BOF3X_BASED) && UINTPTR_MAX <= 0xFFFFFFFFu
 #error "BOF3X_BASED is a 64-bit build: the 32-bit build's words are its addresses (docs/based-image-design.md 3)"
 #endif
+#if defined(BOF3X_BASED)
+#include "common/asm_name.h"   // image::g_window's and g_imageAt's names for the asm (below)
+#endif
 
 namespace bof3 {
 
@@ -83,7 +86,13 @@ inline constexpr std::uint32_t kBase = 0x400000;
 // Fatal (host.cpp). The places built at namespace scope run before main, so
 // that start-up sets it ahead of them. The Windows spelling below is the one
 // it always had: its machine code is unchanged (tools/codegen_same.py).
-#if defined(_WIN32)
+//
+// The based build reads the variable on Windows too (docs/based-image-design.md
+// 3.3, item 2): the based bof3x.exe is not the image - the image lies in the
+// window, at its word base 0x400000 or BOF3X_IMAGEBASE, which the start-up
+// sets (hook/exe_window_win32.cpp, bof3x.dll's .CRT$XCB entry) before any
+// initialiser - so the PEB's main-module base is not ImageBase() there.
+#if defined(_WIN32) && !defined(BOF3X_BASED)
 [[gnu::always_inline]] inline std::uint32_t ImageBase() {
 #if defined(__i386__)
     std::uint32_t base;
@@ -110,7 +119,8 @@ extern std::uint32_t g_runBase;
 // The engine's own module's base, the ELF's load address: what the PE
 // linker's __ImageBase is on Windows (the DLL's own base), for a message that
 // names an address of ours as module + offset (crt_rest.cpp). Set once by the
-// start-up (exe_host_posix.cpp, step 5); 0 until then.
+// start-up (exe_host_posix.cpp, step 5; the based Windows build's
+// exe_window_win32.cpp, &__ImageBase); 0 until then.
 extern std::uintptr_t g_ownBase;
 }  // namespace image
 
@@ -176,10 +186,16 @@ void SetImageBase(std::uint32_t base);
 #if defined(BOF3X_BASED)
 namespace image {
 // The window's native base: 4 GB on a 4 GB boundary, reserved by the
-// start-up before any initialiser (docs/based-image-design.md 2.1, 2.3).
-// Defined by stage B's start-up unit (WB5a); until then nothing defines it,
-// and the based preset compiles and does not link.
-extern std::uintptr_t g_window;
+// start-up before any initialiser (docs/based-image-design.md 2.1, 2.3), set
+// once there and never changed; 0 before. Defined by the system's start-up
+// (POSIX: hook/exe_host_posix.cpp's .preinit_array entry). The asm reads it
+// as Bof3_Window (game/task_switch_x86_64.h: sp = window + word).
+extern std::uintptr_t g_window BOF3_ASM_NAME(Bof3_Window);
+// The image's place for the asm that addresses it with a VA as the
+// displacement (design 2.1, 6): g_window + ImageBase() - 0x400000, what
+// Bof3_ImageMove is to the narrow builds' asm. Set with g_window; the asm
+// reads it as Bof3_ImageAt.
+extern std::uintptr_t g_imageAt BOF3_ASM_NAME(Bof3_ImageAt);
 }  // namespace image
 template <class P>
 [[gnu::always_inline]] inline std::uint32_t Low32(P p, const char* file = __builtin_FILE(), unsigned line = __builtin_LINE(),
@@ -317,7 +333,10 @@ template <class T, class W>
 // as its type, T[N]. `static` is written in front of the macro as in front of
 // the declaration; an alignment is not (the based form is a reference, which
 // takes none): BOF3_IN_WINDOW_ALIGNED(A, T, name, ...) gives the object
-// alignas(A).
+// alignas(A), with or without `static` in front. On the 32-bit and narrow
+// builds its alignas follows the name (`T name alignas(A)`, which appertains
+// to the object as a leading alignas does), since `static alignas(A) T name`
+// does not compile.
 //
 //   32-bit and narrow 64-bit: the declaration as written (T name = init;),
 //                  so the code is unchanged by construction.
@@ -330,11 +349,18 @@ template <class T, class W>
 // BOF3_IN_WINDOW_EXTERN(T, name) declares one in another file.
 #if defined(BOF3X_BASED)
 namespace window {
-// A block of the room of ours: `bytes` at `align`, inside the window, never
-// freed; ready before any initialiser (design 2.3 step 1). Defined by stage
-// B's objects unit (WB3a); until then nothing defines it, and the based
-// preset compiles and does not link.
+// The room of ours, as words of the window (design 2.2): 16 MB above the
+// 24-bit reach, committed as blocks are taken.
+inline constexpr std::uint32_t kRoomLo = 0x01000000;
+inline constexpr std::uint32_t kRoomHi = 0x02000000;
+// A block of the room of ours: `bytes` at `align` (a power of two), inside the
+// window, never freed; ready before any initialiser (design 2.3 step 1): a
+// bump allocator whose cursor is constant-initialised (common/window_room.cpp).
+// A room that cannot hold the block, or a commit the system refuses, is a
+// Fatal naming the block.
 void* RoomTake(std::size_t bytes, std::size_t align);
+// The bytes taken so far, from kRoomLo (for a message).
+std::size_t RoomUsed();
 // The object and its initialiser in one aggregate, so an array is
 // constructed in place as a scalar is (an array placement new is not).
 template <class T, std::size_t A = alignof(T)>
@@ -351,7 +377,7 @@ struct alignas(A) Box {
 #define BOF3_IN_WINDOW_EXTERN(T, name) extern std::type_identity_t<T>& name
 #else
 #define BOF3_IN_WINDOW(T, name, ...) std::type_identity_t<T> name __VA_OPT__(= __VA_ARGS__)
-#define BOF3_IN_WINDOW_ALIGNED(A, T, name, ...) alignas(A) std::type_identity_t<T> name __VA_OPT__(= __VA_ARGS__)
+#define BOF3_IN_WINDOW_ALIGNED(A, T, name, ...) std::type_identity_t<T> name alignas(A) __VA_OPT__(= __VA_ARGS__)
 #define BOF3_IN_WINDOW_EXTERN(T, name) extern std::type_identity_t<T> name
 #endif
 
@@ -366,9 +392,10 @@ struct alignas(A) Box {
 //   32-bit:        DInputWord(p) is Low32(p); DInputOf(T, w) the widening's
 //                  tokens (macros, as Low32 and Wide).
 //   narrow 64-bit: Low32's check and the zero-extension.
-//   based:         the table's lookups, out of line, written with the table by
-//                  stage B's handle unit (WB3b); until then nothing defines
-//                  them, and the based preset compiles and does not link.
+//   based:         the table's lookups, out of line, defined with the table
+//                  g_dinput at the end of game/platform/d_input.cpp (stage
+//                  B's handle unit, WB3b); the slots' stores and reads there
+//                  spell them through d_input.cpp's DInputSet and DInputAs.
 #if defined(BOF3X_BASED)
 std::uint32_t DInputHandle(void* object);
 void* DInputObject(std::uint32_t handle);

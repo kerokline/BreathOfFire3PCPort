@@ -27,6 +27,9 @@
 #include "hook/host.h"
 #include "hook/log.h"
 #include "os/os.h"
+#if defined(BOF3X_BASED)
+#include "hook/window_layout.h"
+#endif
 
 namespace crt_rest {
 namespace {
@@ -367,12 +370,23 @@ extern "C" char* __cdecl Crt_fgets(char* buf, int n, void* stream) {
 namespace {
 
 constexpr std::size_t kArenaBytes = 256u << 20;   // 60 times the largest file the game reads whole (SND\KARA.DAT, 4.3 MB)
+#if defined(BOF3X_BASED)
+static_assert(kArenaBytes == bof3::window_layout::kArena.hi - bof3::window_layout::kArena.lo,
+              "the arena fills its range of the window (hook/window_layout.h)");
+#endif
 
 bof3::os::LowArena* OpenArena() {
     char v[8] = {};
     const std::uint32_t n = bof3::os::GetEnv("BOF3X_ARENA", v, sizeof v);
     const bool exact = bof3::os::HeapHasExactSize();
+#if defined(BOF3X_BASED)
+    // The based build (docs/based-image-design.md 5.3): the arena on every
+    // system, for the C runtime's heap lies outside the window, where no word
+    // of the game can name a block.
+    bool on = true;
+#else
     bool on = !exact;   // the default: the arena where the C runtime cannot say a block's exact size
+#endif
     if (n != 0) {
         if (n == 1 && v[0] == '1')
             on = true;
@@ -381,14 +395,33 @@ bof3::os::LowArena* OpenArena() {
         else
             bof3::Fatal("BOF3X_ARENA=%s: the heap arena's switch is 1 (on) or 0 (off)", v);
     }
+#if defined(BOF3X_BASED)
+    if (!on)
+        bof3::Fatal("BOF3X_ARENA=0: in the based build the game's heap is the arena, inside the window, where a word "
+                    "of the game can name a block (docs/based-image-design.md 5.3); the arena cannot be off");
+#endif
     if (!on && !exact)
         bof3::Fatal("BOF3X_ARENA=0: this system's C runtime has no exact block size (the quicksave's SOUND "
                     "record needs one) and its heap may lie above 4 GB; the arena cannot be off here");
     if (!on) return nullptr;
     auto* const arena = new bof3::os::LowArena;   // never deleted: blocks are freed up to the process's end
+#if defined(BOF3X_BASED)
+    // Inside the window, at its word 0x80000000 (docs/based-image-design.md
+    // 2.2, 2.3 step 7): the range is reserved already, no access, as the
+    // whole window is; the arena commits it as it fills. A block's word is
+    // then its address less the window, which Low32 and LowBlock check.
+    if (bof3::image::g_window == 0)
+        bof3::Fatal("the heap arena: the first Crt_malloc came before the start-up reserved the window "
+                    "(docs/based-image-design.md 2.3)");
+    if (!arena->OpenInWindow(Wide(void*, bof3::window_layout::kArena.lo), kArenaBytes, bof3::image::g_window))
+        bof3::Fatal("the heap arena: %u MB at the window's word 0x%08X could not be opened (window 0x%llX)",
+                    static_cast<unsigned>(kArenaBytes >> 20), static_cast<unsigned>(bof3::window_layout::kArena.lo),
+                    static_cast<unsigned long long>(bof3::image::g_window));
+#else
     if (!arena->Open(kArenaBytes))
         bof3::Fatal("the heap arena (BOF3X_ARENA): no free run of %u MB below 4 GB to reserve (system error %u)",
                     static_cast<unsigned>(kArenaBytes >> 20), bof3::os::LastError());
+#endif
     bof3::Log("heap        the arena (BOF3X_ARENA): %u MB reserved at 0x%08llX..0x%08llX, committed as it fills; "
               "Crt_malloc, Crt_calloc, Crt_free and the quicksave's block size are its",
               static_cast<unsigned>(kArenaBytes >> 20), static_cast<unsigned long long>(arena->Base()),

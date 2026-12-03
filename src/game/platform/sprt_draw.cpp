@@ -78,7 +78,9 @@
 namespace sprt_draw {
 
 
-float g_far[kFarEntries];
+// The handlers' operand word names it: the room of ours when based
+// (docs/based-image-design.md 5.2). g_far_base stays a word.
+BOF3_IN_WINDOW(float[kFarEntries], g_far);
 U g_far_base = ::bof3::Img(kCapcomFarBase);   // a place: the handlers read the edge there
 
 // Exactly the expression of the re-aimed copies that carried DIV-0010 from
