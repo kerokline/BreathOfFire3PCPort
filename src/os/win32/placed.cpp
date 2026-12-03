@@ -118,13 +118,18 @@ void WriteLimits(const Limits& l) {
 // (os/placed.h).
 bool RunOnPlacedStack(void* limit, void* base, void (*fn)(void*), void* arg) noexcept {
     const auto lo = reinterpret_cast<std::uintptr_t>(limit), hi = reinterpret_cast<std::uintptr_t>(base);
-    if (!fn || lo >= hi || hi % 16) {
+    // A second run from inside one is refused, as posix/placed.cpp refuses it:
+    // it would start again at `base`, over the frames of the run in flight.
+    static thread_local bool t_placed = false;
+    if (!fn || lo >= hi || hi % 16 || t_placed) {
         SetLastError(ERROR_INVALID_PARAMETER);
         return false;
     }
     const Limits old = ReadLimits();
     WriteLimits({base, limit, limit});
+    t_placed = true;
     Bof3_PlacedSwitch(base, fn, arg);
+    t_placed = false;
     WriteLimits(old);
     return true;
 }

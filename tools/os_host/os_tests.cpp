@@ -2156,8 +2156,10 @@ void TestRunning() {
 // it there and the thread's own after, an own stack run from it answers its
 // own range and then the placed one again, a second placed run from inside is
 // refused, the function's result comes back; a fixed reservation over a held
-// range is refused, and MemHolders names the holder. Windows: the run is
-// refused (ERROR_NOT_SUPPORTED) and nothing runs; MemHolders names a block.
+// range is refused, and MemHolders names the holder. Windows x86-64 (stage
+// B's WB5c, the based exe's start-up): the same, by the thread block's
+// limits. Windows i686: the run is refused (ERROR_NOT_SUPPORTED) and nothing
+// runs; MemHolders names a block.
 struct PlacedSeen {
     os::StackRange during{}, inner{}, after_inner{};
     std::uintptr_t local = 0;
@@ -2192,10 +2194,10 @@ void TestPlacedStack() {
     CHECK(!held.empty());
     PlacedSeen seen;
     const bool ran = os::RunOnPlacedStack(block, reinterpret_cast<void*>(hi), &PlacedBody, &seen);
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(__x86_64__)
     CHECK(!ran && os::LastError() == ERROR_NOT_SUPPORTED);
     CHECK(seen.runs == 0);
-    std::printf("placed: refused on Windows, nothing run; MemHolders names the block: %s\n", held.c_str());
+    std::printf("placed: refused on 32-bit Windows, nothing run; MemHolders names the block: %s\n", held.c_str());
 #else
     CHECK(ran);
     CHECK(seen.runs == 1);

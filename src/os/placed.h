@@ -28,7 +28,8 @@
 // the exception's code - the dispatcher cannot walk from the range to the
 // caller's frames, which lie outside the limits it is given. False with
 // ERROR_INVALID_PARAMETER and nothing run for a range that is empty or not
-// 16-byte aligned at `base`. A fiber made while `fn` runs (an OwnStack) takes
+// 16-byte aligned at `base`, and for a second run from inside one (POSIX
+// refuses that too: EINVAL). A fiber made while `fn` runs (an OwnStack) takes
 // the placed limits as its thread's, and gives them back on its return.
 // Windows i686: refused, false with ERROR_NOT_SUPPORTED and nothing run - the
 // 32-bit build's words are its addresses, and its loader places the main
