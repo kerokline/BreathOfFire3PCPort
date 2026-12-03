@@ -6390,98 +6390,106 @@ site	src/hook/cpu_context.h	45	uintptr	-	live	std::uintptr_t	-	[[gnu::always_inl
 site	src/hook/cpu_context.h	46	width_if	logic	live	CtxHex	#if defined(__i386__)	#if defined(__i386__)
 site	src/hook/cpu_context.h	58	uintptr	-	live	std::uintptr_t	-	[[gnu::always_inline]] inline void CtxSetIp(Context& c, std::uintptr_t ip) {
 site	src/hook/cpu_context.h	59	width_if	logic	live	CtxHex	#if defined(__i386__)	#if defined(__i386__)
-site	src/hook/crash.cpp	35	uintptr	-	live	std::uintptr_t	-	std::uintptr_t g_text_lo = 0, g_text_hi = 0;
-site	src/hook/crash.cpp	39	uintptr	-	live	std::uintptr_t	-	std::uintptr_t g_engine_lo = 0, g_engine_hi = 0;
-site	src/hook/crash.cpp	40	uintptr	-	live	std::uintptr_t	-	std::uintptr_t g_image_lo = 0, g_image_hi = 0;
-site	src/hook/crash.cpp	43	uintptr	-	live	std::uintptr_t	-	bool InCode(std::uintptr_t v) {
-site	src/hook/crash.cpp	49	uintptr	-	live	std::uintptr_t	-	bool InWindow(std::uintptr_t a) { return a - image::g_window <= 0xFFFFFFFFu; }
-site	src/hook/crash.cpp	50	uintptr	-	live	std::uintptr_t	-	std::uint32_t WindowWord(std::uintptr_t a) { return static_cast<std::uint32_t>(a - image::g_window); }
-site	src/hook/crash.cpp	54	uintptr	-	live	std::uintptr_t	-	const char* VaOf(std::uintptr_t a, char* out, size_t cap) {
-site	src/hook/crash.cpp	57	fmt_place	word	live	(unsigned)(WindowWord(a) - ImageBase() + image::kBase)	%08X	std::snprintf(out, cap, " (VA 0x%08X)", (unsigned)(WindowWord(a) - ImageBase() + image::kBase));
-site	src/hook/crash.cpp	64	uintptr	-	live	std::uintptr_t	-	const char* VaOf(std::uintptr_t a, char* out, size_t cap) {
-site	src/hook/crash.cpp	67	fmt_place	word	live	(unsigned)(a - ImageBase() + image::kBase)	%08X	std::snprintf(out, cap, " (VA 0x%08X)", (unsigned)(a - ImageBase() + image::kBase));
-site	src/hook/crash.cpp	77	uintptr	-	live	std::uintptr_t	-	bool AfterCall(std::uintptr_t v) {
-site	src/hook/crash.cpp	99	long	l	live	long	-	void NameWindowWord(long n, Access access, std::uint32_t word) {
-site	src/hook/crash.cpp	107	fmt_place	word	live	(unsigned)va32	%08X	Log("CRASH %ld: the trap - %s VA 0x%08X, %s+0x%X: a code value no function of ours stands for (the bind "
-site	src/hook/crash.cpp	116	fmt_place	word	live	(unsigned)word	%08X	Log("CRASH %ld: a code word - %s the token 0x%08X, VA 0x%06X, %s+0x%X: a code word read as data, or called "
-site	src/hook/crash.cpp	124	fmt_place	word	live	(unsigned)word	%08X	Log("CRASH %ld: a code word - %s the own page's word 0x%08X, entry %u (%s): a code word read as data, or "
-site	src/hook/crash.cpp	128	fmt_place	word	live	(unsigned)word	%08X	Log("CRASH %ld: %s window word 0x%08X", n, what, (unsigned)word);
-site	src/hook/crash.cpp	135	uintptr	-	live	std::uintptr_t	-	void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
-site	src/hook/crash.cpp	135	uintptr	-	live	std::uintptr_t	-	void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
-site	src/hook/crash.cpp	135	uintptr	-	live	std::uintptr_t	-	void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
-site	src/hook/crash.cpp	135	uintptr	-	live	std::uintptr_t	-	void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
-site	src/hook/crash.cpp	141	uintptr	-	live	std::uintptr_t	-	g_text_lo = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(CodeLo())));
-site	src/hook/crash.cpp	142	uintptr	-	live	std::uintptr_t	-	g_text_hi = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(CodeHi())));
-site	src/hook/crash.cpp	153	long	l	live	long	-	const long n = f.number;
-site	src/hook/crash.cpp	155	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t addr = f.addr;
-site	src/hook/crash.cpp	161	long	l	live	long	-	f.sub_code, static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(addr),
-site	src/hook/crash.cpp	161	sizeof_ptr	-	live	sizeof(std::uintptr_t)	-	f.sub_code, static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(addr),
-site	src/hook/crash.cpp	161	uintptr	-	live	std::uintptr_t	-	f.sub_code, static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(addr),
-site	src/hook/crash.cpp	162	long	ul	live	unsigned long	-	VaOf(addr, va, sizeof va), where, (unsigned long)f.thread);
-site	src/hook/crash.cpp	164	width_if	logic	live	WriteReport	#if defined(__x86_64__)	#if defined(__x86_64__)
-site	src/hook/crash.cpp	165	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)f.code,
-site	src/hook/crash.cpp	166	long	l	live	long	-	static_cast<unsigned long long>(addr), VaOf(addr, va, sizeof va), where, (unsigned long)f.thread);
-site	src/hook/crash.cpp	166	long	ul	live	unsigned long	-	static_cast<unsigned long long>(addr), VaOf(addr, va, sizeof va), where, (unsigned long)f.thread);
-site	src/hook/crash.cpp	168	fmt_place	word	live	(unsigned)addr	%08X	Log("CRASH %ld: exception 0x%08lX at 0x%08X%s (%s), thread %lu", n, (unsigned long)f.code,
-site	src/hook/crash.cpp	168	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)f.code,
-site	src/hook/crash.cpp	169	long	ul	live	unsigned long	-	(unsigned)addr, VaOf(addr, va, sizeof va), where, (unsigned long)f.thread);
-site	src/hook/crash.cpp	174	long	l	live	long	-	Log(" ", n, static_cast<unsigned long long>(image::g_window),
-site	src/hook/crash.cpp	175	long	l	live	long	-	static_cast<unsigned long long>(image::g_window) + 0x100000000ull);
-site	src/hook/crash.cpp	180	width_if	logic	live	WriteReport	#if defined(__x86_64__)	#if defined(__x86_64__)
-site	src/hook/crash.cpp	182	long	l	live	long	-	Log(" ", n, kind, static_cast<unsigned long long>(f.access_at),
-site	src/hook/crash.cpp	186	long	l	live	long	-	static_cast<unsigned long long>(f.access_at), (unsigned long)f.access_raw);
-site	src/hook/crash.cpp	186	long	ul	live	unsigned long	-	static_cast<unsigned long long>(f.access_at), (unsigned long)f.access_raw);
-site	src/hook/crash.cpp	188	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)f.access_raw,
-site	src/hook/crash.cpp	189	long	l	live	long	-	static_cast<unsigned long long>(f.access_at));
-site	src/hook/crash.cpp	192	long	ul	live	unsigned long	-	Log(" ", n, kind, (unsigned long)f.access_at, VaOf(f.access_at, va, sizeof va));
-site	src/hook/crash.cpp	195	long	ul	live	unsigned long	-	(unsigned long)f.access_at, (unsigned long)f.access_raw);
-site	src/hook/crash.cpp	195	long	ul	live	unsigned long	-	(unsigned long)f.access_at, (unsigned long)f.access_raw);
-site	src/hook/crash.cpp	197	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)f.access_raw, (unsigned long)f.access_at);
-site	src/hook/crash.cpp	197	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)f.access_raw, (unsigned long)f.access_at);
-site	src/hook/crash.cpp	202	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t at = f.access_at;
-site	src/hook/crash.cpp	211	fmt_place	word	live	(unsigned)va32	%08X	Log("CRASH %ld: the trap - %s VA 0x%08X, %s+0x%X: a code value no function of ours stands for (the bind "
-site	src/hook/crash.cpp	218	width_if	logic	live	Log	#if defined(__x86_64__)	#if defined(__x86_64__)
-site	src/hook/crash.cpp	220	long	l	live	long	-	static_cast<unsigned long long>(f.ax), static_cast<unsigned long long>(f.bx), static_cast<unsigned long long>(f.cx),
-site	src/hook/crash.cpp	220	long	l	live	long	-	static_cast<unsigned long long>(f.ax), static_cast<unsigned long long>(f.bx), static_cast<unsigned long long>(f.cx),
-site	src/hook/crash.cpp	220	long	l	live	long	-	static_cast<unsigned long long>(f.ax), static_cast<unsigned long long>(f.bx), static_cast<unsigned long long>(f.cx),
-site	src/hook/crash.cpp	221	long	l	live	long	-	static_cast<unsigned long long>(f.dx), static_cast<unsigned long long>(f.si), static_cast<unsigned long long>(f.di));
-site	src/hook/crash.cpp	221	long	l	live	long	-	static_cast<unsigned long long>(f.dx), static_cast<unsigned long long>(f.si), static_cast<unsigned long long>(f.di));
-site	src/hook/crash.cpp	221	long	l	live	long	-	static_cast<unsigned long long>(f.dx), static_cast<unsigned long long>(f.si), static_cast<unsigned long long>(f.di));
-site	src/hook/crash.cpp	223	long	l	live	long	-	static_cast<unsigned long long>(f.r8), static_cast<unsigned long long>(f.r9), static_cast<unsigned long long>(f.r10),
-site	src/hook/crash.cpp	223	long	l	live	long	-	static_cast<unsigned long long>(f.r8), static_cast<unsigned long long>(f.r9), static_cast<unsigned long long>(f.r10),
-site	src/hook/crash.cpp	223	long	l	live	long	-	static_cast<unsigned long long>(f.r8), static_cast<unsigned long long>(f.r9), static_cast<unsigned long long>(f.r10),
-site	src/hook/crash.cpp	224	long	l	live	long	-	static_cast<unsigned long long>(f.r11), static_cast<unsigned long long>(f.r12), static_cast<unsigned long long>(f.r13),
-site	src/hook/crash.cpp	224	long	l	live	long	-	static_cast<unsigned long long>(f.r11), static_cast<unsigned long long>(f.r12), static_cast<unsigned long long>(f.r13),
-site	src/hook/crash.cpp	224	long	l	live	long	-	static_cast<unsigned long long>(f.r11), static_cast<unsigned long long>(f.r12), static_cast<unsigned long long>(f.r13),
-site	src/hook/crash.cpp	225	long	l	live	long	-	static_cast<unsigned long long>(f.r14), static_cast<unsigned long long>(f.r15));
-site	src/hook/crash.cpp	225	long	l	live	long	-	static_cast<unsigned long long>(f.r14), static_cast<unsigned long long>(f.r15));
-site	src/hook/crash.cpp	226	long	l	live	long	-	Log(" ", n, static_cast<unsigned long long>(f.bp),
-site	src/hook/crash.cpp	227	long	l	live	long	-	static_cast<unsigned long long>(f.sp), static_cast<unsigned long long>(f.ip), (unsigned long)f.flags);
-site	src/hook/crash.cpp	227	long	l	live	long	-	static_cast<unsigned long long>(f.sp), static_cast<unsigned long long>(f.ip), (unsigned long)f.flags);
-site	src/hook/crash.cpp	227	long	ul	live	unsigned long	-	static_cast<unsigned long long>(f.sp), static_cast<unsigned long long>(f.ip), (unsigned long)f.flags);
-site	src/hook/crash.cpp	229	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)f.ax,
-site	src/hook/crash.cpp	230	long	ul	live	unsigned long	-	(unsigned long)f.bx, (unsigned long)f.cx, (unsigned long)f.dx, (unsigned long)f.si, (unsigned long)f.di);
-site	src/hook/crash.cpp	230	long	ul	live	unsigned long	-	(unsigned long)f.bx, (unsigned long)f.cx, (unsigned long)f.dx, (unsigned long)f.si, (unsigned long)f.di);
-site	src/hook/crash.cpp	230	long	ul	live	unsigned long	-	(unsigned long)f.bx, (unsigned long)f.cx, (unsigned long)f.dx, (unsigned long)f.si, (unsigned long)f.di);
-site	src/hook/crash.cpp	230	long	ul	live	unsigned long	-	(unsigned long)f.bx, (unsigned long)f.cx, (unsigned long)f.dx, (unsigned long)f.si, (unsigned long)f.di);
-site	src/hook/crash.cpp	230	long	ul	live	unsigned long	-	(unsigned long)f.bx, (unsigned long)f.cx, (unsigned long)f.dx, (unsigned long)f.si, (unsigned long)f.di);
-site	src/hook/crash.cpp	231	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)f.bp, (unsigned long)f.sp,
-site	src/hook/crash.cpp	231	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)f.bp, (unsigned long)f.sp,
-site	src/hook/crash.cpp	232	long	ul	live	unsigned long	-	(unsigned long)f.ip, (unsigned long)f.flags);
-site	src/hook/crash.cpp	232	long	ul	live	unsigned long	-	(unsigned long)f.ip, (unsigned long)f.flags);
-site	src/hook/crash.cpp	239	width_if	logic	live	Log	#if defined(__x86_64__)	#if defined(__x86_64__)
-site	src/hook/crash.cpp	251	uintptr	-	live	std::uintptr_t	-	Peek(reinterpret_cast<std::uintptr_t>(&Game_AreaNumber), &area, sizeof area);
-site	src/hook/crash.cpp	254	uintptr	-	live	std::uintptr_t	-	Peek(reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(addr::Task_Records))), task0, sizeof task0);
-site	src/hook/crash.cpp	255	uintptr	-	live	std::uintptr_t	-	Peek(reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(addr::Task_Records) + 0x18)), mode_step, sizeof mode_step);
-site	src/hook/crash.cpp	256	uintptr	-	live	std::uintptr_t	-	Peek(reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(addr::MsgBoxState) + 8)), &message, sizeof message);
-site	src/hook/crash.cpp	270	sizeof_ptr	-	live	sizeof(std::uintptr_t)	-	for (std::uint32_t off = 0; off < 0x2000 && shown < 40; off += sizeof(std::uintptr_t)) {
-site	src/hook/crash.cpp	270	uintptr	-	live	std::uintptr_t	-	for (std::uint32_t off = 0; off < 0x2000 && shown < 40; off += sizeof(std::uintptr_t)) {
-site	src/hook/crash.cpp	271	uintptr	-	live	std::uintptr_t	-	std::uintptr_t v = 0;
-site	src/hook/crash.cpp	274	width_if	logic	live	Log	#if defined(__x86_64__)	#if defined(__x86_64__)
-site	src/hook/crash.cpp	275	long	l	live	long	-	Log(" ", n, (unsigned long)off, static_cast<unsigned long long>(v),
-site	src/hook/crash.cpp	275	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)off, static_cast<unsigned long long>(v),
-site	src/hook/crash.cpp	278	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)off, (unsigned long)v,
-site	src/hook/crash.cpp	278	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)off, (unsigned long)v,
+site	src/hook/crash.cpp	38	uintptr	-	live	std::uintptr_t	-	std::uintptr_t g_text_lo = 0, g_text_hi = 0;
+site	src/hook/crash.cpp	42	uintptr	-	live	std::uintptr_t	-	std::uintptr_t g_engine_lo = 0, g_engine_hi = 0;
+site	src/hook/crash.cpp	43	uintptr	-	live	std::uintptr_t	-	std::uintptr_t g_image_lo = 0, g_image_hi = 0;
+site	src/hook/crash.cpp	46	uintptr	-	live	std::uintptr_t	-	bool InCode(std::uintptr_t v) {
+site	src/hook/crash.cpp	52	uintptr	-	live	std::uintptr_t	-	bool InWindow(std::uintptr_t a) { return a - image::g_window <= 0xFFFFFFFFu; }
+site	src/hook/crash.cpp	53	uintptr	-	live	std::uintptr_t	-	std::uint32_t WindowWord(std::uintptr_t a) { return static_cast<std::uint32_t>(a - image::g_window); }
+site	src/hook/crash.cpp	57	uintptr	-	live	std::uintptr_t	-	const char* VaOf(std::uintptr_t a, char* out, size_t cap) {
+site	src/hook/crash.cpp	60	fmt_place	word	live	(unsigned)(WindowWord(a) - ImageBase() + image::kBase)	%08X	std::snprintf(out, cap, " (VA 0x%08X)", (unsigned)(WindowWord(a) - ImageBase() + image::kBase));
+site	src/hook/crash.cpp	67	uintptr	-	live	std::uintptr_t	-	const char* VaOf(std::uintptr_t a, char* out, size_t cap) {
+site	src/hook/crash.cpp	70	fmt_place	word	live	(unsigned)(a - ImageBase() + image::kBase)	%08X	std::snprintf(out, cap, " (VA 0x%08X)", (unsigned)(a - ImageBase() + image::kBase));
+site	src/hook/crash.cpp	80	uintptr	-	live	std::uintptr_t	-	bool AfterCall(std::uintptr_t v) {
+site	src/hook/crash.cpp	102	long	l	live	long	-	void NameWindowWord(long n, Access access, std::uint32_t word) {
+site	src/hook/crash.cpp	110	fmt_place	word	live	(unsigned)va32	%08X	Log("CRASH %ld: the trap - %s VA 0x%08X, %s+0x%X: a code value no function of ours stands for (the bind "
+site	src/hook/crash.cpp	119	fmt_place	word	live	(unsigned)word	%08X	Log("CRASH %ld: a code word - %s the token 0x%08X, VA 0x%06X, %s+0x%X: a code word read as data, or called "
+site	src/hook/crash.cpp	127	fmt_place	word	live	(unsigned)word	%08X	Log("CRASH %ld: %s window word 0x%08X", n, what, (unsigned)word);
+site	src/hook/crash.cpp	146	uintptr	-	live	std::uintptr_t	-	if (fn) Where(reinterpret_cast<std::uintptr_t>(fn), where, sizeof where);
+site	src/hook/crash.cpp	149	fmt_place	word	live	(unsigned)word	%08X	std::snprintf(out, cap, "the own page's word 0x%08X, entry %u +0x%X (inside an entry: no word names it; the "
+site	src/hook/crash.cpp	153	fmt_place	word	live	(unsigned)word	%08X	std::snprintf(out, cap, "the own page's word 0x%08X, entry %u, %s, %s", (unsigned)word, entry, kind, where);
+site	src/hook/crash.cpp	155	fmt_place	word	live	(unsigned)word	%08X	std::snprintf(out, cap, "the own page's word 0x%08X, entry %u, empty (no word was given for it)",
+site	src/hook/crash.cpp	169	fmt_place	word	live	(unsigned)word	%08X	Log("crash reporter: BOF3X_CRASH_TEST faulting now - a call of the own page's word 0x%08X (entry %u) "
+site	src/hook/crash.cpp	177	fmt_place	word	live	(unsigned)word	%08X	Fatal("crash reporter: a call of the own page's word 0x%08X returned (docs/based-image-code-words.md "
+site	src/hook/crash.cpp	200	uintptr	-	live	std::uintptr_t	-	void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
+site	src/hook/crash.cpp	200	uintptr	-	live	std::uintptr_t	-	void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
+site	src/hook/crash.cpp	200	uintptr	-	live	std::uintptr_t	-	void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
+site	src/hook/crash.cpp	200	uintptr	-	live	std::uintptr_t	-	void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
+site	src/hook/crash.cpp	206	uintptr	-	live	std::uintptr_t	-	g_text_lo = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(CodeLo())));
+site	src/hook/crash.cpp	207	uintptr	-	live	std::uintptr_t	-	g_text_hi = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(CodeHi())));
+site	src/hook/crash.cpp	218	long	l	live	long	-	const long n = f.number;
+site	src/hook/crash.cpp	220	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t addr = f.addr;
+site	src/hook/crash.cpp	226	long	l	live	long	-	f.sub_code, static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(addr),
+site	src/hook/crash.cpp	226	sizeof_ptr	-	live	sizeof(std::uintptr_t)	-	f.sub_code, static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(addr),
+site	src/hook/crash.cpp	226	uintptr	-	live	std::uintptr_t	-	f.sub_code, static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(addr),
+site	src/hook/crash.cpp	227	long	ul	live	unsigned long	-	VaOf(addr, va, sizeof va), where, (unsigned long)f.thread);
+site	src/hook/crash.cpp	229	width_if	logic	live	WriteReport	#if defined(__x86_64__)	#if defined(__x86_64__)
+site	src/hook/crash.cpp	230	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)f.code,
+site	src/hook/crash.cpp	231	long	l	live	long	-	static_cast<unsigned long long>(addr), VaOf(addr, va, sizeof va), where, (unsigned long)f.thread);
+site	src/hook/crash.cpp	231	long	ul	live	unsigned long	-	static_cast<unsigned long long>(addr), VaOf(addr, va, sizeof va), where, (unsigned long)f.thread);
+site	src/hook/crash.cpp	233	fmt_place	word	live	(unsigned)addr	%08X	Log("CRASH %ld: exception 0x%08lX at 0x%08X%s (%s), thread %lu", n, (unsigned long)f.code,
+site	src/hook/crash.cpp	233	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)f.code,
+site	src/hook/crash.cpp	234	long	ul	live	unsigned long	-	(unsigned)addr, VaOf(addr, va, sizeof va), where, (unsigned long)f.thread);
+site	src/hook/crash.cpp	239	long	l	live	long	-	Log(" ", n, static_cast<unsigned long long>(image::g_window),
+site	src/hook/crash.cpp	240	long	l	live	long	-	static_cast<unsigned long long>(image::g_window) + 0x100000000ull);
+site	src/hook/crash.cpp	245	width_if	logic	live	WriteReport	#if defined(__x86_64__)	#if defined(__x86_64__)
+site	src/hook/crash.cpp	247	long	l	live	long	-	Log(" ", n, kind, static_cast<unsigned long long>(f.access_at),
+site	src/hook/crash.cpp	251	long	l	live	long	-	static_cast<unsigned long long>(f.access_at), (unsigned long)f.access_raw);
+site	src/hook/crash.cpp	251	long	ul	live	unsigned long	-	static_cast<unsigned long long>(f.access_at), (unsigned long)f.access_raw);
+site	src/hook/crash.cpp	253	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)f.access_raw,
+site	src/hook/crash.cpp	254	long	l	live	long	-	static_cast<unsigned long long>(f.access_at));
+site	src/hook/crash.cpp	257	long	ul	live	unsigned long	-	Log(" ", n, kind, (unsigned long)f.access_at, VaOf(f.access_at, va, sizeof va));
+site	src/hook/crash.cpp	260	long	ul	live	unsigned long	-	(unsigned long)f.access_at, (unsigned long)f.access_raw);
+site	src/hook/crash.cpp	260	long	ul	live	unsigned long	-	(unsigned long)f.access_at, (unsigned long)f.access_raw);
+site	src/hook/crash.cpp	262	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)f.access_raw, (unsigned long)f.access_at);
+site	src/hook/crash.cpp	262	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)f.access_raw, (unsigned long)f.access_at);
+site	src/hook/crash.cpp	267	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t at = f.access_at;
+site	src/hook/crash.cpp	276	fmt_place	word	live	(unsigned)va32	%08X	Log("CRASH %ld: the trap - %s VA 0x%08X, %s+0x%X: a code value no function of ours stands for (the bind "
+site	src/hook/crash.cpp	283	width_if	logic	live	Log	#if defined(__x86_64__)	#if defined(__x86_64__)
+site	src/hook/crash.cpp	285	long	l	live	long	-	static_cast<unsigned long long>(f.ax), static_cast<unsigned long long>(f.bx), static_cast<unsigned long long>(f.cx),
+site	src/hook/crash.cpp	285	long	l	live	long	-	static_cast<unsigned long long>(f.ax), static_cast<unsigned long long>(f.bx), static_cast<unsigned long long>(f.cx),
+site	src/hook/crash.cpp	285	long	l	live	long	-	static_cast<unsigned long long>(f.ax), static_cast<unsigned long long>(f.bx), static_cast<unsigned long long>(f.cx),
+site	src/hook/crash.cpp	286	long	l	live	long	-	static_cast<unsigned long long>(f.dx), static_cast<unsigned long long>(f.si), static_cast<unsigned long long>(f.di));
+site	src/hook/crash.cpp	286	long	l	live	long	-	static_cast<unsigned long long>(f.dx), static_cast<unsigned long long>(f.si), static_cast<unsigned long long>(f.di));
+site	src/hook/crash.cpp	286	long	l	live	long	-	static_cast<unsigned long long>(f.dx), static_cast<unsigned long long>(f.si), static_cast<unsigned long long>(f.di));
+site	src/hook/crash.cpp	288	long	l	live	long	-	static_cast<unsigned long long>(f.r8), static_cast<unsigned long long>(f.r9), static_cast<unsigned long long>(f.r10),
+site	src/hook/crash.cpp	288	long	l	live	long	-	static_cast<unsigned long long>(f.r8), static_cast<unsigned long long>(f.r9), static_cast<unsigned long long>(f.r10),
+site	src/hook/crash.cpp	288	long	l	live	long	-	static_cast<unsigned long long>(f.r8), static_cast<unsigned long long>(f.r9), static_cast<unsigned long long>(f.r10),
+site	src/hook/crash.cpp	289	long	l	live	long	-	static_cast<unsigned long long>(f.r11), static_cast<unsigned long long>(f.r12), static_cast<unsigned long long>(f.r13),
+site	src/hook/crash.cpp	289	long	l	live	long	-	static_cast<unsigned long long>(f.r11), static_cast<unsigned long long>(f.r12), static_cast<unsigned long long>(f.r13),
+site	src/hook/crash.cpp	289	long	l	live	long	-	static_cast<unsigned long long>(f.r11), static_cast<unsigned long long>(f.r12), static_cast<unsigned long long>(f.r13),
+site	src/hook/crash.cpp	290	long	l	live	long	-	static_cast<unsigned long long>(f.r14), static_cast<unsigned long long>(f.r15));
+site	src/hook/crash.cpp	290	long	l	live	long	-	static_cast<unsigned long long>(f.r14), static_cast<unsigned long long>(f.r15));
+site	src/hook/crash.cpp	291	long	l	live	long	-	Log(" ", n, static_cast<unsigned long long>(f.bp),
+site	src/hook/crash.cpp	292	long	l	live	long	-	static_cast<unsigned long long>(f.sp), static_cast<unsigned long long>(f.ip), (unsigned long)f.flags);
+site	src/hook/crash.cpp	292	long	l	live	long	-	static_cast<unsigned long long>(f.sp), static_cast<unsigned long long>(f.ip), (unsigned long)f.flags);
+site	src/hook/crash.cpp	292	long	ul	live	unsigned long	-	static_cast<unsigned long long>(f.sp), static_cast<unsigned long long>(f.ip), (unsigned long)f.flags);
+site	src/hook/crash.cpp	294	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)f.ax,
+site	src/hook/crash.cpp	295	long	ul	live	unsigned long	-	(unsigned long)f.bx, (unsigned long)f.cx, (unsigned long)f.dx, (unsigned long)f.si, (unsigned long)f.di);
+site	src/hook/crash.cpp	295	long	ul	live	unsigned long	-	(unsigned long)f.bx, (unsigned long)f.cx, (unsigned long)f.dx, (unsigned long)f.si, (unsigned long)f.di);
+site	src/hook/crash.cpp	295	long	ul	live	unsigned long	-	(unsigned long)f.bx, (unsigned long)f.cx, (unsigned long)f.dx, (unsigned long)f.si, (unsigned long)f.di);
+site	src/hook/crash.cpp	295	long	ul	live	unsigned long	-	(unsigned long)f.bx, (unsigned long)f.cx, (unsigned long)f.dx, (unsigned long)f.si, (unsigned long)f.di);
+site	src/hook/crash.cpp	295	long	ul	live	unsigned long	-	(unsigned long)f.bx, (unsigned long)f.cx, (unsigned long)f.dx, (unsigned long)f.si, (unsigned long)f.di);
+site	src/hook/crash.cpp	296	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)f.bp, (unsigned long)f.sp,
+site	src/hook/crash.cpp	296	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)f.bp, (unsigned long)f.sp,
+site	src/hook/crash.cpp	297	long	ul	live	unsigned long	-	(unsigned long)f.ip, (unsigned long)f.flags);
+site	src/hook/crash.cpp	297	long	ul	live	unsigned long	-	(unsigned long)f.ip, (unsigned long)f.flags);
+site	src/hook/crash.cpp	304	width_if	logic	live	Log	#if defined(__x86_64__)	#if defined(__x86_64__)
+site	src/hook/crash.cpp	316	uintptr	-	live	std::uintptr_t	-	Peek(reinterpret_cast<std::uintptr_t>(&Game_AreaNumber), &area, sizeof area);
+site	src/hook/crash.cpp	319	uintptr	-	live	std::uintptr_t	-	Peek(reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(addr::Task_Records))), task0, sizeof task0);
+site	src/hook/crash.cpp	320	uintptr	-	live	std::uintptr_t	-	Peek(reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(addr::Task_Records) + 0x18)), mode_step, sizeof mode_step);
+site	src/hook/crash.cpp	321	uintptr	-	live	std::uintptr_t	-	Peek(reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(addr::MsgBoxState) + 8)), &message, sizeof message);
+site	src/hook/crash.cpp	335	sizeof_ptr	-	live	sizeof(std::uintptr_t)	-	for (std::uint32_t off = 0; off < 0x2000 && shown < 40; off += sizeof(std::uintptr_t)) {
+site	src/hook/crash.cpp	335	uintptr	-	live	std::uintptr_t	-	for (std::uint32_t off = 0; off < 0x2000 && shown < 40; off += sizeof(std::uintptr_t)) {
+site	src/hook/crash.cpp	336	uintptr	-	live	std::uintptr_t	-	std::uintptr_t v = 0;
+site	src/hook/crash.cpp	346	long	l	live	long	-	Log(" ", n, (unsigned long)off, static_cast<unsigned long long>(v),
+site	src/hook/crash.cpp	346	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)off, static_cast<unsigned long long>(v),
+site	src/hook/crash.cpp	349	long	l	live	long	-	Log(" ", n, (unsigned long)off, static_cast<unsigned long long>(v),
+site	src/hook/crash.cpp	349	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)off, static_cast<unsigned long long>(v),
+site	src/hook/crash.cpp	353	long	l	live	long	-	Log(" ", n, (unsigned long)off, static_cast<unsigned long long>(v),
+site	src/hook/crash.cpp	353	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)off, static_cast<unsigned long long>(v),
+site	src/hook/crash.cpp	356	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)off, (unsigned long)v,
+site	src/hook/crash.cpp	356	long	ul	live	unsigned long	-	Log(" ", n, (unsigned long)off, (unsigned long)v,
 site	src/hook/crash.h	29	uintptr	-	live	std::uintptr_t	-	using BreakFn = void (*)(const char* what, std::uintptr_t ip, std::uintptr_t sp, std::uint32_t flags);
 site	src/hook/crash.h	29	uintptr	-	live	std::uintptr_t	-	using BreakFn = void (*)(const char* what, std::uintptr_t ip, std::uintptr_t sp, std::uint32_t flags);
 site	src/hook/crash_posix.cpp	90	uintptr	-	live	std::uintptr_t	-	std::uintptr_t g_engine_lo = 0, g_engine_hi = 0;
@@ -6504,35 +6512,35 @@ site	src/hook/crash_posix.cpp	265	long	l	live	long	-	static_cast<unsigned long l
 site	src/hook/crash_posix.cpp	271	uintptr	-	live	std::uintptr_t	-	std::uintptr_t inside, lo, hi;
 site	src/hook/crash_posix.cpp	275	uintptr	-	live	std::uintptr_t	-	std::uintptr_t lo = UINTPTR_MAX, hi = 0;
 site	src/hook/crash_posix.cpp	279	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t a = info->dlpi_addr + p.p_vaddr;
-site	src/hook/crash_posix.cpp	292	long	ul	live	unsigned long	-	void SelfTest(unsigned long seconds) {
-site	src/hook/crash_posix.cpp	311	width_if	logic	live	OnTrap	#if defined(__x86_64__)	#if defined(__x86_64__)
-site	src/hook/crash_posix.cpp	312	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t ip = g[REG_RIP], sp = g[REG_RSP];
-site	src/hook/crash_posix.cpp	314	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t ip = g[REG_EIP], sp = g[REG_ESP];
-site	src/hook/crash_posix.cpp	334	width_if	logic	live	if	#if defined(__x86_64__)	#if defined(__x86_64__)
-site	src/hook/crash_posix.cpp	335	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t ip = g[REG_RIP];
-site	src/hook/crash_posix.cpp	337	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t ip = g[REG_EIP];
-site	src/hook/crash_posix.cpp	340	long	l	live	long	-	static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(ip));
-site	src/hook/crash_posix.cpp	340	sizeof_ptr	-	live	sizeof(std::uintptr_t)	-	static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(ip));
-site	src/hook/crash_posix.cpp	340	uintptr	-	live	std::uintptr_t	-	static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(ip));
-site	src/hook/crash_posix.cpp	369	uintptr	-	live	std::uintptr_t	-	bool Peek(std::uintptr_t addr, void* out, size_t n) {
-site	src/hook/crash_posix.cpp	383	uintptr	-	live	std::uintptr_t	-	void Where(std::uintptr_t addr, char* out, size_t cap) {
-site	src/hook/crash_posix.cpp	390	fmt_place	word	live	(unsigned)(word - ImageBase() + image::kBase)	%08X	std::snprintf(out, cap, "the game's image, VA 0x%08X", (unsigned)(word - ImageBase() + image::kBase));
-site	src/hook/crash_posix.cpp	392	fmt_place	word	live	(unsigned)word	%08X	std::snprintf(out, cap, "the window, word 0x%08X", (unsigned)word);
-site	src/hook/crash_posix.cpp	397	fmt_place	word	live	(unsigned)(static_cast<std::uint32_t>(addr) - ImageBase() + image::kBase)	%08X	std::snprintf(out, cap, "the game's image, VA 0x%08X",
-site	src/hook/crash_posix.cpp	403	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t base = image::g_ownBase ? image::g_ownBase : g_engine_lo;
-site	src/hook/crash_posix.cpp	404	long	ul	live	unsigned long	-	std::snprintf(out, cap, " ", g_engine, (unsigned long)(addr - base));
-site	src/hook/crash_posix.cpp	411	long	ul	live	unsigned long	-	(unsigned long)(addr - reinterpret_cast<std::uintptr_t>(info.dli_fbase)));
-site	src/hook/crash_posix.cpp	411	uintptr	-	live	std::uintptr_t	-	(unsigned long)(addr - reinterpret_cast<std::uintptr_t>(info.dli_fbase)));
-site	src/hook/crash_posix.cpp	429	uintptr	-	live	std::uintptr_t	-	Extent engine{reinterpret_cast<std::uintptr_t>(dll_module), 0, 0};
-site	src/hook/crash_posix.cpp	430	fmt_place	pointer	live	dll_module	%p	if (!dl_iterate_phdr(FindExtent, &engine)) Fatal("crash reporter: no loaded object holds %p", dll_module);
-site	src/hook/crash_posix.cpp	436	uintptr	-	live	std::uintptr_t	-	g_image_lo = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kImageBase)));
-site	src/hook/crash_posix.cpp	437	uintptr	-	live	std::uintptr_t	-	g_image_hi = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize)));
-site	src/hook/crash_posix.cpp	444	uintptr	-	live	std::uintptr_t	-	g_armed_stack_lo = reinterpret_cast<std::uintptr_t>(stack.limit);
-site	src/hook/crash_posix.cpp	445	uintptr	-	live	std::uintptr_t	-	g_armed_stack_hi = reinterpret_cast<std::uintptr_t>(stack.base);
-site	src/hook/crash_posix.cpp	463	long	l	live	long	-	(unsigned long)g_armed_tid, static_cast<unsigned long long>(g_armed_stack_lo),
-site	src/hook/crash_posix.cpp	463	long	ul	live	unsigned long	-	(unsigned long)g_armed_tid, static_cast<unsigned long long>(g_armed_stack_lo),
-site	src/hook/crash_posix.cpp	464	long	l	live	long	-	static_cast<unsigned long long>(g_armed_stack_hi));
-site	src/hook/crash_posix.cpp	468	long	ul	live	unsigned long	-	const unsigned long seconds = std::strtoul(num, nullptr, 10);
+site	src/hook/crash_posix.cpp	293	long	ul	live	unsigned long	-	void SelfTest(unsigned long seconds, bool own) {
+site	src/hook/crash_posix.cpp	310	width_if	logic	live	OnTrap	#if defined(__x86_64__)	#if defined(__x86_64__)
+site	src/hook/crash_posix.cpp	311	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t ip = g[REG_RIP], sp = g[REG_RSP];
+site	src/hook/crash_posix.cpp	313	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t ip = g[REG_EIP], sp = g[REG_ESP];
+site	src/hook/crash_posix.cpp	333	width_if	logic	live	if	#if defined(__x86_64__)	#if defined(__x86_64__)
+site	src/hook/crash_posix.cpp	334	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t ip = g[REG_RIP];
+site	src/hook/crash_posix.cpp	336	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t ip = g[REG_EIP];
+site	src/hook/crash_posix.cpp	339	long	l	live	long	-	static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(ip));
+site	src/hook/crash_posix.cpp	339	sizeof_ptr	-	live	sizeof(std::uintptr_t)	-	static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(ip));
+site	src/hook/crash_posix.cpp	339	uintptr	-	live	std::uintptr_t	-	static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(ip));
+site	src/hook/crash_posix.cpp	368	uintptr	-	live	std::uintptr_t	-	bool Peek(std::uintptr_t addr, void* out, size_t n) {
+site	src/hook/crash_posix.cpp	382	uintptr	-	live	std::uintptr_t	-	void Where(std::uintptr_t addr, char* out, size_t cap) {
+site	src/hook/crash_posix.cpp	389	fmt_place	word	live	(unsigned)(word - ImageBase() + image::kBase)	%08X	std::snprintf(out, cap, "the game's image, VA 0x%08X", (unsigned)(word - ImageBase() + image::kBase));
+site	src/hook/crash_posix.cpp	391	fmt_place	word	live	(unsigned)word	%08X	std::snprintf(out, cap, "the window, word 0x%08X", (unsigned)word);
+site	src/hook/crash_posix.cpp	396	fmt_place	word	live	(unsigned)(static_cast<std::uint32_t>(addr) - ImageBase() + image::kBase)	%08X	std::snprintf(out, cap, "the game's image, VA 0x%08X",
+site	src/hook/crash_posix.cpp	402	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t base = image::g_ownBase ? image::g_ownBase : g_engine_lo;
+site	src/hook/crash_posix.cpp	403	long	ul	live	unsigned long	-	std::snprintf(out, cap, " ", g_engine, (unsigned long)(addr - base));
+site	src/hook/crash_posix.cpp	410	long	ul	live	unsigned long	-	(unsigned long)(addr - reinterpret_cast<std::uintptr_t>(info.dli_fbase)));
+site	src/hook/crash_posix.cpp	410	uintptr	-	live	std::uintptr_t	-	(unsigned long)(addr - reinterpret_cast<std::uintptr_t>(info.dli_fbase)));
+site	src/hook/crash_posix.cpp	428	uintptr	-	live	std::uintptr_t	-	Extent engine{reinterpret_cast<std::uintptr_t>(dll_module), 0, 0};
+site	src/hook/crash_posix.cpp	429	fmt_place	pointer	live	dll_module	%p	if (!dl_iterate_phdr(FindExtent, &engine)) Fatal("crash reporter: no loaded object holds %p", dll_module);
+site	src/hook/crash_posix.cpp	435	uintptr	-	live	std::uintptr_t	-	g_image_lo = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kImageBase)));
+site	src/hook/crash_posix.cpp	436	uintptr	-	live	std::uintptr_t	-	g_image_hi = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize)));
+site	src/hook/crash_posix.cpp	443	uintptr	-	live	std::uintptr_t	-	g_armed_stack_lo = reinterpret_cast<std::uintptr_t>(stack.limit);
+site	src/hook/crash_posix.cpp	444	uintptr	-	live	std::uintptr_t	-	g_armed_stack_hi = reinterpret_cast<std::uintptr_t>(stack.base);
+site	src/hook/crash_posix.cpp	462	long	l	live	long	-	(unsigned long)g_armed_tid, static_cast<unsigned long long>(g_armed_stack_lo),
+site	src/hook/crash_posix.cpp	462	long	ul	live	unsigned long	-	(unsigned long)g_armed_tid, static_cast<unsigned long long>(g_armed_stack_lo),
+site	src/hook/crash_posix.cpp	463	long	l	live	long	-	static_cast<unsigned long long>(g_armed_stack_hi));
+site	src/hook/crash_posix.cpp	468	long	ul	live	unsigned long	-	const unsigned long seconds = std::strtoul(num, &rest, 10);
 site	src/hook/crash_report.h	20	long	l	live	long	-	long number = 0;
 site	src/hook/crash_report.h	24	uintptr	-	live	std::uintptr_t	-	std::uintptr_t addr = 0;
 site	src/hook/crash_report.h	27	uintptr	-	live	std::uintptr_t	-	std::uintptr_t access_raw = 0;
@@ -6552,22 +6560,22 @@ site	src/hook/crash_win32.cpp	129	long	l	live	long	-	Log(" ", (long)n, Utf8Path(
 site	src/hook/crash_win32.cpp	131	long	l	live	long	-	Log(" ", (long)n, GetLastError());
 site	src/hook/crash_win32.cpp	133	long	l	live	long	-	Log(" ", (long)n, Utf8Path(g_dump_path).text, GetLastError());
 site	src/hook/crash_win32.cpp	136	long	l	live	long	-	Log(" ", (long)n);
-site	src/hook/crash_win32.cpp	175	narrow	unread	live	seconds	-	Sleep(static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(seconds)) * 1000);
-site	src/hook/crash_win32.cpp	175	uintptr	-	live	std::uintptr_t	-	Sleep(static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(seconds)) * 1000);
-site	src/hook/crash_win32.cpp	188	uintptr	-	live	std::uintptr_t	-	void ImageRange(const void* module, std::uintptr_t* lo, std::uintptr_t* hi) {
-site	src/hook/crash_win32.cpp	188	uintptr	-	live	std::uintptr_t	-	void ImageRange(const void* module, std::uintptr_t* lo, std::uintptr_t* hi) {
-site	src/hook/crash_win32.cpp	192	uintptr	-	live	std::uintptr_t	-	*lo = reinterpret_cast<std::uintptr_t>(base);
-site	src/hook/crash_win32.cpp	200	low32	unread	live	base	Low32	auto b = Low32(base);
-site	src/hook/crash_win32.cpp	232	uintptr	-	live	std::uintptr_t	-	bool Peek(std::uintptr_t addr, void* out, size_t n) {
-site	src/hook/crash_win32.cpp	237	uintptr	-	live	std::uintptr_t	-	void Where(std::uintptr_t addr, char* out, size_t cap) {
-site	src/hook/crash_win32.cpp	245	fmt_place	word	live	(unsigned)(word - ImageBase() + image::kBase)	%08X	std::snprintf(out, cap, "the game's image, VA 0x%08X", (unsigned)(word - ImageBase() + image::kBase));
-site	src/hook/crash_win32.cpp	247	fmt_place	word	live	(unsigned)word	%08X	std::snprintf(out, cap, "the window, word 0x%08X", (unsigned)word);
-site	src/hook/crash_win32.cpp	257	long	ul	live	unsigned long	-	(unsigned long)(addr - reinterpret_cast<std::uintptr_t>(mbi.AllocationBase)));
-site	src/hook/crash_win32.cpp	257	uintptr	-	live	std::uintptr_t	-	(unsigned long)(addr - reinterpret_cast<std::uintptr_t>(mbi.AllocationBase)));
-site	src/hook/crash_win32.cpp	269	uintptr	-	live	std::uintptr_t	-	std::uintptr_t dll_lo = 0, dll_hi = 0;
-site	src/hook/crash_win32.cpp	272	uintptr	-	live	std::uintptr_t	-	crash::SetRanges(dll_lo, dll_hi, reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kImageBase))),
-site	src/hook/crash_win32.cpp	273	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize))));
-site	src/hook/crash_win32.cpp	298	uintptr	-	live	std::uintptr_t	-	auto seconds = static_cast<std::uintptr_t>(std::strtoul(num, nullptr, 10));
+site	src/hook/crash_win32.cpp	177	uintptr	-	live	std::uintptr_t	-	const auto v = reinterpret_cast<std::uintptr_t>(arg);
+site	src/hook/crash_win32.cpp	190	uintptr	-	live	std::uintptr_t	-	void ImageRange(const void* module, std::uintptr_t* lo, std::uintptr_t* hi) {
+site	src/hook/crash_win32.cpp	190	uintptr	-	live	std::uintptr_t	-	void ImageRange(const void* module, std::uintptr_t* lo, std::uintptr_t* hi) {
+site	src/hook/crash_win32.cpp	194	uintptr	-	live	std::uintptr_t	-	*lo = reinterpret_cast<std::uintptr_t>(base);
+site	src/hook/crash_win32.cpp	202	low32	unread	live	base	Low32	auto b = Low32(base);
+site	src/hook/crash_win32.cpp	234	uintptr	-	live	std::uintptr_t	-	bool Peek(std::uintptr_t addr, void* out, size_t n) {
+site	src/hook/crash_win32.cpp	239	uintptr	-	live	std::uintptr_t	-	void Where(std::uintptr_t addr, char* out, size_t cap) {
+site	src/hook/crash_win32.cpp	247	fmt_place	word	live	(unsigned)(word - ImageBase() + image::kBase)	%08X	std::snprintf(out, cap, "the game's image, VA 0x%08X", (unsigned)(word - ImageBase() + image::kBase));
+site	src/hook/crash_win32.cpp	249	fmt_place	word	live	(unsigned)word	%08X	std::snprintf(out, cap, "the window, word 0x%08X", (unsigned)word);
+site	src/hook/crash_win32.cpp	259	long	ul	live	unsigned long	-	(unsigned long)(addr - reinterpret_cast<std::uintptr_t>(mbi.AllocationBase)));
+site	src/hook/crash_win32.cpp	259	uintptr	-	live	std::uintptr_t	-	(unsigned long)(addr - reinterpret_cast<std::uintptr_t>(mbi.AllocationBase)));
+site	src/hook/crash_win32.cpp	271	uintptr	-	live	std::uintptr_t	-	std::uintptr_t dll_lo = 0, dll_hi = 0;
+site	src/hook/crash_win32.cpp	274	uintptr	-	live	std::uintptr_t	-	crash::SetRanges(dll_lo, dll_hi, reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kImageBase))),
+site	src/hook/crash_win32.cpp	275	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize))));
+site	src/hook/crash_win32.cpp	301	uintptr	-	live	std::uintptr_t	-	auto seconds = static_cast<std::uintptr_t>(std::strtoul(num, &rest, 10));
+site	src/hook/crash_win32.cpp	302	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t own = std::strcmp(rest, " ") == 0;
 site	src/hook/detour.cpp	149	width_if	logic	live	WriteJmp	#if defined(__x86_64__)	#if defined(__x86_64__)
 site	src/hook/detour.cpp	150	fmt_place	pointer	live	(const void*)to	%p	Fatal("%s: WriteJmp(%p -> %p) in the 64-bit DLL, which is never hosted in BOF3.exe and writes no code "
 site	src/hook/detour.cpp	150	fmt_place	pointer	live	(void*)at	%p	Fatal("%s: WriteJmp(%p -> %p) in the 64-bit DLL, which is never hosted in BOF3.exe and writes no code "
@@ -12323,12 +12331,12 @@ file	src/hook/cpu_context.h	live	long	l	1
 file	src/hook/cpu_context.h	live	sizeof_ptr	-	2
 file	src/hook/cpu_context.h	live	uintptr	-	6
 file	src/hook/cpu_context.h	live	width_if	logic	3
-file	src/hook/crash.cpp	live	fmt_place	word	8
-file	src/hook/crash.cpp	live	long	l	27
-file	src/hook/crash.cpp	live	long	ul	26
+file	src/hook/crash.cpp	live	fmt_place	word	12
+file	src/hook/crash.cpp	live	long	l	29
+file	src/hook/crash.cpp	live	long	ul	28
 file	src/hook/crash.cpp	live	sizeof_ptr	-	2
-file	src/hook/crash.cpp	live	uintptr	-	24
-file	src/hook/crash.cpp	live	width_if	logic	5
+file	src/hook/crash.cpp	live	uintptr	-	25
+file	src/hook/crash.cpp	live	width_if	logic	4
 file	src/hook/crash.h	live	uintptr	-	2
 file	src/hook/crash_posix.cpp	live	fmt_place	pointer	1
 file	src/hook/crash_posix.cpp	live	fmt_place	word	3
@@ -12343,8 +12351,7 @@ file	src/hook/crash_win32.cpp	live	fmt_place	word	2
 file	src/hook/crash_win32.cpp	live	long	l	5
 file	src/hook/crash_win32.cpp	live	long	ul	1
 file	src/hook/crash_win32.cpp	live	low32	unread	1
-file	src/hook/crash_win32.cpp	live	narrow	unread	1
-file	src/hook/crash_win32.cpp	live	uintptr	-	12
+file	src/hook/crash_win32.cpp	live	uintptr	-	13
 file	src/hook/crash_win32.cpp	live	width_if	logic	1
 file	src/hook/detour.cpp	live	fmt_place	pointer	14
 file	src/hook/detour.cpp	live	fmt_place	word	27
@@ -12547,13 +12554,13 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9613
-#count sites_live	6128
+#count sites	9621
+#count sites_live	6136
 #count sites_fuzz	3485
 #count fuzz_files	250
-#count narrow	354
-#count narrow_live	6
-#count narrow_live_files	6
+#count narrow	353
+#count narrow_live	5
+#count narrow_live_files	5
 #count narrow_fuzz	348
 #count narrow_fuzz_files	247
 #count narrow_crt	1
@@ -12577,9 +12584,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count narrow_rc_int:func_ours	1
 #count narrow_rc_int:func_ours_live	0
 #count narrow_rc_int:func_ours_live_files	0
-#count narrow_unread	4
-#count narrow_unread_live	3
-#count narrow_unread_live_files	3
+#count narrow_unread	3
+#count narrow_unread_live	2
+#count narrow_unread_live_files	2
 #count narrow_windows	4
 #count narrow_windows_live	2
 #count narrow_windows_live_files	2
@@ -12632,8 +12639,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count widen_word_read	9
 #count widen_word_read_live	0
 #count widen_word_read_live_files	0
-#count long	2382
-#count long_live	2381
+#count long	2386
+#count long_live	2385
 #count long_live_files	58
 #count long_fuzz	1
 #count long_fuzz_files	1
@@ -12646,11 +12653,11 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count long_ctype:unsigned long *	1
 #count long_ctype:unsigned long *_live	1
 #count long_ctype:unsigned long *_live_files	1
-#count long_l	370
-#count long_l_live	369
+#count long_l	372
+#count long_l_live	371
 #count long_l_live_files	46
-#count long_ul	223
-#count long_ul_live	223
+#count long_ul	225
+#count long_ul_live	225
 #count long_ul_live_files	29
 #count asm	329
 #count asm_live	208
@@ -12720,16 +12727,16 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count sizeof_ptr_-	19
 #count sizeof_ptr_-_live	19
 #count sizeof_ptr_-_live_files	10
-#count uintptr	1047
-#count uintptr_live	381
+#count uintptr	1049
+#count uintptr_live	383
 #count uintptr_live_files	77
 #count uintptr_fuzz	666
 #count uintptr_fuzz_files	249
-#count uintptr_-	1047
-#count uintptr_-_live	381
+#count uintptr_-	1049
+#count uintptr_-_live	383
 #count uintptr_-_live_files	77
-#count fmt_place	690
-#count fmt_place_live	620
+#count fmt_place	694
+#count fmt_place_live	624
 #count fmt_place_live_files	82
 #count fmt_place_fuzz	70
 #count fmt_place_fuzz_files	35
@@ -12739,8 +12746,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count fmt_place_pointer	157
 #count fmt_place_pointer_live	142
 #count fmt_place_pointer_live_files	38
-#count fmt_place_word	503
-#count fmt_place_word_live	455
+#count fmt_place_word	507
+#count fmt_place_word_live	459
 #count fmt_place_word_live_files	66
 #count import_slot	14
 #count import_slot_live	14
@@ -12851,20 +12858,20 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_overlay_unread	32
 #count ptr_overlay_unread_live	32
 #count ptr_overlay_unread_live_files	12
-#count width_if	55
-#count width_if_live	55
+#count width_if	54
+#count width_if_live	54
 #count width_if_live_files	29
 #count width_if_fuzz	0
 #count width_if_fuzz_files	0
 #count width_if_asm_pair	20
 #count width_if_asm_pair_live	20
 #count width_if_asm_pair_live_files	14
-#count width_if_logic	35
-#count width_if_logic_live	35
+#count width_if_logic	34
+#count width_if_logic_live	34
 #count width_if_logic_live_files	17
 #count asm_live_x87_only_files	42
 #count widen_live_fnptr	0
-#count long_src	593
+#count long_src	597
 #count long_src_game	55
 #count long_src_game_ul	1
 #count long_ctype	1789
@@ -12885,5 +12892,5 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count img_place_Img	16100
 #count img_place_Img_fuzz	1070
 #count img_place_Img_live	15030
-#count img_place_VaOf	107
-#count img_place_VaOf_live	107
+#count img_place_VaOf	108
+#count img_place_VaOf_live	108

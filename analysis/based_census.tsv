@@ -3658,32 +3658,41 @@ site	src/hook/cpu_context.h	29	uintptr	uintptr	integer	-	std::uintptr_t	-	std::s
 site	src/hook/cpu_context.h	34	uintptr	uintptr	address	-	std::uintptr_t	-	[[gnu::always_inline]] inline std::uintptr_t CtxIp(const Context& c) {
 site	src/hook/cpu_context.h	45	uintptr	uintptr	address	-	std::uintptr_t	-	[[gnu::always_inline]] inline std::uintptr_t CtxSp(const Context& c) {
 site	src/hook/cpu_context.h	58	uintptr	uintptr	param	-	std::uintptr_t	-	[[gnu::always_inline]] inline void CtxSetIp(Context& c, std::uintptr_t ip) {
-site	src/hook/crash.cpp	35	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_text_lo = 0, g_text_hi = 0;
-site	src/hook/crash.cpp	39	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_engine_lo = 0, g_engine_hi = 0;
-site	src/hook/crash.cpp	40	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_image_lo = 0, g_image_hi = 0;
-site	src/hook/crash.cpp	43	uintptr	uintptr	param	-	std::uintptr_t	-	bool InCode(std::uintptr_t v) {
-site	src/hook/crash.cpp	49	uintptr	uintptr	param	-	std::uintptr_t	-	bool InWindow(std::uintptr_t a) { return a - image::g_window <= 0xFFFFFFFFu; }
-site	src/hook/crash.cpp	50	two_step	two_step	unread	never	static_cast<std::uint32_t>(a - image::g_window)	-	std::uint32_t WindowWord(std::uintptr_t a) { return static_cast<std::uint32_t>(a - image::g_window); }
-site	src/hook/crash.cpp	50	uintptr	uintptr	param	-	std::uintptr_t	-	std::uint32_t WindowWord(std::uintptr_t a) { return static_cast<std::uint32_t>(a - image::g_window); }
-site	src/hook/crash.cpp	54	uintptr	uintptr	param	-	std::uintptr_t	-	const char* VaOf(std::uintptr_t a, char* out, size_t cap) {
-site	src/hook/crash.cpp	64	uintptr	uintptr	param	-	std::uintptr_t	-	const char* VaOf(std::uintptr_t a, char* out, size_t cap) {
-site	src/hook/crash.cpp	77	uintptr	uintptr	param	-	std::uintptr_t	-	bool AfterCall(std::uintptr_t v) {
-site	src/hook/crash.cpp	135	uintptr	uintptr	param	-	std::uintptr_t	-	void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
-site	src/hook/crash.cpp	135	uintptr	uintptr	param	-	std::uintptr_t	-	void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
-site	src/hook/crash.cpp	135	uintptr	uintptr	param	-	std::uintptr_t	-	void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
-site	src/hook/crash.cpp	135	uintptr	uintptr	param	-	std::uintptr_t	-	void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
-site	src/hook/crash.cpp	141	uintptr	uintptr	address	-	std::uintptr_t	-	g_text_lo = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(CodeLo())));
-site	src/hook/crash.cpp	142	uintptr	uintptr	address	-	std::uintptr_t	-	g_text_hi = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(CodeHi())));
-site	src/hook/crash.cpp	155	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t addr = f.addr;
-site	src/hook/crash.cpp	161	uintptr	uintptr	integer	-	std::uintptr_t	-	f.sub_code, static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(addr),
-site	src/hook/crash.cpp	202	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t at = f.access_at;
-site	src/hook/crash.cpp	208	two_step	two_step	unread	never	static_cast<std::uint32_t>(at)	-	const std::uint32_t va32 = static_cast<std::uint32_t>(at) - ImageBase() + image::kBase;
-site	src/hook/crash.cpp	251	uintptr	uintptr	address	-	std::uintptr_t	-	Peek(reinterpret_cast<std::uintptr_t>(&Game_AreaNumber), &area, sizeof area);
-site	src/hook/crash.cpp	254	uintptr	uintptr	address	-	std::uintptr_t	-	Peek(reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(addr::Task_Records))), task0, sizeof task0);
-site	src/hook/crash.cpp	255	uintptr	uintptr	address	-	std::uintptr_t	-	Peek(reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(addr::Task_Records) + 0x18)), mode_step, sizeof mode_step);
-site	src/hook/crash.cpp	256	uintptr	uintptr	address	-	std::uintptr_t	-	Peek(reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(addr::MsgBoxState) + 8)), &message, sizeof message);
-site	src/hook/crash.cpp	270	uintptr	uintptr	integer	-	std::uintptr_t	-	for (std::uint32_t off = 0; off < 0x2000 && shown < 40; off += sizeof(std::uintptr_t)) {
-site	src/hook/crash.cpp	271	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t v = 0;
+site	src/hook/crash.cpp	38	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_text_lo = 0, g_text_hi = 0;
+site	src/hook/crash.cpp	42	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_engine_lo = 0, g_engine_hi = 0;
+site	src/hook/crash.cpp	43	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_image_lo = 0, g_image_hi = 0;
+site	src/hook/crash.cpp	46	uintptr	uintptr	param	-	std::uintptr_t	-	bool InCode(std::uintptr_t v) {
+site	src/hook/crash.cpp	52	uintptr	uintptr	param	-	std::uintptr_t	-	bool InWindow(std::uintptr_t a) { return a - image::g_window <= 0xFFFFFFFFu; }
+site	src/hook/crash.cpp	53	two_step	two_step	unread	never	static_cast<std::uint32_t>(a - image::g_window)	-	std::uint32_t WindowWord(std::uintptr_t a) { return static_cast<std::uint32_t>(a - image::g_window); }
+site	src/hook/crash.cpp	53	uintptr	uintptr	param	-	std::uintptr_t	-	std::uint32_t WindowWord(std::uintptr_t a) { return static_cast<std::uint32_t>(a - image::g_window); }
+site	src/hook/crash.cpp	57	uintptr	uintptr	param	-	std::uintptr_t	-	const char* VaOf(std::uintptr_t a, char* out, size_t cap) {
+site	src/hook/crash.cpp	67	uintptr	uintptr	param	-	std::uintptr_t	-	const char* VaOf(std::uintptr_t a, char* out, size_t cap) {
+site	src/hook/crash.cpp	80	uintptr	uintptr	param	-	std::uintptr_t	-	bool AfterCall(std::uintptr_t v) {
+site	src/hook/crash.cpp	146	uintptr	uintptr	address	-	std::uintptr_t	-	if (fn) Where(reinterpret_cast<std::uintptr_t>(fn), where, sizeof where);
+site	src/hook/crash.cpp	175	widen_use	Wide	word	-	src/common/image_base.h	-	const void* at = Wide(const void*, word);
+site	src/hook/crash.cpp	186	widen_alt	int_literal	value_in_pointer	-	0x10	int*	volatile int* nowhere = BOF3_VALUE_IN_POINTER(reinterpret_cast<int*>(0x10));
+site	src/hook/crash.cpp	195	widen_alt	int_literal	value_in_pointer	-	0x10	int*	volatile int* nowhere = BOF3_VALUE_IN_POINTER(reinterpret_cast<int*>(0x10));
+site	src/hook/crash.cpp	200	uintptr	uintptr	param	-	std::uintptr_t	-	void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
+site	src/hook/crash.cpp	200	uintptr	uintptr	param	-	std::uintptr_t	-	void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
+site	src/hook/crash.cpp	200	uintptr	uintptr	param	-	std::uintptr_t	-	void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
+site	src/hook/crash.cpp	200	uintptr	uintptr	param	-	std::uintptr_t	-	void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
+site	src/hook/crash.cpp	206	uintptr	uintptr	address	-	std::uintptr_t	-	g_text_lo = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(CodeLo())));
+site	src/hook/crash.cpp	206	widen_use	Wide	word	-	src/common/image_base.h	-	g_text_lo = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(CodeLo())));
+site	src/hook/crash.cpp	207	uintptr	uintptr	address	-	std::uintptr_t	-	g_text_hi = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(CodeHi())));
+site	src/hook/crash.cpp	207	widen_use	Wide	word	-	src/common/image_base.h	-	g_text_hi = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(CodeHi())));
+site	src/hook/crash.cpp	220	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t addr = f.addr;
+site	src/hook/crash.cpp	226	uintptr	uintptr	integer	-	std::uintptr_t	-	f.sub_code, static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(addr),
+site	src/hook/crash.cpp	267	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t at = f.access_at;
+site	src/hook/crash.cpp	273	two_step	two_step	unread	never	static_cast<std::uint32_t>(at)	-	const std::uint32_t va32 = static_cast<std::uint32_t>(at) - ImageBase() + image::kBase;
+site	src/hook/crash.cpp	316	uintptr	uintptr	address	-	std::uintptr_t	-	Peek(reinterpret_cast<std::uintptr_t>(&Game_AreaNumber), &area, sizeof area);
+site	src/hook/crash.cpp	319	uintptr	uintptr	address	-	std::uintptr_t	-	Peek(reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(addr::Task_Records))), task0, sizeof task0);
+site	src/hook/crash.cpp	319	widen_use	Wide	word	-	src/common/image_base.h	-	Peek(reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(addr::Task_Records))), task0, sizeof task0);
+site	src/hook/crash.cpp	320	uintptr	uintptr	address	-	std::uintptr_t	-	Peek(reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(addr::Task_Records) + 0x18)), mode_step, sizeof mode_step);
+site	src/hook/crash.cpp	320	widen_use	Wide	word	-	src/common/image_base.h	-	Peek(reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(addr::Task_Records) + 0x18)), mode_step, sizeof mode_step);
+site	src/hook/crash.cpp	321	uintptr	uintptr	address	-	std::uintptr_t	-	Peek(reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(addr::MsgBoxState) + 8)), &message, sizeof message);
+site	src/hook/crash.cpp	321	widen_use	Wide	word	-	src/common/image_base.h	-	Peek(reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(addr::MsgBoxState) + 8)), &message, sizeof message);
+site	src/hook/crash.cpp	335	uintptr	uintptr	integer	-	std::uintptr_t	-	for (std::uint32_t off = 0; off < 0x2000 && shown < 40; off += sizeof(std::uintptr_t)) {
+site	src/hook/crash.cpp	336	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t v = 0;
 site	src/hook/crash.h	29	uintptr	uintptr	param	-	std::uintptr_t	-	using BreakFn = void (*)(const char* what, std::uintptr_t ip, std::uintptr_t sp, std::uint32_t flags);
 site	src/hook/crash.h	29	uintptr	uintptr	param	-	std::uintptr_t	-	using BreakFn = void (*)(const char* what, std::uintptr_t ip, std::uintptr_t sp, std::uint32_t flags);
 site	src/hook/crash_posix.cpp	90	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_engine_lo = 0, g_engine_hi = 0;
@@ -3697,28 +3706,27 @@ site	src/hook/crash_posix.cpp	264	uintptr	uintptr	integer	-	std::uintptr_t	-	Nam
 site	src/hook/crash_posix.cpp	271	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t inside, lo, hi;
 site	src/hook/crash_posix.cpp	275	uintptr	uintptr	address	-	std::uintptr_t	-	std::uintptr_t lo = UINTPTR_MAX, hi = 0;
 site	src/hook/crash_posix.cpp	279	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t a = info->dlpi_addr + p.p_vaddr;
-site	src/hook/crash_posix.cpp	295	widen_alt	int_literal	value_in_pointer	-	0x10	int*	volatile int* nowhere = BOF3_VALUE_IN_POINTER(reinterpret_cast<int*>(0x10));
-site	src/hook/crash_posix.cpp	312	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ip = g[REG_RIP], sp = g[REG_RSP];
-site	src/hook/crash_posix.cpp	314	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ip = g[REG_EIP], sp = g[REG_ESP];
-site	src/hook/crash_posix.cpp	335	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ip = g[REG_RIP];
-site	src/hook/crash_posix.cpp	337	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ip = g[REG_EIP];
-site	src/hook/crash_posix.cpp	340	uintptr	uintptr	integer	-	std::uintptr_t	-	static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(ip));
-site	src/hook/crash_posix.cpp	369	uintptr	uintptr	param	-	std::uintptr_t	-	bool Peek(std::uintptr_t addr, void* out, size_t n) {
-site	src/hook/crash_posix.cpp	370	widen_alt	uptr_var	native	-	addr	void*	iovec local{out, n}, remote{reinterpret_cast<void*>(addr), n};
-site	src/hook/crash_posix.cpp	374	widen_alt	uptr_var	native	-	addr	const void*	if (write(g_pipe[1], reinterpret_cast<const void*>(addr), n) != static_cast<ssize_t>(n)) return false;
-site	src/hook/crash_posix.cpp	383	uintptr	uintptr	param	-	std::uintptr_t	-	void Where(std::uintptr_t addr, char* out, size_t cap) {
-site	src/hook/crash_posix.cpp	388	two_step	two_step	unread	never	static_cast<std::uint32_t>(addr - image::g_window)	-	const std::uint32_t word = static_cast<std::uint32_t>(addr - image::g_window);
-site	src/hook/crash_posix.cpp	398	two_step	two_step	unread	never	static_cast<std::uint32_t>(addr)	-	(unsigned)(static_cast<std::uint32_t>(addr) - ImageBase() + image::kBase));
-site	src/hook/crash_posix.cpp	403	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t base = image::g_ownBase ? image::g_ownBase : g_engine_lo;
-site	src/hook/crash_posix.cpp	408	widen_alt	uptr_var	native	-	addr	void*	if (dladdr(reinterpret_cast<void*>(addr), &info) && info.dli_fname && info.dli_fname[0]) {
-site	src/hook/crash_posix.cpp	411	uintptr	uintptr	address	-	std::uintptr_t	-	(unsigned long)(addr - reinterpret_cast<std::uintptr_t>(info.dli_fbase)));
-site	src/hook/crash_posix.cpp	429	uintptr	uintptr	address	-	std::uintptr_t	-	Extent engine{reinterpret_cast<std::uintptr_t>(dll_module), 0, 0};
-site	src/hook/crash_posix.cpp	436	uintptr	uintptr	address	-	std::uintptr_t	-	g_image_lo = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kImageBase)));
-site	src/hook/crash_posix.cpp	436	widen_use	Wide	word	-	src/common/image_base.h	-	g_image_lo = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kImageBase)));
-site	src/hook/crash_posix.cpp	437	uintptr	uintptr	address	-	std::uintptr_t	-	g_image_hi = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize)));
-site	src/hook/crash_posix.cpp	437	widen_use	Wide	word	-	src/common/image_base.h	-	g_image_hi = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize)));
-site	src/hook/crash_posix.cpp	444	uintptr	uintptr	address	-	std::uintptr_t	-	g_armed_stack_lo = reinterpret_cast<std::uintptr_t>(stack.limit);
-site	src/hook/crash_posix.cpp	445	uintptr	uintptr	address	-	std::uintptr_t	-	g_armed_stack_hi = reinterpret_cast<std::uintptr_t>(stack.base);
+site	src/hook/crash_posix.cpp	311	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ip = g[REG_RIP], sp = g[REG_RSP];
+site	src/hook/crash_posix.cpp	313	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ip = g[REG_EIP], sp = g[REG_ESP];
+site	src/hook/crash_posix.cpp	334	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ip = g[REG_RIP];
+site	src/hook/crash_posix.cpp	336	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t ip = g[REG_EIP];
+site	src/hook/crash_posix.cpp	339	uintptr	uintptr	integer	-	std::uintptr_t	-	static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(ip));
+site	src/hook/crash_posix.cpp	368	uintptr	uintptr	param	-	std::uintptr_t	-	bool Peek(std::uintptr_t addr, void* out, size_t n) {
+site	src/hook/crash_posix.cpp	369	widen_alt	uptr_var	native	-	addr	void*	iovec local{out, n}, remote{reinterpret_cast<void*>(addr), n};
+site	src/hook/crash_posix.cpp	373	widen_alt	uptr_var	native	-	addr	const void*	if (write(g_pipe[1], reinterpret_cast<const void*>(addr), n) != static_cast<ssize_t>(n)) return false;
+site	src/hook/crash_posix.cpp	382	uintptr	uintptr	param	-	std::uintptr_t	-	void Where(std::uintptr_t addr, char* out, size_t cap) {
+site	src/hook/crash_posix.cpp	387	two_step	two_step	unread	never	static_cast<std::uint32_t>(addr - image::g_window)	-	const std::uint32_t word = static_cast<std::uint32_t>(addr - image::g_window);
+site	src/hook/crash_posix.cpp	397	two_step	two_step	unread	never	static_cast<std::uint32_t>(addr)	-	(unsigned)(static_cast<std::uint32_t>(addr) - ImageBase() + image::kBase));
+site	src/hook/crash_posix.cpp	402	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t base = image::g_ownBase ? image::g_ownBase : g_engine_lo;
+site	src/hook/crash_posix.cpp	407	widen_alt	uptr_var	native	-	addr	void*	if (dladdr(reinterpret_cast<void*>(addr), &info) && info.dli_fname && info.dli_fname[0]) {
+site	src/hook/crash_posix.cpp	410	uintptr	uintptr	address	-	std::uintptr_t	-	(unsigned long)(addr - reinterpret_cast<std::uintptr_t>(info.dli_fbase)));
+site	src/hook/crash_posix.cpp	428	uintptr	uintptr	address	-	std::uintptr_t	-	Extent engine{reinterpret_cast<std::uintptr_t>(dll_module), 0, 0};
+site	src/hook/crash_posix.cpp	435	uintptr	uintptr	address	-	std::uintptr_t	-	g_image_lo = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kImageBase)));
+site	src/hook/crash_posix.cpp	435	widen_use	Wide	word	-	src/common/image_base.h	-	g_image_lo = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kImageBase)));
+site	src/hook/crash_posix.cpp	436	uintptr	uintptr	address	-	std::uintptr_t	-	g_image_hi = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize)));
+site	src/hook/crash_posix.cpp	436	widen_use	Wide	word	-	src/common/image_base.h	-	g_image_hi = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize)));
+site	src/hook/crash_posix.cpp	443	uintptr	uintptr	address	-	std::uintptr_t	-	g_armed_stack_lo = reinterpret_cast<std::uintptr_t>(stack.limit);
+site	src/hook/crash_posix.cpp	444	uintptr	uintptr	address	-	std::uintptr_t	-	g_armed_stack_hi = reinterpret_cast<std::uintptr_t>(stack.base);
 site	src/hook/crash_report.h	24	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t addr = 0;
 site	src/hook/crash_report.h	27	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t access_raw = 0;
 site	src/hook/crash_report.h	28	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t access_at = 0;
@@ -3731,23 +3739,22 @@ site	src/hook/crash_report.h	38	uintptr	uintptr	param	-	std::uintptr_t	-	void Se
 site	src/hook/crash_report.h	49	uintptr	uintptr	param	-	std::uintptr_t	-	bool Peek(std::uintptr_t addr, void* out, std::size_t n);
 site	src/hook/crash_report.h	50	uintptr	uintptr	param	-	std::uintptr_t	-	void Where(std::uintptr_t addr, char* out, std::size_t cap);
 site	src/hook/crash_win32.cpp	86	uintptr	uintptr	address	-	std::uintptr_t	-	f.addr = reinterpret_cast<std::uintptr_t>(r.ExceptionAddress);
-site	src/hook/crash_win32.cpp	175	narrow	unread	unread	never	seconds	-	Sleep(static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(seconds)) * 1000);
-site	src/hook/crash_win32.cpp	175	uintptr	uintptr	address	-	std::uintptr_t	-	Sleep(static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(seconds)) * 1000);
-site	src/hook/crash_win32.cpp	177	widen_alt	int_literal	value_in_pointer	-	0x10	int*	volatile int* nowhere = BOF3_VALUE_IN_POINTER(reinterpret_cast<int*>(0x10));
-site	src/hook/crash_win32.cpp	188	uintptr	uintptr	address	-	std::uintptr_t	-	void ImageRange(const void* module, std::uintptr_t* lo, std::uintptr_t* hi) {
-site	src/hook/crash_win32.cpp	188	uintptr	uintptr	address	-	std::uintptr_t	-	void ImageRange(const void* module, std::uintptr_t* lo, std::uintptr_t* hi) {
-site	src/hook/crash_win32.cpp	192	uintptr	uintptr	address	-	std::uintptr_t	-	*lo = reinterpret_cast<std::uintptr_t>(base);
-site	src/hook/crash_win32.cpp	200	low32	unread	unread	never	base	Low32	auto b = Low32(base);
-site	src/hook/crash_win32.cpp	232	uintptr	uintptr	param	-	std::uintptr_t	-	bool Peek(std::uintptr_t addr, void* out, size_t n) {
-site	src/hook/crash_win32.cpp	237	uintptr	uintptr	param	-	std::uintptr_t	-	void Where(std::uintptr_t addr, char* out, size_t cap) {
-site	src/hook/crash_win32.cpp	242	two_step	two_step	unread	never	static_cast<std::uint32_t>(addr - image::g_window)	-	const std::uint32_t word = static_cast<std::uint32_t>(addr - image::g_window);
-site	src/hook/crash_win32.cpp	257	uintptr	uintptr	address	-	std::uintptr_t	-	(unsigned long)(addr - reinterpret_cast<std::uintptr_t>(mbi.AllocationBase)));
-site	src/hook/crash_win32.cpp	269	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t dll_lo = 0, dll_hi = 0;
-site	src/hook/crash_win32.cpp	272	uintptr	uintptr	address	-	std::uintptr_t	-	crash::SetRanges(dll_lo, dll_hi, reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kImageBase))),
-site	src/hook/crash_win32.cpp	272	widen_use	Wide	word	-	src/common/image_base.h	-	crash::SetRanges(dll_lo, dll_hi, reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kImageBase))),
-site	src/hook/crash_win32.cpp	273	uintptr	uintptr	address	-	std::uintptr_t	-	reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize))));
-site	src/hook/crash_win32.cpp	273	widen_use	Wide	word	-	src/common/image_base.h	-	reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize))));
-site	src/hook/crash_win32.cpp	298	uintptr	uintptr	integer	-	std::uintptr_t	-	auto seconds = static_cast<std::uintptr_t>(std::strtoul(num, nullptr, 10));
+site	src/hook/crash_win32.cpp	177	uintptr	uintptr	address	-	std::uintptr_t	-	const auto v = reinterpret_cast<std::uintptr_t>(arg);
+site	src/hook/crash_win32.cpp	190	uintptr	uintptr	address	-	std::uintptr_t	-	void ImageRange(const void* module, std::uintptr_t* lo, std::uintptr_t* hi) {
+site	src/hook/crash_win32.cpp	190	uintptr	uintptr	address	-	std::uintptr_t	-	void ImageRange(const void* module, std::uintptr_t* lo, std::uintptr_t* hi) {
+site	src/hook/crash_win32.cpp	194	uintptr	uintptr	address	-	std::uintptr_t	-	*lo = reinterpret_cast<std::uintptr_t>(base);
+site	src/hook/crash_win32.cpp	202	low32	unread	unread	never	base	Low32	auto b = Low32(base);
+site	src/hook/crash_win32.cpp	234	uintptr	uintptr	param	-	std::uintptr_t	-	bool Peek(std::uintptr_t addr, void* out, size_t n) {
+site	src/hook/crash_win32.cpp	239	uintptr	uintptr	param	-	std::uintptr_t	-	void Where(std::uintptr_t addr, char* out, size_t cap) {
+site	src/hook/crash_win32.cpp	244	two_step	two_step	unread	never	static_cast<std::uint32_t>(addr - image::g_window)	-	const std::uint32_t word = static_cast<std::uint32_t>(addr - image::g_window);
+site	src/hook/crash_win32.cpp	259	uintptr	uintptr	address	-	std::uintptr_t	-	(unsigned long)(addr - reinterpret_cast<std::uintptr_t>(mbi.AllocationBase)));
+site	src/hook/crash_win32.cpp	271	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t dll_lo = 0, dll_hi = 0;
+site	src/hook/crash_win32.cpp	274	uintptr	uintptr	address	-	std::uintptr_t	-	crash::SetRanges(dll_lo, dll_hi, reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kImageBase))),
+site	src/hook/crash_win32.cpp	274	widen_use	Wide	word	-	src/common/image_base.h	-	crash::SetRanges(dll_lo, dll_hi, reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kImageBase))),
+site	src/hook/crash_win32.cpp	275	uintptr	uintptr	address	-	std::uintptr_t	-	reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize))));
+site	src/hook/crash_win32.cpp	275	widen_use	Wide	word	-	src/common/image_base.h	-	reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize))));
+site	src/hook/crash_win32.cpp	301	uintptr	uintptr	integer	-	std::uintptr_t	-	auto seconds = static_cast<std::uintptr_t>(std::strtoul(num, &rest, 10));
+site	src/hook/crash_win32.cpp	302	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t own = std::strcmp(rest, " ") == 0;
 site	src/hook/detour.cpp	174	widen_use	Wide	word	-	src/common/image_base.h	-	auto* orig = Wide(std::uint8_t*, Img(original));
 site	src/hook/detour.cpp	216	widen_use	Wide	word	-	src/common/image_base.h	-	auto* at = Wide(std::uint8_t*, Img(site));
 site	src/hook/detour.cpp	263	widen_use	Wide	word	-	src/common/image_base.h	-	auto* at = Wide(std::uint8_t*, linked ? Img(address) : address);
@@ -4176,22 +4183,22 @@ site	src/render/render_shim.cpp	1010	low32	unread	unread	never	texture	Low32	if 
 #count widen_alt_side_native	19
 #count widen_alt_side_value_in_pointer	6
 #count widen_alt_side_word	1
-#count widen_use	1082
-#count widen_use_files	477
+#count widen_use	1088
+#count widen_use_files	478
 #count widen_use_side_code	573
 #count widen_use_side_handle	2
 #count widen_use_side_system	14
 #count widen_use_side_value_in_pointer	6
-#count widen_use_side_word	487
-#count narrow	6
-#count narrow_files	6
+#count widen_use_side_word	493
+#count narrow	5
+#count narrow_files	5
 #count narrow_side_code	1
 #count narrow_side_heap	1
 #count narrow_side_system	2
-#count narrow_side_unread	2
+#count narrow_side_unread	1
 #count narrow_verdict_door	1
 #count narrow_verdict_heap	1
-#count narrow_verdict_never	3
+#count narrow_verdict_never	2
 #count narrow_call	1551
 #count narrow_call_files	332
 #count narrow_call_side_code	33
@@ -4254,13 +4261,13 @@ site	src/render/render_shim.cpp	1010	low32	unread	unread	never	texture	Low32	if 
 #count two_step_verdict_image	1
 #count two_step_verdict_never	28
 #count two_step_verdict_open	1
-#count uintptr	381
+#count uintptr	383
 #count uintptr_files	77
-#count uintptr_side_address	204
+#count uintptr_side_address	206
 #count uintptr_side_integer	67
 #count uintptr_side_param	78
 #count uintptr_side_unread	1
 #count uintptr_side_word	31
 #count widen_use_helpers	8
-#count needs_verdict	246
+#count needs_verdict	245
 #count needs_verdict_unread	0
