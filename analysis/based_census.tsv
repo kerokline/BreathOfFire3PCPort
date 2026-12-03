@@ -3346,7 +3346,7 @@ site	src/game/scenario/scena_03.cpp	313	widen_use	CodeFn	code	-	src/common/code_
 site	src/game/scenario/scena_03.cpp	1267	narrow_call	image_local	image	-	rec	Key	SetLong(At(::bof3::Img(Sprite_Current_addr)), static_cast<std::int32_t>(Key(rec)));
 site	src/game/scenario/scena_03.cpp	1268	narrow_call	image_local	image	-	rec	Key	SetLong(At(::bof3::Img(Field_ActiveMember_addr)), static_cast<std::int32_t>(Key(rec)));
 site	src/game/scenario/scena_03.cpp	1314	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(ObjectHandler, Entry(::bof3::Img(Scena03_ObjectHandlers_addr), static_cast<int>(index)))(object, bank);
-site	src/game/scenario/scena_03.cpp	1516	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, Entry(::bof3::Img(Scena03_CellHandlers_addr), static_cast<signed char>(r)))();
+site	src/game/scenario/scena_03.cpp	1519	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, Entry(::bof3::Img(Scena03_CellHandlers_addr), static_cast<signed char>(r)))();
 site	src/game/scenario/scena_04_2.cpp	384	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, Entry(::bof3::Img(Scena04_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62])))();
 site	src/game/scenario/scena_04_2.cpp	475	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, Entry(::bof3::Img(Scena04_Runs_addr), MoveScript_Var7))();
 site	src/game/scenario/scena_04_2.cpp	758	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(ObjectHandler, Entry(::bof3::Img(Scena04_ObjectHandlers_addr), static_cast<int>(index)))(object, bank);
