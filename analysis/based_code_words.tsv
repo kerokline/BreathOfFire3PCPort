@@ -2,21 +2,21 @@
 #file	line	class	token	note	expr
 src/audio/sound_sdl.cpp	1261	low32	&Create	-	const std::uint32_t create = OwnCode(&Create);
 src/game/area/world_map_ours.cpp	401	low32	entry	misread: an image table entry, printed in a Fatal - image	word, Low32(entry), WordWorldMap(entry));
-src/game/area_harness.cpp	45	narrow_call	reinterpret_cast<const void*>(f)	a stand-in of the shadow harness - shadow only	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
-src/game/area_harness.cpp	487	narrow_call	StubFor(had, c.name)	a stand-in of the shadow harness - shadow only	const std::uint32_t to = Key(StubFor(had, c.name));
-src/game/area_harness.cpp	650	narrow_call	StubFor(kept[t][i], group.shadow)	a stand-in of the shadow harness - shadow only	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
+src/game/area_harness.cpp	51	narrow_call	reinterpret_cast<const void*>(f)	a stand-in of the shadow harness - shadow only	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
+src/game/area_harness.cpp	494	narrow_call	StubFor(had, c.name)	a stand-in of the shadow harness - shadow only	const std::uint32_t to = Key(StubFor(had, c.name));
+src/game/area_harness.cpp	657	narrow_call	StubFor(kept[t][i], group.shadow)	a stand-in of the shadow harness - shadow only	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
 src/game/area_harness.h	110	low32	callee	a stand-in of the shadow harness - shadow only	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
 src/game/battle/battle_obj.cpp	664	narrow_call	f	-	const U target = (Key(f) & 0xFFFFFF00u) | B(::bof3::Img(battle_e3::at::kHitActor.v));
-src/game/boss_harness.cpp	61	narrow_call	reinterpret_cast<const void*>(f)	a stand-in of the shadow harness - shadow only	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
-src/game/boss_harness.cpp	1090	narrow_call	StubFor(had, c.name)	a stand-in of the shadow harness - shadow only	const std::uint32_t to = Key(StubFor(had, c.name));
-src/game/boss_harness.cpp	1232	narrow_call	StubOf(RegisterHandler(kEndKey, 0, " "))	a stand-in of the shadow harness - shadow only	g_hook_end = Key(StubOf(RegisterHandler(kEndKey, 0, " ")));
-src/game/boss_harness.cpp	1233	narrow_call	StubOf(RegisterHandler(kExitKey, 0, " "))	a stand-in of the shadow harness - shadow only	g_hook_exit = Key(StubOf(RegisterHandler(kExitKey, 0, " ")));
-src/game/boss_harness.cpp	1234	narrow_call	StubOf(RegisterHandler(kEventKey, 1, " "))	a stand-in of the shadow harness - shadow only	g_hook_event = Key(StubOf(RegisterHandler(kEventKey, 1, " ")));
-src/game/boss_harness.cpp	1235	narrow_call	StubOf(RegisterHandler(kEnemyKey, 1, " "))	a stand-in of the shadow harness - shadow only	g_hook_enemy = Key(StubOf(RegisterHandler(kEnemyKey, 1, " ")));
-src/game/boss_harness.cpp	1336	narrow_call	StubFor(kept[t][i], group.shadow)	a stand-in of the shadow harness - shadow only	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
-src/game/boss_harness.cpp	1394	narrow_call	reinterpret_cast<const void*>(&BossHarness_ViaProbe)	a stand-in of the shadow harness - shadow only	const std::uint32_t probe = Key(reinterpret_cast<const void*>(&BossHarness_ViaProbe));
-src/game/boss_harness.cpp	1413	narrow_call	fn	a stand-in of the shadow harness - shadow only	move_script::SetLong(Mem(c.via.cell), static_cast<std::int32_t>(Key(fn)));
-src/game/boss_harness.cpp	1414	narrow_call	fn	a stand-in of the shadow harness - shadow only	g_via_fn = Key(fn);
+src/game/boss_harness.cpp	67	narrow_call	reinterpret_cast<const void*>(f)	a stand-in of the shadow harness - shadow only	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
+src/game/boss_harness.cpp	1097	narrow_call	StubFor(had, c.name)	a stand-in of the shadow harness - shadow only	const std::uint32_t to = Key(StubFor(had, c.name));
+src/game/boss_harness.cpp	1239	narrow_call	StubOf(RegisterHandler(kEndKey, 0, " "))	a stand-in of the shadow harness - shadow only	g_hook_end = Key(StubOf(RegisterHandler(kEndKey, 0, " ")));
+src/game/boss_harness.cpp	1240	narrow_call	StubOf(RegisterHandler(kExitKey, 0, " "))	a stand-in of the shadow harness - shadow only	g_hook_exit = Key(StubOf(RegisterHandler(kExitKey, 0, " ")));
+src/game/boss_harness.cpp	1241	narrow_call	StubOf(RegisterHandler(kEventKey, 1, " "))	a stand-in of the shadow harness - shadow only	g_hook_event = Key(StubOf(RegisterHandler(kEventKey, 1, " ")));
+src/game/boss_harness.cpp	1242	narrow_call	StubOf(RegisterHandler(kEnemyKey, 1, " "))	a stand-in of the shadow harness - shadow only	g_hook_enemy = Key(StubOf(RegisterHandler(kEnemyKey, 1, " ")));
+src/game/boss_harness.cpp	1343	narrow_call	StubFor(kept[t][i], group.shadow)	a stand-in of the shadow harness - shadow only	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
+src/game/boss_harness.cpp	1401	narrow_call	reinterpret_cast<const void*>(&BossHarness_ViaProbe)	a stand-in of the shadow harness - shadow only	const std::uint32_t probe = Key(reinterpret_cast<const void*>(&BossHarness_ViaProbe));
+src/game/boss_harness.cpp	1420	narrow_call	fn	a stand-in of the shadow harness - shadow only	move_script::SetLong(Mem(c.via.cell), static_cast<std::int32_t>(Key(fn)));
+src/game/boss_harness.cpp	1421	narrow_call	fn	a stand-in of the shadow harness - shadow only	g_via_fn = Key(fn);
 src/game/boss_harness.h	206	low32	callee	a stand-in of the shadow harness - shadow only	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
 src/game/core/config_text.cpp	418	low32	&ConfigText_DrawSelected	-	g_ops.big_draw = OwnCode(&ConfigText_DrawSelected);
 src/game/core/config_text.cpp	475	low32	&ConfigText_DrawSelected	-	g_ops.name_draw = OwnCode(&ConfigText_DrawSelected);
@@ -27,8 +27,8 @@ src/game/crt_rest.cpp	93	low32	ret	a return address printed by CallerText - diag
 src/game/crt_rest.cpp	95	low32	ret	a return address printed by CallerText - diagnostic	std::snprintf(out, cap, " ", static_cast<unsigned>(CallerTag(ret)));
 src/game/crt_rest.cpp	104	low32	ret	a return address printed by CallerText - diagnostic	const auto at = Low32(ret);
 src/game/crt_rest.cpp	621	low32	Crt_GetPtd	-	const auto get_ptd = OwnCode(Crt_GetPtd);
-src/game/effect/frame_callees.cpp	120	narrow_call	reinterpret_cast<Raw>(&StubKind<K>)	a stand-in of the shadow harness - shadow only	((table[K] = Address(reinterpret_cast<Raw>(&StubKind<K>))), ...);
-src/game/effect/frame_callees.cpp	123	narrow_call	reinterpret_cast<Raw>(&StubState<S>)	a stand-in of the shadow harness - shadow only	((table[S] = Address(reinterpret_cast<Raw>(&StubState<S>))), ...);
+src/game/effect/frame_callees.cpp	124	narrow_call	reinterpret_cast<Raw>(&StubKind<K>)	a stand-in of the shadow harness - shadow only	((table[K] = Address(reinterpret_cast<Raw>(&StubKind<K>))), ...);
+src/game/effect/frame_callees.cpp	127	narrow_call	reinterpret_cast<Raw>(&StubState<S>)	a stand-in of the shadow harness - shadow only	((table[S] = Address(reinterpret_cast<Raw>(&StubState<S>))), ...);
 src/game/field/area_map.cpp	3299	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	CallerTag(__builtin_return_address(0)));
 src/game/field/area_map.cpp	3304	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	CallerTag(__builtin_return_address(0)));
 src/game/field/draw_emit.cpp	220	low32	&OpenStandIn0	-	OwnCode(&OpenStandIn0),
@@ -40,9 +40,9 @@ src/game/field/kind2_object.cpp	294	low32	kEntries[i]	-	for (unsigned i = 0; i <
 src/game/field/object_kinds.cpp	515	low32	eight[i % 8]	-	for (unsigned i = 0; i < 256; ++i) g_pace_stubs[i].v = OwnCode(eight[i % 8]);
 src/game/field/wide_rand.cpp	392	low32	&OtherStandIn	-	MapCell_Handlers[i] = OwnCode(&OtherStandIn);
 src/game/field/wide_rand.cpp	393	low32	&RisingStandIn	-	MapCell_Handlers[kRising] = OwnCode(&RisingStandIn);
-src/game/magic_harness.cpp	49	narrow_call	reinterpret_cast<const void*>(f)	a stand-in of the shadow harness - shadow only	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
-src/game/magic_harness.cpp	460	narrow_call	StubFor(had, c.name)	a stand-in of the shadow harness - shadow only	const std::uint32_t to = Key(StubFor(had, c.name));
-src/game/magic_harness.cpp	626	narrow_call	StubFor(kept[t][i], group.shadow)	a stand-in of the shadow harness - shadow only	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
+src/game/magic_harness.cpp	55	narrow_call	reinterpret_cast<const void*>(f)	a stand-in of the shadow harness - shadow only	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
+src/game/magic_harness.cpp	467	narrow_call	StubFor(had, c.name)	a stand-in of the shadow harness - shadow only	const std::uint32_t to = Key(StubFor(had, c.name));
+src/game/magic_harness.cpp	633	narrow_call	StubFor(kept[t][i], group.shadow)	a stand-in of the shadow harness - shadow only	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
 src/game/magic_harness.h	82	low32	callee	a stand-in of the shadow harness - shadow only	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
 src/game/menu/menu_frame.cpp	109	low32	&Menu_DrawFrame	-	if (on) g_frame_draw = OwnCode(&Menu_DrawFrame);
 src/game/menu/menu_verbs.cpp	141	low32	&MenuVerbs_DrawLabel	-	g_label_call = OwnCode(&MenuVerbs_DrawLabel);
@@ -55,10 +55,10 @@ src/game/platform/battle_draw.cpp	162	low32	&ListTitle_DrawAt	-	if (a) g_title_s
 src/game/platform/game_clock.cpp	98	low32	&SessionTickCount	-	const auto ours = OwnCode(&SessionTickCount);
 src/game/platform/widescreen.cpp	456	low32	s.ours	-	const U ours = Low32(s.ours);
 src/game/platform/win_main.cpp	199	low32	ours	-	word = OwnCode(ours);
-src/game/scenario_harness.cpp	60	narrow_call	reinterpret_cast<const void*>(f)	a stand-in of the shadow harness - shadow only	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
-src/game/scenario_harness.cpp	146	low32	&base	misread: a local on the stack (OnStack) - shadow only	const auto here = Low32(&base);
-src/game/scenario_harness.cpp	1390	narrow_call	StubFor(had, c.name)	a stand-in of the shadow harness - shadow only	const std::uint32_t to = Key(StubFor(had, c.name));
-src/game/scenario_harness.cpp	1640	narrow_call	StubFor(kept[t][i], group.shadow)	a stand-in of the shadow harness - shadow only	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
+src/game/scenario_harness.cpp	66	narrow_call	reinterpret_cast<const void*>(f)	a stand-in of the shadow harness - shadow only	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
+src/game/scenario_harness.cpp	153	low32	&base	misread: a local on the stack (OnStack) - shadow only	const auto here = Low32(&base);
+src/game/scenario_harness.cpp	1397	narrow_call	StubFor(had, c.name)	a stand-in of the shadow harness - shadow only	const std::uint32_t to = Key(StubFor(had, c.name));
+src/game/scenario_harness.cpp	1647	narrow_call	StubFor(kept[t][i], group.shadow)	a stand-in of the shadow harness - shadow only	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
 src/game/scenario_harness.h	178	low32	callee	a stand-in of the shadow harness - shadow only	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
 src/game/scenario_harness_ekh.cpp	56	narrow_call	reinterpret_cast<const void*>(&::Effect_FindFree)	a stand-in of the shadow harness - shadow only	return reinterpret_cast<std::uint32_t (__cdecl*)()>(const_cast<void*>(sh::StandIn(Key(reinterpret_cast<const void*>(&::Effect_FindFree)))))();
 src/game/scenario_harness_ekh.cpp	59	narrow_call	reinterpret_cast<const void*>(&::Effect_Release)	a stand-in of the shadow harness - shadow only	return reinterpret_cast<std::uint32_t (__cdecl*)()>(const_cast<void*>(sh::StandIn(Key(reinterpret_cast<const void*>(&::Effect_Release)))))();

@@ -30,6 +30,9 @@ site	src/common/code_word.h	110	widen	door	word	-	w	T	#define CodeFn(T, w) (rein
 site	src/common/code_word.h	129	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(p), base = image::g_ownBase;
 site	src/common/code_word.h	129	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(p), base = image::g_ownBase;
 site	src/common/code_word.h	134	two_step	two_step	unread	never	static_cast<std::uint32_t>(at - base)	-	return static_cast<std::uint32_t>(at - base);
+site	src/common/code_word.h	163	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(p), base = image::g_ownBase;
+site	src/common/code_word.h	163	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(p), base = image::g_ownBase;
+site	src/common/code_word.h	164	two_step	two_step	unread	never	static_cast<std::uint32_t>(at)	-	if (image::g_window && (at >> 32) == (image::g_window >> 32)) return static_cast<std::uint32_t>(at);
 site	src/common/file_token.cpp	27	uintptr	uintptr	address	-	std::uintptr_t	-	const auto p = reinterpret_cast<std::uintptr_t>(token);
 site	src/common/file_token.cpp	28	uintptr	uintptr	address	-	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(&g_streams[0]);
 site	src/common/file_token.cpp	37	widen_use	Wide	word	-	src/common/image_base.h	-	const auto index = static_cast<char*>(token) - Wide(char*, 1);
@@ -228,20 +231,20 @@ site	src/game/area/world_map_33.cpp	132	widen_use	CodeFn	code	-	src/common/code_
 site	src/game/area/world_map_ours.cpp	45	widen_use	CodeFn	code	-	src/common/code_word.h	-	template <typename T> T Raw(U address) { return CodeFn(T, address); }
 site	src/game/area/world_map_ours.cpp	79	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtWorldMap(world_map::U address) { return Wide(unsigned char*, address); }
 site	src/game/area/world_map_ours.cpp	401	low32	func_ours	code	-	entry	Low32	word, Low32(entry), WordWorldMap(entry));
-site	src/game/area_harness.cpp	45	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(f)	Key	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
-site	src/game/area_harness.cpp	98	narrow_call	image_local	image	-	p	Key	const std::uint32_t a = Key(p);
-site	src/game/area_harness.cpp	115	slot_store	image	image	-	Sprite_Current = ObjectOrMember(v)	-	case 0: Sprite_Current = ObjectOrMember(v); break;
-site	src/game/area_harness.cpp	165	narrow_call	image	image	-	Sprite_Current	Key	std::uint32_t Cur() { return Key(Sprite_Current); }
-site	src/game/area_harness.cpp	220	widen_use	Wide	word	-	src/common/image_base.h	-	r[i] = s.deref[i] ? HashBytes(Wide(const void*, a[i]), s.deref[i])
-site	src/game/area_harness.cpp	398	widen_use	Wide	word	-	src/common/image_base.h	-	if (s.answer == Answer::kThrough) return Wide(const void*, s.address);
-site	src/game/area_harness.cpp	472	slot_store	image	image	-	Sprite_Current = ObjectOrMember(Next())	-	Sprite_Current = ObjectOrMember(Next());
-site	src/game/area_harness.cpp	487	narrow_call	func_ours	code	-	StubFor(had, c.name)	Key	const std::uint32_t to = Key(StubFor(had, c.name));
-site	src/game/area_harness.cpp	518	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(const unsigned char*,
-site	src/game/area_harness.cpp	521	narrow_call	image_local	image	-	p	Key	void SetPointer(std::uint32_t cell, const void* p) { move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(p))); }
-site	src/game/area_harness.cpp	523	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(unsigned char*, static_cast<std::uint32_t>(move_script::Long(Mem(cell))));
-site	src/game/area_harness.cpp	565	widen_use	Wide	word	-	src/common/image_base.h	-	return g_slots[i].answer == Answer::kThrough ? Wide(const void*, key) : StubOf(i);
-site	src/game/area_harness.cpp	615	narrow_call	object_ours	ours	never	g_records	Key	{Key(g_records), sizeof g_records},
-site	src/game/area_harness.cpp	650	narrow_call	func_ours	code	-	StubFor(kept[t][i], group.shadow)	Key	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
+site	src/game/area_harness.cpp	51	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(f)	Key	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
+site	src/game/area_harness.cpp	105	narrow_call	image_local	image	-	p	Key	const std::uint32_t a = Key(p);
+site	src/game/area_harness.cpp	122	slot_store	image	image	-	Sprite_Current = ObjectOrMember(v)	-	case 0: Sprite_Current = ObjectOrMember(v); break;
+site	src/game/area_harness.cpp	172	narrow_call	image	image	-	Sprite_Current	Key	std::uint32_t Cur() { return Key(Sprite_Current); }
+site	src/game/area_harness.cpp	227	widen_use	Wide	word	-	src/common/image_base.h	-	r[i] = s.deref[i] ? HashBytes(Wide(const void*, a[i]), s.deref[i])
+site	src/game/area_harness.cpp	405	widen_use	Wide	word	-	src/common/image_base.h	-	if (s.answer == Answer::kThrough) return Wide(const void*, s.address);
+site	src/game/area_harness.cpp	479	slot_store	image	image	-	Sprite_Current = ObjectOrMember(Next())	-	Sprite_Current = ObjectOrMember(Next());
+site	src/game/area_harness.cpp	494	narrow_call	func_ours	code	-	StubFor(had, c.name)	Key	const std::uint32_t to = Key(StubFor(had, c.name));
+site	src/game/area_harness.cpp	525	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(const unsigned char*,
+site	src/game/area_harness.cpp	528	narrow_call	image_local	image	-	p	Key	void SetPointer(std::uint32_t cell, const void* p) { move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(p))); }
+site	src/game/area_harness.cpp	530	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(unsigned char*, static_cast<std::uint32_t>(move_script::Long(Mem(cell))));
+site	src/game/area_harness.cpp	572	widen_use	Wide	word	-	src/common/image_base.h	-	return g_slots[i].answer == Answer::kThrough ? Wide(const void*, key) : StubOf(i);
+site	src/game/area_harness.cpp	622	narrow_call	object_ours	room	never	g_records	Key	{Key(g_records), sizeof g_records},
+site	src/game/area_harness.cpp	657	narrow_call	func_ours	code	-	StubFor(kept[t][i], group.shadow)	Key	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
 site	src/game/area_harness.h	110	low32	func_ours	code	-	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
 site	src/game/battle/battle.cpp	46	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(unsigned char*, static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(address))));
 site	src/game/battle/battle_2.cpp	34	low32	image_local	image	-	p	Low32	battle_flow::SetLong(battle_flow::At(address), static_cast<std::int32_t>(Low32(p)));
@@ -822,57 +825,57 @@ site	src/game/boss/head_cracker.cpp	103	slot_store	image	image	-	Sprite_Current 
 site	src/game/boss/head_cracker.cpp	105	slot_store	image	image	-	Sprite_Current = slot	-	Sprite_Current = slot;
 site	src/game/boss/head_cracker.cpp	117	slot_store	image	image	-	Sprite_Current = owner	-	Sprite_Current = owner;
 site	src/game/boss/head_cracker.cpp	122	slot_store	image	image	-	Sprite_Current = slot	-	Sprite_Current = slot;
-site	src/game/boss_harness.cpp	61	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(f)	Key	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
-site	src/game/boss_harness.cpp	122	narrow_call	image_local	image	-	p	Key	const std::uint32_t a = Key(p);
-site	src/game/boss_harness.cpp	188	slot_store	image	image	-	Sprite_Current = SpriteFor(v)	-	case 0: Sprite_Current = SpriteFor(v); break;
-site	src/game/boss_harness.cpp	255	narrow_call	image	image	-	Sprite_Current	Key	std::uint32_t Cur() { return Key(Sprite_Current); }
-site	src/game/boss_harness.cpp	310	widen_use	Wide	word	-	src/common/image_base.h	-	r[i] = s.deref[i] ? HashBytes(Wide(const void*, a[i]), s.deref[i])
-site	src/game/boss_harness.cpp	347	narrow_call	image_local	image	-	Object(Noise() % 4)	Key	std::uint32_t ActorFindEffect(const std::uint32_t*, std::uint32_t) { return Key(Object(Noise() % 4)); }
-site	src/game/boss_harness.cpp	421	narrow_call	object_ours	room	never	g_text	Key	if (p >= Key(g_text) && p < Key(g_text) + kTextBytes) return true;
-site	src/game/boss_harness.cpp	421	narrow_call	object_ours	room	never	g_text	Key	if (p >= Key(g_text) && p < Key(g_text) + kTextBytes) return true;
-site	src/game/boss_harness.cpp	422	widen_use	Wide	word	-	src/common/image_base.h	-	if (InRegions(Wide(const unsigned char*, p), 1)) return true;
-site	src/game/boss_harness.cpp	424	widen_use	Wide	word	-	src/common/image_base.h	-	const std::uint32_t pe = image + *Wide(const std::uint32_t*, image + 0x3C);
-site	src/game/boss_harness.cpp	425	widen_use	Wide	word	-	src/common/image_base.h	-	const std::uint32_t size = *Wide(const std::uint32_t*, pe + 24 + 56);
-site	src/game/boss_harness.cpp	430	low32	unread	unread	never	bof3::os::CurrentStack().base	Low32	const auto base = Low32(bof3::os::CurrentStack().base);
-site	src/game/boss_harness.cpp	431	low32	unread	unread	never	bof3::os::CurrentStack().limit	Low32	const auto limit = Low32(bof3::os::CurrentStack().limit);
-site	src/game/boss_harness.cpp	438	narrow_call	object_ours	room	never	g_text	Key	if (p >= Key(g_text) && p + n <= Key(g_text) + kTextBytes) return true;
-site	src/game/boss_harness.cpp	438	narrow_call	object_ours	room	never	g_text	Key	if (p >= Key(g_text) && p + n <= Key(g_text) + kTextBytes) return true;
-site	src/game/boss_harness.cpp	439	widen_use	Wide	word	-	src/common/image_base.h	-	if (InRegions(Wide(const unsigned char*, p), n)) return true;
-site	src/game/boss_harness.cpp	443	low32	unread	unread	never	bof3::os::CurrentStack().base	Low32	const auto base = Low32(bof3::os::CurrentStack().base);
-site	src/game/boss_harness.cpp	444	low32	unread	unread	never	bof3::os::CurrentStack().limit	Low32	const auto limit = Low32(bof3::os::CurrentStack().limit);
-site	src/game/boss_harness.cpp	456	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* s = Wide(const unsigned char*, p);
-site	src/game/boss_harness.cpp	491	narrow_call	object_ours	room	never	g_text	Key	std::uint32_t TextPtrEffect(const std::uint32_t*, std::uint32_t) { return Key(g_text) + 16 * (Noise() % (kTextBytes / 16)); }
-site	src/game/boss_harness.cpp	503	widen_use	Wide	word	-	src/common/image_base.h	-	auto* d = Wide(unsigned char*, a[0]);
-site	src/game/boss_harness.cpp	504	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* f = Wide(const unsigned char*, a[1]);
-site	src/game/boss_harness.cpp	589	narrow_call	image_local	image	-	SpriteRecord(0)	Key	const bool record = (p >= Key(SpriteRecord(0)) && p + 0x14 <= Key(SpriteRecord(0)) + 0x140) ||
-site	src/game/boss_harness.cpp	589	narrow_call	image_local	image	-	SpriteRecord(0)	Key	const bool record = (p >= Key(SpriteRecord(0)) && p + 0x14 <= Key(SpriteRecord(0)) + 0x140) ||
-site	src/game/boss_harness.cpp	590	narrow_call	image_local	image	-	SpriteRecord(1)	Key	(p >= Key(SpriteRecord(1)) && p + 0x14 <= Key(SpriteRecord(1)) + 0x140);
-site	src/game/boss_harness.cpp	590	narrow_call	image_local	image	-	SpriteRecord(1)	Key	(p >= Key(SpriteRecord(1)) && p + 0x14 <= Key(SpriteRecord(1)) + 0x140);
-site	src/game/boss_harness.cpp	592	widen_use	Wide	word	-	src/common/image_base.h	-	auto* s = Wide(unsigned char*, p);
-site	src/game/boss_harness.cpp	607	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const marks = Wide(unsigned char*, a[2]);
-site	src/game/boss_harness.cpp	608	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const values = Wide(unsigned char*, a[3]);
-site	src/game/boss_harness.cpp	922	widen_use	Wide	word	-	src/common/image_base.h	-	if (s.answer == Answer::kThrough) return Wide(const void*, s.address);
-site	src/game/boss_harness.cpp	1040	slot_store	image	image	-	Sprite_Current = SpriteFor(Next())	-	Sprite_Current = SpriteFor(Next());
-site	src/game/boss_harness.cpp	1057	narrow_call	object_ours	ours	never	g_records[0]	Key	enemy_rec->cue_table = static_cast<std::int32_t>(Key(g_records[0]));
-site	src/game/boss_harness.cpp	1058	narrow_call	object_ours	ours	never	g_records[1]	Key	enemy_rec->anim_table = static_cast<std::int32_t>(Key(g_records[1]));
-site	src/game/boss_harness.cpp	1090	narrow_call	func_ours	code	-	StubFor(had, c.name)	Key	const std::uint32_t to = Key(StubFor(had, c.name));
-site	src/game/boss_harness.cpp	1149	narrow_call	image_local	image	-	p	Key	void SetPointer(std::uint32_t cell, const void* p) { move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(p))); }
-site	src/game/boss_harness.cpp	1151	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(unsigned char*, static_cast<std::uint32_t>(move_script::Long(Mem(cell))));
-site	src/game/boss_harness.cpp	1204	widen_use	Wide	word	-	src/common/image_base.h	-	return g_slots[i].answer == Answer::kThrough ? Wide(const void*, key) : StubOf(i);
-site	src/game/boss_harness.cpp	1210	widen_use	Wide	word	-	src/common/image_base.h	-	if (key == g_via_fn && key != 0) return Wide(const void*, key);
-site	src/game/boss_harness.cpp	1232	narrow_call	func_ours	code	-	StubOf(RegisterHandler(kEndKey, 0, " "))	Key	g_hook_end = Key(StubOf(RegisterHandler(kEndKey, 0, " ")));
-site	src/game/boss_harness.cpp	1233	narrow_call	func_ours	code	-	StubOf(RegisterHandler(kExitKey, 0, " "))	Key	g_hook_exit = Key(StubOf(RegisterHandler(kExitKey, 0, " ")));
-site	src/game/boss_harness.cpp	1234	narrow_call	func_ours	code	-	StubOf(RegisterHandler(kEventKey, 1, " "))	Key	g_hook_event = Key(StubOf(RegisterHandler(kEventKey, 1, " ")));
-site	src/game/boss_harness.cpp	1235	narrow_call	func_ours	code	-	StubOf(RegisterHandler(kEnemyKey, 1, " "))	Key	g_hook_enemy = Key(StubOf(RegisterHandler(kEnemyKey, 1, " ")));
-site	src/game/boss_harness.cpp	1261	narrow_call	object_ours	ours	never	g_records	Key	{Key(g_records), sizeof g_records},
-site	src/game/boss_harness.cpp	1262	narrow_call	object_ours	ours	never	g_packets	Key	{Key(g_packets), sizeof g_packets},
-site	src/game/boss_harness.cpp	1278	narrow_call	object_ours	room	never	g_text	Key	{Key(g_text), sizeof g_text},
-site	src/game/boss_harness.cpp	1336	narrow_call	func_ours	code	-	StubFor(kept[t][i], group.shadow)	Key	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
-site	src/game/boss_harness.cpp	1394	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(&BossHarness_ViaProbe)	Key	const std::uint32_t probe = Key(reinterpret_cast<const void*>(&BossHarness_ViaProbe));
-site	src/game/boss_harness.cpp	1400	widen_use	Wide	word	-	src/common/image_base.h	-	CallTen(Wide(const void*, c.via.dispatcher), probe_args);
-site	src/game/boss_harness.cpp	1413	narrow_call	func_ours	code	-	fn	Key	move_script::SetLong(Mem(c.via.cell), static_cast<std::int32_t>(Key(fn)));
-site	src/game/boss_harness.cpp	1414	narrow_call	func_ours	code	-	fn	Key	g_via_fn = Key(fn);
-site	src/game/boss_harness.cpp	1416	widen_use	Wide	word	-	src/common/image_base.h	-	answer = CallTen(Wide(const void*, c.via.dispatcher), a);
+site	src/game/boss_harness.cpp	67	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(f)	Key	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
+site	src/game/boss_harness.cpp	129	narrow_call	image_local	image	-	p	Key	const std::uint32_t a = Key(p);
+site	src/game/boss_harness.cpp	195	slot_store	image	image	-	Sprite_Current = SpriteFor(v)	-	case 0: Sprite_Current = SpriteFor(v); break;
+site	src/game/boss_harness.cpp	262	narrow_call	image	image	-	Sprite_Current	Key	std::uint32_t Cur() { return Key(Sprite_Current); }
+site	src/game/boss_harness.cpp	317	widen_use	Wide	word	-	src/common/image_base.h	-	r[i] = s.deref[i] ? HashBytes(Wide(const void*, a[i]), s.deref[i])
+site	src/game/boss_harness.cpp	354	narrow_call	image_local	image	-	Object(Noise() % 4)	Key	std::uint32_t ActorFindEffect(const std::uint32_t*, std::uint32_t) { return Key(Object(Noise() % 4)); }
+site	src/game/boss_harness.cpp	428	narrow_call	object_ours	room	never	g_text	Key	if (p >= Key(g_text) && p < Key(g_text) + kTextBytes) return true;
+site	src/game/boss_harness.cpp	428	narrow_call	object_ours	room	never	g_text	Key	if (p >= Key(g_text) && p < Key(g_text) + kTextBytes) return true;
+site	src/game/boss_harness.cpp	429	widen_use	Wide	word	-	src/common/image_base.h	-	if (InRegions(Wide(const unsigned char*, p), 1)) return true;
+site	src/game/boss_harness.cpp	431	widen_use	Wide	word	-	src/common/image_base.h	-	const std::uint32_t pe = image + *Wide(const std::uint32_t*, image + 0x3C);
+site	src/game/boss_harness.cpp	432	widen_use	Wide	word	-	src/common/image_base.h	-	const std::uint32_t size = *Wide(const std::uint32_t*, pe + 24 + 56);
+site	src/game/boss_harness.cpp	437	low32	unread	unread	never	bof3::os::CurrentStack().base	Low32	const auto base = Low32(bof3::os::CurrentStack().base);
+site	src/game/boss_harness.cpp	438	low32	unread	unread	never	bof3::os::CurrentStack().limit	Low32	const auto limit = Low32(bof3::os::CurrentStack().limit);
+site	src/game/boss_harness.cpp	445	narrow_call	object_ours	room	never	g_text	Key	if (p >= Key(g_text) && p + n <= Key(g_text) + kTextBytes) return true;
+site	src/game/boss_harness.cpp	445	narrow_call	object_ours	room	never	g_text	Key	if (p >= Key(g_text) && p + n <= Key(g_text) + kTextBytes) return true;
+site	src/game/boss_harness.cpp	446	widen_use	Wide	word	-	src/common/image_base.h	-	if (InRegions(Wide(const unsigned char*, p), n)) return true;
+site	src/game/boss_harness.cpp	450	low32	unread	unread	never	bof3::os::CurrentStack().base	Low32	const auto base = Low32(bof3::os::CurrentStack().base);
+site	src/game/boss_harness.cpp	451	low32	unread	unread	never	bof3::os::CurrentStack().limit	Low32	const auto limit = Low32(bof3::os::CurrentStack().limit);
+site	src/game/boss_harness.cpp	463	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* s = Wide(const unsigned char*, p);
+site	src/game/boss_harness.cpp	498	narrow_call	object_ours	room	never	g_text	Key	std::uint32_t TextPtrEffect(const std::uint32_t*, std::uint32_t) { return Key(g_text) + 16 * (Noise() % (kTextBytes / 16)); }
+site	src/game/boss_harness.cpp	510	widen_use	Wide	word	-	src/common/image_base.h	-	auto* d = Wide(unsigned char*, a[0]);
+site	src/game/boss_harness.cpp	511	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* f = Wide(const unsigned char*, a[1]);
+site	src/game/boss_harness.cpp	596	narrow_call	image_local	image	-	SpriteRecord(0)	Key	const bool record = (p >= Key(SpriteRecord(0)) && p + 0x14 <= Key(SpriteRecord(0)) + 0x140) ||
+site	src/game/boss_harness.cpp	596	narrow_call	image_local	image	-	SpriteRecord(0)	Key	const bool record = (p >= Key(SpriteRecord(0)) && p + 0x14 <= Key(SpriteRecord(0)) + 0x140) ||
+site	src/game/boss_harness.cpp	597	narrow_call	image_local	image	-	SpriteRecord(1)	Key	(p >= Key(SpriteRecord(1)) && p + 0x14 <= Key(SpriteRecord(1)) + 0x140);
+site	src/game/boss_harness.cpp	597	narrow_call	image_local	image	-	SpriteRecord(1)	Key	(p >= Key(SpriteRecord(1)) && p + 0x14 <= Key(SpriteRecord(1)) + 0x140);
+site	src/game/boss_harness.cpp	599	widen_use	Wide	word	-	src/common/image_base.h	-	auto* s = Wide(unsigned char*, p);
+site	src/game/boss_harness.cpp	614	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const marks = Wide(unsigned char*, a[2]);
+site	src/game/boss_harness.cpp	615	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const values = Wide(unsigned char*, a[3]);
+site	src/game/boss_harness.cpp	929	widen_use	Wide	word	-	src/common/image_base.h	-	if (s.answer == Answer::kThrough) return Wide(const void*, s.address);
+site	src/game/boss_harness.cpp	1047	slot_store	image	image	-	Sprite_Current = SpriteFor(Next())	-	Sprite_Current = SpriteFor(Next());
+site	src/game/boss_harness.cpp	1064	narrow_call	object_ours	room	never	g_records[0]	Key	enemy_rec->cue_table = static_cast<std::int32_t>(Key(g_records[0]));
+site	src/game/boss_harness.cpp	1065	narrow_call	object_ours	room	never	g_records[1]	Key	enemy_rec->anim_table = static_cast<std::int32_t>(Key(g_records[1]));
+site	src/game/boss_harness.cpp	1097	narrow_call	func_ours	code	-	StubFor(had, c.name)	Key	const std::uint32_t to = Key(StubFor(had, c.name));
+site	src/game/boss_harness.cpp	1156	narrow_call	image_local	image	-	p	Key	void SetPointer(std::uint32_t cell, const void* p) { move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(p))); }
+site	src/game/boss_harness.cpp	1158	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(unsigned char*, static_cast<std::uint32_t>(move_script::Long(Mem(cell))));
+site	src/game/boss_harness.cpp	1211	widen_use	Wide	word	-	src/common/image_base.h	-	return g_slots[i].answer == Answer::kThrough ? Wide(const void*, key) : StubOf(i);
+site	src/game/boss_harness.cpp	1217	widen_use	Wide	word	-	src/common/image_base.h	-	if (key == g_via_fn && key != 0) return Wide(const void*, key);
+site	src/game/boss_harness.cpp	1239	narrow_call	func_ours	code	-	StubOf(RegisterHandler(kEndKey, 0, " "))	Key	g_hook_end = Key(StubOf(RegisterHandler(kEndKey, 0, " ")));
+site	src/game/boss_harness.cpp	1240	narrow_call	func_ours	code	-	StubOf(RegisterHandler(kExitKey, 0, " "))	Key	g_hook_exit = Key(StubOf(RegisterHandler(kExitKey, 0, " ")));
+site	src/game/boss_harness.cpp	1241	narrow_call	func_ours	code	-	StubOf(RegisterHandler(kEventKey, 1, " "))	Key	g_hook_event = Key(StubOf(RegisterHandler(kEventKey, 1, " ")));
+site	src/game/boss_harness.cpp	1242	narrow_call	func_ours	code	-	StubOf(RegisterHandler(kEnemyKey, 1, " "))	Key	g_hook_enemy = Key(StubOf(RegisterHandler(kEnemyKey, 1, " ")));
+site	src/game/boss_harness.cpp	1268	narrow_call	object_ours	room	never	g_records	Key	{Key(g_records), sizeof g_records},
+site	src/game/boss_harness.cpp	1269	narrow_call	object_ours	ours	never	g_packets	Key	{Key(g_packets), sizeof g_packets},
+site	src/game/boss_harness.cpp	1285	narrow_call	object_ours	room	never	g_text	Key	{Key(g_text), sizeof g_text},
+site	src/game/boss_harness.cpp	1343	narrow_call	func_ours	code	-	StubFor(kept[t][i], group.shadow)	Key	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
+site	src/game/boss_harness.cpp	1401	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(&BossHarness_ViaProbe)	Key	const std::uint32_t probe = Key(reinterpret_cast<const void*>(&BossHarness_ViaProbe));
+site	src/game/boss_harness.cpp	1407	widen_use	Wide	word	-	src/common/image_base.h	-	CallTen(Wide(const void*, c.via.dispatcher), probe_args);
+site	src/game/boss_harness.cpp	1420	narrow_call	func_ours	code	-	fn	Key	move_script::SetLong(Mem(c.via.cell), static_cast<std::int32_t>(Key(fn)));
+site	src/game/boss_harness.cpp	1421	narrow_call	func_ours	code	-	fn	Key	g_via_fn = Key(fn);
+site	src/game/boss_harness.cpp	1423	widen_use	Wide	word	-	src/common/image_base.h	-	answer = CallTen(Wide(const void*, c.via.dispatcher), a);
 site	src/game/boss_harness.h	206	low32	func_ours	code	-	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
 site	src/game/boss_harness_eh.cpp	133	low32	image	image	-	RouteTo(aim)	Low32	const U to = Low32(RouteTo(aim));
 site	src/game/community/commu.cpp	112	low32	image_local	image	-	window	Low32	Low32(window));
@@ -1644,25 +1647,25 @@ site	src/game/effect/effect_shards.cpp	275	narrow_call	image_local	image	-	Curso
 site	src/game/effect/effect_shards.cpp	531	slot_store	image	image	-	Sprite_Current = rv::Bytes(Sprite_ObjectsExtra)	-	Sprite_Current = rv::Bytes(Sprite_ObjectsExtra);
 site	src/game/effect/effect_shards.cpp	569	slot_store	image	image	-	Sprite_Current = saved	-	Sprite_Current = saved;
 site	src/game/effect/frame_callees.cpp	44	widen_use	CodeFn	code	-	src/common/code_word.h	-	const frame_callees::CalleesFrameCallees kOriginals = {CodeFn(void (__cdecl*)(unsigned char), ::bof3::Code(bof3::addr::Field_RunSlot)),
-site	src/game/effect/frame_callees.cpp	79	narrow_call	image	image	-	Sprite_Current	Address	if (g_log_n < kLog) g_log[g_log_n] = {what, Address(Sprite_Current), a};
-site	src/game/effect/frame_callees.cpp	100	slot_store	image	image	-	Sprite_Current = Effect(h >> 12)	-	if (h % 8 == 0) Sprite_Current = Effect(h >> 12);
-site	src/game/effect/frame_callees.cpp	120	narrow_call	func_ours	code	-	reinterpret_cast<Raw>(&StubKind<K>)	Address	((table[K] = Address(reinterpret_cast<Raw>(&StubKind<K>))), ...);
-site	src/game/effect/frame_callees.cpp	123	narrow_call	func_ours	code	-	reinterpret_cast<Raw>(&StubState<S>)	Address	((table[S] = Address(reinterpret_cast<Raw>(&StubState<S>))), ...);
-site	src/game/effect/frame_callees.cpp	126	uintptr	uintptr	address	-	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned char)>(reinterpret_cast<std::uintptr_t>(&StubRunSlot)),
-site	src/game/effect/frame_callees.cpp	159	narrow_call	image_local	image	-	rv::Bytes(Effect_Objects)	Address	{Address(rv::Bytes(Effect_Objects)), kEffects * kEffectBytes},
-site	src/game/effect/frame_callees.cpp	160	narrow_call	image	image	-	Field_Slots	Address	{Address(Field_Slots), kSlots * kSlotBytes},
-site	src/game/effect/frame_callees.cpp	161	narrow_call	image_local	image	-	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), kMembersSpan},
-site	src/game/effect/frame_callees.cpp	163	narrow_call	object_ours	ours	never	g_sprites	Address	{Address(g_sprites), sizeof g_sprites},
-site	src/game/effect/frame_callees.cpp	164	narrow_call	image	image	-	Camera_Angles	Address	{Address(Camera_Angles), 6},
-site	src/game/effect/frame_callees.cpp	165	narrow_call	image	image	-	CameraTurn_Angles	Address	{Address(CameraTurn_Angles), 12},
-site	src/game/effect/frame_callees.cpp	166	narrow_call	image	image	-	CameraTurn_Steps	Address	{Address(CameraTurn_Steps), 12},
-site	src/game/effect/frame_callees.cpp	167	narrow_call	image	image	-	&MapView_Redraw	Address	{Address(&MapView_Redraw), 1},
-site	src/game/effect/frame_callees.cpp	168	narrow_call	image	image	-	&Field_StatusBits	Address	{Address(&Field_StatusBits), 1},
-site	src/game/effect/frame_callees.cpp	169	narrow_call	image	image	-	&Field_Request	Address	{Address(&Field_Request), 1},
-site	src/game/effect/frame_callees.cpp	170	narrow_call	image	image	-	&Field_MemberCount	Address	{Address(&Field_MemberCount), 1},
-site	src/game/effect/frame_callees.cpp	171	narrow_call	image	image	-	&Gfx_ClutStripDirty	Address	{Address(&Gfx_ClutStripDirty), 1},
-site	src/game/effect/frame_callees.cpp	192	slot_store	image	image	-	Sprite_Current = s.current	-	Sprite_Current = s.current;
-site	src/game/effect/frame_callees.cpp	268	narrow_call	object_ours	ours	never	g_sprites + (Next() % kSprites) * kSpriteBytes	Address	const std::uint32_t sprite = Often() ? SpriteInRecords(index) : Address(g_sprites + (Next() % kSprites) * kSpriteBytes);
+site	src/game/effect/frame_callees.cpp	83	narrow_call	image	image	-	Sprite_Current	Address	if (g_log_n < kLog) g_log[g_log_n] = {what, Address(Sprite_Current), a};
+site	src/game/effect/frame_callees.cpp	104	slot_store	image	image	-	Sprite_Current = Effect(h >> 12)	-	if (h % 8 == 0) Sprite_Current = Effect(h >> 12);
+site	src/game/effect/frame_callees.cpp	124	narrow_call	func_ours	code	-	reinterpret_cast<Raw>(&StubKind<K>)	Address	((table[K] = Address(reinterpret_cast<Raw>(&StubKind<K>))), ...);
+site	src/game/effect/frame_callees.cpp	127	narrow_call	func_ours	code	-	reinterpret_cast<Raw>(&StubState<S>)	Address	((table[S] = Address(reinterpret_cast<Raw>(&StubState<S>))), ...);
+site	src/game/effect/frame_callees.cpp	130	uintptr	uintptr	address	-	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned char)>(reinterpret_cast<std::uintptr_t>(&StubRunSlot)),
+site	src/game/effect/frame_callees.cpp	163	narrow_call	image_local	image	-	rv::Bytes(Effect_Objects)	Address	{Address(rv::Bytes(Effect_Objects)), kEffects * kEffectBytes},
+site	src/game/effect/frame_callees.cpp	164	narrow_call	image	image	-	Field_Slots	Address	{Address(Field_Slots), kSlots * kSlotBytes},
+site	src/game/effect/frame_callees.cpp	165	narrow_call	image_local	image	-	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), kMembersSpan},
+site	src/game/effect/frame_callees.cpp	167	narrow_call	object_ours	room	never	g_sprites	Address	{Address(g_sprites), sizeof g_sprites},
+site	src/game/effect/frame_callees.cpp	168	narrow_call	image	image	-	Camera_Angles	Address	{Address(Camera_Angles), 6},
+site	src/game/effect/frame_callees.cpp	169	narrow_call	image	image	-	CameraTurn_Angles	Address	{Address(CameraTurn_Angles), 12},
+site	src/game/effect/frame_callees.cpp	170	narrow_call	image	image	-	CameraTurn_Steps	Address	{Address(CameraTurn_Steps), 12},
+site	src/game/effect/frame_callees.cpp	171	narrow_call	image	image	-	&MapView_Redraw	Address	{Address(&MapView_Redraw), 1},
+site	src/game/effect/frame_callees.cpp	172	narrow_call	image	image	-	&Field_StatusBits	Address	{Address(&Field_StatusBits), 1},
+site	src/game/effect/frame_callees.cpp	173	narrow_call	image	image	-	&Field_Request	Address	{Address(&Field_Request), 1},
+site	src/game/effect/frame_callees.cpp	174	narrow_call	image	image	-	&Field_MemberCount	Address	{Address(&Field_MemberCount), 1},
+site	src/game/effect/frame_callees.cpp	175	narrow_call	image	image	-	&Gfx_ClutStripDirty	Address	{Address(&Gfx_ClutStripDirty), 1},
+site	src/game/effect/frame_callees.cpp	196	slot_store	image	image	-	Sprite_Current = s.current	-	Sprite_Current = s.current;
+site	src/game/effect/frame_callees.cpp	272	narrow_call	object_ours	room	never	g_sprites + (Next() % kSprites) * kSpriteBytes	Address	const std::uint32_t sprite = Often() ? SpriteInRecords(index) : Address(g_sprites + (Next() % kSprites) * kSpriteBytes);
 site	src/game/effect/rest_3e.cpp	70	narrow_call	image_local	image	-	table	AddressOfRest3e	who, state, entries, (unsigned)::bof3::VaOf(AddressOfRest3e(table)));
 site	src/game/effect/rest_3e.cpp	71	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(scenario_harness::Handler, ULRest3e(static_cast<const unsigned char*>(table) + 4 * state))();
 site	src/game/effect/rest_4f.cpp	80	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(HandlerRest4f, LRest4f(table + 4 * index))();
@@ -1935,43 +1938,43 @@ site	src/game/field/field_core.cpp	1676	narrow_call	image_local	image	-	s	Addres
 site	src/game/field/field_frame.cpp	33	uintptr	uintptr	address	-	std::uintptr_t	-	template <class To, class From> To Cast(From f) { return reinterpret_cast<To>(reinterpret_cast<std::uintptr_t>(f)); }
 site	src/game/field/field_frame.cpp	67	slot_store	image	image	-	Sprite_DrawList = b.sprite	-	Sprite_DrawList[n] = b.sprite;
 site	src/game/field/field_frame.cpp	80	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, Field_ObjectHandlers[object[1]])(object);
-site	src/game/field/field_frame.cpp	125	narrow_call	image	image	-	Sprite_Current	Address	if (g_log_n < kLog) g_log[g_log_n] = {what, Address(Sprite_Current), a, b};
-site	src/game/field/field_frame.cpp	144	slot_store	image	image	-	Sprite_Current = Pool(h >> 8)	-	if (h % 4 == 0) Sprite_Current = Pool(h >> 8);
-site	src/game/field/field_frame.cpp	175	narrow_call	image_local	image	-	object	Address	template <unsigned Id> void __cdecl StubObject(unsigned char* object) { Record(Id, Address(object)); Disturb(); }
-site	src/game/field/field_frame.cpp	176	narrow_call	image_local	image	-	object	Address	template <unsigned K> void __cdecl StubHandler(unsigned char* object) { Record(100 + K, Address(object)); Disturb(); }
-site	src/game/field/field_frame.cpp	178	narrow_call	image_local	image	-	context	Address	Record(20, Address(context));
-site	src/game/field/field_frame.cpp	193	slot_store	image	image	-	Sprite_Current = Pool(h >> 12)	-	if (h % 7 == 0) Sprite_Current = Pool(h >> 12);
-site	src/game/field/field_frame.cpp	226	slot_store	image	image	-	Sprite_Current = Pool(h >> 8)	-	if (h % 5 == 0) Sprite_Current = Pool(h >> 8);
-site	src/game/field/field_frame.cpp	230	narrow_call	image_local	image	-	out	Address	Record(32, Address(out));
-site	src/game/field/field_frame.cpp	233	slot_store	image	image	-	Sprite_Current = Pool(h >> 8)	-	if (h % 5 == 0) Sprite_Current = Pool(h >> 8);
-site	src/game/field/field_frame.cpp	242	slot_store	image	image	-	Sprite_OverlayList = Sprite_OverlayList[b & 0xFF]	-	Sprite_OverlayList[a & 0xFF] = Sprite_OverlayList[b & 0xFF];
-site	src/game/field/field_frame.cpp	243	slot_store	image	image	-	Sprite_OverlayList = t	-	Sprite_OverlayList[b & 0xFF] = t;
-site	src/game/field/field_frame.cpp	251	slot_store	image	image	-	Sprite_Current = Pool(h >> 12)	-	if (h % 5 == 0) Sprite_Current = Pool(h >> 12);
-site	src/game/field/field_frame.cpp	359	narrow_call	image_local	image	-	rv::Bytes(Sprite_Objects)	Address	{Address(rv::Bytes(Sprite_Objects)), (Sprite_Objects_count * sizeof(records::SpriteObject))},
-site	src/game/field/field_frame.cpp	360	narrow_call	image_local	image	-	rv::Bytes(Sprite_ObjectsExtra)	Address	{Address(rv::Bytes(Sprite_ObjectsExtra)), (Sprite_ObjectsExtra_count * sizeof(records::SpriteObject))},
-site	src/game/field/field_frame.cpp	361	narrow_call	image_local	image	-	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), (ObjTrio_count * sizeof(records::PartyMember))},
-site	src/game/field/field_frame.cpp	362	narrow_call	image	image	-	Sprite_OverlayList	Address	{Address(Sprite_OverlayList), 30 * 4},
-site	src/game/field/field_frame.cpp	363	narrow_call	image	image	-	&Sprite_OverlayListCount	Address	{Address(&Sprite_OverlayListCount), 1},
-site	src/game/field/field_frame.cpp	364	narrow_call	image	image	-	Sprite_DrawList	Address	{Address(Sprite_DrawList), 40 * 4},
-site	src/game/field/field_frame.cpp	365	narrow_call	image	image	-	&Sprite_DrawListCount	Address	{Address(&Sprite_DrawListCount), 1},
-site	src/game/field/field_frame.cpp	367	narrow_call	image	image	-	&Field_ScriptFlags	Address	{Address(&Field_ScriptFlags), 2},
-site	src/game/field/field_frame.cpp	368	narrow_call	image	image	-	&Field_ScriptFlags2	Address	{Address(&Field_ScriptFlags2), 2},
-site	src/game/field/field_frame.cpp	369	narrow_call	image	image	-	&Field_MemberCount	Address	{Address(&Field_MemberCount), 1},
-site	src/game/field/field_frame.cpp	370	narrow_call	image	image	-	&Field_StepCount	Address	{Address(&Field_StepCount), 2},
-site	src/game/field/field_frame.cpp	371	narrow_call	image	image	-	&Field_StepCountPrev	Address	{Address(&Field_StepCountPrev), 2},
-site	src/game/field/field_frame.cpp	372	narrow_call	image	image	-	MapView_Origin	Address	{Address(MapView_Origin), 4},
-site	src/game/field/field_frame.cpp	373	narrow_call	image	image	-	&Draw_OtSlot	Address	{Address(&Draw_OtSlot), 1},
-site	src/game/field/field_frame.cpp	374	narrow_call	image	image	-	&Draw_SortOnX	Address	{Address(&Draw_SortOnX), 1},
-site	src/game/field/field_frame.cpp	375	narrow_call	image	image	-	&Draw_PassFlags	Address	{Address(&Draw_PassFlags), 1},
-site	src/game/field/field_frame.cpp	376	narrow_call	object_ours	ours	never	g_records	Address	{Address(g_records), sizeof g_records},
-site	src/game/field/field_frame.cpp	401	slot_store	image	image	-	Sprite_Current = s.current	-	Sprite_Current = s.current;
-site	src/game/field/field_frame.cpp	402	slot_store	image	image	-	Field_ActiveMember = s.active	-	Field_ActiveMember = s.active;
-site	src/game/field/field_frame.cpp	403	slot_store	image	image	-	Field_State = s.state	-	Field_State = s.state;
-site	src/game/field/field_frame.cpp	423	narrow_call	object_ours	ours	never	g_records + (Next() % kRecords) * 4	Address	const std::uint32_t record = Address(g_records + (Next() % kRecords) * 4);
-site	src/game/field/field_frame.cpp	495	slot_store	image	image	-	Sprite_DrawList = objects[0]	-	for (unsigned i = 0; i < 0x25; ++i) Sprite_DrawList[i] = objects[0];
-site	src/game/field/field_frame.cpp	496	slot_store	image	image	-	Sprite_DrawList = objects[5]	-	Sprite_DrawList[7] = objects[5];
-site	src/game/field/field_frame.cpp	524	narrow_call	image_local	image	-	kHandlerStubs[k]	Address	for (unsigned k = 0; k < 11; ++k) Field_ObjectHandlers[k] = Address(kHandlerStubs[k]);
-site	src/game/field/field_frame.cpp	547	slot_store	image	image	-	Sprite_OverlayList = Pool(Next())	-	for (unsigned i = 0; i < 30; ++i) Sprite_OverlayList[i] = Pool(Next());
+site	src/game/field/field_frame.cpp	129	narrow_call	image	image	-	Sprite_Current	Address	if (g_log_n < kLog) g_log[g_log_n] = {what, Address(Sprite_Current), a, b};
+site	src/game/field/field_frame.cpp	148	slot_store	image	image	-	Sprite_Current = Pool(h >> 8)	-	if (h % 4 == 0) Sprite_Current = Pool(h >> 8);
+site	src/game/field/field_frame.cpp	179	narrow_call	image_local	image	-	object	Address	template <unsigned Id> void __cdecl StubObject(unsigned char* object) { Record(Id, Address(object)); Disturb(); }
+site	src/game/field/field_frame.cpp	180	narrow_call	image_local	image	-	object	Address	template <unsigned K> void __cdecl StubHandler(unsigned char* object) { Record(100 + K, Address(object)); Disturb(); }
+site	src/game/field/field_frame.cpp	182	narrow_call	image_local	image	-	context	Address	Record(20, Address(context));
+site	src/game/field/field_frame.cpp	197	slot_store	image	image	-	Sprite_Current = Pool(h >> 12)	-	if (h % 7 == 0) Sprite_Current = Pool(h >> 12);
+site	src/game/field/field_frame.cpp	230	slot_store	image	image	-	Sprite_Current = Pool(h >> 8)	-	if (h % 5 == 0) Sprite_Current = Pool(h >> 8);
+site	src/game/field/field_frame.cpp	234	narrow_call	image_local	image	-	out	Address	Record(32, Address(out));
+site	src/game/field/field_frame.cpp	237	slot_store	image	image	-	Sprite_Current = Pool(h >> 8)	-	if (h % 5 == 0) Sprite_Current = Pool(h >> 8);
+site	src/game/field/field_frame.cpp	246	slot_store	image	image	-	Sprite_OverlayList = Sprite_OverlayList[b & 0xFF]	-	Sprite_OverlayList[a & 0xFF] = Sprite_OverlayList[b & 0xFF];
+site	src/game/field/field_frame.cpp	247	slot_store	image	image	-	Sprite_OverlayList = t	-	Sprite_OverlayList[b & 0xFF] = t;
+site	src/game/field/field_frame.cpp	255	slot_store	image	image	-	Sprite_Current = Pool(h >> 12)	-	if (h % 5 == 0) Sprite_Current = Pool(h >> 12);
+site	src/game/field/field_frame.cpp	363	narrow_call	image_local	image	-	rv::Bytes(Sprite_Objects)	Address	{Address(rv::Bytes(Sprite_Objects)), (Sprite_Objects_count * sizeof(records::SpriteObject))},
+site	src/game/field/field_frame.cpp	364	narrow_call	image_local	image	-	rv::Bytes(Sprite_ObjectsExtra)	Address	{Address(rv::Bytes(Sprite_ObjectsExtra)), (Sprite_ObjectsExtra_count * sizeof(records::SpriteObject))},
+site	src/game/field/field_frame.cpp	365	narrow_call	image_local	image	-	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), (ObjTrio_count * sizeof(records::PartyMember))},
+site	src/game/field/field_frame.cpp	366	narrow_call	image	image	-	Sprite_OverlayList	Address	{Address(Sprite_OverlayList), 30 * 4},
+site	src/game/field/field_frame.cpp	367	narrow_call	image	image	-	&Sprite_OverlayListCount	Address	{Address(&Sprite_OverlayListCount), 1},
+site	src/game/field/field_frame.cpp	368	narrow_call	image	image	-	Sprite_DrawList	Address	{Address(Sprite_DrawList), 40 * 4},
+site	src/game/field/field_frame.cpp	369	narrow_call	image	image	-	&Sprite_DrawListCount	Address	{Address(&Sprite_DrawListCount), 1},
+site	src/game/field/field_frame.cpp	371	narrow_call	image	image	-	&Field_ScriptFlags	Address	{Address(&Field_ScriptFlags), 2},
+site	src/game/field/field_frame.cpp	372	narrow_call	image	image	-	&Field_ScriptFlags2	Address	{Address(&Field_ScriptFlags2), 2},
+site	src/game/field/field_frame.cpp	373	narrow_call	image	image	-	&Field_MemberCount	Address	{Address(&Field_MemberCount), 1},
+site	src/game/field/field_frame.cpp	374	narrow_call	image	image	-	&Field_StepCount	Address	{Address(&Field_StepCount), 2},
+site	src/game/field/field_frame.cpp	375	narrow_call	image	image	-	&Field_StepCountPrev	Address	{Address(&Field_StepCountPrev), 2},
+site	src/game/field/field_frame.cpp	376	narrow_call	image	image	-	MapView_Origin	Address	{Address(MapView_Origin), 4},
+site	src/game/field/field_frame.cpp	377	narrow_call	image	image	-	&Draw_OtSlot	Address	{Address(&Draw_OtSlot), 1},
+site	src/game/field/field_frame.cpp	378	narrow_call	image	image	-	&Draw_SortOnX	Address	{Address(&Draw_SortOnX), 1},
+site	src/game/field/field_frame.cpp	379	narrow_call	image	image	-	&Draw_PassFlags	Address	{Address(&Draw_PassFlags), 1},
+site	src/game/field/field_frame.cpp	380	narrow_call	object_ours	room	never	g_records	Address	{Address(g_records), sizeof g_records},
+site	src/game/field/field_frame.cpp	405	slot_store	image	image	-	Sprite_Current = s.current	-	Sprite_Current = s.current;
+site	src/game/field/field_frame.cpp	406	slot_store	image	image	-	Field_ActiveMember = s.active	-	Field_ActiveMember = s.active;
+site	src/game/field/field_frame.cpp	407	slot_store	image	image	-	Field_State = s.state	-	Field_State = s.state;
+site	src/game/field/field_frame.cpp	427	narrow_call	object_ours	room	never	g_records + (Next() % kRecords) * 4	Address	const std::uint32_t record = Address(g_records + (Next() % kRecords) * 4);
+site	src/game/field/field_frame.cpp	499	slot_store	image	image	-	Sprite_DrawList = objects[0]	-	for (unsigned i = 0; i < 0x25; ++i) Sprite_DrawList[i] = objects[0];
+site	src/game/field/field_frame.cpp	500	slot_store	image	image	-	Sprite_DrawList = objects[5]	-	Sprite_DrawList[7] = objects[5];
+site	src/game/field/field_frame.cpp	528	narrow_call	image_local	image	-	kHandlerStubs[k]	Address	for (unsigned k = 0; k < 11; ++k) Field_ObjectHandlers[k] = Address(kHandlerStubs[k]);
+site	src/game/field/field_frame.cpp	551	slot_store	image	image	-	Sprite_OverlayList = Pool(Next())	-	for (unsigned i = 0; i < 30; ++i) Sprite_OverlayList[i] = Pool(Next());
 site	src/game/field/field_menu.cpp	50	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Step, static_cast<std::uint32_t>(menu_lists::Long(menu_lists::At(table + index * 4))));
 site	src/game/field/field_menu.cpp	72	widen_use	CodeFn	code	-	src/common/code_word.h	-	template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 site	src/game/field/field_menu.cpp	238	slot_store	image	image	-	Sprite_Current = At(::bof3::Img(ObjTrio_addr))	-	Sprite_Current = At(::bof3::Img(ObjTrio_addr));
@@ -1995,7 +1998,7 @@ site	src/game/field/field_objects.cpp	305	slot_store	image	ours	never	Area_Descr
 site	src/game/field/field_objects.cpp	320	slot_store	image	image	-	Area_Descriptors = saved_descriptor	-	Area_Descriptors[input.area] = saved_descriptor;
 site	src/game/field/field_trigger_01.cpp	40	low32	image_local	image	-	object	Low32	Rest4d_Pointer = Low32(object);
 site	src/game/field/field_trigger_01.cpp	47	low32	image_local	image	-	object	Low32	Rest4d_Pointer = Low32(object);
-site	src/game/field/gfx_flush.cpp	81	slot_store	image	ours	never	Gfx_UploadQueueRecord = g_records[i]	value:name	Gfx_UploadQueueRecord[i] = g_records[i];
+site	src/game/field/gfx_flush.cpp	81	slot_store	image	room	never	Gfx_UploadQueueRecord = g_records[i]	value:name	Gfx_UploadQueueRecord[i] = g_records[i];
 site	src/game/field/gfx_flush.cpp	87	slot_store	image	image	-	Gfx_UnpackNext = Gfx_UnpackScratch	-	Gfx_UnpackNext = Gfx_UnpackScratch;
 site	src/game/field/gfx_flush.cpp	122	slot_store	image	null	-	Gfx_UnpackNext = nullptr	-	Gfx_UnpackNext = nullptr;
 site	src/game/field/gfx_flush.cpp	123	slot_store	image	null	-	Gfx_UploadQueueRecord = nullptr	-	for (int i = 0; i < 20; ++i) { Gfx_UploadQueueX[i] = 0; Gfx_UploadQueueY[i] = 0; Gfx_UploadQueueRecord[i] = nullptr; }
@@ -2810,18 +2813,18 @@ site	src/game/magic/weretiger.cpp	491	slot_store	image	image	-	Sprite_Current = 
 site	src/game/magic/weretiger.cpp	501	slot_store	image	image	-	Sprite_Current = im.child	-	Sprite_Current = im.child;
 site	src/game/magic/weretiger.cpp	536	narrow_call	image_local	image	-	record	Key	SetLong(Mem(::bof3::Img(WeretigerStreak_Current_addr)), static_cast<std::int32_t>(Key(record)));
 site	src/game/magic/whelp_breath_flames.cpp	89	low32	image_local	image	-	p	Low32	SetLong(at, static_cast<std::int32_t>(Low32(p)));
-site	src/game/magic_harness.cpp	49	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(f)	Key	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
-site	src/game/magic_harness.cpp	106	slot_store	image	image	-	Sprite_Current = TaskAt(v)	-	case 0: Sprite_Current = TaskAt(v); break;
-site	src/game/magic_harness.cpp	164	narrow_call	image	image	-	Sprite_Current	Key	std::uint32_t Cur() { return Key(Sprite_Current); }
-site	src/game/magic_harness.cpp	227	widen_use	Wide	word	-	src/common/image_base.h	-	r[i] = s.deref[i] ? HashBytes(Wide(const void*, a[i]), s.deref[i])
-site	src/game/magic_harness.cpp	354	widen_use	Wide	word	-	src/common/image_base.h	-	if (s.answer == Answer::kThrough) return Wide(const void*, s.address);
-site	src/game/magic_harness.cpp	438	slot_store	image	image	-	Sprite_Current = TaskAt(Next())	-	Sprite_Current = TaskAt(Next());
-site	src/game/magic_harness.cpp	460	narrow_call	func_ours	code	-	StubFor(had, c.name)	Key	const std::uint32_t to = Key(StubFor(had, c.name));
-site	src/game/magic_harness.cpp	486	narrow_call	image_local	image	-	p	Key	void SetPointer(std::uint32_t cell, const void* p) { move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(p))); }
-site	src/game/magic_harness.cpp	488	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(unsigned char*, static_cast<std::uint32_t>(move_script::Long(Mem(cell))));
-site	src/game/magic_harness.cpp	533	widen_use	Wide	word	-	src/common/image_base.h	-	return g_slots[i].answer == Answer::kThrough ? Wide(const void*, key) : StubOf(i);
-site	src/game/magic_harness.cpp	578	narrow_call	object_ours	ours	never	g_records	Key	{Key(g_records), sizeof g_records},
-site	src/game/magic_harness.cpp	626	narrow_call	func_ours	code	-	StubFor(kept[t][i], group.shadow)	Key	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
+site	src/game/magic_harness.cpp	55	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(f)	Key	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
+site	src/game/magic_harness.cpp	113	slot_store	image	image	-	Sprite_Current = TaskAt(v)	-	case 0: Sprite_Current = TaskAt(v); break;
+site	src/game/magic_harness.cpp	171	narrow_call	image	image	-	Sprite_Current	Key	std::uint32_t Cur() { return Key(Sprite_Current); }
+site	src/game/magic_harness.cpp	234	widen_use	Wide	word	-	src/common/image_base.h	-	r[i] = s.deref[i] ? HashBytes(Wide(const void*, a[i]), s.deref[i])
+site	src/game/magic_harness.cpp	361	widen_use	Wide	word	-	src/common/image_base.h	-	if (s.answer == Answer::kThrough) return Wide(const void*, s.address);
+site	src/game/magic_harness.cpp	445	slot_store	image	image	-	Sprite_Current = TaskAt(Next())	-	Sprite_Current = TaskAt(Next());
+site	src/game/magic_harness.cpp	467	narrow_call	func_ours	code	-	StubFor(had, c.name)	Key	const std::uint32_t to = Key(StubFor(had, c.name));
+site	src/game/magic_harness.cpp	493	narrow_call	image_local	image	-	p	Key	void SetPointer(std::uint32_t cell, const void* p) { move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(p))); }
+site	src/game/magic_harness.cpp	495	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(unsigned char*, static_cast<std::uint32_t>(move_script::Long(Mem(cell))));
+site	src/game/magic_harness.cpp	540	widen_use	Wide	word	-	src/common/image_base.h	-	return g_slots[i].answer == Answer::kThrough ? Wide(const void*, key) : StubOf(i);
+site	src/game/magic_harness.cpp	585	narrow_call	object_ours	room	never	g_records	Key	{Key(g_records), sizeof g_records},
+site	src/game/magic_harness.cpp	633	narrow_call	func_ours	code	-	StubFor(kept[t][i], group.shadow)	Key	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
 site	src/game/magic_harness.h	82	low32	func_ours	code	-	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
 site	src/game/map_field_objects_callees.h	87	narrow_call	image	image	-	MapCell_UprightCounts	Of	inline U UprightCountsAt() { return Of(MapCell_UprightCounts); }
 site	src/game/map_field_objects_callees.h	88	narrow_call	image	image	-	MapCell_UprightOffsetsX	Of	inline U UprightOffsetsXAt() { return Of(MapCell_UprightOffsetsX); }
@@ -3194,7 +3197,8 @@ site	src/game/platform/psx_gte_transform.cpp	147	widen	cast_uptr	value_in_pointe
 site	src/game/platform/psx_gte_transform.cpp	148	uintptr	uintptr	word	-	std::uintptr_t	-	a[2] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value3))));
 site	src/game/platform/psx_gte_transform.cpp	148	widen	cast_uptr	value_in_pointer	-	static_cast<std::uint32_t>(value3)	void*	a[2] = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value3))));
 site	src/game/platform/rdata_consts.cpp	42	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* At(std::uint32_t va) { return Wide(unsigned char*, va); }
-site	src/game/platform/rdata_consts.cpp	76	low32	windows	system	never	ours.rgodf	Low32	ours.dwNumObjs, Low32(ours.rgodf)};
+site	src/game/platform/rdata_consts.cpp	87	low32	object_ours	room	-	&g_keyboard_objects[0]	Low32	return Low32(&g_keyboard_objects[0]);
+site	src/game/platform/rdata_consts.cpp	98	low32	windows	system	never	ours.rgodf	Low32	ours.dwNumObjs, Low32(ours.rgodf)};
 site	src/game/platform/shell.cpp	45	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* At(U address) { return Wide(unsigned char*, address); }
 site	src/game/platform/shell.cpp	46	widen_use	Wide	word	-	src/common/image_base.h	-	const char* Str(U address) { return Wide(const char*, address); }
 site	src/game/platform/shell.cpp	146	widen_use	Value	value_in_pointer	-	src/common/slot32.h	Value	g.dinput_init(::bof3::ExeHost_ProgramModule(), Game_Hwnd.Value());
@@ -3453,62 +3457,62 @@ site	src/game/scenario/scena_sc9a.cpp	41	widen_use	Wide	word	-	src/common/image_
 site	src/game/scenario/scena_sc9a.cpp	42	widen_use	Wide	word	-	src/common/image_base.h	-	std::uint16_t& W(std::uint32_t a) { return *Wide(std::uint16_t*, a); }
 site	src/game/scenario/scena_sc9b.cpp	49	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char& B(std::uint32_t a) { return *Wide(unsigned char*, a); }
 site	src/game/scenario/scena_sc9b.cpp	50	widen_use	Wide	word	-	src/common/image_base.h	-	std::uint32_t& D(std::uint32_t a) { return *Wide(std::uint32_t*, a); }
-site	src/game/scenario_harness.cpp	60	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(f)	Key	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
-site	src/game/scenario_harness.cpp	145	low32	unread	unread	never	bof3::os::CurrentStack().base	Low32	const auto base = Low32(bof3::os::CurrentStack().base);
-site	src/game/scenario_harness.cpp	146	low32	func_ours	code	-	&base	Low32	const auto here = Low32(&base);
-site	src/game/scenario_harness.cpp	147	low32	image_local	image	-	p	Low32	const auto at = Low32(p);
-site	src/game/scenario_harness.cpp	153	low32	image_local	image	-	p	Low32	const auto at = Low32(p);
-site	src/game/scenario_harness.cpp	191	slot_store	image	image	-	Sprite_Current = g_effect ? EffectRecord(v) : SpriteRecord(v)	-	case 4: Sprite_Current = g_effect ? EffectRecord(v) : SpriteRecord(v); break;
-site	src/game/scenario_harness.cpp	302	narrow_call	image	image	-	Sprite_Current	Key	Log5(kPhaseTag + I, Chapter(), Word(MoveScript_PartyRecords_addr + 0x66), Key(Sprite_Current), g_field ? FieldPhase() : 0);
-site	src/game/scenario_harness.cpp	307	narrow_call	image	image	-	Sprite_Current	Key	Log5(I, Chapter(), Word(MoveScript_PartyRecords_addr + 0x66), Key(Sprite_Current),
-site	src/game/scenario_harness.cpp	315	widen_use	Wide	word	-	src/common/image_base.h	-	const void* const p = Wide(const void*, a[i]);
-site	src/game/scenario_harness.cpp	467	widen_use	Wide	word	-	src/common/image_base.h	-	void* const p = Wide(void*, at);
-site	src/game/scenario_harness.cpp	472	widen_use	Wide	word	-	src/common/image_base.h	-	void* const p = Wide(void*, at);
-site	src/game/scenario_harness.cpp	479	narrow_call	object_ours	room	never	g_text + (answer & 0xF0)	Key	std::uint32_t FxText(const std::uint32_t*, std::uint32_t answer) { return Key(g_text + (answer & 0xF0)); }
-site	src/game/scenario_harness.cpp	482	narrow_call	pool	image	-	Pointer(Gfx_PacketNext_addr)	Key	std::uint32_t FxPacket(const std::uint32_t*, std::uint32_t) { return Key(Pointer(Gfx_PacketNext_addr)); }
-site	src/game/scenario_harness.cpp	509	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const dst = Wide(unsigned char*, a[0]);
-site	src/game/scenario_harness.cpp	538	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const x = Wide(unsigned char*, a[0]);
-site	src/game/scenario_harness.cpp	539	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const y = Wide(unsigned char*, a[1]);
-site	src/game/scenario_harness.cpp	548	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* const t = Wide(const unsigned char*, a[0] + 0x14);
-site	src/game/scenario_harness.cpp	564	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const p = Wide(unsigned char*, a[0]);
-site	src/game/scenario_harness.cpp	572	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const top = Wide(unsigned char*, a[0]);
-site	src/game/scenario_harness.cpp	573	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const offset = Wide(unsigned char*, a[1]);
-site	src/game/scenario_harness.cpp	574	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const moving = Wide(unsigned char*, a[2]);
-site	src/game/scenario_harness.cpp	575	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const state = Wide(unsigned char*, a[3]);
-site	src/game/scenario_harness.cpp	588	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const marks = Wide(unsigned char*, a[2]);
-site	src/game/scenario_harness.cpp	589	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const values = Wide(unsigned char*, a[3]);
-site	src/game/scenario_harness.cpp	609	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* const dst = Wide(unsigned char*, a[0]);
-site	src/game/scenario_harness.cpp	846	narrow_call	image_local	image	-	next	Key	return Key(next);
-site	src/game/scenario_harness.cpp	907	narrow_call	object_ours	ours	never	g_own + (answer & 0x70)	Key	return answer % 3 == 0 ? 0u : Key(g_own + (answer & 0x70));
-site	src/game/scenario_harness.cpp	924	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const p = Wide(unsigned char*, a[0]) + ((a[1] & 0xFF) >> 3);
-site	src/game/scenario_harness.cpp	930	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const p = Wide(unsigned char*, a[0]);
-site	src/game/scenario_harness.cpp	978	widen_use	Wide	word	-	src/common/image_base.h	-	void* const p = Wide(void*, at);
-site	src/game/scenario_harness.cpp	993	widen_use	Wide	word	-	src/common/image_base.h	-	void* const p = Wide(void*, a[2]);
-site	src/game/scenario_harness.cpp	1009	narrow_call	image_local	image	-	s	Key	Note(Key(s));
-site	src/game/scenario_harness.cpp	1026	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const p = Wide(unsigned char*, base);
-site	src/game/scenario_harness.cpp	1228	widen_use	Wide	word	-	src/common/image_base.h	-	if (s.answer == Answer::kThrough) return Wide(const void*, s.address);
-site	src/game/scenario_harness.cpp	1307	slot_store	image	image	-	Sprite_Current = SpriteRecord(Next())	-	Sprite_Current = SpriteRecord(Next());
-site	src/game/scenario_harness.cpp	1309	slot_store	image	ours	never	MapView_CornerPtr = g_own + (Next() & 0x7E)	value:name	MapView_CornerPtr = g_own + (Next() & 0x7E);
-site	src/game/scenario_harness.cpp	1379	slot_store	image	image	-	Sprite_Current = s	-	Sprite_Current = s;
-site	src/game/scenario_harness.cpp	1390	narrow_call	func_ours	code	-	StubFor(had, c.name)	Key	const std::uint32_t to = Key(StubFor(had, c.name));
-site	src/game/scenario_harness.cpp	1425	low32	image_local	image	-	p	Low32	const auto at = Low32(p);
-site	src/game/scenario_harness.cpp	1442	narrow_call	image_local	image	-	p	Key	void SetPointer(std::uint32_t cell, const void* p) { move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(p))); }
-site	src/game/scenario_harness.cpp	1444	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(unsigned char*, static_cast<std::uint32_t>(move_script::Long(Mem(cell))));
-site	src/game/scenario_harness.cpp	1486	widen_use	Wide	word	-	src/common/image_base.h	-	return g_slots[i].answer == Answer::kThrough ? Wide(const void*, key) : StubOf(i);
-site	src/game/scenario_harness.cpp	1558	narrow_call	object_ours	ours	never	g_own	Key	{Key(g_own), sizeof g_own},
-site	src/game/scenario_harness.cpp	1573	narrow_call	object_ours	ours	never	g_packets	Key	{Key(g_packets), sizeof g_packets},
-site	src/game/scenario_harness.cpp	1574	narrow_call	object_ours	room	never	g_text	Key	{Key(g_text), sizeof g_text},
-site	src/game/scenario_harness.cpp	1575	narrow_call	object_ours	ours	never	g_script	Key	{Key(g_script), sizeof g_script},
-site	src/game/scenario_harness.cpp	1576	narrow_call	object_ours	ours	never	g_cursor	Key	{Key(g_cursor), sizeof g_cursor},
-site	src/game/scenario_harness.cpp	1577	narrow_call	object_ours	ours	never	g_scratch	Key	{Key(g_scratch), sizeof g_scratch},
-site	src/game/scenario_harness.cpp	1640	narrow_call	func_ours	code	-	StubFor(kept[t][i], group.shadow)	Key	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
-site	src/game/scenario_harness.cpp	1683	narrow_call	image_local	image	-	SpriteRecord(Next())	Key	a[0] = Key(SpriteRecord(Next()));
-site	src/game/scenario_harness.cpp	1685	narrow_call	object_ours	ours	never	g_cursor[0]	Key	a[0] = Key(g_cursor[0]);
-site	src/game/scenario_harness.cpp	1687	narrow_call	object_ours	ours	never	&g_cursor[0]	Key	a[0] = Key(&g_cursor[0]);
-site	src/game/scenario_harness.cpp	1691	narrow_call	image_local	image	-	SpriteRecord(Next())	Key	case Arg::kSprite: a[i] = Key(SpriteRecord(Next())); break;
-site	src/game/scenario_harness.cpp	1692	narrow_call	image_local	image	-	Scratch(i)	Key	case Arg::kScratch: a[i] = Key(Scratch(i)); break;
-site	src/game/scenario_harness.cpp	1693	narrow_call	object_ours	ours	never	g_cursor[0]	Key	case Arg::kScript: a[i] = Key(g_cursor[0]); break;
-site	src/game/scenario_harness.cpp	1694	narrow_call	image_local	image	-	EffectRecord(Next())	Key	case Arg::kEffect: a[i] = Key(EffectRecord(Next())); break;
+site	src/game/scenario_harness.cpp	66	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(f)	Key	template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
+site	src/game/scenario_harness.cpp	152	low32	unread	unread	never	bof3::os::CurrentStack().base	Low32	const auto base = Low32(bof3::os::CurrentStack().base);
+site	src/game/scenario_harness.cpp	153	low32	func_ours	code	-	&base	Low32	const auto here = Low32(&base);
+site	src/game/scenario_harness.cpp	154	low32	image_local	image	-	p	Low32	const auto at = Low32(p);
+site	src/game/scenario_harness.cpp	160	low32	image_local	image	-	p	Low32	const auto at = Low32(p);
+site	src/game/scenario_harness.cpp	198	slot_store	image	image	-	Sprite_Current = g_effect ? EffectRecord(v) : SpriteRecord(v)	-	case 4: Sprite_Current = g_effect ? EffectRecord(v) : SpriteRecord(v); break;
+site	src/game/scenario_harness.cpp	309	narrow_call	image	image	-	Sprite_Current	Key	Log5(kPhaseTag + I, Chapter(), Word(MoveScript_PartyRecords_addr + 0x66), Key(Sprite_Current), g_field ? FieldPhase() : 0);
+site	src/game/scenario_harness.cpp	314	narrow_call	image	image	-	Sprite_Current	Key	Log5(I, Chapter(), Word(MoveScript_PartyRecords_addr + 0x66), Key(Sprite_Current),
+site	src/game/scenario_harness.cpp	322	widen_use	Wide	word	-	src/common/image_base.h	-	const void* const p = Wide(const void*, a[i]);
+site	src/game/scenario_harness.cpp	474	widen_use	Wide	word	-	src/common/image_base.h	-	void* const p = Wide(void*, at);
+site	src/game/scenario_harness.cpp	479	widen_use	Wide	word	-	src/common/image_base.h	-	void* const p = Wide(void*, at);
+site	src/game/scenario_harness.cpp	486	narrow_call	object_ours	room	never	g_text + (answer & 0xF0)	Key	std::uint32_t FxText(const std::uint32_t*, std::uint32_t answer) { return Key(g_text + (answer & 0xF0)); }
+site	src/game/scenario_harness.cpp	489	narrow_call	pool	image	-	Pointer(Gfx_PacketNext_addr)	Key	std::uint32_t FxPacket(const std::uint32_t*, std::uint32_t) { return Key(Pointer(Gfx_PacketNext_addr)); }
+site	src/game/scenario_harness.cpp	516	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const dst = Wide(unsigned char*, a[0]);
+site	src/game/scenario_harness.cpp	545	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const x = Wide(unsigned char*, a[0]);
+site	src/game/scenario_harness.cpp	546	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const y = Wide(unsigned char*, a[1]);
+site	src/game/scenario_harness.cpp	555	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* const t = Wide(const unsigned char*, a[0] + 0x14);
+site	src/game/scenario_harness.cpp	571	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const p = Wide(unsigned char*, a[0]);
+site	src/game/scenario_harness.cpp	579	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const top = Wide(unsigned char*, a[0]);
+site	src/game/scenario_harness.cpp	580	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const offset = Wide(unsigned char*, a[1]);
+site	src/game/scenario_harness.cpp	581	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const moving = Wide(unsigned char*, a[2]);
+site	src/game/scenario_harness.cpp	582	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const state = Wide(unsigned char*, a[3]);
+site	src/game/scenario_harness.cpp	595	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const marks = Wide(unsigned char*, a[2]);
+site	src/game/scenario_harness.cpp	596	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const values = Wide(unsigned char*, a[3]);
+site	src/game/scenario_harness.cpp	616	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* const dst = Wide(unsigned char*, a[0]);
+site	src/game/scenario_harness.cpp	853	narrow_call	image_local	image	-	next	Key	return Key(next);
+site	src/game/scenario_harness.cpp	914	narrow_call	object_ours	ours	never	g_own + (answer & 0x70)	Key	return answer % 3 == 0 ? 0u : Key(g_own + (answer & 0x70));
+site	src/game/scenario_harness.cpp	931	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const p = Wide(unsigned char*, a[0]) + ((a[1] & 0xFF) >> 3);
+site	src/game/scenario_harness.cpp	937	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const p = Wide(unsigned char*, a[0]);
+site	src/game/scenario_harness.cpp	985	widen_use	Wide	word	-	src/common/image_base.h	-	void* const p = Wide(void*, at);
+site	src/game/scenario_harness.cpp	1000	widen_use	Wide	word	-	src/common/image_base.h	-	void* const p = Wide(void*, a[2]);
+site	src/game/scenario_harness.cpp	1016	narrow_call	image_local	image	-	s	Key	Note(Key(s));
+site	src/game/scenario_harness.cpp	1033	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const p = Wide(unsigned char*, base);
+site	src/game/scenario_harness.cpp	1235	widen_use	Wide	word	-	src/common/image_base.h	-	if (s.answer == Answer::kThrough) return Wide(const void*, s.address);
+site	src/game/scenario_harness.cpp	1314	slot_store	image	image	-	Sprite_Current = SpriteRecord(Next())	-	Sprite_Current = SpriteRecord(Next());
+site	src/game/scenario_harness.cpp	1316	slot_store	image	ours	never	MapView_CornerPtr = g_own + (Next() & 0x7E)	value:name	MapView_CornerPtr = g_own + (Next() & 0x7E);
+site	src/game/scenario_harness.cpp	1386	slot_store	image	image	-	Sprite_Current = s	-	Sprite_Current = s;
+site	src/game/scenario_harness.cpp	1397	narrow_call	func_ours	code	-	StubFor(had, c.name)	Key	const std::uint32_t to = Key(StubFor(had, c.name));
+site	src/game/scenario_harness.cpp	1432	low32	image_local	image	-	p	Low32	const auto at = Low32(p);
+site	src/game/scenario_harness.cpp	1449	narrow_call	image_local	image	-	p	Key	void SetPointer(std::uint32_t cell, const void* p) { move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(p))); }
+site	src/game/scenario_harness.cpp	1451	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(unsigned char*, static_cast<std::uint32_t>(move_script::Long(Mem(cell))));
+site	src/game/scenario_harness.cpp	1493	widen_use	Wide	word	-	src/common/image_base.h	-	return g_slots[i].answer == Answer::kThrough ? Wide(const void*, key) : StubOf(i);
+site	src/game/scenario_harness.cpp	1565	narrow_call	object_ours	ours	never	g_own	Key	{Key(g_own), sizeof g_own},
+site	src/game/scenario_harness.cpp	1580	narrow_call	object_ours	ours	never	g_packets	Key	{Key(g_packets), sizeof g_packets},
+site	src/game/scenario_harness.cpp	1581	narrow_call	object_ours	room	never	g_text	Key	{Key(g_text), sizeof g_text},
+site	src/game/scenario_harness.cpp	1582	narrow_call	object_ours	ours	never	g_script	Key	{Key(g_script), sizeof g_script},
+site	src/game/scenario_harness.cpp	1583	narrow_call	object_ours	ours	never	g_cursor	Key	{Key(g_cursor), sizeof g_cursor},
+site	src/game/scenario_harness.cpp	1584	narrow_call	object_ours	ours	never	g_scratch	Key	{Key(g_scratch), sizeof g_scratch},
+site	src/game/scenario_harness.cpp	1647	narrow_call	func_ours	code	-	StubFor(kept[t][i], group.shadow)	Key	move_script::SetLong(Mem(cell), static_cast<std::int32_t>(Key(StubFor(kept[t][i], group.shadow))));
+site	src/game/scenario_harness.cpp	1690	narrow_call	image_local	image	-	SpriteRecord(Next())	Key	a[0] = Key(SpriteRecord(Next()));
+site	src/game/scenario_harness.cpp	1692	narrow_call	object_ours	ours	never	g_cursor[0]	Key	a[0] = Key(g_cursor[0]);
+site	src/game/scenario_harness.cpp	1694	narrow_call	object_ours	ours	never	&g_cursor[0]	Key	a[0] = Key(&g_cursor[0]);
+site	src/game/scenario_harness.cpp	1698	narrow_call	image_local	image	-	SpriteRecord(Next())	Key	case Arg::kSprite: a[i] = Key(SpriteRecord(Next())); break;
+site	src/game/scenario_harness.cpp	1699	narrow_call	image_local	image	-	Scratch(i)	Key	case Arg::kScratch: a[i] = Key(Scratch(i)); break;
+site	src/game/scenario_harness.cpp	1700	narrow_call	object_ours	ours	never	g_cursor[0]	Key	case Arg::kScript: a[i] = Key(g_cursor[0]); break;
+site	src/game/scenario_harness.cpp	1701	narrow_call	image_local	image	-	EffectRecord(Next())	Key	case Arg::kEffect: a[i] = Key(EffectRecord(Next())); break;
 site	src/game/scenario_harness.h	178	low32	func_ours	code	-	callee	Low32	return reinterpret_cast<F>(const_cast<void*>(StandIn(Low32(callee))));
 site	src/game/scenario_harness_ekh.cpp	51	widen_use	Wide	word	-	src/common/image_base.h	-	const void* InPlace(std::uint32_t address) { return Wide(const void*, address); }
 site	src/game/scenario_harness_ekh.cpp	56	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(&::Effect_FindFree)	Key	return reinterpret_cast<std::uint32_t (__cdecl*)()>(const_cast<void*>(sh::StandIn(Key(reinterpret_cast<const void*>(&::Effect_FindFree)))))();
@@ -3761,18 +3765,20 @@ site	src/hook/exe_host.cpp	82	widen_use	Wide	word	-	src/common/image_base.h	-	vo
 site	src/hook/exe_host.cpp	125	uintptr	uintptr	param	-	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, std::uint32_t error) {
 site	src/hook/exe_host.cpp	125	uintptr	uintptr	param	-	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, std::uint32_t error) {
 site	src/hook/exe_host.cpp	148	uintptr	uintptr	address	-	std::uintptr_t	-	a = reinterpret_cast<std::uintptr_t>(m.BaseAddress) + m.RegionSize - image::g_window;
-site	src/hook/exe_host.cpp	209	narrow_call	windows	system	never	m.BaseAddress	AsU32	a = AsU32(m.BaseAddress) + static_cast<std::uint32_t>(m.RegionSize);
-site	src/hook/exe_host.cpp	256	narrow_call	windows	system	never	m.BaseAddress	AsU32	const std::uint32_t r_lo = AsU32(m.BaseAddress);
-site	src/hook/exe_host.cpp	277	narrow_call	windows	system	never	m.BaseAddress	AsU32	const std::uint32_t r_lo = AsU32(m.BaseAddress);
-site	src/hook/exe_host.cpp	506	uintptr	uintptr	word	-	std::uintptr_t	-	: GetProcAddress(dll, BOF3_VALUE_IN_POINTER(reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal))));
-site	src/hook/exe_host.cpp	506	widen	cast_uptr	value_in_pointer	-	s.ordinal	LPCSTR	: GetProcAddress(dll, BOF3_VALUE_IN_POINTER(reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal))));
-site	src/hook/exe_host.cpp	543	widen_use	CodeFn	code	-	src/common/code_word.h	-	const DWORD through = CodeFn(DWORD(WINAPI*)(), tick_word)();
-site	src/hook/exe_host.cpp	573	uintptr	uintptr	address	-	std::uintptr_t	-	if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(Resolve(s)))
-site	src/hook/exe_host.cpp	580	widen_use	CodeFn	code	-	src/common/code_word.h	-	const DWORD through = CodeFn(DWORD(WINAPI*)(), tick_word)();
-site	src/hook/exe_host.cpp	653	narrow_call	windows	system	never	m.BaseAddress	AsU32	a = AsU32(m.BaseAddress) + static_cast<std::uint32_t>(m.RegionSize);
-site	src/hook/exe_host.cpp	671	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
-site	src/hook/exe_host.cpp	675	narrow	windows	system	never	info->ExceptionRecord->ExceptionAddress	-	static_cast<unsigned long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
-site	src/hook/exe_host.cpp	675	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
+site	src/hook/exe_host.cpp	161	uintptr	uintptr	address	-	std::uintptr_t	-	const auto limit_at = reinterpret_cast<std::uintptr_t>(reinterpret_cast<const NT_TIB*>(NtCurrentTeb())->StackLimit);
+site	src/hook/exe_host.cpp	167	two_step	two_step	unread	never	static_cast<std::uint32_t>(limit_at - image::g_window)	-	const auto limit = static_cast<std::uint32_t>(limit_at - image::g_window);
+site	src/hook/exe_host.cpp	221	narrow_call	windows	system	never	m.BaseAddress	AsU32	a = AsU32(m.BaseAddress) + static_cast<std::uint32_t>(m.RegionSize);
+site	src/hook/exe_host.cpp	268	narrow_call	windows	system	never	m.BaseAddress	AsU32	const std::uint32_t r_lo = AsU32(m.BaseAddress);
+site	src/hook/exe_host.cpp	289	narrow_call	windows	system	never	m.BaseAddress	AsU32	const std::uint32_t r_lo = AsU32(m.BaseAddress);
+site	src/hook/exe_host.cpp	518	uintptr	uintptr	word	-	std::uintptr_t	-	: GetProcAddress(dll, BOF3_VALUE_IN_POINTER(reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal))));
+site	src/hook/exe_host.cpp	518	widen	cast_uptr	value_in_pointer	-	s.ordinal	LPCSTR	: GetProcAddress(dll, BOF3_VALUE_IN_POINTER(reinterpret_cast<LPCSTR>(static_cast<std::uintptr_t>(s.ordinal))));
+site	src/hook/exe_host.cpp	555	widen_use	CodeFn	code	-	src/common/code_word.h	-	const DWORD through = CodeFn(DWORD(WINAPI*)(), tick_word)();
+site	src/hook/exe_host.cpp	585	uintptr	uintptr	address	-	std::uintptr_t	-	if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(Resolve(s)))
+site	src/hook/exe_host.cpp	592	widen_use	CodeFn	code	-	src/common/code_word.h	-	const DWORD through = CodeFn(DWORD(WINAPI*)(), tick_word)();
+site	src/hook/exe_host.cpp	665	narrow_call	windows	system	never	m.BaseAddress	AsU32	a = AsU32(m.BaseAddress) + static_cast<std::uint32_t>(m.RegionSize);
+site	src/hook/exe_host.cpp	683	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
+site	src/hook/exe_host.cpp	687	narrow	windows	system	never	info->ExceptionRecord->ExceptionAddress	-	static_cast<unsigned long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
+site	src/hook/exe_host.cpp	687	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long>(reinterpret_cast<std::uintptr_t>(info->ExceptionRecord->ExceptionAddress)));
 site	src/hook/exe_host_posix.cpp	87	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_ownBase = 0;
 site	src/hook/exe_host_posix.cpp	89	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_window = 0;
 site	src/hook/exe_host_posix.cpp	90	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t g_imageAt = 0;
@@ -4071,8 +4077,8 @@ site	src/os/memory.h	58	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_
 site	src/os/memory.h	59	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t alloc_base = 0;
 site	src/os/module.h	28	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t lo = 0, hi = 0;
 site	src/os/module.h	34	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t base = 0;
-site	src/os/placed.h	56	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
-site	src/os/placed.h	56	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
+site	src/os/placed.h	64	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
+site	src/os/placed.h	64	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
 site	src/os/posix/addr_window.cpp	69	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uint64_t lo = reinterpret_cast<std::uintptr_t>(p);
 site	src/os/posix/addr_window.cpp	74	uintptr	uintptr	address	-	std::uintptr_t	-	w.base = reinterpret_cast<std::uintptr_t>(base);
 site	src/os/posix/env.cpp	44	uintptr	uintptr	address	-	std::uintptr_t	-	bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
@@ -4115,14 +4121,14 @@ site	src/os/win32/module.cpp	36	uintptr	uintptr	integer	-	std::uintptr_t	-	std::
 site	src/os/win32/module.cpp	70	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t base = 0;
 site	src/os/win32/module.cpp	80	widen_alt	uptr_var	native	-	base + dir.VirtualAddress	const IMAGE_DEBUG_DIRECTORY*	const auto* e = reinterpret_cast<const IMAGE_DEBUG_DIRECTORY*>(base + dir.VirtualAddress);
 site	src/os/win32/module.cpp	86	widen_alt	uptr_var	native	-	base + e->AddressOfRawData	const unsigned char*	const auto* d = reinterpret_cast<const unsigned char*>(base + e->AddressOfRawData);
-site	src/os/win32/placed.cpp	120	uintptr	uintptr	address	-	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(limit), hi = reinterpret_cast<std::uintptr_t>(base);
-site	src/os/win32/placed.cpp	120	uintptr	uintptr	address	-	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(limit), hi = reinterpret_cast<std::uintptr_t>(base);
-site	src/os/win32/placed.cpp	147	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
-site	src/os/win32/placed.cpp	147	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
-site	src/os/win32/placed.cpp	149	uintptr	uintptr	address	-	std::uintptr_t	-	for (std::uintptr_t a = lo; a < hi;) {
-site	src/os/win32/placed.cpp	151	widen_alt	uptr_var	native	-	a	const void*	if (!VirtualQuery(reinterpret_cast<const void*>(a), &m, sizeof m)) break;
-site	src/os/win32/placed.cpp	152	uintptr	uintptr	address	-	std::uintptr_t	-	const auto r_lo = reinterpret_cast<std::uintptr_t>(m.BaseAddress);
-site	src/os/win32/placed.cpp	153	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t r_hi = r_lo + m.RegionSize;
+site	src/os/win32/placed.cpp	159	uintptr	uintptr	address	-	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(limit), hi = reinterpret_cast<std::uintptr_t>(base);
+site	src/os/win32/placed.cpp	159	uintptr	uintptr	address	-	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(limit), hi = reinterpret_cast<std::uintptr_t>(base);
+site	src/os/win32/placed.cpp	191	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
+site	src/os/win32/placed.cpp	191	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
+site	src/os/win32/placed.cpp	193	uintptr	uintptr	address	-	std::uintptr_t	-	for (std::uintptr_t a = lo; a < hi;) {
+site	src/os/win32/placed.cpp	195	widen_alt	uptr_var	native	-	a	const void*	if (!VirtualQuery(reinterpret_cast<const void*>(a), &m, sizeof m)) break;
+site	src/os/win32/placed.cpp	196	uintptr	uintptr	address	-	std::uintptr_t	-	const auto r_lo = reinterpret_cast<std::uintptr_t>(m.BaseAddress);
+site	src/os/win32/placed.cpp	197	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t r_hi = r_lo + m.RegionSize;
 site	src/os/win32/thread.cpp	41	uintptr	uintptr	param	-	std::uintptr_t	-	bool SampleThread(SampledThread* t, void (*read)(void* ctx, std::uintptr_t ip, std::uintptr_t sp), void* ctx) noexcept {
 site	src/os/win32/thread.cpp	41	uintptr	uintptr	param	-	std::uintptr_t	-	bool SampleThread(SampledThread* t, void (*read)(void* ctx, std::uintptr_t ip, std::uintptr_t sp), void* ctx) noexcept {
 site	src/render/gfx_snapshot.cpp	32	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* At(U address) { return Wide(unsigned char*, address); }
@@ -4190,21 +4196,21 @@ site	src/render/render_shim.cpp	1010	low32	unread	unread	never	texture	Low32	if 
 #count narrow_call_side_code	33
 #count narrow_call_side_heap	9
 #count narrow_call_side_image	1411
-#count narrow_call_side_ours	51
-#count narrow_call_side_room	9
+#count narrow_call_side_ours	42
+#count narrow_call_side_room	18
 #count narrow_call_side_system	5
 #count narrow_call_side_unread	33
 #count narrow_call_verdict_heap	31
 #count narrow_call_verdict_image	18
 #count narrow_call_verdict_move	53
 #count narrow_call_verdict_never	55
-#count low32	281
+#count low32	282
 #count low32_files	154
 #count low32_side_code	43
 #count low32_side_heap	6
 #count low32_side_image	192
 #count low32_side_ours	7
-#count low32_side_room	6
+#count low32_side_room	7
 #count low32_side_system	6
 #count low32_side_unread	21
 #count low32_verdict_door	1
@@ -4226,8 +4232,8 @@ site	src/render/render_shim.cpp	1010	low32	unread	unread	never	texture	Low32	if 
 #count slot_store_side_heap	13
 #count slot_store_side_image	635
 #count slot_store_side_null	40
-#count slot_store_side_ours	59
-#count slot_store_side_room	5
+#count slot_store_side_ours	58
+#count slot_store_side_room	6
 #count slot_store_side_system	3
 #count slot_store_side_value_in_pointer	5
 #count slot_store_side_word	2
@@ -4235,25 +4241,25 @@ site	src/render/render_shim.cpp	1010	low32	unread	unread	never	texture	Low32	if 
 #count slot_store_verdict_heap	13
 #count slot_store_verdict_move	25
 #count slot_store_verdict_never	37
-#count two_step	33
-#count two_step_files	18
-#count two_step_spelling_two_step	33
+#count two_step	35
+#count two_step_files	19
+#count two_step_spelling_two_step	35
 #count two_step_side_heap	2
 #count two_step_side_image	1
-#count two_step_side_unread	30
+#count two_step_side_unread	32
 #count two_step_verdict_door	2
 #count two_step_verdict_handle	1
 #count two_step_verdict_heap	2
 #count two_step_verdict_image	1
-#count two_step_verdict_never	26
+#count two_step_verdict_never	28
 #count two_step_verdict_open	1
-#count uintptr	377
+#count uintptr	380
 #count uintptr_files	77
-#count uintptr_side_address	200
+#count uintptr_side_address	203
 #count uintptr_side_integer	67
 #count uintptr_side_param	78
 #count uintptr_side_unread	1
 #count uintptr_side_word	31
 #count widen_use_helpers	8
-#count needs_verdict	254
+#count needs_verdict	246
 #count needs_verdict_unread	0
