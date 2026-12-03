@@ -389,7 +389,22 @@ ARM) and Proton are not on either machine (section 8).
   4 GB, "the louder failure", more so where CI checks for it.
 - 2026-12-02: `BOF3_VALUE_IN_POINTER`, the marker's name (design 9.3).
 
-**Open (recommendation first):**
+**Answered 2026-12-03 (the owner, at the launch of wave C0):**
+
+- **Call 1: neither as proposed.** The Linux work goes to the laptop and the
+  Windows work stays on the desktop, the two in parallel, through one draft
+  pull request on `wide-image/stage-c`. So WC4 no longer waits for WC2: the
+  Windows based run may come before the Linux one, without the fence's
+  help. Section 10 has the split.
+- **Call 2: identical but for listed pairs** (the recommendation).
+- **Call 3: no**, WC3-q first (the recommendation).
+- **Call 4: not answered**; the owner asked what a high DLL does to a
+  quicksave between starts. Section 13.8 of
+  [`based-image-design.md`](based-image-design.md) (WC0-d2) holds both
+  answers side by side; WC1-e's DLL link line waits for it.
+- **Call 5: not asked yet.**
+
+**As staged (recommendation first):**
 
 1. **Linux, then Windows; or both together?** The round doc orders the runs
    (stage C steps 1 to 4 on Linux, step 5 "the same on Windows"), so the
