@@ -3789,21 +3789,22 @@ site	src/hook/exe_host_posix.cpp	165	uintptr	uintptr	param	-	std::uintptr_t	-	st
 site	src/hook/exe_host_posix.cpp	167	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t d = native - image::g_window;
 site	src/hook/exe_host_posix.cpp	169	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t d = native;
 site	src/hook/exe_host_posix.cpp	171	two_step	two_step	image	image	static_cast<std::uint32_t>(d)	-	return d > 0xFFFFFFFFu ? 0xFFFFFFFFu : static_cast<std::uint32_t>(d);
-site	src/hook/exe_host_posix.cpp	283	uintptr	uintptr	param	-	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, int error) {
-site	src/hook/exe_host_posix.cpp	283	uintptr	uintptr	param	-	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, int error) {
-site	src/hook/exe_host_posix.cpp	598	uintptr	uintptr	integer	-	std::uintptr_t	-	const std::uintptr_t kCurrentProcess = ~static_cast<std::uintptr_t>(0);
-site	src/hook/exe_host_posix.cpp	598	uintptr	uintptr	integer	-	std::uintptr_t	-	const std::uintptr_t kCurrentProcess = ~static_cast<std::uintptr_t>(0);
-site	src/hook/exe_host_posix.cpp	694	uintptr	uintptr	address	-	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(process) != kCurrentProcess)
-site	src/hook/exe_host_posix.cpp	728	uintptr	uintptr	address	-	std::uintptr_t	-	SDL_Window* parent = hwnd ? SDL_GetWindowFromID(static_cast<SDL_WindowID>(reinterpret_cast<std::uintptr_t>(hwnd))) : nullptr;
-site	src/hook/exe_host_posix.cpp	779	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
-site	src/hook/exe_host_posix.cpp	779	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
-site	src/hook/exe_host_posix.cpp	779	widen_use	CodeTarget	code	-	src/common/code_word.h	-	const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
-site	src/hook/exe_host_posix.cpp	784	uintptr	uintptr	address	-	std::uintptr_t	-	if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(s.ours))
-site	src/hook/exe_host_posix.cpp	791	widen_use	CodeFn	code	-	src/common/code_word.h	-	const std::uint32_t through = CodeFn(std::uint32_t(*)(), tick_word)();
-site	src/hook/exe_host_posix.cpp	900	uintptr	uintptr	word	-	std::uintptr_t	-	void* const hinstance = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(ImageBase())));
-site	src/hook/exe_host_posix.cpp	900	widen	cast_uptr	value_in_pointer	-	ImageBase()	void*	void* const hinstance = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(ImageBase())));
-site	src/hook/exe_host_posix.cpp	908	uintptr	uintptr	address	-	std::uintptr_t	-	show, os::ThreadId(), static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.limit)),
-site	src/hook/exe_host_posix.cpp	909	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.base)));
+site	src/hook/exe_host_posix.cpp	217	uintptr	uintptr	address	-	std::uintptr_t	-	image::g_ownBase = reinterpret_cast<std::uintptr_t>(__ehdr_start);
+site	src/hook/exe_host_posix.cpp	294	uintptr	uintptr	param	-	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, int error) {
+site	src/hook/exe_host_posix.cpp	294	uintptr	uintptr	param	-	std::uintptr_t	-	[[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, int error) {
+site	src/hook/exe_host_posix.cpp	609	uintptr	uintptr	integer	-	std::uintptr_t	-	const std::uintptr_t kCurrentProcess = ~static_cast<std::uintptr_t>(0);
+site	src/hook/exe_host_posix.cpp	609	uintptr	uintptr	integer	-	std::uintptr_t	-	const std::uintptr_t kCurrentProcess = ~static_cast<std::uintptr_t>(0);
+site	src/hook/exe_host_posix.cpp	705	uintptr	uintptr	address	-	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(process) != kCurrentProcess)
+site	src/hook/exe_host_posix.cpp	739	uintptr	uintptr	address	-	std::uintptr_t	-	SDL_Window* parent = hwnd ? SDL_GetWindowFromID(static_cast<SDL_WindowID>(reinterpret_cast<std::uintptr_t>(hwnd))) : nullptr;
+site	src/hook/exe_host_posix.cpp	790	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
+site	src/hook/exe_host_posix.cpp	790	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
+site	src/hook/exe_host_posix.cpp	790	widen_use	CodeTarget	code	-	src/common/code_word.h	-	const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
+site	src/hook/exe_host_posix.cpp	795	uintptr	uintptr	address	-	std::uintptr_t	-	if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(s.ours))
+site	src/hook/exe_host_posix.cpp	802	widen_use	CodeFn	code	-	src/common/code_word.h	-	const std::uint32_t through = CodeFn(std::uint32_t(*)(), tick_word)();
+site	src/hook/exe_host_posix.cpp	911	uintptr	uintptr	word	-	std::uintptr_t	-	void* const hinstance = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(ImageBase())));
+site	src/hook/exe_host_posix.cpp	911	widen	cast_uptr	value_in_pointer	-	ImageBase()	void*	void* const hinstance = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(ImageBase())));
+site	src/hook/exe_host_posix.cpp	919	uintptr	uintptr	address	-	std::uintptr_t	-	show, os::ThreadId(), static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.limit)),
+site	src/hook/exe_host_posix.cpp	920	uintptr	uintptr	address	-	std::uintptr_t	-	static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(stack.base)));
 site	src/hook/exe_icon_picture.cpp	232	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* p = Wide(const std::uint8_t*,
 site	src/hook/exe_icon_sdl.cpp	251	uintptr	uintptr	address	-	std::uintptr_t	-	const auto id = static_cast<SDL_WindowID>(reinterpret_cast<std::uintptr_t>(hwnd));
 site	src/hook/exe_image.cpp	596	widen_use	Wide	word	-	src/common/image_base.h	-	auto* live = Wide(unsigned char*, Img(va));
@@ -4253,9 +4254,9 @@ site	src/render/render_shim.cpp	1010	low32	unread	unread	never	texture	Low32	if 
 #count two_step_verdict_image	1
 #count two_step_verdict_never	28
 #count two_step_verdict_open	1
-#count uintptr	380
+#count uintptr	381
 #count uintptr_files	77
-#count uintptr_side_address	203
+#count uintptr_side_address	204
 #count uintptr_side_integer	67
 #count uintptr_side_param	78
 #count uintptr_side_unread	1
