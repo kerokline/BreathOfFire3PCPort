@@ -1982,6 +1982,54 @@ site	src/game/field/field_objects.cpp	305	slot_store	image	image	-	Area_Descript
 site	src/game/field/field_objects.cpp	320	slot_store	image	image	-	Area_Descriptors = saved_descriptor	-	Area_Descriptors[input.area] = saved_descriptor;
 site	src/game/field/field_trigger_01.cpp	40	low32	image_local	image	-	object	Low32	Rest4d_Pointer = Low32(object);
 site	src/game/field/field_trigger_01.cpp	47	low32	image_local	image	-	object	Low32	Rest4d_Pointer = Low32(object);
+site	src/game/field/fishing_panel.cpp	64	narrow_call	image_local	image	-	p	Key	U PtrHi(const unsigned char* p) { return Key(p) & 0xFFFF0000u; }
+site	src/game/field/fishing_panel.cpp	75	narrow_call	image_local	image	-	table	Key	who, step, entries, (unsigned)Key(table));
+site	src/game/field/fishing_panel.cpp	76	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, table[step])();
+site	src/game/field/fishing_panel.cpp	86	narrow_call	image_local	image	-	rv::Bytes(Sprite_Objects)	Key	who, n, at::kSpriteCount, (unsigned)(Key(rv::Bytes(Sprite_Objects)) + n * effect_1e::at::kSpriteStride));
+site	src/game/field/fishing_panel.cpp	214	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtEffect1f(U a) { return Wide(unsigned char*, a); }
+site	src/game/field/fishing_panel.cpp	249	narrow_call	image_local	image	-	table	Key	who, by, index, entries, Key(table));
+site	src/game/field/fishing_panel.cpp	250	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, table[index])();
+site	src/game/field/fishing_panel.cpp	329	low32	image_local	image	-	table	Low32	who, by, index, count, static_cast<unsigned>(::bof3::VaOf(Low32(table))));
+site	src/game/field/fishing_panel.cpp	330	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, table[index])();
+site	src/game/field/fishing_panel.cpp	472	narrow_call	image_local	image	-	table	Key	who, byte, index, entries, (unsigned)Key(table));
+site	src/game/field/fishing_panel.cpp	473	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, table[index])();
+site	src/game/field/fishing_panel.cpp	862	narrow_call	image_local	image	-	s + 0xC	Key	SetL(Key(s + 0xC), held & 0xA000u);
+site	src/game/field/fishing_panel.cpp	864	narrow_call	image_local	image	-	t + 0xC	Key	SetL(::bof3::Img(at::kEff0StepX.v), static_cast<U>(L(Key(t + 0xC))) != 0x8000u ? 0x800u : 0xFFFFF800u);
+site	src/game/field/fishing_panel.cpp	869	narrow_call	image_local	image	-	s + 0xC	Key	if ((Input_Held & static_cast<U>(L(Key(s + 0xC)))) == 0 || x <= 0x60000 || x >= 0x150000) {
+site	src/game/field/fishing_panel.cpp	1936	narrow_call	object_ours	ours	image	&kEff6Shown	AddrOf	const auto page = static_cast<short>(WRest1g(AddrOf(&kEff6Shown)) - 1);
+site	src/game/field/fishing_panel.cpp	1972	narrow_call	object_ours	ours	image	&kEff6Page	AddrOf	const auto page = static_cast<short>(WRest1g(AddrOf(&kEff6Page)) - 1);
+site	src/game/field/fishing_panel.cpp	1973	narrow_call	object_ours	ours	image	&kEff6Page	AddrOf	SetW(AddrOf(&kEff6Page), static_cast<U>(page));
+site	src/game/field/fishing_panel.cpp	2262	narrow_call	image_local	image	-	rv::Bytes(Sprite_Objects)	Key	spot, kSpriteCount, index, (unsigned)(Key(rv::Bytes(Sprite_Objects)) + index * kSpriteStride));
+site	src/game/field/fishing_panel.cpp	2264	slot_store	image	image	-	Sprite_Current = rec	-	Sprite_Current = rec;
+site	src/game/field/fishing_panel.cpp	2265	slot_store	image	image	-	Field_ActiveMember = rec	-	Field_ActiveMember = rec;
+site	src/game/field/fishing_panel.cpp	2335	slot_store	image	image	-	Sprite_Current = rec	-	Sprite_Current = rec;
+site	src/game/field/fishing_panel.cpp	2336	slot_store	image	image	-	Field_ActiveMember = rec	-	Field_ActiveMember = rec;
+site	src/game/field/fishing_panel.cpp	3085	narrow_call	image_local	image	-	s + 0x3C	Key	const U held = LongEffect1f(Key(s + 0x3C));
+site	src/game/field/fishing_panel.cpp	3086	narrow_call	image_local	image	-	s + 0x3C	Key	SetLongEffect1f(Key(s + 0x3C), 0);
+site	src/game/field/fishing_panel.cpp	3089	narrow_call	image_local	image	-	after + 0x3C	Key	SetLongEffect1f(Key(after + 0x3C), held);
+site	src/game/field/fishing_panel.cpp	3091	narrow_call	image_local	image	-	s + 0x60	Key	const SEffect1f far = static_cast<SEffect1f>(LongEffect1f(Key(s + 0x60)));
+site	src/game/field/fishing_panel.cpp	3093	narrow_call	image_local	image	-	r + 0x60	Key	const U d = LongEffect1f(Key(r + 0x60));
+site	src/game/field/fishing_panel.cpp	3095	narrow_call	image_local	image	-	r + 0x3E	Key	const U lift = static_cast<U>(static_cast<SEffect1f>(static_cast<short>(WordEffect1f(Key(r + 0x3E))))) << 1;
+site	src/game/field/fishing_panel.cpp	3105	narrow_call	image_local	image	-	s + 0x40	Key	SetLongEffect1f(Key(s + 0x40), scale(divisor(s, true)));
+site	src/game/field/fishing_panel.cpp	3108	narrow_call	image_local	image	-	c + 0x44	Key	SetLongEffect1f(Key(c + 0x44), q);
+site	src/game/field/fishing_panel.cpp	3112	narrow_call	image_local	image	-	s + 0x40	Key	SetLongEffect1f(Key(s + 0x40), scale(far));
+site	src/game/field/fishing_panel.cpp	3115	narrow_call	image_local	image	-	c + 0x44	Key	SetLongEffect1f(Key(c + 0x44), q);
+site	src/game/field/fishing_panel.cpp	3118	narrow_call	image_local	image	-	s + 0x40	Key	SetLongEffect1f(Key(s + 0x40), 0);
+site	src/game/field/fishing_panel.cpp	3119	narrow_call	image	image	-	Sprite_Current + 0x44	Key	SetLongEffect1f(Key(Sprite_Current + 0x44), 0);
+site	src/game/field/fishing_panel.cpp	3120	narrow_call	image_local	image	-	after	Key	return Key(after);
+site	src/game/field/fishing_panel.cpp	3128	narrow_call	image_local	image	-	rv::Bytes(Sprite_Objects)	Key	const U kEnd = Key(rv::Bytes(Sprite_Objects)) + 30 * kStride;
+site	src/game/field/fishing_panel.cpp	3129	narrow_call	image_local	image	-	rv::Bytes(Sprite_Objects)	Key	for (U record = Key(rv::Bytes(Sprite_Objects)); record < kEnd; record += kStride) {
+site	src/game/field/fishing_panel.cpp	3131	slot_store	image	image	-	Sprite_Current = AtEffect1f(record)	-	Sprite_Current = AtEffect1f(record);
+site	src/game/field/fishing_panel.cpp	3140	narrow_call	image_local	image	-	rv::Bytes(Effect_Objects)	Key	unsigned char* const r = AtEffect1f(Key(rv::Bytes(Effect_Objects)) + record * 0x80);
+site	src/game/field/fishing_panel.cpp	3208	narrow_call	image	image	-	UiSprite_Modes	Key	const U record = Key(UiSprite_Modes) + 16u * (index & 0xFF);
+site	src/game/field/fishing_panel.cpp	3234	narrow_call	image	image	-	UiSprite_Sheet	Key	const U record = Key(UiSprite_Sheet) + 16u * (sprite & 0xFF);
+site	src/game/field/fishing_panel.cpp	3236	narrow_call	pool	image	-	prim + 0x16	Key	SetWord(Key(prim + 0x16), clut);
+site	src/game/field/fishing_panel.cpp	3237	narrow_call	pool	image	-	prim + 0x18	Key	SetWord(Key(prim + 0x18), WordEffect1f(record + 8));
+site	src/game/field/fishing_panel.cpp	3238	narrow_call	pool	image	-	prim + 0x1A	Key	SetWord(Key(prim + 0x1A), WordEffect1f(record + 0xA));
+site	src/game/field/fishing_panel.cpp	3290	narrow_call	image_local	image	-	name	KeyFieldE1	TextFieldE1(0x70, 0x45 - r * 20, 0, 0xF, KeyFieldE1(name));
+site	src/game/field/fishing_panel.cpp	3296	narrow_call	image_local	image	-	name	KeyFieldE1	TextFieldE1(0x27 - r * 25, 0x73, 0, 3, KeyFieldE1(name));
+site	src/game/field/fishing_panel.cpp	3299	narrow_call	image_local	image	-	name	KeyFieldE1	TextFieldE1(r * 25 + 0xE7, 0x73, 0, 3, KeyFieldE1(name));
+site	src/game/field/fishing_panel.cpp	3340	narrow_call	image_local	image	-	text	KeyFieldE1	TextFieldE1(x + 0x3D, y + 9, 0, 5, KeyFieldE1(text));
 site	src/game/field/gfx_flush.cpp	81	slot_store	image	image	-	Gfx_UploadQueueRecord = g_records[i]	-	Gfx_UploadQueueRecord[i] = g_records[i];
 site	src/game/field/gfx_flush.cpp	87	slot_store	image	image	-	Gfx_UnpackNext = Gfx_UnpackScratch	-	Gfx_UnpackNext = Gfx_UnpackScratch;
 site	src/game/field/gfx_flush.cpp	122	slot_store	image	null	-	Gfx_UnpackNext = nullptr	-	Gfx_UnpackNext = nullptr;
@@ -2030,54 +2078,6 @@ site	src/game/field/layering.cpp	1068	narrow_call	image_local	image	-	feet.sprit
 site	src/game/field/layering.cpp	1073	narrow_call	pool	image	-	Gfx_PacketNext	Address	g_clip[buffer][g_clip_n[buffer]++] = Clip{Address(Gfx_PacketNext), feet.box};
 site	src/game/field/layering.cpp	1097	narrow_call	pool	image	-	Gfx_PacketNext	Address	if (limit <= Address(Gfx_PacketNext) + 0xCu + g_faerie_sides_n * 0x48u) {
 site	src/game/field/layering.cpp	1163	narrow_call	image_local	image	-	run	Address	g_run = FindRun(Address(run), g_pass, true);
-site	src/game/field/leader_panel.cpp	64	narrow_call	image_local	image	-	p	Key	U PtrHi(const unsigned char* p) { return Key(p) & 0xFFFF0000u; }
-site	src/game/field/leader_panel.cpp	75	narrow_call	image_local	image	-	table	Key	who, step, entries, (unsigned)Key(table));
-site	src/game/field/leader_panel.cpp	76	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, table[step])();
-site	src/game/field/leader_panel.cpp	86	narrow_call	image_local	image	-	rv::Bytes(Sprite_Objects)	Key	who, n, at::kSpriteCount, (unsigned)(Key(rv::Bytes(Sprite_Objects)) + n * effect_1e::at::kSpriteStride));
-site	src/game/field/leader_panel.cpp	214	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtEffect1f(U a) { return Wide(unsigned char*, a); }
-site	src/game/field/leader_panel.cpp	249	narrow_call	image_local	image	-	table	Key	who, by, index, entries, Key(table));
-site	src/game/field/leader_panel.cpp	250	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, table[index])();
-site	src/game/field/leader_panel.cpp	329	low32	image_local	image	-	table	Low32	who, by, index, count, static_cast<unsigned>(::bof3::VaOf(Low32(table))));
-site	src/game/field/leader_panel.cpp	330	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, table[index])();
-site	src/game/field/leader_panel.cpp	472	narrow_call	image_local	image	-	table	Key	who, byte, index, entries, (unsigned)Key(table));
-site	src/game/field/leader_panel.cpp	473	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, table[index])();
-site	src/game/field/leader_panel.cpp	862	narrow_call	image_local	image	-	s + 0xC	Key	SetL(Key(s + 0xC), held & 0xA000u);
-site	src/game/field/leader_panel.cpp	864	narrow_call	image_local	image	-	t + 0xC	Key	SetL(::bof3::Img(at::kEff0StepX.v), static_cast<U>(L(Key(t + 0xC))) != 0x8000u ? 0x800u : 0xFFFFF800u);
-site	src/game/field/leader_panel.cpp	869	narrow_call	image_local	image	-	s + 0xC	Key	if ((Input_Held & static_cast<U>(L(Key(s + 0xC)))) == 0 || x <= 0x60000 || x >= 0x150000) {
-site	src/game/field/leader_panel.cpp	1936	narrow_call	object_ours	ours	image	&kEff6Shown	AddrOf	const auto page = static_cast<short>(WRest1g(AddrOf(&kEff6Shown)) - 1);
-site	src/game/field/leader_panel.cpp	1972	narrow_call	object_ours	ours	image	&kEff6Page	AddrOf	const auto page = static_cast<short>(WRest1g(AddrOf(&kEff6Page)) - 1);
-site	src/game/field/leader_panel.cpp	1973	narrow_call	object_ours	ours	image	&kEff6Page	AddrOf	SetW(AddrOf(&kEff6Page), static_cast<U>(page));
-site	src/game/field/leader_panel.cpp	2262	narrow_call	image_local	image	-	rv::Bytes(Sprite_Objects)	Key	spot, kSpriteCount, index, (unsigned)(Key(rv::Bytes(Sprite_Objects)) + index * kSpriteStride));
-site	src/game/field/leader_panel.cpp	2264	slot_store	image	image	-	Sprite_Current = rec	-	Sprite_Current = rec;
-site	src/game/field/leader_panel.cpp	2265	slot_store	image	image	-	Field_ActiveMember = rec	-	Field_ActiveMember = rec;
-site	src/game/field/leader_panel.cpp	2335	slot_store	image	image	-	Sprite_Current = rec	-	Sprite_Current = rec;
-site	src/game/field/leader_panel.cpp	2336	slot_store	image	image	-	Field_ActiveMember = rec	-	Field_ActiveMember = rec;
-site	src/game/field/leader_panel.cpp	3085	narrow_call	image_local	image	-	s + 0x3C	Key	const U held = LongEffect1f(Key(s + 0x3C));
-site	src/game/field/leader_panel.cpp	3086	narrow_call	image_local	image	-	s + 0x3C	Key	SetLongEffect1f(Key(s + 0x3C), 0);
-site	src/game/field/leader_panel.cpp	3089	narrow_call	image_local	image	-	after + 0x3C	Key	SetLongEffect1f(Key(after + 0x3C), held);
-site	src/game/field/leader_panel.cpp	3091	narrow_call	image_local	image	-	s + 0x60	Key	const SEffect1f far = static_cast<SEffect1f>(LongEffect1f(Key(s + 0x60)));
-site	src/game/field/leader_panel.cpp	3093	narrow_call	image_local	image	-	r + 0x60	Key	const U d = LongEffect1f(Key(r + 0x60));
-site	src/game/field/leader_panel.cpp	3095	narrow_call	image_local	image	-	r + 0x3E	Key	const U lift = static_cast<U>(static_cast<SEffect1f>(static_cast<short>(WordEffect1f(Key(r + 0x3E))))) << 1;
-site	src/game/field/leader_panel.cpp	3105	narrow_call	image_local	image	-	s + 0x40	Key	SetLongEffect1f(Key(s + 0x40), scale(divisor(s, true)));
-site	src/game/field/leader_panel.cpp	3108	narrow_call	image_local	image	-	c + 0x44	Key	SetLongEffect1f(Key(c + 0x44), q);
-site	src/game/field/leader_panel.cpp	3112	narrow_call	image_local	image	-	s + 0x40	Key	SetLongEffect1f(Key(s + 0x40), scale(far));
-site	src/game/field/leader_panel.cpp	3115	narrow_call	image_local	image	-	c + 0x44	Key	SetLongEffect1f(Key(c + 0x44), q);
-site	src/game/field/leader_panel.cpp	3118	narrow_call	image_local	image	-	s + 0x40	Key	SetLongEffect1f(Key(s + 0x40), 0);
-site	src/game/field/leader_panel.cpp	3119	narrow_call	image	image	-	Sprite_Current + 0x44	Key	SetLongEffect1f(Key(Sprite_Current + 0x44), 0);
-site	src/game/field/leader_panel.cpp	3120	narrow_call	image_local	image	-	after	Key	return Key(after);
-site	src/game/field/leader_panel.cpp	3128	narrow_call	image_local	image	-	rv::Bytes(Sprite_Objects)	Key	const U kEnd = Key(rv::Bytes(Sprite_Objects)) + 30 * kStride;
-site	src/game/field/leader_panel.cpp	3129	narrow_call	image_local	image	-	rv::Bytes(Sprite_Objects)	Key	for (U record = Key(rv::Bytes(Sprite_Objects)); record < kEnd; record += kStride) {
-site	src/game/field/leader_panel.cpp	3131	slot_store	image	image	-	Sprite_Current = AtEffect1f(record)	-	Sprite_Current = AtEffect1f(record);
-site	src/game/field/leader_panel.cpp	3140	narrow_call	image_local	image	-	rv::Bytes(Effect_Objects)	Key	unsigned char* const r = AtEffect1f(Key(rv::Bytes(Effect_Objects)) + record * 0x80);
-site	src/game/field/leader_panel.cpp	3208	narrow_call	image	image	-	UiSprite_Modes	Key	const U record = Key(UiSprite_Modes) + 16u * (index & 0xFF);
-site	src/game/field/leader_panel.cpp	3234	narrow_call	image	image	-	UiSprite_Sheet	Key	const U record = Key(UiSprite_Sheet) + 16u * (sprite & 0xFF);
-site	src/game/field/leader_panel.cpp	3236	narrow_call	pool	image	-	prim + 0x16	Key	SetWord(Key(prim + 0x16), clut);
-site	src/game/field/leader_panel.cpp	3237	narrow_call	pool	image	-	prim + 0x18	Key	SetWord(Key(prim + 0x18), WordEffect1f(record + 8));
-site	src/game/field/leader_panel.cpp	3238	narrow_call	pool	image	-	prim + 0x1A	Key	SetWord(Key(prim + 0x1A), WordEffect1f(record + 0xA));
-site	src/game/field/leader_panel.cpp	3290	narrow_call	image_local	image	-	name	KeyFieldE1	TextFieldE1(0x70, 0x45 - r * 20, 0, 0xF, KeyFieldE1(name));
-site	src/game/field/leader_panel.cpp	3296	narrow_call	image_local	image	-	name	KeyFieldE1	TextFieldE1(0x27 - r * 25, 0x73, 0, 3, KeyFieldE1(name));
-site	src/game/field/leader_panel.cpp	3299	narrow_call	image_local	image	-	name	KeyFieldE1	TextFieldE1(r * 25 + 0xE7, 0x73, 0, 3, KeyFieldE1(name));
-site	src/game/field/leader_panel.cpp	3340	narrow_call	image_local	image	-	text	KeyFieldE1	TextFieldE1(x + 0x3D, y + 9, 0, 5, KeyFieldE1(text));
 site	src/game/field/map_cells.cpp	27	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(T, w);
 site	src/game/field/map_cells.cpp	308	slot_store	image	image	-	Gfx_PacketNext = packet	-	Gfx_PacketNext = packet;
 site	src/game/field/map_cells.cpp	310	slot_store	image	image	-	Gfx_OtPointers = &g_tails[Next() % 8]	-	for (unsigned k = 0; k < 8; ++k) Gfx_OtPointers[k] = &g_tails[Next() % 8];
