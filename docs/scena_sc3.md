@@ -92,7 +92,7 @@ into `Scena03_Runs` `0x660F70` (9: run 0 the bare `ret` `0x437CC0`, runs
 | `Scena03_Object0` | `0x544A10` | 0x23 | kState (object, row) | flag 0x14 on the row given, run 4 |
 | `Scena03_Object1..4` | `0x544A40..0x544AA0` | 0x14 each | kState (object, row), al | flag 0x10..0x13 on the row, tail `Scena03_ObjectsAllFour` |
 | `Scena03_ObjectsAllFour` | `0x544AC0` | 0x26 | kCallee (a tail), al | the row's bits 0x10..0x13 all set (`0x903FAA & 0xF`): step 6, timer 0x1E, 1 |
-| `Scena03_Object5` | `0x544AF0` | 0x4A | kState (object, row) | key item `0x591900(1)`, message 0x2F, stream 2 waited out with a loading frame and `Task_Sleep(1)` each wait, tail `Sound_ResumeAll` |
+| `Scena03_GiveFlier` | `0x544AF0` | 0x4A | kState (object, row) | key item `0x591900(1)`, message 0x2F, stream 2 waited out with a loading frame and `Task_Sleep(1)` each wait, tail `Sound_ResumeAll` |
 | `Scena03_Object7` / `8` | `0x544B40` / `0x544B60` | 0x16 / 0x1F | kState (object, row), al | run 6 / run 7 with 0x1E frames; 0 |
 | `Scena03_StepHook` | `0x544B80` | 0xF3 | kHook slot 2, al | by area (byte table `0x544C34` from 0x25, jump table of 7): the six area tests, else 0 |
 | `Scena03_StepArea25/29/32/33/45/63` | `0x544D50`, `0x544D00`, `0x544E30`, `0x544C80`, `0x544DA0`, `0x544E80` | 0x47, 0x50, 0x45, 0x7F, 0x8C, 0xBD | kCallee (x, z), al | a flag and a cell or exact coordinate: a run and step, often `Scena04_Message(id)`; area 0x33 sets the run and answers 0 |
@@ -119,6 +119,36 @@ made `Sprite_Current` and `Field_ActiveMember`; `EventObj_Reset`,
 argument slot** (`mov byte [esp + 0x17], 0x88`, the argument's top byte),
 ours from a local; `+0` bit 0x20, `+0x5C..0x5F` 1, 0, 0, 0; `EventObj_Face`;
 1. `EventObj_Place`'s shape ([`event-ops.md`](event-ops.md)).
+
+### 2.2 `Scena03_GiveFlier` (object handler 5): what reaches it
+
+Named 2026-12-03 (was `Scena03_Object5`). Key item 1 is the Flier (the en-US
+layer's key-item names, `FIRST.DAT`, table `0x657310`, id as index). The handler sets
+no flag: the gate is the key item itself.
+
+**The trigger.** `Scena03_ObjectHook` indexes the table by the object's
+`+0x86`, which an event-script op `Dx` (`op[1]` not 0) writes during a talk
+script (area descriptor `+0x04`, run by `Field_ObjectTalk`); `Field_ObjectIdle`
+then hands the object to the chapter's slot 1 (`Field_ObjectTrigger`, with
+`+0x89` bit 6 clear: the talk word's bit `0x4000`). Walking every area's talk
+scripts with `tools/event_scan.py`'s walker (2026-12-03), area 50 (0x32) talk
+script 0 is: `KeyItem_Has(1)` false (condition 13) - message 0x2E and trigger
+5; true - message 0x30 and no trigger. Its one placement (talk word `0x8000`,
+a `1x` op) sits under `Cond_ByteFA` 3 and `Cond_ByteFD` 0: chapter 3, area 50
+entered by entrance 0. The other objects whose talk scripts set trigger 5 are
+placed only under chapters 1, 2, 5, 6, 8, 10, 11 and 15 (areas 5, 15, 57, 75, 79, 86, 130,
+174; area 79's is gated by entrance and a flag only, and is chapter 5's Claw
+fight). The faerie village's (areas 175..185) and area 197's have no placement-script
+object naming them. Not searched: passages (`Field_PassageOpen` kind 2 runs
+an area script by the passage's word).
+
+**Taken live** (2026-12-03, `tools/recipes/genmelFlier.txt`, PC install,
+en-US, `BOF3X_TEXT_SPEED=1`, hosted with `BOF3X_ORIGINAL` on the hook and
+the handler, `BOF3X_CALLTRACE` on three entries): `Field_ObjectTrigger`
+(from `Field_ObjectIdle`), `Scena03_ObjectHook`, `0x544AF0`, all at logic
+frame 10,359; `BOF3X_MUSIC_LOG` the halt and `ITEM01` at f10358 and
+`Music_Resume` at f10584. The area number was not logged: that Genmel is
+area 50 is the reading above, not a measurement.
 
 ## 3. Chapter 4
 
@@ -293,7 +323,7 @@ mutant. Counts are this worktree's.
 | O1 | Scena03_ObjectHook: the next handler | Scena03_ObjectHook 2,000 |
 | O2 | Scena03_Object3: flag 0x13 | Scena03_Object3 2,000 |
 | O3 | Scena03_ObjectsAllFour: & 7 | Scena03_ObjectsAllFour 67 |
-| O4 | Scena03_Object5: sleep 2 | Scena03_Object5 665 |
+| O4 | Scena03_GiveFlier: sleep 2 | Scena03_GiveFlier 665 |
 | O5 | Scena03_Object8: timer 0x1F | Scena03_Object8 2,000 |
 | O6 | Scena04_Object0: answer 1 | Scena04_Object0 2,000 |
 | H1 | Scena03_StepHook: area 0x29 to StepArea32 | Scena03_StepHook 67 |

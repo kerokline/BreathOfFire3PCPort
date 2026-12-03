@@ -14,7 +14,7 @@ short design note first".
 ## 0. The answer
 
 **Y2 uses a record per frame for its eight nested statements, and two plain
-sites for its two loops.** `LeaderPanel_S8Leave`, `Scena03_Object5` and the
+sites for its two loops.** `LeaderPanel_S8Leave`, `Scena03_GiveFlier` and the
 six scene steps sleep three to eight calls below the task body, under
 callers that branch at every level. Counted as B2 and Y1 counted (one site
 per statement and chain), they are 62 places by the audit and 79 by a
@@ -39,13 +39,13 @@ The Y2 rows of `analysis/yield_audit.tsv` (wide-image branch `fd4dd77d`)
 sum to 10 statements, **10 to 62 places**:
 
 ```
-awk -F'\t' '$2 ~ /LeaderPanel_S8Leave|PartySet_ErrorLoop|Scena03_Object5|Scena1[0-7]_(Run|Outro|End)/ \
+awk -F'\t' '$2 ~ /LeaderPanel_S8Leave|PartySet_ErrorLoop|Scena03_GiveFlier|Scena1[0-7]_(Run|Outro|End)/ \
   && $7=="live" {mn+=$10; mx+=$11; n++} END {print n, mn, mx}' analysis/yield_audit.tsv
 10 10 62
 ```
 
 Per statement: `LeaderPanel_S8Leave` 1..11, `PartySet_ErrorLoop` 1,
-`Scena03_Object5` 1..19, each scene step 1..5, `Scena17_EndTask` 1. All 16
+`Scena03_GiveFlier` 1..19, each scene step 1..5, `Scena17_EndTask` 1. All 16
 unnamed live rows sum to 21..73, the audit's "up to 73". The statements are
 at the lines the TSV gives on this branch too (`grep -n Task_Sleep` over the
 eight files: `leader_panel.cpp:1559`, `mode_11.cpp:382`, `scena_03.cpp:1369`,
@@ -88,7 +88,7 @@ to 12 (`FieldWaitPass`, `:1622-1629`). So:
 | Statement | Audit (TSV) | Re-read, same graph, Y1's merge | How |
 |---|--:|--:|---|
 | `LeaderPanel_S8Leave` | 11 | 9 | `Field_MembersFrame` under `Field_Frame`'s 7 rests and `Field_FrameScripted`; `Field_PartyFirstFrame` 1 |
-| `Scena03_Object5` | 19 | 32 | `Field_ObjectsFrame` under 7 + 1 + the seven mode-5 steps (`BattleFrames`, `transition.cpp:245-248`; callers `:1115..1346`) = 15; `Party_ExtraFrame` under 7 + 1 = 8; `Field_PassageTrigger` under the leader's 9 |
+| `Scena03_GiveFlier` | 19 | 32 | `Field_ObjectsFrame` under 7 + 1 + the seven mode-5 steps (`BattleFrames`, `transition.cpp:245-248`; callers `:1115..1346`) = 15; `Party_ExtraFrame` under 7 + 1 = 8; `Field_PassageTrigger` under the leader's 9 |
 | six scene steps | 5 each, 30 | 6 each, 36 | `Field_ModeDispatch` under `GameMode_Field` (`:867`), `Field_FrameScripted` (`field_3.cpp:499`), `Menu_Frame` (`:549`) under step 1, `GameMode3_Leave` (`transition.cpp:1084`) and the waits at sites 13 and 14 (`:1658`) |
 | `PartySet_ErrorLoop` | 1 | 1 | never returns (`mode_11.cpp:375-384`) |
 | `Scena17_EndTask` | 1 | 1 | task 0's body after a restart (`scena_17.cpp:1056-1064`) |
@@ -133,7 +133,7 @@ the span or a constant.
 | # | Frame (the rest after the call) | Locals | Source |
 |--:|---|---|---|
 | L1 | `LeaderPanel_S8Leave` after its sleep: the camera, `Transition_Start(3)`, the animation, `+3 = 1` | none | `leader_panel.cpp:1558-1570` |
-| L2 | `Scena03_Object5` after its sleep: the loop's test, `Sound_ResumeAll` | none (the two arguments are not read after) | `scena_03.cpp:1361-1372` |
+| L2 | `Scena03_GiveFlier` after its sleep: the loop's test, `Sound_ResumeAll` | none (the two arguments are not read after) | `scena_03.cpp:1361-1372` |
 | L3-L8 | each scene step after its sleep: `SetRequest(6)`, the next step (`Scena10_Run4` also `CallA(0)`) | none | 1.1's lines |
 | 1 | `Field_MembersFrame` after `leader()`: members 2 and 3 | none (flags and count read again) | `field_3.cpp:587-608` |
 | 2 | `Field_PartyFirstFrame` after `leader_frame()`: the loop on | `i`, 1 byte | `field_6.cpp:1782-1797` |
@@ -305,7 +305,7 @@ every later object handler's yield. What exists to reach the leaves:
   the owner's whole ending with the roll (its header). Long ("--speed 8");
   its census was never run. `ending17.txt` starts chapter 17's intro, not
   part 3.
-- **`Scena03_Object5`:** chapter 3's key item and stream. No recipe; a
+- **`Scena03_GiveFlier`:** chapter 3's key item and stream. No recipe; a
   chapter-jump save beside the object and a new recorded touch would.
 - **`LeaderPanel_S8Leave`:** leader state 9, stage 8. `caughFish` was in the
   staging census (`state-by-name-round.md` 2.1) and did not reach it. Which
@@ -321,7 +321,7 @@ A row no take reaches is listed "built, never taken", as Y1 did.
 
 | Statements | Shape | Ids | Why |
 |---|---|---|---|
-| `LeaderPanel_S8Leave`, `Scena03_Object5`, the six scene steps | the frame record | site 27 (`kSiteFrames`), frames from 1 | 38 rows against 79 chains; no hand-pushed marks on resume; a frame proven once serves every chain through it |
+| `LeaderPanel_S8Leave`, `Scena03_GiveFlier`, the six scene steps | the frame record | site 27 (`kSiteFrames`), frames from 1 | 38 rows against 79 chains; no hand-pushed marks on resume; a frame proven once serves every chain through it |
 | `Scena17_EndTask` | a plain site, A2's | 28 | one chain; the loop at its end, as site 1 (`Field_Task`) |
 | `PartySet_ErrorLoop` | a plain site, A2's | 29 | one chain; never returns |
 | B2's and Y1's 26 sites | unchanged | 1..26 | B2's six wait sites gain a rest-after-the-wait function each, for frames 28, 29 |
