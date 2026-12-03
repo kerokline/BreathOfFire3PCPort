@@ -334,7 +334,7 @@ def emit_game_data(w, start, end, members):
     w("}  // namespace bof3")
     w("// The one pointer to the image's data, for code that wants the struct")
     w("// itself (BOF3_GAME->Sprite_Objects[3].x).")
-    w("#define BOF3_GAME (reinterpret_cast<::bof3::GameData *>(::bof3::Img(::bof3::kGameDataVa)))")
+    w("#define BOF3_GAME (reinterpret_cast<::bof3::GameData *>(BOF3_IMG_AT(::bof3::Img(::bof3::kGameDataVa))))")
     w("// Each member's address, from the struct, checked against symbols.toml's")
     w("// pc. A VA, a name: the macros below place it through ::bof3::Img, so")
     w("// every spelling compiles to the same absolute address as before while")
@@ -627,7 +627,9 @@ def main():
         # a GameData member casts its <Name>_addr (from the struct); any other
         # typed entry its literal pc
         at = f'{e["name"]}_addr' if e['name'] in in_gd else f'{e["pc"]:#x}'
-        at = f'::bof3::Img({at})'
+        # BOF3_IMG_AT (common/image_base.h): the place itself, or window +
+        # place in the based build
+        at = f'BOF3_IMG_AT(::bof3::Img({at}))'
         ty = slot_type(ty, e['name'])
         if 'count' in e:
             return f'#define {e["name"]} (reinterpret_cast<{ty} *>({at}))'

@@ -139,6 +139,37 @@ template <class F>
 #endif
 
 #if defined(BOF3X_BASED)
+// --- A shadow harness's key for a function (code words 6.1, "the harnesses'
+// stand-in keys") -------------------------------------------------------------
+//
+// The four fuzz harnesses (area, boss, magic, scenario) list their callees in
+// namespace-scope tables whose key is the function's 32-bit address, made by
+// the C++ start-up whether or not a fuzz runs. The fuzz runs only in the
+// hosted 32-bit build (each harness's Call is a Fatal in the based build), so
+// in the based build the key is made and never used to reach a function. The
+// 32-bit and narrow 64-bit builds keep Low32 (the harnesses' own KeyOf,
+// unchanged there).
+//
+//   based: a function in the window (Capcom's, through its Original) its word,
+//          as Low32 gives it; one of ours, which lies outside the window, the
+//          word 0x90000000 + its offset into our module (image::g_ownBase):
+//          distinct for each function, outside the image's range (so a
+//          harness's Register still tells ours from Capcom's), and in the
+//          window's closed top range (hook/window_layout.h kTop), so a key
+//          widened and called faults there and is named. A Fatal for any
+//          other address.
+[[gnu::always_inline]] inline std::uint32_t HarnessKeyOf(const void* p) {
+    if (!p) return 0;
+    const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(p), base = image::g_ownBase;
+    if (image::g_window && (at >> 32) == (image::g_window >> 32)) return static_cast<std::uint32_t>(at);
+    if (base && at >= base && at - base < 0x70000000u) return static_cast<std::uint32_t>(0x90000000u + (at - base));
+    Fatal("a shadow harness's key: the function %p lies neither in the window 0x%llX.. nor in our module at 0x%llX "
+          "(docs/based-image-code-words.md 6.1)",
+          p, static_cast<unsigned long long>(image::g_window), static_cast<unsigned long long>(base));
+}
+#endif
+
+#if defined(BOF3X_BASED)
 // A code table's cell in the based build: the 4-byte token, read as the
 // native function by the lookup. A use reads as the pointer, as Slot32's
 // (`table[i]()`, `Handler h = table[i]`, `if (cell)`), through Native(). No

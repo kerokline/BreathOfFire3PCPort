@@ -130,16 +130,16 @@ using namespace window_layout;
 }
 
 // Each part of the words [lo, hi) as the entry left it: `opened` committed
-// read-write, private, not executable; else reserved with no access. Both in
-// the window's one reservation.
-void CheckRange(const char* name, std::uint32_t lo, std::uint32_t hi, bool opened) {
+// read-write, private, not executable (`guard`: guard pages among them too);
+// else reserved with no access. Both in the window's one reservation.
+void CheckRange(const char* name, std::uint32_t lo, std::uint32_t hi, bool opened, bool guard = false) {
     for (std::uint64_t a = lo; a < hi;) {
         MEMORY_BASIC_INFORMATION m{};
         const auto word = static_cast<std::uint32_t>(a);
         if (!VirtualQuery(At(word), &m, sizeof m)) Fatal("layout: VirtualQuery(word 0x%08X) failed, error %lu", (unsigned)word, GetLastError());
+        const bool rw = m.Protect == PAGE_READWRITE || (guard && m.Protect == (PAGE_READWRITE | PAGE_GUARD));
         const bool ok = m.AllocationBase == reinterpret_cast<void*>(image::g_window) &&
-                        (opened ? m.State == MEM_COMMIT && m.Type == MEM_PRIVATE && m.Protect == PAGE_READWRITE
-                                : m.State == MEM_RESERVE);
+                        (opened ? m.State == MEM_COMMIT && m.Type == MEM_PRIVATE && rw : m.State == MEM_RESERVE);
         if (!ok)
             Fatal("layout: %s at word 0x%08X is not as the start-up left it (%s; state 0x%lX type 0x%lX protect 0x%lX "
                   "allocation %p, the window at 0x%llX)",
@@ -155,11 +155,23 @@ void CheckLayout() {
     CheckRange(".game", Img(kGameVa), Img(kPoolVa), true);
     CheckRange(".pool", Img(kPoolVa), Img(kOwnVa), true);
     CheckRange("the stack's guard", kStackGuard.lo, kStack.lo, false);
-    CheckRange("the main thread's stack", kStack.lo, static_cast<std::uint32_t>(kStack.hi), true);
+    // The stack's lowest pages are the stack guarantee's (os/placed.h, R6),
+    // up to the thread's StackLimit, which the system raised over them: this
+    // runs on the stack, so the thread block's limits are the window stack's.
+    const auto limit_at = reinterpret_cast<std::uintptr_t>(reinterpret_cast<const NT_TIB*>(NtCurrentTeb())->StackLimit);
+    if (limit_at <= image::g_window + kStack.lo || limit_at > image::g_window + kStack.lo + 0x20000)
+        Fatal("layout: the main thread's StackLimit 0x%llX is not the stack guarantee's, a few pages over the stack's "
+              "lowest word 0x%08X in the window at 0x%llX (os/placed.h)",
+              static_cast<unsigned long long>(limit_at), (unsigned)kStack.lo,
+              static_cast<unsigned long long>(image::g_window));
+    const auto limit = static_cast<std::uint32_t>(limit_at - image::g_window);
+    CheckRange("the stack guarantee's pages", kStack.lo, limit, true, true);
+    CheckRange("the main thread's stack", limit, static_cast<std::uint32_t>(kStack.hi), true);
     Log("layout: in the window, the header page and .stub no access; .game 0x%08X +0x%X and .pool 0x%08X +0x%X "
-        "read-write (VAs; the image at word 0x%08X); the stack words 0x%08X..0x%08X read-write over its 16 KB guard",
+        "read-write (VAs; the image at word 0x%08X); the stack words 0x%08X..0x%08X read-write over its 16 KB guard, "
+        "those below 0x%08X the stack guarantee's (os/placed.h)",
         (unsigned)kGameVa, (unsigned)kGameSize, (unsigned)kPoolVa, (unsigned)kPoolSize, (unsigned)ImageBase(),
-        (unsigned)kStack.lo, (unsigned)kStack.hi);
+        (unsigned)kStack.lo, (unsigned)kStack.hi, (unsigned)limit);
 }
 
 // What the entry did, refused by name where it failed; and at a moved base

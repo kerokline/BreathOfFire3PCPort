@@ -309,6 +309,25 @@ template <class T, class W>
 #define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
 #endif
 
+// --- A named place of the image, for the generated header -------------------
+//
+// tools/gen_symbols.py's named-data macros (Cond_Flags, BOF3_GAME, every
+// typed entry of symbols.toml) place a VA through Img and cast the place to
+// the entry's pointer type: reinterpret_cast<T *>(BOF3_IMG_AT(Img(va))). The
+// place is an image word, never 0.
+//
+//   32-bit, narrow 64-bit: the word itself, so the macros are today's tokens
+//                  (a pair of parentheses more) and the code cannot move.
+//   based:         window + word: the image lies in the window, and the bare
+//                  word, an address below 4 GB, is nothing of the process's
+//                  (the based Windows exe's first start stopped on it: a
+//                  Low32 of Cond_Flags, field_7.cpp).
+#if defined(BOF3X_BASED)
+#define BOF3_IMG_AT(w) (::bof3::image::g_window + static_cast<std::uint32_t>(w))
+#else
+#define BOF3_IMG_AT(w) (w)
+#endif
+
 // --- A value carried in a pointer (docs/based-image-design.md 9.3) ----------
 //
 // A cast whose pointer carries a plain value and names no place in the game's
