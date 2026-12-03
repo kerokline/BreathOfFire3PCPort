@@ -221,7 +221,10 @@ constexpr std::uint16_t kTitleStateMenu = 7;   // Title_StateMenu, Title_States[
 // CLAUDE.md): there is no message for it in the game's pools, so it is drawn
 // as the reason is, in the 8 x 8 font, under every language.
 constexpr char kSaveQuestion[] = "LOAD THE SAVE IN THIS QUICKSAVE?";
-char g_f7_line[160];           // F7's refusal line with the way to the save (draft B)
+// F7's refusal line with the way to the save (draft B). Overlay_Text, a word of
+// the game, names it: the room of ours when based (docs/based-image-design.md
+// 5.1; docs/based-image-census.md 11.5).
+BOF3_IN_WINDOW(char[160], g_f7_line);
 
 constexpr int kSlotsX = 0x20, kSlotsY = 0x30;   // the load menu's (LoadMenu_Choose's draw_slots)
 
