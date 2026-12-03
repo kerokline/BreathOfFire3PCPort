@@ -645,6 +645,7 @@ literal	src/game/core/transition.cpp	0x929EC8	1	constexpr std::uint32_t kYaw = 0
 literal	src/game/core/transition.cpp	0x929ECC	1	constexpr std::uint32_t kCameraAngle = 0x929ECC;
 literal	src/game/core/transition.cpp	0x929ECC	1	constexpr std::uint32_t kYaw = 0x929EC8, kPitch = 0x929ECC, kYawCopy = 0x7E0680, kPitchCopy = 0x7E0684;
 literal	src/game/crt_rest.cpp	0x58F000	1	if (at - ::bof3::ImageBase() < 0x58F000u)
+literal	src/game/crt_rest.cpp	0x58F000	1	if (at - image < 0x58F000u)
 literal	src/game/d3d_draw_callees.h	0x5C41D8	1	constexpr rdata::Const kHalf{0x5C41D8};
 literal	src/game/d3d_draw_callees.h	0x5C4610	1	constexpr rdata::Const kRhwNumerator{0x5C4610};
 literal	src/game/d3d_list_callees.h	0x59F304	1	constexpr U kSoftBytes = 0x59F304;
