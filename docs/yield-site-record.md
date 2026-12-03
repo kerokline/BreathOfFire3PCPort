@@ -317,8 +317,15 @@ every later object handler's yield. What exists to reach the leaves:
   `LeaderPanel_S8Leave+0x95` (its `Task_Sleep(1)`) for 3 frames, one per
   failure, under `Field_MembersFrame+0xa8` < `GameMode8_Frame+0x73`, depth
   `0x4c8`, mode 8, carrying site 7 and nested by its chain. The two census
-  files are byte-identical. Which of stages 5, 6 and 7 each failure took is
-  not measured; all three leave through stage 8.
+  files are byte-identical. By the owner's play and the lure each used up or
+  kept: the two coin failures stage 7, the worm's stage 6 (stages 5 and 6
+  use up a lure, 7 does not). **`tools/recipes/fishFails2.txt`** (the same
+  save, 2026-12-03) is the third way out: a Sinker left on the bottom until
+  the line catches on the rocks, stage 5. Its census, two runs the same way:
+  `LeaderPanel_S8Leave+0x95` for 1 frame, the same chain and depth, the two
+  files byte-identical. Stage 3 checks the snag every 16th frame against the
+  lure record's `+0x11`, so a lure whose byte is 0 (the Worm and the Coin
+  among them) never snags.
 - **`PartySet_ErrorLoop`:** a data error (`mode_11.cpp:367-372`); a crafted
   party set could reach it. A take there loads into the same error screen.
 - **A forced take** (a switch that yields at a chosen statement) does not
