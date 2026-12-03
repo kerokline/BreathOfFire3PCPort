@@ -64,8 +64,9 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
           preset; it does not link. The final tip's gate passed (the hosted suite, the exe host's self-tests at
           both widths and on the moved base), and the ten routes are identical to the base on the Windows exe
           hosts at 64 and 32 bits and on the narrow Linux ELF (the WSL, a US-disc home). **Owed:** the PR, at
-          the owner's word. **For the owner:** `Game_HInstance` in a
-          based Windows exe (the doc's section 7, call 6: two answers, neither chosen). **Next: stage C, the first
+          the owner's word. **The owner's call of 2026-12-02:** `Game_HInstance` in a
+          based Windows exe holds `ImageBase()`, and Windows is handed the real handle directly (the doc's
+          section 7, call 6: the louder failure is preferred); stage C writes it. **Next: stage C, the first
           based run** - the list is the doc's "What waves 4 and 5 leave for stage C" (the link's three names
           `CodeLookup`, `PatchBytes`, `OwnToken`; the PIE link; `make_exe.py`'s based PE; and the rest).
        2. **Y2a is built (2026-12-01, the desktop, branch `quicksave/y2a-frame-record`;

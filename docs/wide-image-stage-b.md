@@ -1122,7 +1122,8 @@ based has run.
   `stackwatch_win32.cpp:270` (it `Narrow`s the executable's `ImageBase` plus
   its entry point, which a based exe puts above 4 GB), compiled by
   `x86_64-based` since WB5c but never run.
-- **`Game_HInstance` on based Windows - an owner's call** (section 7, call 6).
+- **`Game_HInstance` on based Windows - the owner's call, answered 2026-12-02: the first
+  answer below** (section 7, call 6).
   One answer (WB5c's proposal): the word holds `ImageBase()` (0x400000, its
   value in every narrow build, so quicksaves and the state hash agree) in
   every based build, and the readers that hand a module to the system take
@@ -1343,9 +1344,12 @@ desktop, once per wave).
    fetched as CI fetches it (`build.yml:54-69`) and two i686 builds per
    check in 5 GiB.
 
-**Open (2026-12-02, raised by WB5c):**
+**Answered by the owner, 2026-12-02 (raised by WB5c that day):** call 6, **the word holds
+`ImageBase()` and Windows is handed the real handle directly** - the owner prefers the louder
+failure in general, more so where CI checks for it, so the based exe stays above 4 GB and a missed
+widening faults. Stage C writes the two lines.
 
-6. **`Game_HInstance` in a based Windows exe.** Not answered; both answers
+6. **`Game_HInstance` in a based Windows exe.** The first answer below is the owner's; both
    are in section 3, "What waves 4 and 5 leave for stage C". One: the word
    holds `ImageBase()` (0x400000) in every based build, and the readers that
    hand a module to the system take `GetModuleHandleW(nullptr)` on based
