@@ -1,0 +1,154 @@
+# Recorded by BOF3X_RECORD (src/hook/input_script.cpp): one pad word a frame from
+# recipe frame 0. BOF3X_LANG=en-US BOF3X_FILTER=point - play it back with the same
+# language, since text timing differs between them. F12 wrote the shots;
+# F1..F11, and any key that ended a pause, are `key KEY 0` steps.
+# The owner's route, 2026-12-03: load, the fishing spot, a cast with a Sinker left on the bottom
+# until the line catches on the rocks (the fishing panel's stage 5), then confirm out through stage 8
+# (LeaderPanel_S8Leave): the second recipe for quicksave unit Y2d (docs/yield-site-record.md 3).
+# 3,261 frames: --minutes 4.
+# save masterAndManillo
+hold start 5
+wait 36
+hold start 6
+wait 6
+hold start 5
+wait 30
+hold start 6
+wait 17
+hold start 6
+wait 41
+hold circle 4
+wait 41
+hold circle 3
+wait 38
+hold circle 4
+wait 52
+hold square 2
+hold square+down+left 107
+hold down+left 1
+wait 10
+hold left 1
+hold square+down+left 30
+hold square+left 4
+hold square+up+left 24
+hold square+left 7
+hold square+down+left 11
+hold square+down 4
+hold square+down+left 14
+hold square+left 5
+hold square+up+left 16
+hold square+left 2
+hold square+down+left 4
+hold down+left 5
+hold circle+down+left 3
+hold down+left 4
+hold circle+down+left 3
+hold down+left 1
+wait 3
+hold circle 3
+wait 67
+hold triangle 6
+wait 7
+hold circle 5
+wait 17
+hold triangle 4
+wait 22
+hold circle 4
+wait 9
+hold down 3
+wait 6
+hold circle 4
+wait 5
+hold down 4
+wait 6
+hold down 3
+wait 4
+hold down 3
+wait 3
+hold down 2
+wait 13
+hold up 3
+wait 31
+hold circle 3
+wait 12
+hold cross 4
+wait 7
+hold cross 3
+wait 12
+hold circle 4
+wait 8
+hold circle 5
+wait 451
+hold circle 61
+hold circle+right 64
+hold circle 40
+wait 4
+hold circle 5
+wait 16
+hold circle 6
+wait 76
+hold circle 72
+wait 22
+hold circle 57
+hold circle+left 3
+hold circle 15
+hold circle+up+left 4
+hold circle 4
+hold circle+left 1
+hold circle+up+left 4
+hold circle 3
+hold circle+up+left 4
+hold circle 4
+hold circle+right 4
+hold circle 9
+hold circle+right 5
+hold circle 3
+hold circle+right 4
+hold circle 2
+hold circle+right 5
+hold circle 2
+hold circle+right 5
+hold circle 1
+hold circle+right 5
+hold circle 3
+hold circle+right 4
+hold circle 2
+hold circle+right 5
+hold circle 55
+wait 52
+hold triangle 4
+wait 24
+hold circle 5
+wait 1
+hold down 3
+wait 6
+hold circle 4
+wait 3
+hold down 16
+wait 28
+hold down 3
+wait 90
+hold down 1
+wait 252
+hold up 4
+wait 6
+hold up 3
+wait 5
+hold up 3
+wait 113
+hold down 1
+wait 15
+hold circle 4
+wait 14
+hold cross 4
+wait 5
+hold cross 5
+wait 16
+hold circle 3
+wait 13
+hold circle 4
+wait 59
+hold circle 35
+wait 440
+hold circle 2
+wait 132
