@@ -173,7 +173,7 @@ namespace sound {
 void KeyOffEffectVoices() {
     for (std::uint32_t voice = 16; voice <= 23; ++voice) {
         const std::uint32_t channel = voice >= 0x17 ? voice - 0x17 : voice;
-        void* const playing = reinterpret_cast<void*>(Sound_Channels[channel]);
+        void* const playing = Wide(void*, Sound_Channels[channel]);
         if (!playing) continue;
         g.sndbuf_stop(playing);
         Sound_Channels[channel] = 0;
