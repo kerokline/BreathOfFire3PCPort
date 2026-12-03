@@ -110,7 +110,7 @@ bool DoubleHitSword(unsigned actor) {
 
 using HookFn = void (__cdecl*)(int);
 
-void EventHook(int n) { reinterpret_cast<HookFn>(PtrAt(::bof3::Img(battle_actions::at::kEventHook.v)))(n); }
+void EventHook(int n) { CodeFn(HookFn, static_cast<std::uint32_t>(battle_actions::Long(battle_actions::At(::bof3::Img(battle_actions::at::kEventHook.v)))))(n); }
 
 // A block's actor fields - 0x904B34's or 0x904B44's (+8 the object, +0xC
 // its action record, +2 / +4 / +6 the screen position) - for a member: the

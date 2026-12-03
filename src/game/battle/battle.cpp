@@ -148,7 +148,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleMagicRow_Run(v
     if ((static_cast<std::uint32_t>(battle_fx_tasks::Long(battle_fx_tasks::At(::bof3::Img(battle_fx_tasks::at::kRoundFlags.v)))) & 0x800) == 0) return;
     const unsigned row = Sc()[5];
     if (row >= battle_fx_tasks::at::kMagicRowCount) bof3::Fatal("BattleMagicRow_Run: row %u, past Magic_Rows' 151", row);
-    reinterpret_cast<battle_fx_tasks::Handler>(PtrAtBattleFxTasks(::bof3::Img(battle_fx_tasks::at::kMagicRows.v) + row * 8 + 4))();
+    CodeFn(battle_fx_tasks::Handler, static_cast<std::uint32_t>(battle_fx_tasks::Long(battle_fx_tasks::At(::bof3::Img(battle_fx_tasks::at::kMagicRows.v) + row * 8 + 4))))();
 }
 
 void Battle_Inject() {
