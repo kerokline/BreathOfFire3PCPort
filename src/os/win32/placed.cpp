@@ -112,10 +112,49 @@ void WriteLimits(const Limits& l) {
     *DeallocationSlot() = l.dealloc;
 }
 
+// The stack guarantee (os/placed.h; the wide-image round's stage C, R6): the
+// placed range is committed whole and its guard is a closed range, not a guard
+// page, so an overflow there faults with no stack left below it and the
+// process ends unreported (tools/platform_probe/based_start_win.cpp, the
+// overflow cases: exit 0xC0000005, no handler of ours). SetThreadStackGuarantee
+// called on the range makes the system raise STATUS_STACK_OVERFLOW with
+// kGuarantee bytes still free for the handlers (the probe: the vectored handler
+// and the filter both ran); it turns the range's lowest pages into guard pages
+// and raises StackLimit, so the range gives up its lowest 72 KB (measured: words
+// 0x61000..0x72000 PAGE_GUARD, StackLimit 0x72000, on the window stack
+// 0x60000..0x160000). It is the thread's setting from then on, as the system
+// keeps it: no call lowers it.
+constexpr ULONG kGuarantee = 0x10000;
+
+struct PlacedRun {
+    void (*fn)(void*);
+    void* arg;
+    DWORD error;   // SetThreadStackGuarantee's, and fn not run; 0 when fn ran
+};
+
+// The guarantee, in a frame of its own: 0, or the error that refused it.
+[[gnu::noinline]] DWORD Guarantee() {
+    ULONG bytes = kGuarantee;
+    if (SetThreadStackGuarantee(&bytes)) return 0;
+    const DWORD error = GetLastError();
+    return error ? error : ERROR_INVALID_PARAMETER;
+}
+
+// The first function on the placed range: the guarantee, then fn(arg) as a
+// tail call, so fn's frame lies where it lay without the guarantee (the
+// engine's first rsp, and the task slices Task_SetStackBase places from it,
+// are the same words with and without it).
+void PlacedEntry(void* p) {
+    auto* run = static_cast<PlacedRun*>(p);
+    run->error = Guarantee();
+    if (run->error) return;
+    [[clang::musttail]] return run->fn(run->arg);
+}
+
 }  // namespace
 
-// fn(arg) on [limit, base): the thread block's limits the range's for the run
-// (os/placed.h).
+// fn(arg) on [limit, base): the thread block's limits the range's for the run,
+// the stack guarantee set there first (os/placed.h).
 bool RunOnPlacedStack(void* limit, void* base, void (*fn)(void*), void* arg) noexcept {
     const auto lo = reinterpret_cast<std::uintptr_t>(limit), hi = reinterpret_cast<std::uintptr_t>(base);
     // A second run from inside one is refused, as posix/placed.cpp refuses it:
@@ -128,9 +167,14 @@ bool RunOnPlacedStack(void* limit, void* base, void (*fn)(void*), void* arg) noe
     const Limits old = ReadLimits();
     WriteLimits({base, limit, limit});
     t_placed = true;
-    Bof3_PlacedSwitch(base, fn, arg);
+    PlacedRun run{fn, arg, 0};
+    Bof3_PlacedSwitch(base, &PlacedEntry, &run);
     t_placed = false;
     WriteLimits(old);
+    if (run.error) {
+        SetLastError(run.error);
+        return false;
+    }
     return true;
 }
 
