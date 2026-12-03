@@ -357,10 +357,22 @@ inline constexpr std::uint32_t kRoomHi = 0x02000000;
 // window, never freed; ready before any initialiser (design 2.3 step 1): a
 // bump allocator whose cursor is constant-initialised (common/window_room.cpp).
 // A room that cannot hold the block, or a commit the system refuses, is a
-// Fatal naming the block.
-void* RoomTake(std::size_t bytes, std::size_t align);
+// Fatal naming the block. `name`, `file` and `line` are the declaration's, for
+// the block's log line (RoomLog).
+void* RoomTake(std::size_t bytes, std::size_t align, const char* name, const char* file, unsigned line);
 // The bytes taken so far, from kRoomLo (for a message).
 std::size_t RoomUsed();
+// The bytes committed so far, from kRoomLo: every 64 KB grain up to the end of
+// the last block taken, and nothing past it. A word of the room at or past
+// kRoomLo + RoomCommitted() names an uncommitted page.
+std::size_t RoomCommitted();
+// One log line a block, `room        <name> 0x0XXXXXXX <bytes> (<file>:<line>)`
+// (docs/state-hash.md 9.5: the place of each object of ours a word names, for
+// the based run's comparison with the narrow one): the blocks taken so far -
+// at start-up, before the log was open - and from then on each block as it is
+// taken. Called once, by the start-up, once the log is open
+// (span_words::BeforeInjects).
+void RoomLog();
 // The object and its initialiser in one aggregate, so an array is
 // constructed in place as a scalar is (an array placement new is not).
 template <class T, std::size_t A = alignof(T)>
@@ -369,7 +381,8 @@ struct alignas(A) Box {
 };
 }  // namespace window
 #define BOF3_IN_WINDOW_BOX(A, T, name, ...)                                                                           \
-    std::type_identity_t<T>& name = (::new (::bof3::window::RoomTake(sizeof(::bof3::window::Box<T, A>), A))        \
+    std::type_identity_t<T>& name = (::new (::bof3::window::RoomTake(sizeof(::bof3::window::Box<T, A>), A, #name,  \
+                                                                     __FILE__, __LINE__))                             \
                                          ::bof3::window::Box<T, A>{__VA_ARGS__})                                      \
                                         ->v
 #define BOF3_IN_WINDOW(T, name, ...) BOF3_IN_WINDOW_BOX(alignof(T), T, name __VA_OPT__(, ) __VA_ARGS__)
