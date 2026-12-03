@@ -24,7 +24,7 @@ them is `nop` padding. The tool's clone rows match the reading call site for
 call site (tail `jmp`s included). One body inside a function: `0x41C2B0`,
 reached only by `0x41C270`'s own tail `jmp` over padding (no other code or
 data names it, an E8 / E9 and dword scan of the image), is taken inside
-`Area121_Kind5CFollow` and not injected on its own.
+`Area121_BoatFollow` and not injected on its own.
 
 | Area | Descriptor | Roots | Block | Fns |
 |--:|---|---|---|--:|
@@ -46,12 +46,12 @@ first runs into the second; the leader table has 2. Its world-map rows for
 **Shared by address with area 104 (group AR2E's band):** the linker folded
 identical code of areas 104 and 121 into one copy each, and the copies
 landed in area 121's block. Area 104's data names `Area121_PlateStart`
-(`0x61BB7C`, its plate state 0), `Area121_RingRise` (`0x61BC40`) and its
+(`0x61BB7C`, its plate state 0), `Area121_SteamRise` (`0x61BC40`) and its
 record 6 names `Area121_DrawDrift` (`0x6539C8`); area 104's code calls
 `Area121_DirectionTo` (`0x415406`), `Area121_MenuButton` (`0x4150C4`),
 `Area121_Request4Button` (`0x4150DE`), `Area121_TurnInput` (`0x4150F4`),
-`Area121_GaugeSprite` (`0x4158C8`, `0x415902`, `0x415920`) and
-`Area121_RingRise` (`0x415BC7`). The other way, area 121's code calls four
+`Area121_DrawEnginePlate` (`0x4158C8`, `0x415902`, `0x415920`) and
+`Area121_SteamRise` (`0x415BC7`). The other way, area 121's code calls four
 functions in area 104's block (section 8).
 
 ## 2. Area 120: three choices
@@ -161,17 +161,25 @@ area the push and step-off halves are inert. Sprite_Current is the leader.
 `Effect_KindHandlers[0x5C]` (`0x6554C0`) is `0x462B60`: the same area-104
 split as the leader's, to `0x415780` there and `0x41C190` elsewhere.
 
+Kind `0x5C` is the boat the player steers, and leader state 12 is its
+controller (the owner, 2026-12-03, from area 104's race against the tides:
+[`area_w2e.md`](area_w2e.md) section 3). The "ring" of states 3 and 4 is a
+steam puff from the funnel; the gauge is the engine's stamina under an
+"ENGINE" plate. Renamed that day: `Area121_Kind5C*` to `Area121_Boat*`,
+`_RingWait` / `_RingRise` to `_SteamWait` / `_SteamRise`, `_GaugeSprite` to
+`_DrawEnginePlate` (the `was` notes in `symbols.toml` keep the old names).
+
 | PC | Name | Size | Root | What |
 |---|---|--:|---|---|
-| `0x41C190` | `Area121_Kind5CRun` | `0x12` | `0x462B6F` (jmp) | `Area121_Kind5CStates` `0x62470C` by `+1` (5; ours aborts past) |
-| `0x41C1B0` | `Area121_Kind5CStart` | `0xB1` | state 0 | `+8` = the leader's facing; `Sprite_InitFromEntry(Area_Descriptors[area] +8's dword + 8)`; `+0x5D..+0x5F` = `0x80`; `+1 + 1`; `Area121_Kind5CFollow`. Unless area `0x68` without key item `0xA`: four `Effect_FindFree` slots become kind `0x5C` at state 3 with delays 0, 8, `0x10`, `0x18` (the rings) |
-| `0x41C270` | `Area121_Kind5CFollow` | `0xDB` | called | the leader's `+0x34`, `+0x38`, `+0x3E`; `Sprite_UpdateScreenA`; then (`0x41C2B0`, this function's tail) under `Draw_PassFlags & 0x1B` a gauge: `Area121_GaugeSprite(0xDC, 0x10, n)` and `0x415940` rows - `Field_StatusBits` bit 6: n 0, rows (0x40, 0), (0x40, 1); the leader's `+0xA` 0: n 0, rows (0x40, 0), (0x40 - the leader's `+0xB`, 1); else n 1 / 2 blinking on `Frame_Counter` bit 1, row (0x40, 0) |
-| `0x41C350` | `Area121_GaugeSprite` | `0x87` | called (and area 104's three) | a draw-mode primitive and a SPRT `0x50 x 0x20` at (x, y), v `(n << 5) + 0x78`, CLUT `0x7B80`, slot 2 |
-| `0x41C3E0` | `Area121_Kind5CFace` | `0x54` | state 1 | while not facing the leader's way: `Area121_Kind5CTurnStep` from either side; neither turning: the leader's facing = its own; `Area121_Kind5CFollow` |
-| `0x41C440` | `Area121_Kind5CTurnStep` | `0xCB` | called | facings a, b within 2 (around the wrap by 8) and not equal: `+0x14` = -/+`0x40`, `+8` one step toward b, the leader's facing = `+8`, `+9` = 8, `Area121_Kind5CTurn`, `+1` = 2, al 1 |
-| `0x41C510` | `Area121_Kind5CTurn` | `0x48` | state 2 | the angle `+0x6C += +0x14`, `& 0xFFF`; `+9 - 1`: at 0 back to state 1 (`Area121_Kind5CFace`), else `Area121_Kind5CFollow` |
-| `0x41C560` | `Area121_RingWait` | `0x4B` | state 3 | `+0xA` counts down; at 0 the ring takes the leader's position `+ 0x800000` up, `Area121_RingRise`, state 4 |
-| `0x41C5B0` | `Area121_RingRise` | `0x1DB` | state 4 (and area 104's) | `+0x3E += 0x10`, above `0x280` back to state 3; under `0x1B` a GTE-transformed semi-transparent diamond of radius `(h >> 7) * 10 + 0x10` at the ring (`MapView_LinkPrimAt`) |
+| `0x41C190` | `Area121_BoatRun` | `0x12` | `0x462B6F` (jmp) | `Area121_BoatStates` `0x62470C` by `+1` (5; ours aborts past) |
+| `0x41C1B0` | `Area121_BoatStart` | `0xB1` | state 0 | `+8` = the leader's facing; `Sprite_InitFromEntry(Area_Descriptors[area] +8's dword + 8)`; `+0x5D..+0x5F` = `0x80`; `+1 + 1`; `Area121_BoatFollow`. Unless area `0x68` without key item `0xA`: four `Effect_FindFree` slots become kind `0x5C` at state 3 with delays 0, 8, `0x10`, `0x18` (the rings) |
+| `0x41C270` | `Area121_BoatFollow` | `0xDB` | called | the leader's `+0x34`, `+0x38`, `+0x3E`; `Sprite_UpdateScreenA`; then (`0x41C2B0`, this function's tail) under `Draw_PassFlags & 0x1B` a gauge: `Area121_DrawEnginePlate(0xDC, 0x10, n)` and `0x415940` rows - `Field_StatusBits` bit 6: n 0, rows (0x40, 0), (0x40, 1); the leader's `+0xA` 0: n 0, rows (0x40, 0), (0x40 - the leader's `+0xB`, 1); else n 1 / 2 blinking on `Frame_Counter` bit 1, row (0x40, 0) |
+| `0x41C350` | `Area121_DrawEnginePlate` | `0x87` | called (and area 104's three) | a draw-mode primitive and a SPRT `0x50 x 0x20` at (x, y), v `(n << 5) + 0x78`, CLUT `0x7B80`, slot 2 |
+| `0x41C3E0` | `Area121_BoatFace` | `0x54` | state 1 | while not facing the leader's way: `Area121_BoatTurnStep` from either side; neither turning: the leader's facing = its own; `Area121_BoatFollow` |
+| `0x41C440` | `Area121_BoatTurnStep` | `0xCB` | called | facings a, b within 2 (around the wrap by 8) and not equal: `+0x14` = -/+`0x40`, `+8` one step toward b, the leader's facing = `+8`, `+9` = 8, `Area121_BoatTurn`, `+1` = 2, al 1 |
+| `0x41C510` | `Area121_BoatTurn` | `0x48` | state 2 | the angle `+0x6C += +0x14`, `& 0xFFF`; `+9 - 1`: at 0 back to state 1 (`Area121_BoatFace`), else `Area121_BoatFollow` |
+| `0x41C560` | `Area121_SteamWait` | `0x4B` | state 3 | `+0xA` counts down; at 0 the ring takes the leader's position `+ 0x800000` up, `Area121_SteamRise`, state 4 |
+| `0x41C5B0` | `Area121_SteamRise` | `0x1DB` | state 4 (and area 104's) | `+0x3E += 0x10`, above `0x280` back to state 3; under `0x1B` a GTE-transformed semi-transparent diamond of radius `(h >> 7) * 10 + 0x10` at the ring (`MapView_LinkPrimAt`) |
 | `0x41C790` | `Area121_DrawTopBand` | `0xDD` | `EffectKind18_States` entry 70 (`0x654184`) | with `Cond_ByteFE` 1 or 2 and pass bit 2: an opaque POLY_G4 across the top of the screen, height `Area121_BandHeights[Cond_ByteFE]` (`0x624720`), blue at the top edge, white at the bottom, slot 7 |
 | `0x41C870` | `Area121_Trigger38` | `0x1D` | `Field_ObjectTriggers` id 38 (`0x662EB4`) | `ScriptFlags_Set40`; tail kind `0x9039F3` = `0x2C` (`0x56DE50`, the world map's field-hook runner), state 0, arg `0xE`; al 0 |
 
@@ -188,7 +196,7 @@ reproduced as the original makes it and described here.
    the leader's facing, sets bit 0 of `0x80B124`. Reachable in area 121's
    leader state 12 whenever a push meets no object two steps on. Ours makes
    the same read and write (no abort: the original does not fault here).
-2. **`Area121_Kind5CStart` writes an effect record from `Effect_FindFree`
+2. **`Area121_BoatStart` writes an effect record from `Effect_FindFree`
    unchecked**: with no free slot (`0xFF`) the four stores land in "record
    255" (`0x7E9160`). Reproduced (S09's breath pool is the precedent).
    Ours aborts only on an area number past `Area_Descriptors`' 200 or a null
@@ -200,7 +208,7 @@ reproduced as the original makes it and described here.
    four entries), `Area121_Cells` by `+0xB` unchecked (one record, then
    zeros and the next data), the unchecked `.data` dispatches (ours aborts
    past each of the eight tables) - area 45's set, [`area_w1b.md`](area_w1b.md).
-5. **Area 104's check inside area 121's code**: `Area121_Kind5CStart` tests
+5. **Area 104's check inside area 121's code**: `Area121_BoatStart` tests
    area `0x68` for the key item, but `0x462B60` never sends area 104 here -
    dead in this copy (the folded body is shared; area 104's own `0x415780`
    is AR2E's).
@@ -230,7 +238,7 @@ world-map copies' searches), D154 (dead branches) in
 - **Inbound from outside the band** (for the rebinding pass): engine
   `0x52FE9F` (jmp, `Field_LeaderStates[12]`) into `Area121_LeaderRun`;
   engine `0x462B6F` (jmp, `Effect_KindHandlers[0x5C]`) into
-  `Area121_Kind5CRun`; `EffectKind18_States[70]` names `Area121_DrawTopBand`;
+  `Area121_BoatRun`; `EffectKind18_States[70]` names `Area121_DrawTopBand`;
   `Field_ObjectTriggers` id 38 names `Area121_Trigger38`; area 104's code
   and data (AR2E) into seven functions (section 1).
 - `analysis/calltrace/entries_logic.txt`: 45 lines appended; nine extents
@@ -512,59 +520,59 @@ function's 6,000, 4,000 in the world map, 8,000 in the leader).
 | H73 | 121 leader | Turn: bit 11 | Area121_TurnInput 1645 |
 | H74 | 121 leader | Turn: bit 8 keeps | Area121_TurnInput 613 |
 | H75 | 121 leader | Turn: & 0xF | Area121_TurnInput 1562 |
-| I1 | 121 fx | Kind5CRun: the next state | Area121_Kind5CRun 6000 |
-| I2 | 121 fx | Start: facing from +9 | Area121_Kind5CStart 5725 |
-| I3 | 121 fx | Start: entry + 0xC | Area121_Kind5CStart 6000 |
-| I4 | 121 fx | Start: +0x5E 0x81 | Area121_Kind5CStart 5998 |
-| I5 | 121 fx | Start: + 2 | Area121_Kind5CStart 6000 |
-| I6 | 121 fx | Start: key item 0xB | Area121_Kind5CStart 1339 |
-| I7 | 121 fx | Start: area 0x69 | Area121_Kind5CStart 1347 |
-| I8 | 121 fx | Start: three rings | Area121_Kind5CStart 5558 |
-| I9 | 121 fx | Start: kind 0x5D | Area121_Kind5CStart 5558 |
-| I10 | 121 fx | Start: rings at state 4 | Area121_Kind5CStart 5558 |
-| I11 | 121 fx | Start: delays by 4 | Area121_Kind5CStart 5558 |
-| I12 | 121 fx | Follow: height from +0x3C | Area121_Kind5CFollow 6000 |
-| I13 | 121 fx | Follow: status bit 5 | Area121_Kind5CFollow 1931 |
-| I14 | 121 fx | Follow: row 0x3F | Area121_Kind5CFollow 2092 |
-| I15 | 121 fx | Follow: 0x3F - charge | Area121_Kind5CFollow 1057 |
-| I16 | 121 fx | Follow: blink by bit 0 | Area121_Kind5CFollow 546 |
-| I17 | 121 fx | Follow: +0xB tested | Area121_Kind5CFollow 1053 |
-| I18 | 121 fx | Follow: pass 0x1A | Area121_Kind5CFollow 686 |
-| I19 | 121 fx | Gauge: v by << 4 | Area121_GaugeSprite 4712 |
-| I20 | 121 fx | Gauge: width 0x51 | Area121_GaugeSprite 6000 |
-| I21 | 121 fx | Gauge: commit 0x18 | Area121_GaugeSprite 6000 |
-| I22 | 121 fx | Gauge: y unsigned | Area121_GaugeSprite 2324 |
-| I23 | 121 fx | Face: only above | Area121_Kind5CFace 1324 |
-| I24 | 121 fx | Face: ^ 2 | Area121_Kind5CFace 2137 |
-| I25 | 121 fx | Face: the leader from +9 | Area121_Kind5CFace 1387 |
-| I26 | 121 fx | TurnStep: a + 7 | Area121_Kind5CTurnStep 196 |
-| I27 | 121 fx | TurnStep: b + 7 | Area121_Kind5CTurnStep 643 |
-| I28 | 121 fx | TurnStep: within 3 | Area121_Kind5CTurnStep 491 |
-| I29 | 121 fx | TurnStep: -0x41 | Area121_Kind5CTurnStep 1169 |
-| I30 | 121 fx | TurnStep: 0x41 | Area121_Kind5CTurnStep 2286 |
-| I31 | 121 fx | TurnStep: 7 frames | Area121_Kind5CTurnStep 3433 |
-| I32 | 121 fx | TurnStep: state 3 | Area121_Kind5CTurnStep 3456 |
-| I33 | 121 fx | TurnStep: the leader not turned | Area121_Kind5CTurnStep 2672 |
-| I34 | 121 fx | TurnStep: wrap from 2 | Area121_Kind5CTurnStep 1208 |
-| I35 | 121 fx | Turn: & 0x7FF | Area121_Kind5CTurn 3098 |
-| I36 | 121 fx | Turn: back to 2 | Area121_Kind5CTurn 1344 |
-| I37 | 121 fx | Turn: minus | Area121_Kind5CTurn 4496 |
-| I38 | 121 fx | Turn: follows at 0 | Area121_Kind5CTurn 1344 |
-| I39 | 121 fx | RingWait: - 2 | Area121_RingWait 4383 |
-| I40 | 121 fx | RingWait: + 0x400000 | Area121_RingWait 1617 |
-| I41 | 121 fx | RingWait: + 2 | Area121_RingWait 1617 |
-| I42 | 121 fx | RingRise: + 0x11 | Area121_RingRise 6000 |
-| I43 | 121 fx | RingRise: at 0x280 | Area121_RingRise 275 |
-| I44 | 121 fx | RingRise: x - 0x3FFF | Area121_RingRise 168 |
-| I45 | 121 fx | RingRise: h >> 1 | Area121_RingRise 563 |
-| I46 | 121 fx | RingRise: radius + 0x11 | Area121_RingRise 4126 |
-| I47 | 121 fx | RingRise: CLUT 0x78CB | Area121_RingRise 4126 |
-| I48 | 121 fx | RingRise: v 0x4F | Area121_RingRise 4126 |
-| I49 | 121 fx | RingRise: opaque | Area121_RingRise 4126 |
-| I50 | 121 fx | RingRise: link dy 2 | Area121_RingRise 4126 |
-| I51 | 121 fx | RingRise: v1 y + r | Area121_RingRise 4126 |
-| I52 | 121 fx | RingRise: a rotation | Area121_RingRise 602 |
-| I53 | 121 fx | RingRise: no translation set | Area121_RingRise 2412 |
+| I1 | 121 fx | Kind5CRun: the next state | Area121_BoatRun 6000 |
+| I2 | 121 fx | Start: facing from +9 | Area121_BoatStart 5725 |
+| I3 | 121 fx | Start: entry + 0xC | Area121_BoatStart 6000 |
+| I4 | 121 fx | Start: +0x5E 0x81 | Area121_BoatStart 5998 |
+| I5 | 121 fx | Start: + 2 | Area121_BoatStart 6000 |
+| I6 | 121 fx | Start: key item 0xB | Area121_BoatStart 1339 |
+| I7 | 121 fx | Start: area 0x69 | Area121_BoatStart 1347 |
+| I8 | 121 fx | Start: three rings | Area121_BoatStart 5558 |
+| I9 | 121 fx | Start: kind 0x5D | Area121_BoatStart 5558 |
+| I10 | 121 fx | Start: rings at state 4 | Area121_BoatStart 5558 |
+| I11 | 121 fx | Start: delays by 4 | Area121_BoatStart 5558 |
+| I12 | 121 fx | Follow: height from +0x3C | Area121_BoatFollow 6000 |
+| I13 | 121 fx | Follow: status bit 5 | Area121_BoatFollow 1931 |
+| I14 | 121 fx | Follow: row 0x3F | Area121_BoatFollow 2092 |
+| I15 | 121 fx | Follow: 0x3F - charge | Area121_BoatFollow 1057 |
+| I16 | 121 fx | Follow: blink by bit 0 | Area121_BoatFollow 546 |
+| I17 | 121 fx | Follow: +0xB tested | Area121_BoatFollow 1053 |
+| I18 | 121 fx | Follow: pass 0x1A | Area121_BoatFollow 686 |
+| I19 | 121 fx | Gauge: v by << 4 | Area121_DrawEnginePlate 4712 |
+| I20 | 121 fx | Gauge: width 0x51 | Area121_DrawEnginePlate 6000 |
+| I21 | 121 fx | Gauge: commit 0x18 | Area121_DrawEnginePlate 6000 |
+| I22 | 121 fx | Gauge: y unsigned | Area121_DrawEnginePlate 2324 |
+| I23 | 121 fx | Face: only above | Area121_BoatFace 1324 |
+| I24 | 121 fx | Face: ^ 2 | Area121_BoatFace 2137 |
+| I25 | 121 fx | Face: the leader from +9 | Area121_BoatFace 1387 |
+| I26 | 121 fx | TurnStep: a + 7 | Area121_BoatTurnStep 196 |
+| I27 | 121 fx | TurnStep: b + 7 | Area121_BoatTurnStep 643 |
+| I28 | 121 fx | TurnStep: within 3 | Area121_BoatTurnStep 491 |
+| I29 | 121 fx | TurnStep: -0x41 | Area121_BoatTurnStep 1169 |
+| I30 | 121 fx | TurnStep: 0x41 | Area121_BoatTurnStep 2286 |
+| I31 | 121 fx | TurnStep: 7 frames | Area121_BoatTurnStep 3433 |
+| I32 | 121 fx | TurnStep: state 3 | Area121_BoatTurnStep 3456 |
+| I33 | 121 fx | TurnStep: the leader not turned | Area121_BoatTurnStep 2672 |
+| I34 | 121 fx | TurnStep: wrap from 2 | Area121_BoatTurnStep 1208 |
+| I35 | 121 fx | Turn: & 0x7FF | Area121_BoatTurn 3098 |
+| I36 | 121 fx | Turn: back to 2 | Area121_BoatTurn 1344 |
+| I37 | 121 fx | Turn: minus | Area121_BoatTurn 4496 |
+| I38 | 121 fx | Turn: follows at 0 | Area121_BoatTurn 1344 |
+| I39 | 121 fx | RingWait: - 2 | Area121_SteamWait 4383 |
+| I40 | 121 fx | RingWait: + 0x400000 | Area121_SteamWait 1617 |
+| I41 | 121 fx | RingWait: + 2 | Area121_SteamWait 1617 |
+| I42 | 121 fx | RingRise: + 0x11 | Area121_SteamRise 6000 |
+| I43 | 121 fx | RingRise: at 0x280 | Area121_SteamRise 275 |
+| I44 | 121 fx | RingRise: x - 0x3FFF | Area121_SteamRise 168 |
+| I45 | 121 fx | RingRise: h >> 1 | Area121_SteamRise 563 |
+| I46 | 121 fx | RingRise: radius + 0x11 | Area121_SteamRise 4126 |
+| I47 | 121 fx | RingRise: CLUT 0x78CB | Area121_SteamRise 4126 |
+| I48 | 121 fx | RingRise: v 0x4F | Area121_SteamRise 4126 |
+| I49 | 121 fx | RingRise: opaque | Area121_SteamRise 4126 |
+| I50 | 121 fx | RingRise: link dy 2 | Area121_SteamRise 4126 |
+| I51 | 121 fx | RingRise: v1 y + r | Area121_SteamRise 4126 |
+| I52 | 121 fx | RingRise: a rotation | Area121_SteamRise 602 |
+| I53 | 121 fx | RingRise: no translation set | Area121_SteamRise 2412 |
 | I54 | 121 fx | Band: 3 drawn | Area121_DrawTopBand 247 |
 | I55 | 121 fx | Band: mode 0x96 | Area121_DrawTopBand 1058 |
 | I56 | 121 fx | Band: 319 wide | Area121_DrawTopBand 1058 |

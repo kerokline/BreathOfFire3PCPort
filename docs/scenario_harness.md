@@ -1219,7 +1219,7 @@ comment.
 |---|---|---|---|
 | `EffectKindA7_DrawGlow` `0x491E30` | `{kAll, kAll, kU8}` | `{kAll, kU16, kU8}` | the size is the low word: `short sz[2] = {size, size}` (`rest_3f.cpp`), `mov ax, word [esp + 0x60]` at `0x491E81` (R3F) |
 | `EffectKind18Sub41_DrawPanels` `0x5100B0` | `{kAll, kAll}` | `{kU16, kU16}` | the lift multiplies a vertex byte into a word (`imul ecx, ebx` at `0x510123`, the product stored as a word), the texture is shifted up 16 (`(texture << 16) \| 0xBB009120`, `rest_3g.cpp`): neither upper half reaches anything (R3G) |
-| `LeaderPanel_LeaveOnPress` `0x52B330` | `{kAll}`, garbage | `{kU16}`, `kByte` 0..1 | `and eax, edx; test ax, ax` (`0x52B33A`); `mov al, 1` (`0x52B351`) or `xor al, al` (`0x52B362`), the rest of eax what it was (R1G; E1E's own row has the same mask) |
+| `FishingPanel_LeaveOnPress` `0x52B330` | `{kAll}`, garbage | `{kU16}`, `kByte` 0..1 | `and eax, edx; test ax, ax` (`0x52B33A`); `mov al, 1` (`0x52B351`) or `xor al, al` (`0x52B362`), the rest of eax what it was (R1G; E1E's own row has the same mask) |
 | `Sprite_LoadPalette` (`kField`) | `{kAll, kAll}`, `deref {8, 0}` | `{kAll, kAll}`, no `deref`, `FxPalette` | the callee writes 32 words at `dst` and reads nothing there; the 8-byte hash of what `dst` held before the call passed R1A's C74 (a stride 0x20 for 0x40) wherever the palettes were alike. The pointer is logged by value, as R1A's own listing does, and `FxPalette` writes the 0x40 bytes with noise where they lie in the regions, so a group that keeps them compares the destination after the call. In field mode the palettes `0x80D380..` are in no standard region: there the value log is what compares |
 
 **New `kField` rows** (registered for every group, after its own listing and

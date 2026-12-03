@@ -7,8 +7,8 @@
 #include "game/effect_1f_callees.h"
 #include "game/field_e1_callees.h"
 
-namespace leader_panel::at {
+namespace fishing_panel::at {
 using namespace ::effect_1e::at;
 using namespace ::effect_1f::at;
 using namespace ::field_e1::at;
-}  // namespace leader_panel::at
+}  // namespace fishing_panel::at

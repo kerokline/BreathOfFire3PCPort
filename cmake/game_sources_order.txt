@@ -982,7 +982,7 @@ src/game/field/party_action.cpp
 src/game/field/rest_1a_fuzz.cpp
 src/game/field/rest_1c_fuzz.cpp
 src/game/field/rest_1g_fuzz.cpp
-src/game/field/leader_panel.cpp
+src/game/field/fishing_panel.cpp
 src/game/field/rest_1f_fuzz.cpp
 src/game/field/rest_1d_fuzz.cpp
 src/game/scenario/linked_object.cpp

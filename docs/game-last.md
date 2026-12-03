@@ -73,7 +73,7 @@ write of the byte -
 
 | Site | Function | Write |
 |---|---|---|
-| `0x52B12B` | `LeaderPanel_S11Switch` (`rest_1g.cpp`) | 0 (the four trade bytes `0x93985C..0x93985F` cleared) |
+| `0x52B12B` | `FishingPanel_S11Switch` (`rest_1g.cpp`) | 0 (the four trade bytes `0x93985C..0x93985F` cleared) |
 | `0x5939DA` | `ItemTrade_OpenWait` (`field_e2.cpp`, a step of state 0) | 1 |
 | `0x593BDB` | `ItemTrade_PickItem` (`field_e2.cpp`, a step of state 1) | + 1 (cancel: 1 to 2) |
 | `0x594174`, `0x5941CD` | `ItemTrade_LeaveAsk` (`effect_1g.cpp`, a step of state 2) | - 1 (2 back to 1) |

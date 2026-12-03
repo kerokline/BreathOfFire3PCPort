@@ -27235,3 +27235,4 @@ pc	name	kind	unit	old_path	old_first	old_def	old_last	new_path	base
 0x46D850	EffectKind18_Start	func	tu_46b7a0	src/game/worldmap_area.cpp	708	710	716	src/game/effect/effect_kind_34.cpp	d3e6abb3
 		file		src/game/worldmap_area_fuzz.cpp	1	1	811	src/game/area/worldmap_area_fuzz.cpp	b29e27f3
 		file		src/game/yes_no_layout.cpp	1	1	408	src/game/menu/yes_no_layout.cpp	b29e27f3
+		file		src/game/field/leader_panel.cpp	1	1	3566	src/game/field/fishing_panel.cpp	068553b6

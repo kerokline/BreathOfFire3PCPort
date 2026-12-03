@@ -631,8 +631,8 @@ the doc that has the reading.
 - **D310's format `0x654900..0x654904`:** keep the engine's own string, or take
   the disc's copy that `immref` finds in `SCENARIO/SCENA10.EMI` on PSX-US (a
   DIV-0101 amendment)? [`exe-immediate-places.md`](exe-immediate-places.md) 4.
-- **The two `LeaderPanel` `psx` entries** `0x528CD0` (`LeaderPanel_S1Choose`)
-  and `0x5295F0` (`LeaderPanel_S4Run`): FP's and OT's methods share nothing and
+- **The two `FishingPanel` `psx` entries** `0x528CD0` (`FishingPanel_S1Choose`)
+  and `0x5295F0` (`FishingPanel_S4Run`): FP's and OT's methods share nothing and
   both derive another twin than the entry's. Correct them?
   [`install-gap-pairs.md`](install-gap-pairs.md) 2.3, [`exe-immediate-places.md`](exe-immediate-places.md) 3.
 - ~~**A Defender exclusion** for the build and harness folders~~ - made: the

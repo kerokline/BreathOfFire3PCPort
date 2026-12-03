@@ -152,7 +152,7 @@ quad's far edge samples the texel past its art - which DIV-0010 fixed for the
 `SPRT` handlers and not for `D3d_DrawPolyFT4`. The owner's reading ("it moves with
 the energy bar, an over-read of the pixel, not its own quad") is the mechanism.
 
-**The code.** `Area104_DrawGauge` (`area_w2e.cpp`, also area 121's) draws each bar
+**The code.** `Area104_DrawEngineGauge` (`area_w2e.cpp`, also area 121's) draws each bar
 as one FT4: y 29..39 (10 px), v `0xD8..0xE0` (8 texels), u `0x98` (the back bar,
 CLUT `0x780B`) or `0x90` (the front, `0x780E`) to `u + 4` over the bar's width
 (4 texels, 16 px each at full width). `D3d_DrawPolyFT4` takes every corner

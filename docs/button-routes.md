@@ -138,7 +138,7 @@ the lake (area 30, mode 8).
 |---|---|---|
 | `f00600` | the area 16 map's legend | the walk; circle at 720..733 enters the fishing spot (Speak on the map, word 0) |
 | `f00845` | stage 1: the banner line starting to scroll, the panel | circle at 808 (READY away) |
-| `f00870` | the gear menu (Gear / Data / Rule, the rod list) | **circle at 850**: stage 1's hard-coded test (`LeaderPanel_S1Buttons`) |
+| `f00870` | the gear menu (Gear / Data / Rule, the rod list) | **circle at 850**: stage 1's hard-coded test (`FishingPanel_S1Buttons`) |
 | `f00990` | the cast: CASTING POWER | circles 872..980 (the menus' confirm, word 7), cross 941 / 952 (cancel) |
 | `f01140` | the reel's banner: the reel line with its circle label | the reel's circles from 1220 on follow |
 

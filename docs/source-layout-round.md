@@ -807,7 +807,7 @@ functions twinned to one PSX function, 2 a bug of ours (the check joined
 copies). **28 twin claims re-pointed** (`1365570a`, `symbols.toml`): 18 twins
 that pointed at another overlay's copy while their own overlay holds one
 (Area16's and Area151's frame and box helpers, `Area75_DrawWindow`,
-`Area121_RingRise`, `Magic117_Brighten`, `Area188_ShiftCameraDown2`) plus 10
+`Area121_SteamRise`, `Magic117_Brighten`, `Area188_ShiftCameraDown2`) plus 10
 companions at the same constant shift, each confirmed by masked words (5
 raw-exact, the rest 1..5 words apart); areas 75, 121, 188 and Magic117 each
 became one unit again, 11 flagged rows cleared, no proposed file changed,

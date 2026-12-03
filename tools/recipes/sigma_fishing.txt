@@ -4,7 +4,7 @@
 # load-menu circles (frames 0..340) made R2 (the same confirm on both the
 # title's defaults and any save's words; no frame moved): the map to the
 # lake, READY, stage 1's banner and presses (circle at 808, 850, ...: the
-# hard-coded LeaderPanel_S1Buttons tests), the gear menus, the cast, the
+# hard-coded FishingPanel_S1Buttons tests), the gear menus, the cast, the
 # reel's banner line labels.
 # Played under BOF3X_LANG=en-US on the PC first; the twin is sigma_fishing_sw.txt
 # (tools/sigma_routes.py).

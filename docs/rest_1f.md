@@ -10,7 +10,7 @@ with capstone and fuzzed through the scenario harness in field mode
 392,000 rounds, 0 mismatches. 108 controls planted one at a time: 105 refused, 3 equivalent mutants not refused, each with its near variant refused (section 5). No recorded route enters any
 of the 49 (section 9): fuzz only.
 
-**Source layout (2026-11-09):** the 49 functions this group took live in the files of their translation units now: `src/game/field/party_action.cpp`, `src/game/field/field_core.cpp`, `src/game/field/leader_panel.cpp` ([`source-layout.md`](source-layout.md)). `src/game/rest_1f.cpp` itself is retired. A `src/game/rest_1f.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/rest_1f.cpp:LINE` answers it.
+**Source layout (2026-11-09):** the 49 functions this group took live in the files of their translation units now: `src/game/field/party_action.cpp`, `src/game/field/field_core.cpp`, `src/game/field/fishing_panel.cpp` ([`source-layout.md`](source-layout.md)). `src/game/rest_1f.cpp` itself is retired. A `src/game/rest_1f.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/rest_1f.cpp:LINE` answers it.
 
 The band is three things, not one (the cut's `unit` column guessed "field
 core" for all 49):
@@ -19,7 +19,7 @@ core" for all 49):
 |---|--:|---|
 | party sets 16, 17, 18 | 38 | the entries of `Field_FormActions` / `Field_ActionBySet` for the three sets, 21 dispatchers below them, their state handlers, three cell pickups and set 18's cell strike, three state handlers other sets' tables share |
 | a raised sprite's cell ahead | 6 | `Field_CellAhead`'s other half (it tail-jumps to `0x527640` when `+0x70` is set) and five helpers |
-| the leader's state 9, stage 0 | 5 | `Field_LeaderStates[9]`, its dispatcher through `LeaderPanel_Stages`, and stage 0's three steps (E1E's `LeaderPanel_*`, [`effect_1e.md`](effect_1e.md)) |
+| the leader's state 9, stage 0 | 5 | `Field_LeaderStates[9]`, its dispatcher through `FishingPanel_Stages`, and stage 0's three steps (E1E's `FishingPanel_*`, [`effect_1e.md`](effect_1e.md)) |
 
 No start is a jump-table case, a shared tail or data: every one is entered
 by a `.data` cell, an `E8` or (`0x527640`) a tail `jmp`, and each has its own
@@ -41,7 +41,7 @@ unmasked (as R0A's helpers read it). "The pose (d)" is
 `Sprite_EnsureAnimation(d)`; `HalfTurn(f)` is `(f - 1) / 2` as `dec; cdq;
 sub; sar` computes it (0 for 0).
 
-### 1.1 The dispatchers (23 + `LeaderPanel_Run`)
+### 1.1 The dispatchers (23 + `FishingPanel_Run`)
 
 Each is `mov ecx, [Sprite_Current]; xor eax, eax; mov al / ax, [ecx + k];
 jmp [eax * 4 + table]` - 0x12 bytes by a byte, 0x13 by the word `+0x2C` -
@@ -65,8 +65,8 @@ cells for recorders) and aborts past the table's own entries (section 7).
 | `PartyAction18_Form0Sub0` | `0x5249B0` | `+3` | `PartyAction18_Form0Sub0Steps` | `PartyAction18_Form0Subs[0]` |
 | `PartyAction18_Form0Sub1` | `0x524D40` | `+3` | `PartyAction18_Form0Sub1Steps` | `PartyAction18_Form0Subs[1]` |
 | `PartyAction18_Form1` / `2` | `0x524E70` / `0x525290` | `+2` | `PartyAction18_Form1States` / `2` | `PartyAction18_Forms[1..2]` |
-| `LeaderPanel_Run` | `0x528880` | `+2` | `LeaderPanel_Stages` (E1E's, 12) | `Field_LeaderStates[9]` |
-| `LeaderPanel_S0` | `0x5288A0` | `+3` | `LeaderPanel_Stage0Steps` | `LeaderPanel_Stages[0]` |
+| `FishingPanel_Run` | `0x528880` | `+2` | `FishingPanel_Stages` (E1E's, 12) | `Field_LeaderStates[9]` |
+| `FishingPanel_S0` | `0x5288A0` | `+3` | `FishingPanel_Stage0Steps` | `FishingPanel_Stages[0]` |
 
 `Field_FormActions` is called by `Field_FormActionState` (the leader's state
 6) and `Field_ActionBySet` by `Field_ActionState` (state 10), both by the
@@ -237,18 +237,18 @@ The turns are `Field_TurnUnless(a, b, to)`; every function re-reads
 
 ### 1.4 The leader's state 9, stage 0
 
-E1E took stages 2..9 of `LeaderPanel_Stages` ([`effect_1e.md`](effect_1e.md));
+E1E took stages 2..9 of `FishingPanel_Stages` ([`effect_1e.md`](effect_1e.md));
 stage 0 and the state's own dispatcher are here, stage 1 is R1G's.
 
-- **`LeaderPanel_S0Begin` `0x5288C0`** - `Fish_Nibbling` `0x6BC716` (read only by the fishing's
+- **`FishingPanel_S0Begin` `0x5288C0`** - `Fish_Nibbling` `0x6BC716` (read only by the fishing's
   `Fish_Swim`; once called the pose byte), the count
   `0x6BC709` and `FieldPanel_DrawBlink`'s switch `0x939A28` cleared; `+0x29 =
   5`; the height word = `AreaMap_Elevation(+0x34, +0x38)`; `Field_State
   +0x89` 0: `Sprite_SetAnimationAt(0xA, 2)`, else `Sprite_SetAnimation(0xB)`;
   `+3` one on.
-- **`LeaderPanel_S0Wait` `0x528940`** - once `Transition_Busy` is 0:
+- **`FishingPanel_S0Wait` `0x528940`** - once `Transition_Busy` is 0:
   effect record 4's `+6 = 0` and its state `+1` one on, `+3` one on.
-- **`LeaderPanel_S0End` `0x528970`** - once effect record 4's state is 4:
+- **`FishingPanel_S0End` `0x528970`** - once effect record 4's state is 4:
   record 1's state one on, `+2` one on (stage 1), `+3 = 0`.
 
 `0x528880` pairs with the PSX `0x801D9B9C` (`pairs_propagated.json`,
@@ -314,7 +314,7 @@ bounds its index):
 | `PartyAction18_Form2States` | `0x6600FC` | 2 | `PartyAction18_Form2` |
 | `PartyFormAction18_Forms` | `0x660104` | 3 | `PartyFormAction18_ByForm` |
 | `PartyAction18_Forms` | `0x660110` | 3 | `PartyAction18_ByForm` |
-| `LeaderPanel_Stage0Steps` | `0x660220` | 3 | `LeaderPanel_S0` by `+3` |
+| `FishingPanel_Stage0Steps` | `0x660220` | 3 | `FishingPanel_S0` by `+3` |
 
 `PartyAction18_Form0Sub0Steps` holds five: its two own steps and
 `0x51D440`, `0x51F850`, `0x522DE0` at `0x6600C0..` - no code names
@@ -335,7 +335,7 @@ above is the reader's reach. Not named here (another group's reader):
 below its own table). `BOF3X_R1F_ONLY=<name>` runs the clones whose name
 contains it (the controls). The 36 state handlers and dispatchers are
 `kSprite`; the 13 helpers `kCall`, the eight that answer with `ret_mask`
-0xFF. The 24 tables (the 23 above and E1E's `LeaderPanel_Stages`) are
+0xFF. The 24 tables (the 23 above and E1E's `FishingPanel_Stages`) are
 swapped for recorders on both sides.
 
 **The callees** (the group's listing, registered before the standard rows):
@@ -405,7 +405,7 @@ its first run. Coverage (calls the originals made) includes `Field_CellKind`
 `Field_TurnUnless` 9,750, the pickups about 3,650 each,
 `PartyAction18_CellStrike` 1,765, `Field_RaisedEdgeTurns` 436,
 `Field_CellPairTurn` 81 (the diagonal one-fraction paths, the thinnest), and
-every entry of the 24 tables (`LeaderPanel_Stages`' twelve about 500 each).
+every entry of the 24 tables (`FishingPanel_Stages`' twelve about 500 each).
 `BOF3X_SHADOW='*'` after the rebinding, at this branch's last code commit
 (2026-10-04, this worktree): exit 0, `inject: 8704 ours, 0 left original`,
 1,020 lines of 0 mismatches and none other (among them `rest_1f`, `rest_0a`
@@ -426,9 +426,9 @@ file and rebuilds. **108 planted: 105 refused, 3 not refused - three equivalent 
 | C02 | `PartyAction17_ByForm` | the form word read as a byte | **not refused**: equivalent - every form word below a table's three entries has a high byte of 0, and one past them aborts. Near variant C03 refused |
 | C03 | `PartyAction17_ByForm` | the form word at +0x2E (C02's near variant) | 5242 of 8000 |
 | C04 | `PartyAction18_Form1` | a state dispatcher by +3 | 5261 of 24000 |
-| C05 | `LeaderPanel_S0` | a step dispatcher by +2 | 5366 of 32000 |
+| C05 | `FishingPanel_S0` | a step dispatcher by +2 | 5366 of 32000 |
 | C06 | `PartyFormAction17_Form0` | through FormAction1's states (same length) | 2682 of 8000 |
-| C07 | `LeaderPanel_Run` | the stage table's entry one on, wrapping | 8000 of 8000 |
+| C07 | `FishingPanel_Run` | the stage table's entry one on, wrapping | 8000 of 8000 |
 | C08 | `PartyAction16_Form2Begin` | the first turn & 0xF | 797 of 8000 |
 | C09 | `PartyAction17_Form1Begin` | the second turn +3 | 1245 of 8000 |
 | C10 | `PartyAction18_Form1Begin` | the rise height less ground | 2474 of 8000 |
@@ -522,12 +522,12 @@ file and rebuilds. **108 planted: 105 refused, 3 not refused - three equivalent 
 | C98 | `Field_RaisedEdgeTurns` | the first probe in direction 3 | 3773 of 8000 |
 | C99 | `Field_ReadCellsRaised` | cell 6 from zs + 1 | 8000 of 8000 |
 | C100 | `Field_ReadCellsRaised` | cell 4 seen from x0 | 8000 of 8000 |
-| C101 | `LeaderPanel_S0Begin` | +0x29 = 4 | 8000 of 8000 |
-| C102 | `LeaderPanel_S0Begin` | animation 0xC | 4780 of 8000 |
-| C103 | `LeaderPanel_S0Begin` | the height not re-read's sprite | 230 of 8000 |
-| C104 | `LeaderPanel_S0Wait` | the wait word ignored | 2769 of 8000 |
-| C105 | `LeaderPanel_S0End` | record 4 at 3 | 4788 of 8000 |
-| C106 | `LeaderPanel_S0End` | +3 kept | 1591 of 8000 |
+| C101 | `FishingPanel_S0Begin` | +0x29 = 4 | 8000 of 8000 |
+| C102 | `FishingPanel_S0Begin` | animation 0xC | 4780 of 8000 |
+| C103 | `FishingPanel_S0Begin` | the height not re-read's sprite | 230 of 8000 |
+| C104 | `FishingPanel_S0Wait` | the wait word ignored | 2769 of 8000 |
+| C105 | `FishingPanel_S0End` | record 4 at 3 | 4788 of 8000 |
+| C106 | `FishingPanel_S0End` | +3 kept | 1591 of 8000 |
 | C107 | `Field_CellClass5` | the 0x2_ search skipping the next cell (C86's near variant) | 25 of 8000 |
 | C108 | `Field_SlopeBetween` | the half cell dropped (C93's near variant) | 5982 of 8000 |
 | C109 | `Field_CellAheadRaised` | the facing held from before Field_ReadCellsRaised (case 0) | 136 of 8000 |
@@ -641,7 +641,7 @@ their own lines (`0x5242B0`, `0x524750`, `0x524BB0`, `0x525150`,
 reached by the shop route. So all 49 are fuzz only; the coordinator's state
 hash covers whatever a route reaches after the merge. The fishing routes
 (R1G's) pass through `Field_LeaderStates[9]`'s later stages; whether they
-enter stage 0 (`LeaderPanel_S0*`) is for that hash to show.
+enter stage 0 (`FishingPanel_S0*`) is for that hash to show.
 
 ## 10. The rebinding
 

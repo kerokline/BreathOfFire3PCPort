@@ -137,13 +137,13 @@ extern "C" void __cdecl EffectKind16_WorldMap(void) { RecordHandler("EffectKind1
 // (WorldMapHud_Run on the Yraall map).
 extern "C" void __cdecl EffectKind58_WorldMap(void) { RecordEntry(0xC)(); }
 
-// original 0x462B60 (Effect_KindHandlers 0x5C): Area104_Kind5CRun in area
-// 0x68, Area121_Kind5CRun anywhere else (both tail jumps).
+// original 0x462B60 (Effect_KindHandlers 0x5C): Area104_BoatRun in area
+// 0x68, Area121_BoatRun anywhere else (both tail jumps).
 extern "C" void __cdecl EffectKind5C_Run(void) {
     if (Game_AreaNumber == 0x68)
-        SH_CALL(Area104_Kind5CRun)();
+        SH_CALL(Area104_BoatRun)();
     else
-        SH_CALL(Area121_Kind5CRun)();
+        SH_CALL(Area121_BoatRun)();
 }
 
 // original 0x462B80 (EffectKind18_States 2 and 3): the record's +0x10

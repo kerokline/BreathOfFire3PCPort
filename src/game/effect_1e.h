@@ -1,4 +1,4 @@
-// Round thirteen group E1E: the leader's state 9 - LeaderPanel_Stages' stages
+// Round thirteen group E1E: the leader's state 9 - FishingPanel_Stages' stages
 // 2..9 and five steps of stage 1, every step of theirs (0x528CD0..0x52A6B0).
 // docs/effect_1e.md.
 #pragma once
