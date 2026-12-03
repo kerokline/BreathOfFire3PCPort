@@ -264,11 +264,14 @@ constexpr std::uint32_t kFaeries = 0x653210;   // the trait records: four stats,
 
 // In the based build the buffers are references bound at start (above), so
 // the table that names them is built at start too, after them.
+// One opening brace for both forms: the tools that read a file's items match
+// braces without the preprocessor (tools/cpp_items.py).
 #if defined(BOF3X_BASED)
-const Table kTables[] = {
+#define LABELS_TABLES_CONST const
 #else
-constexpr Table kTables[] = {
+#define LABELS_TABLES_CONST constexpr
 #endif
+LABELS_TABLES_CONST Table kTables[] = {
     {1, "status words", 2, {{0x66A0E8, 8, 0x573661}, {0x66A0F0, 8, 0x57368F}}, {}, nullptr, true},
     {2, "menu stats", 4, {{0x66A0F8, 8, 0x5738CD}, {0x66A100, 8, 0x573928}, {0x66A108, 8, 0x573965},
                           {0x66A110, 8, 0x5739AB}}, {}, nullptr, false},
