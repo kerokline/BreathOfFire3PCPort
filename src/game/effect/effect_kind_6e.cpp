@@ -83,7 +83,7 @@ void Through(const char* who, U table, unsigned entries, unsigned index, unsigne
     CodeFn(Handler, UL(table + 4 * index))();
 }
 
-unsigned char* Spark() { return reinterpret_cast<unsigned char*>(Effect3c_ShardCursor); }
+unsigned char* Spark() { return Wide(unsigned char*, Effect3c_ShardCursor); }
 
 using RecordFn = void (__cdecl*)(unsigned char*);
 
