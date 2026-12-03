@@ -581,7 +581,7 @@ def main():
 
     w('// --- Functions still Capcom\'s: the name is the original address. ---')
     for e, cc in theirs:
-        w(f'#define {e["name"]} (reinterpret_cast<{fixed_width(e["ret"])} ({cc} *)({fixed_width(e["params"])})>(::bof3::Code({e["pc"]:#x})))')
+        w(f'#define {e["name"]} (CodeFn({fixed_width(e["ret"])} ({cc} *)({fixed_width(e["params"])}), ::bof3::Code({e["pc"]:#x})))')
     w('')
     w('// --- Functions that are ours: the name is our implementation. ---')
     for e, cc in ours:
@@ -597,7 +597,7 @@ def main():
     w('namespace bof3::detail {')
     w('template <class F, std::uint32_t Va>')
     w('struct Original {')
-    w('    operator F() const { return reinterpret_cast<F>(static_cast<std::uintptr_t>(::bof3::Code(Va))); }')
+    w('    operator F() const { return CodeFn(F, ::bof3::Code(Va)); }')
     w('    template <class... A>')
     w('    decltype(auto) operator()(A&&... a) const { return static_cast<F>(*this)(static_cast<A&&>(a)...); }')
     w('};')
