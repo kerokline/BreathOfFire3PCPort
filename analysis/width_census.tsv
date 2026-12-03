@@ -6261,84 +6261,84 @@ site	src/game/world_map_callees.h	84	narrow_call	image	live	reinterpret_cast<sho
 site	src/game/world_map_callees.h	85	narrow_call	image	live	MapView_Origin	Of	inline U MapView_OriginAt() { return Of(MapView_Origin); }
 site	src/game/world_map_callees.h	86	narrow_call	image	live	&Gfx_BufferIndex	Of	inline U Gfx_BufferIndexAt() { return Of(&Gfx_BufferIndex); }
 site	src/game/world_map_callees.h	87	low32	pool	live	draw_pool::Items()	Low32	inline U DrawItemsAt() { return Low32(draw_pool::Items()); }
-site	src/hook/bind.cpp	35	low32	helper_def	live	p	Low32	std::uint32_t Key(const void* p) { return Low32(p); }
-site	src/hook/bind.cpp	49	long	l	live	long	-	using CreateFn = long(__stdcall*)(const void*, void**, void*);
-site	src/hook/bind.cpp	51	long	l	live	long	-	long __stdcall DirectSoundThunk(const void* guid, void** out, void* outer) {
-site	src/hook/bind.cpp	55	fmt_place	word	live	(unsigned)kDirectSoundSlot	%08X	Fatal("bind: DirectSoundCreate's thunk 0x%08X called before its import slot 0x%08X is bound (exe_host.cpp "
-site	src/hook/bind.cpp	55	fmt_place	word	live	(unsigned)kDirectSoundThunk	%08X	Fatal("bind: DirectSoundCreate's thunk 0x%08X called before its import slot 0x%08X is bound (exe_host.cpp "
-site	src/hook/bind.cpp	96	width_if	logic	live	fn	#if defined(__x86_64__)	#if defined(__x86_64__)
-site	src/hook/bind.cpp	148	long	ul	live	unsigned long	-	(unsigned)kSpan, (unsigned)kSpanLo, static_cast<unsigned long>(bof3::os::LastError()));
-site	src/hook/bind.cpp	153	narrow_call	func_ours	live	kBind[i].ours	Key	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
-site	src/hook/bind.cpp	153	narrow_call	func_ours	live	reinterpret_cast<const void*>(&DirectSoundThunk)	Key	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
-site	src/hook/bind.cpp	162	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: the place of 0x%08X overlaps another's jump at byte %u (a row within five bytes of it)",
-site	src/hook/bind.cpp	164	width_if	logic	live	BuildTable	#if defined(__x86_64__)	#if defined(__x86_64__)
-site	src/hook/bind.cpp	172	fmt_place	word	live	(unsigned)from	%08X	Fatal("bind: our function at 0x%08X is beyond a jmp rel32's reach from its row at 0x%08X: bof3x.dll must "
-site	src/hook/bind.cpp	172	fmt_place	word	live	(unsigned)to	%08X	Fatal("bind: our function at 0x%08X is beyond a jmp rel32's reach from its row at 0x%08X: bof3x.dll must "
-site	src/hook/bind.cpp	181	long	ul	live	unsigned long	-	Fatal(" ", (unsigned long)os::LastError());
-site	src/hook/bind.cpp	224	fmt_place	word	live	(unsigned)kSpanHi	%08X	Fatal("bind: row %u, 0x%08X, lies outside the code range 0x%08X..0x%08X the bucket table covers "
-site	src/hook/bind.cpp	224	fmt_place	word	live	(unsigned)kSpanLo	%08X	Fatal("bind: row %u, 0x%08X, lies outside the code range 0x%08X..0x%08X the bucket table covers "
-site	src/hook/bind.cpp	224	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: row %u, 0x%08X, lies outside the code range 0x%08X..0x%08X the bucket table covers "
-site	src/hook/bind.cpp	229	fmt_place	word	live	(unsigned)(va & ~15u)	%08X	Fatal("bind: rows %u (0x%08X) and %u (0x%08X) share the 16-byte bucket 0x%08X: the bucket rule is broken "
-site	src/hook/bind.cpp	229	fmt_place	word	live	(unsigned)kBind[b - 1].va	%08X	Fatal("bind: rows %u (0x%08X) and %u (0x%08X) share the 16-byte bucket 0x%08X: the bucket rule is broken "
-site	src/hook/bind.cpp	229	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: rows %u (0x%08X) and %u (0x%08X) share the 16-byte bucket 0x%08X: the bucket rule is broken "
-site	src/hook/bind.cpp	308	fmt_place	word	live	(unsigned)word	%08X	Fatal("bind: a call through the token 0x%08X, VA 0x%06X (%s+0x%X): no function of ours is bound to that VA "
-site	src/hook/bind.cpp	314	fmt_place	word	live	(unsigned)word	%08X	Fatal("bind: a call through the own page's word 0x%08X, entry %u (%s): %s (docs/based-image-code-words.md "
-site	src/hook/bind.cpp	319	fmt_place	word	live	(unsigned)word	%08X	Fatal("bind: a call through 0x%08X: no code word - not a token, not the own page, not the trap "
-site	src/hook/bind.cpp	391	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: a call to 0x%08X (%s%s+0x%X), which no function of ours stands for in bof3x.exe: Capcom's code is "
-site	src/hook/bind.cpp	422	fmt_place	pointer	live	function	%p	Fatal("bind: the own page is full: %u functions of ours, and %p has no token (docs/based-image-code-words.md "
-site	src/hook/bind.cpp	471	narrow_call	func_ours	live	kBind[a].ours	Key	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
-site	src/hook/bind.cpp	471	narrow_call	func_ours	live	kBind[b].ours	Key	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
-site	src/hook/bind.cpp	477	narrow_call	func_ours	live	kBind[i].ours	Key	std::lower_bound(begin, end, ours, [](std::uint16_t i, std::uint32_t v) { return Key(kBind[i].ours) < v; });
-site	src/hook/bind.cpp	478	narrow_call	func_ours	live	kBind[*p].ours	Key	return p != end && Key(kBind[*p].ours) == ours ? kBind[*p].va : 0;
-site	src/hook/bind.cpp	487	uintptr	-	live	std::uintptr_t	-	const auto at = [](std::uint16_t i) { return reinterpret_cast<std::uintptr_t>(kBind[i].ours); };
-site	src/hook/bind.cpp	493	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t key = reinterpret_cast<std::uintptr_t>(ours);
-site	src/hook/bind.cpp	493	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t key = reinterpret_cast<std::uintptr_t>(ours);
-site	src/hook/bind.cpp	497	uintptr	-	live	std::uintptr_t	-	std::lower_bound(begin, end, key, [&](std::uint16_t i, std::uintptr_t v) { return at(i) < v; });
-site	src/hook/bind.cpp	513	width_if	logic	live	Bind_OwnEntry	#if defined(__x86_64__) && defined(BOF3X_BASED)	#if defined(__x86_64__) && defined(BOF3X_BASED)
-site	src/hook/bind.cpp	528	fmt_place	pointer	live	target	%p	Fatal("bind: import slot %u bound twice, to %p and then %p (docs/based-image-code-words.md 10.6)", index, was,
-site	src/hook/bind.cpp	528	fmt_place	pointer	live	was	%p	Fatal("bind: import slot %u bound twice, to %p and then %p (docs/based-image-code-words.md 10.6)", index, was,
-site	src/hook/bind.cpp	540	long	ul	live	unsigned long	-	Fatal(" ", index, (unsigned long)os::LastError());
-site	src/hook/bind.cpp	546	uintptr	-	live	std::uintptr_t	-	const std::uint64_t t = reinterpret_cast<std::uintptr_t>(target);
-site	src/hook/bind.cpp	550	long	ul	live	unsigned long	-	Fatal(" ", index, (unsigned long)os::LastError());
-site	src/hook/bind.cpp	569	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: %s is injected at 0x%08X, which the bind table does not name: a function of ours with no `impl` "
-site	src/hook/bind.cpp	573	fmt_place	pointer	live	ours	%p	Fatal("bind: %s at 0x%08X is injected as %p, but the bind table binds that VA to %p", name, (unsigned)va, ours,
-site	src/hook/bind.cpp	573	fmt_place	pointer	live	r->ours	%p	Fatal("bind: %s at 0x%08X is injected as %p, but the bind table binds that VA to %p", name, (unsigned)va, ours,
-site	src/hook/bind.cpp	573	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: %s at 0x%08X is injected as %p, but the bind table binds that VA to %p", name, (unsigned)va, ours,
-site	src/hook/bind.cpp	599	fmt_place	word	live	g_checked	%08X	"tokens 0x%08X..0x%08X looked up (a token, no row: the bucket table and kBind), one per VA under its low "
-site	src/hook/bind.cpp	599	fmt_place	word	live	kRows	%08X	"tokens 0x%08X..0x%08X looked up (a token, no row: the bucket table and kBind), one per VA under its low "
-site	src/hook/bind.cpp	605	fmt_place	word	live	g_checked	%08X	"places jumps at 0x%08X..0x%08X, one per VA under its low three bytes; .stub the trap; %u distinct VAs a table placed with "
-site	src/hook/bind.cpp	605	fmt_place	word	live	kRows	%08X	"places jumps at 0x%08X..0x%08X, one per VA under its low three bytes; .stub the trap; %u distinct VAs a table placed with "
-site	src/hook/bind.cpp	610	fmt_place	word	live	(unsigned)Bind_TableLo()	%08X	Log("bind: place table at 0x%08X: not a measured top byte (the five measured were taken: %u ranges "
-site	src/hook/bind.cpp	616	fmt_place	word	live	(unsigned)g_miss[i]	%08X	Log("bind: 0x%08X %s+0x%X", (unsigned)g_miss[i], fn ? fn : "(no [[func]])", (unsigned)(g_miss[i] - start));
-site	src/hook/bind.cpp	622	fmt_place	word	live	(unsigned)kBind[i].va	%08X	if (listed++ < 16) Log("bind: bound, not injected in this start: 0x%08X", (unsigned)kBind[i].va);
-site	src/hook/bind.cpp	655	fmt_place	word	live	(unsigned)kBind[i - 1].va	%08X	Fatal("bind self-test: rows %u and %u are not ascending (0x%08X, 0x%08X)", i - 1, i, (unsigned)kBind[i - 1].va,
-site	src/hook/bind.cpp	655	fmt_place	word	live	(unsigned)kBind[i].va	%08X	Fatal("bind self-test: rows %u and %u are not ascending (0x%08X, 0x%08X)", i - 1, i, (unsigned)kBind[i - 1].va,
-site	src/hook/bind.cpp	663	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: row %u, 0x%08X, is outside the code range", i, (unsigned)r.va);
-site	src/hook/bind.cpp	664	fmt_place	word	live	(unsigned)r.va	%08X	if (Bind_Ours(r.va) != r.ours) Fatal("bind self-test: 0x%08X does not look up as its row", (unsigned)r.va);
-site	src/hook/bind.cpp	669	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: the token of 0x%08X does not look up as its row", (unsigned)r.va);
-site	src/hook/bind.cpp	673	fmt_place	pointer	live	r.ours	%p	if (Bind_VaOf(Key(r.ours)) != 0) Fatal("bind self-test: our function %p reads as a code place", r.ours);
-site	src/hook/bind.cpp	673	narrow_call	func_ours	live	r.ours	Key	if (Bind_VaOf(Key(r.ours)) != 0) Fatal(" ", r.ours);
-site	src/hook/bind.cpp	677	fmt_place	word	live	(unsigned)r.va	%08X	if (!fn || start != r.va) Fatal("bind self-test: 0x%08X has no [[func]] of its own", (unsigned)r.va);
-site	src/hook/bind.cpp	680	fmt_place	word	live	(unsigned)Code(r.va)	%08X	Fatal("bind self-test: 0x%08X places as 0x%08X, not 0x%08X", (unsigned)r.va, (unsigned)Code(r.va),
-site	src/hook/bind.cpp	680	fmt_place	word	live	(unsigned)expect	%08X	Fatal("bind self-test: 0x%08X places as 0x%08X, not 0x%08X", (unsigned)r.va, (unsigned)Code(r.va),
-site	src/hook/bind.cpp	680	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: 0x%08X places as 0x%08X, not 0x%08X", (unsigned)r.va, (unsigned)Code(r.va),
-site	src/hook/bind.cpp	682	fmt_place	word	live	(unsigned)r.va	%08X	if (CodePlace(expect) != expect) Fatal("bind self-test: the place of 0x%08X is placed again", (unsigned)r.va);
-site	src/hook/bind.cpp	683	fmt_place	word	live	(unsigned)r.va	%08X	if (IsCodeWord(expect) != true) Fatal("bind self-test: 0x%08X's place is not a code word", (unsigned)r.va);
-site	src/hook/bind.cpp	688	fmt_place	word	live	(unsigned)expect	%08X	Fatal("bind self-test: the place 0x%08X does not map back to 0x%08X alone", (unsigned)expect, (unsigned)r.va);
-site	src/hook/bind.cpp	688	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: the place 0x%08X does not map back to 0x%08X alone", (unsigned)expect, (unsigned)r.va);
-site	src/hook/bind.cpp	694	fmt_place	word	live	(unsigned)expect	%08X	Fatal("bind self-test: a word inside the token 0x%08X looks up", (unsigned)expect);
-site	src/hook/bind.cpp	699	narrow_call	func_ours	live	r.ours	Key	if (e[0] != 0xE9 || expect + 5 + static_cast<std::uint32_t>(rel) != Key(r.ours))
-site	src/hook/bind.cpp	700	fmt_place	pointer	live	r.ours	%p	Fatal("bind self-test: the place 0x%08X does not jump to %p", (unsigned)expect, r.ours);
-site	src/hook/bind.cpp	700	fmt_place	word	live	(unsigned)expect	%08X	Fatal("bind self-test: the place 0x%08X does not jump to %p", (unsigned)expect, r.ours);
-site	src/hook/bind.cpp	705	fmt_place	word	live	(unsigned)r.va	%08X	if (Bind_Ours(r.va + 1) != nullptr) Fatal("bind self-test: 0x%08X + 1 looks up", (unsigned)r.va);
-site	src/hook/bind.cpp	708	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: the word 0x%08X + 1 is not the trap", (unsigned)r.va);
-site	src/hook/bind.cpp	730	narrow_call	func_ours	live	reinterpret_cast<const void*>(&DirectSoundThunk)	Key	Bind_VaOf(Key(reinterpret_cast<const void*>(&DirectSoundThunk))) != 0)
-site	src/hook/bind.cpp	732	fmt_place	word	live	(unsigned)kDirectSoundSlot	%08X	Fatal("bind self-test: DirectSoundCreate's thunk is not ours, or its slot 0x%08X is empty",
-site	src/hook/bind.cpp	747	fmt_place	word	live	(unsigned)trap	%08X	Fatal("bind self-test: the trap 0x%08X does not look up as the window's .stub", (unsigned)trap);
-site	src/hook/bind.cpp	766	fmt_place	pointer	live	f	%p	Fatal("bind self-test: own-page entry %u, word 0x%08X, does not look up as %p alone, or reads as a code "
-site	src/hook/bind.cpp	766	fmt_place	word	live	(unsigned)word	%08X	Fatal("bind self-test: own-page entry %u, word 0x%08X, does not look up as %p alone, or reads as a code "
-site	src/hook/bind.cpp	770	fmt_place	pointer	live	f	%p	Fatal("bind self-test: %p, own-page entry %u, is not given its token 0x%08X again", f, k, (unsigned)word);
-site	src/hook/bind.cpp	770	fmt_place	word	live	(unsigned)word	%08X	Fatal("bind self-test: %p, own-page entry %u, is not given its token 0x%08X again", f, k, (unsigned)word);
+site	src/hook/bind.cpp	36	low32	helper_def	live	p	Low32	std::uint32_t Key(const void* p) { return Low32(p); }
+site	src/hook/bind.cpp	50	long	l	live	long	-	using CreateFn = long(__stdcall*)(const void*, void**, void*);
+site	src/hook/bind.cpp	59	long	l	live	long	-	long __stdcall DirectSoundThunk(const void* guid, void** out, void* outer) {
+site	src/hook/bind.cpp	63	fmt_place	word	live	(unsigned)kDirectSoundSlot	%08X	Fatal("bind: DirectSoundCreate's thunk 0x%08X called before its import slot 0x%08X is bound (exe_host.cpp "
+site	src/hook/bind.cpp	63	fmt_place	word	live	(unsigned)kDirectSoundThunk	%08X	Fatal("bind: DirectSoundCreate's thunk 0x%08X called before its import slot 0x%08X is bound (exe_host.cpp "
+site	src/hook/bind.cpp	104	width_if	logic	live	CodeFn	#if defined(__x86_64__)	#if defined(__x86_64__)
+site	src/hook/bind.cpp	156	long	ul	live	unsigned long	-	(unsigned)kSpan, (unsigned)kSpanLo, static_cast<unsigned long>(bof3::os::LastError()));
+site	src/hook/bind.cpp	161	narrow_call	func_ours	live	kBind[i].ours	Key	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
+site	src/hook/bind.cpp	161	narrow_call	func_ours	live	reinterpret_cast<const void*>(&DirectSoundThunk)	Key	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
+site	src/hook/bind.cpp	170	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: the place of 0x%08X overlaps another's jump at byte %u (a row within five bytes of it)",
+site	src/hook/bind.cpp	172	width_if	logic	live	BuildTable	#if defined(__x86_64__)	#if defined(__x86_64__)
+site	src/hook/bind.cpp	180	fmt_place	word	live	(unsigned)from	%08X	Fatal("bind: our function at 0x%08X is beyond a jmp rel32's reach from its row at 0x%08X: bof3x.dll must "
+site	src/hook/bind.cpp	180	fmt_place	word	live	(unsigned)to	%08X	Fatal("bind: our function at 0x%08X is beyond a jmp rel32's reach from its row at 0x%08X: bof3x.dll must "
+site	src/hook/bind.cpp	189	long	ul	live	unsigned long	-	Fatal(" ", (unsigned long)os::LastError());
+site	src/hook/bind.cpp	232	fmt_place	word	live	(unsigned)kSpanHi	%08X	Fatal("bind: row %u, 0x%08X, lies outside the code range 0x%08X..0x%08X the bucket table covers "
+site	src/hook/bind.cpp	232	fmt_place	word	live	(unsigned)kSpanLo	%08X	Fatal("bind: row %u, 0x%08X, lies outside the code range 0x%08X..0x%08X the bucket table covers "
+site	src/hook/bind.cpp	232	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: row %u, 0x%08X, lies outside the code range 0x%08X..0x%08X the bucket table covers "
+site	src/hook/bind.cpp	237	fmt_place	word	live	(unsigned)(va & ~15u)	%08X	Fatal("bind: rows %u (0x%08X) and %u (0x%08X) share the 16-byte bucket 0x%08X: the bucket rule is broken "
+site	src/hook/bind.cpp	237	fmt_place	word	live	(unsigned)kBind[b - 1].va	%08X	Fatal("bind: rows %u (0x%08X) and %u (0x%08X) share the 16-byte bucket 0x%08X: the bucket rule is broken "
+site	src/hook/bind.cpp	237	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: rows %u (0x%08X) and %u (0x%08X) share the 16-byte bucket 0x%08X: the bucket rule is broken "
+site	src/hook/bind.cpp	316	fmt_place	word	live	(unsigned)word	%08X	Fatal("bind: a call through the token 0x%08X, VA 0x%06X (%s+0x%X): no function of ours is bound to that VA "
+site	src/hook/bind.cpp	322	fmt_place	word	live	(unsigned)word	%08X	Fatal("bind: a call through the own page's word 0x%08X, entry %u (%s): %s (docs/based-image-code-words.md "
+site	src/hook/bind.cpp	327	fmt_place	word	live	(unsigned)word	%08X	Fatal("bind: a call through 0x%08X: no code word - not a token, not the own page, not the trap "
+site	src/hook/bind.cpp	399	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: a call to 0x%08X (%s%s+0x%X), which no function of ours stands for in bof3x.exe: Capcom's code is "
+site	src/hook/bind.cpp	430	fmt_place	pointer	live	function	%p	Fatal("bind: the own page is full: %u functions of ours, and %p has no token (docs/based-image-code-words.md "
+site	src/hook/bind.cpp	479	narrow_call	func_ours	live	kBind[a].ours	Key	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
+site	src/hook/bind.cpp	479	narrow_call	func_ours	live	kBind[b].ours	Key	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
+site	src/hook/bind.cpp	485	narrow_call	func_ours	live	kBind[i].ours	Key	std::lower_bound(begin, end, ours, [](std::uint16_t i, std::uint32_t v) { return Key(kBind[i].ours) < v; });
+site	src/hook/bind.cpp	486	narrow_call	func_ours	live	kBind[*p].ours	Key	return p != end && Key(kBind[*p].ours) == ours ? kBind[*p].va : 0;
+site	src/hook/bind.cpp	495	uintptr	-	live	std::uintptr_t	-	const auto at = [](std::uint16_t i) { return reinterpret_cast<std::uintptr_t>(kBind[i].ours); };
+site	src/hook/bind.cpp	501	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t key = reinterpret_cast<std::uintptr_t>(ours);
+site	src/hook/bind.cpp	501	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t key = reinterpret_cast<std::uintptr_t>(ours);
+site	src/hook/bind.cpp	505	uintptr	-	live	std::uintptr_t	-	std::lower_bound(begin, end, key, [&](std::uint16_t i, std::uintptr_t v) { return at(i) < v; });
+site	src/hook/bind.cpp	521	width_if	logic	live	Bind_OwnEntry	#if defined(__x86_64__) && defined(BOF3X_BASED)	#if defined(__x86_64__) && defined(BOF3X_BASED)
+site	src/hook/bind.cpp	536	fmt_place	pointer	live	target	%p	Fatal("bind: import slot %u bound twice, to %p and then %p (docs/based-image-code-words.md 10.6)", index, was,
+site	src/hook/bind.cpp	536	fmt_place	pointer	live	was	%p	Fatal("bind: import slot %u bound twice, to %p and then %p (docs/based-image-code-words.md 10.6)", index, was,
+site	src/hook/bind.cpp	548	long	ul	live	unsigned long	-	Fatal(" ", index, (unsigned long)os::LastError());
+site	src/hook/bind.cpp	554	uintptr	-	live	std::uintptr_t	-	const std::uint64_t t = reinterpret_cast<std::uintptr_t>(target);
+site	src/hook/bind.cpp	558	long	ul	live	unsigned long	-	Fatal(" ", index, (unsigned long)os::LastError());
+site	src/hook/bind.cpp	577	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: %s is injected at 0x%08X, which the bind table does not name: a function of ours with no `impl` "
+site	src/hook/bind.cpp	581	fmt_place	pointer	live	ours	%p	Fatal("bind: %s at 0x%08X is injected as %p, but the bind table binds that VA to %p", name, (unsigned)va, ours,
+site	src/hook/bind.cpp	581	fmt_place	pointer	live	r->ours	%p	Fatal("bind: %s at 0x%08X is injected as %p, but the bind table binds that VA to %p", name, (unsigned)va, ours,
+site	src/hook/bind.cpp	581	fmt_place	word	live	(unsigned)va	%08X	Fatal("bind: %s at 0x%08X is injected as %p, but the bind table binds that VA to %p", name, (unsigned)va, ours,
+site	src/hook/bind.cpp	607	fmt_place	word	live	g_checked	%08X	"tokens 0x%08X..0x%08X looked up (a token, no row: the bucket table and kBind), one per VA under its low "
+site	src/hook/bind.cpp	607	fmt_place	word	live	kRows	%08X	"tokens 0x%08X..0x%08X looked up (a token, no row: the bucket table and kBind), one per VA under its low "
+site	src/hook/bind.cpp	613	fmt_place	word	live	g_checked	%08X	"places jumps at 0x%08X..0x%08X, one per VA under its low three bytes; .stub the trap; %u distinct VAs a table placed with "
+site	src/hook/bind.cpp	613	fmt_place	word	live	kRows	%08X	"places jumps at 0x%08X..0x%08X, one per VA under its low three bytes; .stub the trap; %u distinct VAs a table placed with "
+site	src/hook/bind.cpp	618	fmt_place	word	live	(unsigned)Bind_TableLo()	%08X	Log("bind: place table at 0x%08X: not a measured top byte (the five measured were taken: %u ranges "
+site	src/hook/bind.cpp	624	fmt_place	word	live	(unsigned)g_miss[i]	%08X	Log("bind: 0x%08X %s+0x%X", (unsigned)g_miss[i], fn ? fn : "(no [[func]])", (unsigned)(g_miss[i] - start));
+site	src/hook/bind.cpp	630	fmt_place	word	live	(unsigned)kBind[i].va	%08X	if (listed++ < 16) Log("bind: bound, not injected in this start: 0x%08X", (unsigned)kBind[i].va);
+site	src/hook/bind.cpp	663	fmt_place	word	live	(unsigned)kBind[i - 1].va	%08X	Fatal("bind self-test: rows %u and %u are not ascending (0x%08X, 0x%08X)", i - 1, i, (unsigned)kBind[i - 1].va,
+site	src/hook/bind.cpp	663	fmt_place	word	live	(unsigned)kBind[i].va	%08X	Fatal("bind self-test: rows %u and %u are not ascending (0x%08X, 0x%08X)", i - 1, i, (unsigned)kBind[i - 1].va,
+site	src/hook/bind.cpp	671	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: row %u, 0x%08X, is outside the code range", i, (unsigned)r.va);
+site	src/hook/bind.cpp	672	fmt_place	word	live	(unsigned)r.va	%08X	if (Bind_Ours(r.va) != r.ours) Fatal("bind self-test: 0x%08X does not look up as its row", (unsigned)r.va);
+site	src/hook/bind.cpp	677	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: the token of 0x%08X does not look up as its row", (unsigned)r.va);
+site	src/hook/bind.cpp	681	fmt_place	pointer	live	r.ours	%p	if (Bind_VaOf(Key(r.ours)) != 0) Fatal("bind self-test: our function %p reads as a code place", r.ours);
+site	src/hook/bind.cpp	681	narrow_call	func_ours	live	r.ours	Key	if (Bind_VaOf(Key(r.ours)) != 0) Fatal(" ", r.ours);
+site	src/hook/bind.cpp	685	fmt_place	word	live	(unsigned)r.va	%08X	if (!fn || start != r.va) Fatal("bind self-test: 0x%08X has no [[func]] of its own", (unsigned)r.va);
+site	src/hook/bind.cpp	688	fmt_place	word	live	(unsigned)Code(r.va)	%08X	Fatal("bind self-test: 0x%08X places as 0x%08X, not 0x%08X", (unsigned)r.va, (unsigned)Code(r.va),
+site	src/hook/bind.cpp	688	fmt_place	word	live	(unsigned)expect	%08X	Fatal("bind self-test: 0x%08X places as 0x%08X, not 0x%08X", (unsigned)r.va, (unsigned)Code(r.va),
+site	src/hook/bind.cpp	688	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: 0x%08X places as 0x%08X, not 0x%08X", (unsigned)r.va, (unsigned)Code(r.va),
+site	src/hook/bind.cpp	690	fmt_place	word	live	(unsigned)r.va	%08X	if (CodePlace(expect) != expect) Fatal("bind self-test: the place of 0x%08X is placed again", (unsigned)r.va);
+site	src/hook/bind.cpp	691	fmt_place	word	live	(unsigned)r.va	%08X	if (IsCodeWord(expect) != true) Fatal("bind self-test: 0x%08X's place is not a code word", (unsigned)r.va);
+site	src/hook/bind.cpp	696	fmt_place	word	live	(unsigned)expect	%08X	Fatal("bind self-test: the place 0x%08X does not map back to 0x%08X alone", (unsigned)expect, (unsigned)r.va);
+site	src/hook/bind.cpp	696	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: the place 0x%08X does not map back to 0x%08X alone", (unsigned)expect, (unsigned)r.va);
+site	src/hook/bind.cpp	702	fmt_place	word	live	(unsigned)expect	%08X	Fatal("bind self-test: a word inside the token 0x%08X looks up", (unsigned)expect);
+site	src/hook/bind.cpp	707	narrow_call	func_ours	live	r.ours	Key	if (e[0] != 0xE9 || expect + 5 + static_cast<std::uint32_t>(rel) != Key(r.ours))
+site	src/hook/bind.cpp	708	fmt_place	pointer	live	r.ours	%p	Fatal("bind self-test: the place 0x%08X does not jump to %p", (unsigned)expect, r.ours);
+site	src/hook/bind.cpp	708	fmt_place	word	live	(unsigned)expect	%08X	Fatal("bind self-test: the place 0x%08X does not jump to %p", (unsigned)expect, r.ours);
+site	src/hook/bind.cpp	713	fmt_place	word	live	(unsigned)r.va	%08X	if (Bind_Ours(r.va + 1) != nullptr) Fatal("bind self-test: 0x%08X + 1 looks up", (unsigned)r.va);
+site	src/hook/bind.cpp	716	fmt_place	word	live	(unsigned)r.va	%08X	Fatal("bind self-test: the word 0x%08X + 1 is not the trap", (unsigned)r.va);
+site	src/hook/bind.cpp	738	narrow_call	func_ours	live	reinterpret_cast<const void*>(&DirectSoundThunk)	Key	Bind_VaOf(Key(reinterpret_cast<const void*>(&DirectSoundThunk))) != 0)
+site	src/hook/bind.cpp	740	fmt_place	word	live	(unsigned)kDirectSoundSlot	%08X	Fatal("bind self-test: DirectSoundCreate's thunk is not ours, or its slot 0x%08X is empty",
+site	src/hook/bind.cpp	755	fmt_place	word	live	(unsigned)trap	%08X	Fatal("bind self-test: the trap 0x%08X does not look up as the window's .stub", (unsigned)trap);
+site	src/hook/bind.cpp	774	fmt_place	pointer	live	f	%p	Fatal("bind self-test: own-page entry %u, word 0x%08X, does not look up as %p alone, or reads as a code "
+site	src/hook/bind.cpp	774	fmt_place	word	live	(unsigned)word	%08X	Fatal("bind self-test: own-page entry %u, word 0x%08X, does not look up as %p alone, or reads as a code "
+site	src/hook/bind.cpp	778	fmt_place	pointer	live	f	%p	Fatal("bind self-test: %p, own-page entry %u, is not given its token 0x%08X again", f, k, (unsigned)word);
+site	src/hook/bind.cpp	778	fmt_place	word	live	(unsigned)word	%08X	Fatal("bind self-test: %p, own-page entry %u, is not given its token 0x%08X again", f, k, (unsigned)word);
 site	src/hook/bind.h	100	width_if	logic	live	Bind_SelfTest	#if defined(__x86_64__)	#if defined(__x86_64__)
 site	src/hook/calltrace.cpp	170	long	l	live	long	-	(long)g_frame);
 site	src/hook/calltrace.cpp	175	long	ul	live	unsigned long	-	(unsigned long)g_entry[i], (unsigned long)g_count[i]);

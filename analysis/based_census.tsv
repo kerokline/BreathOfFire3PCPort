@@ -3620,32 +3620,33 @@ site	src/game/world_map_callees.h	84	narrow_call	image	image	-	reinterpret_cast<
 site	src/game/world_map_callees.h	85	narrow_call	image	image	-	MapView_Origin	Of	inline U MapView_OriginAt() { return Of(MapView_Origin); }
 site	src/game/world_map_callees.h	86	narrow_call	image	image	-	&Gfx_BufferIndex	Of	inline U Gfx_BufferIndexAt() { return Of(&Gfx_BufferIndex); }
 site	src/game/world_map_callees.h	87	low32	pool	image	-	draw_pool::Items()	Low32	inline U DrawItemsAt() { return Low32(draw_pool::Items()); }
-site	src/hook/bind.cpp	53	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&fn, Wide(const void*, Img(kDirectSoundSlot)), sizeof fn);
-site	src/hook/bind.cpp	120	widen_use	Wide	word	-	src/common/image_base.h	-	void* const at = os::MemAlloc(Wide(void*, lo), bytes, os::Prot::ReadWrite);
-site	src/hook/bind.cpp	121	widen_use	Wide	word	-	src/common/image_base.h	-	if (at == Wide(void*, lo)) return at;
-site	src/hook/bind.cpp	149	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const t = Wide(std::uint8_t*, top | kSpanLo);
-site	src/hook/bind.cpp	153	narrow_call	func_ours	code	-	kBind[i].ours	Key	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
-site	src/hook/bind.cpp	153	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(&DirectSoundThunk)	Key	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
-site	src/hook/bind.cpp	155	widen_use	Wide	word	-	src/common/image_base.h	-	auto* e = Wide(std::uint8_t*, from);
-site	src/hook/bind.cpp	296	widen_use	Wide	word	-	src/common/image_base.h	-	if (word - Img(image::kCodeLo) < kSpan) return Wide(const void*, word);
-site	src/hook/bind.cpp	330	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* base = Wide(const std::uint8_t*, ImageBase());
-site	src/hook/bind.cpp	471	narrow_call	func_ours	code	-	kBind[a].ours	Key	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
-site	src/hook/bind.cpp	471	narrow_call	func_ours	code	-	kBind[b].ours	Key	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
-site	src/hook/bind.cpp	477	narrow_call	func_ours	code	-	kBind[i].ours	Key	std::lower_bound(begin, end, ours, [](std::uint16_t i, std::uint32_t v) { return Key(kBind[i].ours) < v; });
-site	src/hook/bind.cpp	478	narrow_call	func_ours	code	-	kBind[*p].ours	Key	return p != end && Key(kBind[*p].ours) == ours ? kBind[*p].va : 0;
-site	src/hook/bind.cpp	487	uintptr	uintptr	address	-	std::uintptr_t	-	const auto at = [](std::uint16_t i) { return reinterpret_cast<std::uintptr_t>(kBind[i].ours); };
-site	src/hook/bind.cpp	493	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t key = reinterpret_cast<std::uintptr_t>(ours);
-site	src/hook/bind.cpp	493	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t key = reinterpret_cast<std::uintptr_t>(ours);
-site	src/hook/bind.cpp	497	uintptr	uintptr	param	-	std::uintptr_t	-	std::lower_bound(begin, end, key, [&](std::uint16_t i, std::uintptr_t v) { return at(i) < v; });
-site	src/hook/bind.cpp	538	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const e = Wide(std::uint8_t*, place);
-site	src/hook/bind.cpp	546	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uint64_t t = reinterpret_cast<std::uintptr_t>(target);
-site	src/hook/bind.cpp	634	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&w, Wide(const void*, Img(va)), 4);
-site	src/hook/bind.cpp	673	narrow_call	func_ours	code	-	r.ours	Key	if (Bind_VaOf(Key(r.ours)) != 0) Fatal(" ", r.ours);
-site	src/hook/bind.cpp	696	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* e = Wide(const std::uint8_t*, expect);
-site	src/hook/bind.cpp	699	narrow_call	func_ours	code	-	r.ours	Key	if (e[0] != 0xE9 || expect + 5 + static_cast<std::uint32_t>(rel) != Key(r.ours))
-site	src/hook/bind.cpp	724	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&slot, Wide(const void*, Img(kDirectSoundSlot)), 4);
-site	src/hook/bind.cpp	730	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(&DirectSoundThunk)	Key	Bind_VaOf(Key(reinterpret_cast<const void*>(&DirectSoundThunk))) != 0)
-site	src/hook/bind.cpp	746	widen_use	Wide	word	-	src/common/image_base.h	-	if (Lookup(trap) != Wide(const void*, trap))
+site	src/hook/bind.cpp	61	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&word, Wide(const void*, Img(kDirectSoundSlot)), 4);
+site	src/hook/bind.cpp	66	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(CreateFn, word)(guid, out, outer);
+site	src/hook/bind.cpp	128	widen_use	Wide	word	-	src/common/image_base.h	-	void* const at = os::MemAlloc(Wide(void*, lo), bytes, os::Prot::ReadWrite);
+site	src/hook/bind.cpp	129	widen_use	Wide	word	-	src/common/image_base.h	-	if (at == Wide(void*, lo)) return at;
+site	src/hook/bind.cpp	157	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const t = Wide(std::uint8_t*, top | kSpanLo);
+site	src/hook/bind.cpp	161	narrow_call	func_ours	code	-	kBind[i].ours	Key	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
+site	src/hook/bind.cpp	161	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(&DirectSoundThunk)	Key	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
+site	src/hook/bind.cpp	163	widen_use	Wide	word	-	src/common/image_base.h	-	auto* e = Wide(std::uint8_t*, from);
+site	src/hook/bind.cpp	304	widen_use	Wide	word	-	src/common/image_base.h	-	if (word - Img(image::kCodeLo) < kSpan) return Wide(const void*, word);
+site	src/hook/bind.cpp	338	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* base = Wide(const std::uint8_t*, ImageBase());
+site	src/hook/bind.cpp	479	narrow_call	func_ours	code	-	kBind[a].ours	Key	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
+site	src/hook/bind.cpp	479	narrow_call	func_ours	code	-	kBind[b].ours	Key	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
+site	src/hook/bind.cpp	485	narrow_call	func_ours	code	-	kBind[i].ours	Key	std::lower_bound(begin, end, ours, [](std::uint16_t i, std::uint32_t v) { return Key(kBind[i].ours) < v; });
+site	src/hook/bind.cpp	486	narrow_call	func_ours	code	-	kBind[*p].ours	Key	return p != end && Key(kBind[*p].ours) == ours ? kBind[*p].va : 0;
+site	src/hook/bind.cpp	495	uintptr	uintptr	address	-	std::uintptr_t	-	const auto at = [](std::uint16_t i) { return reinterpret_cast<std::uintptr_t>(kBind[i].ours); };
+site	src/hook/bind.cpp	501	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t key = reinterpret_cast<std::uintptr_t>(ours);
+site	src/hook/bind.cpp	501	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t key = reinterpret_cast<std::uintptr_t>(ours);
+site	src/hook/bind.cpp	505	uintptr	uintptr	param	-	std::uintptr_t	-	std::lower_bound(begin, end, key, [&](std::uint16_t i, std::uintptr_t v) { return at(i) < v; });
+site	src/hook/bind.cpp	546	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const e = Wide(std::uint8_t*, place);
+site	src/hook/bind.cpp	554	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uint64_t t = reinterpret_cast<std::uintptr_t>(target);
+site	src/hook/bind.cpp	642	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&w, Wide(const void*, Img(va)), 4);
+site	src/hook/bind.cpp	681	narrow_call	func_ours	code	-	r.ours	Key	if (Bind_VaOf(Key(r.ours)) != 0) Fatal(" ", r.ours);
+site	src/hook/bind.cpp	704	widen_use	Wide	word	-	src/common/image_base.h	-	const auto* e = Wide(const std::uint8_t*, expect);
+site	src/hook/bind.cpp	707	narrow_call	func_ours	code	-	r.ours	Key	if (e[0] != 0xE9 || expect + 5 + static_cast<std::uint32_t>(rel) != Key(r.ours))
+site	src/hook/bind.cpp	732	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&slot, Wide(const void*, Img(kDirectSoundSlot)), 4);
+site	src/hook/bind.cpp	738	narrow_call	func_ours	code	-	reinterpret_cast<const void*>(&DirectSoundThunk)	Key	Bind_VaOf(Key(reinterpret_cast<const void*>(&DirectSoundThunk))) != 0)
+site	src/hook/bind.cpp	754	widen_use	Wide	word	-	src/common/image_base.h	-	if (Lookup(trap) != Wide(const void*, trap))
 site	src/hook/calltrace.cpp	133	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(std::uint8_t*, addr);
 site	src/hook/calltrace.cpp	253	low32	windows	system	never	rec->ExceptionAddress	Low32	auto addr = Low32(rec->ExceptionAddress);
 site	src/hook/calltrace.cpp	259	low32	unread	unread	never	reinterpret_cast<const void*>(*reinterpret_cast<const std::uintptr_t*>(CtxSp(*ctx)))	Low32	std::uint32_t caller = Low32(reinterpret_cast<const void*>(*reinterpret_cast<const std::uintptr_t*>(CtxSp(*ctx))));
@@ -4176,9 +4177,9 @@ site	src/render/render_shim.cpp	1010	low32	unread	unread	never	texture	Low32	if 
 #count widen_alt_side_native	19
 #count widen_alt_side_value_in_pointer	6
 #count widen_alt_side_word	1
-#count widen_use	1082
+#count widen_use	1083
 #count widen_use_files	477
-#count widen_use_side_code	573
+#count widen_use_side_code	574
 #count widen_use_side_handle	2
 #count widen_use_side_system	14
 #count widen_use_side_value_in_pointer	6
