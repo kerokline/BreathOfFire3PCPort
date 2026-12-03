@@ -13,7 +13,7 @@ width is read from the build's bof3x.exe; only the README's last paragraph
 differs, and the bundled importer is the same amd64 Python either way:
 
     bof3x-launcher.exe  bof3x.dll  bof3x.exe  music-names.tsv  save-names.tsv
-    README.txt  LICENSE  THIRD_PARTY.md  THIRD_PARTY_RUNTIME.txt
+    README.txt  LICENSE  THIRD_PARTY.md  THIRD_PARTY_RUNTIME.txt  recomplauncher.json
     licenses/             the notices of the work inside the launcher (the
                           drawn one since docs/launcher-portable.md stage P6):
                           dear-imgui/LICENSE.txt from the build's fetched tree,
@@ -42,6 +42,7 @@ executable's folder):
 
     bof3x  bof3x-launcher  libSDL3.so.0  libdxvk_d3d11.so.0  libdxvk_dxgi.so.0
     music-names.tsv  save-names.tsv  README.txt  LICENSE  THIRD_PARTY.md
+    recomplauncher.json
     licenses/             the zip's three, and dxvk/ and sdl3/ from the
                           build's fetched trees (the two libraries it ships)
     runtime/tools/        the zip's reached tools, and requirements.txt
@@ -118,7 +119,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_reuse import SHIPPED_DATA as DATA   # noqa: E402
 from strip_symbols import debug_sections   # noqa: E402
 # Copied beside the launcher.
-TOP = [("LICENSE", "LICENSE"), ("docs/THIRD_PARTY.md", "THIRD_PARTY.md")]
+# recomplauncher.json: RecompLauncher reads it only from the top of the
+# release (never from the repository), so every zip and tarball carries it
+# beside the launcher (docs/recomplauncher.md).
+TOP = [("LICENSE", "LICENSE"), ("docs/THIRD_PARTY.md", "THIRD_PARTY.md"),
+       ("recomplauncher.json", "recomplauncher.json")]
 BUILD_FILES = ("bof3x-launcher.exe", "bof3x.dll", "bof3x.exe", "music-names.tsv", "save-names.tsv")
 # The notices of the third-party work inside the launcher (the drawn one since
 # stage P6 of docs/launcher-portable.md; docs/THIRD_PARTY.md sections 6 and 7),
