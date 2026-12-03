@@ -109,7 +109,11 @@ namespace {
 // the recorders' log compared.
 
 constexpr unsigned kLog = 512, kRecords = 8;
-unsigned char g_records[kRecords * 4];   // what the objects' +0x54 point at
+// What the objects' +0x54 point at, words the fuzz writes into the game's
+// objects (kRegions, made at start-up in every build): in the window in the
+// based build (common/image_base.h BOF3_IN_WINDOW), the array as before on
+// the others.
+BOF3_IN_WINDOW(unsigned char[kRecords * 4], g_records);
 struct Entry { std::uint32_t what, current, a, b; };
 Entry g_log[kLog];
 unsigned g_log_n, g_seed;
