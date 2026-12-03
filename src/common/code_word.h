@@ -30,13 +30,11 @@
 //                  so no member of GameData changes type. The rows and thunks
 //                  a token names stay until stage D.
 //   based:         the lookup: CodeLookup, a table of 16-byte buckets over
-//                  Capcom's code range and the own page (code words design
-//                  2.2), a miss a Fatal naming the VA before the call;
-//                  OwnCode, the own page's token of the function. Both are out
-//                  of line, written with the generated table (stage B's WB2 /
-//                  WB4 and stage C); until then nothing defines them, and the
-//                  based preset (linux-x86_64-based) compiles and does not
-//                  link.
+//                  Capcom's code range, built at start from the bind table,
+//                  and the own page (code words design 10.4, 10.5), a miss a
+//                  Fatal naming the word before the call; OwnCode, the own
+//                  page's token of the function (OwnToken, 10.6). Both are out
+//                  of line, in src/hook/bind.cpp.
 //
 // Write them unqualified, as Low32 and Wide. T is a pointer type with no
 // comma outside parentheses (a macro argument: name it by an alias first);
@@ -55,12 +53,17 @@ template <class T>
 struct Slot32;
 
 #if defined(BOF3X_BASED)
-// The native function a code word names: a bound VA's token through the
-// bucket table, an own-page token through the own table; any other word is a
-// Fatal naming the word, its VA and its [[func]] (code words design 2.2).
+// The native function a code word names (src/hook/bind.cpp; code words design
+// 10.4): 0 gives null; a bound VA's token its function, through the bucket
+// table; DirectSoundCreate's thunk's token the thunk of ours; an own-page
+// word its entry in the own table; the trap Img(va) of an unbound VA
+// window + word, the no-access .stub, so a call faults there and the reporter
+// names the VA. Any other word is a Fatal before the call, naming the word
+// (and for a token its VA and [[func]]).
 void* CodeLookup(std::uint32_t word);
 // The own page's token of a function of ours: assigned on its first call,
-// found again on the next (code words design 2.3).
+// found again on the next; null gives 0; the start-up thread only, at most
+// 240 functions (code words design 10.6).
 std::uint32_t OwnToken(const void* function);
 #endif
 

@@ -44,7 +44,9 @@ std::uint32_t Bind_VaOf(std::uint32_t place);
 
 // The VA whose function of ours starts at `ours` (our function's own address,
 // not its place), or 0. For the state hash's watch on words that hold one in
-// bof3x.exe (statehash.cpp Watch): a code word stored without Code().
+// bof3x.exe (statehash.cpp Watch): a code word stored without Code(). In the
+// based build always 0: no site there can store our function's address as a
+// word (docs/based-image-code-words.md 10.8).
 std::uint32_t Bind_VaOfFunction(std::uint32_t ours);
 #if defined(BOF3X_BASED)
 // The same keyed on the native pointer: in the based build our code lies
@@ -103,7 +105,22 @@ void Bind_SelfTest();
 // page - inside the table's reservation, below 4 GB under the same top byte.
 // Thunks are 16 bytes apart in slot order. Returns the thunk's place; a Fatal
 // before the table is built or past the page's room (exe_host.cpp BindSlots).
+//
+// The based build writes no thunk: slot `index` (below 16) is the own page's
+// entry `index`, its word 0x7C5C4000 + 16 * index - the same word as the
+// narrow build's thunk - and CodeLookup answers it with `target`. A Fatal for
+// an index of 16 or more, a null target, an entry bound to another target
+// before, or a call from a thread other than the start-up's
+// (docs/based-image-code-words.md 10.6; both systems' BindSlots).
 std::uint32_t Bind_ImportThunk(unsigned index, const void* target);
+#endif
+
+#if defined(BOF3X_BASED)
+// The own page's entry `index` (0..255): an import slot's function (0..15) or
+// a function of ours OwnToken gave a word (16 on), or null - an empty entry,
+// or past 255. One atomic load, so safe in the crash reporter's signal handler
+// (docs/based-image-code-words.md 10.6).
+const void* Bind_OwnEntry(unsigned index);
 #endif
 
 }  // namespace bof3
