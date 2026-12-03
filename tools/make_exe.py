@@ -51,6 +51,19 @@ frame metrics hold), and the COFF characteristics carry LARGE_ADDRESS_AWARE
 as every x64 linker sets it - without it a 64-bit process is confined to
 the low 2 GB, which XA2's low-memory design may yet prefer.
 
+--based (with --width 64) writes the based build's executable instead
+(docs/based-image-design.md 13): not the image, only its start. The image
+lies in the window the based bof3x.dll reserves (exe_window_win32.cpp), so
+the file has no .stub, .game or .pool; it is .text (the same x86-64 entry),
+.idata and .rsrc from RVA 0x1000, preferred base 0x140000000. The one
+exception to "no dynamic base" above: DYNAMIC_BASE and HIGH_ENTROPY_VA set,
+RELOCS_STRIPPED clear and the base above 4 GB, each needed for the process
+(the executable, its stacks, the heap) to lie above 4 GB (13.1, measured);
+still no relocations, since the entry's calls are RIP-relative. No debug
+directory, so no CETCOMPAT (13.5). The stamp and the stack sizes are the
+layout's, as in the narrow file (13.4, 13.6). --image-base is refused: a
+moved based image is the run-time variable BOF3X_IMAGEBASE, not a file.
+
 An Authenticode signature (signtool, after the build) appends a certificate
 table to the file and names it in data directory 4; --verify-only accepts a
 signed file whose table is exactly that trailing blob and reports it signed,
@@ -130,6 +143,23 @@ WIDTHS = {
     32: dict(machine=0x14C, arch=b'x86', subsystem_version=(4, 0), characteristics=0x010F),
     64: dict(machine=0x8664, arch=b'amd64', subsystem_version=(5, 2), characteristics=0x002F),
 }
+
+
+# The based executable's header words (docs/based-image-design.md 13.2,
+# 13.5): a preferred base above 4 GB (at 0x400000 the loader moved a
+# DYNAMIC_BASE file only to 0x7A0000, 13.1 "lowpref"); the PE32+'s COFF
+# characteristics without RELOCS_STRIPPED (set, the loader keeps the file at
+# its preferred base and the process below 4 GB, 13.1 "stripped");
+# DllCharacteristics HIGH_ENTROPY_VA | DYNAMIC_BASE and no other bit.
+BASED_IMAGE_BASE = 0x140000000
+BASED_CHARACTERISTICS = 0x002E
+BASED_DLL_CHARACTERISTICS = 0x0060
+DYNAMIC_BASE, HIGH_ENTROPY_VA = 0x40, 0x20
+# The based executable's sections start at the first page.
+BASED_TEXT_RVA = SECTION_ALIGN
+# IMAGE_DEBUG_TYPE_EX_DLLCHARACTERISTICS, and its CETCOMPAT bit (13.5).
+DEBUG_TYPE_EX_DLLCHARACTERISTICS = 20
+EX_DLLCHARACTERISTICS_CET_COMPAT = 0x1
 
 
 def manifest(width):
@@ -428,16 +458,23 @@ def check_base(layout, base, size_of_image=None):
     return None
 
 
-def write(layout, out_path, version, tag, base, width=32):
+def write(layout, out_path, version, tag, base, width=32, based=False):
+    """Write the file. `based` (width 64 alone): the based executable, at
+    BASED_IMAGE_BASE whatever `base` says (docs/based-image-design.md 13.3)."""
+    assert not based or width == 64
     w = WIDTHS[width]
     linked = layout['ImageBase']
     stub_rva = layout['StubVa'] - linked
     game_rva = layout['GameVa'] - linked
     pool_rva = layout['PoolVa'] - linked
     own_rva = layout['OwnVa'] - linked
+    characteristics = BASED_CHARACTERISTICS if based else w['characteristics']
+    dll_characteristics = BASED_DLL_CHARACTERISTICS if based else 0
+    if based:
+        base = BASED_IMAGE_BASE
 
     # .idata and its slots first: the entry names them.
-    text_rva = own_rva
+    text_rva = BASED_TEXT_RVA if based else own_rva
     idata_rva = text_rva + SECTION_ALIGN
     idata, slots, iat_dir, imp_dir = build_idata(idata_rva, width)
     entry = build_entry(base, slots, width, text_rva)
@@ -457,6 +494,10 @@ def write(layout, out_path, version, tag, base, width=32):
         ('.idata', idata_rva, len(idata), idata, CNT_INIT | MEM_R | MEM_W),
         ('.rsrc', rsrc_rva, len(rsrc), rsrc, CNT_INIT | MEM_R),
     ]
+    if based:
+        # The image's three sections are the window's (exe_window_win32.cpp),
+        # and the pool's stamp is written there by the start-up.
+        sections = sections[3:]
     raw_at = HEADERS_SIZE
     table = bytearray()
     body = bytearray()
@@ -480,7 +521,8 @@ def write(layout, out_path, version, tag, base, width=32):
     # BOF3.exe's own header choices where they bear on behaviour: subsystem
     # and OS version 4.0 (below 6.0 Windows keeps the old window-frame
     # metrics BOF3.exe's window was laid out under), no DllCharacteristics
-    # (no DEP opt-in, no ASLR, as his image), GUI.
+    # (no DEP opt-in, no ASLR, as his image), GUI. The based file alone sets
+    # DYNAMIC_BASE and HIGH_ENTROPY_VA (BASED_DLL_CHARACTERISTICS).
     os_major, os_minor = w['subsystem_version']
     if width == 32:
         opt = struct.pack('<HBBIIIIIIIIIHHHHHHIIIIHHIIIIII',
@@ -502,12 +544,12 @@ def write(layout, out_path, version, tag, base, width=32):
                           base, SECTION_ALIGN, FILE_ALIGN,
                           os_major, os_minor, 0, 0, os_major, os_minor,   # OS, image, subsystem versions
                           0, size_of_image, HEADERS_SIZE, 0,  # Win32VersionValue, size, headers, checksum
-                          2, 0,                              # GUI, DllCharacteristics
+                          2, dll_characteristics,            # GUI, DllCharacteristics (0; the based file's 0x60)
                           layout['StackReserve'], layout['StackCommit'], 0x100000, 0x1000,
                           0, 16)
     opt += b''.join(struct.pack('<II', *d) for d in dirs)
     coff = struct.pack('<HHIIIHH', w['machine'], len(sections), layout['Timestamp'], 0, 0, len(opt),
-                       w['characteristics'])
+                       characteristics)
     dos = bytearray(0x40)
     dos[0:2] = b'MZ'
     struct.pack_into('<I', dos, 0x3C, 0x40)
@@ -519,17 +561,21 @@ def write(layout, out_path, version, tag, base, width=32):
     return slots
 
 
-def verify(layout, out_path, dll_path, version, tag, base, width=32):
+def verify(layout, out_path, dll_path, version, tag, base, width=32, based=False):
     """Read the file back with pe_read and check every property the design
     names, at `base` (the layout's ImageBase, or --image-base's) and for
-    `width`. Returns a list of failures."""
+    `width`. `based`: the based executable's checks instead of the narrow
+    image's where the two differ (docs/based-image-design.md 13.7); `base`
+    is then BASED_IMAGE_BASE. Returns a list of failures."""
+    assert not based or (width == 64 and base == BASED_IMAGE_BASE)
     pe = Pe(open(out_path, 'rb').read())
     linked = layout['ImageBase']
     w = WIDTHS[width]
     bad = []
-    why = check_base(layout, base, pe.size_of_image)
-    if why:
-        bad.append(f'ImageBase: {why}')
+    if not based:
+        why = check_base(layout, base, pe.size_of_image)
+        if why:
+            bad.append(f'ImageBase: {why}')
 
     def check(what, got, want):
         if got != want:
@@ -537,12 +583,27 @@ def verify(layout, out_path, dll_path, version, tag, base, width=32):
 
     check('width', pe.width, width)
     check('machine', hex(pe.machine), hex(w['machine']))
-    check('characteristics', hex(pe.characteristics), hex(w['characteristics']))
+    check('characteristics', hex(pe.characteristics), hex(BASED_CHARACTERISTICS if based else w['characteristics']))
     check('subsystem version', (pe.subsys_major, pe.subsys_minor), w['subsystem_version'])
     check('ImageBase', hex(pe.image_base), hex(base))
     check('TimeDateStamp', hex(pe.timestamp), hex(layout['Timestamp']))
-    check('RELOCS_STRIPPED', bool(pe.characteristics & 1), True)
-    check('DllCharacteristics DYNAMIC_BASE', bool(pe.dll_characteristics & 0x40), False)
+    if based:
+        # 13.7 items 2 to 5: each bit the process needs to lie above 4 GB by
+        # its own line, then the whole words.
+        check('RELOCS_STRIPPED (set, the loader keeps the file at its preferred base)',
+              bool(pe.characteristics & 1), False)
+        check('DllCharacteristics', hex(pe.dll_characteristics), hex(BASED_DLL_CHARACTERISTICS))
+        check('DllCharacteristics DYNAMIC_BASE', bool(pe.dll_characteristics & DYNAMIC_BASE), True)
+        check('DllCharacteristics HIGH_ENTROPY_VA', bool(pe.dll_characteristics & HIGH_ENTROPY_VA), True)
+        check('ImageBase at or above 4 GB', pe.image_base >= 1 << 32, True)
+        # Directories 1 (import), 2 (resource) and 12 (IAT) and no other,
+        # but 4 when signed (checked below): so no base relocation (5), no
+        # debug directory and so no CETCOMPAT (6), no load config (10).
+        check('data directories present', [i for i in (1, 2, 12) if pe.dirs[i] == (0, 0)], [])
+        check('data directories empty', [i for i, d in enumerate(pe.dirs) if d != (0, 0) and i not in (1, 2, 4, 12)], [])
+    else:
+        check('RELOCS_STRIPPED', bool(pe.characteristics & 1), True)
+        check('DllCharacteristics DYNAMIC_BASE', bool(pe.dll_characteristics & 0x40), False)
     check('base relocation directory', pe.dirs[5], (0, 0))
     check('stack reserve', hex(pe.stack_reserve), hex(layout['StackReserve']))
     check('stack commit', hex(pe.stack_commit), hex(layout['StackCommit']))
@@ -550,7 +611,12 @@ def verify(layout, out_path, dll_path, version, tag, base, width=32):
     opt = struct.unpack_from('<I', pe.data, 0x3C)[0] + 24
     check('linker version (below 3.0 Windows reads no signature)', tuple(pe.data[opt + 2:opt + 4]), LINKER_VERSION)
     names = [s['name'] for s in pe.sections]
-    check('sections', names, ['.stub', '.game', '.pool', '.text', '.idata', '.rsrc'])
+    if based:
+        # No .stub: the based DetectHost refuses an executable whose first
+        # section is .stub (host_win32.cpp), and the narrow one wants it.
+        check('sections', names, ['.text', '.idata', '.rsrc'])
+    else:
+        check('sections', names, ['.stub', '.game', '.pool', '.text', '.idata', '.rsrc'])
     by = {s['name']: s for s in pe.sections}
     for name, va, size in (('.stub', layout['StubVa'], layout['StubSize']),
                            ('.game', layout['GameVa'], layout['GameSize']),
@@ -572,7 +638,10 @@ def verify(layout, out_path, dll_path, version, tag, base, width=32):
     if '.text' in by:
         t = by['.text']
         check('entry in .text', t['va'] <= pe.entry_rva < t['va'] + t['vsz'], True)
-        check('own sections start at OwnVa', hex(base + t['va']), hex(base + layout['OwnVa'] - linked))
+        if based:
+            check('.text RVA', hex(t['va']), hex(BASED_TEXT_RVA))
+        else:
+            check('own sections start at OwnVa', hex(base + t['va']), hex(base + layout['OwnVa'] - linked))
         # The entry's five call [IAT slot] operands: absolute at this base in
         # the 32-bit code, RIP-relative (an RVA whatever the base) in the 64-bit.
         code = pe.data[t['raw']:t['raw'] + t['vsz']]
@@ -626,6 +695,18 @@ def verify(layout, out_path, dll_path, version, tag, base, width=32):
         exports = dll.exports()
         if 'Engine_Main' not in exports:
             bad.append(f'{dll_path} does not export Engine_Main (exports: {", ".join(exports[:8]) or "none"})')
+        if based:
+            # 13.7 item 11 and 13.8's chosen column (the owner's call 4,
+            # 2026-12-03: linked high): DYNAMIC_BASE with HIGH_ENTROPY_VA, so
+            # the loader places it above 4 GB, and the relocations to move it
+            # by. No CETCOMPAT: the task switch returns on another stack,
+            # which a shadow stack refuses (13.5).
+            check('bof3x.dll DllCharacteristics DYNAMIC_BASE', bool(dll.dll_characteristics & DYNAMIC_BASE), True)
+            check('bof3x.dll DllCharacteristics HIGH_ENTROPY_VA', bool(dll.dll_characteristics & HIGH_ENTROPY_VA), True)
+            check('bof3x.dll base relocation directory present', dll.dirs[5] != (0, 0), True)
+            cet = [e for e in dll.debug_entries() if e['type'] == DEBUG_TYPE_EX_DLLCHARACTERISTICS
+                   and e['flags'] & EX_DLLCHARACTERISTICS_CET_COMPAT]
+            check('bof3x.dll CETCOMPAT (a debug entry of type 20 with bit 0)', len(cet), 0)
     return bad, pe
 
 
@@ -643,28 +724,42 @@ def main():
     ap.add_argument('--width', type=int, choices=(32, 64), default=32,
                     help='32: a PE32 for the i686 build (default); 64: a PE32+ for the x86_64 build '
                          '(docs/x64-build-round.md 3 "XA4")')
+    ap.add_argument('--based', action='store_true',
+                    help="the based build's executable (with --width 64): .text, .idata and .rsrc at "
+                         f'{BASED_IMAGE_BASE:#x}, DYNAMIC_BASE and HIGH_ENTROPY_VA (docs/based-image-design.md 13)')
     a = ap.parse_args()
+    if a.based and a.width != 64:
+        sys.exit('make_exe: --based is 64-bit alone (--width 64; docs/based-image-design.md 3)')
+    if a.based and a.image_base is not None:
+        sys.exit('make_exe: --based takes no --image-base: a moved based image is the run-time variable '
+                 'BOF3X_IMAGEBASE, not another file (docs/based-image-design.md 13.3)')
     layout = read_layout(a.layout)
     m = re.fullmatch(r'(\d+)\.(\d+)\.(\d+)', a.version)
     if not m:
         sys.exit(f'make_exe: --version {a.version!r} is not major.minor.patch')
     version = tuple(int(x) for x in m.groups()) + (0,)
     tag = a.version_tag or 'v' + a.version
-    base = layout['ImageBase'] if a.image_base is None else a.image_base
-    why = check_base(layout, base)
-    if why:
-        sys.exit(f'make_exe: --image-base: {why}')
+    if a.based:
+        base = BASED_IMAGE_BASE
+    else:
+        base = layout['ImageBase'] if a.image_base is None else a.image_base
+        why = check_base(layout, base)
+        if why:
+            sys.exit(f'make_exe: --image-base: {why}')
     if not a.verify_only:
-        write(layout, a.out, version, tag, base, a.width)
-    bad, pe = verify(layout, a.out, a.dll, version, tag, base, a.width)
+        write(layout, a.out, version, tag, base, a.width, a.based)
+    bad, pe = verify(layout, a.out, a.dll, version, tag, base, a.width, a.based)
     if bad:
         if not a.verify_only:
             os.remove(a.out)
         sys.exit('make_exe: ' + a.out + ' failed verification:\n  ' + '\n  '.join(bad))
-    print(f'make_exe: {a.out} verified: PE32{"+" if a.width == 64 else ""} (machine {pe.machine:#x}), '
+    print(f'make_exe: {a.out} verified: PE32{"+" if a.width == 64 else ""}{" based" if a.based else ""} '
+          f'(machine {pe.machine:#x}), '
           f'base {pe.image_base:#x}, {len(pe.sections)} sections '
           f'({", ".join(s["name"] for s in pe.sections)}), entry {pe.image_base + pe.entry_rva:#x}, '
-          f'stack {pe.stack_reserve:#x}/{pe.stack_commit:#x}, no relocations, imports '
+          f'stack {pe.stack_reserve:#x}/{pe.stack_commit:#x}, '
+          + (f'DllCharacteristics {pe.dll_characteristics:#x} (DYNAMIC_BASE, HIGH_ENTROPY_VA), ' if a.based else '')
+          + 'no relocations, imports '
           + '; '.join(f'{d}!{",".join(f)}' for d, f in pe.imports())
           + f', version {".".join(str(n) for n in version[:3])} ({tag}), '
           + ('signed (certificate table present)' if pe.signed else 'unsigned'))

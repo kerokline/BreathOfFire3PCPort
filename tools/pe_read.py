@@ -15,11 +15,20 @@ flag in bit 63 - which Pe reads by the magic; `Pe.width` says which (32 or
 64). The section table, exports and resources are the same in both.
 
     python tools/pe_read.py build/bof3x.exe     # headers, sections, imports
+
+The dump also names the non-empty data directories and each debug
+directory entry's type, with a type 20 entry's flags (CETCOMPAT is bit 0;
+docs/based-image-design.md 13.5): the based build's executable has no debug
+directory and its bof3x.dll none that sets the bit.
 """
 import struct
 import sys
 
 PE32, PE32PLUS = 0x10B, 0x20B
+# The optional header's data directories, by index (the dump's names).
+DIRECTORY_NAMES = ('export', 'import', 'resource', 'exception', 'certificate', 'base relocation', 'debug',
+                   'architecture', 'global ptr', 'TLS', 'load config', 'bound import', 'IAT',
+                   'delay import', 'CLR', 'reserved')
 
 
 def parse_pe(data):
@@ -137,6 +146,25 @@ class Pe:
         q = self.offset(names_rva)
         return [self.cstr(struct.unpack_from('<I', self.data, q + 4 * i)[0]) for i in range(n_names)]
 
+    def debug_entries(self):
+        """Data directory 6: [{type, size, rva, ptr, data, flags}, ...], one
+        per IMAGE_DEBUG_DIRECTORY (28 bytes), [] when the directory is empty.
+        `data` is the entry's bytes at its file pointer; `flags` the first
+        word of a type 20 entry's (IMAGE_DEBUG_TYPE_EX_DLLCHARACTERISTICS:
+        bit 0 CETCOMPAT, docs/based-image-design.md 13.5), else None."""
+        rva, size = self.dirs[6] if len(self.dirs) > 6 else (0, 0)
+        out = []
+        if not rva:
+            return out
+        o = self.offset(rva)
+        for i in range(size // 28):
+            (_, _, _, _, kind, dsize, drva,
+             ptr) = struct.unpack_from('<IIHHIIII', self.data, o + 28 * i)
+            data = self.data[ptr:ptr + dsize] if ptr else b''
+            flags = struct.unpack_from('<I', data)[0] if kind == 20 and len(data) >= 4 else None
+            out.append(dict(type=kind, size=dsize, rva=drva, ptr=ptr, data=data, flags=flags))
+        return out
+
     def resources(self):
         """{(type, name, lang): bytes} - ids as ints, names as str."""
         rva, size = self.dirs[2]
@@ -172,6 +200,12 @@ def main():
           f'stack {pe.stack_reserve:#x}/{pe.stack_commit:#x} size {pe.size_of_image:#x}')
     for s in pe.sections:
         print(f"  {s['name']:8} {pe.image_base + s['va']:#010x} +{s['vsz']:#08x}  raw {s['rsz']:#07x}  {s['ch']:#010x}")
+    for i, (rva, size) in enumerate(pe.dirs):
+        if rva or size:
+            print(f'  directory {i:2} ({DIRECTORY_NAMES[i] if i < len(DIRECTORY_NAMES) else "?"}) {rva:#x} +{size:#x}')
+    for e in pe.debug_entries():
+        flags = f" flags {e['flags']:#x}{' (CETCOMPAT)' if e['flags'] & 1 else ''}" if e['flags'] is not None else ''
+        print(f"  debug type {e['type']} size {e['size']:#x}{flags}")
     for dll, fns in pe.imports():
         print(f'  import {dll}: {", ".join(fns)}')
     for name in pe.exports():
