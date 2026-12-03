@@ -175,6 +175,9 @@ of ours (design 5.6).
 5. The same on Windows x86-64 (the developer's build), where the low 4 GB
    cannot be emptied: the hashes are the proof there, not the faults.
 
+**Staged in units, waves and gates (2026-12-02):**
+[`wide-image-stage-c.md`](wide-image-stage-c.md).
+
 ### Stage D: every 64-bit build based, audit and docs
 
 By the owner's call 2 the based image becomes the one memory model of the

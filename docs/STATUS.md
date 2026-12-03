@@ -20,7 +20,7 @@ a census tool unit (W5-t) so that orphan verdicts fail. i686 `codegen_same.py` 0
 branch and on the wave 4 tip and on the wave 5 tip; the hosted suite 0 mismatches and the exe host's self-tests exit 0 on both tips; the ten state-hash routes identical to the base on the Windows exe hosts at 64 and 32 bits and on the narrow Linux ELF (the WSL, a US-disc home; 45,270 ticks); the based compile 0 errors on Linux and Windows; it does not link (three names: `CodeLookup`, `PatchBytes`,
 `OwnToken`). Nothing a player sees changes; no ledger entry. **Open:** the PR at the owner's word; the `Game_HInstance` call is answered (stage B doc
 section 7, call 6: the word holds `ImageBase()`, Windows takes the real handle directly); then stage C, the first based run ([`wide-image-stage-b.md`](wide-image-stage-b.md) section 3,
-"What waves 4 and 5 leave for stage C").
+"What waves 4 and 5 leave for stage C"), staged on 2026-12-02 and not launched: [`wide-image-stage-c.md`](wide-image-stage-c.md).
 
 **The wide-image round's stage B, waves 0 to 3, 2026-12-01..02 (branch `wide-image/stage-b`, PR #312, merged as `main`
 `c06ca0a5`).** Every

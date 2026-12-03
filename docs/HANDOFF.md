@@ -69,6 +69,10 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
           section 7, call 6: the louder failure is preferred); stage C writes it. **Next: stage C, the first
           based run** - the list is the doc's "What waves 4 and 5 leave for stage C" (the link's three names
           `CodeLookup`, `PatchBytes`, `OwnToken`; the PIE link; `make_exe.py`'s based PE; and the rest).
+          **Stage C is staged** ([`wide-image-stage-c.md`](wide-image-stage-c.md), 2026-12-02, not launched):
+          wave C0 (three design notes - the own table's index rule, the based PE, the state hash across the
+          two builds - the probes and a reading), C1 (six writing units, disjoint by file), C2 (the first
+          Linux start), C3 (the Linux runs), C4 (Windows); its section 7 holds five calls for the owner.
        2. **Y2a is built (2026-12-01, the desktop, branch `quicksave/y2a-frame-record`;
           [`yield-site-record.md`](yield-site-record.md) 8)**: the frame record - the table (`kFrames`, no row yet),
           the marks (`FrameAt`, `FrameBody` around `FieldTaskLoop`'s handler call), `Task_YieldFrames`, the list at
