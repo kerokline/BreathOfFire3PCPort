@@ -1,6 +1,6 @@
 # The state hash
 
-**Status:** WORKING (2026-10-05; every reference pair recorded under the 168-range skip list at `main` `2df90d9`, section 6; the shop route's difference was the runner's, section 5; `BOF3SH3`, our pointers in Capcom's slots hashed by what they name, 2026-10-10, section 7 - the cross-build pair under an overlay measured live 2026-10-11, and the 17 run-time slots of the battle's messages added the same morning, flags bit 1; `BOF3SH4`, the image's own pointers hashed as at `0x400000` wherever the image lies, 2026-10-28, section 8 - built and self-tested, the live re-hash of the references owed; code words bound to our functions hashed as their VAs, flags bit 2, 2026-10-29, section 8; `BOF3SH5`, the folded range widened to `.pool`'s end, `0x587000`, and the extent in the header, 2026-10-29, section 8 - merged as PR #170; the lifted-mask pair identical and the ten routes at both bases the proof's signature, 2026-10-29 evening, [`statehash-pool-fold.md`](statehash-pool-fold.md) 7)
+**Status:** WORKING (2026-10-05; every reference pair recorded under the 168-range skip list at `main` `2df90d9`, section 6; the shop route's difference was the runner's, section 5; `BOF3SH3`, our pointers in Capcom's slots hashed by what they name, 2026-10-10, section 7 - the cross-build pair under an overlay measured live 2026-10-11, and the 17 run-time slots of the battle's messages added the same morning, flags bit 1; `BOF3SH4`, the image's own pointers hashed as at `0x400000` wherever the image lies, 2026-10-28, section 8 - built and self-tested, the live re-hash of the references owed; code words bound to our functions hashed as their VAs, flags bit 2, 2026-10-29, section 8; `BOF3SH5`, the folded range widened to `.pool`'s end, `0x587000`, and the extent in the header, 2026-10-29, section 8 - merged as PR #170; the lifted-mask pair identical and the ten routes at both bases the proof's signature, 2026-10-29 evening, [`statehash-pool-fold.md`](statehash-pool-fold.md) 7; the based build against the narrow one, the words that hash differently listed from the code before any based run and the comparison rule designed, not built, 2026-12-03, section 9)
 
 A regression check that compares two runs by **what the game's memory held,
 frame for frame**, whoever's code wrote it. Built before round fourteen
@@ -1124,3 +1124,300 @@ with the same fold; the run at the moved base needs no fold switch, its base
 is folded. Such a pair cannot be checked against the `orig4` pairs (the tool
 refuses it): its pass is the two agreeing as `orig4` and `orig4b` do (`diff`,
 no page but the noise pages section 6 names).
+
+## 9. The based build against the narrow one: the words that hash differently (2026-12-03, WC0-h)
+
+**Status:** a reading and a design, before any based run
+([`wide-image-stage-c.md`](wide-image-stage-c.md) 2.3, R8, R9; unit WC0-h).
+Nothing here was built or run; the measurements cited are older runs' logs
+and dumps, read again. **The owner's call 2 of stage C, answered
+2026-12-03: "identical but for listed pairs"** - the hash stays as it is,
+and a route passes when every word that differs is a pair this section
+lists (9.5). The other answer, not taken, is in 9.6.
+
+The two comparisons the rule serves, run in parallel (the coordinator,
+2026-12-03): **the based ELF against the narrow ELF** on the laptop, and
+**the based Windows exe against the narrow 64-bit exe host** on the
+desktop. Where the two differ is said at each place.
+
+### 9.1 What decides how a word is hashed
+
+Read today in `src/hook/statehash.cpp` and `src/hook/span_words.h`:
+
+- **The skip list first** (`HashNormalised`, `statehash.cpp:274-278`): a
+  word in a range of `tools/statehash_skip.txt` (179 ranges) is zero on
+  both sides. Kind **S** below.
+- **Capcom's pointer slots** (`g_sites`, `statehash.cpp:673-691`): the
+  aligned words of `.data` whose value lay in `BOF3.exe`'s image before the
+  injects, plus the 17 run-time slots (`0x93C2C4 + 8 i`, `0x93B8E4`). This
+  is the hash's own list, not `span_words.h`'s `g_slots` (the quicksave's;
+  the same test without the folds and the bound code words). A slot whose
+  value `g_ours.Named` names is hashed as `0x80000000 | FNV-1a` of the
+  bytes it points at, up to the NUL, at most 256, within the section
+  (`Identity`, `statehash.cpp:213-224`), and its index is mixed in after
+  (`:297-310`, `:330`). Kind **N**: hashed by content on both sides.
+- **`OurImage`** (`span_words.h:169-212`): narrow, our module's loaded
+  sections read at start (`0x10000000..0x1269E9D8` in the narrow ELF of
+  stage B's WSL routes, by their logs' `statehash   our image` line; the
+  Windows narrow DLL at its fixed base `0x10000000`, `CMakeLists.txt:498`);
+  based, the room of ours alone, `0x01000000..0x02000000`, one content
+  section (`span_words.h:177-187`).
+- **Everything else is hashed raw.** A word of ours outside the skip list
+  and outside a slot holds `0x10xxxxxx`-`0x12xxxxxx` in the narrow build
+  and `0x01xxxxxx` in the based one. Kind **R**: a difference between the
+  builds wherever such a word is non-zero at a latch.
+
+### 9.2 The room's 43 objects
+
+Stage B's WB3a table lists 42; the code has 43 `BOF3_IN_WINDOW` objects
+(`grep`): the 42 and `sound_in.cpp:228`'s self-test stand-in `file`
+(WB3b's). "Holder" is the store that writes the word; "on a route" says
+whether the ten routes reach the store, under the two conditions met so
+far: **no language** (the `orig6` install, `D:\bof3x-runs\orig6\home`, the
+Windows routes) and **`en-US`** (the WSL's `us` home of stage B's
+`~/bof3x-runs/sb2-routes`: every one of its 21 logs says `preset
+recommended (BOF3X_PRESET), language en-US`, though `route.sh` unsets
+`BOF3X_LANG`; the launcher's settings set it). The laptop's Linux pair
+runs under whichever home it is given; **which language the based routes
+run under is the first thing to fix**, since most of the room is named by
+game words only under an overlay.
+
+| Object (file:line of the declaration) | Game words that hold its address (holder) | Kind | On a route |
+|---|---|---|---|
+| render `g_dd`, `g_device`, `g_viewport`, `g_material` (`render_shim.cpp:141-144`) | `Dd_DirectDraw` `0x7CC334`, the cell `0x7CC34C`, `D3d_Device` `0x7CC350`, `D3d_Viewport` `0x7CC354`, `D3d_BackMaterial` `0x7CC358` (`d3d.cpp:3680-3681, 3693, 3706-3707`) | S (`0x7CAE38 5440`) | yes, both |
+| sound `g_device`, `g_pool` (`sound_sdl.cpp:223-224`) | `Snd_Device` `0x7DE3BC`, `Snd_Primary` `0x7DE3C0`, `Music_Buffer` `0x7DE3C4`, `SndStream_Buffer` `0x7DE3C8`, `Music_Notify` `0x7DE3CC` (a field inside a buffer, `sound_sdl.cpp:602`), the bank entries' `+4` in `Sound_Banks`, `Sound_Channels` (`PutObject`, `sound_sdl.cpp:505, 527, 585, 607`; `music.cpp:480, 797`; `sound.cpp:776`; `sound_ours.cpp:1153-1154, 1199`) | S (`0x7DE3B4 40`, `0x6BC928 5400`, `0x6BC8C8 92`) | yes, both (with `SoundSdl` on) |
+| `fmt_mono`, `fmt_ring`, `fmt_8` (`sound_sdl.cpp:1025, 1122, 1163`) | a test descriptor's word | none: the self-test, under `BOF3X_SELFTEST_ONLY` (`sound_sdl.cpp:1247`), which ends before a tick | no |
+| the moved system pool (`msg_pool.cpp:86`, function-local) | the battle message ring `0x93C2C4 + 8 i` (`BattleQueue_Push`, `battle_banner.cpp:251-258`, and the direct stores of `battle_item_cmd.cpp:1263, 1586, 1648, 1759, 1797, 1830` through `kQueue` `0x93C2C0`); `0x93B8E4` (`battle_result.cpp:150, 287, 356`) | N (run-time slots) | under an overlay only (`MsgPool_Relocate`, `dat_load.cpp:910`) |
+| the same pool | `Msgbox_Base`, `MenuWindows_ListText`, `Msgbox_Resume` `0x7DEE4C..0x7DEE57`; `0x93B8FC` (section 7 and 4's 179th range) | S | overlay only |
+| `g_messages` (`battle_text.cpp:46`) | the banner table `0x669DE0`, 12 words (`battle_text.cpp:74`); `BattleBanner_SetMessage` copies the bytes, not the word | N | overlay only |
+| `g_ctrl` (`config_text.cpp:72`) | the controller table `0x66A368`, 6 words (`config_text.cpp:291`) | N | overlay only |
+| `g_labels` (`config_text.cpp:77`) | code operands at `0x461832..0x46185A` and our `g_ops` (`config_text.cpp:302-305`): no word of `.data` | none | - |
+| pause `g_text` (`pause_text.cpp:53`) | `0x66A418`, `0x66A41C`, `0x66A448`, `0x66A44C` (`pause_text.cpp:86`) | S (`0x66A418 8`, `0x66A448 8`); also slots | overlay only |
+| `g_particles` (`effect_kind_43.cpp:151`) | `Particles()` into locals (`:287, 343, 360`): no word of `.data` | none | - |
+| `g_pixels` (`effect_kind_a0.cpp:209`) | **`Rest3f_PartCursor` `0x6769B4`** (`effect_kind_a0.cpp:290`, the room's start; `:339`, advanced by `kPartStride`) | **R**, page `0x676000`, unless the word is a census slot (its value in `BOF3.exe`'s file decides; not read) | when kinds 0xA1 / 0xA3 run with `PixelRoom` on (on in the WSL logs); which of the ten routes reach them is not read |
+| `g_far` (`sprt_draw.cpp:83`) | our `g_far_base` (`sprt_draw.cpp:84, 137`): no word of `.data` | none | - |
+| `g_extra` (`map_rim.cpp:34`) | an empty list's tail `self` inside it (`map_rim.cpp:216-218`); `Gfx_OtPointers` takes a list's tail only when the list is not empty (`area_map.cpp:184-192, 1871-1879`), a packet's place | none found | only with the grown view ring (DIV-0041), "idle (the view is not wide)" in the WSL logs |
+| `g_warp_message` (`field_7.cpp:441`) | `Msgbox_Base`, `MenuWindows_ListText` (`field_7.cpp:549-550`) | S | with TownWarp (DIV-0225) and its mod only |
+| `kLabelCodes`, `g_disc_labels`, `g_heads` (`fishing_text.cpp:108, 145, 137`) | draw arguments (`effect_kind_0f.cpp:133, 136, 472`; `MessageLine`, `DrawText`, `:164-183`) | none found (the draws were read to Capcom's text draw, not into it) | - |
+| **`g_lines`** (`fishing_text.cpp:135`) | the line records `0x653B98 + 8 i`, 13 (`fishing_text.cpp:254`) | N | overlay only |
+| the same | **`Effect_Objects` records' `+0x50` and `+0x54`** (a kind-0xF record's typing and scrolling cursors: `effect_kind_0f.cpp:1622, 1651, 1654, 1782, 1786, 1789`; copied from record 0 by `EffectKind0A_Follow`, `:1266-1267`) | **R**, page `0x7E1000` | overlay only; **measured**: Y1's `masterAndManillo` under `en-US`, ticks 715 on ([`state-by-name-sites.md`](state-by-name-sites.md) "The state hash"), and the state-by-name proof's `mm1600`, `cf1500`, `cf3600` |
+| `g_tabs` (`fishing_text.cpp:136`) | the tab table `0x66A088`, 3 words (`fishing_text.cpp:254`) | N | overlay only |
+| the twelve labels buffers (`labels.cpp:249-260`) | the groups' pointer tables in `.data` (`labels.cpp:505`; the tables `labels.cpp:280-409`); the groups with no table are named by code operands and `Labels_Slot`, whose callers copy the bytes (`battle_extra.cpp:334-336`) or draw | N | overlay only |
+| `g_slides` (`widescreen.cpp:146`) | our `menu_draw_helpers::g` (`menu_list.cpp:606`) and `rest_2h::g_master_bound` (`shop_win_2.cpp:486`): no word of `.data` | none | - |
+| `g_fakes`, `g_fake_device` (`sound_ours.cpp:1384, 1387`) | `Sound_Channels` and the sound words, inside `sound_snapshot::SelfTest` | none (self-test) | no |
+| `kTextA`, `kTextB`, `g_test_warp_page` (`snapshot.cpp:2252-2254`) | the text words, inside the snapshot's self-test | none (self-test) | no |
+| `file` (`sound_in.cpp:228`) | `Music_File` `0x6BDE50`, inside the self-test | none (self-test; S besides) | no |
+
+**So the objects give two kinds of R word**, both on pages the hash reads
+raw: the kind-0xF effect records' cursors into `g_lines` (page
+`0x7E1000`, measured) and `Rest3f_PartCursor` into `g_pixels` (page
+`0x676000`, by reading). Every other object's word is in a slot (N), in
+the skip list (S), or in no word of `.data`.
+
+### 9.3 The `move` rows of `analysis/based_verdicts.tsv`
+
+131 rows (`awk -F'\t' '$8=="move"'`). By the object each names:
+
+| Rows | Object | Placed |
+|---|---|---|
+| 22 (`battle_action.cpp`, `battle_intro.cpp`, `battle_item_cmd.cpp`, `battle_result.cpp`, `foretell.cpp`, `sanctuary_mote.cpp`, `skill_steal.cpp`, `steal.cpp`, `snapshot.cpp:593`) | the moved system pool | N (the ring and `0x93B8E4`, 9.2); `snapshot.cpp:593` is the quicksave's naming, no store |
+| `window.cpp:718`, `msgbox_callees.h:147`, `msg_box.cpp:303, 304` | the list text; the reading row's composed messages (the arena in the based build) | S (`0x7DEE4C 12`) |
+| 21 (`sound_sdl.cpp:141, 989`, `music.cpp:453, 480`, `sound.cpp:776`, `sound_ours.cpp:1153..1452`) | sound `g_device`, `g_pool`, the mp3 `Decoder` | S (9.2; `Music_Decoder` `0x7DE3D0`) |
+| `sound.cpp:763` | a bank payload (heap) | S (`Sound_Banks`) |
+| `sound_sdl.cpp:1024..1173`, `sound_ours.cpp:1658..1811`, `sound_in.cpp:238`, `snapshot.cpp:2036..2657`, `gfx_snapshot.cpp:637..642` | self-tests' stand-ins | none: no tick |
+| `battle_text.cpp:66`, `config_text.cpp:291, 303`, `labels.cpp:451, 481`, `fishing_text.cpp:243, 249`, `pause_text.cpp:81` | text rooms | N, and S for the pause lines (9.2) |
+| `battle_extra.cpp:335`, `identify.cpp:452, 454` | labels buffers through `Labels_Slot` | none: the bytes are copied (`Memcpy`), and `identify.cpp:452`'s high half rides in a draw's count, which `Text_DrawString` takes as a byte (`text.cpp:185`) |
+| `effect_kind_0f.cpp:133, 136` | `kLabelCodes`, `g_disc_labels` | none found (9.2) |
+| `effect_kind_43.cpp:151` | `g_particles` | none |
+| `effect_kind_a0.cpp:209` | `g_pixels` | **R** `0x6769B4` (9.2) |
+| `field_7.cpp:548, 549` | `g_warp_message` | S |
+| `menu_list.cpp:601` (now `:606`), `shop_win_2.cpp:486` | `g_slides` | none |
+| `sprt_draw.cpp:137` | `g_far` | none |
+| `gfx_snapshot.cpp:294, 492` | `g_extra` | none (the quicksave's rebase) |
+| `d3d.cpp:791, 3680..3707`, `render_shim.cpp:561, 689, 757` | the render singletons, every `Surface` and its pixels (`LowAlloc`) | S (`0x7CAE38 5440`, `Gfx_TexCache` `0x6C3F40 24576`, the 128 `Font_TexCache` pairs, `D3d_BackMaterialHandle`'s range) |
+| `mp3.cpp:119` | the decoder's frame word | inside the decoder (the heap), not `.data` |
+| `rdata_consts.h:140` | `kCopies` | none found: `rdata::Const` is read through as an operand (`area_w1f_callees.h:171` and the rest); the based build answers `Img(pc)` |
+| `scena_sc15.cpp:213` | `g_roll_text` (the arena in the based build) | our `g_roll_lines`; the staff roll (chapter 17) is on none of the ten routes |
+
+### 9.4 Words of ours that are not the room's
+
+The same three kinds apply to every value of ours a game word holds. Read
+for this section:
+
+- **Heap words.** The narrow ELF's arena lies at `0xF0000000` (the WSL
+  logs: `heap  the arena (BOF3X_ARENA): 256 MB reserved at
+  0xF0000000..0x100000000`; `LowArena::Open` takes the highest free run
+  above 2 GB, `heap_arena.cpp:52-99`), the based one at `0x80000000`
+  (`crt_rest.cpp`'s based `OpenArena`), so **every heap word differs by
+  `0x70000000`** - and the based build also takes more blocks from the arena
+  (the staff roll's text at the overlay's load, the decoder, the reading
+  row's messages, the surfaces on Windows), so later blocks lie elsewhere
+  too. On Windows the narrow exe host's heap is the toolchain's (the arena
+  is off unless `BOF3X_ARENA=1`, `crt_rest.cpp`), the based one the arena.
+  **Expected S**: the Windows exe hosts against the Linux ELF under `orig6`
+  (two different heaps) were identical on nine routes at both widths
+  (section 6, 2026-11-24), so no heap word outside the skip list is hashed
+  at a latch on those routes. Not measured under `en-US`.
+- **`File_Slots` `0x7DE3E4`, 16 words: R, page `0x7DE000`** (outside the
+  skip list: `0x7DE3E0 4` ends where it starts). The holder is `file.cpp:107,
+  131`. Narrow: a `FILE*` below 4 GB as it is (the brk heap on Linux, the
+  toolchain heap on Windows; `file_token.h:1-25`); based: the table index
+  + 1. **Expected 0 at every latch**: the 32-bit and 64-bit Windows exe
+  hosts, whose `FILE*` differ, were identical on the ten routes
+  ([`wide-image-stage-b.md`](wide-image-stage-b.md) "Wave 5 as run"), so no
+  stream is open at a latch there. Not measured under `en-US`.
+- **`Music_Events`** (index + 1 in the based build, an event of ours
+  narrow), **`Game_Hwnd`, `Game_HInstance`**, the DirectInput words: S.
+- **Code words.** A bound code word is hashed as its VA in both builds
+  (flags bit 2, section 8); the based form is WC1-l's (`statehash.cpp:496`).
+  An own-page token is hashed raw in both, so it agrees only if both builds
+  give the function the same index - WC0-d1's rule. By reading the
+  `OwnCode` sites, the ones that store into `.data` are self-tests
+  (`wide_rand.cpp:392-393`, `kind2_object.cpp:294`) or our own statics.
+- **A slot holding a number.** About 7,358 of the 26,189 census slots are
+  numbers that look like image addresses (section 8, measured 1). At run time
+  any slot may hold any value: one in `0x01000000..0x02000000` is hashed by
+  content in the based build and raw in the narrow one; one in the narrow
+  module's range, the reverse. Measured on the narrow side only: the 25 logs
+  of the WSL's `language original` runs (`~/bof3x-runs/lcB/b2d/out`) print
+  `tick 0: 0 of Capcom's pointer slots hold a pointer of ours` and no later
+  count, so no slot held a value in the narrow module's range on those
+  routes. For the room's range, a scan of the Linux dumps `cn_combat_t2`
+  (ticks 1000, 2000) and `cn_shop_w3` / `_d3` (2740, 3000), taking as slots
+  the tick-0 dump's words into the image (17,294; an approximation of the
+  census, which is taken before the injects), found **0** such words
+  holding a room value (`D:\bof3x-runs\sc\wc0h-scratch\slotroom.py`). Not a
+  proof: R9's runs read it (9.5, the count line).
+
+**Found while reading, for the based build's first runs (not hash words):**
+
+1. **`OurImage` lists the whole room, `0x01000000..0x02000000`, but only
+   the blocks taken are committed** (`window_room.cpp`, 64 KB grains; the
+   room's objects take 905,197 bytes at most, WB3a). A slot holding a value
+   past the committed part - a number, as above - makes `Identity` read an
+   uncommitted page of the window: a fault in the hash, not a difference.
+   Listing `[kRoomLo, kRoomLo + RoomUsed())` (rounded to the grain) closes
+   it and narrows the range a number can fall in from 16 MB to about 1 MB.
+   The quicksave's naming reads the same table (design 5.6). A later unit's
+   (`span_words.h`).
+2. **`Overlay_Text` `0x6BC62C` is stored with statics of ours outside the
+   room**: `quick_menu.cpp:509, 802` (`g_f7_line`), `snapshot.cpp:1748`
+   (`g_overlay`), `magic_080.cpp:345, 590` (string literals). It is a
+   `Slot32` (a pointer-typed row, `width_census.tsv`'s `ptr_member` row), so
+   in the based build each store is `Low32` of an address outside the
+   window: a `Fatal` (`image_base.h:201-215`). `based_census.tsv` classes the
+   six sites `image` (rows 2928-2929, 3081-3083, 3832); five are not.
+   `snapshot.cpp:1748` runs on every quicksave take and load message, so
+   WC3-q meets it first. The hash skips the word (S); the based build stops
+   before it is hashed.
+3. **Two namespace-scope initialisers read `g_slides` before its own may
+   have run**: `menu_list.cpp:606` (`kOriginals`) and `shop_win_2.cpp:486`
+   (`g_master_bound`) call `Widescreen_SlideOperand`, which walks `g_slides`
+   (`widescreen.cpp:337-341`). In the based build `g_slides` is a reference
+   bound by `widescreen.cpp`'s own dynamic initialiser
+   (`image_base.h:371-375`), and the order of initialisers across files is
+   the link's: R10's case, by reading.
+
+### 9.5 The rule: identical but for listed pairs (decided 2026-12-03)
+
+**What is listed.** One file (proposed `tools/statehash_pairs.txt`, kept
+beside the skip list, written by the unit that builds the rule), a line a
+word:
+
+    ADDRESS STRIDE COUNT  KIND  OBJECT  # holder, file:line
+
+- `KIND` `raw` (R: the hash differs, the rule accepts) or `slot` (N: the
+  hash already agrees; listed so that the byte comparison below passes the
+  word, whose raw bytes differ between the builds).
+- `OBJECT` the room object's name as both maps give it (below).
+- The R rows today: `0x7E11E0+0x50` and `+0x54`, stride `0x80`, 20
+  records, `g_lines` (effect_kind_0f.cpp); `0x6769B4`, `g_pixels`
+  (effect_kind_a0.cpp). `File_Slots` is **not** listed: it holds no object
+  of ours, so a non-zero slot at a latch is a defect to read, not a pair.
+- The N rows: the slot tables of 9.2.
+
+**The maps.** A word names "an object of ours at an offset" only against
+the object's place in each build:
+
+- narrow ELF: `nm -S -C` of the ELF (static; the objects of 9.2 are
+  symbols there, measured on stage B's two ELFs). Narrow Windows: the DLL's
+  map at its fixed base `0x10000000` (`CMakeLists.txt:498`); the 32-bit and
+  64-bit DLLs place the objects differently.
+- based (both systems): the room's blocks are taken at run time, so no file
+  holds their places. **The based build must log one line a block** -
+  `room  <name> 0x01xxxxxx <bytes>` from `BOF3_IN_WINDOW` (the macro has
+  the name) - and the rule reads it from the run's log. Not written today;
+  a `src/` change for WC1-l or WC2-s, a log line, no ledger entry. R9 says
+  the order is one per link, so one log serves every run of a build.
+
+**The comparison, in `statehash.py`'s terms.** The hash file holds page
+hashes, not words, so the rule runs on raw dumps:
+
+1. `check REF REFB NEW` (or `diff NARROW BASED`) as today, under the same
+   skip list; the narrow pair is the reference (round doc stage D: no new
+   references). Pages none of whose ticks differ pass. **The header**: both
+   builds write `BOF3SH5` with flags 7 and nothing folded, so `same_headers`
+   accepts them as they are; nothing in the header says "based".
+2. For each reported page, both builds run again with
+   `BOF3X_STATEHASH_DUMP` at the page's first and last differing tick and
+   at every 500th tick between (the runs are deterministic: R9's noise
+   floor is what says so for the based side).
+3. A new subcommand, `statehash.py pairs NARROW.T.bin BASED.T.bin --pairs
+   tools/statehash_pairs.txt --narrow-map MAP --based-log LOG --page P`:
+   `bytes`' comparison (`compare_dumps`) restricted to the page, after the
+   skip list's mask, with each differing aligned word tested against the
+   listed rows. A word is **accepted** when its address is a listed row's
+   and, for that row's object, `narrow = narrow_place + k` and `based =
+   room_place + k` with the same `k`, `0 <= k < size`. A word whose two
+   values are both zero is equal and never seen. Exit 0 when every
+   differing byte of the page lies in an accepted word; each accepted word
+   is printed with its object, offset and holder, each other byte as
+   `bytes` prints it, and exit 1.
+4. **The count line beside it**: each run's log prints `statehash   tick N:
+   K of Capcom's pointer slots hold a pointer of ours` when K changes
+   (`statehash.cpp`). The narrow and based runs must print the same K at the
+   same ticks: a slot holding a number in one build's range of ours and not
+   the other's (9.4) changes K on one side only. The tool reads both logs
+   and refuses a mismatch.
+5. **The pass for a route**: `check` exits 0, or every reported page passes
+   3 at every dumped tick and the K lines agree. Anything else is a defect
+   (stage C 2.3).
+
+**What the rule cannot see**, said with it: a page that differs at a tick
+not dumped is accepted by the dumped ticks around it; and a slot's content
+is not in a dump (it is our bytes), so on a page that holds an N word and
+also differs for another reason the content behind the slot is checked by
+the hash alone. No page of 9.2 holds both an R word and an N word of ours
+(`0x7E1000` and `0x676000` hold no slot of ours by reading; the census
+logs list none there). And `statehash_explain.py` hashes a page as a run
+with no language layer (its docstring), so under an overlay its self-check
+fails on the N pages; the rule does not use it.
+
+**Where the two pairs differ.**
+
+| | Linux: based ELF / narrow ELF | Windows: based exe / narrow 64-bit exe host |
+|---|---|---|
+| our objects, narrow | the ELF's `.data` / `.bss`, `0x10000000..0x1269E9D8` (no PIE) | the DLL at `0x10000000`, fixed |
+| our module, based | PIE, anywhere; only the room is named | the DLL above 4 GB (call 4's recommendation) |
+| heap, narrow | the arena at `0xF0000000` | the toolchain's heap (`BOF3X_ARENA` unset) |
+| `FILE*` in `File_Slots`, narrow | glibc's, in the brk heap below 4 GB | the toolchain's, below 4 GB |
+| sound | `SoundSdl`'s objects | the same with `SoundSdl` on; DirectSound's own objects with it off (S either way) |
+| language | the home's: `en-US` in the WSL's `us` home | `orig6`: none |
+
+Under no language the R rows of 9.2 are never written (the fishing lines
+and the pool are the overlay's), so the Windows pair is expected to be
+identical outright, and the Linux pair, if run under `en-US`, to differ on
+`0x7E1000` (on `masterAndManillo` and `caughFish`, where Y1 and the proof
+saw it) and on `0x676000` where kinds 0xA1 / 0xA3 run.
+
+### 9.6 The answer not taken: the hash names those words
+
+The stricter answer was strict identity, with the hash taught to hash the
+R words by content: a new header version (`BOF3SH6`) and a flag bit, the
+two `Effect_Objects` fields of a kind-0xF record and `Rest3f_PartCursor`
+added as run-time slots by rule (as `span_words.h`'s `LineCursorRecord`
+already names them for the quicksave), and `OurImage`'s based range cut to
+the room's used part. Every narrow reference would then be recorded again
+on both systems, since a run under the new rule hashes those pages
+differently from the references under the old one. It is the stronger
+proof (no dump step, every tick compared) and the larger change; not taken.
