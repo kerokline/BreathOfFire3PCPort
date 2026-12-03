@@ -3087,13 +3087,13 @@ site	src/game/field/field_ability_2.cpp	994	narrow_call	image	live	FieldItems_Ar
 site	src/game/field/field_ability_2.cpp	998	narrow_call	image	live	FieldItems_ArrangeRows	AddrOf	const int last = static_cast<int>(BRest2e(AddrOf(FieldItems_ArrangeRows) + 6u * BRest2e(::bof3::Img(0x803362)))) - 1;
 site	src/game/field/field_ability_2.cpp	1005	narrow_call	image	live	FieldItems_ArrangeRows	AddrOf	const UC how = BRest2e(AddrOf(FieldItems_ArrangeRows) + 1 + 6u * BRest2e(::bof3::Img(0x803362)) + BRest2e(::bof3::Img(0x803363)));
 site	src/game/field/field_ability_2.cpp	1248	narrow_call	image	live	FieldItems_Sorts	AddrOf	Entry(AddrOf(FieldItems_Sorts), 7, how & 0xFF, " "))(how);
-site	src/game/field/field_ability_2.cpp	1356	narrow_call	image	live	FieldEquip_States	AddrOf	[[clang::musttail]] return reinterpret_cast<Handler>(Entry(AddrOf(FieldEquip_States), 9, FieldS_State, " "))();
+site	src/game/field/field_ability_2.cpp	1356	narrow_call	image	live	FieldEquip_States	AddrOf	[[clang::musttail]] return CodeFn(Handler, Entry(AddrOf(FieldEquip_States), 9, FieldS_State, " "))();
 site	src/game/field/field_ability_2.cpp	1382	narrow_call	image	live	FieldEquip_TopHelp	AddrOf	const U help = WRest2e(static_cast<U>(static_cast<int>(AddrOf(FieldEquip_TopHelp)) + 2 * c));
 site	src/game/field/field_ability_2.cpp	1444	narrow_call	image	live	FieldEquip_MemberHelp	AddrOf	const U help = WRest2e(static_cast<U>(static_cast<int>(AddrOf(FieldEquip_MemberHelp)) + 2 * c));
 site	src/game/field/field_ability_2.cpp	1445	narrow_call	image	live	FieldEquip_MemberFlags	AddrOf	const UC flag = BRest2e(static_cast<U>(static_cast<int>(AddrOf(FieldEquip_MemberFlags)) + 2 * c));
 site	src/game/field/field_ability_2.cpp	1971	narrow_call	image	live	FieldEquip_SlotCategories	AddrOf	const UC category = BRest2e(AddrOf(FieldEquip_SlotCategories) + i);
 site	src/game/field/field_ability_2.cpp	1974	narrow_call	image	live	FieldEquip_SlotCategories	AddrOf	const UC again = BRest2e(AddrOf(FieldEquip_SlotCategories) + i);
-site	src/game/field/field_ability_2.cpp	2028	narrow_call	image	live	FieldAbility_States	AddrOf	[[clang::musttail]] return reinterpret_cast<Handler>(Entry(AddrOf(FieldAbility_States), 10, FieldS_State, " "))();
+site	src/game/field/field_ability_2.cpp	2028	narrow_call	image	live	FieldAbility_States	AddrOf	[[clang::musttail]] return CodeFn(Handler, Entry(AddrOf(FieldAbility_States), 10, FieldS_State, " "))();
 site	src/game/field/field_ability_2.cpp	2100	narrow_call	image	live	FieldAbility_TopHelp	AddrOf	const U help = WRest2e(static_cast<U>(static_cast<int>(AddrOf(FieldAbility_TopHelp)) + 4 * c));
 site	src/game/field/field_ability_2.cpp	2446	narrow_call	image	live	FieldAbility_ArrangeSteps	AddrOf	Entry(AddrOf(FieldAbility_ArrangeSteps), 3, FieldS_Step, " "))();
 site	src/game/field/field_ability_2.cpp	2511	narrow_call	image	live	FieldAbility_ArrangeRows	AddrOf	const U rows = AddrOf(FieldAbility_ArrangeRows) + 6 * which;

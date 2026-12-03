@@ -285,9 +285,12 @@ site	src/game/battle/battle_action.cpp	1384	low32	image	image	move	BH_CALL(Msg_S
 site	src/game/battle/battle_action.cpp	1396	low32	image	image	move	BH_CALL(Msg_SystemPtr)(0x24)	Low32	BH_CALL(BattleQueue_Push)(1, 0, Low32(BH_CALL(Msg_SystemPtr)(0x24)));
 site	src/game/battle/battle_action.cpp	1426	low32	image_local	image	move	text	Low32	battle_actions::g.queue_push(1, 0, Low32(text));
 site	src/game/battle/battle_action.cpp	1475	widen_use	Wide	word	-	src/common/image_base.h	-	battle_actions::g.banner_add(1, 0, 0, 0xF, Wide(const char*, text));
+site	src/game/battle/battle_action.cpp	1918	widen_use	CodeFn	code	-	src/common/code_word.h	-	const auto hook = CodeFn(unsigned (__cdecl*)(int),
 site	src/game/battle/battle_action.cpp	1992	low32	image_local	image	-	MemberBattleTurnSteps(BossSb_Countdown)	Low32	static_cast<std::int32_t>(Low32(MemberBattleTurnSteps(BossSb_Countdown))));
 site	src/game/battle/battle_action.cpp	2032	slot_store	image	image	-	Sprite_Current = m	-	Sprite_Current = m;
+site	src/game/battle/battle_action.cpp	2053	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Step, BattleHook_End)();
 site	src/game/battle/battle_action.cpp	2154	slot_store	image	image	-	Sprite_Current = m	-	Sprite_Current = m;
+site	src/game/battle/battle_action.cpp	2206	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Step, BattleHook_Exit)();
 site	src/game/battle/battle_banner.cpp	54	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtBattleMisc(battle_misc::U address) { return Wide(unsigned char*, address); }
 site	src/game/battle/battle_banner.cpp	69	low32	image_local	image	-	p	Low32	battle_misc::U Addr(const void* p) { return Low32(p); }
 site	src/game/battle/battle_banner.cpp	86	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtBattleOdds(battle_odds::U address) { return Wide(unsigned char*, address); }
@@ -1704,9 +1707,14 @@ site	src/game/field/area_map.cpp	653	widen_use	Wide	word	-	src/common/image_base
 site	src/game/field/area_map.cpp	692	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* PacketNext() { return Wide(unsigned char*, DwordMapFieldObjects(AtMapFieldObjects(map_field_objects::at::PacketNextAt()))); }
 site	src/game/field/area_map.cpp	751	narrow_call	image_local	image	-	p	Address	std::uint32_t AsLong(const void* p) { return static_cast<std::uint32_t>(Address(p)); }
 site	src/game/field/area_map.cpp	791	slot_store	image	image	-	MapView_CornerPtr = corner	-	MapView_CornerPtr = corner;
+site	src/game/field/area_map.cpp	880	widen_use	Wide	word	-	src/common/image_base.h	-	map_layers::g.link(Wide(std::uint32_t*, LastOf(before, Gfx_BufferIndex)),
+site	src/game/field/area_map.cpp	884	widen_use	Wide	word	-	src/common/image_base.h	-	map_layers::g.link(Wide(std::uint32_t*, LastOf(layer, 2u + Gfx_BufferIndex)),
 site	src/game/field/area_map.cpp	893	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const scratch = Wide(unsigned char*, ::bof3::Img(SharedScratch_addr));
+site	src/game/field/area_map.cpp	921	widen_use	Wide	word	-	src/common/image_base.h	-	map_layers::g.link(Wide(std::uint32_t*, LastOf(layer, Gfx_BufferIndex)), AsLong(item + Gfx_BufferIndex * 0x48u));
 site	src/game/field/area_map.cpp	951	slot_store	image	image	-	MapView_CornerPtr = next	-	MapView_CornerPtr = next;
+site	src/game/field/area_map.cpp	957	widen_use	Wide	word	-	src/common/image_base.h	-	map_layers::g.link(Wide(std::uint32_t*, LastOf(layer, SideSub(cell, 12))), AsLong(side));
 site	src/game/field/area_map.cpp	974	slot_store	image	image	-	MapView_CornerPtr = under	-	MapView_CornerPtr = under;
+site	src/game/field/area_map.cpp	980	widen_use	Wide	word	-	src/common/image_base.h	-	map_layers::g.link(Wide(std::uint32_t*, LastOf(layer, SideSub(cell, 11))), AsLong(side));
 site	src/game/field/area_map.cpp	1034	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtWorldMap(world_map::U address) { return Wide(unsigned char*, address); }
 site	src/game/field/area_map.cpp	1073	widen_use	CodeFn	code	-	src/common/code_word.h	-	template <typename T> T Fn(U address) { return CodeFn(T, address); }
 site	src/game/field/area_map.cpp	1133	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(const unsigned char* (__cdecl*)(int, int, unsigned, unsigned, const unsigned char*),
@@ -1779,6 +1787,7 @@ site	src/game/field/event_cond.cpp	928	narrow_call	image_local	image	-	rv::Bytes
 site	src/game/field/event_cond.cpp	928	narrow_call	image_local	image	-	rv::Bytes(Sprite_Objects)	AddressMoveCmds	if (sprite >= AddressMoveCmds(rv::Bytes(Sprite_Objects)) && sprite < AddressMoveCmds(rv::Bytes(Sprite_Objects)) + (Sprite_Objects_count * sizeof(records::Sprite
 site	src/game/field/event_cond.cpp	929	narrow_call	image_local	image	-	rv::Bytes(Sprite_ObjectsExtra)	AddressMoveCmds	if (sprite >= AddressMoveCmds(rv::Bytes(Sprite_ObjectsExtra)) && sprite < AddressMoveCmds(rv::Bytes(Sprite_ObjectsExtra)) + (Sprite_ObjectsExtra_count * sizeof(
 site	src/game/field/event_cond.cpp	929	narrow_call	image_local	image	-	rv::Bytes(Sprite_ObjectsExtra)	AddressMoveCmds	if (sprite >= AddressMoveCmds(rv::Bytes(Sprite_ObjectsExtra)) && sprite < AddressMoveCmds(rv::Bytes(Sprite_ObjectsExtra)) + (Sprite_ObjectsExtra_count * sizeof(
+site	src/game/field/event_cond.cpp	957	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(State, CodeAt(::bof3::Img(MoveCmd_OpE9States_addr), Sc()[4], " "))(object, a, b, c, d, e, f);
 site	src/game/field/event_op.cpp	52	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtEventScript(std::uint32_t a) { return Wide(unsigned char*, a); }
 site	src/game/field/event_op.cpp	79	slot_store	image	image	-	Sprite_Current = o	-	Sprite_Current = o;
 site	src/game/field/event_op.cpp	80	slot_store	image	image	-	Field_ActiveMember = Extra(op[0xB])	-	Field_ActiveMember = Extra(op[0xB]);
@@ -1933,17 +1942,22 @@ site	src/game/field/field_ability_2.cpp	536	widen_use	CodeFn	code	-	src/common/c
 site	src/game/field/field_ability_2.cpp	994	narrow_call	image	image	-	FieldItems_ArrangeRows	AddrOf	if (S8Rest2e(c) < 0) BRest2e(::bof3::Img(0x803363)) = static_cast<UC>(BRest2e(AddrOf(FieldItems_ArrangeRows) + 6u * BRest2e(::bof3::Img(0x803362))) - 1);
 site	src/game/field/field_ability_2.cpp	998	narrow_call	image	image	-	FieldItems_ArrangeRows	AddrOf	const int last = static_cast<int>(BRest2e(AddrOf(FieldItems_ArrangeRows) + 6u * BRest2e(::bof3::Img(0x803362)))) - 1;
 site	src/game/field/field_ability_2.cpp	1005	narrow_call	image	image	-	FieldItems_ArrangeRows	AddrOf	const UC how = BRest2e(AddrOf(FieldItems_ArrangeRows) + 1 + 6u * BRest2e(::bof3::Img(0x803362)) + BRest2e(::bof3::Img(0x803363)));
+site	src/game/field/field_ability_2.cpp	1247	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(void (__cdecl*)(unsigned),
 site	src/game/field/field_ability_2.cpp	1248	narrow_call	image	image	-	FieldItems_Sorts	AddrOf	Entry(AddrOf(FieldItems_Sorts), 7, how & 0xFF, " "))(how);
-site	src/game/field/field_ability_2.cpp	1356	narrow_call	image	image	-	FieldEquip_States	AddrOf	[[clang::musttail]] return reinterpret_cast<Handler>(Entry(AddrOf(FieldEquip_States), 9, FieldS_State, " "))();
+site	src/game/field/field_ability_2.cpp	1356	narrow_call	image	image	-	FieldEquip_States	AddrOf	[[clang::musttail]] return CodeFn(Handler, Entry(AddrOf(FieldEquip_States), 9, FieldS_State, " "))();
+site	src/game/field/field_ability_2.cpp	1356	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(Handler, Entry(AddrOf(FieldEquip_States), 9, FieldS_State, " "))();
 site	src/game/field/field_ability_2.cpp	1382	narrow_call	image	image	-	FieldEquip_TopHelp	AddrOf	const U help = WRest2e(static_cast<U>(static_cast<int>(AddrOf(FieldEquip_TopHelp)) + 2 * c));
 site	src/game/field/field_ability_2.cpp	1444	narrow_call	image	image	-	FieldEquip_MemberHelp	AddrOf	const U help = WRest2e(static_cast<U>(static_cast<int>(AddrOf(FieldEquip_MemberHelp)) + 2 * c));
 site	src/game/field/field_ability_2.cpp	1445	narrow_call	image	image	-	FieldEquip_MemberFlags	AddrOf	const UC flag = BRest2e(static_cast<U>(static_cast<int>(AddrOf(FieldEquip_MemberFlags)) + 2 * c));
 site	src/game/field/field_ability_2.cpp	1971	narrow_call	image	image	-	FieldEquip_SlotCategories	AddrOf	const UC category = BRest2e(AddrOf(FieldEquip_SlotCategories) + i);
 site	src/game/field/field_ability_2.cpp	1974	narrow_call	image	image	-	FieldEquip_SlotCategories	AddrOf	const UC again = BRest2e(AddrOf(FieldEquip_SlotCategories) + i);
-site	src/game/field/field_ability_2.cpp	2028	narrow_call	image	image	-	FieldAbility_States	AddrOf	[[clang::musttail]] return reinterpret_cast<Handler>(Entry(AddrOf(FieldAbility_States), 10, FieldS_State, " "))();
+site	src/game/field/field_ability_2.cpp	2028	narrow_call	image	image	-	FieldAbility_States	AddrOf	[[clang::musttail]] return CodeFn(Handler, Entry(AddrOf(FieldAbility_States), 10, FieldS_State, " "))();
+site	src/game/field/field_ability_2.cpp	2028	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(Handler, Entry(AddrOf(FieldAbility_States), 10, FieldS_State, " "))();
 site	src/game/field/field_ability_2.cpp	2100	narrow_call	image	image	-	FieldAbility_TopHelp	AddrOf	const U help = WRest2e(static_cast<U>(static_cast<int>(AddrOf(FieldAbility_TopHelp)) + 4 * c));
+site	src/game/field/field_ability_2.cpp	2445	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(Handler,
 site	src/game/field/field_ability_2.cpp	2446	narrow_call	image	image	-	FieldAbility_ArrangeSteps	AddrOf	Entry(AddrOf(FieldAbility_ArrangeSteps), 3, FieldS_Step, " "))();
 site	src/game/field/field_ability_2.cpp	2511	narrow_call	image	image	-	FieldAbility_ArrangeRows	AddrOf	const U rows = AddrOf(FieldAbility_ArrangeRows) + 6 * which;
+site	src/game/field/field_ability_2.cpp	2645	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(Handler,
 site	src/game/field/field_ability_2.cpp	2646	narrow_call	image	image	-	FieldAbility_ViewSteps	AddrOf	Entry(AddrOf(FieldAbility_ViewSteps), 5, FieldS_Step, " "))();
 site	src/game/field/field_blocked.cpp	121	narrow_call	image_local	image	-	p	Address	return Address(p);
 site	src/game/field/field_blocked.cpp	134	slot_store	image	image	-	Sprite_Current = Candidate(h >> 5)	-	if (h % 19 == 0) Sprite_Current = Candidate(h >> 5);
@@ -2142,6 +2156,8 @@ site	src/game/field/mode_11.cpp	566	slot_store	image	image	-	Sprite_Current = mo
 site	src/game/field/mode_11.cpp	577	narrow_call	image	image	-	Sprite_Current	Key	SetL(Key(Sprite_Current) + 0x60, static_cast<U>(z));
 site	src/game/field/mode_11.cpp	676	slot_store	image	image	-	Sprite_Current = rec	-	Sprite_Current = rec;
 site	src/game/field/mode_11.cpp	689	widen_use	Wide	word	-	src/common/image_base.h	-	const unsigned char* const records = Wide(const unsigned char*,
+site	src/game/field/move_cmd.cpp	123	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(void (__cdecl*)(), CodeAt(::bof3::Img(MoveCmd_Op88States_addr), Sc()[4], " "))();
+site	src/game/field/move_cmd.cpp	165	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(void (__cdecl*)(), CodeAt(::bof3::Img(MoveCmd_Op87States_addr), Sc()[4], " "))();
 site	src/game/field/move_groups.cpp	40	low32	image	image	-	Field_ActiveMember.Native()	Low32	const auto distance = static_cast<std::int32_t>(Low32(Field_ActiveMember.Native()) - Address(rv::Bytes(Sprite_ObjectsExtra)));
 site	src/game/field/move_groups.cpp	40	narrow_call	image_local	image	-	rv::Bytes(Sprite_ObjectsExtra)	Address	const auto distance = static_cast<std::int32_t>(Low32(Field_ActiveMember.Native()) - Address(rv::Bytes(Sprite_ObjectsExtra)));
 site	src/game/field/move_groups.cpp	85	uintptr	uintptr	address	-	std::uintptr_t	-	const auto a = reinterpret_cast<std::uintptr_t>(p);
@@ -2256,6 +2272,8 @@ site	src/game/field/party_action.cpp	3324	narrow_call	image	image	-	PartyAction1
 site	src/game/field/party_action.cpp	3326	narrow_call	image	image	-	PartyAction16_Mode0States	Table	extern " " void __cdecl PartyAction16_Form1Mode0(void) { ByState3(" ", Table(PartyAction16_Mode0States), 5); }
 site	src/game/field/party_action.cpp	3334	narrow_call	image	image	-	PartyAction16_Mode1States	Table	extern " " void __cdecl PartyAction16_Form1Mode1(void) { ByState3(" ", Table(PartyAction16_Mode1States), 3); }
 site	src/game/field/party_form.cpp	107	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, LRest2c(table + 4 * index))();
+site	src/game/field/party_form.cpp	122	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(PartyForm_OpenSteps_addr), FieldS_Step, " "))();
+site	src/game/field/party_form.cpp	298	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(PartyForm_LeaveSteps_addr), FieldS_Step, " "))();
 site	src/game/field/party_form.cpp	352	slot_store	image	image	-	Sprite_Current = rv::Bytes(ObjTrio)	-	Sprite_Current = rv::Bytes(ObjTrio);
 site	src/game/field/party_form.cpp	369	slot_store	image	image	-	Sprite_Current = rv::Bytes(obj)	-	Sprite_Current = rv::Bytes(obj);
 site	src/game/field/quake.cpp	109	narrow_call	image_local	image	-	record	Addr	who, (unsigned)Addr(record), len, first, step);
@@ -3349,8 +3367,11 @@ site	src/game/scenario/linked_object.cpp	229	narrow_call	image	image	-	Area_Obje
 site	src/game/scenario/linked_object.cpp	232	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, entry)(n);
 site	src/game/scenario/linked_object.cpp	335	narrow_call	image	image	-	LinkedObjectD_Amounts	Addr	LinkedObjectD_Amounts_count, static_cast<unsigned>(Addr(LinkedObjectD_Amounts) + state));
 site	src/game/scenario/scena_00.cpp	117	uintptr	uintptr	address	-	std::uintptr_t	-	const auto callee = reinterpret_cast<std::uintptr_t>(SH_CALL(Sprite_EnsureAnimation));
+site	src/game/scenario/scena_00.cpp	128	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(void (__cdecl*)(), CodeAt(::bof3::Img(Scena00_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]), " "))();
+site	src/game/scenario/scena_00.cpp	343	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(void (__cdecl*)(), CodeAt(::bof3::Img(Scena00_Runs_addr), MoveScript_Var7, " "))();
 site	src/game/scenario/scena_00.cpp	1047	slot_store	image	image	-	Sprite_Current = rv::Bytes(Sprite_Objects)	-	Sprite_Current = rv::Bytes(Sprite_Objects);
 site	src/game/scenario/scena_00.cpp	1086	slot_store	image	image	-	Sprite_Current = rv::Bytes(Sprite_Objects)	-	Sprite_Current = rv::Bytes(Sprite_Objects);
+site	src/game/scenario/scena_00.cpp	1153	widen_use	CodeFn	code	-	src/common/code_word.h	-	const auto fn = CodeFn(void (__cdecl*)(unsigned char*, unsigned char*),
 site	src/game/scenario/scena_01_2.cpp	42	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(mode_states::Handler,
 site	src/game/scenario/scena_01_2.cpp	64	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* Bank() { return Wide(unsigned char*, Chapter_FlagRow); }
 site	src/game/scenario/scena_01_2.cpp	490	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Handler, static_cast<std::uint32_t>(Long(At(table + 4u * index))));
@@ -3580,6 +3601,9 @@ site	src/game/shop/rest_2h.cpp	68	widen_use	Wide	word	-	src/common/image_base.h	
 site	src/game/shop/rest_2h.cpp	83	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, LRest2h(table + 4 * index))();
 site	src/game/shop/shared_list.cpp	206	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, LRest2c(table + 4 * index))();
 site	src/game/shop/shared_list.cpp	209	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtShopStates2(shop_states2::U address) { return Wide(unsigned char*, address); }
+site	src/game/shop/shared_list.cpp	346	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(SharedList_MoveSteps_addr), FieldS_Step, " "))();
+site	src/game/shop/shared_list.cpp	591	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(SharedList_SortSteps_addr), FieldS_Step, " "))();
+site	src/game/shop/shared_list.cpp	904	widen_use	CodeFn	code	-	src/common/code_word.h	-	[[clang::musttail]] return CodeFn(void (__cdecl*)(unsigned),
 site	src/game/shop/shop_browse.cpp	76	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(Handler, LRest2c(table + 4 * index))();
 site	src/game/shop/shop_mode.cpp	21	widen_use	CodeFn	code	-	src/common/code_word.h	-	template <typename T> T Fn(U address) { return CodeFn(T, address); }
 site	src/game/shop/shop_mode.cpp	29	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtShopStates(shop_states::U address) { return Wide(unsigned char*, address); }
@@ -4228,13 +4252,13 @@ site	src/render/render_shim.cpp	1060	low32	unread	unread	never	texture	Low32	if 
 #count widen_alt_side_native	19
 #count widen_alt_side_value_in_pointer	6
 #count widen_alt_side_word	1
-#count widen_use	1132
-#count widen_use_files	483
-#count widen_use_side_code	583
+#count widen_use	1156
+#count widen_use_files	485
+#count widen_use_side_code	602
 #count widen_use_side_handle	2
 #count widen_use_side_system	14
 #count widen_use_side_value_in_pointer	6
-#count widen_use_side_word	527
+#count widen_use_side_word	532
 #count narrow	6
 #count narrow_files	6
 #count narrow_side_code	1
