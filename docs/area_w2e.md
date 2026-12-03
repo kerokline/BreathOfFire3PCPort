@@ -106,35 +106,35 @@ in area 121's block (group AR3B's band this wave):
 
 | PC | Name | Size | What |
 |---|---|--:|---|
-| `0x415020` | `Area104_LeaderRun` | `0x17` | `Area104_LeaderStates` `0x61BC28` by the leader's `+2` (a call; two entries), then a tail jump to `Area104_LeaderCharge` |
-| `0x415040` | `Area104_LeaderIdle` | `0x26B` | state 0, the leader at rest: out on `Area104_StartOnObject121`, `Field_ScriptFlags` bit 8, `Field_ScriptFlags2` bit 6, `Field_Request`, or a hold (`+0xA`). `Field_InputHeld` set clears `Field_State +0x136` unless the actor state of `+0x148` has bit 5. Out on `Field_LeaderCellEvent`, area 121's `0x41C0A0` (menu button), `Field_LeaderTalkTest`, `0x41C0E0`. The facing before area 121's turn keys `0x41C110` is kept (`b`); with no turn and the charge button (word `0x903582`) not held, or a full charge (`+0xB` `0x40`): `+8 = b`, `+0x137 = 0`, `Area104_StopMotion`, `+9 = 0`, `+2 = 0`. Else the new facing is limited to one step either side of `b` over the 8-step wrap (the s8 compares as the original makes them), `& 7`. `Field_LeaderStepTarget` 1 or `0xFF`: `+8 = b`, stop with pose 3; 0: `Field_LeaderPushObjects` answering is `Area104_ObjectAhead121`; else `Area104_PoseByCharge`, a charge pose with a turn keeps it standing; else `Field_JumpStart`, `Field_JumpCheckHeight`, `+9 - 1`, `Field_LeaderStepTick`, `+0x137 = 1`, `+2 = 1` |
+| `0x415020` | `Area104_LeaderRun` | `0x17` | `Area104_LeaderStates` `0x61BC28` by the leader's `+2` (a call; two entries), then a tail jump to `Area104_EngineStamina` |
+| `0x415040` | `Area104_LeaderIdle` | `0x26B` | state 0, the leader at rest: out on `Area104_StartOnObject121`, `Field_ScriptFlags` bit 8, `Field_ScriptFlags2` bit 6, `Field_Request`, or a hold (`+0xA`). `Field_InputHeld` set clears `Field_State +0x136` unless the actor state of `+0x148` has bit 5. Out on `Field_LeaderCellEvent`, area 121's `0x41C0A0` (menu button), `Field_LeaderTalkTest`, `0x41C0E0`. The facing before area 121's turn keys `0x41C110` is kept (`b`); with no turn and the charge button (word `0x903582`) not held, or a full charge (`+0xB` `0x40`): `+8 = b`, `+0x137 = 0`, `Area104_StopMotion`, `+9 = 0`, `+2 = 0`. Else the new facing is limited to one step either side of `b` over the 8-step wrap (the s8 compares as the original makes them), `& 7`. `Field_LeaderStepTarget` 1 or `0xFF`: `+8 = b`, stop with pose 3; 0: `Field_LeaderPushObjects` answering is `Area104_ObjectAhead121`; else `Area104_PoseByEngine`, a charge pose with a turn keeps it standing; else `Field_JumpStart`, `Field_JumpCheckHeight`, `+9 - 1`, `Field_LeaderStepTick`, `+0x137 = 1`, `+2 = 1` |
 | `0x4152B0` | `Area104_ObjectAhead121` | `0x133` | nothing unless `Game_AreaNumber` is `0x79` - **area 121's code, dead in area 104** (the controller runs only there). The object two direction steps ahead (`Sprite_ObjectAt(x, z, 1)`); with the charge button held and the object facing the leader, its `+0x80 |= 1`; else `Area104_TurnToFree` and a step |
 | `0x4153F0` | `Area104_TurnToFree` | `0x69` | `(x, z, object)` -> al: `0xFF` answers 0; else `+8` = area 121's `0x41BE10(x, z, object)` (the octant from the object) and up to eight turns until the cell ahead is free (`Field_LeaderStepTarget` 0 and no object there): 1 |
 | `0x415460` | `Area104_StartOnObject121` | `0x71` | al 0 unless the area is `0x79` (dead in area 104): the object at the leader's own place handed to `Area104_TurnToFree`; 1 starts a step |
 | `0x4154E0` | `Area104_LeaderStep` | `0x157` | state 1: `+0x137 = 1`; `+9` counts the step out through `Field_LeaderStepTick`; then `Field_Bit20Tick`, `Field_FloorDamage`; with `Field_InputFlags` bit 0 the cell under the leader: `0xAF` `Field_ChangeArea(pending area, 0x903860, 0x90384C, 0x905B88)` (the area and flags pushed with stale bits above the word and byte read), `0x904EE0 = 0`, `0x937F98 = 0xC`; `0xC0` (asked again) `Area_LinkAt`. `Field_StepCount` + 1 (+ 2 facing 2 or 6), `Area104_StopMotion`, `Scenario_ArriveHook`, `Field_Bit80Tick`; a held key of (`0x903582 | 0x903580 | 0xF000`) is a tail jump to `Area104_LeaderIdle` |
 | `0x415640` | `Area104_StopMotion` | `0x36` | `Field_State +0x128 = 3`, `+0xC`, `+0x10`, `+0x14` = 0, `MoveScript_F3Divisor` and `MoveScript_FAWord` 0 |
-| `0x415680` | `Area104_PoseByCharge` | `0x3A` | `Field_State +0x128` = 4 with the charge button held and `+0xB` below `0x40`, else 3 |
-| `0x4156C0` | `Area104_LeaderCharge` | `0xB8` | the charge: `+0xA` counts a hold down; held, `+0xB` rises to `0x40`, then `+0xA = 0x1E`; released it drains by 3 above `0x30`, 2 above `0x20`, else 1 (stepping: half, and the odd bit on odd frames); held to `0..0x40` as an s8 |
+| `0x415680` | `Area104_PoseByEngine` | `0x3A` | `Field_State +0x128` = 4 with the charge button held and `+0xB` below `0x40`, else 3 |
+| `0x4156C0` | `Area104_EngineStamina` | `0xB8` | the charge: `+0xA` counts a hold down; held, `+0xB` rises to `0x40`, then `+0xA = 0x1E`; released it drains by 3 above `0x30`, 2 above `0x20`, else 1 (stepping: half, and the odd bit on odd frames); held to `0..0x40` as an s8 |
 
-**Effect kind `0x5C`** (the companion; `Area104_Kind5CStates` `0x61BC30`):
+**Effect kind `0x5C`** (the companion; `Area104_BoatStates` `0x61BC30`):
 
 | PC | Name | Size | What |
 |---|---|--:|---|
-| `0x415780` | `Area104_Kind5CRun` | `0x12` | the state table by `+1`, a tail jump (five entries; the fifth `0x41C5B0`, area 121's) |
-| `0x4157A0` | `Area104_Kind5CStart` | `0xB1` | state 0: `+8` the leader's facing; `Sprite_InitFromEntry(Area_Descriptors[area] +8's pointer + 8)`; tint `0x80`; `+1 + 1`; `Area104_Kind5CFollow`; with key item `0xA` (in area `0x68`), four more kind-`0x5C` effects in state 3 with delays 0, 8, `0x10`, `0x18` |
-| `0x415860` | `Area104_Kind5CFollow` | `0xDB` | at the leader's place and height, `Sprite_UpdateScreenA`; the gauge (`Draw_PassFlags & 0x1B`): area 121's frame `0x41C350(0xDC, 0x10, n)` and `Area104_DrawGauge` bars by `Field_StatusBits` bit 6 (both full), the leader's `+0xA` (blinking frame, back bar) or its `+0xB` (front bar `0x40 - charge`) |
-| `0x415940` | `Area104_DrawGauge` | `0xC4` | `(width, bar)`: one `POLY_FT4`, x 228 .. 228 + (width & 0xFF), y 29..39, u / CLUT from a two-entry table on the stack by `bar & 0xFF`, `Gfx_CommitPrim(2, 0x48)` |
-| `0x415A10` | `Area104_Kind5CTurn` | `0x54` | state 1: the companion's `+8` against the leader's facing through `Area104_Kind5CTurnStep` (then with `+8 ^ 4`); settled, the facing = `+8` and the follow |
-| `0x415A70` | `Area104_Kind5CTurnStep` | `0xCB` | `(from, to)` -> al, the low bytes over the 8-step wrap: one step (`+0x14 = +-0x40`, `+8 +- 1`), the leader's facing, `+9 = 8`, `Area104_Kind5CSpin`, `+1 = 2`, al 1; more than two apart, or equal, al 0 |
-| `0x415B40` | `Area104_Kind5CSpin` | `0x48` | state 2: `+0x6C += +0x14`, `& 0xFFF`; `+9 - 1`; at 0 back to state 1 and a tail jump to `_Kind5CTurn`, else to `_Kind5CFollow` |
-| `0x415B90` | `Area104_Kind5CRise` | `0x4B` | state 3: `+0xA` counts out the delay; then the leader's place with `+0x3C + 0x800000`, area 121's `0x41C5B0`, `+1 + 1` |
+| `0x415780` | `Area104_BoatRun` | `0x12` | the state table by `+1`, a tail jump (five entries; the fifth `0x41C5B0`, area 121's) |
+| `0x4157A0` | `Area104_BoatStart` | `0xB1` | state 0: `+8` the leader's facing; `Sprite_InitFromEntry(Area_Descriptors[area] +8's pointer + 8)`; tint `0x80`; `+1 + 1`; `Area104_BoatFollow`; with key item `0xA` (in area `0x68`), four more kind-`0x5C` effects in state 3 with delays 0, 8, `0x10`, `0x18` |
+| `0x415860` | `Area104_BoatFollow` | `0xDB` | at the leader's place and height, `Sprite_UpdateScreenA`; the gauge (`Draw_PassFlags & 0x1B`): area 121's frame `0x41C350(0xDC, 0x10, n)` and `Area104_DrawEngineGauge` bars by `Field_StatusBits` bit 6 (both full), the leader's `+0xA` (blinking frame, back bar) or its `+0xB` (front bar `0x40 - charge`) |
+| `0x415940` | `Area104_DrawEngineGauge` | `0xC4` | `(width, bar)`: one `POLY_FT4`, x 228 .. 228 + (width & 0xFF), y 29..39, u / CLUT from a two-entry table on the stack by `bar & 0xFF`, `Gfx_CommitPrim(2, 0x48)` |
+| `0x415A10` | `Area104_BoatTurn` | `0x54` | state 1: the companion's `+8` against the leader's facing through `Area104_BoatTurnStep` (then with `+8 ^ 4`); settled, the facing = `+8` and the follow |
+| `0x415A70` | `Area104_BoatTurnStep` | `0xCB` | `(from, to)` -> al, the low bytes over the 8-step wrap: one step (`+0x14 = +-0x40`, `+8 +- 1`), the leader's facing, `+9 = 8`, `Area104_BoatSpin`, `+1 = 2`, al 1; more than two apart, or equal, al 0 |
+| `0x415B40` | `Area104_BoatSpin` | `0x48` | state 2: `+0x6C += +0x14`, `& 0xFFF`; `+9 - 1`; at 0 back to state 1 and a tail jump to `_Kind5CTurn`, else to `_Kind5CFollow` |
+| `0x415B90` | `Area104_SteamWait` | `0x4B` | state 3: `+0xA` counts out the delay; then the leader's place with `+0x3C + 0x800000`, area 121's `0x41C5B0`, `+1 + 1` |
 
 **Tail kind 40, the countdown (kind `0x6A`), the minimap, trigger 36:**
 
 | PC | Name | Size | What |
 |---|---|--:|---|
-| `0x415BE0` | `Area104_Tail40` | `0x16C` | tail kind 40 (armed by the init), by the s8 `0x9039F4` 0..3, each once `Field_Request` is 0: message 1; `Field_ChangeArea(0x79, 0x190000, 0x2D0000, 7)` and `Field_ScriptFlags &= ~0x140`; story flag `0x5B` (set it and message 2, or message 3); the countdown effect (kind `0x6A`, `+9 = 0x19`, at the leader's cell), `Music_FadeOutStop(0xA)`, `Music_Play(0x94, 8)` |
-| `0x415D50` | `Area104_Kind6ACountdown` | `0x2CC` | `Field_Request` 5 releases it (and it still draws once); with the request 0 and the leader in state 12, `+0xA` frames (`0x1D` each second) and `+9` seconds count down; out: `Field_ChangeArea(0x79, 0x190000, 0x2D0000, 7)`, `Field_ScriptFlags &= ~0x40`, released. The draw: `Menu_DrawBox`, `Menu_DrawOutline`, `Crt_sprintf` into `0x904BA0` by the format `0x61BC74` (seconds, frames / 3, a jittered digit), `Text_DrawFont12` (colour 2 on blink frames under ten seconds), `Area104_DrawPanel`, a ring of 24 semi-transparent triangles pulsing round the leader's place on the panel |
+| `0x415BE0` | `Area104_TideRaceTail` | `0x16C` | tail kind 40 (armed by the init), by the s8 `0x9039F4` 0..3, each once `Field_Request` is 0: message 1; `Field_ChangeArea(0x79, 0x190000, 0x2D0000, 7)` and `Field_ScriptFlags &= ~0x140`; story flag `0x5B` (set it and message 2, or message 3); the countdown effect (kind `0x6A`, `+9 = 0x19`, at the leader's cell), `Music_FadeOutStop(0xA)`, `Music_Play(0x94, 8)` |
+| `0x415D50` | `Area104_TideCountdown` | `0x2CC` | `Field_Request` 5 releases it (and it still draws once); with the request 0 and the leader in state 12, `+0xA` frames (`0x1D` each second) and `+9` seconds count down; out: `Field_ChangeArea(0x79, 0x190000, 0x2D0000, 7)`, `Field_ScriptFlags &= ~0x40`, released. The draw: `Menu_DrawBox`, `Menu_DrawOutline`, `Crt_sprintf` into `0x904BA0` by the format `0x61BC74` (seconds, frames / 3, a jittered digit), `Text_DrawFont12` (colour 2 on blink frames under ten seconds), `Area104_DrawPanel`, a ring of 24 semi-transparent triangles pulsing round the leader's place on the panel |
 | `0x4161F0` | `Area104_DrawPanel` | `0x14E` | one semi-transparent `POLY_FT4` (CLUT `0x7BC6`, tpage `0x1E`) and four `POLY_F3` from `Area104_PanelTris` `0x61BC44`; every eighth frame the live CLUT word `0x811446` `0x109F` / 8 and `Gfx_ClutStripDirty + 1` |
 | `0x416020` | `Area104_BuildMinimap` | `0xB8` | at entry with key item `0xA`: a 4-bit image of the cells `z 0xD..0x51`, `x 5..0x54` into `Gfx_UnpackScratch` (header words `0x14`, `0x44`, then 69 rows of 40 bytes - one row more than the header says), queued for upload at `(0x380, 0x100)`, CLUT words `0x811440..0x811446`, `Gfx_ClutStripDirty + 1` |
 | `0x4160E0` | `Area104_MinimapShade` | `0x10D` | `AreaMap_ByteAt(x, z)`: `0x00`, `0xAF`, `0xC0` 0; `0x40` 1; `0x10`, `0x50` 2; any other 3 (a byte table picks one of four cases; **the jump table lists them 0, 2, 1, 3** - the first reading had them in order and the fuzz refused it at once) |
@@ -147,6 +147,24 @@ kind 40 opens a message on entry and, with key item `0xA`, starts a
 25-second countdown drawn over a minimap marker, which sends the party to
 area `0x79` (121) at `(0x19, 0x2D)` when it runs out. What that is in the
 game is the owner's to say.
+
+**The owner's identification (2026-12-03), with two screenshots:** area 104
+is the race against the tides, taking the boat to the legendary mariner's
+home (the disc's own label for it is "time attack",
+`../BreathOfFire3Recomp/names/places.toml` id 104). Only the boat is drawn,
+not the party: effect kind `0x5C` is the boat, which follows the hidden
+leader. The gauge is the boat engine's stamina, under an "ENGINE" plate: hold
+the button and the stamina is used (`+0xB` up to `0x40`); spend it all and
+the boat stalls (`+0xA = 0x1E`) and then recovers. The four delayed copies of
+kind `0x5C` are steam puffs from the funnel, which rise straight up when the
+boat stands still. The names followed on 2026-12-03 (`Area104_Kind5C*` to
+`Area104_Boat*`, `_Kind5CRise` to `_SteamWait`, `_LeaderCharge` to
+`_EngineStamina`, `_PoseByCharge` to `_PoseByEngine`, `_DrawGauge` to
+`_DrawEngineGauge`, `_Tail40` to `_TideRaceTail`, `_Kind6ACountdown` to
+`_TideCountdown`; area 121's twins in [`area_w3b.md`](area_w3b.md) section 6
+likewise); the `was` notes in `symbols.toml` keep the old names. The
+tables above say "charge" where they were written: read it as the engine's
+stamina used.
 
 ## 4. Area 105
 
@@ -191,17 +209,17 @@ minimap, `105`, `106`.
 - **Area 104's own code** (24 functions, 6,000 rounds each): regions the
   twenty effect records, the minimap's image, upload queue and CLUT words,
   `Input_Held`, four actor states, the cells the band writes outside the
-  harness's regions; `Area104_LeaderStates` and `Area104_Kind5CStates` as
+  harness's regions; `Area104_LeaderStates` and `Area104_BoatStates` as
   `DataTable`s. Stand-ins louder or truer than the real callees where the
   caller reads after them: the early-out tests (`Field_LeaderCellEvent`,
   `Field_LeaderTalkTest`, area 121's two, `Area104_StartOnObject121`,
   `Scenario_ArriveHook`) answer 0 five calls in six so the later paths run;
   `Field_LeaderStepTarget` 0 half the time, 1, `0xFF` and another byte a
-  sixth each; `Field_LeaderPushObjects` half and half; `Area104_PoseByCharge`
+  sixth each; `Field_LeaderPushObjects` half and half; `Area104_PoseByEngine`
   writes `Field_State +0x128`; the turn test answers 0 two calls in three
   and moves both facings; `Flags_Test` answers the story bit as it stands
   three calls in four; `Effect_FindFree` a slot or none (never none for
-  `Area104_Kind5CStart`, which does not test it); `Sprite_ObjectAt` none, a
+  `Area104_BoatStart`, which does not test it); `Sprite_ObjectAt` none, a
   field object or an extra record (not none with the button held for
   `Area104_ObjectAhead121`); `AreaMap_ByteAt` the band's tested cells and
   their neighbours. `Field_ChangeArea`, `Area_LinkAt`, `Menu_DrawBox`,
@@ -230,7 +248,7 @@ the stand-ins: the world-map copy 72,000 / 142,543; area 104's own 144,000 /
 plate states about 800 each, frame and box states about 1,000,
 `Area104_LeaderStep` 2,966, the kind-`0x5C` states 1,173..3,766), area 121's
 paths (`Area104_ObjectAhead121` 218 calls), the idle's pose and step
-(`Area104_PoseByCharge` 216, `Field_JumpCheckHeight` 137), tail 36 armed 258
+(`Area104_PoseByEngine` 216, `Field_JumpCheckHeight` 137), tail 36 armed 258
 times. `BOF3X_SHADOW='*'`: exit 0, 453 self-test lines, no mismatch or Fatal,
 `inject: 4988 ours` (all 52 of this group's injected; 4,936 before).
 
@@ -240,23 +258,23 @@ times. `BOF3X_SHADOW='*'`: exit 0, 453 self-test lines, no mismatch or Fatal,
    animation search (area 104's table is one entry and a zero record: a
    place other than `0x65` or 0 reads on into the data after it), the
    unchecked `.data` dispatches (ours aborts past each of the four tables,
-   and past `Area104_LeaderStates`' two and `Area104_Kind5CStates`' five).
-2. `Area104_Kind5CStart` spawns four effects without testing
+   and past `Area104_LeaderStates`' two and `Area104_BoatStates`' five).
+2. `Area104_BoatStart` spawns four effects without testing
    `Effect_FindFree`'s "none" (`0xFF`): a full effect pool writes
-   `0xFF * 0x80` past `Effect_Objects`. `Area104_Tail40` tests none but
+   `0xFF * 0x80` past `Effect_Objects`. `Area104_TideRaceTail` tests none but
    sign-extends the slot. Ours aborts on a slot outside 0..19.
 3. `Area104_ObjectAhead121` (area 121 only) indexes `Sprite_ObjectsExtra` by
    `Sprite_ObjectAt`'s answer less `0x1E` unchecked: "none" with the charge
    button held reads (and may write `+0x80`) `0xE1` records past the four.
    Ours aborts. Area 121's own copy (`0x41BEC0`'s family, AR3B's) is where it
    could matter.
-4. `Area104_DrawGauge` indexes a two-entry table on its stack by `bar &
+4. `Area104_DrawEngineGauge` indexes a two-entry table on its stack by `bar &
    0xFF`: a bar above 1 reads the return address. Callers pass 0 and 1;
    ours aborts on more.
 5. `Area104_BuildMinimap` writes its upload into `Gfx_UploadQueue*` at
    `Gfx_UploadQueueCount` unchecked against the twenty slots; ours aborts.
    Its image is 69 rows where its header says `0x44` (68).
-6. `Area104_Kind5CStart` reads `Area_Descriptors[Game_AreaNumber]` unchecked
+6. `Area104_BoatStart` reads `Area_Descriptors[Game_AreaNumber]` unchecked
    (ours aborts at 200 and above); in the game it runs only in area `0x68`.
 7. Record 6's null `+4`, `+8`, `+0x14` (D66's note): not called by this
    band's code.
@@ -291,13 +309,13 @@ bytes), D160 (draw slips) in [`known-defects.md`](known-defects.md).
   name.
 - **Inbound from outside the band** (for the rebinding pass): engine
   `0x52FE9A` (`jmp`) into `Area104_LeaderRun`; engine `0x462B6A` (`jmp`) into
-  `Area104_Kind5CRun`; `Effect_KindHandlers` `0x6554F8` names
-  `Area104_Kind6ACountdown`; `Area_StepHook`'s calls `0x56E122` / `0x56E132`
+  `Area104_BoatRun`; `Effect_KindHandlers` `0x6554F8` names
+  `Area104_TideCountdown`; `Area_StepHook`'s calls `0x56E122` / `0x56E132`
   into `Area105_StepHook` / `Area106_StepHook`; **area 121's code** (AR3B's):
-  `0x41B9E2` (`jmp`) into `Area104_LeaderCharge`, `0x41BADE` and `0x41C020`
-  into `Area104_StopMotion`, `0x41BBEE` into `Area104_PoseByCharge`,
+  `0x41B9E2` (`jmp`) into `Area104_EngineStamina`, `0x41BADE` and `0x41C020`
+  into `Area104_StopMotion`, `0x41BBEE` into `Area104_PoseByEngine`,
   `0x41C2E1`, `0x41C2F3`, `0x41C31E`, `0x41C339`, `0x41C342` into
-  `Area104_DrawGauge`.
+  `Area104_DrawEngineGauge`.
 - `analysis/calltrace/entries_logic.txt`: 42 lines appended; ten were there
   with the same extent. Host lines with larger extents cover `0x414AC0`
   (`F0`, mine `12`), `0x414FC0` (`2EB`), `0x415460` (`1D7`), `0x415680`
@@ -398,81 +416,81 @@ otherwise, 600 for the minimap).
 | I1 | 104 | StopMotion: pose 4 | Area104_StopMotion 6000 |
 | I2 | 104 | StopMotion: +0x14 kept | Area104_StopMotion 6000 |
 | I3 | 104 | StopMotion: FAWord kept | Area104_StopMotion 6000 |
-| J1 | 104 | PoseByCharge: 0x3F | Area104_PoseByCharge 133 |
-| J2 | 104 | PoseByCharge: button word 0 | Area104_PoseByCharge 1617 |
-| K1 | 104 | Charge: hold 0x1F | Area104_LeaderCharge 162 |
-| K2 | 104 | Charge: drain 3 from 0x30 | Area104_LeaderCharge 65 |
-| K3 | 104 | Charge: stepping drains d | Area104_LeaderCharge 333 |
-| K4 | 104 | Charge: odd frames bit 1 | Area104_LeaderCharge 108 |
-| K5 | 104 | Charge: clamp 0x3F | Area104_LeaderCharge 552 |
-| K6 | 104 | Charge: hold - 2 | Area104_LeaderCharge 3977 |
-| K7 | 104 | Charge: climbs to 0x3F | Area104_LeaderCharge 91 |
-| K8 | 104 | Charge: drain 2 from 0x20 | Area104_LeaderCharge 54 |
-| L1 | 104 | Kind5CRun: the next state | Area104_Kind5CRun 6000 |
-| M1 | 104 | Kind5CStart: facing from +9 | Area104_Kind5CStart 5783 |
-| M2 | 104 | Kind5CStart: entry + 0xC | Area104_Kind5CStart 6000 |
-| M3 | 104 | Kind5CStart: tint 0x81 | Area104_Kind5CStart 6000 |
-| M4 | 104 | Kind5CStart: +1 + 2 | Area104_Kind5CStart 6000 |
-| M5 | 104 | Kind5CStart: area 0x69 | Area104_Kind5CStart 4453 |
-| M6 | 104 | Kind5CStart: three | Area104_Kind5CStart 4733 |
-| M7 | 104 | Kind5CStart: kind 0x5D | Area104_Kind5CStart 4733 |
-| M8 | 104 | Kind5CStart: state 2 | Area104_Kind5CStart 4733 |
-| M9 | 104 | Kind5CStart: delays k << 2 | Area104_Kind5CStart 4733 |
-| N1 | 104 | Follow: z from x | Area104_Kind5CFollow 6000 |
-| N2 | 104 | Follow: height kept | Area104_Kind5CFollow 4987 |
-| N3 | 104 | Follow: pass flags 0x13 | Area104_Kind5CFollow 610 |
-| N4 | 104 | Follow: status bit 5 | Area104_Kind5CFollow 2179 |
-| N5 | 104 | Follow: front bar 0x3F - charge | Area104_Kind5CFollow 725 |
-| N6 | 104 | Follow: blink bit 2 | Area104_Kind5CFollow 684 |
-| N7 | 104 | Follow: hold byte from +0xB | Area104_Kind5CFollow 726 |
-| O1 | 104 | Gauge: CLUT >> 3 | Area104_DrawGauge 6000 |
-| O2 | 104 | Gauge: right edge 227 | Area104_DrawGauge 6000 |
-| O3 | 104 | Gauge: bottom 40 | Area104_DrawGauge 6000 |
-| O4 | 104 | Gauge: u + 5 | Area104_DrawGauge 6000 |
-| O5 | 104 | Gauge: commit 0x44 | Area104_DrawGauge 6000 |
-| O6 | 104 | Gauge: bars' u swapped | Area104_DrawGauge 6000 |
-| O7 | 104 | Gauge: width & 0x7F | Area104_DrawGauge 1646 |
-| P1 | 104 | Turn: second test ^ 2 | Area104_Kind5CTurn 2151 |
-| P2 | 104 | Turn: facing not stored | Area104_Kind5CTurn 1294 |
+| J1 | 104 | PoseByCharge: 0x3F | Area104_PoseByEngine 133 |
+| J2 | 104 | PoseByCharge: button word 0 | Area104_PoseByEngine 1617 |
+| K1 | 104 | Charge: hold 0x1F | Area104_EngineStamina 162 |
+| K2 | 104 | Charge: drain 3 from 0x30 | Area104_EngineStamina 65 |
+| K3 | 104 | Charge: stepping drains d | Area104_EngineStamina 333 |
+| K4 | 104 | Charge: odd frames bit 1 | Area104_EngineStamina 108 |
+| K5 | 104 | Charge: clamp 0x3F | Area104_EngineStamina 552 |
+| K6 | 104 | Charge: hold - 2 | Area104_EngineStamina 3977 |
+| K7 | 104 | Charge: climbs to 0x3F | Area104_EngineStamina 91 |
+| K8 | 104 | Charge: drain 2 from 0x20 | Area104_EngineStamina 54 |
+| L1 | 104 | Kind5CRun: the next state | Area104_BoatRun 6000 |
+| M1 | 104 | Kind5CStart: facing from +9 | Area104_BoatStart 5783 |
+| M2 | 104 | Kind5CStart: entry + 0xC | Area104_BoatStart 6000 |
+| M3 | 104 | Kind5CStart: tint 0x81 | Area104_BoatStart 6000 |
+| M4 | 104 | Kind5CStart: +1 + 2 | Area104_BoatStart 6000 |
+| M5 | 104 | Kind5CStart: area 0x69 | Area104_BoatStart 4453 |
+| M6 | 104 | Kind5CStart: three | Area104_BoatStart 4733 |
+| M7 | 104 | Kind5CStart: kind 0x5D | Area104_BoatStart 4733 |
+| M8 | 104 | Kind5CStart: state 2 | Area104_BoatStart 4733 |
+| M9 | 104 | Kind5CStart: delays k << 2 | Area104_BoatStart 4733 |
+| N1 | 104 | Follow: z from x | Area104_BoatFollow 6000 |
+| N2 | 104 | Follow: height kept | Area104_BoatFollow 4987 |
+| N3 | 104 | Follow: pass flags 0x13 | Area104_BoatFollow 610 |
+| N4 | 104 | Follow: status bit 5 | Area104_BoatFollow 2179 |
+| N5 | 104 | Follow: front bar 0x3F - charge | Area104_BoatFollow 725 |
+| N6 | 104 | Follow: blink bit 2 | Area104_BoatFollow 684 |
+| N7 | 104 | Follow: hold byte from +0xB | Area104_BoatFollow 726 |
+| O1 | 104 | Gauge: CLUT >> 3 | Area104_DrawEngineGauge 6000 |
+| O2 | 104 | Gauge: right edge 227 | Area104_DrawEngineGauge 6000 |
+| O3 | 104 | Gauge: bottom 40 | Area104_DrawEngineGauge 6000 |
+| O4 | 104 | Gauge: u + 5 | Area104_DrawEngineGauge 6000 |
+| O5 | 104 | Gauge: commit 0x44 | Area104_DrawEngineGauge 6000 |
+| O6 | 104 | Gauge: bars' u swapped | Area104_DrawEngineGauge 6000 |
+| O7 | 104 | Gauge: width & 0x7F | Area104_DrawEngineGauge 1646 |
+| P1 | 104 | Turn: second test ^ 2 | Area104_BoatTurn 2151 |
+| P2 | 104 | Turn: facing not stored | Area104_BoatTurn 1294 |
 | Q1 | 104 | TurnStep: wrap past 3 | equivalent: at a difference of exactly 3 the wrap makes it 5, unwrapped it stays 3 - both answer 0; Q1b refused |
-| Q1b | 104 | TurnStep: wrap past 1 | Area104_Kind5CTurnStep 313 |
-| Q2 | 104 | TurnStep: spin 0x41 | Area104_Kind5CTurnStep 1283 |
-| Q3 | 104 | TurnStep: +9 7 | Area104_Kind5CTurnStep 2569 |
-| Q4 | 104 | TurnStep: +1 3 | Area104_Kind5CTurnStep 2585 |
-| Q5 | 104 | TurnStep: equal turns | Area104_Kind5CTurnStep 1026 |
-| Q6 | 104 | TurnStep: the wrap signed | Area104_Kind5CTurnStep 21 |
-| R1 | 104 | Spin: & 0x7FF | Area104_Kind5CSpin 2949 |
-| R2 | 104 | Spin: +1 = 2 | Area104_Kind5CSpin 1328 |
-| S1 | 104 | Rise: + 0x400000 | Area104_Kind5CRise 1352 |
-| S2 | 104 | Rise: +1 + 2 | Area104_Kind5CRise 1352 |
-| S3 | 104 | Rise: z from y | Area104_Kind5CRise 1352 |
-| T1 | 104 | Tail40: message 5 | Area104_Tail40 247 |
-| T2 | 104 | Tail40: area 0x78 | Area104_Tail40 234 |
-| T3 | 104 | Tail40: flags 0xFEFF | Area104_Tail40 112 |
-| T4 | 104 | Tail40: flag test 0x5C | Area104_Tail40 221 |
-| T5 | 104 | Tail40: message 2 for 3 | Area104_Tail40 116 |
-| T6 | 104 | Tail40: kind 0x6B | Area104_Tail40 179 |
-| T7 | 104 | Tail40: 0x18 seconds | Area104_Tail40 179 |
-| T8 | 104 | Tail40: music 0x95 | Area104_Tail40 240 |
-| T9 | 104 | Tail40: state 4 as 3 | Area104_Tail40 146 |
-| T10 | 104 | Tail40: x and z swapped | Area104_Tail40 179 |
-| T11 | 104 | Tail40: +0 = 1 | Area104_Tail40 179 |
-| U1 | 104 | Countdown: request 4 releases | Area104_Kind6ACountdown 699 |
-| U2 | 104 | Countdown: leader state 0xB | Area104_Kind6ACountdown 806 |
-| U3 | 104 | Countdown: 0x1E frames | Area104_Kind6ACountdown 84 |
-| U4 | 104 | Countdown: box w 0x47 | Area104_Kind6ACountdown 5990 |
-| U5 | 104 | Countdown: outline h 0xE | Area104_Kind6ACountdown 5990 |
-| U6 | 104 | Countdown: digit held to 3 | Area104_Kind6ACountdown 489 |
-| U7 | 104 | Countdown: frames % 3 * 2 | Area104_Kind6ACountdown 3343 |
-| U8 | 104 | Countdown: blink below 9 | Area104_Kind6ACountdown 248 |
-| U9 | 104 | Countdown: centre x 0x24 | Area104_Kind6ACountdown 5990 |
-| U10 | 104 | Countdown: centre y 0xB0 | Area104_Kind6ACountdown 5990 |
-| U11 | 104 | Countdown: radius & 3 | Area104_Kind6ACountdown 2983 |
-| U12 | 104 | Countdown: step 0xAB | Area104_Kind6ACountdown 5990 |
-| U13 | 104 | Countdown: green 1 | Area104_Kind6ACountdown 5990 |
-| U14 | 104 | Countdown: 5 not released | Area104_Kind6ACountdown 688 |
-| U15 | 104 | Countdown: dz - dx | Area104_Kind6ACountdown 5990 |
-| U16 | 104 | Countdown: seconds before frames | Area104_Kind6ACountdown 645 |
+| Q1b | 104 | TurnStep: wrap past 1 | Area104_BoatTurnStep 313 |
+| Q2 | 104 | TurnStep: spin 0x41 | Area104_BoatTurnStep 1283 |
+| Q3 | 104 | TurnStep: +9 7 | Area104_BoatTurnStep 2569 |
+| Q4 | 104 | TurnStep: +1 3 | Area104_BoatTurnStep 2585 |
+| Q5 | 104 | TurnStep: equal turns | Area104_BoatTurnStep 1026 |
+| Q6 | 104 | TurnStep: the wrap signed | Area104_BoatTurnStep 21 |
+| R1 | 104 | Spin: & 0x7FF | Area104_BoatSpin 2949 |
+| R2 | 104 | Spin: +1 = 2 | Area104_BoatSpin 1328 |
+| S1 | 104 | Rise: + 0x400000 | Area104_SteamWait 1352 |
+| S2 | 104 | Rise: +1 + 2 | Area104_SteamWait 1352 |
+| S3 | 104 | Rise: z from y | Area104_SteamWait 1352 |
+| T1 | 104 | Tail40: message 5 | Area104_TideRaceTail 247 |
+| T2 | 104 | Tail40: area 0x78 | Area104_TideRaceTail 234 |
+| T3 | 104 | Tail40: flags 0xFEFF | Area104_TideRaceTail 112 |
+| T4 | 104 | Tail40: flag test 0x5C | Area104_TideRaceTail 221 |
+| T5 | 104 | Tail40: message 2 for 3 | Area104_TideRaceTail 116 |
+| T6 | 104 | Tail40: kind 0x6B | Area104_TideRaceTail 179 |
+| T7 | 104 | Tail40: 0x18 seconds | Area104_TideRaceTail 179 |
+| T8 | 104 | Tail40: music 0x95 | Area104_TideRaceTail 240 |
+| T9 | 104 | Tail40: state 4 as 3 | Area104_TideRaceTail 146 |
+| T10 | 104 | Tail40: x and z swapped | Area104_TideRaceTail 179 |
+| T11 | 104 | Tail40: +0 = 1 | Area104_TideRaceTail 179 |
+| U1 | 104 | Countdown: request 4 releases | Area104_TideCountdown 699 |
+| U2 | 104 | Countdown: leader state 0xB | Area104_TideCountdown 806 |
+| U3 | 104 | Countdown: 0x1E frames | Area104_TideCountdown 84 |
+| U4 | 104 | Countdown: box w 0x47 | Area104_TideCountdown 5990 |
+| U5 | 104 | Countdown: outline h 0xE | Area104_TideCountdown 5990 |
+| U6 | 104 | Countdown: digit held to 3 | Area104_TideCountdown 489 |
+| U7 | 104 | Countdown: frames % 3 * 2 | Area104_TideCountdown 3343 |
+| U8 | 104 | Countdown: blink below 9 | Area104_TideCountdown 248 |
+| U9 | 104 | Countdown: centre x 0x24 | Area104_TideCountdown 5990 |
+| U10 | 104 | Countdown: centre y 0xB0 | Area104_TideCountdown 5990 |
+| U11 | 104 | Countdown: radius & 3 | Area104_TideCountdown 2983 |
+| U12 | 104 | Countdown: step 0xAB | Area104_TideCountdown 5990 |
+| U13 | 104 | Countdown: green 1 | Area104_TideCountdown 5990 |
+| U14 | 104 | Countdown: 5 not released | Area104_TideCountdown 688 |
+| U15 | 104 | Countdown: dz - dx | Area104_TideCountdown 5990 |
+| U16 | 104 | Countdown: seconds before frames | Area104_TideCountdown 645 |
 | V1 | 104 | Panel: CLUT 0x7BC7 | Area104_DrawPanel 6000 |
 | V2 | 104 | Panel: 301.0 | Area104_DrawPanel 6000 |
 | V3 | 104 | Panel: blue 0xB9 | Area104_DrawPanel 6000 |

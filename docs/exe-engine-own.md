@@ -88,7 +88,7 @@ The classes:
 | Region | What | bytes | non-zero | text words | JP's unfilled non-zero |
 |---|---|---:|---:|---:|---:|
 | `0x60ABF0..0x60ABFC` | `Area75_DrawCounters`' counter format (D310, the `game-format` class; added 2026-10-17) | 12 | 10 | 0 | 10 |
-| `0x61BC74..0x61BC80` | `Area104_Kind6ACountdown`'s format (D310; 2026-10-17) | 12 | 9 | 0 | 9 |
+| `0x61BC74..0x61BC80` | `Area104_TideCountdown`'s format (D310; 2026-10-17) | 12 | 9 | 0 | 9 |
 | `0x64FFE4..0x652894` | `Dat_FileNames`' 742 names (`recipes/pc-zh.toml`) | 10,416 | 7,520 | 312 | 7,520 |
 | `0x652894..0x6528A9` | the DAT directory format and the save files' pattern | 21 | 18 | 0 | 18 |
 | `0x653084..0x653098` | `CommuBoard_DrawRows`' dash and formats (D310; 2026-10-17) | 20 | 11 | 0 | 11 |

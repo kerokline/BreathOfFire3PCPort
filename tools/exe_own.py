@@ -68,7 +68,7 @@ def fail(msg):
 
 REGIONS = [
     (0x60ABF0, 0x60ABFC, "game-format", "Area75_DrawCounters' counter format (D310)"),
-    (0x61BC74, 0x61BC80, "game-format", "Area104_Kind6ACountdown's format (D310)"),
+    (0x61BC74, 0x61BC80, "game-format", "Area104_TideCountdown's format (D310)"),
     (0x64F368, 0x6528AC, "port-platform", "Dat_FileNames: the DAT/ file table's names, the DAT directory format, the save files' pattern"),
     (0x653084, 0x653098, "game-format", "CommuBoard_DrawRows' dash and formats (D310)"),
     (0x6531F4, 0x6536E0, "language", "the page-format and glyph tables rest_4e.cpp names (exe-import-engine.md 3.2)"),

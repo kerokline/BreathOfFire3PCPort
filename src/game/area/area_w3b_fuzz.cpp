@@ -583,7 +583,7 @@ U PaceEffect(const U*, U answer) {
 }
 
 const ah::Callee kCalleesLeader[] = {
-    {"0x4156C0", kLeaderCharge104.v, kLeaderCharge104.v, 0, {}, ah::Answer::kGarbage, 0, 0},
+    {"0x4156C0", kEngineStamina104.v, kEngineStamina104.v, 0, {}, ah::Answer::kGarbage, 0, 0},
     {"0x415640", kLeaderHalt104.v, kLeaderHalt104.v, 0, {}, ah::Answer::kGarbage, 0, 0},
     {"0x415680", kLeaderPace104.v, kLeaderPace104.v, 0, {}, ah::Answer::kGarbage, 0, 0, {}, &PaceEffect, nullptr},
     {"Area121_LeaderControl", kLeaderControl.v, kLeaderControl.v, 0, {}, ah::Answer::kPhase, 0, 0},
@@ -729,22 +729,22 @@ constexpr ah::CallSite kCalls41C790[] = {{0x36, 0x5A77C0}, {0x3F, 0x461E50}, {0x
 constexpr ah::CallSite kCalls41C870[] = {{0x0, 0x57C7C0}};
 
 const ah::Clone kClonesFx[] = {
-    W3B_P(Area121_Kind5CRun, 0x41C190, 0x12, S::kState),
-    W3B_C(Area121_Kind5CStart, 0x41C1B0, 0xB1, kCalls41C1B0, S::kState),
-    W3B_C(Area121_Kind5CFollow, 0x41C270, 0xDB, kCalls41C270, S::kCallee),
-    W3B_C(Area121_GaugeSprite, 0x41C350, 0x87, kCalls41C350, S::kCallee),
-    W3B_C(Area121_Kind5CFace, 0x41C3E0, 0x54, kCalls41C3E0, S::kState),
-    W3B_A(Area121_Kind5CTurnStep, 0x41C440, 0xCB, kCalls41C440, S::kCallee),
-    W3B_C(Area121_Kind5CTurn, 0x41C510, 0x48, kCalls41C510, S::kState),
-    W3B_C(Area121_RingWait, 0x41C560, 0x4B, kCalls41C560, S::kState),
-    W3B_C(Area121_RingRise, 0x41C5B0, 0x1DB, kCalls41C5B0, S::kState),
+    W3B_P(Area121_BoatRun, 0x41C190, 0x12, S::kState),
+    W3B_C(Area121_BoatStart, 0x41C1B0, 0xB1, kCalls41C1B0, S::kState),
+    W3B_C(Area121_BoatFollow, 0x41C270, 0xDB, kCalls41C270, S::kCallee),
+    W3B_C(Area121_DrawEnginePlate, 0x41C350, 0x87, kCalls41C350, S::kCallee),
+    W3B_C(Area121_BoatFace, 0x41C3E0, 0x54, kCalls41C3E0, S::kState),
+    W3B_A(Area121_BoatTurnStep, 0x41C440, 0xCB, kCalls41C440, S::kCallee),
+    W3B_C(Area121_BoatTurn, 0x41C510, 0x48, kCalls41C510, S::kState),
+    W3B_C(Area121_SteamWait, 0x41C560, 0x4B, kCalls41C560, S::kState),
+    W3B_C(Area121_SteamRise, 0x41C5B0, 0x1DB, kCalls41C5B0, S::kState),
     W3B_C(Area121_DrawTopBand, 0x41C790, 0xDD, kCalls41C790, S::kState),
     W3B_A(Area121_Trigger38, 0x41C870, 0x1D, kCalls41C870, S::kCallee),
 };
-enum : unsigned { kFRun, kFStart, kFFollow, kFGauge, kFFace, kFTurnStep, kFTurn, kFRingWait, kFRingRise, kFBand, kFTrigger };
+enum : unsigned { kFRun, kFStart, kFFollow, kFGauge, kFFace, kFTurnStep, kFTurn, kFSteamWait, kFSteamRise, kFBand, kFTrigger };
 static_assert(kFTrigger + 1 == AH_COUNT(kClonesFx), "the effects' seeding indices");
 
-// Area121_Kind5CTurnStep answers "turned" or not; mostly not, so that the
+// Area121_BoatTurnStep answers "turned" or not; mostly not, so that the
 // face state reaches its second ask and its own store.
 U TurnStepAnswer(const U*, U answer) {
     const U n = ah::Noise() % 3;
@@ -756,12 +756,12 @@ U TurnStepAnswer(const U*, U answer) {
 #define W3B_THROUGH(name, n) {#name, bof3::addr::name, KeyOf(&::name), n, {}, ah::Answer::kThrough, 0, 0}
 
 const ah::Callee kCalleesFx[] = {
-    {"Area121_Kind5CFollow", kKind5CFollow.v, kKind5CFollow.v, 0, {}, ah::Answer::kPhase, 0, 0},
-    {"Area121_Kind5CFace", kKind5CFace.v, kKind5CFace.v, 0, {}, ah::Answer::kPhase, 0, 0},
-    {"Area121_Kind5CTurn", kKind5CTurn.v, kKind5CTurn.v, 0, {}, ah::Answer::kPhase, 0, 0},
-    {"Area121_RingRise", kRingRise.v, kRingRise.v, 0, {}, ah::Answer::kPhase, 0, 0},
-    {"Area121_GaugeSprite", kGaugeSprite.v, kGaugeSprite.v, 3, {kAll, kAll, kAll}, ah::Answer::kGarbage, 0, 0},
-    {"Area121_Kind5CTurnStep", kKind5CTurnStep.v, kKind5CTurnStep.v, 2, {kU8, kU8}, ah::Answer::kGarbage, 0, 0, {}, &TurnStepAnswer, nullptr},
+    {"Area121_BoatFollow", kBoatFollow.v, kBoatFollow.v, 0, {}, ah::Answer::kPhase, 0, 0},
+    {"Area121_BoatFace", kBoatFace.v, kBoatFace.v, 0, {}, ah::Answer::kPhase, 0, 0},
+    {"Area121_BoatTurn", kBoatTurn.v, kBoatTurn.v, 0, {}, ah::Answer::kPhase, 0, 0},
+    {"Area121_SteamRise", kSteamRise.v, kSteamRise.v, 0, {}, ah::Answer::kPhase, 0, 0},
+    {"Area121_DrawEnginePlate", kEnginePlate.v, kEnginePlate.v, 3, {kAll, kAll, kAll}, ah::Answer::kGarbage, 0, 0},
+    {"Area121_BoatTurnStep", kBoatTurnStep.v, kBoatTurnStep.v, 2, {kU8, kU8}, ah::Answer::kGarbage, 0, 0, {}, &TurnStepAnswer, nullptr},
     // the gauge row: both bytes (one pushed with a stale register above it)
     {"0x415940", kGaugeRow104.v, kGaugeRow104.v, 2, {kU8, kU8}, ah::Answer::kGarbage, 0, 0},
     {"KeyItem_Has", bof3::addr::KeyItem_Has, KeyOf(&::KeyItem_Has), 1, {kAll}, ah::Answer::kFlag, 0, 0},
@@ -771,7 +771,7 @@ const ah::Callee kCalleesFx[] = {
     W3B_THROUGH(Gte_RotTransPers4, 10), W3B_THROUGH(Gte_PrimDepths4_10, 1),
     W3B_DRAW_CALLEES,
 };
-const ah::DataTable kTablesFx[] = {{Area121_Kind5CStates_addr, 5}};
+const ah::DataTable kTablesFx[] = {{Area121_BoatStates_addr, 5}};
 
 enum : unsigned { kRegFxPackets = 3 };
 ah::Region g_regionsFx[] = {
@@ -804,10 +804,10 @@ void SeedFx(unsigned k) {
         if (ah::Half()) rv::Store<std::int32_t>(rv::As<records::SpriteHead>(o)->step_y, AH_PICK(0x40, 0xFFFFFFC0u, 0, 0x1000));
         if (ah::Half()) rv::Store<std::int32_t>(rv::As<records::SpriteHead>(o)->angle[2], static_cast<std::int32_t>(AH_PICK(0, 0xFC0, 0xFFF, 0x1000, 0xFFFFFFFFu)));
         break;
-    case kFRingWait:
+    case kFSteamWait:
         o[0xA] = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 0, 1, 8, 0xFF) : ah::Next());
         break;
-    case kFRingRise:
+    case kFSteamRise:
         rv::Store<unsigned>(rv::As<records::SpriteHead>(o)->height_whole, ah::Often() ? AH_PICK(0x270, 0x271, 0x26F, 0x280, 0, 0xFFF0, 0x7FF0, 0x8000, 0x100, 0xFFE1, 0x8001, 0xFFFF, 0xFF01) : ah::Next());
         // the GTE and the camera at identity half the time (a translation
         // off the ring so the depth is sane), else the random fill

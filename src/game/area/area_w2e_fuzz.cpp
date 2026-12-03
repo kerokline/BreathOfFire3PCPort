@@ -154,18 +154,18 @@ U ByteAtEffect(const U*, U answer) {
 // The functions whose effect answers need it (the seed sets g_k).
 enum : unsigned {
     kInit, kPlaceMessage,
-    kLeaderRun, kLeaderIdle, kObjectAhead, kTurnToFree, kStartOnObject, kLeaderStep, kStopMotion, kPoseByCharge,
-    kLeaderCharge, kKind5CRun, kKind5CStart, kKind5CFollow, kDrawGauge, kKind5CTurn, kKind5CTurnStep, kKind5CSpin,
-    kKind5CRise, kTail40, kCountdown, kMinimapShade, kDrawPanel, kTrigger36,
+    kLeaderRun, kLeaderIdle, kObjectAhead, kTurnToFree, kStartOnObject, kLeaderStep, kStopMotion, kPoseByEngine,
+    kEngineStamina, kBoatRun, kBoatStart, kBoatFollow, kDrawEngineGauge, kBoatTurn, kBoatTurnStep, kBoatSpin,
+    kSteamWait, kTideRaceTail, kCountdown, kMinimapShade, kDrawPanel, kTrigger36,
     kBuildMinimap,   // its own Run (each round calls the shade 5,520 times)
 };
 
 // Effect_FindFree: a slot of the twenty, or none a quarter of the time -
-// never none for Area104_Kind5CStart, which does not test it (the original
+// never none for Area104_BoatStart, which does not test it (the original
 // writes far past the records; ours aborts).
 U FindFreeAnswer(const U*, U answer) {
     const U n = ah::Noise();
-    if (g_area == 104 && g_k != kKind5CStart && n % 4 == 0) return (answer & 0xFFFFFF00u) | 0xFF;
+    if (g_area == 104 && g_k != kBoatStart && n % 4 == 0) return (answer & 0xFFFFFF00u) | 0xFF;
     return (answer & 0xFFFFFF00u) | ((n >> 4) % at::kEffectCount);
 }
 // Sprite_ObjectAt: none (0xFF), a field object 0..0x1D, one of the four
@@ -184,7 +184,7 @@ U ObjectAtAnswer(const U*, U answer) {
     if (v == 0xFF && held && g_k == kObjectAhead) v = 0x21;
     return (answer & 0xFFFFFF00u) | v;
 }
-// Area104_PoseByCharge's stand-in writes what its caller reads after it:
+// Area104_PoseByEngine's stand-in writes what its caller reads after it:
 // Field_State +0x128 3 or 4 (or anything).
 U PoseEffect(const U*, U answer) {
     const U n = ah::Noise();
@@ -307,7 +307,7 @@ const ah::Callee kCallees[] = {
     {W2E_RAW("0x41C0E0", kHoldButton121.v), 0, {}, ah::Answer::kGarbage, 0, 0, {}, &MostlyNo, nullptr},
     {W2E_RAW("0x41C110", kTurnKeys121.v), 0, {}, ah::Answer::kGarbage, 0, 0, {}, &TurnKeysEffect, nullptr},
     {W2E_RAW("0x41C350", kGaugeFrame121.v), 3, {kAll, kAll, kAll}, ah::Answer::kGarbage, 0, 0},
-    {W2E_RAW("0x41C5B0", kKind5CState4.v), 0, {}, ah::Answer::kGarbage, 0, 0, {}, &MovesCurrent, nullptr},
+    {W2E_RAW("0x41C5B0", kSteamRise.v), 0, {}, ah::Answer::kGarbage, 0, 0, {}, &MovesCurrent, nullptr},
     // an engine GPU setter nobody owns (POLY_F3)
     {W2E_RAW("0x5A7570", kSetPolyF3.v), 1, {kAll}, ah::Answer::kGarbage, 0, 0, {}, &F3Effect, nullptr},
     // the group's own, called directly
@@ -317,13 +317,13 @@ const ah::Callee kCallees[] = {
     {W2E_RAW("Area104_TurnToFree", 0x4153F0), 3, {kAll, kAll, kU8}, ah::Answer::kFlag, 0, 0, {}, &MovesCurrent, nullptr},
     {W2E_RAW("Area104_StartOnObject121", 0x415460), 0, {}, ah::Answer::kGarbage, 0, 0, {}, &MostlyNo, nullptr},
     {W2E_RAW("Area104_StopMotion", 0x415640), 0, {}, ah::Answer::kGarbage, 0, 0, {}, &MovesCurrent, nullptr},
-    {W2E_RAW("Area104_PoseByCharge", 0x415680), 0, {}, ah::Answer::kGarbage, 0, 0, {}, &PoseEffect, nullptr},
-    {W2E_RAW("Area104_LeaderCharge", 0x4156C0), 0, {}, ah::Answer::kPhase, 0, 0},
-    {W2E_RAW("Area104_Kind5CFollow", 0x415860), 0, {}, ah::Answer::kPhase, 0, 0},
-    {W2E_RAW("Area104_DrawGauge", 0x415940), 2, {kU8, kU8}, ah::Answer::kGarbage, 0, 0},
-    {W2E_RAW("Area104_Kind5CTurn", 0x415A10), 0, {}, ah::Answer::kPhase, 0, 0},
-    {W2E_RAW("Area104_Kind5CTurnStep", 0x415A70), 2, {kU8, kU8}, ah::Answer::kGarbage, 0, 0, {}, &TurnStepEffect, nullptr},
-    {W2E_RAW("Area104_Kind5CSpin", 0x415B40), 0, {}, ah::Answer::kPhase, 0, 0},
+    {W2E_RAW("Area104_PoseByEngine", 0x415680), 0, {}, ah::Answer::kGarbage, 0, 0, {}, &PoseEffect, nullptr},
+    {W2E_RAW("Area104_EngineStamina", 0x4156C0), 0, {}, ah::Answer::kPhase, 0, 0},
+    {W2E_RAW("Area104_BoatFollow", 0x415860), 0, {}, ah::Answer::kPhase, 0, 0},
+    {W2E_RAW("Area104_DrawEngineGauge", 0x415940), 2, {kU8, kU8}, ah::Answer::kGarbage, 0, 0},
+    {W2E_RAW("Area104_BoatTurn", 0x415A10), 0, {}, ah::Answer::kPhase, 0, 0},
+    {W2E_RAW("Area104_BoatTurnStep", 0x415A70), 2, {kU8, kU8}, ah::Answer::kGarbage, 0, 0, {}, &TurnStepEffect, nullptr},
+    {W2E_RAW("Area104_BoatSpin", 0x415B40), 0, {}, ah::Answer::kPhase, 0, 0},
     {W2E_RAW("Area104_DrawPanel", 0x4161F0), 0, {}, ah::Answer::kPhase, 0, 0},
     {W2E_RAW("Area104_MinimapShade", 0x4160E0), 2, {kU16, kU16}, ah::Answer::kByte, 0, 3},
     {W2E_RAW("Area106_ArmTail36", 0x4168C0), 1, {kU8}, ah::Answer::kGarbage, 0, 0},
@@ -526,18 +526,18 @@ const ah::Clone kClones104[] = {
     W2E_A(Area104_StartOnObject121, 0x415460, 0x71, kCalls415460, S::kCallee),
     W2E_C(Area104_LeaderStep, 0x4154E0, 0x157, kCalls4154E0, S::kState),
     W2E_P(Area104_StopMotion, 0x415640, 0x36, S::kCallee),
-    W2E_P(Area104_PoseByCharge, 0x415680, 0x3A, S::kCallee),
-    W2E_P(Area104_LeaderCharge, 0x4156C0, 0xB8, S::kCallee),
-    W2E_P(Area104_Kind5CRun, 0x415780, 0x12, S::kState),
-    W2E_C(Area104_Kind5CStart, 0x4157A0, 0xB1, kCalls4157A0, S::kState),
-    W2E_C(Area104_Kind5CFollow, 0x415860, 0xDB, kCalls415860, S::kCallee),
-    W2E_C(Area104_DrawGauge, 0x415940, 0xC4, kCalls415940, S::kCallee),
-    W2E_C(Area104_Kind5CTurn, 0x415A10, 0x54, kCalls415A10, S::kState),
-    W2E_A(Area104_Kind5CTurnStep, 0x415A70, 0xCB, kCalls415A70, S::kCallee),
-    W2E_C(Area104_Kind5CSpin, 0x415B40, 0x48, kCalls415B40, S::kState),
-    W2E_C(Area104_Kind5CRise, 0x415B90, 0x4B, kCalls415B90, S::kState),
-    W2E_T(Area104_Tail40, 0x415BE0, 0x16C, kCalls415BE0, kTables415BE0, S::kTail, 0),
-    W2E_C(Area104_Kind6ACountdown, 0x415D50, 0x2CC, kCalls415D50, S::kState),
+    W2E_P(Area104_PoseByEngine, 0x415680, 0x3A, S::kCallee),
+    W2E_P(Area104_EngineStamina, 0x4156C0, 0xB8, S::kCallee),
+    W2E_P(Area104_BoatRun, 0x415780, 0x12, S::kState),
+    W2E_C(Area104_BoatStart, 0x4157A0, 0xB1, kCalls4157A0, S::kState),
+    W2E_C(Area104_BoatFollow, 0x415860, 0xDB, kCalls415860, S::kCallee),
+    W2E_C(Area104_DrawEngineGauge, 0x415940, 0xC4, kCalls415940, S::kCallee),
+    W2E_C(Area104_BoatTurn, 0x415A10, 0x54, kCalls415A10, S::kState),
+    W2E_A(Area104_BoatTurnStep, 0x415A70, 0xCB, kCalls415A70, S::kCallee),
+    W2E_C(Area104_BoatSpin, 0x415B40, 0x48, kCalls415B40, S::kState),
+    W2E_C(Area104_SteamWait, 0x415B90, 0x4B, kCalls415B90, S::kState),
+    W2E_T(Area104_TideRaceTail, 0x415BE0, 0x16C, kCalls415BE0, kTables415BE0, S::kTail, 0),
+    W2E_C(Area104_TideCountdown, 0x415D50, 0x2CC, kCalls415D50, S::kState),
     W2E_T(Area104_MinimapShade, 0x4160E0, 0x10D, kCalls4160E0, kTables4160E0, S::kCallee, 0xFF),
     W2E_C(Area104_DrawPanel, 0x4161F0, 0x14E, kCalls4161F0, S::kCallee),
     W2E_A(Area104_Trigger36, 0x416340, 0x1D, kCalls416340, S::kCallee),
@@ -653,41 +653,41 @@ void Seed104(unsigned k) {
         default: SetWord(Mem(Field_InputHeld_addr), ah::Half() ? 0 : ah::Next() & 0x0FFF & ~static_cast<U>(Word(Mem(Gfx_UnpackScratch_addr + 0x1f002)) | Word(Mem(Gfx_UnpackScratch_addr + 0x1f000)))); break;
         }
         break;
-    case kPoseByCharge:
-    case kLeaderCharge:
+    case kPoseByEngine:
+    case kEngineStamina:
         button();
         o[0xA] = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 0, 0, 1, 2, 0x1E) : ah::Next());
         o[0xB] = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 1, 0x20, 0x21, 0x30, 0x31, 0x3F, 0x40, 0x41, 0x7F, 0x80, 0xFF, 0x42) : ah::Next());
         o[2] = static_cast<unsigned char>(ah::Half() ? 0 : ah::Next());
         break;
-    case kKind5CRun:
-        o[1] = static_cast<unsigned char>(ah::Next() % at::kA104Kind5CStateCount);
+    case kBoatRun:
+        o[1] = static_cast<unsigned char>(ah::Next() % at::kA104BoatStateCount);
         break;
-    case kKind5CStart:
+    case kBoatStart:
         Game_AreaNumber = static_cast<unsigned short>(ah::Often() ? 0x68 : AH_PICK(0x69, 0x79, 0x67, 0x10));
         break;
-    case kKind5CFollow:
+    case kBoatFollow:
         Draw_PassFlags = static_cast<unsigned char>(ah::Often() ? AH_PICK(1, 2, 8, 0x10, 0x1B, 4, 0x20, 0xE4) : ah::Next());
         B(Field_StatusBits_addr) = static_cast<unsigned char>(ah::Half() ? B(Field_StatusBits_addr) & ~0x40u : B(Field_StatusBits_addr) | 0x40u);
         if (ah::Often()) B(ObjTrio_addr + 0xa) = static_cast<unsigned char>(ah::Half() ? 0 : ah::Next());
         break;
-    case kDrawGauge:
+    case kDrawEngineGauge:
         break;
-    case kKind5CTurn:
+    case kBoatTurn:
         if (ah::Often()) o[8] = static_cast<unsigned char>(ah::Next() % 8);
         if (ah::Often()) B(ObjTrio_addr + 0x8) = ah::Half() ? o[8] : static_cast<unsigned char>(ah::Next() % 8);
         break;
-    case kKind5CTurnStep:
+    case kBoatTurnStep:
         if (ah::Often()) o[8] = static_cast<unsigned char>(ah::Next() % 8);
         break;
-    case kKind5CSpin:
+    case kBoatSpin:
         if (ah::Often()) o[9] = static_cast<unsigned char>(AH_PICK(1, 1, 2, 0, 8, 0xFF));
         if (ah::Often()) rv::Store<std::int32_t>(rv::As<records::SpriteHead>(o)->step_y, static_cast<std::int32_t>(AH_PICK(0x40, 0xFFFFFFC0u, 0, 0x1000)));
         break;
-    case kKind5CRise:
+    case kSteamWait:
         if (ah::Often()) o[0xA] = static_cast<unsigned char>(AH_PICK(0, 0, 1, 2, 0x18, 0xFF));
         break;
-    case kTail40:
+    case kTideRaceTail:
         B(AreaW0c_TailState_addr) = static_cast<unsigned char>(ah::Often() ? AH_PICK(0, 1, 2, 3, 0, 1, 2, 3, 4, 0xFF, 0x80) : ah::Next());
         if (ah::Often()) Field_Request = static_cast<unsigned char>(ah::Half() ? 0 : AH_PICK(1, 2, 5, 0x80));
         break;
@@ -717,11 +717,11 @@ void Args104(unsigned k, U* a) {
     case kTurnToFree:
         a[2] = (ah::Often() ? AH_PICK(0xFF, 0, 5, 0x1D, 0x1E, 0x21) : ah::Next()) | (ah::Half() ? ah::Next() & 0xFFFFFF00u : 0);
         break;
-    case kDrawGauge:
+    case kDrawEngineGauge:
         a[0] = ah::Often() ? AH_PICK(0x40, 0, 1, 0x3F, 0xFF, 0x140) : ah::Next();
         a[1] = (ah::Next() & 1) | (ah::Half() ? ah::Next() & 0xFFFFFF00u : 0);
         break;
-    case kKind5CTurnStep: {
+    case kBoatTurnStep: {
         const U from = ah::Next() % 8;
         U to;
         switch (ah::Next() % 5) {
@@ -767,7 +767,7 @@ void Disturb104(U h) {
 // byte inside its table, the upload count inside the queue.
 void Settle104() {
     if (g_k == kLeaderRun && Sprite_Current[2] >= at::kA104LeaderStateCount) Sprite_Current[2] = static_cast<unsigned char>(Sprite_Current[2] & 1);
-    if (g_k == kKind5CRun && Sprite_Current[1] >= at::kA104Kind5CStateCount) Sprite_Current[1] = static_cast<unsigned char>(Sprite_Current[1] % 5);
+    if (g_k == kBoatRun && Sprite_Current[1] >= at::kA104BoatStateCount) Sprite_Current[1] = static_cast<unsigned char>(Sprite_Current[1] % 5);
     if (B(Gfx_UploadQueueCount_addr) >= at::kUploadSlots) B(Gfx_UploadQueueCount_addr) = static_cast<unsigned char>(B(Gfx_UploadQueueCount_addr) % at::kUploadSlots);
 }
 

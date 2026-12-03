@@ -726,10 +726,11 @@ extern "C" void __cdecl Area121_DrawDrift(void) { DrawDrift(); }
 // original 0x41B9D0 (jumped to by 0x52FE9F): Area121_LeaderStates 0x624704 by
 // Sprite_Current +2 - _LeaderControl, _LeaderStep - called (ours aborts past
 // the two entries), then a tail jump to 0x415640's neighbour 0x4156C0 (area
-// 104's block: +0xA counted down, the charge on +0xB).
+// 104's block, Area104_EngineStamina: +0xA, the stall, counted down; the
+// engine's stamina used on +0xB).
 extern "C" void __cdecl Area121_LeaderRun(void) {
     StateEntry("Area121", "LeaderRun", ::bof3::Img(Area121_LeaderStates_addr), 2, Cur()[2])();
-    AH_AT(Handler, area_w3b::kLeaderCharge104.v)();
+    AH_AT(Handler, area_w3b::kEngineStamina104.v)();
 }
 
 // original 0x41B9F0 (Area121_LeaderStates 0; also Area121_LeaderStep's tail):
@@ -1014,32 +1015,32 @@ extern "C" unsigned char __cdecl Area121_TurnInput(void) {
     return 1;
 }
 
-// original 0x41C190 (jumped to by 0x462B6F): Area121_Kind5CStates 0x62470C by
-// Sprite_Current +1 - _Kind5CStart, _Kind5CFace, _Kind5CTurn, _RingWait,
-// _RingRise. A tail jump; ours aborts past the five entries.
-extern "C" void __cdecl Area121_Kind5CRun(void) { StateEntry("Area121", "Kind5CRun", ::bof3::Img(Area121_Kind5CStates_addr), 5, Cur()[1])(); }
+// original 0x41C190 (jumped to by 0x462B6F): Area121_BoatStates 0x62470C by
+// Sprite_Current +1 - _BoatStart, _BoatFace, _BoatTurn, _SteamWait,
+// _SteamRise. A tail jump; ours aborts past the five entries.
+extern "C" void __cdecl Area121_BoatRun(void) { StateEntry("Area121", "BoatRun", ::bof3::Img(Area121_BoatStates_addr), 5, Cur()[1])(); }
 
-// original 0x41C1B0 (Area121_Kind5CStates 0): +8 = the leader's facing;
+// original 0x41C1B0 (Area121_BoatStates 0): +8 = the leader's facing;
 // Sprite_InitFromEntry(the dword +8 of Area_Descriptors[Game_AreaNumber], + 8);
-// +0x5D..+0x5F = 0x80; +1 + 1; Area121_Kind5CFollow. Then, unless the area is
+// +0x5D..+0x5F = 0x80; +1 + 1; Area121_BoatFollow. Then, unless the area is
 // 0x68 without key item 0xA (KeyItem_Has), four effects: each Effect_FindFree
 // slot - unchecked: none (0xFF) is record 255, at 0x7E9160 - gets +0 = 1, kind
-// +5 = 0x5C, +1 = 3 (a ring's wait), +0xA = 0, 8, 0x10, 0x18 (its delay).
+// +5 = 0x5C, +1 = 3 (a steam puff's wait), +0xA = 0, 8, 0x10, 0x18 (its delay).
 // Ours aborts on an area number past the 200 descriptors or a null descriptor,
 // where the original would read through it.
-extern "C" void __cdecl Area121_Kind5CStart(void) {
+extern "C" void __cdecl Area121_BoatStart(void) {
     Cur()[8] = ObjTrio[0].direction;
     const unsigned area = Game_AreaNumber;
-    if (area >= 200) bof3::Fatal("Area121_Kind5CStart: area %u is past Area_Descriptors' 200", area);
+    if (area >= 200) bof3::Fatal("Area121_BoatStart: area %u is past Area_Descriptors' 200", area);
     const unsigned char* const descriptor = Area_Descriptors[area];
-    if (descriptor == nullptr) bof3::Fatal("Area121_Kind5CStart: area %u has no descriptor", area);
+    if (descriptor == nullptr) bof3::Fatal("Area121_BoatStart: area %u has no descriptor", area);
     unsigned char* const entry = Wide(unsigned char*, static_cast<U>(Long(descriptor + 8)) + 8u);
     AH_CALL(Sprite_InitFromEntry)(entry);
     Cur()[0x5D] = 0x80;
     Cur()[0x5E] = 0x80;
     Cur()[0x5F] = 0x80;
     Cur()[1] = static_cast<unsigned char>(Cur()[1] + 1);
-    AH_AT(Handler, area_w3b::kKind5CFollow.v)();
+    AH_AT(Handler, area_w3b::kBoatFollow.v)();
     if (Game_AreaNumber == 0x68 && AH_CALL(KeyItem_Has)(0xA) == 0) return;
     for (U i = 0; i < 4; ++i) {
         const unsigned char slot = AH_CALL(Effect_FindFree)();
@@ -1051,21 +1052,21 @@ extern "C" void __cdecl Area121_Kind5CStart(void) {
     }
 }
 
-// original 0x41C270 (Area121_Kind5CStart, _Kind5CFace, _Kind5CTurn): the
+// original 0x41C270 (Area121_BoatStart, _BoatFace, _BoatTurn): the
 // leader's +0x34, +0x38 and word +0x3E to Sprite_Current's (read again for
 // each); Sprite_UpdateScreenA; then (a tail jump to 0x41C2B0, a body only
-// this jump reaches, taken here) the gauge, nothing unless Draw_PassFlags &
-// 0x1B: Area121_GaugeSprite(0xDC, 0x10, n) and 0x415940 rows - under
+// this jump reaches, taken here) the ENGINE gauge, nothing unless Draw_PassFlags &
+// 0x1B: Area121_DrawEnginePlate(0xDC, 0x10, n) and 0x415940 rows - under
 // Field_StatusBits bit 6, n 0 and rows (0x40, 0), (0x40, 1); with the leader's
 // +0xA 0, n 0 and rows (0x40, 0), (0x40 - the leader's +0xB, 1); else n 1 or 2
 // by Frame_Counter bit 1 and the row (0x40, 0).
-extern "C" void __cdecl Area121_Kind5CFollow(void) {
+extern "C" void __cdecl Area121_BoatFollow(void) {
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, ObjTrio[0].x);
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
     rv::Store<unsigned>(rv::Current<records::SpriteHead>()->height_whole, ObjTrio[0].height_whole);
     AH_CALL(Sprite_UpdateScreenA)();
     if ((Draw_PassFlags & 0x1B) == 0) return;
-    const auto gauge = AH_AT(GaugeFn, area_w3b::kGaugeSprite.v);
+    const auto gauge = AH_AT(GaugeFn, area_w3b::kEnginePlate.v);
     const auto row = AH_AT(RowFn, area_w3b::kGaugeRow104.v);
     if ((Field_StatusBits & 0x40) != 0) {
         gauge(0xDC, 0x10, 0);
@@ -1083,7 +1084,7 @@ extern "C" void __cdecl Area121_Kind5CFollow(void) {
     row(0x40, 0);
 }
 
-// original 0x41C350 (x, y, n; called by Area121_Kind5CFollow, and by area 104's
+// original 0x41C350 (x, y, n; called by Area121_BoatFollow, and by area 104's
 // code at 0x4158C8 / 0x415902 / 0x415920): a draw-mode primitive
 // (Gpu_SetDrawMode(prim, 0, 0, 0x9C, 0)) committed to slot 2; at
 // Gfx_PacketNext (read again) a SPRT: x and y as floats of the arguments' low
@@ -1091,8 +1092,8 @@ extern "C" void __cdecl Area121_Kind5CFollow(void) {
 // x 3; Gfx_CommitPrim(2, 0x1C). DIV-0041: the gauge's frame is anchored to
 // the right edge in the wide picture - x + Widescreen_Anchor(), as the PSP
 // adds 32 here (its twin's `addiu x, x, 0x20`, JP 0x24407C) - with its bars
-// (Area104_DrawGauge); the owner's answer of 2026-10-12. 0 unarmed or narrow.
-extern "C" void __cdecl Area121_GaugeSprite(int x, int y, unsigned n) {
+// (Area104_DrawEngineGauge); the owner's answer of 2026-10-12. 0 unarmed or narrow.
+extern "C" void __cdecl Area121_DrawEnginePlate(int x, int y, unsigned n) {
     AH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 0, 0x9C, 0);
     AH_CALL(Gfx_CommitPrim)(2, 0xC);
     unsigned char* const prim = Gfx_PacketNext;
@@ -1110,26 +1111,26 @@ extern "C" void __cdecl Area121_GaugeSprite(int x, int y, unsigned n) {
     AH_CALL(Gfx_CommitPrim)(2, 0x1C);
 }
 
-// original 0x41C3E0 (Area121_Kind5CStates 1; and Area121_Kind5CTurn's tail):
-// while +8 is not the leader's facing, Area121_Kind5CTurnStep(+8, the
+// original 0x41C3E0 (Area121_BoatStates 1; and Area121_BoatTurn's tail):
+// while +8 is not the leader's facing, Area121_BoatTurnStep(+8, the
 // leader's) or (from the other side) (+8 ^ 4, the leader's) answering ends it;
 // neither: the leader's facing = +8. Then (and when they match) a tail jump to
-// Area121_Kind5CFollow.
-extern "C" void __cdecl Area121_Kind5CFace(void) {
+// Area121_BoatFollow.
+extern "C" void __cdecl Area121_BoatFace(void) {
     if (Cur()[8] != ObjTrio[0].direction) {
-        if (AH_AT(TurnFn, area_w3b::kKind5CTurnStep.v)(Cur()[8], ObjTrio[0].direction) != 0) return;
-        if (AH_AT(TurnFn, area_w3b::kKind5CTurnStep.v)(Cur()[8] ^ 4u, ObjTrio[0].direction) != 0) return;
+        if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8], ObjTrio[0].direction) != 0) return;
+        if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8] ^ 4u, ObjTrio[0].direction) != 0) return;
         ObjTrio[0].direction = Cur()[8];
     }
-    AH_AT(Handler, area_w3b::kKind5CFollow.v)();
+    AH_AT(Handler, area_w3b::kBoatFollow.v)();
 }
 
-// original 0x41C440 (a, b; called by Area121_Kind5CFace): the facings a and b
+// original 0x41C440 (a, b; called by Area121_BoatFace): the facings a and b
 // as bytes; more than 2 apart, the smaller + 8 (around the wrap). Still more
 // than 2 apart, or equal: al 0. Else a turn of one step toward b: +0x14 = -0x40
 // and +8 - 1 (a above b) or +0x14 = 0x40 and +8 + 1; +8 &= 7; the leader's
-// facing = +8; +9 = 8; Area121_Kind5CTurn; +1 = 2; al 1.
-extern "C" unsigned char __cdecl Area121_Kind5CTurnStep(unsigned a, unsigned b) {
+// facing = +8; +9 = 8; Area121_BoatTurn; +1 = 2; al 1.
+extern "C" unsigned char __cdecl Area121_BoatTurnStep(unsigned a, unsigned b) {
     auto a8 = static_cast<unsigned char>(a);
     auto b8 = static_cast<unsigned char>(b);
     std::int32_t d = static_cast<std::int32_t>(a8) - static_cast<std::int32_t>(b8);
@@ -1152,31 +1153,32 @@ extern "C" unsigned char __cdecl Area121_Kind5CTurnStep(unsigned a, unsigned b) 
     unsigned char* const o = Cur();
     ObjTrio[0].direction = o[8];
     o[9] = 8;
-    AH_AT(Handler, area_w3b::kKind5CTurn.v)();
+    AH_AT(Handler, area_w3b::kBoatTurn.v)();
     Cur()[1] = 2;
     return 1;
 }
 
-// original 0x41C510 (Area121_Kind5CStates 2; called by _Kind5CTurnStep): the
+// original 0x41C510 (Area121_BoatStates 2; called by _BoatTurnStep): the
 // angle +0x6C += +0x14, & 0xFFF; +9 - 1; at 0 +1 = 1 and a tail jump to
-// Area121_Kind5CFace, else to Area121_Kind5CFollow.
-extern "C" void __cdecl Area121_Kind5CTurn(void) {
+// Area121_BoatFace, else to Area121_BoatFollow.
+extern "C" void __cdecl Area121_BoatTurn(void) {
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->angle[2], static_cast<std::int32_t>(static_cast<U>(static_cast<std::int32_t>(rv::Current<records::SpriteHead>()->angle[2])) + static_cast<U>(rv::Current<records::SpriteHead>()->step_y)));
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->angle[2], static_cast<std::int32_t>(rv::Current<records::SpriteHead>()->angle[2]) & 0xFFF);
     Cur()[9] = static_cast<unsigned char>(Cur()[9] - 1);
     unsigned char* const o = Cur();
     if (o[9] == 0) {
         o[1] = 1;
-        AH_AT(Handler, area_w3b::kKind5CFace.v)();
+        AH_AT(Handler, area_w3b::kBoatFace.v)();
         return;
     }
-    AH_AT(Handler, area_w3b::kKind5CFollow.v)();
+    AH_AT(Handler, area_w3b::kBoatFollow.v)();
 }
 
-// original 0x41C560 (Area121_Kind5CStates 3, a ring's wait): +0xA counts down;
-// at 0 the ring takes the leader's +0x34, +0x38 and +0x3C + 0x800000,
-// Area121_RingRise, +1 + 1.
-extern "C" void __cdecl Area121_RingWait(void) {
+// original 0x41C560 (Area121_BoatStates 3, a steam puff's wait; the owner,
+// 2026-12-03: the funnel's puffs, which rise straight up): +0xA counts down;
+// at 0 the puff takes the leader's +0x34, +0x38 and +0x3C + 0x800000,
+// Area121_SteamRise, +1 + 1.
+extern "C" void __cdecl Area121_SteamWait(void) {
     unsigned char* const o = Cur();
     if (o[0xA] != 0) {
         o[0xA] = static_cast<unsigned char>(o[0xA] - 1);
@@ -1185,11 +1187,11 @@ extern "C" void __cdecl Area121_RingWait(void) {
     rv::Store<std::int32_t>(rv::As<records::SpriteHead>(o)->x, ObjTrio[0].x);
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u));
-    AH_AT(Handler, area_w3b::kRingRise.v)();
+    AH_AT(Handler, area_w3b::kSteamRise.v)();
     Cur()[1] = static_cast<unsigned char>(Cur()[1] + 1);
 }
 
-// original 0x41C5B0 (Area121_Kind5CStates 4, and area 104's table 0x61BC40 and
+// original 0x41C5B0 (Area121_BoatStates 4, and area 104's table 0x61BC40 and
 // its code at 0x415BC7 - one body): the word +0x3E += 0x10, above 0x280 (s16)
 // +1 = 3 (the wait again). Nothing more unless Draw_PassFlags & 0x1B.
 // Gte_PushMatrix; a matrix from rotation 0 (Gte_RotMatrix) with the translation
@@ -1199,7 +1201,7 @@ extern "C" void __cdecl Area121_RingWait(void) {
 // diamond of radius (h >> 7) * 10 + 0x10 (u 0xE0..0xFE, v 0x30..0x4E, CLUT
 // 0x78CA, tpage 0x3B, colour 0x80) through Gte_RotTransPers4 and
 // Gte_PrimDepths4_10, MapView_LinkPrimAt(+0x34, +0x38, 1, 0x48); Gte_PopMatrix.
-extern "C" void __cdecl Area121_RingRise(void) {
+extern "C" void __cdecl Area121_SteamRise(void) {
     rv::Store<unsigned>(rv::Current<records::SpriteHead>()->height_whole, rv::Current<records::SpriteHead>()->height_whole + 0x10u);
     unsigned char* o = Cur();
     if (S16(o + 0x3E) > 0x280) o[1] = 3;
@@ -1343,15 +1345,15 @@ void Area121_Inject() {
     BOF3_INJECT(Area121_MenuButton);
     BOF3_INJECT(Area121_Request4Button);
     BOF3_INJECT(Area121_TurnInput);
-    BOF3_INJECT(Area121_Kind5CRun);
-    BOF3_INJECT(Area121_Kind5CStart);
-    BOF3_INJECT(Area121_Kind5CFollow);
-    BOF3_INJECT(Area121_GaugeSprite);
-    BOF3_INJECT(Area121_Kind5CFace);
-    BOF3_INJECT(Area121_Kind5CTurnStep);
-    BOF3_INJECT(Area121_Kind5CTurn);
-    BOF3_INJECT(Area121_RingWait);
-    BOF3_INJECT(Area121_RingRise);
+    BOF3_INJECT(Area121_BoatRun);
+    BOF3_INJECT(Area121_BoatStart);
+    BOF3_INJECT(Area121_BoatFollow);
+    BOF3_INJECT(Area121_DrawEnginePlate);
+    BOF3_INJECT(Area121_BoatFace);
+    BOF3_INJECT(Area121_BoatTurnStep);
+    BOF3_INJECT(Area121_BoatTurn);
+    BOF3_INJECT(Area121_SteamWait);
+    BOF3_INJECT(Area121_SteamRise);
     BOF3_INJECT(Area121_DrawTopBand);
     BOF3_INJECT(Area121_Trigger38);
 }

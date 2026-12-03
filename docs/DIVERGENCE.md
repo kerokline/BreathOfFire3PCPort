@@ -3084,7 +3084,7 @@ designed in rather than bolted on.
     was.
   - **Edge anchors** (`Widescreen_Anchor()`): elements the PSP moved 32 toward
     an edge move 53 - the charge gauge of areas 104 / 121
-    (`Area104_DrawGauge`'s bars, `Area121_GaugeSprite`'s frame), area 104's
+    (`Area104_DrawEngineGauge`'s bars, `Area121_DrawEnginePlate`'s frame), area 104's
     countdown panel, its triangles and the leader's ring (the countdown's box
     and digits stay centred, as on the PSP), area 172's panel (x only), and
     **the message boxes' side placements** - codes 3 and 5 left, 4 and 6
@@ -13529,7 +13529,7 @@ designed in rather than bolted on.
     the kept track again.
   - Unchanged to the ear wherever a `Music_Play` of another track follows in the same frame. Its
     `Music_Start` replaced the stream at once already: the battle start (`GameMode5_Load`), the win and loss
-    fanfares and `Area104_Tail40`.
+    fanfares and `Area104_TideRaceTail`.
   - Nearly unchanged where a `Music_FadeOut` ran first: the area change (`GameMode_Field` case 5),
     `GameMode8_Leave` and area 75's tail. Their `Music_FadeOut` is the PlayStation's decrescendo and stays,
     and the cut comes after it, once the transition is done. One exception: an area change with no
@@ -13557,7 +13557,7 @@ designed in rather than bolted on.
   | `Area39_FadeOutMusic` `0x405750` (0x1E) | `AREA039#13` `0x801F2F68`, `AREA130#13` `0x801F378C` | decrescendo to 4 over 30 + stop | cut |
   | `Area67_MusicFade10` `0x40CE10` (0xA) | `AREA019` `0x801F2D6C`, `AREA007` `0x801F2EFC`, `AREA130` `0x801F373C`, `AREA067#14` `0x801F4478` | stop | cut |
   | `Area75_TailPresses` `0x40DB90` state 0x20 (0xA) | `AREA075#13` `0x801F37F4` | stop (its decrescendo 100 / 32 is state 0x1F's `Music_FadeOut(0x20)`) | cut |
-  | `Area104_Tail40` `0x415BE0` (0xA) | `AREA104#14` `0x801F5E4C` | stop | cut |
+  | `Area104_TideRaceTail` `0x415BE0` (0xA) | `AREA104#14` `0x801F5E4C` | stop | cut |
   | `BattleEnd_WinBegin` `0x4314C0`, `BattleEnd_LossBanner` `0x431550`, `BattleEnd_ExitHook` `0x4317B0` (10) | `BATTLE.EMI#3`, the calls at `0x801D6D0C`, `0x801D6E08`, `0x801D7248`, each behind the same 0x40 flag test as the PC's | every SEP stopped (`0x8015DFC8`); the first two then play SEP sub 1 / 2 | cut |
   | the faerie village's nine: `0x457590`, `0x459F40`, `0x45AF00`, `0x45B790`, `0x45C3A0`, `0x45C900`, `0x45CDF0`, `0x45F830`, `0x45F9A0` (10) | `COMMU02.EMI#8` (six), `COMMU03#6` (two), `COMMU00#0` and `AREA175..185#14` `0x801F2394` | stop, nine of nine; no decrescendo in these overlays | cut |
   | `Title_StateDemo` `0x462370` (8); `Title_StopMusic` `0x4624D0` (0xA) | `GAME.EMI#1` `0x801D0F08`; `0x801D1184` | fade-stop 100 / 8; stop | cut |
@@ -15398,7 +15398,7 @@ designed in rather than bolted on.
   takes texel `floor(t0 + (t1 - t0) g / W)` - so a builder's far coordinate
   (`u + w`) is exclusive. The port's far corner sits half a texel past the
   last texel the console draws, and above scale 1 the last screen pixels
-  sample the next texel in the page: under the ENGINE gauge (`Area104_DrawGauge`,
+  sample the next texel in the page: under the ENGINE gauge (`Area104_DrawEngineGauge`,
   v `0xD8..0xE0`) texel row `0xE0`, the top of the next glyphs; the fishing
   menu's frame lines (D198); the crane button's right and bottom border. The
   near edge is half a texel late as well, so at scale 2 and up every texel

@@ -87,8 +87,8 @@ record 3's `+1` is above 3. `EffectKind0E_WorldMap` `0x462B00` and
 `EffectKind16_WorldMap` `0x462B20` jump through the world map record's `+4` /
 `+8` handler by `WorldMap_RecordIndex` (as ours `EffectKind00_WorldMap` does
 through `+0`, [`worldmap_area.md`](worldmap_area.md) section 5).
-`EffectKind5C_Run` `0x462B60`: area 0x68 to `Area104_Kind5CRun`, any other
-to `Area121_Kind5CRun`.
+`EffectKind5C_Run` `0x462B60`: area 0x68 to `Area104_BoatRun`, any other
+to `Area121_BoatRun`.
 
 ### 2.2 Kind 1 and kind 0x10: a textured quad at an extra sprite
 

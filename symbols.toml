@@ -69583,34 +69583,37 @@ evidence = "disasm 2026-09-28, 0x41C110..0x41C181 (0x72), cdecl, capstone to the
 
 [[func]]
 pc = 0x41C190
-name = "Area121_Kind5CRun"
+name = "Area121_BoatRun"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C190..0x41C1A1 (0x12), cdecl, capstone to the last instruction, group AR3B. Jumped to by 0x462B6F: Effect_KindHandlers[0x5C] 0x462B60 is `cmp Game_AreaNumber, 0x68; jne; jmp 0x415780; jmp 0x41C190`. jmp [Area121_Kind5CStates + (Sprite_Current +1) * 4] (ours aborts past five). docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C190..0x41C1A1 (0x12), cdecl, capstone to the last instruction, group AR3B. Jumped to by 0x462B6F: Effect_KindHandlers[0x5C] 0x462B60 is `cmp Game_AreaNumber, 0x68; jne; jmp 0x415780; jmp 0x41C190`. jmp [Area121_BoatStates + (Sprite_Current +1) * 4] (ours aborts past five). docs/area_w3b.md."
+note = "was Area121_Kind5CRun (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C1B0
-name = "Area121_Kind5CStart"
+name = "Area121_BoatStart"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C1B0..0x41C260 (0xB1), cdecl, capstone to the last instruction, group AR3B. Area121_Kind5CStates 0. +8 = the leader's +8; Sprite_InitFromEntry(Area_Descriptors[Game_AreaNumber] +8's dword + 8) (ours aborts past 200 or on a null descriptor); +0x5D..+0x5F = 0x80; +1 + 1; Area121_Kind5CFollow. Unless area 0x68 without KeyItem_Has(0xA): four Effect_FindFree slots (unchecked: 0xFF is record 255 at 0x7E9160) get +0 = 1, +5 = 0x5C, +1 = 3, +0xA = 0, 8, 0x10, 0x18. docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C1B0..0x41C260 (0xB1), cdecl, capstone to the last instruction, group AR3B. Area121_BoatStates 0. +8 = the leader's +8; Sprite_InitFromEntry(Area_Descriptors[Game_AreaNumber] +8's dword + 8) (ours aborts past 200 or on a null descriptor); +0x5D..+0x5F = 0x80; +1 + 1; Area121_BoatFollow. Unless area 0x68 without KeyItem_Has(0xA): four Effect_FindFree slots (unchecked: 0xFF is record 255 at 0x7E9160) get +0 = 1, +5 = 0x5C, +1 = 3, +0xA = 0, 8, 0x10, 0x18. docs/area_w3b.md."
+note = "was Area121_Kind5CStart (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C270
-name = "Area121_Kind5CFollow"
+name = "Area121_BoatFollow"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C270..0x41C34A (0xDB), cdecl, capstone to the last instruction, group AR3B. Area121_Kind5CStart / _Kind5CFace / _Kind5CTurn. The leader's +0x34, +0x38, word +0x3E to Sprite_Current; Sprite_UpdateScreenA; then a tail jump to 0x41C2B0 (a body only this jump reaches, taken inside): under Draw_PassFlags & 0x1B the gauge - Area121_GaugeSprite(0xDC, 0x10, n) and 0x415940 rows: Field_StatusBits bit 6 n 0, rows (0x40, 0), (0x40, 1); leader +0xA 0: n 0, rows (0x40, 0), (0x40 - leader +0xB, 1); else n 1 / 2 by Frame_Counter bit 1, row (0x40, 0). docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C270..0x41C34A (0xDB), cdecl, capstone to the last instruction, group AR3B. Area121_BoatStart / _Kind5CFace / _Kind5CTurn. The leader's +0x34, +0x38, word +0x3E to Sprite_Current; Sprite_UpdateScreenA; then a tail jump to 0x41C2B0 (a body only this jump reaches, taken inside): under Draw_PassFlags & 0x1B the gauge - Area121_DrawEnginePlate(0xDC, 0x10, n) and 0x415940 rows: Field_StatusBits bit 6 n 0, rows (0x40, 0), (0x40, 1); leader +0xA 0: n 0, rows (0x40, 0), (0x40 - leader +0xB, 1); else n 1 / 2 by Frame_Counter bit 1, row (0x40, 0). docs/area_w3b.md."
+note = "was Area121_Kind5CFollow (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C350
-name = "Area121_GaugeSprite"
+name = "Area121_DrawEnginePlate"
 psx = 0x801F5AA0
 psx_overlay = "AREA121.EMI#14"
 psx_status = "hypothesis"
@@ -69619,47 +69622,52 @@ ret = "void"
 params = "int x, int y, unsigned n"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C350..0x41C3D6 (0x87), cdecl, capstone to the last instruction, group AR3B. Called by Area121_Kind5CFollow and by area 104's code at 0x4158C8, 0x415902, 0x415920. Gpu_SetDrawMode(prim, 0, 0, 0x9C, 0), Gfx_CommitPrim(2, 0xC); a SPRT at (s16 x, s16 y) as floats, u 0, v (n << 5) + 0x78, 0x50 x 0x20, CLUT 0x7B80, colour 0x80; Gfx_CommitPrim(2, 0x1C). docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C350..0x41C3D6 (0x87), cdecl, capstone to the last instruction, group AR3B. Called by Area121_BoatFollow and by area 104's code at 0x4158C8, 0x415902, 0x415920. Gpu_SetDrawMode(prim, 0, 0, 0x9C, 0), Gfx_CommitPrim(2, 0xC); a SPRT at (s16 x, s16 y) as floats, u 0, v (n << 5) + 0x78, 0x50 x 0x20, CLUT 0x7B80, colour 0x80; Gfx_CommitPrim(2, 0x1C). docs/area_w3b.md."
+note = "was Area121_GaugeSprite (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C3E0
-name = "Area121_Kind5CFace"
+name = "Area121_BoatFace"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C3E0..0x41C433 (0x54), cdecl, capstone to the last instruction, group AR3B. Area121_Kind5CStates 1, and Area121_Kind5CTurn's tail. +8 not the leader's: Area121_Kind5CTurnStep(+8, leader) or (+8 ^ 4, leader) answering returns; neither: the leader's +8 = +8. Then a tail jump to Area121_Kind5CFollow. docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C3E0..0x41C433 (0x54), cdecl, capstone to the last instruction, group AR3B. Area121_BoatStates 1, and Area121_BoatTurn's tail. +8 not the leader's: Area121_BoatTurnStep(+8, leader) or (+8 ^ 4, leader) answering returns; neither: the leader's +8 = +8. Then a tail jump to Area121_BoatFollow. docs/area_w3b.md."
+note = "was Area121_Kind5CFace (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C440
-name = "Area121_Kind5CTurnStep"
+name = "Area121_BoatTurnStep"
 ret = "unsigned char"
 params = "unsigned a, unsigned b"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C440..0x41C50A (0xCB), cdecl, capstone to the last instruction, group AR3B. Called by Area121_Kind5CFace. a, b bytes; more than 2 apart the smaller + 8; still more than 2 apart or equal: al 0. Else +0x14 = -0x40 and +8 - 1 (a above) or 0x40 and +8 + 1; +8 &= 7; the leader's +8 = +8; +9 = 8; Area121_Kind5CTurn; +1 = 2; al 1. docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C440..0x41C50A (0xCB), cdecl, capstone to the last instruction, group AR3B. Called by Area121_BoatFace. a, b bytes; more than 2 apart the smaller + 8; still more than 2 apart or equal: al 0. Else +0x14 = -0x40 and +8 - 1 (a above) or 0x40 and +8 + 1; +8 &= 7; the leader's +8 = +8; +9 = 8; Area121_BoatTurn; +1 = 2; al 1. docs/area_w3b.md."
+note = "was Area121_Kind5CTurnStep (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C510
-name = "Area121_Kind5CTurn"
+name = "Area121_BoatTurn"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C510..0x41C557 (0x48), cdecl, capstone to the last instruction, group AR3B. Area121_Kind5CStates 2. +0x6C += +0x14, & 0xFFF; +9 - 1; at 0 +1 = 1 and a tail jump to Area121_Kind5CFace, else to Area121_Kind5CFollow. docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C510..0x41C557 (0x48), cdecl, capstone to the last instruction, group AR3B. Area121_BoatStates 2. +0x6C += +0x14, & 0xFFF; +9 - 1; at 0 +1 = 1 and a tail jump to Area121_BoatFace, else to Area121_BoatFollow. docs/area_w3b.md."
+note = "was Area121_Kind5CTurn (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C560
-name = "Area121_RingWait"
+name = "Area121_SteamWait"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C560..0x41C5AA (0x4B), cdecl, capstone to the last instruction, group AR3B. Area121_Kind5CStates 3. +0xA counts down; at 0 the leader's +0x34, +0x38 and +0x3C + 0x800000; Area121_RingRise; +1 + 1. docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C560..0x41C5AA (0x4B), cdecl, capstone to the last instruction, group AR3B. Area121_BoatStates 3. +0xA counts down; at 0 the leader's +0x34, +0x38 and +0x3C + 0x800000; Area121_SteamRise; +1 + 1. docs/area_w3b.md."
+note = "was Area121_RingWait (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C5B0
-name = "Area121_RingRise"
+name = "Area121_SteamRise"
 psx = 0x801F60F4
 psx_overlay = "AREA121.EMI#14"
 psx_status = "hypothesis"
@@ -69668,7 +69676,8 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C5B0..0x41C78A (0x1DB), cdecl, capstone to the last instruction, group AR3B. Area121_Kind5CStates 4, area 104's table 0x61BC40 and its code at 0x415BC7 (one body). Word +0x3E += 0x10, above 0x280 +1 = 3. Under Draw_PassFlags & 0x1B: Gte_PushMatrix; Gte_RotTrans((+0x34 >> 9) - 0x4000, (+0x38 >> 9) - 0x4000, -(h / 2)) into a matrix's translation, Gte_RotMatrix(0), Gte_MulMatrix0(Camera_Matrix, m, m), Gte_SetRotMatrix, Gte_SetTransMatrix; a semi-transparent POLY_FT4 diamond of radius (h >> 7) * 10 + 0x10 (u 0xE0..0xFE, v 0x30..0x4E, CLUT 0x78CA, tpage 0x3B) through Gte_RotTransPers4, Gte_PrimDepths4_10, colour 0x80, MapView_LinkPrimAt(+0x34, +0x38, 1, 0x48); Gte_PopMatrix. docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C5B0..0x41C78A (0x1DB), cdecl, capstone to the last instruction, group AR3B. Area121_BoatStates 4, area 104's table 0x61BC40 and its code at 0x415BC7 (one body). Word +0x3E += 0x10, above 0x280 +1 = 3. Under Draw_PassFlags & 0x1B: Gte_PushMatrix; Gte_RotTrans((+0x34 >> 9) - 0x4000, (+0x38 >> 9) - 0x4000, -(h / 2)) into a matrix's translation, Gte_RotMatrix(0), Gte_MulMatrix0(Camera_Matrix, m, m), Gte_SetRotMatrix, Gte_SetTransMatrix; a semi-transparent POLY_FT4 diamond of radius (h >> 7) * 10 + 0x10 (u 0xE0..0xFE, v 0x30..0x4E, CLUT 0x78CA, tpage 0x3B) through Gte_RotTransPers4, Gte_PrimDepths4_10, colour 0x80, MapView_LinkPrimAt(+0x34, +0x38, 1, 0x48); Gte_PopMatrix. docs/area_w3b.md."
+note = "was Area121_RingRise (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C790
@@ -69830,11 +69839,12 @@ evidence = "read 2026-09-28, group AR3B: Area121_LeaderControl, Area121_LeaderSt
 
 [[data]]
 pc = 0x62470C
-name = "Area121_Kind5CStates"
+name = "Area121_BoatStates"
 ctype = "unsigned long"
 count = 5
 status = "evidence"
-evidence = "read 2026-09-28, group AR3B: Area121_Kind5CStart, _Kind5CFace, _Kind5CTurn, _RingWait, _RingRise; Area121_Kind5CRun's by Sprite_Current +1. docs/area_w3b.md."
+evidence = "read 2026-09-28, group AR3B: Area121_BoatStart, _Kind5CFace, _Kind5CTurn, _RingWait, _RingRise; Area121_BoatRun's by Sprite_Current +1. docs/area_w3b.md."
+note = "was Area121_Kind5CStates (boat naming, 2026-12-03)."
 
 [[data]]
 pc = 0x624720
@@ -70087,7 +70097,7 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x415020..0x415036 (0x17), cdecl, capstone to the last instruction, group AR2E. leader state 12 in area 104 (0x660918[12] = 0x52FE90 tail-jumps here when Game_AreaNumber is 0x68, to area 121's 0x41B9D0 otherwise): Area104_LeaderStates 0x61BC28 by the leader's +2 (call), then a tail jump to Area104_LeaderCharge. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x415020..0x415036 (0x17), cdecl, capstone to the last instruction, group AR2E. leader state 12 in area 104 (0x660918[12] = 0x52FE90 tail-jumps here when Game_AreaNumber is 0x68, to area 121's 0x41B9D0 otherwise): Area104_LeaderStates 0x61BC28 by the leader's +2 (call), then a tail jump to Area104_EngineStamina. docs/area_w2e.md."
 
 [[func]]
 pc = 0x415040
@@ -70100,7 +70110,7 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x415040..0x4152AA (0x26B), cdecl, capstone to the last instruction, group AR2E. Area104_LeaderStates 0: the leader at rest - early outs, the input tests (Field_LeaderCellEvent, area 121's 0x41C0A0, Field_LeaderTalkTest, 0x41C0E0), the turn keys 0x41C110, a turn limited to a step either side of the old facing, then Field_LeaderStepTarget / Field_LeaderPushObjects / Area104_PoseByCharge and the step start (Field_JumpStart, Field_JumpCheckHeight, Field_LeaderStepTick, +2 = 1). docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x415040..0x4152AA (0x26B), cdecl, capstone to the last instruction, group AR2E. Area104_LeaderStates 0: the leader at rest - early outs, the input tests (Field_LeaderCellEvent, area 121's 0x41C0A0, Field_LeaderTalkTest, 0x41C0E0), the turn keys 0x41C110, a turn limited to a step either side of the old facing, then Field_LeaderStepTarget / Field_LeaderPushObjects / Area104_PoseByEngine and the step start (Field_JumpStart, Field_JumpCheckHeight, Field_LeaderStepTick, +2 = 1). docs/area_w2e.md."
 
 [[func]]
 pc = 0x4152B0
@@ -70161,7 +70171,7 @@ evidence = "disasm 2026-09-28, 0x415640..0x415675 (0x36), cdecl, capstone to the
 
 [[func]]
 pc = 0x415680
-name = "Area104_PoseByCharge"
+name = "Area104_PoseByEngine"
 psx = 0x801F51F0
 psx_overlay = "AREA104.EMI#14"
 psx_status = "hypothesis"
@@ -70171,19 +70181,21 @@ params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-28, 0x415680..0x4156B9 (0x3A), cdecl, capstone to the last instruction, group AR2E. Field_State +0x128 = 4 with the charge button (word 0x903582) held and +0xB below 0x40, else 3. Also called by area 121's code (0x41BBEE). docs/area_w2e.md."
+note = "was Area104_PoseByCharge (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x4156C0
-name = "Area104_LeaderCharge"
+name = "Area104_EngineStamina"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-28, 0x4156C0..0x415777 (0xB8), cdecl, capstone to the last instruction, group AR2E. the tail of Area104_LeaderRun and of area 121's controller (jmp at 0x41B9E2): +0xA counts a hold down; held, +0xB rises to 0x40 (then +0xA 0x1E); released it drains by 3 / 2 / 1 (halved while stepping, odd frames the rest); held to 0..0x40 as an s8. docs/area_w2e.md."
+note = "was Area104_LeaderCharge (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415780
-name = "Area104_Kind5CRun"
+name = "Area104_BoatRun"
 psx = 0x801F53D4
 psx_overlay = "AREA104.EMI#14"
 psx_status = "hypothesis"
@@ -70192,11 +70204,12 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x415780..0x415791 (0x12), cdecl, capstone to the last instruction, group AR2E. effect kind 0x5C in area 104 (Effect_KindHandlers[0x5C] 0x462B60 jumps here when Game_AreaNumber is 0x68, to area 121's 0x41C190 otherwise): Area104_Kind5CStates 0x61BC30 by +1, a tail jump. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x415780..0x415791 (0x12), cdecl, capstone to the last instruction, group AR2E. effect kind 0x5C in area 104 (Effect_KindHandlers[0x5C] 0x462B60 jumps here when Game_AreaNumber is 0x68, to area 121's 0x41C190 otherwise): Area104_BoatStates 0x61BC30 by +1, a tail jump. docs/area_w2e.md."
+note = "was Area104_Kind5CRun (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x4157A0
-name = "Area104_Kind5CStart"
+name = "Area104_BoatStart"
 psx = 0x801F578C
 psx_overlay = "AREA104.EMI#14"
 psx_status = "hypothesis"
@@ -70205,11 +70218,12 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x4157A0..0x415850 (0xB1), cdecl, capstone to the last instruction, group AR2E. Area104_Kind5CStates 0: +8 the leader's facing, Sprite_InitFromEntry(Area_Descriptors[area] +8 + 8), tint 0x80, +1 + 1, Area104_Kind5CFollow; with key item 0xA (area 0x68) four more kind-0x5C effects in state 3 with delays 0, 8, 0x10, 0x18 (Effect_FindFree unchecked). docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x4157A0..0x415850 (0xB1), cdecl, capstone to the last instruction, group AR2E. Area104_BoatStates 0: +8 the leader's facing, Sprite_InitFromEntry(Area_Descriptors[area] +8 + 8), tint 0x80, +1 + 1, Area104_BoatFollow; with key item 0xA (area 0x68) four more kind-0x5C effects in state 3 with delays 0, 8, 0x10, 0x18 (Effect_FindFree unchecked). docs/area_w2e.md."
+note = "was Area104_Kind5CStart (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415860
-name = "Area104_Kind5CFollow"
+name = "Area104_BoatFollow"
 psx = 0x801F5738
 psx_overlay = "AREA104.EMI#14"
 psx_status = "hypothesis"
@@ -70218,29 +70232,32 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x415860..0x41593A (0xDB), cdecl, capstone to the last instruction, group AR2E. the companion at the leader's place (Sprite_UpdateScreenA), then the charge gauge: area 121's frame 0x41C350 and Area104_DrawGauge bars by Field_StatusBits bit 6 and the leader's +0xA / +0xB. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x415860..0x41593A (0xDB), cdecl, capstone to the last instruction, group AR2E. the companion at the leader's place (Sprite_UpdateScreenA), then the charge gauge: area 121's frame 0x41C350 and Area104_DrawEngineGauge bars by Field_StatusBits bit 6 and the leader's +0xA / +0xB. docs/area_w2e.md."
+note = "was Area104_Kind5CFollow (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415940
-name = "Area104_DrawGauge"
+name = "Area104_DrawEngineGauge"
 ret = "void"
 params = "unsigned width, unsigned bar"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-28, 0x415940..0x415A03 (0xC4), cdecl, capstone to the last instruction, group AR2E. one POLY_FT4 at x 228..228 + (width & 0xFF), y 29..39, u / CLUT from a two-entry stack table by bar & 0xFF (unchecked: bar 2 and up read the return address); Gfx_CommitPrim(2, 0x48). Also called by area 121's code (0x41C2E1..0x41C342). docs/area_w2e.md."
+note = "was Area104_DrawGauge (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415A10
-name = "Area104_Kind5CTurn"
+name = "Area104_BoatTurn"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x415A10..0x415A63 (0x54), cdecl, capstone to the last instruction, group AR2E. Area104_Kind5CStates 1: the companion's +8 against the leader's facing through Area104_Kind5CTurnStep (then with +8 ^ 4); settled, the facing = +8 and Area104_Kind5CFollow. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x415A10..0x415A63 (0x54), cdecl, capstone to the last instruction, group AR2E. Area104_BoatStates 1: the companion's +8 against the leader's facing through Area104_BoatTurnStep (then with +8 ^ 4); settled, the facing = +8 and Area104_BoatFollow. docs/area_w2e.md."
+note = "was Area104_Kind5CTurn (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415A70
-name = "Area104_Kind5CTurnStep"
+name = "Area104_BoatTurnStep"
 psx = 0x801F5988
 psx_overlay = "AREA104.EMI#14"
 psx_status = "hypothesis"
@@ -70249,11 +70266,12 @@ ret = "unsigned char"
 params = "unsigned from, unsigned to"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x415A70..0x415B3A (0xCB), cdecl, capstone to the last instruction, group AR2E. the low bytes, over the 8-step wrap: more than two steps apart or equal al 0; else one step (+0x14 = -+0x40, +8 -+ 1, & 7), the leader's facing, +9 = 8, Area104_Kind5CSpin, +1 = 2, al 1. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x415A70..0x415B3A (0xCB), cdecl, capstone to the last instruction, group AR2E. the low bytes, over the 8-step wrap: more than two steps apart or equal al 0; else one step (+0x14 = -+0x40, +8 -+ 1, & 7), the leader's facing, +9 = 8, Area104_BoatSpin, +1 = 2, al 1. docs/area_w2e.md."
+note = "was Area104_Kind5CTurnStep (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415B40
-name = "Area104_Kind5CSpin"
+name = "Area104_BoatSpin"
 psx = 0x801F5AB4
 psx_overlay = "AREA104.EMI#14"
 psx_status = "hypothesis"
@@ -70262,29 +70280,32 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x415B40..0x415B87 (0x48), cdecl, capstone to the last instruction, group AR2E. Area104_Kind5CStates 2: +0x6C += +0x14, & 0xFFF; +9 - 1; at 0 +1 = 1 and a tail jump to Area104_Kind5CTurn, else to Area104_Kind5CFollow. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x415B40..0x415B87 (0x48), cdecl, capstone to the last instruction, group AR2E. Area104_BoatStates 2: +0x6C += +0x14, & 0xFFF; +9 - 1; at 0 +1 = 1 and a tail jump to Area104_BoatTurn, else to Area104_BoatFollow. docs/area_w2e.md."
+note = "was Area104_Kind5CSpin (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415B90
-name = "Area104_Kind5CRise"
+name = "Area104_SteamWait"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x415B90..0x415BDA (0x4B), cdecl, capstone to the last instruction, group AR2E. Area104_Kind5CStates 3: +0xA counts a delay out; then the leader's place with +0x3C + 0x800000, area 121's 0x41C5B0, +1 + 1. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x415B90..0x415BDA (0x4B), cdecl, capstone to the last instruction, group AR2E. Area104_BoatStates 3: +0xA counts a delay out; then the leader's place with +0x3C + 0x800000, area 121's 0x41C5B0, +1 + 1. docs/area_w2e.md."
+note = "was Area104_Kind5CRise (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415BE0
-name = "Area104_Tail40"
+name = "Area104_TideRaceTail"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-28, 0x415BE0..0x415D4B (0x16C), cdecl, capstone to the last instruction, group AR2E. Field_ModeTailKinds 0x662CE8 entry 40 (0x662D88), armed by Area104_Init: by the s8 0x9039F4 0..3 once Field_Request is 0 - message 1; Field_ChangeArea(0x79, 0x190000, 0x2D0000, 7); story flag 0x5B and message 2 or 3; the countdown effect (kind 0x6A, Effect_FindFree's slot sign-extended unchecked) and music 0x94. An in-function jump table of four. docs/area_w2e.md."
+note = "was Area104_Tail40 (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415D50
-name = "Area104_Kind6ACountdown"
+name = "Area104_TideCountdown"
 psx = 0x801F60C0
 psx_overlay = "AREA104.EMI#14"
 psx_status = "hypothesis"
@@ -70294,6 +70315,7 @@ params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-28, 0x415D50..0x41601B (0x2CC), cdecl, capstone to the last instruction, group AR2E. Effect_KindHandlers 0x655350 entry 0x6A (0x6554F8): Field_Request 5 releases it; else with the leader in state 12, +0xA frames and +9 seconds count down, out: Field_ChangeArea(0x79, 0x190000, 0x2D0000, 7) and Effect_Release. Draws Menu_DrawBox / Menu_DrawOutline, Crt_sprintf into 0x904BA0 by the format 0x61BC74, Text_DrawFont12, Area104_DrawPanel, and a ring of 24 POLY_F3 (0x5A7570) round the leader's place. docs/area_w2e.md."
+note = "was Area104_Kind6ACountdown (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x416020
@@ -70324,7 +70346,7 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x4161F0..0x41633D (0x14E), cdecl, capstone to the last instruction, group AR2E. called by Area104_Kind6ACountdown (a gap of the tool): one semi-transparent POLY_FT4 (CLUT 0x7BC6, tpage 0x1E) and four POLY_F3 (0x5A7570) from Area104_PanelTris 0x61BC44; every eighth frame the CLUT word 0x811446 0x109F / 8 and Gfx_ClutStripDirty + 1. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x4161F0..0x41633D (0x14E), cdecl, capstone to the last instruction, group AR2E. called by Area104_TideCountdown (a gap of the tool): one semi-transparent POLY_FT4 (CLUT 0x7BC6, tpage 0x1E) and four POLY_F3 (0x5A7570) from Area104_PanelTris 0x61BC44; every eighth frame the CLUT word 0x811446 0x109F / 8 and Gfx_ClutStripDirty + 1. docs/area_w2e.md."
 
 [[func]]
 pc = 0x416340
@@ -70478,15 +70500,16 @@ name = "Area104_LeaderStates"
 ctype = "unsigned long"
 count = 2
 status = "evidence"
-evidence = "read 2026-09-28, group AR2E: Area104_LeaderIdle, Area104_LeaderStep; Area104_LeaderRun's by the leader's +2 (the next dwords are Area104_Kind5CStates). docs/area_w2e.md."
+evidence = "read 2026-09-28, group AR2E: Area104_LeaderIdle, Area104_LeaderStep; Area104_LeaderRun's by the leader's +2 (the next dwords are Area104_BoatStates). docs/area_w2e.md."
 
 [[data]]
 pc = 0x61BC30
-name = "Area104_Kind5CStates"
+name = "Area104_BoatStates"
 ctype = "unsigned long"
 count = 5
 status = "evidence"
-evidence = "read 2026-09-28, group AR2E: Area104_Kind5CStart, _Kind5CTurn, _Kind5CSpin, _Kind5CRise, 0x41C5B0 (area 121's); Area104_Kind5CRun's by +1. docs/area_w2e.md."
+evidence = "read 2026-09-28, group AR2E: Area104_BoatStart, _Kind5CTurn, _Kind5CSpin, _Kind5CRise, 0x41C5B0 (area 121's); Area104_BoatRun's by +1. docs/area_w2e.md."
+note = "was Area104_Kind5CStates (boat naming, 2026-12-03)."
 
 [[data]]
 pc = 0x61B4F0
@@ -95134,7 +95157,7 @@ ret = "void"
 params = "void"
 impl = "src/game/effect/world_map.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1A, capstone to the last instruction), 0x462B60..0x462B73 (0x14 bytes), cdecl: Game_AreaNumber (u16) 0x68: jmp Area104_Kind5CRun; else jmp Area121_Kind5CRun. Reached by Effect_KindHandlers[0x5C]. No PSX twin in the pairs. Fuzz only: no recorded route enters it (catalog reach columns empty, reach_dragon / reach_whelp traces). docs/effect_1a.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1A, capstone to the last instruction), 0x462B60..0x462B73 (0x14 bytes), cdecl: Game_AreaNumber (u16) 0x68: jmp Area104_BoatRun; else jmp Area121_BoatRun. Reached by Effect_KindHandlers[0x5C]. No PSX twin in the pairs. Fuzz only: no recorded route enters it (catalog reach columns empty, reach_dragon / reach_whelp traces). docs/effect_1a.md."
 
 [[func]]
 pc = 0x462BA0
