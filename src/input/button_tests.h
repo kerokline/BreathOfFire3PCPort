@@ -13,7 +13,7 @@ namespace bof3x::input::button_tests {
 // L1 <-> R1, stated here by hand, not through sigma). Group HT-2 adds the
 // text's speed-up, the music room and the battle command cross, with
 // Battle_CommandPadMasks' six masks read in place. Part 2 runs five of ours
-// (LeaderPanel_S1Buttons, LeaderPanel_PressLatch, EffectKind8C_Ready,
+// (FishingPanel_S1Buttons, FishingPanel_PressLatch, EffectKind8C_Ready,
 // EffectKind8C_CountPress, and BattleMenu_CommandSelect held with nothing
 // pressed: the five with a path that calls nothing) under the
 // live table built from those stand-in words by sigma::Rebound, and checks that

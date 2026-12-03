@@ -68,31 +68,31 @@ constexpr sh::CallSite kCalls52CC40[] = {{0x6E, 0x531C70}};
 constexpr Shape kSp = Shape::kSprite;
 constexpr Shape kCa = Shape::kCall;
 const sh::Clone kClones[] = {
-    {G_LEAF(LeaderPanel_S1, 0x5289A0, 0x12, kSp, 0)},
-    {G_CLONE(LeaderPanel_S1Begin, 0x5289C0, 0xA2, kCalls5289C0, kSp, 0)},
-    {G_LEAF(LeaderPanel_S1Wait, 0x528A70, 0x12, kSp, 0)},
-    {G_TABLE(LeaderPanel_S1Buttons, 0x528A90, 0x14D, kCalls528A90, kTables528A90)},
-    {G_CLONE(LeaderPanel_S1Idle, 0x528BE0, 0x35, kCalls528BE0, kSp, 0)},
-    {G_CLONE(LeaderPanel_S1Box3In, 0x528C20, 0xA8, kCalls528C20, kSp, 0)},
+    {G_LEAF(FishingPanel_S1, 0x5289A0, 0x12, kSp, 0)},
+    {G_CLONE(FishingPanel_S1Begin, 0x5289C0, 0xA2, kCalls5289C0, kSp, 0)},
+    {G_LEAF(FishingPanel_S1Wait, 0x528A70, 0x12, kSp, 0)},
+    {G_TABLE(FishingPanel_S1Buttons, 0x528A90, 0x14D, kCalls528A90, kTables528A90)},
+    {G_CLONE(FishingPanel_S1Idle, 0x528BE0, 0x35, kCalls528BE0, kSp, 0)},
+    {G_CLONE(FishingPanel_S1Box3In, 0x528C20, 0xA8, kCalls528C20, kSp, 0)},
     {G_CLONE(ChoiceMenu_DataPage, 0x52ADA0, 0xE0, kCalls52ADA0, kSp, 0)},
     {G_CLONE(ChoiceMenu_RulePage, 0x52AE80, 0xAC, kCalls52AE80, kSp, 0)},
-    {G_LEAF(LeaderPanel_S9Back, 0x52AF30, 0x29, kSp, 0)},
-    {G_LEAF(LeaderPanel_S10, 0x52AF60, 0x12, kSp, 0)},
-    {G_CLONE(LeaderPanel_S10Look, 0x52AF80, 0x12A, kCalls52AF80, kSp, 0)},
-    {G_LEAF(LeaderPanel_S10End, 0x52B0B0, 0x29, kSp, 0)},
-    {G_LEAF(LeaderPanel_S11, 0x52B0E0, 0x12, kSp, 0)},
-    {G_CLONE(LeaderPanel_S11FadeOut, 0x52B100, 0x1C, kCalls52B100, kSp, 0)},
-    {G_LEAF(LeaderPanel_S11Switch, 0x52B120, 0x36, kSp, 0)},
-    {G_CLONE(LeaderPanel_S11FadeIn, 0x52B160, 0x1A, kCalls52B160, kSp, 0)},
-    {G_LEAF(LeaderPanel_S11End, 0x52B180, 0x2A, kSp, 0)},
-    {G_CLONE(LeaderPanel_PoseSound, 0x52B1B0, 0x48, kCalls52B1B0, kSp, 0)},
-    {G_CLONE(LeaderPanel_UseItemEnd, 0x52B200, 0x42, kCalls52B200, kSp, 0)},
-    {G_LEAF(LeaderPanel_SetRecords, 0x52B250, 0x43, kSp, 0)},
-    {G_LEAF(LeaderPanel_Effect3Mode, 0x52B2A0, 0x34, kCa, 0)},
-    {G_LEAF(LeaderPanel_HoldTest, 0x52B2E0, 0x4A, kSp, 0)},
-    {G_CLONE(LeaderPanel_LeaveOnPress, 0x52B330, 0x35, kCalls52B330, kCa, 0xFFu)},
-    {G_CLONE(LeaderPanel_EffectsStep, 0x52B370, 0xE2, kCalls52B370, kSp, 0)},
-    {G_LEAF(LeaderPanel_PressLatch, 0x52B460, 0x1E, kSp, 0)},
+    {G_LEAF(FishingPanel_S9Back, 0x52AF30, 0x29, kSp, 0)},
+    {G_LEAF(FishingPanel_S10, 0x52AF60, 0x12, kSp, 0)},
+    {G_CLONE(FishingPanel_S10Look, 0x52AF80, 0x12A, kCalls52AF80, kSp, 0)},
+    {G_LEAF(FishingPanel_S10End, 0x52B0B0, 0x29, kSp, 0)},
+    {G_LEAF(FishingPanel_S11, 0x52B0E0, 0x12, kSp, 0)},
+    {G_CLONE(FishingPanel_S11FadeOut, 0x52B100, 0x1C, kCalls52B100, kSp, 0)},
+    {G_LEAF(FishingPanel_S11Switch, 0x52B120, 0x36, kSp, 0)},
+    {G_CLONE(FishingPanel_S11FadeIn, 0x52B160, 0x1A, kCalls52B160, kSp, 0)},
+    {G_LEAF(FishingPanel_S11End, 0x52B180, 0x2A, kSp, 0)},
+    {G_CLONE(FishingPanel_PoseSound, 0x52B1B0, 0x48, kCalls52B1B0, kSp, 0)},
+    {G_CLONE(FishingPanel_UseItemEnd, 0x52B200, 0x42, kCalls52B200, kSp, 0)},
+    {G_LEAF(FishingPanel_SetRecords, 0x52B250, 0x43, kSp, 0)},
+    {G_LEAF(FishingPanel_Effect3Mode, 0x52B2A0, 0x34, kCa, 0)},
+    {G_LEAF(FishingPanel_HoldTest, 0x52B2E0, 0x4A, kSp, 0)},
+    {G_CLONE(FishingPanel_LeaveOnPress, 0x52B330, 0x35, kCalls52B330, kCa, 0xFFu)},
+    {G_CLONE(FishingPanel_EffectsStep, 0x52B370, 0xE2, kCalls52B370, kSp, 0)},
+    {G_LEAF(FishingPanel_PressLatch, 0x52B460, 0x1E, kSp, 0)},
     {G_CLONE(Fish_Spawn, 0x52B480, 0x23D, kCalls52B480, kSp, 0)},
     {G_LEAF(Fish_RunAll, 0x52B6C0, 0x84, kSp, 0)},
     {G_CLONE(Fish_Begin, 0x52B750, 0x192, kCalls52B750, kSp, 0)},
@@ -198,7 +198,7 @@ U HeadingEffect(const U*, U answer) {
     if (n & 1) s[8] = static_cast<unsigned char>((n >> 1) % 9);
     return answer;
 }
-// LeaderPanel_PressLatch: 0x6BC717, which LeaderPanel_EffectsStep reads after it.
+// FishingPanel_PressLatch: 0x6BC717, which FishingPanel_EffectsStep reads after it.
 U PressLatchEffect(const U*, U answer) {
     Mem(Effect1e_PressNow_addr)[0] = static_cast<unsigned char>(sh::Noise() % 3);
     return answer;
@@ -267,9 +267,9 @@ constexpr sh::Answer kF = sh::Answer::kFlag;
 constexpr U kAll = 0xFFFFFFFFu;
 const sh::Callee kCallees[] = {
     // the group's own, called directly (E8) by the group's
-    {G_OURS(LeaderPanel_SetRecords), 0, {}, kG, 0, 0},
-    {G_OURS(LeaderPanel_Effect3Mode), 1, {0xFF}, kG, 0, 0},                       // mov al, [esp + 4]
-    {G_OURS(LeaderPanel_PressLatch), 0, {}, kG, 0, 0, {}, &PressLatchEffect},
+    {G_OURS(FishingPanel_SetRecords), 0, {}, kG, 0, 0},
+    {G_OURS(FishingPanel_Effect3Mode), 1, {0xFF}, kG, 0, 0},                       // mov al, [esp + 4]
+    {G_OURS(FishingPanel_PressLatch), 0, {}, kG, 0, 0, {}, &PressLatchEffect},
     {G_OURS(Fish_LureInReach), 0, {}, kF, 0, 0, {}, &LureInReachEffect},
     {G_OURS(Fish_LureClose), 0, {}, kF, 0, 0, {}, &KindEffect},
     {G_OURS(Fish_Step), 0, {}, kG, 0, 0},
@@ -304,9 +304,9 @@ const sh::Callee kCallees[] = {
 // each count is the run of code pointers to the next table (docs/rest_1g.md
 // section 1).
 const sh::DataTable kTables[] = {
-    {Key(LeaderPanel_Stage1Steps), LeaderPanel_Stage1Steps_count},
-    {Key(LeaderPanel_Stage10Steps), LeaderPanel_Stage10Steps_count},
-    {Key(LeaderPanel_Stage11Steps), LeaderPanel_Stage11Steps_count},
+    {Key(FishingPanel_Stage1Steps), FishingPanel_Stage1Steps_count},
+    {Key(FishingPanel_Stage10Steps), FishingPanel_Stage10Steps_count},
+    {Key(FishingPanel_Stage11Steps), FishingPanel_Stage11Steps_count},
     {Key(Fish_States), Fish_States_count},
     {Key(Fish_S5Steps), Fish_S5Steps_count},
     {Key(Fish_S6Steps), Fish_S6Steps_count},
@@ -394,9 +394,9 @@ void SeedLeader(unsigned char* r) {
 // before any call).
 unsigned Entries(unsigned k) {
     switch (k) {
-    case kS1: return LeaderPanel_Stage1Steps_count;
-    case kS10: return LeaderPanel_Stage10Steps_count;
-    case kS11: return LeaderPanel_Stage11Steps_count;
+    case kS1: return FishingPanel_Stage1Steps_count;
+    case kS10: return FishingPanel_Stage10Steps_count;
+    case kS11: return FishingPanel_Stage11Steps_count;
     case kS5: return Fish_S5Steps_count;
     case kS6: return Fish_S6Steps_count;
     default: return 0;

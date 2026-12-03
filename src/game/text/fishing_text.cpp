@@ -119,8 +119,8 @@ constexpr unsigned kEntryPen[kEntries] = {2, 1, 6, 5, 0, 0};
 constexpr ::bof3::image::Va kLinePens{0x653C00};      // bytes by a line byte: 2, 1, 6
 constexpr ::bof3::image::Va kConfirmWord{0x90358E};   // Field_ConfirmButtons, word 7, u16
 // Text 0 is the cast's line: row 0 (0x653C04, the stage-1 row with both items
-// set) column 0, line byte 0. Stage 1's 0x20 (LeaderPanel_S1Buttons 0x528A90)
-// leads to stage 2, whose LeaderPanel_S2Wait 0x528FA0 casts on word 7. Every
+// set) column 0, line byte 0. Stage 1's 0x20 (FishingPanel_S1Buttons 0x528A90)
+// leads to stage 2, whose FishingPanel_S2Wait 0x528FA0 casts on word 7. Every
 // other labelled text names a constant test: rows 0 and 6 stage 1's 0x20 /
 // 0x40 / 0x10, rows 1 and 2 stage 3's and 4's 0x20 / 0x40.
 constexpr unsigned kCastText = 0;
