@@ -197,13 +197,24 @@ std::uint32_t BaseAsked(char** envp, bool* asked) {
 // fixed ranges are made before anything else can map there. Only system
 // calls and the variable's store: no allocation, no C++ library object.
 #if defined(BOF3X_BASED)
-// The based entry: the window first, then the image and the stack opened in
-// it at their words (hook/window_layout.h), then the low fence. Inside the
-// window nothing can collide - it was born no access and is ours whole - so
-// each range is opened by a protection change (os::MemCommit), and what is
-// not opened stays closed.
+// The ELF's own header, which the linker defines at the first loaded byte: in
+// the PIE, the module's base, where the kernel put it.
+extern "C" const char __ehdr_start[];
+
+// The based entry: the ELF's own base, then the window first, then the image
+// and the stack opened in it at their words (hook/window_layout.h), then the
+// low fence. Inside the window nothing can collide - it was born no access
+// and is ours whole - so each range is opened by a protection change
+// (os::MemCommit), and what is not opened stays closed.
 void PreInit(int, char**, char** envp) {
     Reserved& r = g_reserved;
+    // image::g_ownBase before any initialiser: the four fuzz harnesses' tables
+    // (area_, boss_, magic_, scenario_harness.cpp) key our functions by their
+    // distance from it (HarnessKeyOf, code_word.h) at namespace scope. Set
+    // in main alone, it read 0 there and the first start was a Fatal
+    // (docs/wide-image-stage-c.md, WC2-s). main checks it against
+    // dl_iterate_phdr's measure.
+    image::g_ownBase = reinterpret_cast<std::uintptr_t>(__ehdr_start);
     r.base = BaseAsked(envp, &r.base_asked);
     SetImageBase(r.base);
     // Row 0: the window, and the two words the asm reads.
@@ -978,6 +989,15 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "bof3x: the program's own image is not found (dl_iterate_phdr)\n");
         return 3;
     }
+#if defined(BOF3X_BASED)
+    // The .preinit_array entry set it from __ehdr_start; the two measures of
+    // one base must agree, or every key the harness tables made is wrong.
+    if (image::g_ownBase != self.base) {
+        std::fprintf(stderr, "bof3x: the program's own base 0x%llX (the ELF header) is not 0x%llX (dl_iterate_phdr)\n",
+                     static_cast<unsigned long long>(image::g_ownBase), static_cast<unsigned long long>(self.base));
+        return 3;
+    }
+#endif
     image::g_ownBase = self.base;
     void* const module = reinterpret_cast<void*>(self.base);
     LogOpen(module);
