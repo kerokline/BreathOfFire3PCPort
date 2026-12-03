@@ -1043,7 +1043,16 @@ tree `21499eea`**: `git diff 21499eea c12b8800` touches only
 `--check-based --no-bare-code` (0 unread, 0 orphan verdicts), `reloc_bare`,
 `data_census --strict`, `yield_audit`, `ledger_check` ok.
 
-**The final tip's gate:** <COORDINATOR FILLS>
+**The final tip's gate** (`53e5f8bf`, the desktop, `D:\bof3x-runs\sb2\gate5`):
+the i686 build 0 errors, `codegen_same.py` against `c06ca0a5`'s build 1,134
+objects, **0 differ**; the x86-64 Windows build 0 errors; the
+`x86_64-based` `bof3x_compile` 0 errors; the hosted shadow suite exit 0 in
+916 s, 922 `MISMATCHES` lines, all 0, no FATAL; the exe host's self-test
+exit 0 with 10,422 log lines and no FATAL at 32 bits, on the moved base
+(`0xA00000`) and at 64 bits. The narrow Linux build and the based Linux
+compile were run by WB5c at `21499eea`, whose sources are this tip's; they
+were not run again on the tip, and the narrow ELF's self-test ran on WB5a's
+and WB5b's branches only.
 
 **The ten state-hash routes for waves 4 and 5:** owed (the desktop, quiet and hands-off; and the narrow Linux ELF's).
 
