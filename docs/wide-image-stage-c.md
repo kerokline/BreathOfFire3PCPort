@@ -398,10 +398,15 @@ ARM) and Proton are not on either machine (section 8).
   help. Section 10 has the split.
 - **Call 2: identical but for listed pairs** (the recommendation).
 - **Call 3: no**, WC3-q first (the recommendation).
-- **Call 4: not answered**; the owner asked what a high DLL does to a
-  quicksave between starts. Section 13.8 of
-  [`based-image-design.md`](based-image-design.md) (WC0-d2) holds both
-  answers side by side; WC1-e's DLL link line waits for it.
+- **Call 4: high** (`DYNAMIC_BASE` with `HIGH_ENTROPY_VA`; the owner: "I
+  think linking high makes sense"), after asking what it does to a
+  quicksave between starts: the exact load holds while the DLL's base
+  holds (the same on one boot in WC0-d2's probe, a stand-in DLL), and a
+  moved base loads by name at a named site. Section 13.8 of
+  [`based-image-design.md`](based-image-design.md) holds both answers; the
+  low one is the alternative not taken. The owner asked in the same breath
+  for the path to naming the 13 unnamed places: the yield track's Y2b to
+  Y2d (HANDOFF item 000, step 2).
 - **Call 5: not asked yet.**
 
 **As staged (recommendation first):**
