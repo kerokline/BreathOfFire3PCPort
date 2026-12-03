@@ -25,7 +25,7 @@ Under the English overlay, at the fishing spot (`tools/recipes/campingFishing.tx
 
 ## 2. Where each piece lives (read 2026-10-03)
 
-The machine is the leader's state 9 (`LeaderPanel_*`, E1E's,
+The machine is the leader's state 9 (`FishingPanel_*`, E1E's,
 [`effect_1e.md`](effect_1e.md) - which named it by shape: it is the fishing
 spot) driving effect records 0..6; the windows are effect kind 0xF
 ([`effect_1a.md`](effect_1a.md) states 0..12, [`effect_1b.md`](effect_1b.md)
@@ -41,7 +41,7 @@ operands and read by rendering the shipped glyph table (scratch).
 | The two dots after a line | byte `0x61` (glyph `0x3B`, the port's two-dot ellipsis) in the strings | - | painted `a`: the `aa` |
 | The three tabs | 8-byte slots `0x66A070`, `0x66A078`, `0x66A080` behind the table `0x66A088` | `EffectKind0F_DrawToggles` `0x468AC0` only (x `+0xA / 0x35 / 0x6A`, counts 2, 3, 2) | Chinese |
 | The panel titles `ROD`, `LURE`, `EQUIP`, `GUIDE` | `0x653EA0..0x653EB2`, plain ASCII in the exe | `_DrawItemsB`, `_DrawItemsA`, `_DrawEquipped` | already English (Capcom left them) |
-| The help line over the menu ("Equip rod") | `MessagePools` + a word (`0x803620`/`40`/`5E`, `0x803622`..`28`) | `LeaderPanel_S9Menu`, `ExtraSlots_*` | already English: the area's script pool, converted with the area |
+| The help line over the menu ("Equip rod") | `MessagePools` + a word (`0x803620`/`40`/`5E`, `0x803622`..`28`) | `FishingPanel_S9Menu`, `ExtraSlots_*` | already English: the area's script pool, converted with the area |
 | Accessory names | `NameTable_Accessories` (DIV-0008 writes the US names) | `Text_DrawAt(.., 8, name)`: `_DrawItemsB` `0x468C50`, `_DrawItemsA` `0x468F00`, `_DrawEquipped` `0x469210` (fourteen calls), `EffectKind03_ShowName` `0x465230` (the cast's panel) | count 8 - **the cut**: `Text_DrawString` counts characters, and the PC's names were four two-byte glyphs |
 
 Not a tenth verb set: DIV-0018's 22 verbs are `0x66A228` behind `0x6637E4`;
@@ -176,15 +176,15 @@ row IC-F. `σ` is SG's ([`button-sigma.md`](button-sigma.md)).
 Read from the image on 2026-10-17 (a scratch PE reader over `0x653B98`,
 `0x653C00`, `0x653C04`). Seven of the thirteen texts carry a label. Which
 stage shows which row is in our source: the rows are record 3's mode `+6`
-(`LeaderPanel_Effect3Mode` `0x52B2A0`, `src/game/rest_1g.cpp`), and the
+(`FishingPanel_Effect3Mode` `0x52B2A0`, `src/game/rest_1g.cpp`), and the
 callers name the stage.
 
 | Row (mode) | Set by | Texts (line byte) | The test the label names |
 |---|---|---|---|
-| 0 | stage 1, both items set (`LeaderPanel_Stage1Steps[0]` `0x5289C0`, mode 0) | 0 (0), 2 (1), 1 (2) | stage 1's `0x20` / `0x40` / `0x10` (`LeaderPanel_S1Buttons` `0x528A90`); text 0's `0x20` leads to stage 2, which casts on **word 7** (`LeaderPanel_S2Wait` `0x528FA0`) |
+| 0 | stage 1, both items set (`FishingPanel_Stage1Steps[0]` `0x5289C0`, mode 0) | 0 (0), 2 (1), 1 (2) | stage 1's `0x20` / `0x40` / `0x10` (`FishingPanel_S1Buttons` `0x528A90`); text 0's `0x20` leads to stage 2, which casts on **word 7** (`FishingPanel_S2Wait` `0x528FA0`) |
 | 6 | stage 1, an item missing (`0x5289C0`, mode 6) | 12 (2), 11 (0), 2 (1) | stage 1's `0x10` / `0x20` / `0x40`; here `0x20` goes to the gear menu (stage 9), not the cast |
-| 1 | stage 3 (`LeaderPanel_S3Run` `0x5291D0`, mode 1) | 3 (0), 4 (none), 5 (1) | the reel's `0x20` and the leave's `0x40`, hard-coded |
-| 2 | stage 4 (`LeaderPanel_S4Music` `0x5295A0`, mode 2) | 3 (0), 4 (none) | the reel's `0x20`, hard-coded |
+| 1 | stage 3 (`FishingPanel_S3Run` `0x5291D0`, mode 1) | 3 (0), 4 (none), 5 (1) | the reel's `0x20` and the leave's `0x40`, hard-coded |
+| 2 | stage 4 (`FishingPanel_S4Music` `0x5295A0`, mode 2) | 3 (0), 4 (none) | the reel's `0x20`, hard-coded |
 | 3, 4, 5 | stages 5, 6, 7 | 8, 9, 10 (none) | no label |
 
 So **text 0 is the cast's line**: the only label whose press is also a

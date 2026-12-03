@@ -450,7 +450,7 @@ One row a file: its `.text` range (the lowest unit's start to the highest unit's
 | `member.cpp` | `0x51AC50..0x51BE90` | 1 | 17 (10 / 0 / 7) | GAME.EMI (15) | `field_hidden::g`, `member_sprites::g` |
 | `party_action.cpp` | `0x51BE90..0x525370` | 1 | 288 (0 / 0 / 288) |  |  |
 | `field_core.cpp` | `0x525370..0x528880` | 1 | 72 (57 / 0 / 15) | GAME.EMI (30) |  |
-| `leader_panel.cpp` | `0x528880..0x52D8F0` | 1 | 123 (123 / 0 / 0) | AREA030.EMI (89) |  |
+| `fishing_panel.cpp` | `0x528880..0x52D8F0` | 1 | 123 (123 / 0 / 0) | AREA030.EMI (89) |  |
 | `field_4.cpp` | `0x52D8F0..0x530A50` | 1 | 70 (53 / 0 / 17) | GAME.EMI (61) | `event_leader::g`, `event_ops::g`, `inventory_ops::g` |
 | `field_5.cpp` | `0x530A50..0x531120` | 1 | 4 (4 / 0 / 0) | GAME.EMI (4) |  |
 | `field_6.cpp` | `0x531120..0x5366A0` | 2 | 103 (43 / 0 / 60) | GAME.EMI (84) | `area_entry::g`, `event_objs::g`, `field_modes::g` |

@@ -61,8 +61,8 @@ three late saves (chapters 14, 10, 15).
 | 69 | set | Area100_Trigger16 | area_w2d.cpp:722 | Object trigger 16 (area 100's block). Sets 69, `MoveCmd_TestFB(0x4A, 0x1E)`, sound 0x109, and sets the four gate cells to 0xA1. |
 | 64 | set | Area100_Trigger13 | area_w2d.cpp:732 | Object trigger 13. Sets 64, `MoveCmd_TestFB(0x4A, 0x2F)`, arms mode-tail kind 28 (`Area100_TailEffect9B`: effect 0x9B, then message script 3). |
 | 69 | test | Area100_InitCells | area_w2d.cpp:749 | Area 100 init (+0x40). Flag 69 clear: the four gate cells are set to 0x50. Set: they are left as the map has them. |
-| 91 | test | Area104_Tail40 | area_w2e.cpp:1066 | Area 104 mode-tail kind 40, state 2 (the init's path with key item 0xA). Flag 91 clear: set it and open message script 2. Set: message script 3. |
-| 91 | set | Area104_Tail40 | area_w2e.cpp:1067 | Same state: the first pass sets 91, so script 2 runs once. |
+| 91 | test | Area104_TideRaceTail | area_w2e.cpp:1066 | Area 104 mode-tail kind 40, state 2 (the init's path with key item 0xA). Flag 91 clear: set it and open message script 2. Set: message script 3. |
+| 91 | set | Area104_TideRaceTail | area_w2e.cpp:1067 | Same state: the first pass sets 91, so script 2 runs once. |
 | 79 | set | Area105_Init | area_w2e.cpp:1358 | Area 105 init, only when the previous area is 0x57. Sets 79 when `Cond_ByteFD` is 0. |
 | 79 | clear | Area105_Init | area_w2e.cpp:1359 | Same entry: clears 79 when `Cond_ByteFD` is 1. |
 | 81 | test | Area106_PlaceByFlags | area_w2e.cpp:1387 | Area 106 handler 1. Flag 81 picks the running object's position: set (0x128000, 0xB8000), clear one of two other places by flag 79. |

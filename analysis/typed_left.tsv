@@ -116,15 +116,15 @@ src/game/area/area_104.cpp	Area104_ObjectAhead121	global	At	Gfx_UnpackScratch_ad
 src/game/area/area_104.cpp	Area104_LeaderStep	global	B	area_w2e::at::kScriptFlags2	0	0x905ba4	-	width	at::kScriptFlags2 0x905ba4 Field_ScriptFlags2	b0
 src/game/area/area_104.cpp	Area104_LeaderStep	global	At	Gfx_UnpackScratch_addr + 0x1f000	0	0x903580	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
 src/game/area/area_104.cpp	Area104_LeaderStep	global	At	Gfx_UnpackScratch_addr + 0x1f002	0	0x903582	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
-src/game/area/area_104.cpp	Area104_PoseByCharge	global	At	Gfx_UnpackScratch_addr + 0x1f002	0	0x903582	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
-src/game/area/area_104.cpp	Area104_LeaderCharge	global	At	Gfx_UnpackScratch_addr + 0x1f002	0	0x903582	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
-src/game/area/area_104.cpp	Area104_Kind5CStart	global	At	Area_Descriptors_addr + area * 4	0	0x667590	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Area_Descriptors_addr - -)	c4-tc
-src/game/area/area_104.cpp	Area104_Kind5CStart	record	At	descriptor + 8	0	-	stride=0x4	family	At(descriptor + 8): descriptor: no local declaration with a known family	b1-area
-src/game/area/area_104.cpp	Area104_Kind5CFollow	record	Bytes	rv::Bytes(ObjTrio)	0	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/area/area_104.cpp	Area104_Kind5CFollow	record	Bytes	rv::Bytes(ObjTrio)	1	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/area/area_104.cpp	Area104_Kind6ACountdown	global	At	area_w2e::at::kCountdownFormat	0	0x61bc74	-	no-entry	at::kCountdownFormat 0x61bc74 -	b0
-src/game/area/area_104.cpp	Area104_Kind6ACountdown	global	At	area_w2e::at::kCountdownText	0	0x904ba0	-	no-entry	at::kCountdownText 0x904ba0 -	b0
-src/game/area/area_104.cpp	Area104_Kind6ACountdown	global	At	area_w2e::at::kCountdownText	1	0x904ba0	-	no-entry	at::kCountdownText 0x904ba0 -	b0
+src/game/area/area_104.cpp	Area104_PoseByEngine	global	At	Gfx_UnpackScratch_addr + 0x1f002	0	0x903582	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
+src/game/area/area_104.cpp	Area104_EngineStamina	global	At	Gfx_UnpackScratch_addr + 0x1f002	0	0x903582	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
+src/game/area/area_104.cpp	Area104_BoatStart	global	At	Area_Descriptors_addr + area * 4	0	0x667590	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Area_Descriptors_addr - -)	c4-tc
+src/game/area/area_104.cpp	Area104_BoatStart	record	At	descriptor + 8	0	-	stride=0x4	family	At(descriptor + 8): descriptor: no local declaration with a known family	b1-area
+src/game/area/area_104.cpp	Area104_BoatFollow	record	Bytes	rv::Bytes(ObjTrio)	0	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/area/area_104.cpp	Area104_BoatFollow	record	Bytes	rv::Bytes(ObjTrio)	1	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/area/area_104.cpp	Area104_TideCountdown	global	At	area_w2e::at::kCountdownFormat	0	0x61bc74	-	no-entry	at::kCountdownFormat 0x61bc74 -	b0
+src/game/area/area_104.cpp	Area104_TideCountdown	global	At	area_w2e::at::kCountdownText	0	0x904ba0	-	no-entry	at::kCountdownText 0x904ba0 -	b0
+src/game/area/area_104.cpp	Area104_TideCountdown	global	At	area_w2e::at::kCountdownText	1	0x904ba0	-	no-entry	at::kCountdownText 0x904ba0 -	b0
 src/game/area/area_104.cpp	Area104_BuildMinimap	global	At	Gfx_UnpackScratch_addr	0	0x8e4580	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
 src/game/area/area_104.cpp	Area104_BuildMinimap	global	At	Gfx_UnpackScratch_addr + 2	0	0x8e4582	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
 src/game/area/area_104.cpp	Area104_BuildMinimap	global	At	Gfx_UnpackScratch_addr + 4	0	0x8e4584	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
@@ -425,9 +425,9 @@ src/game/area/area_121.cpp	Area121_PushObject	global	At	Gfx_UnpackScratch_addr +
 src/game/area/area_121.cpp	Area121_LeaderStep	global	At	Gfx_UnpackScratch_addr + 0x1f000	0	0x903580	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
 src/game/area/area_121.cpp	Area121_LeaderStep	global	At	Gfx_UnpackScratch_addr + 0x1f002	0	0x903582	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
 src/game/area/area_121.cpp	Area121_Request4Button	global	At	Gfx_UnpackScratch_addr + 0x1f006	0	0x903586	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_UnpackScratch_addr - -)	c4-tc
-src/game/area/area_121.cpp	Area121_Kind5CRun	record	Long	descriptor + 8	0	-	base=Area_Descriptors	family	Long(descriptor + 8): descriptor = Area_Descriptors[area]: family not established	b1-area
-src/game/area/area_121.cpp	Area121_Kind5CFollow	record	Bytes	rv::Bytes(ObjTrio)	0	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/area/area_121.cpp	Area121_Kind5CFollow	record	Bytes	rv::Bytes(ObjTrio)	1	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/area/area_121.cpp	Area121_BoatRun	record	Long	descriptor + 8	0	-	base=Area_Descriptors	family	Long(descriptor + 8): descriptor = Area_Descriptors[area]: family not established	b1-area
+src/game/area/area_121.cpp	Area121_BoatFollow	record	Bytes	rv::Bytes(ObjTrio)	0	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/area/area_121.cpp	Area121_BoatFollow	record	Bytes	rv::Bytes(ObjTrio)	1	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
 src/game/area/area_121.cpp	Area121_DrawTopBand	record	SetLong	prim + 0xC	0	-	base=Gfx_PacketNext	family	SetLong(prim + 0xC): prim = Gfx_PacketNext: family not established	b1-area
 src/game/area/area_121.cpp	Area121_DrawTopBand	record	SetLong	prim + 0x1C	0	-	base=Gfx_PacketNext	family	SetLong(prim + 0x1C): prim = Gfx_PacketNext: family not established	b1-area
 src/game/area/area_121.cpp	Area121_DrawTopBand	global	At	Area121_BandHeights_addr + Cond_ByteFE	0	0x624720	-	expr	the address is part of a larger expression typed_convert does not rewrite (Area121_BandHeights_addr - -)	c4-tc
@@ -16039,6 +16039,165 @@ src/game/field/field_trigger_01.cpp	FieldTrigger02	global	Row	at::kTextRow3	0	0x
 src/game/field/field_trigger_01.cpp	FieldTrigger03	global	Row	at::kTextRow0	0	0x904ce0	-	untyped-entry	at::kTextRow0 0x904ce0 Text_Records	b0
 src/game/field/field_trigger_01.cpp	FieldTrigger03	global	Row	at::kTextRow1	0	0x904d00	-	no-entry	at::kTextRow1 0x904d00 -	b0
 src/game/field/field_trigger_01.cpp	FieldTrigger03	global	Row	at::kTextRow2	0	0x904d20	-	no-entry	at::kTextRow2 0x904d20 -	b0
+src/game/field/fishing_panel.cpp	PickedKind	global	At	effect_1e::at::kPools	0	0x803580	-	no-entry	at::kPools 0x803580 -	b0
+src/game/field/fishing_panel.cpp	SetLongEffect1f	global	BEffect1f	at::kRecord6	0	0x7e14e0	-	gate	at::kRecord6 0x7e14e0 Effect_Objects+0x300	b0
+src/game/field/fishing_panel.cpp	IdAt	global	BEffect1f	at::kAccessoryIds	0	0x9042d4	-	no-entry	at::kAccessoryIds 0x9042d4 -	b0
+src/game/field/fishing_panel.cpp	KindOf	global	BEffect1f	at::kAccessoryKind	0	0x658462	-	no-entry	at::kAccessoryKind 0x658462 -	b0
+src/game/field/fishing_panel.cpp	PoolText	global	-	field_e1::at::kPools	0	0x803580	-	no-entry	at::kPools 0x803580 -	b0
+src/game/field/fishing_panel.cpp	rv::Bytes	record	Long	p + at	0	-	-	computed	- (Long(p + at))	b1-rest
+src/game/field/fishing_panel.cpp	rv::Bytes	record	SetLong	p + at	0	-	-	computed	- (SetLong(p + at))	b1-rest
+src/game/field/fishing_panel.cpp	rv::Bytes	record	Word	p + at	0	-	-	computed	- (Word(p + at))	b1-rest
+src/game/field/fishing_panel.cpp	rv::Bytes	global	At	Fish_Kinds_addr + kKindStride * kind + at	0	0x66a690	-	expr	the address is part of a larger expression typed_convert does not rewrite (Fish_Kinds_addr - -)	c4-tc
+src/game/field/fishing_panel.cpp	rv::Bytes	global	At	Fish_Kinds_addr + kKindStride * kind + at	1	0x66a690	-	expr	the address is part of a larger expression typed_convert does not rewrite (Fish_Kinds_addr - -)	c4-tc
+src/game/field/fishing_panel.cpp	rv::Bytes	global	At	kDirAnims	0	0x660340	-	no-entry	kDirAnims 0x660340 -	b0
+src/game/field/fishing_panel.cpp	rv::Bytes	global	At	kDirAnims	1	0x660340	-	no-entry	kDirAnims 0x660340 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S1Begin	global	B	kItemA	0	0x904130	-	no-entry	kItemA 0x904130 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S1Buttons	global	B	kItemA	0	0x904130	-	no-entry	kItemA 0x904130 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S1Box3In	global	At	kPools	0	0x803580	-	no-entry	kPools 0x803580 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S1Choose	global	Pool	at::kPoolWord00	0	0x803600	-	no-entry	at::kPoolWord00 0x803600 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S1Out	global	Pool	at::kPoolWord00	0	0x803600	-	no-entry	at::kPoolWord00 0x803600 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S2Steer	global	L	at::kEff0StepY	0	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S2Steer	global	SetL	at::kEff0StepY	0	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S2Steer	global	SetL	at::kEff0StepX	0	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S2Steer	global	L	at::kEff0X	0	0x7e1214	-	width	at::kEff0X 0x7e1214 Effect_Objects+0x34	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S2Steer	global	SetL	at::kEff0StepX	1	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Begin	global	SetL	at::kCounter	0	0x6bc70c	-	no-entry	at::kCounter 0x6bc70c -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	global	SetL	at::kEff0StepX	0	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	global	SetL	at::kEff0StepY	0	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	record	Bytes	rv::Bytes(Effect_Objects)	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	global	SetL	at::kEff0StepX	1	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	global	SetL	at::kEff0StepY	1	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	record	Long	r + 8	0	-	via=RecordB	family	Long(r + 0x8): local r: several declarations	b1-effect
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	global	SetL	at::kEff0StepX	2	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	global	SetL	at::kEff0StepY	2	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	record	Long	RecordB() + 8	0	-	via=RecordB	family	Long(RecordB() + 0x8): helper RecordB() with no family	b1-effect
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	raw	B	0x903850	0	0x903850	-	no-entry	a raw literal address with no exact typed entry	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	global	SetL	at::kEff0StepX	3	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	global	SetL	at::kEff0StepY	3	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	record	Long	r + 8	1	-	via=RecordB	family	Long(r + 0x8): local r: several declarations	b1-effect
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	global	SetL	at::kEff0StepY	4	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	record	Long	r + 4	0	-	via=RecordB	family	Long(r + 0x4): local r: several declarations	b1-effect
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	raw	B	0x903850	1	0x903850	-	no-entry	a raw literal address with no exact typed entry	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	global	SetL	at::kEff0StepX	4	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	global	SetL	at::kEff0StepY	5	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	record	Long	r + 8	2	-	via=RecordB	family	Long(r + 0x8): local r: several declarations	b1-effect
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	global	SetL	at::kEff0StepX	5	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	global	SetL	at::kEff0StepY	6	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	global	L	at::kEff0StepY	0	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	global	L	at::kEff0StepX	0	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S3Run	global	SetL	at::kEff0StepX	6	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	global	SetL	at::kEff5Frame	0	0x7e1470	-	width	at::kEff5Frame 0x7e1470 Effect_Objects+0x290	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	1	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	2	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	3	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	global	SetL	at::kEff5Frame	1	0x7e1470	-	width	at::kEff5Frame 0x7e1470 Effect_Objects+0x290	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	4	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	5	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	6	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	7	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	global	SetL	at::kEff5Frame	2	0x7e1470	-	width	at::kEff5Frame 0x7e1470 Effect_Objects+0x290	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	8	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	9	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	global	SetL	at::kEff5Frame	3	0x7e1470	-	width	at::kEff5Frame 0x7e1470 Effect_Objects+0x290	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	10	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	11	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S4Run	global	SetL	at::kEff5Frame	4	0x7e1470	-	width	at::kEff5Frame 0x7e1470 Effect_Objects+0x290	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S4Pose	global	SetL	at::kEff5Frame	0	0x7e1470	-	width	at::kEff5Frame 0x7e1470 Effect_Objects+0x290	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S4Pose	global	SetL	at::kEff5Frame	1	0x7e1470	-	width	at::kEff5Frame 0x7e1470 Effect_Objects+0x290	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S4Best	global	B	at::kBestCounts	0	0x9040ec	-	no-entry	at::kBestCounts 0x9040ec -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S4HeaderIn	global	B	at::kKindSounds	0	0x66a6ad	-	index	at::kKindSounds 0x66a6ad Fish_Kinds+0x1d	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S4Count	record	Word	p + 0x9C	0	-	via=Picked	family	Word(p + 0x9c): local p: several declarations	b1-effect
+src/game/field/fishing_panel.cpp	FishingPanel_S4Again	global	At	effect_1e::at::kPools	0	0x803580	-	no-entry	at::kPools 0x803580 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S4Again	global	At	effect_1e::at::kPools	1	0x803580	-	no-entry	at::kPools 0x803580 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S9Menu	record	Bytes	rv::Bytes(&Effect_Objects[6])	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S9Menu	global	At	at::kPoolWord20	0	0x803620	-	no-entry	at::kPoolWord20 0x803620 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S9Menu	global	At	effect_1e::at::kPools	0	0x803580	-	no-entry	at::kPools 0x803580 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S9Menu	global	At	at::kPoolWord40	0	0x803640	-	no-entry	at::kPoolWord40 0x803640 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S9Menu	global	At	effect_1e::at::kPools	1	0x803580	-	no-entry	at::kPools 0x803580 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S9Menu	global	At	at::kPoolWord5E	0	0x80365e	-	no-entry	at::kPoolWord5E 0x80365e -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S9Menu	global	At	effect_1e::at::kPools	2	0x803580	-	no-entry	at::kPools 0x803580 -	b0
+src/game/field/fishing_panel.cpp	ExtraSlots_Enter	global	-	at::kLabelA	0	0x803622	-	no-entry	at::kLabelA 0x803622 -	b0
+src/game/field/fishing_panel.cpp	ExtraSlots_Enter	global	-	at::kLabelB	0	0x803624	-	no-entry	at::kLabelB 0x803624 -	b0
+src/game/field/fishing_panel.cpp	ExtraSlots_PickSlot	global	-	at::kLabelA	0	0x803622	-	no-entry	at::kLabelA 0x803622 -	b0
+src/game/field/fishing_panel.cpp	ExtraSlots_PickSlot	global	-	at::kLabelB	0	0x803624	-	no-entry	at::kLabelB 0x803624 -	b0
+src/game/field/fishing_panel.cpp	ExtraSlots_PickSlot	global	BEffect1f	at::kExtraAccessory	0	0x904130	-	no-entry	at::kExtraAccessory 0x904130 -	b0
+src/game/field/fishing_panel.cpp	ExtraSlots_PickItem	global	Label	at::kListLabelA	0	0x803626	-	no-entry	at::kListLabelA 0x803626 -	b0
+src/game/field/fishing_panel.cpp	ExtraSlots_PickItem	global	BEffect1f	at::kExtraAccessory	0	0x904130	-	no-entry	at::kExtraAccessory 0x904130 -	b0
+src/game/field/fishing_panel.cpp	ExtraSlots_PickItem	global	BEffect1f	at::kExtraAccessory	1	0x904130	-	no-entry	at::kExtraAccessory 0x904130 -	b0
+src/game/field/fishing_panel.cpp	ExtraSlots_PickItem	global	Label	at::kListLabelB	0	0x803628	-	no-entry	at::kListLabelB 0x803628 -	b0
+src/game/field/fishing_panel.cpp	ExtraSlots_PickItem	global	BEffect1f	at::kAccessoryIds	0	0x9042d4	-	no-entry	at::kAccessoryIds 0x9042d4 -	b0
+src/game/field/fishing_panel.cpp	ChoiceMenu_DataPage	global	At	kPools	0	0x803580	-	no-entry	kPools 0x803580 -	b0
+src/game/field/fishing_panel.cpp	ChoiceMenu_DataPage	record	Bytes	rv::Bytes(&Effect_Objects[6])	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	ChoiceMenu_DataPage	global	WRest1g	kEff6Shown	0	0x7e151e	-	gate	W / SetW through AddrOf(&kEff6Page): 96008c61 found any typed spelling of these three reads changed the code (the s16 read of the page word, then the store); the census counts them since the C4 audit (C F2)	c4-fix
+src/game/field/fishing_panel.cpp	ChoiceMenu_DataPage	record	Bytes	rv::Bytes(&Effect_Objects[6])	1	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	ChoiceMenu_RulePage	global	At	kPools	0	0x803580	-	no-entry	kPools 0x803580 -	b0
+src/game/field/fishing_panel.cpp	ChoiceMenu_RulePage	record	Bytes	rv::Bytes(&Effect_Objects[6])	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	ChoiceMenu_RulePage	record	Bytes	rv::Bytes(&Effect_Objects[6])	1	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	ChoiceMenu_RulePage	global	WRest1g	kEff6Page	0	0x7e151c	-	gate	W / SetW through AddrOf(&kEff6Page): 96008c61 found any typed spelling of these three reads changed the code (the s16 read of the page word, then the store); the census counts them since the C4 audit (C F2)	c4-fix
+src/game/field/fishing_panel.cpp	ChoiceMenu_RulePage	global	SetW	kEff6Page	0	0x7e151c	-	gate	W / SetW through AddrOf(&kEff6Page): 96008c61 found any typed spelling of these three reads changed the code (the s16 read of the page word, then the store); the census counts them since the C4 audit (C F2)	c4-fix
+src/game/field/fishing_panel.cpp	ChoiceMenu_RulePage	record	Bytes	rv::Bytes(&Effect_Objects[6])	2	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_S11Switch	global	B	kDrawMode	0	0x93985c	-	inside-entry	kDrawMode 0x93985c Effect1g_TradeState	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S11Switch	global	B	kDrawMode	1	0x93985c	-	inside-entry	kDrawMode 0x93985c Effect1g_TradeState	b0
+src/game/field/fishing_panel.cpp	FishingPanel_S11Switch	global	B	kDrawMode	2	0x93985c	-	inside-entry	kDrawMode 0x93985c Effect1g_TradeState	b0
+src/game/field/fishing_panel.cpp	FishingPanel_SetRecords	global	B	kItemA	0	0x904130	-	no-entry	kItemA 0x904130 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_Effect3Mode	record	Bytes	rv::Bytes(&Effect_Objects[3])	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	record	Bytes	rv::Bytes(Effect_Objects)	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	global	B	kComboStep	0	0x6bc70c	-	no-entry	kComboStep 0x6bc70c -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	global	B	kComboTimer	0	0x6bc710	-	no-entry	kComboTimer 0x6bc710 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	global	B	kComboTimer	1	0x6bc710	-	no-entry	kComboTimer 0x6bc710 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	global	B	kComboTimer	2	0x6bc710	-	no-entry	kComboTimer 0x6bc710 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	global	B	kComboTimer	3	0x6bc710	-	no-entry	kComboTimer 0x6bc710 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	global	B	kComboStep	1	0x6bc70c	-	no-entry	kComboStep 0x6bc70c -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	global	B	kComboTimer	4	0x6bc710	-	no-entry	kComboTimer 0x6bc710 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	global	B	kComboTimer	5	0x6bc710	-	no-entry	kComboTimer 0x6bc710 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	global	B	kComboStep	2	0x6bc70c	-	no-entry	kComboStep 0x6bc70c -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	global	B	kComboTimer	6	0x6bc710	-	no-entry	kComboTimer 0x6bc710 -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	global	B	kComboStep	3	0x6bc70c	-	no-entry	kComboStep 0x6bc70c -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	record	At	row + 4	0	-	-	no-struct	At(row + 4): a local, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	record	Bytes	rv::Bytes(Effect_Objects)	1	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	record	Bytes	rv::Bytes(Effect_Objects)	2	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	global	B	kComboStep	4	0x6bc70c	-	no-entry	kComboStep 0x6bc70c -	b0
+src/game/field/fishing_panel.cpp	FishingPanel_EffectsStep	global	B	kComboTimer	7	0x6bc710	-	no-entry	kComboTimer 0x6bc710 -	b0
+src/game/field/fishing_panel.cpp	Fish_Spawn	global	At	kSpotCounts	0	0x66a9cc	-	no-entry	kSpotCounts 0x66a9cc -	b0
+src/game/field/fishing_panel.cpp	Fish_Spawn	record	Word	am + 0x9C	0	-	via=AM	union	SpriteObject +0x98/+0x9A/+0x9C read as the fish's strength max / strength / size (rest_1g.md 74, 90); records.h names them half_w / half_d / counter	b1-rest
+src/game/field/fishing_panel.cpp	Fish_Spawn	record	Word	am + 0x9C	1	-	via=AM	union	SpriteObject +0x98/+0x9A/+0x9C read as the fish's strength max / strength / size (rest_1g.md 74, 90); records.h names them half_w / half_d / counter	b1-rest
+src/game/field/fishing_panel.cpp	Fish_Spawn	record	Word	am + 0x9C	2	-	via=AM	union	SpriteObject +0x98/+0x9A/+0x9C read as the fish's strength max / strength / size (rest_1g.md 74, 90); records.h names them half_w / half_d / counter	b1-rest
+src/game/field/fishing_panel.cpp	Fish_Spawn	record	Word	am2 + 0x98	0	-	via=AM	union	SpriteObject +0x98/+0x9A/+0x9C read as the fish's strength max / strength / size (rest_1g.md 74, 90); records.h names them half_w / half_d / counter	b1-rest
+src/game/field/fishing_panel.cpp	Fish_Spawn	record	Word	AM() + 0x9C	0	-	via=AM	union	SpriteObject +0x98/+0x9A/+0x9C read as the fish's strength max / strength / size (rest_1g.md 74, 90); records.h names them half_w / half_d / counter	b1-rest
+src/game/field/fishing_panel.cpp	Fish_Spawn	record	Word	am + 0x9C	3	-	via=AM	union	SpriteObject +0x98/+0x9A/+0x9C read as the fish's strength max / strength / size (rest_1g.md 74, 90); records.h names them half_w / half_d / counter	b1-rest
+src/game/field/fishing_panel.cpp	Fish_Approach	record	Bytes	rv::Bytes(Effect_Objects)	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	Fish_Hooked	record	Bytes	rv::Bytes(&Effect_Objects[5])	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	Fish_Hooked	record	At	chances + 4 * tier	0	-	-	computed	- (At(chances + 4 * tier))	b1-rest
+src/game/field/fishing_panel.cpp	Fish_S6Wait	global	At	kS6Frames	0	0x660364	-	no-entry	kS6Frames 0x660364 -	b0
+src/game/field/fishing_panel.cpp	Fish_AdjustStrength	record	Word	am + 0x9A	0	-	via=AM	union	SpriteObject +0x98/+0x9A/+0x9C read as the fish's strength max / strength / size (rest_1g.md 74, 90); records.h names them half_w / half_d / counter	b1-rest
+src/game/field/fishing_panel.cpp	Fish_AdjustStrength	record	Word	am + 0x98	0	-	via=AM	union	SpriteObject +0x98/+0x9A/+0x9C read as the fish's strength max / strength / size (rest_1g.md 74, 90); records.h names them half_w / half_d / counter	b1-rest
+src/game/field/fishing_panel.cpp	Fish_Step	record	Word	s + 0x14	0	-	via=S	width	SpriteObject +0x14 w2 (Word(s + 0x14))	b1-rest
+src/game/field/fishing_panel.cpp	Fish_Heading	global	At	MoveCmd_F9Steps_addr + 8u * s[8]	0	0x6696dc	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (MoveCmd_F9Steps_addr - -)	c4-tc
+src/game/field/fishing_panel.cpp	Fish_Heading	global	At	MoveCmd_F9Steps_addr + 4 + 8u * s[8]	0	0x6696dc	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (MoveCmd_F9Steps_addr - -)	c4-tc
+src/game/field/fishing_panel.cpp	Fish_Heading	record	At	at - 4	0	-	-	computed	- (At(at - 4))	b1-rest
+src/game/field/fishing_panel.cpp	Fish_LureInReach	record	Bytes	rv::Bytes(Effect_Objects)	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/field/fishing_panel.cpp	FieldPanel_KindTotal	global	BEffect1f	effect_1f::at::kKindCounts	0	0x9040ec	-	no-entry	at::kKindCounts 0x9040ec -	b0
+src/game/field/fishing_panel.cpp	FieldPanel_DrawKindIcon	record	SetWord	p + 0x16	0	-	via=DrawSprite	layout-copy	a copy of a file-local helper the source-layout round's mover made (its readers moved to several files); the original's rows give: family, field-missing, no-family, no-struct, platform	stage-b
+src/game/field/fishing_panel.cpp	FieldPanel_DrawKindRow	global	At	scenario_harness::at::kTextBuffer	0	0x904ba0	-	no-entry	at::kTextBuffer 0x904ba0 -	b0
+src/game/field/fishing_panel.cpp	FieldPanel_DrawKindRow	global	At	AreaW0b_ItemNameKey_addr	0	0x669cd8	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (AreaW0b_ItemNameKey_addr - -)	c4-tc
+src/game/field/fishing_panel.cpp	FieldPanel_DrawKindRow	global	At	at::kKindNames	0	0x656ff8	-	no-entry	at::kKindNames 0x656ff8 -	b0
+src/game/field/fishing_panel.cpp	FieldPanel_DrawKindRow	global	At	at::kCountFormat	0	0x64e324	-	no-entry	at::kCountFormat 0x65306c -	b0
+src/game/field/fishing_panel.cpp	FieldPanel_DrawKindRow	global	At	at::kCountFormat	1	0x64e324	-	no-entry	at::kCountFormat 0x65306c -	b0
+src/game/field/fishing_panel.cpp	FieldPanel_DrawTotal	global	At	scenario_harness::at::kTextBuffer	0	0x904ba0	-	no-entry	at::kTextBuffer 0x904ba0 -	b0
+src/game/field/fishing_panel.cpp	FieldPanel_DrawTotal	global	At	at::kTotalFormat	0	0x64add8	-	no-entry	at::kTotalFormat 0x64add8 -	b0
+src/game/field/fishing_panel.cpp	FieldPanel_DrawMessage	global	PoolText	field_e1::at::kPools	0	0x803580	-	no-entry	at::kPools 0x803580 -	b0
+src/game/field/fishing_panel.cpp	FieldPanel_DrawShade	record	SetLong	p + 8	0	-	base=Gfx_PacketNext	no-family	`p`: a primitive / table entry	b1-field
+src/game/field/fishing_panel.cpp	FieldPanel_DrawShade	record	SetLong	p + 0xC	0	-	base=Gfx_PacketNext	no-family	`p`: a primitive / table entry	b1-field
+src/game/field/fishing_panel.cpp	FieldPanel_DrawShade	record	SetLong	p + 0x14	0	-	base=Gfx_PacketNext	no-family	`p`: a primitive / table entry	b1-field
+src/game/field/fishing_panel.cpp	FieldPanel_DrawShade	record	SetLong	p + 0x18	0	-	base=Gfx_PacketNext	no-family	`p`: a primitive / table entry	b1-field
+src/game/field/fishing_panel.cpp	FieldPanel_DrawBox3	global	PoolText	field_e1::at::kPools	0	0x803580	-	no-entry	at::kPools 0x803580 -	b0
+src/game/field/fishing_panel.cpp	FieldPanel_DrawBox3	global	PoolText	field_e1::at::kPools	1	0x803580	-	no-entry	at::kPools 0x803580 -	b0
+src/game/field/fishing_panel.cpp	FieldPanel_DrawBox3	global	PoolText	field_e1::at::kPools	2	0x803580	-	no-entry	at::kPools 0x803580 -	b0
+src/game/field/fishing_panel.cpp	FieldPanel_DrawBox2	global	PoolText	field_e1::at::kPools	0	0x803580	-	no-entry	at::kPools 0x803580 -	b0
+src/game/field/fishing_panel.cpp	FieldPanel_DrawBox2	global	PoolText	field_e1::at::kPools	1	0x803580	-	no-entry	at::kPools 0x803580 -	b0
+src/game/field/fishing_panel.cpp	Inventory_Holds38To4DAt99	global	BFieldE1	at::kItemCounts	0	0x904354	-	no-entry	at::kItemCounts 0x904354 -	b0
+src/game/field/fishing_panel.cpp	Inventory_Holds38To4DAt99	global	BFieldE1	at::kItemIds	0	0x904154	-	no-entry	at::kItemIds 0x904154 -	b0
 src/game/field/inventory_ops_fuzz.cpp	Obj	global	At	Encounter_Slots_addr + at::kEnemyStride * k	0	0x939f00	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Encounter_Slots_addr - -)	c4-tc
 src/game/field/inventory_ops_fuzz.cpp	Obj	global	At	CharacterRecords_addr + at::kRecordSize * i	0	0x903a70	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (CharacterRecords_addr - -)	c4-tc
 src/game/field/inventory_ops_fuzz.cpp	Obj	global	At	at::kScratchSprite	0	0x6bdff0	-	no-entry	at::kScratchSprite 0x6bdff0 -	b0
@@ -16104,165 +16263,6 @@ src/game/field/jump_child.cpp	JumpChild_DrawShadow	record	SetSW	0	0	0x903850	bas
 src/game/field/jump_child.cpp	JumpChild_DrawShadow	record	SB	2	0	0x903852	base=kS	field-missing	struct unknown: kS = SharedScratch 0x903850 (symbols.toml [[block]], PSX scratchpad 0x1F800000); records.h has no struct for it	b1-magic
 src/game/field/jump_child.cpp	JumpChild_DrawShadow	record	SB	2	1	0x903852	base=kS	field-missing	struct unknown: kS = SharedScratch 0x903850 (symbols.toml [[block]], PSX scratchpad 0x1F800000); records.h has no struct for it	b1-magic
 src/game/field/jump_child.cpp	JumpChild_DrawShadow	record	SB	2	2	0x903852	base=kS	field-missing	struct unknown: kS = SharedScratch 0x903850 (symbols.toml [[block]], PSX scratchpad 0x1F800000); records.h has no struct for it	b1-magic
-src/game/field/leader_panel.cpp	PickedKind	global	At	effect_1e::at::kPools	0	0x803580	-	no-entry	at::kPools 0x803580 -	b0
-src/game/field/leader_panel.cpp	SetLongEffect1f	global	BEffect1f	at::kRecord6	0	0x7e14e0	-	gate	at::kRecord6 0x7e14e0 Effect_Objects+0x300	b0
-src/game/field/leader_panel.cpp	IdAt	global	BEffect1f	at::kAccessoryIds	0	0x9042d4	-	no-entry	at::kAccessoryIds 0x9042d4 -	b0
-src/game/field/leader_panel.cpp	KindOf	global	BEffect1f	at::kAccessoryKind	0	0x658462	-	no-entry	at::kAccessoryKind 0x658462 -	b0
-src/game/field/leader_panel.cpp	PoolText	global	-	field_e1::at::kPools	0	0x803580	-	no-entry	at::kPools 0x803580 -	b0
-src/game/field/leader_panel.cpp	rv::Bytes	record	Long	p + at	0	-	-	computed	- (Long(p + at))	b1-rest
-src/game/field/leader_panel.cpp	rv::Bytes	record	SetLong	p + at	0	-	-	computed	- (SetLong(p + at))	b1-rest
-src/game/field/leader_panel.cpp	rv::Bytes	record	Word	p + at	0	-	-	computed	- (Word(p + at))	b1-rest
-src/game/field/leader_panel.cpp	rv::Bytes	global	At	Fish_Kinds_addr + kKindStride * kind + at	0	0x66a690	-	expr	the address is part of a larger expression typed_convert does not rewrite (Fish_Kinds_addr - -)	c4-tc
-src/game/field/leader_panel.cpp	rv::Bytes	global	At	Fish_Kinds_addr + kKindStride * kind + at	1	0x66a690	-	expr	the address is part of a larger expression typed_convert does not rewrite (Fish_Kinds_addr - -)	c4-tc
-src/game/field/leader_panel.cpp	rv::Bytes	global	At	kDirAnims	0	0x660340	-	no-entry	kDirAnims 0x660340 -	b0
-src/game/field/leader_panel.cpp	rv::Bytes	global	At	kDirAnims	1	0x660340	-	no-entry	kDirAnims 0x660340 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S1Begin	global	B	kItemA	0	0x904130	-	no-entry	kItemA 0x904130 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S1Buttons	global	B	kItemA	0	0x904130	-	no-entry	kItemA 0x904130 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S1Box3In	global	At	kPools	0	0x803580	-	no-entry	kPools 0x803580 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S1Choose	global	Pool	at::kPoolWord00	0	0x803600	-	no-entry	at::kPoolWord00 0x803600 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S1Out	global	Pool	at::kPoolWord00	0	0x803600	-	no-entry	at::kPoolWord00 0x803600 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S2Steer	global	L	at::kEff0StepY	0	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S2Steer	global	SetL	at::kEff0StepY	0	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S2Steer	global	SetL	at::kEff0StepX	0	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S2Steer	global	L	at::kEff0X	0	0x7e1214	-	width	at::kEff0X 0x7e1214 Effect_Objects+0x34	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S2Steer	global	SetL	at::kEff0StepX	1	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Begin	global	SetL	at::kCounter	0	0x6bc70c	-	no-entry	at::kCounter 0x6bc70c -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	global	SetL	at::kEff0StepX	0	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	global	SetL	at::kEff0StepY	0	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	record	Bytes	rv::Bytes(Effect_Objects)	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	global	SetL	at::kEff0StepX	1	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	global	SetL	at::kEff0StepY	1	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	record	Long	r + 8	0	-	via=RecordB	family	Long(r + 0x8): local r: several declarations	b1-effect
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	global	SetL	at::kEff0StepX	2	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	global	SetL	at::kEff0StepY	2	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	record	Long	RecordB() + 8	0	-	via=RecordB	family	Long(RecordB() + 0x8): helper RecordB() with no family	b1-effect
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	raw	B	0x903850	0	0x903850	-	no-entry	a raw literal address with no exact typed entry	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	global	SetL	at::kEff0StepX	3	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	global	SetL	at::kEff0StepY	3	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	record	Long	r + 8	1	-	via=RecordB	family	Long(r + 0x8): local r: several declarations	b1-effect
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	global	SetL	at::kEff0StepY	4	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	record	Long	r + 4	0	-	via=RecordB	family	Long(r + 0x4): local r: several declarations	b1-effect
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	raw	B	0x903850	1	0x903850	-	no-entry	a raw literal address with no exact typed entry	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	global	SetL	at::kEff0StepX	4	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	global	SetL	at::kEff0StepY	5	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	record	Long	r + 8	2	-	via=RecordB	family	Long(r + 0x8): local r: several declarations	b1-effect
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	global	SetL	at::kEff0StepX	5	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	global	SetL	at::kEff0StepY	6	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	global	L	at::kEff0StepY	0	0x7e11f0	-	width	at::kEff0StepY 0x7e11f0 Effect_Objects+0x10	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	global	L	at::kEff0StepX	0	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S3Run	global	SetL	at::kEff0StepX	6	0x7e11ec	-	width	at::kEff0StepX 0x7e11ec Effect_Objects+0xc	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	global	SetL	at::kEff5Frame	0	0x7e1470	-	width	at::kEff5Frame 0x7e1470 Effect_Objects+0x290	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	1	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	2	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	3	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	global	SetL	at::kEff5Frame	1	0x7e1470	-	width	at::kEff5Frame 0x7e1470 Effect_Objects+0x290	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	4	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	5	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	6	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	7	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	global	SetL	at::kEff5Frame	2	0x7e1470	-	width	at::kEff5Frame 0x7e1470 Effect_Objects+0x290	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	8	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	9	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	global	SetL	at::kEff5Frame	3	0x7e1470	-	width	at::kEff5Frame 0x7e1470 Effect_Objects+0x290	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	10	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	record	Bytes	rv::Bytes(&Effect_Objects[5])	11	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S4Run	global	SetL	at::kEff5Frame	4	0x7e1470	-	width	at::kEff5Frame 0x7e1470 Effect_Objects+0x290	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S4Pose	global	SetL	at::kEff5Frame	0	0x7e1470	-	width	at::kEff5Frame 0x7e1470 Effect_Objects+0x290	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S4Pose	global	SetL	at::kEff5Frame	1	0x7e1470	-	width	at::kEff5Frame 0x7e1470 Effect_Objects+0x290	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S4Best	global	B	at::kBestCounts	0	0x9040ec	-	no-entry	at::kBestCounts 0x9040ec -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S4HeaderIn	global	B	at::kKindSounds	0	0x66a6ad	-	index	at::kKindSounds 0x66a6ad Fish_Kinds+0x1d	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S4Count	record	Word	p + 0x9C	0	-	via=Picked	family	Word(p + 0x9c): local p: several declarations	b1-effect
-src/game/field/leader_panel.cpp	LeaderPanel_S4Again	global	At	effect_1e::at::kPools	0	0x803580	-	no-entry	at::kPools 0x803580 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S4Again	global	At	effect_1e::at::kPools	1	0x803580	-	no-entry	at::kPools 0x803580 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S9Menu	record	Bytes	rv::Bytes(&Effect_Objects[6])	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S9Menu	global	At	at::kPoolWord20	0	0x803620	-	no-entry	at::kPoolWord20 0x803620 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S9Menu	global	At	effect_1e::at::kPools	0	0x803580	-	no-entry	at::kPools 0x803580 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S9Menu	global	At	at::kPoolWord40	0	0x803640	-	no-entry	at::kPoolWord40 0x803640 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S9Menu	global	At	effect_1e::at::kPools	1	0x803580	-	no-entry	at::kPools 0x803580 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S9Menu	global	At	at::kPoolWord5E	0	0x80365e	-	no-entry	at::kPoolWord5E 0x80365e -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S9Menu	global	At	effect_1e::at::kPools	2	0x803580	-	no-entry	at::kPools 0x803580 -	b0
-src/game/field/leader_panel.cpp	ExtraSlots_Enter	global	-	at::kLabelA	0	0x803622	-	no-entry	at::kLabelA 0x803622 -	b0
-src/game/field/leader_panel.cpp	ExtraSlots_Enter	global	-	at::kLabelB	0	0x803624	-	no-entry	at::kLabelB 0x803624 -	b0
-src/game/field/leader_panel.cpp	ExtraSlots_PickSlot	global	-	at::kLabelA	0	0x803622	-	no-entry	at::kLabelA 0x803622 -	b0
-src/game/field/leader_panel.cpp	ExtraSlots_PickSlot	global	-	at::kLabelB	0	0x803624	-	no-entry	at::kLabelB 0x803624 -	b0
-src/game/field/leader_panel.cpp	ExtraSlots_PickSlot	global	BEffect1f	at::kExtraAccessory	0	0x904130	-	no-entry	at::kExtraAccessory 0x904130 -	b0
-src/game/field/leader_panel.cpp	ExtraSlots_PickItem	global	Label	at::kListLabelA	0	0x803626	-	no-entry	at::kListLabelA 0x803626 -	b0
-src/game/field/leader_panel.cpp	ExtraSlots_PickItem	global	BEffect1f	at::kExtraAccessory	0	0x904130	-	no-entry	at::kExtraAccessory 0x904130 -	b0
-src/game/field/leader_panel.cpp	ExtraSlots_PickItem	global	BEffect1f	at::kExtraAccessory	1	0x904130	-	no-entry	at::kExtraAccessory 0x904130 -	b0
-src/game/field/leader_panel.cpp	ExtraSlots_PickItem	global	Label	at::kListLabelB	0	0x803628	-	no-entry	at::kListLabelB 0x803628 -	b0
-src/game/field/leader_panel.cpp	ExtraSlots_PickItem	global	BEffect1f	at::kAccessoryIds	0	0x9042d4	-	no-entry	at::kAccessoryIds 0x9042d4 -	b0
-src/game/field/leader_panel.cpp	ChoiceMenu_DataPage	global	At	kPools	0	0x803580	-	no-entry	kPools 0x803580 -	b0
-src/game/field/leader_panel.cpp	ChoiceMenu_DataPage	record	Bytes	rv::Bytes(&Effect_Objects[6])	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	ChoiceMenu_DataPage	global	WRest1g	kEff6Shown	0	0x7e151e	-	gate	W / SetW through AddrOf(&kEff6Page): 96008c61 found any typed spelling of these three reads changed the code (the s16 read of the page word, then the store); the census counts them since the C4 audit (C F2)	c4-fix
-src/game/field/leader_panel.cpp	ChoiceMenu_DataPage	record	Bytes	rv::Bytes(&Effect_Objects[6])	1	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	ChoiceMenu_RulePage	global	At	kPools	0	0x803580	-	no-entry	kPools 0x803580 -	b0
-src/game/field/leader_panel.cpp	ChoiceMenu_RulePage	record	Bytes	rv::Bytes(&Effect_Objects[6])	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	ChoiceMenu_RulePage	record	Bytes	rv::Bytes(&Effect_Objects[6])	1	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	ChoiceMenu_RulePage	global	WRest1g	kEff6Page	0	0x7e151c	-	gate	W / SetW through AddrOf(&kEff6Page): 96008c61 found any typed spelling of these three reads changed the code (the s16 read of the page word, then the store); the census counts them since the C4 audit (C F2)	c4-fix
-src/game/field/leader_panel.cpp	ChoiceMenu_RulePage	global	SetW	kEff6Page	0	0x7e151c	-	gate	W / SetW through AddrOf(&kEff6Page): 96008c61 found any typed spelling of these three reads changed the code (the s16 read of the page word, then the store); the census counts them since the C4 audit (C F2)	c4-fix
-src/game/field/leader_panel.cpp	ChoiceMenu_RulePage	record	Bytes	rv::Bytes(&Effect_Objects[6])	2	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_S11Switch	global	B	kDrawMode	0	0x93985c	-	inside-entry	kDrawMode 0x93985c Effect1g_TradeState	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S11Switch	global	B	kDrawMode	1	0x93985c	-	inside-entry	kDrawMode 0x93985c Effect1g_TradeState	b0
-src/game/field/leader_panel.cpp	LeaderPanel_S11Switch	global	B	kDrawMode	2	0x93985c	-	inside-entry	kDrawMode 0x93985c Effect1g_TradeState	b0
-src/game/field/leader_panel.cpp	LeaderPanel_SetRecords	global	B	kItemA	0	0x904130	-	no-entry	kItemA 0x904130 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_Effect3Mode	record	Bytes	rv::Bytes(&Effect_Objects[3])	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	record	Bytes	rv::Bytes(Effect_Objects)	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	global	B	kComboStep	0	0x6bc70c	-	no-entry	kComboStep 0x6bc70c -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	global	B	kComboTimer	0	0x6bc710	-	no-entry	kComboTimer 0x6bc710 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	global	B	kComboTimer	1	0x6bc710	-	no-entry	kComboTimer 0x6bc710 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	global	B	kComboTimer	2	0x6bc710	-	no-entry	kComboTimer 0x6bc710 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	global	B	kComboTimer	3	0x6bc710	-	no-entry	kComboTimer 0x6bc710 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	global	B	kComboStep	1	0x6bc70c	-	no-entry	kComboStep 0x6bc70c -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	global	B	kComboTimer	4	0x6bc710	-	no-entry	kComboTimer 0x6bc710 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	global	B	kComboTimer	5	0x6bc710	-	no-entry	kComboTimer 0x6bc710 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	global	B	kComboStep	2	0x6bc70c	-	no-entry	kComboStep 0x6bc70c -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	global	B	kComboTimer	6	0x6bc710	-	no-entry	kComboTimer 0x6bc710 -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	global	B	kComboStep	3	0x6bc70c	-	no-entry	kComboStep 0x6bc70c -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	record	At	row + 4	0	-	-	no-struct	At(row + 4): a local, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	record	Bytes	rv::Bytes(Effect_Objects)	1	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	record	Bytes	rv::Bytes(Effect_Objects)	2	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	global	B	kComboStep	4	0x6bc70c	-	no-entry	kComboStep 0x6bc70c -	b0
-src/game/field/leader_panel.cpp	LeaderPanel_EffectsStep	global	B	kComboTimer	7	0x6bc710	-	no-entry	kComboTimer 0x6bc710 -	b0
-src/game/field/leader_panel.cpp	Fish_Spawn	global	At	kSpotCounts	0	0x66a9cc	-	no-entry	kSpotCounts 0x66a9cc -	b0
-src/game/field/leader_panel.cpp	Fish_Spawn	record	Word	am + 0x9C	0	-	via=AM	union	SpriteObject +0x98/+0x9A/+0x9C read as the fish's strength max / strength / size (rest_1g.md 74, 90); records.h names them half_w / half_d / counter	b1-rest
-src/game/field/leader_panel.cpp	Fish_Spawn	record	Word	am + 0x9C	1	-	via=AM	union	SpriteObject +0x98/+0x9A/+0x9C read as the fish's strength max / strength / size (rest_1g.md 74, 90); records.h names them half_w / half_d / counter	b1-rest
-src/game/field/leader_panel.cpp	Fish_Spawn	record	Word	am + 0x9C	2	-	via=AM	union	SpriteObject +0x98/+0x9A/+0x9C read as the fish's strength max / strength / size (rest_1g.md 74, 90); records.h names them half_w / half_d / counter	b1-rest
-src/game/field/leader_panel.cpp	Fish_Spawn	record	Word	am2 + 0x98	0	-	via=AM	union	SpriteObject +0x98/+0x9A/+0x9C read as the fish's strength max / strength / size (rest_1g.md 74, 90); records.h names them half_w / half_d / counter	b1-rest
-src/game/field/leader_panel.cpp	Fish_Spawn	record	Word	AM() + 0x9C	0	-	via=AM	union	SpriteObject +0x98/+0x9A/+0x9C read as the fish's strength max / strength / size (rest_1g.md 74, 90); records.h names them half_w / half_d / counter	b1-rest
-src/game/field/leader_panel.cpp	Fish_Spawn	record	Word	am + 0x9C	3	-	via=AM	union	SpriteObject +0x98/+0x9A/+0x9C read as the fish's strength max / strength / size (rest_1g.md 74, 90); records.h names them half_w / half_d / counter	b1-rest
-src/game/field/leader_panel.cpp	Fish_Approach	record	Bytes	rv::Bytes(Effect_Objects)	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	Fish_Hooked	record	Bytes	rv::Bytes(&Effect_Objects[5])	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	Fish_Hooked	record	At	chances + 4 * tier	0	-	-	computed	- (At(chances + 4 * tier))	b1-rest
-src/game/field/leader_panel.cpp	Fish_S6Wait	global	At	kS6Frames	0	0x660364	-	no-entry	kS6Frames 0x660364 -	b0
-src/game/field/leader_panel.cpp	Fish_AdjustStrength	record	Word	am + 0x9A	0	-	via=AM	union	SpriteObject +0x98/+0x9A/+0x9C read as the fish's strength max / strength / size (rest_1g.md 74, 90); records.h names them half_w / half_d / counter	b1-rest
-src/game/field/leader_panel.cpp	Fish_AdjustStrength	record	Word	am + 0x98	0	-	via=AM	union	SpriteObject +0x98/+0x9A/+0x9C read as the fish's strength max / strength / size (rest_1g.md 74, 90); records.h names them half_w / half_d / counter	b1-rest
-src/game/field/leader_panel.cpp	Fish_Step	record	Word	s + 0x14	0	-	via=S	width	SpriteObject +0x14 w2 (Word(s + 0x14))	b1-rest
-src/game/field/leader_panel.cpp	Fish_Heading	global	At	MoveCmd_F9Steps_addr + 8u * s[8]	0	0x6696dc	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (MoveCmd_F9Steps_addr - -)	c4-tc
-src/game/field/leader_panel.cpp	Fish_Heading	global	At	MoveCmd_F9Steps_addr + 4 + 8u * s[8]	0	0x6696dc	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (MoveCmd_F9Steps_addr - -)	c4-tc
-src/game/field/leader_panel.cpp	Fish_Heading	record	At	at - 4	0	-	-	computed	- (At(at - 4))	b1-rest
-src/game/field/leader_panel.cpp	Fish_LureInReach	record	Bytes	rv::Bytes(Effect_Objects)	0	-	base=Effect_Objects	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/field/leader_panel.cpp	FieldPanel_KindTotal	global	BEffect1f	effect_1f::at::kKindCounts	0	0x9040ec	-	no-entry	at::kKindCounts 0x9040ec -	b0
-src/game/field/leader_panel.cpp	FieldPanel_DrawKindIcon	record	SetWord	p + 0x16	0	-	via=DrawSprite	layout-copy	a copy of a file-local helper the source-layout round's mover made (its readers moved to several files); the original's rows give: family, field-missing, no-family, no-struct, platform	stage-b
-src/game/field/leader_panel.cpp	FieldPanel_DrawKindRow	global	At	scenario_harness::at::kTextBuffer	0	0x904ba0	-	no-entry	at::kTextBuffer 0x904ba0 -	b0
-src/game/field/leader_panel.cpp	FieldPanel_DrawKindRow	global	At	AreaW0b_ItemNameKey_addr	0	0x669cd8	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (AreaW0b_ItemNameKey_addr - -)	c4-tc
-src/game/field/leader_panel.cpp	FieldPanel_DrawKindRow	global	At	at::kKindNames	0	0x656ff8	-	no-entry	at::kKindNames 0x656ff8 -	b0
-src/game/field/leader_panel.cpp	FieldPanel_DrawKindRow	global	At	at::kCountFormat	0	0x64e324	-	no-entry	at::kCountFormat 0x65306c -	b0
-src/game/field/leader_panel.cpp	FieldPanel_DrawKindRow	global	At	at::kCountFormat	1	0x64e324	-	no-entry	at::kCountFormat 0x65306c -	b0
-src/game/field/leader_panel.cpp	FieldPanel_DrawTotal	global	At	scenario_harness::at::kTextBuffer	0	0x904ba0	-	no-entry	at::kTextBuffer 0x904ba0 -	b0
-src/game/field/leader_panel.cpp	FieldPanel_DrawTotal	global	At	at::kTotalFormat	0	0x64add8	-	no-entry	at::kTotalFormat 0x64add8 -	b0
-src/game/field/leader_panel.cpp	FieldPanel_DrawMessage	global	PoolText	field_e1::at::kPools	0	0x803580	-	no-entry	at::kPools 0x803580 -	b0
-src/game/field/leader_panel.cpp	FieldPanel_DrawShade	record	SetLong	p + 8	0	-	base=Gfx_PacketNext	no-family	`p`: a primitive / table entry	b1-field
-src/game/field/leader_panel.cpp	FieldPanel_DrawShade	record	SetLong	p + 0xC	0	-	base=Gfx_PacketNext	no-family	`p`: a primitive / table entry	b1-field
-src/game/field/leader_panel.cpp	FieldPanel_DrawShade	record	SetLong	p + 0x14	0	-	base=Gfx_PacketNext	no-family	`p`: a primitive / table entry	b1-field
-src/game/field/leader_panel.cpp	FieldPanel_DrawShade	record	SetLong	p + 0x18	0	-	base=Gfx_PacketNext	no-family	`p`: a primitive / table entry	b1-field
-src/game/field/leader_panel.cpp	FieldPanel_DrawBox3	global	PoolText	field_e1::at::kPools	0	0x803580	-	no-entry	at::kPools 0x803580 -	b0
-src/game/field/leader_panel.cpp	FieldPanel_DrawBox3	global	PoolText	field_e1::at::kPools	1	0x803580	-	no-entry	at::kPools 0x803580 -	b0
-src/game/field/leader_panel.cpp	FieldPanel_DrawBox3	global	PoolText	field_e1::at::kPools	2	0x803580	-	no-entry	at::kPools 0x803580 -	b0
-src/game/field/leader_panel.cpp	FieldPanel_DrawBox2	global	PoolText	field_e1::at::kPools	0	0x803580	-	no-entry	at::kPools 0x803580 -	b0
-src/game/field/leader_panel.cpp	FieldPanel_DrawBox2	global	PoolText	field_e1::at::kPools	1	0x803580	-	no-entry	at::kPools 0x803580 -	b0
-src/game/field/leader_panel.cpp	Inventory_Holds38To4DAt99	global	BFieldE1	at::kItemCounts	0	0x904354	-	no-entry	at::kItemCounts 0x904354 -	b0
-src/game/field/leader_panel.cpp	Inventory_Holds38To4DAt99	global	BFieldE1	at::kItemIds	0	0x904154	-	no-entry	at::kItemIds 0x904154 -	b0
 src/game/field/map_field_objects_fuzz.cpp	SomeObject	global	At	Sprite_Current_addr	0	0x937f88	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Sprite_Current_addr - -)	c4-tc
 src/game/field/map_field_objects_fuzz.cpp	SomeObject	global	At	kScratchX_addr	0	0x903850	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (kScratchX_addr - -)	c4-tc
 src/game/field/map_field_objects_fuzz.cpp	SomeObject	record	At	w.at + byte	0	-	-	harness	a start-up fuzz file: its seeds write raw records on purpose (brief rule 4)	b1-field

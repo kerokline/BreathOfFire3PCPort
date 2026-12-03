@@ -75,6 +75,25 @@ def items_at(commit: str, path: str):
     return ci.FileItems(r.stdout.replace("\r\n", "\n"))
 
 
+@lru_cache(maxsize=None)
+def symbol_names() -> dict[int, str]:
+    """pc -> the [[func]] / [[data]] name symbols.toml gives it now."""
+    p = ROOT / "symbols.toml"
+    if not p.exists():
+        return {}
+    text = p.read_text(encoding="utf-8")
+    return {int(a, 16): n for a, n in re.findall(r'^pc = (0x[0-9A-Fa-f]+)\r?\nname = "([^"]+)"', text, re.M)}
+
+
+def current_name(pc: str) -> str | None:
+    if not pc:
+        return None
+    try:
+        return symbol_names().get(int(pc, 16))
+    except ValueError:
+        return None
+
+
 def find_now(path: str, name: str):
     """(line, item) of the item called `name` in `path` today, or None."""
     fi = items_now(path)
@@ -107,21 +126,39 @@ class Lookup:
             self.by_old.setdefault(r["old_path"], []).append(r)
             self.by_name.setdefault(r["name"], []).append(r)
 
-    def where(self, name: str, hint: str | None) -> str | None:
-        """`path:line` of `name` today: in `hint` if it is there, else where the map sent it."""
-        if hint:
-            f = find_now(hint, name)
-            if f:
-                return f"{hint}:{f[0]}"
-        for r in self.by_name.get(name, []):
-            f = find_now(r["new_path"], name)
-            if f:
-                return f"{r['new_path']}:{f[0]}"
+    def now_path(self, path: str) -> str:
+        """Where `path` is now: through the map's `file` rows, one after another (a file that moved
+        whole and was later renamed, as src/game/field/leader_panel.cpp to fishing_panel.cpp)."""
+        seen = set()
+        while path in self.whole and path not in seen:
+            seen.add(path)
+            path = self.whole[path]
+        return path
+
+    def where(self, name: str, hint: str | None, pc: str = "") -> str | None:
+        """`path:line` of `name` today: in `hint` if it is there, else where the map sent it. A
+        function the map gives a pc is also looked for by its name in symbols.toml now (renamed
+        since the move, as LeaderPanel_* to FishingPanel_*, 2026-12-03)."""
+        names = [name]
+        now = current_name(pc)
+        if now and now != name:
+            names.append(now)
+        for n in names:
+            if hint:
+                h = self.now_path(hint)
+                f = find_now(h, n)
+                if f:
+                    return f"{h}:{f[0]}"
+            for r in self.by_name.get(name, []):
+                p = self.now_path(r["new_path"])
+                f = find_now(p, n)
+                if f:
+                    return f"{p}:{f[0]}"
         return None
 
     def resolve(self, path: str, line: int | None) -> tuple[bool, str]:
         rows = self.by_old.get(path, [])
-        here = self.whole.get(path, path)     # the file itself, where it is now
+        here = self.now_path(path)            # the file itself, where it is now
         exists = (ROOT / here).exists()
         moved = f" (the file moved whole from {path})" if here != path else ""
         if line is None:
@@ -146,12 +183,12 @@ class Lookup:
         hits = [r for r in rows if int(r["old_first"]) <= line <= int(r["old_last"])]
         if hits:
             r = min(hits, key=lambda r: int(r["old_last"]) - int(r["old_first"]))
-            now = self.where(r["name"], r["new_path"])
+            now = self.where(r["name"], r["new_path"], r["pc"])
             pc = f" ({r['pc']})" if r["pc"] else ""
             if now is None:
                 return False, f"{r['kind']} {r['name']}{pc} moved to {r['new_path']} but is not found there now"
             if r["kind"] == "copied":        # the original stayed; the target holds a copy
-                stay = self.where(r["name"], here) if exists else None
+                stay = self.where(r["name"], here, r["pc"]) if exists else None
                 copies = sorted({x["new_path"] for x in hits if x["name"] == r["name"]})
                 return True, (f"local {r['name']}, " + (f"still {stay}" if stay else "gone from it")
                               + f"; copied to {', '.join(copies)}")

@@ -86,8 +86,9 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
           each step's sleep; `Scena17_Outro00` and site 28 on `myriaFightAndEnding`). The scene steps under the
           menu are left not portable. **Y2c has its recipe** (2026-12-03): `tools/recipes/genmelFlier.txt` (play with
           `--env BOF3X_TEXT_SPEED=1`) reaches `Scena03_GiveFlier`, chapter 3's object handler 5 (was `Scena03_Object5`),
-          at recipe frame 10,359 ([`scena_sc3.md`](scena_sc3.md) 2.2). **Y2d still waits for a recipe** (the stage-8
-          leader panel): a resume entry no take has proved is not built.
+          at recipe frame 10,359 ([`scena_sc3.md`](scena_sc3.md) 2.2). **Y2d has its recipes** (2026-12-03):
+          `tools/recipes/fishFails.txt` and `fishFails2.txt` reach `FishingPanel_S8Leave`, the fishing panel's stage 8
+          ([`yield-site-record.md`](yield-site-record.md)). A resume entry no take has proved is not built.
      **After the round, the x87 rewrite** (IDEAS I75 step 1). Owed by a person: the probe's app on a phone, the probe
      on the Pi (`platform-probes.md` 5); a recipe for Y2d.
 

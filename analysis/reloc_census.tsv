@@ -77,13 +77,13 @@ site	src/game/area/area_104.cpp	76	const_def	derived	kObjectAhead121	0x4152b0	co
 site	src/game/area/area_104.cpp	78	const_def	derived	kTurnToFree	0x4153f0	code	game	area	module	Area104_TurnToFree	-	constexpr ::bof3::image::CodeVa kTurnToFree{bof3::addr::Area104_TurnToFree};
 site	src/game/area/area_104.cpp	80	const_def	derived	kStartOnObject121	0x415460	code	game	area	module	Area104_StartOnObject121	-	constexpr ::bof3::image::CodeVa kStartOnObject121{bof3::addr::Area104_StartOnObject121};
 site	src/game/area/area_104.cpp	82	const_def	derived	kStopMotion	0x415640	code	game	area	module	Area104_StopMotion	-	constexpr ::bof3::image::CodeVa kStopMotion{bof3::addr::Area104_StopMotion};
-site	src/game/area/area_104.cpp	84	const_def	derived	kPoseByCharge	0x415680	code	game	area	module	Area104_PoseByCharge	-	constexpr ::bof3::image::CodeVa kPoseByCharge{bof3::addr::Area104_PoseByCharge};
-site	src/game/area/area_104.cpp	86	const_def	derived	kLeaderCharge	0x4156c0	code	game	area	module	Area104_LeaderCharge	-	constexpr ::bof3::image::CodeVa kLeaderCharge{bof3::addr::Area104_LeaderCharge};
-site	src/game/area/area_104.cpp	88	const_def	derived	kKind5CFollow	0x415860	code	game	area	module	Area104_Kind5CFollow	-	constexpr ::bof3::image::CodeVa kKind5CFollow{bof3::addr::Area104_Kind5CFollow};
-site	src/game/area/area_104.cpp	90	const_def	derived	kDrawGauge	0x415940	code	game	area	module	Area104_DrawGauge	-	constexpr ::bof3::image::CodeVa kDrawGauge{bof3::addr::Area104_DrawGauge};
-site	src/game/area/area_104.cpp	92	const_def	derived	kKind5CTurn	0x415a10	code	game	area	module	Area104_Kind5CTurn	-	constexpr ::bof3::image::CodeVa kKind5CTurn{bof3::addr::Area104_Kind5CTurn};
-site	src/game/area/area_104.cpp	94	const_def	derived	kKind5CTurnStep	0x415a70	code	game	area	module	Area104_Kind5CTurnStep	-	constexpr ::bof3::image::CodeVa kKind5CTurnStep{bof3::addr::Area104_Kind5CTurnStep};
-site	src/game/area/area_104.cpp	96	const_def	derived	kKind5CSpin	0x415b40	code	game	area	module	Area104_Kind5CSpin	-	constexpr ::bof3::image::CodeVa kKind5CSpin{bof3::addr::Area104_Kind5CSpin};
+site	src/game/area/area_104.cpp	84	const_def	derived	kPoseByEngine	0x415680	code	game	area	module	Area104_PoseByEngine	-	constexpr ::bof3::image::CodeVa kPoseByEngine{bof3::addr::Area104_PoseByEngine};
+site	src/game/area/area_104.cpp	86	const_def	derived	kEngineStamina	0x4156c0	code	game	area	module	Area104_EngineStamina	-	constexpr ::bof3::image::CodeVa kEngineStamina{bof3::addr::Area104_EngineStamina};
+site	src/game/area/area_104.cpp	88	const_def	derived	kBoatFollow	0x415860	code	game	area	module	Area104_BoatFollow	-	constexpr ::bof3::image::CodeVa kBoatFollow{bof3::addr::Area104_BoatFollow};
+site	src/game/area/area_104.cpp	90	const_def	derived	kDrawEngineGauge	0x415940	code	game	area	module	Area104_DrawEngineGauge	-	constexpr ::bof3::image::CodeVa kDrawEngineGauge{bof3::addr::Area104_DrawEngineGauge};
+site	src/game/area/area_104.cpp	92	const_def	derived	kBoatTurn	0x415a10	code	game	area	module	Area104_BoatTurn	-	constexpr ::bof3::image::CodeVa kBoatTurn{bof3::addr::Area104_BoatTurn};
+site	src/game/area/area_104.cpp	94	const_def	derived	kBoatTurnStep	0x415a70	code	game	area	module	Area104_BoatTurnStep	-	constexpr ::bof3::image::CodeVa kBoatTurnStep{bof3::addr::Area104_BoatTurnStep};
+site	src/game/area/area_104.cpp	96	const_def	derived	kBoatSpin	0x415b40	code	game	area	module	Area104_BoatSpin	-	constexpr ::bof3::image::CodeVa kBoatSpin{bof3::addr::Area104_BoatSpin};
 site	src/game/area/area_104.cpp	98	const_def	derived	kDrawPanel	0x4161f0	code	game	area	module	Area104_DrawPanel	-	constexpr ::bof3::image::CodeVa kDrawPanel{bof3::addr::Area104_DrawPanel};
 site	src/game/area/area_104.cpp	100	const_def	derived	kBuildMinimap	0x416020	code	game	area	module	Area104_BuildMinimap	-	constexpr ::bof3::image::CodeVa kBuildMinimap{bof3::addr::Area104_BuildMinimap};
 site	src/game/area/area_104.cpp	102	const_def	derived	kMinimapShade	0x4160e0	code	game	area	module	Area104_MinimapShade	-	constexpr ::bof3::image::CodeVa kMinimapShade{bof3::addr::Area104_MinimapShade};
@@ -93,7 +93,7 @@ site	src/game/area/area_104.cpp	358	at_global	-	at::kLeaderCellX	0x905e66	data	g
 site	src/game/area/area_104.cpp	359	at_global	-	at::kLeaderCellZ	0x905e62	data	game	area	base_helper	Field_Kind2Z+0x2	-	static_cast<short>(Word(At(::bof3::Img(at::kLeaderCellZ.v))))) != 0;
 site	src/game/area/area_104.cpp	403	at_global	-	at::kAreaText	0x803580	data	game	area	base_helper	-	-	const unsigned char* const text = At(::bof3::Img(at::kAreaText.v) + (static_cast<U>(Long(At(t.label_offset))) & 0xFFFF));
 site	src/game/area/area_104.cpp	440	abs_call	via=Phase	kBuildMinimap	0x416020	code	game	area	call	Area104_BuildMinimap	file	area_harness::Phase(kBuildMinimap.v)();
-site	src/game/area/area_104.cpp	555	abs_call	via=Phase	kLeaderCharge	0x4156c0	code	game	area	call	Area104_LeaderCharge	file	area_harness::Phase(kLeaderCharge.v)();
+site	src/game/area/area_104.cpp	555	abs_call	via=Phase	kEngineStamina	0x4156c0	code	game	area	call	Area104_EngineStamina	file	area_harness::Phase(kEngineStamina.v)();
 site	src/game/area/area_104.cpp	584	abs_call	via=AH_AT	kStartOnObject121	0x415460	code	game	area	call	Area104_StartOnObject121	file	if (AH_AT(AnswerFn, kStartOnObject121.v)() != 0) return;
 site	src/game/area/area_104.cpp	586	at_global	-	area_w2e::at::kScriptFlags2	0x905ba4	data	game	area	base_helper	Field_ScriptFlags2	-	if ((B(::bof3::Img(area_w2e::at::kScriptFlags2.v)) & 0x40) != 0) return;
 site	src/game/area/area_104.cpp	592	at_global	-	area_w2e::at::kActorStates	0x903a80	data	game	area	base_helper	Field_ActorStates	-	if ((B(::bof3::Img(area_w2e::at::kActorStates.v) + actor * area_w2e::at::kActorStride) & 0x20) == 0) state[0x136] = 0;
@@ -102,31 +102,31 @@ site	src/game/area/area_104.cpp	597	abs_call	via=AH_AT	area_w2e::kHoldButton121	
 site	src/game/area/area_104.cpp	599	abs_call	via=AH_AT	area_w2e::kTurnKeys121	0x41c110	code	game	area	call	Area121_TurnInput	include	const unsigned char turned = AH_AT(AnswerFn, area_w2e::kTurnKeys121.v)();
 site	src/game/area/area_104.cpp	607	abs_call	via=Phase	kStopMotion	0x415640	code	game	area	call	Area104_StopMotion	file	area_harness::Phase(kStopMotion.v)();
 site	src/game/area/area_104.cpp	646	abs_call	via=Phase	kObjectAhead121	0x4152b0	code	game	area	call	Area104_ObjectAhead121	file	area_harness::Phase(kObjectAhead121.v)();
-site	src/game/area/area_104.cpp	649	abs_call	via=Phase	kPoseByCharge	0x415680	code	game	area	call	Area104_PoseByCharge	file	area_harness::Phase(kPoseByCharge.v)();
+site	src/game/area/area_104.cpp	649	abs_call	via=Phase	kPoseByEngine	0x415680	code	game	area	call	Area104_PoseByEngine	file	area_harness::Phase(kPoseByEngine.v)();
 site	src/game/area/area_104.cpp	689	abs_call	via=AH_AT	kTurnToFree	0x4153f0	code	game	area	call	Area104_TurnToFree	file	if (AH_AT(TurnToFreeFn, kTurnToFree.v)(x, z, object) == 0) return;
 site	src/game/area/area_104.cpp	705	abs_call	via=AH_AT	area_w2e::kTurnToward121	0x41be10	code	game	area	call	Area121_DirectionTo	include	Cur()[8] = AH_AT(Turn121Fn, area_w2e::kTurnToward121.v)(x, z, object);
 site	src/game/area/area_104.cpp	726	abs_call	via=AH_AT	kTurnToFree	0x4153f0	code	game	area	call	Area104_TurnToFree	file	if (AH_AT(TurnToFreeFn, kTurnToFree.v)(static_cast<U>(rv::As<records::SpriteHead>(o)->x), static_cast<U>(rv::As<records::SpriteHead>(o)->z), object) == 0) retur
 site	src/game/area/area_104.cpp	770	abs_call	via=Phase	kStopMotion	0x415640	code	game	area	call	Area104_StopMotion	file	area_harness::Phase(kStopMotion.v)();
 site	src/game/area/area_104.cpp	776	at_global	-	area_w2e::at::kScriptFlags2	0x905ba4	data	game	area	base_helper	Field_ScriptFlags2	-	if ((Field_ScriptFlags & 0x100) == 0 && (B(::bof3::Img(area_w2e::at::kScriptFlags2.v)) & 0x40) == 0) {
 site	src/game/area/area_104.cpp	779	abs_call	via=Phase	kLeaderIdle	0x415040	code	game	area	call	Area104_LeaderIdle	file	area_harness::Phase(kLeaderIdle.v)();
-site	src/game/area/area_104.cpp	873	abs_call	via=Phase	kKind5CFollow	0x415860	code	game	area	call	Area104_Kind5CFollow	file	area_harness::Phase(kKind5CFollow.v)();
-site	src/game/area/area_104.cpp	900	abs_call	via=AH_AT	area_w2e::kGaugeFrame121	0x41c350	code	game	area	call	Area121_GaugeSprite	include	const auto frame = AH_AT(GaugeFrameFn, area_w2e::kGaugeFrame121.v);
-site	src/game/area/area_104.cpp	901	abs_call	via=AH_AT	kDrawGauge	0x415940	code	game	area	call	Area104_DrawGauge	file	const auto bar = AH_AT(GaugeFn, kDrawGauge.v);
-site	src/game/area/area_104.cpp	965	abs_call	via=AH_AT	kKind5CTurnStep	0x415a70	code	game	area	call	Area104_Kind5CTurnStep	file	const auto step = AH_AT(TurnStepFn, kKind5CTurnStep.v);
-site	src/game/area/area_104.cpp	971	abs_call	via=Phase	kKind5CFollow	0x415860	code	game	area	call	Area104_Kind5CFollow	file	area_harness::Phase(kKind5CFollow.v)();
-site	src/game/area/area_104.cpp	1002	abs_call	via=Phase	kKind5CSpin	0x415b40	code	game	area	call	Area104_Kind5CSpin	file	area_harness::Phase(kKind5CSpin.v)();
-site	src/game/area/area_104.cpp	1018	abs_call	via=Phase	kKind5CTurn	0x415a10	code	game	area	call	Area104_Kind5CTurn	file	area_harness::Phase(kKind5CTurn.v)();
-site	src/game/area/area_104.cpp	1021	abs_call	via=Phase	kKind5CFollow	0x415860	code	game	area	call	Area104_Kind5CFollow	file	area_harness::Phase(kKind5CFollow.v)();
-site	src/game/area/area_104.cpp	1035	raw_literal	-	0x800000u	0x800000	data	game	area	cast	Gfx_PacketPools+0x1e400	aligned_8000	const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u);
-site	src/game/area/area_104.cpp	1037	abs_call	via=AH_AT	area_w2e::kKind5CState4	0x41c5b0	code	game	area	call	Area121_RingRise	include	AH_AT(area_harness::Handler, area_w2e::kKind5CState4.v)();
-site	src/game/area/area_104.cpp	1158	at_global	-	area_w2e::at::kCountdownFormat	0x61bc74	data	game	area	base_helper	-	-	AH_CALL(Crt_sprintf)(reinterpret_cast<char*>(At(::bof3::Img(area_w2e::at::kCountdownText.v))), reinterpret_cast<const char*>(At(::bof3::Img(area_w2e::at::kCount
-site	src/game/area/area_104.cpp	1158	at_global	-	area_w2e::at::kCountdownText	0x904ba0	data	game	area	base_helper	-	-	AH_CALL(Crt_sprintf)(reinterpret_cast<char*>(At(::bof3::Img(area_w2e::at::kCountdownText.v))), reinterpret_cast<const char*>(At(::bof3::Img(area_w2e::at::kCount
-site	src/game/area/area_104.cpp	1161	at_global	-	area_w2e::at::kCountdownText	0x904ba0	data	game	area	base_helper	-	-	AH_CALL(Text_DrawFont12)(0x84, 0x30, blink ? 2 : 0, At(::bof3::Img(area_w2e::at::kCountdownText.v)));
-site	src/game/area/area_104.cpp	1162	abs_call	via=Phase	kDrawPanel	0x4161f0	code	game	area	call	Area104_DrawPanel	file	area_harness::Phase(kDrawPanel.v)();
-site	src/game/area/area_104.cpp	1177	abs_call	via=AH_AT	area_w2e::kSetPolyF3	0x5a7570	code	game	area	call	Gpu_SetPolyF3	include	const auto f3 = AH_AT(PrimFn, area_w2e::kSetPolyF3.v);
-site	src/game/area/area_104.cpp	1216	abs_call	via=AH_AT	kMinimapShade	0x4160e0	code	game	area	call	Area104_MinimapShade	file	const auto shade = AH_AT(ShadeFn, kMinimapShade.v);
-site	src/game/area/area_104.cpp	1286	abs_call	via=AH_AT	area_w2e::kSetPolyF3	0x5a7570	code	game	area	call	Gpu_SetPolyF3	include	const auto f3 = AH_AT(PrimFn, area_w2e::kSetPolyF3.v);
-site	src/game/area/area_104.cpp	1287	at_global	-	area_w2e::at::kPanelTrisEnd	0x61bc74	data	game	area	base_helper	-	-	for (U row = ::bof3::Img(Area104_PanelTris_addr); row < ::bof3::Img(area_w2e::at::kPanelTrisEnd.v); row += 0xC) {
+site	src/game/area/area_104.cpp	875	abs_call	via=Phase	kBoatFollow	0x415860	code	game	area	call	Area104_BoatFollow	file	area_harness::Phase(kBoatFollow.v)();
+site	src/game/area/area_104.cpp	902	abs_call	via=AH_AT	area_w2e::kGaugeFrame121	0x41c350	code	game	area	call	Area121_DrawEnginePlate	include	const auto frame = AH_AT(GaugeFrameFn, area_w2e::kGaugeFrame121.v);
+site	src/game/area/area_104.cpp	903	abs_call	via=AH_AT	kDrawEngineGauge	0x415940	code	game	area	call	Area104_DrawEngineGauge	file	const auto bar = AH_AT(GaugeFn, kDrawEngineGauge.v);
+site	src/game/area/area_104.cpp	967	abs_call	via=AH_AT	kBoatTurnStep	0x415a70	code	game	area	call	Area104_BoatTurnStep	file	const auto step = AH_AT(TurnStepFn, kBoatTurnStep.v);
+site	src/game/area/area_104.cpp	973	abs_call	via=Phase	kBoatFollow	0x415860	code	game	area	call	Area104_BoatFollow	file	area_harness::Phase(kBoatFollow.v)();
+site	src/game/area/area_104.cpp	1004	abs_call	via=Phase	kBoatSpin	0x415b40	code	game	area	call	Area104_BoatSpin	file	area_harness::Phase(kBoatSpin.v)();
+site	src/game/area/area_104.cpp	1020	abs_call	via=Phase	kBoatTurn	0x415a10	code	game	area	call	Area104_BoatTurn	file	area_harness::Phase(kBoatTurn.v)();
+site	src/game/area/area_104.cpp	1023	abs_call	via=Phase	kBoatFollow	0x415860	code	game	area	call	Area104_BoatFollow	file	area_harness::Phase(kBoatFollow.v)();
+site	src/game/area/area_104.cpp	1037	raw_literal	-	0x800000u	0x800000	data	game	area	cast	Gfx_PacketPools+0x1e400	aligned_8000	const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u);
+site	src/game/area/area_104.cpp	1039	abs_call	via=AH_AT	area_w2e::kSteamRise	0x41c5b0	code	game	area	call	Area121_SteamRise	include	AH_AT(area_harness::Handler, area_w2e::kSteamRise.v)();
+site	src/game/area/area_104.cpp	1160	at_global	-	area_w2e::at::kCountdownFormat	0x61bc74	data	game	area	base_helper	-	-	AH_CALL(Crt_sprintf)(reinterpret_cast<char*>(At(::bof3::Img(area_w2e::at::kCountdownText.v))), reinterpret_cast<const char*>(At(::bof3::Img(area_w2e::at::kCount
+site	src/game/area/area_104.cpp	1160	at_global	-	area_w2e::at::kCountdownText	0x904ba0	data	game	area	base_helper	-	-	AH_CALL(Crt_sprintf)(reinterpret_cast<char*>(At(::bof3::Img(area_w2e::at::kCountdownText.v))), reinterpret_cast<const char*>(At(::bof3::Img(area_w2e::at::kCount
+site	src/game/area/area_104.cpp	1163	at_global	-	area_w2e::at::kCountdownText	0x904ba0	data	game	area	base_helper	-	-	AH_CALL(Text_DrawFont12)(0x84, 0x30, blink ? 2 : 0, At(::bof3::Img(area_w2e::at::kCountdownText.v)));
+site	src/game/area/area_104.cpp	1164	abs_call	via=Phase	kDrawPanel	0x4161f0	code	game	area	call	Area104_DrawPanel	file	area_harness::Phase(kDrawPanel.v)();
+site	src/game/area/area_104.cpp	1179	abs_call	via=AH_AT	area_w2e::kSetPolyF3	0x5a7570	code	game	area	call	Gpu_SetPolyF3	include	const auto f3 = AH_AT(PrimFn, area_w2e::kSetPolyF3.v);
+site	src/game/area/area_104.cpp	1218	abs_call	via=AH_AT	kMinimapShade	0x4160e0	code	game	area	call	Area104_MinimapShade	file	const auto shade = AH_AT(ShadeFn, kMinimapShade.v);
+site	src/game/area/area_104.cpp	1288	abs_call	via=AH_AT	area_w2e::kSetPolyF3	0x5a7570	code	game	area	call	Gpu_SetPolyF3	include	const auto f3 = AH_AT(PrimFn, area_w2e::kSetPolyF3.v);
+site	src/game/area/area_104.cpp	1289	at_global	-	area_w2e::at::kPanelTrisEnd	0x61bc74	data	game	area	base_helper	-	-	for (U row = ::bof3::Img(Area104_PanelTris_addr); row < ::bof3::Img(area_w2e::at::kPanelTrisEnd.v); row += 0xC) {
 site	src/game/area/area_106.cpp	37	const_def	derived	kArmTail36	0x4168c0	code	game	area	module	Area106_ArmTail36	-	constexpr ::bof3::image::CodeVa kArmTail36{bof3::addr::Area106_ArmTail36};
 site	src/game/area/area_106.cpp	52	at_global	-	at::kEffectStates	0x66972c	data	game	area	base_helper	Character_IndexById	-	if (B(::bof3::Img(at::kEffectStates.v) + ObjTrio[0].char_id) != 0) return;
 site	src/game/area/area_106.cpp	155	abs_call	via=AH_AT	kArmTail36	0x4168c0	code	game	area	call	Area106_ArmTail36	file	const auto arm = AH_AT(ValueFn, kArmTail36.v);
@@ -227,31 +227,31 @@ site	src/game/area/area_121.cpp	608	at_global	-	at::kScriptVar3	0x903848	data	ga
 site	src/game/area/area_121.cpp	609	at_global	-	at::kScriptVar4	0x903849	data	game	area	base_helper	-	-	At(::bof3::Img(at::kScriptVar4.v))[0] = 0;
 site	src/game/area/area_121.cpp	610	at_global	-	at::kScriptVar5	0x90384a	data	game	area	base_helper	-	-	At(::bof3::Img(at::kScriptVar5.v))[0] = 0;
 site	src/game/area/area_121.cpp	611	at_global	-	at::kScriptVar6	0x90384b	data	game	area	base_helper	-	-	At(::bof3::Img(at::kScriptVar6.v))[0] = 0;
-site	src/game/area/area_121.cpp	732	abs_call	via=AH_AT	area_w3b::kLeaderCharge104	0x4156c0	code	game	area	call	Area104_LeaderCharge	include	AH_AT(Handler, area_w3b::kLeaderCharge104.v)();
-site	src/game/area/area_121.cpp	754	abs_call	via=AH_AT	area_w3b::kStepOffObject	0x41bec0	code	game	area	call	Area121_StepOffObject	include	if (AH_AT(ByteFn, area_w3b::kStepOffObject.v)() != 0) return;
-site	src/game/area/area_121.cpp	764	abs_call	via=AH_AT	area_w3b::kMenuButton	0x41c0a0	code	game	area	call	Area121_MenuButton	include	if (AH_AT(ByteFn, area_w3b::kMenuButton.v)() != 0) return;
-site	src/game/area/area_121.cpp	766	abs_call	via=AH_AT	area_w3b::kRequest4Button	0x41c0e0	code	game	area	call	Area121_Request4Button	include	if (AH_AT(ByteFn, area_w3b::kRequest4Button.v)() != 0) return;
-site	src/game/area/area_121.cpp	768	abs_call	via=AH_AT	area_w3b::kTurnInput	0x41c110	code	game	area	call	Area121_TurnInput	include	const unsigned char turned = AH_AT(ByteFn, area_w3b::kTurnInput.v)();
-site	src/game/area/area_121.cpp	774	abs_call	via=AH_AT	area_w3b::kLeaderHalt104	0x415640	code	game	area	call	Area104_StopMotion	include	AH_AT(Handler, area_w3b::kLeaderHalt104.v)();
-site	src/game/area/area_121.cpp	820	abs_call	via=AH_AT	area_w3b::kPushObject	0x41bc60	code	game	area	call	Area121_PushObject	include	AH_AT(Handler, area_w3b::kPushObject.v)();
-site	src/game/area/area_121.cpp	823	abs_call	via=AH_AT	area_w3b::kLeaderPace104	0x415680	code	game	area	call	Area104_PoseByCharge	include	AH_AT(Handler, area_w3b::kLeaderPace104.v)();
-site	src/game/area/area_121.cpp	862	abs_call	via=AH_AT	area_w3b::kStepAround	0x41bda0	code	game	area	call	Area121_StepAround	include	if (AH_AT(StepFn, area_w3b::kStepAround.v)(x, z, k) == 0) return;
-site	src/game/area/area_121.cpp	877	abs_call	via=AH_AT	area_w3b::kDirectionTo	0x41be10	code	game	area	call	Area121_DirectionTo	include	const unsigned char direction = AH_AT(StepFn, area_w3b::kDirectionTo.v)(x, z, k);
-site	src/game/area/area_121.cpp	912	abs_call	via=AH_AT	area_w3b::kStepAround	0x41bda0	code	game	area	call	Area121_StepAround	include	if (AH_AT(StepFn, area_w3b::kStepAround.v)(rv::As<records::SpriteHead>(o)->x, rv::As<records::SpriteHead>(o)->z, k) == 0) return 0;
-site	src/game/area/area_121.cpp	960	abs_call	via=AH_AT	area_w3b::kLeaderHalt104	0x415640	code	game	area	call	Area104_StopMotion	include	AH_AT(Handler, area_w3b::kLeaderHalt104.v)();
-site	src/game/area/area_121.cpp	970	abs_call	via=AH_AT	area_w3b::kLeaderControl	0x41b9f0	code	game	area	call	Area121_LeaderControl	include	AH_AT(Handler, area_w3b::kLeaderControl.v)();
-site	src/game/area/area_121.cpp	1042	abs_call	via=AH_AT	area_w3b::kKind5CFollow	0x41c270	code	game	area	call	Area121_Kind5CFollow	include	AH_AT(Handler, area_w3b::kKind5CFollow.v)();
-site	src/game/area/area_121.cpp	1068	abs_call	via=AH_AT	area_w3b::kGaugeSprite	0x41c350	code	game	area	call	Area121_GaugeSprite	include	const auto gauge = AH_AT(GaugeFn, area_w3b::kGaugeSprite.v);
-site	src/game/area/area_121.cpp	1069	abs_call	via=AH_AT	area_w3b::kGaugeRow104	0x415940	code	game	area	call	Area104_DrawGauge	include	const auto row = AH_AT(RowFn, area_w3b::kGaugeRow104.v);
-site	src/game/area/area_121.cpp	1120	abs_call	via=AH_AT	area_w3b::kKind5CTurnStep	0x41c440	code	game	area	call	Area121_Kind5CTurnStep	include	if (AH_AT(TurnFn, area_w3b::kKind5CTurnStep.v)(Cur()[8], ObjTrio[0].direction) != 0) return;
-site	src/game/area/area_121.cpp	1121	abs_call	via=AH_AT	area_w3b::kKind5CTurnStep	0x41c440	code	game	area	call	Area121_Kind5CTurnStep	include	if (AH_AT(TurnFn, area_w3b::kKind5CTurnStep.v)(Cur()[8] ^ 4u, ObjTrio[0].direction) != 0) return;
-site	src/game/area/area_121.cpp	1124	abs_call	via=AH_AT	area_w3b::kKind5CFollow	0x41c270	code	game	area	call	Area121_Kind5CFollow	include	AH_AT(Handler, area_w3b::kKind5CFollow.v)();
-site	src/game/area/area_121.cpp	1155	abs_call	via=AH_AT	area_w3b::kKind5CTurn	0x41c510	code	game	area	call	Area121_Kind5CTurn	include	AH_AT(Handler, area_w3b::kKind5CTurn.v)();
-site	src/game/area/area_121.cpp	1170	abs_call	via=AH_AT	area_w3b::kKind5CFace	0x41c3e0	code	game	area	call	Area121_Kind5CFace	include	AH_AT(Handler, area_w3b::kKind5CFace.v)();
-site	src/game/area/area_121.cpp	1173	abs_call	via=AH_AT	area_w3b::kKind5CFollow	0x41c270	code	game	area	call	Area121_Kind5CFollow	include	AH_AT(Handler, area_w3b::kKind5CFollow.v)();
-site	src/game/area/area_121.cpp	1187	raw_literal	-	0x800000u	0x800000	data	game	area	cast	Gfx_PacketPools+0x1e400	aligned_8000	rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u));
-site	src/game/area/area_121.cpp	1188	abs_call	via=AH_AT	area_w3b::kRingRise	0x41c5b0	code	game	area	call	Area121_RingRise	include	AH_AT(Handler, area_w3b::kRingRise.v)();
-site	src/game/area/area_121.cpp	1250	abs_call	via=AH_AT	bof3::addr::Gte_RotTransPers4	0x5a85f0	code	game	area	call	Gte_RotTransPers4	-	AH_AT(Pers4, bof3::addr::Gte_RotTransPers4)(sv, sv + 4, sv + 8, sv + 12, reinterpret_cast<float*>(prim + 8),
+site	src/game/area/area_121.cpp	733	abs_call	via=AH_AT	area_w3b::kEngineStamina104	0x4156c0	code	game	area	call	Area104_EngineStamina	include	AH_AT(Handler, area_w3b::kEngineStamina104.v)();
+site	src/game/area/area_121.cpp	755	abs_call	via=AH_AT	area_w3b::kStepOffObject	0x41bec0	code	game	area	call	Area121_StepOffObject	include	if (AH_AT(ByteFn, area_w3b::kStepOffObject.v)() != 0) return;
+site	src/game/area/area_121.cpp	765	abs_call	via=AH_AT	area_w3b::kMenuButton	0x41c0a0	code	game	area	call	Area121_MenuButton	include	if (AH_AT(ByteFn, area_w3b::kMenuButton.v)() != 0) return;
+site	src/game/area/area_121.cpp	767	abs_call	via=AH_AT	area_w3b::kRequest4Button	0x41c0e0	code	game	area	call	Area121_Request4Button	include	if (AH_AT(ByteFn, area_w3b::kRequest4Button.v)() != 0) return;
+site	src/game/area/area_121.cpp	769	abs_call	via=AH_AT	area_w3b::kTurnInput	0x41c110	code	game	area	call	Area121_TurnInput	include	const unsigned char turned = AH_AT(ByteFn, area_w3b::kTurnInput.v)();
+site	src/game/area/area_121.cpp	775	abs_call	via=AH_AT	area_w3b::kLeaderHalt104	0x415640	code	game	area	call	Area104_StopMotion	include	AH_AT(Handler, area_w3b::kLeaderHalt104.v)();
+site	src/game/area/area_121.cpp	821	abs_call	via=AH_AT	area_w3b::kPushObject	0x41bc60	code	game	area	call	Area121_PushObject	include	AH_AT(Handler, area_w3b::kPushObject.v)();
+site	src/game/area/area_121.cpp	824	abs_call	via=AH_AT	area_w3b::kLeaderPace104	0x415680	code	game	area	call	Area104_PoseByEngine	include	AH_AT(Handler, area_w3b::kLeaderPace104.v)();
+site	src/game/area/area_121.cpp	863	abs_call	via=AH_AT	area_w3b::kStepAround	0x41bda0	code	game	area	call	Area121_StepAround	include	if (AH_AT(StepFn, area_w3b::kStepAround.v)(x, z, k) == 0) return;
+site	src/game/area/area_121.cpp	878	abs_call	via=AH_AT	area_w3b::kDirectionTo	0x41be10	code	game	area	call	Area121_DirectionTo	include	const unsigned char direction = AH_AT(StepFn, area_w3b::kDirectionTo.v)(x, z, k);
+site	src/game/area/area_121.cpp	913	abs_call	via=AH_AT	area_w3b::kStepAround	0x41bda0	code	game	area	call	Area121_StepAround	include	if (AH_AT(StepFn, area_w3b::kStepAround.v)(rv::As<records::SpriteHead>(o)->x, rv::As<records::SpriteHead>(o)->z, k) == 0) return 0;
+site	src/game/area/area_121.cpp	961	abs_call	via=AH_AT	area_w3b::kLeaderHalt104	0x415640	code	game	area	call	Area104_StopMotion	include	AH_AT(Handler, area_w3b::kLeaderHalt104.v)();
+site	src/game/area/area_121.cpp	971	abs_call	via=AH_AT	area_w3b::kLeaderControl	0x41b9f0	code	game	area	call	Area121_LeaderControl	include	AH_AT(Handler, area_w3b::kLeaderControl.v)();
+site	src/game/area/area_121.cpp	1043	abs_call	via=AH_AT	area_w3b::kBoatFollow	0x41c270	code	game	area	call	Area121_BoatFollow	include	AH_AT(Handler, area_w3b::kBoatFollow.v)();
+site	src/game/area/area_121.cpp	1069	abs_call	via=AH_AT	area_w3b::kEnginePlate	0x41c350	code	game	area	call	Area121_DrawEnginePlate	include	const auto gauge = AH_AT(GaugeFn, area_w3b::kEnginePlate.v);
+site	src/game/area/area_121.cpp	1070	abs_call	via=AH_AT	area_w3b::kGaugeRow104	0x415940	code	game	area	call	Area104_DrawEngineGauge	include	const auto row = AH_AT(RowFn, area_w3b::kGaugeRow104.v);
+site	src/game/area/area_121.cpp	1121	abs_call	via=AH_AT	area_w3b::kBoatTurnStep	0x41c440	code	game	area	call	Area121_BoatTurnStep	include	if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8], ObjTrio[0].direction) != 0) return;
+site	src/game/area/area_121.cpp	1122	abs_call	via=AH_AT	area_w3b::kBoatTurnStep	0x41c440	code	game	area	call	Area121_BoatTurnStep	include	if (AH_AT(TurnFn, area_w3b::kBoatTurnStep.v)(Cur()[8] ^ 4u, ObjTrio[0].direction) != 0) return;
+site	src/game/area/area_121.cpp	1125	abs_call	via=AH_AT	area_w3b::kBoatFollow	0x41c270	code	game	area	call	Area121_BoatFollow	include	AH_AT(Handler, area_w3b::kBoatFollow.v)();
+site	src/game/area/area_121.cpp	1156	abs_call	via=AH_AT	area_w3b::kBoatTurn	0x41c510	code	game	area	call	Area121_BoatTurn	include	AH_AT(Handler, area_w3b::kBoatTurn.v)();
+site	src/game/area/area_121.cpp	1171	abs_call	via=AH_AT	area_w3b::kBoatFace	0x41c3e0	code	game	area	call	Area121_BoatFace	include	AH_AT(Handler, area_w3b::kBoatFace.v)();
+site	src/game/area/area_121.cpp	1174	abs_call	via=AH_AT	area_w3b::kBoatFollow	0x41c270	code	game	area	call	Area121_BoatFollow	include	AH_AT(Handler, area_w3b::kBoatFollow.v)();
+site	src/game/area/area_121.cpp	1189	raw_literal	-	0x800000u	0x800000	data	game	area	cast	Gfx_PacketPools+0x1e400	aligned_8000	rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u));
+site	src/game/area/area_121.cpp	1190	abs_call	via=AH_AT	area_w3b::kSteamRise	0x41c5b0	code	game	area	call	Area121_SteamRise	include	AH_AT(Handler, area_w3b::kSteamRise.v)();
+site	src/game/area/area_121.cpp	1252	abs_call	via=AH_AT	bof3::addr::Gte_RotTransPers4	0x5a85f0	code	game	area	call	Gte_RotTransPers4	-	AH_AT(Pers4, bof3::addr::Gte_RotTransPers4)(sv, sv + 4, sv + 8, sv + 12, reinterpret_cast<float*>(prim + 8),
 site	src/game/area/area_128.cpp	40	at_global	-	at::kMessage	0x7dee48	data	game	area	base_helper	-	-	void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 site	src/game/area/area_128.cpp	74	at_global	-	at::kCounter0	0x903848	data	game	area	base_helper	-	-	B(::bof3::Img(at::kCounter0.v)) = 0xF;
 site	src/game/area/area_128.cpp	96	code_literal	literal	0x4E8000	0x4e8000	code	game	area	-	-	aligned_8000	rv::Current<records::SpriteObject>()->x = 0x4E8000;
@@ -1374,8 +1374,8 @@ site	src/game/area_w2e_callees.h	160	const_def	derived	kTurnToward121	0x41be10	c
 site	src/game/area_w2e_callees.h	161	const_def	derived	kMenuButton121	0x41c0a0	code	game	area	module	Area121_MenuButton	-	constexpr ::bof3::image::CodeVa kMenuButton121{bof3::addr::Area121_MenuButton};
 site	src/game/area_w2e_callees.h	162	const_def	derived	kHoldButton121	0x41c0e0	code	game	area	module	Area121_Request4Button	-	constexpr ::bof3::image::CodeVa kHoldButton121{bof3::addr::Area121_Request4Button};
 site	src/game/area_w2e_callees.h	163	const_def	derived	kTurnKeys121	0x41c110	code	game	area	module	Area121_TurnInput	-	constexpr ::bof3::image::CodeVa kTurnKeys121{bof3::addr::Area121_TurnInput};
-site	src/game/area_w2e_callees.h	164	const_def	derived	kGaugeFrame121	0x41c350	code	game	area	module	Area121_GaugeSprite	-	constexpr ::bof3::image::CodeVa kGaugeFrame121{bof3::addr::Area121_GaugeSprite};
-site	src/game/area_w2e_callees.h	165	const_def	derived	kKind5CState4	0x41c5b0	code	game	area	module	Area121_RingRise	-	constexpr ::bof3::image::CodeVa kKind5CState4{bof3::addr::Area121_RingRise};
+site	src/game/area_w2e_callees.h	164	const_def	derived	kGaugeFrame121	0x41c350	code	game	area	module	Area121_DrawEnginePlate	-	constexpr ::bof3::image::CodeVa kGaugeFrame121{bof3::addr::Area121_DrawEnginePlate};
+site	src/game/area_w2e_callees.h	165	const_def	derived	kSteamRise	0x41c5b0	code	game	area	module	Area121_SteamRise	-	constexpr ::bof3::image::CodeVa kSteamRise{bof3::addr::Area121_SteamRise};
 site	src/game/area_w2e_callees.h	166	const_def	derived	kSetPolyF3	0x5a7570	code	game	area	module	Gpu_SetPolyF3	-	constexpr ::bof3::image::CodeVa kSetPolyF3{bof3::addr::Gpu_SetPolyF3};
 site	src/game/area_w2f_callees.h	28	const_def	literal	at::kMessage	0x7dee48	data	game	area	at	-	-	constexpr ::bof3::image::Va kMessage{0x7DEE48};
 site	src/game/area_w2f_callees.h	34	const_def	literal	at::kTailTimer	0x9039f6	data	game	area	at	-	-	constexpr ::bof3::image::Va kTailTimer{0x9039F6};
@@ -1480,9 +1480,9 @@ site	src/game/area_w3b_callees.h	127	code_const	gen_func	bof3::addr::Area121_Dra
 site	src/game/area_w3b_callees.h	127	code_const	gen_func	bof3::addr::Area121_DrawHud	0x41b470	code	game	area	init	Area121_DrawHud	-	bof3::addr::Area121_DrawFrame, bof3::addr::Area121_DrawSprite, bof3::addr::Area121_DrawHud,
 site	src/game/area_w3b_callees.h	127	code_const	gen_func	bof3::addr::Area121_DrawSprite	0x41b3b0	code	game	area	init	Area121_DrawSprite	-	bof3::addr::Area121_DrawFrame, bof3::addr::Area121_DrawSprite, bof3::addr::Area121_DrawHud,
 site	src/game/area_w3b_callees.h	133	const_def	derived	kLeaderHalt104	0x415640	code	game	area	module	Area104_StopMotion	-	constexpr ::bof3::image::CodeVa kLeaderHalt104{bof3::addr::Area104_StopMotion};
-site	src/game/area_w3b_callees.h	134	const_def	derived	kLeaderPace104	0x415680	code	game	area	module	Area104_PoseByCharge	-	constexpr ::bof3::image::CodeVa kLeaderPace104{bof3::addr::Area104_PoseByCharge};
-site	src/game/area_w3b_callees.h	135	const_def	derived	kLeaderCharge104	0x4156c0	code	game	area	module	Area104_LeaderCharge	-	constexpr ::bof3::image::CodeVa kLeaderCharge104{bof3::addr::Area104_LeaderCharge};
-site	src/game/area_w3b_callees.h	136	const_def	derived	kGaugeRow104	0x415940	code	game	area	module	Area104_DrawGauge	-	constexpr ::bof3::image::CodeVa kGaugeRow104{bof3::addr::Area104_DrawGauge};
+site	src/game/area_w3b_callees.h	134	const_def	derived	kLeaderPace104	0x415680	code	game	area	module	Area104_PoseByEngine	-	constexpr ::bof3::image::CodeVa kLeaderPace104{bof3::addr::Area104_PoseByEngine};
+site	src/game/area_w3b_callees.h	135	const_def	derived	kEngineStamina104	0x4156c0	code	game	area	module	Area104_EngineStamina	-	constexpr ::bof3::image::CodeVa kEngineStamina104{bof3::addr::Area104_EngineStamina};
+site	src/game/area_w3b_callees.h	136	const_def	derived	kGaugeRow104	0x415940	code	game	area	module	Area104_DrawEngineGauge	-	constexpr ::bof3::image::CodeVa kGaugeRow104{bof3::addr::Area104_DrawEngineGauge};
 site	src/game/area_w3b_callees.h	140	const_def	derived	kPushObject	0x41bc60	code	game	area	module	Area121_PushObject	-	constexpr ::bof3::image::CodeVa kPushObject{bof3::addr::Area121_PushObject};
 site	src/game/area_w3b_callees.h	141	const_def	derived	kStepAround	0x41bda0	code	game	area	module	Area121_StepAround	-	constexpr ::bof3::image::CodeVa kStepAround{bof3::addr::Area121_StepAround};
 site	src/game/area_w3b_callees.h	142	const_def	derived	kDirectionTo	0x41be10	code	game	area	module	Area121_DirectionTo	-	constexpr ::bof3::image::CodeVa kDirectionTo{bof3::addr::Area121_DirectionTo};
@@ -1491,12 +1491,12 @@ site	src/game/area_w3b_callees.h	144	const_def	derived	kLeaderControl	0x41b9f0	c
 site	src/game/area_w3b_callees.h	145	const_def	derived	kMenuButton	0x41c0a0	code	game	area	module	Area121_MenuButton	-	constexpr ::bof3::image::CodeVa kMenuButton{bof3::addr::Area121_MenuButton};
 site	src/game/area_w3b_callees.h	146	const_def	derived	kRequest4Button	0x41c0e0	code	game	area	module	Area121_Request4Button	-	constexpr ::bof3::image::CodeVa kRequest4Button{bof3::addr::Area121_Request4Button};
 site	src/game/area_w3b_callees.h	147	const_def	derived	kTurnInput	0x41c110	code	game	area	module	Area121_TurnInput	-	constexpr ::bof3::image::CodeVa kTurnInput{bof3::addr::Area121_TurnInput};
-site	src/game/area_w3b_callees.h	148	const_def	derived	kKind5CFollow	0x41c270	code	game	area	module	Area121_Kind5CFollow	-	constexpr ::bof3::image::CodeVa kKind5CFollow{bof3::addr::Area121_Kind5CFollow};
-site	src/game/area_w3b_callees.h	149	const_def	derived	kGaugeSprite	0x41c350	code	game	area	module	Area121_GaugeSprite	-	constexpr ::bof3::image::CodeVa kGaugeSprite{bof3::addr::Area121_GaugeSprite};
-site	src/game/area_w3b_callees.h	150	const_def	derived	kKind5CFace	0x41c3e0	code	game	area	module	Area121_Kind5CFace	-	constexpr ::bof3::image::CodeVa kKind5CFace{bof3::addr::Area121_Kind5CFace};
-site	src/game/area_w3b_callees.h	151	const_def	derived	kKind5CTurnStep	0x41c440	code	game	area	module	Area121_Kind5CTurnStep	-	constexpr ::bof3::image::CodeVa kKind5CTurnStep{bof3::addr::Area121_Kind5CTurnStep};
-site	src/game/area_w3b_callees.h	152	const_def	derived	kKind5CTurn	0x41c510	code	game	area	module	Area121_Kind5CTurn	-	constexpr ::bof3::image::CodeVa kKind5CTurn{bof3::addr::Area121_Kind5CTurn};
-site	src/game/area_w3b_callees.h	153	const_def	derived	kRingRise	0x41c5b0	code	game	area	module	Area121_RingRise	-	constexpr ::bof3::image::CodeVa kRingRise{bof3::addr::Area121_RingRise};
+site	src/game/area_w3b_callees.h	148	const_def	derived	kBoatFollow	0x41c270	code	game	area	module	Area121_BoatFollow	-	constexpr ::bof3::image::CodeVa kBoatFollow{bof3::addr::Area121_BoatFollow};
+site	src/game/area_w3b_callees.h	149	const_def	derived	kEnginePlate	0x41c350	code	game	area	module	Area121_DrawEnginePlate	-	constexpr ::bof3::image::CodeVa kEnginePlate{bof3::addr::Area121_DrawEnginePlate};
+site	src/game/area_w3b_callees.h	150	const_def	derived	kBoatFace	0x41c3e0	code	game	area	module	Area121_BoatFace	-	constexpr ::bof3::image::CodeVa kBoatFace{bof3::addr::Area121_BoatFace};
+site	src/game/area_w3b_callees.h	151	const_def	derived	kBoatTurnStep	0x41c440	code	game	area	module	Area121_BoatTurnStep	-	constexpr ::bof3::image::CodeVa kBoatTurnStep{bof3::addr::Area121_BoatTurnStep};
+site	src/game/area_w3b_callees.h	152	const_def	derived	kBoatTurn	0x41c510	code	game	area	module	Area121_BoatTurn	-	constexpr ::bof3::image::CodeVa kBoatTurn{bof3::addr::Area121_BoatTurn};
+site	src/game/area_w3b_callees.h	153	const_def	derived	kSteamRise	0x41c5b0	code	game	area	module	Area121_SteamRise	-	constexpr ::bof3::image::CodeVa kSteamRise{bof3::addr::Area121_SteamRise};
 site	src/game/area_w3c_callees.h	22	const_def	literal	at::kMessage	0x7dee48	data	game	area	at	-	-	constexpr ::bof3::image::Va kMessage{0x7DEE48};
 site	src/game/area_w3c_callees.h	25	const_def	literal	at::kFocusObject	0x903804	data	game	area	at	AreaW1a_FocusObject	-	constexpr ::bof3::image::Va kFocusObject{0x903804};
 site	src/game/area_w3c_callees.h	32	const_def	literal	at::kCounter0	0x903848	data	game	area	at	-	-	constexpr ::bof3::image::Va kCounter0{0x903848};
@@ -7633,12 +7633,12 @@ site	src/game/effect_1d_callees.h	20	const_def	derived	at::kRayDraw	0x46fae0	cod
 site	src/game/effect_1d_callees.h	26	const_def	literal	at::kCounter0	0x903848	data	game	effect	at	-	-	constexpr ::bof3::image::Va kCounter0{0x903848};
 site	src/game/effect_1e_callees.h	13	const_def	derived	at::kBoxPrims	0x469750	code	game	effect	at	Panel_DrawWindow	-	constexpr ::bof3::image::CodeVa kBoxPrims{bof3::addr::Panel_DrawWindow};
 site	src/game/effect_1e_callees.h	14	const_def	derived	at::kClearEffects	0x52ce20	code	game	effect	at	Effect_ResetFirstSeven	-	constexpr ::bof3::image::CodeVa kClearEffects{bof3::addr::Effect_ResetFirstSeven};
-site	src/game/effect_1e_callees.h	19	const_def	derived	at::kPoseSound	0x52b1b0	code	game	effect	at	LeaderPanel_PoseSound	-	constexpr ::bof3::image::CodeVa kPoseSound{bof3::addr::LeaderPanel_PoseSound};
-site	src/game/effect_1e_callees.h	20	const_def	derived	at::kUseItemEnd	0x52b200	code	game	effect	at	LeaderPanel_UseItemEnd	-	constexpr ::bof3::image::CodeVa kUseItemEnd{bof3::addr::LeaderPanel_UseItemEnd};
-site	src/game/effect_1e_callees.h	21	const_def	derived	at::kEffect3Mode	0x52b2a0	code	game	effect	at	LeaderPanel_Effect3Mode	-	constexpr ::bof3::image::CodeVa kEffect3Mode{bof3::addr::LeaderPanel_Effect3Mode};
-site	src/game/effect_1e_callees.h	22	const_def	derived	at::kHoldTest	0x52b2e0	code	game	effect	at	LeaderPanel_HoldTest	-	constexpr ::bof3::image::CodeVa kHoldTest{bof3::addr::LeaderPanel_HoldTest};
-site	src/game/effect_1e_callees.h	23	const_def	derived	at::kEffectsStep	0x52b370	code	game	effect	at	LeaderPanel_EffectsStep	-	constexpr ::bof3::image::CodeVa kEffectsStep{bof3::addr::LeaderPanel_EffectsStep};
-site	src/game/effect_1e_callees.h	24	const_def	derived	at::kLeaveOnPress	0x52b330	code	game	effect	at	LeaderPanel_LeaveOnPress	-	constexpr ::bof3::image::CodeVa kLeaveOnPress{bof3::addr::LeaderPanel_LeaveOnPress};
+site	src/game/effect_1e_callees.h	19	const_def	derived	at::kPoseSound	0x52b1b0	code	game	effect	at	FishingPanel_PoseSound	-	constexpr ::bof3::image::CodeVa kPoseSound{bof3::addr::FishingPanel_PoseSound};
+site	src/game/effect_1e_callees.h	20	const_def	derived	at::kUseItemEnd	0x52b200	code	game	effect	at	FishingPanel_UseItemEnd	-	constexpr ::bof3::image::CodeVa kUseItemEnd{bof3::addr::FishingPanel_UseItemEnd};
+site	src/game/effect_1e_callees.h	21	const_def	derived	at::kEffect3Mode	0x52b2a0	code	game	effect	at	FishingPanel_Effect3Mode	-	constexpr ::bof3::image::CodeVa kEffect3Mode{bof3::addr::FishingPanel_Effect3Mode};
+site	src/game/effect_1e_callees.h	22	const_def	derived	at::kHoldTest	0x52b2e0	code	game	effect	at	FishingPanel_HoldTest	-	constexpr ::bof3::image::CodeVa kHoldTest{bof3::addr::FishingPanel_HoldTest};
+site	src/game/effect_1e_callees.h	23	const_def	derived	at::kEffectsStep	0x52b370	code	game	effect	at	FishingPanel_EffectsStep	-	constexpr ::bof3::image::CodeVa kEffectsStep{bof3::addr::FishingPanel_EffectsStep};
+site	src/game/effect_1e_callees.h	24	const_def	derived	at::kLeaveOnPress	0x52b330	code	game	effect	at	FishingPanel_LeaveOnPress	-	constexpr ::bof3::image::CodeVa kLeaveOnPress{bof3::addr::FishingPanel_LeaveOnPress};
 site	src/game/effect_1e_callees.h	27	const_def	literal	at::kSpriteIndex	0x939a1c	data	game	effect	at	Effect1a_PanelObject	-	constexpr ::bof3::image::Va kSpriteIndex{0x939A1C};
 site	src/game/effect_1e_callees.h	31	const_def	literal	at::kChoice	0x6bc709	data	game	effect	at	Effect1e_Choice	-	constexpr ::bof3::image::Va kChoice{0x6BC709};
 site	src/game/effect_1e_callees.h	32	const_def	literal	at::kCounter	0x6bc70c	data	game	effect	at	-	-	constexpr ::bof3::image::Va kCounter{0x6BC70C};
@@ -9850,6 +9850,156 @@ site	src/game/field/field_trigger_01.cpp	81	at_global	-	at::kTextRow3	0x904d40	d
 site	src/game/field/field_trigger_01.cpp	90	at_global	-	at::kTextRow0	0x904ce0	data	game	field	base_helper	Text_Records	-	SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow0.v)), Format(), Rest4a_CountD);
 site	src/game/field/field_trigger_01.cpp	91	at_global	-	at::kTextRow1	0x904d00	data	game	field	base_helper	-	-	SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow1.v)), Format(), FieldE1_ContentCount);
 site	src/game/field/field_trigger_01.cpp	92	at_global	-	at::kTextRow2	0x904d20	data	game	field	base_helper	-	-	SH_CALL(Crt_sprintf)(Row(::bof3::Img(at::kTextRow2.v)), Format(), Rest4a_CountF);
+site	src/game/field/fishing_panel.cpp	99	at_global	-	effect_1e::at::kPools	0x803580	data	game	ui	base_helper	-	-	const unsigned char* Pool(U cell) { return At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(cell))); }
+site	src/game/field/fishing_panel.cpp	156	abs_call	via=SH_AT	at::kBoxPrims	0x469750	code	game	ui	call	Panel_DrawWindow	-	void BoxPrims(U y) { SH_AT(void (__cdecl*)(int, int, int, int, int), at::kBoxPrims.v)(0x14, static_cast<int>(y), 0x118, 0x13, 0); }
+site	src/game/field/fishing_panel.cpp	163	abs_call	via=SH_AT	at::kEffect3Mode	0x52b2a0	code	game	ui	call	FishingPanel_Effect3Mode	-	void Effect3Mode(unsigned mode) { SH_AT(void (__cdecl*)(unsigned), at::kEffect3Mode.v)(mode); }
+site	src/game/field/fishing_panel.cpp	165	abs_call	via=SH_AT	at::kPoseSound	0x52b1b0	code	game	ui	call	FishingPanel_PoseSound	-	void PoseSound() { SH_AT(void (__cdecl*)(), at::kPoseSound.v)(); }
+site	src/game/field/fishing_panel.cpp	238	at_global	-	at::kRecord6	0x7e14e0	data	game	ui	base_helper	Effect_Objects+0x300	-	unsigned char& R6(unsigned offset) { return BEffect1f(::bof3::Img(at::kRecord6.v) + offset); }
+site	src/game/field/fishing_panel.cpp	266	at_global	-	at::kAccessoryIds	0x9042d4	data	game	ui	base_helper	-	-	return BEffect1f(::bof3::Img(at::kAccessoryIds.v) + static_cast<U>(index));
+site	src/game/field/fishing_panel.cpp	269	at_global	-	at::kAccessoryKind	0x658462	data	game	ui	base_helper	-	-	unsigned char KindOf(unsigned char id) { return BEffect1f(::bof3::Img(at::kAccessoryKind.v) + 24u * id); }
+site	src/game/field/fishing_panel.cpp	286	abs_call	via=SH_AT	at::kDrawMode	0x52cf60	code	game	ui	call	UiSprite_SetMode	-	void DrawMode(unsigned index, unsigned slot) { SH_AT(void (__cdecl*)(unsigned, unsigned), at::kDrawMode.v)(index, slot); }
+site	src/game/field/fishing_panel.cpp	289	abs_call	via=SH_AT	at::kDrawSprite	0x52cfe0	code	game	ui	call	UiSprite_Draw	-	return SH_AT(unsigned char* (__cdecl*)(unsigned, unsigned, int, int), at::kDrawSprite.v)(sprite, slot, x, y);
+site	src/game/field/fishing_panel.cpp	292	abs_call	via=SH_AT	at::kKindPoints	0x52ce60	code	game	ui	call	FieldPanel_KindPoints	-	unsigned KindPoints(unsigned kind, unsigned count) { return SH_AT(unsigned (__cdecl*)(unsigned, unsigned), at::kKindPoints.v)(kind, count); }
+site	src/game/field/fishing_panel.cpp	294	abs_call	via=SH_AT	at::kKindTotal	0x52ced0	code	game	ui	call	FieldPanel_KindTotal	-	unsigned KindTotal() { return SH_AT(unsigned (__cdecl*)(), at::kKindTotal.v)(); }
+site	src/game/field/fishing_panel.cpp	297	abs_call	via=SH_AT	at::kDrawQuad	0x468950	code	game	ui	call	Panel_DrawEdgeQuad	-	SH_AT(void (__cdecl*)(int, int, unsigned, unsigned), at::kDrawQuad.v)(x, y, height, which);
+site	src/game/field/fishing_panel.cpp	305	at_global	-	field_e1::at::kPools	0x803580	data	game	ui	base_helper	-	-	std::uint32_t PoolText(std::uint32_t offset_cell) { return ::bof3::Img(field_e1::at::kPools) + W(offset_cell); }
+site	src/game/field/fishing_panel.cpp	355	const_def	literal	kEff0StepX	0x7e11ec	data	game	ui	module	Effect_Objects+0xc	-	constexpr ::bof3::image::Va kEff0StepX{0x7E11EC};
+site	src/game/field/fishing_panel.cpp	357	const_def	literal	kEff0StepY	0x7e11f0	data	game	ui	module	Effect_Objects+0x10	-	constexpr ::bof3::image::Va kEff0StepY{0x7E11F0};
+site	src/game/field/fishing_panel.cpp	365	const_def	literal	kEff5Frame	0x7e1470	data	game	ui	module	Effect_Objects+0x290	-	constexpr ::bof3::image::Va kEff5Frame{0x7E1470};
+site	src/game/field/fishing_panel.cpp	367	const_def	literal	kEff5Level	0x7e1490	data	game	ui	module	Effect_Objects+0x2b0	-	constexpr ::bof3::image::Va kEff5Level{0x7E1490};
+site	src/game/field/fishing_panel.cpp	382	const_def	literal	kItemA	0x904130	data	game	ui	module	-	-	constexpr ::bof3::image::Va kItemA{0x904130};
+site	src/game/field/fishing_panel.cpp	387	const_def	literal	kComboStep	0x6bc70c	data	game	ui	module	-	-	constexpr ::bof3::image::Va kComboStep{0x6BC70C};
+site	src/game/field/fishing_panel.cpp	389	const_def	literal	kComboTimer	0x6bc710	data	game	ui	module	-	-	constexpr ::bof3::image::Va kComboTimer{0x6BC710};
+site	src/game/field/fishing_panel.cpp	396	const_def	literal	kPoolWordData	0x803642	data	game	ui	module	-	-	constexpr ::bof3::image::Va kPoolWordData{0x803642};
+site	src/game/field/fishing_panel.cpp	398	const_def	literal	kPoolWordRule	0x803660	data	game	ui	module	-	-	constexpr ::bof3::image::Va kPoolWordRule{0x803660};
+site	src/game/field/fishing_panel.cpp	400	const_def	literal	kPoolWordStage1	0x803600	data	game	ui	module	-	-	constexpr ::bof3::image::Va kPoolWordStage1{0x803600};
+site	src/game/field/fishing_panel.cpp	402	const_def	literal	kPools	0x803580	data	game	ui	module	-	-	constexpr ::bof3::image::Va kPools{0x803580};
+site	src/game/field/fishing_panel.cpp	405	const_def	literal	kDrawMode	0x93985c	data	game	ui	module	Effect1g_TradeState	-	constexpr ::bof3::image::Va kDrawMode{0x93985C};
+site	src/game/field/fishing_panel.cpp	409	const_def	literal	kSpotCounts	0x66a9cc	data	game	ui	module	-	-	constexpr ::bof3::image::Va kSpotCounts{0x66A9CC};
+site	src/game/field/fishing_panel.cpp	411	const_def	literal	kComboTable	0x66a4c8	data	game	ui	module	-	-	constexpr ::bof3::image::Va kComboTable{0x66A4C8};
+site	src/game/field/fishing_panel.cpp	413	const_def	literal	kRecordsA	0x66a4e8	data	game	ui	module	-	-	constexpr ::bof3::image::Va kRecordsA{0x66A4E8};
+site	src/game/field/fishing_panel.cpp	415	const_def	literal	kRecordsB	0x66a528	data	game	ui	module	-	-	constexpr ::bof3::image::Va kRecordsB{0x66A528};
+site	src/game/field/fishing_panel.cpp	417	const_def	literal	kDirAnims	0x660340	data	game	ui	module	-	-	constexpr ::bof3::image::Va kDirAnims{0x660340};
+site	src/game/field/fishing_panel.cpp	419	const_def	literal	kS6Frames	0x660364	data	game	ui	module	-	-	constexpr ::bof3::image::Va kS6Frames{0x660364};
+site	src/game/field/fishing_panel.cpp	422	const_def	literal	kF9StepsEnd	0x669720	data	game	ui	module	-	-	constexpr U kF9StepsEnd = 0x669720;
+site	src/game/field/fishing_panel.cpp	461	module_const	-	kDirAnims	0x660340	data	game	ui	base_helper	-	file	unsigned char DirAnim(unsigned d) { return At(::bof3::Img(kDirAnims.v) + 2 * d)[0]; }
+site	src/game/field/fishing_panel.cpp	463	module_const	-	kDirAnims	0x660340	data	game	ui	base_helper	-	file	unsigned char DirByte(unsigned d) { return At(::bof3::Img(kDirAnims.v) + 2 * d + 1)[0]; }
+site	src/game/field/fishing_panel.cpp	577	module_const	-	kItemA	0x904130	data	game	ui	base_helper	-	file	const unsigned mode = CharStats_ExtraItem != 0 && B(::bof3::Img(kItemA.v)) != 0 ? 0u : 6u;
+site	src/game/field/fishing_panel.cpp	620	module_const	-	kItemA	0x904130	data	game	ui	base_helper	-	file	if (item == 0 || B(::bof3::Img(kItemA.v)) == 0) {
+site	src/game/field/fishing_panel.cpp	683	module_const	-	kPoolWordStage1	0x803600	data	game	ui	base_helper	-	file	const U pool = static_cast<U>(LRest1g(::bof3::Img(kPoolWordStage1.v))) & 0xFFFF;
+site	src/game/field/fishing_panel.cpp	684	module_const	-	kPools	0x803580	data	game	ui	base_helper	-	file	Text(0x1D, static_cast<int>(0x15u - (static_cast<U>(S()[9]) << 3)), At(::bof3::Img(kPools.v) + pool));
+site	src/game/field/fishing_panel.cpp	719	at_global	-	at::kPoolWord00	0x803600	data	game	ui	base_helper	-	-	Text(0x1D, 0x15, Pool(::bof3::Img(at::kPoolWord00.v)));
+site	src/game/field/fishing_panel.cpp	746	at_global	-	at::kPoolWord00	0x803600	data	game	ui	base_helper	-	-	Text(0x1D, static_cast<int>(0x15u - (static_cast<U>(S()[9]) << 3)), Pool(::bof3::Img(at::kPoolWord00.v)));
+site	src/game/field/fishing_panel.cpp	816	code_literal	literal	0x410000	0x410000	code	game	ui	-	-	aligned_8000	rv::Current<records::PartyMember>()->z = 0x410000;
+site	src/game/field/fishing_panel.cpp	854	at_global	-	at::kEff0StepY	0x7e11f0	data	game	ui	base_helper	Effect_Objects+0x10	-	const std::int32_t y = L(::bof3::Img(at::kEff0StepY.v));
+site	src/game/field/fishing_panel.cpp	855	at_global	-	at::kEff0StepY	0x7e11f0	data	game	ui	base_helper	Effect_Objects+0x10	-	if (y > 0x110000) SetL(::bof3::Img(at::kEff0StepY.v), static_cast<U>(y) - 0x4000u);
+site	src/game/field/fishing_panel.cpp	864	at_global	-	at::kEff0StepX	0x7e11ec	data	game	ui	base_helper	Effect_Objects+0xc	-	SetL(::bof3::Img(at::kEff0StepX.v), static_cast<U>(L(Key(t + 0xC))) != 0x8000u ? 0x800u : 0xFFFFF800u);
+site	src/game/field/fishing_panel.cpp	868	at_global	-	at::kEff0X	0x7e1214	data	game	ui	base_helper	Effect_Objects+0x34	-	const std::int32_t x = L(::bof3::Img(at::kEff0X.v));
+site	src/game/field/fishing_panel.cpp	870	at_global	-	at::kEff0StepX	0x7e11ec	data	game	ui	base_helper	Effect_Objects+0xc	-	SetL(::bof3::Img(at::kEff0StepX.v), 0);
+site	src/game/field/fishing_panel.cpp	894	at_global	-	at::kCounter	-	ambiguous	game	ui	base_helper	-	ambiguous	SetL(::bof3::Img(at::kCounter.v), 0);
+site	src/game/field/fishing_panel.cpp	943	at_global	-	at::kEff0StepX	0x7e11ec	data	game	ui	base_helper	Effect_Objects+0xc	-	SetL(::bof3::Img(at::kEff0StepX.v), 0);
+site	src/game/field/fishing_panel.cpp	944	at_global	-	at::kEff0StepY	0x7e11f0	data	game	ui	base_helper	Effect_Objects+0x10	-	SetL(::bof3::Img(at::kEff0StepY.v), 0);
+site	src/game/field/fishing_panel.cpp	956	abs_call	via=SH_AT	at::kHoldTest	0x52b2e0	code	game	ui	call	FishingPanel_HoldTest	-	SH_AT(void (__cdecl*)(), at::kHoldTest.v)();
+site	src/game/field/fishing_panel.cpp	957	abs_call	via=SH_AT	at::kEffectsStep	0x52b370	code	game	ui	call	FishingPanel_EffectsStep	-	SH_AT(void (__cdecl*)(), at::kEffectsStep.v)();
+site	src/game/field/fishing_panel.cpp	966	at_global	-	at::kEff0StepX	0x7e11ec	data	game	ui	base_helper	Effect_Objects+0xc	-	SetL(::bof3::Img(at::kEff0StepX.v), 0xFFFFF000u);
+site	src/game/field/fishing_panel.cpp	967	at_global	-	at::kEff0StepY	0x7e11f0	data	game	ui	base_helper	Effect_Objects+0x10	-	SetL(::bof3::Img(at::kEff0StepY.v), 0x1000);
+site	src/game/field/fishing_panel.cpp	972	at_global	-	at::kEff0StepX	0x7e11ec	data	game	ui	base_helper	Effect_Objects+0xc	-	SetL(::bof3::Img(at::kEff0StepX.v), 0x1000);
+site	src/game/field/fishing_panel.cpp	973	at_global	-	at::kEff0StepY	0x7e11f0	data	game	ui	base_helper	Effect_Objects+0x10	-	SetL(::bof3::Img(at::kEff0StepY.v), 0x1000);
+site	src/game/field/fishing_panel.cpp	977	base_offset	-	0x903850	0x903850	data	game	ui	base_helper	SharedScratch	-	const unsigned char sloped = B(::bof3::Img(0x903850));
+site	src/game/field/fishing_panel.cpp	978	at_global	-	at::kEff0StepX	0x7e11ec	data	game	ui	base_helper	Effect_Objects+0xc	-	SetL(::bof3::Img(at::kEff0StepX.v), 0);
+site	src/game/field/fishing_panel.cpp	982	at_global	-	at::kEff0StepY	0x7e11f0	data	game	ui	base_helper	Effect_Objects+0x10	-	SetL(::bof3::Img(at::kEff0StepY.v), 0x2000);
+site	src/game/field/fishing_panel.cpp	988	at_global	-	at::kEff0StepY	0x7e11f0	data	game	ui	base_helper	Effect_Objects+0x10	-	SetL(::bof3::Img(at::kEff0StepY.v), 0x1000);
+site	src/game/field/fishing_panel.cpp	992	base_offset	-	0x903850	0x903850	data	game	ui	base_helper	SharedScratch	-	} else if (B(::bof3::Img(0x903850)) != 0) {
+site	src/game/field/fishing_panel.cpp	995	at_global	-	at::kEff0StepX	0x7e11ec	data	game	ui	base_helper	Effect_Objects+0xc	-	SetL(::bof3::Img(at::kEff0StepX.v), 0);
+site	src/game/field/fishing_panel.cpp	996	at_global	-	at::kEff0StepY	0x7e11f0	data	game	ui	base_helper	Effect_Objects+0x10	-	SetL(::bof3::Img(at::kEff0StepY.v), 0x1000);
+site	src/game/field/fishing_panel.cpp	1002	at_global	-	at::kEff0StepX	0x7e11ec	data	game	ui	base_helper	Effect_Objects+0xc	-	SetL(::bof3::Img(at::kEff0StepX.v), 0);
+site	src/game/field/fishing_panel.cpp	1003	at_global	-	at::kEff0StepY	0x7e11f0	data	game	ui	base_helper	Effect_Objects+0x10	-	SetL(::bof3::Img(at::kEff0StepY.v), 0);
+site	src/game/field/fishing_panel.cpp	1010	at_global	-	at::kEff0StepY	0x7e11f0	data	game	ui	base_helper	Effect_Objects+0x10	-	const std::int32_t step = L(::bof3::Img(at::kEff0StepY.v));
+site	src/game/field/fishing_panel.cpp	1019	at_global	-	at::kEff0StepX	0x7e11ec	data	game	ui	base_helper	Effect_Objects+0xc	-	const std::int32_t dx = L(::bof3::Img(at::kEff0StepX.v));
+site	src/game/field/fishing_panel.cpp	1020	at_global	-	at::kEff0StepX	0x7e11ec	data	game	ui	base_helper	Effect_Objects+0xc	-	if ((x <= 0x80000 && dx < 0) || (x >= 0x120000 && dx > 0)) SetL(::bof3::Img(at::kEff0StepX.v), 0);
+site	src/game/field/fishing_panel.cpp	1111	at_global	-	at::kEff5Frame	0x7e1470	data	game	ui	base_helper	Effect_Objects+0x290	-	SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(RecordA()[5]))));
+site	src/game/field/fishing_panel.cpp	1121	at_global	-	at::kEff5Frame	0x7e1470	data	game	ui	base_helper	Effect_Objects+0x290	-	SetL(::bof3::Img(at::kEff5Frame.v), 0);
+site	src/game/field/fishing_panel.cpp	1146	at_global	-	at::kEff5Frame	0x7e1470	data	game	ui	base_helper	Effect_Objects+0x290	-	SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(a[6]))));
+site	src/game/field/fishing_panel.cpp	1159	at_global	-	at::kEff5Frame	0x7e1470	data	game	ui	base_helper	Effect_Objects+0x290	-	SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(RecordA()[4]))));
+site	src/game/field/fishing_panel.cpp	1168	at_global	-	at::kEff5Frame	0x7e1470	data	game	ui	base_helper	Effect_Objects+0x290	-	SetL(::bof3::Img(at::kEff5Frame.v), 0);
+site	src/game/field/fishing_panel.cpp	1180	at_global	-	at::kEff5Frame	0x7e1470	data	game	ui	base_helper	Effect_Objects+0x290	-	SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(a[7]))));
+site	src/game/field/fishing_panel.cpp	1184	at_global	-	at::kEff5Frame	0x7e1470	data	game	ui	base_helper	Effect_Objects+0x290	-	SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(a[4]))));
+site	src/game/field/fishing_panel.cpp	1204	at_global	-	at::kBestCounts	0x9040ec	data	game	ui	base_helper	Fish_RecordSizes	-	unsigned char& best = B(::bof3::Img(at::kBestCounts.v) + p[6]);
+site	src/game/field/fishing_panel.cpp	1228	at_global	-	at::kKindSounds	0x66a6ad	data	game	ui	base_helper	Fish_Kinds+0x1d	-	Sound(B(::bof3::Img(at::kKindSounds.v) + 36u * kind) >= 2 ? 0x20C : 0x20B);
+site	src/game/field/fishing_panel.cpp	1444	at_global	-	effect_1e::at::kPools	0x803580	data	game	ui	base_helper	-	-	const U row = FirstAnswerRow(At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(::bof3::Img(effect_1e::at::kPools.v) + 0x44u * 2u))), 0x44);
+site	src/game/field/fishing_panel.cpp	1444	at_global	-	effect_1e::at::kPools	0x803580	data	game	ui	base_helper	-	-	const U row = FirstAnswerRow(At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(::bof3::Img(effect_1e::at::kPools.v) + 0x44u * 2u))), 0x44);
+site	src/game/field/fishing_panel.cpp	1507	abs_call	via=SH_AT	at::kUseItemEnd	0x52b200	code	game	ui	call	FishingPanel_UseItemEnd	-	SH_AT(void (__cdecl*)(), at::kUseItemEnd.v)();
+site	src/game/field/fishing_panel.cpp	1525	abs_call	via=SH_AT	at::kLeaveOnPress	0x52b330	code	game	ui	call	FishingPanel_LeaveOnPress	-	SH_AT(unsigned char (__cdecl*)(unsigned), at::kLeaveOnPress.v)(Sigma(0x60));
+site	src/game/field/fishing_panel.cpp	1563	abs_call	via=SH_AT	at::kClearEffects	0x52ce20	code	game	ui	call	Effect_ResetFirstSeven	-	SH_AT(void (__cdecl*)(), at::kClearEffects.v)();
+site	src/game/field/fishing_panel.cpp	1679	at_global	-	at::kPoolWord20	0x803620	data	game	ui	base_helper	-	-	case 0: Text(0x1D, 0x14, At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(::bof3::Img(at::kPoolWord20.v))))); break;
+site	src/game/field/fishing_panel.cpp	1679	at_global	-	effect_1e::at::kPools	0x803580	data	game	ui	base_helper	-	-	case 0: Text(0x1D, 0x14, At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(::bof3::Img(at::kPoolWord20.v))))); break;
+site	src/game/field/fishing_panel.cpp	1680	at_global	-	at::kPoolWord40	0x803640	data	game	ui	base_helper	-	-	case 1: Text(0x1D, 0x14, At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(::bof3::Img(at::kPoolWord40.v))))); break;
+site	src/game/field/fishing_panel.cpp	1680	at_global	-	effect_1e::at::kPools	0x803580	data	game	ui	base_helper	-	-	case 1: Text(0x1D, 0x14, At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(::bof3::Img(at::kPoolWord40.v))))); break;
+site	src/game/field/fishing_panel.cpp	1681	at_global	-	at::kPoolWord5E	0x80365e	data	game	ui	base_helper	-	-	case 2: Text(0x1D, 0x14, At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(::bof3::Img(at::kPoolWord5E.v))))); break;
+site	src/game/field/fishing_panel.cpp	1681	at_global	-	effect_1e::at::kPools	0x803580	data	game	ui	base_helper	-	-	case 2: Text(0x1D, 0x14, At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(::bof3::Img(at::kPoolWord5E.v))))); break;
+site	src/game/field/fishing_panel.cpp	1712	at_global	-	at::kLabelA	0x803622	data	game	ui	base_helper	-	-	Label((R6(7) & 1) ? ::bof3::Img(at::kLabelB.v) : ::bof3::Img(at::kLabelA.v));
+site	src/game/field/fishing_panel.cpp	1712	at_global	-	at::kLabelB	0x803624	data	game	ui	base_helper	-	-	Label((R6(7) & 1) ? ::bof3::Img(at::kLabelB.v) : ::bof3::Img(at::kLabelA.v));
+site	src/game/field/fishing_panel.cpp	1752	at_global	-	at::kLabelA	0x803622	data	game	ui	base_helper	-	-	Label((R6(7) & 1) ? ::bof3::Img(at::kLabelB.v) : ::bof3::Img(at::kLabelA.v));
+site	src/game/field/fishing_panel.cpp	1752	at_global	-	at::kLabelB	0x803624	data	game	ui	base_helper	-	-	Label((R6(7) & 1) ? ::bof3::Img(at::kLabelB.v) : ::bof3::Img(at::kLabelA.v));
+site	src/game/field/fishing_panel.cpp	1755	at_global	-	at::kExtraAccessory	0x904130	data	game	ui	base_helper	-	-	const unsigned char held = (b & 1) ? CharStats_ExtraItem : BEffect1f(::bof3::Img(at::kExtraAccessory.v));
+site	src/game/field/fishing_panel.cpp	1792	at_global	-	at::kListLabelA	0x803626	data	game	ui	base_helper	-	-	Label(::bof3::Img(at::kListLabelA.v));
+site	src/game/field/fishing_panel.cpp	1797	at_global	-	at::kExtraAccessory	0x904130	data	game	ui	base_helper	-	-	const unsigned char old = BEffect1f(::bof3::Img(at::kExtraAccessory.v));
+site	src/game/field/fishing_panel.cpp	1799	at_global	-	at::kExtraAccessory	0x904130	data	game	ui	base_helper	-	-	BEffect1f(::bof3::Img(at::kExtraAccessory.v)) = id;
+site	src/game/field/fishing_panel.cpp	1822	at_global	-	at::kListLabelB	0x803628	data	game	ui	base_helper	-	-	Label(::bof3::Img(at::kListLabelB.v));
+site	src/game/field/fishing_panel.cpp	1835	at_global	-	at::kAccessoryIds	0x9042d4	data	game	ui	base_helper	-	-	if (KindOf(BEffect1f(::bof3::Img(at::kAccessoryIds.v) + i)) == 0xA) ++count;
+site	src/game/field/fishing_panel.cpp	1923	module_const	-	kPoolWordData	0x803642	data	game	ui	base_helper	-	file	Text(0x1D, 0x14, At(::bof3::Img(kPools.v) + WRest1g(::bof3::Img(kPoolWordData.v))));
+site	src/game/field/fishing_panel.cpp	1923	module_const	-	kPools	0x803580	data	game	ui	base_helper	-	file	Text(0x1D, 0x14, At(::bof3::Img(kPools.v) + WRest1g(::bof3::Img(kPoolWordData.v))));
+site	src/game/field/fishing_panel.cpp	1955	module_const	-	kPoolWordRule	0x803660	data	game	ui	base_helper	-	file	Text(0x1D, 0x14, At(::bof3::Img(kPools.v) + (static_cast<U>(LRest1g(::bof3::Img(kPoolWordRule.v))) & 0xFFFF)));
+site	src/game/field/fishing_panel.cpp	1955	module_const	-	kPools	0x803580	data	game	ui	base_helper	-	file	Text(0x1D, 0x14, At(::bof3::Img(kPools.v) + (static_cast<U>(LRest1g(::bof3::Img(kPoolWordRule.v))) & 0xFFFF)));
+site	src/game/field/fishing_panel.cpp	2068	module_const	-	kDrawMode	0x93985c	data	game	ui	base_helper	Effect1g_TradeState	file	B(::bof3::Img(kDrawMode.v) + 2) = 0;
+site	src/game/field/fishing_panel.cpp	2069	module_const	-	kDrawMode	0x93985c	data	game	ui	base_helper	Effect1g_TradeState	file	B(::bof3::Img(kDrawMode.v) + 1) = 0;
+site	src/game/field/fishing_panel.cpp	2070	module_const	-	kDrawMode	0x93985c	data	game	ui	base_helper	Effect1g_TradeState	file	B(::bof3::Img(kDrawMode.v) + 3) = 0;
+site	src/game/field/fishing_panel.cpp	2130	module_const	-	kRecordsB	0x66a528	data	game	ui	base_helper	-	file	if (b != 0) Effect1a_PanelSet = ::bof3::Img(kRecordsB.v) + 20u * (b - 0x1Cu);
+site	src/game/field/fishing_panel.cpp	2131	module_const	-	kItemA	0x904130	data	game	ui	base_helper	-	file	const unsigned a = B(::bof3::Img(kItemA.v));
+site	src/game/field/fishing_panel.cpp	2132	module_const	-	kRecordsA	0x66a4e8	data	game	ui	base_helper	-	file	if (a != 0) Effect1a_PanelScript = ::bof3::Img(kRecordsA.v) + 10u * (a - 0x2Eu);
+site	src/game/field/fishing_panel.cpp	2191	module_const	-	kComboTable	0x66a4c8	data	game	ui	base_helper	-	file	const U row = ::bof3::Img(kComboTable.v) + 8 * i;
+site	src/game/field/fishing_panel.cpp	2192	module_const	-	kComboStep	0x6bc70c	data	game	ui	base_helper	-	file	const unsigned char step = B(::bof3::Img(kComboStep.v) + i);
+site	src/game/field/fishing_panel.cpp	2195	module_const	-	kComboTimer	0x6bc710	data	game	ui	base_helper	-	file	if (step != 0) B(::bof3::Img(kComboTimer.v) + i) = static_cast<unsigned char>(B(::bof3::Img(kComboTimer.v) + i) - 1);
+site	src/game/field/fishing_panel.cpp	2195	module_const	-	kComboTimer	0x6bc710	data	game	ui	base_helper	-	file	if (step != 0) B(::bof3::Img(kComboTimer.v) + i) = static_cast<unsigned char>(B(::bof3::Img(kComboTimer.v) + i) - 1);
+site	src/game/field/fishing_panel.cpp	2199	module_const	-	kComboTimer	0x6bc710	data	game	ui	base_helper	-	file	else if (B(::bof3::Img(kComboTimer.v) + i) < 4 && want == now) advance = true;
+site	src/game/field/fishing_panel.cpp	2201	module_const	-	kComboTimer	0x6bc710	data	game	ui	base_helper	-	file	B(::bof3::Img(kComboTimer.v) + i) = 0;
+site	src/game/field/fishing_panel.cpp	2202	module_const	-	kComboStep	0x6bc70c	data	game	ui	base_helper	-	file	B(::bof3::Img(kComboStep.v) + i) = 0;
+site	src/game/field/fishing_panel.cpp	2207	module_const	-	kComboTimer	0x6bc710	data	game	ui	base_helper	-	file	if (B(::bof3::Img(kComboTimer.v) + i) != now) continue;
+site	src/game/field/fishing_panel.cpp	2209	module_const	-	kComboTimer	0x6bc710	data	game	ui	base_helper	-	file	B(::bof3::Img(kComboTimer.v) + i) = 0;
+site	src/game/field/fishing_panel.cpp	2210	module_const	-	kComboStep	0x6bc70c	data	game	ui	base_helper	-	file	B(::bof3::Img(kComboStep.v) + i) = 0;
+site	src/game/field/fishing_panel.cpp	2217	module_const	-	kComboTimer	0x6bc710	data	game	ui	base_helper	-	file	B(::bof3::Img(kComboTimer.v) + i) = 0xC;
+site	src/game/field/fishing_panel.cpp	2218	module_const	-	kComboStep	0x6bc70c	data	game	ui	base_helper	-	file	B(::bof3::Img(kComboStep.v) + i) = static_cast<unsigned char>(step + 1);
+site	src/game/field/fishing_panel.cpp	2230	module_const	-	kComboStep	0x6bc70c	data	game	ui	base_helper	-	file	B(::bof3::Img(kComboStep.v) + i) = 0;
+site	src/game/field/fishing_panel.cpp	2231	module_const	-	kComboTimer	0x6bc710	data	game	ui	base_helper	-	file	B(::bof3::Img(kComboTimer.v) + i) = 0;
+site	src/game/field/fishing_panel.cpp	2256	module_const	-	kSpotCounts	0x66a9cc	data	game	ui	base_helper	-	file	unsigned count = At(::bof3::Img(kSpotCounts.v) + 23 * spot + k)[0];
+site	src/game/field/fishing_panel.cpp	2571	module_const	-	kEff0StepX	0x7e11ec	data	game	ui	base_helper	Effect_Objects+0xc	file	SetLRest1g(::bof3::Img(kEff0StepX.v), 0);
+site	src/game/field/fishing_panel.cpp	2572	module_const	-	kEff0StepY	0x7e11f0	data	game	ui	base_helper	Effect_Objects+0x10	file	SetLRest1g(::bof3::Img(kEff0StepY.v), 0);
+site	src/game/field/fishing_panel.cpp	2626	module_const	-	kEff5Frame	0x7e1470	data	game	ui	base_helper	Effect_Objects+0x290	file	SetLRest1g(::bof3::Img(kEff5Frame.v), 0xFFFFFFF9u);
+site	src/game/field/fishing_panel.cpp	2663	module_const	-	kEff5Frame	0x7e1470	data	game	ui	base_helper	Effect_Objects+0x290	file	if (LRest1g(::bof3::Img(kEff5Frame.v)) < 0) {
+site	src/game/field/fishing_panel.cpp	2669	module_const	-	kEff5Frame	0x7e1470	data	game	ui	base_helper	Effect_Objects+0x290	file	SetLRest1g(::bof3::Img(kEff5Frame.v), 0xFFFFFFF9u);
+site	src/game/field/fishing_panel.cpp	2744	module_const	-	kEff5Frame	0x7e1470	data	game	ui	base_helper	Effect_Objects+0x290	file	if (LRest1g(::bof3::Img(kEff5Frame.v)) < 0) {
+site	src/game/field/fishing_panel.cpp	2745	module_const	-	kEff5Level	0x7e1490	data	game	ui	base_helper	Effect_Objects+0x2b0	file	const std::int32_t gap = static_cast<signed char>(S()[0xA]) - static_cast<short>(WRest1g(::bof3::Img(kEff5Level.v)));
+site	src/game/field/fishing_panel.cpp	2798	module_const	-	kEff5Level	0x7e1490	data	game	ui	base_helper	Effect_Objects+0x2b0	file	const short limit = static_cast<short>(WRest1g(::bof3::Img(kEff5Level.v)));
+site	src/game/field/fishing_panel.cpp	2830	module_const	-	kEff5Frame	0x7e1470	data	game	ui	base_helper	Effect_Objects+0x290	file	} else if (tension < limit && LRest1g(::bof3::Img(kEff5Frame.v)) < 0) {
+site	src/game/field/fishing_panel.cpp	2932	module_const	-	kS6Frames	0x660364	data	game	ui	base_helper	-	file	if (rv::As<records::SpriteObject>(s)->script_pos == Word(At(::bof3::Img(kS6Frames.v) + 2 * s[6]))) {
+site	src/game/field/fishing_panel.cpp	3039	module_const	-	kF9StepsEnd	0x669720	data	game	ui	base_helper	-	file	for (U at = ::bof3::Img(MoveCmd_F9Steps_addr) + 4; at < ::bof3::Img(kF9StepsEnd); at += 8, ++row) {
+site	src/game/field/fishing_panel.cpp	3171	at_global	-	effect_1f::at::kKindCounts	0x9040ec	data	game	ui	base_helper	Fish_RecordSizes	-	const unsigned char count = BEffect1f(::bof3::Img(effect_1f::at::kKindCounts.v) + i);
+site	src/game/field/fishing_panel.cpp	3180	abs_call	via=SH_AT	at::kMode8Panel	0x52b6c0	code	game	ui	call	Fish_RunAll	-	SH_AT(void (__cdecl*)(), at::kMode8Panel.v)();
+site	src/game/field/fishing_panel.cpp	3190	abs_call	via=SH_AT	at::kTradeDispatch	0x593950	code	game	ui	call	ItemTrade_Dispatch	-	extern " " void __cdecl GameMode8_TradeStep(void) { SH_AT(void (__cdecl*)(), at::kTradeDispatch.v)(); }
+site	src/game/field/fishing_panel.cpp	3281	at_global	-	scenario_harness::at::kTextBuffer	0x904ba0	data	game	ui	base_helper	-	-	unsigned char* const name = move_script::At(::bof3::Img(scenario_harness::at::kTextBuffer));
+site	src/game/field/fishing_panel.cpp	3288	at_global	-	at::kKindNames	0x656ff8	data	game	ui	base_helper	-	-	std::memcpy(name, move_script::At(::bof3::Img(at::kKindNames) + k * 22u), 16);
+site	src/game/field/fishing_panel.cpp	3293	at_global	-	at::kCountFormat	0x64e324	data	game	ui	base_helper	-	-	SH_CALL(Crt_sprintf)(reinterpret_cast<char*>(name), reinterpret_cast<const char*>(move_script::At(::bof3::Img(at::kCountFormat))),
+site	src/game/field/fishing_panel.cpp	3298	at_global	-	at::kCountFormat	0x64e324	data	game	ui	base_helper	-	-	SH_CALL(Crt_sprintf)(reinterpret_cast<char*>(name), reinterpret_cast<const char*>(move_script::At(::bof3::Img(at::kCountFormat))), points);
+site	src/game/field/fishing_panel.cpp	3337	at_global	-	scenario_harness::at::kTextBuffer	0x904ba0	data	game	ui	base_helper	-	-	unsigned char* const text = move_script::At(::bof3::Img(scenario_harness::at::kTextBuffer));
+site	src/game/field/fishing_panel.cpp	3338	at_global	-	at::kTotalFormat	0x64add8	data	game	ui	base_helper	-	-	SH_CALL(Crt_sprintf)(reinterpret_cast<char*>(text), reinterpret_cast<const char*>(move_script::At(::bof3::Img(at::kTotalFormat))),
+site	src/game/field/fishing_panel.cpp	3350	at_global	-	field_e1::at::kPools	0x803580	data	game	ui	base_helper	-	-	TextFieldE1(x + 0xA, y + 8, 0, 0xFF, PoolText(::bof3::Img(field_e1::at::kPools) + message * 2u));
+site	src/game/field/fishing_panel.cpp	3378	at_global	-	field_e1::at::kPools	0x803580	data	game	ui	base_helper	-	-	TextFieldE1(x + 0x28, y + 6, 0, 0xFF, PoolText(::bof3::Img(field_e1::at::kPools) + 0x7A));
+site	src/game/field/fishing_panel.cpp	3379	at_global	-	field_e1::at::kPools	0x803580	data	game	ui	base_helper	-	-	TextFieldE1(x + 6, y + 0x19, 0, 0xFF, PoolText(::bof3::Img(field_e1::at::kPools) + 0x7C));
+site	src/game/field/fishing_panel.cpp	3380	at_global	-	field_e1::at::kPools	0x803580	data	game	ui	base_helper	-	-	TextFieldE1(x + 6, y + 0x29, 0, 0xFF, PoolText(::bof3::Img(field_e1::at::kPools) + 0x7E));
+site	src/game/field/fishing_panel.cpp	3389	at_global	-	field_e1::at::kPools	0x803580	data	game	ui	base_helper	-	-	TextFieldE1(x + 0x32, y + 6, 0, 0xFF, PoolText(::bof3::Img(field_e1::at::kPools) + 0x78));
+site	src/game/field/fishing_panel.cpp	3390	at_global	-	field_e1::at::kPools	0x803580	data	game	ui	base_helper	-	-	TextFieldE1(x + 6, y + 0x19, 0, 0xFF, PoolText(::bof3::Img(field_e1::at::kPools) + 0x82));
+site	src/game/field/fishing_panel.cpp	3400	at_global	-	at::kItemCounts	0x904354	data	game	ui	base_helper	-	-	if (BFieldE1(::bof3::Img(at::kItemIds) + i) == id && BFieldE1(::bof3::Img(at::kItemCounts) + i) == 0x63) ++n;
+site	src/game/field/fishing_panel.cpp	3400	at_global	-	at::kItemIds	0x904154	data	game	ui	base_helper	-	-	if (BFieldE1(::bof3::Img(at::kItemIds) + i) == id && BFieldE1(::bof3::Img(at::kItemCounts) + i) == 0x63) ++n;
 site	src/game/field/gfx_flush.cpp	202	code_const	gen_func	bof3::addr::Gfx_FlushUploadQueue	0x461f00	code	hosted	engine	call	Gfx_FlushUploadQueue	-	auto* queue = bof3::CloneOriginal(" ", bof3::addr::Gfx_FlushUploadQueue, 0xB3, queue_calls, 3);
 site	src/game/field/gfx_flush.cpp	204	code_const	gen_func	bof3::addr::Gfx_FlushDirtyStrip	0x454960	code	hosted	engine	call	Gfx_FlushDirtyStrip	-	auto* strip = bof3::CloneOriginal(" ", bof3::addr::Gfx_FlushDirtyStrip, 0x45, strip_calls, 1);
 site	src/game/field/jump_child.cpp	38	const_def	derived	kS	0x903850	data	game	engine	module	SharedScratch	-	constexpr ::bof3::image::Va kS{SharedScratch_addr};
@@ -9897,156 +10047,6 @@ site	src/game/field/kind2_object.cpp	261	value_literal	%	0x400000	0x400000	base	
 site	src/game/field/layering.cpp	566	const_def	literal	kPoolLimit	0x7f1bac	data	game	engine	module	Gfx_PacketPools+0xffac	-	constexpr std::uint32_t kPoolLimit = 0x7F1BAC;
 site	src/game/field/layering.cpp	1066	module_const	-	kPoolLimit	0x7f1bac	data	game	engine	base_helper	Gfx_PacketPools+0xffac	file	const std::uint32_t limit = (static_cast<std::uint32_t>(Gfx_BufferIndex) << 16) + ::bof3::Img(kPoolLimit);
 site	src/game/field/layering.cpp	1096	module_const	-	kPoolLimit	0x7f1bac	data	game	engine	base_helper	Gfx_PacketPools+0xffac	file	const std::uint32_t limit = (static_cast<std::uint32_t>(Gfx_BufferIndex) << 16) + ::bof3::Img(kPoolLimit);
-site	src/game/field/leader_panel.cpp	99	at_global	-	effect_1e::at::kPools	0x803580	data	game	engine	base_helper	-	-	const unsigned char* Pool(U cell) { return At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(cell))); }
-site	src/game/field/leader_panel.cpp	156	abs_call	via=SH_AT	at::kBoxPrims	0x469750	code	game	engine	call	Panel_DrawWindow	-	void BoxPrims(U y) { SH_AT(void (__cdecl*)(int, int, int, int, int), at::kBoxPrims.v)(0x14, static_cast<int>(y), 0x118, 0x13, 0); }
-site	src/game/field/leader_panel.cpp	163	abs_call	via=SH_AT	at::kEffect3Mode	0x52b2a0	code	game	engine	call	LeaderPanel_Effect3Mode	-	void Effect3Mode(unsigned mode) { SH_AT(void (__cdecl*)(unsigned), at::kEffect3Mode.v)(mode); }
-site	src/game/field/leader_panel.cpp	165	abs_call	via=SH_AT	at::kPoseSound	0x52b1b0	code	game	engine	call	LeaderPanel_PoseSound	-	void PoseSound() { SH_AT(void (__cdecl*)(), at::kPoseSound.v)(); }
-site	src/game/field/leader_panel.cpp	238	at_global	-	at::kRecord6	0x7e14e0	data	game	engine	base_helper	Effect_Objects+0x300	-	unsigned char& R6(unsigned offset) { return BEffect1f(::bof3::Img(at::kRecord6.v) + offset); }
-site	src/game/field/leader_panel.cpp	266	at_global	-	at::kAccessoryIds	0x9042d4	data	game	engine	base_helper	-	-	return BEffect1f(::bof3::Img(at::kAccessoryIds.v) + static_cast<U>(index));
-site	src/game/field/leader_panel.cpp	269	at_global	-	at::kAccessoryKind	0x658462	data	game	engine	base_helper	-	-	unsigned char KindOf(unsigned char id) { return BEffect1f(::bof3::Img(at::kAccessoryKind.v) + 24u * id); }
-site	src/game/field/leader_panel.cpp	286	abs_call	via=SH_AT	at::kDrawMode	0x52cf60	code	game	engine	call	UiSprite_SetMode	-	void DrawMode(unsigned index, unsigned slot) { SH_AT(void (__cdecl*)(unsigned, unsigned), at::kDrawMode.v)(index, slot); }
-site	src/game/field/leader_panel.cpp	289	abs_call	via=SH_AT	at::kDrawSprite	0x52cfe0	code	game	engine	call	UiSprite_Draw	-	return SH_AT(unsigned char* (__cdecl*)(unsigned, unsigned, int, int), at::kDrawSprite.v)(sprite, slot, x, y);
-site	src/game/field/leader_panel.cpp	292	abs_call	via=SH_AT	at::kKindPoints	0x52ce60	code	game	engine	call	FieldPanel_KindPoints	-	unsigned KindPoints(unsigned kind, unsigned count) { return SH_AT(unsigned (__cdecl*)(unsigned, unsigned), at::kKindPoints.v)(kind, count); }
-site	src/game/field/leader_panel.cpp	294	abs_call	via=SH_AT	at::kKindTotal	0x52ced0	code	game	engine	call	FieldPanel_KindTotal	-	unsigned KindTotal() { return SH_AT(unsigned (__cdecl*)(), at::kKindTotal.v)(); }
-site	src/game/field/leader_panel.cpp	297	abs_call	via=SH_AT	at::kDrawQuad	0x468950	code	game	engine	call	Panel_DrawEdgeQuad	-	SH_AT(void (__cdecl*)(int, int, unsigned, unsigned), at::kDrawQuad.v)(x, y, height, which);
-site	src/game/field/leader_panel.cpp	305	at_global	-	field_e1::at::kPools	0x803580	data	game	engine	base_helper	-	-	std::uint32_t PoolText(std::uint32_t offset_cell) { return ::bof3::Img(field_e1::at::kPools) + W(offset_cell); }
-site	src/game/field/leader_panel.cpp	355	const_def	literal	kEff0StepX	0x7e11ec	data	game	engine	module	Effect_Objects+0xc	-	constexpr ::bof3::image::Va kEff0StepX{0x7E11EC};
-site	src/game/field/leader_panel.cpp	357	const_def	literal	kEff0StepY	0x7e11f0	data	game	engine	module	Effect_Objects+0x10	-	constexpr ::bof3::image::Va kEff0StepY{0x7E11F0};
-site	src/game/field/leader_panel.cpp	365	const_def	literal	kEff5Frame	0x7e1470	data	game	engine	module	Effect_Objects+0x290	-	constexpr ::bof3::image::Va kEff5Frame{0x7E1470};
-site	src/game/field/leader_panel.cpp	367	const_def	literal	kEff5Level	0x7e1490	data	game	engine	module	Effect_Objects+0x2b0	-	constexpr ::bof3::image::Va kEff5Level{0x7E1490};
-site	src/game/field/leader_panel.cpp	382	const_def	literal	kItemA	0x904130	data	game	engine	module	-	-	constexpr ::bof3::image::Va kItemA{0x904130};
-site	src/game/field/leader_panel.cpp	387	const_def	literal	kComboStep	0x6bc70c	data	game	engine	module	-	-	constexpr ::bof3::image::Va kComboStep{0x6BC70C};
-site	src/game/field/leader_panel.cpp	389	const_def	literal	kComboTimer	0x6bc710	data	game	engine	module	-	-	constexpr ::bof3::image::Va kComboTimer{0x6BC710};
-site	src/game/field/leader_panel.cpp	396	const_def	literal	kPoolWordData	0x803642	data	game	engine	module	-	-	constexpr ::bof3::image::Va kPoolWordData{0x803642};
-site	src/game/field/leader_panel.cpp	398	const_def	literal	kPoolWordRule	0x803660	data	game	engine	module	-	-	constexpr ::bof3::image::Va kPoolWordRule{0x803660};
-site	src/game/field/leader_panel.cpp	400	const_def	literal	kPoolWordStage1	0x803600	data	game	engine	module	-	-	constexpr ::bof3::image::Va kPoolWordStage1{0x803600};
-site	src/game/field/leader_panel.cpp	402	const_def	literal	kPools	0x803580	data	game	engine	module	-	-	constexpr ::bof3::image::Va kPools{0x803580};
-site	src/game/field/leader_panel.cpp	405	const_def	literal	kDrawMode	0x93985c	data	game	engine	module	Effect1g_TradeState	-	constexpr ::bof3::image::Va kDrawMode{0x93985C};
-site	src/game/field/leader_panel.cpp	409	const_def	literal	kSpotCounts	0x66a9cc	data	game	engine	module	-	-	constexpr ::bof3::image::Va kSpotCounts{0x66A9CC};
-site	src/game/field/leader_panel.cpp	411	const_def	literal	kComboTable	0x66a4c8	data	game	engine	module	-	-	constexpr ::bof3::image::Va kComboTable{0x66A4C8};
-site	src/game/field/leader_panel.cpp	413	const_def	literal	kRecordsA	0x66a4e8	data	game	engine	module	-	-	constexpr ::bof3::image::Va kRecordsA{0x66A4E8};
-site	src/game/field/leader_panel.cpp	415	const_def	literal	kRecordsB	0x66a528	data	game	engine	module	-	-	constexpr ::bof3::image::Va kRecordsB{0x66A528};
-site	src/game/field/leader_panel.cpp	417	const_def	literal	kDirAnims	0x660340	data	game	engine	module	-	-	constexpr ::bof3::image::Va kDirAnims{0x660340};
-site	src/game/field/leader_panel.cpp	419	const_def	literal	kS6Frames	0x660364	data	game	engine	module	-	-	constexpr ::bof3::image::Va kS6Frames{0x660364};
-site	src/game/field/leader_panel.cpp	422	const_def	literal	kF9StepsEnd	0x669720	data	game	engine	module	-	-	constexpr U kF9StepsEnd = 0x669720;
-site	src/game/field/leader_panel.cpp	461	module_const	-	kDirAnims	0x660340	data	game	engine	base_helper	-	file	unsigned char DirAnim(unsigned d) { return At(::bof3::Img(kDirAnims.v) + 2 * d)[0]; }
-site	src/game/field/leader_panel.cpp	463	module_const	-	kDirAnims	0x660340	data	game	engine	base_helper	-	file	unsigned char DirByte(unsigned d) { return At(::bof3::Img(kDirAnims.v) + 2 * d + 1)[0]; }
-site	src/game/field/leader_panel.cpp	577	module_const	-	kItemA	0x904130	data	game	engine	base_helper	-	file	const unsigned mode = CharStats_ExtraItem != 0 && B(::bof3::Img(kItemA.v)) != 0 ? 0u : 6u;
-site	src/game/field/leader_panel.cpp	620	module_const	-	kItemA	0x904130	data	game	engine	base_helper	-	file	if (item == 0 || B(::bof3::Img(kItemA.v)) == 0) {
-site	src/game/field/leader_panel.cpp	683	module_const	-	kPoolWordStage1	0x803600	data	game	engine	base_helper	-	file	const U pool = static_cast<U>(LRest1g(::bof3::Img(kPoolWordStage1.v))) & 0xFFFF;
-site	src/game/field/leader_panel.cpp	684	module_const	-	kPools	0x803580	data	game	engine	base_helper	-	file	Text(0x1D, static_cast<int>(0x15u - (static_cast<U>(S()[9]) << 3)), At(::bof3::Img(kPools.v) + pool));
-site	src/game/field/leader_panel.cpp	719	at_global	-	at::kPoolWord00	0x803600	data	game	engine	base_helper	-	-	Text(0x1D, 0x15, Pool(::bof3::Img(at::kPoolWord00.v)));
-site	src/game/field/leader_panel.cpp	746	at_global	-	at::kPoolWord00	0x803600	data	game	engine	base_helper	-	-	Text(0x1D, static_cast<int>(0x15u - (static_cast<U>(S()[9]) << 3)), Pool(::bof3::Img(at::kPoolWord00.v)));
-site	src/game/field/leader_panel.cpp	816	code_literal	literal	0x410000	0x410000	code	game	engine	-	-	aligned_8000	rv::Current<records::PartyMember>()->z = 0x410000;
-site	src/game/field/leader_panel.cpp	854	at_global	-	at::kEff0StepY	0x7e11f0	data	game	engine	base_helper	Effect_Objects+0x10	-	const std::int32_t y = L(::bof3::Img(at::kEff0StepY.v));
-site	src/game/field/leader_panel.cpp	855	at_global	-	at::kEff0StepY	0x7e11f0	data	game	engine	base_helper	Effect_Objects+0x10	-	if (y > 0x110000) SetL(::bof3::Img(at::kEff0StepY.v), static_cast<U>(y) - 0x4000u);
-site	src/game/field/leader_panel.cpp	864	at_global	-	at::kEff0StepX	0x7e11ec	data	game	engine	base_helper	Effect_Objects+0xc	-	SetL(::bof3::Img(at::kEff0StepX.v), static_cast<U>(L(Key(t + 0xC))) != 0x8000u ? 0x800u : 0xFFFFF800u);
-site	src/game/field/leader_panel.cpp	868	at_global	-	at::kEff0X	0x7e1214	data	game	engine	base_helper	Effect_Objects+0x34	-	const std::int32_t x = L(::bof3::Img(at::kEff0X.v));
-site	src/game/field/leader_panel.cpp	870	at_global	-	at::kEff0StepX	0x7e11ec	data	game	engine	base_helper	Effect_Objects+0xc	-	SetL(::bof3::Img(at::kEff0StepX.v), 0);
-site	src/game/field/leader_panel.cpp	894	at_global	-	at::kCounter	-	ambiguous	game	engine	base_helper	-	ambiguous	SetL(::bof3::Img(at::kCounter.v), 0);
-site	src/game/field/leader_panel.cpp	943	at_global	-	at::kEff0StepX	0x7e11ec	data	game	engine	base_helper	Effect_Objects+0xc	-	SetL(::bof3::Img(at::kEff0StepX.v), 0);
-site	src/game/field/leader_panel.cpp	944	at_global	-	at::kEff0StepY	0x7e11f0	data	game	engine	base_helper	Effect_Objects+0x10	-	SetL(::bof3::Img(at::kEff0StepY.v), 0);
-site	src/game/field/leader_panel.cpp	956	abs_call	via=SH_AT	at::kHoldTest	0x52b2e0	code	game	engine	call	LeaderPanel_HoldTest	-	SH_AT(void (__cdecl*)(), at::kHoldTest.v)();
-site	src/game/field/leader_panel.cpp	957	abs_call	via=SH_AT	at::kEffectsStep	0x52b370	code	game	engine	call	LeaderPanel_EffectsStep	-	SH_AT(void (__cdecl*)(), at::kEffectsStep.v)();
-site	src/game/field/leader_panel.cpp	966	at_global	-	at::kEff0StepX	0x7e11ec	data	game	engine	base_helper	Effect_Objects+0xc	-	SetL(::bof3::Img(at::kEff0StepX.v), 0xFFFFF000u);
-site	src/game/field/leader_panel.cpp	967	at_global	-	at::kEff0StepY	0x7e11f0	data	game	engine	base_helper	Effect_Objects+0x10	-	SetL(::bof3::Img(at::kEff0StepY.v), 0x1000);
-site	src/game/field/leader_panel.cpp	972	at_global	-	at::kEff0StepX	0x7e11ec	data	game	engine	base_helper	Effect_Objects+0xc	-	SetL(::bof3::Img(at::kEff0StepX.v), 0x1000);
-site	src/game/field/leader_panel.cpp	973	at_global	-	at::kEff0StepY	0x7e11f0	data	game	engine	base_helper	Effect_Objects+0x10	-	SetL(::bof3::Img(at::kEff0StepY.v), 0x1000);
-site	src/game/field/leader_panel.cpp	977	base_offset	-	0x903850	0x903850	data	game	engine	base_helper	SharedScratch	-	const unsigned char sloped = B(::bof3::Img(0x903850));
-site	src/game/field/leader_panel.cpp	978	at_global	-	at::kEff0StepX	0x7e11ec	data	game	engine	base_helper	Effect_Objects+0xc	-	SetL(::bof3::Img(at::kEff0StepX.v), 0);
-site	src/game/field/leader_panel.cpp	982	at_global	-	at::kEff0StepY	0x7e11f0	data	game	engine	base_helper	Effect_Objects+0x10	-	SetL(::bof3::Img(at::kEff0StepY.v), 0x2000);
-site	src/game/field/leader_panel.cpp	988	at_global	-	at::kEff0StepY	0x7e11f0	data	game	engine	base_helper	Effect_Objects+0x10	-	SetL(::bof3::Img(at::kEff0StepY.v), 0x1000);
-site	src/game/field/leader_panel.cpp	992	base_offset	-	0x903850	0x903850	data	game	engine	base_helper	SharedScratch	-	} else if (B(::bof3::Img(0x903850)) != 0) {
-site	src/game/field/leader_panel.cpp	995	at_global	-	at::kEff0StepX	0x7e11ec	data	game	engine	base_helper	Effect_Objects+0xc	-	SetL(::bof3::Img(at::kEff0StepX.v), 0);
-site	src/game/field/leader_panel.cpp	996	at_global	-	at::kEff0StepY	0x7e11f0	data	game	engine	base_helper	Effect_Objects+0x10	-	SetL(::bof3::Img(at::kEff0StepY.v), 0x1000);
-site	src/game/field/leader_panel.cpp	1002	at_global	-	at::kEff0StepX	0x7e11ec	data	game	engine	base_helper	Effect_Objects+0xc	-	SetL(::bof3::Img(at::kEff0StepX.v), 0);
-site	src/game/field/leader_panel.cpp	1003	at_global	-	at::kEff0StepY	0x7e11f0	data	game	engine	base_helper	Effect_Objects+0x10	-	SetL(::bof3::Img(at::kEff0StepY.v), 0);
-site	src/game/field/leader_panel.cpp	1010	at_global	-	at::kEff0StepY	0x7e11f0	data	game	engine	base_helper	Effect_Objects+0x10	-	const std::int32_t step = L(::bof3::Img(at::kEff0StepY.v));
-site	src/game/field/leader_panel.cpp	1019	at_global	-	at::kEff0StepX	0x7e11ec	data	game	engine	base_helper	Effect_Objects+0xc	-	const std::int32_t dx = L(::bof3::Img(at::kEff0StepX.v));
-site	src/game/field/leader_panel.cpp	1020	at_global	-	at::kEff0StepX	0x7e11ec	data	game	engine	base_helper	Effect_Objects+0xc	-	if ((x <= 0x80000 && dx < 0) || (x >= 0x120000 && dx > 0)) SetL(::bof3::Img(at::kEff0StepX.v), 0);
-site	src/game/field/leader_panel.cpp	1111	at_global	-	at::kEff5Frame	0x7e1470	data	game	engine	base_helper	Effect_Objects+0x290	-	SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(RecordA()[5]))));
-site	src/game/field/leader_panel.cpp	1121	at_global	-	at::kEff5Frame	0x7e1470	data	game	engine	base_helper	Effect_Objects+0x290	-	SetL(::bof3::Img(at::kEff5Frame.v), 0);
-site	src/game/field/leader_panel.cpp	1146	at_global	-	at::kEff5Frame	0x7e1470	data	game	engine	base_helper	Effect_Objects+0x290	-	SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(a[6]))));
-site	src/game/field/leader_panel.cpp	1159	at_global	-	at::kEff5Frame	0x7e1470	data	game	engine	base_helper	Effect_Objects+0x290	-	SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(RecordA()[4]))));
-site	src/game/field/leader_panel.cpp	1168	at_global	-	at::kEff5Frame	0x7e1470	data	game	engine	base_helper	Effect_Objects+0x290	-	SetL(::bof3::Img(at::kEff5Frame.v), 0);
-site	src/game/field/leader_panel.cpp	1180	at_global	-	at::kEff5Frame	0x7e1470	data	game	engine	base_helper	Effect_Objects+0x290	-	SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(a[7]))));
-site	src/game/field/leader_panel.cpp	1184	at_global	-	at::kEff5Frame	0x7e1470	data	game	engine	base_helper	Effect_Objects+0x290	-	SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(a[4]))));
-site	src/game/field/leader_panel.cpp	1204	at_global	-	at::kBestCounts	0x9040ec	data	game	engine	base_helper	Fish_RecordSizes	-	unsigned char& best = B(::bof3::Img(at::kBestCounts.v) + p[6]);
-site	src/game/field/leader_panel.cpp	1228	at_global	-	at::kKindSounds	0x66a6ad	data	game	engine	base_helper	Fish_Kinds+0x1d	-	Sound(B(::bof3::Img(at::kKindSounds.v) + 36u * kind) >= 2 ? 0x20C : 0x20B);
-site	src/game/field/leader_panel.cpp	1444	at_global	-	effect_1e::at::kPools	0x803580	data	game	engine	base_helper	-	-	const U row = FirstAnswerRow(At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(::bof3::Img(effect_1e::at::kPools.v) + 0x44u * 2u))), 0x44);
-site	src/game/field/leader_panel.cpp	1444	at_global	-	effect_1e::at::kPools	0x803580	data	game	engine	base_helper	-	-	const U row = FirstAnswerRow(At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(::bof3::Img(effect_1e::at::kPools.v) + 0x44u * 2u))), 0x44);
-site	src/game/field/leader_panel.cpp	1507	abs_call	via=SH_AT	at::kUseItemEnd	0x52b200	code	game	engine	call	LeaderPanel_UseItemEnd	-	SH_AT(void (__cdecl*)(), at::kUseItemEnd.v)();
-site	src/game/field/leader_panel.cpp	1525	abs_call	via=SH_AT	at::kLeaveOnPress	0x52b330	code	game	engine	call	LeaderPanel_LeaveOnPress	-	SH_AT(unsigned char (__cdecl*)(unsigned), at::kLeaveOnPress.v)(Sigma(0x60));
-site	src/game/field/leader_panel.cpp	1563	abs_call	via=SH_AT	at::kClearEffects	0x52ce20	code	game	engine	call	Effect_ResetFirstSeven	-	SH_AT(void (__cdecl*)(), at::kClearEffects.v)();
-site	src/game/field/leader_panel.cpp	1679	at_global	-	at::kPoolWord20	0x803620	data	game	engine	base_helper	-	-	case 0: Text(0x1D, 0x14, At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(::bof3::Img(at::kPoolWord20.v))))); break;
-site	src/game/field/leader_panel.cpp	1679	at_global	-	effect_1e::at::kPools	0x803580	data	game	engine	base_helper	-	-	case 0: Text(0x1D, 0x14, At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(::bof3::Img(at::kPoolWord20.v))))); break;
-site	src/game/field/leader_panel.cpp	1680	at_global	-	at::kPoolWord40	0x803640	data	game	engine	base_helper	-	-	case 1: Text(0x1D, 0x14, At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(::bof3::Img(at::kPoolWord40.v))))); break;
-site	src/game/field/leader_panel.cpp	1680	at_global	-	effect_1e::at::kPools	0x803580	data	game	engine	base_helper	-	-	case 1: Text(0x1D, 0x14, At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(::bof3::Img(at::kPoolWord40.v))))); break;
-site	src/game/field/leader_panel.cpp	1681	at_global	-	at::kPoolWord5E	0x80365e	data	game	engine	base_helper	-	-	case 2: Text(0x1D, 0x14, At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(::bof3::Img(at::kPoolWord5E.v))))); break;
-site	src/game/field/leader_panel.cpp	1681	at_global	-	effect_1e::at::kPools	0x803580	data	game	engine	base_helper	-	-	case 2: Text(0x1D, 0x14, At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(::bof3::Img(at::kPoolWord5E.v))))); break;
-site	src/game/field/leader_panel.cpp	1712	at_global	-	at::kLabelA	0x803622	data	game	engine	base_helper	-	-	Label((R6(7) & 1) ? ::bof3::Img(at::kLabelB.v) : ::bof3::Img(at::kLabelA.v));
-site	src/game/field/leader_panel.cpp	1712	at_global	-	at::kLabelB	0x803624	data	game	engine	base_helper	-	-	Label((R6(7) & 1) ? ::bof3::Img(at::kLabelB.v) : ::bof3::Img(at::kLabelA.v));
-site	src/game/field/leader_panel.cpp	1752	at_global	-	at::kLabelA	0x803622	data	game	engine	base_helper	-	-	Label((R6(7) & 1) ? ::bof3::Img(at::kLabelB.v) : ::bof3::Img(at::kLabelA.v));
-site	src/game/field/leader_panel.cpp	1752	at_global	-	at::kLabelB	0x803624	data	game	engine	base_helper	-	-	Label((R6(7) & 1) ? ::bof3::Img(at::kLabelB.v) : ::bof3::Img(at::kLabelA.v));
-site	src/game/field/leader_panel.cpp	1755	at_global	-	at::kExtraAccessory	0x904130	data	game	engine	base_helper	-	-	const unsigned char held = (b & 1) ? CharStats_ExtraItem : BEffect1f(::bof3::Img(at::kExtraAccessory.v));
-site	src/game/field/leader_panel.cpp	1792	at_global	-	at::kListLabelA	0x803626	data	game	engine	base_helper	-	-	Label(::bof3::Img(at::kListLabelA.v));
-site	src/game/field/leader_panel.cpp	1797	at_global	-	at::kExtraAccessory	0x904130	data	game	engine	base_helper	-	-	const unsigned char old = BEffect1f(::bof3::Img(at::kExtraAccessory.v));
-site	src/game/field/leader_panel.cpp	1799	at_global	-	at::kExtraAccessory	0x904130	data	game	engine	base_helper	-	-	BEffect1f(::bof3::Img(at::kExtraAccessory.v)) = id;
-site	src/game/field/leader_panel.cpp	1822	at_global	-	at::kListLabelB	0x803628	data	game	engine	base_helper	-	-	Label(::bof3::Img(at::kListLabelB.v));
-site	src/game/field/leader_panel.cpp	1835	at_global	-	at::kAccessoryIds	0x9042d4	data	game	engine	base_helper	-	-	if (KindOf(BEffect1f(::bof3::Img(at::kAccessoryIds.v) + i)) == 0xA) ++count;
-site	src/game/field/leader_panel.cpp	1923	module_const	-	kPoolWordData	0x803642	data	game	engine	base_helper	-	file	Text(0x1D, 0x14, At(::bof3::Img(kPools.v) + WRest1g(::bof3::Img(kPoolWordData.v))));
-site	src/game/field/leader_panel.cpp	1923	module_const	-	kPools	0x803580	data	game	engine	base_helper	-	file	Text(0x1D, 0x14, At(::bof3::Img(kPools.v) + WRest1g(::bof3::Img(kPoolWordData.v))));
-site	src/game/field/leader_panel.cpp	1955	module_const	-	kPoolWordRule	0x803660	data	game	engine	base_helper	-	file	Text(0x1D, 0x14, At(::bof3::Img(kPools.v) + (static_cast<U>(LRest1g(::bof3::Img(kPoolWordRule.v))) & 0xFFFF)));
-site	src/game/field/leader_panel.cpp	1955	module_const	-	kPools	0x803580	data	game	engine	base_helper	-	file	Text(0x1D, 0x14, At(::bof3::Img(kPools.v) + (static_cast<U>(LRest1g(::bof3::Img(kPoolWordRule.v))) & 0xFFFF)));
-site	src/game/field/leader_panel.cpp	2068	module_const	-	kDrawMode	0x93985c	data	game	engine	base_helper	Effect1g_TradeState	file	B(::bof3::Img(kDrawMode.v) + 2) = 0;
-site	src/game/field/leader_panel.cpp	2069	module_const	-	kDrawMode	0x93985c	data	game	engine	base_helper	Effect1g_TradeState	file	B(::bof3::Img(kDrawMode.v) + 1) = 0;
-site	src/game/field/leader_panel.cpp	2070	module_const	-	kDrawMode	0x93985c	data	game	engine	base_helper	Effect1g_TradeState	file	B(::bof3::Img(kDrawMode.v) + 3) = 0;
-site	src/game/field/leader_panel.cpp	2130	module_const	-	kRecordsB	0x66a528	data	game	engine	base_helper	-	file	if (b != 0) Effect1a_PanelSet = ::bof3::Img(kRecordsB.v) + 20u * (b - 0x1Cu);
-site	src/game/field/leader_panel.cpp	2131	module_const	-	kItemA	0x904130	data	game	engine	base_helper	-	file	const unsigned a = B(::bof3::Img(kItemA.v));
-site	src/game/field/leader_panel.cpp	2132	module_const	-	kRecordsA	0x66a4e8	data	game	engine	base_helper	-	file	if (a != 0) Effect1a_PanelScript = ::bof3::Img(kRecordsA.v) + 10u * (a - 0x2Eu);
-site	src/game/field/leader_panel.cpp	2191	module_const	-	kComboTable	0x66a4c8	data	game	engine	base_helper	-	file	const U row = ::bof3::Img(kComboTable.v) + 8 * i;
-site	src/game/field/leader_panel.cpp	2192	module_const	-	kComboStep	0x6bc70c	data	game	engine	base_helper	-	file	const unsigned char step = B(::bof3::Img(kComboStep.v) + i);
-site	src/game/field/leader_panel.cpp	2195	module_const	-	kComboTimer	0x6bc710	data	game	engine	base_helper	-	file	if (step != 0) B(::bof3::Img(kComboTimer.v) + i) = static_cast<unsigned char>(B(::bof3::Img(kComboTimer.v) + i) - 1);
-site	src/game/field/leader_panel.cpp	2195	module_const	-	kComboTimer	0x6bc710	data	game	engine	base_helper	-	file	if (step != 0) B(::bof3::Img(kComboTimer.v) + i) = static_cast<unsigned char>(B(::bof3::Img(kComboTimer.v) + i) - 1);
-site	src/game/field/leader_panel.cpp	2199	module_const	-	kComboTimer	0x6bc710	data	game	engine	base_helper	-	file	else if (B(::bof3::Img(kComboTimer.v) + i) < 4 && want == now) advance = true;
-site	src/game/field/leader_panel.cpp	2201	module_const	-	kComboTimer	0x6bc710	data	game	engine	base_helper	-	file	B(::bof3::Img(kComboTimer.v) + i) = 0;
-site	src/game/field/leader_panel.cpp	2202	module_const	-	kComboStep	0x6bc70c	data	game	engine	base_helper	-	file	B(::bof3::Img(kComboStep.v) + i) = 0;
-site	src/game/field/leader_panel.cpp	2207	module_const	-	kComboTimer	0x6bc710	data	game	engine	base_helper	-	file	if (B(::bof3::Img(kComboTimer.v) + i) != now) continue;
-site	src/game/field/leader_panel.cpp	2209	module_const	-	kComboTimer	0x6bc710	data	game	engine	base_helper	-	file	B(::bof3::Img(kComboTimer.v) + i) = 0;
-site	src/game/field/leader_panel.cpp	2210	module_const	-	kComboStep	0x6bc70c	data	game	engine	base_helper	-	file	B(::bof3::Img(kComboStep.v) + i) = 0;
-site	src/game/field/leader_panel.cpp	2217	module_const	-	kComboTimer	0x6bc710	data	game	engine	base_helper	-	file	B(::bof3::Img(kComboTimer.v) + i) = 0xC;
-site	src/game/field/leader_panel.cpp	2218	module_const	-	kComboStep	0x6bc70c	data	game	engine	base_helper	-	file	B(::bof3::Img(kComboStep.v) + i) = static_cast<unsigned char>(step + 1);
-site	src/game/field/leader_panel.cpp	2230	module_const	-	kComboStep	0x6bc70c	data	game	engine	base_helper	-	file	B(::bof3::Img(kComboStep.v) + i) = 0;
-site	src/game/field/leader_panel.cpp	2231	module_const	-	kComboTimer	0x6bc710	data	game	engine	base_helper	-	file	B(::bof3::Img(kComboTimer.v) + i) = 0;
-site	src/game/field/leader_panel.cpp	2256	module_const	-	kSpotCounts	0x66a9cc	data	game	engine	base_helper	-	file	unsigned count = At(::bof3::Img(kSpotCounts.v) + 23 * spot + k)[0];
-site	src/game/field/leader_panel.cpp	2571	module_const	-	kEff0StepX	0x7e11ec	data	game	engine	base_helper	Effect_Objects+0xc	file	SetLRest1g(::bof3::Img(kEff0StepX.v), 0);
-site	src/game/field/leader_panel.cpp	2572	module_const	-	kEff0StepY	0x7e11f0	data	game	engine	base_helper	Effect_Objects+0x10	file	SetLRest1g(::bof3::Img(kEff0StepY.v), 0);
-site	src/game/field/leader_panel.cpp	2626	module_const	-	kEff5Frame	0x7e1470	data	game	engine	base_helper	Effect_Objects+0x290	file	SetLRest1g(::bof3::Img(kEff5Frame.v), 0xFFFFFFF9u);
-site	src/game/field/leader_panel.cpp	2663	module_const	-	kEff5Frame	0x7e1470	data	game	engine	base_helper	Effect_Objects+0x290	file	if (LRest1g(::bof3::Img(kEff5Frame.v)) < 0) {
-site	src/game/field/leader_panel.cpp	2669	module_const	-	kEff5Frame	0x7e1470	data	game	engine	base_helper	Effect_Objects+0x290	file	SetLRest1g(::bof3::Img(kEff5Frame.v), 0xFFFFFFF9u);
-site	src/game/field/leader_panel.cpp	2744	module_const	-	kEff5Frame	0x7e1470	data	game	engine	base_helper	Effect_Objects+0x290	file	if (LRest1g(::bof3::Img(kEff5Frame.v)) < 0) {
-site	src/game/field/leader_panel.cpp	2745	module_const	-	kEff5Level	0x7e1490	data	game	engine	base_helper	Effect_Objects+0x2b0	file	const std::int32_t gap = static_cast<signed char>(S()[0xA]) - static_cast<short>(WRest1g(::bof3::Img(kEff5Level.v)));
-site	src/game/field/leader_panel.cpp	2798	module_const	-	kEff5Level	0x7e1490	data	game	engine	base_helper	Effect_Objects+0x2b0	file	const short limit = static_cast<short>(WRest1g(::bof3::Img(kEff5Level.v)));
-site	src/game/field/leader_panel.cpp	2830	module_const	-	kEff5Frame	0x7e1470	data	game	engine	base_helper	Effect_Objects+0x290	file	} else if (tension < limit && LRest1g(::bof3::Img(kEff5Frame.v)) < 0) {
-site	src/game/field/leader_panel.cpp	2932	module_const	-	kS6Frames	0x660364	data	game	engine	base_helper	-	file	if (rv::As<records::SpriteObject>(s)->script_pos == Word(At(::bof3::Img(kS6Frames.v) + 2 * s[6]))) {
-site	src/game/field/leader_panel.cpp	3039	module_const	-	kF9StepsEnd	0x669720	data	game	engine	base_helper	-	file	for (U at = ::bof3::Img(MoveCmd_F9Steps_addr) + 4; at < ::bof3::Img(kF9StepsEnd); at += 8, ++row) {
-site	src/game/field/leader_panel.cpp	3171	at_global	-	effect_1f::at::kKindCounts	0x9040ec	data	game	engine	base_helper	Fish_RecordSizes	-	const unsigned char count = BEffect1f(::bof3::Img(effect_1f::at::kKindCounts.v) + i);
-site	src/game/field/leader_panel.cpp	3180	abs_call	via=SH_AT	at::kMode8Panel	0x52b6c0	code	game	engine	call	Fish_RunAll	-	SH_AT(void (__cdecl*)(), at::kMode8Panel.v)();
-site	src/game/field/leader_panel.cpp	3190	abs_call	via=SH_AT	at::kTradeDispatch	0x593950	code	game	engine	call	ItemTrade_Dispatch	-	extern " " void __cdecl GameMode8_TradeStep(void) { SH_AT(void (__cdecl*)(), at::kTradeDispatch.v)(); }
-site	src/game/field/leader_panel.cpp	3281	at_global	-	scenario_harness::at::kTextBuffer	0x904ba0	data	game	engine	base_helper	-	-	unsigned char* const name = move_script::At(::bof3::Img(scenario_harness::at::kTextBuffer));
-site	src/game/field/leader_panel.cpp	3288	at_global	-	at::kKindNames	0x656ff8	data	game	engine	base_helper	-	-	std::memcpy(name, move_script::At(::bof3::Img(at::kKindNames) + k * 22u), 16);
-site	src/game/field/leader_panel.cpp	3293	at_global	-	at::kCountFormat	0x64e324	data	game	engine	base_helper	-	-	SH_CALL(Crt_sprintf)(reinterpret_cast<char*>(name), reinterpret_cast<const char*>(move_script::At(::bof3::Img(at::kCountFormat))),
-site	src/game/field/leader_panel.cpp	3298	at_global	-	at::kCountFormat	0x64e324	data	game	engine	base_helper	-	-	SH_CALL(Crt_sprintf)(reinterpret_cast<char*>(name), reinterpret_cast<const char*>(move_script::At(::bof3::Img(at::kCountFormat))), points);
-site	src/game/field/leader_panel.cpp	3337	at_global	-	scenario_harness::at::kTextBuffer	0x904ba0	data	game	engine	base_helper	-	-	unsigned char* const text = move_script::At(::bof3::Img(scenario_harness::at::kTextBuffer));
-site	src/game/field/leader_panel.cpp	3338	at_global	-	at::kTotalFormat	0x64add8	data	game	engine	base_helper	-	-	SH_CALL(Crt_sprintf)(reinterpret_cast<char*>(text), reinterpret_cast<const char*>(move_script::At(::bof3::Img(at::kTotalFormat))),
-site	src/game/field/leader_panel.cpp	3350	at_global	-	field_e1::at::kPools	0x803580	data	game	engine	base_helper	-	-	TextFieldE1(x + 0xA, y + 8, 0, 0xFF, PoolText(::bof3::Img(field_e1::at::kPools) + message * 2u));
-site	src/game/field/leader_panel.cpp	3378	at_global	-	field_e1::at::kPools	0x803580	data	game	engine	base_helper	-	-	TextFieldE1(x + 0x28, y + 6, 0, 0xFF, PoolText(::bof3::Img(field_e1::at::kPools) + 0x7A));
-site	src/game/field/leader_panel.cpp	3379	at_global	-	field_e1::at::kPools	0x803580	data	game	engine	base_helper	-	-	TextFieldE1(x + 6, y + 0x19, 0, 0xFF, PoolText(::bof3::Img(field_e1::at::kPools) + 0x7C));
-site	src/game/field/leader_panel.cpp	3380	at_global	-	field_e1::at::kPools	0x803580	data	game	engine	base_helper	-	-	TextFieldE1(x + 6, y + 0x29, 0, 0xFF, PoolText(::bof3::Img(field_e1::at::kPools) + 0x7E));
-site	src/game/field/leader_panel.cpp	3389	at_global	-	field_e1::at::kPools	0x803580	data	game	engine	base_helper	-	-	TextFieldE1(x + 0x32, y + 6, 0, 0xFF, PoolText(::bof3::Img(field_e1::at::kPools) + 0x78));
-site	src/game/field/leader_panel.cpp	3390	at_global	-	field_e1::at::kPools	0x803580	data	game	engine	base_helper	-	-	TextFieldE1(x + 6, y + 0x19, 0, 0xFF, PoolText(::bof3::Img(field_e1::at::kPools) + 0x82));
-site	src/game/field/leader_panel.cpp	3400	at_global	-	at::kItemCounts	0x904354	data	game	engine	base_helper	-	-	if (BFieldE1(::bof3::Img(at::kItemIds) + i) == id && BFieldE1(::bof3::Img(at::kItemCounts) + i) == 0x63) ++n;
-site	src/game/field/leader_panel.cpp	3400	at_global	-	at::kItemIds	0x904154	data	game	engine	base_helper	-	-	if (BFieldE1(::bof3::Img(at::kItemIds) + i) == id && BFieldE1(::bof3::Img(at::kItemCounts) + i) == 0x63) ++n;
 site	src/game/field/map_cells.cpp	460	code_const	gen_func	bof3::addr::Area_TestCondition	0x56ff00	code	hosted	field	call	Area_TestCondition	-	bof3::CloneOriginal(" ", bof3::addr::Area_TestCondition, 0x118, kTestCalls, 2);
 site	src/game/field/map_cells.cpp	461	code_const	gen_func	bof3::addr::AreaMap_Elevation	0x5720c0	code	hosted	field	call	AreaMap_Elevation	-	const void* elevation = bof3::CloneOriginal(" ", bof3::addr::AreaMap_Elevation, 0x20B);
 site	src/game/field/map_cells.cpp	471	code_const	gen_func	bof3::addr::MapCell_DrawQuads	0x570020	code	hosted	field	call	MapCell_DrawQuads	-	const void* quads = bof3::CloneOriginal(" ", bof3::addr::MapCell_DrawQuads, 0x1EF, quad_calls,
@@ -19557,25 +19557,25 @@ site	src/hook/window_layout.h	44	module_const	-	exe_layout::kGameVa	0x5c4000	dat
 site	src/hook/window_layout.h	44	module_const	-	exe_layout::kPoolVa	0x93f000	end	platform	hook	init	-	include	inline constexpr Range kGame{exe_layout::kGameVa, exe_layout::kPoolVa};
 site	src/hook/window_layout.h	45	module_const	-	exe_layout::kPoolVa	0x93f000	end	platform	hook	init	-	include	inline constexpr Range kPool{exe_layout::kPoolVa, exe_layout::kOwnVa};
 site	src/hook/write_watch.cpp	88	image_meta	-	bof3::image::kBase	0x400000	base	platform	hook	cast	-	-	std::snprintf(out, size, " ", static_cast<unsigned>(ip - bof3::ImageBase() + bof3::image::kBase));
-site	src/input/button_tests.cpp	33	code_literal	literal	0x528A90	0x528a90	code	platform	input	init	LeaderPanel_S1Buttons	symbol	{" ", 0x528A90, 0x0074},
-site	src/input/button_tests.cpp	34	code_literal	literal	0x528A90	0x528a90	code	platform	input	init	LeaderPanel_S1Buttons	symbol	{" ", 0x528A90, 0x0004},
-site	src/input/button_tests.cpp	35	code_literal	literal	0x528A90	0x528a90	code	platform	input	init	LeaderPanel_S1Buttons	symbol	{" ", 0x528A90, 0x0010},
-site	src/input/button_tests.cpp	36	code_literal	literal	0x528A90	0x528a90	code	platform	input	init	LeaderPanel_S1Buttons	symbol	{" ", 0x528A90, 0x0020},
-site	src/input/button_tests.cpp	37	code_literal	literal	0x528A90	0x528a90	code	platform	input	init	LeaderPanel_S1Buttons	symbol	{" ", 0x528A90, 0x0040},
-site	src/input/button_tests.cpp	38	code_literal	literal	0x528CD0	0x528cd0	code	platform	input	init	LeaderPanel_S1Choose	symbol	{" ", 0x528CD0, 0x0060},
-site	src/input/button_tests.cpp	39	code_literal	literal	0x528CD0	0x528cd0	code	platform	input	init	LeaderPanel_S1Choose	symbol	{" ", 0x528CD0, 0x0040},
-site	src/input/button_tests.cpp	40	code_literal	literal	0x529070	0x529070	code	platform	input	init	LeaderPanel_S2Steer	symbol	{" ", 0x529070, 0x0020},
-site	src/input/button_tests.cpp	41	code_literal	literal	0x5291D0	0x5291d0	code	platform	input	init	LeaderPanel_S3Run	symbol	{" ", 0x5291D0, 0x0040},
-site	src/input/button_tests.cpp	42	code_literal	literal	0x5291D0	0x5291d0	code	platform	input	init	LeaderPanel_S3Run	symbol	{" ", 0x5291D0, 0x0020},
-site	src/input/button_tests.cpp	43	code_literal	literal	0x5295F0	0x5295f0	code	platform	input	init	LeaderPanel_S4Run	symbol	{" ", 0x5295F0, 0x0020},
-site	src/input/button_tests.cpp	44	code_literal	literal	0x529AE0	0x529ae0	code	platform	input	init	LeaderPanel_S4Count	symbol	{" ", 0x529AE0, 0x0020},
-site	src/input/button_tests.cpp	45	code_literal	literal	0x529C70	0x529c70	code	platform	input	init	LeaderPanel_S4Take	symbol	{" ", 0x529C70, 0x0060},
-site	src/input/button_tests.cpp	46	code_literal	literal	0x529E70	0x529e70	code	platform	input	init	LeaderPanel_S4ResultWait	symbol	{" ", 0x529E70, 0x0060},
-site	src/input/button_tests.cpp	47	code_literal	literal	0x529FA0	0x529fa0	code	platform	input	init	LeaderPanel_S4Again	symbol	{" ", 0x529FA0, 0x0060},
-site	src/input/button_tests.cpp	48	code_literal	literal	0x529FA0	0x529fa0	code	platform	input	init	LeaderPanel_S4Again	symbol	{" ", 0x529FA0, 0x0020},
-site	src/input/button_tests.cpp	49	code_literal	literal	0x52A280	0x52a280	code	platform	input	init	LeaderPanel_Leave	symbol	{" ", 0x52A280, 0x0060},
-site	src/input/button_tests.cpp	50	code_literal	literal	0x52AF80	0x52af80	code	platform	input	init	LeaderPanel_S10Look	symbol	{" ", 0x52AF80, 0x0040},
-site	src/input/button_tests.cpp	51	code_literal	literal	0x52B460	0x52b460	code	platform	input	init	LeaderPanel_PressLatch	symbol	{" ", 0x52B460, 0xE020},
+site	src/input/button_tests.cpp	33	code_literal	literal	0x528A90	0x528a90	code	platform	input	init	FishingPanel_S1Buttons	symbol	{" ", 0x528A90, 0x0074},
+site	src/input/button_tests.cpp	34	code_literal	literal	0x528A90	0x528a90	code	platform	input	init	FishingPanel_S1Buttons	symbol	{" ", 0x528A90, 0x0004},
+site	src/input/button_tests.cpp	35	code_literal	literal	0x528A90	0x528a90	code	platform	input	init	FishingPanel_S1Buttons	symbol	{" ", 0x528A90, 0x0010},
+site	src/input/button_tests.cpp	36	code_literal	literal	0x528A90	0x528a90	code	platform	input	init	FishingPanel_S1Buttons	symbol	{" ", 0x528A90, 0x0020},
+site	src/input/button_tests.cpp	37	code_literal	literal	0x528A90	0x528a90	code	platform	input	init	FishingPanel_S1Buttons	symbol	{" ", 0x528A90, 0x0040},
+site	src/input/button_tests.cpp	38	code_literal	literal	0x528CD0	0x528cd0	code	platform	input	init	FishingPanel_S1Choose	symbol	{" ", 0x528CD0, 0x0060},
+site	src/input/button_tests.cpp	39	code_literal	literal	0x528CD0	0x528cd0	code	platform	input	init	FishingPanel_S1Choose	symbol	{" ", 0x528CD0, 0x0040},
+site	src/input/button_tests.cpp	40	code_literal	literal	0x529070	0x529070	code	platform	input	init	FishingPanel_S2Steer	symbol	{" ", 0x529070, 0x0020},
+site	src/input/button_tests.cpp	41	code_literal	literal	0x5291D0	0x5291d0	code	platform	input	init	FishingPanel_S3Run	symbol	{" ", 0x5291D0, 0x0040},
+site	src/input/button_tests.cpp	42	code_literal	literal	0x5291D0	0x5291d0	code	platform	input	init	FishingPanel_S3Run	symbol	{" ", 0x5291D0, 0x0020},
+site	src/input/button_tests.cpp	43	code_literal	literal	0x5295F0	0x5295f0	code	platform	input	init	FishingPanel_S4Run	symbol	{" ", 0x5295F0, 0x0020},
+site	src/input/button_tests.cpp	44	code_literal	literal	0x529AE0	0x529ae0	code	platform	input	init	FishingPanel_S4Count	symbol	{" ", 0x529AE0, 0x0020},
+site	src/input/button_tests.cpp	45	code_literal	literal	0x529C70	0x529c70	code	platform	input	init	FishingPanel_S4Take	symbol	{" ", 0x529C70, 0x0060},
+site	src/input/button_tests.cpp	46	code_literal	literal	0x529E70	0x529e70	code	platform	input	init	FishingPanel_S4ResultWait	symbol	{" ", 0x529E70, 0x0060},
+site	src/input/button_tests.cpp	47	code_literal	literal	0x529FA0	0x529fa0	code	platform	input	init	FishingPanel_S4Again	symbol	{" ", 0x529FA0, 0x0060},
+site	src/input/button_tests.cpp	48	code_literal	literal	0x529FA0	0x529fa0	code	platform	input	init	FishingPanel_S4Again	symbol	{" ", 0x529FA0, 0x0020},
+site	src/input/button_tests.cpp	49	code_literal	literal	0x52A280	0x52a280	code	platform	input	init	FishingPanel_Leave	symbol	{" ", 0x52A280, 0x0060},
+site	src/input/button_tests.cpp	50	code_literal	literal	0x52AF80	0x52af80	code	platform	input	init	FishingPanel_S10Look	symbol	{" ", 0x52AF80, 0x0040},
+site	src/input/button_tests.cpp	51	code_literal	literal	0x52B460	0x52b460	code	platform	input	init	FishingPanel_PressLatch	symbol	{" ", 0x52B460, 0xE020},
 site	src/input/button_tests.cpp	53	code_literal	literal	0x40E520	0x40e520	code	platform	input	init	Area75_PlayerPress	symbol	{" ", 0x40E520, 0x0020},
 site	src/input/button_tests.cpp	54	code_literal	literal	0x40E5A0	0x40e5a0	code	platform	input	init	Area75_EarlyPress	symbol	{" ", 0x40E5A0, 0x0020},
 site	src/input/button_tests.cpp	55	code_literal	literal	0x41DEA0	0x41dea0	code	platform	input	init	Area135_HeldMove1	symbol	{" ", 0x41DEA0, 0x0020},
@@ -25167,6 +25167,15 @@ file	src/game/field/field_trigger_01.cpp	game	field	accessor	13
 file	src/game/field/field_trigger_01.cpp	game	field	accessor_addr	1
 file	src/game/field/field_trigger_01.cpp	game	field	at_global	11
 file	src/game/field/field_trigger_01.cpp	game	field	inject	12
+file	src/game/field/fishing_panel.cpp	game	ui	abs_call	15
+file	src/game/field/fishing_panel.cpp	game	ui	accessor	400
+file	src/game/field/fishing_panel.cpp	game	ui	accessor_addr	12
+file	src/game/field/fishing_panel.cpp	game	ui	at_global	71
+file	src/game/field/fishing_panel.cpp	game	ui	base_offset	2
+file	src/game/field/fishing_panel.cpp	game	ui	code_literal	1
+file	src/game/field/fishing_panel.cpp	game	ui	const_def_literal	19
+file	src/game/field/fishing_panel.cpp	game	ui	inject	123
+file	src/game/field/fishing_panel.cpp	game	ui	module_const	42
 file	src/game/field/gfx_flush.cpp	game	engine	accessor	38
 file	src/game/field/gfx_flush.cpp	hosted	engine	code_const	2
 file	src/game/field/inventory_ops_fuzz.cpp	fuzz	ui	accessor	19
@@ -25192,15 +25201,6 @@ file	src/game/field/layering.cpp	game	engine	accessor	86
 file	src/game/field/layering.cpp	game	engine	accessor_addr	4
 file	src/game/field/layering.cpp	game	engine	const_def_literal	1
 file	src/game/field/layering.cpp	game	engine	module_const	2
-file	src/game/field/leader_panel.cpp	game	engine	abs_call	15
-file	src/game/field/leader_panel.cpp	game	engine	accessor	400
-file	src/game/field/leader_panel.cpp	game	engine	accessor_addr	12
-file	src/game/field/leader_panel.cpp	game	engine	at_global	71
-file	src/game/field/leader_panel.cpp	game	engine	base_offset	2
-file	src/game/field/leader_panel.cpp	game	engine	code_literal	1
-file	src/game/field/leader_panel.cpp	game	engine	const_def_literal	19
-file	src/game/field/leader_panel.cpp	game	engine	inject	123
-file	src/game/field/leader_panel.cpp	game	engine	module_const	42
 file	src/game/field/map_cells.cpp	game	field	accessor	83
 file	src/game/field/map_cells.cpp	hosted	field	abs_call	2
 file	src/game/field/map_cells.cpp	hosted	field	code_const	4
@@ -28213,7 +28213,7 @@ file	src/render/render_shim.cpp	platform	render	accessor	8
 #count const_def_derived	1107
 #count value_literal	28
 #count base_offset	1320
-#count module_srcwide_not_counted	1368
+#count module_srcwide_not_counted	1366
 #count asm_operands_all	575
 #count at_ambiguous	16
 #count raw_literal_ctx_accessor	10

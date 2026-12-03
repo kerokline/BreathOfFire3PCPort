@@ -14,7 +14,7 @@ short design note first".
 ## 0. The answer
 
 **Y2 uses a record per frame for its eight nested statements, and two plain
-sites for its two loops.** `LeaderPanel_S8Leave`, `Scena03_GiveFlier` and the
+sites for its two loops.** `FishingPanel_S8Leave`, `Scena03_GiveFlier` and the
 six scene steps sleep three to eight calls below the task body, under
 callers that branch at every level. Counted as B2 and Y1 counted (one site
 per statement and chain), they are 62 places by the audit and 79 by a
@@ -39,16 +39,16 @@ The Y2 rows of `analysis/yield_audit.tsv` (wide-image branch `fd4dd77d`)
 sum to 10 statements, **10 to 62 places**:
 
 ```
-awk -F'\t' '$2 ~ /LeaderPanel_S8Leave|PartySet_ErrorLoop|Scena03_GiveFlier|Scena1[0-7]_(Run|Outro|End)/ \
+awk -F'\t' '$2 ~ /FishingPanel_S8Leave|PartySet_ErrorLoop|Scena03_GiveFlier|Scena1[0-7]_(Run|Outro|End)/ \
   && $7=="live" {mn+=$10; mx+=$11; n++} END {print n, mn, mx}' analysis/yield_audit.tsv
 10 10 62
 ```
 
-Per statement: `LeaderPanel_S8Leave` 1..11, `PartySet_ErrorLoop` 1,
+Per statement: `FishingPanel_S8Leave` 1..11, `PartySet_ErrorLoop` 1,
 `Scena03_GiveFlier` 1..19, each scene step 1..5, `Scena17_EndTask` 1. All 16
 unnamed live rows sum to 21..73, the audit's "up to 73". The statements are
 at the lines the TSV gives on this branch too (`grep -n Task_Sleep` over the
-eight files: `leader_panel.cpp:1559`, `mode_11.cpp:382`, `scena_03.cpp:1369`,
+eight files: `fishing_panel.cpp:1559`, `mode_11.cpp:382`, `scena_03.cpp:1369`,
 `scena_10_3.cpp:1405`, `scena_13_2.cpp:406, 740`, `scena_14_2.cpp:889, 1506`,
 `scena_17.cpp:563, 1062`).
 
@@ -57,7 +57,7 @@ eight files: `leader_panel.cpp:1559`, `mode_11.cpp:382`, `scena_03.cpp:1369`,
 The frames from each statement up to the task body, and what each leaves
 after its call:
 
-- **Tail dispatches leave nothing.** `LeaderPanel_S8` (`leader_panel.cpp:1550`,
+- **Tail dispatches leave nothing.** `FishingPanel_S8` (`fishing_panel.cpp:1550`,
   `Run` at `:70-77`), `Field_LeaderFrame` (`field_4.cpp:388-393`),
   `Scena03_ObjectHook` (`scena_03.cpp:1311-1315`), each chapter's `_Frame`
   and `_Run` (`scena_13_2.cpp:358-361, 383-386`; `scena_10_3.cpp:868-871,
@@ -87,7 +87,7 @@ to 12 (`FieldWaitPass`, `:1622-1629`). So:
 
 | Statement | Audit (TSV) | Re-read, same graph, Y1's merge | How |
 |---|--:|--:|---|
-| `LeaderPanel_S8Leave` | 11 | 9 | `Field_MembersFrame` under `Field_Frame`'s 7 rests and `Field_FrameScripted`; `Field_PartyFirstFrame` 1 |
+| `FishingPanel_S8Leave` | 11 | 9 | `Field_MembersFrame` under `Field_Frame`'s 7 rests and `Field_FrameScripted`; `Field_PartyFirstFrame` 1 |
 | `Scena03_GiveFlier` | 19 | 32 | `Field_ObjectsFrame` under 7 + 1 + the seven mode-5 steps (`BattleFrames`, `transition.cpp:245-248`; callers `:1115..1346`) = 15; `Party_ExtraFrame` under 7 + 1 = 8; `Field_PassageTrigger` under the leader's 9 |
 | six scene steps | 5 each, 30 | 6 each, 36 | `Field_ModeDispatch` under `GameMode_Field` (`:867`), `Field_FrameScripted` (`field_3.cpp:499`), `Menu_Frame` (`:549`) under step 1, `GameMode3_Leave` (`transition.cpp:1084`) and the waits at sites 13 and 14 (`:1658`) |
 | `PartySet_ErrorLoop` | 1 | 1 | never returns (`mode_11.cpp:375-384`) |
@@ -107,7 +107,7 @@ fuzz files left out) finds more callers on the leader's chain:
 
 - `Field_MembersFrame` from `Mode11_FieldFrame` (`field_3.cpp:533`; called by
   `GameMode11_Frame`, `_Look`, `_LookEnd`, `transition.cpp:1579, 1587,
-  1594`), `GameMode8_Frame` (`leader_panel.cpp:3179`; called by
+  1594`), `GameMode8_Frame` (`fishing_panel.cpp:3179`; called by
   `GameMode8_Enter`, `transition.cpp:1468`, and mode 8's step 1 by its
   comment), `Party_PlacesByList` (`field_6.cpp:1536`; called by
   `GameMode5_Leave`, `transition.cpp:1298`), and `Area_Enter`
@@ -120,7 +120,7 @@ fuzz files left out) finds more callers on the leader's chain:
   followed. If a member's states reach `Field_PassageTrigger`, `Object5` gains
   chains again.
 
-Each adds about one chain to `LeaderPanel_S8Leave` and one to each of
+Each adds about one chain to `FishingPanel_S8Leave` and one to each of
 `Object5`'s passage chains: **about 95 per chain, and still not a closure.**
 Under the frame record each adds one or two frame rows.
 
@@ -132,7 +132,7 @@ the span or a constant.
 
 | # | Frame (the rest after the call) | Locals | Source |
 |--:|---|---|---|
-| L1 | `LeaderPanel_S8Leave` after its sleep: the camera, `Transition_Start(3)`, the animation, `+3 = 1` | none | `leader_panel.cpp:1558-1570` |
+| L1 | `FishingPanel_S8Leave` after its sleep: the camera, `Transition_Start(3)`, the animation, `+3 = 1` | none | `fishing_panel.cpp:1558-1570` |
 | L2 | `Scena03_GiveFlier` after its sleep: the loop's test, `Sound_ResumeAll` | none (the two arguments are not read after) | `scena_03.cpp:1361-1372` |
 | L3-L8 | each scene step after its sleep: `SetRequest(6)`, the next step (`Scena10_Run4` also `CallA(0)`) | none | 1.1's lines |
 | 1 | `Field_MembersFrame` after `leader()`: members 2 and 3 | none (flags and count read again) | `field_3.cpp:587-608` |
@@ -193,7 +193,7 @@ table from the marks to the site id. Those marks are a frame stack.
 
 **A resume must put the outer marks back.** A resume runs the rests in
 sequence, not nested. If an inner rest reaches another Y2 leaf (the resume
-of `LeaderPanel_S8Leave` under `Field_Frame` runs `objects()`, which may
+of `FishingPanel_S8Leave` under `Field_Frame` runs `objects()`, which may
 reach `Object5`), the marks for the frames still pending must be set, or the
 second yield names the wrong chain or none. Each of 79 resume entries must
 push them by hand.
@@ -307,14 +307,14 @@ every later object handler's yield. What exists to reach the leaves:
   part 3.
 - **`Scena03_GiveFlier`:** chapter 3's key item and stream. No recipe; a
   chapter-jump save beside the object and a new recorded touch would.
-- **`LeaderPanel_S8Leave`:** leader state 9, stage 8. `caughFish` was in the
+- **`FishingPanel_S8Leave`:** leader state 9, stage 8. `caughFish` was in the
   staging census (`state-by-name-round.md` 2.1) and did not reach it.
   **`tools/recipes/fishFails.txt` does** (the owner's recording, 2026-12-03,
   from `masterAndManillo`: three failed casts, each confirmed out through
   stage 8). Census, two runs on the Linux x86-64 build of stage B's tip
   (`~/bof3x-runs/y2d` in the desktop's WSL, the US disc-only home, en-US),
   `BOF3X_TASKCENSUS` read by `tools/task_census.py`: task 0 stands in
-  `LeaderPanel_S8Leave+0x95` (its `Task_Sleep(1)`) for 3 frames, one per
+  `FishingPanel_S8Leave+0x95` (its `Task_Sleep(1)`) for 3 frames, one per
   failure, under `Field_MembersFrame+0xa8` < `GameMode8_Frame+0x73`, depth
   `0x4c8`, mode 8, carrying site 7 and nested by its chain. The two census
   files are byte-identical. By the owner's play and the lure each used up or
@@ -322,7 +322,7 @@ every later object handler's yield. What exists to reach the leaves:
   use up a lure, 7 does not). **`tools/recipes/fishFails2.txt`** (the same
   save, 2026-12-03) is the third way out: a Sinker left on the bottom until
   the line catches on the rocks, stage 5. Its census, two runs the same way:
-  `LeaderPanel_S8Leave+0x95` for 1 frame, the same chain and depth, the two
+  `FishingPanel_S8Leave+0x95` for 1 frame, the same chain and depth, the two
   files byte-identical. Stage 3 checks the snag every 16th frame against the
   lure record's `+0x11`, so a lure whose byte is 0 (the Worm and the Coin
   among them) never snags.
@@ -337,7 +337,7 @@ A row no take reaches is listed "built, never taken", as Y1 did.
 
 | Statements | Shape | Ids | Why |
 |---|---|---|---|
-| `LeaderPanel_S8Leave`, `Scena03_GiveFlier`, the six scene steps | the frame record | site 27 (`kSiteFrames`), frames from 1 | 38 rows against 79 chains; no hand-pushed marks on resume; a frame proven once serves every chain through it |
+| `FishingPanel_S8Leave`, `Scena03_GiveFlier`, the six scene steps | the frame record | site 27 (`kSiteFrames`), frames from 1 | 38 rows against 79 chains; no hand-pushed marks on resume; a frame proven once serves every chain through it |
 | `Scena17_EndTask` | a plain site, A2's | 28 | one chain; the loop at its end, as site 1 (`Field_Task`) |
 | `PartySet_ErrorLoop` | a plain site, A2's | 29 | one chain; never returns |
 | B2's and Y1's 26 sites | unchanged | 1..26 | B2's six wait sites gain a rest-after-the-wait function each, for frames 28, 29 |
@@ -352,7 +352,7 @@ chains are one or two frames deep and already proven.
 | **Y2a** the record | the frame stack, `FrameAt`, `kFrames`, `Task_YieldFrames`, `ResumeFrames`; `Parse`'s check and its self-test cases; the census's frame check; sites 28 and 29 | `task_yield.h`, `task.cpp`, `snapshot.cpp`, `tools/task_census.py`, `scena_17.cpp`, `mode_11.cpp` | self-test; state hash identical (no frame in use yet); `myriaFightAndEnding` census and a take at site 28 if it reaches the end |
 | **Y2b** the scenes | leaves L3-L8; frames 9, 23, 24; 26-28 only if a run under the menu is found; B2's rests after the menu waits | the four scenario files, `field_7.cpp`, `field_3.cpp`, `transition.cpp` | chapter-jump saves at each step's sleep; `Scena17_Outro00` on `myriaFightAndEnding` |
 | **Y2c** the objects | leaf L2; frames 3-8 (the objects' and extra frames' edges), 10-13, 15-22, 25, 29, 30; B2's rests after the field waits | `scena_03.cpp`, `field_3.cpp`, `field_7.cpp`, `event_cond.cpp`, `transition.cpp` | a chapter-3 save and a new recipe, or "built, never taken" |
-| **Y2d** the leader | leaf L1; frames 1, 2, 14, and the members' callers of 1.3 whose locals fit | `leader_panel.cpp`, `field_3.cpp`, `field_4.cpp`, `field_6.cpp`, `transition.cpp` | a play that reaches stage 8, or "built, never taken" |
+| **Y2d** the leader | leaf L1; frames 1, 2, 14, and the members' callers of 1.3 whose locals fit | `fishing_panel.cpp`, `field_3.cpp`, `field_4.cpp`, `field_6.cpp`, `transition.cpp` | a play that reaches stage 8, or "built, never taken" |
 
 Each unit's gate is 3d's; each updates `yield_audit.py`'s `site` column for
 its rows when the two branches meet (`state-by-name-sites.md` 17).

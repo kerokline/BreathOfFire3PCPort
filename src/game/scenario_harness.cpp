@@ -1113,8 +1113,8 @@ const Callee kEffectStd[] = {
     {FX_OURS(MapView_ItemHalfAt), 2, {kAll, kAll}, Answer::kGarbage, 0, 0, {}, FxItemHalf, nullptr, true},   // 2: unsigned char *(long x, long y)
     {FX_OURS(FieldPanel_DrawBox3), 2, {kAll, kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 2: void(int x, int y)
     {FX_OURS(FieldPanel_DrawBlink), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 2: void(void)
-    {FX_OURS(Area104_Kind5CRun), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 1 (tail jump): void(void)
-    {FX_OURS(Area121_Kind5CRun), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 1 (tail jump): void(void)
+    {FX_OURS(Area104_BoatRun), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 1 (tail jump): void(void)
+    {FX_OURS(Area121_BoatRun), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 1 (tail jump): void(void)
     {FX_OURS(Gpu_SetSprt16), 1, {0}, Answer::kGarbage, 0, 0, {16}, nullptr, nullptr, true},   // 1: void(unsigned char *prim)
     {FX_OURS(Gpu_SetSprt8), 1, {0}, Answer::kGarbage, 0, 0, {16}, nullptr, nullptr, true},   // 1: void(unsigned char *prim)
     {FX_OURS(Gpu_SetCode6C), 1, {0}, Answer::kGarbage, 0, 0, {16}, nullptr, nullptr, true},   // 1: void(unsigned char *prim)
@@ -1149,8 +1149,8 @@ const Callee kEffectStd[] = {
     {FX_OURS(EffectKind18Sub42_Draw), 2, {kAll, kU16}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 6: (variant, height) - not a pointer: the variant a whole word indexing the piece lists (lea eax, [ebp + ebp*2] at 0x509A83) and the lift words, the height's low word alone reaching the vertex word it is subtracted into (sub edx, ebp; mov [eax - 6], dx at 0x509B62); E5F's reading, effect_5f.cpp (round thirteen's end fold)
     {FX_OURS(EffectKind21_ArmPoints), 1, {0}, Answer::kGarbage, 0, 0, {84}, nullptr, nullptr, true},   // 0x46F570, 5: a record read to +0x54; the GTE rotations
     {FX_OURS(EffectKind21_DrawArm), 1, {kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x46F690, 5: a word; a draw mode, 0x46F6F0
-    {FX_OURS(LeaderPanel_Effect3Mode), 1, {kU8}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x52B2A0, 5: a byte, no calls
-    {FX_OURS(LeaderPanel_PoseSound), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x52B1B0, 5: Sound_PlayEffect behind a test
+    {FX_OURS(FishingPanel_Effect3Mode), 1, {kU8}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x52B2A0, 5: a byte, no calls
+    {FX_OURS(FishingPanel_PoseSound), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x52B1B0, 5: Sound_PlayEffect behind a test
     {FX_OURS(EffectKind0F_CharCount), 1, {0}, Answer::kGarbage, 0, 0, {kDerefString}, nullptr, nullptr, true},   // 0x5171E0, 4: a string's characters counted (a byte above 0x7F takes two), eax the count
     {FX_RAW(0x5A7A90), 1, {kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 4, library layer: a word through _ftol, eax read
     {FX_OURS(EffectGlowSparks_Run), 0, {}, Answer::kFlag, 0, 0, {}, nullptr, nullptr, true},   // 0x479260, 4: al; calls through 0x654660 by a byte
@@ -1181,10 +1181,10 @@ const Callee kEffectStd[] = {
     {FX_OURS(EffectKindA8_DrawBar), 1, {0}, Answer::kGarbage, 0, 0, {6}, nullptr, nullptr, true},   // 0x4920F0, 1: a record read to +6; G4
     {FX_OURS(EffectKind18Sub41_DrawPanels), 2, {kU16, kU16}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x5100B0, 1: the lift's low word (imul ecx, ebx at 0x510123, the product stored as a word) and the texture's ((texture << 16) | 0xBB009120 in rest_3g.cpp); eax read (round fourteen's fold)
     {FX_OURS(EffectKind18Sub41_DrawRings), 1, {kAll}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x5101C0, 1: a word; lines
-    {FX_OURS(LeaderPanel_HoldTest), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x52B2E0, 1: no arguments, no calls
-    {FX_OURS(LeaderPanel_EffectsStep), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x52B370, 1: calls 0x52B460
-    {FX_OURS(LeaderPanel_UseItemEnd), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x52B200, 1 (a tail jump; a hidden start): sound, animation
-    {FX_OURS(LeaderPanel_LeaveOnPress), 1, {kU16}, Answer::kByte, 0, 1, {}, nullptr, nullptr, true},   // 0x52B330, 1: the buttons' low word (and eax, edx; test ax, ax at 0x52B33A); al 1 (mov al, 1 at 0x52B351) or 0 (xor al, al at 0x52B362), the rest of eax what it was; Transition_Start (R1G's reading; round fourteen's fold)
+    {FX_OURS(FishingPanel_HoldTest), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x52B2E0, 1: no arguments, no calls
+    {FX_OURS(FishingPanel_EffectsStep), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x52B370, 1: calls 0x52B460
+    {FX_OURS(FishingPanel_UseItemEnd), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x52B200, 1 (a tail jump; a hidden start): sound, animation
+    {FX_OURS(FishingPanel_LeaveOnPress), 1, {kU16}, Answer::kByte, 0, 1, {}, nullptr, nullptr, true},   // 0x52B330, 1: the buttons' low word (and eax, edx; test ax, ax at 0x52B33A); al 1 (mov al, 1 at 0x52B351) or 0 (xor al, al at 0x52B362), the rest of eax what it was; Transition_Start (R1G's reading; round fourteen's fold)
     {FX_OURS(Fish_RunAll), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x52B6C0, 1: calls through 0x660324 by a byte
     {FX_OURS(ItemTrade_Dispatch), 0, {}, Answer::kGarbage, 0, 0, {}, nullptr, nullptr, true},   // 0x593950, 1 (a tail jump): jmp [0x66A470 + byte 0x93985C * 4] - the dispatcher of EKP's run; group TWO's (2026-10-06)
 };

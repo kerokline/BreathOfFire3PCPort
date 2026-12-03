@@ -151,8 +151,8 @@ But the table shifts were real. Nothing of that tier is in the written pairs.
 
 The 5 entries with a `psx` the seeding could not place (2,767 against 2,734):
 
-- `0x528CD0` `LeaderPanel_S1Choose` (`0x801DA068`, derived `0x801DA1E8`, `order`)
-  and `0x5295F0` `LeaderPanel_S4Run` (`0x801DB03C`, derived `0x801DB1C0`,
+- `0x528CD0` `FishingPanel_S1Choose` (`0x801DA068`, derived `0x801DA1E8`, `order`)
+  and `0x5295F0` `FishingPanel_S4Run` (`0x801DB03C`, derived `0x801DB1C0`,
   `tables`). Both derivations equal OT's `differs` pairs (OT 3). Two methods
   that share nothing agree against the entry, which OT already suspected was
   the one wrong.
@@ -160,7 +160,7 @@ The 5 entries with a `psx` the seeding could not place (2,767 against 2,734):
   `AREA135`) and `0x42C200` `Area192_Init`, all by `order-align`. Not read.
 
 Correcting any `psx` an earlier round wrote is the coordinator's or the owner's
-call. The two `LeaderPanel` rows and `Effect_CameraTurn` are the ones the
+call. The two `FishingPanel` rows and `Effect_CameraTurn` are the ones the
 evidence supports.
 
 ## 3. The feed
@@ -585,7 +585,7 @@ derived pair passes its method's gate, except 4 `tablesearch` pairs and 2
 |---|---|
 | `Area96_Handlers+0x184`, `Area154_ChoicePairs+0x18C8` / `+0x19B8`, `Area172_EffectStates+0xFF0`, `Area196_Keys1+0x658` | No reader by `text_readers` (section 5). No pairing reaches a row nothing reads. |
 | `Area115_Directions` | Reader `Area115_Record8Place` (`0x419680`). Area 115's descriptor has no handlers and no init on either side, and nothing in AREA115 is paired. |
-| `Area121_BandHeights` | Reader `Area121_DrawTopBand` (`0x41C790`). Its PC neighbours' pairs are another file's copy (`Area121_RingRise` with AREA104), so `order` has no bound inside AREA121. |
+| `Area121_BandHeights` | Reader `Area121_DrawTopBand` (`0x41C790`). Its PC neighbours' pairs are another file's copy (`Area121_SteamRise` with AREA104), so `order` has no bound inside AREA121. |
 | `Area135_EffectKinds` | **Twinned** (`Area135_SpawnKind1AtLeader`, handler 19, `AREA135.EMI#14` `0x801F50B0`), not placed. `find_imm`'s region is `0x62C164..0x62C175`. It begins with four PC alignment zeros (`0x62C164..0x62C167`) that are non-zero on the disc before the twin's address (`AREA135.EMI#14` `0x801F626C`); from `0x62C168`, 12 of 13 bytes are equal. That is `Area141_CellEntries`' shape (section 5), a run offset by leading zeros, not a trailing-zero tail. Section 6's zero-tail rule is already in `find_imm` on main and does not reach it. |
 | `Scena02_EffectX` | Readers `Scena02_PlaceEffect70` / `68` are still unpaired after the run. Why the order walks miss them was not measured. |
 | `Scena03_Bob4`, `Scena03_Bob2` | Readers `Scena03_BobParty4` / `2`. They lie between two paired SCENA03 functions (`0x801FC1D0`, `0x801FC46C`) with exactly two PSX functions between (`0x801FC3B4`, `0x801FC410`), whose lui pairs address two words 4 apart, as the PC's operands `0x660F94` / `0x660F98` are. The gate refuses them (no call; the constants are offsets). A position-only rule would place them. Not written, because section 1 found position alone right only about half the time for table slots. |

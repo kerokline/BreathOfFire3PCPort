@@ -912,8 +912,8 @@ Saves: 20 22 34..37.
 
 | Op | Function | File:line | Context |
 |---|---|---|---|
-| set | Area104_Tail40 | area_w2e.cpp:1067 | Same state: the first pass sets 91, so script 2 runs once. |
-| test | Area104_Tail40 | area_w2e.cpp:1066 | Area 104 mode-tail kind 40, state 2 (the init's path with key item 0xA). Flag 91 clear: set it and open message script 2. Set: message script 3. |
+| set | Area104_TideRaceTail | area_w2e.cpp:1067 | Same state: the first pass sets 91, so script 2 runs once. |
+| test | Area104_TideRaceTail | area_w2e.cpp:1066 | Area 104 mode-tail kind 40, state 2 (the init's path with key item 0xA). Flag 91 clear: set it and open message script 2. Set: message script 3. |
 
 ## Flag 92 (0x5C)
 

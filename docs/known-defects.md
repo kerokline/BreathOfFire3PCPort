@@ -3182,7 +3182,7 @@ docs contradict each other, for one read of the code to settle:
   itself - a hang; 7 and up the descriptor's words - a fault), AR2D
   (`Area99_RunDrift` `0x413D50`, `_RunLeap` `0x413DF0`, `Area100_EffectB7Run`
   `0x414490`), AR2E (area 104's four, `Area104_LeaderRun` `0x415020`'s two
-  and `Area104_Kind5CStates`' five), AR2F (`Area108_FadeRun` `0x416F10`,
+  and `Area104_BoatStates`' five), AR2F (`Area108_FadeRun` `0x416F10`,
   `Area112_EffectRun` `0x418860`), AR3A (area 115's six and
   `Area116_EffectB8Run` `0x419E20`), AR3B (area 121's eight by its doc, plus
   `Area121_CameraRun` `0x41AA50`, `_LeaderRun` `0x41B9D0`, `_Kind5CRun`
@@ -3208,7 +3208,7 @@ docs contradict each other, for one read of the code to settle:
   (45, 65, 87, 88, 104, 115, 121, 151, 152) aborts - the same body, two
   ports.
 - *Stack-built tables* (D59's aborting form): `Area174_FadeRun` `0x428F90`
-  by the object's `+4` (AR4C), `Area104_DrawGauge` `0x415940` by `bar & 0xFF`
+  by the object's `+4` (AR4C), `Area104_DrawEngineGauge` `0x415940` by `bar & 0xFF`
   (AR2E), `Area193_ChoiceMessageState` `0x42C470` by the choice answer (a
   negative answer reads below the stack pointer, 3 the return address's low
   word; AR4F); ours aborts in each.
@@ -3353,8 +3353,8 @@ fault; kept in an s8 it is record -1, `0x7E1160`, before the pool.
   read only, both sides the same.
 - **Area writes, ours aborts:** `Area85_SpawnEffect47A` / `B` index
   `Effect_Objects` by the slot they stored in `+0xB` (AR2B, ours aborts past
-  twenty); `Area104_Kind5CStart` `0x4157A0` spawns four effects without
-  testing none and `Area104_Tail40` `0x415BE0` tests none but sign-extends
+  twenty); `Area104_BoatStart` `0x4157A0` spawns four effects without
+  testing none and `Area104_TideRaceTail` `0x415BE0` tests none but sign-extends
   the slot (AR2E, ours aborts outside 0..19); area 135's tail
   `Area135_Tail18` `0x41E630` writes through the slot `0x675CC0` in six
   states after `Area135_ChoiceStartTail14` `0x41DB40` stored none there (the
@@ -3364,12 +3364,12 @@ fault; kept in an s8 it is record -1, `0x7E1160`, before the pool.
   `_EffectA2State0` / `_State2` `0x428B80` / `0x428D50`, `_EffectA1`
   `0x428C10` or `_EffectA3` `0x429120` stored none (AR4C, ours aborts;
   "which script orders the handlers is not read").
-- **Area writes, ours reproduces:** `Area121_Kind5CStart` `0x41C1B0`'s four
+- **Area writes, ours reproduces:** `Area121_BoatStart` `0x41C1B0`'s four
   stores land in record 255 with no free slot (AR3B, "S09's breath pool is
   the precedent" - D93's silent case). **The docs contradict each other
   here**: AR3B reproduces the write to `0x7E9160` as "a silent write into
   mapped memory", AR3D and AR4C abort on the same write "past the 20
-  records"; the shared body (`Area104_Kind5CStart` `0x4157A0` is the same
+  records"; the shared body (`Area104_BoatStart` `0x4157A0` is the same
   code in area 104's copy, where ours aborts) has two ports.
 - **Area reads:** `Area42_TimerTail` `0x406A30` (tail kind 7) states 3 and
   5 test the record `0x9039F5` names after states 2 and 4 stored none there
@@ -3471,8 +3471,8 @@ indexes ours aborts (each group's doc says which).
   (`0x533F2A`); what else writes it was not surveyed.
 - **`Area_Descriptors[Game_AreaNumber]`** with no bound at 200:
   `Scena00_Steer` `0x539950` and `Scena00_Run11` `0x5395D0` (a write through
-  the block's `+0xC`), `Area77_LeapStep` `0x40F090`, `Area104_Kind5CStart`
-  `0x4157A0` (runs only in area `0x68`), `Area121_Kind5CStart` `0x41C1B0`,
+  the block's `+0xC`), `Area77_LeapStep` `0x40F090`, `Area104_BoatStart`
+  `0x4157A0` (runs only in area `0x68`), `Area121_BoatStart` `0x41C1B0`,
   `Area175_OpenScriptMessage` `0x429540`: **ours aborts past 199** in each.
 - **A movement-script counter as an effect index:** `Scena01_Scene03`
   `0x53A5E0` step 0x15, `Scena02_Scene09` `0x53F120` step 3 and
@@ -3954,7 +3954,7 @@ chosen" exit of the random placers `Area20_PickFieldObject` `0x402DB0`
 inits (`Area124_Weights` `0x6265BC`, `Area125_Weights` `0x6266F8`) is
 unreachable with the shipped weights, which sum to 64 against a roll of
 `Rand & 0x3F`. `Area91_EffectRings` `0x412590`'s clamp to `0xFF` cannot fire
-(the colour is at most `0x20 + 0xC8`). `Area121_Kind5CStart` `0x41C1B0`
+(the colour is at most `0x20 + 0xC8`). `Area121_BoatStart` `0x41C1B0`
 tests area `0x68` for the key item, but `0x462B60` never sends area 104 to
 this copy. `Scena00_Run5` `0x538B10` uses `Rand % 3` as a shift count, where
 a negative `Rand` (the CRT's never is) would shift the byte out.
@@ -5121,7 +5121,7 @@ doc's table is the fuller):
   `EffectKind22_Run` `0x46F450`, `EffectKind23_Run` `0x46F790`,
   `EffectKind24_Run` `0x46F820`, `EffectKind25_Run` `0x46F900`,
   `EffectKind26_Run` `0x46FE60`, `EffectKind27_Run` `0x46FEE0`.
-- E1E ([`effect_1e.md`](effect_1e.md) §10, 1): `LeaderPanel_S2` `0x528F50`.
+- E1E ([`effect_1e.md`](effect_1e.md) §10, 1): `FishingPanel_S2` `0x528F50`.
 - E1F ([`effect_1f.md`](effect_1f.md) §6, 2): `ChoiceMenu_Run` `0x52A6C0`,
   `ExtraSlots_Step` `0x52A6D0`.
 - E1G ([`effect_1g.md`](effect_1g.md) §6, 1): `ItemTrade_Leave` `0x5940F0`.
@@ -5812,9 +5812,9 @@ E1E's §10, E3A's §6). Kind 0x45's segment hang is D233's.
   above) is `movsx`'d in kind 0x1E's model draw and the loop runs
   `0xFF80..0xFFFF` times, reading far past the model. No reach is
   established; ours aborts.
-- E1E L2: `LeaderPanel_S4Count` `0x529AE0` compares the byte `+9` with the
+- E1E L2: `FishingPanel_S4Count` `0x529AE0` compares the byte `+9` with the
   picked record's word `+0x9C`: at 0x100 or more the step never ends;
-  `LeaderPanel_S4Best` `0x5298F0` compares the word with a byte best and stores
+  `FishingPanel_S4Best` `0x5298F0` compares the word with a byte best and stores
   its low byte. **Reach established 2026-11-10** (the save-block map): by
   `Fish_Spawn`'s growth a kind whose top size is 232 or more can pass 255, and
   the PC's fish table has one such kind; it needs a spawn at exactly the top
@@ -7822,7 +7822,7 @@ signal on `cutsceneAndNue` ([`d56-encounter-bounds.md`](d56-encounter-bounds.md)
 so nine areas' dialogue (32 mentions under en-US) names the US layout's
 buttons, while the code is Japan's: area 75 says cross where the code tests
 circle `0x20`; the fishing help lines (areas 30, 89, 129) say cross where
-stage 1's cast and `LeaderPanel_S2Steer` test circle; the crane (135) the
+stage 1's cast and `FishingPanel_S2Steer` test circle; the crane (135) the
 same. Wrong whatever the save's mapping where the code is hard-coded. Read,
 not played. **The owner's call:** that doc's section 10 (translate the
 text's icons, or pair them with a US layout preset).
@@ -8699,7 +8699,7 @@ reader against the gap list; not seen in play.
 **Established:** each is a format string or a one-glyph string Capcom's code
 reads in place, zero on a disc-built image, so the draw is empty:
 `Area75_DrawCounters`' `0x60ABF0` (the five PSX builds; the PSPs place it),
-`Area104_Kind6ACountdown`'s `0x61BC74`, `CommuBoard_DrawRows`' dash and three
+`Area104_TideCountdown`'s `0x61BC74`, `CommuBoard_DrawRows`' dash and three
 formats `0x653084..0x653098`, `BattleResultWin_DrawLevelUp`'s and
 `EffectKind5E_DrawMenu`'s `%s` `0x654900` (the four Western PSX builds; Japan's
 and the PSPs' `BATL_END.EMI` twin has it), and `Menu_DrawPlayTime`'s separator
@@ -8818,8 +8818,8 @@ disc draws it.
 **Found:** the owner, 2026-10-17, listening to `caughFish.txt` on a PSX-only
 install: the music "pausing during the menu", playing on in Manillo's shop.
 
-**Established:** `LeaderPanel_S9Begin` `0x52A440` fades the music to volume 0
-(`Music_FadeOut(0x10)`) and `LeaderPanel_S9Menu` `0x52A4A0` back to 127 on
+**Established:** `FishingPanel_S9Begin` `0x52A440` fades the music to volume 0
+(`Music_FadeOut(0x10)`) and `FishingPanel_S9Menu` `0x52A4A0` back to 127 on
 cancel; the PlayStation's twins duck it by 20 sequence-volume units over 16
 VSyncs (`SsSepSetDecrescendo` / `SsSepSetCrescendo`). Measured with the WAV
 dump: silent over frames 866..966 on the PC install's MP3s and on PSX-US

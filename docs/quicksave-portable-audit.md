@@ -29,7 +29,7 @@ going to be portable under this design?
 
   | Class | Statements | Places (statement, chain) | Which |
   |---|--:|--:|---|
-  | (a) nameable with no locals | 14 | 19 to 53 | `WaitWord`, `MenuModeEnter` (2), `GameMode9_Leave` (2), `LeaderPanel_S8Leave`, `PartySet_ErrorLoop`, six scene steps, `Scena17_EndTask` |
+  | (a) nameable with no locals | 14 | 19 to 53 | `WaitWord`, `MenuModeEnter` (2), `GameMode9_Leave` (2), `FishingPanel_S8Leave`, `PartySet_ErrorLoop`, six scene steps, `Scena17_EndTask` |
   | (b) nameable with a few bytes | 2 | 2 to 20 | `Transition_Kind20` (4 bytes), `Scena03_GiveFlier` (the objects' loop index, 1 byte) |
   | (c) needs a restructure | 0 | 0 | - |
   | (d) never portable under this design | **0** | 0 | - |
@@ -166,7 +166,7 @@ caller, `Field_Task`'s pass end, its loop".
 | `WaitWord`'s sleep (`transition.cpp:344-349`) | the framed wait on `Transition_Busy` | 4: `MenuModeEnter` under `GameMode9_Enter` and under `GameMode10_Enter`; `GameMode8_Leave`; `GameMode9_Leave` | the frame callback, a constant of each caller | 16 + 4 + 4 |
 | `MenuModeEnter`'s two sleeps (`:385`, `:386`) | modes 9 and 10, step 0 | 2 each | `file` (`0xCB` or `0x31A`), a constant of each caller | 1 + 1 |
 | `GameMode9_Leave`'s two sleeps (`:1470`, `:1471`) | modes 9 and 10, step 2 (one function; the dispatch has no rest after it) | 1 each | nothing | 1 + 1 |
-| `LeaderPanel_S8Leave` (`leader_panel.cpp:1559`) | the leader's state 9, stage 8, step 0 | 1 to 11: every chain to `Field_MembersFrame` | nothing: `Sprite_Current`, `Field_State` and the step bytes are the span's, and `Field_MembersFrame` (`field_3.cpp:587`) reads its flags again for the next member | 0 |
+| `FishingPanel_S8Leave` (`fishing_panel.cpp:1559`) | the leader's state 9, stage 8, step 0 | 1 to 11: every chain to `Field_MembersFrame` | nothing: `Sprite_Current`, `Field_State` and the step bytes are the span's, and `Field_MembersFrame` (`field_3.cpp:587`) reads its flags again for the next member | 0 |
 | `PartySet_ErrorLoop` (`mode_11.cpp:375-384`) | `PartySet_Find`'s end when no row holds the three ids: a data error | 1: it never returns, so no caller's rest is owed | nothing | 0 |
 | six scene steps: `Scena10_Run4` (`scena_10_3.cpp:1405`), `Scena13_Run1` (`scena_13_2.cpp:406`), `Scena13_Run4` (`:740`), `Scena14_Run3` (`scena_14_2.cpp:889`), `Scena14_Run7` (`:1506`), `Scena17_Outro00` (`scena_17.cpp:563`) | one frame's sleep in a run's step, then `SetRequest(6)` and the next step | 1 to 5 each: `Field_ModeDispatch` while the chapter's state is 2 runs under `GameMode_Field`, `Field_FrameScripted` (mode 4) and `Menu_Frame` (under `GameMode3_Leave`, and inside `Menu_WaitTransition` at sites 13 and 14). `Area_Enter` and `Scenario_Start` reach the dispatch too, but set the state to 1 (`item_trade.cpp:1019-1020`) and 0 (`field_7.cpp:202`) first, where no run is called, and every state 0 and 1 sleep is a load's wait | nothing: the step, the request and the counters are span bytes; `Field_ModeDispatch` (`field_7.cpp:231-235`) reads the chapter afresh, and `GameMode_Field`, `Field_FrameScripted` and `Menu_Frame` (`field_3.cpp:498, 548`) are plain sequences of calls | 0 |
 | `Scena17_EndTask` (`scena_17.cpp:1062`) | task 0's body after `Scena17_Outro12` restarts it there: the game's end | 1 | nothing: `Game_Step` and the private words are the span's | 0 |
@@ -335,7 +335,7 @@ routes, 79,020 frames, a build before the sites) found 2,252 frames with a
 task nested. The sites A2 and B2 added stand for all of them but 28 frames:
 `GameMode8_Leave` 16, `MenuModeEnter` 6, `GameMode9_Leave` 6. **0.035 % of
 frames.** No route reached `Transition_Kind20`, a scene step's sleep,
-`Scena03_GiveFlier`, `LeaderPanel_S8Leave`, `PartySet_ErrorLoop` or
+`Scena03_GiveFlier`, `FishingPanel_S8Leave`, `PartySet_ErrorLoop` or
 `Scena17_EndTask`.
 
 **New tasks.** On each route 2 frames carry a task created and not yet run

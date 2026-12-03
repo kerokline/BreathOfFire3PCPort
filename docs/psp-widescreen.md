@@ -255,7 +255,7 @@ divide `0x9d24c` of §2.2) as the PSX's `lwc2` / `cop2 0x0180001` (RTPS) /
 | 12 | SHOP's left clamps (`ETC/SHOP.EMI#0` `0x801e3b70`, `0x801e4130`; field-2 rows 567, 568) | -170, -120 | not read | **-202, -152** (the -32 visible edge) | PSP `0x1ff1ac`, `0x1ff474` |
 | 13 | The battle window's full-frame tile, size table `0x64E268` entry 11 (WS) | 321 x 241, drawn at x 0 | the same | **385 wide, its callers at x -32** | WS's survey, [`psp-widescreen-placements.md`](psp-widescreen-placements.md); ours at 53 columns, DIV-0041 (WA) |
 | 14 | The spell flashes drawn to x 319 (MAGIC004 / 008 / 021 / 111 / 225; #6's class, which the `320.0` scan could not see) | `0..319` | the same | **`-32..351`** | WS; ours `-53..372`, DIV-0041 (WA) |
-| 15 | The charge gauge's +32 inside `Area121_GaugeSprite`'s twin (an `addiu` on an argument register, which an immediates survey cannot see) | - | - | **+32** | WA, [`psp-widescreen-a.md`](psp-widescreen-a.md) 3 |
+| 15 | The charge gauge's +32 inside `Area121_DrawEnginePlate`'s twin (an `addiu` on an argument register, which an immediates survey cannot see) | - | - | **+32** | WA, [`psp-widescreen-a.md`](psp-widescreen-a.md) 3 |
 | 16 | The dialogue box tables `kBoxXY` `0x66ADD8` / `kBoxAltXY` `0x66ADE8` (eight `(u8 x, u8 y)` each on the PC) | entries 3..6 at x 16 / 104 / 184 | the same | **s16 pairs, entries 3..6 32 further out** (16 -> -16, 104 -> 136, 184 -> 216) | WA 5 (JP file `0x2DF920` / `0x2DF93C`, EU `0x2DF110` / `0x2DF12C`); undone at import (`boxxy`, DIV-0103) |
 
 The pairing of #3/#4 with the PC function rests on structure: both project a

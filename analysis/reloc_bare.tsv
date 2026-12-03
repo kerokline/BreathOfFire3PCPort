@@ -1088,6 +1088,8 @@ literal	src/game/field/field_objects.cpp	0x5A8DE0	1	case 0x5A8DE0: return f(&Stu
 literal	src/game/field/field_objects.cpp	0x5A8DE0	1	constexpr Call kOffsetCalls[] = {{0x3, 0x5a7b90}, {0x32, 0x5a8060}, {0x4f, 0x5a8100}, {0x59, 0x5a8de0},
 literal	src/game/field/field_objects.cpp	0x5A8E00	1	case 0x5A8E00: return f(&StubSetTrans);
 literal	src/game/field/field_objects.cpp	0x5A8E00	1	{0x63, 0x5a8e00}, {0xbb, 0x5a8200}, {0xe2, 0x5a7bc0}};
+literal	src/game/field/fishing_panel.cpp	0x410000	1	rv::Current<records::PartyMember>()->z = 0x410000;
+literal	src/game/field/fishing_panel.cpp	0x669720	1	constexpr U kF9StepsEnd = 0x669720;
 literal	src/game/field/kind2_object.cpp	0x400000	1	case 1: major = 0x8000 + Next() % 0x400000; break;
 literal	src/game/field/kind2_object.cpp	0x56F670	1	case 0x56F670: return f(&StubViewReset);
 literal	src/game/field/kind2_object.cpp	0x56F670	1	constexpr Call kScriptCalls[] = {{0x46, 0x576b50}, {0x109, 0x5720c0}, {0x191, 0x56f670}, {0x1f3, 0x5725f0}};
@@ -1114,8 +1116,6 @@ literal	src/game/field/kind2_object.cpp	0x576B50	1	constexpr Call kScriptCalls[]
 literal	src/game/field/kind2_object.cpp	0x6632AC	1	{" ", 0x573080, 0xE, nullptr, 0, 0x6632AC},
 literal	src/game/field/kind2_object.cpp	0x6632B4	1	{" ", 0x573090, 0xE, nullptr, 0, 0x6632B4},
 literal	src/game/field/layering.cpp	0x7F1BAC	1	constexpr std::uint32_t kPoolLimit = 0x7F1BAC;
-literal	src/game/field/leader_panel.cpp	0x410000	1	rv::Current<records::PartyMember>()->z = 0x410000;
-literal	src/game/field/leader_panel.cpp	0x669720	1	constexpr U kF9StepsEnd = 0x669720;
 literal	src/game/field/map_view.cpp	0x820000	1	constexpr int kHalf = 0x820000;
 literal	src/game/field/move_groups.cpp	0x454CC0	1	case 0x454CC0: return f(&StubTint);
 literal	src/game/field/move_groups.cpp	0x454CC0	2	constexpr Call kCallsC[] = {{0x32, 0x57c840}, {0x63, 0x454cc0}, {0xa8, 0x454cc0}, {0xc9, 0x57c840}, {0x1af, 0x57c840}, {0x4fd, 0x57c840},

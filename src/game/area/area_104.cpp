@@ -81,19 +81,19 @@ constexpr ::bof3::image::CodeVa kStartOnObject121{bof3::addr::Area104_StartOnObj
 
 constexpr ::bof3::image::CodeVa kStopMotion{bof3::addr::Area104_StopMotion};
 
-constexpr ::bof3::image::CodeVa kPoseByCharge{bof3::addr::Area104_PoseByCharge};
+constexpr ::bof3::image::CodeVa kPoseByEngine{bof3::addr::Area104_PoseByEngine};
 
-constexpr ::bof3::image::CodeVa kLeaderCharge{bof3::addr::Area104_LeaderCharge};
+constexpr ::bof3::image::CodeVa kEngineStamina{bof3::addr::Area104_EngineStamina};
 
-constexpr ::bof3::image::CodeVa kKind5CFollow{bof3::addr::Area104_Kind5CFollow};
+constexpr ::bof3::image::CodeVa kBoatFollow{bof3::addr::Area104_BoatFollow};
 
-constexpr ::bof3::image::CodeVa kDrawGauge{bof3::addr::Area104_DrawGauge};
+constexpr ::bof3::image::CodeVa kDrawEngineGauge{bof3::addr::Area104_DrawEngineGauge};
 
-constexpr ::bof3::image::CodeVa kKind5CTurn{bof3::addr::Area104_Kind5CTurn};
+constexpr ::bof3::image::CodeVa kBoatTurn{bof3::addr::Area104_BoatTurn};
 
-constexpr ::bof3::image::CodeVa kKind5CTurnStep{bof3::addr::Area104_Kind5CTurnStep};
+constexpr ::bof3::image::CodeVa kBoatTurnStep{bof3::addr::Area104_BoatTurnStep};
 
-constexpr ::bof3::image::CodeVa kKind5CSpin{bof3::addr::Area104_Kind5CSpin};
+constexpr ::bof3::image::CodeVa kBoatSpin{bof3::addr::Area104_BoatSpin};
 
 constexpr ::bof3::image::CodeVa kDrawPanel{bof3::addr::Area104_DrawPanel};
 
@@ -549,25 +549,25 @@ extern "C" void __cdecl Area104_DrawHud(int x, int y) { DrawHud(area_w2e::at::kW
 // 0x660918[12] = 0x52FE90, when Game_AreaNumber is 0x68): Area104_LeaderStates
 // 0x61BC28 by the leader's +2 (called; ours aborts past its two entries - the
 // next dwords are kind 0x5C's states), then a tail jump to
-// Area104_LeaderCharge.
+// Area104_EngineStamina.
 extern "C" void __cdecl Area104_LeaderRun(void) {
     StateEntry("Area104", "LeaderRun", ::bof3::Img(Area104_LeaderStates_addr), area_w2e::at::kA104LeaderStateCount, Cur()[2])();
-    area_harness::Phase(kLeaderCharge.v)();
+    area_harness::Phase(kEngineStamina.v)();
 }
 
 // original 0x415040 (Area104_LeaderStates 0; and the tail jump of
 // Area104_LeaderStep): the leader at rest.
 //   - Area104_StartOnObject121 (area 121 only) answering 1, Field_ScriptFlags
-//     bit 8, Field_ScriptFlags2 bit 6, Field_Request, or +0xA (the charge's
-//     hold) not 0: nothing more.
+//     bit 8, Field_ScriptFlags2 bit 6, Field_Request, or +0xA (the engine's
+//     stall) not 0: nothing more.
 //   - Field_InputHeld not 0: unless the actor state of Field_State +0x148 has
 //     bit 5, Field_State +0x136 = 0.
 //   - Field_LeaderCellEvent, area 121's menu-button test 0x41C0A0,
 //     Field_LeaderTalkTest, area 121's hold test 0x41C0E0: the first to
 //     answer ends it.
 //   - The facing before the turn keys (0x41C110) is kept (b). When the turn
-//     keys answered, or the charge button (word 0x903582) is held, and +0xB
-//     is 0x40 (a full charge) - or neither answered and the button is not
+//     keys answered, or the engine button (word 0x903582) is held, and +0xB
+//     is 0x40 (the stamina spent) - or neither answered and the button is not
 //     held: +8 = b, Field_State +0x137 = 0, Area104_StopMotion, +9 = 0, +2 =
 //     0 (the leader stops).
 //   - Else, with the button held +8 = b; then a turn of more than two steps
@@ -576,7 +576,7 @@ extern "C" void __cdecl Area104_LeaderRun(void) {
 //   - Field_LeaderStepTarget: 1 or 0xFF - +8 = b, Field_State +0x137 = 0,
 //     +0x128 = 3, +9 = 0, +2 = 0; another non-zero - nothing; 0 - with
 //     Field_LeaderPushObjects: Field_State +0x137 = 0, +2 = 0,
-//     Area104_ObjectAhead121. Else Area104_PoseByCharge; with Field_State
+//     Area104_ObjectAhead121. Else Area104_PoseByEngine; with Field_State
 //     +0x128 at 4 and +8 not b: +8 = b, +0x137 = 0, +2 = 0. Else
 //     Field_JumpStart, Field_JumpCheckHeight, +9 - 1, Field_LeaderStepTick,
 //     Field_State +0x137 = 1 and +2 = 1 (a step begins).
@@ -646,7 +646,7 @@ extern "C" void __cdecl Area104_LeaderIdle(void) {
         area_harness::Phase(kObjectAhead121.v)();
         return;
     }
-    area_harness::Phase(kPoseByCharge.v)();
+    area_harness::Phase(kPoseByEngine.v)();
     if (Field_State[0x128] == 4 && Cur()[8] != b) {
         Cur()[8] = b;
         Field_State[0x137] = 0;
@@ -798,21 +798,23 @@ extern "C" void __cdecl Area104_StopMotion(void) {
 }
 
 // original 0x415680 (called by Area104_LeaderIdle, and by area 121's code at
-// 0x41BBEE): Field_State +0x128 = 4 when the charge button (word 0x903582) is
+// 0x41BBEE): Field_State +0x128 = 4 when the engine button (word 0x903582) is
 // held and +0xB is below 0x40; else 3.
-extern "C" void __cdecl Area104_PoseByCharge(void) {
+extern "C" void __cdecl Area104_PoseByEngine(void) {
     const bool held = (Word(At(::bof3::Img(Gfx_UnpackScratch_addr) + 0x1f002)) & Input_Held) != 0;
     Field_State[0x128] = static_cast<unsigned char>(held && Cur()[0xB] < 0x40 ? 4 : 3);
 }
 
 // original 0x4156C0 (the tail of Area104_LeaderRun, and of area 121's
-// controller by its jump at 0x41B9E2): the charge. +0xA (a hold after a full
-// charge) counts down; while it is not 0, nothing more. With the charge button
-// held: +0xB + 1 below 0x40; at 0x40, +0xA = 0x1E. Released with +0xB not 0:
+// controller by its jump at 0x41B9E2): the boat engine's stamina (the owner,
+// 2026-12-03: area 104 is the race against the tides; spend all the stamina
+// and the boat stalls, then recovers). +0xB is the stamina used, 0..0x40; +0xA
+// is the stall, which counts down; while it is not 0, nothing more. With the
+// engine button held: +0xB + 1 below 0x40; at 0x40, +0xA = 0x1E. Released with +0xB not 0:
 // a drain d of 3 above 0x30, 2 above 0x20, else 1 - while stepping (+2 not 0)
 // d >> 1, and on odd frames d & 1 more; standing, d. Then +0xB held to
 // 0..0x40 as a signed byte.
-extern "C" void __cdecl Area104_LeaderCharge(void) {
+extern "C" void __cdecl Area104_EngineStamina(void) {
     unsigned char* c = Cur();
     if (c[0xA] != 0) {
         c[0xA] = static_cast<unsigned char>(c[0xA] - 1);
@@ -846,35 +848,35 @@ extern "C" void __cdecl Area104_LeaderCharge(void) {
     else c[0xB] = static_cast<unsigned char>(v);
 }
 
-// original 0x415780: Area104_Kind5CStates 0x61BC30 by +1 - _Kind5CStart,
-// _Kind5CTurn, _Kind5CSpin, _Kind5CRise and 0x41C5B0 (area 121's). A tail
+// original 0x415780: Area104_BoatStates 0x61BC30 by +1 - _BoatStart,
+// _BoatTurn, _BoatSpin, _SteamWait and 0x41C5B0 (area 121's). A tail
 // jump; ours aborts past the five entries.
-extern "C" void __cdecl Area104_Kind5CRun(void) {
-    StateEntry("Area104", "Kind5CRun", ::bof3::Img(Area104_Kind5CStates_addr), area_w2e::at::kA104Kind5CStateCount, Cur()[1])();
+extern "C" void __cdecl Area104_BoatRun(void) {
+    StateEntry("Area104", "BoatRun", ::bof3::Img(Area104_BoatStates_addr), area_w2e::at::kA104BoatStateCount, Cur()[1])();
 }
 
-// original 0x4157A0 (Area104_Kind5CStates 0): +8 = the leader's facing;
+// original 0x4157A0 (Area104_BoatStates 0): +8 = the leader's facing;
 // Sprite_InitFromEntry(Area_Descriptors[Game_AreaNumber] +8's pointer + 8);
-// the tint +0x5D..+0x5F = 0x80; +1 + 1; Area104_Kind5CFollow. Then (in area
+// the tint +0x5D..+0x5F = 0x80; +1 + 1; Area104_BoatFollow. Then (in area
 // 0x68 only with key item 0xA; in any other area always) four more effects of
 // kind 0x5C, each from Effect_FindFree (unchecked: "none" writes far past the
 // twenty; ours aborts), +0 = 1, kind +5 = 0x5C, +1 = 3 (the rise), +0xA = its
 // delay 0, 8, 0x10, 0x18.
-extern "C" void __cdecl Area104_Kind5CStart(void) {
+extern "C" void __cdecl Area104_BoatStart(void) {
     Cur()[8] = ObjTrio[0].direction;
     const U area = Game_AreaNumber;
-    if (area >= 200) bof3::Fatal("Area104_Kind5CStart: area %u is past Area_Descriptors' 200", static_cast<unsigned>(area));
+    if (area >= 200) bof3::Fatal("Area104_BoatStart: area %u is past Area_Descriptors' 200", static_cast<unsigned>(area));
     const U descriptor = static_cast<U>(Long(At(::bof3::Img(Area_Descriptors_addr) + area * 4)));
     AH_CALL(Sprite_InitFromEntry)(At(static_cast<U>(Long(At(descriptor + 8))) + area_w2e::at::kA104EntryPlus8));
     Cur()[0x5D] = 0x80;
     Cur()[0x5E] = 0x80;
     Cur()[0x5F] = 0x80;
     Cur()[1] = static_cast<unsigned char>(Cur()[1] + 1);
-    area_harness::Phase(kKind5CFollow.v)();
+    area_harness::Phase(kBoatFollow.v)();
     if (Game_AreaNumber == 0x68 && AH_CALL(KeyItem_Has)(0xA) == 0) return;
     for (unsigned k = 0; k < 4; ++k) {
         const unsigned char slot = AH_CALL(Effect_FindFree)();
-        unsigned char* const e = EffectRecord("Area104_Kind5CStart", slot);
+        unsigned char* const e = EffectRecord("Area104_BoatStart", slot);
         e[0] = 1;
         e[5] = 0x5C;
         e[1] = 3;
@@ -882,23 +884,23 @@ extern "C" void __cdecl Area104_Kind5CStart(void) {
     }
 }
 
-// original 0x415860 (kind 0x5C's frame, called by its states): +0x34 / +0x38
+// original 0x415860 (kind 0x5C, the boat the player sees: its frame, called by its states): +0x34 / +0x38
 // = the leader's, the word +0x3E = the leader's (Sprite_Current read again for
-// each); Sprite_UpdateScreenA. Then the charge's gauge, nothing unless
+// each); Sprite_UpdateScreenA. Then the ENGINE gauge, nothing unless
 // Draw_PassFlags & 0x1B: with Field_StatusBits bit 6, the frame
 // (0x41C350(0xDC, 0x10, 0), area 121's) and both bars full
-// (Area104_DrawGauge(0x40, 0), (0x40, 1)); else with the leader's +0xA 0 (no
+// (Area104_DrawEngineGauge(0x40, 0), (0x40, 1)); else with the leader's +0xA 0 (no
 // hold) the frame 0, the back bar full and the front bar 0x40 - the leader's
-// +0xB; else (holding a full charge) the frame 1 or 2 by Frame_Counter bit 1
+// +0xB; else (the boat stalled) the frame 1 or 2 by Frame_Counter bit 1
 // and the back bar only.
-extern "C" void __cdecl Area104_Kind5CFollow(void) {
+extern "C" void __cdecl Area104_BoatFollow(void) {
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->x, ObjTrio[0].x);
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
     rv::Store<unsigned>(rv::Current<records::SpriteHead>()->height_whole, ObjTrio[0].height_whole);
     AH_CALL(Sprite_UpdateScreenA)();
     if ((Draw_PassFlags & 0x1B) == 0) return;
     const auto frame = AH_AT(GaugeFrameFn, area_w2e::kGaugeFrame121.v);
-    const auto bar = AH_AT(GaugeFn, kDrawGauge.v);
+    const auto bar = AH_AT(GaugeFn, kDrawEngineGauge.v);
     if ((Field_StatusBits & 0x40) != 0) {
         frame(0xDC, 0x10, 0);
         bar(0x40, 0);
@@ -915,7 +917,7 @@ extern "C" void __cdecl Area104_Kind5CFollow(void) {
     bar(0x40, 0);
 }
 
-// original 0x415940 (width, bar) (called by Area104_Kind5CFollow, and by area
+// original 0x415940 (width, bar) (called by Area104_BoatFollow, and by area
 // 121's code at 0x41C2E1..0x41C342): one textured quad at Gfx_PacketNext -
 // Gpu_SetPolyFT4; x from 228.0 to 228.0 + (width & 0xFF), y 29.0 to 39.0; v
 // 0xD8..0xE0; u and CLUT from a two-entry stack table by (bar & 0xFF) - bar 0
@@ -923,13 +925,13 @@ extern "C" void __cdecl Area104_Kind5CFollow(void) {
 // colour 0x80 x 3; Gfx_CommitPrim(2, 0x48). A bar past 1 reads the caller's
 // return address as the table in the original: ours aborts. DIV-0041: right-
 // anchored in the wide picture, x + Widescreen_Anchor() (the PSP's 228 -> 260;
-// the owner's answer of 2026-10-12), with its frame (Area121_GaugeSprite).
-extern "C" void __cdecl Area104_DrawGauge(U width, U bar) {
+// the owner's answer of 2026-10-12), with its frame (Area121_DrawEnginePlate).
+extern "C" void __cdecl Area104_DrawEngineGauge(U width, U bar) {
     static const unsigned char kTable[4] = {0xB0, 0x98, 0xE0, 0x90};
     unsigned char* const prim = Gfx_PacketNext;
     AH_CALL(Gpu_SetPolyFT4)(prim);
     const U i = (bar & 0xFF) * 2;
-    if (i >= 4) bof3::Fatal("Area104_DrawGauge: bar %u is past its 2-entry table", static_cast<unsigned>(bar & 0xFF));
+    if (i >= 4) bof3::Fatal("Area104_DrawEngineGauge: bar %u is past its 2-entry table", static_cast<unsigned>(bar & 0xFF));
     const unsigned char u = kTable[i + 1];
     rv::Store<unsigned>(rv::As<records::GpuPolyFT4>(prim)->clut, 0x7800u | static_cast<U>(kTable[i] >> 4));
     const float anchor = static_cast<float>(Widescreen_Anchor());
@@ -957,26 +959,26 @@ extern "C" void __cdecl Area104_DrawGauge(U width, U bar) {
     AH_CALL(Gfx_CommitPrim)(2, 0x48);
 }
 
-// original 0x415A10 (Area104_Kind5CStates 1; and the tail of _Kind5CSpin):
+// original 0x415A10 (Area104_BoatStates 1; and the tail of _BoatSpin):
 // the companion's +8 against the leader's facing. The same: a tail jump to
-// Area104_Kind5CFollow. Else Area104_Kind5CTurnStep(+8, the facing), then
+// Area104_BoatFollow. Else Area104_BoatTurnStep(+8, the facing), then
 // (answering 0) with +8 ^ 4; both 0: the leader's facing = +8 and the follow.
-extern "C" void __cdecl Area104_Kind5CTurn(void) {
-    const auto step = AH_AT(TurnStepFn, kKind5CTurnStep.v);
+extern "C" void __cdecl Area104_BoatTurn(void) {
+    const auto step = AH_AT(TurnStepFn, kBoatTurnStep.v);
     if (Cur()[8] != ObjTrio[0].direction) {
         if (step(Cur()[8], ObjTrio[0].direction) != 0) return;
         if (step(static_cast<U>(Cur()[8] ^ 4), ObjTrio[0].direction) != 0) return;
         ObjTrio[0].direction = Cur()[8];
     }
-    area_harness::Phase(kKind5CFollow.v)();
+    area_harness::Phase(kBoatFollow.v)();
 }
 
 // original 0x415A70 (from, to) -> al (the low bytes): with the two more than
 // two steps apart, the smaller (unsigned) + 8 (over the wrap); then still
 // more than two apart, or equal: al 0. Else one step toward `to` - +0x14 =
 // -0x40 and +8 - 1 when from is above, else +0x14 = 0x40 and +8 + 1 - +8 & 7
-// and the leader's facing = +8, +9 = 8, Area104_Kind5CSpin, +1 = 2, al 1.
-extern "C" unsigned char __cdecl Area104_Kind5CTurnStep(U from, U to) {
+// and the leader's facing = +8, +9 = 8, Area104_BoatSpin, +1 = 2, al 1.
+extern "C" unsigned char __cdecl Area104_BoatTurnStep(U from, U to) {
     auto a = static_cast<unsigned char>(from);
     auto b = static_cast<unsigned char>(to);
     std::int32_t d = static_cast<std::int32_t>(a) - static_cast<std::int32_t>(b);
@@ -999,32 +1001,32 @@ extern "C" unsigned char __cdecl Area104_Kind5CTurnStep(U from, U to) {
     unsigned char* const o = Cur();
     ObjTrio[0].direction = o[8];
     o[9] = 8;
-    area_harness::Phase(kKind5CSpin.v)();
+    area_harness::Phase(kBoatSpin.v)();
     Cur()[1] = 2;
     return 1;
 }
 
-// original 0x415B40 (Area104_Kind5CStates 2; called by _Kind5CTurnStep): the
+// original 0x415B40 (Area104_BoatStates 2; called by _BoatTurnStep): the
 // dword +0x6C += +0x14, & 0xFFF; +9 - 1; at 0 +1 = 1 and a tail jump to
-// Area104_Kind5CTurn, else to Area104_Kind5CFollow (Sprite_Current read again
+// Area104_BoatTurn, else to Area104_BoatFollow (Sprite_Current read again
 // for each step).
-extern "C" void __cdecl Area104_Kind5CSpin(void) {
+extern "C" void __cdecl Area104_BoatSpin(void) {
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->angle[2], static_cast<std::int32_t>(static_cast<U>(static_cast<std::int32_t>(rv::Current<records::SpriteHead>()->angle[2])) + static_cast<U>(rv::Current<records::SpriteHead>()->step_y)));
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->angle[2], static_cast<std::int32_t>(rv::Current<records::SpriteHead>()->angle[2]) & 0xFFF);
     Cur()[9] = static_cast<unsigned char>(Cur()[9] - 1);
     unsigned char* const o = Cur();
     if (o[9] == 0) {
         o[1] = 1;
-        area_harness::Phase(kKind5CTurn.v)();
+        area_harness::Phase(kBoatTurn.v)();
         return;
     }
-    area_harness::Phase(kKind5CFollow.v)();
+    area_harness::Phase(kBoatFollow.v)();
 }
 
-// original 0x415B90 (Area104_Kind5CStates 3): the four the start spawned wait
+// original 0x415B90 (Area104_BoatStates 3): the four the start spawned wait
 // out +0xA; then +0x34 / +0x38 = the leader's, +0x3C = the leader's + 0x800000,
 // 0x41C5B0 (area 121's), +1 + 1 (to state 4, 0x41C5B0 again by the table).
-extern "C" void __cdecl Area104_Kind5CRise(void) {
+extern "C" void __cdecl Area104_SteamWait(void) {
     unsigned char* const c = Cur();
     if (c[0xA] != 0) {
         c[0xA] = static_cast<unsigned char>(c[0xA] - 1);
@@ -1034,7 +1036,7 @@ extern "C" void __cdecl Area104_Kind5CRise(void) {
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->z, ObjTrio[0].z);
     const auto y = static_cast<std::int32_t>(static_cast<std::uint32_t>(ObjTrio[0].height) + 0x800000u);
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->height, y);
-    AH_AT(area_harness::Handler, area_w2e::kKind5CState4.v)();
+    AH_AT(area_harness::Handler, area_w2e::kSteamRise.v)();
     Cur()[1] = static_cast<unsigned char>(Cur()[1] + 1);
 }
 
@@ -1052,7 +1054,7 @@ extern "C" void __cdecl Area104_Kind5CRise(void) {
 //      0..19): +0 + 1, kind +5 = 0x6A, +9 = 0x19, +0xA = 0, the words +0x36 /
 //      +0x3A the leader's cell words; Music_FadeOutStop(0xA), Music_Play(0x94,
 //      8); 0x9039F3 = 0x9039F4 = 0.
-extern "C" void __cdecl Area104_Tail40(void) {
+extern "C" void __cdecl Area104_TideRaceTail(void) {
     const auto state = AreaW0c_TailState;
     if (state < 0 || state > 3 || Field_Request != 0) return;
     switch (state) {
@@ -1085,7 +1087,7 @@ extern "C" void __cdecl Area104_Tail40(void) {
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & 0xFEFF);
         const unsigned char slot = AH_CALL(Effect_FindFree)();
         if (slot != 0xFF) {
-            unsigned char* const e = EffectRecord("Area104_Tail40", static_cast<signed char>(slot));
+            unsigned char* const e = EffectRecord("Area104_TideRaceTail", static_cast<signed char>(slot));
             const U z = ObjTrio[0].z_whole;
             e[0] = static_cast<unsigned char>(e[0] + 1);
             const U x = ObjTrio[0].x_whole;
@@ -1105,7 +1107,7 @@ extern "C" void __cdecl Area104_Tail40(void) {
 }
 
 // original 0x415D50 (Effect_KindHandlers 0x655350 entry 0x6A, 0x6554F8; the
-// effect Area104_Tail40 spawns): the countdown.
+// effect Area104_TideRaceTail spawns): the countdown.
 //   - Field_Request 5: Field_ScriptFlags &= ~0x40, Effect_Release, and it
 //     still draws.
 //   - Field_Request 0 with the leader in state 12 (its +1 0xC): +0xA (frames)
@@ -1124,7 +1126,7 @@ extern "C" void __cdecl Area104_Tail40(void) {
 //     word x - 0x25, dz = z - 0x2D; radius 8 - ((Frame_Counter >> 1) & 7);
 //     red 0xFF - radius * 0x1E (a byte); each after Gpu_SetDrawMode(prim, 0,
 //     0, 0x3E, 0) and Gfx_CommitPrim(2, 0xC) once, Gfx_CommitPrim(2, 0x2C).
-extern "C" void __cdecl Area104_Kind6ACountdown(void) {
+extern "C" void __cdecl Area104_TideCountdown(void) {
     const unsigned char request = Field_Request;
     if (request == 5) {
         Field_ScriptFlags = static_cast<unsigned short>(Field_ScriptFlags & 0xFFBF);
@@ -1249,7 +1251,7 @@ extern "C" unsigned char __cdecl Area104_MinimapShade(U x, U z) {
     }
 }
 
-// original 0x4161F0 (called by Area104_Kind6ACountdown): the countdown's
+// original 0x4161F0 (called by Area104_TideCountdown): the countdown's
 // panel. One semi-transparent textured quad at Gfx_PacketNext (Gpu_SetPolyFT4,
 // Gpu_SetSemiTrans 1): (255, 134), (300, 179), (210, 179), (255, 224) as
 // floats, uv (0, 0), (0x40, 0), (0, 0x40), (0x40, 0x40), CLUT 0x7BC6, tpage
@@ -1382,18 +1384,18 @@ void Area104_Inject() {
     BOF3_INJECT(Area104_StartOnObject121);
     BOF3_INJECT(Area104_LeaderStep);
     BOF3_INJECT(Area104_StopMotion);
-    BOF3_INJECT(Area104_PoseByCharge);
-    BOF3_INJECT(Area104_LeaderCharge);
-    BOF3_INJECT(Area104_Kind5CRun);
-    BOF3_INJECT(Area104_Kind5CStart);
-    BOF3_INJECT(Area104_Kind5CFollow);
-    BOF3_INJECT(Area104_DrawGauge);
-    BOF3_INJECT(Area104_Kind5CTurn);
-    BOF3_INJECT(Area104_Kind5CTurnStep);
-    BOF3_INJECT(Area104_Kind5CSpin);
-    BOF3_INJECT(Area104_Kind5CRise);
-    BOF3_INJECT(Area104_Tail40);
-    BOF3_INJECT(Area104_Kind6ACountdown);
+    BOF3_INJECT(Area104_PoseByEngine);
+    BOF3_INJECT(Area104_EngineStamina);
+    BOF3_INJECT(Area104_BoatRun);
+    BOF3_INJECT(Area104_BoatStart);
+    BOF3_INJECT(Area104_BoatFollow);
+    BOF3_INJECT(Area104_DrawEngineGauge);
+    BOF3_INJECT(Area104_BoatTurn);
+    BOF3_INJECT(Area104_BoatTurnStep);
+    BOF3_INJECT(Area104_BoatSpin);
+    BOF3_INJECT(Area104_SteamWait);
+    BOF3_INJECT(Area104_TideRaceTail);
+    BOF3_INJECT(Area104_TideCountdown);
     BOF3_INJECT(Area104_BuildMinimap);
     BOF3_INJECT(Area104_MinimapShade);
     BOF3_INJECT(Area104_DrawPanel);

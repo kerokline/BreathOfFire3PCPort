@@ -106,11 +106,11 @@ const sh::Clone kAll[] = {
     R_CALL(Field_SlopeBetween, 0x5280A0, 0x4F, kCalls5280A0, 0xFFu),
     R_CALL(Field_RaisedEdgeTurns, 0x528190, 0x122, kCalls528190, 0),
     R_CALL(Field_ReadCellsRaised, 0x5287B0, 0xC3, kCalls5287B0, 0),
-    R_LEAF(LeaderPanel_Run, 0x528880, 0x12),
-    R_LEAF(LeaderPanel_S0, 0x5288A0, 0x12),
-    R_STATE(LeaderPanel_S0Begin, 0x5288C0, 0x75, kCalls5288C0),
-    R_LEAF(LeaderPanel_S0Wait, 0x528940, 0x26),
-    R_LEAF(LeaderPanel_S0End, 0x528970, 0x2C),
+    R_LEAF(FishingPanel_Run, 0x528880, 0x12),
+    R_LEAF(FishingPanel_S0, 0x5288A0, 0x12),
+    R_STATE(FishingPanel_S0Begin, 0x5288C0, 0x75, kCalls5288C0),
+    R_LEAF(FishingPanel_S0Wait, 0x528940, 0x26),
+    R_LEAF(FishingPanel_S0End, 0x528970, 0x2C),
 };
 #undef R_CALL0
 #undef R_CALL
@@ -308,7 +308,7 @@ const sh::DataTable kTables[] = {
     R_TABLE(PartyFormAction18_Form1States), R_TABLE(PartyAction18_Form1States),
     R_TABLE(PartyFormAction18_Form2States), R_TABLE(PartyAction18_Form2States),
     R_TABLE(PartyFormAction18_Forms), R_TABLE(PartyAction18_Forms),
-    R_TABLE(LeaderPanel_Stages), R_TABLE(LeaderPanel_Stage0Steps),
+    R_TABLE(FishingPanel_Stages), R_TABLE(FishingPanel_Stage0Steps),
 };
 #undef R_TABLE
 
@@ -317,7 +317,7 @@ const sh::DataTable kTables[] = {
 // 0x90385F, Field_InputFlags, Field_ScriptFlags, Field_Request and the wait
 // word): Field_DirectionSteps and the cell-ahead offsets (.data image tables,
 // seeded so that each row's boundaries are met), Text_Records' first 16 bytes
-// (the pickups' and the strike's name copy), and the leader panel's cells
+// (the pickups' and the strike's name copy), and the fishing panel's cells
 // 0x6BC700.. and 0x939A00.. (effect_1e's regions).
 const sh::Region kRegions[] = {
     {Field_DirectionSteps_addr, 0x40},
@@ -414,8 +414,8 @@ void SeedIndex(unsigned k) {
     case k18Form2: s[2] = static_cast<unsigned char>(sh::Next() % PartyAction18_Form2States_count); break;
     case k18Form0Sub0: s[3] = static_cast<unsigned char>(sh::Next() % PartyAction18_Form0Sub0Steps_count); break;
     case k18Form0Sub1: s[3] = static_cast<unsigned char>(sh::Next() % PartyAction18_Form0Sub1Steps_count); break;
-    case kPanelRun: s[2] = static_cast<unsigned char>(sh::Next() % LeaderPanel_Stages_count); break;
-    case kPanelS0: s[3] = static_cast<unsigned char>(sh::Next() % LeaderPanel_Stage0Steps_count); break;
+    case kPanelRun: s[2] = static_cast<unsigned char>(sh::Next() % FishingPanel_Stages_count); break;
+    case kPanelS0: s[3] = static_cast<unsigned char>(sh::Next() % FishingPanel_Stage0Steps_count); break;
     default: break;
     }
 }

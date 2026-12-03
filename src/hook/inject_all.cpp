@@ -696,7 +696,7 @@
 #include "game/rest_1a.h"
 #include "game/field/member.h"
 #include "game/rest_1f.h"
-#include "game/field/leader_panel.h"
+#include "game/field/fishing_panel.h"
 #include "game/field/field_core.h"
 #include "game/rest_1d.h"
 #include "game/field/party_action.h"
@@ -2167,12 +2167,12 @@ void InjectAll() {
                                 // patches bytes inside its 30 (DIVERGENCE.md, cheats.cpp, widescreen.cpp)
     EffectKind27_Inject();
     EffectKind21FromEffect1d_Inject();
-    if (bof3::WantsShadow("effect_1e")) effect_1e::SelfTest();          // round 13 group E1E (0x528CD0..0x52A6B0: the leader's state 9, LeaderPanel_Stages'
+    if (bof3::WantsShadow("effect_1e")) effect_1e::SelfTest();          // round 13 group E1E (0x528CD0..0x52A6B0: the leader's state 9, FishingPanel_Stages'
                                 // stages 2..9 and five of stage 1's steps): its clones' calls re-aimed at the scenario
                                 // harness's recorders, its eight steps tables swapped for the fuzz only; after
                                 // ScenarioHarnessEkh_Inject (none of its eight rows is E1E's); no module patches bytes
                                 // inside its 48 (DIVERGENCE.md, cheats.cpp, widescreen.cpp)
-    LeaderPanelFromEffect1e_Inject();
+    FishingPanelFromEffect1e_Inject();
     Effect1A_Inject();          // round 13 group E1A (0x462B00..0x4672F0: the dispatchers of effect kinds 1, 2, 3, 5,
                                 // 7, 8, 9, 0xA..0x10, 0x16, 0x1A, 0x5C, the states of kinds 1, 3, 5, 7, 0xA, 0xC, 0xD,
                                 // 0xF, 0x1A and the panel draws EffectHud_*): its clones' calls re-aimed at the
@@ -2509,7 +2509,7 @@ void InjectAll() {
                                 // only; after every harness's inject and Rest0A_Inject (its callers reach R0A by the
                                 // address); no module patches bytes inside its 49 (DIVERGENCE.md, cheats.cpp,
                                 // widescreen.cpp)
-    LeaderPanel_Inject();
+    FishingPanel_Inject();
     FieldCore_Inject();
     if (bof3::WantsShadow("rest_1d")) rest_1d::SelfTest();            // round 14 wave-one group R1D (0x520E10..0x5226C1: party sets 9..12's field actions -
                                 // their 27 dispatchers and 19 state handlers and cell probes): its clones' calls
