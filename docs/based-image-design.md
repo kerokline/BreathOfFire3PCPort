@@ -653,3 +653,373 @@ beside it, which is small and comes first in WB3. WB5 last.
   ranges where Linux and Windows place a 64-bit module; not measured here.
 - **WA1's verdict counts** differ by one between its doc and its TSV
   (section 5); the TSV's are quoted.
+
+## 13. The based Windows executable and DLL, to the line (stage C, WC0-d2)
+
+**Status:** PROPOSED (2026-12-03, stage C's unit WC0-d2, on
+`wide-image/WC0-d2` at `main` `068553b6`). Section 3.3 gave the shape ("a
+PE32+ without `.stub`, `.game` and `.pool`, `DYNAMIC_BASE` allowed"); this
+section gives the file, its checks, the DLL's link and the start, so that
+WC1-e (`tools/make_exe.py --based`, `tools/pe_read.py`, `CMakeLists.txt`)
+writes and does not decide. Nothing under `src/` or `tools/` was changed to
+write it, and no game ran. What ran is a scratch probe (13.1), outside the
+tree. The owner's call 4 (the DLL linked high or low; stage C doc section 7)
+is open: 13.8 gives both answers side by side, the recommended one first.
+
+### 13.1 What was measured
+
+A scratch probe in `D:\bof3x-runs\sc\wc0d2-scratch` (not a repo file):
+`write_based.py` writes a based-layout `bof3x.exe` with `make_exe.py`'s own
+builders (`build_idata(rva, 64)`, `build_entry64`, `build_rsrc`,
+`build_version`, `manifest(64)`) at a chosen preferred base and header bits;
+`probe_dll.cpp`, built with `x86_64-w64-mingw32-clang++`, stands in for
+`bof3x.dll` and exports `Engine_Main`, which prints where the loader put the
+executable, the DLL, the main thread's stack, a `malloc` block, a
+`VirtualAlloc(nullptr)` block and a `CreateThread(..., 0, ...)` thread's
+stack, and the process's user shadow stack policy. The desktop, Windows 11
+build 26300; each variant run three times, exit 0 every time:
+
+| Variant | Executable: preferred base, `Characteristics`, `DllCharacteristics` | DLL link | Executable at | DLL at | Main stack, `malloc`, `VirtualAlloc` |
+|---|---|---|---|---|---|
+| `high` (**the design**) | `0x140000000`, `0x2E`, `0x60` | `--dynamicbase --high-entropy-va` (`0x160`) | `0x7FF6492F0000` (all three runs) | `0x7FF81C070000` | above 4 GB: `0xE39A6FF8BC`, `0x23112448040`, `0x231121B0000` (run 1; the others alike) |
+| `low` | the same | `--disable-dynamicbase --image-base 0x10000000` (`0x120`) | `0x7FF60CFF0000` | `0x10000000` | above 4 GB |
+| `stripped` | `0x140000000`, **`0x2F`** (`RELOCS_STRIPPED` set), `0x60` | high | **`0x140000000`**, the preferred base | `0x7FF81C070000` | **below 4 GB**: `0x15FEAC`, `0x92F040`, `0x480000` |
+| `noaslr` | `0x140000000`, `0x2E`, **`0x0`** | high | `0x140000000` | `0x7FF81C070000` | **below 4 GB**: `0x15FEAC`, `0x8B0040`, `0x480000` |
+| `lowpref` | **`0x400000`**, `0x2E`, `0x60` | high | **`0x7A0000`**, below 4 GB | `0x7FF81C070000` | above 4 GB |
+
+Read from it:
+
+- **A `DYNAMIC_BASE` executable with no `.reloc` loads and runs.** The
+  loader moved the `high` file off its preferred base with nothing to fix:
+  `build_entry64`'s five calls are RIP-relative and the import thunks are
+  RVAs, so the code holds no absolute address (`make_exe.py:365-398`, its
+  docstring `:329-336`). The entry handed `Engine_Main` the executable's
+  base as the hinstance (`0x7FF6492F0000`) and show 10.
+- **`DYNAMIC_BASE` with `HIGH_ENTROPY_VA` is what puts the rest of the
+  process above 4 GB**, as [`x64-build-design.md`](x64-build-design.md) 2's
+  `aslr` column measured; with either bit missing in effect (`noaslr`, or
+  `stripped`, where `RELOCS_STRIPPED` keeps the file at its preferred base),
+  the main stack lies at `0x60000..0x160000` and the heap bottom-up below
+  4 GB, as in the narrow process. So `RELOCS_STRIPPED` must be clear.
+- **The preferred base must lie above 4 GB.** At `0x400000` with
+  `DYNAMIC_BASE`, the loader moved the file only to `0x7A0000`.
+- **The executable's stack reserve is every default thread's**: the
+  `CreateThread(nullptr, 0, ...)` thread's limits spanned `0x100000`, the
+  header's `SizeOfStackReserve`, in every run.
+- **User shadow stacks were off**: `GetProcessMitigationPolicy
+  (ProcessUserShadowStackPolicy)` gave `EnableUserShadowStack 0` (flags
+  `0x100`) for an executable with no extended characteristics. The DLLs lld
+  links carry one debug directory entry, type 2 (CodeView, the `.buildid`
+  section), and no type 20 (`IMAGE_DEBUG_TYPE_EX_DLLCHARACTERISTICS`): read
+  from the probe DLL and from the narrow 64-bit `bof3x.dll` of
+  `D:\bof3x-runs\sb2\round\build-x86_64` (`0a1e250c`), whose
+  `DllCharacteristics` is `0x120`.
+
+### 13.2 The file, field by field
+
+The narrow 64-bit file for comparison is `make_exe.py --width 64` at this
+tip (written to the scratch directory, `--version 0.0.0`; `pe_read.py`'s
+dump; sha256 `911073df...5231c1`).
+
+| Field | Narrow x86-64 `bof3x.exe` (today) | **Based `bof3x.exe`** | Why |
+|---|---|---|---|
+| DOS header, `e_lfanew` | `0x40` | the same | |
+| `Machine` | `0x8664` | the same | `WIDTHS[64]` (`make_exe.py:131`) |
+| `NumberOfSections` | 6 | **3** | 13.3 |
+| `TimeDateStamp` | `exe_layout::kTimestamp`, `0x6ACC8E00` | **the same** | `DetectHost` reads it (13.4) |
+| `Characteristics` | `0x002F` | **`0x002E`**: `EXECUTABLE_IMAGE`, `LINE_NUMS_STRIPPED`, `LOCAL_SYMS_STRIPPED`, `LARGE_ADDRESS_AWARE`; **`RELOCS_STRIPPED` clear** | 13.1, `stripped` |
+| optional header magic | `0x20B` | the same | |
+| linker version | 14.0 | the same | Windows reads no signature below 3.0 (`make_exe.py:75-83`) |
+| `AddressOfEntryPoint`, `BaseOfCode` | `0x587000` | **`0x1000`** | `.text` the first section |
+| `ImageBase` | `0x400000` | **`0x140000000`** | above 4 GB (13.1, `lowpref`); the x64 linkers' executable default. One constant in `make_exe.py` (`BASED_IMAGE_BASE`); the engine never reads it |
+| alignment (section, file) | `0x1000`, `0x200` | the same | |
+| OS, image, subsystem versions | 5.2, 0.0, 5.2 | the same | `WIDTHS[64]`; loaded at 5.2 in every probe run |
+| `SizeOfImage` | `0x58F000` | **`0x9000`** with today's icon (`.rsrc` `0x5620` bytes); the end of `.rsrc`, page-aligned, whatever its size | |
+| `SizeOfHeaders` | `0x400` | the same | |
+| `Subsystem` | 2 (GUI) | the same | |
+| `DllCharacteristics` | `0x0000` | **`0x0060`**: `HIGH_ENTROPY_VA` (`0x20`), `DYNAMIC_BASE` (`0x40`); no other bit | 13.5 |
+| stack reserve, commit | `kStackReserve` `0x100000`, `kStackCommit` `0x10000` | **the same constants** | 13.6 |
+| heap reserve, commit | `0x100000`, `0x1000` | the same | |
+| data directories | 1 import, 2 resource, 12 IAT | **the same three**; 5 (base relocation) and 6 (debug) empty; 4 (certificate) only when signed | 13.5 |
+| `.stub` `0x401000` +`0x1C3000` | uninitialised RWX code | **absent** | design 3.3; the window holds it (`exe_window_win32.cpp`) |
+| `.game` `0x5C4000` +`0x37B000` | uninitialised RW | **absent** | the same |
+| `.pool` `0x93F000` +`0x48000` | the stamp, RW | **absent**: the start-up writes the stamp into the window (`exe_window_win32.cpp:105-110`) | the same |
+| `.text` | RVA `0x587000`, `0x62` bytes, code RX | **RVA `0x1000`**, the same bytes | `build_entry64(slots, 0x1000)` |
+| `.idata` | RVA `0x588000`, `0x118` bytes, RW | **RVA `0x2000`**, the same layout | `build_idata(0x2000, 64)` |
+| `.rsrc` | RVA `0x589000`, `0x5620` bytes, R | **RVA `0x3000`** | `build_rsrc`, `manifest(64)`, the same version block |
+| imports | `KERNEL32.dll`: `ExitProcess`, `GetModuleHandleW`, `GetCommandLineA`, `GetStartupInfoA`; `bof3x.dll`: `Engine_Main` | the same | |
+| resources | `RT_ICON` 1..5, `RT_GROUP_ICON` `BOF3_ICON`, `RT_VERSION` 1, `RT_MANIFEST` 1 | the same | `Game_WinMain`'s `LoadIconA` (`make_exe.py:139`) |
+
+### 13.3 What the 64-bit writer keeps, and what it drops
+
+- **Kept whole:** `build_idata(rva, 64)` (`make_exe.py:282-320`),
+  `build_entry64(slots, text_rva)` (`:365-398`), `build_rsrc` (`:230-279`),
+  `brand_icon`, `build_version`, `manifest(64)` (amd64, the same
+  declarations: common controls 6, per-monitor DPI v2, UTF-8 code page, long
+  paths). The probe ran them unchanged at `.text` `0x1000`, `.idata`
+  `0x2000`, `.rsrc` `0x3000`.
+- **Dropped in the based file:** the three big sections and their RVAs from
+  `read_layout` (`StubVa`, `GameVa`, `PoolVa` and sizes, `OwnVa`), the pool
+  stamp's file bytes (`POOL_STAMP`, `:93`), and `check_base` (`:416-428`),
+  whose rules are the 16 MB reach and the linked span of an image at its
+  base: neither applies to a file that is not the image. `read_layout`
+  stays the source of `Timestamp`, `StackReserve`, `StackCommit`.
+- **`write()`** takes a `based` argument (with `width == 64` only). The
+  section list is `.text`, `.idata`, `.rsrc` from RVA `0x1000`; the
+  optional header is the PE32+ pack (`:498-507`) with `BASED_IMAGE_BASE`,
+  `0x60` and the based `Characteristics`. The 32-bit and the narrow 64-bit
+  paths do not change: both files byte for byte as before (13.10 gives the
+  sha256s of this tip).
+- **`--based` refuses `--width 32` and `--image-base`.** A moved based image
+  is the run-time variable `BOF3X_IMAGEBASE`, read by the DLL's start-up
+  (`exe_window_win32.cpp:74-87`), not another file (13.9).
+
+### 13.4 The stamp `DetectHost` reads
+
+The based `DetectHost` (`host_win32.cpp:31-60`, compiled under
+`BOF3X_BASED`) reads the main module's header from
+`GetModuleHandleW(nullptr)` and refuses, by name: a PE32 (`:37-40`);
+Capcom's stamp, `image::kTimestamp` (`:41-43`); a stamp other than
+`exe_layout::kTimestamp` (`:44-47`); a first section named `.stub`, the
+narrow `bof3x.exe` (`:48-52`). So the based file carries
+**`exe_layout::kTimestamp` and `.text` first**, and needs no stamp of its
+own. The two DLLs refuse each other's executable: the narrow `DetectHost`
+(`:62-111`) narrows the main module's base first (`:67`, `Low32`, a Fatal
+above 4 GB, which the based file always is) and, failing that, wants `.stub`
+at its RVA (`:98-100`); the based one refuses `.stub` (`:48`). Nothing else
+in the based DLL reads the executable's header for the image: `bind.cpp`'s
+`Mode()` is the constant 2 there (`bind.cpp:188-204`; design 2.5).
+
+### 13.5 `DYNAMIC_BASE`, `HIGH_ENTROPY_VA`, `RELOCS_STRIPPED`, and no `CETCOMPAT`
+
+- **`DYNAMIC_BASE` and `HIGH_ENTROPY_VA` set, `RELOCS_STRIPPED` clear,
+  preferred base `0x140000000`, no `.reloc`.** Each of the four is needed
+  for the process to lie above 4 GB (13.1); together they gave it in every
+  run. This is the owner's call 6 ("the based exe stays above 4 GB, the
+  louder failure"): with the stack, the heap, the system's blocks and the
+  executable all high, a word that was never widened reads below 4 GB,
+  where design 2.4 measured only two system pages.
+- **No `NX_COMPAT`** (`0x100`): a 64-bit process has DEP on whatever the bit
+  says (documented by Microsoft; not measured here), and the narrow 64-bit
+  file runs with `0x0000`. The bit is left out so that `0x60` is the whole
+  rule. If a signing or scanning tool asks for it, adding it changes no
+  placement.
+- **`CETCOMPAT` is not set** (R7). It is not a `DllCharacteristics` bit: it
+  is bit 0 of `IMAGE_DLLCHARACTERISTICS_EX`, carried by a debug directory
+  entry of type 20. `make_exe.py` writes no debug directory, so the based
+  file has none, and `verify` checks that directory 6 is empty. The task
+  switch moves `rsp` and returns on another stack
+  (`task_switch_x86_64.h`), which a shadow stack would refuse; the probe's
+  process had shadow stacks off (13.1). For the DLL, `verify` checks that no
+  type 20 entry sets the bit (lld writes one only when asked; neither probe
+  DLL nor the narrow `bof3x.dll` has one).
+- **No load-config directory** (10): no control-flow-guard table, nothing for
+  the loader to enforce on the executable.
+
+### 13.6 The stack reserve
+
+**`exe_layout::kStackReserve` and `kStackCommit` (`0x100000`, `0x10000`), as
+the narrow file.** The game does not run on this stack: `Engine_Main` moves
+the engine to the window's stack, words `0x60000..0x160000`, at once
+(`exe_host.cpp:763-771`, `RunOnPlacedStack`; design 2.3). On the
+executable's own stack run only the loader, `bof3x.dll`'s initialisers (the
+`.CRT$XCB` entry, `exe_window_win32.cpp:126-130`, every namespace-scope table,
+`DllMain`), the entry and `Engine_Main` up to the switch. But the header's
+reserve is also **every thread's that is created with a stack size of 0**
+(13.1): `os::ThreadStart` (`src/os/win32/thread_start.cpp:28`), the crash
+reporter's thread and its self-test (`crash_win32.cpp:287, 299`), and SDL's
+and the system's own threads. A smaller reserve would shrink all of them, so
+the value stays, and no new layout constant is made.
+
+### 13.7 What `make_exe.py verify` checks for the based file
+
+`verify(layout, out, dll, version, tag, base, width=64, based=True)`; each
+line a failure that deletes the output, as today (`make_exe.py:659-663`):
+
+1. width 64 (magic `0x20B`), `Machine` `0x8664`;
+2. `Characteristics` `0x2E`, and by its own line **`RELOCS_STRIPPED`
+   clear** (13.1, `stripped`);
+3. `DllCharacteristics` exactly **`0x60`**, with named lines for
+   `DYNAMIC_BASE` set and `HIGH_ENTROPY_VA` set;
+4. `ImageBase` `0x140000000`, and at or above `0x100000000` (13.1,
+   `lowpref`);
+5. data directories: 1, 2 and 12 non-empty and **every other one empty**
+   except 4 when signed (the certificate rule, `:601-614`, unchanged). This
+   is "no base relocation directory" (5), "no debug directory, so no
+   `CETCOMPAT`" (6, R7) and "no load config" (10) in one rule;
+6. sections exactly `.text`, `.idata`, `.rsrc`, so **no `.stub`, `.game` or
+   `.pool`** (the test `DetectHost` makes, `host_win32.cpp:48`); `.text` at
+   RVA `0x1000`; the existing order and overlap check (`:588-593`) and
+   `SizeOfImage` the aligned end (`:594`);
+7. `TimeDateStamp` `exe_layout::kTimestamp` (`:543`);
+8. stack reserve and commit the layout's (`:547-548`); subsystem 2,
+   subsystem version 5.2, linker version 14.0 (`:541, 549-551`);
+9. the entry inside `.text` and its five `call [rip + disp32]` landing in
+   the image's RVAs (`:572-587`, the 64-bit branch, unchanged); the
+   `OwnVa` check (`:575`) is not made;
+10. imports, resources, version block, manifest needles with `amd64`
+    (`:595-600, 615-622`), unchanged;
+11. the DLL (`--dll`): width 64, exports `Engine_Main` (`:623-628`); its
+    debug directory sets no `CETCOMPAT` (a type 20 entry with bit 0); and
+    the link of call 4's answer (13.8): high, `DYNAMIC_BASE` and
+    `HIGH_ENTROPY_VA` set and a base relocation directory; low,
+    `DYNAMIC_BASE` clear, `ImageBase` `0x10000000` and a base relocation
+    directory.
+
+The narrow checks that do not apply are not made: `check_base`, the three
+big sections' VAs and sizes and the pool stamp (`:553-571`), `DYNAMIC_BASE`
+clear (`:545`), `RELOCS_STRIPPED` set (`:544`). `pe_read.py` gains one
+reader, `debug_entries()` (directory 6: each entry's type and its data;
+`[]` when the directory is empty), and its dump prints the non-empty
+directories and any type 20 flags; the rest of `Pe` reads a based file
+already (the probe's `write_based.py` reads its output with it).
+
+### 13.8 The based DLL: call 4, both answers
+
+Today one line links the DLL for every Windows build:
+`target_link_options(bof3x PRIVATE -Wl,--disable-dynamicbase
+-Wl,--image-base,0x10000000)` (`CMakeLists.txt:498`). In the based build it
+becomes one of the two below, under `if(BOF3X_BASED)`, the narrow line in
+the `else()`; nothing else in the link changes (the libraries, the `.reloc`
+section lld keeps for a DLL).
+
+| | **High (recommended)**: `DYNAMIC_BASE` with `HIGH_ENTROPY_VA` | Low: the narrow DLL's fixed base |
+|---|---|---|
+| Link options | `-Wl,--dynamicbase -Wl,--high-entropy-va`; no `--image-base`, so lld's DLL default `0x180000000` (read from the probe DLL) | `-Wl,--disable-dynamicbase -Wl,--image-base,0x10000000`, today's line |
+| `DllCharacteristics` (measured) | `0x160` | `0x120` (lld sets `HIGH_ENTROPY_VA` alone, which does nothing without `DYNAMIC_BASE`: x64-build-design 1.4's "reader's trap") |
+| Where it lay (13.1) | `0x7FF81C070000`, every run | `0x10000000`, every run |
+| `verify`'s DLL line (13.7, 11) | `DYNAMIC_BASE` and `HIGH_ENTROPY_VA` set; base relocation directory non-empty | `DYNAMIC_BASE` clear; `ImageBase` `0x10000000`; base relocation directory non-empty |
+| A `Low32` of an address of ours | a Fatal (the based `Low32` tests the window, design 3.2) | **also a Fatal**: the DLL lies outside the window too |
+| A bare narrowing of ours widened back by a plain cast (one the census missed) | faults on Windows as on Linux | **runs silently on Windows** (the low 32 bits are the address); only the PIE ELF faults |
+| The quicksave's `dll_base` (design 7: the page number) | the high base's page number. Exact load while the DLL keeps its base: the same base in every run measured on one boot; across a reboot not measured, so assumed to move; then the load is by name, the rule the PIE ELF already has (accepted 2026-12-01) | exact across runs and boots, as the narrow builds today |
+| The crash reporter and `llvm-symbolizer` | module + offset (design 8, outside the window); the symbolizer is given the offset | VAs at `0x10000000`, as HANDOFF's symbolizer note assumes |
+| Call 6's reason | consistent: nothing of ours below 4 GB on either system | our code and statics are the only things of ours below 4 GB on Windows |
+| The window (design 2.1: `0x200000000000`) | apart | apart |
+
+**Recommended: high**, by call 6's reason and the bare-narrowing row:
+the `Low32` row is the same either way, so the case for high is what a
+missed bare cast does on Windows, plus one rule (everything high) on both
+systems. Low keeps the exact quicksave across boots, which the based ELF
+gave up already. When the owner answers, the chosen column is marked
+decided (2026-12-03) and the other kept as the alternative not taken;
+WC1-e writes the chosen column's link line and `verify` line and nothing
+else.
+
+### 13.9 Where the files are written, and how they are started
+
+- **Written:** `cmake --preset x86_64-based && cmake --build
+  build-x86_64-based` writes `build-x86_64-based/bof3x.dll`, then
+  `build-x86_64-based/bof3x.exe` by `make_exe.py --width 64 --based --dll
+  ... --out ...` and its stamp `bof3x_exe.verified` (the custom command of
+  `CMakeLists.txt:525-544`, given `--based` when `BOF3X_BASED`), and the
+  player's launcher `bof3x-launcher.exe` (`:582`, built in every tree; its
+  sources and flags do not depend on `BOF3X_BASED`). In the based tree:
+  the DLL loses `EXCLUDE_FROM_ALL` (`:508`) and `_bof3x_all` stays `ALL`
+  (`:502-510`), so `bof3x_exe` is in `all`; **`bof3x_exe_moved`
+  (`:551-570`) is not defined**: today it would write a narrow
+  `bof3x-A00000.exe` that passes the narrow `verify` and that the based DLL
+  refuses (`.stub`). `bof3x_compile` stays.
+- **The build preset** `x86_64-based` lists `targets: ["bof3x_compile"]`
+  (`CMakePresets.json`), so `cmake --build --preset x86_64-based` builds no
+  link until that list changes. The file is WC1-x's; until then the plain
+  `cmake --build build-x86_64-based` builds `all`.
+- **Started:** the x86-64 trees build no developer launcher
+  (`CMakeLists.txt:615`, `if(BOF3X_HOSTED_BUILD)`). The based run is the
+  player's launcher with `--no-config --host exe` from a launcher copy of
+  the based tree's `bof3x-launcher.exe`, `bof3x.exe` and `bof3x.dll` (and
+  the two `.tsv` files): `BOF3X_SELFTEST_ONLY=1 BOF3X_EXEFILE=1
+  <copy>\bof3x-launcher.exe --game <dir> --no-config --host exe`, as the
+  narrow exe host's self-test (HANDOFF "Self-tests, headless").
+  `StartGame` (`src/launcher/start.cpp:315-350`) starts `bof3x.exe` beside
+  the launcher with `BOF3X_LAUNCHER=1` (`:323`), so `HandOffToLauncher`
+  (`exe_host.cpp:701-702`) returns at once, and under the self-test waits
+  for the exit code. `BOF3X_EXEFILE=1` is read by the launcher
+  (`start.cpp:41-48`) and the engine as in the narrow build; nothing in it
+  depends on the executable's layout. The hosted-only switches are handed
+  to `bof3x-launcher-dev.exe` (`ui/main.cpp:861`), which no 64-bit copy has,
+  so they stop by name, and `RefuseHostedSwitches` refuses them in the
+  executable as well (`exe_host.cpp:92-113`).
+- **`BOF3X_IMAGEBASE` with the based exe: not startable through either
+  launcher today.** The player's launcher hands a base other than
+  `0x400000` to the developer launcher (`ui/main.cpp:871`); the developer
+  launcher wants `bof3x-<BASE>.exe` (`launcher.cpp:296-305`) and fences
+  the child by reading a PE header at that base (`launcher.cpp:108-116`),
+  which in the based process lies in no module, so it stops. The based DLL
+  reads the variable itself and moves the image inside the window
+  (`exe_window_win32.cpp:74-87`), so the start needs only the variable
+  passed through: in `ui/main.cpp`, when the `bof3x.exe` beside it is based
+  (its first section not `.stub`, `DetectHost`'s own test), start it with
+  the variable and hand nothing over. No stage C unit owns that file, and
+  no stage C gate runs a moved based image on Windows (WC4-s and WC4-r run
+  at `0x400000`); it is the coordinator's to place (13.11).
+
+### 13.10 For WC1-e, by file
+
+- **`tools/make_exe.py`**: `BASED_IMAGE_BASE = 0x140000000`,
+  `BASED_CHARACTERISTICS = 0x002E`, `BASED_DLL_CHARACTERISTICS = 0x0060`;
+  `--based` (with `--width 64`; refuses `--image-base`); `write(...,
+  based)` as 13.3; `verify(..., based)` as 13.7, with call 4's DLL line; the
+  docstring's "No relocations, no dynamic base" given the based exception;
+  the print line names "based" and the `DllCharacteristics`.
+- **`tools/pe_read.py`**: `debug_entries()`; the dump prints the non-empty
+  directories and a type 20 entry's flags.
+- **`CMakeLists.txt`**: the DLL's link by call 4 (13.8); `--based` on the
+  `bof3x_exe` command under `BOF3X_BASED`; `bof3x_exe_moved` not defined
+  there; the DLL and `bof3x_exe` in `all` of the based tree; the comment at
+  `:489-510` brought to it.
+- **Unchanged files, by sha256** (`make_exe.py` at this tip, `--layout
+  src/hook/exe_layout.h --version 0.0.0`, no `--dll`): 32-bit
+  `0f0a3ccf4c54a825e92fb754edb03fdb7d4f1b84fc57cdf4fd9d6bae81da8831`; `--width
+  64` `911073df1072cfb7442e05e7c83caa126dc56da69f694b17d978ffe5035231c1`;
+  `--width 64 --image-base 0xA00000`
+  `9204d0fe6009f4796f443eff0bbea18133faf08314ab676062ba80575076b1f4`. The
+  same three commands after WC1-e give the same three sums (the build's own
+  files differ only in the version block's numbers and tag).
+
+### 13.11 Where the code and the design disagree today
+
+- **Design 3.3 says "`DYNAMIC_BASE` allowed"; it is required**, with
+  `HIGH_ENTROPY_VA`, `RELOCS_STRIPPED` clear and a preferred base above
+  4 GB: with any one of them missing the executable or the rest of the
+  process lies below 4 GB (13.1).
+- **`make_exe.py`'s docstring and `verify`** say "no dynamic base" and check
+  `DYNAMIC_BASE` clear and `RELOCS_STRIPPED` set for every file
+  (`:20, 544-545`); right for the narrow files, wrong for the based one.
+- **`CMakeLists.txt:551-570`** would write a narrow moved executable in the
+  based tree once `_bof3x_all` is `ALL` there.
+- **The `x86_64-based` build preset** (`CMakePresets.json`, WC1-x's) builds
+  `bof3x_compile` alone, while WC1-e's row puts the DLL and the exe in `all`.
+- **`BOF3X_IMAGEBASE`**: design 3.3 keeps it, the based DLL honours it, and
+  neither launcher can start it (13.9). No unit owns `ui/main.cpp`.
+- **Stage C doc section 7, call 4's reason** ("a missed narrowing of our
+  address faults"): for a `Low32`, it faults with either answer (13.8); the
+  difference is a bare narrowing.
+- **The stage C doc's row cites `host_win32.cpp:22-38`** for the stamp: the
+  based `DetectHost` is `:22-60` at this tip; `CMakeLists.txt:498` holds.
+- **Tools that take the main module's base for the image's**
+  (`tools/proc_image.py:4-8, 41`, `tools/task_stacks.py:68-74`,
+  `tools/crash_report.py:14, 121-124`): in the based process the executable is
+  not the image. Not used by stage C's gates; their based form is not
+  designed here.
+- **`os/placed.h:5-6` and `exe_layout.h:49-52`** say the main thread's stack
+  lies at `0x60000..0x160000` by the executable's header: true of the
+  narrow process only; in the based one the header's stack lies high (13.1)
+  and the window's stack is the engine's.
+
+### 13.12 Not verified
+
+- **The based `bof3x.dll` and `bof3x.exe` themselves**: nothing was linked;
+  the probe's DLL is a stand-in with one export. That the real DLL's
+  `.CRT$XCB` entry, `RunOnPlacedStack` and the game run under the high
+  executable is WC4-s's.
+- **One machine, one boot**: Windows 11 build 26300. Not tried: Windows 10,
+  Server, Windows on ARM (x64 emulation), Wine or Proton; a system with
+  mandatory ASLR forced (`ForceRelocateImages`, with or without "require
+  relocations"), where a file with no `.reloc` may be refused (the fallback
+  is an empty `.reloc` block); a reboot (whether the DLL's high base
+  moves); a system with user shadow stacks enforced in strict mode.
+- **NX_COMPAT** left out on the strength of the documented rule for 64-bit
+  processes, not a measurement.
+- **A signed based file**: the certificate rule is the narrow one; not
+  signed or re-verified here.
+- **The launcher's start of the based exe** is read, not run (13.9).
