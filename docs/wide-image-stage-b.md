@@ -1054,7 +1054,33 @@ compile were run by WB5c at `21499eea`, whose sources are this tip's; they
 were not run again on the tip, and the narrow ELF's self-test ran on WB5a's
 and WB5b's branches only.
 
-**The ten state-hash routes for waves 4 and 5:** owed (the desktop, quiet and hands-off; and the narrow Linux ELF's).
+**The ten state-hash routes for waves 4 and 5, the Windows exe hosts**
+(2026-12-02 evening, the desktop quiet and the owner away;
+`D:\bof3x-runs\sb2\hash5.py`, `hash5.out`, `sh\`): the final tip's build
+(`53e5f8bf`) at 64 and 32 bits against the base hashes of the wave 3
+D-routes (`9d290115`, recorded that afternoon on the same install
+`D:\bof3x-runs\orig6\home` under the same skip list and settings), so one
+comparison covers `f490088c` and waves 4 and 5. 20 new runs, each rc 0 at
+its first attempt, no compiler seen during any, none set aside.
+
+| Route | Ticks compared | base64 against tip64 | base32 against tip32 | tip32 against tip64 |
+|---|--:|---|---|---|
+| `field_menu` | 1,409 | identical | identical | identical |
+| `menu_screens` | 1,729 | identical | identical | identical |
+| `combat` | 2,561 | identical | identical | identical |
+| `shop` | 3,137 | identical | identical | identical |
+| `dragonTransform` | 4,289 | identical | identical | identical |
+| `cutsceneAndNue` | 7,361 (7,425 at 32 bits) | identical | identical | identical |
+| `whelpBoss` | 13,121 | identical | identical | identical |
+| `worldMapAndAreaTransition` | 2,113 | identical | identical | identical |
+| `caughFish` | 3,841 | identical | identical | identical |
+| `masterAndManillo` | 5,505 | identical | identical | identical |
+
+The 64 ticks the afternoon's runs showed between the widths on
+`cutsceneAndNue` and `whelpBoss` are not the width's: here `whelpBoss` ends
+at 13,121 ticks at both widths, and `cutsceneAndNue`'s longer pair is the
+32-bit one. A run's length varies by 64 ticks from run to run; not looked
+into. Not compared: Capcom's side (the `orig7` pairs).
 
 #### What waves 4 and 5 leave for stage C
 
