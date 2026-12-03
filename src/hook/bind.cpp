@@ -4,6 +4,9 @@
 #include <algorithm>
 #include <iterator>
 #include <cstring>
+#if defined(BOF3X_BASED)
+#include <atomic>
+#endif
 
 #include "bof3/bind.gen.h"
 #include "common/image_base.h"
@@ -24,8 +27,13 @@ using bind_gen::kRows;
 // function of ours lies in bof3x.dll at 0x10000000 (CMakeLists.txt's
 // --image-base, --disable-dynamicbase; the 64-bit loader honours it too,
 // docs/x64-build-design.md 3), and Low32 is the Fatal if the DLL was ever
-// relocated above 4 GB.
+// relocated above 4 GB. Not in the based build: our code lies outside the
+// window there, so no word holds our function's own address, and a function
+// of ours becomes a word only as its own-page token (OwnToken, below;
+// docs/based-image-code-words.md 10.7, 10.8).
+#if !defined(BOF3X_BASED)
 std::uint32_t Key(const void* p) { return Low32(p); }
+#endif
 
 // DirectSoundCreate's import thunk, `jmp [0x5C4014]`, which Snd_Init calls
 // as a function (sound_rest_callees.h kDirectSoundCreate) and which is not a
@@ -194,13 +202,123 @@ int g_mode = 0;
 // never written: a code word is the token (0x7C << 24) | VA, and a call looks
 // the native function up (docs/based-image-code-words.md 2.1 to 2.3). The top
 // byte is fixed there, so it is always the measured one.
+//
+// The bucket table (code words 10.5): one 16-bit entry per 16-byte bucket of
+// Capcom's code range 0x401000..0x5C4000, the row index + 1 of the one bound
+// VA in it, 0 for none - 115,456 entries, 230,912 bytes of .bss. Built here,
+// at the first Mode(), from kBind (static data the loader filled before any
+// initialiser ran): every maker of a token calls Mode() first, and so does
+// CodeLookup, so the order of the namespace-scope initialisers that place and
+// look up code words does not matter. They run on one thread before main, so
+// the build takes no lock. The bucket rule - no two bound VAs share a bucket -
+// is also checked by tools/gen_symbols.py (write_bind), so a symbols.toml that
+// breaks it fails the build before it can fail here.
+constexpr unsigned kBuckets = kSpan / 16;
+static_assert(kSpan % 16 == 0 && kRows + 1 <= 0xFFFFu, "16-bit bucket entries over whole buckets");
+std::uint16_t g_bucketRow[kBuckets];
+
+void BuildBuckets() {
+    for (unsigned i = 0; i < kRows; ++i) {
+        const std::uint32_t va = kBind[i].va;
+        if (va - kSpanLo >= kSpan)
+            Fatal("bind: row %u, 0x%08X, lies outside the code range 0x%08X..0x%08X the bucket table covers "
+                  "(docs/based-image-code-words.md 10.5)",
+                  i, (unsigned)va, (unsigned)kSpanLo, (unsigned)kSpanHi);
+        std::uint16_t& b = g_bucketRow[(va - kSpanLo) >> 4];
+        if (b)
+            Fatal("bind: rows %u (0x%08X) and %u (0x%08X) share the 16-byte bucket 0x%08X: the bucket rule is broken "
+                  "(docs/based-image-code-words.md 10.5; tools/gen_symbols.py checks it)",
+                  (unsigned)(b - 1), (unsigned)kBind[b - 1].va, i, (unsigned)va, (unsigned)(va & ~15u));
+        b = static_cast<std::uint16_t>(i + 1);
+    }
+}
+
 int Mode() {
     if (!g_mode) {
+        BuildBuckets();
         g_table = static_cast<std::uint32_t>(kTops[0]) << 24;
         g_measured = true;
         g_mode = 2;
     }
     return 2;
+}
+
+// --- The own page (code words 10.1, 10.6) -----------------------------------
+//
+// The page right after the token range, (0x7C << 24) | 0x5C4000, 16 bytes an
+// entry, no access, never written: entry k's word is 0x7C5C4000 + 16 * k.
+// Entries 0..15 are the import slots' (Bind_ImportThunk, in kSlots' order, so
+// a slot's word is the narrow 64-bit build's thunk word; 0..13 used), entries
+// 16..255 the functions of ours OwnToken gives a word, in the order of their
+// first calls. The entries are written on the start-up thread alone, each
+// once, before its word is returned (code words 10.3, checked: OwnWriter);
+// CodeLookup reads them from any thread, so a store is a release and a load
+// an acquire - a plain mov on x86-64, and right on ARM64.
+constexpr std::uint32_t kOwnBytes = 0x1000;   // the narrow build's kThunkBytes
+constexpr unsigned kOwnStride = 16, kOwnEntries = kOwnBytes / kOwnStride;   // 256
+constexpr unsigned kOwnFirst = 16;            // entries 0..15: the import slots
+static_assert(std::atomic<const void*>::is_always_lock_free, "the own page is read in a signal handler");
+std::atomic<const void*> g_own[kOwnEntries];  // constant-initialised to null (C++20)
+unsigned g_ownNext = kOwnFirst;
+std::uint32_t g_ownThread = 0;                // os::ThreadId() of the first writer
+
+std::uint32_t OwnWord(unsigned k) { return (g_table | kSpanHi) + kOwnStride * k; }
+
+// The writers' thread rule: the first writer's thread, and a Fatal naming both
+// threads for a write from another.
+void OwnWriter(const char* who) {
+    const std::uint32_t t = os::ThreadId();
+    if (!g_ownThread) g_ownThread = t;
+    if (t != g_ownThread)
+        Fatal("bind: %s on thread %u: the own page is written by the start-up thread %u alone "
+              "(docs/based-image-code-words.md 10.3)",
+              who, (unsigned)t, (unsigned)g_ownThread);
+}
+
+// The native function a code word names, or null (a miss); no Fatal, so the
+// self-test can look a miss up. Mode() first: it builds the bucket table on
+// the first use (code words 10.4).
+const void* Lookup(std::uint32_t word) {
+    Mode();
+    const std::uint32_t off = word - (g_table | kSpanLo);
+    if (off < kSpan) {   // the token range
+        const unsigned r = g_bucketRow[off >> 4];   // row + 1, 0 for none
+        if (r && kBind[r - 1].va == (word & 0xFFFFFFu)) return kBind[r - 1].ours;
+        if ((word & 0xFFFFFFu) == kDirectSoundThunk) return reinterpret_cast<const void*>(&DirectSoundThunk);
+        return nullptr;
+    }
+    if (off - kSpan < kOwnBytes)   // the own page
+        return (off & (kOwnStride - 1)) ? nullptr
+                                         : g_own[(off - kSpan) / kOwnStride].load(std::memory_order_acquire);
+    // the trap Img(va) of an unbound VA: window + word, the window's .stub, no
+    // access - a call faults there and the reporter names the VA, as the narrow
+    // build's call faults on its .stub
+    if (word - Img(image::kCodeLo) < kSpan) return Wide(const void*, word);
+    return nullptr;
+}
+
+// A word CodeLookup cannot answer: a Fatal before the call, which says what
+// kind of word it was.
+[[noreturn, gnu::noinline, gnu::cold]] void CodeMiss(std::uint32_t word) {
+    const std::uint32_t off = word - (g_table | kSpanLo);
+    if (off < kSpan) {
+        const std::uint32_t va = word & 0xFFFFFFu;
+        std::uint32_t start = 0;
+        const char* fn = Bind_FuncName(va, &start);
+        Fatal("bind: a call through the token 0x%08X, VA 0x%06X (%s+0x%X): no function of ours is bound to that VA "
+              "(the bind table, symbols.toml impl; docs/based-image-code-words.md 10.4)",
+              (unsigned)word, (unsigned)va, fn ? fn : "no [[func]]", (unsigned)(va - start));
+    }
+    if (off - kSpan < kOwnBytes) {
+        const unsigned k = (off - kSpan) / kOwnStride;
+        Fatal("bind: a call through the own page's word 0x%08X, entry %u (%s): %s (docs/based-image-code-words.md "
+              "10.4)",
+              (unsigned)word, k, k < kOwnFirst ? "an import slot" : "a function of ours",
+              (off & (kOwnStride - 1)) ? "not 16-aligned" : "no function bound to it");
+    }
+    Fatal("bind: a call through 0x%08X: no code word - not a token, not the own page, not the trap "
+          "(docs/based-image-code-words.md 10.4)",
+          (unsigned)word);
 }
 #else
 int Mode() {
@@ -280,6 +398,36 @@ bool IsCodeWord(std::uint32_t word) {
     return Bind_VaOf(word) != 0;
 }
 
+#if defined(BOF3X_BASED)
+// --- common/code_word.h, the based build (code words 10.4, 10.6) ------------
+
+// Word 0: null, as the narrow builds' cast gives (a call through it faults at
+// 0 on every build). A bound VA's token: its function; DirectSoundCreate's
+// thunk's token: DirectSoundThunk; a filled own-page entry: its function; the
+// trap Img(va): window + word, no access. Any other word: CodeMiss's Fatal.
+void* CodeLookup(std::uint32_t word) {
+    if (const void* f = Lookup(word)) return const_cast<void*>(f);
+    if (word == 0) return nullptr;
+    CodeMiss(word);
+}
+
+std::uint32_t OwnToken(const void* function) {
+    if (!function) return 0;   // as Low32(nullptr)
+    Mode();
+    OwnWriter("OwnToken");
+    // entries 16 on only: a slot's function is never an OwnCode argument
+    for (unsigned k = kOwnFirst; k < g_ownNext; ++k)
+        if (g_own[k].load(std::memory_order_relaxed) == function) return OwnWord(k);
+    if (g_ownNext == kOwnEntries)
+        Fatal("bind: the own page is full: %u functions of ours, and %p has no token (docs/based-image-code-words.md "
+              "10.6)",
+              kOwnEntries - kOwnFirst, function);
+    const unsigned k = g_ownNext++;
+    g_own[k].store(function, std::memory_order_release);
+    return OwnWord(k);
+}
+#endif
+
 // --- bind.h -----------------------------------------------------------------
 
 bool Bind_Active() { return Mode() == 2; }
@@ -302,6 +450,16 @@ std::uint32_t Bind_VaOf(std::uint32_t place) {
     return Find(va) || va == kDirectSoundThunk ? va : 0;
 }
 
+#if defined(BOF3X_BASED)
+// "Is this word our function's own address, stored without Code()?"
+// (statehash.cpp's watch). In the based build no site can store one: a
+// function of ours becomes a word only through OwnCode, its own-page token,
+// and Low32 of a function pointer does not compile there
+// (common/image_base.h). So the answer is no, for every word - and not
+// because of where our code lies: a data word may equal one of our addresses
+// and still be no code word of ours (docs/based-image-code-words.md 10.8).
+std::uint32_t Bind_VaOfFunction(std::uint32_t) { return 0; }
+#else
 std::uint32_t Bind_VaOfFunction(std::uint32_t ours) {
     // the rows' indices by our address, sorted on first use (the game's thread)
     static std::uint16_t by_ours[kRows];
@@ -319,6 +477,7 @@ std::uint32_t Bind_VaOfFunction(std::uint32_t ours) {
         std::lower_bound(begin, end, ours, [](std::uint16_t i, std::uint32_t v) { return Key(kBind[i].ours) < v; });
     return p != end && Key(kBind[*p].ours) == ours ? kBind[*p].va : 0;
 }
+#endif
 
 #if defined(BOF3X_BASED)
 std::uint32_t Bind_VaOfFunction(const void* ours) {
@@ -345,17 +504,31 @@ bool Bind_TableMeasured() { return g_measured; }
 std::uint32_t Bind_TableLo() { return g_table ? g_table | kSpanLo : 0; }
 std::uint32_t Bind_TableHi() { return g_table ? g_table | kSpanHi : 0; }
 
+#if defined(BOF3X_BASED)
+const void* Bind_OwnEntry(unsigned index) {
+    return index < kOwnEntries ? g_own[index].load(std::memory_order_acquire) : nullptr;
+}
+#endif
+
 #if defined(__x86_64__) && defined(BOF3X_BASED)
 // The based build writes no thunk: the token range stays closed, and an import
-// slot's word is the own page's token (0x7C5C4000 + 16 * index, the narrow
-// build's thunk place), which the lookup answers with `target` from the own
-// table g_own (docs/based-image-code-words.md 2.2, 2.3). That table and the
-// lookup are written together, with the generated bucket table (stage C), so
-// until then a slot cannot be bound and this stops by name.
-std::uint32_t Bind_ImportThunk(unsigned index, const void*) {
-    Fatal("bind: import slot %u in the based build: the own page's table g_own and CodeLookup are not written yet "
-          "(docs/based-image-code-words.md 2.2, 2.3; stage C)",
-          index);
+// slot's word is the own page's entry `index`, 0x7C5C4000 + 16 * index - the
+// narrow build's thunk place - which CodeLookup answers with `target` from the
+// own table g_own (docs/based-image-code-words.md 10.1 rules 1 and 8, 10.6).
+// Both systems' BindSlots call it with the slot's place in kSlots.
+std::uint32_t Bind_ImportThunk(unsigned index, const void* target) {
+    Mode();
+    OwnWriter("Bind_ImportThunk");
+    if (index >= kOwnFirst)
+        Fatal("bind: import slot %u, past the own page's %u slot entries (docs/based-image-code-words.md 10.6)", index,
+              kOwnFirst);
+    if (!target) Fatal("bind: import slot %u bound to null", index);
+    const void* const was = g_own[index].load(std::memory_order_relaxed);
+    if (was && was != target)
+        Fatal("bind: import slot %u bound twice, to %p and then %p (docs/based-image-code-words.md 10.6)", index, was,
+              target);
+    g_own[index].store(target, std::memory_order_release);
+    return OwnWord(index);
 }
 #elif defined(__x86_64__)
 std::uint32_t Bind_ImportThunk(unsigned index, const void* target) {
@@ -421,10 +594,18 @@ void Bind_Report() {
     if (!Bind_Active()) {
         Log("bind: hosted - nothing bound, a code VA is its own place in BOF3.exe (%u rows in the table, unused)", kRows);
     } else {
+#if defined(BOF3X_BASED)
+        Log("bind: bof3x based - %u functions bound by name (symbols.toml impl), %u of them named by an Inject; their "
+            "tokens 0x%08X..0x%08X looked up (a token, no row: the bucket table and kBind), one per VA under its low "
+            "three bytes; .stub the trap; %u distinct VAs a table placed with no function of ours (%u times), each "
+            "given the trap:",
+            kRows, g_checked, (unsigned)Bind_TableLo(), (unsigned)Bind_TableHi(), g_misses, g_miss_calls);
+#else
         Log("bind: bof3x.exe - %u functions bound by name (symbols.toml impl), %u of them named by an Inject; their "
             "places jumps at 0x%08X..0x%08X, one per VA under its low three bytes; .stub the trap; %u distinct VAs a table placed with "
             "no function of ours (%u times), each given the trap:",
             kRows, g_checked, (unsigned)Bind_TableLo(), (unsigned)Bind_TableHi(), g_misses, g_miss_calls);
+#endif
         if (!g_measured)
             Log("bind: place table at 0x%08X: not a measured top byte (the five measured were taken: %u ranges "
                 "refused), the state hash may rename data words",
@@ -481,9 +662,16 @@ void Bind_SelfTest() {
         if (r.va < image::kCodeLo || r.va >= image::kCodeHi)
             Fatal("bind self-test: row %u, 0x%08X, is outside the code range", i, (unsigned)r.va);
         if (Bind_Ours(r.va) != r.ours) Fatal("bind self-test: 0x%08X does not look up as its row", (unsigned)r.va);
+#if defined(BOF3X_BASED)
+        // no word holds our function's own address (code words 10.8); its
+        // token looks up as the row's function, through the row's own bucket
+        if (Lookup(PlaceAt(r.va)) != r.ours || g_bucketRow[(r.va - kSpanLo) >> 4] != i + 1)
+            Fatal("bind self-test: the token of 0x%08X does not look up as its row", (unsigned)r.va);
+#else
         // our function's own address is not a code place: a value of the game's
         // data equal to it is data (the stage C2 proof, 2026-10-29)
         if (Bind_VaOf(Key(r.ours)) != 0) Fatal("bind self-test: our function %p reads as a code place", r.ours);
+#endif
         std::uint32_t start = 0;
         const char* fn = Bind_FuncName(r.va, &start);
         if (!fn || start != r.va) Fatal("bind self-test: 0x%08X has no [[func]] of its own", (unsigned)r.va);
@@ -498,11 +686,19 @@ void Bind_SelfTest() {
             if (Bind_VaOf(expect) != r.va || Bind_VaOf(expect + 1) != 0 || Bind_VaOf(expect + 4) != 0 ||
                 (expect & 0xFFFFFFu) != r.va)
                 Fatal("bind self-test: the place 0x%08X does not map back to 0x%08X alone", (unsigned)expect, (unsigned)r.va);
+#if defined(BOF3X_BASED)
+            // no row to read (the token range is closed): a word one and four
+            // bytes into the token looks nothing up - no two rows are closer
+            // than 11 bytes (code words 10.10), so not + 15
+            if (Lookup(expect + 1) != nullptr || Lookup(expect + 4) != nullptr)
+                Fatal("bind self-test: a word inside the token 0x%08X looks up", (unsigned)expect);
+#else
             const auto* e = Wide(const std::uint8_t*, expect);
             std::int32_t rel = 0;
             std::memcpy(&rel, e + 1, 4);
             if (e[0] != 0xE9 || expect + 5 + static_cast<std::uint32_t>(rel) != Key(r.ours))
                 Fatal("bind self-test: the place 0x%08X does not jump to %p", (unsigned)expect, r.ours);
+#endif
         }
         // a VA inside a function, between two rows: no function of ours
         if (i + 1 < kRows && kBind[i + 1].va - r.va > 1) {
@@ -528,17 +724,65 @@ void Bind_SelfTest() {
         std::memcpy(&slot, Wide(const void*, Img(kDirectSoundSlot)), 4);
         if (Code(kDirectSoundThunk) != PlaceAt(kDirectSoundThunk) || CodeToCall(kDirectSoundThunk) != PlaceAt(kDirectSoundThunk) ||
             Bind_VaOf(PlaceAt(kDirectSoundThunk)) != kDirectSoundThunk || !IsCodeWord(PlaceAt(kDirectSoundThunk)) || slot == 0 ||
+#if defined(BOF3X_BASED)
+            Lookup(PlaceAt(kDirectSoundThunk)) != reinterpret_cast<const void*>(&DirectSoundThunk))
+#else
             Bind_VaOf(Key(reinterpret_cast<const void*>(&DirectSoundThunk))) != 0)
+#endif
             Fatal("bind self-test: DirectSoundCreate's thunk is not ours, or its slot 0x%08X is empty",
                   (unsigned)kDirectSoundSlot);
     } else if (IsCodeWord(Img(0x5DA000)) || !IsCodeWord(Img(image::kTextVa))) {
         Fatal("bind self-test: hosted, .data reads as code or .text does not");
     }
+#if defined(BOF3X_BASED)
+    // The bucket table: one non-zero bucket per row (each row's own bucket is
+    // tested in the loop above).
+    unsigned buckets = 0;
+    for (unsigned b = 0; b < kBuckets; ++b)
+        if (g_bucketRow[b]) ++buckets;
+    if (buckets != kRows) Fatal("bind self-test: the bucket table holds %u rows, not %u", buckets, kRows);
+    // The trap: window + word, not null and not a Fatal (code words 10.4).
+    const std::uint32_t trap = Img(kBind[0].va + 1);
+    if (Lookup(trap) != Wide(const void*, trap))
+        Fatal("bind self-test: the trap 0x%08X does not look up as the window's .stub", (unsigned)trap);
+    // The own page: the slots from entry 0 with no gap (step 13 bound them),
+    // nothing past g_ownNext, each filled entry looked up as itself and no
+    // code word, each function of ours given its token again.
+    unsigned slots = 0;
+    while (slots < kOwnFirst && g_own[slots].load(std::memory_order_acquire)) ++slots;
+    if (slots == 0) Fatal("bind self-test: no import slot is bound on the own page");
+    for (unsigned k = slots; k < kOwnFirst; ++k)
+        if (g_own[k].load(std::memory_order_acquire))
+            Fatal("bind self-test: the own page's slot entries have a gap at %u", slots);
+    for (unsigned k = g_ownNext; k < kOwnEntries; ++k)
+        if (g_own[k].load(std::memory_order_acquire))
+            Fatal("bind self-test: own-page entry %u is filled past the next free entry %u", k, g_ownNext);
+    const unsigned next = g_ownNext;
+    for (unsigned k = 0; k < next; ++k) {
+        const void* const f = g_own[k].load(std::memory_order_acquire);
+        if (!f) continue;   // the unused slot entries
+        const std::uint32_t word = OwnWord(k);
+        if (Lookup(word) != f || Lookup(word + 4) != nullptr || Bind_VaOf(word) != 0 || IsCodeWord(word))
+            Fatal("bind self-test: own-page entry %u, word 0x%08X, does not look up as %p alone, or reads as a code "
+                  "word",
+                  k, (unsigned)word, f);
+        if (k >= kOwnFirst && (OwnToken(f) != word || g_ownNext != next))
+            Fatal("bind self-test: %p, own-page entry %u, is not given its token 0x%08X again", f, k, (unsigned)word);
+    }
+    if (OwnToken(nullptr) != 0 || (next < kOwnEntries && Lookup(OwnWord(next)) != nullptr) || Lookup(0) != nullptr)
+        Fatal("bind self-test: null is given a token, or the next free own-page entry or the word 0 looks up");
+    Log("bind self-test: %u rows ascending, each looked up (a token, no row), mapped back and named; %u VAs between "
+        "rows not bound, their words the trap; DirectSoundCreate's thunk ours, through its bound slot; %u function "
+        "names ascending, %u of them with no function of ours; the bucket table %u buckets, the own page %u slots and "
+        "%u functions of ours",
+        kRows, gaps, kFuncs, unbound, buckets, slots, next - kOwnFirst);
+#else
     Log("bind self-test: %u rows ascending, each looked up, placed (%s), mapped back and named; %u VAs between rows "
         "not bound%s; %u function names ascending, %u of them with no function of ours",
         kRows, Bind_Active() ? "as its own jump, the VA under a top byte" : "as itself, hosted", gaps,
         Bind_Active() ? ", their words the trap; DirectSoundCreate's thunk ours, through its bound slot" : "", kFuncs,
         unbound);
+#endif
 }
 
 }  // namespace bof3
