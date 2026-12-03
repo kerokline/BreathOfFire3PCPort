@@ -267,8 +267,18 @@ constexpr double kMaxDebtMs = 500.0;
 // placement file: game_window.cpp and game_window_win32.cpp.
 
 // GetTickCount through the import slot, as the original reads it: DIV-0022's
-// clock lives in that slot.
-std::uint32_t Tick() { return reinterpret_cast<std::uint32_t(__stdcall*)(void)>(Imp_GetTickCount.Native())(); }
+// clock lives in that slot. The slot is a 32-bit code word (Windows' function
+// on i686, a function of ours on x86-64, an own-page token in the based
+// build), so it is read as 4 bytes and called through CodeFn, as file.cpp's
+// GetDriveTypeA and d3d.cpp's Import read theirs. Native() widened it as data:
+// in the based build window + token, a call into the no-access window (WC4-r's
+// first route, 2026-12-03, own-page entry 17 from Game_WinMain).
+using TickFn = std::uint32_t(__stdcall*)(void);
+std::uint32_t Tick() {
+    std::uint32_t word;
+    std::memcpy(&word, &Imp_GetTickCount, sizeof word);
+    return CodeFn(TickFn, word)();
+}
 
 // DIV-0032: the overlays. Display_TextOut needs the back buffer's GDI
 // device context; the backend's surface has none, so with the backend's
