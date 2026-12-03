@@ -3,10 +3,10 @@
 site	src/audio/mp3.cpp	54	widen_use	Wide	word	-	src/common/image_base.h	-	Frame* FrameOf(Decoder* d) { return Wide(Frame*, d->frame); }
 site	src/audio/mp3.cpp	120	low32	unread	heap	heap	&d->frame_store	Low32	d->frame = Low32(&d->frame_store);
 site	src/audio/mp3.cpp	128	uintptr	uintptr	address	-	std::uintptr_t	-	const auto frame = reinterpret_cast<std::uintptr_t>(&d->frame_store);
-site	src/audio/mp3.cpp	132	two_step	two_step	unread	move	static_cast<std::uint32_t>(frame)	-	d->frame = static_cast<std::uint32_t>(frame);
+site	src/audio/mp3.cpp	132	two_step	two_step	heap	heap	static_cast<std::uint32_t>(frame)	-	d->frame = static_cast<std::uint32_t>(frame);
 site	src/audio/mp3.cpp	153	widen_use	Wide	word	-	src/common/image_base.h	-	d->data = Wide(const std::uint8_t*, address);
 site	src/audio/mp3.cpp	349	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&bytes, Wide(const unsigned char*, frame) + 8, 4);
-site	src/audio/mp3.cpp	363	low32	unread	heap	heap	data	Low32	std::snprintf(name, sizeof name, " ", size, Low32(data));
+site	src/audio/mp3.cpp	363	low32	unread	unread	move	data	Low32	std::snprintf(name, sizeof name, " ", size, Low32(data));
 site	src/audio/sound_sdl.cpp	125	widen_use	Wide	word	-	src/common/image_base.h	-	T* Widen(std::uint32_t place) { return Wide(T*, place); }
 site	src/audio/sound_sdl.cpp	141	low32	unread	unread	move	object	Low32	const std::uint32_t word = Low32(object);
 site	src/audio/sound_sdl.cpp	252	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(b), lo = reinterpret_cast<std::uintptr_t>(g_pool);
@@ -682,7 +682,7 @@ site	src/game/boss/boss_nina.cpp	77	widen_use	CodeFn	code	-	src/common/code_word
 site	src/game/boss/boss_nina.cpp	159	widen_use	CodeFn	code	-	src/common/code_word.h	-	Forward EntryBossSd(U table, unsigned index) { return CodeFn(Forward, static_cast<U>(Long(At(table + 4 * index)))); }
 site	src/game/boss/boss_nina.cpp	386	low32	image_local	image	-	s	Low32	return Low32(s);
 site	src/game/boss/boss_nina.cpp	481	slot_store	image	image	-	Sprite_Current = At(::bof3::Img(Battle_Enemies_addr) + 0x250)	-	Sprite_Current = At(::bof3::Img(Battle_Enemies_addr) + 0x250);
-site	src/game/boss/boss_nina.cpp	482	slot_store	image	image	-	BattleE3_CurrentEnemy = &Battle_Enemies[2]	-	BattleE3_CurrentEnemy = &Battle_Enemies[2];
+site	src/game/boss/boss_nina.cpp	482	slot_store	image	image	-	BattleE3_CurrentEnemy = &Battle_Enemies[2]	value:address	BattleE3_CurrentEnemy = &Battle_Enemies[2];
 site	src/game/boss/boss_nina.cpp	514	slot_store	image	image	-	Sprite_Current = At(::bof3::Img(Battle_Enemies_addr) + 0x250)	-	Sprite_Current = At(::bof3::Img(Battle_Enemies_addr) + 0x250);
 site	src/game/boss/boss_nina.cpp	539	slot_store	image	image	-	Sprite_Current = Actor(" "	-	Sprite_Current = Actor(" ", 2);
 site	src/game/boss/boss_nina.cpp	549	slot_store	image	image	-	Sprite_Current = Actor(" "	-	Sprite_Current = Actor(" ", 1);
@@ -912,10 +912,10 @@ site	src/game/core/mode_tasks.cpp	85	uintptr	uintptr	address	-	std::uintptr_t	-	
 site	src/game/core/mode_tasks.cpp	86	two_step	two_step	unread	never	static_cast<std::uint32_t>(at - prim)	-	if (at >= prim && at < prim + sizeof g_prim) return 0x1000 + static_cast<std::uint32_t>(at - prim);
 site	src/game/core/mode_tasks.cpp	87	two_step	two_step	unread	never	static_cast<std::uint32_t>(at - out)	-	if (at >= out && at < out + sizeof g_sprite_out) return 0x2000 + static_cast<std::uint32_t>(at - out);
 site	src/game/core/mode_tasks.cpp	88	two_step	two_step	unread	never	static_cast<std::uint32_t>(at)	-	return static_cast<std::uint32_t>(at);
-site	src/game/core/mode_tasks.cpp	135	slot_store	image	image	-	Gfx_PacketNext = g_prim + (static_cast<unsigned>(Gfx_PacketNext - g_prim) + (size & 0xFF)) % 0x80u	-	Gfx_PacketNext = g_prim + (static_cast<unsigned>(Gfx_PacketNext - g_prim) + (size & 0xFF)) % 0x80u;
+site	src/game/core/mode_tasks.cpp	135	slot_store	image	ours	never	Gfx_PacketNext = g_prim + (static_cast<unsigned>(Gfx_PacketNext - g_prim) + (size & 0xFF)) % 0x80u	value:name	Gfx_PacketNext = g_prim + (static_cast<unsigned>(Gfx_PacketNext - g_prim) + (size & 0xFF)) % 0x80u;
 site	src/game/core/mode_tasks.cpp	243	low32	image	image	-	&Input_Pressed	Low32	{Low32(&Input_Pressed), 2},
-site	src/game/core/mode_tasks.cpp	279	slot_store	image	image	-	Gfx_PacketNext = g_prim + (s.packet - 0x1000)	-	Gfx_PacketNext = g_prim + (s.packet - 0x1000);
-site	src/game/core/mode_tasks.cpp	406	slot_store	image	image	-	Gfx_PacketNext = g_prim	-	Gfx_PacketNext = g_prim;
+site	src/game/core/mode_tasks.cpp	279	slot_store	image	ours	never	Gfx_PacketNext = g_prim + (s.packet - 0x1000)	value:name	Gfx_PacketNext = g_prim + (s.packet - 0x1000);
+site	src/game/core/mode_tasks.cpp	406	slot_store	image	ours	never	Gfx_PacketNext = g_prim	value:name	Gfx_PacketNext = g_prim;
 site	src/game/core/mode_tasks.cpp	453	slot_store	image	image	-	Gfx_PacketNext = saved_packet	-	Gfx_PacketNext = saved_packet;
 site	src/game/core/new_game.cpp	174	slot_store	image	image	-	Gfx_PacketNext = r + 8	-	Gfx_PacketNext = r + 8;
 site	src/game/core/new_game.cpp	179	low32	image_local	image	-	r	Low32	SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 0, 0x1D, Low32(r));
@@ -931,14 +931,19 @@ site	src/game/core/sound.cpp	207	widen_use	CodeFn	code	-	src/common/code_word.h	
 site	src/game/core/sound.cpp	216	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* At(std::uint32_t address) { return Wide(unsigned char*, address); }
 site	src/game/core/sound.cpp	272	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* At(std::uint32_t address) { return Wide(unsigned char*, address); }
 site	src/game/core/sound.cpp	313	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(Fn, word);
+site	src/game/core/sound.cpp	354	narrow_call	image	image	image	Sound_Banks	Address	std::uint32_t cue = sound::Address(Sound_Banks) + base + (cue_id & 0xFF) * 16;
+site	src/game/core/sound.cpp	375	narrow_call	image	image	image	Sound_Banks	Address	const std::uint32_t entry = sound::Address(Sound_Banks) + base + sound::kVoices + voice * 8;
 site	src/game/core/sound.cpp	393	narrow_call	image	image	-	Sound_Channels	AddrScenaSx2	for (std::uint32_t p = AddrScenaSx2(Sound_Channels); p < ::bof3::Img(scena_sx2::at::kChannelsEnd); p += 4) {
 site	src/game/core/sound.cpp	412	narrow_call	image	image	-	Sound_Banks	AddrScenaSx2	const std::uint32_t cue_at = AddrScenaSx2(Sound_Banks) + bank + (c & 0xFF) * 16;
 site	src/game/core/sound.cpp	416	narrow_call	image	image	-	Sound_Banks	AddrScenaSx2	const std::uint32_t buffer = UScenaSx2(LongScenaSx2(AtScenaSx2(AddrScenaSx2(Sound_Banks) + scena_sx2::at::kBankVoices + bank + (voice & 0xFF) * 8)));
 site	src/game/core/sound.cpp	524	widen_use	Wide	word	-	src/common/image_base.h	-	sound::g.sprintf(looping, Wide(const char*, ::bof3::Img(kLoopingName.v)), track);
 site	src/game/core/sound.cpp	525	widen_use	Wide	word	-	src/common/image_base.h	-	sound::g.sprintf(once, Wide(const char*, ::bof3::Img(kOnceName.v)), track);
 site	src/game/core/sound.cpp	538	slot_store	heap	heap	heap	Music_File = file	-	Music_File = file;
+site	src/game/core/sound.cpp	571	narrow_call	image	image	image	&Music_Volume	Address	sound::SetDword(sound::Address(&Music_Volume), 0);
 site	src/game/core/sound.cpp	645	widen_use	Wide	word	-	src/common/image_base.h	-	: [full] " "(*Wide(const float*, static_cast<std::uint32_t>(k127At))), [volume] " "(Music_Volume), [n] " "(frames)
-site	src/game/core/sound.cpp	763	narrow_call	image_local	image	move	payload	Addr	const display_env::U src = Addr(payload);
+site	src/game/core/sound.cpp	695	narrow_call	image	image	image	Sound_Channels	Address	for (std::uint32_t p = sound_rest::Address(Sound_Channels); p < ::bof3::Img(sound_rest::kChannelsEnd); p += 4) {
+site	src/game/core/sound.cpp	724	narrow_call	image	image	image	&Music_Volume	Address	SetVolumeBits(sound::Dword(sound::Address(&Music_Volume)));
+site	src/game/core/sound.cpp	763	narrow_call	image_local	image	heap	payload	Addr	const display_env::U src = Addr(payload);
 site	src/game/core/sound.cpp	766	narrow_call	heap	heap	heap	display_env::g.malloc(bytes)	Addr	const display_env::U data = Addr(display_env::g.malloc(bytes));
 site	src/game/core/sound.cpp	776	narrow_call	unread	unread	move	display_env::g.from_wave(display_env::At(sample))	Addr	PutLong(entry + 4, Addr(display_env::g.from_wave(display_env::At(sample))));
 site	src/game/core/sound.cpp	1281	widen_use	CodeTarget	code	-	src/common/code_word.h	-	save_menu::g.task_restart(CodeTarget(::bof3::Code(save_menu::at::kGameTask.v)));
@@ -973,9 +978,9 @@ site	src/game/core/title_states.cpp	81	two_step	two_step	unread	never	static_cas
 site	src/game/core/title_states.cpp	82	two_step	two_step	unread	never	static_cast<std::uint32_t>(at - out)	-	if (at >= out && at < out + sizeof g_sprite_out) return 0x2000 + static_cast<std::uint32_t>(at - out);
 site	src/game/core/title_states.cpp	83	two_step	two_step	unread	never	static_cast<std::uint32_t>(at)	-	return static_cast<std::uint32_t>(at);
 site	src/game/core/title_states.cpp	140	low32	func_ours	code	-	entry	Low32	Record(12, static_cast<std::uint32_t>(slot), Low32(entry));
-site	src/game/core/title_states.cpp	165	slot_store	image	image	-	Gfx_PacketNext = g_prim + (static_cast<unsigned>(Gfx_PacketNext - g_prim) + (size & 0xFF)) % 0x80u	-	Gfx_PacketNext = g_prim + (static_cast<unsigned>(Gfx_PacketNext - g_prim) + (size & 0xFF)) % 0x80u;
-site	src/game/core/title_states.cpp	316	slot_store	image	image	-	Gfx_PacketNext = g_prim + (s.packet - 0x1000)	-	Gfx_PacketNext = g_prim + (s.packet - 0x1000);
-site	src/game/core/title_states.cpp	438	slot_store	image	image	-	Gfx_PacketNext = g_prim	-	Gfx_PacketNext = g_prim;
+site	src/game/core/title_states.cpp	165	slot_store	image	ours	never	Gfx_PacketNext = g_prim + (static_cast<unsigned>(Gfx_PacketNext - g_prim) + (size & 0xFF)) % 0x80u	value:name	Gfx_PacketNext = g_prim + (static_cast<unsigned>(Gfx_PacketNext - g_prim) + (size & 0xFF)) % 0x80u;
+site	src/game/core/title_states.cpp	316	slot_store	image	ours	never	Gfx_PacketNext = g_prim + (s.packet - 0x1000)	value:name	Gfx_PacketNext = g_prim + (s.packet - 0x1000);
+site	src/game/core/title_states.cpp	438	slot_store	image	ours	never	Gfx_PacketNext = g_prim	value:name	Gfx_PacketNext = g_prim;
 site	src/game/core/title_states.cpp	482	slot_store	image	image	-	Gfx_PacketNext = saved_packet	-	Gfx_PacketNext = saved_packet;
 site	src/game/core/transition.cpp	229	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(HandlerModeRest, UL(table + 4 * step))();
 site	src/game/core/transition.cpp	291	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(mode_states::Handler,
@@ -995,6 +1000,8 @@ site	src/game/crt_rest.cpp	84	low32	object_ours	ours	never	&__ImageBase	Low32	co
 site	src/game/crt_rest.cpp	86	low32	unread	unread	never	reinterpret_cast<const void*>(::bof3::image::g_ownBase)	Low32	const auto dll = Low32(reinterpret_cast<const void*>(::bof3::image::g_ownBase));
 site	src/game/crt_rest.cpp	103	low32	image_local	image	never	fmt	Low32	fmt, Low32(fmt), static_cast<int>(len), spec,
 site	src/game/crt_rest.cpp	416	widen_use	Wide	word	-	src/common/image_base.h	-	if (!arena->OpenInWindow(Wide(void*, bof3::window_layout::kArena.lo), kArenaBytes, bof3::image::g_window))
+site	src/game/crt_rest.cpp	449	low32	heap	heap	heap	std::malloc(size)	LowBlock	if (!a) return ::bof3::LowBlock(std::malloc(size), size);
+site	src/game/crt_rest.cpp	457	low32	heap	heap	heap	std::calloc(count, size)	LowBlock	if (!a) return ::bof3::LowBlock(std::calloc(count, size), count * size);
 site	src/game/crt_rest.cpp	588	low32	func_ours	code	-	Crt_GetPtd	OwnCode	const auto get_ptd = OwnCode(Crt_GetPtd);
 site	src/game/effect/effect.cpp	123	low32	image_local	image	-	p	Low32	U Key(const unsigned char* p) { return Low32(p); }
 site	src/game/effect/effect.cpp	183	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtBattleMisc(battle_misc::U address) { return Wide(unsigned char*, address); }
@@ -1978,11 +1985,11 @@ site	src/game/field/field_objects.cpp	242	slot_store	image	image	-	Field_ActiveM
 site	src/game/field/field_objects.cpp	265	uintptr	uintptr	word	-	std::uintptr_t	-	for (unsigned i = 0; i < 256; ++i) g_scripts[i] = BOF3_VALUE_IN_POINTER(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x10000u + i * 0x40u)
 site	src/game/field/field_objects.cpp	265	widen	cast_uptr	value_in_pointer	-	0x10000u + i * 0x40u	const unsigned char*	for (unsigned i = 0; i < 256; ++i) g_scripts[i] = BOF3_VALUE_IN_POINTER(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x10000u + i * 0x40u)
 site	src/game/field/field_objects.cpp	278	narrow_call	image_local	image	-	rv::Bytes(Sprite_ObjectsExtra)	Address	input.active = At(Address(rv::Bytes(Sprite_ObjectsExtra)) + slot * 0xA4 + (slot < 7 ? Next() % 3 : 0));
-site	src/game/field/field_objects.cpp	305	slot_store	image	image	-	Area_Descriptors = g_descriptor	-	Area_Descriptors[input.area] = g_descriptor;
+site	src/game/field/field_objects.cpp	305	slot_store	image	ours	never	Area_Descriptors = g_descriptor	value:name	Area_Descriptors[input.area] = g_descriptor;
 site	src/game/field/field_objects.cpp	320	slot_store	image	image	-	Area_Descriptors = saved_descriptor	-	Area_Descriptors[input.area] = saved_descriptor;
 site	src/game/field/field_trigger_01.cpp	40	low32	image_local	image	-	object	Low32	Rest4d_Pointer = Low32(object);
 site	src/game/field/field_trigger_01.cpp	47	low32	image_local	image	-	object	Low32	Rest4d_Pointer = Low32(object);
-site	src/game/field/gfx_flush.cpp	81	slot_store	image	image	-	Gfx_UploadQueueRecord = g_records[i]	-	Gfx_UploadQueueRecord[i] = g_records[i];
+site	src/game/field/gfx_flush.cpp	81	slot_store	image	ours	never	Gfx_UploadQueueRecord = g_records[i]	value:name	Gfx_UploadQueueRecord[i] = g_records[i];
 site	src/game/field/gfx_flush.cpp	87	slot_store	image	image	-	Gfx_UnpackNext = Gfx_UnpackScratch	-	Gfx_UnpackNext = Gfx_UnpackScratch;
 site	src/game/field/gfx_flush.cpp	122	slot_store	image	null	-	Gfx_UnpackNext = nullptr	-	Gfx_UnpackNext = nullptr;
 site	src/game/field/gfx_flush.cpp	123	slot_store	image	null	-	Gfx_UploadQueueRecord = nullptr	-	for (int i = 0; i < 20; ++i) { Gfx_UploadQueueX[i] = 0; Gfx_UploadQueueY[i] = 0; Gfx_UploadQueueRecord[i] = nullptr; }
@@ -2000,7 +2007,7 @@ site	src/game/field/kind2_object.cpp	285	narrow_call	image_local	image	-	table	A
 site	src/game/field/kind2_object.cpp	294	low32	func_ours	code	-	kEntries[i]	OwnCode	for (unsigned i = 0; i < 7; ++i) kTable[i].v = OwnCode(kEntries[i]);
 site	src/game/field/kind2_object.cpp	306	uintptr	uintptr	word	-	std::uintptr_t	-	for (unsigned i = 0; i < 256; ++i) g_scripts[i] = BOF3_VALUE_IN_POINTER(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x20000u + i * 0x40u)
 site	src/game/field/kind2_object.cpp	306	widen	cast_uptr	value_in_pointer	-	0x20000u + i * 0x40u	const unsigned char*	for (unsigned i = 0; i < 256; ++i) g_scripts[i] = BOF3_VALUE_IN_POINTER(reinterpret_cast<const unsigned char*>(static_cast<std::uintptr_t>(0x20000u + i * 0x40u)
-site	src/game/field/kind2_object.cpp	340	slot_store	image	image	-	Area_Descriptors = g_descriptor	-	Area_Descriptors[input.area] = g_descriptor;
+site	src/game/field/kind2_object.cpp	340	slot_store	image	ours	never	Area_Descriptors = g_descriptor	value:name	Area_Descriptors[input.area] = g_descriptor;
 site	src/game/field/kind2_object.cpp	363	slot_store	image	image	-	Area_Descriptors = saved_descriptor	-	Area_Descriptors[input.area] = saved_descriptor;
 site	src/game/field/layering.cpp	74	narrow_call	pool	image	-	draw_pool::Items()	Address	const std::uint32_t base = Address(draw_pool::Items());
 site	src/game/field/layering.cpp	131	narrow_call	pool	image	-	draw_pool::Items()	Address	const unsigned index = (prim - Address(draw_pool::Items())) / 0x90u;
@@ -2080,7 +2087,7 @@ site	src/game/field/leader_panel.cpp	3299	narrow_call	image_local	image	-	name	K
 site	src/game/field/leader_panel.cpp	3340	narrow_call	image_local	image	-	text	KeyFieldE1	TextFieldE1(x + 0x3D, y + 9, 0, 5, KeyFieldE1(text));
 site	src/game/field/map_cells.cpp	27	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(T, w);
 site	src/game/field/map_cells.cpp	308	slot_store	image	image	-	Gfx_PacketNext = packet	-	Gfx_PacketNext = packet;
-site	src/game/field/map_cells.cpp	310	slot_store	image	image	-	Gfx_OtPointers = &g_tails[Next() % 8]	-	for (unsigned k = 0; k < 8; ++k) Gfx_OtPointers[k] = &g_tails[Next() % 8];
+site	src/game/field/map_cells.cpp	310	slot_store	image	ours	never	Gfx_OtPointers = &g_tails[Next() % 8]	value:address	for (unsigned k = 0; k < 8; ++k) Gfx_OtPointers[k] = &g_tails[Next() % 8];
 site	src/game/field/map_field_objects.cpp	56	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtMapFieldObjects(map_field_objects::U address) { return Wide(unsigned char*, address); }
 site	src/game/field/map_field_objects.cpp	76	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* PacketNext() { return Wide(unsigned char*, DwordMapFieldObjects(AtMapFieldObjects(map_field_objects::at::PacketNextAt()))); }
 site	src/game/field/map_rim.cpp	216	low32	pool	image	-	head	Low32	const std::uint32_t none = 0, self = Low32(head);
@@ -2123,11 +2130,11 @@ site	src/game/field/move_groups.cpp	280	narrow_call	image	image	-	&Field_Kind2Ho
 site	src/game/field/move_groups.cpp	281	narrow_call	image	image	-	&MapView_Elevation	Address	{Address(&MapView_Elevation), 4},
 site	src/game/field/move_groups.cpp	314	slot_store	image	image	-	Sprite_Current = s.current	-	Sprite_Current = s.current;
 site	src/game/field/move_groups.cpp	315	slot_store	image	image	-	Field_ActiveMember = s.active	-	Field_ActiveMember = s.active;
-site	src/game/field/move_groups.cpp	364	slot_store	image	image	-	Field_State = g_field	-	Field_State = g_field;
+site	src/game/field/move_groups.cpp	364	slot_store	image	ours	never	Field_State = g_field	value:name	Field_State = g_field;
 site	src/game/field/move_groups.cpp	377	uintptr	uintptr	word	-	std::uintptr_t	-	for (auto& s : g_scripts18) s = BOF3_VALUE_IN_POINTER(reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Next())));
 site	src/game/field/move_groups.cpp	377	widen	cast_uptr	value_in_pointer	-	Next()	unsigned char*	for (auto& s : g_scripts18) s = BOF3_VALUE_IN_POINTER(reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Next())));
 site	src/game/field/move_groups.cpp	394	narrow_call	image_local	image	-	rv::Bytes(Sprite_ObjectsExtra)	Address	input.active = At(Address(rv::Bytes(Sprite_ObjectsExtra)) + slot * 0xA4 + (slot < 7 ? Next() % 3 : 0));
-site	src/game/field/move_groups.cpp	404	slot_store	image	image	-	Area_Descriptors = g_descriptor	-	Area_Descriptors[input.area] = g_descriptor;
+site	src/game/field/move_groups.cpp	404	slot_store	image	ours	never	Area_Descriptors = g_descriptor	value:name	Area_Descriptors[input.area] = g_descriptor;
 site	src/game/field/move_groups.cpp	416	slot_store	image	image	-	Area_Descriptors = saved_descriptor	-	Area_Descriptors[input.area] = saved_descriptor;
 site	src/game/field/move_groups.cpp	424	slot_store	image	image	-	Field_State = saved_field	-	Field_State = saved_field;
 site	src/game/field/move_script.cpp	96	low32	image	image	-	Field_ActiveMember.Native()	Low32	const auto distance = static_cast<std::int32_t>(Low32(Field_ActiveMember.Native()) - Address(rv::Bytes(Sprite_ObjectsExtra)));
@@ -2152,16 +2159,16 @@ site	src/game/field/move_script_ours.cpp	179	narrow_call	image_local	image	-	p	R
 site	src/game/field/move_script_ours.cpp	180	narrow_call	image_local	image	-	p	Rel	return g_skip[Rel(p) & 0xFFFF];
 site	src/game/field/move_script_ours.cpp	238	slot_store	image	image	-	MoveScript_Object = s.move_object	-	Sprite_Current = s.current; MoveScript_Object = s.move_object;
 site	src/game/field/move_script_ours.cpp	238	slot_store	image	image	-	Sprite_Current = s.current	-	Sprite_Current = s.current; MoveScript_Object = s.move_object;
-site	src/game/field/move_script_ours.cpp	357	slot_store	image	image	-	Field_State = g_state	-	Field_State = g_state;
-site	src/game/field/move_script_ours.cpp	385	slot_store	image	image	-	Area_Descriptors = g_descriptor	-	Area_Descriptors[input.area] = g_descriptor;
+site	src/game/field/move_script_ours.cpp	357	slot_store	image	ours	never	Field_State = g_state	value:name	Field_State = g_state;
+site	src/game/field/move_script_ours.cpp	385	slot_store	image	ours	never	Area_Descriptors = g_descriptor	value:name	Area_Descriptors[input.area] = g_descriptor;
 site	src/game/field/move_script_ours.cpp	399	slot_store	image	image	-	Area_Descriptors = saved_descriptor	-	Area_Descriptors[input.area] = saved_descriptor;
 site	src/game/field/move_script_ours.cpp	408	slot_store	image	image	-	Field_State = saved_state	-	Field_State = saved_state;
 site	src/game/field/object_kinds.cpp	47	widen_use	Wide	word	-	src/common/image_base.h	-	return {Wide(const ::bof3::CodeSlot<object_kinds::PaceFn>*, ::bof3::Img(kPaceTable)),
 site	src/game/field/object_kinds.cpp	66	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(void (__cdecl*)(unsigned short), ::bof3::Code(bof3::addr::Msg_OpenScript)),
 site	src/game/field/object_kinds.cpp	67	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(void (__cdecl*)(unsigned), ::bof3::Code(bof3::addr::Msg_OpenSystem))};
 site	src/game/field/object_kinds.cpp	120	narrow_call	image_local	image	-	p	Address	return Address(p);
-site	src/game/field/object_kinds.cpp	137	slot_store	image	image	-	Field_ActiveMember = (h >> 9) % 2 ? g_member : g_object	-	if (h % 23 == 0) Field_ActiveMember = (h >> 9) % 2 ? g_member : g_object;
-site	src/game/field/object_kinds.cpp	138	slot_store	image	image	-	Sprite_Current = (h >> 9) % 2 ? g_sprite : g_object	-	if (h % 29 == 0) Sprite_Current = (h >> 9) % 2 ? g_sprite : g_object;
+site	src/game/field/object_kinds.cpp	137	slot_store	image	ours	never	Field_ActiveMember = (h >> 9) % 2 ? g_member : g_object	value:name	if (h % 23 == 0) Field_ActiveMember = (h >> 9) % 2 ? g_member : g_object;
+site	src/game/field/object_kinds.cpp	138	slot_store	image	ours	never	Sprite_Current = (h >> 9) % 2 ? g_sprite : g_object	value:name	if (h % 29 == 0) Sprite_Current = (h >> 9) % 2 ? g_sprite : g_object;
 site	src/game/field/object_kinds.cpp	174	narrow_call	image_local	image	-	p	Address	void __cdecl StubEventScript(const unsigned char* p) { Record(18, Address(p)); Disturb(); }
 site	src/game/field/object_kinds.cpp	297	narrow_call	image	image	-	&Field_Request	Address	{Address(&Field_Request), 1},
 site	src/game/field/object_kinds.cpp	298	narrow_call	image	image	-	&Game_Mode	Address	{Address(&Game_Mode), 2},
@@ -2169,7 +2176,7 @@ site	src/game/field/object_kinds.cpp	301	narrow_call	image	image	-	&Field_Script
 site	src/game/field/object_kinds.cpp	304	narrow_call	image_local	image	-	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), 0x100},
 site	src/game/field/object_kinds.cpp	337	slot_store	image	image	-	Sprite_Current = s.current	-	Sprite_Current = s.current;
 site	src/game/field/object_kinds.cpp	338	slot_store	image	image	-	Field_ActiveMember = s.active	-	Field_ActiveMember = s.active;
-site	src/game/field/object_kinds.cpp	475	slot_store	image	image	-	Area_Descriptors = g_descriptor	-	Area_Descriptors[input.area] = g_descriptor;
+site	src/game/field/object_kinds.cpp	475	slot_store	image	ours	never	Area_Descriptors = g_descriptor	value:name	Area_Descriptors[input.area] = g_descriptor;
 site	src/game/field/object_kinds.cpp	494	slot_store	image	image	-	Area_Descriptors = saved_descriptor	-	Area_Descriptors[input.area] = saved_descriptor;
 site	src/game/field/object_kinds.cpp	515	low32	func_ours	code	-	eight[i % 8]	OwnCode	for (unsigned i = 0; i < 256; ++i) g_pace_stubs[i].v = OwnCode(eight[i % 8]);
 site	src/game/field/object_kinds.cpp	536	narrow_call	object_ours	ours	never	g_pace_stubs	Address	for (int i = 0; i < c.n_pace; ++i) Patch32(clones[k], c.pace[i], kPaceTable, Address(g_pace_stubs), c.name);
@@ -2277,7 +2284,7 @@ site	src/game/field/sprite_draw.cpp	35	low32	image_local	image	-	v	Low32	const s
 site	src/game/field/sprite_draw.cpp	406	slot_store	image	image	-	Gfx_PacketNext = s.packet_next	-	Gfx_PacketNext = s.packet_next;
 site	src/game/field/sprite_draw.cpp	410	slot_store	image	image	-	Sprite_Current = s.current	-	Sprite_Current = s.current;
 site	src/game/field/sprite_draw.cpp	477	low32	pool	image	-	input.packet_next	Low32	if (limit <= Low32(input.packet_next) + kPrimBytes)
-site	src/game/field/sprite_draw.cpp	572	slot_store	image	image	-	Sprite_Current = sprite_draw::g_live.object	-	Sprite_Current = sprite_draw::g_live.object;
+site	src/game/field/sprite_draw.cpp	572	slot_store	image	ours	never	Sprite_Current = sprite_draw::g_live.object	value:name	Sprite_Current = sprite_draw::g_live.object;
 site	src/game/field/sprite_draw.cpp	716	slot_store	image	image	-	Sprite_Current = object	-	Sprite_Current = object;
 site	src/game/field/sprite_draw.cpp	744	slot_store	image	image	-	Sprite_Current = saved_current	-	Sprite_Current = saved_current;
 site	src/game/field/sprite_find.cpp	35	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(T, w);
@@ -2925,8 +2932,8 @@ site	src/game/menu/menu_verbs.cpp	141	low32	func_ours	code	-	&MenuVerbs_DrawLabe
 site	src/game/menu/menu_win.cpp	31	widen_use	Wide	word	-	src/common/image_base.h	-	return AtMenuDrawHelpers(*Wide(volatile std::uint32_t*, ::bof3::Img(BattleWinStates_Current_addr)));
 site	src/game/menu/menu_windows.cpp	54	widen_use	CodeFn	code	-	src/common/code_word.h	-	template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 site	src/game/menu/menu_windows.cpp	93	slot_store	image	image	-	Gfx_PacketNext = r + 8	-	Gfx_PacketNext = r + 8;
-site	src/game/menu/quick_menu.cpp	509	slot_store	image	image	-	Overlay_Text = g_f7_line	-	Overlay_Text = g_f7_line;
-site	src/game/menu/quick_menu.cpp	802	slot_store	image	image	-	Overlay_Text = g_f7_line	-	Overlay_Text = g_f7_line;
+site	src/game/menu/quick_menu.cpp	509	slot_store	image	ours	move	Overlay_Text = g_f7_line	value:name	Overlay_Text = g_f7_line;
+site	src/game/menu/quick_menu.cpp	802	slot_store	image	ours	move	Overlay_Text = g_f7_line	value:name	Overlay_Text = g_f7_line;
 site	src/game/menu/text_immediate.cpp	19	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(const std::uint8_t*, address);
 site	src/game/menu/text_immediate.cpp	52	low32	func_ours	code	-	code	Low32	const std::uint32_t moved = Low32(code) - kBody.v;
 site	src/game/menu/window.cpp	131	narrow_call	image_local	image	-	table	Key	who, byte, index, entries, (unsigned)Key(table));
@@ -2958,7 +2965,7 @@ site	src/game/minigame/shisu.cpp	148	widen_use	CodeFn	code	-	src/common/code_wor
 site	src/game/minigame/shisu.cpp	789	slot_store	image	image	-	Sprite_Current = record	-	Sprite_Current = record;
 site	src/game/minigame/shisu.cpp	853	slot_store	image	image	-	Sprite_Current = old	-	Sprite_Current = old;
 site	src/game/move_script_bytes.h	51	low32	func_ours	code	-	code	Low32	const std::uint32_t moved = Low32(code) - base;
-site	src/game/msgbox_callees.h	147	low32	image_local	image	move	p	Low32	SetL(address, Low32(p));
+site	src/game/msgbox_callees.h	147	low32	image_local	image	heap	p	Low32	SetL(address, Low32(p));
 site	src/game/platform/battle_draw.cpp	47	widen_use	CodeFn	code	-	src/common/code_word.h	-	template <typename T> T Fn(U address) { return CodeFn(T, address); }
 site	src/game/platform/battle_draw.cpp	57	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* AtBattleDraw(U address) { return Wide(unsigned char*, address); }
 site	src/game/platform/battle_draw.cpp	162	low32	func_ours	code	-	&ListTitle_DrawAt	OwnCode	if (a) g_title_site_draw = OwnCode(&ListTitle_DrawAt);
@@ -2998,14 +3005,19 @@ site	src/game/platform/d3d.cpp	1820	widen_use	CodeFn	code	-	src/common/code_word
 site	src/game/platform/d3d.cpp	1855	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(void (__cdecl*)(unsigned), ::bof3::Code(kRetOnly.v)),
 site	src/game/platform/d3d.cpp	1875	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(void (__cdecl*)(unsigned), ::bof3::Code(kRetOnly.v)),
 site	src/game/platform/d3d.cpp	1891	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(void (__cdecl*)(unsigned), ::bof3::Code(kRetOnly.v)),
+site	src/game/platform/d3d.cpp	1973	narrow_call	image_local	image	image	to	Addr	d3d_rest::U dest = d3d_rest::Addr(to);
 site	src/game/platform/d3d.cpp	2191	low32	pool	image	-	ot	Low32	d3d_list::U node = Low32(ot);
+site	src/game/platform/d3d.cpp	2301	narrow_call	image_local	image	image	dst_rect	Addr	reinterpret_cast<d3d_rest::Com6>(d3d_rest::Method(texture, 0x14))(texture, d3d_rest::Addr(dst_rect), d3d_rest::Addr(source), d3d_rest::Addr(src_rect), 0x1000000
+site	src/game/platform/d3d.cpp	2301	narrow_call	image_local	image	heap	source	Addr	reinterpret_cast<d3d_rest::Com6>(d3d_rest::Method(texture, 0x14))(texture, d3d_rest::Addr(dst_rect), d3d_rest::Addr(source), d3d_rest::Addr(src_rect), 0x1000000
+site	src/game/platform/d3d.cpp	2301	narrow_call	image_local	image	image	src_rect	Addr	reinterpret_cast<d3d_rest::Com6>(d3d_rest::Method(texture, 0x14))(texture, d3d_rest::Addr(dst_rect), d3d_rest::Addr(source), d3d_rest::Addr(src_rect), 0x1000000
 site	src/game/platform/d3d.cpp	2355	low32	image_local	image	-	surface	Low32	tex_page::Com(tex_page::Long(Low32(surface)), kQueryInterface, tex_page::At(kTexture2Iid), texture);
 site	src/game/platform/d3d.cpp	2570	widen_use	Wide	word	-	src/common/image_base.h	-	render::NoteDirectPage(Wide(void*, texture),
+site	src/game/platform/d3d.cpp	3296	narrow_call	image_local	image	heap	surface	Addr	return tex_cells::Com(tex_cells::Addr(surface), tex_cells::kBlt, tex_cells::kNoRect, tex_cells::kNoRect, tex_cells::kNoRect, kBltColorFillWait, static_cast<void
 site	src/game/platform/d3d.cpp	3333	low32	pool	image	-	prim	Low32	if (layering::g_mode == layering::kFloor && layering::FeetClip(Low32(prim), &clip_x0, &clip_y0, &clip_x1, &clip_y1)) {
 site	src/game/platform/d3d.cpp	3365	low32	pool	image	-	prim	Low32	const std::uint32_t object = render::interp::IdentOn() ? render::interp::ObjectOf(Low32(prim)) : 0;
 site	src/game/platform/d3d.cpp	3680	slot_store	ours_render	ours	move	Dd_DirectDraw = render::DirectDrawObject()	-	Dd_DirectDraw = render::DirectDrawObject();
-site	src/game/platform/d3d.cpp	3685	slot_store	ours_render	ours	move	DDraw_Primary = primary	-	DDraw_Primary = primary;
-site	src/game/platform/d3d.cpp	3686	slot_store	ours_render	ours	move	DDraw_BackBuffer = back	-	DDraw_BackBuffer = back;
+site	src/game/platform/d3d.cpp	3685	slot_store	ours_render	ours	heap	DDraw_Primary = primary	-	DDraw_Primary = primary;
+site	src/game/platform/d3d.cpp	3686	slot_store	ours_render	ours	heap	DDraw_BackBuffer = back	-	DDraw_BackBuffer = back;
 site	src/game/platform/d3d.cpp	3693	slot_store	ours_render	ours	move	D3d_Device = render::DeviceObject()	-	D3d_Device = render::DeviceObject();
 site	src/game/platform/d3d.cpp	3706	slot_store	ours_render	ours	move	D3d_Viewport = render::ViewportObject()	-	D3d_Viewport = render::ViewportObject();
 site	src/game/platform/d3d.cpp	3707	slot_store	ours_render	ours	move	D3d_BackMaterial = render::MaterialObject()	-	D3d_BackMaterial = render::MaterialObject();
@@ -3078,9 +3090,9 @@ site	src/game/platform/magic_080.cpp	123	widen_use	Wide	word	-	src/common/image_
 site	src/game/platform/magic_080.cpp	125	widen_use	Wide	word	-	src/common/image_base.h	-	std::uint32_t* Longs(U address) { return Wide(std::uint32_t*, address); }
 site	src/game/platform/magic_080.cpp	166	widen_use	Wide	word	-	src/common/image_base.h	-	const char* StrWinMain(U address) { return Wide(const char*, address); }
 site	src/game/platform/magic_080.cpp	313	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(void (__cdecl*)(void*), ::bof3::Code(kSoundSetup.v)), Port_DroppedCall,
-site	src/game/platform/magic_080.cpp	345	slot_store	image	image	-	Overlay_Text = ok ? kStrFrameSaved : kStrFrameNotSaved	-	Overlay_Text = ok ? kStrFrameSaved : kStrFrameNotSaved;
+site	src/game/platform/magic_080.cpp	345	slot_store	image	ours	move	Overlay_Text = ok ? kStrFrameSaved : kStrFrameNotSaved	value:name	Overlay_Text = ok ? kStrFrameSaved : kStrFrameNotSaved;
 site	src/game/platform/magic_080.cpp	573	slot_store	image	image	-	Overlay_Text = StrWinMain(::bof3::Img(kStrSaveOk.v))	-	Overlay_Text = StrWinMain(::bof3::Img(kStrSaveOk.v));
-site	src/game/platform/magic_080.cpp	590	slot_store	image	image	-	Overlay_Text = g_speed == 2 ? kStrSpeed2 : kStrSpeed1	-	Overlay_Text = g_speed == 2 ? kStrSpeed2 : kStrSpeed1;
+site	src/game/platform/magic_080.cpp	590	slot_store	image	ours	move	Overlay_Text = g_speed == 2 ? kStrSpeed2 : kStrSpeed1	value:name	Overlay_Text = g_speed == 2 ? kStrSpeed2 : kStrSpeed1;
 site	src/game/platform/magic_080.cpp	686	slot_store	windows_handle	value_in_pointer	-	Game_HInstance.SetValue(hinstance)	SetValue	Game_HInstance.SetValue(hinstance);
 site	src/game/platform/magic_080.cpp	756	widen_use	CodeTarget	code	-	src/common/code_word.h	-	Task_Create(0, CodeTarget(::bof3::Code(bof3::addr::Boot_Task)));
 site	src/game/platform/magic_080.cpp	908	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* env = Wide(unsigned char*, ::bof3::Img(kEnvBase.v) + Gfx_BufferIndex * kEnvStride);
@@ -3094,12 +3106,22 @@ site	src/game/platform/magic_080.cpp	1061	slot_store	image	image	-	Gfx_UnpackNex
 site	src/game/platform/magic_080.cpp	1074	narrow_call	image	image	-	Gfx_CurrentEnv	Addr	const U block = Addr(Gfx_CurrentEnv);
 site	src/game/platform/music.cpp	80	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* At(U address) { return Wide(unsigned char*, address); }
 site	src/game/platform/music.cpp	110	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* At(std::uint32_t address) { return Wide(unsigned char*, address); }
+site	src/game/platform/music.cpp	158	narrow_call	image	image	heap	Music_Decoder	Address	decoder = sound::Address(Music_Decoder);
+site	src/game/platform/music.cpp	169	narrow_call	image	image	heap	Music_Decoder	Address	std::uint32_t decoder = sound::Address(Music_Decoder);
+site	src/game/platform/music.cpp	209	narrow_call	image	image	heap	Music_Decoder	Address	decoder = sound::Address(Music_Decoder);
+site	src/game/platform/music.cpp	286	narrow_call	image	image	image	Snd_WaveFormat	Address	const std::uint32_t format = sound::Address(Snd_WaveFormat);
+site	src/game/platform/music.cpp	287	narrow_call	image_local	image	heap	wave	Address	for (unsigned i = 0; i < 16; i += 4) sound::SetDword(format + i, sound::Dword(sound::Address(wave) + 0x14 + i));
+site	src/game/platform/music.cpp	291	narrow_call	image	image	image	Snd_BufferDesc	Address	const std::uint32_t desc = sound::Address(Snd_BufferDesc);
+site	src/game/platform/music.cpp	311	narrow_call	image_local	image	heap	wave	Address	const std::uint32_t base = sound::Address(wave);
+site	src/game/platform/music.cpp	334	narrow_call	image_local	image	move	buffer	Address	std::uint32_t first_bytes = sound::Address(buffer);
 site	src/game/platform/music.cpp	335	widen_use	Wide	word	-	src/common/image_base.h	-	void* second = Wide(void*, offset);
+site	src/game/platform/music.cpp	390	narrow_call	image_local	image	move	buffer	Address	if (Playing(buffer, sound::Address(buffer))) sound::Method<sound::ComCall>(buffer, kStop)(buffer);
 site	src/game/platform/music.cpp	419	widen_use	Wide	word	-	src/common/image_base.h	-	: [level] " "(level), [inverse] " "(*Wide(const float*, static_cast<std::uint32_t>(sound::kInverse127At))),
 site	src/game/platform/music.cpp	420	widen_use	Wide	word	-	src/common/image_base.h	-	[scale] " "(*Wide(const float*, static_cast<std::uint32_t>(sound::k10000At)))
+site	src/game/platform/music.cpp	428	narrow_call	image_local	image	move	buffer	Address	if (Playing(buffer, sound::Address(buffer))) sound::Method<sound::ComCall>(buffer, kStop)(buffer);
 site	src/game/platform/music.cpp	446	slot_store	heap	heap	heap	Music_Data = copy	-	Music_Data = copy;
 site	src/game/platform/music.cpp	449	slot_store	ours_decoder	null	-	Music_Decoder = nullptr	-	Music_Decoder = nullptr;
-site	src/game/platform/music.cpp	453	slot_store	ours_decoder	ours	move	Music_Decoder = sound::g.music_open_decoder(Music_Data	-	Music_Decoder = sound::g.music_open_decoder(Music_Data, size);
+site	src/game/platform/music.cpp	453	slot_store	ours_decoder	ours	heap	Music_Decoder = sound::g.music_open_decoder(Music_Data	-	Music_Decoder = sound::g.music_open_decoder(Music_Data, size);
 site	src/game/platform/music.cpp	480	slot_store	windows_object	ours	move	Music_Buffer = buffer	-	Music_Buffer = buffer;
 site	src/game/platform/music.cpp	504	widen_use	Wide	word	-	src/common/image_base.h	-	sound::g.sprintf(name, Wide(const char*, ::bof3::Img(kMemoryName.v)), size, file);
 site	src/game/platform/music.cpp	529	uintptr	uintptr	word	-	std::uintptr_t	-	return BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(i + 1)));
@@ -3110,6 +3132,13 @@ site	src/game/platform/music.cpp	543	uintptr	uintptr	address	-	std::uintptr_t	-	
 site	src/game/platform/music.cpp	565	slot_store	windows_handle	handle	-	MUSIC_EVENT_SET(Music_Events[0], sound::g.create_event(nullptr, 0, 0, nullptr))	MUSIC_EVENT_SET	MUSIC_EVENT_SET(Music_Events[0], sound::g.create_event(nullptr, 0, 0, nullptr));
 site	src/game/platform/music.cpp	567	slot_store	windows_handle	handle	-	MUSIC_EVENT_SET(Music_Events[1], second)	MUSIC_EVENT_SET	MUSIC_EVENT_SET(Music_Events[1], second);
 site	src/game/platform/music.cpp	569	widen_use	MUSIC_EVENT	system	-	src/game/platform/music.cpp	MUSIC_EVENT	const Position positions[2] = {{0, MUSIC_EVENT(Music_Events[0])}, {kHalf, second}};
+site	src/game/platform/music.cpp	581	narrow_call	image	image	image	Snd_WaveFormat	Address	const std::uint32_t format = sound::Address(Snd_WaveFormat);
+site	src/game/platform/music.cpp	589	narrow_call	image	image	image	Snd_BufferDesc	Address	const std::uint32_t desc = sound::Address(Snd_BufferDesc);
+site	src/game/platform/music.cpp	616	narrow_call	image	image	heap	Music_Decoder	Address	std::uint32_t decoder = sound::Address(Music_Decoder);
+site	src/game/platform/music.cpp	624	narrow_call	image_local	image	move	dst	Address	const int result = sound::g.mp3_decode(sound::At(decoder), sound::At(filled + sound::Address(dst)));
+site	src/game/platform/music.cpp	625	narrow_call	image	image	heap	Music_Decoder	Address	decoder = sound::Address(Music_Decoder);
+site	src/game/platform/music.cpp	629	narrow_call	image_local	image	move	dst	Address	std::memset(sound::At(sound::Address(dst) + filled), 0, static_cast<std::uint32_t>(size) - filled);
+site	src/game/platform/music.cpp	634	narrow_call	image	image	heap	Music_Decoder	Address	decoder = sound::Address(Music_Decoder);
 site	src/game/platform/music.cpp	672	widen_use	Wide	word	-	src/common/image_base.h	-	: [volume] " "(volume), [inverse] " "(*Wide(const float*, static_cast<std::uint32_t>(kInverse127At))),
 site	src/game/platform/music.cpp	673	widen_use	Wide	word	-	src/common/image_base.h	-	[scale] " "(*Wide(const float*, static_cast<std::uint32_t>(k10000At)))
 site	src/game/platform/music.cpp	762	slot_store	windows_object	null	-	Music_Buffer = nullptr	-	Music_Buffer = nullptr;
@@ -3198,7 +3227,7 @@ site	src/game/platform/sound_ours.cpp	1459	slot_store	windows_object	ours	move	M
 site	src/game/platform/sound_ours.cpp	1459	slot_store	windows_object	ours	move	SndStream_Buffer = voice	-	Snd_Device = device, Snd_Primary = primary, SndStream_Buffer = voice, Music_Buffer = buffer;
 site	src/game/platform/sound_ours.cpp	1459	slot_store	windows_object	ours	move	Snd_Device = device	-	Snd_Device = device, Snd_Primary = primary, SndStream_Buffer = voice, Music_Buffer = buffer;
 site	src/game/platform/sound_ours.cpp	1459	slot_store	windows_object	ours	move	Snd_Primary = primary	-	Snd_Device = device, Snd_Primary = primary, SndStream_Buffer = voice, Music_Buffer = buffer;
-site	src/game/platform/sound_ours.cpp	1460	slot_store	ours_decoder	ours	move	Music_Decoder = decoder	-	Music_Notify = notify, Music_Events[0] = event0, Music_Events[1] = event1, Music_Decoder = decoder;
+site	src/game/platform/sound_ours.cpp	1460	slot_store	ours_decoder	ours	heap	Music_Decoder = decoder	-	Music_Notify = notify, Music_Events[0] = event0, Music_Events[1] = event1, Music_Decoder = decoder;
 site	src/game/platform/sound_ours.cpp	1460	slot_store	windows_handle	system	handle	Music_Events = event0	-	Music_Notify = notify, Music_Events[0] = event0, Music_Events[1] = event1, Music_Decoder = decoder;
 site	src/game/platform/sound_ours.cpp	1460	slot_store	windows_handle	system	handle	Music_Events = event1	-	Music_Notify = notify, Music_Events[0] = event0, Music_Events[1] = event1, Music_Decoder = decoder;
 site	src/game/platform/sound_ours.cpp	1460	slot_store	windows_object	ours	move	Music_Notify = notify	-	Music_Notify = notify, Music_Events[0] = event0, Music_Events[1] = event1, Music_Decoder = decoder;
@@ -3270,7 +3299,7 @@ site	src/game/platform/win_main.cpp	169	widen_alt	uptr_var	native	-	sp	const voi
 site	src/game/platform/win_main.cpp	193	widen_use	Wide	word	-	src/common/image_base.h	-	void* at = Wide(void*, slot);
 site	src/game/platform/win_main.cpp	196	widen_use	CodeFn	code	-	src/common/code_word.h	-	real = CodeFn(F, word);
 site	src/game/platform/win_main.cpp	199	low32	func_ours	code	-	ours	OwnCode	word = OwnCode(ours);
-site	src/game/rdata_consts.h	147	low32	object_ours	ours	move	&kCopies[(pc - kLo) / 4]	Low32	return Low32(&kCopies[(pc - kLo) / 4]);
+site	src/game/rdata_consts.h	147	low32	object_ours	ours	image	&kCopies[(pc - kLo) / 4]	Low32	return Low32(&kCopies[(pc - kLo) / 4]);
 site	src/game/scenario/linked_object.cpp	63	narrow_call	image_local	image	-	rv::Bytes(Effect_Objects)	Addr	static_cast<unsigned>(Addr(rv::Bytes(Effect_Objects)) + index * kEffectStride));
 site	src/game/scenario/linked_object.cpp	71	narrow_call	image_local	image	-	rv::Bytes(Effect_Objects)	Addr	static_cast<unsigned>(Addr(rv::Bytes(Effect_Objects)) + index * kEffectStride));
 site	src/game/scenario/linked_object.cpp	114	low32	image	image	-	Field_ActiveMember.Native()	Low32	const auto offset = static_cast<std::int32_t>(Low32(Field_ActiveMember.Native()) -
@@ -3409,7 +3438,7 @@ site	src/game/scenario/scena_19.cpp	63	widen_use	CodeFn	code	-	src/common/code_w
 site	src/game/scenario/scena_19.cpp	70	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(ObjectFn, CodeAt(table, object[0x86], who))(object, row);
 site	src/game/scenario/scena_sc15.cpp	139	widen_use	CodeFn	code	-	src/common/code_word.h	-	return CodeFn(VoidFn, CodeAt(table, index, who));
 site	src/game/scenario/scena_sc15.cpp	145	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(ObjectFn, CodeAt(table, object[0x86], who))(object, row);
-site	src/game/scenario/scena_sc15.cpp	223	low32	object_ours	ours	move	g_roll_text.data() + (w - 1)	Low32	Low32(g_roll_text.data() + (w - 1));
+site	src/game/scenario/scena_sc15.cpp	223	low32	object_ours	ours	heap	g_roll_text.data() + (w - 1)	Low32	Low32(g_roll_text.data() + (w - 1));
 site	src/game/scenario/scena_sc9a.cpp	41	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char& B(std::uint32_t a) { return *Wide(unsigned char*, a); }
 site	src/game/scenario/scena_sc9a.cpp	42	widen_use	Wide	word	-	src/common/image_base.h	-	std::uint16_t& W(std::uint32_t a) { return *Wide(std::uint16_t*, a); }
 site	src/game/scenario/scena_sc9b.cpp	49	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char& B(std::uint32_t a) { return *Wide(unsigned char*, a); }
@@ -3449,7 +3478,7 @@ site	src/game/scenario_harness.cpp	1009	narrow_call	image_local	image	-	s	Key	No
 site	src/game/scenario_harness.cpp	1026	widen_use	Wide	word	-	src/common/image_base.h	-	auto* const p = Wide(unsigned char*, base);
 site	src/game/scenario_harness.cpp	1228	widen_use	Wide	word	-	src/common/image_base.h	-	if (s.answer == Answer::kThrough) return Wide(const void*, s.address);
 site	src/game/scenario_harness.cpp	1307	slot_store	image	image	-	Sprite_Current = SpriteRecord(Next())	-	Sprite_Current = SpriteRecord(Next());
-site	src/game/scenario_harness.cpp	1309	slot_store	image	image	-	MapView_CornerPtr = g_own + (Next() & 0x7E)	-	MapView_CornerPtr = g_own + (Next() & 0x7E);
+site	src/game/scenario_harness.cpp	1309	slot_store	image	ours	never	MapView_CornerPtr = g_own + (Next() & 0x7E)	value:name	MapView_CornerPtr = g_own + (Next() & 0x7E);
 site	src/game/scenario_harness.cpp	1379	slot_store	image	image	-	Sprite_Current = s	-	Sprite_Current = s;
 site	src/game/scenario_harness.cpp	1390	narrow_call	func_ours	code	-	StubFor(had, c.name)	Key	const std::uint32_t to = Key(StubFor(had, c.name));
 site	src/game/scenario_harness.cpp	1425	low32	image_local	image	-	p	Low32	const auto at = Low32(p);
@@ -3517,14 +3546,14 @@ site	src/game/text/fishing_text.cpp	221	widen_use	Wide	word	-	src/common/image_b
 site	src/game/text/fishing_text.cpp	224	widen_use	Wide	word	-	src/common/image_base.h	-	std::uint32_t* Entry(std::uint32_t at) { return Wide(std::uint32_t*, at); }
 site	src/game/text/fishing_text.cpp	248	narrow_call	image_local	image	move	buffer	Addr	if (*entry != ::bof3::Img(shipped[i]) && *entry != Addr(buffer))
 site	src/game/text/fishing_text.cpp	254	narrow_call	image_local	image	move	buffer	Addr	*entry = Addr(buffer);
-site	src/game/text/labels.cpp	467	low32	image_local	image	move	t->buffers[i]	Low32	const auto ours = t->buffers ? Low32(t->buffers[i])
-site	src/game/text/labels.cpp	474	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&named, Wide(const void*, ::bof3::Img(slot.named_at)),
-site	src/game/text/labels.cpp	481	widen_use	Wide	word	-	src/common/image_base.h	-	auto* dest = t->buffers ? t->buffers[i] : Wide(char*, ::bof3::Img(slot.va));
-site	src/game/text/labels.cpp	496	widen_use	Wide	word	-	src/common/image_base.h	-	auto* entry = Wide(std::uint32_t*, ::bof3::Img(table.at) + 4 * k);
-site	src/game/text/labels.cpp	497	low32	image_local	image	move	t->buffers[i]	Low32	const auto ours = Low32(t->buffers[i]);
-site	src/game/text/labels.cpp	513	low32	image_local	image	-	text	Low32	const auto at = Low32(text);
-site	src/game/text/labels.cpp	540	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(const unsigned char*, ::bof3::Img(t.slots[i].va));
-site	src/game/text/labels.cpp	551	widen_use	Wide	word	-	src/common/image_base.h	-	: Wide(const unsigned char*, ::bof3::Img(t.slots[i].va));
+site	src/game/text/labels.cpp	470	low32	image_local	image	move	t->buffers[i]	Low32	const auto ours = t->buffers ? Low32(t->buffers[i])
+site	src/game/text/labels.cpp	477	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&named, Wide(const void*, ::bof3::Img(slot.named_at)),
+site	src/game/text/labels.cpp	484	widen_use	Wide	word	-	src/common/image_base.h	-	auto* dest = t->buffers ? t->buffers[i] : Wide(char*, ::bof3::Img(slot.va));
+site	src/game/text/labels.cpp	499	widen_use	Wide	word	-	src/common/image_base.h	-	auto* entry = Wide(std::uint32_t*, ::bof3::Img(table.at) + 4 * k);
+site	src/game/text/labels.cpp	500	low32	image_local	image	move	t->buffers[i]	Low32	const auto ours = Low32(t->buffers[i]);
+site	src/game/text/labels.cpp	516	low32	image_local	image	-	text	Low32	const auto at = Low32(text);
+site	src/game/text/labels.cpp	543	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(const unsigned char*, ::bof3::Img(t.slots[i].va));
+site	src/game/text/labels.cpp	554	widen_use	Wide	word	-	src/common/image_base.h	-	: Wide(const unsigned char*, ::bof3::Img(t.slots[i].va));
 site	src/game/text/msg_box.cpp	78	widen_use	Wide	word	-	src/common/image_base.h	-	const auto table = Wide(const ::bof3::CodeSlot<Choice>*, move_script::Long(desc + 0x34));
 site	src/game/text/msg_box.cpp	167	widen_use	CodeFn	code	-	src/common/code_word.h	-	template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 site	src/game/text/msg_box.cpp	240	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(void (__cdecl*)(), ::bof3::Code(kChoiceCommit)), MsgBox_ChoiceReopen,
@@ -3532,8 +3561,8 @@ site	src/game/text/msg_box.cpp	243	widen_use	CodeFn	code	-	src/common/code_word.
 site	src/game/text/msg_box.cpp	246	widen_use	CodeFn	code	-	src/common/code_word.h	-	{CodeFn(void (__cdecl*)(), ::bof3::Code(kRetOnly)), MsgBox_EffectShake,
 site	src/game/text/msg_box.cpp	260	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(void (__cdecl*)(int, int), ::bof3::Code(kPageArrow)),
 site	src/game/text/msg_box.cpp	261	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(unsigned (__cdecl*)(unsigned), ::bof3::Code(kAutoRepeat)),
-site	src/game/text/msg_box.cpp	303	narrow_call	image_local	image	move	text	Addr	Msgbox_Base = Addr(text);
-site	src/game/text/msg_box.cpp	304	narrow_call	image_local	image	move	text	Addr	MenuWindows_ListText = Addr(text);
+site	src/game/text/msg_box.cpp	303	narrow_call	image_local	image	heap	text	Addr	Msgbox_Base = Addr(text);
+site	src/game/text/msg_box.cpp	304	narrow_call	image_local	image	heap	text	Addr	MenuWindows_ListText = Addr(text);
 site	src/game/text/msg_box.cpp	1433	low32	func_ours	code	-	__builtin_return_address(0)	CallerTag	const std::uint32_t resume = CallerTag(__builtin_return_address(0));
 site	src/game/text/msg_box.cpp	1435	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(mode_states::Handler, resume)();
 site	src/game/text/msg_pool.cpp	22	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(std::uint8_t*, ::bof3::Img(bof3::addr::MessagePools)) + kPoolTag;
@@ -3829,12 +3858,12 @@ site	src/hook/snapshot.cpp	614	narrow_call	unread	unread	move	pool	Va	wp.pool = 
 site	src/hook/snapshot.cpp	884	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t entry = 0;
 site	src/hook/snapshot.cpp	1112	narrow_call	image	image	-	&Frame_Counter	Va	std::memcpy(&frame, image + (Va(&Frame_Counter) - span.image.base), 4);
 site	src/hook/snapshot.cpp	1482	widen_use	CodeTarget	code	-	src/common/code_word.h	-	entry = CodeTarget(::bof3::Code(t.name));
-site	src/hook/snapshot.cpp	1748	slot_store	image	image	-	Overlay_Text = g_overlay	-	Overlay_Text = g_overlay;
-site	src/hook/snapshot.cpp	2095	narrow_call	object_ours	ours	move	arena_block.data()	Va	const U top = (Va(arena_block.data()) + kArenaBytes + kPage - 1) & ~(kPage - 1);
-site	src/hook/snapshot.cpp	2096	narrow_call	object_ours	ours	move	arena_block.data()	Va	if (top - kArenaBytes < Va(arena_block.data())) Fatal(" ");
+site	src/hook/snapshot.cpp	1748	slot_store	image	ours	move	Overlay_Text = g_overlay	value:name	Overlay_Text = g_overlay;
+site	src/hook/snapshot.cpp	2095	narrow_call	object_ours	ours	heap	arena_block.data()	Va	const U top = (Va(arena_block.data()) + kArenaBytes + kPage - 1) & ~(kPage - 1);
+site	src/hook/snapshot.cpp	2096	narrow_call	object_ours	ours	heap	arena_block.data()	Va	if (top - kArenaBytes < Va(arena_block.data())) Fatal(" ");
 site	src/hook/snapshot.cpp	2101	narrow_call	image	image	-	&Task_StackTop	Va	WriteRange(Va(&Task_StackTop), reinterpret_cast<const unsigned char*>(&t), 4);
-site	src/hook/snapshot.cpp	2262	narrow_call	object_ours	ours	move	arena_block.data()	Va	const U top = (Va(arena_block.data()) + kArenaBytes + kPage - 1) & ~(kPage - 1);
-site	src/hook/snapshot.cpp	2263	narrow_call	object_ours	ours	move	arena_block.data()	Va	if (top - kArenaBytes < Va(arena_block.data())) Fatal(" ");
+site	src/hook/snapshot.cpp	2262	narrow_call	object_ours	ours	heap	arena_block.data()	Va	const U top = (Va(arena_block.data()) + kArenaBytes + kPage - 1) & ~(kPage - 1);
+site	src/hook/snapshot.cpp	2263	narrow_call	object_ours	ours	heap	arena_block.data()	Va	if (top - kArenaBytes < Va(arena_block.data())) Fatal(" ");
 site	src/hook/snapshot.cpp	2334	widen_use	CodeTarget	code	-	src/common/code_word.h	-	::Task_Create(0, CodeTarget(::bof3::Code(bof3::addr::Boot_Task)));
 site	src/hook/snapshot.cpp	2347	narrow_call	unread	unread	move	kTextA	Va	const U text_a = Va(kTextA), text_b = Va(kTextB);
 site	src/hook/snapshot.cpp	2347	narrow_call	unread	unread	move	kTextB	Va	const U text_a = Va(kTextA), text_b = Va(kTextB);
@@ -3982,9 +4011,9 @@ site	src/input/button_tests.cpp	208	widen_use	Wide	word	-	src/common/image_base.
 site	src/input/button_tests.cpp	209	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char& B(U address) { return *Wide(unsigned char*, address); }
 site	src/input/button_tests.cpp	235	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(s.bytes + at, Wide(const void*, c.address), c.size);
 site	src/input/button_tests.cpp	242	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(Wide(void*, c.address), s.bytes + at, c.size);
-site	src/input/button_tests.cpp	255	slot_store	image	image	-	Sprite_Current = g_scratch	-	Sprite_Current = g_scratch;
-site	src/input/button_tests.cpp	276	slot_store	image	image	-	Sprite_Current = g_scratch	-	Sprite_Current = g_scratch;
-site	src/input/button_tests.cpp	285	slot_store	image	image	-	Sprite_Current = g_scratch	-	Sprite_Current = g_scratch;
+site	src/input/button_tests.cpp	255	slot_store	image	ours	never	Sprite_Current = g_scratch	value:name	Sprite_Current = g_scratch;
+site	src/input/button_tests.cpp	276	slot_store	image	ours	never	Sprite_Current = g_scratch	value:name	Sprite_Current = g_scratch;
+site	src/input/button_tests.cpp	285	slot_store	image	ours	never	Sprite_Current = g_scratch	value:name	Sprite_Current = g_scratch;
 site	src/input/sigma.cpp	90	widen_use	Wide	word	-	src/common/image_base.h	-	std::uint16_t* Words() { return Wide(std::uint16_t*, ::bof3::Img(kWords.v)); }
 site	src/input/sigma.cpp	195	widen_use	Wide	word	-	src/common/image_base.h	-	Check(std::memcmp(jp, Wide(const void*, ::bof3::Img(kBootDefaults.v)), sizeof jp) == 0,
 site	src/launcher/launcher.cpp	111	uintptr	uintptr	word	-	std::uintptr_t	-	if (!ReadProcessMemory(process, reinterpret_cast<LPCVOID>(static_cast<std::uintptr_t>(base)), &dos, sizeof dos, nullptr) ||
@@ -4028,8 +4057,8 @@ site	src/os/memory.h	58	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_
 site	src/os/memory.h	59	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t alloc_base = 0;
 site	src/os/module.h	28	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t lo = 0, hi = 0;
 site	src/os/module.h	34	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t base = 0;
-site	src/os/placed.h	55	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
-site	src/os/placed.h	55	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
+site	src/os/placed.h	56	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
+site	src/os/placed.h	56	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
 site	src/os/posix/addr_window.cpp	69	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uint64_t lo = reinterpret_cast<std::uintptr_t>(p);
 site	src/os/posix/addr_window.cpp	74	uintptr	uintptr	address	-	std::uintptr_t	-	w.base = reinterpret_cast<std::uintptr_t>(base);
 site	src/os/posix/env.cpp	44	uintptr	uintptr	address	-	std::uintptr_t	-	bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
@@ -4074,12 +4103,12 @@ site	src/os/win32/module.cpp	80	widen_alt	uptr_var	native	-	base + dir.VirtualAd
 site	src/os/win32/module.cpp	86	widen_alt	uptr_var	native	-	base + e->AddressOfRawData	const unsigned char*	const auto* d = reinterpret_cast<const unsigned char*>(base + e->AddressOfRawData);
 site	src/os/win32/placed.cpp	120	uintptr	uintptr	address	-	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(limit), hi = reinterpret_cast<std::uintptr_t>(base);
 site	src/os/win32/placed.cpp	120	uintptr	uintptr	address	-	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(limit), hi = reinterpret_cast<std::uintptr_t>(base);
-site	src/os/win32/placed.cpp	142	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
-site	src/os/win32/placed.cpp	142	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
-site	src/os/win32/placed.cpp	144	uintptr	uintptr	address	-	std::uintptr_t	-	for (std::uintptr_t a = lo; a < hi;) {
-site	src/os/win32/placed.cpp	146	widen_alt	uptr_var	native	-	a	const void*	if (!VirtualQuery(reinterpret_cast<const void*>(a), &m, sizeof m)) break;
-site	src/os/win32/placed.cpp	147	uintptr	uintptr	address	-	std::uintptr_t	-	const auto r_lo = reinterpret_cast<std::uintptr_t>(m.BaseAddress);
-site	src/os/win32/placed.cpp	148	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t r_hi = r_lo + m.RegionSize;
+site	src/os/win32/placed.cpp	147	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
+site	src/os/win32/placed.cpp	147	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
+site	src/os/win32/placed.cpp	149	uintptr	uintptr	address	-	std::uintptr_t	-	for (std::uintptr_t a = lo; a < hi;) {
+site	src/os/win32/placed.cpp	151	widen_alt	uptr_var	native	-	a	const void*	if (!VirtualQuery(reinterpret_cast<const void*>(a), &m, sizeof m)) break;
+site	src/os/win32/placed.cpp	152	uintptr	uintptr	address	-	std::uintptr_t	-	const auto r_lo = reinterpret_cast<std::uintptr_t>(m.BaseAddress);
+site	src/os/win32/placed.cpp	153	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t r_hi = r_lo + m.RegionSize;
 site	src/os/win32/thread.cpp	41	uintptr	uintptr	param	-	std::uintptr_t	-	bool SampleThread(SampledThread* t, void (*read)(void* ctx, std::uintptr_t ip, std::uintptr_t sp), void* ctx) noexcept {
 site	src/os/win32/thread.cpp	41	uintptr	uintptr	param	-	std::uintptr_t	-	bool SampleThread(SampledThread* t, void (*read)(void* ctx, std::uintptr_t ip, std::uintptr_t sp), void* ctx) noexcept {
 site	src/render/gfx_snapshot.cpp	32	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* At(U address) { return Wide(unsigned char*, address); }
@@ -4092,12 +4121,12 @@ site	src/render/gfx_snapshot.cpp	294	narrow_call	unread	unread	move	map_rim::Ext
 site	src/render/gfx_snapshot.cpp	400	narrow_call	unread	heap	heap	made	Va	live = Va(made);
 site	src/render/gfx_snapshot.cpp	492	narrow_call	unread	unread	move	map_rim::ExtraLayer()	Va	const U extra_now = Va(map_rim::ExtraLayer());
 site	src/render/gfx_snapshot.cpp	610	narrow_call	unread	heap	heap	b	Va	Row(y)->block = Va(b);
-site	src/render/gfx_snapshot.cpp	637	narrow_call	unread	unread	move	page	Va	Tex(TexEntry(5, 0))->surface = Va(page);
-site	src/render/gfx_snapshot.cpp	638	narrow_call	unread	unread	move	&page->texture_vtable	Va	Tex(TexEntry(5, 0))->texture = Va(&page->texture_vtable);
-site	src/render/gfx_snapshot.cpp	639	narrow_call	unread	unread	move	glyph	Va	Font(FontEntry(9))->surface = Va(glyph);
-site	src/render/gfx_snapshot.cpp	640	narrow_call	unread	unread	move	&glyph->texture_vtable	Va	Font(FontEntry(9))->texture = Va(&glyph->texture_vtable);
-site	src/render/gfx_snapshot.cpp	641	narrow_call	unread	unread	move	cell	Va	Cell(CellEntry(77))->surface = Va(cell);
-site	src/render/gfx_snapshot.cpp	642	narrow_call	unread	unread	move	&cell->texture_vtable	Va	Cell(CellEntry(77))->texture = Va(&cell->texture_vtable);
+site	src/render/gfx_snapshot.cpp	637	narrow_call	unread	heap	heap	page	Va	Tex(TexEntry(5, 0))->surface = Va(page);
+site	src/render/gfx_snapshot.cpp	638	narrow_call	unread	heap	heap	&page->texture_vtable	Va	Tex(TexEntry(5, 0))->texture = Va(&page->texture_vtable);
+site	src/render/gfx_snapshot.cpp	639	narrow_call	unread	heap	heap	glyph	Va	Font(FontEntry(9))->surface = Va(glyph);
+site	src/render/gfx_snapshot.cpp	640	narrow_call	unread	heap	heap	&glyph->texture_vtable	Va	Font(FontEntry(9))->texture = Va(&glyph->texture_vtable);
+site	src/render/gfx_snapshot.cpp	641	narrow_call	unread	heap	heap	cell	Va	Cell(CellEntry(77))->surface = Va(cell);
+site	src/render/gfx_snapshot.cpp	642	narrow_call	unread	heap	heap	&cell->texture_vtable	Va	Cell(CellEntry(77))->texture = Va(&cell->texture_vtable);
 site	src/render/gfx_snapshot.cpp	714	narrow_call	image	image	-	&D3d_BackMaterialHandle	Va	{::bof3::Img(0x66B710), Va(Gfx_ScreenRect) + 8}, {::bof3::Img(0x6BEA00), Va(&Dd_CellBackdrop)}, {::bof3::Img(0x6C3A40), Va(&D3d_BackMaterialHandle)},
 site	src/render/gfx_snapshot.cpp	714	narrow_call	image	image	-	&Dd_CellBackdrop	Va	{::bof3::Img(0x66B710), Va(Gfx_ScreenRect) + 8}, {::bof3::Img(0x6BEA00), Va(&Dd_CellBackdrop)}, {::bof3::Img(0x6C3A40), Va(&D3d_BackMaterialHandle)},
 site	src/render/gfx_snapshot.cpp	714	narrow_call	image	image	-	Gfx_ScreenRect	Va	{::bof3::Img(0x66B710), Va(Gfx_ScreenRect) + 8}, {::bof3::Img(0x6BEA00), Va(&Dd_CellBackdrop)}, {::bof3::Img(0x6C3A40), Va(&D3d_BackMaterialHandle)},
@@ -4109,8 +4138,8 @@ site	src/render/gfx_snapshot.cpp	716	narrow_call	image	image	-	&DDraw_Primary	Va
 site	src/render/gfx_snapshot.cpp	716	narrow_call	image	image	-	Gfx_PixelFormat	Va	{::bof3::Img(0x7CC338), Va(&DDraw_Primary)}, {::bof3::Img(0x7CC354), Va(&D3d_Viewport)}, {::bof3::Img(0x7DED5C), Va(Gfx_PixelFormat) - 4},
 site	src/render/gfx_snapshot.cpp	723	narrow_call	image	image	-	&D3d_ShadeModeCache	Va	if (Va(&D3d_ShadeModeCache) != ::bof3::Img(0x6C3A44)) Fatal(" ");
 site	src/render/render_shim.cpp	566	low32	unread	unread	move	object	Low32	const std::uint32_t word = Low32(object);
-site	src/render/render_shim.cpp	694	low32	unread	unread	move	s->pixels	Low32	if (with_surface) PutLong(d + kDescSurface, Low32(s->pixels));
-site	src/render/render_shim.cpp	762	low32	unread	unread	move	self	Low32	*handle = Low32(self);
+site	src/render/render_shim.cpp	694	low32	unread	heap	heap	s->pixels	Low32	if (with_surface) PutLong(d + kDescSurface, Low32(s->pixels));
+site	src/render/render_shim.cpp	762	low32	unread	heap	heap	self	Low32	*handle = Low32(self);
 site	src/render/render_shim.cpp	1010	low32	unread	unread	never	texture	Low32	if (logged++ < 8) bof3::Log(" ", Low32(texture));
 #count widen	30
 #count widen_files	16
@@ -4142,32 +4171,32 @@ site	src/render/render_shim.cpp	1010	low32	unread	unread	never	texture	Low32	if 
 #count narrow_verdict_door	1
 #count narrow_verdict_heap	1
 #count narrow_verdict_never	3
-#count narrow_call	1530
-#count narrow_call_files	331
+#count narrow_call	1557
+#count narrow_call_files	332
 #count narrow_call_side_code	39
-#count narrow_call_side_heap	3
-#count narrow_call_side_image	1384
+#count narrow_call_side_heap	9
+#count narrow_call_side_image	1411
 #count narrow_call_side_ours	51
 #count narrow_call_side_room	9
 #count narrow_call_side_system	5
-#count narrow_call_side_unread	39
-#count narrow_call_verdict_heap	8
-#count narrow_call_verdict_image	6
-#count narrow_call_verdict_move	61
+#count narrow_call_side_unread	33
+#count narrow_call_verdict_heap	31
+#count narrow_call_verdict_image	18
+#count narrow_call_verdict_move	53
 #count narrow_call_verdict_never	55
-#count low32	277
+#count low32	279
 #count low32_files	154
 #count low32_side_code	41
-#count low32_side_heap	2
+#count low32_side_heap	5
 #count low32_side_image	192
 #count low32_side_ours	7
 #count low32_side_room	6
 #count low32_side_system	6
-#count low32_side_unread	23
+#count low32_side_unread	22
 #count low32_verdict_door	1
-#count low32_verdict_heap	2
-#count low32_verdict_image	1
-#count low32_verdict_move	45
+#count low32_verdict_heap	7
+#count low32_verdict_image	2
+#count low32_verdict_move	41
 #count low32_verdict_never	21
 #count low32_verdict_open	2
 #count slot_store	767
@@ -4181,26 +4210,25 @@ site	src/render/render_shim.cpp	1010	low32	unread	unread	never	texture	Low32	if 
 #count slot_store_spelling_windows_object	50
 #count slot_store_side_handle	6
 #count slot_store_side_heap	13
-#count slot_store_side_image	662
+#count slot_store_side_image	635
 #count slot_store_side_null	40
-#count slot_store_side_ours	37
+#count slot_store_side_ours	64
 #count slot_store_side_system	3
 #count slot_store_side_value_in_pointer	4
 #count slot_store_side_word	2
 #count slot_store_verdict_handle	5
-#count slot_store_verdict_heap	9
-#count slot_store_verdict_move	24
-#count slot_store_verdict_never	15
+#count slot_store_verdict_heap	13
+#count slot_store_verdict_move	25
+#count slot_store_verdict_never	37
 #count two_step	30
 #count two_step_files	17
 #count two_step_spelling_two_step	30
-#count two_step_side_heap	1
+#count two_step_side_heap	2
 #count two_step_side_image	1
-#count two_step_side_unread	28
+#count two_step_side_unread	27
 #count two_step_verdict_handle	1
-#count two_step_verdict_heap	1
+#count two_step_verdict_heap	2
 #count two_step_verdict_image	1
-#count two_step_verdict_move	1
 #count two_step_verdict_never	23
 #count two_step_verdict_open	3
 #count uintptr	367
@@ -4210,5 +4238,5 @@ site	src/render/render_shim.cpp	1010	low32	unread	unread	never	texture	Low32	if 
 #count uintptr_side_param	78
 #count uintptr_side_word	30
 #count widen_use_helpers	8
-#count needs_verdict	227
+#count needs_verdict	256
 #count needs_verdict_unread	0
