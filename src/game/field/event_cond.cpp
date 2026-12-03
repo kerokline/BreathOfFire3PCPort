@@ -954,7 +954,7 @@ extern "C" unsigned char __cdecl MoveCmd_OpE9(unsigned char* object, signed char
                                               unsigned short d, unsigned char e, unsigned char f) {
     using State = unsigned char (__cdecl*)(unsigned char*, signed char, signed char, unsigned short, unsigned short,
                                            unsigned char, unsigned char);
-    return reinterpret_cast<State>(CodeAt(::bof3::Img(MoveCmd_OpE9States_addr), Sc()[4], "MoveCmd_OpE9"))(object, a, b, c, d, e, f);
+    return CodeFn(State, CodeAt(::bof3::Img(MoveCmd_OpE9States_addr), Sc()[4], "MoveCmd_OpE9"))(object, a, b, c, d, e, f);
 }
 
 // original 0x57C920 (PSX 0x8015CCC4): op E9's state 0 - the jump's start. The speed

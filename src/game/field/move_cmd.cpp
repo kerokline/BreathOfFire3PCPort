@@ -120,7 +120,7 @@ extern "C" unsigned short __cdecl MoveScript_FindLabel(unsigned char* context, u
 // As the original has it: the byte is unchecked - 2 and 3 reach op 87's
 // states (the next table); past them the words are not code (ours aborts).
 extern "C" void __cdecl MoveCmd_Op88(void) {
-    reinterpret_cast<void (__cdecl*)()>(CodeAt(::bof3::Img(MoveCmd_Op88States_addr), Sc()[4], "MoveCmd_Op88"))();
+    CodeFn(void (__cdecl*)(), CodeAt(::bof3::Img(MoveCmd_Op88States_addr), Sc()[4], "MoveCmd_Op88"))();
 }
 
 // original 0x5794F0: op 88's state 0 - a tint record from Sprite_SetTint(the
@@ -162,7 +162,7 @@ extern "C" void __cdecl MoveCmd_Op88Fade(void) {
 // As the original has it: the byte is unchecked; past 1 the words are
 // EventScript_OpLengths' bytes, not code (ours aborts).
 extern "C" void __cdecl MoveCmd_Op87(void) {
-    reinterpret_cast<void (__cdecl*)()>(CodeAt(::bof3::Img(MoveCmd_Op87States_addr), Sc()[4], "MoveCmd_Op87"))();
+    CodeFn(void (__cdecl*)(), CodeAt(::bof3::Img(MoveCmd_Op87States_addr), Sc()[4], "MoveCmd_Op87"))();
 }
 
 // original 0x579610: op 87's state 0 - the tint record kept as op 88's, the

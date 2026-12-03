@@ -1244,7 +1244,7 @@ extern "C" void __cdecl FieldItems_InitWindows(void) {
 // original 0x58BD40: a tail jump through FieldItems_Sorts by the argument's low
 // byte, unchecked; the entries read no argument.
 extern "C" void __cdecl FieldItems_Sort(unsigned how) {
-    [[clang::musttail]] return reinterpret_cast<void (__cdecl*)(unsigned)>(
+    [[clang::musttail]] return CodeFn(void (__cdecl*)(unsigned), 
         Entry(AddrOf(FieldItems_Sorts), 7, how & 0xFF, "FieldItems_Sort"))(how);
 }
 
@@ -1353,7 +1353,7 @@ extern "C" void __cdecl FieldItems_CloseWindows(void) {
 // original 0x58C2C0: FieldMenu_States[4], a tail jump through FieldEquip_States
 // by the state byte, unchecked.
 extern "C" void __cdecl FieldEquip_Run(void) {
-    [[clang::musttail]] return reinterpret_cast<Handler>(Entry(AddrOf(FieldEquip_States), 9, FieldS_State, "FieldEquip_Run"))();
+    [[clang::musttail]] return CodeFn(Handler, Entry(AddrOf(FieldEquip_States), 9, FieldS_State, "FieldEquip_Run"))();
 }
 
 // original 0x58C2D0: FieldEquip_States[0].
@@ -2025,7 +2025,7 @@ extern "C" void __cdecl FieldEquip_CloseWindows(void) {
 // original 0x58D7C0: FieldMenu_States[3], a tail jump through
 // FieldAbility_States by the state byte, unchecked.
 extern "C" void __cdecl FieldAbility_Run(void) {
-    [[clang::musttail]] return reinterpret_cast<Handler>(Entry(AddrOf(FieldAbility_States), 10, FieldS_State, "FieldAbility_Run"))();
+    [[clang::musttail]] return CodeFn(Handler, Entry(AddrOf(FieldAbility_States), 10, FieldS_State, "FieldAbility_Run"))();
 }
 
 // original 0x58D7D0: FieldAbility_States[0].
@@ -2442,7 +2442,7 @@ extern "C" void __cdecl FieldAbility_ShareConfirm(void) {
 // original 0x58E410: FieldAbility_States[7], a tail jump through
 // FieldAbility_ArrangeSteps by the step byte, unchecked.
 extern "C" void __cdecl FieldAbility_ArrangeRun(void) {
-    [[clang::musttail]] return reinterpret_cast<Handler>(
+    [[clang::musttail]] return CodeFn(Handler, 
         Entry(AddrOf(FieldAbility_ArrangeSteps), 3, FieldS_Step, "FieldAbility_ArrangeRun"))();
 }
 
@@ -2642,7 +2642,7 @@ extern "C" void __cdecl FieldAbility_Close(void) {
 // original 0x58EA60: FieldAbility_States[9], a tail jump through
 // FieldAbility_ViewSteps by the step byte, unchecked.
 extern "C" void __cdecl FieldAbility_ViewRun(void) {
-    [[clang::musttail]] return reinterpret_cast<Handler>(
+    [[clang::musttail]] return CodeFn(Handler, 
         Entry(AddrOf(FieldAbility_ViewSteps), 5, FieldS_Step, "FieldAbility_ViewRun"))();
 }
 

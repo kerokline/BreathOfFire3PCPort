@@ -119,7 +119,7 @@ extern "C" void __cdecl PartyForm_Dispatch(void) { Jump(::bof3::Img(PartyForm_St
 // original 0x580A50 (PSX 0x801DE17C): PartyForm_States[0], a tail jump through
 // PartyForm_OpenSteps 0x6640AC by the step byte, unchecked.
 extern "C" void __cdecl PartyForm_OpenStep(void) {
-    [[clang::musttail]] return reinterpret_cast<Handler>(CodeAt(::bof3::Img(PartyForm_OpenSteps_addr), FieldS_Step, "PartyForm_OpenStep"))();
+    [[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(PartyForm_OpenSteps_addr), FieldS_Step, "PartyForm_OpenStep"))();
 }
 
 // original 0x580A60 (PSX 0x801DE1B8): PartyForm_OpenSteps[0]. The reserve 0x6BC894: every
@@ -295,7 +295,7 @@ extern "C" void __cdecl PartyForm_Choose(void) {
 // original 0x580E80 (PSX 0x801DE808): PartyForm_States[3], a tail jump through
 // PartyForm_LeaveSteps 0x6640B8 by the step byte, unchecked.
 extern "C" void __cdecl PartyForm_LeaveStep(void) {
-    [[clang::musttail]] return reinterpret_cast<Handler>(CodeAt(::bof3::Img(PartyForm_LeaveSteps_addr), FieldS_Step, "PartyForm_LeaveStep"))();
+    [[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(PartyForm_LeaveSteps_addr), FieldS_Step, "PartyForm_LeaveStep"))();
 }
 
 // original 0x580E90 (PSX 0x801DE844): PartyForm_LeaveSteps[0]. While the transition runs, a
