@@ -621,3 +621,23 @@ stack depths.
 
 **WC4-s.** As WC2-s, on Windows, through the developer launcher's copy with
 `--no-config --host exe`. Report: as WC2-s's, and the arena's high mark.
+
+## 10. The split between the two machines (the owner, 2026-12-03)
+
+The owner's answer to call 1: one draft pull request on
+`wide-image/stage-c`; the laptop takes the Linux work, the desktop the
+Windows work and what both systems share, in parallel. Each machine works on
+unit branches and merges into `wide-image/stage-c` one unit at a time
+(fetch and merge the round branch before each push; one owner per file
+holds across the machines as it does across units).
+
+| Lane | Units | Notes |
+|---|---|---|
+| **Desktop** | wave C0 whole (launched 2026-12-03); WC1-l, WC1-p (shared code: the Linux link needs both, so they are pushed first); WC1-e, WC1-g, WC1-m; WC4-s, WC4-r; WC2-ci's `x86_64-based` job | WC1-l and WC1-p are gated here by the i686 0 differ and the based compile on Windows and in the WSL |
+| **Laptop** | WC0-p's `strace` under radv; WC1-x (the PIE link; it can start at once with the three names undefined); WC2-s; WC2-r; WC2-ci's `linux-x86_64-based` job; WC3-r, WC3-q, WC3-m | the laptop cannot run the i686 `codegen_same.py` gate (section 2.4): the desktop runs it on each laptop unit's merge |
+
+**What the split changes.** Section 3's order had Linux first because the
+fence names a missed widening there. With the lanes in parallel, a fault
+class the laptop finds is sent to the desktop's lane as a message on the
+pull request, and WC4-r's routes are not called done before WC2-s's
+self-test has passed on the laptop.
