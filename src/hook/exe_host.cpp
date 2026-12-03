@@ -514,16 +514,19 @@ constexpr unsigned kSlotCount = sizeof kSlots / sizeof kSlots[0];
 #if defined(BOF3X_BASED)
 // The based build (docs/based-image-design.md 2.3 step 6; code words design,
 // docs/based-image-code-words.md): a word of the game names no native place
-// outside the window, and the import thunks below 4 GB are gone. Each slot
-// holds an own-page token instead, bound to the system's function in WA3's
-// own table (OwnToken, code_word.h), and the game calls through the slot as
-// before - CodeFn looks the token up. The self-test reads every slot word back
-// as its token, looks each up as the function it was bound to, and calls
+// outside the window, and the import thunks below 4 GB are gone. Slot i holds
+// an own-page token instead: bound by Bind_ImportThunk to the own page's entry
+// i (bind.cpp; entries 0..15 are the import slots', OwnToken's from 16:
+// docs/based-image-code-words.md 10.1 rules 1 and 2, 10.2), so its word is the
+// narrow 64-bit build's thunk word, as POSIX's BindSlots binds it
+// (exe_host_posix.cpp), and the game calls through the slot as before -
+// CodeFn looks the token up. The self-test reads every slot word back as its
+// token, looks each up as the function it was bound to, and calls
 // GetTickCount through the slot's word the way the callee headers do.
 void BindSlots() {
     std::uint32_t token[kSlotCount];
     for (unsigned i = 0; i < kSlotCount; ++i) {
-        token[i] = OwnToken(reinterpret_cast<const void*>(Resolve(kSlots[i])));
+        token[i] = Bind_ImportThunk(i, reinterpret_cast<const void*>(Resolve(kSlots[i])));
         std::memcpy(Place(kSlots[i].at), &token[i], 4);
     }
     for (unsigned i = 0; i < kSlotCount; ++i) {
@@ -737,14 +740,18 @@ void HandOffToLauncher() {
 //
 // The hinstance is the executable's handle, as the loader gave it to the
 // entry, and Game_WinMain receives it as in every build: game_window registers
-// its class and loads the icon from it. Where the game keeps it in its 32-bit
-// word Game_HInstance (magic_080.cpp, Slot32::SetValue), the based build
-// cannot keep a handle above 4 GB; that store is a Fatal naming its line
-// until stage C settles the word (WB5c's report: the word holds the image's
-// word base, 0x400000, as in every narrow build, and the one reader that
-// hands it to the system, shell.cpp's DInput_Init call, is given
-// GetModuleHandle(nullptr)).
+// its class and loads the icon from it. Its 32-bit word Game_HInstance cannot
+// keep a handle above 4 GB, so the based build stores the image's word base
+// there, ImageBase() (0x400000), the value of every narrow build and of the
+// based ELF (magic_080.cpp, Game_WinMain), and the one reader that hands the
+// word to the system, shell.cpp's DInput_Init call, is given
+// ExeHost_ProgramModule below, GetModuleHandleW(nullptr), in its place (the
+// owner's call 6, docs/wide-image-stage-b.md section 7).
 namespace bof3 {
+// The executable's own module handle, as the entry gives Engine_Main its
+// hinstance (exe_host_steps.h step 1): for shell.cpp, which includes no
+// Windows header (tools/os_census.py --headers), and declares it itself.
+void* ExeHost_ProgramModule() { return GetModuleHandleW(nullptr); }
 namespace {
 int EngineMainOnWindow(void* hinstance, const char* command_line, int show);
 struct EngineRun {
