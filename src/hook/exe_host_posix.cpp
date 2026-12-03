@@ -8,8 +8,11 @@
 // the seam's calls in place of Windows': exe_host.cpp is a Windows file by
 // design, and the two must be read side by side when either changes.
 //
-// There is no PE loader here. The ELF is linked at 0x10000000 (stage LA2);
-// the image's span - Capcom's sections at their VAs, exe_layout.h - is mapped
+// There is no PE loader here. The narrow ELF is linked at 0x10000000 (stage
+// LA2); the based ELF is PIE and lies where the kernel puts it, above 4 GB
+// (cmake/linux_target.cmake; docs/wide-image-stage-c.md, WC1-x), and nothing
+// below reads its place but through image::g_ownBase, main's own measure.
+// The image's span - Capcom's sections at their VAs, exe_layout.h - is mapped
 // by this file's .preinit_array entry, before any initialiser of a library
 // or of ours runs, at 0x400000 or at a developer's BOF3X_IMAGEBASE, with the
 // main thread's stack at its Windows place (the reservations' table in
@@ -23,8 +26,10 @@
 // image, the stack and nothing else inside it at their words
 // (hook/window_layout.h, the table of ranges); then the low fence, the native
 // [64 KB, 4 GB) reserved no access, so that a word read as an address
-// faults. The image's header page stays closed (bind.cpp's Mode() reads no
-// memory there), and the main thread runs on the window's stack.
+// faults. The ELF is PIE, so the fence holds nothing of ours: what it finds
+// held already (os::Fenced's `held`, step 8's line) is the loader's. The
+// image's header page stays closed (bind.cpp's Mode() reads no memory there),
+// and the main thread runs on the window's stack.
 //
 // The Windows builds do not compile this file's body; the Linux build adds
 // it (tools/linux_probe/linux_tree.py, LINUX_ONLY).
@@ -107,8 +112,9 @@ bool EnvSet(const char* name) {
 
 // The image's span on this system: Capcom's sections' extents, 0x400000 to
 // the end of .pool. Windows' SizeOfImage reaches 0x98F000 with our own
-// .text, .idata and .rsrc after .pool; here those are the ELF's, at
-// 0x10000000, and nothing of ours lies after .pool.
+// .text, .idata and .rsrc after .pool; here those are the ELF's - at
+// 0x10000000 in the narrow build, above 4 GB in the based one - and nothing
+// of ours lies after .pool.
 constexpr std::uint32_t kSpan = kOwnVa - kImageBase;
 // The main thread's stack at its Windows place (docs/x64-build-design.md 7.1,
 // the 1 MB reservation 0x60000..0x160000), with one guard page under it.
