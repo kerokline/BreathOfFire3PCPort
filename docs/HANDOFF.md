@@ -61,9 +61,10 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
           halves in the WSL): the room of ours and our statics in it, the handles, the start-up on POSIX and
           Windows, the task switch, the snapshot and the reporter, and W5-t's orphan-verdict check; i686 0 differ on
           every unit and on the wave 4 tip, the based compile 0 errors on Linux and on the new `x86_64-based`
-          preset; it does not link. **Owed:** the ten routes for waves 4 and 5 on the Windows exe hosts at both
-          widths and on the narrow Linux ELF (the desktop quiet and hands-off); the final tip's gate if the doc's
-          line for it is still a placeholder; the PR, at the owner's word. **For the owner:** `Game_HInstance` in a
+          preset; it does not link. The final tip's gate passed (the hosted suite, the exe host's self-tests at
+          both widths and on the moved base), and the ten routes are identical to the base on the Windows exe
+          hosts at 64 and 32 bits and on the narrow Linux ELF (the WSL, a US-disc home). **Owed:** the PR, at
+          the owner's word. **For the owner:** `Game_HInstance` in a
           based Windows exe (the doc's section 7, call 6: two answers, neither chosen). **Next: stage C, the first
           based run** - the list is the doc's "What waves 4 and 5 leave for stage C" (the link's three names
           `CodeLookup`, `PatchBytes`, `OwnToken`; the PIE link; `make_exe.py`'s based PE; and the rest).

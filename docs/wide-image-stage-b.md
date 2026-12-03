@@ -3,7 +3,7 @@
 **Status:** IN PROGRESS (2026-12-01: wave 0 run on the laptop and merged into `wide-image/stage-b`
 off `main` `133acb6a`, section 3 "Wave 0 as run"; waves 1 to 3 and the other spellings merged, the desktop's D-gate for waves 0 to 2 passed (0 differ), the narrow Linux ELF's ten routes identical to the base, and call 4 done (`--check-based --no-bare-code` in CI), 2026-12-02; the yield
 track's Y1 is merged, PR #309; PR #312 merged as `main` `c06ca0a5`, the desktop's wave 3 gates and D-routes
-passed, section 3; waves 4 and 5 run on the desktop on `wide-image/stage-b2`, not merged, the routes for them owed,
+passed, section 3; waves 4 and 5 run on the desktop on `wide-image/stage-b2`, not merged, their gates and the ten routes on the Windows exe hosts and the narrow Linux ELF passed,
 2026-12-02, section 3 "Wave 4 as run" and "Wave 5 as run"). The staging below was written on `wide-image/round` at `b6feeade`, the head of
 PR #307, stage A, and its counts are that tree's unless a line says otherwise. Stage B of
 [`wide-image-round.md`](wide-image-round.md) section 4, cut into units for a
@@ -1081,6 +1081,33 @@ The 64 ticks the afternoon's runs showed between the widths on
 at 13,121 ticks at both widths, and `cutsceneAndNue`'s longer pair is the
 32-bit one. A run's length varies by 64 ticks from run to run; not looked
 into. Not compared: Capcom's side (the `orig7` pairs).
+
+**The same on the narrow Linux ELF** (2026-12-02 evening, the desktop's WSL, headless: SDL's
+`offscreen` video and `dummy` audio; `~/bof3x-runs/sb2-routes`, `all.out`, `diffs.txt`): the tip's
+build (`21499eea`, whose sources are `53e5f8bf`'s) against `main` `c06ca0a5`'s, both built there,
+under `orig6`'s settings (`--only-slot0`, `BOF3X_SCALE=2`, `BOF3X_OPT=none`, `BOF3X_LAYERING=0`,
+the skip list). **The home is not the laptop's**: a copy for each side of the Linux round's `us`
+home, built from the US PlayStation disc alone, language `en-US`. 21 runs, each rc 0 and
+`end: done`, no compiler seen during any, none set aside.
+
+| Route | Ticks | Tip against base |
+|---|--:|---|
+| `field_menu` | 1,409 | identical |
+| `menu_screens` | 1,729 | identical |
+| `combat` | 2,602 | identical |
+| `shop` | 3,137 | identical |
+| `dragonTransform` | 4,322 | identical |
+| `cutsceneAndNue` | 7,410 | identical |
+| `whelpBoss` | 13,163 | identical |
+| `worldMapAndAreaTransition` | 2,113 | identical |
+| `caughFish` | 3,880 | identical |
+| `masterAndManillo` | 5,505 | identical |
+
+**Identical on all 45,270 ticks**; a second base run of `field_menu` is identical to the first.
+Eight routes have the laptop's tick counts of wave 3's gate; `cutsceneAndNue` is 14 ticks longer
+here and `caughFish` one shorter (another install and host; not looked into). So section 5's
+gates for WB3a, WB3b, WB5a, WB5b and WB5c are met on what the builds that exist can run; nothing
+based has run.
 
 #### What waves 4 and 5 leave for stage C
 
