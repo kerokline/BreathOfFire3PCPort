@@ -8241,14 +8241,14 @@ src/game/boss_harness.cpp	RandRangeEffect	global	Pointer	BattleSprites_Action_ad
 src/game/boss_harness.cpp	SoundInputEffect	global	Mem	Input_Pressed_addr	0	0x7e1bec	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Input_Pressed_addr - -)	c4-tc
 src/game/boss_harness.cpp	SoundInputEffect	global	Mem	Input_Pressed_addr	1	0x7e1bec	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Input_Pressed_addr - -)	c4-tc
 src/game/boss_harness.cpp	SoundInputEffect	global	Mem	Input_Pressed_addr	2	0x7e1bec	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Input_Pressed_addr - -)	c4-tc
-src/game/boss_harness.cpp	TurnEffect	record	Long	s + 0x10	0	-	-	family	no record family established for this pointer here (-)	b1-battle
-src/game/boss_harness.cpp	TurnEffect	record	Long	s + 0xC	0	-	-	family	no record family established for this pointer here (-)	b1-battle
-src/game/boss_harness.cpp	TurnEffect	record	SetLong	s + 0x10	0	-	-	family	no record family established for this pointer here (-)	b1-battle
-src/game/boss_harness.cpp	TurnEffect	record	SetLong	s + 0xC	0	-	-	family	no record family established for this pointer here (-)	b1-battle
-src/game/boss_harness.cpp	TurnEffect	record	SetLong	s + 0x10	1	-	-	family	no record family established for this pointer here (-)	b1-battle
-src/game/boss_harness.cpp	TurnEffect	record	SetLong	s + 0xC	1	-	-	family	no record family established for this pointer here (-)	b1-battle
-src/game/boss_harness.cpp	TurnEffect	record	SetLong	s + 0x10	2	-	-	family	no record family established for this pointer here (-)	b1-battle
-src/game/boss_harness.cpp	TurnEffect	record	SetLong	s + 0xC	2	-	-	family	no record family established for this pointer here (-)	b1-battle
+src/game/boss_harness.cpp	TurnEffect	record	Long	s + 0x10	0	-	via=Wide	family	no record family established for this pointer here (-)	b1-battle
+src/game/boss_harness.cpp	TurnEffect	record	Long	s + 0xC	0	-	via=Wide	family	no record family established for this pointer here (-)	b1-battle
+src/game/boss_harness.cpp	TurnEffect	record	SetLong	s + 0x10	0	-	via=Wide	family	no record family established for this pointer here (-)	b1-battle
+src/game/boss_harness.cpp	TurnEffect	record	SetLong	s + 0xC	0	-	via=Wide	family	no record family established for this pointer here (-)	b1-battle
+src/game/boss_harness.cpp	TurnEffect	record	SetLong	s + 0x10	1	-	via=Wide	family	no record family established for this pointer here (-)	b1-battle
+src/game/boss_harness.cpp	TurnEffect	record	SetLong	s + 0xC	1	-	via=Wide	family	no record family established for this pointer here (-)	b1-battle
+src/game/boss_harness.cpp	TurnEffect	record	SetLong	s + 0x10	2	-	via=Wide	family	no record family established for this pointer here (-)	b1-battle
+src/game/boss_harness.cpp	TurnEffect	record	SetLong	s + 0xC	2	-	via=Wide	family	no record family established for this pointer here (-)	b1-battle
 src/game/boss_harness.cpp	FixEngine	global	SetPointer	BattleWinStates_Current_addr	0	0x905b84	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleWinStates_Current_addr - -)	c4-tc
 src/game/boss_harness.cpp	FixEngine	global	SetPointer	Field_State_addr	0	0x905d98	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Field_State_addr - -)	c4-tc
 src/game/boss_harness.cpp	FixEngine	global	SetPointer	BattleE4_MenuActor_addr	0	0x939ec4	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (BattleE4_MenuActor_addr - -)	c4-tc
@@ -16436,7 +16436,7 @@ src/game/field/mode_11.cpp	Mode11_ObjectDraw	global	At	at::kQuadLift	0	0x5c4254	
 src/game/field/mode_11.cpp	Mode11_ObjectDraw	global	At	at::kQuadWidth	0	0x5c41f0	-	no-entry	at::kQuadWidth 0x5c41f0 -	b0
 src/game/field/mode_11.cpp	Mode11_ListedSpriteScreens	global	At	at::kBankCount	0	0x8c3580	-	no-entry	at::kBankCount 0x8c3580 -	b0
 src/game/field/mode_11.cpp	Mode11_ListedSpriteScreens	global	At	MoveScript_TintRecords_addr + 0x180	0	0x7e0880	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (MoveScript_TintRecords_addr - -)	c4-tc
-src/game/field/mode_11.cpp	Mode11_ListedSpriteScreens	record	Word	records + (i & 0xFF) * 8	0	-	-	computed	- (Word(records + (i & 0xFF) * 8))	b1-rest
+src/game/field/mode_11.cpp	Mode11_ListedSpriteScreens	record	Word	records + (i & 0xFF) * 8	0	-	via=Wide	computed	- (Word(records + (i & 0xFF) * 8))	b1-rest
 src/game/field/move_cmds_fuzz.cpp	StubPartySetLoad	global	At	Cond_Flags_addr + 0xd1	0	0x904061	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Cond_Flags_addr - -)	c4-tc
 src/game/field/move_cmds_fuzz.cpp	StubPartySetLoad	global	At	Cond_Flags_addr + 0xd2	0	0x904062	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Cond_Flags_addr - -)	c4-tc
 src/game/field/move_cmds_fuzz.cpp	StubPartyJoin	global	At	Cond_Flags_addr + 0xd1	0	0x904061	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Cond_Flags_addr - -)	c4-tc
@@ -16461,7 +16461,7 @@ src/game/field/move_groups.cpp	Next	record	Long	rv::Bytes(ObjTrio) + 0x34	1	-	vi
 src/game/field/move_groups.cpp	Next	record	Long	rv::Bytes(ObjTrio) + 0x38	1	-	via=Bytes	harness	the file's own start-up fuzz (after its BOF3X_SHADOW marker): raw seeds on purpose	b1-field
 src/game/field/move_groups.cpp	SelfTest	record	At	Address(rv::Bytes(Sprite_ObjectsExtra)) + slot * 0xA4 + (slo	0	-	via=Address	harness	the file's own start-up fuzz (after its BOF3X_SHADOW marker): raw seeds on purpose	b1-field
 src/game/field/move_script.cpp	MoveScript_Flow	record	Long	descriptor + 0x3C	0	-	base=Area_Descriptors	pointer-field	a 32-bit image word holding a place (a script or handler table, a record pointer), read as the word on both widths and turned into a place by At(): the 64-bit round stage C, where a native pointer type read 8 bytes	x64-c1
-src/game/field/move_script.cpp	MoveScript_Flow	record	Long	table + 4u * p[1]	0	-	-	pointer-field	a 32-bit image word holding a place (a script or handler table, a record pointer), read as the word on both widths and turned into a place by At(): the 64-bit round stage C, where a native pointer type read 8 bytes	x64-c1
+src/game/field/move_script.cpp	MoveScript_Flow	record	Long	table + 4u * p[1]	0	-	via=Wide	pointer-field	a 32-bit image word holding a place (a script or handler table, a record pointer), read as the word on both widths and turned into a place by At(): the 64-bit round stage C, where a native pointer type read 8 bytes	x64-c1
 src/game/field/move_script.cpp	MoveScript_GroupE	record	SetWord	object + 8	0	-	param	no-family	`object`: a script context or field object reached by a computed offset	b1-field
 src/game/field/move_script.cpp	MoveScript_GroupE	record	SetWord	object + 8	1	-	param	no-family	`object`: a script context or field object reached by a computed offset	b1-field
 src/game/field/move_script.cpp	MoveScript_GroupE	record	SetWord	object + 8	2	-	param	no-family	`object`: a script context or field object reached by a computed offset	b1-field
@@ -23590,18 +23590,18 @@ src/game/platform/d3d.cpp	D3d_FitTextureSize	global	Long	kMaxTexWidth	0	0x7cc2ec
 src/game/platform/d3d.cpp	D3d_FitTextureSize	global	Long	kMaxTexHeight	0	0x7cc2f0	-	width	kMaxTexHeight 0x7cc2f0 D3d_DeviceDesc+0xb8	b0
 src/game/platform/d3d.cpp	D3d_DrawPolyF3	record	PutLong	out + 0x10	0	-	via=Vertex	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (via=Vertex)	b1-scen_ui
 src/game/platform/d3d.cpp	D3d_SetShadeMode	global	At	D3d_ShadeModeCache_addr	0	0x6c3a44	-	addr-form	an <Name>_addr spelling typed_convert left (a pointer form, a computed index, or a gated refusal)	c4-rule
-src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x14	0	-	-	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
-src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x24	0	-	-	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
-src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x34	0	-	-	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
-src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x26	0	-	-	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
+src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x14	0	-	param	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
+src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x24	0	-	param	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
+src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x34	0	-	param	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
+src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x26	0	-	param	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
 src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	PutLong	out + 0x10	0	-	via=Vertex	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (via=Vertex)	b1-scen_ui
 src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	PutLong	out + 0x14	0	-	via=Vertex	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (via=Vertex)	b1-scen_ui
 src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	PutLong	d3d_rest::Vertex(3) + 8	0	-	via=Vertex	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (via=Vertex)	b1-scen_ui
-src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x16	0	-	-	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
-src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x26	1	-	-	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
-src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x26	2	-	-	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
-src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x26	3	-	-	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
-src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x26	4	-	-	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
+src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x16	0	-	param	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
+src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x26	1	-	param	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
+src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x26	2	-	param	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
+src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x26	3	-	param	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
+src/game/platform/d3d.cpp	D3d_DrawPolyFT3	record	Word	prim + 0x26	4	-	param	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
 src/game/platform/d3d.cpp	D3d_BindTexture	global	At	Gfx_TexCache_addr + static_cast<d3d_draw::U>(page * 32 + slo	0	0x6c3f40	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_TexCache_addr - -)	c4-tc
 src/game/platform/d3d.cpp	D3d_BindTexture	record	Long	e + 0x14	0	-	stride=0x20	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (stride=0x20)	b1-scen_ui
 src/game/platform/d3d.cpp	D3d_BindTexture	global	At	Gfx_TexCacheKey_addr	0	0x7ded0c	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Gfx_TexCacheKey_addr - -)	c4-tc
@@ -27136,13 +27136,19 @@ src/game/text/tex.cpp	Font_UnpackGlyph	record	Long	table + 4 * index	0	-	-	platf
 src/game/text/tex.cpp	Font_UnpackGlyph	record	PutWord	d + 2 * t	0	-	-	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
 src/game/text/tex.cpp	Font_UnpackGlyph	record	Word	table + 2 * index	0	-	-	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
 src/game/text/text.cpp	Text_DrawSmall	global	At	mode_states::at::kSmallUV	0	0x65f5a8	-	no-entry	at::kSmallUV 0x65f5a8 -	b0
+src/hook/exe_host_posix.cpp	PreInit	global	At	kImageBase	0	0x400000	-	-	-	-
+src/hook/exe_host_posix.cpp	PreInit	record	At	kStackLo - kGuard	0	-	-	-	-	-
+src/hook/exe_host_posix.cpp	PreInit	record	At	kStackLo - kGuard	1	-	-	-	-	-
 src/hook/exe_icon_picture.cpp	ReadRecord	global	-	menu_windows::at::kIconRects	0	0x66367c	-	no-entry	menu_windows::at::kIconRects 0x66367c -	b0
 src/hook/snapshot.cpp	ArenaCommitted	record	At	lo - 1	0	-	-	platform	outside src/game: platform or tooling code (the strict rule covers src/game)	c4-rule
+src/hook/snapshot.cpp	ReadTextSlots	record	At	data + off	0	-	via=Img	-	-	-
 src/hook/snapshot.cpp	TaskRecord	record	At	Img(bof3::addr::Task_Records) + k * task_sched::kRecordSize	0	-	via=Img	-	-	-
 src/hook/snapshot.cpp	FirstFrame	record	At	sp + task_sched::kEntrySlot	0	-	-	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (base=Task_StackTop;stride=0x4000)	b1-scen_ui
+src/hook/snapshot.cpp	WordsProbe	record	At	data + off	0	-	via=Img	-	-	-
 src/hook/snapshot.cpp	Take	record	At	data + off	0	-	via=Img	-	-	-
 src/hook/snapshot.cpp	Take	record	At	arena_top - arena	0	-	-	platform	outside src/game: platform or tooling code (the strict rule covers src/game)	c4-rule
 src/hook/snapshot.cpp	Parse	record	At	data + off	0	-	via=Img	-	-	-
+src/hook/snapshot.cpp	Parse	record	At	data + slot	0	-	via=Img	-	-	-
 src/hook/snapshot.cpp	Restore	record	At	Img(kKept[i].at) + kKept[i].bytes	0	-	via=Img	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (hook file, by width since the 64-bit round)	x64-b1
 src/hook/snapshot.cpp	Restore	record	At	h.arena_top - h.arena_bytes	0	-	-	platform	outside src/game: platform or tooling code (the strict rule covers src/game)	c4-rule
 src/hook/snapshot.cpp	Same	record	At	top - kArenaBytes	0	-	via=Va	platform	outside src/game: platform or tooling code (the strict rule covers src/game)	c4-rule

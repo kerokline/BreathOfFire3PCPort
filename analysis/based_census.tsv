@@ -3517,14 +3517,14 @@ site	src/game/text/fishing_text.cpp	221	widen_use	Wide	word	-	src/common/image_b
 site	src/game/text/fishing_text.cpp	224	widen_use	Wide	word	-	src/common/image_base.h	-	std::uint32_t* Entry(std::uint32_t at) { return Wide(std::uint32_t*, at); }
 site	src/game/text/fishing_text.cpp	248	narrow_call	image_local	image	move	buffer	Addr	if (*entry != ::bof3::Img(shipped[i]) && *entry != Addr(buffer))
 site	src/game/text/fishing_text.cpp	254	narrow_call	image_local	image	move	buffer	Addr	*entry = Addr(buffer);
-site	src/game/text/labels.cpp	467	low32	image_local	image	move	t->buffers[i]	Low32	const auto ours = t->buffers ? Low32(t->buffers[i])
-site	src/game/text/labels.cpp	474	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&named, Wide(const void*, ::bof3::Img(slot.named_at)),
-site	src/game/text/labels.cpp	481	widen_use	Wide	word	-	src/common/image_base.h	-	auto* dest = t->buffers ? t->buffers[i] : Wide(char*, ::bof3::Img(slot.va));
-site	src/game/text/labels.cpp	496	widen_use	Wide	word	-	src/common/image_base.h	-	auto* entry = Wide(std::uint32_t*, ::bof3::Img(table.at) + 4 * k);
-site	src/game/text/labels.cpp	497	low32	image_local	image	move	t->buffers[i]	Low32	const auto ours = Low32(t->buffers[i]);
-site	src/game/text/labels.cpp	513	low32	image_local	image	-	text	Low32	const auto at = Low32(text);
-site	src/game/text/labels.cpp	540	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(const unsigned char*, ::bof3::Img(t.slots[i].va));
-site	src/game/text/labels.cpp	551	widen_use	Wide	word	-	src/common/image_base.h	-	: Wide(const unsigned char*, ::bof3::Img(t.slots[i].va));
+site	src/game/text/labels.cpp	470	low32	image_local	image	move	t->buffers[i]	Low32	const auto ours = t->buffers ? Low32(t->buffers[i])
+site	src/game/text/labels.cpp	477	widen_use	Wide	word	-	src/common/image_base.h	-	std::memcpy(&named, Wide(const void*, ::bof3::Img(slot.named_at)),
+site	src/game/text/labels.cpp	484	widen_use	Wide	word	-	src/common/image_base.h	-	auto* dest = t->buffers ? t->buffers[i] : Wide(char*, ::bof3::Img(slot.va));
+site	src/game/text/labels.cpp	499	widen_use	Wide	word	-	src/common/image_base.h	-	auto* entry = Wide(std::uint32_t*, ::bof3::Img(table.at) + 4 * k);
+site	src/game/text/labels.cpp	500	low32	image_local	image	move	t->buffers[i]	Low32	const auto ours = Low32(t->buffers[i]);
+site	src/game/text/labels.cpp	516	low32	image_local	image	-	text	Low32	const auto at = Low32(text);
+site	src/game/text/labels.cpp	543	widen_use	Wide	word	-	src/common/image_base.h	-	return Wide(const unsigned char*, ::bof3::Img(t.slots[i].va));
+site	src/game/text/labels.cpp	554	widen_use	Wide	word	-	src/common/image_base.h	-	: Wide(const unsigned char*, ::bof3::Img(t.slots[i].va));
 site	src/game/text/msg_box.cpp	78	widen_use	Wide	word	-	src/common/image_base.h	-	const auto table = Wide(const ::bof3::CodeSlot<Choice>*, move_script::Long(desc + 0x34));
 site	src/game/text/msg_box.cpp	167	widen_use	CodeFn	code	-	src/common/code_word.h	-	template <typename T> T Fn(std::uint32_t address) { return CodeFn(T, address); }
 site	src/game/text/msg_box.cpp	240	widen_use	CodeFn	code	-	src/common/code_word.h	-	CodeFn(void (__cdecl*)(), ::bof3::Code(kChoiceCommit)), MsgBox_ChoiceReopen,
@@ -4028,8 +4028,8 @@ site	src/os/memory.h	58	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_
 site	src/os/memory.h	59	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t alloc_base = 0;
 site	src/os/module.h	28	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t lo = 0, hi = 0;
 site	src/os/module.h	34	uintptr	uintptr	integer	-	std::uintptr_t	-	std::uintptr_t base = 0;
-site	src/os/placed.h	55	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
-site	src/os/placed.h	55	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
+site	src/os/placed.h	56	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
+site	src/os/placed.h	56	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
 site	src/os/posix/addr_window.cpp	69	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uint64_t lo = reinterpret_cast<std::uintptr_t>(p);
 site	src/os/posix/addr_window.cpp	74	uintptr	uintptr	address	-	std::uintptr_t	-	w.base = reinterpret_cast<std::uintptr_t>(base);
 site	src/os/posix/env.cpp	44	uintptr	uintptr	address	-	std::uintptr_t	-	bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
@@ -4074,12 +4074,12 @@ site	src/os/win32/module.cpp	80	widen_alt	uptr_var	native	-	base + dir.VirtualAd
 site	src/os/win32/module.cpp	86	widen_alt	uptr_var	native	-	base + e->AddressOfRawData	const unsigned char*	const auto* d = reinterpret_cast<const unsigned char*>(base + e->AddressOfRawData);
 site	src/os/win32/placed.cpp	120	uintptr	uintptr	address	-	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(limit), hi = reinterpret_cast<std::uintptr_t>(base);
 site	src/os/win32/placed.cpp	120	uintptr	uintptr	address	-	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(limit), hi = reinterpret_cast<std::uintptr_t>(base);
-site	src/os/win32/placed.cpp	142	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
-site	src/os/win32/placed.cpp	142	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
-site	src/os/win32/placed.cpp	144	uintptr	uintptr	address	-	std::uintptr_t	-	for (std::uintptr_t a = lo; a < hi;) {
-site	src/os/win32/placed.cpp	146	widen_alt	uptr_var	native	-	a	const void*	if (!VirtualQuery(reinterpret_cast<const void*>(a), &m, sizeof m)) break;
-site	src/os/win32/placed.cpp	147	uintptr	uintptr	address	-	std::uintptr_t	-	const auto r_lo = reinterpret_cast<std::uintptr_t>(m.BaseAddress);
-site	src/os/win32/placed.cpp	148	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t r_hi = r_lo + m.RegionSize;
+site	src/os/win32/placed.cpp	147	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
+site	src/os/win32/placed.cpp	147	uintptr	uintptr	param	-	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
+site	src/os/win32/placed.cpp	149	uintptr	uintptr	address	-	std::uintptr_t	-	for (std::uintptr_t a = lo; a < hi;) {
+site	src/os/win32/placed.cpp	151	widen_alt	uptr_var	native	-	a	const void*	if (!VirtualQuery(reinterpret_cast<const void*>(a), &m, sizeof m)) break;
+site	src/os/win32/placed.cpp	152	uintptr	uintptr	address	-	std::uintptr_t	-	const auto r_lo = reinterpret_cast<std::uintptr_t>(m.BaseAddress);
+site	src/os/win32/placed.cpp	153	uintptr	uintptr	address	-	std::uintptr_t	-	const std::uintptr_t r_hi = r_lo + m.RegionSize;
 site	src/os/win32/thread.cpp	41	uintptr	uintptr	param	-	std::uintptr_t	-	bool SampleThread(SampledThread* t, void (*read)(void* ctx, std::uintptr_t ip, std::uintptr_t sp), void* ctx) noexcept {
 site	src/os/win32/thread.cpp	41	uintptr	uintptr	param	-	std::uintptr_t	-	bool SampleThread(SampledThread* t, void (*read)(void* ctx, std::uintptr_t ip, std::uintptr_t sp), void* ctx) noexcept {
 site	src/render/gfx_snapshot.cpp	32	widen_use	Wide	word	-	src/common/image_base.h	-	unsigned char* At(U address) { return Wide(unsigned char*, address); }

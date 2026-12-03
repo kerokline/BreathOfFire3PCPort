@@ -6150,17 +6150,17 @@ site	src/game/text/fishing_text.cpp	249	fmt_place	pointer	live	(unsigned)(at + s
 site	src/game/text/fishing_text.cpp	249	fmt_place	word	live	(unsigned)*entry	%08X	bof3::Fatal("fishing %s: 0x%08X holds 0x%08X, expected 0x%08X", what, (unsigned)(at + stride * i),
 site	src/game/text/fishing_text.cpp	249	fmt_place	word	live	(unsigned)shipped[i]	%08X	bof3::Fatal("fishing %s: 0x%08X holds 0x%08X, expected 0x%08X", what, (unsigned)(at + stride * i),
 site	src/game/text/fishing_text.cpp	254	narrow_call	image_local	live	buffer	Addr	*entry = Addr(buffer);
-site	src/game/text/labels.cpp	467	low32	image_local	live	t->buffers[i]	Low32	const auto ours = t->buffers ? Low32(t->buffers[i])
-site	src/game/text/labels.cpp	477	fmt_place	pointer	live	(unsigned)slot.named_at	%08X	bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
-site	src/game/text/labels.cpp	477	fmt_place	word	live	(unsigned)::bof3::Img(expect)	%08X	bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
-site	src/game/text/labels.cpp	477	fmt_place	word	live	(unsigned)expect	%08X	bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
-site	src/game/text/labels.cpp	477	fmt_place	word	live	(unsigned)named	%08X	bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
-site	src/game/text/labels.cpp	497	low32	image_local	live	t->buffers[i]	Low32	const auto ours = Low32(t->buffers[i]);
-site	src/game/text/labels.cpp	499	fmt_place	pointer	live	(unsigned)table.at	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
-site	src/game/text/labels.cpp	499	fmt_place	word	live	(unsigned)*entry	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
-site	src/game/text/labels.cpp	499	fmt_place	word	live	(unsigned)::bof3::Img(t->slots[i].va)	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
-site	src/game/text/labels.cpp	499	fmt_place	word	live	(unsigned)t->slots[i].va	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
-site	src/game/text/labels.cpp	513	low32	image_local	live	text	Low32	const auto at = Low32(text);
+site	src/game/text/labels.cpp	470	low32	image_local	live	t->buffers[i]	Low32	const auto ours = t->buffers ? Low32(t->buffers[i])
+site	src/game/text/labels.cpp	480	fmt_place	pointer	live	(unsigned)slot.named_at	%08X	bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
+site	src/game/text/labels.cpp	480	fmt_place	word	live	(unsigned)::bof3::Img(expect)	%08X	bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
+site	src/game/text/labels.cpp	480	fmt_place	word	live	(unsigned)expect	%08X	bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
+site	src/game/text/labels.cpp	480	fmt_place	word	live	(unsigned)named	%08X	bof3::Fatal("%s: 0x%08X holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what, (unsigned)slot.named_at,
+site	src/game/text/labels.cpp	500	low32	image_local	live	t->buffers[i]	Low32	const auto ours = Low32(t->buffers[i]);
+site	src/game/text/labels.cpp	502	fmt_place	pointer	live	(unsigned)table.at	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
+site	src/game/text/labels.cpp	502	fmt_place	word	live	(unsigned)*entry	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
+site	src/game/text/labels.cpp	502	fmt_place	word	live	(unsigned)::bof3::Img(t->slots[i].va)	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
+site	src/game/text/labels.cpp	502	fmt_place	word	live	(unsigned)t->slots[i].va	%08X	bof3::Fatal("%s: table 0x%08X entry %u holds 0x%08X, expected 0x%08X (VA 0x%08X)", t->what,
+site	src/game/text/labels.cpp	516	low32	image_local	live	text	Low32	const auto at = Low32(text);
 site	src/game/text/msg_box.cpp	112	low32	helper_def	live	p	Low32	std::uint32_t Addr(const void* p) { return Low32(p); }
 site	src/game/text/msg_box.cpp	123	low32	helper_def	live	p	Low32	std::uint32_t Address(const void* p) { return Low32(p); }
 site	src/game/text/msg_box.cpp	303	narrow_call	image_local	live	text	Addr	Msgbox_Base = Addr(text);
@@ -7400,8 +7400,8 @@ site	src/os/memory.h	58	uintptr	-	live	std::uintptr_t	-	std::uintptr_t base = 0;
 site	src/os/memory.h	59	uintptr	-	live	std::uintptr_t	-	std::uintptr_t alloc_base = 0;
 site	src/os/module.h	28	uintptr	-	live	std::uintptr_t	-	std::uintptr_t lo = 0, hi = 0;
 site	src/os/module.h	34	uintptr	-	live	std::uintptr_t	-	std::uintptr_t base = 0;
-site	src/os/placed.h	55	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
-site	src/os/placed.h	55	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
+site	src/os/placed.h	56	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
+site	src/os/placed.h	56	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
 site	src/os/posix/addr_window.cpp	69	uintptr	-	live	std::uintptr_t	-	const std::uint64_t lo = reinterpret_cast<std::uintptr_t>(p);
 site	src/os/posix/addr_window.cpp	74	uintptr	-	live	std::uintptr_t	-	w.base = reinterpret_cast<std::uintptr_t>(base);
 site	src/os/posix/env.cpp	44	uintptr	-	live	std::uintptr_t	-	bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
@@ -7467,13 +7467,13 @@ site	src/os/win32/placed.cpp	32	asm	stack	live	Bof3_PlacedSwitch:	addq callq mov
 site	src/os/win32/placed.cpp	87	width_if	logic	live	Bof3_PlacedHandler	#if defined(__x86_64__)	#if defined(__x86_64__)
 site	src/os/win32/placed.cpp	120	uintptr	-	live	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(limit), hi = reinterpret_cast<std::uintptr_t>(base);
 site	src/os/win32/placed.cpp	120	uintptr	-	live	std::uintptr_t	-	const auto lo = reinterpret_cast<std::uintptr_t>(limit), hi = reinterpret_cast<std::uintptr_t>(base);
-site	src/os/win32/placed.cpp	142	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
-site	src/os/win32/placed.cpp	142	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
-site	src/os/win32/placed.cpp	144	uintptr	-	live	std::uintptr_t	-	for (std::uintptr_t a = lo; a < hi;) {
-site	src/os/win32/placed.cpp	147	uintptr	-	live	std::uintptr_t	-	const auto r_lo = reinterpret_cast<std::uintptr_t>(m.BaseAddress);
-site	src/os/win32/placed.cpp	148	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t r_hi = r_lo + m.RegionSize;
-site	src/os/win32/placed.cpp	154	long	l	live	long	-	static_cast<unsigned long long>(r_lo), static_cast<unsigned long long>(r_hi), m.State, m.Type,
-site	src/os/win32/placed.cpp	154	long	l	live	long	-	static_cast<unsigned long long>(r_lo), static_cast<unsigned long long>(r_hi), m.State, m.Type,
+site	src/os/win32/placed.cpp	147	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
+site	src/os/win32/placed.cpp	147	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
+site	src/os/win32/placed.cpp	149	uintptr	-	live	std::uintptr_t	-	for (std::uintptr_t a = lo; a < hi;) {
+site	src/os/win32/placed.cpp	152	uintptr	-	live	std::uintptr_t	-	const auto r_lo = reinterpret_cast<std::uintptr_t>(m.BaseAddress);
+site	src/os/win32/placed.cpp	153	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t r_hi = r_lo + m.RegionSize;
+site	src/os/win32/placed.cpp	159	long	l	live	long	-	static_cast<unsigned long long>(r_lo), static_cast<unsigned long long>(r_hi), m.State, m.Type,
+site	src/os/win32/placed.cpp	159	long	l	live	long	-	static_cast<unsigned long long>(r_lo), static_cast<unsigned long long>(r_hi), m.State, m.Type,
 site	src/os/win32/thread.cpp	41	uintptr	-	live	std::uintptr_t	-	bool SampleThread(SampledThread* t, void (*read)(void* ctx, std::uintptr_t ip, std::uintptr_t sp), void* ctx) noexcept {
 site	src/os/win32/thread.cpp	41	uintptr	-	live	std::uintptr_t	-	bool SampleThread(SampledThread* t, void (*read)(void* ctx, std::uintptr_t ip, std::uintptr_t sp), void* ctx) noexcept {
 site	src/os/win32/thread.cpp	52	width_if	logic	live	-	#if defined(__x86_64__)	#if defined(__x86_64__)
