@@ -1242,7 +1242,7 @@ not depend on it. It shares files with wave 3 (section 3).
 | Unit | Statements | Places (min to max) | Files | Frames measured |
 |---|---|--:|---|--:|
 | **Y1** `transition.cpp` | `WaitWord`'s sleep (`:344-349`, 4 chains), `MenuModeEnter`'s two (`:385, 386`, 2 chains each), `GameMode9_Leave`'s two (`:1470, 1471`), and `Transition_Kind20` (`:511-519`, class (b): `level`, 4 bytes) | 11 to 11 | `src/game/core/transition.cpp`, `src/hook/task_yield.h` (the site list) | all 28 |
-| **Y2** the field and the scenes | `LeaderPanel_S8Leave` (1 to 11 chains), `PartySet_ErrorLoop` (1), six scene steps (1 to 5 each), `Scena17_EndTask` (1), `Scena03_Object5` (class (b): 1 byte, 9 nested in a wait; 1 to 19 chains) | 10 to 62 | `leader_panel.cpp`, `mode_11.cpp`, `scena_03.cpp`, `scena_10_3.cpp`, `scena_13_2.cpp`, `scena_14_2.cpp`, `scena_17.cpp`, `field_3.cpp` (the callers' cuts), `task_yield.h` | 0 |
+| **Y2** the field and the scenes | `LeaderPanel_S8Leave` (1 to 11 chains), `PartySet_ErrorLoop` (1), six scene steps (1 to 5 each), `Scena17_EndTask` (1), `Scena03_GiveFlier` (class (b): 1 byte, 9 nested in a wait; 1 to 19 chains) | 10 to 62 | `leader_panel.cpp`, `mode_11.cpp`, `scena_03.cpp`, `scena_10_3.cpp`, `scena_13_2.cpp`, `scena_14_2.cpp`, `scena_17.cpp`, `field_3.cpp` (the callers' cuts), `task_yield.h` | 0 |
 | **Y3** (optional) the warp page and the composed row | `kNpRuntimeSlot` / `kNpTextOurs` (audit 3.5): a rule that names a word into `g_warp_message` and the reading row's composed text by buffer and offset, with the buffer's bytes in a participant | - | `snapshot.cpp`, `span_words.h`, `field_7.cpp`, `msgbox.cpp` | 0 (needs the Definitive Edition mod's data, or a reading-row mod) |
 
 The places sum to 21 to 73, the audit's "up to 73 sites"

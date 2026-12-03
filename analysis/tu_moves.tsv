@@ -25712,7 +25712,7 @@ pc	name	kind	unit	old_path	old_first	old_def	old_last	new_path	base
 0x544A80	Scena03_Object3	func	tu_5428c0	src/game/scena_sc3.cpp	1328	1328	1331	src/game/scenario/scena_03.cpp	d3e6abb3
 0x544AA0	Scena03_Object4	func	tu_5428c0	src/game/scena_sc3.cpp	1332	1332	1335	src/game/scenario/scena_03.cpp	d3e6abb3
 0x544AC0	Scena03_ObjectsAllFour	func	tu_5428c0	src/game/scena_sc3.cpp	1337	1340	1346	src/game/scenario/scena_03.cpp	d3e6abb3
-0x544AF0	Scena03_Object5	func	tu_5428c0	src/game/scena_sc3.cpp	1348	1351	1362	src/game/scenario/scena_03.cpp	d3e6abb3
+0x544AF0	Scena03_GiveFlier	func	tu_5428c0	src/game/scena_sc3.cpp	1348	1351	1362	src/game/scenario/scena_03.cpp	d3e6abb3
 0x544B40	Scena03_Object7	func	tu_5428c0	src/game/scena_sc3.cpp	1364	1365	1370	src/game/scenario/scena_03.cpp	d3e6abb3
 0x544B60	Scena03_Object8	func	tu_5428c0	src/game/scena_sc3.cpp	1372	1373	1379	src/game/scenario/scena_03.cpp	d3e6abb3
 0x544B80	Scena03_StepHook	func	tu_5428c0	src/game/scena_sc3.cpp	1381	1385	1395	src/game/scenario/scena_03.cpp	d3e6abb3

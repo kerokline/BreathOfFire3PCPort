@@ -1357,8 +1357,11 @@ extern "C" unsigned char __cdecl Scena03_ObjectsAllFour(void) {
 
 // original 0x544AF0: object handler 5 - key item 1 (0x591900), message 0x2F,
 // stream 2 played to its end with a loading frame and a frame's sleep each
-// wait, then Sound_ResumeAll (a tail jump).
-extern "C" void __cdecl Scena03_Object5(unsigned char*, unsigned char*) {
+// wait, then Sound_ResumeAll (a tail jump). The Flier's gift: key item 1 is
+// the Flier, and the one object that triggers 5 in chapter 3 is area 50's
+// (talk script 0, while KeyItem_Has(1) is false; docs/scena_sc3.md).
+// Taken by tools/recipes/genmelFlier.txt.
+extern "C" void __cdecl Scena03_GiveFlier(unsigned char*, unsigned char*) {
     KeyItemAdd(1);
     SH_CALL(Msg_OpenScript)(0x2F);
     Field_Request = 2;
@@ -1550,7 +1553,7 @@ void Scena03_Inject() {
     BOF3_INJECT(Scena03_Object3);
     BOF3_INJECT(Scena03_Object4);
     BOF3_INJECT(Scena03_ObjectsAllFour);
-    BOF3_INJECT(Scena03_Object5);
+    BOF3_INJECT(Scena03_GiveFlier);
     BOF3_INJECT(Scena03_Object7);
     BOF3_INJECT(Scena03_Object8);
     BOF3_INJECT(Scena03_StepHook);

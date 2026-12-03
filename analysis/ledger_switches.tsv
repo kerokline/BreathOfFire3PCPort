@@ -8717,7 +8717,7 @@ switch	Scena03_Object1	detour	costly		src/game/scenario/scena_03.cpp:1548	BOF3_I
 switch	Scena03_Object2	detour	costly		src/game/scenario/scena_03.cpp:1549	BOF3_INJECT
 switch	Scena03_Object3	detour	costly		src/game/scenario/scena_03.cpp:1550	BOF3_INJECT
 switch	Scena03_Object4	detour	costly		src/game/scenario/scena_03.cpp:1551	BOF3_INJECT
-switch	Scena03_Object5	detour	costly		src/game/scenario/scena_03.cpp:1553	BOF3_INJECT
+switch	Scena03_GiveFlier	detour	costly		src/game/scenario/scena_03.cpp:1553	BOF3_INJECT
 switch	Scena03_Object7	detour	costly		src/game/scenario/scena_03.cpp:1554	BOF3_INJECT
 switch	Scena03_Object8	detour	costly		src/game/scenario/scena_03.cpp:1555	BOF3_INJECT
 switch	Scena03_ObjectHook	detour	costly		src/game/scenario/scena_03.cpp:1546	BOF3_INJECT

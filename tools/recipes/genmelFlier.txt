@@ -1,0 +1,217 @@
+# Recorded by BOF3X_RECORD (src/hook/input_script.cpp): one pad word a frame from
+# recipe frame 0. BOF3X_LANG=en-US BOF3X_FILTER=point - play it back with the same
+# language, since text timing differs between them. F12 wrote the shots.
+# save genmelAndLift
+# genmelFlier (2026-12-03): genmelAndLift (2026-10-24) up to the Flier, every circle press moved
+# to at least 120 frames after the line before it. genmelAndLift was recorded on instant text
+# (DIV-0158) before its pacing floor (2026-10-24, issue #121), so its presses land inside the floor
+# and it no longer replays; the padding lets each page's floor pass. Play it with instant text:
+#   --env BOF3X_TEXT_SPEED=1
+# The Flier's gift, Scena03_GiveFlier 0x544AF0 (chapter 3's object handler 5), runs at recipe frame
+# 10,359 (the jingle f10358..f10584); the recipe ends a few hundred frames after it (docs/scena_sc3.md 2.2).
+wait 22
+hold start 4
+wait 32
+hold start 5
+wait 7
+hold start 5
+wait 7
+hold start 4
+wait 7
+hold start 5
+wait 7
+hold start 3
+wait 120
+hold circle 3
+wait 120
+hold circle 6
+wait 120
+hold circle 4
+wait 77
+hold left 1
+hold up+left 18
+wait 27
+# F1 (speed x2), pressed while recording: Frame_Counter 316 (DIV-0048); added by hand, the recorder kept no keys then
+key f1
+wait 100
+hold right 1
+hold right+down 24
+wait 120
+hold circle 6
+wait 120
+hold circle 8
+wait 120
+hold circle 5
+wait 120
+hold circle 6
+wait 120
+hold circle 6
+wait 120
+hold circle 6
+wait 120
+hold circle 8
+wait 120
+hold circle 9
+wait 120
+hold circle 6
+wait 120
+hold circle 7
+wait 120
+hold circle 7
+wait 120
+hold circle 7
+wait 120
+hold circle 8
+wait 120
+hold circle 8
+wait 120
+hold circle 9
+wait 120
+hold circle 8
+wait 120
+hold circle 9
+wait 120
+hold circle 7
+wait 368
+hold circle 7
+wait 401
+hold circle 9
+wait 120
+hold circle 8
+wait 120
+hold circle 8
+wait 120
+hold circle 9
+wait 120
+hold circle 9
+wait 120
+hold circle 10
+wait 120
+hold circle 8
+wait 120
+hold circle 8
+wait 120
+hold circle 9
+wait 120
+hold circle 10
+wait 120
+hold circle 9
+wait 120
+hold circle 9
+wait 120
+hold circle 10
+wait 122
+hold circle 8
+wait 120
+hold circle 8
+wait 220
+hold down 6
+hold down+left 18
+hold circle+down 2
+wait 120
+hold circle 6
+wait 120
+hold circle 11
+wait 120
+hold circle 9
+wait 36
+hold down 2
+hold down+left 10
+hold circle+down+left 5
+hold circle+down 1
+hold down 1
+wait 120
+hold circle 7
+wait 78
+hold down 3
+hold down+left 33
+hold circle+down+left 4
+hold circle+down 1
+wait 120
+hold circle 5
+wait 120
+hold circle 8
+wait 120
+hold circle 8
+wait 22
+hold down 11
+hold down+left 62
+hold down 4
+wait 194
+hold circle 9
+wait 120
+hold circle 9
+wait 120
+hold circle 9
+wait 120
+hold circle 7
+wait 120
+hold circle 8
+wait 120
+hold circle 11
+wait 120
+hold circle 9
+wait 536
+hold circle 9
+wait 163
+hold circle 8
+wait 120
+hold circle 7
+wait 120
+hold circle 9
+wait 120
+hold circle 9
+wait 95
+hold right 3
+hold right+down 99
+hold right 1
+wait 120
+hold circle 10
+wait 120
+hold circle 7
+wait 56
+hold down 14
+wait 120
+hold circle 6
+wait 41
+hold down 19
+wait 120
+hold circle 8
+wait 120
+hold circle 8
+wait 8
+hold down 25
+hold right+down 23
+hold down 1
+wait 10
+hold r1 4
+hold r1+up 32
+wait 21
+hold right 19
+hold circle+right 3
+hold circle+right+down 6
+hold right+down 4
+hold down 5
+hold right+down 2
+wait 120
+hold circle 7
+wait 213
+hold circle 10
+wait 65
+hold up+right 80
+hold right 5
+hold right+down 4
+hold down 14
+hold right+down 5
+hold right 4
+hold right+down 32
+wait 51
+hold right 3
+hold up+right 22
+hold up 9
+hold up+left 4
+hold up 14
+hold up+right 28
+hold circle+up+right 4
+hold circle+right 2
+wait 120
