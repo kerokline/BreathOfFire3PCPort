@@ -156,23 +156,46 @@ void CheckLayout() {
     CheckRange(".game", Img(kGameVa), Img(kPoolVa), true);
     CheckRange(".pool", Img(kPoolVa), Img(kOwnVa), true);
     CheckRange("the stack's guard", kStackGuard.lo, kStack.lo, false);
-    // The stack's lowest pages are the stack guarantee's (os/placed.h, R6),
-    // up to the thread's StackLimit, which the system raised over them: this
-    // runs on the stack, so the thread block's limits are the window stack's.
+    // The stack guarantee (os/placed.h, R6) leaves the stack in one of two
+    // shapes, each checked exactly; this runs on the stack, so the thread
+    // block's limits are the window stack's.
+    //  - Windows': StackLimit raised a few pages over the stack's lowest word,
+    //    those pages the guarantee's (guard pages among them); measured
+    //    StackLimit word 0x72000 (tools/platform_probe/based_start_win.cpp).
+    //  - Wine's (Wine 10, Proton 10.0-4; docs/wide-image-stage-d.md 3b,
+    //    WD0-p and WD1-s): StackLimit left at the lowest word, the guarantee
+    //    only recorded in the thread block, no guard pages: the whole range
+    //    committed read-write. There an overflow of the range ends the
+    //    process unreported, whatever the guarantee does (the probe's
+    //    overflow cases: exit 1, no handler ran).
+    // In both the thread block records the guarantee's size: GuaranteedStackBytes,
+    // TEB + 0x1748 on x86-64, read by the probe as 0x10000 under Windows and
+    // under both Wines. Any other shape is refused.
+    constexpr std::size_t kTebGuaranteedStackBytes = 0x1748;
     const auto limit_at = reinterpret_cast<std::uintptr_t>(reinterpret_cast<const NT_TIB*>(NtCurrentTeb())->StackLimit);
-    if (limit_at <= image::g_window + kStack.lo || limit_at > image::g_window + kStack.lo + 0x20000)
-        Fatal("layout: the main thread's StackLimit 0x%llX is not the stack guarantee's, a few pages over the stack's "
+    const ULONG guaranteed = *reinterpret_cast<const ULONG*>(reinterpret_cast<const char*>(NtCurrentTeb()) + kTebGuaranteedStackBytes);
+    if (guaranteed != os::kPlacedStackGuarantee)
+        Fatal("layout: the main thread's GuaranteedStackBytes is 0x%lX, not the stack guarantee's 0x%X (os/placed.h)",
+              guaranteed, (unsigned)os::kPlacedStackGuarantee);
+    const bool raised = limit_at > image::g_window + kStack.lo && limit_at <= image::g_window + kStack.lo + 0x20000;
+    if (!raised && limit_at != image::g_window + kStack.lo)
+        Fatal("layout: the main thread's StackLimit 0x%llX is neither the stack's lowest word (Wine's shape) nor the "
+              "stack guarantee's (Windows' shape), a few pages over the stack's "
               "lowest word 0x%08X in the window at 0x%llX (os/placed.h)",
               static_cast<unsigned long long>(limit_at), (unsigned)kStack.lo,
               static_cast<unsigned long long>(image::g_window));
     const auto limit = static_cast<std::uint32_t>(limit_at - image::g_window);
-    CheckRange("the stack guarantee's pages", kStack.lo, limit, true, true);
+    if (raised) CheckRange("the stack guarantee's pages", kStack.lo, limit, true, true);
     CheckRange("the main thread's stack", limit, static_cast<std::uint32_t>(kStack.hi), true);
     Log("layout: in the window, the header page and .stub no access; .game 0x%08X +0x%X and .pool 0x%08X +0x%X "
         "read-write (VAs; the image at word 0x%08X); the stack words 0x%08X..0x%08X read-write over its 16 KB guard, "
         "those below 0x%08X the stack guarantee's (os/placed.h)",
         (unsigned)kGameVa, (unsigned)kGameSize, (unsigned)kPoolVa, (unsigned)kPoolSize, (unsigned)ImageBase(),
         (unsigned)kStack.lo, (unsigned)kStack.hi, (unsigned)limit);
+    Log("layout: the stack guarantee in %s shape: GuaranteedStackBytes 0x%lX, StackLimit word 0x%X%s (os/placed.h)",
+        raised ? "Windows'" : "Wine's", guaranteed, (unsigned)limit,
+        raised ? ", the pages under it the guarantee's"
+               : ", not raised, no guard pages: an overflow of the stack ends the process unreported");
 }
 
 // What the entry did, refused by name where it failed; and at a moved base
