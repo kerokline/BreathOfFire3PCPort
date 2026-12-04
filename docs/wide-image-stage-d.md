@@ -1,0 +1,260 @@
+# The wide-image round, stage D: every 64-bit build based, staged
+
+**Status:** DRAFT, staged, not launched (2026-12-04, on `main` `428d07e0`,
+the PR #319 merge; stage C merged as PR #316). Stage D of
+[`wide-image-round.md`](wide-image-round.md) section 4, cut into units for a
+coordinator to launch wave by wave, as
+[`wide-image-stage-c.md`](wide-image-stage-c.md) cut stage C. Nothing is
+launched from this doc until the owner says so. Nothing under `src/` was
+changed to write it, nothing was built, and no game ran. The counts in
+section 1 were measured today with the commands named beside them; what was
+sized by reading is in section 8.
+
+## 0. The shape in one paragraph
+
+Stage C proved the based build on both systems: on Linux the based ELF is
+identical to the narrow ELF on all ten routes, quicksaves load across the two
+builds in all four directions, and the music and frame-rate gates pass; on
+Windows the based exe plays the ten routes equal to the narrow exe after
+eleven fixes (PR #316's comments, "WC3-r", "WC3-q", "WC4-r"). By the owner's
+call 2 of 2026-11-30 the based image now becomes **the one memory model of the
+64-bit builds**: the `x86_64` and `linux-x86_64` presets build based, the
+`win-x64` zip and the Linux tarball with them, and the narrow 64-bit spelling
+is retired, each removal held to the ten routes. The 32-bit player's build is
+not a 64-bit build and does not change: i686 `codegen_same.py` 0 differ holds
+through the whole stage. No new references are made: the narrow builds' last
+hashes are the references (round doc 4). One wave of records, a census and
+probes comes first (WD0), because stage C's record is still only in PR
+comments and four of its findings are open. Then the flip (WD1), the removals
+(WD2), and the audit and the docs (WD3). No ledger entry is expected: a based
+build computes what the narrow build computes.
+
+## 1. What stage C left, measured
+
+### 1.1 The record
+
+Stage C's results are in PR #316's comments alone. `wide-image-stage-c.md`
+still says "STAGED, not launched", and so do STATUS (lines 22-23) and HANDOFF
+item 000 (lines 69-74). Today (`grep -n "as run" docs/wide-image-stage-c.md`:
+no match).
+
+### 1.2 Stage C's open findings
+
+| # | Finding | Where measured | What stage D does |
+|---|---|---|---|
+| F1 | **The based ELF never loads its own quicksave EXACT.** The PIE loads at a new address each run (`quicksave   this build:` gives `0x5E9641D2E000`, `0x6055934D6000`, ...), so `dll_base` never matches and every load goes by name. On Windows the based DLL is linked high at a fixed base and loads EXACT | PR #316, the laptop's 2026-12-04 comment, WC3-q | WD0-e reads the cost; call 1 |
+| F2 | **The narrow Windows exe's EXACT load of its own take crashed one tick after the restore** at `s290`, `w681`, `mm3320`. The Linux narrow ELF at a tree with PR #318 does not crash; whether #318 is the fix is not measured | WC4-r's table; WC3-q | WD0-x measures it on `main` |
+| F3 | **`s290` compares 448 ticks when the based build took it, 479 when the narrow build did.** The count follows the take, not the loader; the hashes agree to the shorter end. Cause not read | WC3-q; WC4-r (448 in all four cells) | WD0-x reads it |
+| F4 | **The stack watch (R6) was run on neither machine.** `BOF3X_STACKWATCH=1` is a Fatal on the ELF (`stackwatch_posix.cpp:35`), so it is Windows-only | WC3-m; WC4-r's list | WD0-s |
+| F5 | **Proton and Wine have never run the based exe.** `VirtualAlloc2` with `MEM_ADDRESS_REQUIREMENTS` under Wine is not checked. Linux tier 1 is the Windows release under Proton ([`linux-round.md`](linux-round.md):27) | stage C doc section 8 | WD0-p; call 2 (a gate) |
+| F6 | `exe_host_posix.cpp`'s rebase line says "a jmp to our function each" in the based build (text only; WC4-t fixed the Windows twin) | PR #316, WC4-t's comment | WD2-o |
+| F7 | The narrow tree's ELF said `v0.1.0`, the based one `v0.1.2`: the version is fixed at configure time | WC3-q | none: a stale configure, not a defect; noted so that no one chases it |
+
+### 1.3 The narrow 64-bit spelling, sized today
+
+| Count | Command |
+|---|---|
+| 199 mentions of `BOF3X_BASED` in `src`, `tools`, `cmake`, `CMakeLists.txt`, the presets and `.github`; 54 files under `src` | `grep -rn BOF3X_BASED ... \| wc -l`; `grep -rln BOF3X_BASED src \| wc -l` |
+| 11 `!defined(BOF3X_BASED)` / `#ifndef BOF3X_BASED` in 8 files (`render_shim.cpp` 2, `bind.cpp` 2, `file_token.cpp` 2, `gapwatch.cpp`, `exe_window_win32.cpp`, `exe_host.cpp`, `window_room.cpp`, `image_base.h`) | `grep -rn -E '!defined\(BOF3X_BASED\)\|ifndef BOF3X_BASED' src` |
+| `bind.cpp`'s x86-64 rows: `#if defined(__x86_64__)` at `:104`, `:172`, `:541` (the narrow form) beside `:521` (the based form); the nine `Key()` calls (`based_code_words.tsv`'s `narrow_call` rows: `:145` twice, `:313` twice, `:319`, `:320`, `:486`, `:504`, `:531` as stage C counted them; lines will have moved) | `grep -n -E '__x86_64__\|_WIN64' src/hook/bind.cpp`; stage C doc 1.4 |
+| The fixed low links: the DLL's `--disable-dynamicbase --image-base 0x10000000` (`CMakeLists.txt:509`, the `else` of `:506`, which **the i686 DLL also takes**); the narrow ELF's `-fno-pie` (`cmake/linux_target.cmake:50`) and its `-Ttext-segment` link | the files |
+| `bof3x-A00000.exe` (`CMakeLists.txt:561-587`), built for `BOF3X_WIDTH` 32 and 64 when not based | the file |
+| The presets: `x86_64`, `linux-x86_64` (narrow), `x86_64-based`, `linux-x86_64-based` | `CMakePresets.json:13-48` |
+
+**The trap in this table:** most `#else` branches of `BOF3X_BASED` are the
+i686 build's code as well as the narrow 64-bit build's. Retiring "the narrow
+spelling" removes only what **no 32-bit build reaches**: a branch under
+`__x86_64__` / `_WIN64` and not `BOF3X_BASED`, a link flag the 64-bit tree
+alone takes, a 64-bit writer path in `make_exe.py`. A blind removal of
+`#else` branches would move the player's build. WD0-c lists each row with
+the builds that compile it before anything is removed.
+
+## 2. The method
+
+As stage C's section 2, with the roles turned: the based builds are now the
+ones that must not move, and the narrow 64-bit builds are retired.
+
+1. **The 32-bit builds keep their code.** i686 `codegen_same.py
+   <base>/build <tip>/build`: 0 differ after every unit (the desktop). The
+   32-bit exe host, the moved 32-bit base `0xA00000` and the hosted shadow
+   suite: their self-tests and the ten routes identical to `428d07e0`'s.
+2. **The based builds keep their play.** After every removal unit: the ten
+   routes on the based Windows exe (desktop, `orig6`'s home) and on the based
+   ELF (the laptop's Radeon, or the WSL headless) identical to **the
+   references** of 2.3, under the 179 ranges and the skip list
+   ([`state-hash.md`](state-hash.md) 6's conditions).
+3. **A quicksave carries over.** The players of `v0.1.0-beta.2`'s `win-x64`
+   zip and Linux tarball have narrow quicksaves. `quicksave_check.py matrix`
+   with a narrow take loaded by the based build (PORTABLE, equal to the end)
+   is a gate of the flip (WD1) and of the end (WD3), on the six takes of
+   `state_by_name_takes.txt` WC4-r and WC3-q used.
+4. **The censuses every unit:** `width_census.py --check`, `--check-based
+   --no-bare-code`, `reloc_census.py --check` (stage C's trap: a new
+   comparison raises `addr_eq`), `reloc_bare.py --check`, `data_census.py
+   --strict`, `yield_audit.py --check`, `fnptr_census.py --check`,
+   `ast_cast_census.py BUILD_DIR --check`. Generated files are the
+   coordinator's, regenerated after each merge. A census whose narrow-64
+   view no longer has a build to read is changed in the unit that removes the
+   build (WD2-t), not left failing.
+
+### 2.3 The references
+
+The round doc's rule: "no new references". **The references are the narrow
+builds' hashes at stage C's end**, which the based builds were proved equal
+to:
+
+- Linux: the narrow ELF's ten hash sets at `1ee0bf5d`
+  (`~/bof3x-runs/wc3_1203/sh_*` on the laptop); the based ELF at `4a584461`
+  is identical to them.
+- Windows: WC4-r's narrow exe hash sets (the desktop's `sc` scratch).
+
+WD0-x copies both sets into one named folder on each machine before the
+narrow builds are removed, and checks once that `main` `428d07e0` still
+reproduces them (PR #318 changed the take, not the play: WC3-r at
+`4a584461` says so for Linux; Windows is not measured). Once the narrow
+64-bit builds are gone these files are the only way to compare: they are
+kept, never regenerated from a based build.
+
+## 3. The waves and units
+
+Unit names are W for this round, D for this stage.
+
+### Wave D0: the record, a census, probes and three readings (six units, parallel; no `src/` change)
+
+| Unit | Goal | Owns | Machine |
+|---|---|---|---|
+| **WD0-r** stage C's record | Write "Stage C as run" into `wide-image-stage-c.md` from PR #316's comments (the waves, the eleven Windows faults with their commits, WC3-r/q/m, WC4-r/s/t, the traps), set its status; STATUS's and HANDOFF's stage C lines brought to what ran | `docs/wide-image-stage-c.md`, the stage C lines of STATUS and HANDOFF | desktop |
+| **WD0-c** the retirement census | Every narrow-64-only branch, flag, preset, CI job, release step and tool path, one row each: file and line, what it is, **which builds compile it** (i686, i686 moved, narrow x64, based x64, narrow ELF, based ELF), its removal unit. A row any 32-bit build compiles is marked "stays". Output `analysis/narrow64_retire.tsv` and a section of this doc | `analysis/narrow64_retire.tsv`, this doc's section 3a | desktop |
+| **WD0-x** the references and the narrow exe's takes | 2.3's two folders; `main`'s narrow Windows exe on the ten routes against WC4-r's narrow hashes; the quicksave matrix on `main` (F2: is the EXACT crash gone with PR #318? if not, its cause); F3 read (why the based take of `s290` plays 52 fewer logic frames) | scratch, a note in this doc | desktop |
+| **WD0-e** the based ELF's EXACT load (call 1) | Read what an EXACT load assumes of our module's address: `dll_base`'s test in `snapshot.cpp`, and every word of ours the snapshot keeps raw. Answer: can the test be made module-relative (or the ELF's load address fixed) in one unit, with no new hash noise? A size in files and lines, and the probe that would prove it | a note in this doc, section 7 call 1 | laptop |
+| **WD0-p** Proton and Wine (call 2) | The window probe (`tools/platform_probe/window_probe.cpp`) built for Windows x86-64 and run under UMU-Proton 10.0-4 and the distribution's Wine on the laptop: the 4 GB window by `VirtualAlloc2` with `MEM_ADDRESS_REQUIREMENTS`, the placed stack with the thread block's three fields, `SetThreadStackGuarantee`. Then the based exe's self-test under Proton, then `field_menu`, then the ten routes against the references | scratch, a note in this doc | laptop |
+| **WD0-s** the stack (F4) | `BOF3X_STACKWATCH=1` on the based Windows exe on the ten routes: the deepest use against the guard, per route, beside the narrow exe's | scratch, a note | desktop |
+
+### Wave D1: the flip (two units, one per system; after D0, and after WD0-p passes)
+
+| Unit | Goal | Owns | Machine |
+|---|---|---|---|
+| **WD1-w** Windows x86-64 based | `x86_64` builds based (`BOF3X_BASED` on for the 64-bit tree); `x86_64-based` removed (call 3); `build.yml`'s two x86-64 jobs become one, the AST cast census its last step; `release.yml`'s `win-x64` zip from the based tree; `make_release.py`'s checks of the based PE (the stamp, no `.stub`); the signing step on the based PE (jsign); the developer launcher's `--host exe` finds it | `CMakePresets.json`'s Windows rows, `CMakeLists.txt`'s option default, `.github/workflows/build.yml`'s x86-64 job, `release.yml`'s Windows half, `tools/make_release.py`'s Windows half | desktop |
+| **WD1-l** Linux based | `linux-x86_64` builds based (PIE); `linux-x86_64-based` removed; `.github/scripts/linux-build.sh`, `build.yml`'s Linux jobs and `release.yml`'s `linux` job; `make_release.py --linux`; the start check (WC2-ci's `start` step) on the one ELF | `CMakePresets.json`'s Linux rows, `cmake/linux_target.cmake`, `linux-build.sh`, the Linux jobs, `make_release.py`'s Linux half | laptop |
+
+Gate for each: 2's items 1 to 4; a release dry run (the `release` workflow on
+a throwaway tag in a fork, or `make_release.py` by hand) whose zip or tarball
+holds the based binaries; a beta.2 install's quicksave loaded by the new
+build. **The two units share `CMakePresets.json` and `build.yml`**: WD1-w
+merges first and WD1-l merges `main` of the round branch before its push
+(one owner per file at a time, as stage C).
+
+### Wave D2: the removals (four units, disjoint by file; after D1)
+
+Each removes WD0-c's rows marked with its name, and nothing a 32-bit build
+compiles.
+
+| Unit | Goal | Owns | Machine |
+|---|---|---|---|
+| **WD2-b** the bind and the code words | `bind.cpp`'s narrow x86-64 rows (the `rel32` jumps, `Bind_ImportThunk` on x86-64), the nine `Key()` calls, `code_word.h`'s and `image_base.h`'s narrow-64 branches; `based_code_words.tsv`'s `narrow_call` rows fall to what i686 still needs | `src/hook/bind.*`, `src/common/code_word.h`, `src/common/image_base.h` | desktop |
+| **WD2-k** the links and the writers | The 64-bit fixed low DLL base (the i686 DLL keeps `:509`'s base), the 64-bit `bof3x-A00000.exe` (the based build moves by `BOF3X_IMAGEBASE`), `make_exe.py`'s narrow 64-bit writer path, the narrow ELF's `-fno-pie` and `-Ttext-segment` | `CMakeLists.txt`, `cmake/`, `tools/make_exe.py` | desktop |
+| **WD2-o** the start-up, the window, the arena | The narrow-64 start-up paths in `exe_host.cpp`, `exe_host_posix.cpp`, `exe_window_win32.cpp`, `window_room.cpp`, the low arena's narrow placement, the diagnostics' narrow-64 lines (`gapwatch.cpp`, `crash*.cpp`, `stackwatch_win32.cpp`), `render_shim.cpp`, `file_token.cpp`; F6's line | those files; POSIX on the laptop, Win32 on the desktop, by file | both |
+| **WD2-t** the tools and CI | The censuses' narrow-64 views, the `codegen_same.py` and route scripts' narrow-64 options, `checks.yml` steps that build or read a narrow-64 tree, the test lists | `tools/`, `analysis/` generators, `.github/workflows/checks.yml` | desktop |
+
+### Wave D3: the audit, the docs, the end proof (the coordinator)
+
+- **Docs:** `SCAFFOLDING.md` (the presets, the build lines), 
+  [`x64-build-design.md`](x64-build-design.md) (the memory model is the
+  based one), [`based-image-design.md`](based-image-design.md)'s status,
+  `CONTRIBUTING.md` if it names a preset, the round doc's status, STATUS,
+  HANDOFF item 000, IDEAS I53, I73 and I75 brought to what was built.
+- **The end proof** (one machine at a time, hands off: memory "proof runs
+  need a hands-off, quiet machine"): the ten routes on the based Windows
+  exe, the based ELF (the Radeon) and the based exe under Proton, against
+  the references; the 32-bit exe host, the moved 32-bit base and the hosted
+  suite identical to `428d07e0`; the self-tests of every build left (i686,
+  i686 `0xA00000`, based x64, based x64 under `BOF3X_IMAGEBASE`, based ELF);
+  the quicksave matrix with beta.2's narrow takes; `music_heard.py`; one
+  `BOF3X_FPS_LOG` pair per system.
+- **The upgrade path,** as beta.2's was tested hands-off (memory
+  "Beta.2 tagged"): a beta.2 `win-x64` and Linux install upgraded in place
+  to the round's build, its saves and quicksaves loading.
+
+## 4. Risks
+
+| # | Risk | Evidence | Cheapest probe |
+|---|---|---|---|
+| R1 | A removal moves the 32-bit build (the `#else` trap of 1.3) | 1.3: the narrow branches are shared with i686 | WD0-c's "which builds compile it" column; i686 `codegen_same` after every unit |
+| R2 | Wine lacks `MEM_ADDRESS_REQUIREMENTS` or places the window differently, so the `win-x64` zip stops working for tier 1 players | not run (F5) | WD0-p's probe, before any of D1 |
+| R3 | The based PE trips the signing step or Windows Defender (memory "Defender and the launcher": local launcher builds were quarantined before) | not run: no based PE has been signed | WD1-w's release dry run; a signed based exe started on the desktop |
+| R4 | A player's beta.2 quicksave does not load in the based build | WC4-r and WC3-q load narrow takes PORTABLE in the based build at stage C's tips; not with beta.2's own files | WD1's gate 3 with takes made by the beta.2 binaries |
+| R5 | The references drift: a route change on `main` during the stage leaves no narrow build to re-record against | the round doc's rule | WD0-x copies the references once; a `main` change that moves a route is merged into the round only with the round's owner's word, and named |
+| R6 | Linux players' quicksaves never load EXACT (F1) | WC3-q | call 1's rule: by-name loading satisfies the requirement |
+
+## 5. The gates, by unit
+
+| Unit | Gate |
+|---|---|
+| WD0-r | the doc reads true against PR #316's comments; STATUS and HANDOFF say "merged as PR #316" |
+| WD0-c | every row has its builds column; a sample of five "stays" rows checked by compiling i686 with the branch removed (it must differ) |
+| WD0-x | the references copied, with a hash list; `main`'s narrow exe equal to WC4-r's on the ten routes, or each difference named |
+| WD0-e | a size and a probe; call 1 answered by it |
+| WD0-p | the probe's lines under Proton and Wine; then the based exe's ten routes under Proton against the references |
+| WD0-s | ten routes' deepest use, based beside narrow |
+| WD1-w, WD1-l | section 2's items 1 to 4; the release dry run; a beta.2 quicksave loaded |
+| WD2-* | section 2's items 1, 2, 4; i686 0 differ; the based routes identical |
+| WD3 | the end proof above |
+
+## 6. Machines (the owner, 2026-12-04: as stage C's section 10)
+
+One draft pull request on `wide-image/stage-d`; unit branches off it; fetch
+and merge the round branch before each push; `git commit -s` on every
+commit; one owner per file across both machines.
+
+| Lane | Units | Notes |
+|---|---|---|
+| **Desktop** | WD0-r, WD0-c, WD0-x, WD0-s; WD1-w; WD2-b, WD2-k, WD2-t, WD2-o's Win32 files; WD3's Windows proof and the docs | runs i686 `codegen_same.py` on every laptop unit after its merge |
+| **Laptop** | WD0-e, WD0-p; WD1-l; WD2-o's POSIX files; WD3's Linux and Proton proof | the only real Linux GPU driver (radv) and the Proton install |
+
+## 7. The owner's calls
+
+**Answered 2026-12-04:**
+
+1. **The based ELF's EXACT load (F1).** "If the exact load is cheap enough,
+   let's do it; otherwise, as long as the core of between-build and
+   between-install quicksaves is satisfied, we can accept the only-by-name
+   loads." So: WD0-e sizes it; if it is one unit's files and adds no hash
+   noise, it is built in D2 (a fifth unit, `snapshot.cpp`'s owner); if not,
+   by-name is the based ELF's path and this doc says so. The requirement
+   either way: a quicksave taken by any build loads in any other and plays
+   on equal (WC3-q's matrix).
+2. **Proton gates the flip (F5): yes.** WD1-w does not merge before WD0-p's
+   based exe passes the ten routes under Proton.
+3. **The machine split: as stage C** (section 6).
+4. **The release path.** The owner, 2026-12-04: no beta cut between now and
+   the Apple and x87 builds; push through this round, the x87 rewrite (I75
+   step 1) and the native macOS build (I73), then cut the next beta, then
+   call it a full release once those are better tested. What a 1.0 holds
+   beyond that is open (below).
+
+**Open:**
+
+5. **The `-based` preset names.** Recommended: removed in D1, so there is one
+   name per system (`x86_64`, `linux-x86_64`), as call 2 of 2026-11-30's "one
+   memory model" reads. The other answer keeps them as aliases for a release.
+6. **What a 1.0 holds** beyond the Apple and x87 builds (call 4). Candidates
+   for the owner, none decided: the owner-review backlog
+   ([`owner-review.md`](owner-review.md)) cleared or triaged; one play to the
+   ending on each shipped platform; a stated save and quicksave
+   compatibility promise from 1.0 on; macOS signing and notarisation (an
+   Apple Developer ID); Android in or out; the held crash reports (issues
+   163, 190); the renderer's launcher setting (S4).
+7. **Launch.** Held until the owner's word.
+
+## 8. Not verified
+
+- **Nothing here was built or run.** 1.2 is read from PR #316's comments;
+  1.3's counts were measured on `428d07e0` with the commands beside them.
+- **The size of the removals** is by reading: WD0-c measures it. WD2-o is
+  the least known (the start-up's narrow paths are interleaved with the
+  32-bit ones).
+- **That PR #318 fixed F2** is inferred from one Linux run (WC3-q); WD0-x
+  measures it on Windows.
+- **The release workflow on a based binary** has not run; nor the signing.
+- **Wine and Proton** with the based exe: not run (F5).
+- **Other Windows versions** and other GPUs: as stage C's section 8.
