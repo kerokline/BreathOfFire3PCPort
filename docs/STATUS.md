@@ -1,12 +1,28 @@
 # Status
 
-**Status:** IN PROGRESS (2026-12-04, a truth pass: `main` is `428d07e0`, the PR #319 merge; the wide-image round's stage C merged as PR #316 the same day, and the one open pull request is #320, stage D's staging doc, a draft. Releases, all pre-releases (`gh release list`): `v0.1.0-beta.1` on 2026-11-08 from `44fd3204`, `v0.1.0-beta.2` on 2026-11-24 from `37325426` (the PR #286 merge), `v0.1.1-beta.2` on 2026-11-28 from `f19e7cd4` (the PR #297 merge); the notes for `v0.1.2-beta.2` merged as PR #304 on 2026-11-30, but no such tag or release exists (`git tag`, 2026-12-04), so everything merged after PR #297 is unreleased. The state-hash references: `orig6` (2026-11-24, any machine can rebuild it) and, under the 179-range list of 2026-11-26, `orig7` / `orig7b` with `o7w32` / `o7w64`, [`state-hash.md`](state-hash.md) 4 and 6. Before this pass the header read 2026-11-23, `main` `1071ec91`.)
+**Status:** IN PROGRESS (2026-12-04, a truth pass: `main` is `428d07e0`, the PR #319 merge; the wide-image round's stage C merged as PR #316 the same day, and the one open pull request is #320, stage D, a draft (since then its waves D0 to D2 are built on the branch; the stage D paragraph below). Releases, all pre-releases (`gh release list`): `v0.1.0-beta.1` on 2026-11-08 from `44fd3204`, `v0.1.0-beta.2` on 2026-11-24 from `37325426` (the PR #286 merge), `v0.1.1-beta.2` on 2026-11-28 from `f19e7cd4` (the PR #297 merge); the notes for `v0.1.2-beta.2` merged as PR #304 on 2026-11-30, but no such tag or release exists (`git tag`, 2026-12-04), so everything merged after PR #297 is unreleased. The state-hash references: `orig6` (2026-11-24, any machine can rebuild it) and, under the 179-range list of 2026-11-26, `orig7` / `orig7b` with `o7w32` / `o7w64`, [`state-hash.md`](state-hash.md) 4 and 6. Before this pass the header read 2026-11-23, `main` `1071ec91`.)
 
 Where the project actually is, what is in flight, and what is blocked.
 [`PLAN.md`](PLAN.md) says what we intend to do and why; this file says what is
 true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
+
+**The wide-image round's stage D, every 64-bit build based, 2026-12-04 (branch `wide-image/stage-d`, draft PR #320, not
+merged; [`wide-image-stage-d.md`](wide-image-stage-d.md) 3b, 3c and 9).** Worked by both machines on the owner's word.
+Waves D0 to D2 are built: the `x86_64` and `linux-x86_64` presets build the based image (WD1-w, WD1-l), the `-based`
+presets are gone (call 5), and every narrow-64-only row of `analysis/narrow64_retire.tsv` is removed (WD2-b, WD2-k,
+WD2-t, WD2-o on both systems); a 64-bit build that is not based is refused at configure. The based exe starts under Wine and Proton (WD1-s) and plays the ten routes equal to the narrow
+references under UMU-Proton 10.0-4; the based ELF loads its own quicksave EXACT (WD2-e: one load address per run);
+beta.2's narrow quicksaves load PORTABLE in the based builds and play on equal (WD1-w on Windows, WD1-l on Linux); the
+stack watch runs on the based exe (WD2-o-w). i686 `codegen_same.py` is 0 differ of 1,134 objects after every unit; the
+based Windows objects are equal by function to the flip's (`20d7af9d`) but the stack watch's four functions. The ten routes on the
+based ELF are identical to the references after WD2-e and after WD2-o's POSIX part (the laptop); on the based Windows
+exe after WD1-w. Nothing a player sees changes; no ledger entry. **Open: wave D3's end proof** (`wide-image-stage-d.md`
+section 3, D3): the desktop owes the Windows half (every Windows build's self-test, the 32-bit code against `428d07e0`,
+the ten routes on the based exe natively and under Proton, beta.2's quicksaves, `music_heard.py`, one frame-rate pair,
+the beta.2 `win-x64` upgrade), the laptop the Linux half (the ten routes on the based ELF on the Radeon, its quicksave
+and upgrade checks, its frame-rate log). R3, the signing of a based PE, is not run.
 
 **The wide-image round's stage C, the first based run, 2026-12-03..04 (branch `wide-image/stage-c`, PR #316, merged as
 `main` `fc5bfdcc` on 2026-12-04; [`wide-image-stage-c.md`](wide-image-stage-c.md) section 11, "Stage C as run", written from PR #316's comments).**
@@ -28,7 +44,8 @@ name it; nothing was run under Proton; s290 taken by the based ELF compares 448 
 (the count follows the take; cause not read; Windows gave 448 in all four cells); the based ELF never loads its own
 take EXACT, because the PIE loads at a new address on each run, so its EXACT path is never used. Stage D (every 64-bit
 build based) was launched on 2026-12-04 on draft PR #320 (branch `wide-image/stage-d`, `docs/wide-image-stage-d.md`;
-wave WD0 first).
+the paragraph above), and closed these: the stack watch and the EXACT load by WD2-o-w and WD2-e, Proton by WD1-s, the
+`s290` count read by WD0-x as the hash file's flushed length.
 
 **Merged 2026-11-25..12-04 and not given a paragraph here, one line each** (from each PR's title, `gh pr list --state
 merged`; the PR is the record). In `v0.1.1-beta.2` (tag at the PR #297 merge): **#287** 40 more area names, sliding
@@ -52,7 +69,7 @@ objects in the window: the room of ours (`0x01000000..0x02000000`, a bump alloca
 table, `Game_Hwnd` / `Game_HInstance` through `Slot32::Value()` / `SetValue()`. Wave 5 wrote the start-up: the layout
 table (15 ranges), the window and the low fence on POSIX, the task switch's based form, the snapshot's task entry and
 `dll_base` page (the quicksave format unchanged), the crash reporter, and the Windows start-up with a placed stack
-whose first frame handles what nothing else does (a probe, 29 lines, 0 failed); a compile-only `x86_64-based` preset;
+whose first frame handles what nothing else does (a probe, 29 lines, 0 failed); a compile-only `x86_64-based` preset (gone since stage D);
 a census tool unit (W5-t) so that orphan verdicts fail. i686 `codegen_same.py` 0 differ of 1,134 on every unit's
 branch and on the wave 4 tip and on the wave 5 tip; the hosted suite 0 mismatches and the exe host's self-tests exit 0 on both tips; the ten state-hash routes identical to the base on the Windows exe hosts at 64 and 32 bits and on the narrow Linux ELF (the WSL, a US-disc home; 45,270 ticks); the based compile 0 errors on Linux and Windows; it does not link (three names: `CodeLookup`, `PatchBytes`,
 `OwnToken`; stage C links it). Nothing a player sees changes; no ledger entry. The `Game_HInstance` call is answered (stage B doc

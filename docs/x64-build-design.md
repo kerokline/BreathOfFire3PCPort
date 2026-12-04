@@ -1,6 +1,6 @@
 # The 64-bit build: the low-memory design
 
-**Status:** STABLE (merged with the round's stages A and B as PR #183, 2026-11-02). Written 2026-11-01, the 64-bit build round's group XA2, written on
+**Status:** SUPERSEDED (by [`based-image-design.md`](based-image-design.md)) as the memory model of the 64-bit builds: the narrow image this document designs was built and shipped (the `win-x64` zip and the Linux tarball up to `v0.1.1-beta.2`), and retired in the wide-image round's stage D (waves D1 and D2, 2026-12-04, on `wide-image/stage-d`, draft PR #320; [`wide-image-stage-d.md`](wide-image-stage-d.md) 3b, 3c): every 64-bit build is the based image since. Kept as the record of the narrow design and of its probes; its measurements of the system (sections 1, 2, 7) stay true of the system. Earlier: STABLE (merged with the round's stages A and B as PR #183, 2026-11-02). Written 2026-11-01, the 64-bit build round's group XA2, written on
 `x64/xa2` from the round branch `21d06502` before any source change; every
 number below is a probe run on this machine (Windows 11 Pro 10.0.26200, the
 `x86_64-w64-mingw32-clang++` driver of llvm-mingw, clang 22.1.8), a count over
@@ -23,6 +23,10 @@ span), [`sound-layer-round.md`](sound-layer-round.md) and
 [`state-hash.md`](state-hash.md) 3 and 8 (the sound windows).
 
 ## 0. The shape in one paragraph
+
+*The narrow design, retired in stage D (see the status). The based image
+reserves one 4 GB window on a 4 GB boundary, wherever the system gives it,
+and a game word becomes an address as the window's base plus the word: [`based-image-design.md`](based-image-design.md) 0.*
 
 **`bof3x.exe` stays a fixed-base executable at `0x400000`, written by
 `make_exe.py` as a PE32+ with no relocations and no `DYNAMIC_BASE`; Windows
@@ -176,6 +180,14 @@ section is KEPT").
 
 ## 3. Our code: `bof3x.dll` low and fixed, the bind table's rows 5 bytes
 
+*The narrow 64-bit build's, retired in stage D: `bind.cpp`'s rel32 reach
+check and the 64-bit low DLL base are gone ([`wide-image-stage-d.md`](wide-image-stage-d.md)
+3c, WD2-b and WD2-k). The based DLL is linked high
+([`based-image-design.md`](based-image-design.md) 13.8), and a code word
+reaches our function by lookup, not by a jump row (design 4). The rel32
+writer and the fixed DLL base `0x10000000` stay: they are the 32-bit
+build's.*
+
 - **The loader honours a 64-bit DLL's low preferred base.** `lowdll_probe.dll`
   (`--image-base 0x10000000 --disable-dynamicbase`) loads at `0x10000000` in
   all three variants; `LowDll_Answer` at `0x10001350`.
@@ -210,6 +222,13 @@ What changes in `bind.cpp` for the width: `Key()` through `Low32()`; the
 6. `Bind_VaOfFunction`'s `by_ours` sorts 32-bit keys: unchanged.
 
 ## 4. The import slots: a thunk each, 14 bytes, below 4 GB
+
+*The narrow 64-bit build's, retired in stage D: the thunk page (`bind.cpp`)
+and the narrow `BindSlots` with its 14-byte thunks (`exe_host.cpp`) are
+gone ([`wide-image-stage-d.md`](wide-image-stage-d.md) 3c, WD2-b and
+WD2-o-w). In the based build an import slot holds a token: its entry on
+the own page, `(0x7C << 24) | 0x5C4000 + 16 i`, the place this design gave
+slot *i*'s thunk (`bind.cpp:233-253`; [`based-image-design.md`](based-image-design.md) 4).*
 
 The 14 slots (`exe_host.cpp` `kSlots`) hold a system DLL's function, which in
 a 64-bit process lies at `0x7FFA...` (`GetTickCount` at `0x7FFA95F98600`,
@@ -529,6 +548,11 @@ So the 64-bit switch saves no floating-point control state, as the 32-bit
 one saves none: the set above is complete.
 
 ### 7.4 The slice size: stage C's number, estimated here
+
+*Measured since, on the ten routes, narrow and based exes
+([`wide-image-stage-d.md`](wide-image-stage-d.md) 3b, WD0-s): the x86-64
+slice use is 2.1 times i686's, as the `0x8000` estimate below assumed;
+slice 0 peaks at `0x5AD8` (based) and `0x5AF8` (narrow) of `0x8000`.*
 
 The 32-bit need is `0x14294` below base for the four slices and the frames
 above them (crt-startup 11.4), with slice 0 using `0x2B14` of its `0x4000`

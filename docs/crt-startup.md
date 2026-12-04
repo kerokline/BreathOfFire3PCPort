@@ -1,6 +1,6 @@
 # The C runtime's start-up and exit, read for the cutover
 
-**Status:** STABLE (2026-10-10) - a read pass, on `crt/atoi-and-startup`
+**Status:** STABLE (2026-10-10; 11.4's x86-64 note 2026-12-04) - a read pass, on `crt/atoi-and-startup`
 from `432bada8`. No code; nothing of Microsoft's runtime decompiled. Every
 address is `BOF3.exe`'s, read with capstone (`tools/pe_disasm.py`, a
 scratch annotator naming the import slots from the image's import directory,
@@ -557,11 +557,21 @@ report's. Armed, it adds:
   the committed run under `StackBase` again (`VirtualQuery`, a page at a
   time; and the TEB's `StackLimit` when the exit is on the main thread) -
   the guard moves down as pages commit, so **`StackBase` less the committed
-  low end is the deepest page any code on the thread touched**; the deepest
+  low end is the deepest page any code on the thread touched** (on the
+  32-bit build; see the note after this list for x86-64); the deepest
   non-zero dword (the same, to the dword: committed stack pages start
   zero); and per slice whether it lies in the committed range and **the
   deepest dword that changed since the copy**, i.e. how much of its 0x4000
   bytes a task (or a `WinMain` callee reaching below `Task_StackTop`) used.
+
+**On x86-64 (2026-12-04, the wide-image round's stage D):** the committed
+range is no depth there. The retired narrow x86-64 exe's scan stopped at
+the guard gap above slice 2, so it under-reported
+([`wide-image-stage-d.md`](wide-image-stage-d.md) 3b, WD0-s). The based exe
+commits its placed stack whole at start-up, so its exit line names the
+deepest non-zero dword instead, which equals WD0-s's reading from outside
+the process on `field_menu` (3c, WD2-o-w). Not run with the watch: the
+other nine routes on the based exe.
 
 Headless, the switch parses and the start-up lines log (exit 0; `2` gives
 `FATAL: BOF3X_STACKWATCH wants 1, got "2"`, exit 3). Not covered: the render
