@@ -48,18 +48,19 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_D
 # -fno-pie: the image's code reaches our functions by rel32 (stage LA2), so
 # the ELF is not position-independent.
 set(BOF3X_LINUX_COMPILE_OPTIONS -fdeclspec "-D__cdecl=__attribute__((ms_abi))" -D__stdcall= -fno-pie)
-# The based ELF is position-independent (docs/wide-image-stage-c.md, WC1-x;
-# docs/wide-image-round.md stage C step 1): no code of the image runs, so
-# nothing reaches ours by rel32, and the program is linked PIE so that the
+# The ELF is based and position-independent (docs/wide-image-stage-c.md,
+# WC1-x; docs/wide-image-round.md stage C step 1): no code of the image runs,
+# so nothing reaches ours by rel32, and the program is linked PIE so that the
 # loader places it above 4 GB, outside the low fence. -fPIE for what is linked
-# into the ELF - bof3x, bof3x_os, bof3x_media - in the based tree alone; the
-# narrow tree's options are the line above, unchanged, and so are the
-# launcher's in both trees.
-if(BOF3X_BASED)
-  set(BOF3X_LINUX_ELF_COMPILE_OPTIONS -fdeclspec "-D__cdecl=__attribute__((ms_abi))" -D__stdcall= -fPIE)
-else()
-  set(BOF3X_LINUX_ELF_COMPILE_OPTIONS ${BOF3X_LINUX_COMPILE_OPTIONS})
+# into the ELF - bof3x, bof3x_os, bof3x_media; the launcher keeps the line
+# above. Since stage D's WD1-l (docs/wide-image-stage-d.md) the Linux preset
+# builds based and the narrow ELF is no longer built: BOF3X_BASED OFF here is
+# a configure error, not another build.
+if(NOT BOF3X_BASED)
+  message(FATAL_ERROR "the Linux ELF is the based image since stage D (WD1-l, docs/wide-image-stage-d.md): "
+    "configure with the linux-x86_64 preset, or -DBOF3X_BASED=ON")
 endif()
+set(BOF3X_LINUX_ELF_COMPILE_OPTIONS -fdeclspec "-D__cdecl=__attribute__((ms_abi))" -D__stdcall= -fPIE)
 
 # --- how the ELF is linked ------------------------------------------------------
 # The narrow ELF (the based one is PIE and takes no base: see the target below).
@@ -106,21 +107,16 @@ add_dependencies(bof3x bof3x_symbols bof3x_rebase)
 target_include_directories(bof3x PRIVATE src third_party "${_gen_dir}")
 target_compile_options(bof3x PRIVATE ${BOF3X_LINUX_ELF_COMPILE_OPTIONS})
 target_compile_definitions(bof3x PRIVATE ${BOF3X_SDLGPU_DEFINE})
-# The based image (CMakeLists.txt, BOF3X_BASED): `cmake --build --preset
-# linux-x86_64-based` builds the based tree's `all`, the ELF in it since stage
-# C (WC1-x). Linked PIE, with no base of its own: the kernel places it above
-# 4 GB (readelf: type DYN, no LOAD segment's address below 4 GB), so the low
-# fence [64 KB, 4 GB) holds nothing of ours.
-if(BOF3X_BASED)
-  target_compile_definitions(bof3x PRIVATE BOF3X_BASED=1)
-  # The room of ours (docs/based-image-design.md 5.1): the based build's alone.
-  target_sources(bof3x PRIVATE src/common/window_room.cpp)
-  set_target_properties(bof3x PROPERTIES POSITION_INDEPENDENT_CODE ON)
-  target_link_options(bof3x PRIVATE -pie)
-else()
-  set_target_properties(bof3x PROPERTIES POSITION_INDEPENDENT_CODE OFF)
-  target_link_options(bof3x PRIVATE -no-pie ${_linux_base_flag})
-endif()
+# The based image (CMakeLists.txt, BOF3X_BASED; the only Linux ELF since
+# stage D's WD1-l): linked PIE, with no base of its own: the kernel places it
+# above 4 GB (readelf: type DYN, no LOAD segment's address below 4 GB), so the
+# low fence [64 KB, 4 GB) holds nothing of ours. (WD2-e then keeps that base
+# one from run to run: os::FixLoadAddress.)
+target_compile_definitions(bof3x PRIVATE BOF3X_BASED=1)
+# The room of ours (docs/based-image-design.md 5.1).
+target_sources(bof3x PRIVATE src/common/window_room.cpp)
+set_target_properties(bof3x PROPERTIES POSITION_INDEPENDENT_CODE ON)
+target_link_options(bof3x PRIVATE -pie)
 # Every undefined name at once, not ld.lld's first 20: the list is wave B's
 # work order (analysis/linux_link.tsv). GNU ld reports them all already.
 check_linker_flag(CXX "-Wl,--error-limit=0" BOF3X_LINK_ERROR_LIMIT)

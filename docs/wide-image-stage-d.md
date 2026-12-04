@@ -692,3 +692,60 @@ as the harness does, and the exec keeps the process id); a sandbox that
 refuses `personality` (Flatpak, a Steam runtime container): by the code it
 logs the refusal and loads by name; `linux_tree.py --check`,
 `fnptr_census.py --check`, the AST cast census: CI's.
+
+### 9.5 WD1-l, as built (2026-12-04, the laptop)
+
+Branch `wide-image/WD1-l` off `wide-image/stage-d` `4cc449b8`. Held until
+WD1-w merged (they share `CMakePresets.json` and `build.yml`; section 3,
+D1); then the round branch at `d0cf4962` (WD1-w, WD1-s) merged into it: one
+conflict, the build presets' list, where each side had dropped its own
+`-based` row (resolved to `i686`, `x86_64`, `linux-x86_64`). The merged tree
+built incrementally and passed `check` and `start` again before the merge
+into the round branch.
+
+| File | What changed |
+|---|---|
+| `CMakePresets.json` | `linux-x86_64` sets `BOF3X_BASED` ON; the `linux-x86_64-based` configure and build presets are gone (call 5) |
+| `cmake/linux_target.cmake` | the ELF's options and link are the based ones alone (`-fPIE`, `-pie`, `window_room.cpp`); `BOF3X_BASED` OFF on Linux is a configure error naming WD1-l. The narrow link's base flag (`_linux_base_flag`, `:64-86`) is left for WD2-k, unused |
+| `.github/scripts/linux-build.sh` | one preset; `check` holds the based shape (`bof3x` DYN and PIE, its first segment at 0; the launcher EXEC); `start` no longer asks for the based preset |
+| `.github/workflows/build.yml` | the `linux-x86_64-based` job folded into `linux-x86_64`: its `start` step after the census; the text says the job is the based ELF |
+| `.github/workflows/release.yml` | the `linux` job runs `start` after `check`; its text names the based ELF |
+| `tools/make_release.py` | `--linux` refuses an ELF that is not type DYN (a narrow ELF left in a build folder configured before the flip) |
+
+Measured on the laptop, `build-linux-x86_64` configured again with the
+preset (it had been the narrow tree) and built from it at `-j 2`:
+
+- **The CI script's steps:** `check` passes (`bof3x` type DYN, its first
+  LOAD at 0; the launcher EXEC); `selftest` passes (the launcher's pages,
+  `key_host`: 329 checks, 0 failed); `start` passes (the ELF stops at
+  `FATAL: data: BOF3X_EXEIMAGE unset`, exit 3, as the step wants).
+- **The same code as the routes' ELF:** the `.text` of this tree's `bof3x`
+  and of `build-linux-x86_64-based`'s (WD2-e's, 9.4, the ten routes
+  identical to the references) are the same size and differ in one byte:
+  the version tag `EnsureBuild` writes into a quicksave (`movl $0x302e31`,
+  "1.0", against `$0x322e31`, "1.2"), the tag each tree was configured with
+  (F7). So the ten routes of 9.4 stand for this tree; they were not run
+  again.
+- **A beta.2 quicksave loaded by the new build** (gate 3; R4): the release's
+  own `bof3x-v0.1.1-beta.2-linux-x86_64.tar.gz` (downloaded from the
+  project's release, no game data), its ELF taking stage C's six takes
+  (`takes6.txt`: `c901`, `s1111`, `s290`, `w681`, `mm3320`, `wb1090`;
+  `quicksave_check.py matrix`, no language, `BOF3X_SCALE=2`), each loaded
+  by beta.2 itself and by this tree's ELF: **beta.2 EXACT and the based ELF
+  PORTABLE, all twelve equal tick for tick** (489, 490, 448, 480, 479 and
+  297 ticks). `~/bof3x-runs/wd1l/q_beta2/results.tsv`.
+- **The release dry run:** `make_release.py --linux --keep-debug --version
+  v0.1.0` (the tree's configured tag; another tag is refused, as it should
+  be) writes the tarball with the based ELF (type DYN) beside the launcher,
+  the three libraries and the runtime, "game-data scan: clean". Against the
+  beta.2 folder (a narrow ELF) it refuses with the new message.
+- **The function-pointer census on the based tree** (`fnptr_census.py
+  --build build-linux-x86_64 --check`, as CI's `census` step now runs it):
+  878 translation units, 0 parse errors, 2,929 sites, 25 waiting (its
+  `WAITING` list), **0 failing**; exit 0.
+
+**Not run here:** the `release` workflow itself (a tag in a fork); the
+strip step on the based ELF (`strip_symbols.py --linux`; the dry run kept
+the debug sections); `linux_tree.py --check` (its view is the narrow one
+until WD2-t, and it compiles the tree with its own flags, so the flip does
+not move it).

@@ -41,7 +41,9 @@ The Linux tarball (docs/linux-round.md, group D2; section 6, calls 3 and 5):
 
     python tools/make_release.py --linux --version V [--build build-linux-x86_64] [--out TAR.GZ]
 
-writes bof3x-V-linux-x86_64.tar.gz from the linux-x86_64 preset's build, one
+writes bof3x-V-linux-x86_64.tar.gz from the linux-x86_64 preset's build (the
+based ELF, linked PIE, since docs/wide-image-stage-d.md WD1-l: a narrow,
+non-PIE ELF left in an older build folder is refused), one
 folder of the same name inside it, portable as the zip is (the home is the
 executable's folder):
 
@@ -607,6 +609,14 @@ def main_linux(a):
     if missing:
         raise SystemExit("%s lacks %s: build first, on Linux (cmake --preset linux-x86_64 && cmake --build %s)"
                          % (build, ", ".join(missing), os.path.basename(os.path.normpath(build))))
+    # The based ELF only (docs/wide-image-stage-d.md WD1-l): type ET_DYN (3) at
+    # e_type, offset 16 of the ELF header. The narrow ELF of a build folder
+    # configured before the flip is ET_EXEC (2), linked at 0x10000000.
+    with open(os.path.join(build, "bof3x"), "rb") as f:
+        head = f.read(18)
+    if head[:4] != b"\x7fELF" or int.from_bytes(head[16:18], "little") != 3:
+        raise SystemExit("%s/bof3x is not the based ELF (an ELF of type DYN, linked PIE): configure again with the "
+                         "linux-x86_64 preset (BOF3X_BASED ON) and build" % build)
     name = "bof3x-%s-linux-x86_64" % a.version
     out = os.path.abspath(a.out or os.path.join(ROOT, "build", "release", name + ".tar.gz"))
 
