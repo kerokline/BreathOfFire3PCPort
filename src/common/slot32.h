@@ -67,10 +67,19 @@ struct Slot32 {
     // in the based build: a code word's cell is CodeSlot32 (CodeSlot below),
     // whose read is the lookup. A 64-bit compile that is not based (the
     // launcher, common/image_base.h at Fatal) reads the same text, its Wide
-    // declared and never defined, so a use is a link error. The narrow
-    // 64-bit build's zero-extension, and its function-typed slot read through
-    // CodeFn, went with that build in the wide-image round's stage D
-    // (docs/wide-image-stage-d.md).
+    // declared and never defined, so a use is a link error.
+    //
+    // The narrow 64-bit build read the word zero-extended here, and a
+    // function-typed slot through CodeFn; both went with that build in the
+    // wide-image round's stage D (docs/wide-image-stage-d.md, WD2-b).
+    //
+    // The lines of this header up to the store below are counted: the store
+    // passes its own line to Low32 (__builtin_LINE(), in the based build's
+    // Fatal message), so a line added or removed above it changes every based
+    // object that stores through a slot (WD2-b measured 2342 symbols with
+    // tools/codegen_same.py --by-function, all from that one constant). Keep
+    // `v = Low32(p);` on line 115, or gate the move as a change of the based
+    // build's code.
 #if defined(BOF3X_BASED)
     static_assert(!std::is_function_v<T>,
                   "Slot32 of a function type in the based build: a code table's cell is CodeSlot32<T> "
