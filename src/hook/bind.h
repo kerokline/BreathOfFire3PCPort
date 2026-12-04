@@ -98,20 +98,17 @@ void Bind_Report();
 void Bind_SelfTest();
 
 #if defined(__x86_64__)
-// The import slots' thunks, the 64-bit exe host alone (docs/x64-build-design.md
-// 4): the 14 functions of Windows' the slots name lie above 4 GB in a 64-bit
-// process, so slot `index` holds the 32-bit place of a 14-byte `jmp [rip+0]`
-// thunk of ours to `target`, written in the page after the table's last row
-// page - inside the table's reservation, below 4 GB under the same top byte.
-// Thunks are 16 bytes apart in slot order. Returns the thunk's place; a Fatal
-// before the table is built or past the page's room (exe_host.cpp BindSlots).
-//
-// The based build writes no thunk: slot `index` (below 16) is the own page's
-// entry `index`, its word 0x7C5C4000 + 16 * index - the same word as the
-// narrow build's thunk - and CodeLookup answers it with `target`. A Fatal for
-// an index of 16 or more, a null target, an entry bound to another target
-// before, or a call from a thread other than the start-up's
-// (docs/based-image-code-words.md 10.6; both systems' BindSlots).
+// An import slot's word, the 64-bit exe host alone: the functions the slots
+// name lie outside the window, so slot `index` (below 16) holds the own
+// page's entry `index`, its word 0x7C5C4000 + 16 * index - the same word as
+// the retired narrow 64-bit build's 14-byte `jmp [rip+0]` thunk at that place
+// (docs/x64-build-design.md 4) - and CodeLookup answers it with `target`.
+// No thunk is written. Returns the word; a Fatal for an index of 16 or
+// more, a null target, an entry bound to another target before, or a call
+// from a thread other than the start-up's
+// (docs/based-image-code-words.md 10.6; both systems' BindSlots). Defined in
+// the based build alone (bind.cpp): a 64-bit build is the based one since
+// the wide-image round's stage D (docs/wide-image-stage-d.md).
 std::uint32_t Bind_ImportThunk(unsigned index, const void* target);
 #endif
 

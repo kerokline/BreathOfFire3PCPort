@@ -18,14 +18,12 @@
 // `Gfx_PacketNext + size`, `*Field_State`, `BattleE3_CurrentEnemy->hp`,
 // `Snd_Device != nullptr`, `if (Music_File)`, a call that takes the
 // pointer - all through the conversion to the pointer (on the 32-bit build a
-// reference to the pointer in the image; on x86-64 Wide of the word: its
-// zero-extension on the narrow build, window + word on the based one) and the
-// few members below. A store `Sprite_Current = p`
-// narrows: the plain cast on the 32-bit build; on x86-64 Low32()'s check
-// (common/image_base.h) that the address lies below 4 GB, a Fatal naming the
-// storing line otherwise, since a native address that does not fit is a
-// defect of the loader's placement (design 8.1), not a value to truncate
-// silently.
+// reference to the pointer in the image; on x86-64 Wide of the word, window +
+// word) and the few members below. A store `Sprite_Current = p` narrows: the
+// plain cast on the 32-bit build; on x86-64 Low32()'s check
+// (common/image_base.h) that the address lies in the window, a Fatal naming
+// the storing line otherwise, since a native address that does not fit is a
+// defect of the placement (design 8.1), not a value to truncate silently.
 //
 // What the conversion cannot keep: a reinterpret_cast of the row itself
 // (`reinterpret_cast<std::uintptr_t>(Sprite_Current)`), which the language
@@ -62,31 +60,24 @@ struct Slot32 {
 #if UINTPTR_MAX > 0xFFFFFFFFu
     std::uint32_t v;
     // The native pointer the slot names, through the one door from a word to
-    // a place (common/image_base.h): on the narrow build Wide is the word,
-    // zero-extended, as this was before; on the based build it is
-    // window + word, or null for 0 (docs/based-image-design.md 3).
+    // a place (common/image_base.h): window + word, or null for 0
+    // (docs/based-image-design.md 3).
     //
-    // A function-typed slot holds a code word, and does not go through Wide,
-    // which refuses a function type (window + token is the trap of a code
-    // word): on the narrow build it reads through CodeFn
-    // (common/code_word.h), there the same zero-extension, since the rows and
-    // thunks a token names stay until stage D (docs/based-image-code-words.md
-    // 4); on the based build there is no such Slot32 at all - a code word's
-    // cell is CodeSlot32 (CodeSlot below), whose read is the lookup.
+    // A function-typed slot holds a code word, and there is no such Slot32
+    // in the based build: a code word's cell is CodeSlot32 (CodeSlot below),
+    // whose read is the lookup. A 64-bit compile that is not based (the
+    // launcher, common/image_base.h at Fatal) reads the same text, its Wide
+    // declared and never defined, so a use is a link error. The narrow
+    // 64-bit build's zero-extension, and its function-typed slot read through
+    // CodeFn, went with that build in the wide-image round's stage D
+    // (docs/wide-image-stage-d.md).
 #if defined(BOF3X_BASED)
     static_assert(!std::is_function_v<T>,
                   "Slot32 of a function type in the based build: a code table's cell is CodeSlot32<T> "
                   "(common/code_word.h), read by the lookup; spell it CodeSlot<Fn> "
                   "(docs/based-image-code-words.md 3, shape 5)");
-    BOF3_SLOT_INLINE T* Native() const { return Wide(T*, v); }
-#else
-    BOF3_SLOT_INLINE T* Native() const {
-        if constexpr (std::is_function_v<T>)
-            return CodeFn(T*, v);
-        else
-            return Wide(T*, v);
-    }
 #endif
+    BOF3_SLOT_INLINE T* Native() const { return Wide(T*, v); }
 #else
     T* v;
     BOF3_SLOT_INLINE T* Native() const { return v; }
@@ -108,8 +99,8 @@ struct Slot32 {
     BOF3_SLOT_INLINE T* operator->() const { return Native(); }
 
     // A store narrows the native address to the word. 32-bit: the pointer's
-    // bits. x86-64: Low32, the low 32 bits after a check that the high ones
-    // are 0 (narrow), or that the address lies in the window (based).
+    // bits. x86-64: Low32, the low 32 bits after a check that the address
+    // lies in the window.
     BOF3_SLOT_INLINE Slot32& operator=(T* p) {
 #if UINTPTR_MAX > 0xFFFFFFFFu
         v = Low32(p);
@@ -126,8 +117,8 @@ struct Slot32 {
     // A slot that holds a value, not a place: a window handle (Game_Hwnd: an
     // HWND, or an SDL window id off Windows) or the module handle
     // (Game_HInstance), which the game hands back to the system and never
-    // dereferences (docs/based-image-design.md 5.4, 9.3). On the 32-bit and
-    // narrow builds the slot's own read and store, today's tokens. In the
+    // dereferences (docs/based-image-design.md 5.4, 9.3). On the 32-bit build
+    // the slot's own read and store, today's tokens. In the
     // based build the 32 bits themselves, never window + word: a value that
     // does not fit them is a Fatal naming the storing line.
 #if defined(BOF3X_BASED)
@@ -181,9 +172,9 @@ static_assert(sizeof(Slot32<void>) == 4 && alignof(Slot32<void>) == 4, "Slot32 i
 // the conversion (a surrogate call), `Handler h = table[i]` reads it.
 //
 // It is CodeSlot32 over the function type (common/code_word.h;
-// docs/based-image-code-words.md 3, shape 5): on the 32-bit and narrow
-// builds CodeSlot32<T> is Slot32<T> itself, so the type and the code are
-// today's; on the based build it is the code word's cell, whose read is the
+// docs/based-image-code-words.md 3, shape 5): on the 32-bit build
+// CodeSlot32<T> is Slot32<T> itself, so the type and the code are today's;
+// on the based build it is the code word's cell, whose read is the
 // lookup and which takes no native pointer - a function of ours is stored
 // there as `cell.v = OwnCode(&f)`.
 template <class Fn>
