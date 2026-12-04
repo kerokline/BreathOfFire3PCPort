@@ -749,3 +749,56 @@ strip step on the based ELF (`strip_symbols.py --linux`; the dry run kept
 the debug sections); `linux_tree.py --check` (its view is the narrow one
 until WD2-t, and it compiles the tree with its own flags, so the flip does
 not move it).
+
+### 9.6 WD2-o's POSIX part, as built (2026-12-04, the laptop)
+
+Branch `wide-image/WD2-o-posix` off `wide-image/stage-d` `20d7af9d`. The
+owner's split (2026-12-04): the laptop takes WD2-o's POSIX files; the four
+files every 64-bit build compiles (`file_token.cpp`, `crt_rest.cpp`,
+`task_switch_x86_64.h`, `crash.cpp`) go to the desktop with the Win32 ones
+(`exe_host.cpp`, `host_win32.cpp`, `stackwatch_win32.cpp`).
+
+- **`src/hook/exe_host_posix.cpp`:** the census's nine rows. Each of the
+  file's 19 `#if defined(BOF3X_BASED)` blocks keeps its based branch and
+  loses its `#else`: the narrow `PreInit` (the span reserved at
+  0x400000, the header page written, row 2's fence of a moved base), the
+  narrow `kGuardLo`, `Native` and `WordEnd`, the free-run walk's narrow
+  half, the slots' read of a thunk's jump target, the hinstance, and the
+  narrow tail of `Fence` (its log lines and row 2's refusal, unreachable
+  after the based `return`). `kGuard` and `Reserved::fence_errno` went with
+  them (nothing reads them). The file now refuses a build without
+  `BOF3X_BASED` (`#error`, naming WD1-l). F6's line: the rebase's log says
+  "a token each, which the lookup turns into our function: bind.cpp", as
+  WC4-t made the Windows twin say. The header and four comments no longer
+  describe the narrow ELF.
+- **`tools/linux_probe/linux_tree.py`:** `exe_host_posix.cpp` joins
+  `BASED_ONLY` (compiled with `-DBOF3X_BASED`), or the tree's narrow view
+  would meet the `#error`. A WD2-t file; two lines, named here for the
+  desktop.
+- **Left: `src/hook/crash_posix.cpp`'s two rows** (`Where`'s and
+  `Crash_Start`'s `#else`). `tools/linux_probe/crash_catch_test.sh` compiles
+  the file without `BOF3X_BASED`, and its based view does not link:
+  `Bind_OwnEntry`, `Bind_TableLo`, `Bind_TableHi`, `Bind_VaOf` and
+  `Bof3_Window` undefined (clang, 2026-12-04). The rows and the probe must
+  change together: **given to WD2-t** with the probe.
+
+Measured, `build-linux-x86_64` (the based tree since WD1-l), incremental:
+
+- The build: clean, no warning in the file. `linux-build.sh check` and
+  `start`: pass; the start's log has WD2-e's one-base line.
+- **The ten routes against the references** (stage C's `sh_lane.sh`
+  conditions, as 9.4): `caughFish` 3,881, `combat` 2,602, `cutsceneAndNue`
+  7,396, `dragonTransform` 4,322, `field_menu` 1,409, `masterAndManillo`
+  5,505, `menu_screens` 1,729, `shop` 3,137, `whelpBoss` 13,163,
+  `worldMapAndAreaTransition` 2,113 ticks: **identical on every tick of all
+  ten**; each ended `done`, no Fatal, `music_heard.py` 0.
+  `~/bof3x-runs/wd2o/`.
+- **`linux_tree.py --check`** (with the file in `BASED_ONLY`): 847 files,
+  847 compile, 0 wait; ok.
+- The censuses: `os_census.py --check`, `--headers`, `--boundary`;
+  `width_census.py --check`, `--check-based --no-bare-code`;
+  `reloc_bare.py --check`; `data_census.py --strict`; `tu_census.py --check
+  --strict`: ok. `reloc_census.py --check`: ok, two counts lower than the
+  committed file (`addr_eq` 115 to 113, `ptr_sub` 78 to 77: sites in the
+  removed branches); the file is the coordinator's to regenerate after the
+  merge (section 2, item 4).
