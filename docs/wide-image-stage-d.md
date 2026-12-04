@@ -1,7 +1,8 @@
 # The wide-image round, stage D: every 64-bit build based, staged
 
 **Status:** DRAFT; the laptop's lane launched 2026-12-04 (section 7 call 7:
-WD0-e run, section 9; WD0-p waits on Wine and Proton), the desktop's held.
+WD0-e run and WD2-e built, section 9; WD0-p moved to the desktop), the
+desktop's held.
 Staged on `main` `428d07e0` (2026-12-04,
 the PR #319 merge; stage C merged as PR #316). Stage D of
 [`wide-image-round.md`](wide-image-round.md) section 4, cut into units for a
@@ -146,7 +147,7 @@ build. **The two units share `CMakePresets.json` and `build.yml`**: WD1-w
 merges first and WD1-l merges `main` of the round branch before its push
 (one owner per file at a time, as stage C).
 
-### Wave D2: the removals (four units, disjoint by file; after D1)
+### Wave D2: the removals (four units, disjoint by file; after D1) and WD2-e
 
 Each removes WD0-c's rows marked with its name, and nothing a 32-bit build
 compiles.
@@ -156,6 +157,7 @@ compiles.
 | **WD2-b** the bind and the code words | `bind.cpp`'s narrow x86-64 rows (the `rel32` jumps, `Bind_ImportThunk` on x86-64), the nine `Key()` calls, `code_word.h`'s and `image_base.h`'s narrow-64 branches; `based_code_words.tsv`'s `narrow_call` rows fall to what i686 still needs | `src/hook/bind.*`, `src/common/code_word.h`, `src/common/image_base.h` | desktop |
 | **WD2-k** the links and the writers | The 64-bit fixed low DLL base (the i686 DLL keeps `:509`'s base), the 64-bit `bof3x-A00000.exe` (the based build moves by `BOF3X_IMAGEBASE`), `make_exe.py`'s narrow 64-bit writer path, the narrow ELF's `-fno-pie` and `-Ttext-segment` | `CMakeLists.txt`, `cmake/`, `tools/make_exe.py` | desktop |
 | **WD2-o** the start-up, the window, the arena | The narrow-64 start-up paths in `exe_host.cpp`, `exe_host_posix.cpp`, `exe_window_win32.cpp`, `window_room.cpp`, the low arena's narrow placement, the diagnostics' narrow-64 lines (`gapwatch.cpp`, `crash*.cpp`, `stackwatch_win32.cpp`), `render_shim.cpp`, `file_token.cpp`; F6's line | those files; POSIX on the laptop, Win32 on the desktop, by file | both |
+| **WD2-e** the based ELF's EXACT load (call 1, built 2026-12-04, section 9.4) | One load address from run to run: `os::FixLoadAddress` sets `ADDR_NO_RANDOMIZE` and executes the program again, first in the ELF's `main`; `BOF3X_ASLR=1` keeps the random base; a refusal loads by name as before | `src/os/process.h`, `src/os/posix/process.cpp`, `src/hook/exe_host_posix.cpp`'s `main` | laptop |
 | **WD2-t** the tools and CI | The censuses' narrow-64 views, the `codegen_same.py` and route scripts' narrow-64 options, `checks.yml` steps that build or read a narrow-64 tree, the test lists | `tools/`, `analysis/` generators, `.github/workflows/checks.yml` | desktop |
 
 ### Wave D3: the audit, the docs, the end proof (the coordinator)
@@ -212,8 +214,8 @@ commit; one owner per file across both machines.
 
 | Lane | Units | Notes |
 |---|---|---|
-| **Desktop** | WD0-r, WD0-c, WD0-x, WD0-s; WD1-w; WD2-b, WD2-k, WD2-t, WD2-o's Win32 files; WD3's Windows proof and the docs | runs i686 `codegen_same.py` on every laptop unit after its merge |
-| **Laptop** | WD0-e, WD0-p; WD1-l; WD2-o's POSIX files; WD3's Linux and Proton proof | the only real Linux GPU driver (radv) and the Proton install |
+| **Desktop** | WD0-r, WD0-c, WD0-x, WD0-s, WD0-p (the owner, 2026-12-04: moved from the laptop, which has no Wine, Proton or Windows compiler; section 9.3); WD1-w; WD2-b, WD2-k, WD2-t, WD2-o's Win32 files; WD3's Windows proof and the docs | runs i686 `codegen_same.py` on every laptop unit after its merge |
+| **Laptop** | WD0-e, WD2-e; WD1-l; WD2-o's POSIX files; WD3's Linux and Proton proof | the only real Linux GPU driver (radv) and the Proton install |
 
 ## 7. The owner's calls
 
@@ -230,7 +232,8 @@ commit; one owner per file across both machines.
    thing that keeps the based ELF's own quicksave from loading EXACT is the
    PIE's random base; started with ASLR off, a take loaded EXACT in a second
    process and played equal for 17,153 ticks. The build is about 40 lines in
-   three files (9.2): a fifth D2 unit, or a part of WD2-o's POSIX files.
+   three files (9.2). **Built as a fifth D2 unit, WD2-e** (the owner,
+   2026-12-04: "build the quicksave exacts as a fifth D2 unit"; 9.4).
 2. **Proton gates the flip (F5): yes.** WD1-w does not merge before WD0-p's
    based exe passes the ten routes under Proton.
 3. **The machine split: as stage C** (section 6).
@@ -274,9 +277,10 @@ commit; one owner per file across both machines.
 **Open:**
 
 7. **Launch.** The laptop's lane launched at the owner's word, 2026-12-04
-   ("start on the laptop track work"): WD0-e is run (section 9), WD0-p waits
-   on Wine and Proton being installed (section 9.3). The desktop's lane is
-   held until the owner's word.
+   ("start on the laptop track work"): WD0-e is run and WD2-e built
+   (section 9). WD0-p moved to the desktop's lane the same day (the owner:
+   "the desktop can take over WD0-p"). The desktop's lane is held until the
+   owner's word.
 
 ## 8. Not verified
 
@@ -339,7 +343,7 @@ The probe that proves a build: this section's take, the ELF started bare
 (no `setarch`), EXACT and equal; and the same with `BOF3X_ASLR=1`, by name
 and equal.
 
-### 9.3 WD0-p's needs on the laptop (not run)
+### 9.3 WD0-p's needs (moved to the desktop, the owner, 2026-12-04)
 
 The laptop has no Wine, no Proton and no Windows compiler (2026-12-04:
 `which wine umu-run` finds nothing, `apt-cache policy wine64` "Installed:
@@ -353,3 +357,61 @@ x86-64 and Linux trees). So either the desktop builds both and copies them
 over, or llvm-mingw is unpacked here (a user download, no `sudo`) and the
 based Windows tree is built on the laptop (about 30 minutes at `-j 2`).
 
+
+### 9.4 WD2-e, as built (2026-12-04, the laptop)
+
+Branch `wide-image/WD2-e` off `wide-image/stage-d` `b37e8d59`. Built as 9.2
+sized it:
+
+- `os::FixLoadAddress(argv, &error)` (`src/os/process.h`, POSIX only;
+  `src/os/posix/process.cpp`): reads the personality; with
+  `ADDR_NO_RANDOMIZE` already set answers Fixed; otherwise sets it, checks it
+  took, puts `BOF3X_FIXED_BASE_EXEC=1` in the environment and `execv`s
+  `/proc/self/exe` with the same arguments. The new image finds the flag set
+  and the marker (which it takes out of the environment) and answers Fixed;
+  if the flag is still missing there it answers Refused and does not execute
+  again. A failed `personality` or `execv` puts the persona and the
+  environment back and answers Refused with errno.
+- The based ELF's `main` (`src/hook/exe_host_posix.cpp`) calls it first,
+  unless `BOF3X_ASLR=1`, and logs one `start-up: the ELF at ...` line once the
+  log is open: one base, a random base by `BOF3X_ASLR=1`, or a random base
+  the system kept (with errno). The narrow ELF and Windows are untouched (the
+  call is under `BOF3X_BASED`; the declaration under `!_WIN32`).
+- No ledger entry: no game behaviour changes; a based ELF computes what it
+  computed at any base (9.2).
+
+Measured, the based tree `build-linux-x86_64-based` (`-j 2`, incremental),
+the runs in `~/bof3x-runs/wd2e/` on the laptop:
+
+- **The self-test** (`BOF3X_SELFTEST_ONLY=1`): exit 0, 10,479 log lines, the
+  self-tests passed, the log's `bof3x started ... (the ELF at
+  0x555555554000..)` after the one exec.
+- **EXACT across processes:** the craft `y2b4`'s take at `Frame_Counter`
+  276 (Y2b's form, `BOF3X_QSPORTABLE=0`), the ELF started bare: both
+  processes at `0x555555554000`, the second `restored` (EXACT), **equal for
+  1,089 ticks**. Again on the final build (after the width census's change
+  below): the same.
+- **`BOF3X_ASLR=1`:** each process at its own random base (`0x638374413000`,
+  `0x632996062000`), the second `restored PORTABLE` (by name, task 0 at site
+  27), **equal for 1,089 ticks**.
+- **The ten routes against the references** (2.3: the narrow ELF's hashes at
+  `1ee0bf5d`, `~/bof3x-runs/wc3_1203/sh_narrow`; stage C's `sh_lane.sh`
+  conditions, Direct3D 11 on the Radeon, no language): `caughFish` 3,881,
+  `combat` 2,602, `cutsceneAndNue` 7,396, `dragonTransform` 4,322,
+  `field_menu` 1,409, `masterAndManillo` 5,505, `menu_screens` 1,729, `shop`
+  3,137, `whelpBoss` 13,163, `worldMapAndAreaTransition` 2,113 ticks:
+  **identical on every tick of all ten**; each run ended `done`, no Fatal,
+  `music_heard.py` 0.
+- **The censuses:** `os_census.py --check`, `--headers`, `--boundary`,
+  `width_census.py --check` and `--check-based --no-bare-code` (the first
+  version cast `personality`'s argument to `unsigned long`, a new `long`
+  site; the casts are gone), `reloc_census.py --check`, `reloc_bare.py
+  --check`, `data_census.py --strict`, `tu_census.py --check --strict`,
+  `yield_audit.py --check`: all ok.
+
+**Not checked:** the i686 `codegen_same.py` (the desktop's; no 32-bit file
+compiles the change); the launcher's own start of the game (it starts the ELF
+as the harness does, and the exec keeps the process id); a sandbox that
+refuses `personality` (Flatpak, a Steam runtime container): by the code it
+logs the refusal and loads by name; `linux_tree.py --check`,
+`fnptr_census.py --check`, the AST cast census: CI's.
