@@ -1,6 +1,6 @@
 # Battle actors, pop-ups, the clut map and the enemies' set-up and names
 
-**Status:** IN PROGRESS (2026-09-24) - 32 functions ours (round seven, group
+**Status:** STABLE (2026-09-24; merged as PR #13, 2026-09-24) - 32 functions ours (round seven, group
 BG, [`takeover-queue-round7.md`](takeover-queue-round7.md)), fuzzed headless
 against byte copies of Capcom's, 70 negative controls all refused; the self-test with `BOF3X_SHADOW='*'`
 passes. **Through the wave-2 batch** (2026-09-24, 1,020 ours - [`takeover-queue-round7.md`](takeover-queue-round7.md) "Result": the combat A/B 5 of 43 at 4..15 px, the tile-edge class); section 6 had it owed.

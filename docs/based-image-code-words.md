@@ -1,6 +1,6 @@
 # The based image: code words
 
-**Status:** PROPOSED (2026-11-30, the wide-image round's stage A, group WA3,
+**Status:** STABLE (merged with stage A as PR #307, 2026-12-01; stages B and C built on it, PRs #312, #315, #316). Proposed 2026-11-30, the wide-image round's stage A, group WA3,
 on `wide-image/WA3` from `main` `3cfbe61d`). A design, run nowhere in the
 game: nothing under `src/` is changed and no game was built or run. The
 counts are measured on this tree with the commands in section 9. The

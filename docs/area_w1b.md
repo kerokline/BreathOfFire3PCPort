@@ -1,6 +1,6 @@
 # World 1, areas 42..47: a timed round, two gates, the world map's third copy
 
-**Status:** IN PROGRESS (2026-09-27) - 55 functions ours
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - 55 functions ours
 (`src/game/area_w1b.cpp`, shadow name `area_w1b`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), one `Run` per area:
 0 mismatches in 254,000 rounds; 166 controls planted, 165 refused by a count, one equivalent with its variant refused (section 10). Fuzz only: the

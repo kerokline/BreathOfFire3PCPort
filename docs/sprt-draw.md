@@ -1,6 +1,6 @@
 # The Direct3D sprite handlers, with DIV-0010 inside
 
-**Status:** IN PROGRESS (2026-09-23 - group D of the sixth parallel round:
+**Status:** STABLE (merged as PR #10, 2026-09-23; 2026-09-23 - group D of the sixth parallel round:
 three functions ours, fuzzed headless against copies of Capcom's bytes and
 against DIV-0010's old re-aimed copies, 32 negative controls refused; through the batch
 `ab26` - [`takeover-queue-round6.md`](takeover-queue-round6.md) status)

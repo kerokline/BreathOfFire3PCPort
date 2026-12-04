@@ -1,6 +1,6 @@
 # Group S22: Blizzard, Jolt, Lightning and Myollnir (MAGIC096..099)
 
-**Status:** IN PROGRESS (2026-09-26). All 56 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 56 functions are ours
 (`src/game/magic_s22.cpp`, shadow name `magic_s22`). They are fuzzed headless
 through the shared harness, with 0 mismatches over 112,000 rounds. There are
 98 negative controls, and every one is refused. Nothing recorded casts these

@@ -1,6 +1,6 @@
 # Group S05: MAGIC017 and MAGIC018/019 - the actor's images
 
-**Status:** IN PROGRESS (2026-09-26). All 29 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 29 functions are ours
 (`src/game/magic_s05.cpp`, shadow name `magic_s05`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 58,000 rounds. 126 of 126 negative controls refused,

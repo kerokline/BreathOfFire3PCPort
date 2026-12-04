@@ -1,6 +1,6 @@
 # The battle menu states: the attack pick and the item command
 
-**Status:** IN PROGRESS (2026-09-25). Fifteen functions are ours
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25). Fifteen functions are ours
 (`src/game/battle_menu_states.cpp`), each fuzzed headless against a copy of
 Capcom's with every call re-aimed at a recorder: 15,000 rounds, 0
 mismatches. 74 negative controls were planted, and all 74 were refused by a count.

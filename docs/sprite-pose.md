@@ -1,6 +1,6 @@
 # Sprite animation, facing and the effect pool
 
-**Status:** IN PROGRESS (2026-09-22 — ten functions ours, fuzzed headless;
+**Status:** STABLE (merged as PR #9, 2026-09-23; 2026-09-22 — ten functions ours, fuzzed headless;
 through the live batch `ab24`)
 
 **Source layout (2026-11-09):** the 10 functions this group took live in the files of their translation units now: `src/game/field/sprite.cpp`, `src/game/effect/effect_2.cpp`, `src/game/field/event_cond.cpp` ([`source-layout.md`](source-layout.md)). What `src/game/sprite_pose.cpp` still held of ours is `src/game/field/sprite_pose.cpp` now. A `src/game/sprite_pose.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/sprite_pose.cpp:LINE` answers it.

@@ -1,6 +1,6 @@
 # The dialogue box
 
-**Status:** IN PROGRESS (verified 2026-09-22)
+**Status:** STABLE (verified 2026-09-22; merged as PR #9, 2026-09-23)
 
 **Source layout (2026-11-09):** the 44 functions this group took live in the files of their translation units now: `src/game/text/msg_box.cpp`, `src/game/text/text.cpp`, `src/game/battle/battle_menu_win.cpp` ([`source-layout.md`](source-layout.md)). What `src/game/msgbox.cpp` still held of ours is `src/game/text/msgbox.cpp` now. A `src/game/msgbox.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/msgbox.cpp:LINE` answers it.
 

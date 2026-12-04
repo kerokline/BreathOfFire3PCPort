@@ -1,6 +1,6 @@
 # The area's backdrop and the rest of the area-entry handlers
 
-**Status:** IN PROGRESS (2026-09-23) - four functions ours
+**Status:** STABLE (2026-09-23; merged as PR #13, 2026-09-24) - four functions ours
 (`src/game/area_backdrop.cpp`), each fuzzed alone against a copy of Capcom's
 with every callee a recording stand-in, 0 mismatches, and every planted bug
 refused. **Not yet through the live check**: the world-map route captured

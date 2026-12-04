@@ -1,6 +1,6 @@
 # The PSX library layer's last seventeen (group PL)
 
-**Status:** IN PROGRESS (2026-10-05 - group PL of the platform round's step 2
+**Status:** STABLE (merged as PR #42, 2026-10-06; 2026-10-05 - group PL of the platform round's step 2
 ([`platform-layers-plan.md`](platform-layers-plan.md) section 4): seventeen
 functions ours in [`src/game/psx_rest.cpp`](../src/game/psx_rest.cpp),
 faithful, fuzzed against Capcom's at start-up (`BOF3X_SHADOW=psx_rest`,

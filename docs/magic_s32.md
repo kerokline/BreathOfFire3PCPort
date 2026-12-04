@@ -1,6 +1,6 @@
 # Group S32: Wall of Fire and Eye Beam (MAGIC144, MAGIC150)
 
-**Status:** IN PROGRESS (2026-09-27). All 36 functions are ours
+**Status:** STABLE (2026-09-27; merged as PR #27, 2026-09-27). All 36 functions are ours
 (`src/game/magic_s32.cpp`, shadow name `magic_s32`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 72,000 rounds. 155 of 159 negative controls refused, every one by a count (exit 3); the four standing are equivalent mutants, each with a near variant refused (section 6). Nothing recorded casts

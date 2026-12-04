@@ -1,6 +1,6 @@
 # Field-side hidden functions: two member states, a party action, poses, Ex and the encounter's driver
 
-**Status:** IN PROGRESS (2026-09-25) - fifteen functions ours
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25) - fifteen functions ours
 (`src/game/field_hidden.cpp`, shadow name `field_hidden`), each fuzzed
 headless against a copy of Capcom's with every call re-aimed at a recorder:
 30,000 rounds, 0 mismatches. 83 negative controls were planted: 81 were refused by a count (exit 3), each in

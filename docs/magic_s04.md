@@ -1,6 +1,6 @@
 # Group S04: Snap, Charge, Flying Kick and Air Raid (MAGIC013, MAGIC015 with MAGIC016 folded)
 
-**Status:** IN PROGRESS (2026-09-26). All 56 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 56 functions are ours
 (`src/game/magic_s04.cpp`, shadow name `magic_s04`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 112,000 rounds. 307 of 307 negative controls refused, 306 by a count and one by a fault (its variant by a count). Nothing recorded casts

@@ -1,6 +1,6 @@
 # DIV-0071's rule against what a sprite shows: the opaque cells, and the feet drawn again
 
-**Status:** IN PROGRESS (2026-11-29, built and measured on branch `fix/layering-opaque-box`; the full self-tests and the state-hash routes run, section 7; the PlayStation looked at and DIV-0246 withdrawn, section 8; the owner's eye in play is owed)
+**Status:** STABLE (2026-11-29, built and measured on branch `fix/layering-opaque-box`, merged as PR #303, 2026-11-30; the full self-tests and the state-hash routes run, section 7; the PlayStation looked at and DIV-0246 withdrawn, section 8; the owner's eye in play is owed)
 
 The owner's question, 2026-11-29: Rei's tail "clips oddly" in several scenes; is it the fault Garr had,
 a box smaller than the sprite? It is. This is the narrower measure that

@@ -1,6 +1,7 @@
 # Linux: staging for two tiers (issue #215, IDEAS I62)
 
-**Status:** IN PROGRESS (staged 2026-11-10 at `main` `488a5594`. **Tier 1's
+**Status:** IN PROGRESS (2026-11-22: wave B merged as PR #270 and wave C as PR #276, section 4
+"Wave C as run". Staged 2026-11-10 at `main` `488a5594`. **Tier 1's
 first pass was run the same day** under UMU-Proton 10.0-4 in this machine's
 WSL2, section 2a: the importer sets up a disc-only install, the 32-bit build
 loads a save and plays a battle, and three defects were found, D411..D413.
@@ -14,8 +15,8 @@ Stages LC and LD are staged as one round of fourteen groups in three waves:
 section 4, "Stages LC and LD, staged as one round". **Wave A is on `main`**
 (PR #265, 2026-11-19). **2026-11-20:** the link measured natively in the
 WSL is 7 names short; wave B is staged as four units: section 4, "Wave B,
-staged". **2026-11-21:** wave B ran on the branch `linux/lcB` (not on
-`main`, not pushed): the game links as a Linux ELF, starts through the Linux
+staged". **2026-11-21:** wave B ran on the branch `linux/lcB` (merged as
+PR #270, 2026-11-22): the game links as a Linux ELF, starts through the Linux
 launcher and ends the ten state-hash routes headless in the WSL, on a
 software Vulkan device; the gate's Windows half ran the same evening and
 passed. No picture was looked at on a screen and nothing ran on a GPU:

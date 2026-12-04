@@ -1,6 +1,6 @@
 # The enemy AI script ops
 
-**Status:** IN PROGRESS (2026-09-25). Twenty-two functions are ours
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25). Twenty-two functions are ours
 (`src/game/enemy_ai_ops.cpp`). Each is fuzzed headless against a copy of
 Capcom's with every call re-aimed at a recorder: 22,000 rounds, 0
 mismatches. 112 negative controls were planted, and all 112 were refused.

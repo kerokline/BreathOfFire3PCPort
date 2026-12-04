@@ -1,6 +1,6 @@
 # Map patches, move tests, three draw handlers and four setters (group M)
 
-**Status:** IN PROGRESS (2026-09-23) - sixteen functions ours in
+**Status:** STABLE (2026-09-23; merged as PR #10, 2026-09-23) - sixteen functions ours in
 [`src/game/field_misc.cpp`](../src/game/field_misc.cpp), each read to its last
 instruction and against its PSX twin where one is paired, fuzzed against
 Capcom's at start-up (`BOF3X_SHADOW=field_misc`, 170,000 rounds, 0 mismatches)

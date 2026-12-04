@@ -1,6 +1,6 @@
 # World 4, areas 188..191: the band `0x42A320..0x42BD60`
 
-**Status:** IN PROGRESS (2026-09-28) - 51 functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 51 functions ours
 (`src/game/area_w4e.cpp`, shadow name `area_w4e`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), one `Run` per area
 with code: 0 mismatches in 306,000 rounds (in this worktree); 424 controls planted, 423 refused by a count, 1 refused by the abort past a table (its variant refused by a count)

@@ -1,6 +1,6 @@
 # World 3, area 135: the band `0x41DAD0..0x41EFE0`
 
-**Status:** IN PROGRESS (2026-09-28) - 46 functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 46 functions ours
 (`src/game/area_w3d.cpp`, shadow name `area_w3d`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), one `Run` for area
 135: 0 mismatches in 276,000 rounds (in this worktree); 334 controls planted, 326 refused by a count, 7 by a fault, 1 equivalent (its variant refused)

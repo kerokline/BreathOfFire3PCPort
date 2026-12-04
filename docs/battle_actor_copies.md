@@ -1,6 +1,6 @@
 # A command's target choice and the battle's item window
 
-**Status:** IN PROGRESS (2026-09-25). Sixteen functions are ours
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25). Sixteen functions are ours
 (`src/game/battle_actor_copies.cpp`), group CH of the eighth round
 ([`takeover-queue-round8.md`](takeover-queue-round8.md)). Each is fuzzed
 headless against a copy of Capcom's with every call re-aimed at a recorder:

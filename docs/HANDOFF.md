@@ -1,7 +1,8 @@
 # Handoff — next session
 
-**Status:** IN PROGRESS (2026-12-02: item 000's step 1 rewritten for the wide-image round's stage B, waves 4 and 5 on
-branch `wide-image/stage-b2` off `main` `c06ca0a5`, the PR #312 merge; 2026-11-23: `main` is `1071ec91`, the PR #278 merge, the PSP preset; item 00's first bullet is that day's proofs, run at the tip before it, `0805b220`; the rest of this file is as of 2026-11-20: `main` was `e9c1fb41`, the PR #267 merge; `v0.1.0-beta.1` was published on 2026-11-08 from `44fd3204`, the PR #212 merge; merged since the beta: PRs #213, #214, #217..#222, #224 and #227..#267 ([`STATUS.md`](STATUS.md) has a line each), none of it released; the item numbers below were not renumbered by this pass)
+**Status:** IN PROGRESS (2026-12-04: `main` is `428d07e0`, the PR #319 merge; the one open pull request is
+draft PR #320, the wide-image round's stage D staging; the last published release is `v0.1.1-beta.2`,
+2026-11-28. Rewritten whole on 2026-12-04; the item numbers below are new.)
 [`STATUS.md`](STATUS.md) says where the project stands. This file is what to
 pick up, how, and the traps already paid for. It **points at evidence rather
 than restating it**.
@@ -14,924 +15,269 @@ the investigation docs; anything durable moves to `STATUS.md`.
 
 ## Where things stand in one paragraph
 
-**10,088 functions are ours in the exe host, 10,087 in a hosted run** (the game's own code is all ours since PR #43; the count was last recorded at `a7c7a9e5`, [`STATUS.md`](STATUS.md) "Where we are"; not measured again at `ce75c996`).
-**`origin/main` is `e9c1fb41`** (PR #267, 2026-11-20). **`v0.1.0-beta.1` is published** (2026-11-08, the tag at `44fd3204`, the PR #212 merge; `v0.1.0-alpha.6` stayed a draft and was deleted that day, its tag kept). **Since the beta, `main` took** the World Map Heal fix (PR #213, DIV-0208), the source-layout round's stages B0 to D with the cleanup round (PRs #214, #217), the save editor and its reference (PRs #218, #221, #222; DIV-0209..0211), the Proton fixes (PR #219, D411, D412), romhacks as mods (PRs #220, #227; issue #216), the image-layer round and its measurements (PRs #224, #231; DIV-0212, DIV-0213), the PSX media round (PR #228, DIV-0214, DIV-0215), the Linux native groundwork (PR #229), a docs truth pass (PR #230), the romhack's ten behaviours (PRs #232, #233; DIV-0216..0225) and its version 1.4 (PR #239), the learn cheat (PR #234, DIV-0226), the save slot's EXP bar (PR #235, DIV-0227), the owner's answers of 2026-11-12 (PR #236), the New Game and solo-character rounds' staging docs (PRs #237, #238), the solo-character mode (PR #240, DIV-0228, DIV-0229; issue #223), a romhack's patch added by itself, from its author's archive and under European English (PRs #241, #242, #244), the story watcher and the records' names (PR #243), smooth motion (PRs #245, #246; DIV-0230) the New Game round (PR #247, DIV-0231..0236), the cleanup and D420's fix (PRs #248, #249), a PPF applied to the data track alone (PR #250), the wide picture's model sprites, area 90 and the sea bridge's far end (PRs #251, #253; DIV-0041 amended, D425) and smooth motion's faults from the owner's play (PRs #252, #254, #255) - none of it is in a release (item 00). Before the beta, since the reading-row round (PR #106) it took the faster
-text, the bit-15 round, the PlayStation verdict pass and twin-diff, fix wave 1023, the sound-layer round, the
-issue fixes of 2026-10-24..26, build-difference prevention (the data diff and the every-door sweep), the spell
-sweep and its fix wave, the two staged rounds, the away day (PR #158), D42's dial (PR #159), the boss sweep (PR #161), the ledger-fields round (PRs #162, #164), D397 and issue #163
-(PRs #166, #167), the relocatable-image round (PR #168), the enemy-information cheat (PR #169), the pool fold (PR #170), and after alpha.6 issue #141's model box (PR #171), the no-fail minigames cheat (PR #172), the item sort (PR #173), the dock's legend (PR #174), the mountain passes (PR #175), the exe-gap round (PR #176),
-issues 177..179 (PRs #181, #182), the 64-bit build round (PRs #183, #187, #207, the FMV decoders DIV-0205 in the
-last), DIV-0202 (PR #186), issue #185 (PR #188), issues 184 and 189 (PR #193), issue #191 (PR #194), the desert
-faerie entrance DIV-0204 (PR #202) and the ending scenes (PR #209)
-([`STATUS.md`](STATUS.md) lists them with their PRs). Every round branch the earlier versions of this file called
-local or unpushed is merged; the local branches with commits not in `main` are listed under "In flight". **No PR is open** but this records PR, `docs/exe-retire-proofs` (2026-11-20).
-Owed throughout:
-the owner's play, eye and ear ([`owner-review.md`](owner-review.md), item 13). Layers built before DIV-0148 carry
-no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fishing tag 3: rebuild a language
-(`importer.py build`, or `loc_build.py all --discs` for an install's `DAT\<tag>.*.DAT`) before comparing one.
+**10,088 functions are ours in the exe host, 10,087 in a hosted run** (the game's own code is all ours since PR #43;
+last recorded at `a7c7a9e5`, [`STATUS.md`](STATUS.md) "Where we are"; not measured since). **`main` is `428d07e0`**
+(PR #319, 2026-12-04). **Releases:** `v0.1.0-beta.1` (2026-11-09), `v0.1.0-beta.2` (2026-11-24) and `v0.1.1-beta.2`
+(2026-11-28) are published as pre-releases (`gh release list`). PR #304 merged the notes for `v0.1.2-beta.2` and set
+the version to 0.1.2; **no `v0.1.2-beta.2` tag or release exists** (`git tag`, `gh release view`: not found), and by
+the owner's call of 2026-12-04 no beta is cut before the x87 and macOS builds land (item 5). **Since `v0.1.1-beta.2`,
+`main` took** the layering's opaque cells (PR #303, DIV-0246 withdrawn), smooth motion's ground pairing (PR #300), the
+solo rest (PR #299), the SDL GPU backend S1 to S3 (PR #302, 2026-11-30) and S4 (PR #306, DIV-0251), the low-memory
+probes (PR #305), the wide-image round's stages A (PR #307), B (PRs #312, #315) and C (PR #316, 2026-12-04), the
+yield track's Y1 and Y2a (PRs #309, #310, #311), the moved base's snapshot self-test (PR #308, D443), the quicksave
+take's x64 slices (PR #318), `recomplauncher.json` (PR #314), the fishing panel's names (PR #317) and the Pi's x87
+probes (PR #319) - [`STATUS.md`](STATUS.md) has a line for each. **The owner's order (2026-12-04,
+`docs/wide-image-stage-d.md` section 7 on branch `wide-image/stage-d`):** stage D of the wide-image round, then the
+x87 rewrite (IDEAS I75 step 1), then the native macOS ARM64 build (I73), then a beta, then 1.0. Issues #163 and #190
+are closed; the open issues are #109 (a randomizer), #292 (Android) and #313 (achievements). Owed throughout: the
+owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that backlog worked through.
 
 ## Pick up here
 
-000. **The road to macOS and Android** (the owner's order, 2026-11-30: the wide-image round, then the x87 rewrite).
-     **Stage A of the wide-image round is merged (PR #307, 2026-12-01)**: the based image (IDEAS I53, road (B)),
-     [`wide-image-round.md`](wide-image-round.md), [`based-image-design.md`](based-image-design.md) (the owner's calls:
-     PIE; `Low32` of a function pointer a compile error in the based build; the function-cast rule in
-     `width_census.py --check-based`), [`based-image-census.md`](based-image-census.md),
-     [`based-image-code-words.md`](based-image-code-words.md), [`quicksave-portable-audit.md`](quicksave-portable-audit.md).
-     The window probe passes on ARM64 macOS, x86-64 macOS, Linux x86-64 and ARM64, the Android emulator and Windows
-     (`platform-probes.md` 6, 6.1; on Windows the placed stack with the thread block's three fields set works).
-     **The yield track's Y1 is this PR's** (`state-by-name-sites.md` Part Y1): 11 sites (16 to 26) in
-     `transition.cpp`; the 28 not-portable frames the audit measured stand at sites; 11 takes loaded forced-portable in a
-     second process, equal for 471 to 488 ticks; `bridgeWalk` and `combat` hash identical to the base, `shisuMinigame`
-     one tick of the music thread's flags (the base gives both), `masterAndManillo` one page from tick 715 (words
-     naming our `fishing_text.cpp` buffers, moved a page as the code grew: a gap in the state hash). The desktop's
-     checks (`D:\bof3x-runs\s4b`, `y1.sh`): the i686 build compiles, 1,128 of 1,134 objects byte-equal to `main`'s,
-     the code differing in `transition.cpp` and the three users of `task_yield.h`; the hosted shadow suite 0 mismatches;
-     the exe host's self-test exit 0. Not run: the moved base (D443, PR #308), the 64-bit build, the ten routes on
-     Windows. Sites 16, 20, 21, 26 no route reaches. `analysis/yield_audit.tsv` carries Y1's sites (`--check` 0).
-     **Next, for a new session (the owner, 2026-12-01: stage B and Y2a go to another session):**
-       1. **Stage B: waves 0 to 3 merged (PR #312, `main` `c06ca0a5`); waves 4 and 5 run on the desktop on branch
-          `wide-image/stage-b2`, not merged, no PR yet** ([`wide-image-stage-b.md`](wide-image-stage-b.md) section 3,
-          the "as run" subsections). Waves 0 to 3 (2026-12-01..02, the laptop): every widening through the doors,
-          1,093 bare widenings to 34, 536 bare code-side to 0, the based compile 616 failing objects to 0; call 4
-          (`--check-based --no-bare-code` in CI). **The desktop's wave 3 checks ran** (2026-12-02, PR #312's comments,
-          now the doc's "The desktop's gates for wave 3"): i686 0 differ of 1,134, the hosted suite 0 mismatches, the
-          ten routes on the Windows exe hosts identical to the base at 64 and 32 bits, and `f490088c` alone 0 differ.
-          Waves 4 and 5 (2026-12-02, the desktop, six Opus agents in worktrees under `D:\bof3x-runs\sb2`, the Linux
-          halves in the WSL): the room of ours and our statics in it, the handles, the start-up on POSIX and
-          Windows, the task switch, the snapshot and the reporter, and W5-t's orphan-verdict check; i686 0 differ on
-          every unit and on the wave 4 tip, the based compile 0 errors on Linux and on the new `x86_64-based`
-          preset; it does not link. The final tip's gate passed (the hosted suite, the exe host's self-tests at
-          both widths and on the moved base), and the ten routes are identical to the base on the Windows exe
-          hosts at 64 and 32 bits and on the narrow Linux ELF (the WSL, a US-disc home). **Owed:** the PR, at
-          the owner's word. **The owner's call of 2026-12-02:** `Game_HInstance` in a
-          based Windows exe holds `ImageBase()`, and Windows is handed the real handle directly (the doc's
-          section 7, call 6: the louder failure is preferred); stage C writes it. **Next: stage C, the first
-          based run** - the list is the doc's "What waves 4 and 5 leave for stage C" (the link's three names
-          `CodeLookup`, `PatchBytes`, `OwnToken`; the PIE link; `make_exe.py`'s based PE; and the rest).
-          **Stage C is staged** ([`wide-image-stage-c.md`](wide-image-stage-c.md), 2026-12-02, not launched):
-          wave C0 (three design notes - the own table's index rule, the based PE, the state hash across the
-          two builds - the probes and a reading), C1 (six writing units, disjoint by file), C2 (the first
-          Linux start), C3 (the Linux runs), C4 (Windows); its section 7 holds five calls for the owner.
-       2. **Y2a is built (2026-12-01, the desktop, branch `quicksave/y2a-frame-record`;
-          [`yield-site-record.md`](yield-site-record.md) 8)**: the frame record - the table (`kFrames`, no row yet),
-          the marks (`FrameAt`, `FrameBody` around `FieldTaskLoop`'s handler call), `Task_YieldFrames`, the list at
-          site 27 and its walker (`ResumeFrames`), `Parse`'s refusal of a list this build cannot resume from,
-          `Scena17_EndTask` at site 28, the census's frame check. `PartySet_ErrorLoop` not named (29 stays free).
-          Two things the design note lacked: `Task_Restart` zeroes the task's mark depth (one store of ours in each
-          switch header - a restart leaves frames without returning through them), and an exact load marks the
-          marks unknown until the loop's next pass. The state hash is identical to `main`'s on eight routes (its 8.5);
-          site 28 is built and never taken (8.6).
-          **Next: Y2b, the scenes** (its section 5 and 8.3: leaves L3-L8, frames 9, 23, 24; chapter-jump saves at
-          each step's sleep; `Scena17_Outro00` and site 28 on `myriaFightAndEnding`). The scene steps under the
-          menu are left not portable. **Y2c has its recipe** (2026-12-03): `tools/recipes/genmelFlier.txt` (play with
-          `--env BOF3X_TEXT_SPEED=1`) reaches `Scena03_GiveFlier`, chapter 3's object handler 5 (was `Scena03_Object5`),
-          at recipe frame 10,359 ([`scena_sc3.md`](scena_sc3.md) 2.2). **Y2d has its recipes** (2026-12-03):
-          `tools/recipes/fishFails.txt` and `fishFails2.txt` reach `FishingPanel_S8Leave`, the fishing panel's stage 8
-          ([`yield-site-record.md`](yield-site-record.md)). A resume entry no take has proved is not built.
-     **After the round, the x87 rewrite** (IDEAS I75 step 1). Owed by a person: the probe's app on a phone; a recipe for
-     Y2d. **The Pi's probes are run (2026-12-03, [`x87-arm64-probes.md`](x87-arm64-probes.md))**: the
-     low-memory and window probes pass, the tree compiles for ARM64 but 82 of 847 files, and the round's scope
-     grows by the 27 `long double` files (its section 6 is the prep list).
+1. **The wide-image round's stage D: every 64-bit build based. Launched 2026-12-04** (draft PR #320, branch
+   `wide-image/stage-d`, 7 commits not in `main` at the launch; its doc `docs/wide-image-stage-d.md` is on that branch only:
+   `git show origin/wide-image/stage-d:docs/wide-image-stage-d.md`). Its call 7, the launch, was given on 2026-12-04;
+   wave WD0 runs first. Four waves: **WD0** (six units, no `src/` change: WD0-r writes stage C's record, WD0-c
+   the retirement census, WD0-x the references and the narrow exe's takes, WD0-e the based ELF's EXACT load, WD0-p
+   Proton and Wine, WD0-s the stack watch), **WD1** (the flip: `x86_64` and `linux-x86_64` build based, the `-based`
+   presets dropped; WD1-w merges only after WD0-p's based exe passes the ten routes under Proton, call 2), **WD2** (the
+   narrow 64-bit spelling removed, four units by file), **WD3** (the docs, the end proof on both systems and Proton,
+   the upgrade path from beta.2). The machine split is stage C's (its section 6). Calls 1 to 6 were answered
+   2026-12-04 (its section 7).
+   - **Behind it:** stage A merged as PR #307 ([`wide-image-round.md`](wide-image-round.md),
+     [`based-image-design.md`](based-image-design.md), [`based-image-census.md`](based-image-census.md),
+     [`based-image-code-words.md`](based-image-code-words.md), [`quicksave-portable-audit.md`](quicksave-portable-audit.md));
+     stage B as PRs #312 and #315 ([`wide-image-stage-b.md`](wide-image-stage-b.md)); **stage C, the first based run,
+     as PR #316 (2026-12-04)**: on Linux the based ELF is identical to the narrow ELF on all ten routes and quicksaves
+     load across the two builds in all four directions; on Windows the based exe plays the ten routes equal to the
+     narrow exe after eleven fixes (WC4-r), the self-test after six (WC4-s). **Stage C's record:**
+     [`wide-image-stage-c.md`](wide-image-stage-c.md) section 11, "Stage C as run" (unit WD0-r, 2026-12-04), written
+     from PR #316's comments (`gh pr view 316 --comments`): the waves as they ran, the faults with their commits,
+     WC3-r/q/m, WC4-r/s/t, F1..F7 and the traps.
+   - **Stage C's open findings** (stage D doc 1.2): F1, the based ELF never loads its own quicksave EXACT (the PIE
+     moves each run; call 1: build the EXACT path if cheap, else by name is the floor); F2, the narrow Windows exe's
+     EXACT load of its own take crashed at `s290`, `w681`, `mm3320` - **closed by PR #318** (the take commits every x64
+     task slice; its body measures the three takes EXACT and equal for 448 ticks on Windows); F3, `s290` compares 448 ticks from the based take and 479 from the
+     narrow one, cause not read; F4, the stack watch run on neither machine; F5, Proton and Wine have never run the based
+     exe.
+   - **The trap stage D names:** most `#else` branches of `BOF3X_BASED` are the i686 build's code too. Remove only what
+     no 32-bit build compiles (WD0-c lists the builds per row); i686 `codegen_same.py` 0 differ holds through the stage.
 
-00. **Next, 2026-11-16** (the order is the owner's; these are the candidates):
-   - **The SDL GPU render backend (IDEAS I63): stages S1 and S2 done on the laptop, 2026-11-28 and 29, branch
-     `feat/renderer-sdl-gpu`, not merged to `main`** ([`sdl-gpu-round.md`](sdl-gpu-round.md); scratch
-     `~/bof3x-runs/sdlgpu1128`, `radeon1128`, `s2_1128`). `BOF3X_RENDER_API=sdlgpu` runs the recorded frame through
-     SDL3's GPU API (Vulkan, Linux only); Direct3D 11 is still the default. **The owner, 2026-11-28 (evening): the
-     branch merges into `main` after S3, and the launcher's setting waits until then.**
-     **S1:** the shots are byte-equal to Direct3D 11's on llvmpipe; on the Radeon they differ by one step in the
-     draw by texel (accepted, counted). The Radeon's run-to-run fault is traced and avoided (its 5.3).
-     **S2 (its 5.4 to 5.8):** the SatPixie look is Direct3D 11's picture to one step on at most 210 pixels of a
-     shot, once the GLSL's remainder was made what FXC compiles `fmod` to (its 4.3: the look's grain is seeded by
-     it); the wide picture at three ratios, scale 1 to 3, the present's scaling, the movies (a whole multiple and a
-     fit) and the in-between picture are byte-equal on llvmpipe; both backends pass one window sequence (maximise,
-     borderless and back with the scale change, minimise, back) and vsync; a frame's draw step is under 2.2 ms on
-     the game thread under either. `BOF3X_SHOT_PICTURE=1` is now Direct3D 11's too.
-     **The window tests ran on a headless Mutter, not on the laptop's panel:** the laptop's session was locked, and
-     a window that never gets the focus leaves the game at frame 1 (`App_Active`). **Owed: the owner's eye on a
-     window of the laptop's own desktop under `BOF3X_RENDER_API=sdlgpu`** (a drag resize, F8, the 125 % scaling),
-     in `sdl-gpu-round.md` 5.6's "Not run".
-     **Next is S3, Windows, staged 2026-11-29** ([`sdl-gpu-round.md`](sdl-gpu-round.md) 6a has it in full). The
-     owner's answers that day: **Direct3D 12 first** on Windows (what a player expects there; it needs no Vulkan
-     loader); the Win32 window path stays supported under `sdlgpu`, for the hash checks; draft pull request #302 is
-     open so that CI builds every push (it does not merge before S3's end). SDL's Direct3D 12 backend takes the
-     DXBC that FXC writes (shader model 5.1), so no DXC and no DXIL: the round's earlier line on that was wrong.
-     **The laptop's four edits before S3 are done, 2026-11-29** ([`sdl-gpu-round.md`](sdl-gpu-round.md) 5.10;
-     scratch `~/bof3x-runs/s3pre_1129`): no picture changed (the shots and the movie's frames byte-equal to S2's
-     under both backends on llvmpipe). What the desktop finds:
-       1. **The build switch:** `-DBOF3X_SDLGPU=ON` (off on Windows by default). It adds `render_sdlgpu.cpp`,
-          takes the name `sdlgpu`, and sets `SDL_GPU`; SDL's Vulkan driver on Windows still wants `SDL_VULKAN`.
-          Never configured on Windows.
-       2. **The window:** the backend reads `Options::sdl_window` (`game_window::SdlWindow`), not `hwnd`. The SDL
-          window path needs nothing more; the Win32 window path returns null and the backend stops by name, until
-          S3 makes an SDL window for the HWND and returns it there.
-       3. **The driver:** `BOF3X_SDLGPU_DRIVER=direct3d12|vulkan`; unset, Windows tries `direct3d12` then `vulkan`.
-          The driver, the device and the shader format are one log line; no device is a stop that names what SDL
-          has and what the build has.
-       4. **The shaders:** `kShaders` in `render_sdlgpu.cpp`. Direct3D 12 is a generated header and a second entry
-          in each of the eight rows; nothing else.
-       `render::PresentMovie` is still off Windows alone (the desktop's item 3 decides).
-     **The desktop, before S3: done 2026-11-29** ([`sdl-gpu-round.md`](sdl-gpu-round.md) 6b; scratch
-     `D:\bof3x-runs\sdlgpu-desk`):
-       1. SDL's GPU API links into both Windows widths with the laptop's switch on (`BOF3X_SDLGPU`), and
-          its Vulkan driver with a second option, `BOF3X_SDLGPU_VULKAN` (measured before the two were merged, as
-          SDL alone; the backend's own file not yet compiled in). Direct3D 12 adds about 100 KB to a stripped binary, Vulkan about 165 KB more; no new import.
-       2. Reference shots under Microsoft's Direct3D 11: eighteen runs, exit 0, kept beside the scratch with a
-          digest of each in the doc - the five `_ab` recipes twice (every pair byte-equal), the shown picture,
-          the look (one step on 1 or 2 pixels from run to run), three wide ratios, the frame hashes. The edited
-          Direct3D 11 half compiles at both widths and the 32-bit build ran them; the 64-bit build was not run.
-       3. **The movies: GDI is not shown** in a window that an SDL GPU swap chain has presented to, under
-          Direct3D 12 and Vulkan, at both widths (a probe: the draw succeeds, the screen keeps the last present,
-          also after the window is released). So Windows under `sdlgpu` takes `PresentMovie`, as Linux does.
-       4. The Direct3D 12 shaders exist: `shaders_d3d12.h`, eight shaders as `vs_5_1` / `ps_5_1`, from the one
-          HLSL text with the macro `SDLGPU` (`tools/compile_shaders.py` writes and checks both headers).
-          Direct3D 11's bytecode is byte-equal to before. SDL makes the backend's six pipelines of them in a
-          Direct3D 12 device and a frame through the scene and present pipelines reads back right; the look's
-          four were made, not drawn. They are not yet rows of `kShaders`, and the start-up source check for them is not written: S3's first step.
-     **S3 on the desktop: run 2026-11-29 but for a person's eye** ([`sdl-gpu-round.md`](sdl-gpu-round.md) 6c;
-     scratch `D:\bof3x-runs\sdlgpu-desk\s3`), built with `-DBOF3X_SDLGPU=ON -DBOF3X_SDLGPU_VULKAN=ON` (the switch
-     is still off by default on Windows). The Direct3D 12 shaders are rows of `kShaders`; the movies are the
-     renderer's under `sdlgpu`; the Win32 window path gets an SDL window for its HWND. On an RTX 3060 Ti:
-     Direct3D 12 and Vulkan draw the same bytes (329 of 329 shots without the look); against Direct3D 11 they
-     differ by one step on at most 1,080 pixels of a shot, and not at all with the draw by texel off; the frame
-     hashes agree; the opening's movie is the decoder's bytes; the Win32 path, the hosted `BOF3.exe` with Capcom's
-     procedure and the 64-bit build each draw the 32-bit SDL path's bytes. **The look under Vulkan on that card has
-     another grain** (its hash reads `sin`'s last bits). **The owner, 2026-11-30: leave it** - seen side by side on the laptop,
-     where the Radeon and llvmpipe differ the same way, no difference by eye (6c.7); DIV-0043 is not amended.
-     **The state hash, 2026-11-30** (6c.6; the merge of `main` at `1d199d1e`): the ten `o7w` routes under
-     Direct3D 11 twice, Direct3D 12 and Vulkan, identical on all 45,066 ticks; the five shot recipes on the merged
-     tree give 6c.2's numbers. CI's Linux build compiles the S3 edits. The pull request is out of draft.
-     **Left of S3:** the owner's eye on a window (a drag, F8, borderless, minimise, the focus lost, 125 %, vsync),
-     frame times, the ending's movie. **Linux on the merged tree, the laptop, 2026-11-30** (6c.7; scratch
-     `~/bof3x-runs/hash1130`): the ten state-hash routes identical between Direct3D 11 and SDL GPU on all 45,257
-     ticks and against the pair of 2026-11-23; `tg900`, the opening's movie and `textureglitch_ab` byte-equal
-     between the backends and to S2's on llvmpipe. Of S2's runs not repeated there: the wide ratios, the
-     in-between picture, the window tests. Then the owner's
-     merge (done: PR #302, `3cfbe61d`) and the launcher's setting. **S4's build and launcher are built, 2026-11-30, branch
-     `feat/sdl-gpu-s4-launcher`, pushed, no PR** ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) 2a; scratch
-     `D:\bof3x-runs\s4`): the backend is in both Windows builds by default, `api=d3d11|d3d12|vulkan` and the
-     Settings tab's "Graphics API" page (a grey entry by SDL's answer), DIV-0251; one recipe through the key under
-     each word is byte-equal to S3's shots. **Linux through the key, the laptop, 2026-11-30** (its 2c; scratch
-     `~/bof3x-runs/s4_1130`): headless, `api=vulkan` reaches the backend; the five `_ab` recipes byte-equal between
-     `d3d11` and `vulkan` on llvmpipe and to S2's, the Radeon's numbers again; the ten state-hash routes identical
-     on 45,257 ticks; `api=d3d12` is refused in words and starts Direct3D 11; the page draws. **On Windows, the desktop, the same day** (2a): the comparison through the key (4C): the five recipes
-     on both widths, the look, the wide ratios and the movie's frames equal to S3's, the state hash identical under
-     the three entries on the ten routes. **What PR 306 listed as not verified, run on the desktop 2026-12-01** (its
-     section 2d, 127 runs): the shots, the look, the wide ratios and the movie equal to 2a's after the present-mode
-     change, both widths; the in-between picture; the 64-bit state hash identical under the three entries (45,066
-     ticks); a quicksave across the entries exact on 30 loads (the key is not in its settings); the hosted suite and
-     the exe host pass. **Two finds, neither S4's:** the moved base's snapshot self-test fails since 2026-11-26 (a
-     quicksave's word naming at a moved base; fixed on branch `fix/movedbase-snapshot-selftest`, not merged), and
-     `quicksave_census.py check` has 783 objects with no rule (not in CI; its rules are behind the tree). Left of S4:
-     4M's items 2 (a driver forced absent), 4 and 6. **S5 is staged, not launched**: S4 is the launcher's "Graphics API" box and the backend
-     in the Windows release, with no default changed; S5a makes the renderer ready on the machines that exist (a
-     build with no Direct3D 11, the shaders as MSL, a GPU probe for the Pi, the Mac runners and Android); S5b, the
-     first picture on each system, waits for the based image and the x87 rewrite. The twelve owner's calls are answered
-     (2026-11-30, its section 6: all as proposed; a Mac of the owner's may test the Metal build); the S4 build is in
-     the owner's play folder, and S4 is closed after the owner's look at the page and at a window. No word yet
-     launches S5a. Found on the way and fixed: D442 (S1). **The desktop's review**
-     ([`s1-s2-code-review.md`](s1-s2-code-review.md), 2026-11-29): the 32-bit Windows build compiles at `e4b39630`
-     (not run), no correctness fault, three findings taken up on the laptop the same day (its section 6).
-   - **State by name (IDEAS I54): RUN on the laptop 2026-11-25, branch `sbn/round`, not merged to `main`, no PR**
-     ([`state-by-name-round.md`](state-by-name-round.md) 4b; scratch `~/bof3x-runs/sbn1125`). A quicksave is format 2;
-     a take at one of fifteen yield sites loads in another build; anything else another build refuses and offers as
-     its save (F5 asks). DIV-0248 (the came-from place in a save's tail), DIV-0145 / 0147 / 0121 amended, D439.
-     **Run on the desktop 2026-11-26** ([`state-by-name-proof.md`](state-by-name-proof.md) 10): both Windows builds
-     compile, the self-tests and the hosted suite pass (one stop, `SndBuf_Play`, was `main`'s: `fe203d57`), the width
-     and system rows load portable and equal on 34 or 35 of 42 portable takes in every direction, and the seven or eight that
-     differ do so under a load that is not portable too or on the page the hash reads raw. **The owner's calls of
-     2026-11-26 are made** (the round doc 4b): a code word is named by where it is; the state hash skips our text
-     pointers (179 ranges) and the pairs are `orig7` / `o7w`. **Still owed:** the cause of the two title takes
-     (`s100`, `s180`) differing on Windows, the 32-bit task census, the owner's eye on F5's question and on
-     the fishing menu's held leave choice (DIV-0121's amendment, D439). The editor's zero tail
-     is the editor's repository's. What follows is the staging's text.
-     ([`state-by-name-round.md`](state-by-name-round.md), branch `docs/state-by-name-staging`): the owner's first
-     larger change after `v0.1.0-beta.2`. Measured on the laptop: the task census (`BOF3X_TASKCENSUS`, a read-only
-     probe; 16 routes on the Linux build). The round is two waves - the quicksave's format 2 and the words written by
-     what they name, the yield word and its resume entries, the region table, a refused quicksave loading as its
-     save; then the participants, the fade waits, and the cross-build proof. **Before a launch:** the owner's calls 3
-     to 8 (section 7 there; 1 and 2 answered 2026-11-24), and section 9's list - the census is from the 64-bit Linux build only.
-   - **Three scene faults, 2026-11-25 (branch `fix/scene-touchups`, [`scene-touchups-1125.md`](scene-touchups-1125.md)):**
-     DIV-0071's two amendments (sprites of one layer keep Capcom's order; Rei kept in his layer at Bunyan's table - the
-     general form, a second list tested against what the sprite drew, cut feet on other routes and was withdrawn, so
-     that class is open), DIV-0246 (Rei's tail over Bunyan's table during the swipe; withdrawn 2026-11-30 on branch `fix/layering-opaque-box`), DIV-0247 (the plate drawn whole) and DIV-0041's amendment (D284, the sunset's sky
-     in a wide picture). Owed: the owner's eye on the three scenes, the question in
-     [`owner-review.md`](owner-review.md)'s top section, ~~D438~~ (the sound group's self-test: traced and fixed in the state-by-name round, `fe203d57`), the ten state-hash routes (DIV-0071 is off in a hashed run, so
-     they are expected unchanged; not run), a look at 21:9, and the skies of kind 0x18's sub-kinds 0x15, 0x44 and 0x61
-     against the backdrop conflict.
-   - **A PSP disc's text on a PC install (2026-11-23, [`loc-build-psp.md`](loc-build-psp.md) 12):** built and diffed
-     and run through setup (PC + US disc + PSP-EU). Owed: the owner's play under `en-150` there (fight 26's turn
-     counter, the fishing equip headings and the staff roll stay the port's under that layer; not seen). Open for the
-     owner: the launcher's name for `en-150` says "European PlayStation script" when the PSP built it; and the PSP's
-     English is not offered beside the European disc's (one tag).
-   - **The beta.2 hardening proofs ran on 2026-11-23 at `main` `0805b220`** ([`hardening-1123.md`](hardening-1123.md)):
-     the ten routes at both widths, the hosted suite, the self-tests, the three `quit` recipes, a game under
-     `BOF3X_ARENA=1`, the Definitive Edition 1.4 mod on a new US-disc install, and two battles on that install at both
-     widths, all passed or explained. **Where a bullet below says one of these is owed or not run, this is newer:** the
-     smooth-motion fixes' ten routes (with the box clear), PR #246's three recipes, the 64-bit build with a game, the
-     save list on the 64-bit build (every route opens it), the 64-bit battle on a disc-built install, `BOF3X_ARENA=1`,
-     and the romhack behaviours' self-tests, routes off and fuzz off. D431's open item was closed by wave B's B2c
-     ([`linux-round.md`](linux-round.md)). **Left by it:** `BattleFlow_TaskCurrent+0x38` in the skip list or the fold
-     for disc-built installs; `AbilityList_ForType` in the `rest_2e` fuzz group's callees; the ten routes with smooth
-     motion on; the hosted fuzz with `TownWarp` on (no mod layer in a PC folder). The runs' root is
-     `D:\bof3x-runs\hard1123` (the worktree `wt`, the install `home`, the outputs `p`), removable once read.
-     **The `v0.1.0-beta.2` tag is no longer held (2026-11-24):** the owner played the Linux build's first scenes, the ten routes agree with Windows (PR #285), the beta.1 upgrade path ran ([`STATUS.md`](STATUS.md), its top entry), and the owner gave the word to tag.
-   - **D420 is fixed (merged as PR #249, 2026-11-15; the cleanup below merged as PR #248, `main`
-     `31925318`):** the state hash's "sound page" noise was the real keyboard's bytes (`Key_State`, typed anywhere on the
-     machine) and a late frame's undrawn environments, named from the solo proof's kept runs with the new
-     `tools/statehash_explain.py` ([`state-hash.md`](state-hash.md) 5a; [`known-defects.md`](known-defects.md) D420). A
-     recipe now clears the key bytes and a hashed run draws every frame: `cutsceneAndNue` under injected keys and full
-     load is identical to a quiet run on every tick, where `main` differs on 3,000 ticks. **So a proof run in the exe
-     host no longer needs hands off the keyboard**; a build beside it still gave false differences once (the
-     image-layer round's trap) and that is not measured again. Not run: the ten routes, the 64-bit build with a game,
-     the hosted shadow suite. A proof whose base is older than this branch compares a build with the fix against one
-     without: identical on a quiet machine (measured on this route), noise on the old side only.
-   - **The cleanup of 2026-11-15 (merged as PR #248):** DIV-0231 and DIV-0232 are tier Intent, the owner's
-     answer of 2026-11-15 to PR #247's question, so only "As shipped" turns the two New Game screens off; D422 (a
-     `ja-JP` name with a pair code drawn with the pair's placeholder in the party row and the member target banner)
-     was seen in a game and fixed by DIV-0057's amendment ([`known-defects.md`](known-defects.md) D422; the 64-bit
-     build of it not run in a game, no ten-route proof); three local branches' work landed (`dialog_test.py` by its own
-     process, [`stale-overlay-state.md`](stale-overlay-state.md) with its two tools, the crane and the sailor's tides
-     left out of DIV-0188); 28 worktrees, the merged local branches and every branch on `origin` but `main` removed.
-   - **The owner's word of 2026-11-16** ([`owner-review.md`](owner-review.md), its top section): the New Game screen
-     seen right under English and Japanese; smooth motion and the solo mode in the owner's play, an issue raised for
-     each thing met; the two known romhacks apply and unapply. Where a bullet below says "nobody has played" of
-     those, this is newer.
-   - **The wide picture and smooth motion, PRs #250 to #255 (2026-11-15)** ([`STATUS.md`](STATUS.md) has a line
-     each): owed is the ten-route state-hash proof for the three smooth-motion fixes (none recorded), and
-     [`frame-interpolation.md`](frame-interpolation.md) section 6 item 18 is open (holes in the sea after a late frame,
-     in both builds).
-   - **`v0.1.0-beta.2`.** Everything merged since `44fd3204` is unreleased. The routine is
-     [`releases/README.md`](releases/README.md). To settle first: whether a `disc-patch` mod ships as playable (the
-     disc-patch round's group D, the release, is held by the owner's call 1, [`disc-patch-round.md`](disc-patch-round.md);
-     the owner played the Definitive Edition 1.0 mod on 2026-11-12, and 1.4's rules, a patch added by itself and the
-     `en-150` build are not played); whether smooth motion ships as it is (off by default, experimental, its open items
-     in [`frame-interpolation.md`](frame-interpolation.md) 6); **the state-hash pairs are recorded again
-     as `cn_<route>_orig5` / `_orig5b`** (2026-11-16 and 2026-11-18, a build of `main` `df083903`; item 15,
-     [`state-hash.md`](state-hash.md) 6): every pair agrees with itself on every tick, ours at that build
-     (`_m1116`) differs only by ledgered changes, and a hosted run of ours with those changes off is identical to
-     the pair on all ten routes. A run of ours at `main` `e9c1fb41` (2026-11-20, the exe-retire round's proofs,
-     [`exe-retire-round.md`](exe-retire-round.md) 9a): identical to `_m1116` on every tick but for the noise pages
-     `0x6C3000` and combat's last-tick `0x7E1000`, so the pairs' reading still holds.
-   - **The New Game round is merged** (item 18; PR #247, 2026-11-15). The owner saw it right under English and Japanese (2026-11-16). Owed: the rest of the play list
-     ([`owner-review.md`](owner-review.md), section "2026-11-14, the New Game round") and what the PR lists as not run.
-   - **The solo-character mode is merged** (PR #240, 2026-11-13; IDEAS I56, issue #223 closed;
-     [`solo-character-round.md`](solo-character-round.md), [`solo-character-proof.md`](solo-character-proof.md) 6e). The
-     owner's condition is met (2026-11-15, D420 fixed: the page's bytes were the real keyboard's and a late frame's, and
-     `cutsceneAndNue` with the mode off is identical to the round's pair on two replays; proof doc 6e). The owner is playing through it (said 2026-11-16, no finding yet; owner-review's top section); the save
-     editor's Solo champion field has not been looked at in the editor; the harness could not end fight 35 with record 6
-     or fight 46 with record 2; fight 22 and a won bout of fights 18 to 20 are argued from the code only; fight 16's extra
-     section on installs other than the PC files.
-   - **Smooth motion** (DIV-0230; the prototype PR #245 and PR #246, 2026-11-14; [`frame-interpolation.md`](frame-interpolation.md)):
-     off by default and experimental. Owed: the owner's play and eye (frame doc section 6, the row in
-     [`owner-review.md`](owner-review.md) "Decided and built, not yet seen live": battles, menus, bossAndFlash's beam, the
-     Settings page's tighter layout), the music by ear (IDEAS I68). PR #246's own tip did not run the ten-route proof (the
-     changes after the 2026-11-14 proof are in the in-between's builder and the launcher); the three recipes it ended with
-     `quit` (`desertSummary`, `overheatAndDeepSea`, `shisuMinigame`) have not run since. 2026-11-16 (branch `render/interp-qc`): no in-between after a late frame (frame doc 6, item 18, closed); D426, the original's missing present after a late frame, fixed by DIV-0237 (owed: the owner's eye, a run at `BOF3X_SPEED` above 1 and under the hosted `BOF3.exe`); item 19 open; `tools/interp_stats.py` and `tools/interp_motion.py`, and the loose battle frames they list, not read (frame doc 4a). 2026-11-28 (branch `render/interp-map-cells`): the ground's quads paired by the map's draw items, which closes the seams of a turning camera on Mt. Gauss (frame doc 6, item 22; owed: the owner's play); the cliff corner that wiggled after the slope was not reproduced, by the dumps or by the owner on either build, and is set down at their call (item 23).
-   - **The Linux round, unit LB0 (2026-11-17, branch `linux/long-pass`, merged as PR #259 on 2026-11-18):** `long` in `src/game` and the generated
-     header is fixed-width, variadic functions carry no `__cdecl`, and the save list's search and the file layer's descriptor
-     calls are in the OS seam (`os/find.h`, `os/stream.h`): 764 of 802 source files compile for x86-64 Linux (40 of 813
-     before; [`linux-round.md`](linux-round.md), "LB0 as run" and its second part). The hosted shadow suite passes; the
-     routes were not run. The 38 files left are L2's, L3's, the renderer's headers and `_msize` (`analysis/linux_tree.tsv`).
-     Not read: `long` in `src/render` and `src/audio`. On the 64-bit Windows build the save list's search handle is now a
-     slot number (it was a narrowed address): open the save list there once.
-   - **The three PRs were reviewed after their merges, 2026-11-18** ([`linux-round.md`](linux-round.md), "The review of the
-     round's three PRs"; D428..D431). Owed by the owner: with an AltGr layout and `BOF3X_OFF=KeyboardSdl`, press AltGr in
-     the game and read the log for `DIK 0x1D ... is down to DirectInput and up to SDL` (DIV-0239's list). Open for stage
-     LC: a crash in `MoveFileKeep`'s third way leaves a zero-byte slot file that the next F6 refuses (D431).
-   - **The 38 files are staged as one round** of ten groups in two waves ([`linux-round.md`](linux-round.md), "The 38 files,
-     staged as one round"). **Wave 1 ran on 2026-11-17** (the owner: the round runs here) on the branch
-     `linux/wave1`: 794 of 806 files compile for x86-64 Linux, 12 wait for wave 2, 9 are Windows files by design
-     ("Wave 1 as run"). **The ten state-hash routes ran on the merged branch on 2026-11-18:** seven identical to
-     `m1116` on every tick, three differ on the one page `0x6C3000`, which two runs of the same build also differ on.
-     The hosted shadow suite (922 lines of 0), the exe host and the moved base passed there the same day.
-     **LB0 and wave 1 are on `main` (PRs #259 and #261, merged 2026-11-18).** Not known to have run: a game with `BOF3X_ARENA=1` (`music_heard.py`
-     passed on two routes on 2026-11-20, [`exe-retire-round.md`](exe-retire-round.md) 9a). **Wave 2 ran and is on
-     `main`** (PR #262; the review, PR #264): every source file compiles for x86-64 Linux, and the keyboard is on SDL3
-     with no launcher option. Call 1 is answered (the owner, 2026-11-18): frost takes the round over when he is ready.
-     Call 3 is answered (the owner, 2026-11-18): no release with both paths.
-   - **Stages LC and LD are staged as one round, not launched (2026-11-19, branch `docs/linux-lc-staging`):** fourteen groups in
-     three waves ([`linux-round.md`](linux-round.md), "Stages LC and LD, staged as one round"), five calls for the owner before a
-     launch; **wave A is on `main`** (PR #265, 2026-11-20; [`linux-round.md`](linux-round.md), "Wave A as run").
-     Call 1 chose DXVK-native, so the second backend is no longer tier 2's gate. Found for the staging:
-     nothing on Linux reads `bof3x.ini`, the seam starts no process, the movie's picture is a `Fatal` off Windows, LB8 did
-     not run, and no Windows 64-bit state-hash reference is recorded. **A launcher for both systems** is estimated in
-     [`launcher-portable.md`](launcher-portable.md) (IDEAS I69); its stage P0 is the round's group C7. **Its stages P1 to P6 are built
-     (2026-11-20, merged as PR #267 the same day):
-     the drawn launcher, Dear ImGui on SDL3 - the title page, Configure, every settings page, the Controls pages and the
-     bind capture, the Sources and Mods pages, the Jukebox and the save editor, its sections 9 to 13 - and since P6, the
-     cutover (section 14; the owner's call 3: "no need to keep both"), it is `bof3x-launcher` on Windows at both widths
-     and on Linux, and the Win32 dialogs are gone.** It takes the Win32 launcher's command line and start as they were
-     (`--game`, `BOF3_GAME_DIR`, `--config`, `--no-config`, `--host`, `--`, and `--set`/`--list`); the hosted build and
-     a moved image go to `bof3x-launcher-dev.exe`, the developer launcher, Win32 and 32-bit with no window. A page is
-     checked with no screen by `build/bof3x-launcher.exe --check --ini IN --save OUT --script "open settings; set wide=1;
-     press Back; press Exit"`. **The owner's hand, 2026-11-20:** every toggle in place, the Jukebox heard, and the Sources
-     page and the save editor opened on a game folder with no `BOF3.exe`. Next there: a real key and pad on the capture
-     (Pause and NumLock after D427's fix); one install made through the Sources page, the pickers and the questions
-     seen on a screen, the save editor used on a save; the release's zips and tarball started on clean machines and
-     Windows Defender's verdict on the new executable (section 14, "Not run"). The checks with no window:
-     `tools/launcher_host/save_editor_check.py` (97 checks; copies of saves only), `tools/key_host`, and `--check`
-     scripts (`SDL_AUDIODRIVER=dummy`; a check's Jukebox is silent whatever it says). Two rules the gates taught: no
-     widget call named as an engine accessor is (`At`), and a colour as red, green and blue, never one hexadecimal
-     number. A refusal of the start shows a modal message box only when no script can wait for it: never under
-     `--check`, `--no-config`, a self-test, or a redirected stdout and stderr (section 14).
-   - **`BOF3.exe` out of the player's run: merged (PR #266, 2026-11-20):** [`exe-retire-round.md`](exe-retire-round.md) "As run", IDEAS I70, DIV-0241, DIV-0242,
-     DIV-0212 amended, D432. A player's start reads no `BOF3.exe`; a PC folder with no image is set up in place first.
-     **The proofs ran on 2026-11-20 at `main` `e9c1fb41`** (round doc 9a): the ten routes on `<main checkout>\bof3`, on
-     an install with no `BOF3.exe` and with a wrong-bytes `BOF3.exe` beside the game, every one the same as before the
-     round but for known noise pages; `music_heard.py` on both; the hosted suite, the exe host and the moved base.
-     The owner checked the Sources page's window, the save editor's window and the Jukebox on a game folder with no
-     `BOF3.exe` (2026-11-20: "both are working as expected"). **Owed:** the save editor's window on a disc-built install; the
-     Sources page through a set-up in place; the Jukebox's and the save editor's drivers; the owner's play.
-   - **The Linux round's wave C ran on 2026-11-22 (branch `linux/lcC`)** ([`linux-round.md`](linux-round.md), "D1 as run" to
-     "Wave C as run"): a Linux CI job, the Linux release tarball built in `release.yml` (a Linux failure blocks the release),
-     and the banner fault of disc-built installs fixed (D433 amended, `tools/fnptr_census.py`). A US-disc and a PSP-only
-     install end the ten routes headless in the WSL. **Next:** read the first runs of the new jobs on GitHub (the CI job on the
-     pull request, the release jobs on the merge's push to `main`) and fix what the runner shows; group D3, a person's look at
-     the Linux picture on a GPU and a real desktop (frost's machine or a tester's), with the tarball; a 64-bit Windows run of a
-     battle on a disc-built install (the banner fault's twin there, never looked for). The census's 20 register-narrow calls
-     were fixed the same day at the owner's word (25 findings stay listed: places below 4 GB, the shadow fuzz tables, two
-     variadic calls), and the MinGW DirectX headers' licence reading was checked at the source (`THIRD_PARTY.md` section 8).
-     `fnptr_census.py --check` is in the Linux CI job (same counts with the runner's libclang 18 as with 21).
-     **Open, the owner's:** `ffmpeg` in the WSL to make the PSP install's effects, voices and logo movie there.
-   - **The Linux round's wave B ran on 2026-11-21 (merged as PR #270)**
-     ([`linux-round.md`](linux-round.md), "Wave B as run"): the game is a Linux ELF that starts through the Linux launcher and
-     ends the ten state-hash routes headless in the WSL on llvmpipe, each differing page explained; `music_heard.py`, a
-     quicksave and its load, and a forced fault pass there. The gate's Windows half ran the same evening: the ten routes equal `_c0x32`,
-     and each system refuses the other's quicksave cleanly (a quicksave is its build's; none crosses the systems, by
-     design), so LC's gate is closed on what headless runs show. **Owed by a person:** a look at the Linux picture, on a GPU and a real
-     desktop (frost's machine or a tester's). D433; DIV-0094 and DIV-0238 amended. As staged
-     ([`linux-round.md`](linux-round.md), "Wave B, staged"): wave A is on `main` (PR #265). The owner's call of 2026-11-19: what can be done here is done here,
-     frost takes it up when he has time. Built natively in the WSL, the link of `main` `e9c1fb41` is 7 names short
-     (`main`, `__ImageBase`, the gap watch's two entries, `ExeIcon_Frame`, the render window's two functions); DXVK-native
-     builds and links there. Four units: B1 alone (the link and the start-up to the ELF's self-test), then B2a (the
-     picture and the movies), B2b (faults) and B2c (paths and saves) side by side, then B3, LC's gate. The owner answered
-     all five calls on 2026-11-20 (in that section) and gave the word on 2026-11-21. The brief is `analysis/linux_lcB_brief.md` in the main checkout (not
-     tracked). The second backend no longer gates tier 2 (call 1 of section 6 chose DXVK-native). Tier 1's rows 5, 7
-     and 9 to 12 are still to run on frost's Linux machine (2c).
-   - **The romhack's behaviours** ([`disc-patch-round.md`](disc-patch-round.md) 6a to 6d; PRs #232, #233, #239): ten built,
-     eight proven with the game, **all ten played by the owner on 2026-11-12** under version 1.0 (`main` `db9619da` from
-     `game\`, the mod on: "all mod fields and behaviors appear to be working as intended"; [`owner-review.md`](owner-review.md);
-     D416, a row-above layer against some masters, parked). **Next:** the two's proof (6b and 6c list what each does;
-     `DoubleHitSwords` and `SmokeSkill`'s encounter side have no automated cover, 6c); `LevelSkillCatchUp` and `TownWarp`
-     (DIV-0224, DIV-0225, [`town-warp.md`](town-warp.md)) have only PR #239's smoke runs with the game (the exe host's
-     self-test with the 1.4 mod, 10 of 10 behaviours on, and two recorded routes) - the self-tests, the ten routes with
-     the behaviours off and the fuzz are owed on a quiet, hands-off machine (6c's method; a run with `TownWarp` on and no
-     mod layer stops at the title by design, so a proof names the mod's layers or leaves `TownWarp` out). The mod's
-     `mod.toml` must name all ten in `needs`. The owner's word is owed on the leave pose skipped for masters 3, 5 and 9
-     ([`camp-masters.md`](camp-masters.md)), and on the mechanism's four choices (6a).
-     `tools/launcher_host/dialog_test.py` finds its window by title: make it find its own process before it is run
-     again - **done on 2026-11-15** (`capture_page.windows_of`, landed by the cleanup; no run of it recorded; "In flight").
-     The reading and the function bundles are game-derived and stay in `D:\bof3x-runs\de1112`.
-     **The hack's version 1.4 (PR #239, 2026-11-12; [`disc-patch-round.md`](disc-patch-round.md) 6d):** `TownWarp` and
-     `AllyAnywhere` follow 1.4's rules (DIV-0225 and DIV-0217 amended), the builder keeps a number changed by a moved
-     distance (D417), and the package needs 1.4's two hashes (`D:\bof3x-runs\de14\zip`). **Since PRs #241 and #242
-     (2026-11-13; [`mods.md`](mods.md) 12) there is no package:** the player adds the author's `.xdelta` (or `.ppf`, or
-     the author's `.7z` / `.zip`) by itself and `data/mods/known.toml` gives it its name, author and `needs`; a patch the
-     list does not have is added unverified. Owed there: the owner's look at the Mods tab's new text, a play of a mod
-     added that way, and both listed mods on together (which text wins where both change a description); D418 open. A
-     new version of a hack = measure it, then a `[[patch]]` in the list. **1.4's rules are not played**: the owner's
-     play above was 1.0. Owed: the owner's play of the warp's new learning and of Ally in one of the five areas; the ten
-     routes with the behaviours off.
-     **Under European English (PR #244, 2026-11-13; [`disc-patch-round.md`](disc-patch-round.md) 11):** a patch of the
-     US disc also builds `mod-<id>-en-150` where the install holds `en-150` text (the European disc's or the PSP's)
-     beside the US disc, and the launcher plays the mod under either English. Owed: the owner's play under `en-150`;
-     `dialog_test.py` for the row's new words; the 64-bit build; the installs rebuilt after the merge of `main`. The US
-     disc is still needed - a PSP-only install cannot build a US patch, and nothing short of the US track can change
-     that (IDEAS I67 measured the alternative, nothing built).
-   - **The save editor's newer parts:** the records and finds rows named from the install (PR #243, DIV-0211
-     amended) - nobody has opened the window with the named rows, chest positions are not checked beside a chest in
-     play, and on a disc-built install the chests and passages now come from its image (the exe-retire round's X4,
-     not seen in the window); `tools/story_watch.py` beside the game
-     logs each story change ([`story-flags.md`](story-flags.md)).
-   - **The smaller merges of 2026-11-12:** the learn cheat (PR #234, DIV-0226) was seen right by the owner; owed is
-     the eye on the Cheats sub-tab's Page 2 (the third group has no sentence under its box, "Minigames" moved up 2
-     units). The save slot's EXP bar (PR #235, DIV-0227) was confirmed by the owner in their game; not run: the full
-     `BOF3X_SHADOW='*'` suite and the state-hash routes on that PR, and its PlayStation twin is not settled.
-   - **Issue #109, a randomizer:** nothing staged; the `table-edit` mod kind (DIV-0213) is the likely base.
-   - **The image-layer round is measured whole** (PRs #224, #231; [`image-layer-round.md`](image-layer-round.md) 6a,
-     2026-11-12); the owner saw the disc-patch mod's changed names and descriptions in play on 2026-11-12; a
-     `table-edit` mod added by hand on the Mods tab is what is left. **Trap paid:** a state-hash chain run while build
-     agents compiled gave five false differences; a proof run wants the machine quiet as well as hands-off.
-   - **IDEAS I58's next step:** EMI patch mods. The save editor's entrance list and party table on a disc-built install
-     came with the exe-retire round's X4 (the editor reads the cache's image; the window not opened on one).
-   - **Merged on 2026-11-11:** the PSX media round (PR #228) and the Linux groundwork (PR #229); the owner says the
-     state-hash runs ran for both. The jingles and the PSX logo movie, picture and sound, were heard and
-     seen right by the owner on 2026-11-12 ([`owner-review.md`](owner-review.md)).
-0. **The beta's reports.** `v0.1.0-beta.1` is published (2026-11-08, the tag at `44fd3204`;
-   [`beta-readiness.md`](beta-readiness.md), the checklist; [`releases/v0.1.0-beta.1.md`](releases/v0.1.0-beta.1.md),
-   the notes). PR #211 (the readiness docs) and PR #212 (Capcom's logo alone, DIV-0202 amended, `CapcomMovieOnly`)
-   are merged. **When a player files a report:** the
-   template `.github/ISSUE_TEMPLATE/bug-report.md` asks for the release's name (the launcher shows no version:
-   the zip's name, or the exe's Properties > Details > Product version, stamped by `src/version.rc`), the Sources
-   page's list and the language, the preset, what was done and seen, and the `CRASH n:` block from `bof3x.log`;
-   it says in bold not to attach the `bof3x.crash-*.dmp` files (game data, [`crash-reporter.md`](crash-reporter.md)
-   3; CLAUDE.md rule 1) - if one is attached, ask for its removal before reading on. A `CRASH` block is read
-   with `tools/crash_report.py` (or `llvm-symbolizer` on a layout-identical build of the reported commit, as
-   DIV-0197's reading did); a report on a disc-built install wants the install's shape rebuilt in a harness root
-   (the i130 pattern, `D:\bof3x-runs\i130`). **Issue #190, the dragon gene window crash**, stays open by the
-   owner's decision (not reproduced at several places, in long and short plays, bosses and ordinary fights; the
-   harness attempt in `D:\bof3x-runs\i190`, window 21 as an enemy gauge): each new report of it adds its `CRASH`
-   lines, install and language to the issue, and the first reproducible one reopens the reading. **Owed the
-   owner after the cut** (owner-review; DIV-0203's German, DIV-0189's sort, the ending scenes, DIV-0208's heal and the
-   learn cheat were seen right on 2026-11-12): D406's listen is done too - a quick-load in the middle of a voice brings
-   the voice back with the song (the 32-bit build; [`known-defects.md`](known-defects.md) D406: the route's take at frame 900 is in
-   the line's quiet tail, so a listen wants the take at 888);
-   the owner-review sweep of what the two clears cover (section 4 item 7: the proposal sheet is
-   [`owner-review-sweep-1108.md`](owner-review-sweep-1108.md), 40 strikes / 82 keeps / 29 questions; the owner
-   answers its section 2 and says which strikes stand, then the file changes). Traps paid on the cut: a release note never claims more than STATUS; the
-   `latest` pre-release is never GitHub's latest; test the upgrade with the draft's signed zip, not a local build
-   (Defender); a quicksave is bound to the build that made it (the notes say so).
+2. **The yield track (portable quicksaves under PIE).** Y1 merged as PR #309 (`state-by-name-sites.md` Part Y1: 11
+   sites in `transition.cpp`), Y2a, the frame record, as PRs #310 and #311 ([`yield-site-record.md`](yield-site-record.md)
+   8: the state hash identical to `main`'s on eight routes; site 28 built and never taken). **Next: Y2b, the scenes**
+   (its sections 5 and 8.3: leaves L3-L8, frames 9, 23, 24; chapter-jump saves at each step's sleep;
+   `Scena17_Outro00` and site 28 on `myriaFightAndEnding`). Y2c has its recipe, `tools/recipes/genmelFlier.txt` (play
+   with `--env BOF3X_TEXT_SPEED=1`; reaches `Scena03_GiveFlier` at recipe frame 10,359, [`scena_sc3.md`](scena_sc3.md)
+   2.2); Y2d has `tools/recipes/fishFails.txt` and `fishFails2.txt` (reach `FishingPanel_S8Leave`). A resume entry no
+   take has proved is not built. **Y2b runs beside stage D** (the owner, 2026-12-04): its files (the four scenario files, `field_7.cpp`,
+   `field_3.cpp`, `transition.cpp`) are none of stage D's; it lands before 1.0, which promises quicksaves across 1.x.
 
-0a. **Folded from the merged items of 2026-10-30..11-07** (each in [`STATUS.md`](STATUS.md) with its PR; only
-   what is still owed or worth keeping stays here):
-   - **The ending scenes** (PR #209): approved by the owner in play (the night, the scatter and gather). The route
-     `tools/recipes/myriaFightAndEnding.txt` saves over slot 0 near its end on purpose (the clear-save path):
-     replay with `--slot0-hold`; past the staff roll it waits on the song's stream, so at `--speed 8` the roll and
-     the *Fin* disc fall off the recorded frames. `kFinRadius` in `scena_sc15.cpp` is the one constant if the
-     owner says "tighter" or "wider". Root `D:/bof3x-runs/end1107` (shots `shots_v4`, `shots_e2`, `shots_o`,
-     `shots_p2`), removable.
-   - **The FMV decoders** (DIV-0205, in PR #207): the picture seen by the owner on both widths (the 32-bit
-     build on 2026-11-08, the beta's item 2). A 4:3 fit without a whole multiple is the untried `HALFTONE` path. Root
-     `C:\Users\kerok\bof3x-runs\fmv1107` (game-derived), removable.
-   - **The mountain passes** (DIV-0191, PR #175): nothing owed. Traps paid: a door reached from a plain cell acts
-     on the last place a link armed, so arm in the step hook; the map's corners are the mesh, not the paint; check
-     the object list before the cells. `tools/cell_peek.py` reads a running game's cells around the leader.
-   - **The no-fail minigames** (DIV-0188, PRs #172 and #198; played with, 2026-11-07 night). **Next minigame**,
-     when the owner records its start (`BOF3X_RECORD`): the antenna, the ram or the dock's parts menu (the crane and the legendary sailor's tides are left out, the owner's call of 2026-11-03, [`cheats.md`](cheats.md) 7).
-     The pattern: read the judgement (a `watch` / `peek` replay finds the subsystem when the docs do not: the
-     lighthouse was effect kind `0x45` in area 77, not the button round's area 135), guard it on
-     `Cheats_MinigameNoFail()`, the module's inject `Fatal` when the function is not ours, a losing variant of the
-     route seen to go on, the table in [`cheats.md`](cheats.md) 7. The well's start recording is still wanted for
-     the harness, not for the release.
-   - **The dock's legend** (DIV-0190, PR #174) and **the desert faerie entrance** (DIV-0204, PR #202): seen and
-     approved by the owner; nothing owed. DIV-0204's trap: a map's spare palette rows feed the compass and the
-     place plate - the ring's colours go at palette 14's tail, checked zero before each lay.
+3. **The x87 rewrite (IDEAS I75 step 1)**, after stage D. **The Pi's probes are run** (PR #319,
+   [`x87-arm64-probes.md`](x87-arm64-probes.md), 2026-12-03): the low-memory and window probes pass on the owner's
+   Raspberry Pi 4; the tree compiles for ARM64 but for 82 of 847 files; the round's scope grows by the 27 `long double`
+   files. Its section 6 is the prep list. Owed by a person: the probe's app on a phone.
 
-1. **The away day of 2026-10-27 is merged as PR #158** (with `away1027/twins` and `away1027/docs`; four Opus
-   agents, [`STATUS.md`](STATUS.md) has a line each; the evidence in [`install-gap-labels.md`](install-gap-labels.md)
-   9..9.2, [`exe-import-engine.md`](exe-import-engine.md) 7.11, [`stp-census.md`](stp-census.md) 6 and
-   [`spell-sweep.md`](spell-sweep.md) 10 and 11; the reports `C:\Users\kerok\bof3x-runs\away1027\<agent>\REPORT.md`).
-   After it: D42's dial as PR #159 (DIV-0184) and the boss sweep as PR #161 (item 3). **Trap kept:** a full
-   `exe_twins.py` survey re-run brings a pass-2 drift of the maps made on 2026-10-08 that wants its own read
-   before anyone regenerates `exe_maps/` in full (9.2). The tooling install's `en-US` overlay was rebuilt that
-   evening; the `game\` folder's is 2026-10-25's and differs in `FIRST.DAT` alone. **Owed, no owner:** the census
-   routes still not reached ([`stp-census.md`](stp-census.md) 6.5: the minigames other than fishing want the
-   owner's recordings). **For the owner** ([`owner-review.md`](owner-review.md), the 2026-10-27 lines): the faerie
-   operand under a Western layer on the PC install, area 9 on a PSP-built install, the fishing spots' crafted-save
-   evidence, `kind_sheet.png`, the seven boss-only skills' routes (the stp pairs and D42's dial were seen the same
-   evening). The worktrees under
-   `away1027` are removable.
+4. **Native macOS ARM64 (IDEAS I73)**, after the x87 rewrite. ARM64 macOS refuses a `__PAGEZERO` below 4 GB, so it
+   needs the based image ([`platform-probes.md`](platform-probes.md)); the window probe passes there (stage A).
+   **macOS betas ship ad-hoc signed, not notarised** (stage D doc, call 6); whether the window needs a hardened-runtime
+   entitlement is not checked. The Metal rows are the SDL GPU round's S5 (item 6). The owner has a Mac to test on (2026-12-04;
+   [`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) section 6, call 8, answered).
 
-2. **The two rounds staged by PR #157**, both run:
-   - **The ledger-fields round is done, stages A..D merged** (stages A..C on `ledger-fields/round`, off `main` `ac1682fe`, the
-     PR #161 merge; LF0, four groups, an audit and a fix agent, one worktree each under
-     `C:\Users\kerok\bof3x-runs\lf1027`, merged one at a time;
-     [`ledger-fields-round.md`](ledger-fields-round.md), the "as run" sections of 2, 3 and 4; the reports
-     `lf1027\<group>\REPORT.md`). Every entry carries the six fields `Switch:` / `Default:` / `Player:` / `Toward:` /
-     `Languages:` / `State:`, `ledger_check.py` is strict, and the counts are in [`STATUS.md`](STATUS.md). The round
-     merged as PR #162 (2026-10-28 morning). **Stage D done the same day on `ledger-fields/stage-d`** (section 5's
-     four "as run" subsections; three Opus agents, worktrees under `C:\Users\kerok\bof3x-runs\lfd1028`, reports
-     `lfd1028\d<n>\REPORT.md`; **merged as PR #164**, `main` `15518394`): `BOF3X_OFF` (ini `off=`) read by both hosts
-     for code names only, with a known-but-inactive name logged and an unknown one a Fatal (`src/hook/code_names.h`,
-     generated); `cheap` retired, the 67 entries `Player: yes`; `tools/ledger_registry.py` writes
-     `src/launcher/ledger_registry.h` (CI gate) and `presets` is the Python reference; the launcher's `preset=`
-     (`recommended` / `shipped` / `repaired` / `playstation`) applied at launch on top of the ini, a Preset sub-tab
-     under Settings that lists what it changes, `BOF3X_PRESET` logged by the game; D395 fixed (`scale=` named is
-     sent, empty follows the display; DIV-0036 amended). The proof: ten routes, the exe host under `BOF3X_OFF=<66
-     names>` against the hosted build under `BOF3X_ORIGINAL=<the same>`, every page identical but the DirectSound
-     page `0x7DE000`, shown to be run-to-run noise under the list (a repeat of one side differs from itself; the
-     injection state is the same under both variables). **The owner's calls of 2026-10-28:** `Toward: none` is
-     related to no release, so the PlayStation preset leaves it alone and turns off only `psp`-only entries (one
-     today, DIV-0123). **New: D396**, the hosted fuzz's rows assume their switch on (DIV-0075's), so a fuzz run
-     keeps every code name on. **Owed the owner's eye:** the Preset page (screenshots `lfd1028\d2\shots`) and at
-     200 % scale; an ini written before this stage holds an auto-written `scale=2`, which now fixes k = 2 on a
-     scaled desktop until the line is emptied (it matters only until `bof3x.window` exists). **Left:** the fixture
-     TSVs under `tools/launcher_host/` are not checked in CI (Windows only); the `BOF3X_OFF=` log line is cut at
-     about 1 KB; which sound name makes `0x7DE000` vary. Traps paid for: an empty `ini:opt=`
-     means the key set to empty, not unset (DIV-0110..0113); a preset never turns an entry on (an `ini:` / `env:`
-     switch holds only the off value), it lists a `Default: off` entry it would want as "also available"; a
-     `Languages:` other than `any` is the language pick's, skipped by a preset when the chosen language is not
-     listed. **For the owner:** the ten `Toward: none` entries that want a twin read (section 3's "as run").
-     Both PRs are in, so the worktrees under `lf1027` and `lfd1028` are removable. Also on `main` since PR #162: the
-     regenerated `analysis/data_census.tsv` (line numbers only).
-   - **The relocatable-image round is done and merged** (built through stage D on `relocatable-image/round`, off `main`
-     `15518394`, `main` merged through PR #169; [`relocatable-image-round.md`](relocatable-image-round.md)
-     sections 2..5 "as run" and "Before the PR", the reports
-     `C:\Users\kerok\bof3x-runs\ri1027\<group>\REPORT.md`, the proofs `c1\PROOF.md` and `c2\PROOF.md`; **merged as
-     PR #168, 2026-10-29**). The image is movable and the stub page gone ([`STATUS.md`](STATUS.md)); nothing a player sees
-     changed. The PR's day found what the stage D gate had skipped: the hosted `BOF3X_SHADOW='*'` suite, which
-     faulted in `field_misc`'s fuzz on a static-initialisation order the move created (`draw_pool`'s pointers,
-     fixed `41372e3c`, section 5 "Before the PR"). **Next**, for whoever picks the round's ends up (none needs the owner): the two sub-word reads not proven and the 729 not read (section 5, question 3);
-     the exit trace's stack scan in `bof3x.exe`. **Done since:** the run-time base's cost on the attract's pace,
-     measured the evening of 2026-10-29 (section 5 "Left": the cap at both bases, no effect); the fold's width,
-     `BOF3SH5` to `.pool`'s end, merged as PR #170 the same evening and proven on the ten routes at both
-     bases plus the lifted-mask pair ([`statehash-pool-fold.md`](statehash-pool-fold.md) 7).
-     **Developer switch:** `BOF3X_IMAGEBASE=0xA00000` takes `bof3x-A00000.exe` through
-     `bof3x-launcher-dev.exe`. **Traps paid for:** `Code(Code(x))` compiles; a word read from game memory is
-     already a place (`CodePlace` passes it, `Img` must not be applied); `tools/reloc_bare.py --check` lists a new
-     bare address - place it, or regenerate the list if it is a name. The PR is in, so the worktrees under `ri1027`
-     are removable.
+5. **Then a beta, then 1.0.** No beta is cut until items 1, 3 and 4 land (stage D doc, call 4). The routine is
+   [`releases/README.md`](releases/README.md); the notes `releases/v0.1.2-beta.2.md` (PR #304) describe a release that
+   was never tagged and list only the fixes to 2026-11-30. **What 1.0 holds** (call 6): the
+   [`owner-review.md`](owner-review.md) backlog worked through; a quicksave of any 1.x build loads in every later one;
+   the owner's play to the ending on Windows, Linux x86-64 and ARM64 Linux (the Pi); the macOS build on the owner's Mac; **Android handhelds with physical controls** (discussion #291's AYN Odin 2 Portal, whose owner offered to
+   test; issue #292), after macOS - the engine as a `.so` in SDL's Android project, a sideloaded APK, no touch layer.
+   Android phone apps (touch controls) come after 1.0.
 
-3. **The spell sweep** ([`spell-sweep.md`](spell-sweep.md); the tool PR #155, its fix wave PR #156, the enemy and
-   item sides on the disc-only installs and the sweep by enemy kind on item 1's branch). What is left of it:
-   - **Owed the owner's eye:** Super Combo's prompts under a Latin layer on the PC install (label group 24 now
-     takes the disc's half spaces, narrower than the PC's own) and the French disc's own first text in play; the
-     green popup over Ryu reading 543 where Raise Dead leaves 250, and Ammonia leaving status `0x2000` with HP 1
-     (both installs the same, so ours either way; IDEAS I52's harness for the PlayStation side, when wanted);
-     Ward's tilts by eye.
-   - **The boss sweep** ([`boss-sweep.md`](boss-sweep.md), 2026-10-27/28, branch `boss-sweep/integration`): the
-     `battle ID` op, crafted pre-fight saves ([`boss-fights.md`](boss-fights.md)) and `spell_sweep.py run --fight`:
-     fifteen fights played to the death on PC, US-disc and PSP, six of the seven boss-only skills cast by their
-     own boss; fight 35 (Gaist, Corona) reached by the owner's route `geist` on 2026-10-29 and Corona cast on the PC (its
-     section 8; the US-disc / PSP runs of it not done); left: the owner's calls in its section 7.9.
-   - **Issue #163, the Gaist's ash crash** (merged as PR #167, 2026-10-29; DIV-0186): D217's kind 0x6B overrun
-     ([`known-defects.md`](known-defects.md) D217 has the measurements). The ash captures `Sprite_Objects` record 2;
-     with the owner's `geist` save (crafted lineage) it is a Torch's freed record - 600 particles on PC and PSX
-     (Mednafen) alike - while a let's play crumbles the Gaist. The room for every particle is built and merged
-     (DIV-0186, PR #167). Still open: a natural save before the fight (the owner's or the reporter's), record 2
-     read on the PC and on Mednafen (`gaist_sampler.py` in `C:\Users\kerok\bof3x-runs\g35abc\psx`).
-   - **Not reached:** the stallion route's first fight (no pick within 300 frames); by-kind runs on a
-     PSP install; a PSP-JP install; a disc-built install's D.Zombie-class play of the twelve rows the twin read
-     placed (the Ward / Revive / Air Raid spells, area 121's band, scene 2's effects). The rows this item left
-     unplaced are answered by item 14's round ([`exe-gap-round.md`](exe-gap-round.md) 4a, PL):
-     `LinkedObjectD_Amounts` on PSP-EU and the PSPs' `Area121_BandHeights+0x1` placed, `WardMote_Tilts+0x8`
-     accounted unread (the PlayStation's table is followed by zero padding too), the regional
-     `EffectKind66_States` and `Rest3e_Windows` fields placed as the Western disc's own (DIV-0195).
-   - **Settled:** Foretell's blank box (the game's design, [`magic_s15.md`](magic_s15.md) 1); Howling's stall
-     (D391, the harness's); Nue Stomp (section 11, the Gooey's missing animation). The member and item sides keep
-     the fixed Defend blocks - a member-side cast that statuses a member could desync them (not seen).
-   The worktree `C:\Users\kerok\bof3x-runs\ss1026\wt_wave` is gone; the roots under `ss1026` are removable.
+6. **The SDL GPU render backend (IDEAS I63).** S1 to S3 merged as PR #302 (2026-11-30;
+   [`sdl-gpu-round.md`](sdl-gpu-round.md)), S4 as PR #306 (2026-12-01; the launcher's "Graphics API" box,
+   `api=d3d11|d3d12|vulkan`, DIV-0251; [`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) 2a to 2d). Direct3D 11 stays
+   the default. **Left of S4:** the owner's look at the page and at a window under each entry (a drag, F8, borderless,
+   minimise, the focus lost, 125 %, vsync), the ending's movie, frame times (4M item 1), and 4M's items 2 (a driver
+   forced absent), 4 and 6. The look's grain under Vulkan on the RTX 3060 Ti is left at the owner's word (2026-11-30;
+   DIV-0043 not amended). **S5 is staged, not launched:** S5a readies the renderer on the machines that exist (a build
+   with no Direct3D 11, the shaders as MSL, a GPU probe for the Pi, the Mac runners, Android); S5b, the first picture
+   on each system, waits for the based image and the x87 rewrite. Found 2026-12-01 and not re-measured since:
+   `quicksave_census.py check` had 783 objects with no rule (not in CI; its rules are behind the tree).
 
-4. **Issue #149's Bone Dance and cart** (PR #151, DIV-0182; [`magic_c2.md`](magic_c2.md) 2,
-   [`exe-immediate-places.md`](exe-immediate-places.md) 3). **Owed:** the owner's play of both. The owner's
-   `zombieDragonAndCartReset` route predates the recorder's F-keys, so its two F9 presses went in by hand (`hold f9
-   5`); the garrAbility side thread is settled (Garr's ability button does nothing by Capcom's own test; the cart's
-   "Maybe Garr would be able to push it..." is its unconditional examine text). Root `C:\Users\kerok\bof3x-runs\i149`.
+7. **Owed from the merges since `v0.1.0-beta.1`** (each doc's own list is the authority; [`owner-review.md`](owner-review.md)
+   has the owner's part):
+   - **State by name** (PR #290, [`state-by-name-round.md`](state-by-name-round.md) 4b,
+     [`state-by-name-proof.md`](state-by-name-proof.md) 10): the cause of the two title takes (`s100`, `s180`) differing
+     on Windows; the 32-bit task census; the owner's eye on F5's question and on the fishing menu's held leave choice
+     (DIV-0121's amendment, D439).
+   - **The layering and the scene fixes** (PRs #288, #303; [`scene-touchups-1125.md`](scene-touchups-1125.md); DIV-0071
+     amended, DIV-0246 withdrawn, DIV-0247, DIV-0041 amended for D284): the owner's eye on the scenes
+     (owner-review's sections of 2026-11-25 and 2026-11-29); the ten state-hash routes (not run; DIV-0071 is off in a
+     hashed run); a look at 21:9; the skies of kind 0x18's sub-kinds 0x15, 0x44 and 0x61.
+   - **A PSP disc's text on a PC install** ([`loc-build-psp.md`](loc-build-psp.md) 12; the last commit of PR #284): the
+     owner's play under `en-150` there. Open for the owner: the launcher calls `en-150` "European PlayStation script"
+     when the PSP built it; the PSP's English is not offered beside the European disc's (one tag).
+   - **The beta.2 hardening proofs** ([`hardening-1123.md`](hardening-1123.md)) left: `BattleFlow_TaskCurrent+0x38` in the
+     skip list or the fold for disc-built installs; `AbilityList_ForType` in the `rest_2e` fuzz group's callees; the
+     ten routes with smooth motion on; the hosted fuzz with `TownWarp` on.
+   - **Smooth motion** (DIV-0230, experimental, off by default; [`frame-interpolation.md`](frame-interpolation.md) 6):
+     the owner's play and eye (the row in owner-review's "Decided and built, not yet seen live"), the music by ear
+     (IDEAS I68); a ten-route proof of the smooth-motion fixes is not recorded; D426's fix (DIV-0237) wants a run at
+     `BOF3X_SPEED` above 1 and under the hosted `BOF3.exe`; the frame doc's item 19 open; the ground
+     pairing of PR #300 owes the owner's play.
+   - **The solo-character mode** (PRs #240, #277, #299; [`solo-character-proof.md`](solo-character-proof.md) 6e): the
+     save editor's Solo champion field not looked at; the harness could not end fight 35 with record 6 or fight 46 with
+     record 2; fight 22 and a won bout of fights 18 to 20 argued from the code only.
+   - **The New Game round** (PRs #247, #289; [`new-game-round.md`](new-game-round.md) 4g): the owner's play
+     (owner-review's section of 2026-11-14) and the PR's list not run by anyone (the 64-bit build in play, smooth motion
+     under the state hash, a PSP-only install laid out by the launcher, the new routes in fr-FR / de-DE / en-150, a name
+     through `save_convert.py`); no Mednafen reference of the PlayStation's screen (3a M10).
+   - **The romhack's behaviours and mods** ([`disc-patch-round.md`](disc-patch-round.md) 6a to 6d and 11,
+     [`mods.md`](mods.md) 12): all ten played by the owner under version 1.0; **1.4's rules are not played** (the warp's
+     learning, Ally in one of the five areas); the self-tests, the ten routes with the behaviours off and the fuzz on a
+     quiet machine (a run with `TownWarp` on and no mod layer stops at the title by design); `DoubleHitSwords` and
+     `SmokeSkill`'s encounter side have no automated cover; the owner's word on the leave pose skipped for masters 3, 5
+     and 9 ([`camp-masters.md`](camp-masters.md)) and on 6a's four choices; a mod added by itself played, both listed
+     mods on together, the mod under `en-150`; D416 parked, D418 open. A new version of a hack: measure it, then a
+     `[[patch]]` in `data/mods/known.toml`.
+   - **The drawn launcher and `BOF3.exe` out of the player's run** (PRs #266, #267;
+     [`launcher-portable.md`](launcher-portable.md) 14, [`exe-retire-round.md`](exe-retire-round.md)): a real key and pad
+     on the bind capture (Pause and NumLock after D427's fix); one install made through the Sources page on a screen;
+     the save editor used on a save and on a disc-built install; the Jukebox's and the save editor's drivers; the
+     release's archives on clean machines and Defender's verdict on the new executable.
+   - **The save editor** ([`save-editor.md`](save-editor.md)): the named rows (PR #243) never opened in the window;
+     chest positions not checked beside a chest in play; the owner's eye on the two file boxes; the pad does not move
+     through its dialog. Its next steps are under "In flight".
+   - **The Linux round** ([`linux-round.md`](linux-round.md); PRs #259 to #285): the owner ran the Linux ELF on the
+     laptop's desktop (PR #284: D434, D435 fixed) and the ten routes agree with Windows (PR #285). Left: D3, the
+     people's checks (tier 1's rows 5, 7 and 9 to 12 under Proton, the native build's checklist by a Linux tester);
+     with an AltGr layout and `BOF3X_OFF=KeyboardSdl`, AltGr's log line (DIV-0239's list); D431 (a crash in
+     `MoveFileKeep`'s third way leaves a zero-byte slot file); a 64-bit Windows battle on a disc-built install;
+     `ffmpeg` in the WSL for the PSP install's effects, voices and logo movie (the owner's).
+   - **Smaller:** the Cheats sub-tab's Page 2 (the third group has no sentence under its box); the save slot's EXP bar
+     (PR #235) has no full `BOF3X_SHADOW='*'` run, no state-hash run and no PlayStation twin read; a `table-edit` mod
+     added by hand on the Mods tab ([`image-layer-round.md`](image-layer-round.md) 6a); IDEAS I58's next step, EMI patch
+     mods; issue #109 (a randomizer): nothing staged, the `table-edit` kind (DIV-0213) the likely base; issue #313
+     (achievements): `recomplauncher.json` is in the release (PR #314, [`recomplauncher.md`](recomplauncher.md),
+     DRAFT).
 
-5. **The every-door sweep and the data diff** (PR #147; [`door-sweep.md`](door-sweep.md),
-   [`data-diff.md`](data-diff.md)). **Any recipe regeneration needs a `data_diff.py run` with the seven discs**
-   (data-diff.md 5) before CI passes. Run the sweep: `abc_run.py prepare --set us-disc`, then `door_sweep.py run
-   --set us-disc` (a scratch `--installs` with `discs` at `D:/bof3x-runs/discs`), about 43 minutes an install at
-   `--speed 4`. **Open:** (a) the owner's eye on area 135's marker when a save starts in zone 6 or 7 (DIV-0180
-   places it at its zone-4 start); (b) the owner's saves for area 54 (the rocket route) and area 104 (key item
-   0xA), and their reading of area 122; (c) a whole-sweep re-run with the taps (only six areas were); (d) other
-   donors (a chapter 1 save) for the indirect links' other alternatives, and the `eu` set's installs (their confirm
-   button is cross: `--confirm` and the preamble both); (e) a walking form, which wants each area's walkable cells.
-   The roots `C:\Users\kerok\bof3x-runs\everydoor` and `door135`.
+8. **A player's report.** **When a player files a report:** the template `.github/ISSUE_TEMPLATE/bug-report.md` asks for
+   the release's name (the zip's name, or the exe's Properties > Details > Product version, stamped by
+   `src/version.rc`), the Sources page's list and the language, the preset, what was done and seen, and the `CRASH n:`
+   block from `bof3x.log`; it says in bold not to attach the `bof3x.crash-*.dmp` files (game data,
+   [`crash-reporter.md`](crash-reporter.md) 3; CLAUDE.md rule 1) - if one is attached, ask for its removal before
+   reading on. A `CRASH` block is read with `tools/crash_report.py` (`--dll` for a stripped release; or
+   `llvm-symbolizer` on a layout-identical build of the reported commit); a report on a disc-built install wants the
+   install's shape rebuilt in a harness root (the i130 pattern, `D:\bof3x-runs\i130`). Issues #163 (the Gaist's ash,
+   D217, fixed by DIV-0186's particle room, PR #167) and #190 (the gene window, not seen since the alphas) are closed;
+   a new report of either reopens the reading ([`known-defects.md`](known-defects.md) D217). The owner-review sweep of
+   2026-11-08 is a proposal sheet the owner has not answered ([`owner-review-sweep-1108.md`](owner-review-sweep-1108.md):
+   40 strikes / 82 keeps / 29 questions; not verified since).
 
-6. **Issue #142's scene** (PRs #145 and #148; DIV-0125 amended, DIV-0181 / D360). **Owed:** the owner's eye on
-   the Dauna Mine exchange and on the other turns they remember (DIV-0181 is general: any sprite whose parts repeat
-   across images), and a state-hash run (render-only; expected identical). `BOF3X_POSELOG=1` and
-   `BOF3X_EFFECTLOG=1` are the instruments ([`input-script.md`](input-script.md)); the hosted all-original replay
-   of `minecartToZombieDragon` crashes at frame 742, so that route has no original side. **Issue #143** (the mine
-   cart): the route pushes twice on both installs; the reporter's screenshot shows Ryu at the cart, and
-   `Field_LeaderEffectTest` pushes only for member kinds 3 and 6 - ask the reporter whether Garr was in front, or
-   whether a battle, menu or save came between the pushes.
-
-7. **A disc-built install's exits** (issues #130 / #134, PR #136, [`exe-import-engine.md`](exe-import-engine.md)
-   7.8; #139, PR #144, 7.9; the descriptor holes closed by item 1's 7.11). **Next to track:** the same save - made
-   at the camp diary, not an F12 save - loads into area 62 on the PC install and into camp area 90, then the world
-   map, on the disc-built one, with every gap filled and with a JP-disc image, so not the exe image; the owner's
-   thought (2026-10-24): the area-read logic of a load may differ between releases. Start from the scratch
-   install's `fix2_run.log` against `game\bof3x.log` in the session scratchpad `i130`, then the save's area word
-   and what reads it on each install. The `gap` rows no disc has at a neighbour's displacement
-   (`Scena17_EndSteps`, `Equip*`, `Area121_BandHeights`) are answered by item 14's round (accepted unread, the
-   layer, and placed on the PSPs).
-
-8. **Issue #121's lift stall** (PR #135; [`issue-121-lift-stall.md`](issue-121-lift-stall.md); DIV-0158's pacing
-   floor, D357; the console flash DIV-0178, D358) and #118 / #120 (PR #129). **Owed:** the owner's play with the
-   floor (does instant text still feel instant?), a look at the flash, and the reporter's confirmation on the next
-   build. Instruments under `C:\Users\kerok\bof3x-runs\i121y`. The local branches `tools/recorder-fkeys` (in
-   `main` by patch, `d2089fde`) and `test/alpha4-fasttext` (a test build) are gone.
-
-9. **The sound-layer round** (PR #122; [`sound-layer-round.md`](sound-layer-round.md) sections 4..6, DIV-0169..0175)
-   and **fix wave 1023** (PR #117, DIV-0161..0168). **Signed off by the owner (2026-11-11): the listens are closed.** The two calls (D350, D344)
-   stay in [`owner-review.md`](owner-review.md) until answered by name; D340 (`caughFish` never draws the panel's marker) is held
-   with its measurement. The gate's runs and diffs: `C:\Users\kerok\bof3x-runs\sl1023\merge\`. The second twin-diff step's
-   private notes: `D:/bof3x-runs/frost/records_audit/REPORT.md` and `region_census/REPORT.md` (**the PC already
-   carries two US fixes**, so "the PC follows the JP" is not to be assumed per function).
-
-10. **The wide-ring round is merged** (PR #104); the owner's play of each change
-   ([`owner-review.md`](owner-review.md) 2026-10-21: the ring at a pulled-out camera and a quickload across widths;
-   the READY! banner and the *Fin* wipe; the table faerie in `dolphinBoss`; areas 31, 90, 198 framed; Garr at the
-   camps of areas 53 and 192). Every call is answered (round doc section 6); the end batch's measured gate is its
-   section 9. Left open by design: D292's kind 0x8D first frames (accepted), area 19's camera-out (no save reaches
-   it, [`wide-ring.md`](wide-ring.md) 8), the D300 rule's broadening (when a second example is seen). The round's
-   runs: `C:\Users\kerok\bof3x-runs\r_ring\<group>`.
-
-11. **The typed-data round is done through stage C** (PR #100; [`typed-data-stage-c.md`](typed-data-stage-c.md),
-   each step as run in [`typed-data-round.md`](typed-data-round.md) 3). Next in that line is I44's stage 3, the
-   relocatable image (staged, item 2), and IDEAS I49 (what `Battle_AutoTargetCheck`'s `+0xBA`
-   test means, after `kEnemyHp` became `kEnemyIntel`). **The method that held** (stage C's section 1):
-   `tools/codegen_same.py` against a baseline build of the base commit after every batch, `0 differ`; after every
-   typing pass a read-only family audit by other agents, because the gate cannot see a pointer typed as the wrong
-   struct; build before calling anything done. A new typing pass builds its own baseline worktree (the old ones were
-   removed 2026-10-21). Stage C's scratch: `C:\Users\kerok\bof3x-runs\c_typed` (the coordinator's log `RESUME.md`,
-   the briefs, the audit reports `audit\`); stages A and B's scratch is deleted.
-
-12. **The PlayStation verdict pass and the battle twin-diff** (2026-10-23, PRs #115 and #116; the remainder PR #123):
-   `tools/region_twin_map.py` maps the US disc's function starts onto the JP overlays by masked instruction words
-   (4,131 of 4,397 exact) and onto the PC through our `(PSX 0x...)` citations and the propagated pairs;
-   `tools/twin_bundles.py` puts a takeover beside its twin for reading. With it: every ledger line that said
-   Unknown or Not read is answered (seven the port's, three Capcom's), the 21 known-defects left for the owner
-   carry a **PlayStation** paragraph (D102 / D103's reach, D187's count, D221's tag and one D238 item the
-   port's), and 377 battle takeovers read beside their twins gave D335..D339 (the scaled damage's width, two
-   unsigned coordinate reads, the effect preload's missing voice cut, a dword read, four wrong propagated pairs)
-   and the owner's three calls ([`owner-review.md`](owner-review.md) 2026-10-23). The dragon AP drain's halving
-   is confirmed on the PlayStation. **Later the same day** the read ran over the remaining targets (game/00,
-   start, shop, area030, the scenario and area overlays, the boot exe: 955 bundles, fifteen agent-reads) and
-   gave D340..D347 (a fishing-panel offset, two `+0x70` writes, an object-kind pointer, the inn night's lost
-   pause and resume, a skipped save message, three empty positional-sound hooks, `Music_Play(0xFF)`, the
-   ten-frame fade where the PSX cuts), D34's remove side, D339's longer list, DIV-0030 / 0027 / 0057 / 0092's
-   PlayStation lines answered or corrected (`0x8015DDF4` is `SsSepStop`, not a restart), two citations and
-   `region_twin_map.py` fixed (any `PSX 0x...` on a marker's line; a pair matches its own overlay only). Both next
-   steps (the typed-record offsets and the 128 US-vs-JP functions) ran 2026-10-23 evening (fix wave 1023, item 9). **The remainder** (2026-10-23
-   night, `audit/twins-remainder`): the "193" was 752 under the old reader - `region_twin_map.py` now reads every citation form and 497 markers
-   were added (19 withheld with reasons, [`twin-pairs-check.md`](twin-pairs-check.md)); `psx_pair.py check` flags
-   propagated pairs the `us_jp.tsv` map contradicts and retired 38 (3,292 left; D339 amended: two of its four were
-   right, read against the wrong overlay) - **a fresh `propagate` brings them back: run `check --retire` after it**;
-   the records audit's N1 / N2 / N4 / N5 typing pass (`height_whole` s16, the enemy drops, `skill_class`,
-   `PartyMember`'s armour / hp scale / crit chance / four ability lists) with `codegen_same.py` 0 differ against
-   `main`'s build, audited read-only by a second agent and its five findings fixed. The main checkout's
-   `analysis/pairs_propagated.json` is the retired set. `docs/effect_1e.md` and `install-gap-pairs.md` still cite
-   `0x801DA068` (the function before the twin). Maps and bundles: `D:/bof3x-runs/frost/` (`map`, `pilot`, `verdicts`); the private notes in `docs/gitIgnored/`.
-
-13. **The owner's checks** (each in [`owner-review.md`](owner-review.md), newest first):
-   - **2026-11-14** (owner-review's section of that date): the New Game round's play (item 18). The smooth motion
-     row (owner-review "Decided and built, not yet seen live") and the merges of 2026-11-12..14 that owe a play but
-     have no owner-review section yet: the solo-character mode, the romhack's 1.4 rules, a patch added by itself,
-     the mod under `en-150` (item 00).
-   - **2026-11-12** (owner-review's section of that date): struck at the owner's word - the ten romhack behaviours
-     under 1.0, the learn cheat, DIV-0208's heal, the mod's names and descriptions, the PSX logo movie and jingles,
-     DIV-0203's German, DIV-0189's sort, the ending scenes, D406's listen. Still open from that play: a `table-edit`
-     mod added by hand, the Cheats tab's Page 2.
-   - **2026-11-11** (owner-review's section of that date): the sound-layer round signed off; the save editor used as a
-     converter, an edited save played, a PC-made card read in Mednafen. Still open there: D350 and D344.
-   - **2026-11-07** (owner-review's two sections of that date): the ending scenes approved in play; the 64-bit
-     build heard right, D406's listen after its fix owed; DIV-0203's German on a rebuilt `de-DE` layer.
-   - **2026-10-28..31** (owner-review's section of that name): the exe-gap round's listens and DIV-0195's boxes
-     (item 14); the Preset page opened and toggled, the other three presets not played (item 2); the item sort in
-     play (item 0, DIV-0189). Struck 2026-11-07 night: the enemy-information cheat (DIV-0187) and the no-fail
-     cheats (DIV-0188), both played with and working well.
-   - **The away day of 2026-10-27** (item 1): the faerie operand's call, area 9 on a PSP-built install, the
-     fishing spots, the kind sheet, the seven boss-only skills' routes (the stp pairs seen, owner-review).
-   - **The spell sweep's looks** (item 3), **the sound-layer listens** (item 9), **issues #121, #142, #149** (items
-     8, 6, 4).
-   - **The reading-row round** (item 19): play of the furigana row, F4, a second language and the Mods tab's
-     install; nothing to decide unless the gap reads wrong in play.
-   - **The wide-ring round** (item 10): play of the five changes; nothing to decide.
-   - **Quicksaves** (DIV-0145..0147): not played yet; whether F6 / F7 get an on-screen line (logged only today, as
-     F12's is, DIV-0032); IDEAS I47 (one translation's quicksave loaded under another) when they want it.
-   - **From the button round (PR #85):** record the minigame starts with `BOF3X_RECORD`
-     ([`button-routes.md`](button-routes.md) 5; **the rope pull is recorded, `ropeMiniGame.txt`, 2026-10-30** - six sites
-     left) and look at the contact sheets; `Scena19_Run0`'s R1. **The root
-     `C:\Users\kerok\b_rc` that held the placed saves and the sheets was deleted 2026-10-21**: before the owner's
-     check, re-prepare a root under `C:\Users\kerok\bof3x-runs\` and regenerate them (`button-routes.md`'s commands,
-     `abc_run.py prepare --set sigma`, `sigma_saves.py`, `sigma_sheets.py`, with the new root). **From PR #81:** the stale-install prompt in a real start, the PSP-only title in play, D310.
-   - The ultrawide round's and the away day's looks, listens and calls (owner-review's 2026-10-14 and 2026-10-13
-     sections); Peco's EXP table (item 22).
-
-14. **The exe-gap round is merged as PR #176** (2026-10-31; [`exe-gap-round.md`](exe-gap-round.md) 4a
-   "as run", 7 the owner's calls; the end batch's record with it). Five groups merged the same day: AC (`recipes/exe-gaps-accepted.tsv`, 221 rows, the CI check),
-   AU (DIV-0192 the loss tune on disc-only installs, DIV-0193 `SaveSlotBlank`, DIV-0194 the European disc's own
-   banks; D320 and D257 fixed), PL (three families placed, DIV-0195 the Western disc's regional fields - the
-   owner's word: "using the PSX bytes for a psx-only build instead of saving hardcoded values is fine" - and the
-   Identify words engine-own), JA (the `ja-JP` layer's kinds 7..15 from the Japan disc, nine amendments, D280
-   closed), ST (the accepted answers travel in the image's `data.toml`; a disc-built image with an unanswered
-   gap, or built by an older release, is refused at start by default; DIV-0101 amended). Gap rows a build
-   40 / 41 / 44 / 44 / 18 / 18 / 16 (US, EU-en, FR, DE, JP, PSP-JP, PSP-EU), every one accounted, 9 pending (the
-   FR / DE music-player labels, the owner's open question). **Every existing disc-built install is rebuilt**
-   (the launcher's stale prompt names the `exe` step). **Owed the owner:** a listen to the loss tune and the PAL
-   banks on a European disc-only install; the eye on DIV-0195's regional boxes on a Western PSX-only install, and on the empty save slot. JA's four sheets were seen and approved by the owner the same afternoon, and the Config labels got the owner's
-   rule as DIV-0196 (`ConfigLabelJapanese`: left-aligned at the row box under a Japanese layer).
-   **The end batch ran unattended after the merge and passed whole** (section 9a: 77 route runs on the seven
-   rebuilt installs under the default, the read watch at 0 of 60 ranges read, the PC install's state hash with no
-   game-page difference against the pool-fold proof's runs; `end\REPORT.md`). **Owed the owner, new:** the word on a
-   fresh `cn_<route>_orig4` re-record with the current saves (the references carry the standing SunderLoop and
-   slot-6 signature).
-
-14a. **The 64-bit build round: stages A..D done, stage D merged as PR #207 (2026-11-07)**
-   ([`x64-build-round.md`](x64-build-round.md); the owner's four calls of 2026-11-01 in its
-   section 7: the narrow image, x86-64 Windows alone, a developer build and a second release artefact, SDL3).
-   Stages A and B merged as PR #183, stage C as PR #187 (2026-11-02): `cmake --preset x86_64 && cmake --build
-   build-x86_64` links a 64-bit `bof3x.exe`, `bof3x.dll` and launcher that play every route; stage C's proof is
-   section 5 (root `C:\Users\kerok\bof3x-runs\x641101\proof`), its one defect `Music_Pump`'s handle array,
-   fixed in #183. **Stage D is section 6 "as run"** (root `C:\Users\kerok\bof3x-runs\x641107`; worktrees
-   `wt_ci`, `wt_music` and the branches `x64/d-ci`, `x64/d-music` merged into it, removable):
-   - **The audit is a command now:** `tools/width_census.py --list width_if|low32|handle_array|ptr_overlay`
-     (`analysis/width_census.tsv`, `--check` in CI). On the tip: 16 width `#if` blocks in 10 game files, 15 asm
-     pairs by [`x64-asm-policy.md`](x64-asm-policy.md) 8 and `Music_Pump`'s logic fork; no `Low32()` narrows an
-     address the design places above 4 GB (the classes outside the design read one by one, section 6); the
-     handle-array class has three rows, the pointer-overlay class none over the image. No DIV entry.
-   - **The runs:** the moved base through the mixed copy (the 64-bit launcher has no developer launcher to
-     forward `BOF3X_IMAGEBASE` to), combat identical on every tick with `BOF3X_STATEHASH_FOLD`; the stackwatch
-     on `field_menu` and `menu_screens` agrees with the other eight (slice 0 `0x5508` of `0x8000`); the WAV pair
-     of `shop` under DIV-0201 and `BOF3X_OFF=SoundSdl`: **the song lies 546 ms later in the SDL3 dump**, the
-     effects in place; the owner's ear hears nothing late (2026-11-07), so the figure is the dump's model.
-   - **The ear beside the hash:** `tools/music_heard.py <copy>/bof3x.log` after a route run with `--env
-     BOF3X_MUSIC_LOG=1` ("How to run things"); `Sound_Tick` logs a `ring` line every 60 frames under the
-     switch. Fails on the defect's shape (a track playing with no advance of the heard sample); the ten routes
-     on the 64-bit exe host pass it, `shop` on the 32-bit one too, and stage C's pre-fix `shop` log fails it.
-   - **CI and release:** the `x86_64` job of `build.yml` is a gate with the import check; `release.yml` builds
-     both widths, signs six binaries in one jsign call and attaches `bof3x-<tag>-win-x64.zip` beside the 32-bit
-     zip, which stays the player's default ([`releases/README.md`](releases/README.md)). The six-file jsign
-     call has run: the `latest` builds of PR #208's and PR #209's merges passed (`gh run list
-     --workflow=release.yml`, 2026-11-08; PR #207's own run was cancelled by the next push); the beta's draft is
-     its first `v*` run.
-   **The owner's listens, 2026-11-07, on the 64-bit build:** the inn's night, the combat loop and the voices all
-   sound right (the first play of the 64-bit build), so the 546 ms figure is the dump's model, not the ear's; one observation became D406 (a quick-load during a battle
-   voice played the voice before the song returned: the rebuild's order, measured at 10 ms on both widths and fixed by DIV-0145's amendment the same day; the owner's listen owed). **Seen on
-   that play: the Capcom movie has no picture on the 64-bit build - D407, Windows ships no 64-bit Cinepak
-   decompressor (`iccvid.dll` is in `SysWOW64` alone), so stage C's "plays to its end" proved the pump, not
-   the picture; the fix is IDEAS I7 (a decoder of ours), built the same day as DIV-0205 and merged in this
-   PR (item 0a); the owner saw the Capcom movie through it on the 64-bit build the same evening.** Still owed (owner-review):
-   the Sources page looks right (its
-   list read from an earlier build's config; an import from the 64-bit launcher is unexercised). **Traps paid:** a quit-ended recipe copy must lose the recipe's own `end` line or the quit never runs;
-   a moved run's hash wants the `0x400000` side recorded with `BOF3X_STATEHASH_FOLD=<base>`; the hosted
-   `BOF3X_SHADOW='*'` suite takes about forty minutes - count its log's lines a minute apart before calling it
-   hung (one run was killed half-way on a stale tail and had to be run again).
-   **After this round:** IDEAS I53 (the wide image, one struct at a time, gated by the hash) and I5's
-   translation-unit layout, at the owner's word; the first non-x86 target is a round of its own (section 9).
-
-14b. **The source-layout round is merged: stages A, B0 and B as PRs #207 and #214, stage C, the cleanup round (I60) and stage D's proof as PR #217 (2026-11-10)**
-   (off `main` `1a817eba`, 2026-11-09; root `C:\Users\kerok\bof3x-runs\slc1109`: worktree `wt`, scripts and logs
-   `scratch`, the launcher copy `c_L`, the baseline `base3`, the agents' worktrees `k1`..`k4` and reports
-   `reports`; [`source-layout-round.md`](source-layout-round.md) section 5, "Stage C as run" and "The cleanup
-   round, I60, as run", the owner's calls in 7c; [`source-layout.md`](source-layout.md) is the tree's reader,
-   generated by `tools/source_layout_doc.py`). **Stage C:** `tools/retire_shells.py` moved the 253 fuzz files and
-   158 files of ours whole into their folders and retired 177 pure shells. **I60, the same evening, before
-   stage D at the owner's word:** `-fno-auto-import` (the gate's baseline is now `slc1109\base3`, `main`
-   `7f215457` plus the flag; no `refptr` class left); 41 more seams to their group's lowest function's file;
-   four agents (K1..K4, 70 files) put each switch and its arming beside its reader, the arming in the unit
-   file's `_Inject()` or a new `<Home>From<Group>_Inject()` on the line after the group's; 39 files left as
-   pure shells retired, 119 files of ours stay. Both gates **0 differ** against base3 (1,881 exception rows);
-   the hosted shadow suite, the exe host and the moved image exit 0, the 963 self-test lines the same as stage
-   B's (`scratch\i60_st`); the censuses regenerated, no count higher; every CI check passes locally.
-   **A regression of stage B's, on `main` from PR #214 until PR #217 merged:** stage B left `IsEnabled` checks running before the bind they test -
-   the reading row is never armed (silent), and `BOF3X_TEXT_SPEED=1`, `BOF3X_UNLEARNED_BLUE=1`,
-   `BOF3X_ENEMY_INFO=1`, `BOF3X_NO_FAIL=1` each stop the game at start. Repaired on this branch, and
-   `InjectReport` now stops the game for any `IsEnabled` asked before its `Inject`.
-   **Stage D ran 2026-11-09 22:50 .. 01:13** (round doc 6, "Stage D as run"; `slc1109\d\proof_d.sh`, output
-   `d\proof_d.out`, hashes `d\sh`): ten routes, five runs each (the branch's build, `main` `7f215457`'s own
-   build, folded, moved to `0xA00000`, x86_64), all 50 `rc 0`. Branch against `main`'s build: identical on five
-   routes, the rest only on pages that differ between two runs of one build (`0x6C3000`'s heap pointers on
-   caughFish / masterAndManillo / worldMapAndAreaTransition, the sound page `0x7DE000` on combat, whelpBoss's
-   VRAM window on `main`'s run); dragonTransform's moved run differed once on 28 pages and was identical on
-   the second pair. **Merged as PR #217.** Owed: the owner's
-   eye on the reading row, which no route covers. **The `orig4` pairs are stale against `main`** (answered 2026-11-18 by the `orig5` pairs, item 15; both builds
-   fail them alike): record them again at the merged tip before they gate anything. **Left of I60:** the self-tests written in a
-   file of ours (to fuzz files, with I61), five files whose arming runs before their self-test, the six
-   `<group>_ours.cpp` names, the mover's reconciliation (the tool on `main` is B3's; B5's `df5c19ce`,
-   `cff3a6a0`, `984b1478` and B2's `35518a3e`, `2e28ee7d`, `25f8d0eb` were lost at the merges and none applies
-   as a patch), I48's comments (stage E). **Commands:** the gate is `scratch\gate.sh TAG` (both widths against
-   base3), the build `scratch\build.sh TAG`, the self-tests `scratch\st.sh`. **Traps paid in I60:** a check
-   that asks `IsEnabled` belongs after the bind it tests, in the file that binds it; an agent's zero-context
-   `git apply --cached` lands hunks lines off (gate per commit, or squash the branch); after each merge prune
-   the exception rows the gate calls unused, since one group's variable can undo another's row; a loop that
-   deletes stale objects must name the target's object directory or it deletes every target's.
-   **Traps paid in stage C:** a build directory
-   that saw files in their old place keeps their objects and the gate reads them too - delete the objects
-   whose source is gone before gating; a whole-file move changes `__FILE__` and a deleted include line changes
-   `__LINE__`, both code on x86_64 (`--moved-map` for the first, two comment lines in `scenario_harness.cpp`
-   for the second, until stage E); a here-document passed to `python -` loses a level of backslashes on this
-   machine's tool path - write a script with a regex or an escape to a file; the census files key by path, so
-   substitute the moved paths first (a commit of its own) and regenerate after, and `typed_left.py` runs once
-   on the committed list. **Traps carried from stage B:** the git stash list is shared by every worktree of a
-   repo (no stash); `git commit --amend` loses the trailer; shadow suites of several builds on one game
-   folder collide (run alone, wait for the log); a merge of two groups that moved out of one source is
-   resolved by "what both sides kept", then parsed and scanned for statements at brace depth 0; an exception
-   table or a static local follows its function. **The main-side finding is answered (2026-11-18):** the shop
-   route's signature that moved between b7bd1d29 and 7f215457 (`0x66C000` / `0x7E1000` / `0x7C9000` at ticks
-   2714..2757, a mode transition one frame apart after the `r2` confirm at recipe frame 2579) is DIV-0201's - a
-   hosted run with `SoundSdl` off has none of those pages ([`state-hash.md`](state-hash.md) 6, the `orig5`
-   line). Removable now that PR #217 is
-   in `main`: every worktree under `slb1108`, `slb1109`, `sl1107` and `slc1109`, and the launcher copies beside them
-   (2026-11-15, `git worktree list`: `slc1109\k1` on `source-layout/k1`, squash-merged as `e17b74e5`, and
-   `slc1109\base3`, which stage D has outlived but which the I60 remainder's gate above still names as its
-   baseline).
-15. **The state hash's route pairs are `cn_<route>_orig5` / `_orig5b`** (2026-11-16 and 2026-11-18, a build of
-   `main` `df083903`, [`state-hash.md`](state-hash.md) 6, which has each route's signature and the switches that
-   remove it; ours before a change is `cn_<route>_m1116`, for `statehash.py diff`). They stage the owner's save
-   list: a change of the saves in `bof3\` makes them stale. Record or check only on a quiet machine -
-   `D:\bof3x-runs\orig1116\chain3.py` waits for one and sets aside a run made beside a compiler. The `orig4`
-   pairs (2026-10-23 at `main` `b13eb30a`) were stale from 2026-11-11; the `orig3` pairs of 2026-10-20 went
-   stale at the reading-row round's tip (D330). Open from the `orig3` reading: which of the button round's glyph changes moves `masterAndManillo`'s pages
-   (not DIV-0138 or DIV-0140 alone), and `Sound_Banks`' heap pointers on whelpBoss (a skip-list candidate). Scripts
-   of that reading: `C:\Users\kerok\bof3x-runs\away1020`.
-
-16. **Open technical items, no owner needed:**
-   - **The ultrawide round's own** ([`ultrawide-round.md`](ultrawide-round.md) 5b and the group docs): the six
-     `# save` headers D298 names; the band census's two follow-ups (D299) and a `+0x83` column naming a census row's
-     script; a log line for case zero's north steps; a `gameover` hash at 1 and 2 against narrow for D285; the four
-     CPU readers of the grab (D297); `inject_all.cpp`'s comments at `MenuDrawHelpers_Inject`, `Rest2G_Inject`,
-     `Rest2H_Inject` and `Rest2F_Inject` ([`ultrawide-slides.md`](ultrawide-slides.md) 9).
-   - **The all-calls tracer stalls** a hosted run before any recipe frame (D276,
-     [`hidden-start-scan.md`](hidden-start-scan.md) 8): bisect the DLL.
-   - **The JP world map's camera** (D281, [`abc-sweep-1013-jp.md`](abc-sweep-1013-jp.md) 3.3).
-   - **Groups 17 and 18 from PSP-EU and ja-JP** ([`labels-1013.md`](labels-1013.md) 7): not built.
-   - **The `_pre1013` entry lists** in `analysis/`: remove once nothing reads them.
-   - D270's look owed; D284 fixed 2026-11-25 (DIV-0041's amendment), D285 not traced; D287 (the launcher's clipped lines); DIV-0064's 2026-10-18 amendment confirmed by the owner 2026-10-31
-     the owner's confirmation.
-
-17. **The follow-up round: disc-only and PSP polish** is folded into item 14's round (group AU: D320; PL: the
-   PSP-EU image's remainder, [`exe-image-twins-1013.md`](exe-image-twins-1013.md) 6, where a reader is found).
-   D257 (the PAL banks) was answered and fixed there (DIV-0194). Left to the owner: D256's framing, a look at a
-   PSP-EU title capture ([`owner-review.md`](owner-review.md), the PSP-only round's "Still open").
-
-18. **The New Game round is merged as PR #247** (2026-11-15, `main` `ce75c996`; staged by PR #237 on 2026-11-12;
-   [`new-game-round.md`](new-game-round.md) 4d, 4e, 4f, 4g; IDEAS I34; DIV-0231..0236, DIV-0016, DIV-0020 and
-   DIV-0075 amended, D18 and D421 fixed, D422 open, D423 and D424 fixed). **The proof ran before the PR** (4g,
-   2026-11-14, tip `63b44ba1`, quiet machine): the ten state-hash routes with the round's switches off identical to
-   `main` as merged, and the new routes (`newGameName`, `newGameOriginal`, `newGameBlankName`, `newGameQuit`)
-   deterministic, their pairs in `D:\bof3x-runs\ng1114\pf\root\sh`. `tools/input_run.py` turns the two New Game
-   switches off for every route unless the recipe has `# screens new-game`. **The PR's two open calls:** the tier of
-   DIV-0231 and DIV-0232 (answered by the owner on 2026-11-15: Intent) and D422 (to be fixed) - both this session's
-   work in flight (item 00). **Owed:** the owner's play ([`owner-review.md`](owner-review.md), section "2026-11-14, the
-   New Game round"); and, not run by anyone (the PR's list): the 64-bit build in play, smooth motion on under the
-   state hash, a PSP-only install laid out by the launcher, a `psp-eu` layer rebuilt with the `START` word, the
-   renamer by a player's route and its slot path with save and reload on the final tree, the new routes in fr-FR,
-   de-DE and en-150 under the state hash, a name through `save_convert.py`, `dialog_test.py`. No Mednafen reference
-   capture of the PlayStation's screen was taken (3a M10). The research is
-   [`name-entry-restoration.md`](name-entry-restoration.md). The empty save slot the round was first to carry is done by
-   item 14's round (DIV-0193 `SaveSlotBlank`). The round's worktrees under `D:\bof3x-runs\ng1114` and
-   `C:\Users\kerok\bof3x-runs\ng1112` hold branches with nothing outside `main` ("In flight").
-
-19. **The reading-row round is merged** (PR #106; [`reading-row-round.md`](reading-row-round.md), status and "as
-   built" at its top; issue #97; IDEAS I21 and I50). The dialogue box draws an optional reading row over each text
-   row from kind-18 side chunks - furigana from the player's `ja-JP` layer (DIV-0155, the readings shipped as the
-   first mod zip, DIV-0157) or any other held language (DIV-0156, every ordered pair built by `setup`); two row
-   pairs a page at pen y 2, 9, 21, 28; F4 hides the readings (`ruby_key=` / `BOF3X_RUBY_KEY`, `none` frees it);
-   chosen in the launcher's *Row above the text*. **The afternoon's three changes, all merged:** under a layer a
-   timed box stops for a confirm press and the offset-pen / effect pages are composed, so the new game's opening
-   shows the second script (group OS; DIV-0155 / DIV-0156 amended; sheets
-   `C:\Users\kerok\bof3x-runs\rr_os\sheets\`); the dropdown is hidden unless the Mods page's *Extras*
-   sub-button's toggle (`ruby_ui=`, on by itself when a reading-row mod is added) shows it, and Settings closes the
-   gap (group LX); `setup` carries an install's saves across a re-run (D331 fixed - before it a re-run removed them
-   with the previous game folder); and the second mode re-flows pages, never rows (group NR: every authored row
-   kept, a third text row to a new page, a write-time check that no composed row is wider than its authored one,
-   D332 fixed; about 3,700 more pages on a Japanese main, the owner's trade). Findings D326..D332. What is next:
-   - **The owner's call:** the next-page arrow at a timed stop (today it is the plain end-of-message wait, no
-     arrow; drawing one is a renderer change and a DIV amendment, OS's hand-back) and D332 (English over
-     Japanese: the opening's speaker names are glyphs, not an insert, so the re-break runs a name into its speech
-     and one row reaches the frame).
-   - **The owner's play** of the sheets' scenes ([`owner-review.md`](owner-review.md) 2026-10-22, "to play"): the
-     dolphin fight with furigana, F4, English over Japanese, the Mods tab's install of the zip. Sheets in
-     `C:\Users\kerok\bof3x-runs\rr_rr\shots\sheets\`.
-   - **The gap**, only if the owner reads it otherwise in play: built as 1.5 units of clear space over and under a
-     reading (the nearest even spacing to "2 and 2" on the unit grid; 2.5 / 2.5 at pitch 21 is the other even
-     choice), one table, `msgbox.cpp` `kRowTable` ([`reading-row.md`](reading-row.md) 3.3, RR's hand-back 4).
-   - **The readings follow-on group** (decided 2026-10-22, owner-review). **The agent pass ran 2026-10-22**
-     ([`readings-audit.md`](readings-audit.md), `tools/ruby_audit.py`): 6,014 distinct messages read blind by 21
-     agents, 21,207 words diffed against the builder's, 92.3 % agree; 279 disagreement lines judged, 178 candidate
-     rules in `C:\Users\kerok\bof3x-runs\rr_audit\candidate_readings.toml` with the sheet `proposals.md` beside
-     it, each rule's reach measured. **The owner's read of the sheet is what is next**: the plain rules of its 3.1
-     go in as written, the OVERREACH bin wants narrowing (来る, 長, 実, 者, 戦, 方), the 13 owner calls a decision
-     (賢樹, 外海, 海人 ...). Found on the way: a sidecar rule keyed on a compound Sudachi splits (大武会 as 大武 +
-     会, おおたけ for だいぶかい; 34 such rules) matches no token - **a multi-token rule in the builder** is the
-     follow-on, or `--dict full` measured against the 34 first. Still to do from the group: `data/furigana/lexicon.toml`
-     from the owner's machine so a player's build needs no SudachiPy, and `--compare` with fugashi + UniDic (not
-     installed here). Derived files in the harness root only (D328).
-   - **The release gate:** SudachiPy and its dictionary are not bundled (`tools/make_release.py` `NOT_BUNDLED`), so
-     a player's `setup` with the furigana mod installed stops loudly until the lexicon lands or the owner decides to
-     bundle (about 70 MB). Do not release the mod zip as playable before one of the two.
-   - **The state-hash pairs** (D330): re-recorded 2026-10-23 as `orig4` (item 15); the round's own gate was
-     ours against the base tip's runs (`C:\Users\kerok\bof3x-runs\rr_rr\statehash\`).
-   - Not reached: AREA014's scarecrow and AREA150's prompt (no route or save), the faerie village's tutorials (no
-     recipe), Japanese over English on a capture; a page whose text rows are all empty draws no readings (none
-     seen; a rule is the contract's call, RR's hand-back 6). Hand-backs:
-     `C:\Users\kerok\bof3x-runs\r_ruby\{fb,ml,pr,rr,sb,sl,os,lx,nr}\HANDBACK.md`.
-
-20. **Work that needs no owner** (each doc's own list is the authority):
-   [`exe-import-engine.md`](exe-import-engine.md) 5's remainder; [`cache-read.md`](cache-read.md) 10; the music's
-   long-fade row ([`music-open-ends.md`](music-open-ends.md) 4) and `SsUtKeyOnV`; the loop rows `084`, `109`, `130`
-   ([`wav-dump.md`](wav-dump.md) 5); the exe's remaining Chinese
-   ([`exe-chinese-remaining.md`](exe-chinese-remaining.md) 3 and 7).
-
-21. **Small, left over:** [`round-14-cleanup.md`](round-14-cleanup.md) 4's last paragraph; the 61 run-time raw calls
-   ([`round-13-cleanup.md`](round-13-cleanup.md) 1.3); E2E's 19 unreachable names
-   ([`round-13-review.md`](round-13-review.md) 3); the PSP's eleven map-band changes; Capcom's type-1 routine;
-   DIV-0041's terrain margin at the bridge's edge cells; `Sprite_FlashClut`'s row mask; seven older hosts in
-   `entries_logic.txt`; `importer.py verify`'s `opt/area4-walls` note on a US-only cache; `dragonMenu`'s frame 720.
-
-22. **Revisit: the PSP's Peco level table is a repair, not a rebalance** (read 2026-10-16; owner's call). DIV-0104 /
-   DIV-0111 and their docs call roster index 6's 249 differing `Char_ExpTable` bytes a PSP balance change; decoded
-   row by row they are **one row inserted** (the PSP adds a level-36 row; the PSX's last row is all zero), Capcom's
-   defect by the PSX-twin rule, which the PSP fixed. **To do:** (a) the owner decides whether it becomes a
-   Sensible-tier repair on every install; (b) reword those entries; (c) name the six gain stats; (d) see Peco 97 -> 99
-   in play. A second gap (41 -> 42 on the PSP) and Peco's empty level-1 ability are in the same reading (session
-   9c821506's scratchpad).
-
-23. **After the first signed release** (`v0.1.0-alpha.3`): submit the binaries' hashes as false positives to
-   Microsoft and Avira; pin jsign's jar by hash ([`releases/README.md`](releases/README.md) "Signing").
+9. **Owed from the rounds before `v0.1.0-beta.1`** (one entry each; the pointer holds the detail; the owner's part is in
+   [`owner-review.md`](owner-review.md)):
+   - **The ending scenes** (PR #209): `tools/recipes/myriaFightAndEnding.txt` saves over slot 0 near its end on purpose:
+     replay with `--slot0-hold`; at `--speed 8` the roll and the *Fin* disc fall off the recorded frames. `kFinRadius` in
+     `scena_sc15.cpp` is the one constant if the owner says "tighter" or "wider".
+   - **The FMV decoders** (DIV-0205): a 4:3 fit without a whole multiple is the untried `HALFTONE` path.
+   - **The no-fail minigames** (DIV-0188; [`cheats.md`](cheats.md) 7): the next minigame when the owner records its start
+     (`BOF3X_RECORD`): the antenna, the ram or the dock's parts menu (the crane and the sailor's tides are left out, the
+     owner's call of 2026-11-03). The pattern: read the judgement (a `watch` / `peek` replay finds the subsystem when the
+     docs do not), guard it on `Cheats_MinigameNoFail()`, a losing variant of the route seen to go on, the table in
+     `cheats.md` 7.
+   - **The away day of 2026-10-27** (PR #158): the census routes not reached ([`stp-census.md`](stp-census.md) 6.5: the
+     minigames other than fishing want the owner's recordings); the owner's 2026-10-27 lines in owner-review.
+   - **The ledger-fields round** (PRs #162, #164; [`ledger-fields-round.md`](ledger-fields-round.md)): the owner's eye on
+     the Preset page at 200 % scale; the ten `Toward: none` entries that want a twin read (section 3's "as run"); the
+     fixture TSVs under `tools/launcher_host/` not checked in CI; the `BOF3X_OFF=` log line cut at about 1 KB; which
+     sound name makes `0x7DE000` vary.
+   - **The relocatable-image round** (PR #168; [`relocatable-image-round.md`](relocatable-image-round.md) 5): the two
+     sub-word reads not proven and the 729 not read (question 3); the exit trace's stack scan in `bof3x.exe`.
+   - **The spell sweep and the boss sweep** ([`spell-sweep.md`](spell-sweep.md), [`boss-sweep.md`](boss-sweep.md)): the
+     owner's eye on Super Combo's prompts under a Latin layer on the PC install, the French disc's own first text, the
+     green popup over Ryu reading 543 where Raise Dead leaves 250, Ammonia leaving status `0x2000` with HP 1, Ward's
+     tilts; the boss sweep's calls (its 7.9); fight 35's US-disc and PSP runs. Not reached: the stallion route's first
+     fight; by-kind runs on a PSP install; a PSP-JP install; a disc-built install's play of the twelve rows the twin
+     read placed.
+   - **Issue #149's Bone Dance and cart** (PR #151, DIV-0182): the owner's play of both.
+   - **The every-door sweep** (PR #147; [`door-sweep.md`](door-sweep.md)): run it with `abc_run.py prepare --set
+     us-disc`, then `door_sweep.py run --set us-disc` (a scratch `--installs` with `discs` at `D:/bof3x-runs/discs`),
+     about 43 minutes an install at `--speed 4`. Open: (a) area 135's marker when a save starts in zone 6 or 7
+     (DIV-0180); (b) the owner's saves for area 54 (the rocket route) and area 104 (key item 0xA), and their reading of
+     area 122; (c) a whole-sweep re-run with the taps; (d) other donors for the indirect links, and the `eu` set's
+     installs (`--confirm` cross); (e) a walking form.
+   - **Issues #142 and #143** (PRs #145, #148; DIV-0181 / D360): the owner's eye on the Dauna Mine exchange; a
+     state-hash run (render-only; expected identical); the hosted all-original replay of `minecartToZombieDragon`
+     crashes at frame 742, so that route has no original side. #143: ask the reporter whether Garr was in front, or
+     whether a battle, menu or save came between the pushes.
+   - **A disc-built install's exits** (issues #130 / #134 / #139; [`exe-import-engine.md`](exe-import-engine.md) 7.8 to
+     7.11): a camp-diary save loads into area 62 on the PC install and into camp area 90, then the world map, on the
+     disc-built one; the owner's thought: the area-read logic of a load may differ between releases. Start from the
+     save's area word and what reads it on each install.
+   - **Issue #121's lift stall** (PR #135, DIV-0158 / D357, DIV-0178 / D358): the owner's play with the floor, a look at
+     the flash, the reporter's confirmation.
+   - **The sound layer** (PRs #117, #122; signed off 2026-11-11): the two calls D350 and D344 in owner-review; D340 held
+     with its measurement. **The PC already carries two US fixes**, so "the PC follows the JP" is not to be assumed per
+     function (`D:/bof3x-runs/frost/records_audit/REPORT.md`, private).
+   - **The wide-ring round** (PR #104; [`wide-ring-round.md`](wide-ring-round.md) 6, 9): the owner's play of each change;
+     left open by design: D292's kind 0x8D first frames, area 19's camera-out, the D300 rule's broadening.
+   - **The typed-data round** (PR #100; [`typed-data-stage-c.md`](typed-data-stage-c.md)): IDEAS I49. **The method that
+     held:** `tools/codegen_same.py` against a baseline build of the base commit after every batch, `0 differ`; after
+     every typing pass a read-only family audit by other agents, because the gate cannot see a pointer typed as the
+     wrong struct; a new pass builds its own baseline worktree.
+   - **The PlayStation verdict pass** (PRs #115, #116, #123; [`twin-pairs-check.md`](twin-pairs-check.md)): `docs/effect_1e.md`
+     and `install-gap-pairs.md` still cite `0x801DA068` (the function before the twin). Maps and bundles:
+     `D:/bof3x-runs/frost/` (`map`, `pilot`, `verdicts`); private notes in `docs/gitIgnored/`.
+   - **The exe-gap round** (PR #176; [`exe-gap-round.md`](exe-gap-round.md) 4a, 7): 9 gap rows pending (the FR / DE
+     music-player labels, the owner's open question); the owner's listen to the loss tune and the PAL banks on a
+     European disc-only install; the eye on DIV-0195's regional boxes and on the empty save slot.
+   - **The 64-bit build round** (PRs #183, #187, #207; [`x64-build-round.md`](x64-build-round.md)): the audit is
+     `tools/width_census.py --list width_if|low32|handle_array|ptr_overlay` (`--check` in CI); the first non-x86 target
+     is items 3 and 4.
+   - **The source-layout round and I60** (PRs #214, #217; [`source-layout-round.md`](source-layout-round.md) 5, 7c): the
+     owner's eye on the reading row, which no route covers. Left of I60: the self-tests written in a file of ours (with
+     I61), five files whose arming runs before their self-test, the six `<group>_ours.cpp` names, the mover's
+     reconciliation (B5's `df5c19ce`, `cff3a6a0`, `984b1478` and B2's `35518a3e`, `2e28ee7d`, `25f8d0eb` were lost at
+     the merges and none applies as a patch), I48's comments (stage E).
+   - **The ultrawide round's own** ([`ultrawide-round.md`](ultrawide-round.md) 5b): the six `# save` headers D298 names;
+     the band census's two follow-ups (D299); a log line for case zero's north steps; a `gameover` hash for D285; the
+     four CPU readers of the grab (D297); `inject_all.cpp`'s comments ([`ultrawide-slides.md`](ultrawide-slides.md) 9).
+   - **No owner needed:** the all-calls tracer stalls a hosted run before any recipe frame (D276,
+     [`hidden-start-scan.md`](hidden-start-scan.md) 8: bisect the DLL); the JP world map's camera (D281); groups 17
+     and 18 from PSP-EU and ja-JP ([`labels-1013.md`](labels-1013.md) 7); the `_pre1013` entry lists in `analysis/`;
+     D270's look, D285 not traced, D287; [`exe-import-engine.md`](exe-import-engine.md) 5's remainder;
+     [`cache-read.md`](cache-read.md) 10; the music's long-fade row ([`music-open-ends.md`](music-open-ends.md) 4) and
+     `SsUtKeyOnV`; the loop rows `084`, `109`, `130` ([`wav-dump.md`](wav-dump.md) 5); the exe's remaining Chinese
+     ([`exe-chinese-remaining.md`](exe-chinese-remaining.md) 3 and 7).
+   - **The follow-up of disc-only and PSP polish**: D256's framing, a look at a PSP-EU title capture (owner-review, the
+     PSP-only round's "Still open").
+   - **The reading-row round** (PR #106; [`reading-row-round.md`](reading-row-round.md)): the owner's calls (the
+     next-page arrow at a timed stop; D332, English over Japanese); the owner's play of the sheets' scenes
+     (owner-review 2026-10-22); **the owner's read of the readings sheet** ([`readings-audit.md`](readings-audit.md);
+     `C:\Users\kerok\bof3x-runs\rr_audit\proposals.md`), then a multi-token rule in the builder; the gap only if the
+     owner reads it otherwise in play. **Release gate:** SudachiPy and its dictionary are not bundled
+     (`tools/make_release.py` `NOT_BUNDLED`), so a player's `setup` with the furigana mod stops loudly until
+     `data/furigana/lexicon.toml` lands or the owner decides to bundle (about 70 MB): do not release the mod zip as
+     playable before one of the two.
+   - **The PSP's Peco level table is a repair, not a rebalance** (read 2026-10-16): DIV-0104 / DIV-0111 call roster index
+     6's 249 differing `Char_ExpTable` bytes a PSP balance change; decoded row by row they are one row inserted. To do:
+     (a) the owner decides whether it becomes a Sensible-tier repair on every install; (b) reword those entries; (c)
+     name the six gain stats; (d) see Peco 97 -> 99 in play.
+   - **Signing:** submit the binaries' hashes as false positives to Microsoft and Avira; pin jsign's jar by hash
+     ([`releases/README.md`](releases/README.md) "Signing"; it is pinned by version today). Not known to be done.
+   - **Small, left over:** [`round-14-cleanup.md`](round-14-cleanup.md) 4's last paragraph; the 61 run-time raw calls
+     ([`round-13-cleanup.md`](round-13-cleanup.md) 1.3); E2E's 19 unreachable names
+     ([`round-13-review.md`](round-13-review.md) 3); the PSP's eleven map-band changes; Capcom's type-1 routine;
+     DIV-0041's terrain margin at the bridge's edge cells; `Sprite_FlashClut`'s row mask; seven older hosts in
+     `entries_logic.txt`; `importer.py verify`'s `opt/area4-walls` note on a US-only cache; `dragonMenu`'s frame 720.
 
 **Older open items** (one line each; the pointer holds the detail):
 
 - **The owner's older checks** (move to `owner-review.md`): DIV-0063 in game; the compass needle (DIV-0044) and the
   sky's bands (DIV-0041); the wide game over in a fight, the trees at the field's edges, a held pad input across a
   video's start (DIV-0066); the Config screen under an overlay; French, German and Japanese in game; DIV-0064's
-  labels; [`USER_CHECKS.md`](USER_CHECKS.md)'s list.
+  labels; [`USER_CHECKS.md`](USER_CHECKS.md)'s list. The button round's contact sheets: their root was deleted
+  2026-10-21, so re-prepare one under `C:\Users\kerok\bof3x-runs\` and regenerate them (`button-routes.md`'s commands)
+  before the owner's check.
 - **The layering (DIV-0071):** on by default; a launcher key not built
   ([`sprite-draw-order.md`](sprite-draw-order.md) 19).
 - **The fix wave's questions** ([`yes-no-prompts.md`](yes-no-prompts.md) 6); D198 is Capcom's renderer, not fixed.
@@ -959,7 +305,10 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
 
 - **Build:** `cmake --preset i686 && cmake --build build` - llvm-mingw's `i686-w64-mingw32-clang++` (the `retcomm`
   toolchain under `~/.local/share`), **not** MSYS2's. The first configure fetches SDL3 (network). The 64-bit
-  developer build: `cmake --preset x86_64 && cmake --build build-x86_64` (exe host only; item 14a).
+  developer build: `cmake --preset x86_64 && cmake --build build-x86_64` (exe host only;
+  [`x64-build-round.md`](x64-build-round.md)). The based 64-bit builds are the presets `x86_64-based` and
+  `linux-x86_64-based` (`CMakePresets.json`, 2026-12-04); stage D makes `x86_64` and `linux-x86_64` based and drops the
+  two (item 1). The Linux ELF: `linux-x86_64`, in the WSL or on the laptop ([`linux-round.md`](linux-round.md)).
 - **Run:** `BOF3X_EXEFILE=1 build/bof3x-launcher.exe --game bof3 --no-config` from a script (`--no-config` opens no
   window and shows no message box, [`launcher-settings.md`](launcher-settings.md) §4; the launcher is the drawn one
   since 2026-11-20, [`launcher-portable.md`](launcher-portable.md) 14); log in `build/bof3x.log`. `<main checkout>\bof3` is
@@ -1015,8 +364,15 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
   (`ab`, `abu`, `abj`, `abv`, `abx`, `b_rc`) were deleted 2026-10-21.
 - **The state hash** ([`state-hash.md`](state-hash.md)): from an ini-less launcher copy, `BOF3X_OPT=none
   BOF3X_LAYERING=0`, `tools/statehash_skip.txt`; `python tools/input_run.py tools/recipes/R.txt --no-front --game
-  <main>/bof3 --launcher <copy>/bof3x-launcher.exe` with `BOF3X_STATEHASH`, then `statehash.py check cn_R_orig5.sh
-  cn_R_orig5b.sh <run>` (the current pairs, item 15) ([`abc-sweep-1012.md`](abc-sweep-1012.md) 6 is a worked example).
+  <main>/bof3 --launcher <copy>/bof3x-launcher.exe` with `BOF3X_STATEHASH`, then `statehash.py check <pair A> <pair B> <run>`
+  ([`abc-sweep-1012.md`](abc-sweep-1012.md) 6 is a worked example). **The current references** are under the
+  179-range skip list: `cn_<route>_orig7` / `_orig7b` (Capcom's side, hosted, 32 bits, on `<main checkout>\bof3`) and
+  `_o7w32` / `_o7w64` (ours, the exe host at both widths, on the `orig6` install with `BOF3X_SCALE=2`)
+  ([`state-by-name-proof.md`](state-by-name-proof.md) 10.5; `orig6`, the install any machine can rebuild, is
+  [`state-hash.md`](state-hash.md) 6). They stage the save list: a change of the saves in `bof3\` makes the `orig7`
+  pair stale. Record or check only on a quiet machine. A build is also compared by `statehash.py diff` against a run
+  of its base. Open from the `orig3` reading: which of the button round's glyph changes moves `masterAndManillo`'s
+  pages, and `Sound_Banks`' heap pointers on whelpBoss (a skip-list candidate).
 - **Oracle:** `attract_run.py --out ref.tsv --original "*,-Game_Clock"`, the same without `--original`, then
   `attract_diff.py ref.tsv new.tsv` ([`attract-mode.md`](attract-mode.md) §6).
 - **Memory dump:** `attract_run.py --minutes 2.4` and within seconds `mem_dump.py --label X`; `mem_dump.py --compare A
@@ -1053,95 +409,29 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
 
 ## In flight / uncommitted
 
-- **The Linux native round's groundwork is merged as PR #229 (2026-11-11 evening; frost's PR #226 plus the review's
-  commits).** State and what was proven: [`STATUS.md`](STATUS.md), "The Linux native round's groundwork"; the record
-  is [`linux-round.md`](linux-round.md) (LB1 as run, the narrow encoding, the walk's cost). A launcher change on
-  `main` wants `analysis/os_census.tsv` regenerated (the census counts the launcher's sites too, or the `os-host`
-  job turns red). The state-hash A/B's scripts and runs are in
-  `D:\bof3x-runs\pr226fix` (`chain.sh <routes>`, `chain.log`; `Lbase` and `Ltip` are launcher copies of the
-  two builds). **The rule the later units must keep** (LB8 above all): a `char` name in the engine is the
-  system's narrow encoding - the process's ANSI code page on Windows - and crosses to and from a path only
-  through `os::Path` and `os::Narrow`; `os::ToUtf8` / `os::ToWide`, `ExecutablePath` and `ModulePath` are
-  UTF-8 and never meet one. A new narrow-name call site gets a case in `tools/os_host/os_tests.cpp`
-  `TestNarrowNames` if it does anything the existing ones do not.
-
-- **The save editor (merged as PRs #221 and #222, 2026-11-10..11; DIV-0211, [`save-editor.md`](save-editor.md)).**
-  The Mods tab's Save Editor... button and its dialog, for PC save files: every field from one table
-  (`src/launcher/save/block.cpp`), the advanced fields, checks and backups on save, names from
-  `data/save-names.tsv` beside the launcher, one Position field with the area's entrances read from
-  `BOF3.exe`. Format tests: 937 checks, 0 failures on 113 real PC saves
-  (`tools/launcher_host/save_tests.cpp`; fixtures are the player's saves, never committed). The owner has
-  the build in `game\` and has opened it on the real saves.
-
-  **Memory cards and conversion (2026-11-11, PR #222,
-  [`save-editor.md`](save-editor.md) 7):** the file box opens a raw card file and lists its saves; "Write to"
-  takes a card save, a new save on the card or a new card file, and a save that changes kind is converted
-  (`src/launcher/save/card.cpp`), with the names the game gave written as the other release's
-  (`namemap.cpp`, [`save-editor.md`](save-editor.md) 8: every name is read from the install - `loc_build.py`
-  now writes each disc's own names and card file name into its layer's `FIRST.DAT` as chunk kind 20, and a new
-  card save is offered for the languages installed. **A layer built before 2026-11-11 has no chunk: build the
-  languages again**, the owner's `game\` included; whether the launcher's stale check offers that rebuild by
-  itself for this change was not run). `save_tests.cpp --layers`: 1,557 checks, 0 failures, 113 PC saves and 46 saves of 45 real cards; the window driven by `tools/launcher_host/save_editor_drive.py` (33 checks; it finds its
-  windows by the process it started). **A PC-made card was read in Mednafen (the owner, 2026-11-11)**; the sibling's psxrecomp has not read one. Owed: the
-  owner's eye on the two file boxes. Not built: EU, FR and DE card names for a new save (a save of those releases opens and is
-  replaced), a name codec per release (a name the player wrote is written as it is),  DexDrive `.gme` and single-save
-  files.
-
-  **Owed before it is called done:**
-  - ~~An edited save loaded and played in the game~~ - **done by the owner (said 2026-11-11), who also used the
-    editor as a converter.** Which fields were edited is not recorded.
-  - **`tools/launcher_host/dialog_test.py` was not run** against the new button on the Mods row: it finds the
-    launcher by its window title and presses Play, and the owner's launcher was open. Run it with no other
-    launcher open, or change it to find its own process's window first (the scratch driver of this session
-    did: windows by the PID it started). The second landed on 2026-11-15 (the cleanup; windows by the PID it started,
-    through `capture_page.windows_of`), with no run of it recorded.
-  - The pad does not move through the editor's dialog (`padnav` is private to `config_dialog.cpp`).
-
-  **Next, in the order talked about (2026-11-10):**
-  1. **The knowledge map for the link lists** (IDEAS I58). The entrance list and the party table on a
-     disc-built install came with the exe-retire round's X4: the editor reads the cache's image, which holds
-     both there, and the chests and passages; the default names it does not hold
-     ([`save-editor.md`](save-editor.md) 4.2). Not seen in the window on a disc-built install.
-  2. **Names still missing or doubtful.** 72 of 200 areas have no name and show as a number; six cited
-     names may not be the US words (areas 61, 67, 69, 70, 71, 99); several chapter labels still say "ends
-     in area N". All of it is rows of `data/save-names.tsv`, editable by hand; the list of unnamed areas
-     is in the research notes (`C:\Users\kerok\bof3x-runs\se1110\research\names-b.md` section 2, not in
-     the repo). The file is English only: masters, genes and formations could be read from the install's
-     own text instead (system pool messages `0x111 + n`, `0x4172 + n`, label entries `4 + n`), as the fish
-     already are from the item names.
-  3. **Entrances beyond doors.** The list is the link lists only. Not in it: the 357 scripted arrivals
-     (`Field_ChangeArea` with literal arguments in our source), which can depend on the story state. The
-     list does not know the story state either: an indirect link's alternative is offered whether or not
-     its flag holds.
-  4. **Bring the faerie village and Options back out of the advanced box** when their pages are worth
-     showing (the owner put them there "for now"): the village wants names for building kinds and places.
-  5. **The spec's later stages** ([`save-editor-spec.md`](save-editor-spec.md) section 16): memory cards and
-     conversion (stage 2; `tools/save_convert.py` is the reference), creation from nothing (stage 5), story
-     points (stage 6; the chapter maps in [`story-flags.md`](story-flags.md) are its material).
-  6. **Smaller things left out on purpose:** equipment does not move the inventory count; no warning for
-     EXP past the level (needs the install's EXP curve); the button words are read-only; a save with a bad
-     checksum opens for editing after one question, not read-only.
-  7. `tools/recipe_saves/README.md` says `ammoniteBoss.DAT` is in area 134; the save holds 137.
-- **Local branches and worktrees, 2026-11-16:** the only local branch with a patch not in `main` (`git cherry`) is
-  `gameplay/angel-tower-skip` (one commit, 2026-10-27, the Angel Tower skip measured and unexplained, IDEAS I32 P1;
-  held, not for merge). Six worktrees of branches merged on 2026-11-15 are still on disk and removable:
-  `.claude\worktrees\satpixie-trail` and, under `D:\bof3x-runs`, `chunk1115\wt`, `cl1115\d422\wt`, `cl1115\round\wt`,
-  `cull1115\wt` and `d420\wt`; `orig1116\wt` is this pass's own (`docs/owner-answers-1116`). At the cleanup of
-  2026-11-15 `origin` had `main` alone; not looked at again. The cleanup removed 28 worktrees, 25 local branches whose
-  patches were all in `main` (`git cherry`), the 47 branches on `origin` (heads of merged PRs, and two with no PR
-  and no patch outside `main`) and the superseded `claude/focused-brahmagupta-18db93` and `source-layout/k1`; the
-  work of `claude/bold-fermi-cbc0b2`, `cheat/no-fail-vinegar` and `tools/dialog-test-own-process` was landed first.
-  The source-layout gate's baseline worktree `base3` went with them: a later gate makes its own. The scratch roots
-  of merged rounds (`x641107`, `x641101`, `fmv1107`, `logos1102`, `eg1031`, `spm1030`, `ss1026`, `stg1027`, `sl1107`,
-  `end1107`, `holo1107`) still exist on disk, game-derived, the owner's to delete.
-- **Scratch kept, game-derived, never in the tree:** `C:\Users\kerok\bof3x-runs\c_typed` (stage C's log, briefs and
-  audits), `C:\Users\kerok\bof3x-runs\r_ruby` (the reading-row round's briefs and hand-backs),
-  `C:\Users\kerok\bof3x-runs\rr_sl` (group SL's run), `amalgam_111` and `stp_census` (PRs #112 and #114's runs),
-  `away1020` and `D:\bof3x-runs\away1020` (2026-10-20's launcher copies, disc-only caches and installs);
-  **`D:\bof3x-runs\discs`, the seven discs extracted** - `CDImage\` holds them zipped, and
-  `recipes/abc-installs.toml` still names `{main}/CDImage/*.cue` (Traps).
-- **Older scratch:** the owner's scratch disc-only installs `C:\b3g` and `C:\b3p` (built before `wmrec`: rebuild
-  or remove).
+- **Open pull requests (2026-12-04, `gh pr list`):** draft PR #320 alone (item 1).
+- **Branches with patches not in `main`** (`git cherry origin/main <branch>`, 2026-12-04; the DCO rewrite makes an
+  ancestry check useless, Traps): `wide-image/stage-d` (7, PR #320); `docs/idea-android-switch` on `origin` (2
+  commits of 2026-11-27 on IDEAS I75: a modded Switch as an Android test device, the asker's Odin 2 and a tier 1
+  through Winlator; no PR - ask the owner whether to open one); and local only: `gameplay/angel-tower-skip` (one
+  commit, 2026-10-27, the Angel Tower skip measured and unexplained, IDEAS I32 P1; held, not for merge),
+  `docs/linux-laptop-catalog` (one commit, 2026-11-26, what only the Linux laptop can run; unpushed on purpose,
+  offered when Linux checks come up), `render/vulkan-toggle-v0` (one commit, 2026-11-18, the V0 probe of DXVK against
+  Microsoft's Direct3D 11 on Windows). Every other branch on `origin` has nothing outside `main`. Branches that live
+  only on the Linux laptop are not verified from the desktop.
+- **Worktrees:** `git worktree list` holds 52 on 2026-12-04. Beside the main checkout and this pass's
+  `bof3pc-truth`, `bof3pc-stage-d` holds `wide-image/stage-d`; the rest are on merged branches or detached heads
+  (`.claude\worktrees\*`, `bof3pc-review-sdlgpu`, and under `D:\bof3x-runs\` the stage B and C units `sb2\*` and `sc\*`,
+  `sbn\wt`, `y2d-recipe`) and are removable once their scratch is read. The scratch roots under `D:\bof3x-runs\` and
+  `C:\Users\kerok\bof3x-runs\` are game-derived and the owner's to delete; `D:\bof3x-runs\discs` (the seven discs
+  extracted), `i130`, `orig6` and `frost` are kept.
+- **The save editor's next steps** (talked about 2026-11-10; [`save-editor.md`](save-editor.md),
+  [`save-editor-spec.md`](save-editor-spec.md) 16): the knowledge map for the link lists (IDEAS I58); names still
+  missing or doubtful (72 of 200 areas had no name on 2026-11-10, before PR #287 named 40 more; rows of
+  `data/save-names.tsv`); entrances beyond doors (the 357 scripted arrivals); the faerie village and Options out of the
+  advanced box; the spec's later stages (creation from nothing, story points); DexDrive `.gme` and single-save files;
+  EU, FR and DE card names for a new save. `tools/recipe_saves/README.md` says `ammoniteBoss.DAT` is in area 134; the
+  save holds 137.
 - **Other sessions work in the main checkout**: check `git status` and the branch before a commit there, and never
   build in `build/` while its game runs.
 
@@ -1149,17 +439,66 @@ Local only, gitignored, worth keeping:
 
 - `bof3/BOF3.CFG`, `build/bof3x.ini` (the owner's; do not edit); the owner's saves `bof3/BISLPS*.DAT`; **the
   recipes' saves are `tools/recipe_saves/*.DAT`** ([`input-script.md`](input-script.md) §1a).
-- `analysis/statehash/` - **the route pairs `cn_<route>_orig5` / `_orig5b` (2026-11-18)**, the older `_orig4` / `_orig3` / `_orig2` pairs,
-  the overlay pairs `en_<route>_sh3a` / `_sh3b`, `attract_r14_orig*`; `analysis/calltrace/`;
-  `analysis/attract/orig_a.tsv`; `analysis/memdump/clutref_*`.
+- `analysis/statehash/` - the route pairs (`orig7` / `orig7b`, `o7w32` / `o7w64`, `orig5`, and the older `_orig4` / `_orig3` / `_orig2`), the overlay pairs
+  `en_<route>_sh3a` / `_sh3b`, `attract_r14_orig*`; the `orig6` install is `D:\bof3x-runs\orig6\home`;
+  `analysis/calltrace/`; `analysis/attract/orig_a.tsv`; `analysis/memdump/clutref_*`.
 - `analysis/cache/pc-plus-us`; `bof3/DAT/<tag>.*.DAT`; `analysis/font/`; `analysis/shots/` - every capture and sheet
-  sent to the owner (2026-10-20: `d266-title-mark-1020/`, `ending-roll-1020/`).
+  sent to the owner.
 - `CDImage/` - the owner's PSX discs (USA, Europe, Japan, Germany, France; also a Japanese demo disc) and two PSP
   images, zipped. Never commit.
 
 ## Traps already paid for
 
 _One line each, with a pointer. Add when something costs more than an hour._
+
+- **A unit that adds a cast runs `width_census.py --check` before its push** (2026-12-03, PR #316's comments): WC2-s
+  added three census rows and the merge failed the check; `reloc_census.py --check` failed on the round tip the same
+  way. Regenerate the censuses on the merged tree.
+- **A stage C record lives in PR comments until someone writes it down** (2026-12-04, stage D doc 1.1): a round run
+  across two machines in one draft PR leaves the doc at "staged". Write each "as run" into the round doc before the
+  merge.
+- **The cut of a release** (2026-11-08..28, [`releases/README.md`](releases/README.md)): a release note never claims
+  more than STATUS; the `latest` pre-release is never GitHub's latest; test the upgrade with the draft's signed zip,
+  not a local build (Defender); a quicksave's portability is what the notes say it is, no more.
+- **A proof run wants the machine quiet as well as hands-off** (2026-11-12, the image-layer round): a state-hash chain
+  run while build agents compiled gave five false differences. Since D420's fix (PR #249) a recipe clears the real
+  keyboard's bytes and a hashed run draws every frame, so typing no longer moves the hash; a compiler beside it still
+  can.
+- **Layers built before DIV-0148 carry no staff roll, and a language built before 2026-11-11 has no card-name chunk**:
+  rebuild a language (`importer.py build`, or `loc_build.py all --discs` for an install's `DAT\<tag>.*.DAT`) before
+  comparing one.
+- **A recipe regeneration needs a `data_diff.py run` with the seven discs** before CI passes
+  ([`data-diff.md`](data-diff.md) 5).
+- **A fresh `psx_pair.py propagate` brings back the retired pairs**: run `check --retire` after it
+  ([`twin-pairs-check.md`](twin-pairs-check.md)).
+- **A full `exe_twins.py` survey re-run brings a pass-2 drift** of the maps made on 2026-10-08 that wants its own read
+  before anyone regenerates `exe_maps/` in full ([`install-gap-labels.md`](install-gap-labels.md) 9.2).
+- **A door reached from a plain cell acts on the last place a link armed** (DIV-0191): arm in the step hook; the map's
+  corners are the mesh, not the paint; check the object list before the cells. `tools/cell_peek.py` reads a running
+  game's cells around the leader.
+- **A map's spare palette rows feed the compass and the place plate** (DIV-0204): the ring's colours go at palette
+  14's tail, checked zero before each lay.
+- **The ledger's switches** ([`ledger-fields-round.md`](ledger-fields-round.md)): an empty `ini:opt=` means the key set
+  to empty, not unset (DIV-0110..0113); a preset never turns an entry on; a `Languages:` other than `any` is skipped by
+  a preset when the chosen language is not listed; the hosted fuzz's rows assume their switch on (D396), so a fuzz run
+  keeps every code name on.
+- **The relocatable image** ([`relocatable-image-round.md`](relocatable-image-round.md)): `Code(Code(x))` compiles; a
+  word read from game memory is already a place (`CodePlace` passes it, `Img` must not be applied);
+  `tools/reloc_bare.py --check` lists a new bare address - place it, or regenerate the list if it is a name.
+  `BOF3X_IMAGEBASE=0xA00000` takes `bof3x-A00000.exe` through `bof3x-launcher-dev.exe`.
+- **The 64-bit round** ([`x64-build-round.md`](x64-build-round.md)): a quit-ended recipe copy must lose the recipe's own
+  `end` line or the quit never runs; a moved run's hash wants the `0x400000` side recorded with
+  `BOF3X_STATEHASH_FOLD=<base>`; the hosted `BOF3X_SHADOW='*'` suite takes about forty minutes - count its log's lines a
+  minute apart before calling it hung.
+- **The source-layout round** ([`source-layout-round.md`](source-layout-round.md)): a check that asks `IsEnabled`
+  belongs after the bind it tests, in the file that binds it (`InjectReport` stops the game otherwise); an agent's
+  zero-context `git apply --cached` lands hunks lines off (gate per commit, or squash); after each merge prune the
+  exception rows the gate calls unused; a loop that deletes stale objects must name the target's object directory; a
+  build directory that saw files in their old place keeps their objects (delete them before gating); a whole-file move
+  changes `__FILE__` and a deleted include line changes `__LINE__`, both code on x86_64; a here-document passed to
+  `python -` loses a level of backslashes on this machine; the census files key by path; the git stash list is shared
+  by every worktree (no stash); `git commit --amend` loses the trailer; shadow suites of several builds on one game
+  folder collide; an exception table or a static local follows its function.
 
 - **Never run anything unattended that can show a dialog** (2026-10-27): a launcher copy without `bof3x.exe` stops
   on a modal "bof3x.exe is missing" dialog, and the release launcher given a hosted-only switch shows another (the
@@ -1291,7 +630,7 @@ _One line each, with a pointer. Add when something costs more than an hour._
   ours. Before blaming a tip, run Capcom's side once (`--original "*,-Game_Clock"`, never `'*'` alone: Capcom's clock
   is the wall clock and the play-time digits drift) and `check` it against the pair; if it differs the same way,
   re-record the pair (state-hash.md 6). The 2026-10-05 pairs went stale this way; `cn_<route>_orig2` / `_orig2b` were
-  their replacements (the current pairs are `_orig5` / `_orig5b`, item 15).
+  their replacements (the current references are `orig7` / `orig7b` and `o7w32` / `o7w64`, "How to run things").
 - **Killing a queued chain by a command-line pattern kills its waiters** (2026-10-10): chains that wait on each
   other's markers name each other in their launch commands when the script text was written and launched in one
   command. Write the script in one command, launch by path in another, and stop one by the exact PID of its `bash`,
@@ -1483,10 +822,10 @@ _One line each, with a pointer. Add when something costs more than an hour._
 
 ## Waiting on someone else
 
-- **The owner:** [`owner-review.md`](owner-review.md) - its sections from the newest (item 13), then the older eye, ear and
-  play checks and open calls. The owner has played a PSX-only install (the reports of 2026-10-16); nobody has
-  played a PSP-only one.
-- **frost (raulcorreia7):** the Linux round's next units (L2 on, [`linux-round.md`](linux-round.md) 6) on his
-  fork; PR #229 is merged (2026-11-11), so he continues from `main`. The Linux side of
-  the seam (the POSIX backend under his native build) is his to run; here it is only `os_tests` in WSL and CI.
+- **The owner:** the word to launch stage D (item 1, call 7); [`owner-review.md`](owner-review.md) - its sections from
+  the newest, then the older eye, ear and play checks and open calls; 1.0 needs that backlog worked through.
+- **frost (raulcorreia7):** the Linux round's people's checks on his machine (D3: tier 1's rows 5, 7 and 9 to 12 under
+  Proton, [`linux-round.md`](linux-round.md) 2c).
+- **Testers:** discussion #291's AYN Odin 2 Portal owner for the Android handheld (item 5); the owner's own Mac for macOS
+  (item 4).
 - **TheRealBiggs** - not yet contacted ([`STATUS.md`](STATUS.md) obligations).

@@ -1,6 +1,6 @@
 # The exe-gap round: the disc-built image's last differences, and STRICT as the default
 
-**Status:** DONE, PR at the owner's word (2026-10-31: launched at the owner's
+**Status:** DONE (merged as PR #176, 2026-10-31. 2026-10-31: launched at the owner's
 word late morning, five groups merged on `exe-gap/round` the same day, the
 end batch run unattended in the afternoon and evening and passed whole
 (section 9a); DIV-0196 the owner's rule on the Config labels after it;

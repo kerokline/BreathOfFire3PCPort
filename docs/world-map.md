@@ -1,6 +1,6 @@
 # The world map: the owner's route, its A/B, the compass needle, and the next wave's queue
 
-**Status:** IN PROGRESS (2026-09-23)
+**Status:** STABLE (2026-09-23; merged as PR #13, 2026-09-24)
 
 **Source layout (2026-11-09):** the 7 functions this group took live in the files of their translation units now: `src/game/area/world_map_33.cpp`, `src/game/field/area_map.cpp`, `src/game/area/area_45.cpp` ([`source-layout.md`](source-layout.md)). What `src/game/world_map.cpp` still held of ours is `src/game/area/world_map_ours.cpp` now. A `src/game/world_map.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/world_map.cpp:LINE` answers it.
 

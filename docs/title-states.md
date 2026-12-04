@@ -1,6 +1,6 @@
 # The title's state handlers and the scenario start
 
-**Status:** IN PROGRESS (2026-09-22) - seventeen functions ours: the eight
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - seventeen functions ours: the eight
 handlers of `Title_States`, the title's two music helpers and the demo's
 corner badge, the logo's three draw sets, and the scenario start the demo
 goes through with the two functions under it. Each fuzzed against a copy of

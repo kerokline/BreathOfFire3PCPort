@@ -1,6 +1,6 @@
 # The battle task and the turn flow
 
-**Status:** IN PROGRESS (2026-09-24). Twenty-one functions are ours
+**Status:** STABLE (2026-09-24; merged as PR #13, 2026-09-24). Twenty-one functions are ours
 (`src/game/battle_flow.cpp`). Each is fuzzed headless against a copy of
 Capcom's with every call re-aimed at a recorder: 21,000 rounds, 0 mismatches.
 92 negative controls were planted: 91 were refused by a count, and one was a

@@ -1,6 +1,6 @@
 # Scenario chapter 1's bank: the scenes, the object hook, the cell hook
 
-**Status:** IN PROGRESS (2026-09-27) - forty-two functions ours
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - forty-two functions ours
 (`src/game/scena_sc1.cpp`, shadow name `scena_sc1`), fuzzed headless
 through the scenario harness ([`scenario_harness.md`](scenario_harness.md)):
 0 mismatches in 252,000 rounds (6,000 a function); 98 of 100 negative

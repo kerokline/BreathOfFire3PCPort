@@ -1,6 +1,6 @@
 # World 0's first areas: 0..5, 7, 8, 10, 12, 13 and 15 (`0x401000..0x401B80`)
 
-**Status:** IN PROGRESS (2026-09-27) - 49 functions ours
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - 49 functions ours
 (`src/game/area_w0a.cpp`, shadow name `area_w0a`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), one `Run` per area:
 0 mismatches in 294,000 rounds (6,000 a function); 98 controls planted, 97 refused by a count, 1 equivalent mutant with its near variant refused. Fuzz
