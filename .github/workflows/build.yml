@@ -3,7 +3,9 @@
 # section 4): llvm-mingw, pinned to the release the build is verified with,
 # in both widths. The i686 job is the player's build; the x86_64 job
 # (docs/x64-build-round.md 3 "XA4") is the developer's 64-bit build, the same
-# source with the x86_64 preset. Both must pass: each links its three
+# source with the x86_64 preset, which builds the based image since the
+# wide-image round's stage D (docs/wide-image-stage-d.md, WD1-w). Both must
+# pass: each links its three
 # binaries, checks their imports and uploads them. Cross-compiled on Linux:
 # the toolchain is the same, and the runner is faster to start. The third job,
 # linux-x86_64 (docs/linux-round.md, group D1), is the native Linux build with
@@ -143,6 +145,14 @@ jobs:
   # launcher; no bof3x-launcher-dev.exe (CMakeLists.txt, BOF3X_HOSTED_BUILD).
   # The release carries it as a second zip beside the 32-bit one, which stays
   # the player's default (release.yml).
+  #
+  # Since the wide-image round's stage D (docs/wide-image-stage-d.md, WD1-w;
+  # the owner's call 5) the x86_64 preset is the based image
+  # (docs/based-image-design.md 13): bof3x.dll linked high and the based
+  # bof3x.exe, and the narrow 64-bit Windows tree is no longer configured
+  # (CMakeLists.txt, BOF3X_BASED). This one job builds it; there was never a
+  # separate based job (docs/wide-image-stage-c.md 11.7), and the
+  # x86_64-based preset is gone.
   x86_64:
     name: x86_64 (llvm-mingw)
     runs-on: ubuntu-24.04
@@ -181,11 +191,27 @@ jobs:
           ninja --version
           python --version
 
+      # compile_commands.json is for the cast census, the last step; it
+      # changes no object.
       - name: Configure
-        run: cmake --preset x86_64
+        run: cmake --preset x86_64 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
       - name: Build
         run: cmake --build build-x86_64
+
+      # The tree is the based one: bof3x.exe read back as the based executable
+      # (tools/make_exe.py --based: base 0x140000000, DYNAMIC_BASE and
+      # HIGH_ENTROPY_VA, the layout's stamp, .text, .idata and .rsrc and no
+      # .stub), and bof3x.dll's high link with it. The build verified the
+      # file in the mode it was configured in; this asks for the based mode
+      # by name, so a narrow tree fails here.
+      - name: The based executable
+        run: |
+          set -euo pipefail
+          ver="$(sed -n 's/^CMAKE_PROJECT_VERSION:STATIC=//p' build-x86_64/CMakeCache.txt)"
+          tag="$(sed -n 's/^BOF3X_VERSION_TAG:STRING=//p' build-x86_64/CMakeCache.txt)"
+          python tools/make_exe.py --layout src/hook/exe_layout.h --out build-x86_64/bof3x.exe \
+            --dll build-x86_64/bof3x.dll --version "$ver" --version-tag "$tag" --width 64 --based --verify-only
 
       # The i686 job's check for the 64-bit files: the DLL and the launcher
       # import system DLLs only (-static), bof3x.exe exactly KERNEL32.dll and
@@ -244,13 +270,10 @@ jobs:
       # and no byte pointer cast to a function pointer, beyond the list in
       # analysis/ast_casts.tsv. The width census reads spellings and misses a
       # cast whose operand is a call, a macro or a helper's result; this one
-      # reads types. Configure only and the generated headers: nothing is built.
+      # reads types. It reads the built tree's compile_commands.json (the
+      # Configure step's), so it is the job's last step (WD1-w).
       - name: The based build's casts (no game data)
-        run: |
-          set -euo pipefail
-          cmake --preset x86_64-based -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-          cmake --build build-x86_64-based --target bof3x_symbols bof3x_rebase bof3x_suites
-          python tools/ast_cast_census.py build-x86_64-based --check
+        run: python tools/ast_cast_census.py build-x86_64 --check
 
   # The native Linux build (docs/linux-round.md, stages LC and LD, group D1):
   # the linux-x86_64 preset on the runner itself - the system's clang, the

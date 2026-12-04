@@ -10,7 +10,12 @@ widths make two zips from the same layout: --build build (the i686 preset,
 the player's default, -win.zip) and --build build-x86_64 (the x86_64 preset,
 the 64-bit developer build, -win-x64.zip; docs/x64-build-round.md 6). The
 width is read from the build's bof3x.exe; only the README's last paragraph
-differs, and the bundled importer is the same amd64 Python either way:
+differs, and the bundled importer is the same amd64 Python either way. The
+64-bit build is the based image (docs/based-image-design.md 13;
+docs/wide-image-stage-d.md, WD1-w): its bof3x.exe is read back by
+tools/make_exe.py --verify-only --based (the layout's stamp, .text, .idata
+and .rsrc and no .stub, base 0x140000000), signed or not, before the zip is
+laid out:
 
     bof3x-launcher.exe  bof3x.dll  bof3x.exe  music-names.tsv  save-names.tsv
     README.txt  LICENSE  THIRD_PARTY.md  THIRD_PARTY_RUNTIME.txt  recomplauncher.json
@@ -350,6 +355,38 @@ def exe_width(p):
     if magic == 0x20B:
         return 64
     raise SystemExit("%s: optional-header magic %#x is neither PE32 nor PE32+" % (p, magic))
+
+
+def based_exe(build):
+    """The 64-bit build's bof3x.exe is the based executable (docs/based-image-design.md 13;
+    docs/wide-image-stage-d.md, WD1-w): tools/make_exe.py --verify-only --width 64 --based reads it
+    back against src/hook/exe_layout.h - the layout's TimeDateStamp and stacks, the sections .text,
+    .idata and .rsrc and no .stub, base 0x140000000 with DYNAMIC_BASE and HIGH_ENTROPY_VA, no
+    relocations - and bof3x.dll's high link beside it. A signed file passes (its certificate table is
+    the file's trailing blob). The version and tag are the build's own (CMakeCache.txt), so a dry run
+    with another --version still checks the file as built. Returns make_exe's verdict line."""
+    exe = os.path.join(build, "bof3x.exe")
+    with open(exe, "rb") as f:
+        data = f.read(0x400)
+    pe = int.from_bytes(data[0x3C:0x40], "little")
+    nsec = int.from_bytes(data[pe + 6:pe + 8], "little")
+    first = data[pe + 24 + int.from_bytes(data[pe + 20:pe + 22], "little"):][:8].rstrip(b"\0")
+    if nsec and first == b".stub":
+        raise SystemExit("%s: its first section is .stub, the narrow 64-bit executable; the 64-bit release is the "
+                         "based one (cmake --preset x86_64 builds it since stage D, docs/wide-image-stage-d.md)" % exe)
+    ver = cache_value(build, "CMAKE_PROJECT_VERSION")
+    tag = cache_value(build, "BOF3X_VERSION_TAG")
+    if not ver or not tag:
+        raise SystemExit("%s: CMakeCache.txt names no CMAKE_PROJECT_VERSION or BOF3X_VERSION_TAG, which the based "
+                         "executable's check needs" % build)
+    r = subprocess.run([sys.executable, os.path.join(TOOLS, "make_exe.py"),
+                        "--layout", os.path.join(ROOT, "src", "hook", "exe_layout.h"),
+                        "--out", exe, "--dll", os.path.join(build, "bof3x.dll"),
+                        "--version", ver, "--version-tag", tag, "--width", "64", "--based", "--verify-only"],
+                       capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit("%s is not the based executable:\n%s" % (exe, (r.stderr or r.stdout).strip()))
+    return r.stdout.strip()
 
 
 def scan(stage):
@@ -764,6 +801,7 @@ def main():
                          % (a.build, ", ".join(missing), preset, folder if preset == "x86_64" else "build"))
     with_debug = refuse_debug(a.build, [f for f in BUILD_FILES if f.endswith((".exe", ".dll"))], a.keep_debug, False)
     width = exe_width(os.path.join(a.build, "bof3x.exe"))
+    based_line = based_exe(a.build) if width == 64 else ""
     out = os.path.abspath(a.out or os.path.join(ROOT, "build", "release",
                                                 "bof3x-%s-win%s.zip" % (a.version, "-x64" if width == 64 else "")))
     tools, third = reached_tools()
@@ -840,6 +878,8 @@ def main():
             shutil.rmtree(tmp, ignore_errors=True)
     print("%s: %d files, %.1f MB, the %d-bit build from %s" % (out, len(files), os.path.getsize(out) / 1e6, width, a.build))
     print("  debug information: %s" % ("kept in " + ", ".join(with_debug) if with_debug else "none (stripped)"))
+    if based_line:
+        print("  bof3x.exe: %s" % based_line)
     print("  python %s (%s: %s), %s" % (PYTHON_VERSION, PTH, ", ".join(l for l in pth if l.strip() and not l.startswith("#")),
                                          ", ".join(w[0] for w in WHEELS)))
     print("  runtime/tools: %d files (%s)" % (len(tools), " ".join(tools)))

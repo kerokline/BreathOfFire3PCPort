@@ -11,11 +11,11 @@
     },
     {
       "name": "x86_64",
-      "displayName": "64-bit, llvm-mingw (the exe host and the launcher alone; docs/x64-build-round.md)",
+      "displayName": "64-bit Windows, llvm-mingw, the based image: the exe host and the launcher alone, bof3x.dll linked high and the based bof3x.exe (docs/x64-build-round.md; docs/based-image-design.md 13; docs/wide-image-stage-d.md, WD1-w)",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build-x86_64",
       "toolchainFile": "${sourceDir}/cmake/x86_64-llvm-mingw.cmake",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "BOF3X_BASED": "ON" }
     },
     {
       "name": "linux-x86_64",
@@ -24,19 +24,11 @@
       "binaryDir": "${sourceDir}/build-linux-x86_64",
       "toolchainFile": "${sourceDir}/cmake/x86_64-linux.cmake",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "BOF3X_BASED": "ON" }
-    },
-    {
-      "name": "x86_64-based",
-      "displayName": "64-bit Windows, the based image: bof3x.dll linked high and the based bof3x.exe (docs/based-image-design.md 3.3, 13)",
-      "inherits": "x86_64",
-      "binaryDir": "${sourceDir}/build-x86_64-based",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "BOF3X_BASED": "ON" }
     }
   ],
   "buildPresets": [
     { "name": "i686", "configurePreset": "i686" },
     { "name": "x86_64", "configurePreset": "x86_64" },
-    { "name": "linux-x86_64", "configurePreset": "linux-x86_64" },
-    { "name": "x86_64-based", "configurePreset": "x86_64-based" }
+    { "name": "linux-x86_64", "configurePreset": "linux-x86_64" }
   ]
 }
