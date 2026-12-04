@@ -235,6 +235,19 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      # The based build's casts, read by the compiler (tools/ast_cast_census.py;
+      # the WC4-r report on PR #316): no new cast of a 32-bit word to a pointer,
+      # and no byte pointer cast to a function pointer, beyond the list in
+      # analysis/ast_casts.tsv. The width census reads spellings and misses a
+      # cast whose operand is a call, a macro or a helper's result; this one
+      # reads types. Configure only and the generated headers: nothing is built.
+      - name: The based build's casts (no game data)
+        run: |
+          set -euo pipefail
+          cmake --preset x86_64-based -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          cmake --build build-x86_64-based --target bof3x_symbols bof3x_rebase bof3x_suites
+          python tools/ast_cast_census.py build-x86_64-based --check
+
   # The native Linux build (docs/linux-round.md, stages LC and LD, group D1):
   # the linux-x86_64 preset on the runner itself - the system's clang, non-PIE,
   # linked at 0x10000000, SDL3 shared and DXVK-native's two libraries built by
