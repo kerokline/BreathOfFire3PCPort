@@ -1768,6 +1768,21 @@ void DoTake() {
     }
     const Span span = CurrentSpan();
     const U top = static_cast<U>(Task_StackTop);
+    // Every task not free stands inside the arena the take copies: an exact
+    // load puts back only those bytes, and a frame outside them would be run
+    // on whatever the loading process has there.
+    const U arena = ArenaCommitted(top);
+    for (U k = 0; k < task_yield::kTasks; ++k) {
+        const unsigned char* rec = TaskRecord(k);
+        if (U16(rec + task_sched::kState) == 0) continue;
+        const U sp = U32(rec + task_sched::kSavedEsp);
+        if (sp >= top - arena && sp < top) continue;
+        Log("quicksave   F6 at Frame_Counter %u refused: task %u's saved sp 0x%08X lies outside the committed task arena "
+            "0x%08X-0x%X",
+            static_cast<U>(Frame_Counter), k, sp, top, arena);
+        Show("Quicksave refused: the task stacks");
+        return;
+    }
     std::vector<unsigned char> file = Take(g_registry, span, top, &GameSaveHalf);
     const auto* h = reinterpret_cast<const Header*>(file.data() + kSaveHalf);
     std::string why;
@@ -2989,15 +3004,24 @@ void Snapshot_Pending() {
         return;
     }
     g_registry_closed = true;
+    // The arena's pages committed from the top down while still on the main
+    // thread's stack (only its own thread grows a stack through the guard
+    // page), all four slices: for a load, whatever the file holds; for a
+    // take, so that ArenaCommitted's run from the top reaches every slice a
+    // task stands on. Windows x64 guards a main thread's stack with three
+    // pages (docs/crt-startup.md 11.5; i686 has two, and its slices 0..2
+    // lie in the initial commit): a task whose first frame lands on the lowest
+    // (Task_Create writing its entry 0x8000 below the last task's top) has
+    // that page committed and the two above it left guarded, so the run
+    // stopped there and a take without this missed the task's frames
+    // (2026-12-03: s290's task 2 at 0x1475A8 under an arena copied down to
+    // 0x14A000; the exact load ran it on zeros, a jump to 0).
+    const U top = static_cast<U>(Task_StackTop);
+    ArenaReady(top, top >= kArenaBytes ? kArenaBytes : 0);
     if (request == Request::Take) {
         OnOwnStack([] { DoTake(); });
         return;
     }
-    // The arena's pages committed from the top down while still on the main
-    // thread's stack (only its own thread grows a stack through the guard
-    // page), all four slices, whatever the file holds.
-    const U top = static_cast<U>(Task_StackTop);
-    ArenaReady(top, top >= kArenaBytes ? kArenaBytes : 0);
     const unsigned slot = g_request_slot;
     OnOwnStack([slot] { DoLoad(slot); });
 }
