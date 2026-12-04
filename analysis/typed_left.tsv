@@ -7414,7 +7414,6 @@ src/game/battle/enemy_op.cpp	EnemyOp_HitDispatch	global	At	enemy_ai_ops::at::kAc
 src/game/battle/enemy_op.cpp	EnemyOp_HitDispatch	global	At	enemy_ai_ops::at::kTarget	0	0x904b44	-	no-entry	at::kTarget 0x904b44 -	b0
 src/game/battle/enemy_op.cpp	EnemyOp_HitDispatch	global	At	enemy_ai_ops::at::kActor	0	0x904b34	-	no-entry	at::kActor 0x904b34 -	b0
 src/game/battle/enemy_op.cpp	EnemyOp_HitDispatch	global	PtrAtEnemyAiOps	enemy_ai_ops::at::kResult	3	0x904b60	-	pointer-in-integer	at::kResult 0x904b60 BattleDamage_Result	b0
-src/game/battle/enemy_op.cpp	EnemyOp_HitDispatch	record	Long	e + 0xF4	0	-	via=Enemy	computed	BattleEnemy, offset 0xF4: a code word (the hook), called through CodeFn (WC4-r)	b1-battle
 src/game/battle/enemy_op.cpp	EnemyOp_HitDispatch	global	At	enemy_ai_ops::at::kActionKind	1	0x904b35	-	no-entry	at::kActionKind 0x904b35 -	b0
 src/game/battle/enemy_op.cpp	EnemyOp_HitDispatch	global	At	enemy_ai_ops::at::kActionKind	2	0x904b35	-	no-entry	at::kActionKind 0x904b35 -	b0
 src/game/battle/enemy_op.cpp	EnemyOp_HitDispatch	global	At	enemy_ai_ops::at::kMagicId	0	0x904b80	-	no-entry	at::kMagicId 0x904b80 -	b0
