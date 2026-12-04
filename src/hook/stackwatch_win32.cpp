@@ -491,7 +491,11 @@ void StackWatch_Exit() {
 // From Task_SetStackBase's asm - on the game's main thread, and once on the
 // injected thread for StackWatch_Start's check - with a slice (kSlice)
 // between arrival_esp and the Task_StackTop just stored: the frames here stay
-// well inside that (Log's buffer is 1 KB).
+// well inside that (Log's buffer is 1 KB). On the based exe the asm passes
+// the native arrival rsp in rcx and `unsigned long` is 32 bits (LLP64): its
+// low half is the stack word, since the window lies on a 4 GB boundary
+// (task_switch_x86_64.h). The return address on top is a native code
+// address there (CodeAt), read whole.
 extern "C" void __cdecl StackWatch_AtSetStackBase(unsigned long arrival_esp) {
     using namespace bof3;
     const std::uint32_t esp = static_cast<std::uint32_t>(arrival_esp);
@@ -499,10 +503,15 @@ extern "C" void __cdecl StackWatch_AtSetStackBase(unsigned long arrival_esp) {
     const std::uint32_t bottom = top - kSlices * kSlice;
     DWORD protect = 0;
     const std::uint32_t low = CommittedLow(g_base - 1, &protect);
-    Log("stackwatch: Task_SetStackBase from 0x%08X on thread %lu: esp 0x%08X (0x%X below base 0x%08X), "
+#if defined(BOF3X_BASED)
+    const CodeAt from = Word(reinterpret_cast<std::uintptr_t>(Wide(const void*, esp)));
+#else
+    const CodeAt from = Long(esp);
+#endif
+    Log("stackwatch: Task_SetStackBase from " BOF3_CODE_AT " on thread %lu: esp 0x%08X (0x%X below base 0x%08X), "
         "Task_StackTop 0x%08X, slices down to 0x%08X (0x%X below base; reservation low 0x%08X, %s); "
         "committed now down to 0x%08X (0x%X)",
-        (unsigned)Long(esp), GetCurrentThreadId(), (unsigned)esp, (unsigned)(g_base - esp), (unsigned)g_base,
+        CodeAtArg(from), GetCurrentThreadId(), (unsigned)esp, (unsigned)(g_base - esp), (unsigned)g_base,
         (unsigned)top, (unsigned)bottom, (unsigned)(g_base - bottom), (unsigned)g_dealloc,
         bottom >= g_dealloc + 0x1000 && esp <= g_base ? "inside" : "OUTSIDE the main thread's reservation", (unsigned)low, (unsigned)(g_base - low));
     // The first call on the main thread (StackWatch_Start's check runs on the
