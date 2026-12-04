@@ -86,8 +86,10 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
           each step's sleep; `Scena17_Outro00` and site 28 on `myriaFightAndEnding`). The scene steps under the
           menu are left not portable. **Y2c and Y2d wait for recipes that reach them** (a chapter-3 object, the
           stage-8 fishing panel): a resume entry no take has proved is not built.
-     **After the round, the x87 rewrite** (IDEAS I75 step 1). Owed by a person: the probe's app on a phone, the probe
-     on the Pi (`platform-probes.md` 5); recipes for Y2c and Y2d.
+     **After the round, the x87 rewrite** (IDEAS I75 step 1). Owed by a person: the probe's app on a phone; recipes for
+     Y2c and Y2d. **The Pi's probes are run (2026-12-03, [`x87-arm64-probes.md`](x87-arm64-probes.md))**: the
+     low-memory and window probes pass, the tree compiles for ARM64 but 82 of 847 files, and the round's scope
+     grows by the 27 `long double` files (its section 6 is the prep list).
 
 00. **Next, 2026-11-16** (the order is the owner's; these are the candidates):
    - **The SDL GPU render backend (IDEAS I63): stages S1 and S2 done on the laptop, 2026-11-28 and 29, branch
