@@ -69,6 +69,8 @@
 #if defined(BOF3X_BASED)
 #include "hook/exe_window.h"
 #include "os/placed.h"
+#elif defined(__x86_64__)
+#error "exe_host.cpp: the x86-64 build is the based one since stage D (docs/wide-image-stage-d.md); the narrow 64-bit exe host is retired"
 #endif
 
 namespace bof3 {
@@ -261,9 +263,8 @@ void CheckLayout() {
 // The linked span, 0x400000 to the executable's SizeOfImage: every VA of
 // ours names a place in it.
 std::uint32_t LinkedEnd() {
-    // The width's header (host.cpp DetectHost): the PE32 bof3x.exe's in the
-    // 32-bit build, the PE32+'s in the 64-bit one; SizeOfImage lies at the
-    // same offset in both.
+    // The PE32 bof3x.exe's header (host_win32.cpp DetectHost): this is the
+    // 32-bit build's fence.
     const auto* base = static_cast<const std::uint8_t*>(At(ImageBase()));
     const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + reinterpret_cast<const IMAGE_DOS_HEADER*>(base)->e_lfanew);
     return kImageBase + nt->OptionalHeader.SizeOfImage;
@@ -557,9 +558,9 @@ constexpr unsigned kSlotCount = sizeof kSlots / sizeof kSlots[0];
 // outside the window, and the import thunks below 4 GB are gone. Slot i holds
 // an own-page token instead: bound by Bind_ImportThunk to the own page's entry
 // i (bind.cpp; entries 0..15 are the import slots', OwnToken's from 16:
-// docs/based-image-code-words.md 10.1 rules 1 and 2, 10.2), so its word is the
-// narrow 64-bit build's thunk word, as POSIX's BindSlots binds it
-// (exe_host_posix.cpp), and the game calls through the slot as before -
+// docs/based-image-code-words.md 10.1 rules 1 and 2, 10.2), so its word is a
+// 32-bit word of ours, as POSIX's BindSlots binds it (exe_host_posix.cpp), and
+// the game calls through the slot as before -
 // CodeFn looks the token up. The self-test reads every slot word back as its
 // token, looks each up as the function it was bound to, and calls
 // GetTickCount through the slot's word the way the callee headers do.
@@ -587,43 +588,6 @@ void BindSlots() {
     Log("slots: %u import slots bound to own-page tokens from 0x%08X (code words design; docs/based-image-design.md 2.3) "
         "and read back (DSOUND #1, GDI32 3, KERNEL32 6, USER32 4); GetTickCount through 0x5C407C answers %lu",
         kSlotCount, (unsigned)token[0], through);
-}
-#elif defined(__x86_64__)
-// The 64-bit host (docs/x64-build-design.md 4): a system DLL's function lies
-// at 0x7FFA... in a 64-bit process, above what a 4-byte slot can hold, so
-// each slot gets the place of a 14-byte `jmp [rip+0]` thunk of ours below
-// 4 GB (bind.cpp Bind_ImportThunk, the page after the bind table's rows) and
-// the game calls through the slot as before - a thunk is a code place that
-// calls like the function it stands for, which is all a slot's reader asks.
-// The self-test reads every slot word back as the thunk's place, reads the
-// thunk's 8-byte target back as the function, and calls GetTickCount through
-// the slot's word the way the callee headers do (the 32-bit word, widened).
-void BindSlots() {
-    std::uint32_t thunk[kSlotCount];
-    for (unsigned i = 0; i < kSlotCount; ++i) {
-        thunk[i] = Bind_ImportThunk(i, reinterpret_cast<const void*>(Resolve(kSlots[i])));
-        std::memcpy(Place(kSlots[i].at), &thunk[i], 4);
-    }
-    for (unsigned i = 0; i < kSlotCount; ++i) {
-        const Slot& s = kSlots[i];
-        std::uint32_t now = 0;
-        std::memcpy(&now, Place(s.at), 4);
-        std::uint64_t target = 0;
-        std::memcpy(&target, static_cast<const std::uint8_t*>(At(now)) + 6, sizeof target);
-        if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(Resolve(s)))
-            Fatal("slots: 0x%08X does not read back as the thunk 0x%08X of %s!%s", (unsigned)s.at, (unsigned)thunk[i], s.dll,
-                  s.name ? s.name : "#1");
-    }
-    std::uint32_t tick_word = 0;
-    std::memcpy(&tick_word, Place(Imp_GetTickCount_addr), 4);   // the slot's VA (the bare name is the accessor macro)
-    const DWORD before = GetTickCount();
-    const DWORD through = CodeFn(DWORD(WINAPI*)(), tick_word)();
-    const DWORD after = GetTickCount();
-    if (through < before || through > after)
-        Fatal("slots: GetTickCount through 0x5C407C's thunk answered %lu, outside %lu..%lu", through, before, after);
-    Log("slots: %u import slots bound to 14-byte thunks at 0x%08X.. (16 apart, below 4 GB; docs/x64-build-design.md 4) "
-        "and read back (DSOUND #1, GDI32 3, KERNEL32 6, USER32 4); GetTickCount through 0x5C407C answers %lu",
-        kSlotCount, (unsigned)thunk[0], through);
 }
 #else
 void BindSlots() {
@@ -782,8 +746,8 @@ void HandOffToLauncher() {
 // entry, and Game_WinMain receives it as in every build: game_window registers
 // its class and loads the icon from it. Its 32-bit word Game_HInstance cannot
 // keep a handle above 4 GB, so the based build stores the image's word base
-// there, ImageBase() (0x400000), the value of every narrow build and of the
-// based ELF (magic_080.cpp, Game_WinMain), and the one reader that hands the
+// there, ImageBase() (0x400000), the 32-bit build's value and the
+// based ELF's (magic_080.cpp, Game_WinMain), and the one reader that hands the
 // word to the system, shell.cpp's DInput_Init call, is given
 // ExeHost_ProgramModule below, GetModuleHandleW(nullptr), in its place (the
 // owner's call 6, docs/wide-image-stage-b.md section 7).
