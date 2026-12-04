@@ -258,9 +258,8 @@ commit; one owner per file across both machines.
      player's game data. Android phone apps (touch controls) are after 1.0.
    - **One play to the ending by the owner on Windows, Linux x86-64 and
      ARM64 Linux (the Pi)**, the systems the owner has (2026-12-04). The
-     macOS build and the Android handheld rest on testers' plays
-     (discussion #291's tester for the handheld); the owner has a Mac to
-     test on (2026-12-04).
+     owner tests the macOS build on their own Mac (2026-12-04); the Android
+     handheld rests on discussion #291's tester.
    - The renderer's launcher setting (S4) is not a 1.0 question: it merged
      as PR #306 (2026-12-01, DIV-0251).
 
