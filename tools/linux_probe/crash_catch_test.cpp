@@ -63,6 +63,17 @@ const char* Bind_FuncName(std::uint32_t, std::uint32_t* start) {
     return nullptr;
 }
 void StateHash_Flush() {}
+// The based build's (crash_catch_test.sh compiles crash.cpp as the based ELF
+// does): no window is reserved here, so the window's base is 0 and the bind
+// table is empty (exe_host_posix.cpp and bind.cpp set them in the engine).
+namespace image {
+std::uintptr_t g_window = 0;
+std::uintptr_t g_imageAt = 0;
+}  // namespace image
+std::uint32_t Bind_VaOf(std::uint32_t) { return 0; }
+std::uint32_t Bind_TableLo() { return 0; }
+std::uint32_t Bind_TableHi() { return 0; }
+const void* Bind_OwnEntry(unsigned) { return nullptr; }
 }  // namespace bof3
 
 namespace {

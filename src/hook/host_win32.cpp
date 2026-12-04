@@ -28,6 +28,8 @@ namespace bof3 {
 // Its identity is its header: our TimeDateStamp, and no .stub - a narrow
 // bof3x.exe, whose image the loader maps at 0x400000, cannot hold a based DLL,
 // which would read the window's image and leave the executable's.
+// The based build is the one x86-64 build since stage D
+// (docs/wide-image-stage-d.md); the other DetectHost below is the 32-bit one.
 void DetectHost() {
     const auto* base = reinterpret_cast<const std::uint8_t*>(GetModuleHandleW(nullptr));
     const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
@@ -58,43 +60,25 @@ void DetectHost() {
     // sections and .pool, as the POSIX start-up's (exe_host_posix.cpp kSpan).
     SetHost(HostFound{HostKind::Exe, ImageBase(), stamp, window_layout::kImageSpan});
 }
+#elif defined(__x86_64__)
+#error "host_win32.cpp: the x86-64 build is the based one since stage D (docs/wide-image-stage-d.md); the narrow 64-bit DetectHost is retired"
 #else
 void DetectHost() {
     // The main module's base as the 32-bit word every place is built on
-    // (image_base.h): Low32 is a Fatal above 4 GB, where the 64-bit loader
-    // never puts a fixed-base PE32+ (docs/x64-build-design.md 1.2).
+    // (image_base.h), a 32-bit process's address.
     const auto* base = reinterpret_cast<const std::uint8_t*>(GetModuleHandleW(nullptr));
     const auto at = Low32(base);
     const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
-    // The width's header: IMAGE_NT_HEADERS32 in the 32-bit DLL, whose main
-    // module is a PE32 (BOF3.exe, or the PE32 bof3x.exe); IMAGE_NT_HEADERS64
-    // in the 64-bit one, whose bof3x.exe make_exe.py writes as a PE32+
-    // (docs/x64-build-design.md 1.4). The fields read below lie at the same
-    // offsets in both.
+    // The 32-bit DLL's main module is a PE32: BOF3.exe, or the PE32
+    // bof3x.exe (IMAGE_NT_HEADERS is IMAGE_NT_HEADERS32 here).
     const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
     const bool pe = dos->e_magic == IMAGE_DOS_SIGNATURE && nt->Signature == IMAGE_NT_SIGNATURE;
     const std::uint32_t stamp = pe ? nt->FileHeader.TimeDateStamp : 0;
-#if defined(__x86_64__)
-    // A 64-bit DLL's main module is a PE32+ or nothing: a PE32 bof3x.exe
-    // could not have loaded it.
-    if (pe && nt->OptionalHeader.Magic != IMAGE_NT_OPTIONAL_HDR64_MAGIC)
-        Fatal("host: the main module at %p has optional-header magic 0x%X, not a PE32+'s 0x%X: a 64-bit bof3x.dll "
-              "runs in the x86-64 bof3x.exe alone (docs/x64-build-design.md 1)",
-              static_cast<const void*>(base), (unsigned)nt->OptionalHeader.Magic, (unsigned)IMAGE_NT_OPTIONAL_HDR64_MAGIC);
-#endif
     HostKind kind = HostKind::Bof3;
     // The exe host by its identity alone (docs/relocatable-image-design.md
     // 1.3): our timestamp and .stub at its RVA, wherever the header based it.
     if (pe && at == image::kBase && stamp == image::kTimestamp && nt->OptionalHeader.SizeOfImage == image::kSizeOfImage) {
-#if defined(__x86_64__)
-        // The hosted build is 32-bit for ever (docs/x64-build-round.md 2): a
-        // 64-bit DLL cannot be inside BOF3.exe's process, and nothing of the
-        // hosted mode is built to run at this width (detour.cpp).
-        Fatal("host: the main module is BOF3.exe, which a 64-bit bof3x.dll cannot be hosted in; the hosted build is the "
-              "32-bit one (bof3x-launcher --host bof3)");
-#else
         kind = HostKind::Bof3;
-#endif
     } else if (pe && stamp == exe_layout::kTimestamp && nt->FileHeader.NumberOfSections > 0 &&
                std::memcmp(IMAGE_FIRST_SECTION(nt)->Name, ".stub\0\0\0", 8) == 0 &&
                IMAGE_FIRST_SECTION(nt)->VirtualAddress == exe_layout::kStubVa - exe_layout::kImageBase) {
