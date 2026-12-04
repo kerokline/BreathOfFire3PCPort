@@ -49,7 +49,7 @@ census, which links nothing.
 | F1 | **The based ELF never loads its own quicksave EXACT.** The PIE loads at a new address each run (`quicksave   this build:` gives `0x5E9641D2E000`, `0x6055934D6000`, ...), so `dll_base` never matches and every load goes by name. On Windows the based DLL is linked high at a fixed base and loads EXACT | PR #316, the laptop's 2026-12-04 comment, WC3-q | WD0-e reads the cost; call 1 |
 | F2 | **The narrow Windows exe's EXACT load of its own take crashed one tick after the restore** at `s290`, `w681`, `mm3320`: a task on slice 2 sat below a guard page the take's arena walk stopped at. **Fixed by PR #318** (2026-12-04): measured on Windows, all three EXACT and equal for 448 ticks; the Linux narrow ELF equal too (WC3-q) | WC4-r's table; PR #318's body; WC3-q | none: closed |
 | F3 | **`s290` compares 448 ticks when the based build took it, 479 when the narrow build did.** Read by WD0-x: not a defect. The count is how much of the hash file was flushed before the runner killed the game, not the play (section 3b) | WC3-q; WC4-r (448 in all four cells); WD0-x | none: closed |
-| F4 | **The stack watch (R6) was run on neither machine.** `BOF3X_STACKWATCH=1` is a Fatal on the ELF (`stackwatch_posix.cpp:35`), so it is Windows-only | WC3-m; WC4-r's list | WD0-s |
+| F4 | **The stack watch (R6) was run on neither machine.** `BOF3X_STACKWATCH=1` is a Fatal on the ELF (`stackwatch_posix.cpp:35`), so it is Windows-only. Run by WD0-s (section 3b): the stack holds on the ten routes, but **the watch crashes the based exe at start-up**, and on the narrow exe its exit scan stops at the guard gap | WC3-m; WC4-r's list; WD0-s | WD2-o fixes the watch (section 3b) |
 | F5 | **Proton and Wine have never run the based exe.** `VirtualAlloc2` with `MEM_ADDRESS_REQUIREMENTS` under Wine is not checked. Linux tier 1 is the Windows release under Proton ([`linux-round.md`](linux-round.md):27) | stage C doc section 8 | WD0-p; call 2 (a gate) |
 | F6 | `exe_host_posix.cpp`'s rebase line says "a jmp to our function each" in the based build (text only; WC4-t fixed the Windows twin) | PR #316, WC4-t's comment | WD2-o |
 | F7 | The narrow tree's ELF said `v0.1.0`, the based one `v0.1.2`: the version is fixed at configure time | WC3-q | none: a stale configure, not a defect; noted so that no one chases it |
@@ -294,6 +294,45 @@ cause. **Not run:** the Linux half; the laptop can confirm it by
 re-running WC3-q's `s290` cells with `--keep 600`, or by reading its
 four `load_*.sh` tails (the 448 files end on a whole record, the 479
 files one 4,096-byte block later, mid-record 501).
+
+**WD0-s (the desktop):** the ten routes on the based and the narrow
+Windows x86-64 exes built at `336f598d`, each recipe with a tail (a
+`mark`, F9 four times, `quit`) so that the DLL unloads and the watch
+writes its exit lines (`dllmain.cpp:97`).
+
+- **`BOF3X_STACKWATCH=1` crashes the based exe at start-up.**
+  `StackWatch_Start` reads `Long(Img(kTaskStackTop))`
+  (`stackwatch_win32.cpp:394`), and `Long` (`:132-136`) takes the 32-bit
+  game word `0x66C858` as a native address; the next lines convert with
+  `Wide()` first. The same `Long` use is at `:408`, `:420`, `:449`,
+  `:459`, `:467`, `:483`, `:490`. Stage C's WC1-m gate started the watch
+  on the narrow exe's self-test alone. **WD2-o owns the fix**
+  (`stackwatch_win32.cpp` is in its row); it is a diagnostic, not play.
+- **On the narrow exe the exit scan stops at the guard gap**
+  (crt-startup 11.5): it walks committed pages down from the top and
+  stops at `0x14A000`, so it reports the deepest use as `0x15D18` and
+  slice 2 as 0, while slice 2's words sit on page `0x147000`. Its slice
+  0 and 1 numbers agree with the outside reading on every route. The
+  file header (`:26-28`) and crt-startup 11.4 ("the deepest page
+  touched") are wrong for narrow x86-64. The based exe commits its whole
+  stack at start-up, so there only the watch's non-zero and changed-word
+  scans can measure depth.
+- **The depth, read from outside the process** (`VirtualQueryEx`,
+  `ReadProcessMemory` at the route's end: the lowest non-zero word below
+  `StackBase` `0x160000`, overall and per `0x8000` slice). Based /
+  narrow: deepest `0x18B88` / `0x18A68` (slice 2's first context),
+  **`0xD5478` / `0xE7598` bytes above the guard**. Slice 0 peaks at
+  `0x5AD8` / `0x5AF8` of `0x8000` (cutsceneAndNue: 71%, 9.5 KB left);
+  slice 1 is `0x5498` on every route; slice 2 holds a few hundred bytes;
+  slice 3 is never written. The two builds differ by at most `0x30` in a
+  slice. The x86-64 slice use is 2.1 times i686's `0x2B14` of `0x4000`,
+  as the `0x8000` estimate assumed; `task_switch_x86_64.h:45-51` and
+  `snapshot.cpp:83-89` still call it an estimate awaiting this run.
+- Every route's state hash is identical between the two builds (the
+  narrow with the watch, the based without). **Not covered:** the render
+  fiber's and the mp3 decoder's stacks; routes beyond the ten; the F9
+  return and quit on the based exe. `0x8000` holds on these ten routes;
+  that is not proof for deeper ones. Runs: `D:\bof3x-runs\sd\wd0s-scratch\`.
 
 ## 4. Risks
 
