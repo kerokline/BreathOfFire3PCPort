@@ -9,7 +9,7 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 ## Where we are
 
 **The wide-image round's stage C, the first based run, 2026-12-03..04 (branch `wide-image/stage-c`, PR #316, merged as
-`main` `fc5bfdcc` on 2026-12-04; [`wide-image-stage-c.md`](wide-image-stage-c.md), the results in PR #316's comments).**
+`main` `fc5bfdcc` on 2026-12-04; [`wide-image-stage-c.md`](wide-image-stage-c.md) section 11, "Stage C as run", written from PR #316's comments).**
 Worked by two machines at once on the owner's word: the desktop for Windows and the shared code, the Linux laptop for
 the ELF. The based build links and runs on both systems. **Linux** (the laptop, Direct3D 11 through DXVK on the Radeon,
 no language, `orig6`'s settings): the based ELF is identical to the narrow ELF of the same commit on all ten state-hash
@@ -17,17 +17,18 @@ routes, every tick (45,257 in all), and the narrow ELF identical to stage B's la
 `4a584461` (with PR #318 merged in) against the same narrow hashes. The quicksave matrix (`quicksave_check.py matrix`,
 six takes) passes in all four directions, every load playing on equal. `music_heard.py` passes on every run, and the
 frame-rate gate (the owner's call 5) is met on two routes by both builds. **Windows** (WC4-r, the desktop, against the
-narrow 64-bit exe host on `D:\bof3x-runs\orig6\home`): the based exe plays the ten routes identical after eleven fixes
-found on the way (fault 11 the last, `bbaa0fa8`); the matrix loads across the builds by name (PORTABLE) and plays on
+narrow 64-bit exe host on `D:\bof3x-runs\orig6\home`): the based exe's self-test passed after six start faults (WC4-s),
+and it plays the ten routes identical after eleven fixes found on the way (fault 11 the last, `bbaa0fa8`); the matrix loads across the builds by name (PORTABLE) and plays on
 equal; the music passes and the frame rate holds. The narrow 64-bit exe's EXACT-load crash on its own takes at s290,
-w681 and mm3320, found here, was fixed on `main` by PR #318 (2026-12-04, the take copies every task slice; the Linux
-narrow ELF with it does not crash, not measured without it). CI gained the `linux-x86_64-based` job (WC2-ci) and, in
+w681 and mm3320, found here, was fixed on `main` by PR #318 (2026-12-04, the take copies every task slice; its body
+measures the three takes EXACT and equal on Windows; the Linux narrow ELF with it does not crash, not measured without it). CI gained the `linux-x86_64-based` job (WC2-ci) and, in
 the Windows job, the based build's cast census (`ast_cast_census.py`, WC4-t; `.github/workflows/build.yml`). Nothing a player sees changes; no ledger entry. **Open, for stage D:** the stack
 watch (risk R6, `BOF3X_STACKWATCH=1`) was run on neither machine - it is a Fatal on the ELF, and WC4-r's list did not
 name it; nothing was run under Proton; s290 taken by the based ELF compares 448 ticks against 479 for the narrow take
 (the count follows the take; cause not read; Windows gave 448 in all four cells); the based ELF never loads its own
 take EXACT, because the PIE loads at a new address on each run, so its EXACT path is never used. Stage D (every 64-bit
-build based) is staged in PR #320, a draft, not launched.
+build based) was launched on 2026-12-04 on draft PR #320 (branch `wide-image/stage-d`, `docs/wide-image-stage-d.md`;
+wave WD0 first).
 
 **Merged 2026-11-25..12-04 and not given a paragraph here, one line each** (from each PR's title, `gh pr list --state
 merged`; the PR is the record). In `v0.1.1-beta.2` (tag at the PR #297 merge): **#287** 40 more area names, sliding

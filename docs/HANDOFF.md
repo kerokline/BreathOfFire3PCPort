@@ -34,10 +34,10 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
 
 ## Pick up here
 
-1. **The wide-image round's stage D: every 64-bit build based. Staged, not launched** (draft PR #320, branch
-   `wide-image/stage-d`, 7 commits not in `main`; its doc `docs/wide-image-stage-d.md` is on that branch only:
-   `git show origin/wide-image/stage-d:docs/wide-image-stage-d.md`). Nothing is launched until the owner's word
-   (its call 7, the one open). Four waves: **WD0** (six units, no `src/` change: WD0-r writes stage C's record, WD0-c
+1. **The wide-image round's stage D: every 64-bit build based. Launched 2026-12-04** (draft PR #320, branch
+   `wide-image/stage-d`, 7 commits not in `main` at the launch; its doc `docs/wide-image-stage-d.md` is on that branch only:
+   `git show origin/wide-image/stage-d:docs/wide-image-stage-d.md`). Its call 7, the launch, was given on 2026-12-04;
+   wave WD0 runs first. Four waves: **WD0** (six units, no `src/` change: WD0-r writes stage C's record, WD0-c
    the retirement census, WD0-x the references and the narrow exe's takes, WD0-e the based ELF's EXACT load, WD0-p
    Proton and Wine, WD0-s the stack watch), **WD1** (the flip: `x86_64` and `linux-x86_64` build based, the `-based`
    presets dropped; WD1-w merges only after WD0-p's based exe passes the ten routes under Proton, call 2), **WD2** (the
@@ -50,13 +50,14 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
      stage B as PRs #312 and #315 ([`wide-image-stage-b.md`](wide-image-stage-b.md)); **stage C, the first based run,
      as PR #316 (2026-12-04)**: on Linux the based ELF is identical to the narrow ELF on all ten routes and quicksaves
      load across the two builds in all four directions; on Windows the based exe plays the ten routes equal to the
-     narrow exe after eleven fixes. **Stage C's record is only in PR #316's comments** (`gh pr view 316 --comments`;
-     "WC3-r", "WC3-q", "WC4-r"); [`wide-image-stage-c.md`](wide-image-stage-c.md) has no "Stage C as run" section
-     on 2026-12-04. Writing it is unit WD0-r.
+     narrow exe after eleven fixes (WC4-r), the self-test after six (WC4-s). **Stage C's record:**
+     [`wide-image-stage-c.md`](wide-image-stage-c.md) section 11, "Stage C as run" (unit WD0-r, 2026-12-04), written
+     from PR #316's comments (`gh pr view 316 --comments`): the waves as they ran, the faults with their commits,
+     WC3-r/q/m, WC4-r/s/t, F1..F7 and the traps.
    - **Stage C's open findings** (stage D doc 1.2): F1, the based ELF never loads its own quicksave EXACT (the PIE
      moves each run; call 1: build the EXACT path if cheap, else by name is the floor); F2, the narrow Windows exe's
-     EXACT load of its own take crashed at `s290`, `w681`, `mm3320` - PR #318 (the take commits every x64 task slice)
-     is the likely fix, measured on Linux only; F3, `s290` compares 448 ticks from the based take and 479 from the
+     EXACT load of its own take crashed at `s290`, `w681`, `mm3320` - **closed by PR #318** (the take commits every x64
+     task slice; its body measures the three takes EXACT and equal for 448 ticks on Windows); F3, `s290` compares 448 ticks from the based take and 479 from the
      narrow one, cause not read; F4, the stack watch run on neither machine; F5, Proton and Wine have never run the based
      exe.
    - **The trap stage D names:** most `#else` branches of `BOF3X_BASED` are the i686 build's code too. Remove only what
