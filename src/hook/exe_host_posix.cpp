@@ -982,6 +982,19 @@ void Anchor() {}
 
 int main(int argc, char** argv) {
     using namespace bof3;
+#if defined(BOF3X_BASED)
+    // Stage D's WD2-e (docs/wide-image-stage-d.md 9): one load address from
+    // run to run, so that a quicksave of this build loads EXACT in a later
+    // process. First, before anything of the game: on Fixed's way the program
+    // is executed again from here and the new image goes on. BOF3X_ASLR=1
+    // keeps the random base; a refusal keeps it too, and quicksaves load by
+    // name as before. The answer is logged once the log is open.
+    os::LoadAddress base_answer = os::LoadAddress::Refused;
+    std::uint32_t base_error = 0;
+    char aslr[8] = {};
+    const bool keep_random = os::GetEnv("BOF3X_ASLR", aslr, sizeof aslr) > 0 && aslr[0] == '1';
+    if (!keep_random) base_answer = os::FixLoadAddress(argv, &base_error);
+#endif
     // 2. What DllMain does: the log, then the host. The module is the ELF
     // itself; its base is image::g_ownBase (crt_rest.cpp's messages).
     os::ModuleImageInfo self;
@@ -1001,6 +1014,16 @@ int main(int argc, char** argv) {
     image::g_ownBase = self.base;
     void* const module = reinterpret_cast<void*>(self.base);
     LogOpen(module);
+#if defined(BOF3X_BASED)
+    if (keep_random)
+        Log("start-up: the ELF at a random base (BOF3X_ASLR=1): a quicksave of this build loads by name in a later process");
+    else if (base_answer == os::LoadAddress::Fixed)
+        Log("start-up: the ELF at one base from run to run (ASLR off for this process; WD2-e): a quicksave of this build "
+            "loads EXACT in a later process");
+    else
+        Log("start-up: the ELF at a random base: the system refused a fixed one (errno %u): a quicksave of this build "
+            "loads by name in a later process", (unsigned)base_error);
+#endif
     Log("bof3x started as process %u (the ELF at 0x%llX..0x%llX)", os::ProcessId(), static_cast<unsigned long long>(self.base),
         static_cast<unsigned long long>(self.base + self.extent));
     {

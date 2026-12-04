@@ -95,11 +95,24 @@ SITE_FUNCTIONS = {
 }
 # Unit Y2a: the frame list (site 27). A leaf yields through Task_YieldFrames, which calls Task_YieldAt (or, with
 # no path, the sleep itself: then the row carries no site and is nested). The functions whose frame each id is -
-# the function that holds the marked call, and those the compiler may inline it into. Empty until Y2b to Y2d add
-# rows to task_yield.h's kFrames; a list naming an id with no entry here disagrees.
+# the function that holds the marked call, and those the compiler may inline it into. Each unit that adds rows to
+# task_yield.h's kFrames adds them here (docs/yield-site-record.md 8.3); a list naming an id with no entry here
+# disagrees.
 YIELD_FRAMES = "Task_YieldFrames"
 SITE_FRAMES = 27
-FRAME_FUNCTIONS = {}
+FRAME_FUNCTIONS = {
+    # Unit Y2b, the scenes (docs/yield-site-record.md 9). A frame's marked call is in the function itself; on a
+    # resume it is the rest that holds the frames outside the leaf, so the rest's name stands for it too.
+    9: {"Field_FrameScripted", "FrameScriptedAfterDispatch"},
+    23: {"Field_ModeDispatch", "ModeDispatchAfterSlot0"},
+    24: {"GameMode_Field", "FieldAfterDispatch"},
+    103: {"Scena10_Run4"},      # L3, step 0x15
+    104: {"Scena13_Run1"},      # L4, step 2
+    105: {"Scena13_Run4"},      # L5, step 0x1C
+    106: {"Scena14_Run3"},      # L6, step 9
+    107: {"Scena14_Run7"},      # L7, step 0x15
+    108: {"Scena17_Outro00"},   # L8
+}
 FRAMES_RESUME = "ResumeFrames"   # site 27's resume entry: task 0's body, which makes Field_Task's pass end too
 # Field_Task's pass end is its own function since B2; the nested sites' resume entries make it too, and a
 # compiler may inline it into any of them, so each can call Task_YieldAt for site 1.
@@ -252,6 +265,10 @@ def chain_site(fns):
     at the task body. Task_Sleep called by Task_YieldAt, called by a function listed for a flat site; or, for a
     nested site (B2), the wait's functions and its caller as NESTED_WAITS has them. A function listed for two
     sites (SwingIn's two loops when inlined; GameMode_Field's two waits) gives a set."""
+    # Y2b: Task_YieldAt is in Task_YieldFrames' file, and the Linux build inlines it there, so a leaf's yield is
+    # the sleep called by Task_YieldFrames itself (measured 2026-12-04, docs/yield-site-record.md 9.2).
+    if fns and base_name(fns[0]) == YIELD_FRAMES:
+        return {SITE_FRAMES}
     if len(fns) < 2 or base_name(fns[0]) != YIELD_AT:
         return set()
     names = [base_name(f) for f in fns]

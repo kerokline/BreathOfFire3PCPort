@@ -211,6 +211,31 @@ CRAFTS = {
     'bf48': dict(donor='adult_ryu', chapter=15, state=2, run=0, step=0, area=166, flags=0x1,
                  x=0x88000, z=0x1a0000, cclr=list(range(0x20, 0x30)),
                  why='fight 48: area 166 at a link arrival in zone 0; the entry starts its battle (run 2)'),
+    # Unit Y2b (docs/yield-site-record.md 9): a scene step that sleeps a frame below Field_ModeDispatch, each
+    # crafted at that step in the run's own area, the chapter flags set so that the area entry neither restarts
+    # the run nor calls a scene in (Cond_ByteFD is 0: the craft zeroes the first 16 bytes). The step sleeps on its
+    # first frame in state 2 once its test passes (the transition word clear, or Field_Request not 2), so a take
+    # there is a frame-list take at site 27.
+    'y2b3': dict(donor='identify', chapter=10, state=2, run=4, step=0x14, area=0x80, flags=1,
+                 x=0x188000, z=0x118000, cset=[0xB], cclr=[0xE],
+                 why="leaf L3: Scena10_Run4 at step 0x14 in area 128, at Scena10_StepHook's cell that starts it "
+                     "there (FD 0, flag 0xB set, 0xE clear); step 0x15 sleeps once the transition is clear"),
+    'y2b4': dict(donor='adult_ryu', chapter=13, state=2, run=1, step=2, area=0x7E, flags=1,
+                 x=0x4E0000, z=0x2C8000, cset=[0],
+                 why="leaf L4: Scena13_Run1 at step 2 in area 126 (flag 0 set, so the entry does not start run 1 "
+                     "from step 0); at step 3's own position"),
+    'y2b5': dict(donor='adult_ryu', chapter=13, state=2, run=4, step=0x1C, area=0x56, flags=3,
+                 x=0x100000, z=0x98000, cset=[0xC, 0xD, 0xE],
+                 why="leaf L5: Scena13_Run4 at step 0x1C in area 86 (flag 0xE set, so the entry calls no scene "
+                     "in); at step 0x1D's own position"),
+    'y2b6': dict(donor='adult_ryu', chapter=14, state=2, run=3, step=9, area=0x96, flags=5,
+                 x=0x1C8000, z=0x148000, cset=[0xA, 0xB],
+                 why="leaf L6: Scena14_Run3 at step 9 in area 150 (flags 0xA and 0xB set, so the entry calls no "
+                     "scene in), where run 2's step 0x24 starts run 3"),
+    'y2b7': dict(donor='adult_ryu', chapter=14, state=2, run=7, step=0x15, area=0xAC, flags=0x89,
+                 x=0x208000, z=0x268000, cset=[0x12], cclr=[0x13],
+                 why="leaf L7: Scena14_Run7 at step 0x15 in area 172 (flag 0x12 set, 0x13 clear: the entry does "
+                     "nothing), where its step 0xF puts the party"),
 }
 
 
