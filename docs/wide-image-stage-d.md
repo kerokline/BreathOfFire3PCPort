@@ -1,12 +1,13 @@
 # The wide-image round, stage D: every 64-bit build based, staged
 
-**Status:** DRAFT, staged, not launched (2026-12-04, on `main` `428d07e0`,
-the PR #319 merge; stage C merged as PR #316). Stage D of
+**Status:** DRAFT, launched 2026-12-04 at the owner's word (call 7): wave
+D0's desktop units first; the laptop's WD0-e and WD0-p after Y2b. Staged on
+`main` `428d07e0` (the PR #319 merge; stage C merged as PR #316). Stage D of
 [`wide-image-round.md`](wide-image-round.md) section 4, cut into units for a
 coordinator to launch wave by wave, as
-[`wide-image-stage-c.md`](wide-image-stage-c.md) cut stage C. Nothing is
-launched from this doc until the owner says so. Nothing under `src/` was
-changed to write it, nothing was built, and no game ran. The counts in
+[`wide-image-stage-c.md`](wide-image-stage-c.md) cut stage C. Sections 1 to 8
+are the plan as staged: nothing under `src/` was changed to write it,
+nothing was built, and no game ran. The counts in
 section 1 were measured today with the commands named beside them; what was
 sized by reading is in section 8.
 
@@ -33,10 +34,13 @@ build computes what the narrow build computes.
 
 ### 1.1 The record
 
-Stage C's results are in PR #316's comments alone. `wide-image-stage-c.md`
-still says "STAGED, not launched", and so do STATUS (lines 22-23) and HANDOFF
-item 000 (lines 69-74). Today (`grep -n "as run" docs/wide-image-stage-c.md`:
-no match).
+Stage C's record is written: [`wide-image-stage-c.md`](wide-image-stage-c.md)
+section 11, "Stage C as run" (WD0-r, 2026-12-04), from PR #316's comments,
+each claim citing a comment (c1..c10) or a commit. STATUS's stage C paragraph
+and HANDOFF item 1 point at it. Found while writing it: section 3's
+`x86_64-based` CI job (the based DLL and exe, `make_exe.py --verify-only`)
+was never made; `build.yml`'s only based Windows step is WC4-t's cast
+census, which links nothing.
 
 ### 1.2 Stage C's open findings
 
@@ -134,7 +138,7 @@ Unit names are W for this round, D for this stage.
 
 | Unit | Goal | Owns | Machine |
 |---|---|---|---|
-| **WD1-w** Windows x86-64 based | `x86_64` builds based (`BOF3X_BASED` on for the 64-bit tree); `x86_64-based` removed (call 5); `build.yml`'s two x86-64 jobs become one, the AST cast census its last step; `release.yml`'s `win-x64` zip from the based tree; `make_release.py`'s checks of the based PE (the stamp, no `.stub`); the signing step on the based PE (jsign); the developer launcher's `--host exe` finds it | `CMakePresets.json`'s Windows rows, `CMakeLists.txt`'s option default, `.github/workflows/build.yml`'s x86-64 job, `release.yml`'s Windows half, `tools/make_release.py`'s Windows half | desktop |
+| **WD1-w** Windows x86-64 based | `x86_64` builds based (`BOF3X_BASED` on for the 64-bit tree); `x86_64-based` removed (call 5); `build.yml`'s x86-64 job builds based (there is no separate `x86_64-based` job: stage C doc 11.7), the AST cast census its last step; `release.yml`'s `win-x64` zip from the based tree; `make_release.py`'s checks of the based PE (the stamp, no `.stub`); the signing step on the based PE (jsign); the developer launcher's `--host exe` finds it | `CMakePresets.json`'s Windows rows, `CMakeLists.txt`'s option default, `.github/workflows/build.yml`'s x86-64 job, `release.yml`'s Windows half, `tools/make_release.py`'s Windows half | desktop |
 | **WD1-l** Linux based | `linux-x86_64` builds based (PIE); `linux-x86_64-based` removed; `.github/scripts/linux-build.sh`, `build.yml`'s Linux jobs and `release.yml`'s `linux` job; `make_release.py --linux`; the start check (WC2-ci's `start` step) on the one ELF | `CMakePresets.json`'s Linux rows, `cmake/linux_target.cmake`, `linux-build.sh`, the Linux jobs, `make_release.py`'s Linux half | laptop |
 
 Gate for each: 2's items 1 to 4; a release dry run (the `release` workflow on
@@ -265,9 +269,11 @@ commit; one owner per file across both machines.
    - The renderer's launcher setting (S4) is not a 1.0 question: it merged
      as PR #306 (2026-12-01, DIV-0251).
 
-**Open:**
+**Answered at the launch:**
 
-7. **Launch.** Held until the owner's word.
+7. **Launch: given 2026-12-04.** Wave D0's desktop units (WD0-r, WD0-c,
+   WD0-x, WD0-s) launched that morning; the laptop takes WD0-e and WD0-p
+   after its Y2b work.
 
 ## 8. Not verified
 
