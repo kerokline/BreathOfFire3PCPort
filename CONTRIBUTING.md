@@ -172,16 +172,23 @@ gap ([`docs/LICENSING.md`](docs/LICENSING.md) §7).
   llvm-mingw i686 toolchain (`i686-w64-mingw32-clang++` on `PATH`, or
   `LLVM_MINGW_ROOT` set), `cmake` 3.25 or later, `ninja` and `python` 3.11
   or later; llvm-mingw is the only supported toolchain
-  (`cmake/i686-llvm-mingw.cmake`). The first configure fetches SDL3. Full
-  details, and how to run the result against your own copy of the game, are
-  in [`docs/SCAFFOLDING.md`](docs/SCAFFOLDING.md) §4.
+  (`cmake/i686-llvm-mingw.cmake`). The first configure fetches SDL3. The
+  other presets in `CMakePresets.json` are `x86_64` (the 64-bit Windows
+  build, into `build-x86_64`), `linux-x86_64` (the native Linux build, on
+  Linux with the system's clang), and `x86_64-based` and
+  `linux-x86_64-based` (the wide-image round's based builds, not a product).
+  Full details, and how to run the result against your own copy of the game,
+  are in [`docs/SCAFFOLDING.md`](docs/SCAFFOLDING.md) §4.
 - **CI on a pull request** runs three workflows, none of which touches game
-  data: the DCO sign-off (`.github/workflows/dco.yml`); the build of
-  `bof3x.dll` and the launcher with the pinned llvm-mingw, including a check
-  that both import system DLLs only (`build.yml`); and the ledger checks
-  (`checks.yml`), which you can run first with `python tools/ledger_check.py`.
-  CI does not run the game - the fuzzes and the frame hash need `BOF3.exe`, so
-  they stay local.
+  data: the DCO sign-off (`.github/workflows/dco.yml`); the builds
+  (`build.yml`: `bof3x.dll`, `bof3x.exe` and the launcher at both Windows
+  widths with the pinned llvm-mingw, each checked to import system DLLs only,
+  the native Linux build, and the based Linux build); and the ledger and
+  census checks (`checks.yml`), which you can run first with
+  `python tools/ledger_check.py`. CI does not play the game - the fuzzes, the
+  routes and the state hash need the game's data, so they stay local.
+  (`probes.yml` runs the platform probes when they change, and `release.yml`
+  runs on a push to `main` and on a `v*` tag, not on a pull request.)
 - **Findings go in `docs/`.** Naming, status headers and the evidence rule are
   in [`docs/README.md`](docs/README.md). `SCREAMING_CASE.md` for durable
   subsystem documents, `kebab-case.md` for a single investigation.
@@ -193,7 +200,9 @@ gap ([`docs/LICENSING.md`](docs/LICENSING.md) §7).
   loudly. `return 0;`, `// TODO` and `// for now` inside a function that has
   replaced original code are silent behavioural forks.
 - **Tooling output belongs in `analysis/`**, which is gitignored because it is
-  derived from copyrighted game code.
-- Environment quirks specific to the owner's machine — the Anaconda `python`,
-  where Ghidra lives — are in [`CLAUDE.md`](CLAUDE.md). (That file also notes
-  an MSYS2 toolchain; the build does not use it - it uses llvm-mingw, above.)
+  derived from copyrighted game code. The exceptions are the census and
+  layout tables that `.gitignore` names one by one; they hold no game data.
+- Environment quirks specific to one machine — which `python`, where Ghidra
+  lives — are not in the repository: each machine keeps its own in an
+  untracked `CLAUDE.local.md` ([`CLAUDE.md`](CLAUDE.md), "Environment
+  notes"). The build uses llvm-mingw, above, on every machine.

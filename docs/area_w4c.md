@@ -1,6 +1,6 @@
 # World 4, areas 173 and 174: the band `0x428450..0x4292C0`
 
-**Status:** IN PROGRESS (2026-09-28) - 39 functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 39 functions ours
 (`src/game/area_w4c.cpp`, shadow name `area_w4c`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), four `Run`s (areas
 173, 174, 175 and 198): 0 mismatches in 246,000 rounds (in this worktree); 261 controls planted, 252 refused by a count, 2 by a fault, 7 equivalent (each with a refused variant) (section 4). Fuzz only: no recorded route reaches either

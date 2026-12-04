@@ -1,6 +1,6 @@
 # The shop's buy and sell states, the shop's close, task 0's title loop
 
-**Status:** IN PROGRESS (2026-09-25)
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25)
 
 **Source layout (2026-11-09):** the 24 functions this group took live in the files of their translation units now: `src/game/shop/shop_trade.cpp`, `src/game/core/sound.cpp`, `src/game/shop/shared_list.cpp` ([`source-layout.md`](source-layout.md)). What `src/game/shop_states2.cpp` still held of ours is `src/game/shop/shop_states2.cpp` now. A `src/game/shop_states2.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/shop_states2.cpp:LINE` answers it.
 

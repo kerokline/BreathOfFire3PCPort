@@ -1,6 +1,6 @@
 # Breath of Fire III — Chinese PC Port: renovation & uplift plan
 
-**Status:** DRAFT (2026-09-18; phase 0 note updated 2026-09-19; a progress note in §5 and one line in §6, 2026-09-24; the §5 note brought to round ten, 2026-09-28; a line for 2026-10-12 in §5). Scoping document.
+**Status:** DRAFT (2026-09-18; phase 0 note updated 2026-09-19; a progress note in §5 and one line in §6, 2026-09-24; the §5 note brought to round ten, 2026-09-28; a line for 2026-10-12 in §5; a line for 2026-12-04 in §5). Scoping document. The plan's text below is the plan of 2026-09-18; the dated notes at the head of §5 say what was built.
 
 **Update 2026-09-18:** §8 step 2 — the load-bearing experiment — has been run and
 **passed**, twice (text engine, then battle engine). See [`kinship-probe-text-engine.md`](kinship-probe-text-engine.md).
@@ -260,7 +260,7 @@ and it has practical consequences in three places:
 
 | | |
 |---|---|
-| **The address corpus** (`src/bof3/*.ixx`) | ~11 modules of pure declarations — `Func<0x497740, …>`, struct layouts, global accessors. The genuinely valuable thing in the repo for us. |
+| **The address corpus** (`bof3ext/src/bof3/*.ixx`) | ~11 modules of pure declarations — `Func<0x497740, …>`, struct layouts, global accessors. The genuinely valuable thing in the repo for us. |
 | **The control-code table** (`docs/translation.md`) | An independent derivation of the message vocabulary; already produced two corrections to the sibling repo's `TEXT_ENGINE.md`. |
 | **The caller-finding technique** | `DrawStringHook` takes `std::stacktrace::current()` on untranslated text to find which function is responsible. A *technique*, not code — and it generalises into an excellent decompilation work-queue generator. |
 
@@ -362,6 +362,23 @@ and the round docs' "left original" lists. **As of 2026-10-12:** 10,088 ours
 (the exe host's count), the game's own code all ours since PR #43; state 2
 proved and state 3 built (`bof3x.exe`, no code of Capcom's mapped, PR #53);
 installs from a PlayStation or PSP disc alone (PRs #55, #56).
+**As of 2026-12-04** (`main` `428d07e0`): phase 3 is done - every function of
+the game's own code is ours, and since PR #266 (2026-11-20) the player's run
+does not read `BOF3.exe` at all ([`exe-retire-round.md`](exe-retire-round.md)).
+Phase 4 was reached by decompilation, not by a lifter: a 64-bit Windows build
+([`x64-build-round.md`](x64-build-round.md), in CI and in every release as
+`-win-x64.zip` since `v0.1.0-beta.1`) and a native Linux x86-64 build
+([`linux-round.md`](linux-round.md); the release tarball since PR #276,
+2026-11-22, first shipped in `v0.1.0-beta.2`). The 64-bit builds still keep
+the game's words in the low 4 GB; the wide-image round, the "based image"
+([`wide-image-round.md`](wide-image-round.md)), removes that: stages A to C
+merged (PRs #307, #312, #315, #316), stage D open as draft PR #320. A second
+render backend on SDL3's GPU API merged as PR #302, with the launcher's
+"Graphics API" box as PR #306 (DIV-0251). Phase 5 runs beside all of it, in
+the ledger. The owner's order of 2026-12-04: stage D, then the x87 rewrite
+([`x87-arm64-probes.md`](x87-arm64-probes.md)), then a native macOS ARM64
+build; no beta release until those land; then 1.0. The last published
+releases are `v0.1.0-beta.2` (2026-11-24) and `v0.1.1-beta.2` (2026-11-28).
 [`STATUS.md`](STATUS.md) is authoritative.
 
 ### Phase 0 — Our own scaffolding (weeks)

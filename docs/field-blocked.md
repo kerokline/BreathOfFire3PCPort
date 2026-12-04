@@ -1,6 +1,6 @@
 # The blocked-ahead test
 
-**Status:** IN PROGRESS (2026-09-22) - nine functions ours
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - nine functions ours
 (`src/game/field_blocked.cpp`): the two tests the field objects ask before a
 step, `Field_ObjectBlockedAhead` and `Field_ObjectBlocked`, the map test under
 the first, and the object tests both of them share. Each fuzzed against a copy

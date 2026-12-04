@@ -1,6 +1,6 @@
 # The battle windows' draw helpers
 
-**Status:** IN PROGRESS (2026-09-23) - nineteen functions ours
+**Status:** STABLE (2026-09-23; merged as PR #13, 2026-09-24) - nineteen functions ours
 (`src/game/battle_window_draw.cpp`, shadow name `battle_window_draw`), each
 fuzzed headless against a copy of Capcom's with every call re-aimed at a
 recorder: 38,000 rounds, 0 mismatches; 62 negative controls, 60 refused by a

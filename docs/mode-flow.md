@@ -1,6 +1,6 @@
 # The top-level task flow: boot, the field task, the area entry, the transitions
 
-**Status:** IN PROGRESS (2026-09-22) - forty-two functions ours
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - forty-two functions ours
 (`src/game/mode_flow.cpp`), fuzzed headless against copies of Capcom's with
 every call re-aimed at a recorder; 95 negative controls, 94 refused by a count and the other one unobservable. **Through the
 live batch check `ab24`**, with one fix (below).

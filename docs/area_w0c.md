@@ -1,6 +1,6 @@
 # World 0, areas 27..29 and 32..37: the band `0x403400..0x4053B0`
 
-**Status:** IN PROGRESS (2026-09-27) - 52 functions ours
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - 52 functions ours
 (`src/game/area_w0c.cpp`, shadow name `area_w0c`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), one `Run` per area:
 0 mismatches in 312,000 rounds (in this worktree); 123 controls planted, 122 refused by a count, 1 equivalent with its near variant refused (section 4). Fuzz

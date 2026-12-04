@@ -1,10 +1,13 @@
 # Releases: how one is cut
 
-**Status:** IN PROGRESS (2026-10-15; the workflow and the zip script written and the zip built and run locally; no tag pushed yet)
+**Status:** IN PROGRESS (2026-10-15; checked 2026-12-04: ten tags pushed, `v0.1.0-alpha.1` to `v0.1.1-beta.2`; the last published pre-releases are `v0.1.0-beta.2`, 2026-11-24, and `v0.1.1-beta.2`, 2026-11-28, each with the two Windows zips, the Linux tarball and three symbols zips; the notes `v0.1.2-beta.2.md` are merged (PR #304) and not tagged)
 
 A release is a zip a player unzips and runs: `bof3x-launcher.exe`,
 `bof3x.dll`, `bof3x.exe`, the Jukebox's `music-names.tsv`, the save
-editor's `save-names.tsv`, `licenses\` (the notices of the work inside the
+editor's `save-names.tsv`, `README.txt`, `LICENSE`, `THIRD_PARTY.md`,
+`THIRD_PARTY_RUNTIME.txt`, `recomplauncher.json` (for RecompLauncher,
+[`../recomplauncher.md`](../recomplauncher.md); the list in
+`tools/make_release.py`'s docstring is the authority), `licenses\` (the notices of the work inside the
 launcher, which is the drawn one since stage P6 of
 [`../launcher-portable.md`](../launcher-portable.md), 2026-11-20: Dear
 ImGui's MIT notice from the build's fetched tree, Droid Sans's Apache
@@ -220,7 +223,9 @@ machine (a build on Ubuntu 26.04 needs glibc 2.43, one on 24.04, as the
 release job's, 2.38). The tarball is signed by a build attestation, not by
 Authenticode (below).
 
-**The tarball's signature (2026-11-22, the owner; not yet run on GitHub).**
+**The tarball's signature (2026-11-22, the owner).** Run on GitHub since
+`v0.1.0-beta.2`: GitHub's attestation API holds one attestation each for the
+`v0.1.0-beta.2` and `v0.1.1-beta.2` tarballs' sha256 (checked 2026-12-04).
 Authenticode signs Windows files, and Linux has no check like SmartScreen
 that a signature would satisfy. What a Linux download can have is proof of
 where it was built. Job `linux` of `release.yml` runs `actions/attest` on the
@@ -237,7 +242,8 @@ It passes only for a file this repository's workflow built, byte for byte.
 The Windows zips are not attested; their binaries carry Authenticode. If the
 attestation step fails, the Linux job fails and there is no release.
 
-**In `release.yml`** (since 2026-11-22, not yet run on GitHub): job `linux`
+**In `release.yml`** (since 2026-11-22; first run for a tag at
+`v0.1.0-beta.2`): job `linux`
 builds on `ubuntu-24.04` with `.github/scripts/linux-build.sh` (`deps`,
 `configure`, `build`, `check`; the same steps as `build.yml`'s Linux job,
 but with no DXVK cache, so DXVK-native is built from its pinned commit and
@@ -253,7 +259,8 @@ and `GLIBCXX_3.4.31` or newer (measured in a 24.04 root, `../linux-round.md`
 "D2 as run"). The notes of "latest" name the tarball.
 
 **For the release notes** of the first release that carries the tarball, a
-paragraph to adapt:
+paragraph to adapt (used for `v0.1.0-beta.2`, which says more: the owner had
+played the first scenes on the laptop by then; kept as the record):
 
 > **Linux (new, not yet played).** `bof3x-<tag>-linux-x86_64.tar.gz` is a
 > native build for 64-bit Linux. It needs a Vulkan 1.3 driver, X11 or
@@ -268,8 +275,14 @@ paragraph to adapt:
 
 ## Versions
 
-`v<major>.<minor>.<patch>-alpha.<n>` while the game has been watched more
-than played; the pre-release flag stays on until the owner says otherwise.
+`v<major>.<minor>.<patch>-alpha.<n>` while the game had been watched more
+than played (`alpha.1` to `alpha.6`); `-beta.<n>` since `v0.1.0-beta.1`
+(2026-11-08), when two people had played the game to the end. The two
+releases after `v0.1.0-beta.2` raised the patch number and kept `beta.2`
+(`v0.1.1-beta.2`, PR #297; `v0.1.2-beta.2`, PR #304, notes only). The
+pre-release flag stays on until the owner says otherwise. The owner's call of
+2026-12-04: no beta until the wide-image round's stage D, the x87 rewrite
+and the native macOS ARM64 build land; then 1.0.
 The bundled Python's version and the wheels' versions are pinned in
 `tools/make_release.py` (`PYTHON_VERSION`, `WHEELS`) - change a pin and its
 sha256 together, each measured and compared with the publisher's own digest.

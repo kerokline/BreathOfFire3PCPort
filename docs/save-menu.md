@@ -1,6 +1,6 @@
 # Save, load, the inn and the sound stream (group X)
 
-**Status:** IN PROGRESS (2026-09-23 - group X of the sixth parallel round:
+**Status:** STABLE (merged as PR #10, 2026-09-23; 2026-09-23 - group X of the sixth parallel round:
 44 functions ours in [`src/game/save_menu.cpp`](../src/game/save_menu.cpp),
 faithful, fuzzed against Capcom's at start-up (`BOF3X_SHADOW=save_menu`,
 66,000 rounds, 0 mismatches) and controlled headless (63 controls, 61

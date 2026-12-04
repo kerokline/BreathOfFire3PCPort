@@ -1,6 +1,6 @@
 # The per-turn steps: the round's end and the battle's end
 
-**Status:** IN PROGRESS (2026-09-25) - twenty functions ours
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25) - twenty functions ours
 (`src/game/battle_turn_steps.cpp`, shadow name `battle_turn_steps`), each
 read whole and fuzzed headless against a copy of Capcom's with every call
 re-aimed at a recorder: 30,000 rounds, 0 mismatches; 109 negative controls,

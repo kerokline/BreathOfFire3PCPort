@@ -1,6 +1,6 @@
 # The record types (`src/game/records.h`): typed-data round groups SD and C1
 
-**Status:** DRAFT (verified 2026-10-19 against `origin/main` 19180e63, then
+**Status:** STABLE (merged with stage B as PR #94, 2026-10-19, and stage C1 as PR #100, 2026-10-20. Verified 2026-10-19 against `origin/main` 19180e63, then
 corrected by an independent verification the same day, section 3; stage B
 converted sites onto it; stage C1, 2026-10-19 on `typed/c1`, added the shared
 `SpriteHead`, the audits' renames, the per-meaning views and the families

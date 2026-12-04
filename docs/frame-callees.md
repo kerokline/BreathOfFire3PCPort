@@ -1,6 +1,6 @@
 # The field frame loop's unread callees
 
-**Status:** IN PROGRESS (2026-09-22) - eight functions ours: the effect
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - eight functions ours: the effect
 objects' runner, the camera turn (effect kind `0x13`) and its three states,
 the slot records, the tint frame and the party members' screen updates,
 each fuzzed against a byte-copy of Capcom's at start-up

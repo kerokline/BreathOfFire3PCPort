@@ -1,6 +1,6 @@
 # Status
 
-**Status:** IN PROGRESS (2026-11-23: `main` is `1071ec91`, the PR #278 merge, the PSP preset, a change of the launcher and its tests alone; the tip before it, `0805b220`, the PR #277 merge, was proved by scripted runs that day, [`hardening-1123.md`](hardening-1123.md); before it 2026-11-20: `main` `e9c1fb41`, the PR #267 merge; `v0.1.0-beta.1` was published on 2026-11-08 from `44fd3204`; everything merged since - PRs #213 to #278 - is unreleased; the state-hash pairs `orig5` are current, [`state-hash.md`](state-hash.md) 6)
+**Status:** IN PROGRESS (2026-12-04, a truth pass: `main` is `428d07e0`, the PR #319 merge; the wide-image round's stage C merged as PR #316 the same day, and the one open pull request is #320, stage D's staging doc, a draft. Releases, all pre-releases (`gh release list`): `v0.1.0-beta.1` on 2026-11-08 from `44fd3204`, `v0.1.0-beta.2` on 2026-11-24 from `37325426` (the PR #286 merge), `v0.1.1-beta.2` on 2026-11-28 from `f19e7cd4` (the PR #297 merge); the notes for `v0.1.2-beta.2` merged as PR #304 on 2026-11-30, but no such tag or release exists (`git tag`, 2026-12-04), so everything merged after PR #297 is unreleased. The state-hash references: `orig6` (2026-11-24, any machine can rebuild it) and, under the 179-range list of 2026-11-26, `orig7` / `orig7b` with `o7w32` / `o7w64`, [`state-hash.md`](state-hash.md) 4 and 6. Before this pass the header read 2026-11-23, `main` `1071ec91`.)
 
 Where the project actually is, what is in flight, and what is blocked.
 [`PLAN.md`](PLAN.md) says what we intend to do and why; this file says what is
@@ -8,8 +8,44 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
 
-**The wide-image round's stage B, waves 4 and 5, 2026-12-02 (branch `wide-image/stage-b2` off `main` `c06ca0a5`, not
-merged, no PR yet).** Run on the desktop, six Opus agents in worktrees, the Linux halves in the WSL. Wave 4 put our
+**The wide-image round's stage C, the first based run, 2026-12-03..04 (branch `wide-image/stage-c`, PR #316, merged as
+`main` `fc5bfdcc` on 2026-12-04; [`wide-image-stage-c.md`](wide-image-stage-c.md), the results in PR #316's comments).**
+Worked by two machines at once on the owner's word: the desktop for Windows and the shared code, the Linux laptop for
+the ELF. The based build links and runs on both systems. **Linux** (the laptop, Direct3D 11 through DXVK on the Radeon,
+no language, `orig6`'s settings): the based ELF is identical to the narrow ELF of the same commit on all ten state-hash
+routes, every tick (45,257 in all), and the narrow ELF identical to stage B's laptop references; again at the merged tip
+`4a584461` (with PR #318 merged in) against the same narrow hashes. The quicksave matrix (`quicksave_check.py matrix`,
+six takes) passes in all four directions, every load playing on equal. `music_heard.py` passes on every run, and the
+frame-rate gate (the owner's call 5) is met on two routes by both builds. **Windows** (WC4-r, the desktop, against the
+narrow 64-bit exe host on `D:\bof3x-runs\orig6\home`): the based exe plays the ten routes identical after eleven fixes
+found on the way (fault 11 the last, `bbaa0fa8`); the matrix loads across the builds by name (PORTABLE) and plays on
+equal; the music passes and the frame rate holds. The narrow 64-bit exe's EXACT-load crash on its own takes at s290,
+w681 and mm3320, found here, was fixed on `main` by PR #318 (2026-12-04, the take copies every task slice; the Linux
+narrow ELF with it does not crash, not measured without it). CI gained the `linux-x86_64-based` job (WC2-ci) and, in
+the Windows job, the based build's cast census (`ast_cast_census.py`, WC4-t; `.github/workflows/build.yml`). Nothing a player sees changes; no ledger entry. **Open, for stage D:** the stack
+watch (risk R6, `BOF3X_STACKWATCH=1`) was run on neither machine - it is a Fatal on the ELF, and WC4-r's list did not
+name it; nothing was run under Proton; s290 taken by the based ELF compares 448 ticks against 479 for the narrow take
+(the count follows the take; cause not read; Windows gave 448 in all four cells); the based ELF never loads its own
+take EXACT, because the PIE loads at a new address on each run, so its EXACT path is never used. Stage D (every 64-bit
+build based) is staged in PR #320, a draft, not launched.
+
+**Merged 2026-11-25..12-04 and not given a paragraph here, one line each** (from each PR's title, `gh pr list --state
+merged`; the PR is the record). In `v0.1.1-beta.2` (tag at the PR #297 merge): **#287** 40 more area names, sliding
+platforms, pulling partner; **#289** New Game starts the scenario after the Config screen (wrong menu sounds); **#290**
+state by name, a quicksave that outlives its build (IDEAS I54); **#293** IDEAS I75, Android (issue #292, open);
+**#294** the quick menu's save-screen backdrop in every scene (DIV-0147 amended); **#295** the PSP's graphics draw the
+PSP's demo badge (DIV-0249, D440); **#296** a sequenced song starts after the last song's notes have run out (DIV-0250,
+D441); **#297** the notes for `v0.1.1-beta.2`. After it, unreleased: **#299** solo mode, a rest that heals the joined
+heals the champion (DIV-0228 amended); **#300** smooth motion pairs the ground by the map's draw items (DIV-0230);
+**#301** README; **#303** layering, a sprite's opaque cells against the map (DIV-0246 withdrawn); **#304** the notes for
+`v0.1.2-beta.2` (not tagged); **#305** low-memory probes for macOS and Android, the wide-image round staged; **#308**
+the moved base's quicksave self-test (D443); **#309**, **#310**, **#311** the yield track Y1 and Y2a (portable
+quicksaves under PIE) and Y2a's state hash; **#314** `recomplauncher.json` for RecompLauncher; **#317** the fishing
+panel's names (naming only); **#318** the quicksave's take copies every x64 task slice (the EXACT-load crash, above);
+**#319** docs, the x87 round's probes on the Raspberry Pi 4.
+
+**The wide-image round's stage B, waves 4 and 5, 2026-12-02 (branch `wide-image/stage-b2` off `main` `c06ca0a5`; merged
+with stage C's staging doc as PR #315, `main` `068553b6`, 2026-12-03).** Run on the desktop, six Opus agents in worktrees, the Linux halves in the WSL. Wave 4 put our
 objects in the window: the room of ours (`0x01000000..0x02000000`, a bump allocator; 42 objects, 905,126 bytes), the
 `move` rows on the arena, the DirectInput handles as a table, the FileToken as an index, `Music_Events` as an index
 table, `Game_Hwnd` / `Game_HInstance` through `Slot32::Value()` / `SetValue()`. Wave 5 wrote the start-up: the layout
@@ -18,9 +54,9 @@ table (15 ranges), the window and the low fence on POSIX, the task switch's base
 whose first frame handles what nothing else does (a probe, 29 lines, 0 failed); a compile-only `x86_64-based` preset;
 a census tool unit (W5-t) so that orphan verdicts fail. i686 `codegen_same.py` 0 differ of 1,134 on every unit's
 branch and on the wave 4 tip and on the wave 5 tip; the hosted suite 0 mismatches and the exe host's self-tests exit 0 on both tips; the ten state-hash routes identical to the base on the Windows exe hosts at 64 and 32 bits and on the narrow Linux ELF (the WSL, a US-disc home; 45,270 ticks); the based compile 0 errors on Linux and Windows; it does not link (three names: `CodeLookup`, `PatchBytes`,
-`OwnToken`). Nothing a player sees changes; no ledger entry. **Open:** the PR at the owner's word; the `Game_HInstance` call is answered (stage B doc
-section 7, call 6: the word holds `ImageBase()`, Windows takes the real handle directly); then stage C, the first based run ([`wide-image-stage-b.md`](wide-image-stage-b.md) section 3,
-"What waves 4 and 5 leave for stage C"), staged on 2026-12-02 and not launched: [`wide-image-stage-c.md`](wide-image-stage-c.md).
+`OwnToken`; stage C links it). Nothing a player sees changes; no ledger entry. The `Game_HInstance` call is answered (stage B doc
+section 7, call 6: the word holds `ImageBase()`, Windows takes the real handle directly). What waves 4 and 5 left for stage C ([`wide-image-stage-b.md`](wide-image-stage-b.md) section 3)
+was staged on 2026-12-02 and run on 2026-12-03..04: the paragraph above.
 
 **The wide-image round's stage B, waves 0 to 3, 2026-12-01..02 (branch `wide-image/stage-b`, PR #312, merged as `main`
 `c06ca0a5`).** Every
@@ -34,20 +70,22 @@ sees changes; no ledger entry. The desktop's wave 3 checks ran on 2026-12-02 (PR
 desktop's gates for wave 3"): i686 0 differ, the hosted suite 0 mismatches, and the ten routes on the Windows exe hosts
 identical to the base at 64 and 32 bits; `f490088c` alone 0 differ.
 
-**The wide-image round's stage A, run 2026-11-30 (branch `wide-image/round`, not merged; IDEAS I53, road (B), the
-based image).** On the owner's word. Nothing in `src/` changed. **The window probe passes on every system the `Probes`
+**The wide-image round's stage A, run 2026-11-30 (branch `wide-image/round`, merged as PR #307, `main` `31878235`,
+2026-12-01; IDEAS I53, road (B), the based image).** On the owner's word. Nothing in `src/` changed. **The window probe passes on every system the `Probes`
 workflow runs** (run 46565946601): a 4 GB window, no access, reserved at `0x200000000000` and holding the image, the draw
 pool's 24-bit links, a stack switched to `base + word`, the arena and code words called through a lookup, every
 unmapped word faulting by name - on macOS ARM64 native (where the narrow image cannot hold), macOS x86-64, Linux x86-64
 and ARM64, and the Android emulator at 4 KB and 16 KB pages ([`platform-probes.md`](platform-probes.md) 6). The census
-(`width_census.py --based`, `--check-based`, not yet in CI) reads every crossing by hand: 343 verdicts, 4 left to the
+(`width_census.py --based`, `--check-based`; in CI since stage B, the paragraph above) reads every crossing by hand: 343 verdicts, 4 left to the
 design ([`based-image-census.md`](based-image-census.md)); the code words keep their values and are looked up
 ([`based-image-code-words.md`](based-image-code-words.md)); the window's layout and the twelve open items are decided
 or put to the owner ([`based-image-design.md`](based-image-design.md), PROPOSED). **The owner's three calls, 2026-12-01:** PIE accepted, items
 12a and 12b yes. The audit of the places a quicksave is not portable: 16 unnamed yields, none
 never portable, 0.12 % of frames measured ([`quicksave-portable-audit.md`](quicksave-portable-audit.md)). Stage A merged as PR #307; stage B is the paragraph above.
 
-**A second render backend, begun 2026-11-28 (branch `feat/renderer-sdl-gpu`, not merged; IDEAS I63).** The owner's
+**A second render backend, begun 2026-11-28 (branch `feat/renderer-sdl-gpu`; stages S1 to S3 merged as PR #302,
+`main` `3cfbe61d`, 2026-11-30; stage S4, the launcher's Graphics API box, as PR #306, `main` `b8938ea7`, 2026-12-01,
+DIV-0251; IDEAS I63).** The owner's
 word to start towards a renderer that does not hang on one system's API. `render_sdlgpu.cpp` runs the frame the game
 records through SDL3's GPU API - Vulkan on Linux today, with Direct3D 12 and Metal behind the same code later - chosen by
 `BOF3X_RENDER_API=sdlgpu`; Direct3D 11 stays the default and draws what it drew (its shaders untouched, the parts both
@@ -59,16 +97,21 @@ both backends pass the same window tests on a headless Mutter (the laptop's sess
 second with a draw step under 2.2 ms. On the Radeon two runs of one build differed on small blocks of pixels; traced the
 same evening to that draw's two draws following each other in one pass on a compressed target, and the backend now
 makes it as one draw or with a pass between the two (its section 5.3; the runs are byte-equal since). The owner's word: the branch merges after
-stage S3 (Windows), and a launcher setting waits until then. **Open:** no person has seen it in a window (the owner's eye on the laptop's desktop is owed); nothing was run on Windows (its 32-bit build compiles, the desktop's review of 2026-11-29); no launcher setting.
+stage S3 (Windows), and a launcher setting waits until then. **Superseded 2026-12-04:** S3 ran on Windows on 2026-11-29
+(Direct3D 12 and Vulkan draw the same bytes; [`sdl-gpu-round.md`](sdl-gpu-round.md) 6c), the branch merged as PR #302,
+and S4 put the setting in the launcher (PR #306, [`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) 2a to 2d). **Open:**
+a person's eye on a window under each entry ([`sdl-gpu-round.md`](sdl-gpu-round.md) 7; part of S4's 4M not run);
+stage S5 is staged and not launched.
 D442 was found and fixed on the way (a stop at the title's load on Linux, the quick menu's). The measurements, the
 stages and the owner's five calls: [`sdl-gpu-round.md`](sdl-gpu-round.md).
 
-**Three scene faults from the owner's play, 2026-11-25 (branch `fix/scene-touchups`, not merged).** Teepo drawn over
+**Three scene faults from the owner's play, 2026-11-25 (branch `fix/scene-touchups`, merged as PR #288, `main`
+`e7bce8c0`, 2026-11-25).** Teepo drawn over
 Ryu on the Yraall road (D436) and Rei's tail half over Bunyan's table (D437) were DIV-0071's rule moving a sprite past
 something Capcom's order draws over it: fixed by its amendment (the first for every pair of sprites in one layer, the
 second for Rei at that table only - its general form cut feet elsewhere and was withdrawn). Rei's tail over the table during his swipe is new, the
 owner's request (DIV-0246; withdrawn 2026-11-30 on branch `fix/layering-opaque-box`, the PlayStation's picture kept), and so is the plate on that table drawn whole (DIV-0247). **The hosted suite
-`BOF3X_SHADOW='*'` stops in the sound group on `main`** (D438, `SndBuf_Play`, found by this work, not traced). Area 23's sunset sky staying blue in a wide picture was D284, on record since 2026-10-13 and
+`BOF3X_SHADOW='*'` stopped in the sound group on `main`** (D438, `SndBuf_Play`, found by this work; fixed 2026-11-26, [`known-defects.md`](known-defects.md) D438). Area 23's sunset sky staying blue in a wide picture was D284, on record since 2026-10-13 and
 never right at 16:9 or 21:9: the grown ring's rim cells turned the area's backdrop on over the sunset's own sky; fixed by
 DIV-0041's amendment. [`scene-touchups-1125.md`](scene-touchups-1125.md) has the measurements and what was not run.
 
@@ -98,7 +141,7 @@ containers identical, every difference the PSP's own text, names and font cells)
 (`importer.py setup`) on PC + US disc + PSP-EU lays 247 `en-US` and 247 `en-150` overlays and both reading-row pairs.
 **Not played; the launcher not opened on it.**
 
-**The owner's first Linux run on a desktop, 2026-11-23 (a laptop, GNOME on Wayland, a real sound device; the release tarball `latest-e16f999e`, the PSP preset).** Four reports. Three are fixed on branch `fix/linux-desktop-run`, built and self-tested on the laptop (`BOF3X_SELFTEST_ONLY=1`, exit 0), **not yet seen or heard by the owner**: every sound effect looped, the heap arena above 2 GB setting the bit the original packs the loop flag into ([`known-defects.md`](known-defects.md) D434); the game held on the logo movie's last frame until the focus changed, Wayland giving the one activation to the movie (D435, DIV-0049 amended); and on a desktop scaled by a fraction (125 %) the compositor stretched the snapped picture by 1.25 (DIV-0042 amended: the window's buffer in the display's pixels). The fourth - the PSP's English script not in the language box - is the design as written (`tools/player_sources.py` `languages_for`: beside the PC game only PSX discs give a language), and the owner takes it on the desktop.
+**The owner's first Linux run on a desktop, 2026-11-23 (a laptop, GNOME on Wayland, a real sound device; the release tarball `latest-e16f999e`, the PSP preset).** Four reports. Three are fixed on branch `fix/linux-desktop-run` (merged as PR #284, 2026-11-24), built and self-tested on the laptop (`BOF3X_SELFTEST_ONLY=1`, exit 0), and seen and heard in the owner's play of 2026-11-24 (the beta.2 gates above): every sound effect looped, the heap arena above 2 GB setting the bit the original packs the loop flag into ([`known-defects.md`](known-defects.md) D434); the game held on the logo movie's last frame until the focus changed, Wayland giving the one activation to the movie (D435, DIV-0049 amended); and on a desktop scaled by a fraction (125 %) the compositor stretched the snapped picture by 1.25 (DIV-0042 amended: the window's buffer in the display's pixels). The fourth - the PSP's English script not in the language box - is the design as written (`tools/player_sources.py` `languages_for`: beside the PC game only PSX discs give a language), and the owner takes it on the desktop.
 
 **The beta.2 hardening proofs, 2026-11-23 (`main` `0805b220`; [`hardening-1123.md`](hardening-1123.md)).** Scripted runs on a
 quiet machine, nothing in `src/` changed: the ten state-hash routes equal ours of 2026-11-20 and 2026-11-16 (seven on
@@ -108,8 +151,8 @@ one the same way; the hosted shadow suite 922 lines of 0; the exe host's self-te
 that end with `quit`. On a new US-disc install: the Definitive Edition 1.4 mod added by its patch alone, the self-test
 with it on (12 of 14 behaviours) and off at both widths, two routes with it on, and `combat` and `whelpBoss` at both
 widths with every frame the same bytes. Read and left: one text-pointer word the hash does not fold on a disc-built
-install, and the `rest_2e` fuzz's missing callee with `LevelSkillCatchUp` on. Not played; the tag is held for a
-person's check of the Linux build.
+install, and the `rest_2e` fuzz's missing callee with `LevelSkillCatchUp` on. Not played; the tag was held for a
+person's check of the Linux build, which came on 2026-11-24 (above), and `v0.1.0-beta.2` was published that day.
 
 **The Linux round's wave C, 2026-11-22 (merged as PR #276; groups D1 and D2, the banner unit and its follow-up).** CI
 builds and checks the Linux target on every pull request: `build.yml`'s `linux-x86_64 (clang)` job on `ubuntu-24.04`
@@ -245,7 +288,7 @@ against ffmpeg's decode and `tools/xa.py`, both widths, and under Proton on a Li
 where `main` also draws with nothing added to the prefix ([`linux-round.md`](linux-round.md) 2c). The PC
 movie's repair and the PSP's sound and movie still take the player's ffmpeg.
 
-**Merged since the beta, 2026-11-08..22, one line each (none of it released; the other pull requests of 2026-11-20..22, #268 to #275, are not listed here yet):**
+**Merged since the beta, 2026-11-08..22, one line each (all of it released in `v0.1.0-beta.2`, 2026-11-24; the other pull requests of 2026-11-20..22, #268 to #275, are not listed here):**
 
 - **PR #276 (2026-11-22):** the Linux round's wave C: the Linux CI job, the Linux release tarball, the banner fault of disc-built installs and its class (above; D433 amended).
 - **PR #270 (2026-11-21):** the Linux round's wave B: the game as a Linux ELF, started by the Linux launcher (above; D433).
@@ -304,8 +347,9 @@ on the PC install under the furigana row at 21:9, with the sound on; ScrubOasis 
 disc-built install in English; a third player is deep into a PSX-FR disc-only install. That retires alpha.6's
 "watched, not played" list down to a PSP-only and a PSX-JP install, German and Japanese as main languages, the
 three presets other than Recommended, the 32-bit build's movies through our decoder, the alpha.5 upgrade path,
-D406's quick-load listen and DIV-0203's German - the notes say exactly that. **The one open crash report is
-issue #190** (the dragon gene window; not reproduced in many tries; left open by the owner to gather data).
+D406's quick-load listen and DIV-0203's German - the notes say exactly that. **The one open crash report was
+issue #190** (the dragon gene window; not reproduced in many tries; left open by the owner to gather data; closed
+2026-11-22, `gh issue view 190`).
 The tag and the release are made; PR #211, the readiness docs, is merged.
 
 **The Linux round's unit LB0, 2026-11-17 (branch `linux/long-pass`, merged as PR #259 on 2026-11-18).** `long` is 8 bytes on x86-64 Linux and 4 on
@@ -466,7 +510,7 @@ mismatches with the switch armed after the self-test. Not yet played.
 
 **The dock's legend words, 2026-10-30 evening, merged as PR #174** (DIV-0190). The owner's new recording `shipPartsMenu.txt` reached the dock's parts menu (area 128) under en-US with its button legend still the area page's Japanese paint (○…決定 / ×…終了 / △…メモを見る), the one screen text no layer touched. Every Western disc repainted the three words on its own page and nothing else there (US / EU / PSP-EU `OK` / `End` / `Memo`, French `Fin`, German `Ende` / `Notiz`; the JP disc's page the PC's), so `loc_build.py` now carries the panel's word columns into `<tag>.AREA128.DAT` as DIV-0088 carries the village board's buttons, the icon column kept the port's for DIV-0137's cell reading ([`rest_3e.md`](rest_3e.md) 11.7). Seen in the replay under en-US, fr-FR and de-DE, and by the owner on their own install on 2026-10-31.
 
-**The faerie village's speed, 2026-11-21, the local branch `cheats/faerie-speed`, not merged, not pushed** (IDEAS I71). **DIV-0243:** `cheat.faerie=n` / `BOF3X_FAERIE=n`, 0 to 10, a slider on a new Page 3 of the Cheats sub-tab: the village counts each battle since its stamps n times, and the clearing and building count adds n a battle; the battle count and the save are as they were. The catalog of the village's fifteen reads is [`cheats.md`](cheats.md) section 9. Headless: unset, the whole fuzz suite at 0 mismatches; at 10 and 0 the village's functions differ and nothing else. **Not played.** The Definitive Edition turns on two new behaviours (the owner's call): `FasterFaerieVillage`, DIV-0245, the speed 5 while the slider is at 1, and `ExamineAlwaysLearns`, DIV-0244, the learn switch; a mod added before this needs the patch added again. I72 (the Parch sellers) is PR #272.
+**The faerie village's speed, 2026-11-21, branch `cheats/faerie-speed`, merged as PR #273, `main` `fa008e33`, 2026-11-22** (IDEAS I71). **DIV-0243:** `cheat.faerie=n` / `BOF3X_FAERIE=n`, 0 to 10, a slider on a new Page 3 of the Cheats sub-tab: the village counts each battle since its stamps n times, and the clearing and building count adds n a battle; the battle count and the save are as they were. The catalog of the village's fifteen reads is [`cheats.md`](cheats.md) section 9. Headless: unset, the whole fuzz suite at 0 mismatches; at 10 and 0 the village's functions differ and nothing else. **Not played.** The Definitive Edition turns on two new behaviours (the owner's call): `FasterFaerieVillage`, DIV-0245, the speed 5 while the slider is at 1, and `ExamineAlwaysLearns`, DIV-0244, the learn switch; a mod added before this needs the patch added again. I72 (the Parch sellers) is PR #272.
 
 **The learn cheat, 2026-11-12, PR #234** (`cheat/learn-always`, `main` `2da78ec2` merged in). The owner asked for the romhack's "100% learn chance" as a Cheats switch. **DIV-0226:** `cheat.learn=1` / `BOF3X_LEARN=1` makes `Battle_MemberRollByAction` `0x453910` answer 1 after its refusals, so a member that examines an enemy learns the skill it uses at the first use; a skill the party knows and a full list are as before, `Rand` is called as before, and the coin flip for a skill that cannot be learned (the "cannot be learned" notice) is not touched. A third group on the Cheats sub-tab's Page 2; off by default; a Fatal when the function is left as Capcom's. Headless checks in [`cheats.md`](cheats.md) section 8; **not played.**
 

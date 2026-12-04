@@ -1,6 +1,6 @@
 # The event script's object ops (group V2)
 
-**Status:** IN PROGRESS (2026-09-23) - twenty-two functions ours in
+**Status:** STABLE (2026-09-23; merged as PR #10, 2026-09-23) - twenty-two functions ours in
 [`src/game/event_objs.cpp`](../src/game/event_objs.cpp), each read to its
 last instruction against its PSX twin (`GAME.EMI` section 0, capture
 `9d00fd19`), fuzzed against a copy of Capcom's at start-up

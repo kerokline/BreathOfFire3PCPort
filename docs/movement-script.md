@@ -1,6 +1,6 @@
 # The field objects' movement script
 
-**Status:** IN PROGRESS (2026-09-22) - the whole interpreter is ours: the
+**Status:** STABLE (2026-09-22; merged as PR #8, 2026-09-22) - the whole interpreter is ours: the
 step, the flow pass and all eight group handlers - and so is what runs it
 and what follows it, the object update (section 1b) and the sprite's screen
 update (1c), the attached object's update and the counter ops; twenty-one

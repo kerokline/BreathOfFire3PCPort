@@ -1,6 +1,6 @@
 # Romhacks as mod packages: what one real hack changes, and what it would take
 
-**Status:** IN PROGRESS 2026-11-10 (issue 216). Measured: one hack applied to
+**Status:** STABLE (merged as PR #220, 2026-11-10; the way for a hack to reach the game was built by the disc-patch round, PR #227, 2026-11-12 - [`disc-patch-round.md`](disc-patch-round.md)). 2026-11-10 (issue 216). Measured: one hack applied to
 a scratch copy of the owner's US disc and read edit by edit. Built: the patch
 reader (`tools/vcdiff.py`), the census (`tools/disc_patch_census.py`) and the
 author on the Mods tab (section 5). Measured 2026-11-11: the disc-patch

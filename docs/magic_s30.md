@@ -1,6 +1,6 @@
 # Group S30: Venom and KaiserBreath (MAGIC130, MAGIC131)
 
-**Status:** IN PROGRESS (2026-09-26). All 60 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 60 functions are ours
 (`src/game/magic_s30.cpp`, shadow name `magic_s30`), fuzzed headless through
 the shared harness: 0 mismatches over 120,000 rounds. There are 169 negative controls, and every one is refused (exit 3): 167 by a
 count in the functions the plant touches, two by ours' own abort past a table

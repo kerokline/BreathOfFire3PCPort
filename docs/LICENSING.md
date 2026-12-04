@@ -1,6 +1,6 @@
 # Licensing: keeping the commercial path open
 
-**Status:** STABLE (decided 2026-09-18; section 3's screenshots 2026-10-15)
+**Status:** STABLE (decided 2026-09-18; section 3's screenshots 2026-10-15; sections 4 and 6 checked against [`THIRD_PARTY.md`](THIRD_PARTY.md) 2026-12-04)
 
 **This is not legal advice.** It is a record of the project's stated goal, the
 mechanics as understood, and the constraints that follow — so that a decision
@@ -123,6 +123,12 @@ rule 5's *read it, cite it, vendor nothing* was written as a statement about
 intellectual honesty toward a peer project. It is now also the thing standing
 between this repo and an unlicensable deliverable.
 
+What the project does carry is permissive or public-domain code and fonts,
+each with its notice: the SatPixie shader, SDL3, minimp3, the PSX movie and
+XA decoders from bof3-player, Dear ImGui, Droid Sans, TeX Gyre Pagella, and
+DXVK-native in the Linux build. [`THIRD_PARTY.md`](THIRD_PARTY.md) is the
+list and the authority; nothing copyleft is on it.
+
 Reading, citing and reimplementing from a description remain entirely fine —
 techniques are not copyrightable, and every note in [`prior-art/`](prior-art/)
 was deliberately written to be implementable without reference to the original
@@ -161,8 +167,9 @@ valued:
   attributed and dated
 - [`SHARED_SOURCE.md`](SHARED_SOURCE.md) §3 — what the *porting house* changed,
   kept separate from what we changed
-- `CLAUDE.md` rule 5 — no third-party code, so no licence contamination to
-  untangle
+- `CLAUDE.md` rule 5 and [`THIRD_PARTY.md`](THIRD_PARTY.md) — no copyleft
+  and no unlicensed third-party code; what is carried is permissive, listed
+  with its notice, so there is no licence contamination to untangle
 
 Together that is a **complete, auditable account of where every line came from**.
 Most projects in this space cannot produce one. It is exactly what makes a rights
@@ -179,6 +186,12 @@ pays beyond engineering.
   [`CONTRIBUTING.md`](../CONTRIBUTING.md) discloses the intent to remain
   relicensable up front, so a contributor is not surprised later, but disclosure
   is not a grant.
+  **Measured 2026-12-04:** that line has been crossed. `git log` on `main`
+  holds 10 commits by an outside contributor (frost, `raulcorreia7`,
+  2026-11-11; among them the PSX media round and the Linux round's stage LA and LB1),
+  each signed off, merged with no CLA. As §1 reads it, those commits are licensed
+  to the project under PolyForm Noncommercial only. What to do about it is
+  the owner's decision, not recorded here.
 - ~~**No `CONTRIBUTING.md` exists.**~~ Written 2026-09-18, carrying the three
   repository rules, the DCO, the no-vendoring rule and the licensing disclosure.
 - **The DCO text says "open source license"**, and PolyForm Noncommercial is

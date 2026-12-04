@@ -1,6 +1,6 @@
 # The kind-2 object's script runner
 
-**Status:** IN PROGRESS (2026-09-22) - the runner, its dispatcher and its
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - the runner, its dispatcher and its
 five states are ours (`src/game/kind2_object.cpp`), and so is
 `AreaMap_Slope` `0x5722D0` (`src/game/area_slope.cpp`, section 7); each
 fuzzed against a clone of Capcom's with negative controls at start-up

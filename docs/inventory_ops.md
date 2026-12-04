@@ -1,6 +1,6 @@
 # The encounter placement and the battle intro's party steps
 
-**Status:** IN PROGRESS (2026-09-24) - 25 functions ours
+**Status:** STABLE (2026-09-24; merged as PR #13, 2026-09-24) - 25 functions ours
 (`src/game/inventory_ops.cpp`, shadow name `inventory_ops`), each fuzzed
 headless against a byte copy of Capcom's with every call re-aimed at a
 recorder: **25 x 2,000 rounds, about 420,000 stand-in calls, 0 mismatches**;

@@ -1,6 +1,6 @@
 # The reading-row round: furigana, and a second language, in the row above the text
 
-**Status:** BUILT 2026-10-22 on `localization/second-script` (staged
+**Status:** BUILT 2026-10-22 on `localization/second-script`, merged as PR #106 the same day (staged
 2026-10-20 on `docs/reading-row-staging`, PR #101; briefs and hand-backs in
 `C:\Users\kerok\bof3x-runs\r_ruby\`). Not yet played by the owner.
 

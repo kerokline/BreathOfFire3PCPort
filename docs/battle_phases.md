@@ -1,6 +1,6 @@
 # The battle's frame and the phase table's first half (group CA)
 
-**Status:** IN PROGRESS (2026-09-25). Eighteen functions are ours
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25). Eighteen functions are ours
 (`src/game/battle_phases.cpp`): the battle mode's frame and phases 0, 1 and
 2 of `Battle_PhaseDispatch`. Each is fuzzed headless against a copy of
 Capcom's with every call re-aimed at a recorder: 18,000 rounds, 0

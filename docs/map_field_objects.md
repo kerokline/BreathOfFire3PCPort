@@ -1,6 +1,6 @@
 # Map-cell handlers, area set-up entries, three menu draws and three event-script functions (group DD)
 
-**Status:** IN PROGRESS (2026-09-25) - sixteen functions ours in
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25) - sixteen functions ours in
 [`src/game/map_field_objects.cpp`](../src/game/map_field_objects.cpp). Each
 was read to its last instruction, and every site holding its address was read
 for what the caller does with the call. Each is fuzzed against a byte-copy of

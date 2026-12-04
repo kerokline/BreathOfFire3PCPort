@@ -1,6 +1,6 @@
 # Group E: the engine-side rows of the effect table
 
-**Status:** IN PROGRESS (2026-09-26) - 22 functions ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27) - 22 functions ours
 (`src/game/magic_engine.cpp`, shadow name `magic_engine`), fuzzed headless
 through the shared harness ([`magic_harness.md`](magic_harness.md)): 0
 mismatches in 44,000 rounds; 100 of 102 negative controls refused by a count or a Fatal (exit 3), the two others equivalent mutants (section 5). Fuzz only: no recorded route

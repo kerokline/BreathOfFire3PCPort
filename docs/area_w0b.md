@@ -1,6 +1,6 @@
 # World 0, areas 16 and 18..26: the world map's second copy and nine small areas
 
-**Status:** IN PROGRESS (2026-09-27) - 61 functions ours
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - 61 functions ours
 (`src/game/area_w0b.cpp`, shadow name `area_w0b`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), one `Run` per area:
 0 mismatches in 256,000 rounds; 94 controls planted, 94 refused by a count (section 13). Fuzz only: no

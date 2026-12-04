@@ -1,6 +1,6 @@
 # Scenario chapters 7 and 8: `Scena07_*` and `Scena08_*`
 
-**Status:** IN PROGRESS (2026-09-27) - fifty-two functions ours
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - fifty-two functions ours
 (`src/game/scena_sc7.cpp`, shadow name `scena_sc7`), fuzzed headless
 through the scenario harness ([`scenario_harness.md`](scenario_harness.md)):
 0 mismatches in 312,000 rounds (chapter 7's 27 functions with

@@ -1,6 +1,6 @@
 # Stats and inventory: the stat recompute, the inventory, the item tables
 
-**Status:** IN PROGRESS (2026-09-23) - twenty functions ours
+**Status:** STABLE (2026-09-23; merged as PR #10, 2026-09-23) - twenty functions ours
 (`src/game/char_stats.cpp`, shadow name `char_stats`), each fuzzed headless
 against a copy of Capcom's with every call re-aimed at a recorder;
 55 negative controls, 54 refused by a count and one by a fault (with a

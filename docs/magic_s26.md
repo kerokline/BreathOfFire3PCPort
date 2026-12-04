@@ -1,6 +1,6 @@
 # Group S26: MAGIC114, MAGIC115 and MAGIC117 (Fire Whip, Remedy, Rest / Snooze, Douse read one id down)
 
-**Status:** IN PROGRESS (2026-09-26). All 48 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 48 functions are ours
 (`src/game/magic_s26.cpp`, shadow name `magic_s26`), fuzzed headless through
 the shared harness with 0 mismatches over 96,000 rounds; 156 of 158 negative controls refused by a count, the other two equivalent mutants (section 6).
 Nothing recorded casts these spells, so this is fuzz only until the owner

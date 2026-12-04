@@ -1,7 +1,7 @@
 # The owning-function place kind: `imm` and `immref` rows
 
-**Status:** IN PROGRESS (2026-10-18, install-gap round stage A, group OT, branch
-`install-gap/ot` off `06a209bd`. Built, checked and measured on the seven held
+**Status:** STABLE (2026-10-18, install-gap round stage A, group OT, branch
+`install-gap/ot` off `06a209bd`, merged with the round as PR #91, 2026-10-19. Built, checked and measured on the seven held
 disc builds; the regenerated recipes are not committed, the coordinator
 regenerates them at the merge. Nothing played. **Section 7 added 2026-10-26:** the
 effect, boss and scene rows read by hand on a worktree off `main` `25d12620`;

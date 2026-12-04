@@ -1,6 +1,6 @@
 # Group S31: Doom Breath, Corona, Main Cannon and Thunder Clap (MAGIC132, 137, 138, 143)
 
-**Status:** IN PROGRESS (2026-09-26). All 51 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 51 functions are ours
 (`src/game/magic_s31.cpp`, shadow name `magic_s31`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 102,000 rounds. 197 of 197 negative controls refused, every one by a count (exit 3). Nothing recorded

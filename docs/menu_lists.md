@@ -1,6 +1,6 @@
 # The field menu and the list draws
 
-**Status:** IN PROGRESS (2026-09-25) - twenty functions ours, fuzzed
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25) - twenty functions ours, fuzzed
 headless; the live check (the world-map route's A/B, then the shop's) is the
 coordinator's, after the merge
 
