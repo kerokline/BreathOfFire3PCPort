@@ -3,7 +3,7 @@
 
     python tools/make_exe.py --layout src/hook/exe_layout.h --dll build/bof3x.dll --out build/bof3x.exe
     python tools/make_exe.py ... --image-base 0xA00000 --out build/bof3x-A00000.exe
-    python tools/make_exe.py ... --width 64 --out build-x86_64/bof3x.exe
+    python tools/make_exe.py ... --width 64 --based --out build-x86_64/bof3x.exe
 
 docs/state3-design.md sections 1.2 and 1.3. The image is based at 0x400000
 and spans Capcom's address range with sections of its own, so the loader
@@ -22,7 +22,7 @@ header. The file holds no game data: the section table is layout, as
 symbols.toml's addresses are, and every constant comes from
 src/hook/exe_layout.h, the table the engine reads too.
 
---image-base writes the same executable at another base
+--image-base (width 32 alone) writes the same executable at another base
 (docs/relocatable-image-design.md 1.5): every section at the same RVA, the
 entry's five absolute operands (call [IAT slot]) written for that base, the
 rest of the file unchanged. The engine reads the base at run time
@@ -34,25 +34,22 @@ src/game/draw_pool.cpp) and, unless it is 0x400000, the image wholly off the
 linked span 0x400000..0x98F000 (image_base.h CodePlace): 0x990000..0xA70000,
 checked here and again by the engine.
 
---width 64 writes the same image as a PE32+ for the 64-bit build
-(docs/x64-build-round.md 3 "XA4"): optional header magic 0x20B, machine
-0x8664, the 64-bit optional header (no BaseOfData, an 8-byte ImageBase and
-8-byte stack and heap sizes), 8-byte import thunks, the manifest's
-processorArchitecture amd64, and the entry in x86-64 code - the same three
-calls and Engine_Main(hinstance, command line, show) in rcx, rdx, r8d under
-the Win64 convention, every call through the IAT RIP-relative, so the
-moved image's entry needs no absolute operand at all. The sections, their
-RVAs and the data they carry are the 32-bit file's: the image is the same
-image (round doc section 1, the narrow image). The 32-bit file is byte for
-byte what it was before the flag existed. Two header choices a 64-bit run
-has yet to measure (stage C): the subsystem version is 5.2 rather than 4.0
-(the x64 minimum link.exe documents; still below 6.0, so the old window
-frame metrics hold), and the COFF characteristics carry LARGE_ADDRESS_AWARE
-as every x64 linker sets it - without it a 64-bit process is confined to
-the low 2 GB, which XA2's low-memory design may yet prefer.
+--width 64 --based writes the 64-bit build's executable, a PE32+
+(docs/x64-build-round.md 3 "XA4"; docs/based-image-design.md 13): optional
+header magic 0x20B, machine 0x8664, the 64-bit optional header (no
+BaseOfData, an 8-byte ImageBase and 8-byte stack and heap sizes), 8-byte
+import thunks, the manifest's processorArchitecture amd64, subsystem version
+5.2 (the x64 minimum link.exe documents; still below 6.0, so the old window
+frame metrics hold), and the entry in x86-64 code - the same three calls and
+Engine_Main(hinstance, command line, show) in rcx, rdx, r8d under the Win64
+convention, every call through the IAT RIP-relative, so the entry holds no
+absolute operand. The 32-bit file is byte for byte what it was before the
+flag existed. --width 64 without --based is refused: the narrow PE32+ (the
+32-bit file's six sections at 0x400000, RELOCS_STRIPPED) was the narrow
+64-bit build's, retired in the wide-image round's stage D
+(docs/wide-image-stage-d.md, WD2-k).
 
---based (with --width 64) writes the based build's executable instead
-(docs/based-image-design.md 13): not the image, only its start. The image
+The based file is not the image, only its start. The image
 lies in the window the based bof3x.dll reserves (exe_window_win32.cpp), so
 the file has no .stub, .game or .pool; it is .text (the same x86-64 entry),
 .idata and .rsrc from RVA 0x1000, preferred base 0x140000000. The one
@@ -61,7 +58,7 @@ RELOCS_STRIPPED clear and the base above 4 GB, each needed for the process
 (the executable, its stacks, the heap) to lie above 4 GB (13.1, measured);
 still no relocations, since the entry's calls are RIP-relative. No debug
 directory, so no CETCOMPAT (13.5). The stamp and the stack sizes are the
-layout's, as in the narrow file (13.4, 13.6). --image-base is refused: a
+layout's, as in the 32-bit file (13.4, 13.6). --image-base is refused: a
 moved based image is the run-time variable BOF3X_IMAGEBASE, not a file.
 
 An Authenticode signature (signtool, after the build) appends a certificate
@@ -135,13 +132,13 @@ MANIFEST = b'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 '''
 
 # The widths' header words: machine, the manifest's processorArchitecture,
-# the subsystem version, and the COFF characteristics (RELOCS_STRIPPED |
-# EXECUTABLE_IMAGE | LINE_NUMS_STRIPPED | LOCAL_SYMS_STRIPPED, plus
-# 32BIT_MACHINE for the PE32 as BOF3.exe has it, LARGE_ADDRESS_AWARE for the
-# PE32+ as x64 linkers set it).
+# the subsystem version, and for the PE32 the COFF characteristics
+# (RELOCS_STRIPPED | EXECUTABLE_IMAGE | LINE_NUMS_STRIPPED |
+# LOCAL_SYMS_STRIPPED | 32BIT_MACHINE, as BOF3.exe has it). The PE32+ is the
+# based file alone and takes BASED_CHARACTERISTICS below.
 WIDTHS = {
     32: dict(machine=0x14C, arch=b'x86', subsystem_version=(4, 0), characteristics=0x010F),
-    64: dict(machine=0x8664, arch=b'amd64', subsystem_version=(5, 2), characteristics=0x002F),
+    64: dict(machine=0x8664, arch=b'amd64', subsystem_version=(5, 2)),
 }
 
 
@@ -459,9 +456,10 @@ def check_base(layout, base, size_of_image=None):
 
 
 def write(layout, out_path, version, tag, base, width=32, based=False):
-    """Write the file. `based` (width 64 alone): the based executable, at
-    BASED_IMAGE_BASE whatever `base` says (docs/based-image-design.md 13.3)."""
-    assert not based or width == 64
+    """Write the file. `based` (width 64, which is based alone): the based
+    executable, at BASED_IMAGE_BASE whatever `base` says
+    (docs/based-image-design.md 13.3)."""
+    assert based == (width == 64)
     w = WIDTHS[width]
     linked = layout['ImageBase']
     stub_rva = layout['StubVa'] - linked
@@ -544,7 +542,7 @@ def write(layout, out_path, version, tag, base, width=32, based=False):
                           base, SECTION_ALIGN, FILE_ALIGN,
                           os_major, os_minor, 0, 0, os_major, os_minor,   # OS, image, subsystem versions
                           0, size_of_image, HEADERS_SIZE, 0,  # Win32VersionValue, size, headers, checksum
-                          2, dll_characteristics,            # GUI, DllCharacteristics (0; the based file's 0x60)
+                          2, dll_characteristics,            # GUI, DllCharacteristics (the based file's 0x60)
                           layout['StackReserve'], layout['StackCommit'], 0x100000, 0x1000,
                           0, 16)
     opt += b''.join(struct.pack('<II', *d) for d in dirs)
@@ -564,10 +562,11 @@ def write(layout, out_path, version, tag, base, width=32, based=False):
 def verify(layout, out_path, dll_path, version, tag, base, width=32, based=False):
     """Read the file back with pe_read and check every property the design
     names, at `base` (the layout's ImageBase, or --image-base's) and for
-    `width`. `based`: the based executable's checks instead of the narrow
-    image's where the two differ (docs/based-image-design.md 13.7); `base`
-    is then BASED_IMAGE_BASE. Returns a list of failures."""
-    assert not based or (width == 64 and base == BASED_IMAGE_BASE)
+    `width`. `based` (width 64, which is based alone): the based
+    executable's checks instead of the 32-bit image's where the two differ
+    (docs/based-image-design.md 13.7); `base` is then BASED_IMAGE_BASE.
+    Returns a list of failures."""
+    assert based == (width == 64) and (not based or base == BASED_IMAGE_BASE)
     pe = Pe(open(out_path, 'rb').read())
     linked = layout['ImageBase']
     w = WIDTHS[width]
@@ -613,7 +612,7 @@ def verify(layout, out_path, dll_path, version, tag, base, width=32, based=False
     names = [s['name'] for s in pe.sections]
     if based:
         # No .stub: the based DetectHost refuses an executable whose first
-        # section is .stub (host_win32.cpp), and the narrow one wants it.
+        # section is .stub (host_win32.cpp), and the 32-bit one wants it.
         check('sections', names, ['.text', '.idata', '.rsrc'])
     else:
         check('sections', names, ['.stub', '.game', '.pool', '.text', '.idata', '.rsrc'])
@@ -722,14 +721,17 @@ def main():
                     help="the executable's base (default the layout's kImageBase, 0x400000): a developer's moved "
                          'image (docs/relocatable-image-design.md 1.5)')
     ap.add_argument('--width', type=int, choices=(32, 64), default=32,
-                    help='32: a PE32 for the i686 build (default); 64: a PE32+ for the x86_64 build '
-                         '(docs/x64-build-round.md 3 "XA4")')
+                    help='32: a PE32 for the i686 build (default); 64: the based PE32+ for the x86_64 build, '
+                         'with --based alone (docs/x64-build-round.md 3 "XA4", docs/wide-image-stage-d.md WD2-k)')
     ap.add_argument('--based', action='store_true',
                     help="the based build's executable (with --width 64): .text, .idata and .rsrc at "
                          f'{BASED_IMAGE_BASE:#x}, DYNAMIC_BASE and HIGH_ENTROPY_VA (docs/based-image-design.md 13)')
     a = ap.parse_args()
     if a.based and a.width != 64:
         sys.exit('make_exe: --based is 64-bit alone (--width 64; docs/based-image-design.md 3)')
+    if a.width == 64 and not a.based:
+        sys.exit('make_exe: --width 64 needs --based: the 64-bit executable is the based one, and the narrow '
+                 'PE32+ was retired in stage D (docs/wide-image-stage-d.md, WD2-k)')
     if a.based and a.image_base is not None:
         sys.exit('make_exe: --based takes no --image-base: a moved based image is the run-time variable '
                  'BOF3X_IMAGEBASE, not another file (docs/based-image-design.md 13.3)')
