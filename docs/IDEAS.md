@@ -1,6 +1,6 @@
 # Ideas — intake for unscheduled proposals
 
-**Status:** IN PROGRESS (2026-10-22, I21 and I50 built; 55 entries, I1..I55 - see the index for each one's state; 2026-10-31, the index brought to I33's, I43's and I44's outcomes; 2026-11-01, I53 the wide image, I54 state as named data, I55 the readable form of the cache; 2026-11-03, I56 the solo-character challenge, I57 the Traditional Chinese PC CD; 2026-11-06..14, I58..I68, each with its own date in the index; 2026-11-15, I34's and I56's rows brought to their merges, PRs #247 and #240; 2026-11-23, I73 a native macOS build, and a staleness pass of the index: the rows of I33, I34, I37, I38, I43, I44, I56 and I69..I72 brought to their merges, the missing rows of I62..I64 added; the rows marked open were not each measured again; 2026-11-26, I74 bug reports with a state attached; 2026-11-27, I75 Android; 2026-12-04, a truth pass of the index against the merged PRs: the rows of I9, I53, I54, I56, I62, I63, I73 and I75 brought to their merges and the owner's calls of that day; the other rows were not each measured again)
+**Status:** IN PROGRESS (2026-10-22, I21 and I50 built; 55 entries, I1..I55 - see the index for each one's state; 2026-10-31, the index brought to I33's, I43's and I44's outcomes; 2026-11-01, I53 the wide image, I54 state as named data, I55 the readable form of the cache; 2026-11-03, I56 the solo-character challenge, I57 the Traditional Chinese PC CD; 2026-11-06..14, I58..I68, each with its own date in the index; 2026-11-15, I34's and I56's rows brought to their merges, PRs #247 and #240; 2026-11-23, I73 a native macOS build, and a staleness pass of the index: the rows of I33, I34, I37, I38, I43, I44, I56 and I69..I72 brought to their merges, the missing rows of I62..I64 added; the rows marked open were not each measured again; 2026-11-26, I74 bug reports with a state attached; 2026-11-27, I75 Android; 2026-12-02, I76 RetroAchievements; 2026-12-04, a truth pass of the index against the merged PRs: the rows of I9, I53, I54, I56, I62, I63, I73 and I75 brought to their merges and the owner's calls of that day; the other rows were not each measured again)
 
 Nothing here is scheduled. This is the intake: an idea lands here with a
 feasibility rating and a first step, and leaves when it is promoted, built, or
@@ -120,6 +120,7 @@ rule ([`README.md`](README.md)) here too.
 | I73 | A native macOS build: a Mach-O of the 64-bit host beside the Windows and Linux ones | platform | LOW | open 2026-11-23 (the owner); **the low-memory probe run 2026-11-30** ([`platform-probes.md`](platform-probes.md)): ARM64 refuses a `__PAGEZERO` below 4 GB, so a native ARM64 build waits for I53; x86-64 not PIE passes on Intel and under Rosetta. The tree's compile for macOS is not run; 2026-11-30, the owner: no Rosetta build, the Mac build is ARM64 ([`wide-image-round.md`](wide-image-round.md) 6), on the based image (I53); 2026-12-04, the owner (draft PR #320, call 5): macOS betas ship ad-hoc signed, not notarised; the release path is no beta until the wide-image round, the x87 rewrite and the native macOS build are done |
 | I74 | Bug reports with a state attached: a player on a release sends a quicksave and a developer's build loads it at the same frame | tooling / support | MEDIUM | open 2026-11-26 (the owner, from the state-by-name round, I54); nothing built; three things to settle first - a quicksave is game data (rule 1), a stranger's file is native memory (I46), and a build that binds one more function refuses the file |
 | I75 | Android: an ARM64 build (the 111 live x87 blocks rewritten and fuzzed, the task switch, the bind table's x86 rows), then an app (a `.so` in a Java process, a second renderer backend, one process, touch, the install) | platform | LOW | open 2026-11-27 (the owner; issue #292): source counts measured, nothing built; first step two probes (the tree and low memory on a Raspberry Pi 4; low memory inside an app in the x86-64 emulator), the second of which decides whether it waits for the wide image (I53); **the Android low-memory probe run 2026-11-30** ([`platform-probes.md`](platform-probes.md)): the narrow image fits in an app's process in the emulator, so I53 is not a gate on that evidence; **the Pi's probes run 2026-12-03** ([`x87-arm64-probes.md`](x87-arm64-probes.md)): both probes pass, the tree compiles for ARM64 but 82 of 847 files, and step 1's scope grows by 27 `long double` files; 2026-12-04, the owner (draft PR #320, call 5; discussion #291): Android handhelds with physical controls are in 1.0, after macOS; phone apps come after 1.0 |
+| I76 | Achievements: RetroAchievements (the PlayStation set through a PS1-shaped memory view, or a PC-only set) or Recomp Achievements (RecompLauncher, `events` calls) | platform / player feature | MEDIUM | open 2026-12-02 (the owner): **measured** ([`retroachievements-feasibility.md`](retroachievements-feasibility.md)): 76 of 100 achievements read only addresses with a PC home today, 17 more need pairs named on both sides, 7 need new reading; RA's acceptance of a non-emulator client and hardcore validation are RA's to answer; Recomp Achievements compared the same day (its own licence, launcher-started, Casual not hardcore) |
 
 ---
 
@@ -2933,3 +2934,31 @@ register entries, the placed stack's control word, the exe host) and on three it
 in `long double`**, 11 of which already compile on ARM64 with binary128 arithmetic; GCC fuses multiply-add on
 ARM64 under `-std=c++20`, so `-ffp-contract=off` is required; a float-to-int cast saturates there where `_ftol`
 keeps a low dword._
+
+## I76 — Achievements: RetroAchievements or Recomp Achievements
+
+**Ask (2026-12-02, the owner):** can the port take part in RetroAchievements (RA) for Breath of Fire III, using RA's developer docs?
+**Kind:** platform / player feature. **Feasibility:** MEDIUM: the memory side is measured and mostly mapped; the one large unknown is whether RA accepts a native port as a client for its PlayStation set, which only RA can answer.   **Gated on:** the owner's question to RA.
+
+RA's set for the game is written against PS1 RAM. The port would hash the player's disc as RA does, expose a PS1-shaped memory view whose reads land on the PC address of the same variable, and run `rcheevos` (MIT; [`LICENSING.md`](LICENSING.md) §4 is not touched). The save block maps whole: PSX `0x801448D4` and PC `0x9039E0` hold the same bytes, except the character records' 4-byte-longer name.
+
+### What is measured
+[`retroachievements-feasibility.md`](retroachievements-feasibility.md), with `tools/ra_coverage.py` over the set RALibretro cached on the owner's machine (RA's files, left in the ignored `game/` folder): 100 achievements, 681 addresses; 606 in the save block, 9 paired by name, 36 named on both sides but not paired per field, 30 with nothing in either repo. By achievement: 76 / 17 / 7.
+
+### What is missing
+- RA's answer: a native port of the PC release as a client for a PlayStation set; how a PC-CD-only install (no PS1 disc to hash) is identified; validation for hardcore.
+- The 25 named addresses and the enemy record's two fields paired (93 of 100 then).
+- Hardcore's lock-outs (quicksave loads, `cheat.exp`, the no-fail minigames DIV-0188, input playback): a DIVERGENCE entry when built.
+- Not checked: that the values agree as well as the places (item ids, flags); one live watch of a save-block-only achievement settles most of it.
+
+### First concrete step
+The owner asks RA (their Discord or RAdmin) whether a native port reading the PS1 set through a translated view is acceptable, softcore first. In parallel and with no network: pair the class-C addresses, and watch one save-block achievement's conditions against the running port.
+
+### Outcome
+_(2026-12-02) open; measured, nothing built._
+
+_(2026-12-02) The owner expects RA to allow a PC-only set rather than this port reading the PlayStation set, and names a second road: Recomp Achievements (RecompLauncher), which takes `events` calls from a source port, marks cheat and save-state unlocks Casual instead of forbidding them, and needs the game started from its launcher. Its licence is the author's own, not open source: a [`LICENSING.md`](LICENSING.md) reading before any of its code is vendored; its pipe protocol is documented, so a client of our own is the alternative. Compared in [`retroachievements-feasibility.md`](retroachievements-feasibility.md) section 5._
+
+_(2026-12-02) The owner claimed the listing and its achievements. The PS1 and PSP sets were cross-referenced (feasibility doc section 6), and a first list of 87 drafted from what they share: [`achievements-draft.md`](achievements-draft.md)._
+
+_(2026-12-04) The owner renamed the draft's achievements and made two calls: speedrun boards count logic frames, and a Ranked launcher option greys the cheats out and sets a bit in the save's free tail at New Game, which the save editor clears; an unlock is Ranked only with the option on and the bit set. Draft section 9._
