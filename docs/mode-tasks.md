@@ -1,6 +1,6 @@
 # The top-level mode tasks
 
-**Status:** IN PROGRESS (2026-09-22) - six functions ours: task 1's title
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - six functions ours: task 1's title
 sequence (its body, the start check, the backdrop, the logo and the sprite
 helper under them) and the field task's mode-2 handler, each fuzzed against
 a copy of Capcom's with every call re-aimed at a recorder, 31 negative

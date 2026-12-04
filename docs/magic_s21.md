@@ -1,6 +1,6 @@
 # Group S21: MAGIC093, 094, 095 (Inferno, Frost, Iceblast read one id down)
 
-**Status:** IN PROGRESS (2026-09-26). 48 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). 48 functions are ours
 (`src/game/magic_s21.cpp`, shadow name `magic_s21`) and fuzzed headless
 through the shared harness (`src/game/magic_s21_fuzz.cpp`): 0 mismatches.
 152 negative controls: 150 are refused by a count (exit 3), and the 2 not refused are plants no fuzz can see (section 4). No recorded route casts any of these spells, so the

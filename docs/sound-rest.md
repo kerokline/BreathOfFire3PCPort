@@ -1,6 +1,6 @@
 # The sound layer's last seven and its set-up (group PS)
 
-**Status:** IN PROGRESS (2026-10-05) - 9 functions ours in
+**Status:** STABLE (2026-10-05; merged as PR #42, 2026-10-06) - 9 functions ours in
 [`src/game/sound_rest.cpp`](../src/game/sound_rest.cpp), each read to its
 last instruction, fuzzed against Capcom's at start-up
 (`BOF3X_SHADOW=sound_rest`, 27,000 rounds, 0 mismatches) with 32 negative

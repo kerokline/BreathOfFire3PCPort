@@ -1,6 +1,6 @@
 # The Direct3D draw: the ordering-table walk, its handlers and their helpers
 
-**Status:** IN PROGRESS (2026-09-22 - group R of the fourth parallel round:
+**Status:** STABLE (merged as PR #9, 2026-09-23; 2026-09-22 - group R of the fourth parallel round:
 twelve functions ours, faithful, fuzzed and controlled headless; no
 divergence; through the batch `ab25` (oracle, memory dump, frame hash) and `ab25b` (the capture A/Bs, run with `ab26`) - [`takeover-queue-round4.md`](takeover-queue-round4.md) status.
 Two latent defects written down, D27 and D28)

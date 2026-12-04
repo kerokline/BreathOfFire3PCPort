@@ -1,6 +1,6 @@
 # Banner ticks, two effect handlers and six effect-object states (group CK)
 
-**Status:** IN PROGRESS (2026-09-25) - ten functions ours in
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25) - ten functions ours in
 [`src/game/battle_odds.cpp`](../src/game/battle_odds.cpp), every one
 pointer-reached. Each was read to its last instruction, and every site
 holding its address was read for what the caller does with the call. Each is

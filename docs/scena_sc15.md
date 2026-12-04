@@ -1,6 +1,6 @@
 # Scenario chapters 15..19: chapter 15's bank, chapter 16's object hook, the staff roll and chapters 18 and 19
 
-**Status:** IN PROGRESS (2026-09-28) - eighty-nine functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - eighty-nine functions ours
 (`src/game/scena_sc15.cpp`, shadow name `scena_sc15`), fuzzed headless
 through the scenario harness ([`scenario_harness.md`](scenario_harness.md))
 in five `Run`s, one per chapter byte: **0 mismatches in 516,000 rounds**;

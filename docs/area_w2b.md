@@ -1,6 +1,6 @@
 # World 2, areas 85..88: a CLUT shift, three floor switches, the world map's fifth and sixth copies
 
-**Status:** IN PROGRESS (2026-09-28) - 66 functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 66 functions ours
 (`src/game/area_w2b.cpp`, shadow name `area_w2b`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), one `Run` per area:
 0 mismatches in 272,000 rounds; 147 controls planted, 146 refused by a count and one by a fault with its near variant refused by a count (section 8). Fuzz only: no recorded route reaches any of the 66 (section 7).

@@ -1,6 +1,6 @@
 # The battle object states
 
-**Status:** IN PROGRESS (2026-09-25). Twenty-two functions are ours
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25). Twenty-two functions are ours
 (`src/game/battle_obj_states.cpp`, shadow name `battle_obj_states`). Each is
 fuzzed headless against a copy of Capcom's with every call re-aimed at a
 recorder and every table operand at a table of recorders: 22,000 rounds,

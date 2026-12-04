@@ -1,6 +1,6 @@
 # The scenario chapters' shared engine-side helpers (group SE)
 
-**Status:** IN PROGRESS (2026-09-27) - six functions ours
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - six functions ours
 (`src/game/scena_se.cpp`, shadow name `scena_se`), fuzzed headless through
 the scenario harness ([`scenario_harness.md`](scenario_harness.md), SCH's):
 **0 mismatches** in 12,000 rounds; **30 of 32 negative controls refused** by

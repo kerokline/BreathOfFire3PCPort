@@ -1,6 +1,6 @@
 # The glyph and cell textures, their unpackers and helpers
 
-**Status:** IN PROGRESS (2026-09-23 - group U of the fifth parallel round:
+**Status:** STABLE (merged as PR #10, 2026-09-23; 2026-09-23 - group U of the fifth parallel round:
 eleven functions ours, faithful, fuzzed and controlled headless on group T's
 fake DirectDraw, `src/game/ddraw_fuzz.*` (extended: colour fill, a bigger
 log), and a fake device of its own; no divergence; through the batch `ab26` with

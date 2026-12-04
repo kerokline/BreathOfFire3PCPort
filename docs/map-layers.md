@@ -1,6 +1,6 @@
 # The map and draw layers under the field's frame
 
-**Status:** IN PROGRESS (2026-09-22) - six functions ours
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - six functions ours
 (`src/game/map_layers.cpp`), each fuzzed alone against a copy of Capcom's
 with every callee a recording stand-in, 0 mismatches, and every planted bug
 refused. **Not yet through the batch check in game**: the frozen-shot A/B is

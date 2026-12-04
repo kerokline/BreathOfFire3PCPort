@@ -1,6 +1,6 @@
 # Scenario chapters 3 and 4: `Scena03_*` and `Scena04_*`
 
-**Status:** IN PROGRESS (2026-09-27) - fifty functions ours
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - fifty functions ours
 (`src/game/scena_sc3.cpp`, shadow name `scena_sc3`), fuzzed headless
 through the scenario harness ([`scenario_harness.md`](scenario_harness.md),
 merged at `218eeec`): 0 mismatches in 100,000 rounds (chapter 3's 36

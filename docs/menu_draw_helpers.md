@@ -1,6 +1,6 @@
 # The shop and menu draw helpers (group DI)
 
-**Status:** IN PROGRESS (2026-09-25) - twenty-five functions ours in
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25) - twenty-five functions ours in
 [`src/game/menu_draw_helpers.cpp`](../src/game/menu_draw_helpers.cpp), shadow
 name `menu_draw_helpers`. Each read to its last instruction with capstone over
 `bof3/BOF3.exe`; each fuzzed at start-up against a copy of Capcom's (50,000

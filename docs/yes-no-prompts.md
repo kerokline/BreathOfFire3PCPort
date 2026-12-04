@@ -1,6 +1,6 @@
 # The yes / no prompts outside Menu_YesNo (DIV-0027 amended)
 
-**Status:** IN PROGRESS (2026-10-03, fix wave group YN, branch `fix/1003-yn`;
+**Status:** STABLE (2026-10-03, fix wave group YN, branch `fix/1003-yn`, merged with PR #40, 2026-10-04;
 section 8 added 2026-10-26 for issue 152, the faerie board's tile).
 Built and self-tested headless; **the master's prompt seen fixed** on the
 owner's `masterAndManillo.txt` (2026-10-03, DIV-0027, `00228d9f`); the rest of

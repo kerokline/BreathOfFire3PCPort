@@ -1,6 +1,6 @@
 # Chapters 13 and 14: 0x561DB0..0x567DC0
 
-**Status:** IN PROGRESS (2026-09-28) - 51 functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 51 functions ours
 (`src/game/scena_sc13.cpp`, shadow name `scena_sc13`), fuzzed headless
 through the scenario harness ([`scenario_harness.md`](scenario_harness.md)),
 two runs (chapter 13's 23 with `Cond_ByteFA` 13, chapter 14's 28 with 14):

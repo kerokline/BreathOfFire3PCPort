@@ -1,6 +1,6 @@
 # The battle effect tasks
 
-**Status:** IN PROGRESS (2026-09-25). Nineteen functions are ours
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25). Nineteen functions are ours
 (`src/game/battle_fx_tasks.cpp`): the eighteen of group CE in
 [`takeover-queue-round8.md`](takeover-queue-round8.md) and one more, the
 damage popup's state 0 (`0x432C40`), which sat inside `0x432B70`'s catalogue

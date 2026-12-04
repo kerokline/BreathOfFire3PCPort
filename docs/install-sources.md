@@ -1,6 +1,6 @@
 # The player's sources: identify, list, set up - the launcher's contract
 
-**Status:** IN PROGRESS (2026-10-15, branch `install/importer-side`: the
+**Status:** STABLE (2026-10-15, branch `install/importer-side`, merged with the Sources page as PR #65 the same day: the
 importer half built and run on every kind of source held; the launcher's
 Sources page is being written against it on another branch; **nothing here
 played** - the installs it makes are the disc-only / PSP-only / PC installs

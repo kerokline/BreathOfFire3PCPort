@@ -1,6 +1,6 @@
 # Damage, effects and affinities: the damage formula, the effect result, the turn order
 
-**Status:** IN PROGRESS (2026-09-24) - eighteen functions ours
+**Status:** STABLE (2026-09-24; merged as PR #13, 2026-09-24) - eighteen functions ours
 (`src/game/battle_damage.cpp`, shadow name `battle_damage`), each fuzzed
 headless against a copy of Capcom's with every call re-aimed at a recorder;
 99 negative controls, all 99 refused by a count. **Through the wave-2 batch** (2026-09-24, 1,020 ours - [`takeover-queue-round7.md`](takeover-queue-round7.md) "Result": the combat A/B 5 of 43 at 4..15 px, the tile-edge class); section 7 had it owed.

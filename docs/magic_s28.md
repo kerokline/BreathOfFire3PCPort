@@ -1,6 +1,6 @@
 # Group S28: Firebreath, Icebreath and ThundrBreath (MAGIC122..124), and Port_DroppedCall
 
-**Status:** IN PROGRESS (2026-09-26). All 42 functions of the three units
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 42 functions of the three units
 are ours (`src/game/magic_s28.cpp`, shadow name `magic_s28`), among them
 `Port_DroppedCall` `0x4DF820`, the program's empty function. They are fuzzed
 headless through the shared harness, unedited: 0 mismatches over 84,000

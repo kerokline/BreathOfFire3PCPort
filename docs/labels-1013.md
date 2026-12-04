@@ -1,6 +1,6 @@
 # The exe's labels, 2026-10-13: the Identify panel's words, Beyd, fight 26's counter, the hi-lo choices
 
-**Status:** IN PROGRESS (2026-10-13, branch `away/1013-labels`; built and
+**Status:** STABLE (2026-10-13, branch `away/1013-labels`, merged with PR #58 the same day; built and
 self-tested, the Identify panel captured in five languages; Beyd, fight 26
 and the hi-lo game reached by no recipe - section 4)
 

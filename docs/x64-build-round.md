@@ -1,6 +1,6 @@
 # The 64-bit build round: staging (PLAN phase 4, I44 "What follows")
 
-**Status:** IN PROGRESS (stage B complete and gated 2026-11-02 on `x64/round`, PR at the owner's word; stage C running. Launched 2026-11-01 on `x64/round` off `main`
+**Status:** STABLE (stages A and B merged as PR #183, 2026-11-02; stage C as PR #187, 2026-11-02; stage D as PR #207, 2026-11-07, section 6 "Stage D as run"). Launched 2026-11-01 on `x64/round` off `main`
 `7bd917de`, the PR #176 merge; the owner's four calls answered the same
 morning, section 7; stage A's four groups run in worktrees under
 `C:/Users/kerok/bof3x-runs/x641101`. Staged 2026-10-29, re-measured

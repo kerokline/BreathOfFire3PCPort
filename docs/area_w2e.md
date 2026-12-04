@@ -1,6 +1,6 @@
 # World 2, areas 104..106: the world map's seventh copy, a leader controller, a countdown, two step hooks
 
-**Status:** IN PROGRESS (2026-09-28) - 52 functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 52 functions ours
 (`src/game/area_w2e.cpp`, shadow name `area_w2e`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)): 0 mismatches in
 270,600 rounds (five `Run`s, section 6); 252 controls planted, 250 refused by a count and 2 equivalent with near variants refused (section 9).

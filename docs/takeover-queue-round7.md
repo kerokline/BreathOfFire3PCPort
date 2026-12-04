@@ -1,6 +1,6 @@
 # The seventh round's queue: what the combat route reaches
 
-**Status:** IN PROGRESS (2026-09-24) - ten groups merged, 1,020 ours, the batch passed (section "Result"); the owner's eye owed
+**Status:** STABLE (2026-09-24; merged as PR #13, 2026-09-24) - ten groups merged, 1,020 ours, the batch passed (section "Result"); the owner's eye owed
 
 The second input-reached queue after the shop's ([`takeover-queue-round6.md`](takeover-queue-round6.md))
 and the world map's ([`world-map.md`](world-map.md) §4). The owner recorded

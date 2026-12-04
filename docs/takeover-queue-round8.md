@@ -1,6 +1,6 @@
 # The eighth round's queue: what the recorded routes reach that the traces could not see
 
-**Status:** IN PROGRESS (2026-09-25) - all 22 groups merged, 1,465 ours, the batched live check passed ("Result"); the owner's eye owed
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25) - all 22 groups merged, 1,465 ours, the batched live check passed ("Result"); the owner's eye owed
 
 The third input-reached queue, after the shop's ([`takeover-queue-round6.md`](takeover-queue-round6.md)),
 the world map's ([`world-map.md`](world-map.md) §4) and the combat route's

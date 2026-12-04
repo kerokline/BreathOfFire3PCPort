@@ -1,6 +1,6 @@
 # Beta readiness - what stands between `main` and `v0.1.0-beta.1`
 
-**Status:** DRAFT (2026-11-07 evening; written at the owner's word after the first two full clears; 2026-11-08 morning: items 4..8 drafted on `docs/beta-readiness-1107` while the owner was away - the notes, the README line, the templates, the strike sheet [`owner-review-sweep-1108.md`](owner-review-sweep-1108.md), STATUS / HANDOFF - and three errors in this checklist corrected in place, each marked; the zip's `README.txt` now says beta when the tag does, `tools/make_release.py`)
+**Status:** STABLE (merged as PR #211, 2026-11-08; `v0.1.0-beta.1` was cut from it on 2026-11-08, [`STATUS.md`](STATUS.md). 2026-11-07 evening; written at the owner's word after the first two full clears; 2026-11-08 morning: items 4..8 drafted on `docs/beta-readiness-1107` while the owner was away - the notes, the README line, the templates, the strike sheet [`owner-review-sweep-1108.md`](owner-review-sweep-1108.md), STATUS / HANDOFF - and three errors in this checklist corrected in place, each marked; the zip's `README.txt` now says beta when the tag does, `tools/make_release.py`)
 
 The owner finished the game and validated the clear save on 2026-11-07; ScrubOasis did the same on a separate
 build. The owner's judgment: the builds are stable enough to call the next release a beta. This document is the

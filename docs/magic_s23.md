@@ -1,6 +1,6 @@
 # Group S23: Cyclone, Typhoon, Quake, Simoon (MAGIC100..103)
 
-**Status:** IN PROGRESS (2026-09-26) - 51 functions ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27) - 51 functions ours
 (`src/game/magic_s23.cpp`, shadow name `magic_s23`), fuzzed headless
 through the shared harness: 102,000 rounds, 0 mismatches; 69 of 70 negative controls refused by a count, the other an equivalent mutant. No
 recorded route casts any of these spells: fuzz only until the owner's eye.

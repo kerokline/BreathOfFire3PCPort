@@ -1,6 +1,6 @@
 # Four sparkle overlays: MAGIC071..074
 
-**Status:** IN PROGRESS (2026-09-26) - sixty functions ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27) - sixty functions ours
 (`src/game/magic_s16.cpp`, shadow name `magic_s16`), fuzzed headless
 through the shared harness ([`magic_harness.md`](magic_harness.md), group
 HX's consolidated one): 0 mismatches in 120,000 rounds, and 0 in 10,000

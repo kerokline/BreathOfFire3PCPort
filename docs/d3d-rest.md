@@ -1,6 +1,6 @@
 # The renderer's live remainder: the last Direct3D handlers, the walk's two other callees, and the VRAM read-back
 
-**Status:** IN PROGRESS (2026-10-05 - the platform round's group PH, step 2
+**Status:** STABLE (merged as PR #42, 2026-10-06; 2026-10-05 - the platform round's group PH, step 2
 of [`platform-layers-plan.md`](platform-layers-plan.md) section 4: ten
 functions ours in `src/game/d3d_rest.cpp`, each read to its last instruction,
 fuzzed headless against copies of Capcom's under `BOF3X_SHADOW=d3d_rest`

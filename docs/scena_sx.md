@@ -1,6 +1,6 @@
 # The engine callees nobody owned (group SX)
 
-**Status:** IN PROGRESS (2026-09-28) - eighteen functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - eighteen functions ours
 (`src/game/scena_sx.cpp`, shadow name `scena_sx`), fuzzed headless through
 the scenario harness ([`scenario_harness.md`](scenario_harness.md)):
 **0 mismatches** in 54,000 rounds; **67 of 67 negative controls refused**

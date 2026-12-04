@@ -1,6 +1,6 @@
 # World 4, areas 152..155, 166..167: the world map's last copy, five choices, a flag-and-height area with its own tail kind
 
-**Status:** IN PROGRESS (2026-09-28) - 48 functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 48 functions ours
 (`src/game/area_w4a.cpp`, shadow name `area_w4a`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), one `Run` per area:
 0 mismatches in 272,000 rounds (section 9, in this worktree); 224 controls

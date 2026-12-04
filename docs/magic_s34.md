@@ -1,6 +1,6 @@
 # Group S34: Charm, (no label), Timed Blow, Transfer and Monopolize (MAGIC158, 159, 161, 162, 166)
 
-**Status:** IN PROGRESS (2026-09-27). All 47 functions are ours
+**Status:** STABLE (2026-09-27; merged as PR #27, 2026-09-27). All 47 functions are ours
 (`src/game/magic_s34.cpp`, shadow name `magic_s34`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 94,000 rounds. 267 negative controls: 265 refused, every one by a count (exit 3); two equivalent mutants not refused, each with a near variant refused. Nothing recorded casts

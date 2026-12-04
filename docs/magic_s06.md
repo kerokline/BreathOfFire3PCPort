@@ -1,6 +1,6 @@
 # Group S06: MAGIC008's doubles and MAGIC020's shadows and slashes
 
-**Status:** IN PROGRESS (2026-09-26). All 56 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 56 functions are ours
 (`src/game/magic_s06.cpp`, shadow name `magic_s06`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 112,000 rounds. 203 negative controls: 202 refused by a count (exit 3), one an equivalent mutant (section 6). Nothing recorded

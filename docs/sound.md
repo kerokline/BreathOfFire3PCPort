@@ -1,6 +1,6 @@
 # The sound layer (group Q)
 
-**Status:** IN PROGRESS (2026-09-22) - 23 functions ours in
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - 23 functions ours in
 [`src/game/sound.cpp`](../src/game/sound.cpp), each read to its last
 instruction, fuzzed against Capcom's at start-up (`BOF3X_SHADOW=sound`,
 46,000 rounds, 0 mismatches) with 70 negative controls: 64 refused by a

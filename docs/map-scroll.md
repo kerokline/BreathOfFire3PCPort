@@ -1,6 +1,6 @@
 # The map view's scrolling and its reset
 
-**Status:** IN PROGRESS (2026-09-22) - nine functions ours
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - nine functions ours
 (`src/game/map_scroll.cpp`): the four shifts of the view's cell ring,
 `MapView_PlaceRuns` after them, `Field_ViewReset` and its three set-up
 callees. Each was fuzzed against a copy of Capcom's with every call re-aimed

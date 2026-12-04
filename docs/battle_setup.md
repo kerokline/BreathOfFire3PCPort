@@ -1,6 +1,6 @@
 # Battle set-up: the per-turn status chain, its counters, the faster-side marks
 
-**Status:** IN PROGRESS (2026-09-24) - nineteen functions ours
+**Status:** STABLE (2026-09-24; merged as PR #13, 2026-09-24) - nineteen functions ours
 (`src/game/battle_setup.cpp`, shadow name `battle_setup`), each read whole
 against its PSX twin and fuzzed headless against a copy of Capcom's with
 every call re-aimed at a recorder: 38,000 rounds, 0 mismatches; 81 negative
