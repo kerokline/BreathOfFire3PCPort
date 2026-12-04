@@ -1,8 +1,7 @@
 # The New Game round: the name entry and the options screen back in the New Game sequence
 
-**Status:** IN PROGRESS, stages A and B built, stage C's ledger written and
-its proof run (2026-11-14, on the local branch `new-game/round` off `main` `651a5ad8`, not
-pushed; IDEAS I34. Group M ran on 2026-11-12: section 3a. Stage A: 4a. Stage
+**Status:** STABLE (merged as PR #247, 2026-11-15). Stages A and B built, stage C's ledger written and
+its proof run (2026-11-14, on the branch `new-game/round` off `main` `651a5ad8`; IDEAS I34. Group M ran on 2026-11-12: section 3a. Stage A: 4a. Stage
 B, the callers, is built and merged on the branch: 4b is the owner's word,
 the 4c sections are each group as run, 4d is the merged tree as verified and
 what is owed, 4e the last follow-ups. New Game runs the name screen and the
@@ -11,7 +10,7 @@ has the two boxes. **Stage C's ledger is written (4f: DIV-0231..0236,
 DIV-0016, DIV-0020 and DIV-0075 amended). The proof ran on a quiet machine
 (4g, 2026-11-14, tip `63b44ba1`): the ten state-hash routes identical to
 `main` as merged, the four new routes deterministic and recorded as their
-own pairs. Still owed before a PR: the owner's play.** Sections 4 to 9 are as first
+own pairs. The owner's play was owed before a PR; the PR merged on 2026-11-15.** Sections 4 to 9 are as first
 staged and are amended by 3b, 4a and 4b.)
 
 The owner (2026-11-12): stage a round for the character naming screen and the

@@ -1,6 +1,6 @@
 # The area's link list and the drop-in party placement (group O)
 
-**Status:** IN PROGRESS (2026-09-22) - five functions ours in
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - five functions ours in
 [`src/game/area_entry.cpp`](../src/game/area_entry.cpp), each read to its last
 instruction and against its PSX twin, fuzzed against Capcom's at start-up
 (`BOF3X_SHADOW=area_entry`, 40,000 rounds, 0 mismatches) with 40 negative

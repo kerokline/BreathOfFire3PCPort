@@ -280,11 +280,65 @@ struct FrameTable {
     }
 };
 
-// The frames this build lists. None yet: unit Y2a builds the record and its
-// walker, Y2b to Y2d add the rows with the calls they mark
-// (docs/yield-site-record.md 5). With no row, no list is a path, so every
-// such yield sleeps at no site and a file at site 27 is refused: as before.
-inline constexpr FrameTable kFrames{nullptr, 0};
+// --- the frames (Y2b to Y2d; docs/yield-site-record.md 1.4, 5, 9) ------------
+//
+// The ids are permanent, as the sites' are. A frame row takes the number
+// yield-site-record.md 1.4 gives its frame; a leaf takes 100 + its L number
+// there (L3 is 103). The ids no unit has built stay free for the unit that
+// builds them.
+enum FrameId : std::uint8_t {
+    // Unit Y2b, the scenes (yield-site-record.md 9).
+    kFrameFrameScriptedDispatch = 9,   // Field_FrameScripted (field_3.cpp, 0x517240) after mode_dispatch(): no locals
+    kFrameModeDispatch = 23,           // Field_ModeDispatch (field_7.cpp, 0x56D690) after the chapter's slot 0: no locals
+    kFrameFieldDispatch = 24,          // GameMode_Field (transition.cpp, 0x4959F0) after event_dispatch(): no locals
+    kLeafScena10Run4 = 103,            // L3: Scena10_Run4's step 0x15 (scena_10_3.cpp): no locals
+    kLeafScena13Run1 = 104,            // L4: Scena13_Run1's step 2 (scena_13_2.cpp, 0x562290): no locals
+    kLeafScena13Run4 = 105,            // L5: Scena13_Run4's step 0x1C (scena_13_2.cpp): no locals
+    kLeafScena14Run3 = 106,            // L6: Scena14_Run3's step 9 (scena_14_2.cpp): no locals
+    kLeafScena14Run7 = 107,            // L7: Scena14_Run7's step 0x15 (scena_14_2.cpp): no locals
+    kLeafScena17Outro00 = 108,         // L8: Scena17_Outro00 (scena_17.cpp, 0x56C760): no locals
+};
+
+// The rests, each beside the function whose rest it is: the same function
+// that function calls after its marked call, so one text is entered two ways.
+void FrameScriptedAfterDispatch(const unsigned char* locals);   // field_3.cpp
+void ModeDispatchAfterSlot0(const unsigned char* locals);       // field_7.cpp
+void FieldAfterDispatch(const unsigned char* locals);           // transition.cpp
+void Scena10Run4AfterSleep(const unsigned char* locals);        // scena_10_3.cpp
+void Scena13Run1AfterSleep(const unsigned char* locals);        // scena_13_2.cpp
+void Scena13Run4AfterSleep(const unsigned char* locals);        // scena_13_2.cpp
+void Scena14Run3AfterSleep(const unsigned char* locals);        // scena_14_2.cpp
+void Scena14Run7AfterSleep(const unsigned char* locals);        // scena_14_2.cpp
+void Scena17Outro00AfterSleep(const unsigned char* locals);     // scena_17.cpp
+
+// The scene steps' outside (yield-site-record.md 9.1): a step is reached from
+// Field_ModeDispatch through the chapter's slot 0 and its state and run
+// dispatches, every one a tail call (no rest, no mark). Field_ModeDispatch is
+// marked under GameMode_Field (mode 2) and under Field_FrameScripted (mode 4,
+// whose GameMode4_Run calls it last). Its other callers - Menu_Frame (mode 3's
+// step 1, and under GameMode3_Leave and the menu's waits), Scenario_Start -
+// are not marked, so a list through them is no path and sleeps at no site:
+// the owner's answer 3 (yield-site-record.md 6) leaves the menu's frames for
+// a route that shows a run there.
+inline constexpr Frame kFrameRows[] = {
+    {kFrameFrameScriptedDispatch, "Field_FrameScripted after mode_dispatch()", &FrameScriptedAfterDispatch, 0, false, 1,
+     {kFrameBody}},
+    {kFrameModeDispatch, "Field_ModeDispatch after the chapter's slot 0", &ModeDispatchAfterSlot0, 0, false, 2,
+     {kFrameFieldDispatch, kFrameFrameScriptedDispatch}},
+    {kFrameFieldDispatch, "GameMode_Field after event_dispatch()", &FieldAfterDispatch, 0, false, 1, {kFrameBody}},
+    {kLeafScena10Run4, "Scena10_Run4 step 0x15 after its sleep", &Scena10Run4AfterSleep, 0, true, 1, {kFrameModeDispatch}},
+    {kLeafScena13Run1, "Scena13_Run1 step 2 after its sleep", &Scena13Run1AfterSleep, 0, true, 1, {kFrameModeDispatch}},
+    {kLeafScena13Run4, "Scena13_Run4 step 0x1C after its sleep", &Scena13Run4AfterSleep, 0, true, 1, {kFrameModeDispatch}},
+    {kLeafScena14Run3, "Scena14_Run3 step 9 after its sleep", &Scena14Run3AfterSleep, 0, true, 1, {kFrameModeDispatch}},
+    {kLeafScena14Run7, "Scena14_Run7 step 0x15 after its sleep", &Scena14Run7AfterSleep, 0, true, 1, {kFrameModeDispatch}},
+    {kLeafScena17Outro00, "Scena17_Outro00 after its sleep", &Scena17Outro00AfterSleep, 0, true, 1, {kFrameModeDispatch}},
+};
+
+// The frames this build lists (Y2a built the record and its walker; each unit
+// adds its rows with the calls they mark, docs/yield-site-record.md 5). A list
+// with a frame not here is no path: the yield sleeps at no site, and a file
+// at site 27 that names one is refused.
+inline constexpr FrameTable kFrames{kFrameRows, sizeof kFrameRows / sizeof kFrameRows[0]};
 
 struct FrameMark {
     std::uint8_t id = 0;

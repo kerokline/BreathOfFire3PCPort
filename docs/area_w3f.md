@@ -1,6 +1,6 @@
 # World 3, areas 143..146: the band `0x420800..0x4223A0`
 
-**Status:** IN PROGRESS (2026-09-28) - 53 functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 53 functions ours
 (`src/game/area_w3f.cpp`, shadow name `area_w3f`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), one `Run` per area:
 0 mismatches in 318,000 rounds (in this worktree); 321 controls planted, 320 refused by a count, 1 not refused (the fuzz's disturbance hides it; its variants refused) (section 4). Fuzz only:

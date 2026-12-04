@@ -74,13 +74,20 @@ copies.
 As multiple people have made it through the whole game, I'm officially calling
 the builds beta now, not alpha. See the [releases page](https://github.com/kerokline/BreathOfFire3PCPort/releases) for details.
 
+Each release has three downloads:
+
+- `bof3x-<version>-win.zip`: the 32-bit Windows build. Use this one on Windows.
+- `bof3x-<version>-win-x64.zip`: the 64-bit Windows build of the same files.
+- `bof3x-<version>-linux-x86_64.tar.gz`: the Linux build (see "Linux" below).
+
+The `-symbols` zips are for crash reports only. You do not need them to play.
+
 For the documentation on the scripted process, please refer to [`docs/install_process.md`](docs/install_process.md)
 
 ## Linux
 
 There is a native Linux build for x86-64: `bof3x-<version>-linux-x86_64.tar.gz`,
-on the releases page beside the Windows zips (from the first release made
-after 2026-11-22). It is new, and only its first scenes have been played: on one laptop the
+on the releases page beside the Windows zips (since `v0.1.0-beta.2`). It is new, and only its first scenes have been played: on one laptop the
 picture, the sound and the controls were right. On ten scripted routes it
 computes the same game as the Windows builds. Nobody has played it further,
 or on another desktop or graphics card. If you try it, please tell us what
@@ -195,8 +202,9 @@ Everything built from game data is built on the player's machine from the player
 
 This repository is licensed under [PolyForm Noncommercial 1.0.0](LICENSE).
 It is an independent interoperability and preservation effort, not affiliated
-with or endorsed by Capcom. Third-party code it carries (SDL3, the SatPixie
-shader, minimp3, and DXVK in the Linux build) is listed with its notices in
+with or endorsed by Capcom. The third-party code and fonts that it carries
+(for example SDL3, Dear ImGui, the SatPixie shader, minimp3, and DXVK in the
+Linux build) are listed with their notices in
 [`docs/THIRD_PARTY.md`](docs/THIRD_PARTY.md).
 
 [`docs/LICENSING.md`](docs/LICENSING.md) explains why that licence and what

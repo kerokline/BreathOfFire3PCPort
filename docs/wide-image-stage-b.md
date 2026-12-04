@@ -1,9 +1,9 @@
 # The wide-image round, stage B: the rewrites, staged
 
-**Status:** IN PROGRESS (2026-12-01: wave 0 run on the laptop and merged into `wide-image/stage-b`
+**Status:** STABLE (stage B merged: waves 0 to 3 as PR #312, 2026-12-02; waves 4 and 5 as PR #315, 2026-12-03. 2026-12-01: wave 0 run on the laptop and merged into `wide-image/stage-b`
 off `main` `133acb6a`, section 3 "Wave 0 as run"; waves 1 to 3 and the other spellings merged, the desktop's D-gate for waves 0 to 2 passed (0 differ), the narrow Linux ELF's ten routes identical to the base, and call 4 done (`--check-based --no-bare-code` in CI), 2026-12-02; the yield
 track's Y1 is merged, PR #309; PR #312 merged as `main` `c06ca0a5`, the desktop's wave 3 gates and D-routes
-passed, section 3; waves 4 and 5 run on the desktop on `wide-image/stage-b2`, not merged, their gates and the ten routes on the Windows exe hosts and the narrow Linux ELF passed,
+passed, section 3; waves 4 and 5 run on the desktop on `wide-image/stage-b2`, merged as PR #315 on 2026-12-03, their gates and the ten routes on the Windows exe hosts and the narrow Linux ELF passed,
 2026-12-02, section 3 "Wave 4 as run" and "Wave 5 as run"). The staging below was written on `wide-image/round` at `b6feeade`, the head of
 PR #307, stage A, and its counts are that tree's unless a line says otherwise. Stage B of
 [`wide-image-round.md`](wide-image-round.md) section 4, cut into units for a

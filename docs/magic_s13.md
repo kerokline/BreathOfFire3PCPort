@@ -1,6 +1,6 @@
 # Group S13: Sudden Death (MAGIC063)
 
-**Status:** IN PROGRESS (2026-09-26). All 25 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 25 functions are ours
 (`src/game/magic_s13.cpp`, shadow name `magic_s13`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 50,000 rounds. 152 of 153 negative controls refused (151 by a count, one by a fault with its near variant refused by a count), one equivalent with its near variant refused. Nothing recorded casts

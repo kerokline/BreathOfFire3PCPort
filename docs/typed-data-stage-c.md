@@ -1,7 +1,7 @@
 # The typed-data round, stage C: staging
 
 **Status:** BUILT (staged 2026-10-19 on `typed/b1` `b78726f8`, after stages
-A and B; C0..C4 built 2026-10-19..20 on `typed/c`, each as run in
+A and B; C0..C4 built 2026-10-19..20 on `typed/c`, merged as PR #100 on 2026-10-20, each as run in
 [`typed-data-round.md`](typed-data-round.md) 3). The round is
 [`typed-data-round.md`](typed-data-round.md) (IDEAS I44, stages 1 and 2);
 this doc replaces its old section 4, which becomes C4 below.

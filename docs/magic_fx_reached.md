@@ -1,6 +1,6 @@
 # The magic effects the fight casts, reached only through pointers
 
-**Status:** IN PROGRESS (2026-09-25) - twenty-five functions ours
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25) - twenty-five functions ours
 (`src/game/magic_fx_reached.cpp`, shadow name `magic_fx_reached`), each
 fuzzed headless against a copy of Capcom's with every call re-aimed at a
 recorder; 78 negative controls, every one refused by a count (exit 3) in

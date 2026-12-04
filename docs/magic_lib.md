@@ -1,6 +1,6 @@
 # The effect library: the helpers every spell calls
 
-**Status:** IN PROGRESS (2026-09-26) - 25 functions ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27) - 25 functions ours
 (`src/game/magic_lib.cpp`, shadow name `magic_lib`), fuzzed headless through
 the shared harness, which this group extended for functions that take
 arguments and answer; 106 negative controls, every one refused by a count (exit 3). No recorded route calls any of them:

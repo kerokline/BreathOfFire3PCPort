@@ -1,6 +1,6 @@
 # Group S08: Berserk, Counter / Mind's Eye, WardOfLight / Resist and Evil Eye (MAGIC041, 042, 043, 044)
 
-**Status:** IN PROGRESS (2026-09-26). All 59 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 59 functions are ours
 (`src/game/magic_s08.cpp`, shadow name `magic_s08`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 118,000 rounds. 221 of 221 negative controls refused, 220 by a count (exit 3) and one by a fault, whose variant is refused by a count. Nothing recorded casts

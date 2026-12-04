@@ -1,6 +1,6 @@
 # Group S17: Purify, Raise Dead / Resurrect, Leech Power
 
-**Status:** IN PROGRESS (2026-09-26) - 48 functions ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27) - 48 functions ours
 (`src/game/magic_s17.cpp`, shadow name `magic_s17`), fuzzed headless
 through the shared harness, 0 mismatches; 125 negative controls, every one refused by a count (exit 3). No recorded
 route casts any of them: fuzz only until the owner's eye.

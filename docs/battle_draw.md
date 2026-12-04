@@ -1,6 +1,6 @@
 # Three Gouraud handlers, the battle menu's two lists, the area tint (group BJ)
 
-**Status:** IN PROGRESS (2026-09-23) - six functions ours in
+**Status:** STABLE (2026-09-23; merged as PR #13, 2026-09-24) - six functions ours in
 [`src/game/battle_draw.cpp`](../src/game/battle_draw.cpp), each read to its
 last instruction, fuzzed against Capcom's at start-up
 (`BOF3X_SHADOW=battle_draw`, 102,000 rounds, 0 mismatches; `BOF3X_SHADOW='*'`

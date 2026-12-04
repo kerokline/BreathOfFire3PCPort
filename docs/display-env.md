@@ -1,6 +1,6 @@
 # The display environments, the present, and the bank load (group S)
 
-**Status:** IN PROGRESS (2026-09-23 - group S of the fifth parallel round:
+**Status:** STABLE (merged as PR #10, 2026-09-23; 2026-09-23 - group S of the fifth parallel round:
 eight functions ours in [`src/game/display_env.cpp`](../src/game/display_env.cpp),
 faithful, fuzzed against Capcom's at start-up (`BOF3X_SHADOW=display_env`,
 40,000 rounds, 0 mismatches) and controlled headless; no divergence, no new

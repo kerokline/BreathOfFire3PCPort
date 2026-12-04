@@ -1,6 +1,6 @@
 # The field's mode handlers: the scenario dispatcher and scenario 16
 
-**Status:** IN PROGRESS (2026-09-22) - seventeen functions ours: the
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - seventeen functions ours: the
 scenario dispatcher `Field_ModeDispatch` with the two tail dispatchers after
 it, the chapter call table's thunk `Scenario_CallA`, scenario 16's eleven
 handlers (the attract sequence's demo) and the CLUT strip fade and restore

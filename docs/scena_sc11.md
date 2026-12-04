@@ -1,6 +1,6 @@
 # Scenario chapter 11: its frame, eight scenes, fourteen triggers and two hooks
 
-**Status:** IN PROGRESS (2026-09-27) - thirty functions ours
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - thirty functions ours
 (`src/game/scena_sc11.cpp`, shadow name `scena_sc11`), fuzzed headless
 through the scenario harness ([`scenario_harness.md`](scenario_harness.md),
 merged at `218eeec`): **0 mismatches in 240,000 rounds**; 54 controls

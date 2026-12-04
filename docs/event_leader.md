@@ -1,6 +1,6 @@
 # The event script's leader: the steps, the states, the placements
 
-**Status:** IN PROGRESS (2026-09-25) - twenty-seven functions ours
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25) - twenty-seven functions ours
 (`src/game/event_leader.cpp`, shadow name `event_leader`), each read whole
 by recursive descent and fuzzed headless against a copy of Capcom's with
 every call and tail jump re-aimed at a recorder: 27,000 rounds, 0

@@ -1,6 +1,6 @@
 # The glyph draw, the vertex-block fuzz, and three display fixes
 
-**Status:** IN PROGRESS (2026-09-22 - group N of the fourth parallel round:
+**Status:** STABLE (merged as PR #9, 2026-09-23; 2026-09-22 - group N of the fourth parallel round:
 two functions ours, fuzzed and controlled headless; DIV-0025, DIV-0026 and
 DIV-0027 built, all three confirmed in game by the owner 2026-09-23
 (DIVERGENCE.md); through the batch `ab25` and `ab25b` -

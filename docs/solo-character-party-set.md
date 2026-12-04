@@ -1,7 +1,7 @@
 # The solo-character round: group PS, a party set holding ids 4 and 1
 
-**Status:** IN PROGRESS (2026-11-13, branch `solo/ps` off `solo/round`
-`22c878cb`). Measured, built and run on fight 16's route (section 5). Not
+**Status:** STABLE (2026-11-13, branch `solo/ps` off `solo/round`
+`22c878cb`; merged with the round as PR #240, 2026-11-13). Measured, built and run on fight 16's route (section 5). Not
 played by the owner. The ledger text is drafted in the hand-back, not
 numbered here.
 

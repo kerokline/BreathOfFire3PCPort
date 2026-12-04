@@ -1,6 +1,6 @@
 # Group S09: Bone Dart, Firebreath / Icebreath, Dream Breath and Pollen / Venom Breath (MAGIC045, 046/047, 048, 050)
 
-**Status:** IN PROGRESS (2026-09-26). All 47 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 47 functions are ours
 (`src/game/magic_s09.cpp`, shadow name `magic_s09`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 94,000 rounds. 277 of 280 negative controls refused (exit 3; two of them by our abort, the rest by a count); two equivalent mutants and one plant the harness's flags cannot see, each with a near variant refused. Nothing recorded casts

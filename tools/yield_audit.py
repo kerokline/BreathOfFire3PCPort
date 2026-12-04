@@ -17,6 +17,8 @@ uses:
     mode_flow, mode_states, mode_tasks, title_states, field_event, field_modes,
     shop_states2, save_menu - each kOriginals list naming Task_Sleep);
   - Task_YieldAt(site, ...), the yield word's sleep (hook/task_yield.h);
+  - Task_YieldFrames(leaf, ...), a frame list's leaf (hook/task_yield.h FRAMES,
+    site 27; docs/yield-site-record.md);
   - a `sleep` parameter called by the function that receives it (WaitSleep).
 
 Not counted: *_fuzz.cpp (built into the 32-bit hosted build alone), comment
@@ -45,6 +47,7 @@ YIELD = re.compile(
     r"|(?<![\w:.>])Task_Sleep\s*\(\s*\d"       # Task_Sleep(1)
     r"|[.>]\s*(?:task_)?sleep\s*\("            # g.sleep(1), g.task_sleep(1)
     r"|\bTask_YieldAt\s*\("                    # the yield word
+    r"|\bTask_YieldFrames\s*\("                # a frame list's leaf (site 27)
     r"|(?<![\w.>:])sleep\s*\(\s*(?:1|frames)\s*\)"  # a `sleep` parameter called
 )
 FUNC = re.compile(r"^(?!\s)(?!namespace|struct|class|enum|union|#|//|}).*?\b([A-Za-z_]\w*)\s*\([^;]*\)\s*(?:const\s*)?\{\s*(?://.*)?$")

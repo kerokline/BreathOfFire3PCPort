@@ -1,6 +1,6 @@
 # The field menu's item effects, and the functions next to them
 
-**Status:** IN PROGRESS (2026-09-22) - fifty-nine functions ours
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - fifty-nine functions ours
 (`src/game/item_use.cpp`, shadow name `item_use`), each fuzzed headless
 against a copy of Capcom's with every call re-aimed at a recorder;
 72 negative controls, 70 refused by a count, one by a fault (with a counting twin), one not refused because it changes nothing. **Not yet through the live batch check** - that runs

@@ -1,6 +1,6 @@
 # What the attract sequence still runs of Capcom's code
 
-**Status:** IN PROGRESS (verified 2026-09-22)
+**Status:** STABLE (verified 2026-09-22; the list's work is finished: the attract queue closed at 0 in rounds five and six, PR #10, 2026-09-23, and every game function is ours since PR #43, 2026-10-08, [`STATUS.md`](STATUS.md))
 
 Stage 1 of the order of work ([`STATUS.md`](STATUS.md)) is "replace every
 function the attract sequence reaches". This is the list of what is left:

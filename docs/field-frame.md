@@ -1,6 +1,6 @@
 # The field's frame loop
 
-**Status:** IN PROGRESS (2026-09-22) - twelve functions ours, from the
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - twelve functions ours, from the
 field's per-frame entries down to the overlay list's draw, each fuzzed
 against a byte-copy of Capcom's at start-up (`BOF3X_SHADOW=field_frame`,
 24,000 rounds, 0 mismatches) with 62 of 63 planted bugs refused. **Not yet

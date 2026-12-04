@@ -1,6 +1,6 @@
 # World 2, areas 90, 91, 92 and 94: the band `0x411F10..0x4135B0`
 
-**Status:** IN PROGRESS (2026-09-28) - 45 functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 45 functions ours
 (`src/game/area_w2c.cpp`, shadow name `area_w2c`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), one `Run` per area:
 0 mismatches in 270,000 rounds (in this worktree); 176 controls planted, 175 refused by a count, 1 equivalent with its near variant refused (section 4). Fuzz

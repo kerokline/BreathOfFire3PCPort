@@ -1,6 +1,6 @@
 # The world map's area code and the effect kinds it runs
 
-**Status:** IN PROGRESS (2026-09-25)
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25)
 
 **Source layout (2026-11-09):** the 30 functions this group took live in the files of their translation units now: `src/game/area/world_map_33.cpp`, `src/game/effect/effect_kind_06.cpp`, `src/game/effect/world_map.cpp` and 5 more ([`source-layout.md`](source-layout.md)). `src/game/worldmap_area.cpp` itself is retired. A `src/game/worldmap_area.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/worldmap_area.cpp:LINE` answers it.
 

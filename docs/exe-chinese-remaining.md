@@ -1,6 +1,6 @@
 # The exe's remaining Chinese: the definite list, and what replaces each string
 
-**Status:** IN PROGRESS (2026-10-13, branch `away/1013-chinese`, a reading and
+**Status:** STABLE (2026-10-13, branch `away/1013-chinese`, merged with PR #58 the same day; a reading and
 tooling pass - no game run, no `src/` change. The list is complete and
 regenerates with `tools/text_scan.py --ledger`; the fills it proposes in
 section 7 are not built)

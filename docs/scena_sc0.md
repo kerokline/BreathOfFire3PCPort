@@ -1,6 +1,6 @@
 # Scenario chapter 0: the scenario harness's proof
 
-**Status:** IN PROGRESS (2026-09-27) - nineteen functions ours
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - nineteen functions ours
 (`src/game/scena_sc0.cpp`, shadow name `scena_sc0`), fuzzed headless through
 the scenario harness ([`scenario_harness.md`](scenario_harness.md)): 0
 mismatches in 76,000 rounds; 105 of 105 negative controls refused by a count (exit 3). Fuzz only: no recorded route

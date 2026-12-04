@@ -1,6 +1,6 @@
 # The 64-bit build: the low-memory design
 
-**Status:** DRAFT (2026-11-01, the 64-bit build round's group XA2, written on
+**Status:** STABLE (merged with the round's stages A and B as PR #183, 2026-11-02). Written 2026-11-01, the 64-bit build round's group XA2, written on
 `x64/xa2` from the round branch `21d06502` before any source change; every
 number below is a probe run on this machine (Windows 11 Pro 10.0.26200, the
 `x86_64-w64-mingw32-clang++` driver of llvm-mingw, clang 22.1.8), a count over

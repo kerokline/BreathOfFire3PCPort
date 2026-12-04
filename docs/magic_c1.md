@@ -1,6 +1,6 @@
 # The unfinished skills: MAGIC010, 080, 113, 145, 146, 213
 
-**Status:** IN PROGRESS (2026-09-26) - sixty-two functions ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27) - sixty-two functions ours
 (`src/game/magic_c1.cpp`, shadow name `magic_c1`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)): 0 mismatches in
 124,000 rounds; 211 of 214 negative controls refused by a count, the other three two equivalent mutants (near variants refused) and one refused by a fault (section 10). Fuzz only: no recorded route casts any of

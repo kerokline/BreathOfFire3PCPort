@@ -1,6 +1,6 @@
 # The movement commands and the party's moves (group L)
 
-**Status:** IN PROGRESS (2026-09-22) - fifteen functions ours in
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - fifteen functions ours in
 [`src/game/move_cmds.cpp`](../src/game/move_cmds.cpp), each read to its last
 instruction and against its PSX twin where one is paired, fuzzed against
 Capcom's at start-up (`BOF3X_SHADOW=move_cmds`, 0 mismatches) with 76
