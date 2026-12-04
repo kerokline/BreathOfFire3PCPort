@@ -79,16 +79,14 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
 4. **Native macOS ARM64 (IDEAS I73)**, after the x87 rewrite. ARM64 macOS refuses a `__PAGEZERO` below 4 GB, so it
    needs the based image ([`platform-probes.md`](platform-probes.md)); the window probe passes there (stage A).
    **macOS betas ship ad-hoc signed, not notarised** (stage D doc, call 6); whether the window needs a hardened-runtime
-   entitlement is not checked. The Metal rows are the SDL GPU round's S5 (item 6). A Mac tester is not found yet (stage
-   D doc 7); on 2026-11-30 the owner said they might have a Mac ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md)
-   section 6, call 8).
+   entitlement is not checked. The Metal rows are the SDL GPU round's S5 (item 6). The owner has a Mac to test on (2026-12-04;
+   [`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) section 6, call 8, answered).
 
 5. **Then a beta, then 1.0.** No beta is cut until items 1, 3 and 4 land (stage D doc, call 4). The routine is
    [`releases/README.md`](releases/README.md); the notes `releases/v0.1.2-beta.2.md` (PR #304) describe a release that
    was never tagged and list only the fixes to 2026-11-30. **What 1.0 holds** (call 6): the
    [`owner-review.md`](owner-review.md) backlog worked through; a quicksave of any 1.x build loads in every later one;
-   the owner's play to the ending on Windows, Linux x86-64 and ARM64 Linux (the Pi); the macOS build on a tester's
-   play; **Android handhelds with physical controls** (discussion #291's AYN Odin 2 Portal, whose owner offered to
+   the owner's play to the ending on Windows, Linux x86-64 and ARM64 Linux (the Pi); the macOS build on the owner's Mac; **Android handhelds with physical controls** (discussion #291's AYN Odin 2 Portal, whose owner offered to
    test; issue #292), after macOS - the engine as a `.so` in SDL's Android project, a sideloaded APK, no touch layer.
    Android phone apps (touch controls) come after 1.0.
 
@@ -826,6 +824,6 @@ _One line each, with a pointer. Add when something costs more than an hour._
   the newest, then the older eye, ear and play checks and open calls; 1.0 needs that backlog worked through.
 - **frost (raulcorreia7):** the Linux round's people's checks on his machine (D3: tier 1's rows 5, 7 and 9 to 12 under
   Proton, [`linux-round.md`](linux-round.md) 2c).
-- **Testers:** discussion #291's AYN Odin 2 Portal owner for the Android handheld (item 5); a Mac tester, not found yet
+- **Testers:** discussion #291's AYN Odin 2 Portal owner for the Android handheld (item 5); the owner's own Mac for macOS
   (item 4).
 - **TheRealBiggs** - not yet contacted ([`STATUS.md`](STATUS.md) obligations).
