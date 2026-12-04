@@ -241,9 +241,18 @@ commit; one owner per file across both machines.
    for the owner, none decided: the owner-review backlog
    ([`owner-review.md`](owner-review.md)) cleared or triaged; one play to the
    ending on each shipped platform; a stated save and quicksave
-   compatibility promise from 1.0 on; macOS signing and notarisation (an
-   Apple Developer ID); Android in or out; the held crash reports (issues
-   163, 190); the renderer's launcher setting (S4).
+   compatibility promise from 1.0 on; Android handhelds (below); the held
+   crash reports (issues 163, 190); the renderer's launcher setting (S4).
+   **Answered in part, 2026-12-04:** macOS betas ship ad-hoc signed and not
+   notarised (the player allows the first start under System Settings,
+   Privacy & Security, "Open Anyway"); a Developer ID and notarisation wait
+   until interest justifies the cost. Notarisation needs the hardened
+   runtime, which refuses writable and executable memory without an
+   entitlement: whether the window needs one is not checked. Android phone
+   apps (touch controls) are after 1.0. Android game handhelds with
+   physical controls (discussion #291's AYN Odin 2 Portal) are open: they
+   need no touch layer, so they share everything on the Apple path but the
+   app shell and the data import.
 7. **Launch.** Held until the owner's word.
 
 ## 8. Not verified
