@@ -445,7 +445,18 @@ void StackWatch_Exit() {
             self, g_main_id, top_protect);
         return;
     }
+#if defined(BOF3X_BASED)
+    // At DllMain's detach the main thread has left the placed stack
+    // (Engine_Main's RunOnPlacedStack returned), so the thread block's limit
+    // is the loader's stack's, outside the window: printed native, not a word.
+    const std::uintptr_t limit = self == g_main_id ? Word(g_teb + kTebStackLimit) : 0;
+#define BOF3_SW_LIMIT "0x%llX"
+#define BOF3_SW_LIMIT_ARG(v) static_cast<unsigned long long>(v)
+#else
     const std::uint32_t limit = self == g_main_id ? Narrow(Word(g_teb + kTebStackLimit), "the main thread's StackLimit") : 0;
+#define BOF3_SW_LIMIT "0x%08X"
+#define BOF3_SW_LIMIT_ARG(v) static_cast<unsigned>(v)
+#endif
     DWORD state, protect;
     std::uint32_t guard;
     Below(low, &state, &protect, &guard);
@@ -463,11 +474,13 @@ void StackWatch_Exit() {
 #define BOF3_SW_DEEPEST "deepest "
 #endif
     Log("stackwatch exit: on thread %lu (main %lu); committed 0x%08X..0x%08X = 0x%X bytes below base" BOF3_SW_COMMITTED
-        ", TEB limit 0x%08X; below it 0x%X bytes%s; " BOF3_SW_DEEPEST "non-zero dword 0x%08X = 0x%X below base",
-        self, g_main_id, (unsigned)low, (unsigned)g_base, (unsigned)(g_base - low), (unsigned)limit, (unsigned)guard,
+        ", TEB limit " BOF3_SW_LIMIT "; below it 0x%X bytes%s; " BOF3_SW_DEEPEST "non-zero dword 0x%08X = 0x%X below base",
+        self, g_main_id, (unsigned)low, (unsigned)g_base, (unsigned)(g_base - low), BOF3_SW_LIMIT_ARG(limit), (unsigned)guard,
         (protect & PAGE_GUARD) ? " guard" : "", (unsigned)deepest, (unsigned)(g_base - deepest));
 #undef BOF3_SW_COMMITTED
 #undef BOF3_SW_DEEPEST
+#undef BOF3_SW_LIMIT
+#undef BOF3_SW_LIMIT_ARG
 
     if (!g_snap) {
         Log("stackwatch exit: Task_SetStackBase never ran on the main thread; no slices to report");
