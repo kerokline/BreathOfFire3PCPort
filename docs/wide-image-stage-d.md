@@ -242,8 +242,8 @@ and neither the i686 nor the `x86_64-based` ones.
 6. **WD2-t:** `linux_tree.py --check` compiles the tree as the narrow ELF
    (`-DBOF3X_BASED` for `BASED_ONLY` files alone, `:176-180`); it becomes
    the based view. `crash_report.py`'s narrow-ELF path (`:198-204`,
-   `:234`) reads beta.2 Linux crash logs: whether it stays is the owner's
-   call (section 7, call 8).
+   `:234`) names the addresses of beta.2 Linux crash logs: it stays
+   through stage D and goes with 1.0 (section 7, call 8).
 7. `checks.yml` builds no narrow tree; its `os-host-windows` job builds the
    seam suite at x86-64 without `BOF3X_BASED`, which is a width, not the
    narrow spelling.
@@ -350,10 +350,12 @@ commit; one owner per file across both machines.
    WD0-x, WD0-s) launched that morning; the laptop takes WD0-e and WD0-p
    after its Y2b work.
 
-**Open:**
-
-8. **`crash_report.py`'s narrow-ELF path** (section 3a, item 6): kept to
-   read beta.2 Linux crash logs, or removed with the narrow ELF?
+8. **`crash_report.py`'s narrow-ELF path: removed with 1.0** (the owner,
+   2026-12-04). It is the `ET_EXEC` test (`:234`) and two docstring lines
+   (`:198-204`). Without it the script still prints a beta.2 Linux log's
+   `CRASH` lines but names none of the engine's addresses, and nothing else
+   names them; so it stays while beta builds are in players' hands. WD2-t
+   leaves it.
 
 ## 8. Not verified
 
