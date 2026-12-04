@@ -452,20 +452,22 @@ void StackWatch_Exit() {
     std::uint32_t deepest = g_base;
     for (std::uint32_t a = low; a < g_base; a += 4)
         if (Long(a)) { deepest = a; break; }
+    // The based exe's placed stack was committed whole at start-up: there the
+    // committed range is not a depth, and the deepest non-zero dword is. The
+    // 32-bit build's text is unchanged (both notes empty).
 #if defined(BOF3X_BASED)
-    // The placed stack was committed whole at start-up: the committed range is
-    // not a depth, and the deepest non-zero dword is.
-    Log("stackwatch exit: on thread %lu (main %lu); committed 0x%08X..0x%08X = 0x%X bytes below base (the placed stack, "
-        "committed whole at start-up: not a depth), TEB limit 0x%08X; below it 0x%X bytes%s; deepest use: the deepest "
-        "non-zero dword 0x%08X = 0x%X below base",
-        self, g_main_id, (unsigned)low, (unsigned)g_base, (unsigned)(g_base - low), (unsigned)limit, (unsigned)guard,
-        (protect & PAGE_GUARD) ? " guard" : "", (unsigned)deepest, (unsigned)(g_base - deepest));
+#define BOF3_SW_COMMITTED " (the placed stack, committed whole at start-up: not a depth)"
+#define BOF3_SW_DEEPEST "deepest use: the deepest "
 #else
-    Log("stackwatch exit: on thread %lu (main %lu); committed 0x%08X..0x%08X = 0x%X bytes below base, TEB limit 0x%08X; "
-        "below it 0x%X bytes%s; deepest non-zero dword 0x%08X = 0x%X below base",
+#define BOF3_SW_COMMITTED ""
+#define BOF3_SW_DEEPEST "deepest "
+#endif
+    Log("stackwatch exit: on thread %lu (main %lu); committed 0x%08X..0x%08X = 0x%X bytes below base" BOF3_SW_COMMITTED
+        ", TEB limit 0x%08X; below it 0x%X bytes%s; " BOF3_SW_DEEPEST "non-zero dword 0x%08X = 0x%X below base",
         self, g_main_id, (unsigned)low, (unsigned)g_base, (unsigned)(g_base - low), (unsigned)limit, (unsigned)guard,
         (protect & PAGE_GUARD) ? " guard" : "", (unsigned)deepest, (unsigned)(g_base - deepest));
-#endif
+#undef BOF3_SW_COMMITTED
+#undef BOF3_SW_DEEPEST
 
     if (!g_snap) {
         Log("stackwatch exit: Task_SetStackBase never ran on the main thread; no slices to report");
