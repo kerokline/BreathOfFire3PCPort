@@ -440,6 +440,10 @@ change.
   `SCAFFOLDING.md:295,300`, `STATUS.md:55`, `based-image-design.md:910-925,
   990` (WD3).
 
+**WD2-e's desktop check (owed by the laptop's comment):** i686
+`codegen_same.py` of `65e12eb9` (the round before WD2-e) against
+`0994c651` (WD2-e and WD1-s in): 1134 objects, 0 differ.
+
 ## 4. Risks
 
 | # | Risk | Evidence | Cheapest probe |
