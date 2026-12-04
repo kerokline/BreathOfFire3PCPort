@@ -9,6 +9,7 @@
 #include <cstring>
 #include <fcntl.h>
 #include <string>
+#include <sys/personality.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
@@ -205,5 +206,35 @@ bool OutputRedirected() noexcept {
 }
 
 void AttachParentTerminal() noexcept {}   // a POSIX program has its terminal already
+
+namespace {
+// Set in the environment before FixLoadAddress's exec, so that the new image
+// knows it was executed once and does not loop; taken out again once it reads it.
+constexpr const char* kFixedBaseExec = "BOF3X_FIXED_BASE_EXEC";
+}  // namespace
+
+LoadAddress FixLoadAddress(char** argv, std::uint32_t* error) noexcept {
+    *error = 0;
+    const int now = personality(0xFFFFFFFF);   // a query: the persona is not changed
+    const bool again = std::getenv(kFixedBaseExec) != nullptr;
+    if (again) unsetenv(kFixedBaseExec);
+    if (now == -1) {
+        *error = static_cast<std::uint32_t>(errno);
+        return LoadAddress::Refused;
+    }
+    if (now & ADDR_NO_RANDOMIZE) return LoadAddress::Fixed;
+    if (again) return LoadAddress::Refused;   // executed once already and still random: no second try
+    if (personality(now | ADDR_NO_RANDOMIZE) == -1 ||
+        !(personality(0xFFFFFFFF) & ADDR_NO_RANDOMIZE)) {
+        *error = static_cast<std::uint32_t>(errno);
+        personality(now);
+        return LoadAddress::Refused;
+    }
+    if (setenv(kFixedBaseExec, "1", 1) == 0) execv("/proc/self/exe", argv);
+    *error = static_cast<std::uint32_t>(errno);   // the exec did not happen: as we were
+    unsetenv(kFixedBaseExec);
+    personality(now);
+    return LoadAddress::Refused;
+}
 
 }  // namespace bof3::os
