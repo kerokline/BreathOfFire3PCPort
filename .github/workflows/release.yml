@@ -17,7 +17,8 @@
 #
 # The Linux tarball (docs/linux-round.md, groups D1 and D2): job `linux`
 # builds it beside the zips on ubuntu-24.04 with D1's script
-# (.github/scripts/linux-build.sh, as build.yml's linux-x86_64 job) and
+# (.github/scripts/linux-build.sh, as build.yml's linux-x86_64 job: the based
+# ELF, linked PIE, since docs/wide-image-stage-d.md WD1-l) and
 # tools/make_release.py --linux and hands bof3x-<tag>-linux-x86_64.tar.gz to
 # the `release` job as an artifact; that job needs `linux`, so it starts when
 # the tarball is made and puts it on the release with the zips (the draft, or
@@ -333,6 +334,11 @@ jobs:
 
       - name: Check the ELFs and their libraries
         run: .github/scripts/linux-build.sh check
+
+      # The ELF's start with no game data, as build.yml's job: a based ELF that
+      # does not reach its first read of game data is not released.
+      - name: The ELF's start with no game data
+        run: .github/scripts/linux-build.sh start
 
       # As the Windows job does: the five files as built into the symbols zip,
       # then stripped of their debug sections (the GNU build id stays; the

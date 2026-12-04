@@ -19,17 +19,10 @@
     },
     {
       "name": "linux-x86_64",
-      "displayName": "64-bit Linux, clang (the exe host as an ELF; on Windows set BOF3X_LINUX_SYSROOT, cmake/x86_64-linux.cmake)",
+      "displayName": "64-bit Linux, clang, the based image: the ELF linked PIE, every word of the game a place in the 4 GB window (docs/based-image-design.md; docs/wide-image-stage-d.md WD1-l; on Windows set BOF3X_LINUX_SYSROOT, cmake/x86_64-linux.cmake)",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build-linux-x86_64",
       "toolchainFile": "${sourceDir}/cmake/x86_64-linux.cmake",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo" }
-    },
-    {
-      "name": "linux-x86_64-based",
-      "displayName": "64-bit Linux, the based image: the ELF linked PIE, every word of the game a place in the 4 GB window (docs/based-image-design.md; docs/wide-image-stage-c.md)",
-      "inherits": "linux-x86_64",
-      "binaryDir": "${sourceDir}/build-linux-x86_64-based",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "BOF3X_BASED": "ON" }
     },
     {
@@ -44,7 +37,6 @@
     { "name": "i686", "configurePreset": "i686" },
     { "name": "x86_64", "configurePreset": "x86_64" },
     { "name": "linux-x86_64", "configurePreset": "linux-x86_64" },
-    { "name": "linux-x86_64-based", "configurePreset": "linux-x86_64-based" },
     { "name": "x86_64-based", "configurePreset": "x86_64-based" }
   ]
 }
