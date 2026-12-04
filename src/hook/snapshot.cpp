@@ -26,6 +26,9 @@
 #include "common/sha256.h"
 #include "game/draw_pool.h"
 #include "game/crt_rest.h"
+#if defined(BOF3X_BASED)
+#include "game/arena_alloc.h"
+#endif
 #include "game/draw_pool_room.h"
 #include "game/msg_pool.h"
 #include "game/psp_code.h"
@@ -129,7 +132,7 @@ struct Header {
     U host;                // kHostBof3 (bof3x.dll in BOF3.exe) or kHostExe (bof3x.exe)
     char tag[32];          // BOF3X_VERSION_TAG, NUL-padded
     char dll_sha256[64];   // bof3x.dll's file, lowercase hex
-    U dll_base;            // where bof3x.dll was loaded: our code, which the task stacks' return addresses name
+    U dll_base;            // where bof3x.dll was loaded: our code, which the task stacks' return addresses name (the based build: its page, base >> 12)
     U frame_counter;       // Frame_Counter at the take
     U span_base, span_bytes;     // the image's span
     U pool_base, pool_bytes;     // the hosted build's draw pool (DIV-0062); 0, 0 when inside the span
@@ -287,6 +290,14 @@ unsigned char* At(U va) { return Wide(unsigned char*, va); }
 // base 0x10000000 as the 32-bit one does).
 U Va(const void* p) { return Low32(p); }
 
+// A refusal's words for two dll_base fields: a base, or in the based build
+// the module's page number (EnsureBuild).
+#if defined(BOF3X_BASED)
+#define BOF3X_DLL_WAS "our code was at page 0x%08X, here at page 0x%08X"
+#else
+#define BOF3X_DLL_WAS "bof3x.dll was at 0x%08X, here at 0x%08X"
+#endif
+
 std::string Printf(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
 std::string Printf(const char* fmt, ...) {
     char text[512];
@@ -409,9 +420,19 @@ const BuildId& EnsureBuild() {
     if (!bof3x::Sha256Hex(os::ToWide(path.c_str()).c_str(), hex, why) || hex.size() != sizeof build.sha)
         Fatal("snapshot: cannot hash bof3x.dll (%s): %s", path.c_str(), why.c_str());
     std::memcpy(build.sha, hex.data(), sizeof build.sha);
+#if defined(BOF3X_BASED)
+    // Our code lies outside the window, where Va is the Fatal: the field is
+    // the module's page number (docs/based-image-design.md 7). Two bases give
+    // the same number only 16 TB apart; the field keeps its 32 bits and its
+    // rule, and the log names the native base.
+    build.dll_base = static_cast<U>(module >> 12);
+    Log("quicksave   this build: %s, bof3x.dll sha256 %.64s at 0x%llX (page 0x%08X), %s host", build.tag, build.sha,
+        static_cast<unsigned long long>(module), build.dll_base, build.host == kHostExe ? "exe" : "BOF3.exe");
+#else
     build.dll_base = Va(reinterpret_cast<const void*>(module));
     Log("quicksave   this build: %s, bof3x.dll sha256 %.64s at 0x%08X, %s host", build.tag, build.sha, build.dll_base,
         build.host == kHostExe ? "exe" : "BOF3.exe");
+#endif
     done = true;
     return build;
 }
@@ -862,7 +883,14 @@ TaskRec TaskPlace(U k, U top, U* np) {
         // what the scheduler's ret pops, a pointer's width.
         std::uintptr_t entry = 0;
         std::memcpy(&entry, At(sp + task_sched::kEntrySlot), sizeof entry);
+#if defined(BOF3X_BASED)
+        // CodeTarget's native function (docs/based-image-design.md 9.1), above
+        // 4 GB: named back by our function's own address
+        // (docs/quicksave-portable-audit.md 3.3).
+        const U va = Bind_VaOfFunction(reinterpret_cast<const void*>(entry));
+#else
         const U va = static_cast<std::uint64_t>(entry) >> 32 ? 0 : Bind_VaOf(static_cast<U>(entry));
+#endif
         if (va) {
             t.kind = kTaskCreated;
             t.name = va;
@@ -1212,7 +1240,7 @@ Parsed ParseFormat1(Parsed p, const std::vector<unsigned char>& file, const Buil
                              Field(h.tag, sizeof h.tag).c_str(), h.dll_sha256, Field(build.tag, sizeof build.tag).c_str(), build.sha));
     if (h.dll_base != build.dll_base)
         return Refuse(p, "another process",
-                      Printf("bof3x.dll was at 0x%08X, here at 0x%08X: the task stacks name its code where it was", h.dll_base,
+                      Printf(BOF3X_DLL_WAS ": the task stacks name its code where it was", h.dll_base,
                              build.dll_base));
     if (!SameSpan(h, span)) return Refuse(p, "another span", SpanText(h, span));
     if (h.arena_top != arena_top || h.arena_bytes > kArenaBytes)
@@ -1311,7 +1339,7 @@ Parsed Parse(const std::vector<unsigned char>& file, const BuildId& build, const
                         Field(build.tag, sizeof build.tag).c_str(), build.sha);
     } else if (h.dll_base != build.dll_base) {
         reason = "another process";
-        detail = Printf("bof3x.dll was at 0x%08X, here at 0x%08X: the task stacks name its code where it was", h.dll_base, build.dll_base);
+        detail = Printf(BOF3X_DLL_WAS ": the task stacks name its code where it was", h.dll_base, build.dll_base);
     } else if (h.arena_top != arena_top || h.arena_bytes > kArenaBytes) {
         reason = "another process";
         detail = Printf("the task stacks hung from 0x%08X (0x%X bytes), here from 0x%08X", h.arena_top, h.arena_bytes, arena_top);
@@ -1712,7 +1740,10 @@ void OnOwnStack(const std::function<void()>& job) {
 enum class Request { None, Take, Load };
 volatile Request g_request = Request::None;
 unsigned g_request_slot = kFirstSlot;
-char g_overlay[128];
+// The line a take or load shows. Overlay_Text, a word of the game, names it:
+// the room of ours when based (docs/based-image-design.md 5.1;
+// docs/based-image-census.md 11.5).
+BOF3_IN_WINDOW(char[128], g_overlay);
 SnapshotLoadResult g_last_load;   // the last load's answer (Snapshot_LastLoad)
 
 void Show(const std::string& text) {
@@ -1740,6 +1771,21 @@ void DoTake() {
     }
     const Span span = CurrentSpan();
     const U top = static_cast<U>(Task_StackTop);
+    // Every task not free stands inside the arena the take copies: an exact
+    // load puts back only those bytes, and a frame outside them would be run
+    // on whatever the loading process has there.
+    const U arena = ArenaCommitted(top);
+    for (U k = 0; k < task_yield::kTasks; ++k) {
+        const unsigned char* rec = TaskRecord(k);
+        if (U16(rec + task_sched::kState) == 0) continue;
+        const U sp = U32(rec + task_sched::kSavedEsp);
+        if (sp >= top - arena && sp < top) continue;
+        Log("quicksave   F6 at Frame_Counter %u refused: task %u's saved sp 0x%08X lies outside the committed task arena "
+            "0x%08X-0x%X",
+            static_cast<U>(Frame_Counter), k, sp, top, arena);
+        Show("Quicksave refused: the task stacks");
+        return;
+    }
     std::vector<unsigned char> file = Take(g_registry, span, top, &GameSaveHalf);
     const auto* h = reinterpret_cast<const Header*>(file.data() + kSaveHalf);
     std::string why;
@@ -2044,6 +2090,15 @@ void Scribble(const Range& r, U seed) {
     WriteRange(r.base, v.data(), r.bytes);
 }
 
+// The stand-in arena's bytes: the game's words (Task_StackTop, a task's saved
+// sp) name them, so in the based build they come from the game's heap, the
+// arena inside the window (docs/based-image-design.md 5.2).
+#if defined(BOF3X_BASED)
+using StandInBytes = std::vector<unsigned char, ArenaAllocator<unsigned char>>;
+#else
+using StandInBytes = std::vector<unsigned char>;
+#endif
+
 bool Same(const Range& r, const std::vector<unsigned char>& v) { return r.bytes == v.size() && std::memcmp(At(r.base), v.data(), r.bytes) == 0; }
 
 // The span and the arena: a take into a file, a scribble over every page,
@@ -2054,7 +2109,7 @@ void SelfTestSpan(const fs::path& dir) {
     const Span span = CurrentSpan();
     const auto image0 = ReadRaw(span.image), pool0 = ReadRaw(span.pool);
     // A stand-in arena on the heap: at start-up Task_StackTop is not set yet.
-    std::vector<unsigned char> arena_block(kArenaBytes + kPage);
+    StandInBytes arena_block(kArenaBytes + kPage);
     const U top = (Va(arena_block.data()) + kArenaBytes + kPage - 1) & ~(kPage - 1);
     if (top - kArenaBytes < Va(arena_block.data())) Fatal("snapshot self-test: the stand-in arena does not fit");
     for (U i = 0; i < kArenaBytes; ++i) At(top - kArenaBytes)[i] = static_cast<unsigned char>(i ^ (i >> 8));
@@ -2208,16 +2263,20 @@ void SelfTestSpan(const fs::path& dir) {
 // does not bind and another set of bound functions are each refused with
 // their reasons. The word tests' other kinds on single words. Everything put
 // back from raw copies at the end.
-const char kTextA[] = "state-by-name: the take's text";
-const char kTextB[] = "state-by-name: this process's text";
-unsigned char g_test_warp_page[0x40];   // B1b: a stand-in for DIV-0225's page, a buffer of ours the message box reads
+// The game's text words name these as they name a room of ours: in the based
+// build they lie in the room of ours (docs/based-image-design.md 5.2), so the
+// self-test's words are words of the window. Sized by hand: the macro takes
+// an array's type whole (a longer text does not compile).
+BOF3_IN_WINDOW(const char[31], kTextA, "state-by-name: the take's text");
+BOF3_IN_WINDOW(const char[35], kTextB, "state-by-name: this process's text");
+BOF3_IN_WINDOW(unsigned char[0x40], g_test_warp_page);   // B1b: a stand-in for DIV-0225's page, a buffer of ours the message box reads
 
 void SelfTestFormat2() {
     const Span span = CurrentSpan();
     const auto image0 = ReadRaw(span.image), pool0 = ReadRaw(span.pool);
     task_yield::Entry entries0[task_yield::kTasks];
     std::memcpy(entries0, task_yield::g_entries, sizeof entries0);
-    std::vector<unsigned char> arena_block(kArenaBytes + kPage);
+    StandInBytes arena_block(kArenaBytes + kPage);
     const U top = (Va(arena_block.data()) + kArenaBytes + kPage - 1) & ~(kPage - 1);
     if (top - kArenaBytes < Va(arena_block.data())) Fatal("snapshot self-test: the stand-in arena does not fit");
     unsigned char* const low = At(top - kArenaBytes);   // the stand-in arena's lowest byte
@@ -2348,10 +2407,17 @@ void SelfTestFormat2() {
             Check(!slot || word(slot) == text_b, "a portable restore keeps the text slot as this process has it");
             std::uintptr_t entry = 0;
             std::memcpy(&entry, low + (FirstFrame(top, 0) + task_sched::kEntrySlot - (top - kArenaBytes)), sizeof entry);
+#if defined(BOF3X_BASED)
+// the entry is CodeTarget's native function (PlaceTasks)
+#define BOF3X_BOOT_ENTRY reinterpret_cast<std::uintptr_t>(CodeTarget(::bof3::Code(bof3::addr::Boot_Task)))
+#else
+#define BOF3X_BOOT_ENTRY static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task))
+#endif
             Check(U32(TaskRecord(0) + task_sched::kSavedEsp) == FirstFrame(top, 0) &&
-                      entry == static_cast<std::uintptr_t>(::bof3::Code(bof3::addr::Boot_Task)) &&
+                      entry == BOF3X_BOOT_ENTRY &&
                       U16(TaskRecord(0) + task_sched::kState) == task_sched::kRunnable,
                   "a portable restore starts task 0 on a fresh first frame at the code place of its VA");
+#undef BOF3X_BOOT_ENTRY
             Check(low[kArenaBytes - kSlice - 0x100] == deep, "a portable restore reads nothing of the file's arena");
             Check(g_test_restored == g_test_record, "a portable restore restores the participant's record");
         }
@@ -2941,15 +3007,24 @@ void Snapshot_Pending() {
         return;
     }
     g_registry_closed = true;
+    // The arena's pages committed from the top down while still on the main
+    // thread's stack (only its own thread grows a stack through the guard
+    // page), all four slices: for a load, whatever the file holds; for a
+    // take, so that ArenaCommitted's run from the top reaches every slice a
+    // task stands on. Windows x64 guards a main thread's stack with three
+    // pages (docs/crt-startup.md 11.5; i686 has two, and its slices 0..2
+    // lie in the initial commit): a task whose first frame lands on the lowest
+    // (Task_Create writing its entry 0x8000 below the last task's top) has
+    // that page committed and the two above it left guarded, so the run
+    // stopped there and a take without this missed the task's frames
+    // (2026-12-03: s290's task 2 at 0x1475A8 under an arena copied down to
+    // 0x14A000; the exact load ran it on zeros, a jump to 0).
+    const U top = static_cast<U>(Task_StackTop);
+    ArenaReady(top, top >= kArenaBytes ? kArenaBytes : 0);
     if (request == Request::Take) {
         OnOwnStack([] { DoTake(); });
         return;
     }
-    // The arena's pages committed from the top down while still on the main
-    // thread's stack (only its own thread grows a stack through the guard
-    // page), all four slices, whatever the file holds.
-    const U top = static_cast<U>(Task_StackTop);
-    ArenaReady(top, top >= kArenaBytes ? kArenaBytes : 0);
     const unsigned slot = g_request_slot;
     OnOwnStack([slot] { DoLoad(slot); });
 }

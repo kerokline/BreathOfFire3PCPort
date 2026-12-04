@@ -140,7 +140,23 @@ struct Slide {
     int bound;          // the original's; negative slides off the left, positive off the right
     std::int32_t now;   // the bound in this build: `bound` (an imm16's in its low word)
 };
-Slide g_slides[] = {
+// Widescreen_SlideOperand hands out &now, which our draws keep as a word: the
+// room of ours when based (docs/based-image-census.md 10.3).
+constexpr unsigned kSlideCount = 14;
+#if defined(BOF3X_BASED)
+// The based build: the block is taken at the first ask, from whichever file
+// asks first. Two namespace-scope initialisers of other files ask for a bound
+// at start-up (menu_list.cpp's menu_draw_helpers::kOriginals, shop_win_2.cpp's
+// rest_2h::g_master_bound, through Widescreen_SlideOperand), and the order of
+// dynamic initialisers across files is the link's, not the language's: a
+// namespace-scope reference bound by this file's own initialiser could be
+// read before it is bound. A function-local static is constructed at its
+// first use whatever the order. The narrow builds read the declaration below
+// as it was (a constant-initialised array, ready before any initialiser).
+std::type_identity_t<Slide[kSlideCount]>& Slides() {
+    static
+#endif
+BOF3_IN_WINDOW(Slide[kSlideCount], g_slides, {
     {0X596926, 4, -170, -170},
     {0X599CC6, 4, -300, -300},
     {0X599DF6, 4, -100, -100},
@@ -155,7 +171,12 @@ Slide g_slides[] = {
     {0X599061, 2, -165, -165},
     {0X599451, 2, 347, 347},
     {0X599551, 2, 323, 323},
-};
+});
+#if defined(BOF3X_BASED)
+    return g_slides;
+}
+std::type_identity_t<Slide[kSlideCount]>& g_slides = Slides();
+#endif
 
 // ---------------------------------------------------------------------------
 // The faster slide (widescreen.h; docs/ultrawide-slides.md).
@@ -332,7 +353,11 @@ void Widescreen_SlideIdle(unsigned char* rec) {
 }
 
 const std::int32_t* Widescreen_SlideOperand(unsigned at) {
+#if defined(BOF3X_BASED)
+    for (const Slide& s : Slides())   // called by other files' initialisers: g_slides may be unbound yet
+#else
     for (const Slide& s : g_slides)
+#endif
         if (s.at == at) return &s.now;
     bof3::Fatal("widescreen: 0x%X is not one of DIV-0041's slide bounds", at);
 }

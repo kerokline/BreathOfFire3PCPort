@@ -1,6 +1,6 @@
 # Chapter 6's bank: 0x54A910..0x54F080
 
-**Status:** IN PROGRESS (2026-09-27) - 48 functions ours
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - 48 functions ours
 (`src/game/scena_sc6.cpp`, shadow name `scena_sc6`), fuzzed headless
 through the scenario harness ([`scenario_harness.md`](scenario_harness.md)):
 **0 mismatches in 288,000 rounds** (6,000 a function); **92 negative

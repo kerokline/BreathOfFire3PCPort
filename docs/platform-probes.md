@@ -1,6 +1,6 @@
 # The low-memory probes for macOS and Android
 
-**Status:** MEASURED (2026-11-30, branch `probe/lowmem-macos-android`): the
+**Status:** MEASURED (2026-11-30, branch `probe/lowmem-macos-android`; the Pi's row in section 5, 2026-12-03): the
 second first-step probe of IDEAS I73 (macOS) and I75 (Android), run on GitHub's
 hosted runners. No machine of the project's own ran any of it, no phone and no
 real Mac's screen is in it, and no game code ran: the probe holds layout
@@ -147,8 +147,10 @@ based image for Android all the same ([`wide-image-round.md`](wide-image-round.m
 - **ARM64 Android.** The library builds for `arm64-v8a` (it is in the APK) and
   has not run anywhere. The ARM64 stack switch and thunk have run on no machine:
   on macOS the ARM64 forms that reach them are refused the memory first.
-- **ARM64 Linux (the Pi).** I75's other probe. The program builds from this
-  source there: `clang++ -std=c++20 -O1 -no-pie lowmem_probe.cpp`.
+- **ARM64 Linux (the Pi): run 2026-12-03**, in
+  [`x87-arm64-probes.md`](x87-arm64-probes.md) 2: both probes pass, `-pie` and
+  `-no-pie`, built with GCC 14. The Pi's kernel has a 39-bit address space, so
+  the window landed at `0x7e00000000`, not at its 32 TB hint.
 - **macOS 26 and later**, and a Mac that is not a virtual one. `macos-26` got no
   runner in 15 minutes and `macos-14` was cancelled at once.
 - **A hardened or notarised build.** The probe is signed ad hoc by the linker.

@@ -35,10 +35,11 @@ extern "C" __attribute__((used)) std::uint32_t Bof3_ImageMove = 0;
 
 namespace bof3 {
 
-#if !defined(_WIN32)
+#if !defined(_WIN32) || defined(BOF3X_BASED)
 // ImageBase()'s source off Windows (image_base.h): no process environment
 // block holds the image's base, so the start-up that mapped the image says
-// where, once, before anything places an address.
+// where, once, before anything places an address. The based build on Windows
+// too: its executable is not the image (docs/based-image-design.md 3.3).
 namespace image {
 std::uint32_t g_runBase = 0;
 
@@ -95,10 +96,19 @@ void SetHost(const HostFound& found) {
     }
     Bof3_ImageMove = image - image::kBase;
     g_known = true;
+#if defined(BOF3X_BASED)
+    // The based build: `at` is the image's word base in the window, not the
+    // executable's address (the start-up logged that with %p), and the
+    // timestamp is the executable's.
+    Log("host: bof3x.exe, our own executable, based (timestamp 0x%X; the image in the window at word 0x%X, %s)",
+        (unsigned)stamp, (unsigned)image,
+        image == image::kBase ? "where it was linked" : "moved from 0x400000: its pointer words follow it");
+#else
     Log("host: %s (main module at 0x%X, timestamp 0x%X; the image at 0x%X, %s)",
         g_host == HostKind::Exe ? "bof3x.exe, our own executable" : "BOF3.exe, the player's own (hosted)", (unsigned)at,
         (unsigned)stamp, (unsigned)image,
         image == image::kBase ? "where it was linked" : "moved from 0x400000: its pointer words follow it");
+#endif
 }
 
 HostKind Host() {

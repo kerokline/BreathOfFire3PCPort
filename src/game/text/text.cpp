@@ -179,7 +179,7 @@ extern "C" const unsigned char* __cdecl Text_DrawAt(int x, int y, int color, int
 extern "C" const unsigned char* __cdecl Text_DrawString(unsigned color_arg, unsigned count_arg,
                                                         const unsigned char* text) {
     if (text_draw::g_textlog) {
-        TextLog(Low32(__builtin_return_address(0)), text);
+        TextLog(CallerTag(__builtin_return_address(0)), text);
     }
     unsigned color = color_arg;                     // only the low byte is ever read
     auto count = static_cast<std::uint8_t>(count_arg);

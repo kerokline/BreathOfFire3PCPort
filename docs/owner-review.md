@@ -1,6 +1,6 @@
 # Owner review list - things that want the owner's eye or ear
 
-**Status:** IN PROGRESS (2026-10-06; rewritten through 2026-10-31, the docs audit's section "2026-10-28..31" at the top and its strikes, the away day's lines under "To review in play", "Decisions the measurements raised" and "Parked"; the sound-layer round's section at the top; 2026-11-11: the sound-layer listens and the save editor's three checks struck at the owner's word; 2026-11-12: the owner's play of `main` `db9619da` struck; 2026-11-14: the New Game round's section, merged as PR #247 on 2026-11-15; 2026-11-16: the owner's word on New Game, smooth motion, the solo mode and the two romhacks) - started the morning after the platform
+**Status:** IN PROGRESS (2026-10-06; rewritten through 2026-10-31, the docs audit's section "2026-10-28..31" at the top and its strikes, the away day's lines under "To review in play", "Decisions the measurements raised" and "Parked"; the sound-layer round's section at the top; 2026-11-11: the sound-layer listens and the save editor's three checks struck at the owner's word; 2026-11-12: the owner's play of `main` `db9619da` struck; 2026-11-14: the New Game round's section, merged as PR #247 on 2026-11-15; 2026-11-16: the owner's word on New Game, smooth motion, the solo mode and the two romhacks; 2026-12-04: a truth pass before 1.0 - rows the file's own later answers, STATUS, the ledger or a merged PR have closed are marked done, superseded or duplicate in place, nothing deleted or struck, and the summary below added) - started the morning after the platform
 round merged (PR #42), from the calls [`platform-round.md`](platform-round.md)
 section 4 and [`round-14-cleanup.md`](round-14-cleanup.md) section 5
 gathered. One list, so the questions only the owner can settle in play are
@@ -13,7 +13,44 @@ Each item says what to do at the machine, what to look or listen for, and
 where the reading behind it is. Nothing here is a divergence until it is in
 [`DIVERGENCE.md`](DIVERGENCE.md).
 
-## 2026-11-29, tails and wings behind furniture, feet whole (branch `fix/layering-opaque-box`)
+## Summary for the pass before 1.0 (truth pass 2026-12-04)
+
+The owner decided on 2026-12-04 to work through this list before 1.0. The pass marked 14 rows done, 13
+superseded (a withdrawn ledger entry, a fix since built, or the Win32 launcher that PR #267 replaced), 3
+duplicates and 3 rows whose text was stale. Each mark is in bold brackets at its row; nothing was struck,
+since the owner strikes. **About 116 rows are open.** A row can hold several checks, and the counts are by
+hand, so they are approximate.
+
+| Kind | Open | What it asks |
+|---|---|---|
+| Eye | ~51 | Look at a scene, a capture or a sheet |
+| Play | ~29 | Play to a place, or do an action, at the machine |
+| Decide | ~23 | A call only the owner can make; no play needed |
+| Ear | ~10 | Listen to a scene or a pair of files |
+| Record | 3 | A route for the harness: the minigame starts, the seven boss-only skills, hi-lo and Beyd's duel |
+
+| Area | Eye | Play | Decide | Ear |
+|---|---|---|---|---|
+| The picture: layering, the wide modes, the ring, smooth motion, TILE_1 and lines | 19 | 4 | 1 | - |
+| New Game and naming (2026-11-14) | 6 | 6 | - | - |
+| Installs from discs and the PSP: disc-only, PSP-only, the gap rounds, the step calls | 17 | 7 | 16 | 2 |
+| Sound and music | - | - | 3 | 8 |
+| Text and languages: the reading row, French and German words | 6 | 3 | 1 | - |
+| Gameplay, battle and cheats: solo mode, romhacks, pad reset, Holy Mantle, Volt | 1 | 6 | 1 | - |
+| The launcher and controls | 2 | 3 | 1 | - |
+
+**Three ways to plan the pass:**
+
+- **One play session closes the most.** The 2026-11-08 sweep sheet,
+  [`owner-review-sweep-1108.md`](owner-review-sweep-1108.md), proposes 40 strikes from the two full clears and
+  asks 29 questions (its section 2). The owner never answered it. Answer its questions first; many eye and
+  play rows below then close without a session. The sheet does not cover rows added after 2026-11-08.
+- **Many rows need an install that `game\` does not have:** a disc-only, PSP-only or European install. Those
+  rows are the "Installs" row of the table. One session on each kind of install closes most of them.
+- **Some harness roots were deleted** (`b_rc`, `abj`, `abu`, `g_d321`: the rows say so). Those sheets must be
+  made again before you can look at them, or the row can be retired by a look in play.
+
+## 2026-11-29, tails and wings behind furniture, feet whole (branch `fix/layering-opaque-box`, merged as PR #303, 2026-11-30)
 
 [`layering-opaque-box.md`](layering-opaque-box.md), DIV-0071's amendment. Built and checked in captures at
 16:9; not seen in play.
@@ -27,12 +64,12 @@ where the reading behind it is. Nothing here is a divergence until it is in
 - **Feet of a sprite standing by furniture:** drawn a second time over the floor. To look for: a foot or a
   shadow drawn over something it should be behind.
 
-## 2026-11-25, three scenes from the owner's report (branch `fix/scene-touchups`)
+## 2026-11-25, three scenes from the owner's report (branch `fix/scene-touchups`, merged as PR #288, 2026-11-25)
 
 [`scene-touchups-1125.md`](scene-touchups-1125.md). Built and checked in captures at 16:9; not seen in play.
 
 - **The Yraall road:** Teepo is behind Ryu through his kick (D436, DIV-0071's amendment).
-- **Bunyan's house, upstairs:** Rei's tail is behind the table while he talks, and over it from the frame he
+- **Bunyan's house, upstairs:** **[Superseded, truth pass 2026-12-04: DIV-0246 was withdrawn 2026-11-30; the look is now the first row of the 2026-11-29 section.]** Rei's tail is behind the table while he talks, and over it from the frame he
   turns away to the frame he turns back (DIV-0246; **withdrawn 2026-11-30**, the row above). To settle by eye: whether the tail should come over the
   table that early - it does from his first turn, 35 frames before his back is to the camera - or only once
   his back is turned. The plate is drawn over the tail.
@@ -96,7 +133,7 @@ To look at (from 4d's list for your eye):
   discs since and ours draws every label and legend word as the disc stores
   it (4e). Say if a word still looks wrong against your PlayStation pictures.
 - **The hand at column 0** sits over the grid frame's edge.
-- **The options box** on the launcher's Extras, Page 2, beside the name
+- **The options box** **[truth pass 2026-12-04: the Win32 launcher is gone (PR #267, 2026-11-20); the look is now at the drawn launcher's box.]** on the launcher's Extras, Page 2, beside the name
   entry box (you kept it, 4e). Neither page has a capture yet.
 - **The `ja-JP` legend** in the disc's 8-pixel kana (DIV-0016's amendment),
   and its finish label drawn whole (DIV-0234).
@@ -163,14 +200,14 @@ play an edited save".
 Your four reports off `myriaFightAndEnding`, each built and verified by shots in the harness; owed your eye in
 play (at 21:9, the width the reports came from):
 
-- **The *Fin* disc (1), then your call on the sheet (DIV-0207 `FinNight`):** the darkness reaches the band
+- **The *Fin* disc (1), then your call on the sheet (DIV-0207 `FinNight`):** **[Done, truth pass 2026-12-04: "Fin looks good" (the owner, 2026-11-12, struck in that section); STATUS records the ending played and approved on 2026-11-07. The radius stays an offer.]** the darkness reaches the band
   corners through the outro, and the disc now stops at 1,000 map units with the night kept at full outside it
   under the panel - no lightening of the desert, the map's edge wedge covered. The radius is one constant
   (`kFinRadius`, `scena_sc15.cpp`): say "tighter" or "wider" with the sheet's frame and it moves.
 - **The desert's start (2):** the first wide frame no longer flashes sand in the bands; the bands come up from
   black with the fade as before. The 320-wide hold before the fade stays pillarboxed (nothing is drawn there on
   any machine) - say if that hold wants bars that match the letterbox's look.
-- **Myria's chamber (3, 4):** Rei and Garr scatter and Garr gathers whole, as the PlayStation. The one-frame
+- **Myria's chamber (3, 4):** **[Done, truth pass 2026-12-04: STATUS, 2026-11-07: the ending "played and approved by the owner (the night, the disappear and reappear effect)". The white frame stays an offer.]** Rei and Garr scatter and Garr gathers whole, as the PlayStation. The one-frame
   white silhouettes when Peco gives the others back are untouched (a white-flash effect of the scene's own, by
   the code; the same before). Say if that frame reads wrong against the PlayStation.
 - **`PixelRoom`:** a new ledger switch (`BOF3X_OFF=PixelRoom` for the original's pools); on by default, a
@@ -182,13 +219,13 @@ From [`x64-build-round.md`](x64-build-round.md) 6 "as run". The 32-bit build in 
 not changed by this; the 64-bit one is `build-x86_64\` of a source build or the release's `bof3x-<tag>-win-x64.zip`
 (the same three files, the same game folder).
 
-- **The 64-bit build, played** (nobody has): from a folder holding the 64-bit `bof3x-launcher.exe`, `bof3x.dll`
+- **The 64-bit build, played** **[Done, truth pass 2026-12-04: answered at the end of this section, 2026-11-07.]** (nobody has): from a folder holding the 64-bit `bof3x-launcher.exe`, `bof3x.dll`
   and `bof3x.exe`, a few minutes of play with the sound on. To listen for: the music keeps going past its first
   quarter second (stage C's defect, fixed in PR #183 - the ten routes hear it now by `tools/music_heard.py`, but
   no ear has), a battle's voices, the inn's jingle and the song's return. To look at: the two FMVs' picture at
   the start (they play to their ends in every run; the picture is unseen), and the Sources page opened from the
   64-bit launcher (it runs the importer as a child; nothing width-specific was found, nothing was seen).
-- **The song's place under SDL3 against DirectSound** (DIV-0201; the WAV pair of `shop.txt`): in the dump the
+- **The song's place under SDL3 against DirectSound** **[Done, truth pass 2026-12-04: "nothing unusual at the inn's night" (2026-11-07, the answer below); the 546 ms figure stays the dump's model.]** (DIV-0201; the WAV pair of `shop.txt`): in the dump the
   town's song lies 546 ms later under SDL3 than under DirectSound, the effects where they were. Whether the ear
   hears it: the inn's night (DIV-0169, any inn): the song must stop dead as the screen starts to fade and come
   back as the morning message opens, under both `game\` as it is (SDL3) and with `off=SoundSdl` in `bof3x.ini`;
@@ -217,7 +254,7 @@ would cover the last two, if you care to.
 
 ## 2026-11-03, issue #184's desert directions
 
-- **The German wording of DIV-0203** (on `main` since PR #193, 2026-11-03; a rebuilt `de-DE` layer carries it): the turn word is now Osten, and the
+- **The German wording of DIV-0203** **[Done, truth pass 2026-12-04: "looks right" (the owner, 2026-11-12, struck in that section). The French and English lines were optional.]** (on `main` since PR #193, 2026-11-03; a rebuilt `de-DE` layer carries it): the turn word is now Osten, and the
   keep-going word, which the disc hyphenates over a line break ("We-" / "sten"), is Osten whole at the start of
   the next line, the break moved before it so no line grows (the sentences are in the session's report, not here:
   CLAUDE.md rule 1). Rebuild the `de-DE` layer, ask Horis about directions in the Desert of Death and read the
@@ -234,16 +271,16 @@ Gathered by the docs audit of 2026-10-31 from the docs that name them; each doc 
   with the current saves (section 9a item 4) - **given, and done 2026-11-18**: the pairs are `cn_<route>_orig5`
   ([`state-hash.md`](state-hash.md) 6). The nine pending FR / DE music-player labels are the 2026-10-18
   item below. JA's sheets and DIV-0196 were seen and approved on 2026-10-31.
-- **The Preset page** (ledger-fields stage D, PR #164; [`ledger-fields-round.md`](ledger-fields-round.md) 5): the
+- **The Preset page** **[truth pass 2026-12-04: the Win32 page of these screenshots is gone (PR #267); what is left is the play under the other three presets.]** (ledger-fields stage D, PR #164; [`ledger-fields-round.md`](ledger-fields-round.md) 5): the
   Settings sub-tab at 100 % and 200 % scale, screenshots in `C:\Users\kerok\bof3x-runs\lfd1028\d2\shots`.
   **The owner, 2026-11-07 night: opened and toggled; the play stayed under Recommended.** Left: a stretch of play
   under each of the other three presets.
 - ~~**The enemy-information cheat** (DIV-0187, PR #169; [`cheats.md`](cheats.md) 6)~~ - **played with, working
   well (the owner, 2026-11-07 night).**
-- **The consumables sorted by id** (DIV-0189, PR #173; [`rest_2e.md`](rest_2e.md)): a sort on a long game's bag,
+- **The consumables sorted by id** **[Done, truth pass 2026-12-04: "looks right to me" (the owner, 2026-11-12, struck in that section); the hand-written type order was not asked for.]** (DIV-0189, PR #173; [`rest_2e.md`](rest_2e.md)): a sort on a long game's bag,
   and your word on a hand-written type order as the next step.
 - **The no-fail cheats** (DIV-0188; [`cheats.md`](cheats.md) 7): **played with, working well (the owner,
-  2026-11-07 night).** The well's start recording (`BOF3X_RECORD`) is still wanted for the harness, not for the
+  2026-11-07 night).** The well's start recording (`BOF3X_RECORD`) **[Duplicate, truth pass 2026-12-04: the same recording as `well68` in the button round's "Record the minigame starts" (2026-10-17).]** is still wanted for the harness, not for the
   release.
 
 ## 2026-10-23 evening, the sound-layer round (merged as PR #122; signed off 2026-11-11, two decisions open)
@@ -302,7 +339,7 @@ already names, 6 the port's. Three want the owner's word; none is built.
   or late-game hit), and if so should ours take the PlayStation's wrap
   (a restoration) or the port's full value? Nothing to see at the machine
   until a hit that large is found.
-- **D337, the effect preload's voice cut.** The PlayStation keys off voices
+- **D337, the effect preload's voice cut.** **[Superseded, truth pass 2026-12-04: fixed by DIV-0167 (loops) and DIV-0174 (one-shots), [`known-defects.md`](known-defects.md) D337; the sound layer was signed off 2026-11-11.]** The PlayStation keys off voices
   16..23 as an action's effect starts to load; the port does not. Listen
   for: a long sound of one action (a spell's tail) still playing under the
   next action's effect. If heard, a cut at `BattleAction_EffectPreload`
@@ -470,7 +507,7 @@ text* the furigana entry (or English for the second language).
   thing NR noticed for your eye: on a two-row page (a name, then one line
   of speech) the balance rule can put a few English words above the name
   row; changing that is an amendment to the sharing rule, your call.
-- **The Mods page's Data / Extras sub-row and the hidden dropdown**
+- **The Mods page's Data / Extras sub-row and the hidden dropdown** **[Superseded, truth pass 2026-12-04: the Win32 Mods page is gone (PR #267); the drawn launcher's Mods page is the look now, under IDEAS I69.]**
   (`C:\Users\kerok\bof3x-runs\r_ruby\lx\shots\`): the toggle off by
   default, on when the furigana zip is added; Settings closes the gap.
 - **The dolphin fight with furigana** (`dolphin_furigana_*.png`; your
@@ -631,8 +668,8 @@ the doc that has the reading.
 - **D310's format `0x654900..0x654904`:** keep the engine's own string, or take
   the disc's copy that `immref` finds in `SCENARIO/SCENA10.EMI` on PSX-US (a
   DIV-0101 amendment)? [`exe-immediate-places.md`](exe-immediate-places.md) 4.
-- **The two `LeaderPanel` `psx` entries** `0x528CD0` (`LeaderPanel_S1Choose`)
-  and `0x5295F0` (`LeaderPanel_S4Run`): FP's and OT's methods share nothing and
+- **The two `FishingPanel` `psx` entries** `0x528CD0` (`FishingPanel_S1Choose`)
+  and `0x5295F0` (`FishingPanel_S4Run`): FP's and OT's methods share nothing and
   both derive another twin than the entry's. Correct them?
   [`install-gap-pairs.md`](install-gap-pairs.md) 2.3, [`exe-immediate-places.md`](exe-immediate-places.md) 3.
 - ~~**A Defender exclusion** for the build and harness folders~~ - made: the
@@ -691,7 +728,7 @@ new root in place of `b_rc`).
 
 ### To do at the machine
 
-- **Record the minigame starts** from RC's placed saves,
+- **Record the minigame starts** **[truth pass 2026-12-04: the well's recording is also asked for under the no-fail cheats, 2026-10-28..31 - one task.]** from RC's placed saves,
   `C:\Users\kerok\b_rc\saves\` (deleted 2026-10-21; regenerate first, see
   above): `chop8` (the chop, area 8), `well68`
   (the well), `rope75` (the rope pull), `tower112` (into area 112, for the
@@ -892,12 +929,12 @@ checkout's `analysis/` (never in the tree).
 
 - **The eye batch, `analysis/shots/eye-1013/q1..q7`** (one folder a
   question, each with a `README.md`; [`eye-batch-1013.md`](eye-batch-1013.md) 2):
-  - q1, D256: the PSP title's logo in two pieces with a seam near x 218 and a
+  - **[Superseded, truth pass 2026-12-04: fixed as DIV-0131; the layout approved 2026-10-17, the section of that date. Its look in play is that section's row.]** q1, D256: the PSP title's logo in two pieces with a seam near x 218 and a
     second, cut ™ - keep the PSP's title on a PSP base, or draw a PlayStation
     title there?
   - q2: the PSP logo movie's wordmark about a third taller than the
     PlayStation's - fine, or wrong? (and the launcher's two clipped lines,
-    D287 - fine to fix?)
+    D287 - fine to fix?) **[D287: moot, {T} - the Win32 launcher page is gone, PR #267.]**
   - q3: the wide picture - anything wrong besides D284 and D285? (D283 is
     fixed by the random split, 2026-10-13.)
   - q4: PSP-EU's Config screen blank (D246) - decided and built 2026-10-17
@@ -908,9 +945,9 @@ checkout's `analysis/` (never in the tree).
   - ~~q6: under ja-JP the Config grid is the port's Chinese (D280)~~ - the
     Japan disc's since the exe-gap round's group JA (2026-10-31; its sheets
     seen and approved, DIV-0196 for the labels).
-  - q7, D255: PSX-EU never comes back from the inn's black (now a hang) -
+  - **[Done, truth pass 2026-12-04: decided 2026-10-15 ("both") and built 2026-10-16 as DIV-0129 - the "Decided" list above.]** q7, D255: PSX-EU never comes back from the inn's black (now a hang) -
     see "to decide".
-- **The arena sheets, `analysis/shots/arena-render-1013/`** (`README.md`,
+- **[Done, truth pass 2026-12-04: the three decisions were made off these sheets on 2026-10-15 - the "Decided" list above.]** **The arena sheets, `analysis/shots/arena-render-1013/`** (`README.md`,
   `RYUD.md`; [`arena-render-1013.md`](arena-render-1013.md) 2): member 2's
   nudges and slits (`PL*_seams.png`), member 1's added part (`BPLD*`), Ryu's
   byte (`RYUD_image10.png`) - the three decisions below.
@@ -941,12 +978,12 @@ checkout's `analysis/` (never in the tree).
 
 - **`analysis/listen-1013/`** (each folder's `README.txt` says what and when;
   [`wav-dump.md`](wav-dump.md) 4):
-  - a, `a_random_encounter_resume`: the area's song resuming after a random
+  - **[truth pass 2026-12-04: the same question as "Resume or restart after a random encounter" under "To decide" below; one listen settles both.]** a, `a_random_encounter_resume`: the area's song resuming after a random
     fight (DIV-0092) against silence (Capcom's rule) - right, as the
     PlayStation?
   - b, `b_loop_rows`: loops `064`, `076` and `037` with DIV-0081's table on
     against off - the joins clean?
-  - c, `c_inn_jingle_psx_only`: the inn on the PC against a US-disc-only
+  - **[Superseded, truth pass 2026-12-04: decided 2026-10-15 ("both"), built 2026-10-16 as DIV-0129.]** c, `c_inn_jingle_psx_only`: the inn on the PC against a US-disc-only
     install (D255) - which jingle source, if any?
 
 ### To decide
@@ -1060,7 +1097,7 @@ installs so far, never looked at for themselves.
 - **DIV-0097, the disc's own images:** the four area pages (`AREA104`, `127`,
   `134`, `164`), the faerie village sheet, and the French and German sheets
   under a FR-only or DE-only cache.
-- **DIV-0099, the Capcom logo from the disc:** with ffmpeg on the machine the
+- **DIV-0099, the Capcom logo from the disc:** **[Superseded, truth pass 2026-12-04: DIV-0214 (PR #228) plays the disc's logo movie with our own decoder, no ffmpeg; "the psx movie played and looked good" (the owner, 2026-11-12).]** with ffmpeg on the machine the
   movie plays at start from the converted AVI - look (30 fps, doubled 320 x
   240) and listen (44.1 kHz from the disc's XA); nobody has played it in the
   game.
@@ -1110,7 +1147,7 @@ framing, D252 the equip icons and number formats, D253 the areas 16 / 45 crash),
   its UI page with the shoulder-button labels, its dial and title pages, Ryu's forms (DIV-0103). The PSP's logo
   movie converted at import (Cinepak SSIM 0.868 against the direct decode, 30000/1001 fps, the PSP's frame
   scaled back to 4:3; DIV-0106). The launcher page: the three suites, their greyed reasons and wording, the
-  layout (LT: 560 x 309 dialog units; two older notes clipped). The Jukebox: the PSP column, and the chord box
+  layout (LT: 560 x 309 dialog units; two older notes clipped; **truth pass 2026-12-04: that Win32 page is gone, PR #267 - the drawn launcher's page is the look now**). The Jukebox: the PSP column, and the chord box
   and its wording ("Battle chord as the PSP plays it (one tone)").
 - **The ear.** The PSP's music from a PSP-only cache or the `psp-music` layer through the Jukebox: the 16
   note-changed songs, 22 (128 to 126 bpm, and the one bank the inverse cannot split: 16.8 dB) and 157 (tempo),
@@ -1123,15 +1160,15 @@ framing, D252 the equip icons and number formats, D253 the areas 16 / 45 crash),
   **Myria** in area 198 - steal from her, or see the drop, with `myria-item` on and off; a battle with magic
   (the filled `Magic_Rows`); a level-up of roster index 6 (the PSP's table, DIV-0104 / DIV-0111).
 - **Still open (the follow-up round, [`HANDOFF.md`](HANDOFF.md)).**
-  - **D56's repair** (built 2026-10-13 as DIV-0116, [`d56-encounter-bounds.md`](d56-encounter-bounds.md)): a
+  - **D56's repair** **[Duplicate, truth pass 2026-12-04: the away day's "D56 capture" row, 2026-10-13, "To look at".]** (built 2026-10-13 as DIV-0116, [`d56-encounter-bounds.md`](d56-encounter-bounds.md)): a
     fight no longer starts with a combatant off the left or top edge. Look at `analysis/shots/d56_before` and
     `d56_after` frame 500 (a crafted camera shift: the Gooey off screen, then refused); in play, nothing to see
     unless an encounter would have placed an enemy off the left - none of nine battle routes does.
   - **The save slot number's `"%X"`** (D254): done 2026-10-16 after your report of odd characters on the empty
     slots and behind the named ones - the engine's own two-byte format; the slots are numbered, the empty ones blank.
-  - **The jingles on a PSX-only install** (D255: the inn's screen stays black longer without `OYASUMI`): the
+  - **The jingles on a PSX-only install** **[Done, truth pass 2026-12-04: decided 2026-10-15 ("both"), built 2026-10-16 as DIV-0129 - the away day's section.]** (D255: the inn's screen stays black longer without `OYASUMI`): the
     disc's XA as the jingle, or the failed stream ending the wait.
-  - **The PSP title's framing** (D256): look at a PSP-EU title capture.
+  - **The PSP title's framing** (D256): look at a PSP-EU title capture. **[Superseded, truth pass 2026-12-04: fixed as DIV-0131, the layout approved 2026-10-17; its look in play is that section's row.]**
   - **The field menu's time and money boxes** in wide mode: you check on the PSP; unchanged until then.
   - ~~**The PAL banks** (D257)~~ - answered 2026-10-31: take them; the exe-gap round's group AU.
   - **The PSP-only mode** (probably fishing): adopt it as a layer of ours, or leave it.
@@ -1193,7 +1230,7 @@ framing, D252 the equip icons and number formats, D253 the areas 16 / 45 crash),
 
 ## Reported by the owner, for a cleanup session
 
-- **Battle music runs on after a fight, the area's music does not resume**
+- **Battle music runs on after a fight, the area's music does not resume** **[Stale text, truth pass 2026-12-04: fixed 2026-10-10 night ([`known-defects.md`](known-defects.md) D241: DIV-0028 amended, DIV-0092); the ear is still owed.]**
   (the owner, 2026-10-10 evening: "our game doesn't 'end' songs where I
   expect (compared to psx). The battle music will continue after battle
   ends, and the area music won't resume"). Catalogued as
@@ -1228,7 +1265,7 @@ framing, D252 the equip icons and number formats, D253 the areas 16 / 45 crash),
   sea tiles stepping is probably correct now". Owed the owner's eye on the
   canyon bridge of the first screenshot, and on the attract sequence's map.
 
-- **The Volt's EXP bonus did not appear** (the owner, 2026-10-06 night;
+- **The Volt's EXP bonus did not appear** **[Stale text, truth pass 2026-12-04: built 2026-10-07 as DIV-0082, the enemy AI rows' done bits cleared at spawn; the eye in play is still owed.]** (the owner, 2026-10-06 night;
   screenshots `analysis/shots/owner_reports/volt_fight_menu_1006.webp` and
   `volt_fight_result_78exp_1006.webp`): a field fight against three Volts and
   one Thunder, Nina died, the result screen "You gain 78 EXP!" with 78 on each
@@ -1344,7 +1381,7 @@ framing, D252 the equip icons and number formats, D253 the areas 16 / 45 crash),
   away day, PR #158) places it. The open call is the PC install under a Western language layer: its `.data` keeps `0xE1` while the text
   block is the disc's, so that villager opens the Western block's message `0xE1`, not the `0x6D` the Western
   release shows (which line that is was not read). Should a Western layer carry this operand too?
-- **The Capcom game values no disc carries** (2026-10-12, NB and IN of the
+- **The Capcom game values no disc carries** **[Done, truth pass 2026-12-04: settled row by row 2026-10-31 - this row's last sentence.]** (2026-10-12, NB and IN of the
   disc-only round; [`exe-engine-own.md`](exe-engine-own.md),
   [`disc-only-install.md`](disc-only-install.md) 4): JP 1,622 / US 2,135
   bytes in 456 ranges - `Effect_HpDamageVariance+0xB8` (468), `Magic_Rows+0x4`
@@ -1365,14 +1402,14 @@ framing, D252 the equip icons and number formats, D253 the areas 16 / 45 crash),
   row left has an answer in `recipes/exe-gaps-accepted.tsv` (the layer,
   unread, or pending - the nine FR / DE labels), and STRICT refuses an
   unanswered one by default ([`exe-gap-round.md`](exe-gap-round.md) 4a).
-- **The faerie village's label group writes names one record late** (LG,
+- **The faerie village's label group writes names one record late** **[Done, truth pass 2026-12-04: fixed 2026-10-18 by the install-gap round's group LA (D289, DIV-0064 amended) and kept by the owner 2026-10-31 - the first struck row of the 2026-10-18 section.]** (LG,
   2026-10-12; [`loc-build-disc-only.md`](loc-build-disc-only.md) 5.4; DIV-0064's
   group 16): the PC record is name first at `0x653200`, `labels.cpp` writes
   name r to `0x653214+20r`, so record 0 is never named and the "unnamed"
   record 59 is the area-limit table. A `labels.cpp` + `loc_build.py` fix
   changes the PC path's output: a ledger entry if you say fix it. (Whether
   a player sees it: the village's member list - look there first.)
-- **The porting house's logo movie** (`LOGOS.AVI`, the second of `Fmv_Play`'s
+- **The porting house's logo movie** **[Done, truth pass 2026-12-04: answered 2026-11-02, DIV-0202.]** (`LOGOS.AVI`, the second of `Fmv_Play`'s
   two calls; no disc counterpart): you asked 2026-10-12 whether there is a
   reason to keep it; none technical was found (it is the porting house's
   branding, not Capcom's game; the sibling's fidelity invariant is not ours).
@@ -1400,7 +1437,7 @@ framing, D252 the equip icons and number formats, D253 the areas 16 / 45 crash),
   disc. Hold them in the engine (as `exe-pointers.tsv` already holds addresses,
   never bytes), or stop at "the PC install only" for them? Not blocking: the
   PC-sourced build is byte-identical either way.
-- **Decided 2026-10-10: minimp3 replaces Capcom's MP3 decoder** ("I agree
+- **Decided 2026-10-10: minimp3 replaces Capcom's MP3 decoder** **[Stale text, truth pass 2026-12-04: built as DIV-0091 (IDEAS I31, PRs #49..#53); the ear on its PCM bound and the loop seams is still owed.]** ("I agree
   with using minimp3 unless there is a known decoding bug that has been
   resolved" - none: [`mp3-decoder-choice.md`](mp3-decoder-choice.md), 42 of
   the decoders' 57 items token-identical, the 15 others casts and naming but
@@ -1453,7 +1490,7 @@ framing, D252 the equip icons and number formats, D253 the areas 16 / 45 crash),
   or the PC; (4) the data pointers from a disc - held by the engine, or a
   rebuild transform (93 % exact; recommended).
 
-- **Decided 2026-10-08: the disc's music by default** ("default to disc-delivered
+- **Decided 2026-10-08: the disc's music by default** **[Done, truth pass 2026-12-04: built as DIV-0087 and heard (IDEAS I23); the jingles from the disc are DIV-0129 and DIV-0215, "the jingles sound right" (the owner, 2026-11-12).]** ("default to disc-delivered
   music if available; there doesn't seem to be a compelling reason to use the
   PC-delivered music unless you absolutely have to"). Recorded in
   [`unified-data-plan.md`](unified-data-plan.md) section 6; step 9 moves up,
@@ -1462,7 +1499,7 @@ framing, D252 the equip icons and number formats, D253 the areas 16 / 45 crash),
   the 11 jingles (step 6's call 3) follow the same rule - from `S_XA00.STR`
   on the disc, by the engine playing a kind-0 stream from PCM.
 
-- **Step 6's three calls** ([`sound-import.md`](sound-import.md) section 6,
+- **Step 6's three calls** **[truth pass 2026-12-04: call (3) is answered by DIV-0129 (2026-10-16): a PSX-only install has the 11 jingles from the disc.]** ([`sound-import.md`](sound-import.md) section 6,
   2026-10-08; (1) answered 2026-10-31, "let's take the pal banks", DIV-0194; (2) answered
   2026-10-13, "clamp now", the away day's section): (1) the PAL discs' 8 swapped area banks - refused by hash
   today, so a PAL-only player lacks 8 containers' banks; accept as that
@@ -1531,7 +1568,7 @@ framing, D252 the equip icons and number formats, D253 the areas 16 / 45 crash),
   owner's eye:** with the layer on, in the minecart area, walk the raised
   strip's east edge and the corridor's bottom edge - blocked with the layer,
   open without it.
-- **Stallion's PSP recolour as an option** ([`psp-stallion.md`](psp-stallion.md)):
+- **Stallion's PSP recolour as an option** **[Superseded, truth pass 2026-12-04: built as the `psp-art` layer, off by default (DIV-0086); the look is Step 4's row above.]** ([`psp-stallion.md`](psp-stallion.md)):
   palettes only (two rows in areas 67 and 166, plus the three variants), the
   fight's code identical. A toggle is a palette layer from the player's own
   PSP disc (about a day, plus a second overlay prefix in `LoadDatFile`) and
@@ -1578,7 +1615,7 @@ framing, D252 the equip icons and number formats, D253 the areas 16 / 45 crash),
 
 ## Decided and built, not yet seen live
 
-- **The launcher's Music, Cache folder and PSP extras boxes** (2026-10-10,
+- **The launcher's Music, Cache folder and PSP extras boxes** **[Superseded, truth pass 2026-12-04: the Win32 dialog is gone (PR #267, 2026-11-20); a look at the drawn launcher's pages is on IDEAS I69's owed list.]** (2026-10-10,
   [`launcher-settings.md`](launcher-settings.md) 3.1; the owner's call 3 of
   [`opt-layers.md`](opt-layers.md)): driven by a script, never by hand - a
   look at the dialog's layout at the owner's DPI, Browse... for a cache

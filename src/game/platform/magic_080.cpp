@@ -234,6 +234,17 @@ unsigned g_late_every = 0;
 bool g_late_log = false;   // with BOF3X_LATE_EVERY or BOF3X_FPS_LOG: a line for each present DIV-0237 adds
 bool g_fps_log = false;   // BOF3X_FPS_LOG=1 (tooling): drawn and logic frames a second, to the log
 
+#if defined(BOF3X_BASED)
+// The overlay's lines of ours: Overlay_Text, a word of the game, names each
+// (the F1 and F11 handlers below), so in the based build they lie in the
+// room of ours, as a string literal of ours (outside the window) cannot
+// (docs/based-image-design.md 5.1, 5.2; Low32's Fatal, common/image_base.h).
+// The 32-bit and narrow builds keep the literals, their code unchanged.
+BOF3_IN_WINDOW(const char[sizeof "Speed x2"], kStrSpeed2, {"Speed x2"});
+BOF3_IN_WINDOW(const char[sizeof "Speed x1"], kStrSpeed1, {"Speed x1"});
+BOF3_IN_WINDOW(const char[sizeof "Frame saved"], kStrFrameSaved, {"Frame saved"});
+BOF3_IN_WINDOW(const char[sizeof "Frame not saved"], kStrFrameNotSaved, {"Frame not saved"});
+#else
 constexpr const char* kStrSpeed2 = "Speed x2";
 
 constexpr const char* kStrSpeed1 = "Speed x1";
@@ -241,6 +252,7 @@ constexpr const char* kStrSpeed1 = "Speed x1";
 constexpr const char* kStrFrameSaved = "Frame saved";
 
 constexpr const char* kStrFrameNotSaved = "Frame not saved";
+#endif
 
 constexpr ::bof3::image::Va kEnvBase{0x903880};   // the two display-environment pairs
 
@@ -255,8 +267,18 @@ constexpr double kMaxDebtMs = 500.0;
 // placement file: game_window.cpp and game_window_win32.cpp.
 
 // GetTickCount through the import slot, as the original reads it: DIV-0022's
-// clock lives in that slot.
-std::uint32_t Tick() { return reinterpret_cast<std::uint32_t(__stdcall*)(void)>(Imp_GetTickCount.Native())(); }
+// clock lives in that slot. The slot is a 32-bit code word (Windows' function
+// on i686, a function of ours on x86-64, an own-page token in the based
+// build), so it is read as 4 bytes and called through CodeFn, as file.cpp's
+// GetDriveTypeA and d3d.cpp's Import read theirs. Native() widened it as data:
+// in the based build window + token, a call into the no-access window (WC4-r's
+// first route, 2026-12-03, own-page entry 17 from Game_WinMain).
+using TickFn = std::uint32_t(__stdcall*)(void);
+std::uint32_t Tick() {
+    std::uint32_t word;
+    std::memcpy(&word, &Imp_GetTickCount, sizeof word);
+    return CodeFn(TickFn, word)();
+}
 
 // DIV-0032: the overlays. Display_TextOut needs the back buffer's GDI
 // device context; the backend's surface has none, so with the backend's
@@ -683,7 +705,19 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
         bof3::Log("DIV-0100    no CAPCOM.AVI and no PC disc: a disc-only install (BOF3X_EXEIMAGE's disc-built image) "
                   "starts as a local install, the CD root empty");
     }
-    Game_HInstance = hinstance;
+#if defined(BOF3X_BASED) && defined(_WIN32)
+    // The based Windows build (the owner's call 6, docs/wide-image-stage-b.md
+    // section 7): the executable lies above 4 GB, so the handle the loader
+    // gave the entry does not fit the game's 32-bit word. The word holds the
+    // image's word base, ImageBase() (0x400000), the value every narrow build
+    // and the based ELF (exe_host_posix.cpp, EngineMain) store, so quicksaves
+    // and the state hash agree. `hinstance` itself, the native handle, still
+    // goes to game_window::Start below; the one reader that hands the word to
+    // the system, DInput_Init's call in shell.cpp, is given the native handle.
+    Game_HInstance.SetValue(BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::ImageBase()))));
+#else
+    Game_HInstance.SetValue(hinstance);   // a value, never window + word (docs/based-image-design.md 5.4)
+#endif
 
     // The window class, or SDL's video (game_window.h): where the port
     // registered its class. The window procedure, the FMV player and the

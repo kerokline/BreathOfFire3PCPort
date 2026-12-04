@@ -73,7 +73,7 @@ struct SpriteHead {
     };
     union {
         std::uint8_t digits;  // +0x0A battle task: the popup's digit count (battle_fx_tasks.cpp; battle_flow.cpp:483)
-        std::uint8_t byte_0a;  // +0x0A every other family's: each handler's own - per effect kind a wait (effect_1a.md 2.6 kind 5's +0xA), the leader panel's hold after a full charge (area_w2e.cpp Area104_Kind5CFollow), effect 0's copy of a record's +0x10 (rest_1g.cpp LeaderPanel_EffectsStep); a field object's +0xA is unread. No one meaning: spelled raw (rv::Bytes(r)[0xa]), never by this name (C4 audit A F2; tools/typed_convert.py UNION_NAMES names +0xA for BattleTask only)
+        std::uint8_t byte_0a;  // +0x0A every other family's: each handler's own - per effect kind a wait (effect_1a.md 2.6 kind 5's +0xA), the boat's stall once the engine's stamina is spent (area_104.cpp Area104_EngineStamina: area 104's race against the tides), effect 0's copy of a record's +0x10 (rest_1g.cpp FishingPanel_EffectsStep); a field object's +0xA is unread. No one meaning: spelled raw (rv::Bytes(r)[0xa]), never by this name (C4 audit A F2; tools/typed_convert.py UNION_NAMES names +0xA for BattleTask only)
     };
     unsigned char pad_0B[0x1];  // +0xB: a field object's Effect_Objects index for ops 9x (symbols.toml Effect_Spawn); member-sprites 2's effect-object index; an effect's spawn argument (0x5898D0) or per kind a hold; compared with 1 by the popup's PopupStart (y 9 higher). One byte, four readings, none shared
     std::int32_t step_x;  // +0x0C the step, 16.16 a frame (sprite-draw-order 6; member-sprites 2); dword, Effect_Spawn's movsx byte (symbols.toml). Per effect kind and per magic task a word of its own (B1 magic audit N2; effect_1a.md 2.5): EffectWork's work_0c for those

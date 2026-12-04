@@ -28,7 +28,7 @@ Every changed line has one of three shapes:
 - **An exact compare:** the well and the chop compare the whole word,
   `Input_Pressed == 0x40`. That becomes `== Sigma(0x40)`, and the compare
   stays exact.
-- **The fishing's stage 1** (`LeaderPanel_S1Buttons` `0x528A90`) switches on
+- **The fishing's stage 1** (`FishingPanel_S1Buttons` `0x528A90`) switches on
   `Input_Pressed & 0x74` exactly: L1 opens the look, triangle the menu, circle
   the cast, cross the quit. Ours switches on
   `SigmaInverse(pressed & Sigma(0x74))`, so `0x74`'s four bits are taken one
@@ -52,21 +52,21 @@ entry. Each bit is Japan's.
 
 | Original | Function | Bits | File:line |
 |---|---|---|---|
-| `0x528A90` | `LeaderPanel_S1Buttons` (stage 1: look, menu, cast, quit) | `0x74`: `0x04`, `0x10`, `0x20`, `0x40` | `rest_1g.cpp:233` |
-| `0x52AF80` | `LeaderPanel_S10Look` (held) | `0x40` | `rest_1g.cpp:417` |
-| `0x52B460` | `LeaderPanel_PressLatch` | `0xE020` (circle, with the d-pad passed through) | `rest_1g.cpp:655` |
-| `0x528CD0` | `LeaderPanel_S1Choose` | `0x60`, `0x40` | `effect_1e.cpp:167`, `:168` |
-| `0x529070` | `LeaderPanel_S2Steer` | `0x20` | `effect_1e.cpp:318` |
-| `0x5291D0` | `LeaderPanel_S3Run` | `0x40` pressed, `0x20` held | `effect_1e.cpp:386`, `:445` |
-| `0x5295F0` | `LeaderPanel_S4Run` (the reel) | `0x20` pressed x2, held x2 | `effect_1e.cpp:632`, `:640`, `:659`, `:660` |
-| `0x529AE0` | `LeaderPanel_S4Count` | `0x20` | `effect_1e.cpp:758` |
-| `0x529C70` | `LeaderPanel_S4Take` (the catch) | `0x60` | `effect_1e.cpp:805` |
-| `0x529E70` | `LeaderPanel_S4ResultWait` | `0x60` | `effect_1e.cpp:861` |
-| `0x529FA0` | `LeaderPanel_S4Again` | `0x60`, `0x20` | `effect_1e.cpp:926`, `:927` |
-| `0x52A280` | `LeaderPanel_Leave` (the argument to `LeaderPanel_LeaveOnPress`) | `0x60` | `effect_1e.cpp:1023` |
+| `0x528A90` | `FishingPanel_S1Buttons` (stage 1: look, menu, cast, quit) | `0x74`: `0x04`, `0x10`, `0x20`, `0x40` | `rest_1g.cpp:233` |
+| `0x52AF80` | `FishingPanel_S10Look` (held) | `0x40` | `rest_1g.cpp:417` |
+| `0x52B460` | `FishingPanel_PressLatch` | `0xE020` (circle, with the d-pad passed through) | `rest_1g.cpp:655` |
+| `0x528CD0` | `FishingPanel_S1Choose` | `0x60`, `0x40` | `effect_1e.cpp:167`, `:168` |
+| `0x529070` | `FishingPanel_S2Steer` | `0x20` | `effect_1e.cpp:318` |
+| `0x5291D0` | `FishingPanel_S3Run` | `0x40` pressed, `0x20` held | `effect_1e.cpp:386`, `:445` |
+| `0x5295F0` | `FishingPanel_S4Run` (the reel) | `0x20` pressed x2, held x2 | `effect_1e.cpp:632`, `:640`, `:659`, `:660` |
+| `0x529AE0` | `FishingPanel_S4Count` | `0x20` | `effect_1e.cpp:758` |
+| `0x529C70` | `FishingPanel_S4Take` (the catch) | `0x60` | `effect_1e.cpp:805` |
+| `0x529E70` | `FishingPanel_S4ResultWait` | `0x60` | `effect_1e.cpp:861` |
+| `0x529FA0` | `FishingPanel_S4Again` | `0x60`, `0x20` | `effect_1e.cpp:926`, `:927` |
+| `0x52A280` | `FishingPanel_Leave` (the argument to `FishingPanel_LeaveOnPress`) | `0x60` | `effect_1e.cpp:1023` |
 
 The brief's "`0xC0`" is not a face test. The census's `0xC0` is
-`test ah, 0xc0` in `LeaderPanel_S4Run` (`0x529671`, `0x529680`), which is
+`test ah, 0xc0` in `FishingPanel_S4Run` (`0x529671`, `0x529680`), which is
 `0xC000`, the d-pad's left and down. The census's `0xA0` and `0x50` are the
 same kind of test (`0xA000`, `0x5000`). None of them changes.
 
@@ -292,7 +292,7 @@ wants it unified, the change is `Input_Pressed & Sigma(8)`, one line in
 
 **The census's limits.** It names a function by its `pc_funcs.json` entry,
 which can be wider than `symbols.toml`'s function. For example, its
-`Field_ReadCellsRaised` row holds `LeaderPanel_S1Buttons`. It records only the
+`Field_ReadCellsRaised` row holds `FishingPanel_S1Buttons`. It records only the
 first test after each read. So two read-only scripts in the harness root
 `C:\Users\kerok\b_ht\tools\` went per instruction:
 
@@ -337,11 +337,11 @@ pairs of section 2. Each pair is tested three ways:
 - **Under Japan's words with Speak <-> Action and View <-> Change**, the
   mask must equal the expected swap. The swap is written out by hand
   (circle <-> cross, L1 <-> R1), not computed through `σ`.
-- **`LeaderPanel_S1Buttons`' four cases:** for every one of the 256 low bytes,
+- **`FishingPanel_S1Buttons`' four cases:** for every one of the 256 low bytes,
   the case taken equals the swapped press's case under Japan's buttons.
 
-**2. Four of ours, run for real.** The four are `LeaderPanel_S1Buttons`,
-`LeaderPanel_PressLatch`, `EffectKind8C_Ready` and `EffectKind8C_CountPress`:
+**2. Four of ours, run for real.** The four are `FishingPanel_S1Buttons`,
+`FishingPanel_PressLatch`, `EffectKind8C_Ready` and `EffectKind8C_CountPress`:
 the four with a path that calls nothing. For each of them:
 
 1. The check writes stand-in words into `0x903580`, and `sigma::Rebound`

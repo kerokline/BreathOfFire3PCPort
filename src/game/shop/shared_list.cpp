@@ -343,7 +343,7 @@ extern "C" void __cdecl SharedList_Menu(void) {
 // original 0x584460 (PSX 0x801DFCAC): SharedList_States[2], a tail jump through
 // SharedList_MoveSteps 0x664268 by the step byte, unchecked.
 extern "C" void __cdecl SharedList_MoveStep(void) {
-    [[clang::musttail]] return reinterpret_cast<Handler>(CodeAt(::bof3::Img(SharedList_MoveSteps_addr), FieldS_Step, "SharedList_MoveStep"))();
+    [[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(SharedList_MoveSteps_addr), FieldS_Step, "SharedList_MoveStep"))();
 }
 
 extern "C" void __cdecl SharedList_UseItem(void) {
@@ -588,7 +588,7 @@ extern "C" void __cdecl SharedList_PickShared(void) {
 // original 0x584BB0 (PSX 0x801E0814): SharedList_States[3], a tail jump through
 // SharedList_SortSteps 0x66427C by the step byte, unchecked.
 extern "C" void __cdecl SharedList_SortStep(void) {
-    [[clang::musttail]] return reinterpret_cast<Handler>(CodeAt(::bof3::Img(SharedList_SortSteps_addr), FieldS_Step, "SharedList_SortStep"))();
+    [[clang::musttail]] return CodeFn(Handler, CodeAt(::bof3::Img(SharedList_SortSteps_addr), FieldS_Step, "SharedList_SortStep"))();
 }
 
 // original 0x584BC0 (PSX 0x801E0850): SharedList_SortSteps[0]: the counter down one; at 0
@@ -901,7 +901,7 @@ extern "C" void __cdecl SharedList_DrawMember(unsigned char* window) {
 // argument's byte, unchecked (the argument stays on the stack for the entry,
 // which reads none): 0 compacts, 1 sorts up, 2 down.
 extern "C" void __cdecl SharedList_Sort(unsigned how) {
-    [[clang::musttail]] return reinterpret_cast<void (__cdecl*)(unsigned)>(
+    [[clang::musttail]] return CodeFn(void (__cdecl*)(unsigned), 
         CodeAt(::bof3::Img(SharedList_Sorts_addr), how & 0xFF, "SharedList_Sort"))(how);
 }
 

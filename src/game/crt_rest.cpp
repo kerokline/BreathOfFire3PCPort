@@ -14,6 +14,7 @@
 #include "game/crt_rest.h"
 
 
+#include <atomic>
 #include <cstdarg>
 #include <cstddef>
 #include <cstdint>
@@ -27,6 +28,9 @@
 #include "hook/host.h"
 #include "hook/log.h"
 #include "os/os.h"
+#if defined(BOF3X_BASED)
+#include "hook/window_layout.h"
+#endif
 
 namespace crt_rest {
 namespace {
@@ -72,6 +76,28 @@ constexpr unsigned kMaxWidth = 8;
 // the DLL's own base). Off Windows there is no PE linker's __ImageBase: the
 // engine is the ELF itself, whose base the start-up records
 // (image::g_ownBase, exe_host_posix.cpp step 5), and the text says bof3x+.
+//
+// The based build (docs/based-image-design.md 9.2; code words shape 9): our
+// code lies outside the window, where Low32 traps, so the address is never
+// narrowed. A return into the image is tested natively against the image's
+// place in the window (window + ImageBase()); any other is CallerTag's offset
+// into our module (image::g_ownBase: the DLL's __ImageBase on Windows, the
+// ELF's base off it), with the text the narrow builds print.
+#if defined(BOF3X_BASED)
+const char* CallerText(const void* ret, char* out, std::size_t cap) {
+    const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(ret);
+    const std::uintptr_t image = ::bof3::image::g_window + ::bof3::ImageBase();
+    if (at - image < 0x58F000u)
+        std::snprintf(out, cap, "VA 0x%08X", static_cast<unsigned>(at - image + ::bof3::image::kBase));
+    else
+#if defined(_WIN32)
+        std::snprintf(out, cap, "bof3x.dll+0x%X", static_cast<unsigned>(CallerTag(ret)));
+#else
+        std::snprintf(out, cap, "bof3x+0x%X", static_cast<unsigned>(CallerTag(ret)));
+#endif
+    return out;
+}
+#else
 #if defined(_WIN32)
 extern "C" char __ImageBase;
 #endif
@@ -92,13 +118,24 @@ const char* CallerText(const void* ret, char* out, std::size_t cap) {
 #endif
     return out;
 }
+#endif
 
 [[noreturn]] void RefuseFormat(const char* fmt, const char* spec, std::size_t len, const void* caller) {
     char from[40];
+#if defined(BOF3X_BASED)
+    // The based build: a format of ours lies outside the window, where Low32
+    // traps, and the game's lies in it; either is printed as its native
+    // address, never narrowed (docs/based-image-design.md 9.2).
+    bof3::Fatal("Crt_sprintf: \"%s\" (at %p) has the conversion \"%.*s\", which no format of the game uses and "
+                "ours does not take (docs/crt-rest.md section 2.2); called from %s",
+                fmt, static_cast<const void*>(fmt), static_cast<int>(len), spec,
+                CallerText(caller, from, sizeof from));
+#else
     bof3::Fatal("Crt_sprintf: \"%s\" (at 0x%08X) has the conversion \"%.*s\", which no format of the game uses and "
                 "ours does not take (docs/crt-rest.md section 2.2); called from %s",
                 fmt, Low32(fmt), static_cast<int>(len), spec,
                 CallerText(caller, from, sizeof from));
+#endif
 }
 
 char* PutPadded(char* out, const char* prefix, const char* text, std::size_t len, unsigned width, bool zero) {
@@ -367,12 +404,23 @@ extern "C" char* __cdecl Crt_fgets(char* buf, int n, void* stream) {
 namespace {
 
 constexpr std::size_t kArenaBytes = 256u << 20;   // 60 times the largest file the game reads whole (SND\KARA.DAT, 4.3 MB)
+#if defined(BOF3X_BASED)
+static_assert(kArenaBytes == bof3::window_layout::kArena.hi - bof3::window_layout::kArena.lo,
+              "the arena fills its range of the window (hook/window_layout.h)");
+#endif
 
 bof3::os::LowArena* OpenArena() {
     char v[8] = {};
     const std::uint32_t n = bof3::os::GetEnv("BOF3X_ARENA", v, sizeof v);
     const bool exact = bof3::os::HeapHasExactSize();
+#if defined(BOF3X_BASED)
+    // The based build (docs/based-image-design.md 5.3): the arena on every
+    // system, for the C runtime's heap lies outside the window, where no word
+    // of the game can name a block.
+    bool on = true;
+#else
     bool on = !exact;   // the default: the arena where the C runtime cannot say a block's exact size
+#endif
     if (n != 0) {
         if (n == 1 && v[0] == '1')
             on = true;
@@ -381,14 +429,33 @@ bof3::os::LowArena* OpenArena() {
         else
             bof3::Fatal("BOF3X_ARENA=%s: the heap arena's switch is 1 (on) or 0 (off)", v);
     }
+#if defined(BOF3X_BASED)
+    if (!on)
+        bof3::Fatal("BOF3X_ARENA=0: in the based build the game's heap is the arena, inside the window, where a word "
+                    "of the game can name a block (docs/based-image-design.md 5.3); the arena cannot be off");
+#endif
     if (!on && !exact)
         bof3::Fatal("BOF3X_ARENA=0: this system's C runtime has no exact block size (the quicksave's SOUND "
                     "record needs one) and its heap may lie above 4 GB; the arena cannot be off here");
     if (!on) return nullptr;
     auto* const arena = new bof3::os::LowArena;   // never deleted: blocks are freed up to the process's end
+#if defined(BOF3X_BASED)
+    // Inside the window, at its word 0x80000000 (docs/based-image-design.md
+    // 2.2, 2.3 step 7): the range is reserved already, no access, as the
+    // whole window is; the arena commits it as it fills. A block's word is
+    // then its address less the window, which Low32 and LowBlock check.
+    if (bof3::image::g_window == 0)
+        bof3::Fatal("the heap arena: the first Crt_malloc came before the start-up reserved the window "
+                    "(docs/based-image-design.md 2.3)");
+    if (!arena->OpenInWindow(Wide(void*, bof3::window_layout::kArena.lo), kArenaBytes, bof3::image::g_window))
+        bof3::Fatal("the heap arena: %u MB at the window's word 0x%08X could not be opened (window 0x%llX)",
+                    static_cast<unsigned>(kArenaBytes >> 20), static_cast<unsigned>(bof3::window_layout::kArena.lo),
+                    static_cast<unsigned long long>(bof3::image::g_window));
+#else
     if (!arena->Open(kArenaBytes))
         bof3::Fatal("the heap arena (BOF3X_ARENA): no free run of %u MB below 4 GB to reserve (system error %u)",
                     static_cast<unsigned>(kArenaBytes >> 20), bof3::os::LastError());
+#endif
     bof3::Log("heap        the arena (BOF3X_ARENA): %u MB reserved at 0x%08llX..0x%08llX, committed as it fills; "
               "Crt_malloc, Crt_calloc, Crt_free and the quicksave's block size are its",
               static_cast<unsigned>(kArenaBytes >> 20), static_cast<unsigned long long>(arena->Base()),
@@ -396,9 +463,16 @@ bof3::os::LowArena* OpenArena() {
     return arena;
 }
 
+// The arena once it is open, for LogArenaHighMark, which must not open it.
+std::atomic<bof3::os::LowArena*> g_opened{nullptr};
+
 // The arena, or null when the toolchain's heap serves; read once.
 bof3::os::LowArena* Arena() {
-    static bof3::os::LowArena* const arena = OpenArena();
+    static bof3::os::LowArena* const arena = [] {
+        bof3::os::LowArena* const a = OpenArena();
+        g_opened.store(a, std::memory_order_release);
+        return a;
+    }();
     return arena;
 }
 
@@ -435,6 +509,20 @@ extern "C" void __cdecl Crt_free(void* ptr) {
         return;
     }
     if (!a->Free(ptr)) bof3::Fatal("Crt_free(%p): inside the heap arena (BOF3X_ARENA) but not a live block (freed twice?)", ptr);
+}
+
+void crt_rest::LogArenaHighMark(const char* when) {
+    bof3::os::LowArena* const a = g_opened.load(std::memory_order_acquire);
+    if (!a) {
+        bof3::Log("heap        the arena at %s: not open (off, or no Crt_malloc yet): the toolchain's heap serves", when);
+        return;
+    }
+    const auto mb = [](std::size_t b) { return static_cast<double>(b) / (1u << 20); };
+    bof3::Log("heap        the arena at %s: its high mark %llu bytes (%.1f MB of %u MB), the used end now %llu, %llu "
+              "committed, %llu requested by live blocks",
+              when, static_cast<unsigned long long>(a->HighWater()), mb(a->HighWater()),
+              static_cast<unsigned>(a->Reserved() >> 20), static_cast<unsigned long long>(a->End()),
+              static_cast<unsigned long long>(a->Committed()), static_cast<unsigned long long>(a->InUse()));
 }
 
 std::size_t crt_rest::BlockBytes(const void* block) {

@@ -1,6 +1,6 @@
 # The event script's field side
 
-**Status:** IN PROGRESS (2026-09-22) - 31 functions ours: the party leader's
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - 31 functions ours: the party leader's
 frame and its first two states, the area set-up that places the party, a
 member joining, the party-set loader and the small helpers they share. Each
 read whole by capstone against its true extent and fuzzed against a byte copy

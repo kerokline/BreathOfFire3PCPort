@@ -22,6 +22,9 @@
 #include <system_error>
 #include <thread>
 
+#if defined(BOF3X_BASED)
+#include "common/image_base.h"
+#endif
 #include "hook/log.h"
 #include "os/os.h"
 
@@ -116,6 +119,14 @@ void Take(Sample* s) {
 
 // module+offset, resolved after the thread is running again.
 void Name(std::uintptr_t a, char* out, std::size_t cap) {
+#if defined(BOF3X_BASED)
+    // The based build: the image lies in the window, no module; an address
+    // there is named by its word (docs/based-image-design.md 8, 9.2).
+    if (a - image::g_window <= 0xFFFFFFFFu) {
+        std::snprintf(out, cap, "window word 0x%08X", static_cast<unsigned>(a - image::g_window));
+        return;
+    }
+#endif
     std::string path;
     std::uintptr_t base = 0;
     if (os::ModulePath(reinterpret_cast<const void*>(a), &path, &base) && base) {

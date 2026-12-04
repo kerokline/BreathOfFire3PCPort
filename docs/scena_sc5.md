@@ -1,6 +1,6 @@
 # Chapter 5's bank: 0x546390..0x54A910
 
-**Status:** IN PROGRESS (2026-09-27) - 35 functions ours
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - 35 functions ours
 (`src/game/scena_sc5.cpp`, shadow name `scena_sc5`), fuzzed headless
 through the scenario harness ([`scenario_harness.md`](scenario_harness.md)):
 0 mismatches in 700,000 rounds (20,000 a function); 110 of 110 negative controls refused, every one by a count. Fuzz only:

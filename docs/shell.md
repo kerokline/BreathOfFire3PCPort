@@ -1,6 +1,6 @@
 # The seven "Windows shell" starts (group PW)
 
-**Status:** IN PROGRESS (2026-10-05 - group PW of the platform round's step 2
+**Status:** STABLE (merged as PR #42, 2026-10-06; 2026-10-05 - group PW of the platform round's step 2
 ([`platform-layers-plan.md`](platform-layers-plan.md) section 4): seven
 functions ours in [`src/game/shell.cpp`](../src/game/shell.cpp), each read to
 its last instruction, fuzzed against Capcom's at start-up

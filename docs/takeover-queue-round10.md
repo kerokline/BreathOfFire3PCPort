@@ -676,7 +676,7 @@ world 3 has AR3G (areas 148..151, 56) to take.
   `0x52FE9A` / `0x52FE9F` and `0x462B6A` / `0x462B6F` into areas 104 and
   121's leader and kind-`0x5C` runs; SC13's five placers `kArea141a..e`
   (`0x5648B2`, `0x567145`, `0x567179`, `0x5671AC`, `0x5671E0`);
-  `Effect_KindHandlers` `0x6554F8` into `Area104_Kind6ACountdown`;
+  `Effect_KindHandlers` `0x6554F8` into `Area104_TideCountdown`;
   `Area_StepHook`'s `kStepHandlers` (`0x419DA0`, `0x41E5E0`, `0x41F960`,
   `0x420A10`, `0x4215B0`, `0x422000`, `0x56E122` / `0x56E132` / `0x56E142`
   / `0x56E162`) and `kArriveHandlers` (`0x56E53B` into

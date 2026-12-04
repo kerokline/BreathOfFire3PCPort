@@ -72,7 +72,7 @@ unsigned LeaderCellX() { return rv::As<records::SpriteHead>(Leader())->x_whole; 
 short LeaderCellZ() { return static_cast<short>(rv::As<records::SpriteHead>(Leader())->z_whole); }
 
 // The flag row: the dword 0x929ED0 read afresh at each call.
-unsigned char* Bank() { return reinterpret_cast<unsigned char*>(Chapter_FlagRow); }
+unsigned char* Bank() { return Wide(unsigned char*, Chapter_FlagRow); }
 
 bool Flag(unsigned n) { return SH_CALL(Flags_Test)(Bank(), n) != 0; }
 

@@ -1,6 +1,6 @@
 # The world map's frame, HUD and compass needle (group 1 of the world-map wave)
 
-**Status:** IN PROGRESS (2026-09-24) - seven functions ours in
+**Status:** STABLE (2026-09-24; merged as PR #13, 2026-09-24) - seven functions ours in
 [`src/game/world_map.cpp`](../src/game/world_map.cpp), each read to its last
 instruction and against its PlayStation twin (the world-map overlay off the JP
 disc for five, the boot exe for two), fuzzed against Capcom's at start-up

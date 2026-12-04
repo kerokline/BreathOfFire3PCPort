@@ -128,7 +128,7 @@ void Area75Format(std::uint8_t* at, std::uint32_t size) {
 }
 
 void Area104Format(std::uint8_t* at, std::uint32_t size) {
-    Strings(at, size, {"%02d.%d%d"});    // Area104_Kind6ACountdown's digits
+    Strings(at, size, {"%02d.%d%d"});    // Area104_TideCountdown's digits
 }
 
 void BoardFormats(std::uint8_t* at, std::uint32_t size) {
@@ -259,7 +259,7 @@ struct Row {
 // regions:
 constexpr Row kRows[] = {
     {{0x60ABF0, 0x60ABFC, "Area75_DrawCounters' counter format (D310)"}, Area75Format},
-    {{0x61BC74, 0x61BC80, "Area104_Kind6ACountdown's format (D310)"}, Area104Format},
+    {{0x61BC74, 0x61BC80, "Area104_TideCountdown's format (D310)"}, Area104Format},
     {{0x64FFE4, 0x652894, "Dat_FileNames' 742 names (recipes/pc-zh.toml)"}, DatNames},
     {{0x652894, 0x6528A9, "the DAT directory format and the save files' pattern"}, DatFormats},
     {{0x653084, 0x653098, "CommuBoard_DrawRows' dash and formats (D310)"}, BoardFormats},

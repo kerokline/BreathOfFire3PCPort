@@ -1,6 +1,6 @@
 # Steal's overlay: the spell harness's proof
 
-**Status:** IN PROGRESS (2026-09-25) - three functions ours
+**Status:** STABLE (2026-09-25; merged as PR #27, 2026-09-27) - three functions ours
 (`src/game/magic_steal.cpp`, shadow name `magic_steal`), fuzzed headless
 through the shared harness with DIV-0046 on and off; 28 negative controls,
 every one refused by a count (exit 3) in the one function it touches. No

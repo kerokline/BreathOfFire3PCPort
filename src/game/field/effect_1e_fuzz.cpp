@@ -73,54 +73,54 @@ constexpr sh::CallSite kCalls52A4A0[] = {{0xC, 0x461EB0}, {0x1E, 0x587740}, {0x4
 #define E_CLONE(name, base, size, calls) #name, base, size, calls, SH_N(calls), nullptr, 0, nullptr, 0, E_FN(name), 0, false, Shape::kSprite
 #define E_LEAF(name, base, size) #name, base, size, nullptr, 0, nullptr, 0, nullptr, 0, E_FN(name), 0, false, Shape::kSprite
 const sh::Clone kClones[] = {
-    {E_CLONE(LeaderPanel_S1Choose, 0x528CD0, 0xC8, kCalls528CD0)},
-    {E_CLONE(LeaderPanel_S1Out, 0x528DA0, 0xCE, kCalls528DA0)},
-    {E_CLONE(LeaderPanel_S1Box2In, 0x528E70, 0x48, kCalls528E70)},
-    {E_CLONE(LeaderPanel_S1Box2Wait, 0x528EC0, 0x2F, kCalls528EC0)},
-    {E_CLONE(LeaderPanel_S1Box2Out, 0x528EF0, 0x60, kCalls528EF0)},
-    {E_LEAF(LeaderPanel_S2, 0x528F50, 0x12)},
-    {E_CLONE(LeaderPanel_S2Begin, 0x528F70, 0x22, kCalls528F70)},
-    {E_CLONE(LeaderPanel_S2Wait, 0x528FA0, 0x8C, kCalls528FA0)},
-    {E_CLONE(LeaderPanel_S2Anim, 0x529030, 0x37, kCalls529030)},
-    {E_CLONE(LeaderPanel_S2Steer, 0x529070, 0xD5, kCalls529070)},
-    {E_LEAF(LeaderPanel_S3, 0x529150, 0x12)},
-    {E_CLONE(LeaderPanel_S3Begin, 0x529170, 0x58, kCalls529170)},
-    {E_CLONE(LeaderPanel_S3Run, 0x5291D0, 0x2F6, kCalls5291D0)},
-    {E_LEAF(LeaderPanel_S3Hold, 0x5294D0, 0x25)},
-    {E_LEAF(LeaderPanel_S3End, 0x529500, 0x26)},
-    {E_LEAF(LeaderPanel_S4, 0x529530, 0x12)},
-    {E_CLONE(LeaderPanel_S4Begin, 0x529550, 0x4F, kCalls529550)},
-    {E_CLONE(LeaderPanel_S4Music, 0x5295A0, 0x47, kCalls5295A0)},
-    {E_CLONE(LeaderPanel_S4Run, 0x5295F0, 0x265, kCalls5295F0)},
-    {E_LEAF(LeaderPanel_S4Pose, 0x529860, 0x3B)},
-    {E_LEAF(LeaderPanel_S4Blink, 0x5298A0, 0x44)},
-    {E_CLONE(LeaderPanel_S4Best, 0x5298F0, 0x69, kCalls5298F0)},
-    {E_CLONE(LeaderPanel_S4HeaderIn, 0x529960, 0x8E, kCalls529960)},
-    {E_CLONE(LeaderPanel_S4IconIn, 0x5299F0, 0x6A, kCalls5299F0)},
-    {E_CLONE(LeaderPanel_S4RowIn, 0x529A60, 0x74, kCalls529A60)},
-    {E_CLONE(LeaderPanel_S4Count, 0x529AE0, 0xE3, kCalls529AE0)},
-    {E_CLONE(LeaderPanel_S4TotalIn, 0x529BD0, 0x9B, kCalls529BD0)},
-    {E_CLONE(LeaderPanel_S4Take, 0x529C70, 0x105, kCalls529C70)},
-    {E_CLONE(LeaderPanel_S4Result, 0x529D80, 0xE7, kCalls529D80)},
-    {E_CLONE(LeaderPanel_S4ResultWait, 0x529E70, 0x8C, kCalls529E70)},
-    {E_CLONE(LeaderPanel_S4AnyKey, 0x529F00, 0x95, kCalls529F00)},
-    {E_CLONE(LeaderPanel_S4Again, 0x529FA0, 0xF5, kCalls529FA0)},
-    {E_CLONE(LeaderPanel_S4Out, 0x52A0A0, 0x162, kCalls52A0A0)},
-    {E_LEAF(LeaderPanel_S5, 0x52A210, 0x12)},
-    {E_CLONE(LeaderPanel_UseItem, 0x52A230, 0x27, kCalls52A230)},
-    {E_CLONE(LeaderPanel_S5Wait, 0x52A260, 0x20, kCalls52A260)},
-    {E_CLONE(LeaderPanel_Leave, 0x52A280, 0xF, kCalls52A280)},
-    {E_LEAF(LeaderPanel_S6, 0x52A290, 0x12)},
-    {E_CLONE(LeaderPanel_S6Wait, 0x52A2B0, 0x3A, kCalls52A2B0)},
-    {E_LEAF(LeaderPanel_S7, 0x52A2F0, 0x12)},
-    {E_CLONE(LeaderPanel_S7Wait, 0x52A310, 0x3A, kCalls52A310)},
-    {E_LEAF(LeaderPanel_S8, 0x52A350, 0x12)},
-    {E_CLONE(LeaderPanel_S8Leave, 0x52A370, 0x74, kCalls52A370)},
-    {E_LEAF(LeaderPanel_S8End, 0x52A3F0, 0x28)},
-    {E_CLONE(LeaderPanel_S9, 0x52A420, 0x17, kCalls52A420)},
-    {E_CLONE(LeaderPanel_S9Begin, 0x52A440, 0x3D, kCalls52A440)},
-    {E_LEAF(LeaderPanel_S9Wait, 0x52A480, 0x12)},
-    {E_CLONE(LeaderPanel_S9Menu, 0x52A4A0, 0x211, kCalls52A4A0)},
+    {E_CLONE(FishingPanel_S1Choose, 0x528CD0, 0xC8, kCalls528CD0)},
+    {E_CLONE(FishingPanel_S1Out, 0x528DA0, 0xCE, kCalls528DA0)},
+    {E_CLONE(FishingPanel_S1Box2In, 0x528E70, 0x48, kCalls528E70)},
+    {E_CLONE(FishingPanel_S1Box2Wait, 0x528EC0, 0x2F, kCalls528EC0)},
+    {E_CLONE(FishingPanel_S1Box2Out, 0x528EF0, 0x60, kCalls528EF0)},
+    {E_LEAF(FishingPanel_S2, 0x528F50, 0x12)},
+    {E_CLONE(FishingPanel_S2Begin, 0x528F70, 0x22, kCalls528F70)},
+    {E_CLONE(FishingPanel_S2Wait, 0x528FA0, 0x8C, kCalls528FA0)},
+    {E_CLONE(FishingPanel_S2Anim, 0x529030, 0x37, kCalls529030)},
+    {E_CLONE(FishingPanel_S2Steer, 0x529070, 0xD5, kCalls529070)},
+    {E_LEAF(FishingPanel_S3, 0x529150, 0x12)},
+    {E_CLONE(FishingPanel_S3Begin, 0x529170, 0x58, kCalls529170)},
+    {E_CLONE(FishingPanel_S3Run, 0x5291D0, 0x2F6, kCalls5291D0)},
+    {E_LEAF(FishingPanel_S3Hold, 0x5294D0, 0x25)},
+    {E_LEAF(FishingPanel_S3End, 0x529500, 0x26)},
+    {E_LEAF(FishingPanel_S4, 0x529530, 0x12)},
+    {E_CLONE(FishingPanel_S4Begin, 0x529550, 0x4F, kCalls529550)},
+    {E_CLONE(FishingPanel_S4Music, 0x5295A0, 0x47, kCalls5295A0)},
+    {E_CLONE(FishingPanel_S4Run, 0x5295F0, 0x265, kCalls5295F0)},
+    {E_LEAF(FishingPanel_S4Pose, 0x529860, 0x3B)},
+    {E_LEAF(FishingPanel_S4Blink, 0x5298A0, 0x44)},
+    {E_CLONE(FishingPanel_S4Best, 0x5298F0, 0x69, kCalls5298F0)},
+    {E_CLONE(FishingPanel_S4HeaderIn, 0x529960, 0x8E, kCalls529960)},
+    {E_CLONE(FishingPanel_S4IconIn, 0x5299F0, 0x6A, kCalls5299F0)},
+    {E_CLONE(FishingPanel_S4RowIn, 0x529A60, 0x74, kCalls529A60)},
+    {E_CLONE(FishingPanel_S4Count, 0x529AE0, 0xE3, kCalls529AE0)},
+    {E_CLONE(FishingPanel_S4TotalIn, 0x529BD0, 0x9B, kCalls529BD0)},
+    {E_CLONE(FishingPanel_S4Take, 0x529C70, 0x105, kCalls529C70)},
+    {E_CLONE(FishingPanel_S4Result, 0x529D80, 0xE7, kCalls529D80)},
+    {E_CLONE(FishingPanel_S4ResultWait, 0x529E70, 0x8C, kCalls529E70)},
+    {E_CLONE(FishingPanel_S4AnyKey, 0x529F00, 0x95, kCalls529F00)},
+    {E_CLONE(FishingPanel_S4Again, 0x529FA0, 0xF5, kCalls529FA0)},
+    {E_CLONE(FishingPanel_S4Out, 0x52A0A0, 0x162, kCalls52A0A0)},
+    {E_LEAF(FishingPanel_S5, 0x52A210, 0x12)},
+    {E_CLONE(FishingPanel_UseItem, 0x52A230, 0x27, kCalls52A230)},
+    {E_CLONE(FishingPanel_S5Wait, 0x52A260, 0x20, kCalls52A260)},
+    {E_CLONE(FishingPanel_Leave, 0x52A280, 0xF, kCalls52A280)},
+    {E_LEAF(FishingPanel_S6, 0x52A290, 0x12)},
+    {E_CLONE(FishingPanel_S6Wait, 0x52A2B0, 0x3A, kCalls52A2B0)},
+    {E_LEAF(FishingPanel_S7, 0x52A2F0, 0x12)},
+    {E_CLONE(FishingPanel_S7Wait, 0x52A310, 0x3A, kCalls52A310)},
+    {E_LEAF(FishingPanel_S8, 0x52A350, 0x12)},
+    {E_CLONE(FishingPanel_S8Leave, 0x52A370, 0x74, kCalls52A370)},
+    {E_LEAF(FishingPanel_S8End, 0x52A3F0, 0x28)},
+    {E_CLONE(FishingPanel_S9, 0x52A420, 0x17, kCalls52A420)},
+    {E_CLONE(FishingPanel_S9Begin, 0x52A440, 0x3D, kCalls52A440)},
+    {E_LEAF(FishingPanel_S9Wait, 0x52A480, 0x12)},
+    {E_CLONE(FishingPanel_S9Menu, 0x52A4A0, 0x211, kCalls52A4A0)},
 };
 #undef E_LEAF
 #undef E_CLONE
@@ -175,8 +175,8 @@ U EffectsStepEffect(const U*, U answer) {
 }
 // Louder, a quarter of the time each, for the re-reads the group's cases 0 and
 // 9 alone reached in 1 and 7 rounds of 3,000 (controls C59, C62, section 6):
-// LeaderPanel_Effect3Mode (0x52B2A0) moves record 4's state, which S3Run
-// tests again after the hand-over; LeaderPanel_PoseSound (0x52B1B0) moves
+// FishingPanel_Effect3Mode (0x52B2A0) moves record 4's state, which S3Run
+// tests again after the hand-over; FishingPanel_PoseSound (0x52B1B0) moves
 // record 0's y step, which S3Run reads after it.
 U Effect3ModeEffect(const U*, U answer) {
     const U h = sh::Noise();
@@ -188,7 +188,7 @@ U PoseSoundEffect(const U*, U answer) {
     if (h % 4 == 0) SetLong(Mem(Effect_Objects_addr + 0x10), static_cast<std::int32_t>((h >> 8) & 1 ? 0u : h >> 12));
     return answer;
 }
-// The round's clone (Seed's k). FieldPanel_DrawBox3 under LeaderPanel_S1Out:
+// The round's clone (Seed's k). FieldPanel_DrawBox3 under FishingPanel_S1Out:
 // half the time record +6 turned over (S1Out reads it again after the box at
 // the slide's end; the harness's case 4 reached that twice in 3,000 rounds:
 // control C61, docs/round-14-cleanup.md section 7).
@@ -200,9 +200,9 @@ U Box3Effect(const U*, U answer) {
 }
 
 const sh::Callee kCallees[] = {
-    // this group's own, called directly (E8) by LeaderPanel_S4Run
-    {E_OURS(LeaderPanel_S4Pose), 0, {}, sh::Answer::kPhase, 0, 0},
-    {E_OURS(LeaderPanel_S4Blink), 0, {}, sh::Answer::kPhase, 0, 0},
+    // this group's own, called directly (E8) by FishingPanel_S4Run
+    {E_OURS(FishingPanel_S4Pose), 0, {}, sh::Answer::kPhase, 0, 0},
+    {E_OURS(FishingPanel_S4Blink), 0, {}, sh::Answer::kPhase, 0, 0},
     // FE1's panel draws (the effect-standard rows, which this field-mode group
     // does not register), with the width each reads (docs/effect_1e.md
     // section 3): x and y reach 0x52CFE0's movsx and Text_DrawAt's words, the
@@ -238,14 +238,14 @@ const sh::Callee kCallees[] = {
 // sides; each count is the run of code pointers to the next table a dispatcher
 // indexes (docs/effect_1e.md section 2).
 const sh::DataTable kTables[] = {
-    {Key(LeaderPanel_Stage2Steps), LeaderPanel_Stage2Steps_count},
-    {Key(LeaderPanel_Stage3Steps), LeaderPanel_Stage3Steps_count},
-    {Key(LeaderPanel_Stage4Steps), LeaderPanel_Stage4Steps_count},
-    {Key(LeaderPanel_Stage5Steps), LeaderPanel_Stage5Steps_count},
-    {Key(LeaderPanel_Stage6Steps), LeaderPanel_Stage6Steps_count},
-    {Key(LeaderPanel_Stage7Steps), LeaderPanel_Stage7Steps_count},
-    {Key(LeaderPanel_Stage8Steps), LeaderPanel_Stage8Steps_count},
-    {Key(LeaderPanel_Stage9Steps), LeaderPanel_Stage9Steps_count},
+    {Key(FishingPanel_Stage2Steps), FishingPanel_Stage2Steps_count},
+    {Key(FishingPanel_Stage3Steps), FishingPanel_Stage3Steps_count},
+    {Key(FishingPanel_Stage4Steps), FishingPanel_Stage4Steps_count},
+    {Key(FishingPanel_Stage5Steps), FishingPanel_Stage5Steps_count},
+    {Key(FishingPanel_Stage6Steps), FishingPanel_Stage6Steps_count},
+    {Key(FishingPanel_Stage7Steps), FishingPanel_Stage7Steps_count},
+    {Key(FishingPanel_Stage8Steps), FishingPanel_Stage8Steps_count},
+    {Key(FishingPanel_Stage9Steps), FishingPanel_Stage9Steps_count},
 };
 
 // Beyond field mode's standard regions: the cells 0x939A00.. (the sprite
@@ -267,14 +267,14 @@ unsigned char Small() { return static_cast<unsigned char>(PickOf(0, 0, 1, 1, 2, 
 // The steps each dispatcher's table holds.
 unsigned Entries(unsigned k) {
     switch (k) {
-    case kS2: return LeaderPanel_Stage2Steps_count;
-    case kS3: return LeaderPanel_Stage3Steps_count;
-    case kS4: return LeaderPanel_Stage4Steps_count;
-    case kS5: return LeaderPanel_Stage5Steps_count;
-    case kS6: return LeaderPanel_Stage6Steps_count;
-    case kS7: return LeaderPanel_Stage7Steps_count;
-    case kS8: return LeaderPanel_Stage8Steps_count;
-    case kS9: return LeaderPanel_Stage9Steps_count;
+    case kS2: return FishingPanel_Stage2Steps_count;
+    case kS3: return FishingPanel_Stage3Steps_count;
+    case kS4: return FishingPanel_Stage4Steps_count;
+    case kS5: return FishingPanel_Stage5Steps_count;
+    case kS6: return FishingPanel_Stage6Steps_count;
+    case kS7: return FishingPanel_Stage7Steps_count;
+    case kS8: return FishingPanel_Stage8Steps_count;
+    case kS9: return FishingPanel_Stage9Steps_count;
     default: return 0;
     }
 }

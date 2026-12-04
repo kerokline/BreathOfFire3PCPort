@@ -1,6 +1,6 @@
 # The typed-data census
 
-**Status:** IN PROGRESS (measured 2026-10-19 at `origin/main` `19180e63`;
+**Status:** STABLE (merged with stages A and B as PR #94, 2026-10-19; the round closed with stage C, PR #100, 2026-10-20 - [`typed-data-round.md`](typed-data-round.md). Measured 2026-10-19 at `origin/main` `19180e63`;
 section 5's verification fixes applied the same day).
 Group CS of the typed-data round ([`typed-data-round.md`](typed-data-round.md)
 section 2): the tool, its table and the CI ratchet are in; stages B and C

@@ -1,6 +1,6 @@
 # Group S33: Accession and Mighty Chop (MAGIC151, 154)
 
-**Status:** IN PROGRESS (2026-09-27). All 57 functions are ours
+**Status:** STABLE (2026-09-27; merged as PR #27, 2026-09-27). All 57 functions are ours
 (`src/game/magic_s33.cpp`, shadow name `magic_s33`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 114,000 rounds. 223 of 224 negative controls refused (one equivalent mutant, its near variant refused). Nothing recorded

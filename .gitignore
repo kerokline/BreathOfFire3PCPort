@@ -72,6 +72,9 @@ layout.bin
 # ...and the ledger's switch inventory: names and file:line from src/ and
 # docs/DIVERGENCE.md only (tools/ledger_switches.py, the ledger-fields round).
 !/analysis/ledger_switches.tsv
+# ...and the based build's cast list: our own source lines and type names, from
+# clang's AST of src/ (tools/ast_cast_census.py); CI's --check reads it.
+!/analysis/ast_casts.tsv
 # ...and the source-layout round's move map: where each function and file-local of src/game
 # moved, written by tools/move_funcs.py, read by tools/cite_lookup.py (docs/source-layout-round.md 2.4).
 !/analysis/tu_moves.tsv

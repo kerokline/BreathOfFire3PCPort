@@ -1,0 +1,133 @@
+# Recorded by BOF3X_RECORD (src/hook/input_script.cpp): one pad word a frame from
+# recipe frame 0. BOF3X_LANG=en-US BOF3X_FILTER=point - play it back with the same
+# language, since text timing differs between them. F12 wrote the shots;
+# F1..F11, and any key that ended a pause, are `key KEY 0` steps.
+# The owner's route, 2026-12-03: load, the fishing spot, three casts that fail (two with a coin, which
+# stayed in the inventory; one with a worm, which was used up), each confirmed out of the failure
+# through the fishing panel's stage 8 (LeaderPanel_S8Leave): the recipe for quicksave unit Y2d
+# (docs/yield-site-record.md 3 and 5). 5,108 frames: --minutes 5.
+# save masterAndManillo
+wait 40
+hold start 5
+wait 56
+hold start 7
+wait 5
+hold start 5
+wait 46
+hold circle 4
+wait 43
+hold circle 3
+wait 10
+hold circle 5
+wait 54
+hold down+left 38
+wait 42
+hold square+down 5
+hold square+down+left 32
+wait 21
+hold square+down 1
+hold square+down+left 26
+hold square+left 15
+hold square+up+left 16
+hold square+left 3
+hold square+down+left 15
+hold square+left 4
+hold square+up+left 19
+hold square+left 2
+hold square+down+left 7
+hold down+left 4
+wait 6
+hold circle 4
+wait 70
+hold circle 4
+wait 47
+hold circle 5
+wait 24
+hold circle 7
+wait 739
+hold circle 49
+wait 13
+hold triangle 4
+wait 26
+hold circle 3
+wait 10
+hold down 3
+wait 3
+hold circle 5
+wait 137
+hold cross 3
+wait 7
+hold cross 4
+wait 10
+hold cross 3
+wait 12
+hold circle 3
+wait 2
+hold circle 3
+wait 303
+hold circle 2
+wait 53
+hold circle 6
+wait 50
+hold circle 6
+wait 41
+hold circle 8
+wait 43
+hold circle 10
+wait 33
+hold circle 12
+wait 1079
+hold circle 1
+wait 37
+hold circle 4
+wait 17
+hold cross 4
+wait 8
+hold triangle 4
+wait 16
+hold circle 4
+wait 4
+hold down 5
+wait 6
+hold circle 3
+wait 21
+hold circle 5
+wait 4
+hold cross 4
+wait 5
+hold cross 4
+wait 12
+hold circle 5
+wait 3
+hold circle 4
+wait 754
+hold circle 4
+wait 136
+hold circle 3
+wait 84
+hold left 12
+hold circle+left 124
+hold left 1
+wait 35
+hold circle 4
+wait 47
+hold circle 5
+wait 21
+hold cross 4
+wait 7
+hold triangle 4
+wait 19
+hold circle 4
+wait 7
+hold down 4
+wait 28
+hold cross 4
+wait 11
+hold cross 4
+wait 47
+hold cross 4
+wait 17
+hold down 4
+wait 19
+hold circle 4
+wait 122

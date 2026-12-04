@@ -1,6 +1,6 @@
 # Group S35: Last Resort, Cure and Benediction (MAGIC167, 168, 169)
 
-**Status:** IN PROGRESS (2026-09-27). All 46 functions are ours
+**Status:** STABLE (2026-09-27; merged as PR #27, 2026-09-27). All 46 functions are ours
 (`src/game/magic_s35.cpp`, shadow name `magic_s35`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 92,000 rounds. 228 of 228 negative controls refused (227 by a count, one by a hang whose bounded variant was refused by a count). Nothing recorded casts

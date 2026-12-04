@@ -70,7 +70,14 @@ constexpr std::uintptr_t kTebStackBase = 0x08, kTebStackLimit = 0x10, kTebDeallo
 // the 32-bit build; on the 64-bit one a Fatal at or above 4 GB, where no
 // word of the game could hold it (x64-build-design.md 7.1).
 std::uint32_t Narrow(std::uintptr_t v, const char* what) {
-#if UINTPTR_MAX > 0xFFFFFFFFu
+#if defined(BOF3X_BASED)
+    // The based build: the main stack lies in the window, and its word is the
+    // address less the window's base (docs/based-image-design.md 2.2, 9.2).
+    if (v - image::g_window > 0xFFFFFFFFu)
+        Fatal("stackwatch: %s 0x%llX lies outside the window 0x%llX.., where no word of the game can hold it", what,
+              static_cast<unsigned long long>(v), static_cast<unsigned long long>(image::g_window));
+    return static_cast<std::uint32_t>(v - image::g_window);
+#elif UINTPTR_MAX > 0xFFFFFFFFu
     if (v > 0xFFFFFFFFu)
         Fatal("stackwatch: %s 0x%llX lies at or above 4 GB, where no word of the game can hold it", what,
               static_cast<unsigned long long>(v));
@@ -79,6 +86,22 @@ std::uint32_t Narrow(std::uintptr_t v, const char* what) {
 #endif
     return static_cast<std::uint32_t>(v);
 }
+
+// A code address - the image's entry point, a found thread's eip and eax -
+// compared and printed, never stored where the game reads a word. The 32-bit
+// word on the 32-bit and narrow builds, whose executable lies below 4 GB;
+// native in the based build, whose bof3x.exe lies above 4 GB and outside the
+// window, where no word of the game names it (docs/based-image-design.md 9.2,
+// 13). BOF3_CODE_AT and CodeAtArg print it: the narrow builds' text unchanged.
+#if defined(BOF3X_BASED)
+using CodeAt = std::uintptr_t;
+#define BOF3_CODE_AT "0x%llX"
+#define CodeAtArg(v) static_cast<unsigned long long>(v)
+#else
+using CodeAt = std::uint32_t;
+#define BOF3_CODE_AT "0x%08X"
+#define CodeAtArg(v) static_cast<unsigned>(v)
+#endif
 
 // The main thread, found at start-up.
 DWORD g_main_id;
@@ -179,14 +202,15 @@ void Below(std::uint32_t low, DWORD* state, DWORD* protect, std::uint32_t* size)
 struct MainThread {
     DWORD id = 0;
     const char* how = "not found";
-    std::uint32_t esp = 0, eip = 0, eax = 0;
+    std::uint32_t esp = 0;
+    CodeAt eip = 0, eax = 0;
     unsigned cw = 0, mxcsr = 0;
     bool context = false;
 };
 
 // The main thread: the one whose suspended context's eax is the entry point,
 // else the earliest created that is not this one.
-MainThread FindMain(std::uint32_t entry) {
+MainThread FindMain(CodeAt entry) {
     MainThread best;
     FILETIME best_time{0xFFFFFFFFu, 0xFFFFFFFFu};
     bool by_entry = false;
@@ -219,8 +243,13 @@ MainThread FindMain(std::uint32_t entry) {
         if (GetThreadContext(h, &ctx)) {
             c.context = true;
             c.esp = Narrow(ctx.Rsp, "a found thread's rsp");
+#if defined(BOF3X_BASED)
+            c.eip = ctx.Rip;   // code addresses, native (CodeAt)
+            c.eax = ctx.Rax;
+#else
             c.eip = Narrow(ctx.Rip, "a found thread's rip");
             c.eax = static_cast<std::uint32_t>(ctx.Rax);
+#endif
             c.cw = ctx.FltSave.ControlWord & 0xFFFF;
             c.mxcsr = ctx.FltSave.MxCsr;
         }
@@ -259,8 +288,15 @@ void StackWatch_Start() {
     const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(image + dos->e_lfanew);
     const auto reserve = static_cast<std::uint32_t>(nt->OptionalHeader.SizeOfStackReserve);
     const auto commit = static_cast<std::uint32_t>(nt->OptionalHeader.SizeOfStackCommit);
+#if defined(BOF3X_BASED)
+    // The based bof3x.exe lies above 4 GB: its entry is a native address,
+    // printed, not a word (CodeAt).
+    const CodeAt entry =
+        static_cast<std::uintptr_t>(nt->OptionalHeader.ImageBase) + nt->OptionalHeader.AddressOfEntryPoint;
+#else
     const std::uint32_t entry =
         Narrow(static_cast<std::uintptr_t>(nt->OptionalHeader.ImageBase) + nt->OptionalHeader.AddressOfEntryPoint, "the image's entry point");
+#endif
 
     // This thread's words. Hosted, the launcher's CreateRemoteThread: Windows'
     // new thread defaults, as the main thread starts with them too. In the
@@ -338,13 +374,13 @@ void StackWatch_Start() {
         state == MEM_COMMIT ? "committed" : state == MEM_RESERVE ? "reserved" : "free",
         (protect & PAGE_GUARD) ? " guard" : "");
     if (main.context && IsExeHost())
-        Log("stack: the main thread in Engine_Main: esp 0x%08X (0x%X below base; the image entry 0x%08X called Engine_Main); "
+        Log("stack: the main thread in Engine_Main: esp 0x%08X (0x%X below base; the image entry " BOF3_CODE_AT " called Engine_Main); "
             "x87 control word 0x%04X, MXCSR 0x%08X",
-            (unsigned)main.esp, (unsigned)(g_base - main.esp), (unsigned)entry, main.cw, main.mxcsr);
+            (unsigned)main.esp, (unsigned)(g_base - main.esp), CodeAtArg(entry), main.cw, main.mxcsr);
     else if (main.context)
-        Log("stack: main thread's first context: eip 0x%08X eax 0x%08X (entry 0x%08X) esp 0x%08X (0x%X below base); "
+        Log("stack: main thread's first context: eip " BOF3_CODE_AT " eax " BOF3_CODE_AT " (entry " BOF3_CODE_AT ") esp 0x%08X (0x%X below base); "
             "x87 control word 0x%04X, MXCSR 0x%08X",
-            (unsigned)main.eip, (unsigned)main.eax, (unsigned)entry, (unsigned)main.esp, (unsigned)(g_base - main.esp),
+            CodeAtArg(main.eip), CodeAtArg(main.eax), CodeAtArg(entry), (unsigned)main.esp, (unsigned)(g_base - main.esp),
             main.cw, main.mxcsr);
     char regions[512];
     Regions(g_dealloc, g_base, regions, sizeof regions);

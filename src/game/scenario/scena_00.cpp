@@ -125,7 +125,7 @@ void EnsureAnimation(uint32_t eax) {
 // 1 Scena00_EnterArea, 2 Scena00_Run; 3..14 are Scena00_Runs' entries (the
 // tables are one run of words), as Scena16_Frame's.
 extern "C" void __cdecl Scena00_Frame(void) {
-    reinterpret_cast<void (__cdecl*)()>(CodeAt(::bof3::Img(Scena00_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]), "Scena00_Frame"))();
+    CodeFn(void (__cdecl*)(), CodeAt(::bof3::Img(Scena00_States_addr), static_cast<signed char>(MoveScript_PartyRecords[0x62]), "Scena00_Frame"))();
 }
 
 // original 0x537F30: state 0, the chapter's start: call-table entry 0
@@ -340,7 +340,7 @@ extern "C" void __cdecl Scena00_Area18(void) {
 // original 0x5384F0: state 2, a tail jump through Scena00_Runs on the s8
 // MoveScript_Var7 - 0 and 1 a bare ret (0x437CC0), 2..11 the runs below.
 extern "C" void __cdecl Scena00_Run(void) {
-    reinterpret_cast<void (__cdecl*)()>(CodeAt(::bof3::Img(Scena00_Runs_addr), MoveScript_Var7, "Scena00_Run"))();
+    CodeFn(void (__cdecl*)(), CodeAt(::bof3::Img(Scena00_Runs_addr), MoveScript_Var7, "Scena00_Run"))();
 }
 
 // original 0x538500: run 2, steps 0..7 (a jump table; past 7 nothing).
@@ -1150,7 +1150,7 @@ extern "C" void __cdecl Scena00_Steer(void) {
 // a bare ret, and ours aborts where the original would jump past it.
 extern "C" void __cdecl Scena00_ObjectHook(unsigned char* object) {
     unsigned char* const row = Row();
-    const auto fn = reinterpret_cast<void (__cdecl*)(unsigned char*, unsigned char*)>(
+    const auto fn = CodeFn(void (__cdecl*)(unsigned char*, unsigned char*), 
         CodeAt(::bof3::Img(Scena00_ObjectHooks_addr), object[0x86], "Scena00_ObjectHook"));
     fn(object, row);
 }

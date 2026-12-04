@@ -228,7 +228,7 @@ void save_menu::ReadSummaries(const unsigned char* table, unsigned char* summari
 
 void SaveLists_Arm() {
     static const std::uint8_t was = 0, is = 1;
-    const bool on = bof3::PatchBytes("SaveLists", AddrSaveMenu(&save_menu::g_lists_split), &was, &is, 1);
+    const bool on = bof3::PatchBytes("SaveLists", &save_menu::g_lists_split, &was, &is, 1);
     bof3::Log("SaveLists   the save lists split (quicksave draft B): %s",
               on ? "the saves listed as BISLPS0?.DAT, sixteen at most" : "off (BOF3X_ORIGINAL): BISLPS??.DAT, unbounded");
 }

@@ -1,6 +1,6 @@
 # Group S37: Magma Breath, Geo / Gaea's Breath and Combustion (MAGIC219, 220/221, 222)
 
-**Status:** IN PROGRESS (2026-09-27). All 60 functions are ours
+**Status:** STABLE (2026-09-27; merged as PR #27, 2026-09-27). All 60 functions are ours
 (`src/game/magic_s37.cpp`, shadow name `magic_s37`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 120,000 rounds. 334 negative controls planted: 331 refused by a count (exit 3), one (H4) by a fault with its near variant (H4b) refused by a count, two equivalent (G48, G51) with their near variants refused. Nothing recorded

@@ -1,6 +1,6 @@
 # World 1, areas 65 and 67: the world map's fourth copy, and area 67's handlers
 
-**Status:** IN PROGRESS (2026-09-28) - 49 functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 49 functions ours
 (`src/game/area_w1e.cpp`, shadow name `area_w1e`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), one `Run` per area:
 0 mismatches in 196,000 rounds (in this worktree); 95 controls planted, 95 refused (93 by a count, 2 by a fault, the fault's variant by a count) (section 7). Fuzz only: no

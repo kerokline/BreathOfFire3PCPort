@@ -27,6 +27,9 @@
 #include "bof3/symbols.gen.h"
 #include "common/asm_name.h"
 #include "game/crt_rest.h"
+#if defined(BOF3X_BASED)
+#include "game/arena_alloc.h"
+#endif
 #include "game/display_env_callees.h"
 #include "game/mode_flow.h"
 #include "game/music_loops.h"
@@ -170,7 +173,7 @@ namespace sound {
 void KeyOffEffectVoices() {
     for (std::uint32_t voice = 16; voice <= 23; ++voice) {
         const std::uint32_t channel = voice >= 0x17 ? voice - 0x17 : voice;
-        void* const playing = reinterpret_cast<void*>(Sound_Channels[channel]);
+        void* const playing = Wide(void*, Sound_Channels[channel]);
         if (!playing) continue;
         g.sndbuf_stop(playing);
         Sound_Channels[channel] = 0;
@@ -307,7 +310,10 @@ namespace sound { std::uint32_t ResumeSkip(std::uint32_t target, int loops, int 
         return 0;
     }
     if (!Music_Decoder) return 0;
-    static unsigned char scratch[kHalf];
+    // Music_Decode narrows its destination to a word (sound::Address) when no
+    // measured loop row is set: the room of ours when based, taken at the
+    // first skip (docs/based-image-census.md 11.3).
+    static BOF3_IN_WINDOW(unsigned char[kHalf], scratch);
     const int saved_loops = Music_Loops;
     Music_Loops = loops;  // the original sets it after the first half; the skip runs on the new track's
     Music_Finished = 0;
@@ -1373,10 +1379,15 @@ struct FakeBuf {
     const unsigned char* wave;
     std::uint32_t hash;
 };
-FakeBuf g_fakes[256];
+// The stand-ins are held in the game's words (Snd_Device, a bank entry,
+// SndStream_Buffer, Sound_Channels) as the live objects are: in the based
+// build they lie in the room of ours, as sound_sdl's do
+// (docs/based-image-design.md 5.2). The self-test runs in the based ELF under
+// BOF3X_SELFTEST_ONLY.
+BOF3_IN_WINDOW(FakeBuf[256], g_fakes);
 unsigned g_fake_count;
 const void* g_fake_vtable[0x54 / 4];
-FakeBuf g_fake_device;
+BOF3_IN_WINDOW(FakeBuf, g_fake_device);
 
 FakeBuf* Self(void* p) { return static_cast<FakeBuf*>(p); }
 std::int32_t __stdcall FkUnexpected(void*) { bof3::Fatal("SOUND self-test: a DirectSound method the stand-in buffer lacks"); }
@@ -1611,16 +1622,25 @@ void Fades() {
 
 // --- the banks ---------------------------------------------------------------
 
-void Put32(std::vector<unsigned char>& v, std::uint32_t x) {
+// A bank's payload is named by a word Snd_LoadBank narrows (sound.cpp): in the
+// based build its bytes come from the game's heap, the arena inside the window,
+// as a file block on the game's path does (docs/based-image-census.md 10.3).
+#if defined(BOF3X_BASED)
+using PayloadBytes = std::vector<unsigned char, ::bof3::ArenaAllocator<unsigned char>>;
+#else
+using PayloadBytes = std::vector<unsigned char>;
+#endif
+
+void Put32(PayloadBytes& v, std::uint32_t x) {
     for (int i = 0; i < 4; ++i) v.push_back(static_cast<unsigned char>(x >> (8 * i)));
 }
-void PutTag(std::vector<unsigned char>& v, const char* t) { v.insert(v.end(), t, t + 4); }
+void PutTag(PayloadBytes& v, const char* t) { v.insert(v.end(), t, t + 4); }
 
 // A kind-2 chunk's payload as Snd_LoadBank takes it: 0x380 bytes of head
 // (cues, then the voice entries' offsets from the payload's start), then
 // `voices` RIFF waves.
-std::vector<unsigned char> Payload(unsigned seed, unsigned voices) {
-    std::vector<unsigned char> p(0x380, 0);
+PayloadBytes Payload(unsigned seed, unsigned voices) {
+    PayloadBytes p(0x380, 0);
     for (unsigned i = 0; i < 0x180; ++i) p[i] = static_cast<unsigned char>(i * seed + 1);
     for (unsigned v = 0; v < voices; ++v) {
         const std::uint32_t offset = static_cast<std::uint32_t>(p.size());
@@ -1662,7 +1682,7 @@ void __cdecl TsStreamPlay(const unsigned char* wave) {
 
 void Banks() {
     Snd_Device = &g_fake_device;
-    const std::vector<unsigned char> one = Payload(3, 5), three = Payload(5, 3), one_again = Payload(7, 4), two = Payload(11, 2);
+    const PayloadBytes one = Payload(3, 5), three = Payload(5, 3), one_again = Payload(7, 4), two = Payload(11, 2);
     ::Snd_LoadBank(1, one.data(), static_cast<unsigned>(one.size()));
     ::Snd_LoadBank(3, three.data(), static_cast<unsigned>(three.size()));
     FakeBuf* const loop_a = EntryBuffer(0, 2);
@@ -1675,7 +1695,7 @@ void Banks() {
     loop_b->playing = true, loop_b->frequency = 11025, loop_b->position = 0x40;
     quiet->frequency = 8000;
     // a voice stream playing from the last stream's file
-    const std::vector<unsigned char> voice = Payload(13, 1);
+    const PayloadBytes voice = Payload(13, 1);
     const std::size_t voice_bytes = voice.size() - 0x380;
     void* const stream = TestMalloc(static_cast<unsigned>(voice_bytes));
     std::memcpy(stream, voice.data() + 0x380, voice_bytes);
@@ -1710,7 +1730,7 @@ void Banks() {
         std::memcpy(&take_data, take.banks + b * kBankBytes + kBankData, 4);
         if ((data == 0) != (take_data == 0)) equal = false;
         if (!data) continue;
-        const std::vector<unsigned char>& payload = b == 0 ? one : three;
+        const PayloadBytes& payload = b == 0 ? one : three;
         equal = equal && b != 1 && HeapBlockBytes(At(data)) == payload.size() - 0x380 &&
                 std::memcmp(At(data), payload.data() + 0x380, payload.size() - 0x380) == 0;
         for (unsigned e = 0; e < 64; ++e) {
@@ -1800,7 +1820,7 @@ void Music(bool playing) {
     sound::g_resume = Resume{};
     sound::g_resume.remembered = true, sound::g_resume.track = 91, sound::g_resume.sample = 12345;
     // a voice stream playing beside the music (D406: it comes back after the music's start)
-    const std::vector<unsigned char> voice = Payload(17, 1);
+    const PayloadBytes voice = Payload(17, 1);
     const std::size_t voice_bytes = voice.size() - 0x380;
     void* const stream = TestMalloc(static_cast<unsigned>(voice_bytes));
     std::memcpy(stream, voice.data() + 0x380, voice_bytes);

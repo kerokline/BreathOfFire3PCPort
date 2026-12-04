@@ -1,6 +1,6 @@
 # Group S15: Chill, Foretell and Influence (MAGIC067, 068, 069)
 
-**Status:** IN PROGRESS (2026-09-26). All 52 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 52 functions are ours
 (`src/game/magic_s15.cpp`, shadow name `magic_s15`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 104,000 rounds. 251 of 254 negative controls refused, 3 equivalent mutants recorded with a refused near variant each. Nothing recorded

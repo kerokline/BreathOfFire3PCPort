@@ -63,7 +63,11 @@ constexpr std::uint32_t kTintFrom = 0x7E06F0;              // records less a mar
 constexpr unsigned kTintSpan = kTints * kTintBytes + (0x7E0700 - kTintFrom);
 constexpr unsigned kStripWords = 0xFFFF + 0xFF0 + 1;      // the highest index: row 255, column 255, 4079 on
 
-unsigned char g_sprites[kSprites * kSpriteBytes];
+// The fuzz's own sprites, whose words the game's Sprite_Current holds during a
+// round (kRegions, made at start-up in every build): in the window in the
+// based build (common/image_base.h BOF3_IN_WINDOW), the array as before on
+// the others.
+BOF3_IN_WINDOW(unsigned char[kSprites * kSpriteBytes], g_sprites);
 struct Entry { std::uint32_t what, current, a; };
 Entry g_log[kLog];
 unsigned g_log_n, g_seed;

@@ -106,6 +106,19 @@ bool g_active;
 }  // namespace
 
 int __stdcall Create(void** decoder) {
+#if defined(BOF3X_BASED)
+    // The game holds the decoder in a word (Music_Decoder) and reads its frame
+    // through one: in the based build it comes from the arena, inside the
+    // window (docs/based-image-design.md 5.2), constructed in place.
+    static_assert(alignof(Decoder) <= 16, "the arena's blocks are 16-byte aligned");
+    void* const block = Crt_malloc(sizeof(Decoder));
+    if (!block) bof3::Fatal("DIV-0091: the game's heap has no %u bytes for a decoder", static_cast<unsigned>(sizeof(Decoder)));
+    Decoder* d = new (block) Decoder();
+    std::memset(d, 0, sizeof *d);
+    // The frame's place as the 32-bit word the game reads at +0x14: a word of
+    // the window (design 9.2).
+    d->frame = Low32(&d->frame_store);
+#else
     Decoder* d = new Decoder();
     std::memset(d, 0, sizeof *d);
     // The frame's place as the 32-bit word the game reads at +0x14: the heap
@@ -117,6 +130,7 @@ int __stdcall Create(void** decoder) {
         bof3::Fatal("DIV-0091: the decoder at %p lies above 4 GB, where the game's word for its frame cannot reach it",
                     static_cast<void*>(d));
     d->frame = static_cast<std::uint32_t>(frame);
+#endif
     mp3dec_init(&d->dec);
     *decoder = d;
     return 0;
@@ -280,7 +294,12 @@ int __stdcall Seek(void* decoder, int position) {
 
 int __stdcall Destroy(void* decoder) {
     delete D(decoder)->clip;
+#if defined(BOF3X_BASED)
+    D(decoder)->~Decoder();   // Create's block, the arena's
+    Crt_free(decoder);
+#else
     delete D(decoder);
+#endif
     return 0;
 }
 
@@ -333,7 +352,31 @@ std::uint32_t FrameBytes(void* decoder) {
 
 // As Music_OpenDecoder opens, Music_Decode decodes and rewinds, Music_Release
 // destroys. `replay` frames are decoded again after Seek(0) and compared.
+#if defined(BOF3X_BASED)
+// The based build: the file's bytes in a block of the game's heap for one
+// DecodeAll. The callers read the file into a std::vector, on the C runtime's
+// heap, outside the window; the name size@address hands the decoder the bytes
+// as a word, which Open widens as window + word (Music_OpenDecoder's road). The
+// game's heap is the arena there, inside the window
+// (docs/based-image-design.md 5.3), so a copy there is a place a word names.
+// Freed when DecodeAll returns, on every road out.
+struct WindowCopy {
+    std::uint8_t* bytes;
+    WindowCopy(const std::uint8_t* data, std::uint32_t size) : bytes(static_cast<std::uint8_t*>(Crt_malloc(size ? size : 1))) {
+        if (!bytes) bof3::Fatal("DIV-0091: the game's heap has no %u bytes for a copy of the file to decode", size);
+        if (size) std::memcpy(bytes, data, size);
+    }
+    ~WindowCopy() { Crt_free(bytes); }
+    WindowCopy(const WindowCopy&) = delete;
+    WindowCopy& operator=(const WindowCopy&) = delete;
+};
+#endif
+
 void DecodeAll(const Entries& e, const std::uint8_t* data, std::uint32_t size, std::uint32_t replay, Run* run) {
+#if defined(BOF3X_BASED)
+    const WindowCopy copy(data, size);
+    data = copy.bytes;
+#endif
     *run = Run();
     void* decoder = nullptr;
     if (e.create(&decoder) != 0) return;

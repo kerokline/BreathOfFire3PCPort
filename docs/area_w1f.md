@@ -1,6 +1,6 @@
 # World 1, areas 68..69 and 71..75: the band `0x40CEF0..0x40EB90`
 
-**Status:** IN PROGRESS (2026-09-28) - 59 functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 59 functions ours
 (`src/game/area_w1f.cpp`, shadow name `area_w1f`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), one `Run` per area:
 0 mismatches in 354,000 rounds (in this worktree); 374 controls planted, 371 refused by a count, 3 equivalent (each with a refused variant) (section 4).

@@ -1,6 +1,6 @@
 # The chapter call tables' entries: `Scena<NN>_*` and `ScenaCall_*` at `0x519890..0x51AC50` (group CALLS)
 
-**Status:** IN PROGRESS (2026-09-27) - 98 functions ours through the
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - 98 functions ours through the
 scenario harness, 0 mismatches in 294,000 rounds; 106 of 106 controls
 refused. Fuzz only. Round ten wave two group CALLS
 ([`takeover-queue-round10.md`](takeover-queue-round10.md) section 6).

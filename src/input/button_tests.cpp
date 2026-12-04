@@ -30,25 +30,25 @@ struct Site {
 };
 constexpr Site kSites[] = {
     // the fishing (stage 1, the reel, the catch, the panel, the look)
-    {"LeaderPanel_S1Buttons", 0x528A90, 0x0074},
-    {"LeaderPanel_S1Buttons", 0x528A90, 0x0004},
-    {"LeaderPanel_S1Buttons", 0x528A90, 0x0010},
-    {"LeaderPanel_S1Buttons", 0x528A90, 0x0020},
-    {"LeaderPanel_S1Buttons", 0x528A90, 0x0040},
-    {"LeaderPanel_S1Choose", 0x528CD0, 0x0060},
-    {"LeaderPanel_S1Choose", 0x528CD0, 0x0040},
-    {"LeaderPanel_S2Steer", 0x529070, 0x0020},
-    {"LeaderPanel_S3Run", 0x5291D0, 0x0040},
-    {"LeaderPanel_S3Run", 0x5291D0, 0x0020},
-    {"LeaderPanel_S4Run", 0x5295F0, 0x0020},
-    {"LeaderPanel_S4Count", 0x529AE0, 0x0020},
-    {"LeaderPanel_S4Take", 0x529C70, 0x0060},
-    {"LeaderPanel_S4ResultWait", 0x529E70, 0x0060},
-    {"LeaderPanel_S4Again", 0x529FA0, 0x0060},
-    {"LeaderPanel_S4Again", 0x529FA0, 0x0020},
-    {"LeaderPanel_Leave", 0x52A280, 0x0060},
-    {"LeaderPanel_S10Look", 0x52AF80, 0x0040},
-    {"LeaderPanel_PressLatch", 0x52B460, 0xE020},
+    {"FishingPanel_S1Buttons", 0x528A90, 0x0074},
+    {"FishingPanel_S1Buttons", 0x528A90, 0x0004},
+    {"FishingPanel_S1Buttons", 0x528A90, 0x0010},
+    {"FishingPanel_S1Buttons", 0x528A90, 0x0020},
+    {"FishingPanel_S1Buttons", 0x528A90, 0x0040},
+    {"FishingPanel_S1Choose", 0x528CD0, 0x0060},
+    {"FishingPanel_S1Choose", 0x528CD0, 0x0040},
+    {"FishingPanel_S2Steer", 0x529070, 0x0020},
+    {"FishingPanel_S3Run", 0x5291D0, 0x0040},
+    {"FishingPanel_S3Run", 0x5291D0, 0x0020},
+    {"FishingPanel_S4Run", 0x5295F0, 0x0020},
+    {"FishingPanel_S4Count", 0x529AE0, 0x0020},
+    {"FishingPanel_S4Take", 0x529C70, 0x0060},
+    {"FishingPanel_S4ResultWait", 0x529E70, 0x0060},
+    {"FishingPanel_S4Again", 0x529FA0, 0x0060},
+    {"FishingPanel_S4Again", 0x529FA0, 0x0020},
+    {"FishingPanel_Leave", 0x52A280, 0x0060},
+    {"FishingPanel_S10Look", 0x52AF80, 0x0040},
+    {"FishingPanel_PressLatch", 0x52B460, 0xE020},
     // the field minigames
     {"Area75_PlayerPress", 0x40E520, 0x0020},      // the rope pull
     {"Area75_EarlyPress", 0x40E5A0, 0x0020},
@@ -193,12 +193,12 @@ unsigned PureMasks() {
         if (got != Swap(m)) Bad("the swap's pad mask", "Battle_CommandPadMasks", m, got);
         ++n;
     }
-    // LeaderPanel_S1Buttons's exact match, its four bits one by one: a press
+    // FishingPanel_S1Buttons's exact match, its four bits one by one: a press
     // of the swapped button lands on Japan's case; a press of two lands on none.
     for (U16 press = 0; press < 0x100; ++press) {
         const U16 back = sg::ApplyInverse(t, static_cast<U16>(press & sg::Apply(t, 0x74)));
         const U16 want = static_cast<U16>(Swap(press) & 0x74);
-        if (back != want) Bad("S1Buttons' case under the swap", "LeaderPanel_S1Buttons", press, back);
+        if (back != want) Bad("S1Buttons' case under the swap", "FishingPanel_S1Buttons", press, back);
         ++n;
     }
     return n;
@@ -217,7 +217,7 @@ const Cell kCells[] = {
     {::bof3::Img(0x7E1361), 1},    // record 3 +1
     {::bof3::Img(0x90412E), 1},    // the fishing's item bytes
     {::bof3::Img(0x904130), 1},
-    {::bof3::Img(0x6BC708), 2},    // LeaderPanel_PressLatch's two, LeaderPanel_S1Buttons' warned byte
+    {::bof3::Img(0x6BC708), 2},    // FishingPanel_PressLatch's two, FishingPanel_S1Buttons' warned byte
     {::bof3::Img(0x6BC717), 1},
     {::bof3::Img(0x676284), 1},    // kind 0x8C's frame count
     {::bof3::Img(0x67628C), 2},    // its count
@@ -246,7 +246,7 @@ void RestoreCells(const Saved& s) {
 
 unsigned char g_scratch[0x200];
 
-// One run of LeaderPanel_S1Buttons with the item byte 0 (the cast's path that
+// One run of FishingPanel_S1Buttons with the item byte 0 (the cast's path that
 // calls nothing): the leader's +2 / +3 and records 1 and 3.
 U RunS1(U16 press) {
     std::memset(g_scratch, 0, sizeof g_scratch);
@@ -259,7 +259,7 @@ U RunS1(U16 press) {
     B(::bof3::Img(0x904130)) = 1;
     Effect1e_Choice = 0;
     Input_Pressed = press;
-    ::LeaderPanel_S1Buttons();
+    ::FishingPanel_S1Buttons();
     return static_cast<U>(g_scratch[2]) | static_cast<U>(g_scratch[3]) << 8 | static_cast<std::uint32_t>(Effect_Objects[1].state) << 16 |
            static_cast<std::uint32_t>(Effect_Objects[3].state) << 24;
 }
@@ -267,7 +267,7 @@ U RunLatch(U16 press) {
     Effect1e_PressNow = 0x5A;
     Effect1e_PressWas = 0;
     Input_Pressed = press;
-    ::LeaderPanel_PressLatch();
+    ::FishingPanel_PressLatch();
     return static_cast<std::uint32_t>(Effect1e_PressWas) | static_cast<std::uint32_t>(Effect1e_PressNow) << 8;
 }
 U RunReady(U16 press) {
@@ -313,8 +313,8 @@ struct Live {
     U (*run)(U16);
 };
 constexpr Live kLive[] = {
-    {"LeaderPanel_S1Buttons", &RunS1},
-    {"LeaderPanel_PressLatch", &RunLatch},
+    {"FishingPanel_S1Buttons", &RunS1},
+    {"FishingPanel_PressLatch", &RunLatch},
     {"EffectKind8C_Ready", &RunReady},
     {"EffectKind8C_CountPress", &RunCountPress},
     {"BattleMenu_CommandSelect", &RunCross},
@@ -355,7 +355,7 @@ unsigned LiveRuns(bool& ran) {
     unsigned n = 0;
     // The checks have teeth: under Japan's words circle and cross differ at
     // S1Buttons and kind 0x8C.
-    if (identity[0][6] == identity[0][7]) Bad("S1Buttons: circle and cross alike", "LeaderPanel_S1Buttons", 0x20, 0x40);
+    if (identity[0][6] == identity[0][7]) Bad("S1Buttons: circle and cross alike", "FishingPanel_S1Buttons", 0x20, 0x40);
     if (identity[2][6] == identity[2][7]) Bad("8C_Ready: circle and cross alike", "EffectKind8C_Ready", 0x20, 0x40);
     // ... and L1 and R1 differ at the command cross (kPresses[3] L1, [4] R1),
     // each on a command, as the d-pad's up (kPresses[13]) is.

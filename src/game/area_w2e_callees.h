@@ -113,8 +113,8 @@ constexpr unsigned kUploadSlots = 20;
 // --- area 104's own tables (its descriptor 0x61BB38) --------------------------------
 // kA104LeaderStates: now Area104_LeaderStates (symbols.toml). 2: Area104_LeaderIdle, Area104_LeaderStep (by the leader's +2)
 constexpr unsigned kA104LeaderStateCount = 2;
-// kA104Kind5CStates: now Area104_Kind5CStates (symbols.toml). 5: kind 0x5C's states by +1 (the last, 0x41C5B0, AR3B's)
-constexpr unsigned kA104Kind5CStateCount = 5;
+// kA104BoatStates: now Area104_BoatStates (symbols.toml). 5: kind 0x5C's states by +1 (the last, 0x41C5B0, AR3B's)
+constexpr unsigned kA104BoatStateCount = 5;
 constexpr U kA104EntryPlus8 = 8;           // Sprite_InitFromEntry(descriptor[+8] + 8)
 // kA106Cells: now Area106_Cells (symbols.toml). four (x, z) byte pairs: area 106's handler 2
 constexpr ::bof3::image::Va kA106CellsEnd{0x61C6BC};
@@ -161,8 +161,8 @@ constexpr ::bof3::image::CodeVa kTurnToward121{bof3::addr::Area121_DirectionTo};
 constexpr ::bof3::image::CodeVa kMenuButton121{bof3::addr::Area121_MenuButton};
 constexpr ::bof3::image::CodeVa kHoldButton121{bof3::addr::Area121_Request4Button};
 constexpr ::bof3::image::CodeVa kTurnKeys121{bof3::addr::Area121_TurnInput};
-constexpr ::bof3::image::CodeVa kGaugeFrame121{bof3::addr::Area121_GaugeSprite};
-constexpr ::bof3::image::CodeVa kKind5CState4{bof3::addr::Area121_RingRise};
+constexpr ::bof3::image::CodeVa kGaugeFrame121{bof3::addr::Area121_DrawEnginePlate};
+constexpr ::bof3::image::CodeVa kSteamRise{bof3::addr::Area121_SteamRise};
 constexpr ::bof3::image::CodeVa kSetPolyF3{bof3::addr::Gpu_SetPolyF3};
 
 }  // namespace area_w2e

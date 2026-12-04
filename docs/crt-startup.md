@@ -590,3 +590,26 @@ BOF3X_STACKWATCH=1`, three identical runs):
   (a battle with the effect engine's recursion) would raise the measured
   number, not the rule.
 
+
+### 11.5 x86-64: three guard pages, and a commit with gaps (2026-12-03)
+
+The narrow 64-bit exe's main thread (`bof3x.log`'s `stack:` lines, the
+`shop` route's take at Frame_Counter 290): reserve 0x100000, commit 0x10000,
+base 0x160000, and **0x3000 of guard under the commit** - `0x0014D000+0x3000
+commit/0x104` - three pages where the 32-bit process has two. Slices are
+0x8000 there (`task_switch_x86_64.h`), so with `Task_StackTop` at 0x157780
+slice 1's top is 0x14F780 and slice 2's 0x147780: past the commit, and slice
+2's first touch (`Task_Create`'s entry store, 0x147650) lands on the lowest
+guard page once slice 1 has moved the guard down. Windows commits that page
+and leaves the two above it guarded, so the committed run under the stack's
+top **is no longer one run**: committed, guarded, committed.
+
+Anything that measures "committed from the top down" stops at the first
+guard page. The quicksave's take did (`snapshot.cpp` `ArenaCommitted`): it
+copied the arena down to 0x14A000 (0xD780 bytes) while task 2's saved sp was
+0x1475A8, so an exact load ran task 2 on whatever the loading process had
+there - zeros - and jumped to 0 (`CRASH 0: executing 0x0000000000000000`,
+`rsp` 0x147690 = the saved sp + the 0xE8 popped). The take now probes all
+four slices on the main thread first, as the load always did, and refuses
+if a task's saved sp lies outside the arena it copies. A side effect: after
+an F6 or F7, 11.4's exit numbers name the probe's depth, not the run's.

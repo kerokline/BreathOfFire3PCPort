@@ -1,6 +1,6 @@
 # Group S25: four spell overlays (MAGIC107..110)
 
-**Status:** IN PROGRESS (2026-09-26). All 56 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 56 functions are ours
 (`src/game/magic_s25.cpp`, shadow name `magic_s25`) and fuzzed headless through
 the shared harness: 0 mismatches in 112,000 rounds. 113 negative controls planted one at a time: 107 refused by a count in the function they touch; the six not refused are equivalent mutants (section 3). Only the
 fuzz covers this group: no recorded route casts any of these spells, so it

@@ -29,7 +29,9 @@ unsigned char g_cells[kRows][kColumns][4];
 unsigned short g_runs[kRows][kColumns];
 
 // Layer -1's DrawLayers-shaped record and its draw-table cells (key, item).
-std::uint32_t g_extra[12];
+// The game's layer walk names it by a word: the room of ours when based
+// (docs/based-image-design.md 5.2).
+BOF3_IN_WINDOW(std::uint32_t[12], g_extra);
 constexpr unsigned kTableMax = 64;   // a layer -1 walk is at most 33 cells
 unsigned g_table_key[kTableMax], g_table_item[kTableMax];
 unsigned g_table_n;

@@ -146,7 +146,9 @@ U HeightAt(const char* who, std::int32_t column) {
     return ::bof3::Img(EffectKind6B_Heights_addr) + 2u * static_cast<U>(column);
 }
 
-alignas(4) unsigned char g_particles[at::kPixelRoom * at::kPixelStride];
+// A word of the effect's record names it: the room of ours when based
+// (docs/based-image-design.md 5.2).
+BOF3_IN_WINDOW_ALIGNED(4, unsigned char[at::kPixelRoom * at::kPixelStride], g_particles);
 
 U Particles() { return effect_2c::g_ash_room ? AddressOfEffect2c(g_particles) : ::bof3::Img(at::kPixels.v); }
 

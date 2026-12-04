@@ -454,13 +454,13 @@ endif()
 # the helpers' based branches (common/image_base.h, common/code_word.h) and
 # their compile-time refusals - Wide of a function type, Low32 of a function
 # pointer (the owner, 2026-12-01, item 12a) - are checked from stage B's first
-# unit. Compile only until stage C: the window, the room of ours and the code
-# lookup are not written, so the preset linux-x86_64-based builds
-# bof3x_compile and the ELF is left out of `all`. Linux x86-64 alone for now
-# (the Windows based start-up is stage B's WB5c).
-option(BOF3X_BASED "Compile the based image's objects (no link until stage C; docs/based-image-design.md)" OFF)
-if(BOF3X_BASED AND (WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8))
-  message(FATAL_ERROR "BOF3X_BASED: the based build is 64-bit Linux alone in stage B (docs/wide-image-stage-b.md)")
+# unit. The ELF's based link is cmake/linux_target.cmake's. On Windows
+# (docs/based-image-design.md 13, stage C's WC1-e) the based tree links
+# bof3x.dll high and writes the based bof3x.exe beside it, both in `all`
+# (below, at the DLL's link and at bof3x.exe).
+option(BOF3X_BASED "Build the based image (docs/based-image-design.md)" OFF)
+if(BOF3X_BASED AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+  message(FATAL_ERROR "BOF3X_BASED: the based build is 64-bit alone (docs/based-image-design.md 3)")
 endif()
 if(NOT WIN32)
   include(cmake/linux_target.cmake)
@@ -493,7 +493,27 @@ target_link_libraries(bof3x PRIVATE bof3x_media d3d11 dxgi d3dcompiler_47 uuid w
 # KEPT: when the range is taken the loader still relocates rather than
 # failing to load (the hosted build inside BOF3.exe), and the quicksave's
 # header check refuses the mismatch.
-target_link_options(bof3x PRIVATE -Wl,--disable-dynamicbase -Wl,--image-base,0x10000000)
+# The based build (BOF3X_BASED, the preset x86_64-based) links the DLL high
+# instead: DYNAMIC_BASE with HIGH_ENTROPY_VA, no --image-base, so lld's DLL
+# default 0x180000000 and the loader's choice above 4 GB (the owner's call 4,
+# 2026-12-03; docs/based-image-design.md 13.8, its "high" column). With the
+# executable, the stacks and the heap high too (13.1), nothing of ours lies
+# below 4 GB, so a narrowing of our address that the census missed faults on
+# Windows as on Linux. A quicksave's DLL base is then exact while the DLL
+# keeps its base and loads by name otherwise, the based ELF's rule. The
+# relocation section is kept, as in the narrow DLL, and make_exe.py's verify
+# checks it is there, both bits set, and no CETCOMPAT.
+if(BOF3X_BASED)
+  target_link_options(bof3x PRIVATE -Wl,--dynamicbase -Wl,--high-entropy-va)
+else()
+  target_link_options(bof3x PRIVATE -Wl,--disable-dynamicbase -Wl,--image-base,0x10000000)
+endif()
+if(BOF3X_BASED)
+  target_compile_definitions(bof3x PRIVATE BOF3X_BASED=1)
+  # The room of ours (docs/based-image-design.md 5.1) and the window's
+  # .CRT$XCB entry (2.3): the based build's alone.
+  target_sources(bof3x PRIVATE src/common/window_room.cpp src/hook/exe_window_win32.cpp)
+endif()
 
 # --- bof3x.exe, our own executable (docs/state3-design.md section 1.3) ------
 # Written by tools/make_exe.py, not linked: lld will not place a section
@@ -508,6 +528,15 @@ target_link_options(bof3x PRIVATE -Wl,--disable-dynamicbase -Wl,--image-base,0x1
 # The target depends on a stamp, not on bof3x.exe itself: CMake reads a
 # DEPENDS path named <target>.exe as the target `bof3x` (the DLL) and drops
 # the file rule (measured 2026-10-11: the command never ran).
+# The based tree (BOF3X_BASED) writes the based executable instead,
+# make_exe.py --based (docs/based-image-design.md 13): not the image but its
+# start - .text, .idata and .rsrc at 0x140000000, DYNAMIC_BASE and
+# HIGH_ENTROPY_VA, no .stub, .game or .pool (the based DLL's window holds
+# the image) - and verifies the DLL's high link with it.
+set(_exe_based_arg "")
+if(BOF3X_BASED)
+  set(_exe_based_arg --based)
+endif()
 set(_exe_out "${CMAKE_BINARY_DIR}/bof3x.exe")
 set(_exe_stamp "${CMAKE_BINARY_DIR}/bof3x_exe.verified")
 add_custom_command(
@@ -516,7 +545,7 @@ add_custom_command(
           --layout "${CMAKE_SOURCE_DIR}/src/hook/exe_layout.h"
           --dll "$<TARGET_FILE:bof3x>"
           --version "${PROJECT_VERSION}" --version-tag "${BOF3X_VERSION_TAG}"
-          --width ${BOF3X_WIDTH}
+          --width ${BOF3X_WIDTH} ${_exe_based_arg}
           --out "${_exe_out}"
   COMMAND "${CMAKE_COMMAND}" -E touch "${_exe_stamp}"
   DEPENDS bof3x
@@ -534,26 +563,31 @@ add_custom_target(bof3x_exe ALL DEPENDS "${_exe_stamp}")
 # the 16 MB window and off Capcom's range 0x400000..0x98F000, which the engine
 # then fences, so an address left absolute faults at its own VA. Started only
 # by the launcher's developer switch BOF3X_IMAGEBASE=0xA00000; never shipped.
-set(_exe_moved_out "${CMAKE_BINARY_DIR}/bof3x-A00000.exe")
-set(_exe_moved_stamp "${CMAKE_BINARY_DIR}/bof3x_exe_A00000.verified")
-add_custom_command(
-  OUTPUT "${_exe_moved_out}" "${_exe_moved_stamp}"
-  COMMAND "${BOF3X_PYTHON}" "${CMAKE_SOURCE_DIR}/tools/make_exe.py"
-          --layout "${CMAKE_SOURCE_DIR}/src/hook/exe_layout.h"
-          --dll "$<TARGET_FILE:bof3x>"
-          --version "${PROJECT_VERSION}" --version-tag "${BOF3X_VERSION_TAG}"
-          --width ${BOF3X_WIDTH} --image-base 0xA00000
-          --out "${_exe_moved_out}"
-  COMMAND "${CMAKE_COMMAND}" -E touch "${_exe_moved_stamp}"
-  DEPENDS bof3x
-          "${CMAKE_SOURCE_DIR}/tools/make_exe.py"
-          "${CMAKE_SOURCE_DIR}/tools/pe_read.py"
-          "${CMAKE_SOURCE_DIR}/src/hook/exe_layout.h"
-          "${CMAKE_SOURCE_DIR}/data/icon/bof3x.ico"
-          "${_gen_dir}/version.gen.h"
-  COMMENT "Writing and verifying bof3x-A00000.exe (tools/make_exe.py --image-base)"
-  VERBATIM)
-add_custom_target(bof3x_exe_moved ALL DEPENDS "${_exe_moved_stamp}")
+# Not in the based tree: a narrow file the based DLL refuses (its .stub), and
+# a moved based image is the run-time variable BOF3X_IMAGEBASE, not a file
+# (docs/based-image-design.md 13.3, 13.9).
+if(NOT BOF3X_BASED)
+  set(_exe_moved_out "${CMAKE_BINARY_DIR}/bof3x-A00000.exe")
+  set(_exe_moved_stamp "${CMAKE_BINARY_DIR}/bof3x_exe_A00000.verified")
+  add_custom_command(
+    OUTPUT "${_exe_moved_out}" "${_exe_moved_stamp}"
+    COMMAND "${BOF3X_PYTHON}" "${CMAKE_SOURCE_DIR}/tools/make_exe.py"
+            --layout "${CMAKE_SOURCE_DIR}/src/hook/exe_layout.h"
+            --dll "$<TARGET_FILE:bof3x>"
+            --version "${PROJECT_VERSION}" --version-tag "${BOF3X_VERSION_TAG}"
+            --width ${BOF3X_WIDTH} --image-base 0xA00000
+            --out "${_exe_moved_out}"
+    COMMAND "${CMAKE_COMMAND}" -E touch "${_exe_moved_stamp}"
+    DEPENDS bof3x
+            "${CMAKE_SOURCE_DIR}/tools/make_exe.py"
+            "${CMAKE_SOURCE_DIR}/tools/pe_read.py"
+            "${CMAKE_SOURCE_DIR}/src/hook/exe_layout.h"
+            "${CMAKE_SOURCE_DIR}/data/icon/bof3x.ico"
+            "${_gen_dir}/version.gen.h"
+    COMMENT "Writing and verifying bof3x-A00000.exe (tools/make_exe.py --image-base)"
+    VERBATIM)
+  add_custom_target(bof3x_exe_moved ALL DEPENDS "${_exe_moved_stamp}")
+endif()
 
 # --- the launchers -------------------------------------------------------------
 # The player's launcher, bof3x-launcher.exe, is the drawn one since the

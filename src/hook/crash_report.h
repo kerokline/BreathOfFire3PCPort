@@ -50,4 +50,21 @@ bool Peek(std::uintptr_t addr, void* out, std::size_t n);
 void Where(std::uintptr_t addr, char* out, std::size_t cap);
 const char* EngineTag();
 
+// The portable half's, for each catcher's use.
+//   OwnPageWord: the based build's own page (docs/based-image-code-words.md
+//     10.6): for a word of the window on it, "the own page's word 0x...,
+//     entry N, " and what the entry holds - an import slot's or a function of
+//     ours, named by Where ("bof3x+0x...", which tools/crash_report.py names),
+//     or an empty entry - and true; false for any other word, out untouched.
+//     Every build declares it; it is false on all but the based one. One
+//     atomic load per entry, so safe in the reporter's thread and handler.
+//   ForcedFault: BOF3X_CRASH_TEST's fault, on the test's thread. `own` (the
+//     value's ":own"): on the based build, a call of the first function of
+//     ours that has an own-page word, made through the window word itself
+//     rather than CodeFn, so the reporter must name the function from the
+//     entry (WC2-r); on any other build a line saying so, then the plain
+//     fault. Otherwise the plain fault: a read of address 0x10, never mapped.
+bool OwnPageWord(std::uint32_t word, char* out, std::size_t cap);
+void ForcedFault(bool own);
+
 }  // namespace bof3::crash

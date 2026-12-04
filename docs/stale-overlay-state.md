@@ -449,7 +449,7 @@ run the dynamic check over their scenes, before trusting them clean.
 | `0x6642A4..0x6644B8` | 532 | `ETC/SISYOU.EMI#0` | sisyou | `MasterPanel_DrawMember`, `MasterPanel_DrawStats` |
 | `0x6644B8..0x6644E8` | 48 | `ETC/BATE.EMI#0` | bate | `MasterPanel_DrawFace` |
 | `0x669AC0..0x669CCC` | 524 | `ETC/GAME.EMI#0` | game | `Encounter_FillSlots` |
-| `0x66A4B0..0x66ADBA` | 2314 | `WORLD00/AREA030.EMI#4` | area | `Fish_Hooked`, `LeaderPanel_EffectsStep`, `LeaderPanel_SetRecords` |
+| `0x66A4B0..0x66ADBA` | 2314 | `WORLD00/AREA030.EMI#4` | area | `Fish_Hooked`, `FishingPanel_EffectsStep`, `FishingPanel_SetRecords` |
 | `0x66AE75..0x66AE96` | 33 | `ETC/SHISU.EMI#0` | shisu | `Win1_DrawShisuPanel` |
 | `0x66AE96..0x66AF26` | 144 | `ETC/BATE.EMI#0` | bate | `Win2_DrawItemList` |
 | `0x66AF3C..0x66AF89` | 77 | `BATTLE/BATTLE.EMI#15` | battle | `GeneWin_DrawChoices`, `GeneWin_DrawFormIcon`, `GeneWin_DrawListFrame` |

@@ -69,12 +69,12 @@ constexpr std::uint32_t kCtrlExpected[kCtrl] = {
     0x66A338, 0x66A340, 0x66A348, 0x66A350, 0x66A358, 0x66A360,
 };
 constexpr std::uint32_t kCtrlRoom = 32;
-char g_ctrl[kCtrl][kCtrlRoom];
+BOF3_IN_WINDOW(char[kCtrl][kCtrlRoom], g_ctrl);   // a word of the table names each: the room of ours when based
 
 // Our own storage for the six labels. Static, so the addresses patched into
 // the code stay good for the life of the process.
 constexpr std::uint32_t kLabelRoom = 32;
-char g_labels[kLabels][kLabelRoom];
+BOF3_IN_WINDOW(char[kLabels][kLabelRoom], g_labels);   // the room of ours when based (docs/based-image-design.md 5.2)
 
 // The six `mov dword ptr [esp + n], <label>` operands in the row draw
 // 0x461800 (Config_DrawRowLabel, ours since round twelve: field_c1.cpp reads

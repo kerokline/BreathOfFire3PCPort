@@ -147,7 +147,7 @@ No open item: every line in both sections carries its answer. Nothing proposed.
 | `Area124_Weights+0x50` (EU, DE): the disc's own or the PC's | KEEP | A decision, and a European disc. |
 | The FR / DE music-player labels (a raw-byte label group after a texture capture per install kind) | KEEP | French and German, and a decision; the nine `pending` gap rows of the exe-gap round. |
 | D310's format `0x654900..0x654904`: the engine's string or the disc's copy | KEEP | A decision. |
-| The two `LeaderPanel` `psx` entries: correct them? | KEEP | Tooling, a decision. |
+| The two `FishingPanel` `psx` entries: correct them? | KEEP | Tooling, a decision. |
 | D321's corner on a PSP-JP install: the `L` / `R` from the `ja-JP` font | KEEP | A PSP-JP install. |
 
 ### 2026-10-17, the button unification round (DIV-0133..0141)
@@ -410,7 +410,7 @@ the rows above.
   boss-only skills; the hi-lo and Beyd's-duel routes; the mednafen resume listen; area 65 and `bossAndFlash`'s
   frames; the kind sheet; the D56 capture; DIV-0126's six kinds; kind 0x51's grab; D326; the `debt3` grep (cheap:
   an agent does it at the owner's word).
-- **A decision rather than play:** D350; D344; D335; D242; D295; D310's format; the `LeaderPanel` entries;
+- **A decision rather than play:** D350; D344; D335; D242; D295; D310's format; the `FishingPanel` entries;
   `Scena19_Run0`'s R1; D314; the census's remaining owner items; the fishing ticker's style (q5); D287; the orig4
   re-record word; DIV-0189's type order; the reading-row round's release gate, ML's questions, the audit's (b) and
   (d), the lexicon and fugashi follow-ons, the arrow at a stop, the balance rule, D328's proofreading; the faerie

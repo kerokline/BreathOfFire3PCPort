@@ -287,13 +287,12 @@ int FindExtent(dl_phdr_info* info, size_t, void* data) {
     return 0;
 }
 
-// BOF3X_CRASH_TEST=seconds: fault on purpose that long after start-up, to see
-// the reporter work. The read is of address 0x10, which is never mapped.
-void SelfTest(unsigned long seconds) {
+// BOF3X_CRASH_TEST=seconds[:own]: fault on purpose that long after start-up,
+// to see the reporter work (crash_report.h ForcedFault: a read of address
+// 0x10, or with ":own" a call of an own-page word on the based build).
+void SelfTest(unsigned long seconds, bool own) {
     std::this_thread::sleep_for(std::chrono::seconds(seconds));
-    Log("crash reporter: BOF3X_CRASH_TEST faulting now");
-    volatile int* nowhere = BOF3_VALUE_IN_POINTER(reinterpret_cast<int*>(0x10));
-    std::printf("%d\n", *nowhere);
+    crash::ForcedFault(own);
 }
 
 // The exit trace's handler (crash.h Crash_WatchBreaks): SIGTRAP, a breakpoint
@@ -381,11 +380,24 @@ bool Peek(std::uintptr_t addr, void* out, size_t n) {
 // from image::g_ownBase, the ELF's base, as crt_rest.cpp's messages give it.
 // Anything else (the C library, SDL, DXVK) by dladdr.
 void Where(std::uintptr_t addr, char* out, size_t cap) {
+#if defined(BOF3X_BASED)
+    // The image lies in the window (docs/based-image-design.md 8): an address
+    // there is window + word, named by the word.
+    if (addr - image::g_window <= 0xFFFFFFFFu) {
+        const std::uint32_t word = static_cast<std::uint32_t>(addr - image::g_window);
+        if (addr >= g_image_lo && addr < g_image_hi)
+            std::snprintf(out, cap, "the game's image, VA 0x%08X", (unsigned)(word - ImageBase() + image::kBase));
+        else if (!crash::OwnPageWord(word, out, cap))
+            std::snprintf(out, cap, "the window, word 0x%08X", (unsigned)word);
+        return;
+    }
+#else
     if (addr >= g_image_lo && addr < g_image_hi) {
         std::snprintf(out, cap, "the game's image, VA 0x%08X",
                       (unsigned)(static_cast<std::uint32_t>(addr) - ImageBase() + image::kBase));
         return;
     }
+#endif
     if (addr >= g_engine_lo && addr < g_engine_hi) {
         const std::uintptr_t base = image::g_ownBase ? image::g_ownBase : g_engine_lo;
         std::snprintf(out, cap, "%s+0x%lX", g_engine, (unsigned long)(addr - base));
@@ -418,7 +430,13 @@ void Crash_Start(void* dll_module) {
     // The game's image: the linked span the engine maps it in (exe_layout.h),
     // from its base to the end of the pool.
     g_engine_lo = engine.lo, g_engine_hi = engine.hi;
+#if defined(BOF3X_BASED)
+    // in the window: its native extent (docs/based-image-design.md 8)
+    g_image_lo = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kImageBase)));
+    g_image_hi = reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize)));
+#else
     g_image_lo = Img(exe_layout::kImageBase), g_image_hi = Img(exe_layout::kPoolVa + exe_layout::kPoolSize);
+#endif
     crash::SetRanges(engine.lo, engine.hi, g_image_lo, g_image_hi);
     g_armed_tid = os::ThreadId();
     const os::StackRange stack = os::CurrentStack();
@@ -446,8 +464,9 @@ void Crash_Start(void* dll_module) {
 
     char num[16];
     if (os::GetEnv("BOF3X_CRASH_TEST", num, sizeof num) && num[0]) {
-        const unsigned long seconds = std::strtoul(num, nullptr, 10);
-        std::thread(SelfTest, seconds).detach();
+        char* rest = nullptr;
+        const unsigned long seconds = std::strtoul(num, &rest, 10);
+        std::thread(SelfTest, seconds, std::strcmp(rest, ":own") == 0).detach();
     }
 }
 

@@ -81,7 +81,9 @@ std::uint8_t* MsgPool_Moved(std::uint32_t* bytes) {
 }
 
 void MsgPool_Relocate() {
-    static std::uint8_t pool[kMovedRoom];
+    // The game's words name it (Msgbox_Base, a list's text): in the based build
+    // it lies in the room of ours (docs/based-image-design.md 5.2).
+    static BOF3_IN_WINDOW(std::uint8_t[kMovedRoom], pool);
     msg_pool::g_pool = pool;
     bof3::Log("DIV-0007: system pool relocated out of the arena, to %p", (void*)pool);
 }

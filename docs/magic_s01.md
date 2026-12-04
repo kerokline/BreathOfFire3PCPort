@@ -1,6 +1,6 @@
 # Group S01: Nue Stomp and Jump (MAGIC001)
 
-**Status:** IN PROGRESS (2026-09-26). All 26 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 26 functions are ours
 (`src/game/magic_s01.cpp`, shadow name `magic_s01`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 52,000 rounds. 174 of 174 negative controls refused, every one by a count (exit 3). Nothing recorded casts

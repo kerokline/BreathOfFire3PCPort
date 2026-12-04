@@ -54,11 +54,17 @@ WINDOWS_ONLY = (
     ('src/hook/exe_host.cpp', 'R3: the PE exe host - maps, rebases and binds bof3x.exe in the process (Engine_Main)'),
     ('src/hook/exe_icon.cpp', 'R3: the window icon through HICON, WIC and COM'),
     ('src/hook/dllmain.cpp', 'R3: the DLL entry point'),
+    ('src/hook/exe_window_win32.cpp', "WB5c: the based Windows build's first initialiser - the window, the image's pages and the stack, before any other initialiser (exe_host_posix.cpp's PreInit is its counterpart)"),
     ('src/hook/host_win32.cpp', "R3: tells the hosts apart by the main module's PE headers (DetectHost, VerifyImage; host.cpp is the portable part)"),
     ('src/hook/crash_win32.cpp', 'R8: the fault catcher - a vectored handler, MiniDumpWriteDump (crash_posix.cpp is its counterpart)'),
     ('src/hook/stackwatch_win32.cpp', "R8: the main thread's TEB and guard page (stackwatch_posix.cpp refuses)"),
     ('src/game/platform/game_window_win32.cpp', 'R6: the Win32 window path and the SDL window\'s HWND steps (game_window_other.cpp is its counterpart)'),
     ('src/game/platform/fmv_play_win32.cpp', 'R6m: the movie\'s GDI picture, and Fmv_WndProc and its pump on the Win32 window path (fmv_play.cpp refuses or stops elsewhere)'),
+)
+# Files of the based build alone (docs/based-image-design.md): each refuses any other build by an #error, and CMake
+# adds it under BOF3X_BASED only. The probe compiles each with -DBOF3X_BASED, so it is still read for Linux.
+BASED_ONLY = (
+    ('src/common/window_room.cpp', 'WB3a: the room of ours, a bump allocator over the window (design 5.1)'),
 )
 # Files the Windows list never holds that the Linux build adds (cmake_list below), each the Linux half of a
 # WINDOWS_ONLY file or of a definition Windows makes in one (wave B, B1). Every one is compiled by this probe as any
@@ -170,6 +176,8 @@ def windows_leak(f, tree, dirs):
 
 def compile_one(args):
     f, flags, dxvk = args
+    if f in {b for b, _ in BASED_ONLY}:
+        flags = flags + ['-DBOF3X_BASED']
     r, errs = clang(f, flags)
     if errs and dxvk and reason(errs) in DXVK_HEADERS:
         r, errs = clang(f, flags + [x for d in dxvk for x in ('-I', d)] + ['-H'])

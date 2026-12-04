@@ -41,7 +41,7 @@ constexpr U kCapcomFarBase = 0x7CA9DC;
 // DIVERGENCE DIV-0010's table: g_far[j] = (j - 1/30 + 0.012) / 256, one
 // entry for every j a u8 plus a u16 can make, so no index leaves it.
 constexpr U kFarEntries = 0x10100;
-extern float g_far[kFarEntries];
+BOF3_IN_WINDOW_EXTERN(float[kFarEntries], g_far);
 void FillFarTable();
 
 // The base the handlers read the far edge from: kCapcomFarBase until

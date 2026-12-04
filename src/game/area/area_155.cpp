@@ -38,7 +38,7 @@ void SetMessage(unsigned v) { SetWord(At(::bof3::Img(at::kMessage.v)), v); }
 
 std::int32_t Answer() { return AreaW0c_ChoiceAnswer; }
 
-unsigned char* Focus() { return reinterpret_cast<unsigned char*>(AreaW1a_FocusObject); }
+unsigned char* Focus() { return Wide(unsigned char*, AreaW1a_FocusObject); }
 
 void ArmTail(unsigned kind, unsigned state) {
     AreaW0a_TailKind = static_cast<unsigned char>(kind);

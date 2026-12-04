@@ -70,11 +70,34 @@ static_assert(sizeof(ImageObjectFormat) == 16, "DIOBJECTDATAFORMAT is 16 bytes i
 // three counts the SDK's, the object table's place as a 32-bit word (the
 // SDK's table in our DLL, below 4 GB on every width; the game never reads
 // the word - pad_read.cpp passes KeyboardFormat() to DirectInput).
+#if defined(BOF3X_BASED)
+// The based build: the SDK's table lies in our module, outside the window,
+// where no word can name it. The word names a copy of it (the SDK's own
+// layout, the same bytes) in the room of ours instead, so the header still
+// names the keyboard's objects; DirectInput is still given the SDK's format
+// itself (KeyboardFormat below).
+constexpr DWORD kKeyboardObjects = 256;   // c_dfDIKeyboard's dwNumObjs, checked where it is copied
+BOF3_IN_WINDOW(DIOBJECTDATAFORMAT[kKeyboardObjects], g_keyboard_objects);
+std::uint32_t KeyboardObjectsWord() {
+    const DIDATAFORMAT& ours = c_dfDIKeyboard;
+    if (ours.dwNumObjs != kKeyboardObjects)
+        bof3::Fatal("rdata: c_dfDIKeyboard has %lu objects; the based build's copy in the window holds %lu",
+                    ours.dwNumObjs, kKeyboardObjects);
+    std::memcpy(g_keyboard_objects, ours.rgodf, sizeof g_keyboard_objects);
+    return Low32(&g_keyboard_objects[0]);
+}
+ImageDataFormat KeyboardFormatAsImage() {
+    const DIDATAFORMAT& ours = c_dfDIKeyboard;
+    return ImageDataFormat{sizeof(ImageDataFormat), sizeof(ImageObjectFormat), ours.dwFlags, ours.dwDataSize,
+                           ours.dwNumObjs, KeyboardObjectsWord()};
+}
+#else
 ImageDataFormat KeyboardFormatAsImage() {
     const DIDATAFORMAT& ours = c_dfDIKeyboard;
     return ImageDataFormat{sizeof(ImageDataFormat), sizeof(ImageObjectFormat), ours.dwFlags, ours.dwDataSize,
                            ours.dwNumObjs, Low32(ours.rgodf)};
 }
+#endif
 
 // c_dfDIKeyboard against Capcom's: the header's five counts (the two sizes
 // in the image's layout), then each object's GUID (by value), offset, type
@@ -155,9 +178,16 @@ void Map() {
 #ifdef _WIN32
     const ImageDataFormat keyboard = KeyboardFormatAsImage();   // the 32-bit layout, on every width
     std::memcpy(At(::bof3::Img(kKeyboardFormat.v)), &keyboard, sizeof keyboard);
+#if defined(BOF3X_BASED)
+    bof3::Log("rdata: .rdata the engine's - %u constants at their addresses and c_dfDIKeyboard's header at 0x%06X (its "
+              "objects a copy of the SDK's in the window, word 0x%08X; the SDK's at %p); the rest zero",
+              (unsigned)(sizeof kEntries / sizeof kEntries[0]), kKeyboardFormat.v, (unsigned)keyboard.rgodf,
+              static_cast<const void*>(c_dfDIKeyboard.rgodf));
+#else
     bof3::Log("rdata: .rdata the engine's - %u constants at their addresses and c_dfDIKeyboard's header at 0x%06X (its "
               "objects the SDK's, at %p); the rest zero", (unsigned)(sizeof kEntries / sizeof kEntries[0]),
               kKeyboardFormat.v, static_cast<const void*>(c_dfDIKeyboard.rgodf));
+#endif
 #else
     bof3::Log("rdata: .rdata the engine's - %u constants at their addresses; the keyboard format at 0x%06X zero, as the "
               "rest (no DirectInput here)", (unsigned)(sizeof kEntries / sizeof kEntries[0]), kKeyboardFormat.v);

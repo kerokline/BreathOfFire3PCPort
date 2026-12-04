@@ -51,7 +51,7 @@ void CamAdd(std::uint16_t v) { Camera_Distance = static_cast<std::uint16_t>(stat
 
 // The flag bits are read from 0x929ED0 afresh for every call, as the
 // originals load the dword before each push.
-unsigned char* Bits() { return reinterpret_cast<unsigned char*>(Chapter_FlagRow); }
+unsigned char* Bits() { return Wide(unsigned char*, Chapter_FlagRow); }
 void Set(unsigned i) { SH_CALL(Flags_Set)(Bits(), i); }
 
 void Clear40() { SH_CALL(ScriptFlags_Clear40)(); }

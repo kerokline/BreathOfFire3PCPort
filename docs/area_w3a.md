@@ -1,6 +1,6 @@
 # World 3, areas 115..119: the world map's eighth copy, a Zenny gate, two party conveyors, twelve spawns
 
-**Status:** IN PROGRESS (2026-09-28) - 56 functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 56 functions ours
 (`src/game/area_w3a.cpp`, shadow name `area_w3a`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), one `Run` per area:
 0 mismatches in 270,000 rounds; 197 controls planted, 194 refused by a count, 2 by a fault (their near variants by a count) and 1 equivalent under its area (its variant under the twin area refused) (section 9). Fuzz only: no

@@ -1957,7 +1957,7 @@ designed in rather than bolted on.
     the hand stops over it (`BOF3X_ORIGINAL=ShopYesNoLayout`, all three
     sites);
   - **Manillo's "Want to buy anything?"** (message `0x44` of area 30's
-    pool, `LeaderPanel_S4Again`, ours, `effect_1e.cpp`): the hand's row,
+    pool, `FishingPanel_S4Again`, ours, `effect_1e.cpp`): the hand's row,
     not its x. The original puts it at `0xAA + 12 * answer`, the second row
     of the message - right for a one-row question; the English question
     wraps, so the hand pointed at its second row. The owner: "it just needs
@@ -3084,7 +3084,7 @@ designed in rather than bolted on.
     was.
   - **Edge anchors** (`Widescreen_Anchor()`): elements the PSP moved 32 toward
     an edge move 53 - the charge gauge of areas 104 / 121
-    (`Area104_DrawGauge`'s bars, `Area121_GaugeSprite`'s frame), area 104's
+    (`Area104_DrawEngineGauge`'s bars, `Area121_DrawEnginePlate`'s frame), area 104's
     countdown panel, its triangles and the leader's ring (the countdown's box
     and digits stay centred, as on the PSP), area 172's panel (x only), and
     **the message boxes' side placements** - codes 3 and 5 left, 4 and 6
@@ -10052,9 +10052,9 @@ designed in rather than bolted on.
   the spot"; known-defects D439). The same cause by another road: the fishing
   spot is a mode-8 area, and its leave (`GameMode8_Leave` `0x4964E0`) calls
   `Field_ChangeArea` with the same came-from word and position. The step
-  that leads there is the fishing menu's (`LeaderPanel_S1Choose` `0x528CD0`,
-  `LeaderPanel_Stage1Steps[5]`): a confirm press on the choice whose `+6` is
-  0 moves on, and `LeaderPanel_S1Out` `0x528DA0` raises `Game_Step`.
+  that leads there is the fishing menu's (`FishingPanel_S1Choose` `0x528CD0`,
+  `FishingPanel_Stage1Steps[5]`): a confirm press on the choice whose `+6` is
+  0 moves on, and `FishingPanel_S1Out` `0x528DA0` raises `Game_Step`.
   **Original:** in a game loaded at the spot from a save with no came-from
   place the word is `0xFFFF` and the leave stops the game in
   `Area_ZoneAtIn`. **Ours:** while the word is `0xFFFF`, a confirm press on
@@ -10062,7 +10062,7 @@ designed in rather than bolted on.
   the cancel button are Capcom's. The player fishes on and leaves by loading
   another save. A save made with DIV-0248 leaves as Capcom's code does.
   The same switch, `EdgeNoArea` (a second flag, `g_fish_leave_hold` in
-  `src/game/field/leader_panel.cpp`, armed after the panel's self-test).
+  `src/game/field/fishing_panel.cpp`, armed after the panel's self-test).
   **Verification:** the owner's route `tools/recipes/fishQuicksave.txt`
   (their save of 2026-11-26 at the spot, no tag; the 32-bit exe host, their
   install and ini): with `BOF3X_OFF=EdgeNoArea` the game stops, `0xC0000005`
@@ -10713,8 +10713,8 @@ designed in rather than bolted on.
 
 - **ID:** DIV-0132
 - **Date:** 2026-10-17
-- **Subsystem:** the fishing spot's panel - `LeaderPanel_S9Begin` `0x52A440`
-  and `LeaderPanel_S9Menu` `0x52A4A0` (ours, `src/game/effect_1e.cpp`); the
+- **Subsystem:** the fishing spot's panel - `FishingPanel_S9Begin` `0x52A440`
+  and `FishingPanel_S9Menu` `0x52A4A0` (ours, `src/game/effect_1e.cpp`); the
   duck itself `sound::DuckMusic` / `UnduckMusic` (`src/game/sound.cpp`), on
   the fade state `Sound_Tick` `0x587C70` steps.
 - **Tier:** Intent - a port bug (the owner, 2026-10-17: "I would class this
@@ -13529,7 +13529,7 @@ designed in rather than bolted on.
     the kept track again.
   - Unchanged to the ear wherever a `Music_Play` of another track follows in the same frame. Its
     `Music_Start` replaced the stream at once already: the battle start (`GameMode5_Load`), the win and loss
-    fanfares and `Area104_Tail40`.
+    fanfares and `Area104_TideRaceTail`.
   - Nearly unchanged where a `Music_FadeOut` ran first: the area change (`GameMode_Field` case 5),
     `GameMode8_Leave` and area 75's tail. Their `Music_FadeOut` is the PlayStation's decrescendo and stays,
     and the cut comes after it, once the transition is done. One exception: an area change with no
@@ -13557,7 +13557,7 @@ designed in rather than bolted on.
   | `Area39_FadeOutMusic` `0x405750` (0x1E) | `AREA039#13` `0x801F2F68`, `AREA130#13` `0x801F378C` | decrescendo to 4 over 30 + stop | cut |
   | `Area67_MusicFade10` `0x40CE10` (0xA) | `AREA019` `0x801F2D6C`, `AREA007` `0x801F2EFC`, `AREA130` `0x801F373C`, `AREA067#14` `0x801F4478` | stop | cut |
   | `Area75_TailPresses` `0x40DB90` state 0x20 (0xA) | `AREA075#13` `0x801F37F4` | stop (its decrescendo 100 / 32 is state 0x1F's `Music_FadeOut(0x20)`) | cut |
-  | `Area104_Tail40` `0x415BE0` (0xA) | `AREA104#14` `0x801F5E4C` | stop | cut |
+  | `Area104_TideRaceTail` `0x415BE0` (0xA) | `AREA104#14` `0x801F5E4C` | stop | cut |
   | `BattleEnd_WinBegin` `0x4314C0`, `BattleEnd_LossBanner` `0x431550`, `BattleEnd_ExitHook` `0x4317B0` (10) | `BATTLE.EMI#3`, the calls at `0x801D6D0C`, `0x801D6E08`, `0x801D7248`, each behind the same 0x40 flag test as the PC's | every SEP stopped (`0x8015DFC8`); the first two then play SEP sub 1 / 2 | cut |
   | the faerie village's nine: `0x457590`, `0x459F40`, `0x45AF00`, `0x45B790`, `0x45C3A0`, `0x45C900`, `0x45CDF0`, `0x45F830`, `0x45F9A0` (10) | `COMMU02.EMI#8` (six), `COMMU03#6` (two), `COMMU00#0` and `AREA175..185#14` `0x801F2394` | stop, nine of nine; no decrescendo in these overlays | cut |
   | `Title_StateDemo` `0x462370` (8); `Title_StopMusic` `0x4624D0` (0xA) | `GAME.EMI#1` `0x801D0F08`; `0x801D1184` | fade-stop 100 / 8; stop | cut |
@@ -15398,7 +15398,7 @@ designed in rather than bolted on.
   takes texel `floor(t0 + (t1 - t0) g / W)` - so a builder's far coordinate
   (`u + w`) is exclusive. The port's far corner sits half a texel past the
   last texel the console draws, and above scale 1 the last screen pixels
-  sample the next texel in the page: under the ENGINE gauge (`Area104_DrawGauge`,
+  sample the next texel in the page: under the ENGINE gauge (`Area104_DrawEngineGauge`,
   v `0xD8..0xE0`) texel row `0xE0`, the top of the next glyphs; the fishing
   menu's frame lines (D198); the crane button's right and bottom border. The
   near edge is half a texel late as well, so at scale 2 and up every texel
@@ -16145,10 +16145,10 @@ designed in rather than bolted on.
 
 - **ID:** DIV-0209
 - **Date:** 2026-11-10
-- **Subsystem:** fishing, the catch panel - `LeaderPanel_S4Count` `0x529AE0`,
-  `LeaderPanel_S4Best` `0x5298F0`, the panel's head and its way out, and
+- **Subsystem:** fishing, the catch panel - `FishingPanel_S4Count` `0x529AE0`,
+  `FishingPanel_S4Best` `0x5298F0`, the panel's head and its way out, and
   `FieldPanel_DrawKindRow` `0x52D140` (all ours,
-  `src/game/field/leader_panel.cpp`); known-defects D208, its fishing case
+  `src/game/field/fishing_panel.cpp`); known-defects D208, its fishing case
 - **Tier:** Intent - Capcom's bug; the count plainly means to reach the size
 - **Original behaviour:** a fish's size is a word. `Fish_Spawn` lets a fish at
   its kind's top size grow by one for each odd roll, up to a tenth of the top
@@ -16168,7 +16168,7 @@ designed in rather than bolted on.
   holds no more, and let the number count up so that the count ends. Found by
   the save-block map ([`save-block.md`](save-block.md) section 6).
 - **Also in the PSX version?** By the twins' addresses, yes
-  (`LeaderPanel_S4Best` PSX `0x801DB5D4`, `Fish_Spawn` PSX `0x801DE218`); the
+  (`FishingPanel_S4Best` PSX `0x801DB5D4`, `Fish_Spawn` PSX `0x801DE218`); the
   PlayStation code was not read for this entry.
 - **Verification:** builds; armed after the self-test, which compares Capcom's
   byte count. Not seen in play, and not likely to be: the size must spawn at

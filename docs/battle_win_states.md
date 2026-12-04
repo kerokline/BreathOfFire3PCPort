@@ -1,6 +1,6 @@
 # The battle windows' states
 
-**Status:** IN PROGRESS (2026-09-25) - nineteen functions ours
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25) - nineteen functions ours
 (`src/game/battle_win_states.cpp`, shadow name `battle_win_states`), each
 fuzzed headless against a copy of Capcom's with every call and every
 stack-table immediate re-aimed at a recorder: 57,000 rounds, 0 mismatches;

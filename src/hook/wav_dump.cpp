@@ -561,11 +561,11 @@ void PatchSlot(void** slot, void* to) {
     os::MemRestore(slot, sizeof(void*), old);
 }
 
-// The import slot is a 32-bit word of the image in either width: our hook's
-// address as 4 bytes (the DLL is below 4 GB; checked), never a whole pointer
-// over the slot beside it.
-void PatchSlotWord(void** slot, void* to) {
-    const std::uint32_t word = Low32(to);   // the hook is ours, below 4 GB by the DLL's placement
+// The import slot is a 32-bit word of the image in either width: our hook as
+// a code word, 4 bytes (OwnCode: its address below 4 GB, checked, on the 32-bit
+// and narrow builds; the own page's token in the based build), never a whole
+// pointer over the slot beside it.
+void PatchSlotWord(void** slot, std::uint32_t word) {
     os::ProtSave old;
     if (!os::MemProtect(slot, 4, os::Prot::ReadWrite, &old))
         Fatal("wav: MemProtect(%p) failed, error %lu", static_cast<void*>(slot), (unsigned long)os::LastError());
@@ -743,7 +743,7 @@ void WavDump_Start() {
         holder = "DSOUND.dll's DirectSoundCreate";
     }
     g_real_create = reinterpret_cast<long (__stdcall*)(const void*, void**, void*)>(held);
-    PatchSlotWord(slot, reinterpret_cast<void*>(&HookDirectSoundCreate));
+    PatchSlotWord(slot, OwnCode(&HookDirectSoundCreate));
     g_on = true;
     Log("wav         BOF3X_WAV_DIR %s, label %s: DirectSoundCreate's slot 0x%08X hooked in front of %s; a logic frame is %.4f ms "
         "(%s WinMain)", Utf8Path(g_dir.c_str()).text, Utf8Path(g_label.c_str()).text, static_cast<unsigned>(Imp_DirectSoundCreate_addr),

@@ -11,7 +11,7 @@
 //   - a raised sprite's cell ahead (Field_CellAhead's other half, which it
 //     tail-jumps to when +0x70 is set) and its five helpers;
 //   - the leader's state 9's stage 0 (Field_LeaderStates[9], its dispatcher
-//     through LeaderPanel_Stages, and stage 0's three steps).
+//     through FishingPanel_Stages, and stage 0's three steps).
 //
 // All are cdecl. The state handlers take nothing and work on Sprite_Current
 // (the sprite whose state runs); the helpers take what docs/rest_1f.md
@@ -78,11 +78,11 @@ void __cdecl Field_RaisedEdgeTurns(unsigned x, unsigned z);                 // 0
 void __cdecl Field_ReadCellsRaised(unsigned x, unsigned z, unsigned x0, unsigned z0);   // 0x5287B0
 
 // --- the leader's state 9, stage 0 ---------------------------------------------------------
-void __cdecl LeaderPanel_Run(void);              // 0x528880: Field_LeaderStates[9], by +2
-void __cdecl LeaderPanel_S0(void);               // 0x5288A0: LeaderPanel_Stages[0], by +3
-void __cdecl LeaderPanel_S0Begin(void);          // 0x5288C0
-void __cdecl LeaderPanel_S0Wait(void);           // 0x528940
-void __cdecl LeaderPanel_S0End(void);            // 0x528970
+void __cdecl FishingPanel_Run(void);              // 0x528880: Field_LeaderStates[9], by +2
+void __cdecl FishingPanel_S0(void);               // 0x5288A0: FishingPanel_Stages[0], by +3
+void __cdecl FishingPanel_S0Begin(void);          // 0x5288C0
+void __cdecl FishingPanel_S0Wait(void);           // 0x528940
+void __cdecl FishingPanel_S0End(void);            // 0x528970
 
 }  // extern "C"
 

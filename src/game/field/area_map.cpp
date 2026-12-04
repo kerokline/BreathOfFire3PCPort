@@ -877,11 +877,11 @@ void BuildCell(unsigned char* cell, int layer, int threshold) {
         if (word & 0x4000u) {   // list 0 of the layer before (layer 0 for the first)
             // DIV-0041's grown ring: the first is layer -1, as the PSP's.
             const int before = map_rim::Active() ? (layer >= 0 ? layer - 1 : -1) : (layer != 0 ? layer - 1 : 0);
-            map_layers::g.link(reinterpret_cast<std::uint32_t*>(LastOf(before, Gfx_BufferIndex)),
+            map_layers::g.link(Wide(std::uint32_t*, LastOf(before, Gfx_BufferIndex)),
                    AsLong(item + Gfx_BufferIndex * 0x48u));
             LastOf(before, Gfx_BufferIndex) = AsLong(item + Gfx_BufferIndex * 0x48u);
         } else {                // list 1 of this layer
-            map_layers::g.link(reinterpret_cast<std::uint32_t*>(LastOf(layer, 2u + Gfx_BufferIndex)),
+            map_layers::g.link(Wide(std::uint32_t*, LastOf(layer, 2u + Gfx_BufferIndex)),
                    AsLong(item + Gfx_BufferIndex * 0x48u));
             LastOf(layer, 2u + Gfx_BufferIndex) = AsLong(item + Gfx_BufferIndex * 0x48u);
         }
@@ -918,7 +918,7 @@ void BuildCell(unsigned char* cell, int layer, int threshold) {
             ++g_table_adds;
         }
     } else {                    // list 0 of this layer
-        map_layers::g.link(reinterpret_cast<std::uint32_t*>(LastOf(layer, Gfx_BufferIndex)), AsLong(item + Gfx_BufferIndex * 0x48u));
+        map_layers::g.link(Wide(std::uint32_t*, LastOf(layer, Gfx_BufferIndex)), AsLong(item + Gfx_BufferIndex * 0x48u));
         LastOf(layer, Gfx_BufferIndex) = AsLong(item + Gfx_BufferIndex * 0x48u);
     }
     {
@@ -954,7 +954,7 @@ void BuildCell(unsigned char* cell, int layer, int threshold) {
         s[5] = static_cast<short>(sy0 + 0x80);
         s[6] = Height(next[2]);
         map_layers::g.load_vertices3(reinterpret_cast<const std::uint32_t*>(s));
-        map_layers::g.link(reinterpret_cast<std::uint32_t*>(LastOf(layer, SideSub(cell, 12))), AsLong(side));
+        map_layers::g.link(Wide(std::uint32_t*, LastOf(layer, SideSub(cell, 12))), AsLong(side));
         map_layers::g.rtpt();
         LastOf(layer, SideSub(cell, 12)) = AsLong(side);
         map_layers::g.store_xy3(reinterpret_cast<std::uint32_t*>(side + 0x38), reinterpret_cast<std::uint32_t*>(side + 0x28),
@@ -977,7 +977,7 @@ void BuildCell(unsigned char* cell, int layer, int threshold) {
         s[4] = static_cast<short>(s[0] + 0x80);
         s[6] = Height(under[1]);
         map_layers::g.load_vertices3(reinterpret_cast<const std::uint32_t*>(s));
-        map_layers::g.link(reinterpret_cast<std::uint32_t*>(LastOf(layer, SideSub(cell, 11))), AsLong(side));
+        map_layers::g.link(Wide(std::uint32_t*, LastOf(layer, SideSub(cell, 11))), AsLong(side));
         map_layers::g.rtpt();
         LastOf(layer, SideSub(cell, 11)) = AsLong(side);
         map_layers::g.store_xy3(reinterpret_cast<std::uint32_t*>(side + 0x28), reinterpret_cast<std::uint32_t*>(side + 0x38),
@@ -3296,12 +3296,12 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl MapView_LinkPrimAt(s
     // row alone; this says who linked it.
     if (draw_order::Tagging())
         bof3::Log("draworder   linked %08X (%u bytes) into row %d from %08X", prim, bytes, row,
-                  Low32(__builtin_return_address(0)));
+                  CallerTag(__builtin_return_address(0)));
     const world_map::U bound = (static_cast<world_map::U>(AtWorldMap(world_map::at::Gfx_BufferIndexAt())[0]) << 16) + ::bof3::Img(kPoolBound);
     if (bound <= prim + bytes) {
         if (draw_order::Tagging())
             bof3::Log("draworder   packet pool full: a %u-byte primitive for row %d skipped (MapView_LinkPrimAt) from %08X", bytes, row,
-                      Low32(__builtin_return_address(0)));
+                      CallerTag(__builtin_return_address(0)));
         return;
     }
     const world_map::U slot_index = static_cast<world_map::U>(row) * 6u;

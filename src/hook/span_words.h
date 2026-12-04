@@ -174,6 +174,28 @@ struct OurImage {
 
     void Read(void* module) {
         if (read) return;
+#if defined(BOF3X_BASED)
+        // The based build (docs/based-image-design.md 5.6): our module lies
+        // outside the window, where no word of the game can name it, and every
+        // object of ours a word names lies in the room of ours
+        // (BOF3_IN_WINDOW). So the room is the one section a pointer can name,
+        // hashed by its bytes, and the module is not read.
+        //
+        // The image (lo..hi, the census's test) is the whole room; the section
+        // is its committed part alone, kRoomLo up to the 64 KB grain past the
+        // last block taken (window::RoomCommitted), since the room commits a
+        // block's grains as it is taken and a word past them names an
+        // uncommitted page - which Identity, and the quicksave's TextExtent,
+        // would read. A block taken later (the moved system pool at an
+        // overlay's load, ResumeSkip's scratch) raises it: Named reads the
+        // committed part again for a word of the room past it.
+        (void)module;
+        lo = named_lo = window::kRoomLo;
+        hi = window::kRoomHi;
+        named_hi = window::kRoomLo + static_cast<std::uint32_t>(window::RoomCommitted());
+        sections.push_back({window::kRoomLo, named_hi, true});
+        read = true;
+#else
         // The loader's image of the module (os/module.h): the PE headers on
         // Windows - every section but the discardable ones - the PT_LOAD
         // segments on POSIX. `module` is the module's handle, its base, on
@@ -196,17 +218,28 @@ struct OurImage {
         }
         if (sections.empty()) Fatal("statehash: our module at 0x%08lX has no section a pointer can name", (unsigned long)base);
         read = true;
+#endif
     }
 
     bool InImage(std::uint32_t v) const { return v >= lo && v < hi; }
 
     // The section of ours a value names, or null.
+#if defined(BOF3X_BASED)
+    // The based build: the room's committed part (Read), raised to the room's
+    // committed part now when the value lies in the room past it.
+    const Section* Named(std::uint32_t v) {
+        if (!read || v < named_lo || v >= hi) return nullptr;
+        if (v >= named_hi) named_hi = sections.front().hi = window::kRoomLo + static_cast<std::uint32_t>(window::RoomCommitted());
+        return v < named_hi ? &sections.front() : nullptr;
+    }
+#else
     const Section* Named(std::uint32_t v) const {
         if (v < named_lo || v >= named_hi) return nullptr;
         for (const Section& s : sections)
             if (v >= s.lo && v < s.hi) return &s;
         return nullptr;
     }
+#endif
 };
 
 inline OurImage g_ours;
@@ -225,6 +258,13 @@ inline bool g_slots_taken = false;
 // read, and the slots listed while they still hold Capcom's values (a
 // language overlay's inject re-aims some at text of ours).
 inline void BeforeInjects(void* module) {
+#if defined(BOF3X_BASED)
+    // The room's blocks, one line each (docs/state-hash.md 9.5): here, the
+    // first call of ours in every based host's start-up after the log is open
+    // (exe_host.cpp's Engine_Main, after DllMain's LogOpen; exe_host_posix.cpp's
+    // main, after its own). A block taken before is in RoomLog's table.
+    window::RoomLog();
+#endif
     g_ours.Read(module);
     g_slots.clear();
     const std::uint32_t data = Img(kDataLo), lo = Img(kExeLo), size = kExeHi - kExeLo;

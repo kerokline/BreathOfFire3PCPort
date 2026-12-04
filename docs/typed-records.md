@@ -1,6 +1,6 @@
 # The record types (`src/game/records.h`): typed-data round groups SD and C1
 
-**Status:** DRAFT (verified 2026-10-19 against `origin/main` 19180e63, then
+**Status:** STABLE (merged with stage B as PR #94, 2026-10-19, and stage C1 as PR #100, 2026-10-20. Verified 2026-10-19 against `origin/main` 19180e63, then
 corrected by an independent verification the same day, section 3; stage B
 converted sites onto it; stage C1, 2026-10-19 on `typed/c1`, added the shared
 `SpriteHead`, the audits' renames, the per-meaning views and the families
@@ -294,7 +294,7 @@ own, and its comment says which.
 | `+0x07` | **no.** Field object: `flags2`. Task: the popup's draw mode | union `flags2` / `mode` |
 | `+0x08` | **not shown to agree.** Field object and member: the facing; the battle banner reads a member's and an enemy's `+8` as "a side byte" (`battle_win_states.md` 2); the enemy's writers call it the layout ^ 2 | union `direction` / `layout` |
 | `+0x09` | **no** in name: frames left in a step (the sprite step's multiplier) against the effect's and the task's own frame counter | union `step_frames` / `timer` |
-| `+0x0A` | **no**: the battle task's popup digit count; every other family's its handler's own (a kind's wait, the leader panel's hold, effect 0's copied byte) | union `digits` (BattleTask's) / `byte_0a` (spelled raw; C4 audit A F2) |
+| `+0x0A` | **no**: the battle task's popup digit count; every other family's its handler's own (a kind's wait, the boat's engine stall, effect 0's copied byte) | union `digits` (BattleTask's) / `byte_0a` (spelled raw; C4 audit A F2) |
 | `+0x0B` | **no**: four readings, none shared | `pad_0B` |
 | `+0x0C`, `+0x10` | the sprite engine's step (`sprite-draw-order.md` 6; `Sprite_ClearSteps`) on all; the effect kinds and the magic tasks reuse them (section 7, `EffectWork`) | `step_x`, `step_z` |
 | `+0x14` | the third step (`Sprite_ClearSteps` clears it with the two; the field's rise); a magic task's scratch | `step_y` |
@@ -597,7 +597,7 @@ two or three rows at one offset, each naming its family.
 | `+0x09` | u8 | `step_frames` | field sprite object, party member: frames left in a step / a timed move; multiplies the step in Sprite_PointInReach (sprite-draw-order 6; movement-script 1b; member-sprites 2) |
 | `+0x09` | u8 | `timer` | effect object, battle task: the kind's frame counter (effect_1a.md 2.3: EffectKind07_Start sets 0xF0, _FadeIn 0xFF); the popup's (battle_fx_tasks.cpp) |
 | `+0x0A` | u8 | `digits` | battle task: the popup's digit count (battle_fx_tasks.cpp; battle_flow.cpp:483) |
-| `+0x0A` | u8 | `byte_0a` | every other family's: each handler's own - per effect kind a wait (effect_1a.md 2.6 kind 5's +0xA), the leader panel's hold after a full charge (area_w2e.cpp Area104_Kind5CFollow), effect 0's copy of a record's +0x10 (rest_1g.cpp LeaderPanel_EffectsStep); a field object's +0xA is unread. No one meaning: spelled raw (rv::Bytes(r)[0xa]), never by this name (C4 audit A F2; tools/typed_convert.py UNION_NAMES names +0xA for BattleTask only) |
+| `+0x0A` | u8 | `byte_0a` | every other family's: each handler's own - per effect kind a wait (effect_1a.md 2.6 kind 5's +0xA), the boat's stall once the engine's stamina is spent (area_104.cpp Area104_EngineStamina: area 104's race against the tides), effect 0's copy of a record's +0x10 (rest_1g.cpp FishingPanel_EffectsStep); a field object's +0xA is unread. No one meaning: spelled raw (rv::Bytes(r)[0xa]), never by this name (C4 audit A F2; tools/typed_convert.py UNION_NAMES names +0xA for BattleTask only) |
 | `+0x0C` | s32 | `step_x` | the step, 16.16 a frame (sprite-draw-order 6; member-sprites 2); dword, Effect_Spawn's movsx byte (symbols.toml). Per effect kind and per magic task a word of its own (B1 magic audit N2; effect_1a.md 2.5): EffectWork's work_0c for those |
 | `+0x10` | s32 | `step_z` | the second step (sprite-draw-order 6); per kind and per task a word of its own, as +0xC |
 | `+0x14` | s32 | `step_y` | the third step, 16.16: Sprite_ClearSteps clears +0xC, +0x10, +0x14 (field_event.cpp); the field objects' rise added to the elevation (field_o.cpp MoveCmd_OpF9; area_w1b.cpp adds +0x14 * +9 to +0x3C; move_cmds.cpp; kind2_object.cpp); a magic task's scratch dword (B1 magic audit) |

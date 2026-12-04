@@ -1,6 +1,6 @@
 # Group S03: Mind Sword, Chlorine and Blitz (MAGIC006, 009, 012)
 
-**Status:** IN PROGRESS (2026-09-26). All 44 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 44 functions are ours
 (`src/game/magic_s03.cpp`, shadow name `magic_s03`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 88,000 rounds. 217 of 219 negative controls refused, every one by a count (exit 3); the two others are equivalent mutants, each with a near variant refused. Nothing recorded casts

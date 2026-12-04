@@ -48,8 +48,21 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_D
 # -fno-pie: the image's code reaches our functions by rel32 (stage LA2), so
 # the ELF is not position-independent.
 set(BOF3X_LINUX_COMPILE_OPTIONS -fdeclspec "-D__cdecl=__attribute__((ms_abi))" -D__stdcall= -fno-pie)
+# The based ELF is position-independent (docs/wide-image-stage-c.md, WC1-x;
+# docs/wide-image-round.md stage C step 1): no code of the image runs, so
+# nothing reaches ours by rel32, and the program is linked PIE so that the
+# loader places it above 4 GB, outside the low fence. -fPIE for what is linked
+# into the ELF - bof3x, bof3x_os, bof3x_media - in the based tree alone; the
+# narrow tree's options are the line above, unchanged, and so are the
+# launcher's in both trees.
+if(BOF3X_BASED)
+  set(BOF3X_LINUX_ELF_COMPILE_OPTIONS -fdeclspec "-D__cdecl=__attribute__((ms_abi))" -D__stdcall= -fPIE)
+else()
+  set(BOF3X_LINUX_ELF_COMPILE_OPTIONS ${BOF3X_LINUX_COMPILE_OPTIONS})
+endif()
 
 # --- how the ELF is linked ------------------------------------------------------
+# The narrow ELF (the based one is PIE and takes no base: see the target below).
 # Non-PIE, linked at 0x10000000 (stage LA2, docs/linux-round.md "LA2, low
 # memory"): the data image is mapped by MAP_FIXED_NOREPLACE at 0x400000 or at
 # the moved base 0xA00000, and an ELF at the default non-PIE base 0x400000
@@ -79,8 +92,8 @@ include(cmake/dxvk_native.cmake)
 file(GLOB _linux_media CONFIGURE_DEPENDS RELATIVE "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/media/*.cpp")
 add_library(bof3x_media STATIC ${_linux_media})
 target_include_directories(bof3x_media PRIVATE src)
-target_compile_options(bof3x_media PRIVATE ${BOF3X_LINUX_COMPILE_OPTIONS})
-target_compile_options(bof3x_os PRIVATE ${BOF3X_LINUX_COMPILE_OPTIONS})
+target_compile_options(bof3x_media PRIVATE ${BOF3X_LINUX_ELF_COMPILE_OPTIONS})
+target_compile_options(bof3x_os PRIVATE ${BOF3X_LINUX_ELF_COMPILE_OPTIONS})
 # The seam's message box (os/dialog.h) is SDL3's where the build links SDL's
 # video: both programs that take bof3x_os here do. Without this a Fatal on
 # Linux wrote to stderr and the log alone (B2b's finding, wave B).
@@ -91,17 +104,23 @@ target_link_libraries(bof3x_os PRIVATE ${BOF3X_SDL})
 add_executable(bof3x ${BOF3X_LINUX_SOURCES})
 add_dependencies(bof3x bof3x_symbols bof3x_rebase)
 target_include_directories(bof3x PRIVATE src third_party "${_gen_dir}")
-target_compile_options(bof3x PRIVATE ${BOF3X_LINUX_COMPILE_OPTIONS})
+target_compile_options(bof3x PRIVATE ${BOF3X_LINUX_ELF_COMPILE_OPTIONS})
 target_compile_definitions(bof3x PRIVATE ${BOF3X_SDLGPU_DEFINE})
-# The based image's objects, compiled and not linked (CMakeLists.txt,
-# BOF3X_BASED): `cmake --build --preset linux-x86_64-based` builds
-# bof3x_compile below; a plain build leaves the ELF out.
+# The based image (CMakeLists.txt, BOF3X_BASED): `cmake --build --preset
+# linux-x86_64-based` builds the based tree's `all`, the ELF in it since stage
+# C (WC1-x). Linked PIE, with no base of its own: the kernel places it above
+# 4 GB (readelf: type DYN, no LOAD segment's address below 4 GB), so the low
+# fence [64 KB, 4 GB) holds nothing of ours.
 if(BOF3X_BASED)
   target_compile_definitions(bof3x PRIVATE BOF3X_BASED=1)
-  set_target_properties(bof3x PROPERTIES EXCLUDE_FROM_ALL ON)
+  # The room of ours (docs/based-image-design.md 5.1): the based build's alone.
+  target_sources(bof3x PRIVATE src/common/window_room.cpp)
+  set_target_properties(bof3x PROPERTIES POSITION_INDEPENDENT_CODE ON)
+  target_link_options(bof3x PRIVATE -pie)
+else()
+  set_target_properties(bof3x PROPERTIES POSITION_INDEPENDENT_CODE OFF)
+  target_link_options(bof3x PRIVATE -no-pie ${_linux_base_flag})
 endif()
-set_target_properties(bof3x PROPERTIES POSITION_INDEPENDENT_CODE OFF)
-target_link_options(bof3x PRIVATE -no-pie ${_linux_base_flag})
 # Every undefined name at once, not ld.lld's first 20: the list is wave B's
 # work order (analysis/linux_link.tsv). GNU ld reports them all already.
 check_linker_flag(CXX "-Wl,--error-limit=0" BOF3X_LINK_ERROR_LIMIT)

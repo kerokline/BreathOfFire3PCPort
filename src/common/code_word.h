@@ -30,13 +30,11 @@
 //                  so no member of GameData changes type. The rows and thunks
 //                  a token names stay until stage D.
 //   based:         the lookup: CodeLookup, a table of 16-byte buckets over
-//                  Capcom's code range and the own page (code words design
-//                  2.2), a miss a Fatal naming the VA before the call;
-//                  OwnCode, the own page's token of the function. Both are out
-//                  of line, written with the generated table (stage B's WB2 /
-//                  WB4 and stage C); until then nothing defines them, and the
-//                  based preset (linux-x86_64-based) compiles and does not
-//                  link.
+//                  Capcom's code range, built at start from the bind table,
+//                  and the own page (code words design 10.4, 10.5), a miss a
+//                  Fatal naming the word before the call; OwnCode, the own
+//                  page's token of the function (OwnToken, 10.6). Both are out
+//                  of line, in src/hook/bind.cpp.
 //
 // Write them unqualified, as Low32 and Wide. T is a pointer type with no
 // comma outside parentheses (a macro argument: name it by an alias first);
@@ -55,12 +53,17 @@ template <class T>
 struct Slot32;
 
 #if defined(BOF3X_BASED)
-// The native function a code word names: a bound VA's token through the
-// bucket table, an own-page token through the own table; any other word is a
-// Fatal naming the word, its VA and its [[func]] (code words design 2.2).
+// The native function a code word names (src/hook/bind.cpp; code words design
+// 10.4): 0 gives null; a bound VA's token its function, through the bucket
+// table; DirectSoundCreate's thunk's token the thunk of ours; an own-page
+// word its entry in the own table; the trap Img(va) of an unbound VA
+// window + word, the no-access .stub, so a call faults there and the reporter
+// names the VA. Any other word is a Fatal before the call, naming the word
+// (and for a token its VA and [[func]]).
 void* CodeLookup(std::uint32_t word);
 // The own page's token of a function of ours: assigned on its first call,
-// found again on the next (code words design 2.3).
+// found again on the next; null gives 0; the start-up thread only, at most
+// 240 functions (code words design 10.6).
 std::uint32_t OwnToken(const void* function);
 #endif
 
@@ -106,6 +109,64 @@ template <class F>
 #define CodeTarget(w) (reinterpret_cast<void*>(static_cast<std::uintptr_t>(w)))
 #define CodeFn(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
 #define OwnCode(f) Low32(f)
+#endif
+
+// --- A return address in a message (code words shape 9) ---------------------
+//
+// CallerTag(p): a return address of ours, __builtin_return_address(0), as the
+// 32 bits a diagnostic prints or keys on (the draw-order log's caller, the
+// text log's, a refusal's message). It is no word of the game and is never
+// stored where the game reads one.
+//
+//   32-bit, narrow 64-bit: Low32(p), today's tokens and today's value (a macro,
+//                  so the narrow build's check names the caller as before).
+//   based:         our code lies outside the window, where Low32 traps; the
+//                  offset into our module (image::g_ownBase), what CallerText
+//                  prints as bof3x+offset (crt_rest.cpp). A Fatal past 4 GB of
+//                  the module's base, which no return address of ours is.
+#if defined(BOF3X_BASED)
+[[gnu::always_inline]] inline std::uint32_t CallerTagOf(const void* p) {
+    const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(p), base = image::g_ownBase;
+    if (at < base || at - base > 0xFFFFFFFFu)
+        Fatal("CallerTag: the return address %p is not in our module at 0x%llX (docs/based-image-code-words.md, "
+              "shape 9)",
+              p, static_cast<unsigned long long>(base));
+    return static_cast<std::uint32_t>(at - base);
+}
+#define CallerTag(p) (::bof3::CallerTagOf(p))
+#else
+#define CallerTag(p) Low32(p)
+#endif
+
+#if defined(BOF3X_BASED)
+// --- A shadow harness's key for a function (code words 6.1, "the harnesses'
+// stand-in keys") -------------------------------------------------------------
+//
+// The four fuzz harnesses (area, boss, magic, scenario) list their callees in
+// namespace-scope tables whose key is the function's 32-bit address, made by
+// the C++ start-up whether or not a fuzz runs. The fuzz runs only in the
+// hosted 32-bit build (each harness's Call is a Fatal in the based build), so
+// in the based build the key is made and never used to reach a function. The
+// 32-bit and narrow 64-bit builds keep Low32 (the harnesses' own KeyOf,
+// unchanged there).
+//
+//   based: a function in the window (Capcom's, through its Original) its word,
+//          as Low32 gives it; one of ours, which lies outside the window, the
+//          word 0x90000000 + its offset into our module (image::g_ownBase):
+//          distinct for each function, outside the image's range (so a
+//          harness's Register still tells ours from Capcom's), and in the
+//          window's closed top range (hook/window_layout.h kTop), so a key
+//          widened and called faults there and is named. A Fatal for any
+//          other address.
+[[gnu::always_inline]] inline std::uint32_t HarnessKeyOf(const void* p) {
+    if (!p) return 0;
+    const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(p), base = image::g_ownBase;
+    if (image::g_window && (at >> 32) == (image::g_window >> 32)) return static_cast<std::uint32_t>(at);
+    if (base && at >= base && at - base < 0x70000000u) return static_cast<std::uint32_t>(0x90000000u + (at - base));
+    Fatal("a shadow harness's key: the function %p lies neither in the window 0x%llX.. nor in our module at 0x%llX "
+          "(docs/based-image-code-words.md 6.1)",
+          p, static_cast<unsigned long long>(image::g_window), static_cast<unsigned long long>(base));
+}
 #endif
 
 #if defined(BOF3X_BASED)

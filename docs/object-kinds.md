@@ -1,6 +1,6 @@
 # The field objects' kind handlers
 
-**Status:** IN PROGRESS (2026-09-22) - twenty functions ours
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - twenty functions ours
 (`src/game/object_kinds.cpp`): every entry of the handler table `0x65F5F8`
 that was not already, the pace table `0x65F5DC` behind them, the field
 object loops' three other per-object calls, the talk, and three helpers only

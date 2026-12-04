@@ -525,6 +525,7 @@ void Finish(const char* how) {
     g_active = false;
     Log("input       %s at recipe frame %u (Frame_Counter %u); the pad is the player's again", how, g_frame,
         g_last_frame);
+    crt_rest::LogArenaHighMark("the recipe's end");
     LogFlush();
 }
 
@@ -793,14 +794,14 @@ void KeyDown(const Step& s) {
         game_window::QueueKey(s.value, 1);
         return;
     }
-    if (!os::PostWindowKey(static_cast<void*>(Game_Hwnd), s.value, true))
+    if (!os::PostWindowKey(Game_Hwnd.Value(), s.value, true))
         Fatal("BOF3X_INPUT line %d: key %s: the key could not be posted to the game window (error %u)", s.line,
               s.text.c_str(), static_cast<unsigned>(os::LastError()));
 }
 
 void KeyUp(const Step& s) {
     if (game_window::SdlOn()) return;
-    if (!os::PostWindowKey(static_cast<void*>(Game_Hwnd), s.value, false))
+    if (!os::PostWindowKey(Game_Hwnd.Value(), s.value, false))
         Fatal("BOF3X_INPUT line %d: key %s: its release could not be posted to the game window (error %u)", s.line,
               s.text.c_str(), static_cast<unsigned>(os::LastError()));
 }
@@ -1307,6 +1308,7 @@ void InputScript_Stop() {
         else
             Log("input       FAILED at recipe frame %u (Frame_Counter %u): the game exited with line %d current",
                 g_frame, g_last_frame, g_index < g_steps.size() ? g_steps[g_index].line : 0);
+        crt_rest::LogArenaHighMark("the recipe's end");
         LogFlush();
     }
     if (!g_rec) return;

@@ -359,7 +359,7 @@ int Sound_PlayEffectEax(unsigned short id) {
         if (channel >= 0x17) channel -= 0x17;
         const std::uint32_t voice = word & 0xFF;
         if (voice == 0xFF) {
-            void* const playing = reinterpret_cast<void*>(Sound_Channels[channel]);
+            void* const playing = Wide(void*, Sound_Channels[channel]);
             if (playing) {
                 sound::g.sndbuf_stop(playing);
                 Sound_Channels[channel] = 0;
@@ -370,12 +370,12 @@ int Sound_PlayEffectEax(unsigned short id) {
         // for SndBuf_Play; the flag goes apart here (PlayVoice, sound.h), as a
         // wave in the Linux build's heap arena has bit 31 set already.
         const std::uint32_t loops = (word & 0xFFFF8000u) << 16;
-        void* const playing = reinterpret_cast<void*>(Sound_Channels[channel]);
+        void* const playing = Wide(void*, Sound_Channels[channel]);
         if (playing) sound::g.sndbuf_stop(playing);
         const std::uint32_t entry = sound::Address(Sound_Banks) + base + sound::kVoices + voice * 8;
         // DIVERGENCE DIV-0171 / DIV-0172: a buffer sound_sp changed gets its level back first (sound_sp.h).
-        if (sound_sp::Routed()) sound_sp::BeforePlay(reinterpret_cast<void*>(sound::Dword(entry + 4)));
-        sound::g.sndbuf_play(sound::Dword(entry), reinterpret_cast<void*>(sound::Dword(entry + 4)), word >> 16, loops ? 1 : 0);
+        if (sound_sp::Routed()) sound_sp::BeforePlay(Wide(void*, sound::Dword(entry + 4)));
+        sound::g.sndbuf_play(sound::Dword(entry), Wide(void*, sound::Dword(entry + 4)), word >> 16, loops ? 1 : 0);
         Sound_Channels[channel] = loops ? sound::Dword(entry + 4) : 0;
         if (!loops) sound_st::NoteOneShot(channel, entry);  // DIV-0174: DLL-side, nothing without its switch
     }
@@ -642,7 +642,7 @@ int Music_FadeInEax(int frames) {
         "fidivl %[n]\n\t"
         "fstps %[step]\n\t"
         : [step] "=m"(Music_FadeStep)
-        : [full] "m"(*reinterpret_cast<const float*>(static_cast<std::uintptr_t>(k127At))), [volume] "m"(Music_Volume), [n] "m"(frames)
+        : [full] "m"(*Wide(const float*, static_cast<std::uint32_t>(k127At))), [volume] "m"(Music_Volume), [n] "m"(frames)
         : "st");
     Music_FadeStops = 0;
     Music_FadeCount = frames;
@@ -783,7 +783,7 @@ void Snd_LoadBank(unsigned bank, const void* payload, unsigned size) {
 // A jump, as the original's: the step's function returns to task 0's loop.
 extern "C" void __cdecl TitleFlow_Step(void) {
     using Step = void (__cdecl*)();
-    const Step step = reinterpret_cast<Step>(AtSaveMenu(LongSaveMenu(::bof3::Img(save_menu::at::kStepTable.v) + static_cast<std::uint32_t>(Game_Step) * 4)));
+    const Step step = CodeFn(Step, LongSaveMenu(::bof3::Img(save_menu::at::kStepTable.v) + static_cast<std::uint32_t>(Game_Step) * 4));
     [[clang::musttail]] return step();
 }
 
@@ -855,7 +855,7 @@ extern "C" void __cdecl TitleFlow_Begin(void) {
 // states 0..6 (the table runs on into the load menu's).
 extern "C" void __cdecl TitleFlow_Menu(void) {
     using Step = void (__cdecl*)();
-    const Step step = reinterpret_cast<Step>(AtSaveMenu(LongSaveMenu(::bof3::Img(save_menu::at::kMenuTable.v) + State() * 4)));
+    const Step step = CodeFn(Step, LongSaveMenu(::bof3::Img(save_menu::at::kMenuTable.v) + State() * 4));
     [[clang::musttail]] return step();
 }
 
@@ -1004,7 +1004,7 @@ extern "C" void __cdecl TitleFlow_NewGame(void) {
 // 0..7.
 extern "C" void __cdecl TitleFlow_Load(void) {
     using Step = void (__cdecl*)();
-    const Step step = reinterpret_cast<Step>(AtSaveMenu(LongSaveMenu(::bof3::Img(save_menu::at::kLoadTable.v) + State() * 4)));
+    const Step step = CodeFn(Step, LongSaveMenu(::bof3::Img(save_menu::at::kLoadTable.v) + State() * 4));
     [[clang::musttail]] return step();
 }
 

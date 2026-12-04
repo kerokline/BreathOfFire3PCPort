@@ -93,7 +93,7 @@ constexpr ::bof3::image::Va kA120Choices{0x62363C};      // 3: its descriptor's 
 constexpr ::bof3::image::Va kA121Handlers{0x6245C8};     // 3: its descriptor's +0x3C
 // kA121CameraStates: now Area121_CameraStates (symbols.toml). 2: handler 0's by Sprite_Current +4
 // kLeaderStates: now Area121_LeaderStates (symbols.toml). 2: leader state 12's (Area121_LeaderRun) by Sprite_Current +2
-// kKind5CStates: now Area121_Kind5CStates (symbols.toml). 5: effect kind 0x5C's (Area121_Kind5CRun) by Sprite_Current +1
+// kBoatStates: now Area121_BoatStates (symbols.toml). 5: effect kind 0x5C's (Area121_BoatRun) by Sprite_Current +1
 // kBandHeights: now Area121_BandHeights (symbols.toml). bytes by Cond_ByteFE (1..2): the top band's bottom edge
 
 // --- area 121's world-map tables (area 87's layout, docs/area_w2b.md section 4;
@@ -131,9 +131,9 @@ const WorldMapTables kWm121 = {
 
 // The unowned callees (above).
 constexpr ::bof3::image::CodeVa kLeaderHalt104{bof3::addr::Area104_StopMotion};
-constexpr ::bof3::image::CodeVa kLeaderPace104{bof3::addr::Area104_PoseByCharge};
-constexpr ::bof3::image::CodeVa kLeaderCharge104{bof3::addr::Area104_LeaderCharge};
-constexpr ::bof3::image::CodeVa kGaugeRow104{bof3::addr::Area104_DrawGauge};
+constexpr ::bof3::image::CodeVa kLeaderPace104{bof3::addr::Area104_PoseByEngine};
+constexpr ::bof3::image::CodeVa kEngineStamina104{bof3::addr::Area104_EngineStamina};
+constexpr ::bof3::image::CodeVa kGaugeRow104{bof3::addr::Area104_DrawEngineGauge};
 
 // Area 121's own functions another of them calls directly (by the original
 // address, so the fuzz can stand a recorder in).
@@ -145,11 +145,11 @@ constexpr ::bof3::image::CodeVa kLeaderControl{bof3::addr::Area121_LeaderControl
 constexpr ::bof3::image::CodeVa kMenuButton{bof3::addr::Area121_MenuButton};
 constexpr ::bof3::image::CodeVa kRequest4Button{bof3::addr::Area121_Request4Button};
 constexpr ::bof3::image::CodeVa kTurnInput{bof3::addr::Area121_TurnInput};
-constexpr ::bof3::image::CodeVa kKind5CFollow{bof3::addr::Area121_Kind5CFollow};
-constexpr ::bof3::image::CodeVa kGaugeSprite{bof3::addr::Area121_GaugeSprite};
-constexpr ::bof3::image::CodeVa kKind5CFace{bof3::addr::Area121_Kind5CFace};
-constexpr ::bof3::image::CodeVa kKind5CTurnStep{bof3::addr::Area121_Kind5CTurnStep};
-constexpr ::bof3::image::CodeVa kKind5CTurn{bof3::addr::Area121_Kind5CTurn};
-constexpr ::bof3::image::CodeVa kRingRise{bof3::addr::Area121_RingRise};
+constexpr ::bof3::image::CodeVa kBoatFollow{bof3::addr::Area121_BoatFollow};
+constexpr ::bof3::image::CodeVa kEnginePlate{bof3::addr::Area121_DrawEnginePlate};
+constexpr ::bof3::image::CodeVa kBoatFace{bof3::addr::Area121_BoatFace};
+constexpr ::bof3::image::CodeVa kBoatTurnStep{bof3::addr::Area121_BoatTurnStep};
+constexpr ::bof3::image::CodeVa kBoatTurn{bof3::addr::Area121_BoatTurn};
+constexpr ::bof3::image::CodeVa kSteamRise{bof3::addr::Area121_SteamRise};
 
 }  // namespace area_w3b

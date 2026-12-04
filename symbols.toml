@@ -47910,12 +47910,12 @@ evidence = "disasm 2026-09-27, group SC3, 0x544AC0..0x544AE6 (0x26 bytes): the s
 
 [[func]]
 pc = 0x544AF0
-name = "Scena03_Object5"
+name = "Scena03_GiveFlier"
 ret = "void"
 params = "unsigned char *object, unsigned char *bank"
 status = "evidence"
 impl = "src/game/scenario/scena_03.cpp"
-evidence = "disasm 2026-09-27, group SC3, 0x544AF0..0x544B3A (0x4A bytes): object handler 5: 0x591900(1), message 0x2F, request 2, 0x587B80, Sound_LoadStream(2), waits Sound_StreamDone with Field_LoadingFrame and Task_Sleep(1), tail jmp Sound_ResumeAll."
+evidence = "disasm 2026-09-27, group SC3, 0x544AF0..0x544B3A (0x4A bytes): object handler 5: 0x591900(1), message 0x2F, request 2, 0x587B80, Sound_LoadStream(2), waits Sound_StreamDone with Field_LoadingFrame and Task_Sleep(1), tail jmp Sound_ResumeAll. 2026-12-03: key item 1 is the Flier (en-US FIRST.DAT key-item names). Reached only as trigger 5 of area 50 talk script 0 (KeyItem_Has(1) false: message 0x2E, Dx trigger 5), its one placement under Cond_ByteFA 3 and Cond_ByteFD 0 (event_scan walk of every talk script; the other trigger-5 objects are placed only in chapters 1, 2, 5, 6, 8, 10, 11 and 15). Taken live: tools/recipes/genmelFlier.txt, call trace Field_ObjectTrigger -> Scena03_ObjectHook -> 0x544AF0 at logic frame 10359."
 
 [[func]]
 pc = 0x544B40
@@ -69583,34 +69583,37 @@ evidence = "disasm 2026-09-28, 0x41C110..0x41C181 (0x72), cdecl, capstone to the
 
 [[func]]
 pc = 0x41C190
-name = "Area121_Kind5CRun"
+name = "Area121_BoatRun"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C190..0x41C1A1 (0x12), cdecl, capstone to the last instruction, group AR3B. Jumped to by 0x462B6F: Effect_KindHandlers[0x5C] 0x462B60 is `cmp Game_AreaNumber, 0x68; jne; jmp 0x415780; jmp 0x41C190`. jmp [Area121_Kind5CStates + (Sprite_Current +1) * 4] (ours aborts past five). docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C190..0x41C1A1 (0x12), cdecl, capstone to the last instruction, group AR3B. Jumped to by 0x462B6F: Effect_KindHandlers[0x5C] 0x462B60 is `cmp Game_AreaNumber, 0x68; jne; jmp 0x415780; jmp 0x41C190`. jmp [Area121_BoatStates + (Sprite_Current +1) * 4] (ours aborts past five). docs/area_w3b.md."
+note = "was Area121_Kind5CRun (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C1B0
-name = "Area121_Kind5CStart"
+name = "Area121_BoatStart"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C1B0..0x41C260 (0xB1), cdecl, capstone to the last instruction, group AR3B. Area121_Kind5CStates 0. +8 = the leader's +8; Sprite_InitFromEntry(Area_Descriptors[Game_AreaNumber] +8's dword + 8) (ours aborts past 200 or on a null descriptor); +0x5D..+0x5F = 0x80; +1 + 1; Area121_Kind5CFollow. Unless area 0x68 without KeyItem_Has(0xA): four Effect_FindFree slots (unchecked: 0xFF is record 255 at 0x7E9160) get +0 = 1, +5 = 0x5C, +1 = 3, +0xA = 0, 8, 0x10, 0x18. docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C1B0..0x41C260 (0xB1), cdecl, capstone to the last instruction, group AR3B. Area121_BoatStates 0. +8 = the leader's +8; Sprite_InitFromEntry(Area_Descriptors[Game_AreaNumber] +8's dword + 8) (ours aborts past 200 or on a null descriptor); +0x5D..+0x5F = 0x80; +1 + 1; Area121_BoatFollow. Unless area 0x68 without KeyItem_Has(0xA): four Effect_FindFree slots (unchecked: 0xFF is record 255 at 0x7E9160) get +0 = 1, +5 = 0x5C, +1 = 3, +0xA = 0, 8, 0x10, 0x18. docs/area_w3b.md."
+note = "was Area121_Kind5CStart (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C270
-name = "Area121_Kind5CFollow"
+name = "Area121_BoatFollow"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C270..0x41C34A (0xDB), cdecl, capstone to the last instruction, group AR3B. Area121_Kind5CStart / _Kind5CFace / _Kind5CTurn. The leader's +0x34, +0x38, word +0x3E to Sprite_Current; Sprite_UpdateScreenA; then a tail jump to 0x41C2B0 (a body only this jump reaches, taken inside): under Draw_PassFlags & 0x1B the gauge - Area121_GaugeSprite(0xDC, 0x10, n) and 0x415940 rows: Field_StatusBits bit 6 n 0, rows (0x40, 0), (0x40, 1); leader +0xA 0: n 0, rows (0x40, 0), (0x40 - leader +0xB, 1); else n 1 / 2 by Frame_Counter bit 1, row (0x40, 0). docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C270..0x41C34A (0xDB), cdecl, capstone to the last instruction, group AR3B. Area121_BoatStart / _Kind5CFace / _Kind5CTurn. The leader's +0x34, +0x38, word +0x3E to Sprite_Current; Sprite_UpdateScreenA; then a tail jump to 0x41C2B0 (a body only this jump reaches, taken inside): under Draw_PassFlags & 0x1B the gauge - Area121_DrawEnginePlate(0xDC, 0x10, n) and 0x415940 rows: Field_StatusBits bit 6 n 0, rows (0x40, 0), (0x40, 1); leader +0xA 0: n 0, rows (0x40, 0), (0x40 - leader +0xB, 1); else n 1 / 2 by Frame_Counter bit 1, row (0x40, 0). docs/area_w3b.md."
+note = "was Area121_Kind5CFollow (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C350
-name = "Area121_GaugeSprite"
+name = "Area121_DrawEnginePlate"
 psx = 0x801F5AA0
 psx_overlay = "AREA121.EMI#14"
 psx_status = "hypothesis"
@@ -69619,47 +69622,52 @@ ret = "void"
 params = "int x, int y, unsigned n"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C350..0x41C3D6 (0x87), cdecl, capstone to the last instruction, group AR3B. Called by Area121_Kind5CFollow and by area 104's code at 0x4158C8, 0x415902, 0x415920. Gpu_SetDrawMode(prim, 0, 0, 0x9C, 0), Gfx_CommitPrim(2, 0xC); a SPRT at (s16 x, s16 y) as floats, u 0, v (n << 5) + 0x78, 0x50 x 0x20, CLUT 0x7B80, colour 0x80; Gfx_CommitPrim(2, 0x1C). docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C350..0x41C3D6 (0x87), cdecl, capstone to the last instruction, group AR3B. Called by Area121_BoatFollow and by area 104's code at 0x4158C8, 0x415902, 0x415920. Gpu_SetDrawMode(prim, 0, 0, 0x9C, 0), Gfx_CommitPrim(2, 0xC); a SPRT at (s16 x, s16 y) as floats, u 0, v (n << 5) + 0x78, 0x50 x 0x20, CLUT 0x7B80, colour 0x80; Gfx_CommitPrim(2, 0x1C). docs/area_w3b.md."
+note = "was Area121_GaugeSprite (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C3E0
-name = "Area121_Kind5CFace"
+name = "Area121_BoatFace"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C3E0..0x41C433 (0x54), cdecl, capstone to the last instruction, group AR3B. Area121_Kind5CStates 1, and Area121_Kind5CTurn's tail. +8 not the leader's: Area121_Kind5CTurnStep(+8, leader) or (+8 ^ 4, leader) answering returns; neither: the leader's +8 = +8. Then a tail jump to Area121_Kind5CFollow. docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C3E0..0x41C433 (0x54), cdecl, capstone to the last instruction, group AR3B. Area121_BoatStates 1, and Area121_BoatTurn's tail. +8 not the leader's: Area121_BoatTurnStep(+8, leader) or (+8 ^ 4, leader) answering returns; neither: the leader's +8 = +8. Then a tail jump to Area121_BoatFollow. docs/area_w3b.md."
+note = "was Area121_Kind5CFace (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C440
-name = "Area121_Kind5CTurnStep"
+name = "Area121_BoatTurnStep"
 ret = "unsigned char"
 params = "unsigned a, unsigned b"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C440..0x41C50A (0xCB), cdecl, capstone to the last instruction, group AR3B. Called by Area121_Kind5CFace. a, b bytes; more than 2 apart the smaller + 8; still more than 2 apart or equal: al 0. Else +0x14 = -0x40 and +8 - 1 (a above) or 0x40 and +8 + 1; +8 &= 7; the leader's +8 = +8; +9 = 8; Area121_Kind5CTurn; +1 = 2; al 1. docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C440..0x41C50A (0xCB), cdecl, capstone to the last instruction, group AR3B. Called by Area121_BoatFace. a, b bytes; more than 2 apart the smaller + 8; still more than 2 apart or equal: al 0. Else +0x14 = -0x40 and +8 - 1 (a above) or 0x40 and +8 + 1; +8 &= 7; the leader's +8 = +8; +9 = 8; Area121_BoatTurn; +1 = 2; al 1. docs/area_w3b.md."
+note = "was Area121_Kind5CTurnStep (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C510
-name = "Area121_Kind5CTurn"
+name = "Area121_BoatTurn"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C510..0x41C557 (0x48), cdecl, capstone to the last instruction, group AR3B. Area121_Kind5CStates 2. +0x6C += +0x14, & 0xFFF; +9 - 1; at 0 +1 = 1 and a tail jump to Area121_Kind5CFace, else to Area121_Kind5CFollow. docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C510..0x41C557 (0x48), cdecl, capstone to the last instruction, group AR3B. Area121_BoatStates 2. +0x6C += +0x14, & 0xFFF; +9 - 1; at 0 +1 = 1 and a tail jump to Area121_BoatFace, else to Area121_BoatFollow. docs/area_w3b.md."
+note = "was Area121_Kind5CTurn (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C560
-name = "Area121_RingWait"
+name = "Area121_SteamWait"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C560..0x41C5AA (0x4B), cdecl, capstone to the last instruction, group AR3B. Area121_Kind5CStates 3. +0xA counts down; at 0 the leader's +0x34, +0x38 and +0x3C + 0x800000; Area121_RingRise; +1 + 1. docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C560..0x41C5AA (0x4B), cdecl, capstone to the last instruction, group AR3B. Area121_BoatStates 3. +0xA counts down; at 0 the leader's +0x34, +0x38 and +0x3C + 0x800000; Area121_SteamRise; +1 + 1. docs/area_w3b.md."
+note = "was Area121_RingWait (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C5B0
-name = "Area121_RingRise"
+name = "Area121_SteamRise"
 psx = 0x801F60F4
 psx_overlay = "AREA121.EMI#14"
 psx_status = "hypothesis"
@@ -69668,7 +69676,8 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_121.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x41C5B0..0x41C78A (0x1DB), cdecl, capstone to the last instruction, group AR3B. Area121_Kind5CStates 4, area 104's table 0x61BC40 and its code at 0x415BC7 (one body). Word +0x3E += 0x10, above 0x280 +1 = 3. Under Draw_PassFlags & 0x1B: Gte_PushMatrix; Gte_RotTrans((+0x34 >> 9) - 0x4000, (+0x38 >> 9) - 0x4000, -(h / 2)) into a matrix's translation, Gte_RotMatrix(0), Gte_MulMatrix0(Camera_Matrix, m, m), Gte_SetRotMatrix, Gte_SetTransMatrix; a semi-transparent POLY_FT4 diamond of radius (h >> 7) * 10 + 0x10 (u 0xE0..0xFE, v 0x30..0x4E, CLUT 0x78CA, tpage 0x3B) through Gte_RotTransPers4, Gte_PrimDepths4_10, colour 0x80, MapView_LinkPrimAt(+0x34, +0x38, 1, 0x48); Gte_PopMatrix. docs/area_w3b.md."
+evidence = "disasm 2026-09-28, 0x41C5B0..0x41C78A (0x1DB), cdecl, capstone to the last instruction, group AR3B. Area121_BoatStates 4, area 104's table 0x61BC40 and its code at 0x415BC7 (one body). Word +0x3E += 0x10, above 0x280 +1 = 3. Under Draw_PassFlags & 0x1B: Gte_PushMatrix; Gte_RotTrans((+0x34 >> 9) - 0x4000, (+0x38 >> 9) - 0x4000, -(h / 2)) into a matrix's translation, Gte_RotMatrix(0), Gte_MulMatrix0(Camera_Matrix, m, m), Gte_SetRotMatrix, Gte_SetTransMatrix; a semi-transparent POLY_FT4 diamond of radius (h >> 7) * 10 + 0x10 (u 0xE0..0xFE, v 0x30..0x4E, CLUT 0x78CA, tpage 0x3B) through Gte_RotTransPers4, Gte_PrimDepths4_10, colour 0x80, MapView_LinkPrimAt(+0x34, +0x38, 1, 0x48); Gte_PopMatrix. docs/area_w3b.md."
+note = "was Area121_RingRise (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x41C790
@@ -69830,11 +69839,12 @@ evidence = "read 2026-09-28, group AR3B: Area121_LeaderControl, Area121_LeaderSt
 
 [[data]]
 pc = 0x62470C
-name = "Area121_Kind5CStates"
+name = "Area121_BoatStates"
 ctype = "unsigned long"
 count = 5
 status = "evidence"
-evidence = "read 2026-09-28, group AR3B: Area121_Kind5CStart, _Kind5CFace, _Kind5CTurn, _RingWait, _RingRise; Area121_Kind5CRun's by Sprite_Current +1. docs/area_w3b.md."
+evidence = "read 2026-09-28, group AR3B: Area121_BoatStart, _Kind5CFace, _Kind5CTurn, _RingWait, _RingRise; Area121_BoatRun's by Sprite_Current +1. docs/area_w3b.md."
+note = "was Area121_Kind5CStates (boat naming, 2026-12-03)."
 
 [[data]]
 pc = 0x624720
@@ -70087,7 +70097,7 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x415020..0x415036 (0x17), cdecl, capstone to the last instruction, group AR2E. leader state 12 in area 104 (0x660918[12] = 0x52FE90 tail-jumps here when Game_AreaNumber is 0x68, to area 121's 0x41B9D0 otherwise): Area104_LeaderStates 0x61BC28 by the leader's +2 (call), then a tail jump to Area104_LeaderCharge. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x415020..0x415036 (0x17), cdecl, capstone to the last instruction, group AR2E. leader state 12 in area 104 (0x660918[12] = 0x52FE90 tail-jumps here when Game_AreaNumber is 0x68, to area 121's 0x41B9D0 otherwise): Area104_LeaderStates 0x61BC28 by the leader's +2 (call), then a tail jump to Area104_EngineStamina. docs/area_w2e.md."
 
 [[func]]
 pc = 0x415040
@@ -70100,7 +70110,7 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x415040..0x4152AA (0x26B), cdecl, capstone to the last instruction, group AR2E. Area104_LeaderStates 0: the leader at rest - early outs, the input tests (Field_LeaderCellEvent, area 121's 0x41C0A0, Field_LeaderTalkTest, 0x41C0E0), the turn keys 0x41C110, a turn limited to a step either side of the old facing, then Field_LeaderStepTarget / Field_LeaderPushObjects / Area104_PoseByCharge and the step start (Field_JumpStart, Field_JumpCheckHeight, Field_LeaderStepTick, +2 = 1). docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x415040..0x4152AA (0x26B), cdecl, capstone to the last instruction, group AR2E. Area104_LeaderStates 0: the leader at rest - early outs, the input tests (Field_LeaderCellEvent, area 121's 0x41C0A0, Field_LeaderTalkTest, 0x41C0E0), the turn keys 0x41C110, a turn limited to a step either side of the old facing, then Field_LeaderStepTarget / Field_LeaderPushObjects / Area104_PoseByEngine and the step start (Field_JumpStart, Field_JumpCheckHeight, Field_LeaderStepTick, +2 = 1). docs/area_w2e.md."
 
 [[func]]
 pc = 0x4152B0
@@ -70161,7 +70171,7 @@ evidence = "disasm 2026-09-28, 0x415640..0x415675 (0x36), cdecl, capstone to the
 
 [[func]]
 pc = 0x415680
-name = "Area104_PoseByCharge"
+name = "Area104_PoseByEngine"
 psx = 0x801F51F0
 psx_overlay = "AREA104.EMI#14"
 psx_status = "hypothesis"
@@ -70171,19 +70181,21 @@ params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-28, 0x415680..0x4156B9 (0x3A), cdecl, capstone to the last instruction, group AR2E. Field_State +0x128 = 4 with the charge button (word 0x903582) held and +0xB below 0x40, else 3. Also called by area 121's code (0x41BBEE). docs/area_w2e.md."
+note = "was Area104_PoseByCharge (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x4156C0
-name = "Area104_LeaderCharge"
+name = "Area104_EngineStamina"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-28, 0x4156C0..0x415777 (0xB8), cdecl, capstone to the last instruction, group AR2E. the tail of Area104_LeaderRun and of area 121's controller (jmp at 0x41B9E2): +0xA counts a hold down; held, +0xB rises to 0x40 (then +0xA 0x1E); released it drains by 3 / 2 / 1 (halved while stepping, odd frames the rest); held to 0..0x40 as an s8. docs/area_w2e.md."
+note = "was Area104_LeaderCharge (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415780
-name = "Area104_Kind5CRun"
+name = "Area104_BoatRun"
 psx = 0x801F53D4
 psx_overlay = "AREA104.EMI#14"
 psx_status = "hypothesis"
@@ -70192,11 +70204,12 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x415780..0x415791 (0x12), cdecl, capstone to the last instruction, group AR2E. effect kind 0x5C in area 104 (Effect_KindHandlers[0x5C] 0x462B60 jumps here when Game_AreaNumber is 0x68, to area 121's 0x41C190 otherwise): Area104_Kind5CStates 0x61BC30 by +1, a tail jump. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x415780..0x415791 (0x12), cdecl, capstone to the last instruction, group AR2E. effect kind 0x5C in area 104 (Effect_KindHandlers[0x5C] 0x462B60 jumps here when Game_AreaNumber is 0x68, to area 121's 0x41C190 otherwise): Area104_BoatStates 0x61BC30 by +1, a tail jump. docs/area_w2e.md."
+note = "was Area104_Kind5CRun (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x4157A0
-name = "Area104_Kind5CStart"
+name = "Area104_BoatStart"
 psx = 0x801F578C
 psx_overlay = "AREA104.EMI#14"
 psx_status = "hypothesis"
@@ -70205,11 +70218,12 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x4157A0..0x415850 (0xB1), cdecl, capstone to the last instruction, group AR2E. Area104_Kind5CStates 0: +8 the leader's facing, Sprite_InitFromEntry(Area_Descriptors[area] +8 + 8), tint 0x80, +1 + 1, Area104_Kind5CFollow; with key item 0xA (area 0x68) four more kind-0x5C effects in state 3 with delays 0, 8, 0x10, 0x18 (Effect_FindFree unchecked). docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x4157A0..0x415850 (0xB1), cdecl, capstone to the last instruction, group AR2E. Area104_BoatStates 0: +8 the leader's facing, Sprite_InitFromEntry(Area_Descriptors[area] +8 + 8), tint 0x80, +1 + 1, Area104_BoatFollow; with key item 0xA (area 0x68) four more kind-0x5C effects in state 3 with delays 0, 8, 0x10, 0x18 (Effect_FindFree unchecked). docs/area_w2e.md."
+note = "was Area104_Kind5CStart (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415860
-name = "Area104_Kind5CFollow"
+name = "Area104_BoatFollow"
 psx = 0x801F5738
 psx_overlay = "AREA104.EMI#14"
 psx_status = "hypothesis"
@@ -70218,29 +70232,32 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x415860..0x41593A (0xDB), cdecl, capstone to the last instruction, group AR2E. the companion at the leader's place (Sprite_UpdateScreenA), then the charge gauge: area 121's frame 0x41C350 and Area104_DrawGauge bars by Field_StatusBits bit 6 and the leader's +0xA / +0xB. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x415860..0x41593A (0xDB), cdecl, capstone to the last instruction, group AR2E. the companion at the leader's place (Sprite_UpdateScreenA), then the charge gauge: area 121's frame 0x41C350 and Area104_DrawEngineGauge bars by Field_StatusBits bit 6 and the leader's +0xA / +0xB. docs/area_w2e.md."
+note = "was Area104_Kind5CFollow (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415940
-name = "Area104_DrawGauge"
+name = "Area104_DrawEngineGauge"
 ret = "void"
 params = "unsigned width, unsigned bar"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-28, 0x415940..0x415A03 (0xC4), cdecl, capstone to the last instruction, group AR2E. one POLY_FT4 at x 228..228 + (width & 0xFF), y 29..39, u / CLUT from a two-entry stack table by bar & 0xFF (unchecked: bar 2 and up read the return address); Gfx_CommitPrim(2, 0x48). Also called by area 121's code (0x41C2E1..0x41C342). docs/area_w2e.md."
+note = "was Area104_DrawGauge (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415A10
-name = "Area104_Kind5CTurn"
+name = "Area104_BoatTurn"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x415A10..0x415A63 (0x54), cdecl, capstone to the last instruction, group AR2E. Area104_Kind5CStates 1: the companion's +8 against the leader's facing through Area104_Kind5CTurnStep (then with +8 ^ 4); settled, the facing = +8 and Area104_Kind5CFollow. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x415A10..0x415A63 (0x54), cdecl, capstone to the last instruction, group AR2E. Area104_BoatStates 1: the companion's +8 against the leader's facing through Area104_BoatTurnStep (then with +8 ^ 4); settled, the facing = +8 and Area104_BoatFollow. docs/area_w2e.md."
+note = "was Area104_Kind5CTurn (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415A70
-name = "Area104_Kind5CTurnStep"
+name = "Area104_BoatTurnStep"
 psx = 0x801F5988
 psx_overlay = "AREA104.EMI#14"
 psx_status = "hypothesis"
@@ -70249,11 +70266,12 @@ ret = "unsigned char"
 params = "unsigned from, unsigned to"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x415A70..0x415B3A (0xCB), cdecl, capstone to the last instruction, group AR2E. the low bytes, over the 8-step wrap: more than two steps apart or equal al 0; else one step (+0x14 = -+0x40, +8 -+ 1, & 7), the leader's facing, +9 = 8, Area104_Kind5CSpin, +1 = 2, al 1. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x415A70..0x415B3A (0xCB), cdecl, capstone to the last instruction, group AR2E. the low bytes, over the 8-step wrap: more than two steps apart or equal al 0; else one step (+0x14 = -+0x40, +8 -+ 1, & 7), the leader's facing, +9 = 8, Area104_BoatSpin, +1 = 2, al 1. docs/area_w2e.md."
+note = "was Area104_Kind5CTurnStep (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415B40
-name = "Area104_Kind5CSpin"
+name = "Area104_BoatSpin"
 psx = 0x801F5AB4
 psx_overlay = "AREA104.EMI#14"
 psx_status = "hypothesis"
@@ -70262,29 +70280,32 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x415B40..0x415B87 (0x48), cdecl, capstone to the last instruction, group AR2E. Area104_Kind5CStates 2: +0x6C += +0x14, & 0xFFF; +9 - 1; at 0 +1 = 1 and a tail jump to Area104_Kind5CTurn, else to Area104_Kind5CFollow. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x415B40..0x415B87 (0x48), cdecl, capstone to the last instruction, group AR2E. Area104_BoatStates 2: +0x6C += +0x14, & 0xFFF; +9 - 1; at 0 +1 = 1 and a tail jump to Area104_BoatTurn, else to Area104_BoatFollow. docs/area_w2e.md."
+note = "was Area104_Kind5CSpin (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415B90
-name = "Area104_Kind5CRise"
+name = "Area104_SteamWait"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x415B90..0x415BDA (0x4B), cdecl, capstone to the last instruction, group AR2E. Area104_Kind5CStates 3: +0xA counts a delay out; then the leader's place with +0x3C + 0x800000, area 121's 0x41C5B0, +1 + 1. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x415B90..0x415BDA (0x4B), cdecl, capstone to the last instruction, group AR2E. Area104_BoatStates 3: +0xA counts a delay out; then the leader's place with +0x3C + 0x800000, area 121's 0x41C5B0, +1 + 1. docs/area_w2e.md."
+note = "was Area104_Kind5CRise (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415BE0
-name = "Area104_Tail40"
+name = "Area104_TideRaceTail"
 ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-28, 0x415BE0..0x415D4B (0x16C), cdecl, capstone to the last instruction, group AR2E. Field_ModeTailKinds 0x662CE8 entry 40 (0x662D88), armed by Area104_Init: by the s8 0x9039F4 0..3 once Field_Request is 0 - message 1; Field_ChangeArea(0x79, 0x190000, 0x2D0000, 7); story flag 0x5B and message 2 or 3; the countdown effect (kind 0x6A, Effect_FindFree's slot sign-extended unchecked) and music 0x94. An in-function jump table of four. docs/area_w2e.md."
+note = "was Area104_Tail40 (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x415D50
-name = "Area104_Kind6ACountdown"
+name = "Area104_TideCountdown"
 psx = 0x801F60C0
 psx_overlay = "AREA104.EMI#14"
 psx_status = "hypothesis"
@@ -70294,6 +70315,7 @@ params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-28, 0x415D50..0x41601B (0x2CC), cdecl, capstone to the last instruction, group AR2E. Effect_KindHandlers 0x655350 entry 0x6A (0x6554F8): Field_Request 5 releases it; else with the leader in state 12, +0xA frames and +9 seconds count down, out: Field_ChangeArea(0x79, 0x190000, 0x2D0000, 7) and Effect_Release. Draws Menu_DrawBox / Menu_DrawOutline, Crt_sprintf into 0x904BA0 by the format 0x61BC74, Text_DrawFont12, Area104_DrawPanel, and a ring of 24 POLY_F3 (0x5A7570) round the leader's place. docs/area_w2e.md."
+note = "was Area104_Kind6ACountdown (boat naming, 2026-12-03)."
 
 [[func]]
 pc = 0x416020
@@ -70324,7 +70346,7 @@ ret = "void"
 params = "void"
 impl = "src/game/area/area_104.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-28, 0x4161F0..0x41633D (0x14E), cdecl, capstone to the last instruction, group AR2E. called by Area104_Kind6ACountdown (a gap of the tool): one semi-transparent POLY_FT4 (CLUT 0x7BC6, tpage 0x1E) and four POLY_F3 (0x5A7570) from Area104_PanelTris 0x61BC44; every eighth frame the CLUT word 0x811446 0x109F / 8 and Gfx_ClutStripDirty + 1. docs/area_w2e.md."
+evidence = "disasm 2026-09-28, 0x4161F0..0x41633D (0x14E), cdecl, capstone to the last instruction, group AR2E. called by Area104_TideCountdown (a gap of the tool): one semi-transparent POLY_FT4 (CLUT 0x7BC6, tpage 0x1E) and four POLY_F3 (0x5A7570) from Area104_PanelTris 0x61BC44; every eighth frame the CLUT word 0x811446 0x109F / 8 and Gfx_ClutStripDirty + 1. docs/area_w2e.md."
 
 [[func]]
 pc = 0x416340
@@ -70478,15 +70500,16 @@ name = "Area104_LeaderStates"
 ctype = "unsigned long"
 count = 2
 status = "evidence"
-evidence = "read 2026-09-28, group AR2E: Area104_LeaderIdle, Area104_LeaderStep; Area104_LeaderRun's by the leader's +2 (the next dwords are Area104_Kind5CStates). docs/area_w2e.md."
+evidence = "read 2026-09-28, group AR2E: Area104_LeaderIdle, Area104_LeaderStep; Area104_LeaderRun's by the leader's +2 (the next dwords are Area104_BoatStates). docs/area_w2e.md."
 
 [[data]]
 pc = 0x61BC30
-name = "Area104_Kind5CStates"
+name = "Area104_BoatStates"
 ctype = "unsigned long"
 count = 5
 status = "evidence"
-evidence = "read 2026-09-28, group AR2E: Area104_Kind5CStart, _Kind5CTurn, _Kind5CSpin, _Kind5CRise, 0x41C5B0 (area 121's); Area104_Kind5CRun's by +1. docs/area_w2e.md."
+evidence = "read 2026-09-28, group AR2E: Area104_BoatStart, _Kind5CTurn, _Kind5CSpin, _Kind5CRise, 0x41C5B0 (area 121's); Area104_BoatRun's by +1. docs/area_w2e.md."
+note = "was Area104_Kind5CStates (boat naming, 2026-12-03)."
 
 [[data]]
 pc = 0x61B4F0
@@ -90754,7 +90777,7 @@ ret = "void"
 params = "void"
 impl = "src/game/menu/item_trade.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-06 (the hidden-start scan, tools/pe_jumptables.py: reached only by GameMode8_TradeStep's tail jmp at 0x52CF30), 0x593950..0x59395D (0xE bytes): xor eax, eax; mov al, byte 0x93985C; jmp [ItemTrade_States + eax * 4], unchecked. The trade screen's state dispatcher (docs/field_e2.md, docs/effect_1g.md: 'nobody's'). Hidden in Sprite_ClutWord's catalogue extent after that function's jump table 0x593938..0x593947 and eight nop: the linear sweep falls out of step in the table (a five-byte call decoded across the padding), so pe_hidden.py saw no ret before it (docs/sprite-draw-order.md section 14 described the miss). docs/hidden-start-scan.md. Taken 2026-10-06 (the platform round's step 3, group TWO; capstone to the last instruction): re-read and held; the one E9 to it in the image is 0x52CF30, and no dword holds it. ItemTrade_States' count is 3 by every write of the byte 0x93985C in the image (a scan for the address): 0 at 0x52B12B (LeaderPanel_S11Switch, the four trade bytes cleared), 1 at 0x5939DA (ItemTrade_OpenWait), inc at 0x593BDB (state 1 to 2), dec at 0x594174 and 0x5941CD (2 back to 1); past it the original jumps through ItemTrade_OpenSteps' cells (0x5939A0 for 3). Ours aborts there with a message. docs/game-last.md."
+evidence = "disasm 2026-10-06 (the hidden-start scan, tools/pe_jumptables.py: reached only by GameMode8_TradeStep's tail jmp at 0x52CF30), 0x593950..0x59395D (0xE bytes): xor eax, eax; mov al, byte 0x93985C; jmp [ItemTrade_States + eax * 4], unchecked. The trade screen's state dispatcher (docs/field_e2.md, docs/effect_1g.md: 'nobody's'). Hidden in Sprite_ClutWord's catalogue extent after that function's jump table 0x593938..0x593947 and eight nop: the linear sweep falls out of step in the table (a five-byte call decoded across the padding), so pe_hidden.py saw no ret before it (docs/sprite-draw-order.md section 14 described the miss). docs/hidden-start-scan.md. Taken 2026-10-06 (the platform round's step 3, group TWO; capstone to the last instruction): re-read and held; the one E9 to it in the image is 0x52CF30, and no dword holds it. ItemTrade_States' count is 3 by every write of the byte 0x93985C in the image (a scan for the address): 0 at 0x52B12B (FishingPanel_S11Switch, the four trade bytes cleared), 1 at 0x5939DA (ItemTrade_OpenWait), inc at 0x593BDB (state 1 to 2), dec at 0x594174 and 0x5941CD (2 back to 1); past it the original jumps through ItemTrade_OpenSteps' cells (0x5939A0 for 3). Ours aborts there with a message. docs/game-last.md."
 
 [[func]]
 pc = 0x593960
@@ -91595,7 +91618,7 @@ name = "FieldPanel_DrawHeader"
 psx = 0x801E0F28
 ret = "void"
 params = "int x, int y"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D080..0x52D0B7 (0x38 bytes): cdecl: 0x52CF60(0, 1); 0x52CFE0 panel sprites 0 at (x + 8, y) and 1 at (x + 0x108, y), slot 1. 16 E8 sites, all Capcom's (the panel states 0x466BE0..0x4670C0, 0x529960..0x52A0A0). The pair is the catalog's (pairs_propagated call), not a sibling name. PSX twin 0x801E0F28 (pairs_propagated; a hypothesis, the sibling names none but 0x801B6E50). docs/field_e1.md."
 
@@ -91605,7 +91628,7 @@ name = "FieldPanel_DrawKindIcon"
 psx = 0x801E0FA4
 ret = "void"
 params = "int x, int y, unsigned kind"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D0C0..0x52D13A (0x7B bytes): cdecl: 0x52CF60(1, 1); panel sprite 2 at (x, y); unless the kind byte is 0xFF the primitive's +0x16 = ((kind >> 4) + 0x1EB) << 6 | kind & 0xF, +0x14 = (kind & 3) << 6, +0x15 = (kind >> 2) * 0x28 as a byte. eax is left as the path leaves it; each of its 18 Capcom call sites writes eax before reading it. PSX twin 0x801E0FA4 (pairs_propagated; a hypothesis, the sibling names none but 0x801B6E50). docs/field_e1.md."
 
@@ -91616,7 +91639,7 @@ psx = 0x801E105C
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "unsigned kind, unsigned count, unsigned row"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D140..0x52D31C (0x1DD bytes): cdecl, every argument read as a byte: sprites 3, 4, 5 at positions by the row (six bytes the code stores on its stack); the kind's 16-byte name into the text scratch 0x904BA0 (0x16 from 0x669CD8, 0xFF eight question marks and a NUL, else the 22-byte record 0x656FF8 + kind * 22) drawn at (0x70, 0x45 - row * 20); unless 0xFF, the count and 0x52CE60(kind, count) printed by the format 0x64E324 and drawn at (0x27 - row * 25, 0x73), (0xE7 + row * 25, 0x73). 15 Capcom call sites. PSX twin 0x801E105C (pairs_propagated; a hypothesis, the sibling names none but 0x801B6E50). docs/field_e1.md."
 
@@ -91627,7 +91650,7 @@ psx = 0x801E1378
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "int x, int y"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D320..0x52D55C (0x23D bytes): cdecl: 0x52CF60(3, 1), sprites 6 and 7; the total 0x52CED0 against 13 thresholds built on the stack (the first it is below is the rank, to 0x9045F4); the rank's 4-byte record (also stack-built): its sprite at (x + 0x1D, y + 0x1D), sprite 0x48 once or twice after; the total printed by 0x64ADD8 at (x + 0x3D, y + 9). The last threshold is 0xFFFF against a below-compare: a total of 0xFFFF walks the stack past the table (ours aborts). 12 Capcom call sites. PSX twin 0x801E1378 (pairs_propagated; a hypothesis, the sibling names none but 0x801B6E50). docs/field_e1.md."
 
@@ -91638,7 +91661,7 @@ psx = 0x801E1684
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "int x, int y, unsigned id"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D560..0x52D5BA (0x5B bytes): cdecl: 0x52CF60(3, 1), sprite 0xC at (x, y); unless the id's word is 0xFFFF Text_DrawAt(x + 0xA, y + 8, 0, 0xFF, MessagePools + u16[MessagePools + id * 2]). 10 Capcom call sites. PSX twin 0x801E1684 (pairs_propagated; a hypothesis, the sibling names none but 0x801B6E50). docs/field_e1.md."
 
@@ -91648,7 +91671,7 @@ name = "FieldPanel_DrawShade"
 psx = 0x801E1734
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D5C0..0x52D60C (0x4D bytes): 0x52CF60(4, 2); Gpu_SetTile at Gfx_PacketNext, colour 0x20 0x20 0x20, (0, 0), 320.0 x 240.0 floats, Gpu_SetSemiTrans(p, 1), Gfx_CommitPrim(2, 0x1C). 18 Capcom sites, 8 of them tail jumps. PSX twin 0x801E1734 (pairs_propagated; a hypothesis, the sibling names none but 0x801B6E50). docs/field_e1.md."
 
@@ -91659,7 +91682,7 @@ psx = 0x801E17B0
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "int x, int y"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D610..0x52D74A (0x13B bytes): cdecl: Menu_DrawBox(x, y + 1, 0x64, 0x38, 0x80, the style byte 0x903A5A pushed as eax); 0x52CF60(9, 1); the frame of sprites 0x25..0x28, 0x30..0x32 and two 0x468950 sides; three script-pool messages by the words 0x8035FA / 0x8035FC / 0x8035FE. Called by 0x528C20, 0x528CD0, 0x528DA0 (Capcom's). PSX twin 0x801E17B0 (pairs_propagated; a hypothesis, the sibling names none but 0x801B6E50). docs/field_e1.md."
 
@@ -91672,7 +91695,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, order-align: between 0x52D610 and 0x52D8F0, the one gate pass by order (docs/install-gap-pairs.md)"
 ret = "void"
 params = "int x, int y"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D750..0x52D875 (0x126 bytes): cdecl: FieldPanel_DrawBox3's shape wider (0xB3 x 0x42, 15 top pieces, 21 bottom), two messages by 0x8035F8 / 0x803602. Called by 0x528E70, 0x528EC0, 0x528EF0 (Capcom's). docs/field_e1.md."
 
@@ -91685,7 +91708,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, order-align: between 0x52D610 and 0x52D8F0, the one gate pass by order (docs/install-gap-pairs.md)"
 ret = "unsigned char"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D880..0x52D8B8 (0x39 bytes): no calls: counts the slots of the consumables' lists (ids 0x904154, counts 0x904354, 128) whose id is one of 0x38..0x4D and count 99; al 1 at 22 or more (setge; eax 0 or 1). One site, 0x528B05 in Capcom's 0x528A90, tests al. Also one of scenario_harness_fh's thirteen. docs/field_e1.md."
 
@@ -91698,7 +91721,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, order-align: between 0x52D610 and 0x52D8F0, the one gate pass by order (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29, round twelve group FE1, 0x52D8C0..0x52D8EB (0x2C bytes): while the byte 0x939A28 and Frame_Counter bit 3: 0x52CF60(3, 1), sprite 0x47 at (0x1A, 0x5C). Two Capcom sites (0x529C4D, 0x529CD1). docs/field_e1.md."
 
@@ -93025,7 +93048,7 @@ pc = 0x52A6C0
 name = "ChoiceMenu_Run"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52A6C0..0x52A6CD (0xE bytes): jmp [ChoiceMenu_Choices + 4 * byte 0x7E14E6] (Effect_Objects record 6 +6, the three-way choice that 0x52A4A0 (E1E) steps and wraps 0..2), unchecked; ours aborts past the three. Entry 3 of the +3 table 0x6602E0 that 0x52A420 (E1E) dispatches. Hidden in 0x5298A0's catalogue extent (E1E's); reached only through that cell. No PSX twin paired. docs/effect_1f.md."
 
@@ -93034,7 +93057,7 @@ pc = 0x52A6D0
 name = "ExtraSlots_Step"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52A6D0..0x52A6E1 (0x12 bytes): jmp [ExtraSlots_Steps + 4 * Sprite_Current +4], unchecked; ours aborts past the three. ChoiceMenu_Choices[0]; also the cell Field_FormActions[13] 0x522B40 reaches with a word +0x2C of 0x100 (0x65FEF4 + 0x400). Hidden in 0x5298A0's catalogue extent. docs/effect_1f.md."
 
@@ -93043,7 +93066,7 @@ pc = 0x52A6F0
 name = "ExtraSlots_Enter"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52A6F0..0x52A77B (0x8C bytes): when Effect_Objects record 6 +1 is 3 or 4: its +7 &= 0x7F, Menu_DrawHand(0x1C, 0x58 + 16 * (+7 & 0x7F), 0), Sprite_Current +4 up; then Text_DrawAt(0x1D, 0x14, 0, 0xFF, MessagePools + the word 0x803622 or 0x803624 by bit 0 of record 6 +7). ExtraSlots_Steps[0]. Hidden in 0x5298A0's catalogue extent. docs/effect_1f.md."
 
@@ -93056,7 +93079,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 3 call(s) agree, constants 0.74 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52A780..0x52A8EE (0x16F bytes): Input_AutoRepeat(Input_Pressed & 0x5000); Field_CancelButtons: Sound_PlayEffect(0x106), record 6 +7 |= 0x80, +0x2C = 0xFFFF, Sprite_Current +3 down, +4 = 0, return; Field_ConfirmButtons: Sound_PlayEffect(0x103), +7 |= 2, +4 up; the repeat's bit 12 or 14: Sound_PlayEffect(0x100), +7 ^= 1, record 6 +1 ^= 7, +4 down. Then the label (MessagePools + word 0x803622 / 0x803624 by +7 bit 0); unless +7 bit 7, record 6 +0x2C = the byte 0x904130 (bit 0 clear) or 0x90412E (set) + 4, 0xFFFF when 0; Menu_DrawHand(0x1C, 0x58 + 16 * bit 0, 0). ExtraSlots_Steps[1]. Hidden in 0x5298A0's catalogue extent. docs/effect_1f.md."
 
@@ -93069,7 +93092,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 8 call(s) agree, constants 0.72 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52A8F0..0x52AD93 (0x4A4 bytes): a list of category-3 ids (0x9042D4) filtered by the byte +0x12 of their 24-byte NameTable_Accessories records. Record 6 +7 bit 0 clear: kind 0xB, cursor dword +0xC below +0x18 - 1, the id at s16 +0x36; confirm swaps it into the byte 0x904130 (Inventory_Remove(3, id, 1), Inventory_Add(3, old, 1)). Set: kind 0xA, cursor dword +0x10 over 9 rows, scroll word +0x38, count +0x1C, the id at s16 +0x3A; confirm (not while +0xA) swaps a different id into 0x90412E with 0x90412F = 1 and pulls the scroll back; input bits 2 / 3 page by 9. Cancel or confirm: Sound_PlayEffect(0x106 / 0x103), +7 &= 0xFD, Sprite_Current +4 down. +0x2C = id + 4 or 0xFFFF; Menu_DrawHand(0xA8, 13 * cursor + 0x5A, 0). ExtraSlots_Steps[2]. PSX twin 0x801DD050 (call-disputed, unnamed in the sibling). Hidden in 0x5298A0's catalogue extent. docs/effect_1f.md."
 
@@ -93082,7 +93105,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, calls: a call of 0x4656C0 (1 call(s) agree, constants 0.00) (docs/install-gap-pairs.md)"
 ret = "unsigned long"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52CD50..0x52CDE9 (0x9A bytes): Sprite_UpdateScreen with Sprite_Current +0x3C held at 0 (put back on the record current after the call); then +0x40 and +0x44 = 0x4650000 idiv d with the low byte cleared, d = +0x60 when above 0, +0x60 - 2 * s16 +0x3E when below (a divide fault at 0: ours aborts), both 0 at 0. eax at the ret: that quotient, or Sprite_Current at 0. Called by Sprite_UpdateAllScaled (E1F), 0x4656C0 and jumped to by 0x465840 (E1A). PSX twin 0x801E08A4 (call-anchored, unnamed in the sibling). docs/effect_1f.md."
 
@@ -93091,7 +93114,7 @@ pc = 0x52CDF0
 name = "Sprite_UpdateAllScaled"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52CDF0..0x52CE15 (0x26 bytes): for each of the 30 Sprite_Objects records (0xA4) whose +0 is not 0, Sprite_Current = it and Sprite_UpdateScreenScaled; Sprite_Current is left at the last. Called by GameMode8_Frame and GameMode8_WaitFrame. PSX twin 0x801E0A0C (gap54). docs/effect_1f.md."
 
@@ -93100,7 +93123,7 @@ pc = 0x52CE20
 name = "Effect_ResetFirstSeven"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52CE20..0x52CE5B (0x3C bytes): bytes +1..+4 of Effect_Objects records 0..6 to 0; Effect_ReleaseAt(7..19); record 2 +1 = 2. Called by 0x52A370 (E1E). PSX twin 0x801E0A88 (call-anchored). docs/effect_1f.md."
 
@@ -93109,7 +93132,7 @@ pc = 0x52CE60
 name = "FieldPanel_KindPoints"
 ret = "unsigned long"
 params = "unsigned kind, unsigned count"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52CE60..0x52CEC2 (0x63 bytes), cdecl: the 36-byte record kind & 0xFF from 0x66A6A0 (byte +0xF a threshold, word +0x12 the points); count's low word at or above the threshold: eax = count's high word and the points; below: (count16 * 10 idiv threshold) * points / 10 (signed, by the 0x66666667 multiply). Unchecked kind (a read of the image past the kinds, no fault). Called by FieldPanel_KindTotal and FieldPanel_DrawKindRow (FE1). PSX twin 0x801E0B14 (call-anchored). docs/effect_1f.md."
 
@@ -93118,7 +93141,7 @@ pc = 0x52CED0
 name = "FieldPanel_KindTotal"
 ret = "unsigned short"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52CED0..0x52CEFB (0x2C bytes): the sum of FieldPanel_KindPoints(i, count) over the 32 record-size bytes Fish_RecordSizes 0x9040EC that are not 0; ax the sum's low word. Called by FieldPanel_DrawTotal (FE1). PSX twin 0x801E0BC4 (call-anchored). docs/effect_1f.md."
 
@@ -93127,7 +93150,7 @@ pc = 0x52CF00
 name = "GameMode8_Frame"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52CF00..0x52CF22 (0x23 bytes): Field_MembersFrame, 0x52B6C0, AreaMap_Frame, Party_UpdateScreens, Sprite_UpdateAllScaled, Effect_RunObjects, tail Field_DrawFrame. Entry 1 of game mode 8's step table 0x656AB8 (0x496430 jumps by Game_Step), called once by its entry 0 0x496440. Not effect code: a game mode's frame. PSX twin 0x801E0C28 (gap31). docs/effect_1f.md."
 
@@ -93136,7 +93159,7 @@ pc = 0x52CF30
 name = "GameMode8_TradeStep"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round thirteen group E1F), 0x52CF30..0x52CF34 (5 bytes): tail jmp 0x593950 (the dispatcher by the byte 0x93985C: ItemTrade_Open, ItemTrade_Run, ...). Entry 3 of game mode 8's step table 0x656AB8; hidden after GameMode8_Frame. Not effect code. PSX twin 0x801E0C78 (gap31). docs/effect_1f.md."
 
@@ -93145,7 +93168,7 @@ pc = 0x52CF40
 name = "GameMode8_WaitFrame"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52CF40..0x52CF58 (0x19 bytes): AreaMap_Frame, Party_UpdateScreens, Sprite_UpdateAllScaled, Effect_RunObjects, tail Field_DrawFrame. Called by mode 8's step 2 0x4964E0 in its two wait loops. Not effect code. PSX twin 0x801E0C98 (gap31). docs/effect_1f.md."
 
@@ -93158,7 +93181,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, calls: a call of 0x52D140 (constants 0.55) (docs/install-gap-pairs.md)"
 ret = "void"
 params = "unsigned index, unsigned slot"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52CF60..0x52CFD8 (0x79 bytes), cdecl: the 16-byte record index & 0xFF of UiSprite_Modes (dwords: colour mode, blend, page x, page y): Gpu_SetDrawMode(Gfx_PacketNext, 0, 0, the texture page getTPage builds from them - ((d0 & 3) << 7) | ((d4 & 3) << 5) | ((dC & 0x200) << 2) | ((dC & 0x100) >> 4) | ((d8 sar 6) & 0xF) -, 0), Gfx_CommitPrim(slot, 0xC). Unchecked index (a read past the ten records, no fault). 31 call sites, 0..9 each. PSX twin 0x801E0CD8 (call-anchored). docs/effect_1f.md."
 
@@ -93167,7 +93190,7 @@ pc = 0x52CFE0
 name = "UiSprite_Draw"
 ret = "unsigned char *"
 params = "unsigned sprite, unsigned slot, int x, int y"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-09-29 (round thirteen group E1F, capstone to the last instruction), 0x52CFE0..0x52D07B (0x9C bytes), cdecl: p = Gfx_PacketNext; Gpu_SetSprt(p); p +4..+6 = 0x80; +8, +0xC = s16 x, s16 y as floats; from the 16-byte record sprite & 0xFF of UiSprite_Sheet: +0x16 = (word +4 << 6) | ((dword +0 sar 4) & 0x3F), +0x18 = word +8, +0x1A = word +0xA, +0x14 = byte +0xC, +0x15 = byte +0xD; Gfx_CommitPrim(slot, 0x1C); eax = p. Unchecked sprite (a read past the 74 records, no fault). 100 call sites, 0..0x48 where an immediate. PSX twin 0x801E0E24 (call-anchored). docs/effect_1f.md."
 
@@ -94403,639 +94426,697 @@ evidence = "read 2026-09-29 (round thirteen group E1D): EffectKind27_Run 0x46FEE
 
 [[func]]
 pc = 0x528CD0
-name = "LeaderPanel_S1Choose"
+name = "FishingPanel_S1Choose"
 psx = 0x801DA1E8
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528CD0..0x528D97 (0xC8 bytes): LeaderPanel_Stage1Steps[5] (0x66022C, dispatched by 0x5289A0, not in the cut); FieldPanel_DrawBox3(0x6C, 0x56); Input_Pressed 0x5000 toggles +6 (Sound_PlayEffect 0x100), 0x60 moves +3 up (0x40 sets +6, sound 0x106, else 0x103); Menu_DrawHand(0x70, 0x82 - 16 * +6), FieldPanel_DrawShade, 0x469750(0x14, 0x12, 0x118, 0x13, 0), Text_DrawAt(0x1D, 0x15) of MessagePools + the word 0x803600. PSX twin 0x801DA1E8 (AREA030.EMI#4; the US disc's 0x801DA168): read beside ours 2026-10-23 (tools/twin_bundles.py, docs/twin-pairs-check.md) - the same calls, sounds and box; 0x801DA068, the hypothesis before, is the function ahead of it. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528CD0..0x528D97 (0xC8 bytes): FishingPanel_Stage1Steps[5] (0x66022C, dispatched by 0x5289A0, not in the cut); FieldPanel_DrawBox3(0x6C, 0x56); Input_Pressed 0x5000 toggles +6 (Sound_PlayEffect 0x100), 0x60 moves +3 up (0x40 sets +6, sound 0x106, else 0x103); Menu_DrawHand(0x70, 0x82 - 16 * +6), FieldPanel_DrawShade, 0x469750(0x14, 0x12, 0x118, 0x13, 0), Text_DrawAt(0x1D, 0x15) of MessagePools + the word 0x803600. PSX twin 0x801DA1E8 (AREA030.EMI#4; the US disc's 0x801DA168): read beside ours 2026-10-23 (tools/twin_bundles.py, docs/twin-pairs-check.md) - the same calls, sounds and box; 0x801DA068, the hypothesis before, is the function ahead of it. docs/effect_1e.md."
+note = "was LeaderPanel_S1Choose (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x528DA0
-name = "LeaderPanel_S1Out"
+name = "FishingPanel_S1Out"
 psx = 0x801DA320
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 1 call(s) agree, constants 0.56 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528DA0..0x528E6D (0xCE bytes): LeaderPanel_Stage1Steps[6]; +9 up, box 3 at 0x6C - 0x50 * (Sprite_Current high half | +9); at 5: +9 = 0, +6 clear Game_Step up, else effect record 1 +1 up and +3 = 0; the shade; while +9 the prompt box and message 8 * +9 higher. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528DA0..0x528E6D (0xCE bytes): FishingPanel_Stage1Steps[6]; +9 up, box 3 at 0x6C - 0x50 * (Sprite_Current high half | +9); at 5: +9 = 0, +6 clear Game_Step up, else effect record 1 +1 up and +3 = 0; the shade; while +9 the prompt box and message 8 * +9 higher. docs/effect_1e.md."
+note = "was LeaderPanel_S1Out (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x528E70
-name = "LeaderPanel_S1Box2In"
+name = "FishingPanel_S1Box2In"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528E70..0x528EB7 (0x48 bytes): LeaderPanel_Stage1Steps[8]; +9 down, FieldPanel_DrawBox2 at 0x44 + 0x50 a count; at 0 +6 = 1, +3 up; tail jmp FieldPanel_DrawShade. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528E70..0x528EB7 (0x48 bytes): FishingPanel_Stage1Steps[8]; +9 down, FieldPanel_DrawBox2 at 0x44 + 0x50 a count; at 0 +6 = 1, +3 up; tail jmp FieldPanel_DrawShade. docs/effect_1e.md."
+note = "was LeaderPanel_S1Box2In (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x528EC0
-name = "LeaderPanel_S1Box2Wait"
+name = "FishingPanel_S1Box2Wait"
 psx = 0x801DA518
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 0.67 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528EC0..0x528EEE (0x2F bytes): LeaderPanel_Stage1Steps[9]; FieldPanel_DrawBox2(0x44, 0x4E); Input_Pressed & (Field_CancelButtons | Field_ConfirmButtons): +3 up; tail jmp FieldPanel_DrawShade. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528EC0..0x528EEE (0x2F bytes): FishingPanel_Stage1Steps[9]; FieldPanel_DrawBox2(0x44, 0x4E); Input_Pressed & (Field_CancelButtons | Field_ConfirmButtons): +3 up; tail jmp FieldPanel_DrawShade. docs/effect_1e.md."
+note = "was LeaderPanel_S1Box2Wait (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x528EF0
-name = "LeaderPanel_S1Box2Out"
+name = "FishingPanel_S1Box2Out"
 psx = 0x801DA588
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 0.80 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528EF0..0x528F4F (0x60 bytes): LeaderPanel_Stage1Steps[10]; +9 up, box 2 at 0x44 - 0x50 a count; at 4 sound 0x102, +6 = 1, +3 = 4; tail jmp FieldPanel_DrawShade. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528EF0..0x528F4F (0x60 bytes): FishingPanel_Stage1Steps[10]; +9 up, box 2 at 0x44 - 0x50 a count; at 4 sound 0x102, +6 = 1, +3 = 4; tail jmp FieldPanel_DrawShade. docs/effect_1e.md."
+note = "was LeaderPanel_S1Box2Out (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x528F50
-name = "LeaderPanel_S2"
+name = "FishingPanel_S2"
 psx = 0x801DA634
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, tablesearch: its table 0x660258 at 0x801E2274 in WORLD00/AREA030.EMI (3 of 3 paired entries agree) (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528F50..0x528F61 (0x12 bytes): LeaderPanel_Stages[2] (0x6601F0, dispatched by Field_LeaderStates[9] 0x528880, not in the cut); jmp through LeaderPanel_Stage2Steps by Sprite_Current +3, unchecked (ours aborts past its 4). docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528F50..0x528F61 (0x12 bytes): FishingPanel_Stages[2] (0x6601F0, dispatched by Field_LeaderStates[9] 0x528880, not in the cut); jmp through FishingPanel_Stage2Steps by Sprite_Current +3, unchecked (ours aborts past its 4). docs/effect_1e.md."
+note = "was LeaderPanel_S2 (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x528F70
-name = "LeaderPanel_S2Begin"
+name = "FishingPanel_S2Begin"
 psx = 0x801DA678
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 1 call(s) agree, constants 0.00 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528F70..0x528F91 (0x22 bytes): LeaderPanel_Stage2Steps[0]; effect record 2 +1 up, Sprite_EnsureAnimation(1), +3 = 1. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528F70..0x528F91 (0x22 bytes): FishingPanel_Stage2Steps[0]; effect record 2 +1 up, Sprite_EnsureAnimation(1), +3 = 1. docs/effect_1e.md."
+note = "was LeaderPanel_S2Begin (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x528FA0
-name = "LeaderPanel_S2Wait"
+name = "FishingPanel_S2Wait"
 psx = 0x801DA6B8
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 1 call(s) agree, constants 0.75 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528FA0..0x52902B (0x8C bytes): LeaderPanel_Stage2Steps[1]; Field_ConfirmButtons pressed: record 2 dword +0x18 = 0, sound 0x200, 0x6BC71C = 0x6BC71D = 0xFF, animation 2, +0x38 = 0x410000, +9 = 0, +3 = 2; else Field_CancelButtons with record 3 +1 clear: record 2 +1 = 0, +2 = 1, +3 = 0; tail jmp Sprite_ScriptTick. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x528FA0..0x52902B (0x8C bytes): FishingPanel_Stage2Steps[1]; Field_ConfirmButtons pressed: record 2 dword +0x18 = 0, sound 0x200, 0x6BC71C = 0x6BC71D = 0xFF, animation 2, +0x38 = 0x410000, +9 = 0, +3 = 2; else Field_CancelButtons with record 3 +1 clear: record 2 +1 = 0, +2 = 1, +3 = 0; tail jmp Sprite_ScriptTick. docs/effect_1e.md."
+note = "was LeaderPanel_S2Wait (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529030
-name = "LeaderPanel_S2Anim"
+name = "FishingPanel_S2Anim"
 psx = 0x801DA794
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 0.67 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529030..0x529066 (0x37 bytes): LeaderPanel_Stage2Steps[2]; Sprite_ScriptTick; word +0x58 of 6: record 0 +1 up, +0xB = +7 = 0, +3 = 3. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529030..0x529066 (0x37 bytes): FishingPanel_Stage2Steps[2]; Sprite_ScriptTick; word +0x58 of 6: record 0 +1 up, +0xB = +7 = 0, +3 = 3. docs/effect_1e.md."
+note = "was LeaderPanel_S2Anim (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529070
-name = "LeaderPanel_S2Steer"
+name = "FishingPanel_S2Steer"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529070..0x529144 (0xD5 bytes): LeaderPanel_Stage2Steps[3]; record 0 +1 of 3: +2 = 3, +3 = 0; else record 0 +0x10 less 0x4000 on 0x20 pressed above 0x110000 (its +0x14 clear); unless +0xB: +7 clear, Input_Held & 0xA000 to +0xC and record 0 +0xC 0x800 / -0x800 (by 0x8000), +7 = 1; +7 set, the button let go or record 0 +0x34 outside (0x60000, 0x150000): record 0 +0xC = 0, +0xB = 1; tail jmp Sprite_ScriptTick. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529070..0x529144 (0xD5 bytes): FishingPanel_Stage2Steps[3]; record 0 +1 of 3: +2 = 3, +3 = 0; else record 0 +0x10 less 0x4000 on 0x20 pressed above 0x110000 (its +0x14 clear); unless +0xB: +7 clear, Input_Held & 0xA000 to +0xC and record 0 +0xC 0x800 / -0x800 (by 0x8000), +7 = 1; +7 set, the button let go or record 0 +0x34 outside (0x60000, 0x150000): record 0 +0xC = 0, +0xB = 1; tail jmp Sprite_ScriptTick. docs/effect_1e.md."
+note = "was LeaderPanel_S2Steer (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529150
-name = "LeaderPanel_S3"
+name = "FishingPanel_S3"
 psx = 0x801DA968
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, tablesearch: its table 0x660268 at 0x801E2284 in WORLD00/AREA030.EMI (3 of 3 paired entries agree) (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529150..0x529161 (0x12 bytes): LeaderPanel_Stages[3]; jmp through LeaderPanel_Stage3Steps by +3, unchecked (ours aborts past its 4). docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529150..0x529161 (0x12 bytes): FishingPanel_Stages[3]; jmp through FishingPanel_Stage3Steps by +3, unchecked (ours aborts past its 4). docs/effect_1e.md."
+note = "was LeaderPanel_S3 (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529170
-name = "LeaderPanel_S3Begin"
+name = "FishingPanel_S3Begin"
 psx = 0x801DA9AC
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 1 call(s) agree, constants 0.20 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529170..0x5291C7 (0x58 bytes): LeaderPanel_Stage3Steps[0]; record 1 +2 and record 4 +1 up, record 4 +6 = 1, +6 = 1, dword 0x6BC70C = 0, +7 = +0xB = 0, animation 3, +3 up. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529170..0x5291C7 (0x58 bytes): FishingPanel_Stage3Steps[0]; record 1 +2 and record 4 +1 up, record 4 +6 = 1, +6 = 1, dword 0x6BC70C = 0, +7 = +0xB = 0, animation 3, +3 up. docs/effect_1e.md."
+note = "was LeaderPanel_S3Begin (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x5291D0
-name = "LeaderPanel_S3Run"
+name = "FishingPanel_S3Run"
 psx = 0x801DAA5C
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 2 call(s) agree, constants 0.67 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x5291D0..0x5294C5 (0x2F6 bytes): LeaderPanel_Stage3Steps[1]; +6 with record 4 +1 of 3: +6 = 0, 0x52B2A0(1); 0x40 pressed with record 4 idle: sound 0x203, +3 up, records 2 / 0 +1 = 0, record 3 +1 = 7; record 0 z +0x38 >= 0x3E8000: sound 0x203, +2 = 1; AreaMap_Elevation at record 0 against its s16 +0x3E: at or below, Rand & 0xF below the s8 +0x11 of the record 0x939A24 points at on a frame with Frame_Counter & 0xF clear leaves for stage 5 (record 0 steps cleared, Field_Kind2Z raised to its z, MoveScript_F3Divisor 0x10), else +0x3E = the elevation; 0x52B2E0, 0x52B370, 0x6BC71C = 0x6BC71D; unless record 0 +0xB: the pose 0x6BC71D, record 0 steps +0xC / +0x10 / +0x14 and animation by Input_Held 0x8000, 0x2000, 0x20 and 0x903850; 0x52B1B0; Field_Kind2Z = record 0 z clamped to 0x150000..0x3C0000, MoveScript_F3Divisor = +0x10 sar 8 (0x10 at 0); the x step stopped at 0x80000 / 0x120000; Sprite_ScriptTick while +0x10 > 0. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x5291D0..0x5294C5 (0x2F6 bytes): FishingPanel_Stage3Steps[1]; +6 with record 4 +1 of 3: +6 = 0, 0x52B2A0(1); 0x40 pressed with record 4 idle: sound 0x203, +3 up, records 2 / 0 +1 = 0, record 3 +1 = 7; record 0 z +0x38 >= 0x3E8000: sound 0x203, +2 = 1; AreaMap_Elevation at record 0 against its s16 +0x3E: at or below, Rand & 0xF below the s8 +0x11 of the record 0x939A24 points at on a frame with Frame_Counter & 0xF clear leaves for stage 5 (record 0 steps cleared, Field_Kind2Z raised to its z, MoveScript_F3Divisor 0x10), else +0x3E = the elevation; 0x52B2E0, 0x52B370, 0x6BC71C = 0x6BC71D; unless record 0 +0xB: the pose 0x6BC71D, record 0 steps +0xC / +0x10 / +0x14 and animation by Input_Held 0x8000, 0x2000, 0x20 and 0x903850; 0x52B1B0; Field_Kind2Z = record 0 z clamped to 0x150000..0x3C0000, MoveScript_F3Divisor = +0x10 sar 8 (0x10 at 0); the x step stopped at 0x80000 / 0x120000; Sprite_ScriptTick while +0x10 > 0. docs/effect_1e.md."
+note = "was LeaderPanel_S3Run (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x5294D0
-name = "LeaderPanel_S3Hold"
+name = "FishingPanel_S3Hold"
 psx = 0x801DAEBC
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 1.00 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x5294D0..0x5294F4 (0x25 bytes): LeaderPanel_Stage3Steps[2]; Field_Kind2Hold clear: MoveScript_F3Divisor 0x40, Field_Kind2Z 0x3C0000, +3 up. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x5294D0..0x5294F4 (0x25 bytes): FishingPanel_Stage3Steps[2]; Field_Kind2Hold clear: MoveScript_F3Divisor 0x40, Field_Kind2Z 0x3C0000, +3 up. docs/effect_1e.md."
+note = "was LeaderPanel_S3Hold (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529500
-name = "LeaderPanel_S3End"
+name = "FishingPanel_S3End"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529500..0x529525 (0x26 bytes): LeaderPanel_Stage3Steps[3]; Field_Kind2Hold and record 3 +1 clear: +2 = 1, +3 = 0. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529500..0x529525 (0x26 bytes): FishingPanel_Stage3Steps[3]; Field_Kind2Hold and record 3 +1 clear: +2 = 1, +3 = 0. docs/effect_1e.md."
+note = "was LeaderPanel_S3End (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529530
-name = "LeaderPanel_S4"
+name = "FishingPanel_S4"
 psx = 0x801DAF54
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, tablesearch: its table 0x660278 at 0x801E2294 in WORLD00/AREA030.EMI (14 of 14 paired entries agree) (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529530..0x529541 (0x12 bytes): LeaderPanel_Stages[4]; jmp through LeaderPanel_Stage4Steps by +3, unchecked (ours aborts past its 15). docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529530..0x529541 (0x12 bytes): FishingPanel_Stages[4]; jmp through FishingPanel_Stage4Steps by +3, unchecked (ours aborts past its 15). docs/effect_1e.md."
+note = "was LeaderPanel_S4 (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529550
-name = "LeaderPanel_S4Begin"
+name = "FishingPanel_S4Begin"
 psx = 0x801DAF98
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 0.60 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529550..0x52959E (0x4F bytes): LeaderPanel_Stage4Steps[0]; record 4 +1 up, record 2 +1 = 0, record 4 +6 = 2, Field_Kind2Z = +0x38 of Sprite_Objects record [0x939A1C] (unchecked: ours aborts at 30 or more), Music_FadeOut(8), record 3 +1 = 7, +3 up. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529550..0x52959E (0x4F bytes): FishingPanel_Stage4Steps[0]; record 4 +1 up, record 2 +1 = 0, record 4 +6 = 2, Field_Kind2Z = +0x38 of Sprite_Objects record [0x939A1C] (unchecked: ours aborts at 30 or more), Music_FadeOut(8), record 3 +1 = 7, +3 up. docs/effect_1e.md."
+note = "was LeaderPanel_S4Begin (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x5295A0
-name = "LeaderPanel_S4Music"
+name = "FishingPanel_S4Music"
 psx = 0x801DB03C
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 0.57 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x5295A0..0x5295E6 (0x47 bytes): LeaderPanel_Stage4Steps[1]; record 4 +1 of 3: Music_FadeOutStop(0xA), Music_Play(0x29, 8), 0x52B2A0(2), record 5 +1 up, +9 = 0, +3 up; tail jmp Sprite_ScriptTick. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x5295A0..0x5295E6 (0x47 bytes): FishingPanel_Stage4Steps[1]; record 4 +1 of 3: Music_FadeOutStop(0xA), Music_Play(0x29, 8), 0x52B2A0(2), record 5 +1 up, +9 = 0, +3 up; tail jmp Sprite_ScriptTick. docs/effect_1e.md."
+note = "was LeaderPanel_S4Music (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x5295F0
-name = "LeaderPanel_S4Run"
+name = "FishingPanel_S4Run"
 psx = 0x801DB1C0
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x5295F0..0x529854 (0x265 bytes): LeaderPanel_Stage4Steps[2]; 0x6BC71C = 0x6BC71D; record 0 z >= 0x3E8000: records 4 / 1 +6 / +1 = 4, 0 +1 = 0, 5 +1 = 0, 4 +1 = 1, 3 +1 = 7, the picked sprite record +1 = 6, sound 0x203, track 0x2A, animation 0xA, +3 = 3; else by Input_Held / Input_Pressed 0xC000, 0x3000, 0x20: the pose 0x6BC71D, record 5 +0x10 from the s8 +4..+7 of the record 0x939A20 points at, +9, record 5 +0xA, the picked record +0x1C (moved by 0xFE less the record +3, or LeaderPanel_S4Blink), LeaderPanel_S4Pose, animations 0, 7, 8, Sprite_ScriptTick; every way 0x52B1B0. PSX twin 0x801DB1C0 (AREA030.EMI#4; the US disc's 0x801DB140): read beside ours 2026-10-23 (tools/twin_bundles.py, docs/twin-pairs-check.md) - the same calls, sounds and box; 0x801DB03C, the hypothesis before, is the function ahead of it. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x5295F0..0x529854 (0x265 bytes): FishingPanel_Stage4Steps[2]; 0x6BC71C = 0x6BC71D; record 0 z >= 0x3E8000: records 4 / 1 +6 / +1 = 4, 0 +1 = 0, 5 +1 = 0, 4 +1 = 1, 3 +1 = 7, the picked sprite record +1 = 6, sound 0x203, track 0x2A, animation 0xA, +3 = 3; else by Input_Held / Input_Pressed 0xC000, 0x3000, 0x20: the pose 0x6BC71D, record 5 +0x10 from the s8 +4..+7 of the record 0x939A20 points at, +9, record 5 +0xA, the picked record +0x1C (moved by 0xFE less the record +3, or FishingPanel_S4Blink), FishingPanel_S4Pose, animations 0, 7, 8, Sprite_ScriptTick; every way 0x52B1B0. PSX twin 0x801DB1C0 (AREA030.EMI#4; the US disc's 0x801DB140): read beside ours 2026-10-23 (tools/twin_bundles.py, docs/twin-pairs-check.md) - the same calls, sounds and box; 0x801DB03C, the hypothesis before, is the function ahead of it. docs/effect_1e.md."
+note = "was LeaderPanel_S4Run (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529860
-name = "LeaderPanel_S4Pose"
+name = "FishingPanel_S4Pose"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529860..0x52989A (0x3B bytes): called by LeaderPanel_S4Run (0x529738, 0x52975B); +9 set: 0x6BC71D = 2, record 5 +0x10 = s8 [0x939A20] +7; else 1 and +4. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529860..0x52989A (0x3B bytes): called by FishingPanel_S4Run (0x529738, 0x52975B); +9 set: 0x6BC71D = 2, record 5 +0x10 = s8 [0x939A20] +7; else 1 and +4. docs/effect_1e.md."
+note = "was LeaderPanel_S4Pose (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x5298A0
-name = "LeaderPanel_S4Blink"
+name = "FishingPanel_S4Blink"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x5298A0..0x5298E3 (0x44 bytes): called by LeaderPanel_S4Run (0x529756, 0x5297F8); the picked sprite record +0x1C = 0 when Frame_Counter & (3 sar [0x939A20] +3), else 0xFF. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x5298A0..0x5298E3 (0x44 bytes): called by FishingPanel_S4Run (0x529756, 0x5297F8); the picked sprite record +0x1C = 0 when Frame_Counter & (3 sar [0x939A20] +3), else 0xFF. docs/effect_1e.md."
+note = "was LeaderPanel_S4Blink (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x5298F0
-name = "LeaderPanel_S4Best"
+name = "FishingPanel_S4Best"
 psx = 0x801DB5D4
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 0.75 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x5298F0..0x529958 (0x69 bytes): LeaderPanel_Stage4Steps[3]; record 4 +1 of 4: the picked record word +0x9C above the byte 0x9040EC + its +6 (unsigned) replaces it and sets 0x939A28; sound 0x102, +9 = 8, +3 up; tail jmp Sprite_ScriptTick. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x5298F0..0x529958 (0x69 bytes): FishingPanel_Stage4Steps[3]; record 4 +1 of 4: the picked record word +0x9C above the byte 0x9040EC + its +6 (unsigned) replaces it and sets 0x939A28; sound 0x102, +9 = 8, +3 up; tail jmp Sprite_ScriptTick. docs/effect_1e.md."
+note = "was LeaderPanel_S4Best (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529960
-name = "LeaderPanel_S4HeaderIn"
+name = "FishingPanel_S4HeaderIn"
 psx = 0x801DB6A0
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 0.62 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529960..0x5299ED (0x8E bytes): LeaderPanel_Stage4Steps[4]; +9 down, FieldPanel_DrawHeader(-40 * (Sprite_Current high half | +9), 0x4E); at 0: sound 0x20C when the image byte 0x66A6AD + 36 * kind is 2 or more, else 0x20B, +9 = 4, +3 up; Sprite_ScriptTick, tail jmp FieldPanel_DrawShade. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529960..0x5299ED (0x8E bytes): FishingPanel_Stage4Steps[4]; +9 down, FieldPanel_DrawHeader(-40 * (Sprite_Current high half | +9), 0x4E); at 0: sound 0x20C when the image byte 0x66A6AD + 36 * kind is 2 or more, else 0x20B, +9 = 4, +3 up; Sprite_ScriptTick, tail jmp FieldPanel_DrawShade. docs/effect_1e.md."
+note = "was LeaderPanel_S4HeaderIn (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x5299F0
-name = "LeaderPanel_S4IconIn"
+name = "FishingPanel_S4IconIn"
 psx = 0x801DB7B8
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 0.67 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x5299F0..0x529A59 (0x6A bytes): LeaderPanel_Stage4Steps[5]; +9 down, the header at 0, FieldPanel_DrawKindIcon(0x80 + 48 * +9, 0x5B, kind); at 0 +9 = 4, +3 up; Sprite_ScriptTick, the shade. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x5299F0..0x529A59 (0x6A bytes): FishingPanel_Stage4Steps[5]; +9 down, the header at 0, FieldPanel_DrawKindIcon(0x80 + 48 * +9, 0x5B, kind); at 0 +9 = 4, +3 up; Sprite_ScriptTick, the shade. docs/effect_1e.md."
+note = "was LeaderPanel_S4IconIn (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529A60
-name = "LeaderPanel_S4RowIn"
+name = "FishingPanel_S4RowIn"
 psx = 0x801DB888
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 0.60 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529A60..0x529AD3 (0x74 bytes): LeaderPanel_Stage4Steps[6]; +9 down, header, icon at 0x80, FieldPanel_DrawKindRow(kind, 0, +9); at 0 +3 up; Sprite_ScriptTick, the shade. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529A60..0x529AD3 (0x74 bytes): FishingPanel_Stage4Steps[6]; +9 down, header, icon at 0x80, FieldPanel_DrawKindRow(kind, 0, +9); at 0 +3 up; Sprite_ScriptTick, the shade. docs/effect_1e.md."
+note = "was LeaderPanel_S4RowIn (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529AE0
-name = "LeaderPanel_S4Count"
+name = "FishingPanel_S4Count"
 psx = 0x801DB970
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 1.00 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529AE0..0x529BC2 (0xE3 bytes): LeaderPanel_Stage4Steps[7]; 0x20 pressed: +9 = the picked record +0x9C, else +9 up; header, icon, row (kind, +9, 0); +9 equal to the word +0x9C: sound 0x20D with 0x939A28, sound 0x102, +9 = 4, +3 up; Sprite_ScriptTick, the shade. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529AE0..0x529BC2 (0xE3 bytes): FishingPanel_Stage4Steps[7]; 0x20 pressed: +9 = the picked record +0x9C, else +9 up; header, icon, row (kind, +9, 0); +9 equal to the word +0x9C: sound 0x20D with 0x939A28, sound 0x102, +9 = 4, +3 up; Sprite_ScriptTick, the shade. docs/effect_1e.md."
+note = "was LeaderPanel_S4Count (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529BD0
-name = "LeaderPanel_S4TotalIn"
+name = "FishingPanel_S4TotalIn"
 psx = 0x801DBB14
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 0.50 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529BD0..0x529C6A (0x9B bytes): LeaderPanel_Stage4Steps[8]; +9 down; header, icon, row (kind, +0x9C, 0), FieldPanel_DrawTotal(0xB0, 0x9C + 30 * +9), FieldPanel_DrawBlink; at 0 +3 up; Sprite_ScriptTick, the shade. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529BD0..0x529C6A (0x9B bytes): FishingPanel_Stage4Steps[8]; +9 down; header, icon, row (kind, +0x9C, 0), FieldPanel_DrawTotal(0xB0, 0x9C + 30 * +9), FieldPanel_DrawBlink; at 0 +3 up; Sprite_ScriptTick, the shade. docs/effect_1e.md."
+note = "was LeaderPanel_S4TotalIn (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529C70
-name = "LeaderPanel_S4Take"
+name = "FishingPanel_S4Take"
 psx = 0x801DBC2C
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529C70..0x529D74 (0x105 bytes): LeaderPanel_Stage4Steps[9]; the panel at rest (total at 0x9C), the blink; 0x60 pressed: 0x939A28 = 0, +0xB = 0; kind 0x16: +9 = 4, +0xB = 1; else Inventory_Add(0, kind + 0x38, 1): al 0 +9 = 4, +0xB = 2, else +3 = 0xD; sound 0x102, +3 up; Sprite_ScriptTick, the shade. PSX twin 0x801DBC2C (analysis/pairs_propagated.json, callers; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529C70..0x529D74 (0x105 bytes): FishingPanel_Stage4Steps[9]; the panel at rest (total at 0x9C), the blink; 0x60 pressed: 0x939A28 = 0, +0xB = 0; kind 0x16: +9 = 4, +0xB = 1; else Inventory_Add(0, kind + 0x38, 1): al 0 +9 = 4, +0xB = 2, else +3 = 0xD; sound 0x102, +3 up; Sprite_ScriptTick, the shade. PSX twin 0x801DBC2C (analysis/pairs_propagated.json, callers; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S4Take (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529D80
-name = "LeaderPanel_S4Result"
+name = "FishingPanel_S4Result"
 psx = 0x801DBDEC
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529D80..0x529E66 (0xE7 bytes): LeaderPanel_Stage4Steps[10]; +9 down; the panel; +0xB 1 / 2: FieldPanel_DrawMessage(8, 0x94 + 30 * +9, 0x43 / 0x42); at 0: +0xB 1 +6 = 0 and +3 = 0xC, 2 +3 up; Sprite_ScriptTick, the shade. PSX twin 0x801DBDEC (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529D80..0x529E66 (0xE7 bytes): FishingPanel_Stage4Steps[10]; +9 down; the panel; +0xB 1 / 2: FieldPanel_DrawMessage(8, 0x94 + 30 * +9, 0x43 / 0x42); at 0: +0xB 1 +6 = 0 and +3 = 0xC, 2 +3 up; Sprite_ScriptTick, the shade. PSX twin 0x801DBDEC (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S4Result (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529E70
-name = "LeaderPanel_S4ResultWait"
+name = "FishingPanel_S4ResultWait"
 psx = 0x801DBF5C
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529E70..0x529EFB (0x8C bytes): LeaderPanel_Stage4Steps[11]; the panel, message 0x42 at (8, 0x94); 0x60 pressed: +3 = 0xE; Sprite_ScriptTick, the shade. PSX twin 0x801DBF5C (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529E70..0x529EFB (0x8C bytes): FishingPanel_Stage4Steps[11]; the panel, message 0x42 at (8, 0x94); 0x60 pressed: +3 = 0xE; Sprite_ScriptTick, the shade. PSX twin 0x801DBF5C (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S4ResultWait (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529F00
-name = "LeaderPanel_S4AnyKey"
+name = "FishingPanel_S4AnyKey"
 psx = 0x801DC048
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529F00..0x529F94 (0x95 bytes): LeaderPanel_Stage4Steps[12]; the panel, message 0x43; any Input_Pressed: +6 = 0, +3 up; Sprite_ScriptTick, the shade. PSX twin 0x801DC048 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529F00..0x529F94 (0x95 bytes): FishingPanel_Stage4Steps[12]; the panel, message 0x43; any Input_Pressed: +6 = 0, +3 up; Sprite_ScriptTick, the shade. PSX twin 0x801DC048 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S4AnyKey (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x529FA0
-name = "LeaderPanel_S4Again"
+name = "FishingPanel_S4Again"
 psx = 0x801DC14C
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529FA0..0x52A094 (0xF5 bytes): LeaderPanel_Stage4Steps[13]; the panel, message 0x44; 0x5000 toggles +6 (sound 0x100); else 0x20 (sound 0x103) or 0x40 (+6 = 1, sound 0x106), sound 0x102, +3 up; Menu_DrawHand(0x20, 0xAA + 12 * +6); Sprite_ScriptTick, the shade. PSX twin 0x801DC14C (analysis/pairs_propagated.json, callers; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x529FA0..0x52A094 (0xF5 bytes): FishingPanel_Stage4Steps[13]; the panel, message 0x44; 0x5000 toggles +6 (sound 0x100); else 0x20 (sound 0x103) or 0x40 (+6 = 1, sound 0x106), sound 0x102, +3 up; Menu_DrawHand(0x20, 0xAA + 12 * +6); Sprite_ScriptTick, the shade. PSX twin 0x801DC14C (analysis/pairs_propagated.json, callers; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S4Again (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52A0A0
-name = "LeaderPanel_S4Out"
+name = "FishingPanel_S4Out"
 psx = 0x801DC2C8
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A0A0..0x52A201 (0x162 bytes): LeaderPanel_Stage4Steps[14]; +9 up; header at -80 * (high half | +9), icon at 0x80 + 48 * +9, row (kind, +0x9C, +9), total at 0x9C + 30 * +9, +0xB 1 / 2 message 0x44 / 0x42 at 0x94 + 30 * +9; at 4: +9 = 0; +0xB 1 with +6 clear +2 = 0xB, else +2 = 1 and record 1 +1 up; +3 = 0, track 0x28, sound 0x203; tail jmp Sprite_ScriptTick. PSX twin 0x801DC2C8 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A0A0..0x52A201 (0x162 bytes): FishingPanel_Stage4Steps[14]; +9 up; header at -80 * (high half | +9), icon at 0x80 + 48 * +9, row (kind, +0x9C, +9), total at 0x9C + 30 * +9, +0xB 1 / 2 message 0x44 / 0x42 at 0x94 + 30 * +9; at 4: +9 = 0; +0xB 1 with +6 clear +2 = 0xB, else +2 = 1 and record 1 +1 up; +3 = 0, track 0x28, sound 0x203; tail jmp Sprite_ScriptTick. PSX twin 0x801DC2C8 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S4Out (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52A210
-name = "LeaderPanel_S5"
+name = "FishingPanel_S5"
 psx = 0x801DC4F4
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A210..0x52A221 (0x12 bytes): LeaderPanel_Stages[5]; jmp through LeaderPanel_Stage5Steps by +3, unchecked (ours aborts past its 3). PSX twin 0x801DC4F4 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A210..0x52A221 (0x12 bytes): FishingPanel_Stages[5]; jmp through FishingPanel_Stage5Steps by +3, unchecked (ours aborts past its 3). PSX twin 0x801DC4F4 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S5 (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52A230
-name = "LeaderPanel_UseItem"
+name = "FishingPanel_UseItem"
 psx = 0x801DC538
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A230..0x52A256 (0x27 bytes): LeaderPanel_Stage5Steps[0] and LeaderPanel_Stage6Steps[0]; Inventory_Remove(3, byte 0x90412E, 1); al 0: 0x90412E = 0x90412F = 0; tail jmp 0x52B200. PSX twin 0x801DC538 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A230..0x52A256 (0x27 bytes): FishingPanel_Stage5Steps[0] and FishingPanel_Stage6Steps[0]; Inventory_Remove(3, byte 0x90412E, 1); al 0: 0x90412E = 0x90412F = 0; tail jmp 0x52B200. PSX twin 0x801DC538 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_UseItem (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52A260
-name = "LeaderPanel_S5Wait"
+name = "FishingPanel_S5Wait"
 psx = 0x801DC594
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A260..0x52A27F (0x20 bytes): LeaderPanel_Stage5Steps[1]; record 4 +1 of 3: 0x52B2A0(3), +3 up; tail jmp Sprite_ScriptTick. PSX twin 0x801DC594 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A260..0x52A27F (0x20 bytes): FishingPanel_Stage5Steps[1]; record 4 +1 of 3: 0x52B2A0(3), +3 up; tail jmp Sprite_ScriptTick. PSX twin 0x801DC594 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S5Wait (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52A280
-name = "LeaderPanel_Leave"
+name = "FishingPanel_Leave"
 psx = 0x801DC5E8
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A280..0x52A28E (0xF bytes): LeaderPanel_Stage5Steps[2], Stage6Steps[2], Stage7Steps[2]; 0x52B330(0x60), tail jmp Sprite_ScriptTick. PSX twin 0x801DC5E8 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A280..0x52A28E (0xF bytes): FishingPanel_Stage5Steps[2], Stage6Steps[2], Stage7Steps[2]; 0x52B330(0x60), tail jmp Sprite_ScriptTick. PSX twin 0x801DC5E8 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_Leave (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52A290
-name = "LeaderPanel_S6"
+name = "FishingPanel_S6"
 psx = 0x801DC610
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A290..0x52A2A1 (0x12 bytes): LeaderPanel_Stages[6]; jmp through LeaderPanel_Stage6Steps by +3, unchecked (ours aborts past its 3). PSX twin 0x801DC610 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A290..0x52A2A1 (0x12 bytes): FishingPanel_Stages[6]; jmp through FishingPanel_Stage6Steps by +3, unchecked (ours aborts past its 3). PSX twin 0x801DC610 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S6 (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52A2B0
-name = "LeaderPanel_S6Wait"
+name = "FishingPanel_S6Wait"
 psx = 0x801DC654
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 0.62 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A2B0..0x52A2E9 (0x3A bytes): LeaderPanel_Stage6Steps[1]; record 4 +1 of 3: Music_FadeOutStop(0xA), Music_Play(0x28, 8), sound 0x203, 0x52B2A0(4), +3 up; tail jmp Sprite_ScriptTick. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A2B0..0x52A2E9 (0x3A bytes): FishingPanel_Stage6Steps[1]; record 4 +1 of 3: Music_FadeOutStop(0xA), Music_Play(0x28, 8), sound 0x203, 0x52B2A0(4), +3 up; tail jmp Sprite_ScriptTick. docs/effect_1e.md."
+note = "was LeaderPanel_S6Wait (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52A2F0
-name = "LeaderPanel_S7"
+name = "FishingPanel_S7"
 psx = 0x801DC6CC
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A2F0..0x52A301 (0x12 bytes): LeaderPanel_Stages[7]; jmp through LeaderPanel_Stage7Steps by +3, unchecked (ours aborts past its 3). PSX twin 0x801DC6CC (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A2F0..0x52A301 (0x12 bytes): FishingPanel_Stages[7]; jmp through FishingPanel_Stage7Steps by +3, unchecked (ours aborts past its 3). PSX twin 0x801DC6CC (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S7 (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52A310
-name = "LeaderPanel_S7Wait"
+name = "FishingPanel_S7Wait"
 psx = 0x801DC710
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 0.62 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A310..0x52A349 (0x3A bytes): LeaderPanel_Stage7Steps[1]; as LeaderPanel_S6Wait with 0x52B2A0(5). docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A310..0x52A349 (0x3A bytes): FishingPanel_Stage7Steps[1]; as FishingPanel_S6Wait with 0x52B2A0(5). docs/effect_1e.md."
+note = "was LeaderPanel_S7Wait (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52A350
-name = "LeaderPanel_S8"
+name = "FishingPanel_S8"
 psx = 0x801DC788
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A350..0x52A361 (0x12 bytes): LeaderPanel_Stages[8]; jmp through LeaderPanel_Stage8Steps by +3, unchecked (ours aborts past its 2). PSX twin 0x801DC788 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A350..0x52A361 (0x12 bytes): FishingPanel_Stages[8]; jmp through FishingPanel_Stage8Steps by +3, unchecked (ours aborts past its 2). PSX twin 0x801DC788 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S8 (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52A370
-name = "LeaderPanel_S8Leave"
+name = "FishingPanel_S8Leave"
 psx = 0x801DC7CC
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A370..0x52A3E3 (0x74 bytes): LeaderPanel_Stage8Steps[0]; Transition_Busy clear: Task_Sleep(1), Field_Kind2X = 0xF0000, Field_Kind2Z = 0x3C0000, Field_ViewReset, 0x52CE20, Transition_Start(3); Field_State +0x89 clear Sprite_SetAnimationAt(0xA, 2), else Sprite_SetAnimation(0xB); +3 = 1. PSX twin 0x801DC7CC (analysis/pairs_propagated.json, callers; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A370..0x52A3E3 (0x74 bytes): FishingPanel_Stage8Steps[0]; Transition_Busy clear: Task_Sleep(1), Field_Kind2X = 0xF0000, Field_Kind2Z = 0x3C0000, Field_ViewReset, 0x52CE20, Transition_Start(3); Field_State +0x89 clear Sprite_SetAnimationAt(0xA, 2), else Sprite_SetAnimation(0xB); +3 = 1. PSX twin 0x801DC7CC (analysis/pairs_propagated.json, callers; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S8Leave (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52A3F0
-name = "LeaderPanel_S8End"
+name = "FishingPanel_S8End"
 psx = 0x801DC86C
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A3F0..0x52A417 (0x28 bytes): LeaderPanel_Stage8Steps[1]; Transition_Busy clear: +2 = 1, +3 = +4 = 0. PSX twin 0x801DC86C (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A3F0..0x52A417 (0x28 bytes): FishingPanel_Stage8Steps[1]; Transition_Busy clear: +2 = 1, +3 = +4 = 0. PSX twin 0x801DC86C (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S8End (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52A420
-name = "LeaderPanel_S9"
+name = "FishingPanel_S9"
 psx = 0x801DC8B8
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A420..0x52A436 (0x17 bytes): LeaderPanel_Stages[9]; FieldPanel_DrawShade, then jmp through LeaderPanel_Stage9Steps by +3 read after it, unchecked (ours aborts past its 5). PSX twin 0x801DC8B8 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A420..0x52A436 (0x17 bytes): FishingPanel_Stages[9]; FieldPanel_DrawShade, then jmp through FishingPanel_Stage9Steps by +3 read after it, unchecked (ours aborts past its 5). PSX twin 0x801DC8B8 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S9 (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52A440
-name = "LeaderPanel_S9Begin"
+name = "FishingPanel_S9Begin"
 psx = 0x801DC908
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A440..0x52A47C (0x3D bytes): LeaderPanel_Stage9Steps[0]; record 3 +1 clear: Music_FadeOut(0x10), sound 0x102, record 6 +1 up, +6 = 0, +3 up. PSX twin 0x801DC908 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A440..0x52A47C (0x3D bytes): FishingPanel_Stage9Steps[0]; record 3 +1 clear: Music_FadeOut(0x10), sound 0x102, record 6 +1 up, +6 = 0, +3 up. PSX twin 0x801DC908 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S9Begin (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52A480
-name = "LeaderPanel_S9Wait"
+name = "FishingPanel_S9Wait"
 psx = 0x801DC984
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A480..0x52A491 (0x12 bytes): LeaderPanel_Stage9Steps[1]; record 6 +1 of 3: +3 up. PSX twin 0x801DC984 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A480..0x52A491 (0x12 bytes): FishingPanel_Stage9Steps[1]; record 6 +1 of 3: +3 up. PSX twin 0x801DC984 (analysis/pairs_propagated.json, gap44; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S9Wait (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52A4A0
-name = "LeaderPanel_S9Menu"
+name = "FishingPanel_S9Menu"
 psx = 0x801DC9BC
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A4A0..0x52A6B0 (0x211 bytes): LeaderPanel_Stage9Steps[2]; Input_AutoRepeat(Input_Pressed & 0xA000): 0x8000 / 0x2000 move record 6 +6 among 0..2 (sound 0x100); else Field_CancelButtons: Music_FadeIn(0x10), sound 0x106, record 6 +1 3 / 4 -> 5, 8 -> 0xB, 0xE -> 0xF, its +0xB = 0, +3 = 4; Field_ConfirmButtons: sound 0x103, by +6 record 6 +1 to 5, 0xB or 0xF with sound 0x102, +3 up; at +3 of 2 the choice's message (MessagePools + word 0x803620 / 0x803640 / 0x80365E) at (0x1D, 0x14) and Menu_DrawHand(0x58 + 48 * +6, 0x2E). PSX twin 0x801DC9BC (analysis/pairs_propagated.json, callers; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1E, capstone to the last instruction), 0x52A4A0..0x52A6B0 (0x211 bytes): FishingPanel_Stage9Steps[2]; Input_AutoRepeat(Input_Pressed & 0xA000): 0x8000 / 0x2000 move record 6 +6 among 0..2 (sound 0x100); else Field_CancelButtons: Music_FadeIn(0x10), sound 0x106, record 6 +1 3 / 4 -> 5, 8 -> 0xB, 0xE -> 0xF, its +0xB = 0, +3 = 4; Field_ConfirmButtons: sound 0x103, by +6 record 6 +1 to 5, 0xB or 0xF with sound 0x102, +3 up; at +3 of 2 the choice's message (MessagePools + word 0x803620 / 0x803640 / 0x80365E) at (0x1D, 0x14) and Menu_DrawHand(0x58 + 48 * +6, 0x2E). PSX twin 0x801DC9BC (analysis/pairs_propagated.json, callers; an AREA overlay's copy, unnamed in the sibling), a hypothesis, not read. docs/effect_1e.md."
+note = "was LeaderPanel_S9Menu (fishing naming, 2026-12-03)."
 
 [[data]]
 pc = 0x6601F0
-name = "LeaderPanel_Stages"
+name = "FishingPanel_Stages"
 ctype = "unsigned long"
 count = 12
 status = "evidence"
-evidence = "read 2026-09-29 (round thirteen group E1E): Field_LeaderStates[9] 0x528880 (not in the cut) jmp by Sprite_Current +2, unchecked: 0x5288A0, 0x5289A0 (not in the cut), LeaderPanel_S2 .. LeaderPanel_S9, 0x52AF60, 0x52B0E0 (not in the cut); the 0x5288A0 steps table 0x660220 follows. docs/effect_1e.md."
+evidence = "read 2026-09-29 (round thirteen group E1E): Field_LeaderStates[9] 0x528880 (not in the cut) jmp by Sprite_Current +2, unchecked: 0x5288A0, 0x5289A0 (not in the cut), FishingPanel_S2 .. FishingPanel_S9, 0x52AF60, 0x52B0E0 (not in the cut); the 0x5288A0 steps table 0x660220 follows. docs/effect_1e.md."
+note = "was LeaderPanel_Stages (fishing naming, 2026-12-03)."
 
 [[data]]
 pc = 0x66022C
-name = "LeaderPanel_Stage1Steps"
+name = "FishingPanel_Stage1Steps"
 ctype = "unsigned long"
 count = 11
 status = "evidence"
-evidence = "read 2026-09-29 (round thirteen group E1E): 0x5289A0 (stage 1, not in the cut) jmp by +3, unchecked: 0x5289C0, 0x528A70, 0x528A90, 0x528BE0, 0x528C20 (not in the cut), LeaderPanel_S1Choose, LeaderPanel_S1Out, 0x528BE0 again, LeaderPanel_S1Box2In, LeaderPanel_S1Box2Wait, LeaderPanel_S1Box2Out; LeaderPanel_Stage2Steps follows. docs/effect_1e.md."
+evidence = "read 2026-09-29 (round thirteen group E1E): 0x5289A0 (stage 1, not in the cut) jmp by +3, unchecked: 0x5289C0, 0x528A70, 0x528A90, 0x528BE0, 0x528C20 (not in the cut), FishingPanel_S1Choose, FishingPanel_S1Out, 0x528BE0 again, FishingPanel_S1Box2In, FishingPanel_S1Box2Wait, FishingPanel_S1Box2Out; FishingPanel_Stage2Steps follows. docs/effect_1e.md."
+note = "was LeaderPanel_Stage1Steps (fishing naming, 2026-12-03)."
 
 [[data]]
 pc = 0x660258
-name = "LeaderPanel_Stage2Steps"
+name = "FishingPanel_Stage2Steps"
 ctype = "unsigned long"
 count = 4
 status = "evidence"
-evidence = "read 2026-09-29 (round thirteen group E1E): LeaderPanel_S2 jmp by +3: S2Begin, S2Wait, S2Anim, S2Steer; LeaderPanel_Stage3Steps follows. docs/effect_1e.md."
+evidence = "read 2026-09-29 (round thirteen group E1E): FishingPanel_S2 jmp by +3: S2Begin, S2Wait, S2Anim, S2Steer; FishingPanel_Stage3Steps follows. docs/effect_1e.md."
+note = "was LeaderPanel_Stage2Steps (fishing naming, 2026-12-03)."
 
 [[data]]
 pc = 0x660268
-name = "LeaderPanel_Stage3Steps"
+name = "FishingPanel_Stage3Steps"
 ctype = "unsigned long"
 count = 4
 status = "evidence"
-evidence = "read 2026-09-29 (round thirteen group E1E): LeaderPanel_S3 jmp by +3: S3Begin, S3Run, S3Hold, S3End; LeaderPanel_Stage4Steps follows. docs/effect_1e.md."
+evidence = "read 2026-09-29 (round thirteen group E1E): FishingPanel_S3 jmp by +3: S3Begin, S3Run, S3Hold, S3End; FishingPanel_Stage4Steps follows. docs/effect_1e.md."
+note = "was LeaderPanel_Stage3Steps (fishing naming, 2026-12-03)."
 
 [[data]]
 pc = 0x660278
-name = "LeaderPanel_Stage4Steps"
+name = "FishingPanel_Stage4Steps"
 ctype = "unsigned long"
 count = 15
 status = "evidence"
-evidence = "read 2026-09-29 (round thirteen group E1E): LeaderPanel_S4 jmp by +3: S4Begin, S4Music, S4Run, S4Best, S4HeaderIn, S4IconIn, S4RowIn, S4Count, S4TotalIn, S4Take, S4Result, S4ResultWait, S4AnyKey, S4Again, S4Out; LeaderPanel_Stage5Steps follows. docs/effect_1e.md."
+evidence = "read 2026-09-29 (round thirteen group E1E): FishingPanel_S4 jmp by +3: S4Begin, S4Music, S4Run, S4Best, S4HeaderIn, S4IconIn, S4RowIn, S4Count, S4TotalIn, S4Take, S4Result, S4ResultWait, S4AnyKey, S4Again, S4Out; FishingPanel_Stage5Steps follows. docs/effect_1e.md."
+note = "was LeaderPanel_Stage4Steps (fishing naming, 2026-12-03)."
 
 [[data]]
 pc = 0x6602B4
-name = "LeaderPanel_Stage5Steps"
+name = "FishingPanel_Stage5Steps"
 ctype = "unsigned long"
 count = 3
 status = "evidence"
-evidence = "read 2026-09-29 (round thirteen group E1E): LeaderPanel_S5 jmp by +3: UseItem, S5Wait, Leave; LeaderPanel_Stage6Steps follows. docs/effect_1e.md."
+evidence = "read 2026-09-29 (round thirteen group E1E): FishingPanel_S5 jmp by +3: UseItem, S5Wait, Leave; FishingPanel_Stage6Steps follows. docs/effect_1e.md."
+note = "was LeaderPanel_Stage5Steps (fishing naming, 2026-12-03)."
 
 [[data]]
 pc = 0x6602C0
-name = "LeaderPanel_Stage6Steps"
+name = "FishingPanel_Stage6Steps"
 ctype = "unsigned long"
 count = 3
 status = "evidence"
-evidence = "read 2026-09-29 (round thirteen group E1E): LeaderPanel_S6 jmp by +3: UseItem, S6Wait, Leave; LeaderPanel_Stage7Steps follows. docs/effect_1e.md."
+evidence = "read 2026-09-29 (round thirteen group E1E): FishingPanel_S6 jmp by +3: UseItem, S6Wait, Leave; FishingPanel_Stage7Steps follows. docs/effect_1e.md."
+note = "was LeaderPanel_Stage6Steps (fishing naming, 2026-12-03)."
 
 [[data]]
 pc = 0x6602CC
-name = "LeaderPanel_Stage7Steps"
+name = "FishingPanel_Stage7Steps"
 ctype = "unsigned long"
 count = 3
 status = "evidence"
-evidence = "read 2026-09-29 (round thirteen group E1E): LeaderPanel_S7 jmp by +3: 0x52B200 (not in the cut), S7Wait, Leave; LeaderPanel_Stage8Steps follows. docs/effect_1e.md."
+evidence = "read 2026-09-29 (round thirteen group E1E): FishingPanel_S7 jmp by +3: 0x52B200 (not in the cut), S7Wait, Leave; FishingPanel_Stage8Steps follows. docs/effect_1e.md."
+note = "was LeaderPanel_Stage7Steps (fishing naming, 2026-12-03)."
 
 [[data]]
 pc = 0x6602D8
-name = "LeaderPanel_Stage8Steps"
+name = "FishingPanel_Stage8Steps"
 ctype = "unsigned long"
 count = 2
 status = "evidence"
-evidence = "read 2026-09-29 (round thirteen group E1E): LeaderPanel_S8 jmp by +3: S8Leave, S8End; LeaderPanel_Stage9Steps follows. docs/effect_1e.md."
+evidence = "read 2026-09-29 (round thirteen group E1E): FishingPanel_S8 jmp by +3: S8Leave, S8End; FishingPanel_Stage9Steps follows. docs/effect_1e.md."
+note = "was LeaderPanel_Stage8Steps (fishing naming, 2026-12-03)."
 
 [[data]]
 pc = 0x6602E0
-name = "LeaderPanel_Stage9Steps"
+name = "FishingPanel_Stage9Steps"
 ctype = "unsigned long"
 count = 5
 status = "evidence"
-evidence = "read 2026-09-29 (round thirteen group E1E): LeaderPanel_S9 jmp by +3: S9Begin, S9Wait, S9Menu, 0x52A6C0 (E1F), 0x52AF30 (not in the cut); 0x52A6C0's table 0x6602F4 follows. docs/effect_1e.md."
+evidence = "read 2026-09-29 (round thirteen group E1E): FishingPanel_S9 jmp by +3: S9Begin, S9Wait, S9Menu, 0x52A6C0 (E1F), 0x52AF30 (not in the cut); 0x52A6C0's table 0x6602F4 follows. docs/effect_1e.md."
+note = "was LeaderPanel_Stage9Steps (fishing naming, 2026-12-03)."
 
 # --- round thirteen group E1A (effect_1a.cpp): 0x462B00..0x4672F0 ---
 
@@ -95076,7 +95157,7 @@ ret = "void"
 params = "void"
 impl = "src/game/effect/world_map.cpp"
 status = "evidence"
-evidence = "disasm 2026-09-29 (round thirteen group E1A, capstone to the last instruction), 0x462B60..0x462B73 (0x14 bytes), cdecl: Game_AreaNumber (u16) 0x68: jmp Area104_Kind5CRun; else jmp Area121_Kind5CRun. Reached by Effect_KindHandlers[0x5C]. No PSX twin in the pairs. Fuzz only: no recorded route enters it (catalog reach columns empty, reach_dragon / reach_whelp traces). docs/effect_1a.md."
+evidence = "disasm 2026-09-29 (round thirteen group E1A, capstone to the last instruction), 0x462B60..0x462B73 (0x14 bytes), cdecl: Game_AreaNumber (u16) 0x68: jmp Area104_BoatRun; else jmp Area121_BoatRun. Reached by Effect_KindHandlers[0x5C]. No PSX twin in the pairs. Fuzz only: no recorded route enters it (catalog reach columns empty, reach_dragon / reach_whelp traces). docs/effect_1a.md."
 
 [[func]]
 pc = 0x462BA0
@@ -118539,77 +118620,83 @@ evidence = "read 2026-10-04 (round fourteen group R1C): PartyAction9_Form1State0
 
 [[func]]
 pc = 0x5289A0
-name = "LeaderPanel_S1"
+name = "FishingPanel_S1"
 psx = 0x801D9D7C
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, tablesearch: its table 0x66022C at 0x801E2248 in WORLD00/AREA030.EMI (8 of 8 paired entries agree) (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x5289A0..0x5289B1 (0x12 bytes): LeaderPanel_Stages[1] (Field_LeaderStates[9] 0x528880, R1F's); jmp through LeaderPanel_Stage1Steps by Sprite_Current +3, unchecked (ours aborts past its 11). Hidden in 0x5287B0's catalogue extent; reached only through the cell. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x5289A0..0x5289B1 (0x12 bytes): FishingPanel_Stages[1] (Field_LeaderStates[9] 0x528880, R1F's); jmp through FishingPanel_Stage1Steps by Sprite_Current +3, unchecked (ours aborts past its 11). Hidden in 0x5287B0's catalogue extent; reached only through the cell. docs/rest_1g.md."
+note = "was LeaderPanel_S1 (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x5289C0
-name = "LeaderPanel_S1Begin"
+name = "FishingPanel_S1Begin"
 psx = 0x801D9DC0
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 2 call(s) agree, constants 0.71 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x5289C0..0x528A61 (0xA2 bytes): LeaderPanel_Stage1Steps[0]: LeaderPanel_SetRecords; 0x939A1C = 0xFF; Sprite_Current +0xC..+0x23 and +9 cleared; LeaderPanel_Effect3Mode(0 when 0x90412E and 0x904130 are both set, else 6); Sprite_SetAnimationAt(0xA, 2) when Field_State +0x89 is 0, else Sprite_SetAnimation(0xB); +3 up. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x5289C0..0x528A61 (0xA2 bytes): FishingPanel_Stage1Steps[0]: FishingPanel_SetRecords; 0x939A1C = 0xFF; Sprite_Current +0xC..+0x23 and +9 cleared; FishingPanel_Effect3Mode(0 when 0x90412E and 0x904130 are both set, else 6); Sprite_SetAnimationAt(0xA, 2) when Field_State +0x89 is 0, else Sprite_SetAnimation(0xB); +3 up. docs/rest_1g.md."
+note = "was LeaderPanel_S1Begin (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x528A70
-name = "LeaderPanel_S1Wait"
+name = "FishingPanel_S1Wait"
 psx = 0x801D9E90
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 1.00 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x528A70..0x528A81 (0x12 bytes): LeaderPanel_Stage1Steps[1]: effect record 3 +1 at 6: +3 up. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x528A70..0x528A81 (0x12 bytes): FishingPanel_Stage1Steps[1]: effect record 3 +1 at 6: +3 up. docs/rest_1g.md."
+note = "was LeaderPanel_S1Wait (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x528A90
-name = "LeaderPanel_S1Buttons"
+name = "FishingPanel_S1Buttons"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x528A90..0x528BDC (0x14D bytes): LeaderPanel_Stage1Steps[2], with its jump tables (0x528B8C five dwords, 0x528BA0 61 bytes) to the end: by Input_Pressed's low byte & 0x74 exactly - 0x04 stage 10, 0x10 stage 9, 0x40 +3 up (each with records 3 = 7, 1 = 4), 0x20 record 3 = 7 then stage 2 (Inventory_Holds38To4DAt99 0 clears 0x6BC709; else the first time 0x6BC709 = 1, record 1 = 4, +3 = 7) or, an item byte 0, record 1 = 4 and stage 9. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x528A90..0x528BDC (0x14D bytes): FishingPanel_Stage1Steps[2], with its jump tables (0x528B8C five dwords, 0x528BA0 61 bytes) to the end: by Input_Pressed's low byte & 0x74 exactly - 0x04 stage 10, 0x10 stage 9, 0x40 +3 up (each with records 3 = 7, 1 = 4), 0x20 record 3 = 7 then stage 2 (Inventory_Holds38To4DAt99 0 clears 0x6BC709; else the first time 0x6BC709 = 1, record 1 = 4, +3 = 7) or, an item byte 0, record 1 = 4 and stage 9. docs/rest_1g.md."
+note = "was LeaderPanel_S1Buttons (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x528BE0
-name = "LeaderPanel_S1Idle"
+name = "FishingPanel_S1Idle"
 psx = 0x801DA068
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 1.00 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x528BE0..0x528C14 (0x35 bytes): not in the cut (band_rows' code no list has, in 0x528A90's span): LeaderPanel_Stage1Steps[3] and [7]; records 3 idle and 1 at 1: +9 = 4, Sound_PlayEffect(0x102), +3 up; tail jmp FieldPanel_DrawShade. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x528BE0..0x528C14 (0x35 bytes): not in the cut (band_rows' code no list has, in 0x528A90's span): FishingPanel_Stage1Steps[3] and [7]; records 3 idle and 1 at 1: +9 = 4, Sound_PlayEffect(0x102), +3 up; tail jmp FieldPanel_DrawShade. docs/rest_1g.md."
+note = "was LeaderPanel_S1Idle (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x528C20
-name = "LeaderPanel_S1Box3In"
+name = "FishingPanel_S1Box3In"
 psx = 0x801DA0D8
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 1 call(s) agree, constants 0.56 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x528C20..0x528CC7 (0xA8 bytes): LeaderPanel_Stage1Steps[4]: +9 down; FieldPanel_DrawBox3(0x6C + 0x50 * (Sprite_Current's upper half | +9), 0x56); at 0 +6 = 1 and +3 up; FieldPanel_DrawShade; Panel_DrawWindow(0x14, 0x12 - 8 * +9, 0x118, 0x13, 0); Text_DrawAt(0x1D, 0x15 - 8 * +9, 0, 0xFF, MessagePools + the word 0x803600). docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x528C20..0x528CC7 (0xA8 bytes): FishingPanel_Stage1Steps[4]: +9 down; FieldPanel_DrawBox3(0x6C + 0x50 * (Sprite_Current's upper half | +9), 0x56); at 0 +6 = 1 and +3 up; FieldPanel_DrawShade; Panel_DrawWindow(0x14, 0x12 - 8 * +9, 0x118, 0x13, 0); Text_DrawAt(0x1D, 0x15 - 8 * +9, 0, 0xFF, MessagePools + the word 0x803600). docs/rest_1g.md."
+note = "was LeaderPanel_S1Box3In (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52ADA0
@@ -118620,7 +118707,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 1 call(s) agree, constants 0.50 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52ADA0..0x52AE7F (0xE0 bytes): ChoiceMenu_Choices[1] (E1F's ChoiceMenu_Run jmp by record 6 +6): the title (MessagePools + word 0x803642); with record 6 at 8: 0x2000 / 0x8000 pressed: Sound_PlayEffect(0x102), record 6 +0x3C = +0x3E + / - 1 wrapping in 0..0x16, +8 = 0 / 1, record 6 up; a cancel button: sound 0x106, Sprite_Current +4 = 0, +3 down. The data tab (docs/fishing-text.md). docs/rest_1g.md."
 
@@ -118633,198 +118720,215 @@ psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 1 call(s) agree, constants 0.50 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52AE80..0x52AF2B (0xAC bytes): ChoiceMenu_Choices[2]: the title (MessagePools + word 0x803660); with record 6 at 0xE and its +8 clear: a cancel button: sound 0x106, +4 = 0, +3 down; 0x4000: +8 = 0xFF, record 6 +0x3C up wrapping past 5; 0x1000: +0x3C down (5 below 0), +8 = 1. docs/rest_1g.md."
 
 [[func]]
 pc = 0x52AF30
-name = "LeaderPanel_S9Back"
+name = "FishingPanel_S9Back"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52AF30..0x52AF58 (0x29 bytes): LeaderPanel_Stage9Steps[4]: record 6 idle: record 1 up, Sprite_Current +2 = 1, +3 = 0. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52AF30..0x52AF58 (0x29 bytes): FishingPanel_Stage9Steps[4]: record 6 idle: record 1 up, Sprite_Current +2 = 1, +3 = 0. docs/rest_1g.md."
+note = "was LeaderPanel_S9Back (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52AF60
-name = "LeaderPanel_S10"
+name = "FishingPanel_S10"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52AF60..0x52AF71 (0x12 bytes): LeaderPanel_Stages[10]; jmp through LeaderPanel_Stage10Steps by Sprite_Current +3, unchecked (ours aborts past its 2). docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52AF60..0x52AF71 (0x12 bytes): FishingPanel_Stages[10]; jmp through FishingPanel_Stage10Steps by Sprite_Current +3, unchecked (ours aborts past its 2). docs/rest_1g.md."
+note = "was LeaderPanel_S10 (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52AF80
-name = "LeaderPanel_S10Look"
+name = "FishingPanel_S10Look"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52AF80..0x52B0A9 (0x12A bytes): LeaderPanel_Stage10Steps[0]: with Field_Kind2Hold clear: Input_Held bit 0x40 or Field_Kind2Z 0x150000, and record 3 idle: MoveScript_F3Divisor 0x40, Field_Kind2Z 0x3C0000, +3 = 1; else the divisor 0x20 and Field_Kind2Z - 0x8000. With Frame_Counter bit 2: five F2 lines (Gpu_SetLineF2, two Gte_RotTransPers + Gte_StoreDepthF of (0xC000 / 0xCF00, (0x340000 - 0xA0000 i) >> 9 - 0x4000, 0), colour 0x80 0x80 0x80, Gfx_CommitPrim(2, 0x20)) into Gfx_PacketNext. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52AF80..0x52B0A9 (0x12A bytes): FishingPanel_Stage10Steps[0]: with Field_Kind2Hold clear: Input_Held bit 0x40 or Field_Kind2Z 0x150000, and record 3 idle: MoveScript_F3Divisor 0x40, Field_Kind2Z 0x3C0000, +3 = 1; else the divisor 0x20 and Field_Kind2Z - 0x8000. With Frame_Counter bit 2: five F2 lines (Gpu_SetLineF2, two Gte_RotTransPers + Gte_StoreDepthF of (0xC000 / 0xCF00, (0x340000 - 0xA0000 i) >> 9 - 0x4000, 0), colour 0x80 0x80 0x80, Gfx_CommitPrim(2, 0x20)) into Gfx_PacketNext. docs/rest_1g.md."
+note = "was LeaderPanel_S10Look (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52B0B0
-name = "LeaderPanel_S10End"
+name = "FishingPanel_S10End"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B0B0..0x52B0D8 (0x29 bytes): LeaderPanel_Stage10Steps[1]: Field_Kind2Hold clear: record 1 up, Sprite_Current +2 = 1, +3 = 0. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B0B0..0x52B0D8 (0x29 bytes): FishingPanel_Stage10Steps[1]: Field_Kind2Hold clear: record 1 up, Sprite_Current +2 = 1, +3 = 0. docs/rest_1g.md."
+note = "was LeaderPanel_S10End (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52B0E0
-name = "LeaderPanel_S11"
+name = "FishingPanel_S11"
 psx = 0x801DDC20
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, tablesearch: its table 0x660314 at 0x801E2330 in WORLD00/AREA030.EMI (3 of 3 paired entries agree) (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B0E0..0x52B0F1 (0x12 bytes): LeaderPanel_Stages[11]; jmp through LeaderPanel_Stage11Steps by Sprite_Current +3, unchecked (ours aborts past its 4). docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B0E0..0x52B0F1 (0x12 bytes): FishingPanel_Stages[11]; jmp through FishingPanel_Stage11Steps by Sprite_Current +3, unchecked (ours aborts past its 4). docs/rest_1g.md."
+note = "was LeaderPanel_S11 (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52B100
-name = "LeaderPanel_S11FadeOut"
+name = "FishingPanel_S11FadeOut"
 psx = 0x801DDC64
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 1 call(s) agree, constants 0.00 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B100..0x52B11B (0x1C bytes): LeaderPanel_Stage11Steps[0]: record 3 idle: Transition_Start(0), +3 up. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B100..0x52B11B (0x1C bytes): FishingPanel_Stage11Steps[0]: record 3 idle: Transition_Start(0), +3 up. docs/rest_1g.md."
+note = "was LeaderPanel_S11FadeOut (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52B120
-name = "LeaderPanel_S11Switch"
+name = "FishingPanel_S11Switch"
 psx = 0x801DDCAC
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 1.00 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B120..0x52B155 (0x36 bytes): LeaderPanel_Stage11Steps[1]: Transition_Busy clear: bytes 0x93985C..0x93985F and Draw_PassFlags cleared, Game_Step = 3, +3 up. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B120..0x52B155 (0x36 bytes): FishingPanel_Stage11Steps[1]: Transition_Busy clear: bytes 0x93985C..0x93985F and Draw_PassFlags cleared, Game_Step = 3, +3 up. docs/rest_1g.md."
+note = "was LeaderPanel_S11Switch (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52B160
-name = "LeaderPanel_S11FadeIn"
+name = "FishingPanel_S11FadeIn"
 psx = 0x801DDD10
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 1 call(s) agree, constants 0.50 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B160..0x52B179 (0x1A bytes): LeaderPanel_Stage11Steps[2]: Transition_Start(1), Draw_PassFlags = 0x1F, +3 up. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B160..0x52B179 (0x1A bytes): FishingPanel_Stage11Steps[2]: Transition_Start(1), Draw_PassFlags = 0x1F, +3 up. docs/rest_1g.md."
+note = "was LeaderPanel_S11FadeIn (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52B180
-name = "LeaderPanel_S11End"
+name = "FishingPanel_S11End"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B180..0x52B1A9 (0x2A bytes): LeaderPanel_Stage11Steps[3]: Transition_Busy clear: record 1 up, +2 = 1, +3 = 0. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B180..0x52B1A9 (0x2A bytes): FishingPanel_Stage11Steps[3]: Transition_Busy clear: record 1 up, +2 = 1, +3 = 0. docs/rest_1g.md."
+note = "was LeaderPanel_S11End (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52B1B0
-name = "LeaderPanel_PoseSound"
+name = "FishingPanel_PoseSound"
 psx = 0x801DDDA4
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, calls: a call of 0x5291D0 (constants 0.60) (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B1B0..0x52B1F7 (0x48 bytes): E8 from LeaderPanel_S3Run (1 site) and LeaderPanel_S4Run (4): 0x6BC71D other than 0x6BC71C: Sound_PlayEffect 0x203 / 0x202 / 0x205 for 0 / 1 / 2 (none else); writes no cell. The catalogue's extent 0x92 ran on over 0x52B200. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B1B0..0x52B1F7 (0x48 bytes): E8 from FishingPanel_S3Run (1 site) and FishingPanel_S4Run (4): 0x6BC71D other than 0x6BC71C: Sound_PlayEffect 0x203 / 0x202 / 0x205 for 0 / 1 / 2 (none else); writes no cell. The catalogue's extent 0x92 ran on over 0x52B200. docs/rest_1g.md."
+note = "was LeaderPanel_PoseSound (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52B200
-name = "LeaderPanel_UseItemEnd"
+name = "FishingPanel_UseItemEnd"
 psx = 0x801DDE14
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 1 call(s) agree, constants 0.80 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B200..0x52B241 (0x42 bytes): LeaderPanel_Stage7Steps[0] and LeaderPanel_UseItem's tail jmp: Sprite_EnsureAnimation(9), Sound_PlayEffect(0x204), record 3 = 7, record 4 +1 up and +6 = 3, Sprite_Current +3 up, tail jmp Sprite_ScriptTick. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B200..0x52B241 (0x42 bytes): FishingPanel_Stage7Steps[0] and FishingPanel_UseItem's tail jmp: Sprite_EnsureAnimation(9), Sound_PlayEffect(0x204), record 3 = 7, record 4 +1 up and +6 = 3, Sprite_Current +3 up, tail jmp Sprite_ScriptTick. docs/rest_1g.md."
+note = "was LeaderPanel_UseItemEnd (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52B250
-name = "LeaderPanel_SetRecords"
+name = "FishingPanel_SetRecords"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B250..0x52B292 (0x43 bytes): E8 from LeaderPanel_S1Begin: 0x90412E set: 0x939A24 = 0x66A528 + 20 * (it - 0x1C); 0x904130 set: 0x939A20 = 0x66A4E8 + 10 * (it - 0x2E). docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B250..0x52B292 (0x43 bytes): E8 from FishingPanel_S1Begin: 0x90412E set: 0x939A24 = 0x66A528 + 20 * (it - 0x1C); 0x904130 set: 0x939A20 = 0x66A4E8 + 10 * (it - 0x2E). docs/rest_1g.md."
+note = "was LeaderPanel_SetRecords (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52B2A0
-name = "LeaderPanel_Effect3Mode"
+name = "FishingPanel_Effect3Mode"
 psx = 0x801DDEEC
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, calls: a call of 0x5291D0 (constants 0.67) (docs/install-gap-pairs.md)"
 ret = "void"
 params = "unsigned mode"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B2A0..0x52B2D3 (0x34 bytes): E8 from LeaderPanel_S1Begin, S3Run, S4Music, S5Wait, S6Wait, S7Wait: record 3's +6 = the byte at [esp+4]; when its +1 is 0, 4 or 6 also +7 = 1 and +1 up. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B2A0..0x52B2D3 (0x34 bytes): E8 from FishingPanel_S1Begin, S3Run, S4Music, S5Wait, S6Wait, S7Wait: record 3's +6 = the byte at [esp+4]; when its +1 is 0, 4 or 6 also +7 = 1 and +1 up. docs/rest_1g.md."
+note = "was LeaderPanel_Effect3Mode (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52B2E0
-name = "LeaderPanel_HoldTest"
+name = "FishingPanel_HoldTest"
 psx = 0x801DDF44
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, calls: a call of 0x5291D0 (constants 0.67) (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B2E0..0x52B329 (0x4A bytes): E8 from LeaderPanel_S3Run: Input_Pressed bit 0x4000: 0x903850 = 1, Sprite_Current +0xA = 8; else Input_Held bit 0x4000 and +0xA not 0: +0xA down, 0x903850 = 1; else 0x903850 = 0. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B2E0..0x52B329 (0x4A bytes): E8 from FishingPanel_S3Run: Input_Pressed bit 0x4000: 0x903850 = 1, Sprite_Current +0xA = 8; else Input_Held bit 0x4000 and +0xA not 0: +0xA down, 0x903850 = 1; else 0x903850 = 0. docs/rest_1g.md."
+note = "was LeaderPanel_HoldTest (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52B330
-name = "LeaderPanel_LeaveOnPress"
+name = "FishingPanel_LeaveOnPress"
 psx = 0x801DDFD4
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, order: between 0x52B2E0 and 0x52B480 (1 call(s) agree, constants 0.67) (docs/install-gap-pairs.md)"
 ret = "unsigned char"
 params = "unsigned buttons"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B330..0x52B364 (0x35 bytes): E8 from LeaderPanel_Leave: (Input_Pressed & buttons) & 0xFFFF not 0: Transition_Start(2), +2 = 8, +3 = 0, al 1; else al 0. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B330..0x52B364 (0x35 bytes): E8 from FishingPanel_Leave: (Input_Pressed & buttons) & 0xFFFF not 0: Transition_Start(2), +2 = 8, +3 = 0, al 1; else al 0. docs/rest_1g.md."
+note = "was LeaderPanel_LeaveOnPress (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52B370
-name = "LeaderPanel_EffectsStep"
+name = "FishingPanel_EffectsStep"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B370..0x52B451 (0xE2 bytes): E8 from LeaderPanel_S3Run: LeaderPanel_PressLatch, then four button sequences (rows of 0x66A4C8: a pointer to bytes, bit 7 the last, and a depth byte) stepped by 0x6BC717 with positions 0x6BC70C.. and frame counts 0x6BC710..; a sequence's last byte sets effect record 0's +7 to the depth + the 20-byte record's +0xF (when not below +7) and +0xA to its +0x10. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B370..0x52B451 (0xE2 bytes): E8 from FishingPanel_S3Run: FishingPanel_PressLatch, then four button sequences (rows of 0x66A4C8: a pointer to bytes, bit 7 the last, and a depth byte) stepped by 0x6BC717 with positions 0x6BC70C.. and frame counts 0x6BC710..; a sequence's last byte sets effect record 0's +7 to the depth + the 20-byte record's +0xF (when not below +7) and +0xA to its +0x10. docs/rest_1g.md."
+note = "was LeaderPanel_EffectsStep (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52B460
-name = "LeaderPanel_PressLatch"
+name = "FishingPanel_PressLatch"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B460..0x52B47D (0x1E bytes): E8 from LeaderPanel_EffectsStep: 0x6BC708 = 0x6BC717; 0x6BC717 = (Input_Pressed & 0xE020) != 0. docs/rest_1g.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B460..0x52B47D (0x1E bytes): E8 from FishingPanel_EffectsStep: 0x6BC708 = 0x6BC717; 0x6BC717 = (Input_Pressed & 0xE020) != 0. docs/rest_1g.md."
+note = "was LeaderPanel_PressLatch (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x52B480
@@ -118833,7 +118937,7 @@ psx = 0x801DE218
 psx_overlay = "AREA030.EMI#4"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B480..0x52B6BC (0x23D bytes): E8 from 0x496440 (game mode 8's entry, R3G's): for the 23 kinds, the spot's count (0x66A9CC + 23 * byte 0x905B88) of Sprite_Objects records from index 0 up: +0 = 0x21, +5 = index, +6 = kind; +0x9C a size from Rand by the kind's row of Fish_Kinds; +0x98 = +0x9A its strength; Rand odd grows a top-size fish; +1..+4, +0x5C cleared. Sprite_Current and Field_ActiveMember the record. The record index is not bounded (ours aborts at 30). PSX twin 0x801DE218 (analysis/pairs_propagated.json, call-anchored; unnamed in the sibling). docs/rest_1g.md."
 
@@ -118846,7 +118950,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, tablesearch: its table 0x660324 at 0x801E2340 in WORLD00/AREA030.EMI (5 of 5 paired entries agree) (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B6C0..0x52B743 (0x84 bytes): E8 from GameMode8_Frame: for each of the 30 Sprite_Objects records in use: Sprite_Current = Field_ActiveMember = it, call through Fish_States by its +1 (unchecked; ours aborts past 7); +0x5D (copied to +0x5E, +0x5F) by +0 bit 5 and the height word: 0xC0 above 0, 0xC0 - h / 8 down to -0x200, else 0. docs/rest_1g.md."
 
@@ -118859,7 +118963,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 6 call(s) agree, constants 0.50 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B750..0x52B8E1 (0x192 bytes): Fish_States[0]: the kind's bank (Fish_Kinds +0x10), +0x24 / +0x48 / +0x29 / +9 / +0xB set; Field_ActiveMember +0x9E a depth from Rand and the kind's +0x1A; x, z and the height word from Rand; the height kept off AreaMap_Elevation; +8 = 4, +0x14 = 0, Sprite_SetAnimation(0), +1 up. Four Rand calls. docs/rest_1g.md."
 
@@ -118872,7 +118976,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 4 call(s) agree, constants 0.89 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52B8F0..0x52BB1F (0x230 bytes): Fish_States[1]: while +9, Fish_Step and Sprite_ScriptTick; else Fish_LureInReach: state 3; else by one Rand byte a nibble (0x6BC716 = 1, bank +0x12, sound 0x206, state 2) or a turn, Fish_Heading, the climb toward AreaMap_Elevation, +9 = 0x10. docs/rest_1g.md."
 
@@ -118885,7 +118989,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 2 call(s) agree, constants 0.67 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52BB20..0x52BBCE (0xAF bytes): Fish_States[2]: Sprite_ScriptTick done: 0x6BC716 = 0, bank +0x10, +0 bit 5 set, the direction's animation (0x660340), steps 0, 0, -2, +9 = 0x10, state 1. docs/rest_1g.md."
 
@@ -118898,7 +119002,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 5 call(s) agree, constants 0.88 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52BBD0..0x52BF83 (0x3B4 bytes): Fish_States[3], with its four-entry jump table (0x52BF74) to the end: toward effect record 0 by the signs of dx / dz, a turn by the lure's level against the kind's (clamped -1..3, the jump table), Fish_Heading, the climb, and with Fish_LureClose and a bite (Rand against the kind's +0x1C, or the 20-byte record's bit 7) hooked: ObjTrio's leader to stage 4, 0x939A1C = +5, record 0 to state 5, state 4. Three Rand calls. docs/rest_1g.md."
 
@@ -118911,7 +119015,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 13 call(s) agree, constants 0.63 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52BF90..0x52C7B7 (0x828 bytes): not in the cut (band_rows' code no list has, in 0x52BBD0's span): Fish_States[4]: the pull - the window around record 5's +0x30 by the 10-byte record's +3; landed at z 0x8000 (stage 6); a jump (+4 = 3); the tension +0xA against the window for the record's +8 / +9 frames gives Fish_Chance a go (stage 6 or 7); a new move by the strength tier (+0x9A / +0x98) and the kind's chances (Fish_Kinds +0..+0xF): jump, run, rest or drift; the strength worn by Fish_AdjustStrength; z, x and Field_Kind2Z pulled. Up to ten Rand calls. docs/rest_1g.md."
 
@@ -118920,7 +119024,7 @@ pc = 0x52C7C0
 name = "Fish_S5"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52C7C0..0x52C7D1 (0x12 bytes): Fish_States[5]: jmp through Fish_S5Steps by Sprite_Current +2, unchecked (ours aborts past its 2). docs/rest_1g.md."
 
@@ -118933,7 +119037,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 0.67 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52C7E0..0x52C823 (0x44 bytes): Fish_S5Steps[0]: +0xC / +0x10 = ((v & 0xFFFF8000) - v) >> 3 (logical) of x and z, +9 = 8, +2 up. docs/rest_1g.md."
 
@@ -118946,7 +119050,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 0.50 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52C830..0x52C8A1 (0x72 bytes): Fish_S5Steps[1]: x, z moved by the steps, +9 down; at 0 steps cleared, x's and z's low words & 0x8000, +1 = 1, +2 = 0; tail jmp Sprite_ScriptTick. docs/rest_1g.md."
 
@@ -118955,7 +119059,7 @@ pc = 0x52C8B0
 name = "Fish_S6"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52C8B0..0x52C8C1 (0x12 bytes): Fish_States[6]: jmp through Fish_S6Steps by Sprite_Current +2, unchecked (ours aborts past its 3). docs/rest_1g.md."
 
@@ -118968,7 +119072,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 2 call(s) agree, constants 0.67 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52C8D0..0x52C934 (0x65 bytes): Fish_S6Steps[0]: +0x3C dword = 0, Sound_PlayEffect(0x206), bank +0x12, +0 bit 5 off, +0x2A = +0x48 = 0, Sprite_SetAnimation(0), +2 up. docs/rest_1g.md."
 
@@ -118977,7 +119081,7 @@ pc = 0x52C940
 name = "Fish_S6Wait"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52C940..0x52C960 (0x21 bytes): Fish_S6Steps[1]: the frame word +0x58 at the kind's u16 of 0x660364: +2 up; else tail jmp Sprite_ScriptTick. docs/rest_1g.md."
 
@@ -118986,7 +119090,7 @@ pc = 0x52C970
 name = "Fish_S6Release"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52C970..0x52C981 (0x12 bytes): Fish_S6Steps[2]: ObjTrio +3 (the leader's step) above 9: Sprite_Current +0 = 0. docs/rest_1g.md."
 
@@ -118995,7 +119099,7 @@ pc = 0x52C990
 name = "Fish_AdjustStrength"
 ret = "void"
 params = "unsigned delta"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52C990..0x52C9DE (0x4F bytes): E8 from Fish_Hooked (2 sites): Field_ActiveMember +0x9A += the signed byte at [esp+4], kept in 0..+0x98 (s16). docs/rest_1g.md."
 
@@ -119008,7 +119112,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, calls: a call of 0x52BF90 (1 call(s) agree, constants 0.56) (docs/install-gap-pairs.md)"
 ret = "unsigned char"
 params = "unsigned edge, unsigned tier"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52C9E0..0x52CA7D (0x9E bytes): E8 from Fish_Hooked (2 sites, tier 1 and 2): the distance |+0xA - edge's byte| against a band ((the 10-byte record's +3 + 3) * tier) << 3 (bytes) gives odds 1, 2, 4, 8 or 0xE; al = odds > Rand & 0xF (eax 0 / 1). docs/rest_1g.md."
 
@@ -119017,7 +119121,7 @@ pc = 0x52CA80
 name = "Fish_Step"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52CA80..0x52CABF (0x40 bytes): E8 from Fish_Swim (2) and Fish_Approach (2): while +9: +9 down, x += +0xC, z += +0x10, the height word += +0x14's low word. docs/rest_1g.md."
 
@@ -119026,7 +119130,7 @@ pc = 0x52CAC0
 name = "Fish_Heading"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52CAC0..0x52CC35 (0x176 bytes): E8 from Fish_Swim and Fish_Approach: +0xC / +0x10 from MoveCmd_F9Steps' row +8 (unmasked), doubled for 2 and 6; turned back at x 0x80000 / 0x140000 and inside the kind's z band (Fish_Kinds +0x1B, Field_ActiveMember +0x9E); +8 = the row whose (doubled when small) steps equal them, else 8. docs/rest_1g.md."
 
@@ -119039,7 +119143,7 @@ psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, order: between 0x52C9E0 and 0x52CD50 (constants 0.62) (docs/install-gap-pairs.md)"
 ret = "unsigned char"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52CC40..0x52CCCB (0x8C bytes): E8 from Fish_Swim and Fish_Approach: record 0 at state 4, 0x939A1C 0xFF, the leader at stage 3: al 1 for kind 0x16 with the 20-byte record's nibble 4, or when Sprite_PointInReach(x, z, height, record 0's +7 - the record's +0xF + 3, record 0) answers; else +1 = 1 and al 0. docs/rest_1g.md."
 
@@ -119052,25 +119156,27 @@ psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, order: between 0x52C9E0 and 0x52CD50 (constants 0.67) (docs/install-gap-pairs.md)"
 ret = "unsigned char"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
 evidence = "disasm 2026-10-04 (round fourteen group R1G, capstone to the last instruction), 0x52CCD0..0x52CD46 (0x77 bytes): E8 from Fish_Approach: al 1 when record 0 is at state 4, 0x939A1C 0xFF, record 4 idle, the leader at stage 3 and the fish within 0x8000 of record 0 in x and z and 0x400 in height; else 0. docs/rest_1g.md."
 
 [[data]]
 pc = 0x66030C
-name = "LeaderPanel_Stage10Steps"
+name = "FishingPanel_Stage10Steps"
 ctype = "unsigned long"
 count = 2
 status = "evidence"
-evidence = "read 2026-10-04 (round fourteen group R1G): LeaderPanel_S10's jmp by +3, unbounded: LeaderPanel_S10Look, LeaderPanel_S10End; LeaderPanel_Stage11Steps follows (checked by hand). docs/rest_1g.md."
+evidence = "read 2026-10-04 (round fourteen group R1G): FishingPanel_S10's jmp by +3, unbounded: FishingPanel_S10Look, FishingPanel_S10End; FishingPanel_Stage11Steps follows (checked by hand). docs/rest_1g.md."
+note = "was LeaderPanel_Stage10Steps (fishing naming, 2026-12-03)."
 
 [[data]]
 pc = 0x660314
-name = "LeaderPanel_Stage11Steps"
+name = "FishingPanel_Stage11Steps"
 ctype = "unsigned long"
 count = 4
 status = "evidence"
-evidence = "read 2026-10-04 (round fourteen group R1G): LeaderPanel_S11's jmp by +3, unbounded: S11FadeOut, S11Switch, S11FadeIn, S11End; Fish_States follows. docs/rest_1g.md."
+evidence = "read 2026-10-04 (round fourteen group R1G): FishingPanel_S11's jmp by +3, unbounded: S11FadeOut, S11Switch, S11FadeIn, S11End; Fish_States follows. docs/rest_1g.md."
+note = "was LeaderPanel_Stage11Steps (fishing naming, 2026-12-03)."
 
 [[data]]
 pc = 0x660324
@@ -119110,7 +119216,7 @@ name = "Fish_RecordSizes"
 ctype = "unsigned char"
 count = 32
 status = "evidence"
-evidence = "disasm 2026-11-06, LeaderPanel_S4Best 0x5298F0..0x529958: with the hooked fish's Sprite_Objects record (index 0x939A1C, stride 0xA4), movzx dx, byte [kind + 0x9040EC] (kind the record's +6, 0x7DEE86) against the size word +0x9C (0x7DEF1C, Fish_Spawn's size); when the size is greater its low byte is stored at 0x9040EC + kind and 0x939A28 = 1 (FieldPanel_DrawBlink). Readers: the fishing screen's kind panels (0x466B30 family, effect_1a), FieldPanel_KindTotal 0x52CED0 (the sum over the non-zero bytes), the world-map fishing-spot signs (0x401B80 and the area_w* hooks: 0 shows '????????', else the name of item kind + 0x38), and Shisu_ScaleIndex 0x57EAE0 by its fixed entry 0x15 (0x904101, Rest2b_SavedScaleIndex)."
+evidence = "disasm 2026-11-06, FishingPanel_S4Best 0x5298F0..0x529958: with the hooked fish's Sprite_Objects record (index 0x939A1C, stride 0xA4), movzx dx, byte [kind + 0x9040EC] (kind the record's +6, 0x7DEE86) against the size word +0x9C (0x7DEF1C, Fish_Spawn's size); when the size is greater its low byte is stored at 0x9040EC + kind and 0x939A28 = 1 (FieldPanel_DrawBlink). Readers: the fishing screen's kind panels (0x466B30 family, effect_1a), FieldPanel_KindTotal 0x52CED0 (the sum over the non-zero bytes), the world-map fishing-spot signs (0x401B80 and the area_w* hooks: 0 shows '????????', else the name of item kind + 0x38), and Shisu_ScaleIndex 0x57EAE0 by its fixed entry 0x15 (0x904101, Rest2b_SavedScaleIndex)."
 note = "One byte per fish kind (23 used of 32): the largest size caught, 0 never caught. Save data. Formerly described as count bytes in docs/effect_1a.md, effect_1e.md, effect_1f.md."
 
 # --- round fourteen group R1F (docs/rest_1f.md) ---
@@ -119513,60 +119619,65 @@ evidence = "disasm 2026-10-04 (round fourteen group R1F, capstone to the last in
 
 [[func]]
 pc = 0x528880
-name = "LeaderPanel_Run"
+name = "FishingPanel_Run"
 psx = 0x801D9B9C
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_imm.py pair 2026-10-18, tables: state 9 of 0x52D8F0's table 0x660918 (docs/install-gap-pairs.md)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1F, capstone to the last instruction), 0x528880..0x528891 (0x12 bytes): jmp [LeaderPanel_Stages + Sprite_Current +2 * 4], unchecked (ours aborts past the 12). Field_LeaderStates[9] (0x66093C). PSX twin 0x801D9B9C (pairs_propagated, table-anchored; the sibling names none). Fuzz only. docs/rest_1f.md, docs/effect_1e.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1F, capstone to the last instruction), 0x528880..0x528891 (0x12 bytes): jmp [FishingPanel_Stages + Sprite_Current +2 * 4], unchecked (ours aborts past the 12). Field_LeaderStates[9] (0x66093C). PSX twin 0x801D9B9C (pairs_propagated, table-anchored; the sibling names none). Fuzz only. docs/rest_1f.md, docs/effect_1e.md."
+note = "was LeaderPanel_Run (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x5288A0
-name = "LeaderPanel_S0"
+name = "FishingPanel_S0"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1F, capstone to the last instruction), 0X5288A0..0X5288B1 (0x12 bytes): jmp [LeaderPanel_Stage0Steps 0x660220 + Sprite_Current +3 * 4], unchecked by the original (ours aborts past the table's entries). LeaderPanel_Stages[0]; E1E's LeaderPanel_S2..S9 shape. Fuzz only. docs/rest_1f.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1F, capstone to the last instruction), 0X5288A0..0X5288B1 (0x12 bytes): jmp [FishingPanel_Stage0Steps 0x660220 + Sprite_Current +3 * 4], unchecked by the original (ours aborts past the table's entries). FishingPanel_Stages[0]; E1E's FishingPanel_S2..S9 shape. Fuzz only. docs/rest_1f.md."
+note = "was LeaderPanel_S0 (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x5288C0
-name = "LeaderPanel_S0Begin"
+name = "FishingPanel_S0Begin"
 psx = 0x801D9C24
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: 2 call(s) agree, constants 0.67 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1F, capstone to the last instruction), 0x5288C0..0x528934 (0x75 bytes), LeaderPanel_Stage0Steps[0], cdecl, no arguments, three calls: bytes 0x6BC716, 0x6BC709, 0x939A28 = 0; +0x29 = 5; +0x3E = AreaMap_Elevation(+0x34, +0x38)'s low word; Field_State +0x89 0: Sprite_SetAnimationAt(0xA, 2), else Sprite_SetAnimation(0xB); +3 up. Fuzz only. docs/rest_1f.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1F, capstone to the last instruction), 0x5288C0..0x528934 (0x75 bytes), FishingPanel_Stage0Steps[0], cdecl, no arguments, three calls: bytes 0x6BC716, 0x6BC709, 0x939A28 = 0; +0x29 = 5; +0x3E = AreaMap_Elevation(+0x34, +0x38)'s low word; Field_State +0x89 0: Sprite_SetAnimationAt(0xA, 2), else Sprite_SetAnimation(0xB); +3 up. Fuzz only. docs/rest_1f.md."
+note = "was LeaderPanel_S0Begin (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x528940
-name = "LeaderPanel_S0Wait"
+name = "FishingPanel_S0Wait"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1F, capstone to the last instruction), 0x528940..0x528965 (0x26 bytes), LeaderPanel_Stage0Steps[1], no calls: Transition_Busy 0: effect record 4's +6 (0x7E13E6) = 0 and +1 (0x7E13E1) up, +3 up. Fuzz only. docs/rest_1f.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1F, capstone to the last instruction), 0x528940..0x528965 (0x26 bytes), FishingPanel_Stage0Steps[1], no calls: Transition_Busy 0: effect record 4's +6 (0x7E13E6) = 0 and +1 (0x7E13E1) up, +3 up. Fuzz only. docs/rest_1f.md."
+note = "was LeaderPanel_S0Wait (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x528970
-name = "LeaderPanel_S0End"
+name = "FishingPanel_S0End"
 psx = 0x801D9D24
 psx_overlay = "AREA030.EMI#4"
 psx_status = "hypothesis"
 psx_evidence = "exe_tables.py feed 2026-10-18: a placed code-pointer word of WORLD00/AREA030.EMI pairs it (psx-jp image); the fingerprints agree: constants 1.00 (docs/exe-immediate-places.md 3)"
 ret = "void"
 params = "void"
-impl = "src/game/field/leader_panel.cpp"
+impl = "src/game/field/fishing_panel.cpp"
 status = "evidence"
-evidence = "disasm 2026-10-04 (round fourteen group R1F, capstone to the last instruction), 0x528970..0x52899B (0x2C bytes), LeaderPanel_Stage0Steps[2], no calls: effect record 4's +1 (0x7E13E1) 4: record 1's +1 (0x7E1261) up, +2 up, +3 = 0. Fuzz only. docs/rest_1f.md."
+evidence = "disasm 2026-10-04 (round fourteen group R1F, capstone to the last instruction), 0x528970..0x52899B (0x2C bytes), FishingPanel_Stage0Steps[2], no calls: effect record 4's +1 (0x7E13E1) 4: record 1's +1 (0x7E1261) up, +2 up, +3 = 0. Fuzz only. docs/rest_1f.md."
+note = "was LeaderPanel_S0End (fishing naming, 2026-12-03)."
 
 [[data]]
 pc = 0x660018
@@ -119746,11 +119857,12 @@ evidence = "read 2026-10-04 (round fourteen group R1F): PartyAction18_ByForm 0x5
 
 [[data]]
 pc = 0x660220
-name = "LeaderPanel_Stage0Steps"
+name = "FishingPanel_Stage0Steps"
 ctype = "unsigned long"
 count = 3
 status = "evidence"
-evidence = "read 2026-10-04 (round fourteen group R1F): LeaderPanel_S0 0x5288A0 by +3 jmp, unchecked: LeaderPanel_S0Begin, LeaderPanel_S0Wait, LeaderPanel_S0End; LeaderPanel_Stage1Steps follows - the count is the run of code pointers to the next table a dispatcher reads, checked by hand. docs/rest_1f.md."
+evidence = "read 2026-10-04 (round fourteen group R1F): FishingPanel_S0 0x5288A0 by +3 jmp, unchecked: FishingPanel_S0Begin, FishingPanel_S0Wait, FishingPanel_S0End; FishingPanel_Stage1Steps follows - the count is the run of code pointers to the next table a dispatcher reads, checked by hand. docs/rest_1f.md."
+note = "was LeaderPanel_Stage0Steps (fishing naming, 2026-12-03)."
 
 [[func]]
 pc = 0x520E10
@@ -135972,7 +136084,7 @@ name = "Fish_Nibbling"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round stage C3) with tools/data_widths.py --census: 4 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov byte ptr [0x6bc716], 0 at 0x5288c5; mov al, byte ptr [0x6bc716] at 0x52b927; mov byte ptr [0x6bc716], 1 at 0x52b95e and 1 more. No indexed access with this displacement and no wider store over it. So a scalar. C++ readers: 4 1-byte site(s) typed at this width by tools/typed_convert.py --dry-run; 3 address form (seam). Module names: rest_1f::kPanelPose, rest_1g::kBiteHeld."
-note = "rest_1g.cpp kBiteHeld: a fish is nibbling (Fish_Swim sets, Fish_Settle clears); rest_1f.cpp names the same byte kPanelPose, one of the leader panel's cells. was Effect1e_BiteHeld (C3 naming): a fish is nibbling; its one reader is Fish_Swim (rest_1g.cpp), which sets it; Fish_Settle clears it, and LeaderPanel_S0Begin (the leader's state 9, rest_1f.cpp) clears it with the panel's other cells at the start. rest_1f's kPanelPose was a name by shape (docs/effect_1e.md 1): one byte, one meaning."
+note = "rest_1g.cpp kBiteHeld: a fish is nibbling (Fish_Swim sets, Fish_Settle clears); rest_1f.cpp names the same byte kPanelPose, one of the fishing panel's cells. was Effect1e_BiteHeld (C3 naming): a fish is nibbling; its one reader is Fish_Swim (rest_1g.cpp), which sets it; Fish_Settle clears it, and FishingPanel_S0Begin (the leader's state 9, rest_1f.cpp) clears it with the panel's other cells at the start. rest_1f's kPanelPose was a name by shape (docs/effect_1e.md 1): one byte, one meaning."
 
 [[data]]
 pc = 0x6BC717
@@ -135980,7 +136092,7 @@ name = "Effect1e_PressNow"
 ctype = "unsigned char"
 status = "evidence"
 evidence = "measured 2026-10-19 (typed-data round stage C3) with tools/data_widths.py --census: 4 absolute operand(s) at this address in the 3,004 functions of pc_funcs.json and 0x401000..0x4020B0, every one 1-byte: mov bl, byte ptr [0x6bc717] at 0x52b379; mov bl, byte ptr [0x6bc717] at 0x52b42b; mov al, byte ptr [0x6bc717] at 0x52b460 and 1 more. No indexed access with this displacement and no wider store over it. So a scalar. C++ readers: 4 1-byte site(s) typed at this width by tools/typed_convert.py --dry-run; 3 address form (seam). Module names: rest_1g::kPressNow."
-note = "rest_1g.cpp: Input_Pressed & 0xE020 non-zero (LeaderPanel_PressLatch)."
+note = "rest_1g.cpp: Input_Pressed & 0xE020 non-zero (FishingPanel_PressLatch)."
 
 [[data]]
 pc = 0x6BDFAF

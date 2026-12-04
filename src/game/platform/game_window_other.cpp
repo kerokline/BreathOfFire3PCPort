@@ -54,7 +54,7 @@ void* AfterCreate(SDL_Window* window, void*) {
     const SDL_WindowID id = SDL_GetWindowID(window);
     if (id == 0) bof3::Fatal("game_window: SDL_GetWindowID: %s", SDL_GetError());
     void* handle = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(id)));   // Game_Hwnd is a 32-bit word
-    Game_Hwnd = handle;
+    Game_Hwnd.SetValue(handle);   // a value, never window + word (docs/based-image-design.md 5.4)
     return handle;
 }
 

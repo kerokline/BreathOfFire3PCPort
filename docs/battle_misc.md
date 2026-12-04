@@ -1,6 +1,6 @@
 # The small battle helpers (group BF)
 
-**Status:** IN PROGRESS (2026-09-24) - twenty-seven functions ours in
+**Status:** STABLE (2026-09-24; merged as PR #13, 2026-09-24) - twenty-seven functions ours in
 [`src/game/battle_misc.cpp`](../src/game/battle_misc.cpp). Each was read to
 its last instruction, and against its PSX twin where one is paired. Each is
 fuzzed against Capcom's at start-up (`BOF3X_SHADOW=battle_misc`, 147,500

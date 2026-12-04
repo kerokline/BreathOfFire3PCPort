@@ -1,7 +1,7 @@
 # A language layer from a PSP disc alone: `loc_build.py` on PSP-JP and PSP-EU
 
-**Status:** IN PROGRESS (2026-10-12, the PSP-only round's LG group, branch
-`psp/lg`; a local session without the game running). Built and diffed for
+**Status:** STABLE (2026-10-12, the PSP-only round's LG group, branch
+`psp/lg`, merged with the round as PR #56, 2026-10-13; a local session without the game running). Built and diffed for
 both PSP discs; not played (the engine reads a disc-only cache since state 3,
 PSP-only installs started headless in the end batch's V2 / V3, [`psp-end-batch.md`](psp-end-batch.md); not played).
 **Updated 2026-10-17** (D246, branch `fix/psp-config-text`): the Config

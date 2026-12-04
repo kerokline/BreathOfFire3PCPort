@@ -110,7 +110,7 @@ bool DoubleHitSword(unsigned actor) {
 
 using HookFn = void (__cdecl*)(int);
 
-void EventHook(int n) { reinterpret_cast<HookFn>(PtrAt(::bof3::Img(battle_actions::at::kEventHook.v)))(n); }
+void EventHook(int n) { CodeFn(HookFn, static_cast<std::uint32_t>(battle_actions::Long(battle_actions::At(::bof3::Img(battle_actions::at::kEventHook.v)))))(n); }
 
 // A block's actor fields - 0x904B34's or 0x904B44's (+8 the object, +0xC
 // its action record, +2 / +4 / +6 the screen position) - for a member: the
@@ -1915,7 +1915,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleRoundEnd_NextR
     for (unsigned i = 0x10; i < 0x18; ++i)
         if (move_script::Long(move_script::At(::bof3::Img(0x803500) + i * 4)) != 0) return;
     if (EventBattle_Id != 0) {
-        const auto hook = reinterpret_cast<unsigned (__cdecl*)(int)>(
+        const auto hook = CodeFn(unsigned (__cdecl*)(int), 
             BattleHook_Event);
         if ((hook(2) & 0xFF) == 0xFF) return;
     }
@@ -2050,7 +2050,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleEnd_AwaitMembe
         if (end & 1) BattleActions_Step = 2;
         if (end & 2) BattleActions_Step = 1;
     }
-    reinterpret_cast<Step>(BattleHook_End)();
+    CodeFn(Step, BattleHook_End)();
     battle_turn_steps::g.dropped_call(0);
     if (BattleActions_Step == 1) battle_turn_steps::g.load_dat(0xCD);
     if (BattleActions_Step == 2) battle_turn_steps::g.load_dat(0xCE);
@@ -2203,7 +2203,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl Battle_WriteBackPart
 // 0xFF, 0x904AE8 |= 8 - 0x904AA2 on.
 extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleEnd_ExitHook() {
     if (battle_turn_steps::g.load_done() == 0) return;
-    reinterpret_cast<Step>(BattleHook_Exit)();
+    CodeFn(Step, BattleHook_Exit)();
     if ((EventBattle_Flags & 0x40) == 0) {
         battle_turn_steps::g.fade_out(10);
         if (Music_Track == 0xFF) Battle_EndFlags |= 8;

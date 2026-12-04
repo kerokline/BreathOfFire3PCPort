@@ -717,7 +717,9 @@ HEAD_SUB = {
     'Cfg': 'platform', 'Fmv': 'platform', 'Prim': 'platform', 'Dd': 'platform', 'Math': 'platform',
     'Game': 'core', 'Task': 'core', 'Main': 'core', 'Mode': 'core', 'Load': 'core', 'Title': 'core',
     'Transition': 'core',
-    'Fish': 'minigame', 'Shisu': 'minigame'}
+    'Fish': 'minigame', 'Shisu': 'minigame',
+    # the leader's state 9, named LeaderPanel_* until 2026-12-03: field/, where it was proposed and is
+    'Fishing': 'field'}
 SUB_TEXT = {
     'area': 'field scripts and hooks of the areas', 'effect': 'field effect kinds',
     'scenario': 'scenario scenes', 'battle': 'the battle engine', 'boss': 'boss scripts',

@@ -1,6 +1,6 @@
 # What a player install still lacks, by source: the census
 
-**Status:** IN PROGRESS (section 8 rewritten 2026-10-31 by the exe-gap
+**Status:** STABLE (section 8 merged with the exe-gap round as PR #176, 2026-10-31; rewritten 2026-10-31 by the exe-gap
 round's group AC as "the rows today", at `exe-gap/round` `657d5a89`: every
 `gap` row of `recipes/exe-gaps.tsv` answered in `recipes/exe-gaps-accepted.tsv`,
 checked by `tools/exe_scan.py --accepted` in CI; a reading pass, no game run.
@@ -163,7 +163,7 @@ Columns:
 | `Area94_EffectArgsE` | `0x616DE4..0x616DF0` | game-value | all 7 | 1 / 6 | area 94, by descriptor (no instruction) | an effect's arguments zero (not measured) | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
 | `Area96_Handlers` | `0x617EAC..0x617EB8` | game-value | all 7 | 1 / 5 | area 96/98 handlers' numbers, by descriptor | not measured; the twin beside it (0x617EBC) was found 2026-10-13 | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
 | `Area104_PlateAnims` | `0x61B4F0..0x61B4F7` | port-relaid | all 7 | 1 / 2 | `Area104_PlateShow` | plate animation 0 | **OWNER CALL** - DIV-0055 plates |
-| `Area104_PanelTris` | `0x61BC74..0x61BC80` | game-value | all 7 | 1 / 9 | `Area104_Kind6ACountdown` (`Crt_sprintf` format 0x61BC74), `Area104_DrawPanel` | **the area-104 countdown draws no digits**: its format string is zero (crt-rest.md: `%02d.%d%d`-shaped, 1 site) | **NEEDS FIX** - **P1: an engine-own string** (the D254 class, `exe_own.cpp`); 2 trailing bytes P3 |
+| `Area104_PanelTris` | `0x61BC74..0x61BC80` | game-value | all 7 | 1 / 9 | `Area104_TideCountdown` (`Crt_sprintf` format 0x61BC74), `Area104_DrawPanel` | **the area-104 countdown draws no digits**: its format string is zero (crt-rest.md: `%02d.%d%d`-shaped, 1 site) | **NEEDS FIX** - **P1: an engine-own string** (the D254 class, `exe_own.cpp`); 2 trailing bytes P3 |
 | `Area115_Sprites` | `0x62034C..0x6203A4` | disc-unplaced | all 7 | 1 / 84 | world map 115's frame, by descriptor | its legend frame's sprites zero (not measured) | **NEEDS FIX** - P2, `twin` by byte search (windows on the disc): 10 of 10 windows found |
 | `Area115_Buttons` | `0x6203A4..0x6203BC` | disc-unplaced | all 7 | 1 / 12 | `Area115_DrawFrame` | its legend buttons zero (not measured) | **NEEDS FIX** - P2, `twin` by byte search (windows on the disc): 2 of 2 |
 | `Area115_Directions` | `0x6203C8..0x6203D8` | game-value | all 7 | 1 / 4 | `Area115_Record8Place` | record 8's directions zero | **NEEDS FIX** - P3, owning-function (the PSX twin's immediates, exe-import-engine.md 3.3) |
@@ -291,7 +291,7 @@ table names four of the five; nothing in `known-defects.md` does.
 | `0x654900` (`EffectKind5E_States+0x54`) | `BattleResultWin_DrawLevelUp` (`battle_e7.cpp`, `kFmtAbility`); `EffectKind5E_DrawMenu`, `rest_3e.cpp`'s item line | psx-us, eu-en, fr, de | the two learned-ability names of a level-up window, the kind-0x5E menu's title and item name |
 | `0x6637E0` (`Equip_SlotIcons+0x180`) | `Menu_DrawPlayTime` (`map_field_objects.cpp`, `kColonText`, `Text_DrawTiny` twice) | all 7 | the field menu's play-time colon. The save slot's colon is another string, filled from `START.EMI#8` |
 | `0x653084..0x653098` | `CommuBoard_DrawRows` (`rest_4d.cpp`: the dash, a three-number format, two blank formats) | all 7 | the faerie village board's rows |
-| `0x61BC74` (`Area104_PanelTris+0x30`) | `Area104_Kind6ACountdown` (`area_w2e.cpp`) | all 7 | the area-104 countdown's digits |
+| `0x61BC74` (`Area104_PanelTris+0x30`) | `Area104_TideCountdown` (`area_w2e.cpp`) | all 7 | the area-104 countdown's digits |
 | `0x60ABF0` (`Area75_CounterFormat`, a `language` row) | `Area75_DrawCounters` (`area_w1f.cpp`) | PSX (5); both PSPs carry it | area 75's two counters |
 
 **Candidate:** each is the engine's own string, held in `exe_own.cpp` and
@@ -876,7 +876,7 @@ New from the round, each one line in [`owner-review.md`](owner-review.md)
 - `0x66A094`'s layout;
 - the FR / DE music-player labels;
 - D310's format against a disc copy;
-- the two disputed `LeaderPanel` `psx` entries;
+- the two disputed `FishingPanel` `psx` entries;
 - the Defender exclusion.
 
 ## For the other files

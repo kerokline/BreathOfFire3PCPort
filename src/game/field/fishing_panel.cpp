@@ -1,5 +1,5 @@
 // Moved here by tools/move_funcs.py from effect_1e.cpp, effect_1f.cpp, field_e1.cpp, rest_1f.cpp, rest_1g.cpp (docs/source-layout-round.md).
-#include "game/field/leader_panel.h"
+#include "game/field/fishing_panel.h"
 
 #include <bit>
 #include <cstdint>
@@ -10,7 +10,7 @@
 #include "game/effect_1e_callees.h"
 #include "game/effect_1f.h"
 #include "game/effect_1f_callees.h"
-#include "game/field/leader_panel_callees.h"
+#include "game/field/fishing_panel_callees.h"
 #include "game/field_e1_callees.h"
 #include "game/lang_layout.h"
 #include "game/move_script_bytes.h"
@@ -27,7 +27,7 @@
 
 namespace {
 
-namespace at = leader_panel::at;
+namespace at = fishing_panel::at;
 
 }  // namespace
 
@@ -91,9 +91,9 @@ unsigned char PickedKind(const char* who) { return Picked(who)[6]; }
 
 // The two record pointers the stages read through (0x52B250 sets them to image
 // tables; read as they are).
-unsigned char* RecordA() { return reinterpret_cast<unsigned char*>(Effect1a_PanelScript); }
+unsigned char* RecordA() { return Wide(unsigned char*, Effect1a_PanelScript); }
 
-unsigned char* RecordB() { return reinterpret_cast<unsigned char*>(Effect1a_PanelSet); }
+unsigned char* RecordB() { return Wide(unsigned char*, Effect1a_PanelSet); }
 
 // A message of the script pools: MessagePools + the u16 at `cell`.
 const unsigned char* Pool(U cell) { return At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(cell))); }
@@ -118,7 +118,7 @@ void KindRow(unsigned kind, unsigned count, unsigned row) { SH_CALL(FieldPanel_D
 // 255 (Fish_Spawn's growth); the catch panel counts and prints it as a word
 // and the record keeps 255 (D208's fishing case).
 unsigned char g_fish_count_word = 0;
-// The count's high byte beside the panel's +9, ours: 0 from LeaderPanel_S4RowIn.
+// The count's high byte beside the panel's +9, ours: 0 from FishingPanel_S4RowIn.
 unsigned g_fish_count_high = 0;
 
 // DIVERGENCE DIV-0121 (amended 2026-11-26): 1 (PatchBytes "EdgeNoArea", after
@@ -381,8 +381,8 @@ inline auto& kEff6Shown = rv::As<records::EffectWork>(rv::Bytes(&Effect_Objects[
 // kItemB: now CharStats_ExtraItem (symbols.toml). u8 (save data)
 constexpr ::bof3::image::Va kItemA{0x904130};         // u8 (save data)
 
-// kWarned: now Effect1e_Choice (symbols.toml). u8: set once by LeaderPanel_S1Buttons
-// kPressNow: now Effect1e_PressNow (symbols.toml). u8: Input_Pressed & 0xE020 non-zero (LeaderPanel_PressLatch)
+// kWarned: now Effect1e_Choice (symbols.toml). u8: set once by FishingPanel_S1Buttons
+// kPressNow: now Effect1e_PressNow (symbols.toml). u8: Input_Pressed & 0xE020 non-zero (FishingPanel_PressLatch)
 // kPressWas: now Effect1e_PressWas (symbols.toml). u8: Effect1e_PressNow's previous value
 constexpr ::bof3::image::Va kComboStep{0x6BC70C};     // u8 x 4: each sequence's position
 
@@ -391,7 +391,7 @@ constexpr ::bof3::image::Va kComboTimer{0x6BC710};    // u8 x 4: each sequence's
 // kPoseWas: now Effect1e_PoseWas (symbols.toml). u8 (E1E's)
 // kPose: now Effect1e_Pose (symbols.toml). u8 (E1E's)
 // kBiteHeld: now Fish_Nibbling (symbols.toml). u8: a fish is nibbling (Fish_Swim sets, Fish_Settle clears)
-inline auto& kHoldFlag = SharedScratch.b_00;  // u8 (E1E reads it after LeaderPanel_HoldTest)
+inline auto& kHoldFlag = SharedScratch.b_00;  // u8 (E1E reads it after FishingPanel_HoldTest)
 
 constexpr ::bof3::image::Va kPoolWordData{0x803642};  // u16: MessagePools offset of the data page's title
 
@@ -402,7 +402,7 @@ constexpr ::bof3::image::Va kPoolWordStage1{0x803600};  // u16 (read as a dword 
 constexpr ::bof3::image::Va kPools{0x803580};         // MessagePools
 
 // kSpot: now AreaEntry_PendingFlags (symbols.toml). u8: the fishing spot (Field_StepCount +8)
-constexpr ::bof3::image::Va kDrawMode{0x93985C};      // u8 x 4, cleared by LeaderPanel_S11Switch
+constexpr ::bof3::image::Va kDrawMode{0x93985C};      // u8 x 4, cleared by FishingPanel_S11Switch
 
 // Image tables (.data, read in place).
 // kFishKinds: now Fish_Kinds (symbols.toml). 36 bytes a kind: chances, banks, levels, sizes
@@ -508,22 +508,22 @@ std::int32_t DivPow2(std::int32_t v, unsigned k) { return (v + (v < 0 ? (1 << k)
 
 }  // namespace
 
-// original 0x528880 (0x12 bytes): Field_LeaderStates[9] - LeaderPanel_Stages by +2.
-extern "C" void __cdecl LeaderPanel_Run(void) {
-    ByStateRest1f("LeaderPanel_Run (0x528880)", LeaderPanel_Stages, LeaderPanel_Stages_count);
+// original 0x528880 (0x12 bytes): Field_LeaderStates[9] - FishingPanel_Stages by +2.
+extern "C" void __cdecl FishingPanel_Run(void) {
+    ByStateRest1f("FishingPanel_Run (0x528880)", FishingPanel_Stages, FishingPanel_Stages_count);
 }
 
-// original 0x5288A0 (0x12 bytes): LeaderPanel_Stages[0] - LeaderPanel_Stage0Steps by +3.
-extern "C" void __cdecl LeaderPanel_S0(void) {
-    ByStepRest1f("LeaderPanel_S0 (0x5288A0)", LeaderPanel_Stage0Steps, LeaderPanel_Stage0Steps_count);
+// original 0x5288A0 (0x12 bytes): FishingPanel_Stages[0] - FishingPanel_Stage0Steps by +3.
+extern "C" void __cdecl FishingPanel_S0(void) {
+    ByStepRest1f("FishingPanel_S0 (0x5288A0)", FishingPanel_Stage0Steps, FishingPanel_Stage0Steps_count);
 }
 
-// original 0x5288C0 (0x75 bytes), LeaderPanel_Stage0Steps[0]: the panel's
+// original 0x5288C0 (0x75 bytes), FishingPanel_Stage0Steps[0]: the panel's
 // Fish_Nibbling 0x6BC716 (once called its pose byte), its counter 0x6BC709 and the blink switch 0x939A28
 // cleared; +0x29 = 5; the height word +0x3E = AreaMap_Elevation(+0x34, +0x38);
 // Field_State +0x89 0: Sprite_SetAnimationAt(0xA, 2), else
 // Sprite_SetAnimation(0xB); +3 one on.
-extern "C" void __cdecl LeaderPanel_S0Begin(void) {
+extern "C" void __cdecl FishingPanel_S0Begin(void) {
     Fish_Nibbling = 0;
     Effect1e_Choice = 0;
     Effect1e_Blink = 0;
@@ -536,10 +536,10 @@ extern "C" void __cdecl LeaderPanel_S0Begin(void) {
     ++Sc()[3];
 }
 
-// original 0x528940 (0x26 bytes), LeaderPanel_Stage0Steps[1]: once the wait
+// original 0x528940 (0x26 bytes), FishingPanel_Stage0Steps[1]: once the wait
 // word Transition_Busy is 0, effect record 4's +6 = 0 and its state +1
 // one on, and +3 one on.
-extern "C" void __cdecl LeaderPanel_S0Wait(void) {
+extern "C" void __cdecl FishingPanel_S0Wait(void) {
     if (Transition_Busy != 0) return;
     unsigned char* const record4 = rv::Bytes(&Effect_Objects[4]);
     const unsigned char state = record4[1];
@@ -548,55 +548,55 @@ extern "C" void __cdecl LeaderPanel_S0Wait(void) {
     ++Sc()[3];
 }
 
-// original 0x528970 (0x2C bytes), LeaderPanel_Stage0Steps[2]: once effect
+// original 0x528970 (0x2C bytes), FishingPanel_Stage0Steps[2]: once effect
 // record 4's state +1 is 4, record 1's state +1 one on, +2 one on (stage 1)
 // and +3 = 0.
-extern "C" void __cdecl LeaderPanel_S0End(void) {
+extern "C" void __cdecl FishingPanel_S0End(void) {
     if (Effect_Objects[4].state != 4) return;
     ++Effect_Objects[1].state;
     ++Sc()[2];
     Sc()[3] = 0;
 }
 
-// original 0x5289A0: LeaderPanel_Stages[1] - jmp through LeaderPanel_Stage1Steps
+// original 0x5289A0: FishingPanel_Stages[1] - jmp through FishingPanel_Stage1Steps
 // by Sprite_Current +3, unchecked (ours aborts past its 11).
-extern "C" void __cdecl LeaderPanel_S1(void) {
-    RunRest1g("LeaderPanel_S1 (0x5289A0)", LeaderPanel_Stage1Steps, LeaderPanel_Stage1Steps_count, Sprite_Current[3],
+extern "C" void __cdecl FishingPanel_S1(void) {
+    RunRest1g("FishingPanel_S1 (0x5289A0)", FishingPanel_Stage1Steps, FishingPanel_Stage1Steps_count, Sprite_Current[3],
         "Sprite_Current +3");
 }
 
-// original 0x5289C0: LeaderPanel_Stage1Steps[0] - LeaderPanel_SetRecords; the
+// original 0x5289C0: FishingPanel_Stage1Steps[0] - FishingPanel_SetRecords; the
 // sprite index 0xFF; +0xC..+0x20 (six dwords) and +9 cleared; record 3's mode 0
 // when both item bytes are set, else 6; the animation by Field_State +0x89 (0:
 // 0xA from frame 2, else 0xB); +3 up.
-extern "C" void __cdecl LeaderPanel_S1Begin(void) {
-    SH_CALL(LeaderPanel_SetRecords)();
+extern "C" void __cdecl FishingPanel_S1Begin(void) {
+    SH_CALL(FishingPanel_SetRecords)();
     Effect1a_PanelObject = 0xFF;
     for (unsigned at = 0xC; at <= 0x20; at += 4) SetLRest1g(S(), at, 0);
     S()[9] = 0;
     const unsigned mode = CharStats_ExtraItem != 0 && B(::bof3::Img(kItemA.v)) != 0 ? 0u : 6u;
-    SH_CALL(LeaderPanel_Effect3Mode)(mode);
+    SH_CALL(FishingPanel_Effect3Mode)(mode);
     if (Field_State[0x89] == 0) SH_CALL(Sprite_SetAnimationAt)(0xA, 2);
     else Animation(0xB);
     unsigned char* const s = S();
     s[3] = static_cast<unsigned char>(s[3] + 1);
 }
 
-// original 0x528A70: LeaderPanel_Stage1Steps[1] - record 3 at 6: +3 up.
-extern "C" void __cdecl LeaderPanel_S1Wait(void) {
+// original 0x528A70: FishingPanel_Stage1Steps[1] - record 3 at 6: +3 up.
+extern "C" void __cdecl FishingPanel_S1Wait(void) {
     if (Effect_Objects[3].state != 6) return;
     unsigned char* const s = S();
     s[3] = static_cast<unsigned char>(s[3] + 1);
 }
 
-// original 0x528A90: LeaderPanel_Stage1Steps[2] - by Input_Pressed's low byte
+// original 0x528A90: FishingPanel_Stage1Steps[2] - by Input_Pressed's low byte
 // & 0x74 exactly (a byte-indexed jump table): 0x04 stage 10, 0x10 stage 9
 // (records 3 = 7, 1 = 4 each); 0x40 records 3 = 7, 1 = 4, +3 up; 0x20 record 3
 // = 7, then with both item bytes set and Inventory_Holds38To4DAt99 answering:
 // the first time (0x6BC709 clear) 0x6BC709 = 1, record 1 = 4, +3 = 7, after it
 // stage 2; with Inventory_Holds38To4DAt99 0, 0x6BC709 = 0 and stage 2; with an
 // item byte 0, record 1 = 4 and stage 9. Any other value: nothing.
-extern "C" void __cdecl LeaderPanel_S1Buttons(void) {
+extern "C" void __cdecl FishingPanel_S1Buttons(void) {
     switch (SigmaInverse(static_cast<unsigned char>(Input_Pressed) & Sigma(0x74))) {
     case 0x04: {
         unsigned char* const s = S();
@@ -649,10 +649,10 @@ extern "C" void __cdecl LeaderPanel_S1Buttons(void) {
     }
 }
 
-// original 0x528BE0: LeaderPanel_Stage1Steps[3] and [7] - record 3 idle and
+// original 0x528BE0: FishingPanel_Stage1Steps[3] and [7] - record 3 idle and
 // record 1 at 1: +9 = 4, sound 0x102, +3 up; then (a tail jmp)
 // FieldPanel_DrawShade.
-extern "C" void __cdecl LeaderPanel_S1Idle(void) {
+extern "C" void __cdecl FishingPanel_S1Idle(void) {
     if (Effect_Objects[3].state == 0 && Effect_Objects[1].state == 1) {
         S()[9] = 4;
         Sound(0x102);
@@ -662,12 +662,12 @@ extern "C" void __cdecl LeaderPanel_S1Idle(void) {
     Shade();
 }
 
-// original 0x528C20: LeaderPanel_Stage1Steps[4] - +9 down; box 3 at (0x6C +
+// original 0x528C20: FishingPanel_Stage1Steps[4] - +9 down; box 3 at (0x6C +
 // 0x50 * +9, 0x56) - the x from the pointer's upper half above the byte, as the
 // original's `movzx ax`; at 0, +6 = 1 and +3 up; the shade; the prompt box at y
 // 0x12 - 8 * +9 and its message (MessagePools + the word 0x803600) at 0x15 - 8
 // * +9 (FieldPanel_DrawWindow and Text_DrawAt read the low words).
-extern "C" void __cdecl LeaderPanel_S1Box3In(void) {
+extern "C" void __cdecl FishingPanel_S1Box3In(void) {
     unsigned char* s = S();
     s[9] = static_cast<unsigned char>(s[9] - 1);
     s = S();
@@ -684,11 +684,11 @@ extern "C" void __cdecl LeaderPanel_S1Box3In(void) {
     Text(0x1D, static_cast<int>(0x15u - (static_cast<U>(S()[9]) << 3)), At(::bof3::Img(kPools.v) + pool));
 }
 
-// original 0x528CD0 (PSX 0x801DA1E8): LeaderPanel_Stage1Steps[5] - box 3
+// original 0x528CD0 (PSX 0x801DA1E8): FishingPanel_Stage1Steps[5] - box 3
 // at (0x6C, 0x56); up / down (0x5000) toggle +6 with sound 0x100; 0x60
 // pressed: 0x40 sets +6 (sound 0x106), else sound 0x103, +3 up; the hand by
 // +6, the shade, the prompt box and its message.
-extern "C" void __cdecl LeaderPanel_S1Choose(void) {
+extern "C" void __cdecl FishingPanel_S1Choose(void) {
     SH_CALL(FieldPanel_DrawBox3)(0x6C, 0x56);
     unsigned pressed = Input_Pressed;
     if (pressed & 0x5000) {
@@ -719,11 +719,11 @@ extern "C" void __cdecl LeaderPanel_S1Choose(void) {
     Text(0x1D, 0x15, Pool(::bof3::Img(at::kPoolWord00.v)));
 }
 
-// original 0x528DA0: LeaderPanel_Stage1Steps[6] - +9 up, box 3 slid left by
+// original 0x528DA0: FishingPanel_Stage1Steps[6] - +9 up, box 3 slid left by
 // 0x50 a count; at 5 +9 = 0 and, +6 clear, Game_Step up, else effect record
 // 1's +1 up and +3 = 0; the shade; while +9, the prompt box and message 8
 // lower a count.
-extern "C" void __cdecl LeaderPanel_S1Out(void) {
+extern "C" void __cdecl FishingPanel_S1Out(void) {
     unsigned char* s = S();
     s[9] = static_cast<unsigned char>(s[9] + 1);
     s = S();
@@ -746,9 +746,9 @@ extern "C" void __cdecl LeaderPanel_S1Out(void) {
     Text(0x1D, static_cast<int>(0x15u - (static_cast<U>(S()[9]) << 3)), Pool(::bof3::Img(at::kPoolWord00.v)));
 }
 
-// original 0x528E70: LeaderPanel_Stage1Steps[8] - +9 down, box 2 at 0x44 +
+// original 0x528E70: FishingPanel_Stage1Steps[8] - +9 down, box 2 at 0x44 +
 // 0x50 a count; at 0 +6 = 1 and +3 up; the shade.
-extern "C" void __cdecl LeaderPanel_S1Box2In(void) {
+extern "C" void __cdecl FishingPanel_S1Box2In(void) {
     unsigned char* s = S();
     s[9] = static_cast<unsigned char>(s[9] - 1);
     s = S();
@@ -762,9 +762,9 @@ extern "C" void __cdecl LeaderPanel_S1Box2In(void) {
     Shade();
 }
 
-// original 0x528EC0: LeaderPanel_Stage1Steps[9] - box 2 at (0x44, 0x4E); a
+// original 0x528EC0: FishingPanel_Stage1Steps[9] - box 2 at (0x44, 0x4E); a
 // confirm or cancel button pressed: +3 up; the shade.
-extern "C" void __cdecl LeaderPanel_S1Box2Wait(void) {
+extern "C" void __cdecl FishingPanel_S1Box2Wait(void) {
     SH_CALL(FieldPanel_DrawBox2)(0x44, 0x4E);
     if (Input_Pressed & (Field_CancelButtons | Field_ConfirmButtons)) {
         unsigned char* const s = S();
@@ -773,9 +773,9 @@ extern "C" void __cdecl LeaderPanel_S1Box2Wait(void) {
     Shade();
 }
 
-// original 0x528EF0: LeaderPanel_Stage1Steps[10] - +9 up, box 2 at 0x44 less
+// original 0x528EF0: FishingPanel_Stage1Steps[10] - +9 up, box 2 at 0x44 less
 // 0x50 a count; at 4 sound 0x102, +6 = 1, +3 = 4; the shade.
-extern "C" void __cdecl LeaderPanel_S1Box2Out(void) {
+extern "C" void __cdecl FishingPanel_S1Box2Out(void) {
     unsigned char* s = S();
     s[9] = static_cast<unsigned char>(s[9] + 1);
     s = S();
@@ -788,24 +788,24 @@ extern "C" void __cdecl LeaderPanel_S1Box2Out(void) {
     Shade();
 }
 
-// original 0x528F50: LeaderPanel_Stages[2] - jmp through LeaderPanel_Stage2Steps by +3.
-extern "C" void __cdecl LeaderPanel_S2(void) {
-    Run("LeaderPanel_S2", LeaderPanel_Stage2Steps, LeaderPanel_Stage2Steps_count);
+// original 0x528F50: FishingPanel_Stages[2] - jmp through FishingPanel_Stage2Steps by +3.
+extern "C" void __cdecl FishingPanel_S2(void) {
+    Run("FishingPanel_S2", FishingPanel_Stage2Steps, FishingPanel_Stage2Steps_count);
 }
 
-// original 0x528F70: LeaderPanel_Stage2Steps[0] - effect record 2's +1 up,
+// original 0x528F70: FishingPanel_Stage2Steps[0] - effect record 2's +1 up,
 // animation 1, +3 = 1.
-extern "C" void __cdecl LeaderPanel_S2Begin(void) {
+extern "C" void __cdecl FishingPanel_S2Begin(void) {
     Effect_Objects[2].state = static_cast<unsigned char>(Effect_Objects[2].state + 1);
     Animate(1);
     S()[3] = 1;
 }
 
-// original 0x528FA0: LeaderPanel_Stage2Steps[1] - confirm: record 2's word
+// original 0x528FA0: FishingPanel_Stage2Steps[1] - confirm: record 2's word
 // +0x18 = 0, sound 0x200, the poses 0xFF, animation 2, +0x38 = 0x410000, +9 =
 // 0, +3 = 2; else cancel with effect record 3 idle: record 2's +1 = 0, +2 = 1,
 // +3 = 0; then Sprite_ScriptTick.
-extern "C" void __cdecl LeaderPanel_S2Wait(void) {
+extern "C" void __cdecl FishingPanel_S2Wait(void) {
     const unsigned pressed = Input_Pressed;
     if (Field_ConfirmButtons & pressed) {
         rv::Store<std::uint32_t>(Effect_Objects[2].work_18, 0);
@@ -825,9 +825,9 @@ extern "C" void __cdecl LeaderPanel_S2Wait(void) {
     Tick();
 }
 
-// original 0x529030: LeaderPanel_Stage2Steps[2] - Sprite_ScriptTick; at frame
+// original 0x529030: FishingPanel_Stage2Steps[2] - Sprite_ScriptTick; at frame
 // word +0x58 of 6, effect record 0's +1 up, +0xB = +7 = 0, +3 = 3.
-extern "C" void __cdecl LeaderPanel_S2Anim(void) {
+extern "C" void __cdecl FishingPanel_S2Anim(void) {
     Tick();
     unsigned char* const s = S();
     if (rv::As<records::PartyMember>(s)->script_pos != 6) return;
@@ -837,13 +837,13 @@ extern "C" void __cdecl LeaderPanel_S2Anim(void) {
     S()[3] = 3;
 }
 
-// original 0x529070: LeaderPanel_Stage2Steps[3] - effect record 0 at +1 3:
+// original 0x529070: FishingPanel_Stage2Steps[3] - effect record 0 at +1 3:
 // +2 = 3, +3 = 0; else its step +0x10 lowered by 0x4000 on 0x20 while above
 // 0x110000 (its +0x14 clear), and unless +0xB: the first 0xA000 held picks
 // the step +0xC (0x800 or -0x800 by 0x8000) and sets +7; with +7, the button
 // let go or record 0's x out of (0x60000, 0x150000) ends it (+0xC 0, +0xB 1).
 // Then Sprite_ScriptTick.
-extern "C" void __cdecl LeaderPanel_S2Steer(void) {
+extern "C" void __cdecl FishingPanel_S2Steer(void) {
     if (Effect_Objects[0].state == 3) {
         S()[2] = 3;
         S()[3] = 0;
@@ -875,15 +875,15 @@ extern "C" void __cdecl LeaderPanel_S2Steer(void) {
     Tick();
 }
 
-// original 0x529150: LeaderPanel_Stages[3] - jmp through LeaderPanel_Stage3Steps by +3.
-extern "C" void __cdecl LeaderPanel_S3(void) {
-    Run("LeaderPanel_S3", LeaderPanel_Stage3Steps, LeaderPanel_Stage3Steps_count);
+// original 0x529150: FishingPanel_Stages[3] - jmp through FishingPanel_Stage3Steps by +3.
+extern "C" void __cdecl FishingPanel_S3(void) {
+    Run("FishingPanel_S3", FishingPanel_Stage3Steps, FishingPanel_Stage3Steps_count);
 }
 
-// original 0x529170: LeaderPanel_Stage3Steps[0] - effect record 1's +2 and
+// original 0x529170: FishingPanel_Stage3Steps[0] - effect record 1's +2 and
 // record 4's +1 up, record 4's +6 = 1, +6 = 1, 0x6BC70C = 0, +7 = +0xB = 0,
 // animation 3, +3 up.
-extern "C" void __cdecl LeaderPanel_S3Begin(void) {
+extern "C" void __cdecl FishingPanel_S3Begin(void) {
     const auto sub = static_cast<unsigned char>(Effect_Objects[1].step + 1);
     Effect_Objects[4].state = static_cast<unsigned char>(Effect_Objects[4].state + 1);
     unsigned char* const s = S();
@@ -899,7 +899,7 @@ extern "C" void __cdecl LeaderPanel_S3Begin(void) {
     u[3] = static_cast<unsigned char>(u[3] + 1);
 }
 
-// original 0x5291D0: LeaderPanel_Stage3Steps[1] - effect record 0 moved by
+// original 0x5291D0: FishingPanel_Stage3Steps[1] - effect record 0 moved by
 // the pad (docs/effect_1e.md section 1): +6 with record 4 at 3 hands mode 1
 // to record 3; 0x40 with record 4 idle leaves (+3 up, records 2 and 0 idle,
 // record 3's +1 = 7); record 0's z at 0x3E8000 or more ends the stage (+2 =
@@ -908,7 +908,7 @@ extern "C" void __cdecl LeaderPanel_S3Begin(void) {
 // pose by the pad and 0x903850, 0x52B1B0, the camera's z clamped to
 // 0x150000..0x3C0000 by record 0's, the step x stopped at the edges, and
 // Sprite_ScriptTick while the step +0x10 is above 0.
-extern "C" void __cdecl LeaderPanel_S3Run(void) {
+extern "C" void __cdecl FishingPanel_S3Run(void) {
     unsigned char* const s = S();
     if (s[6] != 0 && Effect_Objects[4].state == 3) {
         s[6] = 0;
@@ -1021,9 +1021,9 @@ extern "C" void __cdecl LeaderPanel_S3Run(void) {
     if (step > 0) Tick();
 }
 
-// original 0x5294D0: LeaderPanel_Stage3Steps[2] - unless Field_Kind2Hold, the
+// original 0x5294D0: FishingPanel_Stage3Steps[2] - unless Field_Kind2Hold, the
 // divisor 0x40, the camera's z 0x3C0000, +3 up.
-extern "C" void __cdecl LeaderPanel_S3Hold(void) {
+extern "C" void __cdecl FishingPanel_S3Hold(void) {
     if (Field_Kind2Hold != 0) return;
     unsigned char* const s = S();
     MoveScript_F3Divisor = 0x40;
@@ -1031,25 +1031,25 @@ extern "C" void __cdecl LeaderPanel_S3Hold(void) {
     s[3] = static_cast<unsigned char>(s[3] + 1);
 }
 
-// original 0x529500: LeaderPanel_Stage3Steps[3] - unless Field_Kind2Hold or
+// original 0x529500: FishingPanel_Stage3Steps[3] - unless Field_Kind2Hold or
 // effect record 3 busy: +2 = 1, +3 = 0.
-extern "C" void __cdecl LeaderPanel_S3End(void) {
+extern "C" void __cdecl FishingPanel_S3End(void) {
     if (Field_Kind2Hold != 0 || Effect_Objects[3].state != 0) return;
     S()[2] = 1;
     S()[3] = 0;
 }
 
-// original 0x529530: LeaderPanel_Stages[4] - jmp through LeaderPanel_Stage4Steps by +3.
-extern "C" void __cdecl LeaderPanel_S4(void) {
-    Run("LeaderPanel_S4", LeaderPanel_Stage4Steps, LeaderPanel_Stage4Steps_count);
+// original 0x529530: FishingPanel_Stages[4] - jmp through FishingPanel_Stage4Steps by +3.
+extern "C" void __cdecl FishingPanel_S4(void) {
+    Run("FishingPanel_S4", FishingPanel_Stage4Steps, FishingPanel_Stage4Steps_count);
 }
 
-// original 0x529550: LeaderPanel_Stage4Steps[0] - effect record 4's +1 up,
+// original 0x529550: FishingPanel_Stage4Steps[0] - effect record 4's +1 up,
 // record 2's 0, record 4's +6 = 2, the camera's z the picked record's +0x38,
 // Music_FadeOut(8), record 3's +1 = 7, +3 up.
-extern "C" void __cdecl LeaderPanel_S4Begin(void) {
+extern "C" void __cdecl FishingPanel_S4Begin(void) {
     const auto state = static_cast<unsigned char>(Effect_Objects[4].state + 1);
-    unsigned char* const p = Picked("LeaderPanel_S4Begin");
+    unsigned char* const p = Picked("FishingPanel_S4Begin");
     auto* const po = rv::As<records::SpriteObject>(p);
     Effect_Objects[4].state = state;
     Effect_Objects[2].state = 0;
@@ -1061,9 +1061,9 @@ extern "C" void __cdecl LeaderPanel_S4Begin(void) {
     s[3] = static_cast<unsigned char>(s[3] + 1);
 }
 
-// original 0x5295A0: LeaderPanel_Stage4Steps[1] - effect record 4 at 3: track
+// original 0x5295A0: FishingPanel_Stage4Steps[1] - effect record 4 at 3: track
 // 0x29, record 3 mode 2, record 5's +1 up, +9 = 0, +3 up; Sprite_ScriptTick.
-extern "C" void __cdecl LeaderPanel_S4Music(void) {
+extern "C" void __cdecl FishingPanel_S4Music(void) {
     if (Effect_Objects[4].state == 3) {
         MusicTo(0x29);
         Effect3Mode(2);
@@ -1077,7 +1077,7 @@ extern "C" void __cdecl LeaderPanel_S4Music(void) {
     Tick();
 }
 
-// original 0x5295F0 (PSX 0x801DB1C0): LeaderPanel_Stage4Steps[2] - the
+// original 0x5295F0 (PSX 0x801DB1C0): FishingPanel_Stage4Steps[2] - the
 // pull: record 0's z at 0x3E8000 or more lands it (records 4, 1 at 4, the
 // picked record's +1 = 6, sound 0x203, track 0x2A, animation 0xA, +3 = 3);
 // else by the pad - 0xC000 held (pressed: pose 2, +9 = 8, the frame from the
@@ -1085,13 +1085,13 @@ extern "C" void __cdecl LeaderPanel_S4Music(void) {
 // or at 0 the rest pose) then 0x20 pressed pulls, 0x20 held blinks; 0x3000
 // held lets go (the A record's +6, count down); 0x20 alone pulls or blinks,
 // pose 1 by its +4; nothing: the rest pose. Each way ends in 0x52B1B0.
-extern "C" void __cdecl LeaderPanel_S4Run(void) {
+extern "C" void __cdecl FishingPanel_S4Run(void) {
     Effect1e_PoseWas = Effect1e_Pose;
     if (Effect_Objects[0].z >= 0x3E8000) {
         Effect_Objects[4].param = 4;
         Effect_Objects[1].state = 4;
         Effect_Objects[0].state = 0;
-        unsigned char* const p = Picked("LeaderPanel_S4Run");
+        unsigned char* const p = Picked("FishingPanel_S4Run");
         Effect_Objects[5].state = 0;
         Effect_Objects[4].state = 1;
         Effect_Objects[3].state = 7;
@@ -1124,16 +1124,16 @@ extern "C" void __cdecl LeaderPanel_S4Run(void) {
             }
         }
         if (Input_Pressed & Sigma(0x20)) {
-            Pull("LeaderPanel_S4Run");
+            Pull("FishingPanel_S4Run");
             Animate(7);
-            SH_CALL(LeaderPanel_S4Pose)();
+            SH_CALL(FishingPanel_S4Pose)();
             rv::Bytes(&Effect_Objects[5])[0xa] = static_cast<unsigned char>(rv::Bytes(&Effect_Objects[5])[0xa] + 1);
             PoseSound();
             return;
         }
         if (Input_Held & Sigma(0x20)) {
-            SH_CALL(LeaderPanel_S4Blink)();
-            SH_CALL(LeaderPanel_S4Pose)();
+            SH_CALL(FishingPanel_S4Blink)();
+            SH_CALL(FishingPanel_S4Pose)();
             Tick();
             rv::Bytes(&Effect_Objects[5])[0xa] = static_cast<unsigned char>(rv::Bytes(&Effect_Objects[5])[0xa] + 1);
         }
@@ -1144,7 +1144,7 @@ extern "C" void __cdecl LeaderPanel_S4Run(void) {
         unsigned char* const a = RecordA();
         Effect1e_Pose = 0;
         SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(a[6]))));
-        Picked("LeaderPanel_S4Run")[0x1C] = 0;
+        Picked("FishingPanel_S4Run")[0x1C] = 0;
         Animate(0);
         rv::Bytes(&Effect_Objects[5])[0xa] = static_cast<unsigned char>(rv::Bytes(&Effect_Objects[5])[0xa] - 1);
         PoseSound();
@@ -1152,9 +1152,9 @@ extern "C" void __cdecl LeaderPanel_S4Run(void) {
     }
     if (held & Sigma(0x20)) {
         if (Input_Pressed & Sigma(0x20))
-            Pull("LeaderPanel_S4Run");
+            Pull("FishingPanel_S4Run");
         else
-            SH_CALL(LeaderPanel_S4Blink)();
+            SH_CALL(FishingPanel_S4Blink)();
         Effect1e_Pose = 1;
         SetL(::bof3::Img(at::kEff5Frame.v), static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(RecordA()[4]))));
         Animate(7);
@@ -1163,7 +1163,7 @@ extern "C" void __cdecl LeaderPanel_S4Run(void) {
         PoseSound();
         return;
     }
-    unsigned char* const p = Picked("LeaderPanel_S4Run");
+    unsigned char* const p = Picked("FishingPanel_S4Run");
     Effect1e_Pose = 0;
     SetL(::bof3::Img(at::kEff5Frame.v), 0);
     p[0x1C] = 0;
@@ -1173,7 +1173,7 @@ extern "C" void __cdecl LeaderPanel_S4Run(void) {
 
 // original 0x529860: 0x5295F0's pose - by +9, the pose 2 and record 5's frame
 // the A record's +7, else pose 1 and its +4 (signed bytes).
-extern "C" void __cdecl LeaderPanel_S4Pose(void) {
+extern "C" void __cdecl FishingPanel_S4Pose(void) {
     if (S()[9] != 0) {
         unsigned char* const a = RecordA();
         Effect1e_Pose = 2;
@@ -1187,19 +1187,19 @@ extern "C" void __cdecl LeaderPanel_S4Pose(void) {
 
 // original 0x5298A0: 0x5295F0's blink - the picked record's +0x1C 0 when
 // Frame_Counter has a bit of 3 >> the A record's +3, else 0xFF.
-extern "C" void __cdecl LeaderPanel_S4Blink(void) {
+extern "C" void __cdecl FishingPanel_S4Blink(void) {
     const U bits = 3u >> (RecordA()[3] & 31u);
-    unsigned char* const p = Picked("LeaderPanel_S4Blink");
+    unsigned char* const p = Picked("FishingPanel_S4Blink");
     p[0x1C] = static_cast<unsigned char>((Frame_Counter & bits) != 0 ? 0 : 0xFF);
 }
 
-// original 0x5298F0: LeaderPanel_Stage4Steps[3] - effect record 4 at 4: the
+// original 0x5298F0: FishingPanel_Stage4Steps[3] - effect record 4 at 4: the
 // picked record's count +0x9C over the best of its kind (0x9040EC + kind)
 // replaces it and sets the blink; sound 0x102, +9 = 8, +3 up;
 // Sprite_ScriptTick.
-extern "C" void __cdecl LeaderPanel_S4Best(void) {
+extern "C" void __cdecl FishingPanel_S4Best(void) {
     if (Effect_Objects[4].state == 4) {
-        unsigned char* const p = Picked("LeaderPanel_S4Best");
+        unsigned char* const p = Picked("FishingPanel_S4Best");
         auto* const po = rv::As<records::SpriteObject>(p);
         unsigned char& best = B(::bof3::Img(at::kBestCounts.v) + p[6]);
         if (po->counter > best) {
@@ -1215,16 +1215,16 @@ extern "C" void __cdecl LeaderPanel_S4Best(void) {
     Tick();
 }
 
-// original 0x529960: LeaderPanel_Stage4Steps[4] - +9 down, the header at -40
+// original 0x529960: FishingPanel_Stage4Steps[4] - +9 down, the header at -40
 // a count; at 0 sound 0x20C when the kind's byte of 0x66A6AD is 2 or more,
 // else 0x20B, +9 = 4, +3 up; Sprite_ScriptTick, the shade.
-extern "C" void __cdecl LeaderPanel_S4HeaderIn(void) {
+extern "C" void __cdecl FishingPanel_S4HeaderIn(void) {
     unsigned char* s = S();
     s[9] = static_cast<unsigned char>(s[9] - 1);
     s = S();
     Header(0u - 40u * (PtrHi(s) | s[9]));
     if (S()[9] == 0) {
-        const unsigned kind = PickedKind("LeaderPanel_S4HeaderIn");
+        const unsigned kind = PickedKind("FishingPanel_S4HeaderIn");
         Sound(B(::bof3::Img(at::kKindSounds.v) + 36u * kind) >= 2 ? 0x20C : 0x20B);
         S()[9] = 4;
         unsigned char* const t = S();
@@ -1234,13 +1234,13 @@ extern "C" void __cdecl LeaderPanel_S4HeaderIn(void) {
     Shade();
 }
 
-// original 0x5299F0: LeaderPanel_Stage4Steps[5] - +9 down; the header; the
+// original 0x5299F0: FishingPanel_Stage4Steps[5] - +9 down; the header; the
 // icon at 0x80 + 48 a count; at 0 +9 = 4, +3 up; Sprite_ScriptTick, the shade.
-extern "C" void __cdecl LeaderPanel_S4IconIn(void) {
+extern "C" void __cdecl FishingPanel_S4IconIn(void) {
     unsigned char* s = S();
     s[9] = static_cast<unsigned char>(s[9] - 1);
     Header(0);
-    const unsigned kind = PickedKind("LeaderPanel_S4IconIn");
+    const unsigned kind = PickedKind("FishingPanel_S4IconIn");
     Icon(48u * S()[9] + 0x80u, kind);
     s = S();
     if (s[9] == 0) {
@@ -1252,33 +1252,33 @@ extern "C" void __cdecl LeaderPanel_S4IconIn(void) {
     Shade();
 }
 
-// original 0x529A60: LeaderPanel_Stage4Steps[6] - +9 down; the header, the
+// original 0x529A60: FishingPanel_Stage4Steps[6] - +9 down; the header, the
 // icon, the kind's row (count 0, row +9); at 0 +3 up; Sprite_ScriptTick, the
 // shade.
-extern "C" void __cdecl LeaderPanel_S4RowIn(void) {
+extern "C" void __cdecl FishingPanel_S4RowIn(void) {
     unsigned char* s = S();
     s[9] = static_cast<unsigned char>(s[9] - 1);
     Header(0);
-    Icon(0x80, PickedKind("LeaderPanel_S4RowIn"));
+    Icon(0x80, PickedKind("FishingPanel_S4RowIn"));
     g_fish_count_high = 0;   // DIV-0209: the count starts over
     const unsigned row = S()[9];
-    KindRow(PickedKind("LeaderPanel_S4RowIn"), 0, row);
+    KindRow(PickedKind("FishingPanel_S4RowIn"), 0, row);
     s = S();
     if (s[9] == 0) s[3] = static_cast<unsigned char>(s[3] + 1);
     Tick();
     Shade();
 }
 
-// original 0x529AE0: LeaderPanel_Stage4Steps[7] - +9 counts up (0x20 pressed:
+// original 0x529AE0: FishingPanel_Stage4Steps[7] - +9 counts up (0x20 pressed:
 // straight to the picked record's count), the header, icon and row (the
 // count +9); at the count, the blink's sound 0x20D, sound 0x102, +9 = 4, +3
 // up; Sprite_ScriptTick, the shade.
-extern "C" void __cdecl LeaderPanel_S4Count(void) {
+extern "C" void __cdecl FishingPanel_S4Count(void) {
     // DIV-0209: the count is +9 with a high byte of ours, so a size past 255
     // is reached. Off, the high byte stays 0 and the count is Capcom's byte.
     if (g_fish_count_word == 0) g_fish_count_high = 0;
     if (Input_Pressed & Sigma(0x20)) {
-        unsigned char* const p = Picked("LeaderPanel_S4Count");
+        unsigned char* const p = Picked("FishingPanel_S4Count");
         S()[9] = p[0x9C];
         if (g_fish_count_word != 0) g_fish_count_high = rv::As<records::SpriteObject>(p)->counter >> 8;
     } else {
@@ -1287,10 +1287,10 @@ extern "C" void __cdecl LeaderPanel_S4Count(void) {
         if (g_fish_count_word != 0 && s[9] == 0) ++g_fish_count_high;
     }
     Header(0);
-    Icon(0x80, PickedKind("LeaderPanel_S4Count"));
+    Icon(0x80, PickedKind("FishingPanel_S4Count"));
     const unsigned count = (g_fish_count_high << 8) | S()[9];
-    SizeRow(PickedKind("LeaderPanel_S4Count"), count, 0);
-    unsigned char* const p = Picked("LeaderPanel_S4Count");
+    SizeRow(PickedKind("FishingPanel_S4Count"), count, 0);
+    unsigned char* const p = Picked("FishingPanel_S4Count");
     unsigned char* const s = S();   // read again after the draws, as the original does
     if (static_cast<std::uint16_t>((g_fish_count_high << 8) | s[9]) == Word(p + 0x9C)) {
         if (Effect1e_Blink != 0) Sound(0x20D);
@@ -1303,13 +1303,13 @@ extern "C" void __cdecl LeaderPanel_S4Count(void) {
     Shade();
 }
 
-// original 0x529BD0: LeaderPanel_Stage4Steps[8] - +9 down; the panel's head,
+// original 0x529BD0: FishingPanel_Stage4Steps[8] - +9 down; the panel's head,
 // the total at 0x9C + 30 a count, the blink; at 0 +3 up; Sprite_ScriptTick,
 // the shade.
-extern "C" void __cdecl LeaderPanel_S4TotalIn(void) {
+extern "C" void __cdecl FishingPanel_S4TotalIn(void) {
     unsigned char* s = S();
     s[9] = static_cast<unsigned char>(s[9] - 1);
-    PanelHead("LeaderPanel_S4TotalIn");
+    PanelHead("FishingPanel_S4TotalIn");
     Total(30u * S()[9] + 0x9Cu);
     SH_CALL(FieldPanel_DrawBlink)();
     s = S();
@@ -1318,19 +1318,19 @@ extern "C" void __cdecl LeaderPanel_S4TotalIn(void) {
     Shade();
 }
 
-// original 0x529C70 (PSX twin 0x801DBC2C): LeaderPanel_Stage4Steps[9] - the
+// original 0x529C70 (PSX twin 0x801DBC2C): FishingPanel_Stage4Steps[9] - the
 // panel at rest; 0x60 pressed: the blink off, +0xB = 0; kind 0x16: +9 = 4,
 // +0xB = 1; else Inventory_Add(0, kind + 0x38, 1) - refused: +9 = 4, +0xB =
 // 2; taken: +3 = 0xD; sound 0x102, +3 up. Sprite_ScriptTick, the shade.
-extern "C" void __cdecl LeaderPanel_S4Take(void) {
-    PanelHead("LeaderPanel_S4Take");
+extern "C" void __cdecl FishingPanel_S4Take(void) {
+    PanelHead("FishingPanel_S4Take");
     Total(0x9C);
     SH_CALL(FieldPanel_DrawBlink)();
     if (Input_Pressed & Sigma(0x60)) {
         unsigned char* const s = S();
         Effect1e_Blink = 0;
         s[0xB] = 0;
-        const unsigned char kind = PickedKind("LeaderPanel_S4Take");
+        const unsigned char kind = PickedKind("FishingPanel_S4Take");
         if (kind == 0x16) {
             S()[9] = 4;
             S()[0xB] = 1;
@@ -1348,14 +1348,14 @@ extern "C" void __cdecl LeaderPanel_S4Take(void) {
     Shade();
 }
 
-// original 0x529D80 (PSX twin 0x801DBDEC): LeaderPanel_Stage4Steps[10] - +9
+// original 0x529D80 (PSX twin 0x801DBDEC): FishingPanel_Stage4Steps[10] - +9
 // down; the panel; by +0xB message 0x43 (1) or 0x42 (2) at 0x94 + 30 a
 // count; at 0: +0xB 1 clears +6 and sets +3 = 0xC, 2 moves +3 up;
 // Sprite_ScriptTick, the shade.
-extern "C" void __cdecl LeaderPanel_S4Result(void) {
+extern "C" void __cdecl FishingPanel_S4Result(void) {
     unsigned char* s = S();
     s[9] = static_cast<unsigned char>(s[9] - 1);
-    PanelHead("LeaderPanel_S4Result");
+    PanelHead("FishingPanel_S4Result");
     Total(0x9C);
     s = S();
     const unsigned char how = s[0xB];
@@ -1375,11 +1375,11 @@ extern "C" void __cdecl LeaderPanel_S4Result(void) {
     Shade();
 }
 
-// original 0x529E70 (PSX twin 0x801DBF5C): LeaderPanel_Stage4Steps[11] - the
+// original 0x529E70 (PSX twin 0x801DBF5C): FishingPanel_Stage4Steps[11] - the
 // panel with message 0x42; 0x60 pressed: +3 = 0xE. Sprite_ScriptTick, the
 // shade.
-extern "C" void __cdecl LeaderPanel_S4ResultWait(void) {
-    PanelHead("LeaderPanel_S4ResultWait");
+extern "C" void __cdecl FishingPanel_S4ResultWait(void) {
+    PanelHead("FishingPanel_S4ResultWait");
     Total(0x9C);
     Message(0x94, 0x42);
     if (Input_Pressed & Sigma(0x60)) S()[3] = 0xE;
@@ -1387,11 +1387,11 @@ extern "C" void __cdecl LeaderPanel_S4ResultWait(void) {
     Shade();
 }
 
-// original 0x529F00 (PSX twin 0x801DC048): LeaderPanel_Stage4Steps[12] - the
+// original 0x529F00 (PSX twin 0x801DC048): FishingPanel_Stage4Steps[12] - the
 // panel with message 0x43; any button: +6 = 0, +3 up. Sprite_ScriptTick, the
 // shade.
-extern "C" void __cdecl LeaderPanel_S4AnyKey(void) {
-    PanelHead("LeaderPanel_S4AnyKey");
+extern "C" void __cdecl FishingPanel_S4AnyKey(void) {
+    PanelHead("FishingPanel_S4AnyKey");
     Total(0x9C);
     Message(0x94, 0x43);
     if (Input_Pressed != 0) {
@@ -1403,7 +1403,7 @@ extern "C" void __cdecl LeaderPanel_S4AnyKey(void) {
     Shade();
 }
 
-// original 0x529FA0 (PSX twin 0x801DC14C): LeaderPanel_Stage4Steps[13] - the
+// original 0x529FA0 (PSX twin 0x801DC14C): FishingPanel_Stage4Steps[13] - the
 // panel with message 0x44; up / down toggle +6 (sound 0x100); else 0x20
 // (sound 0x103) or 0x40 (+6 = 1, sound 0x106), then sound 0x102 and +3 up;
 // the hand at 0xAA + 12 a +6; Sprite_ScriptTick, the shade.
@@ -1420,8 +1420,8 @@ extern "C" void __cdecl LeaderPanel_S4AnyKey(void) {
 // newlines less one, so a one-row question gives the original's 0xAA.
 unsigned char g_shop_ask_row = 0;
 
-extern "C" void __cdecl LeaderPanel_S4Again(void) {
-    PanelHead("LeaderPanel_S4Again");
+extern "C" void __cdecl FishingPanel_S4Again(void) {
+    PanelHead("FishingPanel_S4Again");
     Total(0x9C);
     Message(0x94, 0x44);
     const unsigned pressed = Input_Pressed;
@@ -1450,19 +1450,19 @@ extern "C" void __cdecl LeaderPanel_S4Again(void) {
     Shade();
 }
 
-// original 0x52A0A0 (PSX twin 0x801DC2C8): LeaderPanel_Stage4Steps[14] - +9
+// original 0x52A0A0 (PSX twin 0x801DC2C8): FishingPanel_Stage4Steps[14] - +9
 // up; the header at -80 a count, the icon at 0x80 + 48, the row (row +9), the
 // total at 0x9C + 30; +0xB's message at 0x94 + 30; at 4: +9 = 0, then +0xB 1
 // with +6 clear to stage 0xB, else stage 1 and effect record 1's +1 up (+3 =
 // 0 either way), track 0x28, sound 0x203. Sprite_ScriptTick.
-extern "C" void __cdecl LeaderPanel_S4Out(void) {
+extern "C" void __cdecl FishingPanel_S4Out(void) {
     unsigned char* s = S();
     s[9] = static_cast<unsigned char>(s[9] + 1);
     s = S();
     Header(0u - 80u * (PtrHi(s) | s[9]));
-    const unsigned char kind = PickedKind("LeaderPanel_S4Out");
+    const unsigned char kind = PickedKind("FishingPanel_S4Out");
     Icon(48u * S()[9] + 0x80u, kind);
-    unsigned char* const p = Picked("LeaderPanel_S4Out");
+    unsigned char* const p = Picked("FishingPanel_S4Out");
     SizeRow(p[6], rv::As<records::SpriteObject>(p)->counter, S()[9]);
     Total(30u * S()[9] + 0x9Cu);
     s = S();
@@ -1490,16 +1490,16 @@ extern "C" void __cdecl LeaderPanel_S4Out(void) {
     Tick();
 }
 
-// original 0x52A210 (PSX twin 0x801DC4F4): LeaderPanel_Stages[5] - jmp through
-// LeaderPanel_Stage5Steps by +3.
-extern "C" void __cdecl LeaderPanel_S5(void) {
-    Run("LeaderPanel_S5", LeaderPanel_Stage5Steps, LeaderPanel_Stage5Steps_count);
+// original 0x52A210 (PSX twin 0x801DC4F4): FishingPanel_Stages[5] - jmp through
+// FishingPanel_Stage5Steps by +3.
+extern "C" void __cdecl FishingPanel_S5(void) {
+    Run("FishingPanel_S5", FishingPanel_Stage5Steps, FishingPanel_Stage5Steps_count);
 }
 
-// original 0x52A230 (PSX twin 0x801DC538): LeaderPanel_Stage5Steps[0] and
-// LeaderPanel_Stage6Steps[0] - Inventory_Remove(3, 0x90412E, 1); refused: the
+// original 0x52A230 (PSX twin 0x801DC538): FishingPanel_Stage5Steps[0] and
+// FishingPanel_Stage6Steps[0] - Inventory_Remove(3, 0x90412E, 1); refused: the
 // two bytes 0x90412E / F cleared; then 0x52B200 (a tail jmp).
-extern "C" void __cdecl LeaderPanel_UseItem(void) {
+extern "C" void __cdecl FishingPanel_UseItem(void) {
     if (SH_CALL(Inventory_Remove)(3, CharStats_ExtraItem, 1) == 0) {
         CharStats_ExtraItem = 0;
         CharStats_ExtraCount = 0;
@@ -1507,9 +1507,9 @@ extern "C" void __cdecl LeaderPanel_UseItem(void) {
     SH_AT(void (__cdecl*)(), at::kUseItemEnd.v)();
 }
 
-// original 0x52A260 (PSX twin 0x801DC594): LeaderPanel_Stage5Steps[1] - effect
+// original 0x52A260 (PSX twin 0x801DC594): FishingPanel_Stage5Steps[1] - effect
 // record 4 at 3: record 3 mode 3, +3 up; Sprite_ScriptTick.
-extern "C" void __cdecl LeaderPanel_S5Wait(void) {
+extern "C" void __cdecl FishingPanel_S5Wait(void) {
     if (Effect_Objects[4].state == 3) {
         Effect3Mode(3);
         unsigned char* const s = S();
@@ -1518,43 +1518,43 @@ extern "C" void __cdecl LeaderPanel_S5Wait(void) {
     Tick();
 }
 
-// original 0x52A280 (PSX twin 0x801DC5E8): LeaderPanel_Stage5Steps[2],
+// original 0x52A280 (PSX twin 0x801DC5E8): FishingPanel_Stage5Steps[2],
 // Stage6Steps[2], Stage7Steps[2] - 0x52B330(0x60) (a press of 0x60 leaves for
 // stage 8), Sprite_ScriptTick.
-extern "C" void __cdecl LeaderPanel_Leave(void) {
+extern "C" void __cdecl FishingPanel_Leave(void) {
     SH_AT(unsigned char (__cdecl*)(unsigned), at::kLeaveOnPress.v)(Sigma(0x60));
     Tick();
 }
 
-// original 0x52A290 (PSX twin 0x801DC610): LeaderPanel_Stages[6] - jmp through
-// LeaderPanel_Stage6Steps by +3.
-extern "C" void __cdecl LeaderPanel_S6(void) {
-    Run("LeaderPanel_S6", LeaderPanel_Stage6Steps, LeaderPanel_Stage6Steps_count);
+// original 0x52A290 (PSX twin 0x801DC610): FishingPanel_Stages[6] - jmp through
+// FishingPanel_Stage6Steps by +3.
+extern "C" void __cdecl FishingPanel_S6(void) {
+    Run("FishingPanel_S6", FishingPanel_Stage6Steps, FishingPanel_Stage6Steps_count);
 }
 
-// original 0x52A2B0: LeaderPanel_Stage6Steps[1] - record 3 mode 4.
-extern "C" void __cdecl LeaderPanel_S6Wait(void) { WaitThenMode(4); }
+// original 0x52A2B0: FishingPanel_Stage6Steps[1] - record 3 mode 4.
+extern "C" void __cdecl FishingPanel_S6Wait(void) { WaitThenMode(4); }
 
-// original 0x52A2F0 (PSX twin 0x801DC6CC): LeaderPanel_Stages[7] - jmp through
-// LeaderPanel_Stage7Steps by +3.
-extern "C" void __cdecl LeaderPanel_S7(void) {
-    Run("LeaderPanel_S7", LeaderPanel_Stage7Steps, LeaderPanel_Stage7Steps_count);
+// original 0x52A2F0 (PSX twin 0x801DC6CC): FishingPanel_Stages[7] - jmp through
+// FishingPanel_Stage7Steps by +3.
+extern "C" void __cdecl FishingPanel_S7(void) {
+    Run("FishingPanel_S7", FishingPanel_Stage7Steps, FishingPanel_Stage7Steps_count);
 }
 
-// original 0x52A310: LeaderPanel_Stage7Steps[1] - record 3 mode 5.
-extern "C" void __cdecl LeaderPanel_S7Wait(void) { WaitThenMode(5); }
+// original 0x52A310: FishingPanel_Stage7Steps[1] - record 3 mode 5.
+extern "C" void __cdecl FishingPanel_S7Wait(void) { WaitThenMode(5); }
 
-// original 0x52A350 (PSX twin 0x801DC788): LeaderPanel_Stages[8] - jmp through
-// LeaderPanel_Stage8Steps by +3.
-extern "C" void __cdecl LeaderPanel_S8(void) {
-    Run("LeaderPanel_S8", LeaderPanel_Stage8Steps, LeaderPanel_Stage8Steps_count);
+// original 0x52A350 (PSX twin 0x801DC788): FishingPanel_Stages[8] - jmp through
+// FishingPanel_Stage8Steps by +3.
+extern "C" void __cdecl FishingPanel_S8(void) {
+    Run("FishingPanel_S8", FishingPanel_Stage8Steps, FishingPanel_Stage8Steps_count);
 }
 
-// original 0x52A370 (PSX twin 0x801DC7CC): LeaderPanel_Stage8Steps[0] - with
+// original 0x52A370 (PSX twin 0x801DC7CC): FishingPanel_Stage8Steps[0] - with
 // the wait word clear: Task_Sleep(1), the camera to (0xF0000, 0x3C0000),
 // Field_ViewReset, 0x52CE20 (the effects cleared), Transition_Start(3); the
 // standing animation by Field_State +0x89 (0xA at 2, or 0xB), +3 = 1.
-extern "C" void __cdecl LeaderPanel_S8Leave(void) {
+extern "C" void __cdecl FishingPanel_S8Leave(void) {
     if (Transition_Busy != 0) return;
     SH_CALL(Task_Sleep)(1);
     Field_Kind2X = 0xF0000;
@@ -1569,20 +1569,20 @@ extern "C" void __cdecl LeaderPanel_S8Leave(void) {
     S()[3] = 1;
 }
 
-// original 0x52A3F0 (PSX twin 0x801DC86C): LeaderPanel_Stage8Steps[1] - with
+// original 0x52A3F0 (PSX twin 0x801DC86C): FishingPanel_Stage8Steps[1] - with
 // the wait word clear: +2 = 1, +3 = +4 = 0.
-extern "C" void __cdecl LeaderPanel_S8End(void) {
+extern "C" void __cdecl FishingPanel_S8End(void) {
     if (Transition_Busy != 0) return;
     S()[2] = 1;
     S()[3] = 0;
     S()[4] = 0;
 }
 
-// original 0x52A420 (PSX twin 0x801DC8B8): LeaderPanel_Stages[9] - the shade,
-// then jmp through LeaderPanel_Stage9Steps by +3.
-extern "C" void __cdecl LeaderPanel_S9(void) {
+// original 0x52A420 (PSX twin 0x801DC8B8): FishingPanel_Stages[9] - the shade,
+// then jmp through FishingPanel_Stage9Steps by +3.
+extern "C" void __cdecl FishingPanel_S9(void) {
     Shade();
-    Run("LeaderPanel_S9", LeaderPanel_Stage9Steps, LeaderPanel_Stage9Steps_count);
+    Run("FishingPanel_S9", FishingPanel_Stage9Steps, FishingPanel_Stage9Steps_count);
 }
 
 // DIVERGENCE DIV-0132: 1 (PatchBytes "FishPanelDuck", after the self-test,
@@ -1591,10 +1591,10 @@ extern "C" void __cdecl LeaderPanel_S9(void) {
 // 0x10)) instead of fading it to nothing and back to 127.
 unsigned char g_fish_panel_duck = 0;
 
-// original 0x52A440 (PSX twin 0x801DC908): LeaderPanel_Stage9Steps[0] - with
+// original 0x52A440 (PSX twin 0x801DC908): FishingPanel_Stage9Steps[0] - with
 // effect record 3 idle: Music_FadeOut(0x10), sound 0x102, record 6's +1 up,
 // +6 = 0, +3 up. DIV-0132: the duck in place of the fade out.
-extern "C" void __cdecl LeaderPanel_S9Begin(void) {
+extern "C" void __cdecl FishingPanel_S9Begin(void) {
     if (Effect_Objects[3].state != 0) return;
     if (g_fish_panel_duck)
         sound::DuckMusic(0x10);
@@ -1609,22 +1609,22 @@ extern "C" void __cdecl LeaderPanel_S9Begin(void) {
     t[3] = static_cast<unsigned char>(t[3] + 1);
 }
 
-// original 0x52A480 (PSX twin 0x801DC984): LeaderPanel_Stage9Steps[1] - effect
+// original 0x52A480 (PSX twin 0x801DC984): FishingPanel_Stage9Steps[1] - effect
 // record 6 at 3: +3 up.
-extern "C" void __cdecl LeaderPanel_S9Wait(void) {
+extern "C" void __cdecl FishingPanel_S9Wait(void) {
     if (Effect_Objects[6].state != 3) return;
     unsigned char* const s = S();
     s[3] = static_cast<unsigned char>(s[3] + 1);
 }
 
-// original 0x52A4A0 (PSX twin 0x801DC9BC): LeaderPanel_Stage9Steps[2] - the
+// original 0x52A4A0 (PSX twin 0x801DC9BC): FishingPanel_Stage9Steps[2] - the
 // choice record 6 +6 (0..2) moved by the auto-repeated up / down (sound
 // 0x100); cancel: Music_FadeIn(0x10), sound 0x106, record 6's +1 to 5 (from 3
 // or 4), 0xB (from 8) or 0xF (from 0xE), its +0xB = 0, +3 = 4; confirm: sound
 // 0x103 and by the choice record 6's +1 to 0xB (from 8), 0xF (from 0xE) or 5
 // (from 3 or 4) with sound 0x102, +3 up. At +3 2, the choice's message and
 // the hand. DIV-0132: cancel undoes S9Begin's duck in place of the fade in.
-extern "C" void __cdecl LeaderPanel_S9Menu(void) {
+extern "C" void __cdecl FishingPanel_S9Menu(void) {
     const unsigned repeat = SH_CALL(Input_AutoRepeat)(Input_Pressed & 0xA000u);
     if (repeat & 0x8000) {
         Sound(0x100);
@@ -1976,30 +1976,30 @@ extern "C" void __cdecl ChoiceMenu_RulePage(void) {
     }
 }
 
-// original 0x52AF30: LeaderPanel_Stage9Steps[4] - record 6 idle: record 1 up,
+// original 0x52AF30: FishingPanel_Stage9Steps[4] - record 6 idle: record 1 up,
 // back to stage 1 step 0.
-extern "C" void __cdecl LeaderPanel_S9Back(void) {
+extern "C" void __cdecl FishingPanel_S9Back(void) {
     if (Effect_Objects[6].state != 0) return;
     Effect_Objects[1].state = static_cast<unsigned char>(Effect_Objects[1].state + 1);
     S()[2] = 1;
     S()[3] = 0;
 }
 
-// original 0x52AF60: LeaderPanel_Stages[10] - jmp through LeaderPanel_Stage10Steps
+// original 0x52AF60: FishingPanel_Stages[10] - jmp through FishingPanel_Stage10Steps
 // by +3, unchecked (ours aborts past its 2).
-extern "C" void __cdecl LeaderPanel_S10(void) {
-    RunRest1g("LeaderPanel_S10 (0x52AF60)", LeaderPanel_Stage10Steps, LeaderPanel_Stage10Steps_count, Sprite_Current[3],
+extern "C" void __cdecl FishingPanel_S10(void) {
+    RunRest1g("FishingPanel_S10 (0x52AF60)", FishingPanel_Stage10Steps, FishingPanel_Stage10Steps_count, Sprite_Current[3],
         "Sprite_Current +3");
 }
 
-// original 0x52AF80: LeaderPanel_Stage10Steps[0] - with Field_Kind2Hold clear:
+// original 0x52AF80: FishingPanel_Stage10Steps[0] - with Field_Kind2Hold clear:
 // Input_Held bit 0x40, or Field_Kind2Z at 0x150000, with record 3 idle: the
 // divisor 0x40, Field_Kind2Z 0x3C0000, +3 = 1; otherwise the divisor 0x20 and
 // Field_Kind2Z 0x8000 nearer. Then, on frames with bit 2 of Frame_Counter, five
 // grey F2 lines (x 0xC000 to 0xCF00 at heights (0x340000 - 0xA0000 i) >> 9 -
 // 0x4000), each projected (Gte_RotTransPers, Gte_StoreDepthF) into a packet and
 // committed (Gfx_CommitPrim(2, 0x20)).
-extern "C" void __cdecl LeaderPanel_S10Look(void) {
+extern "C" void __cdecl FishingPanel_S10Look(void) {
     if (Field_Kind2Hold == 0) {
         bool done = false;
         if ((static_cast<unsigned char>(Input_Held) & Sigma(0x40)) != 0 || Field_Kind2Z == 0x150000) {
@@ -2034,35 +2034,35 @@ extern "C" void __cdecl LeaderPanel_S10Look(void) {
     }
 }
 
-// original 0x52B0B0: LeaderPanel_Stage10Steps[1] - Field_Kind2Hold clear:
+// original 0x52B0B0: FishingPanel_Stage10Steps[1] - Field_Kind2Hold clear:
 // record 1 up, back to stage 1 step 0.
-extern "C" void __cdecl LeaderPanel_S10End(void) {
+extern "C" void __cdecl FishingPanel_S10End(void) {
     if (Field_Kind2Hold != 0) return;
     Effect_Objects[1].state = static_cast<unsigned char>(Effect_Objects[1].state + 1);
     S()[2] = 1;
     S()[3] = 0;
 }
 
-// original 0x52B0E0: LeaderPanel_Stages[11] - jmp through LeaderPanel_Stage11Steps
+// original 0x52B0E0: FishingPanel_Stages[11] - jmp through FishingPanel_Stage11Steps
 // by +3, unchecked (ours aborts past its 4).
-extern "C" void __cdecl LeaderPanel_S11(void) {
-    RunRest1g("LeaderPanel_S11 (0x52B0E0)", LeaderPanel_Stage11Steps, LeaderPanel_Stage11Steps_count, Sprite_Current[3],
+extern "C" void __cdecl FishingPanel_S11(void) {
+    RunRest1g("FishingPanel_S11 (0x52B0E0)", FishingPanel_Stage11Steps, FishingPanel_Stage11Steps_count, Sprite_Current[3],
         "Sprite_Current +3");
 }
 
-// original 0x52B100: LeaderPanel_Stage11Steps[0] - record 3 idle:
+// original 0x52B100: FishingPanel_Stage11Steps[0] - record 3 idle:
 // Transition_Start(0), +3 up.
-extern "C" void __cdecl LeaderPanel_S11FadeOut(void) {
+extern "C" void __cdecl FishingPanel_S11FadeOut(void) {
     if (Effect_Objects[3].state != 0) return;
     SH_CALL(Transition_Start)(0);
     unsigned char* const s = S();
     s[3] = static_cast<unsigned char>(s[3] + 1);
 }
 
-// original 0x52B120: LeaderPanel_Stage11Steps[1] - the wait word clear: the
+// original 0x52B120: FishingPanel_Stage11Steps[1] - the wait word clear: the
 // four bytes 0x93985C..0x93985F and Draw_PassFlags cleared, Game_Step = 3, +3
 // up (game mode 8's step 3).
-extern "C" void __cdecl LeaderPanel_S11Switch(void) {
+extern "C" void __cdecl FishingPanel_S11Switch(void) {
     if (Transition_Busy != 0) return;
     Effect1g_TradeState = 0;
     B(::bof3::Img(kDrawMode.v) + 2) = 0;
@@ -2074,18 +2074,18 @@ extern "C" void __cdecl LeaderPanel_S11Switch(void) {
     s[3] = static_cast<unsigned char>(s[3] + 1);
 }
 
-// original 0x52B160: LeaderPanel_Stage11Steps[2] - Transition_Start(1),
+// original 0x52B160: FishingPanel_Stage11Steps[2] - Transition_Start(1),
 // Draw_PassFlags = 0x1F, +3 up.
-extern "C" void __cdecl LeaderPanel_S11FadeIn(void) {
+extern "C" void __cdecl FishingPanel_S11FadeIn(void) {
     SH_CALL(Transition_Start)(1);
     unsigned char* const s = S();
     Draw_PassFlags = 0x1F;
     s[3] = static_cast<unsigned char>(s[3] + 1);
 }
 
-// original 0x52B180: LeaderPanel_Stage11Steps[3] - the wait word clear: record
+// original 0x52B180: FishingPanel_Stage11Steps[3] - the wait word clear: record
 // 1 up, back to stage 1 step 0.
-extern "C" void __cdecl LeaderPanel_S11End(void) {
+extern "C" void __cdecl FishingPanel_S11End(void) {
     if (Transition_Busy != 0) return;
     Effect_Objects[1].state = static_cast<unsigned char>(Effect_Objects[1].state + 1);
     S()[2] = 1;
@@ -2094,7 +2094,7 @@ extern "C" void __cdecl LeaderPanel_S11End(void) {
 
 // original 0x52B1B0: the pose 0x6BC71D other than 0x6BC71C: sound 0x203, 0x202
 // or 0x205 for pose 0, 1, 2 (none for any other). Neither byte is written.
-extern "C" void __cdecl LeaderPanel_PoseSound(void) {
+extern "C" void __cdecl FishingPanel_PoseSound(void) {
     const unsigned char pose = Effect1e_Pose;
     if (pose == Effect1e_PoseWas) return;
     switch (pose) {
@@ -2105,11 +2105,11 @@ extern "C" void __cdecl LeaderPanel_PoseSound(void) {
     }
 }
 
-// original 0x52B200: LeaderPanel_Stage7Steps[0], and LeaderPanel_UseItem's tail
+// original 0x52B200: FishingPanel_Stage7Steps[0], and FishingPanel_UseItem's tail
 // - Sprite_EnsureAnimation(9), sound 0x204; record 3 = 7, record 4 up (read
 // after the calls) with its +6 = 3, +3 up; then (a tail jmp) Sprite_ScriptTick,
 // whose answer no caller reads.
-extern "C" void __cdecl LeaderPanel_UseItemEnd(void) {
+extern "C" void __cdecl FishingPanel_UseItemEnd(void) {
     Ensure(9);
     Sound(0x204);
     const auto state = static_cast<unsigned char>(Effect_Objects[4].state + 1);
@@ -2125,7 +2125,7 @@ extern "C" void __cdecl LeaderPanel_UseItemEnd(void) {
 // 0x66A528 + 20 * (it - 0x1C); 0x904130 set: 0x939A20 = 0x66A4E8 + 10 * (it -
 // 0x2E). An item byte below its base gives a pointer before the table (32-bit,
 // as the original computes it; nothing is read here).
-extern "C" void __cdecl LeaderPanel_SetRecords(void) {
+extern "C" void __cdecl FishingPanel_SetRecords(void) {
     const unsigned b = CharStats_ExtraItem;
     if (b != 0) Effect1a_PanelSet = ::bof3::Img(kRecordsB.v) + 20u * (b - 0x1Cu);
     const unsigned a = B(::bof3::Img(kItemA.v));
@@ -2134,7 +2134,7 @@ extern "C" void __cdecl LeaderPanel_SetRecords(void) {
 
 // original 0x52B2A0: record 3's mode = `mode`'s byte; when its +1 is 0, 4 or 6,
 // also its +7 = 1 and +1 up.
-extern "C" void __cdecl LeaderPanel_Effect3Mode(unsigned mode) {
+extern "C" void __cdecl FishingPanel_Effect3Mode(unsigned mode) {
     const unsigned char state = Effect_Objects[3].state;
     if (state == 4 || state == 6 || state == 0) {
         rv::Bytes(&Effect_Objects[3])[0x7] = 1;
@@ -2146,7 +2146,7 @@ extern "C" void __cdecl LeaderPanel_Effect3Mode(unsigned mode) {
 // original 0x52B2E0: Input_Pressed bit 0x4000: 0x903850 = 1, +0xA = 8; else
 // Input_Held bit 0x4000 with +0xA not 0: +0xA down, 0x903850 = 1; else
 // 0x903850 = 0.
-extern "C" void __cdecl LeaderPanel_HoldTest(void) {
+extern "C" void __cdecl FishingPanel_HoldTest(void) {
     if (Input_Pressed & 0x4000) {
         kHoldFlag = 1;
         S()[0xA] = 8;
@@ -2165,7 +2165,7 @@ extern "C" void __cdecl LeaderPanel_HoldTest(void) {
 
 // original 0x52B330: (Input_Pressed & buttons)'s low word not 0:
 // Transition_Start(2), stage 8 step 0, al 1; else al 0.
-extern "C" unsigned char __cdecl LeaderPanel_LeaveOnPress(unsigned buttons) {
+extern "C" unsigned char __cdecl FishingPanel_LeaveOnPress(unsigned buttons) {
     if (((Input_Pressed & buttons) & 0xFFFF) == 0) return 0;
     SH_CALL(Transition_Start)(2);
     S()[2] = 8;
@@ -2173,7 +2173,7 @@ extern "C" unsigned char __cdecl LeaderPanel_LeaveOnPress(unsigned buttons) {
     return 1;
 }
 
-// original 0x52B370: LeaderPanel_PressLatch, then the four button sequences of
+// original 0x52B370: FishingPanel_PressLatch, then the four button sequences of
 // kComboTable (a pointer to a run of bytes - bit 7 the last, the low seven 0 or
 // 1 - and a depth byte): for each, by 0x6BC717 (now 0 / 1) its position +0x6BC70C
 // and its frames left +0x6BC710 (counted down while it has begun): a press when
@@ -2183,8 +2183,8 @@ extern "C" unsigned char __cdecl LeaderPanel_LeaveOnPress(unsigned buttons) {
 // that is not below +7 as it was) and its +0xA to the record's +0x10, and
 // resets the sequence. Any 0x6BC717 other than 0 or 1 leaves all four as they
 // are (bar the count-down).
-extern "C" void __cdecl LeaderPanel_EffectsStep(void) {
-    SH_CALL(LeaderPanel_PressLatch)();
+extern "C" void __cdecl FishingPanel_EffectsStep(void) {
+    SH_CALL(FishingPanel_PressLatch)();
     unsigned char now = Effect1e_PressNow;
     unsigned char depth = rv::Bytes(Effect_Objects)[0x7];
     for (unsigned i = 0; i < 4; ++i) {
@@ -2234,7 +2234,7 @@ extern "C" void __cdecl LeaderPanel_EffectsStep(void) {
 
 // original 0x52B460: 0x6BC708 = 0x6BC717; 0x6BC717 = 1 when Input_Pressed has
 // any of 0xE020, else 0.
-extern "C" void __cdecl LeaderPanel_PressLatch(void) {
+extern "C" void __cdecl FishingPanel_PressLatch(void) {
     Effect1e_PressWas = Effect1e_PressNow;
     Effect1e_PressNow = (Input_Pressed & Sigma(0xE020)) != 0 ? 1 : 0;
 }
@@ -3409,66 +3409,66 @@ extern "C" void __cdecl FieldPanel_DrawBlink(void) {
     DrawSprite(0x47, 1, 0x1A, 0x5C);
 }
 
-void LeaderPanel_Inject() {
-    BOF3_INJECT(LeaderPanel_Run);
-    BOF3_INJECT(LeaderPanel_S0);
-    BOF3_INJECT(LeaderPanel_S0Begin);
-    BOF3_INJECT(LeaderPanel_S0Wait);
-    BOF3_INJECT(LeaderPanel_S0End);
-    BOF3_INJECT(LeaderPanel_S1);
-    BOF3_INJECT(LeaderPanel_S1Begin);
-    BOF3_INJECT(LeaderPanel_S1Wait);
-    BOF3_INJECT(LeaderPanel_S1Buttons);
-    BOF3_INJECT(LeaderPanel_S1Idle);
-    BOF3_INJECT(LeaderPanel_S1Box3In);
-    BOF3_INJECT(LeaderPanel_S1Choose);
-    BOF3_INJECT(LeaderPanel_S1Out);
-    BOF3_INJECT(LeaderPanel_S1Box2In);
-    BOF3_INJECT(LeaderPanel_S1Box2Wait);
-    BOF3_INJECT(LeaderPanel_S1Box2Out);
-    BOF3_INJECT(LeaderPanel_S2);
-    BOF3_INJECT(LeaderPanel_S2Begin);
-    BOF3_INJECT(LeaderPanel_S2Wait);
-    BOF3_INJECT(LeaderPanel_S2Anim);
-    BOF3_INJECT(LeaderPanel_S2Steer);
-    BOF3_INJECT(LeaderPanel_S3);
-    BOF3_INJECT(LeaderPanel_S3Begin);
-    BOF3_INJECT(LeaderPanel_S3Run);
-    BOF3_INJECT(LeaderPanel_S3Hold);
-    BOF3_INJECT(LeaderPanel_S3End);
-    BOF3_INJECT(LeaderPanel_S4);
-    BOF3_INJECT(LeaderPanel_S4Begin);
-    BOF3_INJECT(LeaderPanel_S4Music);
-    BOF3_INJECT(LeaderPanel_S4Run);
-    BOF3_INJECT(LeaderPanel_S4Pose);
-    BOF3_INJECT(LeaderPanel_S4Blink);
-    BOF3_INJECT(LeaderPanel_S4Best);
-    BOF3_INJECT(LeaderPanel_S4HeaderIn);
-    BOF3_INJECT(LeaderPanel_S4IconIn);
-    BOF3_INJECT(LeaderPanel_S4RowIn);
-    BOF3_INJECT(LeaderPanel_S4Count);
-    BOF3_INJECT(LeaderPanel_S4TotalIn);
-    BOF3_INJECT(LeaderPanel_S4Take);
-    BOF3_INJECT(LeaderPanel_S4Result);
-    BOF3_INJECT(LeaderPanel_S4ResultWait);
-    BOF3_INJECT(LeaderPanel_S4AnyKey);
-    BOF3_INJECT(LeaderPanel_S4Again);
-    BOF3_INJECT(LeaderPanel_S4Out);
-    BOF3_INJECT(LeaderPanel_S5);
-    BOF3_INJECT(LeaderPanel_UseItem);
-    BOF3_INJECT(LeaderPanel_S5Wait);
-    BOF3_INJECT(LeaderPanel_Leave);
-    BOF3_INJECT(LeaderPanel_S6);
-    BOF3_INJECT(LeaderPanel_S6Wait);
-    BOF3_INJECT(LeaderPanel_S7);
-    BOF3_INJECT(LeaderPanel_S7Wait);
-    BOF3_INJECT(LeaderPanel_S8);
-    BOF3_INJECT(LeaderPanel_S8Leave);
-    BOF3_INJECT(LeaderPanel_S8End);
-    BOF3_INJECT(LeaderPanel_S9);
-    BOF3_INJECT(LeaderPanel_S9Begin);
-    BOF3_INJECT(LeaderPanel_S9Wait);
-    BOF3_INJECT(LeaderPanel_S9Menu);
+void FishingPanel_Inject() {
+    BOF3_INJECT(FishingPanel_Run);
+    BOF3_INJECT(FishingPanel_S0);
+    BOF3_INJECT(FishingPanel_S0Begin);
+    BOF3_INJECT(FishingPanel_S0Wait);
+    BOF3_INJECT(FishingPanel_S0End);
+    BOF3_INJECT(FishingPanel_S1);
+    BOF3_INJECT(FishingPanel_S1Begin);
+    BOF3_INJECT(FishingPanel_S1Wait);
+    BOF3_INJECT(FishingPanel_S1Buttons);
+    BOF3_INJECT(FishingPanel_S1Idle);
+    BOF3_INJECT(FishingPanel_S1Box3In);
+    BOF3_INJECT(FishingPanel_S1Choose);
+    BOF3_INJECT(FishingPanel_S1Out);
+    BOF3_INJECT(FishingPanel_S1Box2In);
+    BOF3_INJECT(FishingPanel_S1Box2Wait);
+    BOF3_INJECT(FishingPanel_S1Box2Out);
+    BOF3_INJECT(FishingPanel_S2);
+    BOF3_INJECT(FishingPanel_S2Begin);
+    BOF3_INJECT(FishingPanel_S2Wait);
+    BOF3_INJECT(FishingPanel_S2Anim);
+    BOF3_INJECT(FishingPanel_S2Steer);
+    BOF3_INJECT(FishingPanel_S3);
+    BOF3_INJECT(FishingPanel_S3Begin);
+    BOF3_INJECT(FishingPanel_S3Run);
+    BOF3_INJECT(FishingPanel_S3Hold);
+    BOF3_INJECT(FishingPanel_S3End);
+    BOF3_INJECT(FishingPanel_S4);
+    BOF3_INJECT(FishingPanel_S4Begin);
+    BOF3_INJECT(FishingPanel_S4Music);
+    BOF3_INJECT(FishingPanel_S4Run);
+    BOF3_INJECT(FishingPanel_S4Pose);
+    BOF3_INJECT(FishingPanel_S4Blink);
+    BOF3_INJECT(FishingPanel_S4Best);
+    BOF3_INJECT(FishingPanel_S4HeaderIn);
+    BOF3_INJECT(FishingPanel_S4IconIn);
+    BOF3_INJECT(FishingPanel_S4RowIn);
+    BOF3_INJECT(FishingPanel_S4Count);
+    BOF3_INJECT(FishingPanel_S4TotalIn);
+    BOF3_INJECT(FishingPanel_S4Take);
+    BOF3_INJECT(FishingPanel_S4Result);
+    BOF3_INJECT(FishingPanel_S4ResultWait);
+    BOF3_INJECT(FishingPanel_S4AnyKey);
+    BOF3_INJECT(FishingPanel_S4Again);
+    BOF3_INJECT(FishingPanel_S4Out);
+    BOF3_INJECT(FishingPanel_S5);
+    BOF3_INJECT(FishingPanel_UseItem);
+    BOF3_INJECT(FishingPanel_S5Wait);
+    BOF3_INJECT(FishingPanel_Leave);
+    BOF3_INJECT(FishingPanel_S6);
+    BOF3_INJECT(FishingPanel_S6Wait);
+    BOF3_INJECT(FishingPanel_S7);
+    BOF3_INJECT(FishingPanel_S7Wait);
+    BOF3_INJECT(FishingPanel_S8);
+    BOF3_INJECT(FishingPanel_S8Leave);
+    BOF3_INJECT(FishingPanel_S8End);
+    BOF3_INJECT(FishingPanel_S9);
+    BOF3_INJECT(FishingPanel_S9Begin);
+    BOF3_INJECT(FishingPanel_S9Wait);
+    BOF3_INJECT(FishingPanel_S9Menu);
     BOF3_INJECT(ChoiceMenu_Run);
     BOF3_INJECT(ExtraSlots_Step);
     BOF3_INJECT(ExtraSlots_Enter);
@@ -3476,23 +3476,23 @@ void LeaderPanel_Inject() {
     BOF3_INJECT(ExtraSlots_PickItem);
     BOF3_INJECT(ChoiceMenu_DataPage);
     BOF3_INJECT(ChoiceMenu_RulePage);
-    BOF3_INJECT(LeaderPanel_S9Back);
-    BOF3_INJECT(LeaderPanel_S10);
-    BOF3_INJECT(LeaderPanel_S10Look);
-    BOF3_INJECT(LeaderPanel_S10End);
-    BOF3_INJECT(LeaderPanel_S11);
-    BOF3_INJECT(LeaderPanel_S11FadeOut);
-    BOF3_INJECT(LeaderPanel_S11Switch);
-    BOF3_INJECT(LeaderPanel_S11FadeIn);
-    BOF3_INJECT(LeaderPanel_S11End);
-    BOF3_INJECT(LeaderPanel_PoseSound);
-    BOF3_INJECT(LeaderPanel_UseItemEnd);
-    BOF3_INJECT(LeaderPanel_SetRecords);
-    BOF3_INJECT(LeaderPanel_Effect3Mode);
-    BOF3_INJECT(LeaderPanel_HoldTest);
-    BOF3_INJECT(LeaderPanel_LeaveOnPress);
-    BOF3_INJECT(LeaderPanel_EffectsStep);
-    BOF3_INJECT(LeaderPanel_PressLatch);
+    BOF3_INJECT(FishingPanel_S9Back);
+    BOF3_INJECT(FishingPanel_S10);
+    BOF3_INJECT(FishingPanel_S10Look);
+    BOF3_INJECT(FishingPanel_S10End);
+    BOF3_INJECT(FishingPanel_S11);
+    BOF3_INJECT(FishingPanel_S11FadeOut);
+    BOF3_INJECT(FishingPanel_S11Switch);
+    BOF3_INJECT(FishingPanel_S11FadeIn);
+    BOF3_INJECT(FishingPanel_S11End);
+    BOF3_INJECT(FishingPanel_PoseSound);
+    BOF3_INJECT(FishingPanel_UseItemEnd);
+    BOF3_INJECT(FishingPanel_SetRecords);
+    BOF3_INJECT(FishingPanel_Effect3Mode);
+    BOF3_INJECT(FishingPanel_HoldTest);
+    BOF3_INJECT(FishingPanel_LeaveOnPress);
+    BOF3_INJECT(FishingPanel_EffectsStep);
+    BOF3_INJECT(FishingPanel_PressLatch);
     BOF3_INJECT(Fish_Spawn);
     BOF3_INJECT(Fish_RunAll);
     BOF3_INJECT(Fish_Begin);
@@ -3535,7 +3535,7 @@ void LeaderPanel_Inject() {
     BOF3_INJECT(FieldPanel_DrawBlink);
 }
 
-void LeaderPanelFromEffect1e_Inject() {
+void FishingPanelFromEffect1e_Inject() {
     // DIVERGENCE DIV-0027 (amended 2026-10-03): after the self-test, which
     // compares the original's hand; a Latin overlay only (DIV-0056).
     if (Lang_Latin()) {

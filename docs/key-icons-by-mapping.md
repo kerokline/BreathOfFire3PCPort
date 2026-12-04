@@ -111,11 +111,11 @@ tools, run from the worktree (copies in `analysis/shots/keyicons-1013/tools/`):
   Capture `03_fishing_banner_*.png` ("Wind reel... (circle)").
 - **What decides it:** the record's label byte - **baked**.
 - **What the code tests** (`input_sites.py 528000 52B600`): stage 1's buttons
-  (`LeaderPanel_S1Buttons` `0x528A90`) are hard-coded, `Input_Pressed & 0x74` exactly -
+  (`FishingPanel_S1Buttons` `0x528A90`) are hard-coded, `Input_Pressed & 0x74` exactly -
   triangle 0x10 the gear menu (stage 9), circle 0x20 cast (stage 2), cross 0x40 quit, L1 0x04
-  look (stage 10); the cast's confirm in `LeaderPanel_S2Wait` reads **word 7**
+  look (stage 10); the cast's confirm in `FishingPanel_S2Wait` reads **word 7**
   (`Field_ConfirmButtons`), its cancel word 8; the reel and the catch read `0x20`, `0x40`,
-  `0x60`, `0xA000`, `0xC0` hard-coded; the gear menus (`LeaderPanel_S9Menu`,
+  `0x60`, `0xA000`, `0xC0` hard-coded; the gear menus (`FishingPanel_S9Menu`,
   `ExtraSlots_*`, `ChoiceMenu_*Page`) words 7 and 8. A mix: the labels are right for the
   hard-coded stage-1 tests whatever the Config says, and would be wrong for a word-read step
   after a Config swap.
@@ -349,7 +349,7 @@ DIV-0130), D274 (fixed by DIV-0137, not seen), D275 (fixed by DIV-0135).
   the disc's icon glyphs). Nine areas' dialogue (section 2.6). Where the code is hard-coded the
   text is wrong whatever the save: area 75 says "hit the cross button", the code takes circle
   0x20; the fishing help lines (areas 30, 89, 129) say cross where the PC's code tests circle
-  (stage 1's cast `0x20`, `LeaderPanel_S2Steer`'s `0x20`); the crane (135) likewise, its five
+  (stage 1's cast `0x20`, `FishingPanel_S2Steer`'s `0x20`); the crane (135) likewise, its five
   tests P-changed in the US module. Read, not played.
 - **A Western disc-only install's world-map legend overlaps two icons**: the disc's baked
   default (US) and the live glyph from Japan's words (`02_worldmap_legend_psx-eu.png`,

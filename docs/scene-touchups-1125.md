@@ -1,6 +1,6 @@
 # Three scene faults from the owner's play: Teepo's kick, Rei's tail, the Mt. Glaus sunset
 
-**Status:** IN PROGRESS (2026-11-25, measured and built on branch `fix/scene-touchups`; the owner's eye in play is owed)
+**Status:** STABLE (2026-11-25, measured and built on branch `fix/scene-touchups`, merged as PR #288 the same day; the owner's eye in play is owed)
 
 The owner's report, 2026-11-25, three things seen at 16:9 on the play install:
 

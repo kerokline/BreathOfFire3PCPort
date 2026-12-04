@@ -1,6 +1,6 @@
 # The source-layout round: staging (IDEAS I44's last step, I5 folded in)
 
-**Status:** IN PROGRESS (stage A merged with PR #207 on 2026-11-07; stages B0
+**Status:** STABLE (stages C and D and the cleanup round merged as PR #217, 2026-11-10. Stage A merged with PR #207 on 2026-11-07; stages B0
 and B, the moves, merged as PR #214 on 2026-11-09, section 4; **stage C run
 2026-11-09** on `source-layout/stage-c` off `main` `1a817eba`, section 5
 "Stage C as run": 177 pure shells retired, the fuzz files and 158 files of
@@ -12,7 +12,7 @@ seams, each switch and its arming beside its reader, 39 more shells retired,
 and a regression of stage B's found and repaired - checks that ran before
 the bind they test. **Stage D, the ten-route proof, run 2026-11-09 night**
 for stage C and I60 together, section 6 "Stage D as run": 50 runs, no
-difference that follows the branch. The PR is next, at the owner's word.)
+difference that follows the branch. Merged as PR #217, 2026-11-10.)
 
 The typed-data round named every data access, the relocatable-image round
 removed every fixed address, and the 64-bit round builds the same source at
@@ -807,7 +807,7 @@ functions twinned to one PSX function, 2 a bug of ours (the check joined
 copies). **28 twin claims re-pointed** (`1365570a`, `symbols.toml`): 18 twins
 that pointed at another overlay's copy while their own overlay holds one
 (Area16's and Area151's frame and box helpers, `Area75_DrawWindow`,
-`Area121_RingRise`, `Magic117_Brighten`, `Area188_ShiftCameraDown2`) plus 10
+`Area121_SteamRise`, `Magic117_Brighten`, `Area188_ShiftCameraDown2`) plus 10
 companions at the same constant shift, each confirmed by masked words (5
 raw-exact, the rest 1..5 words apart); areas 75, 121, 188 and Magic117 each
 became one unit again, 11 flagged rows cleared, no proposed file changed,

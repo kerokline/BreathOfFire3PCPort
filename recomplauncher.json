@@ -1,0 +1,17 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Breath of Fire III PC Port",
+  "start": {
+    "program": ["bof3x-launcher.exe", "bof3x-launcher"]
+  },
+  "saves": ["{install}/game/BISLPS*.DAT"],
+  "folders": {
+    "saves": [{ "path": "{install}/game" }],
+    "logs": [{ "path": "{install}" }]
+  },
+  "actions": [
+    { "id": "open_saves", "label": "Open the save folder", "help": "Opens the folder that holds your saves and quicksaves.", "open": "saves" },
+    { "id": "open_logs", "label": "Open the log folder", "help": "Opens the folder that holds bof3x.log.", "open": "logs" }
+  ]
+}
