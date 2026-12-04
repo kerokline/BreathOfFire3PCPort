@@ -64,9 +64,13 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
 
 2. **The yield track (portable quicksaves under PIE).** Y1 merged as PR #309 (`state-by-name-sites.md` Part Y1: 11
    sites in `transition.cpp`), Y2a, the frame record, as PRs #310 and #311 ([`yield-site-record.md`](yield-site-record.md)
-   8: the state hash identical to `main`'s on eight routes; site 28 built and never taken). **Next: Y2b, the scenes**
-   (its sections 5 and 8.3: leaves L3-L8, frames 9, 23, 24; chapter-jump saves at each step's sleep;
-   `Scena17_Outro00` and site 28 on `myriaFightAndEnding`). Y2c has its recipe, `tools/recipes/genmelFlier.txt` (play
+   8: the state hash identical to `main`'s on eight routes; site 28 built and never taken). **Y2b, the scenes, is
+   built on branch `yield/y2b`** (2026-12-04, the laptop; [`yield-site-record.md`](yield-site-record.md) 9): leaves L3-L8,
+   frames 9, 23, 24; L3 to L7 each taken from a chapter-jump craft (`chapter_jump.py` `y2b3`..`y2b7`) and loaded
+   portable equal tick for tick; the state hash as `main`'s on the eight routes (Y1's two known differences). **Owed:**
+   L8 and site 28 are not taken - `myriaFightAndEnding` loses a fight and goes to the title on `main` too, so a route
+   that plays the ending is wanted; frame 9 (mode 4) is in no take; the desktop's i686 `codegen_same.py` and shadow
+   suite. Y2c has its recipe, `tools/recipes/genmelFlier.txt` (play
    with `--env BOF3X_TEXT_SPEED=1`; reaches `Scena03_GiveFlier` at recipe frame 10,359, [`scena_sc3.md`](scena_sc3.md)
    2.2); Y2d has `tools/recipes/fishFails.txt` and `fishFails2.txt` (reach `FishingPanel_S8Leave`). A resume entry no
    take has proved is not built. **Y2b runs beside stage D** (the owner, 2026-12-04): its files (the four scenario files, `field_7.cpp`,
