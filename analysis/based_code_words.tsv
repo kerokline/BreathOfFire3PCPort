@@ -23,10 +23,10 @@ src/game/core/config_text.cpp	475	low32	&ConfigText_DrawSelected	-	g_ops.name_dr
 src/game/core/title.cpp	1582	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	size, slot & 0xFF, next, limit, CallerTag(__builtin_return_address(0)));
 src/game/core/title.cpp	1587	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	draw_order::TagCommit(next, slot, CallerTag(__builtin_return_address(0)));
 src/game/core/title_states.cpp	140	low32	entry	a stand-in's argument recorded for the shadow log - shadow only	Record(12, static_cast<std::uint32_t>(slot), Low32(entry));
-src/game/crt_rest.cpp	93	low32	ret	a return address printed by CallerText - diagnostic	std::snprintf(out, cap, " ", static_cast<unsigned>(CallerTag(ret)));
-src/game/crt_rest.cpp	95	low32	ret	a return address printed by CallerText - diagnostic	std::snprintf(out, cap, " ", static_cast<unsigned>(CallerTag(ret)));
-src/game/crt_rest.cpp	104	low32	ret	a return address printed by CallerText - diagnostic	const auto at = Low32(ret);
-src/game/crt_rest.cpp	621	low32	Crt_GetPtd	-	const auto get_ptd = OwnCode(Crt_GetPtd);
+src/game/crt_rest.cpp	94	low32	ret	a return address printed by CallerText - diagnostic	std::snprintf(out, cap, " ", static_cast<unsigned>(CallerTag(ret)));
+src/game/crt_rest.cpp	96	low32	ret	a return address printed by CallerText - diagnostic	std::snprintf(out, cap, " ", static_cast<unsigned>(CallerTag(ret)));
+src/game/crt_rest.cpp	105	low32	ret	a return address printed by CallerText - diagnostic	const auto at = Low32(ret);
+src/game/crt_rest.cpp	643	low32	Crt_GetPtd	-	const auto get_ptd = OwnCode(Crt_GetPtd);
 src/game/effect/frame_callees.cpp	124	narrow_call	reinterpret_cast<Raw>(&StubKind<K>)	a stand-in of the shadow harness - shadow only	((table[K] = Address(reinterpret_cast<Raw>(&StubKind<K>))), ...);
 src/game/effect/frame_callees.cpp	127	narrow_call	reinterpret_cast<Raw>(&StubState<S>)	a stand-in of the shadow harness - shadow only	((table[S] = Address(reinterpret_cast<Raw>(&StubState<S>))), ...);
 src/game/field/area_map.cpp	3299	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	CallerTag(__builtin_return_address(0)));

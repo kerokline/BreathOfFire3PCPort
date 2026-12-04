@@ -35,6 +35,13 @@ namespace crt_rest {
 // runtime's _msize. A Fatal for a block it cannot answer for.
 std::size_t BlockBytes(const void* block);
 
+// One log line: the heap arena's high mark (the highest its used end rose),
+// with what is committed and in use now, `when` naming the moment (the end of
+// a recipe, of a self-test). The arena is not opened for it: a process whose
+// arena is off or not yet open logs that instead (docs/based-image-design.md
+// 5.3: the based build's arena is a fixed 256 MB range of the window).
+void LogArenaHighMark(const char* when);
+
 // BOF3X_SHADOW=crt_rest: the start-up fuzz, crt_rest_fuzz.cpp - before
 // CrtRest_Inject patches the entries.
 void SelfTest();

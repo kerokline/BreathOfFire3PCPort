@@ -43,6 +43,7 @@
 #include "bof3/symbols.gen.h"
 #include "common/cache_manifest.h"
 #include "common/sha256.h"
+#include "game/crt_rest.h"
 #include "game/rdata_consts.h"
 #include "game/shell.h"
 #include "hook/bind.h"
@@ -477,7 +478,11 @@ void Rebase() {
             Fatal("rebase: %u %s words moved, the table counts %u", words[c], linked[c].name, rebase::kWords[c]);
     Log("rebase: %u runs, words data %u, bss %u, rdata %u, text %u (%u the recipe holds as pointers left alone: strings and numbers) checked in "
         "their linked ranges; the data words moved by 0x%X (the image at 0x%08X); the code words bound, %u to their places "
+#if defined(BOF3X_BASED)
+        "(a token each, which the lookup turns into our function: bind.cpp) and %u to the trap (no function of ours: design 4.2)",
+#else
         "(a jmp to our function each) and %u to the trap (no function of ours: design 4.2)",
+#endif
         rebase::kRunCount, words[rebase::kData], words[rebase::kBss], words[rebase::kRdata], words[rebase::kText],
         rebase::kNotMoved, (unsigned)move, (unsigned)ImageBase(), bound, trapped);
 }
@@ -835,6 +840,7 @@ extern "C" __declspec(dllexport) int __cdecl Engine_Main(void* hinstance, const 
     StackWatch_Start();
     if (EnvSet("BOF3X_SELFTEST_ONLY")) {
         ExeIcon_SelfTest();   // DIV-0095: only with BOF3X_ICON_VRAM; .data (the icon table) is copied by now
+        crt_rest::LogArenaHighMark("the self-test's end");
         Log("self-test only: done, ending the process");
         LogClose();
         TerminateProcess(GetCurrentProcess(), 0);
