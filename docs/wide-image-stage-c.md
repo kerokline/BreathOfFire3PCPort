@@ -1,8 +1,8 @@
 # The wide-image round, stage C: the first based run, staged
 
-**Status:** STAGED, not launched (2026-12-02, on `wide-image/stage-b2` at
-`c8d0bf47`: stage B's waves 0 to 5 done, waves 4 and 5 not merged; `main` is
-`c06ca0a5`). Stage C of [`wide-image-round.md`](wide-image-round.md) section
+**Status:** STABLE (stage C run 2026-12-03..04 on `wide-image/stage-c` and merged as PR #316,
+2026-12-04; the results are in PR #316's comments. Staged 2026-12-02 on `wide-image/stage-b2` at
+`c8d0bf47`, merged with stage B's waves 4 and 5 as PR #315, 2026-12-03). Stage C of [`wide-image-round.md`](wide-image-round.md) section
 4, cut into units for a coordinator to launch wave by wave, as
 [`wide-image-stage-b.md`](wide-image-stage-b.md) cut stage B. Nothing is
 launched from this doc until the owner says so. Nothing under `src/` was

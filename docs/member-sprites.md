@@ -1,6 +1,6 @@
 # The party members' sprites: following, walking, the cell ahead
 
-**Status:** IN PROGRESS (2026-09-23) - 21 functions ours (round six, group Z,
+**Status:** STABLE (2026-09-23; merged as PR #10, 2026-09-23) - 21 functions ours (round six, group Z,
 [`takeover-queue-round6.md`](takeover-queue-round6.md)): the second and
 third members' frame, its states 0 and 1 with state 1's two sub-states, the
 follow step and its four helpers, and the cell-ahead tests the leader shares.

@@ -1,6 +1,6 @@
 # Top-level modes, the system choice and the field core
 
-**Status:** IN PROGRESS (2026-09-25) - twenty functions ours
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25) - twenty functions ours
 (`src/game/mode_states.cpp`), each fuzzed at start-up against a copy of
 Capcom's (`BOF3X_SHADOW=mode_states`, 43,500 rounds, 0 mismatches), with
 107 negative controls, 104 refused by a count and 3 that change nothing (section 4.1). With `BOF3X_SHADOW='*'` the self-test exits 0 with 1,282

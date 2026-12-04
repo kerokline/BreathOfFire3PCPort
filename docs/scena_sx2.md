@@ -1,6 +1,6 @@
 # The engine callees nobody owned after SX (group SX2)
 
-**Status:** IN PROGRESS (2026-09-28) - thirteen functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - thirteen functions ours
 (`src/game/scena_sx2.cpp`, shadow name `scena_sx2`): the round's twelve
 addresses and one found beside them (`0x57C650`, section 1), fuzzed
 headless through the scenario harness

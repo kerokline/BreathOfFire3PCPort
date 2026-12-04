@@ -1,6 +1,6 @@
 # Chapter 9's first block: 0x553B30..0x557170
 
-**Status:** IN PROGRESS (2026-09-27) - 22 functions ours
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - 22 functions ours
 (`src/game/scena_sc9a.cpp`, shadow name `scena_sc9a`), fuzzed headless
 through the scenario harness ([`scenario_harness.md`](scenario_harness.md)):
 0 mismatches in 132,000 rounds (6,000 a function); 86 of 86 negative controls refused, at least one per function. Fuzz only:

@@ -1,6 +1,6 @@
 # Spell group S24: MAGIC104, MAGIC105, MAGIC106
 
-**Status:** IN PROGRESS (2026-09-26). All 47 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 47 functions are ours
 (`src/game/magic_s24.cpp`, shadow name `magic_s24`). They are fuzzed
 headless through the shared harness with 0 mismatches, and every planted
 control is refused, except one equivalent mutant (section 4). No recorded route casts

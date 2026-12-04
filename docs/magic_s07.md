@@ -1,6 +1,6 @@
 # Group S07: Bonebreak, War Shout, Focus / Meditation and Enlighten (MAGIC021, 038, 039, 040)
 
-**Status:** IN PROGRESS (2026-09-26). All 59 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 59 functions are ours
 (`src/game/magic_s07.cpp`, shadow name `magic_s07`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 118,000 rounds. 274 negative controls: 271 refused by a count (exit 3), one by a fault (B7) and one by a hang (E48), each with a near variant refused by a count, and one equivalent mutant (B65, section 6). Nothing recorded

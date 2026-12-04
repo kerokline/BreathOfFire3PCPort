@@ -1,6 +1,6 @@
 # What a player install still lacks, by source: the census
 
-**Status:** IN PROGRESS (section 8 rewritten 2026-10-31 by the exe-gap
+**Status:** STABLE (section 8 merged with the exe-gap round as PR #176, 2026-10-31; rewritten 2026-10-31 by the exe-gap
 round's group AC as "the rows today", at `exe-gap/round` `657d5a89`: every
 `gap` row of `recipes/exe-gaps.tsv` answered in `recipes/exe-gaps-accepted.tsv`,
 checked by `tools/exe_scan.py --accepted` in CI; a reading pass, no game run.

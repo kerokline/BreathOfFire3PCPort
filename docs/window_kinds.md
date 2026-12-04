@@ -1,6 +1,6 @@
 # The window-kind handlers: the enemy HP gauge, the battle banner, the battle message
 
-**Status:** IN PROGRESS (2026-09-25) - twelve functions ours
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25) - twelve functions ours
 (`src/game/window_kinds.cpp`, shadow name `window_kinds`), each fuzzed
 headless against a copy of Capcom's with every call re-aimed at a recorder:
 24,000 rounds, 0 mismatches; 44 negative controls planted, 44 refused by a count of mismatches. `BOF3X_SHADOW='*'` passes. Not yet

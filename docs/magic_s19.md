@@ -1,6 +1,6 @@
 # Spell group S19: MAGIC083 (Shield, row 94) and MAGIC086 (row 28)
 
-**Status:** IN PROGRESS (2026-09-26) - 43 functions ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27) - 43 functions ours
 (`src/game/magic_s19.cpp`, shadow name `magic_s19`), fuzzed headless
 through the shared harness: 86,000 rounds, 0 mismatches; `BOF3X_SHADOW='*'`
 exit 0. 108 negative controls: 102 refused by a count (exit 3), each in the function it touches; 6 not refused, all re-reads that nothing in the game can tell apart (section 6). No recorded route casts either spell: fuzz only

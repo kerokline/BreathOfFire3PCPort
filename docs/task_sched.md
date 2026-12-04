@@ -1,6 +1,6 @@
 # The task scheduler: `Task_RunAll` and its hand-written unit
 
-**Status:** IN PROGRESS (2026-09-25) - eight entries ours
+**Status:** STABLE (2026-09-25; merged as PR #27, 2026-09-27) - eight entries ours
 (`src/game/task_sched.cpp`, shadow name `task_sched`), fuzzed headless
 against one copy of Capcom's unit on stacks of the fuzz's own: 20,000
 rounds, 0 mismatches. Thirty-three negative controls: 30 refused by a count (exit 3), 3 by a fault of the self-test. Not yet through a live check: the

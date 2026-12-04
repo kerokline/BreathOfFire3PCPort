@@ -1,7 +1,7 @@
 # The every-door sweep: where each exit leads, and its music, per install
 
-**Status:** IN PROGRESS (2026-10-25, branch `harness/every-door` off `main`
-`48511747`). Built and run once over every area with a link list: the PC
+**Status:** STABLE (2026-10-25, branch `harness/every-door` off `main`
+`48511747`; merged as PR #147, 2026-10-25). Built and run once over every area with a link list: the PC
 install against the players' disc-built shape (`set.us-disc`), on the current
 image and on the image of the commit before PR #136. Not seen by the owner.
 Its four crashing doors (area 135) were a port defect a save reaches, fixed

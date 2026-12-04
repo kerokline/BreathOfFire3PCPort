@@ -1,6 +1,6 @@
 # Group S27: Burn, Whelp Breath and DragonBreath (MAGIC118, 120, 121)
 
-**Status:** IN PROGRESS (2026-09-26). All 47 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 47 functions are ours
 (`src/game/magic_s27.cpp`, shadow name `magic_s27`), fuzzed headless through
 the shared harness with 0 mismatches over 94,000 rounds; 167 negative controls, 166 refused and one an equivalent mutant (its near variant refused).
 Nothing recorded casts these spells, so this is fuzz only until the owner sees

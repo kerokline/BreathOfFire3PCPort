@@ -1,7 +1,9 @@
 # Leaving low memory: the wide image, staged (IDEAS I53)
 
-**Status:** STAGED, not launched (2026-11-30, at `main` `0aea87ac`, branch
-`probe/lowmem-macos-android`). Asked by the owner on 2026-11-30, after the
+**Status:** IN PROGRESS (2026-12-04: stage A merged as PR #307, 2026-12-01; stage B as PRs #312 and
+#315, 2026-12-02 and 2026-12-03; stage C as PR #316, 2026-12-04; stage D is staged in draft PR #320.
+Staged 2026-11-30 at `main` `0aea87ac`, branch
+`probe/lowmem-macos-android`, merged as PR #305). Asked by the owner on 2026-11-30, after the
 low-memory probes ([`platform-probes.md`](platform-probes.md)): "stage the
 wide image work, and do that before the x87 work". Nothing in `src/` is
 changed. The counts below are measured; the design in sections 2 and 4 is

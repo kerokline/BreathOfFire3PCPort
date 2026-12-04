@@ -1,6 +1,6 @@
 # Group C3: the overlays no ability loads (MAGIC002, MAGIC111)
 
-**Status:** IN PROGRESS (2026-09-26). All 20 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 20 functions are ours
 (`src/game/magic_c3.cpp`, shadow name `magic_c3`), fuzzed headless through
 the shared harness: 0 mismatches over 40,000 rounds. 117 of 120 negative controls are refused; the other three are equivalent mutants (section 6). Nothing
 recorded reaches either overlay, so this is fuzz only (section 7).

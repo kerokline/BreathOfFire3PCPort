@@ -1,6 +1,6 @@
 # The action phases
 
-**Status:** IN PROGRESS (2026-09-25). Twenty-three functions are ours
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25). Twenty-three functions are ours
 (`src/game/battle_actions.cpp`): the battle's phase 3 and every function its
 step tables reach that the round listed. Each is fuzzed headless against a
 copy of Capcom's with every call re-aimed at a recorder: 23,000 rounds, 0

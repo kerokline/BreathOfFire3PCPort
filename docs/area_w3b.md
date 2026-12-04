@@ -1,6 +1,6 @@
 # World 3, areas 120..121: three choices, a camera ramp, the world map's ninth copy, leader state 12 and effect kind 0x5C
 
-**Status:** IN PROGRESS (2026-09-28) - 54 functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 54 functions ours
 (`src/game/area_w3b.cpp`, shadow name `area_w3b`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), five `Run` calls:
 0 mismatches in 294,000 rounds; 246 controls planted, 245 refused by a count, 1 by a Fatal (section 10). Fuzz only: no

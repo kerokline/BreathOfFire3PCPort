@@ -1,6 +1,6 @@
 # Chapter 9's tail and chapter 10: 0x557170..0x55C040
 
-**Status:** IN PROGRESS (2026-09-28) - 63 functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 63 functions ours
 (`src/game/scena_sc9b.cpp`, shadow name `scena_sc9b`), fuzzed headless
 through the scenario harness ([`scenario_harness.md`](scenario_harness.md)):
 0 mismatches in 378,000 (6,000 a function) rounds; 165 of 165 negative controls refused, at least one per function. Fuzz only: no recorded route

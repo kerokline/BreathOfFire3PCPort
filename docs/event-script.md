@@ -1,6 +1,6 @@
 # The event script: the area's placement script and its interpreter
 
-**Status:** IN PROGRESS (2026-09-22) - twenty-eight functions ours: the
+**Status:** STABLE (2026-09-22; merged as PR #9, 2026-09-23) - twenty-eight functions ours: the
 interpreter (the op dispatch, the if, the switch and their skips), the object
 placements the attract cycle reaches, and the bit-flag helpers three other
 groups call - each read to its last instruction against its PSX twin and

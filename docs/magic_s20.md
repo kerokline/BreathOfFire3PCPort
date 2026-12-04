@@ -1,6 +1,6 @@
 # Spell group S20: MAGIC087, MAGIC088, MAGIC092
 
-**Status:** IN PROGRESS (2026-09-26) - 51 functions ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27) - 51 functions ours
 (`src/game/magic_s20.cpp`, shadow name `magic_s20`), fuzzed headless
 through the shared harness with 0 mismatches; 134 of 134 negative controls refused. No
 recorded route casts any of the three: fuzz only until the owner's eye.

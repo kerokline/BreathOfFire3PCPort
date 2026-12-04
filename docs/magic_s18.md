@@ -1,6 +1,6 @@
 # Drain's and the buffs' overlays: round nine group S18
 
-**Status:** IN PROGRESS (2026-09-26) - 42 functions ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27) - 42 functions ours
 (`src/game/magic_s18.cpp`, shadow name `magic_s18`), fuzzed headless
 through the spell harness ([`magic_harness.md`](magic_harness.md)), 0
 mismatches in 84,000 rounds; 121 negative controls, every one refused by a count (exit 3) in the function it touches. No recorded route casts

@@ -1,6 +1,6 @@
 # The leader's walk, its button tests, and the event script's last placements
 
-**Status:** IN PROGRESS (2026-09-23) - 35 functions ours
+**Status:** STABLE (2026-09-23; merged as PR #10, 2026-09-23) - 35 functions ours
 (`src/game/event_ops.cpp`, shadow name `event_ops`): the 32 of the sixth
 round's row V1 and three pointer-less helpers found inside it. Each read to
 its last instruction by capstone (the PSX twin beside it where one is paired)

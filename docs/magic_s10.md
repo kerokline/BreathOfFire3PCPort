@@ -1,6 +1,6 @@
 # Group S10: Ovum, Lavaburst, Howling, Ebonfire and Sacrifice (MAGIC052..MAGIC056)
 
-**Status:** IN PROGRESS (2026-09-26). All 60 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 60 functions are ours
 (`src/game/magic_s10.cpp`, shadow name `magic_s10`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 120,000 rounds. 359 negative controls: 355 refused by a count (exit 3), one by a fault (L6, its near variant L6b by a count), and three equivalent mutants (S41, S46, S48, section 6), each with a near variant refused by a count. Nothing recorded

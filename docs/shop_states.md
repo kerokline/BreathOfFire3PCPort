@@ -1,6 +1,6 @@
 # The shop overlay's first table: the mode, the inn and the save menu
 
-**Status:** IN PROGRESS (2026-09-25). Twenty-five functions are ours
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25). Twenty-five functions are ours
 (`src/game/shop_states.cpp`). Each is fuzzed headless against a copy of
 Capcom's with every call re-aimed at a recorder: 40,000 rounds, 0
 mismatches. 104 negative controls were planted, one at a time: all 104 were

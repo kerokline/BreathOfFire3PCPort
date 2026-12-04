@@ -1,6 +1,6 @@
 # World 3, areas 148..151: a light switch and a searchlight, a dust shake and a view shift, a top-up choice, the world map's tenth copy
 
-**Status:** IN PROGRESS (2026-09-28) - 56 functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 56 functions ours
 (`src/game/area_w3g.cpp`, shadow name `area_w3g`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), five `Run` calls:
 0 mismatches in 288,000 rounds; 296 controls planted, 295 refused by a count, 1 equivalent with its variant refused (section 9). Fuzz only: no

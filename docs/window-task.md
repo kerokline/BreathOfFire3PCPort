@@ -1,6 +1,6 @@
 # The window/task layer, and the area change above it
 
-**Status:** IN PROGRESS (2026-09-22 — twenty-seven functions ours, fuzzed
+**Status:** STABLE (merged as PR #9, 2026-09-23; 2026-09-22 — twenty-seven functions ours, fuzzed
 headless; through the live batch `ab24`)
 
 **Source layout (2026-11-09):** the 24 functions this group took live in the files of their translation units now: `src/game/menu/window.cpp`, `src/game/menu/item_trade.cpp`, `src/game/battle/battle_menu_win.cpp` ([`source-layout.md`](source-layout.md)). What `src/game/window_task.cpp` still held of ours is `src/game/menu/window_task.cpp` now. A `src/game/window_task.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/window_task.cpp:LINE` answers it.

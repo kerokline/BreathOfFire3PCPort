@@ -1,6 +1,6 @@
 # Group C2: the enemy-only skills TCRF flags (MAGIC057, 081, 116, 129)
 
-**Status:** IN PROGRESS (2026-09-26) - 64 functions ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27) - 64 functions ours
 (`src/game/magic_c2.cpp`, shadow name `magic_c2`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)), with no edit to
 the harness: 0 mismatches in 128,000 rounds. 206 negative controls, 205 refused by a count (exit 3), one an equivalent mutant (section 10). Fuzz only:

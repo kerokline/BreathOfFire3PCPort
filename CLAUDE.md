@@ -94,8 +94,8 @@ which); clone one beside it if a task needs it.
 | Path | What it is |
 |---|---|
 | `../BreathOfFire3Recomp` | The archival sibling. Source of the PSX name corpus (~677 names, counted in `docs/overlay-transfer-feasibility.md`), `names/*.toml`, `symbols.toml`, and `docs/PC_PORT_CROSS_REFERENCE.md` — read that one early. |
-| `../bof3ext` | TheRealBiggs' hook layer — a **peer** derivative of the same Capcom binary. `src/bof3/*.ixx` cross-checks our symbol table; `docs/` is unusually good. Reference only (rule 5). |
-| `../bof3ext_resources` | 360 files of translated text, fonts, HD textures. Reference only (rule 5). |
+| `../bof3ext` | TheRealBiggs' hook layer — a **peer** derivative of the same Capcom binary. `bof3ext/src/bof3/*.ixx` cross-checks our symbol table; `docs/` is unusually good. Reference only (rule 5). |
+| `../bof3ext_resources` | Translated text (360 files under `Text/`), fonts and HD textures. Reference only (rule 5). |
 
 ## Environment notes
 

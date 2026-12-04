@@ -1,6 +1,6 @@
 # The battle windows
 
-**Status:** IN PROGRESS (2026-09-23) - twenty-two functions ours
+**Status:** STABLE (2026-09-23; merged as PR #13, 2026-09-24) - twenty-two functions ours
 (`src/game/battle_windows.cpp`, shadow name `battle_windows`), each fuzzed
 headless against a copy of Capcom's with every call re-aimed at a recorder:
 66,000 rounds, 0 mismatches; 53 negative controls planted, 50 refused by a

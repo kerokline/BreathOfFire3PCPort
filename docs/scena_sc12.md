@@ -1,6 +1,6 @@
 # Chapter 12's first block: 0x55E4E0..0x561DB0
 
-**Status:** IN PROGRESS (2026-09-27) - 24 functions ours
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - 24 functions ours
 (`src/game/scena_sc12.cpp`, shadow name `scena_sc12`), fuzzed headless
 through the scenario harness ([`scenario_harness.md`](scenario_harness.md)):
 0 mismatches in 192,000 rounds (8,000 a function); 65 of 66 negative controls refused, the other an equivalent mutant whose near variant is refused. Fuzz only:

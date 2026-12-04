@@ -1,6 +1,6 @@
 # Group S02: Super Combo, and the Strikes and Claws (MAGIC003, MAGIC004 and the nine files folded into it)
 
-**Status:** IN PROGRESS (2026-09-26). All 48 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 48 functions are ours
 (`src/game/magic_s02.cpp`, shadow name `magic_s02`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 96,000 rounds. 230 of 231 negative controls refused (229 by a count, one by a fault); the

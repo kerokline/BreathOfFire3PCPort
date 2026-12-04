@@ -1,6 +1,6 @@
 # Scenario chapter 2's bank: 0x53DDA0..0x5428C0
 
-**Status:** IN PROGRESS (2026-09-27) - seventy-two functions ours
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - seventy-two functions ours
 (`src/game/scena_sc2.cpp`, shadow name `scena_sc2`), fuzzed headless
 through the scenario harness ([`scenario_harness.md`](scenario_harness.md)):
 0 mismatches in 432,000 rounds (6,000 a function); 234 of 235 negative

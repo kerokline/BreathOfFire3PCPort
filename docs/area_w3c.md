@@ -1,6 +1,6 @@
 # World 3, areas 124..125, 127..128 and 130..134: the band `0x41C890..0x41DAD0`
 
-**Status:** IN PROGRESS (2026-09-28) - 56 functions ours
+**Status:** STABLE (2026-09-28; merged as PR #28, 2026-09-28) - 56 functions ours
 (`src/game/area_w3c.cpp`, shadow name `area_w3c`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)), one `Run` per area:
 0 mismatches in 336,000 rounds (in this worktree); 226 controls planted, 222

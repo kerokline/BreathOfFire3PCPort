@@ -1,6 +1,6 @@
 # The battle result
 
-**Status:** IN PROGRESS (2026-09-25). Seventeen functions are ours
+**Status:** STABLE (2026-09-25; merged as PR #24, 2026-09-25). Seventeen functions are ours
 (`src/game/battle_result.cpp`). Each is fuzzed headless against a copy of
 Capcom's with every call re-aimed at a recorder: 17,000 rounds, 0
 mismatches. 72 negative controls were planted: 69 were refused by a count, and three were

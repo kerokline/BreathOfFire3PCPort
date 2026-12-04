@@ -1,6 +1,6 @@
 # Group S11: Sanctuary and Tornado (MAGIC058, MAGIC059)
 
-**Status:** IN PROGRESS (2026-09-26). All 35 functions are ours
+**Status:** STABLE (2026-09-26; merged as PR #27, 2026-09-27). All 35 functions are ours
 (`src/game/magic_s11.cpp`, shadow name `magic_s11`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 70,000 rounds. 226 of 226 negative controls refused (223 by a count). Nothing recorded casts

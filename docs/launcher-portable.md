@@ -3,10 +3,10 @@
 **Status:** IN PROGRESS (2026-11-20: stage P0 is in `main`, the Linux
 round's group C7; stages P1 to P5 - the frame, the settings pages,
 Controls, Sources and Mods, the Jukebox and the save editor - are on the
-branch `launcher/drawn` (pull request 267, a draft), sections 9 to 13;
+branch `launcher/drawn` (merged as PR #267, 2026-11-20), sections 9 to 13;
 stage P6, the cutover, is built, section 14: the drawn launcher is
-`bof3x-launcher` on both systems and the Win32 dialogs are gone; pull
-request 267. The owner used it by hand on 2026-11-20, from `game\`, and
+`bof3x-launcher` on both systems and the Win32 dialogs are gone; merged as
+PR #267, 2026-11-20. The owner used it by hand on 2026-11-20, from `game\`, and
 found it in place. What is left: the release started on clean machines, and
 the list at the end of section 14. Sections 1 to 8 are the staging
 of 2026-11-19, measured at `main` `8cd45199`.)

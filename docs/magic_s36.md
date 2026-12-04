@@ -1,6 +1,6 @@
 # Group S36: Magic Ball, Intimidate and Aura Breath (MAGIC172, 173, 218)
 
-**Status:** IN PROGRESS (2026-09-27). All 45 functions are ours
+**Status:** STABLE (2026-09-27; merged as PR #27, 2026-09-27). All 45 functions are ours
 (`src/game/magic_s36.cpp`, shadow name `magic_s36`), fuzzed headless through
 the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 90,000 rounds. 254 of 255 negative controls refused, every one by a count (exit 3); the one standing is an equivalent mutant with its near variant refused. Nothing recorded casts

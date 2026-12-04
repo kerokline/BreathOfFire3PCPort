@@ -1,6 +1,6 @@
 # Area 11: two handlers and an init, the area harness's proof
 
-**Status:** IN PROGRESS (2026-09-27) - three functions ours
+**Status:** STABLE (2026-09-27; merged as PR #28, 2026-09-28) - three functions ours
 (`src/game/area_011.cpp`, shadow name `area_011`), fuzzed headless through
 the area harness ([`area_harness.md`](area_harness.md)): 0 mismatches in
 12,000 rounds; 20 controls planted, 18 refused by a count, 1 refused then hung (replaced), 1 equivalent with its near variant refused (section 4). Fuzz only: no recorded route enters area 11
