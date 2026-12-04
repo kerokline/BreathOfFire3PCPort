@@ -774,7 +774,7 @@ extern "C" void __cdecl Shisu_ModelBDraw(void) {
 // count (the s8 at the header's +0, widened to a u16) a POLY_FT4 at the packet
 // cursor: Gte_RotTransPers4 of the four vertices copied to Prim_VertexScratch,
 // Gte_PrimDepths4_10, the screen offsets 0x5C4278 / 0x5C4274 added to each x /
-// y, the record's colour (lit through Gte_NormalColor when the header's flags
+// y (the constants 88 / 40 in the PSX twin), the record's colour (lit through Gte_NormalColor when the header's flags
 // have 0x80), the page (Gpu_GetTPage(0, mode & 3, 0x2C0, 0x100), mode the
 // flags when they have 0x40, else 2), the CLUT (the quad's s16 +0 << 4, row
 // 0x1E3), semi-transparency by mode bit 6, and Gfx_CommitPrim(1, 0x48) only
