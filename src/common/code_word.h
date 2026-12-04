@@ -25,16 +25,17 @@
 //                  CodeTarget) and Low32 (OwnCode), so the machine code cannot
 //                  move (tools/codegen_same.py), as Low32's macro; CodeSlot32
 //                  is Slot32.
-//   narrow 64-bit: the same zero-extension through templates that check the
-//                  type; OwnCode is Low32's 4 GB check; CodeSlot32 is Slot32,
-//                  so no member of GameData changes type. The rows and thunks
-//                  a token names stay until stage D.
 //   based:         the lookup: CodeLookup, a table of 16-byte buckets over
 //                  Capcom's code range, built at start from the bind table,
 //                  and the own page (code words design 10.4, 10.5), a miss a
 //                  Fatal naming the word before the call; OwnCode, the own
 //                  page's token of the function (OwnToken, 10.6). Both are out
 //                  of line, in src/hook/bind.cpp.
+//   64-bit, not based: the launcher's compile alone (common/image_base.h, at
+//                  Fatal): the templates declared, never defined, so a use is
+//                  a link error; CodeSlot32 is Slot32. The narrow 64-bit
+//                  build's zero-extension went with that build in the
+//                  wide-image round's stage D (docs/wide-image-stage-d.md).
 //
 // Write them unqualified, as Low32 and Wide. T is a pointer type with no
 // comma outside parentheses (a macro argument: name it by an alias first);
@@ -67,15 +68,11 @@ void* CodeLookup(std::uint32_t word);
 std::uint32_t OwnToken(const void* function);
 #endif
 
-#if UINTPTR_MAX > 0xFFFFFFFFu
+#if defined(BOF3X_BASED)
 template <class W>
 [[gnu::always_inline]] inline void* CodeTargetOf(W w) {
     static_assert(std::is_integral_v<W> || std::is_enum_v<W>, "CodeTarget takes a code word, nothing else");
-#if defined(BOF3X_BASED)
     return CodeLookup(static_cast<std::uint32_t>(w));
-#else
-    return reinterpret_cast<void*>(static_cast<std::uintptr_t>(w));
-#endif
 }
 template <class T, class W>
 [[gnu::always_inline]] inline T CodeFnOf(W w) {
@@ -83,11 +80,7 @@ template <class T, class W>
                   "CodeFn gives a function pointer type; a data word goes through Wide(T, w), an untyped code "
                   "word through CodeTarget(w)");
     static_assert(std::is_integral_v<W> || std::is_enum_v<W>, "CodeFn takes a code word, nothing else");
-#if defined(BOF3X_BASED)
     return reinterpret_cast<T>(CodeLookup(static_cast<std::uint32_t>(w)));
-#else
-    return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-#endif
 }
 template <class F>
 [[gnu::always_inline]] inline std::uint32_t OwnCodeOf(F f, const char* file = __builtin_FILE(),
@@ -95,13 +88,20 @@ template <class F>
                                                       const char* function = __builtin_FUNCTION()) {
     static_assert(std::is_pointer_v<F> && std::is_function_v<std::remove_pointer_t<F>>,
                   "OwnCode takes a function of ours (&f); an object goes through Low32");
-#if defined(BOF3X_BASED)
     (void)file, (void)line, (void)function;
     return OwnToken(reinterpret_cast<const void*>(f));
-#else
-    return Low32(f, file, line, function);
-#endif
 }
+#define CodeTarget(w) (::bof3::CodeTargetOf(w))
+#define CodeFn(T, w) (::bof3::CodeFnOf<T>(w))
+#define OwnCode(f) (::bof3::OwnCodeOf(f))
+#elif UINTPTR_MAX > 0xFFFFFFFFu
+// A 64-bit compile that is not based (the launcher): declared, never defined.
+template <class W>
+void* CodeTargetOf(W w);
+template <class T, class W>
+T CodeFnOf(W w);
+template <class F>
+std::uint32_t OwnCodeOf(F f);
 #define CodeTarget(w) (::bof3::CodeTargetOf(w))
 #define CodeFn(T, w) (::bof3::CodeFnOf<T>(w))
 #define OwnCode(f) (::bof3::OwnCodeOf(f))
@@ -118,8 +118,7 @@ template <class F>
 // text log's, a refusal's message). It is no word of the game and is never
 // stored where the game reads one.
 //
-//   32-bit, narrow 64-bit: Low32(p), today's tokens and today's value (a macro,
-//                  so the narrow build's check names the caller as before).
+//   32-bit:        Low32(p), today's tokens and today's value (a macro).
 //   based:         our code lies outside the window, where Low32 traps; the
 //                  offset into our module (image::g_ownBase), what CallerText
 //                  prints as bof3x+offset (crt_rest.cpp). A Fatal past 4 GB of
@@ -147,8 +146,7 @@ template <class F>
 // the C++ start-up whether or not a fuzz runs. The fuzz runs only in the
 // hosted 32-bit build (each harness's Call is a Fatal in the based build), so
 // in the based build the key is made and never used to reach a function. The
-// 32-bit and narrow 64-bit builds keep Low32 (the harnesses' own KeyOf,
-// unchanged there).
+// 32-bit build keeps Low32 (the harnesses' own KeyOf, unchanged there).
 //
 //   based: a function in the window (Capcom's, through its Original) its word,
 //          as Low32 gives it; one of ours, which lies outside the window, the

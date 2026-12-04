@@ -1,7 +1,7 @@
 // The window probe for the based image (docs/wide-image-round.md, stage A group WA3;
 // docs/based-image-code-words.md): can a 64-bit process on this system reserve one
 // 4 GB window anywhere - above 4 GB where it can - and hold inside it, at the words
-// the game's records name, the ranges the narrow build holds below 4 GB today? A word
+// the game's records name, the ranges the narrow build held below 4 GB (retired in stage D)? A word
 // becomes an address by `base + word` and an address becomes a word by
 // `address - base`; nothing else changes. This is the based image's memory question,
 // asked where the low-memory probe (lowmem_probe.cpp) cannot hold: ARM64 macOS, whose
@@ -74,7 +74,7 @@ namespace {
 
 constexpr std::uint64_t k4G = 0x100000000ull;
 
-// The narrow build's layout (src/hook/exe_layout.h; src/hook/exe_host_posix.cpp).
+// The narrow build's layout as the probe was written (src/hook/exe_layout.h; src/hook/exe_host_posix.cpp).
 constexpr std::uint32_t kImageBase = 0x400000;
 constexpr std::uint32_t kStubVa = 0x401000;     // .stub: Capcom's code range, the trap
 constexpr std::uint32_t kGameVa = 0x5C4000;     // .rdata, .data, .bss
@@ -86,7 +86,7 @@ constexpr std::uint32_t kStackLo = 0x60000, kStackHi = 0x160000;   // a guard pa
 constexpr std::uint32_t kArenaWord = 0x80000000u;   // os/heap.h: [0x80000000, 4 GB) first
 constexpr std::uint64_t kArenaBytes = 1ull << 30;
 constexpr std::uint32_t kArenaCommit = 16u << 20;
-constexpr std::uint32_t kElfWord = 0x10000000;  // where the narrow ELF lies: nothing under (B)
+constexpr std::uint32_t kElfWord = 0x10000000;  // where the narrow ELF lay: nothing under (B)
 
 // The code words (docs/based-image-code-words.md): the bind table's top byte and span
 // (src/hook/bind.cpp kTops[0], image::kCodeLo..kCodeHi), and the own page after it.

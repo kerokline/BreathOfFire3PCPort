@@ -1,3 +1,9 @@
+// A record of the narrow 64-bit design. Stage D retired the narrow build
+// (docs/wide-image-stage-d.md, WD2-t): no build compiles this file, and its
+// answers are the evidence docs/x64-build-design.md cites. Kept as it ran (the
+// owner has not said remove); the based design's probes are
+// tools/platform_probe/window_probe_win.cpp and based_start_win.cpp.
+//
 // A 64-bit probe for docs/x64-build-design.md (the 64-bit build round, stage
 // A group XA2): what a 64-bit process on this machine gives the narrow image.
 //

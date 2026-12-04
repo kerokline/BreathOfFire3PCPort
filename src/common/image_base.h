@@ -71,13 +71,12 @@ inline constexpr std::uint32_t kBase = 0x400000;
 // CRT start-up, before DllMain - with no variable to set first and no test of
 // one at each of the ~17,000 places. The asm is not volatile and touches no
 // memory the compiler knows of, so a function reads it once (the value never
-// changes in a process's life). A 32-bit value on every host: the image lies
-// below 16 MB (host.cpp), and the 64-bit bof3x.exe is a fixed-base PE32+ the
-// loader maps at 0x400000 or not at all (no .reloc, no DYNAMIC_BASE;
-// x64-build-design.md 1), so the narrowing loses nothing. DetectHost checks
-// it against GetModuleHandle(nullptr), the hosts' identities and the 16 MB
-// window (host_win32.cpp, host.cpp). The launcher, which includes this header
-// through the generated one, never places an address.
+// changes in a process's life). A 32-bit value: the image lies below 16 MB
+// (host.cpp). DetectHost checks it against GetModuleHandle(nullptr), the
+// hosts' identities and the 16 MB window (host_win32.cpp, host.cpp). This is
+// the 32-bit Windows build's spelling alone; every 64-bit build reads the
+// variable below. The launcher, which includes this header through the
+// generated one, never places an address.
 //
 // Off Windows (docs/linux-round.md, "R3", found on the way): no process
 // environment block holds the image's base - fs and gs are the thread
@@ -91,8 +90,13 @@ inline constexpr std::uint32_t kBase = 0x400000;
 // 3.3, item 2): the based bof3x.exe is not the image - the image lies in the
 // window, at its word base 0x400000 or BOF3X_IMAGEBASE, which the start-up
 // sets (hook/exe_window_win32.cpp, bof3x.dll's .CRT$XCB entry) before any
-// initialiser - so the PEB's main-module base is not ImageBase() there.
-#if defined(_WIN32) && !defined(BOF3X_BASED)
+// initialiser - so the PEB's main-module base is not ImageBase() there. The
+// narrow 64-bit Windows build's PEB read (gs:0x60, ImageBaseAddress at
+// +0x10) went with that build in the wide-image round's stage D
+// (docs/wide-image-stage-d.md, WD2-b). A 64-bit compile that is not based -
+// the launcher's alone (below, at Fatal) - reads the variable too, which it
+// never defines: a use is a link error.
+#if defined(_WIN32) && !defined(BOF3X_BASED) && UINTPTR_MAX <= 0xFFFFFFFFu
 [[gnu::always_inline]] inline std::uint32_t ImageBase() {
 #if defined(__i386__)
     std::uint32_t base;
@@ -100,12 +104,6 @@ inline constexpr std::uint32_t kBase = 0x400000;
         "movl 8(%0), %0"
         : "=r"(base));
     return base;
-#elif defined(__x86_64__)
-    std::uintptr_t peb;
-    asm("movq %%gs:0x60, %0" : "=r"(peb));
-    std::uintptr_t base;
-    asm("movq 0x10(%1), %0" : "=r"(base) : "r"(peb));
-    return static_cast<std::uint32_t>(base);   // checked by SetHost (host.cpp)
 #else
 #error "ImageBase: no PEB read for this architecture (docs/x64-build-design.md 8)"
 #endif
@@ -143,22 +141,29 @@ void SetImageBase(std::uint32_t base);
 // A place in the image as its VA, for a message: the logs, symbols.toml and
 // the tools speak VAs (docs/relocatable-image-design.md 8, 9). The place is
 // 32 bits wide by the same rule; a native pointer that may lie anywhere is
-// narrowed by Low32() below, a Fatal at or above 4 GB.
+// narrowed by Low32() below, on the 64-bit build a Fatal outside the window.
 [[gnu::always_inline]] inline std::uint32_t VaOf(std::uint32_t place) { return place - ImageBase() + image::kBase; }
 
 // hook/log.h's Fatal, declared here so this header stays free of Windows (the
 // generated symbol header and the launcher include it). Only Low32 and
-// LowBlock name it, and only on the 64-bit build.
+// LowBlock name it, and only on the based build.
+//
+// A 64-bit compile that is not based: since the wide-image round's stage D no
+// game build is one (CMakeLists.txt and cmake/linux_target.cmake refuse
+// BOF3X_BASED OFF at 64 bits; the narrow 64-bit build is retired,
+// docs/wide-image-stage-d.md). The launcher's sources are, which include this
+// header through the generated one and place no address. There the doors
+// from a word to a place and back - Low32, LowBlock and Wide here, CodeFn,
+// CodeTarget and OwnCode in common/code_word.h - are declared and never
+// defined: a use is a link error that names the door, never a narrowing that
+// compiles.
 [[noreturn]] void Fatal(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
 
 // A native address as the 32-bit word the game's memory holds (docs/x64-
-// build-design.md 2 and 8.1): on the 32-bit build the cast; on the 64-bit
-// build a Fatal when the address lies at or above 4 GB - the loud trap for an
-// address the low-memory design missed, named by the caller's file, line and
-// function. The 64-bit process keeps everything the game can see below 4 GB by
-// placement (a fixed-base executable: the main stack, the heap, every
-// VirtualAlloc(nullptr), our DLL at 0x10000000), so a value that trips this is
-// a defect of the design to be named, not a number to truncate.
+// build-design.md 2 and 8.1): on the 32-bit build the cast; on the based
+// build a Fatal when the address lies outside the window - the loud trap for
+// an address the design missed, named by the caller's file, line and
+// function, a defect to be named, not a number to truncate.
 //
 // Two spellings, not one function with defaulted arguments: a
 // __builtin_FUNCTION() default puts the caller's name in .rdata even where
@@ -171,10 +176,9 @@ void SetImageBase(std::uint32_t base);
 // never as a function's address; p is evaluated once.
 //
 // On x86-64 it is a template over the pointer's type, not a function of
-// const void*: what the game's words hold includes our functions (a handler
-// table's cell, a stand-in a patch stores: `Low32(&OpenStandIn0)`), which
-// never convert to a data pointer, and the volatile objects the helpers take
-// (`Addr(const volatile void*)`). Anything that is not a pointer is refused
+// const void*: the volatile objects the helpers take (`Addr(const volatile
+// void*)`) and a function pointer, which is refused by its own message,
+// never convert to a data pointer. Anything that is not a pointer is refused
 // at compile time: a word, a Va or a Slot32 is not an address to narrow.
 //
 // The based build (docs/based-image-design.md 3.2): null gives 0; any other
@@ -193,7 +197,7 @@ namespace image {
 extern std::uintptr_t g_window BOF3_ASM_NAME(Bof3_Window);
 // The image's place for the asm that addresses it with a VA as the
 // displacement (design 2.1, 6): g_window + ImageBase() - 0x400000, what
-// Bof3_ImageMove is to the narrow builds' asm. Set with g_window; the asm
+// Bof3_ImageMove is to the 32-bit build's asm. Set with g_window; the asm
 // reads it as Bof3_ImageAt.
 extern std::uintptr_t g_imageAt BOF3_ASM_NAME(Bof3_ImageAt);
 }  // namespace image
@@ -215,16 +219,11 @@ template <class P>
     return static_cast<std::uint32_t>(v);
 }
 #elif UINTPTR_MAX > 0xFFFFFFFFu
+// A 64-bit compile that is not based (the launcher, above at Fatal): declared,
+// never defined.
 template <class P>
-[[gnu::always_inline]] inline std::uint32_t Low32(P p, const char* file = __builtin_FILE(), unsigned line = __builtin_LINE(),
-                                                  const char* function = __builtin_FUNCTION()) {
-    static_assert(std::is_pointer_v<P>, "Low32 narrows a pointer (an object's or a function's address), nothing else");
-    const auto v = reinterpret_cast<std::uintptr_t>(p);
-    if (v > 0xFFFFFFFFu)
-        Fatal("%s:%u %s: %p lies above 4 GB, where no word of the game can hold it (docs/x64-build-design.md 2)", file,
-              line, function, reinterpret_cast<const void*>(v));
-    return static_cast<std::uint32_t>(v);
-}
+std::uint32_t Low32(P p, const char* file = __builtin_FILE(), unsigned line = __builtin_LINE(),
+                    const char* function = __builtin_FUNCTION());
 #else
 #define Low32(p) (static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)))
 #endif
@@ -232,9 +231,9 @@ template <class P>
 
 // The function's name at global scope on x86-64, as the macro's is on i686:
 // the sites write Low32(p) unqualified from every namespace (the game files,
-// the hook files, the render shim), and the two builds must read one
-// spelling (measured: 4,755 "use of undeclared identifier 'Low32'" in 311
-// objects of the first x86_64 compile of the narrowed tree, 2026-11-01).
+// the hook files, the render shim), and the builds must read one spelling
+// (measured: 4,755 "use of undeclared identifier 'Low32'" in 311 objects of
+// the first x86_64 compile of the narrowed tree, 2026-11-01).
 #if UINTPTR_MAX > 0xFFFFFFFFu
 using ::bof3::Low32;
 #endif
@@ -257,13 +256,9 @@ namespace bof3 {
     return p;
 }
 #elif UINTPTR_MAX > 0xFFFFFFFFu
-[[gnu::always_inline]] inline void* LowBlock(void* p, unsigned bytes, const char* function = __builtin_FUNCTION()) {
-    if (reinterpret_cast<std::uintptr_t>(p) > 0xFFFFFFFFu)
-        Fatal("%s: a heap block of %u bytes at %p lies above 4 GB, where no word of the game can hold it "
-              "(docs/x64-build-design.md 5: the heap lies below 4 GB by the fixed-base executable's placement)",
-              function, bytes, p);
-    return p;
-}
+// A 64-bit compile that is not based (the launcher, above at Fatal): declared,
+// never defined.
+void* LowBlock(void* p, unsigned bytes, const char* function = __builtin_FUNCTION());
 #else
 [[gnu::always_inline]] inline void* LowBlock(void* p, unsigned) { return p; }
 #endif
@@ -279,17 +274,17 @@ namespace bof3 {
 //   32-bit:        a macro, the exact tokens of today's widening, so the
 //                  machine code cannot move (tools/codegen_same.py), as
 //                  Low32's macro (above).
-//   narrow 64-bit: the same zero-extension (a signed word converts as
-//                  static_cast<std::uintptr_t> converts it today), through a
-//                  template that refuses a function type.
 //   based:         a null word gives a null pointer, so the game's null tests
 //                  after a widening still hold (3.1); any other word is
-//                  window + word. A function type is refused here too.
+//                  window + word, through a template that refuses a function
+//                  type.
+//   64-bit, not based (the launcher, above at Fatal): the template declared,
+//                  never defined.
 //
 // Write it unqualified, Wide(T, w), as Low32. T is a pointer type with no
 // comma outside parentheses (a macro argument: name a template type by an
 // alias first); w is evaluated once.
-#if UINTPTR_MAX > 0xFFFFFFFFu
+#if defined(BOF3X_BASED)
 template <class T, class W>
 [[gnu::always_inline]] inline T WidenWord(W w) {
     static_assert(std::is_pointer_v<T>, "Wide gives a pointer type");
@@ -297,13 +292,13 @@ template <class T, class W>
                   "Wide of a function type: a code word becomes a function through CodeFn(T, w) "
                   "(docs/based-image-design.md 3.1, 9.1)");
     static_assert(std::is_integral_v<W> || std::is_enum_v<W>, "Wide widens a word, nothing else");
-#if defined(BOF3X_BASED)
     const auto word = static_cast<std::uint32_t>(w);
     return word ? reinterpret_cast<T>(image::g_window + word) : nullptr;
-#else
-    return reinterpret_cast<T>(static_cast<std::uintptr_t>(w));
-#endif
 }
+#define Wide(T, w) (::bof3::WidenWord<T>(w))
+#elif UINTPTR_MAX > 0xFFFFFFFFu
+template <class T, class W>
+T WidenWord(W w);
 #define Wide(T, w) (::bof3::WidenWord<T>(w))
 #else
 #define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
@@ -313,8 +308,8 @@ template <class T, class W>
 //
 // The game's COM calls (d3d.cpp's call types and its two Com helpers) pass
 // their arguments as 32-bit words, and the methods of ours they reach (the
-// render shim's) take pointers. On the 32-bit and the narrow 64-bit builds a
-// word is the address itself: WordArg is the word. In the based build it is a
+// render shim's) take pointers. On the 32-bit build a word is the address
+// itself: WordArg is the word. In the based build it is a
 // pointer-wide argument: a word goes as Wide makes it (window + word, null for
 // 0), so a pointer parameter receives the place and a 32-bit parameter (a
 // count, flags, a colour) reads the word back as the low half; a pointer of
@@ -342,8 +337,8 @@ using WordArg = std::uint32_t;
 // the entry's pointer type: reinterpret_cast<T *>(BOF3_IMG_AT(Img(va))). The
 // place is an image word, never 0.
 //
-//   32-bit, narrow 64-bit: the word itself, so the macros are today's tokens
-//                  (a pair of parentheses more) and the code cannot move.
+//   32-bit:        the word itself, so the macros are today's tokens (a pair
+//                  of parentheses more) and the code cannot move.
 //   based:         window + word: the image lies in the window, and the bare
 //                  word, an address below 4 GB, is nothing of the process's
 //                  (the based Windows exe's first start stopped on it: a
@@ -378,13 +373,13 @@ using WordArg = std::uint32_t;
 // as its type, T[N]. `static` is written in front of the macro as in front of
 // the declaration; an alignment is not (the based form is a reference, which
 // takes none): BOF3_IN_WINDOW_ALIGNED(A, T, name, ...) gives the object
-// alignas(A), with or without `static` in front. On the 32-bit and narrow
-// builds its alignas follows the name (`T name alignas(A)`, which appertains
+// alignas(A), with or without `static` in front. On the 32-bit build its
+// alignas follows the name (`T name alignas(A)`, which appertains
 // to the object as a leading alignas does), since `static alignas(A) T name`
 // does not compile.
 //
-//   32-bit and narrow 64-bit: the declaration as written (T name = init;),
-//                  so the code is unchanged by construction.
+//   32-bit:        the declaration as written (T name = init;), so the code
+//                  is unchanged by construction.
 //   based:         a reference, bound in a dynamic initialiser to a block of
 //                  the room of ours (a bump allocator inside the window,
 //                  design 2.2, 5.1), the object constructed there from the
@@ -449,7 +444,6 @@ struct alignas(A) Box {
 //
 //   32-bit:        DInputWord(p) is Low32(p); DInputOf(T, w) the widening's
 //                  tokens (macros, as Low32 and Wide).
-//   narrow 64-bit: Low32's check and the zero-extension.
 //   based:         the table's lookups, out of line, defined with the table
 //                  g_dinput at the end of game/platform/d_input.cpp (stage
 //                  B's handle unit, WB3b); the slots' stores and reads there

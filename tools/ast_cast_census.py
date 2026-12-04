@@ -7,8 +7,9 @@
     python tools/ast_cast_census.py BUILD_DIR --out FILE # write elsewhere
     options: --jobs N (default: the CPU count), --only SUBSTR (the units whose path holds it; no --check)
 
-BUILD_DIR is a configured based tree (`cmake --preset x86_64-based` or
-`linux-x86_64-based`) with its generated headers built (the targets
+BUILD_DIR is a configured based tree (`cmake --preset x86_64` or
+`linux-x86_64`: both build the based image since stage D, WD1-w and WD1-l,
+docs/wide-image-stage-d.md) with its generated headers built (the targets
 bof3x_symbols, bof3x_rebase, bof3x_suites); its compile_commands.json names
 the units. Each unit under src/ is parsed again by its own compiler with
 `-fsyntax-only -Xclang -ast-dump`, and two kinds of explicit cast are listed:
