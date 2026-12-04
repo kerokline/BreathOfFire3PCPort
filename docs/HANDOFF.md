@@ -69,7 +69,8 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
    `Scena17_Outro00` and site 28 on `myriaFightAndEnding`). Y2c has its recipe, `tools/recipes/genmelFlier.txt` (play
    with `--env BOF3X_TEXT_SPEED=1`; reaches `Scena03_GiveFlier` at recipe frame 10,359, [`scena_sc3.md`](scena_sc3.md)
    2.2); Y2d has `tools/recipes/fishFails.txt` and `fishFails2.txt` (reach `FishingPanel_S8Leave`). A resume entry no
-   take has proved is not built. Where Y2b falls against stage D is not in the owner's order: ask.
+   take has proved is not built. **Y2b runs beside stage D** (the owner, 2026-12-04): its files (the four scenario files, `field_7.cpp`,
+   `field_3.cpp`, `transition.cpp`) are none of stage D's; it lands before 1.0, which promises quicksaves across 1.x.
 
 3. **The x87 rewrite (IDEAS I75 step 1)**, after stage D. **The Pi's probes are run** (PR #319,
    [`x87-arm64-probes.md`](x87-arm64-probes.md), 2026-12-03): the low-memory and window probes pass on the owner's
