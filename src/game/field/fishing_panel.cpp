@@ -91,9 +91,9 @@ unsigned char PickedKind(const char* who) { return Picked(who)[6]; }
 
 // The two record pointers the stages read through (0x52B250 sets them to image
 // tables; read as they are).
-unsigned char* RecordA() { return reinterpret_cast<unsigned char*>(Effect1a_PanelScript); }
+unsigned char* RecordA() { return Wide(unsigned char*, Effect1a_PanelScript); }
 
-unsigned char* RecordB() { return reinterpret_cast<unsigned char*>(Effect1a_PanelSet); }
+unsigned char* RecordB() { return Wide(unsigned char*, Effect1a_PanelSet); }
 
 // A message of the script pools: MessagePools + the u16 at `cell`.
 const unsigned char* Pool(U cell) { return At(::bof3::Img(effect_1e::at::kPools.v) + Word(At(cell))); }

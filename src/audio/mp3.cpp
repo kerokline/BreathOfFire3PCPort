@@ -352,7 +352,31 @@ std::uint32_t FrameBytes(void* decoder) {
 
 // As Music_OpenDecoder opens, Music_Decode decodes and rewinds, Music_Release
 // destroys. `replay` frames are decoded again after Seek(0) and compared.
+#if defined(BOF3X_BASED)
+// The based build: the file's bytes in a block of the game's heap for one
+// DecodeAll. The callers read the file into a std::vector, on the C runtime's
+// heap, outside the window; the name size@address hands the decoder the bytes
+// as a word, which Open widens as window + word (Music_OpenDecoder's road). The
+// game's heap is the arena there, inside the window
+// (docs/based-image-design.md 5.3), so a copy there is a place a word names.
+// Freed when DecodeAll returns, on every road out.
+struct WindowCopy {
+    std::uint8_t* bytes;
+    WindowCopy(const std::uint8_t* data, std::uint32_t size) : bytes(static_cast<std::uint8_t*>(Crt_malloc(size ? size : 1))) {
+        if (!bytes) bof3::Fatal("DIV-0091: the game's heap has no %u bytes for a copy of the file to decode", size);
+        if (size) std::memcpy(bytes, data, size);
+    }
+    ~WindowCopy() { Crt_free(bytes); }
+    WindowCopy(const WindowCopy&) = delete;
+    WindowCopy& operator=(const WindowCopy&) = delete;
+};
+#endif
+
 void DecodeAll(const Entries& e, const std::uint8_t* data, std::uint32_t size, std::uint32_t replay, Run* run) {
+#if defined(BOF3X_BASED)
+    const WindowCopy copy(data, size);
+    data = copy.bytes;
+#endif
     *run = Run();
     void* decoder = nullptr;
     if (e.create(&decoder) != 0) return;

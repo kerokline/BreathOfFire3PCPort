@@ -759,7 +759,7 @@ extern "C" void __cdecl Rest_Begin(void) {
         return;
     }
     if (static_cast<unsigned char>(Cond_ByteFA) != 0xE ||
-        (SH_CALL(Flags_Test)(reinterpret_cast<const unsigned char*>(Chapter_FlagRow), 5) & 0xFF) == 0)
+        (SH_CALL(Flags_Test)(Wide(const unsigned char*, Chapter_FlagRow), 5) & 0xFF) == 0)
         SH_CALL(Flags_Set)(At(::bof3::Img(Cond_Flags_addr) + 0xa0), 0x77);
     SH_CALL(Transition_Start)(0);
     FieldS_State = static_cast<unsigned char>(FieldS_State + 1);
@@ -791,7 +791,7 @@ extern "C" void __cdecl Rest_PlaceParty(void) {
         return;
     }
     if (area == 0xBF && static_cast<unsigned char>(Cond_ByteFA) == 0xE) {
-        if ((SH_CALL(Flags_Test)(reinterpret_cast<const unsigned char*>(Chapter_FlagRow), 5) & 0xFF) != 0) {
+        if ((SH_CALL(Flags_Test)(Wide(const unsigned char*, Chapter_FlagRow), 5) & 0xFF) != 0) {
             FieldS_State = static_cast<unsigned char>(FieldS_State + 1);
             return;
         }

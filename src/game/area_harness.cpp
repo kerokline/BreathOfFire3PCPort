@@ -42,7 +42,14 @@ bool g_active = false;
 namespace {
 
 std::uint32_t Key(const void* p) { return Low32(p); }
+// A function's key: its address in the 32-bit and narrow builds; in the based
+// build, where a function of ours lies outside the window, HarnessKeyOf's
+// (common/code_word.h): the tables below are made at start-up in every build.
+#if defined(BOF3X_BASED)
+template <typename F> std::uint32_t KeyOf(F f) { return ::bof3::HarnessKeyOf(reinterpret_cast<const void*>(f)); }
+#else
 template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
+#endif
 
 // --- the random source and the recorders' log ---------------------------------
 

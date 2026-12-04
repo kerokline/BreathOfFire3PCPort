@@ -83,7 +83,7 @@ unsigned char MemberByte(unsigned m, unsigned offset) { return B(::bof3::Img(Obj
 
 // The flag bits are read from 0x929ED0 afresh for every call, as the
 // originals load the dword before each push.
-unsigned char* Bits() { return reinterpret_cast<unsigned char*>(Chapter_FlagRow); }
+unsigned char* Bits() { return Wide(unsigned char*, Chapter_FlagRow); }
 
 bool Flag(unsigned i) { return SH_CALL(Flags_Test)(Bits(), i) != 0; }   // test al, al
 

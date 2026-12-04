@@ -9,11 +9,14 @@
 // tools/crash_report.py reads the dump (Windows) or these lines (--log).
 #include "hook/crash.h"
 
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <thread>
 
 #include "bof3/symbols.gen.h"
+#include "common/image_base.h"
 #include "hook/bind.h"
 #include "hook/crash_report.h"
 #include "hook/host.h"
@@ -117,13 +120,9 @@ void NameWindowWord(long n, Access access, std::uint32_t word) {
             "without CodeFn",
             n, what, (unsigned)word, (unsigned)(word & 0xFFFFFFu), fn ? fn : va32 ? "no [[func]]" : "no bound VA",
             (unsigned)(va32 - start));
-    } else if (tokens_hi && word >= tokens_hi && word - tokens_hi < 0x1000) {
-        // the own page: import slots at 0..13, functions of ours from 16
-        // (OwnCode); g_own holds the function, not this reporter
-        const std::uint32_t entry = (word - tokens_hi) >> 4;
-        Log("CRASH %ld: a code word - %s the own page's word 0x%08X, entry %u (%s): a code word read as data, or "
-            "called without CodeFn",
-            n, what, (unsigned)word, (unsigned)entry, entry < 14 ? "an import slot" : "a function of ours");
+    } else if (char own[300]; OwnPageWord(word, own, sizeof own)) {
+        // the own page: the entry's function, from g_own (Bind_OwnEntry)
+        Log("CRASH %ld: a code word - %s %s: a code word read as data, or called without CodeFn", n, what, own);
     } else {
         Log("CRASH %ld: %s window word 0x%08X", n, what, (unsigned)word);
     }
@@ -131,6 +130,72 @@ void NameWindowWord(long n, Access access, std::uint32_t word) {
 #endif
 
 }  // namespace
+
+#if defined(BOF3X_BASED)
+// The own page (src/hook/bind.cpp, code words 10.1 and 10.6): the page after
+// the token range, Bind_TableHi(), 16 bytes an entry; entries 0..15 the import
+// slots' (0..13 used), 16..255 the functions of ours OwnToken gave a word.
+constexpr std::uint32_t kOwnPageBytes = 0x1000, kOwnStride = 16, kOwnFirst = 16;
+
+bool OwnPageWord(std::uint32_t word, char* out, size_t cap) {
+    const std::uint32_t page = Bind_TableHi();
+    if (!page || word - page >= kOwnPageBytes) return false;
+    const unsigned entry = (word - page) / kOwnStride, into = (word - page) % kOwnStride;
+    const void* fn = Bind_OwnEntry(entry);
+    char where[260 + 16];
+    if (fn) Where(reinterpret_cast<std::uintptr_t>(fn), where, sizeof where);
+    const char* kind = entry < kOwnFirst ? "an import slot's" : "a function of ours";
+    if (into)
+        std::snprintf(out, cap, "the own page's word 0x%08X, entry %u +0x%X (inside an entry: no word names it; the "
+                      "entry holds %s%s%s)",
+                      (unsigned)word, entry, into, fn ? kind : "nothing", fn ? ", " : "", fn ? where : "");
+    else if (fn)
+        std::snprintf(out, cap, "the own page's word 0x%08X, entry %u, %s, %s", (unsigned)word, entry, kind, where);
+    else
+        std::snprintf(out, cap, "the own page's word 0x%08X, entry %u, empty (no word was given for it)",
+                      (unsigned)word, entry);
+    return true;
+}
+
+void ForcedFault(bool own) {
+    if (own) {
+        // The entries are written on the start-up thread; this one only reads
+        // them, so the first function of ours to get a word is waited for (a
+        // bound of 30 s, then the plain fault, said so).
+        for (int tries = 0; tries < 3000; ++tries) {
+            for (unsigned k = kOwnFirst; k < kOwnPageBytes / kOwnStride; ++k) {
+                if (!Bind_OwnEntry(k)) continue;
+                const std::uint32_t word = Bind_TableHi() + kOwnStride * k;
+                Log("crash reporter: BOF3X_CRASH_TEST faulting now - a call of the own page's word 0x%08X (entry %u) "
+                    "through the window, without CodeFn",
+                    (unsigned)word, k);
+                // window + word, the native place of the word, called as it
+                // stands (the mistake CodeFn exists to prevent): the own page
+                // is no access, so this faults
+                const void* at = Wide(const void*, word);
+                reinterpret_cast<void (*)()>(const_cast<void*>(at))();
+                Fatal("crash reporter: a call of the own page's word 0x%08X returned (docs/based-image-code-words.md "
+                      "10.1: the page is no access)",
+                      (unsigned)word);
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        Log("crash reporter: BOF3X_CRASH_TEST: no function of ours had an own-page word after 30 s; the plain fault");
+    }
+    Log("crash reporter: BOF3X_CRASH_TEST faulting now");
+    volatile int* nowhere = BOF3_VALUE_IN_POINTER(reinterpret_cast<int*>(0x10));
+    std::printf("%d\n", *nowhere);
+}
+#else
+bool OwnPageWord(std::uint32_t, char*, size_t) { return false; }
+
+void ForcedFault(bool own) {
+    if (own) Log("crash reporter: BOF3X_CRASH_TEST: \":own\" is the based build's alone (no own page here); the plain fault");
+    Log("crash reporter: BOF3X_CRASH_TEST faulting now");
+    volatile int* nowhere = BOF3_VALUE_IN_POINTER(reinterpret_cast<int*>(0x10));
+    std::printf("%d\n", *nowhere);
+}
+#endif
 
 void SetRanges(std::uintptr_t engine_lo, std::uintptr_t engine_hi, std::uintptr_t image_lo, std::uintptr_t image_hi) {
     // Capcom's code range as this host maps it: BOF3.exe's .text, or the
@@ -271,7 +336,20 @@ void WriteReport(const Fault& f) {
         std::uintptr_t v = 0;
         if (!Peek(f.sp + off, &v, sizeof v)) break;
         if (!AfterCall(v)) continue;
-#if defined(__x86_64__)
+#if defined(BOF3X_BASED)
+        // The engine is position-independent (the ELF) or loaded where the
+        // system put it: a word in it with its module offset, "(bof3x+0x...)"
+        // as the first line's, which tools/crash_report.py names by offset.
+        if (v >= g_engine_lo && v < g_engine_hi) {
+            char at[260 + 16];
+            Where(v, at, sizeof at);
+            Log("CRASH %ld: stack +0x%04lX  0x%016llX  (%s)", n, (unsigned long)off, static_cast<unsigned long long>(v),
+                at);
+        } else {
+            Log("CRASH %ld: stack +0x%04lX  0x%016llX%s", n, (unsigned long)off, static_cast<unsigned long long>(v),
+                VaOf(v, va, sizeof va));
+        }
+#elif defined(__x86_64__)
         Log("CRASH %ld: stack +0x%04lX  0x%016llX%s%s", n, (unsigned long)off, static_cast<unsigned long long>(v),
             v >= g_engine_lo && v < g_engine_hi ? g_tag : "", VaOf(v, va, sizeof va));
 #else

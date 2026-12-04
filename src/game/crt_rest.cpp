@@ -14,6 +14,7 @@
 #include "game/crt_rest.h"
 
 
+#include <atomic>
 #include <cstdarg>
 #include <cstddef>
 #include <cstdint>
@@ -75,6 +76,28 @@ constexpr unsigned kMaxWidth = 8;
 // the DLL's own base). Off Windows there is no PE linker's __ImageBase: the
 // engine is the ELF itself, whose base the start-up records
 // (image::g_ownBase, exe_host_posix.cpp step 5), and the text says bof3x+.
+//
+// The based build (docs/based-image-design.md 9.2; code words shape 9): our
+// code lies outside the window, where Low32 traps, so the address is never
+// narrowed. A return into the image is tested natively against the image's
+// place in the window (window + ImageBase()); any other is CallerTag's offset
+// into our module (image::g_ownBase: the DLL's __ImageBase on Windows, the
+// ELF's base off it), with the text the narrow builds print.
+#if defined(BOF3X_BASED)
+const char* CallerText(const void* ret, char* out, std::size_t cap) {
+    const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(ret);
+    const std::uintptr_t image = ::bof3::image::g_window + ::bof3::ImageBase();
+    if (at - image < 0x58F000u)
+        std::snprintf(out, cap, "VA 0x%08X", static_cast<unsigned>(at - image + ::bof3::image::kBase));
+    else
+#if defined(_WIN32)
+        std::snprintf(out, cap, "bof3x.dll+0x%X", static_cast<unsigned>(CallerTag(ret)));
+#else
+        std::snprintf(out, cap, "bof3x+0x%X", static_cast<unsigned>(CallerTag(ret)));
+#endif
+    return out;
+}
+#else
 #if defined(_WIN32)
 extern "C" char __ImageBase;
 #endif
@@ -95,13 +118,24 @@ const char* CallerText(const void* ret, char* out, std::size_t cap) {
 #endif
     return out;
 }
+#endif
 
 [[noreturn]] void RefuseFormat(const char* fmt, const char* spec, std::size_t len, const void* caller) {
     char from[40];
+#if defined(BOF3X_BASED)
+    // The based build: a format of ours lies outside the window, where Low32
+    // traps, and the game's lies in it; either is printed as its native
+    // address, never narrowed (docs/based-image-design.md 9.2).
+    bof3::Fatal("Crt_sprintf: \"%s\" (at %p) has the conversion \"%.*s\", which no format of the game uses and "
+                "ours does not take (docs/crt-rest.md section 2.2); called from %s",
+                fmt, static_cast<const void*>(fmt), static_cast<int>(len), spec,
+                CallerText(caller, from, sizeof from));
+#else
     bof3::Fatal("Crt_sprintf: \"%s\" (at 0x%08X) has the conversion \"%.*s\", which no format of the game uses and "
                 "ours does not take (docs/crt-rest.md section 2.2); called from %s",
                 fmt, Low32(fmt), static_cast<int>(len), spec,
                 CallerText(caller, from, sizeof from));
+#endif
 }
 
 char* PutPadded(char* out, const char* prefix, const char* text, std::size_t len, unsigned width, bool zero) {
@@ -429,9 +463,16 @@ bof3::os::LowArena* OpenArena() {
     return arena;
 }
 
+// The arena once it is open, for LogArenaHighMark, which must not open it.
+std::atomic<bof3::os::LowArena*> g_opened{nullptr};
+
 // The arena, or null when the toolchain's heap serves; read once.
 bof3::os::LowArena* Arena() {
-    static bof3::os::LowArena* const arena = OpenArena();
+    static bof3::os::LowArena* const arena = [] {
+        bof3::os::LowArena* const a = OpenArena();
+        g_opened.store(a, std::memory_order_release);
+        return a;
+    }();
     return arena;
 }
 
@@ -468,6 +509,20 @@ extern "C" void __cdecl Crt_free(void* ptr) {
         return;
     }
     if (!a->Free(ptr)) bof3::Fatal("Crt_free(%p): inside the heap arena (BOF3X_ARENA) but not a live block (freed twice?)", ptr);
+}
+
+void crt_rest::LogArenaHighMark(const char* when) {
+    bof3::os::LowArena* const a = g_opened.load(std::memory_order_acquire);
+    if (!a) {
+        bof3::Log("heap        the arena at %s: not open (off, or no Crt_malloc yet): the toolchain's heap serves", when);
+        return;
+    }
+    const auto mb = [](std::size_t b) { return static_cast<double>(b) / (1u << 20); };
+    bof3::Log("heap        the arena at %s: its high mark %llu bytes (%.1f MB of %u MB), the used end now %llu, %llu "
+              "committed, %llu requested by live blocks",
+              when, static_cast<unsigned long long>(a->HighWater()), mb(a->HighWater()),
+              static_cast<unsigned>(a->Reserved() >> 20), static_cast<unsigned long long>(a->End()),
+              static_cast<unsigned long long>(a->Committed()), static_cast<unsigned long long>(a->InUse()));
 }
 
 std::size_t crt_rest::BlockBytes(const void* block) {

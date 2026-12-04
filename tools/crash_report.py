@@ -192,20 +192,22 @@ def exe_bytes(a, n, _cache={}):
 
 CRASH_LINE = re.compile(r'^CRASH (\d+): (.*)$')
 ENGINE_AT = re.compile(r'\(([^()\s]+)\+0x[0-9A-Fa-f]+\)')   # the fault line's "(bof3x+0x...)"
-ENGINE_TAG = re.compile(r'\s\s\(([^()\s]+)\)')                # a stack line's "  (bof3x)"
+ENGINE_TAG = re.compile(r'\s\s\(([^()\s]+?)(?:\+0x[0-9A-Fa-f]+)?\)')   # a stack line's "  (bof3x)", based "  (bof3x+0x...)"
 
 
 class ElfNames:
     """Addresses in the Linux engine, the ELF beside its log (src/hook/log.cpp
     LogOpen: bof3x -> bof3x.log), named by addr2line (llvm-addr2line, the
-    toolchain's on Windows; addr2line in the WSL). The ELF is linked at a fixed
-    address (-Ttext-segment, docs/linux-round.md LA2), so a CRASH line's
-    address is the ELF's own; a position-independent one is said and left
-    unnamed (said only for an ELF named by --elf: one found by the report's
-    name may be a library). Empty where there is no ELF or no addr2line."""
+    toolchain's on Windows; addr2line in the WSL). The narrow ELF is linked at
+    a fixed address (-Ttext-segment, docs/linux-round.md LA2), so a CRASH
+    line's address is the ELF's own. The based ELF is position-independent
+    (docs/based-image-design.md): its lines give "bof3x+0x..." offsets from
+    its first loaded byte, named by `pie` and `link` (the first PT_LOAD's
+    address, added to an offset). Empty where there is no ELF or no
+    addr2line."""
 
     def __init__(self, elf, quiet=False):
-        self.elf, self.tool, self.cache = None, None, {}
+        self.elf, self.tool, self.cache, self.pie, self.link = None, None, {}, False, 0
         if not elf or not os.path.isfile(elf):
             if elf and not quiet:
                 print(f'{elf}: no such file; its addresses are not named')
@@ -214,9 +216,22 @@ class ElfNames:
             head = f.read(18)
         if head[:4] != b'\x7fELF':
             return
-        if struct.unpack_from('<H', head, 16)[0] != 2:              # e_type: ET_EXEC
-            if not quiet:
-                print(f'{elf}: position-independent; its addresses are not named')
+        e_type = struct.unpack_from('<H', head, 16)[0]
+        if e_type == 3:                                              # ET_DYN: the based ELF
+            with open(elf, 'rb') as f:
+                eh = f.read(64)
+                if eh[4] != 2:
+                    return                                           # not ELFCLASS64
+                phoff, = struct.unpack_from('<Q', eh, 32)
+                phentsize, phnum = struct.unpack_from('<HH', eh, 54)
+                f.seek(phoff)
+                ph = f.read(phentsize * phnum)
+            loads = [struct.unpack_from('<Q', ph, i * phentsize + 16)[0] for i in range(phnum)
+                     if struct.unpack_from('<I', ph, i * phentsize)[0] == 1]   # PT_LOAD p_vaddr
+            if not loads:
+                return
+            self.pie, self.link = True, min(loads) & ~0xFFF
+        elif e_type != 2:                                            # ET_EXEC: the narrow ELF
             return
         self.tool = next((t for t in ('llvm-addr2line', 'addr2line') if shutil.which(t)), None)
         if not self.tool:
@@ -338,6 +353,11 @@ def read_log(path, name, elf=None, dll=None):
                     sm = re.match(r'stack \+0x[0-9A-Fa-f]+\s+0x([0-9A-Fa-f]+)', text)
                     if sm:
                         label = dll_names.name(int(sm.group(1), 16) - dll_base)
+            if elf_names.pie and not label and engine:
+                # the based ELF: any "bof3x+0x..." in the line (the fault, a
+                # stack word, an own-page entry's function), by its offset
+                hit = re.search(r'(?<![\w.])' + re.escape(engine) + r'\+0x([0-9A-Fa-f]+)', text)
+                own = elf_names.link + int(hit.group(1), 16) if hit else None
             rows.append((text, label, own))
         named = elf_names.name([own for _, _, own in rows if own is not None])
         for text, label, own in rows:

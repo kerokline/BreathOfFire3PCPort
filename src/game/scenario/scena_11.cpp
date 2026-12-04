@@ -64,7 +64,7 @@ VoidFn Entry(std::uint32_t table, int index) {
         static_cast<std::uint32_t>(Long(At(table + 4u * static_cast<std::uint32_t>(index)))));
 }
 
-unsigned char* Flags() { return reinterpret_cast<unsigned char*>(Chapter_FlagRow); }
+unsigned char* Flags() { return Wide(unsigned char*, Chapter_FlagRow); }
 
 unsigned char* EffectRecord(unsigned slot) { return rv::Bytes(Effect_Objects) + ((slot & 0xFFu) << 7); }
 

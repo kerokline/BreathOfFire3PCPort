@@ -484,7 +484,11 @@ void SelfTest() {
     // hashes as the page holding the VAs, each cell its own VA - two cells of
     // two VAs two different VAs, as Capcom's file holds them, whichever
     // function of ours serves them - and differs without the normalisation;
-    // a word one byte into a place is not renamed.
+    // a word one byte into a place is not renamed. In the based build our
+    // functions lie outside the window and no word holds their addresses; a
+    // function of ours is a word there as its own-page token (OwnCode), so (a)
+    // takes own-page words, which have no VA and must not be renamed either
+    // (docs/based-image-code-words.md 10.8).
     const unsigned rows = Bind_Rows();
     std::uint32_t nb = 0;
     auto hashb = [&](const unsigned char* page, bool dll) {
@@ -492,8 +496,13 @@ void SelfTest() {
     };
     for (std::uint32_t at = 0; at < kPage; at += 4) {
         std::uint32_t w = next() >> 8;   // data
+#if defined(BOF3X_BASED)
+        if ((next() >> 24) % 4 == 0)     // a data word equal to an own-page word, the based word of a function of ours
+            w = Bind_TableHi() + 16 * ((next() >> 8) % 256);
+#else
         if ((next() >> 24) % 4 == 0)     // a data word equal to one of our functions' addresses
             w = Low32(Bind_Ours(Bind_RowVa((next() >> 8) % rows)));
+#endif
         std::memcpy(raw + at, &w, 4);
     }
     if (hashb(raw, true) != HashPage(raw))

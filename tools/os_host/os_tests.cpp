@@ -2202,9 +2202,27 @@ void TestPlacedStack() {
     CHECK(ran);
     CHECK(seen.runs == 1);
     CHECK(seen.local >= lo && seen.local < hi);
+#if defined(_WIN32)
+    // Windows x86-64: the stack guarantee (64 KB, os/placed.h) makes the
+    // range's lowest pages its guard pages and raises StackLimit over them:
+    // CurrentStack answers [limit + 72 KB, base) on a range committed whole.
+    const auto during_lo = reinterpret_cast<std::uintptr_t>(seen.during.limit);
+    CHECK(during_lo == lo + 0x12000 && seen.during.base == reinterpret_cast<void*>(hi));
+    CHECK(seen.after_inner.limit == seen.during.limit && seen.after_inner.base == reinterpret_cast<void*>(hi));
+    MEMORY_BASIC_INFORMATION guard{};
+    CHECK(VirtualQuery(reinterpret_cast<const void*>(lo + 0x1000), &guard, sizeof guard) != 0);
+    CHECK((guard.Protect & PAGE_GUARD) != 0 && reinterpret_cast<std::uintptr_t>(guard.BaseAddress) == lo + 0x1000 &&
+          guard.RegionSize == 0x11000);
+    std::printf("placed: the stack guarantee: CurrentStack's limit 0x%llx (the block + 0x%llx), guard pages "
+                "0x%llx+0x%llx\n",
+                static_cast<unsigned long long>(during_lo), static_cast<unsigned long long>(during_lo - lo),
+                static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(guard.BaseAddress)),
+                static_cast<unsigned long long>(guard.RegionSize));
+#else
     CHECK(seen.during.limit == block && seen.during.base == reinterpret_cast<void*>(hi));
-    CHECK(seen.inner.base != seen.during.base && seen.inner.limit != nullptr);   // the own stack's own range
     CHECK(seen.after_inner.limit == block && seen.after_inner.base == reinterpret_cast<void*>(hi));
+#endif
+    CHECK(seen.inner.base != seen.during.base && seen.inner.limit != nullptr);   // the own stack's own range
     CHECK(seen.nested_refused);
     const os::StackRange after = os::CurrentStack();
     CHECK(after.base != reinterpret_cast<void*>(hi));

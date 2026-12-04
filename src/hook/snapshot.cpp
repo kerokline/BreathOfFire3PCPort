@@ -1740,7 +1740,10 @@ void OnOwnStack(const std::function<void()>& job) {
 enum class Request { None, Take, Load };
 volatile Request g_request = Request::None;
 unsigned g_request_slot = kFirstSlot;
-char g_overlay[128];
+// The line a take or load shows. Overlay_Text, a word of the game, names it:
+// the room of ours when based (docs/based-image-design.md 5.1;
+// docs/based-image-census.md 11.5).
+BOF3_IN_WINDOW(char[128], g_overlay);
 SnapshotLoadResult g_last_load;   // the last load's answer (Snapshot_LastLoad)
 
 void Show(const std::string& text) {

@@ -35,6 +35,42 @@
 //            switch that sets the same three fields but has no handler on the
 //            window stack; and with no filter set
 //
+// Stage C, WC0-p (docs/wide-image-stage-c.md section 4, R4 to R7), on the
+// window stack too:
+//
+//   messages a window created there (hidden, 64 x 64, off the screen) and its
+//            messages: WM_NCCREATE, WM_CREATE and WM_WINDOWPOSCHANGING come by
+//            the system's user-mode callbacks, a posted message and a timer by
+//            DispatchMessage, a sent one directly; a C++ throw caught inside
+//            the window procedure; and, in children, an access violation in the
+//            window procedure that nothing there handles - in a callback
+//            (WM_CREATE) and in a dispatched message - with the filter set
+//   d3d11    D3D11CreateDeviceAndSwapChain as render_d3d11.cpp calls it (the
+//            hardware driver, B8G8R8A8, one DISCARD buffer, windowed) on a
+//            hidden window, a clear and one Present
+//   dinput   DirectInput8Create with the executable's handle (the real
+//            hinstance, the owner's call 6), the system keyboard opened as
+//            d_input.cpp opens it; and the game's own form, DirectInputCreateA
+//            0x0700 from dinput.dll; what the image's word 0x400000 as the
+//            handle gets, said, not counted
+//   low 4 GB what lies below 4 GB once the driver and DirectInput are loaded
+//   overflow in children: recursion down the window stack into its closed
+//            guard (no guard page), with the reporter's shape (a vectored
+//            handler) or the filter, with and without SetThreadStackGuarantee;
+//            the window stack reshaped as a growable one (a guard page); and,
+//            as the control, the thread's own stack
+//   fallback os::ReserveAddrWindow with VirtualAlloc2 not found: the DLL's own
+//            import of GetProcAddress pointed at a shim that answers "not
+//            found" for VirtualAlloc2 alone - in this process after the start,
+//            and in a child from a .CRT$XCAB entry, so the .CRT$XCB entry
+//            itself takes the window by method (b)
+//   task     a task switch as the game's (rsp saved and loaded, ret on the
+//            other stack: two slices of the window stack), in a child
+//   CET      IMAGE_DLLCHARACTERISTICS_EX (the debug directory's type 20) read
+//            from the executable's and the DLL's files; the process's user
+//            shadow stack policy. The .sh also links an exe, and an exe and
+//            DLL, with /CETCOMPAT and runs them once
+//
 // Build and run: bash tools/platform_probe/based_start_win.sh [OUT_DIR] [RUNS].
 // x86-64 Windows only. Layout constants only; no game data. Not a player file.
 #ifndef _WIN32_WINNT
@@ -42,6 +78,12 @@
 #endif
 #include <windows.h>
 #include <dbghelp.h>
+#if !defined(PROBE_EXE)
+#define DIRECTINPUT_VERSION 0x0800
+#include <d3d11.h>
+#include <dinput.h>
+#include <dxgi.h>
+#endif
 
 #include <cstdarg>
 #include <cstdint>
@@ -69,6 +111,8 @@ int main(int argc, char** argv) { return Probe_Main(argc, argv); }
 #include "hook/exe_window.h"
 #include "os/own_stack.h"
 #include "os/placed.h"
+
+extern "C" IMAGE_DOS_HEADER __ImageBase;   // this DLL's own base (the PE linker's)
 
 // What the DLL's start-up gives the engine, stood in here: the probe links no
 // log and no host.cpp. SetImageBase and ImageBaseUnset as host.cpp's (the
@@ -149,6 +193,78 @@ void AfterReserve() {
     g_xcc_saw_window = g_reserved.ran ? 1 : 0;
 }
 __attribute__((section(".CRT$XCC"), used)) void (*const g_after_reserve)() = &AfterReserve;
+
+// ---- the fallback forced: VirtualAlloc2 not found --------------------------------------------------
+// os::ReserveAddrWindow looks VirtualAlloc2 up with GetProcAddress (addr_window.cpp
+// FindVirtualAlloc2), through this DLL's import of GetProcAddress. Pointing that
+// one import at ShimGetProcAddress, which answers "not found" for VirtualAlloc2
+// and passes every other name on, makes the shipped code take method (b), as on
+// a system without VirtualAlloc2, with nothing of it recompiled.
+using GetProcAddressFn = FARPROC(WINAPI*)(HMODULE, LPCSTR);
+GetProcAddressFn g_real_gpa = nullptr;
+volatile LONG g_va2_refused = 0;
+bool Eq(const char* a, const char* b) {
+    while (*a && *a == *b) ++a, ++b;
+    return *a == *b;
+}
+FARPROC WINAPI ShimGetProcAddress(HMODULE m, LPCSTR name) {
+    if (reinterpret_cast<std::uintptr_t>(name) > 0xFFFF && Eq(name, "VirtualAlloc2")) {
+        InterlockedIncrement(&g_va2_refused);
+        SetLastError(ERROR_PROC_NOT_FOUND);
+        return nullptr;
+    }
+    return g_real_gpa(m, name);
+}
+// This DLL's import address table entry for GetProcAddress, or null.
+ULONGLONG* GpaSlot() {
+    auto* const base = reinterpret_cast<std::uint8_t*>(&__ImageBase);
+    const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(base + __ImageBase.e_lfanew);
+    const IMAGE_DATA_DIRECTORY& dir = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT];
+    if (!dir.VirtualAddress) return nullptr;
+    for (auto* d = reinterpret_cast<IMAGE_IMPORT_DESCRIPTOR*>(base + dir.VirtualAddress); d->Name; ++d) {
+        auto* names = reinterpret_cast<IMAGE_THUNK_DATA64*>(base + (d->OriginalFirstThunk ? d->OriginalFirstThunk : d->FirstThunk));
+        auto* iat = reinterpret_cast<IMAGE_THUNK_DATA64*>(base + d->FirstThunk);
+        for (; names->u1.AddressOfData; ++names, ++iat) {
+            if (IMAGE_SNAP_BY_ORDINAL64(names->u1.Ordinal)) continue;
+            const auto* ibn = reinterpret_cast<const IMAGE_IMPORT_BY_NAME*>(base + names->u1.AddressOfData);
+            if (Eq(reinterpret_cast<const char*>(ibn->Name), "GetProcAddress")) return &iat->u1.Function;
+        }
+    }
+    return nullptr;
+}
+bool SetGpa(bool shim) {
+    ULONGLONG* const slot = GpaSlot();
+    if (!slot) return false;
+    DWORD old = 0;
+    if (!VirtualProtect(slot, sizeof *slot, PAGE_READWRITE, &old)) return false;
+    if (shim) {
+        if (!g_real_gpa) g_real_gpa = reinterpret_cast<GetProcAddressFn>(*slot);
+        *slot = reinterpret_cast<ULONGLONG>(&ShimGetProcAddress);
+    } else if (g_real_gpa) {
+        *slot = reinterpret_cast<ULONGLONG>(g_real_gpa);
+    }
+    VirtualProtect(slot, sizeof *slot, old, &old);
+    return true;
+}
+// In a child started with `--child fallback`: the shim set from .CRT$XCAB,
+// which sorts after the runtime's .CRT$XCA marker and before .CRT$XCB, so the
+// window entry runs with it.
+int g_xcab_step = -1, g_xcab_saw_window = -1, g_xcab_patched = -1;
+void ForceFallback() {
+    g_xcab_step = ++g_step;
+    g_xcab_saw_window = g_reserved.ran ? 1 : 0;
+    const char* cmd = GetCommandLineA();
+    for (const char* p = cmd; *p; ++p) {
+        static const char kWant[] = "--child fallback";
+        std::size_t i = 0;
+        while (kWant[i] && p[i] == kWant[i]) ++i;
+        if (!kWant[i]) {
+            g_xcab_patched = SetGpa(true) ? 1 : 0;
+            return;
+        }
+    }
+}
+__attribute__((section(".CRT$XCAB"), used)) void (*const g_force_fallback)() = &ForceFallback;
 
 // ---- output -------------------------------------------------------------------------------------
 
@@ -431,13 +547,441 @@ void OwnFromPlaced(void* p) {
     c->after = ReadLimits();
 }
 
+// ---- stage C (WC0-p): a window and its messages on the window stack ------------------------------
+
+bool OnWindowStack(std::uint32_t word) { return word >= kStackLo && word < kStackHi; }
+bool RangeIs(std::uint64_t lo, std::uint64_t hi, bool opened, char* why, std::size_t n);   // below
+const char* StateName(DWORD s);                                                            // below
+
+// The word of a local in the calling frame; 0 when it lies outside the window.
+__attribute__((noinline)) std::uint32_t HereWord() {
+    volatile char here = 0;
+    std::uint32_t w = 0;
+    return WordOf(&here, &w) ? w : 0;
+}
+
+struct WinCase {
+    HWND hwnd = nullptr;
+    DWORD create_err = 0;
+    std::uint32_t w_nccreate = 0, w_create = 0, w_poschanging = 0, w_posted = 0, w_sent = 0, w_timer = 0, w_destroy = 0;
+    int thrown = 0, timers = 0, destroyed = 0;
+    Limits during{};
+};
+WinCase* g_win = nullptr;
+int g_fault_in = 0;   // the children: 1 fault in WM_CREATE (a callback), 2 in the posted message (dispatched)
+constexpr UINT kPosted = WM_USER + 1, kSent = WM_USER + 2, kThrow = WM_USER + 3;
+const wchar_t kClass[] = L"based_start_win_probe";
+
+LRESULT CALLBACK ProbeWndProc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
+    WinCase* const c = g_win;
+    const std::uint32_t w = HereWord();
+    switch (m) {
+    case WM_NCCREATE: if (c) c->w_nccreate = w; break;
+    case WM_CREATE:
+        if (c) c->w_create = w;
+        if (g_fault_in == 1) (void)DeepFault(2);
+        break;
+    case WM_WINDOWPOSCHANGING: if (c && !c->w_poschanging) c->w_poschanging = w; break;
+    case kPosted:
+        if (c) c->w_posted = w;
+        if (g_fault_in == 2) (void)DeepFault(2);
+        return 0;
+    case kSent: if (c) c->w_sent = w; return 0;
+    case kThrow: if (c) ThrowCatch(&c->thrown); return 0;
+    case WM_TIMER:
+        if (c) c->w_timer = w, ++c->timers;
+        KillTimer(h, wp);
+        return 0;
+    case WM_DESTROY: if (c) c->w_destroy = w, c->destroyed = 1; break;
+    default: break;
+    }
+    return DefWindowProcW(h, m, wp, lp);
+}
+
+bool RegisterProbeClass() {
+    WNDCLASSEXW wc{};
+    wc.cbSize = sizeof wc;
+    wc.lpfnWndProc = &ProbeWndProc;
+    wc.hInstance = GetModuleHandleW(nullptr);   // the executable's: the real hinstance
+    wc.lpszClassName = kClass;
+    return RegisterClassExW(&wc) != 0 || GetLastError() == ERROR_CLASS_ALREADY_EXISTS;
+}
+
+// A hidden window, small and off the screen: never shown.
+HWND HiddenWindow() {
+    return CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, kClass, L"based_start_win", WS_POPUP, -32000, -32000, 64, 64,
+                           nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+}
+
+// Pump this thread's messages until `done` or `ms` pass.
+void Pump(DWORD ms, const volatile int* done) {
+    const ULONGLONG until = GetTickCount64() + ms;
+    for (;;) {
+        MSG msg;
+        while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE)) {
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+        if ((done && *done) || GetTickCount64() >= until) return;
+        MsgWaitForMultipleObjects(0, nullptr, FALSE, 10, QS_ALLINPUT);
+    }
+}
+
+void WindowOnPlaced(void* p) {
+    auto* c = static_cast<WinCase*>(p);
+    g_win = c;
+    if (!RegisterProbeClass()) {
+        c->create_err = GetLastError();
+        return;
+    }
+    c->hwnd = HiddenWindow();
+    if (!c->hwnd) {
+        c->create_err = GetLastError();
+        g_win = nullptr;
+        return;
+    }
+    c->during = ReadLimits();
+    SetWindowPos(c->hwnd, nullptr, -32000, -32000, 48, 48, SWP_NOZORDER | SWP_NOACTIVATE);   // a callback: WM_WINDOWPOSCHANGING
+    PostMessageW(c->hwnd, kPosted, 0, 0);
+    SendMessageW(c->hwnd, kSent, 0, 0);
+    SendMessageW(c->hwnd, kThrow, 0, 0);
+    SetTimer(c->hwnd, 1, 10, nullptr);
+    Pump(3000, &c->timers);
+    DestroyWindow(c->hwnd);
+    Pump(50, nullptr);
+    g_win = nullptr;
+}
+
+// ---- stage C: a Direct3D 11 device and a present on the window stack -----------------------------
+
+struct D3DCase {
+    HRESULT create = E_FAIL, present = E_FAIL, clear_rtv = E_FAIL;
+    D3D_FEATURE_LEVEL level{};
+    std::uint32_t word = 0;
+    char adapter[128] = "";
+    unsigned vendor = 0, device = 0;
+    DWORD window_err = 0;
+};
+template <class T> void Release(T*& p) {
+    if (p) p->Release();
+    p = nullptr;
+}
+void D3DOnPlaced(void* p) {
+    auto* c = static_cast<D3DCase*>(p);
+    c->word = HereWord();
+    if (!RegisterProbeClass()) {
+        c->window_err = GetLastError();
+        return;
+    }
+    HWND hwnd = HiddenWindow();
+    if (!hwnd) {
+        c->window_err = GetLastError();
+        return;
+    }
+    // render_d3d11.cpp's description (BOF3X_SWAP unset): one DISCARD buffer.
+    DXGI_SWAP_CHAIN_DESC sd = {};
+    sd.BufferCount = 1;
+    sd.BufferDesc.Width = 64;
+    sd.BufferDesc.Height = 64;
+    sd.BufferDesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+    sd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+    sd.OutputWindow = hwnd;
+    sd.SampleDesc.Count = 1;
+    sd.Windowed = TRUE;
+    sd.SwapEffect = DXGI_SWAP_EFFECT_DISCARD;
+    const D3D_FEATURE_LEVEL levels[] = {D3D_FEATURE_LEVEL_11_0, D3D_FEATURE_LEVEL_10_1, D3D_FEATURE_LEVEL_10_0};
+    IDXGISwapChain* swap = nullptr;
+    ID3D11Device* dev = nullptr;
+    ID3D11DeviceContext* ctx = nullptr;
+    c->create = D3D11CreateDeviceAndSwapChain(nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, D3D11_CREATE_DEVICE_BGRA_SUPPORT, levels, 3,
+                                              D3D11_SDK_VERSION, &sd, &swap, &dev, &c->level, &ctx);
+    if (SUCCEEDED(c->create)) {
+        IDXGIDevice* dxgi = nullptr;
+        if (SUCCEEDED(dev->QueryInterface(__uuidof(IDXGIDevice), reinterpret_cast<void**>(&dxgi)))) {
+            IDXGIAdapter* adapter = nullptr;
+            DXGI_ADAPTER_DESC desc{};
+            if (SUCCEEDED(dxgi->GetAdapter(&adapter)) && SUCCEEDED(adapter->GetDesc(&desc))) {
+                WideCharToMultiByte(CP_UTF8, 0, desc.Description, -1, c->adapter, sizeof c->adapter, nullptr, nullptr);
+                c->vendor = desc.VendorId;
+                c->device = desc.DeviceId;
+            }
+            Release(adapter);
+            Release(dxgi);
+        }
+        ID3D11Texture2D* back = nullptr;
+        ID3D11RenderTargetView* rtv = nullptr;
+        c->clear_rtv = swap->GetBuffer(0, __uuidof(ID3D11Texture2D), reinterpret_cast<void**>(&back));
+        if (SUCCEEDED(c->clear_rtv)) c->clear_rtv = dev->CreateRenderTargetView(back, nullptr, &rtv);
+        if (SUCCEEDED(c->clear_rtv)) {
+            const float colour[4] = {0.f, 0.f, 0.f, 1.f};
+            ctx->OMSetRenderTargets(1, &rtv, nullptr);
+            ctx->ClearRenderTargetView(rtv, colour);
+        }
+        c->present = swap->Present(0, 0);
+        if (ctx) ctx->ClearState();
+        Release(rtv);
+        Release(back);
+    }
+    Release(swap);
+    Release(ctx);
+    Release(dev);
+    DestroyWindow(hwnd);
+    Pump(50, nullptr);
+}
+
+// ---- stage C: DirectInput on the window stack ----------------------------------------------------
+
+struct DInputCase {
+    HRESULT create8 = E_FAIL, device8 = E_FAIL, format8 = E_FAIL, coop8 = E_FAIL, acquire8 = E_FAIL, state8 = E_FAIL;
+    HRESULT create7 = E_FAIL, device7 = E_FAIL, create7_word = E_FAIL;
+    void* hinstance = nullptr;
+    std::uint32_t word = 0;
+    DWORD window_err = 0;
+    bool have7 = false;
+};
+void DInputOnPlaced(void* p) {
+    auto* c = static_cast<DInputCase*>(p);
+    c->word = HereWord();
+    if (!RegisterProbeClass()) {
+        c->window_err = GetLastError();
+        return;
+    }
+    HWND hwnd = HiddenWindow();
+    if (!hwnd) {
+        c->window_err = GetLastError();
+        return;
+    }
+    HINSTANCE const hinst = GetModuleHandleW(nullptr);
+    c->hinstance = hinst;
+    IDirectInput8W* di = nullptr;
+    c->create8 = DirectInput8Create(hinst, DIRECTINPUT_VERSION, IID_IDirectInput8W, reinterpret_cast<void**>(&di), nullptr);
+    if (SUCCEEDED(c->create8) && di) {
+        IDirectInputDevice8W* kb = nullptr;
+        c->device8 = di->CreateDevice(GUID_SysKeyboard, &kb, nullptr);
+        if (SUCCEEDED(c->device8) && kb) {
+            c->format8 = kb->SetDataFormat(&c_dfDIKeyboard);
+            c->coop8 = kb->SetCooperativeLevel(hwnd, DISCL_NONEXCLUSIVE | DISCL_BACKGROUND);
+            c->acquire8 = kb->Acquire();
+            BYTE keys[256];
+            c->state8 = kb->GetDeviceState(sizeof keys, keys);
+            kb->Unacquire();
+            kb->Release();
+        }
+        di->Release();
+    }
+    // The game's form (d_input.cpp OpenDirectInput): dinput.dll's DirectInputCreateA, version 0x0700.
+    using CreateA = HRESULT(WINAPI*)(HINSTANCE, DWORD, void**, IUnknown*);
+    if (HMODULE dll = LoadLibraryA("dinput.dll")) {
+        if (auto create = reinterpret_cast<CreateA>(reinterpret_cast<void*>(GetProcAddress(dll, "DirectInputCreateA")))) {
+            c->have7 = true;
+            IUnknown* d7 = nullptr;
+            c->create7 = create(hinst, 0x0700, reinterpret_cast<void**>(&d7), nullptr);
+            if (SUCCEEDED(c->create7) && d7) {
+                // IDirectInputA::CreateDevice is the vtable's fourth entry (+0x18 on x86-64).
+                using CreateDev = HRESULT(STDMETHODCALLTYPE*)(IUnknown*, REFGUID, IUnknown**, IUnknown*);
+                IUnknown* kb = nullptr;
+                c->device7 = reinterpret_cast<CreateDev const*>(*reinterpret_cast<void* const* const*>(d7))[3](d7, GUID_SysKeyboard, &kb, nullptr);
+                if (kb) kb->Release();
+                d7->Release();
+            }
+            IUnknown* bad = nullptr;
+            c->create7_word = create(reinterpret_cast<HINSTANCE>(static_cast<std::uintptr_t>(0x400000)), 0x0700,
+                                     reinterpret_cast<void**>(&bad), nullptr);
+            if (bad) bad->Release();
+        }
+    }
+    DestroyWindow(hwnd);
+    Pump(50, nullptr);
+}
+
+// ---- stage C: what lies below 4 GB -------------------------------------------------------------
+
+void SayLow4G() {
+    unsigned n = 0;
+    std::uint64_t bytes = 0;
+    for (std::uint64_t a = 0x10000; a < 0x100000000ull;) {
+        MEMORY_BASIC_INFORMATION m{};
+        if (!VirtualQuery(reinterpret_cast<void*>(a), &m, sizeof m)) break;
+        const auto lo = reinterpret_cast<std::uintptr_t>(m.BaseAddress);
+        if (m.State != MEM_FREE) {
+            char name[MAX_PATH] = "";
+            if (m.Type == MEM_IMAGE) GetModuleFileNameA(static_cast<HMODULE>(m.AllocationBase), name, sizeof name);
+            Say("  0x%08llX  0x%09llX bytes  %s %s%s%s", U(lo), U(m.RegionSize), StateName(m.State),
+                m.Type == MEM_IMAGE ? "image" : m.Type == MEM_MAPPED ? "mapped" : "private", *name ? " " : "", name);
+            ++n;
+            bytes += m.RegionSize;
+        }
+        a = lo + m.RegionSize;
+    }
+    Say("  %u ranges below 4 GB, 0x%llX bytes reserved or committed", n, U(bytes));
+}
+
+// ---- stage C: CET, the extended DLL characteristics ----------------------------------------------
+
+// IMAGE_DLLCHARACTERISTICS_EX from a PE file's debug directory (type 20,
+// IMAGE_DEBUG_TYPE_EX_DLLCHARACTERISTICS): found, and its value.
+bool ReadExCharacteristics(const char* path, bool* found, DWORD* value) {
+    *found = false;
+    *value = 0;
+    HANDLE f = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return false;
+    HANDLE m = CreateFileMappingA(f, nullptr, PAGE_READONLY, 0, 0, nullptr);
+    const auto* view = m ? static_cast<const std::uint8_t*>(MapViewOfFile(m, FILE_MAP_READ, 0, 0, 0)) : nullptr;
+    bool ok = false;
+    if (view) {
+        const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(view);
+        const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS64*>(view + dos->e_lfanew);
+        if (dos->e_magic == IMAGE_DOS_SIGNATURE && nt->Signature == IMAGE_NT_SIGNATURE &&
+            nt->OptionalHeader.Magic == IMAGE_NT_OPTIONAL_HDR64_MAGIC) {
+            ok = true;
+            const IMAGE_DATA_DIRECTORY& dd = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_DEBUG];
+            const auto* sec = IMAGE_FIRST_SECTION(nt);
+            for (unsigned s = 0; dd.VirtualAddress && s < nt->FileHeader.NumberOfSections; ++s) {
+                if (dd.VirtualAddress < sec[s].VirtualAddress || dd.VirtualAddress >= sec[s].VirtualAddress + sec[s].SizeOfRawData)
+                    continue;
+                const auto* e = reinterpret_cast<const IMAGE_DEBUG_DIRECTORY*>(view + sec[s].PointerToRawData +
+                                                                              (dd.VirtualAddress - sec[s].VirtualAddress));
+                for (unsigned i = 0; i < dd.Size / sizeof *e; ++i)
+                    if (e[i].Type == 20 && e[i].SizeOfData >= 4) {
+                        *found = true;
+                        *value = *reinterpret_cast<const DWORD*>(view + e[i].PointerToRawData);
+                    }
+            }
+        }
+        UnmapViewOfFile(view);
+    }
+    if (m) CloseHandle(m);
+    CloseHandle(f);
+    return ok;
+}
+
+}  // namespace
+
+// ---- stage C: a task switch as the game's: rsp saved, rsp loaded, ret on the other stack -------
+// ProbeSwap(save, load): the callee-saved registers pushed on this stack, rsp
+// stored to *save, rsp = load, the other stack's registers popped, ret there.
+// No unwind data, as a switch the system never unwinds through.
+extern "C" void ProbeSwap(void** save, void* load);
+__asm__(".text\n"
+        ".p2align 4\n"
+        ".globl ProbeSwap\n"
+        "ProbeSwap:\n"
+        "  pushq %rbp\n  pushq %rbx\n  pushq %rdi\n  pushq %rsi\n"
+        "  pushq %r12\n  pushq %r13\n  pushq %r14\n  pushq %r15\n"
+        "  subq $168, %rsp\n"
+        "  movdqu %xmm6, 0(%rsp)\n  movdqu %xmm7, 16(%rsp)\n  movdqu %xmm8, 32(%rsp)\n  movdqu %xmm9, 48(%rsp)\n"
+        "  movdqu %xmm10, 64(%rsp)\n  movdqu %xmm11, 80(%rsp)\n  movdqu %xmm12, 96(%rsp)\n  movdqu %xmm13, 112(%rsp)\n"
+        "  movdqu %xmm14, 128(%rsp)\n  movdqu %xmm15, 144(%rsp)\n"
+        "  movq %rsp, (%rcx)\n"
+        "  movq %rdx, %rsp\n"
+        "  movdqu 0(%rsp), %xmm6\n  movdqu 16(%rsp), %xmm7\n  movdqu 32(%rsp), %xmm8\n  movdqu 48(%rsp), %xmm9\n"
+        "  movdqu 64(%rsp), %xmm10\n  movdqu 80(%rsp), %xmm11\n  movdqu 96(%rsp), %xmm12\n  movdqu 112(%rsp), %xmm13\n"
+        "  movdqu 128(%rsp), %xmm14\n  movdqu 144(%rsp), %xmm15\n"
+        "  addq $168, %rsp\n"
+        "  popq %r15\n  popq %r14\n  popq %r13\n  popq %r12\n"
+        "  popq %rsi\n  popq %rdi\n  popq %rbx\n  popq %rbp\n"
+        "  retq\n");
+
+namespace {
+
+void* g_main_sp = nullptr;
+void* g_task_sp = nullptr;
+volatile std::uint32_t g_task_word = 0;
+volatile int g_task_rounds = 0;
+[[noreturn]] void TaskEntry() {
+    for (;;) {
+        g_task_word = HereWord();
+        g_task_rounds = g_task_rounds + 1;
+        ProbeSwap(&g_task_sp, g_main_sp);
+    }
+}
+// A fresh task's stack below `top` (16-aligned): the frame ProbeSwap pops,
+// then TaskEntry as the address its ret takes, then a null return address for
+// TaskEntry at an rsp of 8 mod 16, as after a call, with 32 bytes of home space.
+void* NewTask(std::uint8_t* top) {
+    auto* entry_rsp = reinterpret_cast<std::uint64_t*>(top - 40);
+    entry_rsp[0] = 0;
+    entry_rsp[-1] = reinterpret_cast<std::uint64_t>(&TaskEntry);
+    std::uint8_t* load = reinterpret_cast<std::uint8_t*>(entry_rsp - 1) - 8 * 8 - 168;
+    std::memset(load, 0, 8 * 8 + 168);
+    return load;
+}
+void TaskSwitchOnPlaced(void* p) {
+    auto* r = static_cast<int*>(p);
+    // The first of the window stack's four task slices (0x40000 each) holds the task.
+    g_task_sp = NewTask(At(kStackLo + 0x40000));
+    for (int i = 0; i < 3; ++i) ProbeSwap(&g_main_sp, g_task_sp);
+    *r = g_task_rounds == 3 && g_task_word >= kStackLo && g_task_word < kStackLo + 0x40000 ? 1 : 2;
+}
+
 // ---- children: the cases that end a process -----------------------------------------------------
 
 LONG WINAPI ProbeFilter(EXCEPTION_POINTERS* ep) {
     // Engine_Main's Unhandled stands here: it ends the process with its own code.
     const DWORD code = ep->ExceptionRecord->ExceptionCode;
-    TerminateProcess(GetCurrentProcess(), code == 0xC0000005u ? 0x5EF1u : 0x5EF2u);
+    TerminateProcess(GetCurrentProcess(), code == 0xC0000005u ? 0x5EF1u : code == 0xC00000FDu ? 0x5EF6u : 0x5EF2u);
     return EXCEPTION_EXECUTE_HANDLER;
+}
+
+// The crash reporter's shape (crash_win32.cpp): a vectored handler, first; here
+// it ends the process with a code that says it ran and what it saw.
+LONG CALLBACK EndingHandler(EXCEPTION_POINTERS* ep) {
+    const DWORD code = ep->ExceptionRecord->ExceptionCode;
+    TerminateProcess(GetCurrentProcess(), code == 0xC0000005u ? 0x5EF3u : code == 0xC00000FDu ? 0x5EF4u : 0x5EF5u);
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
+// Recursion with 1 KB frames until the stack ends.
+volatile int g_never = 0;
+__attribute__((noinline)) int Eat(int n) {
+    volatile char pad[1024];
+    pad[0] = static_cast<char>(n);
+    if (g_never) return 0;
+    return Eat(n + 1) + pad[0];
+}
+struct Overflow {
+    bool guarantee = false, grown = false;
+    const char* path = nullptr;   // the stack's lowest pages and the thread block, written for the parent
+};
+// The regions of words [kStackGuard.lo, kStackLo + 0x30000) and the thread block's
+// StackLimit and GuaranteedStackBytes (TEB + 0x1748 on x86-64), to `path`.
+void WriteStackBottom(const char* path, const char* when) {
+    FILE* f = path ? std::fopen(path, "a") : nullptr;
+    if (!f) return;
+    const NT_TIB* tib = reinterpret_cast<const NT_TIB*>(NtCurrentTeb());
+    std::uint32_t lim = 0;
+    WordOf(tib->StackLimit, &lim);
+    std::fprintf(f, "%s: StackLimit word 0x%X, GuaranteedStackBytes 0x%lX\n", when, (unsigned)lim,
+                 (unsigned long)*reinterpret_cast<const ULONG*>(reinterpret_cast<const char*>(NtCurrentTeb()) + 0x1748));
+    for (std::uint64_t a = layout::kStackGuard.lo; a < kStackLo + 0x30000ull;) {
+        MEMORY_BASIC_INFORMATION m{};
+        if (!VirtualQuery(At(static_cast<std::uint32_t>(a)), &m, sizeof m)) break;
+        const std::uint64_t end = reinterpret_cast<std::uintptr_t>(m.BaseAddress) + m.RegionSize - bof3::image::g_window;
+        std::fprintf(f, "  words 0x%06llX..0x%06llX %s, protect 0x%lX%s\n", U(a), U(end), StateName(m.State), m.Protect,
+                     (m.Protect & PAGE_GUARD) ? " (PAGE_GUARD)" : "");
+        a = end;
+    }
+    std::fclose(f);
+}
+void OverflowOnStack(void* p) {
+    const auto* o = static_cast<const Overflow*>(p);
+    WriteStackBottom(o->path, "before");
+    if (o->grown) {
+        // The window stack reshaped as a thread's growable stack: the top 128 KB
+        // committed, a guard page under it, the rest decommitted, StackLimit at
+        // the committed bottom; DeallocationStack stays the window stack's bottom.
+        const std::uint32_t keep = kStackHi - 0x20000;
+        VirtualFree(At(kStackLo), keep - 0x1000 - kStackLo, MEM_DECOMMIT);
+        DWORD old = 0;
+        VirtualProtect(At(keep - 0x1000), 0x1000, PAGE_READWRITE | PAGE_GUARD, &old);
+        reinterpret_cast<NT_TIB*>(NtCurrentTeb())->StackLimit = At(keep);
+    }
+    if (o->guarantee) {
+        ULONG bytes = 0x10000;
+        if (!SetThreadStackGuarantee(&bytes)) TerminateProcess(GetCurrentProcess(), 0x5EF7u);
+    }
+    if (o->grown || o->guarantee) WriteStackBottom(o->path, o->guarantee ? "after SetThreadStackGuarantee" : "after the reshape");
+    (void)Eat(0);
 }
 
 void UnhandledFault(void*) { (void)DeepFault(4); }
@@ -446,9 +990,65 @@ void UnhandledThrow(void*) {
     (void)v;
 }
 
-int Child(const char* mode) {
+void LookAndCount(void* p) { Look(p); }
+
+// `--child fallback FILE`: the window the .CRT$XCB entry took with VirtualAlloc2
+// not found, written to FILE for the parent; exit 0 when it is right.
+int FallbackChild(const char* path) {
+    FILE* out = path ? std::fopen(path, "w") : nullptr;
+    if (!out) return 0x13;
+    const std::uint64_t w = g_reserved.window.base;
+    OnStack o;
+    const bool ran = w && !g_reserved.stack_error && bof3::os::RunOnPlacedStack(At(kStackLo), At(kStackHi), &LookAndCount, &o);
+    char why[160] = "";
+    const bool rows = w && RangeIs(kStackLo, kStackHi, true, why, sizeof why) && RangeIs(layout::kGame.lo, layout::kGame.hi, true, why, sizeof why) &&
+                      RangeIs(layout::kStub.lo, layout::kStub.hi, false, why, sizeof why);
+    std::fprintf(out, "steps: .CRT$XCAB %d (saw the window entry's record: %d; the shim set: %d), .CRT$XCC %d\n", g_xcab_step,
+                 g_xcab_saw_window, g_xcab_patched, g_xcc_step);
+    std::fprintf(out, "VirtualAlloc2 lookups refused by the shim: %ld\n", static_cast<long>(g_va2_refused));
+    std::fprintf(out, "the window: base 0x%llX, hint 0x%llX, error %d; image error %lu, stack error %lu\n", U(w),
+                 U(g_reserved.window.hint), g_reserved.window.error, (unsigned long)g_reserved.image_error,
+                 (unsigned long)g_reserved.stack_error);
+    std::fprintf(out, "on the window stack: %s, a local at word 0x%X; the stack, .game and .stub as the table says: %s%s\n",
+                 ran ? "ran" : "did not run", (unsigned)o.local_word, rows ? "yes" : "no: ", why);
+    std::fclose(out);
+    const bool ok = g_xcab_patched == 1 && g_xcab_saw_window == 0 && g_va2_refused >= 1 && w && w % layout::kWindowBytes == 0 &&
+                    w >= layout::kWindowBytes && g_reserved.window.hint == 0 && g_reserved.image_error == 0 && ran &&
+                    OnWindowStack(o.local_word) && rows;
+    return ok ? 0 : 0x20;
+}
+
+int Child(const char* mode, const char* path) {
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
+    if (std::strcmp(mode, "fallback") == 0) return FallbackChild(path);
     if (!g_reserved.window.base || g_reserved.stack_error) return 0x10;
+    if (std::strcmp(mode, "task") == 0) {
+        int r = 0;
+        if (!bof3::os::RunOnPlacedStack(At(kStackLo), At(kStackHi), &TaskSwitchOnPlaced, &r)) return 0x11;
+        return r == 1 ? 0 : 0x21;
+    }
+    if (std::strncmp(mode, "wndproc", 7) == 0) {
+        SetUnhandledExceptionFilter(&ProbeFilter);
+        g_fault_in = std::strstr(mode, "create") ? 1 : 2;
+        WinCase c;
+        if (!bof3::os::RunOnPlacedStack(At(kStackLo), At(kStackHi), &WindowOnPlaced, &c)) return 0x11;
+        return c.hwnd ? 0x12 : 0x14;   // 0x14: CreateWindowEx failed and returned, the fault swallowed
+    }
+    if (std::strncmp(mode, "overflow", 8) == 0) {
+        if (std::strstr(mode, "-vh")) AddVectoredExceptionHandler(1, &EndingHandler);
+        if (std::strstr(mode, "-filter")) SetUnhandledExceptionFilter(&ProbeFilter);
+        Overflow o;
+        o.path = std::strstr(mode, "-own") ? nullptr : path;
+        o.guarantee = std::strstr(mode, "-guarantee") != nullptr;
+        o.grown = std::strstr(mode, "-grown") != nullptr;
+        if (std::strstr(mode, "-own")) {
+            o.grown = false;
+            OverflowOnStack(&o);
+            return 0x12;
+        }
+        if (!bof3::os::RunOnPlacedStack(At(kStackLo), At(kStackHi), &OverflowOnStack, &o)) return 0x11;
+        return 0x12;
+    }
     const bool fault = std::strstr(mode, "fault") != nullptr;
     const bool bare = std::strstr(mode, "bare") != nullptr;
     const bool filter = std::strstr(mode, "nofilter") == nullptr;
@@ -468,11 +1068,11 @@ int Child(const char* mode) {
     return 0x12;   // not reached: the case ends the process
 }
 
-DWORD RunChild(const char* mode) {
+DWORD RunChild(const char* mode, const char* path = nullptr) {
     char exe[MAX_PATH];
     GetModuleFileNameA(nullptr, exe, sizeof exe);
-    char cmd[MAX_PATH + 64];
-    std::snprintf(cmd, sizeof cmd, "\"%s\" --child %s", exe, mode);
+    char cmd[3 * MAX_PATH];
+    std::snprintf(cmd, sizeof cmd, "\"%s\" --child %s%s%s%s", exe, mode, path ? " \"" : "", path ? path : "", path ? "\"" : "");
     STARTUPINFOA si{};
     si.cb = sizeof si;
     PROCESS_INFORMATION pi{};
@@ -492,6 +1092,17 @@ const char* CodeName(DWORD c) {
     switch (c) {
     case 0x5EF1u: return "the filter ran (it ends the process with 0x5EF1 for an access violation)";
     case 0x5EF2u: return "the filter ran (it ends the process with 0x5EF2 for another code)";
+    case 0x5EF6u: return "the filter ran, for STATUS_STACK_OVERFLOW";
+    case 0x5EF3u: return "the vectored handler ran, for an access violation";
+    case 0x5EF4u: return "the vectored handler ran, for STATUS_STACK_OVERFLOW";
+    case 0x5EF5u: return "the vectored handler ran, for another code";
+    case 0x5EF7u: return "SetThreadStackGuarantee refused";
+    case 0xC00000FDu: return "STATUS_STACK_OVERFLOW: ended with the code, no handler of ours";
+    case 0: return "exit 0: the case passed";
+    case 0x13: return "the child could not write its answer";
+    case 0x14: return "CreateWindowEx returned: the fault in the callback was swallowed";
+    case 0x20: return "the fallback's window not as asked";
+    case 0x21: return "the task switch returned wrong";
     case 0xC0000005u: return "STATUS_ACCESS_VIOLATION: ended with the code, no filter of ours";
     case 0x20474343u: return "the C++ throw's code: ended with the code, no filter of ours";
     case 0xC0000409u: return "STATUS_STACK_BUFFER_OVERRUN (fail fast)";
@@ -674,6 +1285,158 @@ int Main() {
         Line("  and the thread's own after the run", Same(before, after), "StackBase %p", after.base);
     }
 
+    Say("-- stage C (WC0-p): a window and its messages on the window stack");
+    {
+        WinCase c;
+        bof3::os::RunOnPlacedStack(At(kStackLo), At(kStackHi), &WindowOnPlaced, &c);
+        const Limits after = ReadLimits();
+        Line("window: created there, hidden", c.hwnd != nullptr && OnWindowStack(c.w_nccreate) && OnWindowStack(c.w_create),
+             "error %lu; WM_NCCREATE at word 0x%X, WM_CREATE at word 0x%X (the system's callbacks)", (unsigned long)c.create_err,
+             (unsigned)c.w_nccreate, (unsigned)c.w_create);
+        Line("  the thread block's limits in the run", c.during.base == At(kStackHi) && c.during.limit == At(kStackLo),
+             "StackBase %p StackLimit %p after CreateWindowEx", c.during.base, c.during.limit);
+        Line("  WM_WINDOWPOSCHANGING (a callback) there", OnWindowStack(c.w_poschanging), "word 0x%X", (unsigned)c.w_poschanging);
+        Line("  a posted message dispatched there", OnWindowStack(c.w_posted), "word 0x%X", (unsigned)c.w_posted);
+        Line("  a sent message there", OnWindowStack(c.w_sent), "word 0x%X", (unsigned)c.w_sent);
+        Line("  a timer's message pumped there", c.timers >= 1 && OnWindowStack(c.w_timer), "%d WM_TIMER, word 0x%X", c.timers,
+             (unsigned)c.w_timer);
+        Line("  a C++ throw caught in the window procedure", c.thrown == 1, "result %d", c.thrown);
+        Line("  destroyed there; the limits restored after", c.destroyed == 1 && OnWindowStack(c.w_destroy) && Same(before, after),
+             "WM_DESTROY at word 0x%X", (unsigned)c.w_destroy);
+    }
+
+    Say("-- stage C: a Direct3D 11 device and one present on the window stack");
+    {
+        D3DCase c;
+        bof3::os::RunOnPlacedStack(At(kStackLo), At(kStackHi), &D3DOnPlaced, &c);
+        Say("  the adapter: %s (vendor 0x%04X, device 0x%04X)", c.adapter, c.vendor, c.device);
+        Line("d3d11: device and swap chain made there", SUCCEEDED(c.create) && OnWindowStack(c.word),
+             "hr 0x%08lX, feature level 0x%X, the caller's local at word 0x%X; window error %lu",
+             static_cast<unsigned long>(c.create), static_cast<unsigned>(c.level), (unsigned)c.word, (unsigned long)c.window_err);
+        Line("  a clear of the back buffer", SUCCEEDED(c.clear_rtv), "hr 0x%08lX", static_cast<unsigned long>(c.clear_rtv));
+        Line("  one Present there", SUCCEEDED(c.present), "hr 0x%08lX%s", static_cast<unsigned long>(c.present),
+             c.present == DXGI_STATUS_OCCLUDED ? " (DXGI_STATUS_OCCLUDED: the window is hidden)" : "");
+    }
+
+    Say("-- stage C: DirectInput on the window stack");
+    {
+        DInputCase c;
+        bof3::os::RunOnPlacedStack(At(kStackLo), At(kStackHi), &DInputOnPlaced, &c);
+        Line("dinput8: DirectInput8Create, the real hinstance", c.create8 == DI_OK && OnWindowStack(c.word),
+             "hr 0x%08lX with the executable's handle %p; the caller's local at word 0x%X", static_cast<unsigned long>(c.create8),
+             c.hinstance, (unsigned)c.word);
+        Line("  the keyboard: created, format, cooperative level", c.device8 == DI_OK && c.format8 == DI_OK && c.coop8 == DI_OK,
+             "hr 0x%08lX, 0x%08lX, 0x%08lX", static_cast<unsigned long>(c.device8), static_cast<unsigned long>(c.format8),
+             static_cast<unsigned long>(c.coop8));
+        Line("  acquired and read", SUCCEEDED(c.acquire8) && SUCCEEDED(c.state8), "Acquire 0x%08lX, GetDeviceState 0x%08lX",
+             static_cast<unsigned long>(c.acquire8), static_cast<unsigned long>(c.state8));
+        Line("dinput: DirectInputCreateA 0x0700 (the game's form)", c.have7 && c.create7 == DI_OK && c.device7 == DI_OK,
+             "dinput.dll %s; hr 0x%08lX; CreateDevice(GUID_SysKeyboard) 0x%08lX", c.have7 ? "found" : "NOT found",
+             static_cast<unsigned long>(c.create7), static_cast<unsigned long>(c.device7));
+        Say("  (said, not counted) DirectInputCreateA with the word 0x400000 as the hinstance: hr 0x%08lX",
+            static_cast<unsigned long>(c.create7_word));
+    }
+
+    Say("-- stage C: below 4 GB in this process, the driver and DirectInput loaded (VirtualQuery)");
+    SayLow4G();
+
+    Say("-- stage C: the fallback window method (VirtualAlloc2 not found)");
+    {
+        const bool shimmed = SetGpa(true);
+        const LONG refused_before = g_va2_refused;
+        const bof3::os::AddrWindow fb = bof3::os::ReserveAddrWindow();
+        SetGpa(false);
+        Line("fallback: os::ReserveAddrWindow, in this process", shimmed && g_va2_refused == refused_before + 1 && fb.base &&
+                                                                    fb.base % layout::kWindowBytes == 0 && fb.base >= layout::kWindowBytes &&
+                                                                    fb.hint == 0 && fb.base != w,
+             "the lookup refused %ld time(s); base 0x%llX, hint 0x%llX, error %d; released", static_cast<long>(g_va2_refused - refused_before),
+             U(fb.base), U(fb.hint), fb.error);
+        if (fb.base) VirtualFree(reinterpret_cast<void*>(fb.base), 0, MEM_RELEASE);
+        char dir[MAX_PATH], path[MAX_PATH];
+        GetTempPathA(sizeof dir, dir);
+        std::snprintf(path, sizeof path, "%sbased_start_win_fallback_%lu.txt", dir, GetCurrentProcessId());
+        const DWORD code = RunChild("fallback", path);
+        if (FILE* f = std::fopen(path, "r")) {
+            char line[512];
+            while (std::fgets(line, sizeof line, f)) {
+                line[std::strcspn(line, "\n")] = 0;
+                Say("  child: %s", line);
+            }
+            std::fclose(f);
+        }
+        DeleteFileA(path);
+        Line("fallback: the .CRT$XCB entry's window, in a child", code == 0, "exit 0x%08lX: %s", code, CodeName(code));
+    }
+
+    Say("-- stage C: CET (IMAGE_DLLCHARACTERISTICS_EX, the user shadow stack)");
+    {
+        char exe[MAX_PATH], dll[MAX_PATH];
+        GetModuleFileNameA(nullptr, exe, sizeof exe);
+        GetModuleFileNameA(reinterpret_cast<HMODULE>(&__ImageBase), dll, sizeof dll);
+        bool exe_found = false, dll_found = false;
+        DWORD exe_ex = 0, dll_ex = 0;
+        const bool exe_read = ReadExCharacteristics(exe, &exe_found, &exe_ex);
+        const bool dll_read = ReadExCharacteristics(dll, &dll_found, &dll_ex);
+        constexpr DWORD kCetCompat = 0x1;   // IMAGE_DLLCHARACTERISTICS_EX_CET_COMPAT
+        Line("CET: the exe does not set CETCOMPAT", exe_read && !(exe_ex & kCetCompat),
+             "the debug directory's type 20 entry %s; IMAGE_DLLCHARACTERISTICS_EX 0x%lX", exe_found ? "present" : "absent",
+             (unsigned long)exe_ex);
+        Line("  the DLL does not set CETCOMPAT", dll_read && !(dll_ex & kCetCompat), "type 20 %s; 0x%lX", dll_found ? "present" : "absent",
+             (unsigned long)dll_ex);
+        PROCESS_MITIGATION_USER_SHADOW_STACK_POLICY ss{};
+        const bool got = GetProcessMitigationPolicy(GetCurrentProcess(), ProcessUserShadowStackPolicy, &ss, sizeof ss);
+        using AvailFn = BOOL(WINAPI*)(DWORD);
+        auto avail = reinterpret_cast<AvailFn>(reinterpret_cast<void*>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"),
+                                                                                     "IsUserCetAvailableInEnvironment")));
+        const int cet_here = avail ? (avail(0 /* USER_CET_ENVIRONMENT_WIN32_PROCESS */) ? 1 : 0) : -1;
+        Line("  user shadow stacks off in this process", got && !ss.EnableUserShadowStack,
+             "policy %s: EnableUserShadowStack %u, strict %u, audit %u; IsUserCetAvailableInEnvironment %d", got ? "read" : "unread",
+             (unsigned)ss.EnableUserShadowStack, (unsigned)ss.EnableUserShadowStackStrictMode, (unsigned)ss.AuditUserShadowStack,
+             cet_here);
+    }
+
+    Say("-- stage C: a task switch on the window stack (rsp moved, ret on the other stack), in a child");
+    {
+        const DWORD code = RunChild("task");
+        Line("task: three round trips between two slices", code == 0, "exit 0x%08lX: %s", code, CodeName(code));
+    }
+
+    Say("-- stage C: a stack overflow (each in a child; ok = a handler of ours ran)");
+    {
+        struct OverflowCase {
+            const char* mode;
+            const char* name;
+        };
+        const OverflowCase cases[] = {
+            {"overflow-vh", "overflow, window stack, closed guard: reporter"},
+            {"overflow-vh-guarantee", "  the same, SetThreadStackGuarantee(64 KB)"},
+            {"overflow-filter", "overflow, window stack, closed guard: filter"},
+            {"overflow-filter-guarantee", "  the same, SetThreadStackGuarantee(64 KB)"},
+            {"overflow-vh-grown", "overflow, window stack with a guard page: reporter"},
+            {"overflow-filter-grown", "  the same: filter"},
+            {"overflow-vh-own", "control: overflow on the thread's own stack: reporter"},
+        };
+        char dir[MAX_PATH];
+        GetTempPathA(sizeof dir, dir);
+        for (const OverflowCase& k : cases) {
+            char path[MAX_PATH];
+            std::snprintf(path, sizeof path, "%sbased_start_win_%s_%lu.txt", dir, k.mode, GetCurrentProcessId());
+            DeleteFileA(path);
+            const DWORD code = RunChild(k.mode, path);
+            const bool ours = code >= 0x5EF1u && code <= 0x5EF6u;
+            Line(k.name, ours, "exit 0x%08lX: %s", code, CodeName(code));
+            if (FILE* f = std::fopen(path, "r")) {
+                char line[256];
+                while (std::fgets(line, sizeof line, f)) {
+                    line[std::strcspn(line, "\n")] = 0;
+                    Say("    child: %s", line);
+                }
+                std::fclose(f);
+            }
+            DeleteFileA(path);
+        }
+    }
+
     Say("-- an exception nothing on the window stack handles (each in a child)");
     struct ChildCase {
         const char* mode;
@@ -686,6 +1449,8 @@ int Main() {
         {"fault-nofilter", "unhandled fault, no filter set", 0xC0000005u},
         {"fault-bare", "control: fault, fields set, no handler there", 0xC0000005u},
         {"throw-bare", "control: throw, fields set, no handler there", 0x20474343u},
+        {"wndproc-create", "a fault in WM_CREATE (a callback): the filter", 0x5EF1u},
+        {"wndproc-posted", "a fault in a dispatched message: the filter", 0x5EF1u},
     };
     for (const ChildCase& k : cases) {
         const DWORD code = RunChild(k.mode);
@@ -701,7 +1466,7 @@ int Main() {
 }  // namespace
 
 extern "C" __declspec(dllexport) int Probe_Main(int argc, char** argv) {
-    if (argc >= 3 && std::strcmp(argv[1], "--child") == 0) return Child(argv[2]);
+    if (argc >= 3 && std::strcmp(argv[1], "--child") == 0) return Child(argv[2], argc >= 4 ? argv[3] : nullptr);
     return Main();
 }
 

@@ -57,7 +57,7 @@ extern "C" void __cdecl Area120_ChoiceStartRun13(void) {
         SetWord(At(::bof3::Img(kMessage.v)), 0x35);
         return;
     }
-    unsigned char* const record = reinterpret_cast<unsigned char*>(AreaW1a_FocusObject);
+    unsigned char* const record = Wide(unsigned char*, AreaW1a_FocusObject);
     SetWord(At(::bof3::Img(kMessage.v)), 0xFFFF);
     SetWord(record + 0x8A, Word(record + 0x8A) + 1u);
     MoveScript_Var7 = 0xD;

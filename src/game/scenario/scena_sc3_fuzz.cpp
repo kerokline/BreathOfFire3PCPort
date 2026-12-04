@@ -122,7 +122,7 @@ const sh::Clone kClones3[] = {
     {"Scena03_Object3", 0x544A80, 0x14, kCalls544A80, SH_N(kCalls544A80), nullptr, 0, nullptr, 0, SC3_OURS(Scena03_Object3), 0xFF, false, kEntry},
     {"Scena03_Object4", 0x544AA0, 0x14, kCalls544AA0, SH_N(kCalls544AA0), nullptr, 0, nullptr, 0, SC3_OURS(Scena03_Object4), 0xFF, false, kEntry},
     {"Scena03_ObjectsAllFour", 0x544AC0, 0x26, kCalls544AC0, SH_N(kCalls544AC0), nullptr, 0, nullptr, 0, SC3_OURS(Scena03_ObjectsAllFour), 0xFF, false, kState},
-    {"Scena03_Object5", 0x544AF0, 0x4A, kCalls544AF0, SH_N(kCalls544AF0), nullptr, 0, nullptr, 0, SC3_OURS(Scena03_Object5), 0, false, kEntry},
+    {"Scena03_GiveFlier", 0x544AF0, 0x4A, kCalls544AF0, SH_N(kCalls544AF0), nullptr, 0, nullptr, 0, SC3_OURS(Scena03_GiveFlier), 0, false, kEntry},
     {"Scena03_Object7", 0x544B40, 0x16, kCalls544B40, SH_N(kCalls544B40), nullptr, 0, nullptr, 0, SC3_OURS(Scena03_Object7), 0xFF, false, kEntry},
     {"Scena03_Object8", 0x544B60, 0x1F, kCalls544B60, SH_N(kCalls544B60), nullptr, 0, nullptr, 0, SC3_OURS(Scena03_Object8), 0xFF, false, kEntry},
     {"Scena03_StepHook", 0x544B80, 0xF3, kCalls544B80, SH_N(kCalls544B80), nullptr, 0, kTables544B80, SH_N(kTables544B80), SC3_OURS(Scena03_StepHook), 0xFF, false, kHook},

@@ -278,7 +278,7 @@ runs in each wave's D-gate (2.2); the based build has no hosted form.
 
 | Unit | What | Files | Machine | Blocked on |
 |---|---|---|---|---|
-| **WC4-s** the first Windows based start | The based exe and DLL from a clean `build-x86_64-based`; started through the developer launcher's copy with `--no-config` and `--host exe`; the log's window and image lines; then `BOF3X_SELFTEST_ONLY=1`. Each fault fixed where it lies, a commit each (as WC2-s). The arena's high mark logged at the end of a route (design 5.3, "stage C step 5 logs the arena's high mark": whether a line prints it today is not checked) | any file a fault names | desktop | wave C2 merged |
+| **WC4-s** the first Windows based start | The based exe and DLL from a clean `build-x86_64-based`; started through the developer launcher's copy with `--no-config` and `--host exe`; the log's window and image lines; then `BOF3X_SELFTEST_ONLY=1`. Each fault fixed where it lies, a commit each (as WC2-s). The arena's high mark logged at the end of a route (design 5.3, "stage C step 5 logs the arena's high mark": since WC4-t, a `heap        the arena at ...` line at a recipe's end and at the self-test's end; 5.7 MB of 256 MB on `field_menu`, 0.3 MB on the self-test) | any file a fault names | desktop | wave C2 merged |
 | **WC4-r** the Windows routes and the quicksave | The ten routes on the based exe against the narrow 64-bit exe host of the same commit, `D:\bof3x-runs\orig6\home`, `hash5.py`'s method; the quicksave across the two builds as WC3-q; `music_heard.py`; `BOF3X_FPS_LOG=1` on two routes | none in the repo (scratch) | desktop | WC4-s |
 
 ### What is left to stage D, and after the round
@@ -389,7 +389,27 @@ ARM) and Proton are not on either machine (section 8).
   4 GB, "the louder failure", more so where CI checks for it.
 - 2026-12-02: `BOF3_VALUE_IN_POINTER`, the marker's name (design 9.3).
 
-**Open (recommendation first):**
+**Answered 2026-12-03 (the owner, at the launch of wave C0):**
+
+- **Call 1: neither as proposed.** The Linux work goes to the laptop and the
+  Windows work stays on the desktop, the two in parallel, through one draft
+  pull request on `wide-image/stage-c`. So WC4 no longer waits for WC2: the
+  Windows based run may come before the Linux one, without the fence's
+  help. Section 10 has the split.
+- **Call 2: identical but for listed pairs** (the recommendation).
+- **Call 3: no**, WC3-q first (the recommendation).
+- **Call 4: high** (`DYNAMIC_BASE` with `HIGH_ENTROPY_VA`; the owner: "I
+  think linking high makes sense"), after asking what it does to a
+  quicksave between starts: the exact load holds while the DLL's base
+  holds (the same on one boot in WC0-d2's probe, a stand-in DLL), and a
+  moved base loads by name at a named site. Section 13.8 of
+  [`based-image-design.md`](based-image-design.md) holds both answers; the
+  low one is the alternative not taken. The owner asked in the same breath
+  for the path to naming the 13 unnamed places: the yield track's Y2b to
+  Y2d (HANDOFF item 000, step 2).
+- **Call 5: not asked yet.**
+
+**As staged (recommendation first):**
 
 1. **Linux, then Windows; or both together?** The round doc orders the runs
    (stage C steps 1 to 4 on Linux, step 5 "the same on Windows"), so the
@@ -621,3 +641,23 @@ stack depths.
 
 **WC4-s.** As WC2-s, on Windows, through the developer launcher's copy with
 `--no-config --host exe`. Report: as WC2-s's, and the arena's high mark.
+
+## 10. The split between the two machines (the owner, 2026-12-03)
+
+The owner's answer to call 1: one draft pull request on
+`wide-image/stage-c`; the laptop takes the Linux work, the desktop the
+Windows work and what both systems share, in parallel. Each machine works on
+unit branches and merges into `wide-image/stage-c` one unit at a time
+(fetch and merge the round branch before each push; one owner per file
+holds across the machines as it does across units).
+
+| Lane | Units | Notes |
+|---|---|---|
+| **Desktop** | wave C0 whole (launched 2026-12-03); WC1-l, WC1-p (shared code: the Linux link needs both, so they are pushed first); WC1-e, WC1-g, WC1-m; WC4-s, WC4-r; WC2-ci's `x86_64-based` job | WC1-l and WC1-p are gated here by the i686 0 differ and the based compile on Windows and in the WSL |
+| **Laptop** | WC0-p's `strace` under radv; WC1-x (the PIE link; it can start at once with the three names undefined); WC2-s; WC2-r; WC2-ci's `linux-x86_64-based` job; WC3-r, WC3-q, WC3-m | the laptop cannot run the i686 `codegen_same.py` gate (section 2.4): the desktop runs it on each laptop unit's merge |
+
+**What the split changes.** Section 3's order had Linux first because the
+fence names a missed widening there. With the lanes in parallel, a fault
+class the laptop finds is sent to the desktop's lane as a message on the
+pull request, and WC4-r's routes are not called done before WC2-s's
+self-test has passed on the laptop.

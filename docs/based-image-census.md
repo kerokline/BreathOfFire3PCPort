@@ -421,3 +421,263 @@ stack buffer).
   `Widescreen_SlideOperand`, `CountList`, `RouteTo`) were read only as far
   as 10.3 says: 8 rows; `char.cpp:864` (`CountList`) is the image's,
   `boss_harness_eh.cpp:133` (`RouteTo`) is shadow only.
+
+## 11. The stage C reading (WC0-v)
+
+Unit WC0-v of [`wide-image-stage-c.md`](wide-image-stage-c.md) (section 3,
+wave C0), 2026-12-03, off `main` `068553b6`. Read from the source; nothing
+was built or run. The gate, `python tools/width_census.py --check-based
+--no-bare-code`, passes after the edits below ("227 crossings read by hand,
+0 unread, 0 orphan verdict(s)").
+
+### 11.1 The `move` verdicts, read again for `heap`
+
+W5-t's note ([`wide-image-stage-b.md`](wide-image-stage-b.md), wave 4's
+census corrections): `Music_File`'s verdict was a `heap` read as something
+else. So each of the 131 `move` rows of `analysis/based_verdicts.tsv` was
+read at its line today (a scratch script found the line by the row's text
+and the preprocessor branch around it), and the object was read where it is
+made. The rule: `heap` when the object is a block that is allocated (the
+game heap, the arena inside the window), `move` when it is a static of ours
+placed in the room (`BOF3_IN_WINDOW`, `common/image_base.h:322-382`).
+
+| Rows (TSV line) | Object | Was | Now | Why, read today |
+|---|---|---|---|---|
+| 3 (`mp3.cpp:132`) | an mp3 `Decoder` | move | heap | the based branch takes it from `Crt_malloc` (`mp3.cpp:114-116`); this line is the `#else` (`:121-133`) |
+| 111 (`music.cpp:453`), 142 (`sound_ours.cpp:1460`) | an mp3 `Decoder` in `Music_Decoder` | move | heap | as row 3 |
+| 101, 102 (`d3d.cpp:3685-3686`) | the primary and back `Surface` | move | heap | `LowAlloc` is `Crt_calloc` in the based build (`render_shim.cpp:71-77`; `MakeSurface` `:1183`) |
+| 278-283 (`gfx_snapshot.cpp:637-642`) | the self-test's three surfaces and their texture facets | move | heap | as rows 101, 102 |
+| 285 (`render_shim.cpp:694`), 286 (`:762`) | a surface's pixels (`:1212, 1225`); a surface's texture facet | move | heap | as rows 101, 102 |
+| 98 (`msgbox_callees.h:147`), 203, 204 (`msg_box.cpp:303-304`) | the reading row's composed messages | move | heap | `READING_ROW_MALLOC` is `Crt_malloc` in the based build (`dat_load.cpp:305-307`, used `:392`) |
+| 185 (`scena_sc15.cpp:223`) | the staff roll's text `g_roll_text` | move | heap | a `std::vector` over `ArenaAllocator` in the based build (`scena_sc15.cpp:196-197`; `game/arena_alloc.h`: `Crt_malloc`) |
+| 232-235 (`snapshot.cpp:2095-2096, 2262-2263`) | the self-test's stand-in arena | move | heap | `StandInBytes` is a vector over `ArenaAllocator` in the based build (`snapshot.cpp:2078-2079`) |
+| 57 (`sound.cpp:763`) | a bank's payload | move | heap | the game's is a `Crt_malloc` file block (`dat_load.cpp:264`); the self-test's is `PayloadBytes`, a vector over `ArenaAllocator` (`sound_ours.cpp:1622-1626`) |
+| 184 (`rdata_consts.h:147`) | `kCopies` | move | image | WA2 took the row's second road: in the based build `rdata::Const` answers `::bof3::Img(pc)` (`rdata_consts.h:144-145`), the image's own `.rdata`, which start-up writes; the `Low32` is the narrow build's `#else` |
+| 97 (`window.cpp:718`) | the list text, a round trip | move | move | kept; the reason now names all four things the word can hold: the image, the moved pool (`msg_pool.cpp:86`), `g_warp_message` (`field_7.cpp:441`) and a reading-row message (heap) |
+| 284 (`render_shim.cpp:566`) | `PutObject`'s object | move | move | kept for the four singletons (`render_shim.cpp:141-144`, statics in the room); the surfaces it also writes are heap |
+
+**One `heap` row is wrong the other way** (found on the way, not a `move`
+row): line 4, `mp3.cpp:363`, `Low32(data)` in `DecodeAll`. Its object said
+`Music_Data`, but `DecodeAll`'s `data` is a `std::vector` of `ReadWhole`
+(`mp3.cpp:457-468`), passed by `CompareFile` (`:551-554`,
+`BOF3X_MP3_COMPARE`, run from `WinMain`, `magic_080.cpp:632`) and by
+`SelfTest` (`:669-705`, `BOF3X_SHADOW=sound`). That is the C runtime's heap,
+not the arena: in the based build `Low32` stops there. Now `move`, with
+**"NOT DONE"** in its reason: the vector wants `ArenaAllocator` in the based
+build (as `StandInBytes`), or the comparison stays a narrow-build tool. The
+game's own decoder name is `Music_OpenDecoder`'s (`music.cpp:504`, a
+`sprintf` of `Music_Data`, a `Crt_malloc` copy, `:445-446`), which the census
+has no row for.
+
+The other 105 `move` rows are statics of ours placed by `BOF3_IN_WINDOW`
+(the moved system pool, the labels buffers, the fishing text, the particle
+rooms, `g_far`, `g_extra`, `g_slides`, `g_warp_message`, the battle, Config
+and pause rooms, the render singletons, `sound_sdl`'s `g_device` and `g_pool`
+and what is made from them, the sound self-test's `g_fakes` and
+`g_fake_device`, `sound_in.cpp:228`'s stand-in file, `snapshot.cpp:2252-2254`'s
+`kTextA`, `kTextB`, `g_test_warp_page`, `sound_sdl.cpp`'s `fmt_*`): `move`
+is right for each. Today's column 8 (295 rows, with 11.5's five): 114
+`move`, 43 `heap`, 9 `image`, 116 `never`, 6 `handle`, 4 `open`, 2 `door`.
+Each changed row's
+reason starts its new part with "WC0-v (2026-12-03): was ...".
+
+### 11.2 `g_pixels` in `effect_kind_64.cpp`
+
+Every use read. `g_pixels` (`effect_kind_64.cpp:177`) is a static of ours
+in the file's unnamed namespace (`:39-206`), `alignas(4)`, not
+`BOF3_IN_WINDOW` (it is not `effect_kind_a0.cpp:209`'s array of the same
+name, which is). Its one reader is `Particle(i)` (`:179-187`), which hands
+back `g_pixels + i * stride` as a native pointer when DIV-0206's room is
+armed. `Particle`'s three callers - `EffectKind61_Scatter` (`:308`),
+`_Arm` (`:339`), `_Twinkle` (`:379`) - write and read the particle through
+that pointer (`SetWord`, `StF`, `F`, `p[...]`); `_Twinkle` copies its
+values into a draw packet (`Copy12(prim + 8, p + 4)`, `:396`). The pointer
+is never handed on, stored or narrowed. The file's one narrowing helper,
+`AddressOf` (`:67`), has one call (`:111`), on a dispatch table of the
+image. The game's code never names the room: only these three states
+replace the two bodies that name 0x92DF80 (the comment at `:24-36`).
+
+**Verdict: needs nothing in the based build. No verdict row**: the census
+has no crossing for it (`grep g_pixels analysis/based_census.tsv` finds
+only `effect_kind_a0.cpp:211`), and a verdict row with no crossing is an
+orphan. Tried: a row for it appended, `--check-based` failed ("1 orphan
+verdict(s)"), the row removed.
+
+### 11.3 The two own stacks, read to the end
+
+A local of a function that runs on an own stack lies outside the window in
+the based build (POSIX: `mmap` anywhere, `os/posix/own_stack.cpp` `Make`;
+Windows: `CreateFiberEx`, `os/win32/own_stack.cpp`). A `Low32` of its
+address is the Fatal of `image_base.h:209-213`.
+
+**The decoder's stack** (`mp3.cpp:213-214`, `g_stack`, 256 KB). Read:
+`Decode` (`:231-237`), `OwnStack::Run` and `Entry` (both backends),
+`DecodeOnOwnStack` (`:224-227`), `DecodeFrame` (`:241-279`), `FrameOf`
+(`:54`, a widening of the decoder's frame word), `bof3::Fatal`
+(`hook/log.cpp:221-240`). `media::XaClip::Read` (`xa_clip.cpp:87-98`) read;
+its callees in `xa_clip.cpp`, `xa_adpcm.cpp` and `resample.cpp` searched for
+the narrowing spellings, none. `mp3dec_decode_frame` (third_party, verbatim)
+searched, none. **No narrowing.** The one local that leaves its frame is
+`Decode`'s `call` (`:232`), passed to `Run` as a native `void*`.
+
+**The snapshot's stack** (`snapshot.cpp:1729`, `g_own_stack`, 1 MB). 18
+`OnOwnStack` calls, not 17 (`:2115` to `:3002`; 18 at `c8d0bf47` too): the
+game's two, `DoTake` (`:2993`) and `DoLoad` (`:3002`), and 16 in the
+self-tests, which run `Take` and `Restore` with the stand-in participants
+`TEST` and `EMPTY`. Read, by caller:
+
+- the core: `RunJob`, `OnOwnStack` (`:1731-1736`); `DoTake` (`:1762-1789`):
+  `FilesClosed`, `Show`, `CurrentSpan`, `Take`, `Stamp`, `EnsureBuild`,
+  `WriteNewest`, `WriteAll`, `Rotate`, `EmptySlotFile`, `Exists`,
+  `SlotPath`, `SlotName`, `PathText`, `Printf`, `NotPortableText`;
+  `DoLoad` (`:1792-1860`): `ReadSlot`, `Parse`, `ParseFormat1`,
+  `ParseRecords`, `Refuse`, `Field`, `SameSpan`, `SpanText`, `Settings`,
+  `SettingsDiff`, `NameList`, `EnvValue`, `SaveHalfWhole`, `Committed`,
+  `Fnv`, `Rdata`, `BindPrint`, `FnvBytes`, `LiveWordPlace`, `PlaceWord`,
+  `CodeWordPlace`, `TextExtent`, `LineCursorField`, `Unnamed`, `U16`,
+  `U32`, `Restore` (`:1508-1549`), `WriteRange`, `PlaceTasks`,
+  `TaskRecord`; `Take` (`:1011-1123`): `TaskPlace`, `FirstFrame`,
+  `ReadTextSlots`, `TextSlotOf`, `NameWord`, `ArenaCommitted`,
+  `GameSaveHalf`, `FakeSaveHalf`; the `ST` participant `StSave`,
+  `StCheck`, `StRestore` (`:1877-1959`);
+- what they call outside the file: `field_save.cpp` `Save_BuildBlock`
+  (`:936-978`, through `orig::`); `save_tail.cpp` `Build`; `task.cpp`
+  `Task_Create` (`:42-60`, the entry stored full width) and
+  `FramesUnknown`; `task_yield.h` `FindSite`; `msg_pool.cpp`
+  `MsgPool_Moved`; `crt_rest.cpp` `RandSeedCell`, `BlockBytes`,
+  `Crt_malloc`, `Crt_free`, `Crt_strncpy`; `sigma.cpp` `RecipeTranslating`,
+  `SnapshotRestored`; `bind.cpp` `Bind_VaOf`, and in the based build
+  `Bind_VaOfFunction(const void*)` (`:323-`);
+- the participants, each `save`, `check`, `discard` and `restore`:
+  `NEWGAME` (`new_game.cpp:322-371`: `Live`, `Admits`, `SnapSave`,
+  `SnapCheck`, `SnapRestore`); `BEHAVIOURS` (`field_7.cpp:780-904`, and
+  `dat_load.cpp` `DatLoad_TextBlockPutSideBack`); `SOLOCB`
+  (`solo_battle.cpp:320-417`: `PutBytes`, `GetBytes`, `ReadBody`,
+  `ReadRecord`); `SOUND` (`sound_ours.cpp:956-1314`) and its callees
+  `HeardFolded`, `SetVolumeBits`, `Playing`, `MusicFileSize`, and in
+  `music.cpp` `Music_Start` (`:441-490`), `Music_OpenDecoder`,
+  `Music_CreateBuffer`, `Music_SetNotify`, `Music_Release`, `Music_Stop`,
+  `Music_Decode` (`:611-638`), `LoopBegin`, `LoopDecode`, `LoopFrame`,
+  `SndBuf_FromWave`, `SndBuf_CreateFromWave`, `SndBuf_Release`,
+  `SndBuf_Stop`, `SndBuf_Write`, `SndStream_Play`, `SndStream_Stop`;
+  `sound.cpp` `Music_LoadFile` (`:520-543`); `sound_ours.cpp` `ResumeSkip`
+  (`:306-332`); `music_seq.cpp` `Begin`, `Decode`, `FastForward`, `IsSong`,
+  `Forget`, `Probe`, `Active`; `GFX` (`gfx_snapshot.cpp:138-503`: `Before`,
+  `ReleaseLiveCaches`, `Save`, `SubBytes`, `CheckRecord`, `Restore`,
+  `RestoreRows`, `RebuildGlyphs`, `RebaseWords`) and its sub-records
+  (`layering.cpp` `SnapshotSave` / `SnapshotRestore`; `map_layers.cpp`
+  `QuickSaveSides` / `QuickRestoreSides`; `widescreen.cpp`
+  `Widescreen_QuickSave` / `_QuickRestore`; `wide_rand.cpp` and
+  `map_rim.cpp` `QuickSave` / `QuickRestore`, with `ExtraLayer`, `Active`,
+  `ExtraReset`, `RimFill`, `InWindow`, and `area_map.cpp`
+  `DrawItemPool_ReleaseCell`); `render_shim.cpp` `PipeForSnapshot`,
+  `RestorePipe`, `ForgetGrabs`, `ReleaseAfterPresent`, `ClearColor`;
+  `d3d.cpp` `Font_BuildGlyphTexture` (`:3249-3286`), `Dd_InitSurfaceDesc`,
+  `Dd_CreatePlainSurface`, `Dd_CreateTextureSurface` (`:2305-2357`),
+  `Dd_ClearSurface` (`:3293-3297`), `Gfx_ClutPixels`; `tex.cpp`
+  `Font_UnpackGlyph`.
+
+**No narrowing of the address of a local on either path.** Every local whose
+address leaves its frame goes as a native pointer: `Restore`'s `stack_top`
+into `WriteRange` (`snapshot.cpp:1521`); `SnapSave`'s `frequency`,
+`position`, `write` into the sound objects' methods (`sound_ours.cpp:990-991,
+1010`); `Font_BuildGlyphTexture`'s `desc`, `key`, `rect` and
+`Dd_Create*Surface`'s `desc` into the render shim's methods (`d3d.cpp:3252,
+3271, 3278, 2325, 2344`); `Music_OpenDecoder`'s `io` and `name`
+(`music.cpp:500-504`); `RestoreRows`' `generation` and `has`
+(`gfx_snapshot.cpp:383-387`), used in place. The narrowings on the path name
+the image, the room (`map_rim.cpp:216`, `g_extra`), the heap (a surface, a
+row's block, a bank's data, the decoder) or a slot (`d3d.cpp:2355`).
+
+**One narrowing of a static of ours on the snapshot's path** (a static, not
+a local: the stack it runs on does not matter). `ResumeSkip` decodes into
+`static unsigned char scratch[kHalf]` (`sound_ours.cpp:313`) through
+`Music_Decode` (`:320`), which narrows `dst`: `sound::Address(dst)`
+(`music.cpp:624, 629`; `Address` is `Low32`, `:122`) - unless the synth
+plays (`:612-615`) or a measured loop row is set (`:619-622`).
+`LoopBegin(-1, ...)` leaves no row (`:147-151`) for a stream that is not
+`Music_File`'s track and for a track with no row. Reached from the restore
+(`SnapRestore` arms the skip and calls `Music_Start`,
+`sound_ours.cpp:1268-1272`; `Music_Start` calls `ResumeSkip`,
+`music.cpp:465-469`) and from DIV-0092's resume of a track (`:470-476`). In
+the based build `scratch` lies outside the window: a Fatal. It wants
+`BOF3_IN_WINDOW`, or `Music_Decode` given a native road for a destination
+of ours (as `LoopDecode` writes `dst` natively).
+
+**A census blind spot under it.** `width_census.py`'s `narrow_call`
+search (`:1174`, `(?<![\w.>:])`; `LOW32_CALL`, `:305`, has the same) passes over a qualified call of a helper,
+so none of these 27 narrowings is a census row: `music.cpp` 17
+`sound::Address(` (`:158, 169, 209, 286, 287, 291, 311, 334, 390, 428, 581,
+589, 616, 624, 625, 629, 634`), `sound.cpp` 5 (`:354, 375, 571, 695, 724`),
+`d3d.cpp` 5 (`d3d_rest::Addr` `:1973, 2301` x3; `tex_cells::Addr` `:3296`).
+Read: the decoder (heap) at `music.cpp:158, 169, 209, 616, 625, 634`; the
+image (`Snd_WaveFormat`, `Snd_BufferDesc`, `Sound_Banks`, `Music_Volume`,
+`Sound_Channels`); a wave in a bank's data or a stream file (heap,
+`:287, 311`); a `sound_sdl` buffer (room, `:334, 390, 428`); `Music_Decode`'s
+`dst` (`Music_Staging`, the image, from the game; `scratch`, above;
+`music_seq.cpp`'s self-test captures, a `std::vector`, only with the synth
+playing, where `Music_Decode` does not narrow); `Gfx_StoreImage`'s `to`
+(`d3d.cpp:1973`, the image from its callers); a surface (heap,
+`d3d.cpp:3296`); and **two more stack locals of ours**,
+`D3d_AfterDraw`'s `dst_rect` and `src_rect` (`d3d.cpp:2297-2301`), on the
+game's render path beside W0-r's `d3d.cpp:707` (10.2, pattern I), right
+for the same reason (the engine runs on the placed stack inside the
+window). A verdict row for any of them would be an orphan until the
+census sees the spelling.
+
+### 11.4 Not verified
+
+- Nothing was built or run; no based binary exists to run the restore of a
+  stream, which is where 11.3's `scratch` would stop.
+- "Read" in 11.3 is by reading each function's body and searching it for
+  the narrowing spellings (a scratch script over `Low32`, `Va`, `Addr*`,
+  `Address`, `Key`, `uintptr_t`, slot stores, `SetPtr` / `PutPtr`). The
+  third-party decoder and `xa_adpcm.cpp`, `resample.cpp` were searched,
+  not read. A narrowing in a spelling none of those names would be missed,
+  as the qualified calls were missed by the census.
+- The render shim's COM methods were read for narrowings (`render_shim.cpp`
+  has four `Low32`: `:566, 694, 762, 1010`), not line by line.
+- A participant registered by a future file, or a self-test's own
+  participants other than `TEST` and `EMPTY`, are not covered.
+- The verdict rows' `line` column was brought to today's line for the rows
+  changed only; the other rows keep the line they were written at (the key
+  does not use it).
+
+### 11.5 `Overlay_Text`'s stores (WC0-h's find)
+
+`Overlay_Text` is a `Slot32<const char>` (symbols.toml: `const char *`):
+WinMain's overlay draws through it (`magic_080.cpp:861`). Its six stores,
+read:
+
+| Store | Value | Verdict |
+|---|---|---|
+| `quick_menu.cpp:509, 802` | `g_f7_line`, a static `char[160]` of ours (`:224`) | `move`, NOT DONE |
+| `snapshot.cpp:1748` (`Show`) | `g_overlay`, a static `char[128]` of ours (`:1743`) | `move`, NOT DONE |
+| `magic_080.cpp:345, 590` | string literals of ours, through `constexpr const char*` (`:237-243`) | `move`, NOT DONE |
+| `magic_080.cpp:573` | `StrWinMain(Img(kStrSaveOk.v))`, a string of the image | right; no row |
+
+A `Slot32` store is `Low32` (`slot32.h:115`), so the five are Fatals in the
+based build. They have verdict rows now (the census has a row for each, so
+the rows are taken: `--check-based` "0 orphan verdict(s)"); the fix is
+`src/`'s (a room copy for each text, `BOF3_IN_WINDOW`), not this unit's.
+
+**Why the census missed them.** A `slot_store`'s side comes from the slot's
+declared type, not from the value stored (`width_census.py:1669`:
+`SIDE_OF_SLOT.get(d, ...)`, `d` the slot's `ptr_member` detail). A
+`const char *` or other data-pointer slot is `image`, and `image` is a
+settled side (`SLOT_STORE_SETTLED`, `:1368`): no verdict is asked. So any
+`Slot32` of a data type that is assigned an object of ours is classed
+`image` and passes.
+
+**Whether it hides more.** The 662 `image` slot stores were searched for a
+value that is a `g_` or `k` name, a string literal, `&x` or `.data()` (a
+scratch `grep`): 25 rows. Five are these; the other 20 are shadow-only
+self-tests and fuzz, each under a `WantsShadow` gate
+(`mode_tasks.cpp:406`, `title_states.cpp:438`, `field_objects.cpp:305`,
+`kind2_object.cpp:340`, `move_groups.cpp:364, 404`,
+`move_script_ours.cpp:357, 385`, `object_kinds.cpp:137, 138, 475`,
+`map_cells.cpp:310`, `gfx_flush.cpp:81`, and `button_tests.cpp:255, 276,
+285` under `inject_all.cpp:2810`). **Not searched**: a store whose value is
+a local or parameter that holds an object of ours (`Slot = p`); the search
+above sees only a value spelled as one of ours. The census rule wants the
+value's side for a data slot, as `classify_native` gives a narrowing's.

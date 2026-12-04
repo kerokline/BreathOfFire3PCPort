@@ -84,10 +84,13 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
           site 28 is built and never taken (8.6).
           **Next: Y2b, the scenes** (its section 5 and 8.3: leaves L3-L8, frames 9, 23, 24; chapter-jump saves at
           each step's sleep; `Scena17_Outro00` and site 28 on `myriaFightAndEnding`). The scene steps under the
-          menu are left not portable. **Y2c and Y2d wait for recipes that reach them** (a chapter-3 object, the
-          stage-8 fishing panel): a resume entry no take has proved is not built.
-     **After the round, the x87 rewrite** (IDEAS I75 step 1). Owed by a person: the probe's app on a phone; recipes for
-     Y2c and Y2d. **The Pi's probes are run (2026-12-03, [`x87-arm64-probes.md`](x87-arm64-probes.md))**: the
+          menu are left not portable. **Y2c has its recipe** (2026-12-03): `tools/recipes/genmelFlier.txt` (play with
+          `--env BOF3X_TEXT_SPEED=1`) reaches `Scena03_GiveFlier`, chapter 3's object handler 5 (was `Scena03_Object5`),
+          at recipe frame 10,359 ([`scena_sc3.md`](scena_sc3.md) 2.2). **Y2d has its recipes** (2026-12-03):
+          `tools/recipes/fishFails.txt` and `fishFails2.txt` reach `FishingPanel_S8Leave`, the fishing panel's stage 8
+          ([`yield-site-record.md`](yield-site-record.md)). A resume entry no take has proved is not built.
+     **After the round, the x87 rewrite** (IDEAS I75 step 1). Owed by a person: the probe's app on a phone; a recipe for
+     Y2d. **The Pi's probes are run (2026-12-03, [`x87-arm64-probes.md`](x87-arm64-probes.md))**: the
      low-memory and window probes pass, the tree compiles for ARM64 but 82 of 847 files, and the round's scope
      grows by the 27 `long double` files (its section 6 is the prep list).
 

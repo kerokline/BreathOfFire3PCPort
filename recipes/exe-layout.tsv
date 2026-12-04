@@ -15886,7 +15886,7 @@ pc	kind	target
 0x660FA4	code	Scena03_Object2
 0x660FA8	code	Scena03_Object3
 0x660FAC	code	Scena03_Object4
-0x660FB0	code	Scena03_Object5
+0x660FB0	code	Scena03_GiveFlier
 0x660FB4	code	BareRet
 0x660FB8	code	Scena03_Object7
 0x660FBC	code	Scena03_Object8

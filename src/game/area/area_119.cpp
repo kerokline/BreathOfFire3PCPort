@@ -33,7 +33,7 @@ unsigned char* PartyRecord(U index) { return At(::bof3::Img(ObjTrio_addr) + inde
 void SetMessage(unsigned id) { SetWord(At(::bof3::Img(at::kMessage.v)), id); }
 
 // The chapter's flag row (a pointer the chapters keep at 0x929ED0).
-unsigned char* FlagRow() { return reinterpret_cast<unsigned char*>(Chapter_FlagRow); }
+unsigned char* FlagRow() { return Wide(unsigned char*, Chapter_FlagRow); }
 
 // Party record `member`'s words +0x30 (z) and +0x2E (x), the member's id from
 // the first party list; Sprite_Current made that record; Effect_Spawn(kind, 0,

@@ -47910,12 +47910,12 @@ evidence = "disasm 2026-09-27, group SC3, 0x544AC0..0x544AE6 (0x26 bytes): the s
 
 [[func]]
 pc = 0x544AF0
-name = "Scena03_Object5"
+name = "Scena03_GiveFlier"
 ret = "void"
 params = "unsigned char *object, unsigned char *bank"
 status = "evidence"
 impl = "src/game/scenario/scena_03.cpp"
-evidence = "disasm 2026-09-27, group SC3, 0x544AF0..0x544B3A (0x4A bytes): object handler 5: 0x591900(1), message 0x2F, request 2, 0x587B80, Sound_LoadStream(2), waits Sound_StreamDone with Field_LoadingFrame and Task_Sleep(1), tail jmp Sound_ResumeAll."
+evidence = "disasm 2026-09-27, group SC3, 0x544AF0..0x544B3A (0x4A bytes): object handler 5: 0x591900(1), message 0x2F, request 2, 0x587B80, Sound_LoadStream(2), waits Sound_StreamDone with Field_LoadingFrame and Task_Sleep(1), tail jmp Sound_ResumeAll. 2026-12-03: key item 1 is the Flier (en-US FIRST.DAT key-item names). Reached only as trigger 5 of area 50 talk script 0 (KeyItem_Has(1) false: message 0x2E, Dx trigger 5), its one placement under Cond_ByteFA 3 and Cond_ByteFD 0 (event_scan walk of every talk script; the other trigger-5 objects are placed only in chapters 1, 2, 5, 6, 8, 10, 11 and 15). Taken live: tools/recipes/genmelFlier.txt, call trace Field_ObjectTrigger -> Scena03_ObjectHook -> 0x544AF0 at logic frame 10359."
 
 [[func]]
 pc = 0x544B40

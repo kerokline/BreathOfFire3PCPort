@@ -50,6 +50,12 @@ const char* Str(U address) { return Wide(const char*, address); }
 
 using namespace shell;
 
+#if defined(BOF3X_BASED) && defined(_WIN32)
+namespace bof3 {
+void* ExeHost_ProgramModule();   // exe_host.cpp: GetModuleHandleW(nullptr), in the based Windows build
+}
+#endif
+
 // Cfg_Load's body, on the frame the naked entry below laid out exactly as the
 // original's: `frame` is the 0x3C bytes under the return address. Line 0 and
 // line 1 through atoi to Cfg_Fullscreen and Cfg_RenderMode; line n >= 2 through
@@ -132,7 +138,15 @@ extern "C" void* __cdecl Shell_GameInitBody(void) {
     g.init_geom();
     g.set_geom_offset(0xA0, 0x78);
     g.set_geom_screen(1000);
+#if defined(BOF3X_BASED) && defined(_WIN32)
+    // The based Windows build (the owner's call 6, docs/wide-image-stage-b.md
+    // section 7): Game_HInstance holds the image's word base, 0x400000
+    // (magic_080.cpp, Game_WinMain), no module of the system's, so DirectInput
+    // is handed the executable's own handle, GetModuleHandleW(nullptr).
+    g.dinput_init(::bof3::ExeHost_ProgramModule(), Game_Hwnd.Value());
+#else
     g.dinput_init(Game_HInstance.Value(), Game_Hwnd.Value());
+#endif
     g.sound_setup(Game_Hwnd);   // read again: DInput_Init may have changed it
     g.dropped_call(0);
     unsigned char* const block0 = At(::bof3::Img(kBlocks));

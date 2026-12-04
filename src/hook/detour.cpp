@@ -282,6 +282,48 @@ bool PatchBytes(const char* name, std::uint32_t address, const std::uint8_t* exp
     return true;
 }
 
+#if defined(BOF3X_BASED)
+// The native form, for a switch of ours (detour.h; docs/based-image-design.md
+// 5.5). The other builds inline it over the word form above; here our module
+// lies outside the 4 GB window, where Low32 is a Fatal, so it has this body.
+// It is the word form's non-code path with the address already a place:
+//
+//   * No linked-span test and no Img(): `ours` is a byte of our module, its
+//     own place, never a VA of the image.
+//   * No InCode test and no exe-host branch: a switch of ours is never
+//     Capcom's code, so the word form's `exe` is false for it in both hosts
+//     and the bytes are compared and written in both.
+//   * No MemProtect, MemRestore or FlushCode. The word form wraps every write
+//     in them because one body serves code and data. A switch is a variable
+//     of ours in .data or .bss (`std::uint8_t g_on = 0;` and its kin, written
+//     by our code as well as here), so its page is already read-write, and
+//     nothing executes it. Raising it to read-write-execute would map a data
+//     page of ours executable for no reason, and a system that refuses a
+//     writable page made executable (W^X) would turn it into a Fatal here.
+//     A switch declared const, in read-only data, faults on the write below:
+//     loud, at its PatchBytes, and a bug of its declaration.
+//   * The compare and the write go one byte at a time through the volatile
+//     pointer the caller gave: memcmp and memcpy would drop the qualifier.
+//     Injection runs on one thread (OffList above).
+//   * The log lines print the place with %p; the name is the same.
+bool PatchBytes(const char* name, const volatile void* ours, const std::uint8_t* expected,
+                const std::uint8_t* replacement, std::uint32_t count) {
+    auto* at = static_cast<volatile std::uint8_t*>(const_cast<volatile void*>(ours));
+    for (std::uint32_t i = 0; i < count; ++i)
+        if (at[i] != expected[i])
+            Fatal("%s: the %u bytes at %p are not the ones expected", name, (unsigned)count,
+                  const_cast<const void*>(ours));
+    if (const char* off = CodeOff(name)) {
+        Log("patch   OFF  %-24s %u bytes at %p left alone (%s)", name, (unsigned)count, const_cast<const void*>(ours),
+            off);
+        return false;
+    }
+    for (std::uint32_t i = 0; i < count; ++i) at[i] = replacement[i];
+    Log("patch   ON   %-24s %u bytes at %p", name, (unsigned)count, const_cast<const void*>(ours));
+    return true;
+}
+#endif
+
 void* CloneOriginal(const char* name, std::uint32_t original, std::uint32_t size,
                     const CloneCall* calls, int n_calls) {
     // RefuseHostedSwitches (exe_host.cpp) stops BOF3X_SHADOW before this can

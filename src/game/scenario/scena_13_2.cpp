@@ -85,7 +85,7 @@ void AddElevOffset(std::uint16_t v) { MapView_ElevationOffset = static_cast<std:
 
 // The flag bits are read from 0x929ED0 afresh for every call, as the
 // originals load the dword before each push.
-unsigned char* Bits() { return reinterpret_cast<unsigned char*>(Chapter_FlagRow); }
+unsigned char* Bits() { return Wide(unsigned char*, Chapter_FlagRow); }
 
 unsigned char* Story() { return Wide(unsigned char*, ::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
@@ -1006,14 +1006,14 @@ SC13_EXPORT void __cdecl Scena13_Run6(void) {
         if (Request() == 2) return;
         CallA(7);
         DropIn(7);
-        const unsigned char* const o = reinterpret_cast<const unsigned char*>(AreaW1a_FocusObject);
+        const unsigned char* const o = Wide(const unsigned char*, AreaW1a_FocusObject);
         const std::uint32_t x = *reinterpret_cast<const std::uint32_t*>(o + 0x34);
         ObjTrio[2].x = x;
         const std::uint32_t z = *reinterpret_cast<const std::uint32_t*>(o + 0x38);
         ObjTrio[2].z = z;
         ObjTrio[2].height_whole =
             static_cast<std::uint16_t>(SH_CALL(AreaMap_Elevation)(static_cast<int>(x), static_cast<int>(z)));
-        *reinterpret_cast<unsigned char*>(AreaW1a_FocusObject) = 0;
+        *Wide(unsigned char*, AreaW1a_FocusObject) = 0;
         SetStep(0x1A);
         return;
     }
