@@ -358,11 +358,11 @@ real distribution Wine.
   (`user_callback_handler ignoring exception`). On Windows two other
   lines fail, both the probe's staleness (it predates `05d4e24a`).
 - **The based exe of `1d5e05c6` does not start under Proton or Wine.**
-  `CheckLayout` (`exe_host.cpp:159-167`) stops it: `FATAL: layout: the
+  `CheckLayout` (`exe_host.cpp:159-167` at `1d5e05c6`) stops it: `FATAL: layout: the
   main thread's StackLimit 0x200000060000 is not the stack guarantee's`.
   Wine's `SetThreadStackGuarantee` returns success and stores
   `GuaranteedStackBytes 0x10000`, but neither raises `StackLimit` nor
-  makes guard pages, which `placed.cpp:115-127` (`05d4e24a`, R6) takes
+  makes guard pages, which `placed.cpp:115-127` (at `1d5e05c6`; `05d4e24a`, R6) takes
   from Windows (`StackLimit` `0x72000`). The same binaries' self-test
   exits 0 on Windows. Under Wine a window-stack overflow ends unreported
   whatever the guarantee does.
@@ -372,12 +372,41 @@ real distribution Wine.
   `D:\bof3x-runs\sd\wd0p-scratch\hash_p.py`, `selftest` first). Anything
   after `CheckLayout` under Wine is not yet reached.
 
+**WD1-s (the desktop, and its WSL for Proton): the based exe starts under
+Wine** (`bfe76e45`, merged as `accb6dda`; the owner asked for the fix,
+2026-12-04). `CheckLayout` (`exe_host.cpp:153` on) reads the thread
+block's `GuaranteedStackBytes` (TEB + 0x1748), which must be the
+guarantee's 0x10000 (`os::kPlacedStackGuarantee`, `placed.h:70`), then
+accepts exactly one of two shapes: Windows' (`StackLimit` a few pages over
+word `0x60000`, those pages the guarantee's, as `05d4e24a` checked) or
+Wine's (`StackLimit` at word `0x60000`, the whole stack committed
+read-write, no guard page). Any other shape stops the start. The shape is
+read, not the system's name; one log line after `layout:` names it. Under
+Wine a window-stack overflow still ends the process unreported: the check
+records that and does not fix it.
+
+- i686 `codegen_same.py`: 1134 objects, 0 differ. Windows: the self-test
+  passes in Windows' shape (`StackLimit` word `0x72000`); `field_menu`
+  identical to the reference (1409 ticks). `os_tests` x86-64: 657 checks,
+  0 failed. The four census checks pass.
+- Proton's bare wine and UMU-Proton 10.0-4: the self-test passes in
+  Wine's shape. Under UMU-Proton **the ten routes are identical** to
+  `refs\win64-narrow` (the common ticks: 1409, 1729, 2561, 3137, 4289,
+  7361, 13121, 2113, 3841, 5505). **Call 2's gate is met.** Runs:
+  `D:\bof3x-runs\sd\wd1s-scratch\`.
+- Left open: `tools/os_host/os_tests.cpp:2206-2219` asserts Windows'
+  shape and would fail under Wine; an overflow under Wine is unreported
+  (no remedy found: the guarantee makes no guard pages there); R6's
+  remedy text in `wide-image-stage-c.md` (about 762-765) holds on Windows
+  only. Not run: a real distribution Wine, a real GPU, the ten routes
+  under bare wine.
+
 ## 4. Risks
 
 | # | Risk | Evidence | Cheapest probe |
 |---|---|---|---|
 | R1 | A removal moves the 32-bit build (the `#else` trap of 1.3) | 1.3: the narrow branches are shared with i686 | WD0-c's "which builds compile it" column; i686 `codegen_same` after every unit |
-| R2 | Wine lacks `MEM_ADDRESS_REQUIREMENTS` or places the window differently, so the `win-x64` zip stops working for tier 1 players. **Window half retired; the start-up's stack check fails under Wine instead** (section 3b, WD0-p) | WD0-p under UMU-Proton 10.0-4 and Proton's wine | WD0-p's probe, before any of D1 |
+| R2 | Wine lacks `MEM_ADDRESS_REQUIREMENTS` or places the window differently, so the `win-x64` zip stops working for tier 1 players. **Retired for Wine 10 / Proton 10.0-4**: the window by WD0-p, the start-up's stack check by WD1-s (section 3b) | WD0-p under UMU-Proton 10.0-4 and Proton's wine | WD0-p's probe, before any of D1 |
 | R3 | The based PE trips the signing step or Windows Defender (memory "Defender and the launcher": local launcher builds were quarantined before) | not run: no based PE has been signed | WD1-w's release dry run; a signed based exe started on the desktop |
 | R4 | A player's beta.2 quicksave does not load in the based build | WC4-r and WC3-q load narrow takes PORTABLE in the based build at stage C's tips; not with beta.2's own files | WD1's gate 3 with takes made by the beta.2 binaries |
 | R5 | The references drift: a route change on `main` during the stage leaves no narrow build to re-record against | the round doc's rule | WD0-x copies the references once; a `main` change that moves a route is merged into the round only with the round's owner's word, and named |
