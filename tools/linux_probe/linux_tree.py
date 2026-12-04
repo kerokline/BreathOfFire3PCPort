@@ -67,6 +67,7 @@ WINDOWS_ONLY = (
 # Windows list's cmake_list never holds them.
 BASED_ONLY = (
     ('src/common/window_room.cpp', 'WB3a: the room of ours, a bump allocator over the window (design 5.1)'),
+    ('src/hook/exe_host_posix.cpp', "WD2-o: the ELF's start-up, the based image's alone since stage D's WD1-l"),
 )
 # Files the Windows list never holds that the Linux build adds (cmake_list below), each the Linux half of a
 # WINDOWS_ONLY file or of a definition Windows makes in one (wave B, B1). Every one is compiled by this probe as any
