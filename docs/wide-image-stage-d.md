@@ -241,7 +241,7 @@ commit; one owner per file across both machines.
    for the owner, none decided: the owner-review backlog
    ([`owner-review.md`](owner-review.md)) cleared or triaged; one play to the
    ending on each shipped platform; a stated save and quicksave
-   compatibility promise from 1.0 on; Android handhelds (below); the held
+   compatibility promise from 1.0 on; the held
    crash reports (issues 163, 190); the renderer's launcher setting (S4).
    **Answered in part, 2026-12-04:** macOS betas ship ad-hoc signed and not
    notarised (the player allows the first start under System Settings,
@@ -249,10 +249,12 @@ commit; one owner per file across both machines.
    until interest justifies the cost. Notarisation needs the hardened
    runtime, which refuses writable and executable memory without an
    entitlement: whether the window needs one is not checked. Android phone
-   apps (touch controls) are after 1.0. Android game handhelds with
-   physical controls (discussion #291's AYN Odin 2 Portal) are open: they
-   need no touch layer, so they share everything on the Apple path but the
-   app shell and the data import.
+   apps (touch controls) are after 1.0. **Android game handhelds with
+   physical controls are in 1.0** (discussion #291's AYN Odin 2 Portal,
+   whose owner offered to test), after the macOS build: they need no touch
+   layer, so they share everything on the Apple path but the app shell (the
+   engine as a `.so` in SDL's Android project, a sideloaded APK) and the
+   import of the player's game data.
 7. **Launch.** Held until the owner's word.
 
 ## 8. Not verified
