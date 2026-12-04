@@ -32,6 +32,7 @@
 #include "hook/code_bytes.h"
 #include "hook/detour.h"
 #include "hook/log.h"
+#include "hook/task_yield.h"   // unit Y2b: Field_FrameScripted's frame
 
 namespace {
 
@@ -495,8 +496,12 @@ extern "C" void __cdecl Field_Frame(void) {
 
 // original 0x517240 (PSX 0x8019A230): the same frame with the area's mode dispatch and the
 // task records first (PSX FUN_8019A230, call for call).
-extern "C" void __cdecl Field_FrameScripted(void) {
-    field_frame::g.mode_dispatch();
+//
+// The frame list (unit Y2b; hook/task_yield.h, docs/yield-site-record.md 9):
+// the mode dispatch is frame 9, since a scene step below it may yield. The
+// rest of the frame is FrameScriptedAfterDispatch, called here and by site
+// 27's resume; nothing of this frame is alive across the call.
+void bof3::task_yield::FrameScriptedAfterDispatch(const unsigned char*) {
     field_frame::g.task_records();
     field_frame::g.kind2();
     field_frame::g.extra_frame();
@@ -510,6 +515,14 @@ extern "C" void __cdecl Field_FrameScripted(void) {
     field_frame::g.slots();
     field_frame::g.tint();
     field_frame::g.draw();   // a tail jmp in the original
+}
+
+extern "C" void __cdecl Field_FrameScripted(void) {
+    {
+        const bof3::task_yield::FrameAt frame(bof3::task_yield::kFrameFrameScriptedDispatch);
+        field_frame::g.mode_dispatch();
+    }
+    bof3::task_yield::FrameScriptedAfterDispatch(nullptr);
 }
 
 // original 0x517290 (PSX 0x8019A2B8): a field frame without the event

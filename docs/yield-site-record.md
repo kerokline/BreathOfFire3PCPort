@@ -3,7 +3,8 @@
 **Status:** DECIDED (the owner, 2026-12-01; section 6). **Unit Y2a is built
 (2026-12-01, the desktop, branch `quicksave/y2a-frame-record` off `main`
 `133acb6a`; section 8 says what was built, what differs from sections 3 to 5,
-and what was run).** Y2b to Y2d are not built. Sections 0 to 7 are the design
+and what was run). Unit Y2b is built (2026-12-04, the laptop, branch
+`yield/y2b` off `main` `e0c7c3ed`; section 9).** Y2c and Y2d are not built. Sections 0 to 7 are the design
 note as the owner answered it, read against `quicksave/y2-design` off
 `quicksave/y1-transition` `d475773c` with nothing built or run: every count
 there is a reading of the source, and section 7 says what was not checked.
@@ -585,3 +586,180 @@ same worktree.
   and in no file by design.
 - `tools/task_census.py`'s frame check has run on no file with a list in it.
 
+
+## 9. Unit Y2b, the scenes, as built (2026-12-04)
+
+Branch `yield/y2b` off `main` `e0c7c3ed`, on the laptop (the Linux x86-64
+ELF). The six scene steps of 1.1 yield through the frame list, and the three
+frames above them are marked. **No ledger entry: no behaviour changes**
+(9.3). The outputs are outside the tree, in `~/bof3x-runs/y2b/` on the
+laptop (they hold game data): `elf_main/`, `elf_y2b/` the two ELFs,
+`saves/` the crafts, `census/` the craft runs and the ending's, `qs/` the
+takes and their recipes, `sh/` the state-hash runs, `bin/` the scripts.
+
+### 9.1 What was built
+
+| Piece | Where | What |
+|---|---|---|
+| The ids | `task_yield.h` `FrameId` | a frame row takes 1.4's number; a leaf 100 + its L number (L3 is 103). The ids no unit has built stay free |
+| Frame 9 | `field_3.cpp` `Field_FrameScripted`, `FrameScriptedAfterDispatch` | the mode dispatch marked; the rest of the scripted field frame is its rest. Outside: the body (`GameMode4_Run` calls it last) |
+| Frame 23 | `field_7.cpp` `Field_ModeDispatch`, `ModeDispatchAfterSlot0` | the chapter's slot 0 marked; `mode_tail()` is its rest. Outside: 24 or 9 |
+| Frame 24 | `transition.cpp` `GameMode_Field`, `FieldAfterDispatch` | the event dispatch marked; the field's frame and the request switch (sites 10 and 11 in it, unchanged) are its rest. Outside: the body |
+| Leaves L3-L8 | `scena_10_3.cpp`, `scena_13_2.cpp`, `scena_14_2.cpp`, `scena_17.cpp` | each step's `SH_CALL(Task_Sleep)(1)` is `Task_YieldFrames(leaf, nullptr, 0, 1, SH_CALL(Task_Sleep))`, and the step's work after it a function `...AfterSleep`, called by the step and by the walk. Outside: 23. Between a step and frame 23 every call is a tail dispatch (the chapter's `_Frame` and `_Run`, 1.2): no rest, no mark |
+| The table's test | `task.cpp` `FramesTableSelfTest`, in `FramesSelfTest` | `kFrames` itself: ids unique, each outside a row or the body and no leaf, and every chain a leaf can stand in, followed up its rows to the body, packs from marks and checks (12 chains today: six leaves under 23 under 24 or 9) |
+| The census | `tools/task_census.py` `FRAME_FUNCTIONS` | each id's function, and its rest's name |
+| The audit | `tools/yield_audit.py`, `analysis/yield_audit.tsv` | the scanner counts `Task_YieldFrames`; the six rows carry site 27 |
+| The crafts | `tools/chapter_jump.py` `y2b3`..`y2b7` | L3 to L7 at their steps (9.4) |
+
+**The numbering of 1.4's row "6-9".** Section 5 gives Y2b frame 9 and Y2c
+frames 3 to 8 ("the objects' and extra frames' edges"). That reads 9 as
+`Field_FrameScripted` after `mode_dispatch()` and 6 to 8 as its three edges
+after `extra_frame()`, `members()` and `objects()`, which is what Y2b built.
+The ids are permanent from this unit on.
+
+**Not built, as section 6 answered.** Frames 26 to 28 (`Menu_Frame` and
+mode 3): `Menu_Frame`, `GameMode3_Leave` and the menu's waits do not mark
+their calls, so a scene step reached under the menu records marks that are
+no path (frame 23 with the body directly outside) and sleeps at no site,
+"not portable" as before. B2's rests after the menu waits are not needed
+until those frames are. `Scenario_Start`'s call of the chapter's frame is not
+marked either: under a marked caller it gives 23 inside 23, which no row
+allows.
+
+### 9.2 What sections 3 to 8 did not have
+
+- **`Task_YieldAt` is inlined into `Task_YieldFrames`** on the Linux build
+  (they share `task.cpp`): a leaf's chain begins at `Task_YieldFrames+0x1b8`,
+  the sleep's return, with no `Task_YieldAt` word. Y2a's census expected
+  `Task_YieldAt` called by `Task_YieldFrames` and so named no site for the
+  first real list ("site 27, the chain names no site"). `chain_site` now
+  takes a chain that begins in `Task_YieldFrames` as site 27. Y2a's census
+  had never read a file with a list in it (8.6).
+- **A stale word between the leaf and its yield.** The chains read
+  `Task_YieldFrames < Boot_Task+0x1f7 < Scena13_Run1` or `Task_YieldFrames <
+  Scena10_Run4 < Boot_Task+0x1f7`: an old return address left in a frame, as
+  Y1 met (`state-by-name-sites.md` 16). The frame check looks for each
+  frame's function in order and steps over it.
+- **The data census keys by function.** The request switch moved from
+  `GameMode_Field` into `FieldAfterDispatch`, so 16 rows of
+  `analysis/typed_left.tsv` were stale keys for `data_census.py --strict`.
+  The rows are renamed by hand, each reason kept (regeneration would have
+  guessed new reasons for two of them); `typed_left.py --check` agrees.
+
+### 9.3 No behaviour changes
+
+Each changed function calls what it called, in the order it called it,
+through the same callees: the mark is a static of ours around the call, and
+the rest is the same text moved into a function the original calls next.
+Each leaf's sleep is the same `SH_CALL(Task_Sleep)`, called once with 1 by
+`Task_YieldFrames` (directly, or through `Task_YieldAt`). The writes added
+are to `g_frames`, `Task_FrameDepth` and `g_entries`, outside the span. A
+take that stands at one of the six steps under mode 2 or 4 is portable now;
+before this unit it was "not portable".
+
+### 9.4 Measured (2026-12-04, the laptop)
+
+The branch's ELF and `main`'s (`e0c7c3ed`), built in the same worktree.
+
+- **The build** (`cmake --build build-linux-x86_64 -j 2`, incremental on
+  `main`'s): clean; the warnings are the files' own (`field_3.cpp`'s unused
+  `kExtra` and `kMemberBytes`, `scena_17.cpp`'s `W`, `title.cpp`'s
+  `kDialogueGlyphs`).
+- **The self-test** (`BOF3X_SELFTEST_ONLY=1`): exit 0, 10,428 log lines,
+  `snapshot: self-test passed`, the table's test among it.
+- **The crafts reach their leaves.** `tools/chapter_jump.py make
+  y2b3..y2b7` (donors `identify` for chapter 10, `adult_ryu` for 13 and 14),
+  each loaded from the title by the same inputs and left to run 1,427 recipe
+  frames with `BOF3X_TASKCENSUS`; `task_census.py --sites`: **0
+  disagreements** in each, every frame flat with every live task carrying its
+  site. Task 0 stands at site 27 for one frame in mode 2, with the list the
+  leaf under 23 under 24:
+
+  | Craft | Leaf | `Frame_Counter` | List (16 bytes) | Chain |
+  |---|---|--:|---|---|
+  | `y2b3` | L3 `Scena10_Run4` step 0x15 | 292 | `03 67 17 18` | `Task_YieldFrames+0x1b8 < Scena10_Run4+0x1a2` |
+  | `y2b4` | L4 `Scena13_Run1` step 2 | 276 | `03 68 17 18` | `... < Scena13_Run1+0x1b0` |
+  | `y2b5` | L5 `Scena13_Run4` step 0x1C | 276 | `03 69 17 18` | `... < Scena13_Run4+0x278` |
+  | `y2b6` | L6 `Scena14_Run3` step 9 | 276 | `03 6A 17 18` | `... < Scena14_Run3+0x6e9` |
+  | `y2b7` | L7 `Scena14_Run7` step 0x15 | 276 | `03 6B 17 18` | `... < Scena14_Run7+0x770` |
+
+- **Portable loads, forced** (Y1's form, `state-by-name-sites.md` 16:
+  `quicksave_check.py make` at the recipe frame before the leaf's, a live run
+  that takes F6 there, then a fresh process in that run's folder with
+  `--run-game none` and `BOF3X_QSPORTABLE=1` that loads it at frame 0 and
+  plays on; `quicksave_check.py cross`; `orig6`'s conditions, `--direct`,
+  en-US). Each take's TASKS record holds task 0 at site 27 with its list and
+  tasks 1 to 3 free; each load logged `restored PORTABLE ... tasks 0 site 27`:
+
+  | Take | Cross |
+  |---|---|
+  | L3 at `Frame_Counter` 292 | **equal, 1,073 ticks** |
+  | L4 at 276 | **equal, 1,089 ticks** |
+  | L5 at 276 | **equal, 1,089 ticks** |
+  | L6 at 276 | **equal, 1,144 ticks** |
+  | L7 at 276 | **equal, 1,151 ticks** |
+
+  Each loaded run enters `ResumeFrames`, runs the leaf's rest, frame 23's
+  and frame 24's, ends the pass and goes on - the request 6, mode 7 and the
+  area change after it - tick for tick with the live run.
+- **The ending does not reach L8.** `tools/recipes/myriaFightAndEnding.txt`
+  at `--speed 8` (52,364 recipe frames, 4 minutes) with `BOF3X_TASKCENSUS`,
+  four times: on this branch under `orig6`'s settings, `--direct` with no
+  settings, through a launcher copy with the owner's `bof3x.ini` (preset
+  `psp`), and on `main`'s ELF under `orig6`'s. All four play the same songs
+  (`DIV-0087` lines: ... 157, 166, then the title's 141): a battle and then the
+  title, with no frame at site 27 or 28. The route loses a fight on today's
+  builds and does not play the ending; it is not this unit's change (`main`
+  does the same). **L8 and site 28 stay "built, never taken".** Chapter 17
+  cannot be crafted at part 3 instead: `Scena17_EnterArea` sets the part to 1
+  on every area entry, so a load always begins at the intro.
+- **The census's own disagreements on that route** (`main` and this branch
+  alike, 4,118 counts): after the lost fight the title runs, and task 0's
+  chain holds a stale `TitleTask_Run+0x88` word above `FieldTaskLoop`
+  (2,043 frames named site 2 against the carried 1; 16 frames at site 9).
+  The census's naming, not a place: a finding for the census, left open.
+- **The state hash against `main`** (Y1's form, `state-by-name-sites.md`
+  16: headless, `--direct`, en-US, `orig6`'s conditions, the skip list, the
+  census probe on; one run of each ELF a route, one game at a time,
+  `statehash.py diff`), 3d's eight routes:
+
+  | Route | Ticks | `main` against this branch |
+  |---|--:|---|
+  | `combat` | 2,602 | **identical** |
+  | `worldMapAndAreaTransition` | 2,113 | **identical** |
+  | `menu_screens` | 1,729 | **identical** |
+  | `cutsceneAndNue` | 7,410 | **identical** |
+  | `masterAndManillo` | 5,505 | one page, `0x7E1000`, from tick 715 on: Y1's class, **our `g_lines` moved one page** by the build (`nm`: `0x11526260` in `main`'s ELF, `0x11527260` in this one; the dump was not read again) |
+  | `shisuMinigame` | 4,583 | two pages at tick 3,590 alone (`0x7DE000`, `0x803000`): **Y1's music-thread tick**, the same pages |
+  | `bridgeWalk` | 2,074 | **identical** |
+  | `bossAndFlash` | 5,505 | **identical** |
+
+  No other page differs on any tick. (`shisuMinigame` ends in exit code 1 on
+  both ELFs: the recipe's own `quit` step.)
+- **The census on the eight routes** (this branch): **0 disagreements**,
+  31,380 frames, every live task carrying its site. No route reaches a scene
+  step: site 27 on no frame, as the audit said (audit 4).
+- **The source censuses**: `data_census.py --check` and `--strict`,
+  `typed_left.py --check`, `reloc_census.py --check`, `reloc_bare.py
+  --check`, `tu_census.py --check --strict`, `os_census.py --check`,
+  `width_census.py --check`, `retire_shells.py --check --strict`,
+  `yield_audit.py --check`: all ok.
+
+### 9.5 Not checked
+
+- **The hosted shadow suite, the i686 build and `codegen_same.py`**: the
+  desktop's (no i686 toolchain here). By the source the recorded calls are
+  the same, in the same order, through the same callees (9.3); a reading,
+  not a run. The Windows builds: CI's.
+- **Frame 9 in a take**: no run here reached a leaf in mode 4 (`GameMode4_Run`
+  under `Field_FrameScripted`); it is in the table's test's chains and in no
+  take.
+- **L8 (`Scena17_Outro00`) and site 28**: built, never taken (9.4). L8's
+  rest is three lines of the step it is cut from, and every frame above it
+  (23, 24, 9) is the same as L3 to L7's. A route that plays the ending today
+  would take both.
+- The menu's chains (frames 26 to 28) are not built (9.1): a scene step
+  under `Menu_Frame` is not portable, by the owner's answer 3.
+- The based ELF and the moved base (`BOF3X_IMAGEBASE`): not run with these
+  takes. Loads across builds (B3's matrix): not run.
+- `linux_tree.py --check`, `fnptr_census.py --check`: CI's.

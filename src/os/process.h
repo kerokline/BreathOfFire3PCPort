@@ -104,4 +104,21 @@ bool OutputRedirected() noexcept;
 // terminal already: nothing to do.
 void AttachParentTerminal() noexcept;
 
+#if !defined(_WIN32)
+// This program at one load address from run to run (stage D's unit WD2-e,
+// docs/wide-image-stage-d.md 9): Linux places a PIE at a random base unless
+// the process's personality has ADDR_NO_RANDOMIZE, and a quicksave loads
+// EXACT only in a process whose code is where the take's was. Fixed: the
+// personality has it already (this call's own exec, `setarch -R`, a
+// debugger). Otherwise it is set and the program executes itself again,
+// `/proc/self/exe` with the same arguments and environment, and the call does
+// not return; the new image answers Fixed. Refused: the system would not -
+// `personality` or the exec failed (`error` is errno), or the program was
+// executed so once and its personality still lacks the flag (`error` 0) - and
+// the process goes on at its random base, as before. Windows has no such
+// call: its build is linked at a fixed base.
+enum class LoadAddress { Fixed, Refused };
+LoadAddress FixLoadAddress(char** argv, std::uint32_t* error) noexcept;
+#endif
+
 }  // namespace bof3::os

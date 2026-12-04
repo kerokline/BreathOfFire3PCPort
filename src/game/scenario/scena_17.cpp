@@ -553,6 +553,15 @@ SC15_EXPORT void __cdecl Scena17_Outro(void) {
     Handler(::bof3::Img(Scena17_Part3Steps_addr), MoveScript_Var7, "Scena17_Outro")();
 }
 
+// The frame list (unit Y2b; hook/task_yield.h, docs/yield-site-record.md 9):
+// Scena17_Outro00's sleep is leaf L8's yield; the rest after it is this
+// function, called by the step and by site 27's resume. No locals.
+void bof3::task_yield::Scena17Outro00AfterSleep(const unsigned char*) {
+    Draw_PassFlags = 0x1F;
+    SH_CALL(Music_Play)(0xA0, 8);
+    RunUp();
+}
+
 // original 0x56C760: part 3 step 0: the kind-2 sprite at (0x258000,
 // 0x1B0000), Field_ViewReset, the transition in, a frame's sleep, the pass
 // flags 0x1F, track 0xA0 played, the next step.
@@ -561,10 +570,8 @@ SC15_EXPORT void __cdecl Scena17_Outro00(void) {
     Field_Kind2Z = 0x1B0000;
     SH_CALL(Field_ViewReset)();
     Transition(1);
-    SH_CALL(Task_Sleep)(1);
-    Draw_PassFlags = 0x1F;
-    SH_CALL(Music_Play)(0xA0, 8);
-    RunUp();
+    Task_YieldFrames(bof3::task_yield::kLeafScena17Outro00, nullptr, 0, 1, SH_CALL(Task_Sleep));
+    bof3::task_yield::Scena17Outro00AfterSleep(nullptr);
 }
 
 // original 0x56C7B0: step 1: once the wait word is 0, 0x8034E5 = 0 and the

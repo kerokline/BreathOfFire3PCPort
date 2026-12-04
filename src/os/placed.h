@@ -29,10 +29,15 @@
 // caller's frames, which lie outside the limits it is given. On the range,
 // before `fn`, SetThreadStackGuarantee(64 KB) (stage C, R6): an overflow of the
 // range then raises STATUS_STACK_OVERFLOW with 64 KB left for the handlers,
-// where without it the process ended unreported; on a range committed whole
-// the system makes the lowest 72 KB the guarantee's guard pages and raises
-// StackLimit over them, so while `fn` runs os::CurrentStack() answers
-// [limit + 72 KB, base), and the guarantee stays the thread's after the run.
+// where without it the process ended unreported. On Windows, on a range
+// committed whole, the system makes the lowest 72 KB the guarantee's guard
+// pages and raises StackLimit over them, so while `fn` runs os::CurrentStack()
+// answers [limit + 72 KB, base). Wine 10 (Proton 10.0-4) returns success and
+// records the guarantee in the thread block (GuaranteedStackBytes) but raises
+// nothing and makes no guard pages: StackLimit stays `limit`, and an overflow
+// of the range still ends the process unreported (docs/wide-image-stage-d.md
+// 3b, WD0-p). hook/exe_host.cpp's CheckLayout accepts either shape and says
+// which. The guarantee stays the thread's after the run.
 // False with ERROR_INVALID_PARAMETER and nothing run for a range that is empty
 // or not 16-byte aligned at `base`, and for a second run from inside one
 // (POSIX refuses that too: EINVAL); false with SetThreadStackGuarantee's error
@@ -60,6 +65,9 @@
 namespace bof3::os {
 
 bool RunOnPlacedStack(void* limit, void* base, void (*fn)(void*), void* arg) noexcept;
+
+// The stack guarantee RunOnPlacedStack asks for on Windows x86-64, in bytes.
+inline constexpr std::uint32_t kPlacedStackGuarantee = 0x10000;
 
 std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi);
 
