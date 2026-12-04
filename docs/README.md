@@ -636,6 +636,13 @@ Every document opens with one:
 Add the date it was last verified, not the date it was written. A `STABLE`
 document with a two-year-old verification date is telling you something useful.
 
+A doc whose work has merged is `STABLE`, with the PR named in the header
+(the owner, 2026-12-04). Checks still owed after the merge - the owner's eye
+or ear, a play - are named in the header and in
+[`owner-review.md`](owner-review.md); they do not keep the doc `IN PROGRESS`.
+When a round's PR merges, its docs' headers are brought to it in the same
+pass.
+
 ## The evidence rule
 
 **A claim about the binary cites the measurement that produced it.**
