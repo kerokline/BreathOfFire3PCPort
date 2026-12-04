@@ -261,7 +261,8 @@ commit; one owner per file across both machines.
      macOS build and the Android handheld rest on testers' plays
      (discussion #291's tester for the handheld); a Mac tester is not
      found yet.
-   - **Not yet answered:** the renderer's launcher setting (S4).
+   - The renderer's launcher setting (S4) is not a 1.0 question: it merged
+     as PR #306 (2026-12-01, DIV-0251).
 
 **Open:**
 
