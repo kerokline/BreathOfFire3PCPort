@@ -1,6 +1,8 @@
 # The wide-image round, stage D: every 64-bit build based, staged
 
-**Status:** DRAFT, staged, not launched (2026-12-04, on `main` `428d07e0`,
+**Status:** DRAFT; the laptop's lane launched 2026-12-04 (section 7 call 7:
+WD0-e run, section 9; WD0-p waits on Wine and Proton), the desktop's held.
+Staged on `main` `428d07e0` (2026-12-04,
 the PR #319 merge; stage C merged as PR #316). Stage D of
 [`wide-image-round.md`](wide-image-round.md) section 4, cut into units for a
 coordinator to launch wave by wave, as
@@ -224,7 +226,11 @@ commit; one owner per file across both machines.
    noise, it is built in D2 (a fifth unit, `snapshot.cpp`'s owner); if not,
    by-name is the based ELF's path and this doc says so. The requirement
    either way: a quicksave taken by any build loads in any other and plays
-   on equal (WC3-q's matrix).
+   on equal (WC3-q's matrix). **WD0-e's answer (section 9): cheap.** The one
+   thing that keeps the based ELF's own quicksave from loading EXACT is the
+   PIE's random base; started with ASLR off, a take loaded EXACT in a second
+   process and played equal for 17,153 ticks. The build is about 40 lines in
+   three files (9.2): a fifth D2 unit, or a part of WD2-o's POSIX files.
 2. **Proton gates the flip (F5): yes.** WD1-w does not merge before WD0-p's
    based exe passes the ten routes under Proton.
 3. **The machine split: as stage C** (section 6).
@@ -267,11 +273,15 @@ commit; one owner per file across both machines.
 
 **Open:**
 
-7. **Launch.** Held until the owner's word.
+7. **Launch.** The laptop's lane launched at the owner's word, 2026-12-04
+   ("start on the laptop track work"): WD0-e is run (section 9), WD0-p waits
+   on Wine and Proton being installed (section 9.3). The desktop's lane is
+   held until the owner's word.
 
 ## 8. Not verified
 
-- **Nothing here was built or run.** 1.2 is read from PR #316's comments;
+- **Nothing here was built or run** but WD0-e's probe (section 9, the
+  laptop, 2026-12-04). 1.2 is read from PR #316's comments;
   1.3's counts were measured on `428d07e0` with the commands beside them.
 - **The size of the removals** is by reading: WD0-c measures it. WD2-o is
   the least known (the start-up's narrow paths are interleaved with the
@@ -279,3 +289,67 @@ commit; one owner per file across both machines.
 - **The release workflow on a based binary** has not run; nor the signing.
 - **Wine and Proton** with the based exe: not run (F5).
 - **Other Windows versions** and other GPUs: as stage C's section 8.
+
+## 9. WD0-e, the based ELF's EXACT load, as run (2026-12-04, the laptop)
+
+### 9.1 What an EXACT load needs of our addresses
+
+`snapshot.cpp`'s `Parse` takes the EXACT road only when the file's build is
+this one (the tag and the module's SHA-256) and five places are this
+process's: the module (`dll_base`, in the based build its page number, base
+`>> 12`), the task arena's top and size, the table of code places
+(`Bind_TableLo`), and the image base. The task stacks come back as raw bytes,
+so every return address of ours in them must name the same code: that is
+what `dll_base` stands for. On the based ELF the module is a PIE that Linux
+places at a random base each run (F1), so `dll_base` never matches and every
+load goes by name. The window, the arena, the code places and the image are
+at fixed places of ours already.
+
+**The probe.** The based ELF of `build-linux-x86_64-based` (configured at
+stage C, built 2026-12-03) started through a two-line wrapper, `exec setarch
+-R .../bof3x "$@"` (`setarch -R` is `personality(ADDR_NO_RANDOMIZE)`), in
+Y2b's take form (`~/bof3x-runs/wd0e/qs.sh`, after `~/bof3x-runs/y2b/bin/qs.sh`
+with `BOF3X_QSPORTABLE=0`): the craft `y2b4`, F6 at `Frame_Counter` 276, then
+a fresh process that loads the file at frame 0 and plays on. Both processes
+logged `quicksave   this build: v0.1.2, ... at 0x555555554000 (page
+0x55555554), exe host`; the second logged `F7 BISLPS10.DAT restored at
+Frame_Counter 1: back to Frame_Counter 276` - **EXACT, not PORTABLE** - and
+`quicksave_check.py cross`: **equal, 17,153 ticks from the restore, tick for
+tick.** (Both runs went on to the harness's time limit instead of ending at
+the recipe's end: the harness reads `bof3x.log` beside the program it starts,
+which was the wrapper. Not a fault of the build.) So nothing else of ours
+moves between two runs of one based ELF: the base is the whole of F1.
+
+### 9.2 The size
+
+| File | What | Lines |
+|---|---|--:|
+| `src/os/process.h`, `src/os/posix/process.cpp` | `os::FixedLoadAddress(argv)`: if the process's personality lacks `ADDR_NO_RANDOMIZE`, set it and `execv("/proc/self/exe", argv)` with the environment as it is; on a refusal (a sandbox that forbids `personality`, an exec that fails) return false and go on, by name as today. The header `sys/personality.h` stays inside `src/os` (`os_census.py --headers`) | ~30 |
+| `src/hook/exe_host_posix.cpp` | the call, first in `main` under `BOF3X_BASED` (the `.preinit_array` reservations are made again by the new image; the exec drops the first ones), and one log line naming the answer | ~8 |
+| a switch | `BOF3X_ASLR=1` keeps the random base (a player or a developer who wants it); the log says which | ~3 |
+
+**No new hash noise:** the state hash already folds our module's moving
+address in the based ELF (stage C's ten routes identical with a different
+base each run); a fixed base is one of those. **What it costs:** one exec at
+start-up (the program is mapped twice), and ASLR off for the game's process -
+a hardening the Windows build does not have either (its DLL is linked at a
+fixed base). It changes no game behaviour, so no ledger entry; the owner
+decides whether the trade is wanted (call 1 said "if it is cheap enough").
+The probe that proves a build: this section's take, the ELF started bare
+(no `setarch`), EXACT and equal; and the same with `BOF3X_ASLR=1`, by name
+and equal.
+
+### 9.3 WD0-p's needs on the laptop (not run)
+
+The laptop has no Wine, no Proton and no Windows compiler (2026-12-04:
+`which wine umu-run` finds nothing, `apt-cache policy wine64` "Installed:
+(none)"; no `x86_64-w64-mingw32-clang++`; `sudo` asks for a password). WD0-p
+needs, from the owner: `sudo apt install wine64` (the distribution's Wine,
+10.0 in Ubuntu's archive), UMU-Proton 10.0-4 (a user install,
+`umu-launcher`), and the Windows binaries - the window probe
+(`tools/platform_probe/win_run.sh` builds it with llvm-mingw) and the based
+exe. Neither is in CI's artifacts (`build.yml` uploads the i686, narrow
+x86-64 and Linux trees). So either the desktop builds both and copies them
+over, or llvm-mingw is unpacked here (a user download, no `sudo`) and the
+based Windows tree is built on the laptop (about 30 minutes at `-j 2`).
+
