@@ -256,8 +256,12 @@ commit; one owner per file across both machines.
      everything on the Apple path but the app shell (the engine as a `.so`
      in SDL's Android project, a sideloaded APK) and the import of the
      player's game data. Android phone apps (touch controls) are after 1.0.
-   - **Not yet answered:** one play to the ending on each shipped platform;
-     the renderer's launcher setting (S4).
+   - **One play to the ending by the owner on Windows, Linux x86-64 and
+     ARM64 Linux (the Pi)**, the systems the owner has (2026-12-04). The
+     macOS build and the Android handheld rest on testers' plays
+     (discussion #291's tester for the handheld); a Mac tester is not
+     found yet.
+   - **Not yet answered:** the renderer's launcher setting (S4).
 
 **Open:**
 
