@@ -229,32 +229,38 @@ commit; one owner per file across both machines.
 4. **The release path.** The owner, 2026-12-04: no beta cut between now and
    the Apple and x87 builds; push through this round, the x87 rewrite (I75
    step 1) and the native macOS build (I73), then cut the next beta, then
-   call it a full release once those are better tested. What a 1.0 holds
-   beyond that is open (below).
+   call it a full release once those are better tested.
+5. **The `-based` preset names: removed in D1** (the owner, 2026-12-04:
+   "when we switch over to based builds we can drop the -based preset").
+   One preset per system: `x86_64`, `linux-x86_64`.
+6. **What a 1.0 holds** beyond the Apple and x87 builds (call 4), the
+   owner's answers of 2026-12-04:
+   - **The owner-review backlog** ([`owner-review.md`](owner-review.md)) is
+     worked through before 1.0.
+   - **Quicksaves stay compatible after 1.0:** a quicksave taken by any 1.x
+     build loads in every later one (with call 1's by-name path as the
+     floor).
+   - **The held crash reports are closed:** issue 163 (the Gaist's ash,
+     D217) was fixed by DIV-0186's particle room (PR #167, 2026-10-29);
+     issue 190 (the gene window) closed by the owner, not seen since the
+     alphas.
+   - **macOS betas ship ad-hoc signed and not notarised** (the player
+     allows the first start under System Settings, Privacy & Security,
+     "Open Anyway"); a Developer ID and notarisation wait until interest
+     justifies the cost. Notarisation needs the hardened runtime, which
+     refuses writable and executable memory without an entitlement:
+     whether the window needs one is not checked.
+   - **Android game handhelds with physical controls are in 1.0**
+     (discussion #291's AYN Odin 2 Portal, whose owner offered to test),
+     after the macOS build: they need no touch layer, so they share
+     everything on the Apple path but the app shell (the engine as a `.so`
+     in SDL's Android project, a sideloaded APK) and the import of the
+     player's game data. Android phone apps (touch controls) are after 1.0.
+   - **Not yet answered:** one play to the ending on each shipped platform;
+     the renderer's launcher setting (S4).
 
 **Open:**
 
-5. **The `-based` preset names.** Recommended: removed in D1, so there is one
-   name per system (`x86_64`, `linux-x86_64`), as call 2 of 2026-11-30's "one
-   memory model" reads. The other answer keeps them as aliases for a release.
-6. **What a 1.0 holds** beyond the Apple and x87 builds (call 4). Candidates
-   for the owner, none decided: the owner-review backlog
-   ([`owner-review.md`](owner-review.md)) cleared or triaged; one play to the
-   ending on each shipped platform; a stated save and quicksave
-   compatibility promise from 1.0 on; the held
-   crash reports (issues 163, 190); the renderer's launcher setting (S4).
-   **Answered in part, 2026-12-04:** macOS betas ship ad-hoc signed and not
-   notarised (the player allows the first start under System Settings,
-   Privacy & Security, "Open Anyway"); a Developer ID and notarisation wait
-   until interest justifies the cost. Notarisation needs the hardened
-   runtime, which refuses writable and executable memory without an
-   entitlement: whether the window needs one is not checked. Android phone
-   apps (touch controls) are after 1.0. **Android game handhelds with
-   physical controls are in 1.0** (discussion #291's AYN Odin 2 Portal,
-   whose owner offered to test), after the macOS build: they need no touch
-   layer, so they share everything on the Apple path but the app shell (the
-   engine as a `.so` in SDL's Android project, a sideloaded APK) and the
-   import of the player's game data.
 7. **Launch.** Held until the owner's word.
 
 ## 8. Not verified
