@@ -179,6 +179,81 @@ compiles.
   "Beta.2 tagged"): a beta.2 `win-x64` and Linux install upgraded in place
   to the round's build, its saves and quicksaves loading.
 
+## 3a. The retirement census (WD0-c, 2026-12-04, at `336f598d`)
+
+`analysis/narrow64_retire.tsv` (179 rows) lists what the narrow 64-bit
+spelling is made of and which builds compile or use each part: i686, the
+i686 tree's `bof3x-A00000.exe` (it carries the i686 DLL), narrow and based
+Windows x86-64, narrow and based ELF. Every row has its six build columns.
+
+**How the source rows were found.** Every `#if`, `#ifdef`, `#ifndef`,
+`#elif` and `#else` under `src/` was evaluated under each build's macros
+(`_WIN32`, `_WIN64`, `__i386__`, `__x86_64__`, `__linux__`, `BOF3X_BASED`,
+`UINTPTR_MAX`) and each file's membership in the CMake source lists (fuzz
+files 32-bit only; `addr_window.cpp` 64-bit Windows only; `window_room.cpp`
+and `exe_window_win32.cpp` based only; the ELF's list from `linux_tree.py
+--cmake-list`). A row is a run of lines a narrow 64-bit build compiles and
+the based build of the same system does not. The Windows lists match the
+configured `x86_64` and `x86_64-based` trees' `build.ninja` (879 and 881
+files). The ELF columns were read, not compiled.
+
+| Kind | Rows | Units |
+|---|---|---|
+| Source, narrow 64-bit only | 33 regions in 14 files, about 220 lines | WD2-b 12, WD2-o 21 |
+| Source found by reading (`bind.cpp:104-106`, read only by narrow code; F6's text, `exe_host_posix.cpp:589-593`) | 2 | WD2-b, WD2-o |
+| Source shared with i686 (the `#else` of `BOF3X_BASED`) | 94 regions in 42 files | **stays** |
+| Presets and CMake | 16 | WD1-w, WD1-l, WD2-k; 5 stay |
+| CI and release | 17 | WD1-w, WD1-l; none in `checks.yml` |
+| Tools | 17 | WD2-t, WD1-w, WD1-l, WD2-k; 1 stays |
+
+**The trap, measured.** Five "stays" blocks collapsed to their based branch
+(`crt_rest.cpp:416`, `battle/dat_load.cpp:305`, `snapshot.cpp:295`,
+`exe_host.cpp:481`, `gapwatch.cpp:391`) changed the i686 objects:
+`codegen_same.py` 5 compared, 5 differ; 0 differ after the restore. The
+other way: an `#error` in six narrow-only rows fails the `x86_64` objects
+and neither the i686 nor the `x86_64-based` ones.
+
+**What it changes in section 3's rows.**
+
+1. **WD2-b:** the rel32 jump writer (`bind.cpp:122-192`) and the nine
+   `Key()` calls of `based_code_words.tsv`'s `narrow_call` rows (`bind.cpp`
+   `:161`, `:479`, `:485`, `:486`, `:681`, `:707`, `:738`) are the i686 exe
+   host's code too: they stay. `bind.cpp`'s narrow x86-64 part is
+   `:104-106`, `:173-182`, `:542-561`. With it: `code_word.h:77`, `:89`,
+   `:102`; `image_base.h:104-108`, `:218-227`, `:260-266`, `:304`; and,
+   in no row before, `slot32.h:83-88` and `field_6.cpp:2304-2306` (not a
+   Y2b file).
+2. **WD2-k:** the fixed low DLL base (`CMakeLists.txt:509`) and
+   `bof3x-A00000.exe` (`:561-590`) are i686's; after WD1-w only i686
+   reaches them, and no line goes. WD2-k's rows are the narrow ELF's link
+   (`cmake/linux_target.cmake:64-86`), `make_exe.py`'s width-64 path
+   without `--based` (`:37-52`, `:144`, `--image-base` at width 64) and
+   the comments.
+3. **WD1-l:** `-fno-pie` at `cmake/linux_target.cmake:50` is the
+   launcher's in both ELF trees (`:171-173`) and stays; the narrow ELF's
+   own lines are `:61` and `:120-123`.
+4. **WD1-w:** `release.yml`'s signed-layout step (`:214-224`) runs
+   `make_exe.py --verify-only --width 64` without `--based`; on a based
+   `bof3x.exe` it would expect base `0x400000`, six sections and
+   RELOCS_STRIPPED (`make_exe.py:590-606`). The flip adds `--based`.
+5. **WD2-o** also takes, in no row before: `host_win32.cpp:78-83`,
+   `:90-94` (DetectHost's x86-64 refusals), `crt_rest.cpp:109`, `:117`,
+   `task_switch_x86_64.h:139-143`, `:157-164`.
+6. **WD2-t:** `linux_tree.py --check` compiles the tree as the narrow ELF
+   (`-DBOF3X_BASED` for `BASED_ONLY` files alone, `:176-180`); it becomes
+   the based view. `crash_report.py`'s narrow-ELF path (`:198-204`,
+   `:234`) reads beta.2 Linux crash logs: whether it stays is the owner's
+   call (section 7, call 8).
+7. `checks.yml` builds no narrow tree; its `os-host-windows` job builds the
+   seam suite at x86-64 without `BOF3X_BASED`, which is a width, not the
+   narrow spelling.
+8. Stale citations in 1.3: `CMakeLists.txt:561-587` is now `:561-590`; the
+   presets are `CMakePresets.json:12-49`.
+
+**Not verified:** the ELF columns by a compile; that every header but
+`task_switch_x86_64.h` is reached by every build; a full search for code
+the based build compiles that only narrow code reads.
+
 ## 4. Risks
 
 | # | Risk | Evidence | Cheapest probe |
@@ -274,6 +349,11 @@ commit; one owner per file across both machines.
 7. **Launch: given 2026-12-04.** Wave D0's desktop units (WD0-r, WD0-c,
    WD0-x, WD0-s) launched that morning; the laptop takes WD0-e and WD0-p
    after its Y2b work.
+
+**Open:**
+
+8. **`crash_report.py`'s narrow-ELF path** (section 3a, item 6): kept to
+   read beta.2 Linux crash logs, or removed with the narrow ELF?
 
 ## 8. Not verified
 
