@@ -202,6 +202,8 @@ compiles.
 
 ## 6. Machines (the owner, 2026-12-04: as stage C's section 10)
 
+**Y2b runs beside this stage** (the owner, 2026-12-04; [`yield-site-record.md`](yield-site-record.md) section 5): its files - the four scenario files, `field_7.cpp`, `field_3.cpp`, `transition.cpp` - are no unit's here, and it merges on its own branch. A stage D unit that finds it must touch one of them asks first.
+
 One draft pull request on `wide-image/stage-d`; unit branches off it; fetch
 and merge the round branch before each push; `git commit -s` on every
 commit; one owner per file across both machines.
