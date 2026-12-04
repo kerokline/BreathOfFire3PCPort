@@ -48,7 +48,7 @@ census, which links nothing.
 |---|---|---|---|
 | F1 | **The based ELF never loads its own quicksave EXACT.** The PIE loads at a new address each run (`quicksave   this build:` gives `0x5E9641D2E000`, `0x6055934D6000`, ...), so `dll_base` never matches and every load goes by name. On Windows the based DLL is linked high at a fixed base and loads EXACT | PR #316, the laptop's 2026-12-04 comment, WC3-q | WD0-e reads the cost; call 1 |
 | F2 | **The narrow Windows exe's EXACT load of its own take crashed one tick after the restore** at `s290`, `w681`, `mm3320`: a task on slice 2 sat below a guard page the take's arena walk stopped at. **Fixed by PR #318** (2026-12-04): measured on Windows, all three EXACT and equal for 448 ticks; the Linux narrow ELF equal too (WC3-q) | WC4-r's table; PR #318's body; WC3-q | none: closed |
-| F3 | **`s290` compares 448 ticks when the based build took it, 479 when the narrow build did.** The count follows the take, not the loader; the hashes agree to the shorter end. Cause not read | WC3-q; WC4-r (448 in all four cells) | WD0-x reads it |
+| F3 | **`s290` compares 448 ticks when the based build took it, 479 when the narrow build did.** Read by WD0-x: not a defect. The count is how much of the hash file was flushed before the runner killed the game, not the play (section 3b) | WC3-q; WC4-r (448 in all four cells); WD0-x | none: closed |
 | F4 | **The stack watch (R6) was run on neither machine.** `BOF3X_STACKWATCH=1` is a Fatal on the ELF (`stackwatch_posix.cpp:35`), so it is Windows-only | WC3-m; WC4-r's list | WD0-s |
 | F5 | **Proton and Wine have never run the based exe.** `VirtualAlloc2` with `MEM_ADDRESS_REQUIREMENTS` under Wine is not checked. Linux tier 1 is the Windows release under Proton ([`linux-round.md`](linux-round.md):27) | stage C doc section 8 | WD0-p; call 2 (a gate) |
 | F6 | `exe_host_posix.cpp`'s rebase line says "a jmp to our function each" in the based build (text only; WC4-t fixed the Windows twin) | PR #316, WC4-t's comment | WD2-o |
@@ -119,6 +119,10 @@ reproduces them (PR #318 changed the take, not the play: WC3-r at
 64-bit builds are gone these files are the only way to compare: they are
 kept, never regenerated from a based build.
 
+A comparison against them runs to the shorter file (WD0-x, section 3b):
+a run whose hash file ends one 64-tick flush block earlier or later than
+the reference is not a difference.
+
 ## 3. The waves and units
 
 Unit names are W for this round, D for this stage.
@@ -129,7 +133,7 @@ Unit names are W for this round, D for this stage.
 |---|---|---|---|
 | **WD0-r** stage C's record | Write "Stage C as run" into `wide-image-stage-c.md` from PR #316's comments (the waves, the eleven Windows faults with their commits, WC3-r/q/m, WC4-r/s/t, the traps), set its status; STATUS's and HANDOFF's stage C lines brought to what ran | `docs/wide-image-stage-c.md`, the stage C lines of STATUS and HANDOFF | desktop |
 | **WD0-c** the retirement census | Every narrow-64-only branch, flag, preset, CI job, release step and tool path, one row each: file and line, what it is, **which builds compile it** (i686, i686 moved, narrow x64, based x64, narrow ELF, based ELF), its removal unit. A row any 32-bit build compiles is marked "stays". Output `analysis/narrow64_retire.tsv` and a section of this doc | `analysis/narrow64_retire.tsv`, this doc's section 3a | desktop |
-| **WD0-x** the references and `s290`'s count | 2.3's two folders; `main`'s narrow Windows exe on the ten routes against WC4-r's narrow hashes; F3 read (why the based take of `s290` plays 52 fewer logic frames) | scratch, a note in this doc | desktop |
+| **WD0-x** the references and `s290`'s count | 2.3's two folders; `main`'s narrow Windows exe on the ten routes against WC4-r's narrow hashes; F3 read (why the based take of `s290` compares 52 fewer ticks) | scratch, a note in this doc | desktop |
 | **WD0-e** the based ELF's EXACT load (call 1) | Read what an EXACT load assumes of our module's address: `dll_base`'s test in `snapshot.cpp`, and every word of ours the snapshot keeps raw. Answer: can the test be made module-relative (or the ELF's load address fixed) in one unit, with no new hash noise? A size in files and lines, and the probe that would prove it | a note in this doc, section 7 call 1 | laptop |
 | **WD0-p** Proton and Wine (call 2) | The window probe (`tools/platform_probe/window_probe.cpp`) built for Windows x86-64 and run under UMU-Proton 10.0-4 and the distribution's Wine on the laptop: the 4 GB window by `VirtualAlloc2` with `MEM_ADDRESS_REQUIREMENTS`, the placed stack with the thread block's three fields, `SetThreadStackGuarantee`. Then the based exe's self-test under Proton, then `field_menu`, then the ten routes against the references | scratch, a note in this doc | laptop |
 | **WD0-s** the stack (F4) | `BOF3X_STACKWATCH=1` on the based Windows exe on the ten routes: the deepest use against the guard, per route, beside the narrow exe's | scratch, a note | desktop |
@@ -253,6 +257,43 @@ and neither the i686 nor the `x86_64-based` ones.
 **Not verified:** the ELF columns by a compile; that every header but
 `task_switch_x86_64.h` is reached by every build; a full search for code
 the based build compiles that only narrow code reads.
+
+## 3b. Wave D0 as run
+
+**WD0-r (the desktop):** stage C's record written as
+[`wide-image-stage-c.md`](wide-image-stage-c.md) section 11; STATUS and
+HANDOFF point at it (section 1.1).
+
+**WD0-c (the desktop):** the retirement census, section 3a.
+
+**WD0-x (the desktop half):** WC4-r's ten narrow hash sets (the wave C1
+gate's `tip64` runs, the narrow exe of `08c27d37`) copied to
+`D:\bof3x-runs\sd\refs\win64-narrow\` with `SHA256SUMS` and a README.
+`main` `428d07e0`'s narrow exe (`x86_64`) is identical to them on all ten
+routes, on a quiet machine with the game lock per run; `field_menu` twice
+is identical (the noise floor). The Linux references are the laptop's.
+
+**F3, read: the count is the hash file's flushed length, not the play.**
+The exe flushes its state-hash file every 64 ticks and at no other time
+(`statehash.cpp:857-858`), and the runner kills the game at the recipe's
+end (`input_run.py:665`). So a file ends at the last flush the game
+reached, or on Linux also at a 4,096-byte block that glibc's buffer
+filled. `quicksave_check.py` compares to the shorter file (`:486`). A
+500-frame load keeps ticks 0..448 on Windows always, and on Linux unless
+it lives to tick 501, where the `s290` load's tail first fills a block
+(records 449..500: 4,040 bytes). That is WC3-q's 448 against 479: one
+tick of kill timing. On Windows, `s290` taken by `main`'s narrow and
+based exe, each take loaded by both with `--keep 600`: all four equal
+for 543 ticks (the live file's end), each build loading its own take
+EXACT and the other's PORTABLE, and the four loaded hash files
+byte-identical through tick 576. A route's count can drop by 64 between
+two runs of one build in the same way (cutsceneAndNue 7,425 against
+7,361, both `recipe done at recipe frame 7421`). WC3-q's "follows the
+take" and WC4-r's "64 ticks fewer with the music log on" have this
+cause. **Not run:** the Linux half; the laptop can confirm it by
+re-running WC3-q's `s290` cells with `--keep 600`, or by reading its
+four `load_*.sh` tails (the 448 files end on a whole record, the 479
+files one 4,096-byte block later, mid-record 501).
 
 ## 4. Risks
 
