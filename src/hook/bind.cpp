@@ -25,10 +25,8 @@ using bind_gen::kFuncs;
 using bind_gen::kRows;
 
 // Our function's address as the 32-bit word a code place names: every
-// function of ours lies in bof3x.dll at 0x10000000 (CMakeLists.txt's
-// --image-base, --disable-dynamicbase; the 64-bit loader honours it too,
-// docs/x64-build-design.md 3), and Low32 is the Fatal if the DLL was ever
-// relocated above 4 GB. Not in the based build: our code lies outside the
+// function of ours lies in the 32-bit bof3x.dll at 0x10000000 (CMakeLists.txt's
+// --image-base, --disable-dynamicbase). Not in the based build: our code lies outside the
 // window there, so no word holds our function's own address, and a function
 // of ours becomes a word only as its own-page token (OwnToken, below;
 // docs/based-image-code-words.md 10.7, 10.8).
@@ -53,8 +51,8 @@ using CreateFn = long(__stdcall*)(const void*, void**, void*);
 // through CodeFn. In the based build it holds an own-page token (BindSlots;
 // SoundSdl_Start's OwnCode), which CodeLookup turns into the function; a
 // pointer-wide read took the token itself for an address there (WC4-r's first
-// route, 2026-12-03: a call to 0x7C5C4100 from Snd_Init). The narrow 64-bit
-// build's 8-byte read worked only because the next 4 bytes are the import
+// route, 2026-12-03: a call to 0x7C5C4100 from Snd_Init). The retired narrow
+// 64-bit build's 8-byte read worked only because the next 4 bytes are the import
 // table's zero end.
 long __stdcall DirectSoundThunk(const void* guid, void** out, void* outer) {
     std::uint32_t word = 0;
@@ -95,18 +93,12 @@ constexpr std::uint8_t kTops[] = {0x7C, 0x70, 0x7E, 0x7B, 0x7D};
 constexpr std::uint32_t kSpanLo = image::kCodeLo, kSpanHi = image::kCodeHi;
 constexpr std::uint32_t kSpan = kSpanHi - kSpanLo;
 
-// The 64-bit exe host's extra page (docs/x64-build-design.md 4): right after
-// the table's last row page, (top << 24) | 0x5C4000, the import slots'
-// 14-byte `jmp [rip+0]` thunks, 16 bytes apart (Bind_ImportThunk). One
-// reservation then holds every place a 32-bit code word of ours can name,
-// and Bind_TableLo..Hi still bounds the table proper (the rows). The 32-bit
-// build reserves no such page: its slots hold Windows' functions themselves.
-#if defined(__x86_64__)
-constexpr std::uint32_t kThunkBytes = 0x1000;
-constexpr unsigned kThunkStride = 16, kThunks = kThunkBytes / kThunkStride;
-#else
-constexpr std::uint32_t kThunkBytes = 0;
-#endif
+// The narrow 64-bit exe host reserved one page more, right after the table's
+// last row page, for the import slots' 14-byte `jmp [rip+0]` thunks
+// (docs/x64-build-design.md 4); it went with that build in the wide-image
+// round's stage D (docs/wide-image-stage-d.md, WD2-b). The 32-bit build
+// reserves no such page: its slots hold Windows' functions themselves. The
+// based build's slot words are the own page's (below), at the same places.
 
 std::uint32_t g_table = 0;   // (top << 24) once built (bof3x.exe), 0 hosted
 
@@ -119,12 +111,11 @@ bool g_measured = false;
 unsigned g_refused = 0;   // top bytes tried that the process could not reserve
 
 #if !defined(BOF3X_BASED)   // the based build writes no table (Mode, below)
-// The range (top << 24) | 0x401000 .. | 0x5C4000 (and the thunk page after
-// it on x86-64), reserved and committed read-write at that address, or null
-// when something else holds part of it.
+// The range (top << 24) | 0x401000 .. | 0x5C4000, reserved and committed
+// read-write at that address, or null when something else holds part of it.
 void* Reserve(std::uint32_t top) {
     const std::uint32_t lo = (top | kSpanLo) & ~0xFFFFu;
-    const std::size_t bytes = (top | kSpanHi) + kThunkBytes - lo;
+    const std::size_t bytes = (top | kSpanHi) - lo;
     void* const at = os::MemAlloc(Wide(void*, lo), bytes, os::Prot::ReadWrite);
     if (at == Wide(void*, lo)) return at;
     if (at) os::MemRelease(at, bytes);
@@ -169,23 +160,11 @@ void BuildTable() {
             if (e[k] != 0xCC)
                 Fatal("bind: the place of 0x%08X overlaps another's jump at byte %u (a row within five bytes of it)",
                       (unsigned)va, k);
-#if defined(__x86_64__)
-        // A 5-byte jmp rel32 reaches our function only within 2 GB of the
-        // row: true for the DLL at 0x10000000 under every top byte the table
-        // may take (docs/x64-build-design.md 3, measured), and checked here
-        // for a DLL the loader moved - a 64-bit process has room above the
-        // table's reach, which the 32-bit one has not.
-        const std::int64_t reach = static_cast<std::int64_t>(to) - static_cast<std::int64_t>(from) - 5;
-        if (reach != static_cast<std::int32_t>(reach))
-            Fatal("bind: our function at 0x%08X is beyond a jmp rel32's reach from its row at 0x%08X: bof3x.dll must "
-                  "lie within 2 GB of the table of code places (docs/x64-build-design.md 3)",
-                  (unsigned)to, (unsigned)from);
-#endif
         const std::int32_t rel = static_cast<std::int32_t>(to - (from + 5));
         e[0] = 0xE9;
         std::memcpy(e + 1, &rel, 4);
     }
-    if (!os::MemProtect(at, kSpan + (kSpanLo & 0xFFFF) + kThunkBytes, os::Prot::ReadExec))
+    if (!os::MemProtect(at, kSpan + (kSpanLo & 0xFFFF), os::Prot::ReadExec))
         Fatal("bind: MemProtect of the table of code places failed, error %lu", (unsigned long)os::LastError());
     os::FlushCode(t, kSpan);
     g_table = top;
@@ -256,13 +235,14 @@ int Mode() {
 // The page right after the token range, (0x7C << 24) | 0x5C4000, 16 bytes an
 // entry, no access, never written: entry k's word is 0x7C5C4000 + 16 * k.
 // Entries 0..15 are the import slots' (Bind_ImportThunk, in kSlots' order, so
-// a slot's word is the narrow 64-bit build's thunk word; 0..13 used), entries
+// a slot's word is the word the retired narrow 64-bit build's thunk had;
+// 0..13 used), entries
 // 16..255 the functions of ours OwnToken gives a word, in the order of their
 // first calls. The entries are written on the start-up thread alone, each
 // once, before its word is returned (code words 10.3, checked: OwnWriter);
 // CodeLookup reads them from any thread, so a store is a release and a load
 // an acquire - a plain mov on x86-64, and right on ARM64.
-constexpr std::uint32_t kOwnBytes = 0x1000;   // the narrow build's kThunkBytes
+constexpr std::uint32_t kOwnBytes = 0x1000;   // the retired narrow build's thunk page
 constexpr unsigned kOwnStride = 16, kOwnEntries = kOwnBytes / kOwnStride;   // 256
 constexpr unsigned kOwnFirst = 16;            // entries 0..15: the import slots
 static_assert(std::atomic<const void*>::is_always_lock_free, "the own page is read in a signal handler");
@@ -299,8 +279,8 @@ const void* Lookup(std::uint32_t word) {
         return (off & (kOwnStride - 1)) ? nullptr
                                          : g_own[(off - kSpan) / kOwnStride].load(std::memory_order_acquire);
     // the trap Img(va) of an unbound VA: window + word, the window's .stub, no
-    // access - a call faults there and the reporter names the VA, as the narrow
-    // build's call faults on its .stub
+    // access - a call faults there and the reporter names the VA, as the 32-bit
+    // exe host's call faults on its .stub
     if (word - Img(image::kCodeLo) < kSpan) return Wide(const void*, word);
     return nullptr;
 }
@@ -409,7 +389,7 @@ bool IsCodeWord(std::uint32_t word) {
 #if defined(BOF3X_BASED)
 // --- common/code_word.h, the based build (code words 10.4, 10.6) ------------
 
-// Word 0: null, as the narrow builds' cast gives (a call through it faults at
+// Word 0: null, as the 32-bit build's cast gives (a call through it faults at
 // 0 on every build). A bound VA's token: its function; DirectSoundCreate's
 // thunk's token: DirectSoundThunk; a filled own-page entry: its function; the
 // trap Img(va): window + word, no access. Any other word: CodeMiss's Fatal.
@@ -518,10 +498,10 @@ const void* Bind_OwnEntry(unsigned index) {
 }
 #endif
 
-#if defined(__x86_64__) && defined(BOF3X_BASED)
+#if defined(BOF3X_BASED)
 // The based build writes no thunk: the token range stays closed, and an import
 // slot's word is the own page's entry `index`, 0x7C5C4000 + 16 * index - the
-// narrow build's thunk place - which CodeLookup answers with `target` from the
+// retired narrow build's thunk place - which CodeLookup answers with `target` from the
 // own table g_own (docs/based-image-code-words.md 10.1 rules 1 and 8, 10.6).
 // Both systems' BindSlots call it with the slot's place in kSlots.
 std::uint32_t Bind_ImportThunk(unsigned index, const void* target) {
@@ -537,27 +517,6 @@ std::uint32_t Bind_ImportThunk(unsigned index, const void* target) {
               target);
     g_own[index].store(target, std::memory_order_release);
     return OwnWord(index);
-}
-#elif defined(__x86_64__)
-std::uint32_t Bind_ImportThunk(unsigned index, const void* target) {
-    if (!g_table) Fatal("bind: an import thunk asked for before the table of code places was built (Mode)");
-    if (index >= kThunks) Fatal("bind: import thunk %u, past the thunk page's %u", index, kThunks);
-    const std::uint32_t place = (g_table | kSpanHi) + index * kThunkStride;
-    auto* const e = Wide(std::uint8_t*, place);
-    if (!os::MemProtect(e, kThunkStride, os::Prot::ReadWrite))
-        Fatal("bind: MemProtect(thunk %u, read-write) failed, error %lu", index, (unsigned long)os::LastError());
-    // FF 25 00000000: jmp [rip + 0], the 8-byte target right after it -
-    // measured to reach GetTickCount at 0x7FFA... through a 32-bit word
-    // (docs/x64-build-design.md 4). int3 fills the stride's last two bytes.
-    const std::uint8_t jmp[6] = {0xFF, 0x25, 0, 0, 0, 0};
-    std::memcpy(e, jmp, sizeof jmp);
-    const std::uint64_t t = reinterpret_cast<std::uintptr_t>(target);
-    std::memcpy(e + 6, &t, sizeof t);
-    std::memset(e + 14, 0xCC, kThunkStride - 14);
-    if (!os::MemProtect(e, kThunkStride, os::Prot::ReadExec))
-        Fatal("bind: MemProtect(thunk %u, execute) failed, error %lu", index, (unsigned long)os::LastError());
-    os::FlushCode(e, kThunkStride);
-    return place;
 }
 #endif
 
