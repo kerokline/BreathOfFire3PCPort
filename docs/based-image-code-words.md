@@ -324,3 +324,400 @@ For the owner:
   quoted); the lookup's cost in the game; the probe on macOS and Android
   (the workflow's job); whether `codegen_same.py` holds at 0 differ for
   `CodeFn` spelled as a template rather than a macro.
+
+## 10. The own table and the lookup, to the line (stage C, WC0-d1)
+
+**Status:** PROPOSED (2026-12-03, the wide-image round's stage C, unit
+WC0-d1, on `wide-image/WC0-d1` from `main` `068553b6`). A design to the
+line for unit WC1-l (`CodeLookup`, `OwnToken`, `g_own`, the based
+`Bind_ImportThunk`, the based `Bind_SelfTest`, `Bind_VaOfFunction` and
+`statehash.cpp:496, 787`) and for WC1-g (`exe_host.cpp`'s based
+`BindSlots`), so that they write and do not decide
+([`wide-image-stage-c.md`](wide-image-stage-c.md) 3, row WC0-d1). Nothing
+under `src/` is changed. Each claim cites the line read at `068553b6`; the
+measurements are in 10.10. Where this section and sections 2 to 6 differ,
+this section is the later decision and 10.9 lists each difference.
+
+### 10.1 The rules, one line each
+
+| # | Rule | Rests on |
+|---|---|---|
+| 1 | **The own page's index.** Entries `0..15` are the import slots', given by `Bind_ImportThunk(i, target)` on both systems (`0..13` used); entries `16..255` are `OwnToken`'s, in the order of first calls. The word of entry `k` is `(g_table \| kSpanHi) + 16 * k` = `0x7C5C4000 + 16 * k`, so a slot's word is the narrow 64-bit build's thunk word | 2.1; `crash.cpp:120-126`; `bind.cpp:364` (the narrow thunk word); `exe_host_posix.cpp:761` |
+| 2 | **Windows `BindSlots`, based** (WC1-g): `exe_host.cpp:526` calls `Bind_ImportThunk(i, reinterpret_cast<const void*>(Resolve(kSlots[i])))` in place of `OwnToken(...)`; the read-back at `:529-536` and the call at `:537-543` stay | 10.2 |
+| 3 | **Threads.** `OwnToken` and `Bind_ImportThunk` run on the start-up thread only: no lock; a call from another thread is a `Fatal`. `g_own`'s entries are `std::atomic<const void*>`, stored with release and loaded with acquire, so `CodeLookup` reads them from any thread with no lock | 10.3 |
+| 4 | **`CodeLookup` stays out of line**, in `bind.cpp`, with the signature `code_word.h:61` declares | `code_word.h:61, 72, 84, 149`; `field_6.cpp:2279` |
+| 5 | **`CodeLookup`'s answers.** Word 0: null. A bound VA's token: its function. The `DirectSoundCreate` thunk's token: `DirectSoundThunk`. A filled own-page entry: its function. The trap `Img(va)` of an unbound VA: `window + word`, the no-access `.stub`, so a call faults there and the reporter names the VA. Any other word: a `Fatal` naming the word | 10.4 |
+| 6 | **The bucket table is built at start**, in the based `Mode()`, not generated; `CodeLookup` calls `Mode()` first. `gen_symbols.py`'s `write_bind` gains the bucket rule as a check that fails the build, and writes the same bytes | 10.5 |
+| 7 | **`OwnToken(null)` is 0**, as `Low32(nullptr)`; a function already given a token gets the same token; the 241st function is a `Fatal` | 10.6 |
+| 8 | **`Bind_ImportThunk` based**: `index < 16`, `target` not null, an entry bound once (the same target again passes); returns entry `index`'s word | 10.6 |
+| 9 | **`IsCodeWord` stays as written** (`bind.cpp:278-281`): an own-page word is not a code word, as the narrow build's thunk words and `Low32(&f)` words are not | 10.4 |
+| 10 | **`Bind_SelfTest` based**: the lookup in place of the `E9 rel32` read (`:501-505`) and of `Key` (`:486`, `:531`), plus the own page and the bucket table | 10.7 |
+| 11 | **`Bind_VaOfFunction(std::uint32_t)` based answers 0**, because no site of the based build can store a function of ours as a word but `OwnCode` (the compile error, `image_base.h:204-206`); `statehash.cpp:787` is unchanged | 10.8 |
+| 12 | **`statehash.cpp:496` based**: the data word is an own-page word, `Bind_TableHi() + 16 * ((next() >> 8) % 256)`, the based build's word for a function of ours; the test that it hashes raw (`:499-500`) is unchanged | 10.8 |
+| 13 | **A reporter's accessor**: `const void* Bind_OwnEntry(unsigned index)` (based only), the entry or null, for WC2-r (`crash.cpp:120-126`) | 10.6 |
+
+### 10.2 The index rule
+
+Three places in the tree read three ways today:
+
+- `crash.cpp:120-126` names an own-page word "an import slot" for entry
+  below 14 and "a function of ours" from there, after 2.1 ("import slots
+  `0..13` at `16 * i` ..., then functions of ours from index 16").
+- POSIX `BindSlots` (`exe_host_posix.cpp:758-763`) binds slot `i` by
+  `Bind_ImportThunk(i, kSlots[i].ours)`; the based `Bind_ImportThunk`
+  (`bind.cpp:348-359`) is the stage C `Fatal`, and its comment says the
+  slot's word is "`0x7C5C4000 + 16 * index`, the narrow build's thunk place".
+- Windows' based `BindSlots` (`exe_host.cpp:523-528`) binds slot `i` by
+  `OwnToken(Resolve(kSlots[i]))`. Under rule 1's `OwnToken` the slots would
+  take entries 16 to 29, in the order of `kSlots`, and the reporter would
+  call each "a function of ours".
+
+**Decided: `Bind_ImportThunk(i, target)` on both systems** (the
+recommendation of the stage C doc's row, confirmed). Why: it is the one
+form where the slot words are the narrow 64-bit build's words on both
+systems (`bind.cpp:364`: `(g_table | kSpanHi) + index * kThunkStride`, with
+`g_table` `0x7C000000` whenever the first measured top byte was free); the
+reporter's line is right as written; the two `BindSlots` keep one shape
+(narrow `exe_host.cpp:558-563` already calls `Bind_ImportThunk`); and the
+index is the slot's place in `kSlots`, not a count of earlier calls. The
+change in `exe_host.cpp` is the one line `:526`; the read-back at `:533`
+already goes through `CodeLookup`. Its comment at `:515-522` ("bound ... in
+WA3's own table (OwnToken, code_word.h)") becomes "bound by
+`Bind_ImportThunk` to the own page's entry `i`", and the log line at `:544`
+stays true.
+
+Entries 14 and 15 stay empty: room for two more slots without moving
+`OwnToken`'s first index. `kSlots` has 14 rows on both systems
+(`exe_host.cpp:484-499`, `exe_host_posix.cpp:737-752`).
+
+The two slots that a function of ours later takes (`sound_sdl.cpp:1261`
+`&Create` into `0x5C4014`; `game_clock.cpp:98` `&SessionTickCount` into
+`0x5C407C`; `wav_dump.cpp:746` and `win_main.cpp:199` under developer
+switches) get `OwnToken` words from 16, as the narrow build's get
+`Low32(&f)`: the slot's word changes there on every build, and the entry
+`Bind_ImportThunk` gave stays filled.
+
+### 10.3 Which threads call `OwnToken`
+
+The based ELF has 16 calls to `OwnToken` in 10 objects (the stage C doc
+1.1, measured again here: 10.10). Each read at its line:
+
+| Call | Function | When, on which thread |
+|---|---|---|
+| `sound_sdl.cpp:1261` | `SoundSdl_Start` | step 14 (`exe_host_posix.cpp:913`, `exe_host.cpp:802`), the start-up thread |
+| `game_clock.cpp:98` | `GameClock_Inject` | `InjectAll` (`inject_all.cpp:1006`), step 18 |
+| `config_text.cpp:418`, `:475` | `ConfigText_Inject` | `inject_all.cpp:1009`, step 18; one function, so one entry |
+| `menu_verbs.cpp:141` | `MenuVerbs_Inject` | `inject_all.cpp:1010`, step 18 |
+| `menu_frame.cpp:109` | `MenuFrame_Inject` | `inject_all.cpp:1026`, step 18 |
+| `yes_no_layout.cpp:368`, `:375`, `:377` | `YesNoLayout_Inject` | `inject_all.cpp:1095`, step 18 |
+| `win_main.cpp:199` (one template, four instances) | `PatchImport` from `WinMain_Inject` (`:206-211`), `BOF3X_EXITTRACE` only | `inject_all.cpp:1135`, step 18 |
+| `battle_draw.cpp:162` | `BattleDraw_Inject` | `inject_all.cpp:1145`, step 18 |
+| `crt_rest.cpp:588` | `CrtRest_Inject` | `inject_all.cpp:2799`, step 18, **and never in the exe host**: the branch tests `!bof3::IsExeHost()` (`crt_rest.cpp:586`) |
+| `wav_dump.cpp:746` | `WavDump_Start`, `BOF3X_WAV_DIR` only | step 22 (`exe_host_posix.cpp:941`, `exe_host.cpp:825`), after the self-test's exit at step 20 |
+
+`InjectAll` is called once on each system (`exe_host_posix.cpp:928`,
+`exe_host.cpp:814`); each `*_Inject` and `*_Start` above has that one
+caller (`grep` of their names over `src/`). Steps 13 to 25 run in order on
+one thread, the one that then calls `Game_WinMain`
+(`exe_host_posix.cpp:906-955`, `exe_host.cpp:795-834`). The `OwnCode`
+calls of `kind2_object.cpp:294`, `object_kinds.cpp:515`, `draw_emit.cpp:220-223`
+and `wide_rand.cpp:392-393` are in shadow self-tests, dropped on x86-64
+because `WantsShadow` is the constant `false` there (`detour.h:150-151`);
+the based objects hold no `OwnToken` relocation for them (10.10).
+
+So **no lock**. The rule is checked, not assumed: `OwnToken` and
+`Bind_ImportThunk` keep the `os::ThreadId()` (`os/env.h:38`) of their first
+call and a call from another thread is a `Fatal` naming both. Readers are
+another matter: the mixer and the music thread may call through a slot's
+word (`sound_callees.h`'s `CreateEventA`, `MsgWaitForMultipleObjects`), so
+`CodeLookup` may run on any thread. An entry is written once, before its
+word is returned, and a reader has the word only after that, so the entry
+needs release on the store and acquire on the load, not a lock: both are a
+plain `mov` on x86-64, and correct on ARM64 (I75), which a plain `void*`
+would not be. `g_ownNext` and the thread number are the writer's alone.
+
+### 10.4 `CodeLookup`
+
+**Out of line**, as `code_word.h:61` declares it. Section 2.2's sketch had
+an inline body with an out-of-line miss. Out of line wins for three
+reasons: an asm caller needs a symbol (`field_6.cpp:2279`,
+`Scenario_CodeLookup`, called from the naked `Scenario_CallA` / `CallB`
+halves at `:2293`); the 4,282 call sites in 487 objects (stage C doc 1.1)
+would each hold the body and the tables' addresses; and the bucket table
+and `g_own` stay private to `bind.cpp`, as `kBind` is
+(`bind.gen.h`: "Included by src/hook/bind.cpp only"). Its cost is a
+measurement in stage C, not a gate (the stage C doc 7, call 5).
+
+The body, in this order (all in `bind.cpp`'s based part):
+
+```
+// The native function a code word names, or null (a miss); no Fatal. Mode()
+// first: it builds the bucket table on the first use (10.5).
+const void* Lookup(std::uint32_t word) {
+    Mode();
+    const std::uint32_t off = word - (g_table | kSpanLo);
+    if (off < kSpan) {                                          // the token range
+        const unsigned r = g_bucketRow[off >> 4];               // row + 1, 0 for none
+        if (r && kBind[r - 1].va == (word & 0xFFFFFFu)) return kBind[r - 1].ours;
+        if ((word & 0xFFFFFFu) == kDirectSoundThunk) return reinterpret_cast<const void*>(&DirectSoundThunk);
+        return nullptr;
+    }
+    if (off - kSpan < kOwnBytes)                                // the own page
+        return (off & (kOwnStride - 1)) ? nullptr : g_own[(off - kSpan) / kOwnStride].load(std::memory_order_acquire);
+    if (word - Img(image::kCodeLo) < kSpan) return Wide(const void*, word);   // the trap: .stub, no access
+    return nullptr;
+}
+
+void* CodeLookup(std::uint32_t word) {
+    if (const void* f = Lookup(word)) return const_cast<void*>(f);
+    if (word == 0) return nullptr;
+    CodeMiss(word);   // [[noreturn]], out of line: a Fatal naming the word
+}
+```
+
+- **Word 0 gives null**, as the narrow builds' cast does and as
+  `CodeSlot32::Native` already does before it calls (`code_word.h:149`).
+  A call through it faults at 0 on every build.
+- **The trap gives `window + word`, not a `Fatal`.** `Code(va)` of an
+  unbound VA returns the trap `Img(va)` and counts it (`bind.cpp:261-266`,
+  `Miss`), and such words are converted to function pointers without a
+  call: at namespace scope, before `main` (`battle_3.cpp:446-449`
+  `kOriginals`, `Fn<F1>(::bof3::Code(kPrevTarget.v))`). A narrow 64-bit
+  gate run logged "23 distinct VAs a table placed with no function of ours
+  (23 times)" (10.10). A lookup that stopped on the trap would stop the
+  based start where the narrow one runs. `window + word` lies in the
+  window's `.stub`, no access (2.1, step 10 `TrapStub`), so a call faults
+  there and the reporter names the VA as the trap (`crash.cpp:102-109`), as
+  the narrow build's call faults on its `.stub`. Code words 5's "a call
+  through an unbound word stops in `CodeMiss` before the call" does not
+  hold for the trap, by this rule; it holds for every other word.
+- **The `DirectSoundCreate` thunk** (`bind.cpp:38`, `0x5ACBBC`) has no row
+  in `kBind`, and `DirectSoundThunk` is in `bind.cpp`'s anonymous
+  namespace, so a generator could not name it. It is tested on the bucket
+  miss path only, so a hit costs nothing for it. Its bucket holds no bound
+  VA (10.10).
+- **`CodeMiss(word)`** says which kind of word it was: a token with no
+  bound VA (`word & 0xFFFFFF`, `Bind_FuncName`'s name and offset); an
+  own-page word, its entry, and "not 16-aligned" or "no function bound to
+  it"; or "no code word: not a token, not the own page, not the trap". Each
+  message names `docs/based-image-code-words.md` 10.4.
+- **`IsCodeWord` is not widened to the own page**, though 2.3's table says
+  "plus the own page". The narrow build's `IsCodeWord` is `Bind_VaOf(w) != 0`
+  (`bind.cpp:278-281`), false for a slot's thunk word (its VA
+  `0x5C4000 + 16 * i` is no row, and `0x5C4000` is past every bound VA:
+  10.10) and for `Low32(&f)`. Its 19 callers are the dispatchers' table
+  checks (`effect_kind_06.cpp:84` and the others), which must refuse a word
+  a Capcom table should not hold. Widening it would make the based build
+  accept what the narrow one refuses.
+
+### 10.5 The bucket table: built at start
+
+`g_bucketRow`: `std::uint16_t[(kSpanHi - kSpanLo) / 16]`, 115,456 entries,
+230,912 bytes of `.bss`, row index + 1 (0: no row). The highest value is
+`kRows + 1` = 10,089, which fits 16 bits.
+
+It is built in the based `Mode()` (`bind.cpp:197-204`) on its first call,
+beside `g_table` and `g_measured`: for each row, the row's VA must lie in
+`kSpanLo..kSpanHi` and its bucket must be empty, or a `Fatal` naming the
+two rows. `Mode()` is reached before any token exists: every maker of a
+token calls it (`Code`, `CodeToCall`, `Bind_Word` through `PlaceOf` /
+`PlaceAt`... and now `OwnToken`, `Bind_ImportThunk`), and `CodeLookup`
+calls it first, so the order of the namespace-scope initialisers does not
+matter. Those run on one thread before `main`, so the build needs no lock.
+`kBind` is filled by the loader's relocations before any initialiser runs
+(it is static data, `bind.gen.h`'s comment). A `Fatal` before `main` is
+already what the narrow `Mode()` does (`bind.cpp:220-221`).
+
+**Not generated**, though 2.2 and the stage C doc's row WC1-l say so. Why:
+
+- A generated table needs a new output of the custom command at
+  `CMakeLists.txt:89-105` (its `OUTPUT` list, and a flag or a file), and
+  `CMakeLists.txt` is WC1-e's file in wave C1. Built at start, WC1-l
+  changes no build file.
+- `bind.gen.h` stays byte for byte as before on every build, with no
+  `#if` in a generated header and no second header for the based tree.
+- The literal would be 404,478 bytes of text to compile into `bind.cpp`
+  (10.10).
+- The constant-initialisation that 2.2 asked of a generated table (the
+  namespace-scope tables call through `Code()` before `main`; 2.2's cite,
+  `image_base.h:219`, is now `Low32`'s line) is had by building it inside
+  `Mode()`.
+
+What it costs: a 10,088-row loop at the first `Code()`; and a load of
+`g_mode` and one branch in each lookup. The bucket rule's failure would come
+at start rather than at build. So `gen_symbols.py`'s `write_bind`
+(`tools/gen_symbols.py:357-362`, beside its ascending check) gains the same
+test, "no two rows in one 16-byte bucket", as a `fail(...)` naming the two
+rows: a `symbols.toml` change that breaks the rule fails the build, and
+the generated bytes do not change.
+
+### 10.6 `g_own`, `OwnToken`, `Bind_ImportThunk`, the accessor
+
+In `bind.cpp`, based only:
+
+```
+constexpr std::uint32_t kOwnBytes = 0x1000;            // the narrow build's kThunkBytes (bind.cpp:89)
+constexpr unsigned kOwnStride = 16, kOwnEntries = kOwnBytes / kOwnStride;   // 256
+constexpr unsigned kOwnFirst = 16;                     // entries 0..15: the import slots
+std::atomic<const void*> g_own[kOwnEntries];           // C++20: constant-initialised to null
+unsigned g_ownNext = kOwnFirst;
+std::uint32_t g_ownThread = 0;                         // os::ThreadId() of the first writer
+std::uint32_t OwnWord(unsigned k) { return (g_table | kSpanHi) + kOwnStride * k; }
+```
+
+- **`OwnToken(f)`**: null gives 0. Else `Mode()`, the thread check, then
+  entries `kOwnFirst .. g_ownNext - 1` searched for `f` (at most 240,
+  start-up only); found, its word. Else, with `g_ownNext == kOwnEntries`, a
+  `Fatal` ("the own page is full: 240 functions of ours", naming `f`);
+  else the entry stored (release), `g_ownNext` raised, its word returned.
+  The search does not look at entries `0..15`: a slot's function and an
+  `OwnCode` function are different functions on both systems today (the
+  POSIX `Slot*` functions and Windows' are never `OwnCode`'s arguments).
+- **`Bind_ImportThunk(index, target)`** (replacing `bind.cpp:348-359`):
+  `Mode()`, the thread check; `index >= kOwnFirst` is a `Fatal` (the
+  narrow form's bound is `kThunks`, 256, `bind.cpp:363`); a null `target`
+  is a `Fatal`; an entry already bound to another target is a `Fatal`
+  ("bound twice"); then the store (release) and `OwnWord(index)`. The
+  declaration (`bind.h:98-107`) is unchanged; its comment gains the based
+  case.
+- **`Bind_OwnEntry(index)`** (new, `bind.h`, based only): the entry
+  (acquire), or null past 255. For the reporter (WC2-r), which today names
+  the entry and kind only (`crash.cpp:121-126`); it is safe in a signal
+  handler, a load.
+
+Capacity: the based ELF's calls name at most 14 distinct functions
+(`config_text.cpp`'s two calls are one function; `crt_rest.cpp:588` never
+runs there), against 240.
+
+### 10.7 `Bind_SelfTest` in the based build
+
+`Bind_SelfTest` (`bind.cpp:471-542`) runs at the end of `InjectAll`
+(`detour.cpp:452` `Bind_Report`, `bind.cpp:468`), after steps 13 and 14 and
+every `Inject`'s `OwnToken`. What reads memory or narrows a function of
+ours, and what replaces it:
+
+| Line | Today | Based |
+|---|---|---|
+| `:486` | `Bind_VaOf(Key(r.ours)) != 0`: our function's own address is not a code place | dropped: no word can hold it (rule 11). In its place, `Lookup(PlaceAt(r.va)) != r.ours` is a `Fatal` ("does not look up as its row") |
+| `:490-495` | `Code`, `CodeToCall`, `CodePlace`, `IsCodeWord` of the place: values | unchanged |
+| `:496-500` | `Bind_VaOf` of the place, `+ 1`, `+ 4`: values | unchanged |
+| `:501-505` | reads the row's `E9 rel32` through `Wide(...)`, expects it to reach `Key(r.ours)` | replaced: `Lookup(expect + 1)` and `Lookup(expect + 4)` null (no two rows are closer than 11 bytes: 10.10; not `+ 15`, which can be the next row's VA). This read faults today on the closed token range under `BOF3X_SELFTEST_ONLY` (the stage C doc 1.2) |
+| `:508-514` | the gaps: `Bind_Ours`, `Bind_Word`: values | unchanged |
+| `:525-528` | data and the trap not code words; slot `0x5C4014` read through `Wide`: the window's `.rdata`, mapped | unchanged |
+| `:529-531` | the thunk's place; `Bind_VaOf(Key(&DirectSoundThunk))` | `Key` dropped; `Lookup(PlaceAt(kDirectSoundThunk)) == &DirectSoundThunk` in its place |
+| new | - | the bucket table: the count of non-zero buckets equals `kRows`, and each row's bucket holds that row (the first loop can test it per row) |
+| new | - | the trap: `Lookup(Img(kBind[0].va + 1))` is `window + word` (`Wide(const void*, ...)`), not null |
+| new | - | the own page: entries `0..15` filled from 0 without a gap, at least one (the slots are bound by step 13); entries `g_ownNext..255` null; for each filled entry `k`, `Lookup(OwnWord(k))` is the entry, `Lookup(OwnWord(k) + 4)` null, `Bind_VaOf(OwnWord(k))` 0 and `IsCodeWord(OwnWord(k))` false (rule 9); for each `k >= 16`, `OwnToken(entry k)` is `OwnWord(k)` and `g_ownNext` does not move; `OwnToken(nullptr)` is 0; `Lookup(OwnWord(g_ownNext))` null when the page is not full; `Lookup(0)` null |
+
+The closing log line (`:537-541`) says "placed (as its own jump, the VA
+under a top byte)"; the based line says "looked up (a token, no row), the
+bucket table N buckets, the own page S slots and F functions of ours".
+`Bind_Report`'s line at `:424-427` ("their places jumps at") gains the same
+based wording. A self-test that calls through a miss to see the `Fatal` is
+not possible in a self-test; `Lookup`, the non-`Fatal` half, is what makes
+the misses testable.
+
+### 10.8 `Bind_VaOfFunction(std::uint32_t)` and the state hash
+
+- **`Bind_VaOfFunction(std::uint32_t)`** (`bind.cpp:305-321`, `Key` at
+  `:313, :319, :320`): the based body is `return 0;` with its reason in a
+  comment, and `:305-321` move under `#if !defined(BOF3X_BASED)`. The
+  question it answers is "is this word our function's own address, stored
+  without `Code()`" (`statehash.cpp:765-773`). In the based build a function
+  of ours becomes a word only through `OwnCode`, and `Low32` of a function
+  pointer does not compile (`image_base.h:204-206`), so no site can store
+  one. This is the reason, not the height of our code: under call 4's other
+  answer (the DLL at a fixed `0x10000000`, the stage C doc 7) a data word
+  could equal one of our addresses, and it would still not be a code word of
+  ours. This is not a stub (CLAUDE.md rule 4): it is the full answer to the
+  question in that build. Its one caller is `statehash.cpp:787`
+  (`grep Bind_VaOfFunction src`; `snapshot.cpp:890` calls the native form,
+  `bind.cpp:323-341`).
+- **The code-word watch** (`statehash.cpp:774-800`) needs no change. Its
+  first branch (`:784-786`, a value in the token range that is not a bound
+  VA's token) holds in the based build as written (`Bind_TableLo/Hi`,
+  `Bind_VaOf`: values). Its second branch (`:787`) answers 0. An own-page
+  word lies at or past `Bind_TableHi()`, outside `[lo, hi)`, and reaches
+  `continue`, as the narrow build's thunk words and `Low32(&f)` words do
+  (neither is a bound row).
+- **The self-test's case (a)** (`statehash.cpp:493-500`): today a data word
+  equal to `Low32(Bind_Ours(row))`, which is a `Fatal` in the based build
+  (`Bind_Ours` lies outside the window; `Low32` of a `const void*` is the
+  run-time check, `image_base.h:207-215`). Code words 6.1 called the case
+  moot. **Kept, with the based build's word for a function of ours**: under
+  `BOF3X_BASED`, `w = Bind_TableHi() + 16 * ((next() >> 8) % 256)`, an
+  own-page word. The test that the page hashes as its raw bytes (`:499-500`)
+  is then the based build's question: an own-page word has no VA
+  (`Bind_VaOf` 0), so the hash must not rename it. `Bind_TableHi()` is set
+  (`Mode()` has run since the first `Code()`), and no entry need be filled:
+  the hash reads values. The comment at `:479-487` gains the based case.
+  Case (b) (`:501-534`) reads values only and is unchanged.
+
+### 10.9 Where this section, the code and the earlier sections disagree
+
+| Where | It says | Decided here |
+|---|---|---|
+| 2.2, third bullet | entries `0..13` "filled by `BindSlots` in place of `Bind_ImportThunk`" | filled by `Bind_ImportThunk`, which `BindSlots` calls (rule 1) |
+| `exe_host.cpp:515-528` (code) | Windows' based slots through `OwnToken`, so at entries 16..29 | `Bind_ImportThunk(i, ...)`; disagrees with `crash.cpp:121-126` and 2.1 today |
+| 2.2's sketch | `CodeTarget` inline, `CodeMiss` out of line | `CodeLookup` out of line, as `code_word.h:61` already declares |
+| 2.2, first bullet; the stage C doc's WC1-l row | `kBucketRow` generated by `gen_symbols.py`, `constexpr` | built at start in `Mode()`; the generator only checks the rule (10.5) |
+| 2.2, first bullet | `image_base.h:219` as the namespace-scope call's cite | that line is now `Low32`'s; the example is `battle_3.cpp:446-449` |
+| 2.2, first bullet | the thunk VA "is one more row" | a test on the bucket miss path; `kBind` has no row for it |
+| 2.2, last bullet; 5 | a miss, the trap included, is a `Fatal` before the call | the trap gives `window + word` and faults at the call; other misses are the `Fatal` |
+| 2.3, `IsCodeWord` row | "plus the own page" | not widened (`bind.cpp:278-281` as written) |
+| 6.1, `Tools` row | `statehash.cpp:496`'s case "moot" | kept with own-page words |
+| the stage C doc, R11 | the 16 sites run in steps 13, 14, 18 | and `wav_dump.cpp:746` at step 22, the same thread; `crt_rest.cpp:588` never in the exe host |
+| the stage C doc, row WC0-d1 | `Bind_VaOfFunction(std::uint32_t)`: "no word can equal a native address: 0" | 0, by the compile error, not by the address (10.8) |
+
+Not this unit's files, found on the way, for the coordinator:
+
+- **`exe_host_posix.cpp:585-586` and `:789-792`** (WC1-x's file): the
+  comment and the log line say "14-byte thunks" in the based build too,
+  where the slots hold own-page words.
+- **The generated callers of Capcom's 9 unbound functions bypass
+  `CodeFn`**: `tools/gen_symbols.py:577` writes
+  `#define Mp3_Create (reinterpret_cast<...>(::bof3::Code(0x5adf00)))` (and
+  `Crt_GetPtd`, 7 more `Mp3_*`), and `:593` `Original<F, Va>::operator F()`
+  casts `Code(Va)` the same way. In the based build that is a native pointer
+  equal to the word, outside the window, not the window's `.stub`; a call
+  faults at a native address the reporter does not name as the trap. They
+  are used at namespace scope (`sound.cpp:326-329` `kOriginals`). Spelled
+  `CodeFn(T, ::bof3::Code(va))` they reach rule 5's trap answer. It is
+  `gen_symbols.py`, WC1-l's file; it changes `symbols.gen.h`'s bytes (not
+  `bind.gen.h`'s), so `codegen_same.py` on i686 is its gate. `--no-bare-code`
+  did not count them: the census does not read the generated header (not
+  checked beyond its count of 0).
+
+### 10.10 How it was measured, and what was not
+
+- **The 16 calls**: the WSL, `~/src/sb2-wb5c/build-linux-x86_64-based`
+  (stage B's WB5c tree, `21499eea`; `git diff --stat 21499eea 068553b6 --
+  src` is `labels.cpp`, `os/placed.h`, `os/win32/placed.cpp` only), `objdump
+  -r` of every object, lines naming `OwnToken`: `menu_frame` 1,
+  `menu_verbs` 1, `yes_no_layout` 3, `battle_draw` 1, `game_clock` 1,
+  `win_main` 4, `crt_rest` 1, `config_text` 2, `sound_sdl` 1, `wav_dump` 1.
+  `kind2_object.cpp.o` and `object_kinds.cpp.o` are in the tree and hold
+  none (`nm -C` of `kind2_object.cpp.o`: `Kind2Object_Inject` and no
+  `SelfTest`).
+- **The bucket rule and the table's size**: `python -I
+  D:\bof3x-runs\sc\wc0d1-scratch\buckets.py symbols.toml` (a scratch
+  script, not in the repo) at `068553b6`: 10,100 `[[func]]` rows, 10,088
+  with `impl`, all in `0x401000..0x5C4000`; at most 1 VA in any 16-byte and
+  any 8-byte bucket; the thunk `0x5ACBBC`'s bucket holds no bound VA;
+  smallest gap 11; 115,456 buckets, 230,912 bytes; the generated literal (16
+  numbers a line) 404,478 bytes. Of the 12 rows without `impl`, 9 have a
+  signature and so a macro (`Crt_GetPtd`, 8 `Mp3_*`).
+- **The trap words a table places**: `D:\bof3x-runs\sb2\gate5\exe64.log`
+  (stage B's gate, the narrow 64-bit exe host): "23 distinct VAs a table
+  placed with no function of ours (23 times)", the first three `Mp3_Create`,
+  `Mp3_MemoryIo`, `Mp3_SetIo`.
+- **Not verified**: nothing was built or run for this section. That
+  `std::atomic<const void*>` arrays compile to plain moves and are
+  constant-initialised under the toolchains here (by the C++20 rule, not
+  by a compile); the bucket build's time at start; that no site converts a
+  word other than 0 or the trap without calling it (a `Fatal` there would
+  come at the conversion): the searched patterns (`= CodeFn(`, `=
+  CodeTarget(`, null tests of either) found none, which is not every
+  spelling; whether the mixer thread does call through a slot's word in the
+  based build (the reason for the acquire load; harmless if not); the
+  Windows half (`exe_host.cpp`) by reading only.

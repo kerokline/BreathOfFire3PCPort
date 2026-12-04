@@ -57,7 +57,7 @@ float FloatAt(const unsigned char* p) {
 }
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
 
-using Com6 = std::int32_t(__stdcall*)(void*, U, U, U, U, U);
+using Com6 = std::int32_t(__stdcall*)(void*, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg);
 // DrawPrimitive(TRIANGLESTRIP, D3DFVF_TLVERTEX, D3d_Vertices, 4, 0), the device
 // read afresh as the handlers read it.
 std::int32_t DrawStrip4() {

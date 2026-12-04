@@ -30,7 +30,7 @@ going to be portable under this design?
   | Class | Statements | Places (statement, chain) | Which |
   |---|--:|--:|---|
   | (a) nameable with no locals | 14 | 19 to 53 | `WaitWord`, `MenuModeEnter` (2), `GameMode9_Leave` (2), `FishingPanel_S8Leave`, `PartySet_ErrorLoop`, six scene steps, `Scena17_EndTask` |
-  | (b) nameable with a few bytes | 2 | 2 to 20 | `Transition_Kind20` (4 bytes), `Scena03_Object5` (the objects' loop index, 1 byte) |
+  | (b) nameable with a few bytes | 2 | 2 to 20 | `Transition_Kind20` (4 bytes), `Scena03_GiveFlier` (the objects' loop index, 1 byte) |
   | (c) needs a restructure | 0 | 0 | - |
   | (d) never portable under this design | **0** | 0 | - |
 
@@ -180,9 +180,9 @@ bytes (`WaitLocals`), as the wait does at its sites: still (a) for the step,
 | Statement | Chains | Alive across | What a site needs |
 |---|--:|---|---|
 | `Transition_Kind20` (`transition.cpp:511-519`), task 2 | 1 | `level`, 4 bytes (the angle word it turns is `Cond_AngleFB`, in the span) | the fades' shape (A2's sites 4, 5): the loop from its test with `level`, then `SetFadeHold(0)` and `task_exit` |
-| `Scena03_Object5` (`scena_03.cpp:1361-1373`), the stream's wait | 1 to 19: `Field_ObjectsFrame` under the nine `Field_Frame` chains, `Field_FrameScripted` and the seven mode-5 steps; `Party_ExtraFrame`; `Field_PassageTrigger` | the objects' loop counter in `Field_ObjectsFrame` (`field_3.cpp:658-701`; the object pointer and its context are derived from it): 1 byte. Nested in `Field_WaitTransition`'s frame, the wait's 8 bytes too: 9 in all | the rest of `Object5` (`Sound_ResumeAll`), `Field_ObjectTrigger`'s `+0x86`, `Field_ObjectIdle`'s rest (`field_3.cpp:829`), the rest of that pass of the objects' loop, then the loop, then each caller's rest |
+| `Scena03_GiveFlier` (`scena_03.cpp:1361-1373`), the stream's wait | 1 to 19: `Field_ObjectsFrame` under the nine `Field_Frame` chains, `Field_FrameScripted` and the seven mode-5 steps; `Party_ExtraFrame`; `Field_PassageTrigger` | the objects' loop counter in `Field_ObjectsFrame` (`field_3.cpp:658-701`; the object pointer and its context are derived from it): 1 byte. Nested in `Field_WaitTransition`'s frame, the wait's 8 bytes too: 9 in all | the rest of `Object5` (`Sound_ResumeAll`), `Field_ObjectTrigger`'s `+0x86`, `Field_ObjectIdle`'s rest (`field_3.cpp:829`), the rest of that pass of the objects' loop, then the loop, then each caller's rest |
 
-`Scena03_Object5` waits for `Sound_StreamDone`. A load (exact or portable)
+`Scena03_GiveFlier` waits for `Sound_StreamDone`. A load (exact or portable)
 puts the stream back as the `SOUND` participant does
 ([`state-by-name-participants.md`](state-by-name-participants.md) 2, 10.2),
 not as the site does: that is the participant's matter, not the place's.
@@ -335,7 +335,7 @@ routes, 79,020 frames, a build before the sites) found 2,252 frames with a
 task nested. The sites A2 and B2 added stand for all of them but 28 frames:
 `GameMode8_Leave` 16, `MenuModeEnter` 6, `GameMode9_Leave` 6. **0.035 % of
 frames.** No route reached `Transition_Kind20`, a scene step's sleep,
-`Scena03_Object5`, `FishingPanel_S8Leave`, `PartySet_ErrorLoop` or
+`Scena03_GiveFlier`, `FishingPanel_S8Leave`, `PartySet_ErrorLoop` or
 `Scena17_EndTask`.
 
 **New tasks.** On each route 2 frames carry a task created and not yet run

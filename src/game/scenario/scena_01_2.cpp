@@ -61,7 +61,7 @@ void SetStep5(unsigned v) { MoveScript_PartyRecords[0x65] = static_cast<unsigned
 void SetRun(int v) { MoveScript_Var7 = static_cast<signed char>(v); }
 
 // The flag bits, the dword 0x929ED0 read afresh at each call.
-unsigned char* Bank() { return reinterpret_cast<unsigned char*>(Chapter_FlagRow); }
+unsigned char* Bank() { return Wide(unsigned char*, Chapter_FlagRow); }
 
 bool Flag(unsigned n) { return g.flags_test(Bank(), n) != 0; }
 

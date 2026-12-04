@@ -8,8 +8,11 @@
 // the seam's calls in place of Windows': exe_host.cpp is a Windows file by
 // design, and the two must be read side by side when either changes.
 //
-// There is no PE loader here. The ELF is linked at 0x10000000 (stage LA2);
-// the image's span - Capcom's sections at their VAs, exe_layout.h - is mapped
+// There is no PE loader here. The narrow ELF is linked at 0x10000000 (stage
+// LA2); the based ELF is PIE and lies where the kernel puts it, above 4 GB
+// (cmake/linux_target.cmake; docs/wide-image-stage-c.md, WC1-x), and nothing
+// below reads its place but through image::g_ownBase, main's own measure.
+// The image's span - Capcom's sections at their VAs, exe_layout.h - is mapped
 // by this file's .preinit_array entry, before any initialiser of a library
 // or of ours runs, at 0x400000 or at a developer's BOF3X_IMAGEBASE, with the
 // main thread's stack at its Windows place (the reservations' table in
@@ -23,8 +26,10 @@
 // image, the stack and nothing else inside it at their words
 // (hook/window_layout.h, the table of ranges); then the low fence, the native
 // [64 KB, 4 GB) reserved no access, so that a word read as an address
-// faults. The image's header page stays closed (bind.cpp's Mode() reads no
-// memory there), and the main thread runs on the window's stack.
+// faults. The ELF is PIE, so the fence holds nothing of ours: what it finds
+// held already (os::Fenced's `held`, step 8's line) is the loader's. The
+// image's header page stays closed (bind.cpp's Mode() reads no memory there),
+// and the main thread runs on the window's stack.
 //
 // The Windows builds do not compile this file's body; the Linux build adds
 // it (tools/linux_probe/linux_tree.py, LINUX_ONLY).
@@ -107,8 +112,9 @@ bool EnvSet(const char* name) {
 
 // The image's span on this system: Capcom's sections' extents, 0x400000 to
 // the end of .pool. Windows' SizeOfImage reaches 0x98F000 with our own
-// .text, .idata and .rsrc after .pool; here those are the ELF's, at
-// 0x10000000, and nothing of ours lies after .pool.
+// .text, .idata and .rsrc after .pool; here those are the ELF's - at
+// 0x10000000 in the narrow build, above 4 GB in the based one - and nothing
+// of ours lies after .pool.
 constexpr std::uint32_t kSpan = kOwnVa - kImageBase;
 // The main thread's stack at its Windows place (docs/x64-build-design.md 7.1,
 // the 1 MB reservation 0x60000..0x160000), with one guard page under it.
@@ -191,13 +197,24 @@ std::uint32_t BaseAsked(char** envp, bool* asked) {
 // fixed ranges are made before anything else can map there. Only system
 // calls and the variable's store: no allocation, no C++ library object.
 #if defined(BOF3X_BASED)
-// The based entry: the window first, then the image and the stack opened in
-// it at their words (hook/window_layout.h), then the low fence. Inside the
-// window nothing can collide - it was born no access and is ours whole - so
-// each range is opened by a protection change (os::MemCommit), and what is
-// not opened stays closed.
+// The ELF's own header, which the linker defines at the first loaded byte: in
+// the PIE, the module's base, where the kernel put it.
+extern "C" const char __ehdr_start[];
+
+// The based entry: the ELF's own base, then the window first, then the image
+// and the stack opened in it at their words (hook/window_layout.h), then the
+// low fence. Inside the window nothing can collide - it was born no access
+// and is ours whole - so each range is opened by a protection change
+// (os::MemCommit), and what is not opened stays closed.
 void PreInit(int, char**, char** envp) {
     Reserved& r = g_reserved;
+    // image::g_ownBase before any initialiser: the four fuzz harnesses' tables
+    // (area_, boss_, magic_, scenario_harness.cpp) key our functions by their
+    // distance from it (HarnessKeyOf, code_word.h) at namespace scope. Set
+    // in main alone, it read 0 there and the first start was a Fatal
+    // (docs/wide-image-stage-c.md, WC2-s). main checks it against
+    // dl_iterate_phdr's measure.
+    image::g_ownBase = reinterpret_cast<std::uintptr_t>(__ehdr_start);
     r.base = BaseAsked(envp, &r.base_asked);
     SetImageBase(r.base);
     // Row 0: the window, and the two words the asm reads.
@@ -972,6 +989,15 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "bof3x: the program's own image is not found (dl_iterate_phdr)\n");
         return 3;
     }
+#if defined(BOF3X_BASED)
+    // The .preinit_array entry set it from __ehdr_start; the two measures of
+    // one base must agree, or every key the harness tables made is wrong.
+    if (image::g_ownBase != self.base) {
+        std::fprintf(stderr, "bof3x: the program's own base 0x%llX (the ELF header) is not 0x%llX (dl_iterate_phdr)\n",
+                     static_cast<unsigned long long>(image::g_ownBase), static_cast<unsigned long long>(self.base));
+        return 3;
+    }
+#endif
     image::g_ownBase = self.base;
     void* const module = reinterpret_cast<void*>(self.base);
     LogOpen(module);

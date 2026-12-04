@@ -98,7 +98,7 @@ unsigned char* RecordOfMember4() { return Record(static_cast<std::uint32_t>(Long
 
 // The sprite 0x903804 points at, read afresh.
 unsigned char* FocusObject() {
-    return reinterpret_cast<unsigned char*>(AreaW1a_FocusObject);
+    return Wide(unsigned char*, AreaW1a_FocusObject);
 }
 
 // A table of code pointers in the exe's data, read as the original reads it:
@@ -108,7 +108,7 @@ std::uint32_t Entry(std::uint32_t table, int index) {
 }
 
 // The flag row, the dword 0x929ED0 read afresh at each call.
-unsigned char* Bank() { return reinterpret_cast<unsigned char*>(Chapter_FlagRow); }
+unsigned char* Bank() { return Wide(unsigned char*, Chapter_FlagRow); }
 
 bool Flag(unsigned n) { return SH_CALL(Flags_Test)(Bank(), n) != 0; }
 

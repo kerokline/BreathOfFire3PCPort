@@ -19,6 +19,9 @@
 #include "hook/host.h"
 #include "hook/input_script.h"
 #include "hook/log.h"
+#if defined(BOF3X_BASED)
+#include "hook/exe_window.h"   // window_layout::kImageSpan, for Name's window test
+#endif
 
 namespace bof3 {
 namespace {
@@ -56,8 +59,9 @@ struct WRange {
     volatile LONG ready;     // and has been
     // A reader's or writer's eip and the callers above it are native: the
     // game's and the DLL's lie below 4 GB on both widths, a system DLL's (the
-    // C run time's memcpy into .data) above it on x86-64, and the summary
-    // names either by module (Name).
+    // C run time's memcpy into .data) above it on x86-64 - and the based
+    // build's DLL too (OurAt, below) - and the summary names either by module
+    // (Name).
     std::uintptr_t eip;
     std::uint32_t frame, rframe, area, thread, kind;   // kind: 0 a guard fault, 2 a debug register
     std::uintptr_t callers[kCallers];
@@ -117,8 +121,18 @@ int g_slots = 0;
 DWORD g_dr_thread = 0;
 bool g_dr_on = true;
 volatile LONG g_faults = 0, g_steps = 0, g_unpending = 0;
-std::uint32_t g_dll_lo = 0, g_dll_hi = 0;
-bool g_on = false;            // the real watch
+// A place of ours - our DLL's span, a planted reader of the self-test -
+// compared with a native eip, never a word the game reads. Its 32-bit VA on
+// the 32-bit and narrow builds, where the DLL lies below 4 GB; native in the
+// based build, where the DLL lies outside the window and no word names it
+// (docs/based-image-design.md 9.2, 13.8). Ours() gives it.
+#if defined(BOF3X_BASED)
+using OurAt = std::uintptr_t;
+#else
+using OurAt = std::uint32_t;
+#endif
+OurAt g_dll_lo = 0, g_dll_hi = 0;
+bool g_on = false;           // the real watch
 bool g_pause_for_hash = false;
 PVOID g_handler = nullptr;
 
@@ -130,7 +144,15 @@ char g_classes[64] = "gap";
 unsigned g_ticks = 0;
 LARGE_INTEGER g_t0{}, g_freq{};
 
-std::uint32_t Va(const void* p) { return Low32(p); }   // a place of the image or the DLL: below 4 GB, or a Fatal
+// A place of the image (or the self-test's scratch) as its word: below 4 GB,
+// or a Fatal; in the based build Low32's window test.
+std::uint32_t Va(const void* p) { return Low32(p); }
+// A place of ours (OurAt, above): the narrow builds' Va; native in the based build.
+#if defined(BOF3X_BASED)
+OurAt Ours(const void* p) { return reinterpret_cast<std::uintptr_t>(p); }
+#else
+OurAt Ours(const void* p) { return Va(p); }
+#endif
 void* Ptr(std::uint32_t va) { return Wide(void*, va); }
 // A place in the image as its VA, for the file and the log.
 std::uint32_t ToVa(std::uint32_t place) { return place - ImageBase() + image::kBase; }
@@ -366,8 +388,15 @@ LONG CALLBACK OnException(EXCEPTION_POINTERS* info) {
         if (!p) Fatal("gapwatch: more than %d threads stepping over guarded pages at once", kMaxThreads);
     }
     if (p->n == kPendingPerThread)
+#if defined(BOF3X_BASED)
+        // The based build: the instruction is ours, outside the window, and
+        // printed native, not narrowed (docs/based-image-design.md 9.2).
+        Fatal("gapwatch: one instruction at %p touched more than %d guarded pages", reinterpret_cast<void*>(eip),
+              kPendingPerThread);
+#else
         Fatal("gapwatch: one instruction at 0x%08lX touched more than %d guarded pages", (unsigned long)eip,
               kPendingPerThread);
+#endif
     p->page[p->n++] = pi;
     if (*reinterpret_cast<const std::uint8_t*>(eip) == kPushfd) p->pushfd = true;
     ctx->EFlags |= kTrapFlag;
@@ -482,6 +511,20 @@ void Name(std::uintptr_t v, char* out, size_t cap) {
         std::snprintf(out, cap, "-");
         return;
     }
+#if defined(BOF3X_BASED)
+    // The based build: the image is no module but a range of the window, so
+    // the window test in place of the module's (docs/based-image-design.md
+    // 9.2): a place of the image as its VA, any other place of the window as
+    // its word. The modules - ours, the system's - lie outside it.
+    if (v - image::g_window <= 0xFFFFFFFFu) {
+        const auto word = static_cast<std::uint32_t>(v - image::g_window);
+        if (word - ImageBase() < window_layout::kImageSpan)
+            std::snprintf(out, cap, "0x%08X", (unsigned)ToVa(word));
+        else
+            std::snprintf(out, cap, "window+0x%08X", (unsigned)word);
+        return;
+    }
+#endif
     HMODULE m = nullptr;
     char path[MAX_PATH];
     if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
@@ -489,9 +532,11 @@ void Name(std::uintptr_t v, char* out, size_t cap) {
         m && GetModuleFileNameA(m, path, sizeof path)) {
         const char* base = std::strrchr(path, '\\');
         base = base ? base + 1 : path;
+#if !defined(BOF3X_BASED)   // based: the image is the window's (above), never a module
         if (reinterpret_cast<std::uintptr_t>(m) == ImageBase())
             std::snprintf(out, cap, "0x%08X", (unsigned)ToVa(static_cast<std::uint32_t>(v)));   // in the image: below 4 GB
         else
+#endif
             std::snprintf(out, cap, "%s+0x%X", base, (unsigned)(v - reinterpret_cast<std::uintptr_t>(m)));
     } else {
 #if defined(__x86_64__)
@@ -586,7 +631,7 @@ void ReadDll(void* module) {
     auto* base = static_cast<const std::uint8_t*>(module);
     auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
     auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + dos->e_lfanew);   // the width's header (host.cpp)
-    g_dll_lo = Va(base);
+    g_dll_lo = Ours(base);
     g_dll_hi = g_dll_lo + nt->OptionalHeader.SizeOfImage;
 }
 
@@ -634,8 +679,21 @@ void GapWatch_SelfTest() {
     }
 
     // Three scratch pages: two watched, the third never guarded.
+#if defined(BOF3X_BASED)
+    // The based build: the handler names a guarded page by its word (fault
+    // less the window), so the pages lie in the window - the three whole
+    // pages inside four of the game's heap, the arena inside the window
+    // (docs/based-image-design.md 5.3), no other block on them - and zeroed,
+    // as VirtualAlloc's are (step 8 reads a zero byte).
+    void* const block = ::Crt_malloc(4 * kPage);
+    Check(block != nullptr, "the game's heap has no four scratch pages");
+    auto* s = reinterpret_cast<std::uint8_t*>((reinterpret_cast<std::uintptr_t>(block) + kPage - 1) &
+                                              ~static_cast<std::uintptr_t>(kPage - 1));
+    std::memset(s, 0, 3 * kPage);
+#else
     auto* s = static_cast<std::uint8_t*>(VirtualAlloc(nullptr, 3 * kPage, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));
     Check(s != nullptr, "VirtualAlloc of the scratch pages failed");
+#endif
     const std::uint8_t plant[4] = {0x5A, 0xA5, 0x3C, 0xC3};
     std::memcpy(s + 0x100, plant, 4);
     s[0x800] = 0x77;
@@ -675,7 +733,7 @@ void GapWatch_SelfTest() {
     Check(PlantedRead(s + 0x101) == 0xA5, "the planted read did not read the planted value");
     Check(g_range[0].ready && g_range[0].reads == 1 && g_range[0].kind == 0, "the planted read was not recorded as the range's first read");
     const std::uintptr_t first_eip = g_range[0].eip;
-    Check(first_eip >= Va(reinterpret_cast<void*>(&PlantedRead)) && first_eip < Va(reinterpret_cast<void*>(&PlantedRead)) + 64,
+    Check(first_eip >= Ours(reinterpret_cast<void*>(&PlantedRead)) && first_eip < Ours(reinterpret_cast<void*>(&PlantedRead)) + 64,
           "the first read's reader is not PlantedRead");
     Check(Guarded(b), "the page is not guarded again after the planted read");
 
@@ -687,8 +745,8 @@ void GapWatch_SelfTest() {
     // reads before it still two and none after it counted as before a write.
     PlantedWrite(s + 0x103, 0xC3);
     Check(g_range[0].writes == 1 && g_range[0].w_claimed && g_range[0].rbw == 2, "a write was not counted as one");
-    Check(g_range[0].w_eip >= Va(reinterpret_cast<void*>(&PlantedWrite)) &&
-              g_range[0].w_eip < Va(reinterpret_cast<void*>(&PlantedWrite)) + 64,
+    Check(g_range[0].w_eip >= Ours(reinterpret_cast<void*>(&PlantedWrite)) &&
+              g_range[0].w_eip < Ours(reinterpret_cast<void*>(&PlantedWrite)) + 64,
           "the write's writer is not PlantedWrite");
     Check(PlantedRead(s + 0x100) == 0x5A && g_range[0].reads == 3 && g_range[0].rbw == 2,
           "a read after the write was counted as a read of the image's bytes");
@@ -741,8 +799,8 @@ void GapWatch_SelfTest() {
     const LONG all2 = g_faults;
     Check(PlantedRead(s + 2 * kPage + 0x41) == 0x00, "the read under a debug register read the wrong value");
     Check(g_range[2].dr_hits == 1 && g_range[2].ready && g_range[2].kind == 2, "the debug register did not catch the read");
-    Check(g_range[2].eip >= Va(reinterpret_cast<void*>(&PlantedRead)) &&
-              g_range[2].eip < Va(reinterpret_cast<void*>(&PlantedRead)) + 64,
+    Check(g_range[2].eip >= Ours(reinterpret_cast<void*>(&PlantedRead)) &&
+              g_range[2].eip < Ours(reinterpret_cast<void*>(&PlantedRead)) + 64,
           "the debug register's reader is not PlantedRead");
     Check(PlantedRead(s + 2 * kPage + 0x40) == 0x99, "the second read under a debug register read the wrong value");
     Check(g_range[2].dr_hits == 2, "the debug register did not catch a read of the word beside the range");
@@ -759,7 +817,11 @@ void GapWatch_SelfTest() {
     g_handler = nullptr;
     Check(std::memcmp(s, before, sizeof before) == 0, "the watched bytes changed");
     const long faults = g_faults, steps = g_steps;
+#if defined(BOF3X_BASED)
+    ::Crt_free(block);   // its pages unguarded already (step 8)
+#else
     VirtualFree(s, 0, MEM_RELEASE);
+#endif
     ResetTables();
     g_budget = saved_budget;
     if (off)

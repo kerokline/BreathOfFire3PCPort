@@ -287,13 +287,12 @@ int FindExtent(dl_phdr_info* info, size_t, void* data) {
     return 0;
 }
 
-// BOF3X_CRASH_TEST=seconds: fault on purpose that long after start-up, to see
-// the reporter work. The read is of address 0x10, which is never mapped.
-void SelfTest(unsigned long seconds) {
+// BOF3X_CRASH_TEST=seconds[:own]: fault on purpose that long after start-up,
+// to see the reporter work (crash_report.h ForcedFault: a read of address
+// 0x10, or with ":own" a call of an own-page word on the based build).
+void SelfTest(unsigned long seconds, bool own) {
     std::this_thread::sleep_for(std::chrono::seconds(seconds));
-    Log("crash reporter: BOF3X_CRASH_TEST faulting now");
-    volatile int* nowhere = BOF3_VALUE_IN_POINTER(reinterpret_cast<int*>(0x10));
-    std::printf("%d\n", *nowhere);
+    crash::ForcedFault(own);
 }
 
 // The exit trace's handler (crash.h Crash_WatchBreaks): SIGTRAP, a breakpoint
@@ -388,7 +387,7 @@ void Where(std::uintptr_t addr, char* out, size_t cap) {
         const std::uint32_t word = static_cast<std::uint32_t>(addr - image::g_window);
         if (addr >= g_image_lo && addr < g_image_hi)
             std::snprintf(out, cap, "the game's image, VA 0x%08X", (unsigned)(word - ImageBase() + image::kBase));
-        else
+        else if (!crash::OwnPageWord(word, out, cap))
             std::snprintf(out, cap, "the window, word 0x%08X", (unsigned)word);
         return;
     }
@@ -465,8 +464,9 @@ void Crash_Start(void* dll_module) {
 
     char num[16];
     if (os::GetEnv("BOF3X_CRASH_TEST", num, sizeof num) && num[0]) {
-        const unsigned long seconds = std::strtoul(num, nullptr, 10);
-        std::thread(SelfTest, seconds).detach();
+        char* rest = nullptr;
+        const unsigned long seconds = std::strtoul(num, &rest, 10);
+        std::thread(SelfTest, seconds, std::strcmp(rest, ":own") == 0).detach();
     }
 }
 

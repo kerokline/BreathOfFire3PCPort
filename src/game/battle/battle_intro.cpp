@@ -184,7 +184,7 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl Battle_PhaseDispatch
     const unsigned char event = EventBattle_Id;
     std::uint32_t phase = static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(::bof3::Img(battle_flow::at::kPhase.v))));
     if (event != 0 && (phase & 0xFF) != 0) {
-        reinterpret_cast<HookFn>(PtrAtBattleFlow(::bof3::Img(battle_flow::at::kEventHook.v)))(3);
+        CodeFn(HookFn, static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(::bof3::Img(battle_flow::at::kEventHook.v)))))(3);
         phase = static_cast<std::uint32_t>(battle_flow::Long(battle_flow::At(::bof3::Img(battle_flow::at::kPhase.v))));
     }
     const unsigned index = phase & 0xFF;
@@ -286,7 +286,7 @@ extern "C" void __cdecl Battle_Init(void) {
     if (EventBattle_Id == 0) battle_phases::g.load_dat(static_cast<int>(Game_AreaNumber + 0x15D));
     const unsigned char event = EventBattle_Id;
     for (unsigned i = 0; i < 4; ++i) battle_phases::SetLong(battle_phases::At(::bof3::Img(BattlePhases_B24_addr) + 4 * i), 0);
-    if (event != 0) reinterpret_cast<void (__cdecl*)(int)>(PtrAtBattlePhases(::bof3::Img(battle_phases::at::kEventHook.v)))(6);
+    if (event != 0) CodeFn(void (__cdecl*)(int), static_cast<std::uint32_t>(battle_phases::Long(battle_phases::At(::bof3::Img(battle_phases::at::kEventHook.v)))))(6);
     BattleActions_Step = static_cast<unsigned char>(BattleActions_Step + 1);
 }
 

@@ -26,11 +26,19 @@
 // first frame does for an exception nobody handled: UnhandledExceptionFilter
 // (the filter SetUnhandledExceptionFilter set), then the process ended with
 // the exception's code - the dispatcher cannot walk from the range to the
-// caller's frames, which lie outside the limits it is given. False with
-// ERROR_INVALID_PARAMETER and nothing run for a range that is empty or not
-// 16-byte aligned at `base`, and for a second run from inside one (POSIX
-// refuses that too: EINVAL). A fiber made while `fn` runs (an OwnStack) takes
-// the placed limits as its thread's, and gives them back on its return.
+// caller's frames, which lie outside the limits it is given. On the range,
+// before `fn`, SetThreadStackGuarantee(64 KB) (stage C, R6): an overflow of the
+// range then raises STATUS_STACK_OVERFLOW with 64 KB left for the handlers,
+// where without it the process ended unreported; on a range committed whole
+// the system makes the lowest 72 KB the guarantee's guard pages and raises
+// StackLimit over them, so while `fn` runs os::CurrentStack() answers
+// [limit + 72 KB, base), and the guarantee stays the thread's after the run.
+// False with ERROR_INVALID_PARAMETER and nothing run for a range that is empty
+// or not 16-byte aligned at `base`, and for a second run from inside one
+// (POSIX refuses that too: EINVAL); false with SetThreadStackGuarantee's error
+// and `fn` not run when the guarantee is refused. A fiber made while `fn` runs
+// (an OwnStack) takes the placed limits as its thread's, and gives them back
+// on its return.
 // Windows i686: refused, false with ERROR_NOT_SUPPORTED and nothing run - the
 // 32-bit build's words are its addresses, and its loader places the main
 // thread's stack from the executable's header.

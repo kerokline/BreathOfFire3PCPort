@@ -173,7 +173,7 @@ namespace sound {
 void KeyOffEffectVoices() {
     for (std::uint32_t voice = 16; voice <= 23; ++voice) {
         const std::uint32_t channel = voice >= 0x17 ? voice - 0x17 : voice;
-        void* const playing = reinterpret_cast<void*>(Sound_Channels[channel]);
+        void* const playing = Wide(void*, Sound_Channels[channel]);
         if (!playing) continue;
         g.sndbuf_stop(playing);
         Sound_Channels[channel] = 0;
@@ -310,7 +310,10 @@ namespace sound { std::uint32_t ResumeSkip(std::uint32_t target, int loops, int 
         return 0;
     }
     if (!Music_Decoder) return 0;
-    static unsigned char scratch[kHalf];
+    // Music_Decode narrows its destination to a word (sound::Address) when no
+    // measured loop row is set: the room of ours when based, taken at the
+    // first skip (docs/based-image-census.md 11.3).
+    static BOF3_IN_WINDOW(unsigned char[kHalf], scratch);
     const int saved_loops = Music_Loops;
     Music_Loops = loops;  // the original sets it after the first half; the skip runs on the new track's
     Music_Finished = 0;

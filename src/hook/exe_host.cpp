@@ -43,6 +43,7 @@
 #include "bof3/symbols.gen.h"
 #include "common/cache_manifest.h"
 #include "common/sha256.h"
+#include "game/crt_rest.h"
 #include "game/rdata_consts.h"
 #include "game/shell.h"
 #include "hook/bind.h"
@@ -130,16 +131,16 @@ using namespace window_layout;
 }
 
 // Each part of the words [lo, hi) as the entry left it: `opened` committed
-// read-write, private, not executable; else reserved with no access. Both in
-// the window's one reservation.
-void CheckRange(const char* name, std::uint32_t lo, std::uint32_t hi, bool opened) {
+// read-write, private, not executable (`guard`: guard pages among them too);
+// else reserved with no access. Both in the window's one reservation.
+void CheckRange(const char* name, std::uint32_t lo, std::uint32_t hi, bool opened, bool guard = false) {
     for (std::uint64_t a = lo; a < hi;) {
         MEMORY_BASIC_INFORMATION m{};
         const auto word = static_cast<std::uint32_t>(a);
         if (!VirtualQuery(At(word), &m, sizeof m)) Fatal("layout: VirtualQuery(word 0x%08X) failed, error %lu", (unsigned)word, GetLastError());
+        const bool rw = m.Protect == PAGE_READWRITE || (guard && m.Protect == (PAGE_READWRITE | PAGE_GUARD));
         const bool ok = m.AllocationBase == reinterpret_cast<void*>(image::g_window) &&
-                        (opened ? m.State == MEM_COMMIT && m.Type == MEM_PRIVATE && m.Protect == PAGE_READWRITE
-                                : m.State == MEM_RESERVE);
+                        (opened ? m.State == MEM_COMMIT && m.Type == MEM_PRIVATE && rw : m.State == MEM_RESERVE);
         if (!ok)
             Fatal("layout: %s at word 0x%08X is not as the start-up left it (%s; state 0x%lX type 0x%lX protect 0x%lX "
                   "allocation %p, the window at 0x%llX)",
@@ -155,11 +156,23 @@ void CheckLayout() {
     CheckRange(".game", Img(kGameVa), Img(kPoolVa), true);
     CheckRange(".pool", Img(kPoolVa), Img(kOwnVa), true);
     CheckRange("the stack's guard", kStackGuard.lo, kStack.lo, false);
-    CheckRange("the main thread's stack", kStack.lo, static_cast<std::uint32_t>(kStack.hi), true);
+    // The stack's lowest pages are the stack guarantee's (os/placed.h, R6),
+    // up to the thread's StackLimit, which the system raised over them: this
+    // runs on the stack, so the thread block's limits are the window stack's.
+    const auto limit_at = reinterpret_cast<std::uintptr_t>(reinterpret_cast<const NT_TIB*>(NtCurrentTeb())->StackLimit);
+    if (limit_at <= image::g_window + kStack.lo || limit_at > image::g_window + kStack.lo + 0x20000)
+        Fatal("layout: the main thread's StackLimit 0x%llX is not the stack guarantee's, a few pages over the stack's "
+              "lowest word 0x%08X in the window at 0x%llX (os/placed.h)",
+              static_cast<unsigned long long>(limit_at), (unsigned)kStack.lo,
+              static_cast<unsigned long long>(image::g_window));
+    const auto limit = static_cast<std::uint32_t>(limit_at - image::g_window);
+    CheckRange("the stack guarantee's pages", kStack.lo, limit, true, true);
+    CheckRange("the main thread's stack", limit, static_cast<std::uint32_t>(kStack.hi), true);
     Log("layout: in the window, the header page and .stub no access; .game 0x%08X +0x%X and .pool 0x%08X +0x%X "
-        "read-write (VAs; the image at word 0x%08X); the stack words 0x%08X..0x%08X read-write over its 16 KB guard",
+        "read-write (VAs; the image at word 0x%08X); the stack words 0x%08X..0x%08X read-write over its 16 KB guard, "
+        "those below 0x%08X the stack guarantee's (os/placed.h)",
         (unsigned)kGameVa, (unsigned)kGameSize, (unsigned)kPoolVa, (unsigned)kPoolSize, (unsigned)ImageBase(),
-        (unsigned)kStack.lo, (unsigned)kStack.hi);
+        (unsigned)kStack.lo, (unsigned)kStack.hi, (unsigned)limit);
 }
 
 // What the entry did, refused by name where it failed; and at a moved base
@@ -465,7 +478,11 @@ void Rebase() {
             Fatal("rebase: %u %s words moved, the table counts %u", words[c], linked[c].name, rebase::kWords[c]);
     Log("rebase: %u runs, words data %u, bss %u, rdata %u, text %u (%u the recipe holds as pointers left alone: strings and numbers) checked in "
         "their linked ranges; the data words moved by 0x%X (the image at 0x%08X); the code words bound, %u to their places "
+#if defined(BOF3X_BASED)
+        "(a token each, which the lookup turns into our function: bind.cpp) and %u to the trap (no function of ours: design 4.2)",
+#else
         "(a jmp to our function each) and %u to the trap (no function of ours: design 4.2)",
+#endif
         rebase::kRunCount, words[rebase::kData], words[rebase::kBss], words[rebase::kRdata], words[rebase::kText],
         rebase::kNotMoved, (unsigned)move, (unsigned)ImageBase(), bound, trapped);
 }
@@ -514,16 +531,19 @@ constexpr unsigned kSlotCount = sizeof kSlots / sizeof kSlots[0];
 #if defined(BOF3X_BASED)
 // The based build (docs/based-image-design.md 2.3 step 6; code words design,
 // docs/based-image-code-words.md): a word of the game names no native place
-// outside the window, and the import thunks below 4 GB are gone. Each slot
-// holds an own-page token instead, bound to the system's function in WA3's
-// own table (OwnToken, code_word.h), and the game calls through the slot as
-// before - CodeFn looks the token up. The self-test reads every slot word back
-// as its token, looks each up as the function it was bound to, and calls
+// outside the window, and the import thunks below 4 GB are gone. Slot i holds
+// an own-page token instead: bound by Bind_ImportThunk to the own page's entry
+// i (bind.cpp; entries 0..15 are the import slots', OwnToken's from 16:
+// docs/based-image-code-words.md 10.1 rules 1 and 2, 10.2), so its word is the
+// narrow 64-bit build's thunk word, as POSIX's BindSlots binds it
+// (exe_host_posix.cpp), and the game calls through the slot as before -
+// CodeFn looks the token up. The self-test reads every slot word back as its
+// token, looks each up as the function it was bound to, and calls
 // GetTickCount through the slot's word the way the callee headers do.
 void BindSlots() {
     std::uint32_t token[kSlotCount];
     for (unsigned i = 0; i < kSlotCount; ++i) {
-        token[i] = OwnToken(reinterpret_cast<const void*>(Resolve(kSlots[i])));
+        token[i] = Bind_ImportThunk(i, reinterpret_cast<const void*>(Resolve(kSlots[i])));
         std::memcpy(Place(kSlots[i].at), &token[i], 4);
     }
     for (unsigned i = 0; i < kSlotCount; ++i) {
@@ -737,14 +757,18 @@ void HandOffToLauncher() {
 //
 // The hinstance is the executable's handle, as the loader gave it to the
 // entry, and Game_WinMain receives it as in every build: game_window registers
-// its class and loads the icon from it. Where the game keeps it in its 32-bit
-// word Game_HInstance (magic_080.cpp, Slot32::SetValue), the based build
-// cannot keep a handle above 4 GB; that store is a Fatal naming its line
-// until stage C settles the word (WB5c's report: the word holds the image's
-// word base, 0x400000, as in every narrow build, and the one reader that
-// hands it to the system, shell.cpp's DInput_Init call, is given
-// GetModuleHandle(nullptr)).
+// its class and loads the icon from it. Its 32-bit word Game_HInstance cannot
+// keep a handle above 4 GB, so the based build stores the image's word base
+// there, ImageBase() (0x400000), the value of every narrow build and of the
+// based ELF (magic_080.cpp, Game_WinMain), and the one reader that hands the
+// word to the system, shell.cpp's DInput_Init call, is given
+// ExeHost_ProgramModule below, GetModuleHandleW(nullptr), in its place (the
+// owner's call 6, docs/wide-image-stage-b.md section 7).
 namespace bof3 {
+// The executable's own module handle, as the entry gives Engine_Main its
+// hinstance (exe_host_steps.h step 1): for shell.cpp, which includes no
+// Windows header (tools/os_census.py --headers), and declares it itself.
+void* ExeHost_ProgramModule() { return GetModuleHandleW(nullptr); }
 namespace {
 int EngineMainOnWindow(void* hinstance, const char* command_line, int show);
 struct EngineRun {
@@ -816,6 +840,7 @@ extern "C" __declspec(dllexport) int __cdecl Engine_Main(void* hinstance, const 
     StackWatch_Start();
     if (EnvSet("BOF3X_SELFTEST_ONLY")) {
         ExeIcon_SelfTest();   // DIV-0095: only with BOF3X_ICON_VRAM; .data (the icon table) is copied by now
+        crt_rest::LogArenaHighMark("the self-test's end");
         Log("self-test only: done, ending the process");
         LogClose();
         TerminateProcess(GetCurrentProcess(), 0);

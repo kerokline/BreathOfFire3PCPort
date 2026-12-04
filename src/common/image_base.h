@@ -309,6 +309,51 @@ template <class T, class W>
 #define Wide(T, w) (reinterpret_cast<T>(static_cast<std::uintptr_t>(w)))
 #endif
 
+// --- A word handed to a method of ours as an argument -----------------------
+//
+// The game's COM calls (d3d.cpp's call types and its two Com helpers) pass
+// their arguments as 32-bit words, and the methods of ours they reach (the
+// render shim's) take pointers. On the 32-bit and the narrow 64-bit builds a
+// word is the address itself: WordArg is the word. In the based build it is a
+// pointer-wide argument: a word goes as Wide makes it (window + word, null for
+// 0), so a pointer parameter receives the place and a 32-bit parameter (a
+// count, flags, a colour) reads the word back as the low half; a pointer of
+// ours (a local, a rect) goes as it is. A 32-bit argument alone would leave the
+// register's high half undefined (a null word came with 0x00007FFF above it),
+// and the callee cannot tell a word from a pointer of ours outside the window:
+// the snapshot's own stack, where a restore rebuilt the glyph textures
+// (WC4-r, 2026-12-03).
+#if defined(BOF3X_BASED)
+struct WordArg {
+    std::uintptr_t v;
+    WordArg(std::uint32_t w) : v(reinterpret_cast<std::uintptr_t>(Wide(void*, w))) {}
+    template <class T> WordArg(T* p) : v(reinterpret_cast<std::uintptr_t>(p)) {}
+};
+static_assert(sizeof(WordArg) == sizeof(void*) && std::is_trivially_copyable_v<WordArg>,
+              "WordArg goes in a register, as a pointer argument does");
+#else
+using WordArg = std::uint32_t;
+#endif
+
+// --- A named place of the image, for the generated header -------------------
+//
+// tools/gen_symbols.py's named-data macros (Cond_Flags, BOF3_GAME, every
+// typed entry of symbols.toml) place a VA through Img and cast the place to
+// the entry's pointer type: reinterpret_cast<T *>(BOF3_IMG_AT(Img(va))). The
+// place is an image word, never 0.
+//
+//   32-bit, narrow 64-bit: the word itself, so the macros are today's tokens
+//                  (a pair of parentheses more) and the code cannot move.
+//   based:         window + word: the image lies in the window, and the bare
+//                  word, an address below 4 GB, is nothing of the process's
+//                  (the based Windows exe's first start stopped on it: a
+//                  Low32 of Cond_Flags, field_7.cpp).
+#if defined(BOF3X_BASED)
+#define BOF3_IMG_AT(w) (::bof3::image::g_window + static_cast<std::uint32_t>(w))
+#else
+#define BOF3_IMG_AT(w) (w)
+#endif
+
 // --- A value carried in a pointer (docs/based-image-design.md 9.3) ----------
 //
 // A cast whose pointer carries a plain value and names no place in the game's
@@ -357,10 +402,22 @@ inline constexpr std::uint32_t kRoomHi = 0x02000000;
 // window, never freed; ready before any initialiser (design 2.3 step 1): a
 // bump allocator whose cursor is constant-initialised (common/window_room.cpp).
 // A room that cannot hold the block, or a commit the system refuses, is a
-// Fatal naming the block.
-void* RoomTake(std::size_t bytes, std::size_t align);
+// Fatal naming the block. `name`, `file` and `line` are the declaration's, for
+// the block's log line (RoomLog).
+void* RoomTake(std::size_t bytes, std::size_t align, const char* name, const char* file, unsigned line);
 // The bytes taken so far, from kRoomLo (for a message).
 std::size_t RoomUsed();
+// The bytes committed so far, from kRoomLo: every 64 KB grain up to the end of
+// the last block taken, and nothing past it. A word of the room at or past
+// kRoomLo + RoomCommitted() names an uncommitted page.
+std::size_t RoomCommitted();
+// One log line a block, `room        <name> 0x0XXXXXXX <bytes> (<file>:<line>)`
+// (docs/state-hash.md 9.5: the place of each object of ours a word names, for
+// the based run's comparison with the narrow one): the blocks taken so far -
+// at start-up, before the log was open - and from then on each block as it is
+// taken. Called once, by the start-up, once the log is open
+// (span_words::BeforeInjects).
+void RoomLog();
 // The object and its initialiser in one aggregate, so an array is
 // constructed in place as a scalar is (an array placement new is not).
 template <class T, std::size_t A = alignof(T)>
@@ -369,7 +426,8 @@ struct alignas(A) Box {
 };
 }  // namespace window
 #define BOF3_IN_WINDOW_BOX(A, T, name, ...)                                                                           \
-    std::type_identity_t<T>& name = (::new (::bof3::window::RoomTake(sizeof(::bof3::window::Box<T, A>), A))        \
+    std::type_identity_t<T>& name = (::new (::bof3::window::RoomTake(sizeof(::bof3::window::Box<T, A>), A, #name,  \
+                                                                     __FILE__, __LINE__))                             \
                                          ::bof3::window::Box<T, A>{__VA_ARGS__})                                      \
                                         ->v
 #define BOF3_IN_WINDOW(T, name, ...) BOF3_IN_WINDOW_BOX(alignof(T), T, name __VA_OPT__(, ) __VA_ARGS__)

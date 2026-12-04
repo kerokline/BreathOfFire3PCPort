@@ -58,7 +58,7 @@ std::uint16_t Timer() { return Word(At(::bof3::Img(MoveScript_PartyRecords_addr)
 
 void SetTimer(unsigned v) { SetWord(At(::bof3::Img(MoveScript_PartyRecords_addr) + 0x66), v); }
 
-unsigned char* FlagBits() { return reinterpret_cast<unsigned char*>(Chapter_FlagRow); }
+unsigned char* FlagBits() { return Wide(unsigned char*, Chapter_FlagRow); }
 
 // The three camera angles, Camera_Angles[0..2].
 unsigned char* AngleAt(unsigned i) { return reinterpret_cast<unsigned char*>(Camera_Angles) + 2 * i; }

@@ -169,13 +169,15 @@ LONG CALLBACK OnException(EXCEPTION_POINTERS* info) {
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
-// BOF3X_CRASH_TEST=seconds: fault on purpose that long after start-up, to see
-// the reporter work. The read is of address 0x10, which is never mapped.
-DWORD WINAPI SelfTest(LPVOID seconds) {
-    Sleep(static_cast<DWORD>(reinterpret_cast<std::uintptr_t>(seconds)) * 1000);
-    Log("crash reporter: BOF3X_CRASH_TEST faulting now");
-    volatile int* nowhere = BOF3_VALUE_IN_POINTER(reinterpret_cast<int*>(0x10));
-    return static_cast<DWORD>(*nowhere);
+// BOF3X_CRASH_TEST=seconds[:own]: fault on purpose that long after start-up,
+// to see the reporter work (crash_report.h ForcedFault: a read of address
+// 0x10, or with ":own" a call of an own-page word on the based build). The
+// parameter is the seconds, shifted left once, with ":own" in bit 0.
+DWORD WINAPI SelfTest(LPVOID arg) {
+    const auto v = reinterpret_cast<std::uintptr_t>(arg);
+    Sleep(static_cast<DWORD>(v >> 1) * 1000);
+    crash::ForcedFault((v & 1) != 0);
+    return 0;
 }
 
 // A module's extent, from its own headers (the width's: host.cpp), as the
@@ -243,7 +245,7 @@ void Where(std::uintptr_t addr, char* out, size_t cap) {
         const std::uint32_t image_lo = Img(exe_layout::kImageBase), image_hi = Img(exe_layout::kPoolVa + exe_layout::kPoolSize);
         if (word >= image_lo && word < image_hi)
             std::snprintf(out, cap, "the game's image, VA 0x%08X", (unsigned)(word - ImageBase() + image::kBase));
-        else
+        else if (!crash::OwnPageWord(word, out, cap))
             std::snprintf(out, cap, "the window, word 0x%08X", (unsigned)word);
         return;
     }
@@ -295,8 +297,10 @@ void Crash_Start(void* dll_module) {
 
     char num[16];
     if (GetEnvironmentVariableA("BOF3X_CRASH_TEST", num, sizeof num)) {
-        auto seconds = static_cast<std::uintptr_t>(std::strtoul(num, nullptr, 10));
-        HANDLE t = CreateThread(nullptr, 0, SelfTest, reinterpret_cast<LPVOID>(seconds), 0, nullptr);
+        char* rest = nullptr;
+        auto seconds = static_cast<std::uintptr_t>(std::strtoul(num, &rest, 10));
+        const std::uintptr_t own = std::strcmp(rest, ":own") == 0;
+        HANDLE t = CreateThread(nullptr, 0, SelfTest, reinterpret_cast<LPVOID>(seconds << 1 | own), 0, nullptr);
         if (t) CloseHandle(t);
     }
 }
