@@ -89,8 +89,10 @@ no staff roll and the tooling install's `en-US` overlay predates DIV-0069's fish
           at recipe frame 10,359 ([`scena_sc3.md`](scena_sc3.md) 2.2). **Y2d has its recipes** (2026-12-03):
           `tools/recipes/fishFails.txt` and `fishFails2.txt` reach `FishingPanel_S8Leave`, the fishing panel's stage 8
           ([`yield-site-record.md`](yield-site-record.md)). A resume entry no take has proved is not built.
-     **After the round, the x87 rewrite** (IDEAS I75 step 1). Owed by a person: the probe's app on a phone, the probe
-     on the Pi (`platform-probes.md` 5); a recipe for Y2d.
+     **After the round, the x87 rewrite** (IDEAS I75 step 1). Owed by a person: the probe's app on a phone; a recipe for
+     Y2d. **The Pi's probes are run (2026-12-03, [`x87-arm64-probes.md`](x87-arm64-probes.md))**: the
+     low-memory and window probes pass, the tree compiles for ARM64 but 82 of 847 files, and the round's scope
+     grows by the 27 `long double` files (its section 6 is the prep list).
 
 00. **Next, 2026-11-16** (the order is the owner's; these are the candidates):
    - **The SDL GPU render backend (IDEAS I63): stages S1 and S2 done on the laptop, 2026-11-28 and 29, branch
