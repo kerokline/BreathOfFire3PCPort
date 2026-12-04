@@ -401,6 +401,45 @@ records that and does not fix it.
   only. Not run: a real distribution Wine, a real GPU, the ten routes
   under bare wine.
 
+**WD1-w (the desktop): `x86_64` is the based build** (`c7252dab`, the
+round merged in as `69eea4fb`; merged into the round as `820c80a1`).
+The preset sets `BOF3X_BASED`, which is also the default of a 64-bit
+Windows tree, and OFF is refused there (`CMakeLists.txt:478`; it also
+catches an old `build-x86_64` cache); `x86_64-based` is gone (call 5).
+`build.yml`'s one x86-64 job checks `bof3x.exe` with `make_exe.py
+--verify-only --based` and ends with the AST cast census on
+`build-x86_64`. `release.yml`'s signed-layout check passes `--based` for
+the 64-bit tree (3a item 4; the step is now `:214-228`).
+`make_release.py` refuses a 64-bit `bof3x.exe` that is not the based one.
+The launchers take the `bof3x.exe` beside them, so `--host exe` needed no
+change.
+
+- On the merged tree: i686 `codegen_same` 1134 objects, 0 differ (against
+  `0994c651`); `make_exe.py --verify-only --based` passes (PE32+, base
+  `0x140000000`, three sections, no relocations); the based self-test
+  clean; every `checks.yml` tool step passes but `os_census.py --check`,
+  which WD1-s's two new sites failed on the round too (regenerated,
+  `651a5ffe`).
+- The ten routes identical to `refs\win64-narrow` (`field_menu` twice
+  identical; `combat` again identical on 2625 ticks). A pre-merge
+  `combat` differed on one page at tick 2621, after the recipe's last
+  frame; neither merged run repeated it: the runner's kill, read as noise.
+- **R4:** quicksaves taken by the released **`v0.1.1-beta.2`** `win-x64`
+  zip (the zip already on the machine, sha256 equal to the release asset;
+  its exe narrow and signed) load PORTABLE in the based build and play on
+  equal on WC4-r's six takes (c901 444, s1111 448, s290 448, w681 448,
+  mm3320 448, wb1090 255 ticks: each file's flushed end).
+- A release dry run by hand: the `-win-x64` zip holds the based
+  `bof3x.exe` and `bof3x.dll`; `make_release.py` refuses beta.2's narrow
+  exe ("first section is .stub").
+- **Not run:** the signing (jsign; no Trusted Signing secrets here, **R3
+  open**); the workflows on GitHub; the zip's own binaries started.
+- Still naming the removed preset: `tools/ast_cast_census.py:10`,
+  `tools/linux_probe/linux_link.py:20,67` (its `ours` kind now reads based
+  objects: WD2-t checks it); `CONTRIBUTING.md:178`, `HANDOFF.md:309`,
+  `SCAFFOLDING.md:295,300`, `STATUS.md:55`, `based-image-design.md:910-925,
+  990` (WD3).
+
 ## 4. Risks
 
 | # | Risk | Evidence | Cheapest probe |
