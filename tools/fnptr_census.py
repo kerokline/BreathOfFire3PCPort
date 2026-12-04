@@ -82,6 +82,12 @@ os_census.py's HEADERS_WAITING. Reads src/ and the build's generated
 header only - no game data. Needs libclang (--libclang, or the newest
 /usr/lib/llvm-*/lib/libclang*.so*). The banner round of wave C,
 docs/linux-round.md.
+
+The build is the Linux preset's (linux-x86_64; build.yml's linux job runs
+the census there, .github/scripts/linux-build.sh census). Since stage D's
+WD1-l (docs/wide-image-stage-d.md) that tree is the based ELF, compiled with
+BOF3X_BASED: the units are read as the based build compiles them, and no
+narrow 64-bit tree is left to read.
 """
 
 from __future__ import annotations
