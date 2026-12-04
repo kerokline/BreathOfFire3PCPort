@@ -525,6 +525,7 @@ void Finish(const char* how) {
     g_active = false;
     Log("input       %s at recipe frame %u (Frame_Counter %u); the pad is the player's again", how, g_frame,
         g_last_frame);
+    crt_rest::LogArenaHighMark("the recipe's end");
     LogFlush();
 }
 
@@ -1307,6 +1308,7 @@ void InputScript_Stop() {
         else
             Log("input       FAILED at recipe frame %u (Frame_Counter %u): the game exited with line %d current",
                 g_frame, g_last_frame, g_index < g_steps.size() ? g_steps[g_index].line : 0);
+        crt_rest::LogArenaHighMark("the recipe's end");
         LogFlush();
     }
     if (!g_rec) return;

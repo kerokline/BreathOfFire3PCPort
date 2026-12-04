@@ -278,7 +278,7 @@ runs in each wave's D-gate (2.2); the based build has no hosted form.
 
 | Unit | What | Files | Machine | Blocked on |
 |---|---|---|---|---|
-| **WC4-s** the first Windows based start | The based exe and DLL from a clean `build-x86_64-based`; started through the developer launcher's copy with `--no-config` and `--host exe`; the log's window and image lines; then `BOF3X_SELFTEST_ONLY=1`. Each fault fixed where it lies, a commit each (as WC2-s). The arena's high mark logged at the end of a route (design 5.3, "stage C step 5 logs the arena's high mark": whether a line prints it today is not checked) | any file a fault names | desktop | wave C2 merged |
+| **WC4-s** the first Windows based start | The based exe and DLL from a clean `build-x86_64-based`; started through the developer launcher's copy with `--no-config` and `--host exe`; the log's window and image lines; then `BOF3X_SELFTEST_ONLY=1`. Each fault fixed where it lies, a commit each (as WC2-s). The arena's high mark logged at the end of a route (design 5.3, "stage C step 5 logs the arena's high mark": since WC4-t, a `heap        the arena at ...` line at a recipe's end and at the self-test's end; 5.7 MB of 256 MB on `field_menu`, 0.3 MB on the self-test) | any file a fault names | desktop | wave C2 merged |
 | **WC4-r** the Windows routes and the quicksave | The ten routes on the based exe against the narrow 64-bit exe host of the same commit, `D:\bof3x-runs\orig6\home`, `hash5.py`'s method; the quicksave across the two builds as WC3-q; `music_heard.py`; `BOF3X_FPS_LOG=1` on two routes | none in the repo (scratch) | desktop | WC4-s |
 
 ### What is left to stage D, and after the round
