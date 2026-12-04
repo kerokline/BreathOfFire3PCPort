@@ -119,12 +119,16 @@ void WriteLimits(const Limits& l) {
 // overflow cases: exit 0xC0000005, no handler of ours). SetThreadStackGuarantee
 // called on the range makes the system raise STATUS_STACK_OVERFLOW with
 // kGuarantee bytes still free for the handlers (the probe: the vectored handler
-// and the filter both ran); it turns the range's lowest pages into guard pages
-// and raises StackLimit, so the range gives up its lowest 72 KB (measured: words
-// 0x61000..0x72000 PAGE_GUARD, StackLimit 0x72000, on the window stack
-// 0x60000..0x160000). It is the thread's setting from then on, as the system
-// keeps it: no call lowers it.
-constexpr ULONG kGuarantee = 0x10000;
+// and the filter both ran). On Windows it turns the range's lowest pages into
+// guard pages and raises StackLimit, so the range gives up its lowest 72 KB
+// (measured: words 0x61000..0x72000 PAGE_GUARD, StackLimit 0x72000, on the
+// window stack 0x60000..0x160000). Wine 10 (Proton 10.0-4) returns success and
+// records GuaranteedStackBytes 0x10000, but leaves StackLimit at the range's
+// lowest word and makes no guard pages; there an overflow of the range ends
+// the process unreported with or without it (the probe under both Wines,
+// docs/wide-image-stage-d.md 3b, WD0-p). It is the thread's setting from then
+// on, as the system keeps it: no call lowers it.
+constexpr ULONG kGuarantee = kPlacedStackGuarantee;
 
 struct PlacedRun {
     void (*fn)(void*);

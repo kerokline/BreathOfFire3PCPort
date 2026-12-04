@@ -25,8 +25,11 @@ set(BOF3X_VERSION_TAG "v${PROJECT_VERSION}" CACHE STRING "The release tag stampe
 #       launchers, bof3x.exe as a PE32. The player's build and the oracle
 #       (round doc section 2).
 #   64  --preset x86_64: the exe host alone - bof3x.dll without the fuzz
-#       files, bof3x.exe as a PE32+, the player's launcher. Nothing that
-#       loads into BOF3.exe. BOF3X_HOSTED_BUILD is the switch below.
+#       files, bof3x.exe as the based PE32+ (make_exe.py --based), the
+#       player's launcher. Nothing that loads into BOF3.exe.
+#       BOF3X_HOSTED_BUILD is the switch below. The based image on both
+#       systems since stage D (BOF3X_BASED, below): there is no narrow
+#       64-bit build.
 if(CMAKE_SIZEOF_VOID_P EQUAL 4)
   set(BOF3X_WIDTH 32)
   set(BOF3X_HOSTED_BUILD ON)
@@ -458,9 +461,27 @@ endif()
 # (docs/based-image-design.md 13, stage C's WC1-e) the based tree links
 # bof3x.dll high and writes the based bof3x.exe beside it, both in `all`
 # (below, at the DLL's link and at bof3x.exe).
-option(BOF3X_BASED "Build the based image (docs/based-image-design.md)" OFF)
+# Since the wide-image round's stage D (docs/wide-image-stage-d.md, WD1-w;
+# the owner's call 5) the 64-bit Windows tree is the based one: ON is its
+# default and the x86_64 preset sets it, and OFF is refused, so a narrow
+# 64-bit Windows tree - or an old build-x86_64 whose cache still says OFF -
+# is not configured again. The 32-bit tree keeps OFF (refused ON below). On
+# Linux the linux-x86_64 preset sets ON and cmake/linux_target.cmake refuses
+# OFF (WD1-l), so there too every 64-bit tree is based.
+if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+  set(_bof3x_based_default ON)
+else()
+  set(_bof3x_based_default OFF)
+endif()
+option(BOF3X_BASED "Build the based image (docs/based-image-design.md)" ${_bof3x_based_default})
 if(BOF3X_BASED AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
   message(FATAL_ERROR "BOF3X_BASED: the based build is 64-bit alone (docs/based-image-design.md 3)")
+endif()
+if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND NOT BOF3X_BASED)
+  message(FATAL_ERROR
+    "BOF3X_BASED is OFF in a 64-bit Windows tree: the narrow 64-bit Windows build is retired, the based one is "
+    "the x86_64 preset (docs/wide-image-stage-d.md, WD1-w). Configure with `cmake --preset x86_64`, or pass "
+    "-DBOF3X_BASED=ON to an older build-x86_64 whose cache still says OFF.")
 endif()
 if(NOT WIN32)
   include(cmake/linux_target.cmake)
@@ -484,7 +505,9 @@ set_target_properties(bof3x PROPERTIES PREFIX "" OUTPUT_NAME "bof3x")
 # (src/game/rdata_consts.cpp); no import of dinput.dll, which pad_read.cpp
 # loads itself.
 target_link_libraries(bof3x PRIVATE bof3x_media d3d11 dxgi d3dcompiler_47 uuid winmm ole32 windowscodecs dinput dxguid SDL3::SDL3-static bof3x_os)
-# A fixed load address (the owner, 2026-10-19; docs/quicksave.md 4a): a
+# The 32-bit DLL (the hosted build and the 32-bit exe host) takes a fixed
+# load address (the owner, 2026-10-19; docs/quicksave.md 4a). Since stage D
+# (docs/wide-image-stage-d.md, WD2-k) it is the only DLL that does. A
 # quicksave's task stacks hold return addresses into this DLL and the span
 # holds pointers into it, so a quick-load is good only where the DLL sat at
 # the take. Without DYNAMIC_BASE the loader takes the preferred base,
@@ -493,15 +516,15 @@ target_link_libraries(bof3x PRIVATE bof3x_media d3d11 dxgi d3dcompiler_47 uuid w
 # KEPT: when the range is taken the loader still relocates rather than
 # failing to load (the hosted build inside BOF3.exe), and the quicksave's
 # header check refuses the mismatch.
-# The based build (BOF3X_BASED, the preset x86_64-based) links the DLL high
-# instead: DYNAMIC_BASE with HIGH_ENTROPY_VA, no --image-base, so lld's DLL
-# default 0x180000000 and the loader's choice above 4 GB (the owner's call 4,
+# The 64-bit DLL is the based build's (BOF3X_BASED, the x86_64 preset since
+# stage D), linked high instead: DYNAMIC_BASE with HIGH_ENTROPY_VA, no
+# --image-base, so lld's DLL default 0x180000000 and the loader's choice above 4 GB (the owner's call 4,
 # 2026-12-03; docs/based-image-design.md 13.8, its "high" column). With the
 # executable, the stacks and the heap high too (13.1), nothing of ours lies
 # below 4 GB, so a narrowing of our address that the census missed faults on
 # Windows as on Linux. A quicksave's DLL base is then exact while the DLL
 # keeps its base and loads by name otherwise, the based ELF's rule. The
-# relocation section is kept, as in the narrow DLL, and make_exe.py's verify
+# relocation section is kept, as in the 32-bit DLL, and make_exe.py's verify
 # checks it is there, both bits set, and no CETCOMPAT.
 if(BOF3X_BASED)
   target_link_options(bof3x PRIVATE -Wl,--dynamicbase -Wl,--high-entropy-va)
@@ -517,10 +540,9 @@ endif()
 
 # --- bof3x.exe, our own executable (docs/state3-design.md section 1.3) ------
 # Written by tools/make_exe.py, not linked: lld will not place a section
-# before .text (docs/state3-build.md section 1.2). Based at 0x400000 and
-# spanning Capcom's range, it imports bof3x.dll!Engine_Main. A PE32 in the
-# 32-bit build, a PE32+ in the 64-bit one (--width; the same sections at the
-# same RVAs, the entry in the width's machine code). The script reads
+# before .text (docs/state3-build.md section 1.2). It imports
+# bof3x.dll!Engine_Main. In the 32-bit tree it is a PE32 based at 0x400000
+# and spanning Capcom's range (--width 32). The script reads
 # the layout from src/hook/exe_layout.h - the table the engine reads too -
 # and verifies what it wrote (section table, base, no relocations, stack,
 # imports, resources, and the DLL's Engine_Main export) with tools/pe_read.py;
@@ -528,9 +550,10 @@ endif()
 # The target depends on a stamp, not on bof3x.exe itself: CMake reads a
 # DEPENDS path named <target>.exe as the target `bof3x` (the DLL) and drops
 # the file rule (measured 2026-10-11: the command never ran).
-# The based tree (BOF3X_BASED) writes the based executable instead,
-# make_exe.py --based (docs/based-image-design.md 13): not the image but its
-# start - .text, .idata and .rsrc at 0x140000000, DYNAMIC_BASE and
+# The 64-bit tree is the based one (BOF3X_BASED) and writes the based
+# executable instead, make_exe.py --width 64 --based (docs/based-image-design.md
+# 13; make_exe.py refuses --width 64 without --based since stage D's WD2-k):
+# not the image but its start - .text, .idata and .rsrc at 0x140000000, DYNAMIC_BASE and
 # HIGH_ENTROPY_VA, no .stub, .game or .pool (the based DLL's window holds
 # the image) - and verifies the DLL's high link with it.
 set(_exe_based_arg "")
@@ -563,9 +586,10 @@ add_custom_target(bof3x_exe ALL DEPENDS "${_exe_stamp}")
 # the 16 MB window and off Capcom's range 0x400000..0x98F000, which the engine
 # then fences, so an address left absolute faults at its own VA. Started only
 # by the launcher's developer switch BOF3X_IMAGEBASE=0xA00000; never shipped.
-# Not in the based tree: a narrow file the based DLL refuses (its .stub), and
-# a moved based image is the run-time variable BOF3X_IMAGEBASE, not a file
-# (docs/based-image-design.md 13.3, 13.9).
+# The 32-bit tree's alone (it carries the 32-bit DLL): in the based 64-bit
+# tree a moved image is the run-time variable BOF3X_IMAGEBASE, not a file
+# (docs/based-image-design.md 13.3, 13.9), and make_exe.py refuses
+# --image-base at width 64.
 if(NOT BOF3X_BASED)
   set(_exe_moved_out "${CMAKE_BINARY_DIR}/bof3x-A00000.exe")
   set(_exe_moved_stamp "${CMAKE_BINARY_DIR}/bof3x_exe_A00000.verified")

@@ -41,6 +41,7 @@
 #include "hook/host.h"
 #include "hook/log.h"
 #include "hook/snapshot.h"
+#include "hook/task_yield.h"   // unit Y2b: Field_ModeDispatch's frame
 #include "os/env.h"
 
 namespace {
@@ -228,10 +229,23 @@ extern "C" void __cdecl Scenario_Load(void) {
 // dispatcher (PSX thunk 0x801A8834, which calls slot 0 and 0x801A8BF8).
 // As the original has it: the chapter Cond_ByteFA is signed and unchecked;
 // the table is read afresh; the tail is a jump, here a call.
+//
+// The frame list (unit Y2b; hook/task_yield.h, docs/yield-site-record.md 9):
+// the slot-0 call is frame 23, since a scene step below it may yield and the
+// tail is work after it. Its rest is ModeDispatchAfterSlot0, called here and by
+// site 27's resume. Nothing of this frame is alive across the call: the tail
+// reads nothing of it.
+void bof3::task_yield::ModeDispatchAfterSlot0(const unsigned char*) {
+    field_modes::g.mode_tail();
+}
+
 extern "C" void __cdecl Field_ModeDispatch(void) {
     const auto vtable = static_cast<std::uint32_t>(field_modes::Long(field_modes::At(::bof3::Img(Scenario_Hooks_addr) + 4u * static_cast<std::uint32_t>(static_cast<int>(Cond_ByteFA)))));
-    Entry(vtable, 0)();
-    field_modes::g.mode_tail();
+    {
+        const bof3::task_yield::FrameAt frame(bof3::task_yield::kFrameModeDispatch);
+        Entry(vtable, 0)();
+    }
+    bof3::task_yield::ModeDispatchAfterSlot0(nullptr);
 }
 
 // original 0x56D6B0 (PSX 0x801A8880): with the object's +0x89 bit 6, Field_ObjectTriggerByKind

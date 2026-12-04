@@ -11,6 +11,7 @@
 #include "game/scenario_harness.h"
 #include "hook/detour.h"
 #include "hook/log.h"
+#include "hook/task_yield.h"   // unit Y2b: the scene steps' yields
 
 namespace {
 
@@ -1316,6 +1317,15 @@ SC9B_EXPORT void __cdecl Scena10_SpriteOp(void) {
     SH_CALL(EventOp_0x)(Wide(const unsigned char*, ::bof3::Img(Scena10_SpriteScript_addr)));
 }
 
+// The frame list (unit Y2b; hook/task_yield.h, docs/yield-site-record.md 9):
+// Step 0x15's sleep is leaf L3's yield; the rest after it is this function,
+// called by the step and by site 27's resume. No locals.
+void bof3::task_yield::Scena10Run4AfterSleep(const unsigned char*) {
+    CallA(0);
+    SetRequest(6);
+    SetStep(0x16);
+}
+
 // original 0x559500: run 4 - steps 0..4, 6, 8..0xA, 0x14..0x18, 0x1E, 0x1F
 // (MSVC's two-level switch): a message by flag 0xF and the items 0x4E..0x55,
 // the tally test, drop-ins, an area change into 0x58 or 0x4B, flags 0xD..0x11.
@@ -1402,10 +1412,8 @@ SC9B_EXPORT void __cdecl Scena10_Run4(void) {
     case 0x15:
         if (!WaitClear()) return;
         SetPass(0);
-        SH_CALL(Task_Sleep)(1);
-        CallA(0);
-        SetRequest(6);
-        SetStep(0x16);
+        Task_YieldFrames(bof3::task_yield::kLeafScena10Run4, nullptr, 0, 1, SH_CALL(Task_Sleep));
+        bof3::task_yield::Scena10Run4AfterSleep(nullptr);
         return;
     case 0x16:
         if (Request() != 0) return;

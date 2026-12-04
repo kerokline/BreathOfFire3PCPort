@@ -219,9 +219,9 @@ def check_fixed_width():
 # `code_table` rows: `--list ptr_member:code_table`;
 # docs/based-image-code-words.md 3, shape 5). Each is spelled
 # `::bof3::CodeSlot32<T>` (src/common/code_word.h), not Slot32<T>: on the
-# 32-bit and narrow 64-bit builds CodeSlot32<T> is Slot32<T> itself (an
-# alias), so no type, no member's address and no object's code changes
-# there; on the based build it is the code word's 4-byte cell, whose read is
+# 32-bit build CodeSlot32<T> is Slot32<T> itself (an alias), so no type, no
+# member's address and no object's code changes there (the narrow 64-bit
+# build shared the alias until stage D retired it); on the based build it is the code word's 4-byte cell, whose read is
 # the lookup, not window + word (the wide-image round's stage B, unit WB2).
 CODE_TABLES = frozenset((
     'EventScript_Conditions', 'GameMode_Handlers', 'InkInkActor_Kinds', 'InkInkActor_Phases',

@@ -19,6 +19,12 @@ kind, the work order of wave B:
 Needs a configured Linux build (BOF3X_LINUX_SYSROOT on Windows, cmake/x86_64-linux.cmake), the Windows 64-bit
 build's objects (--preset x86_64, for the `ours` kind), and llvm-nm beside clang. Reads objects and import
 libraries only; writes the list. Names and file names only: no game data.
+
+Both folders hold based trees since stage D (docs/wide-image-stage-d.md, WD1-w and WD1-l): no narrow 64-bit build
+can be configured. The based Windows tree compiles every file the narrow one did, and two more
+(src/common/window_room.cpp, src/hook/exe_window_win32.cpp: CMakeLists.txt's BOF3X_BASED sources; 881 files
+against 879, WD0-c's lists), so the `ours` kind finds every name it found before; a name only those two define
+is named by its Windows file as any other is.
 """
 import argparse, collections, os, re, shutil, subprocess, sys
 

@@ -1,3 +1,9 @@
+// A record of the narrow 64-bit design. Stage D retired the narrow ELF
+// (docs/wide-image-stage-d.md, WD1-l and WD2-t): no build compiles this file, and
+// its answers are the evidence docs/linux-round.md (LA2) cites. Kept as it ran (the
+// owner has not said remove); the based ELF's probe is
+// tools/platform_probe/window_probe.cpp.
+//
 // A probe for the native Linux build (docs/linux-round.md section 4, LA2): can an
 // x86-64 Linux ELF hold the game's narrow image - the range 0x400000..0x98F000
 // that bof3x.exe occupies on Windows (src/hook/exe_layout.h: .stub, .game, .pool,

@@ -13,22 +13,29 @@
 // words read are NT_TIB's StackBase and StackLimit and the TEB's
 // DeallocationStack (the reservation's low end), at the width's offsets
 // (kTebStackBase and the two beside it). The stack's addresses are kept as
-// 32-bit words, as the game's Task_StackTop and the records hold them: on
-// the 64-bit host the main thread's stack lies below 4 GB by the executable's
-// placement (docs/x64-build-design.md 7.1), and Narrow() is a Fatal where it
-// does not. Hosted (the injected thread, the main thread found suspended) is
-// the i686 build's alone; the CONTEXT record it reads is the width's.
+// 32-bit words, as the game's Task_StackTop and the records hold them: the
+// address itself on the 32-bit build; on the based x86-64 build, the one
+// x86-64 build since stage D (docs/wide-image-stage-d.md), the main thread
+// runs on the placed stack in the window (exe_host.cpp Engine_Main, os/placed.h)
+// and a stack word is the address less the window's base (Narrow() is a Fatal
+// outside the window, Long() reads a word through Wide()). Hosted (the
+// injected thread, the main thread found suspended) is the i686 build's alone;
+// the CONTEXT record it reads is the width's.
 //
 // BOF3X_STACKWATCH=1 adds two lines. At Task_SetStackBase (its asm calls
 // StackWatch_AtSetStackBase): Task_StackTop, the arrival esp and its depth
 // below StackBase, where the four slices lie against the reservation and the
 // committed range, and a copy of what the committed part of the slices holds
-// then. At exit (DllMain's detach): the committed range again - the guard
-// page moves down as the stack grows, so StackBase less the committed low end
-// is the deepest page any code on the thread touched - the deepest non-zero
-// dword, and per slice the deepest dword that changed since the copy (a
-// changed dword is a write after Task_SetStackBase: a task's frames, or
-// WinMain's callees reaching below Task_StackTop).
+// then. At exit (DllMain's detach): the committed range again, the deepest
+// non-zero dword in it, and per slice the deepest dword that changed since
+// the copy (a changed dword is a write after Task_SetStackBase: a task's
+// frames, or WinMain's callees reaching below Task_StackTop). The committed
+// range is a depth only on a stack that grows by its guard page, the 32-bit
+// one's: there StackBase less the committed low end is the deepest page any
+// code on the thread touched. The based exe's placed stack is committed whole
+// at start-up (exe_host.cpp CheckLayout), so there the committed range says
+// nothing of use and the deepest non-zero dword is the depth (stage D's WD0-s
+// read the same word from outside the process: docs/wide-image-stage-d.md 3b).
 #include "hook/stackwatch.h"
 
 #include <windows.h>
@@ -60,15 +67,17 @@ constexpr std::uint32_t kSlices = 4;                       // Task_Records: four
 // DeallocationStack (TEB32 +0xE0C, TEB64 +0x1478).
 #if defined(__i386__)
 constexpr std::uintptr_t kTebStackBase = 0x04, kTebStackLimit = 0x08, kTebDeallocationStack = 0xE0C;
-#elif defined(__x86_64__)
+#elif defined(__x86_64__) && defined(BOF3X_BASED)
 constexpr std::uintptr_t kTebStackBase = 0x08, kTebStackLimit = 0x10, kTebDeallocationStack = 0x1478;
+#elif defined(__x86_64__)
+#error "stackwatch: the x86-64 build is the based one since stage D (docs/wide-image-stage-d.md); the narrow 64-bit watch is retired"
 #else
 #error "stackwatch: no TEB layout for this architecture"
 #endif
 
 // A stack address as the 32-bit word the game's records hold: the cast on
-// the 32-bit build; on the 64-bit one a Fatal at or above 4 GB, where no
-// word of the game could hold it (x64-build-design.md 7.1).
+// the 32-bit build; on the based one the address less the window's base, a
+// Fatal outside the window, where no word of the game could hold it.
 std::uint32_t Narrow(std::uintptr_t v, const char* what) {
 #if defined(BOF3X_BASED)
     // The based build: the main stack lies in the window, and its word is the
@@ -77,22 +86,18 @@ std::uint32_t Narrow(std::uintptr_t v, const char* what) {
         Fatal("stackwatch: %s 0x%llX lies outside the window 0x%llX.., where no word of the game can hold it", what,
               static_cast<unsigned long long>(v), static_cast<unsigned long long>(image::g_window));
     return static_cast<std::uint32_t>(v - image::g_window);
-#elif UINTPTR_MAX > 0xFFFFFFFFu
-    if (v > 0xFFFFFFFFu)
-        Fatal("stackwatch: %s 0x%llX lies at or above 4 GB, where no word of the game can hold it", what,
-              static_cast<unsigned long long>(v));
 #else
     (void)what;
-#endif
     return static_cast<std::uint32_t>(v);
+#endif
 }
 
 // A code address - the image's entry point, a found thread's eip and eax -
 // compared and printed, never stored where the game reads a word. The 32-bit
-// word on the 32-bit and narrow builds, whose executable lies below 4 GB;
-// native in the based build, whose bof3x.exe lies above 4 GB and outside the
-// window, where no word of the game names it (docs/based-image-design.md 9.2,
-// 13). BOF3_CODE_AT and CodeAtArg print it: the narrow builds' text unchanged.
+// word on the 32-bit build; native in the based build, whose bof3x.exe lies
+// above 4 GB and outside the window, where no word of the game names it
+// (docs/based-image-design.md 9.2, 13). BOF3_CODE_AT and CodeAtArg print it:
+// the 32-bit build's text unchanged.
 #if defined(BOF3X_BASED)
 using CodeAt = std::uintptr_t;
 #define BOF3_CODE_AT "0x%llX"
@@ -129,9 +134,12 @@ struct ThreadBasicInformation {   // THREAD_BASIC_INFORMATION
 };
 using NtQueryInformationThreadFn = LONG(WINAPI*)(HANDLE, int, void*, ULONG, ULONG*);
 
-std::uint32_t Long(std::uintptr_t address) {
+// A dword at a 32-bit word of the game - Img(va), or a stack word as Narrow()
+// makes it - read where the word names (image_base.h Wide: the address itself
+// on the 32-bit build, window + word on the based one).
+std::uint32_t Long(std::uint32_t word) {
     std::uint32_t v;
-    std::memcpy(&v, reinterpret_cast<const void*>(address), sizeof v);
+    std::memcpy(&v, Wide(const void*, word), sizeof v);
     return v;
 }
 // A pointer-sized word of the TEB (the stack words are pointers there).
@@ -243,13 +251,8 @@ MainThread FindMain(CodeAt entry) {
         if (GetThreadContext(h, &ctx)) {
             c.context = true;
             c.esp = Narrow(ctx.Rsp, "a found thread's rsp");
-#if defined(BOF3X_BASED)
             c.eip = ctx.Rip;   // code addresses, native (CodeAt)
             c.eax = ctx.Rax;
-#else
-            c.eip = Narrow(ctx.Rip, "a found thread's rip");
-            c.eax = static_cast<std::uint32_t>(ctx.Rax);
-#endif
             c.cw = ctx.FltSave.ControlWord & 0xFFFF;
             c.mxcsr = ctx.FltSave.MxCsr;
         }
@@ -282,7 +285,9 @@ const char* Where(std::uint32_t lo, std::uint32_t hi, std::uint32_t committed_lo
 void StackWatch_Start() {
     // The image's own request: the optional header of the mapped main module
     // (BOF3.exe's PE32 hosted; bof3x.exe's, PE32 or PE32+ by the build's
-    // width, in the exe host - IMAGE_NT_HEADERS is the width's own).
+    // width, in the exe host - IMAGE_NT_HEADERS is the width's own). On the
+    // based exe the main thread runs on the placed stack, whose size is the
+    // window's (os/placed.h), not this header's request.
     const auto* image = reinterpret_cast<const unsigned char*>(GetModuleHandleW(nullptr));
     const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(image);
     const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(image + dos->e_lfanew);
@@ -440,17 +445,42 @@ void StackWatch_Exit() {
             self, g_main_id, top_protect);
         return;
     }
+#if defined(BOF3X_BASED)
+    // At DllMain's detach the main thread has left the placed stack
+    // (Engine_Main's RunOnPlacedStack returned), so the thread block's limit
+    // is the loader's stack's, outside the window: printed native, not a word.
+    const std::uintptr_t limit = self == g_main_id ? Word(g_teb + kTebStackLimit) : 0;
+#define BOF3_SW_LIMIT "0x%llX"
+#define BOF3_SW_LIMIT_ARG(v) static_cast<unsigned long long>(v)
+#else
     const std::uint32_t limit = self == g_main_id ? Narrow(Word(g_teb + kTebStackLimit), "the main thread's StackLimit") : 0;
+#define BOF3_SW_LIMIT "0x%08X"
+#define BOF3_SW_LIMIT_ARG(v) static_cast<unsigned>(v)
+#endif
     DWORD state, protect;
     std::uint32_t guard;
     Below(low, &state, &protect, &guard);
     std::uint32_t deepest = g_base;
     for (std::uint32_t a = low; a < g_base; a += 4)
         if (Long(a)) { deepest = a; break; }
-    Log("stackwatch exit: on thread %lu (main %lu); committed 0x%08X..0x%08X = 0x%X bytes below base, TEB limit 0x%08X; "
-        "below it 0x%X bytes%s; deepest non-zero dword 0x%08X = 0x%X below base",
-        self, g_main_id, (unsigned)low, (unsigned)g_base, (unsigned)(g_base - low), (unsigned)limit, (unsigned)guard,
+    // The based exe's placed stack was committed whole at start-up: there the
+    // committed range is not a depth, and the deepest non-zero dword is. The
+    // 32-bit build's text is unchanged (both notes empty).
+#if defined(BOF3X_BASED)
+#define BOF3_SW_COMMITTED " (the placed stack, committed whole at start-up: not a depth)"
+#define BOF3_SW_DEEPEST "deepest use: the deepest "
+#else
+#define BOF3_SW_COMMITTED ""
+#define BOF3_SW_DEEPEST "deepest "
+#endif
+    Log("stackwatch exit: on thread %lu (main %lu); committed 0x%08X..0x%08X = 0x%X bytes below base" BOF3_SW_COMMITTED
+        ", TEB limit " BOF3_SW_LIMIT "; below it 0x%X bytes%s; " BOF3_SW_DEEPEST "non-zero dword 0x%08X = 0x%X below base",
+        self, g_main_id, (unsigned)low, (unsigned)g_base, (unsigned)(g_base - low), BOF3_SW_LIMIT_ARG(limit), (unsigned)guard,
         (protect & PAGE_GUARD) ? " guard" : "", (unsigned)deepest, (unsigned)(g_base - deepest));
+#undef BOF3_SW_COMMITTED
+#undef BOF3_SW_DEEPEST
+#undef BOF3_SW_LIMIT
+#undef BOF3_SW_LIMIT_ARG
 
     if (!g_snap) {
         Log("stackwatch exit: Task_SetStackBase never ran on the main thread; no slices to report");
@@ -476,7 +506,11 @@ void StackWatch_Exit() {
 // From Task_SetStackBase's asm - on the game's main thread, and once on the
 // injected thread for StackWatch_Start's check - with a slice (kSlice)
 // between arrival_esp and the Task_StackTop just stored: the frames here stay
-// well inside that (Log's buffer is 1 KB).
+// well inside that (Log's buffer is 1 KB). On the based exe the asm passes
+// the native arrival rsp in rcx and `unsigned long` is 32 bits (LLP64): its
+// low half is the stack word, since the window lies on a 4 GB boundary
+// (task_switch_x86_64.h). The return address on top is a native code
+// address there (CodeAt), read whole.
 extern "C" void __cdecl StackWatch_AtSetStackBase(unsigned long arrival_esp) {
     using namespace bof3;
     const std::uint32_t esp = static_cast<std::uint32_t>(arrival_esp);
@@ -484,10 +518,15 @@ extern "C" void __cdecl StackWatch_AtSetStackBase(unsigned long arrival_esp) {
     const std::uint32_t bottom = top - kSlices * kSlice;
     DWORD protect = 0;
     const std::uint32_t low = CommittedLow(g_base - 1, &protect);
-    Log("stackwatch: Task_SetStackBase from 0x%08X on thread %lu: esp 0x%08X (0x%X below base 0x%08X), "
+#if defined(BOF3X_BASED)
+    const CodeAt from = Word(reinterpret_cast<std::uintptr_t>(Wide(const void*, esp)));
+#else
+    const CodeAt from = Long(esp);
+#endif
+    Log("stackwatch: Task_SetStackBase from " BOF3_CODE_AT " on thread %lu: esp 0x%08X (0x%X below base 0x%08X), "
         "Task_StackTop 0x%08X, slices down to 0x%08X (0x%X below base; reservation low 0x%08X, %s); "
         "committed now down to 0x%08X (0x%X)",
-        (unsigned)Long(esp), GetCurrentThreadId(), (unsigned)esp, (unsigned)(g_base - esp), (unsigned)g_base,
+        CodeAtArg(from), GetCurrentThreadId(), (unsigned)esp, (unsigned)(g_base - esp), (unsigned)g_base,
         (unsigned)top, (unsigned)bottom, (unsigned)(g_base - bottom), (unsigned)g_dealloc,
         bottom >= g_dealloc + 0x1000 && esp <= g_base ? "inside" : "OUTSIDE the main thread's reservation", (unsigned)low, (unsigned)(g_base - low));
     // The first call on the main thread (StackWatch_Start's check runs on the

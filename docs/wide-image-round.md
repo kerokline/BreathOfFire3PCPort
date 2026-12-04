@@ -197,6 +197,9 @@ ledger entry is expected: a based build computes what the narrow build
 computes, and a player sees no difference. If stage C finds one, it is a
 defect or an entry, by the ledger's rule.
 
+**Staged in units, waves and gates (2026-12-04):**
+[`wide-image-stage-d.md`](wide-image-stage-d.md).
+
 ## 5. What follows this round, and what does not
 
 - **The x87 rewrite** (I75 step 1) is next after it, by the owner's order of

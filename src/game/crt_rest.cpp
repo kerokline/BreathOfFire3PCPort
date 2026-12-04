@@ -73,16 +73,15 @@ constexpr unsigned kMaxWidth = 8;
 
 // Crt_sprintf's caller, for the refusal: a return into the image as its VA
 // (symbols.toml's frame), else into our DLL as bof3x.dll+offset (__ImageBase,
-// the DLL's own base). Off Windows there is no PE linker's __ImageBase: the
-// engine is the ELF itself, whose base the start-up records
-// (image::g_ownBase, exe_host_posix.cpp step 5), and the text says bof3x+.
+// the DLL's own base) on the 32-bit build, which is Windows' alone.
 //
-// The based build (docs/based-image-design.md 9.2; code words shape 9): our
-// code lies outside the window, where Low32 traps, so the address is never
-// narrowed. A return into the image is tested natively against the image's
-// place in the window (window + ImageBase()); any other is CallerTag's offset
-// into our module (image::g_ownBase: the DLL's __ImageBase on Windows, the
-// ELF's base off it), with the text the narrow builds print.
+// The based build (docs/based-image-design.md 9.2; code words shape 9), the
+// one x86-64 build since stage D: our code lies outside the window, where
+// Low32 traps, so the address is never narrowed. A return into the image is
+// tested natively against the image's place in the window (window +
+// ImageBase()); any other is CallerTag's offset into our module
+// (image::g_ownBase: the DLL's __ImageBase on Windows, the ELF's base off
+// it), with the 32-bit build's text on Windows and bof3x+ off it.
 #if defined(BOF3X_BASED)
 const char* CallerText(const void* ret, char* out, std::size_t cap) {
     const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(ret);
@@ -98,24 +97,17 @@ const char* CallerText(const void* ret, char* out, std::size_t cap) {
     return out;
 }
 #else
-#if defined(_WIN32)
-extern "C" char __ImageBase;
+#if !defined(_WIN32) || !defined(__i386__)
+#error "crt_rest.cpp: a build that is not based is the 32-bit Windows one since stage D (docs/wide-image-stage-d.md); the narrow 64-bit builds are retired"
 #endif
+extern "C" char __ImageBase;
 const char* CallerText(const void* ret, char* out, std::size_t cap) {
     const auto at = Low32(ret);
-#if defined(_WIN32)
     const auto dll = Low32(&__ImageBase);
-#else
-    const auto dll = Low32(reinterpret_cast<const void*>(::bof3::image::g_ownBase));
-#endif
     if (at - ::bof3::ImageBase() < 0x58F000u)
         std::snprintf(out, cap, "VA 0x%08X", static_cast<unsigned>(::bof3::VaOf(at)));
     else
-#if defined(_WIN32)
         std::snprintf(out, cap, "bof3x.dll+0x%X", static_cast<unsigned>(at - dll));
-#else
-        std::snprintf(out, cap, "bof3x+0x%X", static_cast<unsigned>(at - dll));
-#endif
     return out;
 }
 #endif

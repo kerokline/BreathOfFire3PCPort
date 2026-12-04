@@ -2274,8 +2274,10 @@ extern "C" void __cdecl Party_Remove(unsigned id_arg) {
 // xmm0..xmm3, since the entries take whatever their callers passed. At the
 // naked entry rsp is 8 mod 16; four pushes keep that, and 0x68 more (32 bytes
 // of home space, four xmm slots, 8 to align) leave it 0 mod 16 for the call.
-// A miss is CodeLookup's Fatal, before any jump. The narrow build's text is
-// the three macros' other spelling: today's instructions.
+// A miss is CodeLookup's Fatal, before any jump. The narrow 64-bit build's
+// spelling of the three (the image's move Bof3_ImageMove, the word itself, no
+// lookup) went with that build in the wide-image round's stage D
+// (docs/wide-image-stage-d.md, WD2-b): a 64-bit build is the based one.
 extern "C" void* __cdecl Scenario_CodeLookup(std::uint32_t word) { return ::bof3::CodeLookup(word); }
 #define BOF3_SCENARIO_IMAGE "movq " BOF3_SYM(Bof3_ImageAt) "(%%rip), %%r10\n\t"
 #define BOF3_SCENARIO_TABLE_PLACE "addq " BOF3_SYM(Bof3_Window) "(%%rip), %%r10\n\t"
@@ -2301,9 +2303,7 @@ extern "C" void* __cdecl Scenario_CodeLookup(std::uint32_t word) { return ::bof3
     "popq %%rdx\n\t"                                                                                           \
     "popq %%rcx\n\t"
 #elif defined(__x86_64__)
-#define BOF3_SCENARIO_IMAGE "movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%r10\n\t"
-#define BOF3_SCENARIO_TABLE_PLACE ""
-#define BOF3_SCENARIO_LOOKUP ""
+#error "Scenario_CallA, Scenario_CallB: a 64-bit build is the based one (BOF3X_BASED; docs/wide-image-stage-d.md)"
 #endif
 
 // original 0x5341A0 (PSX 0x801C2DE8): entry (n & 0xFF) of the current chapter's call table

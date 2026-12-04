@@ -1,3 +1,9 @@
+// A record of the narrow 64-bit design: the low-memory question of I73 and I75.
+// Stage D retired the narrow builds (docs/wide-image-stage-d.md, WD2-t); the based
+// design answers those systems by the window (window_probe.cpp, based_start_win.cpp).
+// Kept, and still run by mac_run.sh, android_build.sh and probes.yml (the owner has
+// not said remove).
+//
 // The low-memory probe for the systems after Linux (docs/IDEAS.md I73 macOS, I75
 // Android): can a 64-bit process on this system hold the game's narrow image - the
 // range 0x400000..0x98F000 that bof3x.exe occupies on Windows (src/hook/exe_layout.h)

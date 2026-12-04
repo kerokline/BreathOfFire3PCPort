@@ -23,17 +23,22 @@
 #include "hook/log.h"
 #include "hook/statehash.h"
 
+#if defined(__x86_64__) && !defined(BOF3X_BASED)
+#error "crash.cpp: the x86-64 build is the based one since stage D (docs/wide-image-stage-d.md); the narrow 64-bit report is retired"
+#endif
+
 namespace bof3::crash {
 namespace {
 
 // Addresses are native (std::uintptr_t; docs/x64-build-design.md 11): a fault
 // in a system DLL lies at 0x7FFA... on x86-64 and is named, not truncated.
-// Capcom's code range and the image's stay 32-bit words - the image lies below
-// 4 GB on either width - and a native value is compared against them whole.
+// On the 32-bit build Capcom's code range and the image's are 32-bit words,
+// and a native value is compared against them whole.
 //
-// The based build (docs/based-image-design.md 8): the image lies in the
-// window, at g_window + its word, and every range here is native; an address
-// in the window is named by its word, never by its low 32 bits alone.
+// The based build (docs/based-image-design.md 8), the one x86-64 build since
+// stage D: the image lies in the window, at g_window + its word, and every
+// range here is native; an address in the window is named by its word, never
+// by its low 32 bits alone.
 #if defined(BOF3X_BASED)
 std::uintptr_t g_text_lo = 0, g_text_hi = 0;   // Capcom's code range: the trap's words in the window, native
 #else
@@ -349,9 +354,6 @@ void WriteReport(const Fault& f) {
             Log("CRASH %ld: stack +0x%04lX  0x%016llX%s", n, (unsigned long)off, static_cast<unsigned long long>(v),
                 VaOf(v, va, sizeof va));
         }
-#elif defined(__x86_64__)
-        Log("CRASH %ld: stack +0x%04lX  0x%016llX%s%s", n, (unsigned long)off, static_cast<unsigned long long>(v),
-            v >= g_engine_lo && v < g_engine_hi ? g_tag : "", VaOf(v, va, sizeof va));
 #else
         Log("CRASH %ld: stack +0x%04lX  0x%08lX%s%s", n, (unsigned long)off, (unsigned long)v,
             v >= g_engine_lo && v < g_engine_hi ? g_tag : "", VaOf(v, va, sizeof va));

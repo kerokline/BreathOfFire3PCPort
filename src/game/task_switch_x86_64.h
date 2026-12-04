@@ -1,5 +1,6 @@
-// The task switch for x86-64 Windows: the i686 half's contract
-// (game/task_switch.h) for rsp and the Win64 callee-saved set, in the shape
+// The task switch for x86-64 (the based Windows exe and the based ELF): the
+// i686 half's contract (game/task_switch.h) for rsp and the Win64
+// callee-saved set, in the shape
 // tools/probes/taskstack_probe.cpp measured (docs/x64-build-design.md 7.2:
 // registers survive a yield to the bit, the entry frame gives a task body
 // rsp == 8 mod 16 and its home space inside the slice, a fault on a slice
@@ -16,39 +17,32 @@
 // of home space Win64 lets a callee write above its return address inside
 // the slice. Task_SetStackBase rounds the top down to 16 so that holds.
 //
-// The saved stack pointers are 32-bit words still (the record's +4 and
-// Task_SchedulerEsp): the main thread's stack lies below 4 GB in a process
-// whose executable has no DYNAMIC_BASE (x64-build-design.md 2, 7.1), a
-// `movl` store narrows an rsp that is, and a `movl` load zero-extends it
-// back. Task_SetStackBase is the one place that checks (design 7.1, the
-// round doc's B1 line): an arrival rsp with any of its top 32 bits set is a
-// Fatal naming it, never a truncation.
-//
-// The image's base: Bof3_ImageMove (src/hook/host.cpp) is ImageBase() -
-// 0x400000 as a 32-bit word, loaded RIP-relative and sign-extended (movslq:
-// a developer's image below 0x400000 gives a negative move, which a
-// zero-extension would turn into a place above 4 GB); the VA is the
-// displacement, as the i686 half has it. Symbol spellings through
-// common/asm_name.h.
-//
-// The based build (BOF3X_BASED; docs/based-image-design.md 6): the same five
-// functions and contract; the records' saved stack pointers stay 32-bit
-// words. Four instructions differ, through the BOF3_TASK_* macros below, which
-// on the narrow build are today's text: the image's place is the native
-// g_imageAt (movq Bof3_ImageAt, one instruction for one); a saved sp is
-// loaded as window + word through rcx, so rsp never holds the bare word, not
-// even between two instructions (a signal there finds a valid stack); a
-// stored sp is still `movl %esp`, since the window lies on a 4 GB boundary and
-// an address in it has its word as its low 32 bits; Task_Restart's entry is
-// stored at window + the fresh sp; and Task_SetStackBase's check is that the
-// arrival rsp lies in the window (rsp - window below 4 GB), the stack being
-// the window's (exe_host_posix.cpp runs the engine on it).
+// The based build (BOF3X_BASED; docs/based-image-design.md 6), the one
+// x86-64 build since stage D (docs/wide-image-stage-d.md; a 64-bit build that
+// is not based is refused below): the records' saved stack pointers (the
+// record's +4 and Task_SchedulerEsp) are 32-bit words, as the i686 half's.
+// The image's place is the native g_imageAt (movq Bof3_ImageAt, loaded
+// RIP-relative; the VA is the displacement, as the i686 half has it); a saved
+// sp is loaded as window + word through rcx, so rsp never holds the bare
+// word, not even between two instructions (a signal there finds a valid
+// stack); a stored sp is `movl %esp`, since the window lies on a 4 GB
+// boundary and an address in it has its word as its low 32 bits;
+// Task_Restart's entry is stored at window + the fresh sp; and
+// Task_SetStackBase's check is that the arrival rsp lies in the window
+// (rsp - window below 4 GB), the stack being the window's (exe_host.cpp and
+// exe_host_posix.cpp run the engine on it): an arrival rsp outside it is a
+// Fatal naming it, never a truncation. Those four places are the
+// BOF3_TASK_* macros below. Symbol spellings through common/asm_name.h.
+// (The narrow 64-bit build, retired in stage D, kept the main stack below
+// 4 GB and loaded a saved sp with a bare `movl` into esp.)
 //
 // The slice: kStackSize is 0x8000, twice the i686 slice, from the frame
 // growth XA2 measured (design 7.4: 64-bit frames about 2.18 times the i686
-// ones over 722 functions; slice 0's deepest i686 use 0x2B14 of 0x4000). An
-// estimate until stage C's BOF3X_STACKWATCH=1 run on the routes sets it; the
-// exe's stack reserve (exe_layout.h) must hold four slices and the gap.
+// ones over 722 functions; slice 0's deepest i686 use 0x2B14 of 0x4000).
+// Stage D's WD0-s measured it on the ten routes from outside the process
+// (docs/wide-image-stage-d.md 3b): slice 0's deepest use 0x5AD8 of 0x8000,
+// slice 1's 0x5498 - ten routes, not a proof for deeper ones. The exe's
+// stack reserve (exe_layout.h) must hold four slices and the gap.
 //
 // Register contract against the i686 half: eax is left as the previous yield
 // left it (contract point 2) - rax here; Task_Sleep's "eax = the caller's
@@ -56,6 +50,10 @@
 // instructions' by-products, which no C++ caller reads (every caller is ours,
 // docs/x64-asm-policy.md 5) and this half does not reproduce.
 #pragma once
+
+#if !defined(BOF3X_BASED)
+#error "task_switch_x86_64.h: the x86-64 build is the based one since stage D (docs/wide-image-stage-d.md); the narrow 64-bit task switch is retired"
+#endif
 
 #include <cstdint>
 
@@ -71,9 +69,7 @@ constexpr std::uint32_t kEntrySlot = 0xE0;
 
 #include "common/asm_name.h"
 #include "hook/log.h"
-#if defined(BOF3X_BASED)
 #include "common/image_base.h"   // image::g_window, for the check's message
-#endif
 
 // The set, pushed (rsp 8 mod 16 before and after) and popped. The xmm stores
 // are unaligned by design: eight pushes leave rsp at 8 mod 16.
@@ -118,9 +114,8 @@ constexpr std::uint32_t kEntrySlot = 0xE0;
     "popq %%rbp\n\t"                                                                                           \
     "popq %%rbx\n\t"
 
-// The four places the based build differs (the comment above). `reg` is a
-// 64-bit register's name, `rec` a memory operand's text.
-#if defined(BOF3X_BASED)
+// The four places the window shapes (the comment above). `reg` is a 64-bit
+// register's name, `rec` a memory operand's text.
 // The image's place, native: window + ImageBase() - 0x400000.
 #define BOF3_TASK_IMAGE(reg) "movq " BOF3_SYM(Bof3_ImageAt) "(%%rip), %%" reg "\n\t"
 // rsp = window + the saved word; rcx is free at each use (the walk's enter,
@@ -135,15 +130,7 @@ constexpr std::uint32_t kEntrySlot = 0xE0;
 // must be 0.
 #define BOF3_TASK_RSP_HIGH "movq %%rsp, %%rax\n\t" "subq " BOF3_SYM(Bof3_Window) "(%%rip), %%rax\n\t" "shrq $32, %%rax\n\t"
 #define BOF3_TASK_STACK_FATAL BOF3_SYM(TaskSched_StackOutsideWindow)
-#else
-#define BOF3_TASK_IMAGE(reg) "movslq " BOF3_SYM(Bof3_ImageMove) "(%%rip), %%" reg "\n\t"
-#define BOF3_TASK_LOAD_SP(rec) "movl " rec ", %%esp\n\t"
-#define BOF3_TASK_SP_PLACE(reg) ""
-#define BOF3_TASK_RSP_HIGH "movq %%rsp, %%rax\n\t" "shrq $32, %%rax\n\t"
-#define BOF3_TASK_STACK_FATAL BOF3_SYM(TaskSched_StackAbove4G)
-#endif
 
-#if defined(BOF3X_BASED)
 // Task_SetStackBase's check failed: the arrival rsp lies outside the window,
 // so no word of the game could name a task's stack pointer.
 extern "C" [[noreturn]] void __cdecl TaskSched_StackOutsideWindow(std::uintptr_t rsp) {
@@ -153,16 +140,6 @@ extern "C" [[noreturn]] void __cdecl TaskSched_StackOutsideWindow(std::uintptr_t
                 static_cast<unsigned long long>(rsp), static_cast<unsigned long long>(bof3::image::g_window),
                 static_cast<unsigned long long>(bof3::image::g_window) + 0x100000000ull);
 }
-#else
-// Task_SetStackBase's check failed: the arrival rsp has a bit above the low
-// 32 set, so no word of the game could hold a task's stack pointer.
-extern "C" [[noreturn]] void __cdecl TaskSched_StackAbove4G(std::uintptr_t rsp) {
-    bof3::Fatal("Task_SetStackBase: the main thread's stack pointer 0x%llX lies at or above 4 GB, where the task records' "
-                "32-bit words cannot hold it (docs/x64-build-design.md 7.1: the executable must load with DYNAMIC_BASE "
-                "off, or the task stacks need an arena below 4 GB)",
-                static_cast<unsigned long long>(rsp));
-}
-#endif
 
 // The walk as the i686 half's (its comment says what each step is): the set
 // pushed, the scheduler's sp stored as a 32-bit word, the records by edx = 0,
@@ -238,7 +215,7 @@ extern "C" __attribute__((naked)) void __cdecl Task_SetStackBase(void) {
         "pushq %%r10\n\t"
         "pushq %%r11\n\t"
         "pushfq\n\t"
-        "leaq 64(%%rsp), %%rcx\n\t"        // the arrival rsp (below 4 GB, or in the window: checked above)
+        "leaq 64(%%rsp), %%rcx\n\t"        // the arrival rsp (in the window: checked above)
         "subq $40, %%rsp\n\t"              // the home space, and rsp to 0 mod 16 for the call
         "call " BOF3_SYM(StackWatch_AtSetStackBase) "\n\t"
         "addq $40, %%rsp\n\t"
