@@ -937,7 +937,7 @@ extern "C" void __cdecl EnemyOp_ReceiveAction(void) {
         enemy_rec = rv::As<records::BattleEnemy>(e);
     }
     if (EventBattle_Id != 0) {
-        reinterpret_cast<HookFn>(PtrInEnemyAiOps(e + 0xF4))(1);
+        CodeFn(HookFn, rv::As<records::BattleEnemy>(e)->event_hook)(1);
         e = Enemy();
         enemy_rec = rv::As<records::BattleEnemy>(e);
     }

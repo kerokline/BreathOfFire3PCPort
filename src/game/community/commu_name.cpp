@@ -712,7 +712,7 @@ extern "C" void __cdecl CommuDraw_DrawTitle(void) {
     buf[0] = 0x2A;
     unsigned char k = AppendMessage(1, PoolText(::bof3::Img(at::kDrawWords.v), Rest4d_TitleA));
     if (Rest4d_TitleB != 0xFF) k = AppendMessage(k, PoolText(::bof3::Img(at::kDrawWords.v), Rest4d_TitleB));
-    const unsigned char* const record = reinterpret_cast<const unsigned char*>(Rest4d_Pointer);
+    const unsigned char* const record = Wide(const unsigned char*, Rest4d_Pointer);
     buf[k] = 0x2B;
     buf[static_cast<unsigned char>(k + 1)] = 0x20;
     k = static_cast<unsigned char>(k + 2);

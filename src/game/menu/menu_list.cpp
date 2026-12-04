@@ -994,7 +994,10 @@ extern "C" __attribute__((disable_tail_calls, noinline)) unsigned __cdecl Window
     // `step` as 0x00402FD8'0093BA04 and faulted (quick_combat, area 0x1D).
     using Handler = unsigned (__cdecl*)(std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t, std::uintptr_t,
                                         std::uintptr_t, std::uintptr_t, std::uintptr_t);
-    return CodeFn(Handler, ::bof3::CodePlace(handler))(a0, a1, a2, a3, a4, a5, a6, a7);
+    // Each word is an image address: in the based build it reaches the handler through Wide (window + word);
+    // elsewhere Wide is the same zero-extension.
+    const auto P = [](std::uint32_t w) { return reinterpret_cast<std::uintptr_t>(Wide(void*, w)); };
+    return CodeFn(Handler, ::bof3::CodePlace(handler))(P(a0), P(a1), P(a2), P(a3), P(a4), P(a5), P(a6), P(a7));
 }
 
 // original 0x597A80, gauge state 0 (settled). When the max HP changed since

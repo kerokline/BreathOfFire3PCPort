@@ -62,7 +62,7 @@ unsigned char* Bank() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 void Clear(unsigned index) { AH_CALL(Flags_Clear)(Bank(), index); }
 void SetMessage(unsigned v) { SetWord(At(::bof3::Img(at::kMessage.v)), v); }
 std::int32_t Answer() { return AreaW0c_ChoiceAnswer; }
-unsigned char* Focus() { return reinterpret_cast<unsigned char*>(AreaW1a_FocusObject); }
+unsigned char* Focus() { return Wide(unsigned char*, AreaW1a_FocusObject); }
 void ArmTail(unsigned kind, unsigned state) {
     AreaW0a_TailKind = static_cast<unsigned char>(kind);
     AreaW0c_TailState = static_cast<unsigned char>(state);

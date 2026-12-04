@@ -148,9 +148,9 @@ void** DeviceBattleDraw() { return Wide(void**, *reinterpret_cast<const volatile
 
 void* MethodBattleDraw(void** device, U offset) { return (*reinterpret_cast<void***>(device))[offset / 4]; }
 
-using Com3 = std::int32_t(__stdcall*)(void*, U, U);
+using Com3 = std::int32_t(__stdcall*)(void*, ::bof3::WordArg, ::bof3::WordArg);
 
-using Com6 = std::int32_t(__stdcall*)(void*, U, U, U, U, U);
+using Com6 = std::int32_t(__stdcall*)(void*, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg);
 
 std::int32_t SetTextureBattleDraw(battle_draw::U stage, battle_draw::U texture) {
     void** device = DeviceBattleDraw();
@@ -298,9 +298,9 @@ void* Method(void** device, U offset) { return (*reinterpret_cast<void***>(devic
 
 using Com1 = std::int32_t(__stdcall*)(void*);
 
-using Com3 = std::int32_t(__stdcall*)(void*, U, U);
+using Com3 = std::int32_t(__stdcall*)(void*, ::bof3::WordArg, ::bof3::WordArg);
 
-using Com6 = std::int32_t(__stdcall*)(void*, U, U, U, U, U);
+using Com6 = std::int32_t(__stdcall*)(void*, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg);
 
 std::int32_t SetRenderState(U state, U value) {
     void** device = Device();
@@ -672,15 +672,15 @@ void** Device() { return Wide(void**, *reinterpret_cast<const volatile std::uint
 
 void* Method(void** object, U offset) { return (*reinterpret_cast<void***>(object))[offset / 4]; }
 
-using Com2 = std::int32_t(__stdcall*)(void*, U);
+using Com2 = std::int32_t(__stdcall*)(void*, ::bof3::WordArg);
 
-using Com3 = std::int32_t(__stdcall*)(void*, U, U);
+using Com3 = std::int32_t(__stdcall*)(void*, ::bof3::WordArg, ::bof3::WordArg);
 
-using Com4 = std::int32_t(__stdcall*)(void*, U, U, U);
+using Com4 = std::int32_t(__stdcall*)(void*, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg);
 
-using Com5 = std::int32_t(__stdcall*)(void*, U, U, U, U);
+using Com5 = std::int32_t(__stdcall*)(void*, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg);
 
-using Com6 = std::int32_t(__stdcall*)(void*, U, U, U, U, U);
+using Com6 = std::int32_t(__stdcall*)(void*, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg);
 
 std::int32_t SetTexture(U stage, U texture) {
     void** device = Device();
@@ -1238,9 +1238,9 @@ void* Method(void** device, U offset) { return (*reinterpret_cast<void***>(devic
 
 using Com1 = std::int32_t(__stdcall*)(void*);
 
-using Com3 = std::int32_t(__stdcall*)(void*, U, U);
+using Com3 = std::int32_t(__stdcall*)(void*, ::bof3::WordArg, ::bof3::WordArg);
 
-using Com6 = std::int32_t(__stdcall*)(void*, U, U, U, U, U);
+using Com6 = std::int32_t(__stdcall*)(void*, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg);
 
 // kVertices: now D3d_Vertices (symbols.toml). D3d_Vertices: 4 x D3DTLVERTEX
 // kScaleX: now D3d_ScaleX (symbols.toml).
@@ -1397,7 +1397,7 @@ void** Device() { return Wide(void**, *reinterpret_cast<const volatile std::uint
 
 void* Method(void** device, U offset) { return (*reinterpret_cast<void***>(device))[offset / 4]; }
 
-using Com6 = std::int32_t(__stdcall*)(void*, U, U, U, U, U);
+using Com6 = std::int32_t(__stdcall*)(void*, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg, ::bof3::WordArg);
 
 unsigned char* Vertex(U i) { return At(::bof3::Img(D3d_Vertices_addr) + i * 0x20); }
 
@@ -1537,10 +1537,19 @@ void PutWord(unsigned char* p, U v) {
 }
 
 // One COM call: slot `offset` of the object's vtable, stdcall, `this` first.
+#if defined(BOF3X_BASED)
+template <class> using ArgOf = ::bof3::WordArg;
+#endif
 template <typename... A> std::int32_t Com(U object, U offset, A... args) {
     void* o = Ptr(object);
+#if defined(BOF3X_BASED)
+    // Each argument pointer-wide: a word through Wide, a pointer of ours as it is (::bof3::WordArg).
+    auto fn = reinterpret_cast<std::int32_t(__stdcall*)(void*, ArgOf<A>...)>((*reinterpret_cast<void***>(o))[offset / 4]);
+    return fn(o, ::bof3::WordArg(args)...);
+#else
     auto fn = reinterpret_cast<std::int32_t(__stdcall*)(void*, A...)>((*reinterpret_cast<void***>(o))[offset / 4]);
     return fn(o, args...);
+#endif
 }
 
 // IDirectDrawSurface4 byte offsets; the device's two.
@@ -1686,10 +1695,19 @@ void PutWord(unsigned char* p, U v) {
 }
 
 // One COM call: slot `offset` of the object's vtable, stdcall, `this` first.
+#if defined(BOF3X_BASED)
+template <class> using ArgOf = ::bof3::WordArg;
+#endif
 template <typename... A> std::int32_t Com(U object, U offset, A... args) {
     void* o = Wide(void*, object);
+#if defined(BOF3X_BASED)
+    // Each argument pointer-wide: a word through Wide, a pointer of ours as it is (::bof3::WordArg).
+    auto fn = reinterpret_cast<std::int32_t(__stdcall*)(void*, ArgOf<A>...)>((*reinterpret_cast<void***>(o))[offset / 4]);
+    return fn(o, ::bof3::WordArg(args)...);
+#else
     auto fn = reinterpret_cast<std::int32_t(__stdcall*)(void*, A...)>((*reinterpret_cast<void***>(o))[offset / 4]);
     return fn(o, args...);
+#endif
 }
 
 // IDirectDrawSurface4 and IDirectDraw4 slots, as byte offsets.

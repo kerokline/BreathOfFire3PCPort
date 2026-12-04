@@ -65,15 +65,15 @@ src/game/scenario_harness_ekh.cpp	59	narrow_call	reinterpret_cast<const void*>(&
 src/game/text/msg_box.cpp	1433	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	const std::uint32_t resume = CallerTag(__builtin_return_address(0));
 src/game/text/text.cpp	182	low32	__builtin_return_address(0)	CallerTag: a return address as a diagnostic's 32 bits (code_word.h), no word of the game	TextLog(CallerTag(__builtin_return_address(0)), text);
 src/game/text/text_draw.cpp	129	low32	code	a clone's copy of Capcom's code (SelfTest) - shadow only	const std::uint32_t moved = Low32(code) - kBody.v;
-src/hook/bind.cpp	153	narrow_call	kBind[i].ours	-	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
-src/hook/bind.cpp	153	narrow_call	reinterpret_cast<const void*>(&DirectSoundThunk)	-	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
-src/hook/bind.cpp	471	narrow_call	kBind[a].ours	-	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
-src/hook/bind.cpp	471	narrow_call	kBind[b].ours	-	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
-src/hook/bind.cpp	477	narrow_call	kBind[i].ours	-	std::lower_bound(begin, end, ours, [](std::uint16_t i, std::uint32_t v) { return Key(kBind[i].ours) < v; });
-src/hook/bind.cpp	478	narrow_call	kBind[*p].ours	-	return p != end && Key(kBind[*p].ours) == ours ? kBind[*p].va : 0;
-src/hook/bind.cpp	673	narrow_call	r.ours	-	if (Bind_VaOf(Key(r.ours)) != 0) Fatal(" ", r.ours);
-src/hook/bind.cpp	699	narrow_call	r.ours	-	if (e[0] != 0xE9 || expect + 5 + static_cast<std::uint32_t>(rel) != Key(r.ours))
-src/hook/bind.cpp	730	narrow_call	reinterpret_cast<const void*>(&DirectSoundThunk)	-	Bind_VaOf(Key(reinterpret_cast<const void*>(&DirectSoundThunk))) != 0)
+src/hook/bind.cpp	161	narrow_call	kBind[i].ours	-	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
+src/hook/bind.cpp	161	narrow_call	reinterpret_cast<const void*>(&DirectSoundThunk)	-	const std::uint32_t to = i < kRows ? Key(kBind[i].ours) : Key(reinterpret_cast<const void*>(&DirectSoundThunk));
+src/hook/bind.cpp	479	narrow_call	kBind[a].ours	-	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
+src/hook/bind.cpp	479	narrow_call	kBind[b].ours	-	[](std::uint16_t a, std::uint16_t b) { return Key(kBind[a].ours) < Key(kBind[b].ours); });
+src/hook/bind.cpp	485	narrow_call	kBind[i].ours	-	std::lower_bound(begin, end, ours, [](std::uint16_t i, std::uint32_t v) { return Key(kBind[i].ours) < v; });
+src/hook/bind.cpp	486	narrow_call	kBind[*p].ours	-	return p != end && Key(kBind[*p].ours) == ours ? kBind[*p].va : 0;
+src/hook/bind.cpp	681	narrow_call	r.ours	-	if (Bind_VaOf(Key(r.ours)) != 0) Fatal(" ", r.ours);
+src/hook/bind.cpp	707	narrow_call	r.ours	-	if (e[0] != 0xE9 || expect + 5 + static_cast<std::uint32_t>(rel) != Key(r.ours))
+src/hook/bind.cpp	738	narrow_call	reinterpret_cast<const void*>(&DirectSoundThunk)	-	Bind_VaOf(Key(reinterpret_cast<const void*>(&DirectSoundThunk))) != 0)
 src/hook/detour.cpp	374	narrow	callee	CloneOriginal, a Fatal on x86-64 (detour.cpp:291-296) - hosted only	const auto callee_va = static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(callee));
 src/hook/statehash.cpp	504	low32	Bind_Ours(Bind_RowVa((next() >> 8) % rows))	-	w = Low32(Bind_Ours(Bind_RowVa((next() >> 8) % rows)));
 src/hook/wav_dump.cpp	746	low32	&HookDirectSoundCreate	-	PatchSlotWord(slot, OwnCode(&HookDirectSoundCreate));

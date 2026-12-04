@@ -95,7 +95,7 @@ void ClearCounters123() {
 
 // The flag bits are read from 0x929ED0 afresh for every call, as the
 // originals load the dword before each push.
-unsigned char* Bits() { return reinterpret_cast<unsigned char*>(Chapter_FlagRow); }
+unsigned char* Bits() { return Wide(unsigned char*, Chapter_FlagRow); }
 
 unsigned char* Story() { return &Cond_Flags[0xa0]; }
 

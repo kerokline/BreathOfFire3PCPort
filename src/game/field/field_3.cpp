@@ -820,7 +820,8 @@ extern "C" unsigned char __cdecl Field_ObjectTalk(unsigned char* context) {
     move_script::SetWord(context + 8, word);
     if (rv::Current<records::SpriteObject>()->flags2 & 4) context[0] &= 0xDF;
     unsigned char* const member = Field_ActiveMember;
-    std::memcpy(move_script::At(::bof3::Img(AreaW1a_FocusObject_addr)), &member, sizeof member);
+    const std::uint32_t member_word = Low32(member);   // the slot is 4 bytes: a native pointer's high half spilt into 0x903808
+    std::memcpy(move_script::At(::bof3::Img(AreaW1a_FocusObject_addr)), &member_word, sizeof member_word);
     return 1;
 }
 

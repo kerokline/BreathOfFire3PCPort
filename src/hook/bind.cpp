@@ -9,6 +9,7 @@
 #endif
 
 #include "bof3/bind.gen.h"
+#include "common/code_word.h"
 #include "common/image_base.h"
 #include "hook/exe_layout.h"
 #include "hook/host.h"
@@ -48,14 +49,21 @@ constexpr std::uint32_t kDirectSoundSlot = 0x5C4014;
 
 using CreateFn = long(__stdcall*)(const void*, void**, void*);
 
+// The slot is a 4-byte code word on every build: read as 4 bytes and called
+// through CodeFn. In the based build it holds an own-page token (BindSlots;
+// SoundSdl_Start's OwnCode), which CodeLookup turns into the function; a
+// pointer-wide read took the token itself for an address there (WC4-r's first
+// route, 2026-12-03: a call to 0x7C5C4100 from Snd_Init). The narrow 64-bit
+// build's 8-byte read worked only because the next 4 bytes are the import
+// table's zero end.
 long __stdcall DirectSoundThunk(const void* guid, void** out, void* outer) {
-    CreateFn fn = nullptr;
-    std::memcpy(&fn, Wide(const void*, Img(kDirectSoundSlot)), sizeof fn);
-    if (!fn)
+    std::uint32_t word = 0;
+    std::memcpy(&word, Wide(const void*, Img(kDirectSoundSlot)), 4);
+    if (!word)
         Fatal("bind: DirectSoundCreate's thunk 0x%08X called before its import slot 0x%08X is bound (exe_host.cpp "
               "BindSlots)",
               (unsigned)kDirectSoundThunk, (unsigned)kDirectSoundSlot);
-    return fn(guid, out, outer);
+    return CodeFn(CreateFn, word)(guid, out, outer);
 }
 
 // --- The places: one per VA ------------------------------------------------

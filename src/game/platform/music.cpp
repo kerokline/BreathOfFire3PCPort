@@ -121,6 +121,19 @@ void SetWord(std::uint32_t address, std::uint16_t v) { std::memcpy(At(address), 
 
 std::uint32_t Address(const volatile void* p) { return Low32(p); }
 
+// An object CreateSoundBuffer wrote into a native void* out-slot: the device
+// writes a 32-bit word (sound_sdl.cpp's width rule), so the slot's low 4 bytes
+// are the object's word, widened here. In the based build that word is in the
+// room and the pointer is window + word; read as the void* it was, it named
+// the word with no window under it (WC4-r's first route, 2026-12-03:
+// SndBuf_Write's Address Fatal on Music_CreateBuffer's buffer). On i686 and
+// the narrow 64-bit build the result is the slot's pointer as it reads.
+void* OutObject(void* const& slot) {
+    std::uint32_t word;
+    std::memcpy(&word, &slot, sizeof word);
+    return Wide(void*, word);
+}
+
 }  // namespace
 
 }  // namespace sound
@@ -297,6 +310,7 @@ extern "C" void* __cdecl SndBuf_CreateFromWave(const unsigned char* wave) {
     sound::SetDword(desc + 0x10, format);
     void* buffer = const_cast<unsigned char*>(wave);
     if (sound::Method<ComCreate>(device, kCreateSoundBuffer)(device, Snd_BufferDesc, &buffer, nullptr) != 0) return nullptr;
+    buffer = sound::OutObject(buffer);
     sound::g.sndbuf_write(buffer, data, 0, size);
     return buffer;
 }
@@ -593,6 +607,7 @@ extern "C" void* __cdecl Music_CreateBuffer(void) {
     sound::SetDword(desc + 0x10, format);
     void* buffer = nullptr;
     if (sound::Method<ComCreate>(device, kCreateSoundBuffer)(device, Snd_BufferDesc, &buffer, nullptr) != 0) return nullptr;
+    buffer = sound::OutObject(buffer);
     sound::g.music_decode(Music_Staging, kHalf);
     sound::g.sndbuf_write(buffer, Music_Staging, 0, kHalf);
     return buffer;
