@@ -293,10 +293,14 @@ byte-identical through tick 576. A route's count can drop by 64 between
 two runs of one build in the same way (cutsceneAndNue 7,425 against
 7,361, both `recipe done at recipe frame 7421`). WC3-q's "follows the
 take" and WC4-r's "64 ticks fewer with the music log on" have this
-cause. **Not run:** the Linux half; the laptop can confirm it by
-re-running WC3-q's `s290` cells with `--keep 600`, or by reading its
-four `load_*.sh` tails (the 448 files end on a whole record, the 479
-files one 4,096-byte block later, mid-record 501).
+cause. **The Linux half, read on the laptop (2026-12-04):** WC3-q's four
+`s290` load files (`~/bof3x-runs/wc3_1203/q_take{B,N}/s290_*/load_{B,N}.sh`).
+The based take's two are 64,996 bytes and end on a whole record, tick 448
+(7 x 64, a flush). The narrow take's two are 69,092 bytes, one 4,096-byte
+block more: whole records to tick 500, then 56 bytes of tick 501's record.
+The live files (89,284 bytes) end on whole records. So the 448 against 479
+is the kill's timing against glibc's buffer, as above, on Linux too; F3
+closed on both systems. (Not re-run with `--keep 600`.)
 
 **WD0-s (the desktop):** the ten routes on the based and the narrow
 Windows x86-64 exes built at `336f598d`, each recipe with a tail (a
