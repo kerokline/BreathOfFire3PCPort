@@ -26,7 +26,8 @@ set(BOF3X_VERSION_TAG "v${PROJECT_VERSION}" CACHE STRING "The release tag stampe
 #       (round doc section 2).
 #   64  --preset x86_64: the exe host alone - bof3x.dll without the fuzz
 #       files, bof3x.exe as a PE32+, the player's launcher. Nothing that
-#       loads into BOF3.exe. BOF3X_HOSTED_BUILD is the switch below.
+#       loads into BOF3.exe. BOF3X_HOSTED_BUILD is the switch below. On
+#       Windows the based image since stage D (BOF3X_BASED, below).
 if(CMAKE_SIZEOF_VOID_P EQUAL 4)
   set(BOF3X_WIDTH 32)
   set(BOF3X_HOSTED_BUILD ON)
@@ -458,9 +459,26 @@ endif()
 # (docs/based-image-design.md 13, stage C's WC1-e) the based tree links
 # bof3x.dll high and writes the based bof3x.exe beside it, both in `all`
 # (below, at the DLL's link and at bof3x.exe).
-option(BOF3X_BASED "Build the based image (docs/based-image-design.md)" OFF)
+# Since the wide-image round's stage D (docs/wide-image-stage-d.md, WD1-w;
+# the owner's call 5) the 64-bit Windows tree is the based one: ON is its
+# default and the x86_64 preset sets it, and OFF is refused, so a narrow
+# 64-bit Windows tree - or an old build-x86_64 whose cache still says OFF -
+# is not configured again. The 32-bit tree keeps OFF (refused ON below); the
+# Linux trees keep OFF as the default until their own flip (WD1-l).
+if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+  set(_bof3x_based_default ON)
+else()
+  set(_bof3x_based_default OFF)
+endif()
+option(BOF3X_BASED "Build the based image (docs/based-image-design.md)" ${_bof3x_based_default})
 if(BOF3X_BASED AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
   message(FATAL_ERROR "BOF3X_BASED: the based build is 64-bit alone (docs/based-image-design.md 3)")
+endif()
+if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND NOT BOF3X_BASED)
+  message(FATAL_ERROR
+    "BOF3X_BASED is OFF in a 64-bit Windows tree: the narrow 64-bit Windows build is retired, the based one is "
+    "the x86_64 preset (docs/wide-image-stage-d.md, WD1-w). Configure with `cmake --preset x86_64`, or pass "
+    "-DBOF3X_BASED=ON to an older build-x86_64 whose cache still says OFF.")
 endif()
 if(NOT WIN32)
   include(cmake/linux_target.cmake)
@@ -493,7 +511,7 @@ target_link_libraries(bof3x PRIVATE bof3x_media d3d11 dxgi d3dcompiler_47 uuid w
 # KEPT: when the range is taken the loader still relocates rather than
 # failing to load (the hosted build inside BOF3.exe), and the quicksave's
 # header check refuses the mismatch.
-# The based build (BOF3X_BASED, the preset x86_64-based) links the DLL high
+# The based build (BOF3X_BASED, the x86_64 preset since stage D) links the DLL high
 # instead: DYNAMIC_BASE with HIGH_ENTROPY_VA, no --image-base, so lld's DLL
 # default 0x180000000 and the loader's choice above 4 GB (the owner's call 4,
 # 2026-12-03; docs/based-image-design.md 13.8, its "high" column). With the
