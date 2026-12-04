@@ -1142,6 +1142,10 @@ def scan(toml='symbols.toml'):
             line = f.lines[ln - 1]
             if re.search(r'#\s*define\s+Low32\b|inline\s+std::uint32_t\s+Low32\b|inline\s+void\s*\*\s*LowBlock\b|using\s+::bof3::Low32', line):
                 continue
+            # a declaration of the helper itself (the 64-bit compile that is not
+            # based declares Low32 and LowBlock and defines neither: WD2-b)
+            if re.match(r'\s*(std::uint32_t\s+Low32|void\s*\*\s*LowBlock)\(', line):
+                continue
             if m.group(1) in NARROW_DOORS and in_door(f, m.start(), m.group(1)):
                 continue   # the door's own definition
             r = dc.balanced_args(code, m.end() - 1)
