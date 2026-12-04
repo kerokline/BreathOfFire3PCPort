@@ -45,8 +45,8 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_D
 # DXVK's own `#define __stdcall` is the same empty text, so it redefines
 # nothing. -fdeclspec: __declspec(naked) and the others. The same flags as
 # tools/linux_probe/linux_tree.py's compile.
-# -fno-pie: the image's code reaches our functions by rel32 (stage LA2), so
-# the ELF is not position-independent.
+# -fno-pie: the launcher's (below), linked -no-pie. The ELF takes
+# BOF3X_LINUX_ELF_COMPILE_OPTIONS instead.
 set(BOF3X_LINUX_COMPILE_OPTIONS -fdeclspec "-D__cdecl=__attribute__((ms_abi))" -D__stdcall= -fno-pie)
 # The ELF is based and position-independent (docs/wide-image-stage-c.md,
 # WC1-x; docs/wide-image-round.md stage C step 1): no code of the image runs,
@@ -63,28 +63,11 @@ endif()
 set(BOF3X_LINUX_ELF_COMPILE_OPTIONS -fdeclspec "-D__cdecl=__attribute__((ms_abi))" -D__stdcall= -fPIE)
 
 # --- how the ELF is linked ------------------------------------------------------
-# The narrow ELF (the based one is PIE and takes no base: see the target below).
-# Non-PIE, linked at 0x10000000 (stage LA2, docs/linux-round.md "LA2, low
-# memory"): the data image is mapped by MAP_FIXED_NOREPLACE at 0x400000 or at
-# the moved base 0xA00000, and an ELF at the default non-PIE base 0x400000
-# takes that range itself (the probe's mapping failed with EEXIST). At
-# 0x10000000 the image's rel32 calls still reach it (the probe's stub,
-# +264,241,723 bytes), and it is the address the Windows DLL prefers too.
-# GNU ld spells it -Ttext-segment; ld.lld refuses that spelling and takes
-# --image-base, which places the first segment the same way.
-set(BOF3X_LINUX_BASE 0x10000000)
+# PIE, with no base of its own: see the target below. The narrow ELF's fixed
+# link at 0x10000000 (-Ttext-segment or --image-base, stage LA2,
+# docs/linux-round.md) went with it in stage D's WD2-k
+# (docs/wide-image-stage-d.md). CheckLinkerFlag serves the link options below.
 include(CheckLinkerFlag)
-check_linker_flag(CXX "-Wl,-Ttext-segment=${BOF3X_LINUX_BASE}" BOF3X_LINK_TTEXT_SEGMENT)
-if(BOF3X_LINK_TTEXT_SEGMENT)
-  set(_linux_base_flag "-Wl,-Ttext-segment=${BOF3X_LINUX_BASE}")
-else()
-  check_linker_flag(CXX "-Wl,--image-base=${BOF3X_LINUX_BASE}" BOF3X_LINK_IMAGE_BASE)
-  if(NOT BOF3X_LINK_IMAGE_BASE)
-    message(FATAL_ERROR "the linker takes neither -Ttext-segment nor --image-base: the ELF cannot be linked at "
-      "${BOF3X_LINUX_BASE} (docs/linux-round.md, LA2)")
-  endif()
-  set(_linux_base_flag "-Wl,--image-base=${BOF3X_LINUX_BASE}")
-endif()
 
 # --- DXVK-native's libraries (cmake/dxvk_native.cmake) --------------------------
 include(cmake/dxvk_native.cmake)
