@@ -1,6 +1,7 @@
 // Moved here by tools/move_funcs.py from effect_4c.cpp (docs/source-layout-round.md).
 #include "game/effect/effect_kind_8e.h"
 
+#include <bit>
 #include <cstdint>
 #include <cstring>
 
@@ -8,6 +9,7 @@
 #include "game/effect_4c_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -50,17 +52,24 @@ U AddressOf(const void* p) { return Low32(p); }
 
 U Shards() { return AddressOf(EffectKind30_Shards); }
 
-// --- x87 as the original has it (the game's control word: round to nearest, 53
-// bits); every value goes through the FPU as Capcom's does (effect_3c.cpp's).
+// --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X2): one call for each instruction, in the original's order, under the
+// game's control word 0x027F; a float operand read as its bits and cast at the
+// call (an i686 float return would pass through st(0) and quiet a signalling NaN).
+namespace x87 = bof3::x87;
+std::uint32_t Dword(const void* p) { std::uint32_t v; std::memcpy(&v, p, 4); return v; }
+x87::St Fld(const void* p) { return x87::Fld(std::bit_cast<float>(Dword(p))); }   // fld dword [p]
+void Fstp(void* o, x87::St v) { const float f = x87::Fstp(v); std::memcpy(o, &f, 4); }   // fstp dword [o]
+
 // `fild dword [v]; fadd dword [c]; fstp dword [o]`
-void FildAdd(std::int32_t v, const void* c, void* o) {
-    __asm__ volatile("fildl %2\n\tfadds (%1)\n\tfstps (%0)" : : "r"(o), "r"(c), "m"(v) : "st", "memory");
-}
+void FildAdd(std::int32_t v, const void* c, void* o) { Fstp(o, x87::Fadd(x87::Fild(v), std::bit_cast<float>(Dword(c)))); }
 
 // `fld dword [a]; fst dword [o1]; fstp dword [o2]` (a copy through the FPU,
 // which turns a signalling NaN quiet)
 void FldCopy2(const void* a, void* o1, void* o2) {
-    __asm__ volatile("flds (%0)\n\tfsts (%1)\n\tfstps (%2)" : : "r"(a), "r"(o1), "r"(o2) : "st", "memory");
+    const x87::St v = Fld(a);
+    Fstp(o1, v);
+    Fstp(o2, v);
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp [table +
