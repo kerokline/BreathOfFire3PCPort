@@ -88,8 +88,14 @@ void FCopy(unsigned char* dst, const unsigned char* src) {
     __asm__ volatile("flds (%1)\n\tfstps (%0)" : : "r"(dst), "r"(src) : "st", "memory");
 }
 
-// `fcomp` then `test ah, 0x40`: C3, equal or unordered.
-bool EqualOrUnordered(LD a, LD b) { return !(a < b) && !(a > b); }
+// `fld dword [a]; fcomp dword [b]` then `test ah, 0x40`: C3, equal or
+// unordered. Both floats widen exactly, so they compare as the x87 compares them.
+bool EqualOrUnordered(const unsigned char* a, const unsigned char* b) {
+    float x, y;
+    std::memcpy(&x, a, sizeof x);
+    std::memcpy(&y, b, sizeof y);
+    return !(x < y) && !(x > y);
+}
 
 // The CRT's _ftol 0x5B9550 on st(0): truncation to 64 bits in a copy of the
 // control word, the low dword kept; NaN and out-of-range answer the integer
@@ -988,7 +994,7 @@ extern "C" void __cdecl EffectKind52_TrailDraw(unsigned char* trail) {
     for (unsigned k = 0; k < 0x1F; ++k) {
         const unsigned char* const p = trail + 0x10 + 0x20 * k;
         const unsigned char* const q = p + 0x20;
-        if (EqualOrUnordered(X(p), X(q)) && EqualOrUnordered(X(p + 4), X(q + 4))) continue;
+        if (EqualOrUnordered(p, q) && EqualOrUnordered(p + 4, q + 4)) continue;
         unsigned char* const prim = Gfx_PacketNext;
         SH_CALL(Gpu_SetPolyG4)(prim);
         SH_CALL(Gpu_SetSemiTrans)(prim, 1);
