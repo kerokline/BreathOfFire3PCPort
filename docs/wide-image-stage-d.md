@@ -7,8 +7,8 @@ WD2-o-w) in section 3c, and wave D3's docs (WD3-d) in section 3d and its Windows
 section 3e; the
 laptop's WD0-e, WD2-e, WD1-l and WD2-o's POSIX part in section 9. **Every
 64-bit build is the based image and the narrow 64-bit spelling is removed;
-the Windows half of the end proof passed (3e); the laptop's Linux half is
-owed.** Staged on
+the end proof passed on both systems: the Windows half in 3e, the Linux
+half in 9.7.** Staged on
 `main` `428d07e0` (the PR #319 merge; stage C merged as PR #316). Stage D of
 [`wide-image-round.md`](wide-image-round.md) section 4. Sections 1 to 8 are
 the plan as staged (nothing built or run to write them); sections 3a to 3e

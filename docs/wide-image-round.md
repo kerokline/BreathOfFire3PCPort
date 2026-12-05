@@ -3,8 +3,8 @@
 **Status:** IN PROGRESS (2026-12-04: stage A merged as PR #307, 2026-12-01; stage B as PRs #312 and
 #315, 2026-12-02 and 2026-12-03; stage C as PR #316, 2026-12-04; stage D runs in PR #320:
 its flip and its removals are built on both systems, so every 64-bit build is the based image and the
-narrow 64-bit spelling is gone ([`wide-image-stage-d.md`](wide-image-stage-d.md) 3b, 3c, 9), and the
-Windows half of its end proof passed; the Linux half is open (2026-12-04).
+narrow 64-bit spelling is gone ([`wide-image-stage-d.md`](wide-image-stage-d.md) 3b, 3c, 9), and its
+end proof passed on both systems (2026-12-04).
 Staged 2026-11-30 at `main` `0aea87ac`, branch
 `probe/lowmem-macos-android`, merged as PR #305). Asked by the owner on 2026-11-30, after the
 low-memory probes ([`platform-probes.md`](platform-probes.md)): "stage the
@@ -206,8 +206,8 @@ same day on both systems (that doc's 3b, 3c and 9): the `x86_64` and
 `linux-x86_64` presets build based, the `-based` presets are gone, and every
 narrow-64-only row of `analysis/narrow64_retire.tsv` is removed; the i686
 objects are unchanged throughout (`codegen_same.py` 0 differ). Wave D3: the
-docs are done and the Windows half of the end proof passed (that doc's 3d,
-3e); the Linux half is open.
+docs are done and the end proof passed on both systems (that doc's 3d,
+3e, 9.7).
 
 ## 5. What follows this round, and what does not
 

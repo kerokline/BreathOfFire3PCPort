@@ -34,19 +34,19 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
 
 ## Pick up here
 
-1. **The wide-image round's stage D: every 64-bit build based. Waves D0 to D2 built, the Windows end proof passed**
+1. **The wide-image round's stage D: every 64-bit build based. Built, and its end proof passed on both systems**
    (2026-12-04; PR #320, branch `wide-image/stage-d`; its doc `docs/wide-image-stage-d.md` is on that branch only:
-   `git show origin/wide-image/stage-d:docs/wide-image-stage-d.md`, sections 3b, 3c and 9 for what ran). **Built:**
+   `git show origin/wide-image/stage-d:docs/wide-image-stage-d.md`, sections 3b to 3e and 9 for what ran). **Built:**
    the `x86_64` and `linux-x86_64` presets build the based image (WD1-w, WD1-l), the `-based` presets are gone
    (call 5), every narrow-64-only row of `analysis/narrow64_retire.tsv` is removed (WD2-b, WD2-k, WD2-t, WD2-o on both
    systems), the based exe starts under Wine and Proton (WD1-s), the based ELF loads its own quicksave EXACT (WD2-e),
    and the stack watch runs on the based exe (WD2-o-w). i686 `codegen_same.py` 0 differ of 1,134 after every unit.
    **Wave D3:** the docs are done (WD3-d, 3d) and **the Windows half of the end proof passed** (WD3-p, stage D doc
    3e: the self-tests, the 32-bit code against `428d07e0` plus Y2b, the ten routes natively and under UMU-Proton
-   10.0-4, beta.2's quicksaves, music, the frame rate, the beta.2 `win-x64` upgrade in place). **Next:**
-   the laptop's Linux half (the ten routes on the based ELF on the Radeon, its quicksave and upgrade checks, its
-   frame-rate log). Then D3's record goes into the stage D doc and the PR to the owner. R3 (a signed based PE; Defender) is not run here: no
-   Trusted Signing secrets on this machine.
+   10.0-4, beta.2's quicksaves, music, the frame rate, the beta.2 `win-x64` upgrade in place). The Linux half passed
+   too (the laptop, 9.7: the ten routes on the Radeon, beta.2's Linux quicksaves, music, the frame rate, the beta.2
+   tarball upgrade in place). **Next:** the owner merges PR #320. R3 (a signed based PE; Defender) is not run: no
+   Trusted Signing secrets on the desktop.
    - **Behind it:** stage A merged as PR #307 ([`wide-image-round.md`](wide-image-round.md),
      [`based-image-design.md`](based-image-design.md), [`based-image-census.md`](based-image-census.md),
      [`based-image-code-words.md`](based-image-code-words.md), [`quicksave-portable-audit.md`](quicksave-portable-audit.md));
