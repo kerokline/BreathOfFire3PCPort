@@ -227,6 +227,16 @@ inline std::uint32_t X87MulFtol(float a, float b) { return x87op::Ftol(x87op::Fm
 
 // fild i; fmul b; _ftol
 inline std::uint32_t X87IntMulFtol(std::int32_t i, float b) { return x87op::Ftol(x87op::Fmul(x87op::Fild(i), b)); }
+
+// fild qword chan; fild dword c; fmul k; fmulp st(1); _ftol - D3d_FlattenFT3's
+// red: chan * (c * k). Capcom's qword is the channel's dword with a zero high
+// dword (0x5A0972, 0x5A098C), below 2^32, so exact in a double.
+inline std::uint32_t X87RedFtol(std::uint32_t chan, std::int32_t c, float k) {
+    return x87op::Ftol(x87op::Fmul(x87op::FildQ(chan), x87op::Fmul(x87op::Fild(c), k)));
+}
+
+// fild dword c; fmul k; fimul dword chan; _ftol - its green and blue
+inline std::uint32_t X87FimulFtol(std::int32_t c, float k, std::int32_t chan) { return x87op::Ftol(x87op::Fimul(x87op::Fmul(x87op::Fild(c), k), chan)); }
 // --- end of the handlers' x87 helpers ---
 
 }  // namespace
@@ -660,39 +670,6 @@ float FloatAt(U address) { return Float(At(address)); }
 void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
-
-// The CRT's _ftol 0x5B9550 on st0: round toward zero set in a copy of the
-// control word for one fistp to 64 bits, the word put back; the low dword.
-#define BOF3X_FTOL                       \
-    "fnstcw %[saved]\n\t"                \
-    "movw %[saved], %%ax\n\t"            \
-    "orb $0x0C, %%ah\n\t"                \
-    "movw %%ax, %[truncating]\n\t"       \
-    "fldcw %[truncating]\n\t"            \
-    "fistpll %[result]\n\t"              \
-    "fldcw %[saved]\n\t"
-
-// fild qword chan; fild dword c; fmul k; fmulp st(1); _ftol - D3d_FlattenFT3's red
-inline U X87RedFtol(std::int64_t chan, std::int32_t c, float k) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile("fildll %[chan]\n\tfildl %[c]\n\tfmuls %[k]\n\tfmulp %%st, %%st(1)\n\t" BOF3X_FTOL
-                     : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-                     : [chan] "m"(chan), [c] "m"(c), [k] "m"(k)
-                     : "eax", "st", "st(1)", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
-}
-
-// fild dword c; fmul k; fimul dword chan; _ftol - its green and blue
-inline U X87FimulFtol(std::int32_t c, float k, std::int32_t chan) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile("fildl %[c]\n\tfmuls %[k]\n\tfimull %[chan]\n\t" BOF3X_FTOL
-                     : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-                     : [chan] "m"(chan), [c] "m"(c), [k] "m"(k)
-                     : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
-}
 
 // D3d_Device, read afresh before every call as the original does.
 void** Device() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))); }
