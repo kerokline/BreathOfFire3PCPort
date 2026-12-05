@@ -12089,7 +12089,7 @@ as a failure:
   every frame (the frame is made before the test of the switch).
 - `world_map_legend::Begin`: a 6,960-byte frame, called by the area tasks.
 
-**Fixed 2026-12-05** (PR for branch `fix/d444-task-arena-overrun`):
+**Fixed 2026-12-05** (PR #329, branch `fix/d444-task-arena-overrun`):
 
 1. The five buffers are statics (`music.cpp`, `music_seq.cpp`,
    `statehash.cpp`, `world_map_ours.cpp`). One thread uses each, and none
