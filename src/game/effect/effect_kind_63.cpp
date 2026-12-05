@@ -8,6 +8,7 @@
 #include "game/effect_3b_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -48,10 +49,12 @@ U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n
 // imul (32 bits kept)
 U Mul(int a, U b) { return static_cast<U>(a) * b; }
 
-// `fild dword [v]; fadd dword [c]; fstp dword [o]`
+// `fild dword [v]; fadd dword [c]; fstp dword [o]` (x87_ops.h's form)
 void FildAdd(U v, const void* c, void* o) {
-    const std::int32_t i = static_cast<std::int32_t>(v);
-    __asm__ volatile("fildl %2\n\tfadds (%1)\n\tfstps (%0)" : : "r"(o), "r"(c), "m"(i) : "st", "memory");
+    float m;
+    std::memcpy(&m, c, sizeof m);
+    const float r = bof3::x87::Fstp(bof3::x87::Fadd(bof3::x87::Fild(static_cast<std::int32_t>(v)), m));
+    std::memcpy(o, &r, sizeof r);
 }
 
 // `fld dword [a]; fstp dword [o]` (a quiet copy through the FPU)
