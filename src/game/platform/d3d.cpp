@@ -1537,23 +1537,7 @@ struct Rect {
 // control word for one `fistp` to 64 bits (0x5A36FA..0x5A3713). Rounded at the
 // control word's precision, as the original; the caller keeps the low 16 bits.
 U ScaledHeight(std::int32_t texture_width, std::int32_t used_width, std::int32_t used_height) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "fildl %[tw]\n\t"
-        "fidivl %[uw]\n\t"
-        "fimull %[uh]\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [tw] "m"(texture_width), [uw] "m"(used_width), [uh] "m"(used_height)
-        : "eax", "st");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
+    return x87op::Ftol(x87op::Fimul(x87op::Fidiv(x87op::Fild(texture_width), used_width), used_height));
 }
 
 // One pass over the cell records [first, first + count) onto the locked
