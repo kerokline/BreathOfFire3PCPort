@@ -8,6 +8,7 @@
 #include "game/effect_3c_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -51,11 +52,12 @@ U Mul(U a, std::int32_t b) { return a * static_cast<U>(b); }
 
 const unsigned char* Story() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
-// --- x87 as the original has it (the game's control word: round to nearest, 53
-// bits); every value goes through the FPU as Capcom's does.
-// `fild dword [v]; fstp dword [o]`
+// --- x87 as the original has it, in x87_ops.h's form (the game's control word:
+// round to nearest, 53 bits).
+// `fild dword [v]; fstp dword [o]`: the integer rounded once, to a float
 void Fild(std::int32_t v, void* o) {
-    __asm__ volatile("fildl %1\n\tfstps (%0)" : : "r"(o), "m"(v) : "st", "memory");
+    const float r = bof3::x87::Fstp(bof3::x87::Fild(v));
+    std::memcpy(o, &r, sizeof r);
 }
 
 // The CRT's _ftol 0x5B9550 on st(0): truncation toward zero set in a copy of
