@@ -639,3 +639,44 @@ with X1-d in it:
 
 **Next:** the two-route sample of 8.5 (`combat`, `field_menu`, i686 and the
 based x86-64 exe), at the owner's word, then wave X2.
+
+### 8.7 Wave X2 as staged (2026-12-05; not launched)
+
+It starts at the owner's word, after wave X1's two-route sample (8.5).
+Section 3 planned two agents; the map and X1's experience make it three,
+with disjoint files:
+
+| Unit | Effect kinds | x87 blocks | `long double` functions | Needs edge seeds first |
+|---|---|---|---|---|
+| **X2-a** | `0x09` to `0x44`, with `effect_kind_18*` (10 files) | 21 | 26 | `EffectKind01_Draw`, `EffectKind10_Run`, `EffectKind18Sub0D_DrawGlow` |
+| **X2-b** | `0x48` to `0x6f` (10 files) | 17 | 26 | `EffectKind69_UpdateScreenXY`, `EffectKind6F_DrawSegment` |
+| **X2-c** | `0x73` to `0xb9` (16 files) | 29, and `effect_kind_80.cpp:79`'s control-word block | 16 | `EffectKind80_TrailStep`, `EffectKind8A_DrawSegment` |
+
+67 blocks in 36 files, as section 3 has it, and the one control-word block
+that goes with its helper. What the units are told beyond X1's rules:
+
+- **`x87_ops.h` is the way to write the arithmetic**, and no unit edits it:
+  an instruction it lacks is written and tested against the real x87 in the
+  unit's own file, and the coordinator moves it into the header at the
+  merge.
+- **Capcom's instructions are the source of truth, not our asm and not our
+  `long double` C++.** Under `0x027F` an `LD` expression is the header's
+  calls operation by operation only if its operands are what Capcom loaded:
+  each constant is checked against the disassembly. An `L`-suffixed literal
+  that is not exactly a `double`, or one of the x87's built-in constants
+  (`fldpi` and the like, a 64-bit significand until the next operation
+  rounds), stops the unit on that function: the header holds no wider type.
+- **A file with asm and `long double` is rewritten whole.** When a unit
+  hands back, its files are absent from `width_census.py --list
+  long_double` and `--list asm:x87`.
+- **Edge seeds first** for the seven functions above, in a fuzz file of the
+  unit's own; for every function, a deliberately wrong version that some
+  group catches.
+- **D444 is X2-c's:** the fuzz is seeded so that it fails on today's block,
+  then the block is rewritten in Capcom's order.
+- The control-word ruling of 8.6 stands for a fuzz file whose functions are
+  all one unit's.
+
+After X2: wave X3 (11 blocks in 6 files; 33 `long double` functions in 10
+files with no asm) and wave X4 (the control word, the one-time check of 8.5,
+the audit and the end pass).
