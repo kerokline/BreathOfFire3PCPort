@@ -65,13 +65,17 @@ void FildSubr(U h, const void* c, void* o) {
     std::memcpy(o, &r, sizeof r);
 }
 
+// --- For x87_ops.h (x87 round wave X2, unit X2-b; the coordinator moves it
+// there): fiadd dword m, the integer exact and never a NaN. Tested against the
+// x87 under 0x027F (x2b-scratch/ops_probe.cpp). effect_kind_64.cpp holds a twin.
+x87::St Fiadd(x87::St a, std::int32_t m) { return x87::Apply(a, static_cast<double>(m), false, x87::Op::kAdd); }
+
 // `fild dword [h]; fsubr dword [c]; fiadd dword [w]; fstp dword [o]`: c - h + w
 void FildSubrIadd(U h, const void* c, U w, void* o) {
-    const std::int32_t i = static_cast<std::int32_t>(h), j = static_cast<std::int32_t>(w);
-    __asm__ volatile("fildl %2\n\tfsubrs (%1)\n\tfiaddl %3\n\tfstps (%0)"
-                     :
-                     : "r"(o), "r"(c), "m"(i), "m"(j)
-                     : "st", "memory");
+    float m;
+    std::memcpy(&m, c, sizeof m);
+    const float r = x87::Fstp(Fiadd(x87::Fsubr(x87::Fild(static_cast<std::int32_t>(h)), m), static_cast<std::int32_t>(w)));
+    std::memcpy(o, &r, sizeof r);
 }
 
 using Handler = scenario_harness::Handler;
