@@ -241,8 +241,10 @@ until merged here).
 | **X0-r** `Math_Ratan2` | merged | `2193deb8` (`src/game/platform/gte_fuzz.cpp`, group `gte_ratan2`) |
 | **X0-p** the Pi's script | merged (the Pi, PR #326) | `1da36db6` (`linux_tree.py --target`, `--codegen`) |
 
-Wave X1 is staged, not launched (8.4). Waves X2 to X4 are not started.
-Track Y is not started in this round's session (8.3).
+Wave X1 is merged and closed (8.6); the Pi's ARM64 check of it passed (8.3).
+Wave X2 is staged (8.7) and waits on X1's two-route sample (8.5). Waves X3
+and X4 are not started. Track Y runs on the laptop (8.3): Y2c is in `main`
+(PR #327), Y2b-r is in work.
 
 ### 8.2 What X0 has found so far
 
@@ -423,7 +425,23 @@ there: the commands, the results, and what was not verified.
   `core/sound.cpp` stays in the list for its seams that are not x87 (the
   callee-table jump, the `ecx` entry), and the measure there is its asm
   errors going.
-- **Y2c: the laptop has taken it** (`yield/y2c`).
+- **Wave X1's ARM64 check, the Pi: passed** (two reports, at `daa768b1`
+  for X1-d and at `af7b9025` for the wave). `--target aarch64-linux-gnu
+  --codegen`: 848 files, 766 compile, 82 do not, **asm 62, type 13**, name 7
+  (the baseline: 65 / 10 / 7). Against the baseline only X1's four files
+  moved. `d3d.cpp`, `music.cpp` and `core/sound.cpp` hold no asm error; what
+  each still fails on is a seam of section 1 (`hook/cpu_context.h`'s
+  `#error` lines, "no ecx entry", "no callee-table jump"). `gte.cpp` holds
+  one asm error, `:144`'s `fnstcw` in `GetControlWord`: a control-word
+  block, wave X4's, not one of X1's 33. `x87_ops.h` and `atan2_dd.h` compile
+  clean for aarch64 under X0-f's flags. A compile probe only: nothing was
+  built or run on aarch64, and `Math_Ratan2` was not timed there. **The
+  list at `af7b9025` is the reference for wave X2's check:** X2's 36 effect
+  files should leave the `asm` rows, and nothing else should move.
+- **Y2c, the laptop: merged** (PR #327, `yield/y2c`). Y2d is free of its
+  wait. The desktop's i686 halves of Y2c's gate (`codegen_same.py`, the
+  shadow suite) are owed.
+- **Y2b-r: the laptop has taken it** (the owner, 2026-12-05).
 
 
 ### 8.4 Wave X1 as staged (2026-12-05; not launched)
