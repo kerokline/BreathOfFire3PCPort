@@ -248,9 +248,12 @@ void StF(unsigned char* p, LD v) {
     std::memcpy(p, &f, sizeof f);
 }
 
-// fcomp; fnstsw; test ah, 0x40: C3 set - equal, or unordered.
+// fcomp; fnstsw; test ah, 0x40: C3 set - equal, or unordered. Both floats
+// widen exactly, so they compare as the x87 compares them.
 bool EqualOrUnordered(const unsigned char* a, const unsigned char* b) {
-    const LD x = F(a), y = F(b);
+    float x, y;
+    std::memcpy(&x, a, sizeof x);
+    std::memcpy(&y, b, sizeof y);
     return !(x < y) && !(x > y);
 }
 
