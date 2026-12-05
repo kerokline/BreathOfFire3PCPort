@@ -767,6 +767,7 @@
 #include "game/platform/cfg.h"
 #include "game/platform/music.h"
 #include "game/platform/gte.h"
+#include "game/platform/x87_convert.h"
 #include "game/platform/gpu_2.h"
 #include "game/platform/gpu.h"
 #include "game/platform/d3d.h"
@@ -998,6 +999,7 @@ void InjectAll() {
     Behaviour_Read();           // before anything can ask: BOF3X_ON, the mod behaviours (docs/mods.md 11; an ask
                                 // before it is a Fatal, behaviour.h), and its parser's self-test
     solo::Solo_Read();          // DIV-0228: BOF3X_SOLO, after Behaviour_Read (it asks SoloCharacter), and its self-test
+    bof3::x87::SelfTestIfAsked(); // x87_convert.h's conversions (BOF3X_SELFTEST_ONLY; BOF3X_SHADOW=x87_convert hosted)
     rdata::Verify();            // first: the engine's copies of .rdata's constants against BOF3.exe's, before any fuzz reads one
     ExeOwn_CheckAtStart();      // the engine's own .data bytes (exe_own.h) against BOF3.exe's, while .data is still the PC's
     DrawPool_Reserve();         // DIV-0062: the draw-item pool's room below 16 MB, before anything else is placed
