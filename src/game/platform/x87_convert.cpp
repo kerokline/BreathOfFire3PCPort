@@ -128,7 +128,9 @@ void Bad(const char* helper, const char* what, unsigned mode, std::uint64_t got,
 // FISTP's rule for the width: the rounded integer if it fits, else the
 // indefinite, the width's most negative value.
 std::int64_t Want(std::int64_t n, bool out, unsigned width) {
-    const std::int64_t lo = -(std::int64_t{1} << (width - 1));
+    // -(1 << 63) would negate INT64_MIN: signed overflow, which g++ -O2 used to
+    // fold the width-64 comparisons wrongly (65 false mismatches on aarch64).
+    const std::int64_t lo = width == 64 ? INT64_MIN : -(std::int64_t{1} << (width - 1));
     const std::int64_t hi = width == 64 ? INT64_MAX : (std::int64_t{1} << (width - 1)) - 1;
     return out || n < lo || n > hi ? lo : n;
 }
