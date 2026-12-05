@@ -60,27 +60,15 @@ void Fild(std::int32_t v, void* o) {
     std::memcpy(o, &r, sizeof r);
 }
 
-// The CRT's _ftol 0x5B9550 on st(0): truncation toward zero set in a copy of
-// the control word for one fistp to 64 bits, the word put back; the low dword
-// (eax), which is all the callers keep.
+// The CRT's _ftol 0x5B9550 on st(0): truncation toward zero to 64 bits, the
+// low dword (eax), which is all the callers keep - x87_ops.h's Ftol. The
+// subtraction rounds to nearest at 53 bits first, as Capcom's does.
 // `fld dword [a]; fsub dword [b]; call _ftol`
 U FldSubFtol(const void* a, const void* b) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "flds (%[a])\n\t"
-        "fsubs (%[b])\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [a] "r"(a), [b] "r"(b)
-        : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
+    float x, y;
+    std::memcpy(&x, a, sizeof x);
+    std::memcpy(&y, b, sizeof y);
+    return bof3::x87::Ftol(bof3::x87::Fsub(bof3::x87::Fld(x), y));
 }
 
 // `fld dword [a]; call _ftol`
