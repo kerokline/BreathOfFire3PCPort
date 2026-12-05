@@ -238,7 +238,7 @@ until merged here).
 | **X0-f** the flags | merged on the owner's call (2026-12-05: merge, and prove it with the routes); **the proof is owed** (8.2) | `a0483392` |
 | **X0-c** the conversions | merged | `555098b3` (`src/game/platform/x87_convert.h`) |
 | **X0-m** the map | merged | `2c97baa7`, `f1e79c6c` (`analysis/x87_blocks.tsv`, `tools/x87_blocks.py`; its `--check` reads the census's `long_double` rows: 25 files, 229 uses) |
-| **X0-r** `Math_Ratan2` | running on the desktop | |
+| **X0-r** `Math_Ratan2` | merged | `2193deb8` (`src/game/platform/gte_fuzz.cpp`, group `gte_ratan2`) |
 | **X0-p** the Pi's script | **open: the Pi or the laptop** (8.3) | |
 
 Waves X1 to X4 are not started. Track Y is not started in this round's
@@ -328,6 +328,39 @@ session (8.3).
   rewrite. `d3d.cpp`'s 26 are one agent's. `core/sound.cpp` holds X1's
   blocks and a yield site of track Y (`:1456`): the two merge one at a
   time. `rest_3g.cpp`'s `FtolRest3g` is dead code.
+- **X0-f's proof, part 1** (built at `f2fbc6e9`). `codegen_same.py`
+  against `9d82f217`: i686 18 of 1134 objects differ (X0-f's 15, X0-c's two
+  new objects, `inject_all`); based x86-64 `--by-function` 48 differ
+  (X0-f's 41, X0-c's 6 new symbols, `InjectAll`); nothing else moved. The
+  self-tests (i686 hosted, i686 exe host, based x86-64 exe host) end done,
+  `x87_convert` 0 mismatches. The whole shadow suite on the i686 hosted
+  build: 1340 s, 923 summary lines, each 0 mismatches, no Fatal. Of the
+  code X0-f moved, the only clones of Capcom's functions are
+  `Gte_NormalColor`, `Gte_VectorNormal` and `Gte_VectorNormalS`, held by
+  `psx_gte_transform` (36000 rounds, 0). `layering`, DIV-0199's
+  `quad_far_edge` and the renderer, audio and launcher code that moved have
+  no shadow group, and the state hash sees neither pixels nor sound. **The
+  ten routes on i686 and the based x86-64 exe are still owed**: they wait
+  for the owner's word on a hands-off window.
+- **`Math_Ratan2`** (X0-r). It computes `trunc(fl(2048 * round53(fpatan64) *
+  c))`, range -2049..2049. The group `gte_ratan2` runs ours against
+  Capcom's copy on 748,363 inputs for each control word, aimed at the 2049
+  integer thresholds: 0 mismatches today, and it catches a
+  divide-by-3.14 stand-in. Candidates were swept against the x87 sequence
+  on the desktop's Ryzen 5 7600X under `0x027F`: every integer pair in
+  [-32768, 32768] squared (4.3e9), 20 M random floats, and an exhaustive
+  set of every float pair near a threshold (160,276 classes, the closest
+  0.000847 of a 53-bit ulp from a turn). **A double-double `atan2` that
+  carries its own arithmetic (no libm but `sqrt`, no `long double`, no
+  fused multiply) gives 0 mismatches in every sweep and every build**
+  (i686 SSE2, i686 x87 doubles, x86-64, glibc): it is X1's form. libm's
+  `atan2` also gives 0 here but is the operating system's function on
+  Windows, so it is refused. `fpatan` on this processor is within 0.62 of
+  a 64-bit ulp and not correctly rounded; no float pair lies within 1.73 of
+  a threshold, which is the margin the proof rests on (the x87's bound is
+  measured, not proved; one processor swept). After the rewrite
+  `move_cmds_fuzz.cpp:581`'s runs under `0x037F` and `0x007F` no longer
+  apply (SSE code does not read the word): X1 drops them with the reason.
 - X0-w's record lists ten calls for the owner (its section 7); they are wave
   X4's and block nothing before it.
 

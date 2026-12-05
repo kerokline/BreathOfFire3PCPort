@@ -5597,6 +5597,10 @@ site	src/game/platform/gte.cpp	616	fmt_place	word	live	(unsigned)our_bits[2]	%08
 site	src/game/platform/gte.cpp	617	fmt_place	word	live	Gte_Transformed[0]	%08X	"original %08X %08X %08X", Gte_Transformed[0], Gte_Transformed[1], Gte_Transformed[2],
 site	src/game/platform/gte.cpp	617	fmt_place	word	live	Gte_Transformed[1]	%08X	"original %08X %08X %08X", Gte_Transformed[0], Gte_Transformed[1], Gte_Transformed[2],
 site	src/game/platform/gte.cpp	617	fmt_place	word	live	Gte_Transformed[2]	%08X	"original %08X %08X %08X", Gte_Transformed[0], Gte_Transformed[1], Gte_Transformed[2],
+site	src/game/platform/gte_fuzz.cpp	71	asm	cw	fuzz	fnstcw %0	fnstcw	__asm__ volatile("fnstcw %0" : "=m"(cw));
+site	src/game/platform/gte_fuzz.cpp	74	asm	cw	fuzz	fldcw %0	fldcw	void SetControlWord(unsigned short cw) { __asm__ volatile("fldcw %0" : : "m"(cw)); }
+site	src/game/platform/gte_fuzz.cpp	108	fmt_place	word	fuzz	Bits(x)	%08X	bof3::Log("shadow gte_ratan2 MISMATCH: Math_Ratan2(%08X, %08X) cw %04X (%s): %d / %d, cw after %04X / %04X",
+site	src/game/platform/gte_fuzz.cpp	108	fmt_place	word	fuzz	Bits(y)	%08X	bof3::Log("shadow gte_ratan2 MISMATCH: Math_Ratan2(%08X, %08X) cw %04X (%s): %d / %d, cw after %04X / %04X",
 site	src/game/platform/magic_080.cpp	127	low32	helper_def	live	p	Low32	U Addr(const volatile void* p) { return Low32(p); }
 site	src/game/platform/magic_080.cpp	717	uintptr	-	live	std::uintptr_t	-	Game_HInstance.SetValue(BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::ImageBase()))));
 site	src/game/platform/magic_080.cpp	717	widen	other	live	::bof3::ImageBase()	void*	Game_HInstance.SetValue(BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::ImageBase()))));
@@ -12203,6 +12207,8 @@ file	src/game/platform/gpu_2.cpp	live	uintptr	-	3
 file	src/game/platform/gte.cpp	live	asm	cw	1
 file	src/game/platform/gte.cpp	live	asm	x87	1
 file	src/game/platform/gte.cpp	live	fmt_place	word	6
+file	src/game/platform/gte_fuzz.cpp	fuzz	asm	cw	2
+file	src/game/platform/gte_fuzz.cpp	fuzz	fmt_place	word	2
 file	src/game/platform/magic_080.cpp	live	asm	stack	2
 file	src/game/platform/magic_080.cpp	live	long	l	1
 file	src/game/platform/magic_080.cpp	live	low32	helper_def	1
@@ -12808,10 +12814,10 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9591
+#count sites	9595
 #count sites_live	6098
-#count sites_fuzz	3493
-#count fuzz_files	251
+#count sites_fuzz	3497
+#count fuzz_files	252
 #count narrow	353
 #count narrow_live	5
 #count narrow_live_files	5
@@ -12913,12 +12919,12 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count long_ul	222
 #count long_ul_live	222
 #count long_ul_live_files	29
-#count asm	335
+#count asm	337
 #count asm_live	206
 #count asm_live_files	83
-#count asm_fuzz	129
-#count asm_fuzz_files	65
-#count asm_cw	77
+#count asm_fuzz	131
+#count asm_fuzz_files	66
+#count asm_cw	79
 #count asm_cw_live	32
 #count asm_cw_live_files	15
 #count asm_fs	27
@@ -12989,18 +12995,18 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count uintptr_-	1039
 #count uintptr_-_live	373
 #count uintptr_-_live_files	76
-#count fmt_place	673
+#count fmt_place	675
 #count fmt_place_live	603
 #count fmt_place_live_files	81
-#count fmt_place_fuzz	70
-#count fmt_place_fuzz_files	35
+#count fmt_place_fuzz	72
+#count fmt_place_fuzz_files	36
 #count fmt_place_narrowed	30
 #count fmt_place_narrowed_live	23
 #count fmt_place_narrowed_live_files	8
 #count fmt_place_pointer	151
 #count fmt_place_pointer_live	136
 #count fmt_place_pointer_live_files	38
-#count fmt_place_word	492
+#count fmt_place_word	494
 #count fmt_place_word_live	444
 #count fmt_place_word_live_files	66
 #count import_slot	14
@@ -13148,8 +13154,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count callconv_CALLBACK_live	7
 #count callconv_WINAPI	12
 #count callconv_WINAPI_live	12
-#count callconv___cdecl	16442
-#count callconv___cdecl_fuzz	2015
+#count callconv___cdecl	16443
+#count callconv___cdecl_fuzz	2016
 #count callconv___cdecl_live	14427
 #count callconv___stdcall	368
 #count callconv___stdcall_fuzz	96
