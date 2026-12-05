@@ -1,13 +1,16 @@
 // Moved here by tools/move_funcs.py from move_cmds.cpp, psx_gpu.cpp, psx_gte.cpp, psx_gte_float.cpp, psx_gte_matrix.cpp, psx_gte_transform.cpp, psx_rest.cpp (docs/source-layout-round.md).
 #include "game/platform/gte.h"
 
+#include <bit>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
-#include <emmintrin.h>
 
 #include "bof3/symbols.gen.h"
 #include "game/move_cmds_callees.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/atan2_dd.h"
+#include "game/platform/x87_convert.h"
 #include "game/psx_gpu.h"
 #include "game/psx_gte.h"
 #include "game/psx_gte_float.h"
@@ -36,13 +39,8 @@ constexpr double kScale = 2048.0;
 
 constexpr std::uint64_t kInversePiBits = 0x3FD461D59AE78A99ull;   // 0.3184713375796178 = 1 / 3.14
 
-double InversePi() {
-    double v;
-    std::memcpy(&v, &kInversePiBits, sizeof v);
-    return v;
-}
-
-const double kInversePi = InversePi();
+// The double nearest 100 / 314 (an arithmetic fact; the image holds the same).
+constexpr double kInversePi = std::bit_cast<double>(kInversePiBits);
 
 constexpr std::int32_t kStackDepth = 20;
 
@@ -288,26 +286,17 @@ extern "C" int __cdecl Math_Cos(int angle) {
 // the control word for one fistp to 64 bits, then the word put back. The
 // caller gets the low dword; _ftol also leaves the high one in edx, which no
 // caller reads (int result; 70 call sites, rel32 scan).
+// Ours (the x87 round, wave X1): the angle is atan2_dd.h's double-double
+// atan2 rounded to 53 bits, where the original rounds fpatan's 64-bit result
+// to 53 at the first fmul; the two differ only for an angle within a 64-bit
+// ulp of a 53-bit midpoint, and the integer only if that angle also lies
+// within a 53-bit ulp of one of its 2049 turns, which no float pair does
+// (unit X0-r's sweep, docs/x87-yield-round.md 8.2: the closest is 1.73 ulps
+// off). 2048 * angle is exact; the second multiply rounds as the x87's does
+// under 0x027F; bof3::x87::Ftol is _ftol's truncation (0 for a NaN).
 extern "C" int __cdecl Math_Ratan2(float y, float x) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "flds %[y]\n\t"
-        "flds %[x]\n\t"
-        "fpatan\n\t"
-        "fmull %[scale]\n\t"
-        "fmull %[inverse_pi]\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [y] "m"(y), [x] "m"(x), [scale] "m"(kScale), [inverse_pi] "m"(kInversePi)
-        : "eax", "st", "st(1)");
-    return static_cast<int>(static_cast<std::uint32_t>(static_cast<std::uint64_t>(result)));
+    const double angle = bof3::x87::dd::Atan2(y, x).hi;
+    return static_cast<int>(bof3::x87::Ftol((angle * kScale) * kInversePi));
 }
 
 // original 0x5A7A90. libgte SquareRoot0: fild, fsqrt, and a tail jmp to the
