@@ -112,10 +112,14 @@ void FildAdd(std::int32_t v, const void* c, void* o) {
     std::memcpy(o, &r, sizeof r);
 }
 
-// `fld dword [a]; fst dword [o1]; fstp dword [o2]` (a copy through the FPU,
-// which turns a signalling NaN quiet)
+// `fld dword [a]; fst dword [o1]; fstp dword [o2]` (x87_ops.h's form): a copy,
+// but a signalling NaN comes out quiet, as the x87's load makes it
 void FldCopy2(const void* a, void* o1, void* o2) {
-    __asm__ volatile("flds (%0)\n\tfsts (%1)\n\tfstps (%2)" : : "r"(a), "r"(o1), "r"(o2) : "st", "memory");
+    float m;
+    std::memcpy(&m, a, sizeof m);
+    const float r = x87::Fstp(x87::Fld(m));
+    std::memcpy(o1, &r, sizeof r);
+    std::memcpy(o2, &r, sizeof r);
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + n]; jmp (or call)
