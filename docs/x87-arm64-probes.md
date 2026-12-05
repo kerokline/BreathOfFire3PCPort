@@ -124,6 +124,17 @@ behaviour on ARM64. These 11 files would build, link and run with different bits
 `CLAUDE.md` rule 4 is about. The other 16 would join them as soon as their asm helpers are rewritten, unless the
 rewrite takes their arithmetic too.
 
+**The census's `long_double` row** (added 2026-12-05 at `9d82f217` by the x87 round's unit X0-l, after this
+measurement; the class is in `tools/width_census.py`'s docstring). A use is a token of the blanked source, so a
+comment is not one: `long double` spelled (`spelled`), a use of a name declared as the type, such as `LD`
+(`alias`), and a literal with the `L` suffix (`literal`). `--list long_double` prints the rows; `--check` refuses
+a new one. At `9d82f217` it reads **229 uses in 25 files** (`long_double_live`, `long_double_live_files`): 77
+spelled in 25 files, 120 `LD` uses in 16, 32 literals in 11. The grep above counts 27 files and 89 uses; its other
+12 uses are comments. Two of the 27 hold `long double` only in a comment: `rest_4f.cpp` (line 26, which says
+its arithmetic is done in `long double`; no code there names the type) and `psx_gte_float.cpp` (line 17, which
+says `long double` is not used). So `rest_4f.cpp` is not a silent fork for this reason, and the files with no
+x87 asm that do use `long double` are 10.
+
 ## 5. The tree compiled for ARM64
 
 `tools/linux_probe/linux_tree.py`'s method for `aarch64-linux-gnu`, clang 19.1.7, the headers at the pinned
