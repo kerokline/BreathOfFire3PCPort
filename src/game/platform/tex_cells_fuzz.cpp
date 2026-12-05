@@ -829,7 +829,7 @@ void BuildRounds(unsigned rounds, unsigned* bad, CellCoverage* c) {
         g_kind = kBuildRound;
         const CellRound round = CellWorld(false, c);
         g_control_word = Pick(kControlWords);
-        const ControlWord cw(static_cast<unsigned short>(g_control_word));
+        const ControlWord cw(0x027F);   // drawn as before (it picks the seeds); run under 0x027F only: Capcom's game code runs only under 0x027F (x87-control-word.md 2; docs/x87-yield-round.md 8)
         U theirs, ours;
         TwoPasses(
             [&] {

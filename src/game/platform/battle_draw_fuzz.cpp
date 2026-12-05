@@ -554,7 +554,7 @@ unsigned short GetControlWord() {
     return cw;
 }
 void SetControlWord(unsigned short cw) { __asm__ volatile("fldcw %0" : : "m"(cw)); }
-const unsigned short kControlWords[] = {0x027F, 0x007F, 0x037F};
+const unsigned short kControlWords[] = {0x027F, 0x027F, 0x027F};   // was 0x027F, 0x007F, 0x037F: d3d.cpp's x87 is C++ that reads no word, and Capcom's game code runs only under 0x027F (x87-control-word.md 2; docs/x87-yield-round.md 8)
 
 // group R's float seeds (d3d-draw.md section 5) and scales
 const U kFloats[] = {
@@ -601,7 +601,7 @@ void FuzzHandler(Tally& t, const Handler& h, void* clone, unsigned rounds) {
         g_prim_now = g_prim;
         g_prim_bytes = h.prim_bytes;
         const unsigned short cw = kControlWords[Next() % 3];
-        if (cw == 0x007F) ++t.hits;
+        if (cw == 0x027F) ++t.hits;   // every round (it counted those under 0x007F, now none)
         PassDraw(t, regions, 4,
                  [&] {
                      SetControlWord(cw);
