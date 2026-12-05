@@ -429,3 +429,16 @@ The deepest words in the loop's room and in task 0 are return addresses in
 window messages are no part of the loop's number. Task 0's `0x2418` leaves
 `0x1BE8` bytes: the tasks' side has no own stack for its file calls, and is
 the thinner of the two.
+
+**The sweep**, the same day, the final build: ten routes of the suite
+(`field_menu`, `menu_screens`, `combat`, `worldMapAndAreaTransition`, `shop`,
+`caughFish`, `dragonTransform`, `masterAndManillo`, `cutsceneAndNue`,
+`whelpBoss`; 1,455 to 13,182 frames each), each twice - MP3 music, and the
+sequenced music of the cache (`BOF3X_CACHE`, `music_seq::Decode`) - and the
+Myria recipe on the sequenced music to frame 19,537 (the run's time limit),
+all under `BOF3X_TASKGUARD=1`, `--lang en-US --wide 1`. 21 runs, no Fatal.
+Every run has the same numbers: the loop's least room `0x2724`, task 0's
+depth `0x2418`, slice 2's `0x78`, each set in the frame the save loads;
+slice 1's `0xB04` on MP3 and `0xC4C` on the sequenced music, at frame 2.
+Nothing a route does after its load goes deeper, on either side. Not in the
+sweep: a movie, the pause, a dragged or resized window, a pad's hot-plug.
