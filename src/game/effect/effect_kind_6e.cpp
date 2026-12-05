@@ -104,9 +104,12 @@ std::int32_t SW(const unsigned char* p) { return static_cast<std::int16_t>(Word(
 
 U Shards() { return AddressOf(EffectKind30_Shards); }
 
-// `fild dword [v]; fadd dword [c]; fstp dword [o]`
+// `fild dword [v]; fadd dword [c]; fstp dword [o]` (x87_ops.h's form)
 void FildAdd(std::int32_t v, const void* c, void* o) {
-    __asm__ volatile("fildl %2\n\tfadds (%1)\n\tfstps (%0)" : : "r"(o), "r"(c), "m"(v) : "st", "memory");
+    float m;
+    std::memcpy(&m, c, sizeof m);
+    const float r = x87::Fstp(x87::Fadd(x87::Fild(v), m));
+    std::memcpy(o, &r, sizeof r);
 }
 
 // `fld dword [a]; fst dword [o1]; fstp dword [o2]` (a copy through the FPU,
