@@ -86,18 +86,37 @@ void Copy12(unsigned char* to, const unsigned char* from) {
 // game's control word 0x027F; a float operand read as its bits and cast at the
 // call (an i686 float return would pass through st(0) and quiet a signalling NaN).
 namespace x87 = bof3::x87;
-std::uint32_t Dword(const void* p) { std::uint32_t v; std::memcpy(&v, p, 4); return v; }
-x87::St Fld(const void* p) { return x87::Fld(std::bit_cast<float>(Dword(p))); }   // fld dword [p]
-x87::St Fild(U v) { return x87::Fild(static_cast<std::int32_t>(v)); }   // fild dword v
-x87::St Fadd(x87::St a, const void* p) { return x87::Fadd(a, std::bit_cast<float>(Dword(p))); }   // fadd dword [p]
-x87::St Fsub(x87::St a, const void* p) { return x87::Fsub(a, std::bit_cast<float>(Dword(p))); }   // fsub dword [p]
-x87::St Fsubr(x87::St a, const void* p) { return x87::Fsubr(a, std::bit_cast<float>(Dword(p))); }   // fsubr dword [p]
-void Fstp(unsigned char* p, x87::St v) { const float f = x87::Fstp(v); std::memcpy(p, &f, sizeof f); }   // fstp dword [p]
+std::uint32_t Dword(const void* p) {
+    std::uint32_t v;
+    std::memcpy(&v, p, 4);
+    return v;
+}
+x87::St Fld(const void* p) {   // fld dword [p]
+    return x87::Fld(std::bit_cast<float>(Dword(p)));
+}
+x87::St Fild(U v) {   // fild dword v
+    return x87::Fild(static_cast<std::int32_t>(v));
+}
+x87::St Fadd(x87::St a, const void* p) {   // fadd dword [p]
+    return x87::Fadd(a, std::bit_cast<float>(Dword(p)));
+}
+x87::St Fsub(x87::St a, const void* p) {   // fsub dword [p]
+    return x87::Fsub(a, std::bit_cast<float>(Dword(p)));
+}
+x87::St Fsubr(x87::St a, const void* p) {   // fsubr dword [p]
+    return x87::Fsubr(a, std::bit_cast<float>(Dword(p)));
+}
+void Fstp(unsigned char* p, x87::St v) {   // fstp dword [p]
+    const float f = x87::Fstp(v);
+    std::memcpy(p, &f, sizeof f);
+}
 
 // --- for x87_ops.h (the x87 round, wave X2, unit X2-c; the coordinator moves it
 // there at the merge): fiadd dword m - the integer exact, never a NaN, as fimul's.
 // Tested against the x87 by x2c-scratch/ops_probe.cpp.
-x87::St Fiadd(x87::St a, std::int32_t m) { return x87::Apply(a, static_cast<double>(m), false, x87::Op::kAdd); }
+x87::St Fiadd(x87::St a, std::int32_t m) {
+    return x87::Apply(a, static_cast<double>(m), false, x87::Op::kAdd);
+}
 
 std::int32_t* Point(unsigned char* p) { return reinterpret_cast<std::int32_t*>(p); }
 

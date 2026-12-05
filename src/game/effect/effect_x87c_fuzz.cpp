@@ -287,8 +287,12 @@ const std::uint8_t kKinds[] = {0x80, 0x88, 0x8A, 0x8E, 0x9C, 0x9D, 0xA0, 0xA7, 0
 
 // --- the seed --------------------------------------------------------------------------
 
-unsigned char* Rec(unsigned r) { return sh::EffectRecord(r); }
-unsigned char* TrailPoint(unsigned i) { return Mem(EffectKind30_Shards_addr + effect_3d::at::kTrailStride * i); }
+unsigned char* Rec(unsigned r) {
+    return sh::EffectRecord(r);
+}
+unsigned char* TrailPoint(unsigned i) {
+    return Mem(EffectKind30_Shards_addr + effect_3d::at::kTrailStride * i);
+}
 // The chips inside the standard shard region (effect_4c's own region holds the rest).
 constexpr unsigned kChipsInShards = (sh::at::kShardsSize - effect_4c::at::kChipStride) / effect_4c::at::kChipStride;
 

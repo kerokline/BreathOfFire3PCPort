@@ -64,10 +64,18 @@ void Copy4(unsigned char* to, const unsigned char* from) { std::memcpy(to, from,
 // call (no helper returns it: an i686 float return passes through st(0), whose
 // load would quiet a signalling NaN before the instruction does).
 namespace x87 = bof3::x87;
-x87::St Fld(const unsigned char* p) { return x87::Fld(std::bit_cast<float>(UL(p))); }   // fld dword [p]
-x87::St Fadd(x87::St a, const unsigned char* p) { return x87::Fadd(a, std::bit_cast<float>(UL(p))); }   // fadd dword [p]
-x87::St Fsub(x87::St a, const unsigned char* p) { return x87::Fsub(a, std::bit_cast<float>(UL(p))); }   // fsub dword [p]
-void Fstp(unsigned char* p, x87::St v) { SetUL(p, std::bit_cast<U>(x87::Fstp(v))); }   // fstp dword [p]
+x87::St Fld(const unsigned char* p) {   // fld dword [p]
+    return x87::Fld(std::bit_cast<float>(UL(p)));
+}
+x87::St Fadd(x87::St a, const unsigned char* p) {   // fadd dword [p]
+    return x87::Fadd(a, std::bit_cast<float>(UL(p)));
+}
+x87::St Fsub(x87::St a, const unsigned char* p) {   // fsub dword [p]
+    return x87::Fsub(a, std::bit_cast<float>(UL(p)));
+}
+void Fstp(unsigned char* p, x87::St v) {   // fstp dword [p]
+    SetUL(p, std::bit_cast<U>(x87::Fstp(v)));
+}
 
 // --- for x87_ops.h (the x87 round, wave X2, unit X2-c; the coordinator moves it
 // there at the merge): fcom / fcomp dword m, then fnstsw. The condition codes the
@@ -83,7 +91,9 @@ std::uint16_t FcomStatus(x87::St a, float m) {
 }
 
 // fild dword v; fadd dword [f]; fstp dword [to]
-void FildAdd(unsigned char* to, std::int32_t v, const unsigned char* f) { Fstp(to, Fadd(x87::Fild(v), f)); }
+void FildAdd(unsigned char* to, std::int32_t v, const unsigned char* f) {
+    Fstp(to, Fadd(x87::Fild(v), f));
+}
 
 // fld dword [from]; fst dword [a]; fstp dword [b] (the load turns a signalling
 // NaN quiet: both stores hold the quiet one)
@@ -96,14 +106,20 @@ void FldTwo(unsigned char* a, unsigned char* b, const unsigned char* from) {
 // fld dword [a]; fsub dword [b] (to nearest, under the game's word); call _ftol
 // (0x5B9550: toward zero for its one fistp qword) - the low dword. D444: the
 // asm this replaces set chop before the subtraction.
-U FldSubFtol(const unsigned char* a, const unsigned char* b) { return x87::Ftol(Fsub(Fld(a), b)); }
+U FldSubFtol(const unsigned char* a, const unsigned char* b) {
+    return x87::Ftol(Fsub(Fld(a), b));
+}
 
 // fld dword [a]; fcomp dword [b]; fnstsw ax; test ah, 0x40: C3, set when the two
-// are equal or unordered (a NaN either side), so a NaN skips the pair.
-bool FcompSame(const unsigned char* a, const unsigned char* b) { return (FcomStatus(Fld(a), std::bit_cast<float>(UL(b))) & (1u << 14)) != 0; }
+// are equal or unordered (a NaN either side), so a NaN counts as equal.
+bool FcompSame(const unsigned char* a, const unsigned char* b) {
+    return (FcomStatus(Fld(a), std::bit_cast<float>(UL(b))) & (1u << 14)) != 0;
+}
 
 // fild dword v; fstp dword: a float argument (exact for a 16-bit value).
-float FildValue(std::int32_t v) { return x87::Fstp(x87::Fild(v)); }
+float FildValue(std::int32_t v) {
+    return x87::Fstp(x87::Fild(v));
+}
 
 using Handler = scenario_harness::Handler;
 

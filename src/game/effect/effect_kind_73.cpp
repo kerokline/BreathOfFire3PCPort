@@ -57,16 +57,27 @@ U Shards() { return AddressOf(EffectKind30_Shards); }
 // game's control word 0x027F; a float operand read as its bits and cast at the
 // call (an i686 float return would pass through st(0) and quiet a signalling NaN).
 namespace x87 = bof3::x87;
-std::uint32_t Dword(const void* p) { std::uint32_t v; std::memcpy(&v, p, 4); return v; }
-void Fstp(void* o, x87::St v) { const float f = x87::Fstp(v); std::memcpy(o, &f, 4); }   // fstp dword [o]
+std::uint32_t Dword(const void* p) {
+    std::uint32_t v;
+    std::memcpy(&v, p, 4);
+    return v;
+}
+void Fstp(void* o, x87::St v) {   // fstp dword [o]
+    const float f = x87::Fstp(v);
+    std::memcpy(o, &f, 4);
+}
 
 // --- for x87_ops.h (the x87 round, wave X2, unit X2-c; the coordinator moves it
 // there at the merge): fiadd dword m - the integer exact, never a NaN, as fimul's.
 // Tested against the x87 by x2c-scratch/ops_probe.cpp.
-x87::St Fiadd(x87::St a, std::int32_t m) { return x87::Apply(a, static_cast<double>(m), false, x87::Op::kAdd); }
+x87::St Fiadd(x87::St a, std::int32_t m) {
+    return x87::Apply(a, static_cast<double>(m), false, x87::Op::kAdd);
+}
 
 // `fild dword [v]; fsubr dword [c]; fstp dword [o]`: c - v
-void FildSubr(std::int32_t v, const void* c, void* o) { Fstp(o, x87::Fsubr(x87::Fild(v), std::bit_cast<float>(Dword(c)))); }
+void FildSubr(std::int32_t v, const void* c, void* o) {
+    Fstp(o, x87::Fsubr(x87::Fild(v), std::bit_cast<float>(Dword(c))));
+}
 
 // `fild dword [v]; fsubr dword [c]; fiadd dword [w]; fstp dword [o]`: c - v + w,
 // each rounded to 53 bits, then to a float once

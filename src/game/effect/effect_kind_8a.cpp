@@ -56,19 +56,32 @@ U Mul(U a, std::int32_t b) { return a * static_cast<U>(b); }
 // game's control word 0x027F; a float operand read as its bits and cast at the
 // call (an i686 float return would pass through st(0) and quiet a signalling NaN).
 namespace x87 = bof3::x87;
-std::uint32_t Dword(const void* p) { std::uint32_t v; std::memcpy(&v, p, 4); return v; }
-x87::St Fld(const void* p) { return x87::Fld(std::bit_cast<float>(Dword(p))); }   // fld dword [p]
+std::uint32_t Dword(const void* p) {
+    std::uint32_t v;
+    std::memcpy(&v, p, 4);
+    return v;
+}
+x87::St Fld(const void* p) {   // fld dword [p]
+    return x87::Fld(std::bit_cast<float>(Dword(p)));
+}
 
 // `fild dword [v]; fstp dword [o]`
-void Fild(std::int32_t v, void* o) { const float f = x87::Fstp(x87::Fild(v)); std::memcpy(o, &f, 4); }
+void Fild(std::int32_t v, void* o) {
+    const float f = x87::Fstp(x87::Fild(v));
+    std::memcpy(o, &f, 4);
+}
 
 // The CRT's _ftol 0x5B9550 on st(0) (x87::Ftol: truncation toward zero for one
 // fistp to 64 bits; the low dword, eax, which is all the callers keep).
 // `fld dword [a]; fsub dword [b]; call _ftol`
-U FldSubFtol(const void* a, const void* b) { return x87::Ftol(x87::Fsub(Fld(a), std::bit_cast<float>(Dword(b)))); }
+U FldSubFtol(const void* a, const void* b) {
+    return x87::Ftol(x87::Fsub(Fld(a), std::bit_cast<float>(Dword(b))));
+}
 
 // `fld dword [a]; call _ftol`
-U FldFtol(const void* a) { return x87::Ftol(Fld(a)); }
+U FldFtol(const void* a) {
+    return x87::Ftol(Fld(a));
+}
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp [table + eax
 // * 4]: the table's `entries` handlers read in place (the fuzz swaps the cells

@@ -95,10 +95,21 @@ U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n
 // game's control word 0x027F; a float operand read as its bits and cast at the
 // call (an i686 float return would pass through st(0) and quiet a signalling NaN).
 namespace x87 = bof3::x87;
-std::uint32_t Dword(const void* p) { std::uint32_t v; std::memcpy(&v, p, 4); return v; }
-x87::St Fild(U v) { return x87::Fild(static_cast<std::int32_t>(v)); }   // fild dword v
-x87::St Fadd(x87::St a, const void* p) { return x87::Fadd(a, std::bit_cast<float>(Dword(p))); }   // fadd dword [p]
-void Fstp(unsigned char* p, x87::St v) { const float f = x87::Fstp(v); std::memcpy(p, &f, sizeof f); }   // fstp dword [p]
+std::uint32_t Dword(const void* p) {
+    std::uint32_t v;
+    std::memcpy(&v, p, 4);
+    return v;
+}
+x87::St Fild(U v) {   // fild dword v
+    return x87::Fild(static_cast<std::int32_t>(v));
+}
+x87::St Fadd(x87::St a, const void* p) {   // fadd dword [p]
+    return x87::Fadd(a, std::bit_cast<float>(Dword(p)));
+}
+void Fstp(unsigned char* p, x87::St v) {   // fstp dword [p]
+    const float f = x87::Fstp(v);
+    std::memcpy(p, &f, sizeof f);
+}
 
 float* Out(unsigned char* p) { return reinterpret_cast<float*>(p); }
 

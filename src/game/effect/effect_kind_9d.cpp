@@ -57,15 +57,28 @@ unsigned char& Byte(U cell) { return At(cell)[0]; }
 // game's control word 0x027F; a float operand read as its bits and cast at the
 // call (an i686 float return would pass through st(0) and quiet a signalling NaN).
 namespace x87 = bof3::x87;
-std::uint32_t Dword(const void* p) { std::uint32_t v; std::memcpy(&v, p, 4); return v; }
-x87::St Fld(const void* p) { return x87::Fld(std::bit_cast<float>(Dword(p))); }   // fld dword [p]
-void Fstp(void* o, x87::St v) { const float f = x87::Fstp(v); std::memcpy(o, &f, 4); }   // fstp dword [o]
+std::uint32_t Dword(const void* p) {
+    std::uint32_t v;
+    std::memcpy(&v, p, 4);
+    return v;
+}
+x87::St Fld(const void* p) {   // fld dword [p]
+    return x87::Fld(std::bit_cast<float>(Dword(p)));
+}
+void Fstp(void* o, x87::St v) {   // fstp dword [o]
+    const float f = x87::Fstp(v);
+    std::memcpy(o, &f, 4);
+}
 
 // `fld dword [a]; fadd dword [c]; fstp dword [o]`
-void FldAdd(const void* a, const void* c, void* o) { Fstp(o, x87::Fadd(Fld(a), std::bit_cast<float>(Dword(c)))); }
+void FldAdd(const void* a, const void* c, void* o) {
+    Fstp(o, x87::Fadd(Fld(a), std::bit_cast<float>(Dword(c))));
+}
 
 // `fld dword [a]; fsub dword [c]; fstp dword [o]`
-void FldSub(const void* a, const void* c, void* o) { Fstp(o, x87::Fsub(Fld(a), std::bit_cast<float>(Dword(c)))); }
+void FldSub(const void* a, const void* c, void* o) {
+    Fstp(o, x87::Fsub(Fld(a), std::bit_cast<float>(Dword(c))));
+}
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp [table + eax
 // * 4]: the table's `entries` handlers read in place (the fuzz swaps the cells

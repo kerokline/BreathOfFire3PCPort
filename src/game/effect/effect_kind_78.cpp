@@ -55,7 +55,10 @@ void Copy4(unsigned char* to, const unsigned char* from) { std::memcpy(to, from,
 // --- the x87 sequences, as the original's instructions --------------------------
 // fild dword v; fstp dword [to] - through x87_ops.h (the x87 round, wave X2): one
 // rounding of the exact integer to a float, to nearest under the game's word
-void Fild(unsigned char* to, std::int32_t v) { const float f = bof3::x87::Fstp(bof3::x87::Fild(v)); std::memcpy(to, &f, 4); }
+void Fild(unsigned char* to, std::int32_t v) {
+    const float f = bof3::x87::Fstp(bof3::x87::Fild(v));
+    std::memcpy(to, &f, 4);
+}
 
 using Handler = scenario_harness::Handler;
 
