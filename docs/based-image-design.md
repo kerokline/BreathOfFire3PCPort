@@ -1,6 +1,6 @@
 # The based image: the design (WA2)
 
-**Status:** STABLE (merged with stage A as PR #307, 2026-12-01; stages B and C built on it, PRs #312, #315, #316; since stage D, waves D1 and D2 on `wide-image/stage-d`, draft PR #320, 2026-12-04, it is the one memory model of the 64-bit builds: the `x86_64` and `linux-x86_64` presets build it and the narrow 64-bit builds are retired, [`wide-image-stage-d.md`](wide-image-stage-d.md) 3b, 3c and 9). Proposed 2026-11-30, the wide-image round's stage A, group WA2,
+**Status:** STABLE (merged with stage A as PR #307, 2026-12-01; stages B and C built on it, PRs #312, #315, #316; since stage D, waves D1 and D2 on `wide-image/stage-d`, PR #320, 2026-12-04, it is the one memory model of the 64-bit builds: the `x86_64` and `linux-x86_64` presets build it and the narrow 64-bit builds are retired, [`wide-image-stage-d.md`](wide-image-stage-d.md) 3b, 3c and 9). Proposed 2026-11-30, the wide-image round's stage A, group WA2,
 on `wide-image/round` after WA1 and WA3 merged). A design, run nowhere in
 the game: nothing under `src/` is changed and no game was built or run.
 What has run is the window probe (`tools/platform_probe/window_probe.cpp`,

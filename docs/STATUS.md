@@ -1,6 +1,6 @@
 # Status
 
-**Status:** IN PROGRESS (2026-12-04, a truth pass: `main` is `428d07e0`, the PR #319 merge; the wide-image round's stage C merged as PR #316 the same day, and the one open pull request is #320, stage D, a draft (since then its waves D0 to D2 are built on the branch; the stage D paragraph below). Releases, all pre-releases (`gh release list`): `v0.1.0-beta.1` on 2026-11-08 from `44fd3204`, `v0.1.0-beta.2` on 2026-11-24 from `37325426` (the PR #286 merge), `v0.1.1-beta.2` on 2026-11-28 from `f19e7cd4` (the PR #297 merge); the notes for `v0.1.2-beta.2` merged as PR #304 on 2026-11-30, but no such tag or release exists (`git tag`, 2026-12-04), so everything merged after PR #297 is unreleased. The state-hash references: `orig6` (2026-11-24, any machine can rebuild it) and, under the 179-range list of 2026-11-26, `orig7` / `orig7b` with `o7w32` / `o7w64`, [`state-hash.md`](state-hash.md) 4 and 6. Before this pass the header read 2026-11-23, `main` `1071ec91`.)
+**Status:** IN PROGRESS (2026-12-04, a truth pass: `main` is `428d07e0`, the PR #319 merge; the wide-image round's stage C merged as PR #316 the same day, and the one open pull request is #320, stage D (since then out of draft and in review, its waves D0 to D2 built; the stage D paragraph below). Releases, all pre-releases (`gh release list`): `v0.1.0-beta.1` on 2026-11-08 from `44fd3204`, `v0.1.0-beta.2` on 2026-11-24 from `37325426` (the PR #286 merge), `v0.1.1-beta.2` on 2026-11-28 from `f19e7cd4` (the PR #297 merge); the notes for `v0.1.2-beta.2` merged as PR #304 on 2026-11-30, but no such tag or release exists (`git tag`, 2026-12-04), so everything merged after PR #297 is unreleased. The state-hash references: `orig6` (2026-11-24, any machine can rebuild it) and, under the 179-range list of 2026-11-26, `orig7` / `orig7b` with `o7w32` / `o7w64`, [`state-hash.md`](state-hash.md) 4 and 6. Before this pass the header read 2026-11-23, `main` `1071ec91`.)
 
 Where the project actually is, what is in flight, and what is blocked.
 [`PLAN.md`](PLAN.md) says what we intend to do and why; this file says what is
@@ -8,7 +8,7 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
 
-**The wide-image round's stage D, every 64-bit build based, 2026-12-04 (branch `wide-image/stage-d`, draft PR #320, not
+**The wide-image round's stage D, every 64-bit build based, 2026-12-04 (branch `wide-image/stage-d`, PR #320, not
 merged; [`wide-image-stage-d.md`](wide-image-stage-d.md) 3b, 3c and 9).** Worked by both machines on the owner's word.
 Waves D0 to D2 are built: the `x86_64` and `linux-x86_64` presets build the based image (WD1-w, WD1-l), the `-based`
 presets are gone (call 5), and every narrow-64-only row of `analysis/narrow64_retire.tsv` is removed (WD2-b, WD2-k,
@@ -43,7 +43,7 @@ watch (risk R6, `BOF3X_STACKWATCH=1`) was run on neither machine - it is a Fatal
 name it; nothing was run under Proton; s290 taken by the based ELF compares 448 ticks against 479 for the narrow take
 (the count follows the take; cause not read; Windows gave 448 in all four cells); the based ELF never loads its own
 take EXACT, because the PIE loads at a new address on each run, so its EXACT path is never used. Stage D (every 64-bit
-build based) was launched on 2026-12-04 on draft PR #320 (branch `wide-image/stage-d`, `docs/wide-image-stage-d.md`;
+build based) was launched on 2026-12-04 on PR #320 (branch `wide-image/stage-d`, `docs/wide-image-stage-d.md`;
 the paragraph above), and closed these: the stack watch and the EXACT load by WD2-o-w and WD2-e, Proton by WD1-s, the
 `s290` count read by WD0-x as the hash file's flushed length.
 

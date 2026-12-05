@@ -1,7 +1,7 @@
 # Handoff — next session
 
 **Status:** IN PROGRESS (2026-12-04: `main` is `428d07e0`, the PR #319 merge; the one open pull request is
-draft PR #320, the wide-image round's stage D (waves D0 to D2 built, D3 open); the last published release is `v0.1.1-beta.2`,
+PR #320 (in review), the wide-image round's stage D (waves D0 to D2 built, D3 open); the last published release is `v0.1.1-beta.2`,
 2026-11-28. Rewritten whole on 2026-12-04; the item numbers below are new.)
 [`STATUS.md`](STATUS.md) says where the project stands. This file is what to
 pick up, how, and the traps already paid for. It **points at evidence rather
@@ -35,7 +35,7 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
 ## Pick up here
 
 1. **The wide-image round's stage D: every 64-bit build based. Waves D0 to D2 built, the end proof open**
-   (2026-12-04; draft PR #320, branch `wide-image/stage-d`; its doc `docs/wide-image-stage-d.md` is on that branch only:
+   (2026-12-04; PR #320, branch `wide-image/stage-d`; its doc `docs/wide-image-stage-d.md` is on that branch only:
    `git show origin/wide-image/stage-d:docs/wide-image-stage-d.md`, sections 3b, 3c and 9 for what ran). **Built:**
    the `x86_64` and `linux-x86_64` presets build the based image (WD1-w, WD1-l), the `-based` presets are gone
    (call 5), every narrow-64-only row of `analysis/narrow64_retire.tsv` is removed (WD2-b, WD2-k, WD2-t, WD2-o on both
@@ -419,7 +419,7 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
 
 ## In flight / uncommitted
 
-- **Open pull requests (2026-12-04, `gh pr list`):** draft PR #320 alone (item 1).
+- **Open pull requests (2026-12-04, `gh pr list`):** PR #320 alone (item 1; out of draft and in review since 2026-12-04).
 - **Branches with patches not in `main`** (`git cherry origin/main <branch>`, 2026-12-04; the DCO rewrite makes an
   ancestry check useless, Traps): `wide-image/stage-d` (7, PR #320); `docs/idea-android-switch` on `origin` (2
   commits of 2026-11-27 on IDEAS I75: a modded Switch as an Android test device, the asker's Odin 2 and a tier 1
