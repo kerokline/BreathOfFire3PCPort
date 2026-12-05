@@ -57,9 +57,13 @@ void FildAdd(U v, const void* c, void* o) {
     std::memcpy(o, &r, sizeof r);
 }
 
-// `fld dword [a]; fstp dword [o]` (a quiet copy through the FPU)
+// `fld dword [a]; fstp dword [o]` (x87_ops.h's form): a copy, but a signalling
+// NaN comes out quiet, its sign and payload kept, as the x87's load makes it
 void Fld(const void* a, void* o) {
-    __asm__ volatile("flds (%1)\n\tfstps (%0)" : : "r"(o), "r"(a) : "st", "memory");
+    float m;
+    std::memcpy(&m, a, sizeof m);
+    const float r = bof3::x87::Fstp(bof3::x87::Fld(m));
+    std::memcpy(o, &r, sizeof r);
 }
 
 using Handler = scenario_harness::Handler;
