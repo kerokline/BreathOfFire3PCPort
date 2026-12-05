@@ -196,6 +196,9 @@ inline float X87Mul(float a, float b) { return x87op::Fstp(x87op::Fmul(x87op::Fl
 
 // fld a; fdiv b; fstp
 inline float X87Div(float a, float b) { return x87op::Fstp(x87op::Fdiv(x87op::Fld(a), b)); }
+
+// fld a; fstp - a copy, except that a signalling NaN comes out quiet
+inline float X87Pass(float a) { return x87op::Fstp(x87op::Fld(a)); }
 // --- end of the handlers' x87 helpers ---
 
 }  // namespace
@@ -336,13 +339,6 @@ void PutWord(unsigned char* p, U v) {
 void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
-
-// fld a; fstp - a copy, except that a signalling NaN comes out quiet
-inline float X87Pass(float a) {
-    float r;
-    __asm__ volatile("flds %1\n\tfstps %0" : "=m"(r) : "m"(a) : "st");
-    return r;
-}
 
 // fld a; fadd b; fmul c; fstp - (a + b) * c
 inline float X87AddMul(float a, float b, float c) {
@@ -674,13 +670,6 @@ float FloatAt(U address) { return Float(At(address)); }
 void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
-
-// fld a; fstp - a copy, except that a signalling NaN comes out quiet
-inline float X87Pass(float a) {
-    float r;
-    __asm__ volatile("flds %1\n\tfstps %0" : "=m"(r) : "m"(a) : "st");
-    return r;
-}
 
 // fild i; fmul k; fstp
 inline float X87IntMul(std::int32_t i, float k) {
@@ -1417,13 +1406,6 @@ float FloatAt(U address) { return Float(At(address)); }
 void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
-
-// fld a; fstp - a copy, except that a signalling NaN comes out quiet
-inline float X87Pass(float a) {
-    float r;
-    __asm__ volatile("flds %1\n\tfstps %0" : "=m"(r) : "m"(a) : "st");
-    return r;
-}
 
 // fld a; fadd b; fmul c; fstp - (a + b) * c, one rounding after each
 inline float X87AddMul(float a, float b, float c) {
@@ -3097,7 +3079,7 @@ std::int32_t D3d_DrawTile(const unsigned char* prim) {
     const float top = X87Mul(D3d_ScaleY, y);
     const float right = X87AddMul(d3d_draw::Float(prim + 0x14), x, D3d_ScaleX);
     const float bottom = X87AddMul(d3d_draw::Float(prim + 0x18), y, D3d_ScaleY);
-    const float sz = d3d_draw::X87Pass(z);
+    const float sz = X87Pass(z);
     const float rhw = X87Div(d3d_draw::FloatAt(d3d_draw::kRhwNumerator), z);
     const float xs[4] = {left, right, left, right}, ys[4] = {top, top, bottom, bottom};
     for (d3d_draw::U i = 0; i < 4; ++i) {
