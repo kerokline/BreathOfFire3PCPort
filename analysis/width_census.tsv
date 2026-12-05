@@ -6003,6 +6003,16 @@ site	src/game/platform/win_main.cpp	163	uintptr	-	live	std::uintptr_t	-	void Tra
 site	src/game/platform/win_main.cpp	167	fmt_place	word	live	flags	%08X	bof3::Log("exittrace %s at 0x%s, esp 0x%s, eflags 0x%08X, thread %u, passed on by every handler",
 site	src/game/platform/win_main.cpp	198	fmt_place	pointer	live	::bof3::VaOf(slot)	%08X	if (!bof3::os::MemProtect(at, 4, bof3::os::Prot::ReadWrite, &old)) bof3::Fatal("exittrace: MemProtect of the import slot 0x%08X failed", ::bof3::VaOf(slot));
 site	src/game/platform/win_main.cpp	199	low32	func_ours	live	ours	OwnCode	word = OwnCode(ours);
+site	src/game/platform/x87_convert.cpp	25	width_if	logic	live	-	#if defined(__i386__)	#if defined(__i386__)
+site	src/game/platform/x87_convert.cpp	208	width_if	logic	live	RunSelfTest	#if defined(__i386__)	#if defined(__i386__)
+site	src/game/platform/x87_convert_fuzz.cpp	28	asm	x87	fuzz	fnstcw %[saved]	fistps fldcw fldl fnstcw	__asm__ volatile("fnstcw %[saved]\n\tfldcw %[cw]\n\tfldl %[v]\n\tfistps %[out]\n\tfldcw %[saved]"
+site	src/game/platform/x87_convert_fuzz.cpp	38	asm	x87	fuzz	fnstcw %[saved]	fistpl fldcw fldl fnstcw	__asm__ volatile("fnstcw %[saved]\n\tfldcw %[cw]\n\tfldl %[v]\n\tfistpl %[out]\n\tfldcw %[saved]"
+site	src/game/platform/x87_convert_fuzz.cpp	48	asm	x87	fuzz	fnstcw %[saved]	fistpll fldcw fldl fnstcw	__asm__ volatile("fnstcw %[saved]\n\tfldcw %[cw]\n\tfldl %[v]\n\tfistpll %[out]\n\tfldcw %[saved]"
+site	src/game/platform/x87_convert_fuzz.cpp	58	asm	x87	fuzz	fnstcw %[saved]	fldcw fldl fnstcw frndint fstpl	__asm__ volatile("fnstcw %[saved]\n\tfldcw %[cw]\n\tfldl %[v]\n\tfrndint\n\tfstpl %[out]\n\tfldcw %[saved]"
+site	src/game/platform/x87_convert_fuzz.cpp	70	asm	x87	fuzz	fnstcw %[outer]	fistpll fldcw fldl fnstcw movw orb	__asm__ volatile(
+site	src/game/platform/x87_convert_fuzz.cpp	94	asm	stack	fuzz	fnstcw %[outer]	call fldcw fldl fnstcw	__asm__ volatile(
+site	src/game/platform/x87_convert_fuzz.cpp	224	asm	x87	fuzz	fnstenv %0	fnstenv	__asm__ volatile("fnstenv %0" : "=m"(env));
+site	src/game/platform/x87_convert_fuzz.cpp	236	asm	x87	fuzz	fldenv %0	fldenv	__asm__ volatile("fldenv %0" : : "m"(env));
 site	src/game/rdata_consts.h	147	low32	object_ours	live	&kCopies[(pc - kLo) / 4]	Low32	return Low32(&kCopies[(pc - kLo) / 4]);
 site	src/game/scenario/field_modes_fuzz.cpp	48	narrow	helper_def	fuzz	p	-	std::uint32_t Addr(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/scenario/field_modes_fuzz.cpp	48	uintptr	-	fuzz	std::uintptr_t	-	std::uint32_t Addr(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
@@ -12315,6 +12325,9 @@ file	src/game/platform/win_main.cpp	live	fmt_place	pointer	1
 file	src/game/platform/win_main.cpp	live	fmt_place	word	2
 file	src/game/platform/win_main.cpp	live	low32	func_ours	1
 file	src/game/platform/win_main.cpp	live	uintptr	-	2
+file	src/game/platform/x87_convert.cpp	live	width_if	logic	2
+file	src/game/platform/x87_convert_fuzz.cpp	fuzz	asm	stack	1
+file	src/game/platform/x87_convert_fuzz.cpp	fuzz	asm	x87	7
 file	src/game/rdata_consts.h	live	low32	object_ours	1
 file	src/game/scenario/field_modes_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/scenario/field_modes_fuzz.cpp	fuzz	narrow_call	image	4
@@ -12795,10 +12808,10 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9581
-#count sites_live	6096
-#count sites_fuzz	3485
-#count fuzz_files	250
+#count sites	9591
+#count sites_live	6098
+#count sites_fuzz	3493
+#count fuzz_files	251
 #count narrow	353
 #count narrow_live	5
 #count narrow_live_files	5
@@ -12900,11 +12913,11 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count long_ul	222
 #count long_ul_live	222
 #count long_ul_live_files	29
-#count asm	327
+#count asm	335
 #count asm_live	206
 #count asm_live_files	83
-#count asm_fuzz	121
-#count asm_fuzz_files	64
+#count asm_fuzz	129
+#count asm_fuzz_files	65
 #count asm_cw	77
 #count asm_cw_live	32
 #count asm_cw_live_files	15
@@ -12914,10 +12927,10 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count asm_other	28
 #count asm_other_live	28
 #count asm_other_live_files	16
-#count asm_stack	80
+#count asm_stack	81
 #count asm_stack_live	34
 #count asm_stack_live_files	12
-#count asm_x87	115
+#count asm_x87	122
 #count asm_x87_live	111
 #count asm_x87_live_files	46
 #count asm_alias	6
@@ -13099,17 +13112,17 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_overlay_unread	32
 #count ptr_overlay_unread_live	32
 #count ptr_overlay_unread_live_files	12
-#count width_if	51
-#count width_if_live	51
-#count width_if_live_files	29
+#count width_if	53
+#count width_if_live	53
+#count width_if_live_files	30
 #count width_if_fuzz	0
 #count width_if_fuzz_files	0
 #count width_if_asm_pair	22
 #count width_if_asm_pair_live	22
 #count width_if_asm_pair_live_files	16
-#count width_if_logic	29
-#count width_if_logic_live	29
-#count width_if_logic_live_files	16
+#count width_if_logic	31
+#count width_if_logic_live	31
+#count width_if_logic_live_files	17
 #count long_double	229
 #count long_double_live	229
 #count long_double_live_files	25
