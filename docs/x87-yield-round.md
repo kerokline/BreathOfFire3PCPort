@@ -485,3 +485,100 @@ The owner's call:
   a build and one run of the route that differed. If the end pass differs,
   X0-f's flag is one of the candidates.
 - Both windows are hands-off and wait for the owner's word.
+
+### 8.6 Wave X1 as run (2026-12-05)
+
+| Unit | State | Blocks | `asm_x87_live` |
+|---|---|---|---|
+| **X1-d** `platform/d3d.cpp` | merged (`x87/X1-d`, 13 commits to `e05b89b0`) | 26 of 26 in C++; no block stays asm | 111 to 85 |
+| **X1-s** `core/sound.cpp`, `platform/music.cpp`, `platform/gte.cpp` | **handed back, not merged**: one call open (below) | 7 of 7 in C++ on its branch (`x87/X1-s`, to `4e07bdb7`) | 111 to 104 on its branch |
+
+**X1-d.**
+
+- **The pattern.** An `x87op` core in `d3d.cpp`: one x87 register is one
+  `double`; each `fadd`, `fsub`, `fmul`, `fdiv`, `fimul`, `fidiv` is one
+  `double` operation in Capcom's order (read with `tools/pe_disasm.py` at
+  every handler: no drift from our asm was found); `fstp dword` is one
+  rounding to `float`; `_ftol` is `bof3::x87::Ftol`. The per-namespace
+  helper copies and the `BOF3X_FTOL` macro are gone; `<emmintrin.h>` is
+  gone.
+- **The x87's NaN rules are written out**, since SSE2 and ARM64 do not share
+  them: a load quiets a signalling NaN (so a copy block `fld; fstp` is not a
+  bit copy); with one NaN operand the result is that NaN, quieted; with two,
+  a signalling memory operand loses to the stack operand, else the larger
+  significand wins, and on a tie the positive one; a NaN made from two
+  numbers (0 times infinity and the like) is the indefinite, sign set. ARM64
+  gives a positive default NaN there, so the rule is code, not the
+  processor's.
+- **The six `d3d` harnesses run under `0x027F` alone** (the coordinator's
+  ruling, as 8.4's for `Math_Ratan2`): they drew one of three control words
+  for each round, around Capcom's clone and ours, and C++ does not read the
+  word. Measured before the change, each round forced to one word: `0x027F`
+  all six groups 0 mismatches; `0x007F` and `0x037F` thousands (`d3d_draw`
+  4645 and 62, `sprt_draw` 13140 and 163). Round counts and seeds are
+  unchanged, and every loop that uses the words fuzzes `d3d.cpp`'s functions
+  alone. Capcom's game code runs under `0x027F` only
+  ([`x87-control-word.md`](x87-control-word.md) 2).
+- **Fuzz first.** A new group `d3d_x87` (`src/game/platform/d3d_x87_fuzz.cpp`)
+  seeds NaNs of both kinds and signs, infinities, zeros, denormals and near
+  values into six handlers, 40000 rounds each. Six deliberately wrong
+  rewrites (SSE's NaN choice, a sum rounded to `float`, a copy without the
+  quieting, ARM's positive NaN, two wrong orders) each failed at least one
+  group.
+- **Its gate:** the six groups and `d3d_x87` 0 mismatches; `BOF3X_SHADOW='*'`
+  on the i686 hosted build 934 summary lines, each 0, no Fatal; the three
+  self-tests done; `codegen_same.py` i686 8 of 1137 objects differ (its
+  files), based x86-64 `--by-function` 42 differ, all in `d3d.cpp`'s object
+  but for `__LINE__` constants. On ARM64 (`-fsyntax-only`, the desktop)
+  `d3d.cpp` has no asm error; what is left is `hook/cpu_context.h`'s
+  `#error` lines, section 1's seams.
+- **At the merge, the coordinator's:** `analysis/typed_left.tsv` and
+  `data_census.tsv` regenerated for the new fuzz file (27223 sites, its five
+  new rows given the reason `harness`); `width_census.tsv` and
+  `x87_blocks.tsv` regenerated (85 x87 blocks, 128 functions).
+  `tools/tu_renames.py` learned a `#gone` line: nine rows of the
+  source-layout round's rename record name helpers X1-d removed
+  (`X87MulBattleDraw` and the like); the rows stay, the line says the item
+  is gone, and the check fails on a marker that matches no row or whose
+  item is still there. Wave X2 will need it too.
+- **What the two-route sample will not see in `d3d.cpp`** (X1-d's list): NaN,
+  denormal and 0-times-infinity operands; DIV-0077's and DIV-0071's paths;
+  DIV-0199; `D3d_AfterDraw` (a capture only); one-texel triangles; and
+  pixels: the state hash sees none, so a wrong vertex rounding that changes
+  no game state is invisible to a route.
+
+**X1-s** (on its branch).
+
+- `sound.cpp`'s four blocks and `music.cpp`'s two are `double` arithmetic
+  operation by operation with the same NaN rules (`X87Nan`,
+  `X87AddFloats`), `_ftol` through `Ftol`. A new group `sound_x87`: 188,978
+  inputs, 0 mismatches; a wrong build gives 35,141 there. Scratch runs over
+  every input (all 2^32 levels and volumes, about 6e10 for each fade): 0.
+- **`Math_Ratan2`** is `Ftol((dd::Atan2(y, x).hi * 2048.0) * kInversePi)`,
+  with the double-double arctangent in `src/game/platform/atan2_dd.h` (its
+  table is `constexpr`: nothing runs before `main`). `gte_ratan2` 748,363
+  inputs 0; X0-r's 641,104 near-threshold inputs against the function as it
+  stands in the tree 0, the same integers on i686 and x86-64; the 4.3e9
+  integer grid 0. **It costs about 15 times the asm** (about 0.7 against
+  0.05 microseconds a call, timed on a busy machine; calls a frame not
+  measured).
+- `BOF3X_SHADOW='*'` without `sound` and `sound_rest`: 940 lines, 0
+  mismatches at the gate word.
+- **The open call.** `sound_fuzz.cpp` and `sound_rest_fuzz.cpp` run every
+  fifth round under `0x037F` or `0x007F` and give 13 and 25 mismatches there
+  after the rewrite. They are the same case as the six `d3d` harnesses, but
+  the unit's edit of those two files was refused by the session's
+  permissions, and the coordinator does not make an edit a unit was refused:
+  it is the owner's to allow. Until then X1-s is not merged, since the whole
+  suite would fail at the tip.
+- One of its commits does not build alone (`d5fe0c21`; `49bc333b` mends
+  it): a bisection skips it.
+
+**For wave X2:** the pattern above; a harness that draws `0x007F` or `0x037F`
+needs the same change and the same before-and-after runs; `X87Nan`,
+`Indefinite` and the two-NaN choice are local copies in `d3d.cpp` and
+`sound.cpp` today and move to `x87_convert.h` before X2, so 36 effect files
+share one; removing a multi-line helper can rename other sites' keys in
+`data_census` (its `function_start` walks back to the nearest closing brace
+at column 0); `reloc_census` counts a hex literal that looks like an image
+address, so a bit mask is spelled as shifts.

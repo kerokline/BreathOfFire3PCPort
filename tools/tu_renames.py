@@ -12,6 +12,13 @@ decision on shared state, an undeclared global and a macro-made function.
 The table is never pruned: it is the record to revisit a rename from. It
 holds our names and file paths only; no byte of the game.
 
+A renamed item that a later round removed keeps its row, and a line
+
+    #gone<TAB>source_file<TAB>new_name<TAB>why and which round
+
+says so: --check then does not look for new_name, and fails instead if the
+name is still there (a stale marker) or if a #gone line matches no row.
+
 The table: `#` lines are comments; the first other line is the header,
 exactly these tab-separated columns:
 
@@ -180,8 +187,14 @@ def check(path: Path) -> int:
     shallow = git("rev-parse", "--is-shallow-repository") == "true"
     seen: dict[tuple[str, ...], int] = {}
     renamed: dict[tuple[str, str, str], tuple[str, int]] = {}
+    # `#gone<TAB>source_file<TAB>new_name<TAB>why`: a renamed item a later round removed (the docstring)
+    gone = {tuple(ln.split("\t")[1:3]) for ln in lines if ln.startswith("#gone\t") and len(ln.split("\t")) >= 4}
+    gone_used: set[tuple[str, ...]] = set()
     for i, f in rows:
         where = f"{rel(path)}:{i + 1}"
+        is_gone = len(f) > 2 and (f[0], f[2]) in gone
+        if is_gone:
+            gone_used.add((f[0], f[2]))
         if len(f) != len(COLUMNS):
             problems.append(f"{where}: {len(f)} fields, not {len(COLUMNS)}: {lines[i]}")
             continue
@@ -230,9 +243,12 @@ def check(path: Path) -> int:
                 seam = src[:-len(".cpp")] + "_callees.h" if src.endswith(".cpp") else ""
                 # a source the moves left in the tree: the renamed item may have gone with its functions
                 homes = sorted(p for p in moves.get(src, ()) if p and p != src and (ROOT / p).is_file())
-                if "::" not in r["new_name"] and r["new_name"] not in defined_names(src) and not (
-                        seam and (ROOT / seam).is_file() and r["new_name"] in defined_names(seam)) and not any(
-                        r["new_name"] in defined_names(p) for p in homes):
+                there = "::" in r["new_name"] or r["new_name"] in defined_names(src) or (
+                        seam and (ROOT / seam).is_file() and r["new_name"] in defined_names(seam)) or any(
+                        r["new_name"] in defined_names(p) for p in homes)
+                if is_gone and there and "::" not in r["new_name"]:
+                    bad.append(f"{r['new_name']} is marked #gone and is still defined")
+                elif not is_gone and not there:
                     bad.append(f"{r['new_name']} is not defined in {src}"
                                + (f" nor in the files it moved into ({', '.join(homes)})" if homes else ""))
             else:
@@ -241,17 +257,25 @@ def check(path: Path) -> int:
                 seam = src[:-len(".cpp")] + "_callees.h" if src.endswith(".cpp") else ""
                 if seam and (ROOT / seam).is_file():
                     homes.append(seam)
-                if "::" not in r["new_name"] and not any(r["new_name"] in defined_names(p) for p in homes):
+                there = "::" in r["new_name"] or any(r["new_name"] in defined_names(p) for p in homes)
+                if is_gone and there and "::" not in r["new_name"]:
+                    bad.append(f"{r['new_name']} is marked #gone and is still defined")
+                elif not is_gone and not there:
                     bad.append(f"{r['new_name']} is defined in none of the files {src} moved into "
                                f"({', '.join(homes) or 'none in the tree'})")
         if not bad and r["kind"] == "qualify":
             # the source, if still in the tree, and the files the map moved its items into
             homes = ([src] if exists else []) + sorted(p for p in moves.get(src, ()) if p and p != src
                                                        and (ROOT / p).is_file())
-            if not any(named_in_full(p, r["new_name"]) for p in homes):
+            there = any(named_in_full(p, r["new_name"]) for p in homes)
+            if is_gone and there:
+                bad.append(f"{r['new_name']} is marked #gone and is still named")
+            elif not is_gone and not there:
                 bad.append(f"{r['new_name']} is not named in {src if exists else ', '.join(homes) or 'the tree'}")
         for b in bad:
             problems.append(f"{where}: {b}: {lines[i]}")
+    for g in sorted(gone - gone_used):
+        problems.append(f"{rel(path)}: the #gone line for {g[1]} ({g[0]}) matches no row")
     for p in problems:
         print(p)
     print(f"tu_renames --check: {len(rows)} rows, {len(problems)} problems")
