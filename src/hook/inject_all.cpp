@@ -892,6 +892,7 @@ namespace field_modes { void SelfTest(); }
 namespace field_o { void SelfTest(); }
 namespace game_last { void SelfTest(); }
 namespace gte_ratan2 { void SelfTest(); }
+namespace sound_x87 { void SelfTest(); }
 namespace name_grid { void SelfTest(); }
 namespace inventory_ops { void SelfTest(); }
 namespace item_use { void SelfTest(); }
@@ -1101,6 +1102,7 @@ void InjectAll() {
     TextMsgBoxFromItemUse_Inject();
     MenuItemUse_Inject();
     TitleFromItemUse_Inject();
+    if (bof3::WantsShadow("sound_x87")) sound_x87::SelfTest();          // x87 round X1-s: the six sound functions' edge seeds, before any inject binds them
     Sound_Inject();             // every call of its clones re-aimed at a recorder, its three Win32 import
                                 // operands moved onto recorders in the copies: order does not matter
     D3dDraw_Inject();           // every call of its clones re-aimed at a recorder, its four jump tables
