@@ -6,7 +6,6 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
-#include <emmintrin.h>
 #include <string>
 #include <type_traits>
 
@@ -37,6 +36,7 @@
 #include "game/map_rim.h"
 #include "game/msgbox.h"
 #include "game/pause_text.h"
+#include "game/platform/x87_convert.h"
 #include "game/psx_rest_callees.h"
 #include "game/quad_far_edge.h"
 #include "game/quick_menu.h"
@@ -77,6 +77,125 @@
 #include "render/render_backend.h"
 #include "render/render_shim.h"
 #include "os/os.h"
+
+namespace {
+
+// --- Capcom's x87 arithmetic in portable C++ (the x87 round, wave X1;
+// docs/x87-yield-round.md sections 2 and 8, docs/x87-control-word.md 2) ---
+//
+// Capcom's code runs under the control word 0x027F: each fadd, fsub, fmul and
+// fdiv rounds its result to a 53-bit significand, to nearest, keeping the
+// x87's wide exponent. Every chain this file transcribes starts from float or
+// 32-bit integer operands and stays far inside a double's exponent range (no
+// result above 2^300 in size, none nonzero below 2^-300), so each instruction
+// is the one `double` operation, rounded once, on every target (SSE2 on i686
+// and x86-64, NEON on ARM64; no contraction, -ffp-contract=off); and an `fstp
+// dword` is one rounding of that double to a float. A chain is written as its
+// instructions, in Capcom's order: Fld, then one call per instruction.
+//
+// What the double operation does not give alike on every target is the NaN,
+// so the NaN cases are made from the bits, as the x87 makes them:
+// - fld of a float quiets a signalling NaN (the quiet bit set, payload kept);
+// - with one NaN operand the result is that NaN, quieted;
+// - with two, a signalling NaN in memory against the quiet NaN on the stack
+//   gives the stack's; otherwise the larger significand, and of two equal
+//   significands the positive one;
+// - an invalid operation of two numbers (0 * inf, inf - inf, 0 / 0,
+//   inf / inf) gives the indefinite, 0xFFF8000000000000 (0xFFC00000 stored).
+// SSE2 takes the first operand of two NaNs, and NEON makes a positive default
+// NaN. Measured on the desktop's x87 under 0x027F: scratch probe
+// x1d-scratch/nan_probe.cpp, 1.79 M NaN operand pairs, 0 differ.
+namespace x87op {
+
+// A value in an x87 register under 0x027F.
+struct St {
+    double v;
+};
+
+inline bool IsNanF(std::uint32_t b) { return (b & 0x7FFFFFFFu) > 0x7F800000u; }
+inline bool IsNan(double d) { return (std::bit_cast<std::uint64_t>(d) & 0x7FFFFFFFFFFFFFFFull) > 0x7FF0000000000000ull; }
+
+// A float as an x87 register holds it: exact, a NaN quiet with its payload.
+inline double Widen(std::uint32_t b) {
+    if (!IsNanF(b)) return static_cast<double>(std::bit_cast<float>(b));
+    return std::bit_cast<double>(std::uint64_t{b >> 31} << 63 | 0x7FF8000000000000ull | std::uint64_t{b & 0x7FFFFFu} << 29);
+}
+
+// Of two quiet NaNs: the larger significand; at equal ones the positive.
+inline double Larger(double a, double b) {
+    const std::uint64_t x = std::bit_cast<std::uint64_t>(a), y = std::bit_cast<std::uint64_t>(b);
+    const std::uint64_t fx = x & 0xFFFFFFFFFFFFFull, fy = y & 0xFFFFFFFFFFFFFull;
+    if (fx != fy) return fx > fy ? a : b;
+    return (x >> 63) == 0 ? a : b;
+}
+
+enum class Op { kAdd, kSub, kSubr, kMul, kDiv, kDivr };
+
+// st(0) op b: b the other operand as a register holds it, `b_signalling` when
+// it is a float signalling NaN read from memory.
+inline St Apply(St a, double b, bool b_signalling, Op op) {
+    const bool an = IsNan(a.v), bn = IsNan(b);
+    if (an || bn) {
+        if (!bn) return a;
+        if (!an) return {b};
+        if (b_signalling) return a;
+        return {Larger(a.v, b)};
+    }
+    double r = 0;
+    switch (op) {
+    case Op::kAdd: r = a.v + b; break;
+    case Op::kSub: r = a.v - b; break;
+    case Op::kSubr: r = b - a.v; break;
+    case Op::kMul: r = a.v * b; break;
+    case Op::kDiv: r = a.v / b; break;
+    case Op::kDivr: r = b / a.v; break;
+    }
+    if (IsNan(r)) r = std::bit_cast<double>(0xFFF8000000000000ull);
+    return {r};
+}
+
+inline St Mem(St a, float m, Op op) {
+    const std::uint32_t b = std::bit_cast<std::uint32_t>(m);
+    return Apply(a, Widen(b), IsNanF(b) && (b & 0x400000u) == 0, op);
+}
+
+// fld dword m
+inline St Fld(float m) { return {Widen(std::bit_cast<std::uint32_t>(m))}; }
+// fild dword m: exact
+inline St Fild(std::int32_t m) { return {static_cast<double>(m)}; }
+// fild qword m, for a value below 2^32 (Capcom's zero-extended dword): exact
+inline St FildQ(std::uint32_t m) { return {static_cast<double>(m)}; }
+// fadd / fsub / fsubr / fmul / fdiv dword m
+inline St Fadd(St a, float m) { return Mem(a, m, Op::kAdd); }
+inline St Fsub(St a, float m) { return Mem(a, m, Op::kSub); }
+inline St Fsubr(St a, float m) { return Mem(a, m, Op::kSubr); }
+inline St Fmul(St a, float m) { return Mem(a, m, Op::kMul); }
+inline St Fdiv(St a, float m) { return Mem(a, m, Op::kDiv); }
+// fimul / fidiv dword m: the integer exact, never a NaN
+inline St Fimul(St a, std::int32_t m) { return Apply(a, static_cast<double>(m), false, Op::kMul); }
+inline St Fidiv(St a, std::int32_t m) { return Apply(a, static_cast<double>(m), false, Op::kDiv); }
+// Two registers: a op b (fmulp st(1): st(1) * st(0); fdivrp st(1): st(0) / st(1))
+inline St Fmul(St a, St b) { return Apply(a, b.v, false, Op::kMul); }
+inline St Fdiv(St a, St b) { return Apply(a, b.v, false, Op::kDiv); }
+
+// fstp dword: one rounding to nearest; a NaN keeps its sign and top payload.
+inline float Fstp(St a) {
+    if (!IsNan(a.v)) return static_cast<float>(a.v);
+    const std::uint64_t x = std::bit_cast<std::uint64_t>(a.v);
+    return std::bit_cast<float>(static_cast<std::uint32_t>(x >> 63) << 31 | 0x7F800000u | static_cast<std::uint32_t>((x & 0xFFFFFFFFFFFFFull) >> 29));
+}
+
+// call _ftol (0x5B9550): toward zero to 64 bits, the low dword
+inline std::uint32_t Ftol(St a) { return bof3::x87::Ftol(a.v); }
+
+}  // namespace x87op
+
+
+// fld a; fmul b; fstp
+inline float X87Mul(float a, float b) { return x87op::Fstp(x87op::Fmul(x87op::Fld(a), b)); }
+// --- end of the handlers' x87 helpers ---
+
+}  // namespace
 
 namespace {
 
@@ -129,13 +248,6 @@ void PutFloatBattleDraw(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v
 // --- the x87 sequences, as the handlers execute them (d3d_draw.cpp and
 // field_misc.cpp have the same; each rounds to the control word's precision
 // exactly as Capcom's) ---
-// fld a; fmul b; fstp
-inline float X87MulBattleDraw(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
-
 // fld a; fdiv b; fstp
 inline float X87DivBattleDraw(float a, float b) {
     float r;
@@ -170,8 +282,8 @@ battle_draw::U DrawModeBattleDraw() { return LongBattleDraw(AtBattleDraw(::bof3:
 // sx, sy = the scales times the corner's float x, y; sz its z as it is (a mov);
 // rhw = 0.1 / z; the diffuse as given. Specular, tu and tv are not written.
 void PutCorner(unsigned char* out, const unsigned char* xyz, battle_draw::U diffuse) {
-    PutFloatBattleDraw(out + 0x00, X87MulBattleDraw(D3d_ScaleX, FloatBattleDraw(xyz)));
-    PutFloatBattleDraw(out + 0x04, X87MulBattleDraw(D3d_ScaleY, FloatBattleDraw(xyz + 4)));
+    PutFloatBattleDraw(out + 0x00, X87Mul(D3d_ScaleX, FloatBattleDraw(xyz)));
+    PutFloatBattleDraw(out + 0x04, X87Mul(D3d_ScaleY, FloatBattleDraw(xyz + 4)));
     PutLongBattleDraw(out + 0x08, LongBattleDraw(xyz + 8));
     PutFloatBattleDraw(out + 0x0C, X87DivBattleDraw(FloatBattleDraw(AtBattleDraw(battle_draw::kRhwNumerator)), FloatBattleDraw(xyz + 8)));
     PutLongBattleDraw(out + 0x10, diffuse);
@@ -231,13 +343,6 @@ void PutWord(unsigned char* p, U v) {
 void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
-
-// fld a; fmul b; fstp
-inline float X87Mul(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
 
 // fld a; fdiv b; fstp
 inline float X87Div(float a, float b) {
@@ -583,13 +688,6 @@ float FloatAt(U address) { return Float(At(address)); }
 void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
-
-// fld a; fmul b; fstp
-inline float X87Mul(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
 
 // fld a; fdiv b; fstp
 inline float X87Div(float a, float b) {
@@ -985,13 +1083,6 @@ void PutFloatFieldMisc(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v)
 
 // --- the x87 sequences, as the draw handlers execute them (d3d_draw.cpp has the
 // same; each rounds to the control word's precision exactly as Capcom's) ---
-// fld a; fmul b; fstp
-inline float X87MulFieldMisc(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
-
 // fld a; fdiv b; fstp
 inline float X87DivFieldMisc(float a, float b) {
     float r;
@@ -1022,8 +1113,8 @@ field_misc::U DrawModeFieldMisc() { return LongFieldMisc(AtFieldMisc(::bof3::Img
 // sx, sy = the scales times the corner's float x, y; sz its z as it is (a mov);
 // rhw = 0.1 / z. Diffuse as given; specular, tu and tv are not written.
 void PutFlatCorner(unsigned char* out, const unsigned char* xyz, field_misc::U diffuse) {
-    PutFloatFieldMisc(out + 0x00, X87MulFieldMisc(D3d_ScaleX, FloatFieldMisc(xyz)));
-    PutFloatFieldMisc(out + 0x04, X87MulFieldMisc(D3d_ScaleY, FloatFieldMisc(xyz + 4)));
+    PutFloatFieldMisc(out + 0x00, X87Mul(D3d_ScaleX, FloatFieldMisc(xyz)));
+    PutFloatFieldMisc(out + 0x04, X87Mul(D3d_ScaleY, FloatFieldMisc(xyz + 4)));
     PutLongFieldMisc(out + 0x08, LongFieldMisc(xyz + 8));
     PutFloatFieldMisc(out + 0x0C, X87DivFieldMisc(FloatFieldMisc(AtFieldMisc(field_misc::kRhwNumerator)), FloatFieldMisc(xyz + 8)));
     PutLongFieldMisc(out + 0x10, diffuse);
@@ -1356,13 +1447,6 @@ float FloatAt(U address) { return Float(At(address)); }
 void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
-
-// fld a; fmul b; fstp
-inline float X87Mul(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
 
 // fld a; fdiv b; fstp
 inline float X87Div(float a, float b) {
@@ -3046,8 +3130,8 @@ std::int32_t D3d_DrawTile(const unsigned char* prim) {
     std::uint32_t diffuse;
     d3d_draw::g.prim_color(prim[4], prim[5], prim[6], prim[7], mode, &diffuse, nullptr);
     const float x = d3d_draw::Float(prim + 8), y = d3d_draw::Float(prim + 0xC), z = d3d_draw::Float(prim + 0x10);
-    const float left = d3d_draw::X87Mul(D3d_ScaleX, x);
-    const float top = d3d_draw::X87Mul(D3d_ScaleY, y);
+    const float left = X87Mul(D3d_ScaleX, x);
+    const float top = X87Mul(D3d_ScaleY, y);
     const float right = X87AddMul(d3d_draw::Float(prim + 0x14), x, D3d_ScaleX);
     const float bottom = X87AddMul(d3d_draw::Float(prim + 0x18), y, D3d_ScaleY);
     const float sz = d3d_draw::X87Pass(z);
@@ -3088,10 +3172,10 @@ std::int32_t D3d_DrawTile1(const unsigned char* prim) {
     d3d_rest::g.prim_color(prim[4], prim[5], prim[6], prim[7], d3d_rest::DrawMode(), &diffuse, nullptr);
     if (g_tile1_quad != 0) {
         const float x = d3d_rest::Float(prim + 8), y = d3d_rest::Float(prim + 0xC), z = d3d_rest::Float(prim + 0x10);
-        const float left = d3d_rest::X87Mul(D3d_ScaleX, x);
-        const float top = d3d_rest::X87Mul(D3d_ScaleY, y);
-        const float right = d3d_rest::X87Mul(D3d_ScaleX, x + 1.0f);
-        const float bottom = d3d_rest::X87Mul(D3d_ScaleY, y + 1.0f);
+        const float left = X87Mul(D3d_ScaleX, x);
+        const float top = X87Mul(D3d_ScaleY, y);
+        const float right = X87Mul(D3d_ScaleX, x + 1.0f);
+        const float bottom = X87Mul(D3d_ScaleY, y + 1.0f);
         const float rhw = d3d_rest::X87Div(d3d_rest::FloatAt(d3d_rest::kRhwNumerator), z);
         const float xs[4] = {left, right, left, right}, ys[4] = {top, top, bottom, bottom};
         for (d3d_rest::U i = 0; i < 4; ++i) {
