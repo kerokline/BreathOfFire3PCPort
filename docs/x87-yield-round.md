@@ -503,7 +503,7 @@ The owner's call:
 | Unit | State | Blocks | `asm_x87_live` |
 |---|---|---|---|
 | **X1-d** `platform/d3d.cpp` | merged (`x87/X1-d`, 13 commits to `e05b89b0`) | 26 of 26 in C++; no block stays asm | 111 to 85 |
-| **X1-s** `core/sound.cpp`, `platform/music.cpp`, `platform/gte.cpp` | **handed back, not merged**: one call open (below) | 7 of 7 in C++ on its branch (`x87/X1-s`, to `4e07bdb7`) | 111 to 104 on its branch |
+| **X1-s** `core/sound.cpp`, `platform/music.cpp`, `platform/gte.cpp` | merged (`x87/X1-s`, to `5416db47`) | 7 of 7 in C++ | with X1-d's: **78 in 42 files** |
 
 **X1-d.**
 
@@ -559,7 +559,7 @@ The owner's call:
   pixels: the state hash sees none, so a wrong vertex rounding that changes
   no game state is invisible to a route.
 
-**X1-s** (on its branch).
+**X1-s.**
 
 - `sound.cpp`'s four blocks and `music.cpp`'s two are `double` arithmetic
   operation by operation with the same NaN rules (`X87Nan`,
@@ -600,3 +600,42 @@ share one; removing a multi-line helper can rename other sites' keys in
 `data_census` (its `function_start` walks back to the nearest closing brace
 at column 0); `reloc_census` counts a hex literal that looks like an image
 address, so a bit mask is spelled as shifts.
+
+**Wave X1 closed (2026-12-05).** All 33 blocks are C++: `asm_x87_live` 111
+to **78 in 42 files**, no X1 block left (`tools/x87_blocks.py --check`: 78
+x87, 32 control-word, 121 functions). X1-s's second pass, on the round's tip
+with X1-d in it:
+
+- **`sound_fuzz.cpp` and `sound_rest_fuzz.cpp` run under `0x027F` alone**
+  (the owner's word). Only the word selection changed; round counts and seeds
+  are as they were; no function of either loop (23 and 9) still holds x87
+  asm, so none lost a round. `move_cmds_fuzz.cpp`'s log line says the same.
+- **`src/game/platform/x87_ops.h`** (namespace `bof3::x87`) is the one home
+  for the x87's arithmetic in C++: the register type, `Fld`, `Fild`,
+  `FildQ`, one function for each of `fadd`, `fsub`, `fsubr`, `fmul`, `fdiv`,
+  `fdivr`, `fimul`, `fidiv`, `fchs`, then `Fstp` and `Ftol`, with the NaN
+  rules of X1-d above written from the bits. `d3d.cpp` and `sound.cpp` use
+  it; their local copies are gone. The two files' rules were compared and
+  did not differ in any case. The header against the real x87 under
+  `0x027F` (six operations with and without `fchs`, `fidiv`, the fade's
+  step; 450 operand values of every NaN class): 2,439,900 inputs, 0
+  mismatches, built for i686 and for x86-64. `d3d.cpp`'s i686 object is
+  byte for byte the same before and after the move.
+- **The gate, on that merged tree:** the twelve groups each 0 mismatches;
+  **`BOF3X_SHADOW='*'` with nothing left out**: 952 s, every summary line 0
+  at the gate word, no Fatal (the only counts above 0 are `gte_ratan2`'s
+  logged runs under the two words the game does not set); the three
+  self-tests done (`x87_convert` 24.0 M comparisons against the x87, 0).
+  At the merge the coordinator regenerated the censuses and the map; every
+  python step of `checks.yml` passes.
+- **`Math_Ratan2`'s cost, timed again** (a million calls, three runs, one
+  other game process on the machine): about 0.57 microseconds a call
+  against 0.037 for the asm, 15.6 times, the same on i686 and x86-64. How
+  many calls a frame makes is not measured.
+- **Not verified:** anything run on ARM64 (the header and `atan2_dd.h` are
+  compiled there, not run; the Pi's codegen check of the wave is its lane);
+  the Linux build of the tip; the tip itself was not built again after the
+  merge (it is X1-s's tested tree with regenerated tables and docs on top).
+
+**Next:** the two-route sample of 8.5 (`combat`, `field_menu`, i686 and the
+based x86-64 exe), at the owner's word, then wave X2.

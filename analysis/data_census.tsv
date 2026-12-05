@@ -9226,116 +9226,116 @@ site	src/game/core/save_menu_fuzz.cpp	1048	global	PutByte	SaveMenu_Cursor_addr	0
 site	src/game/core/save_menu_fuzz.cpp	1085	global	At	at::kStepTable	0x6671f4	-	none	-	-	1
 site	src/game/core/save_menu_fuzz.cpp	1086	global	PutLong	at::kStepTable	0x6671f4	-	none	-	-	1
 site	src/game/core/save_menu_fuzz.cpp	1133	global	At	at::kStepTable	0x6671f4	-	none	-	-	1
-site	src/game/core/sound.cpp	94	record	PutLong	dst + i * 4	-	-	-	-	-	0
-site	src/game/core/sound.cpp	94	record	Long	src + i * 4	-	-	-	-	-	0
-site	src/game/core/sound.cpp	170	global	LongSaveMenu	save_menu::at::kStaging	0x92a0e0	-	exact	Save_Staging	unsigned char	0
-site	src/game/core/sound.cpp	377	record	Dword	entry + 4	-	base=Sound_Banks;stride=0x8	-	-	-	0
-site	src/game/core/sound.cpp	378	record	Dword	entry + 4	-	base=Sound_Banks;stride=0x8	-	-	-	0
-site	src/game/core/sound.cpp	379	record	Dword	entry + 4	-	base=Sound_Banks;stride=0x8	-	-	-	0
-site	src/game/core/sound.cpp	393	global	-	scena_sx2::at::kChannelsEnd	0x6bc924	-	none	-	-	0
-site	src/game/core/sound.cpp	446	global	LongSaveMenu	save_menu::at::kStreamTables	0x6653b0	-	none	-	-	0
-site	src/game/core/sound.cpp	454	global	AtSaveMenu	save_menu::at::kStreamFormat	0x666f9c	-	none	-	-	0
-site	src/game/core/sound.cpp	748	record	Long	record + kBankHeader	-	stride=0x384	-	-	-	0
-site	src/game/core/sound.cpp	767	record	PutLong	record + kBankHeader	-	stride=0x384	-	-	-	0
-site	src/game/core/sound.cpp	769	record	At	src + kBankHeader	-	via=Addr	-	-	-	0
-site	src/game/core/sound.cpp	774	record	Long	record + kBankHeader	-	stride=0x384	-	-	-	0
-site	src/game/core/sound.cpp	776	record	PutLong	entry + 4	-	stride=0x8	-	-	-	0
-site	src/game/core/sound.cpp	786	global	LongSaveMenu	save_menu::at::kStepTable	0x6671f4	-	none	-	-	0
-site	src/game/core/sound.cpp	812	global	AtSaveMenu	save_menu::at::kSummaries	0x905bc0	-	none	-	-	0
-site	src/game/core/sound.cpp	817	global	PutLongSaveMenu	save_menu::at::kSlotTop	0x8034d0	-	inside	MoveScript_PartyRecords+0x50	unsigned char	0
-site	src/game/core/sound.cpp	827	global	PutLongSaveMenu	save_menu::at::kFieldState	0x905d98	-	exact	Field_State	unsigned char *	0
-site	src/game/core/sound.cpp	828	global	PutLongSaveMenu	save_menu::at::kSpriteCurrent	0x937f88	-	exact	Sprite_Current	unsigned char *	0
-site	src/game/core/sound.cpp	858	global	LongSaveMenu	save_menu::at::kMenuTable	0x66720c	-	none	-	-	0
-site	src/game/core/sound.cpp	867	global	PutByte	save_menu::at::kCounter	0x929f04	-	none	-	-	0
-site	src/game/core/sound.cpp	875	global	Byte	save_menu::at::kCounter	0x929f04	-	none	-	-	0
-site	src/game/core/sound.cpp	876	global	PutByte	save_menu::at::kCounter	0x929f04	-	none	-	-	0
-site	src/game/core/sound.cpp	883	global	PutByte	save_menu::at::kMenuFlags	0x7dee44	-	none	-	-	0
-site	src/game/core/sound.cpp	883	global	Byte	save_menu::at::kMenuFlags	0x7dee44	-	none	-	-	0
-site	src/game/core/sound.cpp	890	global	PutByte	save_menu::at::kCounter	0x929f04	-	none	-	-	0
-site	src/game/core/sound.cpp	891	global	PutLongSaveMenu	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
-site	src/game/core/sound.cpp	904	global	PutByte	save_menu::at::kCounter	0x929f04	-	none	-	-	0
-site	src/game/core/sound.cpp	904	global	Byte	save_menu::at::kCounter	0x929f04	-	none	-	-	0
-site	src/game/core/sound.cpp	907	global	Byte	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
-site	src/game/core/sound.cpp	908	global	PutByte	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
-site	src/game/core/sound.cpp	910	global	Byte	save_menu::at::kCounter	0x929f04	-	none	-	-	0
-site	src/game/core/sound.cpp	924	global	Byte	save_menu::at::kMenuFlags	0x7dee44	-	none	-	-	0
-site	src/game/core/sound.cpp	925	global	LongSaveMenu	save_menu::at::kPressed	0x7e1bec	-	exact	Input_Pressed	unsigned short	0
-site	src/game/core/sound.cpp	942	global	-	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
-site	src/game/core/sound.cpp	990	global	-	save_menu::at::kCondFlagsEnd	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/core/sound.cpp	1007	global	LongSaveMenu	save_menu::at::kLoadTable	0x667228	-	none	-	-	0
-site	src/game/core/sound.cpp	1019	global	PutLongSaveMenu	save_menu::at::kSlotTop	0x8034d0	-	inside	MoveScript_PartyRecords+0x50	unsigned char	0
-site	src/game/core/sound.cpp	1052	global	LongSaveMenu	save_menu::at::kSlot	0x9036d4	-	exact	Rest2c_Slot	unsigned long	0
-site	src/game/core/sound.cpp	1057	global	LongSaveMenu	save_menu::at::kSlotTop	0x8034d0	-	inside	MoveScript_PartyRecords+0x50	unsigned char	0
-site	src/game/core/sound.cpp	1058	global	PutLongSaveMenu	save_menu::at::kSlotTop	0x8034d0	-	inside	MoveScript_PartyRecords+0x50	unsigned char	0
-site	src/game/core/sound.cpp	1062	global	LongSaveMenu	save_menu::at::kSlotTop	0x8034d0	-	inside	MoveScript_PartyRecords+0x50	unsigned char	0
-site	src/game/core/sound.cpp	1062	global	PutLongSaveMenu	save_menu::at::kSlotTop	0x8034d0	-	inside	MoveScript_PartyRecords+0x50	unsigned char	0
-site	src/game/core/sound.cpp	1062	global	LongSaveMenu	save_menu::at::kSlotTop	0x8034d0	-	inside	MoveScript_PartyRecords+0x50	unsigned char	0
-site	src/game/core/sound.cpp	1070	global	Byte	save_menu::at::kSummaries	0x905bc0	-	none	-	-	0
-site	src/game/core/sound.cpp	1116	global	PutLongSaveMenu	save_menu::at::kStaging	0x92a0e0	-	exact	Save_Staging	unsigned char	0
-site	src/game/core/sound.cpp	1117	global	AtSaveMenu	save_menu::at::kPath	0x904ba0	-	none	-	-	0
-site	src/game/core/sound.cpp	1117	global	AtSaveMenu	save_menu::at::kSaveName	0x664068	-	none	-	-	0
-site	src/game/core/sound.cpp	1121	global	AtSaveMenu	save_menu::at::kPath	0x904ba0	-	none	-	-	0
-site	src/game/core/sound.cpp	1126	global	LongSaveMenu	save_menu::at::kChecksum	0x92a150	-	inside	Save_Staging+0x70	unsigned char	0
-site	src/game/core/sound.cpp	1127	global	PutWord	save_menu::at::kChecksum	0x92a150	-	inside	Save_Staging+0x70	unsigned char	0
-site	src/game/core/sound.cpp	1130	global	Byte	save_menu::at::kStaging	0x92a0e0	-	exact	Save_Staging	unsigned char	0
-site	src/game/core/sound.cpp	1131	global	PutByte	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
-site	src/game/core/sound.cpp	1140	global	AtSaveMenu	save_menu::at::kPath	0x904ba0	-	none	-	-	0
-site	src/game/core/sound.cpp	1197	global	LongSaveMenu	save_menu::at::kSavedButtons	0x90469c	-	exact	SaveMenu_SavedButtons	unsigned long	0
-site	src/game/core/sound.cpp	1197	global	LongSaveMenu	save_menu::at::kSavedButtons	0x90469c	-	exact	SaveMenu_SavedButtons	unsigned long	0
-site	src/game/core/sound.cpp	1198	global	PutLongSaveMenu	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
-site	src/game/core/sound.cpp	1199	global	WordSaveMenu	save_menu::at::kSavedButtons	0x90469c	-	exact	SaveMenu_SavedButtons	unsigned long	0
-site	src/game/core/sound.cpp	1200	global	PutLongSaveMenu	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
-site	src/game/core/sound.cpp	1201	global	LongSaveMenu	save_menu::at::kSavedButtons	0x90469c	-	exact	SaveMenu_SavedButtons	unsigned long	0
+site	src/game/core/sound.cpp	95	record	PutLong	dst + i * 4	-	-	-	-	-	0
+site	src/game/core/sound.cpp	95	record	Long	src + i * 4	-	-	-	-	-	0
+site	src/game/core/sound.cpp	171	global	LongSaveMenu	save_menu::at::kStaging	0x92a0e0	-	exact	Save_Staging	unsigned char	0
+site	src/game/core/sound.cpp	390	record	Dword	entry + 4	-	base=Sound_Banks;stride=0x8	-	-	-	0
+site	src/game/core/sound.cpp	391	record	Dword	entry + 4	-	base=Sound_Banks;stride=0x8	-	-	-	0
+site	src/game/core/sound.cpp	392	record	Dword	entry + 4	-	base=Sound_Banks;stride=0x8	-	-	-	0
+site	src/game/core/sound.cpp	406	global	-	scena_sx2::at::kChannelsEnd	0x6bc924	-	none	-	-	0
+site	src/game/core/sound.cpp	459	global	LongSaveMenu	save_menu::at::kStreamTables	0x6653b0	-	none	-	-	0
+site	src/game/core/sound.cpp	467	global	AtSaveMenu	save_menu::at::kStreamFormat	0x666f9c	-	none	-	-	0
+site	src/game/core/sound.cpp	736	record	Long	record + kBankHeader	-	stride=0x384	-	-	-	0
+site	src/game/core/sound.cpp	755	record	PutLong	record + kBankHeader	-	stride=0x384	-	-	-	0
+site	src/game/core/sound.cpp	757	record	At	src + kBankHeader	-	via=Addr	-	-	-	0
+site	src/game/core/sound.cpp	762	record	Long	record + kBankHeader	-	stride=0x384	-	-	-	0
+site	src/game/core/sound.cpp	764	record	PutLong	entry + 4	-	stride=0x8	-	-	-	0
+site	src/game/core/sound.cpp	774	global	LongSaveMenu	save_menu::at::kStepTable	0x6671f4	-	none	-	-	0
+site	src/game/core/sound.cpp	800	global	AtSaveMenu	save_menu::at::kSummaries	0x905bc0	-	none	-	-	0
+site	src/game/core/sound.cpp	805	global	PutLongSaveMenu	save_menu::at::kSlotTop	0x8034d0	-	inside	MoveScript_PartyRecords+0x50	unsigned char	0
+site	src/game/core/sound.cpp	815	global	PutLongSaveMenu	save_menu::at::kFieldState	0x905d98	-	exact	Field_State	unsigned char *	0
+site	src/game/core/sound.cpp	816	global	PutLongSaveMenu	save_menu::at::kSpriteCurrent	0x937f88	-	exact	Sprite_Current	unsigned char *	0
+site	src/game/core/sound.cpp	846	global	LongSaveMenu	save_menu::at::kMenuTable	0x66720c	-	none	-	-	0
+site	src/game/core/sound.cpp	855	global	PutByte	save_menu::at::kCounter	0x929f04	-	none	-	-	0
+site	src/game/core/sound.cpp	863	global	Byte	save_menu::at::kCounter	0x929f04	-	none	-	-	0
+site	src/game/core/sound.cpp	864	global	PutByte	save_menu::at::kCounter	0x929f04	-	none	-	-	0
+site	src/game/core/sound.cpp	871	global	PutByte	save_menu::at::kMenuFlags	0x7dee44	-	none	-	-	0
+site	src/game/core/sound.cpp	871	global	Byte	save_menu::at::kMenuFlags	0x7dee44	-	none	-	-	0
+site	src/game/core/sound.cpp	878	global	PutByte	save_menu::at::kCounter	0x929f04	-	none	-	-	0
+site	src/game/core/sound.cpp	879	global	PutLongSaveMenu	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
+site	src/game/core/sound.cpp	892	global	PutByte	save_menu::at::kCounter	0x929f04	-	none	-	-	0
+site	src/game/core/sound.cpp	892	global	Byte	save_menu::at::kCounter	0x929f04	-	none	-	-	0
+site	src/game/core/sound.cpp	895	global	Byte	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
+site	src/game/core/sound.cpp	896	global	PutByte	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
+site	src/game/core/sound.cpp	898	global	Byte	save_menu::at::kCounter	0x929f04	-	none	-	-	0
+site	src/game/core/sound.cpp	912	global	Byte	save_menu::at::kMenuFlags	0x7dee44	-	none	-	-	0
+site	src/game/core/sound.cpp	913	global	LongSaveMenu	save_menu::at::kPressed	0x7e1bec	-	exact	Input_Pressed	unsigned short	0
+site	src/game/core/sound.cpp	930	global	-	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
+site	src/game/core/sound.cpp	978	global	-	save_menu::at::kCondFlagsEnd	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/core/sound.cpp	995	global	LongSaveMenu	save_menu::at::kLoadTable	0x667228	-	none	-	-	0
+site	src/game/core/sound.cpp	1007	global	PutLongSaveMenu	save_menu::at::kSlotTop	0x8034d0	-	inside	MoveScript_PartyRecords+0x50	unsigned char	0
+site	src/game/core/sound.cpp	1040	global	LongSaveMenu	save_menu::at::kSlot	0x9036d4	-	exact	Rest2c_Slot	unsigned long	0
+site	src/game/core/sound.cpp	1045	global	LongSaveMenu	save_menu::at::kSlotTop	0x8034d0	-	inside	MoveScript_PartyRecords+0x50	unsigned char	0
+site	src/game/core/sound.cpp	1046	global	PutLongSaveMenu	save_menu::at::kSlotTop	0x8034d0	-	inside	MoveScript_PartyRecords+0x50	unsigned char	0
+site	src/game/core/sound.cpp	1050	global	LongSaveMenu	save_menu::at::kSlotTop	0x8034d0	-	inside	MoveScript_PartyRecords+0x50	unsigned char	0
+site	src/game/core/sound.cpp	1050	global	PutLongSaveMenu	save_menu::at::kSlotTop	0x8034d0	-	inside	MoveScript_PartyRecords+0x50	unsigned char	0
+site	src/game/core/sound.cpp	1050	global	LongSaveMenu	save_menu::at::kSlotTop	0x8034d0	-	inside	MoveScript_PartyRecords+0x50	unsigned char	0
+site	src/game/core/sound.cpp	1058	global	Byte	save_menu::at::kSummaries	0x905bc0	-	none	-	-	0
+site	src/game/core/sound.cpp	1104	global	PutLongSaveMenu	save_menu::at::kStaging	0x92a0e0	-	exact	Save_Staging	unsigned char	0
+site	src/game/core/sound.cpp	1105	global	AtSaveMenu	save_menu::at::kPath	0x904ba0	-	none	-	-	0
+site	src/game/core/sound.cpp	1105	global	AtSaveMenu	save_menu::at::kSaveName	0x664068	-	none	-	-	0
+site	src/game/core/sound.cpp	1109	global	AtSaveMenu	save_menu::at::kPath	0x904ba0	-	none	-	-	0
+site	src/game/core/sound.cpp	1114	global	LongSaveMenu	save_menu::at::kChecksum	0x92a150	-	inside	Save_Staging+0x70	unsigned char	0
+site	src/game/core/sound.cpp	1115	global	PutWord	save_menu::at::kChecksum	0x92a150	-	inside	Save_Staging+0x70	unsigned char	0
+site	src/game/core/sound.cpp	1118	global	Byte	save_menu::at::kStaging	0x92a0e0	-	exact	Save_Staging	unsigned char	0
+site	src/game/core/sound.cpp	1119	global	PutByte	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
+site	src/game/core/sound.cpp	1128	global	AtSaveMenu	save_menu::at::kPath	0x904ba0	-	none	-	-	0
+site	src/game/core/sound.cpp	1185	global	LongSaveMenu	save_menu::at::kSavedButtons	0x90469c	-	exact	SaveMenu_SavedButtons	unsigned long	0
+site	src/game/core/sound.cpp	1185	global	LongSaveMenu	save_menu::at::kSavedButtons	0x90469c	-	exact	SaveMenu_SavedButtons	unsigned long	0
+site	src/game/core/sound.cpp	1186	global	PutLongSaveMenu	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
+site	src/game/core/sound.cpp	1187	global	WordSaveMenu	save_menu::at::kSavedButtons	0x90469c	-	exact	SaveMenu_SavedButtons	unsigned long	0
+site	src/game/core/sound.cpp	1188	global	PutLongSaveMenu	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
+site	src/game/core/sound.cpp	1189	global	LongSaveMenu	save_menu::at::kSavedButtons	0x90469c	-	exact	SaveMenu_SavedButtons	unsigned long	0
+site	src/game/core/sound.cpp	1190	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
+site	src/game/core/sound.cpp	1191	global	PutLongSaveMenu	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
+site	src/game/core/sound.cpp	1192	global	PutLongSaveMenu	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
+site	src/game/core/sound.cpp	1195	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
+site	src/game/core/sound.cpp	1196	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
+site	src/game/core/sound.cpp	1197	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
+site	src/game/core/sound.cpp	1198	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
+site	src/game/core/sound.cpp	1199	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
+site	src/game/core/sound.cpp	1200	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
+site	src/game/core/sound.cpp	1201	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
 site	src/game/core/sound.cpp	1202	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
-site	src/game/core/sound.cpp	1203	global	PutLongSaveMenu	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
-site	src/game/core/sound.cpp	1204	global	PutLongSaveMenu	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
-site	src/game/core/sound.cpp	1207	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
-site	src/game/core/sound.cpp	1208	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
-site	src/game/core/sound.cpp	1209	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
-site	src/game/core/sound.cpp	1210	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
-site	src/game/core/sound.cpp	1211	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
-site	src/game/core/sound.cpp	1212	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
-site	src/game/core/sound.cpp	1213	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
-site	src/game/core/sound.cpp	1214	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
-site	src/game/core/sound.cpp	1215	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
-site	src/game/core/sound.cpp	1228	global	LongSaveMenu	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
-site	src/game/core/sound.cpp	1228	global	LongSaveMenu	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
-site	src/game/core/sound.cpp	1228	global	LongSaveMenu	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
-site	src/game/core/sound.cpp	1229	global	PutLongSaveMenu	save_menu::at::kPosition	0x8034e0	-	exact	Cond_ByteFA	signed char	0
-site	src/game/core/sound.cpp	1230	global	PutLongSaveMenu	save_menu::at::kPosition	0x8034e0	-	exact	Cond_ByteFA	signed char	0
-site	src/game/core/sound.cpp	1231	global	LongSaveMenu	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
-site	src/game/core/sound.cpp	1232	global	PutLongSaveMenu	save_menu::at::kPosition	0x8034e0	-	exact	Cond_ByteFA	signed char	0
-site	src/game/core/sound.cpp	1233	global	PutLongSaveMenu	save_menu::at::kPosition	0x8034e0	-	exact	Cond_ByteFA	signed char	0
-site	src/game/core/sound.cpp	1234	global	Byte	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
-site	src/game/core/sound.cpp	1236	global	Byte	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
-site	src/game/core/sound.cpp	1238	global	Byte	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
-site	src/game/core/sound.cpp	1239	global	PutByte	save_menu::at::kCounters	0x903848	-	none	-	-	0
-site	src/game/core/sound.cpp	1240	global	Byte	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
-site	src/game/core/sound.cpp	1241	global	PutByte	save_menu::at::kCounters	0x903848	-	none	-	-	0
-site	src/game/core/sound.cpp	1242	global	PutByte	save_menu::at::kCounters	0x903848	-	none	-	-	0
-site	src/game/core/sound.cpp	1243	global	PutByte	save_menu::at::kCounters	0x903848	-	none	-	-	0
-site	src/game/core/sound.cpp	1250	global	LongSaveMenu	save_menu::at::kHeld	0x7e1be8	-	exact	Input_Held	unsigned short	0
-site	src/game/core/sound.cpp	1266	global	PutByte	save_menu::at::kMenuStates	0x929f02	-	exact	FieldS_Step	unsigned char	0
-site	src/game/core/sound.cpp	1267	global	PutByte	save_menu::at::kMenuStates	0x929f02	-	exact	FieldS_Step	unsigned char	0
-site	src/game/core/sound.cpp	1336	global	Byte	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
-site	src/game/core/sound.cpp	1337	global	Byte	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
-site	src/game/core/sound.cpp	1338	global	Byte	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
-site	src/game/core/sound.cpp	1355	global	Byte	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
-site	src/game/core/sound.cpp	1356	global	Byte	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
-site	src/game/core/sound.cpp	1357	global	Byte	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
-site	src/game/core/sound.cpp	1369	global	Byte	save_menu::at::kGrowthTable	0x667248	-	exact	NewGame_GrowthRolls	-	0
-site	src/game/core/sound.cpp	1369	global	Byte	save_menu::at::kGrowthTable	0x667248	-	exact	NewGame_GrowthRolls	-	0
-site	src/game/core/sound.cpp	1370	global	Byte	save_menu::at::kGrowthTable	0x667248	-	exact	NewGame_GrowthRolls	-	0
-site	src/game/core/sound.cpp	1371	global	-	save_menu::at::kGrowth	0x903640	-	none	-	-	0
-site	src/game/core/sound.cpp	1372	global	Byte	save_menu::at::kGrowthValues	0x667260	-	exact	NewGame_GrowthValues	-	0
-site	src/game/core/sound.cpp	1372	record	PutByte	out + k	-	table=0x903640;stride=0x5	-	-	-	0
-site	src/game/core/sound.cpp	1374	record	PutByte	out + k	-	table=0x903640;stride=0x5	-	-	-	0
-site	src/game/core/sound.cpp	1421	global	-	save_menu::at::kPieces	0x66726c	-	none	-	-	0
-site	src/game/core/sound.cpp	1423	record	Byte	e + 2	-	table=0x66726c;stride=0xa	-	-	-	0
-site	src/game/core/sound.cpp	1431	global	AtSaveMenu	save_menu::at::kSlotTop	0x8034d0	-	inside	MoveScript_PartyRecords+0x50	unsigned char	0
-site	src/game/core/sound.cpp	1431	global	AtSaveMenu	save_menu::at::kSummaries	0x905bc0	-	none	-	-	0
-site	src/game/core/sound.cpp	1441	global	AtSaveMenu	save_menu::at::kSummaries	0x905bc0	-	none	-	-	0
-site	src/game/core/sound.cpp	1459	global	LongShopStates2	shop_states2::at::kGameMode	0x66c7e8	-	exact	Game_Mode	unsigned short	0
+site	src/game/core/sound.cpp	1203	global	PutWord	save_menu::at::kButtons	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
+site	src/game/core/sound.cpp	1216	global	LongSaveMenu	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
+site	src/game/core/sound.cpp	1216	global	LongSaveMenu	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
+site	src/game/core/sound.cpp	1216	global	LongSaveMenu	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
+site	src/game/core/sound.cpp	1217	global	PutLongSaveMenu	save_menu::at::kPosition	0x8034e0	-	exact	Cond_ByteFA	signed char	0
+site	src/game/core/sound.cpp	1218	global	PutLongSaveMenu	save_menu::at::kPosition	0x8034e0	-	exact	Cond_ByteFA	signed char	0
+site	src/game/core/sound.cpp	1219	global	LongSaveMenu	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
+site	src/game/core/sound.cpp	1220	global	PutLongSaveMenu	save_menu::at::kPosition	0x8034e0	-	exact	Cond_ByteFA	signed char	0
+site	src/game/core/sound.cpp	1221	global	PutLongSaveMenu	save_menu::at::kPosition	0x8034e0	-	exact	Cond_ByteFA	signed char	0
+site	src/game/core/sound.cpp	1222	global	Byte	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
+site	src/game/core/sound.cpp	1224	global	Byte	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
+site	src/game/core/sound.cpp	1226	global	Byte	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
+site	src/game/core/sound.cpp	1227	global	PutByte	save_menu::at::kCounters	0x903848	-	none	-	-	0
+site	src/game/core/sound.cpp	1228	global	Byte	save_menu::at::kGameBlock	0x9039e0	-	none	-	-	0
+site	src/game/core/sound.cpp	1229	global	PutByte	save_menu::at::kCounters	0x903848	-	none	-	-	0
+site	src/game/core/sound.cpp	1230	global	PutByte	save_menu::at::kCounters	0x903848	-	none	-	-	0
+site	src/game/core/sound.cpp	1231	global	PutByte	save_menu::at::kCounters	0x903848	-	none	-	-	0
+site	src/game/core/sound.cpp	1238	global	LongSaveMenu	save_menu::at::kHeld	0x7e1be8	-	exact	Input_Held	unsigned short	0
+site	src/game/core/sound.cpp	1254	global	PutByte	save_menu::at::kMenuStates	0x929f02	-	exact	FieldS_Step	unsigned char	0
+site	src/game/core/sound.cpp	1255	global	PutByte	save_menu::at::kMenuStates	0x929f02	-	exact	FieldS_Step	unsigned char	0
+site	src/game/core/sound.cpp	1324	global	Byte	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
+site	src/game/core/sound.cpp	1325	global	Byte	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
+site	src/game/core/sound.cpp	1326	global	Byte	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
+site	src/game/core/sound.cpp	1343	global	Byte	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
+site	src/game/core/sound.cpp	1344	global	Byte	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
+site	src/game/core/sound.cpp	1345	global	Byte	save_menu::at::kRowBright	0x6bdf90	-	none	-	-	0
+site	src/game/core/sound.cpp	1357	global	Byte	save_menu::at::kGrowthTable	0x667248	-	exact	NewGame_GrowthRolls	-	0
+site	src/game/core/sound.cpp	1357	global	Byte	save_menu::at::kGrowthTable	0x667248	-	exact	NewGame_GrowthRolls	-	0
+site	src/game/core/sound.cpp	1358	global	Byte	save_menu::at::kGrowthTable	0x667248	-	exact	NewGame_GrowthRolls	-	0
+site	src/game/core/sound.cpp	1359	global	-	save_menu::at::kGrowth	0x903640	-	none	-	-	0
+site	src/game/core/sound.cpp	1360	global	Byte	save_menu::at::kGrowthValues	0x667260	-	exact	NewGame_GrowthValues	-	0
+site	src/game/core/sound.cpp	1360	record	PutByte	out + k	-	table=0x903640;stride=0x5	-	-	-	0
+site	src/game/core/sound.cpp	1362	record	PutByte	out + k	-	table=0x903640;stride=0x5	-	-	-	0
+site	src/game/core/sound.cpp	1409	global	-	save_menu::at::kPieces	0x66726c	-	none	-	-	0
+site	src/game/core/sound.cpp	1411	record	Byte	e + 2	-	table=0x66726c;stride=0xa	-	-	-	0
+site	src/game/core/sound.cpp	1419	global	AtSaveMenu	save_menu::at::kSlotTop	0x8034d0	-	inside	MoveScript_PartyRecords+0x50	unsigned char	0
+site	src/game/core/sound.cpp	1419	global	AtSaveMenu	save_menu::at::kSummaries	0x905bc0	-	none	-	-	0
+site	src/game/core/sound.cpp	1429	global	AtSaveMenu	save_menu::at::kSummaries	0x905bc0	-	none	-	-	0
+site	src/game/core/sound.cpp	1447	global	LongShopStates2	shop_states2::at::kGameMode	0x66c7e8	-	exact	Game_Mode	unsigned short	0
 site	src/game/core/task.cpp	46	record	At	bof3::addr::Task_Records + k * kRecordSize	-	base=Task_Records	-	-	-	0
 site	src/game/core/task.cpp	47	record	SetWord	record + kState	-	base=Task_Records;stride=0x20	-	-	-	0
 site	src/game/core/task.cpp	49	record	SetLong	record + kSavedEsp	-	base=Task_Records;stride=0x20	-	-	-	0
@@ -16451,8 +16451,8 @@ site	src/game/field/move_cmds_fuzz.cpp	440	record	SetLong	s + 0x6C	-	-	-	-	-	1
 site	src/game/field/move_cmds_fuzz.cpp	460	record	Long	s + 0x34	-	-	-	-	-	1
 site	src/game/field/move_cmds_fuzz.cpp	461	record	Long	s + 0x38	-	-	-	-	-	1
 site	src/game/field/move_cmds_fuzz.cpp	512	record	SetWord	s + 0x58	-	-	-	-	-	1
-site	src/game/field/move_cmds_fuzz.cpp	601	global	At	kScaleAt	0x5c4658	-	exact	MoveCmds_Scale	double	1
-site	src/game/field/move_cmds_fuzz.cpp	602	global	At	kInversePiAt	0x5c4650	-	exact	MoveCmds_InversePi	double	1
+site	src/game/field/move_cmds_fuzz.cpp	605	global	At	kScaleAt	0x5c4658	-	exact	MoveCmds_Scale	double	1
+site	src/game/field/move_cmds_fuzz.cpp	606	global	At	kInversePiAt	0x5c4650	-	exact	MoveCmds_InversePi	double	1
 site	src/game/field/move_groups.cpp	124	record	Word	Sprite_Current + 0x58	-	base=Sprite_Current	-	-	-	0
 site	src/game/field/move_groups.cpp	126	record	SetWord	Sprite_Current + 0x58	-	base=Sprite_Current	-	-	-	0
 site	src/game/field/move_groups.cpp	345	record	Long	rv::Bytes(ObjTrio) + 0x34	-	via=Bytes	-	-	-	0
@@ -23489,358 +23489,358 @@ site	src/game/platform/cell.cpp	88	record	PutLong	q + 4 * k	-	-	-	-	-	0
 site	src/game/platform/cell.cpp	90	record	Word	table + 2 * index	-	-	-	-	-	0
 site	src/game/platform/cell.cpp	91	record	PutWord	q + 2 * k	-	-	-	-	-	0
 site	src/game/platform/cfg.cpp	65	global	At	Key_Table_addr	0x7de7a8	-	exact	Key_Table	unsigned short	0
-site	src/game/platform/d3d.cpp	388	global	At	D3d_Device_addr	0x7cc350	-	exact	D3d_Device	void *	0
-site	src/game/platform/d3d.cpp	419	global	At	D3d_Vertices_addr + i * 0x20	0x7ca958	-	exact	D3d_Vertices	unsigned long	0
-site	src/game/platform/d3d.cpp	426	record	PutLong	out + 0x08	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	426	record	Long	xyz + 8	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	469	global	At	Gfx_DrawTpage_addr	0x7ded14	-	exact	Gfx_DrawTpage	unsigned short	0
-site	src/game/platform/d3d.cpp	475	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	480	global	At	Gfx_DrawTpage_addr	0x7ded14	-	exact	Gfx_DrawTpage	unsigned short	0
-site	src/game/platform/d3d.cpp	489	global	At	SpriteCell_Table_addr + (first + k) * 8u	0x6bea18	-	exact	SpriteCell_Table	unsigned char	0
-site	src/game/platform/d3d.cpp	490	record	Word	r + 4	-	stride=0x8	-	-	-	0
-site	src/game/platform/d3d.cpp	535	global	At	D3d_Device_addr	0x7cc350	-	exact	D3d_Device	void *	0
-site	src/game/platform/d3d.cpp	544	record	At	p + 6	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	545	global	At	Gfx_DrawEnable_addr - 1	0x7ded17	-	exact	Gfx_DrawEnable	unsigned char	0
-site	src/game/platform/d3d.cpp	545	record	At	p + 6	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	546	record	Word	p + 4	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	547	record	Long	p + 8	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	550	record	Long	key + 4	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	557	record	Long	p + 8	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	559	record	Long	key + 4	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	568	record	At	p + 8	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	570	record	Long	p + 0x10	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	570	record	Long	p + 0x14	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	615	record	At	p + 7	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	628	record	At	p + 8	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	635	record	At	p + 7	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	681	global	At	D3d_Device_addr	0x7cc350	-	exact	D3d_Device	void *	0
-site	src/game/platform/d3d.cpp	722	global	At	D3d_Vertices_addr + i * 0x20	0x7ca958	-	exact	D3d_Vertices	unsigned long	0
-site	src/game/platform/d3d.cpp	724	global	At	Gfx_DrawTpage_addr	0x7ded14	-	exact	Gfx_DrawTpage	unsigned short	0
-site	src/game/platform/d3d.cpp	731	record	PutLong	out + 0x08	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	731	record	Long	xyz + 8	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	778	global	At	Gfx_ScreenRect_addr	0x66b708	-	exact	Gfx_ScreenRect	long	0
-site	src/game/platform/d3d.cpp	1229	global	At	D3d_Device_addr	0x7cc350	-	exact	D3d_Device	void *	0
-site	src/game/platform/d3d.cpp	1270	record	PutLong	address + i * 4	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	1355	global	At	D3d_Device_addr	0x7cc350	-	exact	D3d_Device	void *	0
-site	src/game/platform/d3d.cpp	1361	global	At	D3d_Vertices_addr + i * 0x20	0x7ca958	-	exact	D3d_Vertices	unsigned long	0
-site	src/game/platform/d3d.cpp	1384	global	At	Gfx_DrawTpage_addr	0x7ded14	-	exact	Gfx_DrawTpage	unsigned short	0
-site	src/game/platform/d3d.cpp	1396	record	Word	prim + 0x18	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	1396	record	Word	prim + 0x1A	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	1424	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	1425	record	PutLong	out + 0x14	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	1430	global	At	Gfx_DrawTpage_addr	0x7ded14	-	exact	Gfx_DrawTpage	unsigned short	0
-site	src/game/platform/d3d.cpp	1430	record	Word	prim + 0x16	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	1433	global	At	Gfx_DrawTpage_addr	0x7ded14	-	exact	Gfx_DrawTpage	unsigned short	0
-site	src/game/platform/d3d.cpp	1532	record	Long	b + 0x10	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	1533	record	Long	b + 0x24	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	1574	record	Word	r + 4	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	1580	global	At	Gfx_PixelFormat_addr	0x7ded60	-	exact	Gfx_PixelFormat	unsigned long	0
-site	src/game/platform/d3d.cpp	1582	record	Word	r + 4	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	1591	record	Long	record + 4	-	stride=0x8	-	-	-	0
-site	src/game/platform/d3d.cpp	1674	record	Long	b + 0x10	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	1675	record	Long	b + 0x24	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	1930	record	Short	r + 2	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	1932	record	Short	r + 4	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	1933	record	Short	r + 6	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	1947	record	Short	r + 6	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2092	global	Long	display_env::kRenderFlags	0x6c3a4c	-	exact	Gfx_RenderFlags	unsigned char	0
-site	src/game/platform/d3d.cpp	2095	global	At	Gfx_ScreenRect_addr	0x66b708	-	exact	Gfx_ScreenRect	long	0
-site	src/game/platform/d3d.cpp	2095	global	At	Gfx_WindowRect_addr	0x6be1d0	-	exact	Gfx_WindowRect	long	0
-site	src/game/platform/d3d.cpp	2111	global	Long	display_env::kRenderFlags	0x6c3a4c	-	exact	Gfx_RenderFlags	unsigned char	0
-site	src/game/platform/d3d.cpp	2115	global	At	Gfx_ScreenRect_addr	0x66b708	-	exact	Gfx_ScreenRect	long	0
-site	src/game/platform/d3d.cpp	2115	global	At	Gfx_WindowRect_addr	0x6be1d0	-	exact	Gfx_WindowRect	long	0
-site	src/game/platform/d3d.cpp	2209	global	At	D3d_CaptureSurface_addr	0x7cadf8	-	exact	D3d_CaptureSurface	void *	0
-site	src/game/platform/d3d.cpp	2210	global	At	D3dRest_CaptureScale_addr	0x7cadf4	-	exact	D3dRest_CaptureScale	float	0
-site	src/game/platform/d3d.cpp	2213	global	At	D3d_CaptureSurface_addr	0x7cadf8	-	exact	D3d_CaptureSurface	void *	0
-site	src/game/platform/d3d.cpp	2214	global	At	D3dRest_CaptureW_addr	0x7cadec	-	exact	D3dRest_CaptureW	unsigned short	0
-site	src/game/platform/d3d.cpp	2214	global	At	kCaptureTexW	0x7cadf0	-	none	-	-	0
-site	src/game/platform/d3d.cpp	2215	global	At	kCaptureTexH	0x7cadf2	-	none	-	-	0
-site	src/game/platform/d3d.cpp	2216	global	At	kCaptureTexH	0x7cadf2	-	none	-	-	0
-site	src/game/platform/d3d.cpp	2216	global	At	kCaptureTexW	0x7cadf0	-	none	-	-	0
-site	src/game/platform/d3d.cpp	2217	global	At	D3d_CaptureTexSurface_addr	0x7cadfc	-	exact	D3d_CaptureTexSurface	void *	0
-site	src/game/platform/d3d.cpp	2218	global	At	D3d_CaptureTexture_addr	0x7cae00	-	exact	D3d_CaptureTexture	void *	0
-site	src/game/platform/d3d.cpp	2220	global	At	kCaptureTexW	0x7cadf0	-	none	-	-	0
-site	src/game/platform/d3d.cpp	2224	global	At	D3dRest_CaptureScale_addr	0x7cadf4	-	exact	D3dRest_CaptureScale	float	0
-site	src/game/platform/d3d.cpp	2233	record	Long	desc + 0x24	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2236	record	Long	desc + 0x24	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2240	record	Long	desc + 0x10	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2245	record	At	from + at	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2249	record	At	from + at	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2258	global	At	D3dRest_CaptureW_addr	0x7cadec	-	exact	D3dRest_CaptureW	unsigned short	0
-site	src/game/platform/d3d.cpp	2274	record	PutLong	d + 0x48	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2289	record	PutLong	desc.b + 0xC	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2290	record	PutLong	desc.b + 8	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2291	record	PutLong	desc.b + 0x68	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2292	record	PutLong	desc.b + 4	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2293	record	PutLong	desc.b + 0x6C	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2294	global	At	kFormats	0x7ded80	-	none	-	-	0
-site	src/game/platform/d3d.cpp	2295	global	Long	tex_page::kDirectDraw	0x7cc334	-	exact	Dd_DirectDraw	void *	0
-site	src/game/platform/d3d.cpp	2307	record	PutLong	desc.b + 0xC	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2308	record	PutLong	desc.b + 4	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2309	record	PutLong	desc.b + 0x68	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2310	record	PutLong	desc.b + 0x6C	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2311	record	PutLong	desc.b + 0x78	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2312	record	PutLong	desc.b + 8	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2313	global	At	kFormats	0x7ded80	-	none	-	-	0
-site	src/game/platform/d3d.cpp	2314	global	Long	tex_page::kDirectDraw	0x7cc334	-	exact	Dd_DirectDraw	void *	0
-site	src/game/platform/d3d.cpp	2316	global	At	kTexture2Iid	0x5c4488	-	none	-	-	0
-site	src/game/platform/d3d.cpp	2332	global	Long	kMinTexWidth	0x7cc2e4	-	inside	D3d_DeviceDesc+0xac	unsigned char	0
-site	src/game/platform/d3d.cpp	2335	global	Long	kMinTexHeight	0x7cc2e8	-	inside	D3d_DeviceDesc+0xb0	unsigned char	0
-site	src/game/platform/d3d.cpp	2339	global	Long	kMaxTexWidth	0x7cc2ec	-	inside	D3d_DeviceDesc+0xb4	unsigned char	0
-site	src/game/platform/d3d.cpp	2341	global	Long	kMaxTexHeight	0x7cc2f0	-	inside	D3d_DeviceDesc+0xb8	unsigned char	0
-site	src/game/platform/d3d.cpp	2365	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	2434	global	At	D3d_ShadeModeCache_addr	0x6c3a44	-	exact	D3d_ShadeModeCache	unsigned long	0
-site	src/game/platform/d3d.cpp	2470	record	Word	prim + 0x14	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2471	record	Word	prim + 0x24	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2471	record	Word	prim + 0x34	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2476	record	Word	prim + 0x26	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2480	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	2481	record	PutLong	out + 0x14	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	2483	record	PutLong	d3d_rest::Vertex(3) + 8	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	2488	record	Word	prim + 0x16	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2488	record	Word	prim + 0x26	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2490	record	Word	prim + 0x26	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2491	record	Word	prim + 0x26	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2492	record	Word	prim + 0x26	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2515	global	At	Gfx_TexCache_addr + static_cast<d3d_draw::U>(page * 32 + slo	0x6c3f40	-	exact	Gfx_TexCache	unsigned char	0
-site	src/game/platform/d3d.cpp	2517	record	Long	e + 0x14	-	stride=0x20	-	-	-	0
-site	src/game/platform/d3d.cpp	2530	global	At	Gfx_TexCacheKey_addr	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2532	record	Short	key + 2	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2532	record	Short	key + 4	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2533	record	Short	key + 6	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2579	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2579	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2580	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2580	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2583	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2583	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2584	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2584	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2588	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2588	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2599	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2599	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2600	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2600	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2601	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2601	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2604	record	At	entry + 2	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2605	record	PutLong	entry + 4	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2607	record	PutLong	entry + 0x14	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2611	record	At	entry + 0x14	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2619	global	Long	tex_page::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	2620	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2620	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2621	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2621	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2622	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2622	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
-site	src/game/platform/d3d.cpp	2623	global	Long	tex_page::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	2625	record	At	entry + 2	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2626	record	PutLong	entry + 4	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2629	global	Long	tex_page::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	2630	record	Long	entry + 0x14	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2634	record	PutLong	entry + 8	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2635	record	PutLong	entry + 0xC	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2668	record	Short	entry + 0xA	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2668	record	Short	entry + 8	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2674	record	Long	entry + 0x10	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2675	record	Short	entry + 0xC	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2675	record	Short	entry + 0xE	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2676	record	Long	entry + 0x10	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2679	global	Long	tex_page::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	2680	record	Short	entry + 0xC	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2680	record	Short	entry + 0xE	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2681	global	Long	tex_page::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	2682	global	Long	tex_page::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	2682	record	Long	entry + 0x10	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2685	record	At	entry + 2	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2691	record	Short	entry + 0xC	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2691	record	Short	entry + 0xE	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2693	record	Short	entry + 0xC	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2693	record	Short	entry + 0xE	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2695	global	Long	tex_page::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	2695	record	Long	entry + 0x10	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2696	record	At	entry + 2	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2696	record	PutLong	entry + 4	-	stride=0x18	-	-	-	0
-site	src/game/platform/d3d.cpp	2742	record	Word	prim + 0x16	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2742	record	Word	prim + 0xE	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2743	global	At	Gfx_PixelFormat_addr	0x7ded60	-	exact	Gfx_PixelFormat	unsigned long	0
-site	src/game/platform/d3d.cpp	2744	record	Long	format + 0x14	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2744	record	Long	format + 0x8	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2745	record	Long	format + 0x18	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2745	record	Long	format + 0xC	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2746	record	Long	format + 0x10	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2746	record	Long	format + 0x4	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2776	global	At	Gfx_VramShadow_addr + offset + column	0x6c9f44	-	exact	Gfx_VramShadow	unsigned short	0
-site	src/game/platform/d3d.cpp	2780	global	At	Gfx_PixelFormat_addr + 3	0x7ded63	-	inside	Gfx_PixelFormat+0x3	unsigned long	0
-site	src/game/platform/d3d.cpp	2780	record	Word	palette + index * 2	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2781	record	Long	palette + index * 4	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2803	record	Word	prim + 0x26	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2807	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	2808	record	PutLong	out + 0x14	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	2812	record	Word	prim + 0x16	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2812	record	Word	prim + 0x26	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2813	record	Word	prim + 0x26	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2814	record	Word	prim + 0x26	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2815	record	Word	prim + 0x26	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2846	record	Word	prim + 0x2A	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2852	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	2853	record	PutLong	out + 0x14	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	2856	record	Word	prim + 0x16	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2856	record	Word	prim + 0x2A	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2859	record	Word	prim + 0x2A	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	2890	record	Word	prim + 0x2A	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2896	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	2897	record	PutLong	out + 0x14	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	2901	record	Word	prim + 0x16	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2901	record	Word	prim + 0x2A	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2904	record	Word	prim + 0x2A	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	2972	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	2988	global	At	Gfx_DrawTpage_addr	0x7ded14	-	exact	Gfx_DrawTpage	unsigned short	0
-site	src/game/platform/d3d.cpp	3005	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	3010	global	At	Gfx_DrawTpage_addr	0x7ded14	-	exact	Gfx_DrawTpage	unsigned short	0
-site	src/game/platform/d3d.cpp	3044	record	PutLong	out + 0x08	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	3044	record	Long	prim + 0x10	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	3046	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	3057	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	3090	global	At	D3d_Vertices_addr	0x7ca958	-	exact	D3d_Vertices	unsigned long	0
-site	src/game/platform/d3d.cpp	3094	record	Short	in + 8	-	stride=0x8	-	-	-	0
-site	src/game/platform/d3d.cpp	3095	record	Short	in + 0xA	-	stride=0x8	-	-	-	0
-site	src/game/platform/d3d.cpp	3096	record	PutLong	out + 0x08	-	stride=0x20	-	-	-	0
-site	src/game/platform/d3d.cpp	3097	record	PutLong	out + 0x0C	-	stride=0x20	-	-	-	0
-site	src/game/platform/d3d.cpp	3098	record	PutLong	out + 0x10	-	stride=0x20	-	-	-	0
-site	src/game/platform/d3d.cpp	3099	record	PutLong	out + 0x14	-	stride=0x20	-	-	-	0
-site	src/game/platform/d3d.cpp	3109	global	At	kInv32	0x5c4618	-	exact	Glyph_InverseTexels	double	0
-site	src/game/platform/d3d.cpp	3123	record	Word	prim + 0x16	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	3123	record	Word	prim + 0xE	-	param	-	-	-	0
-site	src/game/platform/d3d.cpp	3151	global	At	Font_TexCache_addr + i * kEntry	0x7c9f50	-	exact	Font_TexCache	unsigned char	0
-site	src/game/platform/d3d.cpp	3152	global	At	Gfx_ClutRows_addr + (clut >> 6) * 8	0x6c2a40	-	exact	Gfx_ClutRows	unsigned long	0
-site	src/game/platform/d3d.cpp	3152	record	Word	e + 2	-	stride=0x14	-	-	-	0
-site	src/game/platform/d3d.cpp	3152	record	Long	e + 4	-	stride=0x14	-	-	-	0
-site	src/game/platform/d3d.cpp	3153	record	Word	e + 0x10	-	stride=0x14	-	-	-	0
-site	src/game/platform/d3d.cpp	3187	global	At	Font_TexCache_addr + i * kEntry + 0xC	0x7c9f50	-	exact	Font_TexCache	unsigned char	0
-site	src/game/platform/d3d.cpp	3189	global	At	Font_TexCache_addr + i * kEntry + 0x10	0x7c9f50	-	exact	Font_TexCache	unsigned char	0
-site	src/game/platform/d3d.cpp	3190	global	At	Font_TexCache_addr + i * kEntry + 0x11	0x7c9f50	-	exact	Font_TexCache	unsigned char	0
-site	src/game/platform/d3d.cpp	3212	global	Long	kGlyphData	0x7cc35c	-	exact	Font_GlyphData	void *	0
-site	src/game/platform/d3d.cpp	3221	record	PutLong	entry + 0xC	-	stride=0x14	-	-	-	0
-site	src/game/platform/d3d.cpp	3229	record	At	entry + 0xC	-	stride=0x14	-	-	-	0
-site	src/game/platform/d3d.cpp	3236	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	3238	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	3241	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	3245	record	PutWord	entry + 2	-	stride=0x14	-	-	-	0
-site	src/game/platform/d3d.cpp	3246	global	Long	tex_cells::kClutRows	0x6c2a40	-	exact	Gfx_ClutRows	unsigned long	0
-site	src/game/platform/d3d.cpp	3246	record	PutLong	entry + 4	-	stride=0x14	-	-	-	0
-site	src/game/platform/d3d.cpp	3272	record	Word	prim + 0x1E	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	3273	record	Word	prim + 0x18	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	3273	record	Word	prim + 0x1A	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	3273	record	Word	prim + 0x1C	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	3273	record	Word	prim + 0x1E	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	3274	global	At	D3d_CellTexCache_addr + static_cast<d3d_draw::U>(index) * kC	0x7cae38	-	exact	D3d_CellTexCache	unsigned char	0
-site	src/game/platform/d3d.cpp	3277	record	Short	e + 8	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3278	record	Short	e + 0xA	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3279	record	Short	e + 0xC	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3280	record	Short	e + 0xE	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3282	record	Word	e + 0	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3282	record	Word	e + 2	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3283	record	Word	e + 4	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3283	record	Word	e + 6	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3313	record	PutLong	out + 0x08	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	3314	record	PutLong	out + 0x0C	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	3315	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	3316	record	PutLong	out + 0x14	-	via=Vertex	-	-	-	0
-site	src/game/platform/d3d.cpp	3321	record	Word	prim + 0x1E	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	3339	global	At	D3d_CellTexCache_addr + i * kCellEntry	0x7cae38	-	exact	D3d_CellTexCache	unsigned char	0
-site	src/game/platform/d3d.cpp	3345	record	Word	e + 0x10	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3345	record	Word	e + 0x12	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3348	global	At	SpriteCell_Table_addr + first * 8 + k	0x6bea18	-	exact	SpriteCell_Table	unsigned char	0
-site	src/game/platform/d3d.cpp	3349	record	Long	e + 0x18	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3350	global	At	Gfx_ClutRows_addr + (clut >> 6) * 8	0x6c2a40	-	exact	Gfx_ClutRows	unsigned long	0
-site	src/game/platform/d3d.cpp	3350	record	Word	e + 0x14	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3350	record	Long	e + 0x1C	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3355	record	Word	e + 0x14	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3355	record	Word	e + 0x16	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3356	record	Word	e + 0x16	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3375	global	At	D3d_CellTexCache_addr + i * kCellEntry	0x7cae38	-	exact	D3d_CellTexCache	unsigned char	0
-site	src/game/platform/d3d.cpp	3376	record	PutWord	e + 0x16	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3376	record	Word	e + 0x16	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3377	record	PutWord	e + 0x14	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3378	record	Long	e + 0x24	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3414	global	Long	kBackdrop	0x6bea00	-	exact	Dd_CellBackdrop	void *	0
-site	src/game/platform/d3d.cpp	3417	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	3424	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	3427	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	3431	record	PutWord	entry + 8	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3432	record	PutWord	entry + 0xA	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3433	record	PutWord	entry + 0xC	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3434	record	PutWord	entry + 0xE	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3435	record	PutWord	entry + 0	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3436	record	PutWord	entry + 2	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3437	record	PutWord	entry + 0x12	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3438	record	PutWord	entry + 0x10	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3439	record	PutLong	entry + 0x18	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3440	global	Long	tex_cells::kClutRows	0x6c2a40	-	exact	Gfx_ClutRows	unsigned long	0
-site	src/game/platform/d3d.cpp	3440	record	PutLong	entry + 0x1C	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3443	record	Word	entry + 0	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3443	record	Word	entry + 2	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3446	record	At	entry + 0x20	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3448	record	Long	entry + 0x20	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3449	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	3451	record	Word	entry + 0	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3451	record	PutWord	entry + 4	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3452	record	Word	entry + 2	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3452	record	PutWord	entry + 6	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3455	global	Long	kDevice	0x7cc350	-	exact	D3d_Device	void *	0
-site	src/game/platform/d3d.cpp	3457	record	Word	entry + 0	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3457	record	Word	entry + 2	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3458	record	At	entry + 0x20	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3459	record	At	entry + 0x24	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3461	record	Word	entry + 0	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3463	record	Word	entry + 2	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3464	record	PutWord	entry + 2	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3466	record	PutWord	entry + 0	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3468	record	Word	entry + 2	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3470	record	Long	entry + 0x20	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3471	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	3473	record	PutWord	entry + 4	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3474	record	PutWord	entry + 6	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3475	global	Long	kDevice	0x7cc350	-	exact	D3d_Device	void *	0
-site	src/game/platform/d3d.cpp	3484	record	Long	entry + 0x24	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3486	record	Long	entry + 0x20	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3505	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	3508	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	3510	global	Long	tex_cells::kClutRows	0x6c2a40	-	exact	Gfx_ClutRows	unsigned long	0
-site	src/game/platform/d3d.cpp	3510	record	PutLong	entry + 0x1C	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3511	record	Short	entry + 0xA	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3511	record	Short	entry + 0xC	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3511	record	Short	entry + 8	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3512	record	Short	entry + 0xE	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3514	record	Word	entry + 0	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3514	record	Word	entry + 2	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3516	record	Long	entry + 0x20	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3517	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	3521	global	Long	kDevice	0x7cc350	-	exact	D3d_Device	void *	0
-site	src/game/platform/d3d.cpp	3522	record	Long	entry + 0x20	-	stride=0x28	-	-	-	0
-site	src/game/platform/d3d.cpp	3523	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
-site	src/game/platform/d3d.cpp	3525	global	Long	kDevice	0x7cc350	-	exact	D3d_Device	void *	0
-site	src/game/platform/d3d.cpp	3541	global	Long	kViewport	0x7cc354	-	exact	D3d_Viewport	void *	0
-site	src/game/platform/d3d.cpp	3717	global	Long	psx_rest::kRenderFlags	0x6c3a4c	-	exact	Gfx_RenderFlags	unsigned char	0
-site	src/game/platform/d3d.cpp	3724	global	PutLong	psx_rest::kDirectDraw	0x7cc334	-	exact	Dd_DirectDraw	void *	0
-site	src/game/platform/d3d.cpp	3735	record	PutLong	at - 4	-	stride=0x8	-	-	-	0
-site	src/game/platform/d3d.cpp	3830	record	Ptr	base + static_cast<psx_rest::U>(code) * 4	-	-	-	-	-	0
-site	src/game/platform/d3d.cpp	3831	global	At	kErrorCaption	0x66bc1c	-	none	-	-	0
-site	src/game/platform/d3d.cpp	3905	record	SetDword	desc + 0x00	-	base=Snd_BufferDesc	-	-	-	0
-site	src/game/platform/d3d.cpp	3906	record	SetDword	desc + 0x04	-	base=Snd_BufferDesc	-	-	-	0
-site	src/game/platform/d3d.cpp	3907	record	SetDword	desc + 0x08	-	base=Snd_BufferDesc	-	-	-	0
-site	src/game/platform/d3d.cpp	3908	record	SetDword	desc + 0x0C	-	base=Snd_BufferDesc	-	-	-	0
-site	src/game/platform/d3d.cpp	3909	record	SetDword	desc + 0x10	-	base=Snd_BufferDesc	-	-	-	0
-site	src/game/platform/d3d.cpp	3917	record	SetWord	format + 0x00	-	base=Snd_WaveFormat	-	-	-	0
-site	src/game/platform/d3d.cpp	3918	record	SetWord	format + 0x02	-	base=Snd_WaveFormat	-	-	-	0
-site	src/game/platform/d3d.cpp	3919	record	SetWord	format + 0x0C	-	base=Snd_WaveFormat	-	-	-	0
-site	src/game/platform/d3d.cpp	3920	record	SetDword	format + 0x04	-	base=Snd_WaveFormat	-	-	-	0
-site	src/game/platform/d3d.cpp	3921	record	SetDword	format + 0x08	-	base=Snd_WaveFormat	-	-	-	0
-site	src/game/platform/d3d.cpp	3922	record	SetWord	format + 0x0E	-	base=Snd_WaveFormat	-	-	-	0
-site	src/game/platform/d3d.cpp	3923	record	SetWord	format + 0x10	-	base=Snd_WaveFormat	-	-	-	0
+site	src/game/platform/d3d.cpp	277	global	At	D3d_Device_addr	0x7cc350	-	exact	D3d_Device	void *	0
+site	src/game/platform/d3d.cpp	308	global	At	D3d_Vertices_addr + i * 0x20	0x7ca958	-	exact	D3d_Vertices	unsigned long	0
+site	src/game/platform/d3d.cpp	315	record	PutLong	out + 0x08	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	315	record	Long	xyz + 8	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	358	global	At	Gfx_DrawTpage_addr	0x7ded14	-	exact	Gfx_DrawTpage	unsigned short	0
+site	src/game/platform/d3d.cpp	364	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	369	global	At	Gfx_DrawTpage_addr	0x7ded14	-	exact	Gfx_DrawTpage	unsigned short	0
+site	src/game/platform/d3d.cpp	378	global	At	SpriteCell_Table_addr + (first + k) * 8u	0x6bea18	-	exact	SpriteCell_Table	unsigned char	0
+site	src/game/platform/d3d.cpp	379	record	Word	r + 4	-	stride=0x8	-	-	-	0
+site	src/game/platform/d3d.cpp	424	global	At	D3d_Device_addr	0x7cc350	-	exact	D3d_Device	void *	0
+site	src/game/platform/d3d.cpp	433	record	At	p + 6	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	434	global	At	Gfx_DrawEnable_addr - 1	0x7ded17	-	exact	Gfx_DrawEnable	unsigned char	0
+site	src/game/platform/d3d.cpp	434	record	At	p + 6	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	435	record	Word	p + 4	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	436	record	Long	p + 8	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	439	record	Long	key + 4	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	446	record	Long	p + 8	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	448	record	Long	key + 4	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	457	record	At	p + 8	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	459	record	Long	p + 0x10	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	459	record	Long	p + 0x14	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	504	record	At	p + 7	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	517	record	At	p + 8	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	524	record	At	p + 7	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	570	global	At	D3d_Device_addr	0x7cc350	-	exact	D3d_Device	void *	0
+site	src/game/platform/d3d.cpp	611	global	At	D3d_Vertices_addr + i * 0x20	0x7ca958	-	exact	D3d_Vertices	unsigned long	0
+site	src/game/platform/d3d.cpp	613	global	At	Gfx_DrawTpage_addr	0x7ded14	-	exact	Gfx_DrawTpage	unsigned short	0
+site	src/game/platform/d3d.cpp	620	record	PutLong	out + 0x08	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	620	record	Long	xyz + 8	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	667	global	At	Gfx_ScreenRect_addr	0x66b708	-	exact	Gfx_ScreenRect	long	0
+site	src/game/platform/d3d.cpp	1118	global	At	D3d_Device_addr	0x7cc350	-	exact	D3d_Device	void *	0
+site	src/game/platform/d3d.cpp	1159	record	PutLong	address + i * 4	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	1244	global	At	D3d_Device_addr	0x7cc350	-	exact	D3d_Device	void *	0
+site	src/game/platform/d3d.cpp	1250	global	At	D3d_Vertices_addr + i * 0x20	0x7ca958	-	exact	D3d_Vertices	unsigned long	0
+site	src/game/platform/d3d.cpp	1273	global	At	Gfx_DrawTpage_addr	0x7ded14	-	exact	Gfx_DrawTpage	unsigned short	0
+site	src/game/platform/d3d.cpp	1285	record	Word	prim + 0x18	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	1285	record	Word	prim + 0x1A	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	1313	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	1314	record	PutLong	out + 0x14	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	1319	global	At	Gfx_DrawTpage_addr	0x7ded14	-	exact	Gfx_DrawTpage	unsigned short	0
+site	src/game/platform/d3d.cpp	1319	record	Word	prim + 0x16	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	1322	global	At	Gfx_DrawTpage_addr	0x7ded14	-	exact	Gfx_DrawTpage	unsigned short	0
+site	src/game/platform/d3d.cpp	1421	record	Long	b + 0x10	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	1422	record	Long	b + 0x24	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	1463	record	Word	r + 4	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	1469	global	At	Gfx_PixelFormat_addr	0x7ded60	-	exact	Gfx_PixelFormat	unsigned long	0
+site	src/game/platform/d3d.cpp	1471	record	Word	r + 4	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	1480	record	Long	record + 4	-	stride=0x8	-	-	-	0
+site	src/game/platform/d3d.cpp	1563	record	Long	b + 0x10	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	1564	record	Long	b + 0x24	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	1819	record	Short	r + 2	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	1821	record	Short	r + 4	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	1822	record	Short	r + 6	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	1836	record	Short	r + 6	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	1981	global	Long	display_env::kRenderFlags	0x6c3a4c	-	exact	Gfx_RenderFlags	unsigned char	0
+site	src/game/platform/d3d.cpp	1984	global	At	Gfx_ScreenRect_addr	0x66b708	-	exact	Gfx_ScreenRect	long	0
+site	src/game/platform/d3d.cpp	1984	global	At	Gfx_WindowRect_addr	0x6be1d0	-	exact	Gfx_WindowRect	long	0
+site	src/game/platform/d3d.cpp	2000	global	Long	display_env::kRenderFlags	0x6c3a4c	-	exact	Gfx_RenderFlags	unsigned char	0
+site	src/game/platform/d3d.cpp	2004	global	At	Gfx_ScreenRect_addr	0x66b708	-	exact	Gfx_ScreenRect	long	0
+site	src/game/platform/d3d.cpp	2004	global	At	Gfx_WindowRect_addr	0x6be1d0	-	exact	Gfx_WindowRect	long	0
+site	src/game/platform/d3d.cpp	2098	global	At	D3d_CaptureSurface_addr	0x7cadf8	-	exact	D3d_CaptureSurface	void *	0
+site	src/game/platform/d3d.cpp	2099	global	At	D3dRest_CaptureScale_addr	0x7cadf4	-	exact	D3dRest_CaptureScale	float	0
+site	src/game/platform/d3d.cpp	2102	global	At	D3d_CaptureSurface_addr	0x7cadf8	-	exact	D3d_CaptureSurface	void *	0
+site	src/game/platform/d3d.cpp	2103	global	At	D3dRest_CaptureW_addr	0x7cadec	-	exact	D3dRest_CaptureW	unsigned short	0
+site	src/game/platform/d3d.cpp	2103	global	At	kCaptureTexW	0x7cadf0	-	none	-	-	0
+site	src/game/platform/d3d.cpp	2104	global	At	kCaptureTexH	0x7cadf2	-	none	-	-	0
+site	src/game/platform/d3d.cpp	2105	global	At	kCaptureTexH	0x7cadf2	-	none	-	-	0
+site	src/game/platform/d3d.cpp	2105	global	At	kCaptureTexW	0x7cadf0	-	none	-	-	0
+site	src/game/platform/d3d.cpp	2106	global	At	D3d_CaptureTexSurface_addr	0x7cadfc	-	exact	D3d_CaptureTexSurface	void *	0
+site	src/game/platform/d3d.cpp	2107	global	At	D3d_CaptureTexture_addr	0x7cae00	-	exact	D3d_CaptureTexture	void *	0
+site	src/game/platform/d3d.cpp	2109	global	At	kCaptureTexW	0x7cadf0	-	none	-	-	0
+site	src/game/platform/d3d.cpp	2113	global	At	D3dRest_CaptureScale_addr	0x7cadf4	-	exact	D3dRest_CaptureScale	float	0
+site	src/game/platform/d3d.cpp	2122	record	Long	desc + 0x24	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2125	record	Long	desc + 0x24	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2129	record	Long	desc + 0x10	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2134	record	At	from + at	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2138	record	At	from + at	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2147	global	At	D3dRest_CaptureW_addr	0x7cadec	-	exact	D3dRest_CaptureW	unsigned short	0
+site	src/game/platform/d3d.cpp	2163	record	PutLong	d + 0x48	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2178	record	PutLong	desc.b + 0xC	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2179	record	PutLong	desc.b + 8	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2180	record	PutLong	desc.b + 0x68	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2181	record	PutLong	desc.b + 4	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2182	record	PutLong	desc.b + 0x6C	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2183	global	At	kFormats	0x7ded80	-	none	-	-	0
+site	src/game/platform/d3d.cpp	2184	global	Long	tex_page::kDirectDraw	0x7cc334	-	exact	Dd_DirectDraw	void *	0
+site	src/game/platform/d3d.cpp	2196	record	PutLong	desc.b + 0xC	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2197	record	PutLong	desc.b + 4	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2198	record	PutLong	desc.b + 0x68	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2199	record	PutLong	desc.b + 0x6C	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2200	record	PutLong	desc.b + 0x78	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2201	record	PutLong	desc.b + 8	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2202	global	At	kFormats	0x7ded80	-	none	-	-	0
+site	src/game/platform/d3d.cpp	2203	global	Long	tex_page::kDirectDraw	0x7cc334	-	exact	Dd_DirectDraw	void *	0
+site	src/game/platform/d3d.cpp	2205	global	At	kTexture2Iid	0x5c4488	-	none	-	-	0
+site	src/game/platform/d3d.cpp	2221	global	Long	kMinTexWidth	0x7cc2e4	-	inside	D3d_DeviceDesc+0xac	unsigned char	0
+site	src/game/platform/d3d.cpp	2224	global	Long	kMinTexHeight	0x7cc2e8	-	inside	D3d_DeviceDesc+0xb0	unsigned char	0
+site	src/game/platform/d3d.cpp	2228	global	Long	kMaxTexWidth	0x7cc2ec	-	inside	D3d_DeviceDesc+0xb4	unsigned char	0
+site	src/game/platform/d3d.cpp	2230	global	Long	kMaxTexHeight	0x7cc2f0	-	inside	D3d_DeviceDesc+0xb8	unsigned char	0
+site	src/game/platform/d3d.cpp	2254	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	2323	global	At	D3d_ShadeModeCache_addr	0x6c3a44	-	exact	D3d_ShadeModeCache	unsigned long	0
+site	src/game/platform/d3d.cpp	2359	record	Word	prim + 0x14	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2360	record	Word	prim + 0x24	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2360	record	Word	prim + 0x34	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2365	record	Word	prim + 0x26	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2369	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	2370	record	PutLong	out + 0x14	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	2372	record	PutLong	d3d_rest::Vertex(3) + 8	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	2377	record	Word	prim + 0x16	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2377	record	Word	prim + 0x26	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2379	record	Word	prim + 0x26	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2380	record	Word	prim + 0x26	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2381	record	Word	prim + 0x26	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2404	global	At	Gfx_TexCache_addr + static_cast<d3d_draw::U>(page * 32 + slo	0x6c3f40	-	exact	Gfx_TexCache	unsigned char	0
+site	src/game/platform/d3d.cpp	2406	record	Long	e + 0x14	-	stride=0x20	-	-	-	0
+site	src/game/platform/d3d.cpp	2419	global	At	Gfx_TexCacheKey_addr	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2421	record	Short	key + 2	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2421	record	Short	key + 4	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2422	record	Short	key + 6	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2468	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2468	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2469	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2469	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2472	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2472	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2473	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2473	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2477	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2477	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2488	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2488	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2489	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2489	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2490	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2490	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2493	record	At	entry + 2	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2494	record	PutLong	entry + 4	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2496	record	PutLong	entry + 0x14	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2500	record	At	entry + 0x14	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2508	global	Long	tex_page::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	2509	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2509	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2510	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2510	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2511	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2511	global	Short	kTexKey	0x7ded0c	-	exact	Gfx_TexCacheKey	unsigned long	0
+site	src/game/platform/d3d.cpp	2512	global	Long	tex_page::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	2514	record	At	entry + 2	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2515	record	PutLong	entry + 4	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2518	global	Long	tex_page::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	2519	record	Long	entry + 0x14	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2523	record	PutLong	entry + 8	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2524	record	PutLong	entry + 0xC	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2557	record	Short	entry + 0xA	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2557	record	Short	entry + 8	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2563	record	Long	entry + 0x10	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2564	record	Short	entry + 0xC	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2564	record	Short	entry + 0xE	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2565	record	Long	entry + 0x10	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2568	global	Long	tex_page::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	2569	record	Short	entry + 0xC	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2569	record	Short	entry + 0xE	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2570	global	Long	tex_page::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	2571	global	Long	tex_page::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	2571	record	Long	entry + 0x10	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2574	record	At	entry + 2	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2580	record	Short	entry + 0xC	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2580	record	Short	entry + 0xE	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2582	record	Short	entry + 0xC	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2582	record	Short	entry + 0xE	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2584	global	Long	tex_page::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	2584	record	Long	entry + 0x10	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2585	record	At	entry + 2	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2585	record	PutLong	entry + 4	-	stride=0x18	-	-	-	0
+site	src/game/platform/d3d.cpp	2631	record	Word	prim + 0x16	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2631	record	Word	prim + 0xE	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2632	global	At	Gfx_PixelFormat_addr	0x7ded60	-	exact	Gfx_PixelFormat	unsigned long	0
+site	src/game/platform/d3d.cpp	2633	record	Long	format + 0x14	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2633	record	Long	format + 0x8	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2634	record	Long	format + 0x18	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2634	record	Long	format + 0xC	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2635	record	Long	format + 0x10	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2635	record	Long	format + 0x4	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2665	global	At	Gfx_VramShadow_addr + offset + column	0x6c9f44	-	exact	Gfx_VramShadow	unsigned short	0
+site	src/game/platform/d3d.cpp	2669	global	At	Gfx_PixelFormat_addr + 3	0x7ded63	-	inside	Gfx_PixelFormat+0x3	unsigned long	0
+site	src/game/platform/d3d.cpp	2669	record	Word	palette + index * 2	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2670	record	Long	palette + index * 4	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2692	record	Word	prim + 0x26	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2696	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	2697	record	PutLong	out + 0x14	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	2701	record	Word	prim + 0x16	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2701	record	Word	prim + 0x26	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2702	record	Word	prim + 0x26	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2703	record	Word	prim + 0x26	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2704	record	Word	prim + 0x26	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2735	record	Word	prim + 0x2A	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2741	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	2742	record	PutLong	out + 0x14	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	2745	record	Word	prim + 0x16	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2745	record	Word	prim + 0x2A	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2748	record	Word	prim + 0x2A	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2779	record	Word	prim + 0x2A	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2785	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	2786	record	PutLong	out + 0x14	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	2790	record	Word	prim + 0x16	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2790	record	Word	prim + 0x2A	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2793	record	Word	prim + 0x2A	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	2861	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	2877	global	At	Gfx_DrawTpage_addr	0x7ded14	-	exact	Gfx_DrawTpage	unsigned short	0
+site	src/game/platform/d3d.cpp	2894	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	2899	global	At	Gfx_DrawTpage_addr	0x7ded14	-	exact	Gfx_DrawTpage	unsigned short	0
+site	src/game/platform/d3d.cpp	2933	record	PutLong	out + 0x08	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	2933	record	Long	prim + 0x10	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	2935	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	2946	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	2979	global	At	D3d_Vertices_addr	0x7ca958	-	exact	D3d_Vertices	unsigned long	0
+site	src/game/platform/d3d.cpp	2983	record	Short	in + 8	-	stride=0x8	-	-	-	0
+site	src/game/platform/d3d.cpp	2984	record	Short	in + 0xA	-	stride=0x8	-	-	-	0
+site	src/game/platform/d3d.cpp	2985	record	PutLong	out + 0x08	-	stride=0x20	-	-	-	0
+site	src/game/platform/d3d.cpp	2986	record	PutLong	out + 0x0C	-	stride=0x20	-	-	-	0
+site	src/game/platform/d3d.cpp	2987	record	PutLong	out + 0x10	-	stride=0x20	-	-	-	0
+site	src/game/platform/d3d.cpp	2988	record	PutLong	out + 0x14	-	stride=0x20	-	-	-	0
+site	src/game/platform/d3d.cpp	2998	global	At	kInv32	0x5c4618	-	exact	Glyph_InverseTexels	double	0
+site	src/game/platform/d3d.cpp	3012	record	Word	prim + 0x16	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	3012	record	Word	prim + 0xE	-	param	-	-	-	0
+site	src/game/platform/d3d.cpp	3040	global	At	Font_TexCache_addr + i * kEntry	0x7c9f50	-	exact	Font_TexCache	unsigned char	0
+site	src/game/platform/d3d.cpp	3041	global	At	Gfx_ClutRows_addr + (clut >> 6) * 8	0x6c2a40	-	exact	Gfx_ClutRows	unsigned long	0
+site	src/game/platform/d3d.cpp	3041	record	Word	e + 2	-	stride=0x14	-	-	-	0
+site	src/game/platform/d3d.cpp	3041	record	Long	e + 4	-	stride=0x14	-	-	-	0
+site	src/game/platform/d3d.cpp	3042	record	Word	e + 0x10	-	stride=0x14	-	-	-	0
+site	src/game/platform/d3d.cpp	3076	global	At	Font_TexCache_addr + i * kEntry + 0xC	0x7c9f50	-	exact	Font_TexCache	unsigned char	0
+site	src/game/platform/d3d.cpp	3078	global	At	Font_TexCache_addr + i * kEntry + 0x10	0x7c9f50	-	exact	Font_TexCache	unsigned char	0
+site	src/game/platform/d3d.cpp	3079	global	At	Font_TexCache_addr + i * kEntry + 0x11	0x7c9f50	-	exact	Font_TexCache	unsigned char	0
+site	src/game/platform/d3d.cpp	3101	global	Long	kGlyphData	0x7cc35c	-	exact	Font_GlyphData	void *	0
+site	src/game/platform/d3d.cpp	3110	record	PutLong	entry + 0xC	-	stride=0x14	-	-	-	0
+site	src/game/platform/d3d.cpp	3118	record	At	entry + 0xC	-	stride=0x14	-	-	-	0
+site	src/game/platform/d3d.cpp	3125	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	3127	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	3130	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	3134	record	PutWord	entry + 2	-	stride=0x14	-	-	-	0
+site	src/game/platform/d3d.cpp	3135	global	Long	tex_cells::kClutRows	0x6c2a40	-	exact	Gfx_ClutRows	unsigned long	0
+site	src/game/platform/d3d.cpp	3135	record	PutLong	entry + 4	-	stride=0x14	-	-	-	0
+site	src/game/platform/d3d.cpp	3161	record	Word	prim + 0x1E	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	3162	record	Word	prim + 0x18	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	3162	record	Word	prim + 0x1A	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	3162	record	Word	prim + 0x1C	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	3162	record	Word	prim + 0x1E	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	3163	global	At	D3d_CellTexCache_addr + static_cast<d3d_draw::U>(index) * kC	0x7cae38	-	exact	D3d_CellTexCache	unsigned char	0
+site	src/game/platform/d3d.cpp	3166	record	Short	e + 8	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3167	record	Short	e + 0xA	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3168	record	Short	e + 0xC	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3169	record	Short	e + 0xE	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3171	record	Word	e + 0	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3171	record	Word	e + 2	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3172	record	Word	e + 4	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3172	record	Word	e + 6	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3202	record	PutLong	out + 0x08	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	3203	record	PutLong	out + 0x0C	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	3204	record	PutLong	out + 0x10	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	3205	record	PutLong	out + 0x14	-	via=Vertex	-	-	-	0
+site	src/game/platform/d3d.cpp	3210	record	Word	prim + 0x1E	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	3228	global	At	D3d_CellTexCache_addr + i * kCellEntry	0x7cae38	-	exact	D3d_CellTexCache	unsigned char	0
+site	src/game/platform/d3d.cpp	3234	record	Word	e + 0x10	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3234	record	Word	e + 0x12	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3237	global	At	SpriteCell_Table_addr + first * 8 + k	0x6bea18	-	exact	SpriteCell_Table	unsigned char	0
+site	src/game/platform/d3d.cpp	3238	record	Long	e + 0x18	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3239	global	At	Gfx_ClutRows_addr + (clut >> 6) * 8	0x6c2a40	-	exact	Gfx_ClutRows	unsigned long	0
+site	src/game/platform/d3d.cpp	3239	record	Word	e + 0x14	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3239	record	Long	e + 0x1C	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3244	record	Word	e + 0x14	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3244	record	Word	e + 0x16	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3245	record	Word	e + 0x16	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3264	global	At	D3d_CellTexCache_addr + i * kCellEntry	0x7cae38	-	exact	D3d_CellTexCache	unsigned char	0
+site	src/game/platform/d3d.cpp	3265	record	PutWord	e + 0x16	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3265	record	Word	e + 0x16	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3266	record	PutWord	e + 0x14	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3267	record	Long	e + 0x24	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3303	global	Long	kBackdrop	0x6bea00	-	exact	Dd_CellBackdrop	void *	0
+site	src/game/platform/d3d.cpp	3306	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	3313	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	3316	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	3320	record	PutWord	entry + 8	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3321	record	PutWord	entry + 0xA	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3322	record	PutWord	entry + 0xC	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3323	record	PutWord	entry + 0xE	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3324	record	PutWord	entry + 0	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3325	record	PutWord	entry + 2	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3326	record	PutWord	entry + 0x12	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3327	record	PutWord	entry + 0x10	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3328	record	PutLong	entry + 0x18	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3329	global	Long	tex_cells::kClutRows	0x6c2a40	-	exact	Gfx_ClutRows	unsigned long	0
+site	src/game/platform/d3d.cpp	3329	record	PutLong	entry + 0x1C	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3332	record	Word	entry + 0	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3332	record	Word	entry + 2	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3335	record	At	entry + 0x20	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3337	record	Long	entry + 0x20	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3338	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	3340	record	Word	entry + 0	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3340	record	PutWord	entry + 4	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3341	record	Word	entry + 2	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3341	record	PutWord	entry + 6	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3344	global	Long	kDevice	0x7cc350	-	exact	D3d_Device	void *	0
+site	src/game/platform/d3d.cpp	3346	record	Word	entry + 0	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3346	record	Word	entry + 2	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3347	record	At	entry + 0x20	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3348	record	At	entry + 0x24	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3350	record	Word	entry + 0	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3352	record	Word	entry + 2	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3353	record	PutWord	entry + 2	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3355	record	PutWord	entry + 0	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3357	record	Word	entry + 2	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3359	record	Long	entry + 0x20	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3360	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	3362	record	PutWord	entry + 4	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3363	record	PutWord	entry + 6	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3364	global	Long	kDevice	0x7cc350	-	exact	D3d_Device	void *	0
+site	src/game/platform/d3d.cpp	3373	record	Long	entry + 0x24	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3375	record	Long	entry + 0x20	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3394	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	3397	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	3399	global	Long	tex_cells::kClutRows	0x6c2a40	-	exact	Gfx_ClutRows	unsigned long	0
+site	src/game/platform/d3d.cpp	3399	record	PutLong	entry + 0x1C	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3400	record	Short	entry + 0xA	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3400	record	Short	entry + 0xC	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3400	record	Short	entry + 8	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3401	record	Short	entry + 0xE	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3403	record	Word	entry + 0	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3403	record	Word	entry + 2	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3405	record	Long	entry + 0x20	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3406	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	3410	global	Long	kDevice	0x7cc350	-	exact	D3d_Device	void *	0
+site	src/game/platform/d3d.cpp	3411	record	Long	entry + 0x20	-	stride=0x28	-	-	-	0
+site	src/game/platform/d3d.cpp	3412	global	Long	tex_cells::kStage	0x7cc344	-	exact	Dd_StageSurface	void *	0
+site	src/game/platform/d3d.cpp	3414	global	Long	kDevice	0x7cc350	-	exact	D3d_Device	void *	0
+site	src/game/platform/d3d.cpp	3430	global	Long	kViewport	0x7cc354	-	exact	D3d_Viewport	void *	0
+site	src/game/platform/d3d.cpp	3606	global	Long	psx_rest::kRenderFlags	0x6c3a4c	-	exact	Gfx_RenderFlags	unsigned char	0
+site	src/game/platform/d3d.cpp	3613	global	PutLong	psx_rest::kDirectDraw	0x7cc334	-	exact	Dd_DirectDraw	void *	0
+site	src/game/platform/d3d.cpp	3624	record	PutLong	at - 4	-	stride=0x8	-	-	-	0
+site	src/game/platform/d3d.cpp	3719	record	Ptr	base + static_cast<psx_rest::U>(code) * 4	-	-	-	-	-	0
+site	src/game/platform/d3d.cpp	3720	global	At	kErrorCaption	0x66bc1c	-	none	-	-	0
+site	src/game/platform/d3d.cpp	3794	record	SetDword	desc + 0x00	-	base=Snd_BufferDesc	-	-	-	0
+site	src/game/platform/d3d.cpp	3795	record	SetDword	desc + 0x04	-	base=Snd_BufferDesc	-	-	-	0
+site	src/game/platform/d3d.cpp	3796	record	SetDword	desc + 0x08	-	base=Snd_BufferDesc	-	-	-	0
+site	src/game/platform/d3d.cpp	3797	record	SetDword	desc + 0x0C	-	base=Snd_BufferDesc	-	-	-	0
+site	src/game/platform/d3d.cpp	3798	record	SetDword	desc + 0x10	-	base=Snd_BufferDesc	-	-	-	0
+site	src/game/platform/d3d.cpp	3806	record	SetWord	format + 0x00	-	base=Snd_WaveFormat	-	-	-	0
+site	src/game/platform/d3d.cpp	3807	record	SetWord	format + 0x02	-	base=Snd_WaveFormat	-	-	-	0
+site	src/game/platform/d3d.cpp	3808	record	SetWord	format + 0x0C	-	base=Snd_WaveFormat	-	-	-	0
+site	src/game/platform/d3d.cpp	3809	record	SetDword	format + 0x04	-	base=Snd_WaveFormat	-	-	-	0
+site	src/game/platform/d3d.cpp	3810	record	SetDword	format + 0x08	-	base=Snd_WaveFormat	-	-	-	0
+site	src/game/platform/d3d.cpp	3811	record	SetWord	format + 0x0E	-	base=Snd_WaveFormat	-	-	-	0
+site	src/game/platform/d3d.cpp	3812	record	SetWord	format + 0x10	-	base=Snd_WaveFormat	-	-	-	0
 site	src/game/platform/d3d_draw.cpp	124	global	At	D3d_CellTexCache_addr + i * kCellEntry	0x7cae38	-	exact	D3d_CellTexCache	unsigned char	0
 site	src/game/platform/d3d_draw_fuzz.cpp	142	global	At	D3d_Vertices_addr	0x7ca958	-	exact	D3d_Vertices	unsigned long	1
 site	src/game/platform/d3d_draw_fuzz.cpp	143	global	At	D3d_ScaleY_addr	0x7c9f48	-	exact	D3d_ScaleY	float	1
@@ -24135,22 +24135,22 @@ site	src/game/platform/music.cpp	328	record	At	base + at	-	via=Address	-	-	-	0
 site	src/game/platform/music.cpp	330	record	Dword	base + at + 4	-	via=Address	-	-	-	0
 site	src/game/platform/music.cpp	332	record	Dword	base + at + 4	-	via=Address	-	-	-	0
 site	src/game/platform/music.cpp	333	record	At	base + at + 8	-	via=Address	-	-	-	0
-site	src/game/platform/music.cpp	578	global	At	kIidNotify	0x5c45b8	-	none	-	-	0
-site	src/game/platform/music.cpp	596	record	SetWord	format + 0x00	-	base=Snd_WaveFormat	-	-	-	0
-site	src/game/platform/music.cpp	597	record	SetWord	format + 0x02	-	base=Snd_WaveFormat	-	-	-	0
-site	src/game/platform/music.cpp	598	record	SetDword	format + 0x04	-	base=Snd_WaveFormat	-	-	-	0
-site	src/game/platform/music.cpp	599	record	SetDword	format + 0x08	-	base=Snd_WaveFormat	-	-	-	0
-site	src/game/platform/music.cpp	600	record	SetWord	format + 0x0C	-	base=Snd_WaveFormat	-	-	-	0
-site	src/game/platform/music.cpp	601	record	SetWord	format + 0x0E	-	base=Snd_WaveFormat	-	-	-	0
-site	src/game/platform/music.cpp	602	record	SetWord	format + 0x10	-	base=Snd_WaveFormat	-	-	-	0
-site	src/game/platform/music.cpp	604	record	SetDword	desc + 0x00	-	base=Snd_BufferDesc	-	-	-	0
-site	src/game/platform/music.cpp	605	record	SetDword	desc + 0x04	-	base=Snd_BufferDesc	-	-	-	0
-site	src/game/platform/music.cpp	606	record	SetDword	desc + 0x08	-	base=Snd_BufferDesc	-	-	-	0
-site	src/game/platform/music.cpp	607	record	SetDword	desc + 0x10	-	base=Snd_BufferDesc	-	-	-	0
-site	src/game/platform/music.cpp	639	record	At	filled + sound::Address(dst)	-	-	-	-	-	0
-site	src/game/platform/music.cpp	641	record	Dword	decoder + 0x14	-	base=Music_Decoder	-	-	-	0
-site	src/game/platform/music.cpp	641	record	Dword	sound::Dword(decoder + 0x14) + 8	-	via=Dword	-	-	-	0
-site	src/game/platform/music.cpp	644	record	At	sound::Address(dst) + filled	-	via=Address	-	-	-	0
+site	src/game/platform/music.cpp	575	global	At	kIidNotify	0x5c45b8	-	none	-	-	0
+site	src/game/platform/music.cpp	593	record	SetWord	format + 0x00	-	base=Snd_WaveFormat	-	-	-	0
+site	src/game/platform/music.cpp	594	record	SetWord	format + 0x02	-	base=Snd_WaveFormat	-	-	-	0
+site	src/game/platform/music.cpp	595	record	SetDword	format + 0x04	-	base=Snd_WaveFormat	-	-	-	0
+site	src/game/platform/music.cpp	596	record	SetDword	format + 0x08	-	base=Snd_WaveFormat	-	-	-	0
+site	src/game/platform/music.cpp	597	record	SetWord	format + 0x0C	-	base=Snd_WaveFormat	-	-	-	0
+site	src/game/platform/music.cpp	598	record	SetWord	format + 0x0E	-	base=Snd_WaveFormat	-	-	-	0
+site	src/game/platform/music.cpp	599	record	SetWord	format + 0x10	-	base=Snd_WaveFormat	-	-	-	0
+site	src/game/platform/music.cpp	601	record	SetDword	desc + 0x00	-	base=Snd_BufferDesc	-	-	-	0
+site	src/game/platform/music.cpp	602	record	SetDword	desc + 0x04	-	base=Snd_BufferDesc	-	-	-	0
+site	src/game/platform/music.cpp	603	record	SetDword	desc + 0x08	-	base=Snd_BufferDesc	-	-	-	0
+site	src/game/platform/music.cpp	604	record	SetDword	desc + 0x10	-	base=Snd_BufferDesc	-	-	-	0
+site	src/game/platform/music.cpp	636	record	At	filled + sound::Address(dst)	-	-	-	-	-	0
+site	src/game/platform/music.cpp	638	record	Dword	decoder + 0x14	-	base=Music_Decoder	-	-	-	0
+site	src/game/platform/music.cpp	638	record	Dword	sound::Dword(decoder + 0x14) + 8	-	via=Dword	-	-	-	0
+site	src/game/platform/music.cpp	641	record	At	sound::Address(dst) + filled	-	via=Address	-	-	-	0
 site	src/game/platform/psx_rest_fuzz.cpp	521	record	PutLong	at + 4	-	stride=0x8	-	-	-	1
 site	src/game/platform/psx_rest_fuzz.cpp	532	record	PutLong	entry + k	-	stride=0x18	-	-	-	1
 site	src/game/platform/psx_rest_fuzz.cpp	534	record	PutLong	entry + 0x10	-	stride=0x18	-	-	-	1
@@ -29519,22 +29519,22 @@ const	kGeneList	0x6be0b0	data	1	src/game/rest_2h_callees.h:47(rest_2h::at)	-	-	n
 const	kUseIds	0x6be0c4	data	1	src/game/rest_2h_callees.h:78(rest_2h::at)	-	-	none	-	at
 const	kUseCounts	0x6be144	data	1	src/game/rest_2h_callees.h:79(rest_2h::at)	-	-	none	-	at
 const	kBanksEnd	0x6be1c4	data	1	src/game/platform/display_env_fuzz.cpp:70(display_env::(anon))	Fmv_SavedStyle	data	exact	long	module
-const	kModeLists	0x6be1e8	data	1	src/game/platform/d3d.cpp:842((anon))	-	-	none	-	module
+const	kModeLists	0x6be1e8	data	1	src/game/platform/d3d.cpp:731((anon))	-	-	none	-	module
 const	kBackdropBlock	0x6be9f8	data	1	src/game/psx_rest_callees.h:29(psx_rest)	-	-	none	-	module
-const	kBackdropBlockDisplaySetup	0x6be9f8	data	1	src/game/platform/d3d.cpp:819((anon))	-	-	none	-	module
+const	kBackdropBlockDisplaySetup	0x6be9f8	data	1	src/game/platform/d3d.cpp:708((anon))	-	-	none	-	module
 const	kBackdrop	0x6bea00	data	1	src/game/tex_cells_callees.h:22(tex_cells)	Dd_CellBackdrop	data	exact	void *	module
 const	kBackdropPairs	0x6bea04	data	1	src/game/psx_rest_callees.h:32(psx_rest)	-	-	none	-	module
 const	kClutRows	0x6c2a40	data	2	src/game/tex_cells_callees.h:25(tex_cells);src/game/tex_page_callees.h:21(tex_page)	Gfx_ClutRows	data	exact	unsigned long	module
 const	kClutRowsEnd	0x6c3a40	data	1	src/game/psx_rest_callees.h:17(psx_rest)	D3d_BackMaterialHandle	data	exact	unsigned long	module
 const	kRenderFlags	0x6c3a4c	data	2	src/game/display_env_callees.h:21(display_env);src/game/psx_rest_callees.h:33(psx_rest)	Gfx_RenderFlags	data	exact	unsigned char	module
-const	kRenderFlagsDisplaySetup	0x6c3a4c	data	1	src/game/platform/d3d.cpp:833((anon))	Gfx_RenderFlags	data	exact	unsigned char	module
-const	kDeviceRecords	0x6c3a50	data	1	src/game/platform/d3d.cpp:838((anon))	-	-	none	-	module
+const	kRenderFlagsDisplaySetup	0x6c3a4c	data	1	src/game/platform/d3d.cpp:722((anon))	Gfx_RenderFlags	data	exact	unsigned char	module
+const	kDeviceRecords	0x6c3a50	data	1	src/game/platform/d3d.cpp:727((anon))	-	-	none	-	module
 const	kFlagsEnd	0x6c3a50	data	1	src/game/platform/display_env_fuzz.cpp:69(display_env::(anon))	-	-	none	-	module
 const	kTexCacheEnd	0x6c9f40	data	1	src/game/psx_rest_callees.h:19(psx_rest)	PsxRest_TexCacheEnd	data	exact	unsigned long	module
 const	kLowBuffer	0x6d0000	data	1	src/game/platform/d3d_list_fuzz.cpp:218(d3d_list::(anon))	-	-	inside	unsigned short	module
 const	kScaleY	0x7c9f48	data	1	src/game/d3d_fuzz.h:42(d3d_fuzz)	D3d_ScaleY	data	exact	float	module
 const	kScaleX	0x7c9f4c	data	1	src/game/d3d_fuzz.h:41(d3d_fuzz)	D3d_ScaleX	data	exact	float	module
-const	kFontCache	0x7c9f50	data	1	src/game/platform/d3d.cpp:815((anon))	Font_TexCache	data	exact	unsigned char	module
+const	kFontCache	0x7c9f50	data	1	src/game/platform/d3d.cpp:704((anon))	Font_TexCache	data	exact	unsigned char	module
 const	kFontInUse	0x7c9f60	data	1	src/game/d3d_list_callees.h:26(d3d_list)	-	-	inside	unsigned char	module
 const	kFontCacheEnd	0x7ca950	data	1	src/game/psx_rest_callees.h:22(psx_rest)	-	-	none	-	module
 const	kVertices	0x7ca958	data	1	src/game/d3d_fuzz.h:39(d3d_fuzz)	D3d_Vertices	data	exact	unsigned long	module
@@ -29545,7 +29545,7 @@ const	kCaptureReady	0x7cade8	data	1	src/game/d3d_rest_callees.h:41(d3d_rest)	D3d
 const	kCaptureTexW	0x7cadf0	data	1	src/game/d3d_rest_callees.h:44(d3d_rest)	-	-	none	-	module
 const	kCaptureTexH	0x7cadf2	data	1	src/game/d3d_rest_callees.h:45(d3d_rest)	-	-	none	-	module
 const	kCellInUse	0x7cae4c	data	1	src/game/d3d_list_callees.h:27(d3d_list)	-	-	inside	unsigned char	module
-const	kDeviceDesc	0x7cc238	data	1	src/game/platform/d3d.cpp:851((anon))	D3d_DeviceDesc	data	exact	unsigned char	module
+const	kDeviceDesc	0x7cc238	data	1	src/game/platform/d3d.cpp:740((anon))	D3d_DeviceDesc	data	exact	unsigned char	module
 const	kCellInUseEnd	0x7cc24c	data	1	src/game/d3d_list_callees.h:27(d3d_list)	-	-	inside	unsigned char	module
 const	kMinTexWidth	0x7cc2e4	data	1	src/game/tex_cells_callees.h:33(tex_cells)	-	-	inside	unsigned char	module
 const	kMinTexHeight	0x7cc2e8	data	1	src/game/tex_cells_callees.h:34(tex_cells)	-	-	inside	unsigned char	module
@@ -29553,7 +29553,7 @@ const	kMaxTexWidth	0x7cc2ec	data	1	src/game/tex_cells_callees.h:35(tex_cells)	-	
 const	kMaxTexHeight	0x7cc2f0	data	1	src/game/tex_cells_callees.h:36(tex_cells)	-	-	inside	unsigned char	module
 const	kDirectDraw	0x7cc334	data	3	src/game/ddraw_fuzz.h:55(ddraw_fuzz);src/game/psx_rest_callees.h:44(psx_rest);src/game/tex_page_callees.h:24(tex_page)	Dd_DirectDraw	data	exact	void *	module
 const	kStage	0x7cc344	data	3	src/game/ddraw_fuzz.h:56(ddraw_fuzz);src/game/tex_cells_callees.h:27(tex_cells);src/game/tex_page_callees.h:25(tex_page)	Dd_StageSurface	data	exact	void *	module
-const	kDirect3D	0x7cc34c	data	1	src/game/platform/d3d.cpp:849((anon))	PsxRest_Direct3D	data	exact	unsigned long	module
+const	kDirect3D	0x7cc34c	data	1	src/game/platform/d3d.cpp:738((anon))	PsxRest_Direct3D	data	exact	unsigned long	module
 const	kDevice	0x7cc350	data	2	src/game/d3d_fuzz.h:38(d3d_fuzz);src/game/tex_cells_callees.h:28(tex_cells)	D3d_Device	data	exact	void *	module
 const	kViewport	0x7cc354	data	1	src/game/display_env_callees.h:24(display_env)	D3d_Viewport	data	exact	void *	module
 const	kComEnd	0x7cc35c	data	1	src/game/platform/display_env_fuzz.cpp:67(display_env::(anon))	Font_GlyphData	data	exact	void *	module
