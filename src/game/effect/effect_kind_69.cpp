@@ -72,25 +72,13 @@ void Fild(U v, void* o) {
     std::memcpy(o, &r, sizeof r);
 }
 
-// `fld dword [a]; call _ftol` (the CRT's 0x5B9550: truncation toward zero in a
-// copy of the control word, one fistp to 64 bits, the word put back; NaN and
-// out-of-range the integer indefinite, whose low dword is 0) - the low dword.
+// `fld dword [a]; call _ftol` (the CRT's 0x5B9550: truncation toward zero to
+// 64 bits; NaN and out-of-range the integer indefinite, whose low dword is 0) -
+// the low dword, x87_ops.h's Ftol.
 U FldFtol(const void* a) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "flds (%[a])\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [a] "r"(a)
-        : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
+    float m;
+    std::memcpy(&m, a, sizeof m);
+    return bof3::x87::Ftol(bof3::x87::Fld(m));
 }
 
 // `fld dword [c]; fcomp dword [y]; fnstsw ax; test ah, 1`: C0 - c below y, or
