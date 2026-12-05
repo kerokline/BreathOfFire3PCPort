@@ -75,7 +75,8 @@ void Copy12(unsigned char* to, const unsigned char* from) {
 // _ftol 0x5B9550 is the header's Ftol. M is a dword operand, F its fld.
 float M(const void* p) { float f; std::memcpy(&f, p, sizeof f); return f; }
 
-float MAt(U a) { return M(At(a)); }
+// a dword operand at an address (fmul / fsub dword [k]); the name the census keys
+float FAt(U a) { return M(At(a)); }
 
 x87::St F(const void* p) { return x87::Fld(M(p)); }
 
@@ -295,7 +296,7 @@ extern "C" void __cdecl EffectKind44_RingDraw(const unsigned char* ring) {
         StF(prim + 0x30, y);
         StF(prim + 0x24, y);
         // fld [pi]; fadd [pj]; fmul [0x5C41D8]; fcomp [ring+0x30]; test ah,0x41
-        const x87::St middle = x87::Fmul(x87::Fadd(F(pi), M(pj)), MAt(at::kHalf));
+        const x87::St middle = x87::Fmul(x87::Fadd(F(pi), M(pj)), FAt(at::kHalf));
         const U side = !xa::FcomC0C3(middle, M(ring + 0x30)) ? right : left;   // 320.0 or 0 unarmed
         SetULEffect2c(prim + 0x2C, side);
         SetULEffect2c(prim + 0x14, side);
