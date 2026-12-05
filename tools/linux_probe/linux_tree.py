@@ -22,6 +22,12 @@ nothing into the repository but the list, and only when asked.
                              installed include/dxvk
              --work DIR      where the generated headers go (default: a temporary directory)
              --jobs N
+             --target T  clang's target (default x86_64-linux-gnu; aarch64-linux-gnu for IDEAS I75's Pi probe). Not
+                         x86: `__cdecl` is empty (one calling rule, no ms_abi), -ffp-contract=off and -fsigned-char are passed
+                         (X0-f), and --write and --check are refused
+                         (analysis/linux_tree.tsv is x86-64's list)
+             --codegen   compile to an object (-c, -O0) in place of -fsyntax-only, so the assembler reads each asm
+                         block: on a target that is not x86, an x87 mnemonic fails only there (reason `asm`)
 
 Needs `clang++` (any host: the target is named) and the headers of a Linux C++ library. On a Linux machine no
 option is needed. The reasons in the list: `windows.h` and the other header names (the file includes it), `long`
@@ -130,6 +136,9 @@ def reason(errs):
         return 'long'
     if any("'va_start' used in Win64 ABI function" in e for e in errs):
         return 'va_start'
+    if any('constraint' in e or 'invalid instruction' in e or 'unrecognized instruction' in e
+           or 'unknown register' in e or 'invalid operand' in e for e in errs):
+        return 'asm'
     if any('use of undeclared identifier' in e for e in errs):
         return 'name'
     return 'type'
@@ -147,9 +156,20 @@ def dxvk_dirs(d):
              'tree, with its directx submodule) nor windows.h and d3d11.h (an installed include/dxvk)')
 
 
+TARGET = 'x86_64-linux-gnu'
+CODEGEN = False
+# A target that is not x86: one calling rule (`__cdecl` empty, no ms_abi), and the two flags of X0-f
+# (docs/x87-yield-round.md 8.2): without them ARM64 fuses `a*b+c` (clang's default -ffp-contract=on emits fmadd)
+# and reads a plain `char` as unsigned, which the code written for x86 does not expect.
+NOT_X86 = ['-D__cdecl=', '-ffp-contract=off', '-fsigned-char']
+
+
 def clang(f, flags):
-    r = subprocess.run(['clang++', '--target=x86_64-linux-gnu', '-std=c++20', '-fsyntax-only', '-ferror-limit=0', '-w',
-                        '-fdeclspec', '-D__cdecl=__attribute__((ms_abi))', '-D__stdcall=', *flags, f],
+    x86 = TARGET.startswith(('x86_64', 'i386', 'i686'))
+    mode = ['-c', '-O0', '-o', os.devnull] if CODEGEN else ['-fsyntax-only']
+    r = subprocess.run(['clang++', '--target=' + TARGET, '-std=c++20', *mode, '-ferror-limit=0', '-w',
+                        '-fdeclspec', *(['-D__cdecl=__attribute__((ms_abi))'] if x86 else NOT_X86), '-D__stdcall=',
+                        *flags, f],
                        capture_output=True, text=True, cwd=ROOT)
     errs = [l for l in r.stderr.splitlines() if ': error: ' in l or ': fatal error: ' in l]
     if r.returncode and not errs:
@@ -239,6 +259,7 @@ def cmake_list(src, out):
 
 
 def main():
+    global TARGET, CODEGEN
     if len(sys.argv) == 4 and sys.argv[1] == '--cmake-list':
         return cmake_list(sys.argv[2], sys.argv[3])
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
@@ -249,7 +270,12 @@ def main():
     ap.add_argument('--jobs', type=int, default=os.cpu_count() or 4)
     ap.add_argument('--write', action='store_true')
     ap.add_argument('--check', action='store_true')
+    ap.add_argument('--target', default=TARGET)
+    ap.add_argument('--codegen', action='store_true')
     a = ap.parse_args()
+    if a.target != TARGET and (a.write or a.check):
+        sys.exit(f'linux_tree: --write and --check read and write {LIST}, the x86-64 list; not with --target {a.target}')
+    TARGET, CODEGEN = a.target, a.codegen
 
     work = a.work or tempfile.mkdtemp(prefix='linux_tree_')
     sdl = a.sdl or next(iter(sorted(glob.glob(os.path.join(ROOT, 'build*', '_deps', 'sdl3-src', 'include')))), None)
@@ -281,7 +307,7 @@ def main():
     if len(bad) == len(files):
         sys.exit('linux_tree: no file compiled; clang++ does not find the Linux C++ headers (pass --sysroot), or is absent')
     why = collections.Counter(r for r, _ in bad.values())
-    print(f'linux_tree: {len(files)} files, {len(files) - len(bad)} compile for x86_64-linux-gnu, {len(bad)} do not; '
+    print(f'linux_tree: {len(files)} files, {len(files) - len(bad)} compile for {TARGET}{" (codegen)" if CODEGEN else ""}, {len(bad)} do not; '
           f'{len(WINDOWS_ONLY)} Windows-only files left out'
           + (' (no SDL3 headers found: files that include them fail on that)' if not sdl else '')
           + (' (no DXVK-native headers found: files that include d3d11.h fail on that; --dxvk)' if not dxvk else ''))
