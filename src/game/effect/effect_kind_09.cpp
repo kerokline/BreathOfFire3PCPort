@@ -878,7 +878,12 @@ extern "C" void __cdecl EffectKind10_Run(void) {
     AreaRect(0, 0x100, 0x100);
 }
 
+namespace effect_x2a { void SelfTest(); }
+
 void EffectKind09FromEffect1a_Inject() {
+    // x87 round X2-a: the edge seeds of kinds 1 and 0x10 and the glow, before
+    // the injects that bind them (effect_x2a_fuzz.cpp)
+    if (bof3::WantsShadow("effect_x2a")) effect_x2a::SelfTest();
     BOF3_INJECT(EffectKind01_Run);
     BOF3_INJECT(EffectKind01_Start);
     BOF3_INJECT(EffectKind01_Draw);
