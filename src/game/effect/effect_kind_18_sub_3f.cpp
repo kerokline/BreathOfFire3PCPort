@@ -154,11 +154,10 @@ void LinkAtRecord(int dy, unsigned size) {
 // four of these; each is the same two roundings. x87_ops.h's calls, one per
 // instruction (the x87 round, wave X2); floats in and out as bits (memcpy).
 void Offset(const unsigned char* src, std::int32_t j, unsigned char* dst) {
-    namespace x87 = bof3::x87;
     float a, k;
     std::memcpy(&a, src, sizeof a);
     std::memcpy(&k, At(at::kShadeConst), sizeof k);
-    const float f = x87::Fstp(x87::x2a::Fsub(x87::Fadd(x87::Fld(a), k), x87::Fild(j)));
+    const float f = bof3::x87::Fstp(bof3::x87::x2a::Fsub(bof3::x87::Fadd(bof3::x87::Fld(a), k), bof3::x87::Fild(j)));
     std::memcpy(dst, &f, sizeof f);
 }
 
