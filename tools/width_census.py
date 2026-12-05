@@ -6,6 +6,7 @@
     python tools/width_census.py --counts        # print the counts only, write nothing
     python tools/width_census.py --check         # fail on a live site the committed file does not list
     python tools/width_census.py --list CLASS    # print every site of one class, write nothing
+    python tools/width_census.py --list long_double   # every live use of long double, by file (the x87 round)
     python tools/width_census.py --based         # the based view: write analysis/based_census.tsv and
                                                  # analysis/based_code_words.tsv, print its counts
     python tools/width_census.py --based --counts  # the based view's counts only
@@ -127,7 +128,7 @@ the live files alone; --check gates the live rows only.
                 or ` [tmpl:uncalled]`, and ` [fn]` when every instantiation is
                 a function pointer (or an uncalled helper is named `Fn` / `Raw`).
   long          `unsigned long` and `long` spelled in src/ (not `long long`,
-                not `long double`): `detail` ul or l. And the generated ctypes:
+                not `long double`, which is the long_double class): `detail` ul or l. And the generated ctypes:
                 one row per symbols.toml [[data]] / [[block]] entry whose ctype
                 spells `long` (`file` symbols.toml, `detail` ctype:<ctype>).
                 Marked, not judged: Win64 is LLP64 (32 bits), LP64 is not.
@@ -241,6 +242,27 @@ list what the 64-bit build runs, so that a reader can say which of it could
                 header's two includes), else `logic` (a fork of C++ by width:
                 the audit names and explains each)
 
+The class below was added for the x87 round (unit X0-l, docs/x87-yield-round.md
+3; docs/x87-arm64-probes.md 4 and 6.1). It is no width assumption - the
+`sites` totals leave it out - but it is listed and gated as the classes above,
+so that `long_double_live` / `long_double_live_files` count the C++ written in
+x87's type as `asm_x87_live` / `asm_x87_live_files` count the x87 blocks, and
+fall to 0 as the round rewrites them; --check refuses a new use.
+
+  long_double   a use of `long double` (x87's 80-bit type on i686; binary128 in
+                software on ARM64, so a file that holds one builds there with
+                other bits and no error). A use is a token of the blanked
+                source - a spelling in a comment or a string is none - and
+                `detail` says which kind (long_double_aliases above):
+                  spelled       `long double` (or `double long`) written out,
+                                an alias's own declaration included
+                  alias         a use of a name declared as the type
+                                (`using LD = long double;`, a typedef, a
+                                `#define`, an alias of an alias) in the file
+                                or a header it includes; `token` the name
+                  literal       a floating literal with the `L` suffix
+                                (`64.0L`): a long double without the word
+
 The TSV (write_tsv) holds `site` rows, then `file` rows (per file, standing
 and class), then `#count` lines. `--check` keys every live site by (class,
 detail, file, token, the line's text with whitespace collapsed) - not the
@@ -260,7 +282,10 @@ EXE_HOST = 'src/hook/exe_host.cpp'
 
 CLASSES = ('narrow', 'narrow_call', 'widen', 'long', 'asm', 'asm_alias', 'asm_symbol', 'naked',
            'fs_read', 'valloc_addr', 'sizeof_ptr', 'uintptr', 'fmt_place', 'import_slot', 'ptr_member',
-           'low32', 'handle_array', 'ptr_overlay', 'width_if')
+           'low32', 'handle_array', 'ptr_overlay', 'width_if', 'long_double')
+# classes that are no pointer-width assumption: listed and gated as the rest, left out of the
+# `sites` totals (which count width assumptions only)
+NOT_WIDTH = ('long_double',)
 ASM_CLASSES = ('x87', 'stack', 'cw', 'fs', 'other')
 NARROW_CLASSES = ('helper_def', 'func_ours', 'object_ours', 'pool', 'windows', 'image', 'image_local', 'crt', 'heap', 'unread')
 WIDEN_CLASSES = ('code_place', 'img_place', 'word_read', 'param', 'other')
@@ -625,6 +650,49 @@ def fp_aliases(files):
     return out
 
 
+# The long_double class (unit X0-l of the x87 round, docs/x87-yield-round.md 3;
+# docs/x87-arm64-probes.md 4 and 6.1). A use is a token of the blanked source
+# (comments and strings are not code) that names the type: the spelling
+# `long double` (or `double long`), a name declared as that type - `using X =
+# long double;`, `typedef long double X;`, `#define X long double`, and a name
+# declared as one of those - in the file or a header it includes, and a
+# floating literal with the `L` suffix (`64.0L`, `9.2e18L`). An alias's own
+# declaration is one `spelled` use; each later use of its name is an `alias`
+# use, so a file that names the type only through a header's alias is listed.
+LD_SPELL = re.compile(r'(?<![\w])(?:long\s+double|double\s+long)(?![\w])')
+LD_LITERAL = re.compile(r'(?<![\w.])(?:\d[\d\']*\.[\d\']*(?:[eE][-+]?\d+)?|\.\d[\d\']*(?:[eE][-+]?\d+)?'
+                        r'|\d[\d\']*[eE][-+]?\d+|0[xX][\da-fA-F\']*\.?[\da-fA-F\']*[pP][-+]?\d+)[lL](?![\w])')
+LD_QUAL = r'(?:(?:const|volatile)\s+)*'
+
+
+def long_double_aliases(files, by_rel):
+    """rel -> {alias name: position of its declaring name} for the aliases a
+    file declares, to a fixed point (an alias of an alias, and an alias a
+    header declares, are aliases too); and rel -> the names in scope there."""
+    own = collections.defaultdict(dict)
+    scope = collections.defaultdict(set)
+    changed = True
+    while changed:
+        changed = False
+        for f in files:
+            names = set(scope[f.rel])
+            for h in dc.include_closure(f, by_rel):
+                names |= set(own[h.rel])
+            if names != scope[f.rel]:
+                scope[f.rel], changed = names, True
+            ty = r'(?:long\s+double|double\s+long' + ''.join('|' + re.escape(n) for n in sorted(names)) + r')(?![\w])'
+            pats = (re.compile(r'\busing\s+(\w+)\s*=\s*' + LD_QUAL + ty + r'\s*;'),
+                    re.compile(r'\btypedef\s+' + LD_QUAL + ty + r'\s+(\w+)\s*;'),
+                    re.compile(r'#[ \t]*define[ \t]+(\w+)[ \t]+' + LD_QUAL + ty + r'[ \t]*$', re.M))
+            for rx in pats:
+                for m in rx.finditer(f.code):
+                    if m.group(1) not in own[f.rel]:
+                        own[f.rel][m.group(1)] = m.start(1)
+                        scope[f.rel].add(m.group(1))
+                        changed = True
+    return own, scope
+
+
 # --------------------------------------------------------------------------
 # The doors (the wide-image round's stage B, unit W0-h: docs/wide-image-stage-b.md
 # 3 wave 0, docs/based-image-design.md 3, docs/based-image-code-words.md 2.3)
@@ -954,6 +1022,7 @@ def scan(toml='symbols.toml'):
     funcs = defined_functions(files)
     typed, toml_funcs, data_entries, block_entries = typed_names(toml)
     aliases = fp_aliases(files)
+    ld_own, ld_scope = long_double_aliases(files, by_rel)
     tmemo = {}   # template_side's per-run cache
     sites = []
     extra = collections.Counter()
@@ -1024,6 +1093,19 @@ def scan(toml='symbols.toml'):
         # long
         for m in LONG.finditer(code):
             add(f, m.start(), 'long', 'ul' if m.group(1).startswith('unsigned') else 'l', m.group(1))
+
+        # long_double: the spelling, its aliases' uses, the L-suffixed literals (the section above
+        # long_double_aliases)
+        for m in LD_SPELL.finditer(code):
+            add(f, m.start(), 'long_double', 'spelled', 'long double')
+        if ld_scope[f.rel]:
+            decl = set(ld_own[f.rel].values())
+            arx = re.compile(r'(?<![\w.])(?<!->)(?:(?:::)?\w+::)*(' + '|'.join(map(re.escape, sorted(ld_scope[f.rel]))) + r')(?![\w])')
+            for m in arx.finditer(code):
+                if m.start(1) not in decl:
+                    add(f, m.start(1), 'long_double', 'alias', m.group(1))
+        for m in LD_LITERAL.finditer(code):
+            add(f, m.start(), 'long_double', 'literal', m.group(0))
 
         # asm blocks, aliases, symbol operands
         for m in ASM.finditer(code):
@@ -2123,11 +2205,14 @@ def based_main(a, sites):
 
 def counts_of(sites, extra):
     c = collections.OrderedDict()
+    all_sites = sites
+    sites = [r for r in all_sites if r['class'] not in NOT_WIDTH]
     live = [r for r in sites if r['standing'] == 'live']
     c['sites'] = len(sites)
     c['sites_live'] = len(live)
     c['sites_fuzz'] = len(sites) - len(live)
     c['fuzz_files'] = len({r['file'] for r in sites if r['standing'] == 'fuzz'})
+    sites = all_sites
     for k in CLASSES:
         rows = [r for r in sites if r['class'] == k]
         lrows = [r for r in rows if r['standing'] == 'live']
@@ -2227,7 +2312,8 @@ def main():
         now = collections.Counter(key_of(r) for r in sites if r['standing'] == 'live')
         new = [(k, n - have.get(k, 0)) for k, n in now.items() if n > have.get(k, 0)]
         stale = [k for k in have if now.get(k, 0) < have[k]]
-        print(f"width_census: {counts['sites_live']} live sites in {len({r['file'] for r in sites if r['standing'] == 'live'})} files, "
+        print(f"width_census: {counts['sites_live']} live sites in "
+              f"{len({r['file'] for r in sites if r['standing'] == 'live' and r['class'] not in NOT_WIDTH})} files, "
               + ', '.join(f"{k} {counts[k + '_live']}" for k in CLASSES))
         if stale:
             print(f'width_census --check: {len(stale)} listed key(s) fewer or gone (fine; rerun tools/width_census.py to drop them)')
@@ -2238,7 +2324,8 @@ def main():
             print(f'width_census --check: {sum(n for _, n in new)} new width assumption(s) in live files - '
                   f'a narrowing goes through the Low32 helper, a widening through Img / Code or a door (Wide, CodeFn, '
                   f'CodeTarget), asm by its class '
-                  f'(docs/x64-build-round.md 3 and 4); if the site is deliberate, rerun tools/width_census.py and commit {a.out}:')
+                  f'(docs/x64-build-round.md 3 and 4), no long double in new code (the x87 round, '
+                  f'docs/x87-yield-round.md); if the site is deliberate, rerun tools/width_census.py and commit {a.out}:')
             for (k, d, fl, tok, expr), n in sorted(new, key=lambda x: (x[0][2], lines.get(x[0], 0))):
                 print(f'  {k:12} {d:14} {fl}:{lines[(k, d, fl, tok, expr)]}  {tok[:60]}  (x{n})  {expr[:100]}')
             return 1
