@@ -9,6 +9,7 @@
 #include "game/effect_3a_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -40,7 +41,7 @@ namespace {
 
 using U = std::uint32_t;
 
-using LD = long double;
+namespace x87 = bof3::x87;
 
 using move_script::At;
 
@@ -77,19 +78,43 @@ void Copy12(unsigned char* to, const unsigned char* from) {
     for (unsigned i = 0; i < 12; i += 4) SetUL(to + i, UL(from + i));
 }
 
-// --- x87 as the original has it: `fld dword` through inline assembly, so the
-// optimizer cannot narrow an operation of two floats to SSE; every operation
-// in long double on the x87 at the game's control word, `fstp dword` out.
-LD F(const void* p) {
-    LD r;
-    __asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-    return r;
+// --- x87 as the original has it, in x87_ops.h's form: `fld dword` (F) and
+// `fild dword` (I) onto the stack, each `fadd` / `fsub` / `fsubr dword [p]` one
+// double rounding with the float as the x87 reads it (Add, Sub, Subr), `fiadd`
+// (Fiadd), `fstp dword` one rounding to a float (StF).
+x87::St F(const void* p) {
+    float f;
+    std::memcpy(&f, p, sizeof f);
+    return x87::Fld(f);
 }
 
-LD I(std::int32_t v) { return static_cast<LD>(v); }
+x87::St Add(x87::St a, const void* p) {
+    float f;
+    std::memcpy(&f, p, sizeof f);
+    return x87::Fadd(a, f);
+}
 
-void StF(unsigned char* p, LD v) {
-    const float f = static_cast<float>(v);
+x87::St Sub(x87::St a, const void* p) {
+    float f;
+    std::memcpy(&f, p, sizeof f);
+    return x87::Fsub(a, f);
+}
+
+x87::St Subr(x87::St a, const void* p) {
+    float f;
+    std::memcpy(&f, p, sizeof f);
+    return x87::Fsubr(a, f);
+}
+
+// --- For x87_ops.h (x87 round wave X2, unit X2-b; the coordinator moves it
+// there): fiadd dword m, the integer exact and never a NaN. Tested against the
+// x87 under 0x027F (x2b-scratch/ops_probe.cpp). effect_kind_6e.cpp holds a twin.
+x87::St Fiadd(x87::St a, std::int32_t m) { return x87::Apply(a, static_cast<double>(m), false, x87::Op::kAdd); }
+
+x87::St I(std::int32_t v) { return x87::Fild(v); }
+
+void StF(unsigned char* p, x87::St v) {
+    const float f = x87::Fstp(v);
     std::memcpy(p, &f, sizeof f);
 }
 
@@ -307,8 +332,8 @@ extern "C" void __cdecl EffectKind61_Scatter(void) {
                 if (colour != 0) {
                     unsigned char* const p = Particle(count);
                     SetWord(p + 2, colour);
-                    StF(p + 4, (F(o) - I(SW(f))) + I(column));
-                    StF(p + 8, (F(o + 4) - I(SW(f + 2))) + I(row));
+                    StF(p + 4, Fiadd(Subr(I(SW(f)), o), column));
+                    StF(p + 8, Fiadd(Subr(I(SW(f + 2)), o + 4), row));
                     count = (count + 1) & 0xFFFFu;
                 }
                 pixel += 2;
@@ -357,8 +382,8 @@ extern "C" void __cdecl EffectKind61_Arm(void) {
             p[1] = n;
             const std::int32_t dx = static_cast<signed char>(p[0x10]) * static_cast<std::int32_t>(n);
             const std::int32_t dy = static_cast<signed char>(p[0x11]) * static_cast<std::int32_t>(n);
-            StF(p + 4, F(p + 4) - I(dx));
-            StF(p + 8, F(p + 8) - I(dy));
+            StF(p + 4, Subr(I(dx), p + 4));
+            StF(p + 8, Subr(I(dy), p + 8));
         } else {
             p[1] = static_cast<unsigned char>(0x28u - (static_cast<U>(SH_CALL(Rand)()) & 0x1Eu));
         }
@@ -382,14 +407,14 @@ extern "C" void __cdecl EffectKind61_Twinkle(void) {
             if (out == 0) {
                 if (p[1] != 0) {
                     p[1] = static_cast<unsigned char>(p[1] - 1);
-                    StF(p + 4, I(static_cast<signed char>(p[0x10])) + F(p + 4));
-                    StF(p + 8, I(static_cast<signed char>(p[0x11])) + F(p + 8));
+                    StF(p + 4, Add(I(static_cast<signed char>(p[0x10])), p + 4));
+                    StF(p + 8, Add(I(static_cast<signed char>(p[0x11])), p + 8));
                 }
             } else if (p[1] != 0) {
                 p[1] = static_cast<unsigned char>(p[1] - 1);
             } else {
-                StF(p + 4, I(static_cast<signed char>(p[0x10])) + F(p + 4));
-                StF(p + 8, I(static_cast<signed char>(p[0x11])) + F(p + 8));
+                StF(p + 4, Add(I(static_cast<signed char>(p[0x10])), p + 4));
+                StF(p + 8, Add(I(static_cast<signed char>(p[0x11])), p + 8));
             }
             unsigned char* const prim = Gfx_PacketNext;
             SH_CALL(Gpu_SetTile1)(prim);
@@ -879,7 +904,7 @@ extern "C" void __cdecl EffectKind64_DrawGlow(const std::int32_t* point, unsigne
     const unsigned char green = static_cast<unsigned char>((c & 0xFE) << 6);
     const unsigned char blue = static_cast<unsigned char>(c << 7);
     alignas(4) unsigned char rim[12];
-    StF(rim, I(radius) + F(o));
+    StF(rim, Add(I(radius), o));
     SetUL(rim + 4, UL(o + 4));
     SetUL(rim + 8, UL(o + 8));  // DIV-0068: the original's rim depth is an unwritten stack word
     U angle = 0;
@@ -892,7 +917,7 @@ extern "C" void __cdecl EffectKind64_DrawGlow(const std::int32_t* point, unsigne
         Copy12(p + 8, o);
         Copy12(p + 0x18, rim);
         const U dx = MulSar(SH_CALL(Math_Cos)(t), static_cast<U>(radius), 12);
-        StF(rim, I(static_cast<std::int32_t>(dx)) + F(o));
+        StF(rim, Add(I(static_cast<std::int32_t>(dx)), o));
         const U dy = MulSar(SH_CALL(Math_Sin)(t), static_cast<U>(radius), 12);
         SetUL(p + 0x28, UL(rim));
         p[0x14] = 0;
@@ -900,7 +925,7 @@ extern "C" void __cdecl EffectKind64_DrawGlow(const std::int32_t* point, unsigne
         p[0x16] = 0;
         p[0x24] = 0;
         p[0x25] = 0;
-        StF(rim + 4, I(static_cast<std::int32_t>(dy)) + F(o + 4));
+        StF(rim + 4, Add(I(static_cast<std::int32_t>(dy)), o + 4));
         p[0x26] = 0;
         SetUL(p + 0x2C, UL(rim + 4));
         p[5] = green;
@@ -921,22 +946,22 @@ extern "C" void __cdecl EffectKind64_DrawGlow(const std::int32_t* point, unsigne
 extern "C" void __cdecl EffectKind64_DrawTrail(const std::int32_t* from, const std::int32_t* to, unsigned shade) {
     const unsigned char* const a = Bytes(from);
     const unsigned char* const b = Bytes(to);
-    const LD half = F(At(at::kHalf));
+    const unsigned char* const half = At(at::kHalf);
     alignas(4) unsigned char o[12];
     unsigned char* p = Gfx_PacketNext;
     SH_CALL(Gpu_SetPolyG4)(p);
     SH_CALL(Gpu_SetSemiTrans)(p, 1);
     SH_CALL(EffectGte_ProjectPoint)(from, Out(o));
-    StF(p + 8, F(o) + half);
-    StF(p + 0xC, F(o + 4) - half);
+    StF(p + 8, Add(F(o), half));
+    StF(p + 0xC, Sub(F(o + 4), half));
     SetUL(p + 0x18, UL(o));
     SetUL(p + 0x1C, UL(o + 4));
     SetUL(p + 0x20, UL(o + 8));
     SetUL(p + 0x10, UL(o + 8));
     SH_CALL(EffectGte_ProjectPoint)(to, Out(o));
     const unsigned char k = static_cast<unsigned char>(shade);
-    StF(p + 0x28, F(o) + half);
-    StF(p + 0x2C, F(o + 4) - half);
+    StF(p + 0x28, Add(F(o), half));
+    StF(p + 0x2C, Sub(F(o + 4), half));
     SetUL(p + 0x38, UL(o));
     SetUL(p + 0x3C, UL(o + 4));
     SetUL(p + 0x40, UL(o + 8));
@@ -960,15 +985,15 @@ extern "C" void __cdecl EffectKind64_DrawTrail(const std::int32_t* from, const s
     SH_CALL(EffectGte_ProjectPoint)(from, Out(o));
     SetUL(p + 8, UL(o));
     SetUL(p + 0xC, UL(o + 4));
-    StF(p + 0x18, F(o) - half);
-    StF(p + 0x1C, F(o + 4) + half);
+    StF(p + 0x18, Sub(F(o), half));
+    StF(p + 0x1C, Add(F(o + 4), half));
     SetUL(p + 0x20, UL(o + 8));
     SetUL(p + 0x10, UL(o + 8));
     SH_CALL(EffectGte_ProjectPoint)(to, Out(o));
     SetUL(p + 0x28, UL(o));
     SetUL(p + 0x2C, UL(o + 4));
-    StF(p + 0x38, F(o) - half);
-    StF(p + 0x3C, F(o + 4) + half);
+    StF(p + 0x38, Sub(F(o), half));
+    StF(p + 0x3C, Add(F(o + 4), half));
     SetUL(p + 0x40, UL(o + 8));
     SetUL(p + 0x30, UL(o + 8));
     p[4] = k;
@@ -1082,14 +1107,14 @@ extern "C" void __cdecl EffectKind68_DrawMote(unsigned char* mote) {
         SetUL(p + 8, UL(o));
         SetUL(p + 0xC, UL(o + 4));
         U d = MulSar(SH_CALL(Math_Cos)(static_cast<int>(angle)), static_cast<U>(radius), 12);
-        StF(p + 0x18, I(static_cast<std::int32_t>(d)) + F(o));
+        StF(p + 0x18, Add(I(static_cast<std::int32_t>(d)), o));
         d = MulSar(SH_CALL(Math_Sin)(static_cast<int>(angle)), static_cast<U>(radius), 12);
         angle += 0x100;
-        StF(p + 0x1C, I(static_cast<std::int32_t>(d)) + F(o + 4));
+        StF(p + 0x1C, Add(I(static_cast<std::int32_t>(d)), o + 4));
         d = MulSar(SH_CALL(Math_Cos)(static_cast<int>(angle)), static_cast<U>(radius), 12);
-        StF(p + 0x28, I(static_cast<std::int32_t>(d)) + F(o));
+        StF(p + 0x28, Add(I(static_cast<std::int32_t>(d)), o));
         d = MulSar(SH_CALL(Math_Sin)(static_cast<int>(angle)), static_cast<U>(radius), 12);
-        StF(p + 0x2C, I(static_cast<std::int32_t>(d)) + F(o + 4));
+        StF(p + 0x2C, Add(I(static_cast<std::int32_t>(d)), o + 4));
         SetUL(p + 0x30, UL(o + 8));
         SetUL(p + 0x20, UL(o + 8));
         SetUL(p + 0x10, UL(o + 8));
@@ -1232,14 +1257,14 @@ extern "C" void __cdecl EffectKind64_DrawSpark(unsigned char* spark) {
         SetUL(p + 8, UL(o));
         SetUL(p + 0xC, UL(o + 4));
         U d = MulSar(SH_CALL(Math_Cos)(static_cast<int>(angle)), static_cast<U>(radius), 12);
-        StF(p + 0x18, I(static_cast<std::int32_t>(d)) + F(o));
+        StF(p + 0x18, Add(I(static_cast<std::int32_t>(d)), o));
         d = MulSar(SH_CALL(Math_Sin)(static_cast<int>(angle)), static_cast<U>(radius), 12);
         angle += 0x80;
-        StF(p + 0x1C, I(static_cast<std::int32_t>(d)) + F(o + 4));
+        StF(p + 0x1C, Add(I(static_cast<std::int32_t>(d)), o + 4));
         d = MulSar(SH_CALL(Math_Cos)(static_cast<int>(angle)), static_cast<U>(radius), 12);
-        StF(p + 0x28, I(static_cast<std::int32_t>(d)) + F(o));
+        StF(p + 0x28, Add(I(static_cast<std::int32_t>(d)), o));
         d = MulSar(SH_CALL(Math_Sin)(static_cast<int>(angle)), static_cast<U>(radius), 12);
-        StF(p + 0x2C, I(static_cast<std::int32_t>(d)) + F(o + 4));
+        StF(p + 0x2C, Add(I(static_cast<std::int32_t>(d)), o + 4));
         SetUL(p + 0x30, UL(o + 8));
         SetUL(p + 0x20, UL(o + 8));
         SetUL(p + 0x10, UL(o + 8));
