@@ -1,9 +1,9 @@
 # The x87 rewrite and the yield track's remainder: the round outline
 
 **Status:** DRAFT (2026-12-04). Staged, not launched: nothing here is built.
-Written on top of PR #320's tip (`3c99dc60`, the wide-image round's stage
-D), so it starts when that PR is merged. Every count below was read again at
-that tip on this date; the sizes of the waves are a plan, not a measurement.
+Carried by PR #320 (the wide-image round's stage D), so it is on `main`
+when that PR merges, and the round starts then. Every count below was
+read again at `3c99dc60` on this date; the sizes of the waves are a plan, not a measurement.
 
 Two tracks, run by the same coordinator, share no file and merge one at a
 time:
