@@ -1,7 +1,7 @@
 # Handoff — next session
 
 **Status:** IN PROGRESS (2026-12-04: `main` is `428d07e0`, the PR #319 merge; the one open pull request is
-draft PR #320, the wide-image round's stage D staging; the last published release is `v0.1.1-beta.2`,
+PR #320 (in review), the wide-image round's stage D (waves D0 to D2 built, D3 open); the last published release is `v0.1.1-beta.2`,
 2026-11-28. Rewritten whole on 2026-12-04; the item numbers below are new.)
 [`STATUS.md`](STATUS.md) says where the project stands. This file is what to
 pick up, how, and the traps already paid for. It **points at evidence rather
@@ -34,48 +34,58 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
 
 ## Pick up here
 
-1. **The wide-image round's stage D: every 64-bit build based. Staged, not launched** (draft PR #320, branch
-   `wide-image/stage-d`, 7 commits not in `main`; its doc `docs/wide-image-stage-d.md` is on that branch only:
-   `git show origin/wide-image/stage-d:docs/wide-image-stage-d.md`). Nothing is launched until the owner's word
-   (its call 7, the one open). Four waves: **WD0** (six units, no `src/` change: WD0-r writes stage C's record, WD0-c
-   the retirement census, WD0-x the references and the narrow exe's takes, WD0-e the based ELF's EXACT load, WD0-p
-   Proton and Wine, WD0-s the stack watch), **WD1** (the flip: `x86_64` and `linux-x86_64` build based, the `-based`
-   presets dropped; WD1-w merges only after WD0-p's based exe passes the ten routes under Proton, call 2), **WD2** (the
-   narrow 64-bit spelling removed, four units by file), **WD3** (the docs, the end proof on both systems and Proton,
-   the upgrade path from beta.2). The machine split is stage C's (its section 6). Calls 1 to 6 were answered
-   2026-12-04 (its section 7).
+1. **The wide-image round's stage D: every 64-bit build based. Built, and its end proof passed on both systems**
+   (2026-12-04; PR #320, branch `wide-image/stage-d`; its doc `docs/wide-image-stage-d.md` is on that branch only:
+   `git show origin/wide-image/stage-d:docs/wide-image-stage-d.md`, sections 3b to 3e and 9 for what ran). **Built:**
+   the `x86_64` and `linux-x86_64` presets build the based image (WD1-w, WD1-l), the `-based` presets are gone
+   (call 5), every narrow-64-only row of `analysis/narrow64_retire.tsv` is removed (WD2-b, WD2-k, WD2-t, WD2-o on both
+   systems), the based exe starts under Wine and Proton (WD1-s), the based ELF loads its own quicksave EXACT (WD2-e),
+   and the stack watch runs on the based exe (WD2-o-w). i686 `codegen_same.py` 0 differ of 1,134 after every unit.
+   **Wave D3:** the docs are done (WD3-d, 3d) and **the Windows half of the end proof passed** (WD3-p, stage D doc
+   3e: the self-tests, the 32-bit code against `428d07e0` plus Y2b, the ten routes natively and under UMU-Proton
+   10.0-4, beta.2's quicksaves, music, the frame rate, the beta.2 `win-x64` upgrade in place). The Linux half passed
+   too (the laptop, 9.7: the ten routes on the Radeon, beta.2's Linux quicksaves, music, the frame rate, the beta.2
+   tarball upgrade in place). **Next:** the owner merges PR #320. R3 (a signed based PE; Defender) waits for the
+   next beta's release run (the owner, 2026-12-04; stage D doc 7, call 9): the secrets are the signing identity's,
+   so the based exe needs no new ones.
    - **Behind it:** stage A merged as PR #307 ([`wide-image-round.md`](wide-image-round.md),
      [`based-image-design.md`](based-image-design.md), [`based-image-census.md`](based-image-census.md),
      [`based-image-code-words.md`](based-image-code-words.md), [`quicksave-portable-audit.md`](quicksave-portable-audit.md));
      stage B as PRs #312 and #315 ([`wide-image-stage-b.md`](wide-image-stage-b.md)); **stage C, the first based run,
      as PR #316 (2026-12-04)**: on Linux the based ELF is identical to the narrow ELF on all ten routes and quicksaves
      load across the two builds in all four directions; on Windows the based exe plays the ten routes equal to the
-     narrow exe after eleven fixes. **Stage C's record is only in PR #316's comments** (`gh pr view 316 --comments`;
-     "WC3-r", "WC3-q", "WC4-r"); [`wide-image-stage-c.md`](wide-image-stage-c.md) has no "Stage C as run" section
-     on 2026-12-04. Writing it is unit WD0-r.
-   - **Stage C's open findings** (stage D doc 1.2): F1, the based ELF never loads its own quicksave EXACT (the PIE
-     moves each run; call 1: build the EXACT path if cheap, else by name is the floor); F2, the narrow Windows exe's
-     EXACT load of its own take crashed at `s290`, `w681`, `mm3320` - PR #318 (the take commits every x64 task slice)
-     is the likely fix, measured on Linux only; F3, `s290` compares 448 ticks from the based take and 479 from the
-     narrow one, cause not read; F4, the stack watch run on neither machine; F5, Proton and Wine have never run the based
-     exe.
-   - **The trap stage D names:** most `#else` branches of `BOF3X_BASED` are the i686 build's code too. Remove only what
-     no 32-bit build compiles (WD0-c lists the builds per row); i686 `codegen_same.py` 0 differ holds through the stage.
+     narrow exe after eleven fixes (WC4-r), the self-test after six (WC4-s). **Stage C's record:**
+     [`wide-image-stage-c.md`](wide-image-stage-c.md) section 11, "Stage C as run" (unit WD0-r, 2026-12-04), written
+     from PR #316's comments (`gh pr view 316 --comments`): the waves as they ran, the faults with their commits,
+     WC3-r/q/m, WC4-r/s/t, F1..F7 and the traps.
+   - **Stage C's open findings** (stage D doc 1.2), all closed in stage D: F1, the based ELF's EXACT load, by WD2-e
+     (one load address per run; `BOF3X_ASLR=1` keeps the random base); F2 by PR #318; F3, `s290`'s 448 against 479
+     ticks, read by WD0-x as the hash file's flushed length, not the play; F4, the stack watch, run by WD0-s and fixed
+     for the based exe by WD2-o-w; F5, Proton and Wine, by WD0-p and WD1-s (the ten routes identical under
+     UMU-Proton 10.0-4; a window-stack overflow under Wine still ends unreported).
+   - **The trap stage D named, and kept:** most `#else` branches of `BOF3X_BASED` are the i686 build's code too; only
+     what no 32-bit build compiles was removed. And a comment's line count moves code: a `__builtin_LINE()` or
+     `__LINE__` below a changed comment moves every object that uses it (WD2-b's `slot32.h`: 2,342 symbols), so a
+     comment is edited in place with its line count kept.
 
 2. **The yield track (portable quicksaves under PIE).** Y1 merged as PR #309 (`state-by-name-sites.md` Part Y1: 11
    sites in `transition.cpp`), Y2a, the frame record, as PRs #310 and #311 ([`yield-site-record.md`](yield-site-record.md)
-   8: the state hash identical to `main`'s on eight routes; site 28 built and never taken). **Next: Y2b, the scenes**
-   (its sections 5 and 8.3: leaves L3-L8, frames 9, 23, 24; chapter-jump saves at each step's sleep;
-   `Scena17_Outro00` and site 28 on `myriaFightAndEnding`). Y2c has its recipe, `tools/recipes/genmelFlier.txt` (play
+   8: the state hash identical to `main`'s on eight routes; site 28 built and never taken). **Y2b, the scenes, is
+   built on branch `yield/y2b`** (2026-12-04, the laptop; [`yield-site-record.md`](yield-site-record.md) 9): leaves L3-L8,
+   frames 9, 23, 24; L3 to L7 each taken from a chapter-jump craft (`chapter_jump.py` `y2b3`..`y2b7`) and loaded
+   portable equal tick for tick; the state hash as `main`'s on the eight routes (Y1's two known differences). **Owed:**
+   L8 and site 28 are not taken - `myriaFightAndEnding` loses a fight and goes to the title on `main` too, so a route
+   that plays the ending is wanted; frame 9 (mode 4) is in no take; the desktop's i686 `codegen_same.py` and shadow
+   suite. Y2c has its recipe, `tools/recipes/genmelFlier.txt` (play
    with `--env BOF3X_TEXT_SPEED=1`; reaches `Scena03_GiveFlier` at recipe frame 10,359, [`scena_sc3.md`](scena_sc3.md)
    2.2); Y2d has `tools/recipes/fishFails.txt` and `fishFails2.txt` (reach `FishingPanel_S8Leave`). A resume entry no
-   take has proved is not built. **Y2b runs beside stage D** (the owner, 2026-12-04): its files (the four scenario files, `field_7.cpp`,
+   take has proved is not built. **The remainder is staged** in [`x87-yield-round.md`](x87-yield-round.md) 4 (Y2b-r, Y2c, Y2d). **Y2b runs beside stage D** (the owner, 2026-12-04): its files (the four scenario files, `field_7.cpp`,
    `field_3.cpp`, `transition.cpp`) are none of stage D's; it lands before 1.0, which promises quicksaves across 1.x.
 
 3. **The x87 rewrite (IDEAS I75 step 1)**, after stage D. **The Pi's probes are run** (PR #319,
    [`x87-arm64-probes.md`](x87-arm64-probes.md), 2026-12-03): the low-memory and window probes pass on the owner's
    Raspberry Pi 4; the tree compiles for ARM64 but for 82 of 847 files; the round's scope grows by the 27 `long double`
-   files. Its section 6 is the prep list. Owed by a person: the probe's app on a phone.
+   files. Its section 6 is the prep list. **The round is staged** in [`x87-yield-round.md`](x87-yield-round.md) (DRAFT, 2026-12-04): waves X0 to X4, starts when PR #320 merges; the owner's calls in its section 6. Owed by a person: the probe's app on a phone.
 
 4. **Native macOS ARM64 (IDEAS I73)**, after the x87 rewrite. ARM64 macOS refuses a `__PAGEZERO` below 4 GB, so it
    needs the based image ([`platform-probes.md`](platform-probes.md)); the window probe passes there (stage A).
@@ -305,9 +315,10 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
 - **Build:** `cmake --preset i686 && cmake --build build` - llvm-mingw's `i686-w64-mingw32-clang++` (the `retcomm`
   toolchain under `~/.local/share`), **not** MSYS2's. The first configure fetches SDL3 (network). The 64-bit
   developer build: `cmake --preset x86_64 && cmake --build build-x86_64` (exe host only;
-  [`x64-build-round.md`](x64-build-round.md)). The based 64-bit builds are the presets `x86_64-based` and
-  `linux-x86_64-based` (`CMakePresets.json`, 2026-12-04); stage D makes `x86_64` and `linux-x86_64` based and drops the
-  two (item 1). The Linux ELF: `linux-x86_64`, in the WSL or on the laptop ([`linux-round.md`](linux-round.md)).
+  [`x64-build-round.md`](x64-build-round.md)). Since stage D (item 1) both 64-bit presets build the based image
+  ([`based-image-design.md`](based-image-design.md)); `x86_64-based` and `linux-x86_64-based` are gone, and a 64-bit
+  tree configured with `BOF3X_BASED` OFF is refused. The Linux ELF: `linux-x86_64`, in the WSL or on the laptop
+  ([`linux-round.md`](linux-round.md)).
 - **Run:** `BOF3X_EXEFILE=1 build/bof3x-launcher.exe --game bof3 --no-config` from a script (`--no-config` opens no
   window and shows no message box, [`launcher-settings.md`](launcher-settings.md) §4; the launcher is the drawn one
   since 2026-11-20, [`launcher-portable.md`](launcher-portable.md) 14); log in `build/bof3x.log`. `<main checkout>\bof3` is
@@ -408,7 +419,7 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
 
 ## In flight / uncommitted
 
-- **Open pull requests (2026-12-04, `gh pr list`):** draft PR #320 alone (item 1).
+- **Open pull requests (2026-12-04, `gh pr list`):** PR #320 alone (item 1; out of draft and in review since 2026-12-04).
 - **Branches with patches not in `main`** (`git cherry origin/main <branch>`, 2026-12-04; the DCO rewrite makes an
   ancestry check useless, Traps): `wide-image/stage-d` (7, PR #320); `docs/idea-android-switch` on `origin` (2
   commits of 2026-11-27 on IDEAS I75: a modded Switch as an Android test device, the asker's Odin 2 and a tier 1
@@ -821,7 +832,7 @@ _One line each, with a pointer. Add when something costs more than an hour._
 
 ## Waiting on someone else
 
-- **The owner:** the word to launch stage D (item 1, call 7); [`owner-review.md`](owner-review.md) - its sections from
+- **The owner:** stage D's PR once its end proof is in (item 1); [`owner-review.md`](owner-review.md) - its sections from
   the newest, then the older eye, ear and play checks and open calls; 1.0 needs that backlog worked through.
 - **frost (raulcorreia7):** the Linux round's people's checks on his machine (D3: tier 1's rows 5, 7 and 9 to 12 under
   Proton, [`linux-round.md`](linux-round.md) 2c).

@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# A record of the narrow 64-bit design: it traced the narrow ELF (WC0-p, stage C),
+# which stage D retired (docs/wide-image-stage-d.md, WD1-l and WD2-t). Kept as it ran
+# (the owner has not said remove); its "below 4 GB" reading is the narrow design's
+# question.
+#
 # Stage C, WC0-p, R1 (docs/wide-image-stage-c.md section 4): every mmap, mremap and brk of
 # the narrow ELF's self-test and of one route, and every mapping below 4 GB that is not the
 # image's - by tools/platform_probe/mmap_trace.c (ptrace with a seccomp filter: no strace,

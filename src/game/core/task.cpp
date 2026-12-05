@@ -289,6 +289,67 @@ FrameMark Mark(std::uint8_t id, std::initializer_list<unsigned char> locals = {}
     return m;
 }
 }  // namespace selftest
+
+// The build's own table (unit Y2b): its rows well formed, and every chain a
+// leaf can stand in - each way up its rows' outsides to the body - packs from
+// marks and checks. The rests are the game's and are not run here.
+const char* FramesChains(const FrameTable& table, FrameMark* marks, unsigned depth, unsigned* paths) {
+    // marks[depth - 1] is the outermost frame placed so far; go one further out.
+    const Frame* row = table.Find(marks[depth - 1].id);
+    for (unsigned i = 0; i < row->outers; ++i) {
+        const std::uint8_t out = row->outer[i];
+        if (out == kFrameBody) {
+            FrameMark list[kMarksMax];
+            if (depth + 1 > kMarksMax) return "a leaf's chain is deeper than the marks a task keeps";
+            list[0] = FrameMark{};
+            for (unsigned k = 0; k < depth; ++k) list[k + 1] = marks[depth - 1 - k];
+            unsigned char packed[kLocalsMax];
+            if (!FramesPack(table, list, depth + 1, packed)) return "a leaf's chain by the table does not pack";
+            const char* why = nullptr;
+            if (!FramesCheck(table, packed, kLocalsMax, &why)) return "a leaf's chain by the table does not check";
+            ++*paths;
+            continue;
+        }
+        for (unsigned k = 0; k < depth; ++k)
+            if (marks[k].id == out) return "the table's outsides make a cycle";
+        if (depth >= kMarksMax) return "a leaf's chain is deeper than the marks a task keeps";
+        const Frame* outer = table.Find(out);
+        marks[depth] = FrameMark{};
+        marks[depth].id = out;
+        marks[depth].bytes = outer->bytes;
+        if (const char* bad = FramesChains(table, marks, depth + 1, paths)) return bad;
+    }
+    return nullptr;
+}
+
+const char* FramesTableSelfTest(const FrameTable& table) {
+    for (std::uint32_t i = 0; i < table.count; ++i) {
+        const Frame& r = table.rows[i];
+        if (r.id == kFrameBody || r.id == 0xFF) return "a frame row with the body's id or 0xFF";
+        if (table.Find(r.id) != &r) return "two frame rows with one id";
+        if (!r.rest || !r.name) return "a frame row with no rest or no name";
+        if (r.bytes > kFrameLocalsMax) return "a frame row with more locals than a mark holds";
+        if (r.outers == 0 || r.outers > kFrameOuterMax) return "a frame row with no outside, or more than it can list";
+        for (unsigned k = 0; k < r.outers; ++k) {
+            if (r.outer[k] == kFrameBody) continue;
+            const Frame* o = table.Find(r.outer[k]);
+            if (!o) return "a frame row lists an outside no row is";
+            if (o->leaf) return "a frame row lists a leaf as its outside";
+        }
+    }
+    unsigned paths = 0;
+    for (std::uint32_t i = 0; i < table.count; ++i) {
+        if (!table.rows[i].leaf) continue;
+        FrameMark marks[kMarksMax];
+        marks[0] = FrameMark{};
+        marks[0].id = table.rows[i].id;
+        marks[0].bytes = table.rows[i].bytes;
+        const unsigned before = paths;
+        if (const char* bad = FramesChains(table, marks, 1, &paths)) return bad;
+        if (paths == before) return "a leaf with no chain to the body";
+    }
+    return nullptr;
+}
 }  // namespace
 
 const char* FramesSelfTest() {
@@ -349,6 +410,7 @@ const char* FramesSelfTest() {
     if (!refused([](unsigned char* b) { b[9] = 1; })) return "bytes after the frames check";
     if (!refused([](unsigned char* b) { b[0] = 9; })) return "a count past the record checks";
     if (FramesCheck(kFrames, want, kLocalsMax, &why) && kFrames.count == 0) return "a list checks against a table with no row";
+    if (const char* bad = FramesTableSelfTest(kFrames)) return bad;
     // The walk: each rest once, innermost first, with its locals, the frames outside it still marked.
     FrameStack stack;
     unsigned char depth = 7;

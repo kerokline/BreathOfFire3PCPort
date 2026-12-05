@@ -1,7 +1,7 @@
 # The wide-image round, stage C: the first based run, staged
 
 **Status:** STABLE (stage C run 2026-12-03..04 on `wide-image/stage-c` and merged as PR #316,
-2026-12-04; the results are in PR #316's comments. Staged 2026-12-02 on `wide-image/stage-b2` at
+`main` `fc5bfdcc`, 2026-12-04; section 11 is stage C as run, from PR #316's comments. Staged 2026-12-02 on `wide-image/stage-b2` at
 `c8d0bf47`, merged with stage B's waves 4 and 5 as PR #315, 2026-12-03). Stage C of [`wide-image-round.md`](wide-image-round.md) section
 4, cut into units for a coordinator to launch wave by wave, as
 [`wide-image-stage-b.md`](wide-image-stage-b.md) cut stage B. Nothing is
@@ -661,3 +661,233 @@ fence names a missed widening there. With the lanes in parallel, a fault
 class the laptop finds is sent to the desktop's lane as a message on the
 pull request, and WC4-r's routes are not called done before WC2-s's
 self-test has passed on the laptop.
+
+## 11. Stage C as run (2026-12-03..04; written 2026-12-04 by stage D's unit WD0-r)
+
+Stage C ran on two machines at once (section 10) on `wide-image/stage-c`,
+draft PR #316, and merged as `main` `fc5bfdcc` on 2026-12-04 at 11:55 UTC
+(`gh pr view 316 --json mergedAt,mergeCommit`). Its record was written as
+the pull request's comments; this section is that record, each claim citing
+the comment or the commit it rests on. The PR's body was last written at
+the launch of wave C0 and does not say what ran after it.
+
+The ten comments, in order (`gh pr view 316 --comments`), cited below as
+c1..c10:
+
+| | Machine, date | What it reports |
+|---|---|---|
+| c1 | laptop, 2026-12-03 | WC0-p's radv half; WC1-x pushed |
+| c2 | desktop, 2026-12-03 | wave C1 whole on the round branch, its gate |
+| c3 | desktop, 2026-12-03 | WC4-s: the first based Windows start, six faults |
+| c4 | laptop, 2026-12-03 | the Linux gate at `08c27d37`; WC2-s, the based ELF's first start |
+| c5 | desktop, 2026-12-03 | WC2-s merged; the Windows half of wave C1's gate at `08c27d37` |
+| c6 | desktop, 2026-12-03 | WC4-r: the eleven faults, the ten routes, the quicksave, the frame rate |
+| c7 | laptop, 2026-12-03 | WC2-ci done; WC3 starts |
+| c8 | desktop, 2026-12-03 | WC4-t merged: the three small open items of WC4-s and WC4-r |
+| c9 | laptop, 2026-12-03/04 | WC3-r: the Linux based routes |
+| c10 | laptop, 2026-12-04 | `main` merged; WC3-r again; WC3-q; WC3-m |
+
+### 11.1 The waves as they ran
+
+Dates and times are the merge commits' (`git show -s --date=format:...`,
+the desktop's clock, UTC-5).
+
+- **Wave C0** (the desktop, 2026-12-03 06:56..07:23): WC0-d2 `41207d2f`,
+  WC0-d1 `11e12529`, WC0-h `911a8def`, WC0-v `90cab49e`, WC0-p `98e37b4f`.
+  The probes (the PR's body): R1 retired for llvmpipe, R4 and R5 retired,
+  R6 confirmed with a remedy measured, R7 a hazard not live today. The radv
+  half of R1 ran on the laptop (c1): every `mmap` below 4 GB was the host's
+  own four `MAP_FIXED_NOREPLACE` ranges, no `MAP_32BIT`, no library mapping
+  below 4 GB; "R1 under radv: nothing found". The owner's calls 1 to 4 were
+  answered the same morning (`69c65c4f`, `52e3c35d`, `26864dc0`); call 5,
+  the frame-rate gate, was open at launch (the PR's body).
+- **Wave C1** (the desktop, 2026-12-03 07:56..09:06), merged in this order
+  (c2; `git log --first-parent`): WC1-c `0509521c`, WC1-g `d55af2a9`, WC1-m
+  `c63fe2f6`, WC1-p `a227da63`, WC1-f `710f2b97`, WC1-x `7b9b76ce` (the
+  laptop's), WC1-e `ecb5e46d` with the preset line `a506e7dc`, WC1-l
+  `344fb2d6`, WC1-k `56dbedb1`. Section 3's order (WC1-p, WC1-l, WC1-x, then
+  WC1-g, WC1-m, WC1-e) did not hold, and three units were added: **WC1-f**
+  (six based faults found by reading), **WC1-c** (two blind spots of the
+  width census) and **WC1-k** (every census and hand verdict on the merged
+  tree) (c2). Gate on the merged tip (c2): i686 `codegen_same.py` against
+  `068553b6`, 1,134 objects, 0 differ; the based x86-64 Windows build linked
+  for the first time. Nothing based had run.
+- **WC4-s ran before wave C2**, in parallel with it, by section 10's split:
+  merged 2026-12-03 09:15 (`04b169b6`); the based Windows self-test exit 0,
+  10,475 lines, 0 `FATAL`, 0 `CRASH`, against the narrow 64-bit exe host's
+  10,422 (c3).
+- **Wave C2** (the laptop, not the WSL as section 3 said): the round tip's
+  Linux gate at `08c27d37`, the first whole based link on Linux, and the
+  based ELF's first start, which stopped on one fault (c4; table 11.3).
+  WC2-s `849788a0`, merged by the desktop 2026-12-03 13:12 (`58c584ee`, c5).
+  WC2-ci `a085adc5` (c7), merged 2026-12-04 06:07 (`e576e536`). WC2-r
+  `d7c381dd`, merged 2026-12-04 06:21 (`fc1a87f1`); its merge message holds
+  the only record of it: the based exe's forced fault `:own` is named
+  "a function of ours, bof3x.dll+0x1388E0", `Create (sound_sdl.cpp:569)`, as
+  the laptop's ELF named it.
+- **The end of wave C1's gate, Windows half** (2026-12-03, at `08c27d37`,
+  c5): the three builds rc 0; i686 `codegen_same.py` against `main`
+  `7d9a342c` 3 differ of 1,135 (`scena_03.cpp`, `scena_sc3_fuzz.cpp`,
+  `bind.cpp`, each by the `Scena03_GiveFlier` name alone); the hosted shadow
+  suite rc 0, 0 mismatches; the exe host's three self-tests rc 0, 10,422
+  lines each; the ten routes at 32 and 64 bits, 30 of 30 identical. The
+  routes' base was PR #315's stored hashes, not a run of that day's `main`
+  (c5). The Linux half (c4, c9): the narrow ELF's self-test 10,428 lines, and
+  its ten routes identical to stage B's laptop references (`sb1202`).
+- **Wave C4's runs**: WC4-r on the desktop at `bbaa0fa8`, 2026-12-03 (c6;
+  11.4), then **WC4-t**, a unit not in section 3, merged 2026-12-03 22:15
+  (`14fc4437`, c8).
+- **Wave C3** (the laptop, 2026-12-03/04): WC3-r at `1ee0bf5d` (built as
+  `a380bd87`), then again at `4a584461` after `main` was merged in; WC3-q and
+  WC3-m at `4a584461` (c9, c10; 11.5).
+- **`main` merged into the round branch** three times: PR #317 (`08c27d37`),
+  PR #318 (`e5390c7c`, the laptop, c10), and two side branches at the
+  owner's request (`e2d8b145` `scenario/give-flier`, c3; `6daab5c7`, Y2d's
+  recipes).
+
+### 11.2 WC4-s: the six faults of the first based Windows start (c3)
+
+The self-test path alone ran: no window, no route (c3). Two of the six are
+shared code and would have stopped the based ELF too, by reading (c3).
+
+| # | Fault | Commit |
+|---|---|---|
+| 1 | the four fuzz harnesses' namespace-scope callee tables narrowed our functions at start-up (`HarnessKeyOf` in `code_word.h`) | `5bed61b5` |
+| 2 | every generated named-data macro in `symbols.gen.h` cast the image word bare (3,175 macros and `BOF3_GAME`); `gen_symbols.py` now writes `BOF3_IMG_AT(Img(va))` | `066b2eec` |
+| 3 | `frame_callees`' fuzz `g_sprites` not in the room | `42c462ec` |
+| 4 | `field_frame`'s fuzz `g_records` not in the room | `f9c29971` |
+| 5 | the keyboard format's object table: its word now names a copy in the window (Windows) | `363edea0` |
+| 6 | `SaveLists` patched its switch through the narrow `PatchBytes`; now the native overload | `59a5e65f` |
+
+Beside them, R6's remedy (`05d4e24a`): `RunOnPlacedStack` sets
+`SetThreadStackGuarantee(64 KB)` on Windows x86-64, so a forced overflow on
+the based exe is reported with a dump (c3). The commits are the merge
+`04b169b6`'s second parent (`git log 04b169b6^1..04b169b6^2`).
+
+### 11.3 WC2-s: the based ELF's one start fault (c4)
+
+`FATAL: a shadow harness's key: the function ... lies neither in the window
+0x200000000000.. nor in our module at 0x0`. The four fuzz harnesses' tables
+call `HarnessKeyOf` (WC4-s's `5bed61b5`) before `main`, and on Linux
+`image::g_ownBase` was set in `main` alone. Fixed in `849788a0`: the based
+`.preinit_array` entry sets `g_ownBase` from `__ehdr_start`, and `main`
+checks it against `dl_iterate_phdr`. After it: exit 0, 10,478 lines, 0
+`FATAL`, 0 `CRASH`, against the narrow ELF's 10,428, every differing line an
+expected kind; the `[heap]` above 4 GB (c4).
+
+### 11.4 WC4-r: the eleven Windows faults, the routes, the quicksave (c6)
+
+The based exe crashed on its first route; the self-test path reaches none
+of these (c6). Each was symbolised against the based `bof3x.dll`, fixed, and
+checked with i686 `codegen_same.py` (c6).
+
+| # | As the log said | Cause | Commit |
+|---|---|---|---|
+| 1 | executing `0x7C5C4100` from `Snd_Init` | `DirectSoundThunk` read the 4-byte import slot pointer-wide | `efb6c283` |
+| 2 | executing window + `0x7C5C4110` from `Game_WinMain` | `magic_080.cpp` `Tick()` widened a code word as data | `98e18231` |
+| 3 | Fatal at `music.cpp:122` | `Music_CreateBuffer`'s native out-slot held a 4-byte room word | `62aab301` |
+| 4 | Fatal at `render_shim.cpp:1010` `Device_SetTexture` | `d3d.cpp`'s COM call types pass pointers as 32-bit words | `23104566`, replaced by `bbaa0fa8` |
+| 5 | a read in `PlayVoiceFrom` | channel and voice words cast bare | `9a3a11f2` |
+| 6 | executing window + `TitleFlow_Begin`'s token | code words widened with a data helper; five battle hooks the same | `9a3a11f2`, `e37661ea` |
+| 7 | a read in `Flags_Test` from `Scena14_EnterArea` | 34 bare casts of scalar 32-bit symbols | `72501dc3` |
+| 8 | a write in `Gpu_LinkPrim` | `area_map.cpp` link words cast bare; by clang's AST, 19 code words and 5 data | `eeb56d71` |
+| 9 | a read in `window_kinds::S` from `Window_HpGaugeTrack` | `Window_DispatchKind` handed its eight image words bare | `9ce2f3d8` |
+| 10 | no crash: one page differed from the narrow hashes from the first talk on | `Field_ObjectTalk` stored a native pointer into a 4-byte word with `sizeof member`; the high half, 0 on the narrow build, hid it | `22410635` |
+| 11 | a read in `Dd_CreateSurface` on every narrow quicksave the based exe loaded | fault 4's `Arg` took a native pointer for a word | `bbaa0fa8` (`WordArg` at the callers; `Arg` reverted) |
+
+The censuses were regenerated after the fixes (`7f18024b`, `99c7ac7a`, and
+in `9ce2f3d8`, `22410635`, `bbaa0fa8`) (c6).
+
+**The routes** (the based exe of `bbaa0fa8` against the narrow 64-bit exe
+host of `08c27d37`, `D:\bof3x-runs\orig6\home`, `hash5.py`'s method,
+`BOF3X_MUSIC_LOG=1`): all ten identical, "no pair to list"; `music_heard.py`
+passes on each; `field_menu` twice on the based exe identical, the noise
+floor (c6).
+
+**The quicksave** (`quicksave_check.py matrix`, six takes): every load
+across the builds PORTABLE and equal to the end; the based exe's own takes
+EXACT and equal; the narrow exe's EXACT load of its own take crashed one
+tick after the restore at `s290`, `w681`, `mm3320` (c6). That crash is
+stage D's F2, closed by PR #318 (11.7).
+
+**The frame rate** (`BOF3X_FPS_LOG=1`, two routes): both builds read the
+same, never fewer than 30 logic frames a second (c6).
+
+### 11.5 WC4-t (c8)
+
+A unit not in section 3, for the three small items WC4-s and WC4-r left:
+the arena's high mark logged (`34e71f34`: 0.3 MB of 256 MB at the self-test's
+end, 5.7 MB on `field_menu`); two start-up lines made true in the based build
+(text only); the AST cast census as a CI step (`8792f475`,
+`tools/ast_cast_census.py BUILD_DIR --check` against `analysis/ast_casts.tsv`,
+in `build.yml`'s x86_64 job).
+
+### 11.6 WC3-r, WC3-q, WC3-m: the Linux runs (c9, c10)
+
+- **WC3-r passes** (c9): at `1ee0bf5d` (built as `a380bd87`, the same code),
+  the based ELF identical to the narrow ELF of the same commit on all ten
+  routes, 45,257 ticks in all, `field_menu` 1,409 to `whelpBoss` 13,163; no
+  pair to list, no new fault; the noise floor `field_menu` twice on each
+  build. Direct3D 11 through DXVK on the Radeon, no language (the owner's
+  word), `orig6`'s settings, `BOF3X_MUSIC_LOG=1`. Again at `4a584461` (`main`
+  and WC4-t merged in) against the same narrow hashes: all ten identical,
+  the same tick counts (c10).
+- **WC3-q passes** (c10): the same six takes, `--lang none`; every load in
+  all four directions plays on equal to the end of the shorter run. The
+  narrow ELF's EXACT load of its own take is equal at `s290`, `w681`,
+  `mm3320`, where WC4-r's narrow exe crashed; that tree had PR #318, the
+  desktop's had not. The based ELF loads its own take PORTABLE, never EXACT
+  (F1). `s290` taken by the based ELF compares 448 ticks, by the narrow 479
+  (F3).
+- **WC3-m** (c10): `music_heard.py` passes on all 30 route runs with the
+  same counts on both builds; the frame-rate gate met on both builds, 0
+  seconds under 30 logic frames on two routes. The stack watch cannot run
+  on the ELF (`stackwatch_posix.cpp:35`, a Fatal), so R6's measure is open
+  on both machines (F4).
+
+### 11.7 What stage C left (stage D doc 1.2's F1..F7)
+
+| # | Finding | Rests on | State at the merge |
+|---|---|---|---|
+| F1 | the based ELF never loads its own quicksave EXACT: the PIE loads at a new address each run, so `dll_base` never matches and every load goes by name; the based Windows DLL is linked high at a fixed base and loads EXACT | c10 (WC3-q); c6 | open (stage D's WD0-e) |
+| F2 | the narrow Windows exe's EXACT load of its own take crashed one tick after the restore at `s290`, `w681`, `mm3320` | c6 | **closed by PR #318** (`d3389fa5`, merged 2026-12-04 03:15 UTC): the take commits all four x64 task slices; its body measures the narrow exe on Windows, the three takes EXACT and equal for 448 ticks; the Linux narrow ELF equal with it (c10) |
+| F3 | `s290` compares 448 ticks when the based build took it, 479 when the narrow build did; the count follows the take, the hashes agree to the shorter end; cause not read | c10; c6 (448 in all four cells) | open (WD0-x) |
+| F4 | the stack watch (R6) run on neither machine; a Fatal on the ELF | c10; c6's "Not verified" | open (WD0-s) |
+| F5 | Proton and Wine have never run the based exe | section 8 | open (WD0-p) |
+| F6 | `exe_host_posix.cpp`'s rebase line says "a jmp to our function each" in the based build (text only) | c8 (WC4-t fixed the Windows twin) | open (WD2-o) |
+| F7 | the narrow tree's ELF said `v0.1.0`, the based one `v0.1.2`: the version is fixed at configure time | c10 | not a defect |
+
+Also left: section 3's `x86_64-based` CI job (the DLL, the based exe,
+`make_exe.py --verify-only`) was not made. `build.yml`'s only based step on
+Windows is WC4-t's cast census, which builds three generated-header targets
+and links nothing (`.github/workflows/build.yml`, the step "The based
+build's casts (no game data)").
+
+### 11.8 The traps
+
+- **A based self-test that passes says little.** WC4-s's self-test passed;
+  the based exe then crashed on its first route, and none of WC4-r's eleven
+  faults is on the self-test path (c6).
+- **The width census does not see a cast whose operand is a call, a symbol
+  macro or a helper's result.** `--check-based --no-bare-code` passed with
+  faults 2 and 5..8 in the tree (c6). The AST census reads types and is in
+  CI since WC4-t (c8); it covers the Windows units only (c8).
+- **A fault the narrow build hides.** Fault 10 wrote 8 bytes into a 4-byte
+  word; the high half was 0 on the narrow build. It showed only as a state-hash
+  difference, found by dumping both builds at the first differing tick (c6).
+- **Start-up order.** Namespace-scope tables reach `ImageBase()` before
+  `main`; a base set in `main` is too late (c2 point 3; c4).
+- **A merge that adds a cast or a comparison fails a census.** WC2-s's merge
+  failed `width_census.py --check` (c5, `2d948afe`); the round tip `14fc4437`
+  failed `reloc_census.py --check` (`addr_eq` 115 against 114, c10,
+  `4a584461`); `e37661ea` added a raw data site and CI's `data_census --check`
+  failed on PR #316 (`1ee0bf5d`'s message). Run the three before a push.
+- **A logging switch can change the compared length.** On Windows `combat`
+  and `cutsceneAndNue` compared 64 ticks fewer with `BOF3X_MUSIC_LOG=1`
+  (the run's tail after the recipe ends); on Linux they did not (c6, c9).
+- **A stale configure changes the version string** (F7; c10).
+- **A based `Low32` that logs each miss and goes on** (a scratch build, not
+  committed) found two faults in one run (c3).
+- **`gh` fails outside a git checkout**, and `git merge` takes
+  `--signoff`, not `-s` (`analysis/wide_image_wc4r_handoff.md`, "Traps of
+  this session", not tracked).

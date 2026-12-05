@@ -20,7 +20,15 @@ PR #270, 2026-11-22): the game links as a Linux ELF, starts through the Linux
 launcher and ends the ten state-hash routes headless in the WSL, on a
 software Vulkan device; the gate's Windows half ran the same evening and
 passed. No picture was looked at on a screen and nothing ran on a GPU:
-section 4, "Wave B as run".)
+section 4, "Wave B as run". **2026-12-04:** the ELF this round built - the
+narrow image, non-PIE, linked at `0x10000000` (`-Ttext-segment`), the image
+mapped at `0x400000` and the arena below 4 GB - is retired. Since the
+wide-image round's stage D the `linux-x86_64` preset builds the based ELF,
+linked PIE, with the game's words in a 4 GB window
+([`wide-image-stage-d.md`](wide-image-stage-d.md) 9.5, WD1-l; 3c, WD2-k;
+[`based-image-design.md`](based-image-design.md)). What this file says of
+the ELF's link, its base and the low arena is the narrow ELF's: a record,
+kept as it ran.)
 
 Issue #215 asks for the game on Linux and the Steam Deck. This file stages
 two answers, the cheap one first:
@@ -106,7 +114,8 @@ Two more facts that shape tier 2:
 - **`__stdcall` appears 356 times** (`grep -rnoE` over `src`). It means
   nothing on x86-64, so it is noise there and not a blocker; the asm written
   for the Win64 calling convention is the real item (section 4, LA3).
-- **The narrow image needs low addresses.** The 64-bit build keeps the
+- **The narrow image needs low addresses** (as on `488a5594`; retired in
+  the wide-image round's stage D, see the status). The 64-bit build keeps the
   game's words 32 bits wide, so the data image must sit below 4 GB, and
   `bof3x.exe` is itself linked at `0x400000`
   ([`x64-build-design.md`](x64-build-design.md)). Linux lets a program map

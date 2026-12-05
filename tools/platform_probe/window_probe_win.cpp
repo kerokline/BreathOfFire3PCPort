@@ -1,7 +1,7 @@
 // The window probe's Windows form (docs/platform-probes.md 6; docs/based-image-design.md
 // 2.1, 2.3): window_probe.cpp's question asked of 64-bit Windows, and the two things only
 // Windows adds to it. Can the process reserve one 4 GB window on a 4 GB boundary, and hold
-// inside it, at `base + word`, the ranges the narrow build holds below 4 GB today? And can
+// inside it, at `base + word`, the ranges the narrow build held below 4 GB (retired in stage D)? And can
 // the main thread run on a stack inside that window - with the thread block's StackBase,
 // StackLimit and DeallocationStack set as a fiber switch sets them - so that the system's
 // unwinder accepts the frames there?
@@ -170,7 +170,7 @@ constexpr std::uint32_t kGuardLo = 0x5C000;     // the design's 16 KB guard (bas
 constexpr std::uint32_t kArenaWord = 0x80000000u;   // os/heap.h: [0x80000000, 4 GB) first
 constexpr std::uint64_t kArenaBytes = 1ull << 30;
 constexpr std::uint32_t kArenaCommit = 16u << 20;
-constexpr std::uint32_t kElfWord = 0x10000000;  // where the narrow ELF lies: nothing under (B)
+constexpr std::uint32_t kElfWord = 0x10000000;  // where the narrow ELF lay: nothing under (B)
 
 // The code words (docs/based-image-code-words.md), as in window_probe.cpp.
 constexpr std::uint32_t kCodeTop = 0x7C000000u;

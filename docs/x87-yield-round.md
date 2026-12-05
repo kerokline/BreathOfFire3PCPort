@@ -1,0 +1,218 @@
+# The x87 rewrite and the yield track's remainder: the round outline
+
+**Status:** DRAFT (2026-12-04). Staged, not launched: nothing here is built.
+Carried by PR #320 (the wide-image round's stage D), so it is on `main`
+when that PR merges, and the round starts then. Every count below was
+read again at `3c99dc60` on this date; the sizes of the waves are a plan, not a measurement.
+
+Two tracks, run by the same coordinator, share no file and merge one at a
+time:
+
+- **Track X, the x87 rewrite** (IDEAS I75 step 1; HANDOFF item 3). The next
+  gate on the release path after stage D: no beta until stage D, this and the
+  native macOS build (I73) land (the owner, 2026-12-04; `wide-image-stage-d.md`
+  section 7, call 4).
+- **Track Y, the yield track's remainder** (HANDOFF item 2): what Y2b still
+  owes, then units Y2c and Y2d of [`yield-site-record.md`](yield-site-record.md)
+  section 5. It lands before 1.0, which promises quicksaves across 1.x.
+
+## 1. Track X: what there is to rewrite
+
+Measured with `tools/width_census.py` (`analysis/width_census.tsv` at
+`3c99dc60`, `site` rows of class `asm`, standing `live`) and `grep -rlw "long
+double" src`:
+
+| Piece | Count | Where |
+|---|---|---|
+| Live x87 blocks | **111 in 46 files** (`asm_x87_live`, `asm_x87_live_files`) | 67 in 36 files under `src/game/effect/`; `platform/d3d.cpp` 26; `core/sound.cpp` 4; `field/mode_11.cpp` 4; `platform/music.cpp` 2; `magic/eye_beam.cpp` 2; `area/area_148.cpp` 2; one each in `platform/gte.cpp`, `area/area_40.cpp`, `area_45.cpp`, `area_189.cpp` |
+| Files of `long double` C++ | **27** (89 uses), no fuzz file among them | 15 are among the 46; 12 hold no x87 asm: `effect_gte.cpp`, `effect_kind_18_sub_17`, `_18_sub_1c`, `_18_sub_21`, `_18_sub_44`, `_18_sub_5b`, `effect_kind_34`, `_5d`, `_66`, `rest_3g.cpp`, `rest_4f.cpp` (all `src/game/effect/`) and `src/game/platform/psx_gte_float.cpp` |
+| Live control-word blocks | **32 in 15 files** (`asm_cw_live`) | game code 14: `core/prim.cpp` 2, `field/map_cells.cpp` 2, `field/sprite_draw.cpp` 2, `field/sprite_records.cpp` 2, `platform/psx_gte_float.cpp` 2, `platform/psx_gte_transform.cpp` 2, `platform/gte.cpp` 1, `effect/effect_kind_80.cpp` 1; the platform layer 18: `hook/exe_host.cpp` 4, `exe_host_posix.cpp` 4, `stackwatch_win32.cpp` 2, `stackwatch_posix.cpp` 2, `os/win32/own_stack.cpp` 2, `os/posix/own_stack.cpp` 2, `render/render_common.h` 2 (`FpuGuard`, lines 26-27) |
+| `Math_Ratan2` | 1 function, 70 call sites | `src/game/platform/gte.cpp:291` |
+
+The Pi's probes ([`x87-arm64-probes.md`](x87-arm64-probes.md) 3 to 5) say
+why the 27 files count as much as the 111 blocks: on ARM64 `long double` is
+binary128 in software, so those files build and run with different bits and
+no error. 11 of them already compile there. The census counts what an ARM64
+assembler refuses, not what changes behaviour.
+
+**Not this round's:** the 17 files that fail on ARM64 for a reason other
+than asm (probes 5.2: the task switch, the CPU context, `crash_posix`'s
+registers, the register entries, the placed stack's control word, the exe
+host, `__builtin_setjmp` in `mode_tasks.cpp`, the SSE intrinsics in
+`gpu.cpp`, `gpu_2.cpp` and `psx_gte_transform.cpp`). They are I75 step 2's
+and I73's, which need them on macOS too. This round's end leaves the 46
+files compiling on ARM64 and those 17 still failing.
+
+## 2. Track X: what "done" means for one block
+
+A rewritten block is C++ that gives Capcom's bits on every target, with no
+asm and no `long double`, proved four ways:
+
+1. **The hosted fuzz against Capcom's code.** The i686 hosted build runs our
+   function beside Capcom's in the shadow suite (`BOF3X_SHADOW=<group>`, the
+   scenario harness of `docs/scenario_harness.md`); the reference is the
+   original function in `BOF3.exe`, not our asm, so the asm can go with no
+   copy kept. A block counts as proved when its function's group gives 0
+   mismatches **and** the edge cases of section 3's X0-c reach it (random
+   inputs seldom hit an out-of-range conversion or a near-integer angle).
+2. **The code moves only where it was meant to.** `tools/codegen_same.py` on
+   i686 against the wave's base: only the wave's files differ. Based x86-64
+   with `--by-function` (object mode shifts `__FILE__` strings with the
+   source root's length).
+3. **The ten state-hash routes** on i686 and on the based x86-64 exe, against
+   `D:\bof3x-runs\sd\refs\win64-narrow` (the 179 ranges and the skip list),
+   and on the laptop's based ELF against `~/bof3x-runs/refs/linux-narrow/`.
+   `combat`, `dragonTransform`, `cutsceneAndNue` and `whelpBoss` are the ones
+   that draw effects. Identical, or the wave stops.
+4. **The wave's files assemble for ARM64** on the Pi
+   (`linux_tree.py --target aarch64-linux-gnu --codegen`, the probes' method),
+   and none of its rewritten files is in that run's failures.
+
+**The ledger.** A rewrite that matches is not a divergence and gets no
+`DIVERGENCE.md` entry. If a block cannot match on every target (x87's wide
+exponent in an intermediate, section 3 of the probes, is the likely one) and
+the difference is accepted, that block gets an entry naming the inputs where
+it differs; an unrecorded difference is a bug (CLAUDE.md rule 2). No block is
+left half-done: it is rewritten and proved, or it stays asm (rule 4).
+
+## 3. Track X: the waves
+
+One agent per row, desktop unless named. Rows in the same wave own disjoint
+files; waves run in order.
+
+### Wave X0, the preparation (no game code changes behaviour)
+
+| Unit | What | Gate |
+|---|---|---|
+| **X0-f** the flags | `-ffp-contract=off` and `-fsigned-char` in `CMakeLists.txt` for every target (probes 6.2; no file under `CMakeLists.txt` or `cmake/` sets either today) | i686 `codegen_same` 0 differ (no FMA and `char` already signed on x86, so neither flag should move a byte); based x86-64 0 differ `--by-function`; the Pi's x86-64 `linux_tree --check` still ok |
+| **X0-c** the conversions | one header of helpers for `_ftol` (`0x5B9550`: truncate to 64 bits, keep the low dword), `fistp` at 16, 32 and 64 bits under a stated rounding mode, and `frndint`, each with its out-of-range and NaN answer (the model is `Ftol`, `effect_kind_66.cpp:82`); a self-test that runs each helper against the x87 instruction itself on i686 over the edges (±2^31, ±2^63, NaN, ±0, halves, near-integers, values past a double's exponent range) | the self-test passes on i686 and the helpers' fixed-answer cases pass on x86-64 and ARM64 |
+| **X0-l** the census | a `long double` row in `width_census.py` (live, by file; probes 6.1), so the 27 stay counted as `asm_x87_live` counts the 111; `--check` refuses a new one | the row reads 27 files, 89 uses |
+| **X0-m** the map | each of the 111 blocks and 27 files tied to its function, and each function to the shadow group that fuzzes it, in `analysis/x87_blocks.tsv`; any function no group covers named | the table is complete; uncovered functions are the first list for X1..X3, which add their fuzz before the rewrite |
+| **X0-w** the control word | a decision record: what each of the 14 game-code control-word blocks sets and which later conversion or rounding reads it, and the ARM64 meaning chosen for each (probes 6.4); for the 18 platform blocks, whether they stay x86-only behind an architecture test (the exe host and the stack watch are x86 by nature) or need an ARM64 answer (`own_stack.cpp`'s carried word, `FpuGuard`) | owner reads it before X4 |
+| **X0-r** `Math_Ratan2` | the fuzz design and its harness, from the fuzz that already checks the function's doubles (`gte.cpp:34`): `fpatan` at the full 64-bit significand, two `fmul` at 53 bits, `_ftol`'s truncation (probes 6.5); inputs concentrated where the scaled angle lies near a whole number; the candidate C++ (`atan2` in double, or a table-checked form) measured against the x87 on i686 over a dense sweep | the sweep's mismatch count, reported; the rewrite of `gte.cpp` waits on it (X1) |
+| **X0-p** the Pi's script (the Pi or the laptop) | `linux_tree.py`'s `--target` and `--codegen`, which ran on the Pi for the probes and are not in `main` (probes 5) | its x86-64 `--check` still ok; an ARM64 `--codegen` run reproduces probes 5's 765 / 82 |
+
+X0-f, X0-c, X0-l, X0-m and X0-p own disjoint files and can run in parallel.
+X0-w and X0-r are read-and-measure; X0-r's harness is a fuzz file.
+
+### Wave X1, the platform blocks (33 blocks, 4 files)
+
+`platform/d3d.cpp` (26), `core/sound.cpp` (4), `platform/music.cpp` (2),
+`platform/gte.cpp` (1, `Math_Ratan2`, on X0-r's answer). `d3d.cpp` is one
+agent by itself; the other three a second. This wave runs first because
+`gte.cpp` is under everything and `d3d.cpp` is the largest single file, and
+because the routes see both at once.
+
+### Wave X2, the effects (67 blocks, 36 files; the 15 overlapping `long double` files with them)
+
+Two agents by file, split near the middle of the kind range: kinds `0x09`
+to `0x6f` (with `effect_kind_18*`), and `0x73` to `0xb9`. A file with x87
+asm and `long double` is rewritten whole by its agent: its asm helpers and
+the `LD` arithmetic between them, in one change (probes 4: a file with both
+would otherwise join the silent 11 once its asm goes).
+
+### Wave X3, the rest (11 blocks, 7 files; the 12 asm-free `long double` files)
+
+`field/mode_11.cpp` (4), `magic/eye_beam.cpp` (2), `area/area_148.cpp` (2),
+`area_40.cpp`, `area_45.cpp`, `area_189.cpp` (1 each): one agent. The 12
+asm-free `long double` files: a second agent (11 effect files and
+`psx_gte_float.cpp`, whose control-word blocks wait for X4).
+
+### Wave X4, the control word and the audit
+
+The 14 game-code control-word blocks, `FpuGuard` and `own_stack.cpp`'s
+carried word, as X0-w decided; then the audit: `asm_x87_live` 0, the
+`long double` row 0, the 46 files and the 27 compiling for ARM64 in the
+Pi's codegen run, the full shadow suite (`BOF3X_SHADOW='*'`) 0 mismatches,
+the ten routes on all three builds, the hosted fuzz's edge cases. Then the
+round's doc goes STABLE and the round's PR goes to the owner.
+
+Block count: X1 33 + X2 67 + X3 11 = 111.
+
+## 4. Track Y: the yield remainder
+
+The yield units share `task_yield.h`, `transition.cpp` and `field_3.cpp`, so
+they run one at a time (`yield-site-record.md` 5). None of their files is
+any of track X's (checked against section 1's lists: `scena_03.cpp`,
+`field_3.cpp`, `field_4.cpp`, `field_6.cpp`, `field_7.cpp`,
+`event_cond.cpp`, `fishing_panel.cpp`, `transition.cpp`, `task_yield.h`,
+`task.cpp`), so the tracks run side by side. Each unit's gate is Y2's
+(`yield-site-record.md` 2(d), 3(d)): the state hash identical to `main`'s on
+the eight routes, the takes loaded portable and equal tick for tick, the
+desktop's i686 `codegen_same` and shadow suite. Each updates
+`yield_audit.py`'s `site` column for its rows. The laptop built Y2b on the
+Linux ELF; the same split is assumed here.
+
+| Unit | What | Proof | Waits on |
+|---|---|---|---|
+| **Y2b-r** what Y2b owes | takes only, no code unless a take fails: **L8** (`Scena17_Outro00`) and **site 28** (`Scena17_EndTask`), which no take has reached because `myriaFightAndEnding` loses a fight and goes to the title on `main` too; **frame 9** (mode 4, `Field_FrameScripted`), in no take yet | each take loaded portable and equal to its file's end | a route that plays the ending (section 6, call Y1); a recipe that quicksaves in a scripted field frame |
+| **Y2c** the objects | leaf L2; frames 3-8, 10-13, 15-22, 25, 29, 30; B2's rests after the field waits. Files `scena_03.cpp`, `field_3.cpp`, `field_7.cpp`, `event_cond.cpp`, `transition.cpp` | `tools/recipes/genmelFlier.txt` played with `--env BOF3X_TEXT_SPEED=1` reaches `Scena03_GiveFlier` at recipe frame 10,359 ([`scena_sc3.md`](scena_sc3.md) 2.2); a take there loads portable | Y2b merged (it is, with PR #320) |
+| **Y2d** the leader | leaf L1; frames 1, 2, 14, and the members' callers whose locals fit. Files `fishing_panel.cpp`, `field_3.cpp`, `field_4.cpp`, `field_6.cpp`, `transition.cpp` | `fishFails.txt` (stages 7 and 6, three frames in `FishingPanel_S8Leave+0x95`) and `fishFails2.txt` (stage 5, one frame) reach stage 8 (`yield-site-record.md` 3, its census of 2026-12-03); takes there load portable | Y2c merged (shared files) |
+
+Standing answers that bound this track (the owner, 2026-12-01,
+`yield-site-record.md` 6): the frame record, not a site per chain; no resume
+entry is built that a take has not proved; frames 26-28 (the menu) stay not
+portable until a route shows a run under the menu.
+
+`tools/recipes/ending17.txt` (a chapter-17 craft from `dolphinBoss.DAT`)
+does not stand in for the ending route: `Scena17_EnterArea` resets the part
+to 1 on every area entry, so it starts chapter 17's intro, not part 3.
+
+## 5. Order, branches and machines
+
+1. PR #320 merges. Both tracks branch from that `main`.
+2. **Track X** on a round branch, `x87/round`; each unit on its own branch
+   off the round's tip, merged into it one at a time with the gate lines of
+   the earlier rounds (memory: parallel rounds). One PR for the round, as
+   stage D. **Track Y** as Y2b was: each unit its own branch off `main`
+   (`yield/y2b-r`, `yield/y2c`, `yield/y2d`) and its own PR, so a yield unit
+   can land without waiting for the rewrite.
+3. **Machines.** The desktop: X0, X1 to X4 (the hosted fuzz is the i686
+   Windows build), the i686 halves of track Y's gates. The laptop: track Y's
+   builds and takes, the Linux routes of each X wave. The Pi: X0-p, and each
+   X wave's ARM64 codegen check.
+4. Proof runs on a quiet, hands-off machine, one game at a time, a runner
+   that ends a game by exact PID at any `FATAL:` line (stage D's lessons).
+
+## 6. For the owner
+
+Calls this outline needs before or during the round. None blocks X0 except
+where named.
+
+- **X1. What the rewrite's C++ compiles to in the 32-bit build.** The i686
+  toolchain sets no `-msse2` or `-mfpmath` (`cmake/i686-llvm-mingw.cmake`),
+  so its `double` arithmetic is x87 under the game's `0x027F`: a rewrite
+  fuzzed there passes partly because it is still x87. The x86-64 and ARM64
+  builds compute in SSE2 or NEON doubles (`FLT_EVAL_METHOD` 0), the wide
+  exponent apart. Options: (a) the shadow suite also runs a second hosted
+  build with the rewritten files under `-msse2 -mfpmath=sse`, so the fuzz
+  proves the semantics the other targets run, and the player's i686 build
+  stays as it is; (b) the player's i686 build moves to SSE2 too (its
+  minimum processor rises to SSE2's); (c) the i686 build only, relying on the
+  routes on x86-64 for the rest. Recommended: (a). Needed by X0-c.
+- **X2. The x87-only blocks in the platform layer** (the exe host, the stack
+  watch): left as x86-only behind an architecture test, as X0-w would
+  propose. They are not the game's arithmetic.
+- **Y1. A route that plays the ending.** L8 and site 28 need a run that wins
+  the last fight. A new recording from the owner, or a crafted save in the
+  last area with the party raised, is the likely path; until then both stay
+  "built, never taken".
+- **The release path stays as written:** after this round, macOS ARM64 (I73),
+  which also needs the 17 seams of section 1; then the next beta, whose
+  release run signs the first based PE (stage D call 9).
+
+## 7. Not verified
+
+- The waves' sizes and splits are a plan. No block has been read for how hard
+  its rewrite is; `d3d.cpp`'s 26 may need two agents.
+- That every function holding an x87 block is covered by a shadow group: X0-m
+  measures it. A function with no group needs its fuzz first.
+- That `-ffp-contract=off` and `-fsigned-char` move no byte on x86: expected
+  (no FMA without `-mfma`; `char` is signed on x86), not run.
+- clang's contraction default on ARM64 (probes 6, not measured there); the
+  flag settles it either way.
+- Whether any rewrite can match x87's wide-exponent intermediates on SSE2 and
+  NEON for every input the game gives; the fuzz decides, block by block.
+- That the yield units' files and track X's stay disjoint after X0-m: a
+  helper header shared by both would break it, and would be named there.
+- A route that wins the ending exists in no recipe today.

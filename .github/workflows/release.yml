@@ -4,7 +4,9 @@
 # checks), and attach it to a DRAFT pre-release. Publishing stays the owner's
 # click on GitHub (docs/releases/README.md). A second zip, -win-x64, holds
 # the 64-bit developer build of the same three binaries
-# (docs/x64-build-round.md 6); the 32-bit zip stays the player's default.
+# (docs/x64-build-round.md 6), the based image since the wide-image round's
+# stage D (docs/wide-image-stage-d.md, WD1-w); the 32-bit zip stays the
+# player's default.
 #
 # The release notes are docs/releases/<tag>.md, written before the tag is
 # pushed; the job stops if that file is missing.
@@ -17,7 +19,8 @@
 #
 # The Linux tarball (docs/linux-round.md, groups D1 and D2): job `linux`
 # builds it beside the zips on ubuntu-24.04 with D1's script
-# (.github/scripts/linux-build.sh, as build.yml's linux-x86_64 job) and
+# (.github/scripts/linux-build.sh, as build.yml's linux-x86_64 job: the based
+# ELF, linked PIE, since docs/wide-image-stage-d.md WD1-l) and
 # tools/make_release.py --linux and hands bof3x-<tag>-linux-x86_64.tar.gz to
 # the `release` job as an artifact; that job needs `linux`, so it starts when
 # the tarball is made and puts it on the release with the zips (the draft, or
@@ -136,7 +139,9 @@ jobs:
         run: cmake --build build
 
       # The 64-bit developer build (docs/x64-build-round.md 6): the same
-      # source with the x86_64 preset, in build-x86_64. Built before the
+      # source with the x86_64 preset, in build-x86_64 - the based image
+      # (docs/based-image-design.md 13; docs/wide-image-stage-d.md, WD1-w):
+      # bof3x.dll linked high and the based bof3x.exe. Built before the
       # signing step so one jsign call signs both widths.
       - name: Configure x86_64
         run: cmake --preset x86_64 -DBOF3X_VERSION_TAG="$VERSION"
@@ -209,22 +214,25 @@ jobs:
 
       # The signed executables against the layout again: make_exe.py accepts
       # a certificate table that is exactly the file's trailing blob and
-      # reports it signed (docs/state3-build.md 2.1). The 64-bit one is a
-      # PE32+ (--width 64), the same layout.
+      # reports it signed (docs/state3-build.md 2.1). The 64-bit one is the
+      # based executable (--width 64 --based: base 0x140000000, DYNAMIC_BASE
+      # and HIGH_ENTROPY_VA, no .stub; docs/based-image-design.md 13.7), with
+      # the same layout's stamp and stacks.
       - name: Verify the signed executables' layout
         if: env.SIGN == '1'
         run: |
           set -euo pipefail
-          for b in build:32 build-x86_64:64; do
-            dir="${b%:*}"; width="${b#*:}"
+          for b in build:32: build-x86_64:64:--based; do
+            dir="${b%%:*}"; rest="${b#*:}"; width="${rest%%:*}"; based="${rest#*:}"
             ver="$(sed -n 's/^CMAKE_PROJECT_VERSION:STATIC=//p' "$dir/CMakeCache.txt")"
             python tools/make_exe.py --layout src/hook/exe_layout.h --out "$dir/bof3x.exe" --dll "$dir/bof3x.dll" \
-              --version "$ver" --version-tag "$VERSION" --width "$width" --verify-only | tee verify.txt
+              --version "$ver" --version-tag "$VERSION" --width "$width" $based --verify-only | tee verify.txt
             grep -q 'signed (certificate table present)' verify.txt
           done
 
       # Two zips: -win is the player's default (the 32-bit build), -win-x64
-      # the 64-bit developer build. Same layout, same bundled importer.
+      # the 64-bit developer build (the based image: make_release.py checks
+      # that its bof3x.exe is the based one). Same layout, same bundled importer.
       - name: Lay out the release zips
         run: |
           set -euo pipefail
@@ -333,6 +341,11 @@ jobs:
 
       - name: Check the ELFs and their libraries
         run: .github/scripts/linux-build.sh check
+
+      # The ELF's start with no game data, as build.yml's job: a based ELF that
+      # does not reach its first read of game data is not released.
+      - name: The ELF's start with no game data
+        run: .github/scripts/linux-build.sh start
 
       # As the Windows job does: the five files as built into the symbols zip,
       # then stripped of their debug sections (the GNU build id stays; the

@@ -50,7 +50,13 @@ orphan - the site was rewritten, or the census stopped seeing it - and
 --check-based fails on it (unit W5-t: a count that falls is read too).
 
 Group XA1 of the 64-bit build round (docs/x64-build-round.md sections 0 and
-3). Reads src/, symbols.toml and src/hook/exe_host.cpp - no game data - and
+3). The default view (--check, analysis/width_census.tsv) was that round's
+census of the narrow 64-bit build. It reads source, not a build, so stage D's
+retirement of the narrow build (docs/wide-image-stage-d.md, WD2-t) leaves it
+standing: a site that assumes a pointer is 32 bits wide (a bare narrowing or
+widening, a `long`, asm, a naked function, a width `#if`) is as wrong in the
+based build, and --check still refuses a new one. `narrow` in it names a cast
+that narrows a pointer, not the narrow build. Reads src/, symbols.toml and src/hook/exe_host.cpp - no game data - and
 writes our own source lines, addresses and names only. It reuses
 tools/data_census.py's reader (comment and string blanking, so a spelling in
 a comment is not a site; the line numbering), as tools/reloc_census.py does.
@@ -196,13 +202,15 @@ list what the 64-bit build runs, so that a reader can say which of it could
 
   low32         every call of `Low32(p)` / `LowBlock(p, n)`, bare or spelled
                 `::bof3::` (src/common/
-                image_base.h: the one checked narrowing, a Fatal at or above
-                4 GB on x86-64); `detail` is the narrowed argument's class as
+                image_base.h: the one checked narrowing, a Fatal outside the
+                4 GB window in the based build - at or above 4 GB in the
+                narrow 64-bit build stage D retired); `detail` is the narrowed argument's class as
                 `narrow`'s (classify_native; `heap` for LowBlock, whose
                 argument is the block), `type` the helper. The audit reads the
                 rows whose class is not `image` / `image_local` / `object_ours`
                 / `func_ours` / `pool`: those are the addresses the low-memory
-                design keeps below 4 GB by placement (design doc 2); the rest
+                design kept below 4 GB by placement (design doc 2) and the
+                based design keeps in the window; the rest
                 (`windows`, `crt`, `heap`, `unread`) are where a Fatal could
                 fire in a run no route has made.
   handle_array  a Windows API that reads a NATIVE array of handles or pointers
@@ -624,8 +632,9 @@ def fp_aliases(files):
 #
 # The helpers a word crosses the 4 GB window through, defined in src/common/
 # (image_base.h and the code-word header beside it). A use of one is a door,
-# not a bare widening: on the 32-bit and narrow builds each expands to today's
-# cast, on the based build to the window's arithmetic or the code lookup.
+# not a bare widening: on the 32-bit build each expands to today's cast (as it
+# did on the narrow 64-bit build stage D retired), on the based build to the
+# window's arithmetic or the code lookup.
 #
 #   Wide(T, w)      a word of the image or the heap -> a pointer T (side word)
 #   CodeFn(T, w)    a code word -> a function pointer T (side code)
@@ -634,7 +643,7 @@ def fp_aliases(files):
 #   OwnCode(f)      a function of ours -> its code word (a narrowing: a low32 row, func_ours)
 #   DInputWord(p)   a DirectInput object -> its handle word (a narrowing: a low32 row, windows)
 #   CallerTag(p)    a return address of ours -> the 32 bits a diagnostic prints or keys on
-#                   (code_word.h: Low32 on 32-bit and narrow, the offset into our module in
+#                   (code_word.h: Low32 on 32-bit, the offset into our module in
 #                   the based build; a low32 row, func_ours, so a code word's row as before)
 #
 # The slot doors of wave 4 (slot32.h; the per-file macros of d_input.cpp and
@@ -1132,6 +1141,10 @@ def scan(toml='symbols.toml'):
             ln = dc.line_of(f.starts, m.start())
             line = f.lines[ln - 1]
             if re.search(r'#\s*define\s+Low32\b|inline\s+std::uint32_t\s+Low32\b|inline\s+void\s*\*\s*LowBlock\b|using\s+::bof3::Low32', line):
+                continue
+            # a declaration of the helper itself (the 64-bit compile that is not
+            # based declares Low32 and LowBlock and defines neither: WD2-b)
+            if re.match(r'\s*(std::uint32_t\s+Low32|void\s*\*\s*LowBlock)\(', line):
                 continue
             if m.group(1) in NARROW_DOORS and in_door(f, m.start(), m.group(1)):
                 continue   # the door's own definition

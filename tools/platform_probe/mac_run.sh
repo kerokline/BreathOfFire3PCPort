@@ -11,7 +11,7 @@
 #   pz4g    __PAGEZERO asked for by size, at the default 4 GB: shows the option alone is harmless
 #   pz2g    __PAGEZERO of 2 GB
 #   pz      __PAGEZERO shrunk to 16 KB
-#   pzlow   the same, and this file's code linked at 0x10000000 (as the Linux ELF is)
+#   pzlow   the same, and this file's code linked at 0x10000000 (as the narrow Linux ELF was, before stage D)
 #   nopie   pzlow without PIE, so the code stays at 0x10000000 (x86-64 only is expected to link)
 #
 # Then tools/platform_probe/window_probe.cpp (the based image's 4 GB window,

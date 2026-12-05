@@ -4,7 +4,7 @@
 Every `.cpp` under src/ but the launchers' own files (SKIP), the Win32 backend's and the fuzz files (`*_fuzz.cpp`: the 64-bit host
 drops them, CMakeLists.txt, and a Linux build is the 64-bit host) and the Windows-only files by design
 (WINDOWS_ONLY below, each with its reason) is compiled `-fsyntax-only` for
-`x86_64-linux-gnu` with clang, with no stub for any Windows header: a file that needs one fails on the include,
+`x86_64-linux-gnu` with clang, as the based ELF compiles it (`-DBOF3X_BASED`), with no stub for any Windows header: a file that needs one fails on the include,
 and that is the answer. `__cdecl` is `ms_abi`, the road stage LA3 chose. Reads src/ and symbols.toml; writes
 nothing into the repository but the list, and only when asked.
 
@@ -62,9 +62,12 @@ WINDOWS_ONLY = (
     ('src/game/platform/fmv_play_win32.cpp', 'R6m: the movie\'s GDI picture, and Fmv_WndProc and its pump on the Win32 window path (fmv_play.cpp refuses or stops elsewhere)'),
 )
 # Files of the based build alone (docs/based-image-design.md): each refuses any other build by an #error, and CMake
-# adds it under BOF3X_BASED only. The probe compiles each with -DBOF3X_BASED, so it is still read for Linux.
+# adds it under BOF3X_BASED only (cmake/linux_target.cmake's target_sources, not cmake_list below). Every file is
+# compiled with -DBOF3X_BASED (main: the based ELF's view), so these need nothing of their own; the list says why the
+# Windows list's cmake_list never holds them.
 BASED_ONLY = (
     ('src/common/window_room.cpp', 'WB3a: the room of ours, a bump allocator over the window (design 5.1)'),
+    ('src/hook/exe_host_posix.cpp', "WD2-o: the ELF's start-up, the based image's alone since stage D's WD1-l"),
 )
 # Files the Windows list never holds that the Linux build adds (cmake_list below), each the Linux half of a
 # WINDOWS_ONLY file or of a definition Windows makes in one (wave B, B1). Every one is compiled by this probe as any
@@ -176,8 +179,6 @@ def windows_leak(f, tree, dirs):
 
 def compile_one(args):
     f, flags, dxvk = args
-    if f in {b for b, _ in BASED_ONLY}:
-        flags = flags + ['-DBOF3X_BASED']
     r, errs = clang(f, flags)
     if errs and dxvk and reason(errs) in DXVK_HEADERS:
         r, errs = clang(f, flags + [x for d in dxvk for x in ('-I', d)] + ['-H'])
@@ -252,7 +253,11 @@ def main():
 
     work = a.work or tempfile.mkdtemp(prefix='linux_tree_')
     sdl = a.sdl or next(iter(sorted(glob.glob(os.path.join(ROOT, 'build*', '_deps', 'sdl3-src', 'include')))), None)
-    flags = ['-I', 'src', '-I', 'third_party', '-I', gen_headers(work)]
+    # The based ELF's view: the only Linux ELF since stage D (docs/wide-image-stage-d.md, WD1-l; cmake/linux_target.cmake
+    # refuses BOF3X_BASED OFF), so every file is compiled with BOF3X_BASED, as the bof3x target's are. The narrow ELF's
+    # view (BOF3X_BASED for BASED_ONLY files alone) went with it (WD2-t). The libraries compiled without it (bof3x_os,
+    # bof3x_media, the launcher's sources) test no BOF3X_BASED in any #if, so the one flag reads them as their build does.
+    flags = ['-I', 'src', '-I', 'third_party', '-I', gen_headers(work), '-DBOF3X_BASED=1']
     if sdl:
         flags += ['-I', sdl]
         rev = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(sdl))), '_deps', 'sdl3-build', 'include-revision')

@@ -69,6 +69,8 @@
 #if defined(BOF3X_BASED)
 #include "hook/exe_window.h"
 #include "os/placed.h"
+#elif defined(__x86_64__)
+#error "exe_host.cpp: the x86-64 build is the based one since stage D (docs/wide-image-stage-d.md); the narrow 64-bit exe host is retired"
 #endif
 
 namespace bof3 {
@@ -156,23 +158,46 @@ void CheckLayout() {
     CheckRange(".game", Img(kGameVa), Img(kPoolVa), true);
     CheckRange(".pool", Img(kPoolVa), Img(kOwnVa), true);
     CheckRange("the stack's guard", kStackGuard.lo, kStack.lo, false);
-    // The stack's lowest pages are the stack guarantee's (os/placed.h, R6),
-    // up to the thread's StackLimit, which the system raised over them: this
-    // runs on the stack, so the thread block's limits are the window stack's.
+    // The stack guarantee (os/placed.h, R6) leaves the stack in one of two
+    // shapes, each checked exactly; this runs on the stack, so the thread
+    // block's limits are the window stack's.
+    //  - Windows': StackLimit raised a few pages over the stack's lowest word,
+    //    those pages the guarantee's (guard pages among them); measured
+    //    StackLimit word 0x72000 (tools/platform_probe/based_start_win.cpp).
+    //  - Wine's (Wine 10, Proton 10.0-4; docs/wide-image-stage-d.md 3b,
+    //    WD0-p and WD1-s): StackLimit left at the lowest word, the guarantee
+    //    only recorded in the thread block, no guard pages: the whole range
+    //    committed read-write. There an overflow of the range ends the
+    //    process unreported, whatever the guarantee does (the probe's
+    //    overflow cases: exit 1, no handler ran).
+    // In both the thread block records the guarantee's size: GuaranteedStackBytes,
+    // TEB + 0x1748 on x86-64, read by the probe as 0x10000 under Windows and
+    // under both Wines. Any other shape is refused.
+    constexpr std::size_t kTebGuaranteedStackBytes = 0x1748;
     const auto limit_at = reinterpret_cast<std::uintptr_t>(reinterpret_cast<const NT_TIB*>(NtCurrentTeb())->StackLimit);
-    if (limit_at <= image::g_window + kStack.lo || limit_at > image::g_window + kStack.lo + 0x20000)
-        Fatal("layout: the main thread's StackLimit 0x%llX is not the stack guarantee's, a few pages over the stack's "
+    const ULONG guaranteed = *reinterpret_cast<const ULONG*>(reinterpret_cast<const char*>(NtCurrentTeb()) + kTebGuaranteedStackBytes);
+    if (guaranteed != os::kPlacedStackGuarantee)
+        Fatal("layout: the main thread's GuaranteedStackBytes is 0x%lX, not the stack guarantee's 0x%X (os/placed.h)",
+              guaranteed, (unsigned)os::kPlacedStackGuarantee);
+    const bool raised = limit_at > image::g_window + kStack.lo && limit_at <= image::g_window + kStack.lo + 0x20000;
+    if (!raised && limit_at != image::g_window + kStack.lo)
+        Fatal("layout: the main thread's StackLimit 0x%llX is neither the stack's lowest word (Wine's shape) nor the "
+              "stack guarantee's (Windows' shape), a few pages over the stack's "
               "lowest word 0x%08X in the window at 0x%llX (os/placed.h)",
               static_cast<unsigned long long>(limit_at), (unsigned)kStack.lo,
               static_cast<unsigned long long>(image::g_window));
     const auto limit = static_cast<std::uint32_t>(limit_at - image::g_window);
-    CheckRange("the stack guarantee's pages", kStack.lo, limit, true, true);
+    if (raised) CheckRange("the stack guarantee's pages", kStack.lo, limit, true, true);
     CheckRange("the main thread's stack", limit, static_cast<std::uint32_t>(kStack.hi), true);
     Log("layout: in the window, the header page and .stub no access; .game 0x%08X +0x%X and .pool 0x%08X +0x%X "
         "read-write (VAs; the image at word 0x%08X); the stack words 0x%08X..0x%08X read-write over its 16 KB guard, "
         "those below 0x%08X the stack guarantee's (os/placed.h)",
         (unsigned)kGameVa, (unsigned)kGameSize, (unsigned)kPoolVa, (unsigned)kPoolSize, (unsigned)ImageBase(),
         (unsigned)kStack.lo, (unsigned)kStack.hi, (unsigned)limit);
+    Log("layout: the stack guarantee in %s shape: GuaranteedStackBytes 0x%lX, StackLimit word 0x%X%s (os/placed.h)",
+        raised ? "Windows'" : "Wine's", guaranteed, (unsigned)limit,
+        raised ? ", the pages under it the guarantee's"
+               : ", not raised, no guard pages: an overflow of the stack ends the process unreported");
 }
 
 // What the entry did, refused by name where it failed; and at a moved base
@@ -238,9 +263,8 @@ void CheckLayout() {
 // The linked span, 0x400000 to the executable's SizeOfImage: every VA of
 // ours names a place in it.
 std::uint32_t LinkedEnd() {
-    // The width's header (host.cpp DetectHost): the PE32 bof3x.exe's in the
-    // 32-bit build, the PE32+'s in the 64-bit one; SizeOfImage lies at the
-    // same offset in both.
+    // The PE32 bof3x.exe's header (host_win32.cpp DetectHost): this is the
+    // 32-bit build's fence.
     const auto* base = static_cast<const std::uint8_t*>(At(ImageBase()));
     const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + reinterpret_cast<const IMAGE_DOS_HEADER*>(base)->e_lfanew);
     return kImageBase + nt->OptionalHeader.SizeOfImage;
@@ -534,9 +558,9 @@ constexpr unsigned kSlotCount = sizeof kSlots / sizeof kSlots[0];
 // outside the window, and the import thunks below 4 GB are gone. Slot i holds
 // an own-page token instead: bound by Bind_ImportThunk to the own page's entry
 // i (bind.cpp; entries 0..15 are the import slots', OwnToken's from 16:
-// docs/based-image-code-words.md 10.1 rules 1 and 2, 10.2), so its word is the
-// narrow 64-bit build's thunk word, as POSIX's BindSlots binds it
-// (exe_host_posix.cpp), and the game calls through the slot as before -
+// docs/based-image-code-words.md 10.1 rules 1 and 2, 10.2), so its word is a
+// 32-bit word of ours, as POSIX's BindSlots binds it (exe_host_posix.cpp), and
+// the game calls through the slot as before -
 // CodeFn looks the token up. The self-test reads every slot word back as its
 // token, looks each up as the function it was bound to, and calls
 // GetTickCount through the slot's word the way the callee headers do.
@@ -564,43 +588,6 @@ void BindSlots() {
     Log("slots: %u import slots bound to own-page tokens from 0x%08X (code words design; docs/based-image-design.md 2.3) "
         "and read back (DSOUND #1, GDI32 3, KERNEL32 6, USER32 4); GetTickCount through 0x5C407C answers %lu",
         kSlotCount, (unsigned)token[0], through);
-}
-#elif defined(__x86_64__)
-// The 64-bit host (docs/x64-build-design.md 4): a system DLL's function lies
-// at 0x7FFA... in a 64-bit process, above what a 4-byte slot can hold, so
-// each slot gets the place of a 14-byte `jmp [rip+0]` thunk of ours below
-// 4 GB (bind.cpp Bind_ImportThunk, the page after the bind table's rows) and
-// the game calls through the slot as before - a thunk is a code place that
-// calls like the function it stands for, which is all a slot's reader asks.
-// The self-test reads every slot word back as the thunk's place, reads the
-// thunk's 8-byte target back as the function, and calls GetTickCount through
-// the slot's word the way the callee headers do (the 32-bit word, widened).
-void BindSlots() {
-    std::uint32_t thunk[kSlotCount];
-    for (unsigned i = 0; i < kSlotCount; ++i) {
-        thunk[i] = Bind_ImportThunk(i, reinterpret_cast<const void*>(Resolve(kSlots[i])));
-        std::memcpy(Place(kSlots[i].at), &thunk[i], 4);
-    }
-    for (unsigned i = 0; i < kSlotCount; ++i) {
-        const Slot& s = kSlots[i];
-        std::uint32_t now = 0;
-        std::memcpy(&now, Place(s.at), 4);
-        std::uint64_t target = 0;
-        std::memcpy(&target, static_cast<const std::uint8_t*>(At(now)) + 6, sizeof target);
-        if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(Resolve(s)))
-            Fatal("slots: 0x%08X does not read back as the thunk 0x%08X of %s!%s", (unsigned)s.at, (unsigned)thunk[i], s.dll,
-                  s.name ? s.name : "#1");
-    }
-    std::uint32_t tick_word = 0;
-    std::memcpy(&tick_word, Place(Imp_GetTickCount_addr), 4);   // the slot's VA (the bare name is the accessor macro)
-    const DWORD before = GetTickCount();
-    const DWORD through = CodeFn(DWORD(WINAPI*)(), tick_word)();
-    const DWORD after = GetTickCount();
-    if (through < before || through > after)
-        Fatal("slots: GetTickCount through 0x5C407C's thunk answered %lu, outside %lu..%lu", through, before, after);
-    Log("slots: %u import slots bound to 14-byte thunks at 0x%08X.. (16 apart, below 4 GB; docs/x64-build-design.md 4) "
-        "and read back (DSOUND #1, GDI32 3, KERNEL32 6, USER32 4); GetTickCount through 0x5C407C answers %lu",
-        kSlotCount, (unsigned)thunk[0], through);
 }
 #else
 void BindSlots() {
@@ -759,8 +746,8 @@ void HandOffToLauncher() {
 // entry, and Game_WinMain receives it as in every build: game_window registers
 // its class and loads the icon from it. Its 32-bit word Game_HInstance cannot
 // keep a handle above 4 GB, so the based build stores the image's word base
-// there, ImageBase() (0x400000), the value of every narrow build and of the
-// based ELF (magic_080.cpp, Game_WinMain), and the one reader that hands the
+// there, ImageBase() (0x400000), the 32-bit build's value and the
+// based ELF's (magic_080.cpp, Game_WinMain), and the one reader that hands the
 // word to the system, shell.cpp's DInput_Init call, is given
 // ExeHost_ProgramModule below, GetModuleHandleW(nullptr), in its place (the
 // owner's call 6, docs/wide-image-stage-b.md section 7).

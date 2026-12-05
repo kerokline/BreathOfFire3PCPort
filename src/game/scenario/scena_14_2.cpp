@@ -9,6 +9,7 @@
 #include "game/scenario_harness.h"
 #include "hook/detour.h"
 #include "hook/log.h"
+#include "hook/task_yield.h"   // unit Y2b: the scene steps' yields
 #include "input/sigma.h"
 
 namespace {
@@ -828,6 +829,14 @@ SC13_EXPORT void __cdecl Scena14_LeaveToC4(void) {
     Field_StatusBits = bits;
 }
 
+// The frame list (unit Y2b; hook/task_yield.h, docs/yield-site-record.md 9):
+// Step 9's sleep is leaf L6's yield; the rest after it is this function,
+// called by the step and by site 27's resume. No locals.
+void bof3::task_yield::Scena14Run3AfterSleep(const unsigned char*) {
+    SetRequest(6);
+    SetStep(0xA);
+}
+
 // original 0x565910: run 3, steps 0..0xC.
 SC13_EXPORT void __cdecl Scena14_Run3(void) {
     switch (Step()) {
@@ -886,9 +895,8 @@ SC13_EXPORT void __cdecl Scena14_Run3(void) {
         if (Request() == 2) return;
         B(::bof3::Img(scena_sc13::at::kRecords) + static_cast<std::uint32_t>(Character_IndexById[8]) * scena_sc13::at::kRecordStride + 0x1E) = 0;
         PartyPass();
-        SH_CALL(Task_Sleep)(1);
-        SetRequest(6);
-        SetStep(0xA);
+        Task_YieldFrames(bof3::task_yield::kLeafScena14Run3, nullptr, 0, 1, SH_CALL(Task_Sleep));
+        bof3::task_yield::Scena14Run3AfterSleep(nullptr);
         return;
     case 0xA:
         if (Request() != 0) return;
@@ -1423,6 +1431,14 @@ SC13_EXPORT std::uint16_t __cdecl Scena14_TalkByMember(const unsigned char* who,
     return 0xFFFF;
 }
 
+// The frame list (unit Y2b; hook/task_yield.h, docs/yield-site-record.md 9):
+// Step 0x15's sleep is leaf L7's yield; the rest after it is this function,
+// called by the step and by site 27's resume. No locals.
+void bof3::task_yield::Scena14Run7AfterSleep(const unsigned char*) {
+    SetRequest(6);
+    SetStep(0x16);
+}
+
 // original 0x5670E0: run 7, steps 0..7, 0xA..0x13, 0x14..0x20.
 SC13_EXPORT void __cdecl Scena14_Run7(void) {
     switch (Step()) {
@@ -1503,9 +1519,8 @@ SC13_EXPORT void __cdecl Scena14_Run7(void) {
     case 0x15:
         if (Request() == 2) return;
         CallA(0xB);
-        SH_CALL(Task_Sleep)(1);
-        SetRequest(6);
-        SetStep(0x16);
+        Task_YieldFrames(bof3::task_yield::kLeafScena14Run7, nullptr, 0, 1, SH_CALL(Task_Sleep));
+        bof3::task_yield::Scena14Run7AfterSleep(nullptr);
         return;
     case 0x16:
         if (Request() != 0) return;

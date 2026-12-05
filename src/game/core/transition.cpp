@@ -870,6 +870,12 @@ extern "C" void __cdecl GameMode_Enter(void) {
 // either: the request was read before, and the area change reads the track
 // again after its wait. The rest of each case is a function, called here and
 // by the site's resume entry: ToMenuEnd, and AreaChangeEnd with the track.
+//
+// The frame list (unit Y2b; task_yield.h, docs/yield-site-record.md 9): the
+// event dispatch is frame 24, since a scene step below it may yield. The rest
+// after it - the field's frame and the request switch - is FieldAfterDispatch,
+// called here and by site 27's resume; nothing of this frame is alive across
+// the call.
 namespace {
 void ToMenuEnd() {
     Game_Step = 0;
@@ -882,7 +888,14 @@ void AreaChangeEnd(unsigned char track) {
 }  // namespace
 
 extern "C" void __cdecl GameMode_Field(void) {
-    mode_tasks::g.event_dispatch();
+    {
+        const bof3::task_yield::FrameAt frame(bof3::task_yield::kFrameFieldDispatch);
+        mode_tasks::g.event_dispatch();
+    }
+    bof3::task_yield::FieldAfterDispatch(nullptr);
+}
+
+void bof3::task_yield::FieldAfterDispatch(const unsigned char*) {
     mode_tasks::g.field_frame();
     switch (Field_Request) {
     case 1:   // the menu
