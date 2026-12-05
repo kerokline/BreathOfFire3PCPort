@@ -890,6 +890,7 @@ namespace field_hidden { void SelfTest(); }
 namespace field_modes { void SelfTest(); }
 namespace field_o { void SelfTest(); }
 namespace game_last { void SelfTest(); }
+namespace gte_ratan2 { void SelfTest(); }
 namespace name_grid { void SelfTest(); }
 namespace inventory_ops { void SelfTest(); }
 namespace item_use { void SelfTest(); }
@@ -2778,6 +2779,7 @@ void InjectAll() {
                                 // seventeen is ours and calls them by address, so after every module whose fuzz
                                 // stands them in or runs Capcom's
     Music_Inject();
+    if (bof3::WantsShadow("gte_ratan2")) gte_ratan2::SelfTest();        // x87 round X0-r: Math_Ratan2's copy before Gte_Inject binds ours
     Gte_Inject();
     Gpu2_Inject();
     Gpu_Inject();
