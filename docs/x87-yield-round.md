@@ -239,7 +239,7 @@ until merged here).
 | **X0-c** the conversions | merged | `555098b3` (`src/game/platform/x87_convert.h`) |
 | **X0-m** the map | merged | `2c97baa7`, `f1e79c6c` (`analysis/x87_blocks.tsv`, `tools/x87_blocks.py`; its `--check` reads the census's `long_double` rows: 25 files, 229 uses) |
 | **X0-r** `Math_Ratan2` | merged | `2193deb8` (`src/game/platform/gte_fuzz.cpp`, group `gte_ratan2`) |
-| **X0-p** the Pi's script | **open: the Pi or the laptop** (8.3) | |
+| **X0-p** the Pi's script | merged (the Pi, PR #326) | `1da36db6` (`linux_tree.py --target`, `--codegen`) |
 
 Wave X1 is staged, not launched (8.4). Waves X2 to X4 are not started.
 Track Y is not started in this round's session (8.3).
@@ -400,7 +400,29 @@ there: the commands, the results, and what was not verified.
 - **The Linux reference check, the laptop: done.** `main`'s based ELF
   (`d25140cc`) against `~/bof3x-runs/refs/linux-narrow/`: the ten routes
   identical. The references are ready for X0-f's Linux proof and wave X1.
-- **X0-p, X0-f on ARM64 and the ARM64 baseline: the Pi has taken them.**
+- **X0-p, the Pi: done** (PR #326, merged into this branch). `linux_tree.py`
+  takes `--target` and `--codegen`; for a target that is not x86 it passes
+  X0-f's flags and refuses `--write` and `--check`. Its x86-64 `--check`: 848
+  of 848 compile.
+- **The ARM64 baseline, the Pi: done.** `--target aarch64-linux-gnu
+  --codegen` at `1da36db6`: 848 files, 766 compile, **82 do not** (asm 65,
+  type 10, name 7): the probes' 82, with X0-c's new file compiling. All 46
+  files with an x87 block fail on `asm`; 19 others fail on `asm` (6 hold
+  control-word blocks, two renderers through `FpuGuard`, the rest stack and
+  other blocks); 17 fail for section 1's other reasons. The list by file is
+  in PR #324's comments. A later wave is compared against it: a rewritten
+  file leaves the `asm` rows and nothing is added.
+- **X0-f on ARM64, the Pi: done.** clang's contraction default is `on`
+  there; the tree's native configure passes both flags to all 880 of our
+  sources and to no SDL3 or Dear ImGui source. Configure only: nothing was
+  built or run on aarch64.
+- **Wave X1's ARM64 check: the Pi has taken it**, to run when X1 is merged
+  here. Its reading for X1: `d3d.cpp`, `music.cpp` and `gte.cpp` also fail
+  on `<emmintrin.h>` (unused in the first two), so they leave the list only
+  if the include goes with the asm (X1's units drop it, 8.4);
+  `core/sound.cpp` stays in the list for its seams that are not x87 (the
+  callee-table jump, the `ecx` entry), and the measure there is its asm
+  errors going.
 - **Y2c: the laptop has taken it** (`yield/y2c`).
 
 
