@@ -88,6 +88,14 @@ jobs:
       - name: Build
         run: cmake --build build
 
+      # The DLL is built with -fstack-usage (CMakeLists.txt): a function with a
+      # frame of 2 KB or more must have its row in analysis/frame_census.tsv.
+      # The tasks run on 16 KB slices of the main thread's stack and the loop
+      # above them has 16 KB: a large frame there writes into a suspended
+      # task's stack (docs/known-defects.md D444, docs/task_sched.md 9).
+      - name: The frame census - no new large stack frame in the DLL (no game data)
+        run: python tools/frame_census.py build --check
+
       # The DLL is injected by path into a process whose DLL search order we
       # do not control, so it is linked -static (CMakeLists.txt): it may import
       # system DLLs only. Fail if a toolchain runtime DLL or SDL3.dll crept in.

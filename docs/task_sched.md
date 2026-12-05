@@ -386,9 +386,19 @@ task's. Three things keep calls out:
   and the pad's poll on Windows (`src/game/platform/pump_stack.h`).
 - **No large locals** in code the loop or a task reaches. A buffer of a
   kilobyte or more is a static (one thread runs the game) or a heap block.
-  `-DCMAKE_CXX_FLAGS=-Wframe-larger-than=2048` on a configure lists the
-  frames; on i686 a frame of 4 KB or more writes a word at its low end on
-  entry (`__alloca`), used or not.
+  On i686 a frame of 4 KB or more writes a word at its low end on entry
+  (`__alloca`), used or not. **The frame census gates this in CI**: the DLL
+  is built with `-fstack-usage`, and `tools/frame_census.py build --check`
+  (the i686 job) fails on a function with a frame of 2,048 bytes or more
+  that [`analysis/frame_census.tsv`](../analysis/frame_census.tsv) does not
+  list, on a listed one that grew, and on a frame with no bound (an
+  `alloca`). Each row has a hand's word for the stack the function runs on
+  (start-up, self-test, own-stack, thread, loop, task, unread). 37 rows on
+  2026-12-05: 15 start-up, 12 self-test, 4 own-stack, 2 thread, 2 loop
+  (`StateHash_Tick` and `FunctionKeys_Load`, 4.2 KB each, inside the room
+  by the guard's numbers below) and 2 unread (`Fmv_Play` and
+  `PadRead_AnyInputDown`, 2.2 KB each, the movie player's: no route here
+  plays a movie under the guard).
 - **The guard**, a developer's switch: `BOF3X_TASKGUARD=1`
   (`src/hook/task_guard.h`). Each pass of the loop it keeps a copy of every
   suspended task's stack after the frame and compares it before the next

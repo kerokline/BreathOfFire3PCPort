@@ -12128,7 +12128,10 @@ self-tests, `LoadKeyTable`, the exe image's readers); `mp3dec_decode_frame`
 and the snapshot's `Parse`, each on a stack of its own; `FunctionKeys_Load`
 (4,200 bytes, from the loop each frame, inside the room); and third-party
 code inside SDL (its image code, its GPU back ends' pipeline set-up), not
-read call by call.
+read call by call. Since the same day the census is a gate in CI:
+`tools/frame_census.py`, over the compiler's own `-fstack-usage` numbers,
+with the allowed frames in `analysis/frame_census.tsv`
+([`task_sched.md`](task_sched.md) section 9).
 
 **Proof**, 2026-12-05, i686 Windows, the root `D:\bof3x-runs\d444` (a copy
 of the game folder, launcher copies with no ini):
