@@ -94,12 +94,13 @@ U FldFtol(const void* a) {
 }
 
 // `fld dword [c]; fcomp dword [y]; fnstsw ax; test ah, 1`: C0 - c below y, or
-// unordered.
+// unordered. Both widen exactly, so the floats compare as the x87 compares
+// them (a NaN of either kind unordered, -0 equal to +0).
 bool BelowOrUnordered(const void* c, const void* y) {
     float a, b;
     std::memcpy(&a, c, 4);
     std::memcpy(&b, y, 4);
-    return !(static_cast<long double>(a) >= static_cast<long double>(b));
+    return !(a >= b);
 }
 
 using Handler = scenario_harness::Handler;
