@@ -932,3 +932,56 @@ Measured, `build-linux-x86_64` (the based tree since WD1-l), incremental:
   committed file (`addr_eq` 115 to 113, `ptr_sub` 78 to 77: sites in the
   removed branches); the file is the coordinator's to regenerate after the
   merge (section 2, item 4).
+
+### 9.7 WD3's Linux proof, as run (2026-12-04, the laptop)
+
+The round tip `1d4fd2ff` (wave D2 complete), the based ELF built from
+`build-linux-x86_64` at `-j 2` (785 steps), Direct3D 11 on the laptop's
+Radeon. One game at a time, the machine otherwise quiet. Runs in
+`~/bof3x-runs/d3/` on the laptop.
+
+**The references, kept (WD0-x's Linux half):** the narrow ELF's ten hash
+sets at `1ee0bf5d` copied to `~/bof3x-runs/refs/linux-narrow/` with
+`SHA256SUMS` and a README (what they are, how they were run, never to be
+regenerated from a based build).
+
+| Proof | Result |
+|---|---|
+| The self-test (`BOF3X_SELFTEST_ONLY=1`) | exit 0, 10,479 log lines, no Fatal; the self-tests passed |
+| The ten routes against the references (stage C's `sh_lane.sh`: `orig6`'s settings, no language, `BOF3X_MUSIC_LOG=1`) | **identical on every tick of all ten**: `caughFish` 3,881, `combat` 2,602, `cutsceneAndNue` 7,396, `dragonTransform` 4,322, `field_menu` 1,409, `masterAndManillo` 5,505, `menu_screens` 1,729, `shop` 3,137, `whelpBoss` 13,163, `worldMapAndAreaTransition` 2,113; each `done`, no Fatal, **`music_heard.py` 0 on all ten** |
+| The quicksave matrix with beta.2's narrow takes (`v0.1.1-beta.2`'s Linux ELF from its release tarball takes `takes6.txt`'s six; it and the tip load each) | beta.2 EXACT and **the tip PORTABLE, all twelve equal tick for tick** (`c901` 489, `s1111` 490, `s290` 448, `w681` 480, `mm3320` 479, `wb1090` 297 ticks) |
+| One `BOF3X_FPS_LOG` pair (the player's defaults, no state hash; stage C's `fps.sh`) | `worldMapAndAreaTransition`: beta.2 and the tip both 30 drawn / 30 logic a second (median), no second under 30; draw step median 0.27 / 0.26 ms. `combat`: the same, 0.24 / 0.20 ms |
+
+**The upgrade path** (as beta.1's on Windows, STATUS (3); `~/bof3x-runs/d3/up/`):
+
+1. **A beta.2 install made by beta.2:** its tarball extracted, its README's
+   steps 2 and 3 (`runtime/python` by `venv`, Pillow 12.0.0 and capstone
+   5.0.7), the PC CD and the US disc added (`importer.py sources add`) and
+   `importer.py setup`: done in 227 s.
+2. **Played as beta.2, through its own launcher:** two saves put in slots 0
+   and 1 (`combat`, `bridgeWalk`); `c901`'s take recipe: the game started by
+   `bof3x-launcher`, `this build: v0.1.1-beta.2 ... at 0x10000000` (the
+   narrow ELF), F6 at `Frame_Counter` 901, portable. Beta.2's launcher saved
+   its `bof3x.ini` (164 lines, 91 keys).
+3. **Upgraded in place:** a tarball of the tip (`make_release.py --linux`,
+   the tree tagged `v0.1.2-d3up` for this test; "game-data scan: clean")
+   extracted over the install folder. `importer.py stale`: two parts, the
+   music and the program data (`symbols.toml changed`).
+4. **The launcher's start** (`--check --start`): it names the install stale
+   with those two parts. **No:** nothing starts, and every file of `game/`
+   and `cache/` is as it was (size and time). **Yes:** the rebuild runs, 167
+   s, and the launcher's stale check after it says "the install is not
+   stale".
+5. **What came through:** the three save files (slots 0, 1 and the
+   quicksave) are the same bytes; `bof3x.ini` keeps all 91 of beta.2's keys
+   with their values.
+6. **The tip on the upgraded install, through its launcher:** the ELF at one
+   base (WD2-e's line), `this build: v0.1.2-d3up ... at 0x555555554000`;
+   **beta.2's quicksave `restored PORTABLE`** (taken by v0.1.1-beta.2,
+   64-bit; task 0 at site 1) and the run to `done`; **slot 0's save loaded**
+   and `combat` to recipe frame 2,620, `done`. No Fatal and no CRASH in
+   either log.
+
+**Not covered here:** a person at the window (the question answered by the
+check's script, not clicked); the release workflow itself; an install with a
+mod; the PSP's sources (the test install has the PC CD and the US disc).
