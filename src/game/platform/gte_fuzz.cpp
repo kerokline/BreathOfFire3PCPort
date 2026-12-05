@@ -32,12 +32,18 @@
 //     dword differences, 16.16 differences, screen differences with fractions.
 // The same inputs run again under 0x037F and 0x007F; those counts are logged and
 // are not the gate (the game's thread runs at 0x027F, docs/crt-startup.md
-// section 4; whether a call ever meets another word is the X0-w record's).
+// section 4). Since the x87 round's wave X1 ours is atan2_dd.h's double-double
+// arithmetic, which does not read the word, and Capcom's code never writes it
+// (docs/x87-control-word.md 2): those two runs no longer test anything the
+// game does, and a count above 0 there says only how the x87 rounds under
+// them. The gate also checks that atan2_dd.h's compile-time table of
+// 1 / (2k + 1) is what the same division gives at run time.
 #include <cmath>
 #include <cstdint>
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
+#include "game/platform/atan2_dd.h"
 #include "hook/detour.h"
 #include "hook/log.h"
 
@@ -277,6 +283,18 @@ void Inputs(Run& r) {
 }  // namespace
 
 void SelfTest() {
+    // atan2_dd.h's table, computed by the compiler, against the same Div at
+    // run time (the operands through volatile, so nothing is folded).
+    unsigned table_bad = 0;
+    for (int k = 0; k < 26; ++k) {
+        volatile double one = 1.0, odd = 2.0 * k + 1.0;
+        const bof3::x87::dd::DD v = bof3::x87::dd::Div({one, 0.0}, {odd, 0.0});
+        const bof3::x87::dd::DD t = bof3::x87::dd::kInverseOdd.v[k];
+        if (Bits64(v.hi) != Bits64(t.hi) || Bits64(v.lo) != Bits64(t.lo)) ++table_bad;
+    }
+    bof3::Log("shadow      gte_ratan2 self-test: atan2_dd.h's 26 compile-time 1 / (2k + 1) against run time, %u MISMATCHES",
+              table_bad);
+    if (table_bad) bof3::Fatal("atan2_dd.h's compile-time table differs from run time in %u of 26 entries", table_bad);
     // Math_Ratan2: two fld, fpatan, two fmul, a tail jmp to _ftol at +0x16; 0x1B bytes.
     const bof3::CloneCall calls[] = {{0x16, nullptr, 0x5B9550}};
     void* const clone = bof3::CloneOriginal("Math_Ratan2", 0x5A7A70, 0x1B, calls, 1);
@@ -292,7 +310,7 @@ void SelfTest() {
         for (unsigned k = 0; k < kKinds; ++k) n += r.n[k], bad += r.bad[k];
         bof3::Log("shadow      gte_ratan2 self-test, cw %04X%s: %u inputs (special %u, axes %u, grid %u, threshold %u, "
                   "closest %u, random %u), %u MISMATCHES (%u %u %u %u %u %u)",
-                  cw, cw == 0x027F ? " (the gate)" : " (logged, not the gate)", n, r.n[kSpecial], r.n[kAxes], r.n[kGrid],
+                  cw, cw == 0x027F ? " (the gate)" : " (logged, not the gate: a word the game never sets)", n, r.n[kSpecial], r.n[kAxes], r.n[kGrid],
                   r.n[kThreshold], r.n[kClosest], r.n[kRandom], bad, r.bad[kSpecial], r.bad[kAxes], r.bad[kGrid],
                   r.bad[kThreshold], r.bad[kClosest], r.bad[kRandom]);
         if (cw == 0x027F) gate_bad = bad, gate_n = n;

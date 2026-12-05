@@ -37,6 +37,7 @@
 #include "game/msgbox.h"
 #include "game/pause_text.h"
 #include "game/platform/x87_convert.h"
+#include "game/platform/x87_ops.h"
 #include "game/psx_rest_callees.h"
 #include "game/quad_far_edge.h"
 #include "game/quick_menu.h"
@@ -80,121 +81,9 @@
 
 namespace {
 
-// --- Capcom's x87 arithmetic in portable C++ (the x87 round, wave X1;
-// docs/x87-yield-round.md sections 2 and 8, docs/x87-control-word.md 2) ---
-//
-// Capcom's code runs under the control word 0x027F: each fadd, fsub, fmul and
-// fdiv rounds its result to a 53-bit significand, to nearest, keeping the
-// x87's wide exponent. Every chain this file transcribes starts from float or
-// 32-bit integer operands and stays far inside a double's exponent range (no
-// result above 2^300 in size, none nonzero below 2^-300), so each instruction
-// is the one `double` operation, rounded once, on every target (SSE2 on i686
-// and x86-64, NEON on ARM64; no contraction, -ffp-contract=off); and an `fstp
-// dword` is one rounding of that double to a float. A chain is written as its
-// instructions, in Capcom's order: Fld, then one call per instruction.
-//
-// What the double operation does not give alike on every target is the NaN,
-// so the NaN cases are made from the bits, as the x87 makes them:
-// - fld of a float quiets a signalling NaN (the quiet bit set, payload kept);
-// - with one NaN operand the result is that NaN, quieted;
-// - with two, a signalling NaN in memory against the quiet NaN on the stack
-//   gives the stack's; otherwise the larger significand, and of two equal
-//   significands the positive one;
-// - an invalid operation of two numbers (0 * inf, inf - inf, 0 / 0,
-//   inf / inf) gives the indefinite, 0xFFF8000000000000 (0xFFC00000 stored).
-// SSE2 takes the first operand of two NaNs, and NEON makes a positive default
-// NaN. Measured on the desktop's x87 under 0x027F: scratch probe
-// x1d-scratch/nan_probe.cpp, 1.79 M NaN operand pairs, 0 differ.
-namespace x87op {
-
-// A value in an x87 register under 0x027F.
-struct St {
-    double v;
-};
-
-inline bool IsNanF(std::uint32_t b) { return (b & 0x7FFFFFFFu) > 0x7F800000u; }
-inline bool IsNan(double d) { return (std::bit_cast<std::uint64_t>(d) & 0x7FFFFFFFFFFFFFFFull) > 0x7FF0000000000000ull; }
-
-// A float as an x87 register holds it: exact, a NaN quiet with its payload.
-inline double Widen(std::uint32_t b) {
-    if (!IsNanF(b)) return static_cast<double>(std::bit_cast<float>(b));
-    return std::bit_cast<double>(std::uint64_t{b >> 31} << 63 | 0x7FF8000000000000ull | std::uint64_t{b & ((std::uint32_t{1} << 23) - 1)} << 29);
-}
-
-// Of two quiet NaNs: the larger significand; at equal ones the positive.
-inline double Larger(double a, double b) {
-    const std::uint64_t x = std::bit_cast<std::uint64_t>(a), y = std::bit_cast<std::uint64_t>(b);
-    const std::uint64_t fx = x & 0xFFFFFFFFFFFFFull, fy = y & 0xFFFFFFFFFFFFFull;
-    if (fx != fy) return fx > fy ? a : b;
-    return (x >> 63) == 0 ? a : b;
-}
-
-// The x87's indefinite, the negative quiet NaN an invalid operation gives.
-// SSE2 gives the same; ARM64 a positive one. (Same name and meaning as
-// sound.cpp's, X1-s; the coordinator moves both to x87_convert.h.)
-inline double Indefinite() { return std::bit_cast<double>(0xFFF8000000000000ull); }
-
-// r, the double result of an x87 operation on the numbers or NaNs a and b:
-// a NaN made of two numbers (0 / 0, inf - inf, 0 * inf) is the indefinite.
-inline double X87Nan(double r, double a, double b) { return IsNan(r) && !IsNan(a) && !IsNan(b) ? Indefinite() : r; }
-
-enum class Op { kAdd, kSub, kSubr, kMul, kDiv };
-
-// st(0) op b: b the other operand as a register holds it, `b_signalling` when
-// it is a float signalling NaN read from memory.
-inline St Apply(St a, double b, bool b_signalling, Op op) {
-    const bool an = IsNan(a.v), bn = IsNan(b);
-    if (an || bn) {
-        if (!bn) return a;
-        if (!an) return {b};
-        if (b_signalling) return a;
-        return {Larger(a.v, b)};
-    }
-    double r = 0;
-    switch (op) {
-    case Op::kAdd: r = a.v + b; break;
-    case Op::kSub: r = a.v - b; break;
-    case Op::kSubr: r = b - a.v; break;
-    case Op::kMul: r = a.v * b; break;
-    case Op::kDiv: r = a.v / b; break;
-    }
-    return {X87Nan(r, a.v, b)};
-}
-
-inline St Mem(St a, float m, Op op) {
-    const std::uint32_t b = std::bit_cast<std::uint32_t>(m);
-    return Apply(a, Widen(b), IsNanF(b) && (b & std::uint32_t{1} << 22) == 0   /* the float quiet bit */, op);
-}
-
-// fld dword m
-inline St Fld(float m) { return {Widen(std::bit_cast<std::uint32_t>(m))}; }
-// fild dword m: exact
-inline St Fild(std::int32_t m) { return {static_cast<double>(m)}; }
-// fild qword m, for a value below 2^32 (Capcom's zero-extended dword): exact
-inline St FildQ(std::uint32_t m) { return {static_cast<double>(m)}; }
-// fadd / fsub / fsubr / fmul / fdiv dword m
-inline St Fadd(St a, float m) { return Mem(a, m, Op::kAdd); }
-inline St Fsub(St a, float m) { return Mem(a, m, Op::kSub); }
-inline St Fsubr(St a, float m) { return Mem(a, m, Op::kSubr); }
-inline St Fmul(St a, float m) { return Mem(a, m, Op::kMul); }
-inline St Fdiv(St a, float m) { return Mem(a, m, Op::kDiv); }
-// fimul / fidiv dword m: the integer exact, never a NaN
-inline St Fimul(St a, std::int32_t m) { return Apply(a, static_cast<double>(m), false, Op::kMul); }
-inline St Fidiv(St a, std::int32_t m) { return Apply(a, static_cast<double>(m), false, Op::kDiv); }
-// Two registers, both quiet if NaNs: fmulp st(1) is st(1) * st(0)
-inline St Fmul(St a, St b) { return Apply(a, b.v, false, Op::kMul); }
-
-// fstp dword: one rounding to nearest; a NaN keeps its sign and top payload.
-inline float Fstp(St a) {
-    if (!IsNan(a.v)) return static_cast<float>(a.v);
-    const std::uint64_t x = std::bit_cast<std::uint64_t>(a.v);
-    return std::bit_cast<float>(static_cast<std::uint32_t>(x >> 63) << 31 | 0x7F800000u | static_cast<std::uint32_t>((x & 0xFFFFFFFFFFFFFull) >> 29));
-}
-
-// call _ftol (0x5B9550): toward zero to 64 bits, the low dword
-inline std::uint32_t Ftol(St a) { return bof3::x87::Ftol(a.v); }
-
-}  // namespace x87op
+// Capcom's x87 arithmetic in portable C++: the rules and the operations are
+// x87_ops.h's (the x87 round, wave X1); x87op names them here.
+namespace x87op = bof3::x87;
 
 
 // fld a; fmul b; fstp

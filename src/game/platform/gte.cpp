@@ -1,13 +1,16 @@
 // Moved here by tools/move_funcs.py from move_cmds.cpp, psx_gpu.cpp, psx_gte.cpp, psx_gte_float.cpp, psx_gte_matrix.cpp, psx_gte_transform.cpp, psx_rest.cpp (docs/source-layout-round.md).
 #include "game/platform/gte.h"
 
+#include <bit>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
-#include <emmintrin.h>
 
 #include "bof3/symbols.gen.h"
 #include "game/move_cmds_callees.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/atan2_dd.h"
+#include "game/platform/x87_convert.h"
 #include "game/psx_gpu.h"
 #include "game/psx_gte.h"
 #include "game/psx_gte_float.h"
@@ -36,13 +39,8 @@ constexpr double kScale = 2048.0;
 
 constexpr std::uint64_t kInversePiBits = 0x3FD461D59AE78A99ull;   // 0.3184713375796178 = 1 / 3.14
 
-double InversePi() {
-    double v;
-    std::memcpy(&v, &kInversePiBits, sizeof v);
-    return v;
-}
-
-const double kInversePi = InversePi();
+// The double nearest 100 / 314 (an arithmetic fact; the image holds the same).
+constexpr double kInversePi = std::bit_cast<double>(kInversePiBits);
 
 constexpr std::int32_t kStackDepth = 20;
 
@@ -92,7 +90,7 @@ std::int32_t DepthRamp(std::int32_t value) {
     const double scaled = static_cast<double>(num) / static_cast<double>(den) * 4096.0;
     // _ftol 0x5B9550 truncates to 64 bits; eax is the low half. |scaled| is at
     // most 2^43.
-    return static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(scaled)));
+    return static_cast<std::int32_t>(bof3::x87::Ftol(scaled));
 }
 
 std::int32_t MulWrap(std::int32_t a, std::int32_t b) {
@@ -230,11 +228,8 @@ void ProjectThroughFifos(const short* vertex) {
 
 // _ftol 0x5B9550: fistp to 64 bits, rounding toward zero, and the caller gets
 // the low half. Out of range - or a NaN - is the integer indefinite,
-// 0x8000000000000000, whose low half is 0.
-std::int32_t Ftol(double v) {
-    if (!(v < 9223372036854775808.0 && v >= -9223372036854775808.0)) return 0;
-    return static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(v)));
-}
+// 0x8000000000000000, whose low half is 0 (bof3::x87::Ftol, x87_convert.h).
+std::int32_t Ftol(double v) { return static_cast<std::int32_t>(bof3::x87::Ftol(v)); }
 
 struct Normal { std::int32_t x, y, z, length_squared; };
 
@@ -252,9 +247,9 @@ Normal Normalise(const std::int32_t* in) {
     sum = sum + static_cast<double>(yf) * static_cast<double>(yf);
     sum = sum + static_cast<double>(xf) * static_cast<double>(xf);
     const float sum_f = static_cast<float>(sum);
-    // sqrtsd: correctly rounded, as fsqrt is at 53 bits - and not a libm call,
-    // whose rounding would be the library's business.
-    double length = _mm_cvtsd_f64(_mm_sqrt_sd(_mm_setzero_pd(), _mm_set_sd(sum)));
+    // std::sqrt of a double: correctly rounded by IEEE 754 on every target, as
+    // fsqrt is at 53 bits (sqrtsd on x86, fsqrt on ARM64).
+    double length = std::sqrt(sum);
     if (length == 0.0) length = 1.0;
     Normal n;
     n.x = Ftol(static_cast<double>(xf) * 4096.0 / length);
@@ -288,40 +283,31 @@ extern "C" int __cdecl Math_Cos(int angle) {
 // the control word for one fistp to 64 bits, then the word put back. The
 // caller gets the low dword; _ftol also leaves the high one in edx, which no
 // caller reads (int result; 70 call sites, rel32 scan).
+// Ours (the x87 round, wave X1): the angle is atan2_dd.h's double-double
+// atan2 rounded to 53 bits, where the original rounds fpatan's 64-bit result
+// to 53 at the first fmul; the two differ only for an angle within a 64-bit
+// ulp of a 53-bit midpoint, and the integer only if that angle also lies
+// within a 53-bit ulp of one of its 2049 turns, which no float pair does
+// (unit X0-r's sweep, docs/x87-yield-round.md 8.2: the closest is 1.73 ulps
+// off). 2048 * angle is exact; the second multiply rounds as the x87's does
+// under 0x027F; bof3::x87::Ftol is _ftol's truncation (0 for a NaN).
 extern "C" int __cdecl Math_Ratan2(float y, float x) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "flds %[y]\n\t"
-        "flds %[x]\n\t"
-        "fpatan\n\t"
-        "fmull %[scale]\n\t"
-        "fmull %[inverse_pi]\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [y] "m"(y), [x] "m"(x), [scale] "m"(kScale), [inverse_pi] "m"(kInversePi)
-        : "eax", "st", "st(1)");
-    return static_cast<int>(static_cast<std::uint32_t>(static_cast<std::uint64_t>(result)));
+    const double angle = bof3::x87::dd::Atan2(y, x).hi;
+    return static_cast<int>(bof3::x87::Ftol((angle * kScale) * kInversePi));
 }
 
 // original 0x5A7A90. libgte SquareRoot0: fild, fsqrt, and a tail jmp to the
 // CRT's _ftol 0x5B9550 - the root truncated toward zero, eax the low dword.
 // Under the game's control word 0x027F fsqrt is the correctly rounded double
-// root (docs/psx-library-layer.md section 3), so sqrtsd is the same: an
+// root (docs/psx-library-layer.md section 3), so std::sqrt is the same: an
 // integer below 2^31 has a root whose distance to the next integer is far
 // above a double's last bit, so the truncation is the integer square root.
 // A negative n gives the NaN, and _ftol of a NaN is the integer indefinite
 // 0x8000000000000000, whose low dword is 0.
 extern "C" std::int32_t __cdecl Gte_SquareRoot0(std::int32_t n) {
     if (n < 0) return 0;
-    const double root = _mm_cvtsd_f64(_mm_sqrt_sd(_mm_setzero_pd(), _mm_set_sd(static_cast<double>(n))));
-    return static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(root)));
+    const double root = std::sqrt(static_cast<double>(n));
+    return static_cast<std::int32_t>(bof3::x87::Ftol(root));
 }
 
 // originals 0x5A7AA0, 0x5A7AE0, 0x5A7B00: what the functions above read, set.
