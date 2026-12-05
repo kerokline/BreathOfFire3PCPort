@@ -35,8 +35,8 @@
 // The based image (docs/based-image-design.md; IDEAS I53, road (B)): the
 // game's words stay 32 bits and name places in a 4 GB window that lies
 // anywhere, so a word becomes a place as window + word. BOF3X_BASED is that
-// build: the compile-only preset linux-x86_64-based today
-// (docs/wide-image-stage-b.md, call 3), linked and run from stage C. Only a
+// build: compile-only from stage B, linked and run from stage C, and every
+// 64-bit build since stage D (docs/wide-image-stage-d.md). Only a
 // 64-bit build can be based.
 #if defined(BOF3X_BASED) && UINTPTR_MAX <= 0xFFFFFFFFu
 #error "BOF3X_BASED is a 64-bit build: the 32-bit build's words are its addresses (docs/based-image-design.md 3)"
