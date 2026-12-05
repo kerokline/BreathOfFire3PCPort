@@ -10,6 +10,7 @@
 #include "game/effect_3c_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -54,10 +55,14 @@ U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n
 // imul (32 bits kept)
 U Mul(int a, U b) { return static_cast<U>(a) * b; }
 
-// `fild dword [h]; fsubr dword [c]; fstp dword [o]`: c - h
+namespace x87 = bof3::x87;
+
+// `fild dword [h]; fsubr dword [c]; fstp dword [o]`: c - h (x87_ops.h's form)
 void FildSubr(U h, const void* c, void* o) {
-    const std::int32_t i = static_cast<std::int32_t>(h);
-    __asm__ volatile("fildl %2\n\tfsubrs (%1)\n\tfstps (%0)" : : "r"(o), "r"(c), "m"(i) : "st", "memory");
+    float m;
+    std::memcpy(&m, c, sizeof m);
+    const float r = x87::Fstp(x87::Fsubr(x87::Fild(static_cast<std::int32_t>(h)), m));
+    std::memcpy(o, &r, sizeof r);
 }
 
 // `fild dword [h]; fsubr dword [c]; fiadd dword [w]; fstp dword [o]`: c - h + w
