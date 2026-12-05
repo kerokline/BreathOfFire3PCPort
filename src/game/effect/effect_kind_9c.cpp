@@ -10,6 +10,7 @@
 #include "game/effect_4e_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/rest_3f.h"
@@ -28,8 +29,6 @@ namespace at = effect_kind_9c::at;
 namespace {
 
 using U = std::uint32_t;
-
-using LD = long double;
 
 using move_script::Long;
 
@@ -51,31 +50,17 @@ U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n
 // imul r32, r32 then sar: the product's low 32 bits, shifted.
 U MulSar(int a, U b, unsigned n) { return Sar(static_cast<U>(a) * b, n); }
 
-// --- x87 as the original has it: `fld dword` through inline assembly, so the
-// optimizer cannot narrow an operation of two floats to SSE; every operation
-// in long double on the x87 at the game's control word, `fstp dword` out.
-LD F(const void* p) {
-    LD r;
-    __asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-    return r;
-}
-
-LD I(U v) { return static_cast<LD>(static_cast<std::int32_t>(v)); }
-
-void StF(unsigned char* p, LD v) {
-    const float f = static_cast<float>(v);
-    std::memcpy(p, &f, sizeof f);
-}
-
-float AsFloat(LD v) { return static_cast<float>(v); }
-
-// The CRT's _ftol 0x5B9550 on st(0): truncation to 64 bits in a copy of the
-// control word, the low dword kept; NaN and out-of-range answer the integer
-// indefinite 0x8000000000000000, whose low dword is 0 (effect_2f.cpp Ftol).
-U Ftol(LD v) {
-    if (!(v > -9223372036854775809.0L && v < 9223372036854775808.0L)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
-}
+// --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X2): one call for each instruction, in the original's order, under the
+// game's control word 0x027F; a float operand read as its bits and cast at the
+// call (an i686 float return would pass through st(0) and quiet a signalling NaN).
+namespace x87 = bof3::x87;
+std::uint32_t Dword(const void* p) { std::uint32_t v; std::memcpy(&v, p, 4); return v; }
+x87::St Fld(const void* p) { return x87::Fld(std::bit_cast<float>(Dword(p))); }   // fld dword [p]
+x87::St Fild(U v) { return x87::Fild(static_cast<std::int32_t>(v)); }   // fild dword v
+x87::St Fadd(x87::St a, const void* p) { return x87::Fadd(a, std::bit_cast<float>(Dword(p))); }   // fadd dword [p]
+x87::St Fsub(x87::St a, const void* p) { return x87::Fsub(a, std::bit_cast<float>(Dword(p))); }   // fsub dword [p]
+void Fstp(unsigned char* p, x87::St v) { const float f = x87::Fstp(v); std::memcpy(p, &f, sizeof f); }   // fstp dword [p]
 
 std::int32_t* Point(unsigned char* p) { return reinterpret_cast<std::int32_t*>(p); }
 
@@ -341,27 +326,29 @@ extern "C" void __cdecl EffectKind9C_DrawBeam(const std::int32_t* from, const st
     p[5] = 0;
     p[6] = 0;
     SH_CALL(Gfx_CommitPrim)(3, 0x20);
-    const U dx = Ftol(F(p + 0x14) - F(p + 8));
-    const float fdx = AsFloat(I(dx));
-    const U dy = Ftol(F(p + 0x18) - F(p + 0xC));
-    const float fdy = AsFloat(I(dy));
+    // x87::Ftol is the CRT's _ftol 0x5B9550 on st(0): truncation toward zero for
+    // one fistp to 64 bits, the low dword kept (NaN and out of range: 0).
+    const U dx = x87::Ftol(Fsub(Fld(p + 0x14), p + 8));
+    const float fdx = x87::Fstp(Fild(dx));
+    const U dy = x87::Ftol(Fsub(Fld(p + 0x18), p + 0xC));
+    const float fdy = x87::Fstp(Fild(dy));
     const U angle = static_cast<U>(SH_CALL(Math_Ratan2)(fdy, fdx));
     alignas(4) short sz[2] = {static_cast<short>(size), static_cast<short>(size)};
     alignas(4) short r[2];
     SH_CALL(EffectGte_ProjectSize)(from, sz, r);
     const U r1 = (Frame_Counter & 1u) + (static_cast<U>(static_cast<unsigned short>(r[0])) | (static_cast<U>(static_cast<unsigned short>(r[1])) << 16));
-    U y = Ftol(F(p + 0xC));
-    U x = Ftol(F(p + 8));
+    U y = x87::Ftol(Fld(p + 0xC));
+    U x = x87::Ftol(Fld(p + 8));
     SH_CALL(EffectKind9C_DrawBeamEnd)(x, y, r1, angle + 0x400u);
     SH_CALL(EffectGte_ProjectSize)(to, sz, r);
     const U r2 = (Frame_Counter & 1u) + (static_cast<U>(static_cast<unsigned short>(r[0])) | (static_cast<U>(static_cast<unsigned short>(r[1])) << 16));
-    y = Ftol(F(p + 0x18));
-    x = Ftol(F(p + 0x14));
+    y = x87::Ftol(Fld(p + 0x18));
+    x = x87::Ftol(Fld(p + 0x14));
     SH_CALL(EffectKind9C_DrawBeamEnd)(x, y, r2, angle + 0xC00u);
-    const U y2 = Ftol(F(p + 0x18));
-    const U x2 = Ftol(F(p + 0x14));
-    const U y1 = Ftol(F(p + 0xC));
-    const U x1 = Ftol(F(p + 8));
+    const U y2 = x87::Ftol(Fld(p + 0x18));
+    const U x2 = x87::Ftol(Fld(p + 0x14));
+    const U y1 = x87::Ftol(Fld(p + 0xC));
+    const U x1 = x87::Ftol(Fld(p + 8));
     SH_CALL(EffectKind9C_DrawBeamSides)(x1, y1, r1, angle + 0x400u, x2, y2, r2, angle + 0xC00u);
 }
 
@@ -374,8 +361,8 @@ extern "C" void __cdecl EffectKind9C_DrawBeamEnd(unsigned x, unsigned y, unsigne
     const U cy = static_cast<U>(S16(y));
     const U r = static_cast<U>(S16(radius));
     alignas(4) unsigned char centre[8];
-    StF(centre, I(cx));
-    StF(centre + 4, I(cy));
+    Fstp(centre, Fild(cx));
+    Fstp(centre + 4, Fild(cy));
     U a = angle;
     int t = static_cast<int>(a & 0xFFFFu);
     for (unsigned n = 8; n != 0; --n) {
@@ -385,13 +372,13 @@ extern "C" void __cdecl EffectKind9C_DrawBeamEnd(unsigned x, unsigned y, unsigne
         SetUL(p + 8, UL(centre));
         SetUL(p + 0xC, UL(centre + 4));
         int c = SH_CALL(Math_Cos)(t);
-        StF(p + 0x18, I(MulSar(c, r, 12) + cx));
+        Fstp(p + 0x18, Fild(MulSar(c, r, 12) + cx));
         int s = SH_CALL(Math_Sin)(t);
         a += 0x100;
         t = static_cast<int>(a & 0xFFFFu);
-        StF(p + 0x1C, I(MulSar(s, r, 12) + cy));
+        Fstp(p + 0x1C, Fild(MulSar(s, r, 12) + cy));
         c = SH_CALL(Math_Cos)(t);
-        StF(p + 0x28, I(MulSar(c, r, 12) + cx));
+        Fstp(p + 0x28, Fild(MulSar(c, r, 12) + cx));
         s = SH_CALL(Math_Sin)(t);
         p[4] = 0x40;
         p[5] = 0;
@@ -399,7 +386,7 @@ extern "C" void __cdecl EffectKind9C_DrawBeamEnd(unsigned x, unsigned y, unsigne
         p[0x14] = 0;
         p[0x15] = 0;
         p[0x16] = 0;
-        StF(p + 0x2C, I(MulSar(s, r, 12) + cy));
+        Fstp(p + 0x2C, Fild(MulSar(s, r, 12) + cy));
         p[0x24] = 0;
         p[0x25] = 0;
         p[0x26] = 0;
@@ -422,25 +409,25 @@ extern "C" void __cdecl EffectKind9C_DrawBeamSides(unsigned x1, unsigned y1, uns
     const U ax = static_cast<U>(S16(x1)), ay = static_cast<U>(S16(y1));
     const U bx = static_cast<U>(S16(x2)), by = static_cast<U>(S16(y2));
     const U ra = static_cast<U>(S16(r1)), rb = static_cast<U>(S16(r2));
-    StF(p + 8, I(ax));
-    StF(p + 0xC, I(ay));
-    StF(p + 0x18, I(bx));
-    StF(p + 0x1C, I(by));
+    Fstp(p + 8, Fild(ax));
+    Fstp(p + 0xC, Fild(ay));
+    Fstp(p + 0x18, Fild(bx));
+    Fstp(p + 0x1C, Fild(by));
     const U ea = a1 & 0xFFFFu;
     int c = SH_CALL(Math_Cos)(static_cast<int>(ea));
-    StF(p + 0x28, I(MulSar(c, ra, 12) + ax));
+    Fstp(p + 0x28, Fild(MulSar(c, ra, 12) + ax));
     int s = SH_CALL(Math_Sin)(static_cast<int>(ea));
-    StF(p + 0x2C, I(MulSar(s, ra, 12) + ay));
+    Fstp(p + 0x2C, Fild(MulSar(s, ra, 12) + ay));
     const U eb = a2 & 0xFFFFu;
     c = SH_CALL(Math_Cos)(static_cast<int>(eb + 0x800u));
-    StF(p + 0x38, I(MulSar(c, rb, 12) + bx));
+    Fstp(p + 0x38, Fild(MulSar(c, rb, 12) + bx));
     s = SH_CALL(Math_Sin)(static_cast<int>(eb + 0x800u));
     p[4] = 0x40;
     p[5] = 0;
     p[6] = 0;
     p[0x14] = 0x40;
     p[0x15] = 0;
-    StF(p + 0x3C, I(MulSar(s, rb, 12) + by));
+    Fstp(p + 0x3C, Fild(MulSar(s, rb, 12) + by));
     p[0x16] = 0;
     p[0x24] = 0;
     p[0x25] = 0;
@@ -452,13 +439,13 @@ extern "C" void __cdecl EffectKind9C_DrawBeamSides(unsigned x1, unsigned y1, uns
     unsigned char* const q = p + 0x44;
     std::memmove(q, p, 0x44);
     c = SH_CALL(Math_Cos)(static_cast<int>(ea + 0x800u));
-    StF(q + 0x28, I(MulSar(c, ra, 12) + ax));
+    Fstp(q + 0x28, Fild(MulSar(c, ra, 12) + ax));
     s = SH_CALL(Math_Sin)(static_cast<int>(ea + 0x800u));
-    StF(q + 0x2C, I(MulSar(s, ra, 12) + ay));
+    Fstp(q + 0x2C, Fild(MulSar(s, ra, 12) + ay));
     c = SH_CALL(Math_Cos)(static_cast<int>(eb));
-    StF(q + 0x38, I(MulSar(c, rb, 12) + bx));
+    Fstp(q + 0x38, Fild(MulSar(c, rb, 12) + bx));
     s = SH_CALL(Math_Sin)(static_cast<int>(eb));
-    StF(q + 0x3C, I(MulSar(s, rb, 12) + by));
+    Fstp(q + 0x3C, Fild(MulSar(s, rb, 12) + by));
     SH_CALL(Gfx_CommitPrim)(3, 0x44);
 }
 
@@ -482,15 +469,15 @@ extern "C" void __cdecl EffectKind9C_DrawTrail(const std::int32_t* from, const s
     SH_CALL(Gpu_SetPolyG4)(p);
     SH_CALL(Gpu_SetSemiTrans)(p, 1);
     SH_CALL(EffectGte_ProjectPoint)(from, Out(o));
-    StF(p + 8, F(o) + F(hx));
-    StF(p + 0xC, F(o + 4) + F(hy));
+    Fstp(p + 8, Fadd(Fld(o), hx));
+    Fstp(p + 0xC, Fadd(Fld(o + 4), hy));
     SetUL(p + 0x18, UL(o));
     SetUL(p + 0x1C, UL(o + 4));
     SetUL(p + 0x20, UL(o + 8));
     SetUL(p + 0x10, UL(o + 8));
     SH_CALL(EffectGte_ProjectPoint)(to, Out(o));
-    StF(p + 0x28, F(o) - F(hx));
-    StF(p + 0x2C, F(o + 4) - F(hy));
+    Fstp(p + 0x28, Fsub(Fld(o), hx));
+    Fstp(p + 0x2C, Fsub(Fld(o + 4), hy));
     SetUL(p + 0x38, UL(o));
     SetUL(p + 0x3C, UL(o + 4));
     SetUL(p + 0x40, UL(o + 8));
@@ -514,15 +501,15 @@ extern "C" void __cdecl EffectKind9C_DrawTrail(const std::int32_t* from, const s
     SH_CALL(EffectGte_ProjectPoint)(from, Out(o));
     SetUL(p + 8, UL(o));
     SetUL(p + 0xC, UL(o + 4));
-    StF(p + 0x18, F(o) + F(hx));
-    StF(p + 0x1C, F(o + 4) + F(hy));
+    Fstp(p + 0x18, Fadd(Fld(o), hx));
+    Fstp(p + 0x1C, Fadd(Fld(o + 4), hy));
     SetUL(p + 0x20, UL(o + 8));
     SetUL(p + 0x10, UL(o + 8));
     SH_CALL(EffectGte_ProjectPoint)(to, Out(o));
     SetUL(p + 0x28, UL(o));
     SetUL(p + 0x2C, UL(o + 4));
-    StF(p + 0x38, F(o) - F(hx));
-    StF(p + 0x3C, F(o + 4) - F(hy));
+    Fstp(p + 0x38, Fsub(Fld(o), hx));
+    Fstp(p + 0x3C, Fsub(Fld(o + 4), hy));
     SetUL(p + 0x40, UL(o + 8));
     SetUL(p + 0x30, UL(o + 8));
     p[4] = 0;
@@ -553,7 +540,7 @@ extern "C" void __cdecl EffectKind9C_DrawTrail(const std::int32_t* from, const s
         SH_CALL(Gpu_SetTile1)(p);
         SH_CALL(Gpu_SetSemiTrans)(p, 1);
         SetUL(p + 8, UL(o));
-        StF(p + 0xC, F(o + 4) - F(hx));
+        Fstp(p + 0xC, Fsub(Fld(o + 4), hx));
         SetUL(p + 0x10, UL(o + 8));
         p[4] = 0;
         p[5] = c;
