@@ -675,11 +675,13 @@ and no false match, so the result is read as good; it was not run again.
 Not covered: 8.6's list of what the sample cannot see. Outputs in
 `D:\bof3x-runs\x87\coord-scratch\sample\sh`.
 
-**Next:** wave X2 (8.7), at the owner's word.
+**Next:** wave X2 (8.7), launched.
 
-### 8.7 Wave X2 as staged (2026-12-05; not launched)
+### 8.7 Wave X2 as staged (2026-12-05; launched the same day)
 
-It starts at the owner's word, after wave X1's two-route sample (8.5).
+Launched 2026-12-05 at the owner's word, after wave X1's two-route sample
+(8.6: identical): three units on the desktop, branches `x87/X2-a`, `X2-b`,
+`X2-c` off `bb22bc68` (local to the desktop until merged here).
 Section 3 planned two agents; the map and X1's experience make it three,
 with disjoint files:
 
