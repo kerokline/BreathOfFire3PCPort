@@ -261,6 +261,60 @@ void SetVolumeBits(std::uint32_t bits) {
     g.music_set_volume(volume);
 }
 
+// The fades' x87 arithmetic in doubles (the x87 round, wave X1): under the
+// game's control word 0x027F each x87 result is rounded to 53 bits, so each
+// operation is one `double` operation in the original's order, and an fstp to
+// a float is one conversion at the end. What a `double` operation does not
+// give by itself is the x87's NaN, which these two add:
+//
+// - An operation that makes a NaN of two numbers (0 / 0, inf - inf) gives the
+//   x87's indefinite, the negative quiet NaN 0xFFF8000000000000. SSE2 gives
+//   the same; ARM64 gives a positive one.
+// - With two NaN operands (Sound_Tick's add) the x87 gives the source that is
+//   quiet when the other signals, else the larger significand, else the
+//   positive one; SSE2 and ARM64 give an operand by position, and the compiler
+//   may swap a sum's operands. Measured against fadd and fsub m32 on this
+//   desktop's Ryzen 5 7600X, 2 M NaN pairs, 0 differ.
+double Indefinite() {
+    constexpr std::uint64_t kBits = 0xFFF8000000000000ull;
+    double v;
+    std::memcpy(&v, &kBits, sizeof v);
+    return v;
+}
+
+// r, the double result of an x87 operation on the numbers or NaNs a and b.
+double X87Nan(double r, double a, double b) { return r != r && a == a && b == b ? Indefinite() : r; }
+
+// fld m32 `top`; fadd m32 `source`; fstp m32: the sum, a float. fld quiets a
+// signalling `top`; the add then picks between two NaNs as the x87 does.
+float X87AddFloats(float top, float source) {
+    const double a = static_cast<double>(top), b = static_cast<double>(source);
+    if (a != a && b != b) {
+        std::uint32_t ta, sb;
+        std::memcpy(&ta, &top, sizeof ta);
+        std::memcpy(&sb, &source, sizeof sb);
+        constexpr std::uint32_t kQuiet = 0x00400000u, kFraction = 0x007FFFFFu;
+        ta |= kQuiet;
+        std::uint32_t pick = ta;
+        if ((sb & kQuiet) != 0) {
+            if ((sb & kFraction) > (ta & kFraction) || ((sb & kFraction) == (ta & kFraction) && (ta >> 31) != 0)) pick = sb;
+        }
+        float out;
+        std::memcpy(&out, &pick, sizeof out);
+        return out;
+    }
+    return static_cast<float>(X87Nan(a + b, a, b));
+}
+
+// Music_FadeOutStop's and Music_FadeOut's step: fild m64 of frames with a
+// high half of 0 (so unsigned; exact in a double); fdivr m32 volume, which is
+// volume / frames; fchs; fstp m32.
+float FadeOutStep(int frames) {
+    const double n = static_cast<double>(static_cast<std::uint32_t>(frames));
+    const double volume = static_cast<double>(Music_Volume);
+    return static_cast<float>(-X87Nan(volume / n, volume, n));
+}
+
 }  // namespace
 
 }  // namespace sound
@@ -575,10 +629,10 @@ int Music_PlayEax(unsigned int track, int frames) {
 }
 
 // original 0x587B40 (PSX 0x801626C0, US 0x80161CD0): fades the music to
-// nothing over `frames` of Sound_Tick, then stops it. x87 as the original: the
+// nothing over `frames` of Sound_Tick, then stops it. The original's x87: the
 // step is -(volume / frames) with frames loaded as a 64-bit integer whose high
-// half is 0 - unsigned, where Music_FadeIn divides by it signed - rounded at
-// the control word's precision, then stored as a float. eax is frames.
+// half is 0 - unsigned, where Music_FadeIn divides by it signed - rounded to
+// 53 bits under the game's 0x027F, then stored as a float. eax is frames.
 //
 // DIVERGENCE DIV-0173: with the switch and frames above 0, the stream is then
 // stopped at once (sound_st::CutStop), as the PlayStation's twin does: its
@@ -588,16 +642,8 @@ int Music_PlayEax(unsigned int track, int frames) {
 int Music_FadeOutStopEax(int frames) {
     MUSIC_LOG("Music_FadeOutStop(%d) track %u from %p", Frame_Counter, frames, (unsigned)Music_Track, __builtin_return_address(0));
     sound::FinishStoppingFade();  // DIV-0028
-    const std::uint32_t wide[2] = {static_cast<std::uint32_t>(frames), 0};
     Music_FadeStops = 1;
-    __asm__ volatile(
-        "fildll %[n]\n\t"
-        "fdivrs %[volume]\n\t"
-        "fchs\n\t"
-        "fstps %[step]\n\t"
-        : [step] "=m"(Music_FadeStep)
-        : [n] "m"(wide), [volume] "m"(Music_Volume)
-        : "st");
+    Music_FadeStep = sound::FadeOutStep(frames);
     Music_FadeCount = frames;
     sound::g_stop_unseen = sound::g_fade_per_frame && frames != 0;  // DIV-0028: the first tick marks it stopped
     if (sound_st::g_stop_cuts && frames > 0) sound_st::CutStop(frames);  // DIV-0173
@@ -654,15 +700,7 @@ int Music_FadeInEax(int frames) {
 int Music_FadeOutEax(int frames) {
     MUSIC_LOG("Music_FadeOut(%d) track %u from %p", Frame_Counter, frames, (unsigned)Music_Track, __builtin_return_address(0));
     sound::FinishStoppingFade();  // DIV-0028
-    const std::uint32_t wide[2] = {static_cast<std::uint32_t>(frames), 0};
-    __asm__ volatile(
-        "fildll %[n]\n\t"
-        "fdivrs %[volume]\n\t"
-        "fchs\n\t"
-        "fstps %[step]\n\t"
-        : [step] "=m"(Music_FadeStep)
-        : [n] "m"(wide), [volume] "m"(Music_Volume)
-        : "st");
+    Music_FadeStep = sound::FadeOutStep(frames);
     Music_FadeStops = 0;
     Music_FadeCount = frames;
     return frames;
