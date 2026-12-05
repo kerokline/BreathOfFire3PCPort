@@ -439,8 +439,14 @@ there: the commands, the results, and what was not verified.
   list at `af7b9025` is the reference for wave X2's check:** X2's 36 effect
   files should leave the `asm` rows, and nothing else should move.
 - **Y2c, the laptop: merged** (PR #327, `yield/y2c`). Y2d is free of its
-  wait. The desktop's i686 halves of Y2c's gate (`codegen_same.py`, the
-  shadow suite) are owed.
+  wait. **The desktop's i686 halves of Y2c's gate: pass** (2026-12-05,
+  `922cba72` against `d25140cc`). `codegen_same.py`: 7 of 1,134 objects
+  differ, Y2c's five source files and the two that hold `task_yield.h`'s
+  frame table (`core/task.cpp`, `hook/task_census.cpp`); its seven other
+  includers are equal. `BOF3X_SHADOW='*'` on the hosted build: 927 summary
+  lines, each 0, no Fatal; the plain self-test done. Not run: the exe-host
+  self-test, the based builds, a suite on the base. Outputs in
+  `D:\bof3x-runs\x87\y2c-scratch`.
 - **Y2b-r: the laptop has taken it** (the owner, 2026-12-05).
 
 
