@@ -737,7 +737,11 @@ extern "C" void __cdecl EffectKind6C_Live(void) {
     if ((SH_CALL(EffectKind6C_DrawSparks)() & 0xFF) == 0) SH_CALL(Effect_Release)();
 }
 
+namespace effect_x87b { void SelfTest(); }   // effect_x87b_fuzz.cpp
+
 void EffectKind69FromEffect3b_Inject() {
+    // the x87 round X2-b's _ftol edge seeds of 0x483B00 and 0x484B10, before either is injected
+    if (bof3::WantsShadow("effect_x87b")) effect_x87b::SelfTest();
     BOF3_INJECT(EffectKind69_Run);
     BOF3_INJECT(EffectKind69_Spawn);
     BOF3_INJECT(EffectKind69_WaitParts);
