@@ -95,11 +95,13 @@ const U kOdd[] = {
     0x5F000000u, 0x5EFFFFFFu, 0x5F000001u, 0x5F800000u,                             // 2^63, 2^64
     0x3F000000u, 0x3EFFFFFFu, 0x3F000001u, 0x3F7FFFFFu, 0x3F800000u, 0x3F800001u,   // 0.5, 1 and neighbours
 };
-// A whole number k (or k + 0.5) and its float neighbours.
-U NearWhole(std::int32_t k, bool half, int step) {
+// A whole number k (or k + 0.5) and its float neighbours; `minus` picks the
+// zero's sign (a bit of the caller's Noise: a stand-in may not draw from
+// sh::Next / sh::Half, whose sequence the two passes do not share).
+U NearWhole(std::int32_t k, bool half, int step, bool minus) {
     const float f = static_cast<float>(k) + (half ? 0.5f : 0.0f);
     U b = Bits(f);
-    if (f == 0.0f) return step < 0 ? 0x80000001u : step > 0 ? 0x00000001u : (sh::Half() ? 0x80000000u : 0u);
+    if (f == 0.0f) return step < 0 ? 0x80000001u : step > 0 ? 0x00000001u : (minus ? 0x80000000u : 0u);
     return b + static_cast<U>(step);   // the magnitude's neighbour, either side
 }
 // One edge float for a screen coordinate: `lo`..`hi` the box the code draws
@@ -113,11 +115,11 @@ U Edge(std::int32_t lo, std::int32_t hi) {
     case 3:
     case 4: {   // whole and half, inside the box and at its ends
         const auto k = lo - 2 + static_cast<std::int32_t>((n >> 3) % static_cast<U>(hi - lo + 5));
-        return NearWhole(k, (n >> 20) & 1u, static_cast<int>((n >> 21) % 5) - 2);
+        return NearWhole(k, (n >> 20) & 1u, static_cast<int>((n >> 21) % 5) - 2, (n >> 30) & 1u);
     }
     case 5: {   // small whole numbers and halves either sign, near the fild'ed integers' sums
         const auto k = static_cast<std::int32_t>((n >> 3) % 64) - 32;
-        return NearWhole(k, (n >> 20) & 1u, static_cast<int>((n >> 21) % 3) - 1);
+        return NearWhole(k, (n >> 20) & 1u, static_cast<int>((n >> 21) % 3) - 1, (n >> 30) & 1u);
     }
     case 6: return n ^ (sh::Noise() << 7);   // any bits
     default: {   // a fraction anywhere in the box
