@@ -250,9 +250,9 @@ Normal Normalise(const std::int32_t* in) {
     sum = sum + static_cast<double>(yf) * static_cast<double>(yf);
     sum = sum + static_cast<double>(xf) * static_cast<double>(xf);
     const float sum_f = static_cast<float>(sum);
-    // sqrtsd: correctly rounded, as fsqrt is at 53 bits - and not a libm call,
-    // whose rounding would be the library's business.
-    double length = _mm_cvtsd_f64(_mm_sqrt_sd(_mm_setzero_pd(), _mm_set_sd(sum)));
+    // std::sqrt of a double: correctly rounded by IEEE 754 on every target, as
+    // fsqrt is at 53 bits (sqrtsd on x86, fsqrt on ARM64).
+    double length = std::sqrt(sum);
     if (length == 0.0) length = 1.0;
     Normal n;
     n.x = Ftol(static_cast<double>(xf) * 4096.0 / length);
@@ -302,14 +302,14 @@ extern "C" int __cdecl Math_Ratan2(float y, float x) {
 // original 0x5A7A90. libgte SquareRoot0: fild, fsqrt, and a tail jmp to the
 // CRT's _ftol 0x5B9550 - the root truncated toward zero, eax the low dword.
 // Under the game's control word 0x027F fsqrt is the correctly rounded double
-// root (docs/psx-library-layer.md section 3), so sqrtsd is the same: an
+// root (docs/psx-library-layer.md section 3), so std::sqrt is the same: an
 // integer below 2^31 has a root whose distance to the next integer is far
 // above a double's last bit, so the truncation is the integer square root.
 // A negative n gives the NaN, and _ftol of a NaN is the integer indefinite
 // 0x8000000000000000, whose low dword is 0.
 extern "C" std::int32_t __cdecl Gte_SquareRoot0(std::int32_t n) {
     if (n < 0) return 0;
-    const double root = _mm_cvtsd_f64(_mm_sqrt_sd(_mm_setzero_pd(), _mm_set_sd(static_cast<double>(n))));
+    const double root = std::sqrt(static_cast<double>(n));
     return static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(root)));
 }
 
