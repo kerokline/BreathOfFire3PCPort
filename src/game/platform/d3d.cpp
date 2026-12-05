@@ -3990,7 +3990,12 @@ extern "C" int __cdecl Snd_Init(void* hwnd) {
     return 0;
 }
 
+namespace d3d_draw {
+void X87EdgeTest();   // d3d_x87_fuzz.cpp: the handlers' x87 edges against Capcom's copies
+}  // namespace d3d_draw
+
 void D3d_Inject() {
+    if (bof3::WantsShadow("d3d_x87")) d3d_draw::X87EdgeTest();   // before the handlers below are injected
     BOF3_INJECT(Gfx_ClearImage);
     BOF3_INJECT(Gfx_InvalidateTextures);
     BOF3_INJECT(Gfx_StoreImage);
