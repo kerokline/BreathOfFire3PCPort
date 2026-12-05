@@ -431,9 +431,7 @@ owner's word. Section 3's plan holds, with what X0 found:
 - **`core/sound.cpp:1456-1484` is track Y's** (the `TitleTaskRun` yield
   site): X1-s does not touch those lines, and a yield unit that edits
   `sound.cpp` merges before or after X1-s, not beside it.
-- **The units run no route.** The wave's ten routes (section 2, proof 3) are
-  the coordinator's, on the merged wave, in a window the owner gives. They
-  run after X0-f's own routes (8.2), so a difference names its wave.
+- **The units run no route.** The routes are batched (8.5).
 - **ARM64:** the desktop shows only that a rewritten file's asm errors are
   gone (`aarch64-w64-mingw32-clang++ -fsyntax-only`); the Pi's
   `linux_tree --codegen` run is the check (8.3), after X0-p.
@@ -441,3 +439,27 @@ owner's word. Section 3's plan holds, with what X0 found:
 The effect waves (X2) need what X1 settles first: the pattern for a helper
 used by many functions, and the edge seeds for the nine functions whose
 harness seeds none (8.2). D444 (`effect_kind_80.cpp:79`) is X2's.
+
+Launched 2026-12-05 at the owner's word, both units on the desktop.
+
+### 8.5 The routes are batched at the round's end (the owner, 2026-12-05)
+
+Section 2's proof 3 (the ten state-hash routes) is not run for each wave.
+The owner's call:
+
+- **One full pass at the end of the round** (wave X4's audit): the ten
+  routes on i686 and the based x86-64 exe, the laptop's based ELF, and the
+  Pi's ARM64 codegen list, on the round's tip. X0-f's own routes (8.2) fold
+  into that pass: they are not run alone.
+- **One sample after wave X1 merges and before wave X2 launches:** `combat`
+  and `field_menu` on i686 and the based x86-64 exe, against
+  `refs\win64-narrow`. X1 holds `gte.cpp` and `d3d.cpp`, which are under
+  everything, and X2 copies the pattern X1 sets into 67 blocks.
+- **Why it is safe:** the proof of a block is its shadow group against
+  Capcom's code, run by each unit as it works; the routes are the backstop
+  for inputs the fuzz does not reach. **What it costs:** a difference is
+  found late. It is then found by bisection: the round branch holds one
+  merge for each unit and each unit commits helper by helper, so a step is
+  a build and one run of the route that differed. If the end pass differs,
+  X0-f's flag is one of the candidates.
+- Both windows are hands-off and wait for the owner's word.
