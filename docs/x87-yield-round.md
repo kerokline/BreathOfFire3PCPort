@@ -237,7 +237,7 @@ until merged here).
 | **X0-w** the control word | merged | `26120679` ([`x87-control-word.md`](x87-control-word.md), DRAFT) |
 | **X0-f** the flags | **handed back, held for the owner** (8.2): its gate fails as written | `a0483392` on `x87/X0-f`, not merged |
 | **X0-c** the conversions | merged | `555098b3` (`src/game/platform/x87_convert.h`) |
-| **X0-m** the map | merged; one follow-up running (its `--check` counts `long double` by grep: 8.2) | `2c97baa7` (`analysis/x87_blocks.tsv`, `tools/x87_blocks.py`) |
+| **X0-m** the map | merged | `2c97baa7`, `f1e79c6c` (`analysis/x87_blocks.tsv`, `tools/x87_blocks.py`; its `--check` reads the census's `long_double` rows: 25 files, 229 uses) |
 | **X0-r** `Math_Ratan2` | running on the desktop | |
 | **X0-p** the Pi's script | **open: the Pi or the laptop** (8.3) | |
 
