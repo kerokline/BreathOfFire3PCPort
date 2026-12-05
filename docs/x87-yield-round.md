@@ -1,8 +1,8 @@
 # The x87 rewrite and the yield track's remainder: the round outline
 
-**Status:** DRAFT (2026-12-04). Staged, not launched: nothing here is built.
-Carried by PR #320 (the wide-image round's stage D), so it is on `main`
-when that PR merges, and the round starts then. Every count below was
+**Status:** DRAFT (2026-12-04; launched 2026-12-05, wave X0 running: section 8
+is the record and the lanes of each machine). Sections 1 to 7 are the outline
+as staged; PR #320 carried it to `main`. Every count below was
 read again at `3c99dc60` on this date; the sizes of the waves are a plan, not a measurement.
 
 Two tracks, run by the same coordinator, share no file and merge one at a
@@ -216,3 +216,90 @@ where named.
 - That the yield units' files and track X's stay disjoint after X0-m: a
   helper header shared by both would break it, and would be named there.
 - A route that wins the ending exists in no recipe today.
+
+## 8. The round as run
+
+The record of what was launched and merged, and the open lanes of each
+machine. Sections 1 to 7 are the outline as staged on 2026-12-04; where this
+section disagrees with them, this section is the later reading.
+
+### 8.1 Where the round stands (2026-12-05)
+
+PR #320 merged (`d25140cc`). The round branch `x87/round` was cut at its head
+`9d82f217` and holds `main`'s merge. Wave X0 was launched on the desktop the
+same day: six units, each in a worktree under the desktop's
+`D:\bof3x-runs\x87`, each on a branch `x87/X0-<letter>` (local to the desktop
+until merged here).
+
+| Unit | State | Merged as |
+|---|---|---|
+| **X0-l** the census | merged | `40e1a919`, `066f4ce0` |
+| **X0-w** the control word | merged | `26120679` ([`x87-control-word.md`](x87-control-word.md), DRAFT) |
+| **X0-f** the flags | running on the desktop | |
+| **X0-c** the conversions | running on the desktop | |
+| **X0-m** the map | running on the desktop | |
+| **X0-r** `Math_Ratan2` | running on the desktop | |
+| **X0-p** the Pi's script | **open: the Pi or the laptop** (8.3) | |
+
+Waves X1 to X4 are not started. Track Y is not started in this round's
+session (8.3).
+
+### 8.2 What X0 has found so far
+
+- **The `long double` count is 25 files and 229 uses, not 27 and 89** (X0-l;
+  `python tools/width_census.py --counts`, `long_double_live`,
+  `long_double_live_files`). Section 1's number was a `grep`: its 89 are 77
+  spellings in code and 12 in comments, and it does not see the 120 uses of
+  the file-local `LD` alias or the 32 `L`-suffixed literals.
+  `src/game/effect/rest_4f.cpp` and `src/game/platform/psx_gte_float.cpp`
+  name the type only in a comment, so the files with `long double` and no x87
+  asm are 10, not 12. `--check` refuses a new use; `--list long_double`
+  lists them. The regenerated `analysis/width_census.tsv` also drops 13 sites
+  that stage D's late POSIX removals had left stale in it.
+- **The i686 build already computes `double` in SSE2** (X0-w, section 6 of
+  its record; read again by the coordinator: `i686-w64-mingw32-clang++ -dM
+  -E` defines `__SSE2__` and `__SSE2_MATH__`). So section 6's call X1 rests
+  on a wrong premise: the hosted fuzz on i686 runs the arithmetic the 64-bit
+  builds run, and no second hosted build is needed for `double`. X0-c and
+  X0-r compare against `-mfpmath=387` instead and report what is left of the
+  call.
+- **Capcom's game code writes the control word nowhere** (X0-w, a capstone
+  sweep of `.text`): the ambient `0x027F` is the runtime's
+  `_controlfp(_PC_53)`, and `_ftol` (`0x5B9550`) sets chop for its one
+  `fistp`. The game has no `frndint`; its direct `fist`/`fistp` round to
+  nearest under the ambient word.
+- **13 of the 14 game-code control-word blocks are our hosted-shadow
+  scaffolding** (they set the word around Capcom's clone in a `SelfTest`);
+  they mean nothing off i386.
+- **`effect_kind_80.cpp:79-84` differs from Capcom's order** (X0-w, section
+  3.2 of its record): our asm sets chop before the subtract; Capcom's code
+  subtracts to nearest and then calls `_ftol`. A probe gives 160 against 159
+  for one input pair. Whether the game reaches such inputs is reasoned as
+  rare, not measured. It is a latent difference that is in no ledger: wave
+  X2 rewrites the block in Capcom's order; until then it is owed a
+  known-defect number (the coordinator's, at the X0 record).
+- X0-w's record lists ten calls for the owner (its section 7); they are wave
+  X4's and block nothing before it.
+
+### 8.3 The lanes of the laptop and the Pi
+
+What another machine can take now, without waiting for the desktop. Each
+lane names its branch; none touches a file a desktop unit owns.
+
+| Lane | Machine | Branch | What | Waits on |
+|---|---|---|---|---|
+| **X0-p** | the Pi or the laptop | `x87/X0-p` off `x87/round` | `tools/linux_probe/linux_tree.py`'s `--target` and `--codegen`, as run on the Pi for the probes ([`x87-arm64-probes.md`](x87-arm64-probes.md) 5), brought into the tree. Gate: its x86-64 `--check` still ok; an ARM64 `--codegen` run gives the probes' 765 / 82 again (or says what moved since `428d07e0`) | nothing |
+| **The Pi's ARM64 baseline** | the Pi | none (a report on the PR) | with X0-p's script, the ARM64 `--codegen` failure list at `x87/round`'s tip, kept as the list each later wave is compared against (section 2, proof 4) | X0-p |
+| **X0-f on ARM64** | the Pi | none (a report) | clang's `-ffp-contract` default on ARM64, measured (section 7 says it is not), and that the tree's ARM64 compile takes `-ffp-contract=off` and `-fsigned-char` | X0-f merged here |
+| **X0-c on ARM64** | the Pi | none (a report) | the conversion helpers' fixed-answer test, built and run native on ARM64 | X0-c merged here |
+| **Y2c** the objects | the laptop | `yield/y2c` off `main` | section 4's row: leaf L2 and its frames, proved with `tools/recipes/genmelFlier.txt`. Its own PR, as Y2b was | nothing (Y2b is in `main` with PR #320) |
+| **Y2d** the leader | the laptop | `yield/y2d` off `main` | section 4's row | Y2c merged |
+| **Y2b-r** | the laptop | `yield/y2b-r` off `main` | takes only: L8, site 28, frame 9 | the owner's call Y1 (a route that wins the ending); frame 9 needs only a recipe that quicksaves in a scripted field frame |
+| **The Linux reference check** | the laptop | none | that `~/bof3x-runs/refs/linux-narrow/` and the based ELF of `main` still give the ten routes identical, so the references are ready when wave X1 asks for them | nothing |
+| **The Linux routes of a wave** | the laptop | none (a report) | section 2, proof 3, on the based ELF | wave X1 merged here (not before) |
+
+The desktop's i686 halves of track Y's gates (`codegen_same.py`, the shadow
+suite) are run on the desktop when a yield branch is pushed.
+
+A machine that takes a lane says so on the round's pull request, and reports
+there: the commands, the results, and what was not verified.
