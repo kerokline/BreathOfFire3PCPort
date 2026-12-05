@@ -418,6 +418,13 @@ void Disturb(U h) {
         break;
     case 1:
         move_script::SetWord(Mem(EffectKind30_Shards_addr + 0x1C + effect_3d::at::kTrailStride * (v % effect_3d::at::kTrailPoints)), v >> 5);
+        // a trail word can land on a chip's shape row (+0x7C is trail point 3's
+        // +0x1C and chip 3's +4): kept below eight, as the seed has it, so kind
+        // 0x8E's draw reads one of its eight rows (both passes alike)
+        for (unsigned i = 0; i < kChipsInShards; ++i) {
+            unsigned char* const c = P(EffectKind30_Shards_addr + i * effect_4c::at::kChipStride);
+            c[4] = static_cast<unsigned char>(c[4] % effect_4c::at::kChipShapeCount);
+        }
         break;
     default: break;
     }
