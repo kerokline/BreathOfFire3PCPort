@@ -8,6 +8,7 @@
 #include "bof3/symbols.gen.h"
 #include "game/config_text.h"
 #include "game/effect/effect_kind_09_callees.h"
+#include "game/effect/x87_ops_x2a.h"
 #include "game/effect_1a.h"
 #include "game/effect_1a_callees.h"
 #include "game/fishing_text.h"
@@ -74,63 +75,30 @@ void PrimFromRect(unsigned char* prim, unsigned char* rect) {
     SH_AT(void (__cdecl*)(unsigned char*, unsigned char*), at::kPrimFromRect.v)(prim, rect);
 }
 
+// Capcom's x87 arithmetic is x87_ops.h's (the x87 round, wave X2): one call for
+// each instruction in Capcom's order, under 0x027F's 53-bit rounding and the
+// x87's NaN rules; floats in and out as bits (memcpy, never an x87 load).
+namespace x87 = bof3::x87;
+
+float Flt(const void* p) { float f; std::memcpy(&f, p, sizeof f); return f; }
+
+void PutFlt(void* p, float f) { std::memcpy(p, &f, sizeof f); }
+
 // `fld dword [a]; fadd dword [c]; fstp dword [o]`
-void FldAdd(const void* a, const void* c, void* o) {
-    __asm__ volatile("flds (%1)\n\tfadds (%2)\n\tfstps (%0)" : : "r"(o), "r"(a), "r"(c) : "st", "memory");
-}
+void FldAdd(const void* a, const void* c, void* o) { PutFlt(o, x87::Fstp(x87::Fadd(x87::Fld(Flt(a)), Flt(c)))); }
 
 // `fld dword [a]; fsub dword [c]; fstp dword [o]`
-void FldSub(const void* a, const void* c, void* o) {
-    __asm__ volatile("flds (%1)\n\tfsubs (%2)\n\tfstps (%0)" : : "r"(o), "r"(a), "r"(c) : "st", "memory");
-}
+void FldSub(const void* a, const void* c, void* o) { PutFlt(o, x87::Fstp(x87::Fsub(x87::Fld(Flt(a)), Flt(c)))); }
 
-// `fld dword [a]; fstp dword [o]` (a quiet copy through the FPU)
-void Fld(const void* a, void* o) {
-    __asm__ volatile("flds (%1)\n\tfstps (%0)" : : "r"(o), "r"(a) : "st", "memory");
-}
+// `fld dword [a]; fstp dword [o]` (a copy through the FPU: a signalling NaN comes out quiet)
+void Fld(const void* a, void* o) { PutFlt(o, x87::Fstp(x87::Fld(Flt(a)))); }
 
-// The CRT's _ftol 0x5B9550 on st(0): truncation toward zero set in a copy of
-// the control word for one fistp to 64 bits, the word put back; the low dword.
-// `fild qword [lo, 0]; fadd dword [f]; call _ftol`
-U FildAddFtol(U lo, const void* f) {
-    const std::uint64_t v = lo;
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "fildll %[v]\n\t"
-        "fadds (%[f])\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [v] "m"(v), [f] "r"(f)
-        : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
-}
+// `fild qword [lo, 0]; fadd dword [f]; call _ftol` (0x5B9550: toward zero to
+// 64 bits, the low dword); the qword below 2^32, exact
+U FildAddFtol(U lo, const void* f) { return x87::Ftol(x87::Fadd(x87::FildQ(lo), Flt(f))); }
 
 // `fld dword [a]; fsub dword [b]; call _ftol`
-U FldSubFtol(const void* a, const void* b) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "flds (%[a])\n\t"
-        "fsubs (%[b])\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [a] "r"(a), [b] "r"(b)
-        : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
-}
+U FldSubFtol(const void* a, const void* b) { return x87::Ftol(x87::Fsub(x87::Fld(Flt(a)), Flt(b))); }
 
 void CopyDword(unsigned char* to, const unsigned char* from) { std::memcpy(to, from, 4); }
 
