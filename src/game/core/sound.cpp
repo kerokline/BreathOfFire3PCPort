@@ -293,7 +293,7 @@ float X87AddFloats(float top, float source) {
         std::uint32_t ta, sb;
         std::memcpy(&ta, &top, sizeof ta);
         std::memcpy(&sb, &source, sizeof sb);
-        constexpr std::uint32_t kQuiet = 0x00400000u, kFraction = 0x007FFFFFu;
+        constexpr std::uint32_t kQuiet = std::uint32_t{1} << 22, kFraction = (std::uint32_t{1} << 23) - 1;   // a float's
         ta |= kQuiet;
         std::uint32_t pick = ta;
         if ((sb & kQuiet) != 0) {
