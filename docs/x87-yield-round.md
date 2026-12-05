@@ -235,9 +235,9 @@ until merged here).
 |---|---|---|
 | **X0-l** the census | merged | `40e1a919`, `066f4ce0` |
 | **X0-w** the control word | merged | `26120679` ([`x87-control-word.md`](x87-control-word.md), DRAFT) |
-| **X0-f** the flags | running on the desktop | |
-| **X0-c** the conversions | running on the desktop | |
-| **X0-m** the map | running on the desktop | |
+| **X0-f** the flags | **handed back, held for the owner** (8.2): its gate fails as written | `a0483392` on `x87/X0-f`, not merged |
+| **X0-c** the conversions | merged | `555098b3` (`src/game/platform/x87_convert.h`) |
+| **X0-m** the map | merged; one follow-up running (its `--check` counts `long double` by grep: 8.2) | `2c97baa7` (`analysis/x87_blocks.tsv`, `tools/x87_blocks.py`) |
 | **X0-r** `Math_Ratan2` | running on the desktop | |
 | **X0-p** the Pi's script | **open: the Pi or the laptop** (8.3) | |
 
@@ -278,6 +278,54 @@ session (8.3).
   rare, not measured. It is a latent difference that is in no ledger: wave
   X2 rewrites the block in Capcom's order; until then it is owed a
   known-defect number (the coordinator's, at the X0 record).
+- **`-ffp-contract=off` moves code on x86; `-fsigned-char` does not** (X0-f,
+  handed back, not merged). The gate said 0 differ. Measured: 15 i686
+  objects (`codegen_same.py`) and 41 based x86-64 functions
+  (`--by-function`) differ, every one from the contract flag (each object
+  rebuilt with `-fsigned-char` alone matches the base). clang 22's default
+  is `-ffp-contract=on` on i686, x86-64 and aarch64: `a*b+c` is an
+  `llvm.fmuladd` until instruction selection, so with `off` the optimiser
+  vectorises and schedules differently. X0-f's reading is that it is shape
+  only: no fused instruction on either side, and a probe finds no `a*b+c`
+  that the base folded at compile time (LLVM folds `fmuladd` with one
+  rounding, the one way the default could have changed a value on x86).
+  **No run proves it yet**: neither the shadow suite nor the routes have
+  run on the flagged build. The owner's call: accept the 15 / 41 on that
+  proof once run, or leave the flag off x86. Also measured: `char` is
+  unsigned on aarch64-linux-gnu only; aarch64 emits `fmadd` by default; the
+  flags reach every target of the project's own sources and neither SDL3
+  nor Dear ImGui (minimp3 takes them, compiled inside `src/audio/mp3.cpp`).
+  If it merges, later waves compare against its build, not `9d82f217`'s.
+- **The conversion helpers** (X0-c): `Ftol` / `Ftol64` (`_ftol`, read from
+  its bytes), `Fistp16/32/64` and `Frndint` under a `Round` parameter, from
+  the double's bits in integers alone (no asm, no `long double`, no
+  floating arithmetic). Fixed answers on every target
+  (`x87_convert.cpp`) and an i686 sweep against the x87 instructions and,
+  hosted, Capcom's own `_ftol` (`x87_convert_fuzz.cpp`,
+  `BOF3X_SHADOW=x87_convert`): 0 mismatches in 28.0 M comparisons; the
+  based x86-64 exe's fixed answers 0 mismatches; the same digest from the
+  default build and from `-march=i686 -mfpmath=387`. For ARM64 it is
+  compiled and linked only (no aarch64 sysroot in the desktop's WSL): **the
+  run is the Pi's** (8.3).
+- **Every float-to-integer conversion in the game's code is `_ftol`'s**
+  (X0-c's survey): the 18 `fistpll` blocks of ours are all its sequence, and
+  of the 21 `fist`/`fistp` a linear sweep of `BOF3.exe` shows, 16 are
+  jump-table bytes and 5 are the MP3 decoder's. X0-w's record says the 21
+  round to nearest in game code; X0-c's reading of each address is the
+  later one, and the record is owed that correction.
+- **The map** (X0-m): 111 blocks by class: 54 arithmetic, 26 copies
+  (`fld`/`fstp` alone), 15 arithmetic with `_ftol`, 8 integer-to-float, 6
+  `_ftol`, 1 compare, **1 transcendental** (`Math_Ratan2`'s `fpatan`). No
+  `fsin`, `fcos`, `fptan`, `fsqrt` or `frndint` in any block. The waves
+  hold: X1 33 in 4 files, X2 38 in 20 and 29 in 16, X3 11 in **6** files
+  (section 3 says 7 and names six). All 151 `BOF3.exe` functions a block
+  reaches are cloned by a shadow group that varies their inputs, but for
+  `Gte_DepthRamp` and `Gte_Perspective` (the live comparison only). Nine
+  functions with `_ftol` blocks are fuzzed by a whole-region harness that
+  seeds no edge (the `edges:` notes): they get edge seeds before their
+  rewrite. `d3d.cpp`'s 26 are one agent's. `core/sound.cpp` holds X1's
+  blocks and a yield site of track Y (`:1456`): the two merge one at a
+  time. `rest_3g.cpp`'s `FtolRest3g` is dead code.
 - X0-w's record lists ten calls for the owner (its section 7); they are wave
   X4's and block nothing before it.
 
@@ -288,10 +336,11 @@ lane names its branch; none touches a file a desktop unit owns.
 
 | Lane | Machine | Branch | What | Waits on |
 |---|---|---|---|---|
-| **X0-p** | the Pi or the laptop | `x87/X0-p` off `x87/round` | `tools/linux_probe/linux_tree.py`'s `--target` and `--codegen`, as run on the Pi for the probes ([`x87-arm64-probes.md`](x87-arm64-probes.md) 5), brought into the tree. Gate: its x86-64 `--check` still ok; an ARM64 `--codegen` run gives the probes' 765 / 82 again (or says what moved since `428d07e0`) | nothing |
+| **X0-p** | the Pi or the laptop | `x87/X0-p` off `x87/round` | `tools/linux_probe/linux_tree.py`'s `--target` and `--codegen`, as run on the Pi for the probes ([`x87-arm64-probes.md`](x87-arm64-probes.md) 5), brought into the tree. Gate: its x86-64 `--check` still ok; an ARM64 `--codegen` run gives the probes' 765 / 82 again (or says what moved since `428d07e0`). Its ARM64 compile line passes `-ffp-contract=off -fsigned-char` (X0-f: without them ARM64 fuses `a*b+c` and reads `char` unsigned) | nothing |
 | **The Pi's ARM64 baseline** | the Pi | none (a report on the PR) | with X0-p's script, the ARM64 `--codegen` failure list at `x87/round`'s tip, kept as the list each later wave is compared against (section 2, proof 4) | X0-p |
 | **X0-f on ARM64** | the Pi | none (a report) | clang's `-ffp-contract` default on ARM64, measured (section 7 says it is not), and that the tree's ARM64 compile takes `-ffp-contract=off` and `-fsigned-char` | X0-f merged here |
-| **X0-c on ARM64** | the Pi | none (a report) | the conversion helpers' fixed-answer test, built and run native on ARM64 | X0-c merged here |
+| **X0-c on ARM64** | the Pi | none (a report) | the conversion helpers' fixed-answer test, built and run native on ARM64: `src/game/platform/x87_convert.cpp` with a driver that stubs `bof3::Log`, `Fatal`, `Host`, `WantsShadow` and `os::GetEnv` and calls `bof3::x87::RunSelfTest(false)` (`clang++ -std=c++20 -O2 -Isrc driver.cpp src/game/platform/x87_convert.cpp`) | nothing (X0-c is merged) |
+| **The Linux tree check** | the laptop (CI runs it too) | none (a report) | `linux_tree.py --check` and the Linux build with X0-c's new files at this branch's tip | nothing |
 | **Y2c** the objects | the laptop | `yield/y2c` off `main` | section 4's row: leaf L2 and its frames, proved with `tools/recipes/genmelFlier.txt`. Its own PR, as Y2b was | nothing (Y2b is in `main` with PR #320) |
 | **Y2d** the leader | the laptop | `yield/y2d` off `main` | section 4's row | Y2c merged |
 | **Y2b-r** | the laptop | `yield/y2b-r` off `main` | takes only: L8, site 28, frame 9 | the owner's call Y1 (a route that wins the ending); frame 9 needs only a recipe that quicksaves in a scripted field frame |
