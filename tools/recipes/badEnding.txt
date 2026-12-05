@@ -1,0 +1,73 @@
+# save preMyriaFight
+# The owner's route of 2026-12-05: from the save before Myria's question, the
+# answer that gives up the Brood's power - the short ending, to its Fin and the
+# mural after it (3,703 recipe frames). The recording's last one-frame wait is
+# removed: the game leaves its loop on that frame and the run reported FAILED.
+# Recorded by BOF3X_RECORD (src/hook/input_script.cpp): one pad word a frame from
+# recipe frame 0. BOF3X_LANG=en-US BOF3X_FILTER=point - play it back with the same
+# language, since text timing differs between them. F12 wrote the shots;
+# F1..F11, and any key that ended a pause, are `key KEY 0` steps.
+hold start 1
+wait 54
+hold start 5
+wait 70
+hold start 5
+wait 37
+hold circle 3
+wait 39
+hold circle 4
+wait 23
+hold circle 5
+wait 54
+hold left 1
+hold up+left 12
+wait 1
+hold circle 5
+wait 66
+hold circle 4
+wait 217
+hold circle 2
+wait 88
+hold circle 3
+wait 74
+hold circle 3
+wait 64
+hold circle 3
+wait 88
+hold circle 3
+wait 25
+hold circle 3
+wait 158
+hold circle 4
+wait 146
+hold circle 2
+wait 73
+hold circle 5
+wait 114
+hold circle 6
+wait 204
+hold circle 6
+wait 18
+hold circle 4
+wait 165
+hold circle 4
+wait 81
+hold circle 4
+wait 109
+hold circle 4
+wait 251
+hold circle 4
+wait 277
+hold circle 5
+wait 174
+hold circle 3
+wait 292
+hold circle 5
+wait 286
+hold circle 6
+wait 40
+hold start 11
+wait 251
+key f9 0   # recipe frame 3674
+wait 29
+key f9 0   # recipe frame 3703, paused

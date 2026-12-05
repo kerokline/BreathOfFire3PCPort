@@ -242,12 +242,36 @@ void WaitLoad() {
 bool MusicWordAndSilent() { return ModeRest_MusicWord == 0x6E && SH_CALL(Sound_MusicPlaying)() == 0; }
 
 // The battle steps' tail: the field objects' frame and a loading frame.
+//
+// The frame list (unit Y2c; task_yield.h, docs/yield-site-record.md 10): the
+// objects' frame is frame 15, its rest the loading frame; each mode-5 step's
+// call of BattleFrames is a frame of its own (16-22), whose rest is the step
+// after it, with the byte the step keeps across it.
 void BattleFrames() {
-    SH_CALL(Field_ObjectsFrame)();
-    SH_CALL(Field_LoadingFrame)();
+    {
+        const bof3::task_yield::FrameAt frame(bof3::task_yield::kFrameBattleObjects);
+        SH_CALL(Field_ObjectsFrame)();
+    }
+    bof3::task_yield::BattleFramesAfterObjects(nullptr);
+}
+
+// A mode-5 step's call of BattleFrames, marked as its frame with the byte it
+// keeps across the call (none: `keep` unused).
+void BattleFramesAt(std::uint8_t id, const unsigned char* keep = nullptr) {
+    const bof3::task_yield::FrameAt frame(id, keep, keep ? 1u : 0u);
+    BattleFrames();
+}
+
+// A frame's byte that the step holds as a flag: anything but 0 or 1 is no
+// value the step wrote.
+unsigned char FlagLocal(const unsigned char* locals, std::uint8_t id) {
+    if (locals[0] > 1) bof3::Fatal("frame %u's rest: byte %u - not the step's", id, locals[0]);
+    return locals[0];
 }
 
 }  // namespace
+
+void bof3::task_yield::BattleFramesAfterObjects(const unsigned char*) { SH_CALL(Field_LoadingFrame)(); }
 
 // The swings' resume entries (task_yield.h sites 6, 7, 8): the locals back,
 // the entry cleared, then the loop from where the yield left it.
@@ -895,8 +919,18 @@ extern "C" void __cdecl GameMode_Field(void) {
     bof3::task_yield::FieldAfterDispatch(nullptr);
 }
 
+// Unit Y2c (docs/yield-site-record.md 10): the field's frame is frame 25, since
+// an object's trigger under it may yield; the request switch is its rest,
+// FieldAfterFrame.
 void bof3::task_yield::FieldAfterDispatch(const unsigned char*) {
-    mode_tasks::g.field_frame();
+    {
+        const FrameAt frame(kFrameFieldFrame);
+        mode_tasks::g.field_frame();
+    }
+    FieldAfterFrame(nullptr);
+}
+
+void bof3::task_yield::FieldAfterFrame(const unsigned char*) {
     switch (Field_Request) {
     case 1:   // the menu
         mode_tasks::g.transition(2);
@@ -1143,9 +1177,11 @@ extern "C" void __cdecl GameMode5_Run(void) {
 // Encounter_PartyTurnSense, the two frames, Game_Step up.
 extern "C" void __cdecl GameMode5_TurnSense(void) {
     SH_CALL(Encounter_PartyTurnSense)();
-    BattleFrames();
-    StepUp();
+    BattleFramesAt(bof3::task_yield::kFrameMode5TurnSense);
+    bof3::task_yield::Mode5TurnSenseAfterFrames(nullptr);
 }
+
+void bof3::task_yield::Mode5TurnSenseAfterFrames(const unsigned char*) { StepUp(); }
 
 // original 0x495EC0 (GameMode5_Steps[1]; PSX 0x80198AA4): Encounter_PartyTurn
 // (al), the two frames; once it answers non-zero: Port_DroppedCall(1); then by
@@ -1159,9 +1195,22 @@ extern "C" void __cdecl GameMode5_TurnSense(void) {
 // Game_Step up, Draw_OtSlot 4, Draw_SortOnX = formation bit 0, MapView_Redraw 2.
 // As the original has it: the formation byte indexes the pairs unbounded
 // (docs/mode-rest.md section 6); the elevation is read before the stores.
+namespace {
+void Mode5TurnRest(unsigned char turned);
+}  // namespace
+
 extern "C" void __cdecl GameMode5_Turn(void) {
     const unsigned char turned = SH_CALL(Encounter_PartyTurn)();
-    BattleFrames();
+    BattleFramesAt(bof3::task_yield::kFrameMode5Turn, &turned);
+    Mode5TurnRest(turned);
+}
+
+// GameMode5_Turn's rest (frame 17): `turned` is Encounter_PartyTurn's al,
+// any byte, so it is not checked.
+void bof3::task_yield::Mode5TurnAfterFrames(const unsigned char* locals) { Mode5TurnRest(locals[0]); }
+
+namespace {
+void Mode5TurnRest(unsigned char turned) {
     if (turned == 0) return;
     SH_CALL(Port_DroppedCall)(1);
     const unsigned char flags = EventBattle_Flags;
@@ -1193,15 +1242,25 @@ extern "C" void __cdecl GameMode5_Turn(void) {
     Draw_SortOnX = static_cast<unsigned char>(formation & 1);
     MapView_Redraw = 2;
 }
+}  // namespace
 
 // original 0x495F90 (GameMode5_Steps[2]; PSX 0x80198C1C):
 // Encounter_PartyToPlaces (al), the two frames; Game_Step up when File_LoadDone
 // (asked first), that answer and Field_Kind2Hold 0.
-extern "C" void __cdecl GameMode5_ToPlaces(void) {
-    const unsigned char placed = SH_CALL(Encounter_PartyToPlaces)();
-    BattleFrames();
+namespace {
+void Mode5ToPlacesRest(unsigned char placed) {
     if (SH_CALL(File_LoadDone)() != 0 && placed != 0 && Field_Kind2Hold == 0) StepUp();
 }
+}  // namespace
+
+extern "C" void __cdecl GameMode5_ToPlaces(void) {
+    const unsigned char placed = SH_CALL(Encounter_PartyToPlaces)();
+    BattleFramesAt(bof3::task_yield::kFrameMode5ToPlaces, &placed);
+    Mode5ToPlacesRest(placed);
+}
+
+// `placed` is Encounter_PartyToPlaces' al, any byte: not checked.
+void bof3::task_yield::Mode5ToPlacesAfterFrames(const unsigned char* locals) { Mode5ToPlacesRest(locals[0]); }
 
 // DIVERGENCE DIV-0149: 1 through PatchBytes("EventBattleKeepsMusic") in
 // ModeRest_Inject, after the self-test.
@@ -1221,7 +1280,13 @@ extern "C" void __cdecl GameMode5_Load(void) {
     solo::SoloBattle_WriteParty();
     SH_CALL(Field_PartyLoad)(1);
     SH_CALL(Encounter_PartyAtPlaces)();
-    BattleFrames();
+    BattleFramesAt(bof3::task_yield::kFrameMode5Load);
+    bof3::task_yield::Mode5LoadAfterFrames(nullptr);
+}
+
+// GameMode5_Load's rest after BattleFrames (frame 19): nothing of the step is
+// alive across the call.
+void bof3::task_yield::Mode5LoadAfterFrames(const unsigned char*) {
     // DIV-0092: the field's song and where it is heard, before the battle's
     // music takes over - our DLL's state, nothing written to the game's;
     // nothing remembered with the switch off (Capcom's rule, and the fuzz).
@@ -1267,9 +1332,21 @@ extern "C" void __cdecl GameMode5_Load(void) {
 // Encounter_PartyScriptOnce (al), the two frames; when File_LoadDone (asked
 // first) and that answer: MoveScript_F3Divisor 0, 0x904AE9 0, 0x904AA0..A4 0,
 // Party_Count(1), Game_Step up, its al to 0x904AB0.
+namespace {
+void Mode5ScriptRest(unsigned char done);
+}  // namespace
+
 extern "C" void __cdecl GameMode5_Script(void) {
     const unsigned char done = SH_CALL(Encounter_PartyScriptOnce)();
-    BattleFrames();
+    BattleFramesAt(bof3::task_yield::kFrameMode5Script, &done);
+    Mode5ScriptRest(done);
+}
+
+// `done` is Encounter_PartyScriptOnce's al, any byte: not checked.
+void bof3::task_yield::Mode5ScriptAfterFrames(const unsigned char* locals) { Mode5ScriptRest(locals[0]); }
+
+namespace {
+void Mode5ScriptRest(unsigned char done) {
     if (SH_CALL(File_LoadDone)() == 0 || done == 0) return;
     MoveScript_F3Divisor = 0;
     BattleMisc_BannerKinds = 0;
@@ -1278,6 +1355,7 @@ extern "C" void __cdecl GameMode5_Script(void) {
     StepUp();
     move_script::At(::bof3::Img(mode_rest::at::kMemberCount))[0] = static_cast<unsigned char>(count);
 }
+}  // namespace
 
 // original 0x496130 (GameMode5_Steps[6]; PSX 0x80198EFC): Party_PlaceAtSlots,
 // Party_ScriptTicks, the two frames, Game_Step up.
@@ -1301,9 +1379,11 @@ extern "C" void __cdecl GameMode5_Place(void) {
     // until step 7 rebuilds them - the count held at 1 till then.
     solo::SoloBattle_AfterPlaceAtSlots();
     SH_CALL(Party_ScriptTicks)();
-    BattleFrames();
-    StepUp();
+    BattleFramesAt(bof3::task_yield::kFrameMode5Place);
+    bof3::task_yield::Mode5PlaceAfterFrames(nullptr);
 }
+
+void bof3::task_yield::Mode5PlaceAfterFrames(const unsigned char*) { StepUp(); }
 
 // original 0x496150 (GameMode5_Steps[7]; PSX 0x80198F48): with Field_Kind2Hold
 // 0 and File_LoadDone (in that order): Draw_OtSlot 6; Field_PartyLoad(0);
@@ -1374,8 +1454,14 @@ extern "C" void __cdecl GameMode5_Leave(void) {
         back = true;
     }
     SH_CALL(Party_ScriptTicks)();
-    BattleFrames();
-    if (back) {
+    const unsigned char flag = back ? 1 : 0;
+    BattleFramesAt(bof3::task_yield::kFrameMode5Leave, &flag);
+    bof3::task_yield::Mode5LeaveAfterFrames(&flag);
+}
+
+// GameMode5_Leave's rest (frame 22): `back`, the step's own flag, 0 or 1.
+void bof3::task_yield::Mode5LeaveAfterFrames(const unsigned char* locals) {
+    if (FlagLocal(locals, kFrameMode5Leave)) {
         Game_Mode = 2;
         Game_Step = 0;
         Field_Request = 0;
@@ -1446,9 +1532,17 @@ extern "C" void __cdecl Shop_Open(void) {
     mode_states::g.clut_copy_row(1);
     mode_states::g.clut_copy_row(2);
     Gfx_ClutStripDirty = 1;
-    mode_states::g.field_frame();
-    Game_Step = static_cast<unsigned short>(Game_Step + 1);
+    {
+        const bof3::task_yield::FrameAt frame(bof3::task_yield::kFrameShopOpen);
+        mode_states::g.field_frame();
+    }
+    bof3::task_yield::ShopOpenAfterFrame(nullptr);
 }
+
+// Shop_Open's rest after its second field frame (frame 30, unit Y2c;
+// docs/yield-site-record.md 10). The first field frame is the branch's last
+// call and has no rest.
+void bof3::task_yield::ShopOpenAfterFrame(const unsigned char*) { Game_Step = static_cast<unsigned short>(Game_Step + 1); }
 
 // original 0x496390 (no PSX twin paired; PSX 0x801993D8): the shop's step 2. The party
 // combination byte 0x90412C gets bit 7, and the sound bank 0x2C2 + its low
@@ -1650,12 +1744,24 @@ void WaitSleep(std::uint32_t site, unsigned char run, std::uint32_t phase, bof3:
     const bof3::task_yield::WaitLocals locals{run, phase};
     Task_YieldAt(site, 1, &locals, sizeof locals, sleep);
 }
+// The frame list (unit Y2c; task_yield.h, docs/yield-site-record.md 10): with
+// a site named, the field frame is frame 29, since an object's trigger under it
+// may yield; its locals are the site and `run`. Its rest (FieldWaitAfterFrame)
+// is the pass's test, the loop on, then the caller's step after the wait
+// (FieldWaitEnd). With no site (or one that is no field wait's) the caller's
+// rest is not known: no mark.
 bool FieldWaitPass(std::uint32_t site, unsigned char run) {
     if (Transition_Busy == 0 && run == 0) {
         WaitSleep(site, run, bof3::task_yield::kWaitLast, mode_flow::g.sleep);
         return true;
     }
-    mode_flow::g.field_frame();
+    if (site >= bof3::task_yield::kSiteWaitEnter && site <= bof3::task_yield::kSiteWaitMenuBack) {
+        const unsigned char locals[2] = {static_cast<unsigned char>(site), run};
+        const bof3::task_yield::FrameAt frame(bof3::task_yield::kFrameFieldWait, locals, sizeof locals);
+        mode_flow::g.field_frame();
+    } else {
+        mode_flow::g.field_frame();
+    }
     return Transition_Busy == 0;
 }
 void FieldWaitLoop(std::uint32_t site, unsigned char run) {
@@ -1725,33 +1831,70 @@ void WaitResume(std::uint32_t site, WaitPassFn pass, WaitLoopFn loop) {
 }
 }  // namespace
 
+// The caller's step after a field wait, by the wait's site (9..12): the same
+// functions each caller calls after its Field_WaitTransition. Sites 9..12's
+// resume entries and frame 29's rest call it.
+namespace {
+void FieldWaitEnd(std::uint32_t site) {
+    switch (site) {
+    case bof3::task_yield::kSiteWaitEnter:
+        EnterAfterWait();
+        EnterEnd();
+        return;
+    case bof3::task_yield::kSiteWaitToMenu:
+        ToMenuEnd();
+        return;
+    case bof3::task_yield::kSiteWaitArea:
+        AreaChangeEnd(Music_Track);   // the track read again after the wait, as the case does
+        return;
+    case bof3::task_yield::kSiteWaitMenuBack:
+        MenuCloseAfterFieldWait();
+        return;
+    default:
+        bof3::Fatal("FieldWaitEnd: site %u is no field wait's", site);
+    }
+}
+}  // namespace
+
 void __cdecl bof3::task_yield::ResumeWaitEnter() {
     WaitResume(kSiteWaitEnter, &FieldWaitPass, &FieldWaitLoop);
-    EnterAfterWait();
-    EnterEnd();
+    FieldWaitEnd(kSiteWaitEnter);
     FieldTaskPassEnd();
     FieldTaskLoop();
 }
 
 void __cdecl bof3::task_yield::ResumeWaitToMenu() {
     WaitResume(kSiteWaitToMenu, &FieldWaitPass, &FieldWaitLoop);
-    ToMenuEnd();
+    FieldWaitEnd(kSiteWaitToMenu);
     FieldTaskPassEnd();
     FieldTaskLoop();
 }
 
 void __cdecl bof3::task_yield::ResumeWaitArea() {
     WaitResume(kSiteWaitArea, &FieldWaitPass, &FieldWaitLoop);
-    AreaChangeEnd(Music_Track);
+    FieldWaitEnd(kSiteWaitArea);
     FieldTaskPassEnd();
     FieldTaskLoop();
 }
 
 void __cdecl bof3::task_yield::ResumeWaitMenuBack() {
     WaitResume(kSiteWaitMenuBack, &FieldWaitPass, &FieldWaitLoop);
-    MenuCloseAfterFieldWait();
+    FieldWaitEnd(kSiteWaitMenuBack);
     FieldTaskPassEnd();
     FieldTaskLoop();
+}
+
+// Frame 29's rest (unit Y2c): the wait's pass from its test after the field
+// frame, the loop on unless the wait is over, then the caller's step. The
+// locals are checked as the sites' are: a site that is no field wait's is no
+// frame the wait marks.
+void bof3::task_yield::FieldWaitAfterFrame(const unsigned char* locals) {
+    const std::uint32_t site = locals[0];
+    const unsigned char run = locals[1];
+    if (site < kSiteWaitEnter || site > kSiteWaitMenuBack)
+        bof3::Fatal("frame %u's rest: site %u - not a field wait's", kFrameFieldWait, site);
+    if (Transition_Busy != 0) FieldWaitLoop(site, run);
+    FieldWaitEnd(site);
 }
 
 void __cdecl bof3::task_yield::ResumeMenuWaitOpen() {
