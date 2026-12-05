@@ -199,6 +199,12 @@ inline float X87Div(float a, float b) { return x87op::Fstp(x87op::Fdiv(x87op::Fl
 
 // fld a; fstp - a copy, except that a signalling NaN comes out quiet
 inline float X87Pass(float a) { return x87op::Fstp(x87op::Fld(a)); }
+
+// fld a; fadd b; fmul c; fstp - (a + b) * c, one rounding after each
+inline float X87AddMul(float a, float b, float c) { return x87op::Fstp(x87op::Fmul(x87op::Fadd(x87op::Fld(a), b), c)); }
+
+// fild i; fadd b; fmul c; fstp - (i + b) * c
+inline float X87IntAddMul(std::int32_t i, float b, float c) { return x87op::Fstp(x87op::Fmul(x87op::Fadd(x87op::Fild(i), b), c)); }
 // --- end of the handlers' x87 helpers ---
 
 }  // namespace
@@ -339,13 +345,6 @@ void PutWord(unsigned char* p, U v) {
 void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
-
-// fld a; fadd b; fmul c; fstp - (a + b) * c
-inline float X87AddMul(float a, float b, float c) {
-    float r;
-    __asm__ volatile("flds %1\n\tfadds %2\n\tfmuls %3\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b), "m"(c) : "st");
-    return r;
-}
 
 // fild i; fmul s; fadd b (or fsubr b: b - that); fmul c; fstp
 inline float X87IntMulAddMul(std::int32_t i, float s, float b, float c, bool subtract) {
@@ -1406,20 +1405,6 @@ float FloatAt(U address) { return Float(At(address)); }
 void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
-
-// fld a; fadd b; fmul c; fstp - (a + b) * c, one rounding after each
-inline float X87AddMul(float a, float b, float c) {
-    float r;
-    __asm__ volatile("flds %1\n\tfadds %2\n\tfmuls %3\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b), "m"(c) : "st");
-    return r;
-}
-
-// fild i; fadd b; fmul c; fstp - (i + b) * c
-inline float X87IntAddMul(std::int32_t i, float b, float c) {
-    float r;
-    __asm__ volatile("fildl %1\n\tfadds %2\n\tfmuls %3\n\tfstps %0" : "=m"(r) : "m"(i), "m"(b), "m"(c) : "st");
-    return r;
-}
 
 // D3d_Device, read afresh before the COM call as the original does.
 void** Device() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))); }
