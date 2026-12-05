@@ -10,6 +10,7 @@
 #include "game/effect_3b_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/rest_3f.h"
@@ -63,12 +64,12 @@ U Mul(int a, U b) { return static_cast<U>(a) * b; }
 
 void AddWord(U a, U d) { SetWord(At(a), W(a) + d); }
 
-// --- x87 as the original has it (the game's control word: round to nearest, 53
-// bits); every value goes through the FPU as Capcom's does.
-// `fild dword [v]; fstp dword [o]`
+// --- x87 as the original has it, in x87_ops.h's form (the game's control word:
+// round to nearest, 53 bits).
+// `fild dword [v]; fstp dword [o]`: the integer rounded once, to a float
 void Fild(U v, void* o) {
-    const std::int32_t i = static_cast<std::int32_t>(v);
-    __asm__ volatile("fildl %1\n\tfstps (%0)" : : "r"(o), "m"(i) : "st", "memory");
+    const float r = bof3::x87::Fstp(bof3::x87::Fild(static_cast<std::int32_t>(v)));
+    std::memcpy(o, &r, sizeof r);
 }
 
 // `fld dword [a]; call _ftol` (the CRT's 0x5B9550: truncation toward zero in a
