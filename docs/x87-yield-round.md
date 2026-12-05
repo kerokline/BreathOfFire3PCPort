@@ -1,6 +1,6 @@
 # The x87 rewrite and the yield track's remainder: the round outline
 
-**Status:** DRAFT (2026-12-04; launched 2026-12-05, wave X0 running: section 8
+**Status:** DRAFT (2026-12-04; launched 2026-12-05; wave X0 merged on the desktop, wave X1 staged: section 8
 is the record and the lanes of each machine). Sections 1 to 7 are the outline
 as staged; PR #320 carried it to `main`. Every count below was
 read again at `3c99dc60` on this date; the sizes of the waves are a plan, not a measurement.
@@ -241,8 +241,8 @@ until merged here).
 | **X0-r** `Math_Ratan2` | merged | `2193deb8` (`src/game/platform/gte_fuzz.cpp`, group `gte_ratan2`) |
 | **X0-p** the Pi's script | **open: the Pi or the laptop** (8.3) | |
 
-Waves X1 to X4 are not started. Track Y is not started in this round's
-session (8.3).
+Wave X1 is staged, not launched (8.4). Waves X2 to X4 are not started.
+Track Y is not started in this round's session (8.3).
 
 ### 8.2 What X0 has found so far
 
@@ -276,8 +276,8 @@ session (8.3).
   subtracts to nearest and then calls `_ftol`. A probe gives 160 against 159
   for one input pair. Whether the game reaches such inputs is reasoned as
   rare, not measured. It is a latent difference that is in no ledger: wave
-  X2 rewrites the block in Capcom's order; until then it is owed a
-  known-defect number (the coordinator's, at the X0 record).
+  X2 rewrites the block in Capcom's order; it is D444 in
+  [`known-defects.md`](known-defects.md).
 - **`-ffp-contract=off` moves code on x86; `-fsigned-char` does not** (X0-f,
   merged). The gate said 0 differ. Measured: 15 i686
   objects (`codegen_same.py`) and 41 based x86-64 functions
@@ -314,7 +314,7 @@ session (8.3).
   of the 21 `fist`/`fistp` a linear sweep of `BOF3.exe` shows, 16 are
   jump-table bytes and 5 are the MP3 decoder's. X0-w's record says the 21
   round to nearest in game code; X0-c's reading of each address is the
-  later one, and the record is owed that correction.
+  later one, and the record carries the correction.
 - **The map** (X0-m): 111 blocks by class: 54 arithmetic, 26 copies
   (`fld`/`fstp` alone), 15 arithmetic with `_ftol`, 8 integer-to-float, 6
   `_ftol`, 1 compare, **1 transcendental** (`Math_Ratan2`'s `fpatan`). No
@@ -388,3 +388,41 @@ suite) are run on the desktop when a yield branch is pushed.
 
 A machine that takes a lane says so on the round's pull request, and reports
 there: the commands, the results, and what was not verified.
+
+### 8.4 Wave X1 as staged (2026-12-05; not launched)
+
+Wave X0's desktop units are all merged; X0-p and the ARM64 and Linux
+reports of 8.3 are open. Wave X1 is staged on the desktop and starts at the
+owner's word. Section 3's plan holds, with what X0 found:
+
+| Unit | Files | Blocks | Shadow groups |
+|---|---|---|---|
+| **X1-d** | `platform/d3d.cpp` | 26: 18 arithmetic, 5 arithmetic with `_ftol`, 3 copies; 27 functions | `d3d_draw`, `d3d_rest`, `sprt_draw`, `battle_draw`, `field_misc`, `tex_cells` |
+| **X1-s** | `core/sound.cpp`, `platform/music.cpp`, `platform/gte.cpp` | 4 + 2 + 1 (`Math_Ratan2`) | `sound`, `sound_rest`, `gte_ratan2`, `move_cmds` |
+
+- **The base is the round branch's tip**, not `9d82f217`: X0-f's flag moved
+  code against that build.
+- **A rewrite is `double` arithmetic operation by operation in Capcom's
+  order** (`0x027F`: each x87 result rounds to 53 bits), one rounding to
+  `float` at a `float` store, and `bof3::x87::Ftol` for every conversion.
+  No hand-written `Ftol` copy stays in a rewritten file.
+- **The fuzz first:** a block's group passes on the base, edge seeds are
+  added where the group's inputs lack them, and a deliberately wrong
+  rewrite must fail before the real one is accepted.
+- **`Math_Ratan2`** takes X0-r's double-double form, in a file of its own,
+  with X0-r's near-threshold sweep run again on the function as it stands
+  in the tree. `move_cmds_fuzz.cpp:581`'s runs under `0x037F` and `0x007F`
+  go, with the reason. `gte.cpp`'s two `_mm_sqrt_sd` become `std::sqrt`.
+- **`core/sound.cpp:1456-1484` is track Y's** (the `TitleTaskRun` yield
+  site): X1-s does not touch those lines, and a yield unit that edits
+  `sound.cpp` merges before or after X1-s, not beside it.
+- **The units run no route.** The wave's ten routes (section 2, proof 3) are
+  the coordinator's, on the merged wave, in a window the owner gives. They
+  run after X0-f's own routes (8.2), so a difference names its wave.
+- **ARM64:** the desktop shows only that a rewritten file's asm errors are
+  gone (`aarch64-w64-mingw32-clang++ -fsyntax-only`); the Pi's
+  `linux_tree --codegen` run is the check (8.3), after X0-p.
+
+The effect waves (X2) need what X1 settles first: the pattern for a helper
+used by many functions, and the edge seeds for the nine functions whose
+harness seeds none (8.2). D444 (`effect_kind_80.cpp:79`) is X2's.

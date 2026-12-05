@@ -101,6 +101,20 @@ No `frndint` in game code. X0-c's `fistp` helpers therefore need one mode,
 round to nearest even; `frndint` appears only in the toolchain's `ceilf`,
 `floorf` and `modff` in our DLL.
 
+**Corrected 2026-12-05 (the coordinator, from X0-c's reading of each
+address with `tools/pe_disasm.py`):** the 21 are not game code. 16 are a
+linear sweep's misreads of jump-table bytes (`0x429AF8`, `0x551D90`,
+`0x5491F4`, `0x53E3C1`, `0x53E3C9`, `0x54DE79` and on, `0x54E091` and on,
+`0x55DFCD`, `0x55DFD5`, `0x56DB59`, `0x56DD85`: each is part of a
+little-endian table entry), and the five `fistp dword` at
+`0x5B4837..0x5B4AE6` are the MP3 decoder's (`0x5ADEA0..0x5B9380`,
+`symbols.toml`), which is out of the round's scope. **The game's code
+converts only through `_ftol`**: no conversion in it rounds to nearest under
+the ambient word, and a rewrite needs `Ftol` / `Ftol64` alone
+([`x87-yield-round.md`](x87-yield-round.md) 8.2). The difference this
+record found at `effect_kind_80.cpp:79` is D444 in
+[`known-defects.md`](known-defects.md).
+
 **Direct3D.** The fullscreen set-up calls `SetCooperativeLevel(hwnd, 0x813)`
 ([`display-setup.md`](display-setup.md) 2.8). `0x800` is `DDSCL_FPUSETUP`
 (the toolchain's `ddraw.h:975`; `DDSCL_ALLOWMODEX` is `0x40`, line 970): the

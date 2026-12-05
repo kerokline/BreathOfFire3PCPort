@@ -12036,3 +12036,39 @@ fold's.
   there no build runs at the linked addresses, so every rule the folds can
   shadow matters. This one is found; the order of `NameWord` against
   `HashNormalised` is worth a reading in stage B.
+
+## D444 — `EffectKind80_TrailStep`'s inlined `_ftol` subtracts toward zero where Capcom's code subtracts to nearest (ours; found 2026-12-05 by the x87 round's X0-w; open, wave X2 rewrites it)
+
+**Who saw it, in which configuration:** nobody in play. The x87 round's
+control-word record read it from the code
+([`x87-control-word.md`](x87-control-word.md) 3.2, 2026-12-05). Every build
+that holds the asm block has it: i686, the based x86-64 exe and the ELF.
+
+**What happens:** `FldSubFtol` (`src/game/effect/effect_kind_80.cpp:76-86`,
+used by `EffectKind80_TrailStep` `0x4873E0`) sets the control word's rounding
+to chop, then loads, subtracts and converts. Capcom's code subtracts under
+the ambient word (to nearest, 53 bits) and then calls `_ftol` (`0x5B9550`),
+which sets chop for its one `fistp` only (`0x487485..0x48749D`, read with
+`tools/pe_disasm.py`). The two orders differ when the 53-bit difference is
+inexact and the larger operand is a whole number: a probe on i686 under
+`0x027F` gives 160 against 159 for `a = 160`, `b = 1e-20`, and the mirrored
+cases with the signs turned.
+
+**Whether the game reaches it:** reasoned, not measured. It needs one
+operand below the other's last bit; the record puts that at
+`Gte_Perspective`'s near-plane branch cancelling to about 2^-45. The shadow
+group `effect_3d` has not shown a mismatch, and its whole-region harness
+seeds no such pair (`analysis/x87_blocks.tsv`, the `edges:` notes).
+
+**Why it is a defect and not a ledger entry:** the difference was not
+chosen. The block was meant to be Capcom's sequence.
+
+**The fix:** wave X2 of the x87 round rewrites the block in Capcom's order
+(`bof3::x87::Ftol` on `double(a) - double(b)`, the subtraction to nearest:
+exact in a `double` for any two floats whose difference a 53-bit significand
+holds, and rounded as Capcom's otherwise), with an edge seed for the pair
+above added to its fuzz first, so the fuzz fails on today's block and passes
+on the rewrite. No `DIVERGENCE.md` entry: the rewrite restores the original
+behaviour.
+
+- **Not done:** a run that shows the game giving such operands; the fix.
