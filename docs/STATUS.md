@@ -23,7 +23,7 @@ exe after WD1-w. Nothing a player sees changes; no ledger entry. **Wave D3's end
 the ten routes on the based exe natively and under Proton identical to the references; beta.2's quicksaves; music; the
 frame rate; the beta.2 `win-x64` upgrade in place). The Linux half (`wide-image-stage-d.md` 9.7, the laptop): the ten routes on the based ELF on the Radeon identical to
 the narrow references, beta.2's Linux quicksaves, music, the frame rate, the beta.2 tarball upgrade in place. R3,
-the signing of a based PE, is not run.
+the signing of a based PE, waits for the next beta's release run (the owner, 2026-12-04).
 
 **The wide-image round's stage C, the first based run, 2026-12-03..04 (branch `wide-image/stage-c`, PR #316, merged as
 `main` `fc5bfdcc` on 2026-12-04; [`wide-image-stage-c.md`](wide-image-stage-c.md) section 11, "Stage C as run", written from PR #316's comments).**

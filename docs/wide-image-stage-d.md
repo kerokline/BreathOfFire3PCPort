@@ -689,6 +689,15 @@ commit; one owner per file across both machines.
    names them; so it stays while beta builds are in players' hands. WD2-t
    leaves it.
 
+9. **R3, a signed based PE: proven by the next beta's release run** (the
+   owner, 2026-12-04). The signing secrets are the Azure Trusted Signing
+   identity's, not a binary's (`release.yml`'s "Sign the binaries" step),
+   so the based exe needs none of its own. What is open is the file: jsign
+   on the based PE, the signed layout check (`make_exe.py --verify-only
+   --based`) and Defender. No throwaway tag is made to test it now; the
+   first tag after this stage (call 4: after the x87 and macOS builds)
+   signs and checks it.
+
 ## 8. Not verified
 
 - **Nothing here was built or run** but WD0-e's probe (section 9, the

@@ -45,8 +45,9 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
    3e: the self-tests, the 32-bit code against `428d07e0` plus Y2b, the ten routes natively and under UMU-Proton
    10.0-4, beta.2's quicksaves, music, the frame rate, the beta.2 `win-x64` upgrade in place). The Linux half passed
    too (the laptop, 9.7: the ten routes on the Radeon, beta.2's Linux quicksaves, music, the frame rate, the beta.2
-   tarball upgrade in place). **Next:** the owner merges PR #320. R3 (a signed based PE; Defender) is not run: no
-   Trusted Signing secrets on the desktop.
+   tarball upgrade in place). **Next:** the owner merges PR #320. R3 (a signed based PE; Defender) waits for the
+   next beta's release run (the owner, 2026-12-04; stage D doc 7, call 9): the secrets are the signing identity's,
+   so the based exe needs no new ones.
    - **Behind it:** stage A merged as PR #307 ([`wide-image-round.md`](wide-image-round.md),
      [`based-image-design.md`](based-image-design.md), [`based-image-census.md`](based-image-census.md),
      [`based-image-code-words.md`](based-image-code-words.md), [`quicksave-portable-audit.md`](quicksave-portable-audit.md));
