@@ -9474,46 +9474,46 @@ src/game/core/transition.cpp	GameMode_Start	raw	At	0x905B82	0	0x905b82	-	inside-
 src/game/core/transition.cpp	GameMode_Start	global	At	mode_flow::at::kClock	0	0x9040c8	-	no-entry	at::kClock 0x9040c8 -	b0
 src/game/core/transition.cpp	EnterAfterWait	global	At	mode_flow::at::kKind2XHigh	0	0x905e66	-	inside-entry	at::kKind2XHigh 0x905e66 Field_Kind2X+0x2	b0
 src/game/core/transition.cpp	EnterAfterWait	global	At	mode_flow::at::kKind2ZHigh	0	0x905e62	-	inside-entry	at::kKind2ZHigh 0x905e62 Field_Kind2Z+0x2	b0
-src/game/core/transition.cpp	bof3::task_yield::FieldAfterDispatch	global	At	kBattleBytes	0	0x904aa0	-	no-entry	kBattleBytes 0x904aa0 -	b0
-src/game/core/transition.cpp	bof3::task_yield::FieldAfterDispatch	global	At	kBattleBytes	1	0x904aa0	-	no-entry	kBattleBytes 0x904aa0 -	b0
-src/game/core/transition.cpp	bof3::task_yield::FieldAfterDispatch	global	At	kBattleBytes	2	0x904aa0	-	no-entry	kBattleBytes 0x904aa0 -	b0
-src/game/core/transition.cpp	bof3::task_yield::FieldAfterDispatch	record	Bytes	rv::Bytes(ObjTrio)	0	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/core/transition.cpp	bof3::task_yield::FieldAfterDispatch	record	Bytes	rv::Bytes(&ObjTrio[1])	0	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/core/transition.cpp	bof3::task_yield::FieldAfterDispatch	record	Bytes	rv::Bytes(&ObjTrio[2])	0	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/core/transition.cpp	bof3::task_yield::FieldAfterDispatch	global	At	Field_ScriptFlags2_addr	0	0x905ba4	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_ScriptFlags2_addr - -)	c4-tc
-src/game/core/transition.cpp	bof3::task_yield::FieldAfterDispatch	global	At	BattleE1_Mode_addr	0	0x929f00	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleE1_Mode_addr - -)	c4-tc
-src/game/core/transition.cpp	bof3::task_yield::FieldAfterDispatch	global	At	BattleE1_Mode_addr	1	0x929f00	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleE1_Mode_addr - -)	c4-tc
-src/game/core/transition.cpp	bof3::task_yield::FieldAfterDispatch	global	At	BattleE1_Mode_addr	2	0x929f00	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleE1_Mode_addr - -)	c4-tc
-src/game/core/transition.cpp	bof3::task_yield::FieldAfterDispatch	global	At	BattleE1_Mode_addr	3	0x929f00	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleE1_Mode_addr - -)	c4-tc
-src/game/core/transition.cpp	bof3::task_yield::FieldAfterDispatch	global	At	BattleE1_Mode_addr	4	0x929f00	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleE1_Mode_addr - -)	c4-tc
-src/game/core/transition.cpp	bof3::task_yield::FieldAfterDispatch	global	At	kMode11Bytes	0	0x905da0	-	name	kMode11Bytes 0x905da0 FieldEvent_Object905DA0	b0
-src/game/core/transition.cpp	bof3::task_yield::FieldAfterDispatch	global	At	kMode11Bytes	1	0x905da0	-	name	kMode11Bytes 0x905da0 FieldEvent_Object905DA0	b0
-src/game/core/transition.cpp	bof3::task_yield::FieldAfterDispatch	global	At	kMode11Bytes	2	0x905da0	-	name	kMode11Bytes 0x905da0 FieldEvent_Object905DA0	b0
-src/game/core/transition.cpp	bof3::task_yield::FieldAfterDispatch	global	At	kMode11Bytes	3	0x905da0	-	name	kMode11Bytes 0x905da0 FieldEvent_Object905DA0	b0
+src/game/core/transition.cpp	bof3::task_yield::FieldAfterFrame	global	At	kBattleBytes	0	0x904aa0	-	no-entry	kBattleBytes 0x904aa0 -	b0
+src/game/core/transition.cpp	bof3::task_yield::FieldAfterFrame	global	At	kBattleBytes	1	0x904aa0	-	no-entry	kBattleBytes 0x904aa0 -	b0
+src/game/core/transition.cpp	bof3::task_yield::FieldAfterFrame	global	At	kBattleBytes	2	0x904aa0	-	no-entry	kBattleBytes 0x904aa0 -	b0
+src/game/core/transition.cpp	bof3::task_yield::FieldAfterFrame	record	Bytes	rv::Bytes(ObjTrio)	0	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/core/transition.cpp	bof3::task_yield::FieldAfterFrame	record	Bytes	rv::Bytes(&ObjTrio[1])	0	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/core/transition.cpp	bof3::task_yield::FieldAfterFrame	record	Bytes	rv::Bytes(&ObjTrio[2])	0	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/core/transition.cpp	bof3::task_yield::FieldAfterFrame	global	At	Field_ScriptFlags2_addr	0	0x905ba4	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_ScriptFlags2_addr - -)	c4-tc
+src/game/core/transition.cpp	bof3::task_yield::FieldAfterFrame	global	At	BattleE1_Mode_addr	0	0x929f00	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleE1_Mode_addr - -)	c4-tc
+src/game/core/transition.cpp	bof3::task_yield::FieldAfterFrame	global	At	BattleE1_Mode_addr	1	0x929f00	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleE1_Mode_addr - -)	c4-tc
+src/game/core/transition.cpp	bof3::task_yield::FieldAfterFrame	global	At	BattleE1_Mode_addr	2	0x929f00	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleE1_Mode_addr - -)	c4-tc
+src/game/core/transition.cpp	bof3::task_yield::FieldAfterFrame	global	At	BattleE1_Mode_addr	3	0x929f00	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleE1_Mode_addr - -)	c4-tc
+src/game/core/transition.cpp	bof3::task_yield::FieldAfterFrame	global	At	BattleE1_Mode_addr	4	0x929f00	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleE1_Mode_addr - -)	c4-tc
+src/game/core/transition.cpp	bof3::task_yield::FieldAfterFrame	global	At	kMode11Bytes	0	0x905da0	-	name	kMode11Bytes 0x905da0 FieldEvent_Object905DA0	b0
+src/game/core/transition.cpp	bof3::task_yield::FieldAfterFrame	global	At	kMode11Bytes	1	0x905da0	-	name	kMode11Bytes 0x905da0 FieldEvent_Object905DA0	b0
+src/game/core/transition.cpp	bof3::task_yield::FieldAfterFrame	global	At	kMode11Bytes	2	0x905da0	-	name	kMode11Bytes 0x905da0 FieldEvent_Object905DA0	b0
+src/game/core/transition.cpp	bof3::task_yield::FieldAfterFrame	global	At	kMode11Bytes	3	0x905da0	-	name	kMode11Bytes 0x905da0 FieldEvent_Object905DA0	b0
 src/game/core/transition.cpp	GameMode3_Enter	global	At	mode_rest::at::kMenuTimer	0	0x929f04	-	no-entry	at::kMenuTimer 0x929f04 -	b0
 src/game/core/transition.cpp	MenuCloseAfterFieldWait	global	At	mode_rest::at::kFacingJitter	0	0x656a80	-	no-entry	at::kFacingJitter 0x656a80 -	b0
 src/game/core/transition.cpp	MenuCloseAfterFieldWait	global	At	Cond_Flags_addr + 0xa0	0	0x904030	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_Flags_addr - -)	c4-tc
 src/game/core/transition.cpp	GameMode4_Run	global	At	mode_rest::at::kMessageBits	0	0x7dee44	-	no-entry	at::kMessageBits 0x7dee44 -	b0
-src/game/core/transition.cpp	GameMode5_Turn	global	UL	mode_rest::at::kFormation	0	0x904aac	-	no-entry	at::kFormation 0x904aac -	b0
-src/game/core/transition.cpp	GameMode5_Turn	global	At	mode_rest::at::kApproach	0	0x656aa4	-	no-entry	at::kApproach 0x656aa4 -	b0
-src/game/core/transition.cpp	GameMode5_Turn	global	At	mode_rest::at::kApproach	1	0x656aa4	-	no-entry	at::kApproach 0x656aa4 -	b0
-src/game/core/transition.cpp	GameMode5_Turn	global	At	mode_rest::at::kKind2ZHigh	0	0x905e62	-	inside-entry	at::kKind2ZHigh 0x905e62 Field_Kind2Z+0x2	b0
-src/game/core/transition.cpp	GameMode5_Turn	global	At	mode_rest::at::kKind2ZHigh	1	0x905e62	-	inside-entry	at::kKind2ZHigh 0x905e62 Field_Kind2Z+0x2	b0
-src/game/core/transition.cpp	GameMode5_Turn	global	At	mode_rest::at::kKind2XHigh	0	0x905e66	-	inside-entry	at::kKind2XHigh 0x905e66 Field_Kind2X+0x2	b0
-src/game/core/transition.cpp	GameMode5_Turn	global	At	mode_rest::at::kKind2XHigh	1	0x905e66	-	inside-entry	at::kKind2XHigh 0x905e66 Field_Kind2X+0x2	b0
-src/game/core/transition.cpp	GameMode5_Turn	global	UL	mode_rest::at::kFormation	1	0x904aac	-	no-entry	at::kFormation 0x904aac -	b0
-src/game/core/transition.cpp	GameMode5_Load	global	At	mode_rest::at::kEventAsset	0	0x64ddef	-	no-entry	at::kEventAsset 0x64ddef -	b0
-src/game/core/transition.cpp	GameMode5_Load	global	At	mode_rest::at::kEventTrack	0	0x64dece	-	no-entry	at::kEventTrack 0x64dece -	b0
-src/game/core/transition.cpp	GameMode5_Load	global	At	mode_rest::at::kEventAsset	1	0x64ddef	-	no-entry	at::kEventAsset 0x64ddef -	b0
-src/game/core/transition.cpp	GameMode5_Load	global	At	mode_rest::at::kEventFile	0	0x64decc	-	no-entry	at::kEventFile 0x64decc -	b0
-src/game/core/transition.cpp	GameMode5_Load	global	At	mode_rest::at::kEventAsset	2	0x64ddef	-	no-entry	at::kEventAsset 0x64ddef - (DIV-0149's peek at the event battle's track, the same words the original's read uses)	cleanup-1021
-src/game/core/transition.cpp	GameMode5_Load	global	At	mode_rest::at::kEventTrack	1	0x64dece	-	no-entry	at::kEventTrack 0x64dece - (DIV-0149's peek at the event battle's track, the same words the original's read uses)	cleanup-1021
-src/game/core/transition.cpp	GameMode5_Load	global	At	mode_rest::at::kBattleWord	0	0x904aa8	-	no-entry	at::kBattleWord 0x904aa8 -	b0
-src/game/core/transition.cpp	GameMode5_Load	global	At	mode_rest::at::kBattleBytes	0	0x904aa0	-	no-entry	at::kBattleBytes 0x904aa0 -	b0
-src/game/core/transition.cpp	GameMode5_Script	global	At	mode_rest::at::kBattleBytes	0	0x904aa0	-	no-entry	at::kBattleBytes 0x904aa0 -	b0
-src/game/core/transition.cpp	GameMode5_Script	global	At	mode_rest::at::kMemberCount	0	0x904ab0	-	no-entry	at::kMemberCount 0x904ab0 -	b0
-src/game/core/transition.cpp	GameMode5_Leave	record	Bytes	rv::Bytes(ObjTrio)	0	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
-src/game/core/transition.cpp	GameMode5_Leave	record	Bytes	rv::Bytes(ObjTrio)	1	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/core/transition.cpp	Mode5TurnRest	global	UL	mode_rest::at::kFormation	0	0x904aac	-	no-entry	at::kFormation 0x904aac -	b0
+src/game/core/transition.cpp	Mode5TurnRest	global	At	mode_rest::at::kApproach	0	0x656aa4	-	no-entry	at::kApproach 0x656aa4 -	b0
+src/game/core/transition.cpp	Mode5TurnRest	global	At	mode_rest::at::kApproach	1	0x656aa4	-	no-entry	at::kApproach 0x656aa4 -	b0
+src/game/core/transition.cpp	Mode5TurnRest	global	At	mode_rest::at::kKind2ZHigh	0	0x905e62	-	inside-entry	at::kKind2ZHigh 0x905e62 Field_Kind2Z+0x2	b0
+src/game/core/transition.cpp	Mode5TurnRest	global	At	mode_rest::at::kKind2ZHigh	1	0x905e62	-	inside-entry	at::kKind2ZHigh 0x905e62 Field_Kind2Z+0x2	b0
+src/game/core/transition.cpp	Mode5TurnRest	global	At	mode_rest::at::kKind2XHigh	0	0x905e66	-	inside-entry	at::kKind2XHigh 0x905e66 Field_Kind2X+0x2	b0
+src/game/core/transition.cpp	Mode5TurnRest	global	At	mode_rest::at::kKind2XHigh	1	0x905e66	-	inside-entry	at::kKind2XHigh 0x905e66 Field_Kind2X+0x2	b0
+src/game/core/transition.cpp	Mode5TurnRest	global	UL	mode_rest::at::kFormation	1	0x904aac	-	no-entry	at::kFormation 0x904aac -	b0
+src/game/core/transition.cpp	bof3::task_yield::Mode5LoadAfterFrames	global	At	mode_rest::at::kEventAsset	0	0x64ddef	-	no-entry	at::kEventAsset 0x64ddef -	b0
+src/game/core/transition.cpp	bof3::task_yield::Mode5LoadAfterFrames	global	At	mode_rest::at::kEventTrack	0	0x64dece	-	no-entry	at::kEventTrack 0x64dece -	b0
+src/game/core/transition.cpp	bof3::task_yield::Mode5LoadAfterFrames	global	At	mode_rest::at::kEventAsset	1	0x64ddef	-	no-entry	at::kEventAsset 0x64ddef -	b0
+src/game/core/transition.cpp	bof3::task_yield::Mode5LoadAfterFrames	global	At	mode_rest::at::kEventFile	0	0x64decc	-	no-entry	at::kEventFile 0x64decc -	b0
+src/game/core/transition.cpp	bof3::task_yield::Mode5LoadAfterFrames	global	At	mode_rest::at::kEventAsset	2	0x64ddef	-	no-entry	at::kEventAsset 0x64ddef - (DIV-0149's peek at the event battle's track, the same words the original's read uses)	cleanup-1021
+src/game/core/transition.cpp	bof3::task_yield::Mode5LoadAfterFrames	global	At	mode_rest::at::kEventTrack	1	0x64dece	-	no-entry	at::kEventTrack 0x64dece - (DIV-0149's peek at the event battle's track, the same words the original's read uses)	cleanup-1021
+src/game/core/transition.cpp	bof3::task_yield::Mode5LoadAfterFrames	global	At	mode_rest::at::kBattleWord	0	0x904aa8	-	no-entry	at::kBattleWord 0x904aa8 -	b0
+src/game/core/transition.cpp	bof3::task_yield::Mode5LoadAfterFrames	global	At	mode_rest::at::kBattleBytes	0	0x904aa0	-	no-entry	at::kBattleBytes 0x904aa0 -	b0
+src/game/core/transition.cpp	Mode5ScriptRest	global	At	mode_rest::at::kBattleBytes	0	0x904aa0	-	no-entry	at::kBattleBytes 0x904aa0 -	b0
+src/game/core/transition.cpp	Mode5ScriptRest	global	At	mode_rest::at::kMemberCount	0	0x904ab0	-	no-entry	at::kMemberCount 0x904ab0 -	b0
+src/game/core/transition.cpp	bof3::task_yield::Mode5PlaceAfterFrames	record	Bytes	rv::Bytes(ObjTrio)	0	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
+src/game/core/transition.cpp	bof3::task_yield::Mode5PlaceAfterFrames	record	Bytes	rv::Bytes(ObjTrio)	1	-	base=ObjTrio	view	a typed record's own bytes at an offset its struct does not name for this reader (rv::Bytes; stage C4)	c4-rule
 src/game/core/transition.cpp	GameMode_LookEnd	global	At	Cond_AngleFB_addr	0	0x929ecc	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_AngleFB_addr - -)	c4-tc
 src/game/core/transition.cpp	GameMode_Shop	record	Long	o + 0x18	0	-	base=Sprite_Objects;stride=0xa4	no-family	`o`: a record whose family the code does not fix here	b1-field
 src/game/core/transition.cpp	GameMode8_Enter	record	SetWord	rect + 2	0	-	-	no-struct	SetWord(rect + 2): a local, not one of records.h's nine families (a .data table, a character or community record, a packet or an effect sub-pool)	b1-rest
@@ -15086,7 +15086,7 @@ src/game/field/field_3.cpp	FadeEnd	record	Bytes	rv::Bytes(s)	0	-	base=s	view	a t
 src/game/field/field_3.cpp	DirectionAngle	record	At	AddressMoveCmds(Sprite_DirectionAngles) + direction * 2u	0	-	via=AddressMoveCmds	computed	offset computed at run time: Address(Sprite_DirectionAngles) + direction * 2u	b1-field
 src/game/field/field_3.cpp	PaceCounted	global	At	Field_StepCountPrev_addr	0	0x8034e8	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_EdgeBitsPrev_addr - -)	c4-tc
 src/game/field/field_3.cpp	PaceCounted	global	At	Field_StepCount_addr	0	0x905b80	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_EdgeBits_addr - -)	c4-tc
-src/game/field/field_3.cpp	Field_ObjectsFrame	record	Word	object + 0x9C	0	-	base=Sprite_Objects;stride=0xa4	no-family	`object`: a script context or field object reached by a computed offset	b1-field
+src/game/field/field_3.cpp	ObjectsFrom	record	Word	object + 0x9C	0	-	base=Sprite_Objects;stride=0xa4	no-family	`object`: a script context or field object reached by a computed offset	b1-field
 src/game/field/field_3.cpp	Field_ObjectWander	record	Long	descriptor + 0x10	0	-	base=Area_Descriptors	pointer-field	a 32-bit image word holding a place (a script or handler table, a record pointer), read as the word on both widths and turned into a place by At(): the 64-bit round stage C, where a native pointer type read 8 bytes	x64-c1
 src/game/field/field_3.cpp	Field_ObjectWander	record	At	scripts + 4u * obj->area_script	0	-	-	pointer-field	a 32-bit image word holding a place (a script or handler table, a record pointer), read as the word on both widths and turned into a place by At(): the 64-bit round stage C, where a native pointer type read 8 bytes	x64-c1
 src/game/field/field_3.cpp	Field_ObjectTalk	record	Word	context + 8	0	-	param	no-family	`context`: a script context (object +0x80 or member +0x124)	b1-field
@@ -15095,8 +15095,8 @@ src/game/field/field_3.cpp	Field_ObjectTalk	record	At	scripts + 4u * (word & 0xF
 src/game/field/field_3.cpp	Field_ObjectTalk	record	Word	context + 8	1	-	param	no-family	`context`: a script context (object +0x80 or member +0x124)	b1-field
 src/game/field/field_3.cpp	Field_ObjectTalk	record	SetWord	context + 8	0	-	param	no-family	`context`: a script context (object +0x80 or member +0x124)	b1-field
 src/game/field/field_3.cpp	Field_ObjectTalk	global	At	AreaW1a_FocusObject_addr	0	0x903804	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (AreaW1a_FocusObject_addr - -)	c4-tc
-src/game/field/field_3.cpp	Field_ObjectIdle	global	At	BattleE1_Mode_addr	0	0x929f00	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleE1_Mode_addr - -)	c4-tc
-src/game/field/field_3.cpp	Field_ObjectIdle	global	At	BattleE1_Mode_addr	1	0x929f00	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleE1_Mode_addr - -)	c4-tc
+src/game/field/field_3.cpp	ObjectIdleRest	global	At	BattleE1_Mode_addr	0	0x929f00	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleE1_Mode_addr - -)	c4-tc
+src/game/field/field_3.cpp	ObjectIdleRest	global	At	BattleE1_Mode_addr	1	0x929f00	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (BattleE1_Mode_addr - -)	c4-tc
 src/game/field/field_3.cpp	Field_ObjectInHome	global	At	Field_DirectionSteps_addr	0	0x6697b0	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_DirectionSteps_addr - -)	c4-tc
 src/game/field/field_3.cpp	Field_ObjectInHome	record	Long	step + 4	0	-	stride=0x8	no-family	`step`: a direction-steps row	b1-field
 src/game/field/field_3.cpp	Field_ObjectInHome	record	Word	object + 0x8E	0	-	param	width	SpriteObject +0x8e read as 2 bytes; records.h has another width there	b1-field

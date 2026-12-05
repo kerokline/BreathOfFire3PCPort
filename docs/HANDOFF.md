@@ -76,9 +76,13 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
    portable equal tick for tick; the state hash as `main`'s on the eight routes (Y1's two known differences). **Owed:**
    L8 and site 28 are not taken - `myriaFightAndEnding` loses a fight and goes to the title on `main` too, so a route
    that plays the ending is wanted; frame 9 (mode 4) is in no take; the desktop's i686 `codegen_same.py` and shadow
-   suite. Y2c has its recipe, `tools/recipes/genmelFlier.txt` (play
-   with `--env BOF3X_TEXT_SPEED=1`; reaches `Scena03_GiveFlier` at recipe frame 10,359, [`scena_sc3.md`](scena_sc3.md)
-   2.2); Y2d has `tools/recipes/fishFails.txt` and `fishFails2.txt` (reach `FishingPanel_S8Leave`). A resume entry no
+   suite. **Y2c, the objects, is built on branch `yield/y2c`** (2026-12-05, the laptop;
+   [`yield-site-record.md`](yield-site-record.md) 10): leaf L2 (the Flier's gift) and frames 3-8, 10-13, 15-22, 25,
+   29, 30; `genmelFlier.txt` (`--env BOF3X_TEXT_SPEED=1`) reaches L2 under frames 13, 12, 10, 8, and its takes load
+   portable identical to exact loads of the same take; the state hash as `main`'s on the eight routes. **Owed:** the
+   desktop's i686 halves; frames 3-7, 11, 15-22, 25, 29, 30 in no take. **Found:** the jingle wait's length differs
+   run to run and a restore does not carry the jingle's position, so no take in that wait matches the live run past
+   it (10.4; the SOUND participant's, left open). Y2d has `tools/recipes/fishFails.txt` and `fishFails2.txt` (reach `FishingPanel_S8Leave`). A resume entry no
    take has proved is not built. **The remainder is staged** in [`x87-yield-round.md`](x87-yield-round.md) 4 (Y2b-r, Y2c, Y2d). **Y2b runs beside stage D** (the owner, 2026-12-04): its files (the four scenario files, `field_7.cpp`,
    `field_3.cpp`, `transition.cpp`) are none of stage D's; it lands before 1.0, which promises quicksaves across 1.x.
 

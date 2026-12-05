@@ -479,11 +479,38 @@ CalleesFieldObjects g = kOriginalsFieldObjects;
 }  // namespace field_objects
 
 // original 0x517200: the field's frame (PSX FUN_8019A1B8, call for call).
+//
+// The frame list (unit Y2c; hook/task_yield.h, docs/yield-site-record.md 10):
+// the three calls that may reach an object's yield - the extra party
+// objects, the members, the objects - are frames 3, 4 and 5. Each rest is the
+// frame from the next call on, called here and by site 27's resume; nothing
+// of this frame is alive across any of them.
 extern "C" void __cdecl Field_Frame(void) {
     field_frame::g.kind2();
-    field_frame::g.extra_frame();
-    field_frame::g.members();
-    field_frame::g.objects();
+    {
+        const bof3::task_yield::FrameAt frame(bof3::task_yield::kFrameFieldExtra);
+        field_frame::g.extra_frame();
+    }
+    bof3::task_yield::FieldFrameAfterExtra(nullptr);
+}
+
+void bof3::task_yield::FieldFrameAfterExtra(const unsigned char*) {
+    {
+        const FrameAt frame(kFrameFieldMembers);
+        field_frame::g.members();
+    }
+    FieldFrameAfterMembers(nullptr);
+}
+
+void bof3::task_yield::FieldFrameAfterMembers(const unsigned char*) {
+    {
+        const FrameAt frame(kFrameFieldObjects);
+        field_frame::g.objects();
+    }
+    FieldFrameAfterObjects(nullptr);
+}
+
+void bof3::task_yield::FieldFrameAfterObjects(const unsigned char*) {
     field_frame::g.area_map();
     field_frame::g.extra_screens();
     field_frame::g.party_screens();
@@ -501,12 +528,37 @@ extern "C" void __cdecl Field_Frame(void) {
 // the mode dispatch is frame 9, since a scene step below it may yield. The
 // rest of the frame is FrameScriptedAfterDispatch, called here and by site
 // 27's resume; nothing of this frame is alive across the call.
+//
+// Unit Y2c (docs/yield-site-record.md 10): as Field_Frame's, its three calls
+// that may reach an object's yield are frames 6, 7 and 8, each rest the frame
+// from the next call on.
 void bof3::task_yield::FrameScriptedAfterDispatch(const unsigned char*) {
     field_frame::g.task_records();
     field_frame::g.kind2();
-    field_frame::g.extra_frame();
-    field_frame::g.members();
-    field_frame::g.objects();
+    {
+        const FrameAt frame(kFrameScriptedExtra);
+        field_frame::g.extra_frame();
+    }
+    ScriptedAfterExtra(nullptr);
+}
+
+void bof3::task_yield::ScriptedAfterExtra(const unsigned char*) {
+    {
+        const FrameAt frame(kFrameScriptedMembers);
+        field_frame::g.members();
+    }
+    ScriptedAfterMembers(nullptr);
+}
+
+void bof3::task_yield::ScriptedAfterMembers(const unsigned char*) {
+    {
+        const FrameAt frame(kFrameScriptedObjects);
+        field_frame::g.objects();
+    }
+    ScriptedAfterObjects(nullptr);
+}
+
+void bof3::task_yield::ScriptedAfterObjects(const unsigned char*) {
     field_frame::g.area_map();
     field_frame::g.extra_screens();
     field_frame::g.party_screens();
@@ -668,10 +720,38 @@ extern "C" void __cdecl Sprite_UpdateObjectScreens(void) {
 // original also compares the sprite's direction with ObjTrio's there and
 // branches on (differ ^ 4), which is never 0: a dead test with no effect,
 // not reproduced.
-extern "C" void __cdecl Field_ObjectsFrame(void) {
-    if (Field_ScriptFlags2 & 0x400) return;
-    unsigned char* object = rv::Bytes(Sprite_Objects);
-    for (unsigned n = kObjects; n != 0; --n, object += kObjectBytes) {
+//
+// The frame list (unit Y2c; hook/task_yield.h, docs/yield-site-record.md 10):
+// the idle call is frame 10, since a touched object's trigger may yield (the
+// Flier's gift, L2). Its locals are the counter n, from which the object and
+// its context follow; the rest is that object's turn after its handler, then
+// the loop on from the next object and the frame's end - the same two
+// functions the loop calls, so one text is entered two ways.
+namespace {
+// An object's turn after its handler (every branch but the linked one).
+void ObjectAfterHandler(unsigned char* object) {
+    unsigned char* const context = object + 0x80;
+    records::SpriteObject* const sprite = rv::Current<records::SpriteObject>();
+    if (sprite->type == 0x0A) return;
+    const unsigned char after = context[0];
+    if (after & 0x40) {
+        if (sprite->flags2 & 0x20) return;
+        if (sprite->flags & 0x10) field_frame::g.tick();
+        else field_frame::g.tick_once();
+    } else if (after & 8) {
+        field_frame::g.face(sprite->direction);
+        context[0] &= 0xF7;
+    } else if (!(sprite->flags2 & 0x20)) {
+        const int extra = static_cast<int>(object[0x84]) - 2;
+        const unsigned ticks = (extra < 0 ? 0u : static_cast<unsigned>(extra) & 0xFF) + 1;
+        for (unsigned i = 0; i < ticks; ++i) field_frame::g.tick();
+    }
+}
+
+// The loop from the object whose counter is n (kObjects for the first), then
+// the frame's end.
+void ObjectsFrom(unsigned n, unsigned char* object) {
+    for (; n != 0; --n, object += kObjectBytes) {
         Sprite_Current = object;
         Field_ActiveMember = object;
         if (!(object[0] & 1)) continue;
@@ -694,7 +774,11 @@ extern "C" void __cdecl Field_ObjectsFrame(void) {
                     if (rv::Current<records::SpriteObject>()->state == 0x0A) object[0x85] |= 1;
                 }
             } else {
-                field_frame::g.idle(object);
+                const auto counter = static_cast<unsigned char>(n);
+                {
+                    const bof3::task_yield::FrameAt frame(bof3::task_yield::kFrameObjectsIdle, &counter, 1);
+                    field_frame::g.idle(object);
+                }
             }
         } else {
             if (context[0] & 1) {
@@ -704,23 +788,46 @@ extern "C" void __cdecl Field_ObjectsFrame(void) {
             if (move_script::Word(object + 0x9C) > 0x1E && timed == 0) field_frame::g.idle_long(object);
             else CallHandler(object);
         }
-        records::SpriteObject* const sprite = rv::Current<records::SpriteObject>();
-        if (sprite->type == 0x0A) continue;
-        const unsigned char after = context[0];
-        if (after & 0x40) {
-            if (sprite->flags2 & 0x20) continue;
-            if (sprite->flags & 0x10) field_frame::g.tick();
-            else field_frame::g.tick_once();
-        } else if (after & 8) {
-            field_frame::g.face(sprite->direction);
-            context[0] &= 0xF7;
-        } else if (!(sprite->flags2 & 0x20)) {
-            const int extra = static_cast<int>(object[0x84]) - 2;
-            const unsigned ticks = (extra < 0 ? 0u : static_cast<unsigned>(extra) & 0xFF) + 1;
-            for (unsigned i = 0; i < ticks; ++i) field_frame::g.tick();
-        }
+        ObjectAfterHandler(object);
     }
     Field_StepCountPrev = Field_StepCount;
+}
+}  // namespace
+
+extern "C" void __cdecl Field_ObjectsFrame(void) {
+    if (Field_ScriptFlags2 & 0x400) return;
+    ObjectsFrom(kObjects, rv::Bytes(Sprite_Objects));
+}
+
+void bof3::task_yield::ObjectsFrameAfterIdle(const unsigned char* locals) {
+    const unsigned n = locals[0];
+    if (n == 0 || n > kObjects) bof3::Fatal("frame %u's rest: counter %u - not the objects' loop's", kFrameObjectsIdle, n);
+    unsigned char* const object = rv::Bytes(Sprite_Objects) + (kObjects - n) * kObjectBytes;
+    ObjectAfterHandler(object);
+    ObjectsFrom(n - 1, object + kObjectBytes);
+}
+
+// The field objects as a frame's byte (task_yield.h, frames 12 and 13).
+bool bof3::task_yield::ObjectTag(const unsigned char* object, unsigned char* tag) {
+    const unsigned char* const objects = rv::Bytes(Sprite_Objects);
+    for (unsigned i = 0; i < kObjects; ++i)
+        if (object == objects + i * kObjectBytes) {
+            *tag = static_cast<unsigned char>(i);
+            return true;
+        }
+    const unsigned char* const extra = rv::Bytes(Sprite_ObjectsExtra);
+    for (unsigned i = 0; i < kExtra; ++i)
+        if (object == extra + i * kObjectBytes) {
+            *tag = static_cast<unsigned char>(kObjectTagExtra + i);
+            return true;
+        }
+    return false;
+}
+
+unsigned char* bof3::task_yield::ObjectOfTag(unsigned char tag, const char* frame) {
+    if (tag < kObjects) return rv::Bytes(Sprite_Objects) + tag * kObjectBytes;
+    if (tag >= kObjectTagExtra && tag < kObjectTagExtra + kExtra) return rv::Bytes(Sprite_ObjectsExtra) + (tag - kObjectTagExtra) * kObjectBytes;
+    bof3::Fatal("%s's rest: object tag 0x%02X - no field object's", frame, tag);
 }
 
 // original 0x517640, entry 0 (PSX FUN_801A1AEC): a random walk.
@@ -840,10 +947,15 @@ extern "C" unsigned char __cdecl Field_ObjectTalk(unsigned char* context) {
 
 // original 0x517F30 (PSX FUN_801A28D0): an object touched (context bit 5)
 // with no talk (bit 4).
-extern "C" void __cdecl Field_ObjectIdle(unsigned char* object) {
+//
+// The frame list (unit Y2c; hook/task_yield.h, docs/yield-site-record.md 10):
+// the trigger is frame 12, since the chapter's object handler under it may
+// yield (L2). Its locals are the object as a byte (ObjectTag); an object with
+// no tag marks nothing. The rest - the request read afresh, the shop, the
+// facing - is ObjectIdleRest, called here and by site 27's resume.
+namespace {
+void ObjectIdleRest(unsigned char* object) {
     auto* const obj = rv::As<records::SpriteObject>(object);
-    if (Field_Request == 2) return;
-    if (obj->trigger != 0xFF) object_kinds::gObjectKinds.trigger(object);
     if (Field_Request == 2) return;
     unsigned char* const sprite = Sprite_Current;
     if (sprite[6] == 5) {
@@ -863,6 +975,26 @@ extern "C" void __cdecl Field_ObjectIdle(unsigned char* object) {
         Field_ScriptFlags &= 0xFEFF;
     }
     obj->context &= 0xDF;
+}
+}  // namespace
+
+extern "C" void __cdecl Field_ObjectIdle(unsigned char* object) {
+    auto* const obj = rv::As<records::SpriteObject>(object);
+    if (Field_Request == 2) return;
+    if (obj->trigger != 0xFF) {
+        unsigned char tag = 0;
+        if (bof3::task_yield::ObjectTag(object, &tag)) {
+            const bof3::task_yield::FrameAt frame(bof3::task_yield::kFrameObjectIdle, &tag, 1);
+            object_kinds::gObjectKinds.trigger(object);
+        } else {
+            object_kinds::gObjectKinds.trigger(object);
+        }
+    }
+    ObjectIdleRest(object);
+}
+
+void bof3::task_yield::ObjectIdleAfterTrigger(const unsigned char* locals) {
+    ObjectIdleRest(ObjectOfTag(locals[0], "Field_ObjectIdle"));
 }
 
 // original 0x517FE0, entry 6 (PSX 0x801A2A2C): standing still.

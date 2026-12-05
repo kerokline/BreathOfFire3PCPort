@@ -11,6 +11,7 @@
 #include "game/scenario_harness.h"
 #include "hook/detour.h"
 #include "hook/log.h"
+#include "hook/task_yield.h"   // unit Y2c: Scena03_GiveFlier's leaf
 
 namespace {
 
@@ -1361,17 +1362,26 @@ extern "C" unsigned char __cdecl Scena03_ObjectsAllFour(void) {
 // the Flier, and the one object that triggers 5 in chapter 3 is area 50's
 // (talk script 0, while KeyItem_Has(1) is false; docs/scena_sc3.md).
 // Taken by tools/recipes/genmelFlier.txt.
+//
+// The frame list (unit Y2c; hook/task_yield.h, docs/yield-site-record.md 10):
+// the sleep is leaf L2. The two arguments are not read after it, so its rest
+// is the wait's loop from its test and Sound_ResumeAll - the loop itself,
+// called here after the stream starts and by site 27's resume.
+void bof3::task_yield::Scena03GiveFlierAfterSleep(const unsigned char*) {
+    while (SH_CALL(Sound_StreamDone)() == 0) {
+        SH_CALL(Field_LoadingFrame)();
+        Task_YieldFrames(kLeafScena03GiveFlier, nullptr, 0, 1, SH_CALL(Task_Sleep));
+    }
+    SH_CALL(Sound_ResumeAll)();
+}
+
 extern "C" void __cdecl Scena03_GiveFlier(unsigned char*, unsigned char*) {
     KeyItemAdd(1);
     SH_CALL(Msg_OpenScript)(0x2F);
     Field_Request = 2;
     MusicStop();
     SH_CALL(Sound_LoadStream)(2);
-    while (SH_CALL(Sound_StreamDone)() == 0) {
-        SH_CALL(Field_LoadingFrame)();
-        SH_CALL(Task_Sleep)(1);
-    }
-    SH_CALL(Sound_ResumeAll)();
+    bof3::task_yield::Scena03GiveFlierAfterSleep(nullptr);
 }
 
 // original 0x544B40: object handler 7 - run 6; 0.

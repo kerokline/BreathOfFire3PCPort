@@ -297,7 +297,44 @@ enum FrameId : std::uint8_t {
     kLeafScena14Run3 = 106,            // L6: Scena14_Run3's step 9 (scena_14_2.cpp): no locals
     kLeafScena14Run7 = 107,            // L7: Scena14_Run7's step 0x15 (scena_14_2.cpp): no locals
     kLeafScena17Outro00 = 108,         // L8: Scena17_Outro00 (scena_17.cpp, 0x56C760): no locals
+
+    // Unit Y2c, the objects (yield-site-record.md 10). Frames 3-5 and 6-8 are
+    // Field_Frame's and Field_FrameScripted's three edges, in their call order:
+    // extra_frame(), members(), objects().
+    kFrameFieldExtra = 3,              // Field_Frame (field_3.cpp, 0x517200) after extra_frame(): no locals
+    kFrameFieldMembers = 4,            // Field_Frame after members(): no locals
+    kFrameFieldObjects = 5,            // Field_Frame after objects(): no locals
+    kFrameScriptedExtra = 6,           // Field_FrameScripted (field_3.cpp, 0x517240) after extra_frame(): no locals
+    kFrameScriptedMembers = 7,         // Field_FrameScripted after members(): no locals
+    kFrameScriptedObjects = 8,         // Field_FrameScripted after objects(): no locals
+    kFrameObjectsIdle = 10,            // Field_ObjectsFrame (field_3.cpp, 0x517490) after idle(object): the counter n, 1 byte
+    kFrameExtraIdle = 11,              // Party_ExtraFrame (event_cond.cpp, 0x57B7B0) after idle(object): the counter n, 1 byte
+    kFrameObjectIdle = 12,             // Field_ObjectIdle (field_3.cpp, 0x517F30) after trigger(object): the object, 1 byte
+    kFrameObjectTrigger = 13,          // Field_ObjectTrigger (field_7.cpp, 0x56D6B0) after the chapter's slot 1: the object, 1 byte
+    kFrameBattleObjects = 15,          // BattleFrames (transition.cpp) after Field_ObjectsFrame: no locals
+    kFrameMode5TurnSense = 16,         // GameMode5_TurnSense (transition.cpp, 0x495EA0) after BattleFrames: no locals
+    kFrameMode5Turn = 17,              // GameMode5_Turn (0x495EC0) after BattleFrames: `turned`, 1 byte
+    kFrameMode5ToPlaces = 18,          // GameMode5_ToPlaces (0x495F90) after BattleFrames: `placed`, 1 byte
+    kFrameMode5Load = 19,              // GameMode5_Load (0x495FD0) after BattleFrames: no locals
+    kFrameMode5Script = 20,            // GameMode5_Script (0x4960D0) after BattleFrames: `done`, 1 byte
+    kFrameMode5Place = 21,             // GameMode5_Place (0x496130) after BattleFrames: no locals
+    kFrameMode5Leave = 22,             // GameMode5_Leave (0x496150) after BattleFrames: `back`, 1 byte
+    kFrameFieldFrame = 25,             // GameMode_Field (transition.cpp, 0x4959F0) after field_frame(): no locals
+    kFrameFieldWait = 29,              // Field_WaitTransition (transition.cpp, 0x4967F0) after field_frame(): the site and `run`, 2 bytes
+    kFrameShopOpen = 30,               // Shop_Open (transition.cpp, 0x4962A0) after its second field_frame(): no locals
+    kLeafScena03GiveFlier = 102,       // L2: Scena03_GiveFlier (scena_03.cpp, 0x544AF0) after its sleep: no locals
 };
+
+// A field object as a frame's byte of locals (frames 12, 13): its index among
+// the 30 Sprite_Objects, or kObjectTagExtra + its index among the four
+// Sprite_ObjectsExtra. Any other record - Field_PassageTrigger's record on its
+// stack (frame 14, unit Y2d) - has no tag, and its caller marks nothing, so a
+// yield below it is no path and sleeps at no site.
+constexpr unsigned char kObjectTagExtra = 0x80;
+// The tag of `object`; false for a record that is neither. (field_3.cpp)
+bool ObjectTag(const unsigned char* object, unsigned char* tag);
+// The object a tag names; a Fatal for a tag ObjectTag never gives. (field_3.cpp)
+unsigned char* ObjectOfTag(unsigned char tag, const char* frame);
 
 // The rests, each beside the function whose rest it is: the same function
 // that function calls after its marked call, so one text is entered two ways.
@@ -310,6 +347,28 @@ void Scena13Run4AfterSleep(const unsigned char* locals);        // scena_13_2.cp
 void Scena14Run3AfterSleep(const unsigned char* locals);        // scena_14_2.cpp
 void Scena14Run7AfterSleep(const unsigned char* locals);        // scena_14_2.cpp
 void Scena17Outro00AfterSleep(const unsigned char* locals);     // scena_17.cpp
+void FieldFrameAfterExtra(const unsigned char* locals);         // field_3.cpp (Y2c)
+void FieldFrameAfterMembers(const unsigned char* locals);       // field_3.cpp
+void FieldFrameAfterObjects(const unsigned char* locals);       // field_3.cpp
+void ScriptedAfterExtra(const unsigned char* locals);           // field_3.cpp
+void ScriptedAfterMembers(const unsigned char* locals);         // field_3.cpp
+void ScriptedAfterObjects(const unsigned char* locals);         // field_3.cpp
+void ObjectsFrameAfterIdle(const unsigned char* locals);        // field_3.cpp
+void ExtraFrameAfterIdle(const unsigned char* locals);          // event_cond.cpp
+void ObjectIdleAfterTrigger(const unsigned char* locals);       // field_3.cpp
+void ObjectTriggerAfterHook(const unsigned char* locals);       // field_7.cpp
+void BattleFramesAfterObjects(const unsigned char* locals);     // transition.cpp
+void Mode5TurnSenseAfterFrames(const unsigned char* locals);    // transition.cpp
+void Mode5TurnAfterFrames(const unsigned char* locals);         // transition.cpp
+void Mode5ToPlacesAfterFrames(const unsigned char* locals);     // transition.cpp
+void Mode5LoadAfterFrames(const unsigned char* locals);         // transition.cpp
+void Mode5ScriptAfterFrames(const unsigned char* locals);       // transition.cpp
+void Mode5PlaceAfterFrames(const unsigned char* locals);        // transition.cpp
+void Mode5LeaveAfterFrames(const unsigned char* locals);        // transition.cpp
+void FieldAfterFrame(const unsigned char* locals);              // transition.cpp
+void FieldWaitAfterFrame(const unsigned char* locals);          // transition.cpp
+void ShopOpenAfterFrame(const unsigned char* locals);           // transition.cpp
+void Scena03GiveFlierAfterSleep(const unsigned char* locals);   // scena_03.cpp
 
 // The scene steps' outside (yield-site-record.md 9.1): a step is reached from
 // Field_ModeDispatch through the chapter's slot 0 and its state and run
@@ -332,6 +391,49 @@ inline constexpr Frame kFrameRows[] = {
     {kLeafScena14Run3, "Scena14_Run3 step 9 after its sleep", &Scena14Run3AfterSleep, 0, true, 1, {kFrameModeDispatch}},
     {kLeafScena14Run7, "Scena14_Run7 step 0x15 after its sleep", &Scena14Run7AfterSleep, 0, true, 1, {kFrameModeDispatch}},
     {kLeafScena17Outro00, "Scena17_Outro00 after its sleep", &Scena17Outro00AfterSleep, 0, true, 1, {kFrameModeDispatch}},
+
+    // Unit Y2c, the objects (yield-site-record.md 10). The leaf L2 is reached
+    // from Field_ObjectTrigger through the chapter's slot 1 and the chapter's
+    // object table (Scena03_ObjectHook), both calls last; Field_ObjectTrigger
+    // from Field_ObjectIdle, which the two object loops call; the loops from
+    // Field_Frame, Field_FrameScripted and BattleFrames. Field_Frame's callers
+    // with work after it are GameMode_Field (25), a field wait (29) and
+    // Shop_Open's second call (30); the rest call it last (Shop_Open's first
+    // call, Shop_Close, Mode9LeaveAfterWait), so its frames stand under the body
+    // too. Field_FrameScripted, BattleFrames' mode-5 steps, the field waits and
+    // Shop_Open are reached from the body by calls that are last. Frames 4 and
+    // 7 (the members' edges) have no frame inside them until unit Y2d's 1.
+    {kFrameFieldExtra, "Field_Frame after extra_frame()", &FieldFrameAfterExtra, 0, false, 4,
+     {kFrameBody, kFrameFieldFrame, kFrameFieldWait, kFrameShopOpen}},
+    {kFrameFieldMembers, "Field_Frame after members()", &FieldFrameAfterMembers, 0, false, 4,
+     {kFrameBody, kFrameFieldFrame, kFrameFieldWait, kFrameShopOpen}},
+    {kFrameFieldObjects, "Field_Frame after objects()", &FieldFrameAfterObjects, 0, false, 4,
+     {kFrameBody, kFrameFieldFrame, kFrameFieldWait, kFrameShopOpen}},
+    {kFrameScriptedExtra, "Field_FrameScripted after extra_frame()", &ScriptedAfterExtra, 0, false, 1, {kFrameBody}},
+    {kFrameScriptedMembers, "Field_FrameScripted after members()", &ScriptedAfterMembers, 0, false, 1, {kFrameBody}},
+    {kFrameScriptedObjects, "Field_FrameScripted after objects()", &ScriptedAfterObjects, 0, false, 1, {kFrameBody}},
+    {kFrameObjectsIdle, "Field_ObjectsFrame after idle(object)", &ObjectsFrameAfterIdle, 1, false, 3,
+     {kFrameFieldObjects, kFrameScriptedObjects, kFrameBattleObjects}},
+    {kFrameExtraIdle, "Party_ExtraFrame after idle(object)", &ExtraFrameAfterIdle, 1, false, 2,
+     {kFrameFieldExtra, kFrameScriptedExtra}},
+    {kFrameObjectIdle, "Field_ObjectIdle after trigger(object)", &ObjectIdleAfterTrigger, 1, false, 2,
+     {kFrameObjectsIdle, kFrameExtraIdle}},
+    {kFrameObjectTrigger, "Field_ObjectTrigger after the chapter's slot 1", &ObjectTriggerAfterHook, 1, false, 1,
+     {kFrameObjectIdle}},
+    {kFrameBattleObjects, "BattleFrames after Field_ObjectsFrame", &BattleFramesAfterObjects, 0, false, 7,
+     {kFrameMode5TurnSense, kFrameMode5Turn, kFrameMode5ToPlaces, kFrameMode5Load, kFrameMode5Script, kFrameMode5Place,
+      kFrameMode5Leave}},
+    {kFrameMode5TurnSense, "GameMode5_TurnSense after BattleFrames", &Mode5TurnSenseAfterFrames, 0, false, 1, {kFrameBody}},
+    {kFrameMode5Turn, "GameMode5_Turn after BattleFrames", &Mode5TurnAfterFrames, 1, false, 1, {kFrameBody}},
+    {kFrameMode5ToPlaces, "GameMode5_ToPlaces after BattleFrames", &Mode5ToPlacesAfterFrames, 1, false, 1, {kFrameBody}},
+    {kFrameMode5Load, "GameMode5_Load after BattleFrames", &Mode5LoadAfterFrames, 0, false, 1, {kFrameBody}},
+    {kFrameMode5Script, "GameMode5_Script after BattleFrames", &Mode5ScriptAfterFrames, 1, false, 1, {kFrameBody}},
+    {kFrameMode5Place, "GameMode5_Place after BattleFrames", &Mode5PlaceAfterFrames, 0, false, 1, {kFrameBody}},
+    {kFrameMode5Leave, "GameMode5_Leave after BattleFrames", &Mode5LeaveAfterFrames, 1, false, 1, {kFrameBody}},
+    {kFrameFieldFrame, "GameMode_Field after field_frame()", &FieldAfterFrame, 0, false, 1, {kFrameBody}},
+    {kFrameFieldWait, "Field_WaitTransition after field_frame()", &FieldWaitAfterFrame, 2, false, 1, {kFrameBody}},
+    {kFrameShopOpen, "Shop_Open after its second field_frame()", &ShopOpenAfterFrame, 0, false, 1, {kFrameBody}},
+    {kLeafScena03GiveFlier, "Scena03_GiveFlier after its sleep", &Scena03GiveFlierAfterSleep, 0, true, 1, {kFrameObjectTrigger}},
 };
 
 // The frames this build lists (Y2a built the record and its walker; each unit

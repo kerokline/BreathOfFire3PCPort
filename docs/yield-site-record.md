@@ -4,7 +4,8 @@
 (2026-12-01, the desktop, branch `quicksave/y2a-frame-record` off `main`
 `133acb6a`; section 8 says what was built, what differs from sections 3 to 5,
 and what was run). Unit Y2b is built (2026-12-04, the laptop, branch
-`yield/y2b` off `main` `e0c7c3ed`; section 9).** Y2c and Y2d are not built. Sections 0 to 7 are the design
+`yield/y2b` off `main` `e0c7c3ed`; section 9). Unit Y2c is built (2026-12-05,
+the laptop, branch `yield/y2c` off `main` `d25140cc`; section 10).** Y2d is not built. Sections 0 to 7 are the design
 note as the owner answered it, read against `quicksave/y2-design` off
 `quicksave/y1-transition` `d475773c` with nothing built or run: every count
 there is a reading of the source, and section 7 says what was not checked.
@@ -762,4 +763,198 @@ The branch's ELF and `main`'s (`e0c7c3ed`), built in the same worktree.
   under `Menu_Frame` is not portable, by the owner's answer 3.
 - The based ELF and the moved base (`BOF3X_IMAGEBASE`): not run with these
   takes. Loads across builds (B3's matrix): not run.
+- `linux_tree.py --check`, `fnptr_census.py --check`: CI's.
+
+## 10. Unit Y2c, the objects, as built (2026-12-05)
+
+Branch `yield/y2c` off `main` `d25140cc` (stage D merged, PR #320), on the
+laptop (the Linux x86-64 ELF, the based image). The Flier's gift, leaf L2,
+yields through the frame list, and the frames above it are marked: the
+object's trigger and idle step, the two object loops, the two field frames'
+three edges, the battle steps' frame, the field mode's frame, the field
+wait's and the shop's. **No ledger entry: no behaviour changes** (10.3). The
+outputs are outside the tree, in `~/bof3x-runs/y2c/` on the laptop (they hold
+game data): `elf_main/`, `elf_y2c/` the two ELFs, `census/` the census runs,
+`qs/` the takes and their recipes, `sh/` the state-hash runs, `bin/` the
+scripts.
+
+### 10.1 What was built
+
+| Piece | Where | What |
+|---|---|---|
+| Leaf L2 | `scena_03.cpp` `Scena03_GiveFlier`, `Scena03GiveFlierAfterSleep` | the stream's wait: its sleep is `Task_YieldFrames(kLeafScena03GiveFlier, nullptr, 0, 1, SH_CALL(Task_Sleep))`, and the loop from its test, then `Sound_ResumeAll`, is the rest - the same function the gift calls after the stream starts. Outside: 13 |
+| Frame 13 | `field_7.cpp` `Field_ObjectTrigger`, `ObjectTriggerAfterHook` | the chapter's slot 1 marked with the object as a byte; the rest is `+0x86 = 0xFF`. Outside: 12 |
+| Frame 12 | `field_3.cpp` `Field_ObjectIdle`, `ObjectIdleAfterTrigger` | the trigger marked with the object as a byte; the rest (the request read afresh, the shop, the facing) is `ObjectIdleRest`. Outside: 10, 11 |
+| Frames 10, 11 | `field_3.cpp` `Field_ObjectsFrame`; `event_cond.cpp` `Party_ExtraFrame` | each loop is a function from a counter (`ObjectsFrom`, `ExtraFrom`); `idle(object)` marked with the counter `n`. Frame 10's rest is that object's turn after its handler (`ObjectAfterHandler`) and the loop on from the next object; frame 11's the loop on. Outside: 10 under 5, 8, 15; 11 under 3, 6 |
+| Frames 3-5, 6-8 | `field_3.cpp` `Field_Frame`, `Field_FrameScripted` | `extra_frame()`, `members()`, `objects()` marked, in that order; each rest is the frame from the next call on (`FieldFrameAfterExtra` .. `FieldFrameAfterObjects`, `ScriptedAfterExtra` .. `ScriptedAfterObjects`). Outside: 3-5 under the body, 25, 29, 30; 6-8 under the body |
+| Frame 15 | `transition.cpp` `BattleFrames`, `BattleFramesAfterObjects` | `Field_ObjectsFrame` marked; the loading frame is the rest. Outside: 16-22 |
+| Frames 16-22 | `transition.cpp`, the seven `GameMode5_*` steps | each step's `BattleFrames` call marked (`BattleFramesAt`) with the byte it keeps across it - `turned`, `placed`, `done`, `back` - and the step after it is the rest (`Mode5...AfterFrames`). Outside: the body |
+| Frame 25 | `transition.cpp` `FieldAfterDispatch`, `FieldAfterFrame` | Y2b's rest of frame 24 marks its `field_frame()`; the request switch is the rest. Outside: the body |
+| Frame 29 | `transition.cpp` `FieldWaitPass`, `FieldWaitAfterFrame`, `FieldWaitEnd` | the wait's field frame marked with the site and `run` when the caller named a field wait's site (9..12); the rest is the pass's test, the loop on, then the caller's step after the wait by the site: B2's rests, now one function (`FieldWaitEnd`) that sites 9..12's resume entries call too. Outside: the body |
+| Frame 30 | `transition.cpp` `Shop_Open`, `ShopOpenAfterFrame` | the second `field_frame()` marked; `Game_Step + 1` is the rest. Outside: the body |
+| The object as a byte | `field_3.cpp` `ObjectTag`, `ObjectOfTag` | 0..29 for a `Sprite_Objects` record, `0x80` + 0..3 for a `Sprite_ObjectsExtra` one. A record that is neither (frame 14's passage record, unit Y2d) has no tag, and the caller marks nothing, so a yield under it is no path. A rest that reads a tag no object has is a Fatal |
+| The census | `tools/task_census.py` `FRAME_FUNCTIONS`, `FRAMES_WALK` | each id's functions, inlining included; a frame the walk put back (a leaf whose rest yields again: L2's wait is several frames long) may stand at the walk's word |
+| The audit | `analysis/yield_audit.tsv` | the gift's row is `Scena03GiveFlierAfterSleep`'s, site 27 |
+
+**The numbering.** Section 1.4's row "3-5" is read as Y2b read "6-9":
+`Field_Frame` after `extra_frame()` (3), `members()` (4), `objects()` (5), its
+call order. Section 1.4's deepest chain ("L2, 13, 12, 10, 4, 29") and 3e
+("frame 4 ... after `objects()`") name the objects' edge 4; in the ids as
+built it is 5. The ids are permanent from this unit on.
+
+**Frames 4 and 7** (the members' edges) are built, with no frame inside them
+yet: unit Y2d's frame 1 (`Field_MembersFrame`) goes there. Until then no
+chain uses them.
+
+### 10.2 What sections 3 to 9 did not have
+
+- **The loops are cut by a counter, not by a copy.** Section 1.4 gives frame
+  10 and 11 one byte, the counter. The rest needs the object as well, which
+  follows from the counter (`Sprite_Objects + (30 - n) * 0xA4`); the loop
+  after the cut is the same function from `n - 1`, so the original's loop and
+  the resume's are one text.
+- **The object byte has no tag for frame 14's record** (1.4 proposed three
+  tags). A record on `Field_PassageTrigger`'s stack dies with that frame, so
+  a tag for it would need Y2d's frame 14 to make a scratch record on resume.
+  Y2c leaves it out: under a passage trigger, frames 12 and 13 mark nothing.
+- **B2's field-wait rests are one function.** Section 3b asks for B2's rest
+  after each wait to be callable by the site in frame 29's locals. Sites
+  9..12's resume entries call `FieldWaitEnd(site)` too, the same functions in
+  the same order as before.
+- **Frame 13 marks only the chapter's slot 1**, not
+  `Field_ObjectTriggerByKind` (the object's `+0x89` bit 6): no Y2 leaf is
+  under it.
+
+### 10.3 No behaviour changes
+
+Each changed function calls what it called, in the order it called it,
+through the same callees: the mark is a static of ours around the call, and
+the rest is the same text moved into a function the original calls next.
+The two loops run the same objects in the same order; the counter and the
+object pointer step together as before. The gift's sleep is the same
+`SH_CALL(Task_Sleep)`, called once with 1 by `Task_YieldFrames`. The writes
+added are to `g_frames`, `Task_FrameDepth` and `g_entries`, outside the span.
+A take that stands in the gift's stream wait under a marked chain is portable
+now; before this unit it was "not portable".
+
+### 10.4 Measured (2026-12-05, the laptop)
+
+The branch's ELF and `main`'s (`d25140cc`), built in the main checkout,
+incremental. The scripts are in `~/bof3x-runs/y2c/bin/` (`census.sh`,
+`qs.sh` the take and its portable load, `qsx.sh` the same take loaded exact,
+`sh.sh` a state-hash run, `batch.sh` the final gates).
+
+- **The build** (`cmake --build build-linux-x86_64 -j 2`): clean; its
+  warnings are the files' own (`field_3.cpp`'s `kMemberBytes`,
+  `event_cond.cpp`'s four, `scena_17.cpp`'s `W`, `title.cpp`'s
+  `kDialogueGlyphs`). The new code adds none; `field_3.cpp`'s `kExtra` is used
+  now.
+- **The self-test** (`BOF3X_SELFTEST_ONLY=1`): exit 0, 10,479 log lines,
+  `snapshot: self-test passed`, the table's test among it (29 chains now: Y2b's
+  12 and L2's 17).
+- **The census reaches the leaf.** `genmelFlier.txt` with
+  `--env BOF3X_TEXT_SPEED=1` and `BOF3X_TASKCENSUS`, `task_census.py --sites`:
+  **0 disagreements** over 11,040 frames, every live task carrying its site.
+  Task 0 stands at site 27 for **224 frames** (Frame_Counter 10,359 to 10,582,
+  the Flier's jingle) with one list:
+
+  | List (16 bytes) | Frames, innermost first | Chain (our functions, innermost first) |
+  |---|---|---|
+  | `05 66 0D 0E 0C 0E 0A 10 08` | L2; 13, object 14; 12, object 14; 10, counter 16 (object 30 - 16 = 14); 8 | `Task_YieldFrames+0x1d9 < Scena03GiveFlierAfterSleep < Scena03_GiveFlier < Scena03_ObjectHook < Field_ObjectTrigger < Field_ObjectIdle < ObjectsFrom < Field_ObjectsFrame < ScriptedAfterExtra < Field_FrameScripted < FieldTaskLoop` |
+
+  The chain is mode 4's (`GameMode4_Run` calls `Field_FrameScripted` last),
+  though the census's mode column reads 2: `GameMode4_Run` sets `Game_Mode`
+  to 2 before that call once the message is done. So this take proves frames
+  8, 10, 12, 13 and L2; the mode-2 chain (frames 3-5, 25) and frames 6, 7,
+  11, 15-22, 29, 30 are in the table's test and in no take.
+- **The census reads the based ELF.** The census's reader named every
+  address of a PIE build wrongly (`data_start+0x5555...`): it took `nm`'s
+  addresses as the run's, which holds for the fixed-address narrow build that
+  Y2b's census read and not for the based one. It now subtracts the file's
+  `#module` base when the ELF is PIE. This is the first census read on a based
+  ELF.
+- **Takes, loaded portable and exact.** `quicksave_check.py make` on
+  `genmelFlier.txt` at recipe frames 10,358 and 10,449 (F6 in place of the
+  frame; the takes stand at Frame_Counter 10,359, the wait's first frame, and
+  10,450). Each take's TASKS record holds task 0 at site 27 with the list
+  above and tasks 1 to 3 free. Each was loaded in a fresh process at frame 0,
+  once with `BOF3X_QSPORTABLE=1` (`restored PORTABLE ... tasks 0 site 27`) and
+  once exact, and played on to the recipe's end. Run twice, on the ELF before
+  and after the last edit (`ObjectTag`'s pointer compare, 10.5):
+
+  | Take | Each load against the live run | Portable against exact |
+  |---|---|---|
+  | 10,359, first ELF | both equal for 121 ticks, then differ | **identical, 671 ticks** |
+  | 10,450, first ELF | both equal for 71 ticks, then differ | **identical, 577 ticks** |
+  | 10,359, final ELF | both equal for 121 ticks, then differ | **identical, 671 ticks** |
+  | 10,450, final ELF | portable equal for 71 ticks, exact for 72 | equal for 71 ticks; from 72 on the exact load's wait ended a frame later |
+
+  Each portable load enters `ResumeFrames`, runs L2's rest (the wait goes on),
+  and when the stream ends walks out through frames 13, 12, 10 and 8; the
+  exact load runs the same code from the restored stack. Where both loads'
+  waits end on the same frame they are identical through the walk and the
+  rest of the route.
+- **Why no load matches the live run past the jingle: the wait's length is
+  not reproducible.** Two plain runs of `genmelFlier.txt` on this ELF, no take
+  and no load, differ from tick 10,584 on: the frame the wait ends. The
+  jingle is a kind-0 stream on the music ring (DIV-0177); `Sound_StreamDone`
+  answers from the stream's own playback, a frame apart between runs (the
+  skip list's `Music_Finished` row names the same timing). The live run's own
+  in-process exact restore differs from its first pass at the wait's end too
+  (Frame_Counter 10,583 and 10,575). And a restore does not carry the jingle's
+  position (`SOUND restored: ... voice stream none, music stream at sample 0`):
+  after a load the wait is shorter than the take's remaining jingle, by
+  where the loads part from the live run (121 frames from 10,359, 71 from
+  10,450, against 224 and 133). Neither is this
+  unit's: the stream code is unchanged, and the exact load shows both. A
+  finding for the SOUND participant, left open (10.5).
+- **The state hash against `main`** (Y2b's form, 9.4: headless, `--direct`,
+  en-US, `orig6`'s conditions, the skip list, the census probe on; one run of
+  each ELF a route, one game at a time on a quiet machine, `statehash.py
+  diff`), 3d's eight routes:
+
+  | Route | Ticks | `main` against this branch |
+  |---|--:|---|
+  | `combat` | 2,602 | **identical** |
+  | `worldMapAndAreaTransition` | 2,113 | **identical** |
+  | `menu_screens` | 1,729 | **identical** |
+  | `cutsceneAndNue` | 7,410 | **identical** |
+  | `masterAndManillo` | 5,505 | **identical** |
+  | `shisuMinigame` | 4,583 | **identical** |
+  | `bridgeWalk` | 2,074 | **identical** |
+  | `bossAndFlash` | 5,505 | **identical** |
+
+  No page differs on any tick; Y1's two classes (9.4: `g_lines` moved a page,
+  the music-thread tick) did not show this time. (`shisuMinigame` ends in
+  exit code 1 on both ELFs: the recipe's own `quit` step.)
+- **The source censuses**: `data_census.py --check` and `--strict`,
+  `reloc_census.py --check`, `reloc_bare.py --check`, `tu_census.py --check
+  --strict`, `os_census.py --check`, `width_census.py --check`,
+  `retire_shells.py --check --strict`, `yield_audit.py --check`: all ok.
+  `typed_left.py --check` reports "0 new sites, 3 keys gone" here, and the same
+  on a clean checkout of `main`: the three `exe_host_posix.cpp` rows of the
+  desktop's (Windows) generation, which this machine does not count. The
+  rows that moved with the code (39: `FieldAfterFrame`, the mode-5 rests,
+  `ObjectsFrom`, `ObjectIdleRest`) were renamed with their reasons kept, as
+  Y2b's were; nothing else in the file changed.
+
+### 10.5 Not checked
+
+- **The hosted shadow suite, the i686 build and `codegen_same.py`**: the
+  desktop's. By the source the recorded calls are the same, in the same order,
+  through the same callees (10.3); a reading, not a run. The Windows builds:
+  CI's.
+- **Frames in no take**: 3-7, 11, 15-22, 25, 29, 30. They are in the table's
+  test's chains. A take under `GameMode_Field` (mode 2: frames 5, 25) needs a
+  touch whose trigger yields while the field runs unscripted; the gift runs
+  after its message, in mode 4.
+- **A take proved tick for tick against the live run past the jingle**: not
+  possible on this route (10.4). Making the jingle's position part of the
+  SOUND record, and its end a function of frames rather than of playback,
+  would make it so; that is a behaviour of the sound path, for its own unit
+  and ledger entry if wanted.
+- **`ObjectTag`** compared narrowed addresses in the first ELF and compares
+  pointers in the final one (`width_census.py --check` flagged the narrowing);
+  the second set of takes is on the final ELF.
+- The moved base (`BOF3X_IMAGEBASE`); loads across builds (B3's matrix).
 - `linux_tree.py --check`, `fnptr_census.py --check`: CI's.

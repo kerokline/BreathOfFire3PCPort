@@ -253,13 +253,30 @@ extern "C" void __cdecl Field_ModeDispatch(void) {
 // +4) with the object. Then +0x86 = 0xFF. Called by Field_ObjectIdle when
 // +0x86 is not 0xFF, and by FE1's 0x52F8F0. PSX twin 0x801A8880 (call, a
 // hypothesis).
+//
+// The frame list (unit Y2c; hook/task_yield.h, docs/yield-site-record.md 10):
+// the slot-1 call is frame 13, since a chapter's object handler under it may
+// yield (L2, the Flier's gift, through Scena03_ObjectHook's last call). Its
+// locals are the object as a byte (ObjectTag); an object with no tag - the
+// passage record of Field_PassageTrigger, frame 14 - marks nothing. The rest
+// is ObjectTriggerAfterHook, called here and by site 27's resume.
+void bof3::task_yield::ObjectTriggerAfterHook(const unsigned char* locals) {
+    ObjectOfTag(locals[0], "Field_ObjectTrigger")[0x86] = 0xFF;
+}
+
 extern "C" void __cdecl Field_ObjectTrigger(unsigned char* object) {
     if (object[0x89] & 0x40) {
         SH_CALL(Field_ObjectTriggerByKind)(object);
     } else {
         const U hooks = LFieldE2(::bof3::Img(field_e2::at::kScenarioHooks) + 4u * static_cast<U>(static_cast<std::int32_t>(Cond_ByteFA)));
         const U entry = CodeAtFieldE2(hooks, 1, "Field_ObjectTrigger");
-        CodeFn(void (__cdecl*)(unsigned char*), entry)(object);
+        unsigned char tag = 0;
+        if (bof3::task_yield::ObjectTag(object, &tag)) {
+            const bof3::task_yield::FrameAt frame(bof3::task_yield::kFrameObjectTrigger, &tag, 1);
+            CodeFn(void (__cdecl*)(unsigned char*), entry)(object);
+        } else {
+            CodeFn(void (__cdecl*)(unsigned char*), entry)(object);
+        }
     }
     object[0x86] = 0xFF;
 }
