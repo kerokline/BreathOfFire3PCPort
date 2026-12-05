@@ -311,6 +311,20 @@ target_include_directories(bof3x_imgui PUBLIC "${imgui_SOURCE_DIR}" "${imgui_SOU
 target_compile_definitions(bof3x_imgui PUBLIC IMGUI_DISABLE_DEMO_WINDOWS IMGUI_DISABLE_DEBUG_TOOLS IMGUI_DISABLE_OBSOLETE_FUNCTIONS)
 target_link_libraries(bof3x_imgui PUBLIC ${BOF3X_SDL})
 
+# The arithmetic every target computes alike (docs/x87-arm64-probes.md 3 and
+# 6.2; docs/x87-yield-round.md, X0-f). Set here, after SDL3 and Dear ImGui, so
+# it reaches every target of the project's own sources below (src/os, bof3x,
+# the launchers, bof3x_media, bof3x_fmvdump, cmake/linux_target.cmake's) and
+# no third-party one: the options of a directory reach only the targets and
+# subdirectories made after them.
+# -ffp-contract=off: no a*b+c fused into one rounding. x87 rounds the product
+# and the sum apart, and GCC on ARM64 fuses even under -std=c++20 (probes 3).
+# -fsigned-char: `char` signed on every target, as on x86 and in the 2001
+# compiler; ARM64's ABI makes it unsigned (probes 3).
+# On x86 neither moves a byte: no FMA without -mfma, and `char` is signed
+# there already (tools/codegen_same.py, the X0-f gate).
+add_compile_options(-ffp-contract=off -fsigned-char)
+
 # The drawn launcher's three built-in files, each as a byte array
 # (tools/embed_file.py): the title page's picture, which the Win32 launcher
 # held as a resource until stage P6; the text font, from Dear ImGui's own tree (Droid
