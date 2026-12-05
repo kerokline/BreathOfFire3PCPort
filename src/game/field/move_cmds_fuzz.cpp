@@ -652,7 +652,7 @@ void SelfTest() {
     Apply(saved);
     const unsigned ratan_bad = FuzzRatan2(clones[kRatan2], kRatanRounds);
     bof3::Log("shadow      move_cmds self-test: %u rounds (%u per function, 15 functions), %u calls to the stand-ins, %u MISMATCHES; "
-              "Math_Ratan2 %u rounds under three control words, %u MISMATCHES",
+              "Math_Ratan2 %u rounds under 0x027F, %u MISMATCHES",
               kRounds, per[0], calls, bad, kRatanRounds, ratan_bad);
     for (unsigned k = 0; k < kFuzzed; ++k)
         if (bad_per[k]) bof3::Log("shadow      move_cmds self-test: %s %u of %u rounds differ", kClones[k].name, bad_per[k], per[k]);
