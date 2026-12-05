@@ -205,6 +205,19 @@ inline float X87AddMul(float a, float b, float c) { return x87op::Fstp(x87op::Fm
 
 // fild i; fadd b; fmul c; fstp - (i + b) * c
 inline float X87IntAddMul(std::int32_t i, float b, float c) { return x87op::Fstp(x87op::Fmul(x87op::Fadd(x87op::Fild(i), b), c)); }
+
+// fild i; fmul s; fadd b (or fsubr b: b - that); fmul c; fstp
+inline float X87IntMulAddMul(std::int32_t i, float s, float b, float c, bool subtract) {
+    const x87op::St is = x87op::Fmul(x87op::Fild(i), s);
+    return x87op::Fstp(x87op::Fmul(subtract ? x87op::Fsubr(is, b) : x87op::Fadd(is, b), c));
+}
+
+// fld k; fidiv n; fstp - k / n, n an integer (the original's fild of a u16,
+// or its fild and fstp to a float, which is exact)
+inline float X87DivInt(float k, std::int32_t n) { return x87op::Fstp(x87op::Fidiv(x87op::Fld(k), n)); }
+
+// fild e; fsub k; fidiv n; fstp - (e - k) / n
+inline float X87IntSubDivInt(std::int32_t e, float k, std::int32_t n) { return x87op::Fstp(x87op::Fidiv(x87op::Fsub(x87op::Fild(e), k), n)); }
 // --- end of the handlers' x87 helpers ---
 
 }  // namespace
@@ -345,37 +358,6 @@ void PutWord(unsigned char* p, U v) {
 void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
-
-// fild i; fmul s; fadd b (or fsubr b: b - that); fmul c; fstp
-inline float X87IntMulAddMul(std::int32_t i, float s, float b, float c, bool subtract) {
-    float r;
-    if (subtract)
-        __asm__ volatile("fildl %1\n\tfmuls %2\n\tfsubrs %3\n\tfmuls %4\n\tfstps %0"
-                         : "=m"(r)
-                         : "m"(i), "m"(s), "m"(b), "m"(c)
-                         : "st");
-    else
-        __asm__ volatile("fildl %1\n\tfmuls %2\n\tfadds %3\n\tfmuls %4\n\tfstps %0"
-                         : "=m"(r)
-                         : "m"(i), "m"(s), "m"(b), "m"(c)
-                         : "st");
-    return r;
-}
-
-// k / n, n an integer (exactly representable: the original's fild, or fild and
-// fstp to a float, of a u16)
-inline float X87DivInt(float k, std::int32_t n) {
-    float r;
-    __asm__ volatile("flds %1\n\tfidivl %2\n\tfstps %0" : "=m"(r) : "m"(k), "m"(n) : "st");
-    return r;
-}
-
-// fild e; fsub k; then / n
-inline float X87IntSubDivInt(std::int32_t e, float k, std::int32_t n) {
-    float r;
-    __asm__ volatile("fildl %1\n\tfsubs %2\n\tfidivl %3\n\tfstps %0" : "=m"(r) : "m"(e), "m"(k), "m"(n) : "st");
-    return r;
-}
 
 // D3d_Device, read afresh before every COM call as the original does.
 void** Device() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))); }
