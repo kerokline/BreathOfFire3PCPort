@@ -101,10 +101,13 @@ void Fstp(unsigned char* p, x87::St v) {
     std::memcpy(p, &f, sizeof f);
 }
 
-// `fld dword [src]; fstp dword [dst]`: a copy through the FPU (a signalling NaN
-// quietened), kept in assembly so the compiler cannot fold it into a move.
+// `fld dword [src]; fstp dword [dst]`: a copy through the FPU, x87_ops.h's Fld
+// then Fstp - a signalling NaN comes out quiet, its sign and payload kept.
 void FCopy(unsigned char* dst, const unsigned char* src) {
-    __asm__ volatile("flds (%1)\n\tfstps (%0)" : : "r"(dst), "r"(src) : "st", "memory");
+    float f;
+    std::memcpy(&f, src, sizeof f);
+    const float r = x87::Fstp(x87::Fld(f));
+    std::memcpy(dst, &r, sizeof r);
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + n]; jmp [table + eax * 4]:
