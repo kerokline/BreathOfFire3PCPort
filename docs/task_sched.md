@@ -325,7 +325,8 @@ For the coordinator to number:
 - **The task stacks have no guard.** A task deeper than 0x4000 bytes
   writes into the next task's stack (task 3's into whatever lies below the
   arena in WinMain's frame's neighbourhood). Known since
-  [`SCAFFOLDING.md`](SCAFFOLDING.md) section 3; kept - it is the layout.
+  [`SCAFFOLDING.md`](SCAFFOLDING.md) section 3; kept - it is the layout. Met
+  from ours on 2026-12-05 (D444); section 9 has the rule and the guard.
 - Not defects, noted: any state word but 0 and 1 runs (0x100 is not free,
   0x101 is not asleep); a sleep of 0 lasts 65,536 frames (decrement, then
   test); `Task_Exit` keeps `+0x18..+0x1F`, so task 0's `Game_Mode` /
@@ -366,3 +367,55 @@ task other than the ones the game restarts.
 
 None taken. `0x576CD0` and `0x577B80` are the hosts' (section 2), both
 already ours in `move_script.cpp`.
+
+## 9. The arena's neighbours, and `BOF3X_TASKGUARD=1`
+
+Added 2026-12-05 with [`known-defects.md`](known-defects.md) D444.
+
+The arena has no guard on either side (section 6). Above it, WinMain's loop
+has the `0x4000` bytes `Task_SetStackBase` leaves (the slice's size on the
+64-bit builds, `0x8000`): every call the loop makes outside the tasks - the
+message step, the draw, the wait's `Sound_Tick`, the present - runs in that
+room, and one that goes deeper writes into task 0's stack while task 0 is
+suspended. A task that goes deeper than its slice writes into the next
+task's. Three things keep calls out:
+
+- **A stack of its own** for a call whose depth is not ours
+  (`os/own_stack.h`): the renderer's present and set-up, the MP3 decoder's
+  frame, the quicksave's take and restore, and since D444 SDL's event pump
+  and the pad's poll on Windows (`src/game/platform/pump_stack.h`).
+- **No large locals** in code the loop or a task reaches. A buffer of a
+  kilobyte or more is a static (one thread runs the game) or a heap block.
+  `-DCMAKE_CXX_FLAGS=-Wframe-larger-than=2048` on a configure lists the
+  frames; on i686 a frame of 4 KB or more writes a word at its low end on
+  entry (`__alloca`), used or not.
+- **The guard**, a developer's switch: `BOF3X_TASKGUARD=1`
+  (`src/hook/task_guard.h`). Each pass of the loop it keeps a copy of every
+  suspended task's stack after the frame and compares it before the next
+  frame's tasks: a change is a Fatal that names the address and both words.
+  It paints the room above `Task_StackTop` and the free part of each slice,
+  and logs a new least room for the loop and a new greatest depth for each
+  task, with the eight words at the deepest write; within `0x100` bytes of
+  the arena or of a slice's low end is a Fatal. It does not see a frame that
+  is made past the room and not written at its low end, nor a task's write
+  into the live part of the next task's stack. The paint is visible to code
+  that reads stack words it never wrote, so a guard run is a diagnosis, not a
+  state-hash run.
+
+Measured 2026-12-05, i686 Windows, the Myria fight's recipe at 1x to recipe
+frame 19,545, d3d11, MP3 music, the window not in front and no input but
+the recipe's (so no focus change, drag or input method in the pump):
+
+| | unfixed (`main` with the guard) | fixed |
+|---|---|---|
+| The loop's least room above `Task_StackTop`, of `0x3BFC` painted | `0x1378` (frame 2,569); `Music_Decode`'s frame lay under the paint, so not in this number; the Fatal at frame 15,138 | `0x2724` (frame 137) |
+| Task 0's greatest depth, of `0x4000` | `0x2418` (frame 137) | `0x2418` (frame 137) |
+| Slice 1's | `0x13C8` (frame 2,223), its record free: `Music_Decode`'s frame from task 0 | `0xB04` (frame 2) |
+| Slice 2's | `0x155C` (frame 2), its record free: the same | `0x78` (frame 118) |
+
+The deepest words in the loop's room and in task 0 are return addresses in
+`ntdll` (not named further); the loop's baseline is `StateHash_Tick`'s 4 KB frame
+(`0x2F00` of room left at frame 1). With the pump on its own stack the
+window messages are no part of the loop's number. Task 0's `0x2418` leaves
+`0x1BE8` bytes: the tasks' side has no own stack for its file calls, and is
+the thinner of the two.

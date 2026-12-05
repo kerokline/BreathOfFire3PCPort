@@ -366,14 +366,17 @@ void Decode(unsigned char* dst, int size) {
     if (size <= 0) return;
     g_s.synth->SetMono(Mono());
     const int frames = size / 4;
-    std::int16_t piece[2 * kPiece];
+    // Statics, not locals (docs/known-defects.md D444): two of these on the
+    // stack were 8 KB of the 16 KB a task's slice or the loop's room holds.
+    // One thread renders, and neither holds anything between two calls.
+    static std::int16_t piece[2 * kPiece];
     int done = 0;
     while (done < frames) {
         const int n = frames - done < kPiece ? frames - done : kPiece;
         g_s.synth->Render(piece, n);
         if (g_s.tail_on) {
             // DIV-0250: the last song's tail, from its own synth, under this one
-            std::int16_t tail[2 * kPiece];
+            static std::int16_t tail[2 * kPiece];
             g_s.tail->SetMono(Mono());
             g_s.tail->Render(tail, n);
             for (int i = 0; i < 2 * n; ++i) {

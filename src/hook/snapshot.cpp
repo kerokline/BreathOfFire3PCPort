@@ -40,6 +40,7 @@
 #include "hook/host.h"
 #include "hook/log.h"
 #include "hook/span_words.h"
+#include "hook/task_guard.h"
 #include "hook/task_yield.h"
 #include "input/sigma.h"
 #include "version.gen.h"
@@ -3027,6 +3028,7 @@ void Snapshot_Pending() {
     }
     const unsigned slot = g_request_slot;
     OnOwnStack([slot] { DoLoad(slot); });
+    task_guard::Forget();   // BOF3X_TASKGUARD: the slices are the file's now
 }
 
 void Snapshot_Inject() {

@@ -6853,6 +6853,11 @@ designed in rather than bolted on.
   MP3 path - the amendments above); the second cut's other rows not yet;
   whether replaying the intro's frames at each loop causes a hitch in play
   is unmeasured.
+
+  *Amended 2026-12-05 (D444).* The loop decode's two buffers (16 KB and
+  4.6 KB) were locals of a frame that lay across the top of task 0's stack;
+  they are statics. The samples handed out are unchanged
+  ([`known-defects.md`](known-defects.md) D444).
 - **Reversible?** `BOF3X_MUSIC_LOOPS=0` rewinds every track as the original.
 - **Switch:** env:BOF3X_MUSIC_LOOPS=0
 - **Default:** on

@@ -45,6 +45,7 @@
 #include "hook/stallwatch.h"
 #include "hook/statehash.h"
 #include "hook/task_census.h"
+#include "hook/task_guard.h"
 #include "input/bindings.h"
 #include "input/function_keys.h"
 #include "input/key_codes.h"
@@ -787,6 +788,7 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
         bool shown_last_pass = false;      // the pass before drew and presented (the in-between, render/interp.h)
         bool drawn_once = false;           // a frame has been recorded: one may wait unshown (DIV-0237)
         while (!quit) {
+            task_guard::Forget();   // BOF3X_TASKGUARD: the tasks are made again from outside them
             Task_Create(0, CodeTarget(::bof3::Code(bof3::addr::Boot_Task)));
             deadline_base = Now() + kFirstFrameMs;
             deadline_frames = 0;
@@ -945,6 +947,7 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
                 Gfx_BeginFrame();
                 SpriteCell_Reset();
                 if (g_fps_log) q2 = static_cast<std::int64_t>(bof3::os::Counter());
+                task_guard::BeforeTasks();   // BOF3X_TASKGUARD, diagnostic only: what the loop's calls did to the arena
                 if (!Game_Paused) {
                     // Through the original's entry, not straight to ours: the
                     // call tracer counts a frame as an arrival at 0x5A98A0,
@@ -973,6 +976,7 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
                 bof3::Snapshot_Pending();
                 bof3::QuickMenu_AfterPoint();   // F5's menu: a load it asked ran, or stays open refused
                 task_census::Frame();           // BOF3X_TASKCENSUS, diagnostic only: reads the task records and slices
+                task_guard::AfterFrame();       // BOF3X_TASKGUARD, diagnostic only: keeps the tasks' stacks, paints the room
             }
         }
     }

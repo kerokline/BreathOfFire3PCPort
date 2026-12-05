@@ -39,6 +39,7 @@
 #include "common/image_base.h"
 #include "game/lang_layout.h"
 #include "game/list_title.h"
+#include "game/platform/pump_stack.h"
 #include "game/menu_frame.h"
 #include "game/move_script_bytes.h"
 #include "game/pad_read.h"
@@ -116,7 +117,7 @@ unsigned KeyboardWord() {
 // is where the thread's window messages are dispatched during the latch, as
 // the pad's poll dispatched them before (pad_sdl.cpp).
 void ReadSdl(unsigned char* to) {
-    SDL_PumpEvents();
+    pump_stack::On([] { SDL_PumpEvents(); });   // D444: on a stack of its own from the loop or a task
     int count = 0;
     const bool* state = SDL_GetKeyboardState(&count);
     input::FillKeyState(state, count, to);
@@ -231,7 +232,7 @@ void LoadPadMap() {
 
 unsigned PadWord() {
     if (!input::PadSdl_Started()) return 0;
-    input::PadSdl_Poll();
+    pump_stack::On([] { input::PadSdl_Poll(); });   // D444
     return input::PadSdl_Word(pad_read::g_pad_map);
 }
 
