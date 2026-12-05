@@ -80,8 +80,9 @@ void CopyQuiet(unsigned char* to, const unsigned char* from) {
 // x87_ops.h's calls (the x87 round, wave X2).
 float X87Add(float a, float b) { return bof3::x87::Fstp(bof3::x87::Fadd(bof3::x87::Fld(a), b)); }
 
-// fld dword a; fmul dword k; fstp
-float X87Mul(float a, float k) { return bof3::x87::Fstp(bof3::x87::Fmul(bof3::x87::Fld(a), k)); }
+// fld dword a; fmul dword k; fstp - a is the float D read (exact; a signalling
+// NaN comes in quiet, as fld leaves it)
+float X87Mul(double a, float k) { return bof3::x87::Fstp(bof3::x87::Fmul(bof3::x87::Fld(static_cast<float>(a)), k)); }
 
 // fild dword of a whole number: (double) of it, exact.
 double I(U v) { return static_cast<double>(static_cast<std::int32_t>(v)); }
@@ -180,8 +181,8 @@ extern "C" void __cdecl EffectKind2D_Start(void) {
     SetWord(q + 0xE, 0);
     SetF(q + 8, depth);
     const float scale = F(At(at::kScreenScale));
-    SetF(q, X87Mul(F(q), scale));
-    SetF(q + 4, X87Mul(F(q + 4), scale));
+    SetD(q, X87Mul(D(q), scale));
+    SetD(q + 4, X87Mul(D(q + 4), scale));
     SH_CALL(Msg_OpenScript)(0x14);
     Field_Request = 2;
     S()[9] = 0x32;
