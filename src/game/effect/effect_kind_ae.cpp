@@ -13,6 +13,7 @@
 #include "game/effect_gte.h"
 #include "game/map_rim.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/psp_code.h"
 #include "game/record_views.h"
 #include "game/records.h"
@@ -72,20 +73,20 @@ void Copy12(unsigned char* to, const unsigned char* from) {
     for (unsigned i = 0; i < 12; i += 4) SetUL(to + i, ULEffect4f(from + i));
 }
 
+// --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X2): one call for each instruction, in the original's order, under the
+// game's control word 0x027F; a float operand read as its bits and cast at the
+// call (an i686 float return would pass through st(0) and quiet a signalling NaN).
+namespace x87 = bof3::x87;
+std::uint32_t Dword(const void* p) { std::uint32_t v; std::memcpy(&v, p, 4); return v; }
+x87::St Fld(const void* p) { return x87::Fld(std::bit_cast<float>(Dword(p))); }   // fld dword [p]
+void Fstp(void* o, x87::St v) { const float f = x87::Fstp(v); std::memcpy(o, &f, 4); }   // fstp dword [o]
+
 // fild dword v; fadd dword [f]; fstp dword [to]
-void FildAdd(unsigned char* to, U v, const unsigned char* f) {
-    const auto i = static_cast<std::int32_t>(v);
-    __asm__ volatile("fildl %1\n\tfadds %2\n\tfstps %0"
-                     : "=m"(*reinterpret_cast<float*>(to))
-                     : "m"(i), "m"(*reinterpret_cast<const float*>(f)));
-}
+void FildAdd(unsigned char* to, U v, const unsigned char* f) { Fstp(to, x87::Fadd(x87::Fild(static_cast<std::int32_t>(v)), std::bit_cast<float>(Dword(f)))); }
 
 // fld dword [a]; fsub dword [b]; fstp dword [to]
-void FldSub(unsigned char* to, const unsigned char* a, const unsigned char* b) {
-    __asm__ volatile("flds %1\n\tfsubs %2\n\tfstps %0"
-                     : "=m"(*reinterpret_cast<float*>(to))
-                     : "m"(*reinterpret_cast<const float*>(a)), "m"(*reinterpret_cast<const float*>(b)));
-}
+void FldSub(unsigned char* to, const unsigned char* a, const unsigned char* b) { Fstp(to, x87::Fsub(Fld(a), std::bit_cast<float>(Dword(b)))); }
 
 std::int32_t* Point(unsigned char* p) { return reinterpret_cast<std::int32_t*>(p); }
 
@@ -226,8 +227,9 @@ extern "C" void __cdecl EffectKindAE_Start(void) {
     SH_CALL(EffectGte_ProjectPoint)(point, a);
     point[2] = static_cast<std::int32_t>(static_cast<U>(point[2]) - 0x1000000u);
     SH_CALL(EffectGte_ProjectPoint)(point, b);
-    const float dx = static_cast<float>(static_cast<long double>(b[0]) - static_cast<long double>(a[0]));
-    const float dy = static_cast<float>(static_cast<long double>(b[1]) - static_cast<long double>(a[1]));
+    // fld dword b; fsub dword a; fstp dword, for x then y
+    const float dx = x87::Fstp(x87::Fsub(Fld(&b[0]), std::bit_cast<float>(Dword(&a[0]))));
+    const float dy = x87::Fstp(x87::Fsub(Fld(&b[1]), std::bit_cast<float>(Dword(&a[1]))));
     const int angle = SH_CALL(Math_Ratan2)(dy, dx);
     rv::Store<std::uint32_t>(rv::As<records::EffectWork>(S())->work_32, static_cast<U>(angle) + 0x400u);
     SH_CALL(Sound_PlayEffect)(0x202);
