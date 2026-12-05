@@ -15,12 +15,13 @@ analysis/x87_blocks.tsv, four kinds of row:
           round's base. Its function is the C++ function the block sits in; a
           file-local helper's row lists the functions with an address that call
           it, directly or through other helpers (`users`).
-  ldfile  one per file of src/ that spells `long double` (grep -w's count, the
-          doc's 27 files / 89 uses; comments counted, as grep counts them), with
-          the uses in code and the alias the file names (`using LD = long double`).
-  ld      one per function of those files that names `long double` or the alias
-          in its code (comments not counted): the helpers (`X`, `Fl`, `Ftol`) and
-          the arithmetic between them.
+  ldfile  one per file with a use of tools/width_census.py's long_double class
+          (a token of code, never a comment or a string: `long double` spelled,
+          a use of an alias such as `LD`, an L-suffixed literal), with the uses
+          by kind and the alias names. A file that names the type only in a
+          comment has no row.
+  ld      one per outermost function holding such a use: the helpers (`X`,
+          `Fl`, `Ftol`) and the arithmetic between them.
   fn      one per function with an address that a block or an ld function
           reaches: its address (symbols.toml [[func]] by name, or the asm name a
           BOF3_ASM_NAME declaration gives it), the shadow group that fuzzes it,
@@ -39,9 +40,19 @@ a block added or removed in a file renumbers that file's rows, and --check names
 them.
 
 --check fails when: the block counts differ from the census's; the ldfile rows
-differ from grep's count of files and uses; any computed column differs from the
-committed table; a row has no function or no address; a read column is `?`.
-Reads src/ and symbols.toml only; writes our own names, lines and addresses.
+differ from the census's long_double files and uses; any computed column differs
+from the committed table; a row has no function or no address; a read column is
+`?`; analysis/width_census.tsv is older than src/.
+
+The sites come from the committed analysis/width_census.tsv, not a fresh scan:
+`width_census.py --check` holds that file equal to src/, and this tool checks
+each site's line against the source and the file's own #count lines, so a
+census left behind by a change fails here too. --scan rescans instead.
+Reads src/, symbols.toml and the census only; writes our own names, lines and
+addresses.
+
+A cw block in a function that also holds an x87 block (a helper's word saved
+round its fistp) takes the x87 block's wave, not X4's.
 """
 
 from __future__ import annotations
@@ -62,24 +73,61 @@ OUT = os.path.join('analysis', 'x87_blocks.tsv')
 COLUMNS = ['row', 'id', 'kind', 'file', 'line', 'function', 'address', 'class', 'what', 'users', 'wave',
            'group', 'reach', 'evidence', 'notes']
 REACH = {'reaches', 'fixed', 'not-reached', 'none', 'self-test', 'platform', 'uncalled', 'n/a'}
-LD_WORD = re.compile(r'\blong\s+double\b')
-LD_GREP = re.compile(r'\blong double\b')
-ALIAS = re.compile(r'\busing\s+(\w+)\s*=\s*long\s+double\s*;|\btypedef\s+long\s+double\s+(\w+)\s*;')
 EXTS = ('.cpp', '.h', '.hpp', '.inc', '.c')
 
 
 # ---- the census's blocks ----------------------------------------------------------------------
 
-def census_blocks():
-    """The width census's live asm sites of class x87 and cw, in its order."""
-    import width_census as wc
-    cwd = os.getcwd()
-    os.chdir(ROOT)
-    try:
-        sites, _ = wc.scan()
-    finally:
-        os.chdir(cwd)
-    return [s for s in sites if s['class'] == 'asm' and s['detail'] in ('x87', 'cw') and s['standing'] == 'live']
+CENSUS = 'analysis/width_census.tsv'
+CENSUS_COLS = ('file', 'line', 'class', 'detail', 'standing', 'token', 'type', 'expr')
+
+
+def _ours(s):
+    return s['standing'] == 'live' and (
+        (s['class'] == 'asm' and s['detail'] in ('x87', 'cw')) or s['class'] == 'long_double')
+
+
+def census_sites(scan=False):
+    """The width census's live sites this map reads: asm of detail x87 and cw, and every long_double use
+    (a token of code, not a comment or a string: spelled, an alias's use, an L-suffixed literal).
+
+    By default from the committed analysis/width_census.tsv, which `width_census.py --check` holds equal
+    to src/; with scan=True from a fresh scan (about two minutes). Second value: the problems found."""
+    problems = []
+    if scan:
+        import width_census as wc
+        cwd = os.getcwd()
+        os.chdir(ROOT)
+        try:
+            sites, _ = wc.scan()
+        finally:
+            os.chdir(cwd)
+        return [s for s in sites if _ours(s)], problems
+    sites, counts = [], {}
+    with open(os.path.join(ROOT, CENSUS), encoding='utf-8') as fh:
+        for ln in fh:
+            f = ln.rstrip('\n').split('\t')
+            if f[0] == 'site':
+                s = dict(zip(CENSUS_COLS, f[1:]))
+                s['line'] = int(s['line'])
+                if _ours(s):
+                    sites.append(s)
+            elif f[0].startswith('#count '):
+                counts[f[0][7:]] = int(f[1])
+    # the census's own totals, and each site's line still where the census saw it: a census older than
+    # the source fails here (rerun tools/width_census.py), not as a wrong map
+    for key, n in (('asm_x87_live', sum(1 for s in sites if s['class'] == 'asm' and s['detail'] == 'x87')),
+                   ('asm_cw_live', sum(1 for s in sites if s['class'] == 'asm' and s['detail'] == 'cw')),
+                   ('long_double_live', sum(1 for s in sites if s['class'] == 'long_double'))):
+        if counts.get(key) != n:
+            problems.append(f'{CENSUS}: #count {key} {counts.get(key)}, its site rows {n}')
+    for s in sites:
+        lines = text_of(s['file']).split('\n') if os.path.exists(os.path.join(ROOT, s['file'])) else []
+        have = ' '.join(lines[s['line'] - 1].split()) if s['line'] <= len(lines) else ''
+        want = ' '.join(s['expr'].split())
+        if not (want in have or have.startswith(want) or want.startswith(have)) or not have:
+            problems.append(f"{CENSUS} is older than {s['file']}:{s['line']} (rerun tools/width_census.py)")
+    return sites, problems
 
 
 # ---- sources ----------------------------------------------------------------------------------
@@ -363,37 +411,36 @@ def wave_of(rel, kind, x87_files):
 
 # ---- the long double files --------------------------------------------------------------------
 
-def ld_files():
-    """rel -> (grep's count, the count in code, the aliases) for every source spelling `long double`."""
-    out = {}
-    for rel in all_sources():
-        t = text_of(rel)
-        n = len(LD_GREP.findall(t))
-        if not n:
-            continue
-        code = _code_only(t)
-        aliases = sorted({a or b for a, b in ALIAS.findall(code)})
-        out[rel] = (n, len(LD_WORD.findall(code)), aliases)
-    return out
+def ld_files(sites):
+    """rel -> the census's long_double sites of the file, for every file with one in code (a comment
+    never counts: the census blanks comments and strings before it looks)."""
+    out = collections.defaultdict(list)
+    for s in sites:
+        if s['class'] == 'long_double':
+            out[s['file']].append(s)
+    return dict(out)
 
 
-def ld_functions(rel, aliases):
-    """The functions of a file whose code names `long double` or one of the aliases, with the counts."""
-    code = _code_only(text_of(rel)).split('\n')
-    out = []
+def outermost(rel, line):
+    """The outermost function whose lines hold `line` (a lambda's uses count for its holder)."""
+    best = None
     for f in functions_of(rel):
-        body = '\n'.join(code[f.first - 1:f.last])
-        direct = len(LD_WORD.findall(body))
-        via = sum(len(re.findall(rf'\b{re.escape(a)}\b', body)) for a in aliases)
-        if direct or via:
-            out.append((f, direct, via))
-    # a function nested in another (a lambda's holder) counts once: keep the outermost
-    keep = []
-    for f, d, v in out:
-        if any(g is not f and g.first <= f.first and f.last <= g.last for g, _, _ in out):
+        if f.first <= line <= f.last and (best is None or f.last - f.first > best.last - best.first):
+            best = f
+    return best
+
+
+def ld_functions(rel, uses):
+    """The functions of a file holding long_double uses, outermost, in source order: (function,
+    Counter of the uses' kinds); and the uses outside any function (declarations, constants)."""
+    by, outside = {}, []
+    for s in uses:
+        f = outermost(rel, s['line'])
+        if f is None:
+            outside.append(s)
             continue
-        keep.append((f, d, v))
-    return keep
+        by.setdefault(id(f), (f, collections.Counter()))[1][s['detail']] += 1
+    return sorted(by.values(), key=lambda fc: fc[0].first), outside
 
 
 # ---- what a block does ------------------------------------------------------------------------
@@ -501,12 +548,20 @@ def no_address(rel, dead):
     return '?'
 
 
-def build():
+def build(scan=False):
     """Every row's computed columns, in table order, and the census's own counts."""
-    blocks = census_blocks()
+    sites, problems = census_sites(scan)
+    blocks = [s for s in sites if s['class'] == 'asm']
     x87_files = {b['file'] for b in blocks if b['detail'] == 'x87'}
+    # a cw block in a function that also holds an x87 block is that block's half (a helper's saved and
+    # restored word around its fistp): it goes with the x87 block's wave, not X4's
+    x87_holders = set()
+    for b in blocks:
+        if b['detail'] == 'x87':
+            f = holder(b['file'], b['line'])
+            if f is not None:
+                x87_holders.add((b['file'], f.first))
     rows, fn_rows = [], {}
-    problems = []
 
     def add_fn(u, rel, reached_by, wave):
         nm = symbol_name(u)
@@ -525,6 +580,8 @@ def build():
         bid = f'{kind}:{short(rel)}#{ordinal[(rel, kind)]}'
         fn = holder(rel, b['line'])
         wave = wave_of(rel, kind, x87_files)
+        if kind == 'cw' and fn is not None and (rel, fn.first) in x87_holders:
+            wave = wave_of(rel, 'x87', x87_files)
         row = {'row': 'block', 'id': bid, 'kind': kind, 'file': short(rel), 'line': str(b['line']),
                'function': fn.name if fn else '?', 'address': '?', 'users': '?', 'wave': wave,
                'what': asm_text(rel, b['line'])}
@@ -548,15 +605,20 @@ def build():
                 add_fn(u, rel, bid, wave)
         rows.append(row)
 
-    ldf = ld_files()
+    ldf = ld_files(sites)
     for rel in sorted(ldf):
-        n, code_n, aliases = ldf[rel]
+        uses = ldf[rel]
+        kinds = collections.Counter(s['detail'] for s in uses)
+        names = sorted({s['token'] for s in uses if s['detail'] == 'alias'})
+        fns, outside = ld_functions(rel, uses)
         wave = wave_of(rel, 'ld', x87_files)
         rows.append({'row': 'ldfile', 'id': f'ldfile:{short(rel)}', 'kind': 'ld', 'file': short(rel), 'line': '-',
-                     'function': '-', 'address': '-', 'class': 'ld-file' if code_n or aliases else 'ld-comment-only',
-                     'what': f'grep {n}, code {code_n}, alias {",".join(aliases) or "-"}',
-                     'users': f'{sum(1 for _ in ld_functions(rel, aliases))} functions', 'wave': wave})
-        for f, direct, via in ld_functions(rel, aliases):
+                     'function': '-', 'address': '-', 'class': 'ld-file',
+                     'what': (f"uses {len(uses)}: spelled {kinds['spelled']}, alias {kinds['alias']}, "
+                              f"literal {kinds['literal']}; alias names {','.join(names) or '-'}"),
+                     'users': f'{len(fns)} functions; {len(outside)} uses outside a function', 'wave': wave})
+        for f, k in fns:
+            direct, via, lit = k['spelled'], k['alias'], k['literal']
             users, dead = users_of(rel, f)
             a = address_of(f)
             fid = f'ld:{short(rel)}#{f.name}'
@@ -568,7 +630,7 @@ def build():
                    'function': f.name if a is None or symbol_name(f) == f.name else f'{f.name} ({symbol_name(f)})',
                    'address': f'0x{a:X}' if a is not None else ('helper' if users else no_address(rel, dead)),
                    'class': 'ld-expr' if a is not None else 'ld-helper',
-                   'what': f'long double {direct}, alias {via}: {head}',
+                   'what': f'spelled {direct}, alias {via}, literal {lit}: {head}',
                    'users': (('itself' if a is not None else (fmt_users(users) if users else '0'))
                              + (f'; no address: {", ".join(sorted({d.name for d in dead}))}' if dead else '')),
                    'wave': wave}
@@ -587,9 +649,7 @@ def build():
         'cw': sum(1 for b in blocks if b['detail'] == 'cw'),
         'cw_files': len({b['file'] for b in blocks if b['detail'] == 'cw'}),
         'ld_files': len(ldf),
-        'ld_uses': sum(v[0] for v in ldf.values()),
-        'ld_code_uses': sum(v[1] for v in ldf.values()),
-        'ld_code_files': sum(1 for v in ldf.values() if v[1] or v[2]),
+        'ld_uses': sum(len(v) for v in ldf.values()),
     }
     return rows, counts, problems
 
@@ -648,7 +708,7 @@ def derive(rows):
 
 
 HEADER = """# The x87 map (unit X0-m, docs/x87-yield-round.md section 3), written by tools/x87_blocks.py; --check holds it to src/.
-# Rows: block (a live x87 or cw asm block of tools/width_census.py), ldfile (a file spelling `long double`),
+# Rows: block (a live x87 or cw asm block of tools/width_census.py), ldfile (a file with a long_double use of the census, code only),
 # ld (a function naming `long double` or its alias in code), fn (a function with an address that a block or ld row reaches).
 # Computed each run: every column but a fn row's group, reach and evidence and any row's notes, which are read by hand
 # and kept by id. A block or ld row's group and reach come from its users' fn rows (the weakest reach).
@@ -672,7 +732,7 @@ def write(path, rows):
 def summary(rows, counts):
     out = [f"x87 blocks {counts['x87']} in {counts['x87_files']} files; cw blocks {counts['cw']} in "
            f"{counts['cw_files']} files; long double files {counts['ld_files']}, uses {counts['ld_uses']} "
-           f"(in code {counts['ld_code_uses']}; files with it or an alias in code {counts['ld_code_files']})"]
+           f"(the census's long_double class: code only)"]
     blocks = [r for r in rows if r['row'] == 'block']
     for col in ('wave', 'class', 'reach'):
         c = collections.Counter((r['kind'], r[col]) for r in blocks)
@@ -724,9 +784,10 @@ def check(rows, old, counts, problems, out_name):
     if nb['x87'] != counts['x87'] or nb['cw'] != counts['cw']:
         bad.append(f"block rows x87 {nb['x87']}, cw {nb['cw']}; the census {counts['x87']}, {counts['cw']}")
     nl = [r for r in old if r.get('row') == 'ldfile']
-    luses = sum(int(re.match(r'grep (\d+)', r['what']).group(1)) for r in nl)
+    luses = sum(int(m.group(1)) if (m := re.match(r'uses (\d+)', r['what'])) else -10 ** 6 for r in nl)
     if len(nl) != counts['ld_files'] or luses != counts['ld_uses']:
-        bad.append(f"ldfile rows {len(nl)} / {luses} uses; grep {counts['ld_files']} / {counts['ld_uses']}")
+        bad.append(f"ldfile rows {len(nl)} / {luses} uses; the census's long_double "
+                   f"{counts['ld_files']} files / {counts['ld_uses']} uses")
     return bad
 
 
@@ -738,10 +799,12 @@ def main():
     ap.add_argument('--uncovered', action='store_true',
                     help="print the fn rows whose group does not run the blocks with varied inputs, "
                          "and the block and ld rows no function of BOF3.exe holds for want of a caller")
+    ap.add_argument('--scan', action='store_true',
+                    help=f'scan src/ with tools/width_census.py (about two minutes) instead of reading {CENSUS}')
     a = ap.parse_args()
     path = os.path.join(ROOT, a.out)
     old = load(path)
-    rows, counts, problems = build()
+    rows, counts, problems = build(a.scan)
     rows = derive(merge(rows, old))
     if a.uncovered:
         for r in uncovered(rows):
@@ -760,6 +823,9 @@ def main():
     print(summary(rows, counts))
     for p in problems:
         print(f'problem: {p}')
+    if any(p.startswith(CENSUS) for p in problems):
+        print(f'wrote nothing: {CENSUS} does not describe src/ (rerun tools/width_census.py, or pass --scan)')
+        return 1
     if not a.counts:
         write(path, rows)
         print(f'wrote {a.out}')
