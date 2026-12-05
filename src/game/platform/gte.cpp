@@ -90,7 +90,7 @@ std::int32_t DepthRamp(std::int32_t value) {
     const double scaled = static_cast<double>(num) / static_cast<double>(den) * 4096.0;
     // _ftol 0x5B9550 truncates to 64 bits; eax is the low half. |scaled| is at
     // most 2^43.
-    return static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(scaled)));
+    return static_cast<std::int32_t>(bof3::x87::Ftol(scaled));
 }
 
 std::int32_t MulWrap(std::int32_t a, std::int32_t b) {
@@ -228,11 +228,8 @@ void ProjectThroughFifos(const short* vertex) {
 
 // _ftol 0x5B9550: fistp to 64 bits, rounding toward zero, and the caller gets
 // the low half. Out of range - or a NaN - is the integer indefinite,
-// 0x8000000000000000, whose low half is 0.
-std::int32_t Ftol(double v) {
-    if (!(v < 9223372036854775808.0 && v >= -9223372036854775808.0)) return 0;
-    return static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(v)));
-}
+// 0x8000000000000000, whose low half is 0 (bof3::x87::Ftol, x87_convert.h).
+std::int32_t Ftol(double v) { return static_cast<std::int32_t>(bof3::x87::Ftol(v)); }
 
 struct Normal { std::int32_t x, y, z, length_squared; };
 
@@ -310,7 +307,7 @@ extern "C" int __cdecl Math_Ratan2(float y, float x) {
 extern "C" std::int32_t __cdecl Gte_SquareRoot0(std::int32_t n) {
     if (n < 0) return 0;
     const double root = std::sqrt(static_cast<double>(n));
-    return static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(root)));
+    return static_cast<std::int32_t>(bof3::x87::Ftol(root));
 }
 
 // originals 0x5A7AA0, 0x5A7AE0, 0x5A7B00: what the functions above read, set.
