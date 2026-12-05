@@ -719,10 +719,16 @@ The branch's ELF and `main`'s (`e0c7c3ed`), built in the same worktree.
   action near recipe frame 26,590 took about 100 frames longer, and round
   four's presses fell in the wrong menus; the main checkout's build of
   2026-11-27, a frame every 12). The owner recorded the ending again as
-  `tools/recipes/goodEnding.txt` (37,203 recipe frames; replayed to its last
-  line on that build, the staff roll and "Presented by" in its frames) and the
-  other answer as `badEnding.txt`; `myriaFightAndEnding.txt` is retired. The
-  takes at L8 and site 28 want `goodEnding`; not run here.
+  `tools/recipes/goodEnding.txt` (37,203 recipe frames) and the other answer
+  as `badEnding.txt`; `myriaFightAndEnding.txt` is retired. `goodEnding`
+  wants 1x: the staff roll waits on its music, so at `--speed 8` it ends
+  "done" on "Presented by" with the presses at the *Fin* and the clear save
+  missed (the owner, 2026-12-05; the 8x replay here showed just that). Two
+  1x replays here (the builds of 2026-11-27 and 2026-11-30, no ini, MP3
+  music) both crashed in the fight at recipe frame 15,137 - `Task_Sleep`
+  returning into samples written across `Task_StackTop`; not traced - so
+  the *Fin* and the save are the owner's recording's word, not replayed
+  here. The takes at L8 and site 28 want `goodEnding` at 1x; not run.
 - **The census's own disagreements on that route** (`main` and this branch
   alike, 4,118 counts): after the lost fight the title runs, and task 0's
   chain holds a stale `TitleTask_Run+0x88` word above `FieldTaskLoop`

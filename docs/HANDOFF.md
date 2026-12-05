@@ -75,7 +75,8 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
    frames 9, 23, 24; L3 to L7 each taken from a chapter-jump craft (`chapter_jump.py` `y2b3`..`y2b7`) and loaded
    portable equal tick for tick; the state hash as `main`'s on the eight routes (Y1's two known differences). **Owed:**
    L8 and site 28 are not taken - `myriaFightAndEnding` lost a fight and went to the title on `main` too; the owner's
-   `tools/recipes/goodEnding.txt` (2026-12-05) plays the ending and is the route for both takes; frame 9 (mode 4) is in no take; the desktop's i686 `codegen_same.py` and shadow
+   `tools/recipes/goodEnding.txt` (2026-12-05) plays the ending and is the route for both takes, at 1x only
+   ([`yield-site-record.md`](yield-site-record.md) 9's note of that date, and the crash two 1x replays met); frame 9 (mode 4) is in no take; the desktop's i686 `codegen_same.py` and shadow
    suite. **Y2c, the objects, is built on branch `yield/y2c`** (2026-12-05, the laptop;
    [`yield-site-record.md`](yield-site-record.md) 10): leaf L2 (the Flier's gift) and frames 3-8, 10-13, 15-22, 25,
    29, 30; `genmelFlier.txt` (`--env BOF3X_TEXT_SPEED=1`) reaches L2 under frames 13, 12, 10, 8, and its takes load
