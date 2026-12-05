@@ -546,9 +546,9 @@ Args Generate(unsigned k, State& input) {
     return x;
 }
 
-// Math_Ratan2 alone: the copy (with the real _ftol) and ours under the same
-// control word - 0x027F as in game, 0x037F and 0x007F too - on quadrant
-// boundaries, signed zeros, infinities, NaNs, denormals and random floats.
+// Math_Ratan2 alone: the copy (with the real _ftol) and ours under the game's
+// control word 0x027F, on quadrant boundaries, signed zeros, infinities,
+// NaNs, denormals and random floats; the word must come back as it was.
 unsigned short ControlWord() {
     unsigned short cw;
     __asm__ volatile("fnstcw %0" : "=m"(cw));
@@ -567,7 +567,11 @@ unsigned FuzzRatan2(void* clone, unsigned rounds) {
                                    0x80000001u, 0x007FFFFFu, 0x7F7FFFFFu, 0xFF7FFFFFu, 0x47000000u, 0xC7000000u,
                                    0x46FFFE00u, 0xC7000100u, 0x3F000000u, 0x34000000u};
     constexpr unsigned kSeeds = sizeof seeds / sizeof seeds[0];
-    const unsigned short words[] = {0x027F, 0x037F, 0x007F};
+    // 0x027F alone (the x87 round, wave X1): Capcom's code never writes the
+    // word (docs/x87-control-word.md 2), and ours is double arithmetic that
+    // does not read it, so the rounds this ran under 0x037F and 0x007F no
+    // longer tested anything the game does.
+    constexpr unsigned short kGameWord = 0x027F;
     const unsigned short saved = ControlWord();
     unsigned bad = 0;
     for (unsigned round = 0; round < rounds; ++round) {
@@ -578,7 +582,7 @@ unsigned FuzzRatan2(void* clone, unsigned rounds) {
         case 2: by = Next(); bx = Next(); break;
         default: by = Bits(static_cast<float>(static_cast<int>(Next() % 2001) - 1000)); bx = Bits(static_cast<float>(static_cast<int>(Next() % 2001) - 1000)); break;
         }
-        const unsigned short cw = words[round % 7 == 0 ? 1 + (round / 7) % 2 : 0];
+        const unsigned short cw = kGameWord;
         SetControlWord(cw);
         const int a = theirs(Float(by), Float(bx));
         const unsigned short after_a = ControlWord();
