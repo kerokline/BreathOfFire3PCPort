@@ -12,8 +12,8 @@
 // random state with its boundaries seeded; Capcom's copy, then from the same
 // state ours; the log of calls, the vertices each DrawPrimitive was handed,
 // every byte of state either could touch and the return value compared. The
-// x87 functions run under a control word picked per round from 0x027F (the
-// game's, measured), 0x007F and 0x037F.
+// x87 functions run under 0x027F, the game's word (measured); 0x007F and
+// 0x037F went with d3d.cpp's asm (the x87 round, wave X1).
 //
 // The stand-ins write what the real callees write where the caller reads it
 // again (the colour pair, a palette, a surface and its description) - and,
@@ -68,7 +68,7 @@ unsigned short GetControlWord() {
     return cw;
 }
 void SetControlWord(unsigned short cw) { __asm__ volatile("fldcw %0" : : "m"(cw)); }
-const unsigned short kControlWords[] = {0x027F, 0x007F, 0x037F};
+const unsigned short kControlWords[] = {0x027F, 0x027F, 0x027F};   // was 0x027F, 0x007F, 0x037F: d3d.cpp's x87 is C++ that reads no word, and Capcom's game code runs only under 0x027F (x87-control-word.md 2; docs/x87-yield-round.md 8)
 
 // --- the state -------------------------------------------------------------
 
@@ -455,7 +455,7 @@ unsigned FuzzHandler(const Handler& h, DrawFn theirs, unsigned rounds) {
 }
 
 // D3d_FlattenFT3 and D3d_PageTexel4 on their own: every argument, the pixel
-// format and the palette seeded, under the three control words.
+// format and the palette seeded, under the game's control word.
 unsigned FuzzFlatten(FlattenFn flatten, TexelFn texel, unsigned rounds) {
     unsigned bad = 0;
     unsigned char prim[0x40], prim_start[0x40], prim_theirs[0x40];
@@ -897,7 +897,7 @@ void SelfTest() {
     Restore(g_saved);
     std::memcpy(At(Gfx_VramShadow_addr), g_vram_saved, kVramBytes);
 
-    bof3::Log("shadow      d3d_rest self-test: five handlers %u rounds each under three control words (POLY_FT3 one "
+    bof3::Log("shadow      d3d_rest self-test: five handlers %u rounds each under the game's word (POLY_FT3 one "
               "texel %u), D3d_FlattenFT3 / D3d_PageTexel4 %u, D3d_SetAlphaModulate %u, D3d_AfterDraw %u (off %u, "
               "creation failed %u, first narrow %u / wide %u, a lock failed %u, copied 16-bit %u / 32-bit %u), "
               "Gfx_StoreImage %u (nothing %u, odd width %u, rectangle overwritten %u)",

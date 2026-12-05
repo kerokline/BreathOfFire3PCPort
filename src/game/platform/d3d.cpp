@@ -6,7 +6,6 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
-#include <emmintrin.h>
 #include <string>
 #include <type_traits>
 
@@ -37,6 +36,7 @@
 #include "game/map_rim.h"
 #include "game/msgbox.h"
 #include "game/pause_text.h"
+#include "game/platform/x87_convert.h"
 #include "game/psx_rest_callees.h"
 #include "game/quad_far_edge.h"
 #include "game/quick_menu.h"
@@ -77,6 +77,175 @@
 #include "render/render_backend.h"
 #include "render/render_shim.h"
 #include "os/os.h"
+
+namespace {
+
+// --- Capcom's x87 arithmetic in portable C++ (the x87 round, wave X1;
+// docs/x87-yield-round.md sections 2 and 8, docs/x87-control-word.md 2) ---
+//
+// Capcom's code runs under the control word 0x027F: each fadd, fsub, fmul and
+// fdiv rounds its result to a 53-bit significand, to nearest, keeping the
+// x87's wide exponent. Every chain this file transcribes starts from float or
+// 32-bit integer operands and stays far inside a double's exponent range (no
+// result above 2^300 in size, none nonzero below 2^-300), so each instruction
+// is the one `double` operation, rounded once, on every target (SSE2 on i686
+// and x86-64, NEON on ARM64; no contraction, -ffp-contract=off); and an `fstp
+// dword` is one rounding of that double to a float. A chain is written as its
+// instructions, in Capcom's order: Fld, then one call per instruction.
+//
+// What the double operation does not give alike on every target is the NaN,
+// so the NaN cases are made from the bits, as the x87 makes them:
+// - fld of a float quiets a signalling NaN (the quiet bit set, payload kept);
+// - with one NaN operand the result is that NaN, quieted;
+// - with two, a signalling NaN in memory against the quiet NaN on the stack
+//   gives the stack's; otherwise the larger significand, and of two equal
+//   significands the positive one;
+// - an invalid operation of two numbers (0 * inf, inf - inf, 0 / 0,
+//   inf / inf) gives the indefinite, 0xFFF8000000000000 (0xFFC00000 stored).
+// SSE2 takes the first operand of two NaNs, and NEON makes a positive default
+// NaN. Measured on the desktop's x87 under 0x027F: scratch probe
+// x1d-scratch/nan_probe.cpp, 1.79 M NaN operand pairs, 0 differ.
+namespace x87op {
+
+// A value in an x87 register under 0x027F.
+struct St {
+    double v;
+};
+
+inline bool IsNanF(std::uint32_t b) { return (b & 0x7FFFFFFFu) > 0x7F800000u; }
+inline bool IsNan(double d) { return (std::bit_cast<std::uint64_t>(d) & 0x7FFFFFFFFFFFFFFFull) > 0x7FF0000000000000ull; }
+
+// A float as an x87 register holds it: exact, a NaN quiet with its payload.
+inline double Widen(std::uint32_t b) {
+    if (!IsNanF(b)) return static_cast<double>(std::bit_cast<float>(b));
+    return std::bit_cast<double>(std::uint64_t{b >> 31} << 63 | 0x7FF8000000000000ull | std::uint64_t{b & ((std::uint32_t{1} << 23) - 1)} << 29);
+}
+
+// Of two quiet NaNs: the larger significand; at equal ones the positive.
+inline double Larger(double a, double b) {
+    const std::uint64_t x = std::bit_cast<std::uint64_t>(a), y = std::bit_cast<std::uint64_t>(b);
+    const std::uint64_t fx = x & 0xFFFFFFFFFFFFFull, fy = y & 0xFFFFFFFFFFFFFull;
+    if (fx != fy) return fx > fy ? a : b;
+    return (x >> 63) == 0 ? a : b;
+}
+
+// The x87's indefinite, the negative quiet NaN an invalid operation gives.
+// SSE2 gives the same; ARM64 a positive one. (Same name and meaning as
+// sound.cpp's, X1-s; the coordinator moves both to x87_convert.h.)
+inline double Indefinite() { return std::bit_cast<double>(0xFFF8000000000000ull); }
+
+// r, the double result of an x87 operation on the numbers or NaNs a and b:
+// a NaN made of two numbers (0 / 0, inf - inf, 0 * inf) is the indefinite.
+inline double X87Nan(double r, double a, double b) { return IsNan(r) && !IsNan(a) && !IsNan(b) ? Indefinite() : r; }
+
+enum class Op { kAdd, kSub, kSubr, kMul, kDiv };
+
+// st(0) op b: b the other operand as a register holds it, `b_signalling` when
+// it is a float signalling NaN read from memory.
+inline St Apply(St a, double b, bool b_signalling, Op op) {
+    const bool an = IsNan(a.v), bn = IsNan(b);
+    if (an || bn) {
+        if (!bn) return a;
+        if (!an) return {b};
+        if (b_signalling) return a;
+        return {Larger(a.v, b)};
+    }
+    double r = 0;
+    switch (op) {
+    case Op::kAdd: r = a.v + b; break;
+    case Op::kSub: r = a.v - b; break;
+    case Op::kSubr: r = b - a.v; break;
+    case Op::kMul: r = a.v * b; break;
+    case Op::kDiv: r = a.v / b; break;
+    }
+    return {X87Nan(r, a.v, b)};
+}
+
+inline St Mem(St a, float m, Op op) {
+    const std::uint32_t b = std::bit_cast<std::uint32_t>(m);
+    return Apply(a, Widen(b), IsNanF(b) && (b & std::uint32_t{1} << 22) == 0   /* the float quiet bit */, op);
+}
+
+// fld dword m
+inline St Fld(float m) { return {Widen(std::bit_cast<std::uint32_t>(m))}; }
+// fild dword m: exact
+inline St Fild(std::int32_t m) { return {static_cast<double>(m)}; }
+// fild qword m, for a value below 2^32 (Capcom's zero-extended dword): exact
+inline St FildQ(std::uint32_t m) { return {static_cast<double>(m)}; }
+// fadd / fsub / fsubr / fmul / fdiv dword m
+inline St Fadd(St a, float m) { return Mem(a, m, Op::kAdd); }
+inline St Fsub(St a, float m) { return Mem(a, m, Op::kSub); }
+inline St Fsubr(St a, float m) { return Mem(a, m, Op::kSubr); }
+inline St Fmul(St a, float m) { return Mem(a, m, Op::kMul); }
+inline St Fdiv(St a, float m) { return Mem(a, m, Op::kDiv); }
+// fimul / fidiv dword m: the integer exact, never a NaN
+inline St Fimul(St a, std::int32_t m) { return Apply(a, static_cast<double>(m), false, Op::kMul); }
+inline St Fidiv(St a, std::int32_t m) { return Apply(a, static_cast<double>(m), false, Op::kDiv); }
+// Two registers, both quiet if NaNs: fmulp st(1) is st(1) * st(0)
+inline St Fmul(St a, St b) { return Apply(a, b.v, false, Op::kMul); }
+
+// fstp dword: one rounding to nearest; a NaN keeps its sign and top payload.
+inline float Fstp(St a) {
+    if (!IsNan(a.v)) return static_cast<float>(a.v);
+    const std::uint64_t x = std::bit_cast<std::uint64_t>(a.v);
+    return std::bit_cast<float>(static_cast<std::uint32_t>(x >> 63) << 31 | 0x7F800000u | static_cast<std::uint32_t>((x & 0xFFFFFFFFFFFFFull) >> 29));
+}
+
+// call _ftol (0x5B9550): toward zero to 64 bits, the low dword
+inline std::uint32_t Ftol(St a) { return bof3::x87::Ftol(a.v); }
+
+}  // namespace x87op
+
+
+// fld a; fmul b; fstp
+inline float X87Mul(float a, float b) { return x87op::Fstp(x87op::Fmul(x87op::Fld(a), b)); }
+
+// fld a; fdiv b; fstp
+inline float X87Div(float a, float b) { return x87op::Fstp(x87op::Fdiv(x87op::Fld(a), b)); }
+
+// fld a; fstp - a copy, except that a signalling NaN comes out quiet
+inline float X87Pass(float a) { return x87op::Fstp(x87op::Fld(a)); }
+
+// fld a; fadd b; fmul c; fstp - (a + b) * c, one rounding after each
+inline float X87AddMul(float a, float b, float c) { return x87op::Fstp(x87op::Fmul(x87op::Fadd(x87op::Fld(a), b), c)); }
+
+// fild i; fadd b; fmul c; fstp - (i + b) * c
+inline float X87IntAddMul(std::int32_t i, float b, float c) { return x87op::Fstp(x87op::Fmul(x87op::Fadd(x87op::Fild(i), b), c)); }
+
+// fild i; fmul s; fadd b (or fsubr b: b - that); fmul c; fstp
+inline float X87IntMulAddMul(std::int32_t i, float s, float b, float c, bool subtract) {
+    const x87op::St is = x87op::Fmul(x87op::Fild(i), s);
+    return x87op::Fstp(x87op::Fmul(subtract ? x87op::Fsubr(is, b) : x87op::Fadd(is, b), c));
+}
+
+// fld k; fidiv n; fstp - k / n, n an integer (the original's fild of a u16,
+// or its fild and fstp to a float, which is exact)
+inline float X87DivInt(float k, std::int32_t n) { return x87op::Fstp(x87op::Fidiv(x87op::Fld(k), n)); }
+
+// fild e; fsub k; fidiv n; fstp - (e - k) / n
+inline float X87IntSubDivInt(std::int32_t e, float k, std::int32_t n) { return x87op::Fstp(x87op::Fidiv(x87op::Fsub(x87op::Fild(e), k), n)); }
+
+// fild i; fmul k; fstp
+inline float X87IntMul(std::int32_t i, float k) { return x87op::Fstp(x87op::Fmul(x87op::Fild(i), k)); }
+
+// fld a; fmul b; _ftol
+inline std::uint32_t X87MulFtol(float a, float b) { return x87op::Ftol(x87op::Fmul(x87op::Fld(a), b)); }
+
+// fild i; fmul b; _ftol
+inline std::uint32_t X87IntMulFtol(std::int32_t i, float b) { return x87op::Ftol(x87op::Fmul(x87op::Fild(i), b)); }
+
+// fild qword chan; fild dword c; fmul k; fmulp st(1); _ftol - D3d_FlattenFT3's
+// red: chan * (c * k). Capcom's qword is the channel's dword with a zero high
+// dword (0x5A0972, 0x5A098C), below 2^32, so exact in a double.
+inline std::uint32_t X87RedFtol(std::uint32_t chan, std::int32_t c, float k) {
+    return x87op::Ftol(x87op::Fmul(x87op::FildQ(chan), x87op::Fmul(x87op::Fild(c), k)));
+}
+
+// fild dword c; fmul k; fimul dword chan; _ftol - its green and blue
+inline std::uint32_t X87FimulFtol(std::int32_t c, float k, std::int32_t chan) { return x87op::Ftol(x87op::Fimul(x87op::Fmul(x87op::Fild(c), k), chan)); }
+// --- end of the handlers' x87 helpers ---
+
+}  // namespace
 
 namespace {
 
@@ -126,23 +295,6 @@ void PutLongBattleDraw(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloatBattleDraw(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
 
-// --- the x87 sequences, as the handlers execute them (d3d_draw.cpp and
-// field_misc.cpp have the same; each rounds to the control word's precision
-// exactly as Capcom's) ---
-// fld a; fmul b; fstp
-inline float X87MulBattleDraw(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
-
-// fld a; fdiv b; fstp
-inline float X87DivBattleDraw(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
-
 // D3d_Device, read afresh before every COM call as the original does.
 void** DeviceBattleDraw() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(AtBattleDraw(::bof3::Img(D3d_Device_addr)))); }
 
@@ -170,10 +322,10 @@ battle_draw::U DrawModeBattleDraw() { return LongBattleDraw(AtBattleDraw(::bof3:
 // sx, sy = the scales times the corner's float x, y; sz its z as it is (a mov);
 // rhw = 0.1 / z; the diffuse as given. Specular, tu and tv are not written.
 void PutCorner(unsigned char* out, const unsigned char* xyz, battle_draw::U diffuse) {
-    PutFloatBattleDraw(out + 0x00, X87MulBattleDraw(D3d_ScaleX, FloatBattleDraw(xyz)));
-    PutFloatBattleDraw(out + 0x04, X87MulBattleDraw(D3d_ScaleY, FloatBattleDraw(xyz + 4)));
+    PutFloatBattleDraw(out + 0x00, X87Mul(D3d_ScaleX, FloatBattleDraw(xyz)));
+    PutFloatBattleDraw(out + 0x04, X87Mul(D3d_ScaleY, FloatBattleDraw(xyz + 4)));
     PutLongBattleDraw(out + 0x08, LongBattleDraw(xyz + 8));
-    PutFloatBattleDraw(out + 0x0C, X87DivBattleDraw(FloatBattleDraw(AtBattleDraw(battle_draw::kRhwNumerator)), FloatBattleDraw(xyz + 8)));
+    PutFloatBattleDraw(out + 0x0C, X87Div(FloatBattleDraw(AtBattleDraw(battle_draw::kRhwNumerator)), FloatBattleDraw(xyz + 8)));
     PutLongBattleDraw(out + 0x10, diffuse);
 }
 
@@ -231,65 +383,6 @@ void PutWord(unsigned char* p, U v) {
 void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
-
-// fld a; fmul b; fstp
-inline float X87Mul(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
-
-// fld a; fdiv b; fstp
-inline float X87Div(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
-
-// fld a; fstp - a copy, except that a signalling NaN comes out quiet
-inline float X87Pass(float a) {
-    float r;
-    __asm__ volatile("flds %1\n\tfstps %0" : "=m"(r) : "m"(a) : "st");
-    return r;
-}
-
-// fld a; fadd b; fmul c; fstp - (a + b) * c
-inline float X87AddMul(float a, float b, float c) {
-    float r;
-    __asm__ volatile("flds %1\n\tfadds %2\n\tfmuls %3\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b), "m"(c) : "st");
-    return r;
-}
-
-// fild i; fmul s; fadd b (or fsubr b: b - that); fmul c; fstp
-inline float X87IntMulAddMul(std::int32_t i, float s, float b, float c, bool subtract) {
-    float r;
-    if (subtract)
-        __asm__ volatile("fildl %1\n\tfmuls %2\n\tfsubrs %3\n\tfmuls %4\n\tfstps %0"
-                         : "=m"(r)
-                         : "m"(i), "m"(s), "m"(b), "m"(c)
-                         : "st");
-    else
-        __asm__ volatile("fildl %1\n\tfmuls %2\n\tfadds %3\n\tfmuls %4\n\tfstps %0"
-                         : "=m"(r)
-                         : "m"(i), "m"(s), "m"(b), "m"(c)
-                         : "st");
-    return r;
-}
-
-// k / n, n an integer (exactly representable: the original's fild, or fild and
-// fstp to a float, of a u16)
-inline float X87DivInt(float k, std::int32_t n) {
-    float r;
-    __asm__ volatile("flds %1\n\tfidivl %2\n\tfstps %0" : "=m"(r) : "m"(k), "m"(n) : "st");
-    return r;
-}
-
-// fild e; fsub k; then / n
-inline float X87IntSubDivInt(std::int32_t e, float k, std::int32_t n) {
-    float r;
-    __asm__ volatile("fildl %1\n\tfsubs %2\n\tfidivl %3\n\tfstps %0" : "=m"(r) : "m"(e), "m"(k), "m"(n) : "st");
-    return r;
-}
 
 // D3d_Device, read afresh before every COM call as the original does.
 void** Device() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))); }
@@ -554,6 +647,18 @@ unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 U Addr(const void* p) { return Low32(p); }
 
+float Float(const unsigned char* p) {
+    float v;
+    std::memcpy(&v, p, sizeof v);
+    return v;
+}
+
+float FloatAt(U address) { return Float(At(address)); }
+
+void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
+
+void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
+
 U Word(const unsigned char* p) {
     std::uint16_t v;
     std::memcpy(&v, p, sizeof v);
@@ -570,101 +675,6 @@ U Long(const unsigned char* p) {
     U v;
     std::memcpy(&v, p, sizeof v);
     return v;
-}
-
-float Float(const unsigned char* p) {
-    float v;
-    std::memcpy(&v, p, sizeof v);
-    return v;
-}
-
-float FloatAt(U address) { return Float(At(address)); }
-
-void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
-
-void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
-
-// fld a; fmul b; fstp
-inline float X87Mul(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
-
-// fld a; fdiv b; fstp
-inline float X87Div(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
-
-// fld a; fstp - a copy, except that a signalling NaN comes out quiet
-inline float X87Pass(float a) {
-    float r;
-    __asm__ volatile("flds %1\n\tfstps %0" : "=m"(r) : "m"(a) : "st");
-    return r;
-}
-
-// fild i; fmul k; fstp
-inline float X87IntMul(std::int32_t i, float k) {
-    float r;
-    __asm__ volatile("fildl %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(i), "m"(k) : "st");
-    return r;
-}
-
-// The CRT's _ftol 0x5B9550 on st0: round toward zero set in a copy of the
-// control word for one fistp to 64 bits, the word put back; the low dword.
-#define BOF3X_FTOL                       \
-    "fnstcw %[saved]\n\t"                \
-    "movw %[saved], %%ax\n\t"            \
-    "orb $0x0C, %%ah\n\t"                \
-    "movw %%ax, %[truncating]\n\t"       \
-    "fldcw %[truncating]\n\t"            \
-    "fistpll %[result]\n\t"              \
-    "fldcw %[saved]\n\t"
-
-// fld a; fmul b; _ftol
-inline U X87MulFtol(float a, float b) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile("flds %[a]\n\tfmuls %[b]\n\t" BOF3X_FTOL
-                     : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-                     : [a] "m"(a), [b] "m"(b)
-                     : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
-}
-
-// fild i; fmul b; _ftol
-inline U X87IntMulFtol(std::int32_t i, float b) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile("fildl %[i]\n\tfmuls %[b]\n\t" BOF3X_FTOL
-                     : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-                     : [i] "m"(i), [b] "m"(b)
-                     : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
-}
-
-// fild qword chan; fild dword c; fmul k; fmulp st(1); _ftol - D3d_FlattenFT3's red
-inline U X87RedFtol(std::int64_t chan, std::int32_t c, float k) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile("fildll %[chan]\n\tfildl %[c]\n\tfmuls %[k]\n\tfmulp %%st, %%st(1)\n\t" BOF3X_FTOL
-                     : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-                     : [chan] "m"(chan), [c] "m"(c), [k] "m"(k)
-                     : "eax", "st", "st(1)", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
-}
-
-// fild dword c; fmul k; fimul dword chan; _ftol - its green and blue
-inline U X87FimulFtol(std::int32_t c, float k, std::int32_t chan) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile("fildl %[c]\n\tfmuls %[k]\n\tfimull %[chan]\n\t" BOF3X_FTOL
-                     : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-                     : [chan] "m"(chan), [c] "m"(c), [k] "m"(k)
-                     : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
 }
 
 // D3d_Device, read afresh before every call as the original does.
@@ -983,22 +993,6 @@ void PutLongFieldMisc(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloatFieldMisc(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
 
-// --- the x87 sequences, as the draw handlers execute them (d3d_draw.cpp has the
-// same; each rounds to the control word's precision exactly as Capcom's) ---
-// fld a; fmul b; fstp
-inline float X87MulFieldMisc(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
-
-// fld a; fdiv b; fstp
-inline float X87DivFieldMisc(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
-
 // D3d_Device, read afresh before every COM call as the original does.
 void** DeviceFieldMisc() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(AtFieldMisc(::bof3::Img(D3d_Device_addr)))); }
 
@@ -1022,10 +1016,10 @@ field_misc::U DrawModeFieldMisc() { return LongFieldMisc(AtFieldMisc(::bof3::Img
 // sx, sy = the scales times the corner's float x, y; sz its z as it is (a mov);
 // rhw = 0.1 / z. Diffuse as given; specular, tu and tv are not written.
 void PutFlatCorner(unsigned char* out, const unsigned char* xyz, field_misc::U diffuse) {
-    PutFloatFieldMisc(out + 0x00, X87MulFieldMisc(D3d_ScaleX, FloatFieldMisc(xyz)));
-    PutFloatFieldMisc(out + 0x04, X87MulFieldMisc(D3d_ScaleY, FloatFieldMisc(xyz + 4)));
+    PutFloatFieldMisc(out + 0x00, X87Mul(D3d_ScaleX, FloatFieldMisc(xyz)));
+    PutFloatFieldMisc(out + 0x04, X87Mul(D3d_ScaleY, FloatFieldMisc(xyz + 4)));
     PutLongFieldMisc(out + 0x08, LongFieldMisc(xyz + 8));
-    PutFloatFieldMisc(out + 0x0C, X87DivFieldMisc(FloatFieldMisc(AtFieldMisc(field_misc::kRhwNumerator)), FloatFieldMisc(xyz + 8)));
+    PutFloatFieldMisc(out + 0x0C, X87Div(FloatFieldMisc(AtFieldMisc(field_misc::kRhwNumerator)), FloatFieldMisc(xyz + 8)));
     PutLongFieldMisc(out + 0x10, diffuse);
 }
 
@@ -1221,15 +1215,15 @@ std::int32_t Short(const unsigned char* p) {
     return v;
 }
 
+void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
+
+void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
+
 U Long(const unsigned char* p) {
     U v;
     std::memcpy(&v, p, sizeof v);
     return v;
 }
-
-void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
-
-void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
 
 // The device, read afresh before every COM call as the original does.
 void** Device() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))); }
@@ -1333,18 +1327,6 @@ namespace {
 
 unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
-U Word(const unsigned char* p) {
-    std::uint16_t v;
-    std::memcpy(&v, p, sizeof v);
-    return v;
-}
-
-U Long(const unsigned char* p) {
-    U v;
-    std::memcpy(&v, p, sizeof v);
-    return v;
-}
-
 float Float(const unsigned char* p) {
     float v;
     std::memcpy(&v, p, sizeof v);
@@ -1357,39 +1339,16 @@ void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
 
-// fld a; fmul b; fstp
-inline float X87Mul(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfmuls %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
+U Word(const unsigned char* p) {
+    std::uint16_t v;
+    std::memcpy(&v, p, sizeof v);
+    return v;
 }
 
-// fld a; fdiv b; fstp
-inline float X87Div(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
-
-// fld a; fstp - a copy, except that a signalling NaN comes out quiet
-inline float X87Pass(float a) {
-    float r;
-    __asm__ volatile("flds %1\n\tfstps %0" : "=m"(r) : "m"(a) : "st");
-    return r;
-}
-
-// fld a; fadd b; fmul c; fstp - (a + b) * c, one rounding after each
-inline float X87AddMul(float a, float b, float c) {
-    float r;
-    __asm__ volatile("flds %1\n\tfadds %2\n\tfmuls %3\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b), "m"(c) : "st");
-    return r;
-}
-
-// fild i; fadd b; fmul c; fstp - (i + b) * c
-inline float X87IntAddMul(std::int32_t i, float b, float c) {
-    float r;
-    __asm__ volatile("fildl %1\n\tfadds %2\n\tfmuls %3\n\tfstps %0" : "=m"(r) : "m"(i), "m"(b), "m"(c) : "st");
-    return r;
+U Long(const unsigned char* p) {
+    U v;
+    std::memcpy(&v, p, sizeof v);
+    return v;
 }
 
 // D3d_Device, read afresh before the COM call as the original does.
@@ -1580,27 +1539,11 @@ struct Rect {
 
 // The Direct3D build's height for a texture narrower than the cells' extent:
 // `fild` the texture width, `fidiv` the used width, `fimul` the used height,
-// then the CRT's _ftol 0x5B9550 - round-toward-zero set in a copy of the
-// control word for one `fistp` to 64 bits (0x5A36FA..0x5A3713). Rounded at the
-// control word's precision, as the original; the caller keeps the low 16 bits.
+// then the CRT's _ftol 0x5B9550 - toward zero to 64 bits, the low dword
+// (0x5A36FA..0x5A3713). Each result rounded to 53 bits, as under the game's
+// 0x027F (the x87op core); the caller keeps the low 16 bits.
 U ScaledHeight(std::int32_t texture_width, std::int32_t used_width, std::int32_t used_height) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "fildl %[tw]\n\t"
-        "fidivl %[uw]\n\t"
-        "fimull %[uh]\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [tw] "m"(texture_width), [uw] "m"(used_width), [uh] "m"(used_height)
-        : "eax", "st");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
+    return x87op::Ftol(x87op::Fimul(x87op::Fidiv(x87op::Fild(texture_width), used_width), used_height));
 }
 
 // One pass over the cell records [first, first + count) onto the locked
@@ -3046,12 +2989,12 @@ std::int32_t D3d_DrawTile(const unsigned char* prim) {
     std::uint32_t diffuse;
     d3d_draw::g.prim_color(prim[4], prim[5], prim[6], prim[7], mode, &diffuse, nullptr);
     const float x = d3d_draw::Float(prim + 8), y = d3d_draw::Float(prim + 0xC), z = d3d_draw::Float(prim + 0x10);
-    const float left = d3d_draw::X87Mul(D3d_ScaleX, x);
-    const float top = d3d_draw::X87Mul(D3d_ScaleY, y);
+    const float left = X87Mul(D3d_ScaleX, x);
+    const float top = X87Mul(D3d_ScaleY, y);
     const float right = X87AddMul(d3d_draw::Float(prim + 0x14), x, D3d_ScaleX);
     const float bottom = X87AddMul(d3d_draw::Float(prim + 0x18), y, D3d_ScaleY);
-    const float sz = d3d_draw::X87Pass(z);
-    const float rhw = d3d_draw::X87Div(d3d_draw::FloatAt(d3d_draw::kRhwNumerator), z);
+    const float sz = X87Pass(z);
+    const float rhw = X87Div(d3d_draw::FloatAt(d3d_draw::kRhwNumerator), z);
     const float xs[4] = {left, right, left, right}, ys[4] = {top, top, bottom, bottom};
     for (d3d_draw::U i = 0; i < 4; ++i) {
         unsigned char* out = d3d_draw::Vertex(i);
@@ -3088,11 +3031,11 @@ std::int32_t D3d_DrawTile1(const unsigned char* prim) {
     d3d_rest::g.prim_color(prim[4], prim[5], prim[6], prim[7], d3d_rest::DrawMode(), &diffuse, nullptr);
     if (g_tile1_quad != 0) {
         const float x = d3d_rest::Float(prim + 8), y = d3d_rest::Float(prim + 0xC), z = d3d_rest::Float(prim + 0x10);
-        const float left = d3d_rest::X87Mul(D3d_ScaleX, x);
-        const float top = d3d_rest::X87Mul(D3d_ScaleY, y);
-        const float right = d3d_rest::X87Mul(D3d_ScaleX, x + 1.0f);
-        const float bottom = d3d_rest::X87Mul(D3d_ScaleY, y + 1.0f);
-        const float rhw = d3d_rest::X87Div(d3d_rest::FloatAt(d3d_rest::kRhwNumerator), z);
+        const float left = X87Mul(D3d_ScaleX, x);
+        const float top = X87Mul(D3d_ScaleY, y);
+        const float right = X87Mul(D3d_ScaleX, x + 1.0f);
+        const float bottom = X87Mul(D3d_ScaleY, y + 1.0f);
+        const float rhw = X87Div(d3d_rest::FloatAt(d3d_rest::kRhwNumerator), z);
         const float xs[4] = {left, right, left, right}, ys[4] = {top, top, bottom, bottom};
         for (d3d_rest::U i = 0; i < 4; ++i) {
             unsigned char* out = d3d_rest::Vertex(i);
@@ -3990,7 +3933,12 @@ extern "C" int __cdecl Snd_Init(void* hwnd) {
     return 0;
 }
 
+namespace d3d_draw {
+void X87EdgeTest();   // d3d_x87_fuzz.cpp: the handlers' x87 edges against Capcom's copies
+}  // namespace d3d_draw
+
 void D3d_Inject() {
+    if (bof3::WantsShadow("d3d_x87")) d3d_draw::X87EdgeTest();   // before the handlers below are injected
     BOF3_INJECT(Gfx_ClearImage);
     BOF3_INJECT(Gfx_InvalidateTextures);
     BOF3_INJECT(Gfx_StoreImage);
