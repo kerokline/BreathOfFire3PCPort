@@ -21,6 +21,7 @@
 #include "game/labels.h"
 #include "game/lang_layout.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/rest_3e.h"
@@ -215,7 +216,7 @@ unsigned SphereVertex(U n) {
     return n;
 }
 
-using LD = long double;
+namespace x87 = bof3::x87;
 
 U ULRest3e(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
 
@@ -232,19 +233,32 @@ void Copy12Rest3e(unsigned char* to, const unsigned char* from) {
     for (unsigned i = 0; i < 12; i += 4) SetUL(to + i, ULRest3e(from + i));
 }
 
-// --- x87 as the original has it (effect_3a.cpp's form): `fld dword` through
-// inline assembly, every operation in long double at the game's control word,
-// `fstp dword` out.
-LD F(const void* p) {
-    LD r;
-    __asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-    return r;
+// --- x87 as the original has it, in x87_ops.h's form: `fld dword` (F) and
+// `fild dword` (I) onto the stack, each `fadd` / `fsub dword [p]` one double
+// rounding with the float as the x87 reads it (Add, Sub), `fstp dword` one
+// rounding to a float (StF).
+x87::St F(const void* p) {
+    float f;
+    std::memcpy(&f, p, sizeof f);
+    return x87::Fld(f);
 }
 
-LD I(std::int32_t v) { return static_cast<LD>(v); }
+x87::St Add(x87::St a, const void* p) {
+    float f;
+    std::memcpy(&f, p, sizeof f);
+    return x87::Fadd(a, f);
+}
 
-void StF(unsigned char* p, LD v) {
-    const float f = static_cast<float>(v);
+x87::St Sub(x87::St a, const void* p) {
+    float f;
+    std::memcpy(&f, p, sizeof f);
+    return x87::Fsub(a, f);
+}
+
+x87::St I(std::int32_t v) { return x87::Fild(v); }
+
+void StF(unsigned char* p, x87::St v) {
+    const float f = x87::Fstp(v);
     std::memcpy(p, &f, sizeof f);
 }
 
@@ -992,14 +1006,14 @@ extern "C" void __cdecl EffectGlowSparks_Draw(unsigned char* spark) {
         SetUL(p + 8, ULRest3e(o));
         SetUL(p + 0xC, ULRest3e(o + 4));
         U d = Sar(Mul(static_cast<U>(SH_CALL(Math_Cos)(static_cast<int>(angle))), radius), 12);
-        StF(p + 0x18, I(static_cast<std::int32_t>(d)) + F(o));
+        StF(p + 0x18, Add(I(static_cast<std::int32_t>(d)), o));
         d = Sar(Mul(static_cast<U>(SH_CALL(Math_Sin)(static_cast<int>(angle))), radius), 12);
         angle += 0x100;
-        StF(p + 0x1C, I(static_cast<std::int32_t>(d)) + F(o + 4));
+        StF(p + 0x1C, Add(I(static_cast<std::int32_t>(d)), o + 4));
         d = Sar(Mul(static_cast<U>(SH_CALL(Math_Cos)(static_cast<int>(angle))), radius), 12);
-        StF(p + 0x28, I(static_cast<std::int32_t>(d)) + F(o));
+        StF(p + 0x28, Add(I(static_cast<std::int32_t>(d)), o));
         d = Sar(Mul(static_cast<U>(SH_CALL(Math_Sin)(static_cast<int>(angle))), radius), 12);
-        StF(p + 0x2C, I(static_cast<std::int32_t>(d)) + F(o + 4));
+        StF(p + 0x2C, Add(I(static_cast<std::int32_t>(d)), o + 4));
         SetUL(p + 0x30, ULRest3e(o + 8));
         SetUL(p + 0x20, ULRest3e(o + 8));
         SetUL(p + 0x10, ULRest3e(o + 8));
@@ -1077,31 +1091,31 @@ extern "C" void __cdecl EffectGlowTrail_Draw(unsigned char* trail) {
         SetUL(prim + 8, ULRest3e(p));
         SetUL(prim + 0xC, ULRest3e(p + 4));
         U v = Turn(SH_CALL(Math_Cos)(static_cast<int>(Word(p + 0xC) + 0x400u)), p);
-        StF(prim + 0x18, I(static_cast<std::int32_t>(v)) + F(p));
+        StF(prim + 0x18, Add(I(static_cast<std::int32_t>(v)), p));
         v = Turn(SH_CALL(Math_Sin)(static_cast<int>(Word(p + 0xC) + 0x400u)), p);
-        StF(prim + 0x1C, I(static_cast<std::int32_t>(v)) + F(p + 4));
+        StF(prim + 0x1C, Add(I(static_cast<std::int32_t>(v)), p + 4));
         SetUL(prim + 0x28, ULRest3e(q));
         SetUL(prim + 0x2C, ULRest3e(q + 4));
         v = Turn(SH_CALL(Math_Cos)(static_cast<int>(Word(q + 0xC) + 0x400u)), q);
-        StF(prim + 0x38, I(static_cast<std::int32_t>(v)) + F(q));
+        StF(prim + 0x38, Add(I(static_cast<std::int32_t>(v)), q));
         v = Turn(SH_CALL(Math_Sin)(static_cast<int>(Word(q + 0xC) + 0x400u)), q);
         const auto next = static_cast<unsigned char>(shade - 4);
         prim[6] = prim[5] = prim[4] = shade;
         prim[0x16] = prim[0x15] = prim[0x14] = 0;
-        StF(prim + 0x3C, I(static_cast<std::int32_t>(v)) + F(q + 4));
+        StF(prim + 0x3C, Add(I(static_cast<std::int32_t>(v)), q + 4));
         prim[0x26] = prim[0x25] = prim[0x24] = next;
         prim[0x36] = prim[0x35] = prim[0x34] = 0;
         SH_CALL(Gfx_CommitPrim)(1, 0x44);
         unsigned char* const copy = Gfx_PacketNext;
         std::memmove(copy, copy - 0x44, 0x44);
         v = Turn(SH_CALL(Math_Cos)(static_cast<int>(Word(p + 0xC) - 0x400u)), p);
-        StF(copy + 0x18, I(static_cast<std::int32_t>(v)) + F(p));
+        StF(copy + 0x18, Add(I(static_cast<std::int32_t>(v)), p));
         v = Turn(SH_CALL(Math_Sin)(static_cast<int>(Word(p + 0xC) - 0x400u)), p);
-        StF(copy + 0x1C, I(static_cast<std::int32_t>(v)) + F(p + 4));
+        StF(copy + 0x1C, Add(I(static_cast<std::int32_t>(v)), p + 4));
         v = Turn(SH_CALL(Math_Cos)(static_cast<int>(Word(q + 0xC) - 0x400u)), q);
-        StF(copy + 0x38, I(static_cast<std::int32_t>(v)) + F(q));
+        StF(copy + 0x38, Add(I(static_cast<std::int32_t>(v)), q));
         v = Turn(SH_CALL(Math_Sin)(static_cast<int>(Word(q + 0xC) - 0x400u)), q);
-        StF(copy + 0x3C, I(static_cast<std::int32_t>(v)) + F(q + 4));
+        StF(copy + 0x3C, Add(I(static_cast<std::int32_t>(v)), q + 4));
         SH_CALL(Gfx_CommitPrim)(1, 0x44);
         shade = next;
     }
@@ -1301,9 +1315,9 @@ extern "C" unsigned char __cdecl EffectDust_DrawColumn(const unsigned char* dust
     SetUL(pt + 8, (ULRest3e(dust + 0x14) << 8) + ULRest3e(dust + 0xC));
     SH_CALL(EffectGte_ProjectPoint)(Point(pt), Out(sc));
     const unsigned char* const k = At(at::kHalfWidth);
-    StF(p + 8, F(sc) - F(k));
+    StF(p + 8, Sub(F(sc), k));
     SetUL(p + 0xC, ULRest3e(sc + 4));
-    StF(p + 0x14, F(sc) + F(k));
+    StF(p + 0x14, Add(F(sc), k));
     SetUL(p + 0x18, ULRest3e(sc + 4));
     SetUL(p + 0x1C, ULRest3e(sc + 8));
     SetUL(p + 0x10, ULRest3e(sc + 8));
@@ -1317,9 +1331,9 @@ extern "C" unsigned char __cdecl EffectDust_DrawColumn(const unsigned char* dust
     }
     SetUL(pt + 8, low);
     SH_CALL(EffectGte_ProjectPoint)(Point(pt), Out(sc));
-    StF(p + 0x20, F(sc) - F(k));
+    StF(p + 0x20, Sub(F(sc), k));
     SetUL(p + 0x24, ULRest3e(sc + 4));
-    StF(p + 0x2C, F(sc) + F(k));
+    StF(p + 0x2C, Add(F(sc), k));
     SetUL(p + 0x30, ULRest3e(sc + 4));
     SetUL(p + 0x34, ULRest3e(sc + 8));
     SetUL(p + 0x28, ULRest3e(sc + 8));
