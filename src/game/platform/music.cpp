@@ -7,7 +7,6 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
-#include <emmintrin.h>
 #include <initializer_list>
 #include <malloc.h>
 #include <vector>
@@ -24,6 +23,7 @@
 #include "game/music_loops.h"
 #include "game/music_resume.h"
 #include "game/music_seq.h"
+#include "game/platform/x87_convert.h"
 #include "game/psx_rest_callees.h"
 #include "game/record_views.h"
 #include "game/records.h"
@@ -404,36 +404,33 @@ extern "C" void __cdecl SndBuf_Stop(void* buffer) {
     if (Playing(buffer, sound::Address(buffer))) sound::Method<sound::ComCall>(buffer, kStop)(buffer);
 }
 
+namespace {
+// The volume's arithmetic of SndBuf_SetVolume and Music_SetVolume after the
+// load: fmul m32 (1 / 127.0); fmul m32 10000.0; fsub m32 10000.0 (the image's
+// floats), then the CRT's _ftol 0x5B9550. Under the game's 0x027F each x87
+// result is rounded to 53 bits: one double operation each, in this order. No
+// NaN is made here (the constants are finite and not zero), and _ftol gives
+// 0 for any NaN.
+std::uint32_t Hundredths(double level) {
+    const double inverse = static_cast<double>(*Wide(const float*, static_cast<std::uint32_t>(sound::kInverse127At)));
+    const double scale = static_cast<double>(*Wide(const float*, static_cast<std::uint32_t>(sound::k10000At)));
+    const double unit = level * inverse;
+    const double scaled = unit * scale;
+    return bof3::x87::Ftol(scaled - scale);
+}
+}  // namespace
+
 // original 0x5A6C60: a voice's volume - level 0..127 as DirectSound
 // hundredths of a decibel, fild(level) * (1 / 127.0) * 10000.0 - 10000.0,
 // truncated as the CRT's _ftol 0x5B9550 does (round toward zero in a copy of
-// the control word for one fistp to 64 bits; the low dword). The x87 as the
-// original, on the image's own floats, so it rounds as the original under any
-// control word. Nothing for a null buffer.
+// the control word for one fistp to 64 bits; the low dword). In doubles, as
+// the original's x87 under 0x027F (Hundredths). Nothing for a null buffer.
 // As the original has it: the level is not clamped - above 127 asks for more
 // than 0, below 0 for less than -10000, which DirectSound refuses
 // (DSERR_INVALIDPARAM) and the original does not look at.
 extern "C" void __cdecl SndBuf_SetVolume(void* buffer, int level) {
     if (buffer == nullptr) return;
-    std::int64_t value;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "fildl %[level]\n\t"
-        "fmuls %[inverse]\n\t"
-        "fmuls %[scale]\n\t"
-        "fsubs %[scale]\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[value]\n\t"
-        "fldcw %[saved]\n\t"
-        : [value] "=m"(value), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [level] "m"(level), [inverse] "m"(*Wide(const float*, static_cast<std::uint32_t>(sound::kInverse127At))),
-          [scale] "m"(*Wide(const float*, static_cast<std::uint32_t>(sound::k10000At)))
-        : "eax", "st");
-    sound::Method<ComValue>(buffer, sound::kSetVolume)(buffer, static_cast<std::uint32_t>(static_cast<std::uint64_t>(value)));
+    sound::Method<ComValue>(buffer, sound::kSetVolume)(buffer, Hundredths(static_cast<double>(level)));   // fild m32: exact
 }
 
 // original 0x5A6C90: SndBuf_Stop, then Release.
