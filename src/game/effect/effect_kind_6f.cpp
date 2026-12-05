@@ -73,21 +73,9 @@ U FldSubFtol(const void* a, const void* b) {
 
 // `fld dword [a]; call _ftol`
 U FldFtol(const void* a) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "flds (%[a])\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [a] "r"(a)
-        : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
+    float m;
+    std::memcpy(&m, a, sizeof m);
+    return bof3::x87::Ftol(bof3::x87::Fld(m));
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + n]; jmp (or call)
