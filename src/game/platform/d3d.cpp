@@ -639,6 +639,18 @@ unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
 U Addr(const void* p) { return Low32(p); }
 
+float Float(const unsigned char* p) {
+    float v;
+    std::memcpy(&v, p, sizeof v);
+    return v;
+}
+
+float FloatAt(U address) { return Float(At(address)); }
+
+void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
+
+void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
+
 U Word(const unsigned char* p) {
     std::uint16_t v;
     std::memcpy(&v, p, sizeof v);
@@ -656,18 +668,6 @@ U Long(const unsigned char* p) {
     std::memcpy(&v, p, sizeof v);
     return v;
 }
-
-float Float(const unsigned char* p) {
-    float v;
-    std::memcpy(&v, p, sizeof v);
-    return v;
-}
-
-float FloatAt(U address) { return Float(At(address)); }
-
-void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
-
-void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
 
 // D3d_Device, read afresh before every call as the original does.
 void** Device() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))); }
@@ -1207,15 +1207,15 @@ std::int32_t Short(const unsigned char* p) {
     return v;
 }
 
+void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
+
+void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
+
 U Long(const unsigned char* p) {
     U v;
     std::memcpy(&v, p, sizeof v);
     return v;
 }
-
-void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
-
-void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
 
 // The device, read afresh before every COM call as the original does.
 void** Device() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))); }
@@ -1319,18 +1319,6 @@ namespace {
 
 unsigned char* At(U address) { return Wide(unsigned char*, address); }
 
-U Word(const unsigned char* p) {
-    std::uint16_t v;
-    std::memcpy(&v, p, sizeof v);
-    return v;
-}
-
-U Long(const unsigned char* p) {
-    U v;
-    std::memcpy(&v, p, sizeof v);
-    return v;
-}
-
 float Float(const unsigned char* p) {
     float v;
     std::memcpy(&v, p, sizeof v);
@@ -1342,6 +1330,18 @@ float FloatAt(U address) { return Float(At(address)); }
 void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
+
+U Word(const unsigned char* p) {
+    std::uint16_t v;
+    std::memcpy(&v, p, sizeof v);
+    return v;
+}
+
+U Long(const unsigned char* p) {
+    U v;
+    std::memcpy(&v, p, sizeof v);
+    return v;
+}
 
 // D3d_Device, read afresh before the COM call as the original does.
 void** Device() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(At(::bof3::Img(D3d_Device_addr)))); }
