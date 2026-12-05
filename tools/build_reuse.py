@@ -91,10 +91,13 @@ MEMOS = [("cache_inventory", "_psp_table", None), ("exe_tables", "_PC_POINTER_BY
 # move_funcs's _eol is the checkout's line ending, the source mover's;
 # linux_run's _mount_root is WSL's drive mount, read once for a harness run;
 # width_census's _door_cache is the census's own per-run reading of which
-# files define the based image's doors, docs/wide-image-stage-b.md wave 0).
+# files define the based image's doors, docs/wide-image-stage-b.md wave 0;
+# x87_blocks's _TEXT, _CODE, _FNS and _SYMS are the x87 map's own per-run
+# reading of the sources and symbols.toml, docs/x87-yield-round.md X0-m).
 LINT_EXEMPT = {"loc_build", "attract_run", "band_rows", "close_probe", "input_run", "magic_rows", "scenario_rows",
                "statehash", "build_reuse", "data_census", "quicksave_check", "quicksave_census", "quicksave_frames",
-               "mem_dump", "move_funcs", "linux_run", "fnptr_census", "width_census"}
+               "mem_dump", "move_funcs", "linux_run", "fnptr_census", "width_census",
+               "x87_blocks"}
 
 _MON_ID = 4                     # a sys.monitoring tool id no debugger, coverage or profiler takes
 _CO_FUNCTION = 0x0001 | 0x0002  # CO_OPTIMIZED | CO_NEWLOCALS: a function's body, not a module's or class's
