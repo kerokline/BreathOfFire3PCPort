@@ -1,0 +1,654 @@
+# save preMyriaFight
+# The owner's route of 2026-12-05: from the save before Myria's question, the
+# Myria fight, the desert walk, the staff roll, and the clear-game save over
+# slot 0 (on purpose: replay with --slot0-hold). 37,203 recipe frames; the fight
+# is recipe frames 7,200 to 17,100. Long: --speed 8 replays it in about 3 minutes.
+# Recorded by BOF3X_RECORD (src/hook/input_script.cpp): one pad word a frame from
+# recipe frame 0. BOF3X_LANG=en-US BOF3X_FILTER=point - play it back with the same
+# language, since text timing differs between them. F12 wrote the shots;
+# F1..F11, and any key that ended a pause, are `key KEY 0` steps.
+hold start 2
+wait 36
+hold start 6
+wait 73
+hold start 2
+wait 47
+hold circle 3
+wait 49
+hold circle 4
+wait 7
+hold circle 3
+wait 57
+hold left 1
+hold up+left 11
+hold circle 5
+wait 66
+hold circle 4
+wait 194
+hold circle 5
+wait 16
+hold circle 4
+wait 83
+hold circle 4
+wait 74
+hold circle 3
+wait 59
+hold circle 5
+wait 77
+hold circle 4
+wait 24
+hold down 3
+wait 19
+hold circle 4
+wait 109
+hold circle 4
+wait 103
+hold circle 4
+wait 36
+hold circle 4
+wait 52
+hold circle 4
+wait 104
+hold circle 4
+wait 60
+hold circle 4
+wait 76
+hold circle 5
+wait 6
+hold circle 4
+wait 8
+hold circle 4
+wait 50
+hold circle 4
+wait 88
+hold circle 5
+wait 72
+hold circle 6
+wait 7
+hold circle 5
+wait 75
+hold circle 4
+wait 62
+hold circle 5
+wait 52
+hold circle 5
+wait 103
+hold circle 5
+wait 50
+hold circle 5
+wait 108
+hold circle 5
+wait 17
+hold circle 5
+wait 42
+hold circle 5
+wait 130
+hold circle 3
+wait 145
+hold circle 5
+wait 73
+hold circle 6
+wait 5
+hold circle 4
+wait 65
+hold circle 5
+wait 16
+hold circle 5
+wait 57
+hold circle 5
+wait 109
+hold circle 6
+wait 59
+hold circle 4
+wait 6
+hold circle 4
+wait 128
+hold circle 5
+wait 86
+hold circle 3
+wait 58
+hold circle 6
+wait 102
+hold circle 5
+wait 28
+hold circle 4
+wait 56
+hold circle 4
+wait 76
+hold circle 5
+wait 103
+hold circle 4
+wait 50
+hold circle 4
+wait 13
+hold circle 4
+wait 9
+hold circle 5
+wait 61
+hold circle 5
+wait 7
+hold circle 3
+wait 116
+hold circle 5
+wait 7
+hold circle 4
+wait 54
+hold circle 5
+wait 54
+hold circle 4
+wait 114
+hold circle 2
+wait 54
+hold circle 5
+wait 10
+hold circle 5
+wait 379
+hold circle 1
+wait 198
+hold circle 4
+wait 41
+hold down 3
+wait 7
+hold down 3
+wait 3
+hold circle 4
+wait 7
+hold right 3
+wait 6
+hold up 2
+wait 4
+hold up 1
+wait 7
+hold circle 3
+wait 11
+hold cross 3
+wait 57
+hold circle 4
+wait 2
+hold down 4
+wait 2
+hold circle 3
+wait 7
+hold right 3
+wait 3
+hold right 3
+wait 4
+hold circle 4
+wait 16
+hold cross 4
+wait 102
+hold circle 4
+wait 55
+hold circle 3
+wait 54
+hold circle 4
+wait 7
+hold circle 5
+wait 69
+hold circle 5
+wait 100
+hold circle 6
+wait 61
+hold circle 5
+wait 12
+hold circle 4
+wait 250
+hold circle 6
+wait 54
+hold circle 6
+wait 202
+hold circle 4
+wait 948
+hold up 10
+hold circle+up 3
+hold up 1
+wait 19
+hold left 2
+wait 25
+hold left 3
+wait 11
+hold down 15
+wait 15
+hold down 4
+wait 9
+hold circle 4
+wait 18
+hold up 3
+hold circle+up 3
+wait 30
+hold right 3
+wait 14
+hold right 3
+wait 23
+hold circle 4
+wait 26
+hold right 3
+wait 2
+hold circle 4
+wait 45
+hold circle 5
+wait 24
+hold up 4
+hold circle+up 3
+hold circle 1
+wait 20
+hold right 3
+wait 11
+hold right 3
+wait 10
+hold down 7
+wait 3
+hold right 3
+wait 4
+hold down 16
+wait 20
+hold down 3
+wait 4
+hold down 3
+wait 3
+hold down 3
+wait 14
+hold up 3
+wait 3
+hold circle 3
+wait 1257
+hold circle 1
+wait 59
+hold up 7
+hold circle+up 4
+wait 23
+hold down 3
+wait 5
+hold circle 4
+wait 5
+hold circle 4
+wait 11
+hold up 4
+hold circle+up 2
+hold circle 2
+wait 56
+hold l1 15
+wait 4
+hold up 6
+wait 10
+hold circle 4
+wait 10
+hold circle 4
+wait 436
+hold circle+up 5
+hold up 1
+wait 19
+hold cross 5
+wait 5
+hold up 7
+hold circle+up 4
+wait 17
+hold circle 4
+wait 6
+hold circle 4
+wait 12
+hold up 6
+hold circle+up 4
+wait 21
+hold down 5
+wait 12
+hold down 22
+wait 31
+hold circle 4
+wait 863
+hold up 2
+hold circle+up 6
+wait 19
+hold cross 3
+wait 9
+hold down 7
+hold circle+down 3
+hold circle 1
+wait 43
+hold down 4
+wait 9
+hold down 3
+wait 9
+hold circle 4
+wait 20
+hold right 4
+wait 26
+hold circle 4
+wait 358
+hold circle 1
+wait 58
+hold down 15
+hold circle+down 5
+hold down 2
+wait 9
+hold up 4
+hold circle+up 4
+wait 18
+hold circle 5
+wait 5
+hold circle 5
+wait 7
+hold down 4
+hold circle+down 2
+hold circle 1
+wait 21
+hold circle 5
+wait 12
+hold circle 4
+wait 624
+hold up 2
+hold circle+up 5
+hold up 1
+wait 16
+hold circle 4
+wait 9
+hold circle 4
+wait 8
+hold up 22
+hold circle+up 4
+wait 92
+hold circle 2
+wait 770
+hold up 7
+hold circle+up 4
+hold up 2
+wait 15
+hold circle 3
+wait 6
+hold circle 4
+wait 6
+hold down 3
+hold circle+down 3
+hold circle 1
+wait 40
+hold down 3
+wait 3
+hold down 3
+wait 43
+hold down 3
+wait 3
+hold down 4
+wait 3
+hold down 3
+wait 12
+hold down 4
+wait 5
+hold down 4
+wait 8
+hold down 4
+wait 15
+hold down 4
+wait 5
+hold down 5
+wait 6
+hold down 4
+wait 6
+hold down 5
+wait 5
+hold down 5
+wait 28
+hold down 5
+wait 11
+hold down 5
+wait 9
+hold down 4
+wait 8
+hold down 4
+wait 7
+hold down 4
+wait 7
+hold down 5
+wait 17
+hold down 4
+wait 6
+hold down 4
+wait 6
+hold down 4
+wait 13
+hold down 3
+wait 11
+hold down 3
+wait 27
+hold down 6
+wait 12
+hold down 5
+wait 4
+hold down 5
+wait 5
+hold down 4
+wait 16
+hold down 5
+wait 1
+hold down 6
+wait 7
+hold down 4
+wait 1
+hold down 8
+wait 8
+hold down 5
+wait 3
+hold down 3
+wait 5
+hold down 3
+wait 5
+hold down 3
+wait 5
+hold down 4
+wait 1
+hold down 59
+wait 3
+hold l1 22
+wait 18
+hold l1 5
+wait 16
+hold l1 5
+wait 37
+hold l1 7
+wait 23
+hold up 3
+wait 4
+hold up 2
+wait 2
+hold up 1
+wait 16
+hold down 3
+wait 5
+hold circle 4
+wait 15
+hold right 3
+wait 10
+hold circle 3
+wait 543
+hold up 1
+hold circle+up 4
+hold up 1
+wait 15
+hold circle 4
+wait 24
+hold circle 4
+wait 12
+hold up 5
+hold circle+up 3
+hold circle 1
+wait 32
+hold cross 2
+wait 9
+hold down 7
+hold circle+down 2
+hold circle 1
+wait 77
+hold up 3
+wait 5
+hold up 4
+wait 7
+hold up 3
+wait 11
+hold circle 4
+wait 11
+hold circle 3
+wait 430
+hold up 23
+wait 12
+hold up 7
+hold circle+up 4
+wait 23
+hold circle 3
+wait 9
+hold circle 4
+wait 14
+hold up 5
+hold circle+up 3
+wait 211
+hold down 2
+wait 18
+hold down 4
+wait 27
+hold down 4
+wait 30
+hold down 3
+wait 24
+hold circle 5
+wait 621
+hold up 4
+hold circle+up 6
+wait 14
+hold circle 5
+wait 8
+hold circle 5
+wait 13
+hold up 4
+hold circle+up 2
+hold circle 2
+wait 24
+hold l1 4
+wait 28
+hold down 4
+wait 19
+hold up 16
+wait 12
+hold up 3
+wait 4
+hold circle 3
+wait 3
+hold circle 4
+wait 435
+hold up 27
+hold circle+up 4
+hold up 1
+wait 10
+hold circle 4
+wait 8
+hold circle 4
+wait 18
+hold up 4
+hold circle+up 2
+hold circle 2
+wait 9
+hold circle 4
+wait 5
+hold circle 4
+wait 909
+hold circle 1
+wait 63
+hold circle 7
+wait 89
+hold circle 6
+wait 8
+hold circle 7
+wait 52
+hold circle 5
+wait 10
+hold circle 5
+wait 100
+hold circle 2
+wait 82
+hold circle 3
+wait 54
+hold circle 6
+wait 47
+hold circle 5
+wait 99
+hold circle 2
+wait 45
+hold circle 5
+wait 8
+hold circle 4
+wait 8
+hold circle 4
+wait 209
+hold circle 6
+wait 8
+hold circle 5
+wait 49
+hold circle 6
+wait 61
+hold circle 7
+wait 86
+hold circle 6
+wait 61
+hold circle 6
+wait 100
+hold circle 3
+wait 84
+hold circle 7
+wait 129
+hold circle 7
+wait 103
+hold circle 10
+wait 78
+hold circle 8
+wait 52
+hold circle 5
+wait 744
+hold circle 6
+wait 120
+hold circle 4
+wait 229
+hold circle 6
+wait 61
+hold circle 6
+wait 77
+hold circle 5
+wait 807
+hold circle 6
+wait 97
+hold circle 6
+wait 112
+hold circle 8
+wait 69
+hold circle 6
+wait 206
+hold circle 4
+wait 13356
+hold start 1
+wait 16
+hold cross 9
+wait 5
+hold circle 5
+wait 13
+hold circle 3
+wait 6
+hold triangle 4
+wait 3
+hold start 5
+wait 12
+hold start 4
+wait 1135
+hold circle 3
+wait 43
+hold circle 5
+wait 12
+hold circle 5
+wait 88
+hold circle 3
+wait 184
+hold circle 4
+wait 10
+hold left 3
+wait 71
+hold circle 3
+wait 150
+key f9 0   # recipe frame 37180
+wait 22
+key f9 0   # recipe frame 37202, paused
+wait 1

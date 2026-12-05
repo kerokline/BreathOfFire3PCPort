@@ -304,7 +304,8 @@ every later object handler's yield. What exists to reach the leaves:
   `GameMode_Field` chain (frames 23, 24). The menu chains (26-28) need a run
   in state 2 with the menu open; the audit doubts it can happen (audit 5).
 - **`Scena17_Outro00` and `Scena17_EndTask`:** `tools/recipes/myriaFightAndEnding.txt`,
-  the owner's whole ending with the roll (its header). Long ("--speed 8");
+  the owner's whole ending with the roll (its header; retired 2026-12-05 for
+  `goodEnding.txt`, the same ending re-recorded - 9 says why). Long ("--speed 8");
   its census was never run. `ending17.txt` starts chapter 17's intro, not
   part 3.
 - **`Scena03_GiveFlier`:** chapter 3's key item and stream. No recipe; a
@@ -714,6 +715,14 @@ The branch's ELF and `main`'s (`e0c7c3ed`), built in the same worktree.
   does the same). **L8 and site 28 stay "built, never taken".** Chapter 17
   cannot be crafted at part 3 instead: `Scena17_EnterArea` sets the part to 1
   on every area entry, so a load always begins at the intro.
+  **2026-12-05:** the fight parted from the recording in round three (Myria's
+  action near recipe frame 26,590 took about 100 frames longer, and round
+  four's presses fell in the wrong menus; the main checkout's build of
+  2026-11-27, a frame every 12). The owner recorded the ending again as
+  `tools/recipes/goodEnding.txt` (37,203 recipe frames; replayed to its last
+  line on that build, the staff roll and "Presented by" in its frames) and the
+  other answer as `badEnding.txt`; `myriaFightAndEnding.txt` is retired. The
+  takes at L8 and site 28 want `goodEnding`; not run here.
 - **The census's own disagreements on that route** (`main` and this branch
   alike, 4,118 counts): after the lost fight the title runs, and task 0's
   chain holds a stale `TitleTask_Run+0x88` word above `FieldTaskLoop`

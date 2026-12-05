@@ -74,8 +74,8 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
    built on branch `yield/y2b`** (2026-12-04, the laptop; [`yield-site-record.md`](yield-site-record.md) 9): leaves L3-L8,
    frames 9, 23, 24; L3 to L7 each taken from a chapter-jump craft (`chapter_jump.py` `y2b3`..`y2b7`) and loaded
    portable equal tick for tick; the state hash as `main`'s on the eight routes (Y1's two known differences). **Owed:**
-   L8 and site 28 are not taken - `myriaFightAndEnding` loses a fight and goes to the title on `main` too, so a route
-   that plays the ending is wanted; frame 9 (mode 4) is in no take; the desktop's i686 `codegen_same.py` and shadow
+   L8 and site 28 are not taken - `myriaFightAndEnding` lost a fight and went to the title on `main` too; the owner's
+   `tools/recipes/goodEnding.txt` (2026-12-05) plays the ending and is the route for both takes; frame 9 (mode 4) is in no take; the desktop's i686 `codegen_same.py` and shadow
    suite. **Y2c, the objects, is built on branch `yield/y2c`** (2026-12-05, the laptop;
    [`yield-site-record.md`](yield-site-record.md) 10): leaf L2 (the Flier's gift) and frames 3-8, 10-13, 15-22, 25,
    29, 30; `genmelFlier.txt` (`--env BOF3X_TEXT_SPEED=1`) reaches L2 under frames 13, 12, 10, 8, and its takes load
@@ -188,7 +188,8 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
 
 9. **Owed from the rounds before `v0.1.0-beta.1`** (one entry each; the pointer holds the detail; the owner's part is in
    [`owner-review.md`](owner-review.md)):
-   - **The ending scenes** (PR #209): `tools/recipes/myriaFightAndEnding.txt` saves over slot 0 near its end on purpose:
+   - **The ending scenes** (PR #209): `tools/recipes/goodEnding.txt` (the owner's re-recording of 2026-12-05; `myriaFightAndEnding.txt` is retired, its
+     fight no longer played as recorded) saves over slot 0 near its end on purpose:
      replay with `--slot0-hold`; at `--speed 8` the roll and the *Fin* disc fall off the recorded frames. `kFinRadius` in
      `scena_sc15.cpp` is the one constant if the owner says "tighter" or "wider".
    - **The FMV decoders** (DIV-0205): a 4:3 fit without a whole multiple is the untried `HALFTONE` path.
