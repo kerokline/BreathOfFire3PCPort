@@ -25,6 +25,7 @@
 #include "game/music_loops.h"
 #include "game/music_resume.h"
 #include "game/music_seq.h"
+#include "game/platform/x87_ops.h"
 #include "game/quick_menu.h"
 #include "game/record_views.h"
 #include "game/records.h"
@@ -261,58 +262,16 @@ void SetVolumeBits(std::uint32_t bits) {
     g.music_set_volume(volume);
 }
 
-// The fades' x87 arithmetic in doubles (the x87 round, wave X1): under the
-// game's control word 0x027F each x87 result is rounded to 53 bits, so each
-// operation is one `double` operation in the original's order, and an fstp to
-// a float is one conversion at the end. What a `double` operation does not
-// give by itself is the x87's NaN, which these two add:
+// The fades' x87 arithmetic is x87_ops.h's (the x87 round, wave X1): each
+// instruction one call, in the original's order, under the rules that header
+// states (0x027F's 53-bit rounding, and the x87's NaNs made from the bits).
 //
-// - An operation that makes a NaN of two numbers (0 / 0, inf - inf) gives the
-//   x87's indefinite, the negative quiet NaN 0xFFF8000000000000. SSE2 gives
-//   the same; ARM64 gives a positive one.
-// - With two NaN operands (Sound_Tick's add) the x87 gives the source that is
-//   quiet when the other signals, else the larger significand, else the
-//   positive one; SSE2 and ARM64 give an operand by position, and the compiler
-//   may swap a sum's operands. Measured against fadd and fsub m32 on this
-//   desktop's Ryzen 5 7600X, 2 M NaN pairs, 0 differ.
-double Indefinite() {
-    constexpr std::uint64_t kBits = 0xFFF8000000000000ull;
-    double v;
-    std::memcpy(&v, &kBits, sizeof v);
-    return v;
-}
-
-// r, the double result of an x87 operation on the numbers or NaNs a and b.
-double X87Nan(double r, double a, double b) { return r != r && a == a && b == b ? Indefinite() : r; }
-
-// fld m32 `top`; fadd m32 `source`; fstp m32: the sum, a float. fld quiets a
-// signalling `top`; the add then picks between two NaNs as the x87 does.
-float X87AddFloats(float top, float source) {
-    const double a = static_cast<double>(top), b = static_cast<double>(source);
-    if (a != a && b != b) {
-        std::uint32_t ta, sb;
-        std::memcpy(&ta, &top, sizeof ta);
-        std::memcpy(&sb, &source, sizeof sb);
-        constexpr std::uint32_t kQuiet = std::uint32_t{1} << 22, kFraction = (std::uint32_t{1} << 23) - 1;   // a float's
-        ta |= kQuiet;
-        std::uint32_t pick = ta;
-        if ((sb & kQuiet) != 0) {
-            if ((sb & kFraction) > (ta & kFraction) || ((sb & kFraction) == (ta & kFraction) && (ta >> 31) != 0)) pick = sb;
-        }
-        float out;
-        std::memcpy(&out, &pick, sizeof out);
-        return out;
-    }
-    return static_cast<float>(X87Nan(a + b, a, b));
-}
-
 // Music_FadeOutStop's and Music_FadeOut's step: fild m64 of frames with a
 // high half of 0 (so unsigned; exact in a double); fdivr m32 volume, which is
 // volume / frames; fchs; fstp m32.
 float FadeOutStep(int frames) {
-    const double n = static_cast<double>(static_cast<std::uint32_t>(frames));
-    const double volume = static_cast<double>(Music_Volume);
-    return static_cast<float>(-X87Nan(volume / n, volume, n));
+    namespace x87 = bof3::x87;
+    return x87::Fstp(x87::Fchs(x87::Fdivr(x87::FildQ(static_cast<std::uint32_t>(frames)), Music_Volume)));
 }
 
 }  // namespace
@@ -684,11 +643,9 @@ int Music_FadeInEax(int frames) {
     MUSIC_LOG("Music_FadeIn(%d) track %u from %p", Frame_Counter, frames, (unsigned)Music_Track, __builtin_return_address(0));
     sound::FinishStoppingFade();  // DIV-0028
     // fld m32 127.0 (the image's); fsub m32 volume; fidiv m32 frames; fstp m32.
-    const double full = static_cast<double>(*Wide(const float*, static_cast<std::uint32_t>(k127At)));
-    const double volume = static_cast<double>(Music_Volume);
-    const double rest = sound::X87Nan(full - volume, full, volume);
-    const double n = static_cast<double>(frames);
-    Music_FadeStep = static_cast<float>(sound::X87Nan(rest / n, rest, n));
+    namespace x87 = bof3::x87;
+    const float full = *Wide(const float*, static_cast<std::uint32_t>(k127At));
+    Music_FadeStep = x87::Fstp(x87::Fidiv(x87::Fsub(x87::Fld(full), Music_Volume), frames));
     Music_FadeStops = 0;
     Music_FadeCount = frames;
     return frames;
@@ -751,7 +708,7 @@ extern "C" void __cdecl Sound_Tick(void) {
         if (frame == sound::g_fade_frame) return;
         sound::g_fade_frame = frame;
     }
-    Music_Volume = sound::X87AddFloats(Music_FadeStep, Music_Volume);   // fld step; fadd volume; fstp volume
+    Music_Volume = bof3::x87::Fstp(bof3::x87::Fadd(bof3::x87::Fld(Music_FadeStep), Music_Volume));   // fld step; fadd volume; fstp volume (x87_ops.h)
     SetVolumeBits(sound::Dword(sound::Address(&Music_Volume)));
     const int count = Music_FadeCount - 1;
     Music_FadeCount = count;
