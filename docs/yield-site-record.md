@@ -5,7 +5,8 @@
 `133acb6a`; section 8 says what was built, what differs from sections 3 to 5,
 and what was run). Unit Y2b is built (2026-12-04, the laptop, branch
 `yield/y2b` off `main` `e0c7c3ed`; section 9). Unit Y2c is built (2026-12-05,
-the laptop, branch `yield/y2c` off `main` `d25140cc`; section 10).** Y2d is not built. Sections 0 to 7 are the design
+the laptop, branch `yield/y2c` off `main` `d25140cc`; section 10). Y2b-r took L8 and site 28
+(2026-12-05, the laptop; section 11); frame 9 is in no take.** Y2d is not built. Sections 0 to 7 are the design
 note as the owner answered it, read against `quicksave/y2-design` off
 `quicksave/y1-transition` `d475773c` with nothing built or run: every count
 there is a reading of the source, and section 7 says what was not checked.
@@ -728,7 +729,8 @@ The branch's ELF and `main`'s (`e0c7c3ed`), built in the same worktree.
   music) both crashed in the fight at recipe frame 15,137 - `Task_Sleep`
   returning into samples written across `Task_StackTop`; not traced - so
   the *Fin* and the save are the owner's recording's word, not replayed
-  here. The takes at L8 and site 28 want `goodEnding` at 1x; not run.
+  here. The takes at L8 and site 28 want `goodEnding` at 1x: taken on the laptop,
+  section 11.
 - **The census's own disagreements on that route** (`main` and this branch
   alike, 4,118 counts): after the lost fight the title runs, and task 0's
   chain holds a stale `TitleTask_Run+0x88` word above `FieldTaskLoop`
@@ -973,3 +975,114 @@ incremental. The scripts are in `~/bof3x-runs/y2c/bin/` (`census.sh`,
   the second set of takes is on the final ELF.
 - The moved base (`BOF3X_IMAGEBASE`); loads across builds (B3's matrix).
 - `linux_tree.py --check`, `fnptr_census.py --check`: CI's.
+
+## 11. Y2b-r, what Y2b owed, as taken (2026-12-05)
+
+Takes only, on the laptop (the Linux based ELF of `main` `922cba72`'s code,
+Y2c's): **L8 and site 28 are taken and load portable; frame 9 is in no take.**
+No code changes; one census fix (11.3). The outputs are outside the tree, in
+`~/bof3x-runs/y2br/` (the takes) and `~/bof3x-runs/ch_scan1205/` (the
+chapter scan); they hold game data.
+
+### 11.1 The route
+
+`myriaFightAndEnding.txt` lost Myria's fight on every build since at least
+2026-11-23's release (9.4): a rand difference gave Myria a longer move,
+likely after the animation fixes (the owner). The owner re-recorded it as
+`goodEnding.txt` and `badEnding.txt` from the save `preMyriaFight` (PR #328).
+**`goodEnding.txt` must play at 1x**: the staff roll waits on its music, so
+at `--speed 8` it lasts eight times the frames and the presses meant for the
+Fin land during it. Played at 8x it reached chapter 17 and the roll and then
+the title with no frame at site 27 or 28; at 1x (`--minutes 40`: 22 minutes),
+census and music log on, 0 disagreements (with 11.3):
+
+| Frame_Counter | |
+|--:|---|
+| 7,008 | the fight (track 157); won at 17,980 (the field's 095) |
+| ~22,700 | chapter 17 (`SCENA17.DAT`); track 150 at 22,825; the roll's stream at 25,179 |
+| 33,272 | **L8**: task 0 at site 27, one frame, list `03 6C 17 18` (L8 under 23 under 24, mode 2), as track 160 starts |
+| 36,771..37,070 | **site 28**: `Scena17_EndTask`, 300 frames |
+| 37,071 | `Boot_Task` restarted; the title at 37,072 |
+
+**L8's frame moves between runs**: 33,272, an earlier frame, then 33,275 in
+three 1x runs, since the roll's end is its stream's (10.4's class). Site 28
+fell on 36,771..37,070 in each. `badEnding.txt` (3,704 frames) restarts task
+0 at `Boot_Task` after the choice (the census sees it, 0 disagreements); no
+frame list on that path.
+
+### 11.2 The takes
+
+- **Site 28.** `quicksave_check.py make` at recipe frame 36,800 (the take at
+  Frame_Counter 36,801; task 0 at site 28, no locals); loaded in a fresh
+  process portable (`tasks 0 site 28`) and exact: **each equal to the live
+  run tick for tick, 340 ticks**, through `Scena17_EndTask`'s steps, the
+  `Boot_Task` restart and the title; portable against exact identical, 385
+  ticks.
+- **L8.** One F6 at 33,271 missed (that run's L8 came earlier; the take
+  stood at site 1, and loaded portable it was identical to an exact load for
+  3,905 ticks through L8's frame, site 28 and the title). F6 on nine frames in
+  a row (33,265..33,273, the rotation keeping each) missed again (L8 at
+  33,275). So the last of those takes was loaded and F6 pressed on each of
+  the 16 frames after the load, with the census on: L8 at 33,275, and that
+  take (`BISLPS1E.DAT`) holds task 0 at site 27 with `03 6C 17 18`. Loaded
+  in a fresh process portable (`restored PORTABLE ... tasks 0 site 27, 2
+  site 4`) and exact, each played to the recipe's end: **portable against
+  exact identical, 3,905 ticks**, and **each equal to the run it was taken in
+  at every Frame_Counter from 33,275 on but one page**, `0x6BC000`
+  (`Overlay_Text`: that run's "Quicksave OK" against "Quickload"). The
+  portable run's census shows its first frame with tasks 0 and 2 at their
+  resume entries (`ResumeFrames`, `ResumeFadeSub`), not yet run: two
+  "disagreements" a portable load always has.
+
+So L8's rest (three lines of the step), frame 23's and frame 24's are proved
+by a load, as L3 to L7's were (9.4), and site 28's resume entry is.
+
+### 11.3 The census and Y2c's inlining
+
+Y2c's build inlines site 12's whole wait (`Field_WaitTransition`, its loop
+and `WaitSleep`) into `MenuCloseAfterSleep`: its chain is `Task_YieldAt <
+MenuCloseAfterSleep`, with no wait function, so the census named no site
+there ("site 12, the chain names no site": 4 frames on Y2c's
+`worldMapAndAreaTransition`, none on `main` `d25140cc`'s; the state hash was
+identical, 10.4). `task_census.py` `WAIT_INLINED` names the site for a
+caller that holds a whole wait and no other `Task_YieldAt`. With it Y2c's
+`worldMapAndAreaTransition` has `main`'s 4 (the transition task's fades under
+`Transition_Kind11`, below), `goodEnding` and `desertToManmo` 0.
+
+### 11.4 Frame 9: searched, not found
+
+Frame 9 needs a scene step's sleep (L3 to L8) reached in mode 4, under
+`Field_FrameScripted`'s mode dispatch: a list ending `.. 17 09`. Every list
+seen so far ends `.. 17 18` (mode 2): Y2b's crafts, L8 above. L2 is under
+`Field_FrameScripted` in mode 4, but through its objects' edge (frame 8).
+
+The recipes of the chapters with leaves (10: L3; 13: L4, L5; 14: L6, L7;
+17: L8) were played at 1x with the census (`ch_scan1205/scan.sh`), 19
+recipes: `garrBlocks`, `shipPartsMenu`, `ropeMiniGame`, `geist`,
+`gaistFullRoute` (chapter 10); `adultFight`, `camera_rotate`, `cs_192`,
+`desertSummary`, `desertToManmo`, `dragonTransform`, `dragonTransform_ab`,
+`field_f9`, `field_menu`, `field_padreset`, `field_view`, `menu_screens`,
+`menu_titles` (14); `ending17` (17). Chapter 13's one save (`dragnier13`)
+has no recipe. **No run stands at site 27**: none reaches a scene step's
+sleep in either mode. Frame 9 stays built and never taken.
+
+The same scan checked the recipes for drift like the Myria fight's: each
+ends `done`, or exits through the owner's F9 quit (`ropeMiniGame`,
+`desertSummary`); each battle ends in the fanfare (track 165) and the field;
+each title is the owner's F9 restart or `field_padreset`'s reset; no `FATAL`
+or `CRASH`. The census's remaining disagreements are on `main` too: task 2's
+fade (site 4) called by `Transition_Kind11` (15 frames in `ropeMiniGame` and
+`masterAndManillo`, 4 in `worldMapAndAreaTransition`), a naming gap.
+
+### 11.5 Not checked
+
+- Frame 9 in a take (11.4).
+- The desktop: nothing to run (no code change; the census is a reader).
+- `input_run.py` reports a recipe that ends in `quit` as "game exited", rc
+  1; `hardening-1123.md` recorded "recipe done", rc 0, for the same recipes.
+  Not looked into.
+- The 1x crash at recipe frame 15,137 (9.4's note: the desktop's replays,
+  samples written across `Task_StackTop`; an audio overrun by the owner's
+  reading, another session's work). The laptop's five 1x runs of
+  `goodEnding` (the Linux based ELF, headless, SDL's dummy audio) passed that
+  frame; the dummy device does not show it.

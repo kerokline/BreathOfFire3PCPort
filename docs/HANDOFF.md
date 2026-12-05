@@ -73,15 +73,16 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
    8: the state hash identical to `main`'s on eight routes; site 28 built and never taken). **Y2b, the scenes, is
    built on branch `yield/y2b`** (2026-12-04, the laptop; [`yield-site-record.md`](yield-site-record.md) 9): leaves L3-L8,
    frames 9, 23, 24; L3 to L7 each taken from a chapter-jump craft (`chapter_jump.py` `y2b3`..`y2b7`) and loaded
-   portable equal tick for tick; the state hash as `main`'s on the eight routes (Y1's two known differences). **Owed:**
-   L8 and site 28 are not taken - `myriaFightAndEnding` lost a fight and went to the title on `main` too; the owner's
-   `tools/recipes/goodEnding.txt` (2026-12-05) plays the ending and is the route for both takes, at 1x only
-   ([`yield-site-record.md`](yield-site-record.md) 9's note of that date, and the crash two 1x replays met); frame 9 (mode 4) is in no take; the desktop's i686 `codegen_same.py` and shadow
-   suite. **Y2c, the objects, is built on branch `yield/y2c`** (2026-12-05, the laptop;
+   portable equal tick for tick; the state hash as `main`'s on the eight routes (Y1's two known differences). **Y2b-r
+   took L8 and site 28** (2026-12-05, the laptop; [`yield-site-record.md`](yield-site-record.md) 11) on the owner's
+   `goodEnding.txt` at 1x, each loaded portable identical to an exact load and to its run. **Owed:** frame 9 (mode 4)
+   is in no take - 19 recipes of chapters 10, 14 and 17 with the census reach no scene step's sleep; a route through
+   a scene step under a scripted frame is wanted. **Y2c, the objects, is built on branch `yield/y2c`** (2026-12-05, the laptop;
    [`yield-site-record.md`](yield-site-record.md) 10): leaf L2 (the Flier's gift) and frames 3-8, 10-13, 15-22, 25,
    29, 30; `genmelFlier.txt` (`--env BOF3X_TEXT_SPEED=1`) reaches L2 under frames 13, 12, 10, 8, and its takes load
-   portable identical to exact loads of the same take; the state hash as `main`'s on the eight routes. **Owed:** the
-   desktop's i686 halves; frames 3-7, 11, 15-22, 25, 29, 30 in no take. **Found:** the jingle wait's length differs
+   portable identical to exact loads of the same take; the state hash as `main`'s on the eight routes; merged (PR
+   #327), the desktop's i686 halves pass ([`x87-yield-round.md`](x87-yield-round.md) 8.3). **Owed:** frames 3-7, 11,
+   15-22, 25, 29, 30 in no take. **Found:** the jingle wait's length differs
    run to run and a restore does not carry the jingle's position, so no take in that wait matches the live run past
    it (10.4; the SOUND participant's, left open). Y2d has `tools/recipes/fishFails.txt` and `fishFails2.txt` (reach `FishingPanel_S8Leave`). A resume entry no
    take has proved is not built. **The remainder is staged** in [`x87-yield-round.md`](x87-yield-round.md) 4 (Y2b-r, Y2c, Y2d). **Y2b runs beside stage D** (the owner, 2026-12-04): its files (the four scenario files, `field_7.cpp`,

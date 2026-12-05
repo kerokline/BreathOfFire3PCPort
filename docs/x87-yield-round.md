@@ -447,7 +447,14 @@ there: the commands, the results, and what was not verified.
   lines, each 0, no Fatal; the plain self-test done. Not run: the exe-host
   self-test, the based builds, a suite on the base. Outputs in
   `D:\bof3x-runs\x87\y2c-scratch`.
-- **Y2b-r: the laptop has taken it** (the owner, 2026-12-05).
+- **Y2b-r: taken** (the laptop, 2026-12-05; [`yield-site-record.md`](yield-site-record.md)
+  11). On the owner's `goodEnding.txt` at 1x: L8 and site 28 each taken and
+  loaded portable in a fresh process, identical to an exact load and to the
+  run it was taken in (site 28: 340 ticks against the live run; L8: 3,905
+  ticks, one overlay page apart). Frame 9 is in no take: 19 recipes of
+  chapters 10, 14 and 17 played with the census reach no scene step's sleep;
+  they show no drift like the Myria fight's. `task_census.py` names site 12
+  where Y2c's build inlines the wait (11.3).
 
 
 ### 8.4 Wave X1 as staged (2026-12-05; not launched)
