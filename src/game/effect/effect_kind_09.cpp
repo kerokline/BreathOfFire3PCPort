@@ -35,6 +35,8 @@ namespace {
 
 using U = std::uint32_t;
 
+namespace x87 = bof3::x87;
+
 using move_script::At;
 
 unsigned char* S() { return Sprite_Current; }
@@ -75,11 +77,13 @@ void PrimFromRect(unsigned char* prim, unsigned char* rect) {
     SH_AT(void (__cdecl*)(unsigned char*, unsigned char*), at::kPrimFromRect.v)(prim, rect);
 }
 
+void CopyDword(unsigned char* to, const unsigned char* from) { std::memcpy(to, from, 4); }
+
 // Capcom's x87 arithmetic is x87_ops.h's (the x87 round, wave X2): one call for
 // each instruction in Capcom's order, under 0x027F's 53-bit rounding and the
-// x87's NaN rules; floats in and out as bits (memcpy, never an x87 load).
-namespace x87 = bof3::x87;
-
+// x87's NaN rules; floats in and out as bits (memcpy, never an x87 load). The
+// namespace alias x87 is at the top (a namespace line here would cut the
+// census's function span, tools/data_census.py function_start).
 float Flt(const void* p) { float f; std::memcpy(&f, p, sizeof f); return f; }
 
 void PutFlt(void* p, float f) { std::memcpy(p, &f, sizeof f); }
@@ -99,8 +103,6 @@ U FildAddFtol(U lo, const void* f) { return x87::Ftol(x87::Fadd(x87::FildQ(lo), 
 
 // `fld dword [a]; fsub dword [b]; call _ftol`
 U FldSubFtol(const void* a, const void* b) { return x87::Ftol(x87::Fsub(x87::Fld(Flt(a)), Flt(b))); }
-
-void CopyDword(unsigned char* to, const unsigned char* from) { std::memcpy(to, from, 4); }
 
 // The RECT the two quad kinds wrap their primitive in: 8 bytes taken off the
 // packet, then the library's primitive built from it at the cursor (12 bytes)
