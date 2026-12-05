@@ -79,13 +79,13 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
    suite. Y2c has its recipe, `tools/recipes/genmelFlier.txt` (play
    with `--env BOF3X_TEXT_SPEED=1`; reaches `Scena03_GiveFlier` at recipe frame 10,359, [`scena_sc3.md`](scena_sc3.md)
    2.2); Y2d has `tools/recipes/fishFails.txt` and `fishFails2.txt` (reach `FishingPanel_S8Leave`). A resume entry no
-   take has proved is not built. **Y2b runs beside stage D** (the owner, 2026-12-04): its files (the four scenario files, `field_7.cpp`,
+   take has proved is not built. **The remainder is staged** in [`x87-yield-round.md`](x87-yield-round.md) 4 (Y2b-r, Y2c, Y2d). **Y2b runs beside stage D** (the owner, 2026-12-04): its files (the four scenario files, `field_7.cpp`,
    `field_3.cpp`, `transition.cpp`) are none of stage D's; it lands before 1.0, which promises quicksaves across 1.x.
 
 3. **The x87 rewrite (IDEAS I75 step 1)**, after stage D. **The Pi's probes are run** (PR #319,
    [`x87-arm64-probes.md`](x87-arm64-probes.md), 2026-12-03): the low-memory and window probes pass on the owner's
    Raspberry Pi 4; the tree compiles for ARM64 but for 82 of 847 files; the round's scope grows by the 27 `long double`
-   files. Its section 6 is the prep list. Owed by a person: the probe's app on a phone.
+   files. Its section 6 is the prep list. **The round is staged** in [`x87-yield-round.md`](x87-yield-round.md) (DRAFT, 2026-12-04): waves X0 to X4, starts when PR #320 merges; the owner's calls in its section 6. Owed by a person: the probe's app on a phone.
 
 4. **Native macOS ARM64 (IDEAS I73)**, after the x87 rewrite. ARM64 macOS refuses a `__PAGEZERO` below 4 GB, so it
    needs the based image ([`platform-probes.md`](platform-probes.md)); the window probe passes there (stage A).
