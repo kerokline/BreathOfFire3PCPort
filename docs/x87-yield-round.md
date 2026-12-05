@@ -485,6 +485,18 @@ The owner's call:
   a build and one run of the route that differed. If the end pass differs,
   X0-f's flag is one of the candidates.
 - Both windows are hands-off and wait for the owner's word.
+- **A one-time control-word check rides on the end pass** (the owner,
+  2026-12-05). The i686 build logs the x87 control word at the entry of a
+  sample of rewritten functions (`Math_Ratan2`, a `d3d.cpp` draw handler,
+  `Sound_Tick`, an effect of wave X2) through a route run, behind a
+  developer's switch, as `gte.cpp`'s `LiveCountWord` does for two GTE
+  functions today: every reading `0x027F`, or the word, the function and the
+  tick of the first that is not. It answers what the byte search of
+  [`x87-control-word.md`](x87-control-word.md) 2 cannot: whether anything
+  outside Capcom's code leaves another word in force while the game's
+  arithmetic runs in our process. The probe is i386 asm, a diagnostic, and
+  goes behind the architecture test with the other control-word blocks (wave
+  X4).
 
 ### 8.6 Wave X1 as run (2026-12-05)
 
@@ -564,6 +576,12 @@ The owner's call:
   measured).
 - `BOF3X_SHADOW='*'` without `sound` and `sound_rest`: 940 lines, 0
   mismatches at the gate word.
+- **Settled 2026-12-05: the owner allowed the edit** ("restrict the control
+  word"), after the byte search of `x87-control-word.md` 2. X1-s restricts
+  the two files, takes the round's tip, and moves the x87 rules that
+  `d3d.cpp` and `sound.cpp` each hold into one header for wave X2; it is
+  merged when its whole suite passes with nothing left out. As first
+  reported:
 - **The open call.** `sound_fuzz.cpp` and `sound_rest_fuzz.cpp` run every
   fifth round under `0x037F` or `0x007F` and give 13 and 25 mismatches there
   after the rewrite. They are the same case as the six `d3d` harnesses, but

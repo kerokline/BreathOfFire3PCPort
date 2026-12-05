@@ -115,6 +115,30 @@ the ambient word, and a rewrite needs `Ftol` / `Ftol64` alone
 record found at `effect_kind_80.cpp:79` is D444 in
 [`known-defects.md`](known-defects.md).
 
+**Checked again at every byte offset, 2026-12-05 (the coordinator, for the
+owner's question whether `0x027F` is the only word).** A linear sweep can
+lose its alignment, so the code section (`0x401000..0x5C3668`) was searched
+at each byte for every instruction that loads a control word: `fldcw`
+(`D9 /5`), `fninit` (`DB E3`), `fldenv` (`D9 /4`), `frstor` (`DD /4`),
+`fxrstor` and `ldmxcsr` (`0F AE /1`, `/2`), and each match was compared with
+the sweep's instruction boundaries (capstone, skipdata on; the desktop's
+scratch `cw_bytes.py`). On a boundary: the three `fldcw` above
+(`0x5B9566`, `0x5B956C`, `0x5BF4D2`) and nothing else. The other 20 `fldcw`
+patterns and the one `fninit` pattern each lie inside another instruction's
+operand bytes (a `call` target, an absolute address, a `neg cx`); no
+`fldenv`, `frstor` or `fxrstor` pattern is on a boundary. **So no code of
+Capcom's image, the MP3 decoder included, sets a word other than `0x027F`
+for longer than `_ftol`'s one instruction.**
+
+**What that does not show.** Code outside the image: DirectX and the display
+and sound drivers of 2001 (this record's Direct3D paragraph is a reading of
+the cooperative-level flags, not a measurement), and, in our process, the
+renderer's and the audio's libraries, which `FpuGuard` and the exe host's
+start-up assertion bound but do not watch all the time. **The owner's call
+(2026-12-05): a one-time check** logs the word at the entry of rewritten
+functions during the round's end-pass routes
+([`x87-yield-round.md`](x87-yield-round.md) 8.5).
+
 **Direct3D.** The fullscreen set-up calls `SetCooperativeLevel(hwnd, 0x813)`
 ([`display-setup.md`](display-setup.md) 2.8). `0x800` is `DDSCL_FPUSETUP`
 (the toolchain's `ddraw.h:975`; `DDSCL_ALLOWMODEX` is `0x40`, line 970): the
