@@ -389,6 +389,21 @@ suite) are run on the desktop when a yield branch is pushed.
 A machine that takes a lane says so on the round's pull request, and reports
 there: the commands, the results, and what was not verified.
 
+**Taken and reported so far** (PR #324's comments, 2026-12-05):
+
+- **X0-c on ARM64, the Pi: done.** The helpers give 0 mismatches native on
+  aarch64 with clang 19 (`-O2`, `-O0`, with and without X0-f's flags). g++
+  14 reported 65 false mismatches: the self-test's oracle negated
+  `INT64_MIN` (undefined), not the helpers. Fixed by PR #325 (`1777c997`,
+  merged into this branch): 0 mismatches and no UBSan report under both
+  compilers.
+- **The Linux reference check, the laptop: done.** `main`'s based ELF
+  (`d25140cc`) against `~/bof3x-runs/refs/linux-narrow/`: the ten routes
+  identical. The references are ready for X0-f's Linux proof and wave X1.
+- **X0-p, X0-f on ARM64 and the ARM64 baseline: the Pi has taken them.**
+- **Y2c: the laptop has taken it** (`yield/y2c`).
+
+
 ### 8.4 Wave X1 as staged (2026-12-05; not launched)
 
 Wave X0's desktop units are all merged; X0-p and the ARM64 and Linux
