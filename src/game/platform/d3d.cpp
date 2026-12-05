@@ -129,7 +129,7 @@ inline double Larger(double a, double b) {
     return (x >> 63) == 0 ? a : b;
 }
 
-enum class Op { kAdd, kSub, kSubr, kMul, kDiv, kDivr };
+enum class Op { kAdd, kSub, kSubr, kMul, kDiv };
 
 // st(0) op b: b the other operand as a register holds it, `b_signalling` when
 // it is a float signalling NaN read from memory.
@@ -148,7 +148,6 @@ inline St Apply(St a, double b, bool b_signalling, Op op) {
     case Op::kSubr: r = b - a.v; break;
     case Op::kMul: r = a.v * b; break;
     case Op::kDiv: r = a.v / b; break;
-    case Op::kDivr: r = b / a.v; break;
     }
     if (IsNan(r)) r = std::bit_cast<double>(0xFFF8000000000000ull);
     return {r};
@@ -174,9 +173,8 @@ inline St Fdiv(St a, float m) { return Mem(a, m, Op::kDiv); }
 // fimul / fidiv dword m: the integer exact, never a NaN
 inline St Fimul(St a, std::int32_t m) { return Apply(a, static_cast<double>(m), false, Op::kMul); }
 inline St Fidiv(St a, std::int32_t m) { return Apply(a, static_cast<double>(m), false, Op::kDiv); }
-// Two registers: a op b (fmulp st(1): st(1) * st(0); fdivrp st(1): st(0) / st(1))
+// Two registers, both quiet if NaNs: fmulp st(1) is st(1) * st(0)
 inline St Fmul(St a, St b) { return Apply(a, b.v, false, Op::kMul); }
-inline St Fdiv(St a, St b) { return Apply(a, b.v, false, Op::kDiv); }
 
 // fstp dword: one rounding to nearest; a NaN keeps its sign and top payload.
 inline float Fstp(St a) {
@@ -1533,9 +1531,9 @@ struct Rect {
 
 // The Direct3D build's height for a texture narrower than the cells' extent:
 // `fild` the texture width, `fidiv` the used width, `fimul` the used height,
-// then the CRT's _ftol 0x5B9550 - round-toward-zero set in a copy of the
-// control word for one `fistp` to 64 bits (0x5A36FA..0x5A3713). Rounded at the
-// control word's precision, as the original; the caller keeps the low 16 bits.
+// then the CRT's _ftol 0x5B9550 - toward zero to 64 bits, the low dword
+// (0x5A36FA..0x5A3713). Each result rounded to 53 bits, as under the game's
+// 0x027F (the x87op core); the caller keeps the low 16 bits.
 U ScaledHeight(std::int32_t texture_width, std::int32_t used_width, std::int32_t used_height) {
     return x87op::Ftol(x87op::Fimul(x87op::Fidiv(x87op::Fild(texture_width), used_width), used_height));
 }
