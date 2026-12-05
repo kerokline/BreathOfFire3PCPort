@@ -18,10 +18,10 @@ beta.2's narrow quicksaves load PORTABLE in the based builds and play on equal (
 stack watch runs on the based exe (WD2-o-w). i686 `codegen_same.py` is 0 differ of 1,134 objects after every unit; the
 based Windows objects are equal by function to the flip's (`20d7af9d`) but the stack watch's four functions. The ten routes on the
 based ELF are identical to the references after WD2-e and after WD2-o's POSIX part (the laptop); on the based Windows
-exe after WD1-w. Nothing a player sees changes; no ledger entry. **Open: wave D3's end proof** (`wide-image-stage-d.md`
-section 3, D3): the desktop owes the Windows half (every Windows build's self-test, the 32-bit code against `428d07e0`,
-the ten routes on the based exe natively and under Proton, beta.2's quicksaves, `music_heard.py`, one frame-rate pair,
-the beta.2 `win-x64` upgrade), the laptop the Linux half (the ten routes on the based ELF on the Radeon, its quicksave
+exe after WD1-w. Nothing a player sees changes; no ledger entry. **Wave D3's end proof:** the Windows half passed
+(`wide-image-stage-d.md` 3e: every Windows build's self-test; the 32-bit code 0 differ against `428d07e0` plus Y2b;
+the ten routes on the based exe natively and under Proton identical to the references; beta.2's quicksaves; music; the
+frame rate; the beta.2 `win-x64` upgrade in place). **Open:** the laptop's Linux half (the ten routes on the based ELF on the Radeon, its quicksave
 and upgrade checks, its frame-rate log). R3, the signing of a based PE, is not run.
 
 **The wide-image round's stage C, the first based run, 2026-12-03..04 (branch `wide-image/stage-c`, PR #316, merged as

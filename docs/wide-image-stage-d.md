@@ -3,14 +3,15 @@
 **Status:** IN REVIEW (PR #320, out of draft 2026-12-04), on both
 machines: the desktop's D0 units (WD0-r, WD0-c, WD0-x, WD0-s, and WD0-p in
 its WSL, WD1-w, WD1-s) in section 3b, its wave D2 (WD2-b, WD2-k, WD2-t,
-WD2-o-w) in section 3c, and wave D3's docs (WD3-d) in section 3d; the
+WD2-o-w) in section 3c, and wave D3's docs (WD3-d) in section 3d and its Windows end proof (WD3-p) in
+section 3e; the
 laptop's WD0-e, WD2-e, WD1-l and WD2-o's POSIX part in section 9. **Every
 64-bit build is the based image and the narrow 64-bit spelling is removed;
-wave D3's end proof is running** (the desktop's Windows half, WD3-p, and the
-laptop's Linux half): not claimed here until its record is written. Staged on
+the Windows half of the end proof passed (3e); the laptop's Linux half is
+owed.** Staged on
 `main` `428d07e0` (the PR #319 merge; stage C merged as PR #316). Stage D of
 [`wide-image-round.md`](wide-image-round.md) section 4. Sections 1 to 8 are
-the plan as staged (nothing built or run to write them); sections 3a to 3d
+the plan as staged (nothing built or run to write them); sections 3a to 3e
 and 9 are what ran.
 
 ## 0. The shape in one paragraph
@@ -514,6 +515,68 @@ is brought to today.
   (`width_census --check-based` after `1d4fd2ff`); `ledger_check.py` 0
   errors; the touched links resolve. No ledger entry. Not run: the WSL
   checks (two header comments, line counts kept).
+
+## 3e. Wave D3: the Windows end proof (WD3-p, the desktop, 2026-12-04)
+
+Built at `2b7d168f` (`1d4fd2ff` and later add a verdict row and docs, no
+source). Runs are in `D:\bof3x-runs\sd\wd3p-scratch\`. One game ran at a
+time, under the game lock, on a quiet machine; a runner ended each game by
+exact PID at any `FATAL:` line, and no run raised one.
+
+- **The self-tests** (`BOF3X_SELFTEST_ONLY=1`): at the tip, i686 hosted, its
+  shadow suite (`BOF3X_SHADOW='*'`: 32,225 lines, 922 result lines, every
+  count 0), the exe host, the moved base `0xA00000` and the based x86-64 exe
+  each end done with 0 FATAL; at `428d07e0` the exe host, the moved base and
+  the shadow suite give the same (the two shadow logs differ in 12 lines,
+  all fuzz call counts). **The based exe under `BOF3X_IMAGEBASE=0xA00000`:**
+  started by itself, it moves the image to word `0xA00000` in its window
+  (the data words by `0x600000`) and its self-test passes; the player's
+  launcher refuses it, handing a moved base to `bof3x-launcher-dev.exe`,
+  which no 64-bit tree has (based-image-design 13.9 still holds).
+- **The 32-bit builds' code:** against `428d07e0`, 9 of 1134 objects differ,
+  all Y2b's (`2ab873ce`, merged into the round at `65e12eb9`: `task.cpp`,
+  `transition.cpp`, `field_3.cpp`, `field_7.cpp`, four scenario files, and
+  `task_census.cpp` through `task_yield.h`). Against `2ab873ce`, which is
+  `428d07e0`'s code plus Y2b, **0 differ**: stage D moved nothing in the
+  32-bit build. The i686 `bof3x.exe` and `bof3x-A00000.exe` are byte for
+  byte `428d07e0`'s. The exe host and the moved base on `field_menu` and
+  `combat` are identical at the tip and at `428d07e0` (1,409 and 2,561
+  ticks).
+- **The ten routes on the based exe:** identical to `refs\win64-narrow` (the
+  179 ranges and the skip list) on every route, with the music log on:
+  `field_menu` 1,409, `menu_screens` 1,729, `combat` 2,625, `shop` 3,137,
+  `dragonTransform` 4,289, `cutsceneAndNue` 7,425, `whelpBoss` 13,121,
+  `worldMapAndAreaTransition` 2,113, `caughFish` 3,841, `masterAndManillo`
+  5,505 ticks. The noise floor, `field_menu` again without the music log, is
+  identical to both.
+- **Under UMU-Proton 10.0-4** (the WSL, WD1-s's runner): the self-test passes;
+  the ten routes are identical to the references (the coordinator's diffs:
+  1,409 to 13,121 ticks; `cutsceneAndNue` 7,361, one flush block shorter).
+  No music log under Proton.
+- **beta.2's quicksaves:** WD1-w's six takes from the `v0.1.1-beta.2` zip
+  load PORTABLE in the based exe and play on equal to each file's end (c901
+  444, s1111 448, s290 448, w681 448, mm3320 448, wb1090 255 ticks).
+- **`music_heard.py`** passes on the ten native routes (2 to 6 tracks each).
+- **The frame rate** (`combat`, `BOF3X_FPS_LOG=1`): beta.2's narrow exe and
+  the based exe both draw 31 frames and run 31 logic frames a second; the
+  draw step's median is 0.17 ms against 0.18 ms (p95 0.24 against 0.25);
+  both runs' hashes are identical to the reference.
+- **The upgrade path:** a `v0.1.1-beta.2` `win-x64` install, set up by its
+  own importer, with two saves and two quicksaves (one taken by that
+  install, loaded by it EXACT and equal for 444 ticks), unpacked over in
+  place with the tip's zip (`make_release.py --keep-debug` by hand; the
+  based PE verified, the game-data scan clean). The launcher's start check
+  reads the install as stale and names eight parts; answered yes, it
+  rebuilds in 32 s and carries the three saves; a second check says not
+  stale. The saves and all 2,054 files of the game folder hash the same
+  before the unzip, after it and after the rebuild. The install's own
+  quicksave loads PORTABLE in the upgraded install and plays on equal for
+  444 ticks; `combat` loads its save from the title and runs to its end
+  (its hash is that install's, not comparable to the orig6 reference).
+- **Not run:** the signing (R3; no Trusted Signing secrets here; the zip
+  was not stripped); the stale question clicked in a real window (answered
+  through `--check`); a route at a moved based base; the music log under
+  Proton.
 
 ## 4. Risks
 
