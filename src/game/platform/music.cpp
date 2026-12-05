@@ -652,8 +652,8 @@ extern "C" void __cdecl Music_Decode(unsigned char* dst, int size) {
 // original 0x5A6FB0: the music's volume, 0..127, as DirectSound hundredths of
 // a decibel: volume * (1 / 127.0) * 10000.0 - 10000.0, truncated as the CRT's
 // _ftol 0x5B9550 does (round toward zero set in a copy of the control word for
-// one fistp to 64 bits; the low dword used). x87 as the original, with the
-// image's own floats, so it rounds as the original under any control word.
+// one fistp to 64 bits; the low dword used). In doubles, as the original's x87
+// under 0x027F, with the image's own floats (Hundredths).
 // As the original has it: linear in the level, so a fade is not linear in
 // loudness; a volume past 127 asks for more than 0, which DirectSound refuses.
 // DIV-0087: for the synth's stream the level follows libsnd's sequence volume
@@ -666,25 +666,8 @@ extern "C" void __cdecl Music_SetVolume(float volume) {
         sound::Method<ComValue>(buffer, kSetVolume)(buffer, static_cast<std::uint32_t>(music_seq::Level(volume)));
         return;
     }
-    std::int64_t level;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "flds %[volume]\n\t"
-        "fmuls %[inverse]\n\t"
-        "fmuls %[scale]\n\t"
-        "fsubs %[scale]\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[level]\n\t"
-        "fldcw %[saved]\n\t"
-        : [level] "=m"(level), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [volume] "m"(volume), [inverse] "m"(*Wide(const float*, static_cast<std::uint32_t>(kInverse127At))),
-          [scale] "m"(*Wide(const float*, static_cast<std::uint32_t>(k10000At)))
-        : "eax", "st");
-    sound::Method<ComValue>(buffer, kSetVolume)(buffer, static_cast<std::uint32_t>(static_cast<std::uint64_t>(level)));
+    // fld m32: a signalling NaN comes in quiet, as the conversion to double makes it; _ftol gives 0 for either.
+    sound::Method<ComValue>(buffer, kSetVolume)(buffer, Hundredths(static_cast<double>(volume)));
 }
 
 // The two entries whose originals read the ecx their caller left: each passes
