@@ -28,7 +28,8 @@
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
-#include "game/move_script_bytes.h"
+#include "game/record_views.h"
+#include "game/records.h"
 #include "game/scenario_harness.h"
 #include "hook/detour.h"
 #include "hook/log.h"
@@ -37,7 +38,6 @@ namespace effect_x2a {
 namespace {
 
 namespace sh = scenario_harness;
-using move_script::SetLong;
 using U = std::uint32_t;
 
 // effect_1a_fuzz.cpp's rows (tools/band_rows.py --group E1A, 2026-09-29)
@@ -191,9 +191,9 @@ const sh::Callee kCallees[] = {
 // extra records +0xC / +0x18 name (kinds 1 and 0x10) below the four.
 void Seed(unsigned) {
     for (unsigned r = 0; r < sh::at::kEffectCount; ++r) {
-        unsigned char* const s = sh::EffectRecord(r);
-        SetLong(s + 0x18, static_cast<std::int32_t>(sh::Next() % 4));
-        SetLong(s + 0xC, static_cast<std::int32_t>(sh::Next() % 4));
+        records::EffectObject* const e = rv::As<records::EffectObject>(sh::EffectRecord(r));
+        e->work_18 = static_cast<std::int32_t>(sh::Next() % 4);
+        e->step_x = static_cast<std::int32_t>(sh::Next() % 4);
     }
     // the frame counter: v = (Frame_Counter >> 2) & 0x15 at both ends
     if (sh::Half()) Frame_Counter = sh::Half() ? 0u : 0x54u | (sh::Next() << 7);
@@ -209,8 +209,8 @@ void Disturb(U h) {
     unsigned char* const s = Sprite_Current;
     if (!sh::InRegions(s, 0x80)) return;
     switch (sh::DisturbCase(h, 2)) {
-    case 0: SetLong(s + 0x18, static_cast<std::int32_t>((h >> 8) % 4)); break;
-    default: SetLong(s + 0xC, static_cast<std::int32_t>((h >> 8) % 4)); break;
+    case 0: rv::As<records::EffectObject>(s)->work_18 = static_cast<std::int32_t>((h >> 8) % 4); break;
+    default: rv::As<records::EffectObject>(s)->step_x = static_cast<std::int32_t>((h >> 8) % 4); break;
     }
 }
 
