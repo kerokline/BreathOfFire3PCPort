@@ -1,18 +1,17 @@
 # The wide-image round, stage D: every 64-bit build based, staged
 
-**Status:** DRAFT, launched 2026-12-04 at the owner's word (call 7), on
-both machines: the desktop's D0 units (WD0-r, WD0-c, WD0-x, WD0-s, and
-WD0-p in its WSL, WD1-w, WD1-s) in section 3b, and its wave D2 (WD2-b,
-WD2-k, WD2-t, WD2-o-w) in section 3c; the laptop's WD0-e, WD2-e and WD1-l
-in section 9. Staged on `main` `428d07e0` (the PR #319 merge; stage C merged as PR
-#316). Stage D of
-[`wide-image-round.md`](wide-image-round.md) section 4, cut into units for a
-coordinator to launch wave by wave, as
-[`wide-image-stage-c.md`](wide-image-stage-c.md) cut stage C. Sections 1 to 8
-are the plan as staged: nothing under `src/` was changed to write it,
-nothing was built, and no game ran. The counts in
-section 1 were measured today with the commands named beside them; what was
-sized by reading is in section 8.
+**Status:** IN REVIEW (PR #320, out of draft 2026-12-04), on both
+machines: the desktop's D0 units (WD0-r, WD0-c, WD0-x, WD0-s, and WD0-p in
+its WSL, WD1-w, WD1-s) in section 3b, its wave D2 (WD2-b, WD2-k, WD2-t,
+WD2-o-w) in section 3c, and wave D3's docs (WD3-d) in section 3d; the
+laptop's WD0-e, WD2-e, WD1-l and WD2-o's POSIX part in section 9. **Every
+64-bit build is the based image and the narrow 64-bit spelling is removed;
+wave D3's end proof is running** (the desktop's Windows half, WD3-p, and the
+laptop's Linux half): not claimed here until its record is written. Staged on
+`main` `428d07e0` (the PR #319 merge; stage C merged as PR #316). Stage D of
+[`wide-image-round.md`](wide-image-round.md) section 4. Sections 1 to 8 are
+the plan as staged (nothing built or run to write them); sections 3a to 3d
+and 9 are what ran.
 
 ## 0. The shape in one paragraph
 
@@ -481,6 +480,40 @@ Not run: the other nine routes with the watch on; Proton and Wine; the ELF at th
 **After the laptop's WD2-o POSIX half (section 9.6) merged in** (the desktop, 2026-12-04): its two `crash_posix.cpp` rows, given to WD2-t after that unit had handed back, went in `0a0a3b35`: `Where`'s and `Crash_Start`'s narrow forms are gone and the file refuses a build that is not based. `reloc_census.tsv` regenerated (`addr_eq` 115 to 113, `ptr_sub` 78 to 77: sites in the removed POSIX branches). On the tip `2ec1bad9`: i686 `codegen_same` 1134 objects, 0 differ (at the merge, before the two POSIX-only commits, which no 32-bit build compiles); in the WSL the based ELF builds, `linux-build.sh check` and `selftest` (329, 0 failed) pass, `linux_tree.py --check` ok, `fnptr_census.py --check` 0 failing, and `crash_catch_test.sh` ends every mode as it must. **Wave D2 is complete on both systems**: every row of `narrow64_retire.tsv` marked for a D2 unit is removed, and what stays is i686's or call 8's.
 
 **Left for D3 (found by the units):** `docs/x64-build-design.md` 3 and 4 (the rel32 reach and the thunk page as current); `docs/IDEAS.md:2817` (the ELF's `-Ttext-segment` as current); `docs/crt-startup.md` 11.4 ("the deepest page touched": i686 only); `src/common/file_token.h` and `image_base.h:196` comments naming the narrow table and "the narrow builds' asm"; `build.yml:144`'s comment ("`make_exe.py --width 64`"; the call passes `--based`); `.github/scripts/linux-build.sh` calls `python`, which a WSL without a `python` link lacks (CI unaffected); `CMakeLists.txt:454` ("no launcher yet" for Linux, stale but not narrow text); `analysis/based_code_words.tsv`'s `narrow_call` lines move with `bind.cpp` at its next regeneration; WD0-c's build columns count the `bof3x` target only, not the 64-bit launcher, which compiles `image_base.h`, `slot32.h` and `code_word.h` without `BOF3X_BASED` (WD2-b). Stale citations in this doc: 3a item 2's `linux_target.cmake:64-86` was `:64-87`; `CMakeLists.txt:509` and `:561-590` are now `:532` and `:593-617`; 3b's `stackwatch_win32.cpp:394` and the `Long` lines have moved and are fixed. **Correction to 3b's WD1-w list:** `linux_link.py:20,67` name `x86_64` / `build-x86_64`, which exist; only their meaning changed (WD2-t).
+
+## 3d. Wave D3: the docs (WD3-d, the desktop, 2026-12-04)
+
+The docs are brought to what D0 to D2 built (`86d4e49a`, `0a961cc6`,
+`a622cb67`). Records stay records: an old round's history is not rewritten,
+and a line that called the narrow 64-bit build current gets a dated note or
+is brought to today.
+
+- **Brought to today:** [`SCAFFOLDING.md`](SCAFFOLDING.md) 4 (three presets,
+  both 64-bit ones based; OFF refused at configure; three CI jobs);
+  `CONTRIBUTING.md`'s build and CI lines; [`STATUS.md`](STATUS.md) (a stage D
+  paragraph, the end proof open and what each machine owes);
+  [`HANDOFF.md`](HANDOFF.md) item 1 and the build line; the round doc's
+  status; [`IDEAS.md`](IDEAS.md) I53, I73 (the narrow ELF's
+  `-Ttext-segment` named as retired) and I75; `docs/README.md`'s index, with
+  a row for this doc.
+- **Marked as the record of the narrow build:**
+  [`x64-build-design.md`](x64-build-design.md) is SUPERSEDED by
+  [`based-image-design.md`](based-image-design.md), with notes at sections
+  0, 3, 4 and 7.4; `based-image-design.md` 13.9 and 13.11's preset lines;
+  [`linux-round.md`](linux-round.md)'s status;
+  [`crt-startup.md`](crt-startup.md) 11.4 ("the deepest page touched" holds
+  on i686 only; the based exe's exit line names the deepest non-zero dword,
+  WD2-o-w).
+- **Source comments, edited in place with their line counts kept:**
+  `file_token.h:4-13` and `:21`, `image_base.h:38-39`, `CMakeLists.txt:454`,
+  `build.yml:144`. 3c's `image_base.h:196` item had already been fixed by
+  WD2-b (`724b6fe4`).
+- **Gate:** i686 `codegen_same` against `base20d7` 1134 objects, 0 differ;
+  based x86-64 `--by-function` 4 of 21,625 differ, WD2-o-w's four in
+  `stackwatch_win32.cpp`; every `checks.yml` tool step passes
+  (`width_census --check-based` after `1d4fd2ff`); `ledger_check.py` 0
+  errors; the touched links resolve. No ledger entry. Not run: the WSL
+  checks (two header comments, line counts kept).
 
 ## 4. Risks
 
