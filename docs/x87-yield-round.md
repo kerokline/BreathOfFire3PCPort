@@ -655,8 +655,27 @@ with X1-d in it:
   the Linux build of the tip; the tip itself was not built again after the
   merge (it is X1-s's tested tree with regenerated tables and docs on top).
 
-**Next:** the two-route sample of 8.5 (`combat`, `field_menu`, i686 and the
-based x86-64 exe), at the owner's word, then wave X2.
+**The two-route sample of 8.5: identical** (the desktop, 2026-12-05). The
+round tree built at `af7b9025`, the references' conditions (the install
+`orig6\home`, `BOF3X_OPT=none BOF3X_LAYERING=0 BOF3X_SCALE=2`, the skip
+list, `--no-front`, no music log), `statehash.py diff` against
+`D:\bof3x-runs\sd\refs\win64-narrow`:
+
+| Route | Build | Result |
+|---|---|---|
+| `field_menu` | based x86-64 | identical, 1,409 ticks |
+| `field_menu` | i686 exe host | identical, 1,409 ticks; identical to the x86-64 run |
+| `combat` | based x86-64 | identical, 2,561 ticks |
+| `combat` | i686 exe host | identical, 2,625 ticks; identical to the x86-64 run on its 2,561 |
+
+Every run: rc 0, no `FATAL` line, no compiler seen. **Not a clean window
+for one run:** another session's game started about 50 s before the i686
+`field_menu` run ended. A busy machine has given false differences before
+and no false match, so the result is read as good; it was not run again.
+Not covered: 8.6's list of what the sample cannot see. Outputs in
+`D:\bof3x-runs\x87\coord-scratch\sample\sh`.
+
+**Next:** wave X2 (8.7), at the owner's word.
 
 ### 8.7 Wave X2 as staged (2026-12-05; not launched)
 
