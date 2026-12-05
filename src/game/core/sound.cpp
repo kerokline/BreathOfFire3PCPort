@@ -751,13 +751,7 @@ extern "C" void __cdecl Sound_Tick(void) {
         if (frame == sound::g_fade_frame) return;
         sound::g_fade_frame = frame;
     }
-    __asm__ volatile(
-        "flds %[step]\n\t"
-        "fadds %[volume]\n\t"
-        "fstps %[volume]\n\t"
-        : [volume] "+m"(Music_Volume)
-        : [step] "m"(Music_FadeStep)
-        : "st");
+    Music_Volume = sound::X87AddFloats(Music_FadeStep, Music_Volume);   // fld step; fadd volume; fstp volume
     SetVolumeBits(sound::Dword(sound::Address(&Music_Volume)));
     const int count = Music_FadeCount - 1;
     Music_FadeCount = count;
