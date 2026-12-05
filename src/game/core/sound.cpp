@@ -677,19 +677,18 @@ extern "C" __attribute__((naked)) void __cdecl Sound_ResumeAll(void) {
 }
 
 // original 0x587BA0 (PSX 0x8015DE8C): fades the music up to 127 over `frames`: the step is
-// (127.0 - volume) / frames with frames a signed dword (fidiv), x87 as the
-// original. A fade in never stops the music. eax is frames.
+// (127.0 - volume) / frames with frames a signed dword (fidiv), each rounded
+// to 53 bits as the original's x87 under 0x027F, stored as a float. A fade in
+// never stops the music. eax is frames.
 int Music_FadeInEax(int frames) {
     MUSIC_LOG("Music_FadeIn(%d) track %u from %p", Frame_Counter, frames, (unsigned)Music_Track, __builtin_return_address(0));
     sound::FinishStoppingFade();  // DIV-0028
-    __asm__ volatile(
-        "flds %[full]\n\t"
-        "fsubs %[volume]\n\t"
-        "fidivl %[n]\n\t"
-        "fstps %[step]\n\t"
-        : [step] "=m"(Music_FadeStep)
-        : [full] "m"(*Wide(const float*, static_cast<std::uint32_t>(k127At))), [volume] "m"(Music_Volume), [n] "m"(frames)
-        : "st");
+    // fld m32 127.0 (the image's); fsub m32 volume; fidiv m32 frames; fstp m32.
+    const double full = static_cast<double>(*Wide(const float*, static_cast<std::uint32_t>(k127At)));
+    const double volume = static_cast<double>(Music_Volume);
+    const double rest = sound::X87Nan(full - volume, full, volume);
+    const double n = static_cast<double>(frames);
+    Music_FadeStep = static_cast<float>(sound::X87Nan(rest / n, rest, n));
     Music_FadeStops = 0;
     Music_FadeCount = frames;
     return frames;
