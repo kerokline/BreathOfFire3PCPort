@@ -9,6 +9,7 @@
 #include "game/effect_2f_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -82,10 +83,13 @@ LD AsFloat(U v) {
     return static_cast<LD>(f);
 }
 
-// `fld dword [src]; fstp dword [dst]`: a copy through the FPU (a signalling NaN
-// quietened), kept in assembly so the compiler cannot fold it into a move.
+// `fld dword [src]; fstp dword [dst]`: a copy through the FPU, x87_ops.h's Fld
+// then Fstp - a signalling NaN comes out quiet, its sign and payload kept.
 void FCopy(unsigned char* dst, const unsigned char* src) {
-    __asm__ volatile("flds (%1)\n\tfstps (%0)" : : "r"(dst), "r"(src) : "st", "memory");
+    float f;
+    std::memcpy(&f, src, sizeof f);
+    const float r = bof3::x87::Fstp(bof3::x87::Fld(f));
+    std::memcpy(dst, &r, sizeof r);
 }
 
 // `fld dword [a]; fcomp dword [b]` then `test ah, 0x40`: C3, equal or
