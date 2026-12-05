@@ -193,6 +193,9 @@ inline std::uint32_t Ftol(St a) { return bof3::x87::Ftol(a.v); }
 
 // fld a; fmul b; fstp
 inline float X87Mul(float a, float b) { return x87op::Fstp(x87op::Fmul(x87op::Fld(a), b)); }
+
+// fld a; fdiv b; fstp
+inline float X87Div(float a, float b) { return x87op::Fstp(x87op::Fdiv(x87op::Fld(a), b)); }
 // --- end of the handlers' x87 helpers ---
 
 }  // namespace
@@ -245,16 +248,6 @@ void PutLongBattleDraw(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloatBattleDraw(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
 
-// --- the x87 sequences, as the handlers execute them (d3d_draw.cpp and
-// field_misc.cpp have the same; each rounds to the control word's precision
-// exactly as Capcom's) ---
-// fld a; fdiv b; fstp
-inline float X87DivBattleDraw(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
-
 // D3d_Device, read afresh before every COM call as the original does.
 void** DeviceBattleDraw() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(AtBattleDraw(::bof3::Img(D3d_Device_addr)))); }
 
@@ -285,7 +278,7 @@ void PutCorner(unsigned char* out, const unsigned char* xyz, battle_draw::U diff
     PutFloatBattleDraw(out + 0x00, X87Mul(D3d_ScaleX, FloatBattleDraw(xyz)));
     PutFloatBattleDraw(out + 0x04, X87Mul(D3d_ScaleY, FloatBattleDraw(xyz + 4)));
     PutLongBattleDraw(out + 0x08, LongBattleDraw(xyz + 8));
-    PutFloatBattleDraw(out + 0x0C, X87DivBattleDraw(FloatBattleDraw(AtBattleDraw(battle_draw::kRhwNumerator)), FloatBattleDraw(xyz + 8)));
+    PutFloatBattleDraw(out + 0x0C, X87Div(FloatBattleDraw(AtBattleDraw(battle_draw::kRhwNumerator)), FloatBattleDraw(xyz + 8)));
     PutLongBattleDraw(out + 0x10, diffuse);
 }
 
@@ -343,13 +336,6 @@ void PutWord(unsigned char* p, U v) {
 void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
-
-// fld a; fdiv b; fstp
-inline float X87Div(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
 
 // fld a; fstp - a copy, except that a signalling NaN comes out quiet
 inline float X87Pass(float a) {
@@ -688,13 +674,6 @@ float FloatAt(U address) { return Float(At(address)); }
 void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
-
-// fld a; fdiv b; fstp
-inline float X87Div(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
 
 // fld a; fstp - a copy, except that a signalling NaN comes out quiet
 inline float X87Pass(float a) {
@@ -1081,15 +1060,6 @@ void PutLongFieldMisc(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloatFieldMisc(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
 
-// --- the x87 sequences, as the draw handlers execute them (d3d_draw.cpp has the
-// same; each rounds to the control word's precision exactly as Capcom's) ---
-// fld a; fdiv b; fstp
-inline float X87DivFieldMisc(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
-
 // D3d_Device, read afresh before every COM call as the original does.
 void** DeviceFieldMisc() { return Wide(void**, *reinterpret_cast<const volatile std::uint32_t*>(AtFieldMisc(::bof3::Img(D3d_Device_addr)))); }
 
@@ -1116,7 +1086,7 @@ void PutFlatCorner(unsigned char* out, const unsigned char* xyz, field_misc::U d
     PutFloatFieldMisc(out + 0x00, X87Mul(D3d_ScaleX, FloatFieldMisc(xyz)));
     PutFloatFieldMisc(out + 0x04, X87Mul(D3d_ScaleY, FloatFieldMisc(xyz + 4)));
     PutLongFieldMisc(out + 0x08, LongFieldMisc(xyz + 8));
-    PutFloatFieldMisc(out + 0x0C, X87DivFieldMisc(FloatFieldMisc(AtFieldMisc(field_misc::kRhwNumerator)), FloatFieldMisc(xyz + 8)));
+    PutFloatFieldMisc(out + 0x0C, X87Div(FloatFieldMisc(AtFieldMisc(field_misc::kRhwNumerator)), FloatFieldMisc(xyz + 8)));
     PutLongFieldMisc(out + 0x10, diffuse);
 }
 
@@ -1447,13 +1417,6 @@ float FloatAt(U address) { return Float(At(address)); }
 void PutLong(unsigned char* p, U v) { std::memcpy(p, &v, sizeof v); }
 
 void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
-
-// fld a; fdiv b; fstp
-inline float X87Div(float a, float b) {
-    float r;
-    __asm__ volatile("flds %1\n\tfdivs %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b) : "st");
-    return r;
-}
 
 // fld a; fstp - a copy, except that a signalling NaN comes out quiet
 inline float X87Pass(float a) {
@@ -3135,7 +3098,7 @@ std::int32_t D3d_DrawTile(const unsigned char* prim) {
     const float right = X87AddMul(d3d_draw::Float(prim + 0x14), x, D3d_ScaleX);
     const float bottom = X87AddMul(d3d_draw::Float(prim + 0x18), y, D3d_ScaleY);
     const float sz = d3d_draw::X87Pass(z);
-    const float rhw = d3d_draw::X87Div(d3d_draw::FloatAt(d3d_draw::kRhwNumerator), z);
+    const float rhw = X87Div(d3d_draw::FloatAt(d3d_draw::kRhwNumerator), z);
     const float xs[4] = {left, right, left, right}, ys[4] = {top, top, bottom, bottom};
     for (d3d_draw::U i = 0; i < 4; ++i) {
         unsigned char* out = d3d_draw::Vertex(i);
@@ -3176,7 +3139,7 @@ std::int32_t D3d_DrawTile1(const unsigned char* prim) {
         const float top = X87Mul(D3d_ScaleY, y);
         const float right = X87Mul(D3d_ScaleX, x + 1.0f);
         const float bottom = X87Mul(D3d_ScaleY, y + 1.0f);
-        const float rhw = d3d_rest::X87Div(d3d_rest::FloatAt(d3d_rest::kRhwNumerator), z);
+        const float rhw = X87Div(d3d_rest::FloatAt(d3d_rest::kRhwNumerator), z);
         const float xs[4] = {left, right, left, right}, ys[4] = {top, top, bottom, bottom};
         for (d3d_rest::U i = 0; i < 4; ++i) {
             unsigned char* out = d3d_rest::Vertex(i);
