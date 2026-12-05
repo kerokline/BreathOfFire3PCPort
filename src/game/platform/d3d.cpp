@@ -118,7 +118,7 @@ inline bool IsNan(double d) { return (std::bit_cast<std::uint64_t>(d) & 0x7FFFFF
 // A float as an x87 register holds it: exact, a NaN quiet with its payload.
 inline double Widen(std::uint32_t b) {
     if (!IsNanF(b)) return static_cast<double>(std::bit_cast<float>(b));
-    return std::bit_cast<double>(std::uint64_t{b >> 31} << 63 | 0x7FF8000000000000ull | std::uint64_t{b & 0x7FFFFFu} << 29);
+    return std::bit_cast<double>(std::uint64_t{b >> 31} << 63 | 0x7FF8000000000000ull | std::uint64_t{b & ((std::uint32_t{1} << 23) - 1)} << 29);
 }
 
 // Of two quiet NaNs: the larger significand; at equal ones the positive.
@@ -128,6 +128,15 @@ inline double Larger(double a, double b) {
     if (fx != fy) return fx > fy ? a : b;
     return (x >> 63) == 0 ? a : b;
 }
+
+// The x87's indefinite, the negative quiet NaN an invalid operation gives.
+// SSE2 gives the same; ARM64 a positive one. (Same name and meaning as
+// sound.cpp's, X1-s; the coordinator moves both to x87_convert.h.)
+inline double Indefinite() { return std::bit_cast<double>(0xFFF8000000000000ull); }
+
+// r, the double result of an x87 operation on the numbers or NaNs a and b:
+// a NaN made of two numbers (0 / 0, inf - inf, 0 * inf) is the indefinite.
+inline double X87Nan(double r, double a, double b) { return IsNan(r) && !IsNan(a) && !IsNan(b) ? Indefinite() : r; }
 
 enum class Op { kAdd, kSub, kSubr, kMul, kDiv };
 
@@ -149,13 +158,12 @@ inline St Apply(St a, double b, bool b_signalling, Op op) {
     case Op::kMul: r = a.v * b; break;
     case Op::kDiv: r = a.v / b; break;
     }
-    if (IsNan(r)) r = std::bit_cast<double>(0xFFF8000000000000ull);
-    return {r};
+    return {X87Nan(r, a.v, b)};
 }
 
 inline St Mem(St a, float m, Op op) {
     const std::uint32_t b = std::bit_cast<std::uint32_t>(m);
-    return Apply(a, Widen(b), IsNanF(b) && (b & 0x400000u) == 0, op);
+    return Apply(a, Widen(b), IsNanF(b) && (b & std::uint32_t{1} << 22) == 0   /* the float quiet bit */, op);
 }
 
 // fld dword m
