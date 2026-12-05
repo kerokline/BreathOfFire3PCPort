@@ -1,6 +1,6 @@
 # The based image: the design (WA2)
 
-**Status:** STABLE (merged with stage A as PR #307, 2026-12-01; stages B and C built on it, PRs #312, #315, #316). Proposed 2026-11-30, the wide-image round's stage A, group WA2,
+**Status:** STABLE (merged with stage A as PR #307, 2026-12-01; stages B and C built on it, PRs #312, #315, #316; since stage D, waves D1 and D2 on `wide-image/stage-d`, PR #320, 2026-12-04, it is the one memory model of the 64-bit builds: the `x86_64` and `linux-x86_64` presets build it and the narrow 64-bit builds are retired, [`wide-image-stage-d.md`](wide-image-stage-d.md) 3b, 3c and 9). Proposed 2026-11-30, the wide-image round's stage A, group WA2,
 on `wide-image/round` after WA1 and WA3 merged). A design, run nowhere in
 the game: nothing under `src/` is changed and no game was built or run.
 What has run is the window probe (`tools/platform_probe/window_probe.cpp`,
@@ -907,9 +907,10 @@ else.
 
 ### 13.9 Where the files are written, and how they are started
 
-- **Written:** `cmake --preset x86_64-based && cmake --build
-  build-x86_64-based` writes `build-x86_64-based/bof3x.dll`, then
-  `build-x86_64-based/bof3x.exe` by `make_exe.py --width 64 --based --dll
+- **Written** (as at stage C; since stage D's WD1-w the preset is `x86_64`
+  and the folder `build-x86_64`, and `x86_64-based` is gone): `cmake --preset
+  x86_64-based && cmake --build build-x86_64-based` writes
+  `build-x86_64-based/bof3x.dll`, then `build-x86_64-based/bof3x.exe` by `make_exe.py --width 64 --based --dll
   ... --out ...` and its stamp `bof3x_exe.verified` (the custom command of
   `CMakeLists.txt:525-544`, given `--based` when `BOF3X_BASED`), and the
   player's launcher `bof3x-launcher.exe` (`:582`, built in every tree; its
@@ -922,7 +923,9 @@ else.
 - **The build preset** `x86_64-based` lists `targets: ["bof3x_compile"]`
   (`CMakePresets.json`), so `cmake --build --preset x86_64-based` builds no
   link until that list changes. The file is WC1-x's; until then the plain
-  `cmake --build build-x86_64-based` builds `all`.
+  `cmake --build build-x86_64-based` builds `all`. (Since stage D the one
+  64-bit Windows build preset is `x86_64`, which lists no targets and
+  builds `all`.)
 - **Started:** the x86-64 trees build no developer launcher
   (`CMakeLists.txt:615`, `if(BOF3X_HOSTED_BUILD)`). The based run is the
   player's launcher with `--no-config --host exe` from a launcher copy of
@@ -989,6 +992,7 @@ else.
   based tree once `_bof3x_all` is `ALL` there.
 - **The `x86_64-based` build preset** (`CMakePresets.json`, WC1-x's) builds
   `bof3x_compile` alone, while WC1-e's row puts the DLL and the exe in `all`.
+  (Closed by stage D: the preset is gone, and `x86_64` builds `all`.)
 - **`BOF3X_IMAGEBASE`**: design 3.3 keeps it, the based DLL honours it, and
   neither launcher can start it (13.9). No unit owns `ui/main.cpp`.
 - **Stage C doc section 7, call 4's reason** ("a missed narrowing of our

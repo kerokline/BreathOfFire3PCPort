@@ -141,7 +141,7 @@ jobs:
   # gate): the same toolchain tarball (its x86_64-w64-mingw32-* drivers sit
   # beside the i686 ones, so the cache key is the i686 job's), the x86_64
   # preset. It builds bof3x.dll without the hosted mode and the fuzz,
-  # bof3x.exe as a PE32+ (tools/make_exe.py --width 64) and the player's
+  # bof3x.exe as a PE32+ (tools/make_exe.py --width 64 --based) and the player's
   # launcher; no bof3x-launcher-dev.exe (CMakeLists.txt, BOF3X_HOSTED_BUILD).
   # The release carries it as a second zip beside the 32-bit one, which stays
   # the player's default (release.yml).

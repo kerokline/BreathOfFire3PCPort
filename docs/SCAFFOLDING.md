@@ -2,7 +2,7 @@
 
 **Status:** STABLE (verified 2026-09-19 — phase 0 exit test passed, §5; §1, §2's shadow check and
 §4's build re-checked against `CMakeLists.txt` / `CMakePresets.json` 2026-09-24; §4's preset list and CI jobs against
-`CMakePresets.json` and `build.yml` 2026-12-04)
+`CMakePresets.json` and `build.yml` 2026-12-04, after the wide-image round's stage D wave D2)
 
 How our code gets into the game's process and takes over one original function
 at a time. This is [`PLAN.md`](PLAN.md) phase 0. It is **scaffolding built to be
@@ -283,22 +283,35 @@ artefact upload - and the release carries it as a second zip,
 `bof3x-<tag>-win.zip`, stays the player's default
 ([`releases/README.md`](releases/README.md)).
 
+**Since the wide-image round's stage D** ([`wide-image-stage-d.md`](wide-image-stage-d.md)
+3b, WD1-w and WD1-l, 2026-12-04) **every 64-bit build is the based image**
+([`based-image-design.md`](based-image-design.md)): the game's words are
+places in a 4 GB window, reserved wherever the system gives it, and our code
+lies outside it. The `x86_64`
+preset sets `BOF3X_BASED`, links `bof3x.dll` high and writes the based
+`bof3x.exe` (`tools/make_exe.py --width 64 --based`: PE32+, base
+`0x140000000`, no relocations); a 64-bit Windows tree with `BOF3X_BASED` OFF
+is refused at configure (`CMakeLists.txt:480-485`). `linux-x86_64` builds the
+based ELF, linked PIE; OFF is refused there too
+(`cmake/linux_target.cmake:59-62`). The narrow 64-bit builds (the image at
+`0x400000` and every address the game sees below 4 GB,
+[`x64-build-design.md`](x64-build-design.md)) and the `x86_64-based` and
+`linux-x86_64-based` presets are gone (the owner's call 5).
+
 **The presets as of 2026-12-04** (`CMakePresets.json`; every one builds
 `RelWithDebInfo`):
 
 | Preset | Build folder | What |
 |---|---|---|
 | `i686` | `build` | the player's Windows build, above |
-| `x86_64` | `build-x86_64` | the 64-bit Windows exe host, above |
-| `linux-x86_64` | `build-linux-x86_64` | the native Linux build, on Linux with the system's clang ([`linux-round.md`](linux-round.md); the release's tarball, [`releases/README.md`](releases/README.md) "The Linux tarball") |
-| `linux-x86_64-based` | `build-linux-x86_64-based` | `linux-x86_64` with `BOF3X_BASED=ON`: the based ELF of the wide-image round ([`wide-image-stage-c.md`](wide-image-stage-c.md), [`based-image-design.md`](based-image-design.md)); not a product |
-| `x86_64-based` | `build-x86_64-based` | `x86_64` with `BOF3X_BASED=ON`, the based Windows build of the same round |
+| `x86_64` | `build-x86_64` | the 64-bit Windows exe host, above: the based image |
+| `linux-x86_64` | `build-linux-x86_64` | the native Linux build, on Linux with the system's clang: the based ELF ([`linux-round.md`](linux-round.md); the release's tarball, [`releases/README.md`](releases/README.md) "The Linux tarball") |
 
-`.github/workflows/build.yml` now has four jobs: `i686`, `x86_64`,
-`linux-x86_64`, and `linux-x86_64-based` (built, its shape checked, and
-started to its first read of game data). The `x86_64` job also configures
-`x86_64-based` and runs `tools/ast_cast_census.py` on it, with nothing
-linked. `.github/workflows/probes.yml` runs the platform probes by hand or
+`.github/workflows/build.yml` has three jobs: `i686`, `x86_64` (it checks
+the based `bof3x.exe` with `make_exe.py --verify-only --based` and ends with
+`tools/ast_cast_census.py` on `build-x86_64`) and `linux-x86_64` (built, its
+shape checked, and started to its first read of game data).
+`.github/workflows/probes.yml` runs the platform probes by hand or
 when they change ([`platform-probes.md`](platform-probes.md)). Read the
 workflow files' header comments for the current shape; this section does not
 follow every change.

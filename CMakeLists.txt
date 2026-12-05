@@ -451,7 +451,7 @@ if(NOT BOF3X_HOSTED_BUILD)
 endif()
 # The Linux build (--preset linux-x86_64): one ELF from this list, by
 # tools/linux_probe/linux_tree.py's rule, and nothing below this line - no
-# DLL, no make_exe.py, no launcher yet (cmake/linux_target.cmake).
+# DLL, no make_exe.py; the launcher is cmake/linux_target.cmake's.
 # The based image (docs/based-image-design.md; docs/wide-image-stage-b.md,
 # call 3): -DBOF3X_BASED=ON compiles the ELF's objects with BOF3X_BASED, so
 # the helpers' based branches (common/image_base.h, common/code_word.h) and

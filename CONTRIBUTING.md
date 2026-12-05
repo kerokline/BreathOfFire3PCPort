@@ -174,16 +174,18 @@ gap ([`docs/LICENSING.md`](docs/LICENSING.md) §7).
   or later; llvm-mingw is the only supported toolchain
   (`cmake/i686-llvm-mingw.cmake`). The first configure fetches SDL3. The
   other presets in `CMakePresets.json` are `x86_64` (the 64-bit Windows
-  build, into `build-x86_64`), `linux-x86_64` (the native Linux build, on
-  Linux with the system's clang), and `x86_64-based` and
-  `linux-x86_64-based` (the wide-image round's based builds, not a product).
+  build, into `build-x86_64`) and `linux-x86_64` (the native Linux build, on
+  Linux with the system's clang). Both 64-bit builds are the based image
+  ([`docs/based-image-design.md`](docs/based-image-design.md)); the narrow
+  64-bit builds and the `-based` presets were retired in the wide-image
+  round's stage D ([`docs/wide-image-stage-d.md`](docs/wide-image-stage-d.md)).
   Full details, and how to run the result against your own copy of the game,
   are in [`docs/SCAFFOLDING.md`](docs/SCAFFOLDING.md) §4.
 - **CI on a pull request** runs three workflows, none of which touches game
   data: the DCO sign-off (`.github/workflows/dco.yml`); the builds
   (`build.yml`: `bof3x.dll`, `bof3x.exe` and the launcher at both Windows
   widths with the pinned llvm-mingw, each checked to import system DLLs only,
-  the native Linux build, and the based Linux build); and the ledger and
+  and the native Linux build); and the ledger and
   census checks (`checks.yml`), which you can run first with
   `python tools/ledger_check.py`. CI does not play the game - the fuzzes, the
   routes and the state hash need the game's data, so they stay local.
