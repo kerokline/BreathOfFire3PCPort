@@ -10,6 +10,7 @@
 #include "game/effect_3d_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -52,10 +53,9 @@ U AddressOf(const void* p) { return Low32(p); }
 void Copy4(unsigned char* to, const unsigned char* from) { std::memcpy(to, from, 4); }   // mov reg, [from]; mov [to], reg
 
 // --- the x87 sequences, as the original's instructions --------------------------
-// fild dword v; fstp dword [to]
-void Fild(unsigned char* to, std::int32_t v) {
-    __asm__ volatile("fildl %1\n\tfstps %0" : "=m"(*reinterpret_cast<float*>(to)) : "m"(v));
-}
+// fild dword v; fstp dword [to] - through x87_ops.h (the x87 round, wave X2): one
+// rounding of the exact integer to a float, to nearest under the game's word
+void Fild(unsigned char* to, std::int32_t v) { const float f = bof3::x87::Fstp(bof3::x87::Fild(v)); std::memcpy(to, &f, 4); }
 
 using Handler = scenario_harness::Handler;
 
