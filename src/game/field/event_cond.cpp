@@ -43,6 +43,7 @@
 #include "game/yes_no_layout.h"
 #include "hook/detour.h"
 #include "hook/log.h"
+#include "hook/task_yield.h"   // unit Y2c: Party_ExtraFrame's frame
 #include "os/os.h"
 
 namespace {
@@ -340,23 +341,43 @@ extern "C" void __cdecl Party_ExtraScreens(void) {
 // original 0x57B7B0: the four extra party objects' frame (PSX FUN_8015B1D8) -
 // Field_ObjectsFrame's first half without the idle-long case, the scratch
 // byte, the turn target's result or anything after the handler.
-extern "C" void __cdecl Party_ExtraFrame(void) {
-    unsigned char* object = rv::Bytes(Sprite_ObjectsExtra);
-    for (unsigned n = kExtra; n != 0; --n, object += kObjectBytes) {
+//
+// The frame list (unit Y2c; hook/task_yield.h, docs/yield-site-record.md 10):
+// the idle call is frame 11, since a touched object's trigger may yield. Its
+// locals are the counter n; nothing comes after the handler, so the rest is
+// the loop on from the next object - the function the loop is, entered two
+// ways.
+namespace {
+void ExtraFrom(unsigned n, unsigned char* object) {
+    for (; n != 0; --n, object += kObjectBytes) {
         Sprite_Current = object;
         Field_ActiveMember = object;
         if (!(object[0] & 1)) continue;
         unsigned char* const context = object + 0x80;
         const unsigned char flags = context[0];
         if (object[9] == 0 && (flags & 0x20)) {
-            if (flags & 0x10) field_frame::g.turn_target(context);
-            else field_frame::g.idle(object);
+            if (flags & 0x10) {
+                field_frame::g.turn_target(context);
+            } else {
+                const auto counter = static_cast<unsigned char>(n);
+                const bof3::task_yield::FrameAt frame(bof3::task_yield::kFrameExtraIdle, &counter, 1);
+                field_frame::g.idle(object);
+            }
         } else if (context[0] & 1) {
             field_frame::g.linked();
         } else {
             CallHandler(object);
         }
     }
+}
+}  // namespace
+
+extern "C" void __cdecl Party_ExtraFrame(void) { ExtraFrom(kExtra, rv::Bytes(Sprite_ObjectsExtra)); }
+
+void bof3::task_yield::ExtraFrameAfterIdle(const unsigned char* locals) {
+    const unsigned n = locals[0];
+    if (n == 0 || n > kExtra) bof3::Fatal("frame %u's rest: counter %u - not the extra objects' loop's", kFrameExtraIdle, n);
+    ExtraFrom(n - 1, rv::Bytes(Sprite_ObjectsExtra) + (kExtra - n + 1) * kObjectBytes);
 }
 
 // original 0x57B830: a type-0x0A sprite's ordering slot +0x29 (PSX

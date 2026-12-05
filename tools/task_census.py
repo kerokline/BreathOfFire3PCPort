@@ -7,7 +7,7 @@
 A census file has one row per (task, chain of return addresses) with the frames
 the task stood there at the frame boundary, and one row per combination of the
 four tasks' sites. This names each address by the function of ours that holds
-it (`nm` on the ELF: the Linux build is linked at a fixed address, so a run's
+it (`nm` on the ELF, rebased by the run's #module base when the ELF is PIE, as the based build is; a run's
 addresses are the file's), and prints, per run:
 
   - each site: frames, stack depth, the function that called Task_Sleep and the
@@ -98,6 +98,8 @@ SITE_FUNCTIONS = {
 # the function that holds the marked call, and those the compiler may inline it into. Each unit that adds rows to
 # task_yield.h's kFrames adds them here (docs/yield-site-record.md 8.3); a list naming an id with no entry here
 # disagrees.
+MODE5_STEPS = {"GameMode5_TurnSense", "GameMode5_Turn", "GameMode5_ToPlaces", "GameMode5_Load", "GameMode5_Script",
+               "GameMode5_Place", "GameMode5_Leave"}
 YIELD_FRAMES = "Task_YieldFrames"
 SITE_FRAMES = 27
 FRAME_FUNCTIONS = {
@@ -112,7 +114,35 @@ FRAME_FUNCTIONS = {
     106: {"Scena14_Run3"},      # L6, step 9
     107: {"Scena14_Run7"},      # L7, step 0x15
     108: {"Scena17_Outro00"},   # L8
+    # Unit Y2c, the objects (docs/yield-site-record.md 10). Each rest calls the next marked call, so a call can lie in
+    # the frame's own function or in any rest before it that the compiler inlined into it.
+    3: {"Field_Frame"},
+    4: {"Field_Frame", "FieldFrameAfterExtra"},
+    5: {"Field_Frame", "FieldFrameAfterExtra", "FieldFrameAfterMembers"},
+    6: {"Field_FrameScripted", "FrameScriptedAfterDispatch"},
+    7: {"Field_FrameScripted", "FrameScriptedAfterDispatch", "ScriptedAfterExtra"},
+    8: {"Field_FrameScripted", "FrameScriptedAfterDispatch", "ScriptedAfterExtra", "ScriptedAfterMembers"},
+    10: {"Field_ObjectsFrame", "ObjectsFrom", "ObjectsFrameAfterIdle"},
+    11: {"Party_ExtraFrame", "ExtraFrom", "ExtraFrameAfterIdle"},
+    12: {"Field_ObjectIdle"},
+    13: {"Field_ObjectTrigger"},
+    15: {"BattleFrames", "BattleFramesAt"} | MODE5_STEPS,
+    16: {"GameMode5_TurnSense", "BattleFramesAt"},
+    17: {"GameMode5_Turn", "BattleFramesAt"},
+    18: {"GameMode5_ToPlaces", "BattleFramesAt"},
+    19: {"GameMode5_Load", "BattleFramesAt"},
+    20: {"GameMode5_Script", "BattleFramesAt"},
+    21: {"GameMode5_Place", "BattleFramesAt"},
+    22: {"GameMode5_Leave", "BattleFramesAt"},
+    25: {"GameMode_Field", "FieldAfterDispatch"},
+    29: {"FieldWaitPass", "FieldWaitLoop", "Field_WaitTransition", "WaitResume", "FieldWaitAfterFrame"},
+    30: {"Shop_Open"},
+    102: {"Scena03_GiveFlier", "Scena03GiveFlierAfterSleep"},   # L2
 }
+# A list resumed by site 27 is put back as the task's marks, and each frame's rest is called by the walk after the
+# rest inside it returns: a leaf whose rest yields again (L2's wait) records the frames outside it while only the
+# walk stands for them in the chain. So a frame may also be found at the walk's word.
+FRAMES_WALK = {"FramesWalk", "Task_ResumeFrames"}
 FRAMES_RESUME = "ResumeFrames"   # site 27's resume entry: task 0's body, which makes Field_Task's pass end too
 # Field_Task's pass end is its own function since B2; the nested sites' resume entries make it too, and a
 # compiler may inline it into any of them, so each can call Task_YieldAt for site 1.
@@ -206,7 +236,7 @@ def frames_in_chain(frames, fns):
         want = FRAME_FUNCTIONS.get(fid)
         if not want:
             return f"frame {fid} has no function listed in FRAME_FUNCTIONS"
-        hit = next((i for i in range(at, len(names)) if names[i] in want), None)
+        hit = next((i for i in range(at, len(names)) if names[i] in want or names[i] in FRAMES_WALK), None)
         if hit is None:
             return f"frame {fid} ({'/'.join(sorted(want))}) is not in the chain after word {at}"
         at = hit   # two frames of one function (a wait and its caller inlined) may share a word
@@ -322,6 +352,8 @@ def main():
     ap.add_argument("runs", nargs="+")
     a = ap.parse_args()
     addrs, names = symbols(a.elf)
+    with open(a.elf, "rb") as f:   # e_type at 16: 3 is ET_DYN, a PIE
+        elf_pie = f.read(18)[16] == 3
     flat_names = {x for x in a.flat.split(",") if x}
     want_runs = {int(x) for x in a.list_runs.split(",") if x}
     rows = []
@@ -334,16 +366,19 @@ def main():
         meta, sites, frames, ysites, runs, frame_rows = read(path)
         route = os.path.splitext(os.path.basename(path))[0]
         lo, hi = meta["base"], meta["base"] + meta["extent"]
+        # The based ELF is linked PIE (docs/wide-image-stage-d.md, WD1-l): nm gives offsets from the module, which
+        # the run loaded at the #module base. A fixed-address build (the narrow ELF) gives addresses at the base.
+        rel = meta["base"] if elf_pie else 0
         print(f"== {route}: {meta['frames']} frames, slice {meta['slice']:#x}")
         kind = {}
         for (task, sid), s in sorted(sites.items(), key=lambda kv: (kv[0][0], -kv[1]["frames"])):
-            chain = [name_of(addrs, names, x) if lo <= x < hi else f"{x:#x}" for x in s["chain"][:3]]
+            chain = [name_of(addrs, names, x - rel) if lo <= x < hi else f"{x:#x}" for x in s["chain"][:3]]
             fn = chain[0].rsplit("+", 1)[0]
             if base_name(fn) == YIELD_AT and len(chain) > 1:   # the body that called Task_YieldAt is the place
                 fn = chain[1].rsplit("+", 1)[0]
             fresh = s["fresh"] == s["frames"]
             if a.sites and not flat_names:   # flat by the chain: Task_YieldAt called by a site's function
-                raw = [name_of(addrs, names, x).rsplit("+", 1)[0] if lo <= x < hi else f"{x:#x}" for x in s["chain"]]
+                raw = [name_of(addrs, names, x - rel).rsplit("+", 1)[0] if lo <= x < hi else f"{x:#x}" for x in s["chain"]]
                 is_flat = bool(chain_site(cut_at_body(raw)))
             else:
                 is_flat = fn in flat_names
@@ -352,7 +387,7 @@ def main():
             if a.callers and k == "nested":
                 named = []
                 for x in s["chain"]:
-                    nm = base_name(name_of(addrs, names, x).rsplit("+", 1)[0]) if lo <= x < hi else f"{x:#x}"
+                    nm = base_name(name_of(addrs, names, x - rel).rsplit("+", 1)[0]) if lo <= x < hi else f"{x:#x}"
                     off = f"+{x - addrs[bisect.bisect_right(addrs, x) - 1]:#x}" if lo <= x < hi else ""
                     named.append(nm + off)
                     if nm in BODIES:
@@ -385,7 +420,7 @@ def main():
             else:
                 full = {}
                 for (task, sid), s in sites.items():
-                    fns = [name_of(addrs, names, x).rsplit("+", 1)[0] if lo <= x < hi else f"{x:#x}" for x in s["chain"]]
+                    fns = [name_of(addrs, names, x - rel).rsplit("+", 1)[0] if lo <= x < hi else f"{x:#x}" for x in s["chain"]]
                     full[(task, sid)] = (chain_site(cut_at_body(fns)), s["fresh"] == s["frames"], s["fresh"])
                     if s["fresh"] != s["frames"] or s["yield"]:
                         per_site[(task, s["yield"])] += s["frames"] - (s["fresh"] if not s["yield"] else 0)
@@ -401,7 +436,7 @@ def main():
                     elif y == SITE_FRAMES:   # the frame list against the chain, frame by frame
                         s = sites[(task, sid)]
                         lst = frames_of(s["list"] or "", frame_rows)
-                        fns = [name_of(addrs, names, x).rsplit("+", 1)[0] if lo <= x < hi else f"{x:#x}" for x in s["chain"]]
+                        fns = [name_of(addrs, names, x - rel).rsplit("+", 1)[0] if lo <= x < hi else f"{x:#x}" for x in s["chain"]]
                         why = lst if isinstance(lst, str) else frames_in_chain(lst, cut_at_body(fns))
                         if why:
                             bad[f"task {task} row {sid}: the frame list {s['list']}: {why}"] += n
