@@ -55,7 +55,6 @@ namespace {
 
 using U = std::uint32_t;
 using move_script::SetLong;
-using move_script::SetWord;
 
 U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
@@ -194,10 +193,10 @@ U ShRtp3(const U* a, U answer) {
     return answer;
 }
 U ShCommit(const U* a, U answer) {
-    unsigned char* const next = sh::Pointer(Gfx_PacketNext_addr);
+    unsigned char* const next = Gfx_PacketNext;
     unsigned char* const base = sh::Packets();
     const unsigned size = a[1] & 0xFF;
-    if (next >= base && next + size + 0x80 <= base + 0x800) sh::SetPointer(Gfx_PacketNext_addr, next + size);
+    if (next >= base && next + size + 0x80 <= base + 0x800) Gfx_PacketNext = next + size;
     return answer;
 }
 #define X3A_SH(name) #name, ::bof3::addr::name, KeyOf(&::name)
@@ -220,8 +219,7 @@ const sh::Region kShRegions[] = {
 };
 // The object's flags byte: bit 6 (no draw) clear seven rounds in eight.
 void ShSeed(unsigned) {
-    unsigned char* const o = sh::Mem(FieldEvent_Object905DA0_addr);
-    if (sh::Next() % 8 != 0) o[0] = static_cast<unsigned char>(o[0] & ~0x40u);
+    if (sh::Next() % 8 != 0) FieldEvent_Object905DA0 = static_cast<unsigned char>(FieldEvent_Object905DA0 & ~0x40u);
 }
 
 void RunMode11() {
@@ -373,8 +371,7 @@ U SizeEffect(const U* a, U answer) {
     const U n = ah::Noise();
     unsigned char* const out = P(a[2]);
     const U lo = n & 1 ? (n >> 4) & 0xFFFF : (n >> 4) % 0x60;
-    SetWord(out, lo);
-    SetWord(out + 2, (n >> 20) & 0xFFFF);
+    SetLong(out, static_cast<std::int32_t>(lo | ((n >> 20) & 0xFFFF) << 16));   // the two shorts, low first
     return answer;
 }
 // AreaMap_ByteAt: the grid's lit byte 0x50 three times in four; MapView_ItemAt:
@@ -420,7 +417,7 @@ void AhSeed(unsigned k) {
         return;
     }
     // the grid: every float of DrawItems' eight halves an edge
-    unsigned char* const items = ah::Mem(DrawItems_addr);
+    unsigned char* const items = DrawItems;
     for (unsigned i = 0; i < 8 * area_w1a::at::kDrawItemStride; i += 4) {
         const U n = ah::Next();
         PutBits(items + i, Edge(n, ah::Next()));
