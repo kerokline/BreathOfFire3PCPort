@@ -200,6 +200,69 @@ ARM64 arm returns a placeholder so that the link passes.
 | **A0-x** the arithmetic, native | The driver of section 2, proof 2. **Written** (2026-12-06): `tools/probes/x87_native_probe.cpp` with `x87_native_probe.expected.txt`, the same on i686 and on x86-64 Windows and Linux | the Pi prints the expected lines. **Passed** (2026-12-06: clang 19.1.7 and g++ 14.2.0, `-O0` and `-O2`, Cortex-A72) |
 | **A0-r** the references | Which references the ten routes are held to, where they are, and that they are fresh after the x87 round's end pass | a note in this doc |
 
+### Wave A0 as run (2026-12-06, the desktop; three units off `dd1da30c`, merged into `arm64/round` one at a time)
+
+No ARM64 code of the game changed, and nothing was built or run for
+aarch64 on a real aarch64 system: each unit's last proof is the Pi's.
+
+- **A0-c** (merge `ad251a4d`). `analysis/arm64_standings.tsv` gives each of
+  the 65 live asm blocks beside the control-word ones and each of the 27
+  `#error`s an aarch64 build reaches a standing read from the source
+  (1.2, 1.3). `tools/width_census.py --check` holds the list: it fails on a
+  block or `#error` with no row and on a row whose site is gone (shown both
+  ways on a copy of the tree). `needs_form` 76 (A1-e 42, A1-m 14, A1-t 13,
+  A1-c 4, A1-h 3); `other_arm` 0; `windows` 11; `arm64_form` 2;
+  `no_instruction` 3. Row 6's reason is stale and row 7 was read, not run
+  (1.3). Tools, the list and this doc only: no build was needed.
+- **A0-b** (merge `4aed2305`). The `linux-aarch64` preset and
+  `cmake/aarch64-linux.cmake`: native on an ARM64 Linux host, a cross build
+  elsewhere with `BOF3X_LINUX_SYSROOT`. `__cdecl` is set per processor in
+  `cmake/linux_target.cmake` (`ms_abi` on x86_64, empty on aarch64, any
+  other processor stops the configure). `cmake/dxvk_native.cmake` builds
+  DXVK only for the host's own processor, checks the `e_machine` of
+  `BOF3X_DXVK_LIBDIR`'s libraries, and takes `BOF3X_DXVK_BUILD=OFF` (every
+  object order-depends on DXVK's ExternalProject, so without it a first
+  native build makes DXVK before any game file). `cmake/linux_sysroot.sh`
+  makes an ARM64 sysroot when run on the Pi. **The x86 builds do not
+  move:** i686 `codegen_same.py` 1,149 objects, 0 differ; the i686, x86_64
+  and the WSL's `linux-x86_64` build files are the same with the roots
+  written as one word; `linux_tree.py --check` ok; the WSL's build passes;
+  `fnptr_census.py --check` 0 failing. Of that census's 16 waiting
+  entries, the 3 `variadic` ones are System V matters that go on Linux
+  ARM64 (and become real on Apple's arm64, for I73); the 13 `truncating`
+  ones are LP64 width matters and stay. Each new stop was shown both ways
+  with stand-in toolchains in the WSL. **Not run: any ARM64 configure.**
+- **A0-l** (the merge after it). `tools/linux_probe/linux_tree.py --write`
+  and `--check` take `--target aarch64-linux-gnu`; the list is
+  `analysis/linux_tree_aarch64.tsv`, 28 rows, the Pi's `--codegen` word at
+  `3bbe308c` put together from PR #324's comments (asm 11, type 12, name
+  5). `--write` for aarch64 needs `--codegen`; `--check` without it names
+  an `asm` row it cannot read and does not fail on it; a moved reason or
+  count is named, not failed. The desktop, with a stand-in sysroot (the
+  WSL's x86-64 glibc headers under aarch64's names, clang 21.1.8), finds
+  the same 28 files and reasons; the counts are equal but for
+  `crash_posix.cpp` (10 against the Pi's 14, cause not read). Each file's
+  first error is a row of 1.3 or an asm block of A0-c's list. The stand-in
+  is not to be trusted where aarch64's own system headers matter
+  (`ucontext`, `mcontext_t`: A1-c's files). **The Pi's `--check` is the
+  proof, and is pending.**
+- **A0-r, the references** (a note; A0-l's reading, the two folders not
+  opened again by the coordinator). The ten routes are held to two sets of
+  narrow 64-bit hashes, kept and never regenerated
+  ([`wide-image-stage-d.md`](wide-image-stage-d.md) WD0-x and 9.7): the
+  desktop's `D:\bof3x-runs\sd\refs\win64-narrow\` and the laptop's
+  `~/bof3x-runs/refs/linux-narrow/`, each with `SHA256SUMS` and a README.
+  Both are fresh after the x87 round's end pass
+  ([`x87-yield-round.md`](x87-yield-round.md) 8.13: at `3bbe308c` the based
+  x86-64 exe and the i686 exe host are 10 of 10 identical to
+  `win64-narrow`, the based ELF 10 of 10 to `linux-narrow`). **The Pi's
+  runs compare against `linux-narrow`**: the same system and the same
+  Linux harness, whose counts run some 25 ticks past Windows'
+  ([`state-hash.md`](state-hash.md) 6). That set is copied to the Pi with
+  its `SHA256SUMS` and checked there, under `orig6`'s conditions. `shop`'s
+  jingle window is a known difference between machines
+  ([`state-hash.md`](state-hash.md) 6).
+
 ### Wave A1, the seams (rows of 1.3; files disjoint but for the task switch)
 
 | Unit | Rows | Notes |
@@ -281,7 +344,8 @@ written. Call 3's wait is over: the x87 round's end pass merged with PR #324
 
 ## 7. Not verified
 
-- The 28 files of the Pi's list, each against a row of 1.3: A0-l's.
+- ~~The 28 files of the Pi's list, each against a row of 1.3.~~ Done by A0-l with the desktop's stand-in
+  sysroot (section 3, "as run"); the Pi's own `--check` is pending.
 - ~~Which of the 63 live asm blocks need an ARM64 form.~~ Read by A0-c
   (1.2: 54 of 65). The standings are read from the source, not from a
   compile: the Pi's list (A0-l) is the check that each `needs_form` file
