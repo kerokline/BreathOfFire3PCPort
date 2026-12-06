@@ -342,7 +342,7 @@ void WriteReport(const Fault& f) {
         char at[260 + 16];
         Where(lr, at, sizeof at);
         Log("CRASH %ld: lr 0x%016llX%s (%s)%s", n, static_cast<unsigned long long>(lr), VaOf(lr, va, sizeof va), at,
-            AfterCall(lr) ? "" : " - not after a call");
+            AfterCall(lr) ? "" : " - not after a BL or BLR of our code");
     }
 #else
     Log("CRASH %ld: eax %08lX ebx %08lX ecx %08lX edx %08lX esi %08lX edi %08lX", n, (unsigned long)f.ax,
