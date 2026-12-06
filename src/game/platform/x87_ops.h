@@ -201,5 +201,9 @@ inline std::uint16_t FcomStatus(St a, const void* p) { return FcomStatus(a, std:
 inline bool FcomC0(St a, double b) { return !(a.v >= b); }
 // `test ah, 0x41` (C0 | C3): below, equal or unordered.
 inline bool FcomC0C3(St a, double b) { return !(a.v > b); }
+// The same against fcom dword [p]: the float compared as its value (widened
+// exactly; a NaN's quieting changes no answer).
+inline bool FcomC0(St a, const void* p) { return FcomC0(a, static_cast<double>(std::bit_cast<float>(Dword(p)))); }
+inline bool FcomC0C3(St a, const void* p) { return FcomC0C3(a, static_cast<double>(std::bit_cast<float>(Dword(p)))); }
 
 }  // namespace bof3::x87
