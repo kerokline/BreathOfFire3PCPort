@@ -1,7 +1,7 @@
 // Capcom's x87 arithmetic in portable C++: one shared home for the rules every
 // rewritten x87 block follows (the x87 round, wave X1; docs/x87-yield-round.md
 // sections 2 and 8, docs/x87-control-word.md 2). d3d.cpp's draw handlers and
-// sound.cpp's fades use it; wave X2's effect files are meant to.
+// sound.cpp's fades use it, and wave X2's effect files.
 //
 // The precision rule. Capcom's code runs under the control word 0x027F and no
 // other: its only fldcw are _ftol's two and _controlfp's one, and no fninit,
@@ -40,11 +40,15 @@
 // NaN operand pairs through the draw handlers' instructions, 0 differ; and
 // x1s-scratch/nanrule.cpp, 2 M NaN pairs through fld m32 then fadd and fsub
 // m32, 0 differ. _ftol (0x5B9550) is x87_convert.h's Ftol: toward zero to 64
-// bits, the low dword.
+// bits, the low dword. Wave X2's additions (fiadd, the register forms, the
+// memory operands, the compares) were each probed by the unit that wrote them
+// and again together, as they stand here, by x2h-scratch/x87_ops_probe.cpp
+// (i686 and x86-64 builds against the x87 under 0x027F).
 #pragma once
 
 #include <bit>
 #include <cstdint>
+#include <cstring>
 
 #include "game/platform/x87_convert.h"
 
@@ -129,6 +133,15 @@ inline St Fidiv(St a, std::int32_t m) { return Apply(a, static_cast<double>(m), 
 inline St Fmul(St a, St b) { return Apply(a, b.v, false, Op::kMul); }
 // fchs: the sign bit flipped, a NaN's too
 inline St Fchs(St a) { return {std::bit_cast<double>(std::bit_cast<std::uint64_t>(a.v) ^ (std::uint64_t{1} << 63))}; }
+// fiadd dword m: the integer exact, never a NaN
+inline St Fiadd(St a, std::int32_t m) { return Apply(a, static_cast<double>(m), false, Op::kAdd); }
+// Two registers, both quiet if NaNs, `a` the destination: fadd st(0), st(i) is
+// Fadd(st(0), st(i)); faddp st(1), st(0) is Fadd(st(1), st(0)); fsub st(0), st(i)
+// is Fsub(st(0), st(i)); fsubp st(1), st(0) (st(1) - st(0)) is Fsub(st(1), st(0)).
+// The x87 adds two NaNs alike in either order, so faddp's operand order does
+// not matter; fsub's does.
+inline St Fadd(St a, St b) { return Apply(a, b.v, false, Op::kAdd); }
+inline St Fsub(St a, St b) { return Apply(a, b.v, false, Op::kSub); }
 
 // fstp dword: one rounding to nearest; a NaN keeps its sign and top payload.
 inline float Fstp(St a) {
@@ -139,5 +152,54 @@ inline float Fstp(St a) {
 
 // call _ftol (0x5B9550): toward zero to 64 bits, the low dword
 inline std::uint32_t Ftol(St a) { return Ftol(a.v); }
+
+// Memory operands. A dword of the game's memory read as its bits (memcpy, so
+// no x87 load: on i686 a float a function returns passes through st(0), whose
+// load would quiet a signalling NaN before the instruction does), the float
+// cast at the call; a float stored with memcpy.
+inline std::uint32_t Dword(const void* p) {
+    std::uint32_t v;
+    std::memcpy(&v, p, sizeof v);
+    return v;
+}
+// fld / fadd / fsub / fsubr / fmul / fdiv / fdivr dword [p]
+inline St Fld(const void* p) { return Fld(std::bit_cast<float>(Dword(p))); }
+inline St Fadd(St a, const void* p) { return Fadd(a, std::bit_cast<float>(Dword(p))); }
+inline St Fsub(St a, const void* p) { return Fsub(a, std::bit_cast<float>(Dword(p))); }
+inline St Fsubr(St a, const void* p) { return Fsubr(a, std::bit_cast<float>(Dword(p))); }
+inline St Fmul(St a, const void* p) { return Fmul(a, std::bit_cast<float>(Dword(p))); }
+inline St Fdiv(St a, const void* p) { return Fdiv(a, std::bit_cast<float>(Dword(p))); }
+inline St Fdivr(St a, const void* p) { return Fdivr(a, std::bit_cast<float>(Dword(p))); }
+// fstp dword [p]
+inline void Fstp(void* p, St a) {
+    const float f = Fstp(a);
+    std::memcpy(p, &f, sizeof f);
+}
+
+// The compares: fcom / fcomp dword m, fcompp or fcom st(i), then fnstsw. The
+// condition bits they set in the status word: C0 when st(0) is below the other
+// operand, C3 when equal, all three (C0, C2, C3) when unordered (a NaN either
+// side, quiet or signalling: fcom raises invalid, masked under 0x027F). +0 and
+// -0 are equal; a denormal compares by its value (the x87 does not flush it).
+// The NaN's payload and sign never matter, only whether one is there.
+inline constexpr std::uint16_t kC0 = 1u << 8;
+inline constexpr std::uint16_t kC2 = 1u << 10;
+inline constexpr std::uint16_t kC3 = 1u << 14;
+// The status bits (C3, C2, C0 in the x87's positions) of a compare of st(0)
+// with `b`, b as a register holds it (a float widened exactly, an integer
+// exact).
+inline std::uint16_t FcomStatus(St a, double b) {
+    if (IsNan(a.v) || IsNan(b)) return kC3 | kC2 | kC0;
+    return a.v == b ? kC3 : a.v < b ? kC0 : 0u;
+}
+// fcom / fcomp dword m; dword [p]
+inline std::uint16_t FcomStatus(St a, float m) { return FcomStatus(a, Widen(std::bit_cast<std::uint32_t>(m))); }
+inline std::uint16_t FcomStatus(St a, const void* p) { return FcomStatus(a, std::bit_cast<float>(Dword(p))); }
+// The two tests the game's code makes of them, as plain compares (each is the
+// same answer as FcomStatus's bits; the probe tests both):
+// `test ah, 1` (C0): below or unordered.
+inline bool FcomC0(St a, double b) { return !(a.v >= b); }
+// `test ah, 0x41` (C0 | C3): below, equal or unordered.
+inline bool FcomC0C3(St a, double b) { return !(a.v > b); }
 
 }  // namespace bof3::x87

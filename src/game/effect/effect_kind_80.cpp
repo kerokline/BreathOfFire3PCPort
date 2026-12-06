@@ -60,35 +60,16 @@ void Copy4(unsigned char* to, const unsigned char* from) { std::memcpy(to, from,
 
 // --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
 // wave X2): one call for each instruction, in the original's order, under the
-// game's control word 0x027F. A float operand is read as its bits and cast at the
-// call (no helper returns it: an i686 float return passes through st(0), whose
-// load would quiet a signalling NaN before the instruction does).
+// game's control word 0x027F. A float operand in memory goes through the
+// header's pointer forms, read as its bits (no helper returns it: an i686 float
+// return passes through st(0), whose load would quiet a signalling NaN before
+// the instruction does). The compare's status bits are the header's FcomStatus.
 namespace x87 = bof3::x87;
-x87::St Fld(const unsigned char* p) {   // fld dword [p]
-    return x87::Fld(std::bit_cast<float>(UL(p)));
-}
-x87::St Fadd(x87::St a, const unsigned char* p) {   // fadd dword [p]
-    return x87::Fadd(a, std::bit_cast<float>(UL(p)));
-}
-x87::St Fsub(x87::St a, const unsigned char* p) {   // fsub dword [p]
-    return x87::Fsub(a, std::bit_cast<float>(UL(p)));
-}
-void Fstp(unsigned char* p, x87::St v) {   // fstp dword [p]
-    SetUL(p, std::bit_cast<U>(x87::Fstp(v)));
-}
-
-// --- for x87_ops.h (the x87 round, wave X2, unit X2-c; the coordinator moves it
-// there at the merge): fcom / fcomp dword m, then fnstsw. The condition codes the
-// x87 sets in the status word: C3 (bit 14) equal or unordered, C2 (bit 10)
-// unordered, C0 (bit 8) st(0) below m or unordered. Unordered is a NaN either side,
-// quiet or signalling (fcom raises invalid, masked under 0x027F); +0 and -0 are
-// equal; a denormal compares by its value (the x87 does not flush it). Tested
-// against the x87 by x2c-scratch/fcom_probe.cpp.
-std::uint16_t FcomStatus(x87::St a, float m) {
-    const double b = x87::Widen(std::bit_cast<std::uint32_t>(m));
-    if (x87::IsNan(a.v) || x87::IsNan(b)) return (1u << 14) | (1u << 10) | (1u << 8);
-    return a.v == b ? (1u << 14) : a.v < b ? (1u << 8) : 0u;
-}
+using x87::Fadd;
+using x87::FcomStatus;
+using x87::Fld;
+using x87::Fstp;
+using x87::Fsub;
 
 // fild dword v; fadd dword [f]; fstp dword [to]
 void FildAdd(unsigned char* to, std::int32_t v, const unsigned char* f) {
@@ -113,7 +94,7 @@ U FldSubFtol(const unsigned char* a, const unsigned char* b) {
 // fld dword [a]; fcomp dword [b]; fnstsw ax; test ah, 0x40: C3, set when the two
 // are equal or unordered (a NaN either side), so a NaN counts as equal.
 bool FcompSame(const unsigned char* a, const unsigned char* b) {
-    return (FcomStatus(Fld(a), std::bit_cast<float>(UL(b))) & (1u << 14)) != 0;
+    return (FcomStatus(Fld(a), b) & x87::kC3) != 0;
 }
 
 // fild dword v; fstp dword: a float argument (exact for a 16-bit value).

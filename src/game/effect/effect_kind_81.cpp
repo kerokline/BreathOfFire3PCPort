@@ -54,25 +54,16 @@ void SetBits(unsigned char* to, U bits) { std::memcpy(to, &bits, 4); }
 
 // --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
 // wave X2): one call for each instruction, in the original's order, under the
-// game's control word 0x027F; a float operand read as its bits and cast at the
-// call (an i686 float return would pass through st(0) and quiet a signalling NaN).
+// game's control word 0x027F; a float operand in memory through the header's
+// pointer forms, read as its bits (an i686 float return would pass through st(0)
+// and quiet a signalling NaN).
 namespace x87 = bof3::x87;
-std::uint32_t Dword(const void* p) {
-    std::uint32_t v;
-    std::memcpy(&v, p, 4);
-    return v;
-}
-x87::St Fld(const void* p) {   // fld dword [p]
-    return x87::Fld(std::bit_cast<float>(Dword(p)));
-}
-void Fstp(void* o, x87::St v) {   // fstp dword [o]
-    const float f = x87::Fstp(v);
-    std::memcpy(o, &f, 4);
-}
+using x87::Fld;
+using x87::Fstp;
 
 // fld dword [a]; fsub dword [b]; fstp dword [to]
 void FldSub(unsigned char* to, const unsigned char* a, const unsigned char* b) {
-    Fstp(to, x87::Fsub(Fld(a), std::bit_cast<float>(Dword(b))));
+    Fstp(to, x87::Fsub(Fld(a), b));
 }
 
 using Handler = scenario_harness::Handler;

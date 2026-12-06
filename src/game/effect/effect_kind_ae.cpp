@@ -75,30 +75,21 @@ void Copy12(unsigned char* to, const unsigned char* from) {
 
 // --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
 // wave X2): one call for each instruction, in the original's order, under the
-// game's control word 0x027F; a float operand read as its bits and cast at the
-// call (an i686 float return would pass through st(0) and quiet a signalling NaN).
+// game's control word 0x027F; a float operand in memory through the header's
+// pointer forms, read as its bits (an i686 float return would pass through st(0)
+// and quiet a signalling NaN).
 namespace x87 = bof3::x87;
-std::uint32_t Dword(const void* p) {
-    std::uint32_t v;
-    std::memcpy(&v, p, 4);
-    return v;
-}
-x87::St Fld(const void* p) {   // fld dword [p]
-    return x87::Fld(std::bit_cast<float>(Dword(p)));
-}
-void Fstp(void* o, x87::St v) {   // fstp dword [o]
-    const float f = x87::Fstp(v);
-    std::memcpy(o, &f, 4);
-}
+using x87::Fld;
+using x87::Fstp;
 
 // fild dword v; fadd dword [f]; fstp dword [to]
 void FildAdd(unsigned char* to, U v, const unsigned char* f) {
-    Fstp(to, x87::Fadd(x87::Fild(static_cast<std::int32_t>(v)), std::bit_cast<float>(Dword(f))));
+    Fstp(to, x87::Fadd(x87::Fild(static_cast<std::int32_t>(v)), f));
 }
 
 // fld dword [a]; fsub dword [b]; fstp dword [to]
 void FldSub(unsigned char* to, const unsigned char* a, const unsigned char* b) {
-    Fstp(to, x87::Fsub(Fld(a), std::bit_cast<float>(Dword(b))));
+    Fstp(to, x87::Fsub(Fld(a), b));
 }
 
 std::int32_t* Point(unsigned char* p) { return reinterpret_cast<std::int32_t*>(p); }
@@ -241,8 +232,8 @@ extern "C" void __cdecl EffectKindAE_Start(void) {
     point[2] = static_cast<std::int32_t>(static_cast<U>(point[2]) - 0x1000000u);
     SH_CALL(EffectGte_ProjectPoint)(point, b);
     // fld dword b; fsub dword a; fstp dword, for x then y
-    const float dx = x87::Fstp(x87::Fsub(Fld(&b[0]), std::bit_cast<float>(Dword(&a[0]))));
-    const float dy = x87::Fstp(x87::Fsub(Fld(&b[1]), std::bit_cast<float>(Dword(&a[1]))));
+    const float dx = x87::Fstp(x87::Fsub(Fld(&b[0]), &a[0]));
+    const float dy = x87::Fstp(x87::Fsub(Fld(&b[1]), &a[1]));
     const int angle = SH_CALL(Math_Ratan2)(dy, dx);
     rv::Store<std::uint32_t>(rv::As<records::EffectWork>(S())->work_32, static_cast<U>(angle) + 0x400u);
     SH_CALL(Sound_PlayEffect)(0x202);
