@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
+#include "game/effect/x87_ops_x2a.h"
 #include "game/effect_2c.h"
 #include "game/effect_2c_callees.h"
 #include "game/effect_gte.h"
@@ -27,7 +28,9 @@ namespace {
 
 using U = std::uint32_t;
 
-using LD = long double;
+namespace x87 = bof3::x87;
+
+namespace xa = bof3::x87::x2a;
 
 using move_script::At;
 
@@ -66,32 +69,20 @@ void Copy12(unsigned char* to, const unsigned char* from) {
     for (unsigned i = 0; i < 12; i += 4) SetULEffect2c(to + i, ULEffect2c(from + i));
 }
 
-// --- x87 as the original has it: `fld dword` through inline assembly, so the
-// optimizer cannot narrow an operation of two floats to SSE (whose NaN rule
-// differs); every operation in long double on the x87 at the game's control
-// word, `fstp dword` on the way out.
-LD F(const void* p) {
-    LD r;
-    __asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-    return r;
-}
+// --- x87 as the original has it: x87_ops.h's calls, one per instruction in
+// Capcom's order, under 0x027F's 53-bit rounding and the x87's NaN rules (the
+// x87 round, wave X2); floats in and out as bits (memcpy, never an x87 load).
+// _ftol 0x5B9550 is the header's Ftol. M is a dword operand, F its fld.
+float M(const void* p) { float f; std::memcpy(&f, p, sizeof f); return f; }
 
-LD FAt(U a) { return F(At(a)); }
+// a dword operand at an address (fmul / fsub dword [k]); the name the census keys
+float FAt(U a) { return M(At(a)); }
 
-LD I(std::int32_t v) { return static_cast<LD>(v); }
+x87::St F(const void* p) { return x87::Fld(M(p)); }
 
-void StF(unsigned char* p, LD v) {
-    const float f = static_cast<float>(v);
-    std::memcpy(p, &f, sizeof f);
-}
+x87::St I(std::int32_t v) { return x87::Fild(v); }
 
-// The CRT's _ftol 0x5B9550: truncation to 64 bits, the low dword; NaN and
-// values out of range give the integer indefinite 0x8000000000000000, whose
-// low dword is 0.
-U Ftol(LD v) {
-    if (!(v > -9223372036854775808.0L && v < 9223372036854775808.0L)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
-}
+void StF(unsigned char* p, x87::St v) { const float f = x87::Fstp(v); std::memcpy(p, &f, sizeof f); }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + k]; jmp [table + eax * 4]:
 // the table's `entries` handlers read in place (the fuzz swaps the cells for
@@ -288,25 +279,28 @@ extern "C" void __cdecl EffectKind44_RingDraw(const unsigned char* ring) {
     unsigned char i = 0;
     do {
         const unsigned j = (i + 1u) & 0xFu;
-        if (!(I(static_cast<std::int16_t>(lowest)) >= F(pi + 4))) lowest = Ftol(F(pi + 4));
-        if (I(static_cast<std::int16_t>(highest)) > F(pi + 4)) highest = Ftol(F(pi + 4));
+        // fild lowest; fcomp [pi+4]; test ah,1; je: the update on C0 (below or unordered)
+        if (xa::FcomC0(I(static_cast<std::int16_t>(lowest)), M(pi + 4))) lowest = x87::Ftol(F(pi + 4));
+        // fild highest; fcomp [pi+4]; test ah,0x41; jne: the update only when above, ordered
+        if (!xa::FcomC0C3(I(static_cast<std::int16_t>(highest)), M(pi + 4))) highest = x87::Ftol(F(pi + 4));
         unsigned char* const prim = Gfx_PacketNext;
         SH_CALL(Gpu_SetPolyF4)(prim);
         SH_CALL(Gpu_SetSemiTrans)(prim, 1);
         const unsigned char* const pj = ring + 0x3C + 12u * j;
         SetULEffect2c(prim + 8, ULEffect2c(pi));
-        LD y = F(pi + 4);
+        x87::St y = F(pi + 4);
         StF(prim + 0x18, y);
         StF(prim + 0xC, y);
         SetULEffect2c(prim + 0x20, ULEffect2c(pj));
         y = F(pj + 4);
         StF(prim + 0x30, y);
         StF(prim + 0x24, y);
-        const LD middle = (F(pi) + F(pj)) * FAt(at::kHalf);
-        const U side = middle > F(ring + 0x30) ? right : left;   // 320.0 or 0 unarmed
+        // fld [pi]; fadd [pj]; fmul [0x5C41D8]; fcomp [ring+0x30]; test ah,0x41
+        const x87::St middle = x87::Fmul(x87::Fadd(F(pi), M(pj)), FAt(at::kHalf));
+        const U side = !xa::FcomC0C3(middle, M(ring + 0x30)) ? right : left;   // 320.0 or 0 unarmed
         SetULEffect2c(prim + 0x2C, side);
         SetULEffect2c(prim + 0x14, side);
-        LD z = F(pi + 8);
+        x87::St z = F(pi + 8);
         StF(prim + 0x1C, z);
         StF(prim + 0x10, z);
         z = F(pj + 8);
