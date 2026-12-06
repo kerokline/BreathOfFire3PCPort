@@ -896,6 +896,7 @@ namespace sound_x87 { void SelfTest(); }
 namespace effect_x87c { void SelfTest(); }
 namespace effect_x2e { void SelfTest(); }
 namespace effect_x3f { void SelfTest(); }
+namespace magic_x3f { void SelfTest(); }
 namespace name_grid { void SelfTest(); }
 namespace inventory_ops { void SelfTest(); }
 namespace item_use { void SelfTest(); }
@@ -1167,6 +1168,7 @@ void InjectAll() {
                                 // immediates re-aimed and a jump table relocated in the copies: order does not matter
     if (bof3::WantsShadow("battle_damage")) battle_damage::SelfTest();      // every call of its clones re-aimed at a recorder, its jump table relocated
                                 // and the effect handler tables swapped: order does not matter
+    if (bof3::WantsShadow("magic_x3f")) magic_x3f::SelfTest();         // x87 round X3-f: KaiserMote_UpdateScreenXY, BattleActor_UpdateScreenXY, Sprite_ProjectA, _ftol edge seeds, before any inject binds them
     if (bof3::WantsShadow("battle_items")) battle_items::SelfTest();       // every call of its clones re-aimed at a recorder, Sparkle_Types' entries
                                 // swapped and the stream's buffer a fake: order does not matter
     if (bof3::WantsShadow("battle_sprites")) battle_sprites::SelfTest();     // group BG, round seven: every call of its clones re-aimed at a recorder,
