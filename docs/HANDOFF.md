@@ -101,9 +101,10 @@ backlog worked through.
    `codegen_same.py` against the base 0 of 1,149 differ; the 32 python steps of `checks.yml` pass. **Nothing of
    ours has run on an ARM64 processor**: the desktop has none. **Next:** the Pi runs the probes whose commands are
    on PR #331 (taskstack, register_entry, idiv, longjmp, crash_context, `crash_catch_test.sh`, the native OS seam
-   suite), remakes its sysroot with the new `cmake/linux_sysroot.sh` (the one in use lacks `dbus-1.0/include` and
-   `glib-2.0/include`, so a cross build stops in 44 objects of SDL3 and in none of ours), and makes the first
-   native build: wave A2. **Open:** `kStackSize` 0x8000 on aarch64 (the Pi measured about 4.7 KB of signal frame
+   suite), and makes the first native build: wave A2. The Pi remade its sysroot with the new `cmake/linux_sysroot.sh`
+   the same evening (in the desktop's WSL at `~/bof3x-sysroot-aarch64`, the first one beside it as `-old`): against
+   it the cross build compiles every object, links `bof3x-launcher`, and stops at `bof3x`'s link on DXVK's
+   `D3D11CreateDeviceAndSwapChain` alone (a cross build builds no DXVK). **Open:** `kStackSize` 0x8000 on aarch64 (the Pi measured about 4.7 KB of signal frame
    on a slice); aarch64's `Fatal` where x86 ends in the crash reporter (the divide helpers, `GlyphTrap`) is ledgered as
    DIV-0252 at the owner's word, 2026-12-06. The owner moved the game's saves to the Pi on 2026-12-06 for wave A2
    (section 5). The doc's own "Not verified" is its section 7.

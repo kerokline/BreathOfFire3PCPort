@@ -416,6 +416,16 @@ with clang 21.1.8; the stand-in is retired.
   undefined symbol, `D3D11CreateDeviceAndSwapChain` - DXVK's, which a
   cross build does not build. So the sysroot is to be remade on the Pi
   with the new script, and the first whole link is the Pi's native build.
+- **The same build against the remade sysroot** (the Pi made it the same
+  evening with the script at `63064121`: 242 MB unpacked, sha256 of the
+  archive `37312d9e...f76d0b`, both folders in it; the round's tip
+  `98b3dfba`): the list check `ok (0 files wait)`; the configure passes;
+  **0 objects fail**, SDL3's included; `bof3x-launcher` links as an
+  aarch64 ELF; `bof3x` fails at the link on the one symbol,
+  `D3D11CreateDeviceAndSwapChain`. So the experiment's result holds with
+  the real folders, and the desktop's cross loop (call 1) is whole but
+  for DXVK's libraries, which are built on an aarch64 host or named by
+  `BOF3X_DXVK_LIBDIR`.
 - **Open at the wave's end:** nothing has run; `kStackSize` 0x8000 on
   aarch64 with the 4.7 KB signal frame; the `Fatal` stops are
   ledgered as DIV-0252 at the owner's word the same day; a `udf` at
