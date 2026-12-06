@@ -309,7 +309,7 @@ extern "C" void __cdecl Sprite_UpdateScreenSlot(void) {
 //
 // As the original has it: the key is 16-bit arithmetic, stored before its
 // range is tested; the float screen point is stored as the x87 moves it and
-// truncated as the CRT's _ftol does (see Ftol16); the PSX's call for a sprite
+// truncated as the CRT's _ftol does (see FldFtol16); the PSX's call for a sprite
 // with flag bit 8 is Port_DroppedCall, a bare ret, on the PC.
 // Sprite_Current is any sprite head: effect handlers call this too
 // (field_c1.cpp, field_c2.cpp, EffectKind37_Play, rest_3f CaptureSprite), so
