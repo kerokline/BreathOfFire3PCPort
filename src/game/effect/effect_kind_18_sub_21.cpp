@@ -7,6 +7,7 @@
 #include "bof3/symbols.gen.h"
 #include "game/effect_5d_callees.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -59,10 +60,8 @@ U AddressOf(const void* p) { return Low32(p); }
 
 U FC() { return Frame_Counter; }
 
-void StoreFloat(unsigned char* p, long double v) {
-    const float f = static_cast<float>(v);   // fstp dword
-    std::memcpy(p, &f, sizeof f);
-}
+// fst / fstp dword [p] of what the fild loaded.
+void StoreFloat(unsigned char* p, bof3::x87::St v) { bof3::x87::Fstp(p, v); }
 
 unsigned char* Vertex() { return reinterpret_cast<unsigned char*>(Prim_VertexScratch); }
 
@@ -118,11 +117,11 @@ extern "C" void __cdecl EffectKind18Sub21_DrawSpiral(U n) {
     const U lag = n << 4;
     auto x_at = [](U a, unsigned shift) {
         const std::int32_t c = static_cast<std::int32_t>(SH_CALL(Math_Cos)(static_cast<int>(a)));
-        return static_cast<long double>((c >> shift) / 3 + 0xA0);
+        return bof3::x87::Fild((c >> shift) / 3 + 0xA0);
     };
     auto y_at = [](U a, unsigned shift) {
         const std::int32_t c = static_cast<std::int32_t>(SH_CALL(Math_Sin)(static_cast<int>(a)));
-        return static_cast<long double>((c >> shift) / 3 + 0x78);
+        return bof3::x87::Fild((c >> shift) / 3 + 0x78);
     };
     auto rim = [](U a) {
         const std::int32_t c = static_cast<std::int32_t>(SH_CALL(Math_Cos)(static_cast<int>(a)));
@@ -137,7 +136,7 @@ extern "C" void __cdecl EffectKind18Sub21_DrawSpiral(U n) {
         SH_CALL(Gpu_SetPolyG4)(g5);
         SetUL(g3 + 8, 0x43200000u);
         SetUL(g3 + 0xC, 0x42F00000u);
-        long double v = x_at(angle - 0x200, 4);
+        bof3::x87::St v = x_at(angle - 0x200, 4);
         StoreFloat(g4 + 8, v);
         StoreFloat(g3 + 0x18, v);
         v = y_at(angle - 0x200, 5);
