@@ -2,9 +2,5 @@
 # Imported by hand (A0-l, 2026-12-06), not by --write. Every row is the Pi's --codegen word: clang 19.1.7 on the Pi 4 (aarch64, native), X0-f's flags, at 3bbe308c (PR #324, the Pi's comment on wave X4: 850 files, 822 compile, 28 do not; asm 11, type 12, name 5). Its 47 rows at 66deec3d are in that PR's comment on wave X2; the 28 are those less the files the comments on X3 and X4 name as gone, and exe_host_posix.cpp's count 3 from the X4 comment. The tree's src/ differs from 3bbe308c by three [[maybe_unused]] attributes alone (e6fdce81).
 # No row is this machine's: the desktop has no aarch64 sysroot. Its cross-check (A0-l): --codegen with a stand-in sysroot (the WSL's x86-64 glibc and libstdc++ headers posing as aarch64's), clang 21.1.8, at cf6ee292: the same 28 files with the same reasons, and the same counts but crash_posix.cpp's (10 there, 14 here). The Pi confirms with: python3 tools/linux_probe/linux_tree.py --check --target aarch64-linux-gnu --codegen (and --sdl, --dxvk as before). A --write replaces this header with one naming its run.
 #file	reason	errors
-src/game/platform/d3d.cpp	type	3
-src/game/platform/magic_080.cpp	type	4
-src/game/platform/win_main.cpp	type	3
-src/hook/crash_posix.cpp	name	14
 src/hook/exe_host_posix.cpp	name	3
 src/os/posix/placed.cpp	type	1
