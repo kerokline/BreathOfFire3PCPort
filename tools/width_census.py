@@ -1126,7 +1126,11 @@ def scan(toml='symbols.toml'):
                     if depth == 0:
                         break
                 k += 1
-            before = code[max(0, m.start() - 80):m.start()].rstrip()
+            # What comes before the asm, less the preprocessor lines just above it: an arm's
+            # `#if defined(__x86_64__)` ends in `)` as a declarator does (wave A1, A1-m).
+            before = code[max(0, m.start() - 400):m.start()].rstrip()
+            while re.search(r'(?:^|\n)[ \t]*#[^\n]*$', before):
+                before = re.sub(r'(?:^|\n)[ \t]*#[^\n]*$', '', before).rstrip()
             text = asm_text(code, raw, m.start(), k + 1)
             if before.endswith(')') and re.match(r'^_\w+$', text.strip()):
                 add(f, m.start(), 'asm_alias', 'underscore', text.strip(), raw_line=True)
