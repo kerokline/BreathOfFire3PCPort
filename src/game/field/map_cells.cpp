@@ -6,6 +6,7 @@
 
 #include "bof3/symbols.gen.h"
 #include "game/crt_rest.h"
+#include "game/platform/x87_word.h"
 #include "game/wide_rand.h"
 #include "game/widescreen.h"
 #include "hook/detour.h"
@@ -49,6 +50,11 @@ map_cells::RandFn map_cells::SwapRand(RandFn rand) {
 }
 
 namespace {
+using HandlerFn = void (__cdecl*)(const unsigned char*, unsigned, unsigned);   // a handler, Capcom's or ours
+}  // namespace
+
+#if defined(__i386__)   // the shadow: Capcom's i386 code beside ours (game/platform/x87_word.h)
+namespace {
 
 // --- BOF3X_SHADOW=map_cells: differential fuzzes, once at start-up -----------
 // Byte-copies of the four, their calls left where the originals called (the
@@ -58,13 +64,9 @@ namespace {
 // needs the C runtime the exe has not started yet: both sides get RandStandIn,
 // the same generator on a seed of our own, and the seed is part of the state.
 
-constexpr unsigned short kGameControlWord = 0x027F;   // measured: psx_gte_float.cpp
-unsigned short GetControlWord() {
-    unsigned short cw;
-    __asm__("fnstcw %0" : "=m"(cw));
-    return cw;
-}
-void SetControlWord(unsigned short cw) { __asm__("fldcw %0" : : "m"(cw)); }
+using bof3::x87::kGameControlWord;
+using bof3::x87::GetControlWord;
+using bof3::x87::SetControlWord;
 
 std::uint32_t g_rng;
 std::uint32_t Next() {
@@ -130,7 +132,6 @@ std::uint32_t RandomCode() {
 
 using TestFn = unsigned char (__cdecl*)(std::uint32_t);
 using ElevationFn = std::int32_t (__cdecl*)(std::int32_t, std::int32_t);
-using HandlerFn = void (__cdecl*)(const unsigned char*, unsigned, unsigned);
 
 void SelfTestCondition(TestFn theirs) {
     constexpr unsigned kRounds = 65536;
@@ -436,16 +437,19 @@ namespace {
 // is what the game keeps. DIV-0023's pad words are taken as
 // the fuzz takes them.
 }  // namespace
+#endif  // __i386__
 // DIV-0041's random split: a band cell's rising squares are checked against a clone whose Rand
 // call is aimed at the draw-only generator, as ours draws them; both seeds are
 // in the compared state, so either side touching the wrong one is a mismatch.
 namespace map_cells { HandlerFn g_quads_live = nullptr, g_rising_live = nullptr, g_rising_band_live = nullptr; }  namespace {
+#if defined(__i386__)
 constexpr unsigned kLiveGte = 0x380, kLiveWindow = 0x1000;
 
 unsigned char* LiveGte() { return reinterpret_cast<unsigned char*>(&Gte_RampFar); }
 unsigned LiveGteSize() {
     return static_cast<unsigned>(reinterpret_cast<unsigned char*>(&Gte_Depth) + 4 - LiveGte());
 }
+#endif  // __i386__
 
 }  // namespace
 
@@ -454,6 +458,7 @@ void MapCells_Inject() {
     // clones' calls go where the originals' went, which must still be
     // Capcom's code while the fuzz runs. Offsets of every call: capstone over
     // each function, 2026-09-21. No jump leaves any of them.
+#if defined(__i386__)
     if (bof3::WantsShadow("map_cells")) {
         static const bof3::CloneCall kTestCalls[] = {{0xE7, nullptr}, {0x106, nullptr}};   // Flags_Test twice
         const void* test =
@@ -499,4 +504,5 @@ void MapCells_Inject() {
             "MapCell_DrawRising", bof3::addr::MapCell_DrawRising, 0x20F, band_rising_calls,
             sizeof band_rising_calls / sizeof band_rising_calls[0])));
     }
+#endif
 }

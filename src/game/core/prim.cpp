@@ -5,9 +5,11 @@
 #include <utility>
 
 #include "bof3/symbols.gen.h"
+#include "game/platform/x87_word.h"
 #include "hook/detour.h"
 #include "hook/log.h"
 
+#if defined(__i386__)   // the shadow: Capcom's i386 code beside ours (game/platform/x87_word.h)
 namespace {
 
 // --- BOF3X_SHADOW=prim: every input there is, once at start-up -----------------
@@ -52,12 +54,8 @@ constexpr unsigned kTexPrimBytes = 0x48, kTexPrims = 6;
 // What the table sources can reach: a u16 offset plus 0x7FF * 2 + 1, in dwords.
 constexpr unsigned kAreaWindow = (0x10000u + 0x1000u) * 4u;
 
-unsigned short GetControlWord() {
-    unsigned short cw;
-    __asm__("fnstcw %0" : "=m"(cw));
-    return cw;
-}
-void SetControlWord(unsigned short cw) { __asm__("fldcw %0" : : "m"(cw)); }
+using bof3::x87::GetControlWord;
+using bof3::x87::SetControlWord;
 
 void SelfTestTexture(SetTextureFn theirs) {
     // The game's word (psx_gte_float.cpp), 24 and 64 bits, and 64 bits
@@ -120,8 +118,10 @@ void SelfTestTexture(SetTextureFn theirs) {
 }
 
 }  // namespace
+#endif  // __i386__
 
 void Prim_Inject() {
+#if defined(__i386__)
     // 0x462A70..0x462A81: no calls, no jumps (disasm 2026-09-20).
     if (bof3::WantsShadow("prim"))
         SelfTest(reinterpret_cast<SetShadeFn>(
@@ -136,4 +136,5 @@ void Prim_Inject() {
         SelfTestTexture(reinterpret_cast<SetTextureFn>(
             bof3::CloneOriginal("Prim_SetTexture", bof3::addr::Prim_SetTexture, 0x4C9, kCalls, 9)));
     }
+#endif
 }
