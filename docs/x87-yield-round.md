@@ -842,8 +842,23 @@ none was left.
   - Its gate: `effect_x2e` 0 in 48,000 rounds; `'*'` clean; the three
     self-tests done; `codegen_same.py` i686 shows its fuzz object and
     `inject_all.cpp` alone. One `typed_left.tsv` row at the merge.
-- **Not verified:** the Pi's ARM64 codegen check of the wave (its lane: the
-  list at `af7b9025` is the reference); the Linux build of the tip beyond
-  CI's job; any route (the end pass); unit X2-h has not reported; the tree
+- **The wave's ARM64 check, the Pi: passed** (at `66deec3d`, the three
+  units merged; PR #324's comment). `linux_tree.py --target
+  aarch64-linux-gnu --codegen`: 850 files, 803 compile, **47 do not: asm
+  26, type 13, name 8** (at `af7b9025`: 82, asm 62 / 13 / 7). All 36 of
+  X2's effect files left the list, for any reason. One row was added and is
+  not X2's: `src/hook/task_guard.cpp` (`name`), new from `main`'s PR #329,
+  on `game/task_switch.h:57`'s `#error`, the task-switch seam of section 1.
+  No other row moved. A compile probe only; X2-h and X2-e were not in that
+  tip. The list at `66deec3d` is the reference for wave X3's check.
+- **Wave X1's Linux routes, the laptop: identical on all ten** (the based
+  ELF of `109ee031`, X1 merged and X2 not, against
+  `~/bof3x-runs/refs/linux-narrow/`; PR #324's comment). Run ahead of the
+  end pass of 8.5, which still covers the tip with X2. The laptop's build
+  found three unused leftovers of X1-d's in `platform/d3d.cpp`
+  (`kPrimBytes` and `kPartBytes` at `:1209`, a `PutWord` overload at
+  `:1382`): warnings `main` does not have, to remove after X2-h merges.
+- **Not verified:** the Linux build of the tip beyond
+  CI's job; any route on a tip with X2 (the end pass); unit X2-h has not reported; the tree
   with X2-e merged was not built again here (it is X2-e's tested tree with a
   regenerated table and docs on top).
