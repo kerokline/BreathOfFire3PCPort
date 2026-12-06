@@ -23,23 +23,9 @@ block	cw:game/platform/psx_gte_float.cpp#1	cw	game/platform/psx_gte_float.cpp	31
 block	cw:game/platform/psx_gte_float.cpp#2	cw	game/platform/psx_gte_float.cpp	34	SetControlWord	self-test	cw-load	fldcw %0	0; no address: SelfTest	X4	-	self-test	-	
 block	cw:game/platform/psx_gte_transform.cpp#1	cw	game/platform/psx_gte_transform.cpp	30	GetControlWord	self-test	cw-save	fnstcw %0	0; no address: SelfTest	X4	-	self-test	-	
 block	cw:game/platform/psx_gte_transform.cpp#2	cw	game/platform/psx_gte_transform.cpp	33	SetControlWord	self-test	cw-load	fldcw %0	0; no address: SelfTest	X4	-	self-test	-	
-block	cw:hook/exe_host.cpp#1	cw	hook/exe_host.cpp	619	SetX87	platform	cw-save	fnstcw %0	0; no address: SetX87	X4	-	platform	-	
-block	cw:hook/exe_host.cpp#2	cw	hook/exe_host.cpp	620	SetX87	platform	cw-load	fldcw %0	0; no address: SetX87	X4	-	platform	-	
-block	cw:hook/exe_host.cpp#3	cw	hook/exe_host.cpp	621	SetX87	platform	cw-save	fnstcw %0	0; no address: SetX87	X4	-	platform	-	
-block	cw:hook/exe_host.cpp#4	cw	hook/exe_host.cpp	622	SetX87	platform	mxcsr-save	stmxcsr %0	0; no address: SetX87	X4	-	platform	-	
-block	cw:hook/exe_host_posix.cpp#1	cw	hook/exe_host_posix.cpp	720	SetX87	platform	cw-save	fnstcw %0	0; no address: main	X4	-	platform	-	
-block	cw:hook/exe_host_posix.cpp#2	cw	hook/exe_host_posix.cpp	721	SetX87	platform	cw-load	fldcw %0	0; no address: main	X4	-	platform	-	
-block	cw:hook/exe_host_posix.cpp#3	cw	hook/exe_host_posix.cpp	722	SetX87	platform	cw-save	fnstcw %0	0; no address: main	X4	-	platform	-	
-block	cw:hook/exe_host_posix.cpp#4	cw	hook/exe_host_posix.cpp	723	SetX87	platform	mxcsr-save	stmxcsr %0	0; no address: main	X4	-	platform	-	
-block	cw:hook/stackwatch_posix.cpp#1	cw	hook/stackwatch_posix.cpp	32	StackWatch_Start	platform	cw-save	fnstcw %0	0; no address: StackWatch_Start	X4	-	platform	-	
-block	cw:hook/stackwatch_posix.cpp#2	cw	hook/stackwatch_posix.cpp	33	StackWatch_Start	platform	mxcsr-save	stmxcsr %0	0; no address: StackWatch_Start	X4	-	platform	-	
-block	cw:hook/stackwatch_win32.cpp#1	cw	hook/stackwatch_win32.cpp	311	StackWatch_Start	platform	cw-save	fnstcw %0	0; no address: StackWatch_Start	X4	-	platform	-	
-block	cw:hook/stackwatch_win32.cpp#2	cw	hook/stackwatch_win32.cpp	312	StackWatch_Start	platform	mxcsr-save	stmxcsr %0	0; no address: StackWatch_Start	X4	-	platform	-	
-block	cw:os/posix/own_stack.cpp#1	cw	os/posix/own_stack.cpp	54	Entry	platform	cw-load	fldcw %0	0; no address: Run	X4	-	platform	-	
-block	cw:os/posix/own_stack.cpp#2	cw	os/posix/own_stack.cpp	133	Run	platform	cw-save	fnstcw %0	0; no address: Run	X4	-	platform	-	
-block	cw:os/win32/own_stack.cpp#1	cw	os/win32/own_stack.cpp	29	Entry	platform	cw-load	fldcw %0	0; no address: Run	X4	-	platform	-	
-block	cw:os/win32/own_stack.cpp#2	cw	os/win32/own_stack.cpp	74	Run	platform	cw-save	fnstcw %0	0; no address: Run	X4	-	platform	-	
-block	cw:render/render_common.h#1	cw	render/render_common.h	26	FpuGuard	platform	cw-save	fnstcw %0	0; no address: FpuGuard	X4	-	platform	-	
-block	cw:render/render_common.h#2	cw	render/render_common.h	27	FpuGuard	platform	cw-load	fldcw %0	0; no address: FpuGuard	X4	-	platform	-	
+block	cw:os/fp_control.h#1	cw	os/fp_control.h	26	StoreX87	platform	cw-save	fnstcw %0	0; no address: SaveCarried	X4	-	platform	-	
+block	cw:os/fp_control.h#2	cw	os/fp_control.h	27	LoadX87	platform	cw-load	fldcw %0	0; no address: LoadCarried	X4	-	platform	-	
+block	cw:os/fp_control.h#3	cw	os/fp_control.h	28	StoreMxcsr	platform	mxcsr-save	stmxcsr %0	0; no address: StoreMxcsr	X4	-	platform	-	
+block	cw:os/fp_control.h#4	cw	os/fp_control.h	29	LoadMxcsr	platform	mxcsr-save	ldmxcsr %0	0; no address: LoadMxcsr	X4	-	platform	-	
 fn	fn:Gte_DepthRamp	fn	game/platform/gte.cpp	571	Gte_DepthRamp	0x5A8340	-	-	1: cw:game/platform/gte.cpp#1	X4	psx_gte_float	n/a	platform/gte.cpp:587: LiveCountWord runs only when psx_gte_float::g_ramp_clone is set (the live comparison); its cw block reads the word to count it, gte.cpp:144-164	diagnostic scaffolding: nothing of ours depends on the word (gte.cpp:143)
 fn	fn:Gte_Perspective	fn	game/platform/gte.cpp	587	Gte_Perspective	0x5A8380	-	-	1: cw:game/platform/gte.cpp#1	X4	psx_gte_float	n/a	platform/gte.cpp:603: as Gte_DepthRamp, the live comparison only	diagnostic scaffolding (gte.cpp:143)
