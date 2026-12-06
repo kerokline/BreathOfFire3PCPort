@@ -968,3 +968,125 @@ round's pull request):
 | **The Linux build's warnings** | the laptop | warnings the tip has and `main` does not, as it found for X1-d; X2's 36 files and `x87_ops.h` were not checked | nothing |
 
 **Not verified:** nothing of wave X3 has reported.
+
+### 8.10 Wave X3 as run (2026-12-05 to 2026-12-06)
+
+The three units of 8.9 handed back and are merged here, one merge each
+(`x87/X3-a`, `X3-f`, `X3-b`, in that order). **The tree now holds no live
+x87 block and no `long double`**: `tools/x87_blocks.py --check` says 0 x87,
+31 control-word, 0 `long double` files. `asm_x87_live` 11 to **0**; the
+`long double` row 86 to **0**. No hand-written `_ftol` copy is left
+(`grep -rn "9.2233720368547758e18" src`: nothing). The control-word blocks
+are wave X4's.
+
+- **X3-a, the last 11 blocks** (14 commits to `69188302`). `mode_11.cpp`'s
+  four, `eye_beam.cpp`'s two, `area_148.cpp`'s two and the one each of
+  `area_40.cpp`, `area_45.cpp` and `area_189.cpp` go through `x87_ops.h`,
+  one commit each, from the instructions at each function's address.
+  - **No block had drifted from Capcom's order.** `area_148.cpp`'s
+    `FtolDiff` already subtracted before it set chop: not D445's case.
+  - One difference of shape, same values: `WorldMap_DrawNeedle`'s y corners
+    (`0x408530`). Capcom's code stores the integer as a `float` and then
+    subtracts that `float`; ours subtracts the integer. The integer is at
+    most about 32,900, exact in a `float`. The asm block did the same.
+  - **A new group `x87_x3a`** (`src/game/platform/x87_x3a_fuzz.cpp`), the
+    edge seeds, written first: `Mode11_ObjectDraw`, `EyeBeamSpark_DrawDisc`,
+    `Area148_DrawBeam` and `Area40_DrawGrid` with NaNs of both kinds,
+    2^24 to 2^64, and near-whole values. 0 mismatches on the asm and on the
+    rewrite.
+  - 13 wrong versions, each built alone, each caught. `field_e2` alone
+    gives 0 for `Mode11_ObjectDraw`'s `_ftol` as an `int32` cast; `x87_x3a`
+    gives 1,095. The wrong versions were run before the fuzz file's last
+    cleanup and move and not again after.
+  - The six i686 objects hold no x87 instruction (`llvm-objdump -d`; the
+    base object of `mode_11.cpp` held 20).
+- **X3-f, the `_ftol` copies of 11 files** (14 commits to `649dcaa2`).
+  - **Every copy equalled `bof3::x87::Ftol`.** The bound
+    `9.2233720368547758e18` is exactly 2^63 as a `double` and as a `float`.
+    Measured: all 2^32 `float` patterns and 335,708,186 `double` inputs, 0
+    differ, i686 and x86-64. The band X0-c's report named belongs to the
+    `long double` spelling alone (X3-b's files).
+  - **Every caller already passed Capcom's argument** (the difference at
+    53 bits in `EffectKind28_DrawBeam` and `2A_DrawBeam`, the stored `float`
+    in `EffectDrops_Launch`): no defect, no answer changed. The rewrite is
+    the argument chain through the header.
+  - **Two new groups, `effect_x3f` and `magic_x3f`.** `effect_2a`,
+    `effect_1d`, `magic_s30`, `battle_items` and `field_frame` never draw a
+    `float` of 2^31 or more, the only band where `_ftol` and an `int32`
+    cast differ, so that wrong version gave 0 there. With the new groups it
+    is caught in the nine functions where it can differ.
+  - The two ring functions (`EffectKind18Sub45_DrawRing` `0x512040`,
+    `Sub59_DrawRing` `0x512D30`) cannot reach that band: their operands are
+    bounded below 2^31 by the instructions before the conversion. Their
+    operand-order and `float`-sum wrongs are caught by `effect_6c`.
+  - `field/event_cond.cpp` (a track Y file): one commit, `4f5d1301`, the
+    include, the helper, and its two calls in `Sprite_ProjectA`.
+- **X3-b, the 86 `long double` uses** (14 commits to `9d8653ad`). The ten
+  files of 8.9 through the header, from Capcom's instructions; their seven
+  `_ftol` copies gone (`rest_3g.cpp`'s had no caller).
+  - **The operation order of the `long double` code matched Capcom's in
+    all ten files**, and no `L` literal was wrong. What was wrong was the
+    type: 64 bits of significand on x86-64, binary128 on ARM64. On i686
+    under `0x027F` the code already gave Capcom's bits. No x87 built-in
+    constant and no wide intermediate was met.
+  - **A new group `effect_x3b`** (nine clones). It also seeds the panel box
+    at `0x654888`: `rest_3e` leaves that box as the game holds it, and a
+    wrong integer store in `EffectKind5E_DrawPanel` gave 0 there.
+  - Each function's wrong version is caught, but for five that cannot
+    occur, each argued from the instructions (integer operands below 2^23,
+    exact in a `float`): `DrawPatch`'s and `Sub41_DrawRings`' and
+    `Sub5C_DrawPanel`'s `int32` cast, `DrawRing`'s one `float` add,
+    `Sub68_Draw`'s signed `fild`.
+- **The harness has one random stream for every group**
+  (`scenario_harness.cpp`'s `g_rng`, never reset between groups), so a new
+  group moves the seeds of every group after it. X3-b's whole-suite run
+  stopped on it: `effect_x87c` drew, for `EffectKindA0_DrawTrail`, a
+  `from` x of `0x800081DA`. The seed (and `effect_4e`'s, the same lines)
+  adds an offset down to -0x10000 to that x; within 0x10000 of the lowest
+  long the sum wraps to the top, the dots would run for 2^31 / (16 * pull)
+  steps, and ours stops with a Fatal at `kMostDots` (D222's guard,
+  `docs/effect_4e.md` 7). **Fixed in the two fuzz files** (`2707c04d`):
+  the seed holds `from`'s x 0x10000 above the lowest long, and draws
+  nothing more from the stream. Shown on X3-b's tree, where the Fatal
+  repeats: with the fix, `BOF3X_SHADOW='*'` ends with 941 summary lines and
+  no Fatal. The stream itself is not changed: a reset for each group would
+  make the suite's result independent of order, and would move every
+  group's seeds once. Left for the owner.
+- **At the merges.** One conflict each for X3-f and X3-b, in
+  `inject_all.cpp` (each unit added its fuzz declaration at one place):
+  all kept. The i686 objects of each unit in the merged build are the
+  unit's own tested objects (`codegen_same.py` against each unit's build).
+  `typed_left.tsv`: 29 keys gone with X3-f's raw reads, 25 rows for
+  three of the new fuzz files and the seed fix; `tu_renames.tsv`: `FtolEffect6d`
+  and `FtolRest3g` gone.
+
+**The gate on the tip with every piece merged** (`a95ed54b`; i686 and the
+based x86-64 exe built):
+
+- **`BOF3X_SHADOW='*'` with nothing left out** (at `7351dedc`, the three
+  merges; the seed fix adds no draw, and its two groups were run again
+  after it, each 0): 946 summary lines, each 0 but `gte_ratan2`'s two
+  logged words; no Fatal. The four new groups are 0.
+- The plain, exe-host and based x86-64 self-tests done, no Fatal.
+- Every python step of `checks.yml` passes; PR #329's frame gate passes.
+- The WSL at `a95ed54b`: `linux_tree.py --check` ok (850 files compile),
+  the Linux build passes.
+- ARM64 `-fsyntax-only` with X0-f's flags, by each unit on its branch: the
+  changed files pass, but for `event_cond.cpp` and `magic_fx_4.cpp`, whose
+  errors are in the files at `15862856` and not on changed lines.
+
+**Not verified:**
+
+- Any route (the end pass of 8.5).
+- Anything built or run on ARM64: the Pi's check of this wave has not run.
+- The moved-base self-test on this tip.
+- The based x86-64 code of the changed functions against Capcom's: the
+  shadow groups run on i686 alone. Each unit classified the x86-64
+  differences by function and did not read every instruction.
+- X3-a's wrong versions on its fuzz file as merged.
+
+**For wave X4:** the 31 control-word blocks and the one-time check of 8.5;
+`rest_4f.cpp:26`'s comment still says the arithmetic is done in
+`long double`; `width_census.py --list asm:x87` lists `asm("...")` symbol
+labels in fuzz files (`field_e2_fuzz.cpp:49-52` among them), which are not
+x87; the docs of six groups still name the removed `Ftol16`.
