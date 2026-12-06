@@ -6184,6 +6184,22 @@ site	src/game/sound_rest_callees.h	55	sizeof_ptr	-	live	sizeof(void*)	-	static_a
 site	src/game/sound_rest_callees.h	55	sizeof_ptr	-	live	sizeof(void*)	-	static_assert(offsetof(Callees, halt) == 2 * sizeof(void*) && offsetof(Callees, resume) == 3 * sizeof(void*) &&
 site	src/game/sound_rest_callees.h	56	sizeof_ptr	-	live	sizeof(void*)	-	offsetof(Callees, music_playing) == 4 * sizeof(void*),
 site	src/game/task_switch.h	52	width_if	asm_pair	live	-	#if defined(__i386__)	#if defined(__i386__)
+site	src/game/task_switch_aarch64.h	160	uintptr	-	live	std::uintptr_t	-	extern " " [[noreturn]] void __cdecl TaskSched_StackOutsideWindow(std::uintptr_t sp) {
+site	src/game/task_switch_aarch64.h	164	long	l	live	long	-	static_cast<unsigned long long>(sp), static_cast<unsigned long long>(bof3::image::g_window),
+site	src/game/task_switch_aarch64.h	164	long	l	live	long	-	static_cast<unsigned long long>(sp), static_cast<unsigned long long>(bof3::image::g_window),
+site	src/game/task_switch_aarch64.h	165	long	l	live	long	-	static_cast<unsigned long long>(bof3::image::g_window) + 0x100000000ull);
+site	src/game/task_switch_aarch64.h	174	naked	-	live	Task_RunAll	-	extern " " __attribute__((naked)) void __cdecl Task_RunAll(void) {
+site	src/game/task_switch_aarch64.h	175	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
+site	src/game/task_switch_aarch64.h	217	naked	-	live	Task_BackToScheduler	-	extern " " __attribute__((naked)) void __cdecl Task_BackToScheduler(void) {
+site	src/game/task_switch_aarch64.h	218	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
+site	src/game/task_switch_aarch64.h	234	naked	-	live	Task_SetStackBase	-	extern " " __attribute__((naked)) void __cdecl Task_SetStackBase(void) {
+site	src/game/task_switch_aarch64.h	235	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
+site	src/game/task_switch_aarch64.h	292	naked	-	live	Task_Sleep	-	extern " " __attribute__((naked)) void __cdecl Task_Sleep(int) {
+site	src/game/task_switch_aarch64.h	293	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
+site	src/game/task_switch_aarch64.h	318	naked	-	live	Task_Restart	-	extern " " __attribute__((naked)) void __cdecl Task_Restart(void*) {
+site	src/game/task_switch_aarch64.h	319	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
+site	src/game/task_switch_aarch64.h	352	naked	-	live	Task_Exit	-	extern " " __attribute__((naked)) void __cdecl Task_Exit(void) {
+site	src/game/task_switch_aarch64.h	353	asm	other	live	(empty)	-	asm(BOF3_TASK_BTI
 site	src/game/task_switch_i686.h	61	naked	-	live	Task_RunAll	-	extern " " __attribute__((naked)) void __cdecl Task_RunAll(void) {
 site	src/game/task_switch_i686.h	62	asm	stack	live	pushl %%ebx	movl pushl	asm("pushl %%ebx\n\t"
 site	src/game/task_switch_i686.h	112	naked	-	live	Task_BackToScheduler	-	extern " " __attribute__((naked)) void __cdecl Task_BackToScheduler(void) {
@@ -12319,6 +12335,10 @@ file	src/game/shop/shop_win_2.cpp	live	low32	image	1
 file	src/game/shop/shop_win_2.cpp	live	narrow_call	image_local	2
 file	src/game/sound_rest_callees.h	live	sizeof_ptr	-	3
 file	src/game/task_switch.h	live	width_if	asm_pair	1
+file	src/game/task_switch_aarch64.h	live	asm	other	6
+file	src/game/task_switch_aarch64.h	live	long	l	3
+file	src/game/task_switch_aarch64.h	live	naked	-	6
+file	src/game/task_switch_aarch64.h	live	uintptr	-	1
 file	src/game/task_switch_i686.h	live	asm	other	3
 file	src/game/task_switch_i686.h	live	asm	stack	3
 file	src/game/task_switch_i686.h	live	naked	-	6
@@ -12610,8 +12630,8 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9635
-#count sites_live	6023
+#count sites	9651
+#count sites_live	6039
 #count sites_fuzz	3612
 #count fuzz_files	262
 #count narrow	371
@@ -12695,9 +12715,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count widen_word_read	9
 #count widen_word_read_live	0
 #count widen_word_read_live_files	0
-#count long	2386
-#count long_live	2385
-#count long_live_files	58
+#count long	2389
+#count long_live	2388
+#count long_live_files	59
 #count long_fuzz	1
 #count long_fuzz_files	1
 #count long_ctype:long	42
@@ -12709,15 +12729,15 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count long_ctype:unsigned long *	1
 #count long_ctype:unsigned long *_live	1
 #count long_ctype:unsigned long *_live_files	1
-#count long_l	374
-#count long_l_live	373
-#count long_l_live_files	46
+#count long_l	377
+#count long_l_live	376
+#count long_l_live_files	47
 #count long_ul	223
 #count long_ul_live	223
 #count long_ul_live_files	29
-#count asm	214
-#count asm_live	77
-#count asm_live_files	29
+#count asm	220
+#count asm_live	83
+#count asm_live_files	30
 #count asm_fuzz	137
 #count asm_fuzz_files	74
 #count asm_cw	57
@@ -12726,9 +12746,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count asm_fs	33
 #count asm_fs_live	1
 #count asm_fs_live_files	1
-#count asm_other	36
-#count asm_other_live	36
-#count asm_other_live_files	19
+#count asm_other	42
+#count asm_other_live	42
+#count asm_other_live_files	20
 #count asm_stack	81
 #count asm_stack_live	34
 #count asm_stack_live_files	12
@@ -12754,14 +12774,14 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count asm_symbol_underscore	39
 #count asm_symbol_underscore_live	0
 #count asm_symbol_underscore_live_files	0
-#count naked	72
-#count naked_live	29
-#count naked_live_files	12
+#count naked	78
+#count naked_live	35
+#count naked_live_files	13
 #count naked_fuzz	43
 #count naked_fuzz_files	19
-#count naked_-	72
-#count naked_-_live	29
-#count naked_-_live_files	12
+#count naked_-	78
+#count naked_-_live	35
+#count naked_-_live_files	13
 #count fs_read	33
 #count fs_read_live	1
 #count fs_read_live_files	1
@@ -12786,14 +12806,14 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count sizeof_ptr_-	20
 #count sizeof_ptr_-_live	20
 #count sizeof_ptr_-_live_files	11
-#count uintptr	1072
-#count uintptr_live	378
-#count uintptr_live_files	78
+#count uintptr	1073
+#count uintptr_live	379
+#count uintptr_live_files	79
 #count uintptr_fuzz	694
 #count uintptr_fuzz_files	258
-#count uintptr_-	1072
-#count uintptr_-_live	378
-#count uintptr_-_live_files	78
+#count uintptr_-	1073
+#count uintptr_-_live	379
+#count uintptr_-_live_files	79
 #count fmt_place	710
 #count fmt_place_live	623
 #count fmt_place_live_files	83
@@ -12935,8 +12955,8 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count long_double_fuzz_files	0
 #count asm_live_x87_only_files	0
 #count widen_live_fnptr	0
-#count long_src	597
-#count long_src_game	58
+#count long_src	600
+#count long_src_game	61
 #count long_src_game_ul	1
 #count long_ctype	1789
 #count callconv_CALLBACK	8
@@ -12944,9 +12964,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count callconv_CALLBACK_live	7
 #count callconv_WINAPI	12
 #count callconv_WINAPI_live	12
-#count callconv___cdecl	16497
+#count callconv___cdecl	16504
 #count callconv___cdecl_fuzz	2047
-#count callconv___cdecl_live	14450
+#count callconv___cdecl_live	14457
 #count callconv___stdcall	370
 #count callconv___stdcall_fuzz	98
 #count callconv___stdcall_live	272

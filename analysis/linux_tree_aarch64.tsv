@@ -3,7 +3,6 @@
 # No row is this machine's: the desktop has no aarch64 sysroot. Its cross-check (A0-l): --codegen with a stand-in sysroot (the WSL's x86-64 glibc and libstdc++ headers posing as aarch64's), clang 21.1.8, at cf6ee292: the same 28 files with the same reasons, and the same counts but crash_posix.cpp's (10 there, 14 here). The Pi confirms with: python3 tools/linux_probe/linux_tree.py --check --target aarch64-linux-gnu --codegen (and --sdl, --dxvk as before). A --write replaces this header with one naming its run.
 #file	reason	errors
 src/game/core/mode_tasks.cpp	type	2
-src/game/core/task.cpp	name	4
 src/game/effect/effect_kind_06.cpp	asm	1
 src/game/effect/frame_callees.cpp	asm	1
 src/game/field/area_map.cpp	asm	1
@@ -19,7 +18,4 @@ src/game/platform/win_main.cpp	type	3
 src/game/text/text.cpp	asm	1
 src/hook/crash_posix.cpp	name	14
 src/hook/exe_host_posix.cpp	name	3
-src/hook/snapshot.cpp	type	6
-src/hook/task_census.cpp	name	6
-src/hook/task_guard.cpp	name	16
 src/os/posix/placed.cpp	type	1

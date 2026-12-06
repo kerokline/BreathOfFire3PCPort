@@ -8,8 +8,8 @@
 // Task_Sleep, Task_Restart, Task_Exit - and the three frame constants come
 // from one header per architecture, selected here by the compiler's target
 // macro and refused otherwise. The i686 header is Capcom's instructions, kept
-// byte for byte (tools/codegen_same.py); the x86_64 header is the same
-// contract for rsp and the Win64 callee-saved set, measured by
+// byte for byte (tools/codegen_same.py); the x86_64 and aarch64 headers are the
+// same contract for rsp and the Win64 set, sp and the AAPCS64 set, each run by
 // tools/probes/taskstack_probe.cpp.
 //
 // The contract every variant keeps, stated once:
@@ -44,15 +44,17 @@
 //
 // This is the one place a game file holds an #if by width (x64-build-round.md
 // 2.2's rule, with this header as its named exception): the switch is the
-// exception by construction. An ARM64 variant is a third header - x19..x28,
+// exception by construction. The ARM64 variant is the third header - x19..x28,
 // x29 (fp), x30 (lr) and d8..d15 pushed on sp, `ret` through x30 in place of
-// the ret that pops - the same six entries, the same words.
+// the ret that pops - the same six entries, the same words (arm64 round A1-t).
 #pragma once
 
 #if defined(__i386__)
 #include "game/task_switch_i686.h"
 #elif defined(__x86_64__)
 #include "game/task_switch_x86_64.h"
+#elif defined(__aarch64__)
+#include "game/task_switch_aarch64.h"
 #else
-#error "task_switch: no switch for this architecture (an ARM64 variant: x19..x28, fp, lr, d8..d15 on sp; docs/x64-build-design.md 7.5)"
+#error "task_switch: no switch for this architecture (i686, x86_64 and aarch64 have one; docs/x64-build-design.md 7.5)"
 #endif
