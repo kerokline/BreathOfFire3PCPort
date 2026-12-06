@@ -114,7 +114,7 @@ alignas(16) unsigned char g_alt_stack[64 * 1024];
 // thread on its placed stack (exe_host_posix.cpp row 3, the guard below it).
 std::uint32_t g_armed_tid = 0;
 std::uintptr_t g_armed_stack_lo = 0, g_armed_stack_hi = 0;
-constexpr std::uintptr_t kPage = 0x1000;
+std::uintptr_t g_page = 0;   // the system's page (Crash_Start: sysconf): 4 KB on x86-64; 4, 16 or 64 KB on aarch64
 
 const char* Name(int sig) {
     switch (sig) {
@@ -262,10 +262,10 @@ void Report() {
     // An overflow of the armed thread's stack (the header comment): Windows
     // names it by its exception code (0xC00000FD); here the access says it.
     if (f.access != crash::Access::None && f.thread == g_armed_tid && g_armed_stack_lo &&
-        f.access_at >= g_armed_stack_lo - kPage && f.access_at < g_armed_stack_lo)
+        f.access_at >= g_armed_stack_lo - g_page && f.access_at < g_armed_stack_lo)
         Log("CRASH %ld: a stack overflow - the access is to the guard page 0x%llX..0x%llX under thread %lu's stack "
             "0x%llX..0x%llX",
-            n, static_cast<unsigned long long>(g_armed_stack_lo - kPage), static_cast<unsigned long long>(g_armed_stack_lo),
+            n, static_cast<unsigned long long>(g_armed_stack_lo - g_page), static_cast<unsigned long long>(g_armed_stack_lo),
             (unsigned long)f.thread, static_cast<unsigned long long>(g_armed_stack_lo),
             static_cast<unsigned long long>(g_armed_stack_hi));
     Log("CRASH %ld: no dump - this system has no minidump; the lines above are the whole report", n);
@@ -473,6 +473,9 @@ void Crash_Start(void* dll_module) {
     const os::StackRange stack = os::CurrentStack();
     g_armed_stack_lo = reinterpret_cast<std::uintptr_t>(stack.limit);
     g_armed_stack_hi = reinterpret_cast<std::uintptr_t>(stack.base);
+    const long page = sysconf(_SC_PAGESIZE);
+    if (page <= 0) Fatal("crash reporter: the system gives no page size (sysconf(_SC_PAGESIZE): %ld, error %d)", page, errno);
+    g_page = static_cast<std::uintptr_t>(page);
 
     if (pipe2(g_pipe, O_CLOEXEC | O_NONBLOCK) != 0) g_pipe[0] = g_pipe[1] = -1;
     if (sem_init(&g_wake, 0, 0) != 0) Fatal("crash reporter: sem_init failed, error %d", errno);
