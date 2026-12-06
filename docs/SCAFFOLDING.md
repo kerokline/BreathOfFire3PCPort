@@ -291,14 +291,14 @@ lies outside it. The `x86_64`
 preset sets `BOF3X_BASED`, links `bof3x.dll` high and writes the based
 `bof3x.exe` (`tools/make_exe.py --width 64 --based`: PE32+, base
 `0x140000000`, no relocations); a 64-bit Windows tree with `BOF3X_BASED` OFF
-is refused at configure (`CMakeLists.txt:480-485`). `linux-x86_64` builds the
+is refused at configure (`CMakeLists.txt:495-500`). `linux-x86_64` builds the
 based ELF, linked PIE; OFF is refused there too
-(`cmake/linux_target.cmake:59-62`). The narrow 64-bit builds (the image at
+(`cmake/linux_target.cmake:75-78`). The narrow 64-bit builds (the image at
 `0x400000` and every address the game sees below 4 GB,
 [`x64-build-design.md`](x64-build-design.md)) and the `x86_64-based` and
 `linux-x86_64-based` presets are gone (the owner's call 5).
 
-**The presets as of 2026-12-04** (`CMakePresets.json`; every one builds
+**The presets as of 2026-12-06** (`CMakePresets.json`; every one builds
 `RelWithDebInfo`):
 
 | Preset | Build folder | What |
@@ -306,6 +306,7 @@ based ELF, linked PIE; OFF is refused there too
 | `i686` | `build` | the player's Windows build, above |
 | `x86_64` | `build-x86_64` | the 64-bit Windows exe host, above: the based image |
 | `linux-x86_64` | `build-linux-x86_64` | the native Linux build, on Linux with the system's clang: the based ELF ([`linux-round.md`](linux-round.md); the release's tarball, [`releases/README.md`](releases/README.md) "The Linux tarball") |
+| `linux-aarch64` | `build-linux-aarch64` | the same ELF for ARM64 ([`arm64-linux-round.md`](arm64-linux-round.md), A0-b): native on an ARM64 Linux machine (the Pi), or a cross build elsewhere with `BOF3X_LINUX_SYSROOT` set to a root `cmake/linux_sysroot.sh` made on the ARM64 machine (`cmake/aarch64-linux.cmake`). It does not compile yet: the seams of the round doc's 1.3 stop it |
 
 `.github/workflows/build.yml` has three jobs: `i686`, `x86_64` (it checks
 the based `bof3x.exe` with `make_exe.py --verify-only --based` and ends with
