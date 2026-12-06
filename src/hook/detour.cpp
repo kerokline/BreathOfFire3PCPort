@@ -243,22 +243,17 @@ bool RetargetCall(const char* name, std::uint32_t site, std::uint32_t expected, 
 
 bool PatchBytes(const char* name, std::uint32_t address, const std::uint8_t* expected,
                 const std::uint8_t* replacement, std::uint32_t count) {
-    // An operand inside Capcom's code, in the exe host: nothing to write. The
-    // divergence keeps the value it writes as its own from this answer, and
-    // our readers read that (docs/operand-store.md); .stub itself is never
-    // written (the no-access trap, exe_host.cpp TrapStub). Outside the code range
-    // (a .data byte, a switch of ours) the write is the same in both hosts.
+    // An operand inside Capcom's code, in the exe host: nothing to write. The divergence keeps the value it
+    // writes as its own from this answer, and our readers read that (docs/operand-store.md); .stub is never
+    // written (the no-access trap, exe_host.cpp TrapStub). Outside the code range (a .data byte, a switch of ours) both hosts write.
     const bool code = InCode(address) || InCode(address + count - 1);
     const bool exe = IsExeHost() && code;
     if (exe && !(InCode(address) && InCode(address + count - 1)))
         Fatal("%s: %u bytes at 0x%08X straddle the end of Capcom's code", name, (unsigned)count, (unsigned)address);
-    // `address` is a VA of the image - code, or a .data byte, which in the
-    // exe host moves with the image: its place is Img(address) - or a switch
-    // of ours, a byte of our DLL, which is its own place. Told apart by the
-    // linked span 0x400000..kOwnVa, which nothing of ours lies in (the
-    // executable holds it at 0x400000; at another base the developer
-    // launcher's reservation, and exe_host.cpp's Fence is a Fatal on any
-    // module mapped in the span).
+    // `address` is a VA of the image - code, or a .data byte, which in the exe host moves with the image: its
+    // place is Img(address) - or a switch of ours, a byte of our DLL, which is its own place. Told apart by the
+    // linked span 0x400000..kOwnVa, which nothing of ours lies in (the executable holds it at 0x400000; at another
+    // base the developer launcher's reservation, and exe_host.cpp's Fence is a Fatal on any module in the span).
     const bool linked = address >= image::kBase && address < exe_layout::kOwnVa;
     auto* at = Wide(std::uint8_t*, linked ? Img(address) : address);
     if (!exe && std::memcmp(at, expected, count) != 0)
@@ -273,7 +268,12 @@ bool PatchBytes(const char* name, std::uint32_t address, const std::uint8_t* exp
         return true;
     }
     os::ProtSave old;
-    if (!os::MemProtect(at, count, os::Prot::ReadWriteExec, &old))
+#if defined(BOF3X_BASED)   // every host is the exe host (host_win32.cpp, exe_host_posix.cpp), so code took the branch above
+    constexpr os::Prot kWrite = os::Prot::ReadWrite;   // a data byte of the window: nothing executes it, and W^X refuses RWX
+#else
+    constexpr os::Prot kWrite = os::Prot::ReadWriteExec;   // hosted: Capcom's code bytes as well as data
+#endif
+    if (!os::MemProtect(at, count, kWrite, &old))
         Fatal("%s: MemProtect(%p) failed, error %lu", name, (void*)at, (unsigned long)os::LastError());
     std::memcpy(at, replacement, count);
     os::MemRestore(at, count, old);
