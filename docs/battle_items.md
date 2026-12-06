@@ -173,7 +173,8 @@ PSX does the same.
 - `BattleActor_UpdateScreenXY` projects into a `TILE_1` at `Gfx_PacketNext`
   that is never committed - the primitive is scratch for its vertex - and
   truncates the float x / y through the CRT's `_ftol` (a NaN or an
-  out-of-range float gives 0, as `field_frame.cpp`'s `Ftol16`).
+  out-of-range float gives 0; ours is `magic_fx_4.cpp`'s `FldFtol16`, through
+  `bof3::x87::Ftol`, `game/platform/x87_convert.h`).
 - `BattleActor_PlaySound(first, second)`: a party member becomes
   `Field_State` and plays `first + 1` and `second` through `0x446A50`; an
   enemy plays its own cue or `0x600 + 2 * type`.
@@ -280,7 +281,7 @@ Result (2026-09-23):
 | C47 | SetAnimation: party below 4 | 314 |
 | C48 | SetAnimation: Sprite_Current not put back | 1,941 |
 | C49 | SetAnimation: the byte alone | 1,024 |
-| C50 | Ftol16: NaN answers 0x8000 | 1,182 |
+| C50 | Ftol16 (`FldFtol16` since the x87 round): NaN answers 0x8000 | 1,182 |
 | C51 | UpdateScreenXY: height not negated | 1,467 |
 | C52 | UpdateScreenXY: y from +8 | 1,485 |
 | C53 | Flash: bit 0x40 | 173 |

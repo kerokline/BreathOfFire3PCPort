@@ -292,7 +292,7 @@ the moved sprite. The result now comes from the hash's top bit; 641 refused.
 - A handler index past the table's 11 entries: the fuzz never makes one (the
   original would call whatever dword follows). Ours indexes the same memory.
 - `_ftol` itself: the copy calls Capcom's, ours reproduces it
-  (`Ftol16`, as `sprite_screen.cpp`'s).
+  (`event_cond.cpp`'s `FldFtol16`, through `bof3::x87::Ftol`).
 - The real game's reach: the attract cycle's call counts are above, but
   **`Sprite_SwapOverlays` is not a traced entry**, so whether the attract
   sequence ever has two overlay sprites out of height order is unmeasured,
