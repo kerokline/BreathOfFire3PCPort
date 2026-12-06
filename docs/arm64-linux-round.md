@@ -37,10 +37,18 @@ with one check left: 1.3, row 7.
 
 The Pi's last full list (`linux_tree.py --target aarch64-linux-gnu
 --codegen`, clang 19.1.7, at `15862856`, PR #324's comment of 2026-12-06):
-**850 files, 803 compile, 47 do not: asm 26, type 13, name 8.** Wave X3
-should take six files from the `asm` rows and wave X4 more; the Pi's lists
-at `97596eb8` and after X4 are not in yet. **The number this round starts
-from is the Pi's list at the x87 round's last tip**, and A0 reads it.
+850 files, 803 compile, 47 do not: asm 26, type 13, name 8. **At
+`97596eb8`, wave X3 merged (the Pi, the same day): 809 compile, 41 do not:
+asm 20, type 13, name 8.** The six files that left are X3-a's. Wave X4
+should take more from the `asm` rows; the Pi's list after X4 is not in yet.
+**The number this round starts from is the Pi's list at the x87 round's
+last tip**, and A0 reads it.
+
+Two rows the Pi read alone show what the `asm` and `type` rows now hold,
+which is no arithmetic: `field/event_cond.cpp:911`, the `#error` of a
+register entry (1.3, row 4), and `magic/magic_fx_4.cpp:65`, a byte-register
+`movb` / `addb` block (`invalid output constraint '+q'`; class `other`
+below).
 
 The live asm that is not arithmetic (`python tools/width_census.py --list
 asm`, standing `live`, at `b2e8795d`): **63 blocks beside the 31
@@ -74,13 +82,14 @@ that name an architecture):
 | 6 | **The exe host** | `hook/exe_host_posix.cpp:85` | The Linux host's start-up for ARM64. The `#error` gives its reason as "the import slots' thunks, bind.h"; the based build keeps import slots as indexes `0..13` with no thunk memory ([`based-image-design.md`](based-image-design.md) 4), so the reason may be stale. Read before it is believed |
 | 7 | Code words, the one check | `hook/bind.cpp`, the generated bucket table | That nothing in the based path still writes or runs an x86 instruction: `PatchBytes` on a switch of ours ([`based-image-design.md`](based-image-design.md) 5.5) and the own page's tokens |
 
-Three more have no guard ([`x87-arm64-probes.md`](x87-arm64-probes.md) 5.2):
+Two more have no guard, and a third is closed ([`x87-arm64-probes.md`](x87-arm64-probes.md) 5.2):
 
 - `core/mode_tasks.cpp`: `__builtin_setjmp` and `__builtin_longjmp`, which
   clang refuses on ARM64.
-- `platform/gpu.cpp`, `gpu_2.cpp`, `psx_gte_transform.cpp`: SSE and MMX
-  intrinsics. Wave X4's unit X4-g reads whether the includes are used; the
-  ones that are become plain C++ or NEON with the same bits.
+- ~~`platform/gpu.cpp`, `gpu_2.cpp`, `psx_gte_transform.cpp`: SSE and MMX
+  intrinsics.~~ Closed by wave X4 (X4-g): none of the three used an
+  intrinsic; the unused `<emmintrin.h>` is dropped and the three compile
+  for aarch64.
 - `os/posix/module.cpp:38` holds a page size of `0x1000` as a constant. The
   Pi's kernel uses 4 KB pages; a 16 KB kernel (some ARM64 systems, Android)
   does not.
@@ -145,7 +154,7 @@ ARM64 arm returns a placeholder so that the link passes.
 | **A1-c** the context and the crash catcher | 2, 3 | Small, and needed before the first run so that a fault names its place |
 | **A1-e** the register entries | 4 | 14 sites in 9 files. Each from Capcom's instructions at the entry, as the x86-64 arm was. `sound.cpp` and `music.cpp` hold 14 of the 34 `stack` blocks between them |
 | **A1-h** the host and the placed stack | 5, 6, 7 | `exe_host_posix.cpp` (957 lines) for ARM64, `placed.cpp`, the code-word check |
-| **A1-m** the rest | the three with no guard, and what A0-c's census says needs a form among the `other` blocks | `mode_tasks.cpp`'s jump; the SSE intrinsics; one block at a time |
+| **A1-m** the rest | the two with no guard, and what A0-c's census says needs a form among the `other` blocks | `mode_tasks.cpp`'s jump; the page size; `magic_fx_4.cpp:65`'s byte-register block; one block at a time |
 
 Each unit's gate: its files compile for aarch64 (the list's `--check`
 moves only by its files), the x86 builds do not move (proof 4), and the
@@ -209,14 +218,13 @@ size.
    route difference found there is the x87 round's and not this one's.
 4. **How much of macOS rides along.** *Recommended:* none in A0 to A2; read
    I73's host needs when A2 has run, and decide then whether A3 takes them.
-5. **The SSE intrinsics** (1.3): plain C++, or NEON. *Recommended:* plain
-   C++ with the same bits, measured on the Pi; NEON only where the pace
-   needs it.
+5. ~~The SSE intrinsics: plain C++, or NEON.~~ No call is left: wave X4
+   found no intrinsic in use (1.3).
 
 ## 7. Not verified
 
-- Everything in section 1.2 after wave X3: the Pi's lists at `97596eb8` and
-  after wave X4 are not in.
+- Section 1.2 after wave X4: the Pi's list on the tip with X4 merged is
+  not in.
 - Which of the 63 live asm blocks need an ARM64 form (A0-c).
 - That the based path writes and runs no x86 instruction (1.3, row 7).
 - That `exe_host_posix.cpp`'s reason for being x86-64 only is stale (1.3,

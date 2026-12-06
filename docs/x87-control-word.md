@@ -1,6 +1,6 @@
 # The x87 control word: what each block means in a build with no x87
 
-**Status:** DRAFT (2026-12-05, read at `9d82f217`). Unit X0-w of the x87 round
+**Status:** DRAFT (2026-12-05, read at `9d82f217`; the owner's answers of 2026-12-06 in section 7; as built by wave X4 in sections 9 and 10). Unit X0-w of the x87 round
 ([`x87-yield-round.md`](x87-yield-round.md) section 3, wave X0). A decision
 record: no source changes with it. The owner reads it before wave X4, which
 does what it decides. Section 9 (2026-12-06, unit X4-g) records what wave X4
@@ -340,7 +340,8 @@ restore finds the state changed. That line is the measurement.
 
 ## 5. The SSE side: MXCSR
 
-- **Nothing of ours writes MXCSR.** The base i686 DLL holds no `ldmxcsr`
+- **Nothing of ours wrote MXCSR when this was read; since wave X4,
+  `FpuGuard` puts its control bits back (section 10).** The base i686 DLL holds no `ldmxcsr`
   (`llvm-objdump -d bof3x.dll`, `D:\bof3x-runs\x87\base\build`), and `src/`
   calls no `_mm_setcsr`. `stmxcsr` appears only in the four reads of rows 18,
   22, 24 and 26.
@@ -452,7 +453,8 @@ with its own list.)
 - The linear sweep of 2.1 can lose sync in data inside `.text`; the zero count
   of game-code `fldcw` agrees with [`crt-startup.md`](crt-startup.md) but was
   not checked by recursive descent.
-- glibc's `swapcontext` on ARM64 saving FPCR: from memory, not read.
+- ~~glibc's `swapcontext` on ARM64 saving FPCR: from memory, not read.~~
+  Read by X4-p (section 10): it saves and restores FPCR.
 - Which unit `lrint` uses in the i686 runtime.
 - The ABI paths of 4.4 (`st(0)` returns, `fild` / `fistp` conversions) were
   reasoned, not traced in the DLL site by site.
@@ -611,3 +613,45 @@ regenerated in this branch.
 - ARM64 beyond the compiler: `d3d.cpp` and `sound.cpp` still fail `-c` on
   their own `#error`s (`hook/cpu_context.h`, `sound.cpp`'s callee table), not
   on any line of this wave; nothing was linked or run for ARM64.
+
+## 10. The platform blocks as built (wave X4, unit X4-p, 2026-12-06)
+
+Rows 15 to 32 of section 1.2, as merged on `x87/round` (`5283106d`). The
+line numbers of section 1.2 are the base's and no longer hold.
+
+**One header holds every read and write:** `src/os/fp_control.h`
+(`bof3::os::fp`), behind the architecture test: `StoreX87`, `LoadX87`,
+`StoreMxcsr`, `LoadMxcsr` on x86; `Fpcr`, `SetFpcr` on ARM64; an `#error`
+elsewhere. The 18 blocks leave their eight files. The census counts the
+header's four.
+
+| Rows | Call | As built |
+|---|---|---|
+| 15-22 | 6, 7 | `SetX87` in both exe hosts, x86 only. **New: a Fatal unless `mxcsr & 0xFFC0` is `0x1F80`.** `0xFFC0` is bits 6 to 15: DAZ, the six masks, the rounding control, FZ, and no sticky flag (Intel SDM vol. 1, 10.2.3). The log line ends "its control bits the default 0x1F80 (checked, not set)". Ledger: DIV-0094 |
+| 23-26 | 5, 7 | The `fpu:` line, x86 only. On ARM64 the POSIX stack watch calls `RequireDefaultFpcr` (`hook/stackwatch.h`): it logs FPCR and stops unless its control bits are 0; it sets nothing. A later ARM64 exe host calls it where `SetX87` is called today (`exe_host_posix.cpp`, step 15) |
+| 27-30 | 4 | Both own stacks call `fp::SaveCarried` / `fp::LoadCarried`: the x87 word on x86, the rounding mode by `<cfenv>` on ARM64. `callers_x87` is `callers_fp_mode`. The POSIX file's `#error` is gone. The Windows own stack is not wrapped in a test of its own: its asm is in the header's x86 arm |
+| 31-32 | 3 | `FpuGuard` keeps the x87 word and MXCSR's control bits (FPCR on ARM64) at the eight GPU entries, restores on every exit, and logs the first change **for each register**, with the site, the value found and the value put back. The sticky flags of MXCSR are not compared and not restored: they differ from run to run (`0x1FA0`, `0x1FA1`, `0x1FA3`, `0x1FAB`, `0x1FBF` in this round's logs) |
+
+**Measured at `SetX87` on the desktop:** MXCSR `0x1FA1` in the i686 exe
+host, the moved base, the based x86-64 exe host and the Linux exe host in
+the WSL: `0x1F80` under the mask. A build with the rounding control set on
+purpose stops with the Fatal (i686 and x86-64; not tried on Linux).
+`FpuGuard_SelfTest` runs first in each exe host's self-test and shows the
+guard silent with no change and logging both registers with one.
+
+**glibc's `swapcontext` on ARM64** (`sysdeps/unix/sysv/linux/aarch64`, read
+by X4-p): `swapcontext.S` stores FPSR and FPCR and branches to
+`__setcontext`, which loads both when the context's `FPSIMD_MAGIC` record is
+present; `getcontext.S` writes that record. So each side keeps its own FPCR,
+as on x86, and the carry is what gives the own stack its caller's mode.
+
+**Not in the record before:** on x86-64 the own stack still carries the x87
+word alone, which x86-64 game code no longer reads. MXCSR is kept for each
+side by the fiber and by `swapcontext`; it is not carried.
+
+**Not verified:** anything on ARM64 beyond the compiler (`RequireDefaultFpcr`,
+`FpuGuard`'s FPCR arm, the carry: none has run); `os/posix/own_stack.cpp`
+compiled for aarch64 Linux (the desktop has no sysroot; the Pi's list shows
+it); `kFpcrControl`'s bit positions, from memory of Arm's FPCR layout and not
+checked against the document; the eight real `FpuGuard` sites in a run that
+draws frames (the end pass); the MXCSR Fatal firing on Linux.

@@ -1123,3 +1123,119 @@ then the audit and the end pass of 8.5.
 
 **Not verified:** anything of wave X4; the Pi's ARM64 check of wave X3 has
 not reported.
+
+### 8.12 Wave X4 as run (2026-12-06): the control-word blocks
+
+The two units of 8.11 handed back and are merged, one merge each
+(`x87/X4-p` `5283106d`, `x87/X4-g` `9106ecf1`). **No game file and no
+platform file holds a control-word block.** `tools/x87_blocks.py --check`:
+0 x87, **6 cw**, 0 `long double`. The six are in two headers, each behind
+an architecture test: two in `src/game/platform/x87_word.h` (i386 only) and
+four in `src/os/fp_control.h` (x86 only). The record of both units is
+[`x87-control-word.md`](x87-control-word.md) sections 9 and 10. **The audit
+and the end pass of 8.5 are not run.**
+
+- **X4-g, the game code** (12 commits to `46377239`).
+  - **Call 2:** the twelve self-test blocks of six files are in
+    `x87_word.h`; the files' shadow sections and `gte.cpp`'s live count
+    (row 13) are behind `#if defined(__i386__)`; `WantsShadow` is a
+    constant `false` on every target but i386. i686: 0 of 1,149 objects
+    differ after it.
+  - **Found:** the x86-64 build held an `fnstcw` in `Gte_DepthRamp` and
+    `Gte_Perspective`, in a branch behind a flag x86-64 never sets. Gone
+    with the guard.
+  - **Call 9:** none of `gpu.cpp`, `gpu_2.cpp` and `psx_gte_transform.cpp`
+    used an intrinsic. The includes are dropped and no byte moved. Section
+    1's "the SSE intrinsics in `gpu.cpp`, `gpu_2.cpp` and
+    `psx_gte_transform.cpp`" was stale: the three compile for aarch64 now.
+  - **The one-time check of 8.5 is `BOF3X_X87CW=1`**, on the i686 build.
+    It reads the control word at the entry of `Math_Ratan2`,
+    `D3d_DrawPolyFT4`, `Sound_Tick` and `EffectTrail_DrawCap` (the effect of
+    wave X2; kinds 48, 52 and 80 draw through it). It logs under `x87cw`:
+    the first reading that is not `0x027F` with the function, the frame and
+    the reading's number, and the counts at each power of two, each 60 s
+    and at the end of a hosted run. Shown passing (every reading `0x027F`)
+    and firing (`gte_ratan2`'s fuzz runs ours under `0x037F`; a build with
+    `0x037F` set before `Sound_Tick`). Off, it is one compare a call: the
+    four functions gained 5 to 9 instructions each. For a route: `--env
+    BOF3X_X87CW=1` on the route's usual `tools/input_run.py` line.
+  - What 8.10 left: `rest_4f.cpp`'s comment; `width_census.py` no longer
+    counts an asm label on a declaration as an asm block (fuzz x87 rows 11
+    to 7); five docs named `Ftol16`, not six.
+- **X4-p, the platform layer** (4 commits to `84e6cc0c`). One header,
+  `os/fp_control.h`, holds every read and write of the floating-point
+  control state.
+  - **Call 3:** `FpuGuard` keeps the x87 word and MXCSR's control bits
+    (FPCR on ARM64) at the eight GPU entries, restores on every exit, and
+    logs the first change for each register with the site. Its self-test
+    runs first in each exe host's self-test.
+  - **Call 4:** the POSIX own stack carries the rounding mode with
+    `<cfenv>` on ARM64; its `#error` is gone. glibc's aarch64 `swapcontext`
+    saves and restores FPCR (read).
+  - **Call 5:** on ARM64 the POSIX stack watch logs FPCR and stops unless
+    it is the default (`RequireDefaultFpcr`). It compiles; it has not run.
+  - **Call 6:** the x86 exe hosts stop unless `mxcsr & 0xFFC0` is
+    `0x1F80`. **No build stops on the desktop:** the i686 exe host, the
+    moved base, the based x86-64 exe host and the Linux exe host in the WSL
+    each read `0x1FA1`. A build with the rounding control set on purpose
+    stops with the Fatal. DIV-0094's text names the stop.
+  - **Call 7:** `SetX87` and both `fpu:` lines are x86 only.
+  - ARM64, compiled to an object (`-c`): both render backends,
+    `render_common.cpp`, the Windows own stack and `stackwatch_posix.cpp`
+    failed on the control-word asm at the base and pass now.
+- **`-fsyntax-only` does not run the assembler** (both units, and the
+  Pi's probes 5 said so first): it passed the control-word asm on ARM64 at
+  the base. The desktop's ARM64 statements of waves X2 and X3 by
+  `-fsyntax-only` say less than they read; the Pi's `--codegen` list is the
+  check, and it passed for X2 and X3.
+- **The census counts a guarded block as live.** `width_census.py` has no
+  notion of an `#if`, so the six header blocks are `cw`, `live`. Both units
+  propose a standing for asm inside an architecture test. No tool was
+  changed for it.
+
+**The other machines on wave X3** (PR #324, 2026-12-06):
+
+- **The Pi's ARM64 list at `97596eb8`:** 850 files, 809 compile, 41 do not
+  (asm 20, type 13, name 8), from 47 at `15862856`. The six gone are
+  X3-a's; no row was added. `x87_blocks.py --check` passes there.
+- **The laptop's ten Linux routes:** identical to `refs/linux-narrow/` on
+  `15862856` (X2) and on `a95ed54b` (X3). No warning the tip has and
+  `main` lacks.
+
+**The gate on the tip with both units merged** (`f8bae575`; i686 and the
+based x86-64 exe built):
+
+- Each unit's i686 objects in the merged build are its own tested objects
+  (`codegen_same.py` against each unit's build: the only objects that
+  differ are the other unit's).
+- The plain, exe-host, moved-base (the image at `0xA00000`) and based
+  x86-64 self-tests: each rc 0, no Fatal. Each exe host logs MXCSR
+  `0x1FA1`, "its control bits the default 0x1F80 (checked, not set)".
+- **`BOF3X_SHADOW='*'` with nothing left out:** 946 summary lines, each 0
+  but `gte_ratan2`'s two logged words; no Fatal.
+- `BOF3X_X87CW=1` over `d3d_draw`, `sound` and `effect_2f`: every reading
+  `0x027F` (`D3d_DrawPolyFT4` 20,000, `Sound_Tick` 2,535,
+  `EffectTrail_DrawCap` 6,000).
+- Every python step of `checks.yml` passes; the frame gate passes.
+- The WSL: `linux_tree.py --check` ok, the Linux build passes.
+
+**Not verified:**
+
+- Any route on a tip with wave X4, and the one-time check through a route
+  (the end pass).
+- Anything on ARM64 beyond the compiler: the FPCR arms of `FpuGuard`, the
+  start-up check and the carry have not run; `os/posix/own_stack.cpp` was
+  not compiled for aarch64 Linux on the desktop; `kFpcrControl`'s bits are
+  from memory of Arm's layout.
+- The Pi's list on this tip.
+- The eight real `FpuGuard` sites in a run that draws frames: a line
+  `render: FpuGuard at` whose site is not `FpuGuard_SelfTest` means a
+  driver changed the state.
+- The MXCSR Fatal firing on Linux; what the laptop's Linux host reads.
+- The based x86-64 code of the changed functions, instruction by
+  instruction: each unit classified the differences by function.
+
+**Next:** the audit of section 3 and the end pass of 8.5, in a hands-off
+window at the owner's word: the ten routes on i686 (with `BOF3X_X87CW=1`)
+and the based x86-64 exe, the laptop's based ELF, the Pi's list. Then this
+doc goes STABLE and PR #324 goes to the owner.
