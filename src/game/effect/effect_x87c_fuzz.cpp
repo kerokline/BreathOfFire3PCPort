@@ -339,6 +339,9 @@ void Seed(unsigned k) {
         // effect_4e's SeedTrails: the pull back along x (the dots end), to near from
         for (unsigned r = 0; r < sh::at::kEffectCount; ++r) {
             unsigned char* const e = Rec(r);
+            // from's x held 0x10000 above the lowest long: nearer it the sums below wrap to the top, and the dots then
+            // run on for 2^31 / (16 * pull) steps, where ours stops at kMostDots (D222, docs/effect_4e.md section 7)
+            if (Long(e + 0x18) < -0x7FFF0000) SetLong(e + 0x18, -0x7FFF0000);
             SetLong(e + 0x64, -static_cast<std::int32_t>(0x100 + sh::Next() % 0x3F00));
             SetLong(e + 0x34, Long(e + 0x18) + static_cast<std::int32_t>(sh::Next() % 0x90000) - 0x10000);
             if (sh::Half()) SetLong(e + 0x34, Long(e + 0x18) + static_cast<std::int32_t>(PickOf(0, 1, 0xFFFFFFFFu, 0x10, 0x100)));
