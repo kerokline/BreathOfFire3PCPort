@@ -242,9 +242,11 @@ until merged here).
 | **X0-p** the Pi's script | merged (the Pi, PR #326) | `1da36db6` (`linux_tree.py --target`, `--codegen`) |
 
 Wave X1 is merged and closed (8.6); the Pi's ARM64 check of it passed (8.3).
-Wave X2 is staged (8.7) and waits on X1's two-route sample (8.5). Waves X3
-and X4 are not started. Track Y runs on the laptop (8.3): Y2c is in `main`
-(PR #327), Y2b-r is in work.
+Wave X2's three units are merged (8.8); its two follow-up units (the
+helpers into the header, the extended edge seeds) are running. Waves X3 and
+X4 are not started. Track Y runs on the laptop (8.3): Y2c and Y2d are in
+`main` (PR #327, PR #330) and in this branch; Y2b-r's record is on this
+branch.
 
 ### 8.2 What X0 has found so far
 
@@ -732,3 +734,83 @@ that goes with its helper. What the units are told beyond X1's rules:
 After X2: wave X3 (11 blocks in 6 files; 33 `long double` functions in 10
 files with no asm) and wave X4 (the control word, the one-time check of 8.5,
 the audit and the end pass).
+
+### 8.8 Wave X2 as run (2026-12-05)
+
+| Unit | State | Files | Its edge fuzz |
+|---|---|---|---|
+| **X2-a** kinds `0x09` to `0x44` | merged (`x87/X2-a`, 20 commits to `e9b9d202`) | 10, none left as it was | `effect_x2a` (`EffectKind01_Draw`, `EffectKind10_Run`, `EffectKind18Sub0D_DrawGlow`; 60,000 rounds) |
+| **X2-b** kinds `0x48` to `0x6f` | merged (`x87/X2-b`, 23 commits to `7892849a`) | 10, none left | `effect_x87b` (`EffectKind69_UpdateScreenXY`, `EffectKind6F_DrawSegment`; 80,000 rounds) |
+| **X2-c** kinds `0x73` to `0xb9` | merged (`x87/X2-c`, 19 commits to `4a439a88`) | 16, none left | `effect_x87c` (13 functions; 78,000 rounds) |
+
+**All 67 blocks are C++.** At the three merges: `asm_x87_live` 78 to **11**
+(wave X3's), the control-word blocks 32 to 31 (`effect_kind_80.cpp`'s went
+with its helper), `long double` 229 uses in 25 files to **86 in 10**
+(`tools/x87_blocks.py --check`: 11 x87, 31 control-word, 24 functions). No
+function met an x87 built-in constant or a wide-exponent intermediate, so
+none was left.
+
+- **The pattern held.** Every function was read from Capcom's instructions
+  and written as `x87_ops.h`'s calls in that order. Where our `long double`
+  C++ had drifted from Capcom's operand order, the rewrite follows Capcom:
+  kind `A0`'s `Offset` (`fild; fsubr / fadd m32`, written `F - I` / `I + F`
+  before), `A0`'s and `B9`'s trail (the constant at `0x5C41B8` read as a
+  memory operand at each use, not once), `2D_Start`'s scale (`fmul`, plain
+  `double` before).
+- **D445 fixed** (it was D444 until `main`'s PR #329 took that number).
+  X2-c's fuzz on the tree before the rewrite: `EffectKind80_TrailStep`
+  mismatched in 5,345 of 6,000 rounds; after it, 0 in 78,000.
+- **D446, found by the same run:** `EffectKindAE_Start`'s `long double`
+  subtraction did not give Capcom's bits on 40 NaN rounds. The rewrite fixes
+  it ([`known-defects.md`](known-defects.md)).
+- **The compare** (the round's only `fcomp` block, `effect_kind_80.cpp`'s
+  `FcompSame` in `DrawTrail` `0x4875C0`): Capcom's code reads only C3
+  (`fnstsw ax; test ah,0x40`). An unordered compare sets C3, so a NaN counts
+  as equal, and a point whose x and y are both equal or NaN is skipped. A
+  probe of 432,964 pairs against the real `fcomps`: 0 mismatches, i686 and
+  x86-64. X2-a met four more compares in the `long double` code (`test
+  ah,1`, below or unordered; `test ah,0x41`, below, equal or unordered) in
+  kinds `3d`, `43` and `44`.
+- **Each unit's gate, on its own branch:** its groups 0; `BOF3X_SHADOW='*'`
+  with nothing left out, every summary line 0 but `gte_ratan2`'s two logged
+  words; the hosted, i686 exe-host and based x86-64 exe-host self-tests
+  done; `codegen_same.py` i686 showing its files and its fuzz alone, based
+  x86-64 `--by-function` its objects alone; ARM64 `-fsyntax-only` (the
+  desktop) 0 errors in its files.
+- **Wrong versions.** Every function failed some group for a wrong operation,
+  operand order or sign; the tables are in the units' reports
+  (`D:\bof3x-runs\x87\coord-scratch\x2a_report_notes.md`, `x2b_`, `x2c_`).
+  **Not caught by any group**, since the functions' older groups seed no x87
+  edge: an integer rounded to `float` before a lone `fild; fadd; fstp`, C
+  `float` arithmetic at some one-operation sites, an int32 truncation for
+  `_ftol` at `DrawGlow`'s screen position, two compare tests where y never
+  equals the integer. The units argue most are equal on the values the game
+  can give; none is proved. **The owner's word (2026-12-05): extend the
+  edge-seeded fuzz to them.** That is unit X2-e, running.
+- **Helpers the header lacked** were written and probed in the units' own
+  files: `Fiadd` (five copies), the register `Fadd` / `Fsub` and `FaddP`,
+  three compare helpers, and pointer-operand overloads. Unit X2-h, running,
+  moves them into `x87_ops.h` with the generated code unchanged.
+- **At the merges, the coordinator's:** the censuses and the map
+  regenerated; `typed_left.tsv` took 11 rows for `effect_x87c_fuzz.cpp` and
+  one changed row (`effect_kind_51.cpp`'s `Jump`). On the merged tree with
+  `main` in it (`24f1fd89`): both widths build, PR #329's frame gate passes,
+  every python step of `checks.yml` passes, the plain and exe-host
+  self-tests are done, the three edge groups are 0.
+- **`main` was merged three times during the wave** (Y2c with PR #328's
+  recipes, PR #329, Y2d). PR #329's frame gate needed one row regenerated:
+  minimp3's `mp3dec_decode_frame` is 17,448 bytes in this tree against
+  `main`'s 17,396 (it runs on the pump's own stack; the cause, most likely
+  X0-f's `-ffp-contract=off`, was not confirmed).
+- **A slip of the coordinator's:** the first merge was built in the tree
+  the units compare against (`round\build`) for about four minutes. The
+  tree was put back at `bb22bc68` and rebuilt, the two units still running
+  were told, and both ran `codegen_same.py` again after it. A stale object
+  of `effect_x87c_fuzz.cpp` stayed in that build folder and shows as `GONE`
+  in their lists. Merges are built in `D:\bof3x-runs\x87\rtip` since.
+- **The map was wrong in one row:** `EffectKindA7_DrawGlow` is cloned in
+  `rest_3f`, not `effect_4e`.
+- **Not verified:** the Pi's ARM64 codegen check of the wave (its lane: the
+  list at `af7b9025` is the reference); the Linux build of the tip beyond
+  CI's job; any route (the end pass); the whole shadow suite on the merged
+  tip is running as this is written; units X2-h and X2-e have not reported.

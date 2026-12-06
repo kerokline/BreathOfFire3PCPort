@@ -12164,7 +12164,8 @@ Windows tree compiles; the Linux build is CI's). The pump's own stack is
 Windows' alone. A drag of the window, a change of focus and an input method
 were not exercised by hand on the pump's own stack: the replays run with the
 window not in front.
-## D445 — `EffectKind80_TrailStep`'s inlined `_ftol` subtracts toward zero where Capcom's code subtracts to nearest (ours; found 2026-12-05 by the x87 round's X0-w; open, wave X2 rewrites it)
+
+## D445 — `EffectKind80_TrailStep`'s inlined `_ftol` subtracts toward zero where Capcom's code subtracts to nearest (ours; found 2026-12-05 by the x87 round's X0-w; fixed 2026-12-05 by wave X2's X2-c)
 
 **Who saw it, in which configuration:** nobody in play. The x87 round's
 control-word record read it from the code
@@ -12198,4 +12199,40 @@ above added to its fuzz first, so the fuzz fails on today's block and passes
 on the rewrite. No `DIVERGENCE.md` entry: the rewrite restores the original
 behaviour.
 
-- **Not done:** a run that shows the game giving such operands; the fix.
+**Fixed 2026-12-05** (x87 round, wave X2, unit X2-c, commit `a194e998`; it
+was numbered D444 in the unit's commit messages, before `main` gave that
+number to the music loop's frame): `FldSubFtol` is
+`x87::Ftol(Fsub(Fld(a), b))`. The subtraction rounds to nearest under
+`0x027F` and only `_ftol`'s own `fistp` chops, as at `0x4873E0`. The edge
+fuzz `effect_x87c` (`src/game/effect/effect_x87c_fuzz.cpp`) seeds trail pairs
+of a whole number beside one below its last bit (31,840 in the passing run).
+On the old block it fails: `EffectKind80_TrailStep` mismatched in 5,345 of
+6,000 rounds. On the rewrite: 0 mismatches in 78,000 rounds.
+
+- **Not done:** a run that shows the game giving such operands.
+
+## D446 — `EffectKindAE_Start`'s `long double` subtraction did not give Capcom's bits for a NaN operand (ours; found and fixed 2026-12-05 by the x87 round's X2-c)
+
+**Who saw it, in which configuration:** nobody in play. Wave X2's edge fuzz
+`effect_x87c` found it on the tree before the rewrite: `EffectKindAE_Start`
+mismatched in 40 of 6,000 rounds, all of them rounds with a NaN operand.
+
+**What happens:** Capcom's code at `0x492842` is `fld b; fsub a; fstp` for x
+and for y. Our C++ wrote the difference as `long double` arithmetic
+(`b[0] - a[0]`), which the compiler does not have to order as the x87
+instruction does. With a NaN in an operand the stored bits differed from
+Capcom's. Which NaN rule differs was not established (the unit's guess: a
+signalling NaN in the memory operand).
+
+**Whether the game reaches it:** not measured. It needs a NaN in an effect
+record's position.
+
+**Why it is a defect and not a ledger entry:** the difference was not
+chosen.
+
+**The fix:** the rewrite through `x87_ops.h` (`Fsub(Fld(b), a)`, then
+`Fstp`), which writes the x87's NaN rules out. `effect_x87c`: 0 mismatches
+in 78,000 rounds after it.
+
+- **Not done:** which NaN rule the old code broke; a run that shows the game
+  giving such an operand.
