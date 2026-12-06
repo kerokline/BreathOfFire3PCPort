@@ -97,7 +97,7 @@ void Bind_Report();
 // and one past the last missing, the trap's place, and the thunk.
 void Bind_SelfTest();
 
-#if defined(__x86_64__)
+#if defined(BOF3X_BASED)
 // An import slot's word, the 64-bit exe host alone: the functions the slots
 // name lie outside the window, so slot `index` (below 16) holds the own
 // page's entry `index`, its word 0x7C5C4000 + 16 * index - the same word as
@@ -106,9 +106,9 @@ void Bind_SelfTest();
 // No thunk is written. Returns the word; a Fatal for an index of 16 or
 // more, a null target, an entry bound to another target before, or a call
 // from a thread other than the start-up's
-// (docs/based-image-code-words.md 10.6; both systems' BindSlots). Defined in
-// the based build alone (bind.cpp): a 64-bit build is the based one since
-// the wide-image round's stage D (docs/wide-image-stage-d.md).
+// (docs/based-image-code-words.md 10.6; both systems' BindSlots). Declared
+// and defined (bind.cpp) in the based build alone, x86-64 and ARM64: a 64-bit
+// build is the based one since stage D (docs/wide-image-stage-d.md).
 std::uint32_t Bind_ImportThunk(unsigned index, const void* target);
 #endif
 

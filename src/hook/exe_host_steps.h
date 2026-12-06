@@ -100,8 +100,8 @@
 //     in its linked range, the data words moved, the code words bound
 //     (Bind_Word). Portable.
 // 13. BindSlots (:603; x86-64 :423..449, i686 :451..469): the fourteen import
-//     slots of kSlots filled with the system's functions (on x86-64 through
-//     Bind_ImportThunk's 14-byte thunks) and read back; GetTickCount called
+//     slots of kSlots filled with the system's functions (on the 64-bit builds
+//     as Bind_ImportThunk's own-page tokens) and read back; GetTickCount called
 //     through its slot.
 //     Windows: GetModuleHandleA, LoadLibraryA, GetProcAddress on DSOUND,
 //     GDI32, KERNEL32 and USER32; GetTickCount. Linux: a function of ours

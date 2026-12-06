@@ -15,8 +15,8 @@
 
 #include "os/posix/own_stack_range.h"
 
-#if !defined(__i386__) && !defined(__x86_64__)
-#error "os/placed: written for x86, as os/own_stack is"
+#if !defined(__i386__) && !defined(__x86_64__) && !defined(__aarch64__)
+#error "os/placed: written for x86 and ARM64 (glibc's getcontext, makecontext and swapcontext on each), as os/own_stack is"
 #endif
 
 namespace bof3::os {
