@@ -185,16 +185,13 @@ void DrawText(U x, U y, U colour, U count, U text) {
 
 // --- x87 as the original has it (the game's control word 0x027F: round to
 // nearest, 53 bits): x87_ops.h's calls, one per instruction in Capcom's order
-// (the x87 round, wave X2); floats in and out as bits (memcpy).
+// (the x87 round, wave X2); floats in and out as bits (its memory operands).
 // `fild dword [v]; fstp dword [o]`
-void Fild(std::int32_t v, void* o) { const float f = bof3::x87::Fstp(bof3::x87::Fild(v)); std::memcpy(o, &f, sizeof f); }
+void Fild(std::int32_t v, void* o) { bof3::x87::Fstp(o, bof3::x87::Fild(v)); }
 
 // `fild dword [v]; fadd dword [c]; fstp dword [o]`
 void FildAdd(std::int32_t v, const void* c, void* o) {
-    float m;
-    std::memcpy(&m, c, sizeof m);
-    const float f = bof3::x87::Fstp(bof3::x87::Fadd(bof3::x87::Fild(v), m));
-    std::memcpy(o, &f, sizeof f);
+    bof3::x87::Fstp(o, bof3::x87::Fadd(bof3::x87::Fild(v), c));
 }
 
 void CopyDword(unsigned char* to, const unsigned char* from) { std::memcpy(to, from, 4); }

@@ -59,23 +59,12 @@ namespace x87 = bof3::x87;
 
 // `fild dword [h]; fsubr dword [c]; fstp dword [o]`: c - h (x87_ops.h's form)
 void FildSubr(U h, const void* c, void* o) {
-    float m;
-    std::memcpy(&m, c, sizeof m);
-    const float r = x87::Fstp(x87::Fsubr(x87::Fild(static_cast<std::int32_t>(h)), m));
-    std::memcpy(o, &r, sizeof r);
+    x87::Fstp(o, x87::Fsubr(x87::Fild(static_cast<std::int32_t>(h)), c));
 }
-
-// --- For x87_ops.h (x87 round wave X2, unit X2-b; the coordinator moves it
-// there): fiadd dword m, the integer exact and never a NaN. Tested against the
-// x87 under 0x027F (x2b-scratch/ops_probe.cpp). effect_kind_64.cpp holds a twin.
-x87::St Fiadd(x87::St a, std::int32_t m) { return x87::Apply(a, static_cast<double>(m), false, x87::Op::kAdd); }
 
 // `fild dword [h]; fsubr dword [c]; fiadd dword [w]; fstp dword [o]`: c - h + w
 void FildSubrIadd(U h, const void* c, U w, void* o) {
-    float m;
-    std::memcpy(&m, c, sizeof m);
-    const float r = x87::Fstp(Fiadd(x87::Fsubr(x87::Fild(static_cast<std::int32_t>(h)), m), static_cast<std::int32_t>(w)));
-    std::memcpy(o, &r, sizeof r);
+    x87::Fstp(o, x87::Fiadd(x87::Fsubr(x87::Fild(static_cast<std::int32_t>(h)), c), static_cast<std::int32_t>(w)));
 }
 
 using Handler = scenario_harness::Handler;
@@ -106,20 +95,15 @@ U Shards() { return AddressOf(EffectKind30_Shards); }
 
 // `fild dword [v]; fadd dword [c]; fstp dword [o]` (x87_ops.h's form)
 void FildAdd(std::int32_t v, const void* c, void* o) {
-    float m;
-    std::memcpy(&m, c, sizeof m);
-    const float r = x87::Fstp(x87::Fadd(x87::Fild(v), m));
-    std::memcpy(o, &r, sizeof r);
+    x87::Fstp(o, x87::Fadd(x87::Fild(v), c));
 }
 
 // `fld dword [a]; fst dword [o1]; fstp dword [o2]` (x87_ops.h's form): a copy,
 // but a signalling NaN comes out quiet, as the x87's load makes it
 void FldCopy2(const void* a, void* o1, void* o2) {
-    float m;
-    std::memcpy(&m, a, sizeof m);
-    const float r = x87::Fstp(x87::Fld(m));
-    std::memcpy(o1, &r, sizeof r);
-    std::memcpy(o2, &r, sizeof r);
+    const x87::St v = x87::Fld(a);
+    x87::Fstp(o1, v);
+    x87::Fstp(o2, v);
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + n]; jmp (or call)

@@ -145,27 +145,14 @@ namespace x87 = bof3::x87;
 // sar: an arithmetic right shift of the 32 bits as the original holds them.
 U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n); }
 
-// --- x87 as the original has it, in x87_ops.h's form: `fild dword` (I), each
+// --- x87 as the original has it, x87_ops.h's calls: `fild dword` (Fild), each
 // `fadd` / `fsub dword [p]` one double rounding with the float as the x87 reads
-// it (Add, Sub), `fstp dword` one rounding to a float (StF).
-x87::St Add(x87::St a, const void* p) {
-    float f;
-    std::memcpy(&f, p, sizeof f);
-    return x87::Fadd(a, f);
-}
-
-x87::St Sub(x87::St a, const void* p) {
-    float f;
-    std::memcpy(&f, p, sizeof f);
-    return x87::Fsub(a, f);
-}
-
-x87::St I(U v) { return x87::Fild(static_cast<std::int32_t>(v)); }
-
-void StF(unsigned char* p, x87::St v) {
-    const float f = x87::Fstp(v);
-    std::memcpy(p, &f, sizeof f);
-}
+// it (Fadd, Fsub, the header's pointer forms), `fstp dword` one rounding to a
+// float (Fstp).
+using x87::Fadd;
+using x87::Fild;
+using x87::Fstp;
+using x87::Fsub;
 
 std::int32_t* PointRest3f(unsigned char* p) { return reinterpret_cast<std::int32_t*>(p); }
 
@@ -385,16 +372,16 @@ extern "C" void __cdecl EffectKind5F_DrawLineDisc(const std::int32_t* point, uns
         SH_CALL(Gpu_SetLineF2)(p);
         SH_CALL(Gpu_SetSemiTrans)(p, 1);
         alignas(4) unsigned char fb[4], fs[4];
-        StF(fb, I(static_cast<U>(static_cast<std::int16_t>(b))));
-        StF(fs, I(static_cast<U>(static_cast<std::int16_t>(s))));
+        Fstp(fb, Fild(static_cast<U>(static_cast<std::int16_t>(b))));
+        Fstp(fs, Fild(static_cast<U>(static_cast<std::int16_t>(s))));
         const int a = static_cast<int>(angle & 0xFFFFu);
         const U sin_a = Sar(static_cast<U>(SH_CALL(Math_Sin)(a)) << 4, 12);
-        StF(p + 8, Sub(Add(Add(I(sin_a), fb), o), fs));
+        Fstp(p + 8, Fsub(Fadd(Fadd(Fild(sin_a), fb), o), fs));
         const U sin_b = Sar(static_cast<U>(SH_CALL(Math_Sin)(a)) << 4, 12);
-        StF(p + 0x14, Add(Add(Add(I(sin_b), fs), fb), o));
-        const x87::St y = Add(I(static_cast<U>(row)), o + 4);
-        StF(p + 0x18, y);
-        StF(p + 0xC, y);
+        Fstp(p + 0x14, Fadd(Fadd(Fadd(Fild(sin_b), fs), fb), o));
+        const x87::St y = Fadd(Fild(static_cast<U>(row)), o + 4);
+        Fstp(p + 0x18, y);
+        Fstp(p + 0xC, y);
         SetUL(p + 0x1C, UL(o + 8));
         SetUL(p + 0x10, UL(o + 8));
         p[4] = 0;

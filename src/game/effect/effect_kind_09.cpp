@@ -8,7 +8,7 @@
 #include "bof3/symbols.gen.h"
 #include "game/config_text.h"
 #include "game/effect/effect_kind_09_callees.h"
-#include "game/effect/x87_ops_x2a.h"
+#include "game/platform/x87_ops.h"
 #include "game/effect_1a.h"
 #include "game/effect_1a_callees.h"
 #include "game/fishing_text.h"
@@ -81,28 +81,25 @@ void CopyDword(unsigned char* to, const unsigned char* from) { std::memcpy(to, f
 
 // Capcom's x87 arithmetic is x87_ops.h's (the x87 round, wave X2): one call for
 // each instruction in Capcom's order, under 0x027F's 53-bit rounding and the
-// x87's NaN rules; floats in and out as bits (memcpy, never an x87 load). The
-// namespace alias x87 is at the top (a namespace line here would cut the
-// census's function span, tools/data_census.py function_start).
-float Flt(const void* p) { float f; std::memcpy(&f, p, sizeof f); return f; }
-
-void PutFlt(void* p, float f) { std::memcpy(p, &f, sizeof f); }
+// x87's NaN rules; floats in and out as bits (the header's memory operands,
+// never an x87 load). The namespace alias x87 is at the top (a namespace line
+// here would cut the census's function span, tools/data_census.py function_start).
 
 // `fld dword [a]; fadd dword [c]; fstp dword [o]`
-void FldAdd(const void* a, const void* c, void* o) { PutFlt(o, x87::Fstp(x87::Fadd(x87::Fld(Flt(a)), Flt(c)))); }
+void FldAdd(const void* a, const void* c, void* o) { x87::Fstp(o, x87::Fadd(x87::Fld(a), c)); }
 
 // `fld dword [a]; fsub dword [c]; fstp dword [o]`
-void FldSub(const void* a, const void* c, void* o) { PutFlt(o, x87::Fstp(x87::Fsub(x87::Fld(Flt(a)), Flt(c)))); }
+void FldSub(const void* a, const void* c, void* o) { x87::Fstp(o, x87::Fsub(x87::Fld(a), c)); }
 
 // `fld dword [a]; fstp dword [o]` (a copy through the FPU: a signalling NaN comes out quiet)
-void Fld(const void* a, void* o) { PutFlt(o, x87::Fstp(x87::Fld(Flt(a)))); }
+void Fld(const void* a, void* o) { x87::Fstp(o, x87::Fld(a)); }
 
 // `fild qword [lo, 0]; fadd dword [f]; call _ftol` (0x5B9550: toward zero to
 // 64 bits, the low dword); the qword below 2^32, exact
-U FildAddFtol(U lo, const void* f) { return x87::Ftol(x87::Fadd(x87::FildQ(lo), Flt(f))); }
+U FildAddFtol(U lo, const void* f) { return x87::Ftol(x87::Fadd(x87::FildQ(lo), f)); }
 
 // `fld dword [a]; fsub dword [b]; call _ftol`
-U FldSubFtol(const void* a, const void* b) { return x87::Ftol(x87::Fsub(x87::Fld(Flt(a)), Flt(b))); }
+U FldSubFtol(const void* a, const void* b) { return x87::Ftol(x87::Fsub(x87::Fld(a), b)); }
 
 // The RECT the two quad kinds wrap their primitive in: 8 bytes taken off the
 // packet, then the library's primitive built from it at the cursor (12 bytes)
@@ -144,12 +141,9 @@ void SetUL(unsigned char* p, U v) { SetLong(p, static_cast<std::int32_t>(v)); }
 
 U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n); }
 
-// --- kind 0xB's x87 (x87_ops.h, the x87 round's wave X2): `fld dword`, one
-// call per instruction in Capcom's order, `fstp dword` out.
-x87::St FldAt(const void* p) { return x87::Fld(Flt(p)); }
-
-// `fild dword` of a whole number: exact
-x87::St Fi(U v) { return x87::Fild(static_cast<std::int32_t>(v)); }
+// --- kind 0xB's x87 (x87_ops.h, the x87 round's wave X2): `fld dword` (Fld),
+// `fild dword` of a whole number (Fild, exact), one call per instruction in
+// Capcom's order, `fstp dword` (Fstp) out.
 
 void Sound(unsigned id) { SH_CALL(Sound_PlayEffect)(static_cast<unsigned short>(id)); }
 
@@ -689,10 +683,10 @@ extern "C" void __cdecl EffectKind0B_Run(void) { Run("EffectKind0B_Run", ::bof3:
 // 0x653AAC; +0x7C 0.01f; +9 0; +6 0x20; the colour 0x80; the quad drawn; +1 = +7.
 extern "C" void __cdecl EffectKind0B_Start(void) {
     unsigned char* s = S();
-    PutFlt(s + 0x74, x87::Fstp(Fi(static_cast<U>(Rest4f_Kind0BOffset +
-                                                  Sprite_ObjectsExtra[0].screen_x))));
-    PutFlt(s + 0x78, x87::Fstp(Fi(static_cast<U>(static_cast<signed char>(BRest4f(::bof3::Img(at::kKind0BOffset.v) + 1)) +
-                                                  Sprite_ObjectsExtra[0].screen_y))));
+    x87::Fstp(s + 0x74, x87::Fild(static_cast<U>(Rest4f_Kind0BOffset +
+                                                  Sprite_ObjectsExtra[0].screen_x)));
+    x87::Fstp(s + 0x78, x87::Fild(static_cast<U>(static_cast<signed char>(BRest4f(::bof3::Img(at::kKind0BOffset.v) + 1)) +
+                                                  Sprite_ObjectsExtra[0].screen_y)));
     rv::As<records::EffectObject>(s)->depth_f = 0x3C23D70Au;
     s[9] = 0;
     s[6] = 0x20;
@@ -707,9 +701,9 @@ extern "C" void __cdecl EffectKind0B_Start(void) {
 // colour down 2, +9 up one, +6 up one each fourth, the quad drawn.
 extern "C" void __cdecl EffectKind0B_Rise(void) {
     unsigned char* const s = S();
-    PutFlt(s + 0x74, x87::Fstp(x87::Fsub(FldAt(s + 0x74), Flt(At(at::kKind0BStepX)))));
+    x87::Fstp(s + 0x74, x87::Fsub(x87::Fld(s + 0x74), At(at::kKind0BStepX)));
     const auto rise = static_cast<U>(static_cast<signed char>(BRest4f(::bof3::Img(at::kKind0BRise.v) + (s[9] >> 2))));
-    PutFlt(s + 0x78, x87::Fstp(x87::Fadd(Fi(rise), Flt(s + 0x78))));
+    x87::Fstp(s + 0x78, x87::Fadd(x87::Fild(rise), s + 0x78));
     if (s[0x5D] == 0) {
         SH_CALL(Effect_Release)();
         return;
@@ -727,7 +721,7 @@ extern "C" void __cdecl EffectKind0B_Rise(void) {
 // tail jmp).
 extern "C" void __cdecl EffectKind0B_Drop(void) {
     unsigned char* const s = S();
-    PutFlt(s + 0x78, x87::Fstp(x87::Fsub(FldAt(s + 0x78), Flt(At(at::kKind0BStepY)))));
+    x87::Fstp(s + 0x78, x87::Fsub(x87::Fld(s + 0x78), At(at::kKind0BStepY)));
     if (!Fade0B(4, 7)) {
         SH_CALL(Effect_Release)();
         return;
@@ -784,16 +778,15 @@ extern "C" void __cdecl EffectKind0B_DrawQuad(void) {
     const unsigned char* const s = S();
     // fild h, kept in st(1); each corner `fld dword x (or y); fsub st, st(1)`,
     // `fiadd side` on the far ones (0x464201..0x4642BB)
-    namespace xa = x87::x2a;
-    const x87::St h = Fi(half);
+    const x87::St h = x87::Fild(static_cast<std::int32_t>(half));
     const auto side = static_cast<std::int32_t>(s[6]);
-    PutFlt(prim + 8, x87::Fstp(xa::Fsub(FldAt(s + 0x74), h)));
-    PutFlt(prim + 0xC, x87::Fstp(xa::Fsub(FldAt(s + 0x78), h)));
-    PutFlt(prim + 0x18, x87::Fstp(xa::Fiadd(xa::Fsub(FldAt(s + 0x74), h), side)));
-    PutFlt(prim + 0x1C, x87::Fstp(xa::Fsub(FldAt(s + 0x78), h)));
-    PutFlt(prim + 0x28, x87::Fstp(xa::Fsub(FldAt(s + 0x74), h)));
-    PutFlt(prim + 0x2C, x87::Fstp(xa::Fiadd(xa::Fsub(FldAt(s + 0x78), h), side)));
-    PutFlt(prim + 0x38, x87::Fstp(xa::Fiadd(xa::Fsub(FldAt(s + 0x74), h), side)));
+    x87::Fstp(prim + 8, x87::Fsub(x87::Fld(s + 0x74), h));
+    x87::Fstp(prim + 0xC, x87::Fsub(x87::Fld(s + 0x78), h));
+    x87::Fstp(prim + 0x18, x87::Fiadd(x87::Fsub(x87::Fld(s + 0x74), h), side));
+    x87::Fstp(prim + 0x1C, x87::Fsub(x87::Fld(s + 0x78), h));
+    x87::Fstp(prim + 0x28, x87::Fsub(x87::Fld(s + 0x74), h));
+    x87::Fstp(prim + 0x2C, x87::Fiadd(x87::Fsub(x87::Fld(s + 0x78), h), side));
+    x87::Fstp(prim + 0x38, x87::Fiadd(x87::Fsub(x87::Fld(s + 0x74), h), side));
     prim[0x15] = prim[0x25] = 0x30;
     prim[0x14] = 0xE0;
     prim[0x24] = 0xFF;
@@ -801,15 +794,15 @@ extern "C" void __cdecl EffectKind0B_DrawQuad(void) {
     prim[0x35] = 0x50;
     prim[0x44] = 0xFF;
     prim[0x45] = 0x50;
-    PutFlt(prim + 0x3C, x87::Fstp(xa::Fiadd(xa::Fsub(FldAt(s + 0x78), h), side)));
+    x87::Fstp(prim + 0x3C, x87::Fiadd(x87::Fsub(x87::Fld(s + 0x78), h), side));
     prim[4] = s[0x5D];
     prim[5] = s[0x5E];
     prim[6] = s[0x5F];
-    const float depth = x87::Fstp(FldAt(s + 0x7C));   // fld; fst x3; fstp: a signalling NaN quiet
-    PutFlt(prim + 0x40, depth);
-    PutFlt(prim + 0x30, depth);
-    PutFlt(prim + 0x20, depth);
-    PutFlt(prim + 0x10, depth);
+    const x87::St depth = x87::Fld(s + 0x7C);   // fld; fst x3; fstp: a signalling NaN quiet
+    x87::Fstp(prim + 0x40, depth);
+    x87::Fstp(prim + 0x30, depth);
+    x87::Fstp(prim + 0x20, depth);
+    x87::Fstp(prim + 0x10, depth);
     const unsigned clut = SH_CALL(Gpu_GetClut)(0xA0, 0x1E3);
     rv::As<records::GpuPolyFT4>(prim)->clut = clut;
     const unsigned page = SH_CALL(Gpu_GetTPage)(0, 1, 0x2C0, 0x100);

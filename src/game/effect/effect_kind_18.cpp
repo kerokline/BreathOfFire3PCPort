@@ -120,17 +120,15 @@ void PushMatrix(const short* point, const short* angles) {
 }
 
 // --- x87 as the original has it (the game's control word): x87_ops.h's calls
-// in Capcom's order (the x87 round, wave X2); floats as bits (memcpy). The fst
-// and the fstp store one rounding of the same register.
-void Store2(void* o1, void* o2, float f) { std::memcpy(o1, &f, sizeof f); std::memcpy(o2, &f, sizeof f); }
-
-float FloatAt(const void* c) { float m; std::memcpy(&m, c, sizeof m); return m; }
+// in Capcom's order (the x87 round, wave X2); floats as bits (its memory
+// operands). The fst and the fstp store one rounding of the same register.
+void Store2(void* o1, void* o2, bof3::x87::St v) { bof3::x87::Fstp(o1, v); bof3::x87::Fstp(o2, v); }
 
 // `fild dword [n]; fsubr dword [c]; fst dword [o1]; fstp dword [o2]`
-void FildSubr2(std::int32_t n, const void* c, void* o1, void* o2) { Store2(o1, o2, bof3::x87::Fstp(bof3::x87::Fsubr(bof3::x87::Fild(n), FloatAt(c)))); }
+void FildSubr2(std::int32_t n, const void* c, void* o1, void* o2) { Store2(o1, o2, bof3::x87::Fsubr(bof3::x87::Fild(n), c)); }
 
 // `fild dword [n]; fadd dword [c]; fst dword [o1]; fstp dword [o2]`
-void FildAdd2(std::int32_t n, const void* c, void* o1, void* o2) { Store2(o1, o2, bof3::x87::Fstp(bof3::x87::Fadd(bof3::x87::Fild(n), FloatAt(c)))); }
+void FildAdd2(std::int32_t n, const void* c, void* o1, void* o2) { Store2(o1, o2, bof3::x87::Fadd(bof3::x87::Fild(n), c)); }
 
 // (v << 12) / 256 as the original computes it (cdq; and edx, 0xFF; add; sar 8).
 U Div256(U v) {

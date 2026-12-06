@@ -84,30 +84,19 @@ U S16(U v) { return static_cast<U>(static_cast<std::int32_t>(static_cast<std::in
 // imul then sar 12: a trigonometric answer scaled by a length.
 U Scale(int trig, U length) { return Sar(static_cast<U>(trig) * length, 12); }
 
-// --- x87 as the original has it, in x87_ops.h's form --------------------------
-// `fadd dword [p]`: the float as the x87 reads it (a NaN quiet), one rounding.
-x87::St Add(x87::St a, const unsigned char* p) {
-    float f;
-    std::memcpy(&f, p, sizeof f);
-    return x87::Fadd(a, f);
-}
-
-// `fild dword`: an int widened, exactly.
-x87::St XI(U v) { return x87::Fild(static_cast<std::int32_t>(v)); }
-
-// `fstp dword [p]`: rounded once to a float.
-void Fstp(unsigned char* p, x87::St v) {
-    const float f = x87::Fstp(v);
-    std::memcpy(p, &f, sizeof f);
-}
+// --- x87 as the original has it, x87_ops.h's calls --------------------------
+// `fadd dword [p]` (Fadd, the header's pointer form): the float as the x87
+// reads it (a NaN quiet), one rounding; `fild dword` (Fild): an int widened,
+// exactly; `fstp dword [p]` (Fstp): rounded once to a float.
+using x87::Fadd;
+using x87::Fild;
+using x87::Fld;
+using x87::Fstp;
 
 // `fld dword [src]; fstp dword [dst]`: a copy through the FPU, x87_ops.h's Fld
 // then Fstp - a signalling NaN comes out quiet, its sign and payload kept.
 void FCopy(unsigned char* dst, const unsigned char* src) {
-    float f;
-    std::memcpy(&f, src, sizeof f);
-    const float r = x87::Fstp(x87::Fld(f));
-    std::memcpy(dst, &r, sizeof r);
+    Fstp(dst, Fld(src));
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + n]; jmp [table + eax * 4]:
@@ -228,13 +217,13 @@ extern "C" void __cdecl EffectKind4E_DrawDisc(unsigned radius, unsigned centre, 
         std::memcpy(prim + 8, S() + 0x74, 4);
         std::memcpy(prim + 0xC, S() + 0x78, 4);
         U v = Scale(SH_CALL(Math_Cos)(static_cast<int>(a)), r);
-        Fstp(prim + 0x18, Add(XI(v), S() + 0x74));
+        Fstp(prim + 0x18, Fadd(Fild(v), S() + 0x74));
         v = Scale(SH_CALL(Math_Sin)(static_cast<int>(a)), r);
-        Fstp(prim + 0x1C, Add(XI(v), S() + 0x78));
+        Fstp(prim + 0x1C, Fadd(Fild(v), S() + 0x78));
         v = Scale(SH_CALL(Math_Cos)(static_cast<int>(b)), r);
-        Fstp(prim + 0x28, Add(XI(v), S() + 0x74));
+        Fstp(prim + 0x28, Fadd(Fild(v), S() + 0x74));
         v = Scale(SH_CALL(Math_Sin)(static_cast<int>(b)), r);
-        Fstp(prim + 0x2C, Add(XI(v), S() + 0x78));
+        Fstp(prim + 0x2C, Fadd(Fild(v), S() + 0x78));
         const unsigned char* const s = S();
         prim[4] = centre_shade;
         prim[5] = centre_shade;

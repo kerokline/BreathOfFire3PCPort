@@ -51,19 +51,13 @@ U Mul(int a, U b) { return static_cast<U>(a) * b; }
 
 // `fild dword [v]; fadd dword [c]; fstp dword [o]` (x87_ops.h's form)
 void FildAdd(U v, const void* c, void* o) {
-    float m;
-    std::memcpy(&m, c, sizeof m);
-    const float r = bof3::x87::Fstp(bof3::x87::Fadd(bof3::x87::Fild(static_cast<std::int32_t>(v)), m));
-    std::memcpy(o, &r, sizeof r);
+    bof3::x87::Fstp(o, bof3::x87::Fadd(bof3::x87::Fild(static_cast<std::int32_t>(v)), c));
 }
 
 // `fld dword [a]; fstp dword [o]` (x87_ops.h's form): a copy, but a signalling
 // NaN comes out quiet, its sign and payload kept, as the x87's load makes it
 void Fld(const void* a, void* o) {
-    float m;
-    std::memcpy(&m, a, sizeof m);
-    const float r = bof3::x87::Fstp(bof3::x87::Fld(m));
-    std::memcpy(o, &r, sizeof r);
+    bof3::x87::Fstp(o, bof3::x87::Fld(a));
 }
 
 using Handler = scenario_harness::Handler;

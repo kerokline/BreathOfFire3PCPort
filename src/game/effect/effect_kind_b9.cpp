@@ -59,27 +59,14 @@ void Copy12(unsigned char* to, const unsigned char* from) {
 
 // --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
 // wave X2): one call for each instruction, in the original's order, under the
-// game's control word 0x027F; a float operand read as its bits and cast at the
-// call (an i686 float return would pass through st(0) and quiet a signalling NaN).
+// game's control word 0x027F; a float operand in memory through the header's
+// pointer forms, read as its bits (an i686 float return would pass through st(0)
+// and quiet a signalling NaN).
 namespace x87 = bof3::x87;
-std::uint32_t Dword(const void* p) {
-    std::uint32_t v;
-    std::memcpy(&v, p, 4);
-    return v;
-}
-x87::St Fld(const void* p) {   // fld dword [p]
-    return x87::Fld(std::bit_cast<float>(Dword(p)));
-}
-x87::St Fadd(x87::St a, const void* p) {   // fadd dword [p]
-    return x87::Fadd(a, std::bit_cast<float>(Dword(p)));
-}
-x87::St Fsub(x87::St a, const void* p) {   // fsub dword [p]
-    return x87::Fsub(a, std::bit_cast<float>(Dword(p)));
-}
-void Fstp(unsigned char* p, x87::St v) {   // fstp dword [p]
-    const float f = x87::Fstp(v);
-    std::memcpy(p, &f, sizeof f);
-}
+using x87::Fadd;
+using x87::Fld;
+using x87::Fstp;
+using x87::Fsub;
 
 std::int32_t* Point(unsigned char* p) { return reinterpret_cast<std::int32_t*>(p); }
 

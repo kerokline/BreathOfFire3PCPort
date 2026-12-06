@@ -56,8 +56,7 @@ const unsigned char* Story() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 // round to nearest, 53 bits).
 // `fild dword [v]; fstp dword [o]`: the integer rounded once, to a float
 void Fild(std::int32_t v, void* o) {
-    const float r = bof3::x87::Fstp(bof3::x87::Fild(v));
-    std::memcpy(o, &r, sizeof r);
+    bof3::x87::Fstp(o, bof3::x87::Fild(v));
 }
 
 // The CRT's _ftol 0x5B9550 on st(0): truncation toward zero to 64 bits, the
@@ -65,17 +64,12 @@ void Fild(std::int32_t v, void* o) {
 // subtraction rounds to nearest at 53 bits first, as Capcom's does.
 // `fld dword [a]; fsub dword [b]; call _ftol`
 U FldSubFtol(const void* a, const void* b) {
-    float x, y;
-    std::memcpy(&x, a, sizeof x);
-    std::memcpy(&y, b, sizeof y);
-    return bof3::x87::Ftol(bof3::x87::Fsub(bof3::x87::Fld(x), y));
+    return bof3::x87::Ftol(bof3::x87::Fsub(bof3::x87::Fld(a), b));
 }
 
 // `fld dword [a]; call _ftol`
 U FldFtol(const void* a) {
-    float m;
-    std::memcpy(&m, a, sizeof m);
-    return bof3::x87::Ftol(bof3::x87::Fld(m));
+    return bof3::x87::Ftol(bof3::x87::Fld(a));
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + n]; jmp (or call)

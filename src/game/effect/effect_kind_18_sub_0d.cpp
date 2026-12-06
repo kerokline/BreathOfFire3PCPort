@@ -6,7 +6,7 @@
 
 #include "bof3/symbols.gen.h"
 #include "game/effect/effect_kind_18_sub_0d_callees.h"
-#include "game/effect/x87_ops_x2a.h"
+#include "game/platform/x87_ops.h"
 #include "game/effect_5a_callees.h"
 #include "game/effect_5b_callees.h"
 #include "game/move_script_bytes.h"
@@ -162,28 +162,27 @@ unsigned Byte(const char* who, U array, unsigned extent, U index) {
 
 // The glow's x87 is x87_ops.h's (the x87 round, wave X2): one call for each of
 // Capcom's instructions in its order (0x4FF726..0x4FF874), _ftol 0x5B9550 as
-// x87_convert.h's Ftol; floats in and out as bits (memcpy).
-float FloatAt(const void* p) { float f; std::memcpy(&f, p, sizeof f); return f; }
+// x87_convert.h's Ftol; floats in and out as bits (its memory operands).
 
 // fld dword [p]; call _ftol
-U FldFtol(const void* p) { return bof3::x87::Ftol(bof3::x87::Fld(FloatAt(p))); }
+U FldFtol(const void* p) { return bof3::x87::Ftol(bof3::x87::Fld(p)); }
 
 // fild dword [i]; fadd dword [p]; call _ftol (the original's `fild; fld st(0);
 // fadd [p]` and `fild; fadd [p]`)
-U FiAddFtol(I i, const void* p) { return bof3::x87::Ftol(bof3::x87::Fadd(bof3::x87::Fild(i), FloatAt(p))); }
+U FiAddFtol(I i, const void* p) { return bof3::x87::Ftol(bof3::x87::Fadd(bof3::x87::Fild(i), p)); }
 
 // fld dword [p]; fsub st, st(1) over a fild'ed i; call _ftol: p - i
-U FldSubStFtol(const void* p, I i) { return bof3::x87::Ftol(bof3::x87::x2a::Fsub(bof3::x87::Fld(FloatAt(p)), bof3::x87::Fild(i))); }
+U FldSubStFtol(const void* p, I i) { return bof3::x87::Ftol(bof3::x87::Fsub(bof3::x87::Fld(p), bof3::x87::Fild(i))); }
 
 // fild dword [i]; fsubr dword [p]; call _ftol: p - i
-U FiSubrFtol(I i, const void* p) { return bof3::x87::Ftol(bof3::x87::Fsubr(bof3::x87::Fild(i), FloatAt(p))); }
+U FiSubrFtol(I i, const void* p) { return bof3::x87::Ftol(bof3::x87::Fsubr(bof3::x87::Fild(i), p)); }
 
 // fld dword [from]; fst dword [a]; fstp dword [b]: a copy through the FPU (a
 // signalling NaN comes out quiet, as in the original)
 void FpuCopy2(const void* from, void* a, void* b) {
-    const float f = bof3::x87::Fstp(bof3::x87::Fld(FloatAt(from)));
-    std::memcpy(a, &f, sizeof f);
-    std::memcpy(b, &f, sizeof f);
+    const bof3::x87::St v = bof3::x87::Fld(from);
+    bof3::x87::Fstp(a, v);
+    bof3::x87::Fstp(b, v);
 }
 
 // fild dword (a sign-extended word); fstp dword

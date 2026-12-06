@@ -59,10 +59,7 @@ U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n
 // twins), in x87_ops.h's form: the sum one double rounding, the store one
 // rounding to a float, a NaN at [f] quiet as the x87 makes it.
 void StoreSum(unsigned char* out, U whole, const unsigned char* f) {
-    float m;
-    std::memcpy(&m, f, sizeof m);
-    const float r = bof3::x87::Fstp(bof3::x87::Fadd(bof3::x87::Fild(static_cast<std::int32_t>(whole)), m));
-    std::memcpy(out, &r, sizeof r);
+    bof3::x87::Fstp(out, bof3::x87::Fadd(bof3::x87::Fild(static_cast<std::int32_t>(whole)), f));
 }
 
 void Copy12(unsigned char* to, const void* from) { std::memcpy(to, from, 12); }
