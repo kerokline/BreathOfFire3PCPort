@@ -39,10 +39,10 @@ The Pi's last full list (`linux_tree.py --target aarch64-linux-gnu
 --codegen`, clang 19.1.7, at `15862856`, PR #324's comment of 2026-12-06):
 850 files, 803 compile, 47 do not: asm 26, type 13, name 8. **At
 `97596eb8`, wave X3 merged (the Pi, the same day): 809 compile, 41 do not:
-asm 20, type 13, name 8.** The six files that left are X3-a's. Wave X4
-should take more from the `asm` rows; the Pi's list after X4 is not in yet.
-**The number this round starts from is the Pi's list at the x87 round's
-last tip**, and A0 reads it.
+asm 20, type 13, name 8.** The six files that left are X3-a's. **At
+`3bbe308c`, wave X4 merged: 822 compile, 28 do not: asm 11, type 12, name
+5.** That list (`~/bof3x-runs/arm64_reference_3bbe308c.tsv` on the Pi) is
+the one this round starts from, and A0-l commits it.
 
 Two rows the Pi read alone show what the `asm` and `type` rows now hold,
 which is no arithmetic: `field/event_cond.cpp:911`, the `#error` of a
@@ -99,7 +99,9 @@ Two more have no guard, and a third is closed ([`x87-arm64-probes.md`](x87-arm64
 - **Nothing of ours has been linked or run on aarch64.** Every ARM64 result
   so far is a compile to `/dev/null`.
 - `x87_ops.h` and `atan2_dd.h` have compiled there and never run. The
-  desktop owes the Pi a driver (x87 round, the Pi's lane 3).
+  driver is in the tree (`tools/probes/x87_native_probe.cpp`); the Pi has
+  not run it yet. `os/posix/own_stack.cpp`'s carried mode has run there
+  (x87 round 8.13).
 - The picture. V3DV on the Pi reports Vulkan 1.3; DXVK-native has not been
   started there ([`x87-arm64-probes.md`](x87-arm64-probes.md) 1, its Vulkan row). The SDL GPU
   backend (`BOF3X_RENDER_API=sdlgpu`, `src/render/render_sdlgpu.cpp`) is in
@@ -143,7 +145,7 @@ ARM64 arm returns a placeholder so that the link passes.
 | **A0-l** the list | The Pi's `--target aarch64-linux-gnu --codegen` list at the round's base, committed (`analysis/linux_tree_aarch64.tsv`) with `--write` and `--check` for that target; one reason for each file | the Pi's run equals the file |
 | **A0-c** the census | Each of the 63 live `stack`, `other` and `fs` blocks and the 14 register-entry `#error`s gets a standing: needs an ARM64 form, has C++ in another arm, or Windows only. A census row so the count is a ratchet | the table; `width_census.py --check` |
 | **A0-b** the build | A `linux-aarch64` preset and toolchain file; what `cmake/linux_target.cmake` assumes of x86 (`-D__cdecl=__attribute__((ms_abi))` at `:50` and `:63` is x86 only: on ARM64 `__cdecl` is empty, as the Pi's script already sets); `tools/fnptr_census.py`'s findings read again under one calling rule; the page size from the system | the configure step passes on the Pi; the x86 builds' objects do not move |
-| **A0-x** the arithmetic, native | The driver of section 2, proof 2 | the same hash on the Pi and on x86-64 |
+| **A0-x** the arithmetic, native | The driver of section 2, proof 2. **Written** (2026-12-06): `tools/probes/x87_native_probe.cpp` with `x87_native_probe.expected.txt`, the same on i686 and on x86-64 Windows and Linux | the Pi prints the expected lines (not yet run) |
 | **A0-r** the references | Which references the ten routes are held to, where they are, and that they are fresh after the x87 round's end pass | a note in this doc |
 
 ### Wave A1, the seams (rows of 1.3; files disjoint but for the task switch)
@@ -223,8 +225,7 @@ size.
 
 ## 7. Not verified
 
-- Section 1.2 after wave X4: the Pi's list on the tip with X4 merged is
-  not in.
+- The 28 files of the Pi's list, each against a row of 1.3: A0-l's.
 - Which of the 63 live asm blocks need an ARM64 form (A0-c).
 - That the based path writes and runs no x86 instruction (1.3, row 7).
 - That `exe_host_posix.cpp`'s reason for being x86-64 only is stale (1.3,

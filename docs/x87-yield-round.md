@@ -1,7 +1,7 @@
 # The x87 rewrite and the yield track's remainder: the round outline
 
-**Status:** DRAFT (2026-12-04; launched 2026-12-05; wave X0 merged on the desktop, wave X1 staged: section 8
-is the record and the lanes of each machine). Sections 1 to 7 are the outline
+**Status:** MEASURED for track X (2026-12-06: waves X0 to X4 merged and the end pass run on the three
+machines, section 8.13); DRAFT for track Y's remainder (Y2b-r, section 4). Section 8 is the record. Sections 1 to 7 are the outline
 as staged; PR #320 carried it to `main`. Every count below was
 read again at `3c99dc60` on this date; the sizes of the waves are a plan, not a measurement.
 
@@ -1239,3 +1239,93 @@ based x86-64 exe built):
 window at the owner's word: the ten routes on i686 (with `BOF3X_X87CW=1`)
 and the based x86-64 exe, the laptop's based ELF, the Pi's list. Then this
 doc goes STABLE and PR #324 goes to the owner.
+
+### 8.13 The end pass (2026-12-06): track X is done
+
+Section 3's audit and 8.5's pass, on the tip with wave X4 (`3bbe308c`'s
+code, built at `f8bae575`). **Every route is identical on every build, on
+the three machines.**
+
+| Check | Machine | Result |
+|---|---|---|
+| The ten routes, based x86-64 exe, against `D:\bof3x-runs\sd\refs\win64-narrow\` | the desktop | **10 of 10 identical** on every compared tick |
+| The ten routes, i686 exe host, `BOF3X_X87CW=1`, against the same references | the desktop | **10 of 10 identical** |
+| The ten routes, based ELF, against `refs/linux-narrow/` | the laptop (Radeon, DXVK) | **10 of 10 identical**; with its runs at X1, X2 and X3, identical at every wave |
+| The ARM64 list, `linux_tree.py --target aarch64-linux-gnu --codegen` | the Pi | 850 files, **822 compile, 28 do not** (asm 11, type 12, name 5), from 82 at the round's start; every file named for wave X4 left the `asm` rows |
+| The arithmetic headers run native | the desktop; the Pi's run is open | `tools/probes/x87_native_probe.cpp`: the same 22 lines on i686, x86-64 Windows and x86-64 Linux (below) |
+
+- **The desktop's twenty runs:** the conditions of the references' README
+  (orig6, `BOF3X_OPT=none`, `BOF3X_LAYERING=0`, `BOF3X_SCALE=2`, the skip
+  list, `--no-front`, `shop` with `--slot0-hold`); one game at a time; no
+  run saw a compiler; no Fatal; the references' `SHA256SUMS` pass after.
+  Compared ticks: field_menu 1,409, menu_screens 1,729, combat 2,625
+  (x86-64) and 2,561 (i686), shop 3,137, dragonTransform 4,289,
+  cutsceneAndNue 7,361 and 7,425, whelpBoss 13,121,
+  worldMapAndAreaTransition 2,113, caughFish
+  3,841, masterAndManillo 5,505 (the logs: `coord-scratch\endpass\sh`).
+- **The one-time control-word check (8.5): every reading `0x027F`, on all
+  ten routes.** The last summary of each i686 run: `D3d_DrawPolyFT4` 71,539
+  to 5,324,152 readings, `Sound_Tick` 33 million to 370 million,
+  `Math_Ratan2` 1 (dragonTransform) and 169 (whelpBoss) and 0 on the other
+  eight, `EffectTrail_DrawCap` 0 on all ten: no route enters kinds 48, 52
+  or 80. So nothing outside Capcom's code left another word in force at
+  those entries in these runs. The exe host logs no end line, so each
+  summary can lag the run's end by up to 60 s.
+- **`FpuGuard` in the routes:** no `render: FpuGuard at` line in any of the
+  desktop's twenty logs or the laptop's ten. Direct3D 11 on the desktop's
+  driver and DXVK with RADV on the laptop did not change the x87 word or
+  MXCSR's control bits at a guarded site.
+- **Call 6 on real machines:** MXCSR `0x1FA0` at `SetX87` in the desktop's
+  route runs (`0x1FA1` in the self-tests) and `0x1FA0` / `0x1FA1` on the
+  laptop's Linux host: `0x1F80` under the mask each time. The Linux host's
+  x87 word is `0x037F` before `SetX87` and `0x027F` after.
+- **The Pi on wave X4** (PR #324): `os/posix/own_stack.cpp` compiles for
+  aarch64 and its carried mode **runs** there (a 40-line driver of the
+  suite's ARM64 arm: the caller's rounding mode is carried when asked, kept
+  when not; FPCR `0x0` before and after). `kFpcrControl`'s bits agree with
+  glibc, the kernel's `VFP_FPSCR_CTRL_MASK` and the A72 for the trap
+  enables, IDE, RMode, FZ and DN; nothing on the Pi names FIZ, AH, NEP and
+  FZ16 (FEAT_AFP's and FEAT_FP16's, which the A72 lacks). AHP (bit 26) is
+  writable on the A72 and outside the mask by design.
+- **The native probe** (`tools/probes/x87_native_probe.cpp`, the Pi's lane
+  3): fixed edge inputs (80 floats, 68 doubles, 23 integers, in every pair)
+  and a fixed random stream through every entry of `x87_ops.h`,
+  `x87_convert.h` and `atan2_dd.h`, and `Math_Ratan2`'s last step: 22
+  groups, one hash each. `x87_native_probe.expected.txt` (2,000,000 random
+  inputs a group) is what llvm-mingw clang prints on i686 and x86-64 and
+  what clang 21 and g++ 15 print on x86-64 Linux; `-O0` equals `-O2` at
+  200,000. A build with `-ffp-contract=fast -mfma` is refused by the probe.
+  **The Pi's run is the check it was written for and has not reported.**
+- **The laptop's six warnings** (unused definitions of the i386 shadow in
+  `map_cells.cpp`, `sprite_draw.cpp`, `sprite_records.cpp` on a 64-bit
+  build) are marked `[[maybe_unused]]` (`e6fdce81`). No line and no code
+  moves: against X4-g's builds the only objects that differ are X4-p's four
+  on i686 and its 24 functions on x86-64, as before the change. The routes
+  above ran before it.
+- **Two shrink-only lists the round's gate did not run failed in CI after
+  wave X4 and are fixed:** `analysis/ast_casts.tsv` (two casts of the
+  self-test files, `9097c7d3`) and `tools/fnptr_census.py`'s `WAITING`
+  (nine findings of the same files, `a8583705`), each gone with call 2's
+  guard. **A wave's gate should run `ast_cast_census.py build-x86_64
+  --check` and the Linux job's census step** beside the python steps of
+  `checks.yml`.
+
+**The audit of section 3:** `asm_x87_live` 0; the `long double` row 0;
+control-word blocks 6, in two headers behind an architecture test; the 46
+files of section 1 compile for ARM64 in the Pi's list, but for `d3d.cpp` and
+`sound.cpp`, which stop on seams that are not arithmetic (the CPU context,
+the callee-table jump: [`arm64-linux-round.md`](arm64-linux-round.md) 1.3);
+`BOF3X_SHADOW='*'` 946 summary lines, each 0 but `gte_ratan2`'s two logged
+words (8.12); the routes above.
+
+**Not verified:**
+
+- The probe on aarch64 (the Pi).
+- Anything of the game linked or run on ARM64: the next round's
+  ([`arm64-linux-round.md`](arm64-linux-round.md)).
+- `RequireDefaultFpcr` and `FpuGuard`'s FPCR arm run on ARM64.
+- `EffectTrail_DrawCap`'s control word in a real run: no route reaches it.
+  Its shadow group does (8.12).
+- A route on the tip after `e6fdce81`: the objects are shown not to move.
+- The harness's shared random stream (8.10) is as it was: the owner's call.
+- Track Y's remainder (Y2b-r: L8, site 28, frame 9) is not this pass's.
