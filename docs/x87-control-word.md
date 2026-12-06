@@ -421,6 +421,15 @@ on every x86 build. Call X1's option (a), a second hosted build under
     fullscreen promise and the measurement agree, and the port no longer runs
     DirectX 6.
 
+**The owner's answers.** Calls 2, 3, 4, 5, 6, 7 and 9: the recommended answer
+for each (the owner, 2026-12-06). Wave X4 does them
+([`x87-yield-round.md`](x87-yield-round.md) 8.11). Call 1 was done by wave X2
+(D445, closed by X2-c). Call 8: the round ran with no second hosted build
+([`x87-yield-round.md`](x87-yield-round.md) 8.2). Call 10 has no answer recorded, and its recommendation is no action.
+Call 9 now names three files, not five: `gpu.cpp`, `gpu_2.cpp` and
+`psx_gte_transform.cpp` (`grep -rl emmintrin src` at `97596eb8`); `gte.cpp`'s
+went with wave X1.
+
 ## 8. Not verified
 
 - What any GPU driver does to MXCSR or FPCR inside a present: not measured

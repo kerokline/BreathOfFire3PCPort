@@ -1090,3 +1090,36 @@ based x86-64 exe built):
 `long double`; `width_census.py --list asm:x87` lists `asm("...")` symbol
 labels in fuzz files (`field_e2_fuzz.cpp:49-52` among them), which are not
 x87; the docs of six groups still name the removed `Ftol16`.
+
+### 8.11 Wave X4 as staged (2026-12-06; launched the same day)
+
+The owner accepted the recommended answer of calls 2, 3, 4, 5, 6, 7 and 9
+of [`x87-control-word.md`](x87-control-word.md) section 7 (2026-12-06). The
+wave is the 31 control-word blocks, in two units with no file in common,
+then the audit and the end pass of 8.5.
+
+| Unit | What | Files |
+|---|---|---|
+| **X4-g** the game code | call 2: the twelve self-test blocks of six files into one i386-only header, `WantsShadow` constant `false` on every target but i386, `gte.cpp`'s `LiveCountWord` with them; the one-time control-word check of 8.5 behind a developer's switch; call 9, the unused `<emmintrin.h>`; what 8.10 left for this wave | `core/prim.cpp`, `field/map_cells.cpp`, `sprite_draw.cpp`, `sprite_records.cpp`, `platform/psx_gte_float.cpp`, `psx_gte_transform.cpp`, `gte.cpp`, `hook/detour.h`, `gpu.cpp`, `gpu_2.cpp` |
+| **X4-p** the platform layer | call 3: `FpuGuard` guards the x87 word and MXCSR on x86 and FPCR on ARM64, and logs the first change it finds; call 4: the POSIX own stack carries the rounding mode with `<cfenv>` on ARM64; call 5: the POSIX stack watch reads FPCR on ARM64 and stops unless it is the default; call 6: the x86 exe hosts stop unless MXCSR is the default; call 7: the exe hosts, the stack watches and the Windows own stack x86 only behind an architecture test | `render/render_common.h`, `os/posix/own_stack.cpp`, `os/win32/own_stack.cpp`, `hook/exe_host.cpp`, `exe_host_posix.cpp`, `stackwatch_win32.cpp`, `stackwatch_posix.cpp` |
+
+- **The proof is not a fuzz group**, since no game arithmetic changes: the
+  i686 code does not move where a unit only guards a helper
+  (`codegen_same.py`); ARM64 `-fsyntax-only` passes on each changed file or
+  names what is left; each new check is shown passing and shown firing; the
+  self-tests, the whole shadow suite, the Linux build and the OS seam host
+  suite in the WSL.
+- **Call 6 is the one change that can stop a run that passes today**: a
+  machine whose MXCSR is not the default at start-up gets a Fatal where it
+  got a log line. The unit reports the MXCSR each build reads.
+- **After both merge, the coordinator's:** the audit of section 3 and the
+  end pass of 8.5 (the ten routes on i686 and the based x86-64 exe, the
+  laptop's based ELF, the Pi's ARM64 list, the one-time control-word
+  check), in a hands-off window at the owner's word.
+- **The Pi's routes.** The owner moved the saves to the Pi (2026-12-06). No
+  ARM64 build runs yet: the task switch, the bind table's x86 rows and the
+  exe host have no ARM64 form (section 1, "Not this round's"; I75 step 2).
+  The saves wait there for that build.
+
+**Not verified:** anything of wave X4; the Pi's ARM64 check of wave X3 has
+not reported.
