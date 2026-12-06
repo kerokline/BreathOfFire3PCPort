@@ -1,0 +1,24 @@
+x87_native_probe: 2000000 random inputs a group; edges: 80 floats, 68 doubles, 23 integers
+fld, fstp, fchs            16000640 results  47A0BB312C77551A
+fadd m32                    2011840 results  943976C58C0353E7
+fsub m32                    2011840 results  A8772138801751AF
+fsubr m32                   2011840 results  2DF375C23DA193AF
+fmul m32                    2011840 results  B2F42FBBC95FDCBB
+fdiv m32                    2011840 results  FCC856B436B8817E
+fdivr m32                   2011840 results  628F0D6D37CCFCC8
+fstp of each               12071040 results  DC715BEEC4915F57
+ftol of each               12071040 results  6036342B356143BF
+fadd/fsub/fmul st           6035520 results  4EB8C3514763FAA4
+fcom                       10059200 results  424013BAE27D7F71
+fiadd m32                   2002898 results  D016A7C1897AC492
+fimul m32                   2002898 results  EE5BF8BE71F58044
+fidiv m32                   2002898 results  5B946667C91B0314
+fstp, ftol of each         12017388 results  15F4C964841F98E1
+fistp m16, 4 modes          8000592 results  245F61DD0ED46CFA
+fistp m32, 4 modes          8000592 results  B1432922F602DB6E
+fistp m64, 4 modes          8000592 results  E019202B56E3604D
+frndint, 4 modes            8000592 results  A5E88B4AB30F1A51
+_ftol                       4000296 results  70A1B8C51580BB9A
+dd::Atan2 hi, lo            4087298 results  8A19CF31BAFC4C12
+Math_Ratan2's integer       2043649 results  DB1198A3761EC9C0
+all 22 groups                              CF48A070318DFA67
