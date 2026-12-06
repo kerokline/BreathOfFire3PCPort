@@ -170,6 +170,7 @@ void Fill(int sig, const siginfo_t* si, const ucontext_t* uc) {
 #elif defined(__aarch64__)
     // mcontext_t's x0..x30, pstate, fault_address and the esr record's
     // syndrome (hook/crash_aarch64.h); pc and sp through cpu_context.h.
+    static_assert(a64::kEsrMagic == ESR_MAGIC, "crash_aarch64.h's kEsrMagic is asm/sigcontext.h's ESR_MAGIC");
     a64::FillRegisters(uc->uc_mcontext, f.a64);
     f.ip = CtxIp(uc->uc_mcontext), f.sp = CtxSp(uc->uc_mcontext);
     f.bp = f.a64.x[29];

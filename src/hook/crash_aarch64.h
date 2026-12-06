@@ -16,10 +16,6 @@
 
 #include "hook/crash_report.h"
 
-#if defined(__aarch64__) && defined(__linux__)
-#include <signal.h>   // asm/sigcontext.h through bits/sigcontext.h: ESR_MAGIC, struct esr_context
-#endif
-
 namespace bof3::a64 {
 
 // Whether a 32-bit A64 instruction is a call, so that the word after it is a
@@ -43,9 +39,8 @@ constexpr bool IsCall(std::uint32_t i) {
 // extra space is not followed. 0: no esr record (the kernel writes one for a
 // fault that has a syndrome).
 constexpr std::uint32_t kEsrMagic = 0x45535201;
-#if defined(ESR_MAGIC)
-static_assert(kEsrMagic == ESR_MAGIC, "crash_aarch64.h: ESR_MAGIC as asm/sigcontext.h has it");
-#endif
+// (crash_posix.cpp holds it to asm/sigcontext.h's ESR_MAGIC: this header
+// includes no system header, src/os's rule, tools/os_census.py --headers.)
 
 inline std::uint64_t EsrOf(const unsigned char* reserved, std::size_t n) {
     std::size_t at = 0;
