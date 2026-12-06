@@ -654,16 +654,8 @@ for _f in ("buff_spike", "leech_shell", "shield_spark"):
 _wait("src/game/field/area_map.cpp", "Crt_sprintf", "variadic", ["caller fixed, callee variadic"], _VAR)
 _wait("src/game/platform/magic_080.cpp", "Crt_sscanf", "variadic", ["caller fixed, callee variadic"], _VAR)
 _wait("src/game/platform/magic_080.cpp", "Crt_sprintf", "variadic", ["caller fixed, callee variadic"], _VAR)
-_wait("src/game/platform/psx_gte_float.cpp", "Gte_DepthRamp", "truncating", ["argument 1: ptr passed, 4 bytes read (register)"], _SHADOW)
-_wait("src/game/platform/psx_gte_float.cpp", "Gte_SetGeomOffset", "truncating",
-      ["argument 1: ptr passed, 4 bytes read (register)", "argument 2: ptr passed, 4 bytes read (register)"], _SHADOW)
-_wait("src/game/platform/psx_gte_float.cpp", "Gte_SetGeomScreen", "truncating", ["argument 1: ptr passed, 4 bytes read (register)"], _SHADOW)
 for _n in ("Gte_RotMatrixX", "Gte_RotMatrixY", "Gte_RotMatrixZ"):
     _wait("src/game/platform/psx_gte_matrix.cpp", _n, "truncating", ["argument 1: ptr passed, 4 bytes read (register)"], _SHADOW)
-_wait("src/game/platform/psx_gte_transform.cpp", "Gte_ScaleMatrix", "truncating", ["return: 4 bytes read, ptr made"], _SHADOW)
-_wait("src/game/platform/psx_gte_transform.cpp", "Math_Cos", "truncating", ["argument 1: ptr passed, 4 bytes read (register)"], _SHADOW)
-_wait("src/game/platform/psx_gte_transform.cpp", "Gte_SetBackColor", "truncating",
-      ["argument %d: ptr passed, 4 bytes read (register)" % i for i in (1, 2, 3)], _SHADOW)
 
 
 def main() -> int:
