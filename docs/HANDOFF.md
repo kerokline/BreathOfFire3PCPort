@@ -1,8 +1,8 @@
 # Handoff — next session
 
 **Status:** IN PROGRESS (2026-12-06: `main` is `94537475`, the PR #324 merge (the x87 round); the one open pull request is the draft PR #331
-(`gh pr list`, 2026-12-06); the ARM64 Linux round is launched on branch `arm64/round`, that PR's, its wave
-A0 on the desktop; the last published release is `v0.1.1-beta.2`, 2026-11-28. Rewritten on 2026-12-06: the
+(`gh pr list`, 2026-12-06); the ARM64 Linux round is launched on branch `arm64/round`, that PR's, its waves
+A0 and A1 merged into it on the desktop, nothing yet run on ARM64; the last published release is `v0.1.1-beta.2`, 2026-11-28. Rewritten on 2026-12-06: the
 paragraph, items 1 to 5 and "In flight" are new; items 6 onward are as on 2026-12-04 but for lines found false.)
 [`STATUS.md`](STATUS.md) says where the project stands. This file is what to
 pick up, how, and the traps already paid for. It **points at evidence rather
@@ -94,10 +94,18 @@ backlog worked through.
    A0 the preparation (A0-l the Pi's list committed, A0-c the asm census, A0-b a `linux-aarch64` preset, A0-x the
    native arithmetic, A0-r the references), A1 the seams of section 1.3 (the task switch, the CPU context and crash
    catcher, the 14 register entries, the host and the placed stack, the rest), A2 the first link and run on the Pi,
-   A3 the proof and the picture. **State at this pass:** A0-x passed (section 3, the Pi, 2026-12-06); A0-l, A0-c and
-   A0-b each have a worktree under `D:\bof3x-runs\arm64\` and a branch `arm64/A0-<letter>` at the launch commit
-   `dd1da30c` with no commit of its own yet (`git log`, 2026-12-06); A0-r has no branch seen. Nothing of ours has
-   been linked or run on aarch64 (section 1.4). The owner moved the game's saves to the Pi on 2026-12-06 for wave A2
+   A3 the proof and the picture. **State (2026-12-06, the round's tip `361f79c3` and the record after it):**
+   waves A0 and A1 are merged into `arm64/round` (section 3, "as run", three passages). On the tip
+   `analysis/arm64_standings.tsv` has `needs_form` 0 (from 76) and `analysis/linux_tree_aarch64.tsv` 0 files (from
+   28; 850 of 850 compile for aarch64 with the Pi's sysroot in the desktop's WSL, `~/bof3x-sysroot-aarch64`); i686
+   `codegen_same.py` against the base 0 of 1,149 differ; the 32 python steps of `checks.yml` pass. **Nothing of
+   ours has run on an ARM64 processor**: the desktop has none. **Next:** the Pi runs the probes whose commands are
+   on PR #331 (taskstack, register_entry, idiv, longjmp, crash_context, `crash_catch_test.sh`, the native OS seam
+   suite), remakes its sysroot with the new `cmake/linux_sysroot.sh` (the one in use lacks `dbus-1.0/include` and
+   `glib-2.0/include`, so a cross build stops in 44 objects of SDL3 and in none of ours), and makes the first
+   native build: wave A2. **Open:** `kStackSize` 0x8000 on aarch64 (the Pi measured about 4.7 KB of signal frame
+   on a slice); whether the owner wants a ledger entry for aarch64's `Fatal` where x86 ends in the crash reporter
+   (the divide helpers, `GlyphTrap`). The owner moved the game's saves to the Pi on 2026-12-06 for wave A2
    (section 5). The doc's own "Not verified" is its section 7.
 
 5. **Native macOS ARM64 (IDEAS I73), then a beta, then 1.0.** **macOS:** ARM64 macOS refuses a `__PAGEZERO` below
@@ -440,9 +448,9 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
 - **Open pull requests (2026-12-06, `gh pr list`):** PR #331 alone, a draft: the ARM64 round's branch and the place the machines report to (item 4).
 - **Branches with patches not in `main`** (`git cherry origin/main <branch>` over every local branch and every branch
   on `origin`, 2026-12-06; the DCO rewrite makes an ancestry check useless, Traps): **the ARM64 round**:
-  `arm64/round` (on `origin`, PR #331; 2 at the push: `dd1da30c` the launch and the owner's calls, `3dea4a7c` IDEAS I75's Switch and Winlator roads
-  kept from `docs/idea-android-switch`) and `arm64/A0-b`, `arm64/A0-c`, `arm64/A0-l` (local; the wave A0 units, each cut at `dd1da30c`, no commit
-  of its own at this pass); `docs/idea-android` and `docs/idea-android-switch` (IDEAS I75 notes of 2026-11-27) are gone:
+  `arm64/round` (on `origin`, PR #331; waves A0 and A1 merged into it, the unit branches deleted after their merges;
+  `arm64/pi-taskstack`, the Pi's own task-switch probe, is on `origin` and not merged: the round keeps A1-t's
+  rewrite of the same file); `docs/idea-android` and `docs/idea-android-switch` (IDEAS I75 notes of 2026-11-27) are gone:
   both were deleted from `origin` on 2026-12-06 at the owner's word, and `arm64/round`'s `3dea4a7c` keeps what
   `main` did not already say (the modded Switch, a tier 1 through Winlator); and local only:
   `gameplay/angel-tower-skip` (one commit, 2026-10-27, the Angel Tower skip measured and unexplained, IDEAS I32 P1;
@@ -452,8 +460,8 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
   round's `x87/*` and the stage D units included. Branches that live only on the Linux laptop or the Pi are not
   verified from the desktop.
 - **Worktrees:** `git worktree list` holds 100 on 2026-12-06, the main checkout included. Live work: the ARM64
-  round's `D:\bof3x-runs\arm64\` (`rtip` on `arm64/round`, `a0b`, `a0c`, `a0l` on the A0 units, `base` detached at
-  `94537475`, and `truth`, this pass). The rest are on merged branches or detached heads and are removable once their
+  round's `D:\bof3x-runs\arm64\` (`rtip` on `arm64/round`, `base` detached at
+  `94537475`; each unit's scratch folder is kept beside them). The rest are on merged branches or detached heads and are removable once their
   scratch is read: the x87 round's 23 under `D:\bof3x-runs\x87\`, stage D's 17 under `D:\bof3x-runs\sd\`, stages B and
   C's under `sb2\` and `sc\`, `sbn\wt`, `y2d-recipe`, `C:\Users\kerok\Documents\GitHub\bof3pc-*` (stage D, the
   2026-12-04 truth pass, the Shisu read, the SDL GPU review) and `.claude\worktrees\*`; `D:\bof3x-runs\lxcat` holds

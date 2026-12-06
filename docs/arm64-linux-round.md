@@ -357,6 +357,71 @@ tested there).
   relocation words (macOS wants its own); a binary marked for GCS would
   fault at the switch's `ret` onto another stack.
 
+### Wave A1 as run, the last two units (2026-12-06, the desktop; off `d1e20b7b`, merged one at a time)
+
+**Nothing of this has run on an ARM64 processor either.** These two units
+compiled against the Pi's own sysroot (Debian 13, glibc 2.41, gcc 14's
+headers; made on the Pi with `cmake/linux_sysroot.sh`, 186 MB unpacked,
+sha256 of the archive `82458647...3e9d55a`), unpacked in the desktop's WSL
+with clang 21.1.8; the stand-in is retired.
+
+- **A1-c, the CPU context and the crash catcher** (branch `arm64/A1-c`,
+  10 commits). `hook/cpu_context.h` reads `pc` and `sp` of Linux's
+  `mcontext_t`. `hook/crash_aarch64.h` (new, no system header): `IsCall`
+  (BL and BLR, the masks checked against clang's assembler),
+  `EsrOf` (the kernel's `esr` record in `__reserved`), `AccessOf`
+  (instruction or data abort, WnR) and `FillRegisters`, over words and
+  bytes, so a probe checks them on x86-64 too. `crash_posix.cpp` and
+  `crash.cpp` take aarch64 arms where they forked on `__x86_64__` with the
+  i686 text in the other arm: the report prints `x0..x30`, `sp`, `pc`,
+  `pstate`, `far` and `esr`, names the link register by `Where` (a leaf's
+  return address is in `x30` alone), and gives the access kind from the
+  syndrome where x86 reads trap 14's error code. `task_census.cpp`'s
+  `AfterCall` reads the word before an aligned return address. The guard
+  page under the armed stack is the system's page, not 4 KB.
+  `d3d.cpp`, `magic_080.cpp` and `win_main.cpp` compile with no line of
+  theirs changed. `tools/probes/crash_context_probe.cpp`: 24 of 24 on
+  x86-64 (Windows, the WSL at `-O0` and `-O2`), `IsCall` over all 2^32
+  words; its aarch64 half raises real signals and is the Pi's to run, as
+  is `tools/linux_probe/crash_catch_test.sh`'s aarch64 modes (`udf`,
+  `brk`, a raised SIGFPE). The x86-64 Linux report is unchanged.
+- **A1-h, the host and the placed stack** (branch `arm64/A1-h`, 7
+  commits). `exe_host_posix.cpp` compiles for aarch64: the `#error`'s
+  reason (thunks) was stale since stage D, and what held was `bind.h`'s
+  guard, which now takes `bind.cpp`'s test. Step 15 on aarch64 is
+  `RequireDefaultFpcr` (reads FPCR, logs it, stops unless default; sets
+  nothing), as wave X4's call 5 asks. The header page's `0x1000` is the
+  PE image's own unit and says so. `os/posix/placed.cpp` is glibc's
+  `getcontext` / `makecontext` / `swapcontext` on both processors.
+  `detour.cpp`'s `WriteJmp` and `CloneOriginal` stop on every target but
+  i386; the based build's `PatchBytes` word form asks read-write, not
+  read-write-execute, for the two data bytes it writes (0x5C4014,
+  0x5C407C), so a system that refuses W^X has nothing to refuse; i686
+  asks as before. `cmake/linux_sysroot.sh` now also copies the
+  processor's own include folders (`dbus-1.0/include`,
+  `glib-2.0/include`), the multiarch `pkgconfig` and the development
+  links SDL3 reads.
+- **On the merged tip (`361f79c3`):** i686 `codegen_same.py` against the
+  base, 1,149 objects, 0 differ; all 32 python steps of `checks.yml`
+  pass; `analysis/arm64_standings.tsv` has `needs_form` 0 (from 76);
+  `linux_tree.py --check --target aarch64-linux-gnu --codegen` with the
+  Pi's sysroot: 850 files, 850 compile, `ok (0 files wait)` (from 28).
+- **The first cross build of the `linux-aarch64` preset** (the WSL, the
+  merged tip, the Pi's sysroot as it is today): the configure passes;
+  every object of ours compiles; 44 objects of SDL3 stop on
+  `dbus-arch-deps.h` and `glibconfig.h`, which the sysroot made before
+  A1-h's change to the script does not hold. A1-h's experiment with
+  stand-in copies of those two folders (not committed): every object
+  compiles, `bof3x-launcher` links for aarch64, and `bof3x` has one
+  undefined symbol, `D3D11CreateDeviceAndSwapChain` - DXVK's, which a
+  cross build does not build. So the sysroot is to be remade on the Pi
+  with the new script, and the first whole link is the Pi's native build.
+- **Open at the wave's end:** nothing has run; `kStackSize` 0x8000 on
+  aarch64 with the 4.7 KB signal frame; whether a ledger entry is wanted
+  for the `Fatal` stops (the first three units' record); a `udf` at
+  `GlyphTrap` would now be reported with registers, and the `Fatal` stays
+  until a run shows it.
+
 ### Wave A2, the first link and the first run
 
 One unit, on the Pi, one step at a time, each a stop if it fails: the link;
