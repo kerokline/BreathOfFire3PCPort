@@ -1252,7 +1252,7 @@ the three machines.**
 | The ten routes, i686 exe host, `BOF3X_X87CW=1`, against the same references | the desktop | **10 of 10 identical** |
 | The ten routes, based ELF, against `refs/linux-narrow/` | the laptop (Radeon, DXVK) | **10 of 10 identical**; with its runs at X1, X2 and X3, identical at every wave |
 | The ARM64 list, `linux_tree.py --target aarch64-linux-gnu --codegen` | the Pi | 850 files, **822 compile, 28 do not** (asm 11, type 12, name 5), from 82 at the round's start; every file named for wave X4 left the `asm` rows |
-| The arithmetic headers run native | the desktop; the Pi's run is open | `tools/probes/x87_native_probe.cpp`: the same 22 lines on i686, x86-64 Windows and x86-64 Linux (below) |
+| The arithmetic headers run native | the desktop; the Pi (aarch64) | `tools/probes/x87_native_probe.cpp`: the same 22 lines on i686, x86-64 Windows, x86-64 Linux and aarch64 (below) |
 
 - **The desktop's twenty runs:** the conditions of the references' README
   (orig6, `BOF3X_OPT=none`, `BOF3X_LAYERING=0`, `BOF3X_SCALE=2`, the skip
@@ -1295,7 +1295,12 @@ the three machines.**
   inputs a group) is what llvm-mingw clang prints on i686 and x86-64 and
   what clang 21 and g++ 15 print on x86-64 Linux; `-O0` equals `-O2` at
   200,000. A build with `-ffp-contract=fast -mfma` is refused by the probe.
-  **The Pi's run is the check it was written for and has not reported.**
+  **The Pi's run passes** (2026-12-06, at `f8bd2e34`, Cortex-A72, native):
+  clang 19.1.7 and g++ 14.2.0 at `-O2` each print the expected file (all
+  22 groups, the whole hash `CF48A070318DFA67`); clang `-O0`, g++ `-O0`
+  and g++ `-O2` equal clang `-O2` at 200,000. Built without
+  `-ffp-contract=off`, clang there emits `fmadd` and the probe prints
+  `REFUSED` and exits 2.
 - **The laptop's six warnings** (unused definitions of the i386 shadow in
   `map_cells.cpp`, `sprite_draw.cpp`, `sprite_records.cpp` on a 64-bit
   build) are marked `[[maybe_unused]]` (`e6fdce81`). No line and no code
@@ -1320,7 +1325,8 @@ words (8.12); the routes above.
 
 **Not verified:**
 
-- The probe on aarch64 (the Pi).
+- The probe on any ARM core but the A72, or with any compiler but those
+  two.
 - Anything of the game linked or run on ARM64: the next round's
   ([`arm64-linux-round.md`](arm64-linux-round.md)).
 - `RequireDefaultFpcr` and `FpuGuard`'s FPCR arm run on ARM64.

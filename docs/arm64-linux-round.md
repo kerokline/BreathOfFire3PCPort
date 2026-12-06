@@ -98,9 +98,9 @@ Two more have no guard, and a third is closed ([`x87-arm64-probes.md`](x87-arm64
 
 - **Nothing of ours has been linked or run on aarch64.** Every ARM64 result
   so far is a compile to `/dev/null`.
-- `x87_ops.h` and `atan2_dd.h` have compiled there and never run. The
-  driver is in the tree (`tools/probes/x87_native_probe.cpp`); the Pi has
-  not run it yet. `os/posix/own_stack.cpp`'s carried mode has run there
+- `x87_ops.h`, `x87_convert.h` and `atan2_dd.h` have run there in the
+  probe alone (`tools/probes/x87_native_probe.cpp`: x86's hashes on the
+  Pi, x87 round 8.13), not in the game. `os/posix/own_stack.cpp`'s carried mode has run there
   (x87 round 8.13).
 - The picture. V3DV on the Pi reports Vulkan 1.3; DXVK-native has not been
   started there ([`x87-arm64-probes.md`](x87-arm64-probes.md) 1, its Vulkan row). The SDL GPU
@@ -145,7 +145,7 @@ ARM64 arm returns a placeholder so that the link passes.
 | **A0-l** the list | The Pi's `--target aarch64-linux-gnu --codegen` list at the round's base, committed (`analysis/linux_tree_aarch64.tsv`) with `--write` and `--check` for that target; one reason for each file | the Pi's run equals the file |
 | **A0-c** the census | Each of the 63 live `stack`, `other` and `fs` blocks and the 14 register-entry `#error`s gets a standing: needs an ARM64 form, has C++ in another arm, or Windows only. A census row so the count is a ratchet | the table; `width_census.py --check` |
 | **A0-b** the build | A `linux-aarch64` preset and toolchain file; what `cmake/linux_target.cmake` assumes of x86 (`-D__cdecl=__attribute__((ms_abi))` at `:50` and `:63` is x86 only: on ARM64 `__cdecl` is empty, as the Pi's script already sets); `tools/fnptr_census.py`'s findings read again under one calling rule; the page size from the system | the configure step passes on the Pi; the x86 builds' objects do not move |
-| **A0-x** the arithmetic, native | The driver of section 2, proof 2. **Written** (2026-12-06): `tools/probes/x87_native_probe.cpp` with `x87_native_probe.expected.txt`, the same on i686 and on x86-64 Windows and Linux | the Pi prints the expected lines (not yet run) |
+| **A0-x** the arithmetic, native | The driver of section 2, proof 2. **Written** (2026-12-06): `tools/probes/x87_native_probe.cpp` with `x87_native_probe.expected.txt`, the same on i686 and on x86-64 Windows and Linux | the Pi prints the expected lines. **Passed** (2026-12-06: clang 19.1.7 and g++ 14.2.0, `-O0` and `-O2`, Cortex-A72) |
 | **A0-r** the references | Which references the ten routes are held to, where they are, and that they are fresh after the x87 round's end pass | a note in this doc |
 
 ### Wave A1, the seams (rows of 1.3; files disjoint but for the task switch)
