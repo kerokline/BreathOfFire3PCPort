@@ -332,7 +332,7 @@ void WriteReport(const Fault& f) {
     }
     Log("CRASH %ld: sp %016llX pc %016llX pstate %016llX far %016llX esr %016llX", n,
         static_cast<unsigned long long>(f.sp), static_cast<unsigned long long>(f.ip),
-        static_cast<unsigned long long>(f.a64.pstate), static_cast<unsigned long long>(f.a64.far),
+        static_cast<unsigned long long>(f.a64.pstate), static_cast<unsigned long long>(f.a64.fault_address),
         static_cast<unsigned long long>(f.a64.esr));
     // A leaf's return address, or a caller's before its prologue stored it,
     // is in x30 alone, never on the stack the scan below reads: named here as

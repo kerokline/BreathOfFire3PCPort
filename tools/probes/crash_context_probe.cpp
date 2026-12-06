@@ -207,7 +207,7 @@ void FillTest() {
     bool same = true;
     for (int i = 0; i < 31; ++i) same = same && r.x[i] == m.regs[i];
     Check(same, "FillRegisters: x0..x30 as the context holds them");
-    Check(r.pstate == m.pstate && r.far == 0x10 && r.esr == 0x92000006,
+    Check(r.pstate == m.pstate && r.fault_address == 0x10 && r.esr == 0x92000006,
           "FillRegisters: pstate (all 64 bits), the fault address and the esr record's syndrome");
 }
 
@@ -352,7 +352,7 @@ bool Fault(F f) {
 void Line(const char* what) {
     std::printf("      %s: signal %d code %d, pc 0x%llX, sp 0x%llX, si_addr 0x%llX, far 0x%llX, esr 0x%llX, lr 0x%llX\n", what,
                 g_got.sig, g_got.code, static_cast<unsigned long long>(g_got.ip), static_cast<unsigned long long>(g_got.sp),
-                static_cast<unsigned long long>(g_got.at), static_cast<unsigned long long>(g_got.r.far),
+                static_cast<unsigned long long>(g_got.at), static_cast<unsigned long long>(g_got.r.fault_address),
                 static_cast<unsigned long long>(g_got.r.esr), static_cast<unsigned long long>(g_got.r.x[30]));
 }
 
@@ -392,7 +392,7 @@ void SignalTest() {
     Check(Fault([] { probe_read(0x10); }), "read 0x10: a signal");
     Line("read");
     Check(g_got.sig == SIGSEGV && g_got.ip == A(probe_read_at), "read: SIGSEGV, pc at the ldr");
-    Check(g_got.access == Access::Read && g_got.access_raw == 0 && g_got.at == 0x10 && g_got.r.far == 0x10,
+    Check(g_got.access == Access::Read && g_got.access_raw == 0 && g_got.at == 0x10 && g_got.r.fault_address == 0x10,
           "read: Access::Read (raw 0), si_addr and far 0x10");
     Check(((g_got.r.esr >> 26) & 0x3F) == 0x24, "read: the esr record is there, EC 0x24 (a data abort from EL0)");
     Check(g_got.r.x[9] == 0x10 && g_got.r.x[10] == 0xBEEF && g_got.r.x[11] == 0xCAFE0000,

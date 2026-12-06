@@ -95,7 +95,7 @@ template <class M>
 inline void FillRegisters(const M& m, crash::A64Regs& r) {
     for (int i = 0; i < 31; ++i) r.x[i] = m.regs[i];
     r.pstate = m.pstate;
-    r.far = m.fault_address;
+    r.fault_address = m.fault_address;
     r.esr = EsrOf(m.__reserved, sizeof m.__reserved);
 }
 

@@ -24,7 +24,7 @@ enum class Access : std::uint8_t { None, Read, Write, Execute, Other };
 // the filling runs on x86-64 too (tools/probes/crash_context_probe.cpp).
 struct A64Regs {
     std::uint64_t x[31] = {};
-    std::uint64_t pstate = 0, far = 0, esr = 0;
+    std::uint64_t pstate = 0, fault_address = 0, esr = 0;   // not `far`: a macro of <windows.h>
 };
 
 struct Fault {
