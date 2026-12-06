@@ -11122,20 +11122,20 @@ site	src/game/effect/effect_kind_18_sub_12.cpp	491	global	At	at::kKind2ZCell	0x9
 site	src/game/effect/effect_kind_18_sub_12.cpp	514	global	-	at::kPoolLimit	0x7f1bac	-	inside	Gfx_PacketPools+0xffac	unsigned char	0
 site	src/game/effect/effect_kind_18_sub_12.cpp	529	global	At	DrawLayers_addr + 0x2f4 + 8 * buffer	0x8022a0	-	exact	DrawLayers	unsigned long	0
 site	src/game/effect/effect_kind_18_sub_12.cpp	532	global	At	DrawLayers_addr + 0x2f4 + 8u * Gfx_BufferIndex	0x8022a0	-	exact	DrawLayers	unsigned long	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	61	record	At	table + 4 * state	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	185	record	SetWord	Vertex() + offset	-	via=Vertex	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	233	record	SetWord	angles + 4	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	236	record	SetWord	point + 2	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	237	record	SetWord	point + 4	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	336	global	At	effect_5c::at::kCounter	0x903848	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	357	global	At	effect_5c::at::kCounter	0x903848	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	467	global	At	effect_5c::at::kCounter	0x903848	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	543	record	SetWord	rect + 2	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	544	record	SetWord	rect + 4	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	545	record	SetWord	rect + 6	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	570	global	At	MapView_ScreenXY_addr + 0x4	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	576	global	Fl	at::kHalfCell	0x5c41e4	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	578	global	-	at::kPatch	0x65e1e8	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	63	record	At	table + 4 * state	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	178	record	SetWord	Vertex() + offset	-	via=Vertex	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	226	record	SetWord	angles + 4	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	229	record	SetWord	point + 2	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	230	record	SetWord	point + 4	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	329	global	At	effect_5c::at::kCounter	0x903848	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	350	global	At	effect_5c::at::kCounter	0x903848	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	460	global	At	effect_5c::at::kCounter	0x903848	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	536	record	SetWord	rect + 2	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	537	record	SetWord	rect + 4	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	538	record	SetWord	rect + 6	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	567	global	At	MapView_ScreenXY_addr + 0x4	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	573	global	Fl	at::kHalfCell	0x5c41e4	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	575	global	-	at::kPatch	0x65e1e8	-	none	-	-	0
 site	src/game/effect/effect_kind_18_sub_17.cpp	605	record	B	rec + 4	-	table=0x65e1e8	-	-	-	0
 site	src/game/effect/effect_kind_18_sub_17.cpp	614	record	B	rec + 4	-	table=0x65e1e8	-	-	-	0
 site	src/game/effect/effect_kind_18_sub_17.cpp	614	record	B	rec + 5 + variant	-	table=0x65e1e8	-	-	-	0
@@ -11145,66 +11145,66 @@ site	src/game/effect/effect_kind_18_sub_17.cpp	628	global	-	at::kFrames	0x65e268
 site	src/game/effect/effect_kind_18_sub_17.cpp	629	global	B	at::kFrames	0x65e268	-	none	-	-	0
 site	src/game/effect/effect_kind_18_sub_17.cpp	630	global	B	at::kFrames	0x65e268	-	none	-	-	0
 site	src/game/effect/effect_kind_18_sub_17.cpp	630	record	SetWord	rect + 2	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	776	global	Fl	at::kRingDrop	0x5c41cc	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	796	global	-	at::kSub19X	0x65e28c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	797	global	B	at::kSub19X	0x65e28c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	799	global	-	at::kSub19Z	0x65e290	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	800	global	B	at::kSub19Z	0x65e290	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	802	global	-	at::kSub19Height	0x65e294	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	803	global	W	at::kSub19Height	0x65e294	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	809	global	-	at::kSub19X	0x65e28c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	810	global	W	at::kCameraX	0x905e66	-	inside	Field_Kind2X+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	810	global	B	at::kSub19X	0x65e28c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	811	global	W	at::kCameraZ	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	811	global	B	at::kSub19Z	0x65e290	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	825	global	W	at::kCameraX	0x905e66	-	inside	Field_Kind2X+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	826	global	W	at::kCameraZ	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	828	global	At	MapView_ScreenXY_addr + 0x4	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	886	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	900	global	B	effect_5d::at::kCounter	0x903848	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	908	global	B	effect_5d::at::kCounter	0x903848	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_17.cpp	916	global	B	effect_5d::at::kCounter	0x903848	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	79	record	SetWord	Vertex() + offset	-	via=Vertex	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	115	record	W	S() + 0x36	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	154	record	W	s + 0x36	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	155	record	W	s + 0x3A	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	156	record	W	s + 0x3E	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	216	global	B	at::kSub1CWaits	0x65e2dc	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	293	global	Fl	at::kScreenHigh	0x5c4228	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	293	global	Fl	at::kScreenLow	0x5c422c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	294	global	Fl	at::kScreenY	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	315	global	B	at::kSub1DWaits	0x65e2f4	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	410	record	W	s + 0xC	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	411	record	W	s + 0x10	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	425	global	At	Cond_Flags_addr + 0x48	0x903fd8	-	inside	Cond_Flags+0x48	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	435	global	At	Cond_Flags_addr + 0x48	0x903fd8	-	inside	Cond_Flags+0x48	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	447	global	W	at::kClutStrip	0x80bcc0	-	inside	Gfx_ClutStripSource+0x740	unsigned short	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	450	global	At	Gfx_ClutStrip_addr + 0x740 + 2 * k	0x80f580	-	exact	Gfx_ClutStrip	unsigned short	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	469	global	-	at::kSub14Flags	0x65e31c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	470	global	At	Cond_Flags_addr + 0x48	0x903fd8	-	inside	Cond_Flags+0x48	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	470	global	B	at::kSub14Flags	0x65e31c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	478	global	-	at::kSub14Spawn	0x65e30c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	479	global	ULEffect5d	at::kSub14Spawn	0x65e30c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	479	record	SetUL	e + 0x34	-	via=Record	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	480	global	-	at::kSub14Spawn	0x65e30c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	481	global	ULEffect5d	at::kSub14Spawn	0x65e30c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	481	record	SetUL	e + 0x38	-	via=Record	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	482	record	SetUL	e + 0x3C	-	via=Record	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	516	global	-	at::kSub14Rect	0x65e320	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	517	global	B	at::kSub14Rect	0x65e320	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	777	global	Fl	at::kRingDrop	0x5c41cc	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	797	global	-	at::kSub19X	0x65e28c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	798	global	B	at::kSub19X	0x65e28c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	800	global	-	at::kSub19Z	0x65e290	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	801	global	B	at::kSub19Z	0x65e290	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	803	global	-	at::kSub19Height	0x65e294	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	804	global	W	at::kSub19Height	0x65e294	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	810	global	-	at::kSub19X	0x65e28c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	811	global	W	at::kCameraX	0x905e66	-	inside	Field_Kind2X+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	811	global	B	at::kSub19X	0x65e28c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	812	global	W	at::kCameraZ	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	812	global	B	at::kSub19Z	0x65e290	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	826	global	W	at::kCameraX	0x905e66	-	inside	Field_Kind2X+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	827	global	W	at::kCameraZ	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	829	global	At	MapView_ScreenXY_addr + 0x4	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	888	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	902	global	B	effect_5d::at::kCounter	0x903848	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	910	global	B	effect_5d::at::kCounter	0x903848	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_17.cpp	918	global	B	effect_5d::at::kCounter	0x903848	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	80	record	SetWord	Vertex() + offset	-	via=Vertex	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	116	record	W	S() + 0x36	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	150	record	W	s + 0x36	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	151	record	W	s + 0x3A	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	152	record	W	s + 0x3E	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	217	global	B	at::kSub1CWaits	0x65e2dc	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	294	global	Fl	at::kScreenHigh	0x5c4228	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	294	global	Fl	at::kScreenLow	0x5c422c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	295	global	Fl	at::kScreenY	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	316	global	B	at::kSub1DWaits	0x65e2f4	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	411	record	W	s + 0xC	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	412	record	W	s + 0x10	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	426	global	At	Cond_Flags_addr + 0x48	0x903fd8	-	inside	Cond_Flags+0x48	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	436	global	At	Cond_Flags_addr + 0x48	0x903fd8	-	inside	Cond_Flags+0x48	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	448	global	W	at::kClutStrip	0x80bcc0	-	inside	Gfx_ClutStripSource+0x740	unsigned short	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	451	global	At	Gfx_ClutStrip_addr + 0x740 + 2 * k	0x80f580	-	exact	Gfx_ClutStrip	unsigned short	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	470	global	-	at::kSub14Flags	0x65e31c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	471	global	At	Cond_Flags_addr + 0x48	0x903fd8	-	inside	Cond_Flags+0x48	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	471	global	B	at::kSub14Flags	0x65e31c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	479	global	-	at::kSub14Spawn	0x65e30c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	480	global	ULEffect5d	at::kSub14Spawn	0x65e30c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	480	record	SetUL	e + 0x34	-	via=Record	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	481	global	-	at::kSub14Spawn	0x65e30c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	482	global	ULEffect5d	at::kSub14Spawn	0x65e30c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	482	record	SetUL	e + 0x38	-	via=Record	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	483	record	SetUL	e + 0x3C	-	via=Record	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	517	global	-	at::kSub14Rect	0x65e320	-	none	-	-	0
 site	src/game/effect/effect_kind_18_sub_1c.cpp	518	global	B	at::kSub14Rect	0x65e320	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	520	global	B	at::kSub14Rect	0x65e320	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	519	global	B	at::kSub14Rect	0x65e320	-	none	-	-	0
 site	src/game/effect/effect_kind_18_sub_1c.cpp	521	global	B	at::kSub14Rect	0x65e320	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	566	global	-	at::kSub14Rect	0x65e320	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	567	global	B	at::kSub14Rect	0x65e320	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_1c.cpp	569	global	-	at::kSub14Rect	0x65e320	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	522	global	B	at::kSub14Rect	0x65e320	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	570	global	-	at::kSub14Rect	0x65e320	-	none	-	-	0
 site	src/game/effect/effect_kind_18_sub_1c.cpp	571	global	B	at::kSub14Rect	0x65e320	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_21.cpp	69	record	SetWord	Vertex() + offset	-	via=Vertex	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_21.cpp	138	record	SetUL	g3 + 8	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_21.cpp	139	record	SetUL	g3 + 0xC	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_21.cpp	224	global	W	at::kCameraX	0x905e66	-	inside	Field_Kind2X+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_21.cpp	224	global	W	at::kCameraZ	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_21.cpp	234	global	B	at::kSub52Signs	0x65e330	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	573	global	-	at::kSub14Rect	0x65e320	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_1c.cpp	575	global	B	at::kSub14Rect	0x65e320	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_21.cpp	70	record	SetWord	Vertex() + offset	-	via=Vertex	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_21.cpp	139	record	SetUL	g3 + 8	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_21.cpp	140	record	SetUL	g3 + 0xC	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_21.cpp	225	global	W	at::kCameraX	0x905e66	-	inside	Field_Kind2X+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_21.cpp	225	global	W	at::kCameraZ	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_21.cpp	235	global	B	at::kSub52Signs	0x65e330	-	none	-	-	0
 site	src/game/effect/effect_kind_18_sub_22.cpp	60	record	SetWord	Vertex() + offset	-	via=Vertex	-	-	-	0
 site	src/game/effect/effect_kind_18_sub_22.cpp	96	record	W	S() + 0x36	-	via=S	-	-	-	0
 site	src/game/effect/effect_kind_18_sub_22.cpp	100	global	-	at::kSub22Rect	0x65e354	-	none	-	-	0
@@ -11693,172 +11693,172 @@ site	src/game/effect/effect_kind_18_sub_42.cpp	445	record	Word	s + 0x3A	-	via=S	
 site	src/game/effect/effect_kind_18_sub_42.cpp	446	record	B	point + 2	-	table=0x65e8ec;stride=0x3	-	-	-	0
 site	src/game/effect/effect_kind_18_sub_42.cpp	449	global	B	at::kSub42ShapeTexture	0x65e944	-	none	-	-	0
 site	src/game/effect/effect_kind_18_sub_42.cpp	449	record	B	piece + 3	-	table=0x65e910;stride=0x4	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	67	record	At	table + 4 * sub	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	86	global	-	at::kSub41Curve	0x65ec80	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	87	global	At	at::kSub41Curve	0x65ec80	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	91	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	161	record	SetWord	Vertices() + offset	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	187	record	SetWord	r + 2	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	188	record	SetWord	r + 6	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	189	record	SetWord	r + 4	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	265	record	SetWord	rect + 2	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	266	record	SetWord	rect + 6	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	267	record	SetWord	rect + 4	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	278	record	SetWord	p + 0x26	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	279	record	SetWord	p + 0x16	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	280	global	At	at::kSub40Panes	0x65ec74	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	282	record	SetWord	v + 0x10	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	285	record	SetWord	v + 0x18	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	286	record	SetWord	v + 8	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	288	record	SetWord	v + 0xA	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	289	record	SetWord	v + 2	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	291	record	SetWord	v + 0x1A	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	292	record	SetWord	v + 0x12	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	293	record	SetWord	v + 0x1C	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	294	record	SetWord	v + 0x14	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	295	record	SetWord	v + 0xC	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	296	record	SetWord	v + 4	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	298	record	UL	v + 0x10	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	299	record	SetWord	v + 2	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	318	record	SetWord	rect + 2	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	319	record	SetWord	rect + 6	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	320	record	SetWord	rect + 4	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	374	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	381	global	At	at::kSub41MarkA	0x65ecac	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	382	global	At	at::kSub41MarkB	0x65ecc8	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	405	record	SetWord	angles + 4	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	406	record	SetWord	angles + 2	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	409	record	SetWord	point + 2	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	410	record	SetWord	point + 4	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	420	global	-	at::kSub41Order	0x65ed08	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	426	global	At	at::kSub41Order	0x65ed08	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	429	global	-	at::kSub41Quads	0x65ecd8	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	430	global	At	at::kSub41Quads	0x65ecd8	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	432	record	SetWord	v + 8 * j	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	433	record	SetWord	v + 8 * j + 2	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	434	record	SetWord	v + 8 * j + 4	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	437	global	At	at::kSub41Turns	0x65ed20	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	438	global	At	at::kSub41Textures	0x65ed10	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	452	global	-	at::kPanelVertices	0x65ed30	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	452	global	-	at::kPanelVerticesEnd	0x65ed48	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	458	record	At	from + 3 * k	-	table=0x65ed30;stride=0xc	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	515	record	SetWord	v + 2	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	538	record	SetWord	v + 2	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	589	record	Word	angles + 2	-	base=Camera_Angles	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	589	record	Word	drawn + 2	-	base=Camera_AnglesDrawn	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	589	record	Word	drawn + 4	-	base=Camera_AnglesDrawn	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	634	record	At	AddressOf(DrawLayers) + Gfx_BufferIndex * 8u	-	via=AddressOf	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	646	global	At	at::kOctants	0x65ed48	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	667	global	At	at::kBlocks	0x65ed78	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	694	record	Word	AreaMap_Header + 2	-	base=AreaMap_Header	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	696	record	Word	AreaMap_Header + (cell + offset * 2u) * 2u	-	base=AreaMap_Header	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	723	global	-	at::kLayerLast	0x802cf4	-	inside	DrawLayers+0xa54	unsigned long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	727	global	SetULRest3g	at::kLayerLast	0x802cf4	-	inside	DrawLayers+0xa54	unsigned long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	749	record	SetWord	quad + 0x26	-	param	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	750	record	SetWord	quad + 0x16	-	param	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	822	global	At	MapView_ScreenXY_addr + 0x4	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	823	global	D	at::kScreenY	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	824	global	D	at::kScreenY	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	826	record	SetD	S() + 0x78	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	832	global	SetUL	at::kDrawList	0x9036e0	-	exact	Sprite_DrawList	unsigned char *	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	841	record	SetUL	prim + 8	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	842	record	SetUL	prim + 0xC	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	843	record	SetUL	prim + 0x14	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	844	record	SetUL	prim + 0x18	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	893	record	SetUL	p + 0xC	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	894	record	SetUL	p + 0x1C	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	895	record	SetUL	p + 0x2C	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	896	record	SetUL	p + 0x3C	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	897	record	SetUL	p + 8	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	898	record	SetUL	p + 0x18	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	899	record	SetUL	p + 0x28	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	900	record	SetUL	p + 0x38	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	909	record	SetWord	p + 0x26	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	910	record	SetWord	p + 0x16	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	929	record	SetUL	p + 8	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	930	record	SetUL	p + 0xC	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	931	record	SetUL	p + 0x14	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	932	record	SetUL	p + 0x18	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	936	global	At	Cond_Flags_addr + 0xcc	0x90405c	-	inside	Cond_Flags+0xcc	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	965	global	-	at::kSkyTints	0x65ee94	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	973	global	S8	at::kSkyTints	0x65ee94	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	973	global	S8	at::kSkyTints	0x65ee94	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	974	global	S8	at::kSkyTints	0x65ee94	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	986	record	SetUL	p + 0xC	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	987	record	SetD	p + 8	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	988	record	SetUL	p + 0x1C	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	989	record	SetD	p + 0x18	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	990	record	SetUL	p + 0x2C	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	991	record	SetD	p + 0x28	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	992	record	SetUL	p + 0x3C	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	993	record	SetD	p + 0x38	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	995	record	SetWord	p + 0x16	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	998	record	SetWord	p + 0x26	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1008	record	Word	Vertices() + 8	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1018	global	At	at::kSkyXs	0x65ee80	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1018	record	SetD	p + 8	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1019	record	SetUL	p + 0xC	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1020	global	At	at::kSkyXs	0x65ee80	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1020	record	SetD	p + 0x18	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1021	record	SetUL	p + 0x1C	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1022	global	At	at::kSkyXs	0x65ee80	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1022	record	SetD	p + 0x28	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1023	global	At	at::kSkyYs	0x65ee8c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1023	record	SetD	p + 0x2C	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1024	global	At	at::kSkyXs	0x65ee80	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1024	record	SetD	p + 0x38	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1025	global	At	at::kSkyYs	0x65ee8c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1025	record	SetD	p + 0x3C	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1043	record	SetUL	p + 8	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1044	record	SetUL	p + 0xC	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1045	record	SetUL	p + 0x18	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1046	record	SetUL	p + 0x1C	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1047	record	SetUL	p + 0x28	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1048	global	At	at::kSkyYs	0x65ee8c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1048	record	SetD	p + 0x2C	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1049	record	SetUL	p + 0x38	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1050	global	At	at::kSkyYs	0x65ee8c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1050	record	SetD	p + 0x3C	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1060	global	S16	at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1060	global	S16	at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1067	global	At	Cond_Flags_addr + 0x70	0x904000	-	inside	Cond_Flags+0x70	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1068	global	S16	at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1068	global	S16	at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1088	record	SetUL	p + 0xC	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1090	record	SetUL	p + 0x1C	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1092	record	SetUL	p + 0x2C	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1094	record	SetUL	p + 0x3C	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1103	record	SetWord	p + 0x26	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1104	record	SetWord	p + 0x16	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1123	record	SetWord	p + 0x26	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1126	record	SetWord	p + 0x16	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1157	record	SetUL	p + 0xC	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1158	record	SetD	p + 8	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1167	global	S16	at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1169	global	F	at::kNinety	0x5c424c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1169	global	F	at::kZero	0x5c41dc	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1173	record	SetD	p + 8	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1182	global	S16	at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1183	global	At	at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1189	global	F	at::kNinety	0x5c424c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1189	global	F	at::kZero	0x5c41dc	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1193	global	S16	at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1194	record	SetD	p + 8	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1203	global	S16	at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1203	global	S16	at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1209	global	At	at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1210	global	At	at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1215	global	F	at::kEightyNine	0x5c4248	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1219	record	SetD	p + 8	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1237	global	-	at::kPoolLimit	0x7f1bac	-	inside	Gfx_PacketPools+0xffac	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1239	global	ULEffect6c	at::kLayerTails	0x802b34	-	inside	DrawLayers+0x894	unsigned long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1242	global	SetUL	at::kLayerTails	0x802b34	-	inside	DrawLayers+0x894	unsigned long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1257	global	At	at::kBlockMap	0x65ed78	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1259	global	ULEffect6c	at::kAreaCorners	0x8cb5b0	-	exact	AreaMap_Corners	unsigned long	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1287	global	S8	at::kTwinkle	0x65eec4	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1287	record	SetD	p + 8	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1288	global	S8	at::kTwinkle	0x65eec4	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_44.cpp	1288	record	SetD	p + 0xC	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	68	record	At	table + 4 * sub	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	87	global	-	at::kSub41Curve	0x65ec80	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	88	global	At	at::kSub41Curve	0x65ec80	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	92	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	158	record	SetWord	Vertices() + offset	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	184	record	SetWord	r + 2	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	185	record	SetWord	r + 6	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	186	record	SetWord	r + 4	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	248	record	SetWord	rect + 2	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	249	record	SetWord	rect + 6	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	250	record	SetWord	rect + 4	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	261	record	SetWord	p + 0x26	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	262	record	SetWord	p + 0x16	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	263	global	At	at::kSub40Panes	0x65ec74	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	265	record	SetWord	v + 0x10	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	268	record	SetWord	v + 0x18	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	269	record	SetWord	v + 8	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	271	record	SetWord	v + 0xA	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	272	record	SetWord	v + 2	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	274	record	SetWord	v + 0x1A	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	275	record	SetWord	v + 0x12	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	276	record	SetWord	v + 0x1C	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	277	record	SetWord	v + 0x14	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	278	record	SetWord	v + 0xC	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	279	record	SetWord	v + 4	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	281	record	UL	v + 0x10	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	282	record	SetWord	v + 2	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	301	record	SetWord	rect + 2	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	302	record	SetWord	rect + 6	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	303	record	SetWord	rect + 4	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	357	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	364	global	At	at::kSub41MarkA	0x65ecac	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	365	global	At	at::kSub41MarkB	0x65ecc8	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	388	record	SetWord	angles + 4	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	389	record	SetWord	angles + 2	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	392	record	SetWord	point + 2	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	393	record	SetWord	point + 4	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	403	global	-	at::kSub41Order	0x65ed08	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	409	global	At	at::kSub41Order	0x65ed08	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	412	global	-	at::kSub41Quads	0x65ecd8	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	413	global	At	at::kSub41Quads	0x65ecd8	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	415	record	SetWord	v + 8 * j	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	416	record	SetWord	v + 8 * j + 2	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	417	record	SetWord	v + 8 * j + 4	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	420	global	At	at::kSub41Turns	0x65ed20	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	421	global	At	at::kSub41Textures	0x65ed10	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	435	global	-	at::kPanelVertices	0x65ed30	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	435	global	-	at::kPanelVerticesEnd	0x65ed48	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	441	record	At	from + 3 * k	-	table=0x65ed30;stride=0xc	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	498	record	SetWord	v + 2	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	521	record	SetWord	v + 2	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	572	record	Word	angles + 2	-	base=Camera_Angles	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	572	record	Word	drawn + 2	-	base=Camera_AnglesDrawn	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	572	record	Word	drawn + 4	-	base=Camera_AnglesDrawn	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	617	record	At	AddressOf(DrawLayers) + Gfx_BufferIndex * 8u	-	via=AddressOf	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	629	global	At	at::kOctants	0x65ed48	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	650	global	At	at::kBlocks	0x65ed78	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	677	record	Word	AreaMap_Header + 2	-	base=AreaMap_Header	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	679	record	Word	AreaMap_Header + (cell + offset * 2u) * 2u	-	base=AreaMap_Header	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	706	global	-	at::kLayerLast	0x802cf4	-	inside	DrawLayers+0xa54	unsigned long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	710	global	SetULRest3g	at::kLayerLast	0x802cf4	-	inside	DrawLayers+0xa54	unsigned long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	732	record	SetWord	quad + 0x26	-	param	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	733	record	SetWord	quad + 0x16	-	param	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	805	global	At	MapView_ScreenXY_addr + 0x4	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	806	global	D	at::kScreenY	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	807	global	D	at::kScreenY	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	809	record	SetD	S() + 0x78	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	815	global	SetUL	at::kDrawList	0x9036e0	-	exact	Sprite_DrawList	unsigned char *	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	824	record	SetUL	prim + 8	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	825	record	SetUL	prim + 0xC	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	826	record	SetUL	prim + 0x14	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	827	record	SetUL	prim + 0x18	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	876	record	SetUL	p + 0xC	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	877	record	SetUL	p + 0x1C	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	878	record	SetUL	p + 0x2C	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	879	record	SetUL	p + 0x3C	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	880	record	SetUL	p + 8	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	881	record	SetUL	p + 0x18	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	882	record	SetUL	p + 0x28	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	883	record	SetUL	p + 0x38	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	892	record	SetWord	p + 0x26	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	893	record	SetWord	p + 0x16	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	912	record	SetUL	p + 8	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	913	record	SetUL	p + 0xC	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	914	record	SetUL	p + 0x14	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	915	record	SetUL	p + 0x18	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	919	global	At	Cond_Flags_addr + 0xcc	0x90405c	-	inside	Cond_Flags+0xcc	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	948	global	-	at::kSkyTints	0x65ee94	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	956	global	S8	at::kSkyTints	0x65ee94	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	956	global	S8	at::kSkyTints	0x65ee94	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	957	global	S8	at::kSkyTints	0x65ee94	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	969	record	SetUL	p + 0xC	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	970	record	SetD	p + 8	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	971	record	SetUL	p + 0x1C	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	972	record	SetD	p + 0x18	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	973	record	SetUL	p + 0x2C	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	974	record	SetD	p + 0x28	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	975	record	SetUL	p + 0x3C	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	976	record	SetD	p + 0x38	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	978	record	SetWord	p + 0x16	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	981	record	SetWord	p + 0x26	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	991	record	Word	Vertices() + 8	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1001	global	At	at::kSkyXs	0x65ee80	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1001	record	SetD	p + 8	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1002	record	SetUL	p + 0xC	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1003	global	At	at::kSkyXs	0x65ee80	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1003	record	SetD	p + 0x18	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1004	record	SetUL	p + 0x1C	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1005	global	At	at::kSkyXs	0x65ee80	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1005	record	SetD	p + 0x28	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1006	global	At	at::kSkyYs	0x65ee8c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1006	record	SetD	p + 0x2C	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1007	global	At	at::kSkyXs	0x65ee80	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1007	record	SetD	p + 0x38	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1008	global	At	at::kSkyYs	0x65ee8c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1008	record	SetD	p + 0x3C	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1026	record	SetUL	p + 8	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1027	record	SetUL	p + 0xC	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1028	record	SetUL	p + 0x18	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1029	record	SetUL	p + 0x1C	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1030	record	SetUL	p + 0x28	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1031	global	At	at::kSkyYs	0x65ee8c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1031	record	SetD	p + 0x2C	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1032	record	SetUL	p + 0x38	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1033	global	At	at::kSkyYs	0x65ee8c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1033	record	SetD	p + 0x3C	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1043	global	S16	at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1043	global	S16	at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1050	global	At	Cond_Flags_addr + 0x70	0x904000	-	inside	Cond_Flags+0x70	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1051	global	S16	at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1051	global	S16	at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1071	record	SetUL	p + 0xC	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1073	record	SetUL	p + 0x1C	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1075	record	SetUL	p + 0x2C	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1077	record	SetUL	p + 0x3C	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1086	record	SetWord	p + 0x26	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1087	record	SetWord	p + 0x16	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1106	record	SetWord	p + 0x26	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1109	record	SetWord	p + 0x16	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1140	record	SetUL	p + 0xC	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1141	record	SetD	p + 8	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1150	global	S16	at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1152	global	F	at::kNinety	0x5c424c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1152	global	F	at::kZero	0x5c41dc	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1156	record	SetD	p + 8	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1165	global	S16	at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1166	global	At	at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1172	global	F	at::kNinety	0x5c424c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1172	global	F	at::kZero	0x5c41dc	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1176	global	S16	at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1177	record	SetD	p + 8	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1186	global	S16	at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1186	global	S16	at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1192	global	At	at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1193	global	At	at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1198	global	F	at::kEightyNine	0x5c4248	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1202	record	SetD	p + 8	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1220	global	-	at::kPoolLimit	0x7f1bac	-	inside	Gfx_PacketPools+0xffac	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1222	global	ULEffect6c	at::kLayerTails	0x802b34	-	inside	DrawLayers+0x894	unsigned long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1225	global	SetUL	at::kLayerTails	0x802b34	-	inside	DrawLayers+0x894	unsigned long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1240	global	At	at::kBlockMap	0x65ed78	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1242	global	ULEffect6c	at::kAreaCorners	0x8cb5b0	-	exact	AreaMap_Corners	unsigned long	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1270	global	S8	at::kTwinkle	0x65eec4	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1270	record	SetD	p + 8	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1271	global	S8	at::kTwinkle	0x65eec4	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_44.cpp	1271	record	SetD	p + 0xC	-	base=Gfx_PacketNext	-	-	-	0
 site	src/game/effect/effect_kind_18_sub_45.cpp	82	record	SetWord	Vertices() + offset	-	via=Vertices	-	-	-	0
 site	src/game/effect/effect_kind_18_sub_45.cpp	98	record	At	table + 4 * sub	-	-	-	-	-	0
 site	src/game/effect/effect_kind_18_sub_45.cpp	174	global	SetUL	at::kScreenY	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
@@ -11948,60 +11948,60 @@ site	src/game/effect/effect_kind_18_sub_59.cpp	406	record	SetD	p + 0x28	-	base=G
 site	src/game/effect/effect_kind_18_sub_59.cpp	407	record	SetD	p + 0x2C	-	base=Gfx_PacketNext	-	-	-	0
 site	src/game/effect/effect_kind_18_sub_59.cpp	408	record	SetD	p + 0x38	-	base=Gfx_PacketNext	-	-	-	0
 site	src/game/effect/effect_kind_18_sub_59.cpp	409	record	SetD	p + 0x3C	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	86	record	SetWord	Vertices() + offset	-	via=Vertices	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	102	record	At	table + 4 * sub	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	122	global	ULEffect6c	at::kAreaHeader	0x8cb580	-	exact	AreaMap_Header	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	124	global	At	AreaMap_Header_addr + 0x2	0x8cb582	-	inside	AreaMap_Header+0x2	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	125	global	At	AreaMap_Header_addr + 2 * (x + width * z + 2 * base)	0x8cb580	-	exact	AreaMap_Header	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	128	global	At	AreaMap_Header_addr + 4 * (base + word + half + run)	0x8cb580	-	exact	AreaMap_Header	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	139	record	At	rows + S()[9] / 6	-	param	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	144	global	SetUL	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	145	global	SetUL	at::kOffsetY	0x90382c	-	exact	Effect6c_OffsetY	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	153	global	SetD	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	159	global	SetUL	at::kOffsetY	0x90382c	-	exact	Effect6c_OffsetY	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	164	global	SetUL	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	216	record	UL	table + 4 * sub	-	param	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	327	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	351	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	364	global	Cycle5A	at::kSlide5A	0x65ef70	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	367	global	Cycle5A	at::kSlide5B	0x65ef74	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	391	record	Word	Item(" ", item) + at::kItemLink	-	via=Item	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	411	record	SetWord	rect + 2	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	412	record	SetWord	rect + 4	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	413	record	SetWord	rect + 6	-	-	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	428	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	457	global	SetUL	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	459	global	SetUL	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	477	global	SetUL	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	479	global	SetUL	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	480	global	SetD	at::kOffsetY	0x90382c	-	exact	Effect6c_OffsetY	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	484	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	493	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	497	global	SetUL	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	508	global	SetUL	at::kOffsetY	0x90382c	-	exact	Effect6c_OffsetY	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	531	global	-	at::kParts5B	0x65f36c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	532	global	At	at::kParts5B	0x65f36c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	532	global	At	at::kParts5B	0x65f36c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	533	global	At	at::kPieces5B	0x65ef98	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	538	global	SetD	at::kScreenY	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	541	global	D	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	542	global	D	at::kScreenY	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	543	global	D	at::kOffsetY	0x90382c	-	exact	Effect6c_OffsetY	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	549	global	D	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	549	global	D	at::kPieceScale	0x5c4250	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	567	global	At	at::kSub5CCells	0x65f388	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	568	global	At	at::kSub5CCells	0x65f388	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	569	global	At	at::kSub5CFlags	0x65f38c	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	570	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	591	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	623	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	643	global	At	at::kSub5CSides	0x65f390	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	647	record	At	AddressOf(MapView_ScreenXY) + 4	-	via=AddressOf	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	656	global	At	at::kSub5CVertices	0x65f394	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	660	record	Word	t + 4	-	table=0x65f394;stride=0x4	-	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	667	global	-	at::kSub5CTextures	0x65f3dc	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	668	global	UL	at::kSub5CTextures	0x65f3dc	-	none	-	-	0
-site	src/game/effect/effect_kind_18_sub_5b.cpp	752	global	At	at::kSub5ESides	0x65f420	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	87	record	SetWord	Vertices() + offset	-	via=Vertices	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	103	record	At	table + 4 * sub	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	123	global	ULEffect6c	at::kAreaHeader	0x8cb580	-	exact	AreaMap_Header	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	125	global	At	AreaMap_Header_addr + 0x2	0x8cb582	-	inside	AreaMap_Header+0x2	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	126	global	At	AreaMap_Header_addr + 2 * (x + width * z + 2 * base)	0x8cb580	-	exact	AreaMap_Header	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	129	global	At	AreaMap_Header_addr + 4 * (base + word + half + run)	0x8cb580	-	exact	AreaMap_Header	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	140	record	At	rows + S()[9] / 6	-	param	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	145	global	SetUL	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	146	global	SetUL	at::kOffsetY	0x90382c	-	exact	Effect6c_OffsetY	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	154	global	SetD	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	160	global	SetUL	at::kOffsetY	0x90382c	-	exact	Effect6c_OffsetY	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	165	global	SetUL	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	209	record	UL	table + 4 * sub	-	param	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	320	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	344	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	357	global	Cycle5A	at::kSlide5A	0x65ef70	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	360	global	Cycle5A	at::kSlide5B	0x65ef74	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	384	record	Word	Item(" ", item) + at::kItemLink	-	via=Item	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	404	record	SetWord	rect + 2	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	405	record	SetWord	rect + 4	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	406	record	SetWord	rect + 6	-	-	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	421	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	450	global	SetUL	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	452	global	SetUL	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	470	global	SetUL	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	472	global	SetUL	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	473	global	SetD	at::kOffsetY	0x90382c	-	exact	Effect6c_OffsetY	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	477	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	486	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	490	global	SetUL	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	501	global	SetUL	at::kOffsetY	0x90382c	-	exact	Effect6c_OffsetY	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	524	global	-	at::kParts5B	0x65f36c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	525	global	At	at::kParts5B	0x65f36c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	525	global	At	at::kParts5B	0x65f36c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	526	global	At	at::kPieces5B	0x65ef98	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	531	global	SetD	at::kScreenY	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	536	global	D	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	538	global	D	at::kScreenY	0x903824	-	inside	MapView_ScreenXY+0x4	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	539	global	D	at::kOffsetY	0x90382c	-	exact	Effect6c_OffsetY	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	547	global	D	at::kOffsetX	0x903828	-	exact	Effect6c_OffsetX	float	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	547	global	D	at::kPieceScale	0x5c4250	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	565	global	At	at::kSub5CCells	0x65f388	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	566	global	At	at::kSub5CCells	0x65f388	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	567	global	At	at::kSub5CFlags	0x65f38c	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	568	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	589	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	621	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	641	global	At	at::kSub5CSides	0x65f390	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	645	record	At	AddressOf(MapView_ScreenXY) + 4	-	via=AddressOf	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	654	global	At	at::kSub5CVertices	0x65f394	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	659	record	Word	t + 4	-	table=0x65f394;stride=0x4	-	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	666	global	-	at::kSub5CTextures	0x65f3dc	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	667	global	UL	at::kSub5CTextures	0x65f3dc	-	none	-	-	0
+site	src/game/effect/effect_kind_18_sub_5b.cpp	751	global	At	at::kSub5ESides	0x65f420	-	none	-	-	0
 site	src/game/effect/effect_kind_18_sub_5d.cpp	67	record	UL	table + 4 * sub	-	-	-	-	-	0
 site	src/game/effect/effect_kind_18_sub_5d.cpp	167	global	At	at::kSub5DCells	0x65f448	-	none	-	-	0
 site	src/game/effect/effect_kind_18_sub_5d.cpp	168	global	At	at::kSub5DCells	0x65f448	-	none	-	-	0
@@ -12368,171 +12368,171 @@ site	src/game/effect/effect_kind_2f.cpp	191	record	UL	trail + 0x20	-	param	-	-	-
 site	src/game/effect/effect_kind_33.cpp	54	record	At	table + 4u * index	-	-	-	-	-	0
 site	src/game/effect/effect_kind_33.cpp	108	record	At	AddressOf(EffectKind33_SignZ) + 4 * i	-	via=AddressOf	-	-	-	0
 site	src/game/effect/effect_kind_33.cpp	109	record	At	AddressOf(EffectKind33_SignX) + 4 * i	-	via=AddressOf	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	103	global	At	AreaMap_Header_addr + 0x2	0x8cb582	-	inside	AreaMap_Header+0x2	unsigned char	0
-site	src/game/effect/effect_kind_34.cpp	104	record	At	AddressOfFieldC1(AreaMap_Header) + static_cast<U>(index) * 2	-	via=AddressOfFieldC1	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	144	record	At	table + 4 * state	-	param	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	161	record	SetUL	e + 0x34	-	param	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	161	record	UL	s + 0x34	-	param	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	162	record	SetUL	e + 0x38	-	param	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	162	record	UL	s + 0x38	-	param	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	163	record	SetUL	e + 0x3C	-	param	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	163	record	UL	s + 0x3C	-	param	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	198	global	At	ObjTrio_addr + s[0xB] * field_c2::at::kMemberStride	0x802d40	-	exact	ObjTrio	records::PartyMember	0
-site	src/game/effect/effect_kind_34.cpp	294	global	At	Gfx_ClutStripSource_addr + 0x1ec0	0x80d440	-	inside	Gfx_ClutStripSource+0x1ec0	unsigned short	0
-site	src/game/effect/effect_kind_34.cpp	299	global	At	MoveCmd_F9Steps_addr + 8u * rv::Bytes(o)[8]	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
-site	src/game/effect/effect_kind_34.cpp	299	record	Bytes	rv::Bytes(o)	-	base=o	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	301	global	At	MoveCmd_F9Steps_addr + 4 + 8u * rv::Bytes(o)[8]	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
-site	src/game/effect/effect_kind_34.cpp	301	record	Bytes	rv::Bytes(o)	-	base=o	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	318	record	Bytes	rv::Bytes(o)	-	base=o	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	318	record	Bytes	rv::Bytes(o)	-	base=o	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	321	record	Bytes	rv::Bytes(o)	-	base=o	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	355	record	Bytes	rv::Bytes(ObjTrio)	-	base=ObjTrio	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	365	record	Bytes	rv::Bytes(src)	-	base=src	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	407	record	L	desc + 8	-	base=Area_Descriptors	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	408	record	At	list + 8u * Cur()[0xB]	-	-	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	441	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	443	global	At	MoveCmd_F9Steps_addr + 8u * rv::Bytes(s)[8]	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
-site	src/game/effect/effect_kind_34.cpp	443	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	445	global	At	MoveCmd_F9Steps_addr + 4 + 8u * rv::Bytes(s)[8]	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
-site	src/game/effect/effect_kind_34.cpp	445	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	459	record	At	s->frames	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	460	global	At	field_c2::at::kModelCopy	0x8c5d80	-	none	-	-	0
-site	src/game/effect/effect_kind_34.cpp	463	record	At	s->script	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	466	global	-	field_c2::at::kModelCopy	0x8c5d80	-	none	-	-	0
-site	src/game/effect/effect_kind_34.cpp	492	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_34.cpp	494	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_34.cpp	516	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_34.cpp	648	global	At	EffectKind30_Shards_addr + i * field_c2::at::kShardStride	0x92bf80	-	exact	EffectKind30_Shards	unsigned char	0
-site	src/game/effect/effect_kind_34.cpp	649	record	SW	face + 0x14	-	via=S;stride=0x28	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	649	record	SW	face + 0xE	-	via=S;stride=0x28	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	649	record	SW	face + 2	-	via=S;stride=0x28	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	649	record	SW	face + 8	-	via=S;stride=0x28	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	649	record	SetWord	r + 0	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	650	record	SW	face + 0x10	-	via=S;stride=0x28	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	650	record	SW	face + 0x16	-	via=S;stride=0x28	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	650	record	SW	face + 0xA	-	via=S;stride=0x28	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	650	record	SW	face + 4	-	via=S;stride=0x28	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	650	record	SetWord	r + 2	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	651	record	SW	face + 0x12	-	via=S;stride=0x28	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	651	record	SW	face + 0x18	-	via=S;stride=0x28	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	651	record	SW	face + 0xC	-	via=S;stride=0x28	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	651	record	SW	face + 6	-	via=S;stride=0x28	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	651	record	SetWord	r + 4	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	655	record	Word	r + 0	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	655	record	SetWord	rel + 0	-	-	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	655	record	Word	v + 0	-	-	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	656	record	Word	r + 2	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	656	record	SetWord	rel + 2	-	-	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	656	record	Word	v + 2	-	-	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	657	record	Word	r + 4	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	657	record	SetWord	rel + 4	-	-	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	657	record	Word	v + 4	-	-	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	659	record	SW	r + 0	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	659	record	SW	r + 2	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	659	record	SW	r + 4	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	661	record	SetWord	r + 0xA	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	661	record	SW	r + 0xA	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	662	record	SetWord	r + 0xC	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	662	record	SW	r + 0xC	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	663	record	SetWord	r + 0x10	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	664	record	SetWord	r + 8	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	664	record	SW	r + 8	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	665	record	SetWord	r + 0x12	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	666	record	SetWord	r + 0x14	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	678	global	At	EffectKind30_Shards_addr + i * field_c2::at::kShardStride	0x92bf80	-	exact	EffectKind30_Shards	unsigned char	0
-site	src/game/effect/effect_kind_34.cpp	679	record	Word	r + 8	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	680	record	SetWord	r + 0xC	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	680	record	Word	r + 0xC	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	681	record	SetWord	r + 0	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	681	record	Word	r + 0	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	682	record	Word	r + 0xC	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	682	record	SetWord	r + 4	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	682	record	Word	r + 4	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	683	record	Word	r + 0xA	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	683	record	SetWord	r + 2	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	683	record	Word	r + 2	-	stride=0x14	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	697	record	SetWord	shard + 0x10	-	-	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	698	record	SetWord	shard + 0x12	-	-	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	699	record	SetWord	shard + 0x14	-	-	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	709	record	Word	shard + 0	-	-	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	709	record	SetWord	v + 0	-	-	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	710	record	Word	shard + 2	-	-	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	710	record	SetWord	v + 2	-	-	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	711	record	Word	shard + 4	-	-	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	711	record	SetWord	v + 4	-	-	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	724	global	At	field_c2::at::kSparkSize	0x92c4c2	-	inside	EffectKind30_Sparks+0x2	unsigned char	0
-site	src/game/effect/effect_kind_34.cpp	726	global	At	EffectKind30_Sparks_addr + 0x4 + i * field_c2::at::kSparkStr	0x92c4c0	-	exact	EffectKind30_Sparks	unsigned char	0
-site	src/game/effect/effect_kind_34.cpp	728	record	SetUL	p + 0	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	729	record	SetUL	p + 4	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	730	record	SetUL	p + 8	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	731	record	SetUL	p + 0x10	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	732	record	SetUL	p + 0x14	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	733	record	SetUL	p + 0x18	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	735	record	SetUL	p + 0x18	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	735	record	UL	p + 0x18	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	749	global	At	EffectKind30_Sparks_addr + 0x4 + i * field_c2::at::kSparkStr	0x92c4c0	-	exact	EffectKind30_Sparks	unsigned char	0
+site	src/game/effect/effect_kind_34.cpp	104	global	At	AreaMap_Header_addr + 0x2	0x8cb582	-	inside	AreaMap_Header+0x2	unsigned char	0
+site	src/game/effect/effect_kind_34.cpp	105	record	At	AddressOfFieldC1(AreaMap_Header) + static_cast<U>(index) * 2	-	via=AddressOfFieldC1	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	145	record	At	table + 4 * state	-	param	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	162	record	SetUL	e + 0x34	-	param	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	162	record	UL	s + 0x34	-	param	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	163	record	SetUL	e + 0x38	-	param	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	163	record	UL	s + 0x38	-	param	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	164	record	SetUL	e + 0x3C	-	param	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	164	record	UL	s + 0x3C	-	param	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	199	global	At	ObjTrio_addr + s[0xB] * field_c2::at::kMemberStride	0x802d40	-	exact	ObjTrio	records::PartyMember	0
+site	src/game/effect/effect_kind_34.cpp	286	global	At	Gfx_ClutStripSource_addr + 0x1ec0	0x80d440	-	inside	Gfx_ClutStripSource+0x1ec0	unsigned short	0
+site	src/game/effect/effect_kind_34.cpp	291	global	At	MoveCmd_F9Steps_addr + 8u * rv::Bytes(o)[8]	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
+site	src/game/effect/effect_kind_34.cpp	291	record	Bytes	rv::Bytes(o)	-	base=o	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	293	global	At	MoveCmd_F9Steps_addr + 4 + 8u * rv::Bytes(o)[8]	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
+site	src/game/effect/effect_kind_34.cpp	293	record	Bytes	rv::Bytes(o)	-	base=o	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	310	record	Bytes	rv::Bytes(o)	-	base=o	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	310	record	Bytes	rv::Bytes(o)	-	base=o	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	313	record	Bytes	rv::Bytes(o)	-	base=o	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	347	record	Bytes	rv::Bytes(ObjTrio)	-	base=ObjTrio	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	357	record	Bytes	rv::Bytes(src)	-	base=src	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	399	record	L	desc + 8	-	base=Area_Descriptors	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	400	record	At	list + 8u * Cur()[0xB]	-	-	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	433	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	435	global	At	MoveCmd_F9Steps_addr + 8u * rv::Bytes(s)[8]	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
+site	src/game/effect/effect_kind_34.cpp	435	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	437	global	At	MoveCmd_F9Steps_addr + 4 + 8u * rv::Bytes(s)[8]	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
+site	src/game/effect/effect_kind_34.cpp	437	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	451	record	At	s->frames	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	452	global	At	field_c2::at::kModelCopy	0x8c5d80	-	none	-	-	0
+site	src/game/effect/effect_kind_34.cpp	455	record	At	s->script	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	458	global	-	field_c2::at::kModelCopy	0x8c5d80	-	none	-	-	0
+site	src/game/effect/effect_kind_34.cpp	484	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_34.cpp	486	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_34.cpp	508	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_34.cpp	640	global	At	EffectKind30_Shards_addr + i * field_c2::at::kShardStride	0x92bf80	-	exact	EffectKind30_Shards	unsigned char	0
+site	src/game/effect/effect_kind_34.cpp	641	record	SW	face + 0x14	-	via=S;stride=0x28	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	641	record	SW	face + 0xE	-	via=S;stride=0x28	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	641	record	SW	face + 2	-	via=S;stride=0x28	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	641	record	SW	face + 8	-	via=S;stride=0x28	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	641	record	SetWord	r + 0	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	642	record	SW	face + 0x10	-	via=S;stride=0x28	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	642	record	SW	face + 0x16	-	via=S;stride=0x28	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	642	record	SW	face + 0xA	-	via=S;stride=0x28	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	642	record	SW	face + 4	-	via=S;stride=0x28	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	642	record	SetWord	r + 2	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	643	record	SW	face + 0x12	-	via=S;stride=0x28	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	643	record	SW	face + 0x18	-	via=S;stride=0x28	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	643	record	SW	face + 0xC	-	via=S;stride=0x28	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	643	record	SW	face + 6	-	via=S;stride=0x28	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	643	record	SetWord	r + 4	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	647	record	Word	r + 0	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	647	record	SetWord	rel + 0	-	-	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	647	record	Word	v + 0	-	-	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	648	record	Word	r + 2	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	648	record	SetWord	rel + 2	-	-	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	648	record	Word	v + 2	-	-	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	649	record	Word	r + 4	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	649	record	SetWord	rel + 4	-	-	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	649	record	Word	v + 4	-	-	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	651	record	SW	r + 0	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	651	record	SW	r + 2	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	651	record	SW	r + 4	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	653	record	SetWord	r + 0xA	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	653	record	SW	r + 0xA	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	654	record	SetWord	r + 0xC	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	654	record	SW	r + 0xC	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	655	record	SetWord	r + 0x10	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	656	record	SetWord	r + 8	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	656	record	SW	r + 8	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	657	record	SetWord	r + 0x12	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	658	record	SetWord	r + 0x14	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	670	global	At	EffectKind30_Shards_addr + i * field_c2::at::kShardStride	0x92bf80	-	exact	EffectKind30_Shards	unsigned char	0
+site	src/game/effect/effect_kind_34.cpp	671	record	Word	r + 8	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	672	record	SetWord	r + 0xC	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	672	record	Word	r + 0xC	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	673	record	SetWord	r + 0	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	673	record	Word	r + 0	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	674	record	Word	r + 0xC	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	674	record	SetWord	r + 4	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	674	record	Word	r + 4	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	675	record	Word	r + 0xA	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	675	record	SetWord	r + 2	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	675	record	Word	r + 2	-	stride=0x14	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	689	record	SetWord	shard + 0x10	-	-	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	690	record	SetWord	shard + 0x12	-	-	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	691	record	SetWord	shard + 0x14	-	-	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	701	record	Word	shard + 0	-	-	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	701	record	SetWord	v + 0	-	-	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	702	record	Word	shard + 2	-	-	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	702	record	SetWord	v + 2	-	-	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	703	record	Word	shard + 4	-	-	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	703	record	SetWord	v + 4	-	-	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	716	global	At	field_c2::at::kSparkSize	0x92c4c2	-	inside	EffectKind30_Sparks+0x2	unsigned char	0
+site	src/game/effect/effect_kind_34.cpp	718	global	At	EffectKind30_Sparks_addr + 0x4 + i * field_c2::at::kSparkStr	0x92c4c0	-	exact	EffectKind30_Sparks	unsigned char	0
+site	src/game/effect/effect_kind_34.cpp	720	record	SetUL	p + 0	-	stride=0x20	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	721	record	SetUL	p + 4	-	stride=0x20	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	722	record	SetUL	p + 8	-	stride=0x20	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	723	record	SetUL	p + 0x10	-	stride=0x20	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	724	record	SetUL	p + 0x14	-	stride=0x20	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	725	record	SetUL	p + 0x18	-	stride=0x20	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	727	record	SetUL	p + 0x18	-	stride=0x20	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	727	record	UL	p + 0x18	-	stride=0x20	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	741	global	At	EffectKind30_Sparks_addr + 0x4 + i * field_c2::at::kSparkStr	0x92c4c0	-	exact	EffectKind30_Sparks	unsigned char	0
+site	src/game/effect/effect_kind_34.cpp	742	global	At	field_c2::at::kSparkSize	0x92c4c2	-	inside	EffectKind30_Sparks+0x2	unsigned char	0
+site	src/game/effect/effect_kind_34.cpp	745	record	SetUL	p + 0	-	stride=0x20	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	745	record	UL	p + 0	-	stride=0x20	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	745	record	UL	p + 0x10	-	stride=0x20	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	746	record	UL	p + 0x14	-	stride=0x20	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	746	record	SetUL	p + 4	-	stride=0x20	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	746	record	UL	p + 4	-	stride=0x20	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	747	record	UL	p + 0x18	-	stride=0x20	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	747	record	SetUL	p + 8	-	stride=0x20	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	747	record	UL	p + 8	-	stride=0x20	-	-	-	0
 site	src/game/effect/effect_kind_34.cpp	750	global	At	field_c2::at::kSparkSize	0x92c4c2	-	inside	EffectKind30_Sparks+0x2	unsigned char	0
-site	src/game/effect/effect_kind_34.cpp	753	record	SetUL	p + 0	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	753	record	UL	p + 0	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	753	record	UL	p + 0x10	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	754	record	UL	p + 0x14	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	754	record	SetUL	p + 4	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	754	record	UL	p + 4	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	755	record	UL	p + 0x18	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	755	record	SetUL	p + 8	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	755	record	UL	p + 8	-	stride=0x20	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	758	global	At	field_c2::at::kSparkSize	0x92c4c2	-	inside	EffectKind30_Sparks+0x2	unsigned char	0
-site	src/game/effect/effect_kind_34.cpp	758	global	At	field_c2::at::kSparkSize	0x92c4c2	-	inside	EffectKind30_Sparks+0x2	unsigned char	0
-site	src/game/effect/effect_kind_34.cpp	843	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	888	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	889	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	890	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	890	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	891	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	916	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	925	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	947	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	948	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	948	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	981	record	Word	rv::Bytes(s) + 0x14	-	via=Bytes	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1006	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1030	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1030	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1067	record	Word	rv::Bytes(s) + 0x14	-	via=Bytes	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1099	record	Word	rv::Bytes(s) + 0x14	-	via=Bytes	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1123	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1123	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1124	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1125	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1126	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1126	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1127	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1143	record	Word	rv::Bytes(s) + 0x14	-	via=Bytes	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1162	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1164	record	At	AddressOfFieldC2(Field_DirectionSteps) + 8u * rv::Bytes(s)[8	-	via=AddressOfFieldC2	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1164	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1166	record	At	AddressOfFieldC2(Field_DirectionSteps) + 4 + 8u * rv::Bytes(	-	via=AddressOfFieldC2	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	750	global	At	field_c2::at::kSparkSize	0x92c4c2	-	inside	EffectKind30_Sparks+0x2	unsigned char	0
+site	src/game/effect/effect_kind_34.cpp	835	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	880	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	881	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	882	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	882	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	883	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	908	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	917	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	939	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	940	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	940	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	973	record	Word	rv::Bytes(s) + 0x14	-	via=Bytes	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	998	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1022	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1022	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1059	record	Word	rv::Bytes(s) + 0x14	-	via=Bytes	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1091	record	Word	rv::Bytes(s) + 0x14	-	via=Bytes	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1115	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1115	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1116	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1117	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1118	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1118	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1119	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1135	record	Word	rv::Bytes(s) + 0x14	-	via=Bytes	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1154	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1156	record	At	AddressOfFieldC2(Field_DirectionSteps) + 8u * rv::Bytes(s)[8	-	via=AddressOfFieldC2	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1156	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1158	record	At	AddressOfFieldC2(Field_DirectionSteps) + 4 + 8u * rv::Bytes(	-	via=AddressOfFieldC2	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1158	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1161	global	At	MoveCmd_F9Steps_addr + 8u * rv::Bytes(s)[8]	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
+site	src/game/effect/effect_kind_34.cpp	1161	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1163	global	At	MoveCmd_F9Steps_addr + 4 + 8u * rv::Bytes(s)[8]	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
+site	src/game/effect/effect_kind_34.cpp	1163	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1165	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
 site	src/game/effect/effect_kind_34.cpp	1166	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1169	global	At	MoveCmd_F9Steps_addr + 8u * rv::Bytes(s)[8]	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
-site	src/game/effect/effect_kind_34.cpp	1169	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1171	global	At	MoveCmd_F9Steps_addr + 4 + 8u * rv::Bytes(s)[8]	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
-site	src/game/effect/effect_kind_34.cpp	1171	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1173	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1174	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1193	global	At	AreaMap_Header_addr + 0x2	0x8cb582	-	inside	AreaMap_Header+0x2	unsigned char	0
-site	src/game/effect/effect_kind_34.cpp	1194	record	At	AddressOfFieldC2(AreaMap_Header) + cell * 2u	-	via=AddressOfFieldC2	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1207	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1207	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1318	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1321	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1336	record	Bytes	rv::Bytes(e)	-	base=e	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1338	record	Bytes	rv::Bytes(ObjTrio)	-	base=ObjTrio	-	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1413	global	At	rest_3e::at::kNumberFormat	0x5e10c0	-	exact	Area08_MessageFormat	-	0
-site	src/game/effect/effect_kind_34.cpp	1413	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1419	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1440	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1453	global	At	rest_3e::at::kModelCopy	0x8c5d80	-	none	-	-	0
-site	src/game/effect/effect_kind_34.cpp	1459	global	-	rest_3e::at::kModelCopy	0x8c5d80	-	none	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1185	global	At	AreaMap_Header_addr + 0x2	0x8cb582	-	inside	AreaMap_Header+0x2	unsigned char	0
+site	src/game/effect/effect_kind_34.cpp	1186	record	At	AddressOfFieldC2(AreaMap_Header) + cell * 2u	-	via=AddressOfFieldC2	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1199	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1199	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1310	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1313	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1328	record	Bytes	rv::Bytes(e)	-	base=e	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1330	record	Bytes	rv::Bytes(ObjTrio)	-	base=ObjTrio	-	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1405	global	At	rest_3e::at::kNumberFormat	0x5e10c0	-	exact	Area08_MessageFormat	-	0
+site	src/game/effect/effect_kind_34.cpp	1405	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1411	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1432	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1445	global	At	rest_3e::at::kModelCopy	0x8c5d80	-	none	-	-	0
+site	src/game/effect/effect_kind_34.cpp	1451	global	-	rest_3e::at::kModelCopy	0x8c5d80	-	none	-	-	0
 site	src/game/effect/effect_kind_35.cpp	77	record	At	table + 4u * index	-	param	-	-	-	0
 site	src/game/effect/effect_kind_35.cpp	162	record	SW	shard + 0x24	-	-	-	-	-	0
 site	src/game/effect/effect_kind_35.cpp	162	record	SW	shard + 0x24	-	-	-	-	-	0
@@ -13112,77 +13112,77 @@ site	src/game/effect/effect_kind_54.cpp	670	record	SetWord	rect + 6	-	base=Gfx_P
 site	src/game/effect/effect_kind_54.cpp	723	record	SetWord	rect + 2	-	base=Gfx_PacketNext	-	-	-	0
 site	src/game/effect/effect_kind_54.cpp	724	record	SetWord	rect + 4	-	base=Gfx_PacketNext	-	-	-	0
 site	src/game/effect/effect_kind_54.cpp	725	record	SetWord	rect + 6	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	101	global	At	Rest3e_Windows_addr + 8 * j	0x654858	-	exact	Rest3e_Windows	unsigned long	0
-site	src/game/effect/effect_kind_5d.cpp	112	record	Word	w + 4	-	via=Window	-	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	113	record	Word	w + 4	-	via=Window	-	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	116	record	Word	w + 6	-	via=Window	-	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	117	record	Word	w + 6	-	via=Window	-	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	120	record	Word	w + 2	-	via=Window	-	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	408	record	Word	w + 2	-	via=Window	-	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	412	global	W	at::kWindows	0x654858	-	exact	Rest3e_Windows	unsigned long	0
-site	src/game/effect/effect_kind_5d.cpp	418	global	At	at::kStringFormat	0x654900	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	418	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	419	global	ULRest3e	at::kWindows	0x654858	-	exact	Rest3e_Windows	unsigned long	0
-site	src/game/effect/effect_kind_5d.cpp	419	global	W	at::kWindows	0x654858	-	exact	Rest3e_Windows	unsigned long	0
-site	src/game/effect/effect_kind_5d.cpp	419	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	421	global	At	at::kCountFormat	0x65306c	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	421	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	422	global	ULRest3e	at::kWindows	0x654858	-	exact	Rest3e_Windows	unsigned long	0
-site	src/game/effect/effect_kind_5d.cpp	422	global	W	at::kWindows	0x654858	-	exact	Rest3e_Windows	unsigned long	0
-site	src/game/effect/effect_kind_5d.cpp	422	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	424	global	ULRest3e	at::kBoard	0x654868	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	424	global	W	at::kBoard	0x654868	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	493	global	B	at::kCounts	0x903a10	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	504	global	W	at::kBoard	0x654868	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	504	global	W	at::kBoard	0x654868	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	504	global	B	at::kBoard	0x654868	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	504	global	B	at::kBoard	0x654868	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	505	global	ULRest3e	at::kBoard	0x654868	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	505	global	W	at::kBoard	0x654868	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	538	global	B	at::kCounts	0x903a10	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	541	global	B	at::kRows	0x6548bc	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	547	global	W	at::kMarks	0x6548d4	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	548	global	W	at::kMarks	0x6548d4	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	588	global	static_assert	at::kTitle	0x66a098	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	589	global	W	at::kMenuBox	0x654870	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	589	global	W	at::kMenuBox	0x654870	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	589	global	W	at::kMenuBox	0x654870	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	589	global	W	at::kMenuBox	0x654870	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	590	global	At	at::kStringFormat	0x654900	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	590	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	592	global	ULRest3e	at::kMenuBox	0x654870	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	592	global	W	at::kMenuBox	0x654870	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	592	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	598	global	ULRest3e	at::kPanel	0x654880	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	599	global	W	at::kPanel	0x654880	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	600	global	W	at::kPanel	0x654880	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	600	global	W	at::kPanel	0x654880	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	600	global	B	at::kPanel	0x654880	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	600	global	B	at::kPanel	0x654880	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	612	global	W	at::kListBox	0x654878	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	612	global	W	at::kListBox	0x654878	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	612	global	W	at::kListBox	0x654878	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	612	global	W	at::kListBox	0x654878	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	613	global	ULRest3e	at::kListBox	0x654878	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	614	global	W	at::kListBox	0x654878	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	621	global	At	at::kListFormat	0x653ec0	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	621	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	622	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
-site	src/game/effect/effect_kind_5d.cpp	637	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
-site	src/game/effect/effect_kind_5d.cpp	637	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
-site	src/game/effect/effect_kind_5d.cpp	637	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
-site	src/game/effect/effect_kind_5d.cpp	639	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
-site	src/game/effect/effect_kind_5d.cpp	639	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
-site	src/game/effect/effect_kind_5d.cpp	640	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
-site	src/game/effect/effect_kind_5d.cpp	641	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
-site	src/game/effect/effect_kind_5d.cpp	655	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
-site	src/game/effect/effect_kind_5d.cpp	700	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
-site	src/game/effect/effect_kind_5d.cpp	701	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
-site	src/game/effect/effect_kind_5d.cpp	701	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
-site	src/game/effect/effect_kind_5d.cpp	706	global	B	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
-site	src/game/effect/effect_kind_5d.cpp	707	global	B	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
-site	src/game/effect/effect_kind_5d.cpp	708	global	B	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
-site	src/game/effect/effect_kind_5d.cpp	709	global	B	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
+site	src/game/effect/effect_kind_5d.cpp	95	global	At	Rest3e_Windows_addr + 8 * j	0x654858	-	exact	Rest3e_Windows	unsigned long	0
+site	src/game/effect/effect_kind_5d.cpp	106	record	Word	w + 4	-	via=Window	-	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	107	record	Word	w + 4	-	via=Window	-	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	110	record	Word	w + 6	-	via=Window	-	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	111	record	Word	w + 6	-	via=Window	-	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	114	record	Word	w + 2	-	via=Window	-	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	402	record	Word	w + 2	-	via=Window	-	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	406	global	W	at::kWindows	0x654858	-	exact	Rest3e_Windows	unsigned long	0
+site	src/game/effect/effect_kind_5d.cpp	412	global	At	at::kStringFormat	0x654900	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	412	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	413	global	ULRest3e	at::kWindows	0x654858	-	exact	Rest3e_Windows	unsigned long	0
+site	src/game/effect/effect_kind_5d.cpp	413	global	W	at::kWindows	0x654858	-	exact	Rest3e_Windows	unsigned long	0
+site	src/game/effect/effect_kind_5d.cpp	413	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	415	global	At	at::kCountFormat	0x65306c	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	415	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	416	global	ULRest3e	at::kWindows	0x654858	-	exact	Rest3e_Windows	unsigned long	0
+site	src/game/effect/effect_kind_5d.cpp	416	global	W	at::kWindows	0x654858	-	exact	Rest3e_Windows	unsigned long	0
+site	src/game/effect/effect_kind_5d.cpp	416	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	418	global	ULRest3e	at::kBoard	0x654868	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	418	global	W	at::kBoard	0x654868	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	487	global	B	at::kCounts	0x903a10	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	498	global	W	at::kBoard	0x654868	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	498	global	W	at::kBoard	0x654868	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	498	global	B	at::kBoard	0x654868	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	498	global	B	at::kBoard	0x654868	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	499	global	ULRest3e	at::kBoard	0x654868	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	499	global	W	at::kBoard	0x654868	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	532	global	B	at::kCounts	0x903a10	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	535	global	B	at::kRows	0x6548bc	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	541	global	W	at::kMarks	0x6548d4	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	542	global	W	at::kMarks	0x6548d4	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	582	global	static_assert	at::kTitle	0x66a098	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	583	global	W	at::kMenuBox	0x654870	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	583	global	W	at::kMenuBox	0x654870	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	583	global	W	at::kMenuBox	0x654870	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	583	global	W	at::kMenuBox	0x654870	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	584	global	At	at::kStringFormat	0x654900	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	584	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	586	global	ULRest3e	at::kMenuBox	0x654870	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	586	global	W	at::kMenuBox	0x654870	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	586	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	592	global	ULRest3e	at::kPanel	0x654880	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	593	global	W	at::kPanel	0x654880	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	594	global	W	at::kPanel	0x654880	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	594	global	W	at::kPanel	0x654880	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	594	global	B	at::kPanel	0x654880	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	594	global	B	at::kPanel	0x654880	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	606	global	W	at::kListBox	0x654878	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	606	global	W	at::kListBox	0x654878	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	606	global	W	at::kListBox	0x654878	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	606	global	W	at::kListBox	0x654878	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	607	global	ULRest3e	at::kListBox	0x654878	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	608	global	W	at::kListBox	0x654878	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	615	global	At	at::kListFormat	0x653ec0	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	615	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	616	global	At	rest_3e::at::kText	0x904ba0	-	none	-	-	0
+site	src/game/effect/effect_kind_5d.cpp	631	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
+site	src/game/effect/effect_kind_5d.cpp	631	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
+site	src/game/effect/effect_kind_5d.cpp	631	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
+site	src/game/effect/effect_kind_5d.cpp	633	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
+site	src/game/effect/effect_kind_5d.cpp	633	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
+site	src/game/effect/effect_kind_5d.cpp	634	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
+site	src/game/effect/effect_kind_5d.cpp	635	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
+site	src/game/effect/effect_kind_5d.cpp	649	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
+site	src/game/effect/effect_kind_5d.cpp	694	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
+site	src/game/effect/effect_kind_5d.cpp	695	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
+site	src/game/effect/effect_kind_5d.cpp	695	global	W	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
+site	src/game/effect/effect_kind_5d.cpp	700	global	B	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
+site	src/game/effect/effect_kind_5d.cpp	701	global	B	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
+site	src/game/effect/effect_kind_5d.cpp	702	global	B	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
+site	src/game/effect/effect_kind_5d.cpp	703	global	B	at::kPanelBox	0x654888	-	exact	Rest3e_PanelBox	unsigned short	0
 site	src/game/effect/effect_kind_5f.cpp	83	record	UL	from + i	-	-	-	-	-	0
 site	src/game/effect/effect_kind_5f.cpp	83	record	SetUL	to + i	-	-	-	-	-	0
 site	src/game/effect/effect_kind_5f.cpp	130	record	SetUL	S() + offset	-	via=S	-	-	-	0
@@ -13319,69 +13319,69 @@ site	src/game/effect/effect_kind_64.cpp	1299	global	At	EffectKind30_Shards_addr 
 site	src/game/effect/effect_kind_65.cpp	54	record	UL	table + 4 * index	-	-	-	-	-	0
 site	src/game/effect/effect_kind_65.cpp	104	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
 site	src/game/effect/effect_kind_65.cpp	123	global	B	at::kShakeSteps	0x6549e8	-	exact	EffectKind65_ShakeSteps	signed char	0
-site	src/game/effect/effect_kind_66.cpp	96	record	At	table + 4 * index	-	param	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	156	global	W	at::kKind66Rect	0x654750	-	none	-	-	0
-site	src/game/effect/effect_kind_66.cpp	157	global	ULEffect2g	at::kKind66Rect	0x654750	-	none	-	-	0
-site	src/game/effect/effect_kind_66.cpp	164	global	W	at::kKind66Rect	0x654750	-	none	-	-	0
-site	src/game/effect/effect_kind_66.cpp	164	global	W	at::kKind66Rect	0x654750	-	none	-	-	0
-site	src/game/effect/effect_kind_66.cpp	165	global	B	at::kKind66Rect	0x654750	-	none	-	-	0
-site	src/game/effect/effect_kind_66.cpp	165	global	B	at::kKind66Rect	0x654750	-	none	-	-	0
-site	src/game/effect/effect_kind_66.cpp	210	record	UL	S() + 0x38	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	211	record	UL	S() + 0x3C	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	215	record	UL	s + 0x14	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	225	record	UL	s + 0x34	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	226	record	UL	s + 0x38	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	227	record	SW	s + 0x3E	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	234	record	SetUL	prim + 0xC	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	235	record	SetUL	prim + 0x1C	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	243	record	UL	prim + 0x3C	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	246	record	SetUL	prim + 0x3C	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	248	record	SetUL	prim + 0x2C	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	263	record	UL	s + 0x60	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	274	record	UL	t2 + 0x34	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	274	record	UL	t2 + 0x38	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	288	record	SetWord	rect + 2	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	289	record	SetWord	rect + 4	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	290	record	SetWord	rect + 6	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	293	record	UL	s + 0x34	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	293	record	UL	s + 0x38	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	311	global	At	at::kCounter3	0x90384b	-	none	-	-	0
-site	src/game/effect/effect_kind_66.cpp	346	global	At	at::kCounter3	0x90384b	-	none	-	-	0
-site	src/game/effect/effect_kind_66.cpp	354	global	At	Sprite_ObjectsExtra_addr + 0x34	0x802034	-	inside	Sprite_ObjectsExtra+0x34	records::SpriteObject	0
-site	src/game/effect/effect_kind_66.cpp	356	record	UL	extra + 4	-	-	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	357	record	UL	extra + 8	-	-	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	413	global	At	at::kMessageWord	0x7dee48	-	none	-	-	0
-site	src/game/effect/effect_kind_66.cpp	474	global	W	at::kMessageWord	0x7dee48	-	none	-	-	0
-site	src/game/effect/effect_kind_66.cpp	500	global	-	at::kKind66Places	0x654770	-	none	-	-	0
-site	src/game/effect/effect_kind_66.cpp	501	record	W	place_at + 2	-	table=0x654770	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	502	record	W	place_at + 4	-	table=0x654770	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	502	record	W	place_at + 6	-	table=0x654770	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	511	global	-	at::kKind66Pieces	0x654788	-	none	-	-	0
-site	src/game/effect/effect_kind_66.cpp	512	record	B	uv + 1	-	table=0x654788	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	512	record	B	uv + 2	-	table=0x654788	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	512	record	B	uv + 3	-	table=0x654788	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	538	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_66.cpp	552	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_66.cpp	575	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/effect/effect_kind_66.cpp	610	record	SetWord	v + 0x18	-	base=Prim_VertexScratch	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	611	record	SetWord	v + 0x10	-	base=Prim_VertexScratch	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	612	record	SetWord	v + 8	-	base=Prim_VertexScratch	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	613	record	SetWord	v + 0x1A	-	base=Prim_VertexScratch	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	614	record	SetWord	v + 0xA	-	base=Prim_VertexScratch	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	617	record	SetWord	v + 0x12	-	base=Prim_VertexScratch	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	618	record	SetWord	v + 2	-	base=Prim_VertexScratch	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	619	record	Word	s + 0x3C	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	619	record	SetWord	v + 0xC	-	base=Prim_VertexScratch	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	620	record	Word	s + 0x3C	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	620	record	SetWord	v + 4	-	base=Prim_VertexScratch	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	621	record	Word	s + 0x3C	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	621	record	SetWord	v + 0x1C	-	base=Prim_VertexScratch	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	622	record	Word	s + 0x3C	-	via=S	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	622	record	SetWord	v + 0x14	-	base=Prim_VertexScratch	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	633	record	SetWord	v + 0x18	-	base=Prim_VertexScratch	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	634	record	SetWord	v + 0x10	-	base=Prim_VertexScratch	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	636	record	SetWord	v + 0x1C	-	base=Prim_VertexScratch	-	-	-	0
-site	src/game/effect/effect_kind_66.cpp	637	record	SetWord	v + 0x14	-	base=Prim_VertexScratch	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	72	record	At	table + 4 * index	-	param	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	132	global	W	at::kKind66Rect	0x654750	-	none	-	-	0
+site	src/game/effect/effect_kind_66.cpp	133	global	ULEffect2g	at::kKind66Rect	0x654750	-	none	-	-	0
+site	src/game/effect/effect_kind_66.cpp	140	global	W	at::kKind66Rect	0x654750	-	none	-	-	0
+site	src/game/effect/effect_kind_66.cpp	140	global	W	at::kKind66Rect	0x654750	-	none	-	-	0
+site	src/game/effect/effect_kind_66.cpp	141	global	B	at::kKind66Rect	0x654750	-	none	-	-	0
+site	src/game/effect/effect_kind_66.cpp	141	global	B	at::kKind66Rect	0x654750	-	none	-	-	0
+site	src/game/effect/effect_kind_66.cpp	186	record	UL	S() + 0x38	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	187	record	UL	S() + 0x3C	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	191	record	UL	s + 0x14	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	201	record	UL	s + 0x34	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	202	record	UL	s + 0x38	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	203	record	SW	s + 0x3E	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	212	record	SetUL	prim + 0xC	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	213	record	SetUL	prim + 0x1C	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	222	record	UL	prim + 0x3C	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	225	record	SetUL	prim + 0x3C	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	227	record	SetUL	prim + 0x2C	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	243	record	UL	s + 0x60	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	254	record	UL	t2 + 0x34	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	254	record	UL	t2 + 0x38	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	268	record	SetWord	rect + 2	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	269	record	SetWord	rect + 4	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	270	record	SetWord	rect + 6	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	273	record	UL	s + 0x34	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	273	record	UL	s + 0x38	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	291	global	At	at::kCounter3	0x90384b	-	none	-	-	0
+site	src/game/effect/effect_kind_66.cpp	326	global	At	at::kCounter3	0x90384b	-	none	-	-	0
+site	src/game/effect/effect_kind_66.cpp	334	global	At	Sprite_ObjectsExtra_addr + 0x34	0x802034	-	inside	Sprite_ObjectsExtra+0x34	records::SpriteObject	0
+site	src/game/effect/effect_kind_66.cpp	336	record	UL	extra + 4	-	-	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	337	record	UL	extra + 8	-	-	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	393	global	At	at::kMessageWord	0x7dee48	-	none	-	-	0
+site	src/game/effect/effect_kind_66.cpp	454	global	W	at::kMessageWord	0x7dee48	-	none	-	-	0
+site	src/game/effect/effect_kind_66.cpp	480	global	-	at::kKind66Places	0x654770	-	none	-	-	0
+site	src/game/effect/effect_kind_66.cpp	481	record	W	place_at + 2	-	table=0x654770	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	482	record	W	place_at + 4	-	table=0x654770	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	482	record	W	place_at + 6	-	table=0x654770	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	491	global	-	at::kKind66Pieces	0x654788	-	none	-	-	0
+site	src/game/effect/effect_kind_66.cpp	492	record	B	uv + 1	-	table=0x654788	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	492	record	B	uv + 2	-	table=0x654788	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	492	record	B	uv + 3	-	table=0x654788	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	518	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_66.cpp	532	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_66.cpp	555	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/effect/effect_kind_66.cpp	590	record	SetWord	v + 0x18	-	base=Prim_VertexScratch	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	591	record	SetWord	v + 0x10	-	base=Prim_VertexScratch	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	592	record	SetWord	v + 8	-	base=Prim_VertexScratch	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	593	record	SetWord	v + 0x1A	-	base=Prim_VertexScratch	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	594	record	SetWord	v + 0xA	-	base=Prim_VertexScratch	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	597	record	SetWord	v + 0x12	-	base=Prim_VertexScratch	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	598	record	SetWord	v + 2	-	base=Prim_VertexScratch	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	599	record	Word	s + 0x3C	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	599	record	SetWord	v + 0xC	-	base=Prim_VertexScratch	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	600	record	Word	s + 0x3C	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	600	record	SetWord	v + 4	-	base=Prim_VertexScratch	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	601	record	Word	s + 0x3C	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	601	record	SetWord	v + 0x1C	-	base=Prim_VertexScratch	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	602	record	Word	s + 0x3C	-	via=S	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	602	record	SetWord	v + 0x14	-	base=Prim_VertexScratch	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	613	record	SetWord	v + 0x18	-	base=Prim_VertexScratch	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	614	record	SetWord	v + 0x10	-	base=Prim_VertexScratch	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	616	record	SetWord	v + 0x1C	-	base=Prim_VertexScratch	-	-	-	0
+site	src/game/effect/effect_kind_66.cpp	617	record	SetWord	v + 0x14	-	base=Prim_VertexScratch	-	-	-	0
 site	src/game/effect/effect_kind_69.cpp	102	record	UL	table + 4 * index	-	-	-	-	-	0
 site	src/game/effect/effect_kind_69.cpp	129	record	UL	s + 0x34	-	-	-	-	-	0
 site	src/game/effect/effect_kind_69.cpp	130	record	UL	s + 0x38	-	-	-	-	-	0
@@ -14453,6 +14453,21 @@ site	src/game/effect/effect_specks.cpp	102	record	Long	S() + 0x3C	-	via=S	-	-	-	
 site	src/game/effect/effect_specks.cpp	121	record	UL	speck + 4	-	param	-	-	-	0
 site	src/game/effect/effect_specks.cpp	121	record	UL	speck + 8	-	param	-	-	-	0
 site	src/game/effect/effect_x2e_fuzz.cpp	239	global	-	effect_2c::at::kPixels	0x92ec80	-	none	-	-	1
+site	src/game/effect/effect_x3b_fuzz.cpp	345	record	SetWord	sh::EffectRecord(r) + 0x36	-	via=EffectRecord	-	-	-	1
+site	src/game/effect/effect_x3b_fuzz.cpp	350	record	SetLong	s + 0x18	-	base=Sprite_Current	-	-	-	1
+site	src/game/effect/effect_x3b_fuzz.cpp	351	global	Mem	Sprite_ObjectsExtra_addr + effect_2f::at::kSpriteStride * (L	0x802000	-	exact	Sprite_ObjectsExtra	records::SpriteObject	1
+site	src/game/effect/effect_x3b_fuzz.cpp	351	record	Long	s + 0x18	-	base=Sprite_Current	-	-	-	1
+site	src/game/effect/effect_x3b_fuzz.cpp	352	global	Mem	Sprite_ObjectsExtra_addr + effect_2f::at::kSpriteStride * (L	0x802000	-	exact	Sprite_ObjectsExtra	records::SpriteObject	1
+site	src/game/effect/effect_x3b_fuzz.cpp	352	record	Long	s + 0x18	-	base=Sprite_Current	-	-	-	1
+site	src/game/effect/effect_x3b_fuzz.cpp	359	global	Mem	Effect6c_OffsetX_addr	0x903828	-	exact	Effect6c_OffsetX	float	1
+site	src/game/effect/effect_x3b_fuzz.cpp	360	global	Mem	Effect6c_OffsetY_addr	0x90382c	-	exact	Effect6c_OffsetY	float	1
+site	src/game/effect/effect_x3b_fuzz.cpp	365	global	Mem	ObjTrio_addr + 0x2	0x802d42	-	inside	ObjTrio+0x2	records::PartyMember	1
+site	src/game/effect/effect_x3b_fuzz.cpp	366	global	Mem	ObjTrio_addr + 0x14	0x802d54	-	inside	ObjTrio+0x14	records::PartyMember	1
+site	src/game/effect/effect_x3b_fuzz.cpp	367	global	Mem	ObjTrio_addr + 0x4b	0x802d8b	-	inside	ObjTrio+0x4b	records::PartyMember	1
+site	src/game/effect/effect_x3b_fuzz.cpp	373	global	Mem	Rest3e_PanelBox_addr	0x654888	-	exact	Rest3e_PanelBox	unsigned short	1
+site	src/game/effect/effect_x3b_fuzz.cpp	374	record	SetWord	box + 2 * i	-	-	-	-	-	1
+site	src/game/effect/effect_x3b_fuzz.cpp	376	record	SetWord	box + 4	-	-	-	-	-	1
+site	src/game/effect/effect_x3b_fuzz.cpp	377	record	SetWord	box + 6	-	-	-	-	-	1
 site	src/game/effect/effect_x3f_fuzz.cpp	207	global	-	at::kPoolEnd	0x92d410	-	none	-	-	1
 site	src/game/effect/effect_x87c_fuzz.cpp	294	global	Mem	EffectKind30_Shards_addr + effect_3d::at::kTrailStride * i	0x92bf80	-	exact	EffectKind30_Shards	unsigned char	1
 site	src/game/effect/effect_x87c_fuzz.cpp	342	record	SetLong	e + 0x64	-	via=Rec	-	-	-	1
@@ -28385,8 +28400,8 @@ const	kCullLeft	0x5c4210	data	1	src/game/effect_5b_callees.h:22(effect_5b::at)	-
 const	kSpriteXLo	0x5c4210	data	1	src/game/battle_e6_callees.h:114(battle_e6::at)	-	-	none	-	at
 const	kScreenHigh	0x5c4228	data	1	src/game/effect_5d_callees.h:33(effect_5d::at)	-	-	none	-	at
 const	kScreenLow	0x5c422c	data	1	src/game/effect_5d_callees.h:34(effect_5d::at)	-	-	none	-	at
-const	kNarrowYFloat	0x5c4238	data	1	src/game/effect/rest_3g.cpp:129((anon))	AreaMapBD_NarrowYBound	data	exact	float	module
-const	kWideYFloat	0x5c4244	data	1	src/game/effect/rest_3g.cpp:129((anon))	AreaMapBD_WideYBound	data	exact	float	module
+const	kNarrowYFloat	0x5c4238	data	1	src/game/effect/rest_3g.cpp:122((anon))	AreaMapBD_NarrowYBound	data	exact	float	module
+const	kWideYFloat	0x5c4244	data	1	src/game/effect/rest_3g.cpp:122((anon))	AreaMapBD_WideYBound	data	exact	float	module
 const	kEightyNine	0x5c4248	data	1	src/game/effect_6c_callees.h:76(effect_6c::at)	-	-	none	-	at
 const	kNinety	0x5c424c	data	1	src/game/effect_6c_callees.h:77(effect_6c::at)	-	-	none	-	at
 const	kPieceScale	0x5c4250	data	1	src/game/effect_6c_callees.h:74(effect_6c::at)	-	-	none	-	at
@@ -29291,7 +29306,7 @@ const	kMasterMark	0x66a2d8	data	1	src/game/rest_2h_callees.h:63(rest_2h::at)	-	-
 const	kGlyphPointers	0x66a2fc	data	1	src/game/core/title.cpp:1521((anon))	-	-	none	-	module
 const	kLabelTexts	0x66a2fc	data	1	src/game/effect_1a_callees.h:59(effect_1a::at)	-	-	none	-	at
 const	kStandInStrings	0x66a2fc	data	1	src/game/area/world_map_ours.cpp:168((anon))	-	-	none	-	module
-const	kStandIns	0x66a2fc	data	3	src/game/effect/effect_kind_5d.cpp:214((anon)::dock);src/game/text/shoulder_glyphs.cpp:133(shoulder_glyphs);src/game/text/text_draw.cpp:59((anon))	-	-	none	-	module
+const	kStandIns	0x66a2fc	data	3	src/game/effect/effect_kind_5d.cpp:208((anon)::dock);src/game/text/shoulder_glyphs.cpp:133(shoulder_glyphs);src/game/text/text_draw.cpp:59((anon))	-	-	none	-	module
 const	kLabel2	0x66a31c	data	1	src/game/magic/identify.cpp:55((anon))	-	-	none	-	module
 const	kMoneyLabel	0x66a31c	data	1	src/game/menu_windows_callees.h:82(menu_windows::at)	-	-	none	-	at
 const	kZennyUnit	0x66a31c	data	2	src/game/battle_result_callees.h:73(battle_result::at);src/game/rest_4c_callees.h:79(rest_4c::at)	-	-	none	-	at
@@ -30708,26 +30723,26 @@ const	kEPresent	0xffffff80	value	1	src/game/battle_damage_callees.h:49(battle_da
 const	kECureId	0xffffff85	value	1	src/game/battle_damage_callees.h:50(battle_damage::at)	-	-	-	-	at
 const	kPPresent	0xfffffff0	value	1	src/game/battle_damage_callees.h:23(battle_damage::at)	-	-	-	-	at
 const	kPCureId	0xfffffff5	value	1	src/game/battle_damage_callees.h:24(battle_damage::at)	-	-	-	-	at
-#count sites	27215
-#count sites_global	17675
-#count sites_global_at	7889
-#count sites_global_module	9786
-#count sites_record	8970
+#count sites	27230
+#count sites_global	17683
+#count sites_global_at	7891
+#count sites_global_module	9792
+#count sites_record	8977
 #count sites_raw	570
-#count sites_in_fuzz	8955
-#count files_with_sites	885
-#count files_with_record_sites	715
+#count sites_in_fuzz	8970
+#count files_with_sites	886
+#count files_with_record_sites	716
 #count record_sites_with_stride	634
-#count record_sites_with_table_or_base	3702
+#count record_sites_with_table_or_base	3705
 #count record_sites_on_named_pointer	171
-#count record_sites_on_helper_call	673
+#count record_sites_on_helper_call	674
 #count record_sites_offset_into_constant	1612
-#count record_sites_via_helper	2377
+#count record_sites_via_helper	2378
 #count record_sites_param	714
-#count record_sites_family_unknown	1743
+#count record_sites_family_unknown	1746
 #count record_strides	0x28:186 0x4:73 0x14:51 0x8:45 0xa4:40 0x84:32 0x20:31 0x18:29 0xc:23 0x14c:19 0x3:15 0x10:13
-#count global_sites_covered_exact	9146
-#count global_sites_covered_inside	2372
+#count global_sites_covered_exact	9151
+#count global_sites_covered_inside	2375
 #count global_sites_uncovered	6155
 #count global_sites_ambiguous	2
 #count at_refs_struct_or_array	502
