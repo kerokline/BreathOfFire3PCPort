@@ -5,7 +5,8 @@
 `133acb6a`; section 8 says what was built, what differs from sections 3 to 5,
 and what was run). Unit Y2b is built (2026-12-04, the laptop, branch
 `yield/y2b` off `main` `e0c7c3ed`; section 9). Unit Y2c is built (2026-12-05,
-the laptop, branch `yield/y2c` off `main` `d25140cc`; section 10).** Y2d is not built. Sections 0 to 7 are the design
+the laptop, branch `yield/y2c` off `main` `d25140cc`; section 10). Unit Y2d is built (2026-12-05, the laptop, branch
+`yield/y2d` off `main` `a0b8edbb`; section 12).** Sections 0 to 7 are the design
 note as the owner answered it, read against `quicksave/y2-design` off
 `quicksave/y1-transition` `d475773c` with nothing built or run: every count
 there is a reading of the source, and section 7 says what was not checked.
@@ -971,5 +972,159 @@ incremental. The scripts are in `~/bof3x-runs/y2c/bin/` (`census.sh`,
 - **`ObjectTag`** compared narrowed addresses in the first ELF and compares
   pointers in the final one (`width_census.py --check` flagged the narrowing);
   the second set of takes is on the final ELF.
+- The moved base (`BOF3X_IMAGEBASE`); loads across builds (B3's matrix).
+- `linux_tree.py --check`, `fnptr_census.py --check`: CI's.
+
+## 12. Unit Y2d, the leader, as built (2026-12-05)
+
+Branch `yield/y2d` off `main` `a0b8edbb` (Y2c merged, PR #327; the ending
+recipes, PR #328), on the laptop (the Linux x86-64 ELF, the based image).
+Section 11 (Y2b-r's takes) is on the round's branch `x87/round` (PR #324),
+not on `main` yet. The fishing panel's stage 8, leaf L1, yields through the
+frame list, and the frames above it are marked: the members' frame's leader
+call and mode 8's two calls of the field frame that hold it. **No ledger
+entry: no behaviour changes** (12.3). The outputs are outside the tree, in
+`~/bof3x-runs/y2d/` on the laptop (they hold game data): `elf_y2d/` this
+branch's ELF, `elf_main` a link to Y2c's (the same `src/` as `main`
+`a0b8edbb`), `census/` the census runs, `qs/` the takes and their recipes,
+`sh/` the state-hash runs, `bin/` the scripts.
+
+### 12.1 What was built
+
+| Piece | Where | What |
+|---|---|---|
+| Leaf L1 | `fishing_panel.cpp` `FishingPanel_S8Leave`, `FishingS8LeaveAfterSleep` | the step's sleep is `Task_YieldFrames(kLeafFishingS8Leave, nullptr, 0, 1, SH_CALL(Task_Sleep))`; the camera, the view, the effects, `Transition_Start(3)`, the animation and `+3 = 1` are the rest. Outside: 1 |
+| Frame 1 | `field_3.cpp` `Field_MembersFrame`, `MembersFrameAfterLeader` | the leader's call marked; the rest is members 2 and 3, their flags and the count read again as before. Outside: 4, 7, 31 |
+| Frame 31 | `fishing_panel.cpp` `GameMode8_Frame`, `Mode8FrameAfterMembers` | the members' call marked; the rest is the frame from the panel on. Outside: the body (mode 8's step 1), 32 |
+| Frame 32 | `transition.cpp` `GameMode8_Enter`, `Mode8EnterAfterFrame` | mode 8's step 0 calls `GameMode8_Frame` once with work after it (the flags, `Game_Step`); marked, so that a yield under it is not read as one under step 1. The rest is that work. Outside: the body |
+| The census | `tools/task_census.py` `FRAME_FUNCTIONS` | the four ids' functions; `--callers` prints its offsets rebased on a PIE ELF (the names were right, the offsets were the run's addresses) |
+| The audit | `analysis/yield_audit.tsv` | the stage-8 row is site 27, at the line of its `Task_YieldFrames` |
+
+**The ids.** Section 1.4 numbers the frames 1 to 30; mode 8's two callers
+are 1.3's and take 31 and 32. The leaf is 101 (100 + L1).
+
+**Frames 2 and 14 are not built.** Section 5 gives Y2d frames 1, 2 and 14:
+
+- **Frame 2** (`Field_PartyFirstFrame` after `leader_frame()`) has one
+  caller, `Area_Enter`, which keeps 10 bytes across it (1.3): no list holds
+  it, so the frame would have no outside to stand under.
+- **Frame 14** (`Field_PassageTrigger` after `Field_ObjectTrigger`) has no
+  leaf under it that a route reaches, and its object would need a tag for
+  the passage record on its stack (10.2).
+- **Neither is a wrong resume.** A yield under `Field_PartyFirstFrame` has no
+  frame 1 directly outside its leaf, and one under `Field_PassageTrigger`
+  has no frame 13 (a passage record has no tag, so frame 13 marks nothing).
+  Each is no path and sleeps at no site, as before this unit.
+
+**The members' other callers** (`Mode11_FieldFrame`, `Party_PlacesByList`,
+`Area_Enter`; 1.3) are not marked. A yield under one has frame 1 under the
+body or under a frame its row does not list, so it is no path. The
+owner's answer 4 (section 6) keeps them so until a route reaches one.
+
+### 12.2 What sections 3 to 11 did not have
+
+- **Mode 8 needs two frames, not one.** Section 1.3 lists `GameMode8_Frame` as
+  a caller of `Field_MembersFrame`. Its own callers are mode 8's step 1 (from
+  the body, last) and step 0, `GameMode8_Enter`, which has work after its
+  call. With step 0 unmarked, a yield under it would pack as one under step 1
+  and its resume would skip step 0's rest. Frame 32 marks it.
+- **The leader's state dispatch, the panel's stage and step dispatches are
+  all last calls** (`Field_LeaderFrame` `field_4.cpp`,
+  `FishingPanel_Run`, `FishingPanel_S8`, `Run`), as 1.2 read; the census's
+  chain shows none of them (12.4).
+
+### 12.3 No behaviour changes
+
+Each changed function calls what it called, in the order it called it,
+through the same callees: the mark is a static of ours around the call, and
+the rest is the same text moved into a function the original calls next.
+`Field_MembersFrame`'s flags are read through one helper where a lambda read
+them before, at the same points. The stage's sleep is the same
+`SH_CALL(Task_Sleep)`, called once with 1 by `Task_YieldFrames`. The writes
+added are to `g_frames`, `Task_FrameDepth` and `g_entries`, outside the span.
+A take that stands in stage 8's sleep under a marked chain is portable now;
+before this unit it was "not portable".
+
+### 12.4 Measured (2026-12-05, the laptop)
+
+The branch's ELF built in the main checkout, incremental. The scripts are in
+`~/bof3x-runs/y2d/bin/` (`census.sh`, `qs.sh` the take and its portable load,
+`qsx.sh` the same take loaded exact, `sh.sh` a state-hash run, `batch.sh`
+the state-hash gate). The recipes play at the default text speed (the
+owner's recordings; Y2c's `genmelFlier` used `BOF3X_TEXT_SPEED=1`).
+
+- **The build** (`cmake --build build-linux-x86_64 -j 2`): clean; its seven
+  warnings are the files' own, as in 10.4.
+- **The self-test** (`BOF3X_SELFTEST_ONLY=1`): exit 0, 10,479 log lines,
+  `snapshot: self-test passed`, the table's test among it (36 chains now:
+  L1's seven - under 4 by its four outsides, under 7, under 31 by its two).
+- **The census reaches the leaf on both recipes.** `fishFails.txt` and
+  `fishFails2.txt` with `BOF3X_TASKCENSUS`, `task_census.py --sites`: task 0
+  stands at site 27 for one frame at each failed cast - Frame_Counter 1,444,
+  3,390 and 4,723 on `fishFails` (two at stage 7, one at stage 6: 3e),
+  3,132 on `fishFails2` (stage 5) - with one chain:
+
+  `Task_YieldFrames+0x1e9 < FishingPanel_S8Leave+0x95 < Field_MembersFrame+0x139 < GameMode8_Frame+0x77 < CodeLookup+0x8 < GameMode8_Run+0xd0 < FieldTaskLoop+0x5f`
+
+  (`--callers`; `CodeLookup+0x8` is the step dispatch's lookup, a stale word
+  as in 9.4). Task 0 carries its site on every frame and the frame check
+  agrees with each list. Each route's report has 3 disagreeing frames, all
+  task 2's: a
+  `Transition_FadeSub` row whose chain the census names under
+  `Transition_Kind11`, the naming gap 11.5 lists; not this unit's.
+- **Takes, loaded portable and exact.** `quicksave_check.py make` at recipe
+  frames 3,389 and 4,722 of `fishFails` and 3,131 of `fishFails2` (F6 in place
+  of the frame; recipe frame 1,443, the first cast's, holds the confirm
+  press and cannot be replaced). Each take stands at the leaf's Frame_Counter,
+  its TASKS record holds task 0 at site 27 with the list **`03 65 01 1F`**
+  (L1; 1; 31: the leaf under the members' frame under mode 8's frame) and
+  tasks 1 to 3 free. Each was loaded in a fresh process at frame 0 with
+  `BOF3X_QSPORTABLE=1` (`restored PORTABLE ... tasks 0 site 27`) and played
+  on to the recipe's end:
+
+  | Take | Portable load against the live run | Exact load against the live run | Portable against exact |
+  |---|---|---|---|
+  | `fishFails` 3,390 | **equal, 1,693 ticks** | equal, 1,693 ticks | **identical, 1,694 ticks** |
+  | `fishFails` 4,723 | **equal, 384 ticks** | | |
+  | `fishFails2` 3,132 | **equal, 97 ticks** | | |
+
+  Unlike L2's jingle (10.4), nothing here waits on a stream: the loads match
+  the live run to the routes' ends. By the list, a portable load's
+  `ResumeFrames` runs L1's rest, then frame 1's (members 2 and 3), then frame
+  31's (the panel and the rest of mode 8's frame); the exact load runs the
+  same code from the restored stack.
+- **The state hash against `main`** (10.4's form: headless, `--direct`,
+  en-US, `orig6`'s conditions, the skip list, the census probe on; one run
+  of each ELF a route, one game at a time, `statehash.py diff`), 3d's eight
+  routes:
+
+  | Route | Ticks | `main` against this branch |
+  |---|--:|---|
+  | `combat` | 2,602 | **identical** |
+  | `worldMapAndAreaTransition` | 2,113 | **identical** |
+  | `menu_screens` | 1,729 | **identical** |
+  | `cutsceneAndNue` | 7,410 | **identical** |
+  | `masterAndManillo` | 5,505 | **identical** |
+  | `shisuMinigame` | 4,583 | **identical** |
+  | `bridgeWalk` | 2,074 | **identical** |
+  | `bossAndFlash` | 5,505 | **identical** |
+
+  (`shisuMinigame` ends in exit code 1 on both ELFs: its own `quit` step.)
+- **The source censuses** (10.4's list): all ok; `typed_left.py --check`
+  "0 new sites, 3 keys gone", as on `main`. No `typed_left` row moved: the
+  three in `GameMode8_Enter` stand before its mark.
+
+### 12.5 Not checked
+
+- **The hosted shadow suite, the i686 build and `codegen_same.py`**: the
+  desktop's. `effect_1e`'s clone of `FishingPanel_S8Leave` records the same
+  calls by the source (12.3); a reading, not a run. The Windows builds: CI's.
+- **Frames in no take**: 32 (`GameMode8_Enter`), and 1 under 4 or 7 (stage 8
+  under a field frame; the fishing spot runs in mode 8). Frames 4 and 7 are
+  still in no take.
+- **Frames 2 and 14, and the members' other callers** (12.1): not built; a
+  yield there stays not portable.
+- **The first cast's leaf** (`fishFails` Frame_Counter 1,444): a confirm
+  press on the recipe frame before it; not taken.
 - The moved base (`BOF3X_IMAGEBASE`); loads across builds (B3's matrix).
 - `linux_tree.py --check`, `fnptr_census.py --check`: CI's.

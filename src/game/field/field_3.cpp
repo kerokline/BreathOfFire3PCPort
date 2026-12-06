@@ -649,22 +649,36 @@ extern "C" void __cdecl Mode8_Step8(void) {
 // only with more than one, the third only with exactly three - four or more
 // run two, as the original has it. Flags and count are re-read after every
 // call, as the original's loads are.
+//
+// The frame list (unit Y2d; hook/task_yield.h, docs/yield-site-record.md 12):
+// the leader's call is frame 1, since the fishing panel's stage 8 below it
+// yields. The rest is the other two members, MembersFrameAfterLeader, called
+// here and by site 27's resume; nothing of this frame is alive across the
+// call (the flags and the count are read again).
+namespace {
+unsigned char MembersHeld() { return static_cast<unsigned char>(Field_ScriptFlags2 | Field_ScriptFlags); }
+}  // namespace
+
 extern "C" void __cdecl Field_MembersFrame(void) {
     field_frame::g.pending();
-    const auto held = [] { return static_cast<unsigned char>(Field_ScriptFlags2 | Field_ScriptFlags); };
-    if (!(held() & 1)) {
+    if (!(MembersHeld() & 1)) {
         Field_State = rv::Bytes(ObjTrio);
         Sprite_Current = rv::Bytes(ObjTrio);
+        const bof3::task_yield::FrameAt frame(bof3::task_yield::kFrameMembersLeader);
         field_frame::g.leader();
     }
+    bof3::task_yield::MembersFrameAfterLeader(nullptr);
+}
+
+void bof3::task_yield::MembersFrameAfterLeader(const unsigned char*) {
     if (Field_MemberCount <= 1) return;
-    if (!(held() & 2)) {
+    if (!(MembersHeld() & 2)) {
         Field_State = rv::Bytes(&ObjTrio[1]);
         Sprite_Current = rv::Bytes(&ObjTrio[1]);
         field_frame::g.member();
     }
     if (Field_MemberCount != 3) return;
-    if (!(held() & 4)) {
+    if (!(MembersHeld() & 4)) {
         Field_State = rv::Bytes(&ObjTrio[2]);
         Sprite_Current = rv::Bytes(&ObjTrio[2]);
         field_frame::g.member();   // a tail jmp in the original

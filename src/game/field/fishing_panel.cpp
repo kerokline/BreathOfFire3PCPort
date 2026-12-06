@@ -23,6 +23,7 @@
 #include "game/widescreen.h"
 #include "hook/detour.h"
 #include "hook/log.h"
+#include "hook/task_yield.h"   // unit Y2d: FishingPanel_S8Leave's leaf, GameMode8_Frame's frame
 #include "input/sigma.h"
 
 namespace {
@@ -1554,9 +1555,19 @@ extern "C" void __cdecl FishingPanel_S8(void) {
 // the wait word clear: Task_Sleep(1), the camera to (0xF0000, 0x3C0000),
 // Field_ViewReset, 0x52CE20 (the effects cleared), Transition_Start(3); the
 // standing animation by Field_State +0x89 (0xA at 2, or 0xB), +3 = 1.
+//
+// The frame list (unit Y2d; hook/task_yield.h, docs/yield-site-record.md 12):
+// the sleep is leaf L1's yield, and what follows it is the rest,
+// FishingS8LeaveAfterSleep, called here and by site 27's resume. Nothing of
+// this step is alive across the sleep: the record is Sprite_Current, read
+// after it as before.
 extern "C" void __cdecl FishingPanel_S8Leave(void) {
     if (Transition_Busy != 0) return;
-    SH_CALL(Task_Sleep)(1);
+    Task_YieldFrames(bof3::task_yield::kLeafFishingS8Leave, nullptr, 0, 1, SH_CALL(Task_Sleep));
+    bof3::task_yield::FishingS8LeaveAfterSleep(nullptr);
+}
+
+void bof3::task_yield::FishingS8LeaveAfterSleep(const unsigned char*) {
     Field_Kind2X = 0xF0000;
     Field_Kind2Z = 0x3C0000;
     SH_CALL(Field_ViewReset)();
@@ -3175,8 +3186,20 @@ extern "C" unsigned short __cdecl FieldPanel_KindTotal(void) {
 }
 
 // original 0x52CF00: game mode 8's frame (its step 1; step 0 calls it once).
+//
+// The frame list (unit Y2d; hook/task_yield.h, docs/yield-site-record.md 12):
+// the members' call is frame 31, since the fishing panel's stage 8 under the
+// leader yields. The rest is the frame from the panel on,
+// Mode8FrameAfterMembers, called here and by site 27's resume.
 extern "C" void __cdecl GameMode8_Frame(void) {
-    SH_CALL(Field_MembersFrame)();
+    {
+        const bof3::task_yield::FrameAt frame(bof3::task_yield::kFrameMode8Members);
+        SH_CALL(Field_MembersFrame)();
+    }
+    bof3::task_yield::Mode8FrameAfterMembers(nullptr);
+}
+
+void bof3::task_yield::Mode8FrameAfterMembers(const unsigned char*) {
     SH_AT(void (__cdecl*)(), at::kMode8Panel.v)();
     SH_CALL(AreaMap_Frame)();
     SH_CALL(Party_UpdateScreens)();
