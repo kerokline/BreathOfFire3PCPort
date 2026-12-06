@@ -145,11 +145,24 @@ std::int32_t Mul(std::int32_t a, std::int32_t b) {
 }
 
 // `cdq` / `idiv`: the original's signed division, the divide fault included.
+#if defined(__aarch64__)
+// The aarch64 arm, C++ (docs/arm64-linux-round.md 1.2, A1-e): an aarch64
+// `sdiv` raises nothing - by the Arm architecture's pseudocode a zero divisor
+// gives 0 and -2^31 / -1 gives -2^31 (from memory, not read today) - and in
+// C++ both are undefined. So the two cases x86's idiv faults on stop here, as
+// event_cond.cpp's Idiv and Camera_EaseAngleFB do, naming the one caller.
+std::int32_t Idiv(std::int32_t dividend, std::int32_t divisor) {
+    if (divisor == 0) bof3::Fatal("Field_JumpSetUp (0x534610): %d / 0: the original's idiv faults", dividend);
+    if (dividend == INT32_MIN && divisor == -1) bof3::Fatal("Field_JumpSetUp (0x534610): -2^31 / -1: the original's idiv faults");
+    return dividend / divisor;
+}
+#else
 std::int32_t Idiv(std::int32_t dividend, std::int32_t divisor) {
     std::int32_t quotient;
     __asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
     return quotient;
 }
+#endif
 
 // SharedScratch's first byte: 0x5725C0 leaves 1 there on a slope.
 unsigned char ScratchByte() { return SharedScratch.b_00; }
