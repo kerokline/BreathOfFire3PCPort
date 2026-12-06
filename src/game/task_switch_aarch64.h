@@ -11,9 +11,9 @@
 // address in x30 (lr), no return address on the stack, sp 16-aligned at every
 // public interface and at every access through it (Linux sets SCTLR_EL1.SA0,
 // so a misaligned sp faults on its first load or store), and no red zone
-// below sp. The set a C++ task body expects kept across a call (AAPCS64 6.1.1
-// "General-purpose Registers" and 6.1.2 "SIMD and Floating-Point Registers",
-// cited from memory): x19..x28, x29 (fp), sp, and the low 64 bits of
+// below sp. The set a C++ task body expects kept across a call (AAPCS64's
+// general-purpose and SIMD and floating-point register rules, cited from
+// memory, section numbers unchecked): x19..x28, x29 (fp), sp, the low 64 bits of
 // v8..v15 (d8..d15); x18 is the platform register, a temporary on Linux, not
 // saved. With x30 that is 12 x 8 + 8 x 8 = 160 bytes, a multiple of 16, so
 // sp stays aligned with the set on it. The frame a yield leaves, from the
@@ -51,13 +51,13 @@
 // 0's deepest use 0x5AD8 of 0x8000 on the ten routes, x86-64). An aarch64
 // frame keeps its callee-saved registers in pairs and its locals 16-aligned,
 // so a chain of frames may be deeper than x86-64's: not measured on aarch64.
-// BOF3X_TASKGUARD (hook/task_guard.cpp) measures it on the Pi. hook/snapshot.cpp
+// BOF3X_TASKGUARD (hook/task_guard.cpp) can measure it on the Pi. snapshot.cpp
 // asserts the quicksave's slice is this one.
 //
 // Point 5 of the contract (the control state is not saved across a switch)
 // on ARM64: FPCR (rounding, flush to zero, default NaN, the trap enables) is
-// not one of the registers above. AAPCS64 6.1.2 (from memory, not read
-// today) treats FPCR's mode bits as the thread's global state, changed only
+// not one of the registers above. AAPCS64 (from memory, not read today)
+// treats FPCR's mode bits as the thread's global state, changed only
 // by functions whose specification says so (fesetround and its kind), so an
 // ordinary call leaves them as it found them; FPSR's cumulative flags are not
 // preserved by any call. So, as on x86, the switch saves neither: a task that
