@@ -67,13 +67,6 @@ std::int32_t S8Rest3g(unsigned char b) { return static_cast<signed char>(b); }
 U AddressOf(const void* p) { return Low32(p); }
 // sar on the 32 bits.
 U SarRest3g(U v, unsigned n) { return static_cast<U>(I(v) >> n); }
-// The CRT's _ftol 0x5B9550 on the value x87 holds: truncation through a 64-bit
-// fistp, whose NaN and out-of-range answer is the integer indefinite
-// 0x8000000000000000 (its low dword 0); the callers keep eax or its low word.
-U FtolRest3g(long double v) {
-    if (!(v > -9.2233720368547758e18L && v < 9.2233720368547758e18L)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
-}
 
 }  // namespace
 
