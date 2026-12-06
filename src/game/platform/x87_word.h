@@ -9,6 +9,8 @@
 //   never runs under the set word. gte.cpp's live shadow counts the word at
 //   each call of two GTE functions. Off i386 there is no shadow
 //   (hook/detour.h: WantsShadow is a constant false).
+// - The one-time check of docs/x87-yield-round.md 8.5 (BOF3X_X87CW): the word
+//   read at the entry of a sample of the round's rewritten functions.
 //
 // Off i386 this header is empty: x86-64 computes the game in SSE and ARM64 has
 // no x87. Each use is spelled under `#if defined(__i386__)` at its site, so an
@@ -32,6 +34,28 @@ inline unsigned short GetControlWord() {
     return cw;
 }
 inline void SetControlWord(unsigned short cw) { __asm__("fldcw %0" : : "m"(cw)); }
+
+// --- BOF3X_X87CW=1: the one-time check (docs/x87-control-word.md 9) ---------
+// The word read at the entry of one function of each kind the round rewrote:
+// Math_Ratan2 (wave X1, gte.cpp), a Direct3D draw handler (X1, d3d.cpp), the
+// sound tick (X1, sound.cpp) and an effect's draw (X2, effect_kind_51.cpp).
+// Each reading is counted; the first that is not kGameControlWord is logged at
+// once with the word, the function and Frame_Counter; a summary of the counts
+// is logged at every power of two of readings and once a minute by the clock.
+// A diagnostic: it changes nothing the game computes.
+enum class Sampled : unsigned { Math_Ratan2, D3d_DrawPolyFT4, Sound_Tick, EffectTrail_DrawCap, Count };
+
+// True until the first sampled call has read BOF3X_X87CW, then whether it is
+// on (gte.cpp): so the switch works whichever module's code runs first, a
+// self-test before any inject included.
+extern bool g_word_check;
+void WordCheckRead(Sampled at);   // gte.cpp
+
+// At a sampled function's entry. With the switch off: one load and one branch,
+// not taken.
+[[gnu::always_inline]] inline void WordCheck(Sampled at) {
+    if (__builtin_expect(g_word_check, false)) WordCheckRead(at);
+}
 
 }  // namespace bof3::x87
 

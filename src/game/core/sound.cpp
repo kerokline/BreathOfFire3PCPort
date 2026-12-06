@@ -26,6 +26,7 @@
 #include "game/music_resume.h"
 #include "game/music_seq.h"
 #include "game/platform/x87_ops.h"
+#include "game/platform/x87_word.h"
 #include "game/quick_menu.h"
 #include "game/record_views.h"
 #include "game/records.h"
@@ -695,6 +696,9 @@ int Sound_PauseAllEax(void) {
 }
 
 extern "C" void __cdecl Sound_Tick(void) {
+#if defined(__i386__)
+    bof3::x87::WordCheck(bof3::x87::Sampled::Sound_Tick);   // BOF3X_X87CW (x87_word.h)
+#endif
     sound::g.music_pump();
     sound_in::JingleFrame();  // DIV-0177: once a logic frame, the jingle's end and its song's resume
     if (sound::MusicLogOn()) sound::RingLog();  // the music log's ear: no behaviour

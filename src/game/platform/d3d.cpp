@@ -38,6 +38,7 @@
 #include "game/pause_text.h"
 #include "game/platform/x87_convert.h"
 #include "game/platform/x87_ops.h"
+#include "game/platform/x87_word.h"
 #include "game/psx_rest_callees.h"
 #include "game/quad_far_edge.h"
 #include "game/quick_menu.h"
@@ -2688,6 +2689,9 @@ extern "C" std::int32_t __cdecl D3d_DrawPolyF4(const unsigned char* prim) {
 // 0x10 bytes from +8: float x, y, z, u, v, and the CLUT (+0x16) / tpage (+0x26)
 // words in the first two. One colour for all four, in the tpage's blend mode.
 std::int32_t D3d_DrawPolyFT4(const unsigned char* prim) {
+#if defined(__i386__)
+    bof3::x87::WordCheck(bof3::x87::Sampled::D3d_DrawPolyFT4);   // BOF3X_X87CW (x87_word.h)
+#endif
     std::uint32_t diffuse, specular;
     d3d_draw::g.prim_color(prim[4], prim[5], prim[6], prim[7], d3d_draw::Word(prim + 0x26), &diffuse, &specular);
     for (d3d_draw::U i = 0; i < 4; ++i) {

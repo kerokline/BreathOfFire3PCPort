@@ -10,6 +10,7 @@
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
 #include "game/platform/x87_ops.h"
+#include "game/platform/x87_word.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -1035,6 +1036,9 @@ extern "C" void __cdecl EffectKind52_TrailDraw(unsigned char* trail) {
 // s16), the depth at all three; the centre shaded `shade` (its low byte), the
 // rim black; committed 0x34 in slot 1.
 extern "C" void __cdecl EffectTrail_DrawCap(const unsigned char* point, unsigned size, unsigned angle, unsigned shade) {
+#if defined(__i386__)
+    bof3::x87::WordCheck(bof3::x87::Sampled::EffectTrail_DrawCap);   // BOF3X_X87CW (x87_word.h)
+#endif
     const U r = S16(size);
     const auto centre = static_cast<unsigned char>(shade);
     U slot = angle;
