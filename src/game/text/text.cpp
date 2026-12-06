@@ -86,7 +86,18 @@ const std::uint8_t* Records() { return Wide(const std::uint8_t*, ::bof3::Img(bof
 // fault. Ours is the same instruction, so the crash reporter sees what it
 // would have seen. Should the fault ever be resumed, the original goes on to
 // draw the glyph; so does the caller of this.
+#if defined(__i386__) || defined(__x86_64__)
 void GlyphTrap() { __asm__ volatile("mov $0x1000, %%dx\n\tin %%dx, %%al" : : : "eax", "edx"); }
+#elif defined(__aarch64__)
+// No port I/O on aarch64. Its own fault (udf, SIGILL) would want the crash
+// catcher's aarch64 registers (hook/crash_posix.cpp, wave A1-c); until then
+// the stop is a Fatal that names the place, and nothing resumes it.
+void GlyphTrap() {
+    bof3::Fatal("GlyphTrap: a glyph index above the limit - the original's privileged `in al, dx` (0x516C9B) faults here");
+}
+#else
+#error "GlyphTrap: no fault for this architecture"
+#endif
 
 unsigned ClutOf(unsigned color) { return 0x7800u | (color & 0xFu); }
 

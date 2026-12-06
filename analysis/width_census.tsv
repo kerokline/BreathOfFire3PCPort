@@ -1499,11 +1499,14 @@ site	src/game/core/mode_states_fuzz.cpp	688	narrow_call	unread	fuzz	commits[1][0
 site	src/game/core/mode_states_fuzz.cpp	689	narrow_call	unread	fuzz	commits[1][1]	Address	g.tails[1] = Address(commits[1][1]) + 5;
 site	src/game/core/mode_states_fuzz.cpp	724	uintptr	-	fuzz	std::uintptr_t	-	out.result = ret == 0 ? 0u : ret == 1 ? (r & 0xFFu) : Id(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(r)));
 site	src/game/core/mode_states_fuzz.cpp	724	widen	param	fuzz	r	const void*	out.result = ret == 0 ? 0u : ret == 1 ? (r & 0xFFu) : Id(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(r)));
-site	src/game/core/mode_tasks.cpp	84	uintptr	-	live	std::uintptr_t	-	const auto at = reinterpret_cast<std::uintptr_t>(p);
-site	src/game/core/mode_tasks.cpp	85	uintptr	-	live	std::uintptr_t	-	const auto prim = reinterpret_cast<std::uintptr_t>(g_prim), out = reinterpret_cast<std::uintptr_t>(g_sprite_out);
-site	src/game/core/mode_tasks.cpp	85	uintptr	-	live	std::uintptr_t	-	const auto prim = reinterpret_cast<std::uintptr_t>(g_prim), out = reinterpret_cast<std::uintptr_t>(g_sprite_out);
-site	src/game/core/mode_tasks.cpp	243	low32	image	live	&Input_Pressed	Low32	{Low32(&Input_Pressed), 2},
-site	src/game/core/mode_tasks.cpp	306	asm	other	live	(empty)	-	asm volatile("" ::: "memory"); // no tail call: the frame must outlive the body
+site	src/game/core/mode_tasks.cpp	97	uintptr	-	live	std::uintptr_t	-	const auto at = reinterpret_cast<std::uintptr_t>(p);
+site	src/game/core/mode_tasks.cpp	98	uintptr	-	live	std::uintptr_t	-	const auto prim = reinterpret_cast<std::uintptr_t>(g_prim), out = reinterpret_cast<std::uintptr_t>(g_sprite_out);
+site	src/game/core/mode_tasks.cpp	98	uintptr	-	live	std::uintptr_t	-	const auto prim = reinterpret_cast<std::uintptr_t>(g_prim), out = reinterpret_cast<std::uintptr_t>(g_sprite_out);
+site	src/game/core/mode_tasks.cpp	127	width_if	logic	live	StubSleep	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/game/core/mode_tasks.cpp	262	low32	image	live	&Input_Pressed	Low32	{Low32(&Input_Pressed), 2},
+site	src/game/core/mode_tasks.cpp	323	width_if	logic	live	RunTask	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/game/core/mode_tasks.cpp	326	asm	other	live	(empty)	-	asm volatile("" ::: "memory"); // no tail call: the frame must outlive the body
+site	src/game/core/mode_tasks.cpp	331	asm	other	live	(empty)	-	asm volatile("" ::: "memory"); // no tail call here either: the frame outlives the body
 site	src/game/core/new_game.cpp	179	low32	image_local	live	r	Low32	SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 0, 0x1D, Low32(r));
 site	src/game/core/prim.cpp	12	width_if	logic	live	-	#if defined(__i386__)	#if defined(__i386__)
 site	src/game/core/prim.cpp	106	fmt_place	word	live	texture	%08X	bof3::Log("shadow Prim_SetTexture self-test MISMATCH: round %u, word %04X, texture %08X, count %d, "
@@ -2112,16 +2115,17 @@ site	src/game/effect/effect_gte_fuzz.cpp	254	narrow_call	image_local	fuzz	sh::Sc
 site	src/game/effect/effect_gte_fuzz.cpp	317	fmt_place	pointer	fuzz	answer	%p	if (answer != m) bof3::Fatal("effect_gte: DIV-0126 round %u answered %p, not the matrix %p", round, answer, m);
 site	src/game/effect/effect_gte_fuzz.cpp	317	fmt_place	pointer	fuzz	m	%p	if (answer != m) bof3::Fatal("effect_gte: DIV-0126 round %u answered %p, not the matrix %p", round, answer, m);
 site	src/game/effect/effect_gte_fuzz.cpp	334	long	l	fuzz	long	-	const long long length2 = 1LL * out[0] * out[0] + 1LL * out[1] * out[1] + 1LL * out[2] * out[2];
-site	src/game/effect/effect_kind_06.cpp	69	low32	helper_def	live	p	Low32	U AddressOfFieldC1(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_06.cpp	110	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %%ecx" : "=a"(quot), "=&d"(rem) : "a"(dividend), "c"(divisor) : "cc");
-site	src/game/effect/effect_kind_06.cpp	120	low32	helper_def	live	p	Low32	U AddressOfRest3e(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_06.cpp	131	narrow_call	image_local	live	table	AddressOfRest3e	who, state, entries, (unsigned)::bof3::VaOf(AddressOfRest3e(table)));
-site	src/game/effect/effect_kind_06.cpp	273	narrow_call	image	live	EffectKind19_States	AddressOfFieldC1	extern " " void __cdecl EffectKind19_Run(void) { Entry(AddressOfFieldC1(EffectKind19_States), rv::As<records::EffectObject>(Cur())->state, " ")(); }
-site	src/game/effect/effect_kind_06.cpp	280	narrow_call	image	live	EffectKind19_Ticks	AddressOfFieldC1	Entry(AddressOfFieldC1(EffectKind19_Ticks), rv::As<records::EffectObject>(Cur())->param, " ")();
-site	src/game/effect/effect_kind_06.cpp	389	narrow_call	image	live	CameraZoom_States	AddressOfFieldC1	Entry(AddressOfFieldC1(CameraZoom_States), rv::As<records::EffectObject>(Cur())->state, " ")();
-site	src/game/effect/effect_kind_06.cpp	433	narrow_call	image	live	EffectKind32_States	AddressOfFieldC1	extern " " void __cdecl EffectKind32_Run(void) { Entry(AddressOfFieldC1(EffectKind32_States), rv::As<records::EffectObject>(Cur())->state, " ")(); }
-site	src/game/effect/effect_kind_06.cpp	472	narrow_call	image	live	EffectKind32_Hops	AddressOfFieldC1	o->step_y = L(move_script::At(AddressOfFieldC1(EffectKind32_Hops) + 8u * o->step));
-site	src/game/effect/effect_kind_06.cpp	474	narrow_call	image	live	EffectKind32_Hops	AddressOfFieldC1	o->work_20 = L(move_script::At(AddressOfFieldC1(EffectKind32_Hops) + 4 + 8u * o->step));
+site	src/game/effect/effect_kind_06.cpp	70	low32	helper_def	live	p	Low32	U AddressOfFieldC1(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_06.cpp	111	width_if	logic	live	Idiv	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/game/effect/effect_kind_06.cpp	112	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %%ecx" : "=a"(quot), "=&d"(rem) : "a"(dividend), "c"(divisor) : "cc");
+site	src/game/effect/effect_kind_06.cpp	128	low32	helper_def	live	p	Low32	U AddressOfRest3e(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_06.cpp	139	narrow_call	image_local	live	table	AddressOfRest3e	who, state, entries, (unsigned)::bof3::VaOf(AddressOfRest3e(table)));
+site	src/game/effect/effect_kind_06.cpp	281	narrow_call	image	live	EffectKind19_States	AddressOfFieldC1	extern " " void __cdecl EffectKind19_Run(void) { Entry(AddressOfFieldC1(EffectKind19_States), rv::As<records::EffectObject>(Cur())->state, " ")(); }
+site	src/game/effect/effect_kind_06.cpp	288	narrow_call	image	live	EffectKind19_Ticks	AddressOfFieldC1	Entry(AddressOfFieldC1(EffectKind19_Ticks), rv::As<records::EffectObject>(Cur())->param, " ")();
+site	src/game/effect/effect_kind_06.cpp	397	narrow_call	image	live	CameraZoom_States	AddressOfFieldC1	Entry(AddressOfFieldC1(CameraZoom_States), rv::As<records::EffectObject>(Cur())->state, " ")();
+site	src/game/effect/effect_kind_06.cpp	441	narrow_call	image	live	EffectKind32_States	AddressOfFieldC1	extern " " void __cdecl EffectKind32_Run(void) { Entry(AddressOfFieldC1(EffectKind32_States), rv::As<records::EffectObject>(Cur())->state, " ")(); }
+site	src/game/effect/effect_kind_06.cpp	480	narrow_call	image	live	EffectKind32_Hops	AddressOfFieldC1	o->step_y = L(move_script::At(AddressOfFieldC1(EffectKind32_Hops) + 8u * o->step));
+site	src/game/effect/effect_kind_06.cpp	482	narrow_call	image	live	EffectKind32_Hops	AddressOfFieldC1	o->work_20 = L(move_script::At(AddressOfFieldC1(EffectKind32_Hops) + 4 + 8u * o->step));
 site	src/game/effect/effect_kind_0f.cpp	45	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_0f.cpp	134	narrow_call	image_local	live	FishingText_Label(l.entry)	Key	if (FishingText_On()) return {l.pen, Key(FishingText_Label(l.entry))};
 site	src/game/effect/effect_kind_0f.cpp	137	narrow_call	image_local	live	disc	Key	if (const unsigned char* disc = FishingText_DiscLabel(l.entry)) return {l.pen, Key(disc)};
@@ -2674,25 +2678,26 @@ site	src/game/effect/field_c2_fuzz.cpp	388	narrow_call	object_ours	fuzz	g_model	
 site	src/game/effect/field_c2_fuzz.cpp	434	narrow_call	image	fuzz	&Game_Mode	Key	g_regions[0].at = Key(&Game_Mode);
 site	src/game/effect/field_c2_fuzz.cpp	435	narrow_call	object_ours	fuzz	g_model	Key	g_regions[3].at = Key(g_model);
 site	src/game/effect/field_c2_fuzz.cpp	436	narrow_call	object_ours	fuzz	g_count	Key	g_regions[4].at = Key(g_count);
-site	src/game/effect/frame_callees.cpp	25	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
-site	src/game/effect/frame_callees.cpp	40	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %%ecx" : "=a"(quot), "=&d"(rem) : "a"(dividend), "c"(divisor) : "cc");
-site	src/game/effect/frame_callees.cpp	83	narrow_call	image	live	Sprite_Current	Address	if (g_log_n < kLog) g_log[g_log_n] = {what, Address(Sprite_Current), a};
-site	src/game/effect/frame_callees.cpp	124	narrow_call	func_ours	live	reinterpret_cast<Raw>(&StubKind<K>)	Address	((table[K] = Address(reinterpret_cast<Raw>(&StubKind<K>))), ...);
-site	src/game/effect/frame_callees.cpp	127	narrow_call	func_ours	live	reinterpret_cast<Raw>(&StubState<S>)	Address	((table[S] = Address(reinterpret_cast<Raw>(&StubState<S>))), ...);
-site	src/game/effect/frame_callees.cpp	130	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned char)>(reinterpret_cast<std::uintptr_t>(&StubRunSlot)),
-site	src/game/effect/frame_callees.cpp	163	narrow_call	image_local	live	rv::Bytes(Effect_Objects)	Address	{Address(rv::Bytes(Effect_Objects)), kEffects * kEffectBytes},
-site	src/game/effect/frame_callees.cpp	164	narrow_call	image	live	Field_Slots	Address	{Address(Field_Slots), kSlots * kSlotBytes},
-site	src/game/effect/frame_callees.cpp	165	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), kMembersSpan},
-site	src/game/effect/frame_callees.cpp	167	narrow_call	object_ours	live	g_sprites	Address	{Address(g_sprites), sizeof g_sprites},
-site	src/game/effect/frame_callees.cpp	168	narrow_call	image	live	Camera_Angles	Address	{Address(Camera_Angles), 6},
-site	src/game/effect/frame_callees.cpp	169	narrow_call	image	live	CameraTurn_Angles	Address	{Address(CameraTurn_Angles), 12},
-site	src/game/effect/frame_callees.cpp	170	narrow_call	image	live	CameraTurn_Steps	Address	{Address(CameraTurn_Steps), 12},
-site	src/game/effect/frame_callees.cpp	171	narrow_call	image	live	&MapView_Redraw	Address	{Address(&MapView_Redraw), 1},
-site	src/game/effect/frame_callees.cpp	172	narrow_call	image	live	&Field_StatusBits	Address	{Address(&Field_StatusBits), 1},
-site	src/game/effect/frame_callees.cpp	173	narrow_call	image	live	&Field_Request	Address	{Address(&Field_Request), 1},
-site	src/game/effect/frame_callees.cpp	174	narrow_call	image	live	&Field_MemberCount	Address	{Address(&Field_MemberCount), 1},
-site	src/game/effect/frame_callees.cpp	175	narrow_call	image	live	&Gfx_ClutStripDirty	Address	{Address(&Gfx_ClutStripDirty), 1},
-site	src/game/effect/frame_callees.cpp	272	narrow_call	object_ours	live	g_sprites + (Next() % kSprites) * kSpriteBytes	Address	const std::uint32_t sprite = Often() ? SpriteInRecords(index) : Address(g_sprites + (Next() % kSprites) * kSpriteBytes);
+site	src/game/effect/frame_callees.cpp	26	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
+site	src/game/effect/frame_callees.cpp	41	width_if	logic	live	Idiv	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/game/effect/frame_callees.cpp	42	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %%ecx" : "=a"(quot), "=&d"(rem) : "a"(dividend), "c"(divisor) : "cc");
+site	src/game/effect/frame_callees.cpp	91	narrow_call	image	live	Sprite_Current	Address	if (g_log_n < kLog) g_log[g_log_n] = {what, Address(Sprite_Current), a};
+site	src/game/effect/frame_callees.cpp	132	narrow_call	func_ours	live	reinterpret_cast<Raw>(&StubKind<K>)	Address	((table[K] = Address(reinterpret_cast<Raw>(&StubKind<K>))), ...);
+site	src/game/effect/frame_callees.cpp	135	narrow_call	func_ours	live	reinterpret_cast<Raw>(&StubState<S>)	Address	((table[S] = Address(reinterpret_cast<Raw>(&StubState<S>))), ...);
+site	src/game/effect/frame_callees.cpp	138	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<void (__cdecl*)(unsigned char)>(reinterpret_cast<std::uintptr_t>(&StubRunSlot)),
+site	src/game/effect/frame_callees.cpp	171	narrow_call	image_local	live	rv::Bytes(Effect_Objects)	Address	{Address(rv::Bytes(Effect_Objects)), kEffects * kEffectBytes},
+site	src/game/effect/frame_callees.cpp	172	narrow_call	image	live	Field_Slots	Address	{Address(Field_Slots), kSlots * kSlotBytes},
+site	src/game/effect/frame_callees.cpp	173	narrow_call	image_local	live	rv::Bytes(ObjTrio)	Address	{Address(rv::Bytes(ObjTrio)), kMembersSpan},
+site	src/game/effect/frame_callees.cpp	175	narrow_call	object_ours	live	g_sprites	Address	{Address(g_sprites), sizeof g_sprites},
+site	src/game/effect/frame_callees.cpp	176	narrow_call	image	live	Camera_Angles	Address	{Address(Camera_Angles), 6},
+site	src/game/effect/frame_callees.cpp	177	narrow_call	image	live	CameraTurn_Angles	Address	{Address(CameraTurn_Angles), 12},
+site	src/game/effect/frame_callees.cpp	178	narrow_call	image	live	CameraTurn_Steps	Address	{Address(CameraTurn_Steps), 12},
+site	src/game/effect/frame_callees.cpp	179	narrow_call	image	live	&MapView_Redraw	Address	{Address(&MapView_Redraw), 1},
+site	src/game/effect/frame_callees.cpp	180	narrow_call	image	live	&Field_StatusBits	Address	{Address(&Field_StatusBits), 1},
+site	src/game/effect/frame_callees.cpp	181	narrow_call	image	live	&Field_Request	Address	{Address(&Field_Request), 1},
+site	src/game/effect/frame_callees.cpp	182	narrow_call	image	live	&Field_MemberCount	Address	{Address(&Field_MemberCount), 1},
+site	src/game/effect/frame_callees.cpp	183	narrow_call	image	live	&Gfx_ClutStripDirty	Address	{Address(&Gfx_ClutStripDirty), 1},
+site	src/game/effect/frame_callees.cpp	280	narrow_call	object_ours	live	g_sprites + (Next() % kSprites) * kSpriteBytes	Address	const std::uint32_t sprite = Often() ? SpriteInRecords(index) : Address(g_sprites + (Next() % kSprites) * kSpriteBytes);
 site	src/game/effect/rest_3b_fuzz.cpp	41	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/effect/rest_3b_fuzz.cpp	41	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/effect/rest_3b_fuzz.cpp	42	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
@@ -2807,32 +2812,37 @@ site	src/game/field/area_entry_fuzz.cpp	272	narrow_call	object_ours	fuzz	g_fake.
 site	src/game/field/area_entry_fuzz.cpp	343	narrow_call	object_ours	fuzz	g_fake.list	Address	x.a[1] = Address(g_fake.list);
 site	src/game/field/area_entry_fuzz.cpp	396	fmt_place	word	fuzz	ours.result	%08X	bof3::Log("shadow area_entry self-test MISMATCH: round %u, %s, result %08X / %08X, log %u / %u, "
 site	src/game/field/area_entry_fuzz.cpp	396	fmt_place	word	fuzz	theirs.result	%08X	bof3::Log("shadow area_entry self-test MISMATCH: round %u, %s, result %08X / %08X, log %u / %u, "
-site	src/game/field/area_map.cpp	293	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
-site	src/game/field/area_map.cpp	393	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
-site	src/game/field/area_map.cpp	718	low32	helper_def	live	p	Low32	std::uint32_t Address(const void* p) { return Low32(p); }
-site	src/game/field/area_map.cpp	751	narrow_call	image_local	live	p	Address	std::uint32_t AsLong(const void* p) { return static_cast<std::uint32_t>(Address(p)); }
-site	src/game/field/area_map.cpp	1018	low32	helper_def	live	p	Low32	std::uint32_t AddressMoveCmds(const volatile void* p) { return Low32(p); }
-site	src/game/field/area_map.cpp	1480	low32	pool	live	head	Low32	const std::uint32_t none = 0, self = Low32(head);
-site	src/game/field/area_map.cpp	1668	fmt_place	word	live	Dword(texture - 4)	%08X	bof3::Log("map_layers: cell %u,%u: below side item %u texture word %08X (cell's %08X)", x, y, below,
-site	src/game/field/area_map.cpp	1668	fmt_place	word	live	Dword(texture)	%08X	bof3::Log("map_layers: cell %u,%u: below side item %u texture word %08X (cell's %08X)", x, y, below,
-site	src/game/field/area_map.cpp	1689	fmt_place	word	live	x	%08X	"with %08X, not %08X", x, y, file == 1 ? "south" : "east", Dword(texture),
-site	src/game/field/area_map.cpp	1689	fmt_place	word	live	y	%08X	"with %08X, not %08X", x, y, file == 1 ? "south" : "east", Dword(texture),
-site	src/game/field/area_map.cpp	1696	fmt_place	word	live	Dword(texture)	%08X	bof3::Log("map_layers: cell %u,%u: next side item %u texture word %08X", x, y, next, Dword(texture));
-site	src/game/field/area_map.cpp	1820	low32	image	live	MapView_CellItems	Low32	const std::uint32_t cell = Low32(MapView_CellItems) + static_cast<std::uint32_t>(row * 28 + col) * 4;
-site	src/game/field/area_map.cpp	2079	narrow_call	image_local	live	record	Key	if (SH_CALL(Area_TestCondition)(WFieldE2(Key(record))) == 0) return;
-site	src/game/field/area_map.cpp	2094	narrow_call	image_local	live	record	Key	(unsigned)Key(record), (unsigned)(at * 4u));
-site	src/game/field/area_map.cpp	2182	narrow_call	image_local	live	record	Key	if (SH_CALL(Area_TestCondition)(WFieldE2(Key(record))) == 0) return;
-site	src/game/field/area_map.cpp	2233	narrow_call	image_local	live	record	Key	if (SH_CALL(Area_TestCondition)(WFieldE2(Key(record))) == 0) return;
-site	src/game/field/area_map.cpp	3094	naked	-	live	MoveCmd_TestFB	-	extern " " __attribute__((naked)) unsigned char __cdecl MoveCmd_TestFB(short, short) {
-site	src/game/field/area_map.cpp	3095	asm	stack	live	jmp	jmp	asm("jmp " BOF3_SYM(FieldMisc_TestFB));
-site	src/game/field/area_map.cpp	3098	naked	-	live	MoveCmd_TestFC	-	extern " " __attribute__((naked)) unsigned char __cdecl MoveCmd_TestFC(short, short) {
-site	src/game/field/area_map.cpp	3099	asm	stack	live	jmp	jmp	asm("jmp " BOF3_SYM(FieldMisc_TestFC));
-site	src/game/field/area_map.cpp	3298	fmt_place	narrowed	live	CallerTag(__builtin_return_address(0))	%08X	bof3::Log("draworder linked %08X (%u bytes) into row %d from %08X", prim, bytes, row,
-site	src/game/field/area_map.cpp	3298	fmt_place	word	live	prim	%08X	bof3::Log("draworder linked %08X (%u bytes) into row %d from %08X", prim, bytes, row,
-site	src/game/field/area_map.cpp	3299	low32	func_ours	live	__builtin_return_address(0)	CallerTag	CallerTag(__builtin_return_address(0)));
-site	src/game/field/area_map.cpp	3303	fmt_place	narrowed	live	CallerTag(__builtin_return_address(0))	%08X	bof3::Log("draworder packet pool full: a %u-byte primitive for row %d skipped (MapView_LinkPrimAt) from %08X", bytes, row,
-site	src/game/field/area_map.cpp	3304	low32	func_ours	live	__builtin_return_address(0)	CallerTag	CallerTag(__builtin_return_address(0)));
-site	src/game/field/area_map.cpp	3548	narrow_call	image	live	Field_MoveSpeeds	AddressMoveCmds	const unsigned char speed = At(AddressMoveCmds(Field_MoveSpeeds))[k2[kK2Speed]];
+site	src/game/field/area_map.cpp	294	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
+site	src/game/field/area_map.cpp	394	width_if	logic	live	Idiv	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/game/field/area_map.cpp	395	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
+site	src/game/field/area_map.cpp	726	low32	helper_def	live	p	Low32	std::uint32_t Address(const void* p) { return Low32(p); }
+site	src/game/field/area_map.cpp	759	narrow_call	image_local	live	p	Address	std::uint32_t AsLong(const void* p) { return static_cast<std::uint32_t>(Address(p)); }
+site	src/game/field/area_map.cpp	1026	low32	helper_def	live	p	Low32	std::uint32_t AddressMoveCmds(const volatile void* p) { return Low32(p); }
+site	src/game/field/area_map.cpp	1488	low32	pool	live	head	Low32	const std::uint32_t none = 0, self = Low32(head);
+site	src/game/field/area_map.cpp	1676	fmt_place	word	live	Dword(texture - 4)	%08X	bof3::Log("map_layers: cell %u,%u: below side item %u texture word %08X (cell's %08X)", x, y, below,
+site	src/game/field/area_map.cpp	1676	fmt_place	word	live	Dword(texture)	%08X	bof3::Log("map_layers: cell %u,%u: below side item %u texture word %08X (cell's %08X)", x, y, below,
+site	src/game/field/area_map.cpp	1697	fmt_place	word	live	x	%08X	"with %08X, not %08X", x, y, file == 1 ? "south" : "east", Dword(texture),
+site	src/game/field/area_map.cpp	1697	fmt_place	word	live	y	%08X	"with %08X, not %08X", x, y, file == 1 ? "south" : "east", Dword(texture),
+site	src/game/field/area_map.cpp	1704	fmt_place	word	live	Dword(texture)	%08X	bof3::Log("map_layers: cell %u,%u: next side item %u texture word %08X", x, y, next, Dword(texture));
+site	src/game/field/area_map.cpp	1828	low32	image	live	MapView_CellItems	Low32	const std::uint32_t cell = Low32(MapView_CellItems) + static_cast<std::uint32_t>(row * 28 + col) * 4;
+site	src/game/field/area_map.cpp	2087	narrow_call	image_local	live	record	Key	if (SH_CALL(Area_TestCondition)(WFieldE2(Key(record))) == 0) return;
+site	src/game/field/area_map.cpp	2102	narrow_call	image_local	live	record	Key	(unsigned)Key(record), (unsigned)(at * 4u));
+site	src/game/field/area_map.cpp	2190	narrow_call	image_local	live	record	Key	if (SH_CALL(Area_TestCondition)(WFieldE2(Key(record))) == 0) return;
+site	src/game/field/area_map.cpp	2241	narrow_call	image_local	live	record	Key	if (SH_CALL(Area_TestCondition)(WFieldE2(Key(record))) == 0) return;
+site	src/game/field/area_map.cpp	3106	naked	-	live	MoveCmd_TestFB	-	extern " " __attribute__((naked)) unsigned char __cdecl MoveCmd_TestFB(short, short) {
+site	src/game/field/area_map.cpp	3107	width_if	asm_pair	live	MoveCmd_TestFB	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/game/field/area_map.cpp	3108	asm	stack	live	jmp	jmp	asm("jmp " BOF3_SYM(FieldMisc_TestFB));
+site	src/game/field/area_map.cpp	3110	asm	other	live	b	b	asm("b " BOF3_SYM(FieldMisc_TestFB));
+site	src/game/field/area_map.cpp	3116	naked	-	live	MoveCmd_TestFC	-	extern " " __attribute__((naked)) unsigned char __cdecl MoveCmd_TestFC(short, short) {
+site	src/game/field/area_map.cpp	3117	width_if	asm_pair	live	MoveCmd_TestFC	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/game/field/area_map.cpp	3118	asm	stack	live	jmp	jmp	asm("jmp " BOF3_SYM(FieldMisc_TestFC));
+site	src/game/field/area_map.cpp	3120	asm	other	live	b	b	asm("b " BOF3_SYM(FieldMisc_TestFC));
+site	src/game/field/area_map.cpp	3322	fmt_place	narrowed	live	CallerTag(__builtin_return_address(0))	%08X	bof3::Log("draworder linked %08X (%u bytes) into row %d from %08X", prim, bytes, row,
+site	src/game/field/area_map.cpp	3322	fmt_place	word	live	prim	%08X	bof3::Log("draworder linked %08X (%u bytes) into row %d from %08X", prim, bytes, row,
+site	src/game/field/area_map.cpp	3323	low32	func_ours	live	__builtin_return_address(0)	CallerTag	CallerTag(__builtin_return_address(0)));
+site	src/game/field/area_map.cpp	3327	fmt_place	narrowed	live	CallerTag(__builtin_return_address(0))	%08X	bof3::Log("draworder packet pool full: a %u-byte primitive for row %d skipped (MapView_LinkPrimAt) from %08X", bytes, row,
+site	src/game/field/area_map.cpp	3328	low32	func_ours	live	__builtin_return_address(0)	CallerTag	CallerTag(__builtin_return_address(0)));
+site	src/game/field/area_map.cpp	3572	narrow_call	image	live	Field_MoveSpeeds	AddressMoveCmds	const unsigned char speed = At(AddressMoveCmds(Field_MoveSpeeds))[k2[kK2Speed]];
 site	src/game/field/area_slope_fuzz.cpp	42	naked	-	fuzz	CallFramed	-	__attribute__((naked)) std::int32_t __cdecl CallFramed(const void*, unsigned char*) {
 site	src/game/field/area_slope_fuzz.cpp	43	asm	stack	fuzz	push %esi	call cld mov pop push rep ret sub	__asm__ volatile(
 site	src/game/field/area_slope_fuzz.cpp	146	fmt_place	word	fuzz	(unsigned)x	%08X	bof3::Log("shadow area_slope self-test MISMATCH: round %u, (%08X, %08X, %02X), %08lX / %08lX, flag %u / %u", round,
@@ -2970,7 +2980,8 @@ site	src/game/field/event_ops_fuzz.cpp	895	fmt_place	narrowed	fuzz	static_cast<u
 site	src/game/field/event_ops_fuzz.cpp	896	narrow_call	object_ours	fuzz	g_r[region].at	Address	round, region, static_cast<unsigned>(Address(g_r[region].at)), at - base, g_out[0][at], g_out[1][at]);
 site	src/game/field/event_ops_fuzz.cpp	1195	narrow_call	unread	fuzz	reinterpret_cast<PV>(f)()	Address	case kPassage: g_result = Address(reinterpret_cast<PV>(f)()); break;
 site	src/game/field/event_ops_fuzz.cpp	1200	narrow	rc_int:func_ours	fuzz	f	-	default: g_result = reinterpret_cast<U>(f)(); break;
-site	src/game/field/event_script.cpp	83	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
+site	src/game/field/event_script.cpp	84	width_if	logic	live	Idiv	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/game/field/event_script.cpp	85	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
 site	src/game/field/event_script_fuzz.cpp	36	narrow	helper_def	fuzz	p	-	std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/event_script_fuzz.cpp	36	uintptr	-	fuzz	std::uintptr_t	-	std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/event_script_fuzz.cpp	37	uintptr	-	fuzz	std::uintptr_t	-	unsigned char* At(std::uint32_t a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
@@ -3009,14 +3020,15 @@ site	src/game/field/event_script_fuzz.cpp	799	narrow_call	image_local	fuzz	posit
 site	src/game/field/faerie_ring.cpp	118	long	l	live	long	-	const long long file_size = static_cast<long long>(h.tellg());
 site	src/game/field/faerie_ring.cpp	118	long	l	live	long	-	const long long file_size = static_cast<long long>(h.tellg());
 site	src/game/field/faerie_ring.cpp	321	fmt_place	word	live	g_ring.word	%08X	bof3::Log("DIV-0204 the ring laid: page-0 cell 0x%02x, palette %u entries %u..255, texture word %08X",
-site	src/game/field/field_2.cpp	76	low32	helper_def	live	p	Low32	U Addr(const void* p) { return Low32(p); }
-site	src/game/field/field_2.cpp	92	low32	helper_def	live	p	Low32	std::int32_t Address(const void* p) { return static_cast<std::int32_t>(Low32(p)); }
-site	src/game/field/field_2.cpp	100	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
-site	src/game/field/field_2.cpp	113	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %%ecx" : "=a"(quot), "=&d"(rem) : "a"(dividend), "c"(divisor) : "cc");
-site	src/game/field/field_2.cpp	275	narrow_call	image_local	live	object	Addr	if (LBattleE6(move_script::At(::bof3::Img(Field_Slots_addr) + 0xC + 0x10 * i)) == Addr(object)) BH_CALL(Field_SlotRelease)(i);
-site	src/game/field/field_2.cpp	358	narrow_call	image_local	live	sprite	Address	battle_sprites::SetLong(rec + 8, Address(sprite));
-site	src/game/field/field_2.cpp	382	narrow_call	image_local	live	sprite	Address	if (static_cast<std::uint32_t>(move_script::Long(move_script::At(::bof3::Img(MoveScript_TintRecords_addr) + 0x8 + i * 12))) == Address(sprite))
-site	src/game/field/field_2.cpp	520	narrow_call	image_local	live	object	Addr	SetL(slot + 0xC, Addr(object));
+site	src/game/field/field_2.cpp	77	low32	helper_def	live	p	Low32	U Addr(const void* p) { return Low32(p); }
+site	src/game/field/field_2.cpp	93	low32	helper_def	live	p	Low32	std::int32_t Address(const void* p) { return static_cast<std::int32_t>(Low32(p)); }
+site	src/game/field/field_2.cpp	101	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
+site	src/game/field/field_2.cpp	114	width_if	logic	live	Idiv	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/game/field/field_2.cpp	115	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %%ecx" : "=a"(quot), "=&d"(rem) : "a"(dividend), "c"(divisor) : "cc");
+site	src/game/field/field_2.cpp	283	narrow_call	image_local	live	object	Addr	if (LBattleE6(move_script::At(::bof3::Img(Field_Slots_addr) + 0xC + 0x10 * i)) == Addr(object)) BH_CALL(Field_SlotRelease)(i);
+site	src/game/field/field_2.cpp	366	narrow_call	image_local	live	sprite	Address	battle_sprites::SetLong(rec + 8, Address(sprite));
+site	src/game/field/field_2.cpp	390	narrow_call	image_local	live	sprite	Address	if (static_cast<std::uint32_t>(move_script::Long(move_script::At(::bof3::Img(MoveScript_TintRecords_addr) + 0x8 + i * 12))) == Address(sprite))
+site	src/game/field/field_2.cpp	528	narrow_call	image_local	live	object	Addr	SetL(slot + 0xC, Addr(object));
 site	src/game/field/field_3.cpp	125	low32	helper_def	live	p	Low32	template <typename T> U AddressOf(T* p) { return Low32(p); }
 site	src/game/field/field_3.cpp	133	narrow_call	image	live	Field_DirectionSteps	AddressOf	U DirStepX(unsigned d) { return ULong(move_script::At(AddressOf(Field_DirectionSteps) + d * 8)); }
 site	src/game/field/field_3.cpp	135	narrow_call	image	live	Field_DirectionSteps	AddressOf	U DirStepZ(unsigned d) { return ULong(move_script::At(AddressOf(Field_DirectionSteps) + 4 + d * 8)); }
@@ -3031,13 +3043,16 @@ site	src/game/field/field_3.cpp	980	narrow_call	image_local	live	rv::Bytes(Sprit
 site	src/game/field/field_3.cpp	1482	narrow_call	image_local	live	object	AddressMoveCmds	const std::int32_t index = static_cast<std::int32_t>(AddressMoveCmds(object) - AddressMoveCmds(rv::Bytes(Sprite_ObjectsExtra))) / 0xA4;
 site	src/game/field/field_3.cpp	1482	narrow_call	image_local	live	rv::Bytes(Sprite_ObjectsExtra)	AddressMoveCmds	const std::int32_t index = static_cast<std::int32_t>(AddressMoveCmds(object) - AddressMoveCmds(rv::Bytes(Sprite_ObjectsExtra))) / 0xA4;
 site	src/game/field/field_3.cpp	1488	narrow_call	image	live	Field_DirectionSteps	AddressMoveCmds	const unsigned char* const step = move_script::At(AddressMoveCmds(Field_DirectionSteps) + direction * 8u);
-site	src/game/field/field_4.cpp	126	low32	helper_def	live	p	Low32	std::uint32_t AddressEventOps(const void* p) { return Low32(p); }
-site	src/game/field/field_4.cpp	159	narrow_call	image_local	live	sc	AddressEventOps	std::uint32_t v = AddressEventOps(sc);
-site	src/game/field/field_4.cpp	160	asm	other	live	movb 8(%1), %b0	movb	__asm__ volatile("movb 8(%1), %b0" : "+q"(v) : "r"(sc) : "memory");
-site	src/game/field/field_4.cpp	167	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
-site	src/game/field/field_4.cpp	229	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
-site	src/game/field/field_4.cpp	669	narrow_call	image_local	live	fs	AddressEventOps	return static_cast<unsigned char>(AddressEventOps(fs));
-site	src/game/field/field_4.cpp	1999	narrow_call	image_local	live	c	Address	return static_cast<unsigned char>(Address(c));
+site	src/game/field/field_4.cpp	127	low32	helper_def	live	p	Low32	std::uint32_t AddressEventOps(const void* p) { return Low32(p); }
+site	src/game/field/field_4.cpp	160	narrow_call	image_local	live	sc	AddressEventOps	std::uint32_t v = AddressEventOps(sc);
+site	src/game/field/field_4.cpp	161	width_if	logic	live	DirectionInPointer	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/game/field/field_4.cpp	162	asm	other	live	movb 8(%1), %b0	movb	__asm__ volatile("movb 8(%1), %b0" : "+q"(v) : "r"(sc) : "memory");
+site	src/game/field/field_4.cpp	165	asm	other	live	ldrb %w1, [%2, #8]	bfi ldrb	__asm__ volatile("ldrb %w1, [%2, #8]\n\tbfi %w0, %w1, #0, #8" : "+r"(v), "=&r"(byte) : "r"(sc) : "memory");
+site	src/game/field/field_4.cpp	175	width_if	logic	live	Idiv	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/game/field/field_4.cpp	176	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
+site	src/game/field/field_4.cpp	244	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
+site	src/game/field/field_4.cpp	684	narrow_call	image_local	live	fs	AddressEventOps	return static_cast<unsigned char>(AddressEventOps(fs));
+site	src/game/field/field_4.cpp	2014	narrow_call	image_local	live	c	Address	return static_cast<unsigned char>(Address(c));
 site	src/game/field/field_6.cpp	85	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
 site	src/game/field/field_6.cpp	162	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
 site	src/game/field/field_6.cpp	456	uintptr	-	live	std::uintptr_t	-	const auto callee = reinterpret_cast<std::uintptr_t>(SH_CALL(Sprite_EnsureAnimation));
@@ -3976,8 +3991,10 @@ site	src/game/magic/breath_mote.cpp	274	narrow_call	image_local	live	p	AddrMagic
 site	src/game/magic/breath_mote.cpp	428	narrow_call	image_local	live	self	Addr	trec->owner = static_cast<std::int32_t>(Addr(self));
 site	src/game/magic/breath_mote.cpp	673	narrow_call	image_local	live	self	Addr	trec->owner = static_cast<std::int32_t>(Addr(self));
 site	src/game/magic/breath_mote.cpp	725	naked	-	live	Port_DroppedCall	-	extern " " __attribute__((naked)) void __cdecl Port_DroppedCall(unsigned char) {
-site	src/game/magic/breath_mote.cpp	726	asm	stack	live	ret	int3 ret	asm volatile("ret\n\tint3\n\tint3\n\tint3\n\tint3\n\tint3\n\tint3\n\tint3");
-site	src/game/magic/breath_mote.cpp	751	narrow_call	image_local	live	owner	Addr	trec->owner = static_cast<std::int32_t>(Addr(owner));
+site	src/game/magic/breath_mote.cpp	726	width_if	asm_pair	live	Port_DroppedCall	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/game/magic/breath_mote.cpp	727	asm	stack	live	ret	int3 ret	asm volatile("ret\n\tint3\n\tint3\n\tint3\n\tint3\n\tint3\n\tint3\n\tint3");
+site	src/game/magic/breath_mote.cpp	729	asm	stack	live	ret	ret	asm volatile("ret"); // no BOF3X_ORIGINAL on aarch64 (no Capcom code runs there): nothing writes over it
+site	src/game/magic/breath_mote.cpp	757	narrow_call	image_local	live	owner	Addr	trec->owner = static_cast<std::int32_t>(Addr(owner));
 site	src/game/magic/buff_spike.cpp	65	low32	image_local	live	p	Low32	std::int32_t Ptr(const unsigned char* p) { return static_cast<std::int32_t>(Low32(p)); }
 site	src/game/magic/burn.cpp	81	low32	image_local	live	p	Low32	SetLong(at, static_cast<std::int32_t>(Low32(p)));
 site	src/game/magic/celerity_spark.cpp	82	low32	helper_def	live	p	Low32	std::int32_t Ptr(const void* p) { return static_cast<std::int32_t>(Low32(p)); }
@@ -4179,11 +4196,13 @@ site	src/game/magic/magic_fx.cpp	297	narrow_call	image_local	live	owner	PtrValue
 site	src/game/magic/magic_fx.cpp	308	narrow_call	image_local	live	owner	PtrValue	SetLong(m + 0x28, PtrValue(owner));
 site	src/game/magic/magic_fx.cpp	361	narrow_call	image	live	KaiserFlash_Phases	Addr	Entry(" ", Addr(KaiserFlash_Phases), 5, Sc()[2])();
 site	src/game/magic/magic_fx_4.cpp	64	low32	image_local	live	actor	Low32	std::uint32_t v = Low32(actor);
-site	src/game/magic/magic_fx_4.cpp	65	asm	other	live	movb 8(%1), %b0	addb movb	__asm__ volatile("movb 8(%1), %b0\n\taddb %b2, %b0" : "+q"(v) : "r"(actor), "q"(offset) : "memory", "cc");
-site	src/game/magic/magic_fx_4.cpp	148	low32	helper_def	live	p	Low32	std::uint32_t Addr(const void* p) { return Low32(p); }
-site	src/game/magic/magic_fx_4.cpp	393	narrow_call	image_local	live	PartyRecord(a) + 0x124	Addr	move_script::SetLong(Mem(::bof3::Img(BattleDamage_Result_addr)), I32(Addr(PartyRecord(a) + 0x124)));
-site	src/game/magic/magic_fx_4.cpp	396	narrow_call	image_local	live	EnemyRecord(a) + 0x104	Addr	move_script::SetLong(Mem(::bof3::Img(BattleDamage_Result_addr)), I32(Addr(EnemyRecord(a) + 0x104)));
-site	src/game/magic/magic_fx_4.cpp	420	narrow_call	image	live	Sprite_Current	Addr	move_script::SetLong(t + 0x80, I32(Addr(Sprite_Current)));
+site	src/game/magic/magic_fx_4.cpp	65	width_if	logic	live	AnimationInPointer	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/game/magic/magic_fx_4.cpp	66	asm	other	live	movb 8(%1), %b0	addb movb	__asm__ volatile("movb 8(%1), %b0\n\taddb %b2, %b0" : "+q"(v) : "r"(actor), "q"(offset) : "memory", "cc");
+site	src/game/magic/magic_fx_4.cpp	69	asm	other	live	ldrb %w1, [%2, #8]	add bfi ldrb	__asm__ volatile("ldrb %w1, [%2, #8]\n\tadd %w1, %w1, %w3\n\tbfi %w0, %w1, #0, #8"
+site	src/game/magic/magic_fx_4.cpp	156	low32	helper_def	live	p	Low32	std::uint32_t Addr(const void* p) { return Low32(p); }
+site	src/game/magic/magic_fx_4.cpp	401	narrow_call	image_local	live	PartyRecord(a) + 0x124	Addr	move_script::SetLong(Mem(::bof3::Img(BattleDamage_Result_addr)), I32(Addr(PartyRecord(a) + 0x124)));
+site	src/game/magic/magic_fx_4.cpp	404	narrow_call	image_local	live	EnemyRecord(a) + 0x104	Addr	move_script::SetLong(Mem(::bof3::Img(BattleDamage_Result_addr)), I32(Addr(EnemyRecord(a) + 0x104)));
+site	src/game/magic/magic_fx_4.cpp	428	narrow_call	image	live	Sprite_Current	Addr	move_script::SetLong(t + 0x80, I32(Addr(Sprite_Current)));
 site	src/game/magic/magic_fx_reached_fuzz.cpp	45	narrow	helper_def	fuzz	p	-	std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/magic/magic_fx_reached_fuzz.cpp	45	uintptr	-	fuzz	std::uintptr_t	-	std::uint32_t Address(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/magic/magic_fx_reached_fuzz.cpp	82	narrow_call	image_local	fuzz	p	Address	void SetPointer(std::uint32_t cell, const void* p) { SetLong(At(cell), static_cast<std::int32_t>(Address(p))); }
@@ -5003,11 +5022,12 @@ site	src/game/menu/master_talk_2.cpp	214	narrow_call	image_local	live	p + 0x16	K
 site	src/game/menu/menu.cpp	174	low32	helper_def	live	p	Low32	std::uint32_t Addr(const void* p) { return Low32(p); }
 site	src/game/menu/menu.cpp	819	narrow_call	image_local	live	window	Addr	menu_windows::g.draw_mode(Next(), 0, 1, 0xF, Addr(window));
 site	src/game/menu/menu.cpp	937	narrow_call	image_local	live	whole	Addr	menu_windows::g.draw_mode(Next(), 0, 1, 0xF, Addr(whole));
-site	src/game/menu/menu_2.cpp	58	low32	helper_def	live	p	Low32	std::uint32_t Addr(const void* p) { return Low32(p); }
-site	src/game/menu/menu_2.cpp	85	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %2" : "=a"(q) : "a"(num), "r"(den) : "edx", "cc");
-site	src/game/menu/menu_2.cpp	161	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
-site	src/game/menu/menu_2.cpp	228	narrow_call	image_local	live	window	Addr	menu_windows::g.draw_mode(Next(), 0, 1, 0xF, Addr(window));
-site	src/game/menu/menu_2.cpp	367	narrow_call	image_local	live	whole	Addr	menu_windows::g.draw_mode(Next(), 0, 0, 0xF, Addr(whole));
+site	src/game/menu/menu_2.cpp	59	low32	helper_def	live	p	Low32	std::uint32_t Addr(const void* p) { return Low32(p); }
+site	src/game/menu/menu_2.cpp	86	width_if	logic	live	IDiv	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/game/menu/menu_2.cpp	87	asm	other	live	cltd	cltd idivl	__asm__ volatile("cltd\n\tidivl %2" : "=a"(q) : "a"(num), "r"(den) : "edx", "cc");
+site	src/game/menu/menu_2.cpp	169	low32	image_local	live	v	Low32	const std::uint32_t w = Low32(v);
+site	src/game/menu/menu_2.cpp	236	narrow_call	image_local	live	window	Addr	menu_windows::g.draw_mode(Next(), 0, 1, 0xF, Addr(window));
+site	src/game/menu/menu_2.cpp	375	narrow_call	image_local	live	whole	Addr	menu_windows::g.draw_mode(Next(), 0, 0, 0xF, Addr(whole));
 site	src/game/menu/menu_frame.cpp	109	low32	func_ours	live	&Menu_DrawFrame	OwnCode	if (on) g_frame_draw = OwnCode(&Menu_DrawFrame);
 site	src/game/menu/menu_list.cpp	224	low32	helper_def	live	p	Low32	std::uint32_t Addr(const void* p) { return Low32(p); }
 site	src/game/menu/menu_list.cpp	375	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
@@ -6272,12 +6292,13 @@ site	src/game/text/name_tables.cpp	68	fmt_place	word	live	(unsigned)tag	%08X	bof
 site	src/game/text/pause_text.cpp	81	low32	object_ours	live	g_text[i]	Low32	const U ours = Low32(g_text[i]);
 site	src/game/text/shoulder_glyphs.cpp	349	low32	image_local	live	s	Low32	const auto at = Low32(s);
 site	src/game/text/text.cpp	55	low32	image_local	live	p	Low32	battle_misc::U Addr(const void* p) { return Low32(p); }
-site	src/game/text/text.cpp	89	asm	other	live	mov $0x1000, %%dx	in mov	void GlyphTrap() { __asm__ volatile("mov $0x1000, %%dx\n\tin %%dx, %%al" : : : "eax", "edx"); }
-site	src/game/text/text.cpp	100	uintptr	-	live	std::uintptr_t	-	const std::uint64_t key = (static_cast<std::uint64_t>(caller) << 32) | reinterpret_cast<std::uintptr_t>(text);
-site	src/game/text/text.cpp	115	fmt_place	narrowed	live	(unsigned)reinterpret_cast<std::uintptr_t>(text)	%08X	bof3::Log("textlog caller 0x%08X text 0x%08X frame %u: %s", (unsigned)caller,
-site	src/game/text/text.cpp	115	fmt_place	word	live	(unsigned)caller	%08X	bof3::Log("textlog caller 0x%08X text 0x%08X frame %u: %s", (unsigned)caller,
-site	src/game/text/text.cpp	116	uintptr	-	live	std::uintptr_t	-	(unsigned)reinterpret_cast<std::uintptr_t>(text), (unsigned)Frame_Counter, hex);
-site	src/game/text/text.cpp	182	low32	func_ours	live	__builtin_return_address(0)	CallerTag	TextLog(CallerTag(__builtin_return_address(0)), text);
+site	src/game/text/text.cpp	89	width_if	logic	live	Records	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/game/text/text.cpp	90	asm	other	live	mov $0x1000, %%dx	in mov	void GlyphTrap() { __asm__ volatile("mov $0x1000, %%dx\n\tin %%dx, %%al" : : : "eax", "edx"); }
+site	src/game/text/text.cpp	111	uintptr	-	live	std::uintptr_t	-	const std::uint64_t key = (static_cast<std::uint64_t>(caller) << 32) | reinterpret_cast<std::uintptr_t>(text);
+site	src/game/text/text.cpp	126	fmt_place	narrowed	live	(unsigned)reinterpret_cast<std::uintptr_t>(text)	%08X	bof3::Log("textlog caller 0x%08X text 0x%08X frame %u: %s", (unsigned)caller,
+site	src/game/text/text.cpp	126	fmt_place	word	live	(unsigned)caller	%08X	bof3::Log("textlog caller 0x%08X text 0x%08X frame %u: %s", (unsigned)caller,
+site	src/game/text/text.cpp	127	uintptr	-	live	std::uintptr_t	-	(unsigned)reinterpret_cast<std::uintptr_t>(text), (unsigned)Frame_Counter, hex);
+site	src/game/text/text.cpp	193	low32	func_ours	live	__builtin_return_address(0)	CallerTag	TextLog(CallerTag(__builtin_return_address(0)), text);
 site	src/game/text/text_draw.cpp	62	low32	image_local	live	p	Low32	const auto a = Low32(p);
 site	src/game/text/text_draw.cpp	78	fmt_place	narrowed	live	(unsigned)reinterpret_cast<std::uintptr_t>(p)	%08X	bof3::Fatal("ButtonText (docs/button-dialogue.md 4): %s, at 0x%08X in area %u (bytes %02X %02X %02X %02X %02X %02X "
 site	src/game/text/text_draw.cpp	80	uintptr	-	live	std::uintptr_t	-	why, (unsigned)reinterpret_cast<std::uintptr_t>(p), (unsigned)Game_AreaNumber, p[0], p[1], p[2], p[3],
@@ -7537,18 +7558,20 @@ site	src/os/posix/memory.cpp	115	uintptr	-	live	std::uintptr_t	-	std::uintptr_t 
 site	src/os/posix/memory.cpp	119	long	l	live	long	-	unsigned long long lo = 0, hi = 0, off = 0, inode = 0;
 site	src/os/posix/memory.cpp	141	uintptr	-	live	std::uintptr_t	-	out->base = std::max<std::uintptr_t>(prev_end, addr & ~(page - 1));
 site	src/os/posix/memory.cpp	151	uintptr	-	live	std::uintptr_t	-	out->base = std::max<std::uintptr_t>(prev_end, addr & ~(page - 1));
-site	src/os/posix/module.cpp	18	uintptr	-	live	std::uintptr_t	-	std::uintptr_t at;
-site	src/os/posix/module.cpp	24	ptr_overlay	unread	live	data	Search	auto* s = static_cast<Search*>(data);
-site	src/os/posix/module.cpp	26	uintptr	-	live	std::uintptr_t	-	std::uintptr_t lo = ~std::uintptr_t{0}, hi = 0;
-site	src/os/posix/module.cpp	26	uintptr	-	live	std::uintptr_t	-	std::uintptr_t lo = ~std::uintptr_t{0}, hi = 0;
-site	src/os/posix/module.cpp	30	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t a = info->dlpi_addr + p.p_vaddr, b = a + p.p_memsz;
-site	src/os/posix/module.cpp	38	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t page = 0x1000;
-site	src/os/posix/module.cpp	59	uintptr	-	live	std::uintptr_t	-	Search s{reinterpret_cast<std::uintptr_t>(inside), out, false};
-site	src/os/posix/module.cpp	67	uintptr	-	live	std::uintptr_t	-	std::uintptr_t at;
-site	src/os/posix/module.cpp	73	ptr_overlay	unread	live	data	NoteSearch	auto* s = static_cast<NoteSearch*>(data);
-site	src/os/posix/module.cpp	112	uintptr	-	live	std::uintptr_t	-	NoteSearch s{reinterpret_cast<std::uintptr_t>(inside), hex, false};
+site	src/os/posix/module.cpp	19	uintptr	-	live	std::uintptr_t	-	std::uintptr_t at;
+site	src/os/posix/module.cpp	20	uintptr	-	live	std::uintptr_t	-	std::uintptr_t page;
+site	src/os/posix/module.cpp	26	ptr_overlay	unread	live	data	Search	auto* s = static_cast<Search*>(data);
+site	src/os/posix/module.cpp	28	uintptr	-	live	std::uintptr_t	-	std::uintptr_t lo = ~std::uintptr_t{0}, hi = 0;
+site	src/os/posix/module.cpp	28	uintptr	-	live	std::uintptr_t	-	std::uintptr_t lo = ~std::uintptr_t{0}, hi = 0;
+site	src/os/posix/module.cpp	32	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t a = info->dlpi_addr + p.p_vaddr, b = a + p.p_memsz;
+site	src/os/posix/module.cpp	60	long	l	live	long	-	const long page = sysconf(_SC_PAGESIZE);
+site	src/os/posix/module.cpp	62	uintptr	-	live	std::uintptr_t	-	Search s{reinterpret_cast<std::uintptr_t>(inside), static_cast<std::uintptr_t>(page), out, false};
+site	src/os/posix/module.cpp	62	uintptr	-	live	std::uintptr_t	-	Search s{reinterpret_cast<std::uintptr_t>(inside), static_cast<std::uintptr_t>(page), out, false};
+site	src/os/posix/module.cpp	70	uintptr	-	live	std::uintptr_t	-	std::uintptr_t at;
+site	src/os/posix/module.cpp	76	ptr_overlay	unread	live	data	NoteSearch	auto* s = static_cast<NoteSearch*>(data);
+site	src/os/posix/module.cpp	115	uintptr	-	live	std::uintptr_t	-	NoteSearch s{reinterpret_cast<std::uintptr_t>(inside), hex, false};
 site	src/os/posix/named_event.cpp	67	long	l	live	long	-	until.tv_nsec += static_cast<long>(ms % 1000) * 1000000L;
-site	src/os/posix/own_stack.cpp	70	long	l	live	long	-	const long page = sysconf(_SC_PAGESIZE);
+site	src/os/posix/own_stack.cpp	72	long	l	live	long	-	const long page = sysconf(_SC_PAGESIZE);
 site	src/os/posix/placed.cpp	18	width_if	asm_pair	live	-	#if !defined(__i386__) && !defined(__x86_64__)	#if !defined(__i386__) && !defined(__x86_64__)
 site	src/os/posix/placed.cpp	75	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
 site	src/os/posix/placed.cpp	75	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
@@ -10265,9 +10288,10 @@ file	src/game/core/mode_states_fuzz.cpp	fuzz	narrow_call	object_ours	4
 file	src/game/core/mode_states_fuzz.cpp	fuzz	narrow_call	unread	2
 file	src/game/core/mode_states_fuzz.cpp	fuzz	uintptr	-	2
 file	src/game/core/mode_states_fuzz.cpp	fuzz	widen	param	1
-file	src/game/core/mode_tasks.cpp	live	asm	other	1
+file	src/game/core/mode_tasks.cpp	live	asm	other	2
 file	src/game/core/mode_tasks.cpp	live	low32	image	1
 file	src/game/core/mode_tasks.cpp	live	uintptr	-	3
+file	src/game/core/mode_tasks.cpp	live	width_if	logic	2
 file	src/game/core/new_game.cpp	live	low32	image_local	1
 file	src/game/core/prim.cpp	live	fmt_place	word	1
 file	src/game/core/prim.cpp	live	width_if	logic	2
@@ -10591,6 +10615,7 @@ file	src/game/effect/effect_kind_06.cpp	live	asm	other	1
 file	src/game/effect/effect_kind_06.cpp	live	low32	helper_def	2
 file	src/game/effect/effect_kind_06.cpp	live	narrow_call	image	6
 file	src/game/effect/effect_kind_06.cpp	live	narrow_call	image_local	1
+file	src/game/effect/effect_kind_06.cpp	live	width_if	logic	1
 file	src/game/effect/effect_kind_0f.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_0f.cpp	live	low32	image	1
 file	src/game/effect/effect_kind_0f.cpp	live	narrow_call	image_local	11
@@ -10912,6 +10937,7 @@ file	src/game/effect/frame_callees.cpp	live	narrow_call	image	10
 file	src/game/effect/frame_callees.cpp	live	narrow_call	image_local	2
 file	src/game/effect/frame_callees.cpp	live	narrow_call	object_ours	2
 file	src/game/effect/frame_callees.cpp	live	uintptr	-	1
+file	src/game/effect/frame_callees.cpp	live	width_if	logic	1
 file	src/game/effect/rest_3b_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/effect/rest_3b_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/effect/rest_3b_fuzz.cpp	fuzz	narrow_call	image_local	1
@@ -10973,7 +10999,7 @@ file	src/game/field/area_entry_fuzz.cpp	fuzz	narrow_call	image	9
 file	src/game/field/area_entry_fuzz.cpp	fuzz	narrow_call	image_local	6
 file	src/game/field/area_entry_fuzz.cpp	fuzz	narrow_call	object_ours	3
 file	src/game/field/area_entry_fuzz.cpp	fuzz	uintptr	-	1
-file	src/game/field/area_map.cpp	live	asm	other	1
+file	src/game/field/area_map.cpp	live	asm	other	3
 file	src/game/field/area_map.cpp	live	asm	stack	2
 file	src/game/field/area_map.cpp	live	fmt_place	narrowed	2
 file	src/game/field/area_map.cpp	live	fmt_place	word	6
@@ -10984,6 +11010,8 @@ file	src/game/field/area_map.cpp	live	low32	pool	1
 file	src/game/field/area_map.cpp	live	naked	-	2
 file	src/game/field/area_map.cpp	live	narrow_call	image	1
 file	src/game/field/area_map.cpp	live	narrow_call	image_local	5
+file	src/game/field/area_map.cpp	live	width_if	asm_pair	2
+file	src/game/field/area_map.cpp	live	width_if	logic	1
 file	src/game/field/area_slope_fuzz.cpp	fuzz	asm	stack	1
 file	src/game/field/area_slope_fuzz.cpp	fuzz	fmt_place	word	2
 file	src/game/field/area_slope_fuzz.cpp	fuzz	naked	-	1
@@ -11045,6 +11073,7 @@ file	src/game/field/event_ops_fuzz.cpp	fuzz	narrow_call	object_ours	2
 file	src/game/field/event_ops_fuzz.cpp	fuzz	narrow_call	unread	1
 file	src/game/field/event_ops_fuzz.cpp	fuzz	uintptr	-	1
 file	src/game/field/event_script.cpp	live	asm	other	1
+file	src/game/field/event_script.cpp	live	width_if	logic	1
 file	src/game/field/event_script_fuzz.cpp	fuzz	fmt_place	narrowed	1
 file	src/game/field/event_script_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/field/event_script_fuzz.cpp	fuzz	narrow_call	func_ours	2
@@ -11058,14 +11087,16 @@ file	src/game/field/faerie_ring.cpp	live	long	l	2
 file	src/game/field/field_2.cpp	live	asm	other	1
 file	src/game/field/field_2.cpp	live	low32	helper_def	3
 file	src/game/field/field_2.cpp	live	narrow_call	image_local	4
+file	src/game/field/field_2.cpp	live	width_if	logic	1
 file	src/game/field/field_3.cpp	live	low32	helper_def	3
 file	src/game/field/field_3.cpp	live	low32	image	1
 file	src/game/field/field_3.cpp	live	low32	image_local	1
 file	src/game/field/field_3.cpp	live	narrow_call	image	4
 file	src/game/field/field_3.cpp	live	narrow_call	image_local	5
-file	src/game/field/field_4.cpp	live	asm	other	2
+file	src/game/field/field_4.cpp	live	asm	other	3
 file	src/game/field/field_4.cpp	live	low32	helper_def	2
 file	src/game/field/field_4.cpp	live	narrow_call	image_local	3
+file	src/game/field/field_4.cpp	live	width_if	logic	2
 file	src/game/field/field_6.cpp	live	asm	other	7
 file	src/game/field/field_6.cpp	live	low32	helper_def	1
 file	src/game/field/field_6.cpp	live	low32	image_local	1
@@ -11378,10 +11409,11 @@ file	src/game/magic/bonebreak_mote.cpp	live	low32	helper_def	1
 file	src/game/magic/bonebreak_mote.cpp	live	narrow_call	image_local	2
 file	src/game/magic/breath_beam.cpp	live	low32	helper_def	1
 file	src/game/magic/breath_beam.cpp	live	narrow_call	image_local	1
-file	src/game/magic/breath_mote.cpp	live	asm	stack	1
+file	src/game/magic/breath_mote.cpp	live	asm	stack	2
 file	src/game/magic/breath_mote.cpp	live	low32	helper_def	2
 file	src/game/magic/breath_mote.cpp	live	naked	-	1
 file	src/game/magic/breath_mote.cpp	live	narrow_call	image_local	4
+file	src/game/magic/breath_mote.cpp	live	width_if	asm_pair	1
 file	src/game/magic/buff_spike.cpp	live	low32	image_local	1
 file	src/game/magic/burn.cpp	live	low32	image_local	1
 file	src/game/magic/celerity_spark.cpp	live	low32	helper_def	2
@@ -11515,11 +11547,12 @@ file	src/game/magic/magic_fx.cpp	live	low32	helper_def	1
 file	src/game/magic/magic_fx.cpp	live	low32	image_local	1
 file	src/game/magic/magic_fx.cpp	live	narrow_call	image	3
 file	src/game/magic/magic_fx.cpp	live	narrow_call	image_local	3
-file	src/game/magic/magic_fx_4.cpp	live	asm	other	1
+file	src/game/magic/magic_fx_4.cpp	live	asm	other	2
 file	src/game/magic/magic_fx_4.cpp	live	low32	helper_def	1
 file	src/game/magic/magic_fx_4.cpp	live	low32	image_local	1
 file	src/game/magic/magic_fx_4.cpp	live	narrow_call	image	1
 file	src/game/magic/magic_fx_4.cpp	live	narrow_call	image_local	2
+file	src/game/magic/magic_fx_4.cpp	live	width_if	logic	1
 file	src/game/magic/magic_fx_reached_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/magic/magic_fx_reached_fuzz.cpp	fuzz	narrow_call	image	1
 file	src/game/magic/magic_fx_reached_fuzz.cpp	fuzz	narrow_call	image_local	7
@@ -11874,6 +11907,7 @@ file	src/game/menu/menu_2.cpp	live	asm	other	1
 file	src/game/menu/menu_2.cpp	live	low32	helper_def	1
 file	src/game/menu/menu_2.cpp	live	low32	image_local	1
 file	src/game/menu/menu_2.cpp	live	narrow_call	image_local	2
+file	src/game/menu/menu_2.cpp	live	width_if	logic	1
 file	src/game/menu/menu_frame.cpp	live	low32	func_ours	1
 file	src/game/menu/menu_list.cpp	live	low32	helper_def	2
 file	src/game/menu/menu_list.cpp	live	low32	image	1
@@ -12373,6 +12407,7 @@ file	src/game/text/text.cpp	live	fmt_place	word	1
 file	src/game/text/text.cpp	live	low32	func_ours	1
 file	src/game/text/text.cpp	live	low32	image_local	1
 file	src/game/text/text.cpp	live	uintptr	-	2
+file	src/game/text/text.cpp	live	width_if	logic	1
 file	src/game/text/text_draw.cpp	live	fmt_place	narrowed	1
 file	src/game/text/text_draw.cpp	live	fmt_place	word	1
 file	src/game/text/text_draw.cpp	live	low32	func_ours	1
@@ -12567,8 +12602,9 @@ file	src/os/posix/event.cpp	live	ptr_overlay	unread	1
 file	src/os/posix/event.cpp	live	uintptr	-	2
 file	src/os/posix/memory.cpp	live	long	l	1
 file	src/os/posix/memory.cpp	live	uintptr	-	8
+file	src/os/posix/module.cpp	live	long	l	1
 file	src/os/posix/module.cpp	live	ptr_overlay	unread	2
-file	src/os/posix/module.cpp	live	uintptr	-	8
+file	src/os/posix/module.cpp	live	uintptr	-	9
 file	src/os/posix/named_event.cpp	live	long	l	1
 file	src/os/posix/own_stack.cpp	live	long	l	1
 file	src/os/posix/placed.cpp	live	long	l	1
@@ -12630,8 +12666,8 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9651
-#count sites_live	6039
+#count sites	9674
+#count sites_live	6062
 #count sites_fuzz	3612
 #count fuzz_files	262
 #count narrow	371
@@ -12715,9 +12751,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count widen_word_read	9
 #count widen_word_read_live	0
 #count widen_word_read_live_files	0
-#count long	2389
-#count long_live	2388
-#count long_live_files	59
+#count long	2390
+#count long_live	2389
+#count long_live_files	60
 #count long_fuzz	1
 #count long_fuzz_files	1
 #count long_ctype:long	42
@@ -12729,14 +12765,14 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count long_ctype:unsigned long *	1
 #count long_ctype:unsigned long *_live	1
 #count long_ctype:unsigned long *_live_files	1
-#count long_l	377
-#count long_l_live	376
-#count long_l_live_files	47
+#count long_l	378
+#count long_l_live	377
+#count long_l_live_files	48
 #count long_ul	223
 #count long_ul_live	223
 #count long_ul_live_files	29
-#count asm	220
-#count asm_live	83
+#count asm	226
+#count asm_live	89
 #count asm_live_files	30
 #count asm_fuzz	137
 #count asm_fuzz_files	74
@@ -12746,11 +12782,11 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count asm_fs	33
 #count asm_fs_live	1
 #count asm_fs_live_files	1
-#count asm_other	42
-#count asm_other_live	42
+#count asm_other	47
+#count asm_other_live	47
 #count asm_other_live_files	20
-#count asm_stack	81
-#count asm_stack_live	34
+#count asm_stack	82
+#count asm_stack_live	35
 #count asm_stack_live_files	12
 #count asm_x87	7
 #count asm_x87_live	0
@@ -12806,13 +12842,13 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count sizeof_ptr_-	20
 #count sizeof_ptr_-_live	20
 #count sizeof_ptr_-_live_files	11
-#count uintptr	1073
-#count uintptr_live	379
+#count uintptr	1074
+#count uintptr_live	380
 #count uintptr_live_files	79
 #count uintptr_fuzz	694
 #count uintptr_fuzz_files	258
-#count uintptr_-	1073
-#count uintptr_-_live	379
+#count uintptr_-	1074
+#count uintptr_-_live	380
 #count uintptr_-_live_files	79
 #count fmt_place	710
 #count fmt_place_live	623
@@ -12937,17 +12973,17 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_overlay_unread	32
 #count ptr_overlay_unread_live	32
 #count ptr_overlay_unread_live_files	12
-#count width_if	86
-#count width_if_live	86
-#count width_if_live_files	44
+#count width_if	101
+#count width_if_live	101
+#count width_if_live_files	55
 #count width_if_fuzz	0
 #count width_if_fuzz_files	0
-#count width_if_asm_pair	21
-#count width_if_asm_pair_live	21
-#count width_if_asm_pair_live_files	15
-#count width_if_logic	65
-#count width_if_logic_live	65
-#count width_if_logic_live_files	34
+#count width_if_asm_pair	24
+#count width_if_asm_pair_live	24
+#count width_if_asm_pair_live_files	17
+#count width_if_logic	77
+#count width_if_logic_live	77
+#count width_if_logic_live_files	44
 #count long_double	0
 #count long_double_live	0
 #count long_double_live_files	0
@@ -12955,7 +12991,7 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count long_double_fuzz_files	0
 #count asm_live_x87_only_files	0
 #count widen_live_fnptr	0
-#count long_src	600
+#count long_src	601
 #count long_src_game	61
 #count long_src_game_ul	1
 #count long_ctype	1789

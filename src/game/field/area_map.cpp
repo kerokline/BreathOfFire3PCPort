@@ -31,6 +31,7 @@
 #include "game/field_event_callees.h"
 #include "game/field_misc.h"
 #include "game/field_misc_callees.h"
+#include "game/guest_divide.h"
 #include "game/kind2_object.h"
 #include "game/labels.h"
 #include "game/lang_layout.h"
@@ -388,9 +389,16 @@ Ring RingCell(std::int32_t dx, std::int32_t dz) {
 // `cdq` / `idiv`: the original's signed division, faults included - a zero
 // divisor, or INT_MIN by -1, raises the same #DE at the same point of the
 // same computation, which a C++ `/` does not promise (it is undefined there).
-std::int32_t Idiv(std::int32_t dividend, std::int32_t divisor) {
+std::int32_t Idiv(std::int32_t dividend, std::int32_t divisor BOF3_IDIV_SITE) {
     std::int32_t quotient;
+#if defined(__i386__) || defined(__x86_64__)
     __asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
+#elif defined(__aarch64__)
+    guest_divide::Check(dividend, divisor, "area_map.cpp Idiv", BOF3_IDIV_SITE_ARGS);
+    quotient = dividend / divisor;
+#else
+#error "Idiv: no divide for this architecture"
+#endif
     return quotient;
 }
 
@@ -3091,12 +3099,28 @@ extern "C" void __cdecl AreaMap_SetHeight(unsigned x, unsigned z, unsigned value
     AreaMap_Header[row + UScenaSx2(static_cast<short>(x))] = static_cast<unsigned char>(value);
 }
 
+// The two arguments go on to FieldMisc_TestFB / FC where the caller put them,
+// whole words: on the stack (i686), in ecx and edx (x86-64), in w0 and w1
+// (aarch64, AAPCS64: the first two integer arguments; a branch keeps lr, so
+// the callee returns to our caller).
 extern "C" __attribute__((naked)) unsigned char __cdecl MoveCmd_TestFB(short, short) {
+#if defined(__i386__) || defined(__x86_64__)
     asm("jmp " BOF3_SYM(FieldMisc_TestFB));
+#elif defined(__aarch64__)
+    asm("b " BOF3_SYM(FieldMisc_TestFB));
+#else
+#error "MoveCmd_TestFB: no tail jump for this architecture"
+#endif
 }
 
 extern "C" __attribute__((naked)) unsigned char __cdecl MoveCmd_TestFC(short, short) {
+#if defined(__i386__) || defined(__x86_64__)
     asm("jmp " BOF3_SYM(FieldMisc_TestFC));
+#elif defined(__aarch64__)
+    asm("b " BOF3_SYM(FieldMisc_TestFC));
+#else
+#error "MoveCmd_TestFC: no tail jump for this architecture"
+#endif
 }
 
 // original 0x5728D0 (PSX 0x80155E74): a map cell's byte cleared and its drawn records

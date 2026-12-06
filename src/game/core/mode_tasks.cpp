@@ -8,6 +8,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#if defined(__aarch64__)
+#include <setjmp.h>   // sigsetjmp / siglongjmp: RunTask's long jump (below)
+#endif
 
 #include "bof3/symbols.gen.h"
 #include "game/move_script_bytes.h"
@@ -67,6 +70,16 @@ unsigned g_log_n, g_seed, g_sleeps, g_sleep_limit;
 // ebx, esi, edi, ebp, esp and the return address itself, which has no
 // x86-64 spelling (docs/x64-asm-policy.md 8 unit 8).
 void* g_jump[5];
+#if defined(__aarch64__)
+// clang refuses __builtin_setjmp on aarch64, so its arm takes the POSIX pair
+// with no signal mask: sigsetjmp(b, 0) saves x19..x28, fp, lr, sp and d8..d15
+// (glibc's sysdeps/aarch64/setjmp.S), every register AAPCS64 makes the callee
+// keep - all that the builtin's resume needs, and more. It saves no FPCR, as
+// the builtin saves no x87 word or MXCSR: the body sets no control state, so
+// there is none to undo. The mask: not saved (0), as the builtin saves none:
+// the body blocks no signal, and a saved mask costs a system call a round.
+sigjmp_buf g_jump_a64;
+#endif
 unsigned char g_prim[0x100], g_sprite_out[0x80];
 
 std::uint32_t Hash() {
@@ -111,7 +124,13 @@ void DisturbField() {
 void __cdecl StubClearPrivate() { Record(1); DisturbTitle(); }
 void __cdecl StubSleep(int frames) {
     Record(2, static_cast<std::uint32_t>(frames));
+#if defined(__i386__) || defined(__x86_64__)
     if (++g_sleeps >= g_sleep_limit) __builtin_longjmp(g_jump, 1);
+#elif defined(__aarch64__)
+    if (++g_sleeps >= g_sleep_limit) siglongjmp(g_jump_a64, 1);
+#else
+#error "mode_tasks StubSleep: no long jump for this architecture"
+#endif
     DisturbTitle();
 }
 void __cdecl StubCheckStart() { Record(3, Title_State); DisturbTitle(); }
@@ -301,10 +320,19 @@ using SpriteFn = unsigned char* (__cdecl*)(int, int, unsigned, unsigned, unsigne
 // The barrier after the call keeps it a call (the body's frames stay below
 // this one); the fuzz is the witness (BOF3X_SHADOW=mode_tasks).
 __attribute__((noinline)) void RunTask(VoidFn fn) {
+#if defined(__i386__) || defined(__x86_64__)
     if (__builtin_setjmp(g_jump) == 0) {
         fn();
         asm volatile("" ::: "memory");   // no tail call: the frame must outlive the body
     }
+#elif defined(__aarch64__)
+    if (sigsetjmp(g_jump_a64, 0) == 0) {
+        fn();
+        asm volatile("" ::: "memory");   // no tail call here either: the frame outlives the body
+    }
+#else
+#error "mode_tasks RunTask: no long jump for this architecture"
+#endif
 }
 
 // Each branch's boundaries, on top of the random bytes.

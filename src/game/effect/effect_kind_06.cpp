@@ -19,6 +19,7 @@
 #include "game/field_c1_callees.h"
 #include "game/fishing_text.h"
 #include "game/frame_callees.h"
+#include "game/guest_divide.h"
 #include "game/labels.h"
 #include "game/lang_layout.h"
 #include "game/move_script_bytes.h"
@@ -105,9 +106,16 @@ Fn HandlerFrameCallees(std::uint32_t entry) { return CodeFn(Fn, entry); }
 // which a C++ `/` does not promise (as kind2_object.cpp's).
 struct QuotRem { std::int32_t quot, rem; };
 
-QuotRem Idiv(std::int32_t dividend, std::int32_t divisor) {
+QuotRem Idiv(std::int32_t dividend, std::int32_t divisor BOF3_IDIV_SITE) {
     std::int32_t quot, rem;
+#if defined(__i386__) || defined(__x86_64__)
     __asm__ volatile("cltd\n\tidivl %%ecx" : "=a"(quot), "=&d"(rem) : "a"(dividend), "c"(divisor) : "cc");
+#elif defined(__aarch64__)
+    guest_divide::Check(dividend, divisor, "effect_kind_06.cpp Idiv", BOF3_IDIV_SITE_ARGS);
+    quot = dividend / divisor, rem = dividend % divisor;
+#else
+#error "Idiv: no divide for this architecture"
+#endif
     return {quot, rem};
 }
 
