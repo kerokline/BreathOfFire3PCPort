@@ -918,3 +918,53 @@ PR #330), built for i686 and the based x86-64 exe:
 **Next:** wave X3, at the owner's word: the 11 blocks in 6 files, the 86
 `long double` uses in 10 files, and, if the owner agrees, the 16 `_ftol`
 copies above.
+
+### 8.9 Wave X3 as staged (2026-12-05; launched the same day)
+
+Launched 2026-12-05 at the owner's word: three units on the desktop,
+branches `x87/X3-a`, `X3-b`, `X3-f` off `15862856` (local to the desktop
+until merged here). Section 3 planned two agents; the owner added the 16
+`_ftol` copies of 8.8, which makes a third. The files are disjoint:
+
+| Unit | Files | What |
+|---|---|---|
+| **X3-a** | `field/mode_11.cpp` (4), `magic/eye_beam.cpp` (2), `area/area_148.cpp` (2), `area_40.cpp`, `area_45.cpp`, `area_189.cpp` (1 each) | the last 11 x87 blocks, six functions; edge seeds first, since each is fuzzed by a clone inside a whole-region harness |
+| **X3-b** | `effect_kind_18_sub_17.cpp`, `_18_sub_1c`, `_18_sub_21`, `_18_sub_44`, `_18_sub_5b`, `effect_gte.cpp`, `effect_kind_34.cpp`, `_5d`, `_66`, `rest_3g.cpp` (all `src/game/effect/`) | the 86 `long double` uses, rewritten through `x87_ops.h` from Capcom's instructions; the `_ftol` copies of five of these files go with them |
+| **X3-f** | `effect_kind_18_sub_45.cpp`, `_18_sub_59`, `effect_kind_21.cpp`, `_28`, `_2a`, `_2d`, `field/event_cond.cpp`, `field/sprite.cpp`, `magic/kaiser_ring.cpp`, `magic_fx_4.cpp`, `shadow_mote.cpp` | the `_ftol` copies in the 11 files that hold no asm and no `long double` |
+
+- **The 16 files of 8.8 split in two.** `effect_gte.cpp`, `_18_sub_17`,
+  `_18_sub_44`, `_18_sub_5b` and `rest_3g.cpp` are `long double` files too
+  (8.8 called all 16 plain C++; these five are not), so they are X3-b's.
+  `_18_sub_44` and `_18_sub_5b` each hold two copies, one on `double` and
+  one on `long double`: 18 copies in the 16 files
+  (`grep -rn "9.2233720368547758e18" src` at `15862856`).
+- **X3-f is not a substitution alone.** For each copy the unit reads every
+  caller against Capcom's instructions at its address: an argument computed
+  in `float` where Capcom's code keeps 53 bits to the conversion would be
+  D445's class. The map never listed these files, so the unit also ties
+  each caller to its shadow group and seeds the edges the group lacks.
+- **`field/event_cond.cpp` is a track Y file.** X3-f changes the one helper
+  (near `:114`) and its calls, in a commit of its own. A yield branch on
+  the laptop should keep off that helper until X3-f merges.
+- What the units are told beyond X2's rules: `x87_ops.h` holds X2-h's
+  additions and is still no unit's to edit; `_ftol` is `bof3::x87::Ftol`
+  with no local copy; one wrong version at a time for every function;
+  a unit that adds a file runs the Linux tree check; ARM64 `-fsyntax-only`
+  on its changed files. The gate is X2's, with `BOF3X_SHADOW='*'` at the
+  end and no route.
+- The compare base is this tip, built for i686 and the based x86-64 exe in
+  a tree detached at `15862856`.
+
+**Lanes open for the other machines** (none blocks X3; reports go on the
+round's pull request):
+
+| Lane | Machine | What | Waits on |
+|---|---|---|---|
+| **The ARM64 list at `15862856`** | the Pi | `linux_tree.py --target aarch64-linux-gnu --codegen` against the list at `66deec3d`. That check ran before X2-h changed `x87_ops.h`; the desktop has `-fsyntax-only` alone for the header. No row should move; the new list is wave X3's reference | nothing |
+| **`x87_ops.h` run on ARM64** | the Pi, with a driver from the desktop | the header's arithmetic has been compiled for aarch64 and never run there, and its NaN rules are what SSE2 and ARM64 do not share. X2-h's probe inputs through the header, hashed, against the same hash from an x86-64 build | the driver (not written) |
+| **`atan2_dd.h` across machines** | the Pi, with the same driver | X0-r's 641,104 near-threshold inputs through `Math_Ratan2`'s C++ on aarch64, hashed, against x86-64 | the driver (not written) |
+| **Wave X3's ARM64 check** | the Pi | X3-a's six files should leave the `asm` rows. X3-b's files compile there today (binary128 in software), so the compile probe says nothing of them: the check for those is that `long double` is gone | X3 merged here |
+| **The Linux routes at `15862856`** | the laptop | the ten routes on the based ELF, as it ran for X1. Not required before the end pass (8.5); it would bound a later difference to one wave | nothing |
+| **The Linux build's warnings** | the laptop | warnings the tip has and `main` does not, as it found for X1-d; X2's 36 files and `x87_ops.h` were not checked | nothing |
+
+**Not verified:** nothing of wave X3 has reported.
