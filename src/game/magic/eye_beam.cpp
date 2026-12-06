@@ -100,13 +100,12 @@ void AddIntToFloat(unsigned char* out, int i, const unsigned char* f) {
 }
 
 // `fld dword [f]; fst [a]; fst [b]; fstp [c]`: one float through the x87 into
-// three cells.
+// three cells (the load quiets a signalling NaN).
 void CopyFloat3(const unsigned char* f, unsigned char* a, unsigned char* b, unsigned char* c) {
-    __asm__ volatile("flds %3\n\tfsts %0\n\tfsts %1\n\tfstps %2"
-                     : "=m"(*reinterpret_cast<float*>(a)), "=m"(*reinterpret_cast<float*>(b)),
-                       "=m"(*reinterpret_cast<float*>(c))
-                     : "m"(*reinterpret_cast<const float*>(f))
-                     : "st");
+    const x87::St v = x87::Fld(f);
+    x87::Fstp(a, v);
+    x87::Fstp(b, v);
+    x87::Fstp(c, v);
 }
 
 int RandCall() { return MH_CALL(Rand)(); }
