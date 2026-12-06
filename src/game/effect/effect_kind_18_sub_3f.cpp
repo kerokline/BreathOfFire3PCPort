@@ -6,7 +6,7 @@
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
-#include "game/effect/x87_ops_x2a.h"
+#include "game/platform/x87_ops.h"
 #include "game/effect_5e_callees.h"
 #include "game/move_script_bytes.h"
 #include "game/record_views.h"
@@ -152,13 +152,10 @@ void LinkAtRecord(int dy, unsigned size) {
 // 53 bits): `fild dword [j]; fld dword [src]; fadd dword [0x5C41B8]; fsub st,
 // st(1); fstp dword [dst]; fstp st(0)` - the original keeps j on the stack for
 // four of these; each is the same two roundings. x87_ops.h's calls, one per
-// instruction (the x87 round, wave X2); floats in and out as bits (memcpy).
+// instruction (the x87 round, wave X2); floats in and out as bits (its memory
+// operands).
 void Offset(const unsigned char* src, std::int32_t j, unsigned char* dst) {
-    float a, k;
-    std::memcpy(&a, src, sizeof a);
-    std::memcpy(&k, At(at::kShadeConst), sizeof k);
-    const float f = bof3::x87::Fstp(bof3::x87::x2a::Fsub(bof3::x87::Fadd(bof3::x87::Fld(a), k), bof3::x87::Fild(j)));
-    std::memcpy(dst, &f, sizeof f);
+    bof3::x87::Fstp(dst, bof3::x87::Fsub(bof3::x87::Fadd(bof3::x87::Fld(src), At(at::kShadeConst)), bof3::x87::Fild(j)));
 }
 
 // The record placed: +0x34 / +0x38 the cell offsets +0xC / +0x10 plus dx / dz,
