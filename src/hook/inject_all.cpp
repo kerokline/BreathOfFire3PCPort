@@ -893,6 +893,7 @@ namespace field_o { void SelfTest(); }
 namespace game_last { void SelfTest(); }
 namespace gte_ratan2 { void SelfTest(); }
 namespace sound_x87 { void SelfTest(); }
+namespace effect_x87c { void SelfTest(); }
 namespace name_grid { void SelfTest(); }
 namespace inventory_ops { void SelfTest(); }
 namespace item_use { void SelfTest(); }
@@ -2274,6 +2275,7 @@ void InjectAll() {
     EffectKind69FromEffect3b_Inject();
     EffectKind65_Inject();
     EffectKind63_Inject();
+    if (bof3::WantsShadow("effect_x87c")) effect_x87c::SelfTest();      // x87 round X2-c: effect kinds 0x80..0xB9's x87 edge seeds, before any inject binds them
     if (bof3::WantsShadow("effect_3d")) effect_3d::SelfTest();          // round 13 group E3D (0x485CB0..0x48801A: effect kinds 0x76..0x7D and 0x7F..0x82,
                                 // their dispatchers, states and draws, area 170's dial map): its clones' calls
                                 // re-aimed at the scenario harness's recorders, its eleven state tables swapped for

@@ -11,6 +11,7 @@
 #include "game/effect_4b_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -51,14 +52,32 @@ U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n
 
 unsigned char& Byte(U cell) { return At(cell)[0]; }
 
+// --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X2): one call for each instruction, in the original's order, under the
+// game's control word 0x027F; a float operand read as its bits and cast at the
+// call (an i686 float return would pass through st(0) and quiet a signalling NaN).
+namespace x87 = bof3::x87;
+std::uint32_t Dword(const void* p) {
+    std::uint32_t v;
+    std::memcpy(&v, p, 4);
+    return v;
+}
+x87::St Fld(const void* p) {   // fld dword [p]
+    return x87::Fld(std::bit_cast<float>(Dword(p)));
+}
+void Fstp(void* o, x87::St v) {   // fstp dword [o]
+    const float f = x87::Fstp(v);
+    std::memcpy(o, &f, 4);
+}
+
 // `fld dword [a]; fadd dword [c]; fstp dword [o]`
 void FldAdd(const void* a, const void* c, void* o) {
-    __asm__ volatile("flds (%0)\n\tfadds (%1)\n\tfstps (%2)" : : "r"(a), "r"(c), "r"(o) : "st", "memory");
+    Fstp(o, x87::Fadd(Fld(a), std::bit_cast<float>(Dword(c))));
 }
 
 // `fld dword [a]; fsub dword [c]; fstp dword [o]`
 void FldSub(const void* a, const void* c, void* o) {
-    __asm__ volatile("flds (%0)\n\tfsubs (%1)\n\tfstps (%2)" : : "r"(a), "r"(c), "r"(o) : "st", "memory");
+    Fstp(o, x87::Fsub(Fld(a), std::bit_cast<float>(Dword(c))));
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp [table + eax

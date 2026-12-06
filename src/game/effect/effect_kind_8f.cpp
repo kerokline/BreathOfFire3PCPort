@@ -1,6 +1,7 @@
 // Moved here by tools/move_funcs.py from effect_4c.cpp (docs/source-layout-round.md).
 #include "game/effect/effect_kind_8f.h"
 
+#include <bit>
 #include <cstdint>
 #include <cstring>
 
@@ -8,6 +9,7 @@
 #include "game/effect_4c_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -61,17 +63,36 @@ U Mul(U a, U b) { return a * b; }
 // movsx eax, ax; shl eax, 0x10: a height word into the high half.
 U High(std::int32_t h) { return static_cast<U>(static_cast<std::int32_t>(static_cast<std::int16_t>(h))) << 16; }
 
+// --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X2): one call for each instruction, in the original's order, under the
+// game's control word 0x027F; a float operand read as its bits and cast at the
+// call (an i686 float return would pass through st(0) and quiet a signalling NaN).
+namespace x87 = bof3::x87;
+std::uint32_t Dword(const void* p) {
+    std::uint32_t v;
+    std::memcpy(&v, p, 4);
+    return v;
+}
+void Fstp(void* o, x87::St v) {   // fstp dword [o]
+    const float f = x87::Fstp(v);
+    std::memcpy(o, &f, 4);
+}
+
+// --- for x87_ops.h (the x87 round, wave X2, unit X2-c; the coordinator moves it
+// there at the merge): fiadd dword m - the integer exact, never a NaN, as fimul's.
+// Tested against the x87 by x2c-scratch/ops_probe.cpp.
+x87::St Fiadd(x87::St a, std::int32_t m) {
+    return x87::Apply(a, static_cast<double>(m), false, x87::Op::kAdd);
+}
+
 // `fild dword [v]; fsubr dword [c]; fstp dword [o]`: c - v
 void FildSubr(std::int32_t v, const void* c, void* o) {
-    __asm__ volatile("fildl %2\n\tfsubrs (%1)\n\tfstps (%0)" : : "r"(o), "r"(c), "m"(v) : "st", "memory");
+    Fstp(o, x87::Fsubr(x87::Fild(v), std::bit_cast<float>(Dword(c))));
 }
 
 // `fild dword [v]; fsubr dword [c]; fiadd dword [w]; fstp dword [o]`: c - v + w
 void FildSubrAdd(std::int32_t v, const void* c, std::int32_t w, void* o) {
-    __asm__ volatile("fildl %2\n\tfsubrs (%1)\n\tfiaddl %3\n\tfstps (%0)"
-                     :
-                     : "r"(o), "r"(c), "m"(v), "m"(w)
-                     : "st", "memory");
+    Fstp(o, Fiadd(x87::Fsubr(x87::Fild(v), std::bit_cast<float>(Dword(c))), w));
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp [table +

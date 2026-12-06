@@ -10,6 +10,7 @@
 #include "game/effect_4d_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -59,17 +60,36 @@ unsigned char* Debris(unsigned i) { return At(::bof3::Img(EffectKind30_Shards_ad
 
 unsigned char* Spark(unsigned i) { return EffectKind30_Shards + at::kSparkStride * i; }
 
-// --- x87 as the original has it (the game's control word: round to nearest, 53
-// bits); every value goes through the FPU as Capcom's does.
+// --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X2): one call for each instruction, in the original's order, under the
+// game's control word 0x027F; a float operand read as its bits and cast at the
+// call (an i686 float return would pass through st(0) and quiet a signalling NaN).
+namespace x87 = bof3::x87;
+std::uint32_t Dword(const void* p) {
+    std::uint32_t v;
+    std::memcpy(&v, p, 4);
+    return v;
+}
+x87::St Fld(const void* p) {   // fld dword [p]
+    return x87::Fld(std::bit_cast<float>(Dword(p)));
+}
+void Fstp(void* o, x87::St v) {   // fstp dword [o]
+    const float f = x87::Fstp(v);
+    std::memcpy(o, &f, 4);
+}
+
 // `fild dword [v]; fadd dword [c]; fstp dword [o]`
 void FildAdd(std::int32_t v, const void* c, void* o) {
-    __asm__ volatile("fildl %2\n\tfadds (%1)\n\tfstps (%0)" : : "r"(o), "r"(c), "m"(v) : "st", "memory");
+    Fstp(o, x87::Fadd(x87::Fild(v), std::bit_cast<float>(Dword(c))));
 }
 
 // `fld dword [a]; fst dword [o1]; fst dword [o2]; fstp dword [o3]` (a copy
 // through the FPU, which turns a signalling NaN quiet)
 void FldCopy3(const void* a, void* o1, void* o2, void* o3) {
-    __asm__ volatile("flds (%0)\n\tfsts (%1)\n\tfsts (%2)\n\tfstps (%3)" : : "r"(a), "r"(o1), "r"(o2), "r"(o3) : "st", "memory");
+    const x87::St v = Fld(a);
+    Fstp(o1, v);
+    Fstp(o2, v);
+    Fstp(o3, v);
 }
 
 // libgte's MATRIX: nine s16 of rotation, two bytes of padding, a translation

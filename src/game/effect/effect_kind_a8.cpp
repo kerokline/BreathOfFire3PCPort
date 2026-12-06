@@ -11,6 +11,7 @@
 #include "game/effect_4f_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/rest_3f.h"
@@ -78,8 +79,6 @@ Handler Entry(const char* who, U table, unsigned entries) {
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp [table + eax * 4]
 void DispatchEffect4f(const char* who, U table, unsigned entries) { Entry(who, table, entries)(); }
 
-using LD = long double;
-
 using move_script::SetLong;
 
 using move_script::SetWord;
@@ -91,18 +90,24 @@ std::int32_t SW(const unsigned char* p) { return static_cast<std::int16_t>(Word(
 // sar: an arithmetic right shift of the 32 bits as the original holds them.
 U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n); }
 
-// --- x87 as the original has it (effect_4e.cpp's form): `fld dword` through
-// inline assembly, every operation in long double, `fstp dword` out.
-LD F(const void* p) {
-    LD r;
-    __asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-    return r;
+// --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X2): one call for each instruction, in the original's order, under the
+// game's control word 0x027F; a float operand read as its bits and cast at the
+// call (an i686 float return would pass through st(0) and quiet a signalling NaN).
+namespace x87 = bof3::x87;
+std::uint32_t Dword(const void* p) {
+    std::uint32_t v;
+    std::memcpy(&v, p, 4);
+    return v;
 }
-
-LD I(U v) { return static_cast<LD>(static_cast<std::int32_t>(v)); }
-
-void StF(unsigned char* p, LD v) {
-    const float f = static_cast<float>(v);
+x87::St Fild(U v) {   // fild dword v
+    return x87::Fild(static_cast<std::int32_t>(v));
+}
+x87::St Fadd(x87::St a, const void* p) {   // fadd dword [p]
+    return x87::Fadd(a, std::bit_cast<float>(Dword(p)));
+}
+void Fstp(unsigned char* p, x87::St v) {   // fstp dword [p]
+    const float f = x87::Fstp(v);
     std::memcpy(p, &f, sizeof f);
 }
 
@@ -337,7 +342,7 @@ extern "C" void __cdecl EffectKindA7_DrawGlow(const std::int32_t* point, unsigne
     const unsigned char green = static_cast<unsigned char>((c & 0xFE) << 6);
     const unsigned char blue = static_cast<unsigned char>(c << 7);
     alignas(4) unsigned char rim[8];
-    StF(rim, I(static_cast<U>(radius)) + F(o));
+    Fstp(rim, Fadd(Fild(static_cast<U>(radius)), o));
     SetUL(rim + 4, UL(o + 4));
     U angle = 0;
     for (unsigned n = 0x20; n != 0; --n) {
@@ -351,10 +356,10 @@ extern "C" void __cdecl EffectKindA7_DrawGlow(const std::int32_t* point, unsigne
         SetUL(p + 0x18, UL(rim));
         SetUL(p + 0x1C, UL(rim + 4));
         const U dx = Sar(static_cast<U>(SH_CALL(Math_Cos)(t)) * static_cast<U>(radius), 12);
-        StF(rim, I(dx) + F(o));
+        Fstp(rim, Fadd(Fild(dx), o));
         const U dy = Sar(static_cast<U>(SH_CALL(Math_Sin)(t)) * static_cast<U>(radius), 12);
         SetUL(p + 0x28, UL(rim));
-        StF(rim + 4, I(dy) + F(o + 4));
+        Fstp(rim + 4, Fadd(Fild(dy), o + 4));
         SetUL(p + 0x2C, UL(rim + 4));
         SetUL(p + 0x30, UL(o + 8));
         SetUL(p + 0x20, UL(o + 8));
@@ -444,13 +449,13 @@ extern "C" void __cdecl EffectKindA8_DrawBar(const unsigned char* bar) {
     SH_CALL(Gpu_SetPolyG4)(p);
     SH_CALL(Gpu_SetSemiTrans)(p, 0);
     SetUL(p + 8, left);
-    StF(p + 0xC, I(static_cast<U>(SW(bar + 4)) - bar[3] - f));
+    Fstp(p + 0xC, Fild(static_cast<U>(SW(bar + 4)) - bar[3] - f));
     SetUL(p + 0x18, right);
     SetUL(p + 0x28, left);
-    StF(p + 0x1C, I(static_cast<U>(SW(bar + 4)) - bar[3] - f));
+    Fstp(p + 0x1C, Fild(static_cast<U>(SW(bar + 4)) - bar[3] - f));
     SetUL(p + 0x38, right);
-    StF(p + 0x2C, I(static_cast<U>(SW(bar + 4))));
-    StF(p + 0x3C, I(static_cast<U>(SW(bar + 4))));
+    Fstp(p + 0x2C, Fild(static_cast<U>(SW(bar + 4))));
+    Fstp(p + 0x3C, Fild(static_cast<U>(SW(bar + 4))));
     p[4] = 0;
     p[5] = 0;
     p[6] = 0;
@@ -469,18 +474,18 @@ extern "C" void __cdecl EffectKindA8_DrawBar(const unsigned char* bar) {
     SH_CALL(Gpu_SetSemiTrans)(p, 0);
     SetUL(p + 8, left);
     SetUL(p + 0x18, right);
-    StF(p + 0xC, I(static_cast<U>(SW(bar + 4))));
+    Fstp(p + 0xC, Fild(static_cast<U>(SW(bar + 4))));
     SetUL(p + 0x28, left);
-    StF(p + 0x1C, I(static_cast<U>(SW(bar + 4))));
+    Fstp(p + 0x1C, Fild(static_cast<U>(SW(bar + 4))));
     SetUL(p + 0x38, right);
-    StF(p + 0x2C, I(bar[3] + f + static_cast<U>(SW(bar + 4))));
+    Fstp(p + 0x2C, Fild(bar[3] + f + static_cast<U>(SW(bar + 4))));
     p[4] = 0x80;
     p[5] = 0;
     p[6] = 0;
     p[0x14] = 0x80;
     p[0x15] = 0;
     p[0x16] = 0;
-    StF(p + 0x3C, I(bar[3] + f + static_cast<U>(SW(bar + 4))));
+    Fstp(p + 0x3C, Fild(bar[3] + f + static_cast<U>(SW(bar + 4))));
     p[0x24] = 0;
     p[0x25] = 0;
     p[0x26] = 0;
@@ -509,8 +514,8 @@ extern "C" void __cdecl EffectKindA9_DrawDisc(unsigned rx, unsigned ry, unsigned
         const U x = static_cast<U>(static_cast<std::int16_t>(Sar(c * r1, 12) + f + 0xA0u));
         const U s = static_cast<U>(SH_CALL(Math_Sin)(static_cast<int>(angle)));
         const U y = static_cast<U>(static_cast<std::int16_t>(Sar(s * r2, 12) + f + 0xF0u));
-        StF(prev, I(x));
-        StF(prev + 4, I(y));
+        Fstp(prev, Fild(x));
+        Fstp(prev + 4, Fild(y));
     }
     const unsigned char dim = static_cast<unsigned char>(static_cast<unsigned char>(shade) >> 2);
     for (unsigned n = 0x20; n != 0; --n) {
@@ -527,9 +532,9 @@ extern "C" void __cdecl EffectKindA9_DrawDisc(unsigned rx, unsigned ry, unsigned
         const U x = static_cast<U>(static_cast<std::int16_t>(Sar(c * r1, 12) + f + 0xA0u));
         const U s = static_cast<U>(SH_CALL(Math_Sin)(t));
         const U y = static_cast<U>(static_cast<std::int16_t>(Sar(s * r2, 12) + f + 0xF0u));
-        StF(prev, I(x));
+        Fstp(prev, Fild(x));
         SetUL(p + 0x28, UL(prev));
-        StF(prev + 4, I(y));
+        Fstp(prev + 4, Fild(y));
         SetUL(p + 0x2C, UL(prev + 4));
         p[4] = static_cast<unsigned char>(shade);
         p[5] = dim;
