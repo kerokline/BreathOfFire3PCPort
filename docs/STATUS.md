@@ -1,6 +1,6 @@
 # Status
 
-**Status:** IN PROGRESS (2026-12-04, a truth pass: `main` is `428d07e0`, the PR #319 merge; the wide-image round's stage C merged as PR #316 the same day, and the one open pull request is #320, stage D (since then out of draft and in review, its waves D0 to D2 built; the stage D paragraph below). Releases, all pre-releases (`gh release list`): `v0.1.0-beta.1` on 2026-11-08 from `44fd3204`, `v0.1.0-beta.2` on 2026-11-24 from `37325426` (the PR #286 merge), `v0.1.1-beta.2` on 2026-11-28 from `f19e7cd4` (the PR #297 merge); the notes for `v0.1.2-beta.2` merged as PR #304 on 2026-11-30, but no such tag or release exists (`git tag`, 2026-12-04), so everything merged after PR #297 is unreleased. The state-hash references: `orig6` (2026-11-24, any machine can rebuild it) and, under the 179-range list of 2026-11-26, `orig7` / `orig7b` with `o7w32` / `o7w64`, [`state-hash.md`](state-hash.md) 4 and 6. Before this pass the header read 2026-11-23, `main` `1071ec91`.)
+**Status:** IN PROGRESS (2026-12-06, a truth pass: `main` is `94537475`, the PR #324 merge, the x87 round (its paragraph below); stage D merged as PR #320 on 2026-12-05; no pull request is open (`gh pr list`, 2026-12-06). The ARM64 Linux round (IDEAS I75 step 2) was launched on 2026-12-06 on the local branch `arm64/round`, not pushed; `main`'s copy of [`arm64-linux-round.md`](arm64-linux-round.md) still reads DRAFT until that branch merges ([`HANDOFF.md`](HANDOFF.md) item 4). Releases, all pre-releases (`gh release list`, 2026-12-06): `v0.1.0-beta.1` on 2026-11-08 from `44fd3204`, `v0.1.0-beta.2` on 2026-11-24 from `37325426` (the PR #286 merge), `v0.1.1-beta.2` on 2026-11-28 from `f19e7cd4` (the PR #297 merge); the notes for `v0.1.2-beta.2` merged as PR #304 on 2026-11-30, but no such tag or release exists (`git tag`, 2026-12-06), so everything merged after PR #297 is unreleased. The state-hash references: `orig6` (2026-11-24, any machine can rebuild it) and, under the 179-range list of 2026-11-26, `orig7` / `orig7b` with `o7w32` / `o7w64`, [`state-hash.md`](state-hash.md) 4 and 6; the x87 round's end pass compared against stage D's references (`D:\bof3x-runs\sd\refs\`, [`x87-yield-round.md`](x87-yield-round.md) 8.13). Before this pass the header read 2026-12-04, `main` `428d07e0`.)
 
 Where the project actually is, what is in flight, and what is blocked.
 [`PLAN.md`](PLAN.md) says what we intend to do and why; this file says what is
@@ -8,8 +8,36 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
 
-**The wide-image round's stage D, every 64-bit build based, 2026-12-04 (branch `wide-image/stage-d`, PR #320, not
-merged; [`wide-image-stage-d.md`](wide-image-stage-d.md) 3b, 3c and 9).** Worked by both machines on the owner's word.
+**The x87 rewrite, track X of the x87 round, 2026-12-05..06 (IDEAS I75 step 1; branch `x87/round` off PR #320's head
+`9d82f217`, merged as PR #324, `main` `94537475`, 2026-12-06; [`x87-yield-round.md`](x87-yield-round.md) section 8,
+8.13 the end pass, and PR #324's body).** Waves X0 to X4 on the desktop, with lanes on the laptop (the based ELF's
+routes, track Y) and the Pi (the ARM64 lists, PRs #325 and #326). **The tree holds no live x87 block, no `long
+double` and no hand-written `_ftol` copy** (`tools/x87_blocks.py --check`: 0 x87, 6 control-word, 0 `long double`
+files); the six control-word blocks are in two headers behind an architecture test (`src/game/platform/x87_word.h`,
+i386 only; `src/os/fp_control.h`, x86 only, with FPCR forms for ARM64). The x87's arithmetic rules are C++ in
+`x87_ops.h` and `x87_convert.h`, and `Math_Ratan2` is a double-double arctangent (`atan2_dd.h`). Each rewritten block
+was proved by its shadow group against Capcom's code; the routes were batched at the round's end on the owner's call
+(8.5). **The end pass (8.13):** the ten routes identical on the based x86-64 exe and on the i686 exe host with
+`BOF3X_X87CW=1` (every control-word reading `0x027F`) against the stage D references, and on the laptop's based ELF
+at every wave; the Pi's ARM64 list 822 of 850 files compile (28 left: asm 11, type 12, name 5; 82 did not at the
+round's start); `tools/probes/x87_native_probe.cpp` prints x86's 22 hashes on the Pi's Cortex-A72 (clang 19.1.7 and
+g++ 14.2.0, `-O0` and `-O2`) and refuses a build that fuses multiply-add. No `render: FpuGuard at` line in the
+desktop's twenty logs or the laptop's ten. In the ledger, DIV-0094's text now names a start-up stop: the x86 exe hosts
+stop unless MXCSR's control bits are the default, where they logged and went on (`3bbe308c`;
+[`x87-control-word.md`](x87-control-word.md) 10). **Found on the way** (PR #324's body): the i686 build already computes
+`double` in SSE2; Capcom's game code writes the control word nowhere; D445 (`EffectKind80_TrailStep` subtracting under
+chop) and D446 (`EffectKindAE_Start`'s NaN operand), ours, fixed by X2-c; the hand-written `_ftol` copies all equalled
+`bof3::x87::Ftol`; `-fsyntax-only` does not run the assembler, so the Pi's `--codegen` lists are the ARM64 check; the
+scenario harness's one random stream moves every later group's seeds when a group is added (8.10). **Not verified**
+(8.13): a route on the tip after `e6fdce81`; anything of the game linked or run on ARM64 (the ARM64 Linux round,
+[`arm64-linux-round.md`](arm64-linux-round.md), launched 2026-12-06 on the local branch `arm64/round`);
+`RequireDefaultFpcr` and `FpuGuard`'s FPCR arm; `EffectTrail_DrawCap`'s control word in a real run; the MXCSR stop on a
+real host; the based x86-64 code of the changed functions against Capcom's. A reset of the random stream for each
+group is the owner's call. Track Y's units in the same round are the yield track's lines below (PRs #327, #330) and
+Y2b-r's takes ([`yield-site-record.md`](yield-site-record.md) 11, carried by PR #324).
+
+**The wide-image round's stage D, every 64-bit build based, 2026-12-04 (branch `wide-image/stage-d`, merged as
+PR #320, `main` `d25140cc`, 2026-12-05, with Y2b in it; [`wide-image-stage-d.md`](wide-image-stage-d.md) 3b, 3c, 3e and 9).** Worked by both machines on the owner's word.
 Waves D0 to D2 are built: the `x86_64` and `linux-x86_64` presets build the based image (WD1-w, WD1-l), the `-based`
 presets are gone (call 5), and every narrow-64-only row of `analysis/narrow64_retire.tsv` is removed (WD2-b, WD2-k,
 WD2-t, WD2-o on both systems); a 64-bit build that is not based is refused at configure. The based exe starts under Wine and Proton (WD1-s) and plays the ten routes equal to the narrow
@@ -48,7 +76,7 @@ build based) was launched on 2026-12-04 on PR #320 (branch `wide-image/stage-d`,
 the paragraph above), and closed these: the stack watch and the EXACT load by WD2-o-w and WD2-e, Proton by WD1-s, the
 `s290` count read by WD0-x as the hash file's flushed length.
 
-**Merged 2026-11-25..12-04 and not given a paragraph here, one line each** (from each PR's title, `gh pr list --state
+**Merged 2026-11-25..12-06 and not given a paragraph here, one line each** (from each PR's title, `gh pr list --state
 merged`; the PR is the record). In `v0.1.1-beta.2` (tag at the PR #297 merge): **#287** 40 more area names, sliding
 platforms, pulling partner; **#289** New Game starts the scenario after the Config screen (wrong menu sounds); **#290**
 state by name, a quicksave that outlives its build (IDEAS I54); **#293** IDEAS I75, Android (issue #292, open);
@@ -61,7 +89,15 @@ heals the champion (DIV-0228 amended); **#300** smooth motion pairs the ground b
 the moved base's quicksave self-test (D443); **#309**, **#310**, **#311** the yield track Y1 and Y2a (portable
 quicksaves under PIE) and Y2a's state hash; **#314** `recomplauncher.json` for RecompLauncher; **#317** the fishing
 panel's names (naming only); **#318** the quicksave's take copies every x64 task slice (the EXACT-load crash, above);
-**#319** docs, the x87 round's probes on the Raspberry Pi 4.
+**#319** docs, the x87 round's probes on the Raspberry Pi 4. **Merged 2026-12-04..06** (`gh pr list --state merged`, 2026-12-06), beside #320 (stage D, above) and #324 (the x87 round, above):
+**#321** docs, the truth pass at `main` `428d07e0`; **#322** docs, the achievements draft and the RetroAchievements
+feasibility (IDEAS I76, issue #313), no code; **#323** docs, `Shisu_DrawModel`'s PSX twin read (`symbols.toml` and a comment,
+no code change); **#325** `x87_convert`'s self-test oracle without negating `INT64_MIN` (test code only, found on the Pi);
+**#326** tools, `linux_tree.py`'s `--target` and `--codegen` (the x87 round's X0-p); **#327** the yield track's Y2c, the
+Flier's gift and the objects' frames ([`yield-site-record.md`](yield-site-record.md) 10); **#328** recipes, three
+recordings of the ending replace `myriaFightAndEnding.txt`, no code; **#329** D444, the music loop's 21 KB stack frame
+over task 0's stack, a crash at 1x (DIV-0081 amended, `BOF3X_TASKGUARD=1`); **#330** the yield track's Y2d, the fishing
+panel's stage 8 ([`yield-site-record.md`](yield-site-record.md) 12).
 
 **The wide-image round's stage B, waves 4 and 5, 2026-12-02 (branch `wide-image/stage-b2` off `main` `c06ca0a5`; merged
 with stage C's staging doc as PR #315, `main` `068553b6`, 2026-12-03).** Run on the desktop, six Opus agents in worktrees, the Linux halves in the WSL. Wave 4 put our
