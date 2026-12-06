@@ -11,6 +11,10 @@
 // caller passes its CONTEXT, and only the caller's file is a Windows file.
 // The crash report reads its registers from the catcher's own copy instead
 // (crash_report.h).
+//
+// On aarch64 the only context a build of ours reads is Linux's mcontext_t
+// (sys/ucontext.h: pc, sp), the crash catcher's (crash_posix.cpp): there is
+// no Windows ARM64 target, whose CONTEXT names them Pc and Sp.
 #pragma once
 
 #include <cstdint>
@@ -36,6 +40,8 @@ template <class Context>
     return c.Eip;
 #elif defined(__x86_64__)
     return c.Rip;
+#elif defined(__aarch64__)
+    return c.pc;   // Linux's mcontext_t (sys/ucontext.h; crash_posix.cpp)
 #else
 #error "cpu_context: no program counter for this architecture"
 #endif
@@ -47,6 +53,8 @@ template <class Context>
     return c.Esp;
 #elif defined(__x86_64__)
     return c.Rsp;
+#elif defined(__aarch64__)
+    return c.sp;   // Linux's mcontext_t, as CtxIp
 #else
 #error "cpu_context: no stack pointer for this architecture"
 #endif
@@ -60,6 +68,8 @@ template <class Context>
     c.Eip = ip;
 #elif defined(__x86_64__)
     c.Rip = ip;
+#elif defined(__aarch64__)
+    c.pc = ip;   // Linux's mcontext_t, as CtxIp
 #else
 #error "cpu_context: no program counter for this architecture"
 #endif

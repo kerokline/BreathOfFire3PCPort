@@ -74,6 +74,8 @@
 #include <unistd.h>
 
 #include "common/image_base.h"
+#include "hook/cpu_context.h"
+#include "hook/crash_aarch64.h"
 #include "hook/crash_report.h"
 #include "hook/exe_layout.h"
 #include "hook/log.h"
@@ -112,7 +114,7 @@ alignas(16) unsigned char g_alt_stack[64 * 1024];
 // thread on its placed stack (exe_host_posix.cpp row 3, the guard below it).
 std::uint32_t g_armed_tid = 0;
 std::uintptr_t g_armed_stack_lo = 0, g_armed_stack_hi = 0;
-constexpr std::uintptr_t kPage = 0x1000;
+std::uintptr_t g_page = 0;   // the system's page (Crash_Start: sysconf): 4 KB on x86-64; 4, 16 or 64 KB on aarch64
 
 const char* Name(int sig) {
     switch (sig) {
@@ -150,7 +152,9 @@ void Fill(int sig, const siginfo_t* si, const ucontext_t* uc) {
     f.code = static_cast<std::uint32_t>(sig);
     f.sub_code = si->si_code;
     f.thread = os::ThreadId();
+#if defined(__i386__) || defined(__x86_64__)
     const greg_t* g = uc->uc_mcontext.gregs;
+#endif
 #if defined(__x86_64__)
     f.ax = g[REG_RAX], f.bx = g[REG_RBX], f.cx = g[REG_RCX], f.dx = g[REG_RDX], f.si = g[REG_RSI], f.di = g[REG_RDI];
     f.r8 = g[REG_R8], f.r9 = g[REG_R9], f.r10 = g[REG_R10], f.r11 = g[REG_R11];
@@ -163,6 +167,14 @@ void Fill(int sig, const siginfo_t* si, const ucontext_t* uc) {
     f.bp = g[REG_EBP], f.sp = g[REG_ESP], f.ip = g[REG_EIP];
     f.flags = static_cast<std::uint32_t>(g[REG_EFL]);
     const std::uintptr_t err = g[REG_ERR], trap = g[REG_TRAPNO];
+#elif defined(__aarch64__)
+    // mcontext_t's x0..x30, pstate, fault_address and the esr record's
+    // syndrome (hook/crash_aarch64.h); pc and sp through cpu_context.h.
+    static_assert(a64::kEsrMagic == ESR_MAGIC, "crash_aarch64.h's kEsrMagic is asm/sigcontext.h's ESR_MAGIC");
+    a64::FillRegisters(uc->uc_mcontext, f.a64);
+    f.ip = CtxIp(uc->uc_mcontext), f.sp = CtxSp(uc->uc_mcontext);
+    f.bp = f.a64.x[29];
+    f.flags = static_cast<std::uint32_t>(f.a64.pstate);
 #else
 #error "crash_posix: no registers for this architecture"
 #endif
@@ -173,6 +185,11 @@ void Fill(int sig, const siginfo_t* si, const ucontext_t* uc) {
     const bool sent = si->si_code <= 0 || si->si_code == SI_KERNEL;   // by kill or raise, or a fault with no address
     if ((sig == SIGSEGV || sig == SIGBUS) && !sent) {
         f.access_at = reinterpret_cast<std::uintptr_t>(si->si_addr);
+#if defined(__aarch64__)
+        // the kind from the exception syndrome (an instruction or a data
+        // abort, and for a data abort WnR), as x86's error code gives it
+        f.access = a64::AccessOf(f.a64.esr, &f.access_raw);
+#else
         if (trap == 14) {
             f.access = (err & 0x10) ? crash::Access::Execute : (err & 0x2) ? crash::Access::Write : crash::Access::Read;
             f.access_raw = (err & 0x10) ? 8 : (err & 0x2) ? 1 : 0;
@@ -180,6 +197,7 @@ void Fill(int sig, const siginfo_t* si, const ucontext_t* uc) {
             f.access = crash::Access::Other;
             f.access_raw = trap;
         }
+#endif
     }
 }
 
@@ -245,10 +263,10 @@ void Report() {
     // An overflow of the armed thread's stack (the header comment): Windows
     // names it by its exception code (0xC00000FD); here the access says it.
     if (f.access != crash::Access::None && f.thread == g_armed_tid && g_armed_stack_lo &&
-        f.access_at >= g_armed_stack_lo - kPage && f.access_at < g_armed_stack_lo)
+        f.access_at >= g_armed_stack_lo - g_page && f.access_at < g_armed_stack_lo)
         Log("CRASH %ld: a stack overflow - the access is to the guard page 0x%llX..0x%llX under thread %lu's stack "
             "0x%llX..0x%llX",
-            n, static_cast<unsigned long long>(g_armed_stack_lo - kPage), static_cast<unsigned long long>(g_armed_stack_lo),
+            n, static_cast<unsigned long long>(g_armed_stack_lo - g_page), static_cast<unsigned long long>(g_armed_stack_lo),
             (unsigned long)f.thread, static_cast<unsigned long long>(g_armed_stack_lo),
             static_cast<unsigned long long>(g_armed_stack_hi));
     Log("CRASH %ld: no dump - this system has no minidump; the lines above are the whole report", n);
@@ -313,15 +331,28 @@ struct sigaction g_old_trap;
 std::atomic<int> g_breaks{0};
 void OnTrap(int sig, siginfo_t* si, void* uc) {
     if (g_breaks.fetch_add(1) < 4) {
+#if defined(__i386__) || defined(__x86_64__)
         const greg_t* g = static_cast<const ucontext_t*>(uc)->uc_mcontext.gregs;
+#endif
 #if defined(__x86_64__)
         const std::uintptr_t ip = g[REG_RIP], sp = g[REG_RSP];
-#else
+#elif defined(__i386__)
         const std::uintptr_t ip = g[REG_EIP], sp = g[REG_ESP];
+#elif defined(__aarch64__)
+        // a brk's pc is the brk itself (x86's int3 leaves it after); pstate
+        // as the flags word, its low half (NZCV in bits 31..28)
+        const mcontext_t& m = static_cast<const ucontext_t*>(uc)->uc_mcontext;
+        const std::uintptr_t ip = CtxIp(m), sp = CtxSp(m);
+#else
+#error "crash_posix: no trap registers for this architecture"
 #endif
         char what[48];
         std::snprintf(what, sizeof what, "signal %d (SIGTRAP, code %d)", sig, si->si_code);
+#if defined(__aarch64__)
+        g_on_break(what, ip, sp, static_cast<std::uint32_t>(m.pstate));
+#else
         g_on_break(what, ip, sp, static_cast<std::uint32_t>(g[REG_EFL]));
+#endif
     }
     if (g_old_trap.sa_flags & SA_SIGINFO) {
         if (g_old_trap.sa_sigaction) {
@@ -336,11 +367,17 @@ void OnTrap(int sig, siginfo_t* si, void* uc) {
     // Windows' Unhandled ends an unhandled breakpoint. On the trapping thread,
     // as the callback above logged there.
     if (g_end_as_fatal.load()) {
+#if defined(__i386__) || defined(__x86_64__)
         const greg_t* g = static_cast<const ucontext_t*>(uc)->uc_mcontext.gregs;
+#endif
 #if defined(__x86_64__)
         const std::uintptr_t ip = g[REG_RIP];
-#else
+#elif defined(__i386__)
         const std::uintptr_t ip = g[REG_EIP];
+#elif defined(__aarch64__)
+        const std::uintptr_t ip = CtxIp(static_cast<const ucontext_t*>(uc)->uc_mcontext);
+#else
+#error "crash_posix: no trap registers for this architecture"
 #endif
         Fatal("a signal nobody handled: %d (SIGTRAP, code %d) at 0x%0*llX (see the exittrace lines above)", sig, si->si_code,
               static_cast<int>(2 * sizeof(std::uintptr_t)), static_cast<unsigned long long>(ip));
@@ -437,6 +474,9 @@ void Crash_Start(void* dll_module) {
     const os::StackRange stack = os::CurrentStack();
     g_armed_stack_lo = reinterpret_cast<std::uintptr_t>(stack.limit);
     g_armed_stack_hi = reinterpret_cast<std::uintptr_t>(stack.base);
+    const long page = sysconf(_SC_PAGESIZE);
+    if (page <= 0) Fatal("crash reporter: the system gives no page size (sysconf(_SC_PAGESIZE): %ld, error %d)", page, errno);
+    g_page = static_cast<std::uintptr_t>(page);
 
     if (pipe2(g_pipe, O_CLOEXEC | O_NONBLOCK) != 0) g_pipe[0] = g_pipe[1] = -1;
     if (sem_init(&g_wake, 0, 0) != 0) Fatal("crash reporter: sem_init failed, error %d", errno);
