@@ -179,8 +179,6 @@ site	src/game/area/area_144.cpp	167	narrow_call	image	live	Field_ActiveMember	Ke
 site	src/game/area/area_145.cpp	41	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/area/area_145.cpp	218	narrow_call	image	live	Field_ActiveMember	Key	const auto index = static_cast<unsigned char>(static_cast<std::int32_t>(Key(Field_ActiveMember) - ::bof3::Img(Sprite_ObjectsExtra_addr)) / 0xA4);
 site	src/game/area/area_145.cpp	248	narrow_call	image	live	Field_State	Key	const auto index = static_cast<std::int32_t>(Key(Field_State) - ::bof3::Img(0x802D40u)) / 0x14C;
-site	src/game/area/area_148.cpp	89	asm	x87	live	flds (%[a])	fistpll fldcw flds fnstcw fsubs movw orb	__asm__ volatile(
-site	src/game/area/area_148.cpp	109	asm	x87	live	flds (%[a])	fistpll fldcw flds fnstcw movw orb	__asm__ volatile(
 site	src/game/area/area_171.cpp	221	low32	image	live	Field_ActiveMember.Native()	Low32	const auto distance = static_cast<std::int32_t>(Low32(Field_ActiveMember.Native()) - ::bof3::Img(Sprite_Objects_addr));
 site	src/game/area/area_172.cpp	98	low32	image	live	Field_ActiveMember.Native()	Low32	const auto distance = static_cast<std::int32_t>(Low32(Field_ActiveMember.Native()) - ::bof3::Img(Sprite_Objects_addr));
 site	src/game/area/area_173.cpp	33	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
@@ -188,15 +186,12 @@ site	src/game/area/area_173.cpp	57	narrow_call	image	live	Field_ActiveMember	Key
 site	src/game/area/area_174.cpp	39	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/area/area_174.cpp	65	narrow_call	image	live	Field_ActiveMember	Key	const auto diff = static_cast<std::int32_t>(Key(Field_ActiveMember) - ::bof3::Img(Sprite_Objects_addr));
 site	src/game/area/area_174.cpp	121	narrow_call	image_local	live	cur	Key	rv::Store<std::int32_t>(rv::As<records::EffectObject>(EffectAt(who, cur[0xB]))->anim_data, static_cast<std::int32_t>(Key(cur)));
-site	src/game/area/area_189.cpp	75	asm	x87	live	flds (%1)	flds fstps	__asm__ volatile("flds (%1)\n\tfstps (%0)" : : "r"(to), "r"(from) : "memory");
 site	src/game/area/area_197.cpp	38	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/area/area_197.cpp	61	narrow_call	image	live	Field_ActiveMember	Key	const auto d = static_cast<std::int32_t>(Key(Field_ActiveMember) - ::bof3::Img(Sprite_Objects_addr));
 site	src/game/area/area_198.cpp	38	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/area/area_198.cpp	66	narrow_call	image	live	Field_ActiveMember	Key	const auto d = static_cast<std::int32_t>(Key(Field_ActiveMember) - ::bof3::Img(Sprite_Objects_addr));
 site	src/game/area/area_32.cpp	196	low32	image	live	Field_ActiveMember.Native()	Low32	const auto from = static_cast<std::int32_t>(Low32(Field_ActiveMember.Native()) - ::bof3::Img(Sprite_Objects_addr));
-site	src/game/area/area_40.cpp	52	asm	x87	live	flds %1	flds fstps	__asm__ volatile("flds %1\n\tfstps %0" : "=m"(r) : "m"(*reinterpret_cast<const float*>(from)) : "st");
 site	src/game/area/area_40.cpp	342	low32	pool	live	draw_pool::Items()	Low32	X87Copy(p + kTo[i], Mem(Low32(draw_pool::Items()) +
-site	src/game/area/area_45.cpp	131	asm	x87	live	fildl %2	fildl flds fstp fstps fsub	__asm__ volatile(
 site	src/game/area/area_59.cpp	33	low32	helper_def	live	p	Low32	std::uint32_t Key(const void* p) { return Low32(p); }
 site	src/game/area/area_59.cpp	114	narrow_call	image_local	live	Focus()	Key	const auto offset = static_cast<std::int32_t>(Key(Focus()) - ::bof3::Img(Sprite_Objects_addr));
 site	src/game/area/area_68.cpp	47	low32	image_local	live	record	Low32	const auto delta = static_cast<std::int32_t>(Low32(record) -
@@ -3605,14 +3600,10 @@ site	src/game/field/member_sprites_fuzz.cpp	535	narrow_call	image	fuzz	&Sprite_C
 site	src/game/field/member_sprites_fuzz.cpp	536	narrow_call	object_ours	fuzz	g_scratch	Address	{Address(g_scratch), sizeof g_scratch},
 site	src/game/field/member_sprites_fuzz.cpp	537	narrow_call	object_ours	fuzz	g_out	Address	{Address(g_out), sizeof g_out},
 site	src/game/field/member_sprites_fuzz.cpp	662	narrow_call	object_ours	fuzz	g_out + Next() % 4	Address	x.c = Address(g_out + Next() % 4);
-site	src/game/field/mode_11.cpp	60	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
-site	src/game/field/mode_11.cpp	111	asm	x87	live	fildl %[v]	fadds fildl fstps fsts	__asm__ volatile(
-site	src/game/field/mode_11.cpp	124	asm	x87	live	fildll %[v]	fildll fstps	__asm__ volatile(
-site	src/game/field/mode_11.cpp	134	asm	x87	live	flds (%[a])	fadds flds fstps fsts	__asm__ volatile(
-site	src/game/field/mode_11.cpp	150	asm	x87	live	flds (%[a])	fistpll fldcw flds fnstcw movw orb	__asm__ volatile(
-site	src/game/field/mode_11.cpp	180	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
-site	src/game/field/mode_11.cpp	212	narrow_call	image_local	live	dst	Address	const std::uint32_t d = Address(dst);
-site	src/game/field/mode_11.cpp	577	narrow_call	image	live	Sprite_Current	Key	SetL(Key(Sprite_Current) + 0x60, static_cast<U>(z));
+site	src/game/field/mode_11.cpp	61	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
+site	src/game/field/mode_11.cpp	156	low32	helper_def	live	p	Low32	std::uint32_t Address(const volatile void* p) { return Low32(p); }
+site	src/game/field/mode_11.cpp	188	narrow_call	image_local	live	dst	Address	const std::uint32_t d = Address(dst);
+site	src/game/field/mode_11.cpp	553	narrow_call	image	live	Sprite_Current	Key	SetL(Key(Sprite_Current) + 0x60, static_cast<U>(z));
 site	src/game/field/move_cmds_fuzz.cpp	25	narrow	helper_def	fuzz	p	-	std::uint32_t Address(const volatile void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/move_cmds_fuzz.cpp	25	uintptr	-	fuzz	std::uintptr_t	-	std::uint32_t Address(const volatile void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/field/move_cmds_fuzz.cpp	99	narrow_call	image	fuzz	Sprite_Current	Address	default: return static_cast<int>(Address(Sprite_Current));
@@ -4098,8 +4089,6 @@ site	src/game/magic/enlighten_rays.cpp	164	narrow_call	image_local	live	self	Key
 site	src/game/magic/evil_eye_beam.cpp	66	low32	helper_def	live	p	Low32	std::uint32_t Key(const void* p) { return Low32(p); }
 site	src/game/magic/evil_eye_beam.cpp	214	narrow_call	image_local	live	self	Key	tchild->owner = static_cast<std::int32_t>(Key(self));
 site	src/game/magic/evil_eye_beam.cpp	377	narrow_call	image_local	live	o	Key	tchild->owner = static_cast<std::int32_t>(Key(o));
-site	src/game/magic/eye_beam.cpp	93	asm	x87	live	fildl %1	fadds fildl fstps	__asm__ volatile("fildl %1\n\tfadds %2\n\tfstps %0"
-site	src/game/magic/eye_beam.cpp	102	asm	x87	live	flds %3	flds fstps fsts	__asm__ volatile("flds %3\n\tfsts %0\n\tfsts %1\n\tfstps %2"
 site	src/game/magic/focus_aura.cpp	74	low32	helper_def	live	p	Low32	std::uint32_t Key(const void* p) { return Low32(p); }
 site	src/game/magic/focus_aura.cpp	207	narrow_call	image_local	live	self	Key	tchild->owner = static_cast<std::int32_t>(Key(self));
 site	src/game/magic/focus_aura.cpp	217	narrow_call	image_local	live	self	Key	tchild->owner = static_cast<std::int32_t>(Key(self));
@@ -5842,6 +5831,25 @@ site	src/game/platform/x87_convert_fuzz.cpp	70	asm	x87	fuzz	fnstcw %[outer]	fist
 site	src/game/platform/x87_convert_fuzz.cpp	94	asm	stack	fuzz	fnstcw %[outer]	call fldcw fldl fnstcw	__asm__ volatile(
 site	src/game/platform/x87_convert_fuzz.cpp	224	asm	x87	fuzz	fnstenv %0	fnstenv	__asm__ volatile("fnstenv %0" : "=m"(env));
 site	src/game/platform/x87_convert_fuzz.cpp	236	asm	x87	fuzz	fldenv %0	fldenv	__asm__ volatile("fldenv %0" : : "m"(env));
+site	src/game/platform/x87_x3a_fuzz.cpp	59	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
+site	src/game/platform/x87_x3a_fuzz.cpp	59	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
+site	src/game/platform/x87_x3a_fuzz.cpp	60	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
+site	src/game/platform/x87_x3a_fuzz.cpp	61	uintptr	-	fuzz	std::uintptr_t	-	unsigned char* P(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+site	src/game/platform/x87_x3a_fuzz.cpp	61	widen	param	fuzz	a	unsigned char*	unsigned char* P(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+site	src/game/platform/x87_x3a_fuzz.cpp	149	asm	fs	fuzz	movl %%fs:4, %0	movl	__asm__("movl %%fs:4, %0" : "=r"(base));
+site	src/game/platform/x87_x3a_fuzz.cpp	149	fs_read	asm	fuzz	movl %%fs:4, %0	-	__asm__("movl %%fs:4, %0" : "=r"(base));
+site	src/game/platform/x87_x3a_fuzz.cpp	150	narrow_call	func_ours	fuzz	&base	Key	const auto here = Key(&base), at = Key(p);
+site	src/game/platform/x87_x3a_fuzz.cpp	150	narrow_call	image_local	fuzz	p	Key	const auto here = Key(&base), at = Key(p);
+site	src/game/platform/x87_x3a_fuzz.cpp	288	narrow_call	object_ours	fuzz	g_centre	Key	a[0] = Key(g_centre);
+site	src/game/platform/x87_x3a_fuzz.cpp	293	narrow_call	pool	fuzz	g_prims	Key	g_mh_regions[1].at = Key(g_prims);
+site	src/game/platform/x87_x3a_fuzz.cpp	294	narrow_call	object_ours	fuzz	g_centre	Key	g_mh_regions[2].at = Key(g_centre);
+site	src/game/platform/x87_x3a_fuzz.cpp	329	narrow_call	object_ours	fuzz	g_packets	Key	bool InPackets(U p, unsigned n) { return p >= Key(g_packets) && p + n <= Key(g_packets) + kPacketBytes; }
+site	src/game/platform/x87_x3a_fuzz.cpp	329	narrow_call	object_ours	fuzz	g_packets	Key	bool InPackets(U p, unsigned n) { return p >= Key(g_packets) && p + n <= Key(g_packets) + kPacketBytes; }
+site	src/game/platform/x87_x3a_fuzz.cpp	337	narrow_call	pool	fuzz	Gfx_PacketNext	Key	const U at = Key(Gfx_PacketNext);
+site	src/game/platform/x87_x3a_fuzz.cpp	429	narrow_call	image	fuzz	Sprite_Current + 0x34	Key	a[0] = Key(Sprite_Current + 0x34);
+site	src/game/platform/x87_x3a_fuzz.cpp	430	narrow_call	image	fuzz	Sprite_Current + 0x18	Key	a[1] = Key(Sprite_Current + 0x18);
+site	src/game/platform/x87_x3a_fuzz.cpp	433	narrow_call	pool	fuzz	Gfx_PacketNext	Key	if (!InPackets(Key(Gfx_PacketNext), kPacketRoom)) SetPacketNext(0);
+site	src/game/platform/x87_x3a_fuzz.cpp	437	narrow_call	object_ours	fuzz	g_packets	Key	g_ah_regions[kRegPackets].at = Key(g_packets);
 site	src/game/rdata_consts.h	147	low32	object_ours	live	&kCopies[(pc - kLo) / 4]	Low32	return Low32(&kCopies[(pc - kLo) / 4]);
 site	src/game/scenario/field_modes_fuzz.cpp	48	narrow	helper_def	fuzz	p	-	std::uint32_t Addr(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/scenario/field_modes_fuzz.cpp	48	uintptr	-	fuzz	std::uintptr_t	-	std::uint32_t Addr(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
@@ -9722,7 +9730,6 @@ file	src/game/area/area_144.cpp	live	low32	helper_def	1
 file	src/game/area/area_144.cpp	live	narrow_call	image	1
 file	src/game/area/area_145.cpp	live	low32	helper_def	1
 file	src/game/area/area_145.cpp	live	narrow_call	image	2
-file	src/game/area/area_148.cpp	live	asm	x87	2
 file	src/game/area/area_171.cpp	live	low32	image	1
 file	src/game/area/area_172.cpp	live	low32	image	1
 file	src/game/area/area_173.cpp	live	low32	helper_def	1
@@ -9730,15 +9737,12 @@ file	src/game/area/area_173.cpp	live	narrow_call	image	1
 file	src/game/area/area_174.cpp	live	low32	helper_def	1
 file	src/game/area/area_174.cpp	live	narrow_call	image	1
 file	src/game/area/area_174.cpp	live	narrow_call	image_local	1
-file	src/game/area/area_189.cpp	live	asm	x87	1
 file	src/game/area/area_197.cpp	live	low32	helper_def	1
 file	src/game/area/area_197.cpp	live	narrow_call	image	1
 file	src/game/area/area_198.cpp	live	low32	helper_def	1
 file	src/game/area/area_198.cpp	live	narrow_call	image	1
 file	src/game/area/area_32.cpp	live	low32	image	1
-file	src/game/area/area_40.cpp	live	asm	x87	1
 file	src/game/area/area_40.cpp	live	low32	pool	1
-file	src/game/area/area_45.cpp	live	asm	x87	1
 file	src/game/area/area_59.cpp	live	low32	helper_def	1
 file	src/game/area/area_59.cpp	live	narrow_call	image_local	1
 file	src/game/area/area_68.cpp	live	low32	image_local	1
@@ -11230,7 +11234,6 @@ file	src/game/field/member_sprites_fuzz.cpp	fuzz	narrow_call	image	27
 file	src/game/field/member_sprites_fuzz.cpp	fuzz	narrow_call	image_local	2
 file	src/game/field/member_sprites_fuzz.cpp	fuzz	narrow_call	object_ours	3
 file	src/game/field/member_sprites_fuzz.cpp	fuzz	uintptr	-	2
-file	src/game/field/mode_11.cpp	live	asm	x87	4
 file	src/game/field/mode_11.cpp	live	low32	helper_def	2
 file	src/game/field/mode_11.cpp	live	narrow_call	image	1
 file	src/game/field/mode_11.cpp	live	narrow_call	image_local	1
@@ -11433,7 +11436,6 @@ file	src/game/magic/enlighten_rays.cpp	live	low32	helper_def	1
 file	src/game/magic/enlighten_rays.cpp	live	narrow_call	image_local	2
 file	src/game/magic/evil_eye_beam.cpp	live	low32	helper_def	1
 file	src/game/magic/evil_eye_beam.cpp	live	narrow_call	image_local	2
-file	src/game/magic/eye_beam.cpp	live	asm	x87	2
 file	src/game/magic/focus_aura.cpp	live	low32	helper_def	1
 file	src/game/magic/focus_aura.cpp	live	narrow_call	image_local	2
 file	src/game/magic/foretell.cpp	live	low32	helper_def	1
@@ -12141,6 +12143,16 @@ file	src/game/platform/win_main.cpp	live	uintptr	-	2
 file	src/game/platform/x87_convert.cpp	live	width_if	logic	2
 file	src/game/platform/x87_convert_fuzz.cpp	fuzz	asm	stack	1
 file	src/game/platform/x87_convert_fuzz.cpp	fuzz	asm	x87	7
+file	src/game/platform/x87_x3a_fuzz.cpp	fuzz	asm	fs	1
+file	src/game/platform/x87_x3a_fuzz.cpp	fuzz	fs_read	asm	1
+file	src/game/platform/x87_x3a_fuzz.cpp	fuzz	narrow	helper_def	1
+file	src/game/platform/x87_x3a_fuzz.cpp	fuzz	narrow_call	func_ours	2
+file	src/game/platform/x87_x3a_fuzz.cpp	fuzz	narrow_call	image	2
+file	src/game/platform/x87_x3a_fuzz.cpp	fuzz	narrow_call	image_local	1
+file	src/game/platform/x87_x3a_fuzz.cpp	fuzz	narrow_call	object_ours	5
+file	src/game/platform/x87_x3a_fuzz.cpp	fuzz	narrow_call	pool	3
+file	src/game/platform/x87_x3a_fuzz.cpp	fuzz	uintptr	-	2
+file	src/game/platform/x87_x3a_fuzz.cpp	fuzz	widen	param	1
 file	src/game/rdata_consts.h	live	low32	object_ours	1
 file	src/game/scenario/field_modes_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/scenario/field_modes_fuzz.cpp	fuzz	narrow_call	image	4
@@ -12624,22 +12636,22 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9580
-#count sites_live	6017
-#count sites_fuzz	3563
-#count fuzz_files	258
-#count narrow	363
+#count sites	9588
+#count sites_live	6006
+#count sites_fuzz	3582
+#count fuzz_files	259
+#count narrow	364
 #count narrow_live	5
 #count narrow_live_files	5
-#count narrow_fuzz	358
-#count narrow_fuzz_files	251
+#count narrow_fuzz	359
+#count narrow_fuzz_files	252
 #count narrow_crt	1
 #count narrow_crt_live	0
 #count narrow_crt_live_files	0
 #count narrow_func_ours	43
 #count narrow_func_ours_live	1
 #count narrow_func_ours_live_files	1
-#count narrow_helper_def	239
+#count narrow_helper_def	240
 #count narrow_helper_def_live	0
 #count narrow_helper_def_live_files	0
 #count narrow_image_local	44
@@ -12660,30 +12672,30 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count narrow_windows	4
 #count narrow_windows_live	2
 #count narrow_windows_live_files	2
-#count narrow_call	3401
+#count narrow_call	3414
 #count narrow_call_live	1551
 #count narrow_call_live_files	332
-#count narrow_call_fuzz	1850
-#count narrow_call_fuzz_files	238
+#count narrow_call_fuzz	1863
+#count narrow_call_fuzz_files	239
 #count narrow_call_crt	2
 #count narrow_call_crt_live	2
 #count narrow_call_crt_live_files	1
-#count narrow_call_func_ours	233
+#count narrow_call_func_ours	235
 #count narrow_call_func_ours_live	33
 #count narrow_call_func_ours_live_files	8
 #count narrow_call_heap	1
 #count narrow_call_heap_live	1
 #count narrow_call_heap_live_files	1
-#count narrow_call_image	1249
+#count narrow_call_image	1251
 #count narrow_call_image_live	844
 #count narrow_call_image_live_files	195
-#count narrow_call_image_local	1218
+#count narrow_call_image_local	1219
 #count narrow_call_image_local_live	549
 #count narrow_call_image_local_live_files	198
-#count narrow_call_object_ours	518
+#count narrow_call_object_ours	523
 #count narrow_call_object_ours_live	58
 #count narrow_call_object_ours_live_files	13
-#count narrow_call_pool	81
+#count narrow_call_pool	84
 #count narrow_call_pool_live	15
 #count narrow_call_pool_live_files	5
 #count narrow_call_unread	88
@@ -12692,18 +12704,18 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count narrow_call_windows	11
 #count narrow_call_windows_live	5
 #count narrow_call_windows_live_files	2
-#count widen	344
+#count widen	345
 #count widen_live	28
 #count widen_live_files	17
-#count widen_fuzz	316
-#count widen_fuzz_files	152
+#count widen_fuzz	317
+#count widen_fuzz_files	153
 #count widen_img_place	5
 #count widen_img_place_live	0
 #count widen_img_place_live_files	0
 #count widen_other	28
 #count widen_other_live	14
 #count widen_other_live_files	11
-#count widen_param	302
+#count widen_param	303
 #count widen_param_live	14
 #count widen_param_live_files	8
 #count widen_word_read	9
@@ -12729,15 +12741,15 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count long_ul	222
 #count long_ul_live	222
 #count long_ul_live_files	29
-#count asm	243
-#count asm_live	105
-#count asm_live_files	46
-#count asm_fuzz	138
-#count asm_fuzz_files	71
+#count asm	233
+#count asm_live	94
+#count asm_live_files	40
+#count asm_fuzz	139
+#count asm_fuzz_files	72
 #count asm_cw	82
 #count asm_cw_live	31
 #count asm_cw_live_files	14
-#count asm_fs	30
+#count asm_fs	31
 #count asm_fs_live	1
 #count asm_fs_live_files	1
 #count asm_other	28
@@ -12746,9 +12758,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count asm_stack	81
 #count asm_stack_live	34
 #count asm_stack_live_files	12
-#count asm_x87	22
-#count asm_x87_live	11
-#count asm_x87_live_files	6
+#count asm_x87	11
+#count asm_x87_live	0
+#count asm_x87_live_files	0
 #count asm_alias	9
 #count asm_alias_live	0
 #count asm_alias_live_files	0
@@ -12773,12 +12785,12 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count naked_-	72
 #count naked_-_live	29
 #count naked_-_live_files	12
-#count fs_read	30
+#count fs_read	31
 #count fs_read_live	1
 #count fs_read_live_files	1
-#count fs_read_fuzz	29
-#count fs_read_fuzz_files	29
-#count fs_read_asm	30
+#count fs_read_fuzz	30
+#count fs_read_fuzz_files	30
+#count fs_read_asm	31
 #count fs_read_asm_live	1
 #count fs_read_asm_live_files	1
 #count valloc_addr	7
@@ -12797,12 +12809,12 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count sizeof_ptr_-	20
 #count sizeof_ptr_-_live	20
 #count sizeof_ptr_-_live_files	11
-#count uintptr	1059
+#count uintptr	1061
 #count uintptr_live	378
 #count uintptr_live_files	78
-#count uintptr_fuzz	681
-#count uintptr_fuzz_files	254
-#count uintptr_-	1059
+#count uintptr_fuzz	683
+#count uintptr_fuzz_files	255
+#count uintptr_-	1061
 #count uintptr_-_live	378
 #count uintptr_-_live_files	78
 #count fmt_place	705
@@ -12953,7 +12965,7 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count long_double_spelled	58
 #count long_double_spelled_live	58
 #count long_double_spelled_live_files	10
-#count asm_live_x87_only_files	6
+#count asm_live_x87_only_files	0
 #count widen_live_fnptr	0
 #count long_src	596
 #count long_src_game	58
