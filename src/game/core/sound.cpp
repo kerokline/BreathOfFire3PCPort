@@ -30,6 +30,7 @@
 #include "game/quick_menu.h"
 #include "game/record_views.h"
 #include "game/records.h"
+#include "game/register_entry_aarch64.h"
 #include "game/save_menu.h"
 #include "game/save_menu_callees.h"
 #include "game/save_tail.h"
@@ -620,6 +621,8 @@ extern "C" __attribute__((naked)) void __cdecl Sound_StopMusic(void) {
     __asm__ volatile("jmp *(" BOF3_SYM(SoundRest_g) "+8)");
 #elif defined(__x86_64__)
     __asm__ volatile("jmp *%c0+" BOF3_SYM(SoundRest_g) "(%%rip)" : : "i"(offsetof(sound_rest::Callees, halt)));
+#elif defined(__aarch64__)
+    __asm__ volatile(BOF3_A64_TABLE_JUMP(SoundRest_g) : : "i"(offsetof(sound_rest::Callees, halt)));   // register_entry_aarch64.h
 #else
 #error "no callee-table jump for this architecture"
 #endif
@@ -631,6 +634,8 @@ extern "C" __attribute__((naked)) void __cdecl Sound_ResumeAll(void) {
     __asm__ volatile("jmp *(" BOF3_SYM(SoundRest_g) "+12)");
 #elif defined(__x86_64__)
     __asm__ volatile("jmp *%c0+" BOF3_SYM(SoundRest_g) "(%%rip)" : : "i"(offsetof(sound_rest::Callees, resume)));
+#elif defined(__aarch64__)
+    __asm__ volatile(BOF3_A64_TABLE_JUMP(SoundRest_g) : : "i"(offsetof(sound_rest::Callees, resume)));   // register_entry_aarch64.h
 #else
 #error "no callee-table jump for this architecture"
 #endif
@@ -671,6 +676,8 @@ extern "C" __attribute__((naked)) int __cdecl Sound_MusicPlaying(void) {
     __asm__ volatile("jmp *(" BOF3_SYM(SoundRest_g) "+16)");
 #elif defined(__x86_64__)
     __asm__ volatile("jmp *%c0+" BOF3_SYM(SoundRest_g) "(%%rip)" : : "i"(offsetof(sound_rest::Callees, music_playing)));
+#elif defined(__aarch64__)
+    __asm__ volatile(BOF3_A64_TABLE_JUMP(SoundRest_g) : : "i"(offsetof(sound_rest::Callees, music_playing)));   // register_entry_aarch64.h
 #else
 #error "no callee-table jump for this architecture"
 #endif
@@ -1141,6 +1148,15 @@ extern "C" void __cdecl LoadMenu_Read(void) {
 
 #pragma clang attribute pop
 
+#if defined(__aarch64__)
+// The aarch64 arm, C++ (docs/arm64-linux-round.md 1.3 row 4, A1-e): Capcom's
+// ecx is the first argument register on a 64-bit build - rcx on x86-64 by
+// the Win64 rule, x0 by AAPCS64 - and every caller there is C++ of ours, so
+// the entry is the body called with the x0 it was handed, under the
+// assembler name of the void declaration (common/asm_name.h).
+extern "C" void __cdecl LoadMenu_ErrorX0(std::uint32_t ecx) BOF3_ASM_NAME(LoadMenu_Error);
+extern "C" void __cdecl LoadMenu_ErrorX0(std::uint32_t ecx) { SaveMenu_LoadErrorBody(ecx); }
+#else
 extern "C" __attribute__((naked)) void __cdecl LoadMenu_Error(void) {
 #if defined(__i386__)
     __asm__ volatile(
@@ -1154,6 +1170,7 @@ extern "C" __attribute__((naked)) void __cdecl LoadMenu_Error(void) {
 #error "no ecx entry for this architecture"
 #endif
 }
+#endif
 
 #pragma clang attribute push(__attribute__((disable_tail_calls)), apply_to = function)
 

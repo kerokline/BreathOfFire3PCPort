@@ -27,6 +27,7 @@
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/records_gpu.h"
+#include "game/register_entry_aarch64.h"
 #include "game/scenario_harness.h"
 #include "game/shell.h"
 #include "game/shell_callees.h"
@@ -1022,6 +1023,8 @@ extern "C" __attribute__((naked)) void __cdecl Cfg_Load(void) {
         "call " BOF3_SYM(Shell_CfgLoadFrame) "\n\t"
         "addq $0x68, %rsp\n\t"
         "ret");
+#elif defined(__aarch64__)
+    asm(BOF3_A64_CFG_FRAME(Shell_CfgLoadFrame));   // game/register_entry_aarch64.h: the frame at sp, lr at frame + 0x48
 #else
 #error "Cfg_Load: no frame for this architecture"
 #endif

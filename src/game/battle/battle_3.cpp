@@ -2178,6 +2178,20 @@ extern "C" void __cdecl Battle_PickEnemyTarget(void) {
     B(::bof3::Img(battle_e4::at::kTarget.v)) = pick;
 }
 
+#if defined(__aarch64__)
+// The aarch64 arm, C++ (docs/arm64-linux-round.md 1.3 row 4, A1-e): every
+// caller on a 64-bit build is C++ of ours and calls this as a statement
+// (battle_misc.cpp's note above BattleMisc_StatusTintBody), and the fuzz that
+// reads the no-tint eax runs on i686 alone. The no-tint answer is "eax as
+// the caller left it": by AAPCS64 the result register is x0, which at the
+// entry holds the argument, so the arm returns the argument - what the three
+// instructions `tst w0, #0x80; b.ne body; ret` would.
+extern "C" std::uint32_t __cdecl BattleMisc_StatusTintBody(void);   // battle_misc.cpp
+extern "C" std::uint32_t __cdecl Battle_StatusTint(unsigned status) {
+    if (status & 0x80) return BattleMisc_StatusTintBody();
+    return status;
+}
+#else
 extern "C" __attribute__((naked)) std::uint32_t __cdecl Battle_StatusTint(unsigned) {
 #if defined(__i386__)
     asm("testb $0x80, 4(%esp)\n\t"
@@ -2191,6 +2205,7 @@ extern "C" __attribute__((naked)) std::uint32_t __cdecl Battle_StatusTint(unsign
 #error "Battle_StatusTint: no entry for this architecture"
 #endif
 }
+#endif
 
 // original 0x446BD0 (PSX 0x801DDAB8): a context for Sprite_Current's actor.
 // slot = 0x435180(0, 6), al; the context's +0x80 = Sprite_Current (read after

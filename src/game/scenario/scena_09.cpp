@@ -193,6 +193,17 @@ extern "C" void __cdecl ScenaCall_Leave8(void) {
 
 // The caller's ecx (Scenario_CallA/B's n & 0xFF on both widths) as the
 // body's argument: a pair by width (docs/x64-asm-policy.md 8 unit 4).
+#if defined(__aarch64__)
+// The aarch64 arm, C++ (docs/arm64-linux-round.md 1.3 row 4, A1-e): Capcom's
+// ecx is the first argument register on a 64-bit build - rcx on x86-64, x0
+// by AAPCS64 - and Scenario_CallA / B's aarch64 jump leaves n & 0xFF in w0
+// (game/register_entry_aarch64.h), so the body is called with the x0 the
+// entry was handed, under the assembler name of the void declaration
+// (common/asm_name.h).
+extern "C" void __cdecl scena_calls_SaveAndLeave(std::uint32_t ecx);   // scena_calls.cpp
+extern "C" void __cdecl ScenaCall_SaveAndLeaveX0(std::uint32_t ecx) BOF3_ASM_NAME(ScenaCall_SaveAndLeave);
+extern "C" void __cdecl ScenaCall_SaveAndLeaveX0(std::uint32_t ecx) { scena_calls_SaveAndLeave(ecx); }
+#else
 extern "C" __attribute__((naked)) void __cdecl ScenaCall_SaveAndLeave(void) {
 #if defined(__i386__)
     __asm__ volatile(
@@ -206,6 +217,7 @@ extern "C" __attribute__((naked)) void __cdecl ScenaCall_SaveAndLeave(void) {
 #error "no ecx entry for this architecture"
 #endif
 }
+#endif
 
 // original 0x51A360 (0xF bytes; 9 B[9]): 0x534030(7); 0x533E00.
 extern "C" void __cdecl Scena09_Leave7(void) {
