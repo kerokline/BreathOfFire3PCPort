@@ -287,15 +287,15 @@ struct {
     std::chrono::steady_clock::time_point last_summary;
 } g_word;
 
-void WordSummary(std::uint32_t tick) {
+void WordSummary(const char* when, std::uint32_t tick) {
     if (!g_word.missed) {
-        bof3::Log("x87cw       Frame_Counter %u: every reading %04X - %s %u, %s %u, %s %u, %s %u", tick, kGameControlWord,
-                  kSampledName[0], g_word.count[0], kSampledName[1], g_word.count[1], kSampledName[2], g_word.count[2],
-                  kSampledName[3], g_word.count[3]);
+        bof3::Log("x87cw       %sFrame_Counter %u: every reading %04X - %s %u, %s %u, %s %u, %s %u", when, tick,
+                  kGameControlWord, kSampledName[0], g_word.count[0], kSampledName[1], g_word.count[1], kSampledName[2],
+                  g_word.count[2], kSampledName[3], g_word.count[3]);
         return;
     }
-    bof3::Log("x87cw       Frame_Counter %u: NOT ALL %04X - other words in %s %u of %u, %s %u of %u, %s %u of %u, %s %u of "
-              "%u; the first %04X at the entry of %s, Frame_Counter %u", tick, kGameControlWord, kSampledName[0],
+    bof3::Log("x87cw       %sFrame_Counter %u: NOT ALL %04X - other words in %s %u of %u, %s %u of %u, %s %u of %u, %s %u "
+              "of %u; the first %04X at the entry of %s, Frame_Counter %u", when, tick, kGameControlWord, kSampledName[0],
               g_word.other[0], g_word.count[0], kSampledName[1], g_word.other[1], g_word.count[1], kSampledName[2],
               g_word.other[2], g_word.count[2], kSampledName[3], g_word.other[3], g_word.count[3], g_word.first_word,
               kSampledName[g_word.first_at], g_word.first_tick);
@@ -336,9 +336,14 @@ void WordCheckRead(Sampled at) {
         const auto now = std::chrono::steady_clock::now();
         if (power_of_two || now - g_word.last_summary >= kSummaryEvery) {
             g_word.last_summary = now;
-            WordSummary(tick);
+            WordSummary("", tick);
         }
     }
+}
+
+void WordCheckEnd() {
+    if (g_word.known ? !g_word_check : bof3::os::GetEnv("BOF3X_X87CW", nullptr, 0) == 0) return;
+    WordSummary("at the end of the run, ", static_cast<std::uint32_t>(Frame_Counter));
 }
 
 }  // namespace bof3::x87

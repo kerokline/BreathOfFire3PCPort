@@ -41,7 +41,8 @@ inline void SetControlWord(unsigned short cw) { __asm__("fldcw %0" : : "m"(cw));
 // sound tick (X1, sound.cpp) and an effect's draw (X2, effect_kind_51.cpp).
 // Each reading is counted; the first that is not kGameControlWord is logged at
 // once with the word, the function and Frame_Counter; a summary of the counts
-// is logged at every power of two of readings and once a minute by the clock.
+// is logged at every power of two of readings, once a minute by the clock, and
+// at the hosted DLL's end (the exe host and a killed game end without it).
 // A diagnostic: it changes nothing the game computes.
 enum class Sampled : unsigned { Math_Ratan2, D3d_DrawPolyFT4, Sound_Tick, EffectTrail_DrawCap, Count };
 
@@ -50,6 +51,7 @@ enum class Sampled : unsigned { Math_Ratan2, D3d_DrawPolyFT4, Sound_Tick, Effect
 // self-test before any inject included.
 extern bool g_word_check;
 void WordCheckRead(Sampled at);   // gte.cpp
+void WordCheckEnd();              // gte.cpp: the counts once more, from the hosted DLL's two exits (hook/dllmain.cpp)
 
 // At a sampled function's entry. With the switch off: one load and one branch,
 // not taken.
