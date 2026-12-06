@@ -66,14 +66,20 @@ void Entry() noexcept {
     }
 }
 
+// The system's page size, or 0 if it gives none: no guess (4 KB is wrong on a
+// 16 or 64 KB aarch64 kernel, and the guard page must be a whole page).
 std::size_t PageBytes() {
     const long page = sysconf(_SC_PAGESIZE);
-    return page > 0 ? static_cast<std::size_t>(page) : 0x1000;
+    return page > 0 ? static_cast<std::size_t>(page) : 0;
 }
 
 // The mapping, the guard and the first context. False with errno set.
 bool Make(OwnStack::State* s, std::size_t reserve) {
     const std::size_t page = PageBytes();
+    if (page == 0) {
+        errno = EINVAL;
+        return false;
+    }
     const std::size_t stack = (reserve + page - 1) / page * page;
     s->map_bytes = stack + page;
     void* const map = mmap(nullptr, s->map_bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_STACK, -1, 0);
