@@ -19028,7 +19028,7 @@ site	src/hook/crash_win32.cpp	245	module_const	-	exe_layout::kPoolVa	0x93f000	en
 site	src/hook/crash_win32.cpp	247	image_meta	-	image::kBase	0x400000	base	platform	hook	-	-	-	std::snprintf(out, cap, " ", (unsigned)(word - ImageBase() + image::kBase));
 site	src/hook/crash_win32.cpp	274	module_const	-	exe_layout::kImageBase	0x400000	base	platform	hook	base_helper	-	include	crash::SetRanges(dll_lo, dll_hi, reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kImageBase))),
 site	src/hook/crash_win32.cpp	275	module_const	-	exe_layout::kPoolVa	0x93f000	end	platform	hook	base_helper	-	include	reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize))));
-site	src/hook/detour.cpp	262	range_cmp	>=	image::kBase	0x400000	base	platform	hook	-	-	-	const bool linked = address >= image::kBase && address < exe_layout::kOwnVa;
+site	src/hook/detour.cpp	257	range_cmp	>=	image::kBase	0x400000	base	platform	hook	-	-	-	const bool linked = address >= image::kBase && address < exe_layout::kOwnVa;
 site	src/hook/detour.cpp	379	range_cmp	<	image::kBase	0x400000	base	platform	hook	-	-	-	if (callee_va < image::kBase || callee_va >= image::kBase + image::kSizeOfImage)
 site	src/hook/detour.cpp	379	range_cmp	>=	image::kBase	0x400000	base	platform	hook	-	-	-	if (callee_va < image::kBase || callee_va >= image::kBase + image::kSizeOfImage)
 site	src/hook/exe_file.cpp	52	addr_eq	!=	image::kBase	0x400000	base	platform	hook	-	-	-	if (U16(dos + kDosMagicAt) != kDosMagic || U32(nt) != kNtSignature || U32(nt + kNtImageBaseAt) != image::kBase)
@@ -21971,7 +21971,7 @@ range	src/hook/bind.cpp	629	range_cmp	<	image::kCodeLo	0x401000	code	platform	if
 range	src/hook/bind.cpp	693	addr_eq	!=	kDirectSoundThunk	0x5acbbc	code	platform	Bind_VaOf(PlaceAt(kDirectSoundThunk)) != kDirectSoundThunk || !IsCodeWord(PlaceAt(kDirectSoundThunk)) || slot == 0 ||
 range	src/hook/calltrace.cpp	349	addr_eq	!=	addr::Task_RunAll	0x5a98a0	code	platform	if (addr != addr::Task_RunAll) {
 range	src/hook/crash.cpp	74	addr_eq	!=	image::kBase	0x400000	base	platform	if (a >= g_image_lo && a < g_image_hi && ImageBase() != image::kBase)
-range	src/hook/detour.cpp	262	range_cmp	>=	image::kBase	0x400000	base	platform	const bool linked = address >= image::kBase && address < exe_layout::kOwnVa;
+range	src/hook/detour.cpp	257	range_cmp	>=	image::kBase	0x400000	base	platform	const bool linked = address >= image::kBase && address < exe_layout::kOwnVa;
 range	src/hook/detour.cpp	379	range_cmp	<	image::kBase	0x400000	base	platform	if (callee_va < image::kBase || callee_va >= image::kBase + image::kSizeOfImage)
 range	src/hook/detour.cpp	379	range_cmp	>=	image::kBase	0x400000	base	platform	if (callee_va < image::kBase || callee_va >= image::kBase + image::kSizeOfImage)
 range	src/hook/exe_file.cpp	52	addr_eq	!=	image::kBase	0x400000	base	platform	if (U16(dos + kDosMagicAt) != kDosMagic || U32(nt) != kNtSignature || U32(nt + kNtImageBaseAt) != image::kBase)

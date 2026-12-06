@@ -6388,7 +6388,6 @@ site	src/hook/bind.cpp	733	fmt_place	pointer	live	f	%p	Fatal("bind self-test: ow
 site	src/hook/bind.cpp	733	fmt_place	word	live	(unsigned)word	%08X	Fatal("bind self-test: own-page entry %u, word 0x%08X, does not look up as %p alone, or reads as a code "
 site	src/hook/bind.cpp	737	fmt_place	pointer	live	f	%p	Fatal("bind self-test: %p, own-page entry %u, is not given its token 0x%08X again", f, k, (unsigned)word);
 site	src/hook/bind.cpp	737	fmt_place	word	live	(unsigned)word	%08X	Fatal("bind self-test: %p, own-page entry %u, is not given its token 0x%08X again", f, k, (unsigned)word);
-site	src/hook/bind.h	100	width_if	logic	live	Bind_SelfTest	#if defined(__x86_64__)	#if defined(__x86_64__)
 site	src/hook/calltrace.cpp	170	long	l	live	long	-	(long)g_frame);
 site	src/hook/calltrace.cpp	175	long	ul	live	unsigned long	-	(unsigned long)g_entry[i], (unsigned long)g_count[i]);
 site	src/hook/calltrace.cpp	175	long	ul	live	unsigned long	-	(unsigned long)g_entry[i], (unsigned long)g_count[i]);
@@ -6623,7 +6622,7 @@ site	src/hook/crash_win32.cpp	274	uintptr	-	live	std::uintptr_t	-	crash::SetRang
 site	src/hook/crash_win32.cpp	275	uintptr	-	live	std::uintptr_t	-	reinterpret_cast<std::uintptr_t>(Wide(const void*, Img(exe_layout::kPoolVa + exe_layout::kPoolSize))));
 site	src/hook/crash_win32.cpp	301	uintptr	-	live	std::uintptr_t	-	auto seconds = static_cast<std::uintptr_t>(std::strtoul(num, &rest, 10));
 site	src/hook/crash_win32.cpp	302	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t own = std::strcmp(rest, " ") == 0;
-site	src/hook/detour.cpp	149	width_if	logic	live	WriteJmp	#if defined(__x86_64__)	#if defined(__x86_64__)
+site	src/hook/detour.cpp	149	width_if	logic	live	WriteJmp	#if !defined(__i386__)	#if !defined(__i386__)
 site	src/hook/detour.cpp	150	fmt_place	pointer	live	(const void*)to	%p	Fatal("%s: WriteJmp(%p -> %p) in the 64-bit DLL, which is never hosted in BOF3.exe and writes no code "
 site	src/hook/detour.cpp	150	fmt_place	pointer	live	(void*)at	%p	Fatal("%s: WriteJmp(%p -> %p) in the 64-bit DLL, which is never hosted in BOF3.exe and writes no code "
 site	src/hook/detour.cpp	156	fmt_place	pointer	live	(void*)at	%p	Fatal("%s: MemProtect(%p) failed, error %lu", name, (void*)at, (unsigned long)os::LastError());
@@ -6649,10 +6648,10 @@ site	src/hook/detour.cpp	235	long	ul	live	unsigned long	-	Fatal(" ", name, (void
 site	src/hook/detour.cpp	240	fmt_place	pointer	live	ours	%p	Log("retarget ON %-24s call at 0x%08X: 0x%08X -> ours %p", name, (unsigned)site, (unsigned)expected, ours);
 site	src/hook/detour.cpp	240	fmt_place	word	live	(unsigned)expected	%08X	Log("retarget ON %-24s call at 0x%08X: 0x%08X -> ours %p", name, (unsigned)site, (unsigned)expected, ours);
 site	src/hook/detour.cpp	240	fmt_place	word	live	(unsigned)site	%08X	Log("retarget ON %-24s call at 0x%08X: 0x%08X -> ours %p", name, (unsigned)site, (unsigned)expected, ours);
-site	src/hook/detour.cpp	254	fmt_place	word	live	(unsigned)address	%08X	Fatal("%s: %u bytes at 0x%08X straddle the end of Capcom's code", name, (unsigned)count, (unsigned)address);
-site	src/hook/detour.cpp	265	fmt_place	word	live	(unsigned)address	%08X	Fatal("%s: the %u bytes at 0x%08X are not the ones expected", name, (unsigned)count, (unsigned)address);
-site	src/hook/detour.cpp	267	fmt_place	word	live	(unsigned)address	%08X	Log("patch OFF %-24s %u bytes at 0x%08X left alone (%s)", name, (unsigned)count, (unsigned)address, off);
-site	src/hook/detour.cpp	271	fmt_place	word	live	(unsigned)address	%08X	Log("patch ON %-24s %u bytes at 0x%08X (a value of ours; no code in this host)", name, (unsigned)count,
+site	src/hook/detour.cpp	252	fmt_place	word	live	(unsigned)address	%08X	Fatal("%s: %u bytes at 0x%08X straddle the end of Capcom's code", name, (unsigned)count, (unsigned)address);
+site	src/hook/detour.cpp	260	fmt_place	word	live	(unsigned)address	%08X	Fatal("%s: the %u bytes at 0x%08X are not the ones expected", name, (unsigned)count, (unsigned)address);
+site	src/hook/detour.cpp	262	fmt_place	word	live	(unsigned)address	%08X	Log("patch OFF %-24s %u bytes at 0x%08X left alone (%s)", name, (unsigned)count, (unsigned)address, off);
+site	src/hook/detour.cpp	266	fmt_place	word	live	(unsigned)address	%08X	Log("patch ON %-24s %u bytes at 0x%08X (a value of ours; no code in this host)", name, (unsigned)count,
 site	src/hook/detour.cpp	277	fmt_place	pointer	live	(void*)at	%p	Fatal("%s: MemProtect(%p) failed, error %lu", name, (void*)at, (unsigned long)os::LastError());
 site	src/hook/detour.cpp	277	long	ul	live	unsigned long	-	Fatal(" ", name, (void*)at, (unsigned long)os::LastError());
 site	src/hook/detour.cpp	281	fmt_place	word	live	(unsigned)address	%08X	Log("patch ON %-24s %u bytes at 0x%08X", name, (unsigned)count, (unsigned)address);
@@ -6660,7 +6659,7 @@ site	src/hook/detour.cpp	314	fmt_place	pointer	live	const_cast<const void*>(ours
 site	src/hook/detour.cpp	317	fmt_place	pointer	live	const_cast<const void*>(ours)	%p	Log("patch OFF %-24s %u bytes at %p left alone (%s)", name, (unsigned)count, const_cast<const void*>(ours),
 site	src/hook/detour.cpp	322	fmt_place	pointer	live	const_cast<const void*>(ours)	%p	Log("patch ON %-24s %u bytes at %p", name, (unsigned)count, const_cast<const void*>(ours));
 site	src/hook/detour.cpp	332	fmt_place	word	live	(unsigned)original	%08X	if (IsExeHost()) Fatal("%s: CloneOriginal(0x%08X) in bof3x.exe, which maps no code of Capcom's to copy", name, (unsigned)original);
-site	src/hook/detour.cpp	333	width_if	logic	live	CloneOriginal	#if defined(__x86_64__)	#if defined(__x86_64__)
+site	src/hook/detour.cpp	333	width_if	logic	live	CloneOriginal	#if !defined(__i386__)	#if !defined(__i386__)
 site	src/hook/detour.cpp	337	fmt_place	word	live	(unsigned)original	%08X	Fatal("%s: CloneOriginal(0x%08X) in the 64-bit DLL, which is never hosted in BOF3.exe (docs/x64-build-round.md 2)", name,
 site	src/hook/detour.cpp	353	fmt_place	word	live	(unsigned)original	%08X	Fatal("%s: entry 0x%08X is already patched (%02X), cannot clone", name, (unsigned)original, orig[0]);
 site	src/hook/detour.cpp	355	long	ul	live	unsigned long	-	if (!copy) Fatal(" ", name, (unsigned)size, (unsigned long)os::LastError());
@@ -6805,7 +6804,7 @@ site	src/hook/exe_host.cpp	799	fmt_place	word	live	(unsigned)window_layout::kSta
 site	src/hook/exe_host.cpp	799	fmt_place	word	live	(unsigned)window_layout::kStack.lo	%08X	Fatal("start-up: the switch onto the main thread's placed stack, words 0x%08X..0x%08X in the window, failed "
 site	src/hook/exe_host.cpp	822	fmt_place	pointer	live	hinstance	%p	Log("Engine_Main: hinstance %p, show %d, on thread %lu", hinstance, show, GetCurrentThreadId());
 site	src/hook/exe_host.cpp	867	fmt_place	pointer	live	hinstance	%p	Log("Engine_Main: Game_WinMain(0x%p, null, \"%s\", %d) on the main thread", hinstance, line, show);
-site	src/hook/exe_host_posix.cpp	86	width_if	asm_pair	live	-	#if !defined(__x86_64__)	#if !defined(__x86_64__)
+site	src/hook/exe_host_posix.cpp	86	width_if	asm_pair	live	-	#if !defined(__x86_64__) && !defined(__aarch64__)	#if !defined(__x86_64__) && !defined(__aarch64__)
 site	src/hook/exe_host_posix.cpp	93	uintptr	-	live	std::uintptr_t	-	std::uintptr_t g_ownBase = 0;
 site	src/hook/exe_host_posix.cpp	94	uintptr	-	live	std::uintptr_t	-	std::uintptr_t g_window = 0;
 site	src/hook/exe_host_posix.cpp	95	uintptr	-	live	std::uintptr_t	-	std::uintptr_t g_imageAt = 0;
@@ -6874,12 +6873,12 @@ site	src/hook/exe_host_posix.cpp	649	uintptr	-	live	std::uintptr_t	-	SDL_Window*
 site	src/hook/exe_host_posix.cpp	699	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
 site	src/hook/exe_host_posix.cpp	699	uintptr	-	live	std::uintptr_t	-	const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
 site	src/hook/exe_host_posix.cpp	700	uintptr	-	live	std::uintptr_t	-	if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(s.ours))
-site	src/hook/exe_host_posix.cpp	701	fmt_place	pointer	live	(unsigned)s.at	%08X	Fatal("slots: 0x%08X does not read back as the thunk 0x%08X of our %s!%s", (unsigned)s.at, (unsigned)thunk[i], s.dll,
-site	src/hook/exe_host_posix.cpp	701	fmt_place	word	live	(unsigned)thunk[i]	%08X	Fatal("slots: 0x%08X does not read back as the thunk 0x%08X of our %s!%s", (unsigned)s.at, (unsigned)thunk[i], s.dll,
-site	src/hook/exe_host_posix.cpp	711	fmt_place	word	live	(unsigned)thunk[0]	%08X	Log("slots: %u import slots bound to 14-byte thunks at 0x%08X.. of functions of ours (no system library holds "
-site	src/hook/exe_host_posix.cpp	728	width_if	logic	live	SetX87	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
-site	src/hook/exe_host_posix.cpp	737	fmt_place	word	live	mxcsr	%08X	Fatal("x87: MXCSR is 0x%08X at start-up: its control bits (mask 0xFFC0: DAZ, the six exception masks, the "
-site	src/hook/exe_host_posix.cpp	743	fmt_place	word	live	before	%08X	"Capcom's start-up left it); MXCSR 0x%08X, its control bits the default 0x1F80 (checked, not set)", before, after,
+site	src/hook/exe_host_posix.cpp	701	fmt_place	pointer	live	(unsigned)s.at	%08X	Fatal("slots: 0x%08X does not read back as the token 0x%08X of our %s!%s", (unsigned)s.at, (unsigned)thunk[i], s.dll,
+site	src/hook/exe_host_posix.cpp	701	fmt_place	word	live	(unsigned)thunk[i]	%08X	Fatal("slots: 0x%08X does not read back as the token 0x%08X of our %s!%s", (unsigned)s.at, (unsigned)thunk[i], s.dll,
+site	src/hook/exe_host_posix.cpp	711	fmt_place	word	live	(unsigned)thunk[0]	%08X	Log("slots: %u import slots bound to own-page tokens from 0x%08X for functions of ours (no system library holds "
+site	src/hook/exe_host_posix.cpp	726	width_if	logic	live	SetX87	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
+site	src/hook/exe_host_posix.cpp	735	fmt_place	word	live	mxcsr	%08X	Fatal("x87: MXCSR is 0x%08X at start-up: its control bits (mask 0xFFC0: DAZ, the six exception masks, the "
+site	src/hook/exe_host_posix.cpp	741	fmt_place	word	live	before	%08X	"Capcom's start-up left it); MXCSR 0x%08X, its control bits the default 0x1F80 (checked, not set)", before, after,
 site	src/hook/exe_host_posix.cpp	817	ptr_overlay	unread	live	p	Run	Run& run = *static_cast<Run*>(p);
 site	src/hook/exe_host_posix.cpp	834	uintptr	-	live	std::uintptr_t	-	void* const hinstance = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(ImageBase())));
 site	src/hook/exe_host_posix.cpp	834	widen	other	live	ImageBase()	void*	void* const hinstance = BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(ImageBase())));
@@ -7572,7 +7571,7 @@ site	src/os/posix/module.cpp	76	ptr_overlay	unread	live	data	NoteSearch	auto* s 
 site	src/os/posix/module.cpp	115	uintptr	-	live	std::uintptr_t	-	NoteSearch s{reinterpret_cast<std::uintptr_t>(inside), hex, false};
 site	src/os/posix/named_event.cpp	67	long	l	live	long	-	until.tv_nsec += static_cast<long>(ms % 1000) * 1000000L;
 site	src/os/posix/own_stack.cpp	72	long	l	live	long	-	const long page = sysconf(_SC_PAGESIZE);
-site	src/os/posix/placed.cpp	18	width_if	asm_pair	live	-	#if !defined(__i386__) && !defined(__x86_64__)	#if !defined(__i386__) && !defined(__x86_64__)
+site	src/os/posix/placed.cpp	18	width_if	asm_pair	live	-	#if !defined(__i386__) && !defined(__x86_64__) && !defined(__aarch64__)	#if !defined(__i386__) && !defined(__x86_64__) && !defined(__aarch64__)
 site	src/os/posix/placed.cpp	75	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
 site	src/os/posix/placed.cpp	75	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
 site	src/os/posix/placed.cpp	81	long	l	live	long	-	unsigned long long a = 0, b = 0;
@@ -12424,7 +12423,6 @@ file	src/hook/bind.cpp	live	long	ul	2
 file	src/hook/bind.cpp	live	low32	helper_def	1
 file	src/hook/bind.cpp	live	narrow_call	func_ours	9
 file	src/hook/bind.cpp	live	uintptr	-	4
-file	src/hook/bind.h	live	width_if	logic	1
 file	src/hook/calltrace.cpp	live	fmt_place	word	5
 file	src/hook/calltrace.cpp	live	long	l	4
 file	src/hook/calltrace.cpp	live	long	ul	14
@@ -12666,8 +12664,8 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9674
-#count sites_live	6062
+#count sites	9673
+#count sites_live	6061
 #count sites_fuzz	3612
 #count fuzz_files	262
 #count narrow	371
@@ -12973,17 +12971,17 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count ptr_overlay_unread	32
 #count ptr_overlay_unread_live	32
 #count ptr_overlay_unread_live_files	12
-#count width_if	101
-#count width_if_live	101
-#count width_if_live_files	55
+#count width_if	100
+#count width_if_live	100
+#count width_if_live_files	54
 #count width_if_fuzz	0
 #count width_if_fuzz_files	0
 #count width_if_asm_pair	24
 #count width_if_asm_pair_live	24
 #count width_if_asm_pair_live_files	17
-#count width_if_logic	77
-#count width_if_logic_live	77
-#count width_if_logic_live_files	44
+#count width_if_logic	76
+#count width_if_logic_live	76
+#count width_if_logic_live_files	43
 #count long_double	0
 #count long_double_live	0
 #count long_double_live_files	0
