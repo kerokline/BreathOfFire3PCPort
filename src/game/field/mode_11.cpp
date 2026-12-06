@@ -119,15 +119,10 @@ void FildFstFadd(std::int32_t v, unsigned char* a, const unsigned char* c, unsig
     x87::Fstp(b, x87::Fadd(s, c));
 }
 
-// `fild qword [lo, 0]; fstp dword [a]`
+// `fild qword [lo, 0]; fstp dword [a]`: the dword zero-extended (the high
+// half 0, 0x537010 / 0x53703C), exact on the stack, one rounding at the store.
 void Fild64Fstp(U lo, unsigned char* a) {
-    std::uint64_t v = lo;
-    __asm__ volatile(
-        "fildll %[v]\n\t"
-        "fstps (%[a])\n\t"
-        :
-        : [v] "m"(v), [a] "r"(a)
-        : "st", "memory");
+    x87::Fstp(a, x87::FildQ(lo));
 }
 
 // `fld dword [a]; fadd dword [c]; fst dword [b]; fstp dword [d]`
