@@ -33,7 +33,7 @@ template <class T> T Get(const unsigned char* p, unsigned offset) {
     }
 }
 
-constexpr unsigned kPrimBytes = 0x48;   // a POLY_FT4 as the port lays it out
+[[maybe_unused]] constexpr unsigned kPrimBytes = 0x48;   // a POLY_FT4 as the port lays it out; the i386 shadow's alone
 
 // Where MapCell_DrawRising gets its random numbers: Capcom's Rand, except
 // during the start-up fuzz, which runs before the exe's C runtime is set up

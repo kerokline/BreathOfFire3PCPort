@@ -42,7 +42,7 @@ template <class T> void Put(unsigned char* p, unsigned offset, T v) {
 
 constexpr unsigned kPrimBytes = 0x20, kCellBytes = 8, kPartBytes = 5;
 
-void Draw();
+[[maybe_unused]] void Draw();   // called by the i386 shadow alone
 
 }  // namespace
 

@@ -30,8 +30,8 @@ template <class T> void Put(unsigned char* p, unsigned offset, T v) {
 
 // Gfx_PacketPools + 0x10000 - 0x54: the last byte a primitive may reach in
 // buffer 0; buffer 1's is 0x10000 higher. As in draw_emit.cpp.
-constexpr std::uint32_t kPoolLimit = 0x7F1BAC;
-constexpr unsigned kPrimBytes = 0x48, kQuadBytes = 0x28, kRecordBytes = 12;
+[[maybe_unused]] constexpr std::uint32_t kPoolLimit = 0x7F1BAC;   // these four: the i386 shadow's alone
+[[maybe_unused]] constexpr unsigned kPrimBytes = 0x48, kQuadBytes = 0x28, kRecordBytes = 12;
 
 }  // namespace
 
