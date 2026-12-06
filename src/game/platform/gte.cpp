@@ -11,6 +11,7 @@
 #include "game/move_script_bytes.h"
 #include "game/platform/atan2_dd.h"
 #include "game/platform/x87_convert.h"
+#include "game/platform/x87_word.h"
 #include "game/psx_gpu.h"
 #include "game/psx_gte.h"
 #include "game/psx_gte_float.h"
@@ -137,13 +138,10 @@ void Perspective(float* sx, float* sy, std::int32_t* sz) {
     *sz = Gte_Transformed[2];
 }
 
+#if defined(__i386__)   // the shadow: Capcom's i386 code beside ours (game/platform/x87_word.h)
 // --- scaffolding: the x87 control word -------------------------------------------
 // Only the checks below touch it; nothing of ours depends on it.
-unsigned short GetControlWord() {
-    unsigned short cw;
-    __asm__("fnstcw %0" : "=m"(cw));
-    return cw;
-}
+using bof3::x87::GetControlWord;
 
 struct {
     unsigned ramp_calls, perspective_calls, mismatches;
@@ -174,6 +172,7 @@ void LiveTick() {
     const unsigned calls = g_live.ramp_calls + g_live.perspective_calls;
     if (calls == 1 || calls % 65536 == 0) LiveReport();
 }
+#endif  // __i386__
 
 // The rotations premultiply: matrix = R * matrix. The original's R is a stack
 // matrix whose padding it never writes; the product never reads it.
@@ -569,6 +568,7 @@ namespace psx_gte_float { PerspectiveFn g_perspective_clone = nullptr; }
 // original 0x5A8340: where a depth lies between two planes, 0 to 0x1000 - the
 // GTE's depth-cue interpolation factor by its shape. Truncated, not rounded.
 extern "C" std::int32_t __cdecl Gte_DepthRamp(std::int32_t value) {
+#if defined(__i386__)   // BOF3X_SHADOW=psx_gte_float's live compare (its clone set only there)
     if (!psx_gte_float::g_ramp_clone) return DepthRamp(value);
     LiveCountWord();
     const std::int32_t theirs = psx_gte_float::g_ramp_clone(value);
@@ -579,12 +579,16 @@ extern "C" std::int32_t __cdecl Gte_DepthRamp(std::int32_t value) {
                   static_cast<std::int32_t>(Gte_RampNear), static_cast<std::int32_t>(Gte_RampFar), ours, theirs);
     LiveTick();
     return ours;
+#else
+    return DepthRamp(value);
+#endif
 }
 
 // original 0x5A8380: the perspective division. Gte_Transformed, the vertex in
 // view space, to a screen position in FLOATS - where the PSX had two s16 - and
 // a depth. 2.5 million calls an attract run.
 extern "C" void __cdecl Gte_Perspective(float* sx, float* sy, std::int32_t* sz) {
+#if defined(__i386__)   // BOF3X_SHADOW=psx_gte_float's live compare (its clone set only there)
     if (!psx_gte_float::g_perspective_clone) { Perspective(sx, sy, sz); return; }
     LiveCountWord();
     ++g_live.branch[Gte_Transformed[2] >= Gte_NearZ ? 0 : Gte_Transformed[2] <= 0 ? 1 : 2];
@@ -604,6 +608,9 @@ extern "C" void __cdecl Gte_Perspective(float* sx, float* sy, std::int32_t* sz) 
                   static_cast<std::int32_t>(Gte_NearZ), static_cast<std::int32_t>(Gte_ProjDistance), (unsigned)our_bits[0], (unsigned)our_bits[1], (unsigned)our_bits[2],
                   (unsigned)their_bits[0], (unsigned)their_bits[1], (unsigned)their_bits[2]);
     LiveTick();
+#else
+    Perspective(sx, sy, sz);
+#endif
 }
 
 // originals 0x5A84A0, 0x5A85F0: libgte RotTransPers3 and RotTransPers4 by
