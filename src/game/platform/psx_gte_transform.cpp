@@ -1,7 +1,5 @@
 #include "game/psx_gte_transform.h"
 
-#include <emmintrin.h>
-
 #include <cstdint>
 #include <cstring>
 
