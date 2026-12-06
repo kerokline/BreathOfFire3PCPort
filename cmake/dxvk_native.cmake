@@ -74,6 +74,20 @@ if(NOT CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL CMAKE_SYSTEM_PROCESSOR)
                  "by BOF3X_DXVK_LIBDIR); this ${CMAKE_HOST_SYSTEM_PROCESSOR} host's link leaves their names undefined")
   return()
 endif()
+# Every object of the ELF waits on the build below: the Ninja generator gives
+# each object an order-only dependency on dxvk_native, through the imported
+# libraries bof3x links (measured 2026-12-06, CMake 4.2.3, a 10-line project:
+# `cmake_object_order_depends_target_app: phony || ext`). OFF builds no DXVK
+# here and takes the Windows host's road, so the tree's own compile is
+# measured with no meson, glslang or DXVK build first (the first native build
+# on an ARM64 machine: docs/arm64-linux-round.md, A0-b; the owner's call 2
+# there puts DXVK-native after the SDL GPU backend). A compile measure, as
+# BOF3X_SDL_NO_DESKTOP is a link measure: never a player's build.
+option(BOF3X_DXVK_BUILD "Build DXVK-native's libraries here with meson (OFF: none; the link leaves their names undefined)" ON)
+if(NOT BOF3X_DXVK_BUILD)
+  message(STATUS "bof3x: BOF3X_DXVK_BUILD is OFF: no DXVK-native build; this link leaves their names undefined")
+  return()
+endif()
 
 find_program(BOF3X_MESON meson REQUIRED)
 find_program(BOF3X_NINJA ninja REQUIRED)
