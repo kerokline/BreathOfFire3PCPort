@@ -16,6 +16,17 @@ namespace bof3::crash {
 
 enum class Access : std::uint8_t { None, Read, Write, Execute, Other };
 
+// An aarch64 fault's registers (hook/crash_aarch64.h fills them from Linux's
+// mcontext_t): x0..x30 (x29 the frame pointer, x30 the link register), and
+// beside sp and pc in Fault: pstate, the fault address register the kernel
+// gave, and the exception syndrome of its esr record (0: the kernel gave
+// none). A plain struct on every processor, so that the probe that checks
+// the filling runs on x86-64 too (tools/probes/crash_context_probe.cpp).
+struct A64Regs {
+    std::uint64_t x[31] = {};
+    std::uint64_t pstate = 0, far = 0, esr = 0;
+};
+
 struct Fault {
     long number = 0;             // the report's n: 0 for the first
     bool is_signal = false;      // POSIX: `code` is a signal number; Windows: an exception code
@@ -30,6 +41,9 @@ struct Fault {
     std::uintptr_t ax = 0, bx = 0, cx = 0, dx = 0, si = 0, di = 0, bp = 0, sp = 0, ip = 0;
     std::uintptr_t r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, r13 = 0, r14 = 0, r15 = 0;   // x86-64 only
     std::uint32_t flags = 0;
+#if defined(__aarch64__)
+    A64Regs a64;   // ip and sp above are pc and sp; ax..r15 and bp stay 0
+#endif
 };
 
 // At start-up, before a fault can be reported: the engine module's extent
