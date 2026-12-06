@@ -61,7 +61,9 @@ U AddressOf(const void* p) { return Low32(p); }
 U FC() { return Frame_Counter; }
 
 // fst / fstp dword [p] of what the fild loaded.
-void StoreFloat(unsigned char* p, bof3::x87::St v) { bof3::x87::Fstp(p, v); }
+void StoreFloat(unsigned char* p, bof3::x87::St v) {
+    bof3::x87::Fstp(p, v);
+}
 
 unsigned char* Vertex() { return reinterpret_cast<unsigned char*>(Prim_VertexScratch); }
 

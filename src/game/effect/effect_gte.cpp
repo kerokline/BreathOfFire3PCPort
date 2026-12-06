@@ -29,6 +29,7 @@
 namespace {
 
 namespace at = rest_3g::at;
+namespace x87 = bof3::x87;
 
 }  // namespace
 
@@ -180,7 +181,6 @@ extern "C" short* __cdecl EffectGte_SetDiagonalOne(short* matrix) {
 // fmulp; fld [b + 4]; fsub [a + 4]; fld [c]; fsub [b]; fmulp; fsubp st(1)
 // (the first product less the second), each at 53 bits (x87_ops.h).
 extern "C" int __cdecl Screen_TriangleWinding(const float* a, const float* b, const float* c) {
-    namespace x87 = bof3::x87;
     const x87::St first = x87::Fmul(x87::Fsub(x87::Fld(&c[1]), &b[1]), x87::Fsub(x87::Fld(&b[0]), &a[0]));
     const x87::St second = x87::Fmul(x87::Fsub(x87::Fld(&b[1]), &a[1]), x87::Fsub(x87::Fld(&c[0]), &b[0]));
     return static_cast<int>(x87::Ftol(x87::Fsub(first, second)));

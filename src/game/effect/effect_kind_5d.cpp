@@ -85,7 +85,9 @@ unsigned W(U a) { return Word(At(a)); }
 
 unsigned char& B(U a) { return At(a)[0]; }
 
-U AddressOfRest3e(const void* p) { return Low32(p); }
+U AddressOfRest3e(const void* p) {
+    return Low32(p);
+}
 
 // fild of a dword then fst / fstp: an integer stored as a single.
 void StI(unsigned char* p, std::int32_t v) { bof3::x87::Fstp(p, bof3::x87::Fild(v)); }

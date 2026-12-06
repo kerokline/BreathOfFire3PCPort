@@ -22,6 +22,7 @@
 namespace {
 
 namespace at = effect_kind_18_sub_5b::at;
+namespace x87 = bof3::x87;
 
 }  // namespace
 
@@ -76,7 +77,10 @@ double Fi(U v) { return static_cast<double>(I(v)); }
 // keep eax's low word.
 using bof3::x87::Ftol;
 
-namespace x87 = bof3::x87;
+// The float at a, widened (exact; a signalling NaN made quiet).
+double D(U a) {
+    return static_cast<double>(F(a));
+}
 
 unsigned char* Vertices() { return reinterpret_cast<unsigned char*>(Prim_VertexScratch); }
 
@@ -529,10 +533,10 @@ extern "C" void __cdecl EffectKind18Sub5B_DrawPart(int part_word) {
             const unsigned char* const c = r + 2 + 3 * v;
             // fild; fadd [0x903828]; fadd [0x903820]; _ftol - then fild; fadd
             // [0x903824] and fild; fadd [0x90382C].
-            SetV(8 * v, Ftol(x87::Fadd(x87::Fadd(x87::Fild(I(static_cast<U>(c[0]) << 6)), F(::bof3::Img(at::kOffsetX.v))),
-                                       F(AddressOf(MapView_ScreenXY)))));
-            SetV(8 * v + 2, Ftol(x87::Fadd(x87::Fild(I(static_cast<U>(c[1]) << 6)), F(::bof3::Img(at::kScreenY.v)))));
-            SetV(8 * v + 4, Ftol(x87::Fadd(x87::Fild(I((6u - c[2]) << 6)), F(::bof3::Img(at::kOffsetY.v)))));
+            SetV(8 * v, Ftol(x87::Fadd(x87::Fadd(x87::Fild(I(static_cast<U>(c[0]) << 6)), static_cast<float>(D(::bof3::Img(at::kOffsetX.v)))),
+                                       static_cast<float>(D(AddressOf(MapView_ScreenXY))))));
+            SetV(8 * v + 2, Ftol(x87::Fadd(x87::Fild(I(static_cast<U>(c[1]) << 6)), static_cast<float>(D(::bof3::Img(at::kScreenY.v))))));
+            SetV(8 * v + 4, Ftol(x87::Fadd(x87::Fild(I((6u - c[2]) << 6)), static_cast<float>(D(::bof3::Img(at::kOffsetY.v))))));
         }
         std::int32_t depth;
         SH_CALL(Gte_RotTransPers4)(Vx(0), Vx(1), Vx(2), Vx(3), Fp(p + 8), Fp(p + 0x18), Fp(p + 0x28), Fp(p + 0x38), &depth);
@@ -540,7 +544,7 @@ extern "C" void __cdecl EffectKind18Sub5B_DrawPart(int part_word) {
         SH_CALL(Prim_SetTexture)(ULEffect6c(r + 0x10), p, 1);
         // fild; fld [0x903828]; fmul 512.0f (0x5C4250); faddp st(1); _ftol.
         const U x = Ftol(x87::Fadd(x87::Fild(I(static_cast<U>(r[0]) << 16)),
-                                   x87::Fmul(x87::Fld(F(::bof3::Img(at::kOffsetX.v))), F(at::kPieceScale))));
+                                   x87::Fmul(x87::Fld(static_cast<float>(D(::bof3::Img(at::kOffsetX.v)))), static_cast<float>(D(at::kPieceScale)))));
         SH_CALL(MapView_LinkPrimAt)(x, static_cast<U>(r[1]) << 16, 0, 0x48);
     }
 }

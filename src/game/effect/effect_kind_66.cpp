@@ -23,6 +23,7 @@
 namespace {
 
 namespace at = effect_kind_66::at;
+namespace x87 = bof3::x87;
 
 }  // namespace
 
@@ -55,7 +56,9 @@ std::int32_t I(U v) { return static_cast<std::int32_t>(v); }
 U AddressOf(const void* p) { return Low32(p); }
 
 // sar: an arithmetic right shift of the 32 bits as the original holds them.
-U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n); }
+U Sar(U v, unsigned n) {
+    return static_cast<U>(static_cast<std::int32_t>(v) >> n);
+}
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + n]; jmp [table + eax * 4]:
 // the table's `entries` handlers read in place (the fuzz swaps the cells for
@@ -203,7 +206,6 @@ extern "C" void __cdecl EffectKind53_Beam(void) {
     selfo->depth = static_cast<U>(SH_CALL(Gte_RotTransPers)(vertex, reinterpret_cast<std::uint32_t*>(prim + 0x38),
                                                                 &depth_cue));
     SH_CALL(Gte_PrimDepthFlat4_10)(prim);
-    namespace x87 = bof3::x87;
     // fld [x]; fsub 8.0f (0x5C41CC); fst [+8]; fstp [+0x28]; then fadd 8.0f to
     // +0x18 and the x itself.
     x87::St t = x87::Fsub(x87::Fld(prim + 0x38), 8.0f);

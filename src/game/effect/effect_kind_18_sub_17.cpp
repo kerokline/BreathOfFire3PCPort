@@ -22,6 +22,7 @@
 namespace {
 
 namespace at = effect_kind_18_sub_17::at;
+namespace x87 = bof3::x87;
 
 }  // namespace
 
@@ -168,7 +169,9 @@ float Fl(U a) {
 // [0x903820] / [0x903824]): x87_ops.h reads them as their bits.
 const void* SX() { return &MapView_ScreenXY[0]; }
 
-const void* SY() { return &MapView_ScreenXY[1]; }
+const void* SY() {
+    return &MapView_ScreenXY[1];
+}
 
 unsigned char* Vertex() { return reinterpret_cast<unsigned char*>(Prim_VertexScratch); }
 
@@ -556,7 +559,6 @@ extern "C" void __cdecl EffectKind18Sub17_ScrollTexture(void) {
 // first corner stored with fst), fadd [0x903820], fadd or fsub the half cell,
 // _ftol; its y the same with [0x903824].
 extern "C" void __cdecl EffectKind18Sub17_DrawPatch(U variant) {
-    namespace x87 = bof3::x87;
     if ((Draw_PassFlags & 4) == 0) return;
     unsigned char* s = S();
     const std::int32_t x0 = (rv::As<records::EffectObject>(s)->x >> 9) - 0x4000;
@@ -744,7 +746,6 @@ extern "C" void __cdecl EffectKind18Sub18_DrawColumn(U grow, U unused) {
 // (c, c on odd frames, (c >> 1) on odd frames) with c = ((4 radius) ^ 0x3F)
 // << 1 (bytes), each linked on the record's row (dy 2).
 extern "C" void __cdecl EffectKind18Sub18_DrawRing(U radius) {
-    namespace x87 = bof3::x87;
     unsigned char* s = S();
     const U x = static_cast<U>(S16(static_cast<std::uint32_t>(rv::As<records::EffectObject>(s)->x_whole)) - 0x80) << 7;
     const U z = static_cast<U>(S16(static_cast<std::uint32_t>(rv::As<records::EffectObject>(s)->z_whole)) - 0x80) << 7;
@@ -821,7 +822,6 @@ extern "C" void __cdecl EffectKind18Sub19_Run(void) {
 // projection (Gte_LoadVertex, Gte_Rtps), shaded by k and the frame, each
 // linked on the record's row (dy 1); a draw mode (0xB5) before every fourth arc.
 extern "C" void __cdecl EffectKind18Sub68_Draw(void) {
-    namespace x87 = bof3::x87;
     if ((Draw_PassFlags & 4) == 0) return;
     if (Abs(S16(W(::bof3::Img(at::kCameraX.v))) - 0x2D) > 10) return;
     if (Abs(S16(W(::bof3::Img(at::kCameraZ.v))) - 0x23) > 10) return;

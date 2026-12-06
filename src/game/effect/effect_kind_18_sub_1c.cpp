@@ -17,6 +17,7 @@
 namespace {
 
 namespace at = effect_5d::at;
+namespace x87 = bof3::x87;
 
 }  // namespace
 
@@ -70,7 +71,9 @@ float Fl(U a) {
 // dword [0x903820] / [0x903824]): x87_ops.h reads them as their bits.
 const void* SX() { return &MapView_ScreenXY[0]; }
 
-const void* SY() { return &MapView_ScreenXY[1]; }
+const void* SY() {
+    return &MapView_ScreenXY[1];
+}
 
 unsigned char* Vertex() { return reinterpret_cast<unsigned char*>(Prim_VertexScratch); }
 
@@ -172,7 +175,6 @@ void Column(const char* who, U rise, U row, Place place) {
         // Capcom's order (0x5053E4..0x505428; 0x5058FD..0x505941): fild h; fld
         // [0x903820]; fsub st(1); fst; fstp; fld st(0); fadd [0x903820]; fst;
         // fstp; the same with [0x903824], its last fadd on h itself
-        namespace x87 = bof3::x87;
         const x87::St h = x87::Fild(I(half));
         const x87::St left = x87::Fsub(x87::Fld(SX()), h);
         x87::Fstp(p + 0x28, left);
@@ -510,7 +512,6 @@ extern "C" void __cdecl EffectKind18Sub14_Fade(void) {
 // / 3 + column + row) & 7)| + 0x18, shaded (shade / 2, shade, shade / 2),
 // linked on the cell's row (dy 1).
 extern "C" void __cdecl EffectKind18Sub14_DrawTiles(U shade, U unused) {
-    namespace x87 = bof3::x87;
     (void)unused;
     static const char kWho[] = "EffectKind18Sub14_DrawTiles";
     U place = Place(kWho, at::kSub14Count, at::kSub14Rect.v);
