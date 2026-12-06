@@ -10,22 +10,9 @@
 # address: BOF3.exe's, from symbols.toml [[func]] by name (or BOF3_ASM_NAME); helper = a file-local helper (see users);
 # platform / self-test / uncalled = why there is none.
 row	id	kind	file	line	function	address	class	what	users	wave	group	reach	evidence	notes
-block	cw:game/core/prim.cpp#1	cw	game/core/prim.cpp	57	GetControlWord	self-test	cw-save	fnstcw %0	0; no address: SelfTestTexture	X4	-	self-test	-	
-block	cw:game/core/prim.cpp#2	cw	game/core/prim.cpp	60	SetControlWord	self-test	cw-load	fldcw %0	0; no address: SelfTestTexture	X4	-	self-test	-	
-block	cw:game/field/map_cells.cpp#1	cw	game/field/map_cells.cpp	64	GetControlWord	self-test	cw-save	fnstcw %0	0; no address: SelfTestHandlers	X4	-	self-test	-	
-block	cw:game/field/map_cells.cpp#2	cw	game/field/map_cells.cpp	67	SetControlWord	self-test	cw-load	fldcw %0	0; no address: SelfTestHandlers	X4	-	self-test	-	
-block	cw:game/field/sprite_draw.cpp#1	cw	game/field/sprite_draw.cpp	362	GetControlWord	self-test	cw-save	fnstcw %0	0; no address: SelfTest	X4	-	self-test	-	
-block	cw:game/field/sprite_draw.cpp#2	cw	game/field/sprite_draw.cpp	365	SetControlWord	self-test	cw-load	fldcw %0	0; no address: SelfTest	X4	-	self-test	-	
-block	cw:game/field/sprite_records.cpp#1	cw	game/field/sprite_records.cpp	51	GetControlWord	self-test	cw-save	fnstcw %0	0; no address: SelfTest	X4	-	self-test	-	
-block	cw:game/field/sprite_records.cpp#2	cw	game/field/sprite_records.cpp	54	SetControlWord	self-test	cw-load	fldcw %0	0; no address: SelfTest	X4	-	self-test	-	
-block	cw:game/platform/gte.cpp#1	cw	game/platform/gte.cpp	144	GetControlWord	helper	cw-save	fnstcw %0	2: Gte_DepthRamp@0x5A8340, Gte_Perspective@0x5A8380	X4	psx_gte_float	n/a	-	
-block	cw:game/platform/psx_gte_float.cpp#1	cw	game/platform/psx_gte_float.cpp	31	GetControlWord	self-test	cw-save	fnstcw %0	0; no address: SelfTest	X4	-	self-test	-	
-block	cw:game/platform/psx_gte_float.cpp#2	cw	game/platform/psx_gte_float.cpp	34	SetControlWord	self-test	cw-load	fldcw %0	0; no address: SelfTest	X4	-	self-test	-	
-block	cw:game/platform/psx_gte_transform.cpp#1	cw	game/platform/psx_gte_transform.cpp	30	GetControlWord	self-test	cw-save	fnstcw %0	0; no address: SelfTest	X4	-	self-test	-	
-block	cw:game/platform/psx_gte_transform.cpp#2	cw	game/platform/psx_gte_transform.cpp	33	SetControlWord	self-test	cw-load	fldcw %0	0; no address: SelfTest	X4	-	self-test	-	
+block	cw:game/platform/x87_word.h#1	cw	game/platform/x87_word.h	33	GetControlWord	uncalled	cw-save	fnstcw %0	0; no address: GetControlWord	X4	-	uncalled	-	
+block	cw:game/platform/x87_word.h#2	cw	game/platform/x87_word.h	36	SetControlWord	uncalled	cw-load	fldcw %0	0; no address: SetControlWord	X4	-	uncalled	-	
 block	cw:os/fp_control.h#1	cw	os/fp_control.h	26	StoreX87	platform	cw-save	fnstcw %0	0; no address: SaveCarried	X4	-	platform	-	
 block	cw:os/fp_control.h#2	cw	os/fp_control.h	27	LoadX87	platform	cw-load	fldcw %0	0; no address: LoadCarried	X4	-	platform	-	
 block	cw:os/fp_control.h#3	cw	os/fp_control.h	28	StoreMxcsr	platform	mxcsr-save	stmxcsr %0	0; no address: StoreMxcsr	X4	-	platform	-	
 block	cw:os/fp_control.h#4	cw	os/fp_control.h	29	LoadMxcsr	platform	mxcsr-save	ldmxcsr %0	0; no address: LoadMxcsr	X4	-	platform	-	
-fn	fn:Gte_DepthRamp	fn	game/platform/gte.cpp	571	Gte_DepthRamp	0x5A8340	-	-	1: cw:game/platform/gte.cpp#1	X4	psx_gte_float	n/a	platform/gte.cpp:587: LiveCountWord runs only when psx_gte_float::g_ramp_clone is set (the live comparison); its cw block reads the word to count it, gte.cpp:144-164	diagnostic scaffolding: nothing of ours depends on the word (gte.cpp:143)
-fn	fn:Gte_Perspective	fn	game/platform/gte.cpp	587	Gte_Perspective	0x5A8380	-	-	1: cw:game/platform/gte.cpp#1	X4	psx_gte_float	n/a	platform/gte.cpp:603: as Gte_DepthRamp, the live comparison only	diagnostic scaffolding (gte.cpp:143)
