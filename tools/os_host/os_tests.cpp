@@ -4,6 +4,7 @@
 // Windows (src/os/win32), both in CI. See tools/os_host/CMakeLists.txt.
 #include "common/sha256.h"
 #include "common/strto32.h"
+#include "os/fp_control.h"
 #include "os/os.h"
 
 #include <atomic>
@@ -1248,14 +1249,22 @@ void R7Outer(void* p) {
     probe->after_inner = os::CurrentStack();
 }
 
+#if defined(__i386__) || defined(__x86_64__)
 unsigned short R7GetCw() {
-    unsigned short cw = 0;
-    __asm__ volatile("fnstcw %0" : "=m"(cw));
+    std::uint16_t cw = 0;
+    os::fp::StoreX87(&cw);
     return cw;
 }
-void R7SetCw(unsigned short cw) { __asm__ volatile("fldcw %0" : : "m"(cw)); }
+void R7SetCw(unsigned short cw) {
+    const std::uint16_t w = cw;
+    os::fp::LoadX87(&w);
+}
 void R7ReadCw(void* p) { *static_cast<unsigned short*>(p) = R7GetCw(); }
 void R7WriteCw(void* p) { R7SetCw(*static_cast<unsigned short*>(p)); }
+#elif defined(__aarch64__)
+void R7ReadRounding(void* p) { *static_cast<int*>(p) = std::fegetround(); }
+void R7WriteRounding(void* p) { std::fesetround(*static_cast<int*>(p)); }
+#endif
 
 #ifndef _WIN32
 // The guard page, in a child process: an alternate signal stack and a
@@ -1354,12 +1363,25 @@ void TestOwnStack() {
     }).join();
     CHECK(thread_result == os::OwnStackResult::Done && from_thread.base == probe.inner_seen.base);
 
-    // The x87 control word. Carried: the run sees the caller's word at every
-    // entry. Not carried: the stack keeps the word it last had, whatever the
-    // caller's is now (the fiber's float switch, swapcontext's saved state).
-    const unsigned short cw0 = R7GetCw();
+    // The carried floating-point mode (callers_fp_mode, os/fp_control.h):
+    // the x87 control word on x86, the rounding mode on ARM64. Carried: the
+    // run sees the caller's at every entry. Not carried: the stack keeps what
+    // it last had, whatever the caller's is now (the fiber's float switch,
+    // swapcontext's saved state).
     static os::OwnStack carried{{64 * 1024, 256 * 1024, true, true}};
     static os::OwnStack kept{{64 * 1024, 256 * 1024, false, true}};
+#if defined(__i386__) || defined(__x86_64__)
+    // MXCSR's control bits are the default on a thread nothing has touched
+    // (the exe hosts' SetX87 stops otherwise), and stmxcsr / ldmxcsr round-trip.
+    std::uint32_t mxcsr0 = 0, mxcsr = 0;
+    os::fp::StoreMxcsr(&mxcsr0);
+    CHECK((mxcsr0 & os::fp::kMxcsrControl) == os::fp::kMxcsrDefault);
+    const std::uint32_t chop = (mxcsr0 & ~os::fp::kMxcsrControl) | os::fp::kMxcsrDefault | (3u << 13);
+    os::fp::LoadMxcsr(&chop);
+    os::fp::StoreMxcsr(&mxcsr);
+    os::fp::LoadMxcsr(&mxcsr0);
+    CHECK((mxcsr & os::fp::kMxcsrControl) == (os::fp::kMxcsrDefault | (3u << 13)));
+    const unsigned short cw0 = R7GetCw();
     unsigned short seen_cw = 0, want = 0x027F;   // the default with 53-bit precision
     R7SetCw(want);
     CHECK(carried.Run(&R7ReadCw, &seen_cw) == os::OwnStackResult::Done && seen_cw == 0x027F);
@@ -1370,7 +1392,23 @@ void TestOwnStack() {
     CHECK(R7GetCw() == 0x037F);   // the caller's own word is back after the run
     CHECK(kept.Run(&R7ReadCw, &seen_cw) == os::OwnStackResult::Done && seen_cw == 0x007F);
     R7SetCw(cw0);
-    std::printf("own stack: x87 control word carried 0x027F and 0x037F, kept 0x%04X\n", seen_cw);
+    std::printf("own stack: x87 control word carried 0x027F and 0x037F, kept 0x%04X; MXCSR 0x%08X at the start\n", seen_cw,
+                mxcsr0);
+#elif defined(__aarch64__)
+    const int round0 = std::fegetround();
+    int seen = -1;
+    CHECK(std::fesetround(FE_UPWARD) == 0);
+    CHECK(carried.Run(&R7ReadRounding, &seen) == os::OwnStackResult::Done && seen == FE_UPWARD);
+    CHECK(std::fesetround(FE_TOWARDZERO) == 0);
+    CHECK(carried.Run(&R7ReadRounding, &seen) == os::OwnStackResult::Done && seen == FE_TOWARDZERO);
+    int inside = FE_DOWNWARD;   // set on the stack
+    CHECK(kept.Run(&R7WriteRounding, &inside) == os::OwnStackResult::Done);
+    CHECK(std::fegetround() == FE_TOWARDZERO);   // the caller's own mode is back after the run
+    CHECK(kept.Run(&R7ReadRounding, &seen) == os::OwnStackResult::Done && seen == FE_DOWNWARD);
+    CHECK(std::fesetround(round0) == 0);
+    std::printf("own stack: rounding mode carried upward and toward zero, kept downward; FPCR 0x%llX at the end\n",
+                static_cast<unsigned long long>(os::fp::Fpcr()));
+#endif
 
 #ifndef _WIN32
     const int guard = R7GuardChild();

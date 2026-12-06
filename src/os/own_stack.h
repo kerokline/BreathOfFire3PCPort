@@ -20,8 +20,8 @@
 //
 // POSIX: `reserve` bytes mapped, a page under them left without access (a
 // guard: an overrun faults, it never wanders), and a switch by swapcontext,
-// which keeps each side's x87 and SSE control state as the fiber's float
-// switch does. `commit` has no meaning there: the system gives a page when
+// which keeps each side's x87 and SSE control state (FPCR on ARM64) as the
+// fiber's float switch does. `commit` has no meaning there: the system gives a page when
 // it is first touched. While the function runs, os::CurrentStack() on this
 // thread answers the own stack's range; after it, the thread's again. A
 // fault on the own stack (its guard page) is a signal like any other: the
@@ -48,7 +48,8 @@ namespace bof3::os {
 struct OwnStackSpec {
     std::size_t commit;     // Windows: committed when the stack is made (CreateFiberEx's first size)
     std::size_t reserve;    // the stack's size
-    bool callers_x87;       // the caller's x87 control word loaded on the own stack at every run (else the stack keeps its own)
+    bool callers_fp_mode;   // the caller's floating-point mode loaded on the own stack at every run (else the stack keeps its own):
+                            // the x87 control word on x86, the rounding mode on ARM64 (os/fp_control.h CarriedMode)
     bool give_thread_back;  // Windows: a thread made a fiber for a run is made a thread again after it (else it stays a fiber)
 };
 
