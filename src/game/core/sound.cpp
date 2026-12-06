@@ -1148,6 +1148,15 @@ extern "C" void __cdecl LoadMenu_Read(void) {
 
 #pragma clang attribute pop
 
+#if defined(__aarch64__)
+// The aarch64 arm, C++ (docs/arm64-linux-round.md 1.3 row 4, A1-e): Capcom's
+// ecx is the first argument register on a 64-bit build - rcx on x86-64 by
+// the Win64 rule, x0 by AAPCS64 - and every caller there is C++ of ours, so
+// the entry is the body called with the x0 it was handed, under the
+// assembler name of the void declaration (common/asm_name.h).
+extern "C" void __cdecl LoadMenu_ErrorX0(std::uint32_t ecx) BOF3_ASM_NAME(LoadMenu_Error);
+extern "C" void __cdecl LoadMenu_ErrorX0(std::uint32_t ecx) { SaveMenu_LoadErrorBody(ecx); }
+#else
 extern "C" __attribute__((naked)) void __cdecl LoadMenu_Error(void) {
 #if defined(__i386__)
     __asm__ volatile(
@@ -1161,6 +1170,7 @@ extern "C" __attribute__((naked)) void __cdecl LoadMenu_Error(void) {
 #error "no ecx entry for this architecture"
 #endif
 }
+#endif
 
 #pragma clang attribute push(__attribute__((disable_tail_calls)), apply_to = function)
 
