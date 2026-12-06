@@ -723,7 +723,13 @@ S28_EXPORT void __cdecl Thunderbreath_DrawOrb(void) {
 // folded into this one copy, which the linker kept inside MAGIC124. Ours is a
 // ret too, padded to the five bytes BOF3X_ORIGINAL's jmp back writes over it.
 extern "C" __attribute__((naked)) void __cdecl Port_DroppedCall(unsigned char) {
+#if defined(__i386__) || defined(__x86_64__)
     asm volatile("ret\n\tint3\n\tint3\n\tint3\n\tint3\n\tint3\n\tint3\n\tint3");
+#elif defined(__aarch64__)
+    asm volatile("ret");   // no BOF3X_ORIGINAL on aarch64 (no Capcom code runs there): nothing writes over it
+#else
+#error "Port_DroppedCall: no return for this architecture"
+#endif
 }
 
 // original 0x4DF830: a jmp through ThunderPool_Kinds (two entries:
