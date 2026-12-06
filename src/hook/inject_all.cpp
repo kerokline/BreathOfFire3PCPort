@@ -896,6 +896,8 @@ namespace sound_x87 { void SelfTest(); }
 namespace effect_x87c { void SelfTest(); }
 namespace effect_x2e { void SelfTest(); }
 namespace x87_x3a { void SelfTest(); }
+namespace effect_x3f { void SelfTest(); }
+namespace magic_x3f { void SelfTest(); }
 namespace name_grid { void SelfTest(); }
 namespace inventory_ops { void SelfTest(); }
 namespace item_use { void SelfTest(); }
@@ -1168,6 +1170,7 @@ void InjectAll() {
                                 // immediates re-aimed and a jump table relocated in the copies: order does not matter
     if (bof3::WantsShadow("battle_damage")) battle_damage::SelfTest();      // every call of its clones re-aimed at a recorder, its jump table relocated
                                 // and the effect handler tables swapped: order does not matter
+    if (bof3::WantsShadow("magic_x3f")) magic_x3f::SelfTest();         // x87 round X3-f: KaiserMote_UpdateScreenXY, BattleActor_UpdateScreenXY, Sprite_ProjectA, _ftol edge seeds, before any inject binds them
     if (bof3::WantsShadow("battle_items")) battle_items::SelfTest();       // every call of its clones re-aimed at a recorder, Sparkle_Types' entries
                                 // swapped and the stream's buffer a fake: order does not matter
     if (bof3::WantsShadow("battle_sprites")) battle_sprites::SelfTest();     // group BG, round seven: every call of its clones re-aimed at a recorder,
@@ -2169,6 +2172,7 @@ void InjectAll() {
                                 // re-aimed at the scenario harness's recorders; after ScenarioHarnessEkh_Inject (none
                                 // of its eight is E1G's) and FieldE2_Inject (whose trade states call these by the
                                 // addresses they had); no module patches bytes inside the fourteen
+    if (bof3::WantsShadow("effect_x3f")) effect_x3f::SelfTest();       // x87 round X3-f: four functions of effect_2a and effect_1d, _ftol edge seeds, before any inject binds them
     if (bof3::WantsShadow("effect_1d")) effect_1d::SelfTest();          // round 13 group E1D (0x46F2B0..0x4702F6: effect kinds 0x21..0x27, their dispatchers,
                                 // states and two draw helpers): its clones' calls re-aimed at the scenario harness's
                                 // recorders, its seven state tables swapped for the fuzz only; after

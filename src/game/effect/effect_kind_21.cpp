@@ -17,6 +17,7 @@
 #include "game/labels.h"
 #include "game/lang_layout.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/rest_3e.h"
@@ -66,15 +67,12 @@ float ToFloat(U v) { return static_cast<float>(static_cast<std::int32_t>(v)); }
 
 void StoreFloat(unsigned char* p, float f) { std::memcpy(p, &f, sizeof f); }
 
-// `fld dword` then the CRT's _ftol 0x5B9550: truncation through a 64-bit
-// fistp, whose NaN and out-of-range answer is the integer indefinite
-// 0x8000000000000000 - so 0 in the low word the caller keeps (battle_items.cpp's
-// Ftol16).
-std::uint16_t Ftol16(const unsigned char* p) {
-    float v;
-    std::memcpy(&v, p, sizeof v);
-    if (!(v > -9.2233720368547758e18f && v < 9.2233720368547758e18f)) return 0;   // NaN included
-    return static_cast<std::uint16_t>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
+// `fld dword [p]; call _ftol`, the low word kept, in x87_ops.h's calls (the
+// x87 round). _ftol (0x5B9550) is x87::Ftol: toward zero to 64 bits, whose NaN
+// and out-of-range answer is the integer indefinite 0x8000000000000000 - so 0
+// in the low word.
+std::uint16_t FldFtol16(const void* p) {
+    return static_cast<std::uint16_t>(bof3::x87::Ftol(bof3::x87::Fld(p)));
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp [table + eax * 4]:
@@ -408,8 +406,8 @@ extern "C" void __cdecl EffectKind25_Start(void) {
         SH_CALL(Gte_RotTransPers)(reinterpret_cast<short*>(Prim_VertexScratch), reinterpret_cast<std::uint32_t*>(MapView_ScreenXY), &depth);
     rv::Current<records::EffectObject>()->depth = static_cast<U>(answer);
     const auto* const screen = reinterpret_cast<const unsigned char*>(MapView_ScreenXY);
-    rv::Store<std::uint32_t>(rv::As<records::EffectWork>(S())->work_2e, Ftol16(screen));
-    rv::Store<std::uint32_t>(rv::As<records::EffectWork>(S())->work_30, Ftol16(screen + 4));
+    rv::Store<std::uint32_t>(rv::As<records::EffectWork>(S())->work_2e, FldFtol16(screen));
+    rv::Store<std::uint32_t>(rv::As<records::EffectWork>(S())->work_30, FldFtol16(screen + 4));
     S()[9] = 0;
     NextState();
 }

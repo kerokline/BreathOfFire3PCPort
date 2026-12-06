@@ -87,12 +87,12 @@ float X87Mul(double a, float k) { return bof3::x87::Fstp(bof3::x87::Fmul(bof3::x
 // fild dword of a whole number: (double) of it, exact.
 double I(U v) { return static_cast<double>(static_cast<std::int32_t>(v)); }
 
-// The CRT's _ftol 0x5B9550 on the value x87 holds: truncation through a 64-bit
-// fistp, whose NaN and out-of-range answer is the integer indefinite
-// 0x8000000000000000; the callers keep eax, its low 32 bits.
-U Ftol(double v) {
-    if (!(v > -9.2233720368547758e18 && v < 9.2233720368547758e18)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
+// `fld dword [a]; call _ftol`, in x87_ops.h's calls (the x87 round). _ftol
+// (0x5B9550) is x87::Ftol: toward zero to 64 bits, whose NaN and out-of-range
+// answer is the integer indefinite 0x8000000000000000; the callers keep eax,
+// its low 32 bits.
+U FldFtol(const void* a) {
+    return bof3::x87::Ftol(bof3::x87::Fld(a));
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp (or call)
@@ -550,7 +550,7 @@ extern "C" void __cdecl EffectDrops_Launch(unsigned char* drop) {
     const U n = static_cast<U>(SH_CALL(Math_Sin)(static_cast<int>(angle)));
     SetD(drop + 4, I(Sar(n * distance, 13)) + D(q + 4));
     SetUL(drop + 8, UL(q + 8));
-    rv::Store<std::uint32_t>(rv::As<records::EffectDrop>(drop)->bottom, Ftol(D(drop + 4)));
+    rv::Store<std::uint32_t>(rv::As<records::EffectDrop>(drop)->bottom, FldFtol(drop + 4));
     rv::Store<std::uint32_t>(rv::As<records::EffectDrop>(drop)->top, 0);
     rv::Store<std::uint32_t>(rv::As<records::EffectDrop>(drop)->half_length, 0);
     rv::Store<std::uint32_t>(rv::As<records::EffectDrop>(drop)->speed, 0);

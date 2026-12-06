@@ -13,6 +13,7 @@
 #include "game/field_hidden_callees.h"
 #include "game/layering.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/sound_sp.h"
@@ -272,14 +273,12 @@ std::uint32_t ThroughX87(std::uint32_t bits) {
     return nan ? bits | 0x00400000u : bits;
 }
 
-// `fld dword` then the CRT's _ftol 0x5B9550: truncation through a 64-bit
-// fistp, whose NaN and out-of-range answer is the integer indefinite
-// 0x8000000000000000 - so 0 in the low word the caller keeps.
-std::uint16_t Ftol16(std::uint32_t bits) {
-    float v;
-    std::memcpy(&v, &bits, sizeof v);
-    if (!(v > -9.2233720368547758e18f && v < 9.2233720368547758e18f)) return 0;   // NaN included
-    return static_cast<std::uint16_t>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
+// `fld dword` then the CRT's _ftol 0x5B9550, the low word kept, in x87_ops.h's
+// calls (the x87 round): x87::Ftol truncates toward zero to 64 bits, whose NaN
+// and out-of-range answer is the integer indefinite 0x8000000000000000 - so 0
+// in the low word. `bits` is the float as memory holds it.
+std::uint16_t FldFtol16(std::uint32_t bits) {
+    return static_cast<std::uint16_t>(bof3::x87::Ftol(bof3::x87::Fld(&bits)));
 }
 
 }  // namespace
@@ -310,7 +309,7 @@ extern "C" void __cdecl Sprite_UpdateScreenSlot(void) {
 //
 // As the original has it: the key is 16-bit arithmetic, stored before its
 // range is tested; the float screen point is stored as the x87 moves it and
-// truncated as the CRT's _ftol does (see Ftol16); the PSX's call for a sprite
+// truncated as the CRT's _ftol does (see FldFtol16); the PSX's call for a sprite
 // with flag bit 8 is Port_DroppedCall, a bare ret, on the PC.
 // Sprite_Current is any sprite head: effect handlers call this too
 // (field_c1.cpp, field_c2.cpp, EffectKind37_Play, rest_3f CaptureSprite), so
@@ -357,9 +356,9 @@ extern "C" void __cdecl Sprite_UpdateScreen(void) {
     const std::int32_t depth = sprite_screen::g.project(vertex, screen, &depth_cue);
     rv::Current<records::SpriteHead>()->depth = depth;
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->screen_xf, static_cast<std::int32_t>(ThroughX87(static_cast<std::uint32_t>(screen[0]))));
-    rv::Store<unsigned>(rv::Current<records::SpriteHead>()->screen_x, Ftol16(static_cast<std::uint32_t>(screen[0])));
+    rv::Store<unsigned>(rv::Current<records::SpriteHead>()->screen_x, FldFtol16(static_cast<std::uint32_t>(screen[0])));
     rv::Store<std::int32_t>(rv::Current<records::SpriteHead>()->screen_yf, static_cast<std::int32_t>(ThroughX87(static_cast<std::uint32_t>(screen[1]))));
-    rv::Store<unsigned>(rv::Current<records::SpriteHead>()->screen_y, Ftol16(static_cast<std::uint32_t>(screen[1])));
+    rv::Store<unsigned>(rv::Current<records::SpriteHead>()->screen_y, FldFtol16(static_cast<std::uint32_t>(screen[1])));
 
     const unsigned char n = Sprite_DrawListCount;
     if (n >= 0x28) return;
