@@ -393,7 +393,7 @@ void* CloneOriginal(const char* name, std::uint32_t original, std::uint32_t size
 #endif
 }
 
-#if !defined(__x86_64__)   // x86-64: a constant false in detour.h (no shadow fuzz in the 64-bit build)
+#if defined(__i386__)   // every other target: a constant false in detour.h (no shadow fuzz but i386's)
 bool WantsShadow(const char* name) {
     char list[8192];  // a whole round of takeovers fits: 119 names is 2,061 characters
     std::uint32_t n = bof3::os::GetEnv("BOF3X_SHADOW", list, sizeof list);

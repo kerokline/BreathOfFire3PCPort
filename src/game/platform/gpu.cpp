@@ -4,7 +4,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <emmintrin.h>
 #include <initializer_list>
 
 #include "bof3/symbols.gen.h"

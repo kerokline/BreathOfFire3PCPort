@@ -15,6 +15,7 @@
 #include "game/fishing_text.h"
 #include "game/menu_frame.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/rest_4f.h"
@@ -183,15 +184,14 @@ void DrawText(U x, U y, U colour, U count, U text) {
 }
 
 // --- x87 as the original has it (the game's control word 0x027F: round to
-// nearest, 53 bits); every value goes through the FPU as Capcom's does.
+// nearest, 53 bits): x87_ops.h's calls, one per instruction in Capcom's order
+// (the x87 round, wave X2); floats in and out as bits (its memory operands).
 // `fild dword [v]; fstp dword [o]`
-void Fild(std::int32_t v, void* o) {
-    __asm__ volatile("fildl %1\n\tfstps (%0)" : : "r"(o), "m"(v) : "st", "memory");
-}
+void Fild(std::int32_t v, void* o) { bof3::x87::Fstp(o, bof3::x87::Fild(v)); }
 
 // `fild dword [v]; fadd dword [c]; fstp dword [o]`
 void FildAdd(std::int32_t v, const void* c, void* o) {
-    __asm__ volatile("fildl %2\n\tfadds (%1)\n\tfstps (%0)" : : "r"(o), "r"(c), "m"(v) : "st", "memory");
+    bof3::x87::Fstp(o, bof3::x87::Fadd(bof3::x87::Fild(v), c));
 }
 
 void CopyDword(unsigned char* to, const unsigned char* from) { std::memcpy(to, from, 4); }

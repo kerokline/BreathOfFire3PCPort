@@ -19,6 +19,7 @@
 #include "game/labels.h"
 #include "game/lang_layout.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/rest_3e.h"
@@ -221,23 +222,14 @@ void ClearTints(unsigned char* s) {
 
 namespace {
 
-using LD = long double;
-
 U ULRest3e(const unsigned char* p) { return static_cast<U>(move_script::Long(p)); }
 
 U ULRest3e(U a) { return ULRest3e(move_script::At(a)); }
 
 U AddressOfRest3e(const void* p) { return Low32(p); }
 
-LD I(std::int32_t v) { return static_cast<LD>(v); }
-
-void StF(unsigned char* p, LD v) {
-    const float f = static_cast<float>(v);
-    std::memcpy(p, &f, sizeof f);
-}
-
-// fild of a dword then fstp: an integer stored as a single.
-void StI(unsigned char* p, std::int32_t v) { StF(p, I(v)); }
+// fild of a dword then fst / fstp: an integer stored as a single.
+void StI(unsigned char* p, std::int32_t v) { bof3::x87::Fstp(p, bof3::x87::Fild(v)); }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp [table + eax
 // * 4]: the table's `entries` handlers read in place (the fuzz swaps the cells

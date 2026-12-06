@@ -3,7 +3,8 @@
 // docs/sdl-gpu-round.md section 3): the surface's pixels made B8G8R8A8, the
 // rule that merges draws, the factor pairs the draw by texel can take
 // (DIV-0160), the present's rectangle (DIV-0042), the frame as a BMP, the
-// look asked for, and the x87 control word kept across a driver call.
+// look asked for, and the floating-point control state kept across a driver
+// call.
 //
 // Moved out of render_d3d11.cpp unchanged (2026-11-28), so that a second
 // backend has one text of each to agree with and not a copy to keep equal.
@@ -12,25 +13,80 @@
 #include <cstdint>
 #include <filesystem>
 
+#include "os/fp_control.h"
 #include "render/render_shim.h"
 
 namespace render {
 
-// The game's x87 arithmetic runs under control word 0x027F
+// The game's x87 arithmetic ran under control word 0x027F
 // (docs/psx-library-layer.md section 2, 11 million calls measured), and a
 // driver's present is free to change it - the fixed-point conversions in the
 // frame after went wrong the first time the Direct3D 11 backend showed a
-// frame. Every entry into a GPU API keeps the word it found.
+// frame. Our arithmetic is SSE2 on both x86 builds and NEON on ARM64 now, so
+// what a driver could change under it is MXCSR or FPCR as much as the x87
+// word (docs/x87-control-word.md 4.4, the owner's call 3, 2026-12-06).
+//
+// Every entry into a GPU API keeps the floating-point control state it found
+// and puts it back at every exit: on x86 the x87 control word and MXCSR's
+// control bits (DAZ, the masks, the rounding, FZ; the sticky flags stay as the
+// call left them), on ARM64 FPCR (os/fp_control.h; the register itself, not
+// <cfenv>: fesetenv would put FPSR's flags back too, fesetround only the
+// rounding). The first exit that finds a register changed logs it, once for
+// each register in the process: the site (the function the guard is in), the
+// register, the value found and the value put back. That line is the
+// measurement of whether any driver does it (x87-control-word.md 8).
 class FpuGuard {
 public:
-    FpuGuard() { __asm__ volatile("fnstcw %0" : "=m"(cw_)); }
-    ~FpuGuard() { __asm__ volatile("fldcw %0" : : "m"(cw_)); }
+    explicit FpuGuard(const char* site = __builtin_FUNCTION()) : site_(site) {
+#if defined(__i386__) || defined(__x86_64__)
+        bof3::os::fp::StoreX87(&cw_);
+        bof3::os::fp::StoreMxcsr(&mxcsr_);
+#else
+        fpcr_ = bof3::os::fp::Fpcr();
+#endif
+    }
+    ~FpuGuard() {
+#if defined(__i386__) || defined(__x86_64__)
+        std::uint16_t cw;
+        bof3::os::fp::StoreX87(&cw);
+        if (cw != cw_) Changed(kX87, cw, cw_);
+        bof3::os::fp::LoadX87(&cw_);
+        std::uint32_t mxcsr;
+        bof3::os::fp::StoreMxcsr(&mxcsr);
+        const std::uint32_t back = (mxcsr & ~bof3::os::fp::kMxcsrControl) | (mxcsr_ & bof3::os::fp::kMxcsrControl);
+        if (back != mxcsr) Changed(kMxcsr, mxcsr, back);
+        bof3::os::fp::LoadMxcsr(&back);
+#else
+        const std::uint64_t fpcr = bof3::os::fp::Fpcr();
+        if (fpcr != fpcr_) Changed(kFpcr, fpcr, fpcr_);
+        bof3::os::fp::SetFpcr(fpcr_);
+#endif
+    }
     FpuGuard(const FpuGuard&) = delete;
     FpuGuard& operator=(const FpuGuard&) = delete;
 
+    enum Register { kX87, kMxcsr, kFpcr };
+
 private:
+    // The line, once for each register (render_common.cpp).
+    void Changed(Register reg, std::uint64_t found, std::uint64_t restored) const;
+
+    const char* site_;
+#if defined(__i386__) || defined(__x86_64__)
     std::uint16_t cw_;
+    std::uint32_t mxcsr_;
+#else
+    std::uint64_t fpcr_;
+#endif
 };
+
+// The guard shown firing (BOF3X_SELFTEST_ONLY in the exe hosts): inside a
+// guard at FpuGuard_SelfTest it sets MXCSR's rounding toward zero and the x87
+// word's rounding toward zero (FPCR's rounding on ARM64), then checks that
+// each is back after the guard and that the guard logged each; a Fatal
+// otherwise. The once-per-register state is put back after it, so a driver's
+// change later in the run still logs.
+void FpuGuard_SelfTest();
 
 // BOF3X_PRESENT: clean (unset) or satpixie (DIV-0043). "crt" was our own
 // look (DIV-0037), withdrawn 2026-09-27; asking for it stops loudly rather

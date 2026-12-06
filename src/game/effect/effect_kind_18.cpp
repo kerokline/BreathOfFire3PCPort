@@ -2,10 +2,12 @@
 #include "game/effect/effect_kind_18.h"
 
 #include <cstdint>
+#include <cstring>
 
 #include "bof3/symbols.gen.h"
 #include "game/effect_5a_callees.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -117,16 +119,16 @@ void PushMatrix(const short* point, const short* angles) {
     SH_CALL(Gte_SetTransMatrix)(reinterpret_cast<const std::uint32_t*>(m));
 }
 
-// --- x87 as the original has it (the game's control word) ---------------------
+// --- x87 as the original has it (the game's control word): x87_ops.h's calls
+// in Capcom's order (the x87 round, wave X2); floats as bits (its memory
+// operands). The fst and the fstp store one rounding of the same register.
+void Store2(void* o1, void* o2, bof3::x87::St v) { bof3::x87::Fstp(o1, v); bof3::x87::Fstp(o2, v); }
+
 // `fild dword [n]; fsubr dword [c]; fst dword [o1]; fstp dword [o2]`
-void FildSubr2(std::int32_t n, const void* c, void* o1, void* o2) {
-    __asm__ volatile("fildl %3\n\tfsubrs (%2)\n\tfsts (%0)\n\tfstps (%1)" : : "r"(o1), "r"(o2), "r"(c), "m"(n) : "st", "memory");
-}
+void FildSubr2(std::int32_t n, const void* c, void* o1, void* o2) { Store2(o1, o2, bof3::x87::Fsubr(bof3::x87::Fild(n), c)); }
 
 // `fild dword [n]; fadd dword [c]; fst dword [o1]; fstp dword [o2]`
-void FildAdd2(std::int32_t n, const void* c, void* o1, void* o2) {
-    __asm__ volatile("fildl %3\n\tfadds (%2)\n\tfsts (%0)\n\tfstps (%1)" : : "r"(o1), "r"(o2), "r"(c), "m"(n) : "st", "memory");
-}
+void FildAdd2(std::int32_t n, const void* c, void* o1, void* o2) { Store2(o1, o2, bof3::x87::Fadd(bof3::x87::Fild(n), c)); }
 
 // (v << 12) / 256 as the original computes it (cdq; and edx, 0xFF; add; sar 8).
 U Div256(U v) {

@@ -5,6 +5,7 @@
 #include <type_traits>
 
 #include "bof3/symbols.gen.h"
+#include "game/platform/x87_word.h"
 #include "game/wide_staging.h"
 #include "game/widescreen.h"
 #include "hook/detour.h"
@@ -41,7 +42,7 @@ template <class T> void Put(unsigned char* p, unsigned offset, T v) {
 
 constexpr unsigned kPrimBytes = 0x20, kCellBytes = 8, kPartBytes = 5;
 
-void Draw();
+[[maybe_unused]] void Draw();   // called by the i386 shadow alone
 
 }  // namespace
 
@@ -355,14 +356,7 @@ namespace {
 // the cell table's count small and a window of it random. Theirs, then ours
 // from the same state; everything compared. One round in sixteen is
 // SpriteCell_Reset instead, and a second loop drives Sprite_ClutWord alone.
-
-constexpr unsigned short kGameControlWord = 0x027F;   // measured: psx_gte_float.cpp
-unsigned short GetControlWord() {
-    unsigned short cw;
-    __asm__("fnstcw %0" : "=m"(cw));
-    return cw;
-}
-void SetControlWord(unsigned short cw) { __asm__("fldcw %0" : : "m"(cw)); }
+// The x87 control word it sets: game/platform/x87_word.h (i386 only).
 
 constexpr unsigned kMaxCount = 0x200;                                  // SpriteCell_Count at most, going in
 constexpr unsigned kCellWindow = (kMaxCount + 255) * kCellBytes;       // what one call can reach
@@ -385,7 +379,12 @@ struct State {
 };
 }  // namespace sprite_draw
 namespace sprite_draw { State g_live; }   // the object and frame the calls see: Sprite_Current points in here
+#if defined(__i386__)   // the shadow: Capcom's i386 code beside ours (game/platform/x87_word.h)
 namespace {
+using bof3::x87::kGameControlWord;
+using bof3::x87::GetControlWord;
+using bof3::x87::SetControlWord;
+
 void Capture(sprite_draw::State& s, const unsigned char* window_at) {
     std::memcpy(s.object, sprite_draw::g_live.object, sizeof s.object);
     std::memcpy(s.frame, sprite_draw::g_live.frame, sizeof s.frame);
@@ -752,11 +751,13 @@ void CaptureSelfTest() {
 }
 
 }  // namespace
+#endif  // __i386__
 
 void SpriteDraw_Inject() {
     // Before PsxGpu_Inject and DrawEmit_Inject: the clone's calls to
     // Gpu_SetCode84, Gpu_SetSemiTrans and Gfx_CommitPrim go where the
     // original's went, which must still be Capcom's code while the fuzz runs.
+#if defined(__i386__)
     if (bof3::WantsShadow("sprite_draw")) {
         // Sizes and call offsets: capstone 2026-09-21. 0x593860's jump table
         // at 0x593938 holds absolute addresses into the original's body, so
@@ -775,6 +776,7 @@ void SpriteDraw_Inject() {
         // From here on Sprite_Draw compares every live call against the clone.
         sprite_draw::g_draw_clone = reinterpret_cast<DrawFn>(draw);
     }
+#endif
     {
         // DIV-0142: armed after the fuzz, which compares Capcom's rule.
         const std::uint8_t was[] = {0, 0, 0, 0}, is[] = {1, 0, 0, 0};

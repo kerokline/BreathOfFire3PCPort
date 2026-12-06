@@ -1,13 +1,18 @@
 // Moved here by tools/move_funcs.py from move_cmds.cpp, psx_gpu.cpp, psx_gte.cpp, psx_gte_float.cpp, psx_gte_matrix.cpp, psx_gte_transform.cpp, psx_rest.cpp (docs/source-layout-round.md).
 #include "game/platform/gte.h"
 
+#include <bit>
+#include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
-#include <emmintrin.h>
 
 #include "bof3/symbols.gen.h"
 #include "game/move_cmds_callees.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/atan2_dd.h"
+#include "game/platform/x87_convert.h"
+#include "game/platform/x87_word.h"
 #include "game/psx_gpu.h"
 #include "game/psx_gte.h"
 #include "game/psx_gte_float.h"
@@ -18,6 +23,7 @@
 #include "game/records.h"
 #include "hook/detour.h"
 #include "hook/log.h"
+#include "os/env.h"
 
 namespace {
 
@@ -36,13 +42,8 @@ constexpr double kScale = 2048.0;
 
 constexpr std::uint64_t kInversePiBits = 0x3FD461D59AE78A99ull;   // 0.3184713375796178 = 1 / 3.14
 
-double InversePi() {
-    double v;
-    std::memcpy(&v, &kInversePiBits, sizeof v);
-    return v;
-}
-
-const double kInversePi = InversePi();
+// The double nearest 100 / 314 (an arithmetic fact; the image holds the same).
+constexpr double kInversePi = std::bit_cast<double>(kInversePiBits);
 
 constexpr std::int32_t kStackDepth = 20;
 
@@ -92,7 +93,7 @@ std::int32_t DepthRamp(std::int32_t value) {
     const double scaled = static_cast<double>(num) / static_cast<double>(den) * 4096.0;
     // _ftol 0x5B9550 truncates to 64 bits; eax is the low half. |scaled| is at
     // most 2^43.
-    return static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(scaled)));
+    return static_cast<std::int32_t>(bof3::x87::Ftol(scaled));
 }
 
 std::int32_t MulWrap(std::int32_t a, std::int32_t b) {
@@ -139,13 +140,10 @@ void Perspective(float* sx, float* sy, std::int32_t* sz) {
     *sz = Gte_Transformed[2];
 }
 
+#if defined(__i386__)   // the shadow: Capcom's i386 code beside ours (game/platform/x87_word.h)
 // --- scaffolding: the x87 control word -------------------------------------------
 // Only the checks below touch it; nothing of ours depends on it.
-unsigned short GetControlWord() {
-    unsigned short cw;
-    __asm__("fnstcw %0" : "=m"(cw));
-    return cw;
-}
+using bof3::x87::GetControlWord;
 
 struct {
     unsigned ramp_calls, perspective_calls, mismatches;
@@ -176,6 +174,7 @@ void LiveTick() {
     const unsigned calls = g_live.ramp_calls + g_live.perspective_calls;
     if (calls == 1 || calls % 65536 == 0) LiveReport();
 }
+#endif  // __i386__
 
 // The rotations premultiply: matrix = R * matrix. The original's R is a stack
 // matrix whose padding it never writes; the product never reads it.
@@ -230,11 +229,8 @@ void ProjectThroughFifos(const short* vertex) {
 
 // _ftol 0x5B9550: fistp to 64 bits, rounding toward zero, and the caller gets
 // the low half. Out of range - or a NaN - is the integer indefinite,
-// 0x8000000000000000, whose low half is 0.
-std::int32_t Ftol(double v) {
-    if (!(v < 9223372036854775808.0 && v >= -9223372036854775808.0)) return 0;
-    return static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(v)));
-}
+// 0x8000000000000000, whose low half is 0 (bof3::x87::Ftol, x87_convert.h).
+std::int32_t Ftol(double v) { return static_cast<std::int32_t>(bof3::x87::Ftol(v)); }
 
 struct Normal { std::int32_t x, y, z, length_squared; };
 
@@ -252,9 +248,9 @@ Normal Normalise(const std::int32_t* in) {
     sum = sum + static_cast<double>(yf) * static_cast<double>(yf);
     sum = sum + static_cast<double>(xf) * static_cast<double>(xf);
     const float sum_f = static_cast<float>(sum);
-    // sqrtsd: correctly rounded, as fsqrt is at 53 bits - and not a libm call,
-    // whose rounding would be the library's business.
-    double length = _mm_cvtsd_f64(_mm_sqrt_sd(_mm_setzero_pd(), _mm_set_sd(sum)));
+    // std::sqrt of a double: correctly rounded by IEEE 754 on every target, as
+    // fsqrt is at 53 bits (sqrtsd on x86, fsqrt on ARM64).
+    double length = std::sqrt(sum);
     if (length == 0.0) length = 1.0;
     Normal n;
     n.x = Ftol(static_cast<double>(xf) * 4096.0 / length);
@@ -265,6 +261,93 @@ Normal Normalise(const std::int32_t* in) {
 }
 
 }  // namespace
+
+#if defined(__i386__)
+// --- BOF3X_X87CW=1: the one-time check of the x87 control word -------------------
+// What it reads and when it logs: x87_word.h; why: docs/x87-control-word.md 9.
+// The four sampled functions run on the game's thread, so the counts are plain.
+namespace bof3::x87 {
+
+bool g_word_check = true;   // until the first sampled call has read the switch
+
+namespace {
+
+constexpr unsigned kSampled = static_cast<unsigned>(Sampled::Count);
+const char* const kSampledName[kSampled] = {"Math_Ratan2", "D3d_DrawPolyFT4", "Sound_Tick", "EffectTrail_DrawCap"};
+constexpr auto kSummaryEvery = std::chrono::seconds(60);   // by the clock: a fuzz writes Frame_Counter at random
+
+struct {
+    bool known;                // the switch has been read
+    bool missed;               // a reading was not kGameControlWord
+    std::uint32_t reads;       // every reading, of the four
+    std::uint32_t count[kSampled], other[kSampled];
+    unsigned short first_word; // the first reading that was not kGameControlWord
+    unsigned first_at;
+    std::uint32_t first_tick;
+    std::chrono::steady_clock::time_point last_summary;
+} g_word;
+
+void WordSummary(const char* when, std::uint32_t tick) {
+    if (!g_word.missed) {
+        bof3::Log("x87cw       %sFrame_Counter %u: every reading %04X - %s %u, %s %u, %s %u, %s %u", when, tick,
+                  kGameControlWord, kSampledName[0], g_word.count[0], kSampledName[1], g_word.count[1], kSampledName[2],
+                  g_word.count[2], kSampledName[3], g_word.count[3]);
+        return;
+    }
+    bof3::Log("x87cw       %sFrame_Counter %u: NOT ALL %04X - other words in %s %u of %u, %s %u of %u, %s %u of %u, %s %u "
+              "of %u; the first %04X at the entry of %s, Frame_Counter %u", when, tick, kGameControlWord, kSampledName[0],
+              g_word.other[0], g_word.count[0], kSampledName[1], g_word.other[1], g_word.count[1], kSampledName[2],
+              g_word.other[2], g_word.count[2], kSampledName[3], g_word.other[3], g_word.count[3], g_word.first_word,
+              kSampledName[g_word.first_at], g_word.first_tick);
+}
+
+}  // namespace
+
+void WordCheckRead(Sampled at) {
+    const unsigned short cw = GetControlWord();   // before anything of the check's own runs
+    if (!g_word.known) {
+        g_word.known = true;
+        char text[8];
+        const std::uint32_t n = bof3::os::GetEnv("BOF3X_X87CW", text, sizeof text);
+        if (n == 0) {
+            g_word_check = false;   // off: every later call is one test, not taken
+            return;
+        }
+        if (n != 1 || text[0] != '1') bof3::Fatal("BOF3X_X87CW wants 1 (docs/x87-control-word.md 9)");
+        bof3::Log("x87cw       BOF3X_X87CW on: the x87 control word read at the entry of %s, %s, %s and %s; the first "
+                  "that is not %04X logged at once, the counts at every power of two of readings and each %u seconds",
+                  kSampledName[0], kSampledName[1], kSampledName[2], kSampledName[3], kGameControlWord,
+                  static_cast<unsigned>(kSummaryEvery.count()));
+    }
+    const unsigned i = static_cast<unsigned>(at);
+    const std::uint32_t tick = static_cast<std::uint32_t>(Frame_Counter);
+    ++g_word.count[i];
+    ++g_word.reads;
+    if (cw != kGameControlWord && g_word.other[i]++ == 0 && !g_word.missed) {
+        g_word.missed = true;
+        g_word.first_word = cw;
+        g_word.first_at = i;
+        g_word.first_tick = tick;
+        bof3::Log("x87cw       MISS: x87 control word %04X, not %04X, at the entry of %s, Frame_Counter %u (reading %u)",
+                  cw, kGameControlWord, kSampledName[i], tick, g_word.reads);
+    }
+    const bool power_of_two = (g_word.reads & (g_word.reads - 1)) == 0;
+    if (power_of_two || (g_word.reads & 0x3FF) == 0) {   // the clock read once in 1024 readings
+        const auto now = std::chrono::steady_clock::now();
+        if (power_of_two || now - g_word.last_summary >= kSummaryEvery) {
+            g_word.last_summary = now;
+            WordSummary("", tick);
+        }
+    }
+}
+
+void WordCheckEnd() {
+    if (g_word.known ? !g_word_check : bof3::os::GetEnv("BOF3X_X87CW", nullptr, 0) == 0) return;
+    WordSummary("at the end of the run, ", static_cast<std::uint32_t>(Frame_Counter));
+}
+
+}  // namespace bof3::x87
+#endif  // __i386__
 
 // original 0x5A7A00. Sine of a 4096-step angle, 4096 to the unit, from the
 // exe's own quarter-wave table - which is read in place, never copied.
@@ -288,40 +371,34 @@ extern "C" int __cdecl Math_Cos(int angle) {
 // the control word for one fistp to 64 bits, then the word put back. The
 // caller gets the low dword; _ftol also leaves the high one in edx, which no
 // caller reads (int result; 70 call sites, rel32 scan).
+// Ours (the x87 round, wave X1): the angle is atan2_dd.h's double-double
+// atan2 rounded to 53 bits, where the original rounds fpatan's 64-bit result
+// to 53 at the first fmul; the two differ only for an angle within a 64-bit
+// ulp of a 53-bit midpoint, and the integer only if that angle also lies
+// within a 53-bit ulp of one of its 2049 turns, which no float pair does
+// (unit X0-r's sweep, docs/x87-yield-round.md 8.2: the closest is 1.73 ulps
+// off). 2048 * angle is exact; the second multiply rounds as the x87's does
+// under 0x027F; bof3::x87::Ftol is _ftol's truncation (0 for a NaN).
 extern "C" int __cdecl Math_Ratan2(float y, float x) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "flds %[y]\n\t"
-        "flds %[x]\n\t"
-        "fpatan\n\t"
-        "fmull %[scale]\n\t"
-        "fmull %[inverse_pi]\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [y] "m"(y), [x] "m"(x), [scale] "m"(kScale), [inverse_pi] "m"(kInversePi)
-        : "eax", "st", "st(1)");
-    return static_cast<int>(static_cast<std::uint32_t>(static_cast<std::uint64_t>(result)));
+#if defined(__i386__)
+    bof3::x87::WordCheck(bof3::x87::Sampled::Math_Ratan2);   // BOF3X_X87CW (x87_word.h)
+#endif
+    const double angle = bof3::x87::dd::Atan2(y, x).hi;
+    return static_cast<int>(bof3::x87::Ftol((angle * kScale) * kInversePi));
 }
 
 // original 0x5A7A90. libgte SquareRoot0: fild, fsqrt, and a tail jmp to the
 // CRT's _ftol 0x5B9550 - the root truncated toward zero, eax the low dword.
 // Under the game's control word 0x027F fsqrt is the correctly rounded double
-// root (docs/psx-library-layer.md section 3), so sqrtsd is the same: an
+// root (docs/psx-library-layer.md section 3), so std::sqrt is the same: an
 // integer below 2^31 has a root whose distance to the next integer is far
 // above a double's last bit, so the truncation is the integer square root.
 // A negative n gives the NaN, and _ftol of a NaN is the integer indefinite
 // 0x8000000000000000, whose low dword is 0.
 extern "C" std::int32_t __cdecl Gte_SquareRoot0(std::int32_t n) {
     if (n < 0) return 0;
-    const double root = _mm_cvtsd_f64(_mm_sqrt_sd(_mm_setzero_pd(), _mm_set_sd(static_cast<double>(n))));
-    return static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(root)));
+    const double root = std::sqrt(static_cast<double>(n));
+    return static_cast<std::int32_t>(bof3::x87::Ftol(root));
 }
 
 // originals 0x5A7AA0, 0x5A7AE0, 0x5A7B00: what the functions above read, set.
@@ -583,6 +660,7 @@ namespace psx_gte_float { PerspectiveFn g_perspective_clone = nullptr; }
 // original 0x5A8340: where a depth lies between two planes, 0 to 0x1000 - the
 // GTE's depth-cue interpolation factor by its shape. Truncated, not rounded.
 extern "C" std::int32_t __cdecl Gte_DepthRamp(std::int32_t value) {
+#if defined(__i386__)   // BOF3X_SHADOW=psx_gte_float's live compare (its clone set only there)
     if (!psx_gte_float::g_ramp_clone) return DepthRamp(value);
     LiveCountWord();
     const std::int32_t theirs = psx_gte_float::g_ramp_clone(value);
@@ -593,12 +671,16 @@ extern "C" std::int32_t __cdecl Gte_DepthRamp(std::int32_t value) {
                   static_cast<std::int32_t>(Gte_RampNear), static_cast<std::int32_t>(Gte_RampFar), ours, theirs);
     LiveTick();
     return ours;
+#else
+    return DepthRamp(value);
+#endif
 }
 
 // original 0x5A8380: the perspective division. Gte_Transformed, the vertex in
 // view space, to a screen position in FLOATS - where the PSX had two s16 - and
 // a depth. 2.5 million calls an attract run.
 extern "C" void __cdecl Gte_Perspective(float* sx, float* sy, std::int32_t* sz) {
+#if defined(__i386__)   // BOF3X_SHADOW=psx_gte_float's live compare (its clone set only there)
     if (!psx_gte_float::g_perspective_clone) { Perspective(sx, sy, sz); return; }
     LiveCountWord();
     ++g_live.branch[Gte_Transformed[2] >= Gte_NearZ ? 0 : Gte_Transformed[2] <= 0 ? 1 : 2];
@@ -618,6 +700,9 @@ extern "C" void __cdecl Gte_Perspective(float* sx, float* sy, std::int32_t* sz) 
                   static_cast<std::int32_t>(Gte_NearZ), static_cast<std::int32_t>(Gte_ProjDistance), (unsigned)our_bits[0], (unsigned)our_bits[1], (unsigned)our_bits[2],
                   (unsigned)their_bits[0], (unsigned)their_bits[1], (unsigned)their_bits[2]);
     LiveTick();
+#else
+    Perspective(sx, sy, sz);
+#endif
 }
 
 // originals 0x5A84A0, 0x5A85F0: libgte RotTransPers3 and RotTransPers4 by
@@ -842,6 +927,11 @@ extern "C" void __cdecl Gte_PrimDepths4_10C(void* prim) { PrimDepths4(prim, 0x10
 extern "C" void __cdecl Gte_StoreDepthQuarter(std::int32_t* out) { *out = Gte_Depth >> 2; }
 
 void Gte_Inject() {
+#if !defined(__i386__)
+    // No x87 word to read off i386 (x87_word.h): the switch is refused, not ignored.
+    if (bof3::os::GetEnv("BOF3X_X87CW", nullptr, 0) != 0)
+        bof3::Fatal("BOF3X_X87CW: the x87 control word check is the i686 build's alone (docs/x87-control-word.md 9)");
+#endif
     BOF3_INJECT(Math_Sin);
     BOF3_INJECT(Math_Cos);
     BOF3_INJECT(Math_Ratan2);

@@ -10,6 +10,7 @@
 #include "game/effect_3d_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -57,49 +58,48 @@ unsigned char* P(U a) { return Wide(unsigned char*, a); }
 
 void Copy4(unsigned char* to, const unsigned char* from) { std::memcpy(to, from, 4); }   // mov reg, [from]; mov [to], reg
 
+// --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X2): one call for each instruction, in the original's order, under the
+// game's control word 0x027F. A float operand in memory goes through the
+// header's pointer forms, read as its bits (no helper returns it: an i686 float
+// return passes through st(0), whose load would quiet a signalling NaN before
+// the instruction does). The compare's status bits are the header's FcomStatus.
+namespace x87 = bof3::x87;
+using x87::Fadd;
+using x87::FcomStatus;
+using x87::Fld;
+using x87::Fstp;
+using x87::Fsub;
+
 // fild dword v; fadd dword [f]; fstp dword [to]
 void FildAdd(unsigned char* to, std::int32_t v, const unsigned char* f) {
-    __asm__ volatile("fildl %1\n\tfadds %2\n\tfstps %0"
-                     : "=m"(*reinterpret_cast<float*>(to))
-                     : "m"(v), "m"(*reinterpret_cast<const float*>(f)));
+    Fstp(to, Fadd(x87::Fild(v), f));
 }
 
-// fld dword [from]; fst dword [a]; fstp dword [b]
+// fld dword [from]; fst dword [a]; fstp dword [b] (the load turns a signalling
+// NaN quiet: both stores hold the quiet one)
 void FldTwo(unsigned char* a, unsigned char* b, const unsigned char* from) {
-    __asm__ volatile("flds %2\n\tfsts %0\n\tfstps %1"
-                     : "=m"(*reinterpret_cast<float*>(a)), "=m"(*reinterpret_cast<float*>(b))
-                     : "m"(*reinterpret_cast<const float*>(from)));
+    const x87::St v = Fld(from);
+    Fstp(a, v);
+    Fstp(b, v);
 }
 
-// fld dword [a]; fsub dword [b]; call _ftol (0x5B9550: the control word's
-// rounding set to chop, fistp qword, restored) - the low dword of the answer.
+// fld dword [a]; fsub dword [b] (to nearest, under the game's word); call _ftol
+// (0x5B9550: toward zero for its one fistp qword) - the low dword. D445: the
+// asm this replaces set chop before the subtraction.
 U FldSubFtol(const unsigned char* a, const unsigned char* b) {
-    std::int64_t r;
-    std::uint16_t cw, chop;
-    __asm__ volatile("fnstcw %0" : "=m"(cw));
-    chop = static_cast<std::uint16_t>(cw | 0x0C00u);
-    __asm__ volatile("fldcw %3\n\tflds %1\n\tfsubs %2\n\tfistpll %0\n\tfldcw %4"
-                     : "=m"(r)
-                     : "m"(*reinterpret_cast<const float*>(a)), "m"(*reinterpret_cast<const float*>(b)), "m"(chop),
-                       "m"(cw));
-    return static_cast<U>(static_cast<std::uint64_t>(r));
+    return x87::Ftol(Fsub(Fld(a), b));
 }
 
 // fld dword [a]; fcomp dword [b]; fnstsw ax; test ah, 0x40: C3, set when the two
-// are equal or unordered (a NaN).
+// are equal or unordered (a NaN either side), so a NaN counts as equal.
 bool FcompSame(const unsigned char* a, const unsigned char* b) {
-    std::uint16_t sw;
-    __asm__ volatile("flds %1\n\tfcomps %2\n\tfnstsw %0"
-                     : "=a"(sw)
-                     : "m"(*reinterpret_cast<const float*>(a)), "m"(*reinterpret_cast<const float*>(b)));
-    return (sw & 0x4000u) != 0;
+    return (FcomStatus(Fld(a), b) & x87::kC3) != 0;
 }
 
-// fild dword v; fstp dword: a float argument (whole numbers only, exact).
+// fild dword v; fstp dword: a float argument (exact for a 16-bit value).
 float FildValue(std::int32_t v) {
-    float f;
-    __asm__ volatile("fildl %1\n\tfstps %0" : "=m"(f) : "m"(v));
-    return f;
+    return x87::Fstp(x87::Fild(v));
 }
 
 using Handler = scenario_harness::Handler;

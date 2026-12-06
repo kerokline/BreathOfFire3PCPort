@@ -13,6 +13,7 @@
 #include "game/effect_gte.h"
 #include "game/labels.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -22,14 +23,13 @@
 namespace {
 
 namespace at = effect_kind_66::at;
+namespace x87 = bof3::x87;
 
 }  // namespace
 
 namespace {
 
 using U = std::uint32_t;
-
-using LD = long double;
 
 using move_script::At;
 
@@ -56,32 +56,8 @@ std::int32_t I(U v) { return static_cast<std::int32_t>(v); }
 U AddressOf(const void* p) { return Low32(p); }
 
 // sar: an arithmetic right shift of the 32 bits as the original holds them.
-U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n); }
-
-// --- x87 as the original has it -------------------------------------------------
-// `fld dword [p]`: the float widened (a signalling NaN comes out quiet, as fld
-// makes it).
-LD X(const unsigned char* p) {
-    float f;
-    std::memcpy(&f, p, sizeof f);
-    return static_cast<LD>(f);
-}
-
-// `fild dword`: an int widened, exactly.
-LD XI(U v) { return static_cast<LD>(static_cast<std::int32_t>(v)); }
-
-// `fstp dword [p]`: rounded to a float at the control word's rounding.
-void Fstp(unsigned char* p, LD v) {
-    const float f = static_cast<float>(v);
-    std::memcpy(p, &f, sizeof f);
-}
-
-// The CRT's _ftol 0x5B9550 on st(0): truncation to 64 bits in a copy of the
-// control word, the low dword kept; NaN and out-of-range answer the integer
-// indefinite 0x8000000000000000, whose low dword is 0.
-U Ftol(LD v) {
-    if (!(v > -9223372036854775809.0L && v < 9223372036854775808.0L)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
+U Sar(U v, unsigned n) {
+    return static_cast<U>(static_cast<std::int32_t>(v) >> n);
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + n]; jmp [table + eax * 4]:
@@ -230,16 +206,19 @@ extern "C" void __cdecl EffectKind53_Beam(void) {
     selfo->depth = static_cast<U>(SH_CALL(Gte_RotTransPers)(vertex, reinterpret_cast<std::uint32_t*>(prim + 0x38),
                                                                 &depth_cue));
     SH_CALL(Gte_PrimDepthFlat4_10)(prim);
-    LD t = X(prim + 0x38) - 8.0L;
+    // fld [x]; fsub 8.0f (0x5C41CC); fst [+8]; fstp [+0x28]; then fadd 8.0f to
+    // +0x18 and the x itself.
+    x87::St t = x87::Fsub(x87::Fld(prim + 0x38), 8.0f);
     SetUL(prim + 0xC, 0);
     SetUL(prim + 0x1C, 0);
-    Fstp(prim + 8, t);
-    Fstp(prim + 0x28, t);
-    t = X(prim + 0x38) + 8.0L;
-    Fstp(prim + 0x18, t);
-    Fstp(prim + 0x38, t);
+    x87::Fstp(prim + 8, t);
+    x87::Fstp(prim + 0x28, t);
+    t = x87::Fadd(x87::Fld(prim + 0x38), 8.0f);
+    x87::Fstp(prim + 0x18, t);
+    x87::Fstp(prim + 0x38, t);
     U y;
-    if (!(X(prim + 0x3C) >= 240.0L)) {
+    // fcomp 240.0f (0x5C41E8); test ah, 1: C0 - below, or unordered.
+    if (x87::FcomC0(x87::Fld(prim + 0x3C), 240.0)) {
         y = UL(prim + 0x3C);
     } else {
         y = 0x43700000u;
@@ -255,9 +234,10 @@ extern "C" void __cdecl EffectKind53_Beam(void) {
     prim[0x15] = static_cast<unsigned char>(s[9] & 0x15);
     prim[0x25] = static_cast<unsigned char>(s[9] & 0x15);
     prim[0x34] = 0;
-    prim[0x35] = static_cast<unsigned char>(Ftol(XI(s[9] & 0x15u) + X(prim + 0x2C)));
+    // fild (+9 & 0x15); fadd [+0x2C]; call _ftol, twice.
+    prim[0x35] = static_cast<unsigned char>(x87::Ftol(x87::Fadd(x87::Fild(static_cast<std::int32_t>(s[9] & 0x15u)), prim + 0x2C)));
     prim[0x44] = 0x10;
-    prim[0x45] = static_cast<unsigned char>(Ftol(XI(S()[9] & 0x15u) + X(prim + 0x2C)));
+    prim[0x45] = static_cast<unsigned char>(x87::Ftol(x87::Fadd(x87::Fild(static_cast<std::int32_t>(S()[9] & 0x15u)), prim + 0x2C)));
     SH_CALL(Gpu_SetShadeTex)(prim, 0);
     s = S();
     const std::int32_t depth = static_cast<std::int32_t>(UL(s + 0x60));

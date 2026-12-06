@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
+#include "game/platform/x87_ops.h"
 #include "game/effect_5e_callees.h"
 #include "game/move_script_bytes.h"
 #include "game/record_views.h"
@@ -150,12 +151,11 @@ void LinkAtRecord(int dy, unsigned size) {
 // The x87 as the original has it (the game's control word: round to nearest,
 // 53 bits): `fild dword [j]; fld dword [src]; fadd dword [0x5C41B8]; fsub st,
 // st(1); fstp dword [dst]; fstp st(0)` - the original keeps j on the stack for
-// four of these; each is the same two roundings.
+// four of these; each is the same two roundings. x87_ops.h's calls, one per
+// instruction (the x87 round, wave X2); floats in and out as bits (its memory
+// operands).
 void Offset(const unsigned char* src, std::int32_t j, unsigned char* dst) {
-    __asm__ volatile("fildl %3\n\tflds (%1)\n\tfadds (%2)\n\t.byte 0xD8, 0xE1\n\tfstps (%0)\n\tfstp %%st(0)"
-                     :
-                     : "r"(dst), "r"(src), "r"(At(at::kShadeConst)), "m"(j)
-                     : "st", "st(1)", "memory");
+    bof3::x87::Fstp(dst, bof3::x87::Fsub(bof3::x87::Fadd(bof3::x87::Fld(src), At(at::kShadeConst)), bof3::x87::Fild(j)));
 }
 
 // The record placed: +0x34 / +0x38 the cell offsets +0xC / +0x10 plus dx / dz,

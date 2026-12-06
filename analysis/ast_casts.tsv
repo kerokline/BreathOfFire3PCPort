@@ -27,12 +27,10 @@ fn	src/game/platform/magic_080.cpp	1	int (*)(const char *, const char *, ...)	in
 fn	src/game/platform/psx_gpu.cpp	1	void (*)(unsigned char *)	void (*)(unsigned char *, unsigned int, unsigned int, unsigned int, unsigned int)	template <class Fn, class Ours> Fn AsGameCalls(Ours* ours) { return reinterpret_cast<Fn>(reinterpret_cast<void*>(ours)); }
 fn	src/game/platform/psx_gpu.cpp	1	void (*)(unsigned char *, int, int, unsigned int, unsigned int)	void (*)(unsigned char *, unsigned int, unsigned int, unsigned int, unsigned int)	template <class Fn, class Ours> Fn AsGameCalls(Ours* ours) { return reinterpret_cast<Fn>(reinterpret_cast<void*>(ours)); }
 fn	src/game/platform/psx_gpu.cpp	1	void (*)(unsigned char *, unsigned int)	void (*)(unsigned char *, unsigned int, unsigned int, unsigned int, unsigned int)	template <class Fn, class Ours> Fn AsGameCalls(Ours* ours) { return reinterpret_cast<Fn>(reinterpret_cast<void*>(ours)); }
-fn	src/game/platform/psx_gte_transform.cpp	1	void (*)(const short *, const unsigned char *, unsigned char *)	Fn	template <class F> Fn AsFn(F* f) { return reinterpret_cast<Fn>(reinterpret_cast<void*>(f)); }
 int	src/game/field/draw_pool.cpp	1	unsigned int	unsigned char *	auto* p = reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(at));
 int	src/game/field/draw_pool.cpp	1	unsigned int	const void *	if (!bof3::os::MemQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(at)), &mbi)) break;
 int	src/game/field/move_groups.cpp	1	unsigned int	unsigned char *	for (auto& s : g_scripts18) s = BOF3_VALUE_IN_POINTER(reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Next())));
 int	src/game/field/sprite_order.cpp	1	unsigned int	unsigned char *	for (auto& p : input) p = BOF3_VALUE_IN_POINTER(reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Rng())));
 int	src/game/platform/game_window_win32.cpp	1	int	RECT *	Sizing(wparam, reinterpret_cast<RECT*>(lparam));
 int	src/game/platform/magic_080.cpp	1	unsigned int	void *	Game_HInstance.SetValue(BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::ImageBase()))));
-int	src/game/platform/psx_gte_float.cpp	1	int	void *	void* a0 = e.by_value ? BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(static_cast<std::uint32_t>(value))))
 int	src/launcher/ui/ui_imgui.cpp	3	int	void *	BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::intptr_t>(ask))), props);

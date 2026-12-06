@@ -51,6 +51,7 @@
 #include "game/task_switch.h"
 #include "hook/host.h"
 #include "hook/log.h"
+#include "os/fp_control.h"
 
 extern "C" volatile unsigned char StackWatch_Armed = 0;
 extern "C" void __cdecl Task_SetStackBase(void);   // game/task_switch.h's, for the armed check
@@ -305,11 +306,17 @@ void StackWatch_Start() {
 
     // This thread's words. Hosted, the launcher's CreateRemoteThread: Windows'
     // new thread defaults, as the main thread starts with them too. In the
-    // exe host this is the main thread, after Engine_Main set 0x027F.
-    unsigned short cw;
-    unsigned mxcsr;
-    asm volatile("fnstcw %0" : "=m"(cw));
-    asm volatile("stmxcsr %0" : "=m"(mxcsr));
+    // exe host this is the main thread, after Engine_Main set 0x027F. x86
+    // alone (the owner's call 7, 2026-12-06): this file reads the x86 thread
+    // block anyway, and Windows has no ARM64 target here.
+#if defined(__i386__) || defined(__x86_64__)
+    std::uint16_t cw;
+    std::uint32_t mxcsr;
+    os::fp::StoreX87(&cw);
+    os::fp::StoreMxcsr(&mxcsr);
+#else
+#error "stackwatch_win32.cpp: the fpu: line reads the x87 word and MXCSR; there is no Windows ARM64 target"
+#endif
     if (IsExeHost())
         Log("fpu: the main thread %lu after InjectAll: x87 control word 0x%04X, MXCSR 0x%08X (the game thread, exe host)",
             GetCurrentThreadId(), cw, mxcsr);

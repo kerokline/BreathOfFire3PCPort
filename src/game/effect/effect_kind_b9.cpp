@@ -9,6 +9,7 @@
 #include "game/effect_4f_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -25,8 +26,6 @@ namespace at = effect_4f::at;
 namespace {
 
 using U = std::uint32_t;
-
-using LD = long double;
 
 using move_script::At;
 
@@ -58,17 +57,16 @@ void Copy12(unsigned char* to, const unsigned char* from) {
     for (unsigned i = 0; i < 12; i += 4) SetUL(to + i, ULEffect4f(from + i));
 }
 
-// --- x87 as the original has it --------------------------------------------------
-LD F(const void* p) {
-    LD r;
-    __asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-    return r;
-}
-
-void StF(unsigned char* p, LD v) {
-    const float f = static_cast<float>(v);
-    std::memcpy(p, &f, sizeof f);
-}
+// --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X2): one call for each instruction, in the original's order, under the
+// game's control word 0x027F; a float operand in memory through the header's
+// pointer forms, read as its bits (an i686 float return would pass through st(0)
+// and quiet a signalling NaN).
+namespace x87 = bof3::x87;
+using x87::Fadd;
+using x87::Fld;
+using x87::Fstp;
+using x87::Fsub;
 
 std::int32_t* Point(unsigned char* p) { return reinterpret_cast<std::int32_t*>(p); }
 
@@ -284,22 +282,22 @@ extern "C" void __cdecl EffectKindB9_FlyWait(void) {
 extern "C" void __cdecl EffectKindB9_DrawTrail(const std::int32_t* from, const std::int32_t* to, unsigned shade) {
     const unsigned char* const a = Bytes(from);
     const unsigned char* const b = Bytes(to);
-    const LD half = F(At(at::kOne));
+    const unsigned char* const half = At(at::kOne);   // fadd / fsub dword [0x5C41B8] at each use
     alignas(4) unsigned char o[12];
     unsigned char* p = Gfx_PacketNext;
     SH_CALL(Gpu_SetPolyG4)(p);
     SH_CALL(Gpu_SetSemiTrans)(p, 1);
     SH_CALL(EffectGte_ProjectPoint)(from, Out(o));
-    StF(p + 8, F(o) + half);
-    StF(p + 0xC, F(o + 4) - half);
+    Fstp(p + 8, Fadd(Fld(o), half));
+    Fstp(p + 0xC, Fsub(Fld(o + 4), half));
     SetUL(p + 0x18, ULEffect4f(o));
     SetUL(p + 0x1C, ULEffect4f(o + 4));
     SetUL(p + 0x20, ULEffect4f(o + 8));
     SetUL(p + 0x10, ULEffect4f(o + 8));
     SH_CALL(EffectGte_ProjectPoint)(to, Out(o));
     const unsigned char k = static_cast<unsigned char>(shade);
-    StF(p + 0x28, F(o) + half);
-    StF(p + 0x2C, F(o + 4) - half);
+    Fstp(p + 0x28, Fadd(Fld(o), half));
+    Fstp(p + 0x2C, Fsub(Fld(o + 4), half));
     SetUL(p + 0x38, ULEffect4f(o));
     SetUL(p + 0x3C, ULEffect4f(o + 4));
     SetUL(p + 0x40, ULEffect4f(o + 8));
@@ -323,15 +321,15 @@ extern "C" void __cdecl EffectKindB9_DrawTrail(const std::int32_t* from, const s
     SH_CALL(EffectGte_ProjectPoint)(from, Out(o));
     SetUL(p + 8, ULEffect4f(o));
     SetUL(p + 0xC, ULEffect4f(o + 4));
-    StF(p + 0x18, F(o) - half);
-    StF(p + 0x1C, F(o + 4) + half);
+    Fstp(p + 0x18, Fsub(Fld(o), half));
+    Fstp(p + 0x1C, Fadd(Fld(o + 4), half));
     SetUL(p + 0x20, ULEffect4f(o + 8));
     SetUL(p + 0x10, ULEffect4f(o + 8));
     SH_CALL(EffectGte_ProjectPoint)(to, Out(o));
     SetUL(p + 0x28, ULEffect4f(o));
     SetUL(p + 0x2C, ULEffect4f(o + 4));
-    StF(p + 0x38, F(o) - half);
-    StF(p + 0x3C, F(o + 4) + half);
+    Fstp(p + 0x38, Fsub(Fld(o), half));
+    Fstp(p + 0x3C, Fadd(Fld(o + 4), half));
     SetUL(p + 0x40, ULEffect4f(o + 8));
     SetUL(p + 0x30, ULEffect4f(o + 8));
     p[4] = k;

@@ -25,6 +25,8 @@
 #include "game/music_loops.h"
 #include "game/music_resume.h"
 #include "game/music_seq.h"
+#include "game/platform/x87_ops.h"
+#include "game/platform/x87_word.h"
 #include "game/quick_menu.h"
 #include "game/record_views.h"
 #include "game/records.h"
@@ -259,6 +261,18 @@ void SetVolumeBits(std::uint32_t bits) {
     float volume;
     std::memcpy(&volume, &bits, sizeof volume);
     g.music_set_volume(volume);
+}
+
+// The fades' x87 arithmetic is x87_ops.h's (the x87 round, wave X1): each
+// instruction one call, in the original's order, under the rules that header
+// states (0x027F's 53-bit rounding, and the x87's NaNs made from the bits).
+//
+// Music_FadeOutStop's and Music_FadeOut's step: fild m64 of frames with a
+// high half of 0 (so unsigned; exact in a double); fdivr m32 volume, which is
+// volume / frames; fchs; fstp m32.
+float FadeOutStep(int frames) {
+    namespace x87 = bof3::x87;
+    return x87::Fstp(x87::Fchs(x87::Fdivr(x87::FildQ(static_cast<std::uint32_t>(frames)), Music_Volume)));
 }
 
 }  // namespace
@@ -575,10 +589,10 @@ int Music_PlayEax(unsigned int track, int frames) {
 }
 
 // original 0x587B40 (PSX 0x801626C0, US 0x80161CD0): fades the music to
-// nothing over `frames` of Sound_Tick, then stops it. x87 as the original: the
+// nothing over `frames` of Sound_Tick, then stops it. The original's x87: the
 // step is -(volume / frames) with frames loaded as a 64-bit integer whose high
-// half is 0 - unsigned, where Music_FadeIn divides by it signed - rounded at
-// the control word's precision, then stored as a float. eax is frames.
+// half is 0 - unsigned, where Music_FadeIn divides by it signed - rounded to
+// 53 bits under the game's 0x027F, then stored as a float. eax is frames.
 //
 // DIVERGENCE DIV-0173: with the switch and frames above 0, the stream is then
 // stopped at once (sound_st::CutStop), as the PlayStation's twin does: its
@@ -588,16 +602,8 @@ int Music_PlayEax(unsigned int track, int frames) {
 int Music_FadeOutStopEax(int frames) {
     MUSIC_LOG("Music_FadeOutStop(%d) track %u from %p", Frame_Counter, frames, (unsigned)Music_Track, __builtin_return_address(0));
     sound::FinishStoppingFade();  // DIV-0028
-    const std::uint32_t wide[2] = {static_cast<std::uint32_t>(frames), 0};
     Music_FadeStops = 1;
-    __asm__ volatile(
-        "fildll %[n]\n\t"
-        "fdivrs %[volume]\n\t"
-        "fchs\n\t"
-        "fstps %[step]\n\t"
-        : [step] "=m"(Music_FadeStep)
-        : [n] "m"(wide), [volume] "m"(Music_Volume)
-        : "st");
+    Music_FadeStep = sound::FadeOutStep(frames);
     Music_FadeCount = frames;
     sound::g_stop_unseen = sound::g_fade_per_frame && frames != 0;  // DIV-0028: the first tick marks it stopped
     if (sound_st::g_stop_cuts && frames > 0) sound_st::CutStop(frames);  // DIV-0173
@@ -631,19 +637,16 @@ extern "C" __attribute__((naked)) void __cdecl Sound_ResumeAll(void) {
 }
 
 // original 0x587BA0 (PSX 0x8015DE8C): fades the music up to 127 over `frames`: the step is
-// (127.0 - volume) / frames with frames a signed dword (fidiv), x87 as the
-// original. A fade in never stops the music. eax is frames.
+// (127.0 - volume) / frames with frames a signed dword (fidiv), each rounded
+// to 53 bits as the original's x87 under 0x027F, stored as a float. A fade in
+// never stops the music. eax is frames.
 int Music_FadeInEax(int frames) {
     MUSIC_LOG("Music_FadeIn(%d) track %u from %p", Frame_Counter, frames, (unsigned)Music_Track, __builtin_return_address(0));
     sound::FinishStoppingFade();  // DIV-0028
-    __asm__ volatile(
-        "flds %[full]\n\t"
-        "fsubs %[volume]\n\t"
-        "fidivl %[n]\n\t"
-        "fstps %[step]\n\t"
-        : [step] "=m"(Music_FadeStep)
-        : [full] "m"(*Wide(const float*, static_cast<std::uint32_t>(k127At))), [volume] "m"(Music_Volume), [n] "m"(frames)
-        : "st");
+    // fld m32 127.0 (the image's); fsub m32 volume; fidiv m32 frames; fstp m32.
+    namespace x87 = bof3::x87;
+    const float full = *Wide(const float*, static_cast<std::uint32_t>(k127At));
+    Music_FadeStep = x87::Fstp(x87::Fidiv(x87::Fsub(x87::Fld(full), Music_Volume), frames));
     Music_FadeStops = 0;
     Music_FadeCount = frames;
     return frames;
@@ -654,15 +657,7 @@ int Music_FadeInEax(int frames) {
 int Music_FadeOutEax(int frames) {
     MUSIC_LOG("Music_FadeOut(%d) track %u from %p", Frame_Counter, frames, (unsigned)Music_Track, __builtin_return_address(0));
     sound::FinishStoppingFade();  // DIV-0028
-    const std::uint32_t wide[2] = {static_cast<std::uint32_t>(frames), 0};
-    __asm__ volatile(
-        "fildll %[n]\n\t"
-        "fdivrs %[volume]\n\t"
-        "fchs\n\t"
-        "fstps %[step]\n\t"
-        : [step] "=m"(Music_FadeStep)
-        : [n] "m"(wide), [volume] "m"(Music_Volume)
-        : "st");
+    Music_FadeStep = sound::FadeOutStep(frames);
     Music_FadeStops = 0;
     Music_FadeCount = frames;
     return frames;
@@ -701,6 +696,9 @@ int Sound_PauseAllEax(void) {
 }
 
 extern "C" void __cdecl Sound_Tick(void) {
+#if defined(__i386__)
+    bof3::x87::WordCheck(bof3::x87::Sampled::Sound_Tick);   // BOF3X_X87CW (x87_word.h)
+#endif
     sound::g.music_pump();
     sound_in::JingleFrame();  // DIV-0177: once a logic frame, the jingle's end and its song's resume
     if (sound::MusicLogOn()) sound::RingLog();  // the music log's ear: no behaviour
@@ -714,13 +712,7 @@ extern "C" void __cdecl Sound_Tick(void) {
         if (frame == sound::g_fade_frame) return;
         sound::g_fade_frame = frame;
     }
-    __asm__ volatile(
-        "flds %[step]\n\t"
-        "fadds %[volume]\n\t"
-        "fstps %[volume]\n\t"
-        : [volume] "+m"(Music_Volume)
-        : [step] "m"(Music_FadeStep)
-        : "st");
+    Music_Volume = bof3::x87::Fstp(bof3::x87::Fadd(bof3::x87::Fld(Music_FadeStep), Music_Volume));   // fld step; fadd volume; fstp volume (x87_ops.h)
     SetVolumeBits(sound::Dword(sound::Address(&Music_Volume)));
     const int count = Music_FadeCount - 1;
     Music_FadeCount = count;

@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
+#include "game/platform/x87_word.h"
 #include "hook/detour.h"
 #include "hook/log.h"
 
@@ -20,18 +21,14 @@
 // The depth stores do not: an s32 times a power of two is exact at any of the
 // three, and the store to a float rounds once.
 
+#if defined(__i386__)   // the shadow: Capcom's i386 code beside ours (game/platform/x87_word.h)
 namespace {
-
-constexpr unsigned short kGameControlWord = 0x027F;
 
 // --- scaffolding: the x87 control word -------------------------------------------
 // Only the checks below touch it; nothing of ours depends on it.
-unsigned short GetControlWord() {
-    unsigned short cw;
-    __asm__("fnstcw %0" : "=m"(cw));
-    return cw;
-}
-void SetControlWord(unsigned short cw) { __asm__("fldcw %0" : : "m"(cw)); }
+using bof3::x87::kGameControlWord;
+using bof3::x87::GetControlWord;
+using bof3::x87::SetControlWord;
 
 // --- BOF3X_SHADOW=psx_gte_float, live ----------------------------------------------
 // Every call of the two that depend on precision: a byte-copy of the original
@@ -215,11 +212,13 @@ void SelfTest(Entry* entries, unsigned n) {
 }
 
 }  // namespace
+#endif  // __i386__
 
 void PsxGteFloat_Inject() {
     // Every one: no calls; jumps internal or none, but for Gte_DepthRamp's
     // tail jump to _ftol 0x5B9550 at +0x3B, which the copy keeps aimed at the
     // original (disasm 2026-09-20).
+#if defined(__i386__)
     if (bof3::WantsShadow("psx_gte_float")) {
 #define E(name, size, by_value, precision, jmp) \
     {#name, bof3::addr::name, size, AsFn(&name), by_value, by_value && precision, precision, jmp, nullptr}
@@ -246,4 +245,5 @@ void PsxGteFloat_Inject() {
         psx_gte_float::g_ramp_clone = reinterpret_cast<RampFn>(reinterpret_cast<void*>(entries[0].theirs));
         psx_gte_float::g_perspective_clone = reinterpret_cast<PerspectiveFn>(reinterpret_cast<void*>(entries[1].theirs));
     }
+#endif
 }

@@ -10,6 +10,7 @@
 #include "game/effect_4e_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/rest_3f.h"
@@ -44,8 +45,6 @@ namespace rest_3f { unsigned char g_pixel_room = 0; }
 namespace {
 
 using U = std::uint32_t;
-
-using LD = long double;
 
 using move_script::At;
 
@@ -82,21 +81,19 @@ void Copy12(unsigned char* to, const unsigned char* from) {
     for (unsigned i = 0; i < 12; i += 4) SetUL(to + i, UL(from + i));
 }
 
-// --- x87 as the original has it: `fld dword` through inline assembly, so the
-// optimizer cannot narrow an operation of two floats to SSE; every operation
-// in long double on the x87 at the game's control word, `fstp dword` out.
-LD F(const void* p) {
-    LD r;
-    __asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-    return r;
-}
-
-LD I(U v) { return static_cast<LD>(static_cast<std::int32_t>(v)); }
-
-void StF(unsigned char* p, LD v) {
-    const float f = static_cast<float>(v);
-    std::memcpy(p, &f, sizeof f);
-}
+// --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X2): one call for each instruction, in the original's order, under the
+// game's control word 0x027F; a float operand in memory through the header's
+// pointer forms, read as its bits (an i686 float return would pass through st(0)
+// and quiet a signalling NaN).
+namespace x87 = bof3::x87;
+using x87::Fadd;
+using x87::Fiadd;
+using x87::Fild;
+using x87::Fld;
+using x87::Fstp;
+using x87::Fsub;
+using x87::Fsubr;
 
 std::int32_t* Point(unsigned char* p) { return reinterpret_cast<std::int32_t*>(p); }
 
@@ -332,9 +329,9 @@ void SplitPixels(const char* who) {
                         bof3::Fatal("%s: particle %u, past the room of %u (DIV-0206)", who, (unsigned)Rest3f_PartCount,
                                     at::kPartRoom);
                     SetWord(P(Rest3f_PartCursor) + 2, v);
-                    StF(P(Rest3f_PartCursor) + 4, F(o) - I(static_cast<U>(SW(P(rec)))) + I(column));
-                    StF(P(Rest3f_PartCursor) + 8, F(o + 4) - I(static_cast<U>(SW(P(rec + 2)))) + I(row));
-                    StF(P(Rest3f_PartCursor) + 0xC, F(o + 8));
+                    Fstp(P(Rest3f_PartCursor) + 4, Fiadd(Fsubr(Fild(static_cast<U>(SW(P(rec)))), o), static_cast<std::int32_t>(column)));
+                    Fstp(P(Rest3f_PartCursor) + 8, Fiadd(Fsubr(Fild(static_cast<U>(SW(P(rec + 2)))), o + 4), static_cast<std::int32_t>(row)));
+                    Fstp(P(Rest3f_PartCursor) + 0xC, Fld(o + 8));
                     Rest3f_PartCount = Rest3f_PartCount + 1u;
                     Rest3f_PartCursor = Rest3f_PartCursor + at::kPartStride;
                 }
@@ -386,11 +383,11 @@ void Offset(unsigned char* part, unsigned d, int sign) {
     const U ex = static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(part[0x10])) * static_cast<std::int32_t>(d));
     const U ey = static_cast<U>(static_cast<std::int32_t>(static_cast<signed char>(part[0x11])) * static_cast<std::int32_t>(d));
     if (sign < 0) {
-        StF(part + 4, F(part + 4) - I(ex));
-        StF(part + 8, F(part + 8) - I(ey));
+        Fstp(part + 4, Fsubr(Fild(ex), part + 4));
+        Fstp(part + 8, Fsubr(Fild(ey), part + 8));
     } else {
-        StF(part + 4, I(ex) + F(part + 4));
-        StF(part + 8, I(ey) + F(part + 8));
+        Fstp(part + 4, Fadd(Fild(ex), part + 4));
+        Fstp(part + 8, Fadd(Fild(ey), part + 8));
     }
 }
 
@@ -614,7 +611,7 @@ extern "C" void __cdecl EffectKindA0_DrawGlow(const std::int32_t* point, unsigne
     const unsigned char green = static_cast<unsigned char>((c & 0xFE) << 6);
     const unsigned char blue = static_cast<unsigned char>(c << 7);
     alignas(4) unsigned char rim[8];
-    StF(rim, I(static_cast<U>(radius)) + F(o));
+    Fstp(rim, Fadd(Fild(static_cast<U>(radius)), o));
     SetUL(rim + 4, UL(o + 4));
     U angle = 0;
     for (unsigned n = 0x20; n != 0; --n) {
@@ -628,10 +625,10 @@ extern "C" void __cdecl EffectKindA0_DrawGlow(const std::int32_t* point, unsigne
         SetUL(p + 0x18, UL(rim));
         SetUL(p + 0x1C, UL(rim + 4));
         const U dx = MulSar(SH_CALL(Math_Cos)(t), static_cast<U>(radius), 12);
-        StF(rim, I(dx) + F(o));
+        Fstp(rim, Fadd(Fild(dx), o));
         const U dy = MulSar(SH_CALL(Math_Sin)(t), static_cast<U>(radius), 12);
         SetUL(p + 0x28, UL(rim));
-        StF(rim + 4, I(dy) + F(o + 4));
+        Fstp(rim + 4, Fadd(Fild(dy), o + 4));
         SetUL(p + 0x2C, UL(rim + 4));
         SetUL(p + 0x30, UL(o + 8));
         SetUL(p + 0x20, UL(o + 8));
@@ -661,22 +658,22 @@ extern "C" void __cdecl EffectKindA0_DrawGlow(const std::int32_t* point, unsigne
 extern "C" void __cdecl EffectKindA0_DrawTrail(const std::int32_t* from, const std::int32_t* to, unsigned shade) {
     const unsigned char* const a = Bytes(from);
     const unsigned char* const b = Bytes(to);
-    const LD half = F(At(at::kHalf));
+    const unsigned char* const half = At(at::kHalf);   // fadd / fsub dword [0x5C41B8] at each use
     const unsigned char k = static_cast<unsigned char>(shade);
     alignas(4) unsigned char o[12];
     unsigned char* p = Gfx_PacketNext;
     SH_CALL(Gpu_SetPolyG4)(p);
     SH_CALL(Gpu_SetSemiTrans)(p, 1);
     SH_CALL(EffectGte_ProjectPoint)(from, Out(o));
-    StF(p + 8, F(o) + half);
-    StF(p + 0xC, F(o + 4) - half);
+    Fstp(p + 8, Fadd(Fld(o), half));
+    Fstp(p + 0xC, Fsub(Fld(o + 4), half));
     SetUL(p + 0x18, UL(o));
     SetUL(p + 0x1C, UL(o + 4));
     SetUL(p + 0x20, UL(o + 8));
     SetUL(p + 0x10, UL(o + 8));
     SH_CALL(EffectGte_ProjectPoint)(to, Out(o));
-    StF(p + 0x28, F(o) + half);
-    StF(p + 0x2C, F(o + 4) - half);
+    Fstp(p + 0x28, Fadd(Fld(o), half));
+    Fstp(p + 0x2C, Fsub(Fld(o + 4), half));
     SetUL(p + 0x38, UL(o));
     SetUL(p + 0x3C, UL(o + 4));
     SetUL(p + 0x40, UL(o + 8));
@@ -700,15 +697,15 @@ extern "C" void __cdecl EffectKindA0_DrawTrail(const std::int32_t* from, const s
     SH_CALL(EffectGte_ProjectPoint)(from, Out(o));
     SetUL(p + 8, UL(o));
     SetUL(p + 0xC, UL(o + 4));
-    StF(p + 0x18, F(o) - half);
-    StF(p + 0x1C, F(o + 4) + half);
+    Fstp(p + 0x18, Fsub(Fld(o), half));
+    Fstp(p + 0x1C, Fadd(Fld(o + 4), half));
     SetUL(p + 0x20, UL(o + 8));
     SetUL(p + 0x10, UL(o + 8));
     SH_CALL(EffectGte_ProjectPoint)(to, Out(o));
     SetUL(p + 0x28, UL(o));
     SetUL(p + 0x2C, UL(o + 4));
-    StF(p + 0x38, F(o) - half);
-    StF(p + 0x3C, F(o + 4) + half);
+    Fstp(p + 0x38, Fsub(Fld(o), half));
+    Fstp(p + 0x3C, Fadd(Fld(o + 4), half));
     SetUL(p + 0x40, UL(o + 8));
     SetUL(p + 0x30, UL(o + 8));
     p[4] = k;

@@ -8,6 +8,7 @@
 #include "game/effect_3c_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -51,53 +52,24 @@ U Mul(U a, std::int32_t b) { return a * static_cast<U>(b); }
 
 const unsigned char* Story() { return At(::bof3::Img(Cond_Flags_addr) + 0xa0); }
 
-// --- x87 as the original has it (the game's control word: round to nearest, 53
-// bits); every value goes through the FPU as Capcom's does.
-// `fild dword [v]; fstp dword [o]`
+// --- x87 as the original has it, in x87_ops.h's form (the game's control word:
+// round to nearest, 53 bits).
+// `fild dword [v]; fstp dword [o]`: the integer rounded once, to a float
 void Fild(std::int32_t v, void* o) {
-    __asm__ volatile("fildl %1\n\tfstps (%0)" : : "r"(o), "m"(v) : "st", "memory");
+    bof3::x87::Fstp(o, bof3::x87::Fild(v));
 }
 
-// The CRT's _ftol 0x5B9550 on st(0): truncation toward zero set in a copy of
-// the control word for one fistp to 64 bits, the word put back; the low dword
-// (eax), which is all the callers keep.
+// The CRT's _ftol 0x5B9550 on st(0): truncation toward zero to 64 bits, the
+// low dword (eax), which is all the callers keep - x87_ops.h's Ftol. The
+// subtraction rounds to nearest at 53 bits first, as Capcom's does.
 // `fld dword [a]; fsub dword [b]; call _ftol`
 U FldSubFtol(const void* a, const void* b) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "flds (%[a])\n\t"
-        "fsubs (%[b])\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [a] "r"(a), [b] "r"(b)
-        : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
+    return bof3::x87::Ftol(bof3::x87::Fsub(bof3::x87::Fld(a), b));
 }
 
 // `fld dword [a]; call _ftol`
 U FldFtol(const void* a) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "flds (%[a])\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [a] "r"(a)
-        : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
+    return bof3::x87::Ftol(bof3::x87::Fld(a));
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + n]; jmp (or call)

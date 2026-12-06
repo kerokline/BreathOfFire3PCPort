@@ -13,6 +13,7 @@
 #include "game/effect_6c_callees.h"
 #include "game/map_rim.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/psp_code.h"
 #include "game/record_views.h"
 #include "game/records.h"
@@ -150,13 +151,9 @@ void CopyQuiet(unsigned char* to, const unsigned char* from) {
     SetUL(to, bits);
 }
 
-// The CRT's _ftol 0x5B9550 on the value x87 holds: truncation through a 64-bit
-// fistp, whose NaN and out-of-range answer is the integer indefinite
-// 0x8000000000000000; the callers keep eax's low word.
-U Ftol(double v) {
-    if (!(v > -9.2233720368547758e18 && v < 9.2233720368547758e18)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
-}
+// The CRT's _ftol 0x5B9550 on the value x87 holds (x87_convert.h); the callers
+// keep eax's low word.
+using bof3::x87::Ftol;
 
 void SetV(unsigned offset, U v) { SetWord(Vertices() + offset, v); }
 
@@ -215,23 +212,9 @@ float Fl(U a) {
     return f;
 }
 
-// The CRT's _ftol 0x5B9550 on the value x87 holds: truncation through a 64-bit
-// fistp, whose NaN and out-of-range answer is the integer indefinite
-// 0x8000000000000000 (its low dword 0); the callers keep eax or its low word.
-U FtolRest3g(long double v) {
-    if (!(v > -9.2233720368547758e18L && v < 9.2233720368547758e18L)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
-}
-
 // fld dword [from]; fstp dword [to]: the copy through the FPU, which quietens a
 // signalling NaN where a mov would not.
-void FpuCopy(void* to, const void* from) {
-    float f;
-    std::memcpy(&f, from, sizeof f);
-    volatile long double through = f;
-    const float back = static_cast<float>(through);
-    std::memcpy(to, &back, sizeof back);
-}
+void FpuCopy(void* to, const void* from) { bof3::x87::Fstp(to, bof3::x87::Fld(from)); }
 
 // The value of the float an `fcomp dword ptr [mem]` operand names: the two
 // above, or DIV-0041's four as widescreen.cpp holds them. Values of ours, never
@@ -532,11 +515,11 @@ extern "C" void __cdecl EffectKind18Sub41_DrawRings(int size) {
                     if (k == 1) angle += 0x40;
                     const int s = SH_CALL(Math_Sin)(static_cast<int>(angle));
                     const U dx = SarRest3g(static_cast<U>(s) * r, 10);
-                    SetWord(v, FtolRest3g(static_cast<long double>(I(dx)) + static_cast<long double>(Fl(AddressOf(MapView_ScreenXY)))));
+                    SetWord(v, Ftol(bof3::x87::Fadd(bof3::x87::Fild(I(dx)), Fl(AddressOf(MapView_ScreenXY)))));
                     const int co = SH_CALL(Math_Cos)(static_cast<int>(angle));
                     const U dy = SarRest3g(static_cast<U>(co) * r, 10);
                     SetWord(v + 2,
-                            FtolRest3g(static_cast<long double>(I(dy)) + static_cast<long double>(Fl(AddressOf(MapView_ScreenXY) + 4))));
+                            Ftol(bof3::x87::Fadd(bof3::x87::Fild(I(dy)), Fl(AddressOf(MapView_ScreenXY) + 4))));
                     end(p, k == 0 ? 8 : 0x14, k == 0 ? 0x10 : 0x1C);
                 }
                 SH_CALL(Gfx_CommitPrim)(5, 0x20);

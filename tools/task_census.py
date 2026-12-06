@@ -200,6 +200,11 @@ NESTED_WAITS = {   # site -> (the wait's functions, its callers)
     13: (MENU_WAIT, {"GameMode3_Enter"}),
     14: (MENU_WAIT, {"GameMode3_Leave"}),
 }
+# A wait inlined whole into its caller (Field_WaitTransition, its loop and WaitSleep all in the caller's body): the
+# caller calls Task_YieldAt itself, and no wait function is left in the chain. Each caller listed here has no other
+# Task_YieldAt of its own, so the call names the site. MenuCloseAfterSleep: since Y2c (2026-12-05) the Linux build
+# inlines site 12's wait there; its load waits (WaitLoad) call Task_Sleep, not Task_YieldAt.
+WAIT_INLINED = {"MenuCloseAfterSleep": 12}
 # Site 15, GameMode3_Leave's own sleep: Task_YieldAt called by MenuCloseAfterWait, or by what it is inlined into.
 SLEEP_15 = {"MenuCloseAfterWait", "GameMode3_Leave", "ResumeMenuWaitClose"}
 NESTED_CALLERS = set().union(*(c for _, c in NESTED_WAITS.values())) | set(NESTED_RESUME.values())
@@ -310,6 +315,8 @@ def chain_site(fns):
     out = {sid for sid, fset in SITE_FUNCTIONS.items() if names[1] in fset}
     if names[1] in SLEEP_15:
         out.add(15)
+    if names[1] in WAIT_INLINED:
+        out.add(WAIT_INLINED[names[1]])
     # Y2a: a leaf's yield, Task_YieldAt called by Task_YieldFrames (or by the leaf it is inlined into: then the
     # chain names no site and the row disagrees until the leaf is listed in SITE_FUNCTIONS[27]).
     if names[1] == YIELD_FRAMES or names[1] in SITE_FUNCTIONS.get(SITE_FRAMES, ()):

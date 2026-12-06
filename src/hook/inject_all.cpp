@@ -767,6 +767,7 @@
 #include "game/platform/cfg.h"
 #include "game/platform/music.h"
 #include "game/platform/gte.h"
+#include "game/platform/x87_convert.h"
 #include "game/platform/gpu_2.h"
 #include "game/platform/gpu.h"
 #include "game/platform/d3d.h"
@@ -890,6 +891,14 @@ namespace field_hidden { void SelfTest(); }
 namespace field_modes { void SelfTest(); }
 namespace field_o { void SelfTest(); }
 namespace game_last { void SelfTest(); }
+namespace gte_ratan2 { void SelfTest(); }
+namespace sound_x87 { void SelfTest(); }
+namespace effect_x87c { void SelfTest(); }
+namespace effect_x2e { void SelfTest(); }
+namespace x87_x3a { void SelfTest(); }
+namespace effect_x3f { void SelfTest(); }
+namespace magic_x3f { void SelfTest(); }
+namespace effect_x3b { void SelfTest(); }
 namespace name_grid { void SelfTest(); }
 namespace inventory_ops { void SelfTest(); }
 namespace item_use { void SelfTest(); }
@@ -998,6 +1007,7 @@ void InjectAll() {
     Behaviour_Read();           // before anything can ask: BOF3X_ON, the mod behaviours (docs/mods.md 11; an ask
                                 // before it is a Fatal, behaviour.h), and its parser's self-test
     solo::Solo_Read();          // DIV-0228: BOF3X_SOLO, after Behaviour_Read (it asks SoloCharacter), and its self-test
+    bof3::x87::SelfTestIfAsked(); // x87_convert.h's conversions (BOF3X_SELFTEST_ONLY; BOF3X_SHADOW=x87_convert hosted)
     rdata::Verify();            // first: the engine's copies of .rdata's constants against BOF3.exe's, before any fuzz reads one
     ExeOwn_CheckAtStart();      // the engine's own .data bytes (exe_own.h) against BOF3.exe's, while .data is still the PC's
     DrawPool_Reserve();         // DIV-0062: the draw-item pool's room below 16 MB, before anything else is placed
@@ -1098,6 +1108,8 @@ void InjectAll() {
     TextMsgBoxFromItemUse_Inject();
     MenuItemUse_Inject();
     TitleFromItemUse_Inject();
+    if (bof3::WantsShadow("sound_x87")) sound_x87::SelfTest();          // x87 round X1-s: the six sound functions' edge seeds, before any inject binds them
+    if (bof3::WantsShadow("x87_x3a")) x87_x3a::SelfTest();              // x87 round X3-a: four functions of field_e2, magic_s32, area_w1a and area_w3g, edge seeds, before any inject binds them
     Sound_Inject();             // every call of its clones re-aimed at a recorder, its three Win32 import
                                 // operands moved onto recorders in the copies: order does not matter
     D3dDraw_Inject();           // every call of its clones re-aimed at a recorder, its four jump tables
@@ -1159,6 +1171,7 @@ void InjectAll() {
                                 // immediates re-aimed and a jump table relocated in the copies: order does not matter
     if (bof3::WantsShadow("battle_damage")) battle_damage::SelfTest();      // every call of its clones re-aimed at a recorder, its jump table relocated
                                 // and the effect handler tables swapped: order does not matter
+    if (bof3::WantsShadow("magic_x3f")) magic_x3f::SelfTest();         // x87 round X3-f: KaiserMote_UpdateScreenXY, BattleActor_UpdateScreenXY, Sprite_ProjectA, _ftol edge seeds, before any inject binds them
     if (bof3::WantsShadow("battle_items")) battle_items::SelfTest();       // every call of its clones re-aimed at a recorder, Sparkle_Types' entries
                                 // swapped and the stream's buffer a fake: order does not matter
     if (bof3::WantsShadow("battle_sprites")) battle_sprites::SelfTest();     // group BG, round seven: every call of its clones re-aimed at a recorder,
@@ -2160,6 +2173,7 @@ void InjectAll() {
                                 // re-aimed at the scenario harness's recorders; after ScenarioHarnessEkh_Inject (none
                                 // of its eight is E1G's) and FieldE2_Inject (whose trade states call these by the
                                 // addresses they had); no module patches bytes inside the fourteen
+    if (bof3::WantsShadow("effect_x3f")) effect_x3f::SelfTest();       // x87 round X3-f: four functions of effect_2a and effect_1d, _ftol edge seeds, before any inject binds them
     if (bof3::WantsShadow("effect_1d")) effect_1d::SelfTest();          // round 13 group E1D (0x46F2B0..0x4702F6: effect kinds 0x21..0x27, their dispatchers,
                                 // states and two draw helpers): its clones' calls re-aimed at the scenario harness's
                                 // recorders, its seven state tables swapped for the fuzz only; after
@@ -2223,6 +2237,8 @@ void InjectAll() {
     EffectKind48FromEffect2d_Inject();
     EffectKind46_Inject();
     EffectKind45_Inject();
+    if (bof3::WantsShadow("effect_x2e")) effect_x2e::SelfTest();       // x87 round X2-e: six functions of effect_2c, 5a, 5c and 5e, edge seeds, before any inject binds them
+    if (bof3::WantsShadow("effect_x3b")) effect_x3b::SelfTest();       // x87 round X3-b: eight functions of effect_2f, 5d, 6c and rest_3g, edge seeds, before any inject binds them
     if (bof3::WantsShadow("effect_2c")) effect_2c::SelfTest();          // round 13 group E2C (0x474F40..0x4771A5: effect kinds 0x3E, 0x3F, 0x40, 0x42, 0x43,
                                 // 0x44 and 0x6B, their dispatchers, states and draw helpers): its clones' calls
                                 // re-aimed at the scenario harness's recorders, its nine tables swapped for the fuzz
@@ -2269,6 +2285,7 @@ void InjectAll() {
     EffectKind69FromEffect3b_Inject();
     EffectKind65_Inject();
     EffectKind63_Inject();
+    if (bof3::WantsShadow("effect_x87c")) effect_x87c::SelfTest();      // x87 round X2-c: effect kinds 0x80..0xB9's x87 edge seeds, before any inject binds them
     if (bof3::WantsShadow("effect_3d")) effect_3d::SelfTest();          // round 13 group E3D (0x485CB0..0x48801A: effect kinds 0x76..0x7D and 0x7F..0x82,
                                 // their dispatchers, states and draws, area 170's dial map): its clones' calls
                                 // re-aimed at the scenario harness's recorders, its eleven state tables swapped for
@@ -2778,6 +2795,7 @@ void InjectAll() {
                                 // seventeen is ours and calls them by address, so after every module whose fuzz
                                 // stands them in or runs Capcom's
     Music_Inject();
+    if (bof3::WantsShadow("gte_ratan2")) gte_ratan2::SelfTest();        // x87 round X0-r: Math_Ratan2's copy before Gte_Inject binds ours
     Gte_Inject();
     Gpu2_Inject();
     Gpu_Inject();

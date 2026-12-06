@@ -11,6 +11,7 @@
 #include "game/effect_4b_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -51,14 +52,23 @@ U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n
 
 unsigned char& Byte(U cell) { return At(cell)[0]; }
 
+// --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X2): one call for each instruction, in the original's order, under the
+// game's control word 0x027F; a float operand in memory through the header's
+// pointer forms, read as its bits (an i686 float return would pass through st(0)
+// and quiet a signalling NaN).
+namespace x87 = bof3::x87;
+using x87::Fld;
+using x87::Fstp;
+
 // `fld dword [a]; fadd dword [c]; fstp dword [o]`
 void FldAdd(const void* a, const void* c, void* o) {
-    __asm__ volatile("flds (%0)\n\tfadds (%1)\n\tfstps (%2)" : : "r"(a), "r"(c), "r"(o) : "st", "memory");
+    Fstp(o, x87::Fadd(Fld(a), c));
 }
 
 // `fld dword [a]; fsub dword [c]; fstp dword [o]`
 void FldSub(const void* a, const void* c, void* o) {
-    __asm__ volatile("flds (%0)\n\tfsubs (%1)\n\tfstps (%2)" : : "r"(a), "r"(c), "r"(o) : "st", "memory");
+    Fstp(o, x87::Fsub(Fld(a), c));
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp [table + eax

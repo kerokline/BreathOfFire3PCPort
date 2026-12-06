@@ -10,6 +10,7 @@
 #include "game/effect_4d_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -59,17 +60,27 @@ unsigned char* Debris(unsigned i) { return At(::bof3::Img(EffectKind30_Shards_ad
 
 unsigned char* Spark(unsigned i) { return EffectKind30_Shards + at::kSparkStride * i; }
 
-// --- x87 as the original has it (the game's control word: round to nearest, 53
-// bits); every value goes through the FPU as Capcom's does.
+// --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X2): one call for each instruction, in the original's order, under the
+// game's control word 0x027F; a float operand in memory through the header's
+// pointer forms, read as its bits (an i686 float return would pass through st(0)
+// and quiet a signalling NaN).
+namespace x87 = bof3::x87;
+using x87::Fld;
+using x87::Fstp;
+
 // `fild dword [v]; fadd dword [c]; fstp dword [o]`
 void FildAdd(std::int32_t v, const void* c, void* o) {
-    __asm__ volatile("fildl %2\n\tfadds (%1)\n\tfstps (%0)" : : "r"(o), "r"(c), "m"(v) : "st", "memory");
+    Fstp(o, x87::Fadd(x87::Fild(v), c));
 }
 
 // `fld dword [a]; fst dword [o1]; fst dword [o2]; fstp dword [o3]` (a copy
 // through the FPU, which turns a signalling NaN quiet)
 void FldCopy3(const void* a, void* o1, void* o2, void* o3) {
-    __asm__ volatile("flds (%0)\n\tfsts (%1)\n\tfsts (%2)\n\tfstps (%3)" : : "r"(a), "r"(o1), "r"(o2), "r"(o3) : "st", "memory");
+    const x87::St v = Fld(a);
+    Fstp(o1, v);
+    Fstp(o2, v);
+    Fstp(o3, v);
 }
 
 // libgte's MATRIX: nine s16 of rotation, two bytes of padding, a translation

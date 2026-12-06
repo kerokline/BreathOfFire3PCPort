@@ -6,6 +6,7 @@
 
 #include "bof3/symbols.gen.h"
 #include "game/effect/effect_kind_18_sub_0d_callees.h"
+#include "game/platform/x87_ops.h"
 #include "game/effect_5a_callees.h"
 #include "game/effect_5b_callees.h"
 #include "game/move_script_bytes.h"
@@ -159,77 +160,29 @@ unsigned Byte(const char* who, U array, unsigned extent, U index) {
     return B(array + index);
 }
 
+// The glow's x87 is x87_ops.h's (the x87 round, wave X2): one call for each of
+// Capcom's instructions in its order (0x4FF726..0x4FF874), _ftol 0x5B9550 as
+// x87_convert.h's Ftol; floats in and out as bits (its memory operands).
+
 // fld dword [p]; call _ftol
-U FldFtol(const void* p) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "flds (%[p])\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [p] "r"(p)
-        : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
-}
+U FldFtol(const void* p) { return bof3::x87::Ftol(bof3::x87::Fld(p)); }
 
 // fild dword [i]; fadd dword [p]; call _ftol (the original's `fild; fld st(0);
 // fadd [p]` and `fild; fadd [p]`)
-U FiAddFtol(I i, const void* p) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "fildl %[i]\n\t"
-        "fadds (%[p])\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [i] "m"(i), [p] "r"(p)
-        : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
-}
+U FiAddFtol(I i, const void* p) { return bof3::x87::Ftol(bof3::x87::Fadd(bof3::x87::Fild(i), p)); }
 
-// fld dword [p]; fisub dword [i]; call _ftol (the original's `fld [p]; fsub
-// st(1)` over a fild'ed i, and `fild i; fsubr [p]`: p - i, one rounding)
-U FldFiSubFtol(const void* p, I i) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "flds (%[p])\n\t"
-        "fisubl %[i]\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [i] "m"(i), [p] "r"(p)
-        : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
-}
+// fld dword [p]; fsub st, st(1) over a fild'ed i; call _ftol: p - i
+U FldSubStFtol(const void* p, I i) { return bof3::x87::Ftol(bof3::x87::Fsub(bof3::x87::Fld(p), bof3::x87::Fild(i))); }
+
+// fild dword [i]; fsubr dword [p]; call _ftol: p - i
+U FiSubrFtol(I i, const void* p) { return bof3::x87::Ftol(bof3::x87::Fsubr(bof3::x87::Fild(i), p)); }
 
 // fld dword [from]; fst dword [a]; fstp dword [b]: a copy through the FPU (a
 // signalling NaN comes out quiet, as in the original)
 void FpuCopy2(const void* from, void* a, void* b) {
-    __asm__ volatile(
-        "flds (%[from])\n\t"
-        "fsts (%[a])\n\t"
-        "fstps (%[b])\n\t"
-        :
-        : [from] "r"(from), [a] "r"(a), [b] "r"(b)
-        : "st", "memory");
+    const bof3::x87::St v = bof3::x87::Fld(from);
+    bof3::x87::Fstp(a, v);
+    bof3::x87::Fstp(b, v);
 }
 
 // fild dword (a sign-extended word); fstp dword
@@ -517,7 +470,7 @@ extern "C" void __cdecl EffectKind18Sub0D_DrawGlow(int column) {
     const I d = static_cast<I>(depth);
     const I across = static_cast<I>(B(::bof3::Img(at::kSub0DGlowSize.v) + i) * 1125u) / d;
     SetV(1, 0, FiAddFtol(across, sx));
-    SetV(3, 0, FldFiSubFtol(sx, across));
+    SetV(3, 0, FldSubStFtol(sx, across));
     const U cy = FldFtol(sy);
     SetV(3, 1, cy);
     SetV(1, 1, cy);
@@ -535,7 +488,7 @@ extern "C" void __cdecl EffectKind18Sub0D_DrawGlow(int column) {
         const I sine = SH_CALL(Math_Sin)(angle);
         const U reach = static_cast<U>(Abs(static_cast<I>(static_cast<U>(sine) * size) >> 13)) + size;
         const I up = static_cast<I>(reach * 1125u) / d;
-        SetV(0, 1, FldFiSubFtol(sy, up));
+        SetV(0, 1, FiSubrFtol(up, sy));
     }
     const unsigned char centre = i == 0 ? 0x50 : 0;
     for (unsigned k = 1; k < 5; ++k) {

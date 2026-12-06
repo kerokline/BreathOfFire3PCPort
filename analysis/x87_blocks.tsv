@@ -1,0 +1,18 @@
+# The x87 map (unit X0-m, docs/x87-yield-round.md section 3), written by tools/x87_blocks.py; --check holds it to src/.
+# Rows: block (a live x87 or cw asm block of tools/width_census.py), ldfile (a file with a long_double use of the census, code only),
+# ld (a function naming `long double` or its alias in code), fn (a function with an address that a block or ld row reaches).
+# Computed each run: every column but a fn row's group, reach and evidence and any row's notes, which are read by hand
+# and kept by id. A block or ld row's group and reach come from its users' fn rows (the weakest reach).
+# reach: reaches = the group's fuzz runs the function with varied floating inputs at the block; fixed = fixed inputs only;
+# not-reached = the group holds the function but does not run the block; none = no group compares the function;
+# self-test / platform = the block is test scaffolding or platform code, not a function of BOF3.exe; n/a = diagnostic;
+# uncalled = a helper nothing in its file calls (dead code), so no function of BOF3.exe holds it.
+# address: BOF3.exe's, from symbols.toml [[func]] by name (or BOF3_ASM_NAME); helper = a file-local helper (see users);
+# platform / self-test / uncalled = why there is none.
+row	id	kind	file	line	function	address	class	what	users	wave	group	reach	evidence	notes
+block	cw:game/platform/x87_word.h#1	cw	game/platform/x87_word.h	33	GetControlWord	uncalled	cw-save	fnstcw %0	0; no address: GetControlWord	X4	-	uncalled	-	
+block	cw:game/platform/x87_word.h#2	cw	game/platform/x87_word.h	36	SetControlWord	uncalled	cw-load	fldcw %0	0; no address: SetControlWord	X4	-	uncalled	-	
+block	cw:os/fp_control.h#1	cw	os/fp_control.h	26	StoreX87	platform	cw-save	fnstcw %0	0; no address: SaveCarried	X4	-	platform	-	
+block	cw:os/fp_control.h#2	cw	os/fp_control.h	27	LoadX87	platform	cw-load	fldcw %0	0; no address: LoadCarried	X4	-	platform	-	
+block	cw:os/fp_control.h#3	cw	os/fp_control.h	28	StoreMxcsr	platform	mxcsr-save	stmxcsr %0	0; no address: StoreMxcsr	X4	-	platform	-	
+block	cw:os/fp_control.h#4	cw	os/fp_control.h	29	LoadMxcsr	platform	mxcsr-save	ldmxcsr %0	0; no address: LoadMxcsr	X4	-	platform	-	

@@ -139,7 +139,8 @@ from MAGIC126 and 129 (groups S29 and C2).
 
 `MagicFx_WaitA` (S17) and `BlizzardShard_End` (S22) are ours and sit in
 `.data` tables; the engine and library callees are called by name. The
-CRT's `_ftol` (`0x5B9550`) is inlined as `battle_items.cpp`'s `Ftol16`.
+CRT's `_ftol` (`0x5B9550`) is `kaiser_ring.cpp`'s `FldFtol16`, through
+`bof3::x87::Ftol` (`game/platform/x87_convert.h`).
 
 ## 5. The fuzz
 
@@ -395,8 +396,8 @@ change. Clean self-test after the last: 0 mismatches, exit 0.
 | M31 | Free: +4 kept | KaiserMote_Free 1,992 |
 | M32 | UpdateScreenXY: z >> 8 | KaiserMote_UpdateScreenXY 2,000 |
 | M33 | UpdateScreenXY: height >> 1 not / 2 | KaiserMote_UpdateScreenXY 525 |
-| M34 | Ftol16: NaN 1 | KaiserMote_UpdateScreenXY 1,226 |
-| M35 | Ftol16: range from -1000 | KaiserMote_UpdateScreenXY 229 |
+| M34 | Ftol16 (`FldFtol16` since the x87 round): NaN 1 | KaiserMote_UpdateScreenXY 1,226 |
+| M35 | Ftol16 (`FldFtol16` since the x87 round): range from -1000 | KaiserMote_UpdateScreenXY 229 |
 | M36 | UpdateScreenXY: y from x | KaiserMote_UpdateScreenXY 1,735 |
 | M37 | UpdateScreenXY: x - 0x3FFF | KaiserMote_UpdateScreenXY 2,000 |
 | V8b | VenomChild_Task: by +1 ^ 1 | VenomChild_Task 2,000 |

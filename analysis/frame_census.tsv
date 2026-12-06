@@ -1,5 +1,5 @@
 # tools/frame_census.py: functions of bof3x.dll (i686) with a stack frame of 2048 bytes or more. Columns: bytes, kind, file, function, where.
-17396	static	minimp3.h	mp3dec_decode_frame	own-stack
+17448	static	minimp3.h	mp3dec_decode_frame	own-stack
 16652	static	name_grid_fuzz.cpp	_ZN9name_grid8SelfTestEv	self-test
 13980	static	world_map_ours.cpp	_ZN16world_map_legend3ArmEv	start-up
 12556	static	sprite_draw.cpp	_Z17SpriteDraw_Injectv	start-up

@@ -10,6 +10,7 @@
 #include "game/effect_3b_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/rest_3f.h"
@@ -63,42 +64,28 @@ U Mul(int a, U b) { return static_cast<U>(a) * b; }
 
 void AddWord(U a, U d) { SetWord(At(a), W(a) + d); }
 
-// --- x87 as the original has it (the game's control word: round to nearest, 53
-// bits); every value goes through the FPU as Capcom's does.
-// `fild dword [v]; fstp dword [o]`
+// --- x87 as the original has it, in x87_ops.h's form (the game's control word:
+// round to nearest, 53 bits).
+// `fild dword [v]; fstp dword [o]`: the integer rounded once, to a float
 void Fild(U v, void* o) {
-    const std::int32_t i = static_cast<std::int32_t>(v);
-    __asm__ volatile("fildl %1\n\tfstps (%0)" : : "r"(o), "m"(i) : "st", "memory");
+    bof3::x87::Fstp(o, bof3::x87::Fild(static_cast<std::int32_t>(v)));
 }
 
-// `fld dword [a]; call _ftol` (the CRT's 0x5B9550: truncation toward zero in a
-// copy of the control word, one fistp to 64 bits, the word put back; NaN and
-// out-of-range the integer indefinite, whose low dword is 0) - the low dword.
+// `fld dword [a]; call _ftol` (the CRT's 0x5B9550: truncation toward zero to
+// 64 bits; NaN and out-of-range the integer indefinite, whose low dword is 0) -
+// the low dword, x87_ops.h's Ftol.
 U FldFtol(const void* a) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "flds (%[a])\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [a] "r"(a)
-        : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
+    return bof3::x87::Ftol(bof3::x87::Fld(a));
 }
 
 // `fld dword [c]; fcomp dword [y]; fnstsw ax; test ah, 1`: C0 - c below y, or
-// unordered.
+// unordered. Both widen exactly, so the floats compare as the x87 compares
+// them (a NaN of either kind unordered, -0 equal to +0).
 bool BelowOrUnordered(const void* c, const void* y) {
     float a, b;
     std::memcpy(&a, c, 4);
     std::memcpy(&b, y, 4);
-    return !(static_cast<long double>(a) >= static_cast<long double>(b));
+    return !(a >= b);
 }
 
 using Handler = scenario_harness::Handler;
@@ -735,7 +722,11 @@ extern "C" void __cdecl EffectKind6C_Live(void) {
     if ((SH_CALL(EffectKind6C_DrawSparks)() & 0xFF) == 0) SH_CALL(Effect_Release)();
 }
 
+namespace effect_x87b { void SelfTest(); }   // effect_x87b_fuzz.cpp
+
 void EffectKind69FromEffect3b_Inject() {
+    // the x87 round X2-b's _ftol edge seeds of 0x483B00 and 0x484B10, before either is injected
+    if (bof3::WantsShadow("effect_x87b")) effect_x87b::SelfTest();
     BOF3_INJECT(EffectKind69_Run);
     BOF3_INJECT(EffectKind69_Spawn);
     BOF3_INJECT(EffectKind69_WaitParts);

@@ -10,6 +10,7 @@
 #include "game/effect_3d_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -51,11 +52,18 @@ unsigned char* P(U a) { return Wide(unsigned char*, a); }
 
 void SetBits(unsigned char* to, U bits) { std::memcpy(to, &bits, 4); }
 
+// --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X2): one call for each instruction, in the original's order, under the
+// game's control word 0x027F; a float operand in memory through the header's
+// pointer forms, read as its bits (an i686 float return would pass through st(0)
+// and quiet a signalling NaN).
+namespace x87 = bof3::x87;
+using x87::Fld;
+using x87::Fstp;
+
 // fld dword [a]; fsub dword [b]; fstp dword [to]
 void FldSub(unsigned char* to, const unsigned char* a, const unsigned char* b) {
-    __asm__ volatile("flds %1\n\tfsubs %2\n\tfstps %0"
-                     : "=m"(*reinterpret_cast<float*>(to))
-                     : "m"(*reinterpret_cast<const float*>(a)), "m"(*reinterpret_cast<const float*>(b)));
+    Fstp(to, x87::Fsub(Fld(a), b));
 }
 
 using Handler = scenario_harness::Handler;

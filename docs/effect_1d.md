@@ -156,8 +156,9 @@ Every function is `void`. The two draw helpers read their arguments as the
 callee's code does (section 3); ours declares them as whole words and narrows
 inside, so a Capcom caller pushing a register with leftovers above the byte or
 word (under `BOF3X_ORIGINAL`) still gets the original's reading. The CRT's
-`_ftol` is reproduced (truncation through a 64-bit `fistp`, 0 in the low word
-for NaN and out of range, as `battle_items.cpp`'s `Ftol16`).
+`_ftol` is reproduced (truncation toward zero to 64 bits, 0 in the low word for
+NaN and out of range: `effect_kind_21.cpp`'s `FldFtol16`, through
+`bof3::x87::Ftol`, `game/platform/x87_convert.h`).
 
 ## 3. The arguments pushed with leftovers
 

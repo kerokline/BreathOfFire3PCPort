@@ -1290,7 +1290,7 @@ literal	src/game/field/party_action.cpp	0x7E11E0	1	index, static_cast<unsigned>(
 literal	src/game/field/party_action.cpp	0x7E11E0	1	who, what, index, static_cast<unsigned>(0x7E11E0 + index * static_cast<int>(kEffectStride)));
 literal	src/game/field/sprite.cpp	0x00400000	1	return nan ? bits | 0x00400000u : bits;
 literal	src/game/field/sprite.cpp	0x007FFFFF	1	const bool nan = (bits & 0x7F800000u) == 0x7F800000u && (bits & 0x007FFFFFu) != 0;
-literal	src/game/field/sprite_records.cpp	0x7F1BAC	1	constexpr std::uint32_t kPoolLimit = 0x7F1BAC;
+literal	src/game/field/sprite_records.cpp	0x7F1BAC	1	[[maybe_unused]] constexpr std::uint32_t kPoolLimit = 0x7F1BAC;
 literal	src/game/field/wide_staging.cpp	0x005DA1FC	1	{0, 0x10, 5, 0x5DAAEC, 0x6EEFAD88, 0x0004, 0x005DA1FC, kNone, 0x003, kNone, kIn, 20, 74, 7, false},
 literal	src/game/field/wide_staging.cpp	0x005DA20D	1	{0, 0x10, 6, 0x5DAB1C, 0xBD4799D4, 0x0008, 0x005DA20D, kNone, 0x007, kNone, kIn, 40, 83, 9, false},
 literal	src/game/field/wide_staging.cpp	0x005F2AC8	1	{39, 0x10, 34, 0x5F31EC, 0x3AEC2712, 0x0005, 0x005F2AC8, kNone, 0x004, kNone, kIn, 46, 171, 0, false},

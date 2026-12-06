@@ -78,7 +78,9 @@
 #include "hook/window_layout.h"
 #include "hook/write_watch.h"
 #include "os/addr_window.h"
+#include "os/fp_control.h"
 #include "os/os.h"
+#include "render/render_common.h"
 #include "version.gen.h"
 
 #if !defined(__x86_64__)
@@ -714,16 +716,35 @@ void BindSlots() {
 
 // --- 15. The x87 control word (exe_host.cpp's) -------------------------------
 
+// The x87 word set and asserted, MXCSR's control bits asserted and not set
+// (docs/x87-control-word.md 4.1, the owner's calls 6 and 7, 2026-12-06): the
+// game's arithmetic is SSE2 on both x86 builds, so it depends on MXCSR's
+// rounding, FZ and DAZ as Capcom's x87 code depended on the word. Nothing of
+// ours sets MXCSR; a start-up that left another value stops here, as a word
+// that does not read back does. x86 alone: an ARM64 host reads FPCR at this
+// step and stops unless it is the default (RequireDefaultFpcr,
+// hook/stackwatch.h; call 5); this file is x86-64 alone by its #error above.
 void SetX87() {
-    unsigned short before = 0, cw = 0x027F, after = 0;
-    unsigned mxcsr = 0;
-    asm volatile("fnstcw %0" : "=m"(before));
-    asm volatile("fldcw %0" : : "m"(cw));
-    asm volatile("fnstcw %0" : "=m"(after));
-    asm volatile("stmxcsr %0" : "=m"(mxcsr));
-    if (after != 0x027F) Fatal("x87: the control word reads back 0x%04X after fldcw 0x027F", after);
+#if defined(__i386__) || defined(__x86_64__)
+    std::uint16_t before = 0, after = 0;
+    std::uint32_t mxcsr = 0;
+    os::fp::StoreX87(&before);
+    os::fp::LoadX87(&os::fp::kGameX87);
+    os::fp::StoreX87(&after);
+    os::fp::StoreMxcsr(&mxcsr);
+    if (after != os::fp::kGameX87) Fatal("x87: the control word reads back 0x%04X after fldcw 0x027F", after);
+    if ((mxcsr & os::fp::kMxcsrControl) != os::fp::kMxcsrDefault)
+        Fatal("x87: MXCSR is 0x%08X at start-up: its control bits (mask 0xFFC0: DAZ, the six exception masks, the "
+              "rounding control, FZ) are 0x%04X, not the default 0x1F80 (every exception masked, round to nearest, FZ and "
+              "DAZ off). The game's arithmetic is SSE on this build and gives other results under another MXCSR. Nothing "
+              "of ours sets it: something that ran before the game's start-up did (docs/x87-control-word.md 4.1)",
+              mxcsr, mxcsr & os::fp::kMxcsrControl);
     Log("x87: control word 0x%04X -> 0x%04X (53-bit precision, every exception masked, round to nearest, as "
-        "Capcom's start-up left it); MXCSR 0x%08X, not set", before, after, mxcsr);
+        "Capcom's start-up left it); MXCSR 0x%08X, its control bits the default 0x1F80 (checked, not set)", before, after,
+        mxcsr);
+#else
+#error "SetX87: the exe host sets the x87 word on x86 alone; an ARM64 host calls RequireDefaultFpcr (hook/stackwatch.h) here"
+#endif
 }
 
 // --- 4. The hand-off to the launcher (exe_host.cpp's HandOffToLauncher) ------
@@ -845,6 +866,7 @@ void EngineMain(void* p) {
     StateHash_AfterInjects();
     StackWatch_Start();       // 19: stackwatch_posix.cpp refuses BOF3X_STACKWATCH=1 (the owner's call 2, wave B)
     if (EnvSet("BOF3X_SELFTEST_ONLY")) {   // 20
+        render::FpuGuard_SelfTest();   // the guard's log line, made to fire (render_common.h; call 3)
         ExeIcon_SelfTest();   // DIV-0095: only with BOF3X_ICON_VRAM (exe_icon_sdl.cpp)
         Log("self-test only: done, ending the process");
         CloseUnattendedMarker();

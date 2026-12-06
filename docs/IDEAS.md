@@ -2941,6 +2941,8 @@ keeps a low dword._
 
 _(2026-12-04) The wide-image round's stage D (PR #320; its end proof open) made the based image every 64-bit build's and removed the narrow 64-bit image from the source ([`wide-image-stage-d.md`](wide-image-stage-d.md) 3b, 3c, 9): the thunks and the low mapping of "the system half" above are not only unbuilt for Android but gone. An ARM64 build starts from the based ELF. Next, after stage D: step 1, the x87 rewrite (stage D doc, call 4)._
 
+_(2026-12-06) Step 2 is staged, not launched: [`arm64-linux-round.md`](arm64-linux-round.md). "The bind table's rows are x86 code" above is closed for the 64-bit builds by stage D's code-word lookup ([`based-image-design.md`](based-image-design.md) 4); what is left of the processor half is the task switch, the CPU context, the register entries, the placed stack and the exe host, then the first link and run on the Pi. Step 1's waves X0 to X3 are merged on `x87/round` (PR #324); wave X4 is running._
+
 ## I76 — Achievements: RetroAchievements or Recomp Achievements
 
 **Ask (2026-12-02, the owner):** can the port take part in RetroAchievements (RA) for Breath of Fire III, using RA's developer docs?

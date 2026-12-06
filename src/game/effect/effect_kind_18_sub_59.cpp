@@ -9,6 +9,7 @@
 #include "game/draw_pool.h"
 #include "game/effect_6c_callees.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -19,6 +20,7 @@
 namespace {
 
 namespace at = effect_6c::at;
+namespace x87 = bof3::x87;
 
 }  // namespace
 
@@ -79,12 +81,13 @@ void SetD(U a, double d) { SetD(At(a), d); }
 // fild dword: a whole number, exact in double.
 double Fi(U v) { return static_cast<double>(I(v)); }
 
-// The CRT's _ftol 0x5B9550 on the value x87 holds: truncation through a 64-bit
-// fistp, whose NaN and out-of-range answer is the integer indefinite
-// 0x8000000000000000; the callers keep eax's low word.
-U Ftol(double v) {
-    if (!(v > -9.2233720368547758e18 && v < 9.2233720368547758e18)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
+// `fild dword [v]; fadd dword [a]; call _ftol`, in x87_ops.h's calls (the x87
+// round): one for each instruction in Capcom's order, under 0x027F's 53-bit
+// rounding. _ftol (0x5B9550) is x87::Ftol: toward zero to 64 bits, whose NaN
+// and out-of-range answer is the integer indefinite 0x8000000000000000; the
+// callers keep eax's low word.
+U FildAddFtol(U v, const void* a) {
+    return x87::Ftol(x87::Fadd(x87::Fild(I(v)), a));
 }
 
 unsigned char* Vertices() { return reinterpret_cast<unsigned char*>(Prim_VertexScratch); }
@@ -244,9 +247,9 @@ extern "C" void __cdecl EffectKind18Sub59_DrawRing(int glow_word) {
             };
             for (const Corner& c : corners) {
                 const U sine = static_cast<U>(SH_CALL(Math_Sin)(I(c.b)));
-                SetV(c.at, Ftol(Fi(Sar(sine, 8) * *At(c.radius)) + D(AddressOf(MapView_ScreenXY))));
+                SetV(c.at, FildAddFtol(Sar(sine, 8) * *At(c.radius), &MapView_ScreenXY[0]));
                 const U cosine = static_cast<U>(SH_CALL(Math_Cos)(I(c.b)));
-                SetV(c.at + 2, Ftol(Fi(Sar(cosine, 8) * *At(c.radius)) + D(::bof3::Img(at::kScreenY.v))));
+                SetV(c.at + 2, FildAddFtol(Sar(cosine, 8) * *At(c.radius), &MapView_ScreenXY[1]));
                 SetV(c.at + 4, 0u - (static_cast<U>(*At(c.height)) << 5));
             }
             std::int32_t depth;
@@ -300,9 +303,9 @@ extern "C" void __cdecl EffectKind18Sub59_DrawRing(int glow_word) {
         U e = b0;
         for (U back = 0; I(back) < 0x10; back += 8, e += 0x80) {
             const U sine = static_cast<U>(SH_CALL(Math_Sin)(I(e)));
-            SetV(0x10, Ftol(Fi(Sar(sine, 8) * *At(::bof3::Img(at::kRadii59.v) + 8)) + D(AddressOf(MapView_ScreenXY))));
+            SetV(0x10, FildAddFtol(Sar(sine, 8) * *At(::bof3::Img(at::kRadii59.v) + 8), &MapView_ScreenXY[0]));
             const U cosine = static_cast<U>(SH_CALL(Math_Cos)(I(e)));
-            SetV(0x12, Ftol(Fi(Sar(cosine, 8) * *At(::bof3::Img(at::kRadii59.v) + 8)) + D(::bof3::Img(at::kScreenY.v))));
+            SetV(0x12, FildAddFtol(Sar(cosine, 8) * *At(::bof3::Img(at::kRadii59.v) + 8), &MapView_ScreenXY[1]));
             SetV(0x14, 0u - (static_cast<U>(*At(::bof3::Img(at::kHeights59.v) + 8)) << 5));
             std::int32_t a;
             SH_CALL(Gte_RotTransPers)(Vx(2), reinterpret_cast<std::uint32_t*>(At(::bof3::Img(Effect6c_GlowXY_addr))), &a);

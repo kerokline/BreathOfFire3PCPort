@@ -2,12 +2,16 @@
 // by the fibers the renderer and the snapshot made for themselves before the
 // seam (render_d3d11.cpp RunOnFiber, commit 340d3739; snapshot.cpp
 // OnOwnStack, commit e04db5b4): the same calls, sizes and flags, and the
-// snapshot's x87 control word carried as it carried it.
+// snapshot's x87 control word carried as it carried it (os/fp_control.h's
+// CarriedMode: the x87 word on x86, behind its architecture test).
 #include "os/own_stack.h"
 
+#include <cstdlib>
 #include <new>
 
 #include <windows.h>
+
+#include "os/fp_control.h"
 
 namespace bof3::os {
 
@@ -17,7 +21,7 @@ struct OwnStack::State {
     void* caller = nullptr;   // the fiber this run returns to
     void (*fn)(void*) = nullptr;
     void* arg = nullptr;
-    unsigned short cw = 0;    // the caller's x87 control word (callers_x87)
+    fp::CarriedMode mode{};   // the caller's floating-point mode (callers_fp_mode)
     bool busy = false;
 };
 
@@ -26,7 +30,7 @@ namespace {
 void CALLBACK Entry(void* p) {
     auto* s = static_cast<OwnStack::State*>(p);
     for (;;) {
-        if (s->spec->callers_x87) __asm__ volatile("fldcw %0" : : "m"(s->cw));
+        if (s->spec->callers_fp_mode && !fp::LoadCarried(&s->mode)) std::abort();   // never on x86
         s->fn(s->arg);
         s->fn = nullptr;
         SwitchToFiber(s->caller);
@@ -71,7 +75,7 @@ OwnStackResult OwnStack::Run(void (*fn)(void*), void* arg) noexcept {
         s->fiber = CreateFiberEx(spec_.commit, spec_.reserve, FIBER_FLAG_FLOAT_SWITCH, &Entry, s);
         if (!s->fiber) return OwnStackResult::NoStack;
     }
-    if (spec_.callers_x87) __asm__ volatile("fnstcw %0" : "=m"(s->cw));
+    if (spec_.callers_fp_mode) fp::SaveCarried(&s->mode);
     s->caller = caller;
     s->fn = fn;
     s->arg = arg;

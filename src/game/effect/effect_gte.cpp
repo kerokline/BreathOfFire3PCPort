@@ -13,6 +13,7 @@
 #include "game/frame_callees.h"
 #include "game/map_rim.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/psp_code.h"
 #include "game/record_views.h"
 #include "game/records.h"
@@ -28,6 +29,7 @@
 namespace {
 
 namespace at = rest_3g::at;
+namespace x87 = bof3::x87;
 
 }  // namespace
 
@@ -72,14 +74,6 @@ using Fn = void (__cdecl*)();
 Fn HandlerFrameCallees(std::uint32_t entry) { return CodeFn(Fn, entry); }
 
 constexpr unsigned kEffects = 20, kEffectBytes = 0x80;
-
-// The CRT's _ftol 0x5B9550 on the value x87 holds: truncation through a 64-bit
-// fistp, whose NaN and out-of-range answer is the integer indefinite
-// 0x8000000000000000 (its low dword 0); the callers keep eax or its low word.
-U FtolRest3g(long double v) {
-    if (!(v > -9.2233720368547758e18L && v < 9.2233720368547758e18L)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
-}
 
 }  // namespace
 
@@ -181,14 +175,15 @@ extern "C" short* __cdecl EffectGte_SetDiagonalOne(short* matrix) {
 
 // original 0x4941B0 (PSX 0x801B0F88; cdecl; EffectKind44_RingCone, EyeBeam_DrawCylinder and
 // Shisu_DrawModel test its ax): the z of (b - a) x (c - b) of three screen
-// points, (c.y - b.y)(b.x - a.x) - (b.y - a.y)(c.x - b.x) on x87, through a
-// tail jump to _ftol (truncated; edx:eax, eax answered).
+// points, (c.y - b.y)(b.x - a.x) - (b.y - a.y)(c.x - b.x), through a tail jump
+// to _ftol (truncated; edx:eax, eax answered). Capcom's instructions in their
+// order (0x4941BC..0x4941D6): fld [c + 4]; fsub [b + 4]; fld [b]; fsub [a];
+// fmulp; fld [b + 4]; fsub [a + 4]; fld [c]; fsub [b]; fmulp; fsubp st(1)
+// (the first product less the second), each at 53 bits (x87_ops.h).
 extern "C" int __cdecl Screen_TriangleWinding(const float* a, const float* b, const float* c) {
-    const long double first = (static_cast<long double>(c[1]) - static_cast<long double>(b[1])) *
-                              (static_cast<long double>(b[0]) - static_cast<long double>(a[0]));
-    const long double second = (static_cast<long double>(b[1]) - static_cast<long double>(a[1])) *
-                               (static_cast<long double>(c[0]) - static_cast<long double>(b[0]));
-    return static_cast<int>(FtolRest3g(first - second));
+    const x87::St first = x87::Fmul(x87::Fsub(x87::Fld(&c[1]), &b[1]), x87::Fsub(x87::Fld(&b[0]), &a[0]));
+    const x87::St second = x87::Fmul(x87::Fsub(x87::Fld(&b[1]), &a[1]), x87::Fsub(x87::Fld(&c[0]), &b[0]));
+    return static_cast<int>(x87::Ftol(x87::Fsub(first, second)));
 }
 
 // original 0x4941E0 (0x91 bytes): a size at a point's depth. The camera vector

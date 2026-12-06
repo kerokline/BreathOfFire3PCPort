@@ -721,7 +721,7 @@ unsigned short GetControlWord() {
     return cw;
 }
 void SetControlWord(unsigned short cw) { __asm__ volatile("fldcw %0" : : "m"(cw)); }
-const unsigned short kControlWords[] = {0x027F, 0x007F, 0x037F};
+const unsigned short kControlWords[] = {0x027F, 0x027F, 0x027F};   // was 0x027F, 0x007F, 0x037F: d3d.cpp's x87 is C++ that reads no word, and Capcom's game code runs only under 0x027F (x87-control-word.md 2; docs/x87-yield-round.md 8)
 
 const U kFloats[] = {
     0x00000000, 0x80000000, 0x3F800000, 0x3F000000, 0x43200000, 0xC2000000, 0x3C23D70A,  // 0 -0 1 .5 160 -32 .01

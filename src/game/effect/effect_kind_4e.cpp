@@ -12,6 +12,7 @@
 #include "game/effect_2f_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -72,7 +73,7 @@ bool CountDown9(unsigned char** out) {
 // the callers push a whole register), centre 0x80, rim 0.
 void Disc(unsigned radius) { SH_AT(void (__cdecl*)(unsigned, unsigned, unsigned), at::kDiscDraw.v)(radius, 0x80, 0); }
 
-using LD = long double;
+namespace x87 = bof3::x87;
 
 using move_script::SetLong;
 
@@ -83,28 +84,19 @@ U S16(U v) { return static_cast<U>(static_cast<std::int32_t>(static_cast<std::in
 // imul then sar 12: a trigonometric answer scaled by a length.
 U Scale(int trig, U length) { return Sar(static_cast<U>(trig) * length, 12); }
 
-// --- x87 as the original has it -------------------------------------------------
-// `fld dword [p]`: the float widened (a signalling NaN comes out quiet, as fld
-// makes it).
-LD X(const unsigned char* p) {
-    float f;
-    std::memcpy(&f, p, sizeof f);
-    return static_cast<LD>(f);
-}
+// --- x87 as the original has it, x87_ops.h's calls --------------------------
+// `fadd dword [p]` (Fadd, the header's pointer form): the float as the x87
+// reads it (a NaN quiet), one rounding; `fild dword` (Fild): an int widened,
+// exactly; `fstp dword [p]` (Fstp): rounded once to a float.
+using x87::Fadd;
+using x87::Fild;
+using x87::Fld;
+using x87::Fstp;
 
-// `fild dword`: an int widened, exactly.
-LD XI(U v) { return static_cast<LD>(static_cast<std::int32_t>(v)); }
-
-// `fstp dword [p]`: rounded to a float at the control word's rounding.
-void Fstp(unsigned char* p, LD v) {
-    const float f = static_cast<float>(v);
-    std::memcpy(p, &f, sizeof f);
-}
-
-// `fld dword [src]; fstp dword [dst]`: a copy through the FPU (a signalling NaN
-// quietened), kept in assembly so the compiler cannot fold it into a move.
+// `fld dword [src]; fstp dword [dst]`: a copy through the FPU, x87_ops.h's Fld
+// then Fstp - a signalling NaN comes out quiet, its sign and payload kept.
 void FCopy(unsigned char* dst, const unsigned char* src) {
-    __asm__ volatile("flds (%1)\n\tfstps (%0)" : : "r"(dst), "r"(src) : "st", "memory");
+    Fstp(dst, Fld(src));
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + n]; jmp [table + eax * 4]:
@@ -225,13 +217,13 @@ extern "C" void __cdecl EffectKind4E_DrawDisc(unsigned radius, unsigned centre, 
         std::memcpy(prim + 8, S() + 0x74, 4);
         std::memcpy(prim + 0xC, S() + 0x78, 4);
         U v = Scale(SH_CALL(Math_Cos)(static_cast<int>(a)), r);
-        Fstp(prim + 0x18, XI(v) + X(S() + 0x74));
+        Fstp(prim + 0x18, Fadd(Fild(v), S() + 0x74));
         v = Scale(SH_CALL(Math_Sin)(static_cast<int>(a)), r);
-        Fstp(prim + 0x1C, XI(v) + X(S() + 0x78));
+        Fstp(prim + 0x1C, Fadd(Fild(v), S() + 0x78));
         v = Scale(SH_CALL(Math_Cos)(static_cast<int>(b)), r);
-        Fstp(prim + 0x28, XI(v) + X(S() + 0x74));
+        Fstp(prim + 0x28, Fadd(Fild(v), S() + 0x74));
         v = Scale(SH_CALL(Math_Sin)(static_cast<int>(b)), r);
-        Fstp(prim + 0x2C, XI(v) + X(S() + 0x78));
+        Fstp(prim + 0x2C, Fadd(Fild(v), S() + 0x78));
         const unsigned char* const s = S();
         prim[4] = centre_shade;
         prim[5] = centre_shade;

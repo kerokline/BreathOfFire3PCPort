@@ -9,6 +9,7 @@
 #include "game/draw_pool.h"
 #include "game/effect_6c_callees.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -19,6 +20,7 @@
 namespace {
 
 namespace at = effect_6c::at;
+namespace x87 = bof3::x87;
 
 }  // namespace
 
@@ -57,25 +59,22 @@ U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n
 // toward zero.
 U DivP2(U v, unsigned n) { return Sar(v + (I(v) < 0 ? (1u << n) - 1u : 0u), n); }
 
-float F(const unsigned char* p) {
-    float f;
-    std::memcpy(&f, p, sizeof f);
-    return f;
-}
+// Capcom's x87 arithmetic is x87_ops.h's (the x87 round): one call for each
+// instruction in Capcom's order, under 0x027F's 53-bit rounding and the x87's
+// NaN rules. _ftol (0x5B9550) is x87::Ftol: toward zero to 64 bits, whose NaN
+// and out-of-range answer is the integer indefinite 0x8000000000000000; the
+// callers keep eax's low word.
 
-float F(U a) { return F(At(a)); }
+// `fld dword [a]; call _ftol`
+U FldFtol(const void* a) { return x87::Ftol(x87::Fld(a)); }
 
-double D(U a) { return static_cast<double>(F(a)); }
+// `fild dword [v]; fsubr dword [a]; call _ftol`: [a] - v
+U FildSubrFtol(U v, const void* a) { return x87::Ftol(x87::Fsubr(x87::Fild(I(v)), a)); }
 
-// fild dword: a whole number, exact in double.
-double Fi(U v) { return static_cast<double>(I(v)); }
-
-// The CRT's _ftol 0x5B9550 on the value x87 holds: truncation through a 64-bit
-// fistp, whose NaN and out-of-range answer is the integer indefinite
-// 0x8000000000000000; the callers keep eax's low word.
-U Ftol(double v) {
-    if (!(v > -9.2233720368547758e18 && v < 9.2233720368547758e18)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
+// `fild dword [v]; fadd dword [a]; call _ftol`
+// (two lines: the census's walk to a column-0 brace finds Vertices after it)
+U FildAddFtol(U v, const void* a) {
+    return x87::Ftol(x87::Fadd(x87::Fild(I(v)), a));
 }
 
 unsigned char* Vertices() { return reinterpret_cast<unsigned char*>(Prim_VertexScratch); }
@@ -185,12 +184,12 @@ extern "C" void __cdecl EffectKind18Sub45_DrawRing(int outer_word, int inner_wor
         for (unsigned v = 0; v < 4; ++v) {
             const U t = angle + ((v & 1) ? 0x1000u : 0u);
             const U radius = v < 2 ? outer : inner;
-            SetV(8 * v, Ftol(D(AddressOf(MapView_ScreenXY))));
+            SetV(8 * v, FldFtol(&MapView_ScreenXY[0]));
             const U q = DivP2(t, 5);
             const U sine = Sar(static_cast<U>(SH_CALL(Math_Sin)(I(q))) * radius, 13);
-            SetV(8 * v + 2, Ftol(D(::bof3::Img(at::kScreenY.v)) - Fi(sine)));
+            SetV(8 * v + 2, FildSubrFtol(sine, &MapView_ScreenXY[1]));
             const U cosine = Sar(static_cast<U>(SH_CALL(Math_Cos)(I(q))) * radius, 13);
-            SetV(8 * v + 4, Ftol(Fi(cosine) + D(::bof3::Img(at::kScreenZ.v))));
+            SetV(8 * v + 4, FildAddFtol(cosine, &Effect6c_OffsetX));
         }
         std::int32_t depth;
         SH_CALL(Gte_RotTransPers4)(Vx(0), Vx(1), Vx(2), Vx(3), Fp(p + 8), Fp(p + 0x18), Fp(p + 0x28), Fp(p + 0x38), &depth);
