@@ -15,7 +15,8 @@
 # Configured only on a Linux host: meson, ninja, glslang (DXVK compiles its
 # shaders with it at build time) and a C++ compiler for the host are needed,
 # and the libraries are the host's own build. On Windows (the cross build of
-# cmake/x86_64-linux.cmake) BOF3X_DXVK_LIBRARIES stays empty and the link
+# cmake/x86_64-linux.cmake or cmake/aarch64-linux.cmake), and on a Linux host
+# whose processor is not the target's, BOF3X_DXVK_LIBRARIES stays empty and the link
 # reports DXVK's names as undefined, which is what the measure of the link
 # wants to count.
 #
@@ -29,10 +30,29 @@ set(BOF3X_DXVK_LIBRARIES "")
 # with the options below): their folder, and nothing is built here. The way a
 # cross build on Windows links them.
 set(BOF3X_DXVK_LIBDIR "" CACHE PATH "A folder holding libdxvk_d3d11.so and libdxvk_dxgi.so built at the pinned commit")
+# The ELF machine the libraries must carry (the header's e_machine, 2 bytes
+# little-endian at offset 18): EM_X86_64 (62) or EM_AARCH64 (183).
+# cmake/linux_target.cmake has stopped any other processor already. A library
+# of the other processor otherwise passes the configure and fails the link
+# with an "incompatible" line far from its cause (docs/arm64-linux-round.md,
+# A0-b).
+if(CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
+  set(_dxvk_machine "b700")
+else()
+  set(_dxvk_machine "3e00")
+endif()
 if(BOF3X_DXVK_LIBDIR)
   foreach(_lib d3d11 dxgi)
     if(NOT EXISTS "${BOF3X_DXVK_LIBDIR}/libdxvk_${_lib}.so")
       message(FATAL_ERROR "BOF3X_DXVK_LIBDIR=${BOF3X_DXVK_LIBDIR} holds no libdxvk_${_lib}.so")
+    endif()
+    file(READ "${BOF3X_DXVK_LIBDIR}/libdxvk_${_lib}.so" _elf LIMIT 20 HEX)
+    string(SUBSTRING "${_elf}" 0 8 _elf_magic)
+    string(SUBSTRING "${_elf}" 36 4 _elf_machine)
+    if(NOT _elf_magic STREQUAL "7f454c46" OR NOT _elf_machine STREQUAL _dxvk_machine)
+      message(FATAL_ERROR "BOF3X_DXVK_LIBDIR=${BOF3X_DXVK_LIBDIR}: libdxvk_${_lib}.so is not an ELF for "
+        "${CMAKE_SYSTEM_PROCESSOR} (magic ${_elf_magic}, e_machine bytes ${_elf_machine}; this target wants "
+        "${_dxvk_machine}): build DXVK-native on a ${CMAKE_SYSTEM_PROCESSOR} Linux machine")
     endif()
     add_library(bof3x_dxvk_${_lib} SHARED IMPORTED GLOBAL)
     set_target_properties(bof3x_dxvk_${_lib} PROPERTIES IMPORTED_LOCATION "${BOF3X_DXVK_LIBDIR}/libdxvk_${_lib}.so")
@@ -43,6 +63,15 @@ endif()
 if(NOT CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux")
   message(STATUS "bof3x: DXVK-native's libraries are built on a Linux host only (or named by BOF3X_DXVK_LIBDIR); "
                  "this link leaves their names undefined")
+  return()
+endif()
+# meson below builds for the host's own processor: it is passed the compiler,
+# not the target or the sysroot. A cross build from a Linux host of another
+# processor (the linux-aarch64 preset in the WSL) takes the Windows host's road:
+# the libraries of a native build named by BOF3X_DXVK_LIBDIR, or none.
+if(NOT CMAKE_HOST_SYSTEM_PROCESSOR STREQUAL CMAKE_SYSTEM_PROCESSOR)
+  message(STATUS "bof3x: DXVK-native's libraries are built on a ${CMAKE_SYSTEM_PROCESSOR} Linux host only (or named "
+                 "by BOF3X_DXVK_LIBDIR); this ${CMAKE_HOST_SYSTEM_PROCESSOR} host's link leaves their names undefined")
   return()
 endif()
 
