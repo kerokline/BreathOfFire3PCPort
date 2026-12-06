@@ -79,6 +79,7 @@
 #include "hook/write_watch.h"
 #include "os/addr_window.h"
 #include "os/os.h"
+#include "render/render_common.h"
 #include "version.gen.h"
 
 #if !defined(__x86_64__)
@@ -845,6 +846,7 @@ void EngineMain(void* p) {
     StateHash_AfterInjects();
     StackWatch_Start();       // 19: stackwatch_posix.cpp refuses BOF3X_STACKWATCH=1 (the owner's call 2, wave B)
     if (EnvSet("BOF3X_SELFTEST_ONLY")) {   // 20
+        render::FpuGuard_SelfTest();   // the guard's log line, made to fire (render_common.h; call 3)
         ExeIcon_SelfTest();   // DIV-0095: only with BOF3X_ICON_VRAM (exe_icon_sdl.cpp)
         Log("self-test only: done, ending the process");
         CloseUnattendedMarker();

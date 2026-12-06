@@ -1,6 +1,8 @@
 // render_common.h: the parts of the GPU half that do not name a GPU API.
 #include "render/render_common.h"
 
+#include <atomic>
+#include <cinttypes>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -33,7 +35,77 @@ U Channel(U raw, U mask, U shift, U bits) {
     return (v << (8 - bits)) | (v >> (2 * bits > 8 ? 2 * bits - 8 : 0));
 }
 
+// FpuGuard: whether each register's change has been logged (kX87, kMxcsr,
+// kFpcr).
+std::atomic<bool> g_fpu_logged[3];
+
+const char* FpuRegisterName(FpuGuard::Register reg) {
+    switch (reg) {
+    case FpuGuard::kX87: return "the x87 control word";
+    case FpuGuard::kMxcsr: return "MXCSR";
+    case FpuGuard::kFpcr: return "FPCR";
+    }
+    return "an unknown register";
+}
+
 }  // namespace
+
+void FpuGuard::Changed(Register reg, std::uint64_t found, std::uint64_t restored) const {
+    if (g_fpu_logged[reg].exchange(true)) return;
+    bof3::Log("render: FpuGuard at %s found %s changed on the way out: 0x%04" PRIX64 ", put back to 0x%04" PRIX64 " (this register's first "
+              "change, logged once; every exit puts the state back; docs/x87-control-word.md 4.4)",
+              site_, FpuRegisterName(reg), found, restored);
+}
+
+void FpuGuard_SelfTest() {
+    bool was[3];
+    for (int i = 0; i < 3; ++i) was[i] = g_fpu_logged[i].exchange(false);
+    {
+        FpuGuard quiet;   // nothing changed inside: nothing logged
+    }
+    for (int i = 0; i < 3; ++i)
+        if (g_fpu_logged[i].load()) bof3::Fatal("render: FpuGuard self-test: a guard with no change inside logged register %d", i);
+#if defined(__i386__) || defined(__x86_64__)
+    std::uint16_t cw0 = 0, cw = 0;
+    std::uint32_t mxcsr0 = 0, mxcsr = 0;
+    bof3::os::fp::StoreX87(&cw0);
+    bof3::os::fp::StoreMxcsr(&mxcsr0);
+    {
+        FpuGuard guard;
+        const std::uint16_t chop_cw = cw0 | 0x0C00;                    // the x87 rounding control, toward zero
+        const std::uint32_t chop_mxcsr = mxcsr0 | (std::uint32_t{3} << 13);   // MXCSR's, toward zero
+        bof3::os::fp::LoadX87(&chop_cw);
+        bof3::os::fp::LoadMxcsr(&chop_mxcsr);
+    }
+    bof3::os::fp::StoreX87(&cw);
+    bof3::os::fp::StoreMxcsr(&mxcsr);
+    const bool back = cw == cw0 && ((mxcsr ^ mxcsr0) & bof3::os::fp::kMxcsrControl) == 0;
+    const bool logged = g_fpu_logged[FpuGuard::kX87].load() && g_fpu_logged[FpuGuard::kMxcsr].load();
+    if (!back || !logged)
+        bof3::Fatal("render: FpuGuard self-test: x87 word 0x%04X -> 0x%04X, MXCSR 0x%08X -> 0x%08X after the guard, "
+                    "logged x87 %d MXCSR %d (both must be back and both logged)",
+                    cw0, cw, mxcsr0, mxcsr, (int)g_fpu_logged[FpuGuard::kX87].load(), (int)g_fpu_logged[FpuGuard::kMxcsr].load());
+    bof3::Log("render: FpuGuard self-test: a guard with no change logged nothing; the x87 word 0x%04X and MXCSR 0x%08X "
+              "set to round toward zero inside a guard were each put back and each logged",
+              cw0, mxcsr0);
+#else
+    const std::uint64_t fpcr0 = bof3::os::fp::Fpcr();
+    {
+        FpuGuard guard;
+        bof3::os::fp::SetFpcr(fpcr0 | (std::uint64_t{3} << 22));   // RMode, toward zero
+    }
+    const std::uint64_t fpcr = bof3::os::fp::Fpcr();
+    if (fpcr != fpcr0 || !g_fpu_logged[FpuGuard::kFpcr].load())
+        bof3::Fatal("render: FpuGuard self-test: FPCR 0x%" PRIX64 " -> 0x%" PRIX64 " after the guard, logged %d (it must be back and "
+                    "logged)",
+                    fpcr0, fpcr,
+                    (int)g_fpu_logged[FpuGuard::kFpcr].load());
+    bof3::Log("render: FpuGuard self-test: a guard with no change logged nothing; FPCR 0x%" PRIX64 " set to round toward zero "
+              "inside a guard was put back and logged",
+              fpcr0);
+#endif
+    for (int i = 0; i < 3; ++i) g_fpu_logged[i].store(was[i]);
+}
 
 Look LookWanted() {
     char text[16];

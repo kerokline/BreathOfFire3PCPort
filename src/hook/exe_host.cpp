@@ -66,6 +66,7 @@
 #include "hook/statehash.h"
 #include "hook/wav_dump.h"
 #include "audio/sound_sdl.h"
+#include "render/render_common.h"
 #if defined(BOF3X_BASED)
 #include "hook/exe_window.h"
 #include "os/placed.h"
@@ -826,6 +827,7 @@ extern "C" __declspec(dllexport) int __cdecl Engine_Main(void* hinstance, const 
     StateHash_AfterInjects();
     StackWatch_Start();
     if (EnvSet("BOF3X_SELFTEST_ONLY")) {
+        render::FpuGuard_SelfTest();   // the guard's log line, made to fire (render_common.h; call 3)
         ExeIcon_SelfTest();   // DIV-0095: only with BOF3X_ICON_VRAM; .data (the icon table) is copied by now
         crt_rest::LogArenaHighMark("the self-test's end");
         Log("self-test only: done, ending the process");
