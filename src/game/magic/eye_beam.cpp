@@ -7,6 +7,7 @@
 #include "bof3/symbols.gen.h"
 #include "game/magic_harness.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "hook/detour.h"
@@ -87,13 +88,15 @@ int MulShl4(int a, int b) {
     return static_cast<std::int32_t>(static_cast<std::uint32_t>(a) * static_cast<std::uint32_t>(b) << 4);
 }
 
-// `fild dword i; fadd dword [f]; fstp dword [out]`, on the x87 as the original
-// does it (the precision control the game set rounds the sum, fstp to float).
+// The x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X3): one call for each instruction, in the original's order
+// (0x4EAD92..0x4EAE0D), under the game's control word 0x027F; a float operand
+// in memory through the header's pointer forms, read as its bits.
+namespace x87 = bof3::x87;
+
+// `fild dword i; fadd dword [f]; fstp dword [out]`
 void AddIntToFloat(unsigned char* out, int i, const unsigned char* f) {
-    __asm__ volatile("fildl %1\n\tfadds %2\n\tfstps %0"
-                     : "=m"(*reinterpret_cast<float*>(out))
-                     : "m"(i), "m"(*reinterpret_cast<const float*>(f))
-                     : "st");
+    x87::Fstp(out, x87::Fadd(x87::Fild(i), f));
 }
 
 // `fld dword [f]; fst [a]; fst [b]; fstp [c]`: one float through the x87 into
