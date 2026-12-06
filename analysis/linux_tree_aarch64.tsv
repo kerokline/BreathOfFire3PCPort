@@ -5,7 +5,6 @@
 src/game/battle/battle_3.cpp	type	1
 src/game/core/mode_tasks.cpp	type	2
 src/game/core/sound.cpp	type	4
-src/game/core/task.cpp	name	4
 src/game/effect/effect_kind_06.cpp	asm	1
 src/game/effect/frame_callees.cpp	asm	1
 src/game/field/area_map.cpp	asm	1
@@ -26,7 +25,4 @@ src/game/scenario/scena_15.cpp	type	1
 src/game/text/text.cpp	asm	1
 src/hook/crash_posix.cpp	name	14
 src/hook/exe_host_posix.cpp	name	3
-src/hook/snapshot.cpp	type	6
-src/hook/task_census.cpp	name	6
-src/hook/task_guard.cpp	name	16
 src/os/posix/placed.cpp	type	1
