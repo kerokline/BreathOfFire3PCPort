@@ -6,5 +6,3 @@ src/game/platform/d3d.cpp	type	3
 src/game/platform/magic_080.cpp	type	4
 src/game/platform/win_main.cpp	type	3
 src/hook/crash_posix.cpp	name	14
-src/hook/exe_host_posix.cpp	name	3
-src/os/posix/placed.cpp	type	1
