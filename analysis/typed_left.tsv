@@ -11864,8 +11864,6 @@ src/game/effect/effect_kind_18_sub_45.cpp	Vertices	record	At	table + 4 * sub	0	-
 src/game/effect/effect_kind_18_sub_45.cpp	EffectKind18Sub45_DrawRing	global	SetUL	at::kScreenY	0	0x903824	-	type	at::kScreenY 0x903824 MapView_ScreenXY+0x4	b0
 src/game/effect/effect_kind_18_sub_45.cpp	EffectKind18Sub45_DrawRing	global	SetUL	at::kScreenZ	0	0x903828	-	type	at::kScreenZ 0x903828 Effect6c_OffsetX	b0
 src/game/effect/effect_kind_18_sub_45.cpp	EffectKind18Sub45_DrawRing	global	-	at::kRingUv	0	0x65eed8	-	no-entry	at::kRingUv 0x65eed8 -	b0
-src/game/effect/effect_kind_18_sub_45.cpp	EffectKind18Sub45_DrawRing	global	D	at::kScreenY	0	0x903824	-	accessor	at::kScreenY 0x903824 MapView_ScreenXY+0x4	b0
-src/game/effect/effect_kind_18_sub_45.cpp	EffectKind18Sub45_DrawRing	global	D	at::kScreenZ	0	0x903828	-	accessor	at::kScreenZ 0x903828 Effect6c_OffsetX	b0
 src/game/effect/effect_kind_18_sub_45.cpp	EffectKind18Sub45_DrawRing	global	At	at::kRingUv	0	0x65eed8	-	no-entry	at::kRingUv 0x65eed8 -	b0
 src/game/effect/effect_kind_18_sub_51.cpp	F	record	SetWord	Vertices() + offset	0	-	via=Vertices	computed	SetWord(Vertices() + -): the offset is not a constant	b1-effect
 src/game/effect/effect_kind_18_sub_51.cpp	F	record	At	table + 4 * sub	0	-	-	computed	At(table + -): the offset is not a constant	b1-effect
@@ -11911,7 +11909,6 @@ src/game/effect/effect_kind_18_sub_59.cpp	EffectKind18Sub59_DrawRing	global	-	at
 src/game/effect/effect_kind_18_sub_59.cpp	EffectKind18Sub59_DrawRing	global	-	at::kRadii59	2	0x65ef30	-	no-entry	at::kRadii59 0x65ef30 -	b0
 src/game/effect/effect_kind_18_sub_59.cpp	EffectKind18Sub59_DrawRing	global	-	at::kHeights59	3	0x65ef3c	-	no-entry	at::kHeights59 0x65ef3c -	b0
 src/game/effect/effect_kind_18_sub_59.cpp	EffectKind18Sub59_DrawRing	global	-	at::kRadii59	3	0x65ef30	-	no-entry	at::kRadii59 0x65ef30 -	b0
-src/game/effect/effect_kind_18_sub_59.cpp	EffectKind18Sub59_DrawRing	global	D	at::kScreenY	0	0x903824	-	accessor	at::kScreenY 0x903824 MapView_ScreenXY+0x4	b0
 src/game/effect/effect_kind_18_sub_59.cpp	EffectKind18Sub59_DrawRing	record	SetWord	q + 0x2A	0	-	-	family	SetWord(q + 0x2a): local q declared after	b1-effect
 src/game/effect/effect_kind_18_sub_59.cpp	EffectKind18Sub59_DrawRing	record	SetWord	q + 0x16	0	-	-	family	SetWord(q + 0x16): local q declared after	b1-effect
 src/game/effect/effect_kind_18_sub_59.cpp	EffectKind18Sub59_DrawRing	global	At	at::kShades59	0	0x65ef0c	-	no-entry	at::kShades59 0x65ef0c -	b0
@@ -11920,7 +11917,6 @@ src/game/effect/effect_kind_18_sub_59.cpp	EffectKind18Sub59_DrawRing	record	SetU
 src/game/effect/effect_kind_18_sub_59.cpp	EffectKind18Sub59_DrawRing	record	SetUL	q + 0x4C	0	-	base=Gfx_PacketNext	no-struct	SetUL(q + 0x4c): local q = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
 src/game/effect/effect_kind_18_sub_59.cpp	EffectKind18Sub59_DrawRing	global	At	at::kRadii59	0	0x65ef30	-	no-entry	at::kRadii59 0x65ef30 -	b0
 src/game/effect/effect_kind_18_sub_59.cpp	EffectKind18Sub59_DrawRing	global	At	at::kRadii59	1	0x65ef30	-	no-entry	at::kRadii59 0x65ef30 -	b0
-src/game/effect/effect_kind_18_sub_59.cpp	EffectKind18Sub59_DrawRing	global	D	at::kScreenY	1	0x903824	-	accessor	at::kScreenY 0x903824 MapView_ScreenXY+0x4	b0
 src/game/effect/effect_kind_18_sub_59.cpp	EffectKind18Sub59_DrawRing	global	At	at::kHeights59	0	0x65ef3c	-	no-entry	at::kHeights59 0x65ef3c -	b0
 src/game/effect/effect_kind_18_sub_59.cpp	EffectKind18Sub59_DrawRing	global	At	Effect6c_GlowXY_addr	0	0x903838	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Effect6c_GlowXY_addr - -)	c4-tc
 src/game/effect/effect_kind_18_sub_59.cpp	EffectKind18Sub59_DrawRing	global	D	at::kGlowXY	0	0x903838	-	accessor	at::kGlowXY 0x903838 Effect6c_GlowXY	b0
@@ -12174,18 +12170,6 @@ src/game/effect/effect_kind_21.cpp	EffectKind26_Widen	record	Word	s + 0xC	0	-	vi
 src/game/effect/effect_kind_27.cpp	S	record	At	table + 4 * state	0	-	-	computed	At(table + -): the offset is not a constant	b1-effect
 src/game/effect/effect_kind_28.cpp	Dispatch	record	At	table + 4 * state	0	-	param	computed	At(table + -): the offset is not a constant	b1-effect
 src/game/effect/effect_kind_28.cpp	Shade3	record	At	table + 3u * S()[6] + k	0	-	-	computed	At(table + -): the offset is not a constant	b1-effect
-src/game/effect/effect_kind_28.cpp	DrawBeam	record	D	p + 0x14	0	-	base=Gfx_PacketNext	no-struct	D(p + 0x14): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_28.cpp	DrawBeam	record	D	p + 8	0	-	base=Gfx_PacketNext	no-struct	D(p + 0x8): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_28.cpp	DrawBeam	record	D	p + 0x18	0	-	base=Gfx_PacketNext	no-struct	D(p + 0x18): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_28.cpp	DrawBeam	record	D	p + 0xC	0	-	base=Gfx_PacketNext	no-struct	D(p + 0xc): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_28.cpp	DrawBeam	record	D	p + 0xC	1	-	base=Gfx_PacketNext	no-struct	D(p + 0xc): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_28.cpp	DrawBeam	record	D	p + 8	1	-	base=Gfx_PacketNext	no-struct	D(p + 0x8): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_28.cpp	DrawBeam	record	D	p + 0x18	1	-	base=Gfx_PacketNext	no-struct	D(p + 0x18): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_28.cpp	DrawBeam	record	D	p + 0x14	1	-	base=Gfx_PacketNext	no-struct	D(p + 0x14): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_28.cpp	DrawBeam	record	D	p + 0x18	2	-	base=Gfx_PacketNext	no-struct	D(p + 0x18): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_28.cpp	DrawBeam	record	D	p + 0x14	2	-	base=Gfx_PacketNext	no-struct	D(p + 0x14): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_28.cpp	DrawBeam	record	D	p + 0xC	2	-	base=Gfx_PacketNext	no-struct	D(p + 0xc): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_28.cpp	DrawBeam	record	D	p + 8	2	-	base=Gfx_PacketNext	no-struct	D(p + 0x8): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
 src/game/effect/effect_kind_28.cpp	EffectKind28_Run	global	At	Cond_Flags_addr + 0xa0	0	0x904030	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_Flags_addr - -)	c4-tc
 src/game/effect/effect_kind_28.cpp	EffectKind28_WaitFlag	global	At	Cond_Flags_addr + 0xa0	0	0x904030	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_Flags_addr - -)	c4-tc
 src/game/effect/effect_kind_28.cpp	EffectKind28_Beam	global	At	Cond_Flags_addr + 0xa0	0	0x904030	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_Flags_addr - -)	c4-tc
@@ -12223,18 +12207,6 @@ src/game/effect/effect_kind_29.cpp	EffectKind29_DrawSegments	record	UL	a + 4 * i
 src/game/effect/effect_kind_29.cpp	EffectKind29_DrawSegments	record	UL	b + 4 * i	0	-	-	computed	UL(a + -): the offset is not a constant	b1-effect
 src/game/effect/effect_kind_2a.cpp	Dispatch	record	At	table + 4 * state	0	-	param	computed	At(table + -): the offset is not a constant	b1-effect
 src/game/effect/effect_kind_2a.cpp	Shade3	record	At	table + 3u * S()[6] + k	0	-	-	computed	At(table + -): the offset is not a constant	b1-effect
-src/game/effect/effect_kind_2a.cpp	DrawBeam	record	D	p + 0x14	0	-	base=Gfx_PacketNext	no-struct	D(p + 0x14): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_2a.cpp	DrawBeam	record	D	p + 8	0	-	base=Gfx_PacketNext	no-struct	D(p + 0x8): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_2a.cpp	DrawBeam	record	D	p + 0x18	0	-	base=Gfx_PacketNext	no-struct	D(p + 0x18): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_2a.cpp	DrawBeam	record	D	p + 0xC	0	-	base=Gfx_PacketNext	no-struct	D(p + 0xc): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_2a.cpp	DrawBeam	record	D	p + 0xC	1	-	base=Gfx_PacketNext	no-struct	D(p + 0xc): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_2a.cpp	DrawBeam	record	D	p + 8	1	-	base=Gfx_PacketNext	no-struct	D(p + 0x8): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_2a.cpp	DrawBeam	record	D	p + 0x18	1	-	base=Gfx_PacketNext	no-struct	D(p + 0x18): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_2a.cpp	DrawBeam	record	D	p + 0x14	1	-	base=Gfx_PacketNext	no-struct	D(p + 0x14): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_2a.cpp	DrawBeam	record	D	p + 0x18	2	-	base=Gfx_PacketNext	no-struct	D(p + 0x18): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_2a.cpp	DrawBeam	record	D	p + 0x14	2	-	base=Gfx_PacketNext	no-struct	D(p + 0x14): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_2a.cpp	DrawBeam	record	D	p + 0xC	2	-	base=Gfx_PacketNext	no-struct	D(p + 0xc): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
-src/game/effect/effect_kind_2a.cpp	DrawBeam	record	D	p + 8	2	-	base=Gfx_PacketNext	no-struct	D(p + 0x8): local p = Gfx_PacketNext (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
 src/game/effect/effect_kind_2a.cpp	PushBlocked	global	At	ObjTrio_addr + at::kObjStride * m	0	0x802d40	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (ObjTrio_addr - -)	c4-tc
 src/game/effect/effect_kind_2a.cpp	EffectKind2A_Run	global	At	Cond_Flags_addr + 0xa0	0	0x904030	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_Flags_addr - -)	c4-tc
 src/game/effect/effect_kind_2a.cpp	EffectKind2A_Beam	global	At	Cond_Flags_addr + 0xa0	0	0x904030	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Cond_Flags_addr - -)	c4-tc
@@ -12331,7 +12303,6 @@ src/game/effect/effect_kind_2d.cpp	EffectDrops_Launch	record	SetD	drop + 4	0	-	-
 src/game/effect/effect_kind_2d.cpp	EffectDrops_Launch	record	D	q + 4	0	-	via=S	family	D(q + 0x4): local q = S() + 0xC	b1-effect
 src/game/effect/effect_kind_2d.cpp	EffectDrops_Launch	record	SetUL	drop + 8	0	-	-	no-struct	SetUL(drop + 0x8): parameter drop of EffectDrops_Launch (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
 src/game/effect/effect_kind_2d.cpp	EffectDrops_Launch	record	UL	q + 8	0	-	via=S	family	UL(q + 0x8): local q = S() + 0xC	b1-effect
-src/game/effect/effect_kind_2d.cpp	EffectDrops_Launch	record	D	drop + 4	0	-	-	no-struct	D(drop + 0x4): parameter drop of EffectDrops_Launch (a GPU packet, vertex or particle pool: no records.h struct)	b1-effect
 src/game/effect/effect_kind_2e.cpp	S	record	At	table + 4 * state	0	-	-	computed	At(table + -): the offset is not a constant	b1-effect
 src/game/effect/effect_kind_2e.cpp	Pool	global	At	EffectKind30_Shards_addr + stride * i	0	0x92bf80	-	expr	the address is part of a larger expression typed_convert does not rewrite (EffectKind30_Shards_addr - -)	c4-tc
 src/game/effect/effect_kind_2e.cpp	SparkCentreFromExtra	global	At	at::kSparkCentre	0	0x92d380	-	no-entry	at::kSparkCentre 0x92d380 -	b0
@@ -14482,6 +14453,7 @@ src/game/effect/effect_specks.cpp	EffectSpecks_Move	record	Long	S() + 0x3C	0	-	v
 src/game/effect/effect_specks.cpp	EffectSpecks_Draw	record	UL	speck + 4	0	-	param	family	UL(speck + 0x4): parameter speck of EffectSpecks_Draw	b1-effect
 src/game/effect/effect_specks.cpp	EffectSpecks_Draw	record	UL	speck + 8	0	-	param	family	UL(speck + 0x8): parameter speck of EffectSpecks_Draw	b1-effect
 src/game/effect/effect_x2e_fuzz.cpp	-	global	-	effect_2c::at::kPixels	0	0x92ec80	-	no-entry	at::kPixels 0x92ec80 -	b0
+src/game/effect/effect_x3f_fuzz.cpp	-	global	-	at::kPoolEnd	0	0x92d410	-	no-entry	at::kPoolEnd 0x92d410 -	b0
 src/game/effect/effect_x87c_fuzz.cpp	TrailPoint	global	Mem	EffectKind30_Shards_addr + effect_3d::at::kTrailStride * i	0	0x92bf80	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (EffectKind30_Shards_addr - -)	c4-tc
 src/game/effect/effect_x87c_fuzz.cpp	Seed	record	SetLong	e + 0x64	0	-	via=Rec	layout-copy	a copy of a file-local helper the source-layout round's mover made (its readers moved to several files); the original's rows give: harness, pad	stage-b
 src/game/effect/effect_x87c_fuzz.cpp	Seed	record	Long	e + 0x18	0	-	via=Rec	layout-copy	a copy of a file-local helper the source-layout round's mover made (its readers moved to several files); the original's rows give: harness, platform	stage-b
@@ -20870,6 +20842,11 @@ src/game/magic/magic_steal_fuzz.cpp	Seed	global	Mem	SkillSteal_RateTable_addr	0	
 src/game/magic/magic_steal_fuzz.cpp	Seed	global	Mem	mh::at::kActor	0	0x904b34	-	no-entry	mh::at::kActor 0x904b34 -	b0
 src/game/magic/magic_steal_fuzz.cpp	Seed	global	Mem	SkillSteal_RateTable_addr	1	0x65c204	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (SkillSteal_RateTable_addr - -)	c4-tc
 src/game/magic/magic_steal_fuzz.cpp	SelfTest	global	Mem	SkillSteal_RateTable_addr	0	0x65c204	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (SkillSteal_RateTable_addr - -)	c4-tc
+src/game/magic/magic_x3f_fuzz.cpp	DepthF	global	Mem	KaiserMote_Pool_addr + (i % kMotes) * kMoteStride	0	0x6a4e38	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (KaiserMote_Pool_addr - -)	x87-x3f
+src/game/magic/magic_x3f_fuzz.cpp	Seed	global	SetPointer	Gfx_PacketNext_addr	0	0x7e0670	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (Gfx_PacketNext_addr - -)	c4-tc
+src/game/magic/magic_x3f_fuzz.cpp	Seed	global	SetPointer	KaiserMote_Current_addr	0	0x6a5678	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (typed_convert keeps the accessor) (KaiserMote_Current_addr - -)	c4-tc
+src/game/magic/magic_x3f_fuzz.cpp	Seed	global	Mem	Draw_OtSlot_addr	0	0x92bf19	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (Draw_OtSlot_addr - -)	x87-x3f
+src/game/magic/magic_x3f_fuzz.cpp	Seed	global	Mem	Sprite_DrawListCount_addr	0	0x8034f0	-	harness	a fuzz or harness file: its seeds and probes read and write raw addresses on purpose (Sprite_DrawListCount_addr - -)	x87-x3f
 src/game/magic/magma_breath_record.cpp	Sc	global	Pointer	BattleE2_Owner_addr	0	0x93b940	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (BattleE2_Owner_addr - -)	c4-tc
 src/game/magic/magma_breath_record.cpp	Sc	global	Mem	at::kTarget	0	0x904b44	-	no-entry	at::kTarget 0x904b44 -	b0
 src/game/magic/magma_breath_record.cpp	Sc	global	Mem	kS	0	0x903850	-	no-entry	kS 0x903850 -	b0
