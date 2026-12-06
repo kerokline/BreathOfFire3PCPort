@@ -121,7 +121,7 @@ backlog worked through.
    the notes `releases/v0.1.2-beta.2.md` (PR #304) describe a release that was never tagged and list only the fixes to
    2026-11-30. **What 1.0 holds** (call 6): the [`owner-review.md`](owner-review.md) backlog worked through; a
    quicksave of any 1.x build loads in every later one; the owner's play to the ending on Windows, Linux x86-64 and
-   ARM64 Linux (the Pi); the macOS build on the owner's Mac; **Android handhelds with physical controls** (discussion
+   ARM64 Linux (the Pi); the macOS build on the owner's Mac; **the owner's Switch running LineageOS (Android; said 2026-12-06, nothing of ours run on it; IDEAS I75's device note)**; **Android handhelds with physical controls** (discussion
    #291's AYN Odin 2 Portal, whose owner offered to test; issue #292), after macOS - the engine as a `.so` in SDL's
    Android project, a sideloaded APK, no touch layer. Android phone apps (touch controls) come after 1.0.
 
