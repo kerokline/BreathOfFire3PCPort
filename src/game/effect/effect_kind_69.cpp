@@ -68,17 +68,14 @@ void AddWord(U a, U d) { SetWord(At(a), W(a) + d); }
 // round to nearest, 53 bits).
 // `fild dword [v]; fstp dword [o]`: the integer rounded once, to a float
 void Fild(U v, void* o) {
-    const float r = bof3::x87::Fstp(bof3::x87::Fild(static_cast<std::int32_t>(v)));
-    std::memcpy(o, &r, sizeof r);
+    bof3::x87::Fstp(o, bof3::x87::Fild(static_cast<std::int32_t>(v)));
 }
 
 // `fld dword [a]; call _ftol` (the CRT's 0x5B9550: truncation toward zero to
 // 64 bits; NaN and out-of-range the integer indefinite, whose low dword is 0) -
 // the low dword, x87_ops.h's Ftol.
 U FldFtol(const void* a) {
-    float m;
-    std::memcpy(&m, a, sizeof m);
-    return bof3::x87::Ftol(bof3::x87::Fld(m));
+    return bof3::x87::Ftol(bof3::x87::Fld(a));
 }
 
 // `fld dword [c]; fcomp dword [y]; fnstsw ax; test ah, 1`: C0 - c below y, or
