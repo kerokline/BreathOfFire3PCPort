@@ -4,7 +4,11 @@
     python tools/width_census.py                 # write analysis/width_census.tsv, print the counts
     python tools/width_census.py --out FILE      # write elsewhere
     python tools/width_census.py --counts        # print the counts only, write nothing
-    python tools/width_census.py --check         # fail on a live site the committed file does not list
+    python tools/width_census.py --check         # fail on a live site the committed file does not list,
+                                                 # or a live asm block / aarch64 #error with no ARM64
+                                                 # standing in analysis/arm64_standings.tsv, or a
+                                                 # standing no block takes (the ARM64 section below)
+    python tools/width_census.py --arm64         # the ARM64 standings, joined with today's lines
     python tools/width_census.py --list CLASS    # print every site of one class, write nothing
     python tools/width_census.py --list long_double   # every live use of long double, by file (the x87 round)
     python tools/width_census.py --based         # the based view: write analysis/based_census.tsv and
@@ -2213,6 +2217,263 @@ def based_main(a, sites):
 
 
 # --------------------------------------------------------------------------
+# The ARM64 standings (unit A0-c of the ARM64 Linux round)
+# --------------------------------------------------------------------------
+#
+# docs/arm64-linux-round.md 1.2 and 1.3, wave A0's census: every live asm
+# block that is not a control-word block (class asm, detail not cw; the cw
+# blocks are tools/x87_blocks.py's) and every #error an aarch64 Linux build
+# reaches by its #if arms has a hand-read standing in analysis/arm64_standings.tsv:
+#
+#   needs_form      (a) an aarch64 build reaches no form of it: the block's
+#                   arms are x86 and the arm an aarch64 build takes is an
+#                   #error, or the block is in no arm at all. `where` names
+#                   the wave A1 unit that writes the form (A1-t, A1-c, A1-e,
+#                   A1-h, A1-m), `why` the #error or the reason
+#   other_arm       (b) the block sits in an x86 arm; the arm an aarch64 build
+#                   takes holds C++ or an aarch64 form: `where` names that
+#                   arm's file:line
+#   windows         (c) the file or the arm is Windows only: `where` names the
+#                   guard or the build list that keeps it out of a Linux build
+#   arm64_form      the block is itself the aarch64 form (in an
+#                   `#elif defined(__aarch64__)` arm)
+#   no_instruction  the template holds no instruction (an empty barrier, an
+#                   asm label): it compiles for any target
+#
+# A row is keyed as --check keys a census site, by (kind, file, detail,
+# token, the line's text), not the line number; two blocks with one key are
+# two rows. --check fails on a block or an #error with no row (a new one, or
+# one whose line's text changed), and on a row that no block or #error takes
+# (an orphan: the site was rewritten or removed, and its row must go with it
+# - so the count of needs_form falls only on purpose, as the waves write the
+# forms). The `line` column is where the row was read; it is not keyed.
+
+ARM64_STANDINGS = 'analysis/arm64_standings.tsv'
+ARM64_HDR = ['kind', 'file', 'line', 'detail', 'token', 'expr', 'standing', 'where', 'why']
+ARM64_KINDS = ('needs_form', 'other_arm', 'windows', 'arm64_form', 'no_instruction')
+ARM64_UNITS = ('A1-t', 'A1-c', 'A1-e', 'A1-h', 'A1-m')
+# The preprocessor's view of an aarch64 Linux build (the based image: every
+# 64-bit tree is based since stage D). A macro in neither set is unknown, and
+# an arm that depends on it counts as reachable: the scan over-lists, never
+# under-lists.
+AARCH64_DEFINED = {'__aarch64__', '__linux__', '__unix__', '__ELF__', '__LP64__', '__clang__', '__GNUC__',
+                   '__cplusplus', 'BOF3X_BASED'}
+AARCH64_UNDEFINED = {'__i386__', '__x86_64__', '__amd64__', '_WIN32', '_WIN64', '_M_IX86', '_M_X64', '_M_AMD64',
+                     '_M_ARM64', '_MSC_VER', '__MINGW32__', '__MINGW64__', '__APPLE__', '__arm__', '_ILP32'}
+AARCH64_VALUES = {'UINTPTR_MAX': 0xFFFFFFFFFFFFFFFF, 'SIZE_MAX': 0xFFFFFFFFFFFFFFFF, '__SIZEOF_POINTER__': 8}
+
+
+def _pp_tokens(s):
+    return re.findall(r'0[xX][0-9a-fA-F]+[uUlL]*|\d+[uUlL]*|[A-Za-z_]\w*|&&|\|\||==|!=|<=|>=|[()!<>+\-*/,]', s)
+
+
+def pp_eval(expr):
+    """An #if condition for an aarch64 Linux build: 1, 0, or None (unknown)."""
+    toks = _pp_tokens(expr)
+    pos = [0]
+
+    def peek():
+        return toks[pos[0]] if pos[0] < len(toks) else None
+
+    def take():
+        t = peek()
+        pos[0] += 1
+        return t
+
+    def primary():
+        t = take()
+        if t is None:
+            return None
+        if t == '(':
+            v = lor()
+            if peek() == ')':
+                take()
+            return v
+        if t == '!':
+            v = primary()
+            return None if v is None else int(not v)
+        if t == '-':
+            v = primary()
+            return None if v is None else -v
+        if t == 'defined':
+            paren = peek() == '('
+            if paren:
+                take()
+            name = take()
+            if paren and peek() == ')':
+                take()
+            return 1 if name in AARCH64_DEFINED else 0 if name in AARCH64_UNDEFINED else None
+        if re.match(r'\d', t):
+            return int(re.sub(r'[uUlL]+$', '', t), 0)
+        if t in AARCH64_VALUES:
+            return AARCH64_VALUES[t]
+        if t in AARCH64_UNDEFINED:
+            return 0   # an undefined name in #if is 0
+        if peek() == '(':   # a function-like macro or __has_include: unknown
+            depth = 0
+            while peek() is not None:
+                x = take()
+                depth += x == '('
+                depth -= x == ')'
+                if depth == 0:
+                    break
+        return None
+
+    def cmp():
+        a = primary()
+        while peek() in ('==', '!=', '<', '>', '<=', '>='):
+            op, b = take(), primary()
+            a = None if a is None or b is None else int({'==': a == b, '!=': a != b, '<': a < b, '>': a > b,
+                                                          '<=': a <= b, '>=': a >= b}[op])
+        return a
+
+    def land():
+        a = cmp()
+        while peek() == '&&':
+            take()
+            b = cmp()
+            a = 0 if a == 0 or b == 0 else (None if a is None or b is None else 1)
+        return a
+
+    def lor():
+        a = land()
+        while peek() == '||':
+            take()
+            b = land()
+            a = 1 if (a not in (0, None)) or (b not in (0, None)) else (None if a is None or b is None else 0)
+        return a
+
+    v = lor()
+    return v if v is None else int(bool(v))
+
+
+def aarch64_errors(files):
+    """Each #error an aarch64 Linux build reaches by its file's #if arms (an
+    unknown condition counts as reachable): rows keyed as the asm rows are."""
+    rows = []
+    for f in files:
+        if standing_of(f.rel) != 'live':
+            continue
+        raw = f.raw.split('\n')
+        # each frame: [this arm reachable (1/0/None), an earlier arm was taken for certain, parent reachable]
+        stack = []
+        reach = 1
+        for i, line in enumerate(f.lines, 1):
+            m = re.match(r'\s*#\s*(if|ifdef|ifndef|elif|else|endif|error)\b(.*)', line)
+            if not m:
+                continue
+            d, rest = m.group(1), m.group(2)
+            if d in ('if', 'ifdef', 'ifndef'):
+                if d == 'if':
+                    c = pp_eval(rest.split('//')[0])
+                else:
+                    name = rest.split()[0] if rest.split() else ''
+                    c = 1 if name in AARCH64_DEFINED else 0 if name in AARCH64_UNDEFINED else None
+                    if d == 'ifndef' and c is not None:
+                        c = int(not c)
+                stack.append([c, c == 1, reach])
+                reach = 0 if reach == 0 or c == 0 else (None if reach is None or c is None else 1)
+            elif d in ('elif', 'else') and stack:
+                fr = stack[-1]
+                c = 1 if d == 'else' else pp_eval(rest.split('//')[0])
+                if fr[1]:
+                    c = 0
+                fr[0] = c
+                fr[1] = fr[1] or c == 1
+                parent = fr[2]
+                reach = 0 if parent == 0 or c == 0 else (None if parent is None or c is None else 1)
+            elif d == 'endif' and stack:
+                reach = stack.pop()[2]
+            elif d == 'error' and reach != 0:
+                text = raw[i - 1] if i - 1 < len(raw) else line
+                msg = re.search(r'#\s*error\s+(.*)$', text)
+                rows.append({'kind': 'error', 'file': f.rel, 'line': i, 'detail': '-',
+                             'token': ' '.join((msg.group(1) if msg else '').split())[:120],
+                             'expr': ' '.join(text.split())[:160]})
+    return rows
+
+
+def arm64_rows(sites, files):
+    """The rows that need a standing: the live non-cw asm blocks, then the #errors."""
+    out = [{'kind': 'asm', 'file': r['file'], 'line': r['line'], 'detail': r['detail'], 'token': r['token'],
+            'expr': r['expr']}
+           for r in sites if r['class'] == 'asm' and r['standing'] == 'live' and r['detail'] != 'cw']
+    return out + aarch64_errors(files)
+
+
+def arm64_key(r):
+    return (r['kind'], r['file'], r['detail'], r['token'], r['expr'])
+
+
+def load_arm64(path):
+    """[(line in the file, row)] of analysis/arm64_standings.tsv."""
+    out = []
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding='utf-8') as fh:
+        for ln, line in enumerate(fh, 1):
+            if line.startswith('#') or not line.strip():
+                continue
+            out.append((ln, dict(zip(ARM64_HDR, line.rstrip('\n').split('\t')))))
+    return out
+
+
+def arm64_check(sites, path=ARM64_STANDINGS, show=False):
+    """--check's ARM64 part: 0 when every row has a standing and every standing
+    a row, else 1 (each failure printed). With show, the joined table."""
+    files = dc.load_sources()
+    rows = arm64_rows(sites, files)
+    standings = load_arm64(path)
+    bad = [(ln, s) for ln, s in standings
+           if s.get('standing') not in ARM64_KINDS or s.get('kind') not in ('asm', 'error')
+           or (s.get('standing') == 'needs_form' and s.get('where') not in ARM64_UNITS)
+           or not s.get('where') or not s.get('why')]
+    pool = collections.defaultdict(list)
+    for ln, s in standings:
+        pool[arm64_key(s)].append((ln, s))
+    joined, unread = [], []
+    for r in rows:
+        k = arm64_key(r)
+        if pool[k]:
+            joined.append((r, pool[k].pop(0)[1]))
+        else:
+            unread.append(r)
+    orphans = [x for k in pool for x in pool[k]]
+    blocks = [s for r, s in joined if r['kind'] == 'asm']
+    errors = [s for r, s in joined if r['kind'] == 'error']
+    tally = lambda xs: ', '.join(f'{k} {n}' for k, n in sorted(collections.Counter(x['standing'] for x in xs).items()))
+    units = collections.Counter(s['where'] for r, s in joined if s['standing'] == 'needs_form')
+    print(f"arm64 standings: {len(blocks)} live asm block(s) beside the cw ones ({tally(blocks)}); "
+          f"{len(errors)} #error(s) an aarch64 build reaches ({tally(errors)}); "
+          f"needs_form {sum(units.values())}: " + ', '.join(f'{u} {units[u]}' for u in ARM64_UNITS if units[u]))
+    if show:
+        for r, s in joined:
+            print(f"  {s['standing']:14} {s['where']:28} {r['kind']:5} {r['file']}:{r['line']}  {r['token'][:50]}")
+    rc = 0
+    if bad:
+        print(f'width_census --check: {len(bad)} row(s) of {path} with no standing of {ARM64_KINDS}, or a needs_form '
+              f'with no unit of {ARM64_UNITS}, or no where / why:')
+        for ln, s in bad:
+            print(f"  {path}:{ln}  {s.get('file')}  standing {s.get('standing')!r} where {s.get('where')!r}")
+        rc = 1
+    if unread:
+        print(f'width_census --check: {len(unread)} live asm block(s) or aarch64 #error(s) with no ARM64 standing in '
+              f'{path} - read each and add its row (docs/arm64-linux-round.md 1.2; the standings above this '
+              f'section of tools/width_census.py):')
+        for r in unread:
+            print(f"  {r['kind']:5} {r['detail']:6} {r['file']}:{r['line']}  {r['token'][:60]}  {r['expr'][:90]}")
+        rc = 1
+    if orphans:
+        print(f'width_census --check: {len(orphans)} row(s) of {path} that no live block or #error takes - the site '
+              f'was rewritten or removed (a needs_form that got its form is now other_arm or arm64_form): '
+              f'correct or drop each row:')
+        for ln, s in sorted(orphans, key=lambda x: x[0]):
+            print(f"  {path}:{ln}  {s['standing']:14} {s['where']:6} {s['kind']:5} {s['file']}:{s['line']}  {s['token'][:60]}")
+        rc = 1
+    return rc
+
+
+# --------------------------------------------------------------------------
 # Counts, output, check
 # --------------------------------------------------------------------------
 
@@ -2304,12 +2565,17 @@ def main():
                     help='with --check-based: fail on every bare code-side widening, listed or not (rule 12b after '
                          'stage B\'s waves 1 to 3), not only on one the committed file lacks')
     ap.add_argument('--based-out', default=BASED_OUT)
+    ap.add_argument('--arm64', action='store_true',
+                    help=f'print each live asm block and aarch64 #error with its standing in {ARM64_STANDINGS}, and '
+                         f'fail as --check does on one with no standing or a standing with no site')
     a = ap.parse_args()
     os.chdir(ROOT)
     sites, extra = scan(a.toml)
     if a.based or a.check_based:
         return based_main(a, sites)
     counts = counts_of(sites, extra)
+    if a.arm64:
+        return arm64_check(sites, show=True)
     if a.list:
         k, _, d = a.list.partition(':')
         for r in sites:
@@ -2341,8 +2607,11 @@ def main():
                   f'docs/x87-yield-round.md); if the site is deliberate, rerun tools/width_census.py and commit {a.out}:')
             for (k, d, fl, tok, expr), n in sorted(new, key=lambda x: (x[0][2], lines.get(x[0], 0))):
                 print(f'  {k:12} {d:14} {fl}:{lines[(k, d, fl, tok, expr)]}  {tok[:60]}  (x{n})  {expr[:100]}')
+        rc_arm64 = arm64_check(sites)
+        if new or rc_arm64:
             return 1
-        print('width_census --check: no new width assumption in a live file; ok')
+        print('width_census --check: no new width assumption in a live file, every live asm block and aarch64 '
+              '#error has its ARM64 standing; ok')
         return 0
     for k, v in counts.items():
         print(f'{k}\t{v}')
