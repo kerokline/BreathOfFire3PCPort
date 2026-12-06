@@ -12,6 +12,7 @@
 #include "game/magic_fx_reached_callees.h"
 #include "game/magic_harness.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/records_gpu.h"
@@ -47,15 +48,12 @@ unsigned char* Actor() { return battle_items::At(BattleE2_Owner); }
 
 short S16BattleItems(const unsigned char* at) { return static_cast<short>(battle_items::Word(at)); }
 
-// `fld dword` then the CRT's _ftol 0x5B9550: truncation through a 64-bit
-// fistp, whose NaN and out-of-range answer is the integer indefinite
-// 0x8000000000000000 - so 0 in the low word the caller keeps. As
-// field_frame.cpp's.
-std::uint16_t Ftol16(std::uint32_t bits) {
-    float v;
-    std::memcpy(&v, &bits, sizeof v);
-    if (!(v > -9.2233720368547758e18f && v < 9.2233720368547758e18f)) return 0;   // NaN included
-    return static_cast<std::uint16_t>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
+// `fld dword` then the CRT's _ftol 0x5B9550, the low word kept, in x87_ops.h's
+// calls (the x87 round): x87::Ftol truncates toward zero to 64 bits, whose NaN
+// and out-of-range answer is the integer indefinite 0x8000000000000000 - so 0
+// in the low word. `bits` is the float as memory holds it.
+std::uint16_t FldFtol16(std::uint32_t bits) {
+    return static_cast<std::uint16_t>(bof3::x87::Ftol(bof3::x87::Fld(&bits)));
 }
 
 // `mov al, [eax + 8]; add al, dl; push eax`: the actor's animation byte plus
@@ -573,8 +571,8 @@ extern "C" void __cdecl BattleActor_UpdateScreenXY(void) {
     std::int32_t depth, flag;
     battle_items::g.rtp(v, reinterpret_cast<float*>(p + 8), &depth, &flag);
     battle_items::g.store_depth(reinterpret_cast<float*>(p + 0x10));
-    battle_items::SetWord(Sprite_Current + 0x2E, Ftol16(static_cast<std::uint32_t>(battle_items::Long(p + 8))));
-    battle_items::SetWord(Sprite_Current + 0x30, Ftol16(static_cast<std::uint32_t>(battle_items::Long(p + 0xC))));
+    battle_items::SetWord(Sprite_Current + 0x2E, FldFtol16(static_cast<std::uint32_t>(battle_items::Long(p + 8))));
+    battle_items::SetWord(Sprite_Current + 0x30, FldFtol16(static_cast<std::uint32_t>(battle_items::Long(p + 0xC))));
 }
 
 // original 0x4FBDB0 (PSX 0x800AC73C): unless actor `index` is out
