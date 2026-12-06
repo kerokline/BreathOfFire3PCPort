@@ -17,6 +17,7 @@
 #include "game/map_rim.h"
 #include "game/map_view.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/rest_2a.h"
@@ -104,18 +105,18 @@ void LeaveRequest() {
     Field_Request = 9;
 }
 
-// x87 as the original has it (the game's control word 0x027F: round to
-// nearest, 53 bits).
-// `fild dword [&v]; fst dword [a]; fadd dword [c]; fstp dword [b]`
+// The x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X3): one call for each instruction, in the original's order
+// (0x536F8E..0x537068), under the game's control word 0x027F; a float operand
+// in memory through the header's pointer forms, read as its bits.
+namespace x87 = bof3::x87;
+
+// `fild dword [&v]; fst dword [a]; fadd dword [c]; fstp dword [b]`: the sum
+// from the integer at 53 bits, not from the float stored at a.
 void FildFstFadd(std::int32_t v, unsigned char* a, const unsigned char* c, unsigned char* b) {
-    __asm__ volatile(
-        "fildl %[v]\n\t"
-        "fsts (%[a])\n\t"
-        "fadds (%[c])\n\t"
-        "fstps (%[b])\n\t"
-        :
-        : [v] "m"(v), [a] "r"(a), [c] "r"(c), [b] "r"(b)
-        : "st", "memory");
+    const x87::St s = x87::Fild(v);
+    x87::Fstp(a, s);
+    x87::Fstp(b, x87::Fadd(s, c));
 }
 
 // `fild qword [lo, 0]; fstp dword [a]`
