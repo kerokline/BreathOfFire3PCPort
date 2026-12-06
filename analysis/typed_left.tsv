@@ -13002,7 +13002,7 @@ src/game/effect/effect_kind_4e.cpp	EffectKind4F_Start	record	SetUL	b + 0x34	0	-	
 src/game/effect/effect_kind_4e.cpp	EffectKind4F_Start	record	UL	b + 0x34	0	-	via=Sprite	family	UL(b + 0x34): local b reassigned	b1-effect
 src/game/effect/effect_kind_4e.cpp	EffectKind4F_Start	record	SetUL	b + 0x38	0	-	via=Sprite	family	SetUL(b + 0x38): local b reassigned	b1-effect
 src/game/effect/effect_kind_4e.cpp	EffectKind4F_Start	record	UL	b + 0x38	0	-	via=Sprite	family	UL(b + 0x38): local b reassigned	b1-effect
-src/game/effect/effect_kind_51.cpp	Jump	record	At	table + 4 * index	0	-	param	computed	At(table + -): the offset is not a constant	b1-effect
+src/game/effect/effect_kind_51.cpp	Jump	record	At	table + 4 * index	0	-	-	computed	At(table + -): the offset is not a constant	b1-effect
 src/game/effect/effect_kind_51.cpp	Kind51Wait	global	At	at::kCounter0	0	0x903848	-	no-entry	at::kCounter0 0x903848 -	b0
 src/game/effect/effect_kind_51.cpp	Ring	global	At	EffectKind30_Shards_addr + 0xe0	0	0x92c060	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (EffectKind30_Shards_addr - -)	c4-tc
 src/game/effect/effect_kind_51.cpp	EffectKind52_TrailStart	global	At	at::kTrailSize	0	0x92c49e	-	name	at::kTrailSize 0x92c49e EffectKind30_Shards+0x51e	b0

@@ -2136,37 +2136,19 @@ site	src/game/effect/effect_kind_06.cpp	389	narrow_call	image	live	CameraZoom_St
 site	src/game/effect/effect_kind_06.cpp	433	narrow_call	image	live	EffectKind32_States	AddressOfFieldC1	extern " " void __cdecl EffectKind32_Run(void) { Entry(AddressOfFieldC1(EffectKind32_States), rv::As<records::EffectObject>(Cur())->state, " ")(); }
 site	src/game/effect/effect_kind_06.cpp	472	narrow_call	image	live	EffectKind32_Hops	AddressOfFieldC1	o->step_y = L(move_script::At(AddressOfFieldC1(EffectKind32_Hops) + 8u * o->step));
 site	src/game/effect/effect_kind_06.cpp	474	narrow_call	image	live	EffectKind32_Hops	AddressOfFieldC1	o->work_20 = L(move_script::At(AddressOfFieldC1(EffectKind32_Hops) + 4 + 8u * o->step));
-site	src/game/effect/effect_kind_09.cpp	79	asm	x87	live	flds (%1)	fadds flds fstps	__asm__ volatile("flds (%1)\n\tfadds (%2)\n\tfstps (%0)" : : "r"(o), "r"(a), "r"(c) : "st", "memory");
-site	src/game/effect/effect_kind_09.cpp	84	asm	x87	live	flds (%1)	flds fstps fsubs	__asm__ volatile("flds (%1)\n\tfsubs (%2)\n\tfstps (%0)" : : "r"(o), "r"(a), "r"(c) : "st", "memory");
-site	src/game/effect/effect_kind_09.cpp	89	asm	x87	live	flds (%1)	flds fstps	__asm__ volatile("flds (%1)\n\tfstps (%0)" : : "r"(o), "r"(a) : "st", "memory");
-site	src/game/effect/effect_kind_09.cpp	99	asm	x87	live	fildll %[v]	fadds fildll fistpll fldcw fnstcw movw orb	__asm__ volatile(
-site	src/game/effect/effect_kind_09.cpp	119	asm	x87	live	flds (%[a])	fistpll fldcw flds fnstcw fsubs movw orb	__asm__ volatile(
-site	src/game/effect/effect_kind_09.cpp	165	long_double	spelled	live	long double	-	using LD = long double;
-site	src/game/effect/effect_kind_09.cpp	181	long_double	alias	live	LD	-	LD F(const void* p) {
-site	src/game/effect/effect_kind_09.cpp	182	long_double	alias	live	LD	-	LD r;
-site	src/game/effect/effect_kind_09.cpp	183	asm	x87	live	flds %1	flds	__asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-site	src/game/effect/effect_kind_09.cpp	187	long_double	alias	live	LD	-	LD I(U v) { return static_cast<LD>(static_cast<std::int32_t>(v)); }
-site	src/game/effect/effect_kind_09.cpp	187	long_double	alias	live	LD	-	LD I(U v) { return static_cast<LD>(static_cast<std::int32_t>(v)); }
-site	src/game/effect/effect_kind_09.cpp	189	long_double	alias	live	LD	-	void StF(unsigned char* p, LD v) {
-site	src/game/effect/effect_kind_09.cpp	825	long_double	alias	live	LD	-	const LD h = I(half);
-site	src/game/effect/effect_kind_09.cpp	826	long_double	alias	live	LD	-	const LD side = I(s[6]);
-site	src/game/effect/effect_kind_09.cpp	827	long_double	alias	live	LD	-	const LD x = F(s + 0x74) - h, y = F(s + 0x78) - h;
-site	src/game/effect/effect_kind_09.cpp	846	long_double	alias	live	LD	-	const LD depth = F(s + 0x7C);
-site	src/game/effect/effect_kind_0f.cpp	44	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_0f.cpp	133	narrow_call	image_local	live	FishingText_Label(l.entry)	Key	if (FishingText_On()) return {l.pen, Key(FishingText_Label(l.entry))};
-site	src/game/effect/effect_kind_0f.cpp	136	narrow_call	image_local	live	disc	Key	if (const unsigned char* disc = FishingText_DiscLabel(l.entry)) return {l.pen, Key(disc)};
-site	src/game/effect/effect_kind_0f.cpp	189	asm	x87	live	fildl %1	fildl fstps	__asm__ volatile("fildl %1\n\tfstps (%0)" : : "r"(o), "m"(v) : "st", "memory");
-site	src/game/effect/effect_kind_0f.cpp	194	asm	x87	live	fildl %2	fadds fildl fstps	__asm__ volatile("fildl %2\n\tfadds (%1)\n\tfstps (%0)" : : "r"(o), "r"(c), "m"(v) : "st", "memory");
-site	src/game/effect/effect_kind_0f.cpp	231	narrow_call	image_local	live	a	Key	const U v = Slide(Key(a), a[9]);
-site	src/game/effect/effect_kind_0f.cpp	243	narrow_call	image_local	live	a	Key	const U lists = Slide(Key(a), a[9]) * 45 + 0xA4;
-site	src/game/effect/effect_kind_0f.cpp	318	low32	image	live	Sprite_Current.Native()	Low32	U ScKey() { return Low32(Sprite_Current.Native()); }
-site	src/game/effect/effect_kind_0f.cpp	524	narrow_call	image_local	live	p	Key	U HiRest4f(const void* p) { return Key(p) & 0xFFFF0000u; }
-site	src/game/effect/effect_kind_0f.cpp	996	narrow_call	image_local	live	set	Key	const U x = Hi(Key(set)) | ((W(::bof3::Img(at::kRecord0.v) + 0x2E) + 0xA) & 0xFFFF);
-site	src/game/effect/effect_kind_0f.cpp	1525	narrow_call	image_local	live	s	Key	if (Key(s) != (::bof3::Img(Effect_Objects_addr) + 0x180) && Effect_Objects[3].state <= 3) {
-site	src/game/effect/effect_kind_0f.cpp	1551	narrow_call	image_local	live	a	Key	WindowBox(0x14, Hi(Key(a)) | static_cast<std::uint32_t>(rv::As<records::EffectWork>(a)->work_30), 0x118, 0x13, 0);
-site	src/game/effect/effect_kind_0f.cpp	1611	narrow_call	image_local	live	a	Key	WindowBox(0x14, Hi(Key(a)) | static_cast<std::uint32_t>(rv::As<records::EffectWork>(a)->work_30), 0x118, 0x13, 0);
-site	src/game/effect/effect_kind_0f.cpp	1675	narrow_call	image_local	live	a	Key	eax = Key(a);
-site	src/game/effect/effect_kind_0f.cpp	2026	narrow_call	image_local	live	a	Key	const U v = Slide(Key(a), a[9]);
+site	src/game/effect/effect_kind_0f.cpp	45	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_0f.cpp	134	narrow_call	image_local	live	FishingText_Label(l.entry)	Key	if (FishingText_On()) return {l.pen, Key(FishingText_Label(l.entry))};
+site	src/game/effect/effect_kind_0f.cpp	137	narrow_call	image_local	live	disc	Key	if (const unsigned char* disc = FishingText_DiscLabel(l.entry)) return {l.pen, Key(disc)};
+site	src/game/effect/effect_kind_0f.cpp	234	narrow_call	image_local	live	a	Key	const U v = Slide(Key(a), a[9]);
+site	src/game/effect/effect_kind_0f.cpp	246	narrow_call	image_local	live	a	Key	const U lists = Slide(Key(a), a[9]) * 45 + 0xA4;
+site	src/game/effect/effect_kind_0f.cpp	321	low32	image	live	Sprite_Current.Native()	Low32	U ScKey() { return Low32(Sprite_Current.Native()); }
+site	src/game/effect/effect_kind_0f.cpp	527	narrow_call	image_local	live	p	Key	U HiRest4f(const void* p) { return Key(p) & 0xFFFF0000u; }
+site	src/game/effect/effect_kind_0f.cpp	999	narrow_call	image_local	live	set	Key	const U x = Hi(Key(set)) | ((W(::bof3::Img(at::kRecord0.v) + 0x2E) + 0xA) & 0xFFFF);
+site	src/game/effect/effect_kind_0f.cpp	1528	narrow_call	image_local	live	s	Key	if (Key(s) != (::bof3::Img(Effect_Objects_addr) + 0x180) && Effect_Objects[3].state <= 3) {
+site	src/game/effect/effect_kind_0f.cpp	1554	narrow_call	image_local	live	a	Key	WindowBox(0x14, Hi(Key(a)) | static_cast<std::uint32_t>(rv::As<records::EffectWork>(a)->work_30), 0x118, 0x13, 0);
+site	src/game/effect/effect_kind_0f.cpp	1614	narrow_call	image_local	live	a	Key	WindowBox(0x14, Hi(Key(a)) | static_cast<std::uint32_t>(rv::As<records::EffectWork>(a)->work_30), 0x118, 0x13, 0);
+site	src/game/effect/effect_kind_0f.cpp	1678	narrow_call	image_local	live	a	Key	eax = Key(a);
+site	src/game/effect/effect_kind_0f.cpp	2029	narrow_call	image_local	live	a	Key	const U v = Slide(Key(a), a[9]);
 site	src/game/effect/effect_kind_17.cpp	71	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_17.cpp	73	narrow_call	image_local	live	p	Key	U AddressOf(const void* p) { return Key(p); }
 site	src/game/effect/effect_kind_17.cpp	89	low32	helper_def	live	p	Low32	U AddressOfFieldC1(const void* p) { return Low32(p); }
@@ -2177,26 +2159,20 @@ site	src/game/effect/effect_kind_17.cpp	204	low32	helper_def	live	p	Low32	U Addr
 site	src/game/effect/effect_kind_17.cpp	215	narrow_call	image_local	live	table	AddressOfRest3e	who, state, entries, (unsigned)::bof3::VaOf(AddressOfRest3e(table)));
 site	src/game/effect/effect_kind_17.cpp	700	narrow_call	image	live	Field_DirectionSteps	AddressOfFieldC1	const U dx = L(At(AddressOfFieldC1(Field_DirectionSteps) + 8u * d));
 site	src/game/effect/effect_kind_17.cpp	701	narrow_call	image	live	Field_DirectionSteps	AddressOfFieldC1	const U dz = L(At(AddressOfFieldC1(Field_DirectionSteps) + 4 + 8u * d));
-site	src/game/effect/effect_kind_18.cpp	49	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_18.cpp	123	asm	x87	live	fildl %3	fildl fstps fsts fsubrs	__asm__ volatile("fildl %3\n\tfsubrs (%2)\n\tfsts (%0)\n\tfstps (%1)" : : "r"(o1), "r"(o2), "r"(c), "m"(n) : "st", "memory");
-site	src/game/effect/effect_kind_18.cpp	128	asm	x87	live	fildl %3	fadds fildl fstps fsts	__asm__ volatile("fildl %3\n\tfadds (%2)\n\tfsts (%0)\n\tfstps (%1)" : : "r"(o1), "r"(o2), "r"(c), "m"(n) : "st", "memory");
-site	src/game/effect/effect_kind_18.cpp	168	narrow_call	image	live	EffectKind18_04_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_04_States), EffectKind18_04_States_count);
-site	src/game/effect/effect_kind_18.cpp	265	narrow_call	image	live	EffectKind18_05_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_05_States), EffectKind18_05_States_count);
-site	src/game/effect/effect_kind_18.cpp	398	narrow_call	image	live	EffectKind18_1A_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_1A_States), EffectKind18_1A_States_count);
-site	src/game/effect/effect_kind_18.cpp	464	narrow_call	image	live	EffectKind18_1F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_1F_States), EffectKind18_1F_States_count);
-site	src/game/effect/effect_kind_18.cpp	505	narrow_call	image	live	EffectKind18_06_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_06_States), EffectKind18_06_States_count);
-site	src/game/effect/effect_kind_18.cpp	621	narrow_call	image	live	EffectKind18_07_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_07_States), EffectKind18_07_States_count);
-site	src/game/effect/effect_kind_18.cpp	706	narrow_call	image	live	EffectKind18_08_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_08_States), EffectKind18_08_States_count);
+site	src/game/effect/effect_kind_18.cpp	51	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_18.cpp	172	narrow_call	image	live	EffectKind18_04_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_04_States), EffectKind18_04_States_count);
+site	src/game/effect/effect_kind_18.cpp	269	narrow_call	image	live	EffectKind18_05_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_05_States), EffectKind18_05_States_count);
+site	src/game/effect/effect_kind_18.cpp	402	narrow_call	image	live	EffectKind18_1A_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_1A_States), EffectKind18_1A_States_count);
+site	src/game/effect/effect_kind_18.cpp	468	narrow_call	image	live	EffectKind18_1F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_1F_States), EffectKind18_1F_States_count);
+site	src/game/effect/effect_kind_18.cpp	509	narrow_call	image	live	EffectKind18_06_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_06_States), EffectKind18_06_States_count);
+site	src/game/effect/effect_kind_18.cpp	625	narrow_call	image	live	EffectKind18_07_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_07_States), EffectKind18_07_States_count);
+site	src/game/effect/effect_kind_18.cpp	710	narrow_call	image	live	EffectKind18_08_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_08_States), EffectKind18_08_States_count);
 site	src/game/effect/effect_kind_18_sub_0c.cpp	41	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_18_sub_0c.cpp	107	narrow_call	image	live	EffectKind18Sub0C_States	AddressOf	DispatchEffect5b(" ", AddressOf(EffectKind18Sub0C_States), EffectKind18Sub0C_States_count);
-site	src/game/effect/effect_kind_18_sub_0d.cpp	45	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_18_sub_0d.cpp	166	asm	x87	live	flds (%[p])	fistpll fldcw flds fnstcw movw orb	__asm__ volatile(
-site	src/game/effect/effect_kind_18_sub_0d.cpp	186	asm	x87	live	fildl %[i]	fadds fildl fistpll fldcw fnstcw movw orb	__asm__ volatile(
-site	src/game/effect/effect_kind_18_sub_0d.cpp	207	asm	x87	live	flds (%[p])	fistpll fisubl fldcw flds fnstcw movw orb	__asm__ volatile(
-site	src/game/effect/effect_kind_18_sub_0d.cpp	226	asm	x87	live	flds (%[from])	flds fstps fsts	__asm__ volatile(
-site	src/game/effect/effect_kind_18_sub_0d.cpp	287	narrow_call	image	live	EffectKind18_0A_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_0A_States), EffectKind18_0A_States_count);
-site	src/game/effect/effect_kind_18_sub_0d.cpp	388	narrow_call	image	live	EffectKind18Sub0D_States	AddressOf	DispatchEffect5b(" ", AddressOf(EffectKind18Sub0D_States), EffectKind18Sub0D_States_count);
-site	src/game/effect/effect_kind_18_sub_0d.cpp	573	narrow_call	image	live	EffectKind18Sub0B_States	AddressOf	DispatchEffect5b(" ", AddressOf(EffectKind18Sub0B_States), EffectKind18Sub0B_States_count);
+site	src/game/effect/effect_kind_18_sub_0d.cpp	46	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_18_sub_0d.cpp	241	narrow_call	image	live	EffectKind18_0A_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18_0A_States), EffectKind18_0A_States_count);
+site	src/game/effect/effect_kind_18_sub_0d.cpp	342	narrow_call	image	live	EffectKind18Sub0D_States	AddressOf	DispatchEffect5b(" ", AddressOf(EffectKind18Sub0D_States), EffectKind18Sub0D_States_count);
+site	src/game/effect/effect_kind_18_sub_0d.cpp	527	narrow_call	image	live	EffectKind18Sub0B_States	AddressOf	DispatchEffect5b(" ", AddressOf(EffectKind18Sub0B_States), EffectKind18Sub0B_States_count);
 site	src/game/effect/effect_kind_18_sub_0e.cpp	43	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_18_sub_0e.cpp	134	narrow_call	image	live	EffectKind18Sub0E_States	AddressOf	DispatchEffect5b(" ", AddressOf(EffectKind18Sub0E_States), EffectKind18Sub0E_States_count);
 site	src/game/effect/effect_kind_18_sub_0e.cpp	260	narrow_call	image	live	EffectKind18Sub13_States	AddressOf	DispatchEffect5b(" ", AddressOf(EffectKind18Sub13_States), EffectKind18Sub13_States_count);
@@ -2211,16 +2187,14 @@ site	src/game/effect/effect_kind_18_sub_0f.cpp	485	narrow_call	image	live	Effect
 site	src/game/effect/effect_kind_18_sub_0f.cpp	487	narrow_call	image	live	EffectKind18Sub50_Flags	AddressOf	const unsigned char flag = Sub50Byte(kWho, AddressOf(EffectKind18Sub50_Flags), s[0xB]);
 site	src/game/effect/effect_kind_18_sub_0f.cpp	505	narrow_call	image	live	EffectKind18Sub50_Flags	AddressOf	if (!SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0x48), Sub50Byte(kWho, AddressOf(EffectKind18Sub50_Flags), s[0xB]))) {
 site	src/game/effect/effect_kind_18_sub_0f.cpp	540	narrow_call	image	live	EffectKind18Sub50_Flags	AddressOf	if (SH_CALL(Flags_Test)(At(::bof3::Img(Cond_Flags_addr) + 0x48), Sub50Byte(" ", AddressOf(EffectKind18Sub50_Flags), s[0xB]))) {
-site	src/game/effect/effect_kind_18_sub_10.cpp	47	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_18_sub_10.cpp	110	asm	x87	live	fildl %[w]	fadds fildl fld flds fstps fsts fsub	__asm__ volatile(
-site	src/game/effect/effect_kind_18_sub_10.cpp	136	asm	x87	live	fildl %[h]	fadd fildl flds fstp fstps fsub	__asm__ volatile(
-site	src/game/effect/effect_kind_18_sub_10.cpp	217	narrow_call	image	live	EffectKind18Sub10_States	AddressOf	DispatchEffect5c(" ", AddressOf(EffectKind18Sub10_States), EffectKind18Sub10_States_count);
-site	src/game/effect/effect_kind_18_sub_10.cpp	342	narrow_call	image	live	EffectKind18Sub56_States	AddressOf	DispatchEffect5c(" ", AddressOf(EffectKind18Sub56_States), EffectKind18Sub56_States_count);
-site	src/game/effect/effect_kind_18_sub_10.cpp	466	narrow_call	image	live	EffectKind18Sub57_States	AddressOf	DispatchEffect5c(" ", AddressOf(EffectKind18Sub57_States), EffectKind18Sub57_States_count);
-site	src/game/effect/effect_kind_18_sub_10.cpp	504	narrow_call	image	live	EffectKind18Sub57_Points	AddressOf	kWho, k, at::kSub57PointCount, (unsigned)AddressOf(EffectKind18Sub57_Points));
-site	src/game/effect/effect_kind_18_sub_10.cpp	505	narrow_call	image	live	EffectKind18Sub57_Points	AddressOf	reco->x = static_cast<U>(Word(At(AddressOf(EffectKind18Sub57_Points) + 4 * k))) << 12;
-site	src/game/effect/effect_kind_18_sub_10.cpp	507	narrow_call	image	live	EffectKind18Sub57_Points	AddressOf	reco->z = static_cast<U>(Word(At(AddressOf(EffectKind18Sub57_Points) + 4 * k + 2))) << 12;
-site	src/game/effect/effect_kind_18_sub_10.cpp	517	narrow_call	image	live	EffectKind18Sub58_States	AddressOf	DispatchEffect5c(" ", AddressOf(EffectKind18Sub58_States), EffectKind18Sub58_States_count);
+site	src/game/effect/effect_kind_18_sub_10.cpp	48	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_18_sub_10.cpp	192	narrow_call	image	live	EffectKind18Sub10_States	AddressOf	DispatchEffect5c(" ", AddressOf(EffectKind18Sub10_States), EffectKind18Sub10_States_count);
+site	src/game/effect/effect_kind_18_sub_10.cpp	317	narrow_call	image	live	EffectKind18Sub56_States	AddressOf	DispatchEffect5c(" ", AddressOf(EffectKind18Sub56_States), EffectKind18Sub56_States_count);
+site	src/game/effect/effect_kind_18_sub_10.cpp	441	narrow_call	image	live	EffectKind18Sub57_States	AddressOf	DispatchEffect5c(" ", AddressOf(EffectKind18Sub57_States), EffectKind18Sub57_States_count);
+site	src/game/effect/effect_kind_18_sub_10.cpp	479	narrow_call	image	live	EffectKind18Sub57_Points	AddressOf	kWho, k, at::kSub57PointCount, (unsigned)AddressOf(EffectKind18Sub57_Points));
+site	src/game/effect/effect_kind_18_sub_10.cpp	480	narrow_call	image	live	EffectKind18Sub57_Points	AddressOf	reco->x = static_cast<U>(Word(At(AddressOf(EffectKind18Sub57_Points) + 4 * k))) << 12;
+site	src/game/effect/effect_kind_18_sub_10.cpp	482	narrow_call	image	live	EffectKind18Sub57_Points	AddressOf	reco->z = static_cast<U>(Word(At(AddressOf(EffectKind18Sub57_Points) + 4 * k + 2))) << 12;
+site	src/game/effect/effect_kind_18_sub_10.cpp	492	narrow_call	image	live	EffectKind18Sub58_States	AddressOf	DispatchEffect5c(" ", AddressOf(EffectKind18Sub58_States), EffectKind18Sub58_States_count);
 site	src/game/effect/effect_kind_18_sub_11.cpp	41	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_18_sub_11.cpp	178	narrow_call	image	live	EffectKind18Sub11_States	AddressOf	DispatchEffect5c(" ", AddressOf(EffectKind18Sub11_States), EffectKind18Sub11_States_count);
 site	src/game/effect/effect_kind_18_sub_11.cpp	194	narrow_call	image	live	EffectKind18Sub11_Tiles	AddressOf	extern " " void __cdecl EffectKind18Sub11_DrawTiles(unsigned y, unsigned shade) { Tiles(AddressOf(EffectKind18Sub11_Tiles), y, shade); }
@@ -2333,11 +2307,10 @@ site	src/game/effect/effect_kind_18_sub_35.cpp	268	narrow_call	image	live	Effect
 site	src/game/effect/effect_kind_18_sub_35.cpp	359	narrow_call	image	live	EffectKind18Sub38_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub38_States), EffectKind18Sub38_States_count);
 site	src/game/effect/effect_kind_18_sub_3b.cpp	45	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_18_sub_3b.cpp	187	narrow_call	image	live	EffectKind18Sub3B_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub3B_States), EffectKind18Sub3B_States_count);
-site	src/game/effect/effect_kind_18_sub_3f.cpp	59	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_18_sub_3f.cpp	155	asm	x87	live	fildl %3	fadds fildl flds fstp fstps	__asm__ volatile("fildl %3\n\tflds (%1)\n\tfadds (%2)\n\t.byte 0xD8, 0xE1\n\tfstps (%0)\n\tfstp %%st(0)"
-site	src/game/effect/effect_kind_18_sub_3f.cpp	438	narrow_call	image	live	EffectKind18Sub24_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub24_States), EffectKind18Sub24_States_count);
-site	src/game/effect/effect_kind_18_sub_3f.cpp	720	narrow_call	image	live	EffectKind18Sub3F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub3F_States), EffectKind18Sub3F_States_count);
-site	src/game/effect/effect_kind_18_sub_3f.cpp	951	narrow_call	image	live	EffectKind18Sub25_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub25_States), EffectKind18Sub25_States_count);
+site	src/game/effect/effect_kind_18_sub_3f.cpp	60	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_18_sub_3f.cpp	441	narrow_call	image	live	EffectKind18Sub24_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub24_States), EffectKind18Sub24_States_count);
+site	src/game/effect/effect_kind_18_sub_3f.cpp	723	narrow_call	image	live	EffectKind18Sub3F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub3F_States), EffectKind18Sub3F_States_count);
+site	src/game/effect/effect_kind_18_sub_3f.cpp	954	narrow_call	image	live	EffectKind18Sub25_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub25_States), EffectKind18Sub25_States_count);
 site	src/game/effect/effect_kind_18_sub_40.cpp	35	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_18_sub_40.cpp	54	narrow_call	image	live	EffectKind18Sub40_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub40_States), EffectKind18Sub40_States_count);
 site	src/game/effect/effect_kind_18_sub_42.cpp	49	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
@@ -2443,9 +2416,8 @@ site	src/game/effect/effect_kind_2a.cpp	38	low32	helper_def	live	p	Low32	U Addre
 site	src/game/effect/effect_kind_2a.cpp	242	narrow_call	image	live	EffectKind2A_States	AddressOf	extern " " void __cdecl EffectKind2A_Run(void) { Dispatch(" ", AddressOf(EffectKind2A_States), EffectKind2A_States_count); }
 site	src/game/effect/effect_kind_2b.cpp	44	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_2b.cpp	84	narrow_call	image	live	EffectKind2B_States	AddressOf	Dispatch(" ", AddressOf(EffectKind2B_States), EffectKind2B_States_count);
-site	src/game/effect/effect_kind_2d.cpp	48	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_2d.cpp	81	asm	x87	live	flds %1	fadds flds fstps	__asm__("flds %1\n\tfadds %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b));
-site	src/game/effect/effect_kind_2d.cpp	155	narrow_call	image	live	EffectKind2D_States	AddressOf	extern " " void __cdecl EffectKind2D_Run(void) { Dispatch(" ", AddressOf(EffectKind2D_States), EffectKind2D_States_count); }
+site	src/game/effect/effect_kind_2d.cpp	49	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_2d.cpp	157	narrow_call	image	live	EffectKind2D_States	AddressOf	extern " " void __cdecl EffectKind2D_Run(void) { Dispatch(" ", AddressOf(EffectKind2D_States), EffectKind2D_States_count); }
 site	src/game/effect/effect_kind_2e.cpp	40	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_2e.cpp	99	narrow_call	image	live	EffectKind2C_States	AddressOf	extern " " void __cdecl EffectKind2C_Run(void) { Dispatch(" ", AddressOf(EffectKind2C_States), EffectKind2C_States_count); }
 site	src/game/effect/effect_kind_2e.cpp	151	narrow_call	image	live	EffectKind2E_States	AddressOf	extern " " void __cdecl EffectKind2E_Run(void) { Dispatch(" ", AddressOf(EffectKind2E_States), EffectKind2E_States_count); }
@@ -2482,143 +2454,51 @@ site	src/game/effect/effect_kind_38.cpp	42	low32	helper_def	live	p	Low32	U Key(c
 site	src/game/effect/effect_kind_38.cpp	44	narrow_call	image_local	live	p	Key	U AddressOf(const void* p) { return Key(p); }
 site	src/game/effect/effect_kind_3b.cpp	46	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_3b.cpp	48	narrow_call	image_local	live	p	Key	U AddressOf(const void* p) { return Key(p); }
-site	src/game/effect/effect_kind_3d.cpp	52	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_3d.cpp	54	narrow_call	image_local	live	p	Key	U AddressOf(const void* p) { return Key(p); }
-site	src/game/effect/effect_kind_3d.cpp	125	long_double	spelled	live	long double	-	using LD = long double;
-site	src/game/effect/effect_kind_3d.cpp	143	low32	helper_def	live	p	Low32	U AddressOfEffect2c(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_3d.cpp	163	long_double	alias	live	LD	-	LD F(const void* p) {
-site	src/game/effect/effect_kind_3d.cpp	164	long_double	alias	live	LD	-	LD r;
-site	src/game/effect/effect_kind_3d.cpp	165	asm	x87	live	flds %1	flds	__asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-site	src/game/effect/effect_kind_3d.cpp	169	long_double	alias	live	LD	-	LD FAt(U a) { return F(At(a)); }
-site	src/game/effect/effect_kind_3d.cpp	171	long_double	alias	live	LD	-	LD I(std::int32_t v) { return static_cast<LD>(v); }
-site	src/game/effect/effect_kind_3d.cpp	171	long_double	alias	live	LD	-	LD I(std::int32_t v) { return static_cast<LD>(v); }
-site	src/game/effect/effect_kind_3d.cpp	173	long_double	alias	live	LD	-	void StF(unsigned char* p, LD v) {
-site	src/game/effect/effect_kind_3d.cpp	181	long_double	alias	live	LD	-	U Ftol(LD v) {
-site	src/game/effect/effect_kind_3d.cpp	182	long_double	literal	live	9223372036854775808.0L	-	if (!(v > -9223372036854775808.0L && v < 9223372036854775808.0L)) return 0;
-site	src/game/effect/effect_kind_3d.cpp	182	long_double	literal	live	9223372036854775808.0L	-	if (!(v > -9223372036854775808.0L && v < 9223372036854775808.0L)) return 0;
-site	src/game/effect/effect_kind_3d.cpp	194	narrow_call	image_local	live	table	AddressOfEffect2c	who, state, entries, (unsigned)AddressOfEffect2c(table));
-site	src/game/effect/effect_kind_3d.cpp	515	long_double	alias	live	LD	-	const LD z0 = F(p0 + 8);
-site	src/game/effect/effect_kind_3d.cpp	522	long_double	alias	live	LD	-	const LD z1 = F(p1 + 8);
-site	src/game/effect/effect_kind_3d.cpp	586	long_double	alias	live	LD	-	const LD z = F(centre + 8);
-site	src/game/effect/effect_kind_3d.cpp	624	long_double	alias	live	LD	-	LD z = F(p0 + 8);
-site	src/game/effect/effect_kind_3d.cpp	735	narrow_call	image_local	live	found	AddressOfEffect2c	SetULEffect2c(::bof3::Img(at::kShardCursor.v), AddressOfEffect2c(found));
-site	src/game/effect/effect_kind_3d.cpp	762	long_double	alias	live	LD	-	const LD depth = FAt(::bof3::Img(EffectKind30_Shards_addr) + 0x300 + 8);
-site	src/game/effect/effect_kind_3d.cpp	772	long_double	alias	live	LD	-	const LD dx = FAt(vn) - FAt(vp);
-site	src/game/effect/effect_kind_3d.cpp	773	long_double	alias	live	LD	-	const LD dy = FAt(vn + 4) - FAt(vp + 4);
-site	src/game/effect/effect_kind_3d.cpp	774	long_double	alias	live	LD	-	const LD px = F(s + 0xC) - FAt(vp);
-site	src/game/effect/effect_kind_3d.cpp	775	long_double	alias	live	LD	-	const LD py = F(s + 0x10) - FAt(vp + 4);
-site	src/game/effect/effect_kind_3d.cpp	776	long_double	alias	live	LD	-	const LD cross = py * dx - px * dy;
-site	src/game/effect/effect_kind_43.cpp	45	long_double	spelled	live	long double	-	using LD = long double;
-site	src/game/effect/effect_kind_43.cpp	73	low32	helper_def	live	p	Low32	U AddressOfEffect2c(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_43.cpp	93	long_double	alias	live	LD	-	LD F(const void* p) {
-site	src/game/effect/effect_kind_43.cpp	94	long_double	alias	live	LD	-	LD r;
-site	src/game/effect/effect_kind_43.cpp	95	asm	x87	live	flds %1	flds	__asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-site	src/game/effect/effect_kind_43.cpp	99	long_double	alias	live	LD	-	LD FAt(U a) { return F(At(a)); }
-site	src/game/effect/effect_kind_43.cpp	101	long_double	alias	live	LD	-	LD I(std::int32_t v) { return static_cast<LD>(v); }
-site	src/game/effect/effect_kind_43.cpp	101	long_double	alias	live	LD	-	LD I(std::int32_t v) { return static_cast<LD>(v); }
-site	src/game/effect/effect_kind_43.cpp	103	long_double	alias	live	LD	-	void StF(unsigned char* p, LD v) {
-site	src/game/effect/effect_kind_43.cpp	111	long_double	alias	live	LD	-	U Ftol(LD v) {
-site	src/game/effect/effect_kind_43.cpp	112	long_double	literal	live	9223372036854775808.0L	-	if (!(v > -9223372036854775808.0L && v < 9223372036854775808.0L)) return 0;
-site	src/game/effect/effect_kind_43.cpp	112	long_double	literal	live	9223372036854775808.0L	-	if (!(v > -9223372036854775808.0L && v < 9223372036854775808.0L)) return 0;
-site	src/game/effect/effect_kind_43.cpp	124	narrow_call	image_local	live	table	AddressOfEffect2c	who, state, entries, (unsigned)AddressOfEffect2c(table));
-site	src/game/effect/effect_kind_43.cpp	153	narrow_call	object_ours	live	g_particles	AddressOfEffect2c	U Particles() { return effect_2c::g_ash_room ? AddressOfEffect2c(g_particles) : ::bof3::Img(at::kPixels.v); }
-site	src/game/effect/effect_kind_43.cpp	312	long_double	alias	live	LD	-	const LD x = (F(o) - I(x0) + I(column)) * FAt(at::kSixteen);
-site	src/game/effect/effect_kind_43.cpp	318	long_double	alias	live	LD	-	const LD y = (F(o + 4) - I(y0) + I(row)) * FAt(at::kSixteen);
-site	src/game/effect/effect_kind_43.cpp	378	long_double	alias	live	LD	-	const LD y = I(speed) + F(p + 8);
-site	src/game/effect/effect_kind_44.cpp	30	long_double	spelled	live	long double	-	using LD = long double;
-site	src/game/effect/effect_kind_44.cpp	56	low32	helper_def	live	p	Low32	U AddressOfEffect2c(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_44.cpp	73	long_double	alias	live	LD	-	LD F(const void* p) {
-site	src/game/effect/effect_kind_44.cpp	74	long_double	alias	live	LD	-	LD r;
-site	src/game/effect/effect_kind_44.cpp	75	asm	x87	live	flds %1	flds	__asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-site	src/game/effect/effect_kind_44.cpp	79	long_double	alias	live	LD	-	LD FAt(U a) { return F(At(a)); }
-site	src/game/effect/effect_kind_44.cpp	81	long_double	alias	live	LD	-	LD I(std::int32_t v) { return static_cast<LD>(v); }
-site	src/game/effect/effect_kind_44.cpp	81	long_double	alias	live	LD	-	LD I(std::int32_t v) { return static_cast<LD>(v); }
-site	src/game/effect/effect_kind_44.cpp	83	long_double	alias	live	LD	-	void StF(unsigned char* p, LD v) {
-site	src/game/effect/effect_kind_44.cpp	91	long_double	alias	live	LD	-	U Ftol(LD v) {
-site	src/game/effect/effect_kind_44.cpp	92	long_double	literal	live	9223372036854775808.0L	-	if (!(v > -9223372036854775808.0L && v < 9223372036854775808.0L)) return 0;
-site	src/game/effect/effect_kind_44.cpp	92	long_double	literal	live	9223372036854775808.0L	-	if (!(v > -9223372036854775808.0L && v < 9223372036854775808.0L)) return 0;
-site	src/game/effect/effect_kind_44.cpp	104	narrow_call	image_local	live	table	AddressOfEffect2c	who, state, entries, (unsigned)AddressOfEffect2c(table));
-site	src/game/effect/effect_kind_44.cpp	298	long_double	alias	live	LD	-	LD y = F(pi + 4);
-site	src/game/effect/effect_kind_44.cpp	305	long_double	alias	live	LD	-	const LD middle = (F(pi) + F(pj)) * FAt(at::kHalf);
-site	src/game/effect/effect_kind_44.cpp	309	long_double	alias	live	LD	-	LD z = F(pi + 8);
-site	src/game/effect/effect_kind_44.cpp	476	narrow_call	image_local	live	found	AddressOfEffect2c	SetULEffect2c(::bof3::Img(at::kSparkCursor.v), AddressOfEffect2c(found));
+site	src/game/effect/effect_kind_3d.cpp	53	low32	helper_def	live	p	Low32	U Key(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_3d.cpp	55	narrow_call	image_local	live	p	Key	U AddressOf(const void* p) { return Key(p); }
+site	src/game/effect/effect_kind_3d.cpp	146	low32	helper_def	live	p	Low32	U AddressOfEffect2c(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_3d.cpp	186	narrow_call	image_local	live	table	AddressOfEffect2c	who, state, entries, (unsigned)AddressOfEffect2c(table));
+site	src/game/effect/effect_kind_3d.cpp	727	narrow_call	image_local	live	found	AddressOfEffect2c	SetULEffect2c(::bof3::Img(at::kShardCursor.v), AddressOfEffect2c(found));
+site	src/game/effect/effect_kind_43.cpp	76	low32	helper_def	live	p	Low32	U AddressOfEffect2c(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_43.cpp	115	narrow_call	image_local	live	table	AddressOfEffect2c	who, state, entries, (unsigned)AddressOfEffect2c(table));
+site	src/game/effect/effect_kind_43.cpp	144	narrow_call	object_ours	live	g_particles	AddressOfEffect2c	U Particles() { return effect_2c::g_ash_room ? AddressOfEffect2c(g_particles) : ::bof3::Img(at::kPixels.v); }
+site	src/game/effect/effect_kind_44.cpp	59	low32	helper_def	live	p	Low32	U AddressOfEffect2c(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_44.cpp	95	narrow_call	image_local	live	table	AddressOfEffect2c	who, state, entries, (unsigned)AddressOfEffect2c(table));
+site	src/game/effect/effect_kind_44.cpp	470	narrow_call	image_local	live	found	AddressOfEffect2c	SetULEffect2c(::bof3::Img(at::kSparkCursor.v), AddressOfEffect2c(found));
 site	src/game/effect/effect_kind_45.cpp	49	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_45.cpp	75	narrow_call	image	live	EffectKind45_States	AddressOf	extern " " void __cdecl EffectKind45_Run(void) { Dispatch(" ", AddressOf(EffectKind45_States), EffectKind45_States_count, 1); }
 site	src/game/effect/effect_kind_46.cpp	43	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_46.cpp	89	narrow_call	image	live	EffectKind46_States	AddressOf	extern " " void __cdecl EffectKind46_Run(void) { Dispatch(" ", AddressOf(EffectKind46_States), EffectKind46_States_count, 1); }
 site	src/game/effect/effect_kind_46.cpp	178	narrow_call	image	live	EffectKind47_States	AddressOf	extern " " void __cdecl EffectKind47_Run(void) { Dispatch(" ", AddressOf(EffectKind47_States), EffectKind47_States_count, 1); }
-site	src/game/effect/effect_kind_48.cpp	61	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_48.cpp	218	long_double	spelled	live	long double	-	using LD = long double;
-site	src/game/effect/effect_kind_48.cpp	238	long_double	alias	live	LD	-	LD F(const void* p) {
-site	src/game/effect/effect_kind_48.cpp	239	long_double	alias	live	LD	-	LD r;
-site	src/game/effect/effect_kind_48.cpp	240	asm	x87	live	flds %1	flds	__asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-site	src/game/effect/effect_kind_48.cpp	244	long_double	alias	live	LD	-	LD I(std::int32_t v) { return static_cast<LD>(v); }
-site	src/game/effect/effect_kind_48.cpp	244	long_double	alias	live	LD	-	LD I(std::int32_t v) { return static_cast<LD>(v); }
-site	src/game/effect/effect_kind_48.cpp	246	long_double	alias	live	LD	-	void StF(unsigned char* p, LD v) {
-site	src/game/effect/effect_kind_48.cpp	253	long_double	alias	live	LD	-	const LD x = F(a), y = F(b);
-site	src/game/effect/effect_kind_48.cpp	320	narrow_call	image	live	EffectKind48_States	AddressOf	extern " " void __cdecl EffectKind48_Run(void) { Dispatch(" ", AddressOf(EffectKind48_States), EffectKind48_States_count, 1); }
-site	src/game/effect/effect_kind_48.cpp	478	narrow_call	image	live	EffectKind49_Variants	AddressOf	Dispatch(" ", AddressOf(EffectKind49_Variants), EffectKind49_Variants_count, 1);
-site	src/game/effect/effect_kind_48.cpp	483	narrow_call	image	live	EffectKind49_V0States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V0States), EffectKind49_V0States_count, 2);
-site	src/game/effect/effect_kind_48.cpp	517	narrow_call	image	live	EffectKind49_V1States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V1States), EffectKind49_V1States_count, 2);
-site	src/game/effect/effect_kind_48.cpp	540	narrow_call	image	live	EffectKind49_V2States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V2States), EffectKind49_V2States_count, 2);
-site	src/game/effect/effect_kind_48.cpp	613	narrow_call	image	live	EffectKind49_V3States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V3States), EffectKind49_V3States_count, 2);
-site	src/game/effect/effect_kind_48.cpp	673	narrow_call	image	live	EffectKind49_V4States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V4States), EffectKind49_V4States_count, 2);
-site	src/game/effect/effect_kind_48.cpp	731	narrow_call	image	live	EffectKind48_State8_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State8_Steps), EffectKind48_State8_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	747	narrow_call	image	live	EffectKind48_State9_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State9_Steps), EffectKind48_State9_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	786	narrow_call	image	live	EffectKind48_State10_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State10_Steps), EffectKind48_State10_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	802	narrow_call	image	live	EffectKind48_State11_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State11_Steps), EffectKind48_State11_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	826	narrow_call	image	live	EffectKind48_State12_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State12_Steps), EffectKind48_State12_Steps_count, 2);
-site	src/game/effect/effect_kind_48.cpp	1480	narrow_call	image	live	EffectKind4A_States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind4A_States), EffectKind4A_States_count, 1);
-site	src/game/effect/effect_kind_4d.cpp	52	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_4d.cpp	62	asm	x87	live	fildl %1	fadds fildl fstps	__asm__ volatile("fildl %1\n\tfadds %2\n\tfstps %0"
+site	src/game/effect/effect_kind_48.cpp	62	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_48.cpp	337	narrow_call	image	live	EffectKind48_States	AddressOf	extern " " void __cdecl EffectKind48_Run(void) { Dispatch(" ", AddressOf(EffectKind48_States), EffectKind48_States_count, 1); }
+site	src/game/effect/effect_kind_48.cpp	495	narrow_call	image	live	EffectKind49_Variants	AddressOf	Dispatch(" ", AddressOf(EffectKind49_Variants), EffectKind49_Variants_count, 1);
+site	src/game/effect/effect_kind_48.cpp	500	narrow_call	image	live	EffectKind49_V0States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V0States), EffectKind49_V0States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	534	narrow_call	image	live	EffectKind49_V1States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V1States), EffectKind49_V1States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	557	narrow_call	image	live	EffectKind49_V2States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V2States), EffectKind49_V2States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	630	narrow_call	image	live	EffectKind49_V3States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V3States), EffectKind49_V3States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	690	narrow_call	image	live	EffectKind49_V4States	AddressOf	Dispatch(" ", AddressOf(EffectKind49_V4States), EffectKind49_V4States_count, 2);
+site	src/game/effect/effect_kind_48.cpp	748	narrow_call	image	live	EffectKind48_State8_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State8_Steps), EffectKind48_State8_Steps_count, 2);
+site	src/game/effect/effect_kind_48.cpp	764	narrow_call	image	live	EffectKind48_State9_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State9_Steps), EffectKind48_State9_Steps_count, 2);
+site	src/game/effect/effect_kind_48.cpp	803	narrow_call	image	live	EffectKind48_State10_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State10_Steps), EffectKind48_State10_Steps_count, 2);
+site	src/game/effect/effect_kind_48.cpp	819	narrow_call	image	live	EffectKind48_State11_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State11_Steps), EffectKind48_State11_Steps_count, 2);
+site	src/game/effect/effect_kind_48.cpp	843	narrow_call	image	live	EffectKind48_State12_Steps	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind48_State12_Steps), EffectKind48_State12_Steps_count, 2);
+site	src/game/effect/effect_kind_48.cpp	1497	narrow_call	image	live	EffectKind4A_States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind4A_States), EffectKind4A_States_count, 1);
+site	src/game/effect/effect_kind_4d.cpp	53	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_4d.cpp	126	narrow_call	image	live	EffectKind4B_States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind4B_States), EffectKind4B_States_count, 1);
 site	src/game/effect/effect_kind_4d.cpp	170	narrow_call	image	live	EffectKind4C_States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind4C_States), EffectKind4C_States_count, 1);
 site	src/game/effect/effect_kind_4d.cpp	309	narrow_call	image_local	live	point	AddressOf	const short slot[2] = {static_cast<short>(size & 0xFFFFu), static_cast<short>(AddressOf(point) >> 16)};
 site	src/game/effect/effect_kind_4d.cpp	408	narrow_call	image	live	EffectKind4D_States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind4D_States), EffectKind4D_States_count, 1);
-site	src/game/effect/effect_kind_4e.cpp	39	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_4e.cpp	75	long_double	spelled	live	long double	-	using LD = long double;
-site	src/game/effect/effect_kind_4e.cpp	89	long_double	alias	live	LD	-	LD X(const unsigned char* p) {
-site	src/game/effect/effect_kind_4e.cpp	92	long_double	alias	live	LD	-	return static_cast<LD>(f);
-site	src/game/effect/effect_kind_4e.cpp	96	long_double	alias	live	LD	-	LD XI(U v) { return static_cast<LD>(static_cast<std::int32_t>(v)); }
-site	src/game/effect/effect_kind_4e.cpp	96	long_double	alias	live	LD	-	LD XI(U v) { return static_cast<LD>(static_cast<std::int32_t>(v)); }
-site	src/game/effect/effect_kind_4e.cpp	99	long_double	alias	live	LD	-	void Fstp(unsigned char* p, LD v) {
-site	src/game/effect/effect_kind_4e.cpp	107	asm	x87	live	flds (%1)	flds fstps	__asm__ volatile("flds (%1)\n\tfstps (%0)" : : "r"(dst), "r"(src) : "st", "memory");
-site	src/game/effect/effect_kind_4e.cpp	144	narrow_call	image	live	EffectKind4E_States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind4E_States), EffectKind4E_States_count, 1);
-site	src/game/effect/effect_kind_4e.cpp	251	narrow_call	image	live	EffectKind4F_States	AddressOf	Jump(" ", AddressOf(EffectKind4F_States), EffectKind4F_States_count, S()[1]);
-site	src/game/effect/effect_kind_4e.cpp	300	narrow_call	image	live	EffectKind50_States	AddressOf	Jump(" ", AddressOf(EffectKind50_States), EffectKind50_States_count, S()[1]);
-site	src/game/effect/effect_kind_51.cpp	28	long_double	spelled	live	long double	-	using LD = long double;
-site	src/game/effect/effect_kind_51.cpp	50	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_51.cpp	64	long_double	alias	live	LD	-	LD X(const unsigned char* p) {
-site	src/game/effect/effect_kind_51.cpp	67	long_double	alias	live	LD	-	return static_cast<LD>(f);
-site	src/game/effect/effect_kind_51.cpp	71	long_double	alias	live	LD	-	LD XI(U v) { return static_cast<LD>(static_cast<std::int32_t>(v)); }
-site	src/game/effect/effect_kind_51.cpp	71	long_double	alias	live	LD	-	LD XI(U v) { return static_cast<LD>(static_cast<std::int32_t>(v)); }
-site	src/game/effect/effect_kind_51.cpp	74	long_double	alias	live	LD	-	void Fstp(unsigned char* p, LD v) {
-site	src/game/effect/effect_kind_51.cpp	80	long_double	alias	live	LD	-	LD AsFloat(U v) {
-site	src/game/effect/effect_kind_51.cpp	82	long_double	alias	live	LD	-	return static_cast<LD>(f);
-site	src/game/effect/effect_kind_51.cpp	88	asm	x87	live	flds (%1)	flds fstps	__asm__ volatile("flds (%1)\n\tfstps (%0)" : : "r"(dst), "r"(src) : "st", "memory");
-site	src/game/effect/effect_kind_51.cpp	92	long_double	alias	live	LD	-	bool EqualOrUnordered(LD a, LD b) { return !(a < b) && !(a > b); }
-site	src/game/effect/effect_kind_51.cpp	92	long_double	alias	live	LD	-	bool EqualOrUnordered(LD a, LD b) { return !(a < b) && !(a > b); }
-site	src/game/effect/effect_kind_51.cpp	97	long_double	alias	live	LD	-	U Ftol(LD v) {
-site	src/game/effect/effect_kind_51.cpp	98	long_double	literal	live	9223372036854775808.0L	-	if (!(v > -9223372036854775809.0L && v < 9223372036854775808.0L)) return 0;
-site	src/game/effect/effect_kind_51.cpp	98	long_double	literal	live	9223372036854775809.0L	-	if (!(v > -9223372036854775809.0L && v < 9223372036854775808.0L)) return 0;
-site	src/game/effect/effect_kind_51.cpp	223	narrow_call	image	live	EffectKind51_States	AddressOf	Jump(" ", AddressOf(EffectKind51_States), EffectKind51_States_count, S()[1]);
-site	src/game/effect/effect_kind_51.cpp	331	narrow_call	image	live	EffectKind52_States	AddressOf	Jump(" ", AddressOf(EffectKind52_States), EffectKind52_States_count, S()[1]);
-site	src/game/effect/effect_kind_51.cpp	337	narrow_call	image	live	EffectKind52_SparkSubStates	AddressOf	Jump(" ", AddressOf(EffectKind52_SparkSubStates), EffectKind52_SparkSubStates_count, S()[2]);
-site	src/game/effect/effect_kind_51.cpp	372	narrow_call	image	live	EffectKind52_TrailSubStates	AddressOf	Jump(" ", AddressOf(EffectKind52_TrailSubStates), EffectKind52_TrailSubStates_count, S()[2]);
-site	src/game/effect/effect_kind_51.cpp	508	long_double	alias	live	LD	-	LD t = X(screen) - XI(w);
-site	src/game/effect/effect_kind_51.cpp	579	long_double	literal	live	64.0L	-	SetWord(rect, Ftol(X(s + 0x74) - 64.0L));
-site	src/game/effect/effect_kind_51.cpp	580	long_double	literal	live	64.0L	-	SetWord(rect + 2, Ftol(XI(Gfx_BufferIndex * 0xF0u) + (X(s + 0x78) - 64.0L)));
-site	src/game/effect/effect_kind_51.cpp	587	long_double	literal	live	64.0L	-	SetWord(rect + 2, Ftol(XI(Gfx_BufferIndex * 0xF0u) + (X(s + 0x78) - 64.0L)));
-site	src/game/effect/effect_kind_51.cpp	637	long_double	alias	live	LD	-	const LD fh = AsFloat(h);
-site	src/game/effect/effect_kind_51.cpp	655	long_double	alias	live	LD	-	const LD fw = AsFloat(w);
-site	src/game/effect/effect_kind_51.cpp	656	long_double	alias	live	LD	-	const LD fdx = AsFloat(dx);
-site	src/game/effect/effect_kind_51.cpp	657	long_double	alias	live	LD	-	const LD fi = AsFloat(i);
-site	src/game/effect/effect_kind_51.cpp	663	long_double	literal	live	1.0L	-	Fstp(prim + 0x34, ((X(S() + 0x78) - fh) + fi) + 1.0L);
-site	src/game/effect/effect_kind_51.cpp	667	long_double	literal	live	1.0L	-	Fstp(prim + 0x48, ((X(S() + 0x78) - fh) + fi) + 1.0L);
-site	src/game/effect/effect_kind_51.cpp	698	long_double	literal	live	1.0L	-	Fstp(prim + 0x34, ((X(S() + 0x78) - fh) + fi) + 1.0L);
-site	src/game/effect/effect_kind_51.cpp	711	long_double	literal	live	1.0L	-	Fstp(prim + 0x48, ((X(S() + 0x78) - fh) + fi) + 1.0L);
-site	src/game/effect/effect_kind_51.cpp	756	long_double	alias	live	LD	-	LD t = XI(v) + X(S() + 0x78);
-site	src/game/effect/effect_kind_51.cpp	872	narrow_call	image	live	EffectKind52_SparkStates	AddressOf	::bof3::CodePlace(UL(At(AddressOf(EffectKind52_SparkStates) + 4 * state))))(k);
+site	src/game/effect/effect_kind_4e.cpp	40	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_4e.cpp	147	narrow_call	image	live	EffectKind4E_States	AddressOf	DispatchEffect2e(" ", AddressOf(EffectKind4E_States), EffectKind4E_States_count, 1);
+site	src/game/effect/effect_kind_4e.cpp	254	narrow_call	image	live	EffectKind4F_States	AddressOf	Jump(" ", AddressOf(EffectKind4F_States), EffectKind4F_States_count, S()[1]);
+site	src/game/effect/effect_kind_4e.cpp	303	narrow_call	image	live	EffectKind50_States	AddressOf	Jump(" ", AddressOf(EffectKind50_States), EffectKind50_States_count, S()[1]);
+site	src/game/effect/effect_kind_51.cpp	51	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_51.cpp	252	narrow_call	image	live	EffectKind51_States	AddressOf	Jump(" ", AddressOf(EffectKind51_States), EffectKind51_States_count, S()[1]);
+site	src/game/effect/effect_kind_51.cpp	360	narrow_call	image	live	EffectKind52_States	AddressOf	Jump(" ", AddressOf(EffectKind52_States), EffectKind52_States_count, S()[1]);
+site	src/game/effect/effect_kind_51.cpp	366	narrow_call	image	live	EffectKind52_SparkSubStates	AddressOf	Jump(" ", AddressOf(EffectKind52_SparkSubStates), EffectKind52_SparkSubStates_count, S()[2]);
+site	src/game/effect/effect_kind_51.cpp	401	narrow_call	image	live	EffectKind52_TrailSubStates	AddressOf	Jump(" ", AddressOf(EffectKind52_TrailSubStates), EffectKind52_TrailSubStates_count, S()[2]);
+site	src/game/effect/effect_kind_51.cpp	901	narrow_call	image	live	EffectKind52_SparkStates	AddressOf	::bof3::CodePlace(UL(At(AddressOf(EffectKind52_SparkStates) + 4 * state))))(k);
 site	src/game/effect/effect_kind_54.cpp	51	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_54.cpp	132	narrow_call	image	live	EffectKind15_States	AddressOf	Dispatch(" ", AddressOf(EffectKind15_States), EffectKind15_States_count, 1);
 site	src/game/effect/effect_kind_54.cpp	267	narrow_call	image	live	EffectKind54_States	AddressOf	Dispatch(" ", AddressOf(EffectKind54_States), EffectKind54_States_count, 1);
@@ -2638,31 +2518,13 @@ site	src/game/effect/effect_kind_5d.cpp	369	narrow_call	image	live	EffectKind5D_
 site	src/game/effect/effect_kind_5d.cpp	445	narrow_call	image	live	EffectKind5E_States	AddressOf	Dispatch(" ", AddressOf(EffectKind5E_States), EffectKind5E_States_count, 1);
 site	src/game/effect/effect_kind_5d.cpp	465	narrow_call	image	live	&Input_Pressed	AddressOfRest3e	U pressed = ULRest3e(At(AddressOfRest3e(&Input_Pressed)));
 site	src/game/effect/effect_kind_5d.cpp	474	narrow_call	image	live	&Input_Pressed	AddressOfRest3e	pressed = ULRest3e(At(AddressOfRest3e(&Input_Pressed)));
-site	src/game/effect/effect_kind_5f.cpp	55	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_5f.cpp	96	narrow_call	image_local	live	table	AddressOf	who, state, entries, (unsigned)AddressOf(table));
-site	src/game/effect/effect_kind_5f.cpp	142	long_double	spelled	live	long double	-	using LD = long double;
-site	src/game/effect/effect_kind_5f.cpp	149	long_double	alias	live	LD	-	LD F(const void* p) {
-site	src/game/effect/effect_kind_5f.cpp	150	long_double	alias	live	LD	-	LD r;
-site	src/game/effect/effect_kind_5f.cpp	151	asm	x87	live	flds %1	flds	__asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-site	src/game/effect/effect_kind_5f.cpp	155	long_double	alias	live	LD	-	LD I(U v) { return static_cast<LD>(static_cast<std::int32_t>(v)); }
-site	src/game/effect/effect_kind_5f.cpp	155	long_double	alias	live	LD	-	LD I(U v) { return static_cast<LD>(static_cast<std::int32_t>(v)); }
-site	src/game/effect/effect_kind_5f.cpp	157	long_double	alias	live	LD	-	void StF(unsigned char* p, LD v) {
-site	src/game/effect/effect_kind_5f.cpp	177	narrow_call	image	live	EffectKind5F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind5F_States), EffectKind5F_States_count, 1);
-site	src/game/effect/effect_kind_5f.cpp	387	long_double	alias	live	LD	-	const LD y = I(static_cast<U>(row)) + F(o + 4);
-site	src/game/effect/effect_kind_63.cpp	43	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_63.cpp	54	asm	x87	live	fildl %2	fadds fildl fstps	__asm__ volatile("fildl %2\n\tfadds (%1)\n\tfstps (%0)" : : "r"(o), "r"(c), "m"(i) : "st", "memory");
-site	src/game/effect/effect_kind_63.cpp	59	asm	x87	live	flds (%1)	flds fstps	__asm__ volatile("flds (%1)\n\tfstps (%0)" : : "r"(o), "r"(a) : "st", "memory");
-site	src/game/effect/effect_kind_63.cpp	102	narrow_call	image	live	EffectKind63_States	AddressOf	Dispatch(" ", AddressOf(EffectKind63_States), EffectKind63_States_count, 1);
-site	src/game/effect/effect_kind_64.cpp	43	long_double	spelled	live	long double	-	using LD = long double;
-site	src/game/effect/effect_kind_64.cpp	67	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_64.cpp	83	long_double	alias	live	LD	-	LD F(const void* p) {
-site	src/game/effect/effect_kind_64.cpp	84	long_double	alias	live	LD	-	LD r;
-site	src/game/effect/effect_kind_64.cpp	85	asm	x87	live	flds %1	flds	__asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-site	src/game/effect/effect_kind_64.cpp	89	long_double	alias	live	LD	-	LD I(std::int32_t v) { return static_cast<LD>(v); }
-site	src/game/effect/effect_kind_64.cpp	89	long_double	alias	live	LD	-	LD I(std::int32_t v) { return static_cast<LD>(v); }
-site	src/game/effect/effect_kind_64.cpp	91	long_double	alias	live	LD	-	void StF(unsigned char* p, LD v) {
-site	src/game/effect/effect_kind_64.cpp	111	narrow_call	image_local	live	table	AddressOf	who, state, entries, (unsigned)AddressOf(table));
-site	src/game/effect/effect_kind_64.cpp	924	long_double	alias	live	LD	-	const LD half = F(At(at::kHalf));
+site	src/game/effect/effect_kind_5f.cpp	56	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_5f.cpp	97	narrow_call	image_local	live	table	AddressOf	who, state, entries, (unsigned)AddressOf(table));
+site	src/game/effect/effect_kind_5f.cpp	185	narrow_call	image	live	EffectKind5F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind5F_States), EffectKind5F_States_count, 1);
+site	src/game/effect/effect_kind_63.cpp	44	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_63.cpp	109	narrow_call	image	live	EffectKind63_States	AddressOf	Dispatch(" ", AddressOf(EffectKind63_States), EffectKind63_States_count, 1);
+site	src/game/effect/effect_kind_64.cpp	68	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_64.cpp	136	narrow_call	image_local	live	table	AddressOf	who, state, entries, (unsigned)AddressOf(table));
 site	src/game/effect/effect_kind_65.cpp	41	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_65.cpp	78	narrow_call	image	live	EffectKind65_States	AddressOf	Dispatch(" ", AddressOf(EffectKind65_States), EffectKind65_States_count, 1);
 site	src/game/effect/effect_kind_65.cpp	139	narrow_call	image	live	EffectKind67_States	AddressOf	Dispatch(" ", AddressOf(EffectKind67_States), EffectKind67_States_count, 1);
@@ -2684,35 +2546,24 @@ site	src/game/effect/effect_kind_66.cpp	242	long_double	literal	live	240.0L	-	if
 site	src/game/effect/effect_kind_66.cpp	299	narrow_call	image	live	EffectKind56_States	AddressOf	Jump(" ", AddressOf(EffectKind56_States), EffectKind56_States_count, S()[1]);
 site	src/game/effect/effect_kind_66.cpp	408	narrow_call	image	live	EffectKind66_States	AddressOf	Dispatch(" ", AddressOf(EffectKind66_States), EffectKind66_States_count, 1);
 site	src/game/effect/effect_kind_66.cpp	532	narrow_call	image	live	EffectKind18Sub20_States	AddressOf	Dispatch(" ", AddressOf(EffectKind18Sub20_States), EffectKind18Sub20_States_count, 2);
-site	src/game/effect/effect_kind_69.cpp	56	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_69.cpp	71	asm	x87	live	fildl %1	fildl fstps	__asm__ volatile("fildl %1\n\tfstps (%0)" : : "r"(o), "m"(i) : "st", "memory");
-site	src/game/effect/effect_kind_69.cpp	80	asm	x87	live	flds (%[a])	fistpll fldcw flds fnstcw movw orb	__asm__ volatile(
-site	src/game/effect/effect_kind_69.cpp	101	long_double	spelled	live	long double	-	return !(static_cast<long double>(a) >= static_cast<long double>(b));
-site	src/game/effect/effect_kind_69.cpp	101	long_double	spelled	live	long double	-	return !(static_cast<long double>(a) >= static_cast<long double>(b));
-site	src/game/effect/effect_kind_69.cpp	241	narrow_call	image	live	Sprite_Current	AddressOf	SetUL(::bof3::Img(at::kParent.v), AddressOf(Sprite_Current));
-site	src/game/effect/effect_kind_69.cpp	272	narrow_call	image	live	EffectKind69_Parts	AddressOf	Dispatch(" ", AddressOf(EffectKind69_Parts), EffectKind69_Parts_count, 2);
-site	src/game/effect/effect_kind_69.cpp	280	narrow_call	image	live	EffectKind69_Part0Steps	AddressOf	PartFrame(" ", AddressOf(EffectKind69_Part0Steps), EffectKind69_Part0Steps_count, &DrawColumn0);
-site	src/game/effect/effect_kind_69.cpp	349	narrow_call	image	live	EffectKind69_Part1Steps	AddressOf	PartFrame(" ", AddressOf(EffectKind69_Part1Steps), EffectKind69_Part1Steps_count, &DrawColumn1);
-site	src/game/effect/effect_kind_69.cpp	563	narrow_call	image	live	EffectKind69_Part2Steps	AddressOf	PartFrame(" ", AddressOf(EffectKind69_Part2Steps), EffectKind69_Part2Steps_count, &DrawLines2);
-site	src/game/effect/effect_kind_69.cpp	719	narrow_call	image	live	EffectKind6C_States	AddressOf	Dispatch(" ", AddressOf(EffectKind6C_States), EffectKind6C_States_count, 1);
-site	src/game/effect/effect_kind_6e.cpp	49	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_6e.cpp	60	asm	x87	live	fildl %2	fildl fstps fsubrs	__asm__ volatile("fildl %2\n\tfsubrs (%1)\n\tfstps (%0)" : : "r"(o), "r"(c), "m"(i) : "st", "memory");
-site	src/game/effect/effect_kind_6e.cpp	66	asm	x87	live	fildl %2	fiaddl fildl fstps fsubrs	__asm__ volatile("fildl %2\n\tfsubrs (%1)\n\tfiaddl %3\n\tfstps (%0)"
-site	src/game/effect/effect_kind_6e.cpp	96	narrow_call	image	live	EffectKind30_Shards	AddressOf	U Shards() { return AddressOf(EffectKind30_Shards); }
-site	src/game/effect/effect_kind_6e.cpp	100	asm	x87	live	fildl %2	fadds fildl fstps	__asm__ volatile("fildl %2\n\tfadds (%1)\n\tfstps (%0)" : : "r"(o), "r"(c), "m"(v) : "st", "memory");
-site	src/game/effect/effect_kind_6e.cpp	106	asm	x87	live	flds (%0)	flds fstps fsts	__asm__ volatile("flds (%0)\n\tfsts (%1)\n\tfstps (%2)" : : "r"(a), "r"(o1), "r"(o2) : "st", "memory");
-site	src/game/effect/effect_kind_6e.cpp	194	narrow_call	image	live	EffectKind6C_SparkStates	AddressOf	Through(" ", AddressOf(EffectKind6C_SparkStates), EffectKind6C_SparkStates_count,
-site	src/game/effect/effect_kind_6e.cpp	284	narrow_call	image	live	EffectKind6E_States	AddressOf	Dispatch(" ", AddressOf(EffectKind6E_States), EffectKind6E_States_count, 1);
-site	src/game/effect/effect_kind_6e.cpp	305	narrow_call	image_local	live	r	AddressOf	Effect3c_ShardCursor = AddressOf(r);
-site	src/game/effect/effect_kind_6e.cpp	324	narrow_call	image_local	live	r	AddressOf	Effect3c_ShardCursor = AddressOf(r);
-site	src/game/effect/effect_kind_6e.cpp	412	narrow_call	image	live	EffectKind6D_States	AddressOf	Dispatch(" ", AddressOf(EffectKind6D_States), EffectKind6D_States_count, 1);
-site	src/game/effect/effect_kind_6f.cpp	39	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
-site	src/game/effect/effect_kind_6f.cpp	41	narrow_call	image	live	EffectKind30_Shards	AddressOf	U Shards() { return AddressOf(EffectKind30_Shards); }
-site	src/game/effect/effect_kind_6f.cpp	58	asm	x87	live	fildl %1	fildl fstps	__asm__ volatile("fildl %1\n\tfstps (%0)" : : "r"(o), "m"(v) : "st", "memory");
-site	src/game/effect/effect_kind_6f.cpp	68	asm	x87	live	flds (%[a])	fistpll fldcw flds fnstcw fsubs movw orb	__asm__ volatile(
-site	src/game/effect/effect_kind_6f.cpp	88	asm	x87	live	flds (%[a])	fistpll fldcw flds fnstcw movw orb	__asm__ volatile(
-site	src/game/effect/effect_kind_6f.cpp	170	narrow_call	image	live	EffectKind6F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind6F_States), EffectKind6F_States_count, 1);
-site	src/game/effect/effect_kind_6f.cpp	410	narrow_call	image	live	EffectKind72_States	AddressOf	Dispatch(" ", AddressOf(EffectKind72_States), EffectKind72_States_count, 1);
+site	src/game/effect/effect_kind_69.cpp	57	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_69.cpp	231	narrow_call	image	live	Sprite_Current	AddressOf	SetUL(::bof3::Img(at::kParent.v), AddressOf(Sprite_Current));
+site	src/game/effect/effect_kind_69.cpp	262	narrow_call	image	live	EffectKind69_Parts	AddressOf	Dispatch(" ", AddressOf(EffectKind69_Parts), EffectKind69_Parts_count, 2);
+site	src/game/effect/effect_kind_69.cpp	270	narrow_call	image	live	EffectKind69_Part0Steps	AddressOf	PartFrame(" ", AddressOf(EffectKind69_Part0Steps), EffectKind69_Part0Steps_count, &DrawColumn0);
+site	src/game/effect/effect_kind_69.cpp	339	narrow_call	image	live	EffectKind69_Part1Steps	AddressOf	PartFrame(" ", AddressOf(EffectKind69_Part1Steps), EffectKind69_Part1Steps_count, &DrawColumn1);
+site	src/game/effect/effect_kind_69.cpp	553	narrow_call	image	live	EffectKind69_Part2Steps	AddressOf	PartFrame(" ", AddressOf(EffectKind69_Part2Steps), EffectKind69_Part2Steps_count, &DrawLines2);
+site	src/game/effect/effect_kind_69.cpp	709	narrow_call	image	live	EffectKind6C_States	AddressOf	Dispatch(" ", AddressOf(EffectKind6C_States), EffectKind6C_States_count, 1);
+site	src/game/effect/effect_kind_6e.cpp	50	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_6e.cpp	105	narrow_call	image	live	EffectKind30_Shards	AddressOf	U Shards() { return AddressOf(EffectKind30_Shards); }
+site	src/game/effect/effect_kind_6e.cpp	210	narrow_call	image	live	EffectKind6C_SparkStates	AddressOf	Through(" ", AddressOf(EffectKind6C_SparkStates), EffectKind6C_SparkStates_count,
+site	src/game/effect/effect_kind_6e.cpp	300	narrow_call	image	live	EffectKind6E_States	AddressOf	Dispatch(" ", AddressOf(EffectKind6E_States), EffectKind6E_States_count, 1);
+site	src/game/effect/effect_kind_6e.cpp	321	narrow_call	image_local	live	r	AddressOf	Effect3c_ShardCursor = AddressOf(r);
+site	src/game/effect/effect_kind_6e.cpp	340	narrow_call	image_local	live	r	AddressOf	Effect3c_ShardCursor = AddressOf(r);
+site	src/game/effect/effect_kind_6e.cpp	428	narrow_call	image	live	EffectKind6D_States	AddressOf	Dispatch(" ", AddressOf(EffectKind6D_States), EffectKind6D_States_count, 1);
+site	src/game/effect/effect_kind_6f.cpp	40	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
+site	src/game/effect/effect_kind_6f.cpp	42	narrow_call	image	live	EffectKind30_Shards	AddressOf	U Shards() { return AddressOf(EffectKind30_Shards); }
+site	src/game/effect/effect_kind_6f.cpp	148	narrow_call	image	live	EffectKind6F_States	AddressOf	Dispatch(" ", AddressOf(EffectKind6F_States), EffectKind6F_States_count, 1);
+site	src/game/effect/effect_kind_6f.cpp	388	narrow_call	image	live	EffectKind72_States	AddressOf	Dispatch(" ", AddressOf(EffectKind72_States), EffectKind72_States_count, 1);
 site	src/game/effect/effect_kind_73.cpp	51	low32	helper_def	live	p	Low32	U AddressOf(const void* p) { return Low32(p); }
 site	src/game/effect/effect_kind_73.cpp	53	narrow_call	image	live	EffectKind30_Shards	AddressOf	U Shards() { return AddressOf(EffectKind30_Shards); }
 site	src/game/effect/effect_kind_73.cpp	129	narrow_call	image	live	EffectKind73_States	AddressOf	Dispatch(" ", AddressOf(EffectKind73_States), EffectKind73_States_count, 1);
@@ -2813,6 +2664,30 @@ site	src/game/effect/effect_shards.cpp	58	low32	helper_def	live	p	Low32	U Key(co
 site	src/game/effect/effect_shards.cpp	60	narrow_call	image_local	live	p	Key	U AddressOf(const void* p) { return Key(p); }
 site	src/game/effect/effect_shards.cpp	237	narrow_call	image_local	live	Cursor()	Key	SetCursor(Key(Cursor()) + 0x28);
 site	src/game/effect/effect_shards.cpp	275	narrow_call	image_local	live	Cursor()	Key	c = Key(Cursor());
+site	src/game/effect/effect_x2a_fuzz.cpp	71	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
+site	src/game/effect/effect_x2a_fuzz.cpp	71	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
+site	src/game/effect/effect_x2a_fuzz.cpp	72	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
+site	src/game/effect/effect_x2a_fuzz.cpp	73	uintptr	-	fuzz	std::uintptr_t	-	unsigned char* P(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+site	src/game/effect/effect_x2a_fuzz.cpp	73	widen	param	fuzz	a	unsigned char*	unsigned char* P(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+site	src/game/effect/effect_x2a_fuzz.cpp	80	asm	fs	fuzz	movl %%fs:4, %0	movl	__asm__("movl %%fs:4, %0" : "=r"(base));
+site	src/game/effect/effect_x2a_fuzz.cpp	80	fs_read	asm	fuzz	movl %%fs:4, %0	-	__asm__("movl %%fs:4, %0" : "=r"(base));
+site	src/game/effect/effect_x2a_fuzz.cpp	81	narrow	func_ours	fuzz	&base	-	const auto here = static_cast<U>(reinterpret_cast<std::uintptr_t>(&base));
+site	src/game/effect/effect_x2a_fuzz.cpp	81	uintptr	-	fuzz	std::uintptr_t	-	const auto here = static_cast<U>(reinterpret_cast<std::uintptr_t>(&base));
+site	src/game/effect/effect_x2a_fuzz.cpp	82	narrow	image_local	fuzz	p	-	const auto at = static_cast<U>(reinterpret_cast<std::uintptr_t>(p));
+site	src/game/effect/effect_x2a_fuzz.cpp	82	uintptr	-	fuzz	std::uintptr_t	-	const auto at = static_cast<U>(reinterpret_cast<std::uintptr_t>(p));
+site	src/game/effect/effect_x87b_fuzz.cpp	65	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
+site	src/game/effect/effect_x87b_fuzz.cpp	65	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
+site	src/game/effect/effect_x87b_fuzz.cpp	66	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
+site	src/game/effect/effect_x87b_fuzz.cpp	67	uintptr	-	fuzz	std::uintptr_t	-	unsigned char* P(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+site	src/game/effect/effect_x87b_fuzz.cpp	67	widen	param	fuzz	a	unsigned char*	unsigned char* P(U a) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(a)); }
+site	src/game/effect/effect_x87b_fuzz.cpp	73	asm	fs	fuzz	movl %%fs:4, %0	movl	__asm__("movl %%fs:4, %0" : "=r"(base));
+site	src/game/effect/effect_x87b_fuzz.cpp	73	fs_read	asm	fuzz	movl %%fs:4, %0	-	__asm__("movl %%fs:4, %0" : "=r"(base));
+site	src/game/effect/effect_x87b_fuzz.cpp	74	narrow	func_ours	fuzz	&base	-	const auto here = static_cast<U>(reinterpret_cast<std::uintptr_t>(&base));
+site	src/game/effect/effect_x87b_fuzz.cpp	74	uintptr	-	fuzz	std::uintptr_t	-	const auto here = static_cast<U>(reinterpret_cast<std::uintptr_t>(&base));
+site	src/game/effect/effect_x87b_fuzz.cpp	75	narrow	image_local	fuzz	p	-	const auto at = static_cast<U>(reinterpret_cast<std::uintptr_t>(p));
+site	src/game/effect/effect_x87b_fuzz.cpp	75	uintptr	-	fuzz	std::uintptr_t	-	const auto at = static_cast<U>(reinterpret_cast<std::uintptr_t>(p));
+site	src/game/effect/effect_x87b_fuzz.cpp	176	narrow_call	image	fuzz	Sprite_Current + 0xC	Key	a[0] = Key(Sprite_Current + 0xC);
+site	src/game/effect/effect_x87b_fuzz.cpp	177	narrow_call	image	fuzz	Sprite_Current + 0x18	Key	a[1] = Key(Sprite_Current + 0x18);
 site	src/game/effect/effect_x87c_fuzz.cpp	129	narrow	helper_def	fuzz	p	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/effect/effect_x87c_fuzz.cpp	129	uintptr	-	fuzz	std::uintptr_t	-	U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
 site	src/game/effect/effect_x87c_fuzz.cpp	130	narrow_call	func_ours	fuzz	reinterpret_cast<const void*>(f)	Key	template <typename F> U KeyOf(F f) { return Key(reinterpret_cast<const void*>(f)); }
@@ -10724,29 +10599,22 @@ file	src/game/effect/effect_kind_06.cpp	live	asm	other	1
 file	src/game/effect/effect_kind_06.cpp	live	low32	helper_def	2
 file	src/game/effect/effect_kind_06.cpp	live	narrow_call	image	6
 file	src/game/effect/effect_kind_06.cpp	live	narrow_call	image_local	1
-file	src/game/effect/effect_kind_09.cpp	live	asm	x87	6
-file	src/game/effect/effect_kind_09.cpp	live	long_double	alias	9
-file	src/game/effect/effect_kind_09.cpp	live	long_double	spelled	1
-file	src/game/effect/effect_kind_0f.cpp	live	asm	x87	2
 file	src/game/effect/effect_kind_0f.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_0f.cpp	live	low32	image	1
 file	src/game/effect/effect_kind_0f.cpp	live	narrow_call	image_local	11
 file	src/game/effect/effect_kind_17.cpp	live	low32	helper_def	3
 file	src/game/effect/effect_kind_17.cpp	live	narrow_call	image	5
 file	src/game/effect/effect_kind_17.cpp	live	narrow_call	image_local	2
-file	src/game/effect/effect_kind_18.cpp	live	asm	x87	2
 file	src/game/effect/effect_kind_18.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_18.cpp	live	narrow_call	image	7
 file	src/game/effect/effect_kind_18_sub_0c.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_18_sub_0c.cpp	live	narrow_call	image	1
-file	src/game/effect/effect_kind_18_sub_0d.cpp	live	asm	x87	4
 file	src/game/effect/effect_kind_18_sub_0d.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_18_sub_0d.cpp	live	narrow_call	image	3
 file	src/game/effect/effect_kind_18_sub_0e.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_18_sub_0e.cpp	live	narrow_call	image	2
 file	src/game/effect/effect_kind_18_sub_0f.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_18_sub_0f.cpp	live	narrow_call	image	10
-file	src/game/effect/effect_kind_18_sub_10.cpp	live	asm	x87	2
 file	src/game/effect/effect_kind_18_sub_10.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_18_sub_10.cpp	live	narrow_call	image	7
 file	src/game/effect/effect_kind_18_sub_11.cpp	live	low32	helper_def	1
@@ -10801,7 +10669,6 @@ file	src/game/effect/effect_kind_18_sub_35.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_18_sub_35.cpp	live	narrow_call	image	4
 file	src/game/effect/effect_kind_18_sub_3b.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_18_sub_3b.cpp	live	narrow_call	image	1
-file	src/game/effect/effect_kind_18_sub_3f.cpp	live	asm	x87	1
 file	src/game/effect/effect_kind_18_sub_3f.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_18_sub_3f.cpp	live	narrow_call	image	3
 file	src/game/effect/effect_kind_18_sub_40.cpp	live	low32	helper_def	1
@@ -10857,7 +10724,6 @@ file	src/game/effect/effect_kind_2a.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_2a.cpp	live	narrow_call	image	1
 file	src/game/effect/effect_kind_2b.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_2b.cpp	live	narrow_call	image	1
-file	src/game/effect/effect_kind_2d.cpp	live	asm	x87	1
 file	src/game/effect/effect_kind_2d.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_2d.cpp	live	narrow_call	image	1
 file	src/game/effect/effect_kind_2e.cpp	live	low32	helper_def	1
@@ -10877,47 +10743,24 @@ file	src/game/effect/effect_kind_38.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_38.cpp	live	narrow_call	image_local	1
 file	src/game/effect/effect_kind_3b.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_3b.cpp	live	narrow_call	image_local	1
-file	src/game/effect/effect_kind_3d.cpp	live	asm	x87	1
-file	src/game/effect/effect_kind_3d.cpp	live	long_double	alias	17
-file	src/game/effect/effect_kind_3d.cpp	live	long_double	literal	2
-file	src/game/effect/effect_kind_3d.cpp	live	long_double	spelled	1
 file	src/game/effect/effect_kind_3d.cpp	live	low32	helper_def	2
 file	src/game/effect/effect_kind_3d.cpp	live	narrow_call	image_local	3
-file	src/game/effect/effect_kind_43.cpp	live	asm	x87	1
-file	src/game/effect/effect_kind_43.cpp	live	long_double	alias	10
-file	src/game/effect/effect_kind_43.cpp	live	long_double	literal	2
-file	src/game/effect/effect_kind_43.cpp	live	long_double	spelled	1
 file	src/game/effect/effect_kind_43.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_43.cpp	live	narrow_call	image_local	1
 file	src/game/effect/effect_kind_43.cpp	live	narrow_call	object_ours	1
-file	src/game/effect/effect_kind_44.cpp	live	asm	x87	1
-file	src/game/effect/effect_kind_44.cpp	live	long_double	alias	10
-file	src/game/effect/effect_kind_44.cpp	live	long_double	literal	2
-file	src/game/effect/effect_kind_44.cpp	live	long_double	spelled	1
 file	src/game/effect/effect_kind_44.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_44.cpp	live	narrow_call	image_local	2
 file	src/game/effect/effect_kind_45.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_45.cpp	live	narrow_call	image	1
 file	src/game/effect/effect_kind_46.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_46.cpp	live	narrow_call	image	2
-file	src/game/effect/effect_kind_48.cpp	live	asm	x87	1
-file	src/game/effect/effect_kind_48.cpp	live	long_double	alias	6
-file	src/game/effect/effect_kind_48.cpp	live	long_double	spelled	1
 file	src/game/effect/effect_kind_48.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_48.cpp	live	narrow_call	image	13
-file	src/game/effect/effect_kind_4d.cpp	live	asm	x87	1
 file	src/game/effect/effect_kind_4d.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_4d.cpp	live	narrow_call	image	3
 file	src/game/effect/effect_kind_4d.cpp	live	narrow_call	image_local	1
-file	src/game/effect/effect_kind_4e.cpp	live	asm	x87	1
-file	src/game/effect/effect_kind_4e.cpp	live	long_double	alias	5
-file	src/game/effect/effect_kind_4e.cpp	live	long_double	spelled	1
 file	src/game/effect/effect_kind_4e.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_4e.cpp	live	narrow_call	image	3
-file	src/game/effect/effect_kind_51.cpp	live	asm	x87	1
-file	src/game/effect/effect_kind_51.cpp	live	long_double	alias	16
-file	src/game/effect/effect_kind_51.cpp	live	long_double	literal	9
-file	src/game/effect/effect_kind_51.cpp	live	long_double	spelled	1
 file	src/game/effect/effect_kind_51.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_51.cpp	live	narrow_call	image	5
 file	src/game/effect/effect_kind_54.cpp	live	low32	helper_def	1
@@ -10927,18 +10770,11 @@ file	src/game/effect/effect_kind_5d.cpp	live	long_double	alias	3
 file	src/game/effect/effect_kind_5d.cpp	live	long_double	spelled	1
 file	src/game/effect/effect_kind_5d.cpp	live	low32	helper_def	2
 file	src/game/effect/effect_kind_5d.cpp	live	narrow_call	image	4
-file	src/game/effect/effect_kind_5f.cpp	live	asm	x87	1
-file	src/game/effect/effect_kind_5f.cpp	live	long_double	alias	6
-file	src/game/effect/effect_kind_5f.cpp	live	long_double	spelled	1
 file	src/game/effect/effect_kind_5f.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_5f.cpp	live	narrow_call	image	1
 file	src/game/effect/effect_kind_5f.cpp	live	narrow_call	image_local	1
-file	src/game/effect/effect_kind_63.cpp	live	asm	x87	2
 file	src/game/effect/effect_kind_63.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_63.cpp	live	narrow_call	image	1
-file	src/game/effect/effect_kind_64.cpp	live	asm	x87	1
-file	src/game/effect/effect_kind_64.cpp	live	long_double	alias	6
-file	src/game/effect/effect_kind_64.cpp	live	long_double	spelled	1
 file	src/game/effect/effect_kind_64.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_64.cpp	live	narrow_call	image_local	1
 file	src/game/effect/effect_kind_65.cpp	live	low32	helper_def	1
@@ -10948,15 +10784,11 @@ file	src/game/effect/effect_kind_66.cpp	live	long_double	literal	5
 file	src/game/effect/effect_kind_66.cpp	live	long_double	spelled	1
 file	src/game/effect/effect_kind_66.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_66.cpp	live	narrow_call	image	4
-file	src/game/effect/effect_kind_69.cpp	live	asm	x87	2
-file	src/game/effect/effect_kind_69.cpp	live	long_double	spelled	2
 file	src/game/effect/effect_kind_69.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_69.cpp	live	narrow_call	image	6
-file	src/game/effect/effect_kind_6e.cpp	live	asm	x87	4
 file	src/game/effect/effect_kind_6e.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_6e.cpp	live	narrow_call	image	4
 file	src/game/effect/effect_kind_6e.cpp	live	narrow_call	image_local	2
-file	src/game/effect/effect_kind_6f.cpp	live	asm	x87	3
 file	src/game/effect/effect_kind_6f.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_6f.cpp	live	narrow_call	image	3
 file	src/game/effect/effect_kind_73.cpp	live	low32	helper_def	1
@@ -11030,6 +10862,23 @@ file	src/game/effect/effect_kind_ba.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_kind_ba.cpp	live	narrow_call	image	1
 file	src/game/effect/effect_shards.cpp	live	low32	helper_def	1
 file	src/game/effect/effect_shards.cpp	live	narrow_call	image_local	3
+file	src/game/effect/effect_x2a_fuzz.cpp	fuzz	asm	fs	1
+file	src/game/effect/effect_x2a_fuzz.cpp	fuzz	fs_read	asm	1
+file	src/game/effect/effect_x2a_fuzz.cpp	fuzz	narrow	func_ours	1
+file	src/game/effect/effect_x2a_fuzz.cpp	fuzz	narrow	helper_def	1
+file	src/game/effect/effect_x2a_fuzz.cpp	fuzz	narrow	image_local	1
+file	src/game/effect/effect_x2a_fuzz.cpp	fuzz	narrow_call	func_ours	1
+file	src/game/effect/effect_x2a_fuzz.cpp	fuzz	uintptr	-	4
+file	src/game/effect/effect_x2a_fuzz.cpp	fuzz	widen	param	1
+file	src/game/effect/effect_x87b_fuzz.cpp	fuzz	asm	fs	1
+file	src/game/effect/effect_x87b_fuzz.cpp	fuzz	fs_read	asm	1
+file	src/game/effect/effect_x87b_fuzz.cpp	fuzz	narrow	func_ours	1
+file	src/game/effect/effect_x87b_fuzz.cpp	fuzz	narrow	helper_def	1
+file	src/game/effect/effect_x87b_fuzz.cpp	fuzz	narrow	image_local	1
+file	src/game/effect/effect_x87b_fuzz.cpp	fuzz	narrow_call	func_ours	1
+file	src/game/effect/effect_x87b_fuzz.cpp	fuzz	narrow_call	image	2
+file	src/game/effect/effect_x87b_fuzz.cpp	fuzz	uintptr	-	4
+file	src/game/effect/effect_x87b_fuzz.cpp	fuzz	widen	param	1
 file	src/game/effect/effect_x87c_fuzz.cpp	fuzz	narrow	helper_def	1
 file	src/game/effect/effect_x87c_fuzz.cpp	fuzz	narrow_call	func_ours	1
 file	src/game/effect/effect_x87c_fuzz.cpp	fuzz	narrow_call	image	1
@@ -12756,25 +12605,25 @@ file	symbols.toml	live	ptr_member	ours_render	11
 file	symbols.toml	live	ptr_member	windows_function	14
 file	symbols.toml	live	ptr_member	windows_handle	3
 file	symbols.toml	live	ptr_member	windows_object	10
-#count sites	9583
-#count sites_live	6055
-#count sites_fuzz	3528
-#count fuzz_files	255
-#count narrow	354
+#count sites	9569
+#count sites_live	6017
+#count sites_fuzz	3552
+#count fuzz_files	257
+#count narrow	360
 #count narrow_live	5
 #count narrow_live_files	5
-#count narrow_fuzz	349
-#count narrow_fuzz_files	248
+#count narrow_fuzz	355
+#count narrow_fuzz_files	250
 #count narrow_crt	1
 #count narrow_crt_live	0
 #count narrow_crt_live_files	0
-#count narrow_func_ours	40
+#count narrow_func_ours	42
 #count narrow_func_ours_live	1
 #count narrow_func_ours_live_files	1
-#count narrow_helper_def	236
+#count narrow_helper_def	238
 #count narrow_helper_def_live	0
 #count narrow_helper_def_live_files	0
-#count narrow_image_local	41
+#count narrow_image_local	43
 #count narrow_image_local_live	0
 #count narrow_image_local_live_files	0
 #count narrow_object_ours	5
@@ -12792,21 +12641,21 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count narrow_windows	4
 #count narrow_windows_live	2
 #count narrow_windows_live_files	2
-#count narrow_call	3396
+#count narrow_call	3400
 #count narrow_call_live	1551
 #count narrow_call_live_files	332
-#count narrow_call_fuzz	1845
-#count narrow_call_fuzz_files	235
+#count narrow_call_fuzz	1849
+#count narrow_call_fuzz_files	237
 #count narrow_call_crt	2
 #count narrow_call_crt_live	2
 #count narrow_call_crt_live_files	1
-#count narrow_call_func_ours	230
+#count narrow_call_func_ours	232
 #count narrow_call_func_ours_live	33
 #count narrow_call_func_ours_live_files	8
 #count narrow_call_heap	1
 #count narrow_call_heap_live	1
 #count narrow_call_heap_live_files	1
-#count narrow_call_image	1247
+#count narrow_call_image	1249
 #count narrow_call_image_live	844
 #count narrow_call_image_live_files	195
 #count narrow_call_image_local	1218
@@ -12824,18 +12673,18 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count narrow_call_windows	11
 #count narrow_call_windows_live	5
 #count narrow_call_windows_live_files	2
-#count widen	341
+#count widen	343
 #count widen_live	28
 #count widen_live_files	17
-#count widen_fuzz	313
-#count widen_fuzz_files	149
+#count widen_fuzz	315
+#count widen_fuzz_files	151
 #count widen_img_place	5
 #count widen_img_place_live	0
 #count widen_img_place_live_files	0
 #count widen_other	28
 #count widen_other_live	14
 #count widen_other_live_files	11
-#count widen_param	299
+#count widen_param	301
 #count widen_param_live	14
 #count widen_param_live_files	8
 #count widen_word_read	9
@@ -12861,15 +12710,15 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count long_ul	222
 #count long_ul_live	222
 #count long_ul_live_files	29
-#count asm	278
-#count asm_live	143
-#count asm_live_files	66
-#count asm_fuzz	135
-#count asm_fuzz_files	68
+#count asm	242
+#count asm_live	105
+#count asm_live_files	46
+#count asm_fuzz	137
+#count asm_fuzz_files	70
 #count asm_cw	82
 #count asm_cw_live	31
 #count asm_cw_live_files	14
-#count asm_fs	27
+#count asm_fs	29
 #count asm_fs_live	1
 #count asm_fs_live_files	1
 #count asm_other	28
@@ -12878,9 +12727,9 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count asm_stack	81
 #count asm_stack_live	34
 #count asm_stack_live_files	12
-#count asm_x87	60
-#count asm_x87_live	49
-#count asm_x87_live_files	26
+#count asm_x87	22
+#count asm_x87_live	11
+#count asm_x87_live_files	6
 #count asm_alias	9
 #count asm_alias_live	0
 #count asm_alias_live_files	0
@@ -12905,12 +12754,12 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count naked_-	72
 #count naked_-_live	29
 #count naked_-_live_files	12
-#count fs_read	27
+#count fs_read	29
 #count fs_read_live	1
 #count fs_read_live_files	1
-#count fs_read_fuzz	26
-#count fs_read_fuzz_files	26
-#count fs_read_asm	27
+#count fs_read_fuzz	28
+#count fs_read_fuzz_files	28
+#count fs_read_asm	29
 #count fs_read_asm_live	1
 #count fs_read_asm_live_files	1
 #count valloc_addr	7
@@ -12929,12 +12778,12 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count sizeof_ptr_-	20
 #count sizeof_ptr_-_live	20
 #count sizeof_ptr_-_live_files	11
-#count uintptr	1047
+#count uintptr	1055
 #count uintptr_live	378
 #count uintptr_live_files	78
-#count uintptr_fuzz	669
-#count uintptr_fuzz_files	251
-#count uintptr_-	1047
+#count uintptr_fuzz	677
+#count uintptr_fuzz_files	253
+#count uintptr_-	1055
 #count uintptr_-_live	378
 #count uintptr_-_live_files	78
 #count fmt_place	705
@@ -13071,21 +12920,21 @@ file	symbols.toml	live	ptr_member	windows_object	10
 #count width_if_logic	31
 #count width_if_logic_live	31
 #count width_if_logic_live_files	17
-#count long_double	197
-#count long_double_live	197
-#count long_double_live_files	20
+#count long_double	86
+#count long_double_live	86
+#count long_double_live_files	10
 #count long_double_fuzz	0
 #count long_double_fuzz_files	0
-#count long_double_alias	98
-#count long_double_alias_live	98
-#count long_double_alias_live_files	12
-#count long_double_literal	30
-#count long_double_literal_live	30
-#count long_double_literal_live_files	10
-#count long_double_spelled	69
-#count long_double_spelled_live	69
-#count long_double_spelled_live_files	20
-#count asm_live_x87_only_files	26
+#count long_double_alias	13
+#count long_double_alias_live	13
+#count long_double_alias_live_files	3
+#count long_double_literal	15
+#count long_double_literal_live	15
+#count long_double_literal_live_files	6
+#count long_double_spelled	58
+#count long_double_spelled_live	58
+#count long_double_spelled_live_files	10
+#count asm_live_x87_only_files	6
 #count widen_live_fnptr	0
 #count long_src	596
 #count long_src_game	58
