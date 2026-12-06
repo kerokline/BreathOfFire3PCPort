@@ -5,6 +5,7 @@
 #include <type_traits>
 
 #include "bof3/symbols.gen.h"
+#include "game/platform/x87_word.h"
 #include "hook/detour.h"
 #include "hook/log.h"
 
@@ -34,6 +35,7 @@ constexpr unsigned kPrimBytes = 0x48, kQuadBytes = 0x28, kRecordBytes = 12;
 
 }  // namespace
 
+#if defined(__i386__)   // the shadow: Capcom's i386 code beside ours (game/platform/x87_word.h)
 namespace {
 
 // --- BOF3X_SHADOW=sprite_records: a differential fuzz, once at start-up -------
@@ -45,13 +47,9 @@ namespace {
 // the packet pool randomised; theirs, then from the same state ours; all of
 // it and the result's low byte compared.
 
-constexpr unsigned short kGameControlWord = 0x027F;   // measured: psx_gte_float.cpp
-unsigned short GetControlWord() {
-    unsigned short cw;
-    __asm__("fnstcw %0" : "=m"(cw));
-    return cw;
-}
-void SetControlWord(unsigned short cw) { __asm__("fldcw %0" : : "m"(cw)); }
+using bof3::x87::kGameControlWord;
+using bof3::x87::GetControlWord;
+using bof3::x87::SetControlWord;
 
 constexpr unsigned kMaxQuads = 8;
 struct Scratch {
@@ -240,11 +238,13 @@ void SelfTest(Fn theirs) {
 }
 
 }  // namespace
+#endif  // __i386__
 
 void SpriteRecords_Inject() {
     // Called BEFORE every module that owns a callee of these three: the
     // clones' calls go where the originals' went, which must still be
     // Capcom's code while the fuzz runs.
+#if defined(__i386__)
     if (bof3::WantsShadow("sprite_records")) {
         // Offsets of every call: capstone over each function, 2026-09-21. No
         // jump leaves any of them.
@@ -268,4 +268,5 @@ void SpriteRecords_Inject() {
             "Sprite_AddDrawRecords", bof3::addr::Sprite_AddDrawRecords, 0x3E1, calls, sizeof calls / sizeof calls[0]));
         SelfTest(theirs);
     }
+#endif
 }

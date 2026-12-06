@@ -143,8 +143,11 @@ the live files alone; --check gates the live rows only.
                   cw            else every mnemonic is fnstcw, fldcw, stmxcsr or ldmxcsr
                   other         else (cltd; idivl, a byte load, `in`, an empty barrier)
                 `type` holds the distinct mnemonics; `token` the first statement.
-  asm_alias     an asm label alias on a declaration: `__asm__("_Music_Play")`
-                (the i686 leading underscore spelled in the alias)
+  asm_alias     an asm label alias on a declaration: `__asm__("_Music_Play")`,
+                `detail` underscore (the i686 leading underscore spelled in the
+                alias), or plain for a name spelled as it is on a variable or
+                function declaration, `asm("fe2_escape_esp")` (no width
+                assumption; listed so that it is not read as an asm block)
   asm_symbol    an operand in an asm template that names a C symbol by its
                 i686 spelling, `call _Task_SetStackBase`, `jmp *(_soundrest_g+8)`;
                 `detail` imagemove for `_Bof3_ImageMove` (an absolute load
@@ -1123,6 +1126,16 @@ def scan(toml='symbols.toml'):
             text = asm_text(code, raw, m.start(), k + 1)
             if before.endswith(')') and re.match(r'^_\w+$', text.strip()):
                 add(f, m.start(), 'asm_alias', 'underscore', text.strip(), raw_line=True)
+                continue
+            # A label on a declaration that spells the symbol as it is, with no i686
+            # underscore (`std::uint32_t fe2_escape_esp asm("fe2_escape_esp") = 0;`): a
+            # name after a declarator, then `=`, `;`, `,` or `{`. No instruction: before
+            # the x87 round's wave X4 its first letters read as a mnemonic (`fe2...`, x87).
+            after = code[k + 1:k + 40].lstrip()
+            if re.match(r'^[A-Za-z_.$][\w.$]*$', text.strip()) and re.search(r'[\w)\]]$', before) \
+                    and re.match(r'^(?:[=;,{]|__attribute__)', after) \
+                    and not re.search(r'volatile|goto|inline', m.group(0)):
+                add(f, m.start(), 'asm_alias', 'plain', text.strip(), raw_line=True)
                 continue
             klass, mnems = classify_asm(text)
             stmts = asm_statements(text)

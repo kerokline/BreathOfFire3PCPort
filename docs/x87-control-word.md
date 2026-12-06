@@ -3,7 +3,9 @@
 **Status:** DRAFT (2026-12-05, read at `9d82f217`). Unit X0-w of the x87 round
 ([`x87-yield-round.md`](x87-yield-round.md) section 3, wave X0). A decision
 record: no source changes with it. The owner reads it before wave X4, which
-does what it decides.
+does what it decides. Section 9 (2026-12-06, unit X4-g) records what wave X4
+built for calls 2 and 9 and the one-time control-word check of the round
+doc's 8.5 (`BOF3X_X87CW`).
 
 The census counts 32 live control-word blocks (`python tools/width_census.py
 --list asm`, class `cw`, standing `live`): 14 in game code and 18 in the
@@ -34,6 +36,9 @@ proposed meaning in a build with no x87 (ARM64), and in the x86-64 build
 where it differs.
 
 ### 1.1 The 14 game-code blocks
+
+The file and line numbers of rows 1 to 13 are those of `9d82f217`. Wave X4
+moved them: section 9.1 says where each one is now.
 
 | # | Block | Function (original) | Saves / sets / restores | Read by, inside the window | Proposed meaning |
 |---|---|---|---|---|---|
@@ -432,6 +437,9 @@ went with wave X1.
 
 ## 8. Not verified
 
+(Of the record as written in wave X0. What wave X4 built is in section 9,
+with its own list.)
+
 - What any GPU driver does to MXCSR or FPCR inside a present: not measured
   (call 3 makes the measurement).
 - What DirectX 6's windowed path did to the word on Windows of 2001, and in
@@ -455,3 +463,151 @@ went with wave X1.
 Scratch (not in the tree): `D:\bof3x-runs\x87\x0w-scratch\cw_whole.py` (the
 sweep of 2.1), `cw_reach.py` (the counts of section 1), `order_probe.cpp`
 (3.2), `fem2.cpp` (section 6).
+
+## 9. As built in wave X4 (unit X4-g, 2026-12-06)
+
+Branch `x87/X4-g` from `b2e8795d`. Calls 2 and 9 done as the owner answered
+them, and the one-time check of [`x87-yield-round.md`](x87-yield-round.md)
+8.5 added. Measured against the round's base build
+(`D:\bof3x-runs\x87\round`, read only).
+
+### 9.1 Rows 1 to 13 (call 2)
+
+- **One header for the twelve helper lines.** `src/game/platform/x87_word.h`
+  holds `bof3::x87::kGameControlWord` (`0x027F`), `GetControlWord` (the
+  `fnstcw`) and `SetControlWord` (the `fldcw`), all inside
+  `#if defined(__i386__)`; off i386 the header is empty. The six files of rows
+  1 to 12 (`core/prim.cpp`, `field/map_cells.cpp`, `field/sprite_draw.cpp`,
+  `field/sprite_records.cpp`, `platform/psx_gte_float.cpp`,
+  `platform/psx_gte_transform.cpp`) lost their own copies and name the
+  header's with a `using`.
+- **The self-tests behind the guard.** In each of the six files the shadow
+  section (the helpers' users, the clones' signatures, `SelfTest`) and the
+  `Inject`'s block that arms it are inside `#if defined(__i386__)`. What the
+  live code shares stays outside: `map_cells.cpp`'s `HandlerFn`, and
+  `sprite_draw.cpp`'s `State` and its constants (`sprite_2.cpp` uses them).
+- **Row 13.** `gte.cpp`'s `LiveCountWord`, its `g_live` and its report are
+  inside the guard; `Gte_DepthRamp` and `Gte_Perspective` keep the compare
+  branch under `#if defined(__i386__)` and call ours straight through
+  otherwise.
+- **`WantsShadow`.** A constant `false` on every target but i386
+  (`hook/detour.h`, `#if !defined(__i386__)` in place of
+  `#if defined(__x86_64__)`); `hook/detour.cpp` defines the real function on
+  i386 alone, so ARM64 does not get two definitions.
+
+Measured:
+
+- **i686: no byte moved.** `tools/codegen_same.py` by object, the base build
+  against this one: 1149 objects, 0 differ (code and data), after the header,
+  the guards and row 13.
+- **x86-64: only dead code went.** `--by-function` against the base's
+  x86-64 build: `Gte_DepthRamp` (148 instructions to 73) and
+  `Gte_Perspective` lost the compare branch, which held an `fnstcw` behind a
+  test of a clone pointer that x86-64 never sets; `DepthRamp` and
+  `Perspective` are no longer separate functions, and `g_live` is gone. The
+  other differences are line numbers in `Fatal` calls of files that grew or
+  shrank, and the check's refusal in `Gte_Inject` (9.3).
+- **ARM64.** X2-h's flags with `-fsyntax-only` pass on every changed file,
+  but they passed at the base too: `-fsyntax-only` does not run the
+  assembler, so the x87 lines never failed there. With `-c` (code
+  generation) the six files and `gte.cpp` failed at the base on their
+  control-word lines ("unrecognized instruction mnemonic") and compile now.
+
+### 9.2 Call 9
+
+`gpu.cpp`, `gpu_2.cpp` and `psx_gte_transform.cpp` no longer include
+`<emmintrin.h>`; none used an intrinsic. i686 by object: the three objects
+identical to the base's. With `-c` for ARM64, `gpu.cpp` and `gpu_2.cpp`
+failed at the base on the header and compile now. 5.2 above still names
+five files: `d3d.cpp`'s and `music.cpp`'s went before this wave, and
+`gte.cpp`'s with wave X1.
+
+### 9.3 `BOF3X_X87CW=1`: the one-time check
+
+A developer switch, off by default, i686 only. With it set, the build reads
+the x87 control word at the entry of one function of each kind the round
+rewrote:
+
+| Function | Wave | File |
+|---|---|---|
+| `Math_Ratan2` | X1 | `platform/gte.cpp` |
+| `D3d_DrawPolyFT4` (a draw handler) | X1 | `platform/d3d.cpp` |
+| `Sound_Tick` | X1 | `core/sound.cpp` |
+| `EffectTrail_DrawCap` (drawn by effect kinds 52 and 80 and kind 48's trail) | X2 | `effect/effect_kind_51.cpp` |
+
+It logs, under the tag `x87cw`:
+
+- one line when it starts, naming the four functions;
+- at once, the first reading that is not `0x027F`:
+  `MISS: x87 control word 037F, not 027F, at the entry of Sound_Tick, Frame_Counter N (reading K)`;
+- a summary at every power of two of readings, once a minute, and at the
+  end of a hosted run (the DLL's two exits, `hook/dllmain.cpp`):
+  `Frame_Counter N: every reading 027F - Math_Ratan2 a, D3d_DrawPolyFT4 b, Sound_Tick c, EffectTrail_DrawCap d`,
+  or, after a miss,
+  `NOT ALL 027F - other words in <function> m of n, ...; the first 037F at the entry of Sound_Tick, Frame_Counter N`.
+
+The end line reads `at the end of the run, Frame_Counter N: ...`. The exe
+host (`bof3x.exe`) and a game that is killed end without it: there the last
+summary can lag the end by up to a minute. Read any `MISS` line for the
+verdict and the last summary for the counts. Frame_Counter is the game's logic tick; under a shadow
+fuzz it is a random value, since the fuzz writes it.
+
+Any value other than `1` is a Fatal. On a build that is not i686 the switch
+is a Fatal from `Gte_Inject`: the check would read nothing there.
+
+**Off, the cost** is one byte compare and a branch not taken, at each
+sampled function's entry; the call to `WordCheckRead` sits in a cold block
+after the function's return. The first sampled call reads the switch and
+turns the flag off when it is unset. Measured on i686 (`--by-function`,
+instructions of the function body):
+
+| Function | Base | With the check |
+|---|---|---|
+| `Math_Ratan2` | 93 | 100 |
+| `D3d_DrawPolyFT4` | 154 | 160 |
+| `Sound_Tick` | 175 | 180 |
+| `EffectTrail_DrawCap` | 748 | 757 (registers allocated anew) |
+
+Besides them only `DllMain` differs in the i686 DLL (131 instructions to
+133: the two calls of `WordCheckEnd`, and its unwind table); `gte.cpp` gains
+`g_word_check`, the counts, `WordCheckRead`, `WordSummary` and
+`WordCheckEnd`.
+
+**Shown both ways** (`BOF3X_SELFTEST_ONLY=1`, the hosted i686 build):
+
+- every reading `0x027F` under `BOF3X_SHADOW=d3d_draw,sound,effect_2f`:
+  `at the end of the run, Frame_Counter 0: every reading 027F - Math_Ratan2 0,
+  D3d_DrawPolyFT4 20000, Sound_Tick 2535, EffectTrail_DrawCap 6000`;
+- the miss under `BOF3X_SHADOW=gte_ratan2`, whose fuzz runs our
+  `Math_Ratan2` under `0x037F` and `0x007F` on purpose: first `037F` at
+  reading 748364, 1348789 of 2097152 readings other than `0x027F`;
+- the miss in a build (not committed) that set `0x037F` before
+  `Sound_Tick`'s sample: `MISS ... at the entry of Sound_Tick ... (reading 1)`;
+- without the switch: no `x87cw` line; with `BOF3X_X87CW=2`: the Fatal.
+
+**For a route run**, on the i686 build: add `--env BOF3X_X87CW=1` to the
+route's `tools/input_run.py` command, with nothing else changed. A run that
+does not enter an effect of kinds 48, 52 or 80 counts
+`EffectTrail_DrawCap` 0; that is no miss.
+
+### 9.4 What the census makes of it
+
+`tools/width_census.py --list asm` has no notion of an `#if` guard: it
+counts the two lines of `x87_word.h` as live `cw` blocks, the same as the
+twelve they replace. Live `cw` rows went from 31 to 20 (the two of the
+header and the 18 platform blocks of 1.2); row 13 left the list because
+`gte.cpp` now calls the header's helper. `tools/x87_blocks.py`, regenerated,
+gives the header's two rows the reach `uncalled` (it finds no caller of an
+inline helper named through a `using`): they are called, by the self-tests
+and the check, on i386 alone. Neither tool was changed; the TSVs are not
+regenerated in this branch.
+
+### 9.5 Not verified
+
+- A route with the switch on: none ran for this record (the coordinator's).
+- A miss on the exe host (`bof3x.exe`): its self-test with the switch on
+  logs the counts (every reading `0x027F`, no end line); only the hosted
+  build was shown firing.
+- ARM64 beyond the compiler: `d3d.cpp` and `sound.cpp` still fail `-c` on
+  their own `#error`s (`hook/cpu_context.h`, `sound.cpp`'s callee table), not
+  on any line of this wave; nothing was linked or run for ARM64.
