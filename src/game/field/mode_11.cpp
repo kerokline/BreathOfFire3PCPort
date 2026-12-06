@@ -17,6 +17,7 @@
 #include "game/map_rim.h"
 #include "game/map_view.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/rest_2a.h"
@@ -104,62 +105,37 @@ void LeaveRequest() {
     Field_Request = 9;
 }
 
-// x87 as the original has it (the game's control word 0x027F: round to
-// nearest, 53 bits).
-// `fild dword [&v]; fst dword [a]; fadd dword [c]; fstp dword [b]`
+// The x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X3): one call for each instruction, in the original's order
+// (0x536F8E..0x537068), under the game's control word 0x027F; a float operand
+// in memory through the header's pointer forms, read as its bits.
+namespace x87 = bof3::x87;
+
+// `fild dword [&v]; fst dword [a]; fadd dword [c]; fstp dword [b]`: the sum
+// from the integer at 53 bits, not from the float stored at a.
 void FildFstFadd(std::int32_t v, unsigned char* a, const unsigned char* c, unsigned char* b) {
-    __asm__ volatile(
-        "fildl %[v]\n\t"
-        "fsts (%[a])\n\t"
-        "fadds (%[c])\n\t"
-        "fstps (%[b])\n\t"
-        :
-        : [v] "m"(v), [a] "r"(a), [c] "r"(c), [b] "r"(b)
-        : "st", "memory");
+    const x87::St s = x87::Fild(v);
+    x87::Fstp(a, s);
+    x87::Fstp(b, x87::Fadd(s, c));
 }
 
-// `fild qword [lo, 0]; fstp dword [a]`
+// `fild qword [lo, 0]; fstp dword [a]`: the dword zero-extended (the high
+// half 0, 0x537010 / 0x53703C), exact on the stack, one rounding at the store.
 void Fild64Fstp(U lo, unsigned char* a) {
-    std::uint64_t v = lo;
-    __asm__ volatile(
-        "fildll %[v]\n\t"
-        "fstps (%[a])\n\t"
-        :
-        : [v] "m"(v), [a] "r"(a)
-        : "st", "memory");
+    x87::Fstp(a, x87::FildQ(lo));
 }
 
 // `fld dword [a]; fadd dword [c]; fst dword [b]; fstp dword [d]`
 void FldFaddFstFstp(const unsigned char* a, const unsigned char* c, unsigned char* b, unsigned char* d) {
-    __asm__ volatile(
-        "flds (%[a])\n\t"
-        "fadds (%[c])\n\t"
-        "fsts (%[b])\n\t"
-        "fstps (%[d])\n\t"
-        :
-        : [a] "r"(a), [c] "r"(c), [b] "r"(b), [d] "r"(d)
-        : "st", "memory");
+    const x87::St s = x87::Fadd(x87::Fld(a), c);
+    x87::Fstp(b, s);
+    x87::Fstp(d, s);
 }
 
-// `fld dword [a]` then the CRT's _ftol 0x5B9550 (round toward zero set in a
-// copy of the control word for one fistp to 64 bits, the word put back): the
-// low dword (area_w3g.cpp's Ftol).
+// `fld dword [a]` then the CRT's _ftol 0x5B9550: toward zero to 64 bits, the
+// low dword.
 U Ftol(const unsigned char* a) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "flds (%[a])\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [a] "r"(a)
-        : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
+    return x87::Ftol(x87::Fld(a));
 }
 
 // A draw's commit: MapView_LinkPrimAt at the object's position unless its

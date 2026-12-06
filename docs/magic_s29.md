@@ -135,9 +135,9 @@ Two things that look like divergence and are not:
 - `Gte_RotTransPers3` / `4` / `Gte_RotTransPers` are called with the
   arguments their prototypes read; the originals push one more (the flag),
   which the callees never read (symbols.toml).
-- The CRT's `_ftol` in `ShadowMote_Project` is done inline (`Ftol16`, as
-  `battle_items.cpp`'s): truncation through a 64-bit integer, 0 in the low
-  word for a NaN or out-of-range float.
+- The CRT's `_ftol` in `ShadowMote_Project` is `shadow_mote.cpp`'s
+  `FldFtol16`, through `bof3::x87::Ftol`: truncation through a 64-bit
+  integer, 0 in the low word for a NaN or out-of-range float.
 
 ## 3. Calls to other units (by raw address, not bound)
 
@@ -385,7 +385,7 @@ equivalent mutant.
 | S77 | Project: height >> 1 | ShadowMote_Project 528 |
 | S78 | Project: y from the x float | ShadowMote_Project 529 |
 | S79 | Project: x - 0x3FFF | ShadowMote_Project 2,000 |
-| S80 | Ftol16: rounding, not truncation | ShadowMote_Project 192 |
+| S80 | Ftol16 (`FldFtol16` since the x87 round): rounding, not truncation | ShadowMote_Project 192 |
 
 The thinnest:
 

@@ -11,6 +11,7 @@
 #include "game/area_w3f_callees.h"
 #include "game/area_w3g_callees.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/widescreen.h"
@@ -78,47 +79,22 @@ Handler StateEntry(const char* who, const char* what, U table, unsigned count, u
     return CodeFn(Handler, static_cast<U>(Long(At(table + index * 4u))));
 }
 
-// `fld dword [a]; fsub dword [b]` then the CRT's _ftol 0x5B9550 (round toward
-// zero set in a copy of the control word for one fistp to 64 bits, the word
-// put back): the low dword. The difference is rounded to the precision the
-// control word holds at the call, as the original's; Math_Ratan2
-// (move_cmds.cpp) is the same idiom.
+// The x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X3): one call for each instruction, in the original's order
+// (0x422C48..0x422D29), under the game's control word 0x027F; a float operand
+// in memory through the header's pointer forms, read as its bits.
+namespace x87 = bof3::x87;
+
+// `fld dword [a]; fsub dword [b]` then the CRT's _ftol 0x5B9550: the
+// difference rounded to nearest at 53 bits under the game's word, then
+// truncated (_ftol sets chop only for its own fistp): the low dword.
 U FtolDiff(const unsigned char* a, const unsigned char* b) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "flds (%[a])\n\t"
-        "fsubs (%[b])\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [a] "r"(a), [b] "r"(b)
-        : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
+    return x87::Ftol(x87::Fsub(x87::Fld(a), b));
 }
 
 // `fld dword [a]` then _ftol: the low dword.
 U Ftol(const unsigned char* a) {
-    std::int64_t result;
-    unsigned short saved, truncating;
-    __asm__ volatile(
-        "flds (%[a])\n\t"
-        "fnstcw %[saved]\n\t"
-        "movw %[saved], %%ax\n\t"
-        "orb $0x0C, %%ah\n\t"
-        "movw %%ax, %[truncating]\n\t"
-        "fldcw %[truncating]\n\t"
-        "fistpll %[result]\n\t"
-        "fldcw %[saved]\n\t"
-        : [result] "=m"(result), [saved] "=m"(saved), [truncating] "=m"(truncating)
-        : [a] "r"(a)
-        : "eax", "st", "memory");
-    return static_cast<U>(static_cast<std::uint64_t>(result));
+    return x87::Ftol(x87::Fld(a));
 }
 
 // `fild dword` then `fstp dword`: an int to a float, rounded to nearest.

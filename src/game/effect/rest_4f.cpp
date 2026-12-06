@@ -23,8 +23,8 @@
 // DIV-0051 rewrite inside these functions are read at every call as
 // menu_frame.cpp and config_text.cpp hold them (docs/operand-store.md), so
 // each divergence holds for ours as it does for Capcom's code
-// (docs/rest_4f.md section 6). The x87 arithmetic is done in long double, as the
-// originals' fild / fsub / fadd / fstp chains are (rest_3f.cpp's form). Where the
+// (docs/rest_4f.md section 6). No function left here does floating-point
+// arithmetic: those moved to other files in the source-layout round. Where the
 // original indexes past a table of handlers or of records, ours aborts with a
 // message (docs/rest_4f.md section 7).
 #include "game/rest_4f.h"

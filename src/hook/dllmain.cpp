@@ -37,6 +37,7 @@
 #include "hook/statehash.h"
 #include "hook/wav_dump.h"
 #include "audio/sound_sdl.h"
+#include "game/platform/x87_word.h"
 #include "os/module.h"
 #include "version.gen.h"
 
@@ -77,6 +78,9 @@ BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID) {
         bof3::StackWatch_Start();   // the main thread's stack and the x87 word; BOF3X_STACKWATCH
         if (GetEnvironmentVariableA("BOF3X_SELFTEST_ONLY", nullptr, 0) > 0) {
             // Every inject and start-up self-test has run; the game never starts.
+#if defined(__i386__)
+            bof3::x87::WordCheckEnd();   // BOF3X_X87CW's counts (x87_word.h)
+#endif
             bof3::Log("self-test only: done, ending the process");
             bof3::LogClose();
             TerminateProcess(GetCurrentProcess(), 0);
@@ -95,6 +99,9 @@ BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID) {
         bof3::InputScript_Stop();
         bof3::WavDump_Stop();
         bof3::StackWatch_Exit();
+#if defined(__i386__)
+        bof3::x87::WordCheckEnd();   // BOF3X_X87CW's counts (x87_word.h)
+#endif
         bof3::LogClose();
     }
     return TRUE;

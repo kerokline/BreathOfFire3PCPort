@@ -393,7 +393,7 @@ void SelfTest() {
     const Callees saved_g = SoundRest_g;
     SoundRest_g = kStubs;
     unsigned bad = 0, calls = 0, bad_per[kCount] = {};
-    const unsigned short words[] = {0x027F, 0x037F, 0x007F};
+    const unsigned short words[] = {0x027F, 0x027F, 0x027F};   // was 0x027F, 0x037F, 0x007F: no function here holds x87 asm now (X1-s), and Capcom's game code runs only under 0x027F (docs/x87-control-word.md 2; docs/x87-yield-round.md 8.6)
     for (unsigned round = 0; round < kRounds; ++round) {
         const unsigned k = round % kCount;
         g_k = k;

@@ -11,6 +11,7 @@
 #include "game/effect_6c_callees.h"
 #include "game/effect_6d_callees.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -21,6 +22,7 @@
 namespace {
 
 namespace at = effect_kind_18_sub_5b::at;
+namespace x87 = bof3::x87;
 
 }  // namespace
 
@@ -62,8 +64,6 @@ float F(const unsigned char* p) {
 
 float F(U a) { return F(At(a)); }
 
-double D(U a) { return static_cast<double>(F(a)); }
-
 void SetF(unsigned char* p, float f) { std::memcpy(p, &f, sizeof f); }
 
 void SetD(unsigned char* p, double d) { SetF(p, static_cast<float>(d)); }
@@ -73,12 +73,13 @@ void SetD(U a, double d) { SetD(At(a), d); }
 // fild dword: a whole number, exact in double.
 double Fi(U v) { return static_cast<double>(I(v)); }
 
-// The CRT's _ftol 0x5B9550 on the value x87 holds: truncation through a 64-bit
-// fistp, whose NaN and out-of-range answer is the integer indefinite
-// 0x8000000000000000; the callers keep eax's low word.
-U Ftol(double v) {
-    if (!(v > -9.2233720368547758e18 && v < 9.2233720368547758e18)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
+// The CRT's _ftol 0x5B9550 on the value x87 holds (x87_convert.h); the callers
+// keep eax's low word.
+using bof3::x87::Ftol;
+
+// The float at a, widened (exact; a signalling NaN made quiet).
+double D(U a) {
+    return static_cast<double>(F(a));
 }
 
 unsigned char* Vertices() { return reinterpret_cast<unsigned char*>(Prim_VertexScratch); }
@@ -189,18 +190,10 @@ U FloatBits(std::int32_t v) {
     return b;
 }
 
-long double Fl(U a) {
+float Fl(U a) {
     float f;
     std::memcpy(&f, At(a), sizeof f);
     return f;
-}
-
-// The CRT's _ftol 0x5B9550 on the value x87 holds: truncation through a 64-bit
-// fistp, whose NaN and out-of-range answer is the integer indefinite
-// 0x8000000000000000; the callers keep eax's low word.
-U FtolEffect6d(long double v) {
-    if (!(v > -9.2233720368547758e18L && v < 9.2233720368547758e18L)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 2]; jmp [table + eax
@@ -538,15 +531,20 @@ extern "C" void __cdecl EffectKind18Sub5B_DrawPart(int part_word) {
         SetD(::bof3::Img(at::kScreenY.v), Fi((static_cast<U>(r[1]) << 7) - 0x4040u));
         for (unsigned v = 0; v < 4; ++v) {
             const unsigned char* const c = r + 2 + 3 * v;
-            SetV(8 * v, Ftol((Fi(static_cast<U>(c[0]) << 6) + D(::bof3::Img(at::kOffsetX.v))) + D(AddressOf(MapView_ScreenXY))));
-            SetV(8 * v + 2, Ftol(Fi(static_cast<U>(c[1]) << 6) + D(::bof3::Img(at::kScreenY.v))));
-            SetV(8 * v + 4, Ftol(Fi((6u - c[2]) << 6) + D(::bof3::Img(at::kOffsetY.v))));
+            // fild; fadd [0x903828]; fadd [0x903820]; _ftol - then fild; fadd
+            // [0x903824] and fild; fadd [0x90382C].
+            SetV(8 * v, Ftol(x87::Fadd(x87::Fadd(x87::Fild(I(static_cast<U>(c[0]) << 6)), static_cast<float>(D(::bof3::Img(at::kOffsetX.v)))),
+                                       static_cast<float>(D(AddressOf(MapView_ScreenXY))))));
+            SetV(8 * v + 2, Ftol(x87::Fadd(x87::Fild(I(static_cast<U>(c[1]) << 6)), static_cast<float>(D(::bof3::Img(at::kScreenY.v))))));
+            SetV(8 * v + 4, Ftol(x87::Fadd(x87::Fild(I((6u - c[2]) << 6)), static_cast<float>(D(::bof3::Img(at::kOffsetY.v))))));
         }
         std::int32_t depth;
         SH_CALL(Gte_RotTransPers4)(Vx(0), Vx(1), Vx(2), Vx(3), Fp(p + 8), Fp(p + 0x18), Fp(p + 0x28), Fp(p + 0x38), &depth);
         SH_CALL(Gte_PrimDepths4_10)(p);
         SH_CALL(Prim_SetTexture)(ULEffect6c(r + 0x10), p, 1);
-        const U x = Ftol(Fi(static_cast<U>(r[0]) << 16) + D(::bof3::Img(at::kOffsetX.v)) * D(at::kPieceScale));
+        // fild; fld [0x903828]; fmul 512.0f (0x5C4250); faddp st(1); _ftol.
+        const U x = Ftol(x87::Fadd(x87::Fild(I(static_cast<U>(r[0]) << 16)),
+                                   x87::Fmul(x87::Fld(static_cast<float>(D(::bof3::Img(at::kOffsetX.v)))), static_cast<float>(D(at::kPieceScale)))));
         SH_CALL(MapView_LinkPrimAt)(x, static_cast<U>(r[1]) << 16, 0, 0x48);
     }
 }
@@ -655,8 +653,9 @@ extern "C" void __cdecl EffectKind18Sub5C_DrawPanel(unsigned side, int dy) {
         for (U v = 0; v < 4; ++v) {
             const unsigned char* const t = At(::bof3::Img(at::kSub5CVertices.v) + 6 * (4 * i + v));
             unsigned char* const out = Vertices() + 8 * v;
-            SetWord(out, FtolEffect6d(static_cast<long double>(S16(t)) + Fl(AddressOf(MapView_ScreenXY))));
-            rv::Store<std::uint32_t>(rv::As<records::SVector>(out)->y, FtolEffect6d(static_cast<long double>(S16(t + 2)) + Fl(AddressOf(MapView_ScreenXY) + 4)));
+            // fild; fadd [0x903820]; _ftol - and fild; fadd [0x903824].
+            SetWord(out, Ftol(x87::Fadd(x87::Fild(S16(t)), Fl(AddressOf(MapView_ScreenXY)))));
+            rv::Store<std::uint32_t>(rv::As<records::SVector>(out)->y, Ftol(x87::Fadd(x87::Fild(S16(t + 2)), Fl(AddressOf(MapView_ScreenXY) + 4))));
             rv::Store<std::uint32_t>(rv::As<records::SVector>(out)->z, Word(t + 4));
         }
         Project(p);

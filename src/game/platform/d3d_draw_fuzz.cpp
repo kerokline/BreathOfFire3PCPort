@@ -9,8 +9,8 @@
 // the texture-coordinate table, Gfx_DrawTpage, the caches), boundaries seeded;
 // Capcom's copy, then from the same state ours; the log of calls, the vertices
 // each DrawPrimitive was handed, every byte of state either could touch and the
-// return value compared. The x87 handlers run under a control word picked per
-// round from 0x027F (the game's, measured), 0x007F and 0x037F.
+// return value compared. The x87 handlers run under 0x027F, the game's word
+// (measured); 0x007F and 0x037F went with d3d.cpp's asm (x87 round, X1).
 //
 // The stand-ins write what the real callees write where the caller reads it
 // again (the colour pair, a cache entry, the render flag) - and, now and then,
@@ -58,7 +58,7 @@ unsigned short GetControlWord() {
     return cw;
 }
 void SetControlWord(unsigned short cw) { __asm__ volatile("fldcw %0" : : "m"(cw)); }
-const unsigned short kControlWords[] = {0x027F, 0x007F, 0x037F};
+const unsigned short kControlWords[] = {0x027F, 0x027F, 0x027F};   // was 0x027F, 0x007F, 0x037F: d3d.cpp's x87 is C++ that reads no word, and Capcom's game code runs only under 0x027F (x87-control-word.md 2; docs/x87-yield-round.md 8)
 
 // --- the state -------------------------------------------------------------
 
@@ -740,8 +740,8 @@ void SelfTest() {
 
     bof3::Log("shadow      d3d_draw self-test: D3d_PrimColor %u rounds, SetBlend / SetShadeMode %u, "
               "D3d_BindTexture %u (built %u, refreshed %u, hit %u), D3d_CellTexture %u (empty built %u, hit %u, "
-              "refreshed %u, stale but in use %u, victim built %u, D27 %u), six handlers %u each under three "
-              "control words",
+              "refreshed %u, stale but in use %u, victim built %u, D27 %u), six handlers %u each under the "
+              "game's word",
               kColourRounds, kStateRounds, kBindRounds, bind_cover.built, bind_cover.refreshed, bind_cover.hit,
               kCellRounds, cell_cover.empty_built, cell_cover.hit, cell_cover.refreshed, cell_cover.stale_in_use,
               cell_cover.victim, cell_cover.d27, kDrawRounds);

@@ -11,6 +11,7 @@
 #include "game/effect_4b_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -58,14 +59,23 @@ U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n
 // imul of two whole registers: the low 32 bits.
 U Mul(U a, std::int32_t b) { return a * static_cast<U>(b); }
 
+// --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X2): one call for each instruction, in the original's order, under the
+// game's control word 0x027F; a float operand in memory through the header's
+// pointer forms, read as its bits (an i686 float return would pass through st(0)
+// and quiet a signalling NaN).
+namespace x87 = bof3::x87;
+using x87::Fld;
+using x87::Fstp;
+
 // `fild dword [v]; fadd dword [c]; fstp dword [o]`
 void FildAdd(std::int32_t v, const void* c, void* o) {
-    __asm__ volatile("fildl %2\n\tfadds (%1)\n\tfstps (%0)" : : "r"(o), "r"(c), "m"(v) : "st", "memory");
+    Fstp(o, x87::Fadd(x87::Fild(v), c));
 }
 
 // `fld dword [a]; fsub dword [c]; fstp dword [o]`
 void FldSub(const void* a, const void* c, void* o) {
-    __asm__ volatile("flds (%0)\n\tfsubs (%1)\n\tfstps (%2)" : : "r"(a), "r"(c), "r"(o) : "st", "memory");
+    Fstp(o, x87::Fsub(Fld(a), c));
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp [table + eax

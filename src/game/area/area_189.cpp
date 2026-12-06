@@ -7,6 +7,7 @@
 #include "game/area_harness.h"
 #include "game/area_w4e_callees.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "hook/detour.h"
@@ -69,10 +70,10 @@ void ArmTail(unsigned char kind, unsigned char state) {
     B(::bof3::Img(AreaW0c_TailState_addr)) = state;
 }
 
-// fld / fstp of a float: the bits copied, but a signalling NaN quieted (bit
-// 22 set) as the x87 does. Kept as the instructions themselves.
+// fld / fstp of a float (0x42AAFA, 0x42AB0C): the bits copied, but a
+// signalling NaN quieted (bit 22 set) as the x87 does, through x87_ops.h.
 void CopyFloatX87(unsigned char* to, const unsigned char* from) {
-    __asm__ volatile("flds (%1)\n\tfstps (%0)" : : "r"(to), "r"(from) : "memory");
+    bof3::x87::Fstp(to, bof3::x87::Fld(from));
 }
 
 // 0x511C10 (x, z): the map's height, in ax.

@@ -8,6 +8,7 @@
 #include "game/magic_harness.h"
 #include "game/magic_s29_callees.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/records_gpu.h"
@@ -69,15 +70,12 @@ inline void PutFloat(unsigned char* p, int v) {
     std::memcpy(p, &f, sizeof f);
 }
 
-// `fld dword` then the CRT's _ftol 0x5B9550: truncation through a 64-bit
-// fistp, whose NaN and out-of-range answer is the integer indefinite
-// 0x8000000000000000 - so 0 in the low word the caller keeps. As
-// battle_items.cpp's.
-std::uint16_t Ftol16(std::uint32_t bits) {
-    float v;
-    std::memcpy(&v, &bits, sizeof v);
-    if (!(v > -9.2233720368547758e18f && v < 9.2233720368547758e18f)) return 0;   // NaN included
-    return static_cast<std::uint16_t>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
+// `fld dword` then the CRT's _ftol 0x5B9550, the low word kept, in x87_ops.h's
+// calls (the x87 round): x87::Ftol truncates toward zero to 64 bits, whose NaN
+// and out-of-range answer is the integer indefinite 0x8000000000000000 - so 0
+// in the low word. `bits` is the float as memory holds it.
+std::uint16_t FldFtol16(std::uint32_t bits) {
+    return static_cast<std::uint16_t>(bof3::x87::Ftol(bof3::x87::Fld(&bits)));
 }
 
 inline unsigned char* ScMagicS29() { return Sprite_Current; }
@@ -909,8 +907,8 @@ S29_EXPORT void __cdecl ShadowMote_Project(void) {
     std::int32_t depth;
     MH_CALL(Gte_RotTransPers)(v, reinterpret_cast<std::uint32_t*>(p + 8), &depth);
     MH_CALL(Gte_StoreDepthF)(reinterpret_cast<float*>(p + 0x10));
-    SetWord(Cur() + 0xC, Ftol16(static_cast<std::uint32_t>(Long(p + 8))));
-    SetWord(Cur() + 0xE, Ftol16(static_cast<std::uint32_t>(Long(p + 0xC))));
+    SetWord(Cur() + 0xC, FldFtol16(static_cast<std::uint32_t>(Long(p + 8))));
+    SetWord(Cur() + 0xE, FldFtol16(static_cast<std::uint32_t>(Long(p + 0xC))));
 }
 
 void ShadowMote_Inject() {

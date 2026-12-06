@@ -23,8 +23,8 @@
 // the first 512 entries of g_far, Gfx_DrawTpage), boundaries seeded; the copy,
 // then from the same state ours; the log of calls, the vertices DrawPrimitive
 // was handed, every byte of state either could touch, the primitive and the
-// return value compared. Under a control word picked per round from 0x027F
-// (the game's, measured by group R), 0x007F and 0x037F.
+// return value compared. Under 0x027F (the game's, measured by group R);
+// 0x007F and 0x037F went with d3d.cpp's asm (the x87 round, wave X1).
 //
 // The stand-ins write the colour pair where the handler reads it, and now and
 // then a byte of the primitive, the vertex block, the scales, Gfx_DrawTpage, a
@@ -67,7 +67,7 @@ unsigned short GetControlWord() {
     return cw;
 }
 void SetControlWord(unsigned short cw) { __asm__ volatile("fldcw %0" : : "m"(cw)); }
-const unsigned short kControlWords[] = {0x027F, 0x007F, 0x037F};
+const unsigned short kControlWords[] = {0x027F, 0x027F, 0x027F};   // was 0x027F, 0x007F, 0x037F: d3d.cpp's x87 is C++ that reads no word, and Capcom's game code runs only under 0x027F (x87-control-word.md 2; docs/x87-yield-round.md 8)
 
 // --- the state -------------------------------------------------------------
 
@@ -462,8 +462,8 @@ void SelfTest() {
 
     for (unsigned i = 0; i < kNHandlers; ++i)
         bof3::Log("shadow      sprt_draw self-test: %s %u rounds x 3 (Capcom's edges exact, DIV-0010 exact against "
-                  "the re-aimed copy, DIV-0010 against Capcom's but the far coordinates) under three control "
-                  "words; of the %u: u + w past 256 %u, u + w = 0 %u, w >= 0x8000 %u; of the last %u, far "
+                  "the re-aimed copy, DIV-0010 against Capcom's but the far coordinates) under the game's "
+                  "word; of the %u: u + w past 256 %u, u + w = 0 %u, w >= 0x8000 %u; of the last %u, far "
                   "coordinates changed by DIV-0010 in %u",
                   kHandlers[i].name, kRounds, 3 * kRounds, cover[i].past_table, cover[i].gap, cover[i].wide,
                   kRounds, cover[i].far_differs);

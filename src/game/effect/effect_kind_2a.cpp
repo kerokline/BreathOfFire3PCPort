@@ -9,6 +9,7 @@
 #include "game/effect_2a_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -18,6 +19,7 @@
 namespace {
 
 namespace at = effect_2a::at;
+namespace x87 = bof3::x87;
 
 }  // namespace
 
@@ -40,22 +42,21 @@ U AddressOf(const void* p) { return Low32(p); }
 // sar: an arithmetic right shift of the 32 bits as the original holds them.
 U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n); }
 
-float F(const unsigned char* p) {
-    float f;
-    std::memcpy(&f, p, sizeof f);
-    return f;
-}
-
-double D(const unsigned char* p) { return static_cast<double>(F(p)); }
-
 void SetF(unsigned char* p, float f) { std::memcpy(p, &f, sizeof f); }
 
-// The CRT's _ftol 0x5B9550 on the value x87 holds: truncation through a 64-bit
-// fistp, whose NaN and out-of-range answer is the integer indefinite
-// 0x8000000000000000; the callers keep eax, its low 32 bits.
-U Ftol(double v) {
-    if (!(v > -9.2233720368547758e18 && v < 9.2233720368547758e18)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
+// Capcom's x87 arithmetic is x87_ops.h's (the x87 round): one call for each
+// instruction in Capcom's order, under 0x027F's 53-bit rounding and the x87's
+// NaN rules. _ftol (0x5B9550) is x87::Ftol: toward zero to 64 bits, whose NaN
+// and out-of-range answer is the integer indefinite 0x8000000000000000; the
+// callers keep eax, its low 32 bits.
+
+// `fld dword [a]; call _ftol`
+U FldFtol(const void* a) { return x87::Ftol(x87::Fld(a)); }
+
+// `fld dword [a]; fsub dword [b]; call _ftol`
+// (two lines: the census's walk to a column-0 brace finds Dispatch after it)
+U FldSubFtol(const void* a, const void* b) {
+    return x87::Ftol(x87::Fsub(x87::Fld(a), b));
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp (or call)
@@ -104,8 +105,8 @@ void DrawBeam(const std::int32_t* a, const std::int32_t* b, U colours, EndFn end
     SH_CALL(EffectGte_ProjectPoint)(b, reinterpret_cast<float*>(p + 0x14));
     BeamColour(p + 4, colours);
     SH_CALL(Gfx_CommitPrim)(3, 0x20);
-    const U dx = Ftol(D(p + 0x14) - D(p + 8));
-    const U dy = Ftol(D(p + 0x18) - D(p + 0xC));
+    const U dx = FldSubFtol(p + 0x14, p + 8);
+    const U dy = FldSubFtol(p + 0x18, p + 0xC);
     const U angle = static_cast<U>(
         SH_CALL(Math_Ratan2)(static_cast<float>(S32(dy)), static_cast<float>(S32(dx))));
     // the original's size: two words 0x40, 0 on its stack, read again for b
@@ -118,8 +119,8 @@ void DrawBeam(const std::int32_t* a, const std::int32_t* b, U colours, EndFn end
     r1 += Frame_Counter & 1u;
     const U a1 = angle + 0x400u;
     {
-        const U ya = Ftol(D(p + 0xC));
-        const U xa = Ftol(D(p + 8));
+        const U ya = FldFtol(p + 0xC);
+        const U xa = FldFtol(p + 8);
         SH_CALL(end)(xa, ya, r1, a1);
     }
     SH_CALL(EffectGte_ProjectSize)(b, size, out);
@@ -128,14 +129,14 @@ void DrawBeam(const std::int32_t* a, const std::int32_t* b, U colours, EndFn end
     r2 += Frame_Counter & 1u;
     const U a2 = angle + 0xC00u;
     {
-        const U yb = Ftol(D(p + 0x18));
-        const U xb = Ftol(D(p + 0x14));
+        const U yb = FldFtol(p + 0x18);
+        const U xb = FldFtol(p + 0x14);
         SH_CALL(end)(xb, yb, r2, a2);
     }
-    const U yb = Ftol(D(p + 0x18));
-    const U xb = Ftol(D(p + 0x14));
-    const U ya = Ftol(D(p + 0xC));
-    const U xa = Ftol(D(p + 8));
+    const U yb = FldFtol(p + 0x18);
+    const U xb = FldFtol(p + 0x14);
+    const U ya = FldFtol(p + 0xC);
+    const U xa = FldFtol(p + 8);
     SH_CALL(sides)(xa, ya, r1, a1, xb, yb, r2, a2);
 }
 

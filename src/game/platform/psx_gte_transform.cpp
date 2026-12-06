@@ -1,11 +1,10 @@
 #include "game/psx_gte_transform.h"
 
-#include <emmintrin.h>
-
 #include <cstdint>
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
+#include "game/platform/x87_word.h"
 #include "hook/detour.h"
 #include "hook/log.h"
 
@@ -16,6 +15,7 @@
 // to the caller. Integer but for two vector normalisations, which are x87 in
 // the original and `double` here for the reason psx_gte_float.cpp gives.
 
+#if defined(__i386__)   // the shadow: Capcom's i386 code beside ours (game/platform/x87_word.h)
 namespace {
 
 // --- BOF3X_SHADOW=psx_gte_transform: a differential fuzz, once at start-up --------
@@ -24,13 +24,9 @@ namespace {
 // One round: every register block these touch and a scratch area of arguments
 // randomised; theirs, then from the same state ours; all of it compared.
 
-constexpr unsigned short kGameControlWord = 0x027F;   // measured: psx_gte_float.cpp
-unsigned short GetControlWord() {
-    unsigned short cw;
-    __asm__("fnstcw %0" : "=m"(cw));
-    return cw;
-}
-void SetControlWord(unsigned short cw) { __asm__("fldcw %0" : : "m"(cw)); }
+using bof3::x87::kGameControlWord;
+using bof3::x87::GetControlWord;
+using bof3::x87::SetControlWord;
 
 struct State {
     std::uint32_t matrix[8], matrix2[8], color_matrix[8], vertices[6], screen[6];
@@ -170,10 +166,12 @@ void SelfTest(Entry* entries, unsigned n) {
 }
 
 }  // namespace
+#endif  // __i386__
 
 void PsxGteTransform_Inject() {
     // Called BEFORE the modules that own what these call, because a function
     // can only be cloned before its entry is patched.
+#if defined(__i386__)
     if (bof3::WantsShadow("psx_gte_transform")) {
         const void* callee[kCallees];
         callee[kApply] = bof3::CloneOriginal("Gte_ApplyMatrix", bof3::addr::Gte_ApplyMatrix, 0x7B);
@@ -229,4 +227,5 @@ void PsxGteTransform_Inject() {
         }
         SelfTest(entries, sizeof entries / sizeof entries[0]);
     }
+#endif
 }

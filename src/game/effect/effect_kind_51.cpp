@@ -9,6 +9,8 @@
 #include "game/effect_2f_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
+#include "game/platform/x87_word.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -25,7 +27,7 @@ namespace {
 
 using U = std::uint32_t;
 
-using LD = long double;
+namespace x87 = bof3::x87;
 
 using move_script::At;
 
@@ -58,46 +60,42 @@ U Scale(int trig, U length) { return Sar(static_cast<U>(trig) * length, 12); }
 // (v << 5) sar 12: a trigonometric answer to -32..32, a shade's offset.
 unsigned char Shade(int trig) { return static_cast<unsigned char>(Sar(static_cast<U>(trig) << 5, 12)); }
 
-// --- x87 as the original has it -------------------------------------------------
-// `fld dword [p]`: the float widened (a signalling NaN comes out quiet, as fld
-// makes it).
-LD X(const unsigned char* p) {
-    float f;
-    std::memcpy(&f, p, sizeof f);
-    return static_cast<LD>(f);
-}
+// --- x87 as the original has it, x87_ops.h's calls ---------------------------
+// `fld dword [p]` (Fld): the float as a register holds it (a signalling NaN
+// quiet); `fadd` / `fsub` / `fsubr dword [p]` (Fadd, Fsub, Fsubr, the header's
+// pointer forms): one double rounding, the float as the x87 reads it; `faddp
+// st(1)` (Fadd(st1, st0)): two registers; `fild dword` (Fild): an int widened,
+// exactly; `fstp dword [p]` (Fstp): rounded once to a float.
+using x87::Fadd;
+using x87::Fild;
+using x87::Fld;
+using x87::Fstp;
+using x87::Fsub;
+using x87::Fsubr;
 
-// `fild dword`: an int widened, exactly.
-LD XI(U v) { return static_cast<LD>(static_cast<std::int32_t>(v)); }
+// `fild dword [v]; fstp dword [t]`: an int as a float, held in a float local
+// (never a NaN), read back as a memory operand.
+float AsFloat(U v) { return x87::Fstp(Fild(v)); }
 
-// `fstp dword [p]`: rounded to a float at the control word's rounding.
-void Fstp(unsigned char* p, LD v) {
-    const float f = static_cast<float>(v);
-    std::memcpy(p, &f, sizeof f);
-}
-
-// `fild dword [v]; fstp dword [t]`: an int as a float, held in a float local.
-LD AsFloat(U v) {
-    const float f = static_cast<float>(XI(v));
-    return static_cast<LD>(f);
-}
-
-// `fld dword [src]; fstp dword [dst]`: a copy through the FPU (a signalling NaN
-// quietened), kept in assembly so the compiler cannot fold it into a move.
+// `fld dword [src]; fstp dword [dst]`: a copy through the FPU, x87_ops.h's Fld
+// then Fstp - a signalling NaN comes out quiet, its sign and payload kept.
 void FCopy(unsigned char* dst, const unsigned char* src) {
-    __asm__ volatile("flds (%1)\n\tfstps (%0)" : : "r"(dst), "r"(src) : "st", "memory");
+    Fstp(dst, Fld(src));
 }
 
-// `fcomp` then `test ah, 0x40`: C3, equal or unordered.
-bool EqualOrUnordered(LD a, LD b) { return !(a < b) && !(a > b); }
-
-// The CRT's _ftol 0x5B9550 on st(0): truncation to 64 bits in a copy of the
-// control word, the low dword kept; NaN and out-of-range answer the integer
-// indefinite 0x8000000000000000, whose low dword is 0.
-U Ftol(LD v) {
-    if (!(v > -9223372036854775809.0L && v < 9223372036854775808.0L)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
+// `fld dword [a]; fcomp dword [b]` then `test ah, 0x40`: C3, equal or
+// unordered. Both floats widen exactly, so they compare as the x87 compares them.
+bool EqualOrUnordered(const unsigned char* a, const unsigned char* b) {
+    float x, y;
+    std::memcpy(&x, a, sizeof x);
+    std::memcpy(&y, b, sizeof y);
+    return !(x < y) && !(x > y);
 }
+
+// The CRT's _ftol 0x5B9550 on st(0) is x87_ops.h's Ftol: truncation to 64
+// bits, the low dword kept; NaN and out-of-range answer the integer indefinite
+// 0x8000000000000000, whose low dword is 0.
+using x87::Ftol;
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + n]; jmp [table + eax * 4]:
 // the table's `entries` handlers read in place (the fuzz swaps the cells for
@@ -505,16 +503,16 @@ extern "C" void __cdecl EffectKind50_SpeckQuad(unsigned char* speck) {
     unsigned char screen[12];
     SH_CALL(EffectGte_ProjectPoint)(point, reinterpret_cast<float*>(screen));
     const U w = S16(static_cast<U>(static_cast<unsigned short>(out[0])));
-    LD t = X(screen) - XI(w);
+    x87::St t = Fsubr(Fild(w), screen);
     Fstp(prim + 0x28, t);
     Fstp(prim + 8, t);
-    t = XI(w) + X(screen);
+    t = Fadd(Fild(w), screen);
     Fstp(prim + 0x38, t);
     Fstp(prim + 0x18, t);
-    t = X(screen + 4) - XI(w);
+    t = Fsubr(Fild(w), screen + 4);
     Fstp(prim + 0x1C, t);
     Fstp(prim + 0xC, t);
-    t = XI(w) + X(screen + 4);
+    t = Fadd(Fild(w), screen + 4);
     Fstp(prim + 0x3C, t);
     Fstp(prim + 0x2C, t);
     std::memcpy(prim + 0x40, screen + 8, 4);
@@ -576,15 +574,15 @@ extern "C" unsigned char* __cdecl EffectKind50_FreeSpeck(void) {
 extern "C" void __cdecl EffectKind51_DrawMoves(void) {
     unsigned char rect[8];
     const unsigned char* s = S();
-    SetWord(rect, Ftol(X(s + 0x74) - 64.0L));
-    SetWord(rect + 2, Ftol(XI(Gfx_BufferIndex * 0xF0u) + (X(s + 0x78) - 64.0L)));
+    SetWord(rect, Ftol(x87::Fsub(Fld(s + 0x74), 64.0f)));
+    SetWord(rect + 2, Ftol(Fadd(Fild(Gfx_BufferIndex * 0xF0u), x87::Fsub(Fld(s + 0x78), 64.0f))));
     SetWord(rect + 4, 0x40);
     SetWord(rect + 6, 0x80);
     SH_CALL(Gpu_SetDrawMove)(Gfx_PacketNext, rect, 0x340, 0x100);
     SH_CALL(Gfx_CommitPrim)(2, 0x18);
     s = S();
-    SetWord(rect, Ftol(X(s + 0x74)));
-    SetWord(rect + 2, Ftol(XI(Gfx_BufferIndex * 0xF0u) + (X(s + 0x78) - 64.0L)));
+    SetWord(rect, Ftol(Fld(s + 0x74)));
+    SetWord(rect + 2, Ftol(Fadd(Fild(Gfx_BufferIndex * 0xF0u), x87::Fsub(Fld(s + 0x78), 64.0f))));
     SetWord(rect + 4, 0x40);
     SetWord(rect + 6, 0x80);
     SH_CALL(Gpu_SetDrawMove)(Gfx_PacketNext, rect, 0x340, 0x180);
@@ -634,7 +632,7 @@ extern "C" void __cdecl EffectKind51_DrawColumn(unsigned half, unsigned sway) {
     const U h = S16(half);
     const U n = h + h;
     if (I(n) <= 0) return;
-    const LD fh = AsFloat(h);
+    const float fh = AsFloat(h);
     const U hh = h * h;
     const U width = S16(sway);
     const auto h_byte = static_cast<unsigned char>(half);
@@ -652,19 +650,19 @@ extern "C" void __cdecl EffectKind51_DrawColumn(unsigned half, unsigned sway) {
         unsigned char* prim = Gfx_PacketNext;
         SH_CALL(Gpu_SetPolyGT4)(prim);
         SH_CALL(Gpu_SetSemiTrans)(prim, 0);
-        const LD fw = AsFloat(w);
-        const LD fdx = AsFloat(dx);
-        const LD fi = AsFloat(i);
-        Fstp(prim + 8, (X(S() + 0x74) - fw) + fdx);
-        Fstp(prim + 0xC, (X(S() + 0x78) - fh) + fi);
-        Fstp(prim + 0x1C, ((X(S() + 0x74) - fw) + fdx) + fw);
-        Fstp(prim + 0x20, (X(S() + 0x78) - fh) + fi);
-        Fstp(prim + 0x30, (X(S() + 0x74) - fw) + fdx);
-        Fstp(prim + 0x34, ((X(S() + 0x78) - fh) + fi) + 1.0L);
-        Fstp(prim + 0x44, ((X(S() + 0x74) - fw) + fdx) + fw);
+        const float fw = AsFloat(w);
+        const float fdx = AsFloat(dx);
+        const float fi = AsFloat(i);
+        Fstp(prim + 8, x87::Fadd(x87::Fsub(Fld(S() + 0x74), fw), fdx));
+        Fstp(prim + 0xC, x87::Fadd(x87::Fsub(Fld(S() + 0x78), fh), fi));
+        Fstp(prim + 0x1C, x87::Fadd(x87::Fadd(x87::Fsub(Fld(S() + 0x74), fw), fdx), fw));
+        Fstp(prim + 0x20, x87::Fadd(x87::Fsub(Fld(S() + 0x78), fh), fi));
+        Fstp(prim + 0x30, x87::Fadd(x87::Fsub(Fld(S() + 0x74), fw), fdx));
+        Fstp(prim + 0x34, x87::Fadd(x87::Fadd(x87::Fsub(Fld(S() + 0x78), fh), fi), 1.0f));
+        Fstp(prim + 0x44, x87::Fadd(x87::Fadd(x87::Fsub(Fld(S() + 0x74), fw), fdx), fw));
         const auto row = static_cast<unsigned char>(static_cast<unsigned char>(i) - h_byte);
         const auto u = static_cast<unsigned char>(0x40 - static_cast<unsigned char>(w));
-        Fstp(prim + 0x48, ((X(S() + 0x78) - fh) + fi) + 1.0L);
+        Fstp(prim + 0x48, x87::Fadd(x87::Fadd(x87::Fsub(Fld(S() + 0x78), fh), fi), 1.0f));
         prim[0x14] = u;
         prim[0x3C] = u;
         prim[0x15] = static_cast<unsigned char>(row + 0x40);
@@ -690,13 +688,13 @@ extern "C" void __cdecl EffectKind51_DrawColumn(unsigned half, unsigned sway) {
         prim = Gfx_PacketNext;
         SH_CALL(Gpu_SetPolyGT4)(prim);
         SH_CALL(Gpu_SetSemiTrans)(prim, 0);
-        Fstp(prim + 8, fdx + X(S() + 0x74));
-        Fstp(prim + 0xC, (X(S() + 0x78) - fh) + fi);
-        Fstp(prim + 0x1C, (fdx + X(S() + 0x74)) + fw);
-        Fstp(prim + 0x20, (X(S() + 0x78) - fh) + fi);
-        Fstp(prim + 0x30, fdx + X(S() + 0x74));
-        Fstp(prim + 0x34, ((X(S() + 0x78) - fh) + fi) + 1.0L);
-        Fstp(prim + 0x44, (fdx + X(S() + 0x74)) + fw);
+        Fstp(prim + 8, Fadd(x87::Fld(fdx), S() + 0x74));
+        Fstp(prim + 0xC, x87::Fadd(x87::Fsub(Fld(S() + 0x78), fh), fi));
+        Fstp(prim + 0x1C, x87::Fadd(Fadd(x87::Fld(fdx), S() + 0x74), fw));
+        Fstp(prim + 0x20, x87::Fadd(x87::Fsub(Fld(S() + 0x78), fh), fi));
+        Fstp(prim + 0x30, Fadd(x87::Fld(fdx), S() + 0x74));
+        Fstp(prim + 0x34, x87::Fadd(x87::Fadd(x87::Fsub(Fld(S() + 0x78), fh), fi), 1.0f));
+        Fstp(prim + 0x44, x87::Fadd(Fadd(x87::Fld(fdx), S() + 0x74), fw));
         const auto w_byte = static_cast<unsigned char>(w);
         const auto v0 = static_cast<unsigned char>(row - 0x40);
         const auto v1 = static_cast<unsigned char>(row - 0x3F);
@@ -708,7 +706,7 @@ extern "C" void __cdecl EffectKind51_DrawColumn(unsigned half, unsigned sway) {
         prim[0x3D] = v1;
         prim[0x50] = w_byte;
         prim[0x51] = v1;
-        Fstp(prim + 0x48, ((X(S() + 0x78) - fh) + fi) + 1.0L);
+        Fstp(prim + 0x48, x87::Fadd(x87::Fadd(x87::Fsub(Fld(S() + 0x78), fh), fi), 1.0f));
         s = S();
         FCopy(prim + 0x4C, s + 0x7C);
         FCopy(prim + 0x38, s + 0x7C);
@@ -750,18 +748,18 @@ extern "C" void __cdecl EffectKind51_DrawRing(unsigned radius) {
         SH_CALL(Gpu_SetSemiTrans)(prim, 0);
         const unsigned char* x0 = S() + 0x74;
         U v = Scale(SH_CALL(Math_Cos)(I(ea)), r);
-        Fstp(prim + 8, X(x0) - XI(v));
+        Fstp(prim + 8, Fsubr(Fild(v), x0));
         std::memcpy(prim + 0x1C, S() + 0x74, 4);
         v = Scale(SH_CALL(Math_Sin)(I(ea)), r);
-        LD t = XI(v) + X(S() + 0x78);
+        x87::St t = Fadd(Fild(v), S() + 0x78);
         Fstp(prim + 0x20, t);
         Fstp(prim + 0xC, t);
         x0 = S() + 0x74;
         v = Scale(SH_CALL(Math_Cos)(I(eb)), r);
-        Fstp(prim + 0x30, X(x0) - XI(v));
+        Fstp(prim + 0x30, Fsubr(Fild(v), x0));
         std::memcpy(prim + 0x44, S() + 0x74, 4);
         v = Scale(SH_CALL(Math_Sin)(I(eb)), r);
-        t = XI(v) + X(S() + 0x78);
+        t = Fadd(Fild(v), S() + 0x78);
         Fstp(prim + 0x48, t);
         Fstp(prim + 0x34, t);
         const unsigned char* s = S();
@@ -795,16 +793,16 @@ extern "C" void __cdecl EffectKind51_DrawRing(unsigned radius) {
         SH_CALL(Gpu_SetSemiTrans)(prim, 0);
         std::memcpy(prim + 8, S() + 0x74, 4);
         v = Scale(SH_CALL(Math_Cos)(I(ea)), r);
-        Fstp(prim + 0x1C, XI(v) + X(S() + 0x74));
+        Fstp(prim + 0x1C, Fadd(Fild(v), S() + 0x74));
         v = Scale(SH_CALL(Math_Sin)(I(ea)), r);
-        t = XI(v) + X(S() + 0x78);
+        t = Fadd(Fild(v), S() + 0x78);
         Fstp(prim + 0x20, t);
         Fstp(prim + 0xC, t);
         std::memcpy(prim + 0x30, S() + 0x74, 4);
         v = Scale(SH_CALL(Math_Cos)(I(eb)), r);
-        Fstp(prim + 0x44, XI(v) + X(S() + 0x74));
+        Fstp(prim + 0x44, Fadd(Fild(v), S() + 0x74));
         v = Scale(SH_CALL(Math_Sin)(I(eb)), r);
-        t = XI(v) + X(S() + 0x78);
+        t = Fadd(Fild(v), S() + 0x78);
         Fstp(prim + 0x48, t);
         Fstp(prim + 0x34, t);
         s = S();
@@ -941,14 +939,14 @@ extern "C" void __cdecl EffectKind52_TrailUpdate(unsigned char* trail) {
     for (unsigned k = 0; k < 0x1F; ++k) {
         const unsigned char* const p = trail + 0x10 + 0x20 * k;
         const unsigned char* const q = p + 0x20;
-        const U dx = Ftol(X(p) - X(q)) & 0xFFFFu;
-        const U dy = Ftol(X(p + 4) - X(q + 4)) & 0xFFFFu;
+        const U dx = Ftol(Fsub(Fld(p), q)) & 0xFFFFu;
+        const U dy = Ftol(Fsub(Fld(p + 4), q + 4)) & 0xFFFFu;
         if (dx == 0 && dy == 0) {
             SetWord(angles + 2 * k, 0x1000);
             continue;
         }
-        const auto fx = static_cast<float>(XI(S16(dx)));
-        const auto fy = static_cast<float>(XI(S16(dy)));
+        const float fx = x87::Fstp(Fild(S16(dx)));
+        const float fy = x87::Fstp(Fild(S16(dy)));
         SetWord(angles + 2 * k, static_cast<U>(SH_CALL(Math_Ratan2)(fy, fx)));
     }
     for (int c = 0; c < 0x1F; ++c) {
@@ -988,25 +986,25 @@ extern "C" void __cdecl EffectKind52_TrailDraw(unsigned char* trail) {
     for (unsigned k = 0; k < 0x1F; ++k) {
         const unsigned char* const p = trail + 0x10 + 0x20 * k;
         const unsigned char* const q = p + 0x20;
-        if (EqualOrUnordered(X(p), X(q)) && EqualOrUnordered(X(p + 4), X(q + 4))) continue;
+        if (EqualOrUnordered(p, q) && EqualOrUnordered(p + 4, q + 4)) continue;
         unsigned char* const prim = Gfx_PacketNext;
         SH_CALL(Gpu_SetPolyG4)(prim);
         SH_CALL(Gpu_SetSemiTrans)(prim, 1);
         std::memcpy(prim + 8, p, 4);
         std::memcpy(prim + 0xC, p + 4, 4);
         U v = Sar(static_cast<U>(SH_CALL(Math_Cos)(I(Word(p + 0xC) + 0x400u))) * Word(p + 0xE), 12);
-        Fstp(prim + 0x18, XI(v) + X(p));
+        Fstp(prim + 0x18, Fadd(Fild(v), p));
         v = Sar(static_cast<U>(SH_CALL(Math_Sin)(I(Word(p + 0xC) + 0x400u))) * Word(p + 0xE), 12);
-        Fstp(prim + 0x1C, XI(v) + X(p + 4));
+        Fstp(prim + 0x1C, Fadd(Fild(v), p + 4));
         FCopy(prim + 0x20, p + 8);
         FCopy(prim + 0x10, p + 8);
         std::memcpy(prim + 0x28, q, 4);
         std::memcpy(prim + 0x2C, q + 4, 4);
         v = Sar(static_cast<U>(SH_CALL(Math_Cos)(I(Word(q + 0xC) + 0x400u))) * Word(q + 0xE), 12);
-        Fstp(prim + 0x38, XI(v) + X(q));
+        Fstp(prim + 0x38, Fadd(Fild(v), q));
         v = Sar(static_cast<U>(SH_CALL(Math_Sin)(I(Word(q + 0xC) + 0x400u))) * Word(q + 0xE), 12);
         const auto next = static_cast<unsigned char>(shade - 4);
-        Fstp(prim + 0x3C, XI(v) + X(q + 4));
+        Fstp(prim + 0x3C, Fadd(Fild(v), q + 4));
         FCopy(prim + 0x40, q + 8);
         FCopy(prim + 0x30, q + 8);
         prim[6] = prim[5] = shade;
@@ -1018,13 +1016,13 @@ extern "C" void __cdecl EffectKind52_TrailDraw(unsigned char* trail) {
         unsigned char* const copy = Gfx_PacketNext;
         std::memcpy(copy, copy - 0x44, 0x44);
         v = Sar(static_cast<U>(SH_CALL(Math_Cos)(I(Word(p + 0xC) - 0x400u))) * Word(p + 0xE), 12);
-        Fstp(copy + 0x18, XI(v) + X(p));
+        Fstp(copy + 0x18, Fadd(Fild(v), p));
         v = Sar(static_cast<U>(SH_CALL(Math_Sin)(I(Word(p + 0xC) - 0x400u))) * Word(p + 0xE), 12);
-        Fstp(copy + 0x1C, XI(v) + X(p + 4));
+        Fstp(copy + 0x1C, Fadd(Fild(v), p + 4));
         v = Sar(static_cast<U>(SH_CALL(Math_Cos)(I(Word(q + 0xC) - 0x400u))) * Word(q + 0xE), 12);
-        Fstp(copy + 0x38, XI(v) + X(q));
+        Fstp(copy + 0x38, Fadd(Fild(v), q));
         v = Sar(static_cast<U>(SH_CALL(Math_Sin)(I(Word(q + 0xC) - 0x400u))) * Word(q + 0xE), 12);
-        Fstp(copy + 0x3C, XI(v) + X(q + 4));
+        Fstp(copy + 0x3C, Fadd(Fild(v), q + 4));
         SH_CALL(Gfx_CommitPrim)(1, 0x44);
         shade = static_cast<unsigned char>(shade - 4);
     }
@@ -1038,6 +1036,9 @@ extern "C" void __cdecl EffectKind52_TrailDraw(unsigned char* trail) {
 // s16), the depth at all three; the centre shaded `shade` (its low byte), the
 // rim black; committed 0x34 in slot 1.
 extern "C" void __cdecl EffectTrail_DrawCap(const unsigned char* point, unsigned size, unsigned angle, unsigned shade) {
+#if defined(__i386__)
+    bof3::x87::WordCheck(bof3::x87::Sampled::EffectTrail_DrawCap);   // BOF3X_X87CW (x87_word.h)
+#endif
     const U r = S16(size);
     const auto centre = static_cast<unsigned char>(shade);
     U slot = angle;
@@ -1049,15 +1050,15 @@ extern "C" void __cdecl EffectTrail_DrawCap(const unsigned char* point, unsigned
         std::memcpy(prim + 8, point, 4);
         std::memcpy(prim + 0xC, point + 4, 4);
         U v = Scale(SH_CALL(Math_Cos)(I(a)), r);
-        Fstp(prim + 0x18, XI(v) + X(point));
+        Fstp(prim + 0x18, Fadd(Fild(v), point));
         v = Scale(SH_CALL(Math_Sin)(I(a)), r);
         slot += 0x100u;
         a = slot & 0xFFFFu;
-        Fstp(prim + 0x1C, XI(v) + X(point + 4));
+        Fstp(prim + 0x1C, Fadd(Fild(v), point + 4));
         v = Scale(SH_CALL(Math_Cos)(I(a)), r);
-        Fstp(prim + 0x28, XI(v) + X(point));
+        Fstp(prim + 0x28, Fadd(Fild(v), point));
         v = Scale(SH_CALL(Math_Sin)(I(a)), r);
-        Fstp(prim + 0x2C, XI(v) + X(point + 4));
+        Fstp(prim + 0x2C, Fadd(Fild(v), point + 4));
         prim[6] = centre;
         prim[5] = centre;
         FCopy(prim + 0x30, point + 8);

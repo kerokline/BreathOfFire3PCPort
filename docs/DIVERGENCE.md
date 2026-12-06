@@ -7889,7 +7889,10 @@ designed in rather than bolted on.
   player's own `BOF3.exe`, SHA-256-verified, never written to disk; `.bss`
   zero), `.pool` (DIV-0062's 2,048 draw items). It imports `bof3x.dll`,
   whose `Engine_Main` binds the fourteen import slots our code still calls
-  through, sets and asserts the x87 word `0x027F`, makes `.stub`
+  through, sets and asserts the x87 word `0x027F`, stops unless MXCSR's
+  control bits are the default (`mxcsr & 0xFFC0` is `0x1F80`; since
+  2026-12-06, [`x87-control-word.md`](x87-control-word.md) 10: before, it
+  logged MXCSR and went on), makes `.stub`
   read-execute and calls `Game_WinMain` on the main thread, its answer the
   exit code. What the platform **no longer does**: map or run any code of
   Capcom's (his start-up, and the twelve `[[func]]` starts still without an

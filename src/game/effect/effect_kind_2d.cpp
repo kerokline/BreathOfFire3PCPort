@@ -9,6 +9,7 @@
 #include "game/effect_2a_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -72,25 +73,26 @@ void CopyQuiet(unsigned char* to, const unsigned char* from) {
     SetUL(to, bits);
 }
 
-// fld dword a; fadd dword b; fstp: two floats added on the x87 itself, under the
-// control word the original runs with - where both may be NaN, the x87 keeps the
-// one with the larger significand (a quiet one over a signalling one), which
+// fld dword a; fadd dword b; fstp: two floats added as the x87 adds them, under
+// the control word the original runs with - where both may be NaN, the x87 keeps
+// the one with the larger significand (a quiet one over a signalling one), which
 // SSE's "first operand" rule does not (kind 0x2D's start adds two projections).
-float X87Add(float a, float b) {
-    float r;
-    __asm__("flds %1\n\tfadds %2\n\tfstps %0" : "=m"(r) : "m"(a), "m"(b));
-    return r;
-}
+// x87_ops.h's calls (the x87 round, wave X2).
+float X87Add(float a, float b) { return bof3::x87::Fstp(bof3::x87::Fadd(bof3::x87::Fld(a), b)); }
+
+// fld dword a; fmul dword k; fstp - a is the float D read (exact; a signalling
+// NaN comes in quiet, as fld leaves it)
+float X87Mul(double a, float k) { return bof3::x87::Fstp(bof3::x87::Fmul(bof3::x87::Fld(static_cast<float>(a)), k)); }
 
 // fild dword of a whole number: (double) of it, exact.
 double I(U v) { return static_cast<double>(static_cast<std::int32_t>(v)); }
 
-// The CRT's _ftol 0x5B9550 on the value x87 holds: truncation through a 64-bit
-// fistp, whose NaN and out-of-range answer is the integer indefinite
-// 0x8000000000000000; the callers keep eax, its low 32 bits.
-U Ftol(double v) {
-    if (!(v > -9.2233720368547758e18 && v < 9.2233720368547758e18)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
+// `fld dword [a]; call _ftol`, in x87_ops.h's calls (the x87 round). _ftol
+// (0x5B9550) is x87::Ftol: toward zero to 64 bits, whose NaN and out-of-range
+// answer is the integer indefinite 0x8000000000000000; the callers keep eax,
+// its low 32 bits.
+U FldFtol(const void* a) {
+    return bof3::x87::Ftol(bof3::x87::Fld(a));
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp (or call)
@@ -178,9 +180,9 @@ extern "C" void __cdecl EffectKind2D_Start(void) {
     SetWord(q + 0xC, 0);
     SetWord(q + 0xE, 0);
     SetF(q + 8, depth);
-    const double scale = D(At(at::kScreenScale));
-    SetD(q, D(q) * scale);
-    SetD(q + 4, D(q + 4) * scale);
+    const float scale = F(At(at::kScreenScale));
+    SetD(q, X87Mul(D(q), scale));
+    SetD(q + 4, X87Mul(D(q + 4), scale));
     SH_CALL(Msg_OpenScript)(0x14);
     Field_Request = 2;
     S()[9] = 0x32;
@@ -548,7 +550,7 @@ extern "C" void __cdecl EffectDrops_Launch(unsigned char* drop) {
     const U n = static_cast<U>(SH_CALL(Math_Sin)(static_cast<int>(angle)));
     SetD(drop + 4, I(Sar(n * distance, 13)) + D(q + 4));
     SetUL(drop + 8, UL(q + 8));
-    rv::Store<std::uint32_t>(rv::As<records::EffectDrop>(drop)->bottom, Ftol(D(drop + 4)));
+    rv::Store<std::uint32_t>(rv::As<records::EffectDrop>(drop)->bottom, FldFtol(drop + 4));
     rv::Store<std::uint32_t>(rv::As<records::EffectDrop>(drop)->top, 0);
     rv::Store<std::uint32_t>(rv::As<records::EffectDrop>(drop)->half_length, 0);
     rv::Store<std::uint32_t>(rv::As<records::EffectDrop>(drop)->speed, 0);

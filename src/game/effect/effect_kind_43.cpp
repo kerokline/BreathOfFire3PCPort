@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
+#include "game/platform/x87_ops.h"
 #include "game/effect_2c.h"
 #include "game/effect_2c_callees.h"
 #include "game/effect_gte.h"
@@ -42,7 +43,8 @@ namespace {
 
 using U = std::uint32_t;
 
-using LD = long double;
+namespace x87 = bof3::x87;
+
 
 using move_script::At;
 
@@ -86,32 +88,17 @@ void Copy12(unsigned char* to, const unsigned char* from) {
     for (unsigned i = 0; i < 12; i += 4) SetULEffect2c(to + i, ULEffect2c(from + i));
 }
 
-// --- x87 as the original has it: `fld dword` through inline assembly, so the
-// optimizer cannot narrow an operation of two floats to SSE (whose NaN rule
-// differs); every operation in long double on the x87 at the game's control
-// word, `fstp dword` on the way out.
-LD F(const void* p) {
-    LD r;
-    __asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-    return r;
-}
+// --- x87 as the original has it: x87_ops.h's calls, one per instruction in
+// Capcom's order, under 0x027F's 53-bit rounding and the x87's NaN rules (the
+// x87 round, wave X2); floats in and out as bits (the header's memory operands,
+// never an x87 load). _ftol 0x5B9550 is the header's Ftol.
+using x87::Fild;
+using x87::Fld;
+using x87::Fstp;
 
-LD FAt(U a) { return F(At(a)); }
+// a dword operand at an address (fmul / fsub dword [k]); the name the census keys
+const unsigned char* FAt(U a) { return At(a); }
 
-LD I(std::int32_t v) { return static_cast<LD>(v); }
-
-void StF(unsigned char* p, LD v) {
-    const float f = static_cast<float>(v);
-    std::memcpy(p, &f, sizeof f);
-}
-
-// The CRT's _ftol 0x5B9550: truncation to 64 bits, the low dword; NaN and
-// values out of range give the integer indefinite 0x8000000000000000, whose
-// low dword is 0.
-U Ftol(LD v) {
-    if (!(v > -9223372036854775808.0L && v < 9223372036854775808.0L)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
-}
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + k]; jmp [table + eax * 4]:
 // the table's `entries` handlers read in place (the fuzz swaps the cells for
@@ -309,15 +296,18 @@ extern "C" void __cdecl EffectKind6B_Scatter(void) {
                     unsigned char* const p = At(particle);
                     const std::int32_t x0 = EffectKind6B_Frame[0];
                     SetWord(p + 2, colour);
-                    const LD x = (F(o) - I(x0) + I(column)) * FAt(at::kSixteen);
+                    // fild x0; fsubr [o]; fiadd column; fmul [0x5C41D0]; fstp [p+4]
+                    const x87::St x = x87::Fmul(x87::Fiadd(x87::Fsubr(Fild(x0), o), column), FAt(at::kSixteen));
                     const std::int32_t y0 = EffectKind6B_Frame[1];
                     const U height = HeightAt("EffectKind6B_Scatter", column);
                     const std::int32_t lowest = SWEffect2c(height);
                     SetULEffect2c(p + 0xC, ULEffect2c(o + 8));
-                    StF(p + 4, x);
-                    const LD y = (F(o + 4) - I(y0) + I(row)) * FAt(at::kSixteen);
-                    StF(p + 8, y);
-                    if (y > I(lowest)) SetWord(At(height), Ftol(F(p + 8)));
+                    Fstp(p + 4, x);
+                    // the same for y, fst [p+8]; fild lowest; fxch; fcompp; test ah,0x41;
+                    // jne: the height only when y (53 bits) is above lowest, ordered.
+                    const x87::St y = x87::Fmul(x87::Fiadd(x87::Fsubr(Fild(y0), o + 4), row), FAt(at::kSixteen));
+                    Fstp(p + 8, y);
+                    if (!x87::FcomC0C3(y, Fild(lowest).v)) SetWord(At(height), x87::Ftol(Fld(p + 8)));
                     U r = static_cast<U>(SH_CALL(Rand)());
                     p[1] = static_cast<unsigned char>((r & 7u) - row + B(::bof3::Img(at::kFrameH.v)));
                     r = static_cast<U>(SH_CALL(Rand)());
@@ -375,14 +365,15 @@ extern "C" void __cdecl EffectKind6B_Fall(void) {
                     const std::int32_t speed = SWEffect2c(p + 0x10);
                     const U height = HeightAt("EffectKind6B_Fall", SWEffect2c(p + 0x12));
                     const std::int32_t lowest = SWEffect2c(height);
-                    const LD y = I(speed) + F(p + 8);
-                    StF(p + 8, y);
-                    if (y > I(lowest)) p[0] = 0;
+                    // fild speed; fadd [p+8]; fst [p+8]; fild lowest; fxch; fcompp; test ah,0x41
+                    const x87::St y = x87::Fadd(Fild(speed), p + 8);
+                    Fstp(p + 8, y);
+                    if (!x87::FcomC0C3(y, Fild(lowest).v)) p[0] = 0;
                 }
                 unsigned char* const prim = Gfx_PacketNext;
                 SH_CALL(Gpu_SetTile1)(prim);
-                StF(prim + 8, F(p + 4) * FAt(at::kSixteenth));
-                StF(prim + 0xC, F(p + 8) * FAt(at::kSixteenth));
+                Fstp(prim + 8, x87::Fmul(Fld(p + 4), FAt(at::kSixteenth)));
+                Fstp(prim + 0xC, x87::Fmul(Fld(p + 8), FAt(at::kSixteenth)));
                 SetULEffect2c(prim + 0x10, ULEffect2c(p + 0xC));
                 prim[4] = static_cast<unsigned char>(p[2] << 3);
                 prim[5] = static_cast<unsigned char>((Word(p + 2) >> 2) & 0xF8u);
@@ -540,8 +531,8 @@ extern "C" void __cdecl EffectKind43_SparkDraw(const unsigned char* spark) {
     prim = Gfx_PacketNext;
     SH_CALL(Gpu_SetTile)(prim);
     SH_CALL(Gpu_SetSemiTrans)(prim, 1);
-    StF(prim + 8, F(o) - FAt(at::kOne));
-    StF(prim + 0xC, F(o + 4) - FAt(at::kOne));
+    Fstp(prim + 8, x87::Fsub(Fld(o), FAt(at::kOne)));   // fld; fsub [0x5C41B8]; fstp
+    Fstp(prim + 0xC, x87::Fsub(Fld(o + 4), FAt(at::kOne)));
     SetULEffect2c(prim + 0x10, ULEffect2c(o + 8));
     SetULEffect2c(prim + 0x14, 0x40400000u);   // 3.0
     SetULEffect2c(prim + 0x18, 0x40400000u);

@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
+#include "game/platform/x87_ops.h"
 #include "game/effect_5c_callees.h"
 #include "game/move_script_bytes.h"
 #include "game/record_views.h"
@@ -102,73 +103,46 @@ unsigned char* NewRecord(const char* who, unsigned index) {
     return rv::Bytes(Effect_Objects) + index * 0x80u;
 }
 
+// The two quads' x87 is x87_ops.h's (the x87 round, wave X2): one call for
+// each of Capcom's instructions in its order; floats out as bits (its
+// Fstp(void*, St)).
+
 // Sub-kind 0x58's square round the projected point xy, half-size w:
 // fild w; fld x; fsub st1; fst [+0x28]; fstp [+8]; fld st0; fadd x; fst
 // [+0x38]; fstp [+0x18]; fld y; fsub st1; fst [+0x1C]; fstp [+0xC]; fadd y;
-// fst [+0x3C]; fstp [+0x2C].
+// fst [+0x3C]; fstp [+0x2C] (0x502670's, read with tools/pe_disasm.py).
 void Square(const float* xy, std::int32_t w, unsigned char* p) {
-    __asm__ volatile(
-        "fildl %[w]\n\t"
-        "flds (%[xy])\n\t"
-        "fsub %%st(1), %%st\n\t"
-        "fsts 0x28(%[p])\n\t"
-        "fstps 0x8(%[p])\n\t"
-        "fld %%st(0)\n\t"
-        "fadds (%[xy])\n\t"
-        "fsts 0x38(%[p])\n\t"
-        "fstps 0x18(%[p])\n\t"
-        "flds 4(%[xy])\n\t"
-        "fsub %%st(1), %%st\n\t"
-        "fsts 0x1c(%[p])\n\t"
-        "fstps 0xc(%[p])\n\t"
-        "fadds 4(%[xy])\n\t"
-        "fsts 0x3c(%[p])\n\t"
-        "fstps 0x2c(%[p])\n\t"
-        :
-        : [w] "m"(w), [xy] "r"(xy), [p] "r"(p)
-        : "st", "st(1)", "memory");
+    namespace x87 = bof3::x87;
+    const x87::St wi = x87::Fild(w);
+    const x87::St left = x87::Fsub(x87::Fld(xy[0]), wi);
+    x87::Fstp(p + 0x28, left);
+    x87::Fstp(p + 8, left);
+    const x87::St right = x87::Fadd(wi, xy[0]);
+    x87::Fstp(p + 0x38, right);
+    x87::Fstp(p + 0x18, right);
+    const x87::St top = x87::Fsub(x87::Fld(xy[1]), wi);
+    x87::Fstp(p + 0x1C, top);
+    x87::Fstp(p + 0xC, top);
+    const x87::St bottom = x87::Fadd(wi, xy[1]);
+    x87::Fstp(p + 0x3C, bottom);
+    x87::Fstp(p + 0x2C, bottom);
 }
 
 // Sub-kind 0x56's centre quad: corners (x - h, y - h) .. (x - h + f, y - h +
 // f), each through the FPU as the original computes it (fild h; fild f; fld x;
-// fsub st2; fadd st1; fstp ...).
+// fsub st2; fadd st1; fstp ...; 0x5020C0's, read with tools/pe_disasm.py).
 void CentreQuad(const float* xy, std::int32_t h, std::int32_t f, unsigned char* p) {
-    __asm__ volatile(
-        "fildl %[h]\n\t"
-        "flds (%[xy])\n\t"
-        "fsub %%st(1), %%st\n\t"
-        "fstps 0x8(%[p])\n\t"
-        "flds 4(%[xy])\n\t"
-        "fsub %%st(1), %%st\n\t"
-        "fstps 0xc(%[p])\n\t"
-        "fildl %[f]\n\t"
-        "flds (%[xy])\n\t"
-        "fsub %%st(2), %%st\n\t"
-        "fadd %%st(1), %%st\n\t"
-        "fstps 0x18(%[p])\n\t"
-        "flds 4(%[xy])\n\t"
-        "fsub %%st(2), %%st\n\t"
-        "fstps 0x1c(%[p])\n\t"
-        "flds (%[xy])\n\t"
-        "fsub %%st(2), %%st\n\t"
-        "fstps 0x28(%[p])\n\t"
-        "flds 4(%[xy])\n\t"
-        "fsub %%st(2), %%st\n\t"
-        "fadd %%st(1), %%st\n\t"
-        "fstps 0x2c(%[p])\n\t"
-        "flds (%[xy])\n\t"
-        "fsub %%st(2), %%st\n\t"
-        "fadd %%st(1), %%st\n\t"
-        "fstps 0x38(%[p])\n\t"
-        "flds 4(%[xy])\n\t"
-        "fsub %%st(2), %%st\n\t"
-        "fadd %%st(1), %%st\n\t"
-        "fstps 0x3c(%[p])\n\t"
-        "fstp %%st(0)\n\t"
-        "fstp %%st(0)\n\t"
-        :
-        : [h] "m"(h), [f] "m"(f), [xy] "r"(xy), [p] "r"(p)
-        : "st", "st(1)", "st(2)", "memory");
+    namespace x87 = bof3::x87;
+    const x87::St hi = x87::Fild(h);
+    x87::Fstp(p + 8, x87::Fsub(x87::Fld(xy[0]), hi));
+    x87::Fstp(p + 0xC, x87::Fsub(x87::Fld(xy[1]), hi));
+    const x87::St fi = x87::Fild(f);
+    x87::Fstp(p + 0x18, x87::Fadd(x87::Fsub(x87::Fld(xy[0]), hi), fi));
+    x87::Fstp(p + 0x1C, x87::Fsub(x87::Fld(xy[1]), hi));
+    x87::Fstp(p + 0x28, x87::Fsub(x87::Fld(xy[0]), hi));
+    x87::Fstp(p + 0x2C, x87::Fadd(x87::Fsub(x87::Fld(xy[1]), hi), fi));
+    x87::Fstp(p + 0x38, x87::Fadd(x87::Fsub(x87::Fld(xy[0]), hi), fi));
+    x87::Fstp(p + 0x3C, x87::Fadd(x87::Fsub(x87::Fld(xy[1]), hi), fi));
 }
 
 // The four vertices in Prim_VertexScratch projected into a quad's four screen

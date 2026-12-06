@@ -21,6 +21,7 @@
 #include "game/lang_layout.h"
 #include "game/magic_harness.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/rest_3e.h"
@@ -139,25 +140,19 @@ void TwoSounds(unsigned a, unsigned b) {
     SH_CALL(Sound_PlayEffect)(b);
 }
 
-using LD = long double;
+namespace x87 = bof3::x87;
 
 // sar: an arithmetic right shift of the 32 bits as the original holds them.
 U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n); }
 
-// --- x87 as the original has it (effect_4e.cpp's form): `fld dword` through
-// inline assembly, every operation in long double, `fstp dword` out.
-LD F(const void* p) {
-    LD r;
-    __asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-    return r;
-}
-
-LD I(U v) { return static_cast<LD>(static_cast<std::int32_t>(v)); }
-
-void StF(unsigned char* p, LD v) {
-    const float f = static_cast<float>(v);
-    std::memcpy(p, &f, sizeof f);
-}
+// --- x87 as the original has it, x87_ops.h's calls: `fild dword` (Fild), each
+// `fadd` / `fsub dword [p]` one double rounding with the float as the x87 reads
+// it (Fadd, Fsub, the header's pointer forms), `fstp dword` one rounding to a
+// float (Fstp).
+using x87::Fadd;
+using x87::Fild;
+using x87::Fstp;
+using x87::Fsub;
 
 std::int32_t* PointRest3f(unsigned char* p) { return reinterpret_cast<std::int32_t*>(p); }
 
@@ -377,16 +372,16 @@ extern "C" void __cdecl EffectKind5F_DrawLineDisc(const std::int32_t* point, uns
         SH_CALL(Gpu_SetLineF2)(p);
         SH_CALL(Gpu_SetSemiTrans)(p, 1);
         alignas(4) unsigned char fb[4], fs[4];
-        StF(fb, I(static_cast<U>(static_cast<std::int16_t>(b))));
-        StF(fs, I(static_cast<U>(static_cast<std::int16_t>(s))));
+        Fstp(fb, Fild(static_cast<U>(static_cast<std::int16_t>(b))));
+        Fstp(fs, Fild(static_cast<U>(static_cast<std::int16_t>(s))));
         const int a = static_cast<int>(angle & 0xFFFFu);
         const U sin_a = Sar(static_cast<U>(SH_CALL(Math_Sin)(a)) << 4, 12);
-        StF(p + 8, I(sin_a) + F(fb) + F(o) - F(fs));
+        Fstp(p + 8, Fsub(Fadd(Fadd(Fild(sin_a), fb), o), fs));
         const U sin_b = Sar(static_cast<U>(SH_CALL(Math_Sin)(a)) << 4, 12);
-        StF(p + 0x14, I(sin_b) + F(fs) + F(fb) + F(o));
-        const LD y = I(static_cast<U>(row)) + F(o + 4);
-        StF(p + 0x18, y);
-        StF(p + 0xC, y);
+        Fstp(p + 0x14, Fadd(Fadd(Fadd(Fild(sin_b), fs), fb), o));
+        const x87::St y = Fadd(Fild(static_cast<U>(row)), o + 4);
+        Fstp(p + 0x18, y);
+        Fstp(p + 0xC, y);
         SetUL(p + 0x1C, UL(o + 8));
         SetUL(p + 0x10, UL(o + 8));
         p[4] = 0;

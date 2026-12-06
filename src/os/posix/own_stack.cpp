@@ -4,8 +4,12 @@
 // bof3::os on POSIX: a function run on a stack of its own (os/own_stack.h).
 // The stack is mapped with a guard page under it; the switch is
 // swapcontext, whose saved context holds each side's x87 environment and
-// MXCSR (glibc's x86 swapcontext: fnstenv / fldenv, stmxcsr / ldmxcsr), as
-// Windows' FIBER_FLAG_FLOAT_SWITCH keeps each fiber's. makecontext's frame
+// MXCSR (glibc's x86 swapcontext: fnstenv / fldenv, stmxcsr / ldmxcsr), or
+// FPCR and FPSR on ARM64 (glibc's sysdeps/unix/sysv/linux/aarch64:
+// swapcontext.S stores both with mrs; setcontext.S, where it branches, loads
+// both with msr when the context holds its FPSIMD_MAGIC record, which
+// getcontext and swapcontext write), as Windows' FIBER_FLAG_FLOAT_SWITCH
+// keeps each fiber's. makecontext's frame
 // ends the unwind information at the stack's start, so a debugger or a
 // backtrace walking up from the function stops there.
 //
@@ -22,11 +26,12 @@
 #include <ucontext.h>
 #include <unistd.h>
 
+#include "os/fp_control.h"
 #include "os/posix/own_stack_range.h"
 
-#if !defined(__i386__) && !defined(__x86_64__)
-#error "os/own_stack: the x87 control word is carried on x86 alone; this architecture needs its own answer"
-#endif
+// callers_fp_mode carries the x87 control word on x86 and the rounding mode
+// (<cfenv>) on ARM64: os/fp_control.h's CarriedMode, docs/x87-control-word.md
+// 4.3 and call 4. fp_control.h stops the build on any other architecture.
 
 namespace bof3::os {
 
@@ -39,7 +44,7 @@ struct OwnStack::State {
     ucontext_t* caller = nullptr;  // where the running run returns to
     void (*fn)(void*) = nullptr;
     void* arg = nullptr;
-    unsigned short cw = 0;
+    fp::CarriedMode mode{};        // the caller's floating-point mode (callers_fp_mode)
     bool busy = false;
 };
 
@@ -51,7 +56,8 @@ thread_local OwnStack::State* t_starting = nullptr;    // the state a first swit
 void Entry() noexcept {
     OwnStack::State* const s = t_starting;
     for (;;) {
-        if (s->spec->callers_x87) __asm__ volatile("fldcw %0" : : "m"(s->cw));
+        // fesetround refusing a mode fegetround gave (ARM64): no caller to tell.
+        if (s->spec->callers_fp_mode && !fp::LoadCarried(&s->mode)) std::abort();
         s->fn(s->arg);
         s->fn = nullptr;
         // Fails only if sigprocmask does; there is no caller to tell, and
@@ -130,7 +136,7 @@ OwnStackResult OwnStack::Run(void (*fn)(void*), void* arg) noexcept {
     State* const s = state_;
     if (s->busy) return OwnStackResult::Nested;
     ucontext_t back;
-    if (spec_.callers_x87) __asm__ volatile("fnstcw %0" : "=m"(s->cw));
+    if (spec_.callers_fp_mode) fp::SaveCarried(&s->mode);
     s->caller = &back;
     s->fn = fn;
     s->arg = arg;

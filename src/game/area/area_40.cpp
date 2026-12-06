@@ -8,6 +8,7 @@
 #include "game/area_w1a_callees.h"
 #include "game/draw_pool.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "hook/detour.h"
@@ -46,11 +47,10 @@ void SetMessage(unsigned id) { SetWord(Mem(::bof3::Img(at::kMessage.v)), id); }
 void SetByte(U x, U z, unsigned value) { AH_CALL(AreaMap_SetByte)(x, z, value); }
 
 // `fld dword; fstp dword`: a copy, except that a signalling NaN comes out
-// quiet (area 40's corners; d3d_draw.cpp's X87Copy).
+// quiet (area 40's corners, 0x405F71..0x40603A), through x87_ops.h (the x87
+// round, wave X3).
 void X87Copy(unsigned char* to, const unsigned char* from) {
-    float r;
-    __asm__ volatile("flds %1\n\tfstps %0" : "=m"(r) : "m"(*reinterpret_cast<const float*>(from)) : "st");
-    __builtin_memcpy(to, &r, 4);
+    bof3::x87::Fstp(to, bof3::x87::Fld(from));
 }
 
 // Area 40's four lever choices (0x405810..0x4058D0): message 0xFFFF; answer

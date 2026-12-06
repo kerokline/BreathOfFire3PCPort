@@ -1,6 +1,7 @@
 // Moved here by tools/move_funcs.py from effect_4c.cpp (docs/source-layout-round.md).
 #include "game/effect/effect_kind_8f.h"
 
+#include <bit>
 #include <cstdint>
 #include <cstring>
 
@@ -8,6 +9,7 @@
 #include "game/effect_4c_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -61,17 +63,23 @@ U Mul(U a, U b) { return a * b; }
 // movsx eax, ax; shl eax, 0x10: a height word into the high half.
 U High(std::int32_t h) { return static_cast<U>(static_cast<std::int32_t>(static_cast<std::int16_t>(h))) << 16; }
 
+// --- the x87 as Capcom's instructions run it, through x87_ops.h (the x87 round,
+// wave X2): one call for each instruction, in the original's order, under the
+// game's control word 0x027F; a float operand in memory through the header's
+// pointer forms, read as its bits (an i686 float return would pass through st(0)
+// and quiet a signalling NaN).
+namespace x87 = bof3::x87;
+using x87::Fiadd;
+using x87::Fstp;
+
 // `fild dword [v]; fsubr dword [c]; fstp dword [o]`: c - v
 void FildSubr(std::int32_t v, const void* c, void* o) {
-    __asm__ volatile("fildl %2\n\tfsubrs (%1)\n\tfstps (%0)" : : "r"(o), "r"(c), "m"(v) : "st", "memory");
+    Fstp(o, x87::Fsubr(x87::Fild(v), c));
 }
 
 // `fild dword [v]; fsubr dword [c]; fiadd dword [w]; fstp dword [o]`: c - v + w
 void FildSubrAdd(std::int32_t v, const void* c, std::int32_t w, void* o) {
-    __asm__ volatile("fildl %2\n\tfsubrs (%1)\n\tfiaddl %3\n\tfstps (%0)"
-                     :
-                     : "r"(o), "r"(c), "m"(v), "m"(w)
-                     : "st", "memory");
+    Fstp(o, Fiadd(x87::Fsubr(x87::Fild(v), c), w));
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + 1]; jmp [table +

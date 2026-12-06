@@ -7,6 +7,7 @@
 
 #include "bof3/symbols.gen.h"
 #include "game/effect/effect_kind_3d_callees.h"
+#include "game/platform/x87_ops.h"
 #include "game/effect_2b_callees.h"
 #include "game/effect_2c.h"
 #include "game/effect_2c_callees.h"
@@ -122,7 +123,8 @@ void GlowFan(const std::int32_t* point, U size, U centre, U rim, unsigned parity
     } while ((next & 0xFFFFu) < 0x1000u);
 }
 
-using LD = long double;
+namespace x87 = bof3::x87;
+
 
 unsigned char* S() { return Sprite_Current; }
 
@@ -156,32 +158,18 @@ void Copy12(unsigned char* to, const unsigned char* from) {
     for (unsigned i = 0; i < 12; i += 4) SetULEffect2c(to + i, ULEffect2c(from + i));
 }
 
-// --- x87 as the original has it: `fld dword` through inline assembly, so the
-// optimizer cannot narrow an operation of two floats to SSE (whose NaN rule
-// differs); every operation in long double on the x87 at the game's control
-// word, `fstp dword` on the way out.
-LD F(const void* p) {
-    LD r;
-    __asm__("flds %1" : "=t"(r) : "m"(*static_cast<const float*>(p)));
-    return r;
-}
+// --- x87 as the original has it: x87_ops.h's calls, one per instruction in
+// Capcom's order, under 0x027F's 53-bit rounding and the x87's NaN rules (the
+// x87 round, wave X2); floats in and out as bits (the header's memory operands,
+// never an x87 load). _ftol 0x5B9550 is the header's Ftol.
+using x87::Fild;
+using x87::Fld;
+using x87::Fstp;
 
-LD FAt(U a) { return F(At(a)); }
+const unsigned char* MAt(U a) { return At(a); }
 
-LD I(std::int32_t v) { return static_cast<LD>(v); }
+x87::St FAt(U a) { return x87::Fld(At(a)); }
 
-void StF(unsigned char* p, LD v) {
-    const float f = static_cast<float>(v);
-    std::memcpy(p, &f, sizeof f);
-}
-
-// The CRT's _ftol 0x5B9550: truncation to 64 bits, the low dword; NaN and
-// values out of range give the integer indefinite 0x8000000000000000, whose
-// low dword is 0.
-U Ftol(LD v) {
-    if (!(v > -9223372036854775808.0L && v < 9223372036854775808.0L)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
-}
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + k]; jmp [table + eax * 4]:
 // the table's `entries` handlers read in place (the fuzz swaps the cells for
@@ -499,8 +487,8 @@ extern "C" void __cdecl EffectKind3E_DrawBolt(const std::int32_t* from, const st
 // the next packet with p0 - n, p1 - n, committed 0x44.
 extern "C" void __cdecl EffectKind3E_BoltGlow(const unsigned char* p0, const unsigned char* p1) {
     alignas(4) std::int32_t v[3];
-    v[0] = static_cast<std::int32_t>(Ftol(-(F(p1 + 4) - F(p0 + 4))));
-    v[1] = static_cast<std::int32_t>(Ftol(F(p1) - F(p0)));
+    v[0] = static_cast<std::int32_t>(x87::Ftol(x87::Fchs(x87::Fsub(Fld(p1 + 4), p0 + 4))));   // fld; fsub; fchs; _ftol
+    v[1] = static_cast<std::int32_t>(x87::Ftol(x87::Fsub(Fld(p1), p0)));
     v[2] = 0;
     SH_CALL(Gte_VectorNormal)(v, v);
     unsigned char* const prim = Gfx_PacketNext;
@@ -510,18 +498,18 @@ extern "C" void __cdecl EffectKind3E_BoltGlow(const unsigned char* p0, const uns
     SH_CALL(Gpu_SetSemiTrans)(prim, 1);
     SetULEffect2c(prim + 8, ULEffect2c(p0));
     SetULEffect2c(prim + 0xC, ULEffect2c(p0 + 4));
-    StF(prim + 0x18, I(nx) + F(p0));
-    StF(prim + 0x1C, I(ny) + F(p0 + 4));
-    const LD z0 = F(p0 + 8);
-    StF(prim + 0x20, z0);
-    StF(prim + 0x10, z0);
+    Fstp(prim + 0x18, x87::Fadd(Fild(nx), p0));
+    Fstp(prim + 0x1C, x87::Fadd(Fild(ny), p0 + 4));
+    const x87::St z0 = Fld(p0 + 8);
+    Fstp(prim + 0x20, z0);
+    Fstp(prim + 0x10, z0);
     SetULEffect2c(prim + 0x28, ULEffect2c(p1));
     SetULEffect2c(prim + 0x2C, ULEffect2c(p1 + 4));
-    StF(prim + 0x38, I(nx) + F(p1));
-    StF(prim + 0x3C, I(ny) + F(p1 + 4));
-    const LD z1 = F(p1 + 8);
-    StF(prim + 0x40, z1);
-    StF(prim + 0x30, z1);
+    Fstp(prim + 0x38, x87::Fadd(Fild(nx), p1));
+    Fstp(prim + 0x3C, x87::Fadd(Fild(ny), p1 + 4));
+    const x87::St z1 = Fld(p1 + 8);
+    Fstp(prim + 0x40, z1);
+    Fstp(prim + 0x30, z1);
     prim[4] = prim[5] = prim[6] = 0x40;
     prim[0x14] = prim[0x15] = prim[0x16] = 0;
     prim[0x24] = prim[0x25] = prim[0x26] = 0x40;
@@ -529,10 +517,10 @@ extern "C" void __cdecl EffectKind3E_BoltGlow(const unsigned char* p0, const uns
     SH_CALL(Gfx_CommitPrim)(1, 0x44);
     unsigned char* const next = Gfx_PacketNext;
     for (unsigned i = 0; i < 0x44; i += 4) SetULEffect2c(next + i, ULEffect2c(next - 0x44 + i));   // rep movsd, forward
-    StF(next + 0x18, F(p0) - I(nx));
-    StF(next + 0x1C, F(p0 + 4) - I(ny));
-    StF(next + 0x38, F(p1) - I(nx));
-    StF(next + 0x3C, F(p1 + 4) - I(ny));
+    Fstp(next + 0x18, x87::Fsubr(Fild(nx), p0));
+    Fstp(next + 0x1C, x87::Fsubr(Fild(ny), p0 + 4));
+    Fstp(next + 0x38, x87::Fsubr(Fild(nx), p1));
+    Fstp(next + 0x3C, x87::Fsubr(Fild(ny), p1 + 4));
     SH_CALL(Gfx_CommitPrim)(1, 0x44);
 }
 
@@ -549,8 +537,8 @@ extern "C" void __cdecl EffectKind3F_DrawBeam(const std::int32_t* from, const st
     alignas(4) unsigned char p1[12];
     SH_CALL(EffectGte_ProjectPoint)(from, Out(p0));
     SH_CALL(EffectGte_ProjectPoint)(to, Out(p1));
-    const auto dx = static_cast<float>(F(p1) - F(p0));
-    const auto dy = static_cast<float>(F(p1 + 4) - F(p0 + 4));
+    const float dx = x87::Fstp(x87::Fsub(Fld(p1), p0));   // fld; fsub; fstp dword (the argument)
+    const float dy = x87::Fstp(x87::Fsub(Fld(p1 + 4), p0 + 4));
     const U angle = static_cast<U>(SH_CALL(Math_Ratan2)(dy, dx));
     alignas(4) short size[2] = {0x10, 0};
     alignas(4) short out[2];
@@ -583,24 +571,24 @@ extern "C" void __cdecl EffectKind3F_DrawCap(const unsigned char* centre, unsign
         SH_CALL(Gpu_SetSemiTrans)(prim, 1);
         SetULEffect2c(prim + 8, ULEffect2c(centre));
         SetULEffect2c(prim + 0xC, ULEffect2c(centre + 4));
-        const LD z = F(centre + 8);
-        StF(prim + 0x30, z);
-        StF(prim + 0x20, z);
-        StF(prim + 0x10, z);
+        const x87::St z = Fld(centre + 8);
+        Fstp(prim + 0x30, z);
+        Fstp(prim + 0x20, z);
+        Fstp(prim + 0x10, z);
         std::int32_t v = static_cast<std::int32_t>(MulSarEffect2c(SH_CALL(Math_Cos)(static_cast<int>(t)), r, 12));
-        StF(prim + 0x18, I(v) + F(centre));
+        Fstp(prim + 0x18, x87::Fadd(Fild(v), centre));
         v = static_cast<std::int32_t>(MulSarEffect2c(SH_CALL(Math_Sin)(static_cast<int>(t)), r, 12));
         slot += 0x100;
         t = slot & 0xFFFFu;
-        StF(prim + 0x1C, I(v) + F(centre + 4));
+        Fstp(prim + 0x1C, x87::Fadd(Fild(v), centre + 4));
         v = static_cast<std::int32_t>(MulSarEffect2c(SH_CALL(Math_Cos)(static_cast<int>(t)), r, 12));
-        StF(prim + 0x28, I(v) + F(centre));
+        Fstp(prim + 0x28, x87::Fadd(Fild(v), centre));
         v = static_cast<std::int32_t>(MulSarEffect2c(SH_CALL(Math_Sin)(static_cast<int>(t)), r, 12));
         prim[4] = 0x80;
         prim[5] = 0x80;
         prim[6] = 0;
         prim[0x14] = prim[0x15] = prim[0x16] = 0;
-        StF(prim + 0x2C, I(v) + F(centre + 4));
+        Fstp(prim + 0x2C, x87::Fadd(Fild(v), centre + 4));
         prim[0x24] = prim[0x25] = prim[0x26] = 0;
         SH_CALL(Gfx_CommitPrim)(1, 0x34);
     }
@@ -621,23 +609,23 @@ extern "C" void __cdecl EffectKind3F_DrawBand(const unsigned char* p0, unsigned 
     std::int32_t r = static_cast<std::int16_t>(r0);
     SetULEffect2c(prim + 8, ULEffect2c(p0));
     SetULEffect2c(prim + 0xC, ULEffect2c(p0 + 4));
-    LD z = F(p0 + 8);
-    StF(prim + 0x30, z);
-    StF(prim + 0x10, z);
+    x87::St z = Fld(p0 + 8);
+    Fstp(prim + 0x30, z);
+    Fstp(prim + 0x10, z);
     SetULEffect2c(prim + 0x18, ULEffect2c(p1));
     SetULEffect2c(prim + 0x1C, ULEffect2c(p1 + 4));
-    z = F(p1 + 8);
-    StF(prim + 0x40, z);
-    StF(prim + 0x20, z);
+    z = Fld(p1 + 8);
+    Fstp(prim + 0x40, z);
+    Fstp(prim + 0x20, z);
     std::int32_t v = static_cast<std::int32_t>(MulSarEffect2c(SH_CALL(Math_Cos)(static_cast<int>(t0)), r, 12));
-    StF(prim + 0x28, I(v) + F(prim + 8));
+    Fstp(prim + 0x28, x87::Fadd(Fild(v), prim + 8));
     v = static_cast<std::int32_t>(MulSarEffect2c(SH_CALL(Math_Sin)(static_cast<int>(t0)), r, 12));
     const U t1 = a1 & 0xFFFFu;
     r = static_cast<std::int16_t>(r1);
-    StF(prim + 0x2C, I(v) + F(prim + 0xC));
+    Fstp(prim + 0x2C, x87::Fadd(Fild(v), prim + 0xC));
     U t = t1 + 0x800;
     v = static_cast<std::int32_t>(MulSarEffect2c(SH_CALL(Math_Cos)(static_cast<int>(t)), r, 12));
-    StF(prim + 0x38, I(v) + F(prim + 0x18));
+    Fstp(prim + 0x38, x87::Fadd(Fild(v), prim + 0x18));
     v = static_cast<std::int32_t>(MulSarEffect2c(SH_CALL(Math_Sin)(static_cast<int>(t)), r, 12));
     prim[4] = 0x80;
     prim[5] = 0x80;
@@ -646,7 +634,7 @@ extern "C" void __cdecl EffectKind3F_DrawBand(const unsigned char* p0, unsigned 
     prim[0x15] = 0x80;
     prim[0x16] = 0;
     prim[0x24] = prim[0x25] = prim[0x26] = 0;
-    StF(prim + 0x3C, I(v) + F(prim + 0x1C));
+    Fstp(prim + 0x3C, x87::Fadd(Fild(v), prim + 0x1C));
     prim[0x34] = prim[0x35] = prim[0x36] = 0;
     SH_CALL(Gfx_CommitPrim)(1, 0x44);
     unsigned char* const q = prim + 0x44;
@@ -654,14 +642,14 @@ extern "C" void __cdecl EffectKind3F_DrawBand(const unsigned char* p0, unsigned 
     for (unsigned i = 0; i < 0x44; i += 4) SetULEffect2c(q + i, ULEffect2c(prim + i));   // rep movsd, forward
     r = static_cast<std::int16_t>(r0);
     v = static_cast<std::int32_t>(MulSarEffect2c(SH_CALL(Math_Cos)(static_cast<int>(t)), r, 12));
-    StF(q + 0x28, I(v) + F(q + 8));
+    Fstp(q + 0x28, x87::Fadd(Fild(v), q + 8));
     v = static_cast<std::int32_t>(MulSarEffect2c(SH_CALL(Math_Sin)(static_cast<int>(t)), r, 12));
-    StF(q + 0x2C, I(v) + F(q + 0xC));
+    Fstp(q + 0x2C, x87::Fadd(Fild(v), q + 0xC));
     r = static_cast<std::int16_t>(r1);
     v = static_cast<std::int32_t>(MulSarEffect2c(SH_CALL(Math_Cos)(static_cast<int>(t1)), r, 12));
-    StF(q + 0x38, I(v) + F(q + 0x18));
+    Fstp(q + 0x38, x87::Fadd(Fild(v), q + 0x18));
     v = static_cast<std::int32_t>(MulSarEffect2c(SH_CALL(Math_Sin)(static_cast<int>(t1)), r, 12));
-    StF(q + 0x3C, I(v) + F(q + 0x1C));
+    Fstp(q + 0x3C, x87::Fadd(Fild(v), q + 0x1C));
     SH_CALL(Gfx_CommitPrim)(1, 0x44);
 }
 
@@ -751,16 +739,16 @@ extern "C" void __cdecl EffectKind40_ShardDraw(void) {
         bof3::Fatal("EffectKind40_ShardDraw: the shard's height +8 is 0 - the original faults on the divide "
                     "(docs/effect_2c.md section 6)");
     std::int32_t q = static_cast<std::int32_t>(static_cast<U>(SWEffect2c(p + 4)) << 7) / d;
-    StF(p + 0xC, I(q) + FAt(::bof3::Img(EffectKind30_Shards_addr) + 0x300));
+    Fstp(p + 0xC, x87::Fadd(Fild(q), MAt(::bof3::Img(EffectKind30_Shards_addr) + 0x300)));
     p = EffectKind40_ShardCursor;
     d = SWEffect2c(p + 8);
     if (d == 0)
         bof3::Fatal("EffectKind40_ShardDraw: the shard's height +8 is 0 - the original faults on the divide "
                     "(docs/effect_2c.md section 6)");
     q = static_cast<std::int32_t>(static_cast<U>(SWEffect2c(p + 6)) << 7) / d;
-    StF(p + 0x10, I(q) + FAt(::bof3::Img(EffectKind30_Shards_addr) + 0x300 + 4));
-    const LD depth = FAt(::bof3::Img(EffectKind30_Shards_addr) + 0x300 + 8);
-    StF(EffectKind40_ShardCursor + 0x14, depth);
+    Fstp(p + 0x10, x87::Fadd(Fild(q), MAt(::bof3::Img(EffectKind30_Shards_addr) + 0x300 + 4)));
+    const x87::St depth = FAt(::bof3::Img(EffectKind30_Shards_addr) + 0x300 + 8);
+    Fstp(EffectKind40_ShardCursor + 0x14, depth);
     const unsigned char* const s = EffectKind40_ShardCursor;
     unsigned prev = 0;
     unsigned char step = 0;
@@ -769,12 +757,14 @@ extern "C" void __cdecl EffectKind40_ShardDraw(void) {
         const unsigned next = step & 0x1Fu;
         const U vn = ::bof3::Img(EffectKind30_Shards_addr) + 0x30c + 12u * next;
         const U vp = ::bof3::Img(EffectKind30_Shards_addr) + 0x30c + 12u * prev;
-        const LD dx = FAt(vn) - FAt(vp);
-        const LD dy = FAt(vn + 4) - FAt(vp + 4);
-        const LD px = F(s + 0xC) - FAt(vp);
-        const LD py = F(s + 0x10) - FAt(vp + 4);
-        const LD cross = py * dx - px * dy;
-        if (!(cross >= FAt(at::kZero))) return;
+        // fld; fsub four times (dx, dy, px, py), then fmul st(3) (py*dx), fxch,
+        // fmul st(2) (px*dy), fsubp; fcomp [0x5C41DC]; test ah,1; jne return.
+        const x87::St dx = x87::Fsub(FAt(vn), MAt(vp));
+        const x87::St dy = x87::Fsub(FAt(vn + 4), MAt(vp + 4));
+        const x87::St px = x87::Fsub(Fld(s + 0xC), MAt(vp));
+        const x87::St py = x87::Fsub(Fld(s + 0x10), MAt(vp + 4));
+        const x87::St cross = x87::Fsub(x87::Fmul(py, dx), x87::Fmul(px, dy));
+        if (x87::FcomC0(cross, FAt(at::kZero).v)) return;
         prev = step;
     } while (step < 0x20);
     unsigned char* const prim = Gfx_PacketNext;
