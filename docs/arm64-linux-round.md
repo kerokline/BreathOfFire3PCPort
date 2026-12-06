@@ -346,8 +346,8 @@ tested there).
 - **What an ARM64 run can meet that an x86 run does not:** a divide by
   zero or `INT_MIN / -1` in one of the eight helpers, and a glyph index
   above the limit, end with a `Fatal` that names the place; on x86 the
-  same input ends in the crash reporter. A stop both times. No ledger
-  entry is written for it; the owner's call if one is wanted.
+  same input ends in the crash reporter. A stop both times. The ledger
+  entry is DIV-0252 (the owner's call, 2026-12-06).
 - **For A1-c, A1-h and wave A2:** `hook/task_census.cpp:82` knows x86's
   call encodings alone, so on aarch64 it finds no return address past
   the first (it compiles; its result is empty); `crash.cpp` and
@@ -417,8 +417,8 @@ with clang 21.1.8; the stand-in is retired.
   cross build does not build. So the sysroot is to be remade on the Pi
   with the new script, and the first whole link is the Pi's native build.
 - **Open at the wave's end:** nothing has run; `kStackSize` 0x8000 on
-  aarch64 with the 4.7 KB signal frame; whether a ledger entry is wanted
-  for the `Fatal` stops (the first three units' record); a `udf` at
+  aarch64 with the 4.7 KB signal frame; the `Fatal` stops are
+  ledgered as DIV-0252 at the owner's word the same day; a `udf` at
   `GlyphTrap` would now be reported with registers, and the `Fatal` stays
   until a run shows it.
 

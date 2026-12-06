@@ -104,8 +104,8 @@ backlog worked through.
    suite), remakes its sysroot with the new `cmake/linux_sysroot.sh` (the one in use lacks `dbus-1.0/include` and
    `glib-2.0/include`, so a cross build stops in 44 objects of SDL3 and in none of ours), and makes the first
    native build: wave A2. **Open:** `kStackSize` 0x8000 on aarch64 (the Pi measured about 4.7 KB of signal frame
-   on a slice); whether the owner wants a ledger entry for aarch64's `Fatal` where x86 ends in the crash reporter
-   (the divide helpers, `GlyphTrap`). The owner moved the game's saves to the Pi on 2026-12-06 for wave A2
+   on a slice); aarch64's `Fatal` where x86 ends in the crash reporter (the divide helpers, `GlyphTrap`) is ledgered as
+   DIV-0252 at the owner's word, 2026-12-06. The owner moved the game's saves to the Pi on 2026-12-06 for wave A2
    (section 5). The doc's own "Not verified" is its section 7.
 
 5. **Native macOS ARM64 (IDEAS I73), then a beta, then 1.0.** **macOS:** ARM64 macOS refuses a `__PAGEZERO` below

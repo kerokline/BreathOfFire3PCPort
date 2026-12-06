@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 251 entries, DIV-0001..0251, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 252 entries, DIV-0001..0252, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -19465,3 +19465,55 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - the backend writes no game memory that a save or a quicksave holds (the state hash, sdl-gpu-round.md 6c.6)
+
+### On ARM64, stop with a message where the original's instruction faults
+
+- **ID:** DIV-0252
+- **Date:** 2026-12-06
+- **Subsystem:** platform
+- **Tier:** Forced - the faulting instructions do not exist on the processor
+- **Original behaviour:** two kinds of place in the original end in a
+  processor fault, and the x86 builds keep both as the same instruction, so
+  the crash reporter sees what it would have seen. (1) Capcom's signed
+  division, `cdq` / `idiv`: a zero divisor, or -2^31 divided by -1, raises a
+  divide error. Eight helpers hold it as `cltd; idivl` in inline assembly
+  (`effect_kind_06.cpp`, `frame_callees.cpp`, `area_map.cpp`,
+  `event_script.cpp`, `field_2.cpp`, `field_4.cpp`, `field_6.cpp`,
+  `menu_2.cpp`). (2) A glyph index above the limit reaches the privileged
+  `in al, dx` at 0x516C9B, a fault in user mode (`text.cpp`, `GlyphTrap`).
+  On x86 each ends in the crash reporter: a report with the registers and
+  the place.
+- **New behaviour:** on an ARM64 build alone, each of those places stops the
+  game with a `Fatal` message. The divide helpers test the two cases before
+  they divide in C++ and name the helper, the operands and the call that
+  reached it (`src/game/guest_divide.h`); `GlyphTrap` names the original's
+  instruction. No crash report is written and nothing resumes. Every other
+  input gives the x86 builds' quotient and remainder. The x86 builds are
+  unchanged.
+- **Rationale:** A64's `SDIV` does not fault: it gives 0 for a zero divisor
+  and -2^31 for -2^31 by -1 (Arm A64 instruction set, SDIV; quoted in
+  `guest_divide.h`), so an ARM64 build that only divided would run on with a
+  wrong number where the original stops. There is no port I/O on ARM64. A
+  stop that names the place is the nearest thing to the fault (CLAUDE.md
+  rule 4: a loud stop, not a silent fork). A `udf` at `GlyphTrap` would give
+  a crash report with registers now that the catcher fills them on ARM64
+  (round doc, wave A1, A1-c); the `Fatal` stays until a run on ARM64 shows
+  that report.
+- **Also in the PSX version?** No: not a question the PlayStation has. Its
+  MIPS `div` does not fault either; what the disc's code does on these
+  inputs was not read for this entry.
+- **Verification:** `tools/probes/idiv_probe.cpp` on x86-64: 19,966,934
+  pairs, the C++ arm against the asm arm, 0 differ; the four fault cases a
+  fault on one side and the `Fatal` on the other (`arm64-linux-round.md`
+  section 3, "Wave A1 as run"). The i686 objects are equal to the round's
+  base (`codegen_same.py`, 1,149 objects, 0 differ). **Not verified:** any
+  run on an ARM64 processor (the Pi's, PR #331); that any route of the game
+  reaches one of these places on any processor - none is known to.
+- **Reversible?** No. Nothing turns it off; it acts on ARM64 builds only.
+- **Switch:** none
+- **Default:** on - on ARM64 builds only
+- **Player:** never - Forced: `SDIV` does not fault and ARM64 has no port I/O
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - a stop writes nothing; past the test the quotient and remainder are the x86 builds'
