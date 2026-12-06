@@ -14,6 +14,7 @@
 
 #include "bof3/symbols.gen.h"
 #include "game/record_views.h"
+#include "game/guest_divide.h"
 #include "game/move_script_bytes.h"
 #include "hook/detour.h"
 #include "hook/log.h"
@@ -35,9 +36,16 @@ constexpr unsigned kMemberBytesFrameCallees = 0x14C;
 // divisor raises the same #DE at the same point of the same computation,
 // which a C++ `/` does not promise (as kind2_object.cpp's).
 struct QuotRem { std::int32_t quot, rem; };
-QuotRem Idiv(std::int32_t dividend, std::int32_t divisor) {
+QuotRem Idiv(std::int32_t dividend, std::int32_t divisor BOF3_IDIV_SITE) {
     std::int32_t quot, rem;
+#if defined(__i386__) || defined(__x86_64__)
     __asm__ volatile("cltd\n\tidivl %%ecx" : "=a"(quot), "=&d"(rem) : "a"(dividend), "c"(divisor) : "cc");
+#elif defined(__aarch64__)
+    guest_divide::Check(dividend, divisor, "frame_callees.cpp Idiv", BOF3_IDIV_SITE_ARGS);
+    quot = dividend / divisor, rem = dividend % divisor;
+#else
+#error "Idiv: no divide for this architecture"
+#endif
     return {quot, rem};
 }
 

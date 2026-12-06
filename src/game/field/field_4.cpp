@@ -16,6 +16,7 @@
 #include "game/field_e1_callees.h"
 #include "game/field_event.h"
 #include "game/field_event_callees.h"
+#include "game/guest_divide.h"
 #include "game/inventory_ops.h"
 #include "game/inventory_ops_callees.h"
 #include "game/move_script_bytes.h"
@@ -162,9 +163,16 @@ std::uint32_t DirectionInPointer(const unsigned char* sc) {
 }
 
 // `cdq` / `idiv`: the original's signed division, the divide fault included.
-std::int32_t Idiv(std::int32_t dividend, std::int32_t divisor) {
+std::int32_t Idiv(std::int32_t dividend, std::int32_t divisor BOF3_IDIV_SITE) {
     std::int32_t quotient;
+#if defined(__i386__) || defined(__x86_64__)
     __asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
+#elif defined(__aarch64__)
+    guest_divide::Check(dividend, divisor, "field_4.cpp Idiv", BOF3_IDIV_SITE_ARGS);
+    quotient = dividend / divisor;
+#else
+#error "Idiv: no divide for this architecture"
+#endif
     return quotient;
 }
 

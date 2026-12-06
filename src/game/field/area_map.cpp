@@ -31,6 +31,7 @@
 #include "game/field_event_callees.h"
 #include "game/field_misc.h"
 #include "game/field_misc_callees.h"
+#include "game/guest_divide.h"
 #include "game/kind2_object.h"
 #include "game/labels.h"
 #include "game/lang_layout.h"
@@ -388,9 +389,16 @@ Ring RingCell(std::int32_t dx, std::int32_t dz) {
 // `cdq` / `idiv`: the original's signed division, faults included - a zero
 // divisor, or INT_MIN by -1, raises the same #DE at the same point of the
 // same computation, which a C++ `/` does not promise (it is undefined there).
-std::int32_t Idiv(std::int32_t dividend, std::int32_t divisor) {
+std::int32_t Idiv(std::int32_t dividend, std::int32_t divisor BOF3_IDIV_SITE) {
     std::int32_t quotient;
+#if defined(__i386__) || defined(__x86_64__)
     __asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
+#elif defined(__aarch64__)
+    guest_divide::Check(dividend, divisor, "area_map.cpp Idiv", BOF3_IDIV_SITE_ARGS);
+    quotient = dividend / divisor;
+#else
+#error "Idiv: no divide for this architecture"
+#endif
     return quotient;
 }
 
