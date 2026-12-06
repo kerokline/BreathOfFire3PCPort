@@ -39,7 +39,7 @@ backlog worked through.
 
 1. **The wide-image round's stage D: every 64-bit build based. Done: merged as PR #320 (`d25140cc`, 2026-12-05,
    `gh pr view 320`), with Y2b in it (`65e12eb9`).** [`wide-image-stage-d.md`](wide-image-stage-d.md) is in `main`
-   (sections 3b to 3e and 9 for what ran; its status line still says IN REVIEW, which this pass did not change). The
+   (sections 3b to 3e and 9 for what ran). The
    `x86_64` and `linux-x86_64` presets build the based image, the `-based` presets are gone, a 64-bit tree configured
    with `BOF3X_BASED` OFF is refused, and the end proof passed on both systems (Windows 3e, the laptop 9.7);
    [`STATUS.md`](STATUS.md) has the paragraph. **Left:** R3, a signed based PE, is proven by the next beta's release
@@ -442,9 +442,9 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
   on `origin`, 2026-12-06; the DCO rewrite makes an ancestry check useless, Traps): **the ARM64 round**:
   `arm64/round` (on `origin`, PR #331; 2 at the push: `dd1da30c` the launch and the owner's calls, `3dea4a7c` IDEAS I75's Switch and Winlator roads
   kept from `docs/idea-android-switch`) and `arm64/A0-b`, `arm64/A0-c`, `arm64/A0-l` (local; the wave A0 units, each cut at `dd1da30c`, no commit
-  of its own at this pass); on `origin`, `docs/idea-android` (1 commit of 2026-11-27 on IDEAS I75, the modded Switch;
-  `arm64/round`'s `3dea4a7c` keeps its content; deleting it is the owner's call. `docs/idea-android-switch`, which
-  held that patch and one more, was deleted on 2026-12-06 at the owner's word, its content kept the same way); and local only:
+  of its own at this pass); `docs/idea-android` and `docs/idea-android-switch` (IDEAS I75 notes of 2026-11-27) are gone:
+  both were deleted from `origin` on 2026-12-06 at the owner's word, and `arm64/round`'s `3dea4a7c` keeps what
+  `main` did not already say (the modded Switch, a tier 1 through Winlator); and local only:
   `gameplay/angel-tower-skip` (one commit, 2026-10-27, the Angel Tower skip measured and unexplained, IDEAS I32 P1;
   held, not for merge), `docs/linux-laptop-catalog` (one commit, 2026-11-26, what only the Linux laptop can run;
   unpushed on purpose, offered when Linux checks come up), `render/vulkan-toggle-v0` (one commit, 2026-11-18, the V0
@@ -857,8 +857,8 @@ _One line each, with a pointer. Add when something costs more than an hour._
 
 ## Waiting on someone else
 
-- **The owner:** the calls the x87 round left (item 3: the harness's random stream); whether
-  `docs/idea-android` goes ("In flight"); [`owner-review.md`](owner-review.md) - its sections from
+- **The owner:** the calls the x87 round left (item 3: the harness's random stream);
+  [`owner-review.md`](owner-review.md) - its sections from
   the newest, then the older eye, ear and play checks and open calls; 1.0 needs that backlog worked through.
 - **frost (raulcorreia7):** the Linux round's people's checks on his machine (D3: tier 1's rows 5, 7 and 9 to 12 under
   Proton, [`linux-round.md`](linux-round.md) 2c).
