@@ -55,16 +55,45 @@ below).
 The live asm that is not arithmetic (`python tools/width_census.py --list
 asm`, standing `live`, at `b2e8795d`): **63 blocks beside the 31
 control-word ones**: `stack` 34 in 12 files, `other` 28 in 16 files, `fs` 1.
+**At the round's base `94537475` (A0-c, 2026-12-06): 65**: `stack` 34,
+`other` 30, `fs` 1. The two new ones are wave X4's `os/fp_control.h:64`
+and `:67`, the `mrs` / `msr fpcr` of its `__aarch64__` arm; the 63 are
+the same blocks (compared by file, class and first statement). Beside
+them, 6 live `cw` blocks. The table is the base's count.
 
 | Class | Files (blocks) |
 |---|---|
 | `stack` | `core/sound.cpp` 8, `platform/music.cpp` 6, `task_switch_i686.h` 3, `hook/stackwatch_win32.cpp` 3, `battle/battle_3.cpp` 2, `field/area_map.cpp` 2, `field/event_cond.cpp` 2, `platform/magic_080.cpp` 2, `scenario/scena_09.cpp` 2, `scena_15.cpp` 2, `magic/breath_mote.cpp` 1, `os/win32/placed.cpp` 1 |
-| `other` | `task_switch_x86_64.h` 6, `field/field_6.cpp` 5, `task_switch_i686.h` 3, `field/field_4.cpp` 2, one each in `common/asm_name.h`, `core/mode_tasks.cpp`, `effect/effect_kind_06.cpp`, `effect/frame_callees.cpp`, `field/area_map.cpp`, `field/event_script.cpp`, `field/field_2.cpp`, `field/party_action.cpp`, `magic/magic_fx_4.cpp`, `menu/menu_2.cpp`, `text/text.cpp`, `hook/gapwatch.cpp` |
+| `other` | `task_switch_x86_64.h` 6, `field/field_6.cpp` 5, `task_switch_i686.h` 3, `field/field_4.cpp` 2, `os/fp_control.h` 2, one each in `common/asm_name.h`, `core/mode_tasks.cpp`, `effect/effect_kind_06.cpp`, `effect/frame_callees.cpp`, `field/area_map.cpp`, `field/event_script.cpp`, `field/field_2.cpp`, `field/party_action.cpp`, `magic/magic_fx_4.cpp`, `menu/menu_2.cpp`, `text/text.cpp`, `hook/gapwatch.cpp` |
 | `fs` | `common/image_base.h` 1 (the PEB read: Windows) |
 
-Not every block needs an ARM64 form: some sit in an i686 arm of an
-architecture test with C++ in the other arm, some are Windows-only. **Which
-is which is not measured.** A0 gives each of the 63 a standing.
+**Each block now has a standing, read from the source** (A0-c;
+`analysis/arm64_standings.tsv`, one row a block with the reason;
+`python tools/width_census.py --arm64` prints them with today's lines).
+`width_census.py --check` fails on a live block that has no row and on a
+row whose block is gone, so the count of `needs_form` falls only when a
+wave writes a form and changes the row.
+
+| Standing | Blocks | Which |
+|---|---|---|
+| **needs_form** (no form an aarch64 build reaches) | **54** | A1-e 28: the 14 register entries' i686 and x86-64 arms (each pair's `#else` is the `#error` of 1.3 row 4). A1-t 12: the two task-switch headers (6 each). A1-m 14: eight `cltd; idivl` helpers in no arm (`effect_kind_06.cpp:110`, `frame_callees.cpp:40`, `area_map.cpp:393`, `event_script.cpp:83`, `field_2.cpp:113`, `field_4.cpp:167`, `field_6.cpp:149`, `menu_2.cpp:85`); the two byte-register merges (`field_4.cpp:160`, `magic_fx_4.cpp:65`); `area_map.cpp:3095` and `:3099`, naked tail jumps; `text.cpp:89`, the `in` fault; `breath_mote.cpp:726`, the padded `ret` |
+| other_arm (C++ or a form in the arm aarch64 takes) | 0 | none: no x86 block today has an aarch64 arm beside it |
+| windows (kept out of a Linux build) | 6 | `image_base.h:103` (its `#if defined(_WIN32) ...` at `:99`), `gapwatch.cpp:652` and `stackwatch_win32.cpp:351`, `:354`, `:411` (`linux_tree.py` WINDOWS_ONLY), `os/win32/placed.cpp:32` (`src/os/CMakeLists.txt`'s `if(WIN32)` glob) |
+| arm64_form (the block is the aarch64 arm) | 2 | `os/fp_control.h:64`, `:67` |
+| no_instruction | 3 | `common/asm_name.h:20` (the census reads `BOF3_ASM_NAME`'s label macro as a block), `mode_tasks.cpp:306` and `party_action.cpp:1457` (empty barriers) |
+
+The `idivl` helpers keep Capcom's divide fault on x86. An aarch64 `sdiv`
+does not trap (a zero divisor gives 0, `INT_MIN / -1` gives `INT_MIN`), so
+each form must test both cases and stop, as `event_cond.cpp`'s
+`Camera_EaseAngleFB` does above its `num / total`.
+
+The census's asm classes are a first-statement reading: `field_6.cpp`'s
+i686 `Scenario_CallA` / `CallB` blocks (`:2323`, `:2368`) are classed
+`other` though they end in `jmp`, and `task_switch_x86_64.h`'s six read
+`(empty)`, because the template's text stops at the first macro
+(`BOF3_SYM`, `BOF3_TASK_*`). The standings do not depend on the class.
+The classifier is left as it is: a fix changes the keys of
+`analysis/width_census.tsv`.
 
 `tools/linux_probe/asm_by_abi.py`: 22 live x86-64 blocks, 11 written to the
 Win64 rule and 11 neutral.
@@ -79,10 +108,10 @@ that name an architecture):
 | 1 | **The task switch** | `game/task_switch.h:57`; through it `core/task.cpp`, `hook/snapshot.cpp`, `hook/task_census.cpp`, `hook/task_guard.cpp` | A third header, `task_switch_aarch64.h`: the six entries (`Task_RunAll`, `Task_BackToScheduler`, `Task_SetStackBase`, `Task_Sleep`, `Task_Restart`, `Task_Exit`) and the three frame constants, to the five-point contract in `task_switch.h`. The `#error` names the set: `x19..x28`, `fp`, `lr`, `d8..d15` on `sp` |
 | 2 | The CPU context | `hook/cpu_context.h:40`, `51`, `64`; through it `platform/magic_080.cpp`, `platform/win_main.cpp` | The program counter and stack pointer of an ARM64 signal context |
 | 3 | The crash catcher | `hook/crash_posix.cpp:167` | The ARM64 registers of `mcontext_t` for the report |
-| 4 | **Register entries** | "no ecx entry": `core/sound.cpp:1150`, `platform/music.cpp:697`, `717`, `842`, `scenario/scena_09.cpp:206`, `scena_15.cpp:44`; "no callee-table jump": `sound.cpp:623`, `634`, `674`; "no entry": `battle/battle_3.cpp:2191`, `field/event_cond.cpp:911`; "no tail jump": `field/field_6.cpp:2351`, `2396`; "no frame": `platform/magic_080.cpp:1026` | Each is a place where Capcom's code passes an argument in a register or jumps through a table, and ours enters through a small asm shim. 14 `#error` lines in 9 files. On ARM64 there is one calling rule and the x86-64 arm of each shows the shape |
-| 5 | The placed stack | `os/posix/own_stack.cpp:28`, `os/posix/placed.cpp:19` | `own_stack.cpp`'s is wave X4's (call 4). `placed.cpp` "written for x86": the switch onto the placed stack, for `sp` |
-| 6 | **The exe host** | `hook/exe_host_posix.cpp:85` | The Linux host's start-up for ARM64. The `#error` gives its reason as "the import slots' thunks, bind.h"; the based build keeps import slots as indexes `0..13` with no thunk memory ([`based-image-design.md`](based-image-design.md) 4), so the reason may be stale. Read before it is believed |
-| 7 | Code words, the one check | `hook/bind.cpp`, the generated bucket table | That nothing in the based path still writes or runs an x86 instruction: `PatchBytes` on a switch of ours ([`based-image-design.md`](based-image-design.md) 5.5) and the own page's tokens |
+| 4 | **Register entries** | "no ecx entry": `core/sound.cpp:1154`, `platform/music.cpp:697`, `717`, `842`, `scenario/scena_09.cpp:206`, `scena_15.cpp:44`; "no callee-table jump": `sound.cpp:624`, `635`, `675`; "no entry": `battle/battle_3.cpp:2191`, `field/event_cond.cpp:911`; "no tail jump": `field/field_6.cpp:2351`, `2396`; "no frame": `platform/magic_080.cpp:1026` | Each is a place where Capcom's code passes an argument in a register or jumps through a table, and ours enters through a small asm shim. 14 `#error` lines in 9 files, 28 asm blocks (an i686 and an x86-64 arm each; 1.2). On ARM64 there is one calling rule and the x86-64 arm of each shows the shape |
+| 5 | The placed stack | `os/posix/placed.cpp:19` | `own_stack.cpp`'s `#error` went in wave X4 (call 4). `placed.cpp` "written for x86": the switch onto the placed stack, for `sp` |
+| 6 | **The exe host** | `hook/exe_host_posix.cpp:87`, `:746` | The Linux host's start-up for ARM64. **The `#error`'s reason is stale** (read by A0-c): "the import slots' thunks, bind.h" - but no thunk is written: `Bind_ImportThunk` (`bind.cpp:507-520`) stores the function in the own page's atomic entry and returns its token. What does hold: `bind.h:100` declares `Bind_ImportThunk` under `defined(__x86_64__)` while `bind.cpp:501` defines it under `BOF3X_BASED`, so `BindSlots` (`exe_host_posix.cpp:688`) would meet an undeclared name on aarch64; and `SetX87`'s `#error` at `:746` wants its aarch64 arm (`RequireDefaultFpcr`, wave X4 call 5). The log line and comment of section 13 (`:511-513`, `:711`) still say "14-byte thunks". What else the file meets on aarch64 is the Pi's compile to say |
+| 7 | Code words, the one check | `hook/bind.cpp`, `hook/detour.cpp` | **Read (A0-c): the based exe host writes no x86 instruction and maps nothing of the window executable.** The window is committed read-write (`exe_host_posix.cpp:217`, `:227`), `.stub` no access (`:374`). `Inject` and `RetargetCall` write nothing in the exe host (`detour.cpp:188-195`, `:228-232`); the word form of `PatchBytes` writes nothing in Capcom's code range (`:270-274`) and writes data bytes elsewhere; the native form writes a switch of ours with no change of protection (`:309-324`). The own page is an array of atomic pointers (`bind.cpp:245-249`); its tokens have no memory behind them. Two things for A1-h: the word form's data write raises the page to read-write-execute for the write (`detour.cpp:276`), which a system that refuses W^X would turn into a Fatal; and `WriteJmp` (`:149`) and `CloneOriginal` (`:333`) are a Fatal under `defined(__x86_64__)` only, so an aarch64 build compiles their i386 bodies (the `E9` writer) in place of the Fatal. Not reached in the exe host; the test should be `!defined(__i386__)` |
 
 Two more have no guard, and a third is closed ([`x87-arm64-probes.md`](x87-arm64-probes.md) 5.2):
 
@@ -95,6 +124,27 @@ Two more have no guard, and a third is closed ([`x87-arm64-probes.md`](x87-arm64
 - `os/posix/module.cpp:38` holds a page size of `0x1000` as a constant. The
   Pi's kernel uses 4 KB pages; a 16 KB kernel (some ARM64 systems, Android)
   does not.
+
+**The `#error`s an aarch64 build reaches** (A0-c: `width_census.py`'s
+scan reads each file's `#if` arms as an aarch64 Linux based build sees
+them; an arm on a macro it does not know counts as reached): 27. 22 need a
+form: the 14 of row 4 (A1-e), `task_switch.h:57` (A1-t),
+`cpu_context.h:40`, `:51`, `:64` and `crash_posix.cpp:167` (A1-c),
+`exe_host_posix.cpp:87`, `:746` and `os/posix/placed.cpp:19` (A1-h). 5
+are in Windows-only files: `exe_host.cpp:645`, `exe_window_win32.cpp:30`,
+`stackwatch_win32.cpp:76`, `:318`, `os/win32/addr_window.cpp:24`. Each has
+a row in `analysis/arm64_standings.tsv`, held by `--check` as the asm
+blocks are.
+
+**Forks with no `#error`, where aarch64 takes the i386 arm.** An
+`#if defined(__x86_64__)` ... `#else` written when "not x86-64" meant
+i686 sends an aarch64 build to the i686 text. In files a Linux build
+compiles: `hook/detour.cpp:149` and `:333` (row 7), `hook/crash.cpp:234`,
+`:250`, `:288`, `:309` (the report prints 32-bit registers and addresses),
+`hook/crash_posix.cpp:317`, `:340` (`REG_EIP`, `REG_ESP`: no such names on
+aarch64, so a compile error, row 3's). The others are Windows files
+(`crash_win32.cpp:97`, `exe_host.cpp:692`, `gapwatch.cpp:542`,
+`host_win32.cpp:104`, `os/win32/placed.cpp:87`, `os/win32/thread.cpp:52`).
 
 ### 1.4 What no machine has done
 
@@ -232,10 +282,23 @@ written. Call 3's wait is over: the x87 round's end pass merged with PR #324
 ## 7. Not verified
 
 - The 28 files of the Pi's list, each against a row of 1.3: A0-l's.
-- Which of the 63 live asm blocks need an ARM64 form (A0-c).
-- That the based path writes and runs no x86 instruction (1.3, row 7).
-- That `exe_host_posix.cpp`'s reason for being x86-64 only is stale (1.3,
-  row 6).
+- ~~Which of the 63 live asm blocks need an ARM64 form.~~ Read by A0-c
+  (1.2: 54 of 65). The standings are read from the source, not from a
+  compile: the Pi's list (A0-l) is the check that each `needs_form` file
+  fails for the reason named.
+- That the based path writes and runs no x86 instruction (1.3, row 7):
+  **read, not run.** The reading covers `detour.cpp`'s writers, the window's
+  protections and the own page; a run with a watch on `mprotect` with
+  `PROT_EXEC` has not been made.
+- `exe_host_posix.cpp`'s reason for being x86-64 only (1.3, row 6): **read:
+  stale.** What else stops its aarch64 compile past the two named lines is
+  not known until the Pi compiles it with the `#error` lifted.
+- That an aarch64 `sdiv` does not trap on a zero divisor or on
+  `INT_MIN / -1`: from memory of the Arm architecture, not read today.
+- The `#error` scan's model of the preprocessor: one file at a time, no
+  macro an include defines, an unknown macro counted as reached. It lists
+  27; a `#error` behind a macro set by an includer could be over-listed,
+  none under-listed.
 - That clang's refusal of `__builtin_setjmp` on ARM64 is of every clang
   version: read from the Pi's clang 19 alone.
 - That GitHub offers an ARM64 Linux runner fit for a native CI job: from
