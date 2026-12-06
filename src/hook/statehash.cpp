@@ -820,7 +820,7 @@ void StateHash_Tick() {
     static std::vector<std::uint32_t> changed;
     static std::vector<std::uint32_t> sites;
     changed.clear();
-    unsigned char masked[kPage];
+    static unsigned char masked[kPage];   // a static: the loop's room above the tasks' arena is 16 KB (known-defects.md D444)
     std::uint32_t normalised = 0;
     for (std::uint32_t i = 0; i < kPages; ++i) {
         const unsigned char* const page = Wide(const unsigned char*, g_data + i * kPage);

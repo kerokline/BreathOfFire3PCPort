@@ -209,13 +209,22 @@ void LoopDecode(unsigned char* dst, std::uint32_t size) {
         // what of `keep` did not fit goes out before the jump's samples: hold it
         // at the end of the frame buffer's free part
         const std::uint32_t pending = keep - n;
-        unsigned char tail[0x4000];
+        // `tail` and `fade_from` are statics, not locals: with them the frame
+        // was 0x5230 bytes, and this runs on the main thread's stack where
+        // 16 KB lies between WinMain's frame and the tasks' arena (from
+        // Music_Pump), or on a task's 16 KB slice (from Music_Start). From
+        // Music_Pump the first 0x34 bytes of `tail` lay under Task_StackTop,
+        // in task 0's stack: a loop whose end frame did not fit the caller's
+        // buffer wrote its pending samples over the suspended task's frames
+        // (docs/known-defects.md D444). One thread decodes, and neither
+        // holds anything between two calls.
+        static unsigned char tail[0x4000];
         std::memcpy(tail, sound::g_loop.frame + n, pending);
         // the row's crossfade: the samples after the end, faded out over the start's
         const std::uint32_t fade_bytes = row.fade * 4;
         if (keep + fade_bytes > bytes)
             bof3::Fatal("music_loops: track %u's crossfade runs past the frame holding its end", row.track);
-        std::int16_t fade_from[2 * 1152];
+        static std::int16_t fade_from[2 * 1152];
         if (fade_bytes > sizeof fade_from) bof3::Fatal("music_loops: track %u's crossfade of %u samples", row.track, row.fade);
         std::memcpy(fade_from, sound::g_loop.frame + keep, fade_bytes);
         sound::g.mp3_seek(sound::At(decoder), 0);

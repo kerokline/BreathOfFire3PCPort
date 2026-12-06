@@ -90,6 +90,10 @@ layout.bin
 # symbols.toml and exe_host.cpp (tools/width_census.py, the 64-bit build
 # round's XA1); its --check refuses a live site the list does not hold.
 !/analysis/width_census.tsv
+# The frame census: the DLL's functions with a large stack frame, read by
+# tools/frame_census.py --check in CI (docs/task_sched.md 9). Our own
+# function names and sizes: no game data.
+!/analysis/frame_census.tsv
 # ...and its based view (the wide-image round's WA1, docs/based-image-census.md):
 # the same inputs, our own source lines and names; the hand verdicts; the code
 # words for WA3. --check-based reads the first two.

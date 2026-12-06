@@ -436,6 +436,7 @@ set(_dll_sources
   src/hook/write_watch.cpp
   src/hook/stp_census.cpp
   src/hook/task_census.cpp
+  src/hook/task_guard.cpp
   src/hook/crash.cpp
   # The fault catcher and the stack watch per system (docs/linux-round.md
   # LB7): these two on Windows; crash_posix.cpp and stackwatch_posix.cpp take
@@ -493,6 +494,10 @@ if(BOF3X_SDLGPU)
   list(APPEND _dll_sources src/render/render_sdlgpu.cpp)
 endif()
 add_library(bof3x SHARED ${_dll_sources})
+# Each object's functions and their stack frames, in a .su file beside it: tools/frame_census.py
+# reads them (docs/task_sched.md 9, known-defects D444: a large frame in code the loop or a task
+# reaches runs into the tasks' arena). The flag writes a file and changes no code.
+target_compile_options(bof3x PRIVATE -fstack-usage)
 target_compile_definitions(bof3x PRIVATE ${BOF3X_SDLGPU_DEFINE})
 add_dependencies(bof3x bof3x_symbols bof3x_rebase)
 target_include_directories(bof3x PRIVATE src third_party "${_gen_dir}")

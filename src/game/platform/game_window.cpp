@@ -52,6 +52,7 @@
 #include "bof3/symbols.gen.h"
 #include "game/display_setup.h"
 #include "game/platform/game_window_native.h"
+#include "game/platform/pump_stack.h"
 #include "game/win_main.h"
 #include "hook/detour.h"
 #include "hook/log.h"
@@ -474,7 +475,7 @@ namespace {
 
 // SDL pumped and what the watch queued taken, in order.
 std::vector<Event> TakeQueue() {
-    SDL_PumpEvents();
+    pump_stack::On([] { SDL_PumpEvents(); });   // D444: the window messages' depth is not the loop's room's
     std::vector<Event> got;
     std::lock_guard<std::mutex> lock(g_queue_lock);
     got.swap(g_queue);
@@ -492,7 +493,7 @@ std::vector<Event> TakeQueue() {
 void FlushSdl() {
     SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_JOYSTICK_AXIS_MOTION - 1);
     SDL_FlushEvents(SDL_EVENT_FINGER_DOWN, SDL_EVENT_LAST);
-    if (bof3x::input::PadSdl_Started()) bof3x::input::PadSdl_Poll();
+    if (bof3x::input::PadSdl_Started()) pump_stack::On([] { bof3x::input::PadSdl_Poll(); });
     else SDL_FlushEvents(SDL_EVENT_JOYSTICK_AXIS_MOTION, SDL_EVENT_FINGER_DOWN - 1);
 }
 
