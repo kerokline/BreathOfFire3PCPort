@@ -79,4 +79,32 @@ for script in libc.so libm.so; do
     fi
   done
 done
+# What SDL3, fetched and built at configure time, compiles its optional
+# backends against: the pkg-config files (the toolchain files point
+# PKG_CONFIG_LIBDIR at DEST's copy), the development links (lib<name>.so,
+# installed by the -dev packages) whose sonames SDL3 reads for its dynamic
+# loading, and the processor's own include folders under /usr/lib/<multiarch>
+# that pkg-config's Cflags name by ${libdir} - dbus-1.0/include
+# (dbus-arch-deps.h) and glib-2.0/include (glibconfig.h), which SDL3's dbus
+# and ibus code includes. Without the last, a cross build's SDL3 stops on
+# them (A1-h, 2026-12-06: 44 objects). Each is what the -dev packages
+# installed here; nothing else is added.
+echo "linux_sysroot: /usr/lib/$multi (pkg-config, development links, include folders)"
+if [ -d "/usr/lib/$multi/pkgconfig" ]; then
+  rm -rf "$dest/usr/lib/$multi/pkgconfig"
+  cp -rL "/usr/lib/$multi/pkgconfig" "$dest/usr/lib/$multi/pkgconfig"
+fi
+for so in /usr/lib/$multi/*.so; do
+  # A development link alone: lib<name>.so a link to lib<name>.so.<version>.
+  # Drivers and plugins that are named .so as files (Mesa's, Vulkan's) are not.
+  [ -L "$so" ] && [ -e "$so" ] || continue
+  case "$(basename "$(readlink "$so")")" in "$(basename "$so")".*) ;; *) continue ;; esac
+  [ -e "$dest$so" ] || cp -L "$so" "$dest$so"
+done
+for inc in /usr/lib/$multi/*/include; do
+  [ -d "$inc" ] || continue
+  rm -rf "$dest$inc"
+  mkdir -p "$(dirname "$dest$inc")"
+  cp -rL "$inc" "$dest$inc"
+done
 echo "linux_sysroot: done: $dest ($(du -sh "$dest" | cut -f1))"
