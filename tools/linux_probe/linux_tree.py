@@ -24,10 +24,20 @@ nothing into the repository but the list, and only when asked.
              --jobs N
              --target T  clang's target (default x86_64-linux-gnu; aarch64-linux-gnu for IDEAS I75's Pi probe). Not
                          x86: `__cdecl` is empty (one calling rule, no ms_abi), -ffp-contract=off and -fsigned-char are passed
-                         (X0-f), and --write and --check are refused
-                         (analysis/linux_tree.tsv is x86-64's list)
+                         (X0-f). --write and --check read the target's own list (LISTS below: x86-64's is
+                         analysis/linux_tree.tsv, aarch64's analysis/linux_tree_aarch64.tsv) and are refused for a
+                         target with none
              --codegen   compile to an object (-c, -O0) in place of -fsyntax-only, so the assembler reads each asm
-                         block: on a target that is not x86, an x87 mnemonic fails only there (reason `asm`)
+                         block: on a target that is not x86, an x86 mnemonic fails only there (reason `asm`)
+
+    python tools/linux_probe/linux_tree.py --check --target aarch64-linux-gnu --codegen   # the ARM64 list's check
+                                                           # (docs/arm64-linux-round.md section 2, proof 5)
+
+The aarch64 list is the `--codegen` word: `--write` for it needs `--codegen` (-fsyntax-only does not run the
+assembler and would drop the `asm` rows). `--check` for it without `--codegen` reads what the compiler alone can:
+a listed `asm` row whose file passes -fsyntax-only is named as not read, not failed. A row whose reason or error
+count moved is named and does not fail the check (another clang counts differently); a file that joins or leaves
+the list fails it, as for x86-64.
 
 Needs `clang++` (any host: the target is named) and the headers of a Linux C++ library. On a Linux machine no
 option is needed. The reasons in the list: `windows.h` and the other header names (the file includes it), `long`
@@ -39,7 +49,7 @@ windows.h is not answered by it, a file is compiled with them only when it fails
 header, and then any windows.h (or other header of DXVK's windows folder) that a file outside DXVK's folders
 includes is still that file's failure: `windows.h`, as without them.
 """
-import argparse, collections, concurrent.futures, glob, os, re, subprocess, sys, tempfile
+import argparse, collections, concurrent.futures, glob, os, platform, re, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 LIST = 'analysis/linux_tree.tsv'
@@ -94,6 +104,17 @@ WINDOWS_STAND_INS = ('windows.h', 'windows_base.h', 'unknwn.h', 'objbase.h', 'ol
                      'rpcndr.h', 'poppack.h', 'pshpack4.h')
 HEADER = ('# tools/linux_probe/linux_tree.py: the source files that do not compile for x86_64-linux-gnu, and why. '
           'File names and reasons only.\n#file\treason\terrors\n')
+# Each target with a committed list: its file and the header --write gives it (the aarch64 one names the machine
+# and the clang that wrote the rows: header_for below).
+LISTS = {
+    'x86_64-linux-gnu': LIST,
+    'aarch64-linux-gnu': 'analysis/linux_tree_aarch64.tsv',
+}
+AARCH64_HEADER = ('# tools/linux_probe/linux_tree.py --target aarch64-linux-gnu --codegen: the source files that do not '
+                  'compile for aarch64-linux-gnu (the assembler reads each asm block), and why. File names and reasons '
+                  'only (docs/arm64-linux-round.md 1.2).\n'
+                  '# Written by --write: every row is the word of one run, {run}.\n'
+                  '#file\treason\terrors\n')
 
 
 def gen_headers(work):
@@ -216,6 +237,15 @@ def read_list():
     return {r[0]: r[1] for r in rows}
 
 
+def read_counts():
+    """The error count of each row of LIST, as written (a string)."""
+    path = os.path.join(ROOT, LIST)
+    if not os.path.exists(path):
+        return {}
+    rows = [l.rstrip('\n').split('\t') for l in open(path, encoding='utf-8') if l.strip() and not l.startswith('#')]
+    return {r[0]: (r[2] if len(r) > 2 else None) for r in rows}
+
+
 def cmake_list(src, out):
     """The Linux build's source list from a Windows one (cmake/linux_target.cmake runs this at configure time, so
     the build and this probe read one table: WINDOWS_ONLY and SKIP above). `src` holds the 64-bit Windows list, one
@@ -258,8 +288,19 @@ def cmake_list(src, out):
     return 0
 
 
+def header_for(sysroot):
+    """The header --write gives the list of TARGET: x86-64's is fixed (HEADER); aarch64's names the run."""
+    if TARGET != 'aarch64-linux-gnu':
+        return HEADER
+    r = subprocess.run(['clang++', '--version'], capture_output=True, text=True)
+    version = (r.stdout.strip().splitlines() or ['clang++ (version not read)'])[0]
+    run = (f'{version}, on an {platform.machine()} machine, '
+           + ('--sysroot given' if sysroot else 'its own headers (no --sysroot)'))
+    return AARCH64_HEADER.format(run=run)
+
+
 def main():
-    global TARGET, CODEGEN
+    global TARGET, CODEGEN, LIST
     if len(sys.argv) == 4 and sys.argv[1] == '--cmake-list':
         return cmake_list(sys.argv[2], sys.argv[3])
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
@@ -273,9 +314,14 @@ def main():
     ap.add_argument('--target', default=TARGET)
     ap.add_argument('--codegen', action='store_true')
     a = ap.parse_args()
-    if a.target != TARGET and (a.write or a.check):
-        sys.exit(f'linux_tree: --write and --check read and write {LIST}, the x86-64 list; not with --target {a.target}')
-    TARGET, CODEGEN = a.target, a.codegen
+    if a.target not in LISTS and (a.write or a.check):
+        sys.exit(f'linux_tree: --write and --check read and write a target\'s own list ({", ".join(LISTS)}); '
+                 f'there is none for --target {a.target}')
+    if a.target == 'aarch64-linux-gnu' and a.write and not a.codegen:
+        sys.exit('linux_tree: --write for aarch64-linux-gnu needs --codegen: -fsyntax-only does not run the assembler '
+                 'and would drop the asm rows')
+    TARGET, CODEGEN, LIST = a.target, a.codegen, LISTS.get(a.target, LIST)
+    where = 'Linux' if TARGET == 'x86_64-linux-gnu' else TARGET
 
     work = a.work or tempfile.mkdtemp(prefix='linux_tree_')
     sdl = a.sdl or next(iter(sorted(glob.glob(os.path.join(ROOT, 'build*', '_deps', 'sdl3-src', 'include')))), None)
@@ -317,7 +363,7 @@ def main():
 
     if a.write:
         with open(os.path.join(ROOT, LIST), 'w', encoding='utf-8', newline='\n') as o:
-            o.write(HEADER)
+            o.write(header_for(a.sysroot))
             for f in sorted(bad):
                 o.write(f'{f}\t{bad[f][0]}\t{bad[f][1]}\n')
         print(f'linux_tree: wrote {LIST}')
@@ -327,15 +373,29 @@ def main():
         listed = {f: r for f, r in read_list().items() if f not in windows_only}   # not compiled: a row of one says nothing
         new = sorted(f for f in bad if f not in listed)
         fixed = sorted(f for f in listed if f not in bad)
+        unread = []
+        if TARGET != 'x86_64-linux-gnu':
+            # -fsyntax-only does not run the assembler: an `asm` row it passes is not read, not fixed
+            unread = [f for f in fixed if listed[f] == 'asm' and not CODEGEN]
+            fixed = [f for f in fixed if f not in unread]
         for f in new:
-            print(f'{f}: does not compile for Linux ({bad[f][0]}) and is not in {LIST}')
+            print(f'{f}: does not compile for {where} ({bad[f][0]}) and is not in {LIST}')
             for e in res[f][:3]:
                 print('    ' + e)
         for f in fixed:
-            print(f'{f}: listed in {LIST} but compiles for Linux now: remove the row (--write)')
+            print(f'{f}: listed in {LIST} but compiles for {where} now: remove the row (--write)')
+        if TARGET != 'x86_64-linux-gnu':
+            for f in unread:
+                print(f'{f}: listed in {LIST} as asm; not read: -fsyntax-only does not run the assembler (--codegen)')
+            counts = read_counts()
+            for f in sorted(set(bad) & set(listed)):
+                if (bad[f][0], str(bad[f][1])) != (listed[f], counts.get(f)):
+                    print(f'{f}: still fails; listed {listed[f]} {counts.get(f)}, now {bad[f][0]} {bad[f][1]} '
+                          '(not a failure of the check)')
         if new or fixed:
             return 1
-        print(f'linux_tree --check: ok ({len(bad)} files wait)')
+        print(f'linux_tree --check: ok ({len(bad)} files wait'
+              + (f'; {len(unread)} asm rows not read without --codegen' if unread else '') + ')')
         return 0
     for f in sorted(bad):
         print(f'{f}\t{bad[f][0]}\t{bad[f][1]}')
