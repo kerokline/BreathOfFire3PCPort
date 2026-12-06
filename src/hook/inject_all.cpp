@@ -895,6 +895,7 @@ namespace gte_ratan2 { void SelfTest(); }
 namespace sound_x87 { void SelfTest(); }
 namespace effect_x87c { void SelfTest(); }
 namespace effect_x2e { void SelfTest(); }
+namespace effect_x3b { void SelfTest(); }
 namespace name_grid { void SelfTest(); }
 namespace inventory_ops { void SelfTest(); }
 namespace item_use { void SelfTest(); }
@@ -2231,6 +2232,7 @@ void InjectAll() {
     EffectKind46_Inject();
     EffectKind45_Inject();
     if (bof3::WantsShadow("effect_x2e")) effect_x2e::SelfTest();       // x87 round X2-e: six functions of effect_2c, 5a, 5c and 5e, edge seeds, before any inject binds them
+    if (bof3::WantsShadow("effect_x3b")) effect_x3b::SelfTest();       // x87 round X3-b: eight functions of effect_2f, 5d, 6c and rest_3g, edge seeds, before any inject binds them
     if (bof3::WantsShadow("effect_2c")) effect_2c::SelfTest();          // round 13 group E2C (0x474F40..0x4771A5: effect kinds 0x3E, 0x3F, 0x40, 0x42, 0x43,
                                 // 0x44 and 0x6B, their dispatchers, states and draw helpers): its clones' calls
                                 // re-aimed at the scenario harness's recorders, its nine tables swapped for the fuzz
