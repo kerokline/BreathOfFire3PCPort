@@ -10,6 +10,7 @@
 #include "game/effect_5c_callees.h"
 #include "game/effect_5d_callees.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -163,22 +164,11 @@ float Fl(U a) {
     return f;
 }
 
-long double SX() { return Fl(AddressOf(MapView_ScreenXY)); }   // fld / fadd dword [0x903820]
+// The screen point's two floats as the originals' memory operands (fadd dword
+// [0x903820] / [0x903824]): x87_ops.h reads them as their bits.
+const void* SX() { return &MapView_ScreenXY[0]; }
 
-long double SY() { return MapView_ScreenXY[1]; }
-
-void StoreFloat(unsigned char* p, long double v) {
-    const float f = static_cast<float>(v);   // fstp dword
-    std::memcpy(p, &f, sizeof f);
-}
-
-// The CRT's _ftol 0x5B9550 on the value x87 holds: truncation through a 64-bit
-// fistp, whose NaN and out-of-range answer is the integer indefinite
-// 0x8000000000000000; the callers keep eax's low word.
-U Ftol(long double v) {
-    if (!(v > -9.2233720368547758e18L && v < 9.2233720368547758e18L)) return 0;
-    return static_cast<U>(static_cast<std::uint64_t>(static_cast<std::int64_t>(v)));
-}
+const void* SY() { return &MapView_ScreenXY[1]; }
 
 unsigned char* Vertex() { return reinterpret_cast<unsigned char*>(Prim_VertexScratch); }
 
@@ -561,19 +551,24 @@ extern "C" void __cdecl EffectKind18Sub17_ScrollTexture(void) {
 // the depth (Gte_StoreDepthF4 or Gte_PrimDepths4_10); the texture its flag,
 // the variant's byte and page 0x2180.. (variant 0) or 0x2580..; a draw mode
 // and the quad linked on the record's row (dy (i & 3) + (i >> 2) - 1).
+// The floats in Capcom's order (0x503FD1..0x5042B4, x87_ops.h): fild; fstp
+// dword for the point; each corner's x fild (or fld of the cell's float the
+// first corner stored with fst), fadd [0x903820], fadd or fsub the half cell,
+// _ftol; its y the same with [0x903824].
 extern "C" void __cdecl EffectKind18Sub17_DrawPatch(U variant) {
+    namespace x87 = bof3::x87;
     if ((Draw_PassFlags & 4) == 0) return;
     unsigned char* s = S();
     const std::int32_t x0 = (rv::As<records::EffectObject>(s)->x >> 9) - 0x4000;
-    StoreFloat(reinterpret_cast<unsigned char*>(MapView_ScreenXY), static_cast<long double>(x0));
+    x87::Fstp(MapView_ScreenXY, x87::Fild(x0));
     const std::int32_t z0 = (rv::As<records::EffectObject>(s)->z >> 9) - 0x4000;
-    StoreFloat(At(::bof3::Img(MapView_ScreenXY_addr) + 0x4), static_cast<long double>(z0));
+    x87::Fstp(At(::bof3::Img(MapView_ScreenXY_addr) + 0x4), x87::Fild(z0));
     if (variant >= at::kPatchVariants)
         bof3::Fatal("EffectKind18Sub17_DrawPatch: variant %u, past the three bytes of each 0x65E1E8 record - the original "
                     "reads the next record's (docs/effect_5d.md section 7)",
                     (unsigned)variant);
     const U page = variant == 0 ? 0x21800000u : 0x25800000u;
-    const long double half = Fl(at::kHalfCell);
+    const float half = Fl(at::kHalfCell);
     for (U i = 0; i < at::kPatchCount; ++i) {
         const U rec = ::bof3::Img(at::kPatch.v) + at::kPatchStride * i;
         SH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 0, 0x95, 0);
@@ -584,13 +579,16 @@ extern "C" void __cdecl EffectKind18Sub17_DrawPatch(U variant) {
         unsigned char* const p = Gfx_PacketNext;
         SH_CALL(Gpu_SetPolyFT4)(p);
         SH_CALL(Gpu_SetShadeTex)(p, 0);
-        const long double fx = static_cast<float>(static_cast<std::int32_t>((i & 3) << 7));
-        const long double fy = static_cast<float>(static_cast<std::int32_t>(row << 7));
+        // fild; fst dword [local]: the cell's offset, kept as a float for the later corners
+        const x87::St ix = x87::Fild(static_cast<std::int32_t>((i & 3) << 7));
+        const float fx = x87::Fstp(ix);
+        const x87::St iy = x87::Fild(static_cast<std::int32_t>(row << 7));
+        const float fy = x87::Fstp(iy);
         // each corner: x and y about the cell's centre, z the ground less the height byte's share
-        auto corner = [&](unsigned k, long double sx, long double sy, U height_byte) {
-            const U x = Ftol(sx) & 0xFFFF;
+        auto corner = [&](unsigned k, x87::St sx, x87::St sy, U height_byte) {
+            const U x = x87::Ftol(sx) & 0xFFFF;
             SetV(8 * k, x);
-            const U y = Ftol(sy) & 0xFFFF;
+            const U y = x87::Ftol(sy) & 0xFFFF;
             SetV(8 * k + 2, y);
             const U e = static_cast<U>(SH_CALL(AreaMap_Elevation)(static_cast<std::int32_t>((static_cast<U>(S16(x) + 0x4000)) << 9),
                                                                   static_cast<std::int32_t>((static_cast<U>(S16(y) + 0x4000)) << 9)));
@@ -598,10 +596,10 @@ extern "C" void __cdecl EffectKind18Sub17_DrawPatch(U variant) {
             const std::int32_t lift = I(B(height_byte) * static_cast<U>(h)) / 128;
             SetV(8 * k + 4, static_cast<U>(-(S16(e) / 2) - lift));
         };
-        corner(0, fx + SX() - half, fy + SY() - half, rec);
-        corner(1, fx + SX() + half, fy + SY() - half, rec + 1);
-        corner(2, fx + SX() - half, fy + SY() + half, rec + 2);
-        corner(3, fx + SX() + half, fy + SY() + half, rec + 3);
+        corner(0, x87::Fsub(x87::Fadd(ix, SX()), half), x87::Fsub(x87::Fadd(iy, SY()), half), rec);
+        corner(1, x87::Fadd(x87::Fadd(x87::Fld(fx), SX()), half), x87::Fsub(x87::Fadd(x87::Fld(fy), SY()), half), rec + 1);
+        corner(2, x87::Fsub(x87::Fadd(x87::Fld(fx), SX()), half), x87::Fadd(x87::Fadd(x87::Fld(fy), SY()), half), rec + 2);
+        corner(3, x87::Fadd(x87::Fadd(x87::Fld(fx), SX()), half), x87::Fadd(x87::Fadd(x87::Fld(fy), SY()), half), rec + 3);
         const unsigned char flag = B(rec + 4);
         std::int32_t depth[2];
         if (flag != 0) {
@@ -746,6 +744,7 @@ extern "C" void __cdecl EffectKind18Sub18_DrawColumn(U grow, U unused) {
 // (c, c on odd frames, (c >> 1) on odd frames) with c = ((4 radius) ^ 0x3F)
 // << 1 (bytes), each linked on the record's row (dy 2).
 extern "C" void __cdecl EffectKind18Sub18_DrawRing(U radius) {
+    namespace x87 = bof3::x87;
     unsigned char* s = S();
     const U x = static_cast<U>(S16(static_cast<std::uint32_t>(rv::As<records::EffectObject>(s)->x_whole)) - 0x80) << 7;
     const U z = static_cast<U>(S16(static_cast<std::uint32_t>(rv::As<records::EffectObject>(s)->z_whole)) - 0x80) << 7;
@@ -769,11 +768,12 @@ extern "C" void __cdecl EffectKind18Sub18_DrawRing(U radius) {
         const U angle = j << 7;
         const U sn = static_cast<U>(SH_CALL(Math_Sin)(static_cast<int>(angle)));
         const std::int32_t dx = I(sn * r) >> 14;
-        StoreFloat(p + 8, static_cast<long double>(dx) + SX());
+        x87::Fstp(p + 8, x87::Fadd(x87::Fild(dx), SX()));   // fild; fadd [0x903820]; fstp (0x504884)
         const U cs = static_cast<U>(SH_CALL(Math_Cos)(static_cast<int>(angle)));
         const std::int32_t dy = I(cs * r) >> 15;
         p[4] = red;
-        StoreFloat(p + 0xC, static_cast<long double>(dy) + SY() + Fl(at::kRingDrop));
+        // fild; fadd [0x903824]; fadd 8.0f; fstp (0x5048A4..0x5048BB)
+        x87::Fstp(p + 0xC, x87::Fadd(x87::Fadd(x87::Fild(dy), SY()), Fl(at::kRingDrop)));
         p[5] = static_cast<unsigned char>((FC() & 1) * red);
         p[6] = static_cast<unsigned char>((FC() & 1) * blue);
         s = S();
@@ -821,6 +821,7 @@ extern "C" void __cdecl EffectKind18Sub19_Run(void) {
 // projection (Gte_LoadVertex, Gte_Rtps), shaded by k and the frame, each
 // linked on the record's row (dy 1); a draw mode (0xB5) before every fourth arc.
 extern "C" void __cdecl EffectKind18Sub68_Draw(void) {
+    namespace x87 = bof3::x87;
     if ((Draw_PassFlags & 4) == 0) return;
     if (Abs(S16(W(::bof3::Img(at::kCameraX.v))) - 0x2D) > 10) return;
     if (Abs(S16(W(::bof3::Img(at::kCameraZ.v))) - 0x23) > 10) return;
@@ -849,10 +850,11 @@ extern "C" void __cdecl EffectKind18Sub68_Draw(void) {
             const U frame = FC();
             const U reach = (frame & 0xF) + k;
             const U dx = (sn * reach * 5) >> 16;
-            SetV(0, Ftol(static_cast<long double>(dx) + SX()) & 0xFFFF);
+            // fild qword (the dword zero-extended); fadd [0x903820]; _ftol (0x504E12)
+            SetV(0, x87::Ftol(x87::Fadd(x87::FildQ(dx), SX())) & 0xFFFF);
             const U cs = static_cast<U>(SH_CALL(Math_Cos)(static_cast<int>(angle)));
             const U dz = (cs * reach * 5) >> 16;
-            SetV(2, Ftol(static_cast<long double>(dz) + SY()) & 0xFFFF);
+            SetV(2, x87::Ftol(x87::Fadd(x87::FildQ(dz), SY())) & 0xFFFF);
             const U lift = static_cast<U>(SH_CALL(Math_Sin)(static_cast<int>(reach * 5)));
             SetV(4, 0xFFFFFEC0u - static_cast<U>(I(lift) >> 5));
             SH_CALL(Gte_LoadVertex)(reinterpret_cast<const std::uint32_t*>(Vertex()));
