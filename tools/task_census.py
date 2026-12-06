@@ -138,6 +138,11 @@ FRAME_FUNCTIONS = {
     29: {"FieldWaitPass", "FieldWaitLoop", "Field_WaitTransition", "WaitResume", "FieldWaitAfterFrame"},
     30: {"Shop_Open"},
     102: {"Scena03_GiveFlier", "Scena03GiveFlierAfterSleep"},   # L2
+    # Unit Y2d, the leader (docs/yield-site-record.md 12).
+    1: {"Field_MembersFrame"},
+    31: {"GameMode8_Frame"},
+    32: {"GameMode8_Enter"},
+    101: {"FishingPanel_S8Leave"},   # L1
 }
 # A list resumed by site 27 is put back as the task's marks, and each frame's rest is called by the walk after the
 # rest inside it returns: a leaf whose rest yields again (L2's wait) records the frames outside it while only the
@@ -388,7 +393,7 @@ def main():
                 named = []
                 for x in s["chain"]:
                     nm = base_name(name_of(addrs, names, x - rel).rsplit("+", 1)[0]) if lo <= x < hi else f"{x:#x}"
-                    off = f"+{x - addrs[bisect.bisect_right(addrs, x) - 1]:#x}" if lo <= x < hi else ""
+                    off = f"+{x - rel - addrs[bisect.bisect_right(addrs, x - rel) - 1]:#x}" if lo <= x < hi else ""
                     named.append(nm + off)
                     if nm in BODIES:
                         break

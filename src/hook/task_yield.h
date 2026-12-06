@@ -323,6 +323,13 @@ enum FrameId : std::uint8_t {
     kFrameFieldWait = 29,              // Field_WaitTransition (transition.cpp, 0x4967F0) after field_frame(): the site and `run`, 2 bytes
     kFrameShopOpen = 30,               // Shop_Open (transition.cpp, 0x4962A0) after its second field_frame(): no locals
     kLeafScena03GiveFlier = 102,       // L2: Scena03_GiveFlier (scena_03.cpp, 0x544AF0) after its sleep: no locals
+
+    // Unit Y2d, the leader (yield-site-record.md 12). Frames 31 and 32 are
+    // the members' callers in mode 8 (section 1.3), numbered after 1.4's 30.
+    kFrameMembersLeader = 1,           // Field_MembersFrame (field_3.cpp, 0x517350) after leader(): no locals
+    kFrameMode8Members = 31,           // GameMode8_Frame (fishing_panel.cpp, 0x52CF00) after Field_MembersFrame: no locals
+    kFrameMode8EnterFrame = 32,        // GameMode8_Enter (transition.cpp, 0x496440) after GameMode8_Frame: no locals
+    kLeafFishingS8Leave = 101,         // L1: FishingPanel_S8Leave (fishing_panel.cpp, 0x52A370) after its sleep: no locals
 };
 
 // A field object as a frame's byte of locals (frames 12, 13): its index among
@@ -369,6 +376,10 @@ void FieldAfterFrame(const unsigned char* locals);              // transition.cp
 void FieldWaitAfterFrame(const unsigned char* locals);          // transition.cpp
 void ShopOpenAfterFrame(const unsigned char* locals);           // transition.cpp
 void Scena03GiveFlierAfterSleep(const unsigned char* locals);   // scena_03.cpp
+void MembersFrameAfterLeader(const unsigned char* locals);      // field_3.cpp (Y2d)
+void Mode8FrameAfterMembers(const unsigned char* locals);       // fishing_panel.cpp
+void Mode8EnterAfterFrame(const unsigned char* locals);         // transition.cpp
+void FishingS8LeaveAfterSleep(const unsigned char* locals);     // fishing_panel.cpp
 
 // The scene steps' outside (yield-site-record.md 9.1): a step is reached from
 // Field_ModeDispatch through the chapter's slot 0 and its state and run
@@ -402,7 +413,7 @@ inline constexpr Frame kFrameRows[] = {
     // call, Shop_Close, Mode9LeaveAfterWait), so its frames stand under the body
     // too. Field_FrameScripted, BattleFrames' mode-5 steps, the field waits and
     // Shop_Open are reached from the body by calls that are last. Frames 4 and
-    // 7 (the members' edges) have no frame inside them until unit Y2d's 1.
+    // 7 (the members' edges) hold unit Y2d's frame 1.
     {kFrameFieldExtra, "Field_Frame after extra_frame()", &FieldFrameAfterExtra, 0, false, 4,
      {kFrameBody, kFrameFieldFrame, kFrameFieldWait, kFrameShopOpen}},
     {kFrameFieldMembers, "Field_Frame after members()", &FieldFrameAfterMembers, 0, false, 4,
@@ -434,6 +445,26 @@ inline constexpr Frame kFrameRows[] = {
     {kFrameFieldWait, "Field_WaitTransition after field_frame()", &FieldWaitAfterFrame, 2, false, 1, {kFrameBody}},
     {kFrameShopOpen, "Shop_Open after its second field_frame()", &ShopOpenAfterFrame, 0, false, 1, {kFrameBody}},
     {kLeafScena03GiveFlier, "Scena03_GiveFlier after its sleep", &Scena03GiveFlierAfterSleep, 0, true, 1, {kFrameObjectTrigger}},
+
+    // Unit Y2d, the leader (yield-site-record.md 12). The leaf L1 is the
+    // fishing panel's stage 8, reached from Field_LeaderFrame through the
+    // leader's state 9 (FishingPanel_Run), the panel's stage and its step,
+    // every one a call that is last; Field_LeaderFrame is Field_MembersFrame's
+    // leader(). Field_MembersFrame is marked under Field_Frame (4),
+    // Field_FrameScripted (7) and GameMode8_Frame (31); its other callers -
+    // Mode11_FieldFrame, Party_PlacesByList, Area_Enter - are not, so a list
+    // through them has frame 1 under no frame its row lists and is no path.
+    // GameMode8_Frame is mode 8's step 1, reached from the body by a call that
+    // is last, and step 0's (GameMode8_Enter) call to it, which has work after
+    // it: frame 32. Field_PartyFirstFrame (frame 2) and Field_PassageTrigger
+    // (frame 14) are not built: a yield below either has no frame 1 or 13
+    // directly outside its leaf, and is no path.
+    {kFrameMembersLeader, "Field_MembersFrame after leader()", &MembersFrameAfterLeader, 0, false, 3,
+     {kFrameFieldMembers, kFrameScriptedMembers, kFrameMode8Members}},
+    {kFrameMode8Members, "GameMode8_Frame after Field_MembersFrame", &Mode8FrameAfterMembers, 0, false, 2,
+     {kFrameBody, kFrameMode8EnterFrame}},
+    {kFrameMode8EnterFrame, "GameMode8_Enter after GameMode8_Frame", &Mode8EnterAfterFrame, 0, false, 1, {kFrameBody}},
+    {kLeafFishingS8Leave, "FishingPanel_S8Leave after its sleep", &FishingS8LeaveAfterSleep, 0, true, 1, {kFrameMembersLeader}},
 };
 
 // The frames this build lists (Y2a built the record and its walker; each unit

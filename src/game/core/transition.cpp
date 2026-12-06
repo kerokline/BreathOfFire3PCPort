@@ -1577,6 +1577,10 @@ extern "C" void __cdecl GameMode8_Run(void) {
 // rectangle (0, buffer * 0xF0 + 0x50, 0x40, 0x78) to (0x340, 0x100) committed
 // at slot 5 (0x18); GameMode8_Frame; Field_ScriptFlags2 bit 6 clear, Game_Step
 // up, Field_StepCount 0, Field_Request 0.
+//
+// The frame list (unit Y2d; task_yield.h, docs/yield-site-record.md 12): the
+// call to GameMode8_Frame is frame 32, so that a yield under it is not taken
+// for one under step 1's; the rest is Mode8EnterAfterFrame.
 extern "C" void __cdecl GameMode8_Enter(void) {
     Rest4a_CountF = Rest4a_CountF + 1u;
     SH_CALL(Fish_Spawn)();
@@ -1590,7 +1594,14 @@ extern "C" void __cdecl GameMode8_Enter(void) {
     move_script::SetWord(rect + 6, 0x78);
     SH_CALL(Gpu_SetDrawMove)(Gfx_PacketNext, rect, 0x340, 0x100);
     SH_CALL(Gfx_CommitPrim)(5, 0x18);
-    SH_CALL(GameMode8_Frame)();
+    {
+        const bof3::task_yield::FrameAt frame(bof3::task_yield::kFrameMode8EnterFrame);
+        SH_CALL(GameMode8_Frame)();
+    }
+    bof3::task_yield::Mode8EnterAfterFrame(nullptr);
+}
+
+void bof3::task_yield::Mode8EnterAfterFrame(const unsigned char*) {
     Field_ScriptFlags2 = Field_ScriptFlags2 & 0xFFBFu;
     Game_Step = static_cast<unsigned short>(Game_Step + 1);
     Field_StepCount = 0;
