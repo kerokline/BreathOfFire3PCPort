@@ -66,13 +66,13 @@
 // FpuGuard, the own stack's carried rounding mode, os/posix/own_stack.cpp)
 // restore it before they return and none holds a Task_Sleep.
 //
-// Not done here, and why: BTI and pointer authentication. With
-// -mbranch-protection=bti each entry reached through a pointer starts with
-// `bti c` (below, from the compiler's own feature macro); a `ret` needs no
-// landing pad. A body compiled with pac-ret signs its own return address
-// against its own sp in its own frame; the switch moves no frame, so the
-// signature still holds when the body returns. Neither is on by default in
-// the Pi's clang, and neither has run.
+// Branch protection (cmake asks for none; none has run): under bti each entry
+// starts with `bti c` (the macro below; clang 21 adds one to a naked function
+// itself, and two are harmless hints); a `ret` needs no landing pad. A pac-ret
+// body signs its return address against its own sp in its own frame, which no
+// switch moves. A guarded control stack (GCS; clang 21 marks an object for it
+// under -mbranch-protection=standard) refuses a `ret` into another task's
+// stack, as an x86 shadow stack would, on a system that enforces it.
 #pragma once
 
 #if !defined(BOF3X_BASED)
