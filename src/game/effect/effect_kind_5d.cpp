@@ -83,10 +83,10 @@ U ULRest3e(U a) { return ULRest3e(move_script::At(a)); }
 
 unsigned W(U a) { return Word(At(a)); }
 
-unsigned char& B(U a) { return At(a)[0]; }
+U AddressOfRest3e(const void* p) { return Low32(p); }
 
-U AddressOfRest3e(const void* p) {
-    return Low32(p);
+unsigned char& B(U a) {
+    return At(a)[0];
 }
 
 // fild of a dword then fst / fstp: an integer stored as a single.
