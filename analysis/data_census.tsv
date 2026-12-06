@@ -10251,21 +10251,23 @@ site	src/game/effect/effect_4d_fuzz.cpp	377	global	Mem	Effect4d_Kind95Clock_addr
 site	src/game/effect/effect_4d_fuzz.cpp	378	record	SetLong	s + 0x74 + 4 * (v % 3)	-	base=Sprite_Current	-	-	-	1
 site	src/game/effect/effect_4e_fuzz.cpp	312	record	SetWord	s + 0x2A	-	via=ShardAt	-	-	-	1
 site	src/game/effect/effect_4e_fuzz.cpp	313	record	SetWord	s + 0x28	-	via=ShardAt	-	-	-	1
-site	src/game/effect/effect_4e_fuzz.cpp	323	record	SetLong	e + 0x64	-	via=Rec	-	-	-	1
-site	src/game/effect/effect_4e_fuzz.cpp	324	record	Long	e + 0x18	-	via=Rec	-	-	-	1
-site	src/game/effect/effect_4e_fuzz.cpp	324	record	SetLong	e + 0x34	-	via=Rec	-	-	-	1
 site	src/game/effect/effect_4e_fuzz.cpp	325	record	Long	e + 0x18	-	via=Rec	-	-	-	1
-site	src/game/effect/effect_4e_fuzz.cpp	325	record	SetLong	e + 0x34	-	via=Rec	-	-	-	1
-site	src/game/effect/effect_4e_fuzz.cpp	333	record	SetWord	s + 0x2E	-	base=Sprite_Current	-	-	-	1
-site	src/game/effect/effect_4e_fuzz.cpp	336	global	Mem	at::kCounter	0x903848	-	none	-	-	1
-site	src/game/effect/effect_4e_fuzz.cpp	340	record	SetLong	s + 0x20	-	base=Sprite_Current	-	-	-	1
-site	src/game/effect/effect_4e_fuzz.cpp	342	record	SetLong	s + 0x14	-	base=Sprite_Current	-	-	-	1
-site	src/game/effect/effect_4e_fuzz.cpp	342	record	Long	s + 0x20	-	base=Sprite_Current	-	-	-	1
-site	src/game/effect/effect_4e_fuzz.cpp	348	record	Long	s + 0x64	-	base=Sprite_Current	-	-	-	1
-site	src/game/effect/effect_4e_fuzz.cpp	348	record	Long	s + 0xC	-	base=Sprite_Current	-	-	-	1
-site	src/game/effect/effect_4e_fuzz.cpp	349	record	SetLong	s + 0x18	-	base=Sprite_Current	-	-	-	1
-site	src/game/effect/effect_4e_fuzz.cpp	429	record	SetWord	s + 0x2E	-	base=Sprite_Current	-	-	-	1
-site	src/game/effect/effect_4e_fuzz.cpp	440	global	Mem	at::kCounter	0x903848	-	none	-	-	1
+site	src/game/effect/effect_4e_fuzz.cpp	325	record	SetLong	e + 0x18	-	via=Rec	-	-	-	1
+site	src/game/effect/effect_4e_fuzz.cpp	326	record	SetLong	e + 0x64	-	via=Rec	-	-	-	1
+site	src/game/effect/effect_4e_fuzz.cpp	327	record	Long	e + 0x18	-	via=Rec	-	-	-	1
+site	src/game/effect/effect_4e_fuzz.cpp	327	record	SetLong	e + 0x34	-	via=Rec	-	-	-	1
+site	src/game/effect/effect_4e_fuzz.cpp	328	record	Long	e + 0x18	-	via=Rec	-	-	-	1
+site	src/game/effect/effect_4e_fuzz.cpp	328	record	SetLong	e + 0x34	-	via=Rec	-	-	-	1
+site	src/game/effect/effect_4e_fuzz.cpp	336	record	SetWord	s + 0x2E	-	base=Sprite_Current	-	-	-	1
+site	src/game/effect/effect_4e_fuzz.cpp	339	global	Mem	at::kCounter	0x903848	-	none	-	-	1
+site	src/game/effect/effect_4e_fuzz.cpp	343	record	SetLong	s + 0x20	-	base=Sprite_Current	-	-	-	1
+site	src/game/effect/effect_4e_fuzz.cpp	345	record	SetLong	s + 0x14	-	base=Sprite_Current	-	-	-	1
+site	src/game/effect/effect_4e_fuzz.cpp	345	record	Long	s + 0x20	-	base=Sprite_Current	-	-	-	1
+site	src/game/effect/effect_4e_fuzz.cpp	351	record	Long	s + 0x64	-	base=Sprite_Current	-	-	-	1
+site	src/game/effect/effect_4e_fuzz.cpp	351	record	Long	s + 0xC	-	base=Sprite_Current	-	-	-	1
+site	src/game/effect/effect_4e_fuzz.cpp	352	record	SetLong	s + 0x18	-	base=Sprite_Current	-	-	-	1
+site	src/game/effect/effect_4e_fuzz.cpp	432	record	SetWord	s + 0x2E	-	base=Sprite_Current	-	-	-	1
+site	src/game/effect/effect_4e_fuzz.cpp	443	global	Mem	at::kCounter	0x903848	-	none	-	-	1
 site	src/game/effect/effect_4f_fuzz.cpp	195	global	Mem	EffectKind30_Shards_addr + at::kDropStride * i	0x92bf80	-	exact	EffectKind30_Shards	unsigned char	1
 site	src/game/effect/effect_4f_fuzz.cpp	262	global	P	at::kSources	0x92d780	-	none	-	-	1
 site	src/game/effect/effect_4f_fuzz.cpp	263	global	P	at::kBars	0x92d820	-	none	-	-	1
@@ -14470,16 +14472,18 @@ site	src/game/effect/effect_x3b_fuzz.cpp	376	record	SetWord	box + 4	-	-	-	-	-	1
 site	src/game/effect/effect_x3b_fuzz.cpp	377	record	SetWord	box + 6	-	-	-	-	-	1
 site	src/game/effect/effect_x3f_fuzz.cpp	207	global	-	at::kPoolEnd	0x92d410	-	none	-	-	1
 site	src/game/effect/effect_x87c_fuzz.cpp	294	global	Mem	EffectKind30_Shards_addr + effect_3d::at::kTrailStride * i	0x92bf80	-	exact	EffectKind30_Shards	unsigned char	1
-site	src/game/effect/effect_x87c_fuzz.cpp	342	record	SetLong	e + 0x64	-	via=Rec	-	-	-	1
-site	src/game/effect/effect_x87c_fuzz.cpp	343	record	Long	e + 0x18	-	via=Rec	-	-	-	1
-site	src/game/effect/effect_x87c_fuzz.cpp	343	record	SetLong	e + 0x34	-	via=Rec	-	-	-	1
 site	src/game/effect/effect_x87c_fuzz.cpp	344	record	Long	e + 0x18	-	via=Rec	-	-	-	1
-site	src/game/effect/effect_x87c_fuzz.cpp	344	record	SetLong	e + 0x34	-	via=Rec	-	-	-	1
-site	src/game/effect/effect_x87c_fuzz.cpp	350	record	SetLong	s + 0x10	-	base=Sprite_Current	-	-	-	1
-site	src/game/effect/effect_x87c_fuzz.cpp	350	record	Long	s + 0x38	-	base=Sprite_Current	-	-	-	1
-site	src/game/effect/effect_x87c_fuzz.cpp	354	record	Long	s + 0x18	-	base=Sprite_Current	-	-	-	1
-site	src/game/effect/effect_x87c_fuzz.cpp	354	record	SetLong	s + 0x34	-	base=Sprite_Current	-	-	-	1
-site	src/game/effect/effect_x87c_fuzz.cpp	424	global	Mem	EffectKind30_Shards_addr + 0x1C + effect_3d::at::kTrailStrid	0x92bf80	-	exact	EffectKind30_Shards	unsigned char	1
+site	src/game/effect/effect_x87c_fuzz.cpp	344	record	SetLong	e + 0x18	-	via=Rec	-	-	-	1
+site	src/game/effect/effect_x87c_fuzz.cpp	345	record	SetLong	e + 0x64	-	via=Rec	-	-	-	1
+site	src/game/effect/effect_x87c_fuzz.cpp	346	record	Long	e + 0x18	-	via=Rec	-	-	-	1
+site	src/game/effect/effect_x87c_fuzz.cpp	346	record	SetLong	e + 0x34	-	via=Rec	-	-	-	1
+site	src/game/effect/effect_x87c_fuzz.cpp	347	record	Long	e + 0x18	-	via=Rec	-	-	-	1
+site	src/game/effect/effect_x87c_fuzz.cpp	347	record	SetLong	e + 0x34	-	via=Rec	-	-	-	1
+site	src/game/effect/effect_x87c_fuzz.cpp	353	record	SetLong	s + 0x10	-	base=Sprite_Current	-	-	-	1
+site	src/game/effect/effect_x87c_fuzz.cpp	353	record	Long	s + 0x38	-	base=Sprite_Current	-	-	-	1
+site	src/game/effect/effect_x87c_fuzz.cpp	357	record	Long	s + 0x18	-	base=Sprite_Current	-	-	-	1
+site	src/game/effect/effect_x87c_fuzz.cpp	357	record	SetLong	s + 0x34	-	base=Sprite_Current	-	-	-	1
+site	src/game/effect/effect_x87c_fuzz.cpp	427	global	Mem	EffectKind30_Shards_addr + 0x1C + effect_3d::at::kTrailStrid	0x92bf80	-	exact	EffectKind30_Shards	unsigned char	1
 site	src/game/effect/field_c1_fuzz.cpp	188	record	SetLong	o + kOff[v % 6]	-	via=Cur	-	-	-	1
 site	src/game/effect/field_c1_fuzz.cpp	191	record	SetWord	o + (v & 1 ? 0x34 : 0x38)	-	via=Cur	-	-	-	1
 site	src/game/effect/field_c1_fuzz.cpp	192	record	SetWord	o + 0x3E	-	via=Cur	-	-	-	1
@@ -30723,13 +30727,13 @@ const	kEPresent	0xffffff80	value	1	src/game/battle_damage_callees.h:49(battle_da
 const	kECureId	0xffffff85	value	1	src/game/battle_damage_callees.h:50(battle_damage::at)	-	-	-	-	at
 const	kPPresent	0xfffffff0	value	1	src/game/battle_damage_callees.h:23(battle_damage::at)	-	-	-	-	at
 const	kPCureId	0xfffffff5	value	1	src/game/battle_damage_callees.h:24(battle_damage::at)	-	-	-	-	at
-#count sites	27230
+#count sites	27234
 #count sites_global	17683
 #count sites_global_at	7891
 #count sites_global_module	9792
-#count sites_record	8977
+#count sites_record	8981
 #count sites_raw	570
-#count sites_in_fuzz	8970
+#count sites_in_fuzz	8974
 #count files_with_sites	886
 #count files_with_record_sites	716
 #count record_sites_with_stride	634
@@ -30737,7 +30741,7 @@ const	kPCureId	0xfffffff5	value	1	src/game/battle_damage_callees.h:24(battle_dam
 #count record_sites_on_named_pointer	171
 #count record_sites_on_helper_call	674
 #count record_sites_offset_into_constant	1612
-#count record_sites_via_helper	2378
+#count record_sites_via_helper	2382
 #count record_sites_param	714
 #count record_sites_family_unknown	1746
 #count record_strides	0x28:186 0x4:73 0x14:51 0x8:45 0xa4:40 0x84:32 0x20:31 0x18:29 0xc:23 0x14c:19 0x3:15 0x10:13
