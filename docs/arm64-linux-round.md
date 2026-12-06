@@ -277,6 +277,86 @@ Each unit's gate: its files compile for aarch64 (the list's `--check`
 moves only by its files), the x86 builds do not move (proof 4), and the
 x86-64 Linux build and its routes are untouched.
 
+### Wave A1 as run, the first three units (2026-12-06, the desktop; off `cc0eb426`, merged one at a time)
+
+**Nothing of this has run on an ARM64 processor.** Each aarch64 arm was
+compiled and assembled on the desktop with a stand-in sysroot (the WSL's
+x86-64 glibc headers under aarch64's names, clang 21.1); its run is the
+Pi's, with the probes named below. A1-c and A1-h wait for the Pi's real
+sysroot (PR #331, the Pi's comment of 2026-12-06: 183 MB, made and
+tested there).
+
+- **A1-e, the register entries** (branch `arm64/A1-e`, 8 commits). The 14
+  sites of 1.3 row 4 and `field_6.cpp`'s divide helper. Eight arms are
+  C++: the six `ecx` entries forward their argument to the body,
+  `Battle_StatusTint` and `ScriptFlags_Clear40` are the entry's one
+  expression. Six are AAPCS64 asm from three macros in
+  `src/game/register_entry_aarch64.h`: `SoundRest_g`'s three tail jumps
+  through `x16`; `Scenario_CallA` / `CallB`, which keep `x0..x8` and
+  `q0..q7` around `Scenario_CodeLookup` and then branch; `Cfg_Load`'s
+  0x50 frame. Each C++ arm was run against the x86-64 asm arm on x86-64
+  (a million calls each, 0 differ). The Pi's check of the asm arms:
+  `tools/probes/register_entry_probe.cpp`.
+- **A1-t, the task switch** (branch `arm64/A1-t`, 6 commits).
+  `src/game/task_switch_aarch64.h`, chosen at `task_switch.h:56`: six
+  naked entries to AAPCS64, the saved set `d8..d15`, `x19..x28`, `x29`,
+  `x30` on the task's stack (160 bytes; `kFirstFrame` 0xA0, `kEntrySlot`
+  0x98), the based rule `sp = window + word`, scratch `x9..x15` only.
+  `tools/probes/taskstack_probe.cpp` now runs the tree's own switch
+  header on a based window with an x86-64 and an aarch64 arm: 11 of 11
+  cases on x86-64 Windows and in the WSL at `-O0` and `-O2`, and two
+  planted faults are caught. The four files of 1.3 row 1 compile for
+  aarch64 with no line of theirs changed. **The Pi wrote its own aarch64
+  probe the same day** (branch `arm64/pi-taskstack`, not merged: it and
+  A1-t's rewrite change the same file): it passes there with clang and
+  g++, and measured three things this header must answer to - a signal
+  handler with no alternate stack puts about 4.7 KB on the task's slice
+  (the slice's size, `kStackSize` 0x8000, is not measured on aarch64;
+  `BOF3X_TASKGUARD` can); GCC 14 on aarch64 ignores `naked`, so this
+  header builds with clang alone, as every preset does; and FPCR is a
+  global register by AAPCS64's text, neither saved nor destroyed, so the
+  contract's point 5 holds as it does on x86.
+- **A1-m, the rest** (branch `arm64/A1-m`, 8 commits). The seven
+  `cltd; idivl` helpers take an aarch64 arm that stops with a `Fatal`
+  where x86's `idiv` faults (a zero divisor, `INT_MIN / -1`: A64's `SDIV`
+  gives 0 and `INT_MIN` there and does not fault) and then divides in
+  C++ (`src/game/guest_divide.h`; `tools/probes/idiv_probe.cpp`:
+  19,966,934 pairs against the asm on x86-64, 0 differ, the four fault
+  cases a fault on one side and the `Fatal` on the other). The byte
+  merges are `ldrb` + `bfi`; the naked tail jumps a `b`; the padded
+  `ret` a bare `ret`; `GlyphTrap` a `Fatal` that names the original's
+  faulting instruction, until the crash catcher fills aarch64's
+  registers (A1-c); `mode_tasks.cpp`'s long jump is `sigsetjmp(b, 0)` /
+  `siglongjmp` (`tools/probes/longjmp_probe.cpp`: the same hash as the
+  builtin pair on x86-64). `os/posix/module.cpp` and `own_stack.cpp`
+  take the page size from the system and refuse when it gives none.
+  `tools/width_census.py` reads an asm under a preprocessor line as asm.
+- **The x86 builds did not move**, each unit on its own tree: i686
+  `codegen_same.py` 1,149 objects, 0 differ (three times); the based
+  x86-64 build by function 0, 16 and 27 differ, each a line number or a
+  path's length. The four self-tests pass on each unit's tree; the
+  hosted `BOF3X_SHADOW='*'` suite on A1-e's and A1-m's (946 summary
+  lines, every gated line 0).
+- **After the three merges:** `analysis/arm64_standings.tsv` has
+  `needs_form` 7 (A1-c 4, A1-h 3; from 76); `analysis/linux_tree_aarch64.tsv`
+  has 6 files (from 28): `d3d.cpp`, `magic_080.cpp`, `win_main.cpp`
+  (through `hook/cpu_context.h`) and `crash_posix.cpp` are A1-c's,
+  `exe_host_posix.cpp` and `os/posix/placed.cpp` A1-h's. `reloc_census`'s
+  `asm_operand` gate rose 66 to 104 on purpose (the new arms' operands).
+- **What an ARM64 run can meet that an x86 run does not:** a divide by
+  zero or `INT_MIN / -1` in one of the eight helpers, and a glyph index
+  above the limit, end with a `Fatal` that names the place; on x86 the
+  same input ends in the crash reporter. A stop both times. No ledger
+  entry is written for it; the owner's call if one is wanted.
+- **For A1-c, A1-h and wave A2:** `hook/task_census.cpp:82` knows x86's
+  call encodings alone, so on aarch64 it finds no return address past
+  the first (it compiles; its result is empty); `crash.cpp` and
+  `crash_posix.cpp` fork on `__x86_64__` with the i686 text in the other
+  arm; `bind.h:100`'s guard and `detour.cpp`'s two `__x86_64__` tests
+  (A0-c); the naked arms carry no `bti c` and the macros use ELF
+  relocation words (macOS wants its own); a binary marked for GCS would
+  fault at the switch's `ret` onto another stack.
+
 ### Wave A2, the first link and the first run
 
 One unit, on the Pi, one step at a time, each a stop if it fails: the link;
