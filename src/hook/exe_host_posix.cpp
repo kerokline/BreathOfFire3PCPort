@@ -300,8 +300,8 @@ void Fence() {
     const Reserved& r = g_reserved;
     RefuseWindow();
     if (r.image_errno != 0) RefuseRange("the image's span (row 1)", Native(ImageBase()), Native(ImageBase() + kSpan), r.image_errno);
-    if (r.header_errno != 0)
-        RefuseRange("the image's header page (row 1a)", Native(ImageBase()), Native(ImageBase() + (kStubVa - kImageBase)), r.header_errno);
+    if (r.header_errno != 0)   // 0x1000: the PE header's own size (kStubVa - kImageBase), not the system's page
+        RefuseRange("the image's header page (row 1a)", Native(ImageBase()), Native(ImageBase() + 0x1000), r.header_errno);
     if (r.commit_errno != 0)
         RefuseRange("the image's .game and .pool (rows 1c, 1d)", Native(Img(kGameVa)), Native(Img(kPoolVa + kPoolSize)),
                     r.commit_errno);
@@ -355,7 +355,7 @@ void CheckSection(const char* name, std::uint32_t va, std::uint32_t size, bool w
 }
 
 void CheckLayout() {
-    CheckSection("the header page", kImageBase, kStubVa - kImageBase, false);   // closed (design 2.5); the PE's own 0x1000, not the system's page
+    CheckSection("the header page", kImageBase, 0x1000, false);   // closed (design 2.5); the PE header's own 0x1000, not the system's page
     CheckSection(".stub", kStubVa, kStubSize, false);
     CheckSection(".game", kGameVa, kGameSize, true);
     CheckSection(".pool", kPoolVa, kPoolSize, true);
