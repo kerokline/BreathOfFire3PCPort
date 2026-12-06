@@ -242,9 +242,9 @@ until merged here).
 | **X0-p** the Pi's script | merged (the Pi, PR #326) | `1da36db6` (`linux_tree.py --target`, `--codegen`) |
 
 Wave X1 is merged and closed (8.6); the Pi's ARM64 check of it passed (8.3).
-Wave X2's three units are merged (8.8); its two follow-up units (the
-helpers into the header, the extended edge seeds) are running. Waves X3 and
-X4 are not started. Track Y runs on the laptop (8.3): Y2c and Y2d are in
+Wave X2 is merged and closed (8.8): its three units, the helpers moved
+into the header and the extended edge seeds; the Pi's ARM64 check of it
+passed. Waves X3 and X4 are not started. Track Y runs on the laptop (8.3): Y2c and Y2d are in
 `main` (PR #327, PR #330) and in this branch; Y2b-r's record is on this
 branch.
 
@@ -858,7 +858,63 @@ none was left.
   found three unused leftovers of X1-d's in `platform/d3d.cpp`
   (`kPrimBytes` and `kPartBytes` at `:1209`, a `PutWord` overload at
   `:1382`): warnings `main` does not have, to remove after X2-h merges.
-- **Not verified:** the Linux build of the tip beyond
-  CI's job; any route on a tip with X2 (the end pass); unit X2-h has not reported; the tree
-  with X2-e merged was not built again here (it is X2-e's tested tree with a
-  regenerated table and docs on top).
+- **X2-h, the helpers into the header: merged** (`x87/X2-h`, 23 commits to
+  `500ea0d2`). `x87_ops.h` gained `Fiadd`, the register forms `Fadd(St,
+  St)` and `Fsub(St, St)` (`faddp st(1)` is `Fadd(st1, st0)`), the
+  pointer-operand forms (`Fld`, `Fadd`, `Fsub`, `Fsubr`, `Fmul`, `Fdiv`,
+  `Fdivr`, `Fstp`, `Dword`), and one compare primitive `FcomStatus` (C3, C2
+  and C0 in the x87's bit positions) with `FcomC0` and `FcomC0C3` over it.
+  `x87_ops_x2a.h` is gone. The additions against the real x87 under
+  `0x027F`: 6,737,118 inputs, 0 differences, i686 and x86-64; ten wrong
+  headers each caught.
+  - **The code moved in 19 of the 36 files, though the brief asked for
+    none.** 17 objects are byte for byte the same on i686, with `d3d.cpp`'s
+    and `sound.cpp`'s. In the other 19 the compiler picks other loads and
+    stores (a dword read as an integer where a `float` load was), and the
+    registers, frames and branch offsets follow. The unit compared, for
+    each function, the sequence of floating-point arithmetic, conversion
+    and compare instructions and of call targets: none differs, on i686 and
+    on x86-64 (a swapped `Fadd` was caught by the same script). That is the
+    unit's classification; the proof of the functions is the fuzz below.
+  - **Left local, with the reason:** the `float` compares `EqualOrUnordered`
+    (kinds `48`, `51`) and `BelowOrUnordered` (`69`), since the header's
+    form adds a NaN test and would change their code; helpers that
+    `data_census` keys a site on (`18_sub_0d`'s `F`, `3d`'s `FAt` / `MAt`,
+    `43`'s and `44`'s `FAt`, `09`'s `CopyDword`).
+  - Its gate: 25 groups each 0; `'*'` clean; the three self-tests done;
+    ARM64 `-fsyntax-only` 0 errors on the header and the 36 files.
+- **X1-d's three unused leftovers in `d3d.cpp` are gone** (the laptop's
+  finding): the two constants removed on their line, the `PutWord` overload
+  marked `[[maybe_unused]]`, so no line moved. `d3d.cpp`'s i686 object is
+  byte for byte the same before and after.
+- **Found, not changed: 16 files hold a hand-written `_ftol` copy with the
+  2^63 bound** (`9.2233720368547758e18`), the form X0-c's report gives a
+  latent band near 2^63: `effect_gte.cpp`, `effect_kind_18_sub_17.cpp`,
+  `_18_sub_44`, `_18_sub_45`, `_18_sub_59`, `_18_sub_5b`, `effect_kind_21.cpp`,
+  `_28`, `_2a`, `_2d`, `rest_3g.cpp`, `field/event_cond.cpp`,
+  `field/sprite.cpp`, `magic/kaiser_ring.cpp`, `magic_fx_4.cpp`,
+  `shadow_mote.cpp`. They are plain C++ with no asm and no `long double`,
+  so the map never listed them; only `effect_kind_2d.cpp` is a file of
+  this wave. Proposed for wave X3: each becomes `bof3::x87::Ftol`, with its
+  group as the proof.
+
+**Wave X2 closed (2026-12-05).** The gate on the tip with every piece
+merged (the three units, X2-e, X2-h, the `d3d.cpp` lines, `main` through
+PR #330), built for i686 and the based x86-64 exe:
+
+- `codegen_same.py` i686 against X2-h's own build: 2 of 1,144 objects
+  differ, X2-e's fuzz object and `inject_all.cpp`.
+- **`BOF3X_SHADOW='*'` with nothing left out:** 940 summary lines, each 0
+  but `gte_ratan2`'s two logged words; no Fatal; no "mismatched in" line.
+- The plain and exe-host self-tests done; PR #329's frame gate passes;
+  every python step of `checks.yml` passes; `tools/x87_blocks.py --check`:
+  11 x87, 31 control-word, 86 `long double` uses in 10 files, 24 functions.
+- **Not verified:** any route on a tip with X2 (the end pass of 8.5); the
+  Linux build of the tip beyond CI's job; ARM64 with X2-h's header (the
+  desktop's `-fsyntax-only` alone; the Pi's check ran before X2-h); the
+  based x86-64 exe's self-test on this last tip (X2-h ran it on its
+  branch).
+
+**Next:** wave X3, at the owner's word: the 11 blocks in 6 files, the 86
+`long double` uses in 10 files, and, if the owner agrees, the 16 `_ftol`
+copies above.

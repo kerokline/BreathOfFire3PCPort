@@ -1206,7 +1206,7 @@ template <class T> void Put(unsigned char* p, unsigned offset, T v) {
     }
 }
 
-constexpr unsigned kPrimBytes = 0x20, kCellBytes = 8, kPartBytes = 5;
+constexpr unsigned kCellBytes = 8;
 
 }  // namespace
 
@@ -1379,7 +1379,7 @@ void PutWord(U address, U v) {
     std::memcpy(At(address), &w, sizeof w);
 }
 
-void PutWord(unsigned char* p, U v) {
+[[maybe_unused]] void PutWord(unsigned char* p, U v) {
     const std::uint16_t w = static_cast<std::uint16_t>(v);
     std::memcpy(p, &w, sizeof w);
 }
