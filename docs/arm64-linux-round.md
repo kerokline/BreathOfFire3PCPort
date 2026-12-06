@@ -1,6 +1,8 @@
 # The ARM64 Linux build: the round outline
 
-**Status:** DRAFT (2026-12-06; staged, not launched). Written during the x87
+**Status:** IN PROGRESS (2026-12-06; launched at the owner's word on branch
+`arm64/round` off `main` `94537475`, wave A0 first; section 6's calls are
+answered). Staged as a draft the same day, during the x87
 round's wave X4, at the owner's word, so that it is on hand when that round
 ends. IDEAS I75 step 2. Every count below was read at `b2e8795d` (the x87
 round's tip with wave X3 merged; wave X4's two units not yet merged) unless
@@ -207,6 +209,10 @@ size.
   for wave A2.
 
 ## 6. The owner's calls
+
+**Answered 2026-12-06:** the owner took each recommendation below as
+written. Call 3's wait is over: the x87 round's end pass merged with PR #324
+(`main` `94537475`), so A0 and A1 may both start.
 
 1. **Where the ARM64 build is made.** On the Pi (slow, true), or
    cross-compiled on the desktop or laptop and copied over (fast, needs a
