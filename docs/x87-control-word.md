@@ -594,15 +594,20 @@ does not enter an effect of kinds 48, 52 or 80 counts
 
 `tools/width_census.py --list asm` has no notion of an `#if` guard: it
 counts the two lines of `x87_word.h` as live `cw` blocks, the same as the
-twelve they replace. Live `cw` rows went from 31 in 14 files to 20 (the two
-of the header and the 18 platform blocks of 1.2); row 13 left the list
-because `gte.cpp` now calls the header's helper.
+twelve they replace. Live `cw` rows went from 31 to 20 (the two of the
+header and the 18 platform blocks of 1.2); row 13 left the list because
+`gte.cpp` now calls the header's helper. `tools/x87_blocks.py`, regenerated,
+gives the header's two rows the reach `uncalled` (it finds no caller of an
+inline helper named through a `using`): they are called, by the self-tests
+and the check, on i386 alone. Neither tool was changed; the TSVs are not
+regenerated in this branch.
 
 ### 9.5 Not verified
 
 - A route with the switch on: none ran for this record (the coordinator's).
-- The check on the exe host (`bof3x.exe`): the hooks are the same code, but
-  only the hosted build ran with the switch.
+- A miss on the exe host (`bof3x.exe`): its self-test with the switch on
+  logs the counts (every reading `0x027F`, no end line); only the hosted
+  build was shown firing.
 - ARM64 beyond the compiler: `d3d.cpp` and `sound.cpp` still fail `-c` on
   their own `#error`s (`hook/cpu_context.h`, `sound.cpp`'s callee table), not
   on any line of this wave; nothing was linked or run for ARM64.
