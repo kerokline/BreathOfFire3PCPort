@@ -895,6 +895,7 @@ namespace gte_ratan2 { void SelfTest(); }
 namespace sound_x87 { void SelfTest(); }
 namespace effect_x87c { void SelfTest(); }
 namespace effect_x2e { void SelfTest(); }
+namespace x87_x3a { void SelfTest(); }
 namespace name_grid { void SelfTest(); }
 namespace inventory_ops { void SelfTest(); }
 namespace item_use { void SelfTest(); }
@@ -1105,6 +1106,7 @@ void InjectAll() {
     MenuItemUse_Inject();
     TitleFromItemUse_Inject();
     if (bof3::WantsShadow("sound_x87")) sound_x87::SelfTest();          // x87 round X1-s: the six sound functions' edge seeds, before any inject binds them
+    if (bof3::WantsShadow("x87_x3a")) x87_x3a::SelfTest();              // x87 round X3-a: four functions of field_e2, magic_s32, area_w1a and area_w3g, edge seeds, before any inject binds them
     Sound_Inject();             // every call of its clones re-aimed at a recorder, its three Win32 import
                                 // operands moved onto recorders in the copies: order does not matter
     D3dDraw_Inject();           // every call of its clones re-aimed at a recorder, its four jump tables

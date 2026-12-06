@@ -12,6 +12,7 @@
 #include "game/area_w1b_callees.h"
 #include "game/labels.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/world_map.h"
@@ -122,22 +123,16 @@ void PutFloat(unsigned char* p, float v) { std::memcpy(p, &v, sizeof v); }
 // WorldMapHud_Frame, effect kind 0x58's handler, on the effect record.
 unsigned char* PacketNext() { return AtWorldMap(LongWorldMap(AtWorldMap(world_map::at::Gfx_PacketNextAt()))); }
 
-// The needle's corner arithmetic, as the original's x87 executes it: the
+// The needle's corner arithmetic, as the original's x87 executes it
+// (0x40862D..0x4086AE), through x87_ops.h (the x87 round, wave X3): the
 // integer offset loaded with fild, the corner's float loaded over it, the
-// subtraction at the control word's precision, one store to a float.
+// subtraction at 53 bits under the game's word, one store to a float.
 //   fild d; fld a; fsub st(1); fstp a
+// The y corners subtract `fsub dword` of d stored as a float (`fild; fstp
+// dword`): d is 0x76 less a short, exact in a float and never a NaN, so that
+// is this same operation.
 inline float X87SubInt(float a, std::int32_t d) {
-    float r;
-    __asm__ volatile(
-        "fildl %2\n\t"
-        "flds %1\n\t"
-        "fsub %%st(1), %%st\n\t"
-        "fstps %0\n\t"
-        "fstp %%st(0)"
-        : "=m"(r)
-        : "m"(a), "m"(d)
-        : "st", "st(1)");
-    return r;
+    return bof3::x87::Fstp(bof3::x87::Fsub(bof3::x87::Fld(a), bof3::x87::Fild(d)));
 }
 
 float Float(const unsigned char* p) {
