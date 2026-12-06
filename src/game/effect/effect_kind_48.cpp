@@ -233,34 +233,15 @@ void Copy12Rest3e(unsigned char* to, const unsigned char* from) {
     for (unsigned i = 0; i < 12; i += 4) SetUL(to + i, ULRest3e(from + i));
 }
 
-// --- x87 as the original has it, in x87_ops.h's form: `fld dword` (F) and
-// `fild dword` (I) onto the stack, each `fadd` / `fsub dword [p]` one double
-// rounding with the float as the x87 reads it (Add, Sub), `fstp dword` one
-// rounding to a float (StF).
-x87::St F(const void* p) {
-    float f;
-    std::memcpy(&f, p, sizeof f);
-    return x87::Fld(f);
-}
-
-x87::St Add(x87::St a, const void* p) {
-    float f;
-    std::memcpy(&f, p, sizeof f);
-    return x87::Fadd(a, f);
-}
-
-x87::St Sub(x87::St a, const void* p) {
-    float f;
-    std::memcpy(&f, p, sizeof f);
-    return x87::Fsub(a, f);
-}
-
-x87::St I(std::int32_t v) { return x87::Fild(v); }
-
-void StF(unsigned char* p, x87::St v) {
-    const float f = x87::Fstp(v);
-    std::memcpy(p, &f, sizeof f);
-}
+// --- x87 as the original has it, x87_ops.h's calls: `fld dword` (Fld) and
+// `fild dword` (Fild) onto the stack, each `fadd` / `fsub dword [p]` one double
+// rounding with the float as the x87 reads it (Fadd, Fsub, the header's pointer
+// forms), `fstp dword` one rounding to a float (Fstp).
+using x87::Fadd;
+using x87::Fild;
+using x87::Fld;
+using x87::Fstp;
+using x87::Fsub;
 
 // fcomp; fnstsw; test ah, 0x40: C3 set - equal, or unordered. Both floats
 // widen exactly, so they compare as the x87 compares them.
@@ -1006,14 +987,14 @@ extern "C" void __cdecl EffectGlowSparks_Draw(unsigned char* spark) {
         SetUL(p + 8, ULRest3e(o));
         SetUL(p + 0xC, ULRest3e(o + 4));
         U d = Sar(Mul(static_cast<U>(SH_CALL(Math_Cos)(static_cast<int>(angle))), radius), 12);
-        StF(p + 0x18, Add(I(static_cast<std::int32_t>(d)), o));
+        Fstp(p + 0x18, Fadd(Fild(static_cast<std::int32_t>(d)), o));
         d = Sar(Mul(static_cast<U>(SH_CALL(Math_Sin)(static_cast<int>(angle))), radius), 12);
         angle += 0x100;
-        StF(p + 0x1C, Add(I(static_cast<std::int32_t>(d)), o + 4));
+        Fstp(p + 0x1C, Fadd(Fild(static_cast<std::int32_t>(d)), o + 4));
         d = Sar(Mul(static_cast<U>(SH_CALL(Math_Cos)(static_cast<int>(angle))), radius), 12);
-        StF(p + 0x28, Add(I(static_cast<std::int32_t>(d)), o));
+        Fstp(p + 0x28, Fadd(Fild(static_cast<std::int32_t>(d)), o));
         d = Sar(Mul(static_cast<U>(SH_CALL(Math_Sin)(static_cast<int>(angle))), radius), 12);
-        StF(p + 0x2C, Add(I(static_cast<std::int32_t>(d)), o + 4));
+        Fstp(p + 0x2C, Fadd(Fild(static_cast<std::int32_t>(d)), o + 4));
         SetUL(p + 0x30, ULRest3e(o + 8));
         SetUL(p + 0x20, ULRest3e(o + 8));
         SetUL(p + 0x10, ULRest3e(o + 8));
@@ -1091,31 +1072,31 @@ extern "C" void __cdecl EffectGlowTrail_Draw(unsigned char* trail) {
         SetUL(prim + 8, ULRest3e(p));
         SetUL(prim + 0xC, ULRest3e(p + 4));
         U v = Turn(SH_CALL(Math_Cos)(static_cast<int>(Word(p + 0xC) + 0x400u)), p);
-        StF(prim + 0x18, Add(I(static_cast<std::int32_t>(v)), p));
+        Fstp(prim + 0x18, Fadd(Fild(static_cast<std::int32_t>(v)), p));
         v = Turn(SH_CALL(Math_Sin)(static_cast<int>(Word(p + 0xC) + 0x400u)), p);
-        StF(prim + 0x1C, Add(I(static_cast<std::int32_t>(v)), p + 4));
+        Fstp(prim + 0x1C, Fadd(Fild(static_cast<std::int32_t>(v)), p + 4));
         SetUL(prim + 0x28, ULRest3e(q));
         SetUL(prim + 0x2C, ULRest3e(q + 4));
         v = Turn(SH_CALL(Math_Cos)(static_cast<int>(Word(q + 0xC) + 0x400u)), q);
-        StF(prim + 0x38, Add(I(static_cast<std::int32_t>(v)), q));
+        Fstp(prim + 0x38, Fadd(Fild(static_cast<std::int32_t>(v)), q));
         v = Turn(SH_CALL(Math_Sin)(static_cast<int>(Word(q + 0xC) + 0x400u)), q);
         const auto next = static_cast<unsigned char>(shade - 4);
         prim[6] = prim[5] = prim[4] = shade;
         prim[0x16] = prim[0x15] = prim[0x14] = 0;
-        StF(prim + 0x3C, Add(I(static_cast<std::int32_t>(v)), q + 4));
+        Fstp(prim + 0x3C, Fadd(Fild(static_cast<std::int32_t>(v)), q + 4));
         prim[0x26] = prim[0x25] = prim[0x24] = next;
         prim[0x36] = prim[0x35] = prim[0x34] = 0;
         SH_CALL(Gfx_CommitPrim)(1, 0x44);
         unsigned char* const copy = Gfx_PacketNext;
         std::memmove(copy, copy - 0x44, 0x44);
         v = Turn(SH_CALL(Math_Cos)(static_cast<int>(Word(p + 0xC) - 0x400u)), p);
-        StF(copy + 0x18, Add(I(static_cast<std::int32_t>(v)), p));
+        Fstp(copy + 0x18, Fadd(Fild(static_cast<std::int32_t>(v)), p));
         v = Turn(SH_CALL(Math_Sin)(static_cast<int>(Word(p + 0xC) - 0x400u)), p);
-        StF(copy + 0x1C, Add(I(static_cast<std::int32_t>(v)), p + 4));
+        Fstp(copy + 0x1C, Fadd(Fild(static_cast<std::int32_t>(v)), p + 4));
         v = Turn(SH_CALL(Math_Cos)(static_cast<int>(Word(q + 0xC) - 0x400u)), q);
-        StF(copy + 0x38, Add(I(static_cast<std::int32_t>(v)), q));
+        Fstp(copy + 0x38, Fadd(Fild(static_cast<std::int32_t>(v)), q));
         v = Turn(SH_CALL(Math_Sin)(static_cast<int>(Word(q + 0xC) - 0x400u)), q);
-        StF(copy + 0x3C, Add(I(static_cast<std::int32_t>(v)), q + 4));
+        Fstp(copy + 0x3C, Fadd(Fild(static_cast<std::int32_t>(v)), q + 4));
         SH_CALL(Gfx_CommitPrim)(1, 0x44);
         shade = next;
     }
@@ -1315,9 +1296,9 @@ extern "C" unsigned char __cdecl EffectDust_DrawColumn(const unsigned char* dust
     SetUL(pt + 8, (ULRest3e(dust + 0x14) << 8) + ULRest3e(dust + 0xC));
     SH_CALL(EffectGte_ProjectPoint)(Point(pt), Out(sc));
     const unsigned char* const k = At(at::kHalfWidth);
-    StF(p + 8, Sub(F(sc), k));
+    Fstp(p + 8, Fsub(Fld(sc), k));
     SetUL(p + 0xC, ULRest3e(sc + 4));
-    StF(p + 0x14, Add(F(sc), k));
+    Fstp(p + 0x14, Fadd(Fld(sc), k));
     SetUL(p + 0x18, ULRest3e(sc + 4));
     SetUL(p + 0x1C, ULRest3e(sc + 8));
     SetUL(p + 0x10, ULRest3e(sc + 8));
@@ -1331,9 +1312,9 @@ extern "C" unsigned char __cdecl EffectDust_DrawColumn(const unsigned char* dust
     }
     SetUL(pt + 8, low);
     SH_CALL(EffectGte_ProjectPoint)(Point(pt), Out(sc));
-    StF(p + 0x20, Sub(F(sc), k));
+    Fstp(p + 0x20, Fsub(Fld(sc), k));
     SetUL(p + 0x24, ULRest3e(sc + 4));
-    StF(p + 0x2C, Add(F(sc), k));
+    Fstp(p + 0x2C, Fadd(Fld(sc), k));
     SetUL(p + 0x30, ULRest3e(sc + 4));
     SetUL(p + 0x34, ULRest3e(sc + 8));
     SetUL(p + 0x28, ULRest3e(sc + 8));
