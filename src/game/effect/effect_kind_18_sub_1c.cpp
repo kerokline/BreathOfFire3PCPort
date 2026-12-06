@@ -7,6 +7,7 @@
 #include "bof3/symbols.gen.h"
 #include "game/effect_5d_callees.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -65,14 +66,11 @@ float Fl(U a) {
     return f;
 }
 
-long double SX() { return Fl(AddressOf(MapView_ScreenXY)); }   // fld / fadd dword [0x903820]
+// The screen point's two floats as the originals' memory operands (fld / fadd
+// dword [0x903820] / [0x903824]): x87_ops.h reads them as their bits.
+const void* SX() { return &MapView_ScreenXY[0]; }
 
-long double SY() { return MapView_ScreenXY[1]; }
-
-void StoreFloat(unsigned char* p, long double v) {
-    const float f = static_cast<float>(v);   // fstp dword
-    std::memcpy(p, &f, sizeof f);
-}
+const void* SY() { return &MapView_ScreenXY[1]; }
 
 unsigned char* Vertex() { return reinterpret_cast<unsigned char*>(Prim_VertexScratch); }
 
@@ -123,11 +121,6 @@ unsigned char* Record(const char* who, U index) {
     return rv::Bytes(Effect_Objects) + at::kEffectStride * index;
 }
 
-// The x87's quad corners about a screen point: the first float less the half
-// size, the second that plus the whole size (no rounding between, as the
-// original keeps both on the FPU stack).
-long double Less(long double centre, long double half) { return centre - half; }
-
 // Sub-kinds 0x1C / 0x1D's sub-state 1: Field_Request 0: +9 down one; at 0, +2 up
 // and, the record on screen, Sound_PlayEffect(0x200).
 void WaitThenSound() {
@@ -176,17 +169,23 @@ void Column(const char* who, U rise, U row, Place place) {
                         who);
         const std::int32_t step = I(static_cast<U>(c) - page) / 4;
         const U texture = static_cast<U>(step / divisor);
-        const long double h = static_cast<long double>(I(half));
-        const long double sx = SX();
-        StoreFloat(p + 0x28, sx - h);
-        StoreFloat(p + 8, sx - h);
-        StoreFloat(p + 0x38, h + SX());
-        StoreFloat(p + 0x18, h + SX());
-        const long double sy = SY();
-        StoreFloat(p + 0x1C, sy - h);
-        StoreFloat(p + 0xC, sy - h);
-        StoreFloat(p + 0x3C, h + SY());
-        StoreFloat(p + 0x2C, h + SY());
+        // Capcom's order (0x5053E4..0x505428; 0x5058FD..0x505941): fild h; fld
+        // [0x903820]; fsub st(1); fst; fstp; fld st(0); fadd [0x903820]; fst;
+        // fstp; the same with [0x903824], its last fadd on h itself
+        namespace x87 = bof3::x87;
+        const x87::St h = x87::Fild(I(half));
+        const x87::St left = x87::Fsub(x87::Fld(SX()), h);
+        x87::Fstp(p + 0x28, left);
+        x87::Fstp(p + 8, left);
+        const x87::St right = x87::Fadd(h, SX());
+        x87::Fstp(p + 0x38, right);
+        x87::Fstp(p + 0x18, right);
+        const x87::St top = x87::Fsub(x87::Fld(SY()), h);
+        x87::Fstp(p + 0x1C, top);
+        x87::Fstp(p + 0xC, top);
+        const x87::St bottom = x87::Fadd(h, SY());
+        x87::Fstp(p + 0x3C, bottom);
+        x87::Fstp(p + 0x2C, bottom);
         SH_CALL(Prim_SetTexture)((texture & 0xF80000) | 0xBA009124u, p, 1);
         if (row == 3) p[6] = 0;
         s = S();
@@ -511,6 +510,7 @@ extern "C" void __cdecl EffectKind18Sub14_Fade(void) {
 // / 3 + column + row) & 7)| + 0x18, shaded (shade / 2, shade, shade / 2),
 // linked on the cell's row (dy 1).
 extern "C" void __cdecl EffectKind18Sub14_DrawTiles(U shade, U unused) {
+    namespace x87 = bof3::x87;
     (void)unused;
     static const char kWho[] = "EffectKind18Sub14_DrawTiles";
     U place = Place(kWho, at::kSub14Count, at::kSub14Rect.v);
@@ -532,16 +532,19 @@ extern "C" void __cdecl EffectKind18Sub14_DrawTiles(U shade, U unused) {
                     unsigned char* const p = Gfx_PacketNext;
                     SH_CALL(Gpu_SetPolyFT4)(p);
                     SH_CALL(Gpu_SetShadeTex)(p, 0);
-                    const long double h = static_cast<long double>(I(half));
-                    const long double whole = static_cast<long double>(I(half * 2));
-                    StoreFloat(p + 8, Less(SX(), h));
-                    StoreFloat(p + 0xC, Less(SY(), h));
-                    StoreFloat(p + 0x18, Less(SX(), h) + whole);
-                    StoreFloat(p + 0x1C, Less(SY(), h));
-                    StoreFloat(p + 0x28, Less(SX(), h));
-                    StoreFloat(p + 0x2C, Less(SY(), h) + whole);
-                    StoreFloat(p + 0x38, Less(SX(), h) + whole);
-                    StoreFloat(p + 0x3C, Less(SY(), h) + whole);
+                    // Capcom's order (0x505CDF..0x505D4B): fild h; each corner fld
+                    // [0x903820] or [0x903824], fsub h (st(1) or st(2)), for the far
+                    // ones fadd the whole size (fild 2h, st(1)); fstp
+                    const x87::St h = x87::Fild(I(half));
+                    x87::Fstp(p + 8, x87::Fsub(x87::Fld(SX()), h));
+                    x87::Fstp(p + 0xC, x87::Fsub(x87::Fld(SY()), h));
+                    const x87::St whole = x87::Fild(I(half * 2));
+                    x87::Fstp(p + 0x18, x87::Fadd(x87::Fsub(x87::Fld(SX()), h), whole));
+                    x87::Fstp(p + 0x1C, x87::Fsub(x87::Fld(SY()), h));
+                    x87::Fstp(p + 0x28, x87::Fsub(x87::Fld(SX()), h));
+                    x87::Fstp(p + 0x2C, x87::Fadd(x87::Fsub(x87::Fld(SY()), h), whole));
+                    x87::Fstp(p + 0x38, x87::Fadd(x87::Fsub(x87::Fld(SX()), h), whole));
+                    x87::Fstp(p + 0x3C, x87::Fadd(x87::Fsub(x87::Fld(SY()), h), whole));
                     SH_CALL(Gte_PrimDepthFlat4_10)(p);
                     SH_CALL(Gpu_SetSemiTrans)(p, 1);
                     const unsigned char half_shade = static_cast<unsigned char>(I(shade << 6) / 128);
