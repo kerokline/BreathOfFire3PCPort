@@ -369,7 +369,9 @@ void Begin() {
         }
         return;
     }
-    unsigned char rect_texels[kRectH][kRectW * 2];
+    // A static, not a local: 7 KB of a task's 16 KB slice otherwise (the area
+    // tasks call this; docs/known-defects.md D444). Filled whole before it is read.
+    static unsigned char rect_texels[kRectH][kRectW * 2];
     for (int v = kRectV0; v < kRectV1; ++v)
         for (int u = kRectU0; u < kRectU1; ++u) rect_texels[v - kRectV0][u - kRectU0] = Texel(u, v);
     Repaint(&rect_texels[0][0], kRectW * 2, kRectU0, kRectV0);

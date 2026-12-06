@@ -14481,6 +14481,17 @@ src/game/effect/effect_specks.cpp	EffectSpecks_Spawn	record	SetWord	r + 2	0	-	vi
 src/game/effect/effect_specks.cpp	EffectSpecks_Move	record	Long	S() + 0x3C	0	-	via=S	family	Long(S() + 0x3c): family: EffectSpecks_Move not established (a caller outside, or one that reassigns Sprite_Current)	b1-effect
 src/game/effect/effect_specks.cpp	EffectSpecks_Draw	record	UL	speck + 4	0	-	param	family	UL(speck + 0x4): parameter speck of EffectSpecks_Draw	b1-effect
 src/game/effect/effect_specks.cpp	EffectSpecks_Draw	record	UL	speck + 8	0	-	param	family	UL(speck + 0x8): parameter speck of EffectSpecks_Draw	b1-effect
+src/game/effect/effect_x87c_fuzz.cpp	TrailPoint	global	Mem	EffectKind30_Shards_addr + effect_3d::at::kTrailStride * i	0	0x92bf80	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (EffectKind30_Shards_addr - -)	c4-tc
+src/game/effect/effect_x87c_fuzz.cpp	Seed	record	SetLong	e + 0x64	0	-	via=Rec	layout-copy	a copy of a file-local helper the source-layout round's mover made (its readers moved to several files); the original's rows give: harness, pad	stage-b
+src/game/effect/effect_x87c_fuzz.cpp	Seed	record	Long	e + 0x18	0	-	via=Rec	layout-copy	a copy of a file-local helper the source-layout round's mover made (its readers moved to several files); the original's rows give: harness, platform	stage-b
+src/game/effect/effect_x87c_fuzz.cpp	Seed	record	SetLong	e + 0x34	0	-	via=Rec	harness	SetLong(e + 0x34): a *_fuzz.cpp harness file: the pointer comes from the harness (the seam rule)	b1-effect
+src/game/effect/effect_x87c_fuzz.cpp	Seed	record	Long	e + 0x18	1	-	via=Rec	harness	Long(e + 0x18): a *_fuzz.cpp harness file: the pointer comes from the harness (the seam rule)	b1-effect
+src/game/effect/effect_x87c_fuzz.cpp	Seed	record	SetLong	e + 0x34	1	-	via=Rec	harness	SetLong(e + 0x34): a *_fuzz.cpp harness file: the pointer comes from the harness (the seam rule)	b1-effect
+src/game/effect/effect_x87c_fuzz.cpp	Seed	record	SetLong	s + 0x10	0	-	base=Sprite_Current	family	no record family established for this pointer here (base=Sprite_Current)	b1-battle
+src/game/effect/effect_x87c_fuzz.cpp	Seed	record	Long	s + 0x38	0	-	base=Sprite_Current	harness	Long(s + 0x38): a *_fuzz.cpp harness file: the pointer comes from the harness (the seam rule)	b1-effect
+src/game/effect/effect_x87c_fuzz.cpp	Seed	record	Long	s + 0x18	0	-	base=Sprite_Current	harness	Long(s + 0x18): a *_fuzz.cpp harness file: the pointer comes from the harness (the seam rule)	b1-effect
+src/game/effect/effect_x87c_fuzz.cpp	Seed	record	SetLong	s + 0x34	0	-	base=Sprite_Current	harness	SetLong(s + 0x34): a *_fuzz.cpp harness file: the pointer comes from the harness (the seam rule)	b1-effect
+src/game/effect/effect_x87c_fuzz.cpp	Disturb	global	Mem	EffectKind30_Shards_addr + 0x1C + effect_3d::at::kTrailStrid	0	0x92bf80	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (EffectKind30_Shards_addr - -)	c4-tc
 src/game/effect/field_c1_fuzz.cpp	Eff	record	SetLong	o + kOff[v % 6]	0	-	via=Cur	harness	a start-up fuzz file: its seeds write raw records on purpose (brief rule 4)	b1-field
 src/game/effect/field_c1_fuzz.cpp	Eff	record	SetWord	o + (v & 1 ? 0x34 : 0x38)	0	-	via=Cur	harness	a start-up fuzz file: its seeds write raw records on purpose (brief rule 4)	b1-field
 src/game/effect/field_c1_fuzz.cpp	Eff	record	SetWord	o + 0x3E	0	-	via=Cur	harness	a start-up fuzz file: its seeds write raw records on purpose (brief rule 4)	b1-field
@@ -15086,7 +15097,7 @@ src/game/field/field_3.cpp	FadeEnd	record	Bytes	rv::Bytes(s)	0	-	base=s	view	a t
 src/game/field/field_3.cpp	DirectionAngle	record	At	AddressMoveCmds(Sprite_DirectionAngles) + direction * 2u	0	-	via=AddressMoveCmds	computed	offset computed at run time: Address(Sprite_DirectionAngles) + direction * 2u	b1-field
 src/game/field/field_3.cpp	PaceCounted	global	At	Field_StepCountPrev_addr	0	0x8034e8	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_EdgeBitsPrev_addr - -)	c4-tc
 src/game/field/field_3.cpp	PaceCounted	global	At	Field_StepCount_addr	0	0x905b80	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Field_EdgeBits_addr - -)	c4-tc
-src/game/field/field_3.cpp	ObjectsFrom	record	Word	object + 0x9C	0	-	base=Sprite_Objects;stride=0xa4	no-family	`object`: a script context or field object reached by a computed offset	b1-field
+src/game/field/field_3.cpp	ObjectsFrom	record	Word	object + 0x9C	0	-	param	no-family	`object`: a script context or field object reached by a computed offset	b1-field
 src/game/field/field_3.cpp	Field_ObjectWander	record	Long	descriptor + 0x10	0	-	base=Area_Descriptors	pointer-field	a 32-bit image word holding a place (a script or handler table, a record pointer), read as the word on both widths and turned into a place by At(): the 64-bit round stage C, where a native pointer type read 8 bytes	x64-c1
 src/game/field/field_3.cpp	Field_ObjectWander	record	At	scripts + 4u * obj->area_script	0	-	-	pointer-field	a 32-bit image word holding a place (a script or handler table, a record pointer), read as the word on both widths and turned into a place by At(): the 64-bit round stage C, where a native pointer type read 8 bytes	x64-c1
 src/game/field/field_3.cpp	Field_ObjectTalk	record	Word	context + 8	0	-	param	no-family	`context`: a script context (object +0x80 or member +0x124)	b1-field
@@ -27183,6 +27194,9 @@ src/hook/stackwatch_win32.cpp	StackWatch_Exit	record	Word	g_teb + kTebStackLimit
 src/hook/stackwatch_win32.cpp	StackWatch_Exit	record	Word	g_teb + kTebStackLimit	1	-	-	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (hook file, by width since the 64-bit round)	x64-b1
 src/hook/stackwatch_win32.cpp	StackWatch_Exit	global	Long	kTaskStackTop	0	0x66c858	-	no-symbols-header	kTaskStackTop 0x66c858 Task_StackTop	b0
 src/hook/stackwatch_win32.cpp	StackWatch_AtSetStackBase	global	Long	kTaskStackTop	0	0x66c858	-	no-symbols-header	kTaskStackTop 0x66c858 Task_StackTop	b0
+src/hook/task_guard.cpp	Top0	record	At	p + i * kWord	0	-	param	-	-	-
+src/hook/task_guard.cpp	__attribute__	record	At	kept.copy + at	0	-	-	-	-	-
+src/hook/task_guard.cpp	__attribute__	record	At	now + at	0	-	via=WordPlace	-	-	-
 src/input/button_tests.cpp	RunS1	raw	B	0x904130	0	0x904130	-	inside-entry	a byte inside a wider entry (typed_convert)	c2-scen_ui
 src/input/button_tests.cpp	RunCross	raw	B	0x904AB4	0	0x904ab4	-	inside-entry	a byte inside a wider entry (typed_convert)	c2-scen_ui
 src/input/button_tests.cpp	RunCross	raw	B	0x904AB4	1	0x904ab4	-	inside-entry	a byte inside a wider entry (typed_convert)	c2-scen_ui

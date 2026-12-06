@@ -278,7 +278,7 @@ and X4 are not started. Track Y runs on the laptop (8.3): Y2c is in `main`
   subtracts to nearest and then calls `_ftol`. A probe gives 160 against 159
   for one input pair. Whether the game reaches such inputs is reasoned as
   rare, not measured. It is a latent difference that is in no ledger: wave
-  X2 rewrites the block in Capcom's order; it is D444 in
+  X2 rewrites the block in Capcom's order; it is D445 in
   [`known-defects.md`](known-defects.md).
 - **`-ffp-contract=off` moves code on x86; `-fsigned-char` does not** (X0-f,
   merged). The gate said 0 differ. Measured: 15 i686
@@ -491,7 +491,7 @@ owner's word. Section 3's plan holds, with what X0 found:
 
 The effect waves (X2) need what X1 settles first: the pattern for a helper
 used by many functions, and the edge seeds for the nine functions whose
-harness seeds none (8.2). D444 (`effect_kind_80.cpp:79`) is X2's.
+harness seeds none (8.2). D445 (`effect_kind_80.cpp:79`) is X2's.
 
 Launched 2026-12-05 at the owner's word, both units on the desktop.
 
@@ -724,7 +724,7 @@ that goes with its helper. What the units are told beyond X1's rules:
 - **Edge seeds first** for the seven functions above, in a fuzz file of the
   unit's own; for every function, a deliberately wrong version that some
   group catches.
-- **D444 is X2-c's:** the fuzz is seeded so that it fails on today's block,
+- **D445 is X2-c's:** the fuzz is seeded so that it fails on today's block,
   then the block is rewritten in Capcom's order.
 - The control-word ruling of 8.6 stands for a fuzz file whose functions are
   all one unit's.

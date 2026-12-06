@@ -5,6 +5,7 @@
 // any key and to a pad input. With no BOF3X_FKEYS the table is the old keys,
 // compared as before: by their virtual-key numbers, in the old order.
 #include "game/function_keys_game.h"
+#include "game/platform/pump_stack.h"
 
 #include <cstdint>
 #include <cstring>
@@ -90,7 +91,7 @@ int FunctionKeys_ActionOfKey(unsigned vk, std::int32_t lparam) {
 unsigned FunctionKeys_PadPressed(bool allowed) {
     FunctionKeys_Load();
     if (!g_any_pad) return 0;
-    in::PadSdl_Poll();
+    pump_stack::On([] { in::PadSdl_Poll(); });   // D444
     unsigned fired = 0;
     bool taken[static_cast<int>(in::PadInput::kCount)] = {};
     for (in::FnAction a : in::kFnOrder) {

@@ -32,6 +32,7 @@
 // Pad_Read runs from WinMain's loop on the main stack, so SDL's calls have
 // room; nothing here runs on a task's 16 KB stack.
 #include "game/pad_read.h"
+#include "game/platform/pump_stack.h"
 
 #include <cstdint>
 #include <cstring>
@@ -183,7 +184,7 @@ bool PadRead_AnyInputDown() {
     // 2026-09-30: no skip, the pad not yet open.
     StartSdl();
     if (!input::PadSdl_Started()) return false;
-    input::PadSdl_Poll();
+    pump_stack::On([] { input::PadSdl_Poll(); });   // D444
     return input::PadSdl_FirstInputDown() >= 0;
 }
 

@@ -112,7 +112,7 @@ little-endian table entry), and the five `fistp dword` at
 converts only through `_ftol`**: no conversion in it rounds to nearest under
 the ambient word, and a rewrite needs `Ftol` / `Ftol64` alone
 ([`x87-yield-round.md`](x87-yield-round.md) 8.2). The difference this
-record found at `effect_kind_80.cpp:79` is D444 in
+record found at `effect_kind_80.cpp:79` is D445 in
 [`known-defects.md`](known-defects.md).
 
 **Checked again at every byte offset, 2026-12-05 (the coordinator, for the

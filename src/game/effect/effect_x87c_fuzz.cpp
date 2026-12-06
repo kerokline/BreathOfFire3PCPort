@@ -11,7 +11,7 @@
 // fractions of 2^-17..2^18 or small whole numbers: never a NaN, an infinity, a
 // zero, a value near a conversion's edge or a whole number beside one below
 // its last bit. So no group could show _ftol's edges (+-2^31, +-2^63, halves
-// and near-integers), D444 (EffectKind80_TrailStep's subtraction under chop,
+// and near-integers), D445 (EffectKind80_TrailStep's subtraction under chop,
 // docs/known-defects.md), the one compare of the round (EffectKind80_DrawTrail's
 // fcomp: equal or unordered), the x87's choice of NaN where two can meet, or a
 // copy through the FPU quieting a signalling NaN. This group re-lists the two
@@ -229,7 +229,7 @@ bool Writable(U at, unsigned n) { return sh::InRegions(P(at), n) || OnStack(at, 
 // the edges; where out is a trail point's (+0x10 of points 1..31 at
 // 0x92BF80), a quarter of the time the point before's (the trail's "no
 // direction"), and the pair's x and y counted where one is whole and the other
-// below its last bit (D444's case).
+// below its last bit (D445's case).
 U FxProjectPoint(const U* a, U answer) {
     if (!Writable(a[1], 12)) return answer;
     unsigned char* const out = P(a[1]);

@@ -104,7 +104,7 @@ void FldTwo(unsigned char* a, unsigned char* b, const unsigned char* from) {
 }
 
 // fld dword [a]; fsub dword [b] (to nearest, under the game's word); call _ftol
-// (0x5B9550: toward zero for its one fistp qword) - the low dword. D444: the
+// (0x5B9550: toward zero for its one fistp qword) - the low dword. D445: the
 // asm this replaces set chop before the subtraction.
 U FldSubFtol(const unsigned char* a, const unsigned char* b) {
     return x87::Ftol(Fsub(Fld(a), b));
