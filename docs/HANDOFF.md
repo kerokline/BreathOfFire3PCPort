@@ -1,7 +1,7 @@
 # Handoff — next session
 
-**Status:** IN PROGRESS (2026-12-06: `main` is `94537475`, the PR #324 merge (the x87 round); no pull request is open
-(`gh pr list`, 2026-12-06); the ARM64 Linux round is launched on the local branch `arm64/round`, not pushed, its wave
+**Status:** IN PROGRESS (2026-12-06: `main` is `94537475`, the PR #324 merge (the x87 round); the one open pull request is the draft PR #331
+(`gh pr list`, 2026-12-06); the ARM64 Linux round is launched on branch `arm64/round`, that PR's, its wave
 A0 on the desktop; the last published release is `v0.1.1-beta.2`, 2026-11-28. Rewritten on 2026-12-06: the
 paragraph, items 1 to 5 and "In flight" are new; items 6 onward are as on 2026-12-04 but for lines found false.)
 [`STATUS.md`](STATUS.md) says where the project stands. This file is what to
@@ -84,7 +84,7 @@ backlog worked through.
    steps (8.13). Owed by a person: the probe's app on a phone (from the 2026-12-04 list; not verified since).
 
 4. **The ARM64 Linux build (IDEAS I75 step 2): the current item. Launched 2026-12-06** at the owner's word, on the
-   local branch `arm64/round` off `main` `94537475` (tip `3dea4a7c`; not on `origin`, `git ls-remote`, 2026-12-06). Its
+   branch `arm64/round` off `main` `94537475` (pushed 2026-12-06 at `3dea4a7c`; the draft PR #331, whose body lists the Pi's lanes). Its
    doc is `docs/arm64-linux-round.md` **as on that branch** (`git show arm64/round:docs/arm64-linux-round.md`; `main`'s
    copy still reads DRAFT, "staged, not launched"). **The goal:** an ARM64 Linux build that runs the game on the
    owner's Raspberry Pi 4 and gives the 64-bit builds' state hash on the ten routes. **The owner's four calls**
@@ -437,14 +437,14 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
 
 ## In flight / uncommitted
 
-- **Open pull requests (2026-12-06, `gh pr list`):** none.
+- **Open pull requests (2026-12-06, `gh pr list`):** PR #331 alone, a draft: the ARM64 round's branch and the place the machines report to (item 4).
 - **Branches with patches not in `main`** (`git cherry origin/main <branch>` over every local branch and every branch
-  on `origin`, 2026-12-06; the DCO rewrite makes an ancestry check useless, Traps): **the ARM64 round, local only**:
-  `arm64/round` (2: `dd1da30c` the launch and the owner's calls, `3dea4a7c` IDEAS I75's Switch and Winlator roads
-  kept from `docs/idea-android-switch`) and `arm64/A0-b`, `arm64/A0-c`, `arm64/A0-l` (each at `dd1da30c`, no commit
-  of its own); on `origin`, `docs/idea-android-switch` (2 commits of 2026-11-27 on IDEAS I75; `arm64/round`'s
-  `3dea4a7c` says in its title that it keeps them; deleting the branch is the owner's call) and
-  `docs/idea-android` (1 commit, the same patch as one of `idea-android-switch`'s, by `git cherry`); and local only:
+  on `origin`, 2026-12-06; the DCO rewrite makes an ancestry check useless, Traps): **the ARM64 round**:
+  `arm64/round` (on `origin`, PR #331; 2 at the push: `dd1da30c` the launch and the owner's calls, `3dea4a7c` IDEAS I75's Switch and Winlator roads
+  kept from `docs/idea-android-switch`) and `arm64/A0-b`, `arm64/A0-c`, `arm64/A0-l` (local; the wave A0 units, each cut at `dd1da30c`, no commit
+  of its own at this pass); on `origin`, `docs/idea-android` (1 commit of 2026-11-27 on IDEAS I75, the modded Switch;
+  `arm64/round`'s `3dea4a7c` keeps its content; deleting it is the owner's call. `docs/idea-android-switch`, which
+  held that patch and one more, was deleted on 2026-12-06 at the owner's word, its content kept the same way); and local only:
   `gameplay/angel-tower-skip` (one commit, 2026-10-27, the Angel Tower skip measured and unexplained, IDEAS I32 P1;
   held, not for merge), `docs/linux-laptop-catalog` (one commit, 2026-11-26, what only the Linux laptop can run;
   unpushed on purpose, offered when Linux checks come up), `render/vulkan-toggle-v0` (one commit, 2026-11-18, the V0
@@ -857,8 +857,8 @@ _One line each, with a pointer. Add when something costs more than an hour._
 
 ## Waiting on someone else
 
-- **The owner:** the calls the x87 round left (item 3: the harness's random stream); whether `docs/idea-android-switch` and
-  `docs/idea-android` go ("In flight"); [`owner-review.md`](owner-review.md) - its sections from
+- **The owner:** the calls the x87 round left (item 3: the harness's random stream); whether
+  `docs/idea-android` goes ("In flight"); [`owner-review.md`](owner-review.md) - its sections from
   the newest, then the older eye, ear and play checks and open calls; 1.0 needs that backlog worked through.
 - **frost (raulcorreia7):** the Linux round's people's checks on his machine (D3: tier 1's rows 5, 7 and 9 to 12 under
   Proton, [`linux-round.md`](linux-round.md) 2c).
