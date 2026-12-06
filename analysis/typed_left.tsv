@@ -14481,6 +14481,7 @@ src/game/effect/effect_specks.cpp	EffectSpecks_Spawn	record	SetWord	r + 2	0	-	vi
 src/game/effect/effect_specks.cpp	EffectSpecks_Move	record	Long	S() + 0x3C	0	-	via=S	family	Long(S() + 0x3c): family: EffectSpecks_Move not established (a caller outside, or one that reassigns Sprite_Current)	b1-effect
 src/game/effect/effect_specks.cpp	EffectSpecks_Draw	record	UL	speck + 4	0	-	param	family	UL(speck + 0x4): parameter speck of EffectSpecks_Draw	b1-effect
 src/game/effect/effect_specks.cpp	EffectSpecks_Draw	record	UL	speck + 8	0	-	param	family	UL(speck + 0x8): parameter speck of EffectSpecks_Draw	b1-effect
+src/game/effect/effect_x2e_fuzz.cpp	-	global	-	effect_2c::at::kPixels	0	0x92ec80	-	no-entry	at::kPixels 0x92ec80 -	b0
 src/game/effect/effect_x87c_fuzz.cpp	TrailPoint	global	Mem	EffectKind30_Shards_addr + effect_3d::at::kTrailStride * i	0	0x92bf80	-	seam	the accessor reaches memory through an out-of-line seam (a harness stand-in can sit behind it); typed_convert keeps the accessor (rule: seams) (EffectKind30_Shards_addr - -)	c4-tc
 src/game/effect/effect_x87c_fuzz.cpp	Seed	record	SetLong	e + 0x64	0	-	via=Rec	layout-copy	a copy of a file-local helper the source-layout round's mover made (its readers moved to several files); the original's rows give: harness, pad	stage-b
 src/game/effect/effect_x87c_fuzz.cpp	Seed	record	Long	e + 0x18	0	-	via=Rec	layout-copy	a copy of a file-local helper the source-layout round's mover made (its readers moved to several files); the original's rows give: harness, platform	stage-b

@@ -810,7 +810,40 @@ none was left.
   in their lists. Merges are built in `D:\bof3x-runs\x87\rtip` since.
 - **The map was wrong in one row:** `EffectKindA7_DrawGlow` is cloned in
   `rest_3f`, not `effect_4e`.
+- **The whole suite on the merged tip** (`24f1fd89`'s code: the three units
+  with `main` through PR #330), `BOF3X_SHADOW='*'` with nothing left out:
+  939 summary lines, each 0 but `gte_ratan2`'s two logged words; no Fatal.
+- **X2-e, the edge seeds: merged** (`x87/X2-e`, `6416b877`). A new group
+  `effect_x2e` (`src/game/effect/effect_x2e_fuzz.cpp`) clones `DrawBeam`
+  `0x475390`, `6B_Scatter` `0x475F20`, `RingDraw` `0x476A00`, `Crash`
+  `0x4FE920`, `DrawRays` `0x5020C0` and `DrawTrail` `0x5073D0`, 8,000 rounds
+  each, with edge floats written by the projection stand-ins. **No group
+  failed on the tree as it stands**, and every item of the three units'
+  uncaught lists ended one of two ways:
+  - **Caught** (the wrong version fails `effect_x2e` where the function's
+    older group gave 0): `CentreQuad` and `Offset` with a `float`
+    intermediate (1,726 and 4,314 of 8,000 rounds), `DrawBeam`'s dx as SSE
+    with both ends NaN (74), `RingDraw`'s middle rounded to `float` (2,385),
+    `Crash` with the subtraction's sign turned (7,548), `6B_Scatter`
+    converting the 53-bit y for the stored float (505). The three pairs of
+    wrongs that had gone into one build each fail alone, and the `fild`s no
+    wrong build had tested fail a sign-lost version.
+  - **Not reachable, read from the disassembly:** the operand is an
+    `.rdata` constant (8.0 at `0x5C41CC`, 1.0 at `0x5C41B8`, 2.0 at
+    `0x5C41C0`, and the like), a `movsx` word, a byte, or a `sar eax,0xc`
+    result of at most 2^20, so the C `float` form is the same function on
+    the whole domain; `DrawGlow`'s screen position is bounded by the cull
+    before the conversion (`0x4FF69B..0x4FF6F6`); the two compare tests
+    differ only where the store writes back the word it read. The list by
+    item, with addresses, is in
+    `D:\bof3x-runs\x87\coord-scratch\x2e_report_notes.md`. These rest on the
+    instructions read, not on a wrong build (the two compare tests were also
+    run: 0).
+  - Its gate: `effect_x2e` 0 in 48,000 rounds; `'*'` clean; the three
+    self-tests done; `codegen_same.py` i686 shows its fuzz object and
+    `inject_all.cpp` alone. One `typed_left.tsv` row at the merge.
 - **Not verified:** the Pi's ARM64 codegen check of the wave (its lane: the
   list at `af7b9025` is the reference); the Linux build of the tip beyond
-  CI's job; any route (the end pass); the whole shadow suite on the merged
-  tip is running as this is written; units X2-h and X2-e have not reported.
+  CI's job; any route (the end pass); unit X2-h has not reported; the tree
+  with X2-e merged was not built again here (it is X2-e's tested tree with a
+  regenerated table and docs on top).

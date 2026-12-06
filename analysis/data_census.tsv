@@ -9516,25 +9516,25 @@ site	src/game/core/transition.cpp	1439	record	Bytes	rv::Bytes(ObjTrio)	-	base=Ob
 site	src/game/core/transition.cpp	1439	record	Bytes	rv::Bytes(ObjTrio)	-	base=ObjTrio	-	-	-	0
 site	src/game/core/transition.cpp	1485	global	At	Cond_AngleFB_addr	0x929ecc	-	exact	Cond_AngleFB	unsigned long	0
 site	src/game/core/transition.cpp	1515	record	Long	o + 0x18	-	base=Sprite_Objects;stride=0xa4	-	-	-	0
-site	src/game/core/transition.cpp	1588	record	SetWord	rect + 2	-	-	-	-	-	0
-site	src/game/core/transition.cpp	1589	record	SetWord	rect + 4	-	-	-	-	-	0
-site	src/game/core/transition.cpp	1590	record	SetWord	rect + 6	-	-	-	-	-	0
-site	src/game/core/transition.cpp	1615	global	ULRest3g	rest_3g::at::kReturnZ	0x7e0920	-	inside	MoveScript_TintRecords+0x220	unsigned char	0
-site	src/game/core/transition.cpp	1616	global	ULRest3g	rest_3g::at::kReturnX	0x7e091c	-	inside	MoveScript_TintRecords+0x21c	unsigned char	0
-site	src/game/core/transition.cpp	1629	global	At	Field_ScriptFlags2_addr	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
-site	src/game/core/transition.cpp	1629	global	At	Field_ScriptFlags2_addr	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
-site	src/game/core/transition.cpp	1720	global	At	Cond_AngleFB_addr	0x929ecc	-	exact	Cond_AngleFB	unsigned long	0
-site	src/game/core/transition.cpp	2015	global	At	mode_flow::at::kClock	0x9040c8	-	none	-	-	0
-site	src/game/core/transition.cpp	2057	global	At	Gfx_UnpackScratch_addr + 0x1f006	0x903586	-	inside	Gfx_UnpackScratch+0x1f006	unsigned char	0
-site	src/game/core/transition.cpp	2107	global	At	Cond_AngleFB_addr	0x929ecc	-	exact	Cond_AngleFB	unsigned long	0
-site	src/game/core/transition.cpp	2112	global	At	Cond_AngleFB_addr	0x929ecc	-	exact	Cond_AngleFB	unsigned long	0
-site	src/game/core/transition.cpp	2116	global	At	Cond_AngleFB_addr	0x929ecc	-	exact	Cond_AngleFB	unsigned long	0
-site	src/game/core/transition.cpp	2121	global	At	Cond_AngleFB_addr	0x929ecc	-	exact	Cond_AngleFB	unsigned long	0
-site	src/game/core/transition.cpp	2148	global	At	mode_flow::at::kBootClear	0x9039e0	-	none	-	-	0
-site	src/game/core/transition.cpp	2149	global	At	Gfx_UnpackScratch_addr + 0x1f000	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
-site	src/game/core/transition.cpp	2149	global	At	ModeFlow_ButtonDefaults_addr	0x656aec	-	exact	ModeFlow_ButtonDefaults	unsigned long	0
-site	src/game/core/transition.cpp	2157	global	At	ModeFlow_ConfigBytes_addr	0x903a58	-	exact	ModeFlow_ConfigBytes	signed char	0
-site	src/game/core/transition.cpp	2166	global	At	MoveScript_TintRecords_addr + 0x180	0x7e0880	-	inside	MoveScript_TintRecords+0x180	unsigned char	0
+site	src/game/core/transition.cpp	1592	record	SetWord	rect + 2	-	-	-	-	-	0
+site	src/game/core/transition.cpp	1593	record	SetWord	rect + 4	-	-	-	-	-	0
+site	src/game/core/transition.cpp	1594	record	SetWord	rect + 6	-	-	-	-	-	0
+site	src/game/core/transition.cpp	1626	global	ULRest3g	rest_3g::at::kReturnZ	0x7e0920	-	inside	MoveScript_TintRecords+0x220	unsigned char	0
+site	src/game/core/transition.cpp	1627	global	ULRest3g	rest_3g::at::kReturnX	0x7e091c	-	inside	MoveScript_TintRecords+0x21c	unsigned char	0
+site	src/game/core/transition.cpp	1640	global	At	Field_ScriptFlags2_addr	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
+site	src/game/core/transition.cpp	1640	global	At	Field_ScriptFlags2_addr	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
+site	src/game/core/transition.cpp	1731	global	At	Cond_AngleFB_addr	0x929ecc	-	exact	Cond_AngleFB	unsigned long	0
+site	src/game/core/transition.cpp	2026	global	At	mode_flow::at::kClock	0x9040c8	-	none	-	-	0
+site	src/game/core/transition.cpp	2068	global	At	Gfx_UnpackScratch_addr + 0x1f006	0x903586	-	inside	Gfx_UnpackScratch+0x1f006	unsigned char	0
+site	src/game/core/transition.cpp	2118	global	At	Cond_AngleFB_addr	0x929ecc	-	exact	Cond_AngleFB	unsigned long	0
+site	src/game/core/transition.cpp	2123	global	At	Cond_AngleFB_addr	0x929ecc	-	exact	Cond_AngleFB	unsigned long	0
+site	src/game/core/transition.cpp	2127	global	At	Cond_AngleFB_addr	0x929ecc	-	exact	Cond_AngleFB	unsigned long	0
+site	src/game/core/transition.cpp	2132	global	At	Cond_AngleFB_addr	0x929ecc	-	exact	Cond_AngleFB	unsigned long	0
+site	src/game/core/transition.cpp	2159	global	At	mode_flow::at::kBootClear	0x9039e0	-	none	-	-	0
+site	src/game/core/transition.cpp	2160	global	At	Gfx_UnpackScratch_addr + 0x1f000	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
+site	src/game/core/transition.cpp	2160	global	At	ModeFlow_ButtonDefaults_addr	0x656aec	-	exact	ModeFlow_ButtonDefaults	unsigned long	0
+site	src/game/core/transition.cpp	2168	global	At	ModeFlow_ConfigBytes_addr	0x903a58	-	exact	ModeFlow_ConfigBytes	signed char	0
+site	src/game/core/transition.cpp	2177	global	At	MoveScript_TintRecords_addr + 0x180	0x7e0880	-	inside	MoveScript_TintRecords+0x180	unsigned char	0
 site	src/game/effect/effect.cpp	59	global	At	ObjTrio_addr + 0x10 + (actor & 0xFF) * battle_damage::at::kP	0x802d40	-	exact	ObjTrio	records::PartyMember	0
 site	src/game/effect/effect.cpp	61	global	At	Battle_Enemies_addr + 0x80 + ((actor & 0xFF) - 3) * battle_d	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
 site	src/game/effect/effect.cpp	98	global	At	ObjTrio_addr + member * battle_e5::at::kPartyStride	0x802d40	-	exact	ObjTrio	records::PartyMember	0
@@ -14481,6 +14481,7 @@ site	src/game/effect/effect_specks.cpp	89	record	SetWord	r + 2	-	via=Pool	-	-	-	
 site	src/game/effect/effect_specks.cpp	102	record	Long	S() + 0x3C	-	via=S	-	-	-	0
 site	src/game/effect/effect_specks.cpp	121	record	UL	speck + 4	-	param	-	-	-	0
 site	src/game/effect/effect_specks.cpp	121	record	UL	speck + 8	-	param	-	-	-	0
+site	src/game/effect/effect_x2e_fuzz.cpp	239	global	-	effect_2c::at::kPixels	0x92ec80	-	none	-	-	1
 site	src/game/effect/effect_x87c_fuzz.cpp	294	global	Mem	EffectKind30_Shards_addr + effect_3d::at::kTrailStride * i	0x92bf80	-	exact	EffectKind30_Shards	unsigned char	1
 site	src/game/effect/effect_x87c_fuzz.cpp	342	record	SetLong	e + 0x64	-	via=Rec	-	-	-	1
 site	src/game/effect/effect_x87c_fuzz.cpp	343	record	Long	e + 0x18	-	via=Rec	-	-	-	1
@@ -15097,43 +15098,43 @@ site	src/game/field/field_3.cpp	175	record	Bytes	rv::Bytes(s)	-	base=s	-	-	-	0
 site	src/game/field/field_3.cpp	207	record	At	AddressMoveCmds(Sprite_DirectionAngles) + direction * 2u	-	via=AddressMoveCmds	-	-	-	0
 site	src/game/field/field_3.cpp	385	global	At	Field_StepCountPrev_addr	0x8034e8	-	exact	Field_StepCountPrev	unsigned short	0
 site	src/game/field/field_3.cpp	385	global	At	Field_StepCount_addr	0x905b80	-	exact	Field_StepCount	unsigned short	0
-site	src/game/field/field_3.cpp	788	record	Word	object + 0x9C	-	param	-	-	-	0
-site	src/game/field/field_3.cpp	869	record	Long	descriptor + 0x10	-	base=Area_Descriptors	-	-	-	0
-site	src/game/field/field_3.cpp	870	record	At	scripts + 4u * obj->area_script	-	-	-	-	-	0
-site	src/game/field/field_3.cpp	926	record	Word	context + 8	-	param	-	-	-	0
-site	src/game/field/field_3.cpp	931	record	Long	descriptor + 4	-	base=Area_Descriptors	-	-	-	0
-site	src/game/field/field_3.cpp	932	record	At	scripts + 4u * (word & 0xFFF)	-	-	-	-	-	0
-site	src/game/field/field_3.cpp	934	record	Word	context + 8	-	param	-	-	-	0
-site	src/game/field/field_3.cpp	940	record	SetWord	context + 8	-	param	-	-	-	0
-site	src/game/field/field_3.cpp	944	global	At	AreaW1a_FocusObject_addr	0x903804	-	exact	AreaW1a_FocusObject	unsigned long	0
-site	src/game/field/field_3.cpp	963	global	At	BattleE1_Mode_addr	0x929f00	-	exact	BattleE1_Mode	unsigned char	0
-site	src/game/field/field_3.cpp	967	global	At	BattleE1_Mode_addr	0x929f00	-	exact	BattleE1_Mode	unsigned char	0
-site	src/game/field/field_3.cpp	1010	global	At	Field_DirectionSteps_addr	0x6697b0	-	exact	Field_DirectionSteps	long	0
-site	src/game/field/field_3.cpp	1012	record	Long	step + 4	-	stride=0x8	-	-	-	0
-site	src/game/field/field_3.cpp	1013	record	Word	object + 0x8E	-	param	-	-	-	0
-site	src/game/field/field_3.cpp	1016	record	Word	object + 0x92	-	param	-	-	-	0
-site	src/game/field/field_3.cpp	1253	record	Word	Sprite_Current + 0x14	-	base=Sprite_Current	-	-	-	0
-site	src/game/field/field_3.cpp	1325	global	At	kAsideRows	0x65f624	-	none	-	-	0
-site	src/game/field/field_3.cpp	1474	record	At	AddressMoveCmds(Field_DirectionSteps) + direction * 8u	-	via=AddressMoveCmds	-	-	-	0
-site	src/game/field/field_3.cpp	1475	record	Long	step + 4	-	base=Field_DirectionSteps;stride=0x8	-	-	-	0
-site	src/game/field/field_3.cpp	1489	record	Bytes	rv::Bytes(sprite)	-	base=sprite	-	-	-	0
-site	src/game/field/field_3.cpp	1491	record	SetLong	record + 0xC	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
-site	src/game/field/field_3.cpp	1492	record	SetLong	record + 8	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
-site	src/game/field/field_3.cpp	1493	record	SetLong	record + 4	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
-site	src/game/field/field_3.cpp	1498	record	Bytes	rv::Bytes(sprite)	-	base=sprite	-	-	-	0
-site	src/game/field/field_3.cpp	1499	record	SetLong	record + 4	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
-site	src/game/field/field_3.cpp	1499	record	Bytes	rv::Bytes(sprite)	-	base=sprite	-	-	-	0
-site	src/game/field/field_3.cpp	1500	record	SetLong	record + 8	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
-site	src/game/field/field_3.cpp	1500	record	Bytes	rv::Bytes(sprite)	-	base=sprite	-	-	-	0
+site	src/game/field/field_3.cpp	802	record	Word	object + 0x9C	-	param	-	-	-	0
+site	src/game/field/field_3.cpp	883	record	Long	descriptor + 0x10	-	base=Area_Descriptors	-	-	-	0
+site	src/game/field/field_3.cpp	884	record	At	scripts + 4u * obj->area_script	-	-	-	-	-	0
+site	src/game/field/field_3.cpp	940	record	Word	context + 8	-	param	-	-	-	0
+site	src/game/field/field_3.cpp	945	record	Long	descriptor + 4	-	base=Area_Descriptors	-	-	-	0
+site	src/game/field/field_3.cpp	946	record	At	scripts + 4u * (word & 0xFFF)	-	-	-	-	-	0
+site	src/game/field/field_3.cpp	948	record	Word	context + 8	-	param	-	-	-	0
+site	src/game/field/field_3.cpp	954	record	SetWord	context + 8	-	param	-	-	-	0
+site	src/game/field/field_3.cpp	958	global	At	AreaW1a_FocusObject_addr	0x903804	-	exact	AreaW1a_FocusObject	unsigned long	0
+site	src/game/field/field_3.cpp	977	global	At	BattleE1_Mode_addr	0x929f00	-	exact	BattleE1_Mode	unsigned char	0
+site	src/game/field/field_3.cpp	981	global	At	BattleE1_Mode_addr	0x929f00	-	exact	BattleE1_Mode	unsigned char	0
+site	src/game/field/field_3.cpp	1024	global	At	Field_DirectionSteps_addr	0x6697b0	-	exact	Field_DirectionSteps	long	0
+site	src/game/field/field_3.cpp	1026	record	Long	step + 4	-	stride=0x8	-	-	-	0
+site	src/game/field/field_3.cpp	1027	record	Word	object + 0x8E	-	param	-	-	-	0
+site	src/game/field/field_3.cpp	1030	record	Word	object + 0x92	-	param	-	-	-	0
+site	src/game/field/field_3.cpp	1267	record	Word	Sprite_Current + 0x14	-	base=Sprite_Current	-	-	-	0
+site	src/game/field/field_3.cpp	1339	global	At	kAsideRows	0x65f624	-	none	-	-	0
+site	src/game/field/field_3.cpp	1488	record	At	AddressMoveCmds(Field_DirectionSteps) + direction * 8u	-	via=AddressMoveCmds	-	-	-	0
+site	src/game/field/field_3.cpp	1489	record	Long	step + 4	-	base=Field_DirectionSteps;stride=0x8	-	-	-	0
+site	src/game/field/field_3.cpp	1503	record	Bytes	rv::Bytes(sprite)	-	base=sprite	-	-	-	0
 site	src/game/field/field_3.cpp	1505	record	SetLong	record + 0xC	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
-site	src/game/field/field_3.cpp	1506	record	Bytes	rv::Bytes(sprite)	-	base=sprite	-	-	-	0
-site	src/game/field/field_3.cpp	1519	record	SetLong	Sprite_Current + at	-	base=Sprite_Current	-	-	-	0
-site	src/game/field/field_3.cpp	1519	record	Long	other + at	-	base=Sprite_ObjectsExtra	-	-	-	0
-site	src/game/field/field_3.cpp	1521	record	SetLong	Sprite_Current + at	-	base=Sprite_Current	-	-	-	0
-site	src/game/field/field_3.cpp	1521	record	Long	other + at	-	base=Sprite_ObjectsExtra	-	-	-	0
-site	src/game/field/field_3.cpp	1674	record	Long	r + 4	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
-site	src/game/field/field_3.cpp	1676	record	Long	r + 8	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
-site	src/game/field/field_3.cpp	1681	record	Long	r + 0xC	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
+site	src/game/field/field_3.cpp	1506	record	SetLong	record + 8	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
+site	src/game/field/field_3.cpp	1507	record	SetLong	record + 4	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
+site	src/game/field/field_3.cpp	1512	record	Bytes	rv::Bytes(sprite)	-	base=sprite	-	-	-	0
+site	src/game/field/field_3.cpp	1513	record	SetLong	record + 4	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
+site	src/game/field/field_3.cpp	1513	record	Bytes	rv::Bytes(sprite)	-	base=sprite	-	-	-	0
+site	src/game/field/field_3.cpp	1514	record	SetLong	record + 8	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
+site	src/game/field/field_3.cpp	1514	record	Bytes	rv::Bytes(sprite)	-	base=sprite	-	-	-	0
+site	src/game/field/field_3.cpp	1519	record	SetLong	record + 0xC	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
+site	src/game/field/field_3.cpp	1520	record	Bytes	rv::Bytes(sprite)	-	base=sprite	-	-	-	0
+site	src/game/field/field_3.cpp	1533	record	SetLong	Sprite_Current + at	-	base=Sprite_Current	-	-	-	0
+site	src/game/field/field_3.cpp	1533	record	Long	other + at	-	base=Sprite_ObjectsExtra	-	-	-	0
+site	src/game/field/field_3.cpp	1535	record	SetLong	Sprite_Current + at	-	base=Sprite_Current	-	-	-	0
+site	src/game/field/field_3.cpp	1535	record	Long	other + at	-	base=Sprite_ObjectsExtra	-	-	-	0
+site	src/game/field/field_3.cpp	1688	record	Long	r + 4	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
+site	src/game/field/field_3.cpp	1690	record	Long	r + 8	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
+site	src/game/field/field_3.cpp	1695	record	Long	r + 0xC	-	base=MoveScript_PartyRecords;stride=0x10	-	-	-	0
 site	src/game/field/field_4.cpp	89	global	At	event_leader::at::kFormation	0x6608f6	-	none	-	-	0
 site	src/game/field/field_4.cpp	94	global	At	event_leader::at::kFormation	0x6608f6	-	none	-	-	0
 site	src/game/field/field_4.cpp	140	global	At	MoveCmd_F9Steps_addr	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
@@ -16050,165 +16051,165 @@ site	src/game/field/field_trigger_01.cpp	81	global	Row	at::kTextRow3	0x904d40	-	
 site	src/game/field/field_trigger_01.cpp	90	global	Row	at::kTextRow0	0x904ce0	-	exact	Text_Records	-	0
 site	src/game/field/field_trigger_01.cpp	91	global	Row	at::kTextRow1	0x904d00	-	none	-	-	0
 site	src/game/field/field_trigger_01.cpp	92	global	Row	at::kTextRow2	0x904d20	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	99	global	At	effect_1e::at::kPools	0x803580	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	238	global	BEffect1f	at::kRecord6	0x7e14e0	-	inside	Effect_Objects+0x300	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	266	global	BEffect1f	at::kAccessoryIds	0x9042d4	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	269	global	BEffect1f	at::kAccessoryKind	0x658462	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	305	global	-	field_e1::at::kPools	0x803580	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	445	record	Long	p + at	-	-	-	-	-	0
-site	src/game/field/fishing_panel.cpp	447	record	SetLong	p + at	-	-	-	-	-	0
-site	src/game/field/fishing_panel.cpp	449	record	Word	p + at	-	-	-	-	-	0
-site	src/game/field/fishing_panel.cpp	457	global	At	Fish_Kinds_addr + kKindStride * kind + at	0x66a690	-	exact	Fish_Kinds	unsigned char	0
-site	src/game/field/fishing_panel.cpp	459	global	At	Fish_Kinds_addr + kKindStride * kind + at	0x66a690	-	exact	Fish_Kinds	unsigned char	0
-site	src/game/field/fishing_panel.cpp	461	global	At	kDirAnims	0x660340	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	463	global	At	kDirAnims	0x660340	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	577	global	B	kItemA	0x904130	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	620	global	B	kItemA	0x904130	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	684	global	At	kPools	0x803580	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	719	global	Pool	at::kPoolWord00	0x803600	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	746	global	Pool	at::kPoolWord00	0x803600	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	854	global	L	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	855	global	SetL	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	864	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	868	global	L	at::kEff0X	0x7e1214	-	inside	Effect_Objects+0x34	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	870	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	894	global	SetL	at::kCounter	0x6bc70c	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	943	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	944	global	SetL	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	959	record	Bytes	rv::Bytes(Effect_Objects)	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	966	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	967	global	SetL	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	968	record	Long	r + 8	-	via=RecordB	-	-	-	0
-site	src/game/field/fishing_panel.cpp	972	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	973	global	SetL	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	974	record	Long	RecordB() + 8	-	via=RecordB	-	-	-	0
-site	src/game/field/fishing_panel.cpp	977	raw	B	0x903850	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/field/fishing_panel.cpp	978	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	982	global	SetL	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	983	record	Long	r + 8	-	via=RecordB	-	-	-	0
-site	src/game/field/fishing_panel.cpp	988	global	SetL	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	989	record	Long	r + 4	-	via=RecordB	-	-	-	0
-site	src/game/field/fishing_panel.cpp	992	raw	B	0x903850	0x903850	-	exact	SharedScratch	records::SharedScratch	0
-site	src/game/field/fishing_panel.cpp	995	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	996	global	SetL	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	997	record	Long	r + 8	-	via=RecordB	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1002	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	1003	global	SetL	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	1010	global	L	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	1019	global	L	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	1020	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	1111	global	SetL	at::kEff5Frame	0x7e1470	-	inside	Effect_Objects+0x290	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	1113	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1113	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1119	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1119	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1121	global	SetL	at::kEff5Frame	0x7e1470	-	inside	Effect_Objects+0x290	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	1130	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1130	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1138	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1138	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1146	global	SetL	at::kEff5Frame	0x7e1470	-	inside	Effect_Objects+0x290	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	1149	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1149	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1159	global	SetL	at::kEff5Frame	0x7e1470	-	inside	Effect_Objects+0x290	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	1162	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1162	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1168	global	SetL	at::kEff5Frame	0x7e1470	-	inside	Effect_Objects+0x290	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	1180	global	SetL	at::kEff5Frame	0x7e1470	-	inside	Effect_Objects+0x290	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	1184	global	SetL	at::kEff5Frame	0x7e1470	-	inside	Effect_Objects+0x290	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	1204	global	B	at::kBestCounts	0x9040ec	-	exact	Fish_RecordSizes	unsigned char	0
-site	src/game/field/fishing_panel.cpp	1228	global	B	at::kKindSounds	0x66a6ad	-	inside	Fish_Kinds+0x1d	unsigned char	0
-site	src/game/field/fishing_panel.cpp	1295	record	Word	p + 0x9C	-	via=Picked	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1444	global	At	effect_1e::at::kPools	0x803580	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1444	global	At	effect_1e::at::kPools	0x803580	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1655	record	Bytes	rv::Bytes(&Effect_Objects[6])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1679	global	At	at::kPoolWord20	0x803620	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1679	global	At	effect_1e::at::kPools	0x803580	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1680	global	At	at::kPoolWord40	0x803640	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1680	global	At	effect_1e::at::kPools	0x803580	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1681	global	At	at::kPoolWord5E	0x80365e	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1681	global	At	effect_1e::at::kPools	0x803580	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1712	global	-	at::kLabelA	0x803622	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1712	global	-	at::kLabelB	0x803624	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1752	global	-	at::kLabelA	0x803622	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1752	global	-	at::kLabelB	0x803624	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1755	global	BEffect1f	at::kExtraAccessory	0x904130	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1792	global	Label	at::kListLabelA	0x803626	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1797	global	BEffect1f	at::kExtraAccessory	0x904130	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1799	global	BEffect1f	at::kExtraAccessory	0x904130	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1822	global	Label	at::kListLabelB	0x803628	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1835	global	BEffect1f	at::kAccessoryIds	0x9042d4	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1923	global	At	kPools	0x803580	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1930	record	Bytes	rv::Bytes(&Effect_Objects[6])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1936	global	WRest1g	kEff6Shown	0x7e151e	-	inside	Effect_Objects+0x33e	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	1938	record	Bytes	rv::Bytes(&Effect_Objects[6])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1955	global	At	kPools	0x803580	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	1956	record	Bytes	rv::Bytes(&Effect_Objects[6])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	100	global	At	effect_1e::at::kPools	0x803580	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	239	global	BEffect1f	at::kRecord6	0x7e14e0	-	inside	Effect_Objects+0x300	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	267	global	BEffect1f	at::kAccessoryIds	0x9042d4	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	270	global	BEffect1f	at::kAccessoryKind	0x658462	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	306	global	-	field_e1::at::kPools	0x803580	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	446	record	Long	p + at	-	-	-	-	-	0
+site	src/game/field/fishing_panel.cpp	448	record	SetLong	p + at	-	-	-	-	-	0
+site	src/game/field/fishing_panel.cpp	450	record	Word	p + at	-	-	-	-	-	0
+site	src/game/field/fishing_panel.cpp	458	global	At	Fish_Kinds_addr + kKindStride * kind + at	0x66a690	-	exact	Fish_Kinds	unsigned char	0
+site	src/game/field/fishing_panel.cpp	460	global	At	Fish_Kinds_addr + kKindStride * kind + at	0x66a690	-	exact	Fish_Kinds	unsigned char	0
+site	src/game/field/fishing_panel.cpp	462	global	At	kDirAnims	0x660340	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	464	global	At	kDirAnims	0x660340	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	578	global	B	kItemA	0x904130	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	621	global	B	kItemA	0x904130	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	685	global	At	kPools	0x803580	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	720	global	Pool	at::kPoolWord00	0x803600	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	747	global	Pool	at::kPoolWord00	0x803600	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	855	global	L	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	856	global	SetL	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	865	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	869	global	L	at::kEff0X	0x7e1214	-	inside	Effect_Objects+0x34	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	871	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	895	global	SetL	at::kCounter	0x6bc70c	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	944	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	945	global	SetL	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	960	record	Bytes	rv::Bytes(Effect_Objects)	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	967	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	968	global	SetL	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	969	record	Long	r + 8	-	via=RecordB	-	-	-	0
+site	src/game/field/fishing_panel.cpp	973	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	974	global	SetL	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	975	record	Long	RecordB() + 8	-	via=RecordB	-	-	-	0
+site	src/game/field/fishing_panel.cpp	978	raw	B	0x903850	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/field/fishing_panel.cpp	979	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	983	global	SetL	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	984	record	Long	r + 8	-	via=RecordB	-	-	-	0
+site	src/game/field/fishing_panel.cpp	989	global	SetL	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	990	record	Long	r + 4	-	via=RecordB	-	-	-	0
+site	src/game/field/fishing_panel.cpp	993	raw	B	0x903850	0x903850	-	exact	SharedScratch	records::SharedScratch	0
+site	src/game/field/fishing_panel.cpp	996	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	997	global	SetL	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	998	record	Long	r + 8	-	via=RecordB	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1003	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	1004	global	SetL	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	1011	global	L	at::kEff0StepY	0x7e11f0	-	inside	Effect_Objects+0x10	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	1020	global	L	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	1021	global	SetL	at::kEff0StepX	0x7e11ec	-	inside	Effect_Objects+0xc	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	1112	global	SetL	at::kEff5Frame	0x7e1470	-	inside	Effect_Objects+0x290	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	1114	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1114	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1120	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1120	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1122	global	SetL	at::kEff5Frame	0x7e1470	-	inside	Effect_Objects+0x290	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	1131	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1131	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1139	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1139	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1147	global	SetL	at::kEff5Frame	0x7e1470	-	inside	Effect_Objects+0x290	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	1150	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1150	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1160	global	SetL	at::kEff5Frame	0x7e1470	-	inside	Effect_Objects+0x290	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	1163	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1163	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1169	global	SetL	at::kEff5Frame	0x7e1470	-	inside	Effect_Objects+0x290	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	1181	global	SetL	at::kEff5Frame	0x7e1470	-	inside	Effect_Objects+0x290	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	1185	global	SetL	at::kEff5Frame	0x7e1470	-	inside	Effect_Objects+0x290	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	1205	global	B	at::kBestCounts	0x9040ec	-	exact	Fish_RecordSizes	unsigned char	0
+site	src/game/field/fishing_panel.cpp	1229	global	B	at::kKindSounds	0x66a6ad	-	inside	Fish_Kinds+0x1d	unsigned char	0
+site	src/game/field/fishing_panel.cpp	1296	record	Word	p + 0x9C	-	via=Picked	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1445	global	At	effect_1e::at::kPools	0x803580	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1445	global	At	effect_1e::at::kPools	0x803580	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1666	record	Bytes	rv::Bytes(&Effect_Objects[6])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1690	global	At	at::kPoolWord20	0x803620	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1690	global	At	effect_1e::at::kPools	0x803580	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1691	global	At	at::kPoolWord40	0x803640	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1691	global	At	effect_1e::at::kPools	0x803580	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1692	global	At	at::kPoolWord5E	0x80365e	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1692	global	At	effect_1e::at::kPools	0x803580	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1723	global	-	at::kLabelA	0x803622	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1723	global	-	at::kLabelB	0x803624	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1763	global	-	at::kLabelA	0x803622	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1763	global	-	at::kLabelB	0x803624	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1766	global	BEffect1f	at::kExtraAccessory	0x904130	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1803	global	Label	at::kListLabelA	0x803626	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1808	global	BEffect1f	at::kExtraAccessory	0x904130	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1810	global	BEffect1f	at::kExtraAccessory	0x904130	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1833	global	Label	at::kListLabelB	0x803628	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1846	global	BEffect1f	at::kAccessoryIds	0x9042d4	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1934	global	At	kPools	0x803580	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	1941	record	Bytes	rv::Bytes(&Effect_Objects[6])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1947	global	WRest1g	kEff6Shown	0x7e151e	-	inside	Effect_Objects+0x33e	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	1949	record	Bytes	rv::Bytes(&Effect_Objects[6])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1966	global	At	kPools	0x803580	-	none	-	-	0
 site	src/game/field/fishing_panel.cpp	1967	record	Bytes	rv::Bytes(&Effect_Objects[6])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	1972	global	WRest1g	kEff6Page	0x7e151c	-	inside	Effect_Objects+0x33c	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	1973	global	SetW	kEff6Page	0x7e151c	-	inside	Effect_Objects+0x33c	records::EffectObject	0
-site	src/game/field/fishing_panel.cpp	1974	record	Bytes	rv::Bytes(&Effect_Objects[6])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2068	global	B	kDrawMode	0x93985c	-	exact	Effect1g_TradeState	unsigned char	0
-site	src/game/field/fishing_panel.cpp	2069	global	B	kDrawMode	0x93985c	-	exact	Effect1g_TradeState	unsigned char	0
-site	src/game/field/fishing_panel.cpp	2070	global	B	kDrawMode	0x93985c	-	exact	Effect1g_TradeState	unsigned char	0
-site	src/game/field/fishing_panel.cpp	2131	global	B	kItemA	0x904130	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	2140	record	Bytes	rv::Bytes(&Effect_Objects[3])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2189	record	Bytes	rv::Bytes(Effect_Objects)	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2192	global	B	kComboStep	0x6bc70c	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	2195	global	B	kComboTimer	0x6bc710	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	2195	global	B	kComboTimer	0x6bc710	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	2199	global	B	kComboTimer	0x6bc710	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	2201	global	B	kComboTimer	0x6bc710	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	2202	global	B	kComboStep	0x6bc70c	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	2207	global	B	kComboTimer	0x6bc710	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	2209	global	B	kComboTimer	0x6bc710	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	2210	global	B	kComboStep	0x6bc70c	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	2217	global	B	kComboTimer	0x6bc710	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	2218	global	B	kComboStep	0x6bc70c	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	2222	record	At	row + 4	-	-	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2226	record	Bytes	rv::Bytes(Effect_Objects)	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2227	record	Bytes	rv::Bytes(Effect_Objects)	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2230	global	B	kComboStep	0x6bc70c	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	2231	global	B	kComboTimer	0x6bc710	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	2256	global	At	kSpotCounts	0x66a9cc	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	2274	record	Word	am + 0x9C	-	via=AM	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1978	record	Bytes	rv::Bytes(&Effect_Objects[6])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	1983	global	WRest1g	kEff6Page	0x7e151c	-	inside	Effect_Objects+0x33c	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	1984	global	SetW	kEff6Page	0x7e151c	-	inside	Effect_Objects+0x33c	records::EffectObject	0
+site	src/game/field/fishing_panel.cpp	1985	record	Bytes	rv::Bytes(&Effect_Objects[6])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	2079	global	B	kDrawMode	0x93985c	-	exact	Effect1g_TradeState	unsigned char	0
+site	src/game/field/fishing_panel.cpp	2080	global	B	kDrawMode	0x93985c	-	exact	Effect1g_TradeState	unsigned char	0
+site	src/game/field/fishing_panel.cpp	2081	global	B	kDrawMode	0x93985c	-	exact	Effect1g_TradeState	unsigned char	0
+site	src/game/field/fishing_panel.cpp	2142	global	B	kItemA	0x904130	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	2151	record	Bytes	rv::Bytes(&Effect_Objects[3])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	2200	record	Bytes	rv::Bytes(Effect_Objects)	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	2203	global	B	kComboStep	0x6bc70c	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	2206	global	B	kComboTimer	0x6bc710	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	2206	global	B	kComboTimer	0x6bc710	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	2210	global	B	kComboTimer	0x6bc710	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	2212	global	B	kComboTimer	0x6bc710	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	2213	global	B	kComboStep	0x6bc70c	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	2218	global	B	kComboTimer	0x6bc710	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	2220	global	B	kComboTimer	0x6bc710	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	2221	global	B	kComboStep	0x6bc70c	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	2228	global	B	kComboTimer	0x6bc710	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	2229	global	B	kComboStep	0x6bc70c	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	2233	record	At	row + 4	-	-	-	-	-	0
+site	src/game/field/fishing_panel.cpp	2237	record	Bytes	rv::Bytes(Effect_Objects)	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	2238	record	Bytes	rv::Bytes(Effect_Objects)	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	2241	global	B	kComboStep	0x6bc70c	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	2242	global	B	kComboTimer	0x6bc710	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	2267	global	At	kSpotCounts	0x66a9cc	-	none	-	-	0
 site	src/game/field/fishing_panel.cpp	2285	record	Word	am + 0x9C	-	via=AM	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2298	record	Word	am + 0x9C	-	via=AM	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2301	record	Word	am2 + 0x98	-	via=AM	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2306	record	Word	AM() + 0x9C	-	via=AM	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2311	record	Word	am + 0x9C	-	via=AM	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2519	record	Bytes	rv::Bytes(Effect_Objects)	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2619	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2708	record	At	chances + 4 * tier	-	-	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2932	global	At	kS6Frames	0x660364	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	2949	record	Word	am + 0x9A	-	via=AM	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2953	record	Word	am + 0x98	-	via=AM	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2987	record	Word	s + 0x14	-	via=S	-	-	-	0
-site	src/game/field/fishing_panel.cpp	2998	global	At	MoveCmd_F9Steps_addr + 8u * s[8]	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
-site	src/game/field/fishing_panel.cpp	3000	global	At	MoveCmd_F9Steps_addr + 4 + 8u * s[8]	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
-site	src/game/field/fishing_panel.cpp	3040	record	At	at - 4	-	-	-	-	-	0
-site	src/game/field/fishing_panel.cpp	3058	record	Bytes	rv::Bytes(Effect_Objects)	-	base=Effect_Objects	-	-	-	0
-site	src/game/field/fishing_panel.cpp	3171	global	BEffect1f	effect_1f::at::kKindCounts	0x9040ec	-	exact	Fish_RecordSizes	unsigned char	0
-site	src/game/field/fishing_panel.cpp	3262	record	SetWord	p + 0x16	-	via=DrawSprite	-	-	-	0
-site	src/game/field/fishing_panel.cpp	3281	global	At	scenario_harness::at::kTextBuffer	0x904ba0	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	3283	global	At	AreaW0b_ItemNameKey_addr	0x669cd8	-	exact	AreaW0b_ItemNameKey	unsigned long	0
-site	src/game/field/fishing_panel.cpp	3288	global	At	at::kKindNames	0x656ff8	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	3293	global	At	at::kCountFormat	0x64e324	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	3298	global	At	at::kCountFormat	0x64e324	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	3337	global	At	scenario_harness::at::kTextBuffer	0x904ba0	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	3338	global	At	at::kTotalFormat	0x64add8	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	3350	global	PoolText	field_e1::at::kPools	0x803580	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	3363	record	SetLong	p + 8	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/field/fishing_panel.cpp	3364	record	SetLong	p + 0xC	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/field/fishing_panel.cpp	3365	record	SetLong	p + 0x14	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/field/fishing_panel.cpp	3366	record	SetLong	p + 0x18	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/field/fishing_panel.cpp	3378	global	PoolText	field_e1::at::kPools	0x803580	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	3379	global	PoolText	field_e1::at::kPools	0x803580	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	3380	global	PoolText	field_e1::at::kPools	0x803580	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	3389	global	PoolText	field_e1::at::kPools	0x803580	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	3390	global	PoolText	field_e1::at::kPools	0x803580	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	3400	global	BFieldE1	at::kItemCounts	0x904354	-	none	-	-	0
-site	src/game/field/fishing_panel.cpp	3400	global	BFieldE1	at::kItemIds	0x904154	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	2296	record	Word	am + 0x9C	-	via=AM	-	-	-	0
+site	src/game/field/fishing_panel.cpp	2309	record	Word	am + 0x9C	-	via=AM	-	-	-	0
+site	src/game/field/fishing_panel.cpp	2312	record	Word	am2 + 0x98	-	via=AM	-	-	-	0
+site	src/game/field/fishing_panel.cpp	2317	record	Word	AM() + 0x9C	-	via=AM	-	-	-	0
+site	src/game/field/fishing_panel.cpp	2322	record	Word	am + 0x9C	-	via=AM	-	-	-	0
+site	src/game/field/fishing_panel.cpp	2530	record	Bytes	rv::Bytes(Effect_Objects)	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	2630	record	Bytes	rv::Bytes(&Effect_Objects[5])	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	2719	record	At	chances + 4 * tier	-	-	-	-	-	0
+site	src/game/field/fishing_panel.cpp	2943	global	At	kS6Frames	0x660364	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	2960	record	Word	am + 0x9A	-	via=AM	-	-	-	0
+site	src/game/field/fishing_panel.cpp	2964	record	Word	am + 0x98	-	via=AM	-	-	-	0
+site	src/game/field/fishing_panel.cpp	2998	record	Word	s + 0x14	-	via=S	-	-	-	0
+site	src/game/field/fishing_panel.cpp	3009	global	At	MoveCmd_F9Steps_addr + 8u * s[8]	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
+site	src/game/field/fishing_panel.cpp	3011	global	At	MoveCmd_F9Steps_addr + 4 + 8u * s[8]	0x6696dc	-	exact	MoveCmd_F9Steps	long	0
+site	src/game/field/fishing_panel.cpp	3051	record	At	at - 4	-	-	-	-	-	0
+site	src/game/field/fishing_panel.cpp	3069	record	Bytes	rv::Bytes(Effect_Objects)	-	base=Effect_Objects	-	-	-	0
+site	src/game/field/fishing_panel.cpp	3182	global	BEffect1f	effect_1f::at::kKindCounts	0x9040ec	-	exact	Fish_RecordSizes	unsigned char	0
+site	src/game/field/fishing_panel.cpp	3285	record	SetWord	p + 0x16	-	via=DrawSprite	-	-	-	0
+site	src/game/field/fishing_panel.cpp	3304	global	At	scenario_harness::at::kTextBuffer	0x904ba0	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	3306	global	At	AreaW0b_ItemNameKey_addr	0x669cd8	-	exact	AreaW0b_ItemNameKey	unsigned long	0
+site	src/game/field/fishing_panel.cpp	3311	global	At	at::kKindNames	0x656ff8	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	3316	global	At	at::kCountFormat	0x64e324	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	3321	global	At	at::kCountFormat	0x64e324	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	3360	global	At	scenario_harness::at::kTextBuffer	0x904ba0	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	3361	global	At	at::kTotalFormat	0x64add8	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	3373	global	PoolText	field_e1::at::kPools	0x803580	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	3386	record	SetLong	p + 8	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/field/fishing_panel.cpp	3387	record	SetLong	p + 0xC	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/field/fishing_panel.cpp	3388	record	SetLong	p + 0x14	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/field/fishing_panel.cpp	3389	record	SetLong	p + 0x18	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/field/fishing_panel.cpp	3401	global	PoolText	field_e1::at::kPools	0x803580	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	3402	global	PoolText	field_e1::at::kPools	0x803580	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	3403	global	PoolText	field_e1::at::kPools	0x803580	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	3412	global	PoolText	field_e1::at::kPools	0x803580	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	3413	global	PoolText	field_e1::at::kPools	0x803580	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	3423	global	BFieldE1	at::kItemCounts	0x904354	-	none	-	-	0
+site	src/game/field/fishing_panel.cpp	3423	global	BFieldE1	at::kItemIds	0x904154	-	none	-	-	0
 site	src/game/field/inventory_ops_fuzz.cpp	82	global	At	Encounter_Slots_addr + at::kEnemyStride * k	0x939f00	-	exact	Encounter_Slots	records::EncounterSlot	1
 site	src/game/field/inventory_ops_fuzz.cpp	83	global	At	CharacterRecords_addr + at::kRecordSize * i	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
 site	src/game/field/inventory_ops_fuzz.cpp	87	global	At	at::kScratchSprite	0x6bdff0	-	none	-	-	1
@@ -29107,8 +29108,8 @@ const	kDirectionAnimations	0x65f5bc	data	1	src/game/sprite_pose.h:22(sprite_pose
 const	kPaceTable	0x65f5dc	data	2	src/game/field/field_3.cpp:217(object_kinds::(anon));src/game/field/object_kinds.cpp:36((anon))	-	-	none	-	module
 const	kAsideRows	0x65f624	data	1	src/game/field/field_3.cpp:209((anon))	-	-	none	-	module
 const	kControlStates	0x65f99c	data	1	src/game/member_sprites_callees.h:26(member_sprites::at)	-	-	none	-	at
-const	kDirAnims	0x660340	data	1	src/game/field/fishing_panel.cpp:417((anon))	-	-	none	-	module
-const	kS6Frames	0x660364	data	1	src/game/field/fishing_panel.cpp:419((anon))	-	-	none	-	module
+const	kDirAnims	0x660340	data	1	src/game/field/fishing_panel.cpp:418((anon))	-	-	none	-	module
+const	kS6Frames	0x660364	data	1	src/game/field/fishing_panel.cpp:420((anon))	-	-	none	-	module
 const	kAnimationRemap	0x6608d8	data	1	src/game/field_event_callees.h:28(field_event::at)	-	-	none	-	at
 const	kFormation	0x6608f6	data	1	src/game/event_leader_callees.h:30(event_leader::at)	-	-	none	-	at
 const	kStepSounds	0x660960	data	1	src/game/event_ops_callees.h:62(event_ops::at)	-	-	none	-	at
@@ -29252,7 +29253,7 @@ const	kCellDelta	0x66971c	data	5	src/game/area_w1a_callees.h:71(area_w1a::at);sr
 const	kCellOffsets	0x66971c	data	1	src/game/member_sprites_callees.h:32(member_sprites::at)	-	-	none	-	at
 const	kCellOffsets	0x66971c	data	2	src/game/field/field_core.cpp:183((anon));src/game/field/rest_1f_fuzz.cpp:141(rest_1f::(anon))	-	-	none	-	module
 const	kDirPairs	0x66971c	data	1	src/game/field_e1_callees.h:54(field_e1::at)	-	-	none	-	at
-const	kF9StepsEnd	0x669720	data	1	src/game/field/fishing_panel.cpp:422((anon))	-	-	none	-	module
+const	kF9StepsEnd	0x669720	data	1	src/game/field/fishing_panel.cpp:423((anon))	-	-	none	-	module
 const	kEffectState	0x66972c	data	2	src/game/scena_sc13_callees.h:101(scena_sc13::at);src/game/scena_sc6_callees.h:90(scena_sc6::at)	Character_IndexById	data	exact	unsigned char	at
 const	kEffectState	0x66972c	data	2	src/game/field/field_ability_2.cpp:490((anon));src/game/menu/window.cpp:75((anon))	Character_IndexById	data	exact	unsigned char	module
 const	kEffectStates	0x66972c	data	1	src/game/area_w2e_callees.h:92(area_w2e::at)	Character_IndexById	data	exact	unsigned char	at
@@ -29323,11 +29324,11 @@ const	kPadNames	0x66a368	data	1	src/game/rest_4f_callees.h:54(rest_4f::at)	-	-	n
 const	kElementGlyphs	0x66a398	data	1	src/game/magic/identify.cpp:66((anon))	-	-	none	-	module
 const	kText1	0x66a3e0	data	1	src/game/magic/identify.cpp:51((anon))	-	-	none	-	module
 const	kText2	0x66a3e8	data	1	src/game/magic/identify.cpp:53((anon))	-	-	none	-	module
-const	kComboTable	0x66a4c8	data	1	src/game/field/fishing_panel.cpp:411((anon))	-	-	none	-	module
-const	kRecordsA	0x66a4e8	data	1	src/game/field/fishing_panel.cpp:413((anon))	-	-	none	-	module
-const	kRecordsB	0x66a528	data	1	src/game/field/fishing_panel.cpp:415((anon))	-	-	none	-	module
+const	kComboTable	0x66a4c8	data	1	src/game/field/fishing_panel.cpp:412((anon))	-	-	none	-	module
+const	kRecordsA	0x66a4e8	data	1	src/game/field/fishing_panel.cpp:414((anon))	-	-	none	-	module
+const	kRecordsB	0x66a528	data	1	src/game/field/fishing_panel.cpp:416((anon))	-	-	none	-	module
 const	kKindSounds	0x66a6ad	data	1	src/game/effect_1e_callees.h:38(effect_1e::at)	-	-	inside	unsigned char	at
-const	kSpotCounts	0x66a9cc	data	2	src/game/field/fishing_panel.cpp:409((anon));src/game/field/rest_1g_fuzz.cpp:170(rest_1g::(anon))	-	-	none	-	module
+const	kSpotCounts	0x66a9cc	data	2	src/game/field/fishing_panel.cpp:410((anon));src/game/field/rest_1g_fuzz.cpp:170(rest_1g::(anon))	-	-	none	-	module
 const	kTradeRecords	0x66ab58	data	2	src/game/effect_1g_callees.h:26(effect_1g::at);src/game/field_e2_callees.h:125(field_e2::at)	-	-	none	-	at
 const	kTradeNeeds	0x66ab5a	data	1	src/game/menu/item_trade.cpp:234((anon))	-	-	none	-	module
 const	kTradeIndex	0x66ad10	data	2	src/game/effect_1g_callees.h:25(effect_1g::at);src/game/field_e2_callees.h:124(field_e2::at)	-	-	none	-	at
@@ -29487,9 +29488,9 @@ const	kBanksAt	0x6bc5a4	data	1	src/game/platform/display_env_fuzz.cpp:70(display
 const	kTrackRing	0x6bc644	data	1	src/game/effect_6d_callees.h:27(effect_6d::at)	-	-	none	-	at
 const	kTrackHeads	0x6bc704	data	1	src/game/effect_6d_callees.h:30(effect_6d::at)	-	-	none	-	at
 const	kChoice	0x6bc709	data	1	src/game/effect_1e_callees.h:31(effect_1e::at)	Effect1e_Choice	data	exact	unsigned char	at
-const	kComboStep	0x6bc70c	data	2	src/game/field/fishing_panel.cpp:387((anon));src/game/field/rest_1g_fuzz.cpp:170(rest_1g::(anon))	-	-	none	-	module
+const	kComboStep	0x6bc70c	data	2	src/game/field/fishing_panel.cpp:388((anon));src/game/field/rest_1g_fuzz.cpp:170(rest_1g::(anon))	-	-	none	-	module
 const	kCounter	0x6bc70c	data	1	src/game/effect_1e_callees.h:32(effect_1e::at)	-	-	none	-	at
-const	kComboTimer	0x6bc710	data	2	src/game/field/fishing_panel.cpp:389((anon));src/game/field/rest_1g_fuzz.cpp:170(rest_1g::(anon))	-	-	none	-	module
+const	kComboTimer	0x6bc710	data	2	src/game/field/fishing_panel.cpp:390((anon));src/game/field/rest_1g_fuzz.cpp:170(rest_1g::(anon))	-	-	none	-	module
 const	kShakeShift	0x6bc740	data	1	src/game/scenario/scena_sc15_fuzz.cpp:72(scena_sc15::(anon))	Scena15_Bytes	data	exact	unsigned char	module
 const	kKept	0x6bc742	data	1	src/game/scenario/scena_15_2.cpp:99((anon))	-	-	inside	unsigned char	module
 const	kSlot	0x6bc743	data	1	src/game/scenario/scena_sc15_fuzz.cpp:72(scena_sc15::(anon))	-	-	inside	unsigned char	module
@@ -29640,15 +29641,15 @@ const	kEffectObjects	0x7e11e0	data	1	src/hook/span_words.h:137(bof3::span_words)
 const	kEffects	0x7e11e0	data	7	src/game/scena_sc12_callees.h:53(scena_sc12::at);src/game/scena_sc13_callees.h:60(scena_sc13::at);src/game/scena_sc5_callees.h:69(scena_sc5::at);src/game/scena_sc6_callees.h:71(scena_sc6::at);src/game/scena_sc9a_callees.h:55(scena_sc9a::at);src/game/scena_sc9b_callees.h:53(scena_sc9b::at);src/game/scenario_harness.h:76(scenario_harness::at)	Effect_Objects	data	exact	records::EffectObject	at
 const	kRecord0	0x7e11e0	data	1	src/game/effect_1a_callees.h:83(effect_1a::at)	Effect_Objects	data	exact	records::EffectObject	at
 const	kEff0StepX	0x7e11ec	data	1	src/game/effect_1e_callees.h:48(effect_1e::at)	-	-	inside	records::EffectObject	at
-const	kEff0StepX	0x7e11ec	data	1	src/game/field/fishing_panel.cpp:355((anon))	-	-	inside	records::EffectObject	module
+const	kEff0StepX	0x7e11ec	data	1	src/game/field/fishing_panel.cpp:356((anon))	-	-	inside	records::EffectObject	module
 const	kEff0StepY	0x7e11f0	data	1	src/game/effect_1e_callees.h:49(effect_1e::at)	-	-	inside	records::EffectObject	at
-const	kEff0StepY	0x7e11f0	data	1	src/game/field/fishing_panel.cpp:357((anon))	-	-	inside	records::EffectObject	module
+const	kEff0StepY	0x7e11f0	data	1	src/game/field/fishing_panel.cpp:358((anon))	-	-	inside	records::EffectObject	module
 const	kEff0X	0x7e1214	data	1	src/game/effect_1e_callees.h:51(effect_1e::at)	-	-	inside	records::EffectObject	at
 const	kRecord2	0x7e12e0	data	1	src/game/effect_1a_callees.h:84(effect_1a::at)	-	-	inside	records::EffectObject	at
 const	kRecord3	0x7e1360	data	1	src/game/effect_1a_callees.h:85(effect_1a::at)	-	-	inside	records::EffectObject	at
 const	kEff5Frame	0x7e1470	data	1	src/game/effect_1e_callees.h:63(effect_1e::at)	-	-	inside	records::EffectObject	at
-const	kEff5Frame	0x7e1470	data	1	src/game/field/fishing_panel.cpp:365((anon))	-	-	inside	records::EffectObject	module
-const	kEff5Level	0x7e1490	data	1	src/game/field/fishing_panel.cpp:367((anon))	-	-	inside	records::EffectObject	module
+const	kEff5Frame	0x7e1470	data	1	src/game/field/fishing_panel.cpp:366((anon))	-	-	inside	records::EffectObject	module
+const	kEff5Level	0x7e1490	data	1	src/game/field/fishing_panel.cpp:368((anon))	-	-	inside	records::EffectObject	module
 const	kRecord6	0x7e14e0	data	1	src/game/effect_1f_callees.h:18(effect_1f::at)	-	-	inside	records::EffectObject	at
 const	kHeld	0x7e1be8	data	1	src/game/save_menu_callees.h:43(save_menu::at)	Input_Held	data	exact	unsigned short	at
 const	kInputHeld	0x7e1be8	data	2	src/game/area_w4e_callees.h:111(area_w4e::at);src/game/scena_sc13_callees.h:95(scena_sc13::at)	Input_Held	data	exact	unsigned short	at
@@ -29799,7 +29800,7 @@ const	kMessagePools	0x803580	data	3	src/game/rest_2d_callees.h:79(rest_2d::at);s
 const	kPool	0x803580	data	2	src/game/community/rest_4e_fuzz.cpp:205(rest_4e::(anon));src/game/text/text_draw.cpp:51((anon))	MessagePools	block	none	-	module
 const	kPoolWords	0x803580	data	1	src/game/rest_4d_callees.h:39(rest_4d::at)	MessagePools	block	none	-	at
 const	kPools	0x803580	data	3	src/game/effect_1b_callees.h:87(effect_1b::at);src/game/effect_1e_callees.h:39(effect_1e::at);src/game/field_e1_callees.h:91(field_e1::at)	MessagePools	block	none	-	at
-const	kPools	0x803580	data	2	src/game/field/fishing_panel.cpp:402((anon));src/game/menu/window.cpp:77((anon))	MessagePools	block	none	-	module
+const	kPools	0x803580	data	2	src/game/field/fishing_panel.cpp:403((anon));src/game/menu/window.cpp:77((anon))	MessagePools	block	none	-	module
 const	kScriptPool	0x803580	data	4	src/game/community/commu.cpp:74((anon));src/game/community/commu_music.cpp:51((anon));src/game/core/title.cpp:199((anon));src/game/msgbox_callees.h:63(msgbox)	MessagePools	block	none	-	module
 const	kAreaTextOffset	0x803584	data	1	src/game/area_w1e_callees.h:79(area_w1e::at)	-	-	none	-	at
 const	kAreaTextOffset45	0x803584	data	1	src/game/area_w1b_callees.h:115(area_w1b::at)	-	-	none	-	at
@@ -29807,7 +29808,7 @@ const	kPoolSelector	0x803584	data	1	src/game/msgbox_callees.h:64(msgbox)	-	-	non
 const	kAreaTextOffset	0x803588	data	1	src/game/area_w0b_callees.h:54(area_w0b::at)	-	-	none	-	at
 const	kAreaTextOffset	0x803588	data	1	src/game/world_map_callees.h:63(world_map)	-	-	none	-	module
 const	kPoolWord00	0x803600	data	1	src/game/effect_1e_callees.h:40(effect_1e::at)	-	-	none	-	at
-const	kPoolWordStage1	0x803600	data	1	src/game/field/fishing_panel.cpp:400((anon))	-	-	none	-	module
+const	kPoolWordStage1	0x803600	data	1	src/game/field/fishing_panel.cpp:401((anon))	-	-	none	-	module
 const	kPoolWordAsk	0x80360a	data	1	src/game/effect_1g_callees.h:31(effect_1g::at)	-	-	none	-	at
 const	kPoolWordName	0x80360c	data	1	src/game/field_e2_callees.h:130(field_e2::at)	-	-	none	-	at
 const	kPoolWordList	0x80360e	data	1	src/game/effect_1g_callees.h:32(effect_1g::at)	-	-	none	-	at
@@ -29824,9 +29825,9 @@ const	kLabelB	0x803624	data	1	src/game/effect_1f_callees.h:22(effect_1f::at)	-	-
 const	kListLabelA	0x803626	data	1	src/game/effect_1f_callees.h:23(effect_1f::at)	-	-	none	-	at
 const	kListLabelB	0x803628	data	1	src/game/effect_1f_callees.h:24(effect_1f::at)	-	-	none	-	at
 const	kPoolWord40	0x803640	data	1	src/game/effect_1e_callees.h:42(effect_1e::at)	-	-	none	-	at
-const	kPoolWordData	0x803642	data	1	src/game/field/fishing_panel.cpp:396((anon))	-	-	none	-	module
+const	kPoolWordData	0x803642	data	1	src/game/field/fishing_panel.cpp:397((anon))	-	-	none	-	module
 const	kPoolWord5E	0x80365e	data	1	src/game/effect_1e_callees.h:43(effect_1e::at)	-	-	none	-	at
-const	kPoolWordRule	0x803660	data	1	src/game/field/fishing_panel.cpp:398((anon))	-	-	none	-	module
+const	kPoolWordRule	0x803660	data	1	src/game/field/fishing_panel.cpp:399((anon))	-	-	none	-	module
 const	kTitleWords	0x803746	data	1	src/game/rest_4d_callees.h:41(rest_4d::at)	-	-	none	-	at
 const	kDrawWords	0x803780	data	1	src/game/rest_4d_callees.h:40(rest_4d::at)	-	-	none	-	at
 const	kExtraE1	0x80b024	data	1	src/game/area/area_w3b_fuzz.cpp:57(area_w3b::(anon))	-	-	none	-	module
@@ -30151,7 +30152,7 @@ const	kSelector	0x90412c	data	2	src/game/scena_sc12_callees.h:44(scena_sc12::at)
 const	kAccessoryA	0x904130	data	1	src/game/effect_1a_callees.h:98(effect_1a::at)	-	-	none	-	at
 const	kEquipA	0x904130	data	1	src/game/effect_1b_callees.h:84(effect_1b::at)	-	-	none	-	at
 const	kExtraAccessory	0x904130	data	2	src/game/char_stats_callees.h:44(char_stats::at);src/game/effect_1f_callees.h:28(effect_1f::at)	-	-	none	-	at
-const	kItemA	0x904130	data	2	src/game/field/fishing_panel.cpp:382((anon));src/game/field/rest_1g_fuzz.cpp:170(rest_1g::(anon))	-	-	none	-	module
+const	kItemA	0x904130	data	2	src/game/field/fishing_panel.cpp:383((anon));src/game/field/rest_1g_fuzz.cpp:170(rest_1g::(anon))	-	-	none	-	module
 const	kMusicTrack	0x904131	data	2	src/game/area_w3c_callees.h:82(area_w3c::at);src/game/scena_sc13_callees.h:58(scena_sc13::at)	Music_Track	data	exact	unsigned char	at
 const	kKind65Count	0x904134	data	1	src/game/effect_3b_callees.h:42(effect_3b::at)	Game_BattleCount	data	exact	unsigned long	at
 const	kReturnPoint	0x904148	data	5	src/game/area_w2d_callees.h:49(area_w2d::at);src/game/area_w4d_callees.h:40(area_w4d::at);src/game/area_w4f_callees.h:89(area_w4f::at);src/game/event_leader_callees.h:56(event_leader::at);src/game/event_ops_callees.h:51(event_ops::at)	AreaW2d_ReturnPoint	data	exact	unsigned long	at
@@ -30576,7 +30577,7 @@ const	kPendingKind	0x937f98	data	2	src/game/area_w4f_callees.h:95(area_w4f::at);
 const	kGridWords	0x939820	data	1	src/game/rest_2g_callees.h:37(rest_2g::at)	-	-	none	-	at
 const	kScrollMarks	0x939848	data	1	src/game/battle_e7_callees.h:56(battle_e7::at)	-	-	none	-	at
 const	kScrollMarks2	0x939850	data	1	src/game/battle_e7_callees.h:57(battle_e7::at)	-	-	none	-	at
-const	kDrawMode	0x93985c	data	1	src/game/field/fishing_panel.cpp:405((anon))	Effect1g_TradeState	data	exact	unsigned char	module
+const	kDrawMode	0x93985c	data	1	src/game/field/fishing_panel.cpp:406((anon))	Effect1g_TradeState	data	exact	unsigned char	module
 const	kTradeStep	0x93985e	data	1	src/game/field_e2_callees.h:116(field_e2::at)	Effect1g_TradeStep	data	exact	unsigned char	at
 const	kEquipBytes	0x939880	data	1	src/game/field_s_callees.h:65(field_s::at)	-	-	none	-	at
 const	kEquipTops	0x939880	data	1	src/game/field/field_ability_2.cpp:182((anon))	-	-	none	-	module
@@ -30730,14 +30731,14 @@ const	kEPresent	0xffffff80	value	1	src/game/battle_damage_callees.h:49(battle_da
 const	kECureId	0xffffff85	value	1	src/game/battle_damage_callees.h:50(battle_damage::at)	-	-	-	-	at
 const	kPPresent	0xfffffff0	value	1	src/game/battle_damage_callees.h:23(battle_damage::at)	-	-	-	-	at
 const	kPCureId	0xfffffff5	value	1	src/game/battle_damage_callees.h:24(battle_damage::at)	-	-	-	-	at
-#count sites	27237
-#count sites_global	17672
-#count sites_global_at	7891
+#count sites	27238
+#count sites_global	17673
+#count sites_global_at	7892
 #count sites_global_module	9781
 #count sites_record	8995
 #count sites_raw	570
-#count sites_in_fuzz	8948
-#count files_with_sites	882
+#count sites_in_fuzz	8949
+#count files_with_sites	883
 #count files_with_record_sites	715
 #count record_sites_with_stride	634
 #count record_sites_with_table_or_base	3726
@@ -30750,7 +30751,7 @@ const	kPCureId	0xfffffff5	value	1	src/game/battle_damage_callees.h:24(battle_dam
 #count record_strides	0x28:186 0x4:73 0x14:51 0x8:45 0xa4:40 0x84:32 0x20:31 0x18:29 0xc:23 0x14c:19 0x3:15 0x10:13
 #count global_sites_covered_exact	9142
 #count global_sites_covered_inside	2375
-#count global_sites_uncovered	6153
+#count global_sites_uncovered	6154
 #count global_sites_ambiguous	2
 #count at_refs_struct_or_array	502
 #count at_constant_definitions	4104
