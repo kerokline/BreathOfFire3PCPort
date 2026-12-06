@@ -198,7 +198,7 @@ int __stdcall Start(void* decoder) {
 // and rsp, docs/linux-round.md wave 2 group M1): on Windows a fiber, 256 KB
 // committed of 256 KB, so the thread block's stack bounds follow it; on POSIX
 // a mapped stack with a guard page under it and swapcontext. The x87 control
-// word is the caller's at every call (callers_x87), as the hand switch left
+// word is the caller's at every call (callers_fp_mode), as the hand switch left
 // it (the game's 0x027F), whatever the new stack's own would be - though
 // minimp3's decode is SSE (the i686 object holds no x87 instruction outside
 // the comparison's report, measured 2026-11-18). MXCSR is the own stack's,
