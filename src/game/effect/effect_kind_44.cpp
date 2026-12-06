@@ -6,7 +6,7 @@
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
-#include "game/effect/x87_ops_x2a.h"
+#include "game/platform/x87_ops.h"
 #include "game/effect_2c.h"
 #include "game/effect_2c_callees.h"
 #include "game/effect_gte.h"
@@ -30,7 +30,6 @@ using U = std::uint32_t;
 
 namespace x87 = bof3::x87;
 
-namespace xa = bof3::x87::x2a;
 
 using move_script::At;
 
@@ -71,18 +70,15 @@ void Copy12(unsigned char* to, const unsigned char* from) {
 
 // --- x87 as the original has it: x87_ops.h's calls, one per instruction in
 // Capcom's order, under 0x027F's 53-bit rounding and the x87's NaN rules (the
-// x87 round, wave X2); floats in and out as bits (memcpy, never an x87 load).
-// _ftol 0x5B9550 is the header's Ftol. M is a dword operand, F its fld.
-float M(const void* p) { float f; std::memcpy(&f, p, sizeof f); return f; }
+// x87 round, wave X2); floats in and out as bits (the header's memory operands,
+// never an x87 load). _ftol 0x5B9550 is the header's Ftol.
+using x87::Fild;
+using x87::Fld;
+using x87::Fstp;
 
 // a dword operand at an address (fmul / fsub dword [k]); the name the census keys
-float FAt(U a) { return M(At(a)); }
+const unsigned char* FAt(U a) { return At(a); }
 
-x87::St F(const void* p) { return x87::Fld(M(p)); }
-
-x87::St I(std::int32_t v) { return x87::Fild(v); }
-
-void StF(unsigned char* p, x87::St v) { const float f = x87::Fstp(v); std::memcpy(p, &f, sizeof f); }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + k]; jmp [table + eax * 4]:
 // the table's `entries` handlers read in place (the fuzz swaps the cells for
@@ -280,32 +276,32 @@ extern "C" void __cdecl EffectKind44_RingDraw(const unsigned char* ring) {
     do {
         const unsigned j = (i + 1u) & 0xFu;
         // fild lowest; fcomp [pi+4]; test ah,1; je: the update on C0 (below or unordered)
-        if (xa::FcomC0(I(static_cast<std::int16_t>(lowest)), M(pi + 4))) lowest = x87::Ftol(F(pi + 4));
+        if (x87::FcomC0(Fild(static_cast<std::int16_t>(lowest)), pi + 4)) lowest = x87::Ftol(Fld(pi + 4));
         // fild highest; fcomp [pi+4]; test ah,0x41; jne: the update only when above, ordered
-        if (!xa::FcomC0C3(I(static_cast<std::int16_t>(highest)), M(pi + 4))) highest = x87::Ftol(F(pi + 4));
+        if (!x87::FcomC0C3(Fild(static_cast<std::int16_t>(highest)), pi + 4)) highest = x87::Ftol(Fld(pi + 4));
         unsigned char* const prim = Gfx_PacketNext;
         SH_CALL(Gpu_SetPolyF4)(prim);
         SH_CALL(Gpu_SetSemiTrans)(prim, 1);
         const unsigned char* const pj = ring + 0x3C + 12u * j;
         SetULEffect2c(prim + 8, ULEffect2c(pi));
-        x87::St y = F(pi + 4);
-        StF(prim + 0x18, y);
-        StF(prim + 0xC, y);
+        x87::St y = Fld(pi + 4);
+        Fstp(prim + 0x18, y);
+        Fstp(prim + 0xC, y);
         SetULEffect2c(prim + 0x20, ULEffect2c(pj));
-        y = F(pj + 4);
-        StF(prim + 0x30, y);
-        StF(prim + 0x24, y);
+        y = Fld(pj + 4);
+        Fstp(prim + 0x30, y);
+        Fstp(prim + 0x24, y);
         // fld [pi]; fadd [pj]; fmul [0x5C41D8]; fcomp [ring+0x30]; test ah,0x41
-        const x87::St middle = x87::Fmul(x87::Fadd(F(pi), M(pj)), FAt(at::kHalf));
-        const U side = !xa::FcomC0C3(middle, M(ring + 0x30)) ? right : left;   // 320.0 or 0 unarmed
+        const x87::St middle = x87::Fmul(x87::Fadd(Fld(pi), pj), FAt(at::kHalf));
+        const U side = !x87::FcomC0C3(middle, ring + 0x30) ? right : left;   // 320.0 or 0 unarmed
         SetULEffect2c(prim + 0x2C, side);
         SetULEffect2c(prim + 0x14, side);
-        x87::St z = F(pi + 8);
-        StF(prim + 0x1C, z);
-        StF(prim + 0x10, z);
-        z = F(pj + 8);
-        StF(prim + 0x34, z);
-        StF(prim + 0x28, z);
+        x87::St z = Fld(pi + 8);
+        Fstp(prim + 0x1C, z);
+        Fstp(prim + 0x10, z);
+        z = Fld(pj + 8);
+        Fstp(prim + 0x34, z);
+        Fstp(prim + 0x28, z);
         prim[6] = prim[5] = prim[4] = ring[0x23];
         SH_CALL(Gfx_CommitPrim)(1, 0x38);
         ++i;
@@ -317,7 +313,7 @@ extern "C" void __cdecl EffectKind44_RingDraw(const unsigned char* ring) {
     SetULEffect2c(prim + 8, left);
     SetULEffect2c(prim + 0xC, 0);
     SetULEffect2c(prim + 0x14, width);
-    StF(prim + 0x18, I(static_cast<std::int16_t>(highest)));
+    Fstp(prim + 0x18, Fild(static_cast<std::int16_t>(highest)));
     prim[6] = prim[5] = prim[4] = ring[0x23];
     SH_CALL(Gfx_CommitPrim)(1, 0x1C);
     prim = Gfx_PacketNext;
@@ -326,8 +322,8 @@ extern "C" void __cdecl EffectKind44_RingDraw(const unsigned char* ring) {
     const std::int32_t below = static_cast<std::int16_t>(lowest);
     SetULEffect2c(prim + 8, left);
     SetULEffect2c(prim + 0x14, width);
-    StF(prim + 0xC, I(below));
-    StF(prim + 0x18, I(static_cast<std::int32_t>(0xF0u - static_cast<U>(below))));
+    Fstp(prim + 0xC, Fild(below));
+    Fstp(prim + 0x18, Fild(static_cast<std::int32_t>(0xF0u - static_cast<U>(below))));
     prim[6] = prim[5] = prim[4] = ring[0x23];
     SH_CALL(Gfx_CommitPrim)(1, 0x1C);
 }
