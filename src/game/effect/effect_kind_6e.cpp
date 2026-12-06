@@ -10,6 +10,7 @@
 #include "game/effect_3c_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -54,19 +55,27 @@ U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n
 // imul (32 bits kept)
 U Mul(int a, U b) { return static_cast<U>(a) * b; }
 
-// `fild dword [h]; fsubr dword [c]; fstp dword [o]`: c - h
+namespace x87 = bof3::x87;
+
+// `fild dword [h]; fsubr dword [c]; fstp dword [o]`: c - h (x87_ops.h's form)
 void FildSubr(U h, const void* c, void* o) {
-    const std::int32_t i = static_cast<std::int32_t>(h);
-    __asm__ volatile("fildl %2\n\tfsubrs (%1)\n\tfstps (%0)" : : "r"(o), "r"(c), "m"(i) : "st", "memory");
+    float m;
+    std::memcpy(&m, c, sizeof m);
+    const float r = x87::Fstp(x87::Fsubr(x87::Fild(static_cast<std::int32_t>(h)), m));
+    std::memcpy(o, &r, sizeof r);
 }
+
+// --- For x87_ops.h (x87 round wave X2, unit X2-b; the coordinator moves it
+// there): fiadd dword m, the integer exact and never a NaN. Tested against the
+// x87 under 0x027F (x2b-scratch/ops_probe.cpp). effect_kind_64.cpp holds a twin.
+x87::St Fiadd(x87::St a, std::int32_t m) { return x87::Apply(a, static_cast<double>(m), false, x87::Op::kAdd); }
 
 // `fild dword [h]; fsubr dword [c]; fiadd dword [w]; fstp dword [o]`: c - h + w
 void FildSubrIadd(U h, const void* c, U w, void* o) {
-    const std::int32_t i = static_cast<std::int32_t>(h), j = static_cast<std::int32_t>(w);
-    __asm__ volatile("fildl %2\n\tfsubrs (%1)\n\tfiaddl %3\n\tfstps (%0)"
-                     :
-                     : "r"(o), "r"(c), "m"(i), "m"(j)
-                     : "st", "memory");
+    float m;
+    std::memcpy(&m, c, sizeof m);
+    const float r = x87::Fstp(Fiadd(x87::Fsubr(x87::Fild(static_cast<std::int32_t>(h)), m), static_cast<std::int32_t>(w)));
+    std::memcpy(o, &r, sizeof r);
 }
 
 using Handler = scenario_harness::Handler;
@@ -95,15 +104,22 @@ std::int32_t SW(const unsigned char* p) { return static_cast<std::int16_t>(Word(
 
 U Shards() { return AddressOf(EffectKind30_Shards); }
 
-// `fild dword [v]; fadd dword [c]; fstp dword [o]`
+// `fild dword [v]; fadd dword [c]; fstp dword [o]` (x87_ops.h's form)
 void FildAdd(std::int32_t v, const void* c, void* o) {
-    __asm__ volatile("fildl %2\n\tfadds (%1)\n\tfstps (%0)" : : "r"(o), "r"(c), "m"(v) : "st", "memory");
+    float m;
+    std::memcpy(&m, c, sizeof m);
+    const float r = x87::Fstp(x87::Fadd(x87::Fild(v), m));
+    std::memcpy(o, &r, sizeof r);
 }
 
-// `fld dword [a]; fst dword [o1]; fstp dword [o2]` (a copy through the FPU,
-// which turns a signalling NaN quiet)
+// `fld dword [a]; fst dword [o1]; fstp dword [o2]` (x87_ops.h's form): a copy,
+// but a signalling NaN comes out quiet, as the x87's load makes it
 void FldCopy2(const void* a, void* o1, void* o2) {
-    __asm__ volatile("flds (%0)\n\tfsts (%1)\n\tfstps (%2)" : : "r"(a), "r"(o1), "r"(o2) : "st", "memory");
+    float m;
+    std::memcpy(&m, a, sizeof m);
+    const float r = x87::Fstp(x87::Fld(m));
+    std::memcpy(o1, &r, sizeof r);
+    std::memcpy(o2, &r, sizeof r);
 }
 
 // mov ecx, [Sprite_Current]; xor eax, eax; mov al, [ecx + n]; jmp (or call)

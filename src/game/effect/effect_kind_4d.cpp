@@ -9,6 +9,7 @@
 #include "game/effect_2e_callees.h"
 #include "game/effect_gte.h"
 #include "game/move_script_bytes.h"
+#include "game/platform/x87_ops.h"
 #include "game/record_views.h"
 #include "game/records.h"
 #include "game/scenario_harness.h"
@@ -54,15 +55,14 @@ U AddressOf(const void* p) { return Low32(p); }
 // sar: an arithmetic right shift of the 32 bits as the original holds them.
 U Sar(U v, unsigned n) { return static_cast<U>(static_cast<std::int32_t>(v) >> n); }
 
-// `fild dword i; fadd dword [f]; fstp dword [out]`, on the x87 as the original
-// does it: the precision and rounding the control word holds round the sum
-// (magic_s32.cpp's AddIntToFloat idiom).
+// `fild dword i; fadd dword [f]; fstp dword [out]` (0x47AFA8 and its three
+// twins), in x87_ops.h's form: the sum one double rounding, the store one
+// rounding to a float, a NaN at [f] quiet as the x87 makes it.
 void StoreSum(unsigned char* out, U whole, const unsigned char* f) {
-    const auto i = static_cast<std::int32_t>(whole);
-    __asm__ volatile("fildl %1\n\tfadds %2\n\tfstps %0"
-                     : "=m"(*reinterpret_cast<float*>(out))
-                     : "m"(i), "m"(*reinterpret_cast<const float*>(f))
-                     : "st");
+    float m;
+    std::memcpy(&m, f, sizeof m);
+    const float r = bof3::x87::Fstp(bof3::x87::Fadd(bof3::x87::Fild(static_cast<std::int32_t>(whole)), m));
+    std::memcpy(out, &r, sizeof r);
 }
 
 void Copy12(unsigned char* to, const void* from) { std::memcpy(to, from, 12); }
