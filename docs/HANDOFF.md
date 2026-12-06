@@ -1,8 +1,9 @@
 # Handoff — next session
 
-**Status:** IN PROGRESS (2026-12-04: `main` is `428d07e0`, the PR #319 merge; the one open pull request is
-PR #320 (in review), the wide-image round's stage D (waves D0 to D2 built, D3 open); the last published release is `v0.1.1-beta.2`,
-2026-11-28. Rewritten whole on 2026-12-04; the item numbers below are new.)
+**Status:** IN PROGRESS (2026-12-06: `main` is `94537475`, the PR #324 merge (the x87 round); the one open pull request is the draft PR #331
+(`gh pr list`, 2026-12-06); the ARM64 Linux round is launched on branch `arm64/round`, that PR's, its wave
+A0 on the desktop; the last published release is `v0.1.1-beta.2`, 2026-11-28. Rewritten on 2026-12-06: the
+paragraph, items 1 to 5 and "In flight" are new; items 6 onward are as on 2026-12-04 but for lines found false.)
 [`STATUS.md`](STATUS.md) says where the project stands. This file is what to
 pick up, how, and the traps already paid for. It **points at evidence rather
 than restating it**.
@@ -16,96 +17,105 @@ the investigation docs; anything durable moves to `STATUS.md`.
 ## Where things stand in one paragraph
 
 **10,088 functions are ours in the exe host, 10,087 in a hosted run** (the game's own code is all ours since PR #43;
-last recorded at `a7c7a9e5`, [`STATUS.md`](STATUS.md) "Where we are"; not measured since). **`main` is `428d07e0`**
-(PR #319, 2026-12-04). **Releases:** `v0.1.0-beta.1` (2026-11-09), `v0.1.0-beta.2` (2026-11-24) and `v0.1.1-beta.2`
-(2026-11-28) are published as pre-releases (`gh release list`). PR #304 merged the notes for `v0.1.2-beta.2` and set
-the version to 0.1.2; **no `v0.1.2-beta.2` tag or release exists** (`git tag`, `gh release view`: not found), and by
-the owner's call of 2026-12-04 no beta is cut before the x87 and macOS builds land (item 5). **Since `v0.1.1-beta.2`,
-`main` took** the layering's opaque cells (PR #303, DIV-0246 withdrawn), smooth motion's ground pairing (PR #300), the
-solo rest (PR #299), the SDL GPU backend S1 to S3 (PR #302, 2026-11-30) and S4 (PR #306, DIV-0251), the low-memory
-probes (PR #305), the wide-image round's stages A (PR #307), B (PRs #312, #315) and C (PR #316, 2026-12-04), the
-yield track's Y1 and Y2a (PRs #309, #310, #311), the moved base's snapshot self-test (PR #308, D443), the quicksave
-take's x64 slices (PR #318), `recomplauncher.json` (PR #314), the fishing panel's names (PR #317) and the Pi's x87
-probes (PR #319) - [`STATUS.md`](STATUS.md) has a line for each. **The owner's order (2026-12-04,
-`docs/wide-image-stage-d.md` section 7 on branch `wide-image/stage-d`):** stage D of the wide-image round, then the
-x87 rewrite (IDEAS I75 step 1), then the native macOS ARM64 build (I73), then a beta, then 1.0. Issues #163 and #190
-are closed; the open issues are #109 (a randomizer), #292 (Android) and #313 (achievements). Owed throughout: the
-owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that backlog worked through.
+last recorded at `a7c7a9e5`, [`STATUS.md`](STATUS.md) "Where we are"; not measured since). **`main` is `94537475`**
+(PR #324, merged 2026-12-06, `gh pr view 324`). **Releases:** `v0.1.0-beta.1` (2026-11-09), `v0.1.0-beta.2`
+(2026-11-24) and `v0.1.1-beta.2` (2026-11-28) are published as pre-releases (`gh release list`, 2026-12-06). PR #304
+merged the notes for `v0.1.2-beta.2` and set the version to 0.1.2; **no `v0.1.2-beta.2` tag or release exists**
+(`git tag`, 2026-12-06), so everything merged after PR #297 is unreleased. **Since the last pass (`main` `428d07e0`,
+PR #319) `main` took** stage D of the wide-image round, with Y2b (PR #320, 2026-12-05), the truth pass of 2026-12-04
+(PR #321), the achievements draft and the RetroAchievements feasibility (PR #322), `Shisu_DrawModel`'s PSX twin read
+(PR #323), the x87 round (PR #324, with its lanes PR #325 and PR #326), the yield track's Y2c (PR #327) and Y2d (PR
+#330), the ending's three recipes (PR #328) and D444 (PR #329) - [`STATUS.md`](STATUS.md) has a line for each (`gh pr
+list --state merged`, 2026-12-06). **The owner's order** (2026-12-04, [`wide-image-stage-d.md`](wide-image-stage-d.md)
+section 7, call 4): stage D, then the x87 rewrite, then the native macOS build (I73), then a beta, then 1.0. **Stage D
+and the x87 rewrite are done** (items 1 and 3). **The ARM64 Linux round (IDEAS I75 step 2) was launched on
+2026-12-06** at the owner's word (item 4; `arm64-linux-round.md` on `arm64/round`, its status line and section 6); the
+macOS build shares its waves A1 to A3 and its outline follows that round's result (that doc's section 4). Issues #163
+and #190 are closed; the open issues are #109 (a randomizer), #292 (Android) and #313 (achievements) (`gh issue list`,
+2026-12-06). Owed throughout: the owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
+backlog worked through.
 
 ## Pick up here
 
-1. **The wide-image round's stage D: every 64-bit build based. Built, and its end proof passed on both systems**
-   (2026-12-04; PR #320, branch `wide-image/stage-d`; its doc `docs/wide-image-stage-d.md` is on that branch only:
-   `git show origin/wide-image/stage-d:docs/wide-image-stage-d.md`, sections 3b to 3e and 9 for what ran). **Built:**
-   the `x86_64` and `linux-x86_64` presets build the based image (WD1-w, WD1-l), the `-based` presets are gone
-   (call 5), every narrow-64-only row of `analysis/narrow64_retire.tsv` is removed (WD2-b, WD2-k, WD2-t, WD2-o on both
-   systems), the based exe starts under Wine and Proton (WD1-s), the based ELF loads its own quicksave EXACT (WD2-e),
-   and the stack watch runs on the based exe (WD2-o-w). i686 `codegen_same.py` 0 differ of 1,134 after every unit.
-   **Wave D3:** the docs are done (WD3-d, 3d) and **the Windows half of the end proof passed** (WD3-p, stage D doc
-   3e: the self-tests, the 32-bit code against `428d07e0` plus Y2b, the ten routes natively and under UMU-Proton
-   10.0-4, beta.2's quicksaves, music, the frame rate, the beta.2 `win-x64` upgrade in place). The Linux half passed
-   too (the laptop, 9.7: the ten routes on the Radeon, beta.2's Linux quicksaves, music, the frame rate, the beta.2
-   tarball upgrade in place). **Next:** the owner merges PR #320. R3 (a signed based PE; Defender) waits for the
-   next beta's release run (the owner, 2026-12-04; stage D doc 7, call 9): the secrets are the signing identity's,
-   so the based exe needs no new ones.
-   - **Behind it:** stage A merged as PR #307 ([`wide-image-round.md`](wide-image-round.md),
-     [`based-image-design.md`](based-image-design.md), [`based-image-census.md`](based-image-census.md),
-     [`based-image-code-words.md`](based-image-code-words.md), [`quicksave-portable-audit.md`](quicksave-portable-audit.md));
-     stage B as PRs #312 and #315 ([`wide-image-stage-b.md`](wide-image-stage-b.md)); **stage C, the first based run,
-     as PR #316 (2026-12-04)**: on Linux the based ELF is identical to the narrow ELF on all ten routes and quicksaves
-     load across the two builds in all four directions; on Windows the based exe plays the ten routes equal to the
-     narrow exe after eleven fixes (WC4-r), the self-test after six (WC4-s). **Stage C's record:**
-     [`wide-image-stage-c.md`](wide-image-stage-c.md) section 11, "Stage C as run" (unit WD0-r, 2026-12-04), written
-     from PR #316's comments (`gh pr view 316 --comments`): the waves as they ran, the faults with their commits,
-     WC3-r/q/m, WC4-r/s/t, F1..F7 and the traps.
-   - **Stage C's open findings** (stage D doc 1.2), all closed in stage D: F1, the based ELF's EXACT load, by WD2-e
-     (one load address per run; `BOF3X_ASLR=1` keeps the random base); F2 by PR #318; F3, `s290`'s 448 against 479
-     ticks, read by WD0-x as the hash file's flushed length, not the play; F4, the stack watch, run by WD0-s and fixed
-     for the based exe by WD2-o-w; F5, Proton and Wine, by WD0-p and WD1-s (the ten routes identical under
-     UMU-Proton 10.0-4; a window-stack overflow under Wine still ends unreported).
+1. **The wide-image round's stage D: every 64-bit build based. Done: merged as PR #320 (`d25140cc`, 2026-12-05,
+   `gh pr view 320`), with Y2b in it (`65e12eb9`).** [`wide-image-stage-d.md`](wide-image-stage-d.md) is in `main`
+   (sections 3b to 3e and 9 for what ran; its status line still says IN REVIEW, which this pass did not change). The
+   `x86_64` and `linux-x86_64` presets build the based image, the `-based` presets are gone, a 64-bit tree configured
+   with `BOF3X_BASED` OFF is refused, and the end proof passed on both systems (Windows 3e, the laptop 9.7);
+   [`STATUS.md`](STATUS.md) has the paragraph. **Left:** R3, a signed based PE, is proven by the next beta's release
+   run (call 9: jsign on the based PE, `make_exe.py --verify-only --based`, Defender). Stage C's open findings F1 to F5
+   were all closed in stage D (stage D doc 1.2).
+   - **Behind it:** stage A (PR #307), stage B (PRs #312, #315), stage C (PR #316;
+     [`wide-image-stage-c.md`](wide-image-stage-c.md) section 11, "Stage C as run").
    - **The trap stage D named, and kept:** most `#else` branches of `BOF3X_BASED` are the i686 build's code too; only
      what no 32-bit build compiles was removed. And a comment's line count moves code: a `__builtin_LINE()` or
      `__LINE__` below a changed comment moves every object that uses it (WD2-b's `slot32.h`: 2,342 symbols), so a
      comment is edited in place with its line count kept.
 
-2. **The yield track (portable quicksaves under PIE).** Y1 merged as PR #309 (`state-by-name-sites.md` Part Y1: 11
-   sites in `transition.cpp`), Y2a, the frame record, as PRs #310 and #311 ([`yield-site-record.md`](yield-site-record.md)
-   8: the state hash identical to `main`'s on eight routes; site 28 built and never taken). **Y2b, the scenes, is
-   built on branch `yield/y2b`** (2026-12-04, the laptop; [`yield-site-record.md`](yield-site-record.md) 9): leaves L3-L8,
-   frames 9, 23, 24; L3 to L7 each taken from a chapter-jump craft (`chapter_jump.py` `y2b3`..`y2b7`) and loaded
-   portable equal tick for tick; the state hash as `main`'s on the eight routes (Y1's two known differences). **Y2b-r
-   took L8 and site 28** (2026-12-05, the laptop; [`yield-site-record.md`](yield-site-record.md) 11) on the owner's
-   `goodEnding.txt` at 1x, each loaded portable identical to an exact load and to its run. **Owed:** frame 9 (mode 4)
-   is in no take - 19 recipes of chapters 10, 14 and 17 with the census reach no scene step's sleep; a route through
-   a scene step under a scripted frame is wanted. **Y2c, the objects, is built on branch `yield/y2c`** (2026-12-05, the laptop;
-   [`yield-site-record.md`](yield-site-record.md) 10): leaf L2 (the Flier's gift) and frames 3-8, 10-13, 15-22, 25,
-   29, 30; `genmelFlier.txt` (`--env BOF3X_TEXT_SPEED=1`) reaches L2 under frames 13, 12, 10, 8, and its takes load
-   portable identical to exact loads of the same take; the state hash as `main`'s on the eight routes; merged (PR
-   #327), the desktop's i686 halves pass ([`x87-yield-round.md`](x87-yield-round.md) 8.3). **Owed:** frames 3-7, 11,
-   15-22, 25, 29, 30 in no take. **Found:** the jingle wait's length differs
-   run to run and a restore does not carry the jingle's position, so no take in that wait matches the live run past
-   it (10.4; the SOUND participant's, left open). Y2d is built (2026-12-05, `yield/y2d`, `yield-site-record.md` 12): L1 and frames 1, 31, 32, taken on `fishFails.txt` and `fishFails2.txt`, portable loads equal to the live runs; frames 2 and 14 not built. A resume entry no
-   take has proved is not built. **The remainder is staged** in [`x87-yield-round.md`](x87-yield-round.md) 4 (Y2b-r, Y2c, Y2d). **Y2b runs beside stage D** (the owner, 2026-12-04): its files (the four scenario files, `field_7.cpp`,
-   `field_3.cpp`, `transition.cpp`) are none of stage D's; it lands before 1.0, which promises quicksaves across 1.x.
+2. **The yield track (portable quicksaves under PIE): Y2's four units are all in `main`.** Y1 (PR #309), Y2a (PRs #310,
+   #311), Y2b (with PR #320; [`yield-site-record.md`](yield-site-record.md) 9), Y2c (PR #327; 10), Y2d (PR #330; 12),
+   and Y2b-r's takes (section 11, carried by PR #324). Each unit's state hash is `main`'s on the eight routes (9.4,
+   with Y1's two known differences; 10.4; 12.4). **Owed** (each section's "Not checked"): **frame 9** (mode 4) is in no take - 19 recipes of chapters
+   10, 14 and 17 reach no scene step's sleep (11.4); Y2c's frames 3-7, 11, 15-22, 25, 29, 30 in no take (10.5); Y2d's
+   frame 32, and frame 1 under frames 4 or 7, in no take, and frames 2 and 14 not built, so a yield there stays not
+   portable (12.5); frames 26-28 (the menu) stay not portable until a route shows a run under the menu (the owner,
+   2026-12-01, section 6). Y2c's desktop i686 halves passed ([`x87-yield-round.md`](x87-yield-round.md) 8.3); Y2d's
+   desktop halves (the hosted shadow suite, i686 `codegen_same.py`) are not recorded in either doc (not verified since
+   2026-12-05). **Found and left open:** the jingle wait's length differs run to run and a restore does not carry the
+   jingle's position, so no take in that wait matches the live run past it (10.4, 10.5; a SOUND-path unit with its own
+   ledger entry if wanted). No unit after Y2d is staged (`yield-site-record.md` 5, `x87-yield-round.md` 4). A resume
+   entry no take has proved is not built. The track lands before 1.0, which promises quicksaves across 1.x.
 
-3. **The x87 rewrite (IDEAS I75 step 1)**, after stage D. **The Pi's probes are run** (PR #319,
-   [`x87-arm64-probes.md`](x87-arm64-probes.md), 2026-12-03): the low-memory and window probes pass on the owner's
-   Raspberry Pi 4; the tree compiles for ARM64 but for 82 of 847 files; the round's scope grows by the 27 `long double`
-   files. Its section 6 is the prep list. **The round is staged** in [`x87-yield-round.md`](x87-yield-round.md) (DRAFT, 2026-12-04): waves X0 to X4, starts when PR #320 merges; the owner's calls in its section 6. Owed by a person: the probe's app on a phone.
+3. **The x87 rewrite (IDEAS I75 step 1): done. Merged as PR #324 (`94537475`, 2026-12-06)**, with its lanes PR #325
+   (the conversion oracle's `INT64_MIN`, found on the Pi) and PR #326 (`linux_tree.py --target`, `--codegen`). The
+   record is [`x87-yield-round.md`](x87-yield-round.md) section 8 (8.13 the end pass). **What holds:** no live x87
+   block, no `long double`, no hand-written `_ftol` copy; the six control-word blocks are in two headers behind an
+   architecture test (`x87_word.h`, `os/fp_control.h`); the ten routes identical on the based x86-64 exe, the i686 exe
+   host (`BOF3X_X87CW=1`, every reading `0x027F`) and the laptop's based ELF; the Pi's ARM64 list 822 of 850 files
+   compile (28 left: asm 11, type 12, name 5); `tools/probes/x87_native_probe.cpp` prints the expected file on the
+   Pi's Cortex-A72 (8.13). D445 and D446 were found in the round and fixed by wave X2's X2-c ([`known-defects.md`](known-defects.md)).
+   **What it left open** (8.13 "Not verified", PR #324's body): a route on the tip after `e6fdce81` (the objects shown
+   not to move); anything of the game linked or run on ARM64 (item 4); `RequireDefaultFpcr` and `FpuGuard`'s FPCR arm
+   not run; `EffectTrail_DrawCap`'s control word in a real run (no route enters kinds 48, 52 or 80); the MXCSR stop
+   never fired on a real host; the based x86-64 code of the changed functions against Capcom's (the shadow groups run
+   on i686 alone); the harness's one random stream for every group (8.10) - **a reset for each group is the owner's
+   call**; `Math_Ratan2` in C++ costs about 15 times the asm a call, and calls a frame are not measured. A wave's gate
+   should run `ast_cast_census.py build-x86_64 --check` and the Linux job's census step beside `checks.yml`'s python
+   steps (8.13). Owed by a person: the probe's app on a phone (from the 2026-12-04 list; not verified since).
 
-4. **Native macOS ARM64 (IDEAS I73)**, after the x87 rewrite. ARM64 macOS refuses a `__PAGEZERO` below 4 GB, so it
-   needs the based image ([`platform-probes.md`](platform-probes.md)); the window probe passes there (stage A).
-   **macOS betas ship ad-hoc signed, not notarised** (stage D doc, call 6); whether the window needs a hardened-runtime
-   entitlement is not checked. The Metal rows are the SDL GPU round's S5 (item 6). The owner has a Mac to test on (2026-12-04;
-   [`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) section 6, call 8, answered).
+4. **The ARM64 Linux build (IDEAS I75 step 2): the current item. Launched 2026-12-06** at the owner's word, on the
+   branch `arm64/round` off `main` `94537475` (pushed 2026-12-06 at `3dea4a7c`; the draft PR #331, whose body lists the Pi's lanes). Its
+   doc is `docs/arm64-linux-round.md` **as on that branch** (`git show arm64/round:docs/arm64-linux-round.md`; `main`'s
+   copy still reads DRAFT, "staged, not launched"). **The goal:** an ARM64 Linux build that runs the game on the
+   owner's Raspberry Pi 4 and gives the 64-bit builds' state hash on the ten routes. **The owner's four calls**
+   (section 6, answered 2026-12-06, each as recommended): cross-compile for the loop and one native build on the Pi
+   before the proof is called done; the SDL GPU backend first for the picture, DXVK-native only if it starts with no
+   work; A0 and A1 may both start, since the x87 end pass merged; no macOS in waves A0 to A2. **The waves** (section 3):
+   A0 the preparation (A0-l the Pi's list committed, A0-c the asm census, A0-b a `linux-aarch64` preset, A0-x the
+   native arithmetic, A0-r the references), A1 the seams of section 1.3 (the task switch, the CPU context and crash
+   catcher, the 14 register entries, the host and the placed stack, the rest), A2 the first link and run on the Pi,
+   A3 the proof and the picture. **State at this pass:** A0-x passed (section 3, the Pi, 2026-12-06); A0-l, A0-c and
+   A0-b each have a worktree under `D:\bof3x-runs\arm64\` and a branch `arm64/A0-<letter>` at the launch commit
+   `dd1da30c` with no commit of its own yet (`git log`, 2026-12-06); A0-r has no branch seen. Nothing of ours has
+   been linked or run on aarch64 (section 1.4). The owner moved the game's saves to the Pi on 2026-12-06 for wave A2
+   (section 5). The doc's own "Not verified" is its section 7.
 
-5. **Then a beta, then 1.0.** No beta is cut until items 1, 3 and 4 land (stage D doc, call 4). The routine is
-   [`releases/README.md`](releases/README.md); the notes `releases/v0.1.2-beta.2.md` (PR #304) describe a release that
-   was never tagged and list only the fixes to 2026-11-30. **What 1.0 holds** (call 6): the
-   [`owner-review.md`](owner-review.md) backlog worked through; a quicksave of any 1.x build loads in every later one;
-   the owner's play to the ending on Windows, Linux x86-64 and ARM64 Linux (the Pi); the macOS build on the owner's Mac; **Android handhelds with physical controls** (discussion #291's AYN Odin 2 Portal, whose owner offered to
-   test; issue #292), after macOS - the engine as a `.so` in SDL's Android project, a sideloaded APK, no touch layer.
-   Android phone apps (touch controls) come after 1.0.
+5. **Native macOS ARM64 (IDEAS I73), then a beta, then 1.0.** **macOS:** ARM64 macOS refuses a `__PAGEZERO` below
+   4 GB, so it needs the based image ([`platform-probes.md`](platform-probes.md)), which every 64-bit build now is
+   (item 1); the window probe passes there (stage A). It shares the ARM64 round's waves A1 to A3 but for the host (a
+   Mach-O, its start-up, its signal context) and the renderer (Metal by SDL's GPU API, the SDL GPU round's S5, item 6);
+   its outline follows that round's result, and I73's host needs are read when A2 has run (`arm64-linux-round.md`
+   sections 4 and 6, call 4, on `arm64/round`). **macOS betas ship ad-hoc signed, not notarised** (stage D doc 7, call
+   6); whether the window needs a hardened-runtime entitlement is not checked. The owner has a Mac to test on
+   ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) section 6, call 8). **The beta:** no beta is cut until stage D,
+   the x87 rewrite and the macOS build land (stage D doc 7, call 4); the first two have. Whether the ARM64 Linux round
+   also gates the beta is not recorded in any doc this pass read. The routine is [`releases/README.md`](releases/README.md);
+   the notes `releases/v0.1.2-beta.2.md` (PR #304) describe a release that was never tagged and list only the fixes to
+   2026-11-30. **What 1.0 holds** (call 6): the [`owner-review.md`](owner-review.md) backlog worked through; a
+   quicksave of any 1.x build loads in every later one; the owner's play to the ending on Windows, Linux x86-64 and
+   ARM64 Linux (the Pi); the macOS build on the owner's Mac; **Android handhelds with physical controls** (discussion
+   #291's AYN Odin 2 Portal, whose owner offered to test; issue #292), after macOS - the engine as a `.so` in SDL's
+   Android project, a sideloaded APK, no touch layer. Android phone apps (touch controls) come after 1.0.
 
 6. **The SDL GPU render backend (IDEAS I63).** S1 to S3 merged as PR #302 (2026-11-30;
    [`sdl-gpu-round.md`](sdl-gpu-round.md)), S4 as PR #306 (2026-12-01; the launcher's "Graphics API" box,
@@ -115,7 +125,8 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
    forced absent), 4 and 6. The look's grain under Vulkan on the RTX 3060 Ti is left at the owner's word (2026-11-30;
    DIV-0043 not amended). **S5 is staged, not launched:** S5a readies the renderer on the machines that exist (a build
    with no Direct3D 11, the shaders as MSL, a GPU probe for the Pi, the Mac runners, Android); S5b, the first picture
-   on each system, waits for the based image and the x87 rewrite. Found 2026-12-01 and not re-measured since:
+   on each system, waited for the based image and the x87 rewrite, both in `main` since PRs #320 and #324 (items 1
+   and 3); S5 is not launched (not verified since 2026-12-04). Found 2026-12-01 and not re-measured since:
    `quicksave_census.py check` had 783 objects with no rule (not in CI; its rules are behind the tree).
 
 7. **Owed from the merges since `v0.1.0-beta.1`** (each doc's own list is the authority; [`owner-review.md`](owner-review.md)
@@ -426,22 +437,29 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
 
 ## In flight / uncommitted
 
-- **Open pull requests (2026-12-04, `gh pr list`):** PR #320 alone (item 1; out of draft and in review since 2026-12-04).
-- **Branches with patches not in `main`** (`git cherry origin/main <branch>`, 2026-12-04; the DCO rewrite makes an
-  ancestry check useless, Traps): `wide-image/stage-d` (7, PR #320); `docs/idea-android-switch` on `origin` (2
-  commits of 2026-11-27 on IDEAS I75: a modded Switch as an Android test device, the asker's Odin 2 and a tier 1
-  through Winlator; no PR - ask the owner whether to open one); and local only: `gameplay/angel-tower-skip` (one
-  commit, 2026-10-27, the Angel Tower skip measured and unexplained, IDEAS I32 P1; held, not for merge),
-  `docs/linux-laptop-catalog` (one commit, 2026-11-26, what only the Linux laptop can run; unpushed on purpose,
-  offered when Linux checks come up), `render/vulkan-toggle-v0` (one commit, 2026-11-18, the V0 probe of DXVK against
-  Microsoft's Direct3D 11 on Windows). Every other branch on `origin` has nothing outside `main`. Branches that live
-  only on the Linux laptop are not verified from the desktop.
-- **Worktrees:** `git worktree list` holds 52 on 2026-12-04. Beside the main checkout and this pass's
-  `bof3pc-truth`, `bof3pc-stage-d` holds `wide-image/stage-d`; the rest are on merged branches or detached heads
-  (`.claude\worktrees\*`, `bof3pc-review-sdlgpu`, and under `D:\bof3x-runs\` the stage B and C units `sb2\*` and `sc\*`,
-  `sbn\wt`, `y2d-recipe`) and are removable once their scratch is read. The scratch roots under `D:\bof3x-runs\` and
-  `C:\Users\kerok\bof3x-runs\` are game-derived and the owner's to delete; `D:\bof3x-runs\discs` (the seven discs
-  extracted), `i130`, `orig6` and `frost` are kept.
+- **Open pull requests (2026-12-06, `gh pr list`):** PR #331 alone, a draft: the ARM64 round's branch and the place the machines report to (item 4).
+- **Branches with patches not in `main`** (`git cherry origin/main <branch>` over every local branch and every branch
+  on `origin`, 2026-12-06; the DCO rewrite makes an ancestry check useless, Traps): **the ARM64 round**:
+  `arm64/round` (on `origin`, PR #331; 2 at the push: `dd1da30c` the launch and the owner's calls, `3dea4a7c` IDEAS I75's Switch and Winlator roads
+  kept from `docs/idea-android-switch`) and `arm64/A0-b`, `arm64/A0-c`, `arm64/A0-l` (local; the wave A0 units, each cut at `dd1da30c`, no commit
+  of its own at this pass); on `origin`, `docs/idea-android` (1 commit of 2026-11-27 on IDEAS I75, the modded Switch;
+  `arm64/round`'s `3dea4a7c` keeps its content; deleting it is the owner's call. `docs/idea-android-switch`, which
+  held that patch and one more, was deleted on 2026-12-06 at the owner's word, its content kept the same way); and local only:
+  `gameplay/angel-tower-skip` (one commit, 2026-10-27, the Angel Tower skip measured and unexplained, IDEAS I32 P1;
+  held, not for merge), `docs/linux-laptop-catalog` (one commit, 2026-11-26, what only the Linux laptop can run;
+  unpushed on purpose, offered when Linux checks come up), `render/vulkan-toggle-v0` (one commit, 2026-11-18, the V0
+  probe of DXVK against Microsoft's Direct3D 11 on Windows). Every other branch has nothing outside `main`, the x87
+  round's `x87/*` and the stage D units included. Branches that live only on the Linux laptop or the Pi are not
+  verified from the desktop.
+- **Worktrees:** `git worktree list` holds 100 on 2026-12-06, the main checkout included. Live work: the ARM64
+  round's `D:\bof3x-runs\arm64\` (`rtip` on `arm64/round`, `a0b`, `a0c`, `a0l` on the A0 units, `base` detached at
+  `94537475`, and `truth`, this pass). The rest are on merged branches or detached heads and are removable once their
+  scratch is read: the x87 round's 23 under `D:\bof3x-runs\x87\`, stage D's 17 under `D:\bof3x-runs\sd\`, stages B and
+  C's under `sb2\` and `sc\`, `sbn\wt`, `y2d-recipe`, `C:\Users\kerok\Documents\GitHub\bof3pc-*` (stage D, the
+  2026-12-04 truth pass, the Shisu read, the SDL GPU review) and `.claude\worktrees\*`; `D:\bof3x-runs\lxcat` holds
+  `docs/linux-laptop-catalog`. The scratch roots under `D:\bof3x-runs\` and `C:\Users\kerok\bof3x-runs\` are
+  game-derived and the owner's to delete; `D:\bof3x-runs\discs` (the seven discs extracted), `i130`, `orig6` and
+  `frost` are kept.
 - **The save editor's next steps** (talked about 2026-11-10; [`save-editor.md`](save-editor.md),
   [`save-editor-spec.md`](save-editor-spec.md) 16): the knowledge map for the link lists (IDEAS I58); names still
   missing or doubtful (72 of 200 areas had no name on 2026-11-10, before PR #287 named 40 more; rows of
@@ -839,10 +857,11 @@ _One line each, with a pointer. Add when something costs more than an hour._
 
 ## Waiting on someone else
 
-- **The owner:** stage D's PR once its end proof is in (item 1); [`owner-review.md`](owner-review.md) - its sections from
+- **The owner:** the calls the x87 round left (item 3: the harness's random stream); whether
+  `docs/idea-android` goes ("In flight"); [`owner-review.md`](owner-review.md) - its sections from
   the newest, then the older eye, ear and play checks and open calls; 1.0 needs that backlog worked through.
 - **frost (raulcorreia7):** the Linux round's people's checks on his machine (D3: tier 1's rows 5, 7 and 9 to 12 under
   Proton, [`linux-round.md`](linux-round.md) 2c).
 - **Testers:** discussion #291's AYN Odin 2 Portal owner for the Android handheld (item 5); the owner's own Mac for macOS
-  (item 4).
+  (item 5).
 - **TheRealBiggs** - not yet contacted ([`STATUS.md`](STATUS.md) obligations).
