@@ -84,7 +84,7 @@ owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
    #327), the desktop's i686 halves pass ([`x87-yield-round.md`](x87-yield-round.md) 8.3). **Owed:** frames 3-7, 11,
    15-22, 25, 29, 30 in no take. **Found:** the jingle wait's length differs
    run to run and a restore does not carry the jingle's position, so no take in that wait matches the live run past
-   it (10.4; the SOUND participant's, left open). Y2d has `tools/recipes/fishFails.txt` and `fishFails2.txt` (reach `FishingPanel_S8Leave`). A resume entry no
+   it (10.4; the SOUND participant's, left open). Y2d is built (2026-12-05, `yield/y2d`, `yield-site-record.md` 12): L1 and frames 1, 31, 32, taken on `fishFails.txt` and `fishFails2.txt`, portable loads equal to the live runs; frames 2 and 14 not built. A resume entry no
    take has proved is not built. **The remainder is staged** in [`x87-yield-round.md`](x87-yield-round.md) 4 (Y2b-r, Y2c, Y2d). **Y2b runs beside stage D** (the owner, 2026-12-04): its files (the four scenario files, `field_7.cpp`,
    `field_3.cpp`, `transition.cpp`) are none of stage D's; it lands before 1.0, which promises quicksaves across 1.x.
 
