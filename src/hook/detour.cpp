@@ -146,7 +146,7 @@ const char* CodeOff(const char* name) {
 
 // `jmp to` (E9 rel32) over the first five bytes at `at`, protection restored.
 void WriteJmp(const char* name, std::uint8_t* at, const std::uint8_t* to) {
-#if defined(__x86_64__)
+#if !defined(__i386__)   // every 64-bit build, x86-64 and ARM64: the E9 writer below is i386's alone
     Fatal("%s: WriteJmp(%p -> %p) in the 64-bit DLL, which is never hosted in BOF3.exe and writes no code "
           "(docs/x64-build-round.md 2)",
           name, (void*)at, (const void*)to);
@@ -330,7 +330,7 @@ void* CloneOriginal(const char* name, std::uint32_t original, std::uint32_t size
     // be reached in the exe host; a clone asked for without it is a module
     // that clones outside the fuzz, and there is nothing to copy.
     if (IsExeHost()) Fatal("%s: CloneOriginal(0x%08X) in bof3x.exe, which maps no code of Capcom's to copy", name, (unsigned)original);
-#if defined(__x86_64__)
+#if !defined(__i386__)   // every 64-bit build, x86-64 and ARM64: the copy below is i386 code's
     // The 64-bit DLL builds no fuzz file (CMakeLists.txt) and is never hosted
     // (host.cpp): nothing of Capcom's to clone, whatever asked.
     (void)size, (void)calls, (void)n_calls;
