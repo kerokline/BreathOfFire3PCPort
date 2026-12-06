@@ -127,14 +127,9 @@ void Fild64Fstp(U lo, unsigned char* a) {
 
 // `fld dword [a]; fadd dword [c]; fst dword [b]; fstp dword [d]`
 void FldFaddFstFstp(const unsigned char* a, const unsigned char* c, unsigned char* b, unsigned char* d) {
-    __asm__ volatile(
-        "flds (%[a])\n\t"
-        "fadds (%[c])\n\t"
-        "fsts (%[b])\n\t"
-        "fstps (%[d])\n\t"
-        :
-        : [a] "r"(a), [c] "r"(c), [b] "r"(b), [d] "r"(d)
-        : "st", "memory");
+    const x87::St s = x87::Fadd(x87::Fld(a), c);
+    x87::Fstp(b, s);
+    x87::Fstp(d, s);
 }
 
 // `fld dword [a]` then the CRT's _ftol 0x5B9550 (round toward zero set in a
