@@ -2414,7 +2414,7 @@ def load_arm64(path):
         for ln, line in enumerate(fh, 1):
             if line.startswith('#') or not line.strip():
                 continue
-            out.append((ln, dict(zip(ARM64_HDR, line.rstrip('\n').split('\t')))))
+            out.append((ln, dict(zip(ARM64_HDR, line.rstrip('\r\n').split('\t')))))   # a CRLF checkout too
     return out
 
 
