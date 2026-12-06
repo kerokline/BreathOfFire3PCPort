@@ -1,5 +1,5 @@
 // BOF3X_SHADOW=effect_x3b: the edge seeds of the x87 round's wave X3, unit X3-b
-// (analysis/x87_round_x3_brief.md): eight functions whose `long double` or
+// (analysis/x87_round_x3_brief.md): nine functions whose `long double` or
 // hand-written _ftol wave X3 rewrites, at the edges their groups do not seed.
 // Their groups fill the floats a projection writes with fractions of
 // 2^-17..2^18 (effect_5d, effect_6c), screen whole numbers (effect_2f) or small
@@ -18,7 +18,10 @@
 //     (+9 & 0x15) + y (its low byte kept);
 //   EffectKind18Sub5B_DrawPart 0x5140C0 - (c + offset x) + SX and n + offset x
 //     * 512.0f at 53 bits into _ftol;
-//   EffectKind18Sub44_Follow 0x510C90 - _ftol of the screen y.
+//   EffectKind18Sub44_Follow 0x510C90 - _ftol of the screen y;
+//   EffectKind5E_DrawPanel 0x47FBE0 - fild / fstp of the panel box's corners,
+//     the box (0x654888, four words) any words: rest_3e leaves it as the game
+//     has it, so its sums never pass 16 bits there.
 //
 // Through the scenario harness in effect mode, as effect_5d, effect_2f,
 // effect_6c and rest_3g run them (their clone rows and the seeds those
@@ -41,6 +44,7 @@
 #include "game/effect_5d_callees.h"
 #include "game/effect_6c_callees.h"
 #include "game/move_script_bytes.h"
+#include "game/rest_3e.h"
 #include "game/scenario_harness.h"
 #include "hook/detour.h"
 #include "hook/log.h"
@@ -73,6 +77,8 @@ constexpr sh::CallSite kCalls5140C0[] = {{0x45, 0x5A75D0},  {0x4D, 0x5A77A0},  {
 constexpr sh::CallSite kCalls510C90[] = {{0x14, 0x589330}, {0x33, 0x5893A0},  {0xF3, 0x5A8250},  {0x131, 0x5B9550},
                                          {0x146, 0x5B9550}, {0x173, 0x5B9550}, {0x1B4, 0x5A77C0}, {0x1BD, 0x461E50},
                                          {0x1C9, 0x5A7740}, {0x1D1, 0x5A7780}, {0x1F8, 0x5A9110}, {0x201, 0x461E50}};
+// rest_3e_fuzz.cpp's row
+constexpr sh::CallSite kCalls47FBE0[] = {{0x29, 0x57CF60}, {0x35, 0x5A75D0}, {0x48, 0x5A79A0}, {0x58, 0x5A79E0}, {0x188, 0x461E50}};
 
 #define X3B_N(a) static_cast<int>(sizeof a / sizeof a[0])
 #define X3B_CALLS(a) a, X3B_N(a)
@@ -91,11 +97,12 @@ const sh::Clone kAll[] = {
     {"EffectKind53_Beam", 0x47D650, 0x251, X3B_CALLS(kCalls47D650), nullptr, 0, nullptr, 0, X3B_FN(EffectKind53_Beam), 0, false, kEf, 0, 0, 0, 0x53},
     {"EffectKind18Sub5B_DrawPart", 0x5140C0, 0x1AC, X3B_CALLS(kCalls5140C0), nullptr, 0, nullptr, 0, X3B_FN(EffectKind18Sub5B_DrawPart), 0, false, kCa, 0, 0, 0, 0x18},
     {"EffectKind18Sub44_Follow", 0x510C90, 0x215, X3B_CALLS(kCalls510C90), nullptr, 0, nullptr, 0, X3B_FN(EffectKind18Sub44_Follow), 0, false, kEf, 0, 0, 0, 0x18},
+    {"EffectKind5E_DrawPanel", 0x47FBE0, 0x193, X3B_CALLS(kCalls47FBE0), nullptr, 0, nullptr, 0, X3B_FN(EffectKind5E_DrawPanel), 0, false, kEf, 0, 0, 0, 0x5E},
 };
 #undef X3B_FN
 #undef X3B_CALLS
 #undef X3B_N
-enum : unsigned { kWinding, kRing, k1CDraw, k1DDraw, kTiles, kBeam, kPart, kFollow, kCount };
+enum : unsigned { kWinding, kRing, k1CDraw, k1DDraw, kTiles, kBeam, kPart, kFollow, kPanel, kCount };
 static_assert(kCount == sizeof kAll / sizeof kAll[0], "one enum entry a clone, in order");
 
 U Key(const void* p) { return static_cast<U>(reinterpret_cast<std::uintptr_t>(p)); }
@@ -227,10 +234,12 @@ const sh::Callee kCallees[] = {
 };
 #undef X3B_OURS
 
-// Beyond the standard effect regions (effect_6c_fuzz.cpp's): the sprite draw
-// list EffectKind18Sub44_Follow appends to.
+// Beyond the standard effect regions: the sprite draw list
+// EffectKind18Sub44_Follow appends to (effect_6c_fuzz.cpp's), and the panel box
+// EffectKind5E_DrawPanel reads (x, y, w, h: four words).
 const sh::Region kRegions[] = {
     {Sprite_DrawList_addr, 4 * effect_6c::at::kDrawListRoom},
+    {Rest3e_PanelBox_addr, 8},
 };
 
 // --- the seed ------------------------------------------------------------------------
@@ -357,6 +366,18 @@ void Seed(unsigned k) {
         if (sh::Half()) SetLong(sh::Mem(ObjTrio_addr + 0x14), 0);
         if (sh::Half()) s[0x4B] = sh::Mem(ObjTrio_addr + 0x4b)[0];
         break;
+    case kPanel: {
+        // the box's four words: the edges of 16 bits, so x + w and y + h pass
+        // them; w and h as the dock's legend reads them while it is on (its
+        // Fatal else)
+        unsigned char* const box = sh::Mem(Rest3e_PanelBox_addr);
+        for (unsigned i = 0; i < 4; ++i) SetWord(box + 2 * i, PickOf(0, 1, 0x7FFF, 0x8000, 0xFFFF, 0x40, 0x28, sh::Next()));
+        if (rest_3e::dock::g_on) {
+            SetWord(box + 4, 0x40);
+            SetWord(box + 6, 0x28);
+        }
+        break;
+    }
     default: break;
     }
 }
@@ -385,9 +406,9 @@ void Args(unsigned k, U* a) {
 
 }  // namespace
 
-// Called from InjectAll beside effect_x2e's, so before any of the eight
-// functions is injected (effect_2f, effect_5d, effect_6c and rest_3g inject
-// theirs after their own self-tests).
+// Called from InjectAll beside effect_x2e's, so before any of the nine
+// functions is injected (effect_2f, effect_5d, effect_6c, rest_3e and rest_3g
+// inject theirs after their own self-tests).
 void SelfTest() {
     static sh::Clone chosen[kCount];
     static unsigned index[kCount];
@@ -401,7 +422,7 @@ void SelfTest() {
     if (n == 0) bof3::Fatal("effect_x3b: BOF3X_X3B_ONLY=%s names no clone", only);
     static unsigned* s_index = index;
     const char* const rounds = std::getenv("BOF3X_X3B_ROUNDS");
-    static const std::uint8_t kKinds[] = {0x18, 0x53};
+    static const std::uint8_t kKinds[] = {0x18, 0x53, 0x5E};
     sh::Group g = {"effect_x3b", chosen, n, kCallees, sizeof kCallees / sizeof kCallees[0], nullptr, 0,
                    kRegions, sizeof kRegions / sizeof kRegions[0], [](unsigned k) { Seed(s_index[k]); }, nullptr,
                    rounds && *rounds ? static_cast<unsigned>(bof3::StrToUL32(rounds, nullptr, 0)) : 8000u};
