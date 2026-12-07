@@ -11,6 +11,7 @@
 #include "bof3/symbols.gen.h"
 #include "common/asm_name.h"
 #include "common/cache_manifest.h"   // the install's kind (docs/exe-retire-round.md X1)
+#include "common/home.h"             // the F11 frames' folder on Android (SaveFrameBesideDll)
 #include "common/strto32.h"
 #include "game/area_backdrop_callees.h"
 #include "game/display_setup.h"
@@ -97,9 +98,8 @@ void PutFloat(unsigned char* at, int v) {
 
 std::uint32_t RandCall() { return static_cast<std::uint32_t>(MH_CALL(Rand)()); }
 
-// This group's functions and the other units' called by address, as the
-// originals call them: in the game Capcom's code or the jmp Inject put there,
-// in the fuzz that address's recorder.
+// This group's functions and the other units' called by address, as the originals call them: in the game
+// Capcom's code or the jmp Inject put there, in the fuzz that address's recorder.
 using Fn0 = void (__cdecl*)();
 
 void Call0(std::uint32_t address) { MH_WORD(Fn0, address)(); }
@@ -342,25 +342,25 @@ Callees g = kOriginals;
 
 }  // namespace shell
 
-// F11: the last frame presented, written beside the DLL as
-// bof3x-frame-<Frame_Counter>.bmp (render::SaveFrame). The folder is the
-// module path's parent by std::filesystem, so that it is found with either
-// system's separator; a frame that is not written says why in the log.
+// F11: the last frame presented, as bof3x-frame-<Frame_Counter>.bmp (render::SaveFrame), beside the DLL (the module
+// path's parent by std::filesystem: either separator), on Android in the home; a frame not written says why in the log.
 void SaveFrameBesideDll() {
     const unsigned frame = static_cast<unsigned>(Frame_Counter);
     std::string self;
     std::filesystem::path dir;
+#if defined(__ANDROID__)   // libmain.so's folder is the app's library folder, which the app cannot write (common/home.h)
+    dir = std::filesystem::path(bof3x::HomeDir());
+#else
     if (bof3::os::ModulePath(reinterpret_cast<const void*>(&SaveFrameBesideDll), &self))
         dir = bof3::os::PathOfUtf8(self.c_str()).parent_path();
-    wchar_t name[40];
-    std::swprintf(name, sizeof name / sizeof name[0], L"bof3x-frame-%u.bmp", frame);
+#endif
+    wchar_t name[40]; std::swprintf(name, sizeof name / sizeof name[0], L"bof3x-frame-%u.bmp", frame);
     const std::wstring path = dir.empty() ? std::wstring() : (dir / name).wstring();
     bool ok = false;
     if (path.empty()) {
         bof3::Log("F11         frame %u NOT saved: the folder of this module is not known", frame);
     } else if (path.size() >= bof3::os::kMaxPath) {   // the port's MAX_PATH, as before
-        bof3::Log("F11         frame %u NOT saved: the path is %u characters, the limit is %u", frame,
-                  static_cast<unsigned>(path.size()), static_cast<unsigned>(bof3::os::kMaxPath - 1));
+        bof3::Log("F11         frame %u NOT saved: the path is %u characters, the limit is %u", frame, static_cast<unsigned>(path.size()), static_cast<unsigned>(bof3::os::kMaxPath - 1));
     } else {
         ok = render::SaveFrame(path.c_str());
         bof3::Log("F11         frame %u %s %s", frame, ok ? "saved to" : "NOT saved:", bof3::Utf8Path(path.c_str()).text);

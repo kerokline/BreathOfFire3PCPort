@@ -13,6 +13,10 @@
 #include "hook/statehash.h"
 #include "os/os.h"
 
+#if defined(__ANDROID__)
+#include <android/log.h>
+#endif
+
 namespace bof3 {
 namespace {
 
@@ -128,11 +132,27 @@ int Format(char* buf, int cap, const char* fmt, va_list ap) {
 // its base, on Windows); the log is that module's path with the extension
 // .log: bof3x.dll -> bof3x.log.
 void LogOpen(void* dll_module) {
+#if defined(__ANDROID__)
+    // Android (docs/android-round.md 8.3, seam 8): the module is libmain.so in
+    // the app's library folder, which the app cannot write. The log is
+    // bof3x.log in the home, which the start puts in BOF3X_HOME
+    // (common/home.h AndroidHome) before it opens the log; until then lines go
+    // to logcat alone (Log, Fatal). os::GetEnv and not HomeDir: HomeDir can
+    // stop, and Fatal opens the log through here.
+    (void)dll_module;
+    char home[4096];
+    const std::uint32_t got = os::GetEnv("BOF3X_HOME", home, sizeof home);
+    if (got == 0 || got >= sizeof home) return;
+    std::filesystem::path path = os::PathOfUtf8(home);
+    if (path.empty()) return;
+    path /= "bof3x.log";
+#else
     std::string utf8;
     if (!os::ModulePath(dll_module, &utf8) || utf8.size() < 4) return;
     std::filesystem::path path(os::ToWide(utf8.c_str()));
     if (path.empty()) return;
     path.replace_extension(L".log");
+#endif
     g_log = os::OutCreate(path);
     if (g_log == os::kNoFile) return;
     // BOF3X_CASECHECK's lines (os/case_check.h), those made before now first.
@@ -213,6 +233,13 @@ void Log(const char* fmt, ...) {
     va_start(ap, fmt);
     int n = Format(buf, sizeof buf - 2, fmt, ap);
     va_end(ap);
+#if defined(__ANDROID__)
+    if (g_log == os::kNoFile) {   // before the home is known (LogOpen): logcat, the one place a line can go
+        buf[n] = '\0';
+        __android_log_write(ANDROID_LOG_INFO, "bof3x", buf);
+        return;
+    }
+#endif
     buf[n++] = '\r';
     buf[n++] = '\n';
     Write(buf, n);
@@ -224,6 +251,11 @@ void Fatal(const char* fmt, ...) {
     va_start(ap, fmt);
     int n = Format(buf, sizeof buf, fmt, ap);
     va_end(ap);
+#if defined(__ANDROID__)
+    // Always to logcat as well: `adb logcat` reads it when the log is not
+    // open, not in the home, or never reached (docs/android-round.md 8.3).
+    __android_log_write(ANDROID_LOG_FATAL, "bof3x", buf);
+#endif
     if (g_log == os::kNoFile) {
         // Before DllMain's LogOpen: a namespace-scope table of the DLL's CRT
         // start-up that placed a code VA (bind.cpp). The log is opened here, as

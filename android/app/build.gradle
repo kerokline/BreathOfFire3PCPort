@@ -14,6 +14,7 @@
 //   empty        an empty SDL_main (android/native/sdl_main_empty.cpp)
 //   gpuPadProbe  the SDL GPU and gamepad probe (android/native/gpu_pad_probe.cpp)
 //   appLifeProbe the app's life probe (android/native/app_life_probe.cpp; N1-a)
+//   pathsFenceProbe  the home, the log, /proc and the low fence (android/native/paths_fence_probe.cpp)
 // The application ids under org.bof3x.tmp are temporary: the app's id is the
 // owner's to choose (docs/android-round.md section 6, call 5).
 //
@@ -92,6 +93,12 @@ android {
             applicationId "org.bof3x.tmp.applifeprobe"
             resValue "string", "app_name", "bof3x app life probe"
             externalNativeBuild { cmake { arguments "-DBOF3X_ANDROID_MAIN=app_life_probe" } }
+        }
+        pathsFenceProbe {
+            dimension 'main'
+            applicationId "org.bof3x.tmp.pathsfenceprobe"
+            resValue "string", "app_name", "bof3x paths and fence probe"
+            externalNativeBuild { cmake { arguments "-DBOF3X_ANDROID_MAIN=paths_fence_probe" } }
         }
     }
     sourceSets {

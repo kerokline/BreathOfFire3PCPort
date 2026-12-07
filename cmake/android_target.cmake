@@ -91,8 +91,8 @@ message(STATUS "bof3x Android: ${ANDROID_ABI}, API ${ANDROID_PLATFORM_LEVEL}, SD
 # check (N0-b); "gpu_pad_probe" is the SDL GPU and gamepad probe (N0-p's
 # second half; docs/sdl-gpu-s4-s5-round.md 5E). Nothing else is built until
 # the game is a library.
-set(BOF3X_ANDROID_MAIN "empty" CACHE STRING "Android: the SDL_main libmain.so holds (empty, gpu_pad_probe)")
-set_property(CACHE BOF3X_ANDROID_MAIN PROPERTY STRINGS empty gpu_pad_probe app_life_probe)
+set(BOF3X_ANDROID_MAIN "empty" CACHE STRING "Android: the SDL_main libmain.so holds (empty, gpu_pad_probe, app_life_probe, paths_fence_probe)")
+set_property(CACHE BOF3X_ANDROID_MAIN PROPERTY STRINGS empty gpu_pad_probe app_life_probe paths_fence_probe)
 if(BOF3X_ANDROID_MAIN STREQUAL "empty")
   set(_bof3x_main_source "${CMAKE_CURRENT_LIST_DIR}/../android/native/sdl_main_empty.cpp")
 elseif(BOF3X_ANDROID_MAIN STREQUAL "gpu_pad_probe")
@@ -101,8 +101,10 @@ elseif(BOF3X_ANDROID_MAIN STREQUAL "app_life_probe")
   # The app's life probe (N1-a): the game's app_life.h and sdlgpu_surface.h
   # around a small SDL GPU loop.
   set(_bof3x_main_source "${CMAKE_CURRENT_LIST_DIR}/../android/native/app_life_probe.cpp")
+elseif(BOF3X_ANDROID_MAIN STREQUAL "paths_fence_probe")
+  set(_bof3x_main_source "${CMAKE_CURRENT_LIST_DIR}/../android/native/paths_fence_probe.cpp")
 else()
-  message(FATAL_ERROR "BOF3X_ANDROID_MAIN is '${BOF3X_ANDROID_MAIN}': it is empty, gpu_pad_probe or app_life_probe")
+  message(FATAL_ERROR "BOF3X_ANDROID_MAIN is '${BOF3X_ANDROID_MAIN}': it is empty, gpu_pad_probe, app_life_probe or paths_fence_probe")
 endif()
 add_library(main SHARED "${_bof3x_main_source}")
 target_compile_options(main PRIVATE -Wall -Wextra -Werror=return-type)
@@ -113,4 +115,23 @@ if(BOF3X_ANDROID_MAIN STREQUAL "gpu_pad_probe" OR BOF3X_ANDROID_MAIN STREQUAL "a
   # (src/input/pad_android.h), the app's life (src/game/platform/app_life.h,
   # src/render/sdlgpu_surface.h).
   target_include_directories(main PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../src")
+endif()
+
+# The paths and fence probe (N1-f; seams 7 and 8): the tree's own files for
+# the fence, /proc, the module, the file move, the home and the log, compiled
+# as the game will compile them, and nothing else of src/.
+if(BOF3X_ANDROID_MAIN STREQUAL "paths_fence_probe")
+  set(_bof3x_src "${CMAKE_CURRENT_LIST_DIR}/../src")
+  target_sources(main PRIVATE
+    ${_bof3x_src}/common/home.cpp ${_bof3x_src}/common/sha256.cpp ${_bof3x_src}/hook/log.cpp
+    ${_bof3x_src}/os/file.cpp
+    ${_bof3x_src}/os/posix/addr_window.cpp ${_bof3x_src}/os/posix/case_fold.cpp ${_bof3x_src}/os/posix/clock.cpp
+    ${_bof3x_src}/os/posix/dialog.cpp ${_bof3x_src}/os/posix/env.cpp ${_bof3x_src}/os/posix/event.cpp
+    ${_bof3x_src}/os/posix/file.cpp ${_bof3x_src}/os/posix/file_move.cpp ${_bof3x_src}/os/posix/find.cpp
+    ${_bof3x_src}/os/posix/memory.cpp ${_bof3x_src}/os/posix/module.cpp ${_bof3x_src}/os/posix/narrow_open.cpp
+    ${_bof3x_src}/os/posix/out_file.cpp ${_bof3x_src}/os/posix/path_file.cpp ${_bof3x_src}/os/posix/process.cpp
+    ${_bof3x_src}/os/posix/running.cpp ${_bof3x_src}/os/posix/stream.cpp ${_bof3x_src}/os/posix/thread_start.cpp
+    ${_bof3x_src}/os/posix/wide_file.cpp ${_bof3x_src}/os/posix/wide_text.cpp)
+  target_include_directories(main PRIVATE "${_bof3x_src}")
+  target_compile_features(main PRIVATE cxx_std_20)
 endif()
