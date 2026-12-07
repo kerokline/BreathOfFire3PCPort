@@ -1,7 +1,8 @@
 // The start probe (docs/android-round.md 1.3, seams 2 to 5; unit N1-so):
 // libmain.so with the game's real start - src/hook/android_start.cpp's
-// SDL_main, the launcher's five files, the log, the os layer - and, in place
-// of the game, the three things the start needs from the rest of the game:
+// SDL_main, the launcher's five files, the home (common/home.cpp, N1-f's
+// AndroidHome), the log, the os layer - and, in place
+// of the game, the two things the start needs from the rest of the game:
 //
 //   bof3::ExeHostMain   the game's start (src/hook/exe_host_posix.cpp). Here it
 //                       says what the start gave it - the window, the
@@ -10,10 +11,6 @@
 //                       the exit file is written.
 //   bof3::StateHash_Flush  (src/hook/statehash.cpp, which Fatal calls). The
 //                       probe has no state hash, so there is nothing to flush.
-//   bof3x::AndroidHome  the home. Unit N1-f defines the game's own in
-//                       src/common/home.cpp; the probe's is the app's external
-//                       files folder, SDL_GetAndroidExternalStoragePath(), the
-//                       folder N1-f's is to answer.
 //
 // And two initialisers that test the order of the start (seam 3):
 //
@@ -102,14 +99,6 @@ std::string Env(const char* name) {
 }  // namespace
 
 void bof3::StateHash_Flush() {}   // the probe has no state hash (statehash.cpp is not linked)
-
-std::string bof3x::AndroidHome() {
-    const char* p = SDL_GetAndroidExternalStoragePath();
-    if (!p || !*p) bof3::Fatal("probe: SDL_GetAndroidExternalStoragePath gave no folder (%s)", SDL_GetError());
-    std::string home(p);
-    while (home.size() > 1 && home.back() == '/') home.pop_back();
-    return home;
-}
 
 int bof3::ExeHostMain(int argc, char** argv) {
     std::error_code ec;

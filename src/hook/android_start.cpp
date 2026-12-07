@@ -25,7 +25,9 @@
 //      bof3x.ini as the environment wins on a computer. Then the environment
 //      is said to be set (os::EnvironmentSetDone): before this, os::GetEnv
 //      stops the process by name (the guard, os/android.h).
-//   5. The log opened (LogOpen; where it is written is unit N1-f's).
+//   5. The log opened (LogOpen: <home>/bof3x.log, unit N1-f's), then the low
+//      fence's three word ranges laid and logged; a home with no install
+//      stops here with common/home.h AndroidNoInstall's sentence.
 //   6. The launcher's steps with no window, as `bof3x-launcher --no-config`
 //      runs them (src/launcher/ui/main.cpp): StartFindGame, StartReadSettings
 //      with no dialog, StartApply - which end in setenv, so every reader of
@@ -61,8 +63,10 @@
 
 #include "common/home.h"
 #include "hook/log.h"
+#include "hook/window_layout.h"
 #include "launcher/config.h"
 #include "launcher/start.h"
+#include "os/addr_window.h"
 #include "os/android.h"
 #include "os/env.h"
 #include "os/process.h"
@@ -220,8 +224,10 @@ int main(int argc, char* argv[]) {
     const std::string run = RunName(argc, argv);
 
     // 3. The home, and the run's exit file.
-    const std::string home = bof3x::AndroidHome();
-    if (home.empty()) Fatal("start: the home folder is empty (bof3x::AndroidHome)");
+    // AndroidHome (common/home.h, unit N1-f) stops with its own sentence when
+    // the system gives no folder or the folder takes no write.
+    const std::wstring home_w = bof3x::AndroidHome();
+    const std::string home = bof3::os::ToUtf8(home_w.c_str());
     if (!bof3::os::SetEnv("BOF3X_HOME", home.c_str()))
         Fatal("start: the system did not set BOF3X_HOME (errno %u)", bof3::os::LastError());
     const std::string runs = home + "/runs/";
@@ -245,8 +251,20 @@ int main(int argc, char* argv[]) {
     if (!run.empty()) run_names = ReadRunFile(runs + run + ".env");
     bof3::os::EnvironmentSetDone();
 
-    // 5. The log.
+    // 5. The log (<home>/bof3x.log: LogOpen reads BOF3X_HOME), then the low
+    // fence's three word ranges, logged (N1-f: the whole [64 KB, 4 GB) of the
+    // computer's builds starves the runtime's own 32-bit maps on Android, so
+    // the first constructor lays none; hook/exe_host_posix.cpp PreInit).
     bof3::LogOpen(reinterpret_cast<void*>(&bof3::LogOpen));
+    {
+        namespace wl = bof3::window_layout;
+        static constexpr wl::Range kFenced[] = {{wl::kFenceLo, wl::kRoom.hi}, wl::kTokens, wl::kArena};
+        for (const wl::Range& r : kFenced) {
+            bof3::os::Fenced f;
+            bof3::os::FenceRange(r.lo, r.hi, &f);
+            Log("%s", bof3::os::FenceReport(r.lo, r.hi, f).c_str());
+        }
+    }
     Say("Android: the home is %s; %s", home.c_str(),
         run.empty() ? "no run (a player's start)" : ("the run " + run + ", its exit file " + runs + run + ".exit").c_str());
     if (!run.empty()) {
@@ -266,16 +284,15 @@ int main(int argc, char* argv[]) {
         if (n > 0 && n < 1024) named = env;
     }
     // Call 4 of docs/android-round.md: a home with no install stops with one
-    // sentence that says what to copy where (the launcher's own sentence,
-    // StartRefuseNoImage, names the Sources page, which is not on Android).
-    if (named.empty() && bof3x::HomeGameDefault().empty() && !bof3x::StartFileExists(L"DAT/FIRST.DAT"))
-        Fatal("start: There is no game install in %s. Make the install on a computer with bof3x-launcher. Then copy "
-              "the folders game and cache and the file bof3x.ini from the install folder of the computer to %s.",
-              home.c_str(), home.c_str());
+    // sentence that says what to copy where (common/home.h AndroidNoInstall;
+    // the launcher's own sentence names the Sources page, which is not on
+    // Android). A run that names its game folder (BOF3_GAME_DIR) is not asked.
+    if (named.empty())
+        if (const std::wstring why = bof3x::AndroidNoInstall(home_w); !why.empty()) bof3x::StartDie(why);
     std::wstring game_dir, exe;
     const bool exe_read = bof3x::StartFindGame(named, false, &game_dir, &exe);
     bof3x::Config cfg;
-    const std::wstring ini = bof3::os::ToWide(home.c_str()) + bof3x::StartSep(L"\\bof3x.ini");
+    const std::wstring ini = home_w +bof3x::StartSep(L"\\bof3x.ini");
     bof3x::StartReadSettings(ini, game_dir, named, false, exe_read, 0, cfg);   // want_dialog 0: no page, no set-up
     bof3x::StartApply(game_dir, cfg, false, exe_read);
     bof3::os::StdioRelayStop();

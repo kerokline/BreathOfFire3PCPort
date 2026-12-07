@@ -95,7 +95,14 @@ bool ModulePath(const void* inside, std::string* utf8, std::uintptr_t* base) {
         return true;
     }
     if (base) *base = 0;
+#if defined(__ANDROID__)
+    // The code is always in a library there (libmain.so, which dladdr names
+    // as base.apk!/lib/<abi>/libmain.so); the program is the system's
+    // app_process64, not ours (N1-f).
+    return false;
+#else
     return ExecutablePath(utf8);   // the code is in the program itself
+#endif
 }
 
 std::uint32_t ThreadId() { return static_cast<std::uint32_t>(syscall(SYS_gettid)); }

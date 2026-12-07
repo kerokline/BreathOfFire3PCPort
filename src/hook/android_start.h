@@ -5,8 +5,6 @@
 // this header.
 #pragma once
 
-#include <string>
-
 // The priority of the library's first constructor, which maps the window
 // (hook/exe_host_posix.cpp, PreInitFirst): 101, the first a program may take
 // (0 to 100 are the C++ library's: libc++'s streams take 100). The linker puts
@@ -25,15 +23,4 @@ int ExeHostMain(int argc, char** argv);
 
 }  // namespace bof3
 
-namespace bof3x {
-
-// The home on Android, in UTF-8 with no trailing separator: the app's
-// external files folder, where the player copies the install (the owner's
-// call 3). Defined by unit N1-f (src/common/home.cpp, docs/android-round.md
-// section 3); a build with no definition does not link. It stops the start
-// with a Fatal when the system gives no folder; it never answers an empty
-// string. The start sets BOF3X_HOME to it before anything reads the
-// environment, so HomeDir() and the log find the same folder.
-std::string AndroidHome();
-
-}  // namespace bof3x
+// The home is common/home.h AndroidHome (unit N1-f).

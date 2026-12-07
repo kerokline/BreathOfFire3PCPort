@@ -50,7 +50,10 @@
 #include <vector>
 
 #include "bof3/symbols.gen.h"
+#include "common/home.h"
 #include "game/display_setup.h"
+#include "game/game_clock.h"
+#include "game/platform/app_life.h"
 #include "game/platform/game_window_native.h"
 #include "game/platform/pump_stack.h"
 #include "game/win_main.h"
@@ -84,11 +87,17 @@ std::vector<Event> g_queue;
 // ---- the placement file (DIV-0042) ------------------------------------------
 
 std::filesystem::path PlacementPath() {
+#if defined(__ANDROID__)
+    // The home (common/home.h): libmain.so's folder is the app's library
+    // folder, which the app cannot write (docs/android-round.md 8.3).
+    return std::filesystem::path(bof3x::HomeDir()) / "bof3x.window";
+#else
     std::string self;
     if (!bof3::os::ModulePath(reinterpret_cast<const void*>(&PlacementPath), &self)) return {};
     const std::filesystem::path p = bof3::os::PathOfUtf8(self.c_str());
     if (p.empty()) return {};
     return p.parent_path() / "bof3x.window";
+#endif
 }
 
 bool LoadPlacement(Rect* r, bool (*on_a_monitor)(int, int)) {
@@ -196,6 +205,41 @@ unsigned VkOf(SDL_Scancode s) {
     }
 }
 
+#if defined(__ANDROID__)
+bool g_clock_held = false;   // Life stopped the game's clock at a pause
+
+// The app's life on Android (app_life.h), from the watch below. SDL sends
+// these on the game's thread, inside the SDL_PumpEvents that then waits for
+// the app to come back (TakeQueue's): the clock is stopped before the wait
+// and goes on after it, so the frame deadline comes back with no debt. A
+// clock not ours (BOF3X_ORIGINAL=Game_Clock) or already stopped (a recipe's
+// shot) is left as it is, and DIV-0034 drops the time away.
+void Life(Uint32 type) {
+    const app_life::Life life = app_life::Of(type);
+    const char* said = "";
+    switch (life.act) {
+    case app_life::Act::kHold:
+        g_clock_held = GameClock_Pause();
+        said = g_clock_held ? ": the clock stopped" : ": the clock left running (not ours, or stopped already)";
+        break;
+    case app_life::Act::kGoOn:
+        if (g_clock_held) GameClock_Resume();
+        g_clock_held = false;
+        break;
+    case app_life::Act::kEnd:
+        if (g_clock_held) GameClock_Resume();
+        g_clock_held = false;
+        Post({Got::Close, 0, 0});   // as SDL_EVENT_QUIT: the game ends through its own end path
+        said = ": the window closes";
+        break;
+    case app_life::Act::kNote:
+    case app_life::Act::kNone:
+        break;
+    }
+    bof3::Log("app_life: %s%s", life.name, said);
+}
+#endif
+
 // SDL's event watch: called as each event is queued, by whichever call
 // pumped. Only what concerns our window is kept.
 bool SDLCALL Watch(void*, SDL_Event* e) {
@@ -246,6 +290,16 @@ bool SDLCALL Watch(void*, SDL_Event* e) {
     case SDL_EVENT_WINDOW_EXPOSED:      // the movie's WM_PAINT
         if (e->window.windowID == id) Post({Got::Exposed, 0, 0});
         break;
+#if defined(__ANDROID__)
+    case SDL_EVENT_WILL_ENTER_BACKGROUND:
+    case SDL_EVENT_DID_ENTER_BACKGROUND:
+    case SDL_EVENT_WILL_ENTER_FOREGROUND:
+    case SDL_EVENT_DID_ENTER_FOREGROUND:
+    case SDL_EVENT_LOW_MEMORY:
+    case SDL_EVENT_TERMINATING:
+        Life(e->type);
+        break;
+#endif
     default:
         break;
     }
@@ -388,6 +442,10 @@ bool Start(void* hinstance) {
     // The borderless window stays where it is when the focus goes, as the
     // port's WS_POPUP did (SDL's default already, for a mode it did not set).
     SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS, "0");
+#if defined(__ANDROID__)
+    // The app's life rests on SDL's wait while paused; the window is landscape (app_life.h).
+    if (const char* why = app_life::Prepare()) bof3::Fatal("game_window: %s", why);
+#endif
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) bof3::Fatal("game_window: SDL_InitSubSystem(VIDEO) failed: %s", SDL_GetError());
     if (!SDL_AddEventWatch(&Watch, nullptr)) bof3::Fatal("game_window: SDL_AddEventWatch: %s", SDL_GetError());
     g_on = true;

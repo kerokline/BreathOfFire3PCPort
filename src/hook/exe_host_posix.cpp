@@ -229,8 +229,13 @@ void PreInit(int, char**, char** envp) {
         r.stack_errno = EEXIST;
     else
         r.stack_errno = os::MemCommit(At(kStackLo), kStackHi - kStackLo, os::Prot::ReadWrite) ? 0 : (errno ? errno : EINVAL);
-    // Row 4: the low fence, outside the window (design 2.4).
+    // Row 4: the low fence, outside the window (design 2.4). Not on Android:
+    // there the whole [64 KB, 4 GB) starves the runtime's own 32-bit maps
+    // (N1-f, measured), and the start lays three word ranges after the log is
+    // open (hook/android_start.cpp).
+#if !defined(__ANDROID__)
     os::FenceRange(window_layout::kFenceLo, window_layout::kFenceHi, &r.low);
+#endif
 }
 
 #if defined(__ANDROID__)
@@ -340,6 +345,11 @@ void Fence() {
         static_cast<unsigned long long>(image::g_window), static_cast<unsigned long long>(Native(window_layout::kWindowBytes)),
         static_cast<unsigned long long>(r.window.hint), (unsigned)Img(kGameVa), (unsigned)Img(kPoolVa + kPoolSize),
         (unsigned)kStackLo, (unsigned)kStackHi, (unsigned)ImageBase(), (unsigned)Img(kStubVa + kStubSize));
+#if defined(__ANDROID__)
+    Log("fence: no low fence [0x%llX, 4 GB) on Android: the start laid three word ranges and logged them "
+        "(hook/android_start.cpp)",
+        static_cast<unsigned long long>(window_layout::kFenceLo));
+#else
     if (r.low.error != 0)
         Log("fence: the low fence [0x%llX, 4 GB) was NOT completed: %llu bytes reserved no access before the system "
             "refused (errno %d, %s); a word read as a native address there may not fault (docs/based-image-design.md "
@@ -351,6 +361,7 @@ void Fence() {
             "held already by what the loader mapped there, left as they were (docs/based-image-design.md 2.4)",
             static_cast<unsigned long long>(window_layout::kFenceLo), static_cast<unsigned long long>(r.low.bytes),
             static_cast<unsigned long long>(r.low.held));
+#endif
     if (Img(0) != 0)   // the image's move: a developer's BOF3X_IMAGEBASE
         Log("window: the image at word 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X is closed with the "
             "window",
@@ -780,6 +791,13 @@ void SetX87() {
 // --- 4. The hand-off to the launcher (exe_host.cpp's HandOffToLauncher) ------
 
 void HandOffToLauncher() {
+#if defined(__ANDROID__)
+    // No launcher on Android: the start ran its steps in this process and set
+    // BOF3X_LAUNCHER (hook/android_start.cpp), so this is never reached.
+    if (!EnvSet("BOF3X_LAUNCHER"))
+        Fatal("start-up: the hand-off to the launcher was reached on Android without BOF3X_LAUNCHER: only "
+              "hook/android_start.cpp starts the game there");
+#endif
     if (EnvSet("BOF3X_LAUNCHER") || EnvSet("BOF3X_HANDOFF")) return;
     std::string self;
     if (!os::ExecutablePath(&self)) return;
