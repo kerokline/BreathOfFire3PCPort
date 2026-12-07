@@ -8,13 +8,17 @@
 //     (cmake/android_target.cmake) through externalNativeBuild, SDL's road
 //     for CMake (SDL's docs/README-android.md): libSDL3.so from the same SDL
 //     tree, and libmain.so.
-//   The manifest is SDL's, with the app's names; there is no Java of ours.
+//   The manifest is SDL's, with the app's names. The one Java class of ours is
+//     org.bof3x.app.Bof3xActivity (src/main/java), SDL's activity with the
+//     run's name passed to SDL_main (unit N1-so).
 //
 // Two apps, one per flavour, each with its own libmain.so:
 //   empty        an empty SDL_main (android/native/sdl_main_empty.cpp)
 //   gpuPadProbe  the SDL GPU and gamepad probe (android/native/gpu_pad_probe.cpp)
 //   appLifeProbe the app's life probe (android/native/app_life_probe.cpp; N1-a)
 //   pathsFenceProbe  the home, the log, /proc and the low fence (android/native/paths_fence_probe.cpp)
+//   startProbe   the game's start without the game (android/native/start_probe.cpp,
+//                cmake/android_start_probe.cmake; unit N1-so)
 // The application ids under org.bof3x.tmp are temporary: the app's id is the
 // owner's to choose (docs/android-round.md section 6, call 5).
 //
@@ -99,6 +103,12 @@ android {
             applicationId "org.bof3x.tmp.pathsfenceprobe"
             resValue "string", "app_name", "bof3x paths and fence probe"
             externalNativeBuild { cmake { arguments "-DBOF3X_ANDROID_MAIN=paths_fence_probe" } }
+        }
+        startProbe {
+            dimension 'main'
+            applicationId "org.bof3x.tmp.startprobe"
+            resValue "string", "app_name", "bof3x start probe"
+            externalNativeBuild { cmake { arguments "-DBOF3X_ANDROID_MAIN=start_probe" } }
         }
     }
     sourceSets {

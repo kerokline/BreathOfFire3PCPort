@@ -51,6 +51,7 @@
 #include "hook/log.h"
 #include "os/addr_window.h"
 #include "os/os.h"
+#include "os/android.h"
 #include "os/running.h"
 
 // What the probe links of hook/ without the rest of the engine: log.cpp's
@@ -299,6 +300,7 @@ int main(int, char**) {
     const std::string home8 = bof3::os::ToUtf8(home.c_str());
     Say("home: AndroidHome() = %s", home8.c_str());
     setenv("BOF3X_HOME", home8.c_str(), 1);
+    bof3::os::EnvironmentSetDone();   // the environment's guard (os/android.h, N1-so): LogOpen reads BOF3X_HOME
     bof3::LogOpen(reinterpret_cast<void*>(&ProbeModule));
     g_log_open = std::filesystem::exists(std::filesystem::path(home) / "bof3x.log");
     Say("log: LogOpen in the home: %s", g_log_open ? "bof3x.log made" : "NOT made");

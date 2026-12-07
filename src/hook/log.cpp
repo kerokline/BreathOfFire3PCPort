@@ -12,6 +12,9 @@
 
 #include "hook/statehash.h"
 #include "os/os.h"
+#if defined(__ANDROID__)
+#include "os/android.h"
+#endif
 
 #if defined(__ANDROID__)
 #include <android/log.h>
@@ -252,9 +255,14 @@ void Fatal(const char* fmt, ...) {
     int n = Format(buf, sizeof buf, fmt, ap);
     va_end(ap);
 #if defined(__ANDROID__)
-    // Always to logcat as well: `adb logcat` reads it when the log is not
-    // open, not in the home, or never reached (docs/android-round.md 8.3).
-    __android_log_write(ANDROID_LOG_FATAL, "bof3x", buf);
+    // Android (docs/android-round.md 8.3, 8.4): always to logcat as well,
+    // which `adb logcat` reads when the log is not open, not in the home, or
+    // never reached. Before the start has set the environment (a static
+    // initialiser, run in the activity's onCreate) nothing more: no home yet,
+    // and the environment's guard (os/android.h) would stop LogOpen's read of
+    // BOF3X_HOME and the read of BOF3X_SELFTEST_ONLY below.
+    os::SystemLog(true, buf);
+    if (!os::EnvironmentIsSet()) os::EndProcess(3);
 #endif
     if (g_log == os::kNoFile) {
         // Before DllMain's LogOpen: a namespace-scope table of the DLL's CRT
@@ -267,7 +275,14 @@ void Fatal(const char* fmt, ...) {
     Write("\r\n", 2);
     LogFlush();
     StateHash_Flush();   // EndProcess below flushes no stdio buffer
+#if defined(__ANDROID__)
+    // No box in a run the harness started (an exit file is set): nobody is
+    // there to press it, and the run's end is the exit file's code 3.
+    if (os::GetEnv("BOF3X_SELFTEST_ONLY", nullptr, 0) == 0 && !os::ExitFileIsSet())
+        os::ShowMessage("bof3x", buf, true, true);
+#else
     if (os::GetEnv("BOF3X_SELFTEST_ONLY", nullptr, 0) == 0) os::ShowMessage("bof3x", buf, true, true);
+#endif
     os::EndProcess(3);
 }
 

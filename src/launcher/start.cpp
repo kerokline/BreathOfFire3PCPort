@@ -118,6 +118,9 @@ std::wstring StartFullPath(const std::wstring& path) {
 }
 
 std::wstring StartOwnDirectory() {
+#if defined(__ANDROID__)
+    return HomeDir();   // the program is the system's app_process64; the home is the app's (N1-f)
+#endif
     std::string utf8;
     if (!bof3::os::ExecutablePath(&utf8)) StartDie(L"GetModuleFileName failed (" + Num(bof3::os::LastError()) + L")");
     const std::wstring path = bof3::os::ToWide(utf8.c_str());
@@ -228,6 +231,16 @@ StartSetUp StartReadSettings(const std::wstring& ini, const std::wstring& game_d
 }
 
 [[noreturn]] void StartRefuseNoImage(const std::wstring& game_dir, const std::wstring& cache) {
+#if defined(__ANDROID__)
+    // No launcher and no Sources page on Android: the player copies an install
+    // made on a computer (common/home.h AndroidNoInstall).
+    if (const std::wstring why = AndroidNoInstall(HomeDir()); !why.empty()) StartDie(why);
+    StartDie(L"This install has no game data, so the game cannot start (" +
+             (cache.empty() ? std::wstring(L"no cache") : L"no base" + StartSep(L"\\exe") + L" in " + cache) +
+             L"; the game folder is " + game_dir +
+             L").\nMake the install again on a computer with bof3x-launcher. Then copy the folders game and cache "
+             L"and the file bof3x.ini from the install folder of the computer to " + HomeDir() + L".");
+#endif
     StartDie(L"This install has no game data, so the game cannot start (" +
              (cache.empty() ? std::wstring(L"no cache") : L"no base" + StartSep(L"\\exe") + L" in " + cache) +
              L"; the game folder is " + game_dir +

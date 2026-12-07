@@ -82,6 +82,10 @@
 #include "os/os.h"
 #include "render/render_common.h"
 #include "version.gen.h"
+#if defined(__ANDROID__)
+#include "hook/android_start.h"
+#include "os/android.h"
+#endif
 
 #if !defined(__x86_64__) && !defined(__aarch64__)
 #error "exe_host_posix.cpp: the Linux exe host is the 64-bit based build alone, written for x86-64 and ARM64 (step 15's floating-point check, os/fp_control.h)"
@@ -225,11 +229,36 @@ void PreInit(int, char**, char** envp) {
         r.stack_errno = EEXIST;
     else
         r.stack_errno = os::MemCommit(At(kStackLo), kStackHi - kStackLo, os::Prot::ReadWrite) ? 0 : (errno ? errno : EINVAL);
-    // Row 4: the low fence, outside the window (design 2.4).
+    // Row 4: the low fence, outside the window (design 2.4). Not on Android:
+    // there the whole [64 KB, 4 GB) starves the runtime's own 32-bit maps
+    // (N1-f, measured), and the start lays three word ranges after the log is
+    // open (hook/android_start.cpp).
+#if !defined(__ANDROID__)
     os::FenceRange(window_layout::kFenceLo, window_layout::kFenceHi, &r.low);
+#endif
 }
 
+#if defined(__ANDROID__)
+// Android (docs/android-round.md 1.3, seam 3; 9.3): the game is libmain.so,
+// which SDL's activity loads in its onCreate, and bionic ignores a library's
+// DT_PREINIT_ARRAY with no more than a logcat line. So the entry is the
+// library's first constructor: the priority hook/android_start.h names, which
+// the linker sorts ahead of every initialiser of ours that has none, whatever
+// the link order (an .init_array.<priority> section; lld sorts them). What
+// may run before it in the library is the runtime's own (libc++'s streams,
+// priority 100; compiler-rt's CPU feature tests on AArch64, measured in the
+// start probe's library), which place nothing; the libraries libmain.so
+// needs (libSDL3.so, bionic's) are initialised before it and are not ours.
+// tools/android_init_order.py reads the linked library and fails unless this
+// is the first initialiser of ours in .init_array. No environment block
+// reaches it here, and none is wanted: the start refuses BOF3X_IMAGEBASE by
+// name, so the image's base is 0x400000 (BaseAsked with no block).
+__attribute__((constructor(BOF3X_ANDROID_FIRST_PRIORITY), used)) void PreInitFirst() {
+    PreInit(0, nullptr, nullptr);
+}
+#else
 __attribute__((section(".preinit_array"), used)) void (*g_preinit)(int, char**, char**) = &PreInit;
+#endif
 
 [[noreturn]] void RefuseRange(const char* what, std::uintptr_t lo, std::uintptr_t hi, int error) {
     const std::string held = os::MemHolders(lo, hi);
@@ -316,6 +345,11 @@ void Fence() {
         static_cast<unsigned long long>(image::g_window), static_cast<unsigned long long>(Native(window_layout::kWindowBytes)),
         static_cast<unsigned long long>(r.window.hint), (unsigned)Img(kGameVa), (unsigned)Img(kPoolVa + kPoolSize),
         (unsigned)kStackLo, (unsigned)kStackHi, (unsigned)ImageBase(), (unsigned)Img(kStubVa + kStubSize));
+#if defined(__ANDROID__)
+    Log("fence: no low fence [0x%llX, 4 GB) on Android: the start laid three word ranges and logged them "
+        "(hook/android_start.cpp)",
+        static_cast<unsigned long long>(window_layout::kFenceLo));
+#else
     if (r.low.error != 0)
         Log("fence: the low fence [0x%llX, 4 GB) was NOT completed: %llu bytes reserved no access before the system "
             "refused (errno %d, %s); a word read as a native address there may not fault (docs/based-image-design.md "
@@ -327,6 +361,7 @@ void Fence() {
             "held already by what the loader mapped there, left as they were (docs/based-image-design.md 2.4)",
             static_cast<unsigned long long>(window_layout::kFenceLo), static_cast<unsigned long long>(r.low.bytes),
             static_cast<unsigned long long>(r.low.held));
+#endif
     if (Img(0) != 0)   // the image's move: a developer's BOF3X_IMAGEBASE
         Log("window: the image at word 0x%08X, moved from 0x%08X: the linked span 0x%08X..0x%08X is closed with the "
             "window",
@@ -606,6 +641,9 @@ void SlotExitProcess(std::uint32_t code) {
     CloseUnattendedMarker();
     LogClose();
     std::fflush(nullptr);
+#if defined(__ANDROID__)
+    os::ExitFileWrite(static_cast<int>(code));   // the harness's exit file (os/android.h)
+#endif
     std::_Exit(static_cast<int>(code));
 }
 
@@ -616,6 +654,9 @@ int SlotTerminateProcess(void* process, std::uint32_t code) {
         Fatal("TerminateProcess through its import slot of a process that is not this one (%p)", process);
     CloseUnattendedMarker();
     LogClose();
+#if defined(__ANDROID__)
+    os::ExitFileWrite(static_cast<int>(code));   // the harness's exit file (os/android.h)
+#endif
     std::_Exit(static_cast<int>(code));
 }
 
@@ -750,6 +791,13 @@ void SetX87() {
 // --- 4. The hand-off to the launcher (exe_host.cpp's HandOffToLauncher) ------
 
 void HandOffToLauncher() {
+#if defined(__ANDROID__)
+    // No launcher on Android: the start ran its steps in this process and set
+    // BOF3X_LAUNCHER (hook/android_start.cpp), so this is never reached.
+    if (!EnvSet("BOF3X_LAUNCHER"))
+        Fatal("start-up: the hand-off to the launcher was reached on Android without BOF3X_LAUNCHER: only "
+              "hook/android_start.cpp starts the game there");
+#endif
     if (EnvSet("BOF3X_LAUNCHER") || EnvSet("BOF3X_HANDOFF")) return;
     std::string self;
     if (!os::ExecutablePath(&self)) return;
@@ -854,12 +902,22 @@ void EngineMain(void* p) {
     // 17. The unattended run's marker for tools/recipe_saves.py: a named
     // event bof3x_unattended_<pid> (os/named_event.h; on this system a named
     // semaphore under /dev/shm, which stays after the process until unlinked).
+#if defined(__ANDROID__)
+    // Android: no marker. Its reader is a tool on the same machine
+    // (tools/recipe_saves.py), which a device does not have, and bionic has
+    // no named semaphore (os/posix/named_event.cpp): the harness reads the
+    // run's exit file instead (os/android.h).
+    if (EnvSet("BOF3X_INPUT") || EnvSet("BOF3X_SELFTEST_ONLY"))
+        Log("unattended: no marker on Android (no named semaphore, and no tool on the device reads one); the run's "
+            "exit file says how it ended");
+#else
     if (EnvSet("BOF3X_INPUT") || EnvSet("BOF3X_SELFTEST_ONLY")) {
         char name[64];
         std::snprintf(name, sizeof name, "bof3x_unattended_%u", os::ProcessId());
         g_unattendedMarker = os::CreateNamedEvent(name);
         if (!g_unattendedMarker) Log("unattended: the marker %s could not be made (errno %u)", name, os::LastError());
     }
+#endif
     StateHash_SetImageBase(ImageBase());   // 18
     StateHash_BeforeInjects(module);
     InjectAll();
@@ -872,6 +930,9 @@ void EngineMain(void* p) {
         CloseUnattendedMarker();
         LogClose();
         std::fflush(nullptr);
+#if defined(__ANDROID__)
+        os::ExitFileWrite(0);   // the harness's exit file (os/android.h)
+#endif
         std::_Exit(0);
     }
     if (EnvSet("BOF3X_ICON_VRAM")) Log("DIV-0095    icon: BOF3X_ICON_VRAM is a self-test switch (BOF3X_SELFTEST_ONLY); ignored");   // 21
@@ -901,6 +962,30 @@ void Anchor() {}
 }  // namespace
 }  // namespace bof3
 
+#if defined(__ANDROID__)
+// Android: main's body, called by SDL_main (hook/android_start.cpp) once the
+// start has set the environment, opened the log and moved to the game folder.
+// It does not return: the end is std::_Exit, as main's.
+int bof3::ExeHostMain(int argc, char** argv) {
+    using namespace bof3;
+    // Seam 5 (docs/android-round.md 1.3; the owner's call 7): no second start
+    // for one load address. /proc/self/exe is the system's app_process, and an
+    // app cannot start itself again; os::FixLoadAddress is not even defined
+    // here (os/posix/process.cpp). A quicksave of this build loads by name.
+    // 2. What DllMain does: the host (the start opened the log). The module is
+    // the library; its base is image::g_ownBase (crt_rest.cpp's messages).
+    os::ModuleImageInfo self;
+    if (!os::ModuleImage(reinterpret_cast<const void*>(&Anchor), &self))
+        Fatal("start-up: the library's own image is not found (dl_iterate_phdr)");
+    // The first constructor set it from __ehdr_start; the two measures of one
+    // base must agree, or every key the harness tables made is wrong.
+    if (image::g_ownBase != self.base)
+        Fatal("start-up: the library's own base 0x%llX (the ELF header) is not 0x%llX (dl_iterate_phdr)",
+              static_cast<unsigned long long>(image::g_ownBase), static_cast<unsigned long long>(self.base));
+    void* const module = reinterpret_cast<void*>(self.base);
+    Log("start-up: the library at a random base: an app cannot start itself again at a fixed one (seam 5): a "
+        "quicksave of this build loads by name in a later process");
+#else
 int main(int argc, char** argv) {
     using namespace bof3;
     // Stage D's WD2-e (docs/wide-image-stage-d.md 9): one load address from
@@ -939,6 +1024,7 @@ int main(int argc, char** argv) {
     else
         Log("start-up: the ELF at a random base: the system refused a fixed one (errno %u): a quicksave of this build "
             "loads by name in a later process", (unsigned)base_error);
+#endif
     Log("bof3x started as process %u (the ELF at 0x%llX..0x%llX)", os::ProcessId(), static_cast<unsigned long long>(self.base),
         static_cast<unsigned long long>(self.base + self.extent));
     {
@@ -953,8 +1039,14 @@ int main(int argc, char** argv) {
     // (image_base.h), and every namespace-scope table that places an address
     // ran before main; reaching this line means each read the base the
     // .preinit_array entry set.
+#if defined(__ANDROID__)
+    Log("start-up: ImageBase() 0x%X was set by the library's first constructor (priority %d), before every initialiser "
+        "of ours (BOF3X_IMAGEBASE %s)",
+        (unsigned)ImageBase(), BOF3X_ANDROID_FIRST_PRIORITY, g_reserved.base_asked ? "set" : "unset");
+#else
     Log("start-up: ImageBase() 0x%X was set by the .preinit_array entry, before every initialiser (BOF3X_IMAGEBASE %s)",
         (unsigned)ImageBase(), g_reserved.base_asked ? "set" : "unset");
+#endif
     RefuseWindow();   // row 0: nothing of the game has a place without it
     SetHost(HostFound{HostKind::Exe, g_reserved.base, kTimestamp, kSpan});
     // Rows 1 and 3 must be there before the switch onto the stack (row 3) and
@@ -973,6 +1065,9 @@ int main(int argc, char** argv) {
     CloseUnattendedMarker();
     LogClose();
     std::fflush(nullptr);
+#if defined(__ANDROID__)
+    os::ExitFileWrite(run.code);   // the harness's exit file (os/android.h)
+#endif
     std::_Exit(run.code);
 }
 
