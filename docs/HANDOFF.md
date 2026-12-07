@@ -30,8 +30,8 @@ I77) and the ARM64 Linux round (PR #331, 2026-12-07) - [`STATUS.md`](STATUS.md) 
 list --state merged`, 2026-12-07). **The owner's order** (2026-12-04, [`wide-image-stage-d.md`](wide-image-stage-d.md)
 section 7, call 4): stage D, then the x87 rewrite, then the native macOS build (I73), then a beta, then 1.0. **Stage D,
 the x87 rewrite and the ARM64 Linux round (IDEAS I75 step 2) are done** (items 1, 3 and 4). **The owner's word of
-2026-12-07:** stage the Android round next; with the owner's Switch (LineageOS) as a test bed, Android is to go out
-as a beta build (item 5; [`android-round.md`](android-round.md)). The macOS build shares the ARM64 round's waves A1
+2026-12-07:** the Android round is next, before the macOS build, and Android is in the next beta; the owner's Switch
+(LineageOS) is the test bed (item 5; [`android-round.md`](android-round.md)). The macOS build shares the ARM64 round's waves A1
 to A3 and has no outline yet ([`arm64-linux-round.md`](arm64-linux-round.md) section 4). Issues #163
 and #190 are closed; the open issues are #109 (a randomizer), #292 (Android) and #313 (achievements) (`gh issue list`, 2026-12-07). Owed throughout: the owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
 backlog worked through.
@@ -106,9 +106,9 @@ backlog worked through.
    is [`android-round.md`](android-round.md) (DRAFT): the goal, what the tree holds for it today, the waves and the
    owner's calls. **The owner's word (2026-12-07):** do the doc cleanup, then stage the Android round; "with the
    switch running as a test bed, we're in a better position to do that as a beta build now". Read here as: Android
-   for handhelds with physical controls goes out in a beta, not first in 1.0. **Not said, and asked in the outline's
-   section for the owner:** whether Android now comes before the macOS build, and whether the next beta waits for
-   either. The test device is the owner's first-model Switch on LineageOS (IDEAS I75's device note of 2026-12-06;
+   for handhelds with physical controls goes out in a beta, not first in 1.0. **The owner, later the same day:** "Yeah, let's do android before mac, in the beta" - Android
+   comes before the macOS build and is in the next beta (the outline's calls 1 and 2). **Not said:** whether that beta
+   also waits for the macOS build. The outline's calls 3 to 9 are open. The test device is the owner's first-model Switch on LineageOS (IDEAS I75's device note of 2026-12-06;
    nothing of ours has run on it). Earlier calls that still stand: handhelds with physical controls first, no touch
    layer; phone apps after 1.0 (PR #320, call 5); the engine as a `.so` in SDL's Android project, a sideloaded APK.
    **Then native macOS ARM64 (IDEAS I73), a beta, 1.0.** **macOS:** ARM64 macOS refuses a `__PAGEZERO` below 4 GB,
@@ -120,7 +120,7 @@ backlog worked through.
    6); whether the window needs a hardened-runtime entitlement is not checked. The owner has a Mac to test on
    ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) section 6, call 8). **The beta:** the recorded rule is no
    beta until stage D, the x87 rewrite and the macOS build land (stage D doc 7, call 4); the first two have, and the
-   owner's word of 2026-12-07 puts Android in a beta; which beta is the open call above. The routine is
+   owner's word of 2026-12-07 puts Android in a beta; whether that beta also waits for macOS is not said (above). The routine is
    [`releases/README.md`](releases/README.md); the notes `releases/v0.1.2-beta.2.md` (PR #304) describe a release
    that was never tagged and list only the fixes to 2026-11-30. **What 1.0 holds** (call 6): the
    [`owner-review.md`](owner-review.md) backlog worked through; a quicksave of any 1.x build loads in every later

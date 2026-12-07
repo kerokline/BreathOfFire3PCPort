@@ -19,9 +19,8 @@ reading of LineageOS's page; the version was not read off the device).
 the android round. With the switch running as a test bed, we're in a better
 position to do that as a beta build now". Read here as: Android for
 handhelds goes out in a beta. Before that day it was a 1.0 item after macOS
-([`wide-image-stage-d.md`](wide-image-stage-d.md) section 7). Whether it now
-comes before macOS, and which beta carries it, are calls 1 and 2 of
-section 6.
+([`wide-image-stage-d.md`](wide-image-stage-d.md) section 7). **Calls 1 and 2 of section 6 are answered (the owner, later the same day):**
+"Yeah, let's do android before mac, in the beta". Android comes before macOS, and it is in the next beta.
 
 **Calls that already stand:**
 
@@ -180,6 +179,12 @@ this wave has no size.
 - **The Pi and the laptop** show that the Linux builds do not move.
 
 ## 6. For the owner
+
+**Answered 2026-12-07:** calls 1 and 2, by the owner's "Yeah, let's do android before mac, in the beta":
+Android before macOS, and Android in the next beta. Not said: whether that
+beta also waits for the macOS build, as the rule of 2026-12-04 has it, or is
+cut when this round's proof passes, as call 2 recommends. Calls 3 to 9 are
+open.
 
 1. **Android before macOS?** Your word of 2026-12-07 stages this round
    next; the recorded order had macOS first. *Recommended:* Android first.
