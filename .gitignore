@@ -71,6 +71,8 @@ layout.bin
 !/analysis/linux_tree.tsv
 # ...and its aarch64 list, the Pi's --codegen word (docs/arm64-linux-round.md 1.2).
 !/analysis/linux_tree_aarch64.tsv
+# ...and its Android list, the NDK's --codegen word (docs/android-round.md, N0-l).
+!/analysis/linux_tree_android_aarch64.tsv
 # ...and the ledger's switch inventory: names and file:line from src/ and
 # docs/DIVERGENCE.md only (tools/ledger_switches.py, the ledger-fields round).
 !/analysis/ledger_switches.tsv
