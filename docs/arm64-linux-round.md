@@ -642,8 +642,17 @@ captures are byte-equal before and after.
   the default moves to Vulkan, the page says why. With no DXVK libraries,
   or with no Vulkan driver, `--check` still exits 0.
 - `config_tests`: 5,440 checks, 0 failures (46 new, `TestApiDefault`).
-- **Not verified:** the Pi (V3DV refused inside DXVK's device creation; the
-  unload after it; a start with no ini that reaches the title).
+- **On the Pi (`942de3f5`; PR #331, its comments of 2026-12-07 12:23 and
+  13:15 UTC):** DXVK answers `0x80004005` in 126 to 171 ms and SDL's Vulkan
+  "can start" in 73 to 76 ms; no crash at the unload in eight launcher
+  starts; the page marks "Vulkan (default)". **A start with no ini**
+  (`--no-config`, no `BOF3X_RENDER_API`, in a window) prints "api=d3d11 is
+  not used ... The game uses Vulkan.", takes V3D and reaches the title.
+  Two points of the page are left as they are: with an empty ini the closed
+  box shows the grey Direct3D 11 entry (the entry an unset `api=` names;
+  the line under it says what the game uses), and the DXVK line stands
+  where Direct3D 11 cannot start. The reasons were shortened after this
+  check (`a593c3af`); the short ones are read in the WSL, not on the Pi.
 
 ### Proof 3 and the picture as run (2026-12-07; PR #331, the Pi's and the laptop's comment of 11:21 UTC and the desktop's after it)
 
@@ -688,8 +697,33 @@ ELFs' shape, runs the launcher's and the keyboard's checks, runs
 `linux_tree.py --check --target aarch64-linux-gnu --codegen` (the aarch64
 list, to objects), starts the ELF to the first read of game data, and
 uploads the build for 14 days. `fnptr_census.py` is left out: its question
-is x86-64's argument passing. No release artefact. **Not verified when this
-was written:** the job's first run.
+is x86-64's argument passing. No release artefact. The job passes (7 min
+19 s at `7d10cba5`, beside the nine other checks of PR #331).
+
+### The task stack under the guard (2026-12-07, the Pi, `942de3f5`; PR #331, its comment of 13:15 UTC)
+
+**`kStackSize` 0x8000 holds on aarch64 with room.** The ten routes at full
+length in a window on V3D with `BOF3X_TASKGUARD=1`: 10 runs, no `Fatal`,
+every route to its end (no state hash: a guard run is a diagnosis).
+
+- The loop's least room is `0x63C0` of `0x7BA0` painted. Task 0's deepest
+  is `0x11C0` on eight routes (when the save loads), **`0x1950` on `shop`
+  (frame 2513) and `0x19A0` on `cutsceneAndNue` (frame 2737)**: 20 % of the
+  slice. Task 1 `0xFA0`, task 2 `0x100` to `0x140`. The i686 sweep for
+  comparison: task 0 `0x2418` of `0x4000`.
+- **Unlike i686, two routes go deeper after the load.** The words at the
+  deepest write are the loader's lazy-binding resolver
+  (`ld-linux-aarch64.so.1` + `0x8AAC`; the ELF has no `BIND_NOW`) and
+  glibc's `malloc` called from task 0. With `LD_BIND_NOW=1` the two routes
+  reach `0x1680` and `0x16D0`, 720 bytes less. The `malloc`'s caller is not
+  named.
+- **`-z now` is not taken.** It would take the resolver's frame off a
+  task's first call of a library function; the depth is a fifth of the
+  slice with it there, so nothing asks for the change, and it would move
+  every Linux link's start. It stays a known cost of 720 bytes.
+- **Not run:** the Myria fight's recipe (the D444 case); MP3 music (the
+  PC's `BGM`) in place of the cache's sequenced music; the window dragged,
+  the focus changed, an input method.
 
 ## 4. Not this round's
 
@@ -756,7 +790,7 @@ written. Call 3's wait is over: the x87 round's end pass merged with PR #324
   none under-listed.
 - That clang's refusal of `__builtin_setjmp` on ARM64 is of every clang
   version: read from the Pi's clang 19 alone.
-- That GitHub offers an ARM64 Linux runner fit for a native CI job: from
-  memory, not read; the outline assumes a cross compile.
+- ~~That GitHub offers an ARM64 Linux runner fit for a native CI job.~~ It
+  does: `build.yml`'s `linux-aarch64` job passes on it (section 3).
 - The sizes of the waves. The x87 round's waves ran in one to two days
   each on the desktop; nothing says these do.

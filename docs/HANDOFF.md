@@ -111,11 +111,13 @@ backlog worked through.
    same day). **Trap: a headless run on the Pi now stops at the swap chain; name llvmpipe with `VK_DRIVER_FILES`**
    (round doc 3). The desktop's cross build links the whole game with the Pi's DXVK libraries
    (`~/bof3x-dxvk-aarch64` in the WSL). **The launcher asks DXVK whether Direct3D 11
-   can start and the default follows** (DIV-0253; the Pi's check is owed), which answers the default-renderer call.
+   can start and the default follows** (DIV-0253; checked on the Pi, a start with no ini included), which answers the default-renderer call.
    **A CI job builds aarch64** (`build.yml`'s `linux-aarch64`, native on GitHub's ARM64
-   runner; its first run was not read when this was written). **Proof 3 (the takes across processors) passes both ways, and frame 900
+   runner; it passes). **Proof 3 (the takes across processors) passes both ways, and frame 900
    of the ten routes is one picture on the Pi, the laptop and 64-bit Windows but for rounding** (round doc 3).
-   **Open, wave A3:** `kStackSize` 0x8000 under `BOF3X_TASKGUARD`; DIV-0253's start with no ini on the Pi (its page is checked). aarch64's
+   **`kStackSize` 0x8000 holds under `BOF3X_TASKGUARD` on the Pi** (ten routes, the deepest task `0x19A0`, a fifth of
+   its slice; `-z now` not taken). **Nothing of wave A3 is open; the round waits for the owner's word to merge to
+   `main`.** Not run: the Myria fight's recipe under the guard, MP3 music there, the short launcher reasons on the Pi. aarch64's
    `Fatal` where x86 ends in the crash reporter is ledgered as DIV-0252. The doc's own "Not verified" is its
    section 7.
 
