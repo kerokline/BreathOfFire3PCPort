@@ -573,7 +573,11 @@ Api ConfigApiDefault() {
     if (!g_api_why_not) return Api::kD3d11;
     for (Api a : {Api::kD3d11, Api::kD3d12, Api::kVulkan})
         if (g_api_why_not(a).empty()) return a;
+#if BOF3X_D3D11
     return Api::kD3d11;   // none can start: the game's own message names the cause
+#else
+    return Api::kVulkan;  // none can start, and this build has no Direct3D 11: the game's SDL GPU stop names the cause
+#endif
 }
 
 Api ConfigApiPlayed(const Config& cfg, std::string* why) {

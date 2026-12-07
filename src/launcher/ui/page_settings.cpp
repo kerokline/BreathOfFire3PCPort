@@ -416,7 +416,7 @@ void GraphicsPage(Pages& p) {
            "If the game does not start after you change this setting, select " + def + ".")
               .c_str());
     float y = 66;
-    if (!kWindowsNames) {
+    if (!kWindowsNames && BOF3X_D3D11) {   // a build with no Direct3D 11 has no DXVK (config.h)
         Place(Dx(9), Dy(y));
         Size(Dx(320));
         Label("On this system, Direct3D 11 uses Vulkan through DXVK.");

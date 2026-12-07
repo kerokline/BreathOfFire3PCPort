@@ -69,6 +69,12 @@ enum class Display { kFullscreen, kWindowed };
 // Direct3D 11, the default (Microsoft's on Windows, DXVK-native's on Linux),
 // or the SDL GPU backend under one of SDL's drivers.
 enum class Api { kD3d11, kD3d12, kVulkan };
+// 0 in a build with no Direct3D 11 (CMake's BOF3X_D3D11 OFF, off Windows only;
+// docs/sdl-gpu-s4-s5-round.md 5A): the entry is greyed ("This build has no
+// Direct3D 11.", gpu_probe.cpp) and DXVK is not asked. As render_backend.h.
+#ifndef BOF3X_D3D11
+#define BOF3X_D3D11 1
+#endif
 
 // The presets (the owner's call 2 of 2026-10-27, docs/ledger-fields-round.md
 // section 5; docs/launcher-settings.md "preset="): one choice that turns off a

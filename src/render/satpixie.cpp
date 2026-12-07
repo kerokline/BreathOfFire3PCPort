@@ -15,9 +15,11 @@
 // 0, the vignette over the whole picture, because the preset's 4:3 shape
 // darkens the middle of a wide picture (DIV-0041) and leaves its bands
 // bright - the owner saw exactly that on the title's mural.
-#include "render/satpixie.h"
 #include "render/satpixie_params.h"
-
+#include "render/render_backend.h"   // BOF3X_D3D11: the Direct3D 11 half below is that backend's alone
+#if BOF3X_D3D11
+#include "render/satpixie.h"
+#endif
 
 #include <cmath>
 #include <cstdlib>
@@ -26,7 +28,9 @@
 
 #include "common/sha256.h"
 #include "hook/log.h"
+#if BOF3X_D3D11
 #include "render/shaders_compiled.h"
+#endif
 #include "os/os.h"
 
 namespace render {
@@ -226,6 +230,9 @@ const Knob kKnobs[] = {
     {"overscan_crop", &g_p.overscan_crop, 0, 1},    {"shadow_mask", &g_p.shadow_mask, 0, 2},
 };
 
+#if BOF3X_D3D11
+// The Direct3D 11 half (to the end of the namespace): in no build with BOF3X_D3D11
+// 0, where the SDL GPU backend draws the look (render_sdlgpu.cpp) from the knobs.
 ID3D11VertexShader* g_vs;
 ID3D11PixelShader* g_accumulate;
 ID3D11PixelShader* g_blur_h;
@@ -265,6 +272,7 @@ ID3D11PixelShader* Pixel(ID3D11Device* device, const char* entry, const unsigned
     Check(device->CreatePixelShader(code, N, nullptr, &out), entry);
     return out;
 }
+#endif  // BOF3X_D3D11
 
 // BOF3X_SATPIXIE: "acc_modulate=0.5,chroma_on=0" - unknown names, bad numbers
 // and values outside the preset's range are Fatal.
@@ -291,6 +299,7 @@ void ReadKnobs() {
     }
 }
 
+#if BOF3X_D3D11
 void MakeSized(ID3D11Device* device, U w, U h) {
     for (int i = 0; i < kTextures; ++i) {
         if (g_srv[i]) { g_srv[i]->Release(); g_srv[i] = nullptr; }
@@ -333,6 +342,7 @@ void PutParams(ID3D11DeviceContext* ctx) {
     std::memcpy(m.pData, &g_p, sizeof g_p);
     ctx->Unmap(g_cb, 0);
 }
+#endif  // BOF3X_D3D11
 
 }  // namespace
 
@@ -355,6 +365,7 @@ void SatpixieLogLook(U target_w, U target_h) {
               g_p.shadow_mask, target_w, target_h);
 }
 
+#if BOF3X_D3D11
 void SatpixieResize(ID3D11Device* device, U target_w, U target_h, U) { MakeSized(device, target_w, target_h); }
 
 void SatpixieInit(ID3D11Device* device, U target_w, U target_h, U) {
@@ -413,5 +424,6 @@ void SatpixieDraw(ID3D11DeviceContext* ctx, ID3D11ShaderResourceView* target, ID
     ID3D11ShaderResourceView* none[2] = {nullptr, nullptr};
     ctx->PSSetShaderResources(0, 2, none);
 }
+#endif  // BOF3X_D3D11
 
 }  // namespace render

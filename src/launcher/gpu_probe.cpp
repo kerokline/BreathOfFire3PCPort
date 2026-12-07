@@ -88,7 +88,7 @@ Answer Ask(Api api) {
     return a;
 }
 
-#ifndef _WIN32
+#if !defined(_WIN32) && BOF3X_D3D11   // a build with no Direct3D 11 (config.h) asks DXVK nothing
 // Direct3D 11 off Windows is DXVK-native's, and DXVK asks Vulkan for more than
 // SDL does: the feature depthClamp, which the Raspberry Pi 4's V3DV does not
 // have, and no software device (llvmpipe) while a hardware one is present
@@ -190,8 +190,17 @@ Answer& AnswerOf(Api api) {
         // Windows: Microsoft's Direct3D 11, which the launcher does not ask about.
         if (api == Api::kD3d11) a.asked = true;
         else a = Ask(api);
-#else
+#elif BOF3X_D3D11
         a = api == Api::kD3d11 ? AskDxvk() : Ask(api);
+#else
+        // A build with no Direct3D 11 (BOF3X_D3D11 0, config.h): no DXVK to ask.
+        if (api == Api::kD3d11) {
+            a.asked = true;
+            a.why = "This build has no Direct3D 11.";
+            std::fprintf(stderr, "bof3x-launcher: Direct3D 11 cannot start (this build has none: BOF3X_D3D11 off)\n");
+        } else {
+            a = Ask(api);
+        }
 #endif
     }
     return a;

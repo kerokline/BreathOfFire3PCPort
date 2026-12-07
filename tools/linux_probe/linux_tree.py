@@ -29,6 +29,9 @@ nothing into the repository but the list, and only when asked.
                          target with none
              --codegen   compile to an object (-c, -O0) in place of -fsyntax-only, so the assembler reads each asm
                          block: on a target that is not x86, an x86 mnemonic fails only there (reason `asm`)
+             --no-d3d11  the build configured with -DBOF3X_D3D11=OFF (docs/sdl-gpu-s4-s5-round.md 5A): D3D11_ONLY's
+                         files left out, -DBOF3X_D3D11=0, no DXVK header. --check reads the target's list as it is
+                         (a D3D11_ONLY row is not read); --write is refused
 
     python tools/linux_probe/linux_tree.py --check --target aarch64-linux-gnu --codegen   # the ARM64 list's check
                                                            # (docs/arm64-linux-round.md section 2, proof 5)
@@ -95,6 +98,13 @@ LINUX_ONLY = (
     ('src/hook/exe_icon_sdl.cpp', "R3: the window icon through SDL3 (exe_icon.cpp is Windows': HICON and WIC)"),
     ('src/render/render_window_sdl.cpp', 'R9: SwapChainWindow and WindowClientSize over the SDL window'),
     ('src/render/render_sdlgpu.cpp', "the SDL GPU render backend (docs/sdl-gpu-round.md): in no Windows list; CMake's BOF3X_SDLGPU adds it there"),
+)
+# Files of the Direct3D 11 renderer alone (docs/sdl-gpu-s4-s5-round.md 5A; docs/android-round.md 1.3, seam 1): a
+# build configured with -DBOF3X_D3D11=OFF leaves them out (--cmake-list ... --no-d3d11), and --no-d3d11 leaves them
+# out of the probe. Every other file compiles in that build with BOF3X_D3D11=0 and no DXVK header.
+D3D11_ONLY = (
+    ('src/render/render_d3d11.cpp', 'the Direct3D 11 render backend: DXVK-native off Windows'),
+    ('src/render/render_window_sdl.cpp', "R9: SwapChainWindow and WindowClientSize, render_d3d11.cpp's alone"),
 )
 # The headers DXVK-native stands in for: a file that fails on one of these first is compiled again with --dxvk.
 DXVK_HEADERS = ('d3d11.h', 'dxgi.h', 'd3dcompiler.h', 'd3dcommon.h')
@@ -246,18 +256,19 @@ def read_counts():
     return {r[0]: (r[2] if len(r) > 2 else None) for r in rows}
 
 
-def cmake_list(src, out):
+def cmake_list(src, out, no_d3d11=False):
     """The Linux build's source list from a Windows one (cmake/linux_target.cmake runs this at configure time, so
     the build and this probe read one table: WINDOWS_ONLY and SKIP above). `src` holds the 64-bit Windows list, one
     path per line, in link order; `out` gets a CMake file that sets BOF3X_LINUX_SOURCES. A resource script, a fuzz
     file, a file under SKIP and a WINDOWS_ONLY file leave the list; a `<x>_win32.cpp` that leaves is replaced, in its
     place, by `<x>_posix.cpp` or `<x>_other.cpp` when one exists and the list does not hold it already (a file with
     neither has its Linux half in `<x>.cpp`, under #ifndef _WIN32). Every file of the result is one this probe
-    compiles (sources()): the build cannot take a file the probe does not check."""
-    windows_only = {f for f, _ in WINDOWS_ONLY}
+    compiles (sources()): the build cannot take a file the probe does not check. `no_d3d11` (the build configured
+    with -DBOF3X_D3D11=OFF) leaves D3D11_ONLY's files out as well."""
+    windows_only = {f for f, _ in WINDOWS_ONLY} | ({f for f, _ in D3D11_ONLY} if no_d3d11 else set())
     paths = [l.strip().replace('\\', '/') for l in open(src, encoding='utf-8') if l.strip()]
     paths = [os.path.relpath(os.path.join(ROOT, p), ROOT).replace('\\', '/') if os.path.isabs(p) else p for p in paths]
-    have, out_list, dropped = set(paths), [], []
+    have, out_list, dropped, dropped_linux = set(paths), [], [], []
     for p in paths:
         if (p.endswith('.rc') or p.endswith('_fuzz.cpp') or p.startswith(SKIP) or p in windows_only):
             dropped.append(p)
@@ -273,6 +284,9 @@ def cmake_list(src, out):
     for p, _ in LINUX_ONLY:
         if p in have:
             sys.exit(f'linux_tree --cmake-list: {p} is in LINUX_ONLY and in the Windows list as well')
+        if p in windows_only:   # a D3D11_ONLY file under no_d3d11
+            dropped_linux.append(p)
+            continue
         out_list.append(p)
         have.add(p)
     probed = set(sources())
@@ -282,9 +296,10 @@ def cmake_list(src, out):
                  + ', '.join(unprobed))
     with open(out, 'w', encoding='utf-8', newline='\n') as o:
         o.write('# Written by tools/linux_probe/linux_tree.py --cmake-list at configure time: do not edit.\n')
-        o.write('# Left out: ' + ' '.join(dropped) + '\n')
+        o.write('# Left out: ' + ' '.join(dropped + dropped_linux) + '\n')
         o.write('set(BOF3X_LINUX_SOURCES\n' + ''.join(f'  {p}\n' for p in out_list) + ')\n')
-    print(f'linux_tree --cmake-list: {len(out_list)} files for Linux, {len(dropped)} of the Windows list left out')
+    print(f'linux_tree --cmake-list: {len(out_list)} files for Linux, {len(dropped)} of the Windows list left out'
+          + (f', and {len(dropped_linux)} of LINUX_ONLY (no Direct3D 11)' if no_d3d11 else ''))
     return 0
 
 
@@ -301,8 +316,10 @@ def header_for(sysroot):
 
 def main():
     global TARGET, CODEGEN, LIST
-    if len(sys.argv) == 4 and sys.argv[1] == '--cmake-list':
-        return cmake_list(sys.argv[2], sys.argv[3])
+    if len(sys.argv) in (4, 5) and sys.argv[1] == '--cmake-list':
+        if len(sys.argv) == 5 and sys.argv[4] != '--no-d3d11':
+            sys.exit(f'linux_tree --cmake-list IN OUT [--no-d3d11]: {sys.argv[4]} is not --no-d3d11')
+        return cmake_list(sys.argv[2], sys.argv[3], no_d3d11=len(sys.argv) == 5)
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--sysroot')
     ap.add_argument('--sdl')
@@ -313,7 +330,12 @@ def main():
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--target', default=TARGET)
     ap.add_argument('--codegen', action='store_true')
+    ap.add_argument('--no-d3d11', action='store_true')
     a = ap.parse_args()
+    if a.no_d3d11 and a.write:
+        sys.exit('linux_tree: --write and --no-d3d11: the committed lists are the default build\'s (Direct3D 11 in)')
+    if a.no_d3d11 and a.dxvk:
+        sys.exit('linux_tree: --no-d3d11 compiles with no DXVK header; --dxvk contradicts it')
     if a.target not in LISTS and (a.write or a.check):
         sys.exit(f'linux_tree: --write and --check read and write a target\'s own list ({", ".join(LISTS)}); '
                  f'there is none for --target {a.target}')
@@ -339,8 +361,15 @@ def main():
         flags.append('--sysroot=' + a.sysroot)
     dxvk_root = a.dxvk or next(iter(sorted(glob.glob(os.path.join(ROOT, 'build*', '_deps', 'dxvk-src', 'include', 'native')))), None)
     dxvk = dxvk_dirs(dxvk_root) if dxvk_root else None
+    d3d11_only = {f for f, _ in D3D11_ONLY}
+    if a.no_d3d11:   # the build with -DBOF3X_D3D11=OFF: its files, its define, no DXVK header
+        dxvk = None
+        flags.append('-DBOF3X_D3D11=0')
 
-    files = sources()
+    files = [f for f in sources() if not (a.no_d3d11 and f in d3d11_only)]
+    gone = [f for f in d3d11_only if not os.path.isfile(os.path.join(ROOT, f))]
+    if gone:
+        sys.exit('linux_tree: D3D11_ONLY names a file that does not exist: ' + ', '.join(gone))
     gone = [f for f, _ in WINDOWS_ONLY if not os.path.isfile(os.path.join(ROOT, f))]
     if gone:
         sys.exit('linux_tree: WINDOWS_ONLY names a file that does not exist: ' + ', '.join(gone))
@@ -356,7 +385,9 @@ def main():
     print(f'linux_tree: {len(files)} files, {len(files) - len(bad)} compile for {TARGET}{" (codegen)" if CODEGEN else ""}, {len(bad)} do not; '
           f'{len(WINDOWS_ONLY)} Windows-only files left out'
           + (' (no SDL3 headers found: files that include them fail on that)' if not sdl else '')
-          + (' (no DXVK-native headers found: files that include d3d11.h fail on that; --dxvk)' if not dxvk else ''))
+          + (' (--no-d3d11: no DXVK header, BOF3X_D3D11=0, ' + str(len(d3d11_only)) + ' D3D11_ONLY files left out)'
+             if a.no_d3d11 else
+             ' (no DXVK-native headers found: files that include d3d11.h fail on that; --dxvk)' if not dxvk else ''))
     for k, v in why.most_common():
         print(f'  {v:4d}  {k}')
     print(f'linux_tree: {len(WINDOWS_ONLY)} files are Windows-only by design and not compiled (WINDOWS_ONLY)')
@@ -369,8 +400,8 @@ def main():
         print(f'linux_tree: wrote {LIST}')
         return 0
     if a.check:
-        windows_only = {f for f, _ in WINDOWS_ONLY}
-        listed = {f: r for f, r in read_list().items() if f not in windows_only}   # not compiled: a row of one says nothing
+        windows_only = {f for f, _ in WINDOWS_ONLY} | (d3d11_only if a.no_d3d11 else set())
+        listed ={f: r for f, r in read_list().items() if f not in windows_only}   # not compiled: a row of one says nothing
         new = sorted(f for f in bad if f not in listed)
         fixed = sorted(f for f in listed if f not in bad)
         unread = []
