@@ -238,6 +238,26 @@ else()
   set(BOF3X_SDLGPU_DEFINE BOF3X_SDLGPU=0)
 endif()
 set(SDL_RENDER_GPU OFF CACHE BOOL "" FORCE)
+# A build with no Direct3D 11 (docs/sdl-gpu-s4-s5-round.md 5A; docs/android-round.md 1.3, seam 1): OFF takes no
+# DXVK header, builds and links no DXVK-native, and compiles neither render_d3d11.cpp nor the HLSL's holders
+# (tools/linux_probe/linux_tree.py's D3D11_ONLY; satpixie.cpp's Direct3D 11 half is under #if BOF3X_D3D11). The
+# SDL GPU backend is then the game's one renderer and its default; BOF3X_RENDER_API=d3d11 stops by name
+# (render_backend.cpp), and the launcher greys Direct3D 11 ("This build has no Direct3D 11.", gpu_probe.cpp).
+# ON, the default, is every build of before. Off Windows only: Android has no DXVK, and macOS later. On Windows
+# Direct3D 11 is Microsoft's and OFF is refused.
+option(BOF3X_D3D11 "The Direct3D 11 render backend (OFF: no DXVK; the SDL GPU backend alone; not on Windows)" ON)
+if(BOF3X_D3D11)
+  set(BOF3X_D3D11_DEFINE "")
+else()
+  if(WIN32)
+    message(FATAL_ERROR "BOF3X_D3D11=OFF: a Windows build always has Direct3D 11 (Microsoft's); the option is for "
+      "systems with no DXVK (docs/sdl-gpu-s4-s5-round.md 5A)")
+  endif()
+  if(NOT BOF3X_SDLGPU)
+    message(FATAL_ERROR "BOF3X_D3D11=OFF needs BOF3X_SDLGPU: a build with neither has no renderer")
+  endif()
+  set(BOF3X_D3D11_DEFINE BOF3X_D3D11=0)
+endif()
 # Windows: SDL's Vulkan GPU driver beside its Direct3D 12 one, a second switch
 # (SDL's Vulkan support is off there otherwise), on where the first is. SDL's
 # 2D renderer does not take Vulkan as a driver either
@@ -410,7 +430,8 @@ list(APPEND BOF3X_LAUNCHER_SOURCES
 # (docs/linux-round.md section 6, call 1). Read only when the target is not
 # Windows: the i686 and x86_64 presets never enter the file and keep the
 # toolchain's headers. Headers only; nothing links bof3x_dxvk_headers yet.
-if(NOT WIN32)
+# A build with BOF3X_D3D11 OFF (above) fetches none.
+if(NOT WIN32 AND BOF3X_D3D11)
   include(cmake/dxvk_headers.cmake)
 endif()
 

@@ -32,6 +32,19 @@
 #ifndef BOF3X_SDLGPU
 #define BOF3X_SDLGPU 1
 #endif
+// The build switch of the Direct3D 11 backend: 1 (the default) when
+// render_d3d11.cpp is built; 0 in a build with no Direct3D 11 - no DXVK, the
+// SDL GPU backend the one renderer and the default, BOF3X_RENDER_API=d3d11 a
+// stop by name. CMake's option BOF3X_D3D11 OFF sets 0 (off Windows only;
+// docs/sdl-gpu-s4-s5-round.md 5A, docs/android-round.md 1.3 seam 1).
+#ifndef BOF3X_D3D11
+#define BOF3X_D3D11 1
+#endif
+// (CMake refuses BOF3X_D3D11 OFF without BOF3X_SDLGPU: a build with neither
+// has no renderer, and render_sdlgpu.h then declares nothing to call.)
+#if !BOF3X_D3D11 && defined(_WIN32)
+#error "BOF3X_D3D11=0 is off Windows only: Windows' Direct3D 11 is Microsoft's"
+#endif
 
 struct SDL_Window;
 
