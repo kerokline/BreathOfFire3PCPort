@@ -138,7 +138,6 @@ if(CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
       "and this linker refuses it")
   endif()
   target_link_options(bof3x PRIVATE -Wl,-z,separate-code)
-  target_link_options(bof3x_launcher PRIVATE -Wl,-z,separate-code)
 endif()
 target_link_libraries(bof3x PRIVATE bof3x_media bof3x_dxvk_headers ${BOF3X_SDL} bof3x_os ${BOF3X_DXVK_LIBRARIES})
 
@@ -184,6 +183,9 @@ target_include_directories(bof3x_launcher PRIVATE src third_party "${_gen_dir}")
 target_compile_options(bof3x_launcher PRIVATE ${BOF3X_LINUX_COMPILE_OPTIONS})
 set_target_properties(bof3x_launcher PROPERTIES POSITION_INDEPENDENT_CODE OFF OUTPUT_NAME "bof3x-launcher")
 target_link_options(bof3x_launcher PRIVATE -no-pie)
+if(BOF3X_LINK_SEPARATE_CODE)  # aarch64 alone: the constants out of the code's segment, as bof3x's link above
+  target_link_options(bof3x_launcher PRIVATE -Wl,-z,separate-code)
+endif()
 target_link_libraries(bof3x_launcher PRIVATE bof3x_imgui ${BOF3X_SDL} bof3x_os)
 # RUNPATH $ORIGIN, as bof3x's: the launcher finds the libSDL3.so.0 beside it.
 set_target_properties(bof3x_launcher PROPERTIES BUILD_RPATH "\$ORIGIN" INSTALL_RPATH "\$ORIGIN"
