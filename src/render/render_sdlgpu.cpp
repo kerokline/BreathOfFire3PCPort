@@ -61,6 +61,7 @@
 #include "render/fb_grab.h"
 #include "render/render_common.h"
 #include "render/satpixie_params.h"
+#include "render/sdlgpu_surface.h"
 #include "render/shaders_spirv.h"
 #ifdef _WIN32
 #include "render/render_d3d11.h"
@@ -458,6 +459,9 @@ SDL_GPUDevice* g_device;
 SDL_Window* g_window;                // the window the device has claimed
 SDL_GPUShaderFormat g_shader_format; // the one format of kShaders' rows that the device takes
 SDL_GPUTextureFormat g_swap_format;  // the swap chain's, for the present's pipeline
+#if defined(__ANDROID__)
+::render::android_surface::State g_surface;   // the claim renewed after a pause (sdlgpu_surface.h)
+#endif
 
 SDL_GPUTexture* g_target;
 U g_target_w, g_target_h;
@@ -1337,12 +1341,53 @@ void Submit() {
 // The swap chain's texture for this frame, and its size. Null when there is
 // nothing to show: the window is gone (as render_d3d11.cpp's WindowBuffers)
 // or minimised.
+#if defined(__ANDROID__)
+void SetPresentMode(bool vsync);
+
+// Android: the window's surface before an acquire (sdlgpu_surface.h). False
+// when there is none to show on; claimed again after a pause, with the swap
+// chain's parameters set again and its format the one the present's
+// pipelines were made for.
+bool AndroidSurfaceReady() {
+    switch (::render::android_surface::BeforeAcquire(g_surface, g_device, g_window)) {
+    case ::render::android_surface::Ready::kYes: return true;
+    case ::render::android_surface::Ready::kNoSurface:
+        bof3::Log("render: the window has no surface (the app is going to the background): this frame is not shown");
+        return false;
+    case ::render::android_surface::Ready::kFailed: Fail("SDL_ClaimWindowForGPUDevice (the surface given back)");
+    case ::render::android_surface::Ready::kClaimed: break;
+    }
+    SetPresentMode(g_opt.vsync);
+    const SDL_GPUTextureFormat f = SDL_GetGPUSwapchainTextureFormat(g_device, g_window);
+    if (f != g_swap_format)
+        bof3::Fatal("render (SDL GPU): the swap chain made again after a pause has the format %d, not %d, which the present's "
+                    "pipelines were made for", static_cast<int>(f), static_cast<int>(g_swap_format));
+    bof3::Log("render: the window claimed again after a pause (%u since the start), swap chain format %d", g_surface.claims,
+              static_cast<int>(f));
+    return true;
+}
+
+// Android: an acquire that failed because the surface went meanwhile is a
+// frame not shown, not a fault.
+bool AndroidAcquireLostSurface() {
+    if (!::render::android_surface::SurfaceGone(g_window)) return false;
+    bof3::Log("render: the acquire failed as the surface went (%s): this frame is not shown", SDL_GetError());
+    return true;
+}
+#endif
+
 SDL_GPUTexture* WindowTexture(U* w, U* h) {
     U cw = 0, ch = 0;
     if (!ClientSize(&cw, &ch)) return nullptr;
     if (cw == 0 || ch == 0) return nullptr;
     SDL_GPUTexture* texture = nullptr;
+#if defined(__ANDROID__)
+    if (!AndroidSurfaceReady()) return nullptr;
+    if (!SDL_WaitAndAcquireGPUSwapchainTexture(g_cmd, g_window, &texture, w, h) && !AndroidAcquireLostSurface())
+        Fail("SDL_WaitAndAcquireGPUSwapchainTexture");
+#else
     if (!SDL_WaitAndAcquireGPUSwapchainTexture(g_cmd, g_window, &texture, w, h)) Fail("SDL_WaitAndAcquireGPUSwapchainTexture");
+#endif
     return texture;
 }
 
@@ -1659,6 +1704,11 @@ void MakeDevice(const Options& options) {
     SetPresentMode(options.vsync);
     g_swap_format = SDL_GetGPUSwapchainTextureFormat(g_device, g_window);
     bof3::Log("render: SDL GPU swap chain format %d", static_cast<int>(g_swap_format));
+#if defined(__ANDROID__)
+    // The claim renewed at the first acquire after a pause (sdlgpu_surface.h).
+    ::render::android_surface::Claimed(g_surface, g_window);
+    if (!SDL_AddEventWatch(&::render::android_surface::Watch, &g_surface.paused)) Fail("SDL_AddEventWatch (the swap chain's pause)");
+#endif
 
     g_present_vs = MakeShader(kShPresentVertex);
     g_present_fs = MakeShader(kShPresentFragment);

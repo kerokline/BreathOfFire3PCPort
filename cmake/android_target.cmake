@@ -92,19 +92,25 @@ message(STATUS "bof3x Android: ${ANDROID_ABI}, API ${ANDROID_PLATFORM_LEVEL}, SD
 # second half; docs/sdl-gpu-s4-s5-round.md 5E). Nothing else is built until
 # the game is a library.
 set(BOF3X_ANDROID_MAIN "empty" CACHE STRING "Android: the SDL_main libmain.so holds (empty, gpu_pad_probe)")
-set_property(CACHE BOF3X_ANDROID_MAIN PROPERTY STRINGS empty gpu_pad_probe)
+set_property(CACHE BOF3X_ANDROID_MAIN PROPERTY STRINGS empty gpu_pad_probe app_life_probe)
 if(BOF3X_ANDROID_MAIN STREQUAL "empty")
   set(_bof3x_main_source "${CMAKE_CURRENT_LIST_DIR}/../android/native/sdl_main_empty.cpp")
 elseif(BOF3X_ANDROID_MAIN STREQUAL "gpu_pad_probe")
   set(_bof3x_main_source "${CMAKE_CURRENT_LIST_DIR}/../android/native/gpu_pad_probe.cpp")
+elseif(BOF3X_ANDROID_MAIN STREQUAL "app_life_probe")
+  # The app's life probe (N1-a): the game's app_life.h and sdlgpu_surface.h
+  # around a small SDL GPU loop.
+  set(_bof3x_main_source "${CMAKE_CURRENT_LIST_DIR}/../android/native/app_life_probe.cpp")
 else()
-  message(FATAL_ERROR "BOF3X_ANDROID_MAIN is '${BOF3X_ANDROID_MAIN}': it is empty or gpu_pad_probe")
+  message(FATAL_ERROR "BOF3X_ANDROID_MAIN is '${BOF3X_ANDROID_MAIN}': it is empty, gpu_pad_probe or app_life_probe")
 endif()
 add_library(main SHARED "${_bof3x_main_source}")
 target_compile_options(main PRIVATE -Wall -Wextra -Werror=return-type)
 target_link_libraries(main PRIVATE SDL3::SDL3-shared log)
-if(BOF3X_ANDROID_MAIN STREQUAL "gpu_pad_probe")
-  # The SDL GPU backend's committed SPIR-V (src/render/shaders_spirv.h), and
-  # nothing else of src/.
+if(BOF3X_ANDROID_MAIN STREQUAL "gpu_pad_probe" OR BOF3X_ANDROID_MAIN STREQUAL "app_life_probe")
+  # Headers of src/ and nothing else of it: the SDL GPU backend's committed
+  # SPIR-V (src/render/shaders_spirv.h), the pad's Android mappings
+  # (src/input/pad_android.h), the app's life (src/game/platform/app_life.h,
+  # src/render/sdlgpu_surface.h).
   target_include_directories(main PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../src")
 endif()

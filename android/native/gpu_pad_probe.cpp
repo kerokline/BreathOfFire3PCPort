@@ -45,6 +45,7 @@
 #include <string>
 #include <vector>
 
+#include "input/pad_android.h"
 #include "render/shaders_spirv.h"
 
 namespace {
@@ -559,9 +560,24 @@ const char* GamepadTypeName(SDL_GamepadType t) {
 void ReadPads(Uint64 ms) {
     Say("== Gamepads (read for %u ms, nothing pressed)", static_cast<unsigned>(ms));
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");   // as src/input/pad_sdl.cpp
+    // The mappings SDL lacks on Android, added before the gamepad subsystem
+    // lists the pads, as src/input/pad_sdl.cpp adds them (N1-a).
+    {
+        const int mapped = bof3x::input::AddAndroidPadMappings();
+        Say("pad: the Android pad mappings (src/input/pad_android.h): %s%s", mapped < 0 ? "REFUSED - " : "added",
+            mapped < 0 ? SDL_GetError() : "");
+    }
     if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD)) {
         Say("pad: SDL_InitSubSystem(SDL_INIT_GAMEPAD) failed: %s", SDL_GetError());
         return;
+    }
+    // The mapping as SDL holds it, for the GUID the Switch's Joy-Cons report
+    // (docs/android-round.md 9.2: the name's CRC in it) and for the mapping's
+    // own (the CRC zero): both must give it, on any device.
+    for (const char* guid : {"050060e87e05000008200000dfff3f00", "050000007e05000008200000dfff3f00"}) {
+        char* mapping = SDL_GetGamepadMappingForGUID(SDL_StringToGUID(guid));
+        Say("pad: SDL_GetGamepadMappingForGUID(%s): %s", guid, mapping ? mapping : "none");
+        SDL_free(mapping);
     }
     int added = 0, events = 0;
     const Uint64 end = SDL_GetTicks() + ms;
