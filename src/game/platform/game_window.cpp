@@ -50,6 +50,7 @@
 #include <vector>
 
 #include "bof3/symbols.gen.h"
+#include "common/home.h"
 #include "game/display_setup.h"
 #include "game/platform/game_window_native.h"
 #include "game/platform/pump_stack.h"
@@ -84,11 +85,17 @@ std::vector<Event> g_queue;
 // ---- the placement file (DIV-0042) ------------------------------------------
 
 std::filesystem::path PlacementPath() {
+#if defined(__ANDROID__)
+    // The home (common/home.h): libmain.so's folder is the app's library
+    // folder, which the app cannot write (docs/android-round.md 8.3).
+    return std::filesystem::path(bof3x::HomeDir()) / "bof3x.window";
+#else
     std::string self;
     if (!bof3::os::ModulePath(reinterpret_cast<const void*>(&PlacementPath), &self)) return {};
     const std::filesystem::path p = bof3::os::PathOfUtf8(self.c_str());
     if (p.empty()) return {};
     return p.parent_path() / "bof3x.window";
+#endif
 }
 
 bool LoadPlacement(Rect* r, bool (*on_a_monitor)(int, int)) {

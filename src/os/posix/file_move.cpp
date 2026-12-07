@@ -4,6 +4,10 @@
 // bof3::os on POSIX: a rename that keeps or replaces its target
 // (os/file_move.h): renameat2 with RENAME_NOREPLACE, else link and unlink,
 // else an exclusive create and a rename over it; rename for the replacing form.
+// Android skips renameat2: bionic has it from API 30, the app's least is 26
+// (docs/android-round.md 9.3), and a direct syscall() could meet an app's
+// seccomp filter on an older system, which ends the process rather than
+// answering ENOSYS. So Android takes the second way at every level.
 #include "os/file_move.h"
 
 #include <cerrno>
@@ -40,7 +44,7 @@ MoveResult Of(int error) noexcept {
 
 MoveResult MoveFileKeep(const std::filesystem::path& from, const std::filesystem::path& to) noexcept {
     t_way = -1;
-#ifdef RENAME_NOREPLACE
+#if defined(RENAME_NOREPLACE) && !defined(__ANDROID__)
     if (t_start <= 0) {
         t_way = 0;
         if (renameat2(AT_FDCWD, from.c_str(), AT_FDCWD, to.c_str(), RENAME_NOREPLACE) == 0) return MoveResult::Moved;

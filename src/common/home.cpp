@@ -8,6 +8,18 @@
 
 #include "os/os.h"
 
+#if defined(__ANDROID__)
+#include <SDL3/SDL_error.h>
+#include <SDL3/SDL_system.h>
+
+#include <cerrno>
+#include <cstring>
+
+#include <unistd.h>
+
+#include "hook/log.h"
+#endif
+
 namespace bof3x {
 namespace {
 
@@ -33,14 +45,44 @@ std::wstring HomeDir() {
         const std::filesystem::path full = std::filesystem::absolute(std::filesystem::path(env), ec).lexically_normal();
         home = ec ? std::wstring(env, n) : full.wstring();
     } else {
+#if defined(__ANDROID__)
+        // Not the folder of /proc/self/exe: that is the system's app_process64.
+        home = AndroidHome();
+#else
         std::string self;
         if (!bof3::os::ExecutablePath(&self)) return std::wstring();
         home = bof3::os::ToWide(self.c_str());
         home = home.substr(0, home.find_last_of(L"\\/"));
+#endif
     }
     while (home.size() > 3 && (home.back() == L'\\' || home.back() == L'/')) home.pop_back();
     return home;
 }
+
+#if defined(__ANDROID__)
+std::wstring AndroidHome() {
+    const char* const path = SDL_GetAndroidExternalStoragePath();
+    if (!path || !*path)
+        bof3::Fatal("The app cannot find its files folder, so the game cannot start. Make sure that the device storage "
+                    "is available, then start the app again. (Android: Context.getExternalFilesDir(null) gave no "
+                    "folder; SDL: %s; external storage state 0x%X.)",
+                    SDL_GetError(), static_cast<unsigned>(SDL_GetAndroidExternalStorageState()));
+    if (access(path, W_OK) != 0)
+        bof3::Fatal("The app cannot write to its files folder %s, so the game cannot start. Make sure that the device "
+                    "storage is available, then start the app again. (Android: access(W_OK) errno %d, %s; external "
+                    "storage state 0x%X.)",
+                    path, errno, std::strerror(errno), static_cast<unsigned>(SDL_GetAndroidExternalStorageState()));
+    return bof3::os::ToWide(path);
+}
+
+std::wstring AndroidNoInstall(const std::wstring& home) {
+    // HomeGameDefault's and HomeCacheDefault's tests, on the home given.
+    if (IsDirectory(home + kSep + L"game" + kSep + L"DAT") && IsFile(home + kSep + L"cache" + kSep + L"manifest.toml"))
+        return std::wstring();
+    return L"There is no game install in " + home +
+           L": copy the game folder, the cache folder and bof3x.ini from the install on your computer to this folder.";
+}
+#endif
 
 std::wstring HomeGameDefault() {
     const std::wstring home = HomeDir();
