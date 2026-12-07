@@ -49,17 +49,23 @@ handhelds goes out in a beta. Before that day it was a 1.0 item after macOS
 
 ### 1.2 What no machine has done
 
-- **Nothing of ours has run on ARM64 Android.** The probe's `arm64-v8a`
-  library is in its APK and has run nowhere
-  ([`platform-probes.md`](platform-probes.md) 5).
-- **Nothing of ours has run on the Switch.**
+- **Nothing of the game has run on ARM64 Android or on the Switch.** The
+  probes have (2026-12-07, [`platform-probes.md`](platform-probes.md) 4.1):
+  the low-memory and window probes pass on the Switch, from the shell and
+  inside an app's process. The device is Android 15 (API 35), 4 KB pages,
+  kernel 4.9.141, 4 GB of memory, 1280x720; the system declares Vulkan 1.1.
 - **Nothing of the game has been compiled for Android**, on any processor.
   There is no Android preset, no NDK toolchain file and no `__ANDROID__`
   guard in `src` (grep: 0).
 - The probe APK is built in CI and not kept: `probes.yml`'s android job
   uploads `answers/*.txt` alone (`:139`..`144`).
-- This desktop has no Android SDK, NDK or `adb` (2026-12-07: no
-  `ANDROID_HOME`, no `%LOCALAPPDATA%\Android\Sdk`, `adb` not on the path).
+- This desktop had no Android SDK, NDK or `adb` when the round was staged.
+  **Installed 2026-12-07 at the owner's word (call 8):** the SDK under
+  `%LOCALAPPDATA%\Android\Sdk` with `platform-tools`, `platforms;android-35`,
+  `build-tools;35.0.0`, `ndk;28.2.13676358` (the version SDL's project names),
+  the emulator and both API 35 x86-64 images. The probe's APK builds there and
+  its probes pass in the local emulator (4 KB pages; the 16 KB image was not
+  run there).
 
 ### 1.3 The seams
 
@@ -186,7 +192,7 @@ Android before macOS, and Android in the next beta. Then, asked whether that bet
 does not wait for macOS**; the Mac build goes in a later beta or in 1.0. This
 replaces the rule of 2026-12-04 (no beta until the macOS build lands,
 [`wide-image-stage-d.md`](wide-image-stage-d.md) section 7, call 4). Calls 3
-to 9 are open.
+to 7 and 9 are open; call 8 is answered below.
 
 1. **Android before macOS?** Your word of 2026-12-07 stages this round
    next; the recorded order had macOS first. *Recommended:* Android first.
@@ -221,7 +227,9 @@ to 9 are open.
    in an app. *Recommended:* accept it. The yield track exists for this;
    its frames that are not yet portable ([`HANDOFF.md`](HANDOFF.md) item 2)
    become a quicksave the app refuses there, said in a sentence.
-8. **Where the APK is built.** This desktop has no Android SDK or NDK.
+8. **Where the APK is built.** *Answered 2026-12-07:* the owner asked for
+   the tools on the desktop, on the C: drive, with an emulator; they are
+   installed (section 1.2). The CI half is N0-b's. As asked: This desktop has no Android SDK or NDK.
    *Recommended:* install both and `adb` on the desktop (your machine, your
    word), and build in CI as well so that every merge keeps an APK.
 9. **The least Android version.** SDL's project says API 21, the probe was
@@ -235,8 +243,9 @@ to 9 are open.
   that a `.preinit_array` does not run in a library loaded after start;
   that `personality(ADDR_NO_RANDOMIZE)` and a second start are closed to an
   app.
-- The Switch's Android version, page size, Vulkan driver and what its
-  controls report: N0-p's.
+- The Switch's Android version and page size are read (section 1.2). Its
+  Vulkan driver's features and formats, and what its controls report, are
+  N0-p's second half (the SDL GPU probe in an SDL activity), not written yet.
 - Whether the Tegra's Vulkan driver gives what the SDL GPU backend asks.
   IDEAS I75's device note calls the driver desktop-class, from memory.
 - Whether the game's link needs `max-page-size=16384`, as the probe's has.
