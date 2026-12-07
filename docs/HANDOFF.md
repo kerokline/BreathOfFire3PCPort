@@ -1,9 +1,9 @@
 # Handoff — next session
 
-**Status:** IN PROGRESS (2026-12-06: `main` is `94537475`, the PR #324 merge (the x87 round); the one open pull request is the draft PR #331
-(`gh pr list`, 2026-12-06); the ARM64 Linux round is launched on branch `arm64/round`, that PR's, its waves
-A0 to A2 and proof 1 passed, the game running on the Pi (item 4); the last published release is `v0.1.1-beta.2`, 2026-11-28. Rewritten on 2026-12-06: the
-paragraph, items 1 to 5 and "In flight" are new; items 6 onward are as on 2026-12-04 but for lines found false.)
+**Status:** IN PROGRESS (2026-12-07: `main` is `c2f0ba87`, the PR #331 merge (the ARM64 Linux round); no pull request is open
+(`gh pr list`, 2026-12-07); the game runs on the owner's Raspberry Pi 4 (item 4); the Android round is staged, not
+launched (item 5, [`android-round.md`](android-round.md)); the last published release is `v0.1.1-beta.2`, 2026-11-28. Rewritten on 2026-12-06;
+on 2026-12-07 this header, the paragraph, items 4 and 5 and "In flight" were brought to the PR #331 merge; items 6 onward are as on 2026-12-04 but for lines found false.)
 [`STATUS.md`](STATUS.md) says where the project stands. This file is what to
 pick up, how, and the traps already paid for. It **points at evidence rather
 than restating it**.
@@ -17,22 +17,23 @@ the investigation docs; anything durable moves to `STATUS.md`.
 ## Where things stand in one paragraph
 
 **10,088 functions are ours in the exe host, 10,087 in a hosted run** (the game's own code is all ours since PR #43;
-last recorded at `a7c7a9e5`, [`STATUS.md`](STATUS.md) "Where we are"; not measured since). **`main` is `94537475`**
-(PR #324, merged 2026-12-06, `gh pr view 324`). **Releases:** `v0.1.0-beta.1` (2026-11-09), `v0.1.0-beta.2`
+last recorded at `a7c7a9e5`, [`STATUS.md`](STATUS.md) "Where we are"; not measured since). **`main` is `c2f0ba87`**
+(PR #331, merged 2026-12-07, `gh pr view 331`). **Releases:** `v0.1.0-beta.1` (2026-11-09), `v0.1.0-beta.2`
 (2026-11-24) and `v0.1.1-beta.2` (2026-11-28) are published as pre-releases (`gh release list`, 2026-12-06). PR #304
 merged the notes for `v0.1.2-beta.2` and set the version to 0.1.2; **no `v0.1.2-beta.2` tag or release exists**
 (`git tag`, 2026-12-06), so everything merged after PR #297 is unreleased. **Since the last pass (`main` `428d07e0`,
 PR #319) `main` took** stage D of the wide-image round, with Y2b (PR #320, 2026-12-05), the truth pass of 2026-12-04
 (PR #321), the achievements draft and the RetroAchievements feasibility (PR #322), `Shisu_DrawModel`'s PSX twin read
 (PR #323), the x87 round (PR #324, with its lanes PR #325 and PR #326), the yield track's Y2c (PR #327) and Y2d (PR
-#330), the ending's three recipes (PR #328) and D444 (PR #329) - [`STATUS.md`](STATUS.md) has a line for each (`gh pr
-list --state merged`, 2026-12-06). **The owner's order** (2026-12-04, [`wide-image-stage-d.md`](wide-image-stage-d.md)
-section 7, call 4): stage D, then the x87 rewrite, then the native macOS build (I73), then a beta, then 1.0. **Stage D
-and the x87 rewrite are done** (items 1 and 3). **The ARM64 Linux round (IDEAS I75 step 2) was launched on
-2026-12-06** at the owner's word (item 4; `arm64-linux-round.md` on `arm64/round`, its status line and section 6); the
-macOS build shares its waves A1 to A3 and its outline follows that round's result (that doc's section 4). Issues #163
-and #190 are closed; the open issues are #109 (a randomizer), #292 (Android) and #313 (achievements) (`gh issue list`,
-2026-12-06). Owed throughout: the owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
+#330), the ending's three recipes (PR #328), D444 (PR #329), a third-party disc editor read against our tree (PR #332, IDEAS
+I77) and the ARM64 Linux round (PR #331, 2026-12-07) - [`STATUS.md`](STATUS.md) has a line for each (`gh pr
+list --state merged`, 2026-12-07). **The owner's order** (2026-12-04, [`wide-image-stage-d.md`](wide-image-stage-d.md)
+section 7, call 4): stage D, then the x87 rewrite, then the native macOS build (I73), then a beta, then 1.0. **Stage D,
+the x87 rewrite and the ARM64 Linux round (IDEAS I75 step 2) are done** (items 1, 3 and 4). **The owner's word of
+2026-12-07:** stage the Android round next; with the owner's Switch (LineageOS) as a test bed, Android is to go out
+as a beta build (item 5; [`android-round.md`](android-round.md)). The macOS build shares the ARM64 round's waves A1
+to A3 and has no outline yet ([`arm64-linux-round.md`](arm64-linux-round.md) section 4). Issues #163
+and #190 are closed; the open issues are #109 (a randomizer), #292 (Android) and #313 (achievements) (`gh issue list`, 2026-12-07). Owed throughout: the owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs that
 backlog worked through.
 
 ## Pick up here
@@ -83,60 +84,49 @@ backlog worked through.
    should run `ast_cast_census.py build-x86_64 --check` and the Linux job's census step beside `checks.yml`'s python
    steps (8.13). Owed by a person: the probe's app on a phone (from the 2026-12-04 list; not verified since).
 
-4. **The ARM64 Linux build (IDEAS I75 step 2): the current item. Launched 2026-12-06** at the owner's word, on the
-   branch `arm64/round` off `main` `94537475` (pushed 2026-12-06 at `3dea4a7c`; the draft PR #331, whose body lists the Pi's lanes). Its
-   doc is `docs/arm64-linux-round.md` **as on that branch** (`git show arm64/round:docs/arm64-linux-round.md`; `main`'s
-   copy still reads DRAFT, "staged, not launched"). **The goal:** an ARM64 Linux build that runs the game on the
-   owner's Raspberry Pi 4 and gives the 64-bit builds' state hash on the ten routes. **The owner's four calls**
-   (section 6, answered 2026-12-06, each as recommended): cross-compile for the loop and one native build on the Pi
-   before the proof is called done; the SDL GPU backend first for the picture, DXVK-native only if it starts with no
-   work; A0 and A1 may both start, since the x87 end pass merged; no macOS in waves A0 to A2. **The waves** (section 3):
-   A0 the preparation (A0-l the Pi's list committed, A0-c the asm census, A0-b a `linux-aarch64` preset, A0-x the
-   native arithmetic, A0-r the references), A1 the seams of section 1.3 (the task switch, the CPU context and crash
-   catcher, the 14 register entries, the host and the placed stack, the rest), A2 the first link and run on the Pi,
-   A3 the proof and the picture. **State (2026-12-06, late; the round's tip after `8b7f73c3`):** **the game
-   runs on aarch64 and proof 1 passes.** Waves A0 and A1 are merged into `arm64/round`; on the Pi (section 3's "as
-   run" passages; PR #331's comments) every wave A1 probe passes at `-O0` and `-O2`, the native link passes, the
-   self-test passes (step 15 logs `FPCR 0x0`), the title screen draws through the SDL GPU backend, and **the ten
-   routes equal the laptop's `linux-narrow` references**: 8 byte-identical, `worldMapAndAreaTransition` identical on
-   every compared tick, `shop` identical outside its jingle window, which opens at tick 2672 on the Pi. **DXVK
-   cannot run on the Pi 4** (its GPU lacks `depthClamp`), so the SDL GPU backend is the only renderer there. On the
-   desktop the tip has `needs_form` 0 and 0 files on the aarch64 list, and the cross build against the Pi's remade
-   sysroot (the WSL's `~/bof3x-sysroot-aarch64`) compiles every object and links all but `bof3x`, which wants
-   DXVK's two aarch64 libraries (`BOF3X_DXVK_LIBDIR`; the Pi has built them). **Fixed after the Pi's report
-   (`8b7f73c3`), the Pi's relink owed:** aarch64 links ask for `-z separate-code` (GNU ld there puts constants in the
-   code's segment: `os_tests` line 821); `linux-build.sh` takes `BOF3X_LINUX_PRESET`. **SDL GPU no longer asks for
-   `depthClamp`** (A3-d, 2026-12-07: depth clip on, 222 of 222 shots byte-equal before and after on the desktop's
-   Vulkan and Direct3D 12 drivers), and SDL takes the Pi's V3DV: 30 drawn frames a second in a window, the title's shots byte-equal (the Pi, the
-   same day). **Trap: a headless run on the Pi now stops at the swap chain; name llvmpipe with `VK_DRIVER_FILES`**
-   (round doc 3). The desktop's cross build links the whole game with the Pi's DXVK libraries
-   (`~/bof3x-dxvk-aarch64` in the WSL). **The launcher asks DXVK whether Direct3D 11
-   can start and the default follows** (DIV-0253; checked on the Pi, a start with no ini included), which answers the default-renderer call.
-   **A CI job builds aarch64** (`build.yml`'s `linux-aarch64`, native on GitHub's ARM64
-   runner; it passes). **Proof 3 (the takes across processors) passes both ways, and frame 900
-   of the ten routes is one picture on the Pi, the laptop and 64-bit Windows but for rounding** (round doc 3).
-   **`kStackSize` 0x8000 holds under `BOF3X_TASKGUARD` on the Pi** (ten routes, the deepest task `0x19A0`, a fifth of
-   its slice; `-z now` not taken). **Nothing of wave A3 is open; the round waits for the owner's word to merge to
-   `main`.** Not run: the Myria fight's recipe under the guard, MP3 music there, the short launcher reasons on the Pi. aarch64's
-   `Fatal` where x86 ends in the crash reporter is ledgered as DIV-0252. The doc's own "Not verified" is its
-   section 7.
+4. **The ARM64 Linux build (IDEAS I75 step 2): done. Merged as PR #331 (`c2f0ba87`, 2026-12-07, `gh pr view 331`).**
+   The record is [`arm64-linux-round.md`](arm64-linux-round.md) section 3's "as run" passages; each machine's report
+   is a comment of PR #331 (`gh pr view 331 --comments`). [`STATUS.md`](STATUS.md) has the paragraph. **What holds:**
+   the `linux-aarch64` preset builds the based image as an aarch64 ELF (native on an ARM64 machine, or a cross build
+   with `BOF3X_LINUX_SYSROOT`, `cmake/aarch64-linux.cmake`); the game runs on the Pi through the SDL GPU backend;
+   proof 1 (the ten routes equal the laptop's `linux-narrow` references: 8 byte-identical,
+   `worldMapAndAreaTransition` identical on every compared tick, `shop` identical outside its jingle window) and
+   proof 3 (the takes across processors, both ways) pass; frame 900 of the ten routes is one picture on the Pi, the
+   laptop and 64-bit Windows but for rounding; 30 drawn frames a second in a window on V3DV; `kStackSize` 0x8000
+   holds under `BOF3X_TASKGUARD`; `build.yml`'s `linux-aarch64` job builds natively on GitHub's ARM64 runner.
+   **DXVK cannot run on the Pi 4** (its GPU lacks `depthClamp`), so the SDL GPU backend is the only renderer there;
+   the launcher starts the game on the first graphics API that can start (DIV-0253). aarch64's `Fatal` where x86
+   ends in the crash reporter is DIV-0252. **Trap: a headless run on the Pi stops at the swap chain; name llvmpipe
+   with `VK_DRIVER_FILES`** (round doc 3). **Left open** (round doc 3's last passage and section 7): the Myria
+   fight's recipe under the guard; MP3 music on the Pi; the short launcher reasons on the Pi; a watch on `mprotect`
+   with `PROT_EXEC` in a based run; the cause of the Pi's single differing pixels; no aarch64 release artefact is
+   made (the owner's call, wave A3). The worktrees under `D:\bof3x-runs\arm64\` are on a merged branch now.
 
-5. **Native macOS ARM64 (IDEAS I73), then a beta, then 1.0.** **macOS:** ARM64 macOS refuses a `__PAGEZERO` below
-   4 GB, so it needs the based image ([`platform-probes.md`](platform-probes.md)), which every 64-bit build now is
-   (item 1); the window probe passes there (stage A). It shares the ARM64 round's waves A1 to A3 but for the host (a
-   Mach-O, its start-up, its signal context) and the renderer (Metal by SDL's GPU API, the SDL GPU round's S5, item 6);
-   its outline follows that round's result, and I73's host needs are read when A2 has run (`arm64-linux-round.md`
-   sections 4 and 6, call 4, on `arm64/round`). **macOS betas ship ad-hoc signed, not notarised** (stage D doc 7, call
+5. **The Android round (IDEAS I75 steps 4 and 5): the current item. Staged 2026-12-07, not launched.** The outline
+   is [`android-round.md`](android-round.md) (DRAFT): the goal, what the tree holds for it today, the waves and the
+   owner's calls. **The owner's word (2026-12-07):** do the doc cleanup, then stage the Android round; "with the
+   switch running as a test bed, we're in a better position to do that as a beta build now". Read here as: Android
+   for handhelds with physical controls goes out in a beta, not first in 1.0. **Not said, and asked in the outline's
+   section for the owner:** whether Android now comes before the macOS build, and whether the next beta waits for
+   either. The test device is the owner's first-model Switch on LineageOS (IDEAS I75's device note of 2026-12-06;
+   nothing of ours has run on it). Earlier calls that still stand: handhelds with physical controls first, no touch
+   layer; phone apps after 1.0 (PR #320, call 5); the engine as a `.so` in SDL's Android project, a sideloaded APK.
+   **Then native macOS ARM64 (IDEAS I73), a beta, 1.0.** **macOS:** ARM64 macOS refuses a `__PAGEZERO` below 4 GB,
+   so it needs the based image ([`platform-probes.md`](platform-probes.md)), which every 64-bit build now is (item
+   1); the window probe passes there (stage A). It shares the ARM64 round's waves A1 to A3 but for the host (a
+   Mach-O, its start-up, its signal context) and the renderer (Metal by SDL's GPU API, the SDL GPU round's S5, item
+   6); no outline is written ([`arm64-linux-round.md`](arm64-linux-round.md) section 4; its call 4, "read I73's
+   host needs when A2 has run", is not done). **macOS betas ship ad-hoc signed, not notarised** (stage D doc 7, call
    6); whether the window needs a hardened-runtime entitlement is not checked. The owner has a Mac to test on
-   ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) section 6, call 8). **The beta:** no beta is cut until stage D,
-   the x87 rewrite and the macOS build land (stage D doc 7, call 4); the first two have. Whether the ARM64 Linux round
-   also gates the beta is not recorded in any doc this pass read. The routine is [`releases/README.md`](releases/README.md);
-   the notes `releases/v0.1.2-beta.2.md` (PR #304) describe a release that was never tagged and list only the fixes to
-   2026-11-30. **What 1.0 holds** (call 6): the [`owner-review.md`](owner-review.md) backlog worked through; a
-   quicksave of any 1.x build loads in every later one; the owner's play to the ending on Windows, Linux x86-64 and
-   ARM64 Linux (the Pi); the macOS build on the owner's Mac; **the owner's Switch running LineageOS (Android; said 2026-12-06, nothing of ours run on it; IDEAS I75's device note)**; **Android handhelds with physical controls** (discussion
-   #291's AYN Odin 2 Portal, whose owner offered to test; issue #292), after macOS - the engine as a `.so` in SDL's
-   Android project, a sideloaded APK, no touch layer. Android phone apps (touch controls) come after 1.0.
+   ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) section 6, call 8). **The beta:** the recorded rule is no
+   beta until stage D, the x87 rewrite and the macOS build land (stage D doc 7, call 4); the first two have, and the
+   owner's word of 2026-12-07 puts Android in a beta; which beta is the open call above. The routine is
+   [`releases/README.md`](releases/README.md); the notes `releases/v0.1.2-beta.2.md` (PR #304) describe a release
+   that was never tagged and list only the fixes to 2026-11-30. **What 1.0 holds** (call 6): the
+   [`owner-review.md`](owner-review.md) backlog worked through; a quicksave of any 1.x build loads in every later
+   one; the owner's play to the ending on Windows, Linux x86-64 and ARM64 Linux (the Pi); the macOS build on the
+   owner's Mac; Android handhelds with physical controls (the owner's Switch; discussion #291's AYN Odin 2 Portal,
+   whose owner offered to test; issue #292). Android phone apps (touch controls) come after 1.0.
 
 6. **The SDL GPU render backend (IDEAS I63).** S1 to S3 merged as PR #302 (2026-11-30;
    [`sdl-gpu-round.md`](sdl-gpu-round.md)), S4 as PR #306 (2026-12-01; the launcher's "Graphics API" box,
@@ -458,24 +448,21 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
 
 ## In flight / uncommitted
 
-- **Open pull requests (2026-12-06, `gh pr list`):** PR #331 alone, a draft: the ARM64 round's branch and the place the machines report to (item 4).
+- **Open pull requests (2026-12-07, `gh pr list`):** none.
 - **Branches with patches not in `main`** (`git cherry origin/main <branch>` over every local branch and every branch
-  on `origin`, 2026-12-06; the DCO rewrite makes an ancestry check useless, Traps): **the ARM64 round**:
-  `arm64/round` (on `origin`, PR #331; waves A0 and A1 merged into it, the unit branches deleted after their merges;
-  `arm64/pi-taskstack`, the Pi's own task-switch probe, is on `origin` and not merged: the round keeps A1-t's
-  rewrite of the same file); `docs/idea-android` and `docs/idea-android-switch` (IDEAS I75 notes of 2026-11-27) are gone:
-  both were deleted from `origin` on 2026-12-06 at the owner's word, and `arm64/round`'s `3dea4a7c` keeps what
-  `main` did not already say (the modded Switch, a tier 1 through Winlator); and local only:
-  `gameplay/angel-tower-skip` (one commit, 2026-10-27, the Angel Tower skip measured and unexplained, IDEAS I32 P1;
-  held, not for merge), `docs/linux-laptop-catalog` (one commit, 2026-11-26, what only the Linux laptop can run;
+  on `origin`, 2026-12-07; the DCO rewrite makes an ancestry check useless, Traps): on `origin`, `arm64/pi-taskstack`
+  (one commit, the Pi's own task-switch probe; not merged: the round kept A1-t's rewrite of the same file); local
+  only: `gameplay/angel-tower-skip` (one commit, 2026-10-27, the Angel Tower skip measured and unexplained, IDEAS I32
+  P1; held, not for merge), `docs/linux-laptop-catalog` (one commit, 2026-11-26, what only the Linux laptop can run;
   unpushed on purpose, offered when Linux checks come up), `render/vulkan-toggle-v0` (one commit, 2026-11-18, the V0
-  probe of DXVK against Microsoft's Direct3D 11 on Windows). Every other branch has nothing outside `main`, the x87
-  round's `x87/*` and the stage D units included. Branches that live only on the Linux laptop or the Pi are not
-  verified from the desktop.
-- **Worktrees:** `git worktree list` holds 100 on 2026-12-06, the main checkout included. Live work: the ARM64
-  round's `D:\bof3x-runs\arm64\` (`rtip` on `arm64/round`, `base` detached at
-  `94537475`; each unit's scratch folder is kept beside them). The rest are on merged branches or detached heads and are removable once their
-  scratch is read: the x87 round's 23 under `D:\bof3x-runs\x87\`, stage D's 17 under `D:\bof3x-runs\sd\`, stages B and
+  probe of DXVK against Microsoft's Direct3D 11 on Windows). Every other branch has nothing outside `main`,
+  `arm64/round` included. `docs/idea-android` and `docs/idea-android-switch` were deleted from `origin` on 2026-12-06
+  at the owner's word; IDEAS I75's device note keeps what they said. Branches that live only on the Linux laptop or
+  the Pi are not verified from the desktop.
+- **Worktrees:** `git worktree list` holds 99 on 2026-12-07, the main checkout and this pass's `D:\bof3x-runs\truth1207`
+  included. No round has live work in one. All but this pass's are on merged branches or detached heads and are removable once their
+  scratch is read: the ARM64 round's under `D:\bof3x-runs\arm64\` (`rtip` on `arm64/round`, `base` detached at
+  `94537475`, each unit's scratch folder beside them), the x87 round's 23 under `D:\bof3x-runs\x87\`, stage D's 17 under `D:\bof3x-runs\sd\`, stages B and
   C's under `sb2\` and `sc\`, `sbn\wt`, `y2d-recipe`, `C:\Users\kerok\Documents\GitHub\bof3pc-*` (stage D, the
   2026-12-04 truth pass, the Shisu read, the SDL GPU review) and `.claude\worktrees\*`; `D:\bof3x-runs\lxcat` holds
   `docs/linux-laptop-catalog`. The scratch roots under `D:\bof3x-runs\` and `C:\Users\kerok\bof3x-runs\` are
