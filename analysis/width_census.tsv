@@ -7595,11 +7595,18 @@ site	src/os/posix/module.cpp	70	uintptr	-	live	std::uintptr_t	-	std::uintptr_t a
 site	src/os/posix/module.cpp	76	ptr_overlay	unread	live	data	NoteSearch	auto* s = static_cast<NoteSearch*>(data);
 site	src/os/posix/module.cpp	115	uintptr	-	live	std::uintptr_t	-	NoteSearch s{reinterpret_cast<std::uintptr_t>(inside), hex, false};
 site	src/os/posix/named_event.cpp	67	long	l	live	long	-	until.tv_nsec += static_cast<long>(ms % 1000) * 1000000L;
-site	src/os/posix/own_stack.cpp	72	long	l	live	long	-	const long page = sysconf(_SC_PAGESIZE);
-site	src/os/posix/placed.cpp	18	width_if	asm_pair	live	-	#if !defined(__i386__) && !defined(__x86_64__) && !defined(__aarch64__)	#if !defined(__i386__) && !defined(__x86_64__) && !defined(__aarch64__)
-site	src/os/posix/placed.cpp	75	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
-site	src/os/posix/placed.cpp	75	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
-site	src/os/posix/placed.cpp	81	long	l	live	long	-	unsigned long long a = 0, b = 0;
+site	src/os/posix/own_stack.cpp	110	long	l	live	long	-	const long page = sysconf(_SC_PAGESIZE);
+site	src/os/posix/own_stack.cpp	240	asm	other	live	(empty)	-	asm(R"(
+site	src/os/posix/own_stack.cpp	313	asm	other	live	(empty)	-	asm(R"(
+site	src/os/posix/own_stack.cpp	387	uintptr	-	live	std::uintptr_t	-	if (reinterpret_cast<std::uintptr_t>(top) % 16 != 0) std::abort();
+site	src/os/posix/placed.cpp	26	width_if	asm_pair	live	-	#if !defined(__i386__) && !defined(__x86_64__) && !defined(__aarch64__)	#if !defined(__i386__) && !defined(__x86_64__) && !defined(__aarch64__)
+site	src/os/posix/placed.cpp	48	ptr_overlay	unread	live	run	Run	Run* const r = static_cast<Run*>(run);
+site	src/os/posix/placed.cpp	91	uintptr	-	live	std::uintptr_t	-	void* const top = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(base) & ~std::uintptr_t{15});
+site	src/os/posix/placed.cpp	91	uintptr	-	live	std::uintptr_t	-	void* const top = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(base) & ~std::uintptr_t{15});
+site	src/os/posix/placed.cpp	116	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
+site	src/os/posix/placed.cpp	116	uintptr	-	live	std::uintptr_t	-	std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
+site	src/os/posix/placed.cpp	122	long	l	live	long	-	unsigned long long a = 0, b = 0;
+site	src/os/posix/stack_switch.h	26	width_if	asm_pair	live	-	#if !defined(__aarch64__) && !defined(__x86_64__)	#if !defined(__aarch64__) && !defined(__x86_64__)
 site	src/os/posix/thread.cpp	52	uintptr	-	live	std::uintptr_t	-	bool SampleThread(SampledThread*, void (*)(void*, std::uintptr_t, std::uintptr_t), void*) noexcept {
 site	src/os/posix/thread.cpp	52	uintptr	-	live	std::uintptr_t	-	bool SampleThread(SampledThread*, void (*)(void*, std::uintptr_t, std::uintptr_t), void*) noexcept {
 site	src/os/posix/thread_start.cpp	21	ptr_overlay	unread	live	p	Start	Start* s = static_cast<Start*>(p);
@@ -12631,10 +12638,14 @@ file	src/os/posix/module.cpp	live	long	l	1
 file	src/os/posix/module.cpp	live	ptr_overlay	unread	2
 file	src/os/posix/module.cpp	live	uintptr	-	9
 file	src/os/posix/named_event.cpp	live	long	l	1
+file	src/os/posix/own_stack.cpp	live	asm	other	2
 file	src/os/posix/own_stack.cpp	live	long	l	1
+file	src/os/posix/own_stack.cpp	live	uintptr	-	1
 file	src/os/posix/placed.cpp	live	long	l	1
-file	src/os/posix/placed.cpp	live	uintptr	-	2
+file	src/os/posix/placed.cpp	live	ptr_overlay	unread	1
+file	src/os/posix/placed.cpp	live	uintptr	-	4
 file	src/os/posix/placed.cpp	live	width_if	asm_pair	1
+file	src/os/posix/stack_switch.h	live	width_if	asm_pair	1
 file	src/os/posix/thread.cpp	live	uintptr	-	2
 file	src/os/posix/thread_start.cpp	live	ptr_overlay	unread	2
 file	src/os/sampler.h	live	uintptr	-	2
