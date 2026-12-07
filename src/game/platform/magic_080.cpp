@@ -98,9 +98,8 @@ void PutFloat(unsigned char* at, int v) {
 
 std::uint32_t RandCall() { return static_cast<std::uint32_t>(MH_CALL(Rand)()); }
 
-// This group's functions and the other units' called by address, as the
-// originals call them: in the game Capcom's code or the jmp Inject put there,
-// in the fuzz that address's recorder.
+// This group's functions and the other units' called by address, as the originals call them: in the game
+// Capcom's code or the jmp Inject put there, in the fuzz that address's recorder.
 using Fn0 = void (__cdecl*)();
 
 void Call0(std::uint32_t address) { MH_WORD(Fn0, address)(); }
@@ -342,6 +341,7 @@ const Callees kOriginals = {
 Callees g = kOriginals;
 
 }  // namespace shell
+
 // F11: the last frame presented, as bof3x-frame-<Frame_Counter>.bmp (render::SaveFrame), beside the DLL (the module
 // path's parent by std::filesystem: either separator), on Android in the home; a frame not written says why in the log.
 void SaveFrameBesideDll() {
