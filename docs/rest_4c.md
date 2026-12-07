@@ -170,6 +170,13 @@ pieces `0x652D04` (18 x 4 bytes, to `CommuHitBlow_Phases`; this group draws
 category, to code pointers at `0x652DC4`); the three choice labels `0x669F54`
 (pointers); the titles, unit and formats named in the callees header.
 
+**The Western discs' second tables (2026-12-06,** [`rom-editor-v21.md`](rom-editor-v21.md) 4**):** on the US and EU discs a second
+payout row follows the first and a second prize set follows the first, and the
+readers index both by the save block's `+0x1A` (set to 1 by the village's field
+trigger 7, which there does not store sub-kind 2). The JP disc has one of each,
+as the PC does: `CommuHiLo_Payout` and the prize readers take no selector, and
+neither second table is in the image.
+
 ## 4. The fuzz (`rest_4c_fuzz.cpp`)
 
 One `Run` under `BOF3X_SHADOW=rest_4c`, field mode, **6,000 rounds a function**

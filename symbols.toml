@@ -373,7 +373,7 @@ evidence = "u16 sound ids by hit class + 7 * critical: Battle_PlayHitSound 0x454
 pc = 0x658930
 name = "Shop_Records"
 status = "evidence"
-evidence = "23-byte records by shop number (object + 0x1C, 0x929EC3): a u8 count, then (u8 category, u8 item) pairs - ShopMode_Begin 0x57F520, ShopTrade_Open 0x5818D0 (shop_states.cpp, docs/shop_states.md). Starts exactly where NameTable_Accessories ends. Count unread by any reader. Measured 2026-10-21: the table is 0x480 bytes to ItemUse_Handlers, as on the US disc (0x801CA28C to the ability records 0x801CA70C); records 0..39 hold stock, 40..49 are all zero, and 50 x 23 = 1,150 rounded up to a dword is exactly 0x480 - so 50 slots, ten empty, fits better than 40 and 232 bytes of padding."
+evidence = "23-byte records by shop number (object + 0x1C, 0x929EC3): a u8 count, then (u8 category, u8 item) pairs - ShopMode_Begin 0x57F520, ShopTrade_Open 0x5818D0 (shop_states.cpp, docs/shop_states.md). Starts exactly where NameTable_Accessories ends. The u8 count at +0 bounds ShopTrade_Open 0x5818D0, ShopTrade_BuyList 0x581BE0 and Shop_DrawBuyList 0x59B580, and FieldTrigger09 0x456B40 writes it (the store at 0x456B66; corrected 2026-12-06, it read 'Count unread by any reader'). Measured 2026-10-21: the table is 0x480 bytes to ItemUse_Handlers, as on the US disc (0x801CA28C to the ability records 0x801CA70C); records 0..39 hold stock, 40..49 are all zero, and 50 x 23 = 1,150 rounded up to a dword is exactly 0x480 - so 50 slots, ten empty, fits better than 40 and 232 bytes of padding."
 
 [[data]]
 pc = 0x658F48
@@ -136446,3 +136446,76 @@ ctype = "records::BattleEnemy"
 count = 8
 status = "evidence"
 evidence = "read 2026-10-19 (typed-data round stage C4): the eight enemy objects of 0x128 bytes BattleEnemy_RunAll 0x435830 and BattleEnemy_UpdateScreenAll 0x4358A0 walk (their evidence above), actor a >= 3 at 0x93B960 + (a - 3) * 0x128 (Battle_ActorIsOut 0x4456C0, Battle_ClearActingFlags 0x4301B0); records.h BattleEnemy. Each record's +0x80.. is the [[block]] EnemyWorkingRecords (0x93B9E0, the PSX block's image), which stays as it is for its field entries."
+
+# ---------------------------------------------------------------------------
+# Tables named 2026-12-06 from the reading of a third-party disc editor's patch
+# targets (docs/rom-editor-v21.md). Each was already read in place by named code
+# through a raw constant in src/; the entries give the tables themselves a name.
+# Name and evidence only: no ctype, so no binding is generated and no reader moves.
+# ---------------------------------------------------------------------------
+
+[[data]]
+pc = 0x66AB58
+name = "ItemTrade_Records"
+status = "evidence"
+evidence = "named 2026-12-06 (docs/rom-editor-v21.md): the fish merchant's 55 trade records of 8 bytes, 0x66AB58..0x66AD0F: +0 item, +1 category, +2..+4 ingredient bytes (a consumable less 0x38, 0xFF ends), +5..+7 their counts. Absolute references in .text (scan of the same day): +0 / +1 in ItemTrade_PickItem, _PickCount, _Confirm, _DrawList, _DrawCount; +2 / +5 in ItemTrade_Lacks, _DrawNeeds, _TakeNeeds. Was the raw kTradeRecords (effect_1g_callees.h, field_e2_callees.h); docs/effect_1g.md 1 and L3. Bytes equal the US disc's AREA030 / 089 / 129 fishing data."
+
+[[data]]
+pc = 0x66AD10
+name = "ItemTrade_Rows"
+status = "evidence"
+evidence = "named 2026-12-06 (docs/rom-editor-v21.md): 17 rows of 10 ItemTrade_Records numbers, 0x66AD10..0x66ADB9, one row a fishing spot by AreaEntry_PendingFlags, 0xFF ends a row (ItemTrade_RowCount 0x594790). Absolute references in .text: the nine ItemTrade_ readers of ItemTrade_Records and ItemTrade_RowCount. Was the raw kTradeIndex (effect_1g_callees.h, field_e2_callees.h). Bytes equal the US disc's AREA030 / 089 / 129 fishing data."
+
+[[data]]
+pc = 0x664370
+name = "Master_GrowthBias"
+status = "evidence"
+evidence = "named 2026-12-06 (docs/rom-editor-v21.md): 17 masters of six s8 - HP, AP, ATK, DEF, AGI, INT - 0x664370..0x6643D5, starting where Master_AbilityGrants ends. The only absolute references in .text are MasterJoin_Step5Apply 0x586EB0's six reads (+0..+5 by 6 * master), which copy the row to the member's record +0x89..+0x8E; Char_LevelUp 0x498DE0 adds those bytes sign-extended. Was the raw kMasterStats (rest_2d_callees.h); docs/save-block/range-b-characters.md. Bytes equal the US disc's SISYOU.EMI."
+
+[[data]]
+pc = 0x64EC9C
+name = "DragonGene_Costs"
+status = "evidence"
+evidence = "named 2026-12-06 (docs/rom-editor-v21.md): u8 AP cost by gene. Absolute references in .text: DragonGenes_SumCost, DragonCmd_SlotAffordable, DragonCmd_Slot2Affordable, GeneWin_DrawList, GeneWin_DrawList2. The sum of up to three is kept in a byte. Was the raw kGeneCosts (battle_e6_callees.h) / kGeneCostTable (battle_e5_callees.h); docs/battle_e6.md. Bytes equal the US disc's BATTLE.EMI (and the other 41 battle overlays)."
+
+[[data]]
+pc = 0x64EE98
+name = "DragonForm_ShiftColumns"
+status = "evidence"
+evidence = "named 2026-12-06 (docs/rom-editor-v21.md): u8 x 5 by form code 0..3, added to the shifted stats, in tenths (DragonForm_Mix, the only absolute references in .text, +0..+4). Was the raw kShiftColumns (battle_e6_callees.h)."
+
+[[data]]
+pc = 0x64EEC4
+name = "DragonForm_CodeAbilities"
+status = "evidence"
+evidence = "named 2026-12-06 (docs/rom-editor-v21.md): u8 x 3 by form code 0..3, the mixed form's first abilities (DragonForm_MixAbilities, the only absolute reference in .text). Was the raw kFormAbilities (battle_e6_callees.h)."
+
+[[data]]
+pc = 0x64EED0
+name = "DragonForm_AbilityRows"
+status = "evidence"
+evidence = "named 2026-12-06 (docs/rom-editor-v21.md): u8 x 3 by row 0..14, the abilities a gene sum adds (DragonForm_AddAbilityRow, the only absolute reference in .text). Was the raw kAbilityRows (battle_e6_callees.h)."
+
+[[data]]
+pc = 0x64EF00
+name = "DragonRecipe_Stats"
+status = "evidence"
+evidence = "named 2026-12-06 (docs/rom-editor-v21.md): u8 x 14 by recipe 0..20, five stats in tenths then nine bytes (DragonForm_ApplyRecipe, the only absolute references in .text, +0..+9). Was the raw kRecipeStats (battle_e6_callees.h)."
+
+[[data]]
+pc = 0x64F028
+name = "DragonRecipe_Abilities"
+status = "evidence"
+evidence = "named 2026-12-06 (docs/rom-editor-v21.md): u8 x 8 by recipe 0..20, a recipe's abilities (DragonForm_ApplyRecipe, the only absolute reference in .text). Was the raw kRecipeAbilities (battle_e6_callees.h)."
+
+[[data]]
+pc = 0x653200
+name = "Commu_FaerieTraits"
+status = "evidence"
+evidence = "named 2026-12-06 (docs/rom-editor-v21.md): the faerie village's 60 records of 0x14, 0x653200..0x6536AF: a name of 16, then four trait bytes at +0x10..+0x13. Absolute references in .text: +0 CommuSim_AddRecord (the name); +0x10 CommuSim_Mood, CommuSim_TickKind9; +0x11 CommuSim_SumKindsAB; +0x12 CommuSim_TickKind5; +0x13 CommuSim_TickKindD, CommuSim_LevelLit, CommuSim_LevelDark; +0x10..+0x13 CommuBoard_DrawRecordCard, CommuEntry_DrawPanel (the four bars). Was the raw kRecordTraits (rest_4a_callees.h), kSlotDefaults (rest_4d_callees.h), kBars at +0x10 (commu.cpp, rest_4b_callees.h); docs/rest_4a.md. The by-area byte table kAreaLimits follows at 0x6536B0 (its base 0x653601 is biased by the area number). The four trait bytes equal the US disc's COMMU00.EMI records (9 bytes there: a name of 5)."
+
+[[data]]
+pc = 0x64B8B0
+name = "Char_WillpowerDivisors"
+status = "evidence"
+evidence = "named 2026-12-06 (docs/rom-editor-v21.md): a (divisor, addend) byte pair for each default record 0..6, straight after Char_DefaultRecords' eight records. NewGame_InitCharacters 0x437820 is the only absolute reference in .text (+1; the pair read by 2 * n): (level << 4) / divisor + addend to the record's base, effective and current willpower. Was the raw kLevelDivisors (rest_3a_callees.h)."
