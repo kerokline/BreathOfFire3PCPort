@@ -400,10 +400,8 @@ bool ArenaReady(U top, U bytes) {
 
 // --- the build ---------------------------------------------------------------
 
-// The launcher's version block's tag and bof3x.dll's file hash (docs/releases/README.md): the build whose code the
-// task stacks' return addresses name. Hashed once, at the first F6 or F7, on the game's thread (a 64 MB file: that
-// frame takes the time; not a worker, since the hosted self-test calls this under the loader lock, where a thread
-// cannot start); the host and the DLL's base complete it: a quicksave is good only where its code sits as the stacks say.
+// The build the task stacks' return addresses name: the launcher's tag, bof3x.dll's file hash (docs/releases/README.md),
+// the host and the DLL's base. Hashed at the first F6 or F7 on the game's thread (the self-test runs under the loader lock).
 const BuildId& EnsureBuild() {
     static BuildId build;
     static bool done = false;
@@ -429,10 +427,12 @@ const BuildId& EnsureBuild() {
     // the same number only 16 TB apart; the field keeps its 32 bits and its
     // rule, and the log names the native base.
     build.dll_base = static_cast<U>(module >> 12);
-    Log("quicksave   this build: %s, bof3x.dll sha256 %.64s at 0x%llX (page 0x%08X), %s host", build.tag, build.sha, static_cast<unsigned long long>(module), build.dll_base, build.host == kHostExe ? "exe" : "BOF3.exe");
+    Log("quicksave   this build: %s, bof3x.dll sha256 %.64s at 0x%llX (page 0x%08X), %s host", build.tag, build.sha,
+        static_cast<unsigned long long>(module), build.dll_base, build.host == kHostExe ? "exe" : "BOF3.exe");
 #else
     build.dll_base = Va(reinterpret_cast<const void*>(module));
-    Log("quicksave   this build: %s, bof3x.dll sha256 %.64s at 0x%08X, %s host", build.tag, build.sha, build.dll_base, build.host == kHostExe ? "exe" : "BOF3.exe");
+    Log("quicksave   this build: %s, bof3x.dll sha256 %.64s at 0x%08X, %s host", build.tag, build.sha, build.dll_base,
+        build.host == kHostExe ? "exe" : "BOF3.exe");
 #endif
     done = true;
     return build;

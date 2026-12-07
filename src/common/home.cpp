@@ -13,9 +13,8 @@
 #include <SDL3/SDL_system.h>
 
 #include <cerrno>
+#include <cstdio>
 #include <cstring>
-
-#include <unistd.h>
 
 #include "hook/log.h"
 #endif
@@ -67,11 +66,17 @@ std::wstring AndroidHome() {
                     "is available, then start the app again. (Android: Context.getExternalFilesDir(null) gave no "
                     "folder; SDL: %s; external storage state 0x%X.)",
                     SDL_GetError(), static_cast<unsigned>(SDL_GetAndroidExternalStorageState()));
-    if (access(path, W_OK) != 0)
+    // A file made and removed: the folder takes a write (a mounted but
+    // read-only storage answers here, not at the log's first line).
+    const std::string probe = std::string(path) + "/.bof3x-write-test";
+    std::FILE* const f = std::fopen(probe.c_str(), "wb");
+    if (!f)
         bof3::Fatal("The app cannot write to its files folder %s, so the game cannot start. Make sure that the device "
-                    "storage is available, then start the app again. (Android: access(W_OK) errno %d, %s; external "
-                    "storage state 0x%X.)",
+                    "storage is available, then start the app again. (Android: fopen of a test file errno %d, %s; "
+                    "external storage state 0x%X.)",
                     path, errno, std::strerror(errno), static_cast<unsigned>(SDL_GetAndroidExternalStorageState()));
+    std::fclose(f);
+    std::remove(probe.c_str());
     return bof3::os::ToWide(path);
 }
 

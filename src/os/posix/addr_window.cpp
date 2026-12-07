@@ -10,6 +10,7 @@
 #include <cerrno>
 #if defined(__ANDROID__)
 #include <algorithm>
+#include <cinttypes>
 #include <cstdio>
 #include <cstring>
 #include <map>
@@ -199,12 +200,11 @@ std::string FenceReport(std::uint64_t lo, std::uint64_t hi, const Fenced& f) {
     char line[512];
     const std::uint64_t whole = hi - lo;
     std::snprintf(line, sizeof line,
-                  "fence: [0x%llX, 0x%llX), %llu MB: %llu MB (%.1f%%) reserved no access, %llu MB (%.1f%%) held by the "
-                  "process before the fence in %u runs%s%s",
-                  static_cast<unsigned long long>(lo), static_cast<unsigned long long>(hi),
-                  static_cast<unsigned long long>(whole >> 20), static_cast<unsigned long long>(f.bytes >> 20),
+                  "fence: [0x%" PRIX64 ", 0x%" PRIX64 "), %" PRIu64 " MB: %" PRIu64 " MB (%.1f%%) reserved no access, %" PRIu64
+                  " MB (%.1f%%) held by the process before the fence in %u runs%s%s",
+                  lo, hi, whole >> 20, f.bytes >> 20,
                   whole ? 100.0 * static_cast<double>(f.bytes) / static_cast<double>(whole) : 0.0,
-                  static_cast<unsigned long long>(f.held >> 20),
+                  f.held >> 20,
                   whole ? 100.0 * static_cast<double>(f.held) / static_cast<double>(whole) : 0.0, f.runs,
                   f.runs > Fenced::kRuns ? " (the first 256 kept)" : "", f.error ? "; NOT completed" : "");
     std::string out = line;
@@ -228,9 +228,9 @@ std::string FenceReport(std::uint64_t lo, std::uint64_t hi, const Fenced& f) {
         char text[1024];
         unsigned r = 0;
         while (std::fgets(text, sizeof text, maps)) {
-            unsigned long long a = 0, b = 0;
+            std::uint64_t a = 0, b = 0;
             int used = 0;
-            if (std::sscanf(text, "%llx-%llx %*s %*s %*s %*s %n", &a, &b, &used) < 2) continue;
+            if (std::sscanf(text, "%" SCNx64 "-%" SCNx64 " %*s %*s %*s %*s %n", &a, &b, &used) < 2) continue;
             while (r < runs && f.held_at[r].hi <= a) ++r;
             for (unsigned k = r; k < runs && f.held_at[k].lo < b; ++k) {
                 const std::uint64_t x = a > f.held_at[k].lo ? a : f.held_at[k].lo;
@@ -252,13 +252,13 @@ std::string FenceReport(std::uint64_t lo, std::uint64_t hi, const Fenced& f) {
     std::vector<std::pair<std::string, Name>> order(names.begin(), names.end());
     std::sort(order.begin(), order.end(), [](const auto& x, const auto& y) { return x.second.bytes > y.second.bytes; });
     for (const auto& [name, e] : order) {
-        std::snprintf(line, sizeof line, "\nfence:   held %8llu KB in %3u ranges: %s",
-                      static_cast<unsigned long long>(e.bytes >> 10), e.ranges, name.c_str());
+        std::snprintf(line, sizeof line, "\nfence:   held %8" PRIu64 " KB in %3u ranges: %s", e.bytes >> 10, e.ranges,
+                      name.c_str());
         out += line;
     }
     if (kept > named) {
-        std::snprintf(line, sizeof line, "\nfence:   held %8llu KB that nothing maps now (given back since, or refused)",
-                      static_cast<unsigned long long>((kept - named) >> 10));
+        std::snprintf(line, sizeof line, "\nfence:   held %8" PRIu64 " KB that nothing maps now (given back since, or refused)",
+                      (kept - named) >> 10);
         out += line;
     }
     return out;
