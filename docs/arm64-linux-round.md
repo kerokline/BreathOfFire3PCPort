@@ -645,6 +645,27 @@ captures are byte-equal before and after.
 - **Not verified:** the Pi (V3DV refused inside DXVK's device creation; the
   unload after it; a start with no ini that reaches the title).
 
+### Proof 3 and the picture as run (2026-12-07; PR #331, the Pi's and the laptop's comment of 11:21 UTC and the desktop's after it)
+
+- **Proof 3, the takes across processors: passes both ways.**
+  `quick_combat.txt` (F6 at frame 900), the Pi and the laptop at `58257a0d`,
+  orig6's conditions, llvmpipe. The two live hash files are byte-identical;
+  aarch64's take loaded on x86-64 and x86-64's take loaded on aarch64 are
+  each equal to the other side's live run on 1,680 ticks. A `--direct` run
+  needs `BOF3X_CACHE` beside `BOF3X_EXEIMAGE` (the music code reads it).
+- **The picture: frame 900 of the ten orig6 routes on three sides**
+  (`BOF3X_SHOT_EVERY=900`, recorded routes cut to 1,000 frames, SDL GPU):
+  the Pi and the laptop on llvmpipe, the desktop's 64-bit Windows build
+  (`8940a8e2`) on its NVIDIA card. Each side's state hash equals its
+  reference. Pi against laptop: 10 to 68 pixels of 307,200 differ in a
+  frame, most by 1 to 3 of 255, and in five routes one or two single
+  pixels by 9 to 16, where the laptop's value is the Windows one. Laptop
+  against Windows: 21 to 35 % of the pixels, by 7 at most. No region
+  differs. The cause of the Pi's single pixels is not proved (the two
+  llvmpipe builds differ: LLVM 19 at 128 bits, LLVM 21 at 256 bits). Not
+  compared: V3D on these routes. The pictures are the owner's, not the
+  repository's.
+
 ### The CI job (A3-ci, 2026-12-07, the desktop)
 
 `build.yml` has a fourth job, `linux-aarch64 (clang)`: the `linux-x86_64`
