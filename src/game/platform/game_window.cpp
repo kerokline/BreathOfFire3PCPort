@@ -497,6 +497,20 @@ void* Create(bool borderless) {
 #endif
     g_window = SDL_CreateWindow(kTitle, 640, 480, SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE | kDensity);
     if (!g_window) bof3::Fatal("game_window: SDL_CreateWindow failed: %s", SDL_GetError());
+#if defined(__ANDROID__)
+    // SDL's Android window takes the focus inside SDL_CreateWindow (its one
+    // window always has it: SDL_androidwindow.c), so the focus event reaches
+    // Watch while g_window is still null, and is dropped; the activity's own
+    // focus change comes later only when the activity got its focus after
+    // the window was made. With neither, App_Active stays 0 and the loop
+    // runs no frame (measured on the Switch: Game_WinMain spinning on Pump
+    // and the pad, simpleperf's samples, no frame after the first). The focus the window has is
+    // handed on as the event would have been.
+    if (SDL_GetWindowFlags(g_window) & SDL_WINDOW_INPUT_FOCUS) {
+        bof3::Log("game_window: the window has the focus from its creation (Android): the activation is posted");
+        Post({Got::Activate, 1, 0});
+    }
+#endif
     g_handle = native::AfterCreate(g_window, g_hinstance);
     if (!SDL_GetWindowBordersSize(g_window, &g_border_top, &g_border_left, &g_border_bottom, &g_border_right)) {
         g_border_top = g_border_left = g_border_bottom = g_border_right = 0;

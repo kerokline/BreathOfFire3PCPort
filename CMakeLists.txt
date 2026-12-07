@@ -7,8 +7,8 @@ if(WIN32)
   enable_language(RC)
 endif()
 # Android (the NDK's toolchain; docs/android-round.md, unit N0-b): SDL's
-# activity and its libmain.so alone, before anything below. No game code is
-# built for Android yet.
+# activity and its libmain.so, before anything below; with
+# BOF3X_ANDROID_MAIN=game, libmain.so is the game (cmake/android_game.cmake).
 if(ANDROID)
   include(cmake/android_target.cmake)
   return()
@@ -83,68 +83,9 @@ if(WIN32)
   add_link_options(-static)
 endif()
 
-# --- symbols.toml -> bof3/symbols.gen.h -------------------------------------
-# Anaconda's `python` on this machine; any 3.11+ works (tomllib).
-find_program(BOF3X_PYTHON NAMES python python3 REQUIRED)
-set(_gen_dir "${CMAKE_BINARY_DIR}/gen")
-configure_file(src/version.h.in "${_gen_dir}/version.gen.h" @ONLY)
-set(_gen_hdr "${_gen_dir}/bof3/symbols.gen.h")
-# bind.gen.h beside it: the bind table src/hook/bind.cpp alone includes
-# (docs/relocatable-image-design.md 4.1).
-set(_bind_hdr "${_gen_dir}/bof3/bind.gen.h")
-# region_table.gen.h beside it: the region table (tools/region_table.py,
-# docs/region-table.md), which src/hook/region_table.cpp checks at start-up.
-# gen_symbols.py writes it on every run, from the files below as well.
-set(_region_hdr "${_gen_dir}/bof3/region_table.gen.h")
-add_custom_command(
-  OUTPUT "${_gen_hdr}" "${_bind_hdr}" "${_region_hdr}"
-  COMMAND "${BOF3X_PYTHON}" "${CMAKE_SOURCE_DIR}/tools/gen_symbols.py"
-          --toml "${CMAKE_SOURCE_DIR}/symbols.toml" --out "${_gen_hdr}" --bind-out "${_bind_hdr}"
-  DEPENDS "${CMAKE_SOURCE_DIR}/symbols.toml"
-          "${CMAKE_SOURCE_DIR}/tools/gen_symbols.py"
-          "${CMAKE_SOURCE_DIR}/tools/record_sizes.py"
-          "${CMAKE_SOURCE_DIR}/src/game/records.h"
-          "${CMAKE_SOURCE_DIR}/src/game/records_effect.h"
-          "${CMAKE_SOURCE_DIR}/src/game/records_gpu.h"
-          "${CMAKE_SOURCE_DIR}/tools/region_table.py"
-          "${CMAKE_SOURCE_DIR}/tools/region_classes.txt"
-          "${CMAKE_SOURCE_DIR}/tools/statehash_skip.txt"
-          "${CMAKE_SOURCE_DIR}/src/hook/snapshot.cpp"
-          "${CMAKE_SOURCE_DIR}/src/hook/exe_layout.h"
-  COMMENT "Generating bof3/symbols.gen.h from symbols.toml"
-  VERBATIM)
-add_custom_target(bof3x_symbols DEPENDS "${_gen_hdr}" "${_bind_hdr}" "${_region_hdr}")
-
-# --- recipes/exe-pointers.tsv -> bof3/rebase.gen.h ----------------------------
-# The pointer words of .data the exe host moves with the image when bof3x.exe
-# lies at another base (docs/relocatable-image-design.md 3): addresses and
-# counts only, as symbols.gen.h.
-set(_rebase_hdr "${_gen_dir}/bof3/rebase.gen.h")
-add_custom_command(
-  OUTPUT "${_rebase_hdr}"
-  COMMAND "${BOF3X_PYTHON}" "${CMAKE_SOURCE_DIR}/tools/gen_rebase.py"
-          --pointers "${CMAKE_SOURCE_DIR}/recipes/exe-pointers.tsv" --out "${_rebase_hdr}"
-  DEPENDS "${CMAKE_SOURCE_DIR}/recipes/exe-pointers.tsv"
-          "${CMAKE_SOURCE_DIR}/tools/gen_rebase.py"
-  COMMENT "Generating bof3/rebase.gen.h from recipes/exe-pointers.tsv"
-  VERBATIM)
-add_custom_target(bof3x_rebase DEPENDS "${_rebase_hdr}")
-
-# --- recipes/suites.toml -> launcher/suites.gen.h ----------------------------
-# The launcher's three suites (docs/launcher-suites.md): the catalogue, checked
-# against recipes/opt.toml and fixtures.toml, as C++ constants.
-set(_suites_hdr "${_gen_dir}/launcher/suites.gen.h")
-add_custom_command(
-  OUTPUT "${_suites_hdr}"
-  COMMAND "${BOF3X_PYTHON}" "${CMAKE_SOURCE_DIR}/tools/suites.py" gen --out "${_suites_hdr}"
-  DEPENDS "${CMAKE_SOURCE_DIR}/recipes/suites.toml"
-          "${CMAKE_SOURCE_DIR}/recipes/opt.toml"
-          "${CMAKE_SOURCE_DIR}/recipes/psp-layers.toml"
-          "${CMAKE_SOURCE_DIR}/fixtures.toml"
-          "${CMAKE_SOURCE_DIR}/tools/suites.py"
-  COMMENT "Generating launcher/suites.gen.h from recipes/suites.toml"
-  VERBATIM)
-add_custom_target(bof3x_suites DEPENDS "${_suites_hdr}")
+# --- the generated headers (cmake/gen_headers.cmake: the Android build makes
+# them by the same commands) ------------------------------------------------
+include(cmake/gen_headers.cmake)
 
 # --- SDL3, for the pad (DIV-0050, docs/controls.md) and the sound output
 # (DIV-0201, src/audio/sound_sdl.cpp) ------------------------------------------
@@ -449,46 +390,9 @@ include(cmake/game_sources.cmake)
 # The operating-system seam (src/os/os.h): one header per service, one backend
 # folder per system. Nothing outside it names a system.
 add_subdirectory(src/os)
-set(_dll_sources
-  src/hook/dllmain.cpp
-  src/hook/host.cpp
-  src/hook/host_win32.cpp
-  src/hook/exe_host.cpp
-  src/hook/exe_file.cpp
-  src/hook/exe_icon.cpp
-  src/hook/exe_icon_picture.cpp
-  src/hook/code_bytes.cpp
-  src/common/sha256.cpp
-  src/common/file_token.cpp
-  src/common/cache_manifest.cpp
-  src/hook/bind.cpp
-  src/hook/detour.cpp
-  src/hook/behaviour.cpp
-  src/hook/exe_image.cpp
-  src/hook/exe_own.cpp
-  src/hook/calltrace.cpp
-  src/hook/gapwatch.cpp
-  src/hook/input_script.cpp
-  src/hook/statehash.cpp
-  src/hook/wav_dump.cpp
-  src/hook/stallwatch.cpp
-  src/hook/snapshot.cpp
-  src/hook/region_table.cpp
-  src/hook/draw_order.cpp
-  src/hook/write_watch.cpp
-  src/hook/stp_census.cpp
-  src/hook/task_census.cpp
-  src/hook/task_guard.cpp
-  src/hook/crash.cpp
-  # The fault catcher and the stack watch per system (docs/linux-round.md
-  # LB7): these two on Windows; crash_posix.cpp and stackwatch_posix.cpp take
-  # their places in the Linux build's list (cmake/linux_target.cmake).
-  src/hook/crash_win32.cpp
-  src/hook/stackwatch_win32.cpp
-  src/hook/log.cpp
-  src/hook/inject_all.cpp
-  ${BOF3X_GAME_SOURCES}
-  src/hook/bof3x.rc)
+# The list itself, in link order (cmake/dll_sources.cmake: the Android build
+# reads it too):
+include(cmake/dll_sources.cmake)
 if(NOT BOF3X_HOSTED_BUILD)
   list(FILTER _dll_sources EXCLUDE REGEX "_fuzz\.cpp$")
 endif()

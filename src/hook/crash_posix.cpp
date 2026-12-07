@@ -80,6 +80,9 @@
 #include "hook/exe_layout.h"
 #include "hook/log.h"
 #include "os/os.h"
+#if defined(__ANDROID__)
+#include "os/android.h"   // ExitFileWrite: the harness's exit file
+#endif
 
 namespace bof3 {
 namespace {
@@ -237,6 +240,9 @@ void OnSignal(int sig, siginfo_t* si, void* uc) {
         }
         if (ends) {
             if (g_done.load()) HoldForTheEnd();   // the reporter is in Fatal
+#if defined(__ANDROID__)
+            os::ExitFileWrite(3);                 // the harness's exit file (os/android.h): system calls alone
+#endif
             _exit(3);                             // no report in 20 s: Fatal's code all the same
         }
         g_reports.fetch_add(1);
@@ -250,6 +256,9 @@ void OnSignal(int sig, siginfo_t* si, void* uc) {
             nanosleep(&t, nullptr);
         }
         if (g_ending.load()) HoldForTheEnd();
+#if defined(__ANDROID__)
+        os::ExitFileWrite(3);   // the harness's exit file (os/android.h)
+#endif
         _exit(3);
     }
     errno = saved_errno;

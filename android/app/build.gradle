@@ -19,6 +19,8 @@
 //   pathsFenceProbe  the home, the log, /proc and the low fence (android/native/paths_fence_probe.cpp)
 //   startProbe   the game's start without the game (android/native/start_probe.cpp,
 //                cmake/android_start_probe.cmake; unit N1-so)
+//   game         the game (src/hook/android_start.cpp and the Linux list,
+//                cmake/android_game.cmake; wave N2)
 // The application ids under org.bof3x.tmp are temporary: the app's id is the
 // owner's to choose (docs/android-round.md section 6, call 5).
 //
@@ -109,6 +111,17 @@ android {
             applicationId "org.bof3x.tmp.startprobe"
             resValue "string", "app_name", "bof3x start probe"
             externalNativeBuild { cmake { arguments "-DBOF3X_ANDROID_MAIN=start_probe" } }
+        }
+        game {
+            // The game (wave N2; cmake/android_game.cmake): libmain.so is the
+            // game, its SDL_main the one-process start (src/hook/android_start.cpp).
+            // Optimised as the desktop builds are (RelWithDebInfo), in the
+            // debug APK as well: the debug variant's -O0 is not the game a
+            // player gets, and its pace says nothing.
+            dimension 'main'
+            applicationId "org.bof3x.tmp.game"
+            resValue "string", "app_name", "bof3x"
+            externalNativeBuild { cmake { arguments "-DBOF3X_ANDROID_MAIN=game", "-DCMAKE_BUILD_TYPE=RelWithDebInfo" } }
         }
     }
     sourceSets {

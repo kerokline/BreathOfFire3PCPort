@@ -3,7 +3,6 @@
 
 #include <cstdint>
 #include <fstream>
-
 #include <cmath>
 #include <cstddef>
 #include <cstdio>
@@ -24,6 +23,7 @@
 #pragma clang diagnostic ignored "-Wimplicit-fallthrough"
 #include "minimp3/minimp3.h"
 #include "os/os.h"
+#include "os/android.h"   // ExitFileWrite (Android's alone): CompareAtStart's end
 #pragma clang diagnostic pop
 
 namespace mp3dec {
@@ -673,6 +673,9 @@ void CompareAtStart() {
     CompareCorpus(tsv);
     bof3::Log("DIV-0091    compare only: done, ending the process");
     bof3::LogClose();
+#if defined(__ANDROID__)
+    bof3::os::ExitFileWrite(0);   // the harness's exit file (os/android.h)
+#endif
     std::_Exit(0);
 }
 

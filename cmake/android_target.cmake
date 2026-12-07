@@ -1,11 +1,11 @@
 # The Android build (docs/android-round.md, wave N0, unit N0-b; seam 11).
 # CMakeLists.txt includes this file and returns when ANDROID is set (the NDK's
-# toolchain sets it), before anything of the desktop builds is configured: no
-# game code is built for Android yet. What this makes is what SDL's activity
-# (org.libsdl.app.SDLActivity, android/app) loads by name: libSDL3.so and
-# libmain.so, whose SDL_main is one of the small programs under
-# android/native (BOF3X_ANDROID_MAIN). The game becomes libmain.so at seam 2
-# (wave N1, unit N1-s).
+# toolchain sets it), before anything of the desktop builds is configured.
+# What this makes is what SDL's activity (org.libsdl.app.SDLActivity,
+# android/app) loads by name: libSDL3.so and libmain.so, whose SDL_main is one
+# of the small programs under android/native or, with BOF3X_ANDROID_MAIN=game
+# (wave N2; android/app's game flavour), the game itself: seam 2, made by
+# cmake/android_game.cmake.
 #
 # Two roads reach this file, the same both ways:
 #   Gradle's externalNativeBuild (android/app/build.gradle, SDL's own road,
@@ -91,8 +91,9 @@ message(STATUS "bof3x Android: ${ANDROID_ABI}, API ${ANDROID_PLATFORM_LEVEL}, SD
 # check (N0-b); "gpu_pad_probe" is the SDL GPU and gamepad probe (N0-p's
 # second half; docs/sdl-gpu-s4-s5-round.md 5E). Nothing else is built until
 # the game is a library.
-set(BOF3X_ANDROID_MAIN "empty" CACHE STRING "Android: the SDL_main libmain.so holds (empty, gpu_pad_probe, app_life_probe, paths_fence_probe, start_probe)")
-set_property(CACHE BOF3X_ANDROID_MAIN PROPERTY STRINGS empty gpu_pad_probe app_life_probe paths_fence_probe start_probe)
+# "game" is the game itself (wave N2; cmake/android_game.cmake).
+set(BOF3X_ANDROID_MAIN "empty" CACHE STRING "Android: the SDL_main libmain.so holds (empty, gpu_pad_probe, app_life_probe, paths_fence_probe, start_probe, game)")
+set_property(CACHE BOF3X_ANDROID_MAIN PROPERTY STRINGS empty gpu_pad_probe app_life_probe paths_fence_probe start_probe game)
 if(BOF3X_ANDROID_MAIN STREQUAL "empty")
   set(_bof3x_main_source "${CMAKE_CURRENT_LIST_DIR}/../android/native/sdl_main_empty.cpp")
 elseif(BOF3X_ANDROID_MAIN STREQUAL "gpu_pad_probe")
@@ -105,8 +106,11 @@ elseif(BOF3X_ANDROID_MAIN STREQUAL "paths_fence_probe")
   set(_bof3x_main_source "${CMAKE_CURRENT_LIST_DIR}/../android/native/paths_fence_probe.cpp")
 elseif(BOF3X_ANDROID_MAIN STREQUAL "start_probe")
   set(_bof3x_main_source "${CMAKE_CURRENT_LIST_DIR}/../android/native/start_probe.cpp")
+elseif(BOF3X_ANDROID_MAIN STREQUAL "game")
+  # The game: its SDL_main is the one-process start (docs/android-round.md 8.4).
+  set(_bof3x_main_source "${CMAKE_CURRENT_LIST_DIR}/../src/hook/android_start.cpp")
 else()
-  message(FATAL_ERROR "BOF3X_ANDROID_MAIN is '${BOF3X_ANDROID_MAIN}': it is empty, gpu_pad_probe, app_life_probe, paths_fence_probe or start_probe")
+  message(FATAL_ERROR "BOF3X_ANDROID_MAIN is '${BOF3X_ANDROID_MAIN}': it is empty, gpu_pad_probe, app_life_probe, paths_fence_probe, start_probe or game")
 endif()
 add_library(main SHARED "${_bof3x_main_source}")
 target_compile_options(main PRIVATE -Wall -Wextra -Werror=return-type)
@@ -140,4 +144,8 @@ endif()
 if(BOF3X_ANDROID_MAIN STREQUAL "start_probe")
   # The game's start without the game (unit N1-so): cmake/android_start_probe.cmake.
   include("${CMAKE_CURRENT_LIST_DIR}/android_start_probe.cmake")
+endif()
+if(BOF3X_ANDROID_MAIN STREQUAL "game")
+  # The game (wave N2): cmake/android_game.cmake.
+  include("${CMAKE_CURRENT_LIST_DIR}/android_game.cmake")
 endif()
