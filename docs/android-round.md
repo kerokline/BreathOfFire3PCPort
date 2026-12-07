@@ -1,6 +1,7 @@
 # The Android build: the round outline
 
-**Status:** DRAFT (2026-12-07; staged at the owner's word, not launched).
+**Status:** IN PROGRESS (staged 2026-12-07; launched the same day at the owner's word. Wave N0 is done but for
+the ten routes of N0-d: section 9. Sections 1 to 7 are the outline as staged, with notes where N0 measured a row).
 IDEAS I75 steps 4 and 5, for handhelds with physical controls. Every file
 and line below was read at `main` `c2f0ba87` (the PR #331 merge) by a
 read-only pass of that day unless it names another source. Nothing here has
@@ -54,9 +55,11 @@ handhelds goes out in a beta. Before that day it was a 1.0 item after macOS
   the low-memory and window probes pass on the Switch, from the shell and
   inside an app's process. The device is Android 15 (API 35), 4 KB pages,
   kernel 4.9.141, 4 GB of memory, 1280x720; the system declares Vulkan 1.1.
-- **Nothing of the game has been compiled for Android**, on any processor.
-  There is no Android preset, no NDK toolchain file and no `__ANDROID__`
-  guard in `src` (grep: 0).
+- **Nothing of the game has been linked for Android.** As staged there was no
+  Android preset, no NDK toolchain file and no `__ANDROID__` guard in `src`
+  (grep: 0). Since wave N0 (section 9) the tree has the presets and a Gradle
+  project that builds an empty `SDL_main` APK, and 844 of the 850 files
+  compile for `aarch64-linux-android26`.
 - The probe APK is built in CI and not kept: `probes.yml`'s android job
   uploads `answers/*.txt` alone (`:139`..`144`).
 - This desktop had no Android SDK, NDK or `adb` when the round was staged.
@@ -491,3 +494,117 @@ not fatal) and `BOF3X_SHOT_WAIT`'s tool-side wait; a run uses
   SDL's Java threads run (SDL relies on it at `SDL_android.c:1645`).
 - How a relative `cache=` in a copied `bof3x.ini` resolves.
 - The timing column of the census past the first three reads.
+
+## 9. Wave N0: what it found (2026-12-07, the desktop)
+
+Four units in worktrees under `D:\bof3x-runs\android`, merged one at a time
+into `android/round`. On the merge of the four (`8b208f22`; the one commit after it changes the probe app alone) the 32 `python tools/...`
+steps of `checks.yml` pass and `linux_tree.py --check --target
+aarch64-linux-android26 --codegen` passes. Nothing is pushed, so no CI job of
+this wave has run.
+
+### 9.1 The units
+
+| Unit | Result | Open |
+|---|---|---|
+| **N0-p** the probes on the Switch | The low-memory and window probes pass, from the shell and inside an app's process ([`platform-probes.md`](platform-probes.md) 4.1). The SDL GPU probe (`android/native/gpu_pad_probe.cpp`, the questions read out of `render_sdlgpu.cpp`) ends with nothing missing: the driver is NVIDIA's Tegra X1 495.00, Vulkan 1.1.178; it gives the device as the game asks for it, both formats, the 8 shaders, the 13 pipelines, a 4480x1920 target and the mipmap path; the window is claimed, VSYNC and MAILBOX are offered and IMMEDIATE is not (the game asks MAILBOX first), the swap chain is `R8G8B8A8_UNORM` at 1280x720, and a frame was presented | SDL logs `Opaque presentation unsupported! Expect weird transparency bugs!` at each swap chain set-up: to be looked at when the game draws (N2). The pad: 9.2 |
+| **N0-d** no Direct3D 11 (`86200381`) | `-DBOF3X_D3D11=OFF` (Linux; refused on Windows and without `BOF3X_SDLGPU`) builds with no DXVK header, library or symbol; the SDL GPU backend is the one renderer, `BOF3X_RENDER_API=d3d11` stops by name, the launcher greys Direct3D 11. With the option on, i686 (1,149 objects), x86-64 (by function) and Linux x86-64 (863 objects) are codegen-identical to the base. With it off, the Linux x86-64 and aarch64 builds link in the WSL with `libSDL3` and the system's libraries alone; the self-tests pass; `field_menu` is identical to the default build on all 1,409 ticks (llvmpipe) | **The ten routes against the references**: not run. The Linux references are on the laptop; the script is `n0d-scratch\routes_no_d3d11.sh`. `.github/scripts/linux-build.sh check` still requires DXVK's libraries, so no CI job builds the option yet |
+| **N0-b** the build (`a2b6a77f`, `ce12903b`) | `android/` is a Gradle project run through SDL's own wrapper (`android/build.sh`); SDL's C and Java, Gradle 8.12 and the Android Gradle plugin 8.7.3 all follow the one SDL tag in `CMakeLists.txt`, and no copy of SDL is in the repository. `CMakeLists.txt` hands an Android configure to `cmake/android_target.cmake`; presets `android-arm64-v8a` and `android-x86_64`; API 26, SDK 35, NDK 28.2.13676358; 16 KB alignment checked by `android/check_apk.sh`. The empty `SDL_main` APK starts in the emulator. The APK holds SDL's Java classes and our two libraries and nothing else; the plugin's Maven tree (mostly Apache-2.0, some LGPL and CDDL tools) stays on the build machine. The i686 and x86-64 configure outputs are byte-identical to the base | `build.yml`'s `android` job is written and has not run. The app ids are temporary (`org.bof3x.tmp.*`): call 5 |
+| **N0-l** the list (`e5323b0d`) | `analysis/linux_tree_android_aarch64.tsv`: 6 of 850 files wait. `own_stack.cpp`, `placed.cpp` (`name`: no `getcontext`, `makecontext`, `swapcontext`; seam 6); `render_d3d11.cpp`, `satpixie.cpp` (`d3d11.h`; seam 1, and with `--no-d3d11` both leave the list: 4 wait); `file_move.cpp` (`api`: `renameat2` is API 30); `thread.cpp` (`type`: `std::size_t` with no `<cstddef>` under libc++). No file waits for `asm`. The emulator's `x86_64-linux-android26` refuses the same six, so it has no list of its own | The Android check is in no CI job yet (it needs the NDK: N0-b's job is the place) |
+| **N0-s** the settings' road (`cee4168d`) | Section 8 | Calls 3, 4 and 7, restated in 8.5 |
+
+### 9.2 The Switch's controls
+
+The owner's Joy-Cons are aftermarket and attach without Bluetooth (the owner,
+2026-12-07). The Switch presents the pair as one device, `Nintendo Switch
+Combined Joy-Cons`, vendor `0x057e`, product `0x2008`, GUID
+`050060e87e05000008200000dfff3f00`, with a vendor key layout
+(`/vendor/usr/keylayout/Vendor_057e_Product_2008.kl`; not readable without
+root). The kernel lists 14 keys, two sticks, two 0-to-1 trigger axes and a
+hat for it (`getevent -lp`).
+
+**SDL 3.4.16 gives it no gamepad mapping**, so `SDL_IsGamepad` is false and
+`src/input/pad_sdl.cpp` would not open it. The cause, read in the fetched
+SDL: `SDL_CreateMappingForAndroidGamepad` (`src/joystick/SDL_gamepad.c:705`)
+builds a mapping from the device's button and axis masks for every vendor
+but Nintendo, and for Nintendo only for a single left or right Joy-Con. The
+masks in this GUID (`0xffdf`, `0x003f`) name every button but Home and six
+axes. Whether a later SDL covers product `0x2008` was not checked.
+
+What the owner's presses gave, as SDL joystick numbers (the probe's press
+log, two runs; `coord-tmp\switch_presses.txt`, `switch_presses2.txt`):
+
+| Control | SDL joystick |
+|---|---|
+| Face bottom (printed B), right (A), left (Y), top (X) | buttons 1, 0, 3, 2 |
+| D-pad up, down, left, right | buttons 11, 12, 13, 14 |
+| L, R | buttons 9, 10 |
+| Minus, Plus | buttons 4, 6 |
+| Left and right stick click | buttons 7, 8 |
+| Left stick | axes 0 (right is high) and 1 (up is low) |
+| Right stick | axes 2 (right is high) and 3 (up is low) |
+| ZL | axes 4 and 6 together, full low to full high: one kernel event, `ABS_Z` 0 to 1, which Android reports as both `LTRIGGER` and `BRAKE`. Digital, and no button event |
+| Home | leaves the app: the system's |
+
+- **The face buttons follow the printed letters, not the positions.** The
+  layout reports the right-hand button as Android's `BUTTON_A`, which SDL
+  files as button 0, its "south". A mapping made the way SDL makes one for
+  other vendors (`a:b0,b:b1,x:b2,y:b3`) would put every face button one seat
+  off. By position the mapping is `a:b1,b:b0,x:b3,y:b2`.
+- **ZR and Capture gave no event**, to SDL or to the kernel's device
+  (`getevent -lt` beside the second run recorded `ABS_Z` twice and no
+  `ABS_RZ`, no key). Whether ZR was pressed, or the controller did not send
+  it, is not settled: the owner saw a light lit on the controller and reads
+  ZL as an extra binding of the aftermarket hardware. By the kernel's list ZR
+  would be `ABS_RZ`, SDL axes 5 and 7. To be pressed again.
+- So the first mapping for this GUID, for a later unit to add with
+  `SDL_AddGamepadMapping` and to prove on the device, is by position:
+  `a:b1,b:b0,x:b3,y:b2,back:b4,start:b6,leftstick:b7,rightstick:b8,leftshoulder:b9,rightshoulder:b10,dpup:b11,dpdown:b12,dpleft:b13,dpright:b14,leftx:a0,lefty:a1,rightx:a2,righty:a3,lefttrigger:a4,righttrigger:a5`,
+  with `righttrigger` not yet seen. It fixes this device id; a genuine pair
+  over Bluetooth or a Pro Controller may report under ids SDL knows, and
+  was not measured. The names a player sees are the game's own Nintendo-style
+  switch (the owner, 2026-12-07).
+
+### 9.3 The rows of sections 1.3 and 7 that N0 measured
+
+- **Seam 1** is built: `BOF3X_D3D11`. The Android configure sets it off.
+- **Seam 3, measured:** `ld.lld` keeps `DT_PREINIT_ARRAY` in a `-shared`
+  object without a word; bionic's loader ignores it, with a logcat line
+  `ignoring DT_PREINIT_ARRAY in shared library!`, for a library loaded at
+  start and for one loaded with `dlopen` (API 35 emulator, x86-64). SDL loads
+  the libraries in `onCreate`, so every static initialiser has run before
+  `SDL_main`. The failure is silent, so N1-s proves the start's order another
+  way.
+- **Seam 4, new items:** bionic declares `sem_open` and does not implement it
+  (`semaphore.h`), so the named event (`src/os/posix/named_event.cpp`) fails
+  at run time. SDL drops `SDL_main`'s status, and `getArguments()` is empty
+  unless our activity overrides it (section 8).
+- **Seam 5:** reasoned, not run. `personality` is declared in the NDK, but an
+  app's `/proc/self/exe` is `app_process64` and an app cannot start itself.
+- **Seam 6, measured:** the NDK's `<ucontext.h>` declares none of the three
+  functions; a use fails to compile, and declared by hand fails to link, at
+  API 26 and at API 35.
+- **Seam 7, measured on the Switch:** an app's process holds 813 MB below
+  4 GB in 112 to 114 ranges, so [64 KB, 4 GB) cannot be reserved whole there.
+- **Seam 8, new items:** the log, `bof3x.window` and the F11 frames are
+  written beside the module (`log.cpp:130`, `game_window.cpp:85`,
+  `magic_080.cpp:347`); `snapshot.cpp:418` stops if it cannot open the
+  module's file; `HomeDir` falls back to the folder of `/proc/self/exe`. What
+  Android does at each is from memory (section 8.6).
+- **A new small seam, the API level:** `renameat2` (API 30) in
+  `file_move.cpp`, which already falls back to `link` and `unlink`. At
+  compile time API 26 costs this one row (call 9).
+- **Section 7's `max-page-size` row:** not needed with NDK r28, whose default
+  is 16 KB (`LOAD` `Align 0x4000` with and without the flag, both ABIs); the
+  flag is kept so that the result does not rest on the default.
+- **Section 7's licence row:** answered in 9.1, N0-b.
+- **Section 7's install row** (a copied install against one made on the
+  device) is still not measured.
+
+### 9.4 The machine
+
+The Claude desktop app redirects its `AppData\Local`. The SDK asked for at
+`%LOCALAPPDATA%\Android\Sdk` is on disk under
+`%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Local\Android\Sdk`,
+and `ANDROID_HOME` as set names a folder that shells outside the app do not
+have. To be moved to a folder outside `AppData` at the owner's word.
