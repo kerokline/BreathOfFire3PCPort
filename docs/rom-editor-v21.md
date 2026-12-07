@@ -112,7 +112,8 @@ player; whether a US save's `+0x1A` survives conversion (it is copied with the
 block). **For the owner:** a US or EU player gets the second tables after that
 trigger; a player of ours on a US-disc install does not. Whether to carry the
 Western behaviour (a ledger entry, and the two tables from the disc) is not
-decided.
+decided. Kept as [`IDEAS.md`](IDEAS.md) I77 (the owner, 2026-12-06): a toggle
+for its function and its rewards, for later.
 
 ## 5. For mods of ours
 
