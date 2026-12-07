@@ -18,8 +18,9 @@
 # build-<preset>/ and $LINUX_CHECK_DIR (default build-<preset>/ci-check).
 #
 # BOF3X_LINUX_PRESET names another preset (linux-aarch64 on the Pi, docs/arm64-linux-round.md
-# wave A2; unset, linux-x86_64): the steps then build and read build-<preset>/. `tree` and
-# `census` hold x86-64's lists and are not run for another preset by anyone yet.
+# wave A2; unset, linux-x86_64): the steps then build and read build-<preset>/. `tree` reads
+# aarch64's list for linux-aarch64 (build.yml's linux-aarch64 job runs it); `census` holds x86-64's
+# list and is not run for another preset.
 #
 # The preset is linux-x86_64 (cmake/x86_64-linux.cmake, cmake/linux_target.cmake):
 # clang, the based ELF linked PIE (docs/based-image-design.md; the only Linux
@@ -187,7 +188,13 @@ selftest() {
 # the lists CMake holds: it also sees a file that no list takes. Reads the
 # SDL and DXVK headers the configure fetched (build*/_deps).
 tree() {
-  python tools/linux_probe/linux_tree.py --check --jobs "$(nproc)"
+  # aarch64: to an object (--codegen), where an x86 asm block with no aarch64
+  # form fails; -fsyntax-only does not read the blocks (arm64-linux-round.md, A0-l).
+  if [ "$PRESET" = linux-aarch64 ]; then
+    python tools/linux_probe/linux_tree.py --check --target aarch64-linux-gnu --codegen --jobs "$(nproc)"
+  else
+    python tools/linux_probe/linux_tree.py --check --jobs "$(nproc)"
+  fi
 }
 
 # The function-pointer census (docs/linux-round.md, "The banner fault and its

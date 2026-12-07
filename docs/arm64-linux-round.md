@@ -586,6 +586,21 @@ and driver. Direct3D 11 keeps `DepthClipEnable FALSE`.
   script does with a sysroot), and a release artefact only when the owner
   calls for one.
 
+### The CI job (A3-ci, 2026-12-07, the desktop)
+
+`build.yml` has a fourth job, `linux-aarch64 (clang)`: the `linux-x86_64`
+job's steps on GitHub's ARM64 Linux runner (`ubuntu-24.04-arm`, which
+`probes.yml` already runs on) with `BOF3X_LINUX_PRESET=linux-aarch64`.
+**Native, not the cross compile the outline planned:** the runner exists, a
+native build needs no sysroot, and it builds and links DXVK-native's two
+libraries, which the cross build cannot. It configures, builds, checks the
+ELFs' shape, runs the launcher's and the keyboard's checks, runs
+`linux_tree.py --check --target aarch64-linux-gnu --codegen` (the aarch64
+list, to objects), starts the ELF to the first read of game data, and
+uploads the build for 14 days. `fnptr_census.py` is left out: its question
+is x86-64's argument passing. No release artefact. **Not verified when this
+was written:** the job's first run.
+
 ## 4. Not this round's
 
 - **macOS (I73).** It shares waves A1 to A3's code but for the host (a
