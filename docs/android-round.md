@@ -260,3 +260,234 @@ to 7 and 9 are open; call 8 is answered below.
 - The licences of what a Gradle build pulls in beside SDL's own project,
   against [`LICENSING.md`](LICENSING.md) 4.
 - The sizes of the waves.
+
+## 8. The settings' road (N0-s)
+
+A design, from a reading of the code at the round's base `83924059`. Nothing
+was built or run. Every file and line is at that commit; what SDL does is read
+in the fetched `release-3.4.16` (`build/_deps/sdl3-src`). What rests on memory
+of Android is marked **from memory**.
+
+### 8.1 What reads the environment
+
+The census is in the unit's scratch (`D:\bof3x-runs\android\n0s-scratch\census.tsv`,
+by `census.py` there): every string literal in `src` that is a whole variable
+name.
+
+| Measure | Count |
+|---|---|
+| Names in `src` | 279 |
+| Read by the 64-bit ELF (the list `linux_tree.py --cmake-list` makes, with `src/os/posix`, `src/media`) | 142, at 209 read sites |
+| Of those: player settings that the launcher sets from `bof3x.ini` | 31 |
+| Of those: paths and start marks (`BOF3X_CACHE`, `_EXEIMAGE`, `_LAUNCHER`, `_HANDOFF`, `_IMAGEBASE`, `_ASLR` and four more) | 10 |
+| Of those: harness switches (`BOF3X_INPUT`, `_RECORD`, `_STATEHASH*`, `_SELFTEST_ONLY`, `_SHOT_*`, `_WAV_*`, `_SPEED` and others) | 20 |
+| Of those: developer switches (logs, censuses, watches) | 79 |
+| Of those: DXVK's, which the game sets for DXVK | 2 |
+| Read by the launcher alone (`BOF3X_HOME`, `BOF3_GAME_DIR`, `BOF3X_FFMPEG`, `BOF3X_PYTHON`, `DXVK_LOG_LEVEL`) | 5 |
+| In the i686 hosted build's fuzz files or Windows-only files alone | 132 |
+| ELF names that a tool under `tools/` names | 58 |
+
+- **One seam holds almost every read.** 169 lines of the ELF's files call
+  `os::GetEnv` or `os::GetEnvW` (`src/os/env.h:23`; `std::getenv` in
+  `src/os/posix/env.cpp:18`). Seven call `std::getenv` directly
+  (`sound_sdl.cpp:238`, `:1249`; `sound_ours.cpp:79`, `:1333`;
+  `boss_harness_eh.cpp:178`; `scenario_harness_ekh.cpp:171`;
+  `effect_kind_18_sub_12.cpp:220`). `FixLoadAddress` reads its own mark
+  (`process.cpp:219`).
+- **When.** One read comes before every initialiser: `BOF3X_IMAGEBASE`, from
+  the block the loader gives the `.preinit_array` entry
+  (`exe_host_posix.cpp:165`..`176`). Two come in `main` before the log:
+  `BOF3X_ASLR` (`:915`) and the re-start mark. No namespace-scope
+  initialiser calls a reader (grep of lines at column 0 with a reader and an
+  `=`: 0; a constructor that calls one is not ruled out). The rest come after
+  `Engine_Main` starts, each when its `Start` or its first caller runs; at
+  least 30 sites keep the first answer in a function-local static (a grep for
+  the cache; not exact).
+- **Who sets them.** The launcher, in one function: `ConfigApplyEnvironment`
+  (`src/launcher/config.cpp:587`..`858`), after `ConfigLoad` read the file
+  (`:355`). Each variable is set only where the environment has none
+  (`:598`, `:730` and the rest), and none for its default value (`:855`). A
+  preset adds its ledger switches the same way (`ConfigPresetEnvironment`,
+  `:2145`). `StartApply` (`src/launcher/start.cpp:239`..`313`) calls both and
+  sets `BOF3X_EXEIMAGE` (`:269`); `StartGame` sets `BOF3X_LAUNCHER` (`:323`).
+  The harness sets its own (`tools/input_run.py:349`..`362`;
+  `tools/linux_run.py:84` passes every `BOF3X_`, `SDL_`, `DXVK_` name).
+- **The game does not read `bof3x.ini`.** No file of the ELF opens it;
+  `config.cpp`, `start.cpp` and `common/home.cpp` are in
+  `BOF3X_LAUNCHER_SOURCES` (`CMakeLists.txt:349`..`381`) and not in the
+  game's list.
+
+### 8.2 What the launcher does that the game relies on
+
+In order, `src/launcher/ui/main.cpp:817`..`921` with `--no-config`:
+
+| Step | Where | On Android |
+|---|---|---|
+| The ini path: the launcher's own folder | `main.cpp:817`..`820`, `start.cpp:120` | `<home>/bof3x.ini` |
+| `BOF3_GAME_DIR` | `main.cpp:844` | read as now |
+| Hosted-only switches forwarded | `main.cpp:861` | refused: the game refuses them too (`exe_host_posix.cpp:243`..`260`) |
+| `BOF3X_IMAGEBASE` other than 0x400000 forwarded | `main.cpp:867`..`873` | refused by name (the image base is placed before any setting exists, 8.4) |
+| The game folder: working folder, `<home>/game`, the in-place folder of `sources.toml`, else `bof3` | `StartFindGame`, `start.cpp:127`..`165` | as now; the working folder of an app is not ours, so `<home>/game` |
+| `bof3x.ini` read and checked (language, `opt=`, `psp=`) | `StartReadSettings`, `start.cpp:167`..`228` | as now |
+| The Sources page first, the stale check, the pages | `main.cpp:468`..`497`; `start.h:92` | not run: `want_dialog` 0 turns all three off, as `--no-config` does. A home with no install is refused (`StartRefuseNoImage`, `start.cpp:230`) |
+| The manifest checked, `.data`'s source, the preset, `BOF3.CFG` written, the environment set | `StartApply`, `start.cpp:239`..`313` | as now |
+| The game started with the game folder as its working folder | `StartGame`, `start.cpp:315`..`349`; `chdir` at `process.cpp:128` | a `chdir` in the process |
+| A start of the game alone hands over to the launcher | `HandOffToLauncher`, `exe_host_posix.cpp:752`..`775` | returns at once: `BOF3X_LAUNCHER` is set first (`:753`) |
+| The load address fixed by a second start | `FixLoadAddress`, `process.cpp:216`..`236`, called at `exe_host_posix.cpp:916` | not called (call 7) |
+
+There is **no single-instance check** at the start. The `/proc` scan
+(`src/os/posix/running.cpp`) serves the Saves page alone
+(`page_saves.cpp:161`). The importer (`tool_run.cpp:283`) is not this round's
+(section 4). So a direct start (call 4) is complete with the steps above, and
+lacks three things that are written for a window: the first-run Sources page,
+the stale check and the settings pages.
+
+### 8.3 Where a path comes from
+
+| What | Where it is looked for | On Android |
+|---|---|---|
+| The home | `BOF3X_HOME`, else the folder of `ExecutablePath` (`src/common/home.cpp:27`..`42`), which is `/proc/self/exe` (`env.cpp:38`) | The program is the system's app process (**from memory**: `/system/bin/app_process64`). The start sets `BOF3X_HOME` before anything asks |
+| `bof3x.ini`, `sources.toml`, `game/`, `cache/` | the home (`home.h`; `main.cpp:820`) | the home |
+| The log | the module's path with `.log` (`src/hook/log.cpp:130`..`137`) | the library's folder (`SDLActivity.java:276`: `nativeLibraryDir`), not writable (**from memory**). `LogOpen` then returns with no log and no word. Must move to the home |
+| `bof3x.window`, the F11 frames | beside the module (`game_window.cpp:85`..`91`, `magic_080.cpp:347`..`353`) | the same: must move |
+| The build's identity for a take | the module file hashed (`snapshot.cpp:418`..`421`; a `Fatal` if it cannot) | opens only if the library is a file on disk (**from memory**: not when the APK keeps it uncompressed and unextracted) |
+| The saves, `BOF3.CFG`, `DAT/` | relative to the working folder, the game folder (`start.cpp:318`..`321`) | the game folder in the home, which must be writable |
+| The cache, `.data`'s image | `BOF3X_CACHE`, `BOF3X_EXEIMAGE` (`cache_manifest.cpp:236`..`245`) | as now. A copied `bof3x.ini` that names `cache=` with a computer's path is refused by the manifest check |
+
+SDL's answers on Android: `SDL_GetAndroidInternalStoragePath` is
+`Context.getFilesDir()` (`src/core/android/SDL_android.c:2919`..`2971`);
+`SDL_GetAndroidExternalStoragePath` is `Context.getExternalFilesDir(null)`
+(`:3013`..`3056`); `SDL_GetPrefPath` is the internal path
+(`src/filesystem/android/SDL_sysfilesystem.c:41`..`54`). SDL asks for no
+permission for either; its manifest keeps `WRITE_EXTERNAL_STORAGE` commented
+out, "on Android 5.1 and older" (`AndroidManifest.xml:45`..`46`). **From
+memory:** the external one needs no permission since API 19, `adb` reaches
+it, and since Android 11 many file managers do not; the internal one is
+reached only by the app (and `adb shell run-as` on a debuggable build).
+
+### 8.4 The roads
+
+**Settings.**
+
+- **A. The launcher's own steps in the process, then `setenv`.** SDL_main
+  runs 8.2's steps from the same functions (`StartFindGame`,
+  `StartReadSettings` with `want_dialog` 0, `StartApply`), which end in
+  `os::SetEnv`, that is `setenv` (`process.cpp:22`..`23`). Every reader, the
+  seven direct ones too, keeps working unchanged. SDL does the same for its
+  manifest's variables (`SDL_android.c:1643`..`1645`). Cost: the library
+  links `config.cpp`, `start.cpp`, `suites.cpp`, `home.cpp` and
+  `launcher/exe_image.cpp`, code that exists, and defines its own
+  `StartDie` (`start.h:28`; the launcher's is `main.cpp:722`). Risk: `setenv`
+  beside a thread that reads; at that point the game has started none.
+- **B. A settings table behind `os::GetEnv`**, seeded from the environment
+  on a computer and from the ini on Android. The same answer with more
+  change: the seven direct reads move to `os::GetEnv` (files the other
+  builds compile: a `codegen_same.py` proof), and the launcher writes the
+  table and the environment both. Its gain: a read before the seeding can
+  stop by name.
+- **C. Intent extras.** A player starts from the icon with none, so the ini
+  is read in the process in any case. Fit for the harness only.
+
+*Recommended:* **A**, with B's gain alone: on Android `os::GetEnv` stops with
+a `Fatal` if it is asked before the start has set the environment (a flag
+in `src/os/posix/env.cpp` under `__ANDROID__`). Then a static initialiser
+that reads a setting is a stop, not a setting quietly missed. Every library
+is loaded, and so every initialiser runs, in `SDLActivity.onCreate`
+(`SDLActivity.java:380`), before SDL_main (`:864`..`866`).
+
+**The harness.** `SDLActivity.getArguments()` returns an empty array
+(`SDLActivity.java:319`..`321`); SDL hands what it returns to SDL_main as
+`argv[1]`.. after `"app_process"` (`SDL_android.c:856`..`903`). So extras
+reach the game only through our activity's override of it.
+
+- **H1. Every variable as an extra.** Two shells deep through
+  `adb shell am start`; lists with commas (`BOF3X_OFF`) and paths with spaces
+  are fragile (**from memory**).
+- **H2. A run file, named by one extra.** The tool pushes
+  `<home>/runs/<name>.env` (`NAME=VALUE` lines, as the environment holds
+  them) and starts `am start -W -n <app>/<activity> --es bof3x.run <name>`
+  (**from memory**: the `am` syntax). The start sets those variables first,
+  so they win over the ini as the environment does today. Without the extra
+  no file is read, so a stray file in a copied home does nothing.
+- **H3. A fixed file read and deleted at each start.** Rejected: a copied
+  home can carry one into a player's start.
+
+*Recommended:* **H2.** The results come back by `adb pull`: the log (in the
+home), the state-hash file and the shots (paths in the run file). An app
+has no exit status the harness can read: SDL drops SDL_main's
+(`SDL_android.c:920`..`921`) and the game ends with `std::_Exit`
+(`exe_host_posix.cpp:976`) or `os::EndProcess(3)` from `Fatal`
+(`log.cpp:239`). So the app writes `<home>/runs/<name>.exit` with the code
+on each of those roads, and the tool waits for that file; a process gone
+with no file (a signal before the crash handler) is a fault the tool reads
+from `adb logcat`. A self-test run is the same with `BOF3X_SELFTEST_ONLY=1`
+in the file (`exe_host_posix.cpp:868`..`876`). Not on a device: the
+unattended marker under `/dev/shm` (`:857`..`862`; its failure is logged,
+not fatal) and `BOF3X_SHOT_WAIT`'s tool-side wait; a run uses
+`BOF3X_SHOT_DIR` alone.
+
+**The one-process start, in order.**
+
+1. `onCreate` loads the library: its initialiser runs. Nothing of the
+   settings exists, so nothing there may read one (the guard above). Where
+   the window is mapped is N1-s's (seam 3); `BOF3X_IMAGEBASE` cannot reach
+   that point and is refused by name if the run file sets it.
+2. SDL_main: the home from SDL (call 3), set as `BOF3X_HOME`.
+3. The log opened in the home: before anything that can stop.
+4. The run file, if the extra names one: its variables set.
+5. 8.2's steps: `StartFindGame`, `StartReadSettings`, `StartApply`. The
+   API check refuses Direct3D (`ConfigSetApiCheck`, `config.cpp:570`), so
+   the ini's default goes as Vulkan (`ConfigApiDefault`, `:572`..`577`).
+   `StartSay`'s lines go to the log, not to `stderr`.
+6. `BOF3X_LAUNCHER=1`; `chdir` to the game folder.
+7. The game's own start (`exe_host_posix.cpp:904`..`976`, less
+   `FixLoadAddress`), to `Game_WinMain`.
+8. At its end, or at a `Fatal`: the exit file, if the run has one.
+
+**Files a later unit changes** (sizes are estimates):
+
+| Unit | File | What | Size |
+|---|---|---|---|
+| N1-o | a new `src/hook/android_start.cpp` | steps 2 to 6 and 8; its `StartDie`, a `Fatal` with the message in Simplified Technical English | 250 to 400 lines |
+| N1-o | `src/hook/exe_host_posix.cpp` | `main`'s body callable from SDL_main; no `FixLoadAddress`, its log line saying why (shared with N1-s) | 30 to 60 lines |
+| N1-o | `src/os/posix/env.cpp` | the read-before-start guard | 10 lines |
+| N1-o | `src/hook/log.cpp`, `src/os/posix/process.cpp` (`EndProcess`) | the exit file | 20 lines |
+| N1-o | the Android CMake list (N0-b's) | the five launcher files and their generated headers | 10 to 20 lines |
+| N1-o | the activity (N0-b's Gradle project) | `getArguments()` from the intent | 10 lines of Java |
+| N1-f | `log.cpp:130`, `game_window.cpp:85`, `magic_080.cpp:347` | the home, not the module's folder | 5 to 15 lines each |
+| N1-f | `snapshot.cpp:418` | the build's identity without opening the library, or a library kept as a file | to be read |
+| N1-f | `home.cpp:36` | no fallback to the program's folder on Android: a `Fatal` | 5 lines |
+
+### 8.5 For the owner
+
+- **Call 3, the home.** (a) `getExternalFilesDir`: no permission, `adb`
+  reaches it, a file manager may not (**from memory**). (b) `getFilesDir`:
+  private; nothing outside the app copies an install in. (c) A folder of
+  shared storage: both reach it, with the all-files permission, which the
+  player grants on a settings screen (**from memory**). *Recommended:* (a)
+  for the first APK; (c) later if a player needs a file manager.
+- **Call 4, what the app shows first.** *Recommended:* the direct start of
+  8.4, settings from `<home>/bof3x.ini` made with the launcher on the
+  computer. A home with no install stops with one sentence that says what
+  to copy where. The settings pages follow if a pad can drive them.
+- **Call 7, quicksaves.** `FixLoadAddress` runs `/proc/self/exe` again
+  (`process.cpp:233`), which in an app is the system's program (**from
+  memory**), not ours. (a) Quicksaves load by name. (b) A fixed address
+  through the loader's reserved-address option for our library (**from
+  memory**: `android_dlopen_ext`), not read or measured. *Recommended:* (a).
+- **Settings road A and harness road H2**, as recommended in 8.4.
+
+### 8.6 Not verified
+
+- Every "from memory" above: `app_process` as `/proc/self/exe`; the
+  library's folder not writable, and `dladdr`'s name for a library not
+  extracted; the storage rules; `am start`'s quoting and syntax; what the
+  system does when an app's process ends with `_Exit`.
+- That no constructor run at load reads a setting: the grep sees direct
+  calls only. The guard of 8.4 makes it a measurement on the device.
+- That `config.cpp` and the other four link into the game's library with no
+  name twice.
+- That bionic's `setenv` and `getenv` are safe on the start's thread while
+  SDL's Java threads run (SDL relies on it at `SDL_android.c:1645`).
+- How a relative `cache=` in a copied `bof3x.ini` resolves.
+- The timing column of the census past the first three reads.
