@@ -5,13 +5,21 @@
 // range (os/placed.h). The switch is own_stack.cpp's: getcontext, makecontext
 // over the caller's range, swapcontext there and back; while the run is on
 // it, CurrentStack (posix/thread.cpp) answers its range (own_stack_range.h).
+// Android, which has no ucontext: own_stack.cpp's switch (stack_switch.h), a
+// first frame at the range's top and Bof3Os_StackSwitch there and back.
 #include "os/placed.h"
 
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
 
+#if defined(__ANDROID__)
+#include <cstdint>
+
+#include "os/posix/stack_switch.h"
+#else
 #include <ucontext.h>
+#endif
 
 #include "os/posix/own_stack_range.h"
 
@@ -25,6 +33,25 @@ namespace {
 
 thread_local const StackRange* t_placed = nullptr;   // the placed stack this thread runs on, if any
 
+#if defined(__ANDROID__)
+
+struct Run {
+    void (*fn)(void*);
+    void* arg;
+    void* back;    // the caller's sp (stack_switch.h)
+    void* there;   // the placed stack's, once it switches back
+};
+
+// The placed stack's first frame: the function, then back to the caller,
+// whose Bof3Os_StackSwitch returns. Never resumed after that.
+void Entry(void* run) noexcept {
+    Run* const r = static_cast<Run*>(run);
+    r->fn(r->arg);
+    Bof3Os_StackSwitch(&r->there, r->back);
+    __builtin_trap();
+}
+
+#else
 struct Run {
     void (*fn)(void*);
     void* arg;
@@ -42,6 +69,7 @@ void Entry() noexcept {
     swapcontext(&r->there, &r->back);
     __builtin_trap();
 }
+#endif
 
 }  // namespace
 
@@ -56,6 +84,18 @@ bool RunOnPlacedStack(void* limit, void* base, void (*fn)(void*), void* arg) noe
         errno = EINVAL;
         return false;
     }
+#if defined(__ANDROID__)
+    // The first frame at the top rounded down to 16 (the ABI's alignment at
+    // fn's entry), as glibc's makecontext rounds it on Linux. Room for the
+    // frame is the caller's: a range smaller than a page is no stack.
+    void* const top = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(base) & ~std::uintptr_t{15});
+    Run r{fn, arg, nullptr, nullptr};
+    const StackRange range{limit, base};
+    t_placed = &range;
+    Bof3Os_StackSwitch(&r.back, StackFirstFrame(top, &Entry, &r));
+    t_placed = nullptr;
+    return true;
+#else
     Run r{fn, arg, {}, {}};
     if (getcontext(&r.there) != 0) return false;
     r.there.uc_stack.ss_sp = limit;
@@ -70,6 +110,7 @@ bool RunOnPlacedStack(void* limit, void* base, void (*fn)(void*), void* arg) noe
     t_placed = nullptr;
     t_run = outer_run;
     return switched == 0;
+#endif
 }
 
 std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {
