@@ -105,7 +105,10 @@ backlog worked through.
    sysroot (the WSL's `~/bof3x-sysroot-aarch64`) compiles every object and links all but `bof3x`, which wants
    DXVK's two aarch64 libraries (`BOF3X_DXVK_LIBDIR`; the Pi has built them). **Fixed after the Pi's report
    (`8b7f73c3`), the Pi's relink owed:** aarch64 links ask for `-z separate-code` (GNU ld there puts constants in the
-   code's segment: `os_tests` line 821); `linux-build.sh` takes `BOF3X_LINUX_PRESET`. **Open, wave A3:** takes
+   code's segment: `os_tests` line 821); `linux-build.sh` takes `BOF3X_LINUX_PRESET`. **SDL GPU no longer asks for
+   `depthClamp`** (A3-d, 2026-12-07: depth clip on, 222 of 222 shots byte-equal before and after on the desktop's
+   Vulkan and Direct3D 12 drivers), so SDL can take the Pi's V3DV where it fell to llvmpipe at 15.9 frames a
+   second; the Pi's confirming run is owed. **Open, wave A3:** takes
    across processors (proof 3); the pace; the picture against x86-64's shots; a CI job that cross-compiles;
    `kStackSize` 0x8000 under `BOF3X_TASKGUARD`; **the owner's call:** which renderer an aarch64 Linux build starts
    with when the player has set none (Direct3D 11 through DXVK is the default everywhere today, and stops on the Pi 4). aarch64's

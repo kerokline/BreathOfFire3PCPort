@@ -537,6 +537,41 @@ Proof 2 (the arithmetic) passed as A0-x. Proof 4 (the x86 builds unmoved)
 is the desktop's at each merge. **Open, wave A3:** proof 3 (takes across
 processors), the pace, the picture against x86-64's shots, the CI job.
 
+### Depth clip on, the device asked without depthClamp (A3-d, 2026-12-07, the desktop, `c4c4535c`)
+
+**The Pi's finding (PR #331, its comment of 2026-12-07 03:11 UTC):** SDL's
+Vulkan driver asks every device for `depthClamp` unless the caller declines
+it, so on the Pi 4 SDL passed over V3DV for llvmpipe: 15.9 drawn frames a
+second, where the Pi's experiment on V3DV drew 30.0.
+
+**The change.** `render_sdlgpu.cpp` creates the device through
+`SDL_CreateGPUDeviceWithProperties` with `SDL_CreateGPUDevice`'s own
+properties and `SDL_PROP_GPU_DEVICE_CREATE_FEATURE_DEPTH_CLAMPING_BOOLEAN`
+false, and every pipeline draws with `enable_depth_clip = true`. The
+launcher's API probe (`gpu_probe.cpp`) asks the same question, so the
+Graphics API page does not refuse a device the game takes. On every system
+and driver. Direct3D 11 keeps `DepthClipEnable FALSE`.
+
+- **By reading:** no pipeline has a depth target, and every vertex shader
+  writes 0 <= z <= w with w > 0 (the scene's clamps z to 0..1 and scales it
+  by w; the present one writes z 0, w 1), so the clip cuts nothing.
+- **The one case where clip and clamp could differ** is a subnormal or
+  non-finite `rhw` giving a NaN z. A scratch probe of every vertex of the
+  five `_ab` recipes (about 36.8 M) found none: `rhw` 0.1 to 409.6, z
+  0.000244 to 0.99. Not proved for every route.
+- **The shots, before and after, RTX 3060 Ti:** 222 of 222 byte-equal
+  under SDL GPU's Vulkan driver and 222 of 222 under its Direct3D 12
+  driver, on the 32-bit and the 64-bit build (212 different pictures among
+  the 222); the coordinator hashed them again at the merge. The 32-bit
+  Vulkan run repeated: 222 of 222.
+- **Gates:** `codegen_same` against `main` differs in `render_sdlgpu` and
+  `gpu_probe` (and `config.cpp`, the round's ledger header); the shadow
+  suite exits 0; all 32 `python tools/` steps of `checks.yml` pass.
+- **No ledger entry:** the picture does not change.
+- **Not verified:** the Pi taking V3DV with this tree, and its pace; the
+  launcher's page on a device without `depthClamp`; Metal; Linux; the
+  look, the wide ratios and the movies under the change.
+
 ### Wave A3, the proof and the picture
 
 - The ten routes headless against the references (proof 1); a difference is
