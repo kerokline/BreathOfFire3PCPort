@@ -59,7 +59,7 @@ Answer Ask(Api api) {
     // no window has none: bring it up for the question alone.
     const bool video_was_up = SDL_WasInit(SDL_INIT_VIDEO) != 0;
     if (!video_was_up && !SDL_InitSubSystem(SDL_INIT_VIDEO)) {
-        a.why = "This computer has no " + label + " device that the game can use.";
+        a.why = "No compatible " + label + " device found.";
         return a;
     }
     // The game's question (render_sdlgpu.cpp, CreateDeviceWith): the shader
@@ -81,7 +81,7 @@ Answer Ask(Api api) {
     a.ms = static_cast<double>(SDL_GetPerformanceCounter() - t0) * 1000.0 /
            static_cast<double>(SDL_GetPerformanceFrequency());
     if (!video_was_up) SDL_QuitSubSystem(SDL_INIT_VIDEO);
-    if (!can) a.why = "This computer has no " + label + " device that the game can use.";
+    if (!can) a.why = "No compatible " + label + " device found.";
     // One line for the log of a start: SDL's answer and what the question cost.
     std::fprintf(stderr, "bof3x-launcher: %s %s on this computer (SDL's driver %s, asked in %.0f ms%s%s)\n", label.c_str(),
                  can ? "can start" : "cannot start", driver.name, a.ms, can ? "" : ": ", can ? "" : SDL_GetError());
@@ -155,10 +155,10 @@ Answer AskDxvk() {
         SDL_SharedObject* d3d11 = dxgi ? SDL_LoadObject((dir + "libdxvk_d3d11.so.0").c_str()) : nullptr;
         if (!d3d11) {
             detail = SDL_GetError();
-            a.why = "The DXVK files for " + label + " are missing or do not load.";
+            a.why = "The DXVK files did not load.";
         } else if (const auto create = reinterpret_cast<CreateDeviceFn>(SDL_LoadFunction(d3d11, "D3D11CreateDevice")); !create) {
             detail = SDL_GetError();
-            a.why = "The DXVK files for " + label + " are missing or do not load.";
+            a.why = "The DXVK files did not load.";
         } else {
             const std::int32_t hr = create(nullptr, kDriverHardware, nullptr, kBgraSupport, kLevels,
                                            static_cast<std::uint32_t>(sizeof kLevels / sizeof kLevels[0]), kSdkVersion,
@@ -169,7 +169,7 @@ Answer AskDxvk() {
                 const std::uint32_t code = static_cast<std::uint32_t>(hr);   // the HRESULT's bits, as Windows prints one
                 detail = "D3D11CreateDevice returned 0x";
                 for (int shift = 28; shift >= 0; shift -= 4) detail += kHex[(code >> shift) & 0xF];
-                a.why = "This computer has no " + label + " device that the game can use.";
+                a.why = "No compatible " + label + " device found.";
             }
         }
         if (d3d11) SDL_UnloadObject(d3d11);
