@@ -603,8 +603,10 @@ log, two runs; `coord-tmp\switch_presses.txt`, `switch_presses2.txt`):
 
 ### 9.4 The machine
 
-The Claude desktop app redirects its `AppData\Local`. The SDK asked for at
-`%LOCALAPPDATA%\Android\Sdk` is on disk under
-`%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Local\Android\Sdk`,
-and `ANDROID_HOME` as set names a folder that shells outside the app do not
-have. To be moved to a folder outside `AppData` at the owner's word.
+The Android SDK is at `C:/Android/Sdk` (`ANDROID_HOME`). It was first
+installed under `%LOCALAPPDATA%`, where section 1.2 names it, and moved on
+2026-12-07 at the owner's word: the Claude desktop app redirects its own
+`AppData/Local`, so the folder a session installed into was not the one its
+name said, and shells outside the app and the WSL did not find it. After the
+move the probe's APK and the empty `SDL_main` APK build from it and the
+emulator boots.
