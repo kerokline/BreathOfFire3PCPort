@@ -1,5 +1,6 @@
 # The Linux build (--preset linux-x86_64, cmake/x86_64-linux.cmake;
-# docs/linux-round.md, stage LC, group C1). CMakeLists.txt includes this file
+# docs/linux-round.md, stage LC, group C1; and --preset linux-aarch64,
+# cmake/aarch64-linux.cmake, docs/arm64-linux-round.md). CMakeLists.txt includes this file
 # when the target is not Windows, in place of everything from the DLL's
 # target down, and stops there: no PE, no make_exe.py, and of the launchers
 # the player's alone (bof3x_launcher below, bof3x-launcher: the drawn launcher
@@ -47,7 +48,22 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_D
 # tools/linux_probe/linux_tree.py's compile.
 # -fno-pie: the launcher's (below), linked -no-pie. The ELF takes
 # BOF3X_LINUX_ELF_COMPILE_OPTIONS instead.
-set(BOF3X_LINUX_COMPILE_OPTIONS -fdeclspec "-D__cdecl=__attribute__((ms_abi))" -D__stdcall= -fno-pie)
+# ms_abi is x86-64's: the Win64 rule is one of x86-64's two. ARM64 has one
+# calling rule (AAPCS64), so there __cdecl is empty (docs/arm64-linux-round.md,
+# A0-b; tools/linux_probe/linux_tree.py's NOT_X86 and the Pi's probe define it
+# so), and the asm texts written to the Win64 rule are x86-64's arms alone.
+# Any other processor stops here: each needs its own answer to this line and
+# to the seams of the round doc's 1.3 (the task switch, the CPU context).
+if(CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64")
+  set(_bof3x_cdecl "-D__cdecl=__attribute__((ms_abi))")
+elseif(CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
+  set(_bof3x_cdecl "-D__cdecl=")
+else()
+  message(FATAL_ERROR "the Linux ELF is built for x86_64 (cmake/x86_64-linux.cmake) or aarch64 "
+    "(cmake/aarch64-linux.cmake); CMAKE_SYSTEM_PROCESSOR is '${CMAKE_SYSTEM_PROCESSOR}', for which "
+    "cmake/linux_target.cmake has no __cdecl (docs/arm64-linux-round.md, A0-b)")
+endif()
+set(BOF3X_LINUX_COMPILE_OPTIONS -fdeclspec "${_bof3x_cdecl}" -D__stdcall= -fno-pie)
 # The ELF is based and position-independent (docs/wide-image-stage-c.md,
 # WC1-x; docs/wide-image-round.md stage C step 1): no code of the image runs,
 # so nothing reaches ours by rel32, and the program is linked PIE so that the
@@ -58,9 +74,9 @@ set(BOF3X_LINUX_COMPILE_OPTIONS -fdeclspec "-D__cdecl=__attribute__((ms_abi))" -
 # a configure error, not another build.
 if(NOT BOF3X_BASED)
   message(FATAL_ERROR "the Linux ELF is the based image since stage D (WD1-l, docs/wide-image-stage-d.md): "
-    "configure with the linux-x86_64 preset, or -DBOF3X_BASED=ON")
+    "configure with the linux-x86_64 or linux-aarch64 preset, or -DBOF3X_BASED=ON")
 endif()
-set(BOF3X_LINUX_ELF_COMPILE_OPTIONS -fdeclspec "-D__cdecl=__attribute__((ms_abi))" -D__stdcall= -fPIE)
+set(BOF3X_LINUX_ELF_COMPILE_OPTIONS -fdeclspec "${_bof3x_cdecl}" -D__stdcall= -fPIE)
 
 # --- how the ELF is linked ------------------------------------------------------
 # PIE, with no base of its own: see the target below. The narrow ELF's fixed
@@ -106,6 +122,23 @@ check_linker_flag(CXX "-Wl,--error-limit=0" BOF3X_LINK_ERROR_LIMIT)
 if(BOF3X_LINK_ERROR_LIMIT)
   target_link_options(bof3x PRIVATE -Wl,--error-limit=0)
 endif()
+# aarch64: the constants in a segment of their own, not in the code's. GNU ld
+# for aarch64 puts .rodata in the R E segment by default (x86-64's binutils
+# split them; ld.lld splits them on both), so a native build on the Pi gave
+# bof3x two PT_LOADs, R E holding .text and .rodata, where the cross build's
+# has them apart, and os::ModuleImage's "executable part" (the crash report's
+# and task_census's "in our code") took a constant's address for code
+# (PR #331, the Pi, 2026-12-06: readelf -lW; os_tests line 821). With the
+# flag both linkers give the same kinds of segment. x86-64's link line is
+# unchanged.
+if(CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
+  check_linker_flag(CXX "-Wl,-z,separate-code" BOF3X_LINK_SEPARATE_CODE)
+  if(NOT BOF3X_LINK_SEPARATE_CODE)
+    message(FATAL_ERROR "the aarch64 link wants -Wl,-z,separate-code (the constants out of the code's segment) "
+      "and this linker refuses it")
+  endif()
+  target_link_options(bof3x PRIVATE -Wl,-z,separate-code)
+endif()
 target_link_libraries(bof3x PRIVATE bof3x_media bof3x_dxvk_headers ${BOF3X_SDL} bof3x_os ${BOF3X_DXVK_LIBRARIES})
 
 # --- the three libraries beside the ELF (wave B, B1; the owner's call 3 of
@@ -150,6 +183,9 @@ target_include_directories(bof3x_launcher PRIVATE src third_party "${_gen_dir}")
 target_compile_options(bof3x_launcher PRIVATE ${BOF3X_LINUX_COMPILE_OPTIONS})
 set_target_properties(bof3x_launcher PROPERTIES POSITION_INDEPENDENT_CODE OFF OUTPUT_NAME "bof3x-launcher")
 target_link_options(bof3x_launcher PRIVATE -no-pie)
+if(BOF3X_LINK_SEPARATE_CODE)  # aarch64 alone: the constants out of the code's segment, as bof3x's link above
+  target_link_options(bof3x_launcher PRIVATE -Wl,-z,separate-code)
+endif()
 target_link_libraries(bof3x_launcher PRIVATE bof3x_imgui ${BOF3X_SDL} bof3x_os)
 # RUNPATH $ORIGIN, as bof3x's: the launcher finds the libSDL3.so.0 beside it.
 set_target_properties(bof3x_launcher PROPERTIES BUILD_RPATH "\$ORIGIN" INSTALL_RPATH "\$ORIGIN"

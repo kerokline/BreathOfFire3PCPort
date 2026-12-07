@@ -486,7 +486,7 @@ std::string ConfigText(const Config& cfg) {
     out += "# | 0 the game's frames only, the original's\r\n";
     out += std::string("interp=") + (cfg.interp ? "1" : "0") + "\r\n";
     out += "# the graphics API: d3d11 (the default) | d3d12 (Windows) | vulkan. When the computer cannot start\r\n";
-    out += "# the API, the game starts with d3d11\r\n";
+    out += "# the API, the game starts with the first of d3d11, d3d12 and vulkan that it can start\r\n";
     out += std::string("api=") + ConfigApiWord(cfg.api) + "\r\n";
     out += "# 2..8: the first window's size, 320 x 240 times this, until the game saves its own (bof3x.window).\r\n";
     out += "# Empty: the size follows the display's scale (2 at 100 %, 3 at 150 %, 4 at 200 %)\r\n";
@@ -569,12 +569,19 @@ std::string (*g_api_why_not)(Api) = nullptr;
 
 void ConfigSetApiCheck(std::string (*why_not)(Api)) { g_api_why_not = why_not; }
 
+Api ConfigApiDefault() {
+    if (!g_api_why_not) return Api::kD3d11;
+    for (Api a : {Api::kD3d11, Api::kD3d12, Api::kVulkan})
+        if (g_api_why_not(a).empty()) return a;
+    return Api::kD3d11;   // none can start: the game's own message names the cause
+}
+
 Api ConfigApiPlayed(const Config& cfg, std::string* why) {
-    if (cfg.api == Api::kD3d11 || !g_api_why_not) return cfg.api;
+    if (!g_api_why_not) return cfg.api;
     const std::string reason = g_api_why_not(cfg.api);
     if (reason.empty()) return cfg.api;
     if (why) *why = reason;
-    return Api::kD3d11;
+    return ConfigApiDefault();
 }
 
 void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, bool hosted) {
@@ -768,17 +775,25 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
 
     // The graphics API: the two variables together, and only when the
     // environment has neither - one of them alone there is a developer's run.
-    if (cfg.api != Api::kD3d11 && bof3::os::GetEnvW(L"BOF3X_RENDER_API", existing, 64) == 0 &&
+    // Direct3D 11 goes as nothing: it is the game's own default. An API this
+    // computer cannot start goes as the default API (ConfigApiDefault), so a
+    // d3d11 where DXVK cannot start goes as the first SDL driver that can.
+    if (bof3::os::GetEnvW(L"BOF3X_RENDER_API", existing, 64) == 0 &&
         bof3::os::GetEnvW(L"BOF3X_SDLGPU_DRIVER", existing, 64) == 0) {
         std::string why;
         const Api played = ConfigApiPlayed(cfg, &why);
-        if (played == cfg.api) {
+        if (played != Api::kD3d11) {
             SetEnvW(L"BOF3X_RENDER_API", L"sdlgpu");
             SetEnvW(L"BOF3X_SDLGPU_DRIVER", played == Api::kD3d12 ? L"direct3d12" : L"vulkan");
-        } else {
-            std::fprintf(stderr, "bof3x-launcher: api=%s is not used. %s The game uses Direct3D 11.\n",
-                         ConfigApiWord(cfg.api), why.c_str());
         }
+        if (!why.empty() && played != cfg.api)
+            std::fprintf(stderr, "bof3x-launcher: api=%s is not used. %s The game uses %s.\n", ConfigApiWord(cfg.api),
+                         why.c_str(), ConfigApiLabel(played));
+        else if (!why.empty())
+            std::fprintf(stderr,
+                         "bof3x-launcher: api=%s cannot start. %s No graphics API can start on this computer. "
+                         "The game tries %s.\n",
+                         ConfigApiWord(cfg.api), why.c_str(), ConfigApiLabel(played));
     }
 
     if (bof3::os::GetEnvW(L"BOF3X_WIDE", existing, 64) == 0 && cfg.wide >= 1 && cfg.wide <= 3)

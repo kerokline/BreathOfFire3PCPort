@@ -62,7 +62,15 @@ std::uint16_t FldFtol16(std::uint32_t bits) {
 // merged with a byte read through it (docs/event-ops.md section 8).
 std::uint32_t AnimationInPointer(const unsigned char* actor, unsigned offset) {
     std::uint32_t v = Low32(actor);
+#if defined(__i386__) || defined(__x86_64__)
     __asm__ volatile("movb 8(%1), %b0\n\taddb %b2, %b0" : "+q"(v) : "r"(actor), "q"(offset) : "memory", "cc");
+#elif defined(__aarch64__)
+    std::uint32_t byte;   // no byte register: the sum's low 8 bits (addb's) inserted as bits 0..7 of v
+    __asm__ volatile("ldrb %w1, [%2, #8]\n\tadd %w1, %w1, %w3\n\tbfi %w0, %w1, #0, #8"
+                     : "+r"(v), "=&r"(byte) : "r"(actor), "r"(offset) : "memory");
+#else
+#error "AnimationInPointer: no byte merge for this architecture"
+#endif
     return v;
 }
 

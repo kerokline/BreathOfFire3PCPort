@@ -34,6 +34,7 @@
 #include "game/move_script_bytes.h"
 #include "game/record_views.h"
 #include "game/records.h"
+#include "game/register_entry_aarch64.h"
 #include "game/scena_sx2_callees.h"
 #include "game/scena_sx_callees.h"
 #include "game/scenario_harness.h"
@@ -144,11 +145,24 @@ std::int32_t Mul(std::int32_t a, std::int32_t b) {
 }
 
 // `cdq` / `idiv`: the original's signed division, the divide fault included.
+#if defined(__aarch64__)
+// The aarch64 arm, C++ (docs/arm64-linux-round.md 1.2, A1-e): an aarch64
+// `sdiv` raises nothing - by the Arm architecture's pseudocode a zero divisor
+// gives 0 and -2^31 / -1 gives -2^31 (from memory, not read today) - and in
+// C++ both are undefined. So the two cases x86's idiv faults on stop here, as
+// event_cond.cpp's Idiv and Camera_EaseAngleFB do, naming the one caller.
+std::int32_t Idiv(std::int32_t dividend, std::int32_t divisor) {
+    if (divisor == 0) bof3::Fatal("Field_JumpSetUp (0x534610): %d / 0: the original's idiv faults", dividend);
+    if (dividend == INT32_MIN && divisor == -1) bof3::Fatal("Field_JumpSetUp (0x534610): -2^31 / -1: the original's idiv faults");
+    return dividend / divisor;
+}
+#else
 std::int32_t Idiv(std::int32_t dividend, std::int32_t divisor) {
     std::int32_t quotient;
     __asm__ volatile("cltd\n\tidivl %2" : "=a"(quotient) : "a"(dividend), "r"(divisor) : "edx", "cc");
     return quotient;
 }
+#endif
 
 // SharedScratch's first byte: 0x5725C0 leaves 1 there on a slope.
 unsigned char ScratchByte() { return SharedScratch.b_00; }
@@ -2304,6 +2318,13 @@ extern "C" void* __cdecl Scenario_CodeLookup(std::uint32_t word) { return ::bof3
     "popq %%rcx\n\t"
 #elif defined(__x86_64__)
 #error "Scenario_CallA, Scenario_CallB: a 64-bit build is the based one (BOF3X_BASED; docs/wide-image-stage-d.md)"
+#elif defined(__aarch64__) && defined(BOF3X_BASED)
+// The aarch64 halves (A1-e): the same three steps, the lookup the same
+// function, the text game/register_entry_aarch64.h's BOF3_A64_SCENARIO_CALL
+// (AAPCS64's argument registers kept across it).
+extern "C" void* __cdecl Scenario_CodeLookup(std::uint32_t word) { return ::bof3::CodeLookup(word); }
+#elif defined(__aarch64__)
+#error "Scenario_CallA, Scenario_CallB: an aarch64 build is the based one (BOF3X_BASED; cmake/linux_target.cmake)"
 #endif
 
 // original 0x5341A0 (PSX 0x801C2DE8): entry (n & 0xFF) of the current chapter's call table
@@ -2347,6 +2368,13 @@ extern "C" __attribute__((naked)) void __cdecl Scenario_CallA(unsigned) {
         "jmp *%%rax"
         :
         : "i"(0x8034E0), "i"(0x660B84));
+#elif defined(__aarch64__)
+    // The x86-64 arm's steps by AAPCS64 (game/register_entry_aarch64.h): n
+    // in w0, the rest in x1..x7, q0..q7 and the caller's stack, untouched;
+    // the entry sees w0 = n & 0xFF. Each VA split in halves for movz / movk.
+    asm(BOF3_A64_SCENARIO_CALL
+        :
+        : "i"(0x8034E0 & 0xFFFF), "i"(0x8034E0 >> 16), "i"(0x660B84 & 0xFFFF), "i"(0x660B84 >> 16));
 #else
 #error "Scenario_CallA: no tail jump for this architecture"
 #endif
@@ -2392,6 +2420,11 @@ extern "C" __attribute__((naked)) void __cdecl Scenario_CallB(unsigned) {
         "jmp *%%rax"
         :
         : "i"(0x8034E0), "i"(0x660BD4));
+#elif defined(__aarch64__)
+    // Scenario_CallA's aarch64 arm (above) on Scenario_CallBTables.
+    asm(BOF3_A64_SCENARIO_CALL
+        :
+        : "i"(0x8034E0 & 0xFFFF), "i"(0x8034E0 >> 16), "i"(0x660BD4 & 0xFFFF), "i"(0x660BD4 >> 16));
 #else
 #error "Scenario_CallB: no tail jump for this architecture"
 #endif

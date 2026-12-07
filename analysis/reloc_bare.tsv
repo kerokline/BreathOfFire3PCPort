@@ -864,8 +864,12 @@ literal	src/game/field/field_4.cpp	0x905BA4	1	constexpr std::uint32_t kFlagsLo =
 literal	src/game/field/field_4.cpp	0x905BA5	1	constexpr std::uint32_t kFlagsLo = 0x9039A2, kFlagsHi = 0x9039A3, kFlags2Lo = 0x905BA4, kFlags2Hi = 0x905BA5;
 literal	src/game/field/field_6.cpp	0x410000	1	AreaEntry_PendingZ = 0x410000;
 literal	src/game/field/field_6.cpp	0x410000	1	ObjTrio[0].z = 0x410000;
+literal	src/game/field/field_6.cpp	0x660B84	2	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660B84 & 0xFFFF), " "(0x660B84 >> 16));
 literal	src/game/field/field_6.cpp	0x660B84	2	: " "(0x8034E0), " "(0x660B84));
+literal	src/game/field/field_6.cpp	0x660BD4	2	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660BD4 & 0xFFFF), " "(0x660BD4 >> 16));
 literal	src/game/field/field_6.cpp	0x660BD4	2	: " "(0x8034E0), " "(0x660BD4));
+literal	src/game/field/field_6.cpp	0x8034E0	2	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660B84 & 0xFFFF), " "(0x660B84 >> 16));
+literal	src/game/field/field_6.cpp	0x8034E0	2	: " "(0x8034E0 & 0xFFFF), " "(0x8034E0 >> 16), " "(0x660BD4 & 0xFFFF), " "(0x660BD4 >> 16));
 literal	src/game/field/field_6.cpp	0x8034E0	2	: " "(0x8034E0), " "(0x660B84));
 literal	src/game/field/field_6.cpp	0x8034E0	2	: " "(0x8034E0), " "(0x660BD4));
 literal	src/game/field/field_6.cpp	0x9039A2	1	constexpr std::uint32_t kFlagsLo = 0x9039A2, kFlagsHi = 0x9039A3, kFlags2Lo = 0x905BA4, kFlags2Hi = 0x905BA5;
@@ -2387,6 +2391,33 @@ literal	src/game/sprt_draw_callees.h	0x5C41D0	1	constexpr rdata::Const kSixteen{
 literal	src/game/sprt_draw_callees.h	0x5C4610	1	constexpr rdata::Const kRhwNumerator{0x5C4610};
 literal	src/game/sprt_draw_callees.h	0x7CA9DC	1	constexpr U kCapcomFarBase = 0x7CA9DC;
 literal	src/game/sprt_draw_callees.h	0x7CA9E0	1	constexpr U kTexCoords = 0x7CA9E0;
+literal	src/game/task_switch_aarch64.h	0x66C7D0	2	#define BOF3_TASK_RECORDS_OPERANDS [rec_lo] " "(0x66C7D0 & 0xFFFF), [rec_hi] " "(0x66C7D0 >> 16)
+literal	src/game/task_switch_aarch64.h	0x66C7D0	3	: [cur] " "(0x66C850 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D0	2	: [sched] " "(0x66C854 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D0	1	: [top] " "(0x66C858 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D0	1	[cur] " "(0x66C850 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D0	2	[d0] " "(0x66C7D0 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D0	1	[d1] " "(0x66C7D4 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D0	1	[d2] " "(0x66C7D8 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D0	1	[d3] " "(0x66C7DC - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D0	1	[d4] " "(0x66C7E0 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D0	1	[d5] " "(0x66C7E4 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D0	3	[esp] " "(0x66C7D4 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D0	2	[sleep] " "(0x66C7D2 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D0	6	[state] " "(0x66C7D0 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D0	1	[top] " "(0x66C858 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D2	2	[sleep] " "(0x66C7D2 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D4	1	[d1] " "(0x66C7D4 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D4	3	[esp] " "(0x66C7D4 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7D8	1	[d2] " "(0x66C7D8 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7DC	1	[d3] " "(0x66C7DC - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7E0	1	[d4] " "(0x66C7E0 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C7E4	1	[d5] " "(0x66C7E4 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C850	3	: [cur] " "(0x66C850 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C850	1	[cur] " "(0x66C850 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C854	2	: [sched] " "(0x66C854 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C858	1	: [top] " "(0x66C858 - 0x66C7D0),
+literal	src/game/task_switch_aarch64.h	0x66C858	1	[top] " "(0x66C858 - 0x66C7D0),
 literal	src/game/task_switch_i686.h	0x66C7D0	4	" "(0x66C7D0),
 literal	src/game/task_switch_i686.h	0x66C7D2	2	" "(0x66C7D2),
 literal	src/game/task_switch_i686.h	0x66C7D4	3	" "(0x66C7D4));

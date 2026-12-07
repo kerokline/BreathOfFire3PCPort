@@ -9,6 +9,7 @@
 #include "game/battle_window_draw.h"
 #include "game/battle_window_draw_callees.h"
 #include "game/cheats.h"
+#include "game/guest_divide.h"
 #include "game/lang_layout.h"
 #include "game/list_title.h"
 #include "game/menu_verbs.h"
@@ -80,9 +81,16 @@ void Put32(unsigned char* at, std::uint32_t v) { std::memcpy(at, &v, sizeof v); 
 
 // `cdq; idiv` as the originals have it: a zero divisor faults here as it does
 // there (Menu_DrawScrollBar with a total of 0, docs/menu-windows.md).
-std::int32_t IDiv(std::int32_t num, std::int32_t den) {
+std::int32_t IDiv(std::int32_t num, std::int32_t den BOF3_IDIV_SITE) {
     std::int32_t q;
+#if defined(__i386__) || defined(__x86_64__)
     __asm__ volatile("cltd\n\tidivl %2" : "=a"(q) : "a"(num), "r"(den) : "edx", "cc");
+#elif defined(__aarch64__)
+    guest_divide::Check(num, den, "menu_2.cpp IDiv", BOF3_IDIV_SITE_ARGS);
+    q = num / den;
+#else
+#error "IDiv: no divide for this architecture"
+#endif
     return q;
 }
 

@@ -2188,10 +2188,16 @@ void TestWide() {
 // words and writes back the same; d3d11 sends nothing, d3d12 and vulkan send
 // BOF3X_RENDER_API=sdlgpu with the driver's name; a word that is not one of
 // the three is the default; either variable already set (a run tool's --env)
-// keeps both as they are; an API the check refuses is not sent.
-std::string g_api_refused;
+// keeps both as they are; an API the check refuses is not sent, and the
+// default API (the first of d3d11, d3d12, vulkan the check lets start) goes
+// in its place.
+std::vector<std::string> g_api_refused;
+int g_api_asked[3] = {};
 std::string ApiRefuse(bof3x::Api api) {
-    return g_api_refused == bof3x::ConfigApiWord(api) ? "This computer has no such device." : std::string();
+    ++g_api_asked[static_cast<int>(api)];
+    return std::find(g_api_refused.begin(), g_api_refused.end(), bof3x::ConfigApiWord(api)) != g_api_refused.end()
+               ? "This computer has no such device."
+               : std::string();
 }
 
 void TestApi() {
@@ -2233,18 +2239,22 @@ void TestApi() {
         bof3x::ConfigApplyEnvironment(game, c, false);
         Check(Env("BOF3X_RENDER_API").empty() && Env("BOF3X_SDLGPU_DRIVER") == "vulkan",
               "a BOF3X_SDLGPU_DRIVER already set is kept, and no API is sent", Env("BOF3X_RENDER_API"));
-        // the check refuses this API: nothing is sent, the game's default plays
+        // the check refuses this API: the default API goes in its place -
+        // Direct3D 11 (nothing sent) for d3d12 and vulkan, Direct3D 12 for d3d11
         clear();
-        g_api_refused = row.word;
+        g_api_refused = {row.word};
         bof3x::ConfigSetApiCheck(ApiRefuse);
         bof3x::ConfigApplyEnvironment(game, c, false);
-        Check(Env("BOF3X_RENDER_API").empty() && Env("BOF3X_SDLGPU_DRIVER").empty(), "a refused API is not sent", row.word);
+        const bool was_d3d11 = row.api == bof3x::Api::kD3d11;
+        Check(Env("BOF3X_RENDER_API") == (was_d3d11 ? "sdlgpu" : "") &&
+                  Env("BOF3X_SDLGPU_DRIVER") == (was_d3d11 ? "direct3d12" : ""),
+              "a refused API is not sent; the default API is", row.word);
         std::string why;
-        Check(bof3x::ConfigApiPlayed(c, &why) == bof3x::Api::kD3d11 && (row.api == bof3x::Api::kD3d11) == why.empty(),
-              "a refused API plays as Direct3D 11, with the reason", why);
+        Check(bof3x::ConfigApiPlayed(c, &why) == (was_d3d11 ? bof3x::Api::kD3d12 : bof3x::Api::kD3d11) && !why.empty(),
+              "a refused API plays as the default API, with the reason", why);
         // the check refuses another API: this one is sent as before
         clear();
-        g_api_refused = row.api == bof3x::Api::kVulkan ? "d3d12" : "vulkan";
+        g_api_refused = {row.api == bof3x::Api::kVulkan ? "d3d12" : "vulkan"};
         bof3x::ConfigApplyEnvironment(game, c, false);
         Check(Env("BOF3X_RENDER_API") == row.render && Env("BOF3X_SDLGPU_DRIVER") == row.driver,
               "an API the check does not refuse is sent", row.word);
@@ -2258,6 +2268,90 @@ void TestApi() {
         bof3x::Config c;
         Check(bof3x::ConfigLoad(a, c, err) && c.api == bof3x::Api::kD3d11, (std::string("api=") + bad + " is the default").c_str());
     }
+    clear();
+}
+
+// The default API (config.h ConfigApiDefault; the Raspberry Pi 4, where DXVK
+// cannot start and SDL's Vulkan driver can): Direct3D 11 where it can start,
+// else the first of Direct3D 12 and Vulkan that can, else Direct3D 11 (the
+// game's own message names the cause). An ini with no api= line, or api=d3d11,
+// sends that default; the APIs after Direct3D 11 are asked only when it cannot
+// start, so a computer where it can (every Windows one) asks nothing more.
+void TestApiDefault() {
+    const std::wstring game = Temp(L"bof3x_api_default_game");
+    MakeDirs(game + P(L"\\DAT"));
+    auto clear = [] {
+        bof3::os::SetEnv("BOF3X_RENDER_API", nullptr);
+        bof3::os::SetEnv("BOF3X_SDLGPU_DRIVER", nullptr);
+    };
+    auto reset_asked = [] {
+        for (int& n : g_api_asked) n = 0;
+    };
+    Check(bof3x::ConfigApiDefault() == bof3x::Api::kD3d11, "no check: the default is Direct3D 11");
+    bof3x::ConfigSetApiCheck(ApiRefuse);
+    struct Row {
+        std::vector<std::string> refused;
+        bof3x::Api def;
+        const char* render;
+        const char* driver;
+        const char* what;
+    };
+    const Row rows[] = {
+        {{}, bof3x::Api::kD3d11, "", "", "every API starts: Direct3D 11"},
+        {{"d3d12", "vulkan"}, bof3x::Api::kD3d11, "", "", "Direct3D 11 alone starts: Direct3D 11"},
+        {{"d3d11"}, bof3x::Api::kD3d12, "sdlgpu", "direct3d12", "Direct3D 11 cannot start: Direct3D 12"},
+        {{"d3d11", "d3d12"}, bof3x::Api::kVulkan, "sdlgpu", "vulkan", "Direct3D 11 and 12 cannot start (the Pi): Vulkan"},
+        {{"d3d11", "d3d12", "vulkan"}, bof3x::Api::kD3d11, "", "", "no API starts: Direct3D 11, the game's own message"},
+    };
+    for (const Row& row : rows) {
+        g_api_refused = row.refused;
+        reset_asked();
+        Check(bof3x::ConfigApiDefault() == row.def, "the default API", row.what);
+        // asked in order, and no further than the first that can start
+        const int stop = static_cast<int>(row.def);
+        const bool none = row.refused.size() == 3;
+        for (int i = 0; i < 3; ++i)
+            Check(g_api_asked[i] == (none || i <= stop ? 1 : 0), "each API asked once, in order, up to the default",
+                  std::string(row.what) + ": " + std::to_string(i) + " asked " + std::to_string(g_api_asked[i]));
+        // an ini with no api= line, and one with api=d3d11: the default goes to the game
+        for (const bool named : {false, true}) {
+            bof3x::Config c;
+            if (named) c.api = bof3x::Api::kD3d11;
+            clear();
+            bof3x::ConfigApplyEnvironment(game, c, false);
+            Check(Env("BOF3X_RENDER_API") == row.render && Env("BOF3X_SDLGPU_DRIVER") == row.driver,
+                  "api=d3d11 or none sends the default API", std::string(row.what) + ": " + Env("BOF3X_RENDER_API") + " " +
+                                                                  Env("BOF3X_SDLGPU_DRIVER"));
+            std::string why;
+            const bool d3d11_refused = !row.refused.empty() && row.refused[0] == "d3d11";
+            Check(bof3x::ConfigApiPlayed(c, &why) == row.def && why.empty() == !d3d11_refused,
+                  "Direct3D 11 played as the default, the reason when it cannot start", row.what);
+        }
+        // a stored Direct3D 12 that cannot start gets the same default
+        bof3x::Config c12;
+        c12.api = bof3x::Api::kD3d12;
+        if (std::find(row.refused.begin(), row.refused.end(), "d3d12") != row.refused.end()) {
+            std::string why;
+            Check(bof3x::ConfigApiPlayed(c12, &why) == row.def && !why.empty(), "a refused Direct3D 12 plays as the default",
+                  row.what);
+        }
+    }
+    // Direct3D 11 can start: api=d3d11 asks nothing after it (Windows' cost is unchanged)
+    g_api_refused = {};
+    reset_asked();
+    bof3x::Config c;
+    clear();
+    bof3x::ConfigApplyEnvironment(game, c, false);
+    Check(g_api_asked[0] == 1 && g_api_asked[1] == 0 && g_api_asked[2] == 0, "api=d3d11 that can start asks nothing more");
+    // either variable already set: nothing is asked and nothing sent
+    reset_asked();
+    clear();
+    bof3::os::SetEnv("BOF3X_RENDER_API", "d3d11");
+    bof3x::ConfigApplyEnvironment(game, c, false);
+    Check(g_api_asked[0] == 0 && g_api_asked[1] == 0 && g_api_asked[2] == 0 && Env("BOF3X_SDLGPU_DRIVER").empty(),
+          "a BOF3X_RENDER_API already set: no API asked");
+    bof3x::ConfigSetApiCheck(nullptr);
+    g_api_refused = {};
     clear();
 }
 
@@ -2762,6 +2856,8 @@ int main() {
     TestInterp();
     std::printf("api= (the graphics API)\n");
     TestApi();
+    std::printf("the default API (Direct3D 11 where it can start)\n");
+    TestApiDefault();
     std::printf("cache path code page\n");
     TestCacheCodePage();
     std::printf("the row above the text (docs/mods.md)\n");

@@ -18,6 +18,7 @@
 #include "bof3/symbols.gen.h"
 #include "common/image_base.h"
 #include "hook/bind.h"
+#include "hook/crash_aarch64.h"
 #include "hook/crash_report.h"
 #include "hook/host.h"
 #include "hook/log.h"
@@ -83,13 +84,24 @@ const char* VaOf(std::uintptr_t a, char* out, size_t cap) {
 // that lets some non-calls through - a scan, not a walk. The same bytes on
 // x86-64 (a REX prefix before FF leaves the FF where the 3-byte test looks).
 bool AfterCall(std::uintptr_t v) {
+#if defined(__i386__) || defined(__x86_64__)
     std::uint8_t b[6];
     if (!InCode(v) || !Peek(v - 6, b, sizeof b)) return false;
     return b[1] == 0xE8 || b[4] == 0xFF || b[3] == 0xFF || b[0] == 0xFF;
+#elif defined(__aarch64__)
+    // A64: instructions are 4-byte words, so a return address is aligned and
+    // the word before it a BL or BLR (crash_aarch64.h IsCall). Exact, not a
+    // filter: a word passes only if the one before it is a call.
+    std::uint32_t insn;
+    if (v % 4 != 0 || !InCode(v) || !Peek(v - 4, &insn, sizeof insn)) return false;
+    return a64::IsCall(insn);
+#else
+#error "crash.cpp: no call encoding for this architecture"
+#endif
 }
 
 const char* SignalName(std::uint32_t s) {
-    // The numbers are Linux's (x86 and x86-64 alike), the catcher's five.
+    // The numbers are Linux's (x86, x86-64, aarch64 alike), the catcher's five.
     switch (s) {
         case 4: return "SIGILL";
         case 6: return "SIGABRT";
@@ -234,6 +246,10 @@ void WriteReport(const Fault& f) {
 #if defined(__x86_64__)
         Log("CRASH %ld: exception 0x%08lX at 0x%016llX%s (%s), thread %lu", n, (unsigned long)f.code,
             static_cast<unsigned long long>(addr), VaOf(addr, va, sizeof va), where, (unsigned long)f.thread);
+#elif defined(__aarch64__)
+        // not reached: the aarch64 catcher is crash_posix.cpp's, whose faults are signals
+        Log("CRASH %ld: exception 0x%08lX at 0x%016llX%s (%s), thread %lu", n, (unsigned long)f.code,
+            static_cast<unsigned long long>(addr), VaOf(addr, va, sizeof va), where, (unsigned long)f.thread);
 #else
         Log("CRASH %ld: exception 0x%08lX at 0x%08X%s (%s), thread %lu", n, (unsigned long)f.code,
             (unsigned)addr, VaOf(addr, va, sizeof va), where, (unsigned long)f.thread);
@@ -257,6 +273,14 @@ void WriteReport(const Fault& f) {
         else
             Log("CRASH %ld: access kind %lu at 0x%016llX", n, (unsigned long)f.access_raw,
                 static_cast<unsigned long long>(f.access_at));
+#elif defined(__aarch64__)
+        // Other's raw is the exception syndrome (crash_aarch64.h AccessOf): 0 when the kernel gave none
+        if (kind)
+            Log("CRASH %ld: %s 0x%016llX%s", n, kind, static_cast<unsigned long long>(f.access_at),
+                VaOf(f.access_at, va, sizeof va));
+        else
+            Log("CRASH %ld: an access at 0x%016llX, of a kind the exception syndrome 0x%016llX does not say", n,
+                static_cast<unsigned long long>(f.access_at), static_cast<unsigned long long>(f.access_raw));
 #else
         if (kind)
             Log("CRASH %ld: %s 0x%08lX%s", n, kind, (unsigned long)f.access_at, VaOf(f.access_at, va, sizeof va));
@@ -295,6 +319,31 @@ void WriteReport(const Fault& f) {
         static_cast<unsigned long long>(f.r14), static_cast<unsigned long long>(f.r15));
     Log("CRASH %ld: rbp %016llX rsp %016llX rip %016llX efl %08lX", n, static_cast<unsigned long long>(f.bp),
         static_cast<unsigned long long>(f.sp), static_cast<unsigned long long>(f.ip), (unsigned long)f.flags);
+#elif defined(__aarch64__)
+    // x0..x30 four to a line (x29 the frame pointer, x30 the link register),
+    // then sp, pc, pstate, the fault address register and the syndrome
+    for (int i = 0; i < 31; i += 4) {
+        char regs[4 * 24 + 1];
+        int k = 0;
+        for (int j = i; j < i + 4 && j < 31; ++j)
+            k += std::snprintf(regs + k, sizeof regs - static_cast<size_t>(k), "%sx%d %016llX", j == i ? "" : " ", j,
+                               static_cast<unsigned long long>(f.a64.x[j]));
+        Log("CRASH %ld: %s", n, regs);
+    }
+    Log("CRASH %ld: sp %016llX pc %016llX pstate %016llX far %016llX esr %016llX", n,
+        static_cast<unsigned long long>(f.sp), static_cast<unsigned long long>(f.ip),
+        static_cast<unsigned long long>(f.a64.pstate), static_cast<unsigned long long>(f.a64.fault_address),
+        static_cast<unsigned long long>(f.a64.esr));
+    // A leaf's return address, or a caller's before its prologue stored it,
+    // is in x30 alone, never on the stack the scan below reads: named here as
+    // a stack line is (tools/crash_report.py --log names "bof3x+0x...").
+    {
+        const std::uintptr_t lr = f.a64.x[30];
+        char at[260 + 16];
+        Where(lr, at, sizeof at);
+        Log("CRASH %ld: lr 0x%016llX%s (%s)%s", n, static_cast<unsigned long long>(lr), VaOf(lr, va, sizeof va), at,
+            AfterCall(lr) ? "" : " - not after a BL or BLR of our code");
+    }
 #else
     Log("CRASH %ld: eax %08lX ebx %08lX ecx %08lX edx %08lX esi %08lX edi %08lX", n, (unsigned long)f.ax,
         (unsigned long)f.bx, (unsigned long)f.cx, (unsigned long)f.dx, (unsigned long)f.si, (unsigned long)f.di);
@@ -308,6 +357,8 @@ void WriteReport(const Fault& f) {
         for (size_t i = 0; i < sizeof code; ++i) std::snprintf(hex + 3 * i, 4, "%02X ", code[i]);
 #if defined(__x86_64__)
         Log("CRASH %ld: bytes at rip: %s", n, hex);
+#elif defined(__aarch64__)
+        Log("CRASH %ld: bytes at pc: %s", n, hex);
 #else
         Log("CRASH %ld: bytes at eip: %s", n, hex);
 #endif

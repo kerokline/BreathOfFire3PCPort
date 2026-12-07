@@ -317,7 +317,7 @@ inline constexpr Switch kSwitches[kSwitchCount] = {
     {SwitchForm::Ini, "ini:api=d3d11", 4, 3},   // DIV-0251
 };
 
-inline constexpr std::size_t kEntryCount = 251;
+inline constexpr std::size_t kEntryCount = 253;
 inline constexpr Entry kEntries[kEntryCount] = {
     {1, "Re-encode `capcom.avi` from Indeo 5 to Cinepak",
      Tier::Intent, State::Active, 0, 0, 0, true, Player::Never, 0, kLangAny},
@@ -821,6 +821,10 @@ inline constexpr Entry kEntries[kEntryCount] = {
      Tier::Sensible, State::Active, 0, 240, 1, true, Player::Yes, kTowardPsx | kTowardPsp, kLangAny},
     {251, "A player chooses the graphics API: Direct3D 11, Direct3D 12 or Vulkan",
      Tier::Sensible, State::Active, 0, 241, 1, false, Player::Yes, 0, kLangAny},
+    {252, "On ARM64, stop with a message where the original's instruction faults",
+     Tier::Forced, State::Active, 0, 242, 0, true, Player::Never, 0, kLangAny},
+    {253, "The launcher starts the game on the first graphics API this computer can start",
+     Tier::Sensible, State::Active, 0, 242, 0, true, Player::Never, 0, kLangAny},
 };
 
 // The switches of one entry.

@@ -684,6 +684,19 @@ extern "C" void __cdecl Music_SetVolume(float volume) {
 // (docs/x64-asm-policy.md 8 unit 4): on i686 pushed as the body's argument,
 // on x86-64 one jump, since the caller's ecx is the first argument register
 // already.
+#if defined(__aarch64__)
+// The aarch64 arms of the three ecx entries in this file, C++
+// (docs/arm64-linux-round.md 1.3 row 4, A1-e): Capcom's ecx is the first
+// argument register on a 64-bit build - rcx on x86-64 by the Win64 rule, x0
+// by AAPCS64 - and every caller there is C++ of ours (Sound_StopMusic's and
+// Sound_MusicPlaying's jumps keep x0), so each entry is its body called with
+// the x0 it was handed, under the assembler name of the void declaration
+// (common/asm_name.h).
+extern "C" int __cdecl SoundRest_HaltBody(std::uint32_t ecx);            // sound_rest.cpp
+extern "C" int __cdecl SoundRest_StreamPlayingBody(std::uint32_t ecx);   // sound_rest.cpp
+extern "C" int __cdecl Music_HaltX0(std::uint32_t ecx) BOF3_ASM_NAME(Music_Halt);
+extern "C" int __cdecl Music_HaltX0(std::uint32_t ecx) { return SoundRest_HaltBody(ecx); }
+#else
 extern "C" __attribute__((naked)) int __cdecl Music_Halt(void) {
 #if defined(__i386__)
     __asm__ volatile(
@@ -697,6 +710,7 @@ extern "C" __attribute__((naked)) int __cdecl Music_Halt(void) {
 #error "no ecx entry for this architecture"
 #endif
 }
+#endif
 
 // The two entries whose originals read the ecx their caller left, through
 // an uninitialised local: 0x5A7020 (Music_IsPlaying) and 0x5884A0
@@ -704,6 +718,11 @@ extern "C" __attribute__((naked)) int __cdecl Music_Halt(void) {
 // pair by width (docs/x64-asm-policy.md 8 unit 4) - on i686 pushed as the
 // body's argument, on x86-64 one jump, since the caller's ecx is the first
 // argument register already.
+#if defined(__aarch64__)
+// Music_Halt's form (above).
+extern "C" int __cdecl Music_IsPlayingX0(std::uint32_t ecx) BOF3_ASM_NAME(Music_IsPlaying);
+extern "C" int __cdecl Music_IsPlayingX0(std::uint32_t ecx) { return SaveMenu_MusicPlayingBody(ecx); }
+#else
 extern "C" __attribute__((naked)) int __cdecl Music_IsPlaying(void) {
 #if defined(__i386__)
     __asm__ volatile(
@@ -717,6 +736,7 @@ extern "C" __attribute__((naked)) int __cdecl Music_IsPlaying(void) {
 #error "no ecx entry for this architecture"
 #endif
 }
+#endif
 
 // original 0x5A7050: stops the music buffer if it is playing.
 // The original's status slot is its caller's ecx for a GetStatus that did not
@@ -829,6 +849,11 @@ extern "C" void __cdecl SndStream_Stop(void) {
     StreamBuffer() = nullptr;
 }
 
+#if defined(__aarch64__)
+// Music_Halt's form (above).
+extern "C" int __cdecl SndStream_IsPlayingX0(std::uint32_t ecx) BOF3_ASM_NAME(SndStream_IsPlaying);
+extern "C" int __cdecl SndStream_IsPlayingX0(std::uint32_t ecx) { return SoundRest_StreamPlayingBody(ecx); }
+#else
 extern "C" __attribute__((naked)) int __cdecl SndStream_IsPlaying(void) {
 #if defined(__i386__)
     __asm__ volatile(
@@ -842,6 +867,7 @@ extern "C" __attribute__((naked)) int __cdecl SndStream_IsPlaying(void) {
 #error "no ecx entry for this architecture"
 #endif
 }
+#endif
 
 // original 0x5A7230: keeps the stream fed - on every spin of WinMain's frame
 // wait, through Sound_Tick, so no logging here. Without waiting, asks which

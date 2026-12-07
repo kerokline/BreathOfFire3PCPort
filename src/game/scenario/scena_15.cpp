@@ -31,6 +31,12 @@ void Palettes() { SH_AT(void (__cdecl*)(), at::kPalettes.v)(); }
 }  // namespace
 
 // The same pair as ScenaCall_SaveAndLeave's.
+#if defined(__aarch64__)
+// ScenaCall_SaveAndLeave's aarch64 form (scena_09.cpp).
+extern "C" void __cdecl scena_calls_LeaveAllParty7(std::uint32_t ecx);   // scena_calls.cpp
+extern "C" void __cdecl Scena15_LeaveAllParty7X0(std::uint32_t ecx) BOF3_ASM_NAME(Scena15_LeaveAllParty7);
+extern "C" void __cdecl Scena15_LeaveAllParty7X0(std::uint32_t ecx) { scena_calls_LeaveAllParty7(ecx); }
+#else
 extern "C" __attribute__((naked)) void __cdecl Scena15_LeaveAllParty7(void) {
 #if defined(__i386__)
     __asm__ volatile(
@@ -44,6 +50,7 @@ extern "C" __attribute__((naked)) void __cdecl Scena15_LeaveAllParty7(void) {
 #error "no ecx entry for this architecture"
 #endif
 }
+#endif
 
 // original 0x51ABC0 (0x16 bytes; 15 A[1]): Party_Join(4); Party_Join(2); 0x533E00.
 extern "C" void __cdecl Scena15_Join42(void) {

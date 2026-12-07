@@ -13,7 +13,8 @@
 # wide-image round's stage D (docs/wide-image-stage-d.md, WD1-l) that preset
 # is the based ELF, linked PIE: built, its shape checked, and started to its
 # first read of game data (stage C's linux-x86_64-based job, WC2-ci, folded
-# into it).
+# into it). The fourth, linux-aarch64 (docs/arm64-linux-round.md, wave A3),
+# is that job on GitHub's ARM64 runner with the linux-aarch64 preset.
 #
 # The build reads no game data (CMakeLists.txt), so a hosted runner is enough.
 # Nothing here plays the game; the checks that need BOF3.exe stay on the
@@ -409,5 +410,115 @@ jobs:
             build-linux-x86_64/libdxvk_dxgi.so.0
             build-linux-x86_64/music-names.tsv
             build-linux-x86_64/save-names.tsv
+          if-no-files-found: error
+          retention-days: 14
+
+  # The same build for ARM64 Linux (docs/arm64-linux-round.md, wave A3): the
+  # linux-aarch64 preset on GitHub's ARM64 runner itself, native as the Pi's
+  # build is, so it needs no sysroot and builds DXVK-native's libraries, which
+  # a cross build cannot. The steps are the job's above with
+  # BOF3X_LINUX_PRESET set, less fnptr_census.py (its question is x86-64's
+  # argument passing). DXVK's libraries are built and linked here though the
+  # Pi 4's GPU cannot run them; a GPU with depthClamp can. Nothing here plays
+  # the game: that stays the Pi's.
+  linux-aarch64:
+    name: linux-aarch64 (clang)
+    runs-on: ubuntu-24.04-arm
+    env:
+      BOF3X_LINUX_PRESET: linux-aarch64
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 500M
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install the build's packages (meson, glslang, ccache, SDL3's headers)
+        run: .github/scripts/linux-build.sh deps
+
+      - name: Toolchain versions
+        run: .github/scripts/linux-build.sh versions
+
+      - name: DXVK-native's cache key
+        id: dxvk-key
+        run: |
+          set -euo pipefail
+          pin=$(cat cmake/dxvk_native.cmake cmake/dxvk_headers.cmake | sha256sum | cut -c1-16)
+          sdl=$(grep -oE 'GIT_TAG release-[0-9.]+' CMakeLists.txt | head -1 | cut -d' ' -f2)
+          cc=$(clang++ --version | head -1 | sha256sum | cut -c1-8)
+          echo "key=dxvk-native-$pin-$sdl-$cc-ubuntu-24.04-arm" >> "$GITHUB_OUTPUT"
+          echo "dir=$RUNNER_TEMP/dxvk-native" >> "$GITHUB_OUTPUT"
+
+      - name: Cache DXVK-native
+        id: dxvk-cache
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.dxvk-key.outputs.dir }}
+          key: ${{ steps.dxvk-key.outputs.key }}
+
+      - name: Cache ccache
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-linux-aarch64-${{ github.sha }}
+          restore-keys: ccache-linux-aarch64-
+
+      - name: Configure
+        env:
+          BOF3X_DXVK_LIBDIR: ${{ steps.dxvk-cache.outputs.cache-hit == 'true' && steps.dxvk-key.outputs.dir || '' }}
+        run: .github/scripts/linux-build.sh configure
+
+      - name: Build
+        run: .github/scripts/linux-build.sh build
+
+      # Kept for the next run: the libraries meson installed, as built here.
+      - name: Keep DXVK-native's libraries for the cache
+        if: steps.dxvk-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "${{ steps.dxvk-key.outputs.dir }}"
+          cp -a build-linux-aarch64/_deps/dxvk-native/lib/libdxvk_d3d11.so* build-linux-aarch64/_deps/dxvk-native/lib/libdxvk_dxgi.so* \
+            "${{ steps.dxvk-key.outputs.dir }}/"
+          ls -l "${{ steps.dxvk-key.outputs.dir }}"
+
+      # The ELFs' shape: bof3x PIE (type DYN, FLAGS_1 PIE, its first segment
+      # at 0), the launcher non-PIE, RUNPATH $ORIGIN, and libSDL3.so.0 and
+      # DXVK's two found beside them.
+      - name: Check the ELFs and their libraries
+        run: .github/scripts/linux-build.sh check
+
+      # No game data: the launcher's pages with no window (SDL's offscreen
+      # video, dummy sound) and the keyboard tables (tools/key_host).
+      - name: Checks with no game data
+        run: .github/scripts/linux-build.sh selftest
+
+      # Every source file that is not Windows' by design compiles for aarch64
+      # Linux to an object, including any no build list takes: an x86 asm
+      # block with no aarch64 form fails here (docs/arm64-linux-round.md, A0-l).
+      - name: linux_tree.py --check
+        run: .github/scripts/linux-build.sh tree
+
+      # No game data: the start to the first read of it - the window and the
+      # low fence reserved before any initialiser, the ELF above 4 GB,
+      # Engine_Main reached (docs/wide-image-stage-c.md 2.1, step 2).
+      - name: The ELF's start with no game data
+        run: .github/scripts/linux-build.sh start
+
+      # Our own binaries and the three libraries a player's folder holds
+      # beside them (SDL3 and DXVK, both zlib). No game data is in the build tree.
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: bof3x-linux-aarch64-${{ github.sha }}
+          path: |
+            build-linux-aarch64/bof3x
+            build-linux-aarch64/bof3x-launcher
+            build-linux-aarch64/libSDL3.so.0
+            build-linux-aarch64/libdxvk_d3d11.so.0
+            build-linux-aarch64/libdxvk_dxgi.so.0
+            build-linux-aarch64/music-names.tsv
+            build-linux-aarch64/save-names.tsv
           if-no-files-found: error
           retention-days: 14

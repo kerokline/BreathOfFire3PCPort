@@ -7,6 +7,7 @@
 #include "os/module.h"
 
 #include <link.h>
+#include <unistd.h>
 
 #include <cstring>
 
@@ -16,6 +17,7 @@ namespace {
 
 struct Search {
     std::uintptr_t at;
+    std::uintptr_t page;   // the system's page size (sysconf): 4 KB on x86-64, 4, 16 or 64 KB on aarch64
     ModuleImageInfo* out;
     bool found;
 };
@@ -35,8 +37,7 @@ int Visit(dl_phdr_info* info, std::size_t, void* data) {
     if (!holds) return 0;
     // The load address: the first segment's page, which is where the ELF
     // header lies (a Windows module handle's analogue).
-    const std::uintptr_t page = 0x1000;
-    s->out->base = lo & ~(page - 1);
+    s->out->base = lo & ~(s->page - 1);
     s->out->extent = hi - s->out->base;
     s->out->parts.clear();
     for (unsigned i = 0; i < info->dlpi_phnum; ++i) {
@@ -56,7 +57,9 @@ int Visit(dl_phdr_info* info, std::size_t, void* data) {
 }  // namespace
 
 bool ModuleImage(const void* inside, ModuleImageInfo* out) {
-    Search s{reinterpret_cast<std::uintptr_t>(inside), out, false};
+    const long page = sysconf(_SC_PAGESIZE);
+    if (page <= 0) return false;   // no page size, no load address to name
+    Search s{reinterpret_cast<std::uintptr_t>(inside), static_cast<std::uintptr_t>(page), out, false};
     dl_iterate_phdr(&Visit, &s);
     return s.found;
 }

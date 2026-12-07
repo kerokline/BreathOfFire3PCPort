@@ -23,6 +23,12 @@
 //       the CRASH lines (for the trap, the exittrace line), then Fatal's line
 //       "a signal nobody handled" and exit code 3.
 //
+// On aarch64 (wave A1-c of docs/arm64-linux-round.md) the modes are the same
+// but three: `ill` is `udf #0`, `trap` is `brk #0`, and `fpe` raises SIGFPE
+// itself, since A64's integer divide does not fault and the Pi's Cortex-A72
+// traps no floating-point exception - so its report names a sent signal, not
+// a fault of the processor.
+//
 // The doubles below stand in for the engine's start-up: the image's base
 // (host.cpp SetImageBase; the start-up's variable off Windows, image_base.h),
 // the ELF's own base (exe_host_posix.cpp step 5), Capcom's code range
@@ -33,6 +39,7 @@
 #define _GNU_SOURCE 1
 #endif
 #include <fcntl.h>
+#include <signal.h>
 #include <sys/mman.h>
 #include <unistd.h>
 
@@ -104,8 +111,12 @@ namespace {
 }
 
 [[gnu::noinline]] void DivideByZero() {
+#if defined(__aarch64__)
+    raise(SIGFPE);   // no processor fault for it (the header comment)
+#else
     volatile int zero = 0;
     std::printf("%d\n", 7 / zero);
+#endif
 }
 
 void OnBreak(const char* what, std::uintptr_t ip, std::uintptr_t sp, std::uint32_t flags) {
@@ -124,9 +135,11 @@ void OnBreak(const char* what, std::uintptr_t ip, std::uintptr_t sp, std::uint32
 }
 
 // The placed stack's size: the game's (exe_host_posix.cpp kStackLo..kStackHi),
-// a guard page under it. Mapped where the system puts it; the place does not
-// matter to the catcher, only the guard does.
-constexpr std::size_t kStack = 0x100000, kGuard = 0x1000;
+// a guard page under it, the system's page (main sets it: 4 KB on x86-64, 4,
+// 16 or 64 KB on aarch64). Mapped where the system puts it; the place does
+// not matter to the catcher, only the guard does.
+constexpr std::size_t kStack = 0x100000;
+std::size_t g_guard = 0;
 
 struct Placed {
     bool unhandled;
@@ -160,12 +173,15 @@ int main(int argc, char** argv) {
     setenv("BOF3X_SELFTEST_ONLY", "1", 1);
     bof3::LogOpen(reinterpret_cast<void*>(&main));
     bof3::Log("crash_catch_test: mode %s", argv[1]);
+    const long page = sysconf(_SC_PAGESIZE);
+    if (page <= 0) return 2;
+    g_guard = static_cast<std::size_t>(page);
     if (mode == "overflow" || mode == "overflow_unhandled") {
         char* const m = static_cast<char*>(
-            mmap(nullptr, kStack + kGuard, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0));
-        if (m == MAP_FAILED || mprotect(m, kGuard, PROT_NONE) != 0) return 2;
+            mmap(nullptr, kStack + g_guard, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0));
+        if (m == MAP_FAILED || mprotect(m, g_guard, PROT_NONE) != 0) return 2;
         Placed run{mode == "overflow_unhandled"};
-        if (!bof3::os::RunOnPlacedStack(m + kGuard, m + kGuard + kStack, &OnPlacedStack, &run)) return 2;
+        if (!bof3::os::RunOnPlacedStack(m + g_guard, m + g_guard + kStack, &OnPlacedStack, &run)) return 2;
         bof3::Log("crash_catch_test: survived the overflow (a failure)");
         bof3::LogClose();
         return 1;
@@ -177,11 +193,21 @@ int main(int argc, char** argv) {
     else if (mode == "exec") ExecuteData();
     else if (mode == "bus") Bus();
     else if (mode == "fpe") DivideByZero();
-    else if (mode == "ill") asm volatile("ud2");
+    else if (mode == "ill") {
+#if defined(__aarch64__)
+        asm volatile("udf #0");
+#else
+        asm volatile("ud2");
+#endif
+    }
     else if (mode == "abort") std::abort();
     else if (mode == "trap" || mode == "trap_unhandled") {
         if (!bof3::Crash_WatchBreaks(OnBreak)) return 3;
+#if defined(__aarch64__)
+        asm volatile("brk #0");
+#else
         asm volatile("int3");
+#endif
     } else if (mode == "selftest") {
         std::this_thread::sleep_for(std::chrono::seconds(10));
     } else {

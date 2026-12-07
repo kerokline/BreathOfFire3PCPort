@@ -24,11 +24,20 @@
       "binaryDir": "${sourceDir}/build-linux-x86_64",
       "toolchainFile": "${sourceDir}/cmake/x86_64-linux.cmake",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "BOF3X_BASED": "ON" }
+    },
+    {
+      "name": "linux-aarch64",
+      "displayName": "64-bit ARM Linux, clang, the based image, as linux-x86_64 for an ARM64 processor (docs/arm64-linux-round.md, A0-b): native on an ARM64 Linux machine; elsewhere a cross build with BOF3X_LINUX_SYSROOT, cmake/aarch64-linux.cmake",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-linux-aarch64",
+      "toolchainFile": "${sourceDir}/cmake/aarch64-linux.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "BOF3X_BASED": "ON" }
     }
   ],
   "buildPresets": [
     { "name": "i686", "configurePreset": "i686" },
     { "name": "x86_64", "configurePreset": "x86_64" },
-    { "name": "linux-x86_64", "configurePreset": "linux-x86_64" }
+    { "name": "linux-x86_64", "configurePreset": "linux-x86_64" },
+    { "name": "linux-aarch64", "configurePreset": "linux-aarch64" }
   ]
 }

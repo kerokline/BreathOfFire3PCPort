@@ -83,8 +83,8 @@
 #include "render/render_common.h"
 #include "version.gen.h"
 
-#if !defined(__x86_64__)
-#error "exe_host_posix.cpp: the Linux exe host is the 64-bit build alone (the import slots' thunks, bind.h)"
+#if !defined(__x86_64__) && !defined(__aarch64__)
+#error "exe_host_posix.cpp: the Linux exe host is the 64-bit based build alone, written for x86-64 and ARM64 (step 15's floating-point check, os/fp_control.h)"
 #endif
 
 namespace bof3 {
@@ -300,7 +300,7 @@ void Fence() {
     const Reserved& r = g_reserved;
     RefuseWindow();
     if (r.image_errno != 0) RefuseRange("the image's span (row 1)", Native(ImageBase()), Native(ImageBase() + kSpan), r.image_errno);
-    if (r.header_errno != 0)
+    if (r.header_errno != 0)   // 0x1000: the PE header's own size (kStubVa - kImageBase), not the system's page
         RefuseRange("the image's header page (row 1a)", Native(ImageBase()), Native(ImageBase() + 0x1000), r.header_errno);
     if (r.commit_errno != 0)
         RefuseRange("the image's .game and .pool (rows 1c, 1d)", Native(Img(kGameVa)), Native(Img(kPoolVa + kPoolSize)),
@@ -355,7 +355,7 @@ void CheckSection(const char* name, std::uint32_t va, std::uint32_t size, bool w
 }
 
 void CheckLayout() {
-    CheckSection("the header page", kImageBase, 0x1000, false);   // closed (design 2.5)
+    CheckSection("the header page", kImageBase, 0x1000, false);   // closed (design 2.5); the PE header's own 0x1000, not the system's page
     CheckSection(".stub", kStubVa, kStubSize, false);
     CheckSection(".game", kGameVa, kGameSize, true);
     CheckSection(".pool", kPoolVa, kPoolSize, true);
@@ -508,9 +508,9 @@ void Rebase() {
 // What src/ calls through BOF3.exe's import slots (exe_host.cpp kSlots): no
 // system library of this one holds any of them, so each slot gets a function
 // of ours with the Windows function's meaning on this system. Declared
-// as their callers' pointer types are (on x86-64 the system's one
-// convention either way). Each slot holds a 14-byte thunk's place below 4 GB
-// (Bind_ImportThunk), as on 64-bit Windows.
+// as their callers' pointer types are (on x86-64 and ARM64 the system's one
+// convention either way). Each slot holds the own page's token for its
+// function (Bind_ImportThunk; no thunk is written), as on 64-bit Windows.
 
 constexpr std::uint32_t kWaitObject0 = 0, kWaitTimeout = 0x102, kWaitFailed = 0xFFFFFFFFu, kInfinite = 0xFFFFFFFFu;
 constexpr int kDriveNoRootDir = 1;   // DRIVE_NO_ROOT_DIR
@@ -680,8 +680,8 @@ const Slot kSlots[] = {
 constexpr unsigned kSlotCount = sizeof kSlots / sizeof kSlots[0];
 
 // exe_host.cpp's 64-bit BindSlots with ours for Windows': every slot word the
-// thunk's place, every thunk's target the function, and GetTickCount called
-// through the slot's word.
+// own page's token, every token's target the function, and GetTickCount
+// called through the slot's word.
 void BindSlots() {
     std::uint32_t thunk[kSlotCount];
     for (unsigned i = 0; i < kSlotCount; ++i) {
@@ -698,7 +698,7 @@ void BindSlots() {
         // the narrow build's thunks).
         const std::uintptr_t target = reinterpret_cast<std::uintptr_t>(CodeTarget(now));
         if (now != thunk[i] || target != reinterpret_cast<std::uintptr_t>(s.ours))
-            Fatal("slots: 0x%08X does not read back as the thunk 0x%08X of our %s!%s", (unsigned)s.at, (unsigned)thunk[i], s.dll,
+            Fatal("slots: 0x%08X does not read back as the token 0x%08X of our %s!%s", (unsigned)s.at, (unsigned)thunk[i], s.dll,
                   s.name);
     }
     std::uint32_t tick_word = 0;
@@ -707,8 +707,8 @@ void BindSlots() {
     const std::uint32_t through = CodeFn(std::uint32_t(*)(), tick_word)();
     const std::uint32_t after = os::TickMs32();
     if (through < before || through > after)
-        Fatal("slots: GetTickCount through 0x5C407C's thunk answered %u, outside %u..%u", through, before, after);
-    Log("slots: %u import slots bound to 14-byte thunks at 0x%08X.. of functions of ours (no system library holds "
+        Fatal("slots: GetTickCount through 0x5C407C's token answered %u, outside %u..%u", through, before, after);
+    Log("slots: %u import slots bound to own-page tokens from 0x%08X for functions of ours (no system library holds "
         "DSOUND #1, GDI32 3, KERNEL32 6, USER32 4 here; exe_host_posix.cpp says what each does) and read back; "
         "GetTickCount through 0x5C407C answers %u",
         kSlotCount, (unsigned)thunk[0], through);
@@ -716,14 +716,12 @@ void BindSlots() {
 
 // --- 15. The x87 control word (exe_host.cpp's) -------------------------------
 
-// The x87 word set and asserted, MXCSR's control bits asserted and not set
-// (docs/x87-control-word.md 4.1, the owner's calls 6 and 7, 2026-12-06): the
-// game's arithmetic is SSE2 on both x86 builds, so it depends on MXCSR's
-// rounding, FZ and DAZ as Capcom's x87 code depended on the word. Nothing of
-// ours sets MXCSR; a start-up that left another value stops here, as a word
-// that does not read back does. x86 alone: an ARM64 host reads FPCR at this
-// step and stops unless it is the default (RequireDefaultFpcr,
-// hook/stackwatch.h; call 5); this file is x86-64 alone by its #error above.
+// x86-64: the x87 word set and asserted, MXCSR's control bits asserted and not
+// set (docs/x87-control-word.md 4.1, the owner's calls 6 and 7, 2026-12-06):
+// the game's arithmetic is SSE2, so it depends on MXCSR's rounding, FZ and DAZ
+// as Capcom's x87 code depended on the word; a start-up that left another
+// value stops here. ARM64 (call 5): FPCR read, logged, and a stop unless its
+// control bits are the default (RequireDefaultFpcr, hook/stackwatch.h); set never.
 void SetX87() {
 #if defined(__i386__) || defined(__x86_64__)
     std::uint16_t before = 0, after = 0;
@@ -742,8 +740,10 @@ void SetX87() {
     Log("x87: control word 0x%04X -> 0x%04X (53-bit precision, every exception masked, round to nearest, as "
         "Capcom's start-up left it); MXCSR 0x%08X, its control bits the default 0x1F80 (checked, not set)", before, after,
         mxcsr);
+#elif defined(__aarch64__)
+    RequireDefaultFpcr("the exe host's start-up, step 15");
 #else
-#error "SetX87: the exe host sets the x87 word on x86 alone; an ARM64 host calls RequireDefaultFpcr (hook/stackwatch.h) here"
+#error "SetX87: the exe host's floating-point check is written for x86 and ARM64 (os/fp_control.h)"
 #endif
 }
 

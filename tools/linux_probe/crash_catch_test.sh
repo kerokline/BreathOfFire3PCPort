@@ -22,7 +22,14 @@ mkdir -p "$out"
 # -Wno-invalid-offsetof, -Wno-unknown-pragmas: the generated header's offsetof of GameData and its clang
 # pragmas, which g++ names and clang does not. -DBOF3X_BASED=1: crash.cpp as the based ELF compiles it, the only
 # x86-64 build since stage D (a 64-bit crash.cpp that is not based is an #error).
-g++ -std=c++20 -g -O1 -Wall -Wextra -Wno-invalid-offsetof -Wno-unknown-pragmas -Isrc -I"$gen" '-D__cdecl=__attribute__((ms_abi))' -D__stdcall=     -DBOF3X_BASED=1 \
+# __cdecl per processor, as cmake/linux_target.cmake sets it: ms_abi on x86-64, empty on aarch64 (one calling
+# rule), with X0-f's two flags there (docs/arm64-linux-round.md, wave A0). CXX: the compiler (default g++).
+case $(uname -m) in
+    x86_64) abi=('-D__cdecl=__attribute__((ms_abi))') ;;
+    aarch64) abi=('-D__cdecl=' -ffp-contract=off -fsigned-char) ;;
+    *) echo "crash_catch_test.sh: no __cdecl for $(uname -m)"; exit 1 ;;
+esac
+${CXX:-g++} -std=c++20 -g -O1 -Wall -Wextra -Wno-invalid-offsetof -Wno-unknown-pragmas -Isrc -I"$gen" "${abi[@]}" -D__stdcall=     -DBOF3X_BASED=1 \
     tools/linux_probe/crash_catch_test.cpp src/hook/crash.cpp src/hook/crash_posix.cpp src/hook/log.cpp \
     src/os/posix/*.cpp src/os/file.cpp -o "$out/crash_catch_test" -lpthread -ldl || exit 1
 fail=0

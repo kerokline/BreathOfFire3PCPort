@@ -1,6 +1,6 @@
 # The wide-image round, stage D: every 64-bit build based, staged
 
-**Status:** IN REVIEW (PR #320, out of draft 2026-12-04), on both
+**Status:** DONE (merged as PR #320, 2026-12-05; as run), on both
 machines: the desktop's D0 units (WD0-r, WD0-c, WD0-x, WD0-s, and WD0-p in
 its WSL, WD1-w, WD1-s) in section 3b, its wave D2 (WD2-b, WD2-k, WD2-t,
 WD2-o-w) in section 3c, and wave D3's docs (WD3-d) in section 3d and its Windows end proof (WD3-p) in

@@ -898,6 +898,17 @@ extern "C" unsigned char __cdecl Camera_EaseAngleFB(unsigned angle_arg, unsigned
 // so no caller reads eax on either width, but the fuzz compares the
 // passthrough (map_field_objects_fuzz.cpp TestClear40), and the x86_64 half
 // costs one move: the caller's eax as the body's first argument.
+#if defined(__aarch64__)
+// The aarch64 arm, C++ (docs/arm64-linux-round.md 1.3 row 4, A1-e): Capcom's
+// eax in and out is, by AAPCS64, x0 - the first argument and the result
+// register at once - so the body gets the x0 the entry was handed and its
+// answer (that x0 with the new byte in the low eight bits) is the entry's.
+// No caller reads it (above); defined under the assembler name of the void
+// declaration (common/asm_name.h).
+extern "C" std::uint32_t __cdecl MapFieldObjects_Clear40Body(std::uint32_t eax);   // map_field_objects.cpp
+extern "C" std::uint32_t __cdecl ScriptFlags_Clear40X0(std::uint32_t eax) BOF3_ASM_NAME(ScriptFlags_Clear40);
+extern "C" std::uint32_t __cdecl ScriptFlags_Clear40X0(std::uint32_t eax) { return MapFieldObjects_Clear40Body(eax); }
+#else
 extern "C" __attribute__((naked)) void __cdecl ScriptFlags_Clear40(void) {
 #if defined(__i386__)
     asm("pushl %eax\n\t"
@@ -911,6 +922,7 @@ extern "C" __attribute__((naked)) void __cdecl ScriptFlags_Clear40(void) {
 #error "ScriptFlags_Clear40: no entry for this architecture"
 #endif
 }
+#endif
 
 // original 0x57C7C0 (PSX 0x8015CA78): bit 6 of byte 0x8034E1 - read before,
 // stored after - and bit 8 of Field_ScriptFlags, by its high byte.
