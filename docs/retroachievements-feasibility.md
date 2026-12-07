@@ -1,6 +1,6 @@
 # RetroAchievements: can the PC port run the PlayStation set?
 
-**Status:** DRAFT (2026-12-02; measured against RA game 11269's set as RALibretro cached it that day, and `main` `c06ca0a5`'s `symbols.toml`. Nothing built, nothing run in the port.)
+**Status:** DRAFT (2026-12-02; measured against RA game 11269's set as RALibretro cached it that day, and `main` `c06ca0a5`'s `symbols.toml`. Nothing built, nothing run in the port. 2026-12-07: RA's policy for recomps and decomps and the owner's calls on it, section 7; it answers section 4's step 1.)
 
 The owner asked (2026-12-02) whether this port could take part in
 [RetroAchievements](https://docs.retroachievements.org/developer-docs/) (RA)
@@ -99,7 +99,9 @@ rich-presence script reads only save-block addresses: all 5 map.
 
 1. Ask RA (the owner's to send): a native port of the PC release, reading the
    PS1 set through a translated memory view, softcore first; is that
-   acceptable, and on what terms for hardcore.
+   acceptable, and on what terms for hardcore. **Answered 2026-12-07 without
+   the ask (section 7):** acceptable in casual mode, no approval; hardcore is
+   not open yet.
 2. Pair the 25 class-C named addresses and the enemy record's two fields; that
    takes 93 of 100.
 3. Build behind a launcher toggle, off by default: `rcheevos` vendored (MIT),
@@ -112,7 +114,8 @@ The owner's expectation (2026-12-02): RA may allow a set made for the PC port,
 not this port reading the general PlayStation set. A PC-only set would be
 written against the PC's own addresses, so the translated view would not be
 needed; section 2 still shows which variables a set would watch and where they
-live.
+live. RA's policy (2026-12-07, section 7) went the other way: the existing set,
+as it is.
 
 ## 5. Another road: Recomp Achievements (RecompLauncher)
 
@@ -274,3 +277,70 @@ both sets' authors chose independently; the PSP's area and challenge
 achievements are a second tier. Nothing here is copied into the repo: the
 titles and texts are their authors' work, and the port's set will be written in
 its own words.
+
+## 7. RA's policy for recomps and decomps (2026-12-07)
+
+RA published a policy, which the owner pasted into the session on 2026-12-07.
+The owner saw it as a post in RA's Discord, in its community-news section;
+there was no website post that day, so there is no link here. Cite the website
+post when RA makes one. What it says:
+
+- Recomp and decomp developers may integrate with RA's existing sets **in
+  casual mode, from that day, with no approval process**.
+- **Casual mode only**: no hardcore unlocks are to be submitted.
+- **The existing set for the original game, as it is.**
+- Network requests carry a clear, unique User-Agent in the form
+  `Name/version (OS)`; RA's example is `Shipwright/9.3.1 (Windows 11)`.
+- Hardcore for these clients is undecided, with no date. RA points to its
+  [hardcore compliance requirements](https://docs.retroachievements.org/general/hardcore-compliance-requirements.html)
+  for those who want to prepare. That page has not been read here.
+
+Against this note:
+
+- **Section 4's step 1 is answered.** No question to RA is needed for casual
+  mode.
+- **The owner's expectation of a PC-only set (section 4) did not hold.** The
+  set is the original game's, so the PS1-shaped memory view is needed, and
+  section 2's counts (76 / 17 / 7 of 100) are the work to do.
+- **Section 1's hardcore lock-outs do not apply yet.** Quicksaves, `cheat.exp`,
+  the no-fail minigames (DIV-0188) and the input queues do not stop a casual
+  unlock.
+- **The User-Agent** would be the port's name, its version and the OS, and
+  nothing about the player.
+
+### The owner's calls (2026-12-07)
+
+1. **Three choices, one setting:** no achievements, RetroAchievements (with the
+   player's RA login), or Recomp Achievements (RecompLauncher). RA is added
+   beside Recomp Achievements; it does not replace it.
+2. **The PlayStation set (RA game 11269) is the port's set.** The owner's
+   reason: the project rebuilds the PlayStation game; the PSP's uplifts are
+   toggles and its PSP-only functions (the Gallery Mode among them, section 6)
+   are not in the port. The PSP set (RA game 3044) is not integrated.
+
+Still open after the policy and the calls:
+
+- **Identification without a PlayStation disc.** RA names a game by a hash of
+  the disc (section 1). A PSP-only install has a disc that hashes to RA game
+  3044, and a PC-CD-only install has none. How such an install loads the
+  PlayStation set, or whether RA achievements are offered there at all, is not
+  decided; the policy does not speak of it. Under call 2 the option can be
+  greyed out by source, as the launcher's other source-dependent options are.
+- **The login.** RA's client signs the player in (a user name and password
+  once, a token after that). The port needs a prompt for it, a place to keep
+  the token, the HTTP calls and the pop-ups; none of that is designed.
+- **Values, not only places** (section 3): still unchecked. No achievement has
+  been watched firing in the port.
+- **The wide image (I53)** moves memory. A translated view must follow it; the
+  `events` road does not have this cost.
+- **Both services in one build.** Recomp Achievements' licence (section 5a) was
+  read for that service alone. RA's set and the port's own list
+  ([`achievements-draft.md`](achievements-draft.md)) are different lists in
+  different words, and the setting runs one at a time; the licence has not
+  been read again for this case.
+- **The port's divergences.** A living port changes behaviour on purpose
+  ([`DIVERGENCE.md`](DIVERGENCE.md)); a condition written against the original
+  may fire differently here. Not surveyed.
+
+The first step is unchanged and now ungated: pair the class-C addresses, and
+watch the 16 save-block-only achievements against a disc-built install.
