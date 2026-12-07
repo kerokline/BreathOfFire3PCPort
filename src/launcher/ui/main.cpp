@@ -729,8 +729,9 @@ int main(int argc, char* argv[]) {
     // A windowed program started from a terminal writes its lines there; with
     // its output redirected (a script's pipe or file) nothing changes.
     bof3::os::AttachParentTerminal();
-    // api=d3d12 or api=vulkan goes to the game only when SDL says that this
-    // computer can start it (docs/sdl-gpu-s4-s5-round.md 2.1).
+    // api= goes to the game only when this computer can start it - SDL's
+    // answer, and DXVK's for Direct3D 11 off Windows - else the first API
+    // that can (docs/sdl-gpu-s4-s5-round.md 2.1, config.h ConfigApiDefault).
     bof3x::ConfigSetApiCheck(bof3x::GpuApiWhyNot);
     std::wstring named;
     std::vector<std::wstring> game_args;

@@ -49,6 +49,8 @@ struct Boxes {
     std::vector<std::string> api_items;
     std::vector<bool> api_usable;
     std::vector<std::string> api_why;
+    Api api_default = Api::kD3d11;   // ConfigApiDefault: what the game starts with when api= cannot start
+    bool api_none = false;           // no API can start on this computer
 };
 Boxes g_boxes;
 
@@ -57,7 +59,9 @@ constexpr Api kApis[] = {Api::kD3d11, Api::kD3d12, Api::kVulkan};
 constexpr bool kWindowsNames = std::filesystem::path::preferred_separator == L'\\';
 
 // Every API is listed; one this computer cannot start is grey and says why
-// (launcher/gpu_probe.h).
+// (launcher/gpu_probe.h). "(default)" marks the API the game starts with
+// when api= names none it can start (ConfigApiDefault): Direct3D 11 where it
+// can start.
 void ApiRefresh() {
     Boxes& b = g_boxes;
     if (b.api_made) return;
@@ -65,10 +69,13 @@ void ApiRefresh() {
     b.api_items.clear();
     b.api_usable.clear();
     b.api_why.clear();
+    b.api_default = ConfigApiDefault();
+    b.api_none = true;
     for (Api api : kApis) {
         const std::string why = GpuApiWhyNot(api);
+        if (why.empty()) b.api_none = false;
         std::string label = ConfigApiLabel(api);
-        if (api == Api::kD3d11) label += " (default)";
+        if (api == b.api_default) label += " (default)";
         b.api_items.push_back(why.empty() ? label : label + " - " + why);
         b.api_usable.push_back(why.empty());
         b.api_why.push_back(why);
@@ -389,7 +396,8 @@ void SettingsPage(Pages& p) {
 }
 
 // Settings, Graphics API: which API the game draws with. Direct3D 11 is the
-// default; the two others are the SDL GPU backend's drivers.
+// default where it can start, else the first of the others that can; the two
+// others are the SDL GPU backend's drivers.
 void GraphicsPage(Pages& p) {
     Boxes& b = g_boxes;
     ApiRefresh();
@@ -402,9 +410,11 @@ void GraphicsPage(Pages& p) {
     ComboGreyed("api", &b.api, b.api_items, b.api_usable);
     Place(Dx(9), Dy(34));
     Size(Dx(320));
-    Label("The game draws the picture with this API. Direct3D 11 is the default.\n"
-          "Select a different API only if the picture is incorrect or slow.\n"
-          "If the game does not start after you change this setting, select Direct3D 11.");
+    const std::string def = ConfigApiLabel(b.api_default);
+    Label(("The game draws the picture with this API. " + def + " is the default.\n" +
+           "Select a different API only if the picture is incorrect or slow.\n" +
+           "If the game does not start after you change this setting, select " + def + ".")
+              .c_str());
     float y = 66;
     if (!kWindowsNames) {
         Place(Dx(9), Dy(y));
@@ -412,12 +422,19 @@ void GraphicsPage(Pages& p) {
         Label("On this system, Direct3D 11 uses Vulkan through DXVK.");
         y += 12;
     }
-    // bof3x.ini can name an API whose entry is grey: the game then starts on Direct3D 11.
+    // bof3x.ini can name an API whose entry is grey: the game then starts on
+    // the default API. When no API can start, the game tries Direct3D 11 and
+    // stops with its own message.
     const std::size_t sel = b.api >= 0 && static_cast<std::size_t>(b.api) < std::size(kApis) ? b.api : 0;
-    if (!b.api_why[sel].empty()) {
+    if (b.api_none) {
         Place(Dx(9), Dy(y));
         Size(Dx(320));
-        Label(("The game uses Direct3D 11. " + b.api_why[sel]).c_str());
+        Label("No graphics API can start on this computer. The game tries Direct3D 11 and stops.");
+        y += 12;
+    } else if (!b.api_why[sel].empty()) {
+        Place(Dx(9), Dy(y));
+        Size(Dx(320));
+        Label(("The game uses " + def + ". " + b.api_why[sel]).c_str());
         y += 12;
     }
     GroupEnd();

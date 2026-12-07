@@ -247,8 +247,11 @@ struct Config {
     // The graphics API: api=d3d11|d3d12|vulkan. d3d11 sends nothing (the
     // game's default); d3d12 and vulkan send BOF3X_RENDER_API=sdlgpu with
     // BOF3X_SDLGPU_DRIVER=direct3d12 or vulkan, when the environment has
-    // neither and the machine can start that driver (ConfigSetApiCheck). Any
-    // other word is dropped to the default.
+    // neither. An API the machine cannot start (ConfigSetApiCheck) is
+    // replaced by the default API (ConfigApiDefault), so a d3d11 where DXVK
+    // cannot start sends the first SDL driver that can. Any other word is
+    // dropped to d3d11. The ini does not tell "none chosen" from d3d11: an
+    // ini with no api= line reads as d3d11, and both mean the default.
     Api api = Api::kD3d11;
     // DIV-0045 / DIV-0046 / DIV-0187: the cheats on the Cheats sub-page
     // (docs/cheats.md). The multipliers, 0..10, go out as BOF3X_EXP /
@@ -331,15 +334,24 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
 // reads ("Direct3D 11", "Direct3D 12", "Vulkan").
 const char* ConfigApiWord(Api api);
 const char* ConfigApiLabel(Api api);
-// The question ConfigApplyEnvironment asks before it sends api=d3d12 or
-// api=vulkan to the game: why this machine cannot start that API, or empty
-// when it can. The drawn launcher gives SDL's answer (launcher/gpu_probe.h);
-// with none set (the tests, the developer's launcher) every API is sent as
-// the ini has it. When the answer is a reason, nothing is sent - the game
-// starts on Direct3D 11 - and the reason is said on stderr.
+// The question ConfigApplyEnvironment asks before it sends an API to the
+// game: why this machine cannot start that API, or empty when it can. The
+// drawn launcher gives SDL's answer, and DXVK's for Direct3D 11 off Windows
+// (launcher/gpu_probe.h); with none set (the tests, the developer's launcher)
+// every API is sent as the ini has it. When the answer for api= is a reason,
+// the game gets the default API below in its place, and the reason is said
+// on stderr.
 void ConfigSetApiCheck(std::string (*why_not)(Api));
-// The API the game gets for these settings by that rule: cfg.api, or
-// Direct3D 11 when the check refuses it. It does not read the environment.
+// The default API: the first of Direct3D 11, Direct3D 12 and Vulkan that the
+// check lets start - Direct3D 11 wherever it can start, so every Windows
+// computer - or Direct3D 11 when none can (the game then stops with its own
+// message, which names the cause) or no check is set. Each API after
+// Direct3D 11 is asked only when those before it cannot start.
+Api ConfigApiDefault();
+// The API the game gets for these settings by that rule: cfg.api, or the
+// default API when the check refuses cfg.api. `why` gets the check's reason
+// whenever it refuses cfg.api, also when the default is cfg.api again (no
+// API can start). It does not read the environment.
 Api ConfigApiPlayed(const Config& cfg, std::string* why = nullptr);
 
 // The parts of an optional layer the hosted build cannot take: "exe" (the exe tables,
