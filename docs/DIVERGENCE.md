@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 252 entries, DIV-0001..0252, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 253 entries, DIV-0001..0253, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -19415,7 +19415,8 @@ designed in rather than bolted on.
   `BOF3X_SDLGPU_DRIVER=direct3d12` or `vulkan`, when the environment has
   neither. Before that it asks SDL whether the computer can start the
   driver: when it cannot, the box's entry is grey with the reason, nothing
-  is sent, and the game starts on Direct3D 11. `api=d3d11`, the default,
+  is sent, and the game starts on Direct3D 11 (since DIV-0253, on the
+  first API that can start). `api=d3d11`, the default,
   sends nothing and is the renderer of before. What a player can see
   differ under the two new entries:
   - the draw by texel (DIV-0160) is made with fixed blends in place of a
@@ -19517,3 +19518,51 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - a stop writes nothing; past the test the quotient and remainder are the x86 builds'
+
+### The launcher starts the game on the first graphics API this computer can start
+
+- **ID:** DIV-0253
+- **Date:** 2026-12-07
+- **Subsystem:** launcher
+- **Tier:** Sensible - platform only; the game's state is the same under each API
+- **Original behaviour:** the shipped port has one renderer. This project's
+  launcher (DIV-0251) sent Direct3D 11 for `api=d3d11` and for an ini with no
+  `api=` line without asking whether it can start. Where it cannot - off
+  Windows it is DXVK-native, which needs Vulkan's `depthClamp`, and the
+  Raspberry Pi 4's V3D has none - the game stopped at
+  `D3D11CreateDeviceAndSwapChain` (0x80004005). A stored Direct3D 12 or
+  Vulkan that could not start went as Direct3D 11.
+- **New behaviour:** off Windows the launcher asks DXVK whether Direct3D 11
+  can start: it loads DXVK's two libraries from its own folder, makes a
+  device as the game does, lets it go and unloads them
+  (`src/launcher/gpu_probe.cpp`, `AskDxvk`). A Direct3D 11 that cannot start
+  is grey on the Graphics API page with its reason. The default API is the
+  first of Direct3D 11, Direct3D 12 and Vulkan that can start
+  (`config.cpp`, `ConfigApiDefault`), and "(default)" marks it. A stored API
+  that cannot start, `d3d11` and no `api=` line included, goes to the game
+  as the default API; on the Pi that is `BOF3X_RENDER_API=sdlgpu` with
+  `BOF3X_SDLGPU_DRIVER=vulkan`. When none can start nothing is sent, the
+  game stops with its own message, and the page says so. Windows is
+  unchanged: Direct3D 11 is not asked there and is the default. The game
+  started without the launcher is unchanged.
+- **Rationale:** the owner's ask (2026-12-07): mark at start-up the APIs
+  that cannot run, so that a new install on the Pi reaches the title. An
+  SDL question cannot give DXVK's answer: DXVK needs `depthClamp` and passes
+  over a software device while a hardware one is present.
+- **Also in the PSX version?** No: not a question the PlayStation has.
+- **Verification:** `config_tests` `TestApiDefault` (5,440 checks, 0
+  failures). In the WSL (llvmpipe only): DXVK answers "can start"; with
+  `DXVK_FILTER_DEVICE_NAME` naming no device, with no DXVK libraries, and
+  with no Vulkan driver, each "cannot start", the page's captures read, and
+  `--check` exits 0. Windows: the page's capture byte-equal before and after
+  (`arm64-linux-round.md` section 3, "Direct3D 11 asked"). **Not verified:**
+  the Pi; a start that reaches the game with the changed default.
+- **Reversible?** Yes. `BOF3X_RENDER_API` or `BOF3X_SDLGPU_DRIVER` in the
+  environment wins over the ini, and the launcher then asks nothing.
+- **Switch:** none
+- **Default:** on
+- **Player:** never - Sensible: an API that cannot start is no choice
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the launcher's choice of API writes no game memory

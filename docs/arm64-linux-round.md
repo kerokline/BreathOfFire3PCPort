@@ -623,6 +623,28 @@ objects fail, 0 targets fail. `bof3x` is a PIE for aarch64, RUNPATH
 `$ORIGIN`, needing DXVK's two and `libSDL3.so.0`, with `R`, `R E`, `RW`,
 `RW` (`ld.lld`). Not run: that ELF on the Pi.
 
+### Direct3D 11 asked, the default follows (A3-p, 2026-12-07, the desktop and the WSL, `bf240275`; DIV-0253)
+
+The Graphics API page did not ask about Direct3D 11, so a new install on
+the Pi started DXVK and stopped. Off Windows the launcher now asks DXVK
+itself (`gpu_probe.cpp`, `AskDxvk`): its two libraries from the launcher's
+folder, `D3D11CreateDevice` as the game calls it with no device asked back,
+then unloaded. An SDL question cannot give DXVK's answer: DXVK needs
+`depthClamp` and passes over llvmpipe while a hardware device is present.
+`ConfigApiDefault` gives the first of Direct3D 11, 12 and Vulkan that can
+start; an `api=` that cannot start, `d3d11` included, goes as that default,
+and "(default)" marks it on the page. Windows asks nothing new: the page's
+captures are byte-equal before and after.
+
+- **The WSL (llvmpipe only):** Direct3D 11 "can start" in 25 ms: DXVK
+  keeps a software device when it is the only one. With
+  `DXVK_FILTER_DEVICE_NAME` naming no device: "cannot start ... 0x80004005",
+  the default moves to Vulkan, the page says why. With no DXVK libraries,
+  or with no Vulkan driver, `--check` still exits 0.
+- `config_tests`: 5,440 checks, 0 failures (46 new, `TestApiDefault`).
+- **Not verified:** the Pi (V3DV refused inside DXVK's device creation; the
+  unload after it; a start with no ini that reaches the title).
+
 ### The CI job (A3-ci, 2026-12-07, the desktop)
 
 `build.yml` has a fourth job, `linux-aarch64 (clang)`: the `linux-x86_64`

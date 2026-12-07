@@ -110,11 +110,12 @@ backlog worked through.
    Vulkan and Direct3D 12 drivers), and SDL takes the Pi's V3DV: 30 drawn frames a second in a window, the title's shots byte-equal (the Pi, the
    same day). **Trap: a headless run on the Pi now stops at the swap chain; name llvmpipe with `VK_DRIVER_FILES`**
    (round doc 3). The desktop's cross build links the whole game with the Pi's DXVK libraries
-   (`~/bof3x-dxvk-aarch64` in the WSL). **A CI job builds aarch64** (`build.yml`'s `linux-aarch64`, native on GitHub's ARM64
+   (`~/bof3x-dxvk-aarch64` in the WSL). **The launcher asks DXVK whether Direct3D 11
+   can start and the default follows** (DIV-0253; the Pi's check is owed), which answers the default-renderer call.
+   **A CI job builds aarch64** (`build.yml`'s `linux-aarch64`, native on GitHub's ARM64
    runner; its first run was not read when this was written). **Open, wave A3:** takes
    across processors (proof 3); the pace; the picture against x86-64's shots; a CI job that cross-compiles;
-   `kStackSize` 0x8000 under `BOF3X_TASKGUARD`; **the owner's call:** which renderer an aarch64 Linux build starts
-   with when the player has set none (Direct3D 11 through DXVK is the default everywhere today, and stops on the Pi 4). aarch64's
+   `kStackSize` 0x8000 under `BOF3X_TASKGUARD`; the Pi's check of DIV-0253 (the page, the default, a start with no ini). aarch64's
    `Fatal` where x86 ends in the crash reporter is ledgered as DIV-0252. The doc's own "Not verified" is its
    section 7.
 
