@@ -2,12 +2,13 @@
 
 **Status:** IN PROGRESS (2026-12-06; launched at the owner's word on branch
 `arm64/round` off `main` `94537475`, wave A0 first; section 6's calls are
-answered). Staged as a draft the same day, during the x87
+answered; **waves A0 to A2 and proof 1 have passed on the Pi**, section 3's
+"as run" passages; wave A3's takes, pace, picture and CI job are open). Staged as a draft the same day, during the x87
 round's wave X4, at the owner's word, so that it is on hand when that round
 ends. IDEAS I75 step 2. Every count below was read at `b2e8795d` (the x87
 round's tip with wave X3 merged; wave X4's two units not yet merged) unless
 it names another source. The sizes of the waves are a plan, not a
-measurement. Nothing here has been built or run.
+measurement. Sections 1 and 2 are the plan as staged; section 3's "as run" passages say what was built and run.
 
 **What the round is for:** an ARM64 Linux build of the tree that runs the
 game on the owner's Raspberry Pi 4 and gives the 64-bit builds' state hash
@@ -432,6 +433,38 @@ with clang 21.1.8; the stand-in is retired.
   `GlyphTrap` would now be reported with registers, and the `Fatal` stays
   until a run shows it.
 
+### Waves A0 and A1 on the Pi (2026-12-06, `63064121`; PR #331, the Pi's comment of 23:27 UTC)
+
+Cortex-A72, Debian 13, clang 19.1.7 and g++ 14.2.0. **Every probe of wave
+A1 passes on an ARM64 processor, at `-O0` and `-O2`.**
+
+- The list: `linux_tree.py --check --target aarch64-linux-gnu --codegen`,
+  `ok (0 files wait)`, 850 of 850 (34 min 53 s).
+- A1-t, `taskstack_probe.cpp`: 0 of 11 counted lines failed. A fault on a
+  slice reaches the handler and the task goes on; a task's rounding mode
+  crosses the switch (contract point 5).
+- A1-e, `register_entry_probe.cpp`: all 21 checks.
+- A1-m, `idiv_probe.cpp`: 19,966,934 pairs, 0 differ, C++ hash `573AB329`;
+  the machine's `sdiv` gives `0 r 5`, `0`, `-2147483648 r 0`, `-2147483648`
+  with no fault, and each C++ fault case exits 42 (DIV-0252).
+  `longjmp_probe.cpp`: `8961DF35` for both pairs.
+- A1-c, `crash_context_probe.cpp`: all 44 checks, real signals included.
+  `crash_catch_test.sh`: all 13 modes with g++ and with clang++; the read
+  report names `x0..x30`, `sp`, `pc`, `pstate`, `far 0x10`,
+  `esr 0x92000005`, "reading 0x10" and `lr` with its symbol.
+- A0-b: the native configure passes; `bof3x_compile` 1206 of 1206 objects
+  (44 min 20 s, 4 jobs).
+- **One failure, a linker's default:** `os_tests` 597 checks, 1 failed
+  (line 821, "a readable part that is not executable holds the constant").
+  GNU ld for aarch64 puts `.rodata` in the code's `R E` segment (x86-64's
+  binutils split them; `ld.lld` splits them on both), so the native `bof3x`
+  had two `PT_LOAD`s where the cross build's keeps the constants apart, and
+  "in our code" (the crash report, `task_census`) would take a constant's
+  address for code. With `-Wl,-z,separate-code` the Pi's relink passes
+  (599 checks, 0 failed). **Fixed on the desktop (`8b7f73c3`, `6219d44d`):** the aarch64
+  link of `bof3x`, `bof3x-launcher` and `os_tests` asks for it; x86-64's
+  link lines are unchanged. The Pi's relink of the game with it is owed.
+
 ### Wave A2, the first link and the first run
 
 One unit, on the Pi, one step at a time, each a stop if it fails: the link;
@@ -440,6 +473,69 @@ checks (the window, FPCR by wave X4's call 5); the self-test
 (`BOF3X_SELFTEST_ONLY=1`); the title screen headless; one route. What
 breaks here is not predictable from a compile list, so this wave has no
 size.
+
+### Wave A2 as run (2026-12-06, the Pi, `1c72137e`; PR #331, the Pi's comments of 2026-12-07 00:54 and 01:25 UTC)
+
+**The game runs on aarch64.** Each step passed; none needed a change to the
+tree.
+
+1. **The link.** `cmake --preset linux-aarch64 -DBOF3X_DXVK_BUILD=ON
+   -DSDL_X11_XTEST=OFF`, DXVK `b1a1c99a` built native by meson: `bof3x`
+   (62 MB, a PIE for aarch64, RUNPATH `$ORIGIN`), `bof3x-launcher`, DXVK's
+   two libraries, `libSDL3.so.0`. 18 min 33 s on top of the compile.
+2. **The start with no game data**, each line of `linux-build.sh start` by
+   hand (the script fixed its preset; `BOF3X_LINUX_PRESET` names it since
+   `8b7f73c3`): the ELF above 4 GB at one base from run to run, the window
+   4 GB at `0x7E00000000` (not at its hint, as `x87-arm64-probes.md` 2
+   found), the low fence, `Engine_Main` on the placed stack, the last line
+   the data `Fatal`, exit 3, no `CRASH`. The launcher's `--check` exits 0.
+3. **The self-test.** The install is the importer's, from the owner's three
+   disc images (`pc-zh`, `psx-us`, `psp-eu`; 16 min 54 s; the `orig6`
+   recipe). `BOF3X_SELFTEST_ONLY=1`: exit 0 in 3.4 s, no `FATAL`, no
+   `CRASH`. Step 15 logs `FPCR 0x0`; the bind self-test 10,088 rows;
+   snapshot, gfx_snapshot, behaviours, solo, solo battle and the quick menu
+   pass.
+4. **The title screen, through the SDL GPU backend only.** With DXVK the
+   game stops at `D3D11CreateDeviceAndSwapChain` (`0x80004005`): DXVK
+   skips the Pi 4's GPU (`V3D 4.2`, Mesa's V3DV) for the feature
+   `depthClamp` and skips llvmpipe as a software driver, so **DXVK cannot
+   run on the Pi 4**, and call 2's "first" is "only" on this machine. With
+   `BOF3X_RENDER_API=sdlgpu`: `SDL GPU (vulkan)`, the recipe to its end,
+   11 shots; frame 480 shows the logo with PRESS START BUTTON.
+5. **One route.** `combat.txt`: the save loads, the recipe ends at frame
+   2620, rc 0, a state hash file written.
+
+**Not verified in this wave:** `kStackSize` 0x8000 under `BOF3X_TASKGUARD`;
+the `cache/manifest.toml` hash on the Pi (`2539fb74...`) against an x86
+install's, which the Pi did not read further; a window on a display (every
+run was offscreen).
+
+### Proof 1 as run (2026-12-06, the Pi, `1c72137e`; PR #331, the Pi's comment of 2026-12-07 02:29 UTC)
+
+**The aarch64 build computes the x86-64 builds' game on the ten routes.**
+References: the laptop's `linux-narrow` set (the narrow ELF at `1ee0bf5d`,
+2026-12-03, `orig6`'s settings; `SHA256SUMS` passes on the Pi). Runs: the
+Pi's ELF, `BOF3X_RENDER_API=sdlgpu`, `BOF3X_OPT=none BOF3X_LAYERING=0
+BOF3X_SCALE=2`, the 179 skip ranges (list hash `AFD29A9A` on both sides),
+headless, dummy sound. Every run ended `done`, no `CRASH`, no `FATAL`.
+
+- **Byte-identical, 8 of 10:** combat, caughFish, field_menu, menu_screens,
+  dragonTransform, cutsceneAndNue, masterAndManillo, whelpBoss (13,163
+  ticks; it needs `--minutes 40` on the Pi, 12 min 52 s).
+- **worldMapAndAreaTransition:** identical on all 2,113 compared ticks; the
+  Pi's file holds 31 more, taken after the recipe's end before the harness
+  stopped the game.
+- **shop:** identical but for the jingle window of `state-hash.md` 6 (9
+  pages, ticks 2672 to 2755; identical before, and on all 381 ticks from
+  2756). **The window opens 40 ticks earlier on the Pi** (the laptop 2712,
+  the desktop 2713) and ends in the same place. DIV-0201's transition
+  follows the sound device's real time, so a slower machine placing it
+  earlier fits the known cause; that cause is not proved on the Pi. A
+  check of `shop` across machines reads the window from 2672.
+
+Proof 2 (the arithmetic) passed as A0-x. Proof 4 (the x86 builds unmoved)
+is the desktop's at each merge. **Open, wave A3:** proof 3 (takes across
+processors), the pace, the picture against x86-64's shots, the CI job.
 
 ### Wave A3, the proof and the picture
 

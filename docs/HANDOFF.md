@@ -2,7 +2,7 @@
 
 **Status:** IN PROGRESS (2026-12-06: `main` is `94537475`, the PR #324 merge (the x87 round); the one open pull request is the draft PR #331
 (`gh pr list`, 2026-12-06); the ARM64 Linux round is launched on branch `arm64/round`, that PR's, its waves
-A0 and A1 merged into it on the desktop, nothing yet run on ARM64; the last published release is `v0.1.1-beta.2`, 2026-11-28. Rewritten on 2026-12-06: the
+A0 to A2 and proof 1 passed, the game running on the Pi (item 4); the last published release is `v0.1.1-beta.2`, 2026-11-28. Rewritten on 2026-12-06: the
 paragraph, items 1 to 5 and "In flight" are new; items 6 onward are as on 2026-12-04 but for lines found false.)
 [`STATUS.md`](STATUS.md) says where the project stands. This file is what to
 pick up, how, and the traps already paid for. It **points at evidence rather
@@ -94,20 +94,23 @@ backlog worked through.
    A0 the preparation (A0-l the Pi's list committed, A0-c the asm census, A0-b a `linux-aarch64` preset, A0-x the
    native arithmetic, A0-r the references), A1 the seams of section 1.3 (the task switch, the CPU context and crash
    catcher, the 14 register entries, the host and the placed stack, the rest), A2 the first link and run on the Pi,
-   A3 the proof and the picture. **State (2026-12-06, the round's tip `361f79c3` and the record after it):**
-   waves A0 and A1 are merged into `arm64/round` (section 3, "as run", three passages). On the tip
-   `analysis/arm64_standings.tsv` has `needs_form` 0 (from 76) and `analysis/linux_tree_aarch64.tsv` 0 files (from
-   28; 850 of 850 compile for aarch64 with the Pi's sysroot in the desktop's WSL, `~/bof3x-sysroot-aarch64`); i686
-   `codegen_same.py` against the base 0 of 1,149 differ; the 32 python steps of `checks.yml` pass. **Nothing of
-   ours has run on an ARM64 processor**: the desktop has none. **Next:** the Pi runs the probes whose commands are
-   on PR #331 (taskstack, register_entry, idiv, longjmp, crash_context, `crash_catch_test.sh`, the native OS seam
-   suite), and makes the first native build: wave A2. The Pi remade its sysroot with the new `cmake/linux_sysroot.sh`
-   the same evening (in the desktop's WSL at `~/bof3x-sysroot-aarch64`, the first one beside it as `-old`): against
-   it the cross build compiles every object, links `bof3x-launcher`, and stops at `bof3x`'s link on DXVK's
-   `D3D11CreateDeviceAndSwapChain` alone (a cross build builds no DXVK). **Open:** `kStackSize` 0x8000 on aarch64 (the Pi measured about 4.7 KB of signal frame
-   on a slice); aarch64's `Fatal` where x86 ends in the crash reporter (the divide helpers, `GlyphTrap`) is ledgered as
-   DIV-0252 at the owner's word, 2026-12-06. The owner moved the game's saves to the Pi on 2026-12-06 for wave A2
-   (section 5). The doc's own "Not verified" is its section 7.
+   A3 the proof and the picture. **State (2026-12-06, late; the round's tip after `8b7f73c3`):** **the game
+   runs on aarch64 and proof 1 passes.** Waves A0 and A1 are merged into `arm64/round`; on the Pi (section 3's "as
+   run" passages; PR #331's comments) every wave A1 probe passes at `-O0` and `-O2`, the native link passes, the
+   self-test passes (step 15 logs `FPCR 0x0`), the title screen draws through the SDL GPU backend, and **the ten
+   routes equal the laptop's `linux-narrow` references**: 8 byte-identical, `worldMapAndAreaTransition` identical on
+   every compared tick, `shop` identical outside its jingle window, which opens at tick 2672 on the Pi. **DXVK
+   cannot run on the Pi 4** (its GPU lacks `depthClamp`), so the SDL GPU backend is the only renderer there. On the
+   desktop the tip has `needs_form` 0 and 0 files on the aarch64 list, and the cross build against the Pi's remade
+   sysroot (the WSL's `~/bof3x-sysroot-aarch64`) compiles every object and links all but `bof3x`, which wants
+   DXVK's two aarch64 libraries (`BOF3X_DXVK_LIBDIR`; the Pi has built them). **Fixed after the Pi's report
+   (`8b7f73c3`), the Pi's relink owed:** aarch64 links ask for `-z separate-code` (GNU ld there puts constants in the
+   code's segment: `os_tests` line 821); `linux-build.sh` takes `BOF3X_LINUX_PRESET`. **Open, wave A3:** takes
+   across processors (proof 3); the pace; the picture against x86-64's shots; a CI job that cross-compiles;
+   `kStackSize` 0x8000 under `BOF3X_TASKGUARD`; **the owner's call:** which renderer an aarch64 Linux build starts
+   with when the player has set none (Direct3D 11 through DXVK is the default everywhere today, and stops on the Pi 4). aarch64's
+   `Fatal` where x86 ends in the crash reporter is ledgered as DIV-0252. The doc's own "Not verified" is its
+   section 7.
 
 5. **Native macOS ARM64 (IDEAS I73), then a beta, then 1.0.** **macOS:** ARM64 macOS refuses a `__PAGEZERO` below
    4 GB, so it needs the based image ([`platform-probes.md`](platform-probes.md)), which every 64-bit build now is

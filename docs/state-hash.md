@@ -558,7 +558,9 @@ of the same tick as three runs of bytes a tick behind.
   both widths, identical on every compared tick** (combat, caughFish,
   cutsceneAndNue, dragonTransform, field_menu, masterAndManillo,
   menu_screens, whelpBoss, worldMapAndAreaTransition). `shop` reports 9
-  pages at 2,713..2,756, the jingle window; by `diff` the desktop's run at
+  pages at 2,713..2,756, the jingle window (on a slower machine it opens
+  earlier: from 2,672 on the Raspberry Pi 4, 2026-12-06, ending in the same
+  place - [`arm64-linux-round.md`](arm64-linux-round.md) 3, "Proof 1 as run"); by `diff` the desktop's run at
   both widths is identical to both `lx6` and `lx6b` on every tick before
   2,712 and from 2,757. Inside the window each run places the transition
   differently (`lx6` from 2,712, `lx6b` and the desktop's from 2,713 on
