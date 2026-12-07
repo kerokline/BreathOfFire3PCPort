@@ -799,7 +799,15 @@ SDL_GPUGraphicsPipeline* MakePipeline(SDL_GPUShader* vs, SDL_GPUShader* fs, bool
     info.primitive_type = primitive;
     info.rasterizer_state.fill_mode = SDL_GPU_FILLMODE_FILL;
     info.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_NONE;
-    info.rasterizer_state.enable_depth_clip = false;   // as Direct3D 11's DepthClipEnable FALSE
+    // Depth clip on, where Direct3D 11 has DepthClipEnable FALSE: the same
+    // pixels, and no depth clamp to ask of the device (TryDevice). No pipeline
+    // has a depth target, and every vertex shader here writes 0 <= z <= w with
+    // w > 0 (kSceneVertex clamps z to 0..1 and scales it by w; kPresentVertex
+    // writes z 0, w 1), so the clip against z cuts nothing a clamp would keep.
+    // SDL's Vulkan driver makes clip off a depth clamp, which needs the device
+    // feature depthClamp; the Raspberry Pi 4's V3D has none, and SDL passed
+    // over it for llvmpipe (docs/arm64-linux-round.md).
+    info.rasterizer_state.enable_depth_clip = true;
     info.multisample_state.sample_count = SDL_GPU_SAMPLECOUNT_1;
     info.target_info.color_target_descriptions = &target;
     info.target_info.num_color_targets = 1;
@@ -1529,12 +1537,41 @@ bool DriverBuilt(const char* name) {
     return false;
 }
 
+// SDL_CreateGPUDevice's properties (SDL_gpu.c, SDL_GPU_FillProperties: a
+// shader format's property for each format given, the checks, the driver's
+// name), and depth clamping declined: MakePipeline draws with depth clip on,
+// so the device is not asked for Vulkan's depthClamp, which SDL otherwise
+// asks of every device and refuses one without.
+SDL_GPUDevice* CreateDeviceWith(SDL_GPUShaderFormat formats, bool debug, const char* driver) {
+    static const struct {
+        SDL_GPUShaderFormat format;
+        const char* property;
+    } kFormatProperties[] = {
+        {SDL_GPU_SHADERFORMAT_PRIVATE, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_PRIVATE_BOOLEAN},
+        {SDL_GPU_SHADERFORMAT_SPIRV, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN},
+        {SDL_GPU_SHADERFORMAT_DXBC, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXBC_BOOLEAN},
+        {SDL_GPU_SHADERFORMAT_DXIL, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXIL_BOOLEAN},
+        {SDL_GPU_SHADERFORMAT_MSL, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_MSL_BOOLEAN},
+        {SDL_GPU_SHADERFORMAT_METALLIB, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_METALLIB_BOOLEAN},
+    };
+    const SDL_PropertiesID props = SDL_CreateProperties();
+    if (!props) return nullptr;   // SDL's error stands, and CreateDevice names it
+    for (const auto& f : kFormatProperties)
+        if (formats & f.format) SDL_SetBooleanProperty(props, f.property, true);
+    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, debug);
+    if (driver) SDL_SetStringProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING, driver);
+    SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_DEPTH_CLAMPING_BOOLEAN, false);
+    SDL_GPUDevice* device = SDL_CreateGPUDeviceWithProperties(props);
+    SDL_DestroyProperties(props);
+    return device;
+}
+
 SDL_GPUDevice* TryDevice(SDL_GPUShaderFormat formats, bool debug, const char* driver) {
-    SDL_GPUDevice* device = SDL_CreateGPUDevice(formats, debug, driver);
+    SDL_GPUDevice* device = CreateDeviceWith(formats, debug, driver);
     if (!device && debug) {
         bof3::Log("render: no SDL GPU device%s%s with its checks on (%s), retrying without", driver ? " of driver " : "",
                   driver ? driver : "", SDL_GetError());
-        device = SDL_CreateGPUDevice(formats, false, driver);
+        device = CreateDeviceWith(formats, false, driver);
     }
     return device;
 }

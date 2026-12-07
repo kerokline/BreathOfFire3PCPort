@@ -56,8 +56,22 @@ Answer Ask(Api api) {
         a.why = "This computer has no " + label + " device that the game can use.";
         return a;
     }
+    // The game's question (render_sdlgpu.cpp, CreateDeviceWith): the shader
+    // form, the driver, and depth clamping declined - the game draws with
+    // depth clip on - so that a device without Vulkan's depthClamp (the
+    // Raspberry Pi 4's V3D) is not refused here and taken by the game.
     const Uint64 t0 = SDL_GetPerformanceCounter();
-    const bool can = SDL_GPUSupportsShaderFormats(driver.format, driver.name);
+    bool can = false;
+    if (const SDL_PropertiesID props = SDL_CreateProperties()) {
+        SDL_SetBooleanProperty(props, driver.format == SDL_GPU_SHADERFORMAT_DXBC ? SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXBC_BOOLEAN
+                                                                                : SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN,
+                               true);
+        SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, false);
+        SDL_SetStringProperty(props, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING, driver.name);
+        SDL_SetBooleanProperty(props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_DEPTH_CLAMPING_BOOLEAN, false);
+        can = SDL_GPUSupportsProperties(props);
+        SDL_DestroyProperties(props);
+    }
     a.ms = static_cast<double>(SDL_GetPerformanceCounter() - t0) * 1000.0 /
            static_cast<double>(SDL_GetPerformanceFrequency());
     if (!video_was_up) SDL_QuitSubSystem(SDL_INIT_VIDEO);
