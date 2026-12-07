@@ -107,8 +107,10 @@ backlog worked through.
    (`8b7f73c3`), the Pi's relink owed:** aarch64 links ask for `-z separate-code` (GNU ld there puts constants in the
    code's segment: `os_tests` line 821); `linux-build.sh` takes `BOF3X_LINUX_PRESET`. **SDL GPU no longer asks for
    `depthClamp`** (A3-d, 2026-12-07: depth clip on, 222 of 222 shots byte-equal before and after on the desktop's
-   Vulkan and Direct3D 12 drivers), so SDL can take the Pi's V3DV where it fell to llvmpipe at 15.9 frames a
-   second; the Pi's confirming run is owed. **A CI job builds aarch64** (`build.yml`'s `linux-aarch64`, native on GitHub's ARM64
+   Vulkan and Direct3D 12 drivers), and SDL takes the Pi's V3DV: 30 drawn frames a second in a window, the title's shots byte-equal (the Pi, the
+   same day). **Trap: a headless run on the Pi now stops at the swap chain; name llvmpipe with `VK_DRIVER_FILES`**
+   (round doc 3). The desktop's cross build links the whole game with the Pi's DXVK libraries
+   (`~/bof3x-dxvk-aarch64` in the WSL). **A CI job builds aarch64** (`build.yml`'s `linux-aarch64`, native on GitHub's ARM64
    runner; its first run was not read when this was written). **Open, wave A3:** takes
    across processors (proof 3); the pace; the picture against x86-64's shots; a CI job that cross-compiles;
    `kStackSize` 0x8000 under `BOF3X_TASKGUARD`; **the owner's call:** which renderer an aarch64 Linux build starts

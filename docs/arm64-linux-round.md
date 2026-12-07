@@ -586,6 +586,43 @@ and driver. Direct3D 11 keeps `DepthClipEnable FALSE`.
   script does with a sysroot), and a release artefact only when the owner
   calls for one.
 
+### A3-d on the Pi, and the pace (2026-12-07, the Pi, `58257a0d`; PR #331, its comment of 10:43 UTC)
+
+Native build, GNU ld, DXVK built.
+
+- **The device.** In a Wayland window with no driver forced: `SDL GPU
+  driver vulkan ..., device "V3D 4.2.14.0", its driver "V3DV Mesa"`.
+- **The title's 11 shots:** byte-equal with the experiment's on V3DV; with
+  llvmpipe forced, byte-equal with the tree's before the change.
+- **The pace, `bridgeWalk` in a window on V3DV:** 30.01 drawn a second
+  (minimum 29), 6.14 ms a draw on average; the logic 30.03 a second at
+  0.47 ms. Wave A3's pace item, with a picture.
+- **The launcher:** "Vulkan can start on this computer". The page still
+  offers Direct3D 11 as the default, which cannot start on the Pi 4.
+- **`-z separate-code`:** `bof3x` and the launcher have `R`, `R E`, `R`,
+  `RW`. `linux-build.sh` with the preset named: `selftest` 329 checks, 0
+  failed; `start` ends at the data `Fatal`.
+- **`combat`'s hash on the new layout:** identical on all 2,602 compared
+  ticks with the Pi's proof 1 run and with the laptop's `linux-narrow`.
+- **A trap, new with A3-d: a headless run on the Pi stops at start-up.**
+  With SDL's offscreen video (`input_run.py` without `--window`) SDL now
+  takes V3D too, and `SDL_ClaimWindowForGPUDevice` fails
+  (`vkCreateSwapchainKHR VK_ERROR_OUT_OF_DEVICE_MEMORY`). Before A3-d those
+  runs fell to llvmpipe, which is how proof 1 ran. **The call (the
+  coordinator's): the game does not change.** A headless run on the Pi
+  names the software driver,
+  `VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json`; a player's run
+  has a window. The harness does not force it for every Linux machine: that
+  would move what the laptop's headless runs draw with.
+
+**The desktop's cross build, whole (the same day, `51b168ba`).** With the
+Pi's two DXVK libraries (`dxvk-native` 3.1.1 built on the Pi at `58257a0d`;
+sha256 `c6f6fc2c...95c288` and `bdee63b9...37ece8`, as the Pi posted) named
+by `BOF3X_DXVK_LIBDIR` and the remade sysroot: the configure passes, 0
+objects fail, 0 targets fail. `bof3x` is a PIE for aarch64, RUNPATH
+`$ORIGIN`, needing DXVK's two and `libSDL3.so.0`, with `R`, `R E`, `RW`,
+`RW` (`ld.lld`). Not run: that ELF on the Pi.
+
 ### The CI job (A3-ci, 2026-12-07, the desktop)
 
 `build.yml` has a fourth job, `linux-aarch64 (clang)`: the `linux-x86_64`
