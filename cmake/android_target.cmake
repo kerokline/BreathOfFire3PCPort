@@ -50,7 +50,7 @@ add_link_options(-Wl,-z,max-page-size=16384)
 # SDL as a shared library: SDLActivity loads libSDL3.so by name before
 # libmain.so. The GPU API with its Vulkan driver, which is the game's renderer
 # (docs/android-round.md, "Calls that already stand"); the 2D renderer with
-# OpenGL ES behind it.
+# OpenGL ES behind it, which the GPU and pad probe writes its answers with.
 include(FetchContent)
 set(SDL_SHARED ON CACHE BOOL "" FORCE)
 set(SDL_STATIC OFF CACHE BOOL "" FORCE)
@@ -88,14 +88,23 @@ endif()
 message(STATUS "bof3x Android: ${ANDROID_ABI}, API ${ANDROID_PLATFORM_LEVEL}, SDL ${BOF3X_SDL_TAG} from ${SDL3_SOURCE_DIR}")
 
 # libmain.so: which small program is SDL_main. "empty" is the build's own
-# check (N0-b). Nothing else is built until the game is a library.
-set(BOF3X_ANDROID_MAIN "empty" CACHE STRING "Android: the SDL_main libmain.so holds (empty)")
-set_property(CACHE BOF3X_ANDROID_MAIN PROPERTY STRINGS empty)
+# check (N0-b); "gpu_pad_probe" is the SDL GPU and gamepad probe (N0-p's
+# second half; docs/sdl-gpu-s4-s5-round.md 5E). Nothing else is built until
+# the game is a library.
+set(BOF3X_ANDROID_MAIN "empty" CACHE STRING "Android: the SDL_main libmain.so holds (empty, gpu_pad_probe)")
+set_property(CACHE BOF3X_ANDROID_MAIN PROPERTY STRINGS empty gpu_pad_probe)
 if(BOF3X_ANDROID_MAIN STREQUAL "empty")
   set(_bof3x_main_source "${CMAKE_CURRENT_LIST_DIR}/../android/native/sdl_main_empty.cpp")
+elseif(BOF3X_ANDROID_MAIN STREQUAL "gpu_pad_probe")
+  set(_bof3x_main_source "${CMAKE_CURRENT_LIST_DIR}/../android/native/gpu_pad_probe.cpp")
 else()
-  message(FATAL_ERROR "BOF3X_ANDROID_MAIN is '${BOF3X_ANDROID_MAIN}': it is empty")
+  message(FATAL_ERROR "BOF3X_ANDROID_MAIN is '${BOF3X_ANDROID_MAIN}': it is empty or gpu_pad_probe")
 endif()
 add_library(main SHARED "${_bof3x_main_source}")
 target_compile_options(main PRIVATE -Wall -Wextra -Werror=return-type)
 target_link_libraries(main PRIVATE SDL3::SDL3-shared log)
+if(BOF3X_ANDROID_MAIN STREQUAL "gpu_pad_probe")
+  # The SDL GPU backend's committed SPIR-V (src/render/shaders_spirv.h), and
+  # nothing else of src/.
+  target_include_directories(main PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../src")
+endif()

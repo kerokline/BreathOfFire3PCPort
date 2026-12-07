@@ -10,8 +10,9 @@
 //     tree, and libmain.so.
 //   The manifest is SDL's, with the app's names; there is no Java of ours.
 //
-// One app per flavour, each with its own libmain.so:
+// Two apps, one per flavour, each with its own libmain.so:
 //   empty        an empty SDL_main (android/native/sdl_main_empty.cpp)
+//   gpuPadProbe  the SDL GPU and gamepad probe (android/native/gpu_pad_probe.cpp)
 // The application ids under org.bof3x.tmp are temporary: the app's id is the
 // owner's to choose (docs/android-round.md section 6, call 5).
 //
@@ -77,6 +78,12 @@ android {
             applicationId "org.bof3x.tmp.empty"
             resValue "string", "app_name", "bof3x (empty SDL_main)"
             externalNativeBuild { cmake { arguments "-DBOF3X_ANDROID_MAIN=empty" } }
+        }
+        gpuPadProbe {
+            dimension 'main'
+            applicationId "org.bof3x.tmp.gpupadprobe"
+            resValue "string", "app_name", "bof3x GPU and pad probe"
+            externalNativeBuild { cmake { arguments "-DBOF3X_ANDROID_MAIN=gpu_pad_probe" } }
         }
     }
     sourceSets {
