@@ -115,8 +115,7 @@ backlog worked through.
    **A CI job builds aarch64** (`build.yml`'s `linux-aarch64`, native on GitHub's ARM64
    runner; its first run was not read when this was written). **Proof 3 (the takes across processors) passes both ways, and frame 900
    of the ten routes is one picture on the Pi, the laptop and 64-bit Windows but for rounding** (round doc 3).
-   **Open, wave A3:** `kStackSize` 0x8000 under `BOF3X_TASKGUARD`; the picture on the Pi's own GPU;
-   the Pi's check of DIV-0253 (the page, the default, a start with no ini). aarch64's
+   **Open, wave A3:** `kStackSize` 0x8000 under `BOF3X_TASKGUARD`; DIV-0253's start with no ini on the Pi (its page is checked). aarch64's
    `Fatal` where x86 ends in the crash reporter is ledgered as DIV-0252. The doc's own "Not verified" is its
    section 7.
 

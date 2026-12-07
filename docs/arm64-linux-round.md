@@ -662,9 +662,19 @@ captures are byte-equal before and after.
   pixels by 9 to 16, where the laptop's value is the Windows one. Laptop
   against Windows: 21 to 35 % of the pixels, by 7 at most. No region
   differs. The cause of the Pi's single pixels is not proved (the two
-  llvmpipe builds differ: LLVM 19 at 128 bits, LLVM 21 at 256 bits). Not
-  compared: V3D on these routes. The pictures are the owner's, not the
-  repository's.
+  llvmpipe builds differ: LLVM 19 at 128 bits, LLVM 21 at 256 bits). The
+  pictures are the owner's, not the repository's.
+- **The same frames on the Pi's own GPU** (V3D, in a Wayland window,
+  `942de3f5`; hashes equal to the reference): 10 to 18 % of the pixels
+  differ from the Windows picture by a few levels, and 10 to 25 pixels a
+  frame differ by more than 8 from both the Windows and the laptop's
+  picture (200 in the ten frames, 113 the largest). Each of the 200 is a
+  single pixel; 194 have the value of a pixel beside them in the Windows
+  picture, so V3D takes the texel or the edge one step over there. 6 are
+  not explained. No region differs.
+- **The Pi's check of DIV-0253** (the owner's picture of the page): Direct3D
+  11 is grey, Vulkan is the default, the game uses Vulkan. The reason ran
+  past the box's edge; the sentences are shorter since `a593c3af`.
 
 ### The CI job (A3-ci, 2026-12-07, the desktop)
 
