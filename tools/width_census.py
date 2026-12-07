@@ -2239,6 +2239,9 @@ def based_main(a, sites):
 #                   arm's file:line
 #   windows         (c) the file or the arm is Windows only: `where` names the
 #                   guard or the build list that keeps it out of a Linux build
+#   android         the file or the arm is the Android build's alone: `where`
+#                   names the guard or the build list that keeps it out of a
+#                   Linux build (an Android aarch64 build takes it)
 #   arm64_form      the block is itself the aarch64 form (in an
 #                   `#elif defined(__aarch64__)` arm)
 #   no_instruction  the template holds no instruction (an empty barrier, an
@@ -2254,7 +2257,7 @@ def based_main(a, sites):
 
 ARM64_STANDINGS = 'analysis/arm64_standings.tsv'
 ARM64_HDR = ['kind', 'file', 'line', 'detail', 'token', 'expr', 'standing', 'where', 'why']
-ARM64_KINDS = ('needs_form', 'other_arm', 'windows', 'arm64_form', 'no_instruction')
+ARM64_KINDS = ('needs_form', 'other_arm', 'windows', 'arm64_form', 'no_instruction', 'android')
 ARM64_UNITS = ('A1-t', 'A1-c', 'A1-e', 'A1-h', 'A1-m')
 # The preprocessor's view of an aarch64 Linux build (the based image: every
 # 64-bit tree is based since stage D). A macro in neither set is unknown, and

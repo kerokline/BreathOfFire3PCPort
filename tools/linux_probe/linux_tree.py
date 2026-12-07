@@ -114,6 +114,12 @@ LINUX_ONLY = (
     ('src/render/render_window_sdl.cpp', 'R9: SwapChainWindow and WindowClientSize over the SDL window'),
     ('src/render/render_sdlgpu.cpp', "the SDL GPU render backend (docs/sdl-gpu-round.md): in no Windows list; CMake's BOF3X_SDLGPU adds it there"),
 )
+# Files of the Android build alone (docs/android-round.md 8.4, seam 2): each refuses any other target by an #error,
+# and only cmake/android_target.cmake's library takes it. sources() gives them for an Android target alone; neither
+# the Windows list nor the Linux one (cmake_list below) holds them.
+ANDROID_ONLY = (
+    ('src/hook/android_start.cpp', "N1-so: SDL_main, the one-process start (the launcher's steps, then the game's)"),
+)
 # Files of the Direct3D 11 renderer alone (docs/sdl-gpu-s4-s5-round.md 5A; docs/android-round.md 1.3, seam 1): a
 # build configured with -DBOF3X_D3D11=OFF leaves them out (--cmake-list ... --no-d3d11), and --no-d3d11 leaves them
 # out of the probe. Every other file compiles in that build with BOF3X_D3D11=0 and no DXVK header.
@@ -170,7 +176,7 @@ def gen_headers(work):
 
 def sources():
     out = []
-    windows_only = {f for f, _ in WINDOWS_ONLY}
+    windows_only = {f for f, _ in WINDOWS_ONLY} | (set() if android(TARGET) else {f for f, _ in ANDROID_ONLY})
     for d, _, fs in os.walk(os.path.join(ROOT, 'src')):
         for f in fs:
             rel = os.path.relpath(os.path.join(d, f), ROOT).replace('\\', '/')
@@ -478,6 +484,9 @@ def main():
     gone = [f for f, _ in LINUX_ONLY if not os.path.isfile(os.path.join(ROOT, f))]
     if gone:
         sys.exit('linux_tree: LINUX_ONLY names a file that does not exist: ' + ', '.join(gone))
+    gone = [f for f, _ in ANDROID_ONLY if not os.path.isfile(os.path.join(ROOT, f))]
+    if gone:
+        sys.exit('linux_tree: ANDROID_ONLY names a file that does not exist: ' + ', '.join(gone))
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as ex:
         res = dict(ex.map(compile_one, [(f, flags, dxvk) for f in files]))
     bad = {f: (reason(e), len(e)) for f, e in res.items() if e}

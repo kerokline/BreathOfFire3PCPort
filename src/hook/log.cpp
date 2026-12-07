@@ -12,6 +12,9 @@
 
 #include "hook/statehash.h"
 #include "os/os.h"
+#if defined(__ANDROID__)
+#include "os/android.h"
+#endif
 
 namespace bof3 {
 namespace {
@@ -224,6 +227,15 @@ void Fatal(const char* fmt, ...) {
     va_start(ap, fmt);
     int n = Format(buf, sizeof buf, fmt, ap);
     va_end(ap);
+#if defined(__ANDROID__)
+    // Android (docs/android-round.md 8.4): the system log first, which a tool
+    // reads when the log's file is not open or not writable. Before the start
+    // has set the environment (a static initialiser, run in the activity's
+    // onCreate) nothing more: no log of its own yet, and the environment's
+    // guard (os/android.h) would stop a read of BOF3X_SELFTEST_ONLY below.
+    os::SystemLog(true, buf);
+    if (!os::EnvironmentIsSet()) os::EndProcess(3);
+#endif
     if (g_log == os::kNoFile) {
         // Before DllMain's LogOpen: a namespace-scope table of the DLL's CRT
         // start-up that placed a code VA (bind.cpp). The log is opened here, as
@@ -235,7 +247,14 @@ void Fatal(const char* fmt, ...) {
     Write("\r\n", 2);
     LogFlush();
     StateHash_Flush();   // EndProcess below flushes no stdio buffer
+#if defined(__ANDROID__)
+    // No box in a run the harness started (an exit file is set): nobody is
+    // there to press it, and the run's end is the exit file's code 3.
+    if (os::GetEnv("BOF3X_SELFTEST_ONLY", nullptr, 0) == 0 && !os::ExitFileIsSet())
+        os::ShowMessage("bof3x", buf, true, true);
+#else
     if (os::GetEnv("BOF3X_SELFTEST_ONLY", nullptr, 0) == 0) os::ShowMessage("bof3x", buf, true, true);
+#endif
     os::EndProcess(3);
 }
 

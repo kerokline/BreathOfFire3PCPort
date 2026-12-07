@@ -22,6 +22,38 @@
 
 namespace bof3::os {
 
+#if defined(__ANDROID__)
+// Android (docs/android-round.md 9.3, seam 4): bionic declares sem_open and
+// does not implement it, and the game runs in one process with its driver
+// outside the device (adb), so a named event has nobody to set or read it.
+// Its two users are a driver on the same machine: the unattended marker (step
+// 17 of hook/exe_host_steps.h, which tools/recipe_saves.py reads on Windows)
+// and BOF3X_SHOT_WAIT's release (hook/input_script.cpp). On Android the start
+// skips step 17 with a log line and refuses BOF3X_SHOT_WAIT by name
+// (hook/exe_host_posix.cpp, hook/android_start.cpp). So no event is ever made
+// here: CreateNamedEvent gives the header's failure, null with ENOSYS
+// (LastError 38), which a caller turns into its own Fatal; and the three
+// calls that take an event have no event to be given.
+struct NamedEvent {};
+
+NamedEvent* CreateNamedEvent(const char*) noexcept {
+    errno = ENOSYS;
+    return nullptr;
+}
+
+void CloseNamedEvent(NamedEvent*) noexcept {}   // no event was made (CreateNamedEvent)
+
+void ResetNamedEvent(NamedEvent*) noexcept {}   // no event was made (CreateNamedEvent)
+
+bool WaitNamedEvent(NamedEvent*, std::uint32_t) noexcept {
+    errno = ENOSYS;   // no event was made (CreateNamedEvent): nothing can set one
+    return false;
+}
+
+const char* NamedEventWaitWay() noexcept {
+    return "none: Android's C library declares sem_open and does not implement it";
+}
+#else
 struct NamedEvent {
     sem_t* sem;
     std::string name;   // "/<name>", for sem_unlink
@@ -119,5 +151,6 @@ const char* NamedEventWaitWay() noexcept {
     return "a poll each millisecond against the monotonic clock";
 #endif
 }
+#endif  // !__ANDROID__
 
 }  // namespace bof3::os

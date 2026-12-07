@@ -2,6 +2,9 @@
 
 #include "os/thread.h"
 #include "os/os.h"
+#if defined(__ANDROID__)
+#include "os/android.h"
+#endif
 
 #include <atomic>
 #include <pthread.h>
@@ -48,6 +51,15 @@ Thread StartThread(void (*fn)(void*), void* arg) {
 
 bool ThreadEnded(Thread t) { return t && static_cast<Start*>(t)->ended.load(std::memory_order_acquire); }
 
+#if defined(__ANDROID__)
+// Fatal's end (code 3) and every other: the harness's exit file first, when
+// the run names one (os/android.h).
+void EndProcess(std::uint32_t code) {
+    ExitFileWrite(static_cast<int>(code));
+    _exit(static_cast<int>(code));
+}
+#else
 void EndProcess(std::uint32_t code) { _exit(static_cast<int>(code)); }
+#endif
 
 }  // namespace bof3::os

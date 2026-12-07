@@ -13,9 +13,52 @@
 #include <sys/syscall.h>
 #include <unistd.h>
 
+#if defined(__ANDROID__)
+#include "os/android.h"
+#include "os/thread.h"
+
+#include <android/log.h>
+#include <atomic>
+#include <cstdio>
+#endif
+
 namespace bof3::os {
 
+#if defined(__ANDROID__)
+// The environment's guard (os/android.h): every static initialiser of the
+// library runs in the activity's onCreate, before SDL_main, so a read there
+// would find nothing of the settings the start sets later. A read before the
+// start says the environment is set is a stop by name, to the system log (the
+// game's log is not open that early), with Fatal's code 3.
+namespace {
+constinit std::atomic<bool> g_envSet{false};
+
+void RefuseEarlyRead(const char* name) noexcept {
+    if (g_envSet.load(std::memory_order_acquire)) return;
+    char text[512];
+    std::snprintf(text, sizeof text,
+                  "FATAL: os::GetEnv(\"%s\") was asked before the start set the environment "
+                  "(hook/android_start.cpp; os/android.h). On Android every static initialiser runs in the activity's "
+                  "onCreate, before SDL_main: a setting read there is not the player's. Read it after the start.",
+                  name ? name : "(null)");
+    SystemLog(true, text);
+    EndProcess(3);
+}
+}  // namespace
+
+void EnvironmentSetDone() noexcept { g_envSet.store(true, std::memory_order_release); }
+
+bool EnvironmentIsSet() noexcept { return g_envSet.load(std::memory_order_acquire); }
+
+void SystemLog(bool fatal, const char* text) noexcept {
+    __android_log_write(fatal ? ANDROID_LOG_FATAL : ANDROID_LOG_INFO, "bof3x", text ? text : "");
+}
+#endif
+
 std::uint32_t GetEnv(const char* name, char* buf, std::uint32_t cap) {
+#if defined(__ANDROID__)
+    RefuseEarlyRead(name);
+#endif
     const char* v = std::getenv(name);
     if (!v) return 0;
     const std::size_t n = std::strlen(v);
@@ -25,6 +68,9 @@ std::uint32_t GetEnv(const char* name, char* buf, std::uint32_t cap) {
 }
 
 std::uint32_t GetEnvW(const wchar_t* name, wchar_t* buf, std::uint32_t cap) {
+#if defined(__ANDROID__)
+    if (!g_envSet.load(std::memory_order_acquire)) RefuseEarlyRead(ToUtf8(name).c_str());
+#endif
     const char* v = std::getenv(ToUtf8(name).c_str());
     if (!v) return 0;
     const std::wstring w = ToWide(v);
