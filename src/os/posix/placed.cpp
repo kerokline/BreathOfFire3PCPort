@@ -5,8 +5,14 @@
 // range (os/placed.h). The switch is own_stack.cpp's: getcontext, makecontext
 // over the caller's range, swapcontext there and back; while the run is on
 // it, CurrentStack (posix/thread.cpp) answers its range (own_stack_range.h).
-// Android, which has no ucontext: own_stack.cpp's switch (stack_switch.h), a
-// first frame at the range's top and Bof3Os_StackSwitch there and back.
+// Android: a thread of its own whose stack is the range (pthread_attr_setstack),
+// and the caller waits for it. Not a switch of the calling thread's stack, as
+// on Linux: the Java runtime (ART) refuses every call into Java from a thread
+// whose stack pointer lies below the stack it recorded for that thread - SDL's
+// audio, video and pad calls go through Java - with a StackOverflowError that
+// ends the process (measured, wave N2 of docs/android-round.md: SoundSdl_Start's
+// SDL_InitSubSystem on the window's stack, x86-64 emulator, API 35). A thread
+// made on the range has the range as its stack when SDL attaches it to Java.
 #include "os/placed.h"
 
 #include <cerrno>
@@ -14,9 +20,7 @@
 #include <cstring>
 
 #if defined(__ANDROID__)
-#include <cstdint>
-
-#include "os/posix/stack_switch.h"
+#include <pthread.h>
 #else
 #include <ucontext.h>
 #endif
@@ -38,17 +42,16 @@ thread_local const StackRange* t_placed = nullptr;   // the placed stack this th
 struct Run {
     void (*fn)(void*);
     void* arg;
-    void* back;    // the caller's sp (stack_switch.h)
-    void* there;   // the placed stack's, once it switches back
+    StackRange range;
 };
 
-// The placed stack's first frame: the function, then back to the caller,
-// whose Bof3Os_StackSwitch returns. Never resumed after that.
-void Entry(void* run) noexcept {
+// The placed thread: the range is its stack, and CurrentStack answers it.
+void* Entry(void* run) noexcept {
     Run* const r = static_cast<Run*>(run);
+    t_placed = &r->range;
     r->fn(r->arg);
-    Bof3Os_StackSwitch(&r->there, r->back);
-    __builtin_trap();
+    t_placed = nullptr;
+    return nullptr;
 }
 
 #else
@@ -85,15 +88,23 @@ bool RunOnPlacedStack(void* limit, void* base, void (*fn)(void*), void* arg) noe
         return false;
     }
 #if defined(__ANDROID__)
-    // The first frame at the top rounded down to 16 (the ABI's alignment at
-    // fn's entry), as glibc's makecontext rounds it on Linux. Room for the
-    // frame is the caller's: a range smaller than a page is no stack.
-    void* const top = reinterpret_cast<void*>(reinterpret_cast<std::uintptr_t>(base) & ~std::uintptr_t{15});
-    Run r{fn, arg, nullptr, nullptr};
-    const StackRange range{limit, base};
-    t_placed = &range;
-    Bof3Os_StackSwitch(&r.back, StackFirstFrame(top, &Entry, &r));
-    t_placed = nullptr;
+    // The whole range is the thread's stack; bionic keeps the thread's own
+    // block and TLS in a mapping of its own when the caller gives the stack.
+    // The calling thread waits: one thread runs at a time, as on Linux.
+    Run r{fn, arg, StackRange{limit, base}};
+    pthread_attr_t attr;
+    int e = pthread_attr_init(&attr);
+    if (e == 0) {
+        e = pthread_attr_setstack(&attr, limit, static_cast<std::size_t>(static_cast<char*>(base) - static_cast<char*>(limit)));
+        pthread_t th;
+        if (e == 0) e = pthread_create(&th, &attr, &Entry, &r);
+        pthread_attr_destroy(&attr);
+        if (e == 0) e = pthread_join(th, nullptr);
+    }
+    if (e != 0) {
+        errno = e;
+        return false;
+    }
     return true;
 #else
     Run r{fn, arg, {}, {}};
