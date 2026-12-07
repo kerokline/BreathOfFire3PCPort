@@ -16,6 +16,11 @@ ndk="${ANDROID_NDK_HOME:-$(ls -d "$sdk"/ndk/* | sort -V | tail -1)}"
 bt="$(ls -d "$sdk"/build-tools/* | sort -V | tail -1)"
 plat="$(ls -d "$sdk"/platforms/android-[0-9]* | sort -V | tail -1)"
 tc="$(ls -d "$ndk"/toolchains/llvm/prebuilt/*/bin | head -1)"
+# On Windows (Git Bash) d8 and apksigner are .bat files and there may be no zip: the
+# JDK's jar adds the files then.
+d8="$bt/d8"; [ -f "$d8" ] || d8="$bt/d8.bat"
+apksigner="$bt/apksigner"; [ -f "$apksigner" ] || apksigner="$bt/apksigner.bat"
+if command -v zip >/dev/null 2>&1; then add() { zip -q -r "$@"; }; else add() { jar --update --file "$@"; }; fi
 echo "NDK $ndk"
 echo "build-tools $bt"
 echo "platform $plat"
@@ -42,14 +47,14 @@ done
 javac -source 8 -target 8 -Xlint:-options -cp "$plat/android.jar" -d "$out/obj" \
     "$here/android/src/org/bof3x/probe/ProbeActivity.java"
 # shellcheck disable=SC2046
-"$bt/d8" --lib "$plat/android.jar" --min-api 26 --output "$out/dex" $(find "$out/obj" -name '*.class')
+"$d8" --lib "$plat/android.jar" --min-api 26 --output "$out/dex" $(find "$out/obj" -name '*.class')
 "$bt/aapt2" link -o "$out/base.apk" --manifest "$here/android/AndroidManifest.xml" -I "$plat/android.jar" \
     --min-sdk-version 26 --target-sdk-version 35 --version-code 1 --version-name 1
-(cd "$out" && cp dex/classes.dex . && zip -q base.apk classes.dex && zip -q -r base.apk lib)
+(cd "$out" && cp dex/classes.dex . && add base.apk classes.dex && add base.apk lib)
 "$bt/zipalign" -f -p 4 "$out/base.apk" "$out/aligned.apk"
 # A key made here and thrown away: the app is installed by adb on a test device only.
 keytool -genkeypair -keystore "$out/probe.keystore" -storepass android -keypass android -alias probe \
     -keyalg RSA -keysize 2048 -validity 30 -dname "CN=bof3x probe" >/dev/null 2>&1
-"$bt/apksigner" sign --ks "$out/probe.keystore" --ks-pass pass:android --out "$out/lowmem_probe.apk" "$out/aligned.apk"
+"$apksigner" sign --ks "$out/probe.keystore" --ks-pass pass:android --out "$out/lowmem_probe.apk" "$out/aligned.apk"
 rm -f "$out/base.apk" "$out/aligned.apk" "$out/classes.dex" "$out/probe.keystore"
 ls -l "$out/lowmem_probe.apk" "$out"/bin/*/lowmem_probe "$out"/bin/*/window_probe
