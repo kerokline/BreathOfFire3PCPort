@@ -6,6 +6,13 @@ project(bof3x VERSION 0.1.2 LANGUAGES CXX)
 if(WIN32)
   enable_language(RC)
 endif()
+# Android (the NDK's toolchain; docs/android-round.md, unit N0-b): SDL's
+# activity and its libmain.so alone, before anything below. No game code is
+# built for Android yet.
+if(ANDROID)
+  include(cmake/android_target.cmake)
+  return()
+endif()
 
 # The version every binary carries (src/version.rc, tools/make_exe.py):
 # project(VERSION) above is the number; the tag is the release's name, which
