@@ -121,6 +121,7 @@ rule ([`README.md`](README.md)) here too.
 | I74 | Bug reports with a state attached: a player on a release sends a quicksave and a developer's build loads it at the same frame | tooling / support | MEDIUM | open 2026-11-26 (the owner, from the state-by-name round, I54); nothing built; three things to settle first - a quicksave is game data (rule 1), a stranger's file is native memory (I46), and a build that binds one more function refuses the file |
 | I75 | Android: an ARM64 build (the 111 live x87 blocks rewritten and fuzzed, the task switch, the bind table's x86 rows), then an app (a `.so` in a Java process, a second renderer backend, one process, touch, the install) | platform | LOW | open 2026-11-27 (the owner; issue #292): source counts measured, nothing built; first step two probes (the tree and low memory on a Raspberry Pi 4; low memory inside an app in the x86-64 emulator), the second of which decides whether it waits for the wide image (I53); **the Android low-memory probe run 2026-11-30** ([`platform-probes.md`](platform-probes.md)): the narrow image fits in an app's process in the emulator, so I53 is not a gate on that evidence; **the Pi's probes run 2026-12-03** ([`x87-arm64-probes.md`](x87-arm64-probes.md)): both probes pass, the tree compiles for ARM64 but 82 of 847 files, and step 1's scope grows by 27 `long double` files; 2026-12-04, the owner (PR #320, call 5; discussion #291): Android handhelds with physical controls are in 1.0, after macOS; phone apps come after 1.0 |
 | I76 | Achievements: RetroAchievements (the PlayStation set through a PS1-shaped memory view, or a PC-only set) or Recomp Achievements (RecompLauncher, `events` calls) | platform / player feature | MEDIUM | open 2026-12-02 (the owner): **measured** ([`retroachievements-feasibility.md`](retroachievements-feasibility.md)): 76 of 100 achievements read only addresses with a PC home today, 17 more need pairs named on both sides, 7 need new reading; RA's acceptance of a non-emulator client and hardcore validation are RA's to answer; Recomp Achievements compared the same day (its own licence, launcher-started, Casual not hardcore) |
+| I77 | The Western discs' second Hi/Lo payout row and number-game prize set, as a toggle | game behaviour | MEDIUM | open 2026-12-06 (the owner): **measured** ([`rom-editor-v21.md`](rom-editor-v21.md) 4), nothing built; which village object carries trigger 7 is not read |
 
 ---
 
@@ -2970,3 +2971,29 @@ _(2026-12-02) The owner expects RA to allow a PC-only set rather than this port 
 _(2026-12-02) The owner claimed the listing and its achievements. The PS1 and PSP sets were cross-referenced (feasibility doc section 6), and a first list of 87 drafted from what they share: [`achievements-draft.md`](achievements-draft.md)._
 
 _(2026-12-04) The owner renamed the draft's achievements and made two calls: speedrun boards count logic frames, and a Ranked launcher option greys the cheats out and sets a bit in the save's free tail at New Game, which the save editor clears; an unlock is Ranked only with the option on and the bit set. Draft section 9._
+
+## I77 — The Western discs' second Hi/Lo row and prize set, as a toggle
+
+**Ask (2026-12-06, the owner):** keep the Western release's second set of faerie-village casino tables as a small idea for later; maybe make its function and its rewards something the player can turn on and off.
+**Kind:** game behaviour. **Feasibility:** MEDIUM: the tables, the selector and its one writer are measured; the unknown is which village object carries field trigger 7, and so what the player does to switch.   **Gated on:** nobody.
+
+The US and EU discs carry a second Hi/Lo payout row and a second number-game prize set, straight after the first of each, and index both by the save block's `+0x1A`. The village's field trigger 7 stores 1 there, in place of the sub-kind 2 it stores on the JP disc and the PC. The JP disc and the PC have one of each table and no selector ([`rom-editor-v21.md`](rom-editor-v21.md) 4).
+
+### What already exists
+- The measurement on the JP, US and EU discs and `BOF3.exe`: both tables' places, the three readers, the one writer, and that nothing clears the byte but a new game.
+- The PC's first tables equal the US disc's first set, byte for byte (`CommuHiLo_Payout`'s row `0x652CF4`, the prizes `0x652D94`).
+- The readers are ours: `CommuHiLo_Payout`, `CommuHitBlow_Prize`, `CommuHitBlow_Score` (`src/game/community/commu_board.cpp`), and the trigger `FieldTrigger07` (`src/game/field/field_trigger_01.cpp`).
+- Save byte `+0x1A` is free on the PC (no reader, no writer but the boot clear) and is copied with the block, so a converted US save already carries it.
+- The pattern for a disc-only table: `exe_maps` and the importer place disc data the PC image lacks.
+
+### What is missing
+- Which object carries trigger 7, what the player sees there on each release, and what the game table's third entry (the PC's and JP's sub-kind 2) is to a player. The Western trigger gives that entry up; a toggle has to say which of the two the trigger does.
+- The second tables' source on an install: they are on the US and EU discs only, so a PC-only or JP install has none. The owner's stance on game data in code rules out a table in the source.
+- The toggle's shape: one launcher switch for the Western behaviour (the trigger and both tables together), or the owner's two - the trigger's function, and the rewards.
+- A ledger entry: any of it is a divergence from the PC port.
+
+### First concrete step
+Read the village's object data for the object whose trigger is 7 (areas 175..185 and the `COMMU` overlays), on the JP and US discs, and say in a sentence what it is and what changes for the player. One reading session; it settles whether this is a reward tier or a replaced game.
+
+### Outcome
+_(2026-12-06) open; measured, nothing built._

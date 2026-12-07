@@ -122,7 +122,7 @@ constexpr std::uint32_t kTradePick = 0x6BE08C;       // u8: the row picked (bit 
 // kTradeAnswer: now Effect1g_TradeAnswer (symbols.toml). u8: the yes / no hand
 // kTradeRow: now AreaEntry_PendingFlags (symbols.toml). u8: which ten-entry row of 0x66AD10 the screen shows
 constexpr std::uint32_t kTradeIndex = 0x66AD10;      // 10 bytes a row: the entries' record numbers
-constexpr std::uint32_t kTradeRecords = 0x66AB58;    // 8 bytes a record: category, item, ...
+constexpr std::uint32_t kTradeRecords = 0x66AB58;    // 8 bytes a record: +0 item, +1 category, ... (ItemTrade_Records, symbols.toml)
 // kConfirm: now Field_ConfirmButtons (symbols.toml). Field_ConfirmButtons
 // kCancel: now Field_CancelButtons (symbols.toml). Field_CancelButtons
 constexpr std::uint32_t kInputPressed = 0x7E1BEC;    // Input_Pressed (u16 read)
