@@ -644,6 +644,17 @@ bool Show(SDL_Window* window) {
         return false;
     }
     Say("screen: renderer %s", SDL_GetRendererName(r));
+    // Every joystick stays open from here, so that each press is an event: the
+    // lines below are what a mapping for a pad SDL does not know is read from
+    // (the joystick's own button and axis numbers, not a gamepad's names).
+    Say("== Presses (press each control once; each line is a joystick button, axis or hat)");
+    int nOpen = 0;
+    if (SDL_JoystickID* joys = SDL_GetJoysticks(&nOpen)) {
+        for (int i = 0; i < nOpen; ++i)
+            if (!SDL_OpenJoystick(joys[i])) Say("press: SDL_OpenJoystick failed: %s", SDL_GetError());
+        SDL_free(joys);
+    }
+    int axisSide[32] = {};   // -1, 0 or 1: which side of rest each axis was last said to be on
     for (bool running = true; running;) {
         int w = 0, h = 0;
         SDL_GetRenderOutputSize(r, &w, &h);
@@ -657,15 +668,31 @@ bool Show(SDL_Window* window) {
         const int perCol = h / lineH > 0 ? h / lineH : 1;
         const int cols = n > perCol ? 2 : 1;
         const int colW = w / cols, chars = colW / SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE - 1;
-        for (int i = 0; i < n && i < perCol * cols; ++i) {
+        // The last lines when there are more than the screen holds, so that a
+        // press shows as it is made.
+        const int first = n > perCol * cols ? n - perCol * cols : 0;
+        for (int i = first; i < n; ++i) {
             std::string s = g_lines[i].substr(0, chars > 0 ? static_cast<std::size_t>(chars) : 0);
-            SDL_RenderDebugText(r, static_cast<float>((i / perCol) * colW + 2), static_cast<float>((i % perCol) * lineH + 2),
-                                s.c_str());
+            SDL_RenderDebugText(r, static_cast<float>(((i - first) / perCol) * colW + 2),
+                                static_cast<float>(((i - first) % perCol) * lineH + 2), s.c_str());
         }
         SDL_RenderPresent(r);
         SDL_Event e;
-        if (!SDL_WaitEventTimeout(&e, 1000)) continue;
-        if (e.type == SDL_EVENT_QUIT || e.type == SDL_EVENT_TERMINATING) running = false;
+        if (!SDL_WaitEventTimeout(&e, 100)) continue;
+        do {
+            if (e.type == SDL_EVENT_QUIT || e.type == SDL_EVENT_TERMINATING) running = false;
+            else if (e.type == SDL_EVENT_JOYSTICK_BUTTON_DOWN) Say("press: button %d down", e.jbutton.button);
+            else if (e.type == SDL_EVENT_JOYSTICK_BUTTON_UP) Say("press: button %d up", e.jbutton.button);
+            else if (e.type == SDL_EVENT_JOYSTICK_HAT_MOTION) Say("press: hat %d value %d", e.jhat.hat, e.jhat.value);
+            else if (e.type == SDL_EVENT_JOYSTICK_AXIS_MOTION && e.jaxis.axis < 32) {
+                const int side = e.jaxis.value > 16000 ? 1 : e.jaxis.value < -16000 ? -1 : 0;
+                if (side != axisSide[e.jaxis.axis]) {
+                    axisSide[e.jaxis.axis] = side;
+                    Say("press: axis %d %s (value %d)", e.jaxis.axis, side > 0 ? "high" : side < 0 ? "low" : "middle",
+                        e.jaxis.value);
+                }
+            }
+        } while (SDL_PollEvent(&e));
     }
     SDL_DestroyRenderer(r);
     return true;
