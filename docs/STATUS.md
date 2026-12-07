@@ -1,12 +1,31 @@
 # Status
 
-**Status:** IN PROGRESS (2026-12-06, a truth pass: `main` is `94537475`, the PR #324 merge, the x87 round (its paragraph below); stage D merged as PR #320 on 2026-12-05; the one open pull request is the draft PR #331 (`gh pr list`, 2026-12-06). The ARM64 Linux round (IDEAS I75 step 2) was launched on 2026-12-06 on branch `arm64/round`, that PR's **on that branch the game runs on the owner's Raspberry Pi 4 (aarch64 Linux, the SDL GPU backend) and its ten state-hash routes equal the x86-64 Linux references, `shop`'s jingle window apart (2026-12-06, the Pi; not on `main`)**; `main`'s copy of [`arm64-linux-round.md`](arm64-linux-round.md) still reads DRAFT until that branch merges ([`HANDOFF.md`](HANDOFF.md) item 4). Releases, all pre-releases (`gh release list`, 2026-12-06): `v0.1.0-beta.1` on 2026-11-08 from `44fd3204`, `v0.1.0-beta.2` on 2026-11-24 from `37325426` (the PR #286 merge), `v0.1.1-beta.2` on 2026-11-28 from `f19e7cd4` (the PR #297 merge); the notes for `v0.1.2-beta.2` merged as PR #304 on 2026-11-30, but no such tag or release exists (`git tag`, 2026-12-06), so everything merged after PR #297 is unreleased. The state-hash references: `orig6` (2026-11-24, any machine can rebuild it) and, under the 179-range list of 2026-11-26, `orig7` / `orig7b` with `o7w32` / `o7w64`, [`state-hash.md`](state-hash.md) 4 and 6; the x87 round's end pass compared against stage D's references (`D:\bof3x-runs\sd\refs\`, [`x87-yield-round.md`](x87-yield-round.md) 8.13). Before this pass the header read 2026-12-04, `main` `428d07e0`.)
+**Status:** IN PROGRESS (2026-12-07, a truth pass: `main` is `c2f0ba87`, the PR #331 merge, the ARM64 Linux round (`gh pr view 331`: merged 2026-12-07 14:16 UTC; its paragraph below); the x87 round merged as PR #324 on 2026-12-06 and stage D as PR #320 on 2026-12-05; no pull request is open (`gh pr list`, 2026-12-07). **The game runs on the owner's Raspberry Pi 4 (aarch64 Linux, the SDL GPU backend) and its ten state-hash routes equal the x86-64 Linux references, `shop`'s jingle window apart** ([`arm64-linux-round.md`](arm64-linux-round.md) 3). The Android round is staged, not launched ([`android-round.md`](android-round.md); [`HANDOFF.md`](HANDOFF.md) item 5). Releases, all pre-releases (`gh release list`, 2026-12-07): `v0.1.0-beta.1` on 2026-11-08 from `44fd3204`, `v0.1.0-beta.2` on 2026-11-24 from `37325426` (the PR #286 merge), `v0.1.1-beta.2` on 2026-11-28 from `f19e7cd4` (the PR #297 merge); the notes for `v0.1.2-beta.2` merged as PR #304 on 2026-11-30, but no such tag or release exists (`git tag`, 2026-12-07), so everything merged after PR #297 is unreleased. The state-hash references: `orig6` (2026-11-24, any machine can rebuild it) and, under the 179-range list of 2026-11-26, `orig7` / `orig7b` with `o7w32` / `o7w64`, [`state-hash.md`](state-hash.md) 4 and 6; the x87 round's end pass compared against stage D's references (`D:\bof3x-runs\sd\refs\`, [`x87-yield-round.md`](x87-yield-round.md) 8.13). Before this pass the header read 2026-12-06, `main` `94537475`.)
 
 Where the project actually is, what is in flight, and what is blocked.
 [`PLAN.md`](PLAN.md) says what we intend to do and why; this file says what is
 true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
+
+**The ARM64 Linux round, 2026-12-06..07 (IDEAS I75 step 2; branch `arm64/round` off `main` `94537475`, merged as
+PR #331, `main` `c2f0ba87`, 2026-12-07; [`arm64-linux-round.md`](arm64-linux-round.md) section 3's "as run" passages,
+and PR #331's comments for each machine's report).** Waves A0 to A3 on the desktop, the Pi and the laptop. **The tree
+builds and runs as an aarch64 Linux ELF**: the `linux-aarch64` preset, `task_switch_aarch64.h`, the aarch64 CPU
+context and crash catcher, the 14 register entries' aarch64 arms, the exe host and the placed stack; `needs_form` 0
+and no file on `analysis/linux_tree_aarch64.tsv`'s refused list. **On the Pi** the native link, the self-test (step 15
+logs `FPCR 0x0`) and the title through the SDL GPU backend pass; **proof 1:** the ten routes equal the laptop's
+`linux-narrow` references, 8 byte-identical, `worldMapAndAreaTransition` identical on every compared tick, `shop`
+identical outside its jingle window; **proof 3:** the takes load across x86-64 and aarch64 both ways; frame 900 of
+the ten routes is one picture on the Pi, the laptop and 64-bit Windows but for rounding; 30 drawn frames a second in
+a window on V3DV; `kStackSize` 0x8000 holds under `BOF3X_TASKGUARD` (the deepest task `0x19A0`). **DXVK cannot run on
+the Pi 4** (no `depthClamp`), so SDL GPU is the one renderer there; SDL GPU itself no longer asks for `depthClamp`
+(A3-d). **The launcher starts the game on the first graphics API that can start** (DIV-0253). aarch64's `Fatal` where
+x86 ends in the crash reporter is DIV-0252. `build.yml` has a `linux-aarch64` job, native on GitHub's ARM64 runner
+(it passed on the merge: `gh run list --branch main`, 2026-12-07). **Not run** (round doc 3, its last passage, and
+section 7): the Myria fight's recipe under the guard; MP3 music on the Pi; the short launcher reasons on the Pi; a
+watch on `mprotect` with `PROT_EXEC` in a based run; the window dragged, the focus changed, an input method. No
+release artefact for aarch64 is made: that waits for the owner's call (round doc 3, wave A3).
 
 **The x87 rewrite, track X of the x87 round, 2026-12-05..06 (IDEAS I75 step 1; branch `x87/round` off PR #320's head
 `9d82f217`, merged as PR #324, `main` `94537475`, 2026-12-06; [`x87-yield-round.md`](x87-yield-round.md) section 8,
@@ -29,8 +48,8 @@ stop unless MXCSR's control bits are the default, where they logged and went on 
 chop) and D446 (`EffectKindAE_Start`'s NaN operand), ours, fixed by X2-c; the hand-written `_ftol` copies all equalled
 `bof3::x87::Ftol`; `-fsyntax-only` does not run the assembler, so the Pi's `--codegen` lists are the ARM64 check; the
 scenario harness's one random stream moves every later group's seeds when a group is added (8.10). **Not verified**
-(8.13): a route on the tip after `e6fdce81`; anything of the game linked or run on ARM64 (the ARM64 Linux round,
-[`arm64-linux-round.md`](arm64-linux-round.md), launched 2026-12-06 on branch `arm64/round`, the draft PR #331);
+(8.13): a route on the tip after `e6fdce81`; anything of the game linked or run on ARM64 (since done by the ARM64 Linux round, the paragraph above,
+[`arm64-linux-round.md`](arm64-linux-round.md), PR #331);
 `RequireDefaultFpcr` and `FpuGuard`'s FPCR arm; `EffectTrail_DrawCap`'s control word in a real run; the MXCSR stop on a
 real host; the based x86-64 code of the changed functions against Capcom's. A reset of the random stream for each
 group is the owner's call. Track Y's units in the same round are the yield track's lines below (PRs #327, #330) and
@@ -97,7 +116,7 @@ no code change); **#325** `x87_convert`'s self-test oracle without negating `INT
 Flier's gift and the objects' frames ([`yield-site-record.md`](yield-site-record.md) 10); **#328** recipes, three
 recordings of the ending replace `myriaFightAndEnding.txt`, no code; **#329** D444, the music loop's 21 KB stack frame
 over task 0's stack, a crash at 1x (DIV-0081 amended, `BOF3X_TASKGUARD=1`); **#330** the yield track's Y2d, the fishing
-panel's stage 8 ([`yield-site-record.md`](yield-site-record.md) 12).
+panel's stage 8 ([`yield-site-record.md`](yield-site-record.md) 12). **Merged 2026-12-07** (`gh pr list --state merged`, 2026-12-07): **#332** docs, a third-party disc editor read against our tree, eleven tables named (IDEAS I77; [`rom-editor-v21.md`](rom-editor-v21.md)); **#331** the ARM64 Linux round (above). **Merged 2026-12-07** (`gh pr list --state merged`, 2026-12-07): **#332** docs, a third-party disc editor read against our tree, eleven tables named (IDEAS I77; [`rom-editor-v21.md`](rom-editor-v21.md)); **#331** the ARM64 Linux round (above).
 
 **The wide-image round's stage B, waves 4 and 5, 2026-12-02 (branch `wide-image/stage-b2` off `main` `c06ca0a5`; merged
 with stage C's staging doc as PR #315, `main` `068553b6`, 2026-12-03).** Run on the desktop, six Opus agents in worktrees, the Linux halves in the WSL. Wave 4 put our

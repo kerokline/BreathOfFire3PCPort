@@ -1,9 +1,9 @@
 # The ARM64 Linux build: the round outline
 
-**Status:** IN PROGRESS (2026-12-06; launched at the owner's word on branch
-`arm64/round` off `main` `94537475`, wave A0 first; section 6's calls are
-answered; **waves A0 to A2 and proof 1 have passed on the Pi**, section 3's
-"as run" passages; wave A3's takes, pace, picture and CI job are open). Staged as a draft the same day, during the x87
+**Status:** MEASURED (2026-12-07; **the round is done and merged as PR #331**, `main` `c2f0ba87`. Launched 2026-12-06
+at the owner's word on branch `arm64/round` off `main` `94537475`; section 6's calls are
+answered; **waves A0 to A3 have run and proofs 1 and 3 pass**, section 3's
+"as run" passages; what was not run is in section 3's last passage and in section 7). Staged as a draft on 2026-12-06, during the x87
 round's wave X4, at the owner's word, so that it is on hand when that round
 ends. IDEAS I75 step 2. Every count below was read at `b2e8795d` (the x87
 round's tip with wave X3 merged; wave X4's two units not yet merged) unless
@@ -731,6 +731,7 @@ every route to its end (no state hash: a guard run is a diagnosis).
   Mach-O, its own start-up, its signal context) and the renderer (Metal by
   SDL's GPU API). Its outline follows this round's result.
 - **Android (I75 steps 3 to 5):** the app, one process, the install, touch.
+  Staged on 2026-12-07 as [`android-round.md`](android-round.md).
 - **Windows on ARM64.** No target is planned ([`x87-control-word.md`](x87-control-word.md) 1.2, rows 27-28).
 - **A fuzz of ARM64 code against Capcom's.** It cannot exist (section 2).
 
@@ -743,8 +744,8 @@ every route to its end (no state hash: a guard run is a diagnosis).
   units did.
 - **The laptop** holds the x86-64 Linux references and runs the routes that
   show the Linux build did not move.
-- The owner moved the game's saves to the Pi on 2026-12-06. They wait there
-  for wave A2.
+- The owner moved the game's saves to the Pi on 2026-12-06, before wave A2
+  ran there (section 3).
 
 ## 6. The owner's calls
 
@@ -770,7 +771,7 @@ written. Call 3's wait is over: the x87 round's end pass merged with PR #324
 ## 7. Not verified
 
 - ~~The 28 files of the Pi's list, each against a row of 1.3.~~ Done by A0-l with the desktop's stand-in
-  sysroot (section 3, "as run"); the Pi's own `--check` is pending.
+  sysroot (section 3, "as run"); the Pi's own `--check` passed, `ok (0 files wait)`, 850 of 850 (section 3, "Waves A0 and A1 on the Pi").
 - ~~Which of the 63 live asm blocks need an ARM64 form.~~ Read by A0-c
   (1.2: 54 of 65). The standings are read from the source, not from a
   compile: the Pi's list (A0-l) is the check that each `needs_form` file
