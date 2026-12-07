@@ -1,0 +1,39 @@
+// The Android build's top level (docs/android-round.md, unit N0-b).
+//
+// The SDL tree is a property, -Pbof3x.sdlDir=<path>, which android/build.sh
+// sets: SDL fetched at the tag CMakeLists.txt pins. The Android Gradle
+// plugin's version is the one SDL's own android-project/build.gradle names at
+// that tag, read here, so that the plugin and the Gradle of SDL's wrapper
+// (android/build.sh runs it) stay the pair SDL tested.
+
+buildscript {
+    def sdlDirName = project.findProperty('bof3x.sdlDir')
+    if (!sdlDirName) {
+        throw new GradleException("Fatal: no SDL tree: run android/build.sh, or give -Pbof3x.sdlDir=<SDL source at the tag CMakeLists.txt pins>")
+    }
+    def sdlBuild = new File(sdlDirName.toString(), 'android-project/build.gradle')
+    if (!sdlBuild.isFile()) {
+        throw new GradleException("Fatal: bof3x.sdlDir=${sdlDirName} has no android-project/build.gradle")
+    }
+    def agp = (sdlBuild.text =~ /com\.android\.tools\.build:gradle:([0-9][0-9.]*)/)
+    if (!agp.find()) {
+        throw new GradleException("Fatal: ${sdlBuild} names no com.android.tools.build:gradle version")
+    }
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath "com.android.tools.build:gradle:${agp.group(1)}"
+    }
+}
+
+// Every output under build-android/ at the repository's root, which
+// .gitignore's /build-*/ covers (app/build.gradle puts the CMake trees there).
+allprojects {
+    layout.buildDirectory = new File(rootDir, "../build-android/gradle/${project.name}")
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
