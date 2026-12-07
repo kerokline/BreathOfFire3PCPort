@@ -122,6 +122,24 @@ check_linker_flag(CXX "-Wl,--error-limit=0" BOF3X_LINK_ERROR_LIMIT)
 if(BOF3X_LINK_ERROR_LIMIT)
   target_link_options(bof3x PRIVATE -Wl,--error-limit=0)
 endif()
+# aarch64: the constants in a segment of their own, not in the code's. GNU ld
+# for aarch64 puts .rodata in the R E segment by default (x86-64's binutils
+# split them; ld.lld splits them on both), so a native build on the Pi gave
+# bof3x two PT_LOADs, R E holding .text and .rodata, where the cross build's
+# has them apart, and os::ModuleImage's "executable part" (the crash report's
+# and task_census's "in our code") took a constant's address for code
+# (PR #331, the Pi, 2026-12-06: readelf -lW; os_tests line 821). With the
+# flag both linkers give the same kinds of segment. x86-64's link line is
+# unchanged.
+if(CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
+  check_linker_flag(CXX "-Wl,-z,separate-code" BOF3X_LINK_SEPARATE_CODE)
+  if(NOT BOF3X_LINK_SEPARATE_CODE)
+    message(FATAL_ERROR "the aarch64 link wants -Wl,-z,separate-code (the constants out of the code's segment) "
+      "and this linker refuses it")
+  endif()
+  target_link_options(bof3x PRIVATE -Wl,-z,separate-code)
+  target_link_options(bof3x_launcher PRIVATE -Wl,-z,separate-code)
+endif()
 target_link_libraries(bof3x PRIVATE bof3x_media bof3x_dxvk_headers ${BOF3X_SDL} bof3x_os ${BOF3X_DXVK_LIBRARIES})
 
 # --- the three libraries beside the ELF (wave B, B1; the owner's call 3 of

@@ -17,6 +17,10 @@
 # Run from the repository's root. Reads no game data and writes only under
 # build-<preset>/ and $LINUX_CHECK_DIR (default build-<preset>/ci-check).
 #
+# BOF3X_LINUX_PRESET names another preset (linux-aarch64 on the Pi, docs/arm64-linux-round.md
+# wave A2; unset, linux-x86_64): the steps then build and read build-<preset>/. `tree` and
+# `census` hold x86-64's lists and are not run for another preset by anyone yet.
+#
 # The preset is linux-x86_64 (cmake/x86_64-linux.cmake, cmake/linux_target.cmake):
 # clang, the based ELF linked PIE (docs/based-image-design.md; the only Linux
 # ELF since docs/wide-image-stage-d.md unit WD1-l - the narrow, non-PIE ELF
@@ -27,7 +31,7 @@
 # undefined name".
 set -euo pipefail
 
-PRESET=linux-x86_64
+PRESET=${BOF3X_LINUX_PRESET:-linux-x86_64}
 BUILD=build-$PRESET
 CHECK_DIR=${LINUX_CHECK_DIR:-$BUILD/ci-check}
 
