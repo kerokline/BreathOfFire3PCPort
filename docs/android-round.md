@@ -195,7 +195,18 @@ Android before macOS, and Android in the next beta. Then, asked whether that bet
 does not wait for macOS**; the Mac build goes in a later beta or in 1.0. This
 replaces the rule of 2026-12-04 (no beta until the macOS build lands,
 [`wide-image-stage-d.md`](wide-image-stage-d.md) section 7, call 4). Calls 3
-to 7 and 9 are open; call 8 is answered below.
+to 7 and 9 were open then; call 8 is answered below.
+
+**Answered 2026-12-07, after wave N0:** calls 3, 4, 6 and 7, by the owner's
+"Yup, go with the recommendations and launch N1", said to the four as section
+8.5 and this section put them. Call 3: the install is made on a computer and
+copied to the app's own external files folder (`getExternalFilesDir`), with
+no import on the device. Call 4: the app starts straight into the game with
+its settings from `<home>/bof3x.ini`; a home with no install stops with one
+sentence. Call 6: the game holds still while the app is paused and takes no
+quicksave by itself. Call 7: quicksaves load by name on Android. Calls 5 (the
+app id and the release key) and 9 (the least Android version; API 26 until
+said otherwise) are open.
 
 1. **Android before macOS?** Your word of 2026-12-07 stages this round
    next; the recorded order had macOS first. *Recommended:* Android first.
