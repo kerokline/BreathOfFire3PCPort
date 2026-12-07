@@ -28,6 +28,13 @@ thread_local int t_start = 0;   // the tests' (MoveFileKeepStartAt)
 // EPERM is also what a protected or immutable source answers; the rename of
 // the last way then gives the refusal itself.
 bool NoHardLinks(int error) noexcept {
+#if defined(__ANDROID__)
+    // An app's external files folder (the home, common/home.h) is the
+    // system's emulated storage, which refuses every hard link with EACCES
+    // (measured 2026-12-07 in the API 35 emulator by N1-f's probe). The last
+    // way's rename then gives a real refusal itself.
+    if (error == EACCES) return true;
+#endif
     return error == EPERM || error == EOPNOTSUPP || error == ENOTSUP || error == ENOSYS || error == EMLINK;
 }
 

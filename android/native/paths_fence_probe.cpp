@@ -62,6 +62,7 @@ void StateHash_Flush() {}
 namespace {
 
 bool g_log_open = false;
+const auto g_t0 = std::chrono::steady_clock::now();
 
 void Say(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
 void Say(const char* fmt, ...) {
@@ -73,7 +74,7 @@ void Say(const char* fmt, ...) {
     // logcat always; the log once it is open (before that, Log writes to
     // logcat itself, so the line is not sent twice).
     if (g_log_open) __android_log_write(ANDROID_LOG_INFO, "bof3x", buf);
-    bof3::Log("probe: %s", buf);
+    bof3::Log("probe: %8.1f ms %s", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - g_t0).count(), buf);
 }
 
 std::string Text(const std::filesystem::path& p) {
@@ -214,19 +215,20 @@ void ProbeJava(const char* when) {
     }
     constexpr int kCount = 96;
     jobject keep[kCount] = {};
-    int made = 0;
+    int made = 0, failed = 0;
     for (int i = 0; i < kCount; ++i) {
         jbyteArray a = env->NewByteArray(i % 2 ? (1 << 20) : (64 << 10));
         if (!a || env->ExceptionCheck()) {
-            env->ExceptionDescribe();
+            ++failed;
             env->ExceptionClear();
-            break;
+            continue;
         }
         keep[i] = env->NewGlobalRef(a);
         env->DeleteLocalRef(a);
         ++made;
     }
-    for (int i = 0; i < made; ++i) env->DeleteGlobalRef(keep[i]);
+    for (int i = 0; i < kCount; ++i)
+        if (keep[i]) env->DeleteGlobalRef(keep[i]);
     jclass sys = env->FindClass("java/lang/System");
     jmethodID gc = sys ? env->GetStaticMethodID(sys, "gc", "()V") : nullptr;
     if (gc) env->CallStaticVoidMethod(sys, gc);
@@ -238,8 +240,9 @@ void ProbeJava(const char* when) {
     const bool loaded = cls != nullptr && !env->ExceptionCheck();
     if (env->ExceptionCheck()) env->ExceptionClear();
     if (cls) env->DeleteLocalRef(cls);
-    Say("java %s: %d of %d large arrays (64 KB and 1 MB, %d MB in all) made and let go; System.gc() %s; a class loaded: %s",
-        when, made, kCount, made / 2 + (made / 2) / 16, threw ? "threw" : "returned", loaded ? "yes" : "NO");
+    Say("java %s: %d of %d large arrays (64 KB and 1 MB by turns) made and let go, %d refused (an exception); "
+        "System.gc() %s; a class loaded: %s",
+        when, made, kCount, failed, threw ? "threw" : "returned", loaded ? "yes" : "NO");
 }
 
 int ApiLevel() {
