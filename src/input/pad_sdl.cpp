@@ -4,6 +4,8 @@
 
 #include <cstdio>
 
+#include "input/pad_android.h"
+
 namespace bof3x::input {
 namespace {
 
@@ -83,6 +85,11 @@ bool PadSdl_Start(Layout layout, PadLog log) {
     // (DISCL_BACKGROUND) and DIV-0033 decides what to do with the words; the
     // pad follows the same rule. The launcher's dialogs are in front anyway.
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+#if defined(__ANDROID__)
+    // The pads SDL has no mapping for on Android (pad_android.h), added
+    // before the gamepad subsystem lists the devices.
+    if (AddAndroidPadMappings() < 0) Log("pad: an Android pad mapping was refused: %s", SDL_GetError());
+#endif
     if (!SDL_Init(SDL_INIT_GAMEPAD)) {
         Log("pad: SDL_Init(GAMEPAD) failed: %s - no pad", SDL_GetError());
         return false;
