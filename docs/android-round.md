@@ -1,6 +1,6 @@
 # The Android build: the round outline
 
-**Status:** IN PROGRESS (staged 2026-12-07; launched the same day at the owner's word. Wave N0 is done but for
+**Status:** IN PROGRESS (staged 2026-12-07; launched the same day at the owner's word. Waves N0 and N1 are done (sections 9 and 10; the game is not linked for Android yet). N0 is done but for
 the ten routes of N0-d: section 9. Sections 1 to 7 are the outline as staged, with notes where N0 measured a row).
 IDEAS I75 steps 4 and 5, for handhelds with physical controls. Every file
 and line below was read at `main` `c2f0ba87` (the PR #331 merge) by a
@@ -621,3 +621,62 @@ installed under `%LOCALAPPDATA%`, where section 1.2 names it, and moved on
 name said, and shells outside the app and the WSL did not find it. After the
 move the probe's APK and the empty `SDL_main` APK build from it and the
 emulator boots.
+
+## 10. Wave N1: the seams (2026-12-07, the desktop, the emulator, the Switch)
+
+Four units in worktrees, merged one at a time into `android/round`; the last
+merge is `4db083a6`, whose tree is the one unit N1-so tested. On it the 32
+`python tools/...` steps of `checks.yml` pass, and each unit reports
+`codegen_same` 0 differ for i686, x86-64 (by function) and Linux x86-64
+against a base built in its own worktree. **The game is not linked for
+Android yet**: each unit's device proof is a probe flavour of `android/app`
+that holds the unit's code. The Android compile list
+(`analysis/linux_tree_android_aarch64.tsv`) now holds two rows, both
+`d3d11.h` (`render_d3d11.cpp`, `satpixie.cpp`), and none with `--no-d3d11`.
+
+### 10.1 The units
+
+| Unit | Result | Open |
+|---|---|---|
+| **N1-u** the own stack, seam 6 (`7c283d96`) | bionic has no `getcontext`, `makecontext` or `swapcontext`. The own stack and the placed stack switch through `Bof3Os_StackSwitch` (`src/os/posix/stack_switch.h`), written for aarch64 and x86-64. The probe `tools/probes/ownstack_probe.cpp` passes 22 of 22 on the Switch and in the emulator | Linux keeps `ucontext` today. Whether it moves to the same switch is a later choice |
+| **N1-f** the fence, the home, the paths, seams 7 and 8 and the API seam (`4abaddd0` to `623fe7fa`) | The whole low fence starves ART on x86-64 (the emulator), so on Android the fence covers three word ranges only: `[0x10000, 0x2000000)`, `[0x7C400000, 0x7C5D0000)` and `[0x80000000, 0x90000000)`. `bof3x::AndroidHome()` gives the app's external files folder and `AndroidNoInstall()` the one sentence for a home with no install (`src/common/home.h`). The log, `bof3x.window` and the F11 frames go to the home. The build identity comes from the GNU build-id note, not from the module's file. Hard links are refused in the home (`EACCES`), and `file_move.cpp` takes its other road there | **Less protection than the desktop:** a truncated pointer that lands outside the three ranges is not caught on Android. The routes on a device (N3) are the proof that none is there |
+| **N1-so** the start and one process, seams 2 to 5 (`18cc1f60`, `d22149bd`) | `src/hook/android_start.cpp`: `SDL_main` does the launcher's windowless steps and then starts the game in the same process. A run's settings come from `<home>/runs/<name>.env` (the activity passes `--run <name>`; `Bof3xActivity.java`), and the exit code goes to `<home>/runs/<name>.exit`. Seam 3 is measured: the loader does not run `DT_PREINIT_ARRAY` of a shared library, so the game's window is mapped by a `constructor(101)` function, and `tools/android_init_order.py` checks on the linked library that it is first. `os::GetEnv` stops if it is called before the environment is set | Three exits write no exit file: `crash_posix.cpp` 240 and 253, `audio/mp3.cpp` 676. The 1 s that `onDestroy` gives is not measured against the game's end path |
+| **N1-a** the app's life, seam 9, and the pad (`94334c7c`) | The game holds still while paused (DIV-0254): SDL's block-on-pause, the game clock held, the window claimed again on a new surface (`src/game/platform/app_life.h`, `src/render/sdlgpu_surface.h`). The `appLifeProbe` flavour shows it in the emulator and on the Switch (no tick in 13.8 s of pause). The Joy-Con pair has no mapping in SDL 3.4.16 (`SDL_gamepad.c:705` leaves Nintendo's vendor out), so `src/input/pad_android.h` gives one, from the owner's presses (9.2) | Movies are paced on `os::Counter` and not on the game clock (`battle_menu_win.cpp`): a pause during a movie is not measured. SDL's touch-to-mouse is on. ZR was never seen pressed |
+
+### 10.2 The pad: the owner's call
+
+The pair's mapping gives each button the name Android gives it (`a:b1`,
+`b:b0`, `x:b3`, `y:b2`; the triggers as half axes, `+a4` and `+a5`). The
+game's `auto` layout sees a Nintendo pad and follows the printed letters, so
+printed B confirms and printed A cancels. The owner, 2026-12-07: "I kind of
+want to let them land as android names them, and let people remap as
+desired". So the mapping stays, and no Android default layout is added.
+**Open for N2:** where a player changes buttons when there is no launcher
+on the device (the remap is the launcher's page today, by this doc's
+section 6, call 4).
+
+### 10.3 What wave N2 adds to the build
+
+From N1-so's hand-back, for `cmake/android_target.cmake`:
+
+- The Linux source list, with `android_start.cpp`, the launcher's
+  `config.cpp`, `start.cpp`, `suites.cpp`, `exe_image.cpp` and
+  `save/finds.cpp`, and `common/home.cpp`; less the Direct3D 11 files.
+- The generated headers `symbols.gen.h` and `suites.gen.h`.
+- `BOF3X_BASED=1`, `BOF3X_D3D11=0`, empty `__cdecl` and `__stdcall`;
+  `-fdeclspec -fsigned-char -ffp-contract=off -fno-strict-aliasing
+  -std=c++20`.
+- `-Wl,-Bsymbolic` (the assembly's PC-relative references to
+  `Bof3_ImageAt`, `Bof3_Window`, `SoundRest_g`, `StackWatch_Armed` and
+  `Task_FrameDepth` must bind inside the library) and
+  `-Wl,--pack-dyn-relocs=none`; `android_init_order.py` run on the
+  unstripped `libmain.so`; SDL3 shared and `log`.
+
+### 10.4 Not verified
+
+- The game itself on Android: nothing of it has been linked or run.
+- The ten routes under `BOF3X_D3D11=OFF` (section 9.1, N0-d): still not run.
+- How a player gets an install onto the device. The plan stands (made on a
+  computer, copied over); the owner is reading how other Android builds do
+  it, and no "pick an install zip" unit is added.
+- No CI job builds `BOF3X_D3D11=OFF` or runs the Android list's `--check`.
