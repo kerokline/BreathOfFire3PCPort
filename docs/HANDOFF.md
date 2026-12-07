@@ -107,20 +107,19 @@ backlog worked through.
    owner's calls. **The owner's word (2026-12-07):** do the doc cleanup, then stage the Android round; "with the
    switch running as a test bed, we're in a better position to do that as a beta build now". Read here as: Android
    for handhelds with physical controls goes out in a beta, not first in 1.0. **The owner, later the same day:** "Yeah, let's do android before mac, in the beta" - Android
-   comes before the macOS build and is in the next beta (the outline's calls 1 and 2). **Not said:** whether that beta
-   also waits for the macOS build. The outline's calls 3 to 9 are open. The test device is the owner's first-model Switch on LineageOS (IDEAS I75's device note of 2026-12-06;
+   comes before the macOS build and is in the next beta (the outline's calls 1 and 2). **And:** "We can put iOS off till either another beta or 1.0" (read here as the macOS build: no iOS build is planned in any doc, and the open question put to the owner was whether the beta waits for macOS): **the next beta does not wait for the macOS build**, which goes in a later beta or in 1.0. The outline's calls 3 to 9 are open. The test device is the owner's first-model Switch on LineageOS (IDEAS I75's device note of 2026-12-06;
    nothing of ours has run on it). Earlier calls that still stand: handhelds with physical controls first, no touch
    layer; phone apps after 1.0 (PR #320, call 5); the engine as a `.so` in SDL's Android project, a sideloaded APK.
-   **Then native macOS ARM64 (IDEAS I73), a beta, 1.0.** **macOS:** ARM64 macOS refuses a `__PAGEZERO` below 4 GB,
+   **Then native macOS ARM64 (IDEAS I73), in a later beta or in 1.0.** **macOS:** ARM64 macOS refuses a `__PAGEZERO` below 4 GB,
    so it needs the based image ([`platform-probes.md`](platform-probes.md)), which every 64-bit build now is (item
    1); the window probe passes there (stage A). It shares the ARM64 round's waves A1 to A3 but for the host (a
    Mach-O, its start-up, its signal context) and the renderer (Metal by SDL's GPU API, the SDL GPU round's S5, item
    6); no outline is written ([`arm64-linux-round.md`](arm64-linux-round.md) section 4; its call 4, "read I73's
    host needs when A2 has run", is not done). **macOS betas ship ad-hoc signed, not notarised** (stage D doc 7, call
    6); whether the window needs a hardened-runtime entitlement is not checked. The owner has a Mac to test on
-   ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) section 6, call 8). **The beta:** the recorded rule is no
-   beta until stage D, the x87 rewrite and the macOS build land (stage D doc 7, call 4); the first two have, and the
-   owner's word of 2026-12-07 puts Android in a beta; whether that beta also waits for macOS is not said (above). The routine is
+   ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) section 6, call 8). **The beta:** the rule of 2026-12-04 was no
+   beta until stage D, the x87 rewrite and the macOS build land (stage D doc 7, call 4). The owner's words of
+   2026-12-07 replace its last part: the next beta carries Android and does not wait for macOS (above). The routine is
    [`releases/README.md`](releases/README.md); the notes `releases/v0.1.2-beta.2.md` (PR #304) describe a release
    that was never tagged and list only the fixes to 2026-11-30. **What 1.0 holds** (call 6): the
    [`owner-review.md`](owner-review.md) backlog worked through; a quicksave of any 1.x build loads in every later

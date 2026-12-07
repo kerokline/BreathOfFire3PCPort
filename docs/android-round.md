@@ -181,10 +181,12 @@ this wave has no size.
 ## 6. For the owner
 
 **Answered 2026-12-07:** calls 1 and 2, by the owner's "Yeah, let's do android before mac, in the beta":
-Android before macOS, and Android in the next beta. Not said: whether that
-beta also waits for the macOS build, as the rule of 2026-12-04 has it, or is
-cut when this round's proof passes, as call 2 recommends. Calls 3 to 9 are
-open.
+Android before macOS, and Android in the next beta. Then, asked whether that beta also waits for the macOS build: "We can put iOS off till either another beta or 1.0"
+(read here as the macOS build: no iOS build is planned in any doc, and the open question put to the owner was whether the beta waits for macOS). So **the next beta
+does not wait for macOS**; the Mac build goes in a later beta or in 1.0. This
+replaces the rule of 2026-12-04 (no beta until the macOS build lands,
+[`wide-image-stage-d.md`](wide-image-stage-d.md) section 7, call 4). Calls 3
+to 9 are open.
 
 1. **Android before macOS?** Your word of 2026-12-07 stages this round
    next; the recorded order had macOS first. *Recommended:* Android first.
