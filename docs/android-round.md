@@ -1007,6 +1007,48 @@ APK, and uploads `bof3x-<tag>-android.apk` to the tag's draft or to
 desktop with a throwaway key (deleted after): `apksigner` names that key,
 the package is `io.github.kerokline.bof3x`, `check_apk.sh` passes.
 
+### 14.5 Two apps side by side, and the system bars' setting (`ad8d08e6`)
+
+The owner, 2026-12-08: the debug and the release builds stay side by side
+under their own names, and a switch shows or hides the system bars.
+
+- **Two apps.** The release build is `io.github.kerokline.bof3x`. The debug
+  build of the game is `io.github.kerokline.bof3x.debug`, named "bof3x
+  (debug)" (the probes keep `org.bof3x.tmp.*`). Each has its own home
+  (`Android/data/<id>/files`; read from the log on both devices). A harness
+  runs the debug build.
+- **The bars.** Hidden by default. `android_bars=1` in the home's
+  `bof3x.ini` (`src/launcher/config.cpp`, under `__ANDROID__` alone), or
+  `BOF3X_ANDROID_BARS=1` in a run file, shows them, and the game fits
+  between them: on the Switch the client is 1280 x 650 and the scale goes
+  from 3 to 2 (target 640 x 480); in the emulator from 4 to 3. On Android 15
+  an app is edge to edge, so the content is padded by the bars' insets while
+  they show; checked by a capture on both devices.
+- **The settings screen** (`Bof3xSettings.java`, one switch, pad and
+  touch): from the import screen's Settings button, and from the "Settings"
+  shortcut of a long press on the app's icon (a static shortcut, so it is
+  there with no install too, and then its button leads to the import). It
+  writes its own line of `bof3x.ini` and keeps every other line byte for
+  byte. A harness start shows no screen.
+- **A side effect, measured:** with no ini the start takes the display mode
+  from `game/BOF3.CFG`; an ini made by the switch stops that, and the mode is
+  the default (the log's "windowed" becomes "borderless"). The client size,
+  the scale and the target did not change in the emulator.
+- **The Switch now holds** `io.github.kerokline.bof3x.debug` with an install
+  made by the import (266.7 s), and the three probe apps. The old
+  `org.bof3x.tmp.game` and the debug-signed app under the release id are
+  removed (the owner's word; neither held a save).
+- `codegen_same`: i686 1,149 objects, x86-64 21,714 functions, 0 differ. The
+  32 `python tools/...` steps pass on the merge.
+- **Lint** (`lintGameDebug`, the coordinator, 2026-12-08): one `NewApi`
+  finding, `InputDevice#isExternal` (API 29) in SDL's own
+  `SDLGenericMotionListener_API29`, a class SDL uses from API 29 alone. No
+  finding in our Java. The native side is compiled for API 26, which refuses
+  a newer function (9.3).
+- **Not verified:** the bars on Android 8 to 10; a release-signed APK beside
+  the debug one on one device; the game on Android 8.0 (an emulator device
+  `bof3x26` is installed for it; the run is under way).
+
 ### 14.4 Not verified
 
 - **The job `android` of `release.yml` has never run**, and the owner's key
