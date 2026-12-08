@@ -43,6 +43,38 @@ def prop = { String name ->
     return v.toString()
 }
 
+// The release key (docs/android-round.md section 6, call 5): the owner's, and
+// never in the repository. A release build reads it from the environment:
+//   BOF3X_ANDROID_KEYSTORE           the keystore file's path
+//   BOF3X_ANDROID_KEYSTORE_PASSWORD  its password
+//   BOF3X_ANDROID_KEY_ALIAS          the key's name in it
+//   BOF3X_ANDROID_KEY_PASSWORD       the key's password
+// (.github/workflows/release.yml writes the file from a secret). A release
+// task without them stops here: an unsigned APK installs nowhere, and a
+// release signed with another key cannot update an installed app.
+def releaseKey = ['BOF3X_ANDROID_KEYSTORE', 'BOF3X_ANDROID_KEYSTORE_PASSWORD',
+                  'BOF3X_ANDROID_KEY_ALIAS', 'BOF3X_ANDROID_KEY_PASSWORD'].collectEntries { [it, System.getenv(it)] }
+def releaseKeyMissing = releaseKey.findAll { it.value == null || it.value.isEmpty() }.keySet()
+def haveReleaseKey = releaseKeyMissing.isEmpty()
+if (haveReleaseKey && !file(releaseKey.BOF3X_ANDROID_KEYSTORE).isFile()) {
+    throw new GradleException("Fatal: BOF3X_ANDROID_KEYSTORE names no file")
+}
+gradle.taskGraph.whenReady { graph ->
+    def release = graph.allTasks.find { it.project == project && it.name ==~ /(assemble|package|bundle|install).*Release.*/ }
+    if (release != null && !haveReleaseKey) {
+        throw new GradleException("Fatal: ${release.name} wants the release key and these are not set: ${releaseKeyMissing.join(', ')} (android/app/build.gradle)")
+    }
+}
+
+// The version (android/build.sh passes them; a release passes the tag's):
+// versionCode is what Android compares for an update and must grow with every
+// build a player can install; versionName is what a person reads.
+def versionCodeProp = project.findProperty('bof3x.versionCode') ?: '1'
+def versionNameProp = project.findProperty('bof3x.versionName') ?: '0.0.0-dev'
+if (!(versionCodeProp.toString() ==~ /[1-9][0-9]{0,8}/)) {
+    throw new GradleException("Fatal: bof3x.versionCode is '${versionCodeProp}': a whole number from 1")
+}
+
 def sdlDir = file(prop('bof3x.sdlDir'))
 def sdlJava = new File(sdlDir, 'android-project/app/src/main/java')
 if (!new File(sdlJava, 'org/libsdl/app/SDLActivity.java').isFile()) {
@@ -73,8 +105,8 @@ android {
     defaultConfig {
         minSdk = prop('bof3x.minSdk').toInteger()
         targetSdk = prop('bof3x.targetSdk').toInteger()
-        versionCode 1
-        versionName "0.0.0-n0b"
+        versionCode versionCodeProp.toString().toInteger()
+        versionName versionNameProp.toString()
         // The import's screen (Bof3xActivity, Bof3xImport): the game's flavour
         // alone; a probe starts as it did.
         resValue "bool", "bof3x_import", "false"
@@ -144,9 +176,22 @@ android {
             buildStagingDirectory new File(rootDir, '../build-android/cxx')
         }
     }
+    signingConfigs {
+        if (haveReleaseKey) {
+            release {
+                storeFile file(releaseKey.BOF3X_ANDROID_KEYSTORE)
+                storePassword releaseKey.BOF3X_ANDROID_KEYSTORE_PASSWORD
+                keyAlias releaseKey.BOF3X_ANDROID_KEY_ALIAS
+                keyPassword releaseKey.BOF3X_ANDROID_KEY_PASSWORD
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
+            if (haveReleaseKey) {
+                signingConfig signingConfigs.release
+            }
         }
     }
     lint {
