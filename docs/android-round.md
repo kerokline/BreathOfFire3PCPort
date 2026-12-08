@@ -1227,10 +1227,10 @@ the title and the field menu's run. *All still open: 15.*
 Written after 14.3 and before 14.5 to 14.7, which is why it comes last.
 What is still open is in section 15.
 
-- **The job `android` of `release.yml` has never run**, and the owner's key
-  has signed nothing: both wait for the first push to `main` or a tag.
+- ~~The job `android` of `release.yml` has never run, and the owner's key
+  has signed nothing.~~ *Run and signed on 2026-12-08: 14.9.*
 - A release-signed APK started on a device (the debug-signed one is what
-  ran).
+  ran). *Installed and started on the Switch, with no install in it: 14.9.*
 - The Joy-Cons on the import screen: every press was an `adb` key event.
 - The paths made to fail: storage full, access taken back, a file that
   cannot be read, a cut during the move into place.
@@ -1295,6 +1295,34 @@ x86-64 run (the two Android architectures agree on the save, byte for
 byte). A pause in a movie other than `CAPCOM.AVI`. A pause during the
 ending.
 
+### 14.9 The release job's first run, and the owner's key's first signature (2026-12-08)
+
+PR #335 merged to `main` as `0f663835` on the owner's word (15), and
+`release.yml` ran on that push (run 48104996189): all four jobs passed, the
+new job `android` among them.
+
+- **The APK:** `bof3x-latest-android.apk` on the release `latest`,
+  34,587,058 bytes, sha256
+  `e7c929cbfb135e06fd32050472a6e230e8d95923bcdff4ec790e1914c6af86f0`, with
+  an attestation for that digest. versionCode 6289 (the commit count),
+  versionName `latest-0f663835`.
+- **The job's own check:** `check_apk.sh` passes (both ABIs, 16 KB pages,
+  `zipalign`), and `apksigner` names the signer: "CN=Kevin.Kline,
+  OU=KeroWare, O=KeroWare, L=Cary, ST=North Carolina, C=US", certificate
+  SHA-256 `4ee8d17a7b0eca5c496b05efd674053138fee0977997f5a8465167fdb2fdff01`.
+  That digest is the key every later release must show.
+- **On the Switch:** the downloaded file has the same sha256. `adb install`
+  succeeds beside the debug app: `io.github.kerokline.bof3x` (versionCode
+  6289, no `DEBUGGABLE` flag) and `io.github.kerokline.bof3x.debug`. A start
+  of the release app shows its activity in front and the import's line "no
+  install in the home"; it was then stopped. It holds no install.
+
+**Not verified:** the release app with an install (the import, the game,
+a route); the certificate digest against the owner's own keystore (the
+owner's to read with `keytool -list -v`); `gh attestation verify` printed
+no line that was read here; a tag's run (the draft road), which this push
+does not take; an upgrade from one release-signed APK to the next.
+
 ## 15. What the round still owes (2026-12-08)
 
 The one list of what is open, made from section 7, 8.6 and the "not
@@ -1348,8 +1376,8 @@ the sound by ear.
    `android/check_apk.sh` and keeps them for 14 days (run 48081059064's job
    log: `app-game-debug.apk`, 34,602,796 bytes; artefact
    `bof3x-android-<sha>`). Not shown: the list's `--check` in any CI job
-   (grep of `.github/`, 2026-12-08); a release-signed APK (`release.yml`'s
-   job `android` has never run, 14.3).
+   (grep of `.github/`, 2026-12-08). The release-signed APK is shown since
+   14.9.
 5. **The owner's play: not done.** So the round cannot close.
 
 ### 15.2 Needs the owner
@@ -1363,9 +1391,9 @@ the sound by ear.
   reaches F5's menu (13), the game's own Config swap screen tried as the
   remap (10.2, 11.4), and the picture in scenes with heavy transparency
   under the "Opaque presentation unsupported" warning (9.1, 11.3, 14.7).
-- **The release job's first run and the owner's key's first signature**
-  (14.3, 14.4): they wait for a push to `main` or a tag. After it, a
-  release-signed APK on the Switch beside the debug one (14.4, 14.5).
+- **The release app on the Switch** (14.9: installed beside the debug one,
+  with no install in it): the owner's import into it and a play of it, with
+  proof 5. The certificate's SHA-256 of 14.9 against the owner's keystore.
 - **The three probe apps on the Switch** (`org.bof3x.probe`,
   `org.bof3x.tmp.gpupadprobe`, `org.bof3x.tmp.applifeprobe`; `pm list
   packages`, 2026-12-08): the owner's to remove.
