@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's static shortcut (a long press on its icon), the game's
+     debug build's: the settings screen (org.bof3x.app.Bof3xSettings; the
+     extra bof3x.settings). The intent's targetPackage is the build's
+     application id, written out: the system reads the attribute as it is
+     written, so a resource (@string/...) is not resolved (measured on the
+     emulator, API 35: the shortcut's component was "@2130837505/..."), and a
+     shortcut's XML takes no manifest placeholder. So each build of the game
+     has its own copy, here and in src/gameRelease/res/xml, the same but for
+     the id (android/app/build.gradle). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="settings"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_settings"
+        android:shortcutLongLabel="@string/shortcut_settings">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="io.github.kerokline.bof3x.debug"
+            android:targetClass="org.bof3x.app.Bof3xActivity">
+            <extra android:name="bof3x.settings" android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>

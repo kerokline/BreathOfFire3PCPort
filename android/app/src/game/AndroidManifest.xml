@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The game's flavour's additions to the main manifest
+     (src/main/AndroidManifest.xml): the static shortcut on the app's icon,
+     "Settings", which opens the settings screen (org.bof3x.app.Bof3xSettings)
+     before the game starts. Its XML is one per build of the game, for the
+     application id: src/gameDebug and src/gameRelease, res/xml/shortcuts.xml. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <activity android:name="org.bof3x.app.Bof3xActivity" tools:node="merge">
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity>
+    </application>
+</manifest>

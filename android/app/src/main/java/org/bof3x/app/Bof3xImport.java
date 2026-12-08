@@ -38,7 +38,9 @@
 //   6. The sentence that the player can delete the source folder (and, when
 //      the home's entries were moved aside, where they are), and the button
 //      that starts the game.
-// The source folder is read and never written or deleted.
+// The source folder is read and never written or deleted. While no thread
+// works, the Settings button opens the settings screen (Bof3xSettings), whose
+// Back button comes back here.
 //
 // What happens when the copy is cut: the copy runs on while the app is in the
 // background (Home, another app) and on a rotation (the activity handles its
@@ -105,6 +107,9 @@ final class Bof3xImport {
     private Button choose;
     private Button exit;
     private Button start;
+    private Button settings;
+    /** The screen's view, put back after the settings screen. */
+    private View root;
     /** A thread works (cleaning or copying): the buttons wait. Read and written on the UI thread. */
     private boolean busy;
 
@@ -189,8 +194,10 @@ final class Bof3xImport {
         choose = button(R.string.import_choose, v -> pick());
         start = button(R.string.import_start, v -> activity.importFinished());
         exit = button(R.string.import_exit, v -> activity.importExit());
+        settings = button(R.string.settings_open, v -> activity.settingsFromImport());
         row.addView(choose);
         row.addView(start);
+        row.addView(settings);
         row.addView(exit);
         col.addView(row);
 
@@ -210,6 +217,7 @@ final class Bof3xImport {
         scroll.setFocusable(false);
         scroll.setDefaultFocusHighlightEnabled(false);
         scroll.addView(col);
+        root = scroll;
         activity.setContentView(scroll);
 
         if (leftover) {
@@ -230,6 +238,7 @@ final class Bof3xImport {
         choose.setEnabled(true);
         exit.setVisibility(View.VISIBLE);
         exit.setEnabled(true);
+        settings.setVisibility(View.VISIBLE);
         start.setVisibility(View.GONE);
         choose.requestFocus();
     }
@@ -241,6 +250,7 @@ final class Bof3xImport {
         choose.setVisibility(View.GONE);
         exit.setVisibility(View.GONE);
         start.setVisibility(View.GONE);
+        settings.setVisibility(View.GONE);
         progress.setVisibility(View.GONE);
         progressText.setVisibility(View.GONE);
     }
@@ -262,6 +272,12 @@ final class Bof3xImport {
         if (focus instanceof Button && focus.isFocused() && focus.isShown()) return;
         Button b = start.getVisibility() == View.VISIBLE ? start : choose.getVisibility() == View.VISIBLE ? choose : null;
         if (b != null) b.requestFocusFromTouch();
+    }
+
+    /** Back from the settings screen: this screen again, as it was. UI thread. */
+    void reshow() {
+        activity.setContentView(root);
+        settings.requestFocus();
     }
 
     /** Back: ends the app on the first screen; during a copy it says that the copy continues. UI thread. */
@@ -391,6 +407,7 @@ final class Bof3xImport {
                 activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 message.setText(done);
                 start.setVisibility(View.VISIBLE);
+                settings.setVisibility(View.VISIBLE);
                 exit.setVisibility(View.GONE);
                 choose.setVisibility(View.GONE);
                 start.requestFocus();

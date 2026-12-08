@@ -24,9 +24,13 @@
 //   game         the game (src/hook/android_start.cpp and the Linux list,
 //                cmake/android_game.cmake; wave N2)
 // The game's application id is io.github.kerokline.bof3x (the owner's call
-// of 2026-12-08, docs/android-round.md section 6, call 5). The probe flavours
-// keep their temporary ids under org.bof3x.tmp. The namespace (the R class,
-// org.bof3x.tmp.R) is not an application id and stays.
+// of 2026-12-08, docs/android-round.md section 6, call 5): the release build's.
+// The game's debug build is io.github.kerokline.bof3x.debug, named
+// "bof3x (debug)" (androidComponents below), so a debug build and a release
+// build install side by side, each with its own home
+// (/storage/emulated/0/Android/data/<id>/files). The probe flavours keep their
+// temporary ids under org.bof3x.tmp, debug or release. The namespace (the R
+// class, org.bof3x.tmp.R) is not an application id and stays.
 //
 // The CMake is the one on PATH (or -Pbof3x.cmakeVersion=<its version>): the
 // SDK's CMake package is not installed here, and CMakeLists.txt asks for 3.25.
@@ -196,5 +200,18 @@ android {
     }
     lint {
         abortOnError = false
+    }
+}
+
+// The game's debug build beside the release build (see the top): its own id
+// and name. A build type's applicationIdSuffix would change the probes' ids
+// too, so the variant API sets the one variant. The static shortcut's intent
+// names the id written out, so each build has its own shortcuts.xml
+// (src/gameDebug, src/gameRelease): change the id there too.
+androidComponents {
+    onVariants(selector().withBuildType('debug').withFlavor(new kotlin.Pair('main', 'game'))) { variant ->
+        variant.applicationId.set('io.github.kerokline.bof3x.debug')
+        variant.resValues.put(variant.makeResValueKey('string', 'app_name'),
+                              new com.android.build.api.variant.ResValue('bof3x (debug)', null))
     }
 }
