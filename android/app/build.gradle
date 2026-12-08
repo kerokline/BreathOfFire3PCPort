@@ -8,9 +8,11 @@
 //     (cmake/android_target.cmake) through externalNativeBuild, SDL's road
 //     for CMake (SDL's docs/README-android.md): libSDL3.so from the same SDL
 //     tree, and libmain.so.
-//   The manifest is SDL's, with the app's names. The one Java class of ours is
+//   The manifest is SDL's, with the app's names. The Java of ours is
 //     org.bof3x.app.Bof3xActivity (src/main/java), SDL's activity with the
-//     run's name passed to SDL_main (unit N1-so).
+//     run's name passed to SDL_main (unit N1-so), the system bars hidden, and
+//     the first-start import of an install (Bof3xImport, the game's flavour
+//     alone; its text in src/main/res/values/strings.xml).
 //
 // Two apps, one per flavour, each with its own libmain.so:
 //   empty        an empty SDL_main (android/native/sdl_main_empty.cpp)
@@ -21,8 +23,10 @@
 //                cmake/android_start_probe.cmake; unit N1-so)
 //   game         the game (src/hook/android_start.cpp and the Linux list,
 //                cmake/android_game.cmake; wave N2)
-// The application ids under org.bof3x.tmp are temporary: the app's id is the
-// owner's to choose (docs/android-round.md section 6, call 5).
+// The game's application id is io.github.kerokline.bof3x (the owner's call
+// of 2026-12-08, docs/android-round.md section 6, call 5). The probe flavours
+// keep their temporary ids under org.bof3x.tmp. The namespace (the R class,
+// org.bof3x.tmp.R) is not an application id and stays.
 //
 // The CMake is the one on PATH (or -Pbof3x.cmakeVersion=<its version>): the
 // SDK's CMake package is not installed here, and CMakeLists.txt asks for 3.25.
@@ -71,6 +75,9 @@ android {
         targetSdk = prop('bof3x.targetSdk').toInteger()
         versionCode 1
         versionName "0.0.0-n0b"
+        // The import's screen (Bof3xActivity, Bof3xImport): the game's flavour
+        // alone; a probe starts as it did.
+        resValue "bool", "bof3x_import", "false"
         externalNativeBuild {
             cmake {
                 arguments "-DANDROID_STL=c++_static",
@@ -119,8 +126,9 @@ android {
             // debug APK as well: the debug variant's -O0 is not the game a
             // player gets, and its pace says nothing.
             dimension 'main'
-            applicationId "org.bof3x.tmp.game"
+            applicationId "io.github.kerokline.bof3x"
             resValue "string", "app_name", "bof3x"
+            resValue "bool", "bof3x_import", "true"
             externalNativeBuild { cmake { arguments "-DBOF3X_ANDROID_MAIN=game", "-DCMAKE_BUILD_TYPE=RelWithDebInfo" } }
         }
     }

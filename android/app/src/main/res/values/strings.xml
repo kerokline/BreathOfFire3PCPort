@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's own text, outside the game (Bof3xImport: the first-start screen
+     that copies an install into the app's folder). Player-facing text that is
+     not the game's is written in ASD-STE100 Simplified Technical English
+     (CLAUDE.md, issue 124): short sentences, active voice, one word for one
+     meaning, labels that say what the control does. The app's name is the
+     flavour's (android/app/build.gradle, resValue app_name). -->
+<resources>
+    <string name="import_title">Copy the game install to this device</string>
+    <string name="import_need">This app needs a game install. Make the install on a computer with the bof3x launcher or the importer. Then copy the install folder to this device, for example to the Download folder.</string>
+    <string name="import_how">Use the Select folder button to select the install folder. The install folder has the game folder and the cache folder in it. The app copies the install into its own folder.</string>
+    <string name="import_choose">Select folder</string>
+    <string name="import_exit">Exit</string>
+    <string name="import_start">Start the game</string>
+
+    <!-- The picked folder is not an install. %1$s is the folder's name. -->
+    <string name="import_no_game">The folder %1$s has no game folder with a DAT folder in it. Select the install folder.</string>
+    <string name="import_no_cache">The folder %1$s has no cache folder with the file manifest.toml in it. Select the install folder.</string>
+    <!-- %2$s is the name of a folder in %1$s that is an install. -->
+    <string name="import_one_down">The folder %1$s is not the install folder. The install folder is %2$s, in it. Select %2$s.</string>
+    <string name="import_no_picker">This device has no app that can select a folder. Copy the install with a computer and adb.</string>
+    <string name="import_space">The install needs %1$s of free space. The device has %2$s. Make space on the device, then select the folder again.</string>
+
+    <string name="import_cleaning">The app deletes an incomplete copy from the last start.</string>
+    <string name="import_reading">The app reads the folder %1$s.</string>
+    <string name="import_copying">The app copies the install. Keep the app open until the copy is complete.</string>
+    <!-- %1$d and %2$d are file counts; %3$s and %4$s are sizes. -->
+    <string name="import_progress">%1$d of %2$d files, %3$s of %4$s</string>
+    <string name="import_copy_busy">The copy continues. Wait until it is complete.</string>
+    <string name="import_done">The install is copied. You can delete the folder %1$s from this device to make space. The app does not use it again.</string>
+
+    <!-- The copy stopped. %1$s is a file or folder of the install, %2$s the system's reason. -->
+    <string name="import_read_failed">The copy stopped. The app cannot read %1$s (%2$s). Select the folder again.</string>
+    <string name="import_short_read">The copy stopped. The app read %2$s of %1$s, and the folder gives %3$s. Select the folder again.</string>
+    <string name="import_full">The copy stopped because the device storage is full at %1$s. Make space on the device, then select the folder again.</string>
+    <string name="import_write_failed">The copy stopped. The app cannot write %1$s (%2$s).</string>
+    <string name="import_access_lost">The copy stopped because the app cannot get access to the folder that you selected (%1$s). Select the folder again.</string>
+    <string name="import_not_install">The copy is not a complete install, and the app did not use it. Select the install folder again.</string>
+    <string name="import_move_failed">The app cannot move the copy into its folder (%1$s).</string>
+    <string name="import_clean_failed">The app cannot delete %1$s (%2$s). Delete it with a computer and adb, then start the app again.</string>
+</resources>
