@@ -6,7 +6,7 @@
 //
 // A choice is grey, with the reason under it, when ConfigAchievementsState
 // says it cannot be used: the release has no client for it yet
-// (kAchievementsClients), the install has no PlayStation disc among its
+// (kAchievementsClients), the install has no US PlayStation disc among its
 // sources (RetroAchievements), or RecompLauncher did not start the launcher
 // (Recomp Achievements). The state is made again when Pages::stamp moves,
 // from the cache the Data page's box names now (PagesCacheRoot). A grey

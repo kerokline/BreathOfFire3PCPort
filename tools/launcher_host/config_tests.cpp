@@ -2842,7 +2842,8 @@ void TestAchievements() {
     Remove(a);
 
     // The state: the clients first, then the source or the session.
-    const std::vector<std::string> pc{"pc-zh"}, psp{"psp-eu"}, psx{"pc-zh", "psx-us"}, jp{"psx-jp"};
+    const std::vector<std::string> pc{"pc-zh"}, psp{"psp-eu"}, psx{"pc-zh", "psx-us"}, jp{"psx-jp"},
+        eu{"psx-eu-en", "psp-eu"};
     const bof3x::AchievementsClients both{true, true}, neither{};
     auto s = bof3x::ConfigAchievementsState(psx, true, neither);
     Check(!s.retro_enabled && !s.recomp_enabled && s.retro_why.find(L"yet") != std::wstring::npos &&
@@ -2852,14 +2853,15 @@ void TestAchievements() {
           "this release has Recomp Achievements' client and not RetroAchievements'");
     s = bof3x::ConfigAchievementsState(psx, true, both);
     Check(s.retro_enabled && s.recomp_enabled && s.retro_why.empty() && s.recomp_why.empty(),
-          "a PlayStation disc and RecompLauncher's session: both can be chosen");
-    s = bof3x::ConfigAchievementsState(jp, false, both);
+          "the US PlayStation disc and RecompLauncher's session: both can be chosen");
+    s = bof3x::ConfigAchievementsState(psx, false, both);
     Check(s.retro_enabled && !s.recomp_enabled && s.recomp_why.find(L"RecompLauncher") != std::wstring::npos,
-          "the Japanese PlayStation disc counts; no RL_SESSION greys Recomp Achievements");
-    for (const auto* src : {&pc, &psp}) {
+          "no RL_SESSION greys Recomp Achievements");
+    // The owner's call of 2026-12-08: only the US disc, the one RA's set names by its hash.
+    for (const auto* src : {&pc, &psp, &jp, &eu}) {
         s = bof3x::ConfigAchievementsState(*src, true, both);
-        Check(!s.retro_enabled && s.retro_why.find(L"PlayStation disc") != std::wstring::npos && s.recomp_enabled,
-              ("no PlayStation disc among " + (*src)[0] + ": RetroAchievements grey").c_str());
+        Check(!s.retro_enabled && s.retro_why.find(L"USA PlayStation disc") != std::wstring::npos && s.recomp_enabled,
+              ("no US PlayStation disc among " + (*src)[0] + ": RetroAchievements grey").c_str());
     }
     s = bof3x::ConfigAchievementsState({}, false, both);
     Check(!s.retro_enabled && !s.recomp_enabled, "no manifest: both grey");

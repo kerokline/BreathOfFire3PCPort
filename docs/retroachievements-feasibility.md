@@ -1,6 +1,6 @@
 # RetroAchievements: can the PC port run the PlayStation set?
 
-**Status:** DRAFT (2026-12-02; measured against RA game 11269's set as RALibretro cached it that day, and `main` `c06ca0a5`'s `symbols.toml`. Nothing built, nothing run in the port. 2026-12-07: RA's policy for recomps and decomps and the owner's calls on it, section 7; it answers section 4's step 1. 2026-12-08: the class-C pairing and a correction: RA's set reads the US disc's addresses, ours were the JP disc's; section 8. `tools/ra_coverage.py` is US-keyed since; section 2's counts are the 2026-12-02 run and wait for a re-run.)
+**Status:** DRAFT (2026-12-02; measured against RA game 11269's set as RALibretro cached it that day, and `main` `c06ca0a5`'s `symbols.toml`. Nothing built, nothing run in the port. 2026-12-07: RA's policy for recomps and decomps and the owner's calls on it, section 7; it answers section 4's step 1. 2026-12-08: the class-C pairing and a correction: RA's set reads the US disc's addresses, ours were the JP disc's; section 8. `tools/ra_coverage.py` is US-keyed since. The same day, on the desktop with the cache: the tool run again, the five addresses it left paired, and where the 4-byte shift starts; section 9. **Every address the set reads now has a PC answer.** Section 2's counts are the 2026-12-02 run, kept as the record; section 9a has today's.)
 
 The owner asked (2026-12-02) whether this port could take part in
 [RetroAchievements](https://docs.retroachievements.org/developer-docs/) (RA)
@@ -48,7 +48,8 @@ python -I tools/ra_coverage.py game/ralibretro/RACache/Data 11269
 **2026-12-08: the counts below are the 2026-12-02 run, keyed to the JP
 disc's addresses; section 8 found the set is keyed to the US disc's. The
 class-A count is a range test and should stand within a few addresses at the
-block's two ends; every other row wants the re-run.**
+block's two ends; every other row wants the re-run.** The re-run is section
+9a: no address is left in class C or D.
 
 The set as cached: 1 core set, **100 achievements**, 0 leaderboards, 1,731
 code notes; the conditions read **681 distinct addresses** (the right side of
@@ -343,14 +344,32 @@ Against this note:
    toggles and its PSP-only functions (the Gallery Mode among them, section 6)
    are not in the port. The PSP set (RA game 3044) is not integrated.
 
+3. **Only an install built from the US PlayStation disc** (2026-12-08). The
+   RetroAchievements choice is open only when the install was built from the
+   US disc whose hash RA lists for game 11269 (`SLUS-00422`, source
+   `psx-us`). The owner's reasons: it matches RA's own setup most honestly;
+   the port does not make up or borrow a hash so that another install
+   qualifies. Other languages have a road that fits casual mode: build from
+   the US disc and put the language on top, so the language is like a mod to
+   the RA game. This answers "identification without a PlayStation disc"
+   below. In the launcher: `ConfigAchievementsState` greys the choice unless
+   `psx-us` is among the sources (before, any `psx-*` build opened it).
+
+What the call leaves to the build:
+
+- **The hash itself.** The launcher's test is the source's name. The client
+  must still hash the player's disc as RA does (section 1) and let RA's
+  server name the game; a US disc that RA does not list (a patched one, or a
+  revision RA has no entry for) gets no set. RALibretro's cache names one
+  hash for 11269 on the owner's disc; RA's page for the game is the list.
+- **A language on top changes text bytes.** One achievement compares an item
+  name's bytes (9f); it will not fire with another language's text. The
+  owner's call accepts this kind of difference for casual mode.
+
 Still open after the policy and the calls:
 
-- **Identification without a PlayStation disc.** RA names a game by a hash of
-  the disc (section 1). A PSP-only install has a disc that hashes to RA game
-  3044, and a PC-CD-only install has none. How such an install loads the
-  PlayStation set, or whether RA achievements are offered there at all, is not
-  decided; the policy does not speak of it. Under call 2 the option can be
-  greyed out by source, as the launcher's other source-dependent options are.
+- ~~**Identification without a PlayStation disc.**~~ Answered by call 3: an
+  install without the US PlayStation disc is not offered RA achievements.
 - **The login.** RA's client signs the player in (a user name and password
   once, a token after that). The port needs a prompt for it, a place to keep
   the token, the HTTP calls and the pop-ups; none of that is designed.
@@ -527,11 +546,167 @@ disc's). It was checked on a made-up set only.
 
 Left, in order:
 
-1. **Re-run the tool on the cache** (the owner's to copy to the Pi) and
-   replace section 2's counts.
-2. **Find where the 4-byte shift starts** between `0x80143F06` and
-   `0x801448D8`: it settles the two "C doubtful" rows and any other read in
-   that band.
-3. **Pair the class-D addresses the cache names** against 8i.
+1. ~~Re-run the tool on the cache.~~ Done, 9a.
+2. ~~Find where the 4-byte shift starts.~~ Done, 9b.
+3. ~~Pair the class-D addresses the cache names.~~ Done, 9c to 9f.
 4. **Watch the 16 save-block-only achievements** in a disc-built install
-   (section 3), now at the US addresses.
+   (section 3), now at the US addresses. Section 9h lists the rest.
+
+## 9. The cache read, and the last five addresses (2026-12-08, the desktop)
+
+The owner moved RALibretro to `CDImage/ralibretro/` (git ignores `CDImage/`),
+so the tool's run is now:
+
+```
+python -I tools/ra_coverage.py CDImage/ralibretro/RACache/Data 11269
+```
+
+Read in the US disc's `SLUS_004.22` and all its `.EMI` overlays, and the JP
+disc's `SLPS_009.90` and overlays (both from `CDImage/`, extracted to a
+scratch folder and not kept), with a `lui` + immediate reference scan and
+capstone; the PC side with `tools/pe_xref.py` and `tools/pe_disasm.py`.
+Addresses are KSEG0.
+
+### 9a. The counts (MEASURED: the tool's output)
+
+| Class | 8j's tool, before this section | After |
+|---|---:|---:|
+| A: in the save block | 606 | 606 |
+| B paired: measured field by field | 22 | 26 |
+| B rule: a record's rule | 47 | 48 |
+| B synth: a constant | 1 | 1 |
+| D: unknown | 5 | **0** |
+
+By achievement, each at its worst address: A 16, B paired 66, B rule 17,
+B synth 1. No achievement reads an address without a PC answer. The five that
+were D: the fishing word (9c), a "dialogue active" byte (9d), the woodcutting
+count (9e) and the gift shop's item name, two reads (9f).
+
+### 9b. Where the shift starts (MEASURED)
+
+**The US disc has a variable at `0x80143F44` that the JP disc has not.** From
+JP `0x80143F44` on, a JP address is 4 higher on the US disc; below it the two
+are the same.
+
+Evidence: every address from `0x80143F00` to `0x801448E0` that code refers to,
+on each disc, with its count of references and its access kinds. The lists
+are the same up to `0x80143F2C` (23 addresses, the counts equal but for
+`Game_AreaNumber`'s 532 against 530). Then the US list has `0x80143F44` (4
+references, byte loads and stores, all in the boot executable at
+`0x8014ABD4..0x8014AC3C`) and the JP list has no such entry; from there the
+79 that remain line up one for one, 78 of them at +4 with the same counts
+and kinds (JP `0x80143F44` 3 `addiu` is US `0x80143F48`; JP `0x801448D4` 11
+is US `0x801448D8`, the save block). The one that does not is `0x80144172`,
+a single `addiu` at the same address on both discs: most likely a false
+`lui` pairing of the scan, not a variable; not read. What the US-only byte
+is was not read either.
+
+So 8a's two doubtful rows are settled:
+
+| What | JP | US | PC |
+|---|---|---|---|
+| `Field_StepCount` | `0x80143F22` | `0x80143F22` | `0x905B80` |
+| `Field_ScriptFlags` | `0x80146254` | `0x80146258` | `0x9039A2` |
+
+### 9c. The fishing word: effect object 0's z (MEASURED on the JP code)
+
+RA reads 16 bits at `0x80144002` and waits for 62 (`0x3E`).
+
+- US `0x80143FC8 + 0x74 n` is the effect objects (JP `0x80143FC4`,
+  `symbols.toml` `Effect_Objects`), PC `0x7E11E0 + 0x80 n`, 20 of them.
+  `0x80144002` is object 0's `+0x3A`: the whole part of its z (`+0x38`, 16.16).
+- The fishing overlay is section 4 of `AREA030.EMI`, `AREA089.EMI` and
+  `AREA129.EMI`. Its JP `0x801DAB18..0x801DAB30` loads the dword at JP
+  `0x80143FFC` and tests it against `0x3E7FFF`, then plays sound `0x203`; the
+  PC's `FishingPanel_S3Run` (`0x5291D0`, ours in
+  `src/game/field/fishing_panel.cpp`) tests `Effect_Objects[0].z >= 0x3E8000`
+  and plays `0x203`. The stores beside it pair the objects' state bytes: JP
+  `0x80143FC5`, `0x801440AD`, `0x80144121` are PC `0x7E11E1`, `0x7E12E1`,
+  `0x7E1361` (objects 0, 2 and 3).
+- **PC: `0x7E121A`, u16** (`SpriteHead::z_whole`, `records.h`).
+
+**The rule this gives:** a sprite head's first `0x74` bytes sit at the same
+offsets on the PC; the PC's head is `0x80` long, with three floats added at
+`+0x74` (`records.h` `SpriteHead`). It is why a party record's character
+record is at US `+0x74` and PC `+0x80` (8h), and it answers the "sprite head"
+rows that 8j's tool left C pairable.
+
+### 9d. "Dialogue active", the third byte: `Field_ScriptFlags` bit 8 (MEASURED)
+
+RA reads the byte `0x80146259` and waits for 1. It is the high byte of
+`Field_ScriptFlags` (US `0x80146258`, u16). US `0x8015C058` clears, and
+`0x8015C088` sets, bit 6 of the byte `0x80146871` and bit 8 of the word
+`0x80146258`; the PC's `ScriptFlags_Clear40` and `ScriptFlags_Set40` do the
+same to `0x8034E1` and to bit 0 of the byte `0x9039A3` (`symbols.toml`).
+**PC: `0x9039A3`, u8.**
+
+### 9e. The woodcutting count: the fourth script counter (MEASURED)
+
+**US `0x80146864 + k` is PC `0x903848 + k`, k 0 to 3.** US `0x8015B870` is a
+switch of 15 cases that returns a script variable: case 0 the signed byte
+`0x80146870`, then `Game_AreaNumber`, a pointer's dword, and the four bytes
+`0x80146864..67` in a row. The PC's `MoveScript_Variable` (`0x57C310`) is the
+same switch: `cmp eax, 0xE`, case 0 the signed byte `0x8034E0` (8a's scenario
+pair), and the bytes `0x903848..4B` in a row at `0x57C33E..0x57C35B`. RA's
+"logs cut" is `0x80146867`, PC `0x90384B`, which is the count
+[`achievements-draft.md`](achievements-draft.md) already names. Section 4 of
+`AREA008.EMI` (Bunyan's) writes the four on the US disc.
+
+### 9f. The gift shop's item: text record 0 (MEASURED)
+
+**US `0x801490D8 + k` is PC `0x904CE0 + k`: `Text_Records`, 16 records of
+`0x20` bytes.** US `0x8014FA30..0x8014FA4C` reads a byte nn from the text,
+and draws at most `0x20` characters from `0x801490D8 + (nn << 5)`: the text
+control `0x07 nn`, which the PC's `Text_DrawString` draws from
+`0x904CE0 + nn * 32` (`symbols.toml`). US `0x80166220` copies a name into
+record nn and ends it with 0. Both blocks are `0x200` long (the next US
+variable is at `0x801492D8`, the next PC name at `0x904EE0`).
+
+RA reads two dwords, `0x801490D8` and `0x801490DC`, and compares them with
+**the item's name as the disc's text bytes**. So this achievement depends on
+the name's bytes, not only its place: an install whose item names are not the
+US disc's bytes (the PC CD's text, a translation) will not meet it. Not
+checked in the port.
+
+Section 8i's guess for this one (`0x9039F5`) was wrong, and its "dialogue
+active" guesses are replaced: RA's four such reads are `Game_Mode`,
+`Field_Request`, `Field_ScriptFlags`' high byte and window record 0's in-use
+byte, all paired.
+
+### 9g. Two corrections to section 8
+
+- **8g, the CD watchdog: the constant must not be 0.** The achievement tests
+  the dword at `0x80146490` for *not* 0. The low word is the watchdog count
+  (cleared at a load's start, US `0x80162198`; one more each pass, US
+  `0x801631B0..0x801631D4`) and the high word a retry countdown (3 at a
+  load's start, US `0x801621B4`). On the PlayStation the dword is 0 only
+  between those two stores. A view that answered 0 would lock the
+  achievement for good. The tool now answers `0x12D` (the count's limit) for
+  the count and 0 for the countdown.
+- **8h, the battle tail: now checked by shape and by name.** The references
+  to party record 0's tail on the US disc (`0x80145FA8`, `A9`, `AA`, `AC`,
+  `B8`, `BB`, `BC`, `CC`) and on the PC (`0x802E64`, `65`, `66`, `68`, `74`,
+  `77`, `78`, `88`) are one list at +`0xC` with matching widths. RA's notes
+  for the five it reads (the action bytes, the form flags, the character id)
+  agree with `records.h`'s `command`, `command_kind`, `queued_id`,
+  `flags_134` and `char_index`.
+
+### 9h. What is left
+
+The places are found. What is left is values and behaviour, and none of it is
+reading:
+
+1. **Watch achievements fire** in a US-disc-built install: the 16
+   save-block-only ones first (section 3), then one battle achievement.
+2. **The casino's cards and guesses** (8i, 18 addresses, 2 achievements) are
+   still INFERRED from reference shapes. The Western discs load `COMMU02B`;
+   only `COMMU02` was read.
+3. **Text bytes** (9f): which installs hold the US disc's item-name bytes.
+4. **Overlay addresses** mean their variable only while that overlay is
+   loaded (8i). `0x80144002` (9c) is a boot-area address and always valid,
+   but its object is the fishing float only while fishing; RA's condition
+   also tests the fish records, so the view need not guard it.
+5. **The port's divergences** (section 7): the no-fail minigames (DIV-0188)
+   and the fishing, woodcutting and casino achievements; not surveyed.
+6. **The build**: `rcheevos`, the view (a table of these ranges; the tool's
+   tables are its first draft), the login, the pop-ups (section 7).

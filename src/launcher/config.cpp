@@ -534,7 +534,7 @@ std::string ConfigText(const Config& cfg) {
     out += std::string("cheat.learn=") + (cfg.cheats.learn ? "1" : "0") + "\r\n";
     out += "cheat.faerie=" + std::to_string(cfg.cheats.faerie) + "\r\n";
     out += "# achievements (Game Options, Achievements; IDEAS I76): none (the default) | retroachievements (the\r\n";
-    out += "# PlayStation set, casual mode, with your RetroAchievements account; needs a PlayStation disc among the\r\n";
+    out += "# PlayStation set, casual mode, with your RetroAchievements account; needs the USA PlayStation disc among the\r\n";
     out += "# sources) | recomp (Recomp Achievements; start the game from RecompLauncher). This release has no\r\n";
     out += "# RetroAchievements client yet: the game gets nothing from retroachievements\r\n";
     out += std::string("achievements=") + kAchievementsWords[static_cast<int>(cfg.achievements)] + "\r\n";
@@ -1502,9 +1502,9 @@ SoloState ConfigSoloState(const Config& cfg, bool mode_ticked, const std::vector
     return s;
 }
 
-bool ConfigSourcesHavePlayStation(const std::vector<std::string>& sources) {
+bool ConfigSourcesHaveUsPlayStation(const std::vector<std::string>& sources) {
     for (const std::string& b : sources)
-        if (b.compare(0, 4, "psx-") == 0) return true;
+        if (b == "psx-us") return true;
     return false;
 }
 
@@ -1513,9 +1513,9 @@ AchievementsState ConfigAchievementsState(const std::vector<std::string>& source
     AchievementsState s;
     if (!clients.retro)
         s.retro_why = L"This version of the launcher cannot connect to RetroAchievements yet.";
-    else if (!ConfigSourcesHavePlayStation(sources))
-        s.retro_why = L"RetroAchievements needs a PlayStation disc. Add a PlayStation disc on the Sources page "
-                      L"(Data, Sources), then build the install again.";
+    else if (!ConfigSourcesHaveUsPlayStation(sources))
+        s.retro_why = L"RetroAchievements needs the USA PlayStation disc. Add the USA PlayStation disc on the "
+                      L"Sources page (Data, Sources), then build the install again.";
     else
         s.retro_enabled = true;
     if (!clients.recomp)

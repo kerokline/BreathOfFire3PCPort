@@ -221,11 +221,14 @@ backlog worked through.
      `achievements/ra-pairing` (2026-12-08), with Recomp Achievements' game side (the SDK linked, `fight_won_<id>`;
      [`achievements-recomp.md`](achievements-recomp.md)). **Next (Recomp):** the owner's real list (names, points,
      which fights; `tools/achievements/test-events.json` is a test list), a quickload under Test Mode, and one run
-     under RecompLauncher. **Next (RA):** the owner copies RALibretro's cache for game 11269 to the Pi
-     (`game/ralibretro/RACache/Data/`), then `python -I tools/ra_coverage.py game/ralibretro/RACache/Data 11269`
-     and section 2's counts replaced; find where the US/JP 4-byte shift starts; pair the class-D addresses the
-     cache names ([`retroachievements-feasibility.md`](retroachievements-feasibility.md) 8j). **Trap:** RA's set is
-     keyed to the US disc, the sibling's PSX names to the JP disc (feasibility doc 8a).
+     under RecompLauncher. **RA, the places are found (2026-12-08):** the tool run on the cache
+     (`python -I tools/ra_coverage.py CDImage/ralibretro/RACache/Data 11269`; the owner moved RALibretro to
+     `CDImage/`), every one of the set's 681 addresses has a PC answer, and the US/JP shift starts at US
+     `0x80143F44` ([`retroachievements-feasibility.md`](retroachievements-feasibility.md) 9). **Next (RA):** watch
+     the 16 save-block-only achievements fire in a US-disc-built install; trace the casino's cards (still
+     inferred); then the build (9h). **Traps:** RA's set is keyed to the US disc, the sibling's PSX names to the
+     JP disc (8a); the CD watchdog's constant must not be 0 (9g); the gift shop achievement compares the item
+     name's text bytes (9f).
 
 8. **A player's report.** **When a player files a report:** the template `.github/ISSUE_TEMPLATE/bug-report.md` asks for
    the release's name (the zip's name, or the exe's Properties > Details > Product version, stamped by

@@ -634,10 +634,10 @@ inline constexpr AchievementsClients kAchievementsClients{false, true};
 // What the Achievements page shows: whether each service can be chosen, and
 // why not (empty when it can). "No achievements" can always be chosen.
 //  - RetroAchievements: the client is in the release, and the install was
-//    built from a PlayStation disc (a psx-* build among the cache manifest's
-//    sources): RA names a game by a hash of the PlayStation disc, and the
-//    port uses the PlayStation set only (the owner's call 2). A PC-CD-only or
-//    PSP-only install has no such disc.
+//    built from the US PlayStation disc (psx-us among the cache manifest's
+//    sources): RA names a game by a hash of the disc, its set reads the US
+//    disc's memory, and the port uses the PlayStation set only (the owner's
+//    calls 2 and 3). An install without that disc gets no made-up hash.
 //  - Recomp Achievements: the client is in the release, and the launcher was
 //    started by RecompLauncher (RL_SESSION in the environment): started
 //    without it, the library does nothing (feasibility doc 5).
@@ -649,8 +649,12 @@ AchievementsState ConfigAchievementsState(const std::vector<std::string>& source
                                           AchievementsClients clients = kAchievementsClients);
 // The same for `cfg`'s cache (ConfigCacheRoot's manifest) and this process's environment.
 AchievementsState ConfigAchievementsState(const Config& cfg);
-// Whether `sources` (a manifest's [[source]] builds) holds a PlayStation disc's build (psx-*).
-bool ConfigSourcesHavePlayStation(const std::vector<std::string>& sources);
+// Whether `sources` (a manifest's [[source]] builds) holds the US PlayStation
+// disc's build (psx-us): the disc RetroAchievements' set for game 11269 is
+// written against and names by its hash. The owner's call of 2026-12-08
+// (docs/retroachievements-feasibility.md 7, call 3): no other disc opens the
+// choice, and no hash is made up for an install without that disc.
+bool ConfigSourcesHaveUsPlayStation(const std::vector<std::string>& sources);
 
 // The New Game round (docs/new-game-round.md 5 and 4c-LT): two boxes on the
 // Mods tab's Extras, Page 2, that stand for code names in off= (BOF3X_OFF,
