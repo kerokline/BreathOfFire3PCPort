@@ -2267,9 +2267,20 @@ void TestPlacedStack() {
     // A fixed reservation over the held block is refused (no-replace), and the
     // block is what holds it.
     CHECK(os::MemReserve(block, 0x1000) == nullptr);
-    char lo_text[32];
-    std::snprintf(lo_text, sizeof lo_text, "%llx-", static_cast<unsigned long long>(lo));
-    CHECK(held.find(lo_text) != std::string::npos);
+    // One of MemHolders' lines ("lo-hi ...") covers the block's first byte.
+    // Not "a line starts at the block": Linux joins the block with a
+    // neighbour of the same protection into one mapping, which then starts
+    // below it (CI, 2026-12-08: the block 0x7f9e5e07e000, the one line
+    // "7f9e5e07a000-7f9e5e0be000 rw-p").
+    bool covers = false;
+    for (std::size_t at = 0; at < held.size();) {
+        unsigned long long a = 0, b = 0;
+        if (std::sscanf(held.c_str() + at, "%llx-%llx", &a, &b) == 2 && a <= lo && lo < b) covers = true;
+        const std::size_t nl = held.find('\n', at);
+        if (nl == std::string::npos) break;
+        at = nl + 1;
+    }
+    CHECK(covers);
     std::printf("placed: a run on 0x%llx..0x%llx, CurrentStack there and after, an own stack inside, a nested run "
                 "refused; MemHolders: %s\n",
                 static_cast<unsigned long long>(lo), static_cast<unsigned long long>(hi), held.c_str());
