@@ -208,6 +208,16 @@ quicksave by itself. Call 7: quicksaves load by name on Android. Calls 5 (the
 app id and the release key) and 9 (the least Android version; API 26 until
 said otherwise) are open.
 
+**Answered 2026-12-08, call 3 changed:** the owner read how other Android
+builds of this kind take their game data ("gradle project, prompt to pick a
+folder with the game data, apk on github. most built locally, not on the
+device") and, asked whether to add a first-start screen that picks a folder
+and copies it into the app's own folder: "yeah, lets add option 1". So the
+install is still made on a computer, and the app imports it: on a start with
+no install it asks for the folder (Android's folder picker), copies it into
+its external files folder, and starts the game. No "All files access"
+permission. Making the install on the device is not this round's.
+
 1. **Android before macOS?** Your word of 2026-12-07 stages this round
    next; the recorded order had macOS first. *Recommended:* Android first.
    The device is in hand, the ARM64 work is fresh, and seams 1, 6 and 9
