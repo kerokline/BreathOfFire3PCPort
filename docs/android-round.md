@@ -1,12 +1,20 @@
 # The Android build: the round outline
 
-**Status:** IN PROGRESS (staged 2026-12-07; launched the same day at the owner's word. Waves N0, N1 and N2 are done (sections 9 to 11): the game reaches the title on the owner's Switch; nobody has played it yet. Proofs 1 and 2 have passed on the Switch (sections 12 and 13). The app imports an install on its first start and has its id and release key (section 14). N0 is done but for
-the ten routes of N0-d: section 9. Sections 1 to 7 are the outline as staged, with notes where N0 measured a row).
-IDEAS I75 steps 4 and 5, for handhelds with physical controls. Every file
-and line below was read at `main` `c2f0ba87` (the PR #331 merge) by a
-read-only pass of that day unless it names another source. Nothing here has
-been built or run. The sizes of the waves are a plan, not a measurement.
-What rests on memory of Android or of SDL and not on a file is marked
+**Status:** IN PROGRESS (2026-12-08, a truth pass at the round's tip `f50ad5cb`: branch `android/round`, PR #335, open
+and not merged; `main` is `8850851a` (`git ls-remote origin`, `gh pr view 335`, 2026-12-08). Waves N0, N1 and N2 are
+done (sections 9 to 11): the game links for Android and runs on the owner's Switch (LineageOS, Android 15, arm64) and in
+the emulator. Wave N3: proof 1 has passed on the Switch on the terms the owner accepted (12), proof 2 has passed (13),
+proofs 3 and 4 are shown in part (15.1). **Proof 5, the owner's play on the Switch, is not done, so the round is not
+closed.** All of section 6's calls are answered. What the round still owes: section 15.)
+
+IDEAS I75 steps 4 and 5, for handhelds with physical controls. Sections 1
+to 8 are the outline as staged: every file and line in them was read at
+`main` `c2f0ba87` (the PR #331 merge) by a read-only pass of that day unless
+it names another source, and when they were written nothing had been built
+or run. Sections 9 to 14 hold what ran. A row of sections 1 to 8 that a
+later section measured or overtook carries a short note in place that
+names that section. The sizes of the waves were a plan, not a measurement.
+What rested on memory of Android or of SDL and not on a file is marked
 **from memory**, and section 7 lists it again.
 
 **What the round is for:** an APK that a person sideloads on an Android
@@ -50,7 +58,8 @@ handhelds goes out in a beta. Before that day it was a 1.0 item after macOS
 
 ### 1.2 What no machine has done
 
-- **Nothing of the game has run on ARM64 Android or on the Switch.** The
+- **Nothing of the game has run on ARM64 Android or on the Switch.**
+  *(As staged. Since wave N2 it has: 11.3; the ten routes, 12.)* The
   probes have (2026-12-07, [`platform-probes.md`](platform-probes.md) 4.1):
   the low-memory and window probes pass on the Switch, from the shell and
   inside an app's process. The device is Android 15 (API 35), 4 KB pages,
@@ -59,16 +68,22 @@ handhelds goes out in a beta. Before that day it was a 1.0 item after macOS
   Android preset, no NDK toolchain file and no `__ANDROID__` guard in `src`
   (grep: 0). Since wave N0 (section 9) the tree has the presets and a Gradle
   project that builds an empty `SDL_main` APK, and 844 of the 850 files
-  compile for `aarch64-linux-android26`.
+  compile for `aarch64-linux-android26`. *(Wave N2 links the game: 11.1.)*
 - The probe APK is built in CI and not kept: `probes.yml`'s android job
-  uploads `answers/*.txt` alone (`:139`..`144`).
+  uploads `answers/*.txt` alone (`:139`..`144`). *(Still so for that probe.
+  `build.yml`'s `android` job, N0-b's, keeps the debug APKs of every
+  flavour, the game's included, for 14 days: 15.1.)*
 - This desktop had no Android SDK, NDK or `adb` when the round was staged.
   **Installed 2026-12-07 at the owner's word (call 8):** the SDK under
   `%LOCALAPPDATA%\Android\Sdk` with `platform-tools`, `platforms;android-35`,
   `build-tools;35.0.0`, `ndk;28.2.13676358` (the version SDL's project names),
   the emulator and both API 35 x86-64 images. The probe's APK builds there and
   its probes pass in the local emulator (4 KB pages; the 16 KB image was not
-  run there).
+  run there). *(The SDK moved to `C:/Android/Sdk` the same day: 9.4. The
+  desktop now has three emulator devices, all `google_apis` x86-64:
+  `bof3x35` (API 35; 11.3), `bof3x26` (API 26; 14.6) and `bof3x29` (API 29;
+  14.7), read in `~/.android/avd` on 2026-12-08. The 16 KB image is still
+  not run with the game.)*
 
 ### 1.3 The seams
 
@@ -76,17 +91,17 @@ Each row is a place where the Linux build does what an app cannot.
 
 | # | Seam | Where | What Android needs |
 |---|---|---|---|
-| 1 | **A build with no Direct3D 11** | `bof3x` links DXVK's libraries (`cmake/linux_target.cmake:142`); `BOF3X_DXVK_BUILD=OFF` is a compile measure that leaves DXVK's names undefined (`cmake/dxvk_native.cmake:86`). No `BOF3X_D3D11` option exists (grep of `CMakeLists.txt`, `cmake`, `src`, `tools`: none) | The option [`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) 5A proposed and nobody built: SDL GPU as the one renderer, linked whole. DXVK has no Android target. The Pi runs this way in effect already, with DXVK linked and unused |
-| 2 | **The game is a program** | `add_executable(bof3x)` (`cmake/linux_target.cmake:104`); `int main` at `src/hook/exe_host_posix.cpp:904`, with no `SDL_main.h` | A shared library with an `SDL_main` entry that SDL's activity loads |
-| 3 | **The start before any initialiser** | A `.preinit_array` entry maps the window before any static initialiser runs (`exe_host_posix.cpp:232`) | Another road to the same order. **From memory:** a `.preinit_array` runs in the main program alone and not in a library loaded later. If so this is the round's largest structural item: either no static initialiser of ours may touch the window, or the window is mapped by a small library loaded first |
-| 4 | **Two processes** | The launcher starts the game with `fork` and `execve` (`src/os/posix/process.cpp:115`, `:130`; `src/launcher/start.cpp:314`..`331`) and passes every setting as an environment variable; a game started alone starts the launcher (`exe_host_posix.cpp:752`..`775`); the importer is a third process (`src/launcher/ui/tool_run.cpp:283`) | One process. The settings reach the game without an environment. The harness needs the same road: a recipe, `BOF3X_STATEHASH` and the rest are environment variables today |
-| 5 | **The load address** | `FixLoadAddress` sets `personality(ADDR_NO_RANDOMIZE)` and runs `/proc/self/exe` again (`process.cpp:233`, called at `exe_host_posix.cpp:916`; `BOF3X_ASLR=1` skips it) so that an EXACT quicksave finds its code where it was | An app cannot start itself again. So a quicksave on Android loads by name (the yield track's portable takes, [`yield-site-record.md`](yield-site-record.md)), which is call 7 |
-| 6 | **The own stack** | `getcontext`, `makecontext` and `swapcontext` in `src/os/posix/own_stack.cpp:26`, `65`, `100`, `153` and `placed.cpp:14`; aarch64 uses glibc's (`own_stack.cpp:8`..`11`) | **From memory:** Android's C library has none of the three. A body without them: the aarch64 task switch's own instructions are the model (`src/game/task_switch_aarch64.h`) |
-| 7 | **The low fence** | `addr_window.cpp:34` reserves [64 KB, 4 GB) so that a narrow word used as an address faults by name | In an app's process 429 MB below 4 GB is already held in 116 to 182 ranges ([`platform-probes.md`](platform-probes.md) 4). What the fence does when a range is taken, and what the based build still needs of it, is read before it is changed |
-| 8 | **`/proc` and the paths** | `env.cpp:38` reads `/proc/self/exe`; `memory.cpp:111` and `placed.cpp:77` read `/proc/self/maps`; `running.cpp:48` scans `/proc/<id>`. The home is `BOF3X_HOME`, else the program's folder (`src/common/home.h:18`..`21`), with `game/`, `cache/`, `sources.toml` and `runtime/` in it; `bof3x.ini` and the log sit beside the launcher; the saves are relative to the game folder ([`save-files.md`](save-files.md)) | A home in the app's storage, in a place the player can copy an install into and read a log and saves out of. Which folder is call 3's |
-| 9 | **The app's life** | No handling of an app going to the background or coming back: a grep of `src` for `ENTER_BACKGROUND`, `ENTER_FOREGROUND`, `LOW_MEMORY` and `TERMINATING` finds nothing. Touch events are flushed (`game_window.cpp:495`) | The game holds still while the app is paused; the swap chain is claimed again when the surface comes back ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) S5b's Android row). A change of behaviour here is a [`DIVERGENCE.md`](DIVERGENCE.md) entry |
-| 10 | **The install** | `tools/importer.py` is Python and calls `ffmpeg` for the PSP's audio and a disc's logo movie. A disc-only install is about 400 MB of `game/` and 423 MB of `cache/` ([`install-sources.md`](install-sources.md)) | Call 3: an install made on a computer and copied over. No doc describes copying a finished install between machines, and the Pi made its own; whether a copied install is byte-equal to one made on the device is not measured |
-| 11 | **The package** | Nothing | A Gradle project from SDL's `android-project`, an NDK toolchain, a signing key, a CI job that keeps the APK |
+| 1 | **A build with no Direct3D 11** | `bof3x` links DXVK's libraries (`cmake/linux_target.cmake:142`); `BOF3X_DXVK_BUILD=OFF` is a compile measure that leaves DXVK's names undefined (`cmake/dxvk_native.cmake:86`). No `BOF3X_D3D11` option exists (grep of `CMakeLists.txt`, `cmake`, `src`, `tools`: none) | The option [`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) 5A proposed and nobody built: SDL GPU as the one renderer, linked whole. DXVK has no Android target. The Pi runs this way in effect already, with DXVK linked and unused. *Built: `BOF3X_D3D11` (9.1, N0-d).* |
+| 2 | **The game is a program** | `add_executable(bof3x)` (`cmake/linux_target.cmake:104`); `int main` at `src/hook/exe_host_posix.cpp:904`, with no `SDL_main.h` | A shared library with an `SDL_main` entry that SDL's activity loads. *Done: 10.1, N1-so; 11.1.* |
+| 3 | **The start before any initialiser** | A `.preinit_array` entry maps the window before any static initialiser runs (`exe_host_posix.cpp:232`) | Another road to the same order. **From memory:** a `.preinit_array` runs in the main program alone and not in a library loaded later. If so this is the round's largest structural item: either no static initialiser of ours may touch the window, or the window is mapped by a small library loaded first. *Measured and done: 9.3, 10.1 N1-so (a `constructor(101)` function).* |
+| 4 | **Two processes** | The launcher starts the game with `fork` and `execve` (`src/os/posix/process.cpp:115`, `:130`; `src/launcher/start.cpp:314`..`331`) and passes every setting as an environment variable; a game started alone starts the launcher (`exe_host_posix.cpp:752`..`775`); the importer is a third process (`src/launcher/ui/tool_run.cpp:283`) | One process. The settings reach the game without an environment. The harness needs the same road: a recipe, `BOF3X_STATEHASH` and the rest are environment variables today. *Done: 10.1, N1-so (one process, a run file).* |
+| 5 | **The load address** | `FixLoadAddress` sets `personality(ADDR_NO_RANDOMIZE)` and runs `/proc/self/exe` again (`process.cpp:233`, called at `exe_host_posix.cpp:916`; `BOF3X_ASLR=1` skips it) so that an EXACT quicksave finds its code where it was | An app cannot start itself again. So a quicksave on Android loads by name (the yield track's portable takes, [`yield-site-record.md`](yield-site-record.md)), which is call 7. *Done: call 7; takes load by name, 13.* |
+| 6 | **The own stack** | `getcontext`, `makecontext` and `swapcontext` in `src/os/posix/own_stack.cpp:26`, `65`, `100`, `153` and `placed.cpp:14`; aarch64 uses glibc's (`own_stack.cpp:8`..`11`) | **From memory:** Android's C library has none of the three. A body without them: the aarch64 task switch's own instructions are the model (`src/game/task_switch_aarch64.h`). *Measured and done: 9.3, 10.1 N1-u, 11.2.* |
+| 7 | **The low fence** | `addr_window.cpp:34` reserves [64 KB, 4 GB) so that a narrow word used as an address faults by name | In an app's process 429 MB below 4 GB is already held in 116 to 182 ranges ([`platform-probes.md`](platform-probes.md) 4). What the fence does when a range is taken, and what the based build still needs of it, is read before it is changed. *Measured and done: 9.3, 10.1 N1-f (three ranges).* |
+| 8 | **`/proc` and the paths** | `env.cpp:38` reads `/proc/self/exe`; `memory.cpp:111` and `placed.cpp:77` read `/proc/self/maps`; `running.cpp:48` scans `/proc/<id>`. The home is `BOF3X_HOME`, else the program's folder (`src/common/home.h:18`..`21`), with `game/`, `cache/`, `sources.toml` and `runtime/` in it; `bof3x.ini` and the log sit beside the launcher; the saves are relative to the game folder ([`save-files.md`](save-files.md)) | A home in the app's storage, in a place the player can copy an install into and read a log and saves out of. Which folder is call 3's. *Done: 10.1, N1-f.* |
+| 9 | **The app's life** | No handling of an app going to the background or coming back: a grep of `src` for `ENTER_BACKGROUND`, `ENTER_FOREGROUND`, `LOW_MEMORY` and `TERMINATING` finds nothing. Touch events are flushed (`game_window.cpp:495`) | The game holds still while the app is paused; the swap chain is claimed again when the surface comes back ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) S5b's Android row). A change of behaviour here is a [`DIVERGENCE.md`](DIVERGENCE.md) entry. *Done: 10.1, N1-a, DIV-0254; run with the game, 14.7.* |
+| 10 | **The install** | `tools/importer.py` is Python and calls `ffmpeg` for the PSP's audio and a disc's logo movie. A disc-only install is about 400 MB of `game/` and 423 MB of `cache/` ([`install-sources.md`](install-sources.md)) | Call 3: an install made on a computer and copied over. No doc describes copying a finished install between machines, and the Pi made its own; whether a copied install is byte-equal to one made on the device is not measured. *Overtaken: call 3 as changed; the app imports a finished install, 14.1.* |
+| 11 | **The package** | Nothing | A Gradle project from SDL's `android-project`, an NDK toolchain, a signing key, a CI job that keeps the APK. *Done: 9.1 N0-b, 14.1, 14.3, 14.5.* |
 
 Not a seam: the pad. SDL's gamepad API is the same on Android; what the
 Switch's attached controls report through it is read on the device (N0-p).
@@ -99,21 +114,23 @@ is against our own 64-bit builds.
 1. **The state hash on the ten routes** on the Switch, equal to the Linux
    references tick for tick, with the same allowance the Pi's run has
    (`shop`'s jingle window; [`arm64-linux-round.md`](arm64-linux-round.md)
-   3, proof 1).
+   3, proof 1). *Passed on the Switch on the terms the owner accepted on
+   2026-12-07: section 12.*
 2. **The takes load across:** a portable take of the x86-64 Linux build
    loads in the app and the run goes on with the same hash, and the
-   reverse.
+   reverse. *Passed: section 13.*
 3. **The other builds do not move.** `tools/codegen_same.py` on i686 and
    the based x86-64 build against the round's base; the self-tests and
    `BOF3X_SHADOW='*'` at 0; the x86-64 and aarch64 Linux builds' routes
    untouched. A unit that adds an Android arm changes no other build's
-   object but by a line number.
+   object but by a line number. *Shown in part: 15.1.*
 4. **The compile list for Android is a committed file with a `--check`**
    (`linux_tree.py --target`, as `analysis/linux_tree_aarch64.tsv` is), and
-   a CI job builds the APK and keeps it.
+   a CI job builds the APK and keeps it. *Shown in part: 15.1.*
 5. **A person plays it:** the owner starts the game on the Switch from an
    install, with the attached controls, through a save, a battle, an area
    change and a movie, and the app survives a press of Home and a return.
+   *Not done (2026-12-08): section 15.*
 
 A seam is **fully written or it stops with a `Fatal`** (hard rule 4). No
 Android arm returns a placeholder so that the link passes.
@@ -124,21 +141,21 @@ Android arm returns a placeholder so that the link passes.
 
 | Unit | What | Proof |
 |---|---|---|
-| **N0-p** the probe on the Switch | `probes.yml` keeps the probe's APK as an artefact. The owner installs it on the Switch: the low-memory and window probes inside an app's process on ARM64 Android, the device's page size and Android version read out. With it the SDL GPU probe of [`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) 5E in an SDL activity, which is also the first use of SDL's Android project: the Vulkan driver's features and formats, and what the attached controls report | the answers in this doc; they decide seam 7 and say whether the Tegra's driver takes the backend at all |
-| **N0-d** no Direct3D 11 | The option of seam 1 on Linux x86-64 and aarch64: a build that links no DXVK | the ten routes on the laptop under it equal the references; the builds with it off do not move |
-| **N0-b** the build | An Android preset and an NDK toolchain file; the Gradle project; a debug-signed APK of an empty `SDL_main` in CI. Where the SDK and NDK are installed is call 8 | the APK installs and starts in the emulator |
-| **N0-l** the list | `linux_tree.py --target aarch64-linux-android<api> --codegen`: which files the NDK's compiler and Android's C library refuse, each with a reason, committed with a `--check` | the list; it turns the two "from memory" rows of 1.3 into measurements |
-| **N0-s** the settings' road | The design of seam 4: how the launcher's settings, and the harness's recipe and state-hash switches, reach a game in the same process. One page in this doc, and the owner's word on call 4 | the page |
+| **N0-p** the probe on the Switch | `probes.yml` keeps the probe's APK as an artefact. The owner installs it on the Switch: the low-memory and window probes inside an app's process on ARM64 Android, the device's page size and Android version read out. With it the SDL GPU probe of [`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) 5E in an SDL activity, which is also the first use of SDL's Android project: the Vulkan driver's features and formats, and what the attached controls report | the answers in this doc; they decide seam 7 and say whether the Tegra's driver takes the backend at all. *Done: 9.1, 9.2.* |
+| **N0-d** no Direct3D 11 | The option of seam 1 on Linux x86-64 and aarch64: a build that links no DXVK | the ten routes on the laptop under it equal the references; the builds with it off do not move. *Built; the ten routes under it not run: 9.1, 15.* |
+| **N0-b** the build | An Android preset and an NDK toolchain file; the Gradle project; a debug-signed APK of an empty `SDL_main` in CI. Where the SDK and NDK are installed is call 8 | the APK installs and starts in the emulator. *Done: 9.1; the CI job runs, 15.1.* |
+| **N0-l** the list | `linux_tree.py --target aarch64-linux-android<api> --codegen`: which files the NDK's compiler and Android's C library refuse, each with a reason, committed with a `--check` | the list; it turns the two "from memory" rows of 1.3 into measurements. *Done: 9.1, 10; its `--check` in no CI job, 15.* |
+| **N0-s** the settings' road | The design of seam 4: how the launcher's settings, and the harness's recipe and state-hash switches, reach a game in the same process. One page in this doc, and the owner's word on call 4 | the page. *Done: section 8; the calls answered, 6.* |
 
 ### Wave N1, the seams
 
 | Unit | Rows of 1.3 | Notes |
 |---|---|---|
-| **N1-s** the start | 2, 3 | The game as a library with `SDL_main`; the window mapped before anything of ours reads it. The Linux programs keep `main` and `.preinit_array` |
-| **N1-o** one process | 4, 5 | The game started from the launcher's code in the same process, by N0-s's design; no second start for the load address |
-| **N1-u** the own stack | 6 | A body without `ucontext`, proved by `tools/probes/taskstack_probe.cpp`'s kind of probe on the device before the game uses it |
-| **N1-f** the fence and `/proc` | 7, 8 | What N0-p's answers ask for; the home in the app's storage |
-| **N1-a** the app's life | 9 | Pause, resume, the surface lost and given back. The ledger entry with it |
+| **N1-s** the start | 2, 3 | The game as a library with `SDL_main`; the window mapped before anything of ours reads it. The Linux programs keep `main` and `.preinit_array`. *Done with N1-o as N1-so: 10.1.* |
+| **N1-o** one process | 4, 5 | The game started from the launcher's code in the same process, by N0-s's design; no second start for the load address. *Done as N1-so: 10.1.* |
+| **N1-u** the own stack | 6 | A body without `ucontext`, proved by `tools/probes/taskstack_probe.cpp`'s kind of probe on the device before the game uses it. *Done: 10.1.* |
+| **N1-f** the fence and `/proc` | 7, 8 | What N0-p's answers ask for; the home in the app's storage. *Done: 10.1.* |
+| **N1-a** the app's life | 9 | Pause, resume, the surface lost and given back. The ledger entry with it. *Done: 10.1, DIV-0254.* |
 
 Each unit's gate: its files leave the Android list, the other builds do not
 move (proof 3), and the unit that needs a device says what ran on one.
@@ -150,29 +167,38 @@ emulator first (I75 step 4), where a fault is cheap to read: the link; the
 start to the log's first line; the image mapped and the start-up checks;
 the self-test; the title. Then the same on the Switch with an install
 copied in. What breaks here is not predictable from a compile list, so
-this wave has no size.
+this wave has no size. *Done: section 11.*
 
 ### Wave N3, the proof and the beta
 
 - The ten routes on the Switch (proof 1) and the takes across (proof 2).
+  *Done: 12, 13.*
 - The pace and the picture on the Tegra; one frame of each route against
-  the Linux build's, as the Pi's were.
-- The owner's play (proof 5).
+  the Linux build's, as the Pi's were. *The pace is measured (11.3: 29.9
+  frames a second); the frames against Linux's are not compared: 15.*
+- The owner's play (proof 5). *Not done: 15.*
 - The CI job's APK, signed for release (call 5), and the release routine's
-  Android lines ([`releases/README.md`](releases/README.md)).
+  Android lines ([`releases/README.md`](releases/README.md)). *The signing
+  and the release job are written (14.3) and have not run; the release
+  routine's lines are not written: 15.*
 - The page a player reads: how to make an install on a computer and copy
-  it over, in Simplified Technical English.
+  it over, in Simplified Technical English. *Not written: 15.*
 - The tester of discussion #291 (an AYN Odin 2 Portal), when there is an
-  APK to give: the first answer about a Qualcomm driver.
+  APK to give: the first answer about a Qualcomm driver. *No APK given
+  yet: 15.*
 
 ## 4. Not this round's
 
 - **Touch controls and phones.** After 1.0 (the standing call).
 - **An import on the device.** It needs the importer without Python
   (IDEAS I40). The first form is an install made on a computer (call 3).
+  *Call 3 as changed on 2026-12-08: the install is still made on a
+  computer, and the app copies it in (14.1). Making it on the device stays
+  out of this round.*
 - **A store listing.** The APK is sideloaded.
 - **An OpenGL ES backend** (the standing call).
 - **macOS (I73).** It has no outline yet; call 1 says which goes first.
+  *Call 1 answered: Android first (6).*
 - **Winlator** (the Windows build under translation on the Switch, IDEAS
   I75's device note): a tier 1 check that needs no code of ours. It can be
   tried at any time and is not a gate.
@@ -180,12 +206,19 @@ this wave has no size.
 ## 5. Machines
 
 - **The desktop** writes the seams against the x86 builds' proof and builds
-  the APK, if call 8 puts the SDK and NDK there.
+  the APK, if call 8 puts the SDK and NDK there. *It did: `C:/Android/Sdk`
+  (9.4).*
 - **The Switch** is the device. How a build reaches it (`adb` over USB or
-  the network, or a file copied to its card) is not tried.
+  the network, or a file copied to its card) is not tried. *`adb` (11.3,
+  12); an install also comes in through the app's import (14.1).*
 - **The emulator** (x86-64, in CI and wherever the SDK is) runs wave N2's
   first half and the probes. It says nothing of ARM64 or of a real driver.
+  *Three devices on the desktop: `bof3x35`, `bof3x26`, `bof3x29` (1.2).
+  The game's runs there used `-gpu host` with no window;
+  `swiftshader_indirect` ends or hangs the emulator (11.3, 14.7).*
 - **The Pi and the laptop** show that the Linux builds do not move.
+  *Neither ran anything for this round; the WSL stood in for the laptop
+  (9.1, 12, 13): 15.1.*
 
 ## 6. For the owner
 
@@ -206,7 +239,7 @@ its settings from `<home>/bof3x.ini`; a home with no install stops with one
 sentence. Call 6: the game holds still while the app is paused and takes no
 quicksave by itself. Call 7: quicksaves load by name on Android. Calls 5 (the
 app id and the release key) and 9 (the least Android version; API 26 until
-said otherwise) are open.
+said otherwise) are open. *(Both answered on 2026-12-08, below.)*
 
 **Answered 2026-12-08, call 3 changed:** the owner read how other Android
 builds of this kind take their game data ("gradle project, prompt to pick a
@@ -224,7 +257,10 @@ owner's, made with `keytool` on the owner's machine (alias `bof3x`), and is in
 the repository's secrets as `ANDROID_KEYSTORE_BASE64`,
 `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`
 (their names read with `gh secret list`, 2026-12-08). Per-push builds keep the
-debug key. Both are wired: section 14. 
+debug key. Both are wired: section 14. The debug build stays beside the
+release one under its own name (the owner, 2026-12-08); its id is
+`io.github.kerokline.bof3x.debug` (14.5).
+
 **Answered 2026-12-08, call 9:** the app's least version stays API 26
 (Android 8.0), and **the supported floor is Android 10 (API 29)**, from which
 a 64-bit device must have Vulkan 1.1 (the owner's reading of Android's
@@ -234,6 +270,9 @@ may run the game, unsupported, and one without it installs and stops at the
 renderer (14.6). A software renderer, if the game ever gets one, would widen
 the devices with no change of the Android version. All of section 6's calls
 are now answered.
+
+The list below is the calls as they were put on 2026-12-07, kept as the
+record; each is answered above.
 
 1. **Android before macOS?** Your word of 2026-12-07 stages this round
    next; the recorded order had macOS first. *Recommended:* Android first.
@@ -279,28 +318,41 @@ are now answered.
 
 ## 7. Not verified
 
+As staged. Each row carries where a later section closed it; what is still
+open is in section 15.
+
 - **From memory, to be measured by N0-l or read at the source:** that
   Android's C library has no `getcontext`, `makecontext` or `swapcontext`;
   that a `.preinit_array` does not run in a library loaded after start;
   that `personality(ADDR_NO_RANDOMIZE)` and a second start are closed to an
-  app.
+  app. *Closed: 9.3 (the first two measured; the third reasoned, not run,
+  and moot under call 7).*
 - The Switch's Android version and page size are read (section 1.2). Its
   Vulkan driver's features and formats, and what its controls report, are
   N0-p's second half (the SDL GPU probe in an SDL activity), not written yet.
+  *Closed: 9.1, 9.2.*
 - Whether the Tegra's Vulkan driver gives what the SDL GPU backend asks.
   IDEAS I75's device note calls the driver desktop-class, from memory.
+  *Closed: 9.1 (the probe), 11.3 and 12 (the game draws and runs).*
 - Whether the game's link needs `max-page-size=16384`, as the probe's has.
+  *Closed: 9.3.*
 - Whether an install copied from an x86 computer equals one made on the
   device: the Pi's `cache/manifest.toml` was not compared with an x86
-  install's ([`arm64-linux-round.md`](arm64-linux-round.md) 3).
+  install's ([`arm64-linux-round.md`](arm64-linux-round.md) 3). *Deferred:
+  no install is made on the device in this round (call 3 as changed). An
+  install made on x86 and copied computes the x86 build's game on the
+  Switch (12).*
 - Where on Android 15 an app may read a folder the player copied in
   without a permission the store forbids; a sideloaded app has more room,
-  and how much was not read.
+  and how much was not read. *Closed: 14.1 (Android's folder picker, no
+  permission).*
 - Which of SDL's 2D renderers the launcher's pages get on Android
-  ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) 7).
+  ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) 7). *Deferred: the
+  launcher's pages are not on the device (call 4); 15.*
 - The licences of what a Gradle build pulls in beside SDL's own project,
-  against [`LICENSING.md`](LICENSING.md) 4.
-- The sizes of the waves.
+  against [`LICENSING.md`](LICENSING.md) 4. *Closed: 9.1, N0-b.*
+- The sizes of the waves. *Closed: the waves ran (9 to 14); their sizes
+  were not measured.*
 
 ## 8. The settings' road (N0-s)
 
@@ -520,18 +572,29 @@ not fatal) and `BOF3X_SHOT_WAIT`'s tool-side wait; a run uses
 
 ### 8.6 Not verified
 
+As written for N0-s. Each row carries where a later section closed it;
+what is still open is in section 15.
+
 - Every "from memory" above: `app_process` as `/proc/self/exe`; the
   library's folder not writable, and `dladdr`'s name for a library not
   extracted; the storage rules; `am start`'s quoting and syntax; what the
-  system does when an app's process ends with `_Exit`.
+  system does when an app's process ends with `_Exit`. *Overtaken: the
+  log, the window file and the frames go to the home and the build id comes
+  from the build-id note (10.1, N1-f); a run is started with `--run` (10.1,
+  12); the end writes the exit file (10.1, 11.2); the storage, 14.1.*
 - That no constructor run at load reads a setting: the grep sees direct
   calls only. The guard of 8.4 makes it a measurement on the device.
+  *Closed: the guard is built (10.1, N1-so) and the game starts under it
+  (11.3, 12).*
 - That `config.cpp` and the other four link into the game's library with no
-  name twice.
+  name twice. *Closed: 11.1 (the library links).*
 - That bionic's `setenv` and `getenv` are safe on the start's thread while
-  SDL's Java threads run (SDL relies on it at `SDL_android.c:1645`).
-- How a relative `cache=` in a copied `bof3x.ini` resolves.
-- The timing column of the census past the first three reads.
+  SDL's Java threads run (SDL relies on it at `SDL_android.c:1645`). *Still
+  open: 15.*
+- How a relative `cache=` in a copied `bof3x.ini` resolves. *Still open:
+  15.*
+- The timing column of the census past the first three reads. *Not needed
+  since the guard (10.1): an early read stops by name.*
 
 ## 9. Wave N0: what it found (2026-12-07, the desktop)
 
@@ -539,16 +602,17 @@ Four units in worktrees under `D:\bof3x-runs\android`, merged one at a time
 into `android/round`. On the merge of the four (`8b208f22`; the one commit after it changes the probe app alone) the 32 `python tools/...`
 steps of `checks.yml` pass and `linux_tree.py --check --target
 aarch64-linux-android26 --codegen` passes. Nothing is pushed, so no CI job of
-this wave has run.
+this wave has run. *(Since: `android/round` is pushed as PR #335, made
+2026-12-07 19:40 UTC, and CI runs on its pushes: 15.1.)*
 
 ### 9.1 The units
 
 | Unit | Result | Open |
 |---|---|---|
-| **N0-p** the probes on the Switch | The low-memory and window probes pass, from the shell and inside an app's process ([`platform-probes.md`](platform-probes.md) 4.1). The SDL GPU probe (`android/native/gpu_pad_probe.cpp`, the questions read out of `render_sdlgpu.cpp`) ends with nothing missing: the driver is NVIDIA's Tegra X1 495.00, Vulkan 1.1.178; it gives the device as the game asks for it, both formats, the 8 shaders, the 13 pipelines, a 4480x1920 target and the mipmap path; the window is claimed, VSYNC and MAILBOX are offered and IMMEDIATE is not (the game asks MAILBOX first), the swap chain is `R8G8B8A8_UNORM` at 1280x720, and a frame was presented | SDL logs `Opaque presentation unsupported! Expect weird transparency bugs!` at each swap chain set-up: to be looked at when the game draws (N2). The pad: 9.2 |
-| **N0-d** no Direct3D 11 (`86200381`) | `-DBOF3X_D3D11=OFF` (Linux; refused on Windows and without `BOF3X_SDLGPU`) builds with no DXVK header, library or symbol; the SDL GPU backend is the one renderer, `BOF3X_RENDER_API=d3d11` stops by name, the launcher greys Direct3D 11. With the option on, i686 (1,149 objects), x86-64 (by function) and Linux x86-64 (863 objects) are codegen-identical to the base. With it off, the Linux x86-64 and aarch64 builds link in the WSL with `libSDL3` and the system's libraries alone; the self-tests pass; `field_menu` is identical to the default build on all 1,409 ticks (llvmpipe) | **The ten routes against the references**: not run. The Linux references are on the laptop; the script is `n0d-scratch\routes_no_d3d11.sh`. `.github/scripts/linux-build.sh check` still requires DXVK's libraries, so no CI job builds the option yet |
-| **N0-b** the build (`a2b6a77f`, `ce12903b`) | `android/` is a Gradle project run through SDL's own wrapper (`android/build.sh`); SDL's C and Java, Gradle 8.12 and the Android Gradle plugin 8.7.3 all follow the one SDL tag in `CMakeLists.txt`, and no copy of SDL is in the repository. `CMakeLists.txt` hands an Android configure to `cmake/android_target.cmake`; presets `android-arm64-v8a` and `android-x86_64`; API 26, SDK 35, NDK 28.2.13676358; 16 KB alignment checked by `android/check_apk.sh`. The empty `SDL_main` APK starts in the emulator. The APK holds SDL's Java classes and our two libraries and nothing else; the plugin's Maven tree (mostly Apache-2.0, some LGPL and CDDL tools) stays on the build machine. The i686 and x86-64 configure outputs are byte-identical to the base | `build.yml`'s `android` job is written and has not run. The app ids are temporary (`org.bof3x.tmp.*`): call 5 |
-| **N0-l** the list (`e5323b0d`) | `analysis/linux_tree_android_aarch64.tsv`: 6 of 850 files wait. `own_stack.cpp`, `placed.cpp` (`name`: no `getcontext`, `makecontext`, `swapcontext`; seam 6); `render_d3d11.cpp`, `satpixie.cpp` (`d3d11.h`; seam 1, and with `--no-d3d11` both leave the list: 4 wait); `file_move.cpp` (`api`: `renameat2` is API 30); `thread.cpp` (`type`: `std::size_t` with no `<cstddef>` under libc++). No file waits for `asm`. The emulator's `x86_64-linux-android26` refuses the same six, so it has no list of its own | The Android check is in no CI job yet (it needs the NDK: N0-b's job is the place) |
+| **N0-p** the probes on the Switch | The low-memory and window probes pass, from the shell and inside an app's process ([`platform-probes.md`](platform-probes.md) 4.1). The SDL GPU probe (`android/native/gpu_pad_probe.cpp`, the questions read out of `render_sdlgpu.cpp`) ends with nothing missing: the driver is NVIDIA's Tegra X1 495.00, Vulkan 1.1.178; it gives the device as the game asks for it, both formats, the 8 shaders, the 13 pipelines, a 4480x1920 target and the mipmap path; the window is claimed, VSYNC and MAILBOX are offered and IMMEDIATE is not (the game asks MAILBOX first), the swap chain is `R8G8B8A8_UNORM` at 1280x720, and a frame was presented | SDL logs `Opaque presentation unsupported! Expect weird transparency bugs!` at each swap chain set-up: to be looked at when the game draws (N2). The pad: 9.2. *Looked at: 11.3, 14.7 (no visible effect at the title and on the field menu's route); 15* |
+| **N0-d** no Direct3D 11 (`86200381`) | `-DBOF3X_D3D11=OFF` (Linux; refused on Windows and without `BOF3X_SDLGPU`) builds with no DXVK header, library or symbol; the SDL GPU backend is the one renderer, `BOF3X_RENDER_API=d3d11` stops by name, the launcher greys Direct3D 11. With the option on, i686 (1,149 objects), x86-64 (by function) and Linux x86-64 (863 objects) are codegen-identical to the base. With it off, the Linux x86-64 and aarch64 builds link in the WSL with `libSDL3` and the system's libraries alone; the self-tests pass; `field_menu` is identical to the default build on all 1,409 ticks (llvmpipe) | **The ten routes against the references**: not run. The Linux references are on the laptop; the script is `n0d-scratch\routes_no_d3d11.sh`. `.github/scripts/linux-build.sh check` still requires DXVK's libraries, so no CI job builds the option yet. *Both still so (2026-12-08): 15* |
+| **N0-b** the build (`a2b6a77f`, `ce12903b`) | `android/` is a Gradle project run through SDL's own wrapper (`android/build.sh`); SDL's C and Java, Gradle 8.12 and the Android Gradle plugin 8.7.3 all follow the one SDL tag in `CMakeLists.txt`, and no copy of SDL is in the repository. `CMakeLists.txt` hands an Android configure to `cmake/android_target.cmake`; presets `android-arm64-v8a` and `android-x86_64`; API 26, SDK 35, NDK 28.2.13676358; 16 KB alignment checked by `android/check_apk.sh`. The empty `SDL_main` APK starts in the emulator. The APK holds SDL's Java classes and our two libraries and nothing else; the plugin's Maven tree (mostly Apache-2.0, some LGPL and CDDL tools) stays on the build machine. The i686 and x86-64 configure outputs are byte-identical to the base | `build.yml`'s `android` job is written and has not run. The app ids are temporary (`org.bof3x.tmp.*`): call 5. *Since: the job runs on PR #335's pushes and passes (15.1); the game's ids are `io.github.kerokline.bof3x` and `.debug` (14.1, 14.5)* |
+| **N0-l** the list (`e5323b0d`) | `analysis/linux_tree_android_aarch64.tsv`: 6 of 850 files wait. `own_stack.cpp`, `placed.cpp` (`name`: no `getcontext`, `makecontext`, `swapcontext`; seam 6); `render_d3d11.cpp`, `satpixie.cpp` (`d3d11.h`; seam 1, and with `--no-d3d11` both leave the list: 4 wait); `file_move.cpp` (`api`: `renameat2` is API 30); `thread.cpp` (`type`: `std::size_t` with no `<cstddef>` under libc++). No file waits for `asm`. The emulator's `x86_64-linux-android26` refuses the same six, so it has no list of its own | The Android check is in no CI job yet (it needs the NDK: N0-b's job is the place). *Still so (2026-12-08): 15* |
 | **N0-s** the settings' road (`cee4168d`) | Section 8 | Calls 3, 4 and 7, restated in 8.5 |
 
 ### 9.2 The Switch's controls
@@ -637,7 +701,7 @@ log, two runs; `coord-tmp\switch_presses.txt`, `switch_presses2.txt`):
   flag is kept so that the result does not rest on the default.
 - **Section 7's licence row:** answered in 9.1, N0-b.
 - **Section 7's install row** (a copied install against one made on the
-  device) is still not measured.
+  device) is still not measured. *Deferred: 7.*
 
 ### 9.4 The machine
 
@@ -656,7 +720,7 @@ merge is `4db083a6`, whose tree is the one unit N1-so tested. On it the 32
 `python tools/...` steps of `checks.yml` pass, and each unit reports
 `codegen_same` 0 differ for i686, x86-64 (by function) and Linux x86-64
 against a base built in its own worktree. **The game is not linked for
-Android yet**: each unit's device proof is a probe flavour of `android/app`
+Android yet** *(wave N2 links it: 11)*: each unit's device proof is a probe flavour of `android/app`
 that holds the unit's code. The Android compile list
 (`analysis/linux_tree_android_aarch64.tsv`) now holds two rows, both
 `d3d11.h` (`render_d3d11.cpp`, `satpixie.cpp`), and none with `--no-d3d11`.
@@ -665,10 +729,10 @@ that holds the unit's code. The Android compile list
 
 | Unit | Result | Open |
 |---|---|---|
-| **N1-u** the own stack, seam 6 (`7c283d96`) | bionic has no `getcontext`, `makecontext` or `swapcontext`. The own stack and the placed stack switch through `Bof3Os_StackSwitch` (`src/os/posix/stack_switch.h`), written for aarch64 and x86-64. The probe `tools/probes/ownstack_probe.cpp` passes 22 of 22 on the Switch and in the emulator | Linux keeps `ucontext` today. Whether it moves to the same switch is a later choice |
-| **N1-f** the fence, the home, the paths, seams 7 and 8 and the API seam (`4abaddd0` to `623fe7fa`) | The whole low fence starves ART on x86-64 (the emulator), so on Android the fence covers three word ranges only: `[0x10000, 0x2000000)`, `[0x7C400000, 0x7C5D0000)` and `[0x80000000, 0x90000000)`. `bof3x::AndroidHome()` gives the app's external files folder and `AndroidNoInstall()` the one sentence for a home with no install (`src/common/home.h`). The log, `bof3x.window` and the F11 frames go to the home. The build identity comes from the GNU build-id note, not from the module's file. Hard links are refused in the home (`EACCES`), and `file_move.cpp` takes its other road there | **Less protection than the desktop:** a truncated pointer that lands outside the three ranges is not caught on Android. The routes on a device (N3) are the proof that none is there |
-| **N1-so** the start and one process, seams 2 to 5 (`18cc1f60`, `d22149bd`) | `src/hook/android_start.cpp`: `SDL_main` does the launcher's windowless steps and then starts the game in the same process. A run's settings come from `<home>/runs/<name>.env` (the activity passes `--run <name>`; `Bof3xActivity.java`), and the exit code goes to `<home>/runs/<name>.exit`. Seam 3 is measured: the loader does not run `DT_PREINIT_ARRAY` of a shared library, so the game's window is mapped by a `constructor(101)` function, and `tools/android_init_order.py` checks on the linked library that it is first. `os::GetEnv` stops if it is called before the environment is set | Three exits write no exit file: `crash_posix.cpp` 240 and 253, `audio/mp3.cpp` 676. The 1 s that `onDestroy` gives is not measured against the game's end path |
-| **N1-a** the app's life, seam 9, and the pad (`94334c7c`) | The game holds still while paused (DIV-0254): SDL's block-on-pause, the game clock held, the window claimed again on a new surface (`src/game/platform/app_life.h`, `src/render/sdlgpu_surface.h`). The `appLifeProbe` flavour shows it in the emulator and on the Switch (no tick in 13.8 s of pause). The Joy-Con pair has no mapping in SDL 3.4.16 (`SDL_gamepad.c:705` leaves Nintendo's vendor out), so `src/input/pad_android.h` gives one, from the owner's presses (9.2) | Movies are paced on `os::Counter` and not on the game clock (`battle_menu_win.cpp`): a pause during a movie is not measured. SDL's touch-to-mouse is on. ZR was never seen pressed |
+| **N1-u** the own stack, seam 6 (`7c283d96`) | bionic has no `getcontext`, `makecontext` or `swapcontext`. The own stack and the placed stack switch through `Bof3Os_StackSwitch` (`src/os/posix/stack_switch.h`), written for aarch64 and x86-64. The probe `tools/probes/ownstack_probe.cpp` passes 22 of 22 on the Switch and in the emulator | Linux keeps `ucontext` today. Whether it moves to the same switch is a later choice. *Deferred: 15* |
+| **N1-f** the fence, the home, the paths, seams 7 and 8 and the API seam (`4abaddd0` to `623fe7fa`) | The whole low fence starves ART on x86-64 (the emulator), so on Android the fence covers three word ranges only: `[0x10000, 0x2000000)`, `[0x7C400000, 0x7C5D0000)` and `[0x80000000, 0x90000000)`. `bof3x::AndroidHome()` gives the app's external files folder and `AndroidNoInstall()` the one sentence for a home with no install (`src/common/home.h`). The log, `bof3x.window` and the F11 frames go to the home. The build identity comes from the GNU build-id note, not from the module's file. Hard links are refused in the home (`EACCES`), and `file_move.cpp` takes its other road there | **Less protection than the desktop:** a truncated pointer that lands outside the three ranges is not caught on Android. The routes on a device (N3) are the proof that none is there. *The ten routes passed on the Switch (12)* |
+| **N1-so** the start and one process, seams 2 to 5 (`18cc1f60`, `d22149bd`) | `src/hook/android_start.cpp`: `SDL_main` does the launcher's windowless steps and then starts the game in the same process. A run's settings come from `<home>/runs/<name>.env` (the activity passes `--run <name>`; `Bof3xActivity.java`), and the exit code goes to `<home>/runs/<name>.exit`. Seam 3 is measured: the loader does not run `DT_PREINIT_ARRAY` of a shared library, so the game's window is mapped by a `constructor(101)` function, and `tools/android_init_order.py` checks on the linked library that it is first. `os::GetEnv` stops if it is called before the environment is set | Three exits write no exit file: `crash_posix.cpp` 240 and 253, `audio/mp3.cpp` 676. The 1 s that `onDestroy` gives is not measured against the game's end path. *The three exits: 11.2. The 1 s: 15* |
+| **N1-a** the app's life, seam 9, and the pad (`94334c7c`) | The game holds still while paused (DIV-0254): SDL's block-on-pause, the game clock held, the window claimed again on a new surface (`src/game/platform/app_life.h`, `src/render/sdlgpu_surface.h`). The `appLifeProbe` flavour shows it in the emulator and on the Switch (no tick in 13.8 s of pause). The Joy-Con pair has no mapping in SDL 3.4.16 (`SDL_gamepad.c:705` leaves Nintendo's vendor out), so `src/input/pad_android.h` gives one, from the owner's presses (9.2) | Movies are paced on `os::Counter` and not on the game clock (`battle_menu_win.cpp`): a pause during a movie is not measured. SDL's touch-to-mouse is on. ZR was never seen pressed. *A pause with the game: 14.7 (the emulator). The rest: 15* |
 
 ### 10.2 The pad: the owner's call
 
@@ -680,7 +744,8 @@ want to let them land as android names them, and let people remap as
 desired". So the mapping stays, and no Android default layout is added.
 **Open for N2:** where a player changes buttons when there is no launcher
 on the device (the remap is the launcher's page today, by this doc's
-section 6, call 4).
+section 6, call 4). *Answered in part: the game's own Config swap screen
+(11.4); 15.*
 
 ### 10.3 What wave N2 adds to the build
 
@@ -702,11 +767,15 @@ From N1-so's hand-back, for `cmake/android_target.cmake`:
 ### 10.4 Not verified
 
 - The game itself on Android: nothing of it has been linked or run.
+  *Closed: 11, 12.*
 - The ten routes under `BOF3X_D3D11=OFF` (section 9.1, N0-d): still not run.
+  *Still so: 15.*
 - How a player gets an install onto the device. The plan stands (made on a
   computer, copied over); the owner is reading how other Android builds do
-  it, and no "pick an install zip" unit is added.
+  it, and no "pick an install zip" unit is added. *Closed: call 3 as
+  changed (6), the import (14.1).*
 - No CI job builds `BOF3X_D3D11=OFF` or runs the Android list's `--check`.
+  *Still so (2026-12-08): 15.*
 
 ## 11. Wave N2: the first link and the first run (2026-12-07)
 
@@ -720,7 +789,9 @@ Switch.** Nobody has played it: no button was pressed and nobody listened.
 (`cmake/android_game.cmake`): the Linux list with no Direct3D 11 from
 `linux_tree.py --cmake-list` (802 files), the start's files, `bof3x_os` and
 `bof3x_media`, with the flags of 10.3. `android/app`'s `game` flavour is
-`org.bof3x.tmp.game`. The DLL's source list and the generated headers'
+`org.bof3x.tmp.game` *(as of wave N2; since 14.1 and 14.5 it is
+`io.github.kerokline.bof3x`, and `io.github.kerokline.bof3x.debug` for the
+debug build)*. The DLL's source list and the generated headers'
 rules moved word for word out of `CMakeLists.txt` into
 `cmake/dll_sources.cmake` and `cmake/gen_headers.cmake`, so that both
 builds read one text.
@@ -745,6 +816,7 @@ builds read one text.
   `pthread` made with `pthread_attr_setstack`. `tools/probes/ownstack_probe.cpp`'s
   placed-overflow case sets `sigaltstack` on the calling thread and no
   longer matches Android: it wants a revisit before it runs there again.
+  *Still so (`git log` of the probe: last changed `7c283d96`): 15.*
 - **The window's creation focus is handed to the game** (`3fd663a0`,
   `game_window.cpp`). On the Switch the first title run ran no frame after
   the first: `App_Active` stayed 0 and the loop took `magic_080.cpp`'s
@@ -786,7 +858,8 @@ emulator and 38 s to the Switch.
 ### 11.4 What the first run showed, open
 
 - **The system's bars are drawn over the game** (the status bar and the
-  navigation handle): the activity is not immersive.
+  navigation handle): the activity is not immersive. *Closed: 14.2, and a
+  setting to show them, 14.5.*
 - **The physical bindings change only through `bof3x.ini`**
   (`pad.<input>=<action>`, read by `src/launcher/config.cpp`, or `BOF3X_PAD`
   in a run file): the launcher's Controls dialog is not on the device, and
@@ -794,18 +867,25 @@ emulator and 38 s to the Switch.
   screen (the Config menu's swap table, saved with the save;
   `controls.md` section 4) is the game's and is the road for the owner's
   "let people remap as desired" (10.2). It is not tried on a device yet.
+  *Still so: 15.*
 - **The no-install dialog** waits for OK, and its text starts `start: `.
+  *Overtaken for a start from the icon: the import screen shows instead
+  (14.1). A start with a run file still stops with the sentence.*
 - **The copied home had no `bof3x.ini`:** the defaults ran (`api=d3d11`,
   logged and mapped to the SDL GPU backend). Its `sources.toml` names
-  Windows paths; that did not stop the start.
+  Windows paths; that did not stop the start. *The settings screen writes
+  an ini (14.5).*
 - **In the emulator**, a folder that `adb` makes under the app's folder is
   the shell's, and the app cannot write in it (FUSE). On the Switch
   (sdcardfs) pushed files are the app's. A save into a pushed folder in the
-  emulator is not tested.
+  emulator is not tested. *Overtaken for a player: an import's files are
+  the app's (14.1).*
 - The `quit` step logs no `done` line on Android; F9 twice returns 1.
-  Whether the desktop returns 1 there too was not compared.
+  Whether the desktop returns 1 there too was not compared. *Still so: 15.*
 - Not done: the ten routes (wave N3), a pause with the game itself
-  (DIV-0254's "not verified"), a movie, a save, a quicksave.
+  (DIV-0254's "not verified"), a movie, a save, a quicksave. *The routes:
+  12; quicksaves: 13; a pause with the game: 14.7 (the emulator). A
+  person's movie and save are proof 5's: 15.*
 
 ## 12. Wave N3, proof 1: the ten routes on the Switch (2026-12-07)
 
@@ -884,7 +964,8 @@ three scale pages may hide on themselves beyond what the k 3 run shows;
 `linux-narrow`; a rebuild of the APK at the round's tip. New in the log on
 Android: `SDL_SetWindowAspectRatio: That operation is not supported`. Still
 open in this wave: proof 2 (takes across), proof 5 (the owner plays), the
-release-signed APK and the player's page.
+release-signed APK and the player's page. *Proof 2 closed: 13. The rest:
+15.*
 
 ## 13. Wave N3, proof 2: the takes across (2026-12-07)
 
@@ -927,7 +1008,7 @@ direction with the same result.
 
 **Not verified:** a take that is not portable, in the app; whether a pad
 reaches F5's menu on Android; a Switch take loaded on Linux at k 2; a third
-take point; an APK rebuilt at the round's tip.
+take point; an APK rebuilt at the round's tip. *All still open: 15.*
 
 ## 14. Wave N3: the import, the bars, the app id, the release key (2026-12-08)
 
@@ -990,6 +1071,7 @@ random bytes): after the import the saves are in the new `game/` and in the
 **The Switch now holds** `io.github.kerokline.bof3x` (a debug-signed APK of
 `67d5a26b`, with an install made by the import) and, untouched, the old
 `org.bof3x.tmp.game` with wave N2's install (1.1 GB): the owner's to remove.
+*(Overtaken: 14.5.)*
 
 ### 14.2 The system bars
 
@@ -1055,7 +1137,9 @@ under their own names, and a switch shows or hides the system bars.
   finding in our Java. The native side is compiled for API 26, which refuses
   a newer function (9.3).
 - **Not verified:** the bars on Android 8 to 10; a release-signed APK beside
-  the debug one on one device; the picture on Android 8.0 (14.6).
+  the debug one on one device; the picture on Android 8.0 (14.6). *The bars:
+  14.6 and 14.7 (the emulator); the picture on 8.0: 14.6 (no Vulkan in that
+  image). The release-signed APK: 15.*
 
 ### 14.6 Android 8.0 (API 26), the least version, in the emulator (`ec5a422d`)
 
@@ -1083,6 +1167,7 @@ device's default theme.
 **What follows.** The game's one renderer on Android is SDL's GPU API on
 Vulkan, so a device with no Vulkan driver cannot draw the game whatever its
 Android version. A device below API 35 that has Vulkan is not measured.
+*(14.7: the Android 10 emulator.)*
 The `Fatal`'s sentence there is 14.7's. On a player's start a `Fatal` shows SDL's message box and the
 process waits for OK.
 
@@ -1135,9 +1220,12 @@ devices with Android 10 or later have one, and some older devices do not."
 **Not verified:** a real device between Android 10 and 14; the pace on
 Android 10; a pad on the 8.0 and 10 images (taps alone); a pause during a
 movie; translucent drawing under the "opaque presentation" warning beyond
-the title and the field menu's run.
+the title and the field menu's run. *All still open: 15.*
 
 ### 14.4 Not verified
+
+Written after 14.3 and before 14.5 to 14.7, which is why it comes last.
+What is still open is in section 15.
 
 - **The job `android` of `release.yml` has never run**, and the owner's key
   has signed nothing: both wait for the first push to `main` or a tag.
@@ -1147,7 +1235,144 @@ the title and the field menu's run.
 - The paths made to fail: storage full, access taken back, a file that
   cannot be read, a cut during the move into place.
 - The bars on API 26 to 29 and on a screen with a cutout; a swipe that shows
-  the bars for a moment during play.
+  the bars for a moment during play. *API 26 and 29 in the emulator: 14.6,
+  14.7.*
 - Saves carried through an import on the Switch (the emulator alone).
 - An install folder that also holds the launcher's Windows files: it is
   copied whole.
+
+## 15. What the round still owes (2026-12-08)
+
+The one list of what is open, made from section 7, 8.6 and the "not
+verified" and "open" lists of sections 9 to 14, de-duplicated. Each item
+names where it was found; an item a later section closed is struck in its
+own list with a note in place and is not here. Read on 2026-12-08 at
+`f50ad5cb`, against `git`, `gh` and the files named.
+
+### 15.1 The five proofs of section 2
+
+1. **The ten routes: passed** on the Switch on the terms the owner accepted
+   on 2026-12-07 (12): the three scale pages and `Desktop_Bpp` against the
+   stored references, and identity with the x86-64 Linux build run at k 3
+   on the same install. Not shown: a compare at k 2 (the device cannot run
+   it), the laptop's `linux-narrow` references (not reachable; the
+   desktop's `win64-narrow` stood in), and an APK of the round's tip (the
+   routes ran on `3fd663a0`'s APK; Java and native code changed after it,
+   14.1 to 14.7).
+2. **The takes across: passed** both ways at two take points (13).
+3. **The other builds do not move: shown in part.** Shown: `codegen_same`
+   0 differ for i686 (1,149 objects) and the based x86-64 build (by
+   function; 21,714 at the last merges) at each wave's merges (10, 11.1,
+   14.5, 14.7), and for Linux x86-64 at waves N0 and N1 (9.1, 10); CI's
+   `linux-x86_64` and `linux-aarch64` jobs build, pass `linux_tree.py
+   --check` and the self-test that needs no game data on PR #335's pushes
+   (run 48081059064 at `423659fb`, 2026-12-08: every job passed). Not shown:
+   `BOF3X_SHADOW='*'` (no run of it is recorded in this round); the desktop
+   builds' self-tests with game data at the tip (not recorded); the Linux
+   objects after wave N1 (11.1: not built in the WSL in N2; of the
+   changes since N1's merge that the Linux builds compile, all are under
+   `__ANDROID__` but an include line in `mp3.cpp`, a comment in
+   `os/placed.h` and DIV-0254's row in `ledger_registry.h`, read in `git
+   diff 4db083a6 f50ad5cb -- src`; CI compiles them, no compare was made);
+   the x86-64 and aarch64 Linux builds' ten routes at the tip
+   against their references (the x86-64 ELF ran at the base `83924059` for
+   12 and at `02bfc3ab` for two routes' takes in 13; the aarch64 build ran
+   nothing in this round).
+4. **The compile list and the CI APK: shown in part.** Shown: the list is
+   committed (`analysis/linux_tree_android_aarch64.tsv`) and its `--check`
+   passes on the desktop (9, 10); `build.yml`'s `android` job builds the
+   debug APKs of all six flavours, the game's included, checks them with
+   `android/check_apk.sh` and keeps them for 14 days (run 48081059064's job
+   log: `app-game-debug.apk`, 34,602,796 bytes; artefact
+   `bof3x-android-<sha>`). Not shown: the list's `--check` in any CI job
+   (grep of `.github/`, 2026-12-08); a release-signed APK (`release.yml`'s
+   job `android` has never run, 14.3).
+5. **The owner's play: not done.** So the round cannot close.
+
+### 15.2 Needs the owner
+
+- **Proof 5:** the owner starts the game on the Switch from an install,
+  with the attached controls, through a save, a battle, an area change and
+  a movie, and the app survives Home and a return (2). With it, what only
+  a person can give: the sound heard (11.3), a Joy-Con press in the app,
+  on the import screen and in the game (10.1, 11.3, 14.4: every press so
+  far was an `adb` key event), ZR pressed again (9.2, 10.1), whether a pad
+  reaches F5's menu (13), the game's own Config swap screen tried as the
+  remap (10.2, 11.4), and the picture in scenes with heavy transparency
+  under the "Opaque presentation unsupported" warning (9.1, 11.3, 14.7).
+- **The release job's first run and the owner's key's first signature**
+  (14.3, 14.4): they wait for a push to `main` or a tag. After it, a
+  release-signed APK on the Switch beside the debug one (14.4, 14.5).
+- **The three probe apps on the Switch** (`org.bof3x.probe`,
+  `org.bof3x.tmp.gpupadprobe`, `org.bof3x.tmp.applifeprobe`; `pm list
+  packages`, 2026-12-08): the owner's to remove.
+- **A real device between Android 10 and 14, and one below 10 that has
+  Vulkan** (14.6, 14.7: both were emulator images). The tester of
+  discussion #291 (an AYN Odin 2 Portal) is the first offer, when there is
+  an APK to give (3, wave N3).
+- **The player's page** (3, wave N3): its place and text for the owner to
+  accept; not in the tree. And the release routine's Android lines in
+  [`releases/README.md`](releases/README.md) (3).
+
+### 15.3 Can be done without the owner
+
+On the Switch, when it is free and awake (the owner's leave of 12), or on
+the desktop, the WSL and the laptop:
+
+- **The ten routes under `BOF3X_D3D11=OFF` on Linux against the Linux
+  references** (N0-d, 9.1; the script is `n0d-scratch\routes_no_d3d11.sh`,
+  the references are on the laptop).
+- **CI:** no job builds `BOF3X_D3D11=OFF` (`linux-build.sh check` still
+  requires DXVK's libraries, 9.1) and none runs the Android list's `--check`
+  (9.1, 10.4; N0-b's job is the place). `build.yml`'s comment on the job
+  still says the APKs hold no game code, which is false since wave N2 (a
+  workflow line, left to a unit that changes the workflow).
+- **`tools/input_run.py` has no Android host:** the routes and the takes
+  ran from scratch scripts (12, 13).
+- **`tools/probes/ownstack_probe.cpp`'s placed-overflow case** no longer
+  matches Android's placed stack (11.2).
+- **The routes and the takes again with an APK of the round's tip** (12,
+  13); one frame of each route against the Linux build's (3, wave N3);
+  `Desktop_Bpp` at ticks other than 100 and 1000 (12); a Switch take
+  loaded on Linux at k 2, a third take point, a take that is not portable
+  in the app (13).
+- **A pause on the Switch with the game itself** (14.7 ran it in the
+  Android 10 emulator alone), and **a pause during a movie**: movies are
+  paced on `os::Counter`, not on the game clock (10.1, 14.7).
+- **The import:** its failure paths (storage full, access taken back, a
+  file that cannot be read, a cut during the move into place; 14.4); saves
+  carried through an import on the Switch (14.4); the slow copy on the
+  Switch, 4 min 45 s at 4.3 MB/s, cause not found (14.1); an install folder
+  that holds the launcher's Windows files is copied whole (14.4).
+- **The bars** on a screen with a cutout, and a swipe that shows them for a
+  moment during play (14.4).
+- **SDL's touch-to-mouse** is on (10.1); not looked at.
+- The 1 s that `onDestroy` gives against the game's end path (10.1).
+- The `quit` step's exit code against the desktop's (11.4).
+- The pace on Android 10, and a pad on the API 26 and 29 images (14.7).
+- `SDL_SetWindowAspectRatio: That operation is not supported` in the log
+  (12): not looked at.
+- **The emulator's `swiftshader_indirect`** ends or hangs the emulator at
+  the first movie's draw (11.3, 14.7); the runs use `-gpu host`. The cause
+  is not looked for.
+- Readings left from N0-s (8.6): bionic's `setenv` beside SDL's threads; a
+  relative `cache=` in a copied `bof3x.ini`.
+
+### 15.4 Deferred, with a pointer
+
+- **Whether Linux moves to the new stack switch** (`Bof3Os_StackSwitch`) or
+  keeps `ucontext`: a later choice (10.1, N1-u).
+- **The physical bindings have no road on the device** but `bof3x.ini` and
+  a run file; the game's own Config swap screen is the remap (the owner's
+  call, 10.2; 11.4). A bindings page on the device is not planned.
+- **Less fence protection on Android** (three word ranges, 10.1 N1-f): the
+  ten routes show no stray pointer (12); a pointer outside the ranges is
+  still not caught.
+- **The install made on the device** (4; IDEAS I40), and so section 7's
+  comparison of a copied install with one made there.
+- **The launcher's pages on the device** (call 4; section 7's 2D renderer
+  row).
+- **A device with no Vulkan driver** stops with one sentence (14.7); a
+  software renderer would widen the devices (call 9).
+- **The 16 KB-page emulator image** with the game (1.2).
+- **Touch, phones, a store listing, OpenGL ES, Winlator** (4).

@@ -1,12 +1,34 @@
 # Status
 
-**Status:** IN PROGRESS (2026-12-07, a truth pass: `main` is `c2f0ba87`, the PR #331 merge, the ARM64 Linux round (`gh pr view 331`: merged 2026-12-07 14:16 UTC; its paragraph below); the x87 round merged as PR #324 on 2026-12-06 and stage D as PR #320 on 2026-12-05; no pull request is open (`gh pr list`, 2026-12-07). **The game runs on the owner's Raspberry Pi 4 (aarch64 Linux, the SDL GPU backend) and its ten state-hash routes equal the x86-64 Linux references, `shop`'s jingle window apart** ([`arm64-linux-round.md`](arm64-linux-round.md) 3). The Android round is staged, not launched ([`android-round.md`](android-round.md); [`HANDOFF.md`](HANDOFF.md) item 5). Releases, all pre-releases (`gh release list`, 2026-12-07): `v0.1.0-beta.1` on 2026-11-08 from `44fd3204`, `v0.1.0-beta.2` on 2026-11-24 from `37325426` (the PR #286 merge), `v0.1.1-beta.2` on 2026-11-28 from `f19e7cd4` (the PR #297 merge); the notes for `v0.1.2-beta.2` merged as PR #304 on 2026-11-30, but no such tag or release exists (`git tag`, 2026-12-07), so everything merged after PR #297 is unreleased. The state-hash references: `orig6` (2026-11-24, any machine can rebuild it) and, under the 179-range list of 2026-11-26, `orig7` / `orig7b` with `o7w32` / `o7w64`, [`state-hash.md`](state-hash.md) 4 and 6; the x87 round's end pass compared against stage D's references (`D:\bof3x-runs\sd\refs\`, [`x87-yield-round.md`](x87-yield-round.md) 8.13). Before this pass the header read 2026-12-06, `main` `94537475`.)
+**Status:** IN PROGRESS (2026-12-08, a truth pass at the Android round's tip: `main` is `8850851a`, the PR #334 merge (`git ls-remote origin main`, 2026-12-08); since PR #331 (the ARM64 Linux round, merged 2026-12-07 14:16 UTC; its paragraph below) `main` took two docs PRs, #333 and #334; the x87 round merged as PR #324 on 2026-12-06 and stage D as PR #320 on 2026-12-05. One pull request is open: **#335, the Android round**, branch `android/round` at `f50ad5cb`, not merged (`gh pr list`, 2026-12-08). **The game runs on the owner's Switch (LineageOS, Android 15, arm64) on that branch; proof 5 of its round, the owner's play, is not done, so the round is not closed** (its paragraph below). **The game runs on the owner's Raspberry Pi 4 (aarch64 Linux, the SDL GPU backend) and its ten state-hash routes equal the x86-64 Linux references, `shop`'s jingle window apart** ([`arm64-linux-round.md`](arm64-linux-round.md) 3). The Android round is on its branch and not merged ([`android-round.md`](android-round.md) section 15; [`HANDOFF.md`](HANDOFF.md) item 5). Releases, all pre-releases (`gh release list`, 2026-12-08, unchanged since 2026-12-07): `v0.1.0-beta.1` on 2026-11-08 from `44fd3204`, `v0.1.0-beta.2` on 2026-11-24 from `37325426` (the PR #286 merge), `v0.1.1-beta.2` on 2026-11-28 from `f19e7cd4` (the PR #297 merge); the notes for `v0.1.2-beta.2` merged as PR #304 on 2026-11-30, but no such tag or release exists (`git tag`, 2026-12-07), so everything merged after PR #297 is unreleased. The state-hash references: `orig6` (2026-11-24, any machine can rebuild it) and, under the 179-range list of 2026-11-26, `orig7` / `orig7b` with `o7w32` / `o7w64`, [`state-hash.md`](state-hash.md) 4 and 6; the x87 round's end pass compared against stage D's references (`D:\bof3x-runs\sd\refs\`, [`x87-yield-round.md`](x87-yield-round.md) 8.13). Before this pass the header read 2026-12-07, `main` `c2f0ba87`.)
 
 Where the project actually is, what is in flight, and what is blocked.
 [`PLAN.md`](PLAN.md) says what we intend to do and why; this file says what is
 true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 ## Where we are
+
+**The Android round, 2026-12-07..08 (IDEAS I75 steps 4 and 5; branch `android/round` off `main` `bfec9054`, `main`
+`8850851a` merged in at `6e67fe08`; PR #335, open and not merged, tip `f50ad5cb`; [`android-round.md`](android-round.md) sections 9
+to 14 as run, section 15 what it still owes).** Waves N0, N1 and N2 on the desktop, the emulator and the owner's Switch.
+**The game links for Android** as `libmain.so` in SDL's Android project (`android/`, `cmake/android_game.cmake`) **and
+runs on the Switch** (LineageOS, Android 15, arm64, the Tegra X1's Vulkan 1.1) at 29.9 frames a second, and in the
+x86-64 emulator. What the round built: `BOF3X_D3D11=OFF`, a Linux build with no DXVK (9.1); the own stack and the
+placed stack without `ucontext` (10.1, 11.2); one process with the launcher's steps in `SDL_main` and a run file for the
+harness (10.1); the fence of three word ranges, the home in the app's external files folder (10.1); the game held
+still while the app is paused (DIV-0254; 10.1, run with the game in the Android 10 emulator, 14.7); the Joy-Con pair's
+mapping (9.2, 10.2); a first-start screen that copies an install made on a computer into the app (14.1); the system
+bars hidden, with a setting and a settings screen to show them (14.2, 14.5); two app ids, `io.github.kerokline.bof3x`
+and `io.github.kerokline.bof3x.debug` (14.5); release signing with the owner's key in `release.yml` (14.3); a `Fatal`
+that says the device needs a Vulkan driver (14.7). **Proof 1:** the ten routes on the Switch equal the x86-64 Linux
+build run at k 3 on the same install but for `Desktop_Bpp`, on the terms the owner accepted on 2026-12-07 (12).
+**Proof 2:** the takes load across the Linux x86-64 build and the Switch both ways (13). **Proofs 3 and 4 in part**
+(15.1): `codegen_same` 0 differ for i686 and x86-64 at each merge, and `build.yml`'s `android` job keeps the debug APKs;
+not run: `BOF3X_SHADOW='*'`, the Linux builds' routes at the tip, the Android list's `--check` in CI. The emulator
+runs Android 10 (the supported floor, the owner's call 9) like the Switch, and Android 8.0 to the renderer, where its
+image has no Vulkan driver (14.6, 14.7). **Not done:** proof 5, the owner's play on the Switch; the release job has
+never run and the owner's key has signed nothing (14.3); the ten routes under `BOF3X_D3D11=OFF` against the Linux
+references; no player's page (section 15 has the rest).
 
 **The ARM64 Linux round, 2026-12-06..07 (IDEAS I75 step 2; branch `arm64/round` off `main` `94537475`, merged as
 PR #331, `main` `c2f0ba87`, 2026-12-07; [`arm64-linux-round.md`](arm64-linux-round.md) section 3's "as run" passages,
@@ -116,7 +138,7 @@ no code change); **#325** `x87_convert`'s self-test oracle without negating `INT
 Flier's gift and the objects' frames ([`yield-site-record.md`](yield-site-record.md) 10); **#328** recipes, three
 recordings of the ending replace `myriaFightAndEnding.txt`, no code; **#329** D444, the music loop's 21 KB stack frame
 over task 0's stack, a crash at 1x (DIV-0081 amended, `BOF3X_TASKGUARD=1`); **#330** the yield track's Y2d, the fishing
-panel's stage 8 ([`yield-site-record.md`](yield-site-record.md) 12). **Merged 2026-12-07** (`gh pr list --state merged`, 2026-12-07): **#332** docs, a third-party disc editor read against our tree, eleven tables named (IDEAS I77; [`rom-editor-v21.md`](rom-editor-v21.md)); **#331** the ARM64 Linux round (above). **Merged 2026-12-07** (`gh pr list --state merged`, 2026-12-07): **#332** docs, a third-party disc editor read against our tree, eleven tables named (IDEAS I77; [`rom-editor-v21.md`](rom-editor-v21.md)); **#331** the ARM64 Linux round (above).
+panel's stage 8 ([`yield-site-record.md`](yield-site-record.md) 12). **Merged 2026-12-07** (`gh pr list --state merged`, 2026-12-08): **#332** docs, a third-party disc editor read against our tree, eleven tables named (IDEAS I77; [`rom-editor-v21.md`](rom-editor-v21.md)); **#331** the ARM64 Linux round (above); **#333** docs, a truth pass at the PR #331 merge and the Android round staged; **#334** docs, RetroAchievements' casual-mode policy for recomps and the owner's calls (IDEAS I76).
 
 **The wide-image round's stage B, waves 4 and 5, 2026-12-02 (branch `wide-image/stage-b2` off `main` `c06ca0a5`; merged
 with stage C's staging doc as PR #315, `main` `068553b6`, 2026-12-03).** Run on the desktop, six Opus agents in worktrees, the Linux halves in the WSL. Wave 4 put our

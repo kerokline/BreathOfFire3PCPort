@@ -1,9 +1,12 @@
 # Handoff — next session
 
-**Status:** IN PROGRESS (2026-12-07: `main` is `c2f0ba87`, the PR #331 merge (the ARM64 Linux round); no pull request is open
-(`gh pr list`, 2026-12-07); the game runs on the owner's Raspberry Pi 4 (item 4); the Android round is staged, not
-launched (item 5, [`android-round.md`](android-round.md)); the last published release is `v0.1.1-beta.2`, 2026-11-28. Rewritten on 2026-12-06;
-on 2026-12-07 this header, the paragraph, items 4 and 5 and "In flight" were brought to the PR #331 merge; items 6 onward are as on 2026-12-04 but for lines found false.)
+**Status:** IN PROGRESS (2026-12-08: `main` is `8850851a`, the PR #334 merge (`git ls-remote origin main`); one pull
+request is open, #335, the Android round, not merged (`gh pr list`, 2026-12-08); the game runs on the owner's Raspberry
+Pi 4 (item 4) and, on the round's branch, on the owner's Switch; **the Android round's proof 5, the owner's play, is not
+done, so the round is not closed** (item 5, [`android-round.md`](android-round.md) section 15); the last published
+release is `v0.1.1-beta.2`, 2026-11-28. Rewritten on 2026-12-06; on 2026-12-07 this header, the paragraph, items 4 and
+5 and "In flight" were brought to the PR #331 merge, and on 2026-12-08 this header, the paragraph's `main`, item 5 and
+"In flight"'s open pull requests to the Android round's tip `f50ad5cb`; items 6 onward are as on 2026-12-04 but for lines found false.)
 [`STATUS.md`](STATUS.md) says where the project stands. This file is what to
 pick up, how, and the traps already paid for. It **points at evidence rather
 than restating it**.
@@ -17,8 +20,9 @@ the investigation docs; anything durable moves to `STATUS.md`.
 ## Where things stand in one paragraph
 
 **10,088 functions are ours in the exe host, 10,087 in a hosted run** (the game's own code is all ours since PR #43;
-last recorded at `a7c7a9e5`, [`STATUS.md`](STATUS.md) "Where we are"; not measured since). **`main` is `c2f0ba87`**
-(PR #331, merged 2026-12-07, `gh pr view 331`). **Releases:** `v0.1.0-beta.1` (2026-11-09), `v0.1.0-beta.2`
+last recorded at `a7c7a9e5`, [`STATUS.md`](STATUS.md) "Where we are"; not measured since). **`main` is `8850851a`**
+(PR #334, merged 2026-12-07; after PR #331, the ARM64 Linux round, `main` took only the docs PRs #333 and #334; `gh pr
+list --state merged`, 2026-12-08). **The Android round is on branch `android/round`, PR #335, open** (item 5). **Releases:** `v0.1.0-beta.1` (2026-11-09), `v0.1.0-beta.2`
 (2026-11-24) and `v0.1.1-beta.2` (2026-11-28) are published as pre-releases (`gh release list`, 2026-12-06). PR #304
 merged the notes for `v0.1.2-beta.2` and set the version to 0.1.2; **no `v0.1.2-beta.2` tag or release exists**
 (`git tag`, 2026-12-06), so everything merged after PR #297 is unreleased. **Since the last pass (`main` `428d07e0`,
@@ -102,13 +106,32 @@ backlog worked through.
    with `PROT_EXEC` in a based run; the cause of the Pi's single differing pixels; no aarch64 release artefact is
    made (the owner's call, wave A3). The worktrees under `D:\bof3x-runs\arm64\` are on a merged branch now.
 
-5. **The Android round (IDEAS I75 steps 4 and 5): the current item. Staged 2026-12-07, not launched.** The outline
-   is [`android-round.md`](android-round.md) (DRAFT): the goal, what the tree holds for it today, the waves and the
-   owner's calls. **The owner's word (2026-12-07):** do the doc cleanup, then stage the Android round; "with the
+5. **The Android round (IDEAS I75 steps 4 and 5): the current item. Launched 2026-12-07; waves N0, N1 and N2 done
+   and proofs 1 and 2 passed on branch `android/round` (PR #335, open, not merged, tip `f50ad5cb`). Proof 5, the
+   owner's play on the Switch, is not done, so the round is not closed.** The record is
+   [`android-round.md`](android-round.md): sections 9 to 14 as run, section 15 what the round still owes, 15.1 the
+   five proofs one by one. [`STATUS.md`](STATUS.md) has the paragraph. **What holds:** the game links as `libmain.so`
+   in SDL's Android project and runs on the owner's Switch (LineageOS, Android 15, arm64; 11.3) and in the x86-64
+   emulator (API 35; API 29, the supported floor, 14.7; API 26 up to the renderer, as that image has no Vulkan
+   driver, 14.6); proof 1, the ten routes on the Switch, on the terms the owner accepted ("Yes, accept it",
+   2026-12-07; 12); proof 2, the takes across (13); the first-start import of an install made on a computer (14.1);
+   two apps, `io.github.kerokline.bof3x` and `io.github.kerokline.bof3x.debug`, and a setting for the system bars
+   (14.5); release signing with the owner's key, wired in `release.yml` and never run (14.3); DIV-0254, the game held
+   still while the app is paused. **Pick up next** (section 15): **(a)** proof 5, the owner's; **(b)** the release
+   job's first run, which waits for a push to `main` or a tag, so the owner's key signs its first APK, and then a
+   release-signed APK on the Switch beside the debug one; **(c)** without the owner: the ten routes under
+   `BOF3X_D3D11=OFF` on Linux against the Linux references (N0-d); a CI step for `BOF3X_D3D11=OFF` and one for the
+   Android list's `--check`; an Android host for `tools/input_run.py` (the routes and takes ran from scratch
+   scripts); the routes and takes again on an APK of the tip; a pause on the Switch and a pause during a movie;
+   **(d)** the player's page, not written (3, wave N3). **Trap:** the emulator's `-gpu swiftshader_indirect` ends or
+   hangs the emulator at the first movie's draw; the game's runs use `-gpu host` with no window (11.3, 14.7).
+   **The owner's word (2026-12-07):** do the doc cleanup, then stage the Android round; "with the
    switch running as a test bed, we're in a better position to do that as a beta build now". Read here as: Android
    for handhelds with physical controls goes out in a beta, not first in 1.0. **The owner, later the same day:** "Yeah, let's do android before mac, in the beta" - Android
-   comes before the macOS build and is in the next beta (the outline's calls 1 and 2). **And:** "We can put iOS off till either another beta or 1.0" (read here as the macOS build: no iOS build is planned in any doc, and the open question put to the owner was whether the beta waits for macOS): **the next beta does not wait for the macOS build**, which goes in a later beta or in 1.0. The outline's calls 3 to 9 are open. The test device is the owner's first-model Switch on LineageOS (IDEAS I75's device note of 2026-12-06;
-   nothing of ours has run on it). Earlier calls that still stand: handhelds with physical controls first, no touch
+   comes before the macOS build and is in the next beta (the outline's calls 1 and 2). **And:** "We can put iOS off till either another beta or 1.0" (read here as the macOS build: no iOS build is planned in any doc, and the open question put to the owner was whether the beta waits for macOS): **the next beta does not wait for the macOS build**, which goes in a later beta or in 1.0. The outline's other calls are answered since, each in [`android-round.md`](android-round.md) section 6: 3 (as changed
+   on 2026-12-08: the app copies in an install made on a computer), 4, 5 (the app id `io.github.kerokline.bof3x` and the
+   owner's key), 6, 7, 8 and 9 (API 26 stays the least version; Android 10 is the supported floor). The test device is
+   the owner's first-model Switch on LineageOS (IDEAS I75's device note of 2026-12-06). Earlier calls that still stand: handhelds with physical controls first, no touch
    layer; phone apps after 1.0 (PR #320, call 5); the engine as a `.so` in SDL's Android project, a sideloaded APK.
    **Then native macOS ARM64 (IDEAS I73), in a later beta or in 1.0.** **macOS:** ARM64 macOS refuses a `__PAGEZERO` below 4 GB,
    so it needs the based image ([`platform-probes.md`](platform-probes.md)), which every 64-bit build now is (item
@@ -447,7 +470,7 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
 
 ## In flight / uncommitted
 
-- **Open pull requests (2026-12-07, `gh pr list`):** none.
+- **Open pull requests (2026-12-08, `gh pr list`):** #335, the Android round (`android/round` at `f50ad5cb`; item 5).
 - **Branches with patches not in `main`** (`git cherry origin/main <branch>` over every local branch and every branch
   on `origin`, 2026-12-07; the DCO rewrite makes an ancestry check useless, Traps): on `origin`, `arm64/pi-taskstack`
   (one commit, the Pi's own task-switch probe; not merged: the round kept A1-t's rewrite of the same file); local
