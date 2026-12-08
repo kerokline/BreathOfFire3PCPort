@@ -2848,8 +2848,8 @@ void TestAchievements() {
     Check(!s.retro_enabled && !s.recomp_enabled && s.retro_why.find(L"yet") != std::wstring::npos &&
               s.recomp_why.find(L"yet") != std::wstring::npos,
           "no client in the release: both grey, and said");
-    Check(!bof3x::kAchievementsClients.retro && !bof3x::kAchievementsClients.recomp,
-          "this release has neither client (the round that adds one sets it)");
+    Check(!bof3x::kAchievementsClients.retro && bof3x::kAchievementsClients.recomp,
+          "this release has Recomp Achievements' client and not RetroAchievements'");
     s = bof3x::ConfigAchievementsState(psx, true, both);
     Check(s.retro_enabled && s.recomp_enabled && s.retro_why.empty() && s.recomp_why.empty(),
           "a PlayStation disc and RecompLauncher's session: both can be chosen");
@@ -2863,6 +2863,33 @@ void TestAchievements() {
     }
     s = bof3x::ConfigAchievementsState({}, false, both);
     Check(!s.retro_enabled && !s.recomp_enabled, "no manifest: both grey");
+
+    // The hand-over: BOF3X_ACHIEVEMENTS=recomp only with RecompLauncher's session.
+    const std::wstring game = Temp(L"bof3x_achievements_game");
+    MakeDirs(game + P(L"\\DAT"));
+    for (const auto& [word, id] : words) {
+        for (int session = 0; session <= 1; ++session) {
+            bof3x::Config c;
+            c.achievements = id;
+            bof3::os::SetEnv("BOF3X_ACHIEVEMENTS", nullptr);
+            bof3::os::SetEnv("RL_SESSION", session ? "/tmp/rl-test-session" : nullptr);
+            bof3x::ConfigApplyEnvironment(game, c, false);
+            const std::string want = id == Achievements::kRecomp && session ? "recomp" : "";
+            Check(Env("BOF3X_ACHIEVEMENTS") == want,
+                  (std::string("BOF3X_ACHIEVEMENTS for achievements=") + word + (session ? " with" : " without") +
+                   " RL_SESSION").c_str(),
+                  Env("BOF3X_ACHIEVEMENTS"));
+        }
+    }
+    bof3::os::SetEnv("RL_SESSION", "/tmp/rl-test-session");
+    bof3::os::SetEnv("BOF3X_ACHIEVEMENTS", "none");
+    bof3x::Config r;
+    r.achievements = Achievements::kRecomp;
+    bof3x::ConfigApplyEnvironment(game, r, false);
+    Check(Env("BOF3X_ACHIEVEMENTS") == "none", "a BOF3X_ACHIEVEMENTS already set is kept", Env("BOF3X_ACHIEVEMENTS"));
+    bof3::os::SetEnv("BOF3X_ACHIEVEMENTS", nullptr);
+    bof3::os::SetEnv("RL_SESSION", nullptr);
+    ClearEnv();
 }
 
 int main() {

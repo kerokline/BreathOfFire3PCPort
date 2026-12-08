@@ -109,7 +109,10 @@ target_include_directories(main PRIVATE "${_bof3x_root}/src" "${_bof3x_root}/thi
 target_compile_options(main PRIVATE ${_bof3x_options})
 target_compile_definitions(main PRIVATE BOF3X_BASED=1 BOF3X_SDLGPU=1 BOF3X_D3D11=0)
 target_link_options(main PRIVATE -Wl,-Bsymbolic -Wl,--pack-dyn-relocs=none -Wl,--error-limit=0)
-target_link_libraries(main PRIVATE bof3x_media bof3x_os)
+# IDEAS I76: Recomp Achievements (cmake/rl_achievements.cmake); on Android the library reads
+# RL_SESSION from the intent that opened the app, through SDL's activity.
+include("${_bof3x_root}/cmake/rl_achievements.cmake")
+target_link_libraries(main PRIVATE bof3x_media bof3x_os rl_achievements)
 
 # The order of the start (seam 3): the window's constructor first among ours,
 # read off the linked library before Gradle strips the APK's copy.

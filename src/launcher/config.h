@@ -292,9 +292,10 @@ struct Config {
     // of 2026-12-07): the one achievements setting, achievements=none |
     // retroachievements | recomp (kAchievementsWords; Game Options,
     // Achievements). Any other value is dropped to none and said on stderr,
-    // as preset= is. The launcher hands the game nothing for it until a
-    // client is in the release (kAchievementsClients): the setting is only
-    // kept and shown.
+    // as preset= is. recomp goes to the game as BOF3X_ACHIEVEMENTS=recomp when
+    // the choice can be used (ConfigApplyEnvironment); retroachievements is
+    // kept and shown only, while the release has no client for it
+    // (kAchievementsClients).
     Achievements achievements = Achievements::kNone;
     // The physical bindings (docs/controls.md section 4.2, DIV-0050): the
     // keyboard's (scancode -> PlayStation bits) table, which replaces the
@@ -627,7 +628,9 @@ inline constexpr const char* kAchievementsWords[] = {"none", "retroachievements"
 struct AchievementsClients {
     bool retro = false, recomp = false;
 };
-inline constexpr AchievementsClients kAchievementsClients{};
+// Recomp Achievements' client is in (src/game/achievements/, docs/achievements-recomp.md);
+// RetroAchievements' is not.
+inline constexpr AchievementsClients kAchievementsClients{false, true};
 // What the Achievements page shows: whether each service can be chosen, and
 // why not (empty when it can). "No achievements" can always be chosen.
 //  - RetroAchievements: the client is in the release, and the install was

@@ -218,7 +218,10 @@ backlog worked through.
      mods; issue #109 (a randomizer): nothing staged, the `table-edit` kind (DIV-0213) the likely base; issue #313
      (achievements): `recomplauncher.json` is in the release (PR #314, [`recomplauncher.md`](recomplauncher.md),
      DRAFT); the launcher's `achievements=` setting and its page, and the class-C pairing, on branch
-     `achievements/ra-pairing` (2026-12-08). **Next:** the owner copies RALibretro's cache for game 11269 to the Pi
+     `achievements/ra-pairing` (2026-12-08), with Recomp Achievements' game side (the SDK linked, `fight_won_<id>`;
+     [`achievements-recomp.md`](achievements-recomp.md)). **Next (Recomp):** the owner's real list (names, points,
+     which fights; `tools/achievements/test-events.json` is a test list), a quickload under Test Mode, and one run
+     under RecompLauncher. **Next (RA):** the owner copies RALibretro's cache for game 11269 to the Pi
      (`game/ralibretro/RACache/Data/`), then `python -I tools/ra_coverage.py game/ralibretro/RACache/Data 11269`
      and section 2's counts replaced; find where the US/JP 4-byte shift starts; pair the class-D addresses the
      cache names ([`retroachievements-feasibility.md`](retroachievements-feasibility.md) 8j). **Trap:** RA's set is

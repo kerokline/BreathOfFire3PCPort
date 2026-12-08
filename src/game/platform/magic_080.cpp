@@ -13,6 +13,7 @@
 #include "common/cache_manifest.h"   // the install's kind (docs/exe-retire-round.md X1)
 #include "common/home.h"             // the F11 frames' folder on Android (SaveFrameBesideDll)
 #include "common/strto32.h"
+#include "game/achievements/achievements.h"
 #include "game/area_backdrop_callees.h"
 #include "game/display_setup.h"
 #include "game/effect_5a_callees.h"
@@ -681,6 +682,7 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
             if (g_speed != 1) bof3::Log("DIV-0048    speed x%d from the start (BOF3X_SPEED)", g_speed);
         }
     }
+    bof3::Achievements_Start();   // IDEAS I76: BOF3X_ACHIEVEMENTS, once; only in our WinMain, as the frame's call is
 
     if (!bof3::orig::Disc_Probe(StrWinMain(::bof3::Img(kStrCapcomAvi.v)), StrWinMain(::bof3::Img(kStrBof3Exe.v)))) {
         // DIVERGENCE DIV-0100: the probe's local test is CAPCOM.AVI in the
@@ -976,6 +978,7 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
                 // done; the next iteration draws what the span then holds.
                 bof3::Snapshot_Pending();
                 bof3::QuickMenu_AfterPoint();   // F5's menu: a load it asked ran, or stays open refused
+                bof3::Achievements_Frame();     // IDEAS I76: once a pass, paused or not (the library's channel)
                 task_census::Frame();           // BOF3X_TASKCENSUS, diagnostic only: reads the task records and slices
                 task_guard::AfterFrame();       // BOF3X_TASKGUARD, diagnostic only: keeps the tasks' stacks, paints the room
             }

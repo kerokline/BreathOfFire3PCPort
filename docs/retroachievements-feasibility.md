@@ -245,6 +245,26 @@ Verdict: **usable now**, under these conditions: pinned commit through
 game and none in our launcher. No question to the author is needed for that
 shape.
 
+**Read again at `89f4c47b` (2026-12-07's commit, read 2026-12-08), the
+commit the build pins.** Two paragraphs were added to section 2, and nothing
+else changed in the terms read above:
+
+- "A Game may also talk to RecompLauncher over the channel with its own
+  code, written from the documentation, under any license the Game likes."
+  So a client of our own would now sit outside the licence; the earlier
+  "gains nothing" stands only in that theirs is the less work.
+- Games under the GPL or another OSI-approved licence may use the library
+  under their own licence instead. Ours is PolyForm Noncommercial, which is
+  not OSI-approved, so this does not apply: section 2's terms do.
+
+The same commit range added RetroAchievements (casual) to the library
+(`rl_retroachievements.h`, built only with `RL_ACH_RETROACHIEVEMENTS=ON`),
+a Test Mode (`RL_ACH_TEST=<list.json>`: events logged and checked against a
+list, with no launcher), `rl_ach_event_earlier` for what a loaded save
+already holds, and unlocks kept across a dropped connection. The launcher
+still makes no `rl_ach_*` call: it reads `RL_SESSION` to grey its choice,
+which is its own environment, not the library.
+
 ## 6. What the two RA sets agree on (2026-12-02)
 
 To find a "default" list for the port's own set, the owner loaded the PSP

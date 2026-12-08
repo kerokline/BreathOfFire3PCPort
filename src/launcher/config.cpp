@@ -536,7 +536,7 @@ std::string ConfigText(const Config& cfg) {
     out += "# achievements (Game Options, Achievements; IDEAS I76): none (the default) | retroachievements (the\r\n";
     out += "# PlayStation set, casual mode, with your RetroAchievements account; needs a PlayStation disc among the\r\n";
     out += "# sources) | recomp (Recomp Achievements; start the game from RecompLauncher). This release has no\r\n";
-    out += "# client for either service yet: the game gets nothing from this line\r\n";
+    out += "# RetroAchievements client yet: the game gets nothing from retroachievements\r\n";
     out += std::string("achievements=") + kAchievementsWords[static_cast<int>(cfg.achievements)] + "\r\n";
     out += "# the keyboard: key.KEY=action (docs/controls.md; actions up down left right cross circle square\r\n";
     out += "# triangle l1 l2 r1 r2 start select, joined with +); at most 32 lines. Replaces the game's own table\r\n";
@@ -752,6 +752,23 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
         else
             std::fprintf(stderr, "bof3x-launcher: bof3x.ini's solo.champion=%s is not given to the game: the behaviour "
                          "%s is off\n", cfg.solo_champion.c_str(), kSoloBehaviour);
+    }
+
+    // IDEAS I76: achievements=recomp goes to the game as BOF3X_ACHIEVEMENTS=recomp
+    // only when the choice can be used (ConfigAchievementsState: RecompLauncher
+    // started the launcher, so RL_SESSION reaches the game with the rest of this
+    // environment); otherwise a stderr line and nothing. The library makes every
+    // call in the game, none here (docs/retroachievements-feasibility.md 5a).
+    // An environment's BOF3X_ACHIEVEMENTS wins, as for every key.
+    if (bof3::os::GetEnvW(L"BOF3X_ACHIEVEMENTS", nullptr, 0) == 0 && cfg.achievements != Achievements::kNone) {
+        const AchievementsState s = ConfigAchievementsState(cfg);
+        const bool retro = cfg.achievements == Achievements::kRetro;
+        if (!retro && s.recomp_enabled)
+            SetEnv("BOF3X_ACHIEVEMENTS", "recomp");
+        else
+            std::fprintf(stderr, "bof3x-launcher: bof3x.ini's achievements=%s is not given to the game: %s\n",
+                         kAchievementsWords[static_cast<int>(cfg.achievements)],
+                         ConfigToUtf8(retro ? s.retro_why : s.recomp_why).c_str());
     }
 
     // DIV-0087: the cache root and the music source, as the ini has them; the
@@ -1980,7 +1997,8 @@ const char* IniVariable(std::string_view key) {
         {"cheat.steal", "BOF3X_STEAL"},   {"cheat.enemy_info", "BOF3X_ENEMY_INFO"},
         {"cheat.no_fail", "BOF3X_NO_FAIL"}, {"cheat.learn", "BOF3X_LEARN"},
         {"cheat.faerie", "BOF3X_FAERIE"},
-        {"desert_faerie", "BOF3X_DESERT_FAERIE"}, {"solo.champion", "BOF3X_SOLO"}};
+        {"desert_faerie", "BOF3X_DESERT_FAERIE"}, {"solo.champion", "BOF3X_SOLO"},
+        {"achievements", "BOF3X_ACHIEVEMENTS"}};
     for (const auto& [k, v] : kFeeds)
         if (key == k) return v;
     return nullptr;

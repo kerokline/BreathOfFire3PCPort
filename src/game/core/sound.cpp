@@ -13,6 +13,7 @@
 #include "audio/mp3.h"
 #include "bof3/symbols.gen.h"
 #include "common/asm_name.h"
+#include "game/achievements/achievements.h"
 #include "game/battle_sprites_callees.h"
 #include "game/core/new_game.h"
 #include "game/cheats.h"
@@ -1138,6 +1139,7 @@ extern "C" void __cdecl LoadMenu_Read(void) {
         if (half) bof3::Log("save        loaded the save half of BISLPS%02X.DAT (draft B)", bof3::QuickMenu_SaveHalfSlot());
         else bof3::Log("save        loaded slot %X (%s)", (unsigned)slot, reinterpret_cast<const char*>(AtSaveMenu(::bof3::Img(save_menu::at::kPath.v))));
         bof3::SaveTail_Loaded(Save_Staging, FieldModes_Pending);   // the block's +0x24, copied: the area the save resumes in
+        bof3::Achievements_SaveLoaded();   // IDEAS I76: unlocks right after a load count as Casual
         SetState(6);
         return;
     }

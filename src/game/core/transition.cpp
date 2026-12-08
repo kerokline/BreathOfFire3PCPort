@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "bof3/symbols.gen.h"
+#include "game/achievements/achievements.h"
 #include "game/area_data_reload.h"
 #include "game/cheats.h"
 #include "game/core/transition_callees.h"
@@ -1447,6 +1448,9 @@ extern "C" void __cdecl GameMode5_Leave(void) {
             if (track != 0xFF) SH_CALL(Music_Play)(track, resume ? music_resume::kResumeFadeFrames : 0xA);
         }
         music_resume::Forget();  // a remembered position is used here or not at all
+        // IDEAS I76: the fight's id and the won bit, both still as the battle
+        // left them (docs/achievements-recomp.md 3).
+        bof3::Achievements_BattleOver(EventBattle_Id, Battle_EndFlags);
         EventBattle_Flags = 0;
         EventBattle_Id = 0;
         SH_CALL(Field_EncounterThresholdRoll)(0);

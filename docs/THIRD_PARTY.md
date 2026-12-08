@@ -1,11 +1,17 @@
 # Third-party code carried in this repository
 
-**Status:** CURRENT (2026-11-22)
+**Status:** CURRENT (2026-11-22; section 9 added 2026-12-08)
 
 `CLAUDE.md` rule 5 keeps this list short: nothing copyleft, nothing whose
 terms we could not grant on at a handoff ([`LICENSING.md`](LICENSING.md)
 §4). Everything below is permissive and its notice is reproduced in full,
 which is all its terms ask.
+
+One entry is not permissive: section 9, Recomp Achievements' library,
+under its author's own licence. Its terms let any game ship it, paid or
+free, without asking; we cannot relicense it, and need not, since a
+distributor ships it under those same terms with its notice
+([`retroachievements-feasibility.md`](retroachievements-feasibility.md) 5a).
 
 ## 1. CRT-SatPixie (the `satpixie` look, DIV-0043)
 
@@ -530,3 +536,97 @@ libstdc++ and libgcc for `bof3x` and `bof3x-launcher`, which name them as
 `NEEDED`. Vulkan's loader (`libvulkan.so.1`) and the graphics driver are the
 system's too: no binary in the tarball names the loader as `NEEDED`; DXVK
 opens it by name at run time.
+
+## 9. Recomp Achievements' library, and the rcheevos and cJSON inside it (IDEAS I76)
+
+`CMakeLists.txt` fetches
+[elripalda/RecompAchievements](https://github.com/elripalda/RecompAchievements)
+at commit `89f4c47bbf52bdb0e786273b970b51e8d3a5c075` (2026-12-07) at
+configure time and builds its `sdk/` into the static library
+`rl_achievements`, which the game links: the `rl_ach_*` calls that report
+achievements to RecompLauncher. Nothing of it is copied into this
+repository. Its RetroAchievements part (`RL_ACH_RETROACHIEVEMENTS`) is off.
+
+The commit is pinned because the terms are "version 1.0" of a young
+project: a later commit may change them. Read at this commit on 2026-12-08
+(the reading: [`retroachievements-feasibility.md`](retroachievements-feasibility.md)
+5a). What it asks of us: keep its licence and copyright notice with any copy
+of its source, and keep the notices of rcheevos and cJSON (its section 2).
+We ship no copy of its source; the release carries the three notices below
+with the compiled library all the same.
+
+The library's licence, from the commit's `LICENSE`:
+
+```
+Recomp Achievements License, version 1.0
+
+Copyright (c) 2026 Ripalda (github.com/elripalda). All rights not granted below are reserved.
+
+1. What's covered
+
+"The Software" is everything in this repository: the rl-achievements library, its bridges, tests
+and build files, the documentation, and the list format and channel described in it.
+
+A "Game" is a recompilation, decompilation, source port or other build of a particular game, or an
+original game.
+
+A "Launcher" is software, or a service behind it, whose job is to find, install, start, manage or
+show games made by other people: launchers, front-ends, stores, library managers, emulator
+front-ends, overlays and the like. RecompLauncher is the Launcher the Software was made for.
+
+2. Free for every game
+
+You may use, copy, modify and distribute the Software in or with a Game, in source or compiled form,
+for free or as part of a paid product, without asking us, as long as:
+  a. this license and the copyright notice stay with any copy of the Software's source, and
+  b. the notices of the third-party parts (section 5) stay with them.
+A Game doesn't need to say it uses the Software, though "Supports Recomp Achievements" is welcome.
+
+A Game may also talk to RecompLauncher over the channel with its own code, written from the
+documentation, under any license the Game likes.
+
+Open-source games: if a Game is released under the GNU General Public License (any version) or another
+license approved by the Open Source Initiative, you may also use the Software in that Game under that
+license instead of these terms, so the Game can stay fully open source. This only covers the Software
+as part of that Game. It gives no permission for Launchers (section 3) and no rights to our names
+(section 4).
+
+3. Launchers need our written permission
+
+The permission in section 2 doesn't cover Launchers. Using the Software, or anything made from it,
+in or for a Launcher (for example to receive the channel's messages from a Game, to read or show
+Recomp Achievements lists, unlocks, profiles or leaderboards, or to offer the same achievements under
+another name) requires our written permission first.
+
+If you'd like Recomp Achievements in your launcher, open an issue on this repository or write to
+info@recompstore.com. We're glad to talk about it.
+
+4. Names and logos
+
+This license gives no rights to the names "Recomp Achievements", "RecompLauncher" or "RecompStore",
+or to their logos, beyond saying truthfully that a Game supports Recomp Achievements.
+
+5. Third-party parts
+
+sdk/third_party/rcheevos (rcheevos, MIT License) and sdk/third_party/cjson (cJSON, MIT License) are
+included under their own licenses, which are in their folders. This license doesn't change them.
+
+6. No warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+7. Ending
+
+If you break these terms, your permission under this license ends. It comes back if you fix it
+within 30 days of hearing from us, the first time.
+```
+
+**rcheevos** (the tree's `sdk/third_party/rcheevos`, its `VERSION`
+`eea6461f`, 2026-11-05) is MIT, "Copyright (c) 2018 RetroAchievements.org";
+**cJSON** (`sdk/third_party/cjson`, 1.7) is MIT, "Copyright (c) 2009-2017
+Dave Gamble and cJSON contributors". Each notice is the standard MIT text,
+word for word as section 5's but for its copyright line.
