@@ -1661,10 +1661,24 @@ void CreateDevice(bool debug) {
         tried = std::string("SDL's choice: ") + SDL_GetError();
 #endif
     }
+#if defined(__ANDROID__)
+    // Android: SDL GPU is Vulkan alone, and a player reads this in SDL's
+    // message box, so it says what the device needs and nothing of Direct3D
+    // or the environment. SDL's reason stays in it, for the log. Android 10
+    // is the supported floor (docs/android-round.md section 6, call 9); the
+    // emulator's Android 8.0 image, with no Vulkan driver, was the case.
+    if (!g_device)
+        bof3::Fatal("The game cannot start on this device. The device has no Vulkan driver that the game can use, and "
+                    "the game needs Vulkan to show its picture. Devices with Android 10 or later and a 64-bit processor "
+                    "have a Vulkan driver. Some older devices do not have one. (render (SDL GPU): no device (%s); SDL "
+                    "has the drivers: %s; the shaders are %s)",
+                    tried.c_str(), DriversBuilt().c_str(), built);
+#else
     if (!g_device)
         bof3::Fatal("render (SDL GPU): no device (%s). This build's SDL has the drivers: %s. This build has its shaders as: %s. "
                     "BOF3X_SDLGPU_DRIVER names one driver; unset BOF3X_RENDER_API for Direct3D 11",
                     tried.c_str(), DriversBuilt().c_str(), built);
+#endif
     const SDL_GPUShaderFormat takes = SDL_GetGPUShaderFormats(g_device);
     g_shader_format = 0;
     for (const ShaderCode& c : kShaders[0].rows)
