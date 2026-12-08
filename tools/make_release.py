@@ -22,6 +22,8 @@ laid out:
     licenses/             the notices of the work inside the launcher (the
                           drawn one since docs/launcher-portable.md stage P6):
                           dear-imgui/LICENSE.txt from the build's fetched tree,
+                          recomp-achievements/ (the game's achievements library,
+                          with rcheevos' and cJSON's notices) likewise,
                           droid-sans/ and tex-gyre-pagella/ from third_party/
     runtime/python/       python.org's embeddable CPython (amd64), its ._pth
                           naming ../tools and Lib/site-packages; numpy, Pillow
@@ -164,6 +166,33 @@ def imgui_notice(build):
         if "Omar Cornut" not in f.read():
             raise SystemExit("%s is not Dear ImGui's MIT notice" % p)
     return p
+
+def rl_achievements_notices(build):
+    """Recomp Achievements' licence and the MIT notices of the rcheevos and cJSON inside it, from the tree the
+    build compiled (docs/THIRD_PARTY.md section 9): <build>/_deps/rl_achievements-src, or the folder a
+    -DFETCHCONTENT_SOURCE_DIR_RL_ACHIEVEMENTS named (CMakeCache.txt). (file in licenses/recomp-achievements/,
+    path) for each."""
+    tree = os.path.join(build, "_deps", "rl_achievements-src")
+    cache = os.path.join(build, "CMakeCache.txt")
+    if os.path.isfile(cache):
+        with open(cache, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if line.startswith("FETCHCONTENT_SOURCE_DIR_RL_ACHIEVEMENTS:") and line.split("=", 1)[1].strip():
+                    tree = line.split("=", 1)[1].strip()
+    out = []
+    for name, rel, mark in (("LICENSE.txt", "LICENSE", "Recomp Achievements License, version 1.0"),
+                            ("rcheevos-LICENSE.txt", "sdk/third_party/rcheevos/LICENSE", "RetroAchievements.org"),
+                            ("cjson-LICENSE.txt", "sdk/third_party/cjson/LICENSE", "Dave Gamble")):
+        p = os.path.join(tree, *rel.split("/"))
+        if not os.path.isfile(p):
+            raise SystemExit("%s is not there; the game carries Recomp Achievements' library and the release owes "
+                             "its notices (docs/THIRD_PARTY.md section 9). Build with cmake first." % p)
+        with open(p, encoding="utf-8", errors="replace") as f:
+            if mark not in f.read():
+                raise SystemExit("%s is not the notice it should be (no %r)" % (p, mark))
+        out.append((name, p))
+    return out
+
 
 # Kinds of file that are game data, or disc images of it: never in a release.
 GAME_DATA_EXT = (".dat", ".bin", ".iso", ".cue", ".chd", ".cso", ".avi", ".mp3", ".str", ".xa", ".emi", ".pmf",
@@ -708,6 +737,9 @@ def main_linux(a):
         lic = os.path.join(top, "licenses")
         os.makedirs(os.path.join(lic, "dear-imgui"))
         shutil.copyfile(imgui_notice(build), os.path.join(lic, "dear-imgui", "LICENSE.txt"))
+        os.makedirs(os.path.join(lic, "recomp-achievements"))
+        for f, p in rl_achievements_notices(build):
+            shutil.copyfile(p, os.path.join(lic, "recomp-achievements", f))
         for folder, src in LICENSES:
             os.makedirs(os.path.join(lic, folder), exist_ok=True)
             shutil.copyfile(os.path.join(ROOT, *src.split("/")), os.path.join(lic, folder, os.path.basename(src)))
@@ -769,7 +801,7 @@ def main_linux(a):
         print("  %s: NEEDED %s%s" % (f, " ".join(needed), "; RUNPATH " + ":".join(runpath) if runpath else ""))
     print("  needs at least %s, %s (the binaries' version needs)" % (glibc, glibcxx))
     print("  debug information: %s" % ("kept in " + ", ".join(with_debug) if with_debug else "none (stripped)"))
-    print("  licenses: dear-imgui droid-sans tex-gyre-pagella %s" % " ".join(dict.fromkeys(n[0] for n in notices)))
+    print("  licenses: dear-imgui recomp-achievements droid-sans tex-gyre-pagella %s" % " ".join(dict.fromkeys(n[0] for n in notices)))
     print("  runtime/tools: %d files and requirements.txt (%s)" % (len(tools), " ".join(tools)))
     print("  the player installs: %s (requirements.txt); for paths a setup does not take by default: %s "
           "(requirements-extra.txt); NOT_BUNDLED: %s"
@@ -838,6 +870,9 @@ def main():
         lic = os.path.join(stage, "licenses")
         os.makedirs(os.path.join(lic, "dear-imgui"))
         shutil.copy2(imgui_notice(a.build), os.path.join(lic, "dear-imgui", "LICENSE.txt"))
+        os.makedirs(os.path.join(lic, "recomp-achievements"))
+        for f, p in rl_achievements_notices(a.build):
+            shutil.copy2(p, os.path.join(lic, "recomp-achievements", f))
         for folder, src in LICENSES:
             os.makedirs(os.path.join(lic, folder), exist_ok=True)
             shutil.copy2(os.path.join(ROOT, *src.split("/")), os.path.join(lic, folder, os.path.basename(src)))

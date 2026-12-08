@@ -1,6 +1,6 @@
 # RetroAchievements: can the PC port run the PlayStation set?
 
-**Status:** DRAFT (2026-12-02; measured against RA game 11269's set as RALibretro cached it that day, and `main` `c06ca0a5`'s `symbols.toml`. Nothing built, nothing run in the port. 2026-12-07: RA's policy for recomps and decomps and the owner's calls on it, section 7; it answers section 4's step 1.)
+**Status:** DRAFT (2026-12-02; measured against RA game 11269's set as RALibretro cached it that day, and `main` `c06ca0a5`'s `symbols.toml`. Nothing built, nothing run in the port. 2026-12-07: RA's policy for recomps and decomps and the owner's calls on it, section 7; it answers section 4's step 1. 2026-12-08: the class-C pairing and a correction: RA's set reads the US disc's addresses, ours were the JP disc's; section 8. `tools/ra_coverage.py` is US-keyed since; section 2's counts are the 2026-12-02 run and wait for a re-run.)
 
 The owner asked (2026-12-02) whether this port could take part in
 [RetroAchievements](https://docs.retroachievements.org/developer-docs/) (RA)
@@ -42,8 +42,13 @@ the first question; the policy questions after it are RA's to answer.
 ## 2. The measurement
 
 ```
-python -I tools/ra_coverage.py game/ralibretro/RACache/Data 11269 symbols.toml
+python -I tools/ra_coverage.py game/ralibretro/RACache/Data 11269
 ```
+
+**2026-12-08: the counts below are the 2026-12-02 run, keyed to the JP
+disc's addresses; section 8 found the set is keyed to the US disc's. The
+class-A count is a range test and should stand within a few addresses at the
+block's two ends; every other row wants the re-run.**
 
 The set as cached: 1 core set, **100 achievements**, 0 leaderboards, 1,731
 code notes; the conditions read **681 distinct addresses** (the right side of
@@ -240,6 +245,26 @@ Verdict: **usable now**, under these conditions: pinned commit through
 game and none in our launcher. No question to the author is needed for that
 shape.
 
+**Read again at `89f4c47b` (2026-12-07's commit, read 2026-12-08), the
+commit the build pins.** Two paragraphs were added to section 2, and nothing
+else changed in the terms read above:
+
+- "A Game may also talk to RecompLauncher over the channel with its own
+  code, written from the documentation, under any license the Game likes."
+  So a client of our own would now sit outside the licence; the earlier
+  "gains nothing" stands only in that theirs is the less work.
+- Games under the GPL or another OSI-approved licence may use the library
+  under their own licence instead. Ours is PolyForm Noncommercial, which is
+  not OSI-approved, so this does not apply: section 2's terms do.
+
+The same commit range added RetroAchievements (casual) to the library
+(`rl_retroachievements.h`, built only with `RL_ACH_RETROACHIEVEMENTS=ON`),
+a Test Mode (`RL_ACH_TEST=<list.json>`: events logged and checked against a
+list, with no launcher), `rl_ach_event_earlier` for what a loaded save
+already holds, and unlocks kept across a dropped connection. The launcher
+still makes no `rl_ach_*` call: it reads `RL_SESSION` to grey its choice,
+which is its own environment, not the library.
+
 ## 6. What the two RA sets agree on (2026-12-02)
 
 To find a "default" list for the port's own set, the owner loaded the PSP
@@ -344,3 +369,169 @@ Still open after the policy and the calls:
 
 The first step is unchanged and now ungated: pair the class-C addresses, and
 watch the 16 save-block-only achievements against a disc-built install.
+
+## 8. The pairing (2026-12-08)
+
+The class-C addresses of section 2, paired to the PC field by field, and the
+class-D variables whose PC side could be found without the set. Read in the
+US disc's `SLUS_004.22` and its `BATTLE.EMI`, `GAME.EMI` and `COMMU02.EMI`
+(from `CDImage/`, extracted to a scratch folder and not kept), and
+`BOF3.exe`, with capstone 5.0.7 (`~/bof3x-runs/venv` on the Pi). The RA cache
+was not on the machine, so the class-D addresses RA reads and its read sizes
+were not seen. All addresses are KSEG0 (physical is minus `0x80000000`).
+
+### 8a. RA's set reads the US disc; our PSX names are the JP disc's
+
+The sibling's `symbols.toml`, and so `tools/ra_coverage.py` before this
+section, name the **JP** disc's addresses (`SLPS-00990`). RA's set is written
+against the **US** disc (`SLUS-00422`). From somewhere after `0x80143F06` the
+US work area sits 4 bytes higher:
+
+| What | JP (the sibling's) | US | Evidence |
+|---|---|---|---|
+| Save block | `0x801448D4` | **`0x801448D8`** | US `SLUS_004.22` `0x8014EAF8..0x8014EB14`: a byte-clear loop of `0x10B0` from `0x801448D8` (read twice: the pairing's run, and again for this note) |
+| Party actor records | `0x80145E8C` | `0x80145E90` | US battle set-up (`BATTLE.EMI` section 3, `0x801D12A0`) stores `0x80145E90` into the party pointer at the step where the PC's `0x42E4E9` stores `0x802D40` into `0x939EC4` (the PC store read again for this note) |
+| Battle globals | `0x801462DC + k` | `0x801462E0 + k` | 8c |
+| Scenario state | `0x8014686C` | `0x80146870` | 4 byte loads in the US exe |
+| Window records | `0x8014832C` | `0x80148330` | 8f |
+| Enemy records | `0x801EB5A0` | `0x801EB630` | 8b |
+| `Game_Mode`, `Game_AreaNumber`, `0x80143F02` | `0x80143B90`, `0x80143F00`, `0x80143F02` | the same | 8d, 8e |
+
+**Why RA's is the US layout:** section 2's enemy reads fall at `+0x8C` and
+`+0xA4` from `0x801EB620` modulo `0x118`. On the US layout those are exactly
+the enemy kind byte (`+0x7C`) and HP (`+0x94`) of the US records at
+`0x801EB630 + 0x118 n`; on the JP layout they mean nothing. The code notes in
+the cache will confirm it at the save block's first byte.
+
+This also explains section 2's "not one constant offset" in the battle phase
+bytes: the rows were JP-keyed, and the battle globals are one offset on the
+US side (8c). **Not measured:** where the shift starts between `0x80143F06`
+and `0x801448D8`. `Field_StepCount` (JP `0x80143F22`) and `Field_ScriptFlags`
+(JP `0x80146254`) are classed "C doubtful" until it is; the JP pair
+`Encounter_Slots` (`0x801463D8`) is dropped, since US `0x801463D8` is the
+battle word at PC `0x904B98`.
+
+### 8b. Enemy records (MEASURED)
+
+US record n is `0x801EB630 + 0x118 n`; PC record n (`BattleEnemy`,
+`src/game/records.h`) is `0x93B960 + 0x128 n`. From `+0x7C` on, a field is
+`0x10` later on the PC (the PC's longer name); `+1..+3`, the state bytes, are
+at the same offsets.
+
+| RA reads | US | PC | Size | Field |
+|---|---|---|---|---|
+| enemy id | `0x801EB6AC + 0x118 n` | `0x93B9EC + 0x128 n` | u8 | `enemy_kind`: both sides pass it to the "kind defeated" bit set (US `0x801E55FC`; PC `0x437518` to `0x494ED0`, the bits at save block `+0x688`) |
+| enemy HP | `0x801EB6C4 + 0x118 n` | `0x93BA04 + 0x128 n` | u16 | `hp` (records.h `+0xA4`) |
+
+Evidence: the US enemy-defeated routine (`BATTLE.EMI` section 3,
+`0x801E54EC`) and the PC's `0x437470`, read side by side term for term
+(kind `+0x7C`/`+0x8C`, status `+0x82`/`+0x92`, zenny `+0x84`/`+0x94`, EXP
+`+0x86`/`+0x96`, max HP `+0xA0`/`+0xB0`); the US HP update at `0x801E496C`.
+That the two discs number enemy kinds alike is inferred (the same data's
+lineage), not compared.
+
+### 8c. Battle globals (MEASURED)
+
+**US `0x801462E0 + k` is PC `0x904AA0 + k`**, at least for k from 0 to
+`0xFF`. The US battle set-up (`0x801D129C..0x801D1360`) and the PC's
+`0x42E4A0` reset the same 21 variables in the same order, each at this one
+offset; the enemy-defeated routines agree on the EXP and zenny totals, the
+enemies-left count, the won byte's bit 1 and the round flags' bit
+`0x4000`. Access widths agree. Among them: `0x801462E8` the round flags
+(`0x904AA8`), `0x801462EA` `EventBattle_Id`, `0x801462F3`
+`Battle_EnemiesLeft`, `0x80146328` the won byte (`0x904AE8`), `0x8014632C`
+and `0x80146330` the EXP and zenny totals, `0x80146334` and `0x80146354` the
+drop lists. One difference: the US set-up also clears `0x801462EF`
+(`BattleE4_Picking`); the PC's does not at that step.
+
+### 8d. Area bytes (MEASURED)
+
+| US | PC | Size | What |
+|---|---|---|---|
+| `0x80143F00` | `0x904EFC` | u16 | `Game_AreaNumber` (as before) |
+| `0x80143F02` | `0x905BA2` | u8 | `Field_InputFlags`: on both, the area descriptor's byte `+0x32` (US `Area_Enter`, `GAME.EMI` `0x8019FBD0..0x8019FBF8`; PC [`mode-flow.md`](mode-flow.md) 204) |
+| `0x80143F03` | `0x8034F1` | u8 | **the zone id** (`Cond_ByteFD`), not a flag byte: US `0x8019FC30..0x8019FC3C` stores the zone lookup's result here, as the PC's step 7 does |
+| `0x80143F04` | `0x802290` | u16 | the previous area |
+| `0x80143F06` | `0x905E68` | u8 | the previous zone |
+| `0x80143BB0` | `0x66C7D8` | u8 | `Field_Request` |
+
+### 8e. `Game_Mode` (MEASURED)
+
+US `0x80143B90` (u16) is PC `0x66C7E8` (u16), and the sub-step
+`0x80143B92` is `0x66C7EA`. The US dispatcher (`GAME.EMI` `0x80196F78`)
+clears both and jumps on the mode; the US code writes modes 1, 2, 5, 7, 8, 9
+and 10, the PC's set. The one difference is the title: the PlayStation's
+options screen is a mode 2 there that the PC's title does not have
+([`new-game-round.md`](new-game-round.md)); in play the two agree.
+
+### 8f. The window records (MEASURED)
+
+US `0x80148330 + k` is PC `0x803160 + k`: 22 records `0x24` apart, walked by
+the same loop (US `0x80158D04..0x80158D88`; PC `WindowRecords`, records.h
+`WindowRecord`). Section 2's "message window rect" (`0x80148330..33`) is
+record 0's in-use, handler, kind and state bytes on the US disc; the
+rectangle is `0x80148334` / `0x80148336` (PC `0x803164` / `0x803166`).
+
+### 8g. The CD loader (no PC home)
+
+US `0x80146490` is a u16 CD watchdog count (cleared at a load, counted to
+301), and `0x80146494` the loader's state (3 when done; US `File_LoadDone`
+`0x80162D00`). The PC loads at once (`File_LoadDone` `0x454810` returns 1),
+so the view answers constants: `0x80146490` reads 0 and `0x80146494` reads 3.
+Whether that meets the achievement's condition is to read in the cache.
+
+### 8h. The party actor records (base MEASURED, fields by rule)
+
+US record k is `0x80145E90 + 0x140 k`, PC record k (`PartyMember`) is
+`0x802D40 + 0x14C k`, k 0 to 2. The US record holds the character record at
+`+0x74`, the PC at `+0x80` (4 bytes wider from its `+5`, as in the save):
+
+| US offset | PC offset | What |
+|---|---|---|
+| `+1..+3` | the same | state bytes |
+| `+0x74..+0x78` | `+0xC` | the name's first 5 bytes |
+| `+0x79..+0x113` | `+0x10` | the character record's `+5..+0x9F` |
+| `+0x114..+0x117` | none | the record's `+0xA0..+0xA3`; no room on the PC (class X) |
+| `+0x118..+0x13F` | `+0xC` | the battle tail |
+
+So slot 0's HP is US `0x80145F18` = PC `0x802DD8` (records.h `+0x98`; the
+kinship probe measured this pair on the JP side), max HP `0x80145F20` =
+`0x802DE0`, status `0x80145F10` = `0x802DD0` (`0x4000` knocked out on both),
+character id `0x80145F09` = `0x802DC9`. The base and the shift are measured;
+the fields are by the rule, not each traced.
+
+### 8i. Class D: what has a PC side
+
+| Variable | PC | US | Confidence |
+|---|---|---|---|
+| The faerie village's casino (`COMMU02`; section 2's `0x801DB07C..C4`) | stake `0x675F88`, cursor `0x675F8C`, slide count `0x675F95`, step `0x939A3F`, state `0x939A40` | `0x801DB07C`, `0x801DB0B4`, `0x801DB0C4`, `0x801F294E`, `0x801F294D` | MEASURED: US `0x801D0DE0` against PC `0x459FC0`, term for term |
+| The rest of the casino's run | `0x675F98 + k` (cards, guesses, picks), `0x675F8D..8F` | `0x801DB080 + k` (k below `0x30`), `0x801DB0B8`, `BC`, `C0` | INFERRED from the shapes of the references; not one offset across the block. The Western discs' second table set (`COMMU02B`) is the same size and loads at the same address; not read |
+| Woodcutting count | `0x90384B`, the low 7 bits | not found | - |
+| Fishing state | the leader's state bytes `0x802D41..43` | `0x80145E91..93` (8h) | INFERRED; RA's byte may be another |
+| The battle window's shown enemy HP | window record `+0x14` of the enemy's window (r 5 to 12) | `0x80148330 + 0x24 r + 0x14` (8f) | INFERRED: the record is measured, the field's US use not read |
+| Dialogue active | the box's state block `0x7DEE40`; window record 0's in-use `0x803160` | `0x801490A0`; `0x80148330` | INFERRED |
+| Gift shop item | the entry at `0x9039F5`, `+2` and `+3` | not paired | - |
+| Item-menu cursor | not found | - | - |
+
+An overlay's addresses (the casino's) mean that overlay only while it is
+loaded: the view must answer them from the PC's variables only while the PC
+runs the same game, and the RA condition will say what it checks first.
+
+### 8j. The tool, and what is left
+
+`tools/ra_coverage.py` now holds these pairs, keyed to the US disc: the
+classes are A block, B paired (measured), B rule (by a record's rule), B
+synth (a constant), C pairable, C doubtful, D unknown and X. Its third
+argument, `symbols.toml`, is no longer read (its PSX names are the JP
+disc's). It was checked on a made-up set only.
+
+Left, in order:
+
+1. **Re-run the tool on the cache** (the owner's to copy to the Pi) and
+   replace section 2's counts.
+2. **Find where the 4-byte shift starts** between `0x80143F06` and
+   `0x801448D8`: it settles the two "C doubtful" rows and any other read in
+   that band.
+3. **Pair the class-D addresses the cache names** against 8i.
+4. **Watch the 16 save-block-only achievements** in a disc-built install
+   (section 3), now at the US addresses.

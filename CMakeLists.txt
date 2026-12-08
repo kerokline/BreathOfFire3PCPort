@@ -279,6 +279,10 @@ target_include_directories(bof3x_imgui PUBLIC "${imgui_SOURCE_DIR}" "${imgui_SOU
 target_compile_definitions(bof3x_imgui PUBLIC IMGUI_DISABLE_DEMO_WINDOWS IMGUI_DISABLE_DEBUG_TOOLS IMGUI_DISABLE_OBSOLETE_FUNCTIONS)
 target_link_libraries(bof3x_imgui PUBLIC ${BOF3X_SDL})
 
+# --- Recomp Achievements' library, for the game (IDEAS I76) ---------------------
+# Before add_compile_options below, so the project's own flags do not reach it.
+include(cmake/rl_achievements.cmake)
+
 # The arithmetic every target computes alike (docs/x87-arm64-probes.md 3 and
 # 6.2; docs/x87-yield-round.md, X0-f). Set here, after SDL3 and Dear ImGui, so
 # it reaches every target of the project's own sources below (src/os, bof3x,
@@ -325,6 +329,7 @@ set(BOF3X_LAUNCHER_SOURCES
   src/launcher/ui/page_versions.cpp
   src/launcher/ui/page_cheats.cpp
   src/launcher/ui/page_solo.cpp
+  src/launcher/ui/page_achievements.cpp
   src/launcher/ui/page_data.cpp
   src/launcher/ui/page_satpixie.cpp
   src/launcher/ui/page_controls.cpp
@@ -455,7 +460,8 @@ set_target_properties(bof3x PROPERTIES PREFIX "" OUTPUT_NAME "bof3x")
 # dinput and dxguid: the SDK's c_dfDIKeyboard and its GUID_Key, static data
 # (src/game/rdata_consts.cpp); no import of dinput.dll, which pad_read.cpp
 # loads itself.
-target_link_libraries(bof3x PRIVATE bof3x_media d3d11 dxgi d3dcompiler_47 uuid winmm ole32 windowscodecs dinput dxguid SDL3::SDL3-static bof3x_os)
+target_link_libraries(bof3x PRIVATE bof3x_media d3d11 dxgi d3dcompiler_47 uuid winmm ole32 windowscodecs dinput dxguid SDL3::SDL3-static bof3x_os
+  rl_achievements)   # IDEAS I76: Recomp Achievements (cmake/rl_achievements.cmake)
 # The 32-bit DLL (the hosted build and the 32-bit exe host) takes a fixed
 # load address (the owner, 2026-10-19; docs/quicksave.md 4a). Since stage D
 # (docs/wide-image-stage-d.md, WD2-k) it is the only DLL that does. A

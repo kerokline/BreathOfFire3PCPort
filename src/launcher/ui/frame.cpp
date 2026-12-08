@@ -52,6 +52,7 @@ constexpr SubPage kSubPages[] = {
     {3, "Cheats", "Page 2", CheatsPage2},
     {3, "Cheats", "Page 3", CheatsPage3},
     {3, "Solo character", nullptr, SoloPage},
+    {3, "Achievements", nullptr, AchievementsPage},
     {4, "Data", nullptr, ModsPage},
     {4, "Extras", "Page 1", ExtrasPage},
     {4, "Extras", "Page 2", NewGamePage},
@@ -201,6 +202,10 @@ FrameAsk Configure(FrameState& state, Pages& pages) {
         if (first_of_sub) ++subs;
         if (subs - 1 == state.sub[tab]) ++sheets;
     }
+    // A row that would pass the picture's right margin is made narrower, each
+    // sub-tab alike: Game Options' five (Achievements, IDEAS I76) at the longest
+    // label's width ran 30 pixels past the picture's edge.
+    if (subs > 0) sub_w = std::min(sub_w, (kPictureW - 2 * kMargin - (subs - 1) * 6) / subs);
     if (state.sub[tab] < 0 || state.sub[tab] >= subs) state.sub[tab] = 0, state.sheet[tab] = 0;
     else if (state.sheet[tab] < 0 || state.sheet[tab] >= sheets) state.sheet[tab] = 0;
 

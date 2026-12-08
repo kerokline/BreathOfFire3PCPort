@@ -24,6 +24,7 @@
 #include "bof3/rebase.gen.h"
 #include "bof3/symbols.gen.h"
 #include "common/sha256.h"
+#include "game/achievements/achievements.h"
 #include "game/draw_pool.h"
 #include "game/crt_rest.h"
 #if defined(BOF3X_BASED)
@@ -1875,6 +1876,7 @@ void DoLoad(unsigned slot) {
             rdata == p.header.rdata_fnv ? "unchanged" : "CHANGED");
     }
     g_last_load.answer = portable ? SnapshotAnswer::Portable : SnapshotAnswer::Exact;
+    Achievements_Quickloaded();   // IDEAS I76: a save state - the session's unlocks are Casual from here
     Show("Quickload");   // after the span: Overlay_Text is in it
 }
 

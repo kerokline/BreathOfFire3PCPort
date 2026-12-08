@@ -83,6 +83,11 @@ enum class Api { kD3d11, kD3d12, kVulkan };
 // reference they must agree with is `python tools/ledger_registry.py presets`.
 // PSP (the owner's calls of 2026-11-23) also sets settings: PresetPlan::sets.
 enum class Preset { kRecommended, kShipped, kRepaired, kPlayStation, kPsp };
+// IDEAS I76: no achievements, RetroAchievements' PlayStation set (RA game
+// 11269, casual mode only - RA's policy of 2026-12-07), or Recomp
+// Achievements (RecompLauncher, this project's own list,
+// docs/achievements-draft.md). docs/retroachievements-feasibility.md 7.
+enum class Achievements { kNone, kRetro, kRecomp };
 
 struct Config {
     std::string language = kLanguageOriginal;
@@ -283,6 +288,15 @@ struct Config {
         bool no_fail = false;
         bool learn = false;
     } cheats;
+    // IDEAS I76 (docs/retroachievements-feasibility.md 7, the owner's call 1
+    // of 2026-12-07): the one achievements setting, achievements=none |
+    // retroachievements | recomp (kAchievementsWords; Game Options,
+    // Achievements). Any other value is dropped to none and said on stderr,
+    // as preset= is. recomp goes to the game as BOF3X_ACHIEVEMENTS=recomp when
+    // the choice can be used (ConfigApplyEnvironment); retroachievements is
+    // kept and shown only, while the release has no client for it
+    // (kAchievementsClients).
+    Achievements achievements = Achievements::kNone;
     // The physical bindings (docs/controls.md section 4.2, DIV-0050): the
     // keyboard's (scancode -> PlayStation bits) table, which replaces the
     // game's own when it differs from the default (BOF3X_KEYS; unset, the
@@ -603,6 +617,40 @@ struct SoloState {
     std::wstring why;
 };
 SoloState ConfigSoloState(const Config& cfg, bool mode_ticked, const std::vector<std::string>* known = nullptr);
+
+// IDEAS I76, the achievements setting (docs/retroachievements-feasibility.md 7):
+// achievements='s words in Achievements' order.
+inline constexpr const char* kAchievementsWords[] = {"none", "retroachievements", "recomp"};
+// Whether this release holds each service's client. Each is false until the
+// round that adds that client (rcheevos and the PS1-shaped memory view for
+// RetroAchievements; the rl_ach_* library for Recomp Achievements) sets it:
+// until then its choice is grey, and the launcher hands the game nothing.
+struct AchievementsClients {
+    bool retro = false, recomp = false;
+};
+// Recomp Achievements' client is in (src/game/achievements/, docs/achievements-recomp.md);
+// RetroAchievements' is not.
+inline constexpr AchievementsClients kAchievementsClients{false, true};
+// What the Achievements page shows: whether each service can be chosen, and
+// why not (empty when it can). "No achievements" can always be chosen.
+//  - RetroAchievements: the client is in the release, and the install was
+//    built from a PlayStation disc (a psx-* build among the cache manifest's
+//    sources): RA names a game by a hash of the PlayStation disc, and the
+//    port uses the PlayStation set only (the owner's call 2). A PC-CD-only or
+//    PSP-only install has no such disc.
+//  - Recomp Achievements: the client is in the release, and the launcher was
+//    started by RecompLauncher (RL_SESSION in the environment): started
+//    without it, the library does nothing (feasibility doc 5).
+struct AchievementsState {
+    bool retro_enabled = false, recomp_enabled = false;
+    std::wstring retro_why, recomp_why;
+};
+AchievementsState ConfigAchievementsState(const std::vector<std::string>& sources, bool recomp_session,
+                                          AchievementsClients clients = kAchievementsClients);
+// The same for `cfg`'s cache (ConfigCacheRoot's manifest) and this process's environment.
+AchievementsState ConfigAchievementsState(const Config& cfg);
+// Whether `sources` (a manifest's [[source]] builds) holds a PlayStation disc's build (psx-*).
+bool ConfigSourcesHavePlayStation(const std::vector<std::string>& sources);
 
 // The New Game round (docs/new-game-round.md 5 and 4c-LT): two boxes on the
 // Mods tab's Extras, Page 2, that stand for code names in off= (BOF3X_OFF,

@@ -1,0 +1,128 @@
+# Recomp Achievements: the game's side
+
+**Status:** DRAFT (2026-12-08; IDEAS I76. Built: the library in the build,
+the launcher's hand-over, the start, the frame, the loads and the first
+event. The config tests passed (5,504 checks); the game with the library
+was not built or run when this was written: see section 6.)
+
+RecompLauncher's achievements (the "Recomp Achievements" road of
+[`retroachievements-feasibility.md`](retroachievements-feasibility.md)
+section 5) through its library, `rl_achievements`
+([`THIRD_PARTY.md`](THIRD_PARTY.md) section 9, pinned at `89f4c47b`). The
+port fires **named events** where a thing happens; the list RecompLauncher
+hosts maps each name to an achievement, its title, its points. So the list,
+written by the owner in RecompLauncher's developer hub, can change without a
+release, and the port's names only have to stay stable.
+
+## 1. How it is switched on
+
+| Step | Where | What |
+|---|---|---|
+| The player's choice | Game Options, Achievements; `achievements=recomp` ([`launcher-settings.md`](launcher-settings.md)) | Grey unless RecompLauncher started the launcher (`RL_SESSION` in its environment) |
+| The hand-over | `ConfigApplyEnvironment` (`src/launcher/config.cpp`) | `BOF3X_ACHIEVEMENTS=recomp` when the choice can be used; else a stderr line. An environment's own value wins. The launcher makes no `rl_ach_*` call (feasibility doc 5a, risk 1) |
+| The start | `Achievements_Start`, top of our `Game_WinMain` (`src/game/platform/magic_080.cpp`) | Reads `BOF3X_ACHIEVEMENTS`: unset or `none`, off; `recomp`, `rl_ach_set_info("breathoffire3pcport", <version>)` and `rl_ach_init("", NULL, NULL)` (events only, no memory reader); anything else is a Fatal |
+
+Not under `BOF3X_ORIGINAL=Game_WinMain` (Capcom's loop runs, ours does not)
+and not under `BOF3X_SELFTEST_ONLY` (the process ends before WinMain). The
+game finds `RL_SESSION` itself, in the environment the launcher passes on;
+on Android the library reads it from the intent through SDL.
+
+## 2. The calls and where they are
+
+| Call | Where | Why there |
+|---|---|---|
+| `rl_ach_frame()` | the WinMain loop, after `QuickMenu_AfterPoint` | once a pass, paused or not: the library's channel to the launcher (the SDK's guide asks for it every frame) |
+| `rl_ach_casual("cheats")` | `Achievements_Start` | any cheat on, by its getter (`game/cheats.h`): EXP or zenny not 1, steal always, enemy information, no-fail minigames, always learn, the faerie village's speed not 1 - the last two count a mod's behaviour as well (DIV-0244, DIV-0245) |
+| `rl_ach_save_loaded()` | `LoadMenu_Read`'s good checksum (`src/game/core/sound.cpp`), beside `SaveTail_Loaded` | every slot load, the title's Continue and the quick menu's "save half" alike |
+| `rl_ach_casual("save_state")`, `rl_ach_save_loaded()` | `DoLoad`'s success (`src/hook/snapshot.cpp`) | a quickload (F7 or the quick menu) is a save state: the session is Casual from there, as [`achievements-draft.md`](achievements-draft.md) 9c's answer 2 says |
+| `rl_ach_event("fight_won_<id>")` | `GameMode5_Leave` (`src/game/core/transition.cpp`), before `EventBattle_Id` is cleared | below |
+
+No ledger entry: nothing here changes what the game does or shows; the
+calls only report to RecompLauncher, which draws its own toasts. The Ranked
+option, which greys cheats out, will be a divergence and get one.
+
+Not made Casual: fast-forward (DIV-0048) and the frame between frames
+(DIV-0230), which change the pace, not what play gives; the solo mode, the
+behaviours of `on=` and the desert faerie (DIV-0204). The owner's Ranked
+design (draft 9c) is a later step and decides these.
+
+## 3. The first event: an event fight won
+
+`fight_won_<id>`, `<id>` the fight's number 1 to 55 in decimal
+([`boss-fights.md`](boss-fights.md)), when an event fight ends won.
+
+- **Where.** `GameMode5_Leave`, the mode-5 step that returns to the field,
+  in its branch that runs once the field's file is loaded. Every battle that
+  returns to the field passes here: random battles, event fights, escapes,
+  and the event fights the story goes on from after a loss. A loss that ends
+  the game (`BattleLoss_Restart`) does not.
+- **Which fight.** `EventBattle_Id` (`0x904AAA`): 0 for a random battle,
+  the fight's id for an event fight, set only by `Field_StartEventBattle`
+  (`0x4410B0`) and still held here (the line above it logs it for DIV-0092).
+- **Won.** `Battle_EndFlags` (`0x904AE8`) bit 1, set when the last enemy
+  falls (`enemy_op.cpp`) or by a fight's own hook; `BattleEnd_Finish` does
+  not clear it. Not the result screen: some event fights skip it even when
+  won (Myria, fight 55, among them: `Boss55_End` leaves through
+  `0x446E20`), and a hook in `BattleResult_*` would miss them.
+- **Not yet checked in play** (section 6): that each fight's win reaches
+  this branch with bit 1 set, Myria's above all, whose ending follows; and
+  that a fight the story goes on from after a loss (1, 4, 6, 7, 13, 22) has
+  bit 1 clear then.
+
+Why generic names: a list row such as the draft's "D... D... Dragon?!" can
+point at whichever event fits, and the port's code holds no list. The
+draft's other trigger kinds (a save-block bit going from 0 to 1, a count
+reaching a value, a scenario step) get names of the same shape when built.
+
+## 4. Testing without RecompLauncher
+
+The library's Test Mode: with `RL_ACH_TEST` naming an events list and no
+`RL_SESSION`, every event, save load and Casual mark is written to the
+console and to `rl_achievements_test.log` (or `RL_ACH_TEST_LOG`), with the
+row's title; a name not on the list is marked PROBLEM.
+`tools/achievements/test-events.json` is a list of the 55 fight events for
+it, with placeholder titles; it is not the list players see.
+
+```
+BOF3X_ACHIEVEMENTS=recomp RL_ACH_TEST=tools/achievements/test-events.json \
+  python3 tools/input_run.py ... <a recipe with an event fight>
+```
+
+The game's own log also has an `achieve` line for each call.
+
+## 5. Not built yet
+
+- **The list.** The owner writes it in RecompLauncher's developer hub (or
+  sends it to the launcher's team); the draft's names and points are the
+  owner's calls (draft "Totals and what is open").
+- **The other events.** Story steps, the gene and master bits, the counts
+  (draft sections 1 to 8), and `rl_ach_event_earlier` for what a loaded save
+  already holds.
+- **Ranked** (draft 9c, 9d), the leaderboards (`rl_ach_lboard`, 9a) and the
+  "now playing" line (`rl_ach_presence`).
+- **RetroAchievements** through the same library (`RL_ACH_RETROACHIEVEMENTS`),
+  feasibility doc section 8's work.
+
+## 6. What has run
+
+- `config_tests`: the setting, the state, and the hand-over with and
+  without `RL_SESSION` (5,504 checks, 0 failures; 2026-12-08, the Pi).
+- The game and the launcher built on the Pi with the library (aarch64,
+  clang 19; the library fetched at `89f4c47b`; 18 `rl_ach_` symbols in
+  `bof3x`). The only new warnings are the library's own (rcheevos'
+  `-Wnull-pointer-subtraction`).
+- Test Mode, 2026-12-08, the Pi, headless (`BOF3X_RENDER_API=sdlgpu`,
+  llvmpipe), `--lang en-US`, with `BOF3X_ACHIEVEMENTS=recomp` and
+  `RL_ACH_TEST=tools/achievements/test-events.json`:
+  - `ammoniteBoss`: the fight is won. The Test Mode log reads `Unlocked #38
+    "Fight 38 won" from event "fight_won_38"`; the game's log has `achieve
+    event fight_won_38` after DIV-0092's `event battle 38 over` line, so the
+    id is the one the field code sees. The save's load was reported
+    (`Save loaded: unlocks in the next few seconds count as Casual`); the
+    unlock came minutes later and is not Casual.
+  - `balioAndSunder_1`: fight 13 ends (DIV-0092's `event battle 13 over`)
+    and nothing unlocks - the fight the party loses and the story goes on.
+  - A recipe played in the wrong language falls out of step and never
+    reaches its fight: recipes are recorded under `en-US`, so pass `--lang`.
+- **Not run:** a quickload (`Quickloaded`'s Casual mark), the cheats check,
+  and any run under RecompLauncher itself (a real `RL_SESSION`).

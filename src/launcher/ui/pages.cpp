@@ -91,6 +91,7 @@ void PagesOpen(Pages& p, const std::wstring& game_dir, Config& cfg) {
     VersionsOpen(p);
     CheatsOpen(p);
     SoloOpen(p);
+    AchievementsOpen(p);
     NewGameOpen(p);
     // The Controls pages' cells, then the Function keys page's table (with
     // the red cells of all three), as the Win32 window's WM_INITDIALOG.
@@ -104,7 +105,7 @@ void PagesApply(Pages& p) {
     // ApplyPages' order (config_dialog.cpp): the cache, then ReadBack - the
     // settings, the extras, the music source read against opt= as it was
     // read, then the suites' edit of opt= - then the cheats, the solo
-    // character, New Game's screens, the bindings and the function keys.
+    // character, the achievements, New Game's screens, the bindings and the function keys.
     DataApply(p);
     SettingsApply(p);
     ExtrasApply(p);
@@ -112,6 +113,7 @@ void PagesApply(Pages& p) {
     VersionsApply(p);
     CheatsApply(p);
     SoloApply(p);
+    AchievementsApply(p);
     NewGameApply(p);
     ControlsApply(p);
     p.applied = true;

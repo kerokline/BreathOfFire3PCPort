@@ -138,6 +138,10 @@ void CheatsPage3(Pages& p);
 void SoloOpen(Pages& p);
 void SoloApply(Pages& p);
 void SoloPage(Pages& p);
+// Game Options, Achievements (page_achievements.cpp; IDEAS I76).
+void AchievementsOpen(Pages& p);
+void AchievementsApply(Pages& p);
+void AchievementsPage(Pages& p);
 // Data: the cache folder (page_data.cpp).
 void DataOpen(Pages& p);
 void DataApply(Pages& p);
