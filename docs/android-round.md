@@ -1046,8 +1046,38 @@ under their own names, and a switch shows or hides the system bars.
   finding in our Java. The native side is compiled for API 26, which refuses
   a newer function (9.3).
 - **Not verified:** the bars on Android 8 to 10; a release-signed APK beside
-  the debug one on one device; the game on Android 8.0 (an emulator device
-  `bof3x26` is installed for it; the run is under way).
+  the debug one on one device; the picture on Android 8.0 (14.6).
+
+### 14.6 Android 8.0 (API 26), the least version, in the emulator (`ec5a422d`)
+
+The emulator device `bof3x26` (`google_apis` x86-64, installed 2026-12-08 at
+the owner's word), the debug APK. **Everything but the picture works; the
+game does not draw there, because that emulator image has no Vulkan
+driver.**
+
+| Step | Result |
+|---|---|
+| Install, the import screen | Pass |
+| The bars hidden (the legacy immersive flags of API 26 to 29) | Pass: `vsysui=0x1706`, surface 1080 x 1920. Android 8 shows its own "Viewing full screen" notice once |
+| The bars shown | Pass: the window keeps the content clear itself on API 26 (frame `[0,0][1080,1794]`) |
+| The import through 8.0's picker | Pass: 6,703 files in 38.8 s, the sha256 list equal to the source's. The picker opens on Recent, lists Downloads alone, its button is SELECT, and it asks for no access |
+| The fence, the first log lines | Pass: the three ranges reserved, 100 % each |
+| The self-tests through a run file | **Failed, fixed:** Android 8.0 starts an app with no `TMPDIR`, and the snapshot self-test stopped at `/data/local/tmp` (error 13). The activity now sets `TMPDIR` to the app's cache folder when the system gave none. Exit file 0 |
+| The renderer | **Stops:** `render (SDL GPU): no device (vulkan: SDL_HINT_GPU_DRIVER vulkan unsupported!)`, with `-gpu host` and with `swiftshader_indirect`. `pm list features` has no Vulkan entry and `/vendor/lib64/hw` holds no Vulkan driver: the image's limit |
+| The title, a pause and a resume | Not reached |
+| A missing symbol or Java call at load | None in logcat |
+
+A second fix of the same commit: the settings screen's switch was not drawn
+at all (no thumb, no track), on API 26 and on the Switch; it now takes the
+device's default theme.
+
+**What follows.** The game's one renderer on Android is SDL's GPU API on
+Vulkan, so a device with no Vulkan driver cannot draw the game whatever its
+Android version. A device below API 35 that has Vulkan is not measured.
+**Open:** the `Fatal`'s sentence there ends "unset BOF3X_RENDER_API for
+Direct3D 11", which is wrong on Android (shared render code, left for its
+own change); on a player's start a `Fatal` shows SDL's message box and the
+process waits for OK.
 
 ### 14.4 Not verified
 
