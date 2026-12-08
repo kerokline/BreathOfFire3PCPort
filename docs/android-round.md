@@ -839,7 +839,11 @@ The ten took 27.7 minutes, at the game's own 30 frames a second.
 `BOF3X_FRAME_MS=1` (no pacing) gives the same hash on `field_menu` in 42 s
 against 61 s, with 54 `DIV-0034` lines; not tried on the other routes.
 
-**For the owner: how proof 1 is judged on Android.** The device forces k 3
+**Answered 2026-12-07 (the owner: "Yes, accept it"):** proof 1 on Android is the
+signature below (three scale pages and `Desktop_Bpp`) against the stored
+references, and identity with an x86-64 build run at k 3 on the same
+install. Proof 1 has passed on the Switch on those terms. As asked:
+**how proof 1 is judged on Android.** The device forces k 3
 and a 16-bit screen whatever it is compared with. *Recommended:* accept the
 signature (three scale pages and `Desktop_Bpp`) and hold Android to an
 x86-64 build run at k 3 on the same install, as here. The other roads: an
