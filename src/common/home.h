@@ -19,7 +19,33 @@ namespace bof3x {
 // BOF3X_HOME when the environment sets it, else the folder of the running
 // executable (the launcher's; the release keeps everything beside it). No
 // trailing separator. Empty only when Windows cannot say where we run.
+// On Android the program is the system's app_process64, whose folder is not
+// ours: there the second answer is AndroidHome(), and HomeDir is never empty.
 std::wstring HomeDir();
+
+#if defined(__ANDROID__)
+// The home on Android (docs/android-round.md, call 3; seam 8): the app's own
+// external files folder, Context.getExternalFilesDir(null), as
+// SDL_GetAndroidExternalStoragePath gives it - for example
+// /storage/emulated/0/Android/data/<app id>/files. adb reaches it and no
+// permission is needed; the player copies an install made on a computer into
+// it. The system makes the folder when it is asked for.
+//
+// For the start (src/hook/android_start.cpp) to call once SDL_main runs, on
+// any thread (SDL attaches the calling thread to the Java VM), before the log
+// is opened: the start sets BOF3X_HOME to it, and then opens the log there.
+// Not from an initialiser that runs when the library loads: SDL knows the
+// activity only from SDLActivity.onCreate's nativeSetupJNI on. A Fatal (it
+// reaches logcat: the log is not open yet) when SDL gives no folder or the
+// folder cannot be written.
+std::wstring AndroidHome();
+
+// The sentence that stops a start whose home holds no install (call 4), for
+// the player, in Simplified Technical English; empty when the home holds one:
+// <home>/game with a DAT folder (HomeGameDefault) and <home>/cache with
+// manifest.toml (HomeCacheDefault). The start shows it with its StartDie.
+std::wstring AndroidNoInstall(const std::wstring& home);
+#endif
 
 // <home>\game when it holds a DAT folder (an install the Sources page laid
 // out), else empty.

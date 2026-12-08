@@ -400,13 +400,8 @@ bool ArenaReady(U top, U bytes) {
 
 // --- the build ---------------------------------------------------------------
 
-// The launcher's version block's tag and bof3x.dll's file hash
-// (docs/releases/README.md): the build whose code the task stacks' return
-// addresses name. Hashed once, at the first F6 or F7, on the game's thread (a
-// 64 MB file: that frame takes the time; not a worker, since the hosted
-// self-test calls this under the loader lock, where a thread cannot start); the host and the
-// DLL's base complete it, since a quicksave is only good in a process whose
-// code sits where the stacks say.
+// The build the task stacks' return addresses name: the launcher's tag, bof3x.dll's file hash (docs/releases/README.md),
+// the host and the DLL's base. Hashed at the first F6 or F7 on the game's thread (the self-test runs under the loader lock).
 const BuildId& EnsureBuild() {
     static BuildId build;
     static bool done = false;
@@ -418,8 +413,13 @@ const BuildId& EnsureBuild() {
     if (!os::ModulePath(reinterpret_cast<const void*>(&EnsureBuild), &path, &module) || path.empty())
         Fatal("snapshot: bof3x.dll's own path is not known (%lu)", static_cast<unsigned long>(bof3::os::LastError()));
     std::string hex, why;
+#if defined(__ANDROID__)   // an APK may keep libmain.so unextracted, no file to open: its GNU build id, read in memory, hashed
+    if (!os::ModuleBuildId(reinterpret_cast<const void*>(&EnsureBuild), &why) || !bof3x::Sha256HexBytes(why.data(), why.size(), hex))
+        Fatal("snapshot: %s has no GNU build id note (link it with -Wl,--build-id), so its quicksaves have no build to name", path.c_str());
+#else
     if (!bof3x::Sha256Hex(os::ToWide(path.c_str()).c_str(), hex, why) || hex.size() != sizeof build.sha)
         Fatal("snapshot: cannot hash bof3x.dll (%s): %s", path.c_str(), why.c_str());
+#endif
     std::memcpy(build.sha, hex.data(), sizeof build.sha);
 #if defined(BOF3X_BASED)
     // Our code lies outside the window, where Va is the Fatal: the field is

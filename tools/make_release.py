@@ -605,6 +605,11 @@ def main_linux(a):
     """The Linux tarball: docs/linux-round.md group D2. See the module's docstring."""
     stage_word, stage_note = stage_of(a.version)
     build = os.path.abspath(a.build or os.path.join(ROOT, "build-linux-x86_64"))
+    # A build with no Direct3D 11 (-DBOF3X_D3D11=OFF, docs/sdl-gpu-s4-s5-round.md 5A) has no DXVK to ship. A
+    # tarball without DXVK is the owner's call 7 there (not before 5A is proven), so it is not made here.
+    if cache_value(build, "BOF3X_D3D11").upper() in ("OFF", "0", "FALSE", "NO"):
+        raise SystemExit("%s was configured with BOF3X_D3D11=OFF: the Linux tarball carries DXVK, and a release "
+                         "without it waits on call 7 of docs/sdl-gpu-s4-s5-round.md. Use a default build." % build)
     missing = [f for f in LINUX_BUILD_FILES if not os.path.isfile(os.path.join(build, f))]
     if missing:
         raise SystemExit("%s lacks %s: build first, on Linux (cmake --preset linux-x86_64 && cmake --build %s)"

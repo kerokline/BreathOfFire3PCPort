@@ -16,6 +16,9 @@
 #pragma once
 
 #include <cstdint>
+#if defined(__ANDROID__)
+#include <string>
+#endif
 
 namespace bof3::os {
 
@@ -41,6 +44,21 @@ struct Fenced {
     std::uint64_t bytes = 0;
     std::uint64_t held = 0;
     int error = 0;
+#if defined(__ANDROID__)
+    // Android (docs/android-round.md seam 7): an app's process holds hundreds
+    // of MB below 4 GB before our code runs (the Java runtime's heaps, its JIT
+    // caches, the boot image: docs/platform-probes.md 4, 4.1), so the fence is
+    // never whole there. The runs it found held, adjacent pages merged, in
+    // address order: the first kRuns of them; `runs` counts every one.
+    // FenceReport names what holds them.
+    struct Run {
+        std::uint64_t lo, hi;
+    };
+    static constexpr unsigned kRuns = 256;
+    Run held_at[kRuns] = {};
+    unsigned runs = 0;
+    std::uint64_t run_end = 0;   // the last run's end, kept past kRuns too
+#endif
 };
 
 // [lo, hi) reserved with no access around whatever lies there already: the
@@ -48,5 +66,14 @@ struct Fenced {
 // `hi` native addresses on page boundaries (64-bit numbers: never words of
 // the game). Adds to `*out`.
 void FenceRange(std::uint64_t lo, std::uint64_t hi, Fenced* out) noexcept;
+
+#if defined(__ANDROID__)
+// The fence's coverage for the log, once the log is open (not a start-up
+// call: it allocates and reads /proc/self/maps): how much of [lo, hi)
+// FenceRange reserved, how much was held and in how many runs, and what holds
+// those runs now, by the mapping's name, largest first. `lo` and `hi` are the
+// range FenceRange was given. Several lines, no trailing new line.
+std::string FenceReport(std::uint64_t lo, std::uint64_t hi, const Fenced& f);
+#endif
 
 }  // namespace bof3::os

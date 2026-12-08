@@ -61,6 +61,7 @@
 #include "render/fb_grab.h"
 #include "render/render_common.h"
 #include "render/satpixie_params.h"
+#include "render/sdlgpu_surface.h"
 #include "render/shaders_spirv.h"
 #ifdef _WIN32
 #include "render/render_d3d11.h"
@@ -458,6 +459,9 @@ SDL_GPUDevice* g_device;
 SDL_Window* g_window;                // the window the device has claimed
 SDL_GPUShaderFormat g_shader_format; // the one format of kShaders' rows that the device takes
 SDL_GPUTextureFormat g_swap_format;  // the swap chain's, for the present's pipeline
+#if defined(__ANDROID__)
+::render::android_surface::State g_surface;   // the claim renewed after a pause (sdlgpu_surface.h)
+#endif
 
 SDL_GPUTexture* g_target;
 U g_target_w, g_target_h;
@@ -1337,12 +1341,53 @@ void Submit() {
 // The swap chain's texture for this frame, and its size. Null when there is
 // nothing to show: the window is gone (as render_d3d11.cpp's WindowBuffers)
 // or minimised.
+#if defined(__ANDROID__)
+void SetPresentMode(bool vsync);
+
+// Android: the window's surface before an acquire (sdlgpu_surface.h). False
+// when there is none to show on; claimed again after a pause, with the swap
+// chain's parameters set again and its format the one the present's
+// pipelines were made for.
+bool AndroidSurfaceReady() {
+    switch (::render::android_surface::BeforeAcquire(g_surface, g_device, g_window)) {
+    case ::render::android_surface::Ready::kYes: return true;
+    case ::render::android_surface::Ready::kNoSurface:
+        bof3::Log("render: the window has no surface (the app is going to the background): this frame is not shown");
+        return false;
+    case ::render::android_surface::Ready::kFailed: Fail("SDL_ClaimWindowForGPUDevice (the surface given back)");
+    case ::render::android_surface::Ready::kClaimed: break;
+    }
+    SetPresentMode(g_opt.vsync);
+    const SDL_GPUTextureFormat f = SDL_GetGPUSwapchainTextureFormat(g_device, g_window);
+    if (f != g_swap_format)
+        bof3::Fatal("render (SDL GPU): the swap chain made again after a pause has the format %d, not %d, which the present's "
+                    "pipelines were made for", static_cast<int>(f), static_cast<int>(g_swap_format));
+    bof3::Log("render: the window claimed again after a pause (%u since the start), swap chain format %d", g_surface.claims,
+              static_cast<int>(f));
+    return true;
+}
+
+// Android: an acquire that failed because the surface went meanwhile is a
+// frame not shown, not a fault.
+bool AndroidAcquireLostSurface() {
+    if (!::render::android_surface::SurfaceGone(g_window)) return false;
+    bof3::Log("render: the acquire failed as the surface went (%s): this frame is not shown", SDL_GetError());
+    return true;
+}
+#endif
+
 SDL_GPUTexture* WindowTexture(U* w, U* h) {
     U cw = 0, ch = 0;
     if (!ClientSize(&cw, &ch)) return nullptr;
     if (cw == 0 || ch == 0) return nullptr;
     SDL_GPUTexture* texture = nullptr;
+#if defined(__ANDROID__)
+    if (!AndroidSurfaceReady()) return nullptr;
+    if (!SDL_WaitAndAcquireGPUSwapchainTexture(g_cmd, g_window, &texture, w, h) && !AndroidAcquireLostSurface())
+        Fail("SDL_WaitAndAcquireGPUSwapchainTexture");
+#else
     if (!SDL_WaitAndAcquireGPUSwapchainTexture(g_cmd, g_window, &texture, w, h)) Fail("SDL_WaitAndAcquireGPUSwapchainTexture");
+#endif
     return texture;
 }
 
@@ -1616,10 +1661,24 @@ void CreateDevice(bool debug) {
         tried = std::string("SDL's choice: ") + SDL_GetError();
 #endif
     }
+#if defined(__ANDROID__)
+    // Android: SDL GPU is Vulkan alone, and a player reads this in SDL's
+    // message box, so it says what the device needs and nothing of Direct3D
+    // or the environment. SDL's reason stays in it, for the log. Android 10
+    // is the supported floor (docs/android-round.md section 6, call 9); the
+    // emulator's Android 8.0 image, with no Vulkan driver, was the case.
+    if (!g_device)
+        bof3::Fatal("The game cannot start on this device. The device has no Vulkan driver that the game can use, and "
+                    "the game needs Vulkan to show its picture. Devices with Android 10 or later and a 64-bit processor "
+                    "have a Vulkan driver. Some older devices do not have one. (render (SDL GPU): no device (%s); SDL "
+                    "has the drivers: %s; the shaders are %s)",
+                    tried.c_str(), DriversBuilt().c_str(), built);
+#else
     if (!g_device)
         bof3::Fatal("render (SDL GPU): no device (%s). This build's SDL has the drivers: %s. This build has its shaders as: %s. "
                     "BOF3X_SDLGPU_DRIVER names one driver; unset BOF3X_RENDER_API for Direct3D 11",
                     tried.c_str(), DriversBuilt().c_str(), built);
+#endif
     const SDL_GPUShaderFormat takes = SDL_GetGPUShaderFormats(g_device);
     g_shader_format = 0;
     for (const ShaderCode& c : kShaders[0].rows)
@@ -1659,6 +1718,11 @@ void MakeDevice(const Options& options) {
     SetPresentMode(options.vsync);
     g_swap_format = SDL_GetGPUSwapchainTextureFormat(g_device, g_window);
     bof3::Log("render: SDL GPU swap chain format %d", static_cast<int>(g_swap_format));
+#if defined(__ANDROID__)
+    // The claim renewed at the first acquire after a pause (sdlgpu_surface.h).
+    ::render::android_surface::Claimed(g_surface, g_window);
+    if (!SDL_AddEventWatch(&::render::android_surface::Watch, &g_surface.paused)) Fail("SDL_AddEventWatch (the swap chain's pause)");
+#endif
 
     g_present_vs = MakeShader(kShPresentVertex);
     g_present_fs = MakeShader(kShPresentFragment);

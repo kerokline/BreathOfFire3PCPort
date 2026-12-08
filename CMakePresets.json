@@ -32,12 +32,30 @@
       "binaryDir": "${sourceDir}/build-linux-aarch64",
       "toolchainFile": "${sourceDir}/cmake/aarch64-linux.cmake",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "BOF3X_BASED": "ON" }
+    },
+    {
+      "name": "android-arm64-v8a",
+      "displayName": "Android ARM64, the NDK (cmake/android-ndk.cmake): SDL and libmain.so alone, no game code yet (docs/android-round.md, N0-b); the APK is android/build.sh's",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-android-arm64-v8a",
+      "toolchainFile": "${sourceDir}/cmake/android-ndk.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "ANDROID_ABI": "arm64-v8a" }
+    },
+    {
+      "name": "android-x86_64",
+      "displayName": "Android x86-64 (the emulator), as android-arm64-v8a",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-android-x86_64",
+      "toolchainFile": "${sourceDir}/cmake/android-ndk.cmake",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "ANDROID_ABI": "x86_64" }
     }
   ],
   "buildPresets": [
     { "name": "i686", "configurePreset": "i686" },
     { "name": "x86_64", "configurePreset": "x86_64" },
     { "name": "linux-x86_64", "configurePreset": "linux-x86_64" },
-    { "name": "linux-aarch64", "configurePreset": "linux-aarch64" }
+    { "name": "linux-aarch64", "configurePreset": "linux-aarch64" },
+    { "name": "android-arm64-v8a", "configurePreset": "android-arm64-v8a" },
+    { "name": "android-x86_64", "configurePreset": "android-x86_64" }
   ]
 }

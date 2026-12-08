@@ -1,0 +1,217 @@
+// The APK (docs/android-round.md, unit N0-b; seam 11), from SDL's
+// android-project/app/build.gradle at the tag CMakeLists.txt pins.
+//
+// What is ours and what is SDL's:
+//   SDL's Java (org.libsdl.app.*) is compiled from the SDL tree itself
+//     (-Pbof3x.sdlDir), not copied into this repository.
+//   The native libraries are CMakeLists.txt's Android branch
+//     (cmake/android_target.cmake) through externalNativeBuild, SDL's road
+//     for CMake (SDL's docs/README-android.md): libSDL3.so from the same SDL
+//     tree, and libmain.so.
+//   The manifest is SDL's, with the app's names. The Java of ours is
+//     org.bof3x.app.Bof3xActivity (src/main/java), SDL's activity with the
+//     run's name passed to SDL_main (unit N1-so), the system bars hidden, and
+//     the first-start import of an install (Bof3xImport, the game's flavour
+//     alone; its text in src/main/res/values/strings.xml).
+//
+// Two apps, one per flavour, each with its own libmain.so:
+//   empty        an empty SDL_main (android/native/sdl_main_empty.cpp)
+//   gpuPadProbe  the SDL GPU and gamepad probe (android/native/gpu_pad_probe.cpp)
+//   appLifeProbe the app's life probe (android/native/app_life_probe.cpp; N1-a)
+//   pathsFenceProbe  the home, the log, /proc and the low fence (android/native/paths_fence_probe.cpp)
+//   startProbe   the game's start without the game (android/native/start_probe.cpp,
+//                cmake/android_start_probe.cmake; unit N1-so)
+//   game         the game (src/hook/android_start.cpp and the Linux list,
+//                cmake/android_game.cmake; wave N2)
+// The game's application id is io.github.kerokline.bof3x (the owner's call
+// of 2026-12-08, docs/android-round.md section 6, call 5): the release build's.
+// The game's debug build is io.github.kerokline.bof3x.debug, named
+// "bof3x (debug)" (androidComponents below), so a debug build and a release
+// build install side by side, each with its own home
+// (/storage/emulated/0/Android/data/<id>/files). The probe flavours keep their
+// temporary ids under org.bof3x.tmp, debug or release. The namespace (the R
+// class, org.bof3x.tmp.R) is not an application id and stays.
+//
+// The CMake is the one on PATH (or -Pbof3x.cmakeVersion=<its version>): the
+// SDK's CMake package is not installed here, and CMakeLists.txt asks for 3.25.
+
+plugins {
+    id 'com.android.application'
+}
+
+def prop = { String name ->
+    def v = project.findProperty(name)
+    if (v == null || v.toString().isEmpty()) {
+        throw new GradleException("Fatal: the Gradle property ${name} is not set (android/gradle.properties)")
+    }
+    return v.toString()
+}
+
+// The release key (docs/android-round.md section 6, call 5): the owner's, and
+// never in the repository. A release build reads it from the environment:
+//   BOF3X_ANDROID_KEYSTORE           the keystore file's path
+//   BOF3X_ANDROID_KEYSTORE_PASSWORD  its password
+//   BOF3X_ANDROID_KEY_ALIAS          the key's name in it
+//   BOF3X_ANDROID_KEY_PASSWORD       the key's password
+// (.github/workflows/release.yml writes the file from a secret). A release
+// task without them stops here: an unsigned APK installs nowhere, and a
+// release signed with another key cannot update an installed app.
+def releaseKey = ['BOF3X_ANDROID_KEYSTORE', 'BOF3X_ANDROID_KEYSTORE_PASSWORD',
+                  'BOF3X_ANDROID_KEY_ALIAS', 'BOF3X_ANDROID_KEY_PASSWORD'].collectEntries { [it, System.getenv(it)] }
+def releaseKeyMissing = releaseKey.findAll { it.value == null || it.value.isEmpty() }.keySet()
+def haveReleaseKey = releaseKeyMissing.isEmpty()
+if (haveReleaseKey && !file(releaseKey.BOF3X_ANDROID_KEYSTORE).isFile()) {
+    throw new GradleException("Fatal: BOF3X_ANDROID_KEYSTORE names no file")
+}
+gradle.taskGraph.whenReady { graph ->
+    def release = graph.allTasks.find { it.project == project && it.name ==~ /(assemble|package|bundle|install).*Release.*/ }
+    if (release != null && !haveReleaseKey) {
+        throw new GradleException("Fatal: ${release.name} wants the release key and these are not set: ${releaseKeyMissing.join(', ')} (android/app/build.gradle)")
+    }
+}
+
+// The version (android/build.sh passes them; a release passes the tag's):
+// versionCode is what Android compares for an update and must grow with every
+// build a player can install; versionName is what a person reads.
+def versionCodeProp = project.findProperty('bof3x.versionCode') ?: '1'
+def versionNameProp = project.findProperty('bof3x.versionName') ?: '0.0.0-dev'
+if (!(versionCodeProp.toString() ==~ /[1-9][0-9]{0,8}/)) {
+    throw new GradleException("Fatal: bof3x.versionCode is '${versionCodeProp}': a whole number from 1")
+}
+
+def sdlDir = file(prop('bof3x.sdlDir'))
+def sdlJava = new File(sdlDir, 'android-project/app/src/main/java')
+if (!new File(sdlJava, 'org/libsdl/app/SDLActivity.java').isFile()) {
+    throw new GradleException("Fatal: bof3x.sdlDir=${sdlDir} has no android-project/app/src/main/java/org/libsdl/app/SDLActivity.java")
+}
+
+def cmakeVersion = project.findProperty('bof3x.cmakeVersion')
+if (!cmakeVersion) {
+    def out = new StringBuilder()
+    try {
+        def p = ['cmake', '--version'].execute()
+        p.waitForProcessOutput(out, new StringBuilder())
+    } catch (IOException e) {
+        throw new GradleException("Fatal: no cmake on PATH (${e.message}); put CMake 3.25 or later on PATH or give -Pbof3x.cmakeVersion")
+    }
+    def m = (out.toString() =~ /cmake version ([0-9]+\.[0-9]+\.[0-9]+)/)
+    if (!m.find()) {
+        throw new GradleException("Fatal: 'cmake --version' said no version: ${out}")
+    }
+    cmakeVersion = m.group(1)
+}
+
+android {
+    namespace = "org.bof3x.tmp"
+    compileSdk = prop('bof3x.compileSdk').toInteger()
+    buildToolsVersion = prop('bof3x.buildTools')
+    ndkVersion = prop('bof3x.ndkVersion')
+    defaultConfig {
+        minSdk = prop('bof3x.minSdk').toInteger()
+        targetSdk = prop('bof3x.targetSdk').toInteger()
+        versionCode versionCodeProp.toString().toInteger()
+        versionName versionNameProp.toString()
+        // The import's screen (Bof3xActivity, Bof3xImport): the game's flavour
+        // alone; a probe starts as it did.
+        resValue "bool", "bof3x_import", "false"
+        externalNativeBuild {
+            cmake {
+                arguments "-DANDROID_STL=c++_static",
+                          "-DFETCHCONTENT_SOURCE_DIR_SDL3=${sdlDir.absolutePath.replace('\\', '/')}"
+                abiFilters(*prop('bof3x.abis').split(','))
+            }
+        }
+    }
+    flavorDimensions = ['main']
+    productFlavors {
+        empty {
+            dimension 'main'
+            applicationId "org.bof3x.tmp.empty"
+            resValue "string", "app_name", "bof3x (empty SDL_main)"
+            externalNativeBuild { cmake { arguments "-DBOF3X_ANDROID_MAIN=empty" } }
+        }
+        gpuPadProbe {
+            dimension 'main'
+            applicationId "org.bof3x.tmp.gpupadprobe"
+            resValue "string", "app_name", "bof3x GPU and pad probe"
+            externalNativeBuild { cmake { arguments "-DBOF3X_ANDROID_MAIN=gpu_pad_probe" } }
+        }
+        appLifeProbe {
+            // The app's life probe (android/native/app_life_probe.cpp; N1-a)
+            dimension 'main'
+            applicationId "org.bof3x.tmp.applifeprobe"
+            resValue "string", "app_name", "bof3x app life probe"
+            externalNativeBuild { cmake { arguments "-DBOF3X_ANDROID_MAIN=app_life_probe" } }
+        }
+        pathsFenceProbe {
+            dimension 'main'
+            applicationId "org.bof3x.tmp.pathsfenceprobe"
+            resValue "string", "app_name", "bof3x paths and fence probe"
+            externalNativeBuild { cmake { arguments "-DBOF3X_ANDROID_MAIN=paths_fence_probe" } }
+        }
+        startProbe {
+            dimension 'main'
+            applicationId "org.bof3x.tmp.startprobe"
+            resValue "string", "app_name", "bof3x start probe"
+            externalNativeBuild { cmake { arguments "-DBOF3X_ANDROID_MAIN=start_probe" } }
+        }
+        game {
+            // The game (wave N2; cmake/android_game.cmake): libmain.so is the
+            // game, its SDL_main the one-process start (src/hook/android_start.cpp).
+            // Optimised as the desktop builds are (RelWithDebInfo), in the
+            // debug APK as well: the debug variant's -O0 is not the game a
+            // player gets, and its pace says nothing.
+            dimension 'main'
+            applicationId "io.github.kerokline.bof3x"
+            resValue "string", "app_name", "bof3x"
+            resValue "bool", "bof3x_import", "true"
+            externalNativeBuild { cmake { arguments "-DBOF3X_ANDROID_MAIN=game", "-DCMAKE_BUILD_TYPE=RelWithDebInfo" } }
+        }
+    }
+    sourceSets {
+        main {
+            java.srcDirs += [sdlJava]
+        }
+    }
+    externalNativeBuild {
+        cmake {
+            path '../../CMakeLists.txt'
+            version cmakeVersion
+            buildStagingDirectory new File(rootDir, '../build-android/cxx')
+        }
+    }
+    signingConfigs {
+        if (haveReleaseKey) {
+            release {
+                storeFile file(releaseKey.BOF3X_ANDROID_KEYSTORE)
+                storePassword releaseKey.BOF3X_ANDROID_KEYSTORE_PASSWORD
+                keyAlias releaseKey.BOF3X_ANDROID_KEY_ALIAS
+                keyPassword releaseKey.BOF3X_ANDROID_KEY_PASSWORD
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (haveReleaseKey) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+    lint {
+        abortOnError = false
+    }
+}
+
+// The game's debug build beside the release build (see the top): its own id
+// and name. A build type's applicationIdSuffix would change the probes' ids
+// too, so the variant API sets the one variant. The static shortcut's intent
+// names the id written out, so each build has its own shortcuts.xml
+// (src/gameDebug, src/gameRelease): change the id there too.
+androidComponents {
+    onVariants(selector().withBuildType('debug').withFlavor(new kotlin.Pair('main', 'game'))) { variant ->
+        variant.applicationId.set('io.github.kerokline.bof3x.debug')
+        variant.resValues.put(variant.makeResValueKey('string', 'app_name'),
+                              new com.android.build.api.variant.ResValue('bof3x (debug)', null))
+    }
+}

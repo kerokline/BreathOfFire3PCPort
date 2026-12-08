@@ -29,12 +29,30 @@ nothing into the repository but the list, and only when asked.
                          target with none
              --codegen   compile to an object (-c, -O0) in place of -fsyntax-only, so the assembler reads each asm
                          block: on a target that is not x86, an x86 mnemonic fails only there (reason `asm`)
+             --clang EXE the clang++ to run (default: clang++ on PATH; for an Android target, the NDK's)
+             --ndk DIR   an Android target's NDK (the folder with meta/platforms.json); see Android below
+             --no-d3d11  the build configured with -DBOF3X_D3D11=OFF (docs/sdl-gpu-s4-s5-round.md 5A): D3D11_ONLY's
+                         files left out, -DBOF3X_D3D11=0, no DXVK header. --check reads the target's list as it is
+                         (a D3D11_ONLY row is not read); --write is refused
 
     python tools/linux_probe/linux_tree.py --check --target aarch64-linux-gnu --codegen   # the ARM64 list's check
                                                            # (docs/arm64-linux-round.md section 2, proof 5)
 
-The aarch64 list is the `--codegen` word: `--write` for it needs `--codegen` (-fsyntax-only does not run the
-assembler and would drop the `asm` rows). `--check` for it without `--codegen` reads what the compiler alone can:
+    python tools/linux_probe/linux_tree.py --check --target aarch64-linux-android26 --codegen   # Android's list
+                                                           # (docs/android-round.md section 2, proof 4)
+
+Android (docs/android-round.md, N0-l): `--target aarch64-linux-android26` (the least API, call 9) is compiled with
+the NDK's own clang++, which brings bionic's headers and libc++ and needs no --sysroot: --clang names it, else
+--ndk DIR, else $ANDROID_NDK_HOME, $ANDROID_NDK_ROOT or $ANDROID_NDK_LATEST_HOME, else the highest
+$ANDROID_HOME/ndk/<version> (or $ANDROID_SDK_ROOT's); none of them is a stop that says so. DXVK has no Android
+target (seam 1), so --dxvk is refused there and a file that includes d3d11.h fails on it: that row is seam 1's.
+The emulator's `x86_64-linux-android26` has no list of its own: measured 2026-12-07 (N0-l), it refuses the same six
+files for the same reasons and counts as aarch64's, since what Android refuses is bionic's and not the processor's.
+Its plain run (no --write, no --check) is allowed, as for any target; a list for it is one LISTS row if they part. One more reason for Android: `api` (a name
+bionic declares only at a later API than the target's: the header's `__INTRODUCED_IN`).
+
+The aarch64 and Android lists are the `--codegen` word: `--write` for one needs `--codegen` (-fsyntax-only does not
+run the assembler and would drop the `asm` rows). `--check` for it without `--codegen` reads what the compiler alone can:
 a listed `asm` row whose file passes -fsyntax-only is named as not read, not failed. A row whose reason or error
 count moved is named and does not fail the check (another clang counts differently); a file that joins or leaves
 the list fails it, as for x86-64.
@@ -96,6 +114,19 @@ LINUX_ONLY = (
     ('src/render/render_window_sdl.cpp', 'R9: SwapChainWindow and WindowClientSize over the SDL window'),
     ('src/render/render_sdlgpu.cpp', "the SDL GPU render backend (docs/sdl-gpu-round.md): in no Windows list; CMake's BOF3X_SDLGPU adds it there"),
 )
+# Files of the Android build alone (docs/android-round.md 8.4, seam 2): each refuses any other target by an #error,
+# and only cmake/android_target.cmake's library takes it. sources() gives them for an Android target alone; neither
+# the Windows list nor the Linux one (cmake_list below) holds them.
+ANDROID_ONLY = (
+    ('src/hook/android_start.cpp', "N1-so: SDL_main, the one-process start (the launcher's steps, then the game's)"),
+)
+# Files of the Direct3D 11 renderer alone (docs/sdl-gpu-s4-s5-round.md 5A; docs/android-round.md 1.3, seam 1): a
+# build configured with -DBOF3X_D3D11=OFF leaves them out (--cmake-list ... --no-d3d11), and --no-d3d11 leaves them
+# out of the probe. Every other file compiles in that build with BOF3X_D3D11=0 and no DXVK header.
+D3D11_ONLY = (
+    ('src/render/render_d3d11.cpp', 'the Direct3D 11 render backend: DXVK-native off Windows'),
+    ('src/render/render_window_sdl.cpp', "R9: SwapChainWindow and WindowClientSize, render_d3d11.cpp's alone"),
+)
 # The headers DXVK-native stands in for: a file that fails on one of these first is compiled again with --dxvk.
 DXVK_HEADERS = ('d3d11.h', 'dxgi.h', 'd3dcompiler.h', 'd3dcommon.h')
 # DXVK-native's include/native/windows at v3.1.1: its stand-ins for Windows' own headers, which only its Direct3D
@@ -109,7 +140,14 @@ HEADER = ('# tools/linux_probe/linux_tree.py: the source files that do not compi
 LISTS = {
     'x86_64-linux-gnu': LIST,
     'aarch64-linux-gnu': 'analysis/linux_tree_aarch64.tsv',
+    'aarch64-linux-android26': 'analysis/linux_tree_android_aarch64.tsv',
 }
+ANDROID_HEADER = ('# tools/linux_probe/linux_tree.py --target {target} --codegen: the source files that bionic or the '
+                  "NDK's compiler refuse for {target} (the assembler reads each asm block), and why. File names and "
+                  'reasons only (docs/android-round.md section 2, proof 4; the seams are its section 1.3).\n'
+                  '# Written by --write: every row is the word of one run, {run}. No DXVK headers: Android has no '
+                  'Direct3D 11 (seam 1), so a d3d11.h row is that seam.\n'
+                  '#file\treason\terrors\n')
 AARCH64_HEADER = ('# tools/linux_probe/linux_tree.py --target aarch64-linux-gnu --codegen: the source files that do not '
                   'compile for aarch64-linux-gnu (the assembler reads each asm block), and why. File names and reasons '
                   'only (docs/arm64-linux-round.md 1.2).\n'
@@ -138,7 +176,7 @@ def gen_headers(work):
 
 def sources():
     out = []
-    windows_only = {f for f, _ in WINDOWS_ONLY}
+    windows_only = {f for f, _ in WINDOWS_ONLY} | (set() if android(TARGET) else {f for f, _ in ANDROID_ONLY})
     for d, _, fs in os.walk(os.path.join(ROOT, 'src')):
         for f in fs:
             rel = os.path.relpath(os.path.join(d, f), ROOT).replace('\\', '/')
@@ -160,6 +198,8 @@ def reason(errs):
     if any('constraint' in e or 'invalid instruction' in e or 'unrecognized instruction' in e
            or 'unknown register' in e or 'invalid operand' in e for e in errs):
         return 'asm'
+    if any(': error: [api] ' in e for e in errs):   # compile_one's mark: declared at a later Android API alone
+        return 'api'
     if any('use of undeclared identifier' in e for e in errs):
         return 'name'
     return 'type'
@@ -179,16 +219,53 @@ def dxvk_dirs(d):
 
 TARGET = 'x86_64-linux-gnu'
 CODEGEN = False
+CLANG = 'clang++'
+# Android: the NDK's root and the highest API its sysroot knows (meta/platforms.json), set by main().
+NDK = None
+API_MAX = None
+
+
+def android(target):
+    return '-linux-android' in target
+
+
+def find_ndk(given):
+    """The NDK's root folder: --ndk, else the environment's NDK, else the highest $ANDROID_HOME/ndk/<version>.
+    None found is a stop that names what to pass."""
+    cands = [given] if given else [os.environ.get(v) for v in ('ANDROID_NDK_HOME', 'ANDROID_NDK_ROOT',
+                                                              'ANDROID_NDK_LATEST_HOME')]
+    if not given:
+        for v in ('ANDROID_HOME', 'ANDROID_SDK_ROOT'):
+            sdk = os.environ.get(v)
+            if sdk and os.path.isdir(os.path.join(sdk, 'ndk')):
+                vers = sorted(os.listdir(os.path.join(sdk, 'ndk')), key=lambda s: [int(x) if x.isdigit() else -1
+                                                                                  for x in s.split('.')])
+                cands += [os.path.join(sdk, 'ndk', x) for x in reversed(vers)]
+    for c in cands:
+        if c and os.path.isfile(os.path.join(c, 'meta', 'platforms.json')):
+            return c
+    sys.exit(f'linux_tree: --target {TARGET} needs the NDK: pass --ndk DIR or --clang (the NDK\'s clang++), or set '
+             'ANDROID_NDK_HOME or ANDROID_HOME' + (f' ({given} has no meta/platforms.json)' if given else ''))
+
+
+def ndk_clang(ndk):
+    """The NDK's own clang++ under toolchains/llvm/prebuilt/<host>/bin: it knows its sysroot (bionic, libc++)."""
+    exe = 'clang++.exe' if os.name == 'nt' else 'clang++'
+    found = sorted(glob.glob(os.path.join(ndk, 'toolchains', 'llvm', 'prebuilt', '*', 'bin', exe)))
+    if not found:
+        sys.exit(f'linux_tree: no {exe} under {ndk}/toolchains/llvm/prebuilt/*/bin')
+    return found[0]
 # A target that is not x86: one calling rule (`__cdecl` empty, no ms_abi), and the two flags of X0-f
 # (docs/x87-yield-round.md 8.2): without them ARM64 fuses `a*b+c` (clang's default -ffp-contract=on emits fmadd)
 # and reads a plain `char` as unsigned, which the code written for x86 does not expect.
 NOT_X86 = ['-D__cdecl=', '-ffp-contract=off', '-fsigned-char']
 
 
-def clang(f, flags):
-    x86 = TARGET.startswith(('x86_64', 'i386', 'i686'))
+def clang(f, flags, target=None):
+    target = target or TARGET
+    x86 = target.startswith(('x86_64', 'i386', 'i686'))
     mode = ['-c', '-O0', '-o', os.devnull] if CODEGEN else ['-fsyntax-only']
-    r = subprocess.run(['clang++', '--target=' + TARGET, '-std=c++20', *mode, '-ferror-limit=0', '-w',
+    r = subprocess.run([CLANG, '--target=' + target, '-std=c++20', *mode, '-ferror-limit=0', '-w',
                         '-fdeclspec', *(['-D__cdecl=__attribute__((ms_abi))'] if x86 else NOT_X86), '-D__stdcall=',
                         *flags, f],
                        capture_output=True, text=True, cwd=ROOT)
@@ -221,6 +298,14 @@ def windows_leak(f, tree, dirs):
 def compile_one(args):
     f, flags, dxvk = args
     r, errs = clang(f, flags)
+    if errs and API_MAX and reason(errs) == 'name':
+        # Android: a name bionic declares only at a later API (`__INTRODUCED_IN`) is undeclared below it. When every
+        # undeclared name of the file is declared at the NDK's highest API, the reason is `api`, not `name`.
+        undeclared = lambda es: {m.group(1) for e in es for m in [re.search(r"undeclared identifier '(\w+)'", e)] if m}
+        here = undeclared(errs)
+        _, later = clang(f, flags, re.sub(r'android\d+$', f'android{API_MAX}', TARGET))
+        if here and not (here & undeclared(later)):
+            errs = [e.replace(': error: ', ': error: [api] ', 1) for e in errs]
     if errs and dxvk and reason(errs) in DXVK_HEADERS:
         r, errs = clang(f, flags + [x for d in dxvk for x in ('-I', d)] + ['-H'])
         leak = windows_leak(f, r.stderr, dxvk)
@@ -246,18 +331,19 @@ def read_counts():
     return {r[0]: (r[2] if len(r) > 2 else None) for r in rows}
 
 
-def cmake_list(src, out):
+def cmake_list(src, out, no_d3d11=False):
     """The Linux build's source list from a Windows one (cmake/linux_target.cmake runs this at configure time, so
     the build and this probe read one table: WINDOWS_ONLY and SKIP above). `src` holds the 64-bit Windows list, one
     path per line, in link order; `out` gets a CMake file that sets BOF3X_LINUX_SOURCES. A resource script, a fuzz
     file, a file under SKIP and a WINDOWS_ONLY file leave the list; a `<x>_win32.cpp` that leaves is replaced, in its
     place, by `<x>_posix.cpp` or `<x>_other.cpp` when one exists and the list does not hold it already (a file with
     neither has its Linux half in `<x>.cpp`, under #ifndef _WIN32). Every file of the result is one this probe
-    compiles (sources()): the build cannot take a file the probe does not check."""
-    windows_only = {f for f, _ in WINDOWS_ONLY}
+    compiles (sources()): the build cannot take a file the probe does not check. `no_d3d11` (the build configured
+    with -DBOF3X_D3D11=OFF) leaves D3D11_ONLY's files out as well."""
+    windows_only = {f for f, _ in WINDOWS_ONLY} | ({f for f, _ in D3D11_ONLY} if no_d3d11 else set())
     paths = [l.strip().replace('\\', '/') for l in open(src, encoding='utf-8') if l.strip()]
     paths = [os.path.relpath(os.path.join(ROOT, p), ROOT).replace('\\', '/') if os.path.isabs(p) else p for p in paths]
-    have, out_list, dropped = set(paths), [], []
+    have, out_list, dropped, dropped_linux = set(paths), [], [], []
     for p in paths:
         if (p.endswith('.rc') or p.endswith('_fuzz.cpp') or p.startswith(SKIP) or p in windows_only):
             dropped.append(p)
@@ -273,6 +359,9 @@ def cmake_list(src, out):
     for p, _ in LINUX_ONLY:
         if p in have:
             sys.exit(f'linux_tree --cmake-list: {p} is in LINUX_ONLY and in the Windows list as well')
+        if p in windows_only:   # a D3D11_ONLY file under no_d3d11
+            dropped_linux.append(p)
+            continue
         out_list.append(p)
         have.add(p)
     probed = set(sources())
@@ -282,27 +371,37 @@ def cmake_list(src, out):
                  + ', '.join(unprobed))
     with open(out, 'w', encoding='utf-8', newline='\n') as o:
         o.write('# Written by tools/linux_probe/linux_tree.py --cmake-list at configure time: do not edit.\n')
-        o.write('# Left out: ' + ' '.join(dropped) + '\n')
+        o.write('# Left out: ' + ' '.join(dropped + dropped_linux) + '\n')
         o.write('set(BOF3X_LINUX_SOURCES\n' + ''.join(f'  {p}\n' for p in out_list) + ')\n')
-    print(f'linux_tree --cmake-list: {len(out_list)} files for Linux, {len(dropped)} of the Windows list left out')
+    print(f'linux_tree --cmake-list: {len(out_list)} files for Linux, {len(dropped)} of the Windows list left out'
+          + (f', and {len(dropped_linux)} of LINUX_ONLY (no Direct3D 11)' if no_d3d11 else ''))
     return 0
 
 
 def header_for(sysroot):
-    """The header --write gives the list of TARGET: x86-64's is fixed (HEADER); aarch64's names the run."""
-    if TARGET != 'aarch64-linux-gnu':
+    """The header --write gives the list of TARGET: x86-64's is fixed (HEADER); aarch64's and Android's name the run."""
+    if TARGET not in ('aarch64-linux-gnu',) and not android(TARGET):
         return HEADER
-    r = subprocess.run(['clang++', '--version'], capture_output=True, text=True)
+    r = subprocess.run([CLANG, '--version'], capture_output=True, text=True)
     version = (r.stdout.strip().splitlines() or ['clang++ (version not read)'])[0]
+    if android(TARGET):
+        rev = 'NDK (version not read)'
+        props = os.path.join(NDK, 'source.properties') if NDK else None
+        if props and os.path.isfile(props):
+            kv = dict(l.split(' = ', 1) for l in open(props, encoding='utf-8').read().splitlines() if ' = ' in l)
+            rev = f"NDK {kv.get('Pkg.ReleaseName', '?')} ({kv.get('Pkg.Revision', '?')})"
+        return ANDROID_HEADER.format(target=TARGET, run=f'{rev}: {version}, on an {platform.machine()} machine')
     run = (f'{version}, on an {platform.machine()} machine, '
            + ('--sysroot given' if sysroot else 'its own headers (no --sysroot)'))
     return AARCH64_HEADER.format(run=run)
 
 
 def main():
-    global TARGET, CODEGEN, LIST
-    if len(sys.argv) == 4 and sys.argv[1] == '--cmake-list':
-        return cmake_list(sys.argv[2], sys.argv[3])
+    global TARGET, CODEGEN, LIST, CLANG, NDK, API_MAX
+    if len(sys.argv) in (4, 5) and sys.argv[1] == '--cmake-list':
+        if len(sys.argv) == 5 and sys.argv[4] != '--no-d3d11':
+            sys.exit(f'linux_tree --cmake-list IN OUT [--no-d3d11]: {sys.argv[4]} is not --no-d3d11')
+        return cmake_list(sys.argv[2], sys.argv[3], no_d3d11=len(sys.argv) == 5)
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--sysroot')
     ap.add_argument('--sdl')
@@ -313,14 +412,45 @@ def main():
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--target', default=TARGET)
     ap.add_argument('--codegen', action='store_true')
+    ap.add_argument('--clang', default=None)
+    ap.add_argument('--ndk', default=None)
+    ap.add_argument('--no-d3d11', action='store_true')
     a = ap.parse_args()
+    if a.no_d3d11 and a.write:
+        sys.exit('linux_tree: --write and --no-d3d11: the committed lists are the default build\'s (Direct3D 11 in)')
+    if a.no_d3d11 and a.dxvk:
+        sys.exit('linux_tree: --no-d3d11 compiles with no DXVK header; --dxvk contradicts it')
     if a.target not in LISTS and (a.write or a.check):
         sys.exit(f'linux_tree: --write and --check read and write a target\'s own list ({", ".join(LISTS)}); '
                  f'there is none for --target {a.target}')
-    if a.target == 'aarch64-linux-gnu' and a.write and not a.codegen:
-        sys.exit('linux_tree: --write for aarch64-linux-gnu needs --codegen: -fsyntax-only does not run the assembler '
+    if (a.target == 'aarch64-linux-gnu' or android(a.target)) and a.write and not a.codegen:
+        sys.exit(f'linux_tree: --write for {a.target} needs --codegen: -fsyntax-only does not run the assembler '
                  'and would drop the asm rows')
     TARGET, CODEGEN, LIST = a.target, a.codegen, LISTS.get(a.target, LIST)
+    if android(TARGET):
+        if a.dxvk:
+            sys.exit('linux_tree: --dxvk is refused for an Android target: DXVK has no Android target (seam 1 of '
+                     'docs/android-round.md 1.3), so a file that includes d3d11.h fails on it there')
+        if a.sysroot:
+            sys.exit("linux_tree: --sysroot is refused for an Android target: the NDK's clang++ brings its own "
+                     '(bionic and libc++)')
+        if a.clang:
+            CLANG = a.clang
+            # the NDK's root, four folders above its clang++ (toolchains/llvm/prebuilt/<host>/bin)
+            root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(a.clang)), *(['..'] * 4)))
+            NDK = a.ndk or (root if os.path.isfile(os.path.join(root, 'meta', 'platforms.json')) else None)
+            if not NDK:
+                sys.exit(f'linux_tree: --clang {a.clang} is not under an NDK (no meta/platforms.json four folders '
+                         'up): pass --ndk DIR as well')
+        else:
+            NDK = find_ndk(a.ndk)
+            CLANG = ndk_clang(NDK)
+        import json
+        API_MAX = json.load(open(os.path.join(NDK, 'meta', 'platforms.json'), encoding='utf-8'))['max']
+    elif a.clang:
+        CLANG = a.clang
+    elif a.ndk:
+        sys.exit(f'linux_tree: --ndk is for an Android target; --target is {TARGET}')
     where = 'Linux' if TARGET == 'x86_64-linux-gnu' else TARGET
 
     work = a.work or tempfile.mkdtemp(prefix='linux_tree_')
@@ -338,25 +468,39 @@ def main():
     if a.sysroot:
         flags.append('--sysroot=' + a.sysroot)
     dxvk_root = a.dxvk or next(iter(sorted(glob.glob(os.path.join(ROOT, 'build*', '_deps', 'dxvk-src', 'include', 'native')))), None)
-    dxvk = dxvk_dirs(dxvk_root) if dxvk_root else None
+    dxvk = dxvk_dirs(dxvk_root) if dxvk_root and not android(TARGET) else None   # Android: none (seam 1)
+    d3d11_only = {f for f, _ in D3D11_ONLY}
+    if a.no_d3d11:   # the build with -DBOF3X_D3D11=OFF: its files, its define, no DXVK header
+        dxvk = None
+        flags.append('-DBOF3X_D3D11=0')
 
-    files = sources()
+    files = [f for f in sources() if not (a.no_d3d11 and f in d3d11_only)]
+    gone = [f for f in d3d11_only if not os.path.isfile(os.path.join(ROOT, f))]
+    if gone:
+        sys.exit('linux_tree: D3D11_ONLY names a file that does not exist: ' + ', '.join(gone))
     gone = [f for f, _ in WINDOWS_ONLY if not os.path.isfile(os.path.join(ROOT, f))]
     if gone:
         sys.exit('linux_tree: WINDOWS_ONLY names a file that does not exist: ' + ', '.join(gone))
     gone = [f for f, _ in LINUX_ONLY if not os.path.isfile(os.path.join(ROOT, f))]
     if gone:
         sys.exit('linux_tree: LINUX_ONLY names a file that does not exist: ' + ', '.join(gone))
+    gone = [f for f, _ in ANDROID_ONLY if not os.path.isfile(os.path.join(ROOT, f))]
+    if gone:
+        sys.exit('linux_tree: ANDROID_ONLY names a file that does not exist: ' + ', '.join(gone))
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as ex:
         res = dict(ex.map(compile_one, [(f, flags, dxvk) for f in files]))
     bad = {f: (reason(e), len(e)) for f, e in res.items() if e}
     if len(bad) == len(files):
-        sys.exit('linux_tree: no file compiled; clang++ does not find the Linux C++ headers (pass --sysroot), or is absent')
+        sys.exit(f'linux_tree: no file compiled; {CLANG} does not find the C++ headers ('
+                 + ('the NDK\'s sysroot' if android(TARGET) else 'pass --sysroot') + '), or is absent')
     why = collections.Counter(r for r, _ in bad.values())
     print(f'linux_tree: {len(files)} files, {len(files) - len(bad)} compile for {TARGET}{" (codegen)" if CODEGEN else ""}, {len(bad)} do not; '
           f'{len(WINDOWS_ONLY)} Windows-only files left out'
           + (' (no SDL3 headers found: files that include them fail on that)' if not sdl else '')
-          + (' (no DXVK-native headers found: files that include d3d11.h fail on that; --dxvk)' if not dxvk else ''))
+          + (' (--no-d3d11: no DXVK header, BOF3X_D3D11=0, ' + str(len(d3d11_only)) + ' D3D11_ONLY files left out)'
+             if a.no_d3d11 else
+             ' (no DXVK-native headers: Android has no Direct3D 11, seam 1)' if android(TARGET) else
+             ' (no DXVK-native headers found: files that include d3d11.h fail on that; --dxvk)' if not dxvk else ''))
     for k, v in why.most_common():
         print(f'  {v:4d}  {k}')
     print(f'linux_tree: {len(WINDOWS_ONLY)} files are Windows-only by design and not compiled (WINDOWS_ONLY)')
@@ -369,8 +513,8 @@ def main():
         print(f'linux_tree: wrote {LIST}')
         return 0
     if a.check:
-        windows_only = {f for f, _ in WINDOWS_ONLY}
-        listed = {f: r for f, r in read_list().items() if f not in windows_only}   # not compiled: a row of one says nothing
+        windows_only = {f for f, _ in WINDOWS_ONLY} | (d3d11_only if a.no_d3d11 else set())
+        listed ={f: r for f, r in read_list().items() if f not in windows_only}   # not compiled: a row of one says nothing
         new = sorted(f for f in bad if f not in listed)
         fixed = sorted(f for f in listed if f not in bad)
         unread = []

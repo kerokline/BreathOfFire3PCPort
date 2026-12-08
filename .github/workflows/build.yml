@@ -14,7 +14,9 @@
 # is the based ELF, linked PIE: built, its shape checked, and started to its
 # first read of game data (stage C's linux-x86_64-based job, WC2-ci, folded
 # into it). The fourth, linux-aarch64 (docs/arm64-linux-round.md, wave A3),
-# is that job on GitHub's ARM64 runner with the linux-aarch64 preset.
+# is that job on GitHub's ARM64 runner with the linux-aarch64 preset. The
+# fifth, android (docs/android-round.md, unit N0-b), builds the debug APKs,
+# which hold no game code yet.
 #
 # The build reads no game data (CMakeLists.txt), so a hosted runner is enough.
 # Nothing here plays the game; the checks that need BOF3.exe stay on the
@@ -520,5 +522,48 @@ jobs:
             build-linux-aarch64/libdxvk_dxgi.so.0
             build-linux-aarch64/music-names.tsv
             build-linux-aarch64/save-names.tsv
+          if-no-files-found: error
+          retention-days: 14
+
+  # The Android APKs (docs/android-round.md, unit N0-b): SDL's activity and an
+  # empty SDL_main, and the SDL GPU and gamepad probe, for arm64-v8a and
+  # x86_64, debug-signed with the runner's throwaway key; since wave N2 the
+  # game's own flavour too (the debug app). No game data is in them. android/build.sh runs the Gradle wrapper of the
+  # SDL tag CMakeLists.txt pins; the runner's Android SDK gets the packages
+  # android/gradle.properties names, and its CMake and the apt Ninja build
+  # the libraries. android/check_apk.sh checks both ABIs are in each APK and
+  # every library is laid out for 16 KB pages.
+  android:
+    name: android (NDK, Gradle)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install ninja
+        run: sudo apt-get update -q && sudo apt-get install -y -q ninja-build
+
+      - name: The SDK packages android/gradle.properties names
+        run: |
+          set -euo pipefail
+          prop() { sed -nE "s/^bof3x\.$1=(.*)$/\1/p" android/gradle.properties; }
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$sdkmanager" --install "ndk;$(prop ndkVersion)" "platforms;android-$(prop compileSdk)" "build-tools;$(prop buildTools)" > /dev/null
+          ls "$ANDROID_HOME/ndk"
+          java -version 2>&1 | head -1
+          cmake --version | head -1
+          ninja --version
+
+      - name: Build the APKs
+        run: bash android/build.sh assembleDebug
+
+      - name: Check the APKs (both ABIs, 16 KB pages)
+        run: bash android/check_apk.sh build-android/gradle/app/outputs/apk/*/debug/*.apk
+
+      # Our own code and SDL3's (zlib licence, docs/THIRD_PARTY.md). No game data.
+      - name: Upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: bof3x-android-${{ github.sha }}
+          path: build-android/gradle/app/outputs/apk/*/debug/*.apk
           if-no-files-found: error
           retention-days: 14

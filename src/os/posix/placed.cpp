@@ -5,13 +5,25 @@
 // range (os/placed.h). The switch is own_stack.cpp's: getcontext, makecontext
 // over the caller's range, swapcontext there and back; while the run is on
 // it, CurrentStack (posix/thread.cpp) answers its range (own_stack_range.h).
+// Android: a thread of its own whose stack is the range (pthread_attr_setstack),
+// and the caller waits for it. Not a switch of the calling thread's stack, as
+// on Linux: the Java runtime (ART) refuses every call into Java from a thread
+// whose stack pointer lies below the stack it recorded for that thread - SDL's
+// audio, video and pad calls go through Java - with a StackOverflowError that
+// ends the process (measured, wave N2 of docs/android-round.md: SoundSdl_Start's
+// SDL_InitSubSystem on the window's stack, x86-64 emulator, API 35). A thread
+// made on the range has the range as its stack when SDL attaches it to Java.
 #include "os/placed.h"
 
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
 
+#if defined(__ANDROID__)
+#include <pthread.h>
+#else
 #include <ucontext.h>
+#endif
 
 #include "os/posix/own_stack_range.h"
 
@@ -25,6 +37,24 @@ namespace {
 
 thread_local const StackRange* t_placed = nullptr;   // the placed stack this thread runs on, if any
 
+#if defined(__ANDROID__)
+
+struct Run {
+    void (*fn)(void*);
+    void* arg;
+    StackRange range;
+};
+
+// The placed thread: the range is its stack, and CurrentStack answers it.
+void* Entry(void* run) noexcept {
+    Run* const r = static_cast<Run*>(run);
+    t_placed = &r->range;
+    r->fn(r->arg);
+    t_placed = nullptr;
+    return nullptr;
+}
+
+#else
 struct Run {
     void (*fn)(void*);
     void* arg;
@@ -42,6 +72,7 @@ void Entry() noexcept {
     swapcontext(&r->there, &r->back);
     __builtin_trap();
 }
+#endif
 
 }  // namespace
 
@@ -56,6 +87,26 @@ bool RunOnPlacedStack(void* limit, void* base, void (*fn)(void*), void* arg) noe
         errno = EINVAL;
         return false;
     }
+#if defined(__ANDROID__)
+    // The whole range is the thread's stack; bionic keeps the thread's own
+    // block and TLS in a mapping of its own when the caller gives the stack.
+    // The calling thread waits: one thread runs at a time, as on Linux.
+    Run r{fn, arg, StackRange{limit, base}};
+    pthread_attr_t attr;
+    int e = pthread_attr_init(&attr);
+    if (e == 0) {
+        e = pthread_attr_setstack(&attr, limit, static_cast<std::size_t>(static_cast<char*>(base) - static_cast<char*>(limit)));
+        pthread_t th;
+        if (e == 0) e = pthread_create(&th, &attr, &Entry, &r);
+        pthread_attr_destroy(&attr);
+        if (e == 0) e = pthread_join(th, nullptr);
+    }
+    if (e != 0) {
+        errno = e;
+        return false;
+    }
+    return true;
+#else
     Run r{fn, arg, {}, {}};
     if (getcontext(&r.there) != 0) return false;
     r.there.uc_stack.ss_sp = limit;
@@ -70,6 +121,7 @@ bool RunOnPlacedStack(void* limit, void* base, void (*fn)(void*), void* arg) noe
     t_placed = nullptr;
     t_run = outer_run;
     return switched == 0;
+#endif
 }
 
 std::string MemHolders(std::uintptr_t lo, std::uintptr_t hi) {

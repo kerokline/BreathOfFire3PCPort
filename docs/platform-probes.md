@@ -138,15 +138,60 @@ does not wait for the full widening. The owner's call of the same day is the
 based image for Android all the same ([`wide-image-round.md`](wide-image-round.md)
 6), which does not depend on these ranges being free on a phone.
 
+### 4.1 A device: the owner's Switch (2026-12-07)
+
+The first run of anything of ours on ARM64 Android, and on a device and not
+the emulator. The APK and the shell programs were built on the desktop
+(`android_build.sh` at `android/round` `b07206c5`, NDK 28.2.13676358,
+build-tools 35.0.0) and run over `adb` by `android_run.sh`.
+
+The device, read off it: Android 15, API 35, `arm64-v8a`; LineageOS
+`22.2-20261206-NIGHTLY-nx_tab` (`lineage_nx_tab-userdebug 15
+BP1A.250505.005`); model `Switch`, board platform `tegra`; kernel `4.9.141`;
+**4 KB pages**; 4,076,360 kB of memory; a 1280x720 screen. The system declares
+`android.hardware.vulkan.level=1` and `android.hardware.vulkan.version=4198400`
+(`0x401000`, Vulkan 1.1.0); its OpenGL ES driver names itself `NVIDIA Tegra,
+OpenGL ES 3.2 NVIDIA 495.00`. Those two lines are what the system says of
+itself. No Vulkan call of ours has been made on it.
+
+| Form | Result |
+|---|---|
+| the low-memory probe, a program from the shell | every counted line passes; all 4 GB below 4 GB is free |
+| the window probe, a program from the shell | every counted line passes; the window at `0x2600000000` |
+| both, a library in the app's process, before the window and three seconds after, two starts | every counted line passes, all four times; the window at `0x2a00000000` |
+
+Inside the app's process:
+
+- Below 4 GB the process already holds **813 MB in 112 to 114 ranges** (the
+  emulator: 429 MB in 116 to 182). Six free ranges of 16 MB or more are left,
+  the largest 1,877 MB.
+- The image maps at `0x400000` and at `0xA00000`, the stack at `0x60000` and
+  at `0x20000000`, as in the emulator.
+- The arena does not fit at `0x40000000` (110 ranges in the way, the Java
+  runtime's `dalvik-free list large object space` and its JIT caches among
+  them) and fits at `0x80000000`, as in the emulator.
+- **The window probe passes whole**: 4 GB reserved above 4 GB on a 4 GB
+  boundary, the image, the pool's links, the stack switch (`sp` = base + word,
+  a call on it), the arena, the code tokens through the lookup, and all nine
+  unmapped words fault with the signal naming the word. This is the first run
+  of the ARM64 stack switch and thunk on Android.
+- The window's hint was `0x200000000000` and it landed at `0x26..` and
+  `0x2a..`, so this kernel gives less address space than the hint asks, as
+  the Pi's did. The probe finds its place all the same.
+- A call through the token lookup took 8.4 to 8.6 ns against 5.3 to 7.0 ns
+  through a pointer (`-O1`, ten million calls each).
+
+The answers' text is kept on the desktop at
+`D:\bof3x-runs\android\switch-answers-1207`, not in the repository.
+
 ## 5. Not measured
 
-- **A phone.** The emulator's process is laid out by the same runtime, but a
-  device's own heap size, its vendor's libraries and its GPU driver decide what
-  lies below 4 GB there. The app is the test: install
-  `lowmem_probe.apk` on a phone and read the screen or the log.
-- **ARM64 Android.** The library builds for `arm64-v8a` (it is in the APK) and
-  has not run anywhere. The ARM64 stack switch and thunk have run on no machine:
-  on macOS the ARM64 forms that reach them are refused the memory first.
+- **A phone, and a device with 16 KB pages.** The Switch (4.1) is one device
+  with one vendor's libraries; another device's heap size, libraries and GPU
+  driver decide what lies below 4 GB there. The app is the test: install
+  `lowmem_probe.apk` and read the screen or the log.
+- **ARM64 Android: run 2026-12-07** on the owner's Switch (4.1): both probes
+  pass, from the shell and inside an app's process.
 - **ARM64 Linux (the Pi): run 2026-12-03**, in
   [`x87-arm64-probes.md`](x87-arm64-probes.md) 2: both probes pass, `-pie` and
   `-no-pie`, built with GCC 14. The Pi's kernel has a 39-bit address space, so

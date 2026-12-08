@@ -23,8 +23,13 @@ set(_linux_in "${CMAKE_BINARY_DIR}/gen/linux_sources_windows.txt")
 set(_linux_gen "${CMAKE_BINARY_DIR}/gen/linux_sources.gen.cmake")
 string(REPLACE ";" "\n" _linux_in_text "${_dll_sources}")
 file(WRITE "${_linux_in}" "${_linux_in_text}\n")
+# BOF3X_D3D11 OFF (CMakeLists.txt): the Direct3D 11 renderer's files leave the list (linux_tree.py's D3D11_ONLY).
+set(_linux_no_d3d11 "")
+if(NOT BOF3X_D3D11)
+  set(_linux_no_d3d11 --no-d3d11)
+endif()
 execute_process(
-  COMMAND "${BOF3X_PYTHON}" "${CMAKE_SOURCE_DIR}/tools/linux_probe/linux_tree.py" --cmake-list "${_linux_in}" "${_linux_gen}"
+  COMMAND "${BOF3X_PYTHON}" "${CMAKE_SOURCE_DIR}/tools/linux_probe/linux_tree.py" --cmake-list "${_linux_in}" "${_linux_gen}" ${_linux_no_d3d11}
   WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
   RESULT_VARIABLE _linux_rc)
 if(NOT _linux_rc EQUAL 0)
@@ -86,7 +91,19 @@ set(BOF3X_LINUX_ELF_COMPILE_OPTIONS -fdeclspec "${_bof3x_cdecl}" -D__stdcall= -f
 include(CheckLinkerFlag)
 
 # --- DXVK-native's libraries (cmake/dxvk_native.cmake) --------------------------
-include(cmake/dxvk_native.cmake)
+# None in a build with BOF3X_D3D11 OFF (CMakeLists.txt): no header target, no library, nothing copied beside
+# the ELF. A DXVK folder named for such a build is a contradiction, not a library left unused.
+if(BOF3X_D3D11)
+  include(cmake/dxvk_native.cmake)
+  set(_bof3x_dxvk_headers bof3x_dxvk_headers)
+else()
+  if(BOF3X_DXVK_LIBDIR)
+    message(FATAL_ERROR "BOF3X_DXVK_LIBDIR=${BOF3X_DXVK_LIBDIR} with BOF3X_D3D11=OFF: this build links no DXVK")
+  endif()
+  set(BOF3X_DXVK_LIBRARIES "")
+  set(_bof3x_dxvk_headers "")
+  message(STATUS "bof3x: BOF3X_D3D11 is OFF: no Direct3D 11, no DXVK; the SDL GPU backend is the renderer")
+endif()
 
 # --- the media decoders: src/media, as the Windows list's bof3x_media ----------
 file(GLOB _linux_media CONFIGURE_DEPENDS RELATIVE "${CMAKE_SOURCE_DIR}" "${CMAKE_SOURCE_DIR}/src/media/*.cpp")
@@ -105,7 +122,7 @@ add_executable(bof3x ${BOF3X_LINUX_SOURCES})
 add_dependencies(bof3x bof3x_symbols bof3x_rebase)
 target_include_directories(bof3x PRIVATE src third_party "${_gen_dir}")
 target_compile_options(bof3x PRIVATE ${BOF3X_LINUX_ELF_COMPILE_OPTIONS})
-target_compile_definitions(bof3x PRIVATE ${BOF3X_SDLGPU_DEFINE})
+target_compile_definitions(bof3x PRIVATE ${BOF3X_SDLGPU_DEFINE} ${BOF3X_D3D11_DEFINE})
 # The based image (CMakeLists.txt, BOF3X_BASED; the only Linux ELF since
 # stage D's WD1-l): linked PIE, with no base of its own: the kernel places it
 # above 4 GB (readelf: type DYN, no LOAD segment's address below 4 GB), so the
@@ -139,7 +156,7 @@ if(CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
   endif()
   target_link_options(bof3x PRIVATE -Wl,-z,separate-code)
 endif()
-target_link_libraries(bof3x PRIVATE bof3x_media bof3x_dxvk_headers ${BOF3X_SDL} bof3x_os ${BOF3X_DXVK_LIBRARIES})
+target_link_libraries(bof3x PRIVATE bof3x_media ${_bof3x_dxvk_headers} ${BOF3X_SDL} bof3x_os ${BOF3X_DXVK_LIBRARIES})
 
 # --- the three libraries beside the ELF (wave B, B1; the owner's call 3 of
 # 2026-11-20) -------------------------------------------------------------------
@@ -181,6 +198,8 @@ add_executable(bof3x_launcher ${BOF3X_LAUNCHER_SOURCES})
 add_dependencies(bof3x_launcher bof3x_symbols bof3x_suites)
 target_include_directories(bof3x_launcher PRIVATE src third_party "${_gen_dir}")
 target_compile_options(bof3x_launcher PRIVATE ${BOF3X_LINUX_COMPILE_OPTIONS})
+# BOF3X_D3D11=0 when the build has no Direct3D 11: the launcher asks DXVK nothing and greys the entry.
+target_compile_definitions(bof3x_launcher PRIVATE ${BOF3X_D3D11_DEFINE})
 set_target_properties(bof3x_launcher PROPERTIES POSITION_INDEPENDENT_CODE OFF OUTPUT_NAME "bof3x-launcher")
 target_link_options(bof3x_launcher PRIVATE -no-pie)
 if(BOF3X_LINK_SEPARATE_CODE)  # aarch64 alone: the constants out of the code's segment, as bof3x's link above

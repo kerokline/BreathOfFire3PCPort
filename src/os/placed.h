@@ -9,7 +9,7 @@
 // start-up maps the same range and runs the engine on it.
 //
 // RunOnPlacedStack: `fn(arg)` on [limit, base), memory already mapped
-// read-write by the caller, on the calling thread; it returns when `fn`
+// read-write by the caller, on the calling thread (Android: on a thread of its own whose stack the range is, which the caller waits for; posix/placed.cpp says why); it returns when `fn`
 // returns. While `fn` runs, os::CurrentStack() on this thread answers
 // [limit, base), as it does for an os::OwnStack (stack.h): the harnesses'
 // guarded reads and the stall watch then see the stack the code runs on.

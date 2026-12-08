@@ -1003,6 +1003,35 @@ void CloseAudio(SDL_AudioStream* stream) {
     SDL_QuitSubSystem(SDL_INIT_AUDIO);
 }
 
+#if defined(__ANDROID__)
+// DIVERGENCE DIV-0254: the movie holds while the app is in the background.
+// The app's pause stops the game's thread in SDL_PumpEvents (app_life.h),
+// here in TakeSdlEvents, and the movie's clock is the counter, which goes on:
+// back in front, the time away had passed on it and the movie ended at once
+// (the Switch, 2026-12-08: Home 3.6 s into CAPCOM.AVI, back after 11 s,
+// "skipped after 14.48 s, 54 of 112 frames shown"). The watch sees the two
+// events on the game's thread, before SDL's wait and after it, and pauses
+// and resumes the movie as DIV-0049's activation does: the clock stands
+// still through the wait and the sound stream with it, so the movie goes on
+// from the frame it left. Apart from DIV-0049's rule: DIV-0033's run
+// unfocused does not keep a movie going that the system has stopped.
+bool SDLCALL HoldWatch(void*, SDL_Event* e) {
+    Play* p = g_play;
+    if (!p) return true;
+    if (e->type == SDL_EVENT_WILL_ENTER_BACKGROUND) {
+        bof3::Log("DIV-0254    the movie holds at frame %u while the app is in the background",
+                  p->picture.movie->FramesDecoded());
+        Pause(true);
+    } else if (e->type == SDL_EVENT_DID_ENTER_FOREGROUND) {
+        const std::int64_t began = p->pause_began;
+        Pause(false);
+        bof3::Log("DIV-0254    the movie goes on at frame %u after %.2f s held", p->picture.movie->FramesDecoded(),
+                  static_cast<double>(Now() - began) / static_cast<double>(bof3::os::CounterFrequency()));
+    }
+    return true;
+}
+#endif
+
 // The SDL path's message step: Fmv_WndProc's cases, read off the window's
 // events (game_window::TakeForMovie) in place of the procedure.
 void TakeSdlEvents(const char* filename) {
@@ -1192,6 +1221,10 @@ extern "C" void __cdecl Fmv_Play(const char* filename, void* hwnd, int fullscree
                   movie.AudioRate(), movie.AudioChannels(), movie.AudioBits(), audio_s);
     play.audio = OpenAudio(movie, filename);
     g_play = &play;
+#if defined(__ANDROID__)
+    if (!SDL_AddEventWatch(&HoldWatch, nullptr))   // DIV-0254
+        bof3::Fatal("fmv: %s: SDL_AddEventWatch failed: %s", filename, SDL_GetError());
+#endif
 
     const std::uint64_t freq = bof3::os::CounterFrequency();
     const std::int64_t t0 = Now();
@@ -1255,6 +1288,9 @@ extern "C" void __cdecl Fmv_Play(const char* filename, void* hwnd, int fullscree
               shown >= frames ? "ended" : "skipped",
               static_cast<double>(Now() - t0 - play.paused_ticks) / static_cast<double>(freq), shown, frames,
               faulted ? ", a decode fault held the picture" : "");
+#if defined(__ANDROID__)
+    SDL_RemoveEventWatch(&HoldWatch, nullptr);
+#endif
     CloseAudio(play.audio);
     g_play = nullptr;
     if (!sdl) native::Unsubclass(hwnd, saved_proc);

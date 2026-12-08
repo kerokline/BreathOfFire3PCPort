@@ -1,0 +1,7 @@
+// The Android build (docs/android-round.md, unit N0-b): SDL's android-project
+// made into this repository's. Run it through android/build.sh, which gives
+// Gradle the SDL tree (-Pbof3x.sdlDir) and runs SDL's own Gradle wrapper, so
+// that SDL's tag in CMakeLists.txt decides SDL's C, SDL's Java, the Gradle
+// version and the Android Gradle plugin's version together.
+rootProject.name = 'bof3x-android'
+include ':app'

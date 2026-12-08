@@ -2,6 +2,12 @@
 
 #include "os/process.h"
 #include "os/text.h"
+#if defined(__ANDROID__)
+#include "os/android.h"
+
+#include <cstdio>
+#include <thread>
+#endif
 
 #include <cerrno>
 #include <csignal>
@@ -9,7 +15,9 @@
 #include <cstring>
 #include <fcntl.h>
 #include <string>
+#if !defined(__ANDROID__)
 #include <sys/personality.h>
+#endif
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
@@ -207,6 +215,142 @@ bool OutputRedirected() noexcept {
 
 void AttachParentTerminal() noexcept {}   // a POSIX program has its terminal already
 
+#if defined(__ANDROID__)
+// No FixLoadAddress on Android (docs/android-round.md 1.3, seam 5; the owner's
+// call 7): /proc/self/exe is the system's app_process, not ours, and an app
+// cannot start itself again, so a quicksave there loads by name. The start
+// does not call it (hook/exe_host_posix.cpp), and it is not defined here, so a
+// call is a link error that names it, never a second start that loads the
+// wrong program.
+
+namespace {
+// The exit file (os/android.h): its path, fixed before the end needs it, and
+// the same with ".tmp", which is written first and renamed over it.
+constexpr std::size_t kExitPathMax = 1024;
+char g_exitPath[kExitPathMax];
+char g_exitTemp[kExitPathMax + 4];
+}  // namespace
+
+bool ExitFileSet(const char* path) noexcept {
+    g_exitPath[0] = g_exitTemp[0] = '\0';
+    if (!path || !*path) return true;
+    const std::size_t n = std::strlen(path);
+    if (n + 1 > kExitPathMax) {
+        errno = ENAMETOOLONG;
+        return false;
+    }
+    std::memcpy(g_exitTemp, path, n);
+    std::memcpy(g_exitTemp + n, ".tmp", 5);
+    if ((unlink(path) != 0 && errno != ENOENT) || (unlink(g_exitTemp) != 0 && errno != ENOENT)) {
+        g_exitTemp[0] = '\0';
+        return false;
+    }
+    std::memcpy(g_exitPath, path, n + 1);
+    return true;
+}
+
+void ExitFileWrite(int code) noexcept {
+    if (!g_exitPath[0]) return;
+    // The code as decimal text by hand: no stdio and no allocation on this road.
+    char text[16];
+    std::size_t n = 0;
+    unsigned v = code < 0 ? 0u - static_cast<unsigned>(code) : static_cast<unsigned>(code);
+    char digits[12];
+    std::size_t d = 0;
+    do digits[d++] = static_cast<char>('0' + v % 10);
+    while ((v /= 10) != 0);
+    if (code < 0) text[n++] = '-';
+    while (d) text[n++] = digits[--d];
+    text[n++] = '\n';
+    const int fd = open(g_exitTemp, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
+    if (fd < 0) return;
+    WriteAll(fd, text, n);
+    fsync(fd);
+    close(fd);
+    rename(g_exitTemp, g_exitPath);
+    g_exitPath[0] = '\0';   // once: a Fatal inside an end does not write a second code over the first
+}
+
+bool ExitFileIsSet() noexcept { return g_exitPath[0] != '\0'; }
+
+namespace {
+// The relay (os/android.h): the pipe's read end, standard output and error as
+// they were, and the reader.
+struct Relay {
+    int read = -1;
+    int out = -1, err = -1;
+    void (*line)(const char*) = nullptr;
+    std::thread reader;
+};
+Relay g_relay;
+
+void RelayRead() {
+    std::string text;
+    char buf[1024];
+    for (;;) {
+        const ssize_t got = read(g_relay.read, buf, sizeof buf);
+        if (got < 0 && errno == EINTR) continue;
+        if (got <= 0) break;
+        text.append(buf, static_cast<std::size_t>(got));
+        for (std::size_t nl; (nl = text.find('\n')) != std::string::npos; text.erase(0, nl + 1)) {
+            std::string one = text.substr(0, nl);
+            if (!one.empty() && one.back() == '\r') one.pop_back();
+            g_relay.line(one.c_str());
+        }
+    }
+    if (!text.empty()) g_relay.line(text.c_str());
+}
+}  // namespace
+
+bool StdioRelayStart(void (*line)(const char* text)) noexcept {
+    if (!line || g_relay.read != -1) {
+        errno = EINVAL;
+        return false;
+    }
+    int p[2];
+    if (pipe2(p, O_CLOEXEC) != 0) return false;
+    std::fflush(stdout);
+    std::fflush(stderr);
+    const int out = fcntl(1, F_DUPFD_CLOEXEC, 3), err = fcntl(2, F_DUPFD_CLOEXEC, 3);
+    if (out < 0 || err < 0 || dup2(p[1], 1) < 0 || dup2(p[1], 2) < 0) {
+        const int e = errno;
+        if (out >= 0) dup2(out, 1), close(out);
+        if (err >= 0) dup2(err, 2), close(err);
+        close(p[0]);
+        close(p[1]);
+        errno = e;
+        return false;
+    }
+    close(p[1]);   // the write end lives on as 1 and 2 alone, so their restore ends the reader
+    g_relay.read = p[0];
+    g_relay.out = out;
+    g_relay.err = err;
+    g_relay.line = line;
+    try {
+        g_relay.reader = std::thread(RelayRead);
+    } catch (...) {
+        dup2(out, 1), dup2(err, 2), close(out), close(err), close(p[0]);
+        g_relay = {};
+        errno = EAGAIN;
+        return false;
+    }
+    return true;
+}
+
+void StdioRelayStop() noexcept {
+    if (g_relay.read == -1) return;
+    std::fflush(stdout);
+    std::fflush(stderr);
+    dup2(g_relay.out, 1);
+    dup2(g_relay.err, 2);
+    close(g_relay.out);
+    close(g_relay.err);
+    if (g_relay.reader.joinable()) g_relay.reader.join();   // the last write end is gone: the reader reads to the end
+    close(g_relay.read);
+    g_relay.read = g_relay.out = g_relay.err = -1;
+    g_relay.line = nullptr;
+}
+#else
 namespace {
 // Set in the environment before FixLoadAddress's exec, so that the new image
 // knows it was executed once and does not loop; taken out again once it reads it.
@@ -236,5 +380,6 @@ LoadAddress FixLoadAddress(char** argv, std::uint32_t* error) noexcept {
     personality(now);
     return LoadAddress::Refused;
 }
+#endif  // !__ANDROID__
 
 }  // namespace bof3::os

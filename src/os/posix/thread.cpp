@@ -9,6 +9,8 @@
 #include "os/sampler.h"
 #include "os/stack.h"
 
+#include <cstddef>
+
 #include <errno.h>
 #include <pthread.h>
 #include <time.h>

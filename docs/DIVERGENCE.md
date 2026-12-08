@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 253 entries, DIV-0001..0253, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 254 entries, DIV-0001..0254, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -19566,3 +19566,66 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - the launcher's choice of API writes no game memory
+
+### The game holds still while the Android app is paused
+
+- **ID:** DIV-0254
+- **Date:** 2026-12-07
+- **Subsystem:** platform (`src/game/platform/game_window.cpp` and
+  `app_life.h`; `src/render/render_sdlgpu.cpp` and `sdlgpu_surface.h`;
+  `docs/android-round.md` seam 9, unit N1-a)
+- **Tier:** Sensible
+- **Original behaviour:** the port has no app life. On Windows,
+  `WM_ACTIVATEAPP` with a zero word clears `App_Active` `0x6BC63B` and pauses
+  the sound (`Sound_PauseAll` `0x587C30`); the loop then pumps messages and
+  does nothing else, and on reactivation it replays the time away as
+  unrendered logic frames. This project's desktop default (DIV-0033) keeps
+  running instead, with the pad words zeroed; `BOF3X_BACKGROUND=0` restores
+  the freeze and its replay, bounded by DIV-0034.
+- **New behaviour:** on Android, when the app is paused (Home, the screen
+  off, another app in front), SDL's block-on-pause waits inside the loop's
+  message step. No tick runs, no input is read, nothing is drawn, and SDL
+  pauses the sound. The game clock stops across the wait, so on resume the
+  game goes on from the same tick with no replay and no debt. The window is
+  claimed again for the GPU device on a new surface. A termination request
+  ends the game through its normal end path. No quicksave is taken (the
+  owner, `docs/android-round.md` section 6, call 6): a system that ends the
+  paused app runs no code of ours, and what was not saved is lost. A lost
+  focus alone (multi-window) is not a pause. The window is landscape only.
+  The movie player holds too (`battle_menu_win.cpp`, 2026-12-08): its clock
+  is the counter, which goes on through SDL's wait, so an SDL event watch
+  for the length of the movie pauses the movie at the app's way to the
+  background and resumes it at the return, as DIV-0049's activation does.
+  The picture and its sound stream go on from the frame they left. No other
+  build changes.
+- **Rationale:** the owner's call 6 of the Android round: hold still, and
+  take no save by itself. A paused Android app has no surface to draw on,
+  and the system may end it at any time.
+- **Also in the PSX version?** No: a console has no other app.
+- **Verification:** the `appLifeProbe` flavour
+  (`android/native/app_life_probe.cpp`, which holds the game's `app_life.h`
+  and `sdlgpu_surface.h` around a small SDL GPU loop) in the API 35 emulator
+  and on the owner's Switch (Android 15), 2026-12-07: no tick while paused
+  (13.8 s on the Switch), the clock goes on from the same value, the window
+  claimed again on a new native window, the audio requests stop. Desktop:
+  `codegen_same` 0 differ for i686, x86-64 and Linux x86-64. The game itself,
+  2026-12-08, the Android 10 emulator, at the title: Home and back, the
+  clock stopped, no log line while away, the window claimed again, the title
+  drawn (`docs/android-round.md` 14.7). A pause during `CAPCOM.AVI`,
+  2026-12-08, the owner's Switch and the API 35 emulator (14.8): before the
+  movie's hold, the return ended the movie at once ("skipped after 14.48 s,
+  54 of 112 frames shown" on the Switch); with it, Home and back after 10 s
+  and the screen off and on give "the movie holds at frame 56", "goes on at
+  frame 56 after 10.96 s held" and "ended after 7.53 s, 112 of 112 frames
+  shown", then the title. **Not verified:** whether the movie's sound comes
+  back in step with its picture, by ear; a pause in play (not the title, not
+  a movie) on a real device.
+- **Reversible?** No. Android requires it: `app_life::Prepare` stops with a
+  `Fatal` if SDL's block-on-pause hint is turned off.
+- **Switch:** none
+- **Default:** on
+- **Player:** never - Sensible: a paused Android app has no surface to draw on
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - no tick runs while paused, and the game clock is held
