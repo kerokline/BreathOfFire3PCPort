@@ -224,7 +224,16 @@ owner's, made with `keytool` on the owner's machine (alias `bof3x`), and is in
 the repository's secrets as `ANDROID_KEYSTORE_BASE64`,
 `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`
 (their names read with `gh secret list`, 2026-12-08). Per-push builds keep the
-debug key. Both are wired: section 14. Call 9 (the least Android version) is open.
+debug key. Both are wired: section 14. 
+**Answered 2026-12-08, call 9:** the app's least version stays API 26
+(Android 8.0), and **the supported floor is Android 10 (API 29)**, from which
+a 64-bit device must have Vulkan 1.1 (the owner's reading of Android's
+compatibility rules; not re-read here). The owner chose this over raising the
+least version ("I would go with option 2"): an older device that has Vulkan
+may run the game, unsupported, and one without it installs and stops at the
+renderer (14.6). A software renderer, if the game ever gets one, would widen
+the devices with no change of the Android version. All of section 6's calls
+are now answered.
 
 1. **Android before macOS?** Your word of 2026-12-07 stages this round
    next; the recorded order had macOS first. *Recommended:* Android first.
