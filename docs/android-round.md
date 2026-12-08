@@ -1083,10 +1083,59 @@ device's default theme.
 **What follows.** The game's one renderer on Android is SDL's GPU API on
 Vulkan, so a device with no Vulkan driver cannot draw the game whatever its
 Android version. A device below API 35 that has Vulkan is not measured.
-**Open:** the `Fatal`'s sentence there ends "unset BOF3X_RENDER_API for
-Direct3D 11", which is wrong on Android (shared render code, left for its
-own change); on a player's start a `Fatal` shows SDL's message box and the
+The `Fatal`'s sentence there is 14.7's. On a player's start a `Fatal` shows SDL's message box and the
 process waits for OK.
+
+### 14.7 Android 10 (API 29), the supported floor, in the emulator; the no-Vulkan sentence (`d25636bf`)
+
+The emulator device `bof3x29` (`google_apis` x86-64, installed 2026-12-08 at
+the owner's word), `-gpu host`, the debug APK. **The game runs on Android 10
+as it does on the Switch.**
+
+- **Vulkan:** the guest has Vulkan 1.1 (`vulkan.ranchu.so`,
+  `android.hardware.vulkan.version=4198400`), where the 8.0 image has no
+  driver.
+- **The app's own screens:** the import through API 29's picker (it opens in
+  Downloads and asks ALLOW after the pick), 6,703 files in 29 s with the
+  sha256 list equal; the bars hidden by the legacy flags and shown through
+  the settings screen (client 1794 x 1017 between them, scale 4 kept).
+  Android 10 sets no `TMPDIR`, as 8.0 does not; the app sets it.
+- **The game:** the self-tests (exit file 0); the title, by the game's own
+  frame; `render: SDL GPU driver vulkan`, present mode mailbox, window
+  1920 x 1080, target 1280 x 960, scale 4; the sound stream open and mixing;
+  `field_menu` with its recipe save to `done` (1,454 frames, no `FATAL`, no
+  `CRASH`, peak RSS 151 MB).
+- **A pause with the game itself** (DIV-0254's "not verified", now run): at
+  the title, Home and back. The log: `app_life:
+  SDL_EVENT_WILL_ENTER_BACKGROUND: the clock stopped`, no line for the 6 s
+  away, then `render: the window claimed again after a pause (1 since the
+  start)`, and the capture after it is the title.
+- SDL's GPU warnings there (`SDL_LOGGING=gpu=warn`): `VK_EXT_debug_utils is
+  not supported`, `Out of BAR memory, allocating uniform buffers on
+  host-local memory`, `Opaque presentation unsupported`. The picture is
+  right.
+- `-gpu swiftshader_indirect` gives the guest Vulkan too, but the emulator
+  stops answering about 30 s after the game's start, as on API 35 (11.3).
+
+**The no-Vulkan sentence** (the owner, 2026-12-08: "let's add a note about
+needing vulkan on android devices without it"). On Android the `Fatal` of
+`render_sdlgpu.cpp`'s `CreateDevice` now reads: "The game cannot start on
+this device. The device has no Vulkan driver that the game can use, and the
+game needs Vulkan to show its picture. Devices with Android 10 or later and
+a 64-bit processor have a Vulkan driver. Some older devices do not have
+one.", with SDL's own reason after it in brackets. Read in SDL's message box
+on the Android 8.0 image; OK ends the process. The desktop sentence is as it
+was: `codegen_same` i686 1,149 objects and x86-64 21,714 functions, 0
+differ.
+
+**For the player's page:** "The app needs Android 10 or later on a device
+with a 64-bit processor. The device must have a Vulkan graphics driver:
+devices with Android 10 or later have one, and some older devices do not."
+
+**Not verified:** a real device between Android 10 and 14; the pace on
+Android 10; a pad on the 8.0 and 10 images (taps alone); a pause during a
+movie; translucent drawing under the "opaque presentation" warning beyond
+the title and the field menu's run.
 
 ### 14.4 Not verified
 
