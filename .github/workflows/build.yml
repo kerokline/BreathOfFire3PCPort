@@ -553,6 +553,21 @@ jobs:
           cmake --version | head -1
           ninja --version
 
+      # Gradle's downloads (the wrapper's distribution, the Android plugin and
+      # what it needs). Without it every run fetches all of them, and Maven
+      # Central answered 429 to a release run on 2026-12-08 (run 48130788361).
+      # This job alone writes the cache; release.yml's job android only reads.
+      - name: Cache Gradle's downloads
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            !~/.gradle/caches/modules-2/modules-2.lock
+            !~/.gradle/caches/modules-2/gc.properties
+          key: gradle-android-${{ hashFiles('android/**/*.gradle', 'android/gradle.properties') }}
+          restore-keys: gradle-android-
+
       - name: Build the APKs
         run: bash android/build.sh assembleDebug
 

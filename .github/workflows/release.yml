@@ -580,6 +580,21 @@ jobs:
           sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           "$sdkmanager" --install "ndk;$(prop ndkVersion)" "platforms;android-$(prop compileSdk)" "build-tools;$(prop buildTools)" > /dev/null
 
+      # Gradle's downloads, read only: build.yml's job android writes this
+      # cache on main, and a job that signs writes nothing others restore.
+      # A miss is not an error; Gradle then downloads as before.
+      - name: Restore Gradle's downloads
+        if: env.SIGN == '1'
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+            !~/.gradle/caches/modules-2/modules-2.lock
+            !~/.gradle/caches/modules-2/gc.properties
+          key: gradle-android-${{ hashFiles('android/**/*.gradle', 'android/gradle.properties') }}
+          restore-keys: gradle-android-
+
       - name: Build and sign the APK
         if: env.SIGN == '1'
         env:
