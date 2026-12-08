@@ -1,6 +1,6 @@
 # The Android build: the round outline
 
-**Status:** IN PROGRESS (staged 2026-12-07; launched the same day at the owner's word. Waves N0, N1 and N2 are done (sections 9 to 11): the game reaches the title on the owner's Switch; nobody has played it yet. Proofs 1 and 2 have passed on the Switch (sections 12 and 13). N0 is done but for
+**Status:** IN PROGRESS (staged 2026-12-07; launched the same day at the owner's word. Waves N0, N1 and N2 are done (sections 9 to 11): the game reaches the title on the owner's Switch; nobody has played it yet. Proofs 1 and 2 have passed on the Switch (sections 12 and 13). The app imports an install on its first start and has its id and release key (section 14). N0 is done but for
 the ten routes of N0-d: section 9. Sections 1 to 7 are the outline as staged, with notes where N0 measured a row).
 IDEAS I75 steps 4 and 5, for handhelds with physical controls. Every file
 and line below was read at `main` `c2f0ba87` (the PR #331 merge) by a
@@ -224,8 +224,7 @@ owner's, made with `keytool` on the owner's machine (alias `bof3x`), and is in
 the repository's secrets as `ANDROID_KEYSTORE_BASE64`,
 `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`
 (their names read with `gh secret list`, 2026-12-08). Per-push builds keep the
-debug key. Not wired yet: the id in `android/app`, the release signing in
-`release.yml`. Call 9 (the least Android version) is open.
+debug key. Both are wired: section 14. Call 9 (the least Android version) is open.
 
 1. **Android before macOS?** Your word of 2026-12-07 stages this round
    next; the recorded order had macOS first. *Recommended:* Android first.
@@ -920,3 +919,105 @@ direction with the same result.
 **Not verified:** a take that is not portable, in the app; whether a pad
 reaches F5's menu on Android; a Switch take loaded on Linux at k 2; a third
 take point; an APK rebuilt at the round's tip.
+
+## 14. Wave N3: the import, the bars, the app id, the release key (2026-12-08)
+
+Unit N3-i (`060fbd1e`, `67d5a26b`; Java, Gradle and strings alone, so no
+desktop or Linux object moves) and the coordinator's signing commit
+(`a3395933`). The owner's calls are in section 6 (call 3 changed, call 5
+answered).
+
+### 14.1 The first-start import
+
+The game's app is **`io.github.kerokline.bof3x`**. A start from the icon
+with no install shows a screen of `Bof3xActivity` before `SDL_main`
+(`Bof3xImport.java`; its text is `res/values/strings.xml`, in Simplified
+Technical English):
+
+- **Pick:** Android's own folder picker (`ACTION_OPEN_DOCUMENT_TREE`). No
+  permission is asked and the manifest gains none.
+- **Check:** the start's own rule, `game/DAT` a folder and
+  `cache/manifest.toml` a file, stated once in Java. A wrong folder gets one
+  sentence that names what is missing, and the folder one level up names the
+  install folder in it. The free space is checked against the tree's size
+  plus 64 MB.
+- **Copy:** through `ContentResolver` streams on a worker thread into
+  `<home>/.bof3x-import`, each file synced and its length checked, the
+  screen kept on, files and bytes shown. The copy goes on in the background
+  (Home). If the process ends, the next start deletes `.bof3x-import` and
+  asks again.
+- **Into place:** nothing of the home's is deleted. What the copy replaces
+  moves to `<home>/before-import-<date>-<time>`, the copy's entries move in
+  with `game/` last, and the player's own files of the old `game/` (the
+  save slots `BISLPS00..0F.DAT`, the quicksaves `BISLPS10..1F.DAT`,
+  `BOF3.CFG`) are copied into the new `game/` where the picked install has
+  no file of that name. The finished sentence says what was moved and
+  copied, and that the source folder can be deleted.
+- **Then the game starts** in the same launch. With an install present
+  nothing shows. A start with a run file (`bof3x.run`) never shows the
+  screen: with no install it stops with the start's sentence and exit file
+  3, as before, so a harness never waits on a screen.
+- **The pad:** A presses the focused button, B is Back, the d-pad moves the
+  focus.
+- The rule cannot be asked of the native `AndroidNoInstall()` before
+  `SDL_main`: `os::IsDirectory` reads `BOF3X_CASECHECK` and the
+  environment's guard (10.1) stops the process. Measured; that is why the
+  rule is in Java.
+
+**As run.** The emulator and the Switch, driven by `adb` key events on our
+screen and taps in the system's picker: the first screen, both wrong-folder
+sentences, the progress, a copy of the 1.1 GB install (6,703 files) whose
+sha256 list equals the source's on both devices, the title after it, a
+second start straight into the game, a copy cut by a force-stop cleaned up
+at the next start, a copy that finished behind Home, and the harness road
+(a self-test through a run file: exit file 0). The copy took 47 s to 179 s
+in the emulator (its disk varies) and **4 min 45 s on the Switch** (4.3
+MB/s; the cause of the pace is not found; each file is synced). A home with
+`game/` holding save files and no `cache/` (the emulator, test files of
+random bytes): after the import the saves are in the new `game/` and in the
+`before-import` folder with the same sha256, and the install's own
+`BOF3.CFG` is the one in `game/`.
+
+**The Switch now holds** `io.github.kerokline.bof3x` (a debug-signed APK of
+`67d5a26b`, with an install made by the import) and, untouched, the old
+`org.bof3x.tmp.game` with wave N2's install (1.1 GB): the owner's to remove.
+
+### 14.2 The system bars
+
+SDL's window-style requests are replaced in `Bof3xActivity.sendCommand` by a
+hide of the status and navigation bars (API 30 and up:
+`WindowInsetsController`; API 26 to 29: the immersive sticky flags), applied
+again on resume and on a focus gain. `dumpsys window` shows both bars not
+visible during the title on both devices. **A second finding, fixed:** after
+any key press Android drew its default focus highlight round SDL's surface,
+a 2 px frame over the whole game; it is turned off on that surface. The
+probe flavours run with the bars hidden as well. 11.4's first item is closed.
+
+### 14.3 The release key
+
+`android/app/build.gradle` signs a release build with the key named by
+`BOF3X_ANDROID_KEYSTORE`, `_KEYSTORE_PASSWORD`, `_KEY_ALIAS` and
+`_KEY_PASSWORD`, and stops by name without them; `versionCode` and
+`versionName` are properties. `release.yml`'s job `android` runs after
+`publish` and is needed by nothing: it writes the keystore from the
+repository's secret, builds `assembleGameRelease` (versionCode the commit
+count, versionName the tag or `latest-<commit>`), checks and attests the
+APK, and uploads `bof3x-<tag>-android.apk` to the tag's draft or to
+`latest`. Without the secrets it makes no APK and says so. Built on the
+desktop with a throwaway key (deleted after): `apksigner` names that key,
+the package is `io.github.kerokline.bof3x`, `check_apk.sh` passes.
+
+### 14.4 Not verified
+
+- **The job `android` of `release.yml` has never run**, and the owner's key
+  has signed nothing: both wait for the first push to `main` or a tag.
+- A release-signed APK started on a device (the debug-signed one is what
+  ran).
+- The Joy-Cons on the import screen: every press was an `adb` key event.
+- The paths made to fail: storage full, access taken back, a file that
+  cannot be read, a cut during the move into place.
+- The bars on API 26 to 29 and on a screen with a cutout; a swipe that shows
+  the bars for a moment during play.
+- Saves carried through an import on the Switch (the emulator alone).
+- An install folder that also holds the launcher's Windows files: it is
+  copied whole.
