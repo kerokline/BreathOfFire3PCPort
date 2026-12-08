@@ -19603,9 +19603,11 @@ designed in rather than bolted on.
   and on the owner's Switch (Android 15), 2026-12-07: no tick while paused
   (13.8 s on the Switch), the clock goes on from the same value, the window
   claimed again on a new native window, the audio requests stop. Desktop:
-  `codegen_same` 0 differ for i686, x86-64 and Linux x86-64. **Not
-  verified:** the game itself paused on a device (it is not linked for
-  Android at this entry's date); a pause during a movie, which is paced on
+  `codegen_same` 0 differ for i686, x86-64 and Linux x86-64. The game itself,
+  2026-12-08, the Android 10 emulator, at the title: Home and back, the
+  clock stopped, no log line while away, the window claimed again, the title
+  drawn (`docs/android-round.md` 14.7). **Not verified:** the game itself
+  paused on a real device; a pause during a movie, which is paced on
   another clock (`battle_menu_win.cpp`).
 - **Reversible?** No. Android requires it: `app_life::Prepare` stops with a
   `Fatal` if SDL's block-on-pause hint is turned off.
