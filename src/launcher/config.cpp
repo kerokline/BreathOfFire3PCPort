@@ -325,6 +325,18 @@ void ConfigLoad(const std::string& text, Config& cfg, std::string& error) {
         } else if (key == "cheat.learn") {
             if (value == "0") cfg.cheats.learn = false;
             else if (value == "1") cfg.cheats.learn = true;
+        } else if (key == "achievements") {  // IDEAS I76: a word of kAchievementsWords, else none
+            bool known = false;
+            for (std::size_t i = 0; i < std::size(kAchievementsWords); ++i)
+                if (value == kAchievementsWords[i]) {
+                    cfg.achievements = static_cast<Achievements>(i);
+                    known = true;
+                }
+            if (!known) {
+                cfg.achievements = Achievements::kNone;
+                std::fprintf(stderr, "bof3x-launcher: bof3x.ini's achievements=%s is not none, retroachievements or "
+                             "recomp; achievements are off\n", value.c_str());
+            }
         } else if (key.compare(0, 4, "key.") == 0) {
             if (!keys_seen) cfg.bindings.keys.clear();
             keys_seen = true;
@@ -521,6 +533,11 @@ std::string ConfigText(const Config& cfg) {
     out += std::string("cheat.no_fail=") + (cfg.cheats.no_fail ? "1" : "0") + "\r\n";
     out += std::string("cheat.learn=") + (cfg.cheats.learn ? "1" : "0") + "\r\n";
     out += "cheat.faerie=" + std::to_string(cfg.cheats.faerie) + "\r\n";
+    out += "# achievements (Game Options, Achievements; IDEAS I76): none (the default) | retroachievements (the\r\n";
+    out += "# PlayStation set, casual mode, with your RetroAchievements account; needs a PlayStation disc among the\r\n";
+    out += "# sources) | recomp (Recomp Achievements; start the game from RecompLauncher). This release has no\r\n";
+    out += "# client for either service yet: the game gets nothing from this line\r\n";
+    out += std::string("achievements=") + kAchievementsWords[static_cast<int>(cfg.achievements)] + "\r\n";
     out += "# the keyboard: key.KEY=action (docs/controls.md; actions up down left right cross circle square\r\n";
     out += "# triangle l1 l2 r1 r2 start select, joined with +); at most 32 lines. Replaces the game's own table\r\n";
     out += "# (BOF3.CFG lines 3+) when it differs from the default, which is that table.\r\n";
@@ -1466,6 +1483,36 @@ SoloState ConfigSoloState(const Config& cfg, bool mode_ticked, const std::vector
             s.why = L"off= in bof3x.ini turns off SoloChampionIfPresent. That setting stays off.";
     }
     return s;
+}
+
+bool ConfigSourcesHavePlayStation(const std::vector<std::string>& sources) {
+    for (const std::string& b : sources)
+        if (b.compare(0, 4, "psx-") == 0) return true;
+    return false;
+}
+
+AchievementsState ConfigAchievementsState(const std::vector<std::string>& sources, bool recomp_session,
+                                          AchievementsClients clients) {
+    AchievementsState s;
+    if (!clients.retro)
+        s.retro_why = L"This version of the launcher cannot connect to RetroAchievements yet.";
+    else if (!ConfigSourcesHavePlayStation(sources))
+        s.retro_why = L"RetroAchievements needs a PlayStation disc. Add a PlayStation disc on the Sources page "
+                      L"(Data, Sources), then build the install again.";
+    else
+        s.retro_enabled = true;
+    if (!clients.recomp)
+        s.recomp_why = L"This version of the launcher cannot connect to Recomp Achievements yet.";
+    else if (!recomp_session)
+        s.recomp_why = L"Recomp Achievements needs RecompLauncher. Start the game from RecompLauncher.";
+    else
+        s.recomp_enabled = true;
+    return s;
+}
+
+AchievementsState ConfigAchievementsState(const Config& cfg) {
+    const CacheManifest m = KindManifest(ConfigCacheRoot(cfg));   // a copy, as ConfigOriginalAvailable's
+    return ConfigAchievementsState(m.sources, bof3::os::GetEnvW(L"RL_SESSION", nullptr, 0) > 0);
 }
 
 std::vector<std::string> ConfigCodeNamesKnown() {

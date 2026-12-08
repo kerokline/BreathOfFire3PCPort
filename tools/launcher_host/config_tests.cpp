@@ -2806,6 +2806,65 @@ void TestSetLine() {
     Remove(ini);
 }
 
+// IDEAS I76: achievements= and the Achievements page's state
+// (docs/retroachievements-feasibility.md 7).
+void TestAchievements() {
+    using bof3x::Achievements;
+    const std::wstring a = Temp(L"bof3x_config_tests_achievements.ini");
+    std::string err;
+    const std::pair<const char*, Achievements> words[] = {
+        {"none", Achievements::kNone}, {"retroachievements", Achievements::kRetro}, {"recomp", Achievements::kRecomp}};
+    for (const auto& [word, id] : words) {
+        WriteAll(a, std::string("[bof3x]\r\nachievements=") + word + "\r\n");
+        bof3x::Config c;
+        Check(bof3x::ConfigLoad(a, c, err) && err.empty() && c.achievements == id,
+              (std::string("achievements=") + word + " read").c_str());
+        Check(bof3x::ConfigSave(a, c), "save");
+        Check(ReadAll(a).find(std::string("\r\nachievements=") + word + "\r\n") != std::string::npos,
+              (std::string("the achievements=") + word + " line written").c_str());
+    }
+    WriteAll(a, "[bof3x]\r\n");
+    bof3x::Config none;
+    Check(bof3x::ConfigLoad(a, none, err) && none.achievements == Achievements::kNone, "no achievements= line is none");
+    for (const char* bad : {"ra", "1", "RetroAchievements", "psp"}) {
+        WriteAll(a, std::string("[bof3x]\r\nachievements=") + bad + "\r\n");
+        bof3x::Config c;
+        c.achievements = Achievements::kRecomp;
+        Check(bof3x::ConfigLoad(a, c, err) && c.achievements == Achievements::kNone,
+              (std::string("achievements=") + bad + " is none").c_str());
+    }
+    bof3x::Config set;
+    std::string why;
+    Check(bof3x::ConfigSetLine(set, "achievements", "recomp", why) && set.achievements == Achievements::kRecomp,
+          "--set achievements=recomp", why);
+    Check(!bof3x::ConfigSetLine(set, "achievements", "ps2", why) && set.achievements == Achievements::kRecomp,
+          "--set achievements=ps2 refused, the setting kept", why);
+    Remove(a);
+
+    // The state: the clients first, then the source or the session.
+    const std::vector<std::string> pc{"pc-zh"}, psp{"psp-eu"}, psx{"pc-zh", "psx-us"}, jp{"psx-jp"};
+    const bof3x::AchievementsClients both{true, true}, neither{};
+    auto s = bof3x::ConfigAchievementsState(psx, true, neither);
+    Check(!s.retro_enabled && !s.recomp_enabled && s.retro_why.find(L"yet") != std::wstring::npos &&
+              s.recomp_why.find(L"yet") != std::wstring::npos,
+          "no client in the release: both grey, and said");
+    Check(!bof3x::kAchievementsClients.retro && !bof3x::kAchievementsClients.recomp,
+          "this release has neither client (the round that adds one sets it)");
+    s = bof3x::ConfigAchievementsState(psx, true, both);
+    Check(s.retro_enabled && s.recomp_enabled && s.retro_why.empty() && s.recomp_why.empty(),
+          "a PlayStation disc and RecompLauncher's session: both can be chosen");
+    s = bof3x::ConfigAchievementsState(jp, false, both);
+    Check(s.retro_enabled && !s.recomp_enabled && s.recomp_why.find(L"RecompLauncher") != std::wstring::npos,
+          "the Japanese PlayStation disc counts; no RL_SESSION greys Recomp Achievements");
+    for (const auto* src : {&pc, &psp}) {
+        s = bof3x::ConfigAchievementsState(*src, true, both);
+        Check(!s.retro_enabled && s.retro_why.find(L"PlayStation disc") != std::wstring::npos && s.recomp_enabled,
+              ("no PlayStation disc among " + (*src)[0] + ": RetroAchievements grey").c_str());
+    }
+    s = bof3x::ConfigAchievementsState({}, false, both);
+    Check(!s.retro_enabled && !s.recomp_enabled, "no manifest: both grey");
+}
+
 int main() {
     std::printf("home defaults (docs/install-sources.md)\n");
     TestHomeDefaults();
@@ -2864,6 +2923,8 @@ int main() {
     TestRuby();
     std::printf("the function keys (fkey., fpad., BOF3X_FKEYS)\n");
     TestFnKeys();
+    std::printf("achievements= (IDEAS I76)\n");
+    TestAchievements();
     std::printf("--set (the launcher with no window)\n");
     TestSetLine();
     std::printf("%d checks, %d failures\n", g_checks, g_failures);

@@ -325,6 +325,7 @@ set(BOF3X_LAUNCHER_SOURCES
   src/launcher/ui/page_versions.cpp
   src/launcher/ui/page_cheats.cpp
   src/launcher/ui/page_solo.cpp
+  src/launcher/ui/page_achievements.cpp
   src/launcher/ui/page_data.cpp
   src/launcher/ui/page_satpixie.cpp
   src/launcher/ui/page_controls.cpp
