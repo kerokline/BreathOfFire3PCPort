@@ -1,6 +1,6 @@
 # The Android build: the round outline
 
-**Status:** IN PROGRESS (staged 2026-12-07; launched the same day at the owner's word. Waves N0, N1 and N2 are done (sections 9 to 11): the game reaches the title on the owner's Switch; nobody has played it yet. N0 is done but for
+**Status:** IN PROGRESS (staged 2026-12-07; launched the same day at the owner's word. Waves N0, N1 and N2 are done (sections 9 to 11): the game reaches the title on the owner's Switch; nobody has played it yet. The ten routes ran on the Switch (section 12). N0 is done but for
 the ten routes of N0-d: section 9. Sections 1 to 7 are the outline as staged, with notes where N0 measured a row).
 IDEAS I75 steps 4 and 5, for handhelds with physical controls. Every file
 and line below was read at `main` `c2f0ba87` (the PR #331 merge) by a
@@ -779,3 +779,78 @@ emulator and 38 s to the Switch.
   Whether the desktop returns 1 there too was not compared.
 - Not done: the ten routes (wave N3), a pause with the game itself
   (DIV-0254's "not verified"), a movie, a save, a quicksave.
+
+## 12. Wave N3, proof 1: the ten routes on the Switch (2026-12-07)
+
+Run over `adb` with the Switch awake and untouched (the owner's word). The
+APK is wave N2's (`3fd663a0`; no code changed up to `c90c9c9e`). No commit:
+the runner is a scratch script
+(`D:\bof3x-runs\android\n2-scratch\n3\route.sh`: the run file, the recipe,
+the skip list and the recipe save pushed; the app started with `--run`; the
+log polled; the hash pulled). `tools/input_run.py` has no Android host yet.
+
+**All ten routes end `done`, with no `CRASH` and no `FATAL`. The Switch
+computes the x86-64 Linux build's game on every compared tick of all ten,
+but for one word that holds the screen's depth. They are not byte-identical
+to the stored references, for two measured reasons that are the device's.**
+
+- **The install** on the Switch is `orig6`'s: sha256-identical on all 6,702
+  files. The references are the desktop's `win64-narrow`
+  (`SHA256SUMS` passes; the laptop's `linux-narrow`, which section 2 names,
+  was not reachable). Settings as theirs: `BOF3X_OPT=none
+  BOF3X_LAYERING=0 BOF3X_SCALE=2`, the 179 skip ranges, no language overlay.
+- **Against `win64-narrow`:** every route differs on the same four pages
+  from tick 0 to the end, and on nothing else.
+  - `0x66B000`, `0x7C9000`, `0x7DE000`: **the scale.** The Android window
+    is the whole 1280 x 720 screen, so the render target's k is 3 (the log:
+    "DIV-0036 scale 3 for the windowed client 1280 x 720"); `BOF3X_SCALE=2`
+    cannot hold there. The x86-64 Linux ELF (the WSL, `83924059`, the same
+    install) run with `BOF3X_SCALE=3` shows exactly these three pages
+    against the references on every route; at k 2 it is identical to them
+    (`field_menu`, 1,409 ticks).
+  - `0x939000`: **`Desktop_Bpp` `0x939A2C`**, 16 on the Switch (the display
+    mode's format has 2 bytes a pixel) and 32 on the desktops.
+    `statehash_explain.py` names that one byte at ticks 100 and 1000.
+    `magic_080.cpp:737` writes it, nothing of ours reads it, and
+    `snapshot.cpp:283` already treats it as the machine's. It is not in the
+    skip list.
+- **Against the x86-64 Linux ELF at k 3:** identical on every compared tick
+  of all ten routes but `0x939000` (checked again by the coordinator on
+  `field_menu`, `whelpBoss` and `shop`). `shop`'s jingle window
+  (`state-hash.md` 6) falls on the Switch where the Windows reference has
+  it; the WSL run is the one that places it otherwise (from tick 2713).
+- **Repeatable:** two `field_menu` runs on the Switch are identical on all
+  1,473 ticks.
+
+| Route | Ticks compared | Time on the Switch | Peak RSS |
+|---|---|---|---|
+| field_menu | 1,409 | 61 s | 241 MB |
+| menu_screens | 1,729 | 71 s | 243 MB |
+| combat | 2,625 | 102 s | 244 MB |
+| shop | 3,137 | 122 s | 244 MB |
+| dragonTransform | 4,289 | 161 s | 245 MB |
+| cutsceneAndNue | 7,425 | 259 s | 253 MB |
+| whelpBoss | 13,121 | 458 s | 246 MB |
+| worldMapAndAreaTransition | 2,113 | 87 s | 245 MB |
+| caughFish | 3,841 | 144 s | 250 MB |
+| masterAndManillo | 5,505 | 199 s | 254 MB |
+
+The ten took 27.7 minutes, at the game's own 30 frames a second.
+`BOF3X_FRAME_MS=1` (no pacing) gives the same hash on `field_menu` in 42 s
+against 61 s, with 54 `DIV-0034` lines; not tried on the other routes.
+
+**For the owner: how proof 1 is judged on Android.** The device forces k 3
+and a 16-bit screen whatever it is compared with. *Recommended:* accept the
+signature (three scale pages and `Desktop_Bpp`) and hold Android to an
+x86-64 build run at k 3 on the same install, as here. The other roads: an
+Android-only change that takes the target's k from `BOF3X_SCALE` (it
+changes the picture path, so a ledger entry); or `Desktop_Bpp` in the skip
+list (it changes the list's hash and so ends the two kept reference sets).
+
+**Not verified:** a compare at k 2, which the device cannot run; what the
+three scale pages may hide on themselves beyond what the k 3 run shows;
+`Desktop_Bpp` at ticks other than 100 and 1000; the laptop's
+`linux-narrow`; a rebuild of the APK at the round's tip. New in the log on
+Android: `SDL_SetWindowAspectRatio: That operation is not supported`. Still
+open in this wave: proof 2 (takes across), proof 5 (the owner plays), the
+release-signed APK and the player's page.
