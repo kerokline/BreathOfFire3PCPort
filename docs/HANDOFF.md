@@ -217,7 +217,12 @@ backlog worked through.
      added by hand on the Mods tab ([`image-layer-round.md`](image-layer-round.md) 6a); IDEAS I58's next step, EMI patch
      mods; issue #109 (a randomizer): nothing staged, the `table-edit` kind (DIV-0213) the likely base; issue #313
      (achievements): `recomplauncher.json` is in the release (PR #314, [`recomplauncher.md`](recomplauncher.md),
-     DRAFT).
+     DRAFT); the launcher's `achievements=` setting and its page, and the class-C pairing, on branch
+     `achievements/ra-pairing` (2026-12-08). **Next:** the owner copies RALibretro's cache for game 11269 to the Pi
+     (`game/ralibretro/RACache/Data/`), then `python -I tools/ra_coverage.py game/ralibretro/RACache/Data 11269`
+     and section 2's counts replaced; find where the US/JP 4-byte shift starts; pair the class-D addresses the
+     cache names ([`retroachievements-feasibility.md`](retroachievements-feasibility.md) 8j). **Trap:** RA's set is
+     keyed to the US disc, the sibling's PSX names to the JP disc (feasibility doc 8a).
 
 8. **A player's report.** **When a player files a report:** the template `.github/ISSUE_TEMPLATE/bug-report.md` asks for
    the release's name (the zip's name, or the exe's Properties > Details > Product version, stamped by

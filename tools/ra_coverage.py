@@ -1,66 +1,99 @@
 """Classify every PS1 RAM address a RetroAchievements set reads by how it maps to BOF3.exe.
 
-usage: python -I tools/ra_coverage.py <RACache/Data dir> <game id> symbols.toml
+usage: python -I tools/ra_coverage.py <RACache/Data dir> <game id>
 
 The inputs are RALibretro's cache for the set (<id>.json, <id>-Notes.json,
 <id>-Rich.txt), written when a disc is loaded there signed in. They are
 RetroAchievements' work, not ours: read them where they lie, never copy them
 into the repo. Reads only; prints a report to stdout.
 
-Classes, best first:
-  A block       inside the save block (PSX 0x801448D4 = PC 0x9039E0, 0x10B0
+Classes, best first (RANK):
+  A block       inside the save block (US PSX 0x801448D8 = PC 0x9039E0, 0x10B0
                 bytes, same offsets; character-record fields from +5 on sit
                 4 bytes later on the PC - docs/save-editor-spec.md)
-  B named       a pair written down in symbols.toml (psx =) or in EXTRA below
-  C enemy rec   the enemy working records (PSX stride 0x118, PC 0x128): a
-                per-field map is owed
+  B paired      a pair measured field by field (PAIRS below; symbols.toml's
+                psx = names are the JP disc's and are not used)
+  B rule        a pair from a record's layout rule: the base and the shift
+                measured, the field itself not traced one by one
+  B synth       no PC variable; the view answers a constant (the CD loader)
   C pairable    a variable named on both sides, its PC address not yet
                 paired per field
+  C doubtful    a JP-keyed pair in the band where the US layout's 4-byte
+                shift starts; the boundary is not measured
   D unknown     nothing in either repo
   X no PC home  a character-record byte the PC record has no room for
-See docs/retroachievements-feasibility.md.
+
+RA's set is written against the US disc (SLUS-00422); our PSX names (the
+sibling's symbols.toml) are the JP disc's (SLPS-00990), whose work area sits
+4 bytes lower from somewhere after 0x80143F06. Every address here is US.
+See docs/retroachievements-feasibility.md, sections 2 and 8.
 """
 import json, re, sys, collections, io
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
-data_dir, gid, sym_path = sys.argv[1], sys.argv[2], sys.argv[3]
+data_dir, gid = sys.argv[1], sys.argv[2]   # a third argument (symbols.toml, before 2026-12-08) is ignored
 
 SIZE = {"H": 1, "": 2, " ": 2, "W": 3, "X": 4, "I": 2, "J": 3, "G": 4,
         "L": 1, "U": 1, "K": 1, "M": 1, "N": 1, "O": 1, "P": 1, "Q": 1,
         "R": 1, "S": 1, "T": 1}
 OPER = re.compile(r"(f[FBHIMLX]|0x)([HXMNOPQRSTLUWKIJG ]?)([0-9a-fA-F]+)")
+RANK = ["A block", "B paired", "B rule", "B synth", "C pairable", "C doubtful", "D unknown", "X no PC home"]
 
-# --- mappings -------------------------------------------------------------
-BLOCK_PSX, BLOCK_PC, BLOCK_LEN = 0x1448D4, 0x9039E0, 0x10B0
+# --- mappings (US PSX physical -> PC) --------------------------------------
+# The save block: US SLUS_004.22 0x8014EAF8..0x8014EB14 clears 0x10B0 bytes
+# from 0x801448D8 (feasibility doc 8).
+BLOCK_PSX, BLOCK_PC, BLOCK_LEN = 0x1448D8, 0x9039E0, 0x10B0
 CHR_OFF, CHR_STRIDE, CHR_N = 0x90, 0xA4, 8
 
-named = {}  # psx phys addr -> (pc, name)
-txt = open(sym_path, encoding="utf-8").read()
-for blk in txt.split("[[data]]")[1:]:
-    pc = re.search(r"^pc = (0x[0-9A-Fa-f]+)", blk, re.M)
-    px = re.search(r"^psx = (0x[0-9A-Fa-f]+)", blk, re.M)
-    nm = re.search(r'^name = "([^"]+)"', blk, re.M)
-    if pc and px:
-        p = int(px.group(1), 16)
-        if 0x80000000 <= p < 0x80200000:
-            named[p & 0x1FFFFF] = (int(pc.group(1), 16), nm.group(1) if nm else "?")
-
-# pairs stated in our source headers / docs but not in symbols.toml
-EXTRA = {
-    0x14686C: (0x8034E0, 16, "Scenario state (live)"),
-    0x143F00: (0x904EFC, 2, "Game_AreaNumber"),
-    0x1462E4: (0x904AA8, 2, "Battle round flags"),
-    0x1462E6: (0x904AAA, 2, "EventBattle_Id"),
-    0x146324: (0x904AE8, 1, "Battle won byte"),
-    0x146328: (0x904AEC, 4, "Battle_ExpTotal"),
-    0x14632C: (0x904AF0, 4, "Battle zenny total"),
-    0x146330: (0x904AF4, 0x20, "Battle drop items"),
-    0x146350: (0x904B14, 0x20, "Battle drop counts"),
-    0x1463D8: (0x939F00, 1, "Encounter_Slots"),
-    0x143F22: (0x905B80, 2, "Field_StepCount"),
-    0x146254: (0x9039A2, 1, "Field_ScriptFlags"),
+# Measured pairs: (US base, length) -> (PC base, why). A read at base + k is
+# PC base + k. Feasibility doc section 8 holds each one's evidence.
+PAIRS = {
+    (0x143B90, 4): (0x66C7E8, "Game_Mode u16, its sub-step u16"),
+    (0x143BB0, 1): (0x66C7D8, "Field_Request"),
+    (0x143F00, 2): (0x904EFC, "Game_AreaNumber"),
+    (0x143F02, 1): (0x905BA2, "Field_InputFlags (area descriptor +0x32)"),
+    (0x143F03, 1): (0x8034F1, "Cond_ByteFD, the zone id"),
+    (0x143F04, 2): (0x802290, "the previous area"),
+    (0x143F06, 1): (0x905E68, "the previous zone"),
+    (0x1462E0, 0x100): (0x904AA0, "battle globals (one offset; Battle_Init's 21 resets)"),
+    (0x146870, 16): (0x8034E0, "Scenario state (live)"),
+    (0x148330, 22 * 0x24): (0x803160, "window records (22 x 0x24)"),
+    (0x1DB07C, 4): (0x675F88, "casino: stake / winnings"),
+    (0x1DB0B4, 1): (0x675F8C, "casino: cursor / guess row"),
+    (0x1DB0C4, 1): (0x675F95, "casino: slide counter"),
+    (0x1F294D, 1): (0x939A40, "casino: state"),
+    (0x1F294E, 1): (0x939A3F, "casino: step"),
 }
-ENEMY_PSX, ENEMY_STRIDE = 0x1EB620, 0x118
+# Pairs from reference shapes, not traced term for term (feasibility doc 8).
+RULE_PAIRS = {
+    (0x1DB080, 0x30): (0x675F98, "casino: cards, guesses, picks"),
+    (0x1DB0B8, 1): (0x675F8D, "casino: cursor"),
+    (0x1DB0BC, 1): (0x675F8E, "casino: turn"),
+    (0x1DB0C0, 1): (0x675F8F, "casino: lost"),
+}
+# The CD loader: the PC loads synchronously (File_LoadDone 0x454810 returns 1).
+SYNTH = {
+    (0x146490, 2): (0, "CD watchdog counter: 0"),
+    (0x146494, 1): (3, "loader state: 3, done"),
+}
+# JP-keyed pairs whose US address is not settled (the shift's start).
+DOUBT = {
+    (0x143F22, 2): "Field_StepCount (JP 0x80143F22 = PC 0x905B80)",
+    (0x146254, 1): "Field_ScriptFlags (JP 0x80146254 = PC 0x9039A2)",
+}
+
+# Enemy working records: US 0x801EB630 + 0x118 n, PC 0x93B960 + 0x128 n; an
+# offset from +0x7C on is 0x10 later on the PC; +1..+3 (the state) the same.
+ENEMY_PSX, ENEMY_STRIDE, ENEMY_PC, ENEMY_PC_STRIDE, ENEMY_N = 0x1EB630, 0x118, 0x93B960, 0x128, 8
+# Battle party actor records: US 0x80145E90 + 0x140 k, PC 0x802D40 + 0x14C k.
+PARTY_PSX, PARTY_STRIDE, PARTY_PC, PARTY_PC_STRIDE, PARTY_N = 0x145E90, 0x140, 0x802D40, 0x14C, 3
+
+
+def in_table(table, a):
+    for (base, ln), v in table.items():
+        if base <= a < base + ln:
+            return base, v
+    return None, None
 
 
 def classify(a, size):
@@ -75,23 +108,38 @@ def classify(a, size):
                 return "X no PC home", None, f"char rec tail +{f:#x}"
             return "A block", BLOCK_PC + off + 4, f"char rec field +{f:#x} (+4 on PC)"
         return "A block", BLOCK_PC + off, f"block +{off:#x}"
-    for base, (pc, nm) in named.items():
-        if base == a:
-            return "B named", pc, nm
-    for base, (pc, ln, nm) in EXTRA.items():
-        if base <= a < base + ln:
-            return "B named", pc + (a - base), nm
-    if ENEMY_PSX <= a < ENEMY_PSX + ENEMY_STRIDE * 8:
-        return "C enemy rec", None, f"enemy {(a-ENEMY_PSX)//ENEMY_STRIDE} +{(a-ENEMY_PSX)%ENEMY_STRIDE:#x}"
-    # known on both sides in kind, PC pair not yet written down per field
-    for lo, hi, why in ((0x145E8C, 0x146250, "battle party actor records"),
-                        (0x1462E0, 0x146304, "battle phase/globals run"),
-                        (0x143F02, 0x143F04, "area flags / Field_InputFlags"),
-                        (0x143B90, 0x143B91, "Game_Mode (PC 0x66C7E8)"),
-                        (0x148330, 0x148334, "message window rect"),
-                        (0x146490, 0x146491, "File_LoadDone state")):
-        if lo <= a < hi:
-            return "C pairable", None, why
+    base, v = in_table(PAIRS, a)
+    if base is not None:
+        return "B paired", v[0] + (a - base), v[1]
+    base, v = in_table(RULE_PAIRS, a)
+    if base is not None:
+        return "B rule", v[0] + (a - base), v[1]
+    base, v = in_table(SYNTH, a)
+    if base is not None:
+        return "B synth", None, v[1]
+    base, v = in_table(DOUBT, a)
+    if base is not None:
+        return "C doubtful", None, v
+    if ENEMY_PSX <= a < ENEMY_PSX + ENEMY_STRIDE * ENEMY_N:
+        n, o = divmod(a - ENEMY_PSX, ENEMY_STRIDE)
+        pc = ENEMY_PC + ENEMY_PC_STRIDE * n
+        if o >= 0x7C:
+            return "B rule", pc + o + 0x10, f"enemy {n} +{o:#x} (PC +{o + 0x10:#x})"
+        if 1 <= o <= 3:
+            return "B rule", pc + o, f"enemy {n} head +{o:#x}"
+        return "C pairable", None, f"enemy {n} sprite head +{o:#x}"
+    if PARTY_PSX <= a < PARTY_PSX + PARTY_STRIDE * PARTY_N:
+        k, o = divmod(a - PARTY_PSX, PARTY_STRIDE)
+        pc = PARTY_PC + PARTY_PC_STRIDE * k
+        if 1 <= o <= 3:
+            return "B rule", pc + o, f"party {k} head +{o:#x}"
+        if 0x74 <= o <= 0x78 or o >= 0x118:
+            return "B rule", pc + o + 0xC, f"party {k} +{o:#x} (PC +{o + 0xC:#x})"
+        if 0x79 <= o < 0x114:
+            return "B rule", pc + o + 0x10, f"party {k} +{o:#x} (PC +{o + 0x10:#x})"
+        if 0x114 <= o < 0x118:
+            return "X no PC home", None, f"party {k} char rec tail +{o:#x}"
+        return "C pairable", None, f"party {k} sprite head +{o:#x}"
     return "D unknown", None, ""
 
 
@@ -138,7 +186,7 @@ for a in sorted(uses):
 print("addresses by class:", dict(sorted(byc.items())))
 ac = collections.Counter()
 for t, cats, _ in ach_cats.values():
-    worst = max(cats) if cats else "none"
+    worst = max(cats, key=RANK.index) if cats else "none"
     ac[worst] += 1
 print("achievements by worst class:", dict(sorted(ac.items())))
 print("rich presence by class:", collections.Counter(classify(a, 1)[0] for a in rich_addrs))
@@ -150,8 +198,8 @@ print("\nrich-presence addresses:")
 for a in sorted(rich_addrs):
     c, pc, why = classify(a, 1)
     print(f"  {c:13} {a:#08x} {why} | {notes.get(a,'').splitlines()[0][:80] if notes.get(a) else ''}")
-print("\nachievements touching C/D:")
+print("\nachievements with an address not A or B paired:")
 for i, (t, cats, worst) in ach_cats.items():
-    if cats & {"C enemy rec", "C pairable", "D unknown", "X no PC home"}:
-        bad = {c: " ".join(f"{a:#x}" for a in sorted(v)) for c, v in worst.items() if c[0] in "CDX"}
+    if cats - {"A block", "B paired"}:
+        bad = {c: " ".join(f"{a:#x}" for a in sorted(v)) for c, v in worst.items() if c not in ("A block", "B paired")}
         print(f"  {i} {t}: {bad}")
