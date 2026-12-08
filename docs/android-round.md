@@ -1,6 +1,6 @@
 # The Android build: the round outline
 
-**Status:** IN PROGRESS (staged 2026-12-07; launched the same day at the owner's word. Waves N0, N1 and N2 are done (sections 9 to 11): the game reaches the title on the owner's Switch; nobody has played it yet. The ten routes ran on the Switch (section 12). N0 is done but for
+**Status:** IN PROGRESS (staged 2026-12-07; launched the same day at the owner's word. Waves N0, N1 and N2 are done (sections 9 to 11): the game reaches the title on the owner's Switch; nobody has played it yet. Proofs 1 and 2 have passed on the Switch (sections 12 and 13). N0 is done but for
 the ten routes of N0-d: section 9. Sections 1 to 7 are the outline as staged, with notes where N0 measured a row).
 IDEAS I75 steps 4 and 5, for handhelds with physical controls. Every file
 and line below was read at `main` `c2f0ba87` (the PR #331 merge) by a
@@ -858,3 +858,46 @@ three scale pages may hide on themselves beyond what the k 3 run shows;
 Android: `SDL_SetWindowAspectRatio: That operation is not supported`. Still
 open in this wave: proof 2 (takes across), proof 5 (the owner plays), the
 release-signed APK and the player's page.
+
+## 13. Wave N3, proof 2: the takes across (2026-12-07)
+
+The x86-64 Linux build at `02bfc3ab` (the WSL, no Direct3D 11) and the
+Switch's APK (`3fd663a0`, equal code). No commit: no code change was needed.
+The ARM64 round's method: `quick_<route>.txt` (F6 writes `BISLPS10.DAT`, F7
+300 frames later in the same process), `quick_<route>_cross.txt` in a second
+process with the other side's file, `tools/quicksave_check.py cross`.
+`orig6`'s conditions on both sides, Linux at `BOF3X_SCALE=3`.
+
+**Proof 2 passes both ways at two take points.** Each side's take loads in
+the other by name ("restored PORTABLE": the build ids differ; the 10,088
+bound addresses and their hash agree), and the run goes on equal to the
+other side's live run but `Desktop_Bpp` (page `0x939000`, as proof 1), and
+equal to its own side's live run on every tick.
+
+| Direction | Take point | Against the other side's live run | Against its own side's live run |
+|---|---|---|---|
+| Linux to the Switch | `combat`, F6 at 900 (a battle) | 1,715 ticks, `0x939000` alone | equal, 1,792 ticks |
+| The Switch to Linux | the same | 1,717 ticks, `0x939000` alone | equal, 1,715 ticks |
+| Linux to the Switch | `worldMapAndAreaTransition`, F6 at 595 (the field) | 1,544 ticks, `0x939000` alone | equal, 1,600 ticks |
+| The Switch to Linux | the same | 1,547 ticks, `0x939000` alone | equal, 1,544 ticks |
+| Linux at k 2 to the Switch at k 3 | `combat`, 900 | (k differs) | equal, 1,792 ticks |
+
+The coordinator ran `quicksave_check.py cross` again on one row of each
+direction with the same result.
+
+- **The exact load in one process runs on the Switch** (`quicksave_check.py
+  inproc`: the 300 ticks after the restore equal the 300 after the take, on
+  both routes). So the placed stack as a thread (11.2) holds through the
+  restore of the tasks' stacks.
+- The scale's words and `Desktop_Bpp` are the loading process's, not the
+  take's: the k 2 take loaded at k 3 equals the k 3 run.
+- A take is `<home>/game/BISLPS10.DAT`.
+- **No recipe makes a take that is not portable today:** the field menu
+  open, and `masterAndManillo` at 3297, are both written portable now. The
+  refusal's sentence was seen through other settings instead
+  (`BOF3X_DESERT_FAERIE=1`): "Quickload refused: other settings
+  (desert-faerie) - use F5 to load the save in it", and the run went on.
+
+**Not verified:** a take that is not portable, in the app; whether a pad
+reaches F5's menu on Android; a Switch take loaded on Linux at k 2; a third
+take point; an APK rebuilt at the round's tip.
