@@ -285,6 +285,11 @@ void ConfigLoad(const std::string& text, Config& cfg, std::string& error) {
         } else if (key == "desert_faerie") {
             if (value == "0") cfg.desert_faerie = false;
             else if (value == "1") cfg.desert_faerie = true;
+#if defined(__ANDROID__)
+        } else if (key == "android_bars") {  // the Android app's system bars (config.h)
+            if (value == "0") cfg.android_bars = false;
+            else if (value == "1") cfg.android_bars = true;
+#endif
         } else if (key == "snap") {
             if (value == "0") cfg.snap = false;
             else if (value == "1") cfg.snap = true;
@@ -436,6 +441,11 @@ std::string ConfigText(const Config& cfg) {
     out += "# 1: a second faerie village entrance on the desert map, near Caer Xhan (DIV-0204, Mods, Extras)\r\n";
     out += "# | 0 the original's map: the one entrance on the Rhapala map\r\n";
     out += std::string("desert_faerie=") + (cfg.desert_faerie ? "1" : "0") + "\r\n";
+#if defined(__ANDROID__)
+    // The comment is the app's settings screen's too (android/app Bof3xSettings.COMMENT).
+    out += "# Android: 1 shows the status bar and the navigation bar, and the game fits between them; 0 hides them (the default)\r\n";
+    out += std::string("android_bars=") + (cfg.android_bars ? "1" : "0") + "\r\n";
+#endif
     out += "# optional layers, comma-separated, in the order they land (DIV-0086, docs/opt-layers.md): psp-art,\r\n";
     out += "# psp-tiles, psp-maps, psp-names-en-150, psp-names-ja-JP, area4-walls (DIV-0080, from a Western PSX disc);\r\n";
     out += "# tools/importer.py install puts them in the game's DAT folder. Empty: area4-walls when installed;\r\n";
@@ -770,6 +780,11 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
 
     if (bof3::os::GetEnvW(L"BOF3X_DESERT_FAERIE", existing, 64) == 0 && cfg.desert_faerie)
         SetEnvW(L"BOF3X_DESERT_FAERIE", L"1");
+
+#if defined(__ANDROID__)
+    if (bof3::os::GetEnvW(L"BOF3X_ANDROID_BARS", existing, 64) == 0 && cfg.android_bars)
+        SetEnvW(L"BOF3X_ANDROID_BARS", L"1");
+#endif
 
     if (bof3::os::GetEnvW(L"BOF3X_SNAP", existing, 64) == 0 && !cfg.snap)
         SetEnvW(L"BOF3X_SNAP", L"0");

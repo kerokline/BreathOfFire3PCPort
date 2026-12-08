@@ -34,6 +34,11 @@
 //      the environment in the game works as it does on a computer. Their lines
 //      to standard error go to the log (os::StdioRelayStart). Direct3D is
 //      refused by the API check, so api= goes to the game as Vulkan.
+//   6b. The system bars: BOF3X_ANDROID_BARS (0 or 1; the launcher's steps
+//      set it from bof3x.ini's android_bars=, and a run file's wins), given
+//      to the activity (Bof3xActivity.nativeSetBars), which shows or hides
+//      them. The activity read the ini itself before SDL's surface was made;
+//      this is the last word, with the environment's.
 //   7. BOF3X_LAUNCHER=1, and the game folder as the working folder.
 //   8. The game's start, bof3::ExeHostMain, which does not return: it ends
 //      the process with std::_Exit, or Fatal ends it with os::EndProcess(3),
@@ -50,6 +55,7 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <jni.h>
 
 #include <cstdarg>
 #include <cstdio>
@@ -211,6 +217,38 @@ std::string EnvText(const char* name) {
     return n > 0 && n < sizeof v ? std::string(v, n) : std::string();
 }
 
+// --- 6b. The system bars ------------------------------------------------------
+
+// BOF3X_ANDROID_BARS to the activity: Bof3xActivity.nativeSetBars(boolean),
+// on SDL_main's thread (SDL attaches it to the VM). A probe's activity is the
+// same class, but only the game's start calls this.
+void GiveBars() {
+    const std::string bars = EnvText("BOF3X_ANDROID_BARS");
+    if (!bars.empty() && bars != "0" && bars != "1")
+        Fatal("start: BOF3X_ANDROID_BARS is \"%s\". Use 0 (the system bars hidden) or 1 (shown).", bars.c_str());
+    const bool shown = bars == "1";
+    JNIEnv* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    jobject activity = static_cast<jobject>(SDL_GetAndroidActivity());
+    if (env == nullptr || activity == nullptr)
+        Fatal("start: SDL gives no %s for the system bars (%s)", env == nullptr ? "JNI environment" : "activity",
+              SDL_GetError());
+    jclass cls = env->GetObjectClass(activity);
+    jmethodID set = cls != nullptr ? env->GetMethodID(cls, "nativeSetBars", "(Z)V") : nullptr;
+    if (set != nullptr) env->CallVoidMethod(activity, set, shown ? JNI_TRUE : JNI_FALSE);
+    const bool failed = set == nullptr || env->ExceptionCheck();
+    if (env->ExceptionCheck()) {
+        env->ExceptionDescribe();   // to the system log
+        env->ExceptionClear();
+    }
+    if (cls != nullptr) env->DeleteLocalRef(cls);
+    env->DeleteLocalRef(activity);
+    if (failed)
+        Fatal("start: the activity's nativeSetBars(boolean) cannot be called (android/app Bof3xActivity); the "
+              "system log has the Java exception");
+    Say("the system bars are %s (BOF3X_ANDROID_BARS=%s; bof3x.ini android_bars=)", shown ? "shown" : "hidden",
+        bars.empty() ? "(not set)" : bars.c_str());
+}
+
 }  // namespace
 
 // The launcher's refusals (launcher/start.h: each main defines StartDie): a
@@ -296,6 +334,9 @@ int main(int argc, char* argv[]) {
     bof3x::StartReadSettings(ini, game_dir, named, false, exe_read, 0, cfg);   // want_dialog 0: no page, no set-up
     bof3x::StartApply(game_dir, cfg, false, exe_read);
     bof3::os::StdioRelayStop();
+
+    // 6b. The system bars.
+    GiveBars();
 
     // 7. Started by the launcher's steps, in the game folder.
     if (!bof3::os::SetEnv("BOF3X_LAUNCHER", "1"))

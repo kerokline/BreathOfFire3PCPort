@@ -129,6 +129,15 @@ struct Config {
     // map. desert_faerie=0|1 -> BOF3X_DESERT_FAERIE; any other value is
     // dropped to the default (0, the original's map).
     bool desert_faerie = false;
+#if defined(__ANDROID__)
+    // The Android app's system bars: android_bars=1 shows the status bar and
+    // the navigation bar, and the game fits between them; 0 hides them (the
+    // default). -> BOF3X_ANDROID_BARS=1, which the start in SDL_main gives to
+    // the activity (src/hook/android_start.cpp; the app's settings screen,
+    // android/app Bof3xSettings, writes the line). The Android build's alone:
+    // a computer's launcher neither reads nor writes it.
+    bool android_bars = false;
+#endif
     // DIV-0086: the optional layers (docs/opt-layers.md), BOF3X_OPT's
     // comma-separated list, in the order they land: psp-art, psp-tiles,
     // psp-maps, psp-names-en-150, psp-names-ja-JP, area4-walls. Built and
