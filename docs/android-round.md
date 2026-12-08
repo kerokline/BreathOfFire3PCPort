@@ -732,7 +732,7 @@ that holds the unit's code. The Android compile list
 | **N1-u** the own stack, seam 6 (`7c283d96`) | bionic has no `getcontext`, `makecontext` or `swapcontext`. The own stack and the placed stack switch through `Bof3Os_StackSwitch` (`src/os/posix/stack_switch.h`), written for aarch64 and x86-64. The probe `tools/probes/ownstack_probe.cpp` passes 22 of 22 on the Switch and in the emulator | Linux keeps `ucontext` today. Whether it moves to the same switch is a later choice. *Deferred: 15* |
 | **N1-f** the fence, the home, the paths, seams 7 and 8 and the API seam (`4abaddd0` to `623fe7fa`) | The whole low fence starves ART on x86-64 (the emulator), so on Android the fence covers three word ranges only: `[0x10000, 0x2000000)`, `[0x7C400000, 0x7C5D0000)` and `[0x80000000, 0x90000000)`. `bof3x::AndroidHome()` gives the app's external files folder and `AndroidNoInstall()` the one sentence for a home with no install (`src/common/home.h`). The log, `bof3x.window` and the F11 frames go to the home. The build identity comes from the GNU build-id note, not from the module's file. Hard links are refused in the home (`EACCES`), and `file_move.cpp` takes its other road there | **Less protection than the desktop:** a truncated pointer that lands outside the three ranges is not caught on Android. The routes on a device (N3) are the proof that none is there. *The ten routes passed on the Switch (12)* |
 | **N1-so** the start and one process, seams 2 to 5 (`18cc1f60`, `d22149bd`) | `src/hook/android_start.cpp`: `SDL_main` does the launcher's windowless steps and then starts the game in the same process. A run's settings come from `<home>/runs/<name>.env` (the activity passes `--run <name>`; `Bof3xActivity.java`), and the exit code goes to `<home>/runs/<name>.exit`. Seam 3 is measured: the loader does not run `DT_PREINIT_ARRAY` of a shared library, so the game's window is mapped by a `constructor(101)` function, and `tools/android_init_order.py` checks on the linked library that it is first. `os::GetEnv` stops if it is called before the environment is set | Three exits write no exit file: `crash_posix.cpp` 240 and 253, `audio/mp3.cpp` 676. The 1 s that `onDestroy` gives is not measured against the game's end path. *The three exits: 11.2. The 1 s: 15* |
-| **N1-a** the app's life, seam 9, and the pad (`94334c7c`) | The game holds still while paused (DIV-0254): SDL's block-on-pause, the game clock held, the window claimed again on a new surface (`src/game/platform/app_life.h`, `src/render/sdlgpu_surface.h`). The `appLifeProbe` flavour shows it in the emulator and on the Switch (no tick in 13.8 s of pause). The Joy-Con pair has no mapping in SDL 3.4.16 (`SDL_gamepad.c:705` leaves Nintendo's vendor out), so `src/input/pad_android.h` gives one, from the owner's presses (9.2) | Movies are paced on `os::Counter` and not on the game clock (`battle_menu_win.cpp`): a pause during a movie is not measured. SDL's touch-to-mouse is on. ZR was never seen pressed. *A pause with the game: 14.7 (the emulator). The rest: 15* |
+| **N1-a** the app's life, seam 9, and the pad (`94334c7c`) | The game holds still while paused (DIV-0254): SDL's block-on-pause, the game clock held, the window claimed again on a new surface (`src/game/platform/app_life.h`, `src/render/sdlgpu_surface.h`). The `appLifeProbe` flavour shows it in the emulator and on the Switch (no tick in 13.8 s of pause). The Joy-Con pair has no mapping in SDL 3.4.16 (`SDL_gamepad.c:705` leaves Nintendo's vendor out), so `src/input/pad_android.h` gives one, from the owner's presses (9.2) | Movies are paced on `os::Counter` and not on the game clock (`battle_menu_win.cpp`): a pause during a movie is not measured. SDL's touch-to-mouse is on. ZR was never seen pressed. *A pause with the game: 14.7 (the emulator). A pause during a movie: measured and fixed in 14.8 (`e75b0097`). The rest: 15* |
 
 ### 10.2 The pad: the owner's call
 
@@ -1241,6 +1241,60 @@ What is still open is in section 15.
 - An install folder that also holds the launcher's Windows files: it is
   copied whole.
 
+### 14.8 The owner's two tests: a pause in the intro movie, the ending's music and save (`e75b0097`)
+
+Unit N3-i again, over `adb`, the Switch awake and untouched, 2026-12-08.
+
+**A pause during the intro movie: a defect, found and fixed.** `CAPCOM.AVI`
+(112 frames, 7.47 s) is the one movie a cold start plays. Home 3.6 s into
+it and the app again after 11 s: the movie ended at once and the game went
+on to its opening and the title, with no crash ("skipped after 14.48 s, 54
+of 112 frames shown" on the Switch; "skipped after 13.27 s, 45 of 112" in
+the API 35 emulator). The cause: the movie loop is paced on `os::Counter`,
+the pause stops the game's thread inside the loop's `SDL_PumpEvents`, and
+the counter goes on through the wait. DIV-0049's activation pause does not
+catch it: the focus events come after the wait, and with DIV-0033's run
+unfocused the movie ignores them. The fix (`battle_menu_win.cpp`, Android
+only): an SDL event watch for the length of the movie pauses the movie at
+`SDL_EVENT_WILL_ENTER_BACKGROUND` and resumes it at
+`SDL_EVENT_DID_ENTER_FOREGROUND`; the watch failing to register is a
+`Fatal`. It is part of DIV-0254.
+
+| Device | Step | Log |
+|---|---|---|
+| Switch | Home, back after 10 s | "the movie holds at frame 56", "goes on at frame 56 after 10.96 s held", "ended after 7.53 s, 112 of 112 frames shown" |
+| API 35 emulator | Home, back | holds at frame 43, goes on after 10.28 s, "ended after 7.54 s, 112 of 112" |
+| API 35 emulator | the screen off, then on | holds at frame 45, goes on after 9.76 s, "ended after 7.53 s, 112 of 112" |
+
+A capture 1.5 s after each return shows a frame of the movie, and one 25 s
+after it the title. No `FATAL`, no `CRASH`. Gates: `codegen_same` i686 0 of
+1,149 objects differ, x86-64 by function 0 of 21,714; the Python checks 0
+failed; `check_apk` and `android_init_order` pass on both ABIs.
+
+**The ending's music and save: no problem found.** `tools/recipes/goodEnding.txt`
+(37,203 recipe frames) from the recipe save `preMyriaFight`, at the game's
+own pace, the player's defaults (preset recommended), `en-US`, the point
+filter, `BOF3X_MUSIC_LOG=1`, on the Switch and the API 35 emulator at the
+same time.
+
+| | Switch (arm64) | Emulator (x86-64) |
+|---|---|---|
+| End | the recipe's F9 at frame 37,202, 1,256 s, no `FATAL`, no `CRASH` | the same frame, 1,251 s, none |
+| Peak RSS | 286 MB | 224 MB |
+| Music | sequenced, from the cache; the same order of tracks on both; the staff roll's stream played to its end; no line with an error, a fail or an underrun; 1,241.4 s mixed | the same |
+| The clear save | written at frame 37,029 to slot 0, 4,784 bytes, the game's checksum at `+0x70` correct | written at the same frame; **the same sha256 as the Switch's** |
+
+The two music logs differ by 2 frames from the stop after the staff roll
+on (frame 33,237 against 33,239): the roll waits on the sound's own clock.
+The written saves were deleted from both devices after the check.
+
+**Not verified:** the sound of either test by ear (whether the movie's
+sound comes back in step with its picture; how the staff roll and the last
+track sound): the owner's, with proof 5. The ending against a desktop
+x86-64 run (the two Android architectures agree on the save, byte for
+byte). A pause in a movie other than `CAPCOM.AVI`. A pause during the
+ending.
+
 ## 15. What the round still owes (2026-12-08)
 
 The one list of what is open, made from section 7, 8.6 and the "not
@@ -1253,9 +1307,10 @@ own list with a note in place and is not here. Read on 2026-12-08 at
 will trigger the CI, so we can make sure the latest build deploys / has the signing, right? Then, I'll get
 achievements added, and can batch test them all together for beta.3." So the round's branch goes to `main` with
 proof 5 open, the release job's first run follows that merge, and the owner's play is batched with the achievements
-work before `beta.3`. The round stays IN PROGRESS until proof 5. The owner named two tests for that batch, started
-over `adb` the same day: a pause (Home, then the app again) during the intro movie, and the ending's music and save
-through the Myria fight's route.
+work before `beta.3`. The round stays IN PROGRESS until proof 5. The owner named two tests for that batch, run
+over `adb` the same day (14.8): a pause (Home, then the app again) during the intro movie, which found a defect that
+is fixed, and the ending's music and save through the Myria fight's route, which found none. What is left of both is
+the sound by ear.
 
 ### 15.1 The five proofs of section 2
 
@@ -1332,9 +1387,7 @@ the desktop, the WSL and the laptop:
   the references are on the laptop).
 - **CI:** no job builds `BOF3X_D3D11=OFF` (`linux-build.sh check` still
   requires DXVK's libraries, 9.1) and none runs the Android list's `--check`
-  (9.1, 10.4; N0-b's job is the place). `build.yml`'s comment on the job
-  still says the APKs hold no game code, which is false since wave N2 (a
-  workflow line, left to a unit that changes the workflow).
+  (9.1, 10.4; N0-b's job is the place).
 - **`tools/input_run.py` has no Android host:** the routes and the takes
   ran from scratch scripts (12, 13).
 - **`tools/probes/ownstack_probe.cpp`'s placed-overflow case** no longer
@@ -1344,9 +1397,9 @@ the desktop, the WSL and the laptop:
   `Desktop_Bpp` at ticks other than 100 and 1000 (12); a Switch take
   loaded on Linux at k 2, a third take point, a take that is not portable
   in the app (13).
-- **A pause on the Switch with the game itself** (14.7 ran it in the
-  Android 10 emulator alone), and **a pause during a movie**: movies are
-  paced on `os::Counter`, not on the game clock (10.1, 14.7).
+- **A pause on the Switch in play** (14.7 ran it at the title in the
+  Android 10 emulator; 14.8 ran it in the intro movie on the Switch), and a
+  pause in a movie other than `CAPCOM.AVI` and during the ending (14.8).
 - **The import:** its failure paths (storage full, access taken back, a
   file that cannot be read, a cut during the move into place; 14.4); saves
   carried through an import on the Switch (14.4); the slow copy on the

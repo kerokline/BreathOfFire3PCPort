@@ -19592,7 +19592,12 @@ designed in rather than bolted on.
   owner, `docs/android-round.md` section 6, call 6): a system that ends the
   paused app runs no code of ours, and what was not saved is lost. A lost
   focus alone (multi-window) is not a pause. The window is landscape only.
-  No other build changes.
+  The movie player holds too (`battle_menu_win.cpp`, 2026-12-08): its clock
+  is the counter, which goes on through SDL's wait, so an SDL event watch
+  for the length of the movie pauses the movie at the app's way to the
+  background and resumes it at the return, as DIV-0049's activation does.
+  The picture and its sound stream go on from the frame they left. No other
+  build changes.
 - **Rationale:** the owner's call 6 of the Android round: hold still, and
   take no save by itself. A paused Android app has no surface to draw on,
   and the system may end it at any time.
@@ -19606,9 +19611,15 @@ designed in rather than bolted on.
   `codegen_same` 0 differ for i686, x86-64 and Linux x86-64. The game itself,
   2026-12-08, the Android 10 emulator, at the title: Home and back, the
   clock stopped, no log line while away, the window claimed again, the title
-  drawn (`docs/android-round.md` 14.7). **Not verified:** the game itself
-  paused on a real device; a pause during a movie, which is paced on
-  another clock (`battle_menu_win.cpp`).
+  drawn (`docs/android-round.md` 14.7). A pause during `CAPCOM.AVI`,
+  2026-12-08, the owner's Switch and the API 35 emulator (14.8): before the
+  movie's hold, the return ended the movie at once ("skipped after 14.48 s,
+  54 of 112 frames shown" on the Switch); with it, Home and back after 10 s
+  and the screen off and on give "the movie holds at frame 56", "goes on at
+  frame 56 after 10.96 s held" and "ended after 7.53 s, 112 of 112 frames
+  shown", then the title. **Not verified:** whether the movie's sound comes
+  back in step with its picture, by ear; a pause in play (not the title, not
+  a movie) on a real device.
 - **Reversible?** No. Android requires it: `app_life::Prepare` stops with a
   `Fatal` if SDL's block-on-pause hint is turned off.
 - **Switch:** none
