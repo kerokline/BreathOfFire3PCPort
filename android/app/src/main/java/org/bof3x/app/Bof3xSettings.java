@@ -40,6 +40,7 @@ package org.bof3x.app;
 import android.graphics.Typeface;
 import android.util.Log;
 import android.util.TypedValue;
+import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -175,7 +176,11 @@ final class Bof3xSettings {
         title.setText(R.string.settings_title);
         col.addView(title);
 
-        bars = new Switch(activity);
+        // The activity's theme (SDL's, Theme.NoTitleBar.Fullscreen) gives a
+        // Switch no thumb and no track: the control was not drawn at all
+        // (captures on the emulator, API 26, and the Switch, API 35). The
+        // device's own theme draws it.
+        bars = new Switch(new ContextThemeWrapper(activity, android.R.style.Theme_DeviceDefault));
         bars.setText(R.string.settings_bars);
         bars.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         bars.setPadding(0, dp(12), 0, dp(6));

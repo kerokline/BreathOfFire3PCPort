@@ -49,6 +49,8 @@ package org.bof3x.app;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.system.ErrnoException;
+import android.system.Os;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
@@ -99,6 +101,7 @@ public class Bof3xActivity extends SDLActivity {
         if (mBrokenLibraries || mSingleton != this) {
             return;   // SDL's own error dialog is up
         }
+        tempDir();
         boolean game = getResources().getBoolean(R.bool.bof3x_import);   // the game's flavour
         mHome = game ? getExternalFilesDir(null) : null;
         if (mHome != null) mBarsShown = Bof3xSettings.readBars(mHome);
@@ -151,6 +154,31 @@ public class Bof3xActivity extends SDLActivity {
             return;
         }
         if (why != null) showImport(why);
+    }
+
+    /**
+     * The process's temporary folder for native code (TMPDIR), which
+     * std::filesystem::temp_directory_path reads (the snapshot's self-test,
+     * hook/snapshot.cpp; the quick menu's). Without TMPDIR, the NDK's libc++
+     * gives /data/local/tmp, which an app cannot write. Android 8.0 starts an
+     * app with no TMPDIR (measured on the emulator, API 26: the self-test
+     * stopped with "cannot create /data/local/tmp/bof3x-snapshot-<pid> (error
+     * 13)"); later versions set it to the app's cache folder. Set here, before
+     * SDL_main, only when the system did not.
+     */
+    private void tempDir() {
+        try {
+            String had = Os.getenv("TMPDIR");
+            if (had != null && !had.isEmpty()) {
+                Log.i(TAG, "TMPDIR is " + had + " (the system's)");
+                return;
+            }
+            String dir = getCacheDir().getAbsolutePath();
+            Os.setenv("TMPDIR", dir, true);
+            Log.i(TAG, "TMPDIR was not set; set to the app's cache folder " + dir);
+        } catch (ErrnoException e) {
+            Log.e(TAG, "TMPDIR cannot be set", e);
+        }
     }
 
     private void showImport(String why) {
