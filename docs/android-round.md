@@ -1,6 +1,6 @@
 # The Android build: the round outline
 
-**Status:** IN PROGRESS (staged 2026-12-07; launched the same day at the owner's word. Waves N0 and N1 are done (sections 9 and 10; the game is not linked for Android yet). N0 is done but for
+**Status:** IN PROGRESS (staged 2026-12-07; launched the same day at the owner's word. Waves N0, N1 and N2 are done (sections 9 to 11): the game reaches the title on the owner's Switch; nobody has played it yet. N0 is done but for
 the ten routes of N0-d: section 9. Sections 1 to 7 are the outline as staged, with notes where N0 measured a row).
 IDEAS I75 steps 4 and 5, for handhelds with physical controls. Every file
 and line below was read at `main` `c2f0ba87` (the PR #331 merge) by a
@@ -680,3 +680,100 @@ From N1-so's hand-back, for `cmake/android_target.cmake`:
   computer, copied over); the owner is reading how other Android builds do
   it, and no "pick an install zip" unit is added.
 - No CI job builds `BOF3X_D3D11=OFF` or runs the Android list's `--check`.
+
+## 11. Wave N2: the first link and the first run (2026-12-07)
+
+One unit (`android/N2`, four commits, merged as `38b05487`). **The game
+links for Android and reaches the title in the emulator and on the owner's
+Switch.** Nobody has played it: no button was pressed and nobody listened.
+
+### 11.1 The build
+
+`BOF3X_ANDROID_MAIN=game` links the game as `libmain.so`
+(`cmake/android_game.cmake`): the Linux list with no Direct3D 11 from
+`linux_tree.py --cmake-list` (802 files), the start's files, `bof3x_os` and
+`bof3x_media`, with the flags of 10.3. `android/app`'s `game` flavour is
+`org.bof3x.tmp.game`. The DLL's source list and the generated headers'
+rules moved word for word out of `CMakeLists.txt` into
+`cmake/dll_sources.cmake` and `cmake/gen_headers.cmake`, so that both
+builds read one text.
+
+- `android/build.sh ... assembleGameDebug`: one APK of 50 MB for both ABIs.
+  The link is `--no-undefined`; no name was answered with a stub.
+- `tools/android_init_order.py` on the unstripped libraries: the window's
+  constructor is entry 0 of 191 on x86-64, and entry 2 of 193 on arm64 with
+  the runtime's own two before it (`init_have_lse_atomics`,
+  `__init_cpu_features`).
+- `android/check_apk.sh`: every library's `LOAD` alignment is 0x4000.
+- The desktop builds do not move: `codegen_same` i686 1,149 objects 0
+  differ; x86-64 by function, 21,714 definitions, 0 differ. **The Linux
+  build was not built in the WSL in this wave**: its three changed files
+  change under `__ANDROID__` alone; CI's Linux jobs are the check.
+
+### 11.2 Two fixes the devices asked for (Android alone)
+
+- **The placed stack is a thread of its own** (`98953e54`,
+  `src/os/posix/placed.cpp`): ART aborts a JNI call made from a stack that
+  is not the thread's recorded one, so on Android the placed stack is a
+  `pthread` made with `pthread_attr_setstack`. `tools/probes/ownstack_probe.cpp`'s
+  placed-overflow case sets `sigaltstack` on the calling thread and no
+  longer matches Android: it wants a revisit before it runs there again.
+- **The window's creation focus is handed to the game** (`3fd663a0`,
+  `game_window.cpp`). On the Switch the first title run ran no frame after
+  the first: `App_Active` stayed 0 and the loop took `magic_080.cpp`'s
+  `if (!App_Active) continue;` (simpleperf's samples: `Game_WinMain`,
+  `Input_Latch`, `Pad_Read`, `Pump`; no `Sound_Tick`, no `Task_RunAll`).
+  SDL's Android window takes the keyboard focus inside `SDL_CreateWindow`
+  (`SDL_androidwindow.c:64`), before our window pointer is set, so the event
+  was dropped; the activity's own focus change came later in the emulator
+  and did not on the Switch. Now a window that has the focus after its
+  creation posts the activation. No ledger entry: it is the activation that
+  `ShowWindow` gives on Windows.
+- The three exits of 10.1 now write the exit file (`41e3e10b`). None of
+  them was made to happen on a device.
+
+### 11.3 The runs
+
+The install is a copy of a harness home, pushed with `adb push` to the
+app's external files folder: 1,146,451,895 bytes in 6,703 files, 19 s to the
+emulator and 38 s to the Switch.
+
+| Step | Emulator (`bof3x35`, x86-64) | Switch (arm64-v8a) |
+|---|---|---|
+| No install | `AndroidNoInstall()`'s sentence in logcat and in a dialog; after OK the process ends | The same |
+| Self-tests (`BOF3X_SELFTEST_ONLY=1` in a run file) | Pass; exit file 0. Window 4 GB at `0x200000000000`; image base set by the first constructor | Pass in 11 s; exit file 0. The window lands at `0x2A00000000` |
+| The title | The game's own frame at recipe frame 540 is the title; F9 twice ends with exit file 1 | After the focus fix: frames at 480 and 780 are the title; `NVIDIA Tegra X1 (nvgpu)`, window 1280x720, target 960x720 |
+
+- **Speed on the Switch:** two frames 300 apart were written 10.025 s
+  apart: 29.9 frames a second, the game's own rate.
+- **Sound on the Switch:** AAudio at 44,100 Hz stereo, 882 frames a buffer,
+  27.6 s mixed. Whether it was heard: not checked.
+- **The pad:** opened (`Nintendo Switch Combined Joy-Cons`); no press tested.
+- **`Opaque presentation unsupported!`** (9.1): the game's frame and a
+  screen capture of the Switch both show the title on solid black. No
+  visible effect. SDL shows the line only with `SDL_LOGGING=gpu=warn`.
+- **The emulator's GPU:** `-gpu swiftshader_indirect` ends or hangs the
+  emulator at the first movie's draw; the title runs used `-gpu host`, with
+  no window.
+
+### 11.4 What the first run showed, open
+
+- **The system's bars are drawn over the game** (the status bar and the
+  navigation handle): the activity is not immersive.
+- **A button changes only through `bof3x.ini`** (`pad.<input>=<action>`,
+  read by `src/launcher/config.cpp`, or `BOF3X_PAD` in a run file). The
+  in-game binding screen is deferred (`controls.md`, I20), and many file
+  managers cannot open `Android/data`. So the owner's "let people remap as
+  desired" (10.2) has no road on the device yet: for the owner.
+- **The no-install dialog** waits for OK, and its text starts `start: `.
+- **The copied home had no `bof3x.ini`:** the defaults ran (`api=d3d11`,
+  logged and mapped to the SDL GPU backend). Its `sources.toml` names
+  Windows paths; that did not stop the start.
+- **In the emulator**, a folder that `adb` makes under the app's folder is
+  the shell's, and the app cannot write in it (FUSE). On the Switch
+  (sdcardfs) pushed files are the app's. A save into a pushed folder in the
+  emulator is not tested.
+- The `quit` step logs no `done` line on Android; F9 twice returns 1.
+  Whether the desktop returns 1 there too was not compared.
+- Not done: the ten routes (wave N3), a pause with the game itself
+  (DIV-0254's "not verified"), a movie, a save, a quicksave.
