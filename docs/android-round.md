@@ -218,6 +218,15 @@ no install it asks for the folder (Android's folder picker), copies it into
 its external files folder, and starts the game. No "All files access"
 permission. Making the install on the device is not this round's.
 
+**Answered 2026-12-08, call 5:** the app id is `io.github.kerokline.bof3x`
+(the owner: "io.github.kerokline.bof3x works"). The release key is the
+owner's, made with `keytool` on the owner's machine (alias `bof3x`), and is in
+the repository's secrets as `ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`
+(their names read with `gh secret list`, 2026-12-08). Per-push builds keep the
+debug key. Not wired yet: the id in `android/app`, the release signing in
+`release.yml`. Call 9 (the least Android version) is open.
+
 1. **Android before macOS?** Your word of 2026-12-07 stages this round
    next; the recorded order had macOS first. *Recommended:* Android first.
    The device is in hand, the ARM64 work is fresh, and seams 1, 6 and 9
