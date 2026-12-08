@@ -760,11 +760,13 @@ emulator and 38 s to the Switch.
 
 - **The system's bars are drawn over the game** (the status bar and the
   navigation handle): the activity is not immersive.
-- **A button changes only through `bof3x.ini`** (`pad.<input>=<action>`,
-  read by `src/launcher/config.cpp`, or `BOF3X_PAD` in a run file). The
-  in-game binding screen is deferred (`controls.md`, I20), and many file
-  managers cannot open `Android/data`. So the owner's "let people remap as
-  desired" (10.2) has no road on the device yet: for the owner.
+- **The physical bindings change only through `bof3x.ini`**
+  (`pad.<input>=<action>`, read by `src/launcher/config.cpp`, or `BOF3X_PAD`
+  in a run file): the launcher's Controls dialog is not on the device, and
+  many file managers cannot open `Android/data`. The game's own button
+  screen (the Config menu's swap table, saved with the save;
+  `controls.md` section 4) is the game's and is the road for the owner's
+  "let people remap as desired" (10.2). It is not tried on a device yet.
 - **The no-install dialog** waits for OK, and its text starts `start: `.
 - **The copied home had no `bof3x.ini`:** the defaults ran (`api=d3d11`,
   logged and mapped to the SDL GPU backend). Its `sources.toml` names
