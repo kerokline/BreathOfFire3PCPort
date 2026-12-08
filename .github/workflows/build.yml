@@ -527,8 +527,8 @@ jobs:
 
   # The Android APKs (docs/android-round.md, unit N0-b): SDL's activity and an
   # empty SDL_main, and the SDL GPU and gamepad probe, for arm64-v8a and
-  # x86_64, debug-signed with the runner's throwaway key. No game code is in
-  # them yet and no game data. android/build.sh runs the Gradle wrapper of the
+  # x86_64, debug-signed with the runner's throwaway key; since wave N2 the
+  # game's own flavour too (the debug app). No game data is in them. android/build.sh runs the Gradle wrapper of the
   # SDL tag CMakeLists.txt pins; the runner's Android SDK gets the packages
   # android/gradle.properties names, and its CMake and the apt Ninja build
   # the libraries. android/check_apk.sh checks both ABIs are in each APK and
