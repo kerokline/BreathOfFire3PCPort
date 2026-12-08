@@ -30,9 +30,14 @@
 //   5. The copy asked again by the rule (noInstall, on the files now on the
 //      device), then moved into the home entry by entry with game/ last: the home holds
 //      game/DAT, and so an install, only after every other entry is in place.
-//      A copy cut anywhere before that is never taken for an install.
-//   6. The sentence that the player can delete the source folder, and the
-//      button that starts the game.
+//      A copy cut anywhere before that is never taken for an install. Nothing
+//      of the home's is deleted: an entry the copy replaces is moved, whole,
+//      into before-import-<date>-<time> in the home, and the player's save and
+//      settings files in the old game/ are copied into the new one where the
+//      install has none of that name (moveIntoPlace, playersFile).
+//   6. The sentence that the player can delete the source folder (and, when
+//      the home's entries were moved aside, where they are), and the button
+//      that starts the game.
 // The source folder is read and never written or deleted.
 //
 // What happens when the copy is cut: the copy runs on while the app is in the
@@ -363,7 +368,7 @@ final class Bof3xImport {
                 Log.e(TAG, "the copy is not an install: " + why);
                 throw new Stop(activity.getString(R.string.import_not_install));
             }
-            moveIntoPlace();
+            final Moved moved = moveIntoPlace();
             why = noInstall(home);
             if (why != null) {
                 Log.e(TAG, "the home holds no install after the move: " + why);
@@ -371,7 +376,15 @@ final class Bof3xImport {
             }
 
             // 6. Done.
-            final String done = activity.getString(R.string.import_done, name);
+            String doneText = activity.getString(R.string.import_done, name);
+            if (moved.aside != null) {
+                doneText += " " + activity.getString(R.string.import_moved_aside, moved.aside);
+            }
+            if (!moved.carried.isEmpty()) {
+                doneText += " " + activity.getString(R.string.import_carried, moved.aside + "/game",
+                        String.join(", ", moved.carried));
+            }
+            final String done = doneText;
             Log.i(TAG, "the install is in the home " + home);
             post(() -> {
                 busy = false;
@@ -633,25 +646,66 @@ final class Bof3xImport {
 
     // --- 5. Into place -----------------------------------------------------------
 
+    /** What the move did beside the move itself, for the finished sentence. */
+    private static final class Moved {
+        String aside;                              // the folder the home's old entries went to, or null
+        final List<String> carried = new ArrayList<>();   // the player's files copied into the new game/
+    }
+
     /**
-     * The copy's entries moved into the home, each one replacing an entry of
-     * the same name there, game/ last. The home's own game/ is deleted first:
-     * a home that holds no install may hold a game/ with a DAT folder (and no
-     * cache), and that one must not meet a cache/ moved in before the new game/.
+     * The player's own files in a game folder, which no install brings: the
+     * save slots BISLPS00.DAT..BISLPS0F.DAT and the quicksaves
+     * BISLPS10.DAT..BISLPS1F.DAT (docs/save-files.md 1, docs/quicksave-round.md;
+     * the names as the game makes them, "BISLPS%02X.DAT", hook/snapshot.cpp),
+     * and BOF3.CFG, the game's settings file (launcher/config.cpp
+     * ConfigApplyGameCfg; its lines past the second are the game's own).
      */
-    private void moveIntoPlace() throws Stop {
+    static boolean playersFile(String name) {
+        return name.matches("BISLPS[01][0-9A-F][.]DAT") || name.equals("BOF3.CFG");
+    }
+
+    /**
+     * The copy's entries moved into the home, game/ last, and nothing of the
+     * home's deleted: an entry of the home with the name of one of the copy's
+     * is first moved, whole, into before-import-<date>-<time> in the home. The
+     * home's game/ goes there first of all: a home with no install may hold a
+     * game/ with a DAT folder (and no cache), and that one must not meet a
+     * cache/ moved in before the new game/. Then the player's files in the old
+     * game/ (playersFile) that the new game/ has no file of that name for are
+     * copied into it; a file of the picked install is never replaced, and the
+     * old folder keeps its own.
+     */
+    private Moved moveIntoPlace() throws Stop {
         Path from = partial.toPath(), to = home.toPath();
         String[] names = partial.list();
         if (names == null) {
             throw new Stop(activity.getString(R.string.import_move_failed, "the copy's folder cannot be listed"));
         }
         Arrays.sort(names, (a, b) -> Boolean.compare(a.equals("game"), b.equals("game")));
+        Moved moved = new Moved();
+        Path aside = null;
         try {
-            deleteTree(to.resolve("game"));
+            List<String> order = new ArrayList<>();
+            order.add("game");
+            for (String n : names) if (!n.equals("game")) order.add(n);
+            for (String n : order) {
+                Path old = to.resolve(n);
+                if (!Files.exists(old, LinkOption.NOFOLLOW_LINKS)) continue;
+                if (aside == null) {
+                    String stamp = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.ROOT)
+                            .format(new java.util.Date());
+                    aside = to.resolve("before-import-" + stamp);
+                    for (int i = 2; Files.exists(aside, LinkOption.NOFOLLOW_LINKS); ++i) {
+                        aside = to.resolve("before-import-" + stamp + "-" + i);
+                    }
+                    Files.createDirectory(aside);
+                    moved.aside = aside.getFileName().toString();
+                }
+                Files.move(old, aside.resolve(n), StandardCopyOption.ATOMIC_MOVE);
+                Log.i(TAG, "moved the home's " + n + " aside to " + moved.aside);
+            }
             for (String n : names) {
-                Path dst = to.resolve(n);
-                deleteTree(dst);
-                Files.move(from.resolve(n), dst, StandardCopyOption.ATOMIC_MOVE);
+                Files.move(from.resolve(n), to.resolve(n), StandardCopyOption.ATOMIC_MOVE);
                 Log.i(TAG, "moved " + n + " into the home");
             }
             Files.delete(from);
@@ -659,6 +713,27 @@ final class Bof3xImport {
             Log.e(TAG, "the move into the home failed", e);
             throw new Stop(activity.getString(R.string.import_move_failed, e.toString()));
         }
+        if (aside != null) {
+            File oldGame = aside.resolve("game").toFile();
+            String[] own = oldGame.list();
+            if (own != null) {
+                Arrays.sort(own);
+                for (String n : own) {
+                    File src = new File(oldGame, n);
+                    File dst = new File(new File(home, "game"), n);
+                    if (!playersFile(n) || !src.isFile() || dst.exists()) continue;
+                    try {
+                        Files.copy(src.toPath(), dst.toPath(), StandardCopyOption.COPY_ATTRIBUTES);
+                    } catch (IOException e) {
+                        Log.e(TAG, "copying the player's " + n + " into the new game folder failed", e);
+                        throw new Stop(activity.getString(R.string.import_write_failed, "game/" + n, e.toString()));
+                    }
+                    moved.carried.add(n);
+                    Log.i(TAG, "copied the player's " + n + " from " + moved.aside + "/game into the new game folder");
+                }
+            }
+        }
+        return moved;
     }
 
     /** Deletes a file or a folder and all in it, links not followed. Nothing there is not an error. */

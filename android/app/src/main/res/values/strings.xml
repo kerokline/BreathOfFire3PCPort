@@ -29,6 +29,11 @@
     <string name="import_copy_busy">The copy continues. Wait until it is complete.</string>
     <string name="import_done">The install is copied. You can delete the folder %1$s from this device to make space. The app does not use it again.</string>
 
+    <!-- After the copy, when the app's folder held entries with the names of the install's. %1$s is a folder in the app's folder. -->
+    <string name="import_moved_aside">The app did not delete the files that were in its folder before. It moved them to the folder %1$s in its folder.</string>
+    <!-- %1$s is the old game folder, %2$s a list of file names. -->
+    <string name="import_carried">The app copied your save and setting files from %1$s to the new game folder: %2$s.</string>
+
     <!-- The copy stopped. %1$s is a file or folder of the install, %2$s the system's reason. -->
     <string name="import_read_failed">The copy stopped. The app cannot read %1$s (%2$s). Select the folder again.</string>
     <string name="import_short_read">The copy stopped. The app read %2$s of %1$s, and the folder gives %3$s. Select the folder again.</string>
