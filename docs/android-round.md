@@ -1249,6 +1249,14 @@ names where it was found; an item a later section closed is struck in its
 own list with a note in place and is not here. Read on 2026-12-08 at
 `f50ad5cb`, against `git`, `gh` and the files named.
 
+**The owner's word, 2026-12-08: the PR merges before the live test.** "Lets merge the PR pre live testing - That
+will trigger the CI, so we can make sure the latest build deploys / has the signing, right? Then, I'll get
+achievements added, and can batch test them all together for beta.3." So the round's branch goes to `main` with
+proof 5 open, the release job's first run follows that merge, and the owner's play is batched with the achievements
+work before `beta.3`. The round stays IN PROGRESS until proof 5. The owner named two tests for that batch, started
+over `adb` the same day: a pause (Home, then the app again) during the intro movie, and the ending's music and save
+through the Myria fight's route.
+
 ### 15.1 The five proofs of section 2
 
 1. **The ten routes: passed** on the Switch on the terms the owner accepted
