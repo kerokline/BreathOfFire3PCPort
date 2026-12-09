@@ -678,7 +678,7 @@
    "description": "Let Beyd defeat Zig with no help from your party.",
    "points": 10,
    "type": "missable",
-   "event": "fight_27_enemy_1_fell"
+   "event": "fight_27_no_help"
   }
  ],
  "leaderboards": [

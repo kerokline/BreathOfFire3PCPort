@@ -215,29 +215,37 @@ save has neither bit). Not seen: any of the three fired live.
   area, kind 84) has a row with it (the owner's install, read
   2026-12-09). `Boss22_End` ends the fight the same way whatever its end,
   so the won bit says nothing here.
-- **Excellent Trainer** is `fight_27_enemy_1_fell`, from `Boss27_End`:
-  the script bits `0x904AAD` with bit 1 set and bit 2 clear. Read again in
-  `Boss27_Event` (`boss_25.cpp`): enemy 0 falling sets bit 0, enemy 1
-  falling sets bit 1, and a member's turn whose `+0x130` has neither bit 0
-  nor bit 1 sets bit 2 and ends the fight at once. Enemy 0 is Beyd and
-  enemy 1 Zig ([`solo-character-combat.md`](solo-character-combat.md) 10).
-  That bits 0 and 1 of `+0x130` are the Defend states is a reading
-  (`battle_obj.cpp`: bit 1 picks a pose, bit 0 raises the evade), not
-  measured in play. **Bit 2 is "caught", not "helped"**: the member's turn
-  is tested only while script bit 3 is clear, and `BossZig_Step5Fire` sets
+- **Excellent Trainer** is `fight_27_no_help`, from `Achievements_Fight27`
+  (called by `boss_25.cpp`): at `Boss27_End` enemy 1 is down, the game's
+  caught bit is clear, and our own mark of help is clear. The game's bits,
+  read again in `Boss27_Event`: enemy 0 falling sets script bit 0
+  (`0x904AAD`), enemy 1 falling sets bit 1, and a member's turn whose
+  `+0x130` has neither bit 0 nor bit 1 sets bit 2 and ends the fight at
+  once. Enemy 0 is Beyd and enemy 1 Zig
+  ([`solo-character-combat.md`](solo-character-combat.md) 10). That bits 0
+  and 1 of `+0x130` are the Defend states is a reading (`battle_obj.cpp`:
+  bit 1 picks a pose, bit 0 raises the evade), not measured in play.
+  **The game's bit 2 is "caught", not "helped"**: the member's turn is
+  tested only while script bit 3 is clear, and `BossZig_Step5Fire` sets
   bit 3 (through bit 4) on one roll in four after an action of Zig's, who
   then skips his actions (`BossZig_HookPick`) until he is hit
-  (`BossZig_HookHit`). A member's turn in that window leaves no mark. So
-  the event is "Beyd beat Zig and the party was not caught", and the row's
-  text ("with no help") says more than it tests: open, the owner's call
-  between new words and a count of our own of every such turn.
+  (`BossZig_HookHit`). A member's turn in that window leaves no mark of the
+  game's. **So the mark is ours** (the owner, 2026-12-09: a true "no help"
+  test): `Boss27_Event` makes the game's own test a second time without
+  the bit-3 guard and tells `Achievements_Fight27`, which keeps one flag
+  outside the game's memory, cleared at `Boss27_Setup`. The fight does not
+  read it, so nothing in play changes and there is no ledger entry. The
+  flag is not in a quicksave, so a quickload sets it: a fight loaded into
+  cannot earn the row.
 
 **Runs 2026-12-09** (Windows, 64-bit, Test Mode): `balioAndSunder_2` won
 fight 16 and unlocked "My Hero". `preGarrFight` reaches fight 31, the other
 Garr fight, and `preBeyd` the training (the owner): neither reaches its
-row's fight, and `fight_22_round_10` and `fight_27_enemy_1_fell` stayed
+row's fight, and `fight_22_round_10` and the fight 27 event stayed
 quiet in both. **Neither has been seen firing**: no save or recipe reaches
-fight 22 or fight 27.
+fight 22 or fight 27. The self-tests (32-bit, a clean launcher folder,
+`BOF3X_SHADOW=*`) ran to their end with 0 mismatches, `boss_sf` and
+`battle_turn_steps`, the two modules with the new calls, among them.
 
 **The list**, `tools/achievements/list.json`: 92 rows, 675 points, the
 draft's names and points. `tools/achievements/check_list.py` (in
@@ -249,8 +257,7 @@ rows are named Chain, Magic and Refuge from `save-names.tsv`. The types
 are the owner's (2026-12-09): Myria's row is the one `win`; every other
 `fight_won_<id>` row, the whelp's escape, Hide and Seek, Mostly a Success,
 Seaworthy and Freedom are `progression`; Chop Chop and the three challenges
-are `missable` (the challenges' type is this note's, from the draft's
-heading, for the owner to confirm); the rest
+are `missable` (the owner, the same day); the rest
 have no type, Submission, the Samples and the two rare enemies among them.
 So Beaten is every `progression` row and Myria's. `versions` is `>=0.1.1-beta.3, latest`. Read from RecompLauncher's source
 at `3f52f31` (`ach.rs` `version_ok`, `boot.rs` `ver_key`): commas are

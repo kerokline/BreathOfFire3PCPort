@@ -308,7 +308,10 @@ extern "C" void __cdecl Boss26_End(void) {
 
 // original 0x43C480: Boss_SetupTable[27]. The hooks: end Boss27_End, exit
 // Boss27_Exit, event Boss27_Event.
-extern "C" void __cdecl Boss27_Setup(void) { StoreHooksBossSf(::bof3::Code(bof3::addr::Boss27_End), ::bof3::Code(bof3::addr::Boss27_Exit), ::bof3::Code(bof3::addr::Boss27_Event)); }
+extern "C" void __cdecl Boss27_Setup(void) {
+    bof3::Achievements_Fight27(bof3::Fight27::Starts);   // IDEAS I76: our own mark of a member's help, clear
+    StoreHooksBossSf(::bof3::Code(bof3::addr::Boss27_End), ::bof3::Code(bof3::addr::Boss27_Exit), ::bof3::Code(bof3::addr::Boss27_Event));
+}
 
 // original 0x43C4A0: the event hook, by the code's low byte; al 0 on every
 // path.
@@ -336,6 +339,14 @@ extern "C" unsigned char __cdecl Boss27_Event(unsigned code) {
             BossSe_Script |= 2;
             Battle_EndFlags |= 4;
             return 0;
+        }
+        // IDEAS I76: the game's own test below, without its bit-3 guard: a member's
+        // turn that is not a Defend is help, seen by the enemy or not. Read only;
+        // the mark is ours (achievements.cpp) and the fight does not see it.
+        if (Battle_EndFlags == 0) {
+            const unsigned char turn = B(::bof3::Img(at::kOrderBefore.v) + BossSe_RoundSlot);
+            if (turn <= 2 && (At(::bof3::Img(ObjTrio_addr) + turn * boss_sf::at::kPartyStride)[0x130] & 3) == 0)
+                bof3::Achievements_Fight27(bof3::Fight27::MemberActed);
         }
         if (Battle_EndFlags == 0 && (BossSe_Script & 8) == 0) {
             const unsigned char who = B(::bof3::Img(at::kOrderBefore.v) + BossSe_RoundSlot);
@@ -383,7 +394,7 @@ extern "C" void __cdecl Boss27_End(void) {
     }
     const unsigned char script = BossSe_Script;
     // IDEAS I76: enemy 1 (Zig) fell and no member's turn ended the fight (Boss27_Event's bits 1 and 2)
-    if ((script & 6) == 2) bof3::Achievements_Event("fight_27_enemy_1_fell");
+    if ((script & 6) == 2) bof3::Achievements_Fight27(bof3::Fight27::Enemy1Fell);
     if (script & 1) MoveScript_PartyRecords[0x65] = 0xF;
     if (script & 2) MoveScript_PartyRecords[0x65] = 7;
     if (script & 4) MoveScript_PartyRecords[0x65] = 0x14;
