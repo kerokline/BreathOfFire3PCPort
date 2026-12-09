@@ -26,6 +26,11 @@ people have been adding over the years (simple cheats, difficulty mods, etc.)
 <p align="center"><img width="560" height="240" alt="Ultrawide Mural" src="docs/images/ultrawideMural.png" /></p>
 <!-- /game-art -->
 
+## Website and Wiki
+
+The site is at https://kerokline.github.io/bof3x/ - it has install guides for Windows, 
+Linux and Android, and a game wiki with items, shops, enemies and places (spoilers!).
+
 ## Let's Play
 
 To demo some of the new features and show the game in action, I'm recording a Let's Play
