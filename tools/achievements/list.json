@@ -3,7 +3,7 @@
  "game": "breathoffire3pcport",
  "source": "events",
  "console": "psx",
- "versions": ">=0.1.2-beta.1",
+ "versions": ">=0.1.1-beta.3, latest",
  "achievements": [
   {
    "id": 1,

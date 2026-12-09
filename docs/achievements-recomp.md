@@ -196,8 +196,17 @@ Berserker (their kind numbers are game data not read). One text is this
 note's, not the draft's: the three formation
 rows are named Chain, Magic and Refuge from `save-names.tsv`. Only Myria's
 row has a `type` (`win`); `progression`, `missable` and `bonus` are the
-owner's to give. `versions` is `>=0.1.2-beta.1`, a guess at `beta.3`'s
-tag: set it when the tag is known.
+owner's to give. `versions` is `>=0.1.1-beta.3, latest`. Read from RecompLauncher's source
+at `3f52f31` (`ach.rs` `version_ok`, `boot.rs` `ver_key`): commas are
+either-or, spaces join; a version is its first three dotted numbers plus
+the last number of the part after `-`, so a beta is written
+`0.1.1-beta.3`, never `0.1.1.3` (a fourth dotted number is dropped and the
+version then counts as the release, after every beta). The rolling build's
+tag is `latest`, which reads as 0.0.0: no `>=` line matches it, and a bare
+`latest` alternative does (a bare word compares the first three numbers).
+The line matches `beta.3` whether its tag is `v0.1.1-beta.3` or
+`v0.1.2-beta.3`, and not `beta.2`, which fires no events. Not seen in
+RecompLauncher itself.
 
 **Runs 2026-12-09** (Windows, 64-bit, Test Mode): `bunyanHouseChoppingMiniGame`
 fired `logs_20`; `fairyVillage`'s load reported 34 of 78 as earlier. Against
