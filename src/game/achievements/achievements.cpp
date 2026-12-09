@@ -125,14 +125,14 @@ void Event(const char* name) {
 constexpr int kDemoChapter = 16;               // Cond_ByteFA in the attract demo (solo.h; Area_Enter skips it in play)
 constexpr unsigned kScanEvery = 60;            // passes of the loop between two scans: about a second
 
-enum class Test { BitSet, BitsAll, BitCount, ByteCount, ByteMin, Item, KeyItem, Building, Chapter };
+enum class Test { BitSet, BitsAll, BitCount, ByteCount, ByteMin, Item, KeyItem, Building, Chapter, MastersDone };
 
 struct Watch {
     std::string name;
     Test test;
     // BitSet: a the bit. BitsAll: a..b. BitCount: a bits. ByteCount: a bytes, stride b. Item: a the id (offset
     // the category's id list). KeyItem: a the id. Building: a the kind, b the row (255 any), value the level,
-    // extra the count. Chapter: value the chapter; never true in the scan, held by a load at that chapter or past it.
+    // extra the count. MastersDone: masters a..b, by the game's own test. Chapter: value the chapter; never true in the scan, held by a load at that chapter or past it.
     unsigned offset, a, b, value, extra = 0;
     bool last = false;
 };
@@ -155,6 +155,7 @@ void AddWatch(std::string name, Test test, unsigned offset, unsigned a, unsigned
         case Test::KeyItem: end = offset + 0x20; break;
         case Test::Building: end = offset + 8 * 8; break;
         case Test::Chapter: break;
+        case Test::MastersDone: break;
     }
     if (end > kBlockBytes) Fatal("achievements: the event %s reads past the save block (+0x%X)", name.c_str(), end);
     g_watch.push_back({std::move(name), test, offset, a, b, value});
@@ -175,6 +176,8 @@ void BuildWatches() {
     g_watch.back().extra = (count);
 #define ACH_CHAPTER_EACH(prefix, first, last) \
     for (unsigned n = (first); n <= (last); ++n) AddWatch(Numbered(#prefix, n), Test::Chapter, 0, 0, 0, n);
+#define ACH_MASTER_DONE_EACH(prefix, first, last)     for (unsigned n = (first); n <= (last); ++n) AddWatch(Numbered(#prefix, n), Test::MastersDone, 0, n, n, 0);
+#define ACH_MASTER_DONE_ALL(name, first, last) AddWatch(#name, Test::MastersDone, 0, (first), (last), 0);
 #define ACH_EVENT(name) g_events.push_back(#name);
 #include "game/achievements/events.inc"
 #undef ACH_ITEM
@@ -182,6 +185,8 @@ void BuildWatches() {
 #undef ACH_BUILDING
 #undef ACH_CHAPTER_EACH
 #undef ACH_EVENT
+#undef ACH_MASTER_DONE_EACH
+#undef ACH_MASTER_DONE_ALL
 #undef ACH_FIGHT_EACH
 #undef ACH_BIT_EACH
 #undef ACH_BIT_ALL
@@ -227,6 +232,12 @@ bool Holds(const Watch& w, const unsigned char* block) {
             return count >= w.extra;
         }
         case Test::Chapter: return false;
+        case Test::MastersDone:
+            // The masters window's mark (MasterWin_DrawList): the game's own
+            // function over its own lists, so no list of skills is held here.
+            for (unsigned n = w.a; n <= w.b; ++n)
+                if (::MasterWin_Available(n) == 0) return false;
+            return true;
     }
     Fatal("achievements: a watch with no test");
 }

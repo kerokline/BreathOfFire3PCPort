@@ -26,6 +26,10 @@
 //                                                row (255: any row) and at the level or above
 // ACH_CHAPTER_EACH(prefix, first, last)          prefix_<n>: chapter n starts (Achievements_ChapterStarts);
 //                                                a loaded save holds every chapter up to its own
+// ACH_MASTER_DONE_EACH(prefix, first, last)      prefix_<n>: the masters window marks master n as done: the
+//                                                game's own test, MasterWin_Available (0x59C780) - every skill
+//                                                of the master's list known, or for masters 11..14 its flag
+// ACH_MASTER_DONE_ALL(name, first, last)         name: that test holds for every master first..last
 // ACH_EVENT(name)                                name: fired by its own place in the code (Achievements_Event)
 
 ACH_FIGHT_EACH(fight_won, 1, 55)
@@ -64,6 +68,8 @@ ACH_BIT_ALL(genes_all, 0xC70, 0, 17)
 ACH_BIT_EACH(master_open, 0xC77, 0, 16)
 ACH_BIT_ALL(master_open_wyndia_four, 0xC77, 11, 14)
 ACH_BIT_ALL(masters_open_all, 0xC77, 0, 16)
+ACH_MASTER_DONE_EACH(master_done, 0, 16)
+ACH_MASTER_DONE_ALL(masters_done_all, 0, 16)
 
 // Formations, +0x681. Bits 0..2 are set at a new game; 3, 4 and 5 are
 // taught by masters.

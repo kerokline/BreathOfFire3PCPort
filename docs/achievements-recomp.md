@@ -153,7 +153,7 @@ with no key, the self-tests with these calls in.
 
 ## 3c. The other events and the list (2026-12-09)
 
-`events.inc` holds 137 names. Beside the fights and section 3a's tests:
+`events.inc` holds 155 names. Beside the fights and section 3a's tests:
 
 | Names | Fired by |
 |---|---|
@@ -165,10 +165,25 @@ with no key, the self-tests with these calls in.
 | `highlow_won`, `numbers_won` | `CommuHiLo_Payout` (the fourth card, not lost), `CommuHitBlow_Score` (three hits) |
 | `ending_power` | `Scena15_Run5` step `0xE` |
 
+**Masters done** (the owner, 2026-12-09: the masters window marks a
+master whose teaching is complete). `master_done_0`..`master_done_16` and
+`masters_done_all` ask the game's own test, `MasterWin_Available`
+(`0x59C780`, `shop_win_2.cpp`), which `MasterWin_DrawList` uses to choose
+between the text mark `0x66A2D8` and icon 6: every skill of the master's
+list is known (a character holds it, or the shared list does); for masters
+11, 13 and 14 the formation bits 3, 4 and 5 of `+0x681`; for master 12
+story flag `0x6C`. No list of skills is in our code. The list has two
+rows: "Master Apprentice" (`masters_open_all`, all 17 opened) and "Master
+Masters" (`masters_done_all`). Run 2026-12-09: the `preMyriaFight` save
+holds all 17 and `masters_done_all`; the `dragonGene` save holds
+`master_done_0` and `master_done_1` only. Not checked: that the text mark
+is the star the owner sees and icon 6 the dot; and a skill known once and
+then lost would clear the test (the unlock is kept by then).
+
 The four last rows go through `Achievements_Event(name)`, which refuses a
 name that is not an `ACH_EVENT` line.
 
-**The list**, `tools/achievements/list.json`: 85 rows, 605 points, the
+**The list**, `tools/achievements/list.json`: 86 rows, 615 points, the
 draft's names and points. `tools/achievements/check_list.py` (in
 `checks.yml`) holds it to the hub's format and to `events.inc`: unique ids
 and events, and no row whose event the game cannot fire. Six rows of the
@@ -176,9 +191,8 @@ draft are not on it, because no event exists for them yet: the twelve
 Samples (no saved mark of all ten fights was found), the three challenges
 of draft 2 (each needs a fact from inside its fight; the Beyd flags the
 draft cites were not confirmed in `boss_25.cpp`), and the ArchMage and the
-Berserker (their kind numbers are game data not read). Two texts are this
-note's, not the draft's: "Master Masters" says "Become an apprentice of
-every Master" because the event is all 17 opened, and the three formation
+Berserker (their kind numbers are game data not read). One text is this
+note's, not the draft's: the three formation
 rows are named Chain, Magic and Refuge from `save-names.tsv`. Only Myria's
 row has a `type` (`win`); `progression`, `missable` and `bonus` are the
 owner's to give. `versions` is `>=0.1.2-beta.1`, a guess at `beta.3`'s

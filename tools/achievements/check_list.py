@@ -43,11 +43,11 @@ def events_of(path):
             if not m:
                 raise SystemExit("%s:%d: not a macro line: %s" % (path, n, line))
             macro, args = m.group(1), [a.strip() for a in m.group(2).split(",")]
-            if macro in ("ACH_FIGHT_EACH", "ACH_CHAPTER_EACH"):
+            if macro in ("ACH_FIGHT_EACH", "ACH_CHAPTER_EACH", "ACH_MASTER_DONE_EACH"):
                 names += ["%s_%d" % (args[0], i) for i in range(num(args[1]), num(args[2]) + 1)]
             elif macro == "ACH_BIT_EACH":
                 names += ["%s_%d" % (args[0], i) for i in range(num(args[2]), num(args[3]) + 1)]
-            elif macro in ("ACH_BIT_ALL", "ACH_BUILDING", "ACH_EVENT"):
+            elif macro in ("ACH_BIT_ALL", "ACH_BUILDING", "ACH_EVENT", "ACH_MASTER_DONE_ALL"):
                 names.append(args[0])
             elif macro == "ACH_BIT_COUNT":
                 names.append("%s_%d" % (args[0], num(args[3])))

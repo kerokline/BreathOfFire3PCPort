@@ -442,9 +442,9 @@
   },
   {
    "id": 63,
-   "title": "Master Masters",
+   "title": "Master Apprentice",
    "description": "Become an apprentice of every Master.",
-   "points": 25,
+   "points": 10,
    "event": "masters_open_all"
   },
   {
@@ -600,6 +600,13 @@
    "description": "Get the GooKingSword.",
    "points": 25,
    "event": "item_1_25"
+  },
+  {
+   "id": 86,
+   "title": "Master Masters",
+   "description": "Learn every skill and formation from every Master.",
+   "points": 25,
+   "event": "masters_done_all"
   }
  ]
 }
