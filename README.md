@@ -29,7 +29,8 @@ people have been adding over the years (simple cheats, difficulty mods, etc.)
 ## Website and Wiki
 
 The site is at https://kerokline.github.io/bof3x/ - it has install guides for Windows, 
-Linux and Android, and a game wiki with items, shops, enemies and places (spoilers!).
+Linux and Android, a list of features, modding info, and my documentation of the PC port's
+DAT files. It also links to the other Breath of Fire III wikis.
 
 ## Let's Play
 
