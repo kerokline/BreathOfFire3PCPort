@@ -151,10 +151,10 @@ variable at 1, or a `mod-` layer in `BOF3X_OPT` whose name does not end in
 a language tag, and Ranked is not usable for the session. Checked:
 `config_tests`. Not run: the game's half, and the pages on screen.
 
-Not built: an answer for fast-forward, the solo mode, the ini's own `on=`
-behaviours and the other items of
-[`achievements-round.md`](achievements-round.md) B2 item 2 (none of them
-makes a run Casual today).
+Fast-forward and the frame between frames stay allowed in a ranked run
+(the owner, 2026-12-09; [`achievements-round.md`](achievements-round.md)
+B2 item 2). Not built: an answer for the solo mode and the ini's own `on=`
+behaviours (neither makes a run Casual today).
 
 **Runs 2026-12-09** (Windows, the 64-bit build with a local key, Test
 Mode, `balioAndSunder_2` from saves crafted outside the game with the

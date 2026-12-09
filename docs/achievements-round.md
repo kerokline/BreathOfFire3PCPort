@@ -240,8 +240,13 @@ open.
    the desert faerie and the blue skill name (DIV-0179) are off under
    Ranked, grey in the launcher as the cheats are; a text-only mod, a
    language layer and furigana stay on
-   ([`achievements-recomp.md`](achievements-recomp.md) 3b). Still open:
-   fast-forward, the frame between frames, the solo mode, the ini's `on=`.
+   ([`achievements-recomp.md`](achievements-recomp.md) 3b). The same day:
+   **fast-forward and the frame between frames stay allowed.** The count
+   rises once a logic pass, so neither lowers it (the in-between is a
+   second present inside one pass; read from `magic_080.cpp`, no pair of
+   runs compared). Fast-forward could only add frames where a scene waits
+   on audio, so F1 now runs x1 during such a wait (DIV-0048, amended).
+   Still open: the solo mode, the ini's `on=`.
 3. **The key.** Chosen once (changing it makes every ranked save Casual).
    Where a build without the secret stands: it makes no ranked saves, which
    is the point (9d). Does the Linux tarball, the Android package and the

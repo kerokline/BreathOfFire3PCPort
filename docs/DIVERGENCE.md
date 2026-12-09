@@ -3955,6 +3955,19 @@ designed in rather than bolted on.
   speed itself, which F1 also sets, so a player's x2 was held at x1 for up
   to two minutes whenever a track started. Now a flag only `BOF3X_SPEED`
   sets and F1 clears (`g_speed_scripted`, `win_main.cpp`).
+- **Amended 2026-12-09 (the owner's call): F1's speed is x1 while a scene
+  waits on a jingle or a voice.** Audio plays in wall time, so at x2 such a
+  wait lasts twice the logic frames, and a ranked run's clock counts logic
+  frames (DIV-0255). In each pass after one in which the game asked
+  `Sound_StreamDone` and was told "not ended", the loop runs at the
+  ordinary period (`RunSpeed_StreamWaited`, `RunSpeed_TakeWaited`;
+  `src/hook/run_speed.h`). A stream that only plays holds nothing, so the
+  two-minute hold of 2026-10-05 does not come back. The overlay text and
+  `g_speed` do not change: x2 is back in the pass after the wait ends.
+  **Not covered:** the frames of a jingle before its scene starts to ask
+  (the inn counts 150 frames first, at x2), and any other wait on wall
+  time. With `BOF3X_ORIGINAL=Sound_StreamDone` (the hosted build) nothing
+  is noted and nothing is held. **Verification:** built; not run in play.
 - **Verification:** 2026-09-24. An attract run with F1 posted to the window
   at 75 s (`analysis/attract/f1_speed.log`): 31.0 drawn / 31.0 logic a
   second before, then `DIV-0048 speed x2 (F1) at Frame_Counter 1857` and
