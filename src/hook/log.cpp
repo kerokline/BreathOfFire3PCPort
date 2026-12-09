@@ -79,7 +79,7 @@ const char* SetPathRules(const std::string& install) {
         return facts;
     }
     const std::uint32_t ilen = CopyDir(g_install_dir, sizeof g_install_dir, install.data(), install.size());
-    char user[1024];
+    static char user[1024];   // static: LogOpen runs once, and its frame stays small (tools/frame_census.py)
     user[0] = '\0';
 #if defined(_WIN32)
     std::uint32_t ulen = os::GetEnv("USERPROFILE", user, sizeof user);
@@ -98,7 +98,7 @@ const char* SetPathRules(const std::string& install) {
         if (PathRuleFits(r)) g_path_rules[g_path_rule_count++] = r;
     bool ascii = true;
     for (char c : install) ascii = ascii && static_cast<unsigned char>(c) < 0x80;
-    char probe[1024];
+    static char probe[1024];
     const std::size_t plen = install.size() < sizeof probe ? install.size() : 0;
     std::memcpy(probe, install.data(), plen);
     const bool in_user = PathRuleFits(own) && plen && ShortenPaths(probe, plen, &own, 1) != plen;
@@ -347,7 +347,7 @@ void Fatal(const char* fmt, ...) {
     }
     Write("FATAL: ", 7);
     // The box below shows the player their own paths in full; the log's copy is short.
-    char line[sizeof buf];
+    static char line[sizeof buf];   // static, not a second 1 KB on the stack; a Fatal ends the process
     std::memcpy(line, buf, static_cast<std::size_t>(n));
     Write(line, static_cast<int>(ShortenPaths(line, static_cast<std::size_t>(n), g_path_rules, g_path_rule_count)));
     Write("\r\n", 2);
