@@ -1,4 +1,5 @@
 // Moved here by tools/move_funcs.py from rest_4b.cpp, rest_4c.cpp, rest_4d.cpp (docs/source-layout-round.md).
+#include "game/achievements/achievements.h"
 #include "game/community/commu_board.h"
 
 #include <bit>
@@ -2056,6 +2057,7 @@ extern "C" void __cdecl CommuHiLo_Payout(void) {
             const auto product = static_cast<std::int32_t>(factor * L(::bof3::Img(at::kBet.v)) + 0x32u);
             SetL(::bof3::Img(at::kBet.v), static_cast<U>(product / 100));
             message = 0x76;
+            bof3::Achievements_Event("highlow_won");   // IDEAS I76: a won round
         }
         Message(message);
         const auto state = static_cast<unsigned char>(Rest4b_BoardStep + 1);
@@ -2667,6 +2669,7 @@ extern "C" void __cdecl CommuHitBlow_Score(void) {
         Rest4b_BoardStep = static_cast<unsigned char>(Rest4b_BoardStep + 1);
     } else {
         SH_CALL(Crt_sprintf)(text_a, format, r + 1);
+        bof3::Achievements_Event("numbers_won");   // IDEAS I76: three hits
         unsigned char rank = static_cast<unsigned char>(Rnd() & 3);
         Rest4c_Cursor = rank;
         if (static_cast<signed char>(rank) > 2) {

@@ -1,4 +1,5 @@
 // Moved here by tools/move_funcs.py from scena_sc15.cpp (docs/source-layout-round.md).
+#include "game/achievements/achievements.h"
 #include "game/scenario/scena_15_2.h"
 
 #include <bit>
@@ -1029,6 +1030,7 @@ SC15_EXPORT void __cdecl Scena15_Run5(void) {
     case 0xE:
         if (!TimerDone()) return;
         Set(0x12);
+        bof3::Achievements_Event("ending_power");   // IDEAS I76: never saved, so reported here
         ChangeArea(0xAC, 0x178000, 0x210000, 0x8C);
         Area_EnterTransition = 0xFF;
         Step(0xF);

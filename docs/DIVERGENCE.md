@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 254 entries, DIV-0001..0254, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 255 entries, DIV-0001..0255, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -19630,6 +19630,8 @@ designed in rather than bolted on.
 - **State:** active
 - **Saved state:** unchanged - no tick runs while paused, and the game clock is held
 
+### Ranked runs: a mark, a frame count and a keyed tag in the save
+
 - **ID:** DIV-0255
 - **Date:** 2026-12-09
 - **Subsystem:** achievements (`src/game/achievements/achievements.cpp`;
@@ -19669,3 +19671,12 @@ designed in rather than bolted on.
   the save the recipe writes carries the mark, the count and a tag that an
   outside HMAC agrees with. Not run: a ranked New Game itself; a quickload
   in a ranked run; the launcher's pages on screen.
+- **Reversible?** Yes: the box off, `BOF3X_RANKED` unset. A save that
+  carries the mark loads as a Casual one then, and the mark leaves it.
+- **Switch:** ini:ranked=1
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the three fields are bytes no code read or wrote before, 0 in every earlier quicksave, and 0 means no ranked run; a quickload clears the mark whatever the file holds

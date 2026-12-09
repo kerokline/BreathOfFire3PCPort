@@ -42,6 +42,13 @@ void Achievements_SaveLoaded();
 // the session's unlocks are Casual from here, and the block is a loaded one.
 void Achievements_Quickloaded();
 
+// Area_Enter's chapter advance: chapter `chapter` starts. Fires chapter_<n>.
+void Achievements_ChapterStarts(unsigned chapter);
+
+// A step nothing saves, from its own place in the code: `name` is an
+// ACH_EVENT line of events.inc (anything else is a Fatal with achievements on).
+void Achievements_Event(const char* name);
+
 // GameMode5_Leave, on the way back to the field, before EventBattle_Id is
 // cleared: `event_id` is the event fight's id (1..55, 0 for a random battle)
 // and `end_flags` Battle_EndFlags (0x904AE8), whose bit 1 is the win. Fires

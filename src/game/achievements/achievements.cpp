@@ -125,16 +125,20 @@ void Event(const char* name) {
 constexpr int kDemoChapter = 16;               // Cond_ByteFA in the attract demo (solo.h; Area_Enter skips it in play)
 constexpr unsigned kScanEvery = 60;            // passes of the loop between two scans: about a second
 
-enum class Test { BitSet, BitsAll, BitCount, ByteCount, ByteMin };
+enum class Test { BitSet, BitsAll, BitCount, ByteCount, ByteMin, Item, KeyItem, Building, Chapter };
 
 struct Watch {
     std::string name;
     Test test;
-    unsigned offset, a, b, value;   // BitSet: a the bit. BitsAll: a..b. BitCount: a bits. ByteCount: a bytes, stride b.
+    // BitSet: a the bit. BitsAll: a..b. BitCount: a bits. ByteCount: a bytes, stride b. Item: a the id (offset
+    // the category's id list). KeyItem: a the id. Building: a the kind, b the row (255 any), value the level,
+    // extra the count. Chapter: value the chapter; never true in the scan, held by a load at that chapter or past it.
+    unsigned offset, a, b, value, extra = 0;
     bool last = false;
 };
 
 std::vector<Watch> g_watch;
+std::vector<std::string> g_events;   // the ACH_EVENT names
 unsigned g_pass = 0;
 
 std::string Numbered(const char* prefix, unsigned n) { return std::string(prefix) + "_" + std::to_string(n); }
@@ -147,6 +151,10 @@ void AddWatch(std::string name, Test test, unsigned offset, unsigned a, unsigned
         case Test::BitCount: end = offset + (a + 7) / 8; break;
         case Test::ByteCount: end = offset + (a - 1) * b + 1; break;
         case Test::ByteMin: break;
+        case Test::Item: end = offset + 0x200 + 0x80; break;
+        case Test::KeyItem: end = offset + 0x20; break;
+        case Test::Building: end = offset + 8 * 8; break;
+        case Test::Chapter: break;
     }
     if (end > kBlockBytes) Fatal("achievements: the event %s reads past the save block (+0x%X)", name.c_str(), end);
     g_watch.push_back({std::move(name), test, offset, a, b, value});
@@ -159,7 +167,21 @@ void BuildWatches() {
 #define ACH_BIT_COUNT(prefix, offset, bits, value)     AddWatch(Numbered(#prefix, (value)), Test::BitCount, (offset), (bits), 0, (value));
 #define ACH_BYTE_COUNT(prefix, offset, count, stride, value)     AddWatch(Numbered(#prefix, (value)), Test::ByteCount, (offset), (count), (stride), (value));
 #define ACH_BYTE_MIN(prefix, offset, value) AddWatch(Numbered(#prefix, (value)), Test::ByteMin, (offset), 0, 0, (value));
+#define ACH_ITEM(prefix, category, id) \
+    AddWatch(Numbered(Numbered(#prefix, (category)).c_str(), (id)), Test::Item, 0x774 + 0x80 * (category), (id), 0, 0);
+#define ACH_KEY_ITEM(prefix, id) AddWatch(Numbered(#prefix, (id)), Test::KeyItem, 0xB74, (id), 0, 0);
+#define ACH_BUILDING(name, kind, row, level, count) \
+    AddWatch(#name, Test::Building, 0xED0, (kind), (row), (level)); \
+    g_watch.back().extra = (count);
+#define ACH_CHAPTER_EACH(prefix, first, last) \
+    for (unsigned n = (first); n <= (last); ++n) AddWatch(Numbered(#prefix, n), Test::Chapter, 0, 0, 0, n);
+#define ACH_EVENT(name) g_events.push_back(#name);
 #include "game/achievements/events.inc"
+#undef ACH_ITEM
+#undef ACH_KEY_ITEM
+#undef ACH_BUILDING
+#undef ACH_CHAPTER_EACH
+#undef ACH_EVENT
 #undef ACH_FIGHT_EACH
 #undef ACH_BIT_EACH
 #undef ACH_BIT_ALL
@@ -188,6 +210,23 @@ bool Holds(const Watch& w, const unsigned char* block) {
             return count >= w.value;
         }
         case Test::ByteMin: return *p >= w.value;
+        case Test::Item:
+            for (unsigned i = 0; i < 0x80; ++i)
+                if (p[i] == w.a && p[0x200 + i] != 0) return true;
+            return false;
+        case Test::KeyItem:
+            for (unsigned i = 0; i < 0x20; ++i)
+                if (p[i] == w.a) return true;
+            return false;
+        case Test::Building: {
+            unsigned count = 0;
+            for (unsigned i = 0; i < 8; ++i) {
+                const unsigned char* r = p + 8 * i;
+                count += r[0] == w.a && (w.b == 255 || r[1] == w.b) && r[3] >= w.value;
+            }
+            return count >= w.extra;
+        }
+        case Test::Chapter: return false;
     }
     Fatal("achievements: a watch with no test");
 }
@@ -197,7 +236,17 @@ enum class Report { Live, Earlier, None };
 void Scan(Report report) {
     const unsigned char* block = Block();
     unsigned earlier = 0;
+    // The chapter the block holds: Save_BuildBlock copies Cond_ByteFA's dword to
+    // +0, so a loaded block names its chapter there. 16 is the demo's.
+    const unsigned chapter = block[0];
     for (Watch& w : g_watch) {
+        if (w.test == Test::Chapter) {
+            if (report == Report::Earlier && chapter != static_cast<unsigned>(kDemoChapter) && w.value <= chapter) {
+                rl_ach_event_earlier(w.name.c_str());
+                ++earlier;
+            }
+            continue;
+        }
         const bool now = Holds(w, block);
         if (report == Report::Earlier && now) {
             rl_ach_event_earlier(w.name.c_str());
@@ -321,6 +370,25 @@ void Achievements_Quickloaded() {
     SayCasual("save_state");
     rl_ach_save_loaded();
     Scan(Report::Earlier);
+}
+
+void Achievements_ChapterStarts(unsigned chapter) {
+    if (!g_on || chapter == static_cast<unsigned>(kDemoChapter)) return;
+    const std::string name = Numbered("chapter", chapter);
+    for (const Watch& w : g_watch)
+        if (w.test == Test::Chapter && w.name == name) {
+            Event(name.c_str());
+            return;
+        }
+    Fatal("achievements: chapter %u starts, and events.inc has no name for it", chapter);
+}
+
+void Achievements_Event(const char* name) {
+    if (!g_started) return;   // not our WinMain: a self-test or Capcom's loop runs the caller
+    bool known = false;
+    for (const std::string& e : g_events) known = known || e == name;
+    if (g_on && !known) Fatal("achievements: the event %s is not an ACH_EVENT line of events.inc", name);
+    if (g_on) Event(name);
 }
 
 void Achievements_BattleOver(unsigned event_id, unsigned end_flags) {

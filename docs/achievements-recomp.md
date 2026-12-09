@@ -151,17 +151,61 @@ same key: mark 1, count 1000):
 Not run: a ranked New Game itself, a quickload in a ranked run, a build
 with no key, the self-tests with these calls in.
 
+## 3c. The other events and the list (2026-12-09)
+
+`events.inc` holds 137 names. Beside the fights and section 3a's tests:
+
+| Names | Fired by |
+|---|---|
+| `chapter_1`..`chapter_15`, `chapter_17` | `Achievements_ChapterStarts` at `Area_Enter`'s chapter advance (`item_trade.cpp`); a loaded save reports every chapter up to its own (block `+0`) as earlier. 16 is the attract demo's and has no name |
+| `story_ch3_flag_21`, `story_ch4_flag_12`, `story_ch10_flag_18` | the scan: scenario flags in the save (`+0x5CA` bit 5, `+0x5D1` bit 4, `+0x602` bit 2). The names say the flag; which scene each is is the draft's reading |
+| `key_item_1`, `item_3_51`, `item_1_25` | the scan: the key-item list (`+0xB74`), and an inventory list holding the id with a count (`+0x774 + 0x80 * category`, counts `0x200` after). An item worn or in the rod slot is not in a list |
+| `faerie_shops_full_0`..`_2`, `faerie_songs_40` | the scan: two kind-5 buildings of one row at level 11; the kind-`0xB` building at level 39. Which row is which shop, and that 39 can be reached, are not measured |
+| `logs_20` | `EffectKind55_Finish`: the count's low 7 bits at 20 or more |
+| `highlow_won`, `numbers_won` | `CommuHiLo_Payout` (the fourth card, not lost), `CommuHitBlow_Score` (three hits) |
+| `ending_power` | `Scena15_Run5` step `0xE` |
+
+The four last rows go through `Achievements_Event(name)`, which refuses a
+name that is not an `ACH_EVENT` line.
+
+**The list**, `tools/achievements/list.json`: 85 rows, 605 points, the
+draft's names and points. `tools/achievements/check_list.py` (in
+`checks.yml`) holds it to the hub's format and to `events.inc`: unique ids
+and events, and no row whose event the game cannot fire. Six rows of the
+draft are not on it, because no event exists for them yet: the twelve
+Samples (no saved mark of all ten fights was found), the three challenges
+of draft 2 (each needs a fact from inside its fight; the Beyd flags the
+draft cites were not confirmed in `boss_25.cpp`), and the ArchMage and the
+Berserker (their kind numbers are game data not read). Two texts are this
+note's, not the draft's: "Master Masters" says "Become an apprentice of
+every Master" because the event is all 17 opened, and the three formation
+rows are named Chain, Magic and Refuge from `save-names.tsv`. Only Myria's
+row has a `type` (`win`); `progression`, `missable` and `bonus` are the
+owner's to give. `versions` is `>=0.1.2-beta.1`, a guess at `beta.3`'s
+tag: set it when the tag is known.
+
+**Runs 2026-12-09** (Windows, 64-bit, Test Mode): `bunyanHouseChoppingMiniGame`
+fired `logs_20`; `fairyVillage`'s load reported 34 of 78 as earlier. Against
+`list.json`: `genmelFlier` unlocked "Read All About It" (`key_item_1`);
+`badEnding` unlocked "Submission" (`ending_power`); `goodEnding` unlocked
+"Against the Goddess" (`fight_won_55`, so Myria's win reaches
+`GameMode5_Leave` with the won bit set) and then "Freedom" (`chapter_17`).
+The `preMyriaFight` save's load reported 70 of 78 as earlier, the three
+shop rows and the population among them. Not fired yet in any run: the
+card games, the rod, the GooKingSword, the songs, the three story flags
+live, a count passing its value live.
+
 ## 4. Testing without RecompLauncher
 
 The library's Test Mode: with `RL_ACH_TEST` naming an events list and no
 `RL_SESSION`, every event, save load and Casual mark is written to the
 console and to `rl_achievements_test.log` (or `RL_ACH_TEST_LOG`), with the
 row's title; a name not on the list is marked PROBLEM.
-`tools/achievements/test-events.json` is a list of the 55 fight events for
-it, with placeholder titles; it is not the list players see.
+`tools/achievements/list.json` is the list for it: the same file the
+developer hub takes (section 3c).
 
 ```
-BOF3X_ACHIEVEMENTS=recomp RL_ACH_TEST=tools/achievements/test-events.json \
+BOF3X_ACHIEVEMENTS=recomp RL_ACH_TEST=tools/achievements/list.json \
   python3 tools/input_run.py ... <a recipe with an event fight>
 ```
 
@@ -190,7 +234,7 @@ The game's own log also has an `achieve` line for each call.
   `-Wnull-pointer-subtraction`).
 - Test Mode, 2026-12-08, the Pi, headless (`BOF3X_RENDER_API=sdlgpu`,
   llvmpipe), `--lang en-US`, with `BOF3X_ACHIEVEMENTS=recomp` and
-  `RL_ACH_TEST=tools/achievements/test-events.json`:
+  `RL_ACH_TEST=tools/achievements/test-events.json` (the 55-row placeholder list of that day, since replaced by `list.json`):
   - `ammoniteBoss`: the fight is won. The Test Mode log reads `Unlocked #38
     "Fight 38 won" from event "fight_won_38"`; the game's log has `achieve
     event fight_won_38` after DIV-0092's `event battle 38 over` line, so the
