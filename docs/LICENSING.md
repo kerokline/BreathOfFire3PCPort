@@ -1,6 +1,6 @@
 # Licensing: keeping the commercial path open
 
-**Status:** STABLE (decided 2026-09-18; section 3's screenshots 2026-10-15; sections 4 and 6 checked against [`THIRD_PARTY.md`](THIRD_PARTY.md) 2026-12-04)
+**Status:** STABLE (decided 2026-09-18; section 3's screenshots 2026-10-15, the site's two 2026-12-08; sections 4 and 6 checked against [`THIRD_PARTY.md`](THIRD_PARTY.md) 2026-12-04)
 
 **This is not legal advice.** It is a record of the project's stated goal, the
 mechanics as understood, and the constraints that follow — so that a decision
@@ -99,6 +99,11 @@ and only on these terms:
   launcher's own pages (our UI, any number) and the few frames of the game the
   README shows a player. Investigation docs, issues and PRs do not take
   committed images; a capture made for analysis stays in a scratch folder.
+- The project's site (<https://kerokline.github.io/bof3x/>, its own repository,
+  `kerokline/bof3x`) shows **two** game frames, the rope bridge and the German
+  battle (the owner, 2026-12-08). They are copies of frames from this folder,
+  in that repository's `assets/images/`. Another frame there is a new decision
+  of the owner's.
 - A frame of the game is a picture of Capcom's art, so it is kept to a
   handful, each one illustrating a point. Never an extract presented as a
   picture: no textures, sprite sheets, fonts, full maps or sets of frames that
