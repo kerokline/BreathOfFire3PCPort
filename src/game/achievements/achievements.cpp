@@ -318,7 +318,7 @@ void RetroLibraryLine(const char* line, void*) {
 // never the password. The launcher names it (the home, not the game folder, which
 // RecompLauncher's cloud copies); the game does not know the home.
 std::string RetroDir(const char* asked_by) {
-    wchar_t dir[1024];
+    static wchar_t dir[1024];   // static: not a large frame (tools/frame_census.py); one start, one thread
     const std::uint32_t n = os::GetEnvW(L"BOF3X_RA_DIR", dir, 1024);
     if (n == 0 || n >= 1024) Fatal("%s needs BOF3X_RA_DIR: the folder that keeps the sign-in", asked_by);
     return os::Utf8OfWide(std::wstring(dir, n));
@@ -334,7 +334,7 @@ void StartRetro() {
     // from anywhere else (feasibility doc 7, the owner's call 3).
     char hash[40];
     const std::uint32_t hn = os::GetEnv("BOF3X_RA_HASH", hash, sizeof hash);
-    wchar_t disc[1024];
+    static wchar_t disc[1024];   // static: not a large frame (tools/frame_census.py); one start, one thread
     const std::uint32_t dn = hn ? 0 : os::GetEnvW(L"BOF3X_RA_DISC", disc, 1024);
     if (hn) {
         bool hex = hn == 32;
