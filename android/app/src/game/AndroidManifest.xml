@@ -3,9 +3,13 @@
      (src/main/AndroidManifest.xml): the static shortcut on the app's icon,
      "Settings", which opens the settings screen (org.bof3x.app.Bof3xSettings)
      before the game starts. Its XML is one per build of the game, for the
-     application id: src/gameDebug and src/gameRelease, res/xml/shortcuts.xml. -->
+     application id: src/gameDebug and src/gameRelease, res/xml/shortcuts.xml.
+     INTERNET: Recomp Achievements' channel to RecompLauncher for Android, a
+     TCP connection to 127.0.0.1 on the device itself (the SDK's
+     docs/adding-it.md, "Android builds"); the game opens no other. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
     <application>
         <activity android:name="org.bof3x.app.Bof3xActivity" tools:node="merge">
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
