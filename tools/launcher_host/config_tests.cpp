@@ -813,6 +813,21 @@ void TestHostedOpt() {
         }
         Check(bof3x::ConfigModLayers(ph, pc, "", "en-US", "hack,textonly") == "mod-t-mod",
               "ConfigModLayers: a disc-patch mod mods_off= names is left off whole");
+        // Ranked (DIV-0255, the owner's call of 2026-12-09): only a mod that is text and nothing else
+        Check(bof3x::ConfigModLayers(ph, pc, "area4-walls", "en-US", "", nullptr, nullptr, true) ==
+                  "area4-walls,mod-textonly-en-US",
+              "ConfigModLayers under Ranked: a table-edit mod and a disc-patch mod with tables are left off, a text "
+              "mod stays",
+              bof3x::ConfigModLayers(ph, pc, "area4-walls", "en-US", "", nullptr, nullptr, true));
+        Check(bof3x::ConfigModLayers(ph, pc, "", "en-US", "textonly", nullptr, nullptr, true).empty(),
+              "  and mods_off= still turns the text mod off");
+        Check(bof3x::ConfigModTextOnly("reading-row", "furigana", false, pc) &&
+                  bof3x::ConfigModTextOnly("disc-patch", "textonly", false, pc) &&
+                  !bof3x::ConfigModTextOnly("disc-patch", "textonly", true, pc) &&
+                  !bof3x::ConfigModTextOnly("disc-patch", "hack", false, pc) &&
+                  !bof3x::ConfigModTextOnly("disc-patch", "nolang", false, pc) &&
+                  !bof3x::ConfigModTextOnly("table-edit", "t-mod", false, pc),
+              "ConfigModTextOnly: a reading row, and a disc-patch mod with no mod-<id> layer and no behaviour");
         Check(bof3x::ConfigModLayers(ph, pc, "l1,l2,l3,l4,l5,l6,l7,l8,l9,l10,l11,l12,l13,l14,l15", "en-US") ==
                   "l1,l2,l3,l4,l5,l6,l7,l8,l9,l10,l11,l12,l13,l14,l15,mod-t-mod",
               "ConfigModLayers: two layers that would pass 16 are both left off; the next mod's one still fits");
@@ -3031,7 +3046,9 @@ void TestAchievements() {
                                 "BOF3X_NO_FAIL", "BOF3X_LEARN", "BOF3X_FAERIE"};
     auto clear = [&] {
         for (const char* v : cheat_vars) bof3::os::SetEnv(v, nullptr);
-        for (const char* v : {"BOF3X_ACHIEVEMENTS", "BOF3X_RANKED", "RL_SESSION"}) bof3::os::SetEnv(v, nullptr);
+        for (const char* v : {"BOF3X_ACHIEVEMENTS", "BOF3X_RANKED", "RL_SESSION", "BOF3X_UNLEARNED_BLUE",
+                              "BOF3X_DESERT_FAERIE"})
+            bof3::os::SetEnv(v, nullptr);
     };
     auto cheating = [] {
         bof3x::Config c;
@@ -3039,6 +3056,7 @@ void TestAchievements() {
         c.cheats.zenny = 3;
         c.cheats.faerie = 10;
         c.cheats.steal = c.cheats.enemy_info = c.cheats.no_fail = c.cheats.learn = true;
+        c.unlearned_blue = c.desert_faerie = true;   // the two extras Ranked holds back as well
         return c;
     };
     auto cheats_given = [&] {
@@ -3089,6 +3107,10 @@ void TestAchievements() {
         Check(k.want_ranked ? no_cheats_given() : cheats_given(),
               (std::string(k.want_ranked ? "no cheat given: " : "the cheats given: ") + k.what).c_str());
         Check(c.cheats.exp == 4 && c.cheats.steal, (std::string("the cheats kept in the settings: ") + k.what).c_str());
+        const char* extras = k.want_ranked ? "" : "1";
+        Check(Env("BOF3X_UNLEARNED_BLUE") == extras && Env("BOF3X_DESERT_FAERIE") == extras,
+              (std::string(k.want_ranked ? "the two extras not given: " : "the two extras given: ") + k.what).c_str());
+        Check(c.unlearned_blue && c.desert_faerie, (std::string("the extras kept in the settings: ") + k.what).c_str());
     }
     // An environment's own BOF3X_RANKED and cheats win.
     clear();

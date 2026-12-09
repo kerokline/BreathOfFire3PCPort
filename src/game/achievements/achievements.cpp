@@ -19,6 +19,7 @@
 #include "game/achievements/ra_view.h"
 #include "game/battle_phases_callees.h"
 #include "game/cheats.h"
+#include "game/language_tags.h"
 #include "game/save_menu_callees.h"
 #include "hook/log.h"
 #include "os/env.h"
@@ -112,6 +113,36 @@ const char* CheatOn() {
     if (Cheats_MinigameNoFail()) return "BOF3X_NO_FAIL";
     if (Cheats_LearnAlways()) return "BOF3X_LEARN";
     if (Cheats_FaerieSpeed() != 1) return "BOF3X_FAERIE";
+    return nullptr;
+}
+
+// What else keeps a run from being ranked (the owner's call of 2026-12-09,
+// DIV-0255): the two extras that change play, and a mod that changes more
+// than text. The launcher gives the game none of them under Ranked
+// (ConfigApplyEnvironment); this is for an environment set by hand. A mod's
+// layer is mod-<id>, what no language owns and its table cells, or
+// mod-<id>-<tag>, its text (docs/mods.md 10): a mod- layer that is no text
+// layer (LayerLanguage) is more than text. Null, or what is on; `layer` holds
+// the layer's name for the line.
+const char* RankedHold(char layer[32]) {
+    char v[8];
+    for (const char* name : {"BOF3X_UNLEARNED_BLUE", "BOF3X_DESERT_FAERIE"}) {
+        const std::uint32_t n = os::GetEnv(name, v, sizeof v);
+        if (n == 1 && v[0] == '1') return name;   // each one's own reader refuses what is not 0 or 1
+    }
+    char list[16 * 24];   // dat_load.cpp kOptMax * kOptName, which refuses a longer list
+    const std::uint32_t n = os::GetEnv("BOF3X_OPT", list, sizeof list);
+    if (n == 0 || n >= sizeof list) return nullptr;
+    for (const char* p = list; *p;) {
+        const std::size_t len = std::strcspn(p, ",");
+        if (len >= 4 && len < 32 && std::memcmp(p, "mod-", 4) == 0) {
+            std::memcpy(layer, p, len);
+            layer[len] = 0;
+            if (!bof3x::LayerLanguage(layer)) return layer;
+        }
+        p += len;
+        if (*p == ',') ++p;
+    }
     return nullptr;
 }
 
@@ -489,15 +520,21 @@ void Achievements_Start() {
         SayCasual("cheats");
     }
     // The Ranked option (the launcher's ranked=1, BOF3X_RANKED=1): usable with
-    // the release's key in the build and no cheat on.
+    // the release's key in the build, no cheat on, and nothing of RankedHold.
     char ranked[8];
     const std::uint32_t rn = os::GetEnv("BOF3X_RANKED", ranked, sizeof ranked);
     if (rn != 0 && !(rn == 1 && (ranked[0] == '0' || ranked[0] == '1'))) Fatal("BOF3X_RANKED must be 0 or 1");
     if (rn == 1 && ranked[0] == '1') {
-        g_ranked = kRankedKeyPresent && !cheat;
-        Log("ranked      BOF3X_RANKED=1: %s", g_ranked ? "on - a New Game starts a ranked run"
-            : !kRankedKeyPresent ? "not usable - this build has no ranked key, so every run is Casual"
-            : "not usable - a cheat is on, so every run is Casual");
+        char layer[32];
+        const char* hold = RankedHold(layer);
+        g_ranked = kRankedKeyPresent && !cheat && !hold;
+        if (g_ranked || !kRankedKeyPresent || cheat)
+            Log("ranked      BOF3X_RANKED=1: %s", g_ranked ? "on - a New Game starts a ranked run"
+                : !kRankedKeyPresent ? "not usable - this build has no ranked key, so every run is Casual"
+                : "not usable - a cheat is on, so every run is Casual");
+        else
+            Log("ranked      BOF3X_RANKED=1: not usable - %s is on%s, so every run is Casual", hold,
+                hold == layer ? " (a mod that changes more than text)" : "");
     }
 }
 

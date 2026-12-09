@@ -295,6 +295,18 @@ void save_menu::SetStreamMissing(bool missing) { save_menu::g_stream_missing = m
 namespace {
 bool g_stream_started = false;
 }
+// hook/run_speed.h: the game was told "not ended yet" since the loop last
+// asked. Ours, no game state; RunSpeed_StreamPlaying's own question sets it
+// too, under BOF3X_SPEED, where the loop does not read it.
+namespace {
+bool g_stream_waited = false;
+}
+void bof3::RunSpeed_StreamWaited() { g_stream_waited = true; }
+bool bof3::RunSpeed_TakeWaited() {
+    const bool waited = g_stream_waited;
+    g_stream_waited = false;
+    return waited;
+}
 void bof3::RunSpeed_StreamStarted() { g_stream_started = true; }
 void bof3::RunSpeed_StreamForget() { g_stream_started = false; }
 bool bof3::RunSpeed_StreamPlaying() {

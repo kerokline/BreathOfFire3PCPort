@@ -547,8 +547,9 @@ std::string ConfigText(const Config& cfg) {
         out += std::string("achievements=") + kAchievementsWords[static_cast<int>(cfg.achievements)] + "\r\n";
     else
         out += "# achievements= not chosen yet: the default (recomp when RecompLauncher starts the launcher, else none)\r\n";
-    out += "# ranked (Game Options, Achievements, Ranked run): 1 turns off all cheats (the cheat. lines stay as\r\n";
-    out += "# they are) and makes a new game a ranked run, only while achievements is recomp and can be used | 0\r\n";
+    out += "# ranked (Game Options, Achievements, Ranked run): 1 turns off all cheats, unlearned_blue, desert_faerie\r\n";
+    out += "# and each mod that changes more than text (their lines stay as they are) and makes a new game a ranked\r\n";
+    out += "# run, only while achievements is recomp and can be used | 0\r\n";
     out += std::string("ranked=") + (cfg.ranked ? "1" : "0") + "\r\n";
     out += "# the keyboard: key.KEY=action (docs/controls.md; actions up down left right cross circle square\r\n";
     out += "# triangle l1 l2 r1 r2 start select, joined with +); at most 32 lines. Replaces the game's own table\r\n";
@@ -648,6 +649,61 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
                          "playing the original text\n", cfg.language.c_str(), cfg.language.c_str());
     }
 
+    // IDEAS I76: achievements=recomp goes to the game as BOF3X_ACHIEVEMENTS=recomp
+    // only when the choice can be used (ConfigAchievementsState: RecompLauncher
+    // started the launcher, so RL_SESSION reaches the game with the rest of this
+    // environment); otherwise a stderr line and nothing. The library makes every
+    // call in the game, none here (docs/retroachievements-feasibility.md 5a).
+    // An environment's BOF3X_ACHIEVEMENTS wins, as for every key. The setting
+    // is the one in use (ConfigAchievementsEffective, the owner's call 1 of
+    // 2026-12-09): with no achievements= line, recomp under RecompLauncher.
+    const bool recomp_session = bof3::os::GetEnvW(L"RL_SESSION", nullptr, 0) > 0;
+    const Achievements achievements = ConfigAchievementsEffective(cfg, recomp_session);
+    const bool achievements_env = bof3::os::GetEnvW(L"BOF3X_ACHIEVEMENTS", nullptr, 0) > 0;
+    if (!achievements_env && achievements != Achievements::kNone) {
+        const AchievementsState s = ConfigAchievementsState(cfg);
+        const bool retro = achievements == Achievements::kRetro;
+        std::string disc;   // RetroAchievements' hash of the player's own US disc
+        std::wstring disc_why;
+        if (retro && s.retro_enabled) disc = ConfigRetroHash(cfg, &disc_why);
+        if (!retro && s.recomp_enabled) {
+            SetEnv("BOF3X_ACHIEVEMENTS", "recomp");
+        } else if (retro && !disc.empty()) {
+            // RetroAchievements: the game's library names the game by the
+            // hash of the player's own disc, worked out at setup, and keeps
+            // the sign-in in the home (never in the game folder, which
+            // RecompLauncher's cloud copies). An environment's own
+            // BOF3X_RA_HASH, BOF3X_RA_DISC or BOF3X_RA_DIR wins.
+            SetEnv("BOF3X_ACHIEVEMENTS", "retroachievements");
+            if (bof3::os::GetEnvW(L"BOF3X_RA_HASH", nullptr, 0) == 0 && bof3::os::GetEnvW(L"BOF3X_RA_DISC", nullptr, 0) == 0)
+                SetEnv("BOF3X_RA_HASH", disc.c_str());
+            if (bof3::os::GetEnvW(L"BOF3X_RA_DIR", nullptr, 0) == 0) SetEnvW(L"BOF3X_RA_DIR", HomeDir().c_str());
+        } else if (retro && s.retro_enabled) {
+            std::fprintf(stderr, "bof3x-launcher: bof3x.ini's achievements=retroachievements is not given to the game: %s\n",
+                         ConfigToUtf8(disc_why).c_str());
+        } else
+            std::fprintf(stderr, "bof3x-launcher: bof3x.ini's achievements=%s is not given to the game: %s\n",
+                         kAchievementsWords[static_cast<int>(achievements)],
+                         ConfigToUtf8(retro ? s.retro_why : s.recomp_why).c_str());
+    }
+    // The owner's calls 2 and 3 of 2026-12-09: ranked=1 goes to the game as
+    // BOF3X_RANKED=1, and holds back every cheat below, only while the
+    // launcher's own setting hands the game Recomp Achievements
+    // (ConfigRankedUsable) and the environment does not name other
+    // achievements. An environment's BOF3X_RANKED wins, as for every key.
+    bool ranked = false;
+    if (cfg.ranked) {
+        char env_ach[32];
+        const std::uint32_t n = bof3::os::GetEnv("BOF3X_ACHIEVEMENTS", env_ach, sizeof env_ach);
+        const bool env_recomp = !achievements_env || (n > 0 && n < sizeof env_ach && std::string(env_ach) == "recomp");
+        ranked = ConfigRankedUsable(cfg, recomp_session) && env_recomp;
+        if (!ranked)
+            std::fprintf(stderr, "bof3x-launcher: bof3x.ini's ranked=1 is not given to the game: Ranked needs Recomp "
+                         "Achievements; the cheats, the mods and the extras are given as bof3x.ini has them\n");
+        else if (bof3::os::GetEnvW(L"BOF3X_RANKED", nullptr, 0) == 0)
+            SetEnv("BOF3X_RANKED", "1");
+    }
+
     // DIV-0086: the layers installed and, for a text layer, of the language
     // played - the one the game is given now, not the ini's: the step above
     // can leave BOF3X_LANG unset, and the environment may already say
@@ -687,7 +743,10 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
         // after every other layer and in the Mods tab's order, so that the
         // later mod wins a cell two of them set. opt=none is no layer at all,
         // a mod's tables too.
-        if (cfg.opt != "none") wanted = ConfigModLayers(HomeDir(), cache, wanted, language, cfg.mods_off, &asks);
+        // Ranked (above; the owner's call of 2026-12-09, DIV-0255): only a mod
+        // that is text and nothing else. mods_off= stays as it is.
+        if (cfg.opt != "none")
+            wanted = ConfigModLayers(HomeDir(), cache, wanted, language, cfg.mods_off, &asks, nullptr, ranked);
         if (!wanted.empty()) {
             std::string playable = ConfigOptPlayable(game_dir, wanted, language, cache, music);
             if (hosted) {
@@ -766,61 +825,6 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
                          "%s is off\n", cfg.solo_champion.c_str(), kSoloBehaviour);
     }
 
-    // IDEAS I76: achievements=recomp goes to the game as BOF3X_ACHIEVEMENTS=recomp
-    // only when the choice can be used (ConfigAchievementsState: RecompLauncher
-    // started the launcher, so RL_SESSION reaches the game with the rest of this
-    // environment); otherwise a stderr line and nothing. The library makes every
-    // call in the game, none here (docs/retroachievements-feasibility.md 5a).
-    // An environment's BOF3X_ACHIEVEMENTS wins, as for every key. The setting
-    // is the one in use (ConfigAchievementsEffective, the owner's call 1 of
-    // 2026-12-09): with no achievements= line, recomp under RecompLauncher.
-    const bool recomp_session = bof3::os::GetEnvW(L"RL_SESSION", nullptr, 0) > 0;
-    const Achievements achievements = ConfigAchievementsEffective(cfg, recomp_session);
-    const bool achievements_env = bof3::os::GetEnvW(L"BOF3X_ACHIEVEMENTS", nullptr, 0) > 0;
-    if (!achievements_env && achievements != Achievements::kNone) {
-        const AchievementsState s = ConfigAchievementsState(cfg);
-        const bool retro = achievements == Achievements::kRetro;
-        std::string disc;   // RetroAchievements' hash of the player's own US disc
-        std::wstring disc_why;
-        if (retro && s.retro_enabled) disc = ConfigRetroHash(cfg, &disc_why);
-        if (!retro && s.recomp_enabled) {
-            SetEnv("BOF3X_ACHIEVEMENTS", "recomp");
-        } else if (retro && !disc.empty()) {
-            // RetroAchievements: the game's library names the game by the
-            // hash of the player's own disc, worked out at setup, and keeps
-            // the sign-in in the home (never in the game folder, which
-            // RecompLauncher's cloud copies). An environment's own
-            // BOF3X_RA_HASH, BOF3X_RA_DISC or BOF3X_RA_DIR wins.
-            SetEnv("BOF3X_ACHIEVEMENTS", "retroachievements");
-            if (bof3::os::GetEnvW(L"BOF3X_RA_HASH", nullptr, 0) == 0 && bof3::os::GetEnvW(L"BOF3X_RA_DISC", nullptr, 0) == 0)
-                SetEnv("BOF3X_RA_HASH", disc.c_str());
-            if (bof3::os::GetEnvW(L"BOF3X_RA_DIR", nullptr, 0) == 0) SetEnvW(L"BOF3X_RA_DIR", HomeDir().c_str());
-        } else if (retro && s.retro_enabled) {
-            std::fprintf(stderr, "bof3x-launcher: bof3x.ini's achievements=retroachievements is not given to the game: %s\n",
-                         ConfigToUtf8(disc_why).c_str());
-        } else
-            std::fprintf(stderr, "bof3x-launcher: bof3x.ini's achievements=%s is not given to the game: %s\n",
-                         kAchievementsWords[static_cast<int>(achievements)],
-                         ConfigToUtf8(retro ? s.retro_why : s.recomp_why).c_str());
-    }
-    // The owner's calls 2 and 3 of 2026-12-09: ranked=1 goes to the game as
-    // BOF3X_RANKED=1, and holds back every cheat below, only while the
-    // launcher's own setting hands the game Recomp Achievements
-    // (ConfigRankedUsable) and the environment does not name other
-    // achievements. An environment's BOF3X_RANKED wins, as for every key.
-    bool ranked = false;
-    if (cfg.ranked) {
-        char env_ach[32];
-        const std::uint32_t n = bof3::os::GetEnv("BOF3X_ACHIEVEMENTS", env_ach, sizeof env_ach);
-        const bool env_recomp = !achievements_env || (n > 0 && n < sizeof env_ach && std::string(env_ach) == "recomp");
-        ranked = ConfigRankedUsable(cfg, recomp_session) && env_recomp;
-        if (!ranked)
-            std::fprintf(stderr, "bof3x-launcher: bof3x.ini's ranked=1 is not given to the game: Ranked needs Recomp "
-                         "Achievements; the cheats are given as bof3x.ini has them\n");
-        else if (bof3::os::GetEnvW(L"BOF3X_RANKED", nullptr, 0) == 0)
-            SetEnv("BOF3X_RANKED", "1");
-    }
-
     // DIV-0087: the cache root and the music source, as the ini has them; the
     // dll checks both.
     // Neither names one: the home's own cache, when the Sources page built it
@@ -859,10 +863,17 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
     if (bof3::os::GetEnvW(L"BOF3X_TEXT_SPEED", existing, 64) == 0 && cfg.text_faster)
         SetEnvW(L"BOF3X_TEXT_SPEED", L"1");
 
-    if (bof3::os::GetEnvW(L"BOF3X_UNLEARNED_BLUE", existing, 64) == 0 && cfg.unlearned_blue)
+    // Ranked (above; the owner's call of 2026-12-09, DIV-0255): the two
+    // extras that change play are not given, as the cheats are not; their ini
+    // lines are kept, so that ranked=0 brings them back. An environment's own
+    // are its own, and the game then makes the run Casual.
+    if (ranked && (cfg.unlearned_blue || cfg.desert_faerie))
+        std::fprintf(stderr, "bof3x-launcher: bof3x.ini's unlearned_blue=1 and desert_faerie=1 are not given to the "
+                     "game: ranked=1 turns them off\n");
+    if (bof3::os::GetEnvW(L"BOF3X_UNLEARNED_BLUE", existing, 64) == 0 && cfg.unlearned_blue && !ranked)
         SetEnvW(L"BOF3X_UNLEARNED_BLUE", L"1");
 
-    if (bof3::os::GetEnvW(L"BOF3X_DESERT_FAERIE", existing, 64) == 0 && cfg.desert_faerie)
+    if (bof3::os::GetEnvW(L"BOF3X_DESERT_FAERIE", existing, 64) == 0 && cfg.desert_faerie && !ranked)
         SetEnvW(L"BOF3X_DESERT_FAERIE", L"1");
 
 #if defined(__ANDROID__)
@@ -1742,9 +1753,16 @@ std::string ConfigModOn(const std::vector<ModAsk>& asks, const std::string& play
     return out;
 }
 
+bool ConfigModTextOnly(const std::string& kind, const std::string& id, bool needs_any, const std::wstring& cache) {
+    if (kind == "reading-row") return true;
+    if (kind != "disc-patch" || needs_any) return false;
+    const std::string first = "mod-" + id;
+    return !CacheHasLayerPart(cache, first.c_str(), L"dat") && !CacheHasLayerPart(cache, first.c_str(), L"exe");
+}
+
 std::string ConfigModLayers(const std::wstring& home, const std::wstring& cache, const std::string& wanted,
                             const std::string& language, const std::string& mods_off, std::vector<ModAsk>* asks,
-                            const std::vector<std::string>* known) {
+                            const std::vector<std::string>* known, bool ranked) {
     const std::vector<std::string> release = known ? std::vector<std::string>() : ConfigBehavioursKnown();
     const std::vector<std::string>& have = known ? *known : release;
     std::string out = wanted;
@@ -1757,6 +1775,11 @@ std::string ConfigModLayers(const std::wstring& home, const std::wstring& cache,
         const bool patch = m.kind == "disc-patch";
         if (m.kind != "table-edit" && !patch) continue;
         if (ConfigListHas(mods_off, m.id)) continue;   // the player's box is not ticked
+        if (ranked && !ConfigModTextOnly(m.kind, m.id, !m.needs.empty(), cache)) {
+            std::fprintf(stderr, "bof3x-launcher: the mod %s changes more than text; ranked=1 leaves it off\n",
+                         m.id.c_str());
+            continue;
+        }
         // a behaviour this release does not have: the mod is never handed over, not even its data
         if (const std::vector<std::string> lack = ConfigBehavioursMissing(m.needs, have); !lack.empty()) {
             std::string names;

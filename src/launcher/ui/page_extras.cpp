@@ -1,6 +1,11 @@
 // Mods, Extras, Page 1: the launcher's extras (launcher.rc IDD_PAGE_EXTRA;
 // docs/launcher-settings.md 2a). Four toggles, each with its sentence. The
 // texts are the Win32 page's, word for word.
+// While the Achievements page's Ranked run box is ticked and can be used
+// (Pages::ranked_on), the two toggles that change play are grey: the blue
+// skill name and the desert entrance (the owner's call of 2026-12-09,
+// DIV-0255). Their values stay, as the cheats' do; the launcher gives the game
+// neither (ConfigApplyEnvironment).
 #include "launcher/ui/pages.h"
 
 #include "launcher/ui/ui.h"
@@ -13,6 +18,8 @@ struct Boxes {
     bool text_faster = false, unlearned_blue = false, desert_faerie = false;
 };
 Boxes g_boxes;
+
+const char kRankedWhy[] = "Ranked is on. This option is off.";
 
 }  // namespace
 
@@ -46,14 +53,18 @@ void ExtrasPage(Pages& p) {
     Size(Dx(312));
     Label("For text boxes outside battle. Battle messages already show at once. The pauses in the text stay. Slow does not change.");
     Place(Dx(7), Dy(97));
+    if (p.ranked_on) Grey(kRankedWhy);
     Check("Show the name of a skill that you can learn in blue", &g_boxes.unlearned_blue);
     Place(Dx(19), Dy(110));
     Size(Dx(312));
+    if (p.ranked_on) Grey(kRankedWhy);
     Label("In battle only. When an enemy uses a skill that the party can learn and does not know, the name of the skill shows in blue. Menus do not change.");
     Place(Dx(7), Dy(131));
+    if (p.ranked_on) Grey(kRankedWhy);
     Check("Add a faerie village entrance on the desert map, near Caer Xhan", &g_boxes.desert_faerie);
     Place(Dx(19), Dy(144));
     Size(Dx(312));
+    if (p.ranked_on) Grey(kRankedWhy);
     Label("A ring of flowers on the sand shows the entrance, as on the other maps. When you leave the village, you go back to the desert map.");
     GroupEnd();
 }

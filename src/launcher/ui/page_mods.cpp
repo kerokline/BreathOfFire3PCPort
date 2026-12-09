@@ -14,7 +14,10 @@
 // ModRow have its keys). A mod the install cannot play is grey in the list
 // with its reason (the owner's rule, 2026-10-10). A mod that is on or off as a
 // whole (table-edit, disc-patch) has a check box at the left of its row (the
-// owner's call, 2026-11-11): ticked unless mods_off= names it.
+// owner's call, 2026-11-11): ticked unless mods_off= names it. While the
+// Achievements page's Ranked run box is ticked and can be used
+// (Pages::ranked_on), such a mod that changes more than text is grey and its
+// box does nothing (the owner's call of 2026-12-09, DIV-0255); mods_off= stays.
 #include "launcher/ui/pages.h"
 
 #include "common/home.h"
@@ -44,6 +47,9 @@ struct ModRow {
     bool unverified = false;   // a patch that is not in the release's list of known mods (docs/mods.md 12)
     std::string known_now;     // the mod this release knows that patch as, when it does
     std::vector<std::string> languages;
+    // The mod changes text and nothing else (ConfigModTextOnly, asked when the
+    // list is made): it stays on in a ranked run.
+    bool text_only = false;
 };
 
 // What the player is told about such a patch (the owner's words, 2026-11-13).
@@ -99,6 +105,8 @@ std::string ModRowText(const ModsState& s, const std::string& language, const Mo
             for (const std::string& t : r.languages)
                 if (t != r.language) tags += " or " + t;
             state = "built; only with " + tags + " text";
+        } else if (ModOnOff(r) && s.p && s.p->ranked_on && !r.text_only) {
+            state = "built: off (Ranked is on)";
         } else if (ModOnOff(r)) {
             state = ConfigListHas(s.off, r.id) ? "built: off" : "built: on";
             greyed = false;
@@ -236,6 +244,8 @@ void ModsOnLine(ModsState& s, Job job, const std::string& line) {
                           JsonString(line, "carries"), JsonString(line, "lacks"), JsonStrings(line, "behaviours"),
                           JsonStrings(line, "missing"), JsonTrue(line, "unverified"), JsonString(line, "known_now"),
                           JsonStrings(line, "languages")});
+        ModRow& r = s.rows.back();
+        r.text_only = ConfigModTextOnly(r.kind, r.id, !r.behaviours.empty(), ConfigCacheRoot(*s.p->cfg));
         return;
     }
     if (job == kModAdd && IsJsonObject(line)) {

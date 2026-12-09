@@ -3955,6 +3955,19 @@ designed in rather than bolted on.
   speed itself, which F1 also sets, so a player's x2 was held at x1 for up
   to two minutes whenever a track started. Now a flag only `BOF3X_SPEED`
   sets and F1 clears (`g_speed_scripted`, `win_main.cpp`).
+- **Amended 2026-12-09 (the owner's call): F1's speed is x1 while a scene
+  waits on a jingle or a voice.** Audio plays in wall time, so at x2 such a
+  wait lasts twice the logic frames, and a ranked run's clock counts logic
+  frames (DIV-0255). In each pass after one in which the game asked
+  `Sound_StreamDone` and was told "not ended", the loop runs at the
+  ordinary period (`RunSpeed_StreamWaited`, `RunSpeed_TakeWaited`;
+  `src/hook/run_speed.h`). A stream that only plays holds nothing, so the
+  two-minute hold of 2026-10-05 does not come back. The overlay text and
+  `g_speed` do not change: x2 is back in the pass after the wait ends.
+  **Not covered:** the frames of a jingle before its scene starts to ask
+  (the inn counts 150 frames first, at x2), and any other wait on wall
+  time. With `BOF3X_ORIGINAL=Sound_StreamDone` (the hosted build) nothing
+  is noted and nothing is held. **Verification:** built; not run in play.
 - **Verification:** 2026-09-24. An attract run with F1 posted to the window
   at 75 s (`analysis/attract/f1_speed.log`): 31.0 drawn / 31.0 logic a
   second before, then `DIV-0048 speed x2 (F1) at Frame_Counter 1857` and
@@ -19645,7 +19658,17 @@ designed in rather than bolted on.
 - **New behaviour:** the Ranked option (the launcher's `ranked=1`, handed
   over as `BOF3X_RANKED=1` with Recomp Achievements; off by default). With
   it on the launcher gives the game no cheat and shows the Cheats pages
-  grey. In the game, a New Game started with it on writes a mark of ours,
+  grey. **Amended 2026-12-09 (the owner's call):** it also gives the game
+  neither of the two extras that change play (DIV-0179's blue skill name,
+  DIV-0204's desert entrance) and no mod that changes more than text: a
+  table-edit mod, and a disc-patch mod that needs a behaviour or whose
+  build made a layer `mod-<id>` (`ConfigModTextOnly`). They are grey on
+  the Extras and Mods pages. The ini's lines stay as they are, so the box
+  off brings them back. A reading row (furigana), a second language and a
+  disc-patch mod of text alone stay on. In the game, with one of them set
+  by hand in the environment, Ranked is not usable (`RankedHold`: the two
+  variables, or a `mod-` layer in `BOF3X_OPT` that is no text layer), as
+  with a cheat. In the game, a New Game started with it on writes a mark of ours,
   `+0x1042` = 1; while the block in play carries the mark, `+0x1043` (4
   bytes) counts logic frames; a save written from it carries a keyed tag
   at `+0x1047` (8 bytes: HMAC-SHA256 of the block under the release's key,
@@ -19670,7 +19693,9 @@ designed in rather than bolted on.
   with a right tag loads as ranked, fight 16's unlock is not Casual, and
   the save the recipe writes carries the mark, the count and a tag that an
   outside HMAC agrees with. Not run: a ranked New Game itself; a quickload
-  in a ranked run; the launcher's pages on screen.
+  in a ranked run; the launcher's pages on screen. The amendment:
+  `config_tests` (the hand-over with and without Ranked, the mods' layers,
+  `ConfigModTextOnly`); the game's `RankedHold` was built and not run.
 - **Reversible?** Yes: the box off, `BOF3X_RANKED` unset. A save that
   carries the mark loads as a Casual one then, and the mark leaves it.
 - **Switch:** ini:ranked=1

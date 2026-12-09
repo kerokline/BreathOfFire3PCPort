@@ -507,11 +507,18 @@ extern "C" void __cdecl Sound_LoadStream(unsigned id) {
 // DIVERGENCE DIV-0129: 1 while the last stream's file could not be opened.
 // DIVERGENCE DIV-0177: 1 for a kind-0 jingle once its song has been started
 // again - the music ring plays the song now, not the jingle.
+//
+// DIV-0048 as amended 2026-12-09: an answer of 0 is noted for the loop
+// (run_speed.h), which holds F1's double speed while a scene waits on the
+// stream. The answer is as before.
 extern "C" int __cdecl Sound_StreamDone(void) {
     if (save_menu::g_stream_missing) return 1;  // DIV-0129
-    if (SaveMenu_StreamKind != 0) return save_menu::g.voice_playing() ^ 1;
-    if (sound_in::JingleOver()) return 1;  // DIV-0177
-    return save_menu::g.music_playing() ^ 1;
+    int done;
+    if (SaveMenu_StreamKind != 0) done = save_menu::g.voice_playing() ^ 1;
+    else if (sound_in::JingleOver()) return 1;  // DIV-0177
+    else done = save_menu::g.music_playing() ^ 1;
+    if (done == 0) bof3::RunSpeed_StreamWaited();
+    return done;
 }
 
 #pragma clang attribute pop

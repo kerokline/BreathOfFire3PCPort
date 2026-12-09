@@ -225,8 +225,9 @@ int g_speed = 1;
 
 // True while the speed is the one BOF3X_SPEED started the run at: only then
 // does the loop hold x1 for a playing stream (run_speed.h - tooling, for runs
-// nobody hears). F1 clears it, so a player's x2 is never held (round
-// thirteen's review, item 1).
+// nobody hears). F1 clears it: a player's x2 is held only in the frames a
+// scene waits on the stream (DIV-0048 as amended 2026-12-09), not for a
+// stream that plays (round thirteen's review, item 1).
 bool g_speed_scripted = false;
 
 // BOF3X_LATE_EVERY=<n> (tooling): the pass at each Frame_Counter that is n - 1
@@ -819,8 +820,13 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
                 // While a stream plays the loop runs at the ordinary period (run_speed.h).
                 // A hold of two minutes is no jingle - looping music has the
                 // buffer the stream had - and is dropped.
-                bool stream_hold = g_speed_scripted && bof3::RunSpeed_StreamPlaying();
-                stream_hold_frames = stream_hold ? stream_hold_frames + 1 : 0;
+                // F1's speed: the ordinary period only while the game waits on the stream - it
+                // asked in the pass before and was told "not ended" (DIV-0048 as amended
+                // 2026-12-09). Such a wait is as long as the scene makes it, so the
+                // two-minute drop below is the scripted hold's alone.
+                const bool waited = bof3::RunSpeed_TakeWaited();
+                bool stream_hold = g_speed_scripted ? bof3::RunSpeed_StreamPlaying() : (g_speed != 1 && waited);
+                stream_hold_frames = stream_hold && g_speed_scripted ? stream_hold_frames + 1 : 0;
                 if (stream_hold_frames > 3600) {
                     bof3::Log("DIV-0048    BOF3X_SPEED: a stream still playing after 3600 frames at Frame_Counter %u; held no longer",
                               static_cast<std::uint32_t>(Frame_Counter));
