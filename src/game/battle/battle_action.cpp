@@ -7,6 +7,7 @@
 #include <initializer_list>
 
 #include "bof3/symbols.gen.h"
+#include "game/achievements/achievements.h"
 #include "game/battle/battle_action_callees.h"
 #include "game/battle_actions.h"
 #include "game/battle_actions_callees.h"
@@ -1560,6 +1561,8 @@ extern "C" __attribute__((disable_tail_calls)) void __cdecl BattleRoundEnd_Check
     for (unsigned i = 0; i < members; ++i) MemberBattleTurnSteps(i)[battle_turn_steps::at::kFlags + 1] &= 0x7F;
     for (unsigned i = 0; i < enemies; ++i) move_script::At(::bof3::Img(Battle_Enemies_addr) + i * battle_turn_steps::at::kEnemyStride)[battle_turn_steps::at::kEFlags + 1] &= 0x7F;
     move_script::SetLong(move_script::At(::bof3::Img(battle_turn_steps::at::kRounds.v)), static_cast<std::int32_t>(static_cast<std::uint32_t>(move_script::Long(move_script::At(::bof3::Img(battle_turn_steps::at::kRounds.v)))) + 1));
+    // IDEAS I76: the round now starting, for the event that keys on it (no change to the battle)
+    bof3::Achievements_RoundCounted(static_cast<std::uint32_t>(move_script::Long(move_script::At(::bof3::Img(battle_turn_steps::at::kRounds.v)))));
     BattlePhases_B7A = 0;
     battle_turn_steps::g.tick_counters();
     BattleE4_Step2 = 0;

@@ -55,4 +55,10 @@ void Achievements_Event(const char* name);
 // fight_won_<id> for an event fight won.
 void Achievements_BattleOver(unsigned event_id, unsigned end_flags);
 
+// The battle's round counter (0x904B90, 1 in the first round) was counted up
+// to `round`, at a round's end (BattleTurnSteps' round step). Fires
+// fight_22_round_10 when event fight 22's tenth round starts: the round the
+// fight's enemy data has an AI row for (condition 0x14, EnemyAI_ChooseActions).
+void Achievements_RoundCounted(unsigned round);
+
 }  // namespace bof3

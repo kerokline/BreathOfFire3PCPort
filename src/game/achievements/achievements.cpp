@@ -415,6 +415,10 @@ constexpr std::uint32_t kBoardBattles = 3;        // the save's battle count, +0
 constexpr std::uint32_t kBoardMyriaRounds = 4;    // battle_phases::at::kTurnCounter, 1 in the first round
 constexpr unsigned kBattleCountAt = 0x754;
 
+// Draft 2's "Surprisingly Tough": event fight 22 reaches its tenth round.
+constexpr unsigned kGarrArenaFight = 22;
+constexpr unsigned kGarrRounds = 10;
+
 std::int32_t BoardValue(std::uint64_t v) { return v > 0x7FFFFFFFu ? 0x7FFFFFFF : static_cast<std::int32_t>(v); }
 
 void Board(std::uint32_t id, std::int32_t value, const char* what) {
@@ -435,6 +439,11 @@ void ReportBoards() {
 }
 
 }  // namespace
+
+void Achievements_RoundCounted(unsigned round) {
+    if (!g_on || EventBattle_Id != kGarrArenaFight || round != kGarrRounds) return;
+    Event("fight_22_round_10");
+}
 
 void Achievements_BattleOver(unsigned event_id, unsigned end_flags) {
     if (!g_on || event_id == 0 || !(end_flags & 2)) return;

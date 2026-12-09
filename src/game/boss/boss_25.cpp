@@ -5,6 +5,7 @@
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
+#include "game/achievements/achievements.h"
 #include "game/boss/boss_25_callees.h"
 #include "game/boss_harness.h"
 #include "game/boss_se_callees.h"
@@ -381,6 +382,8 @@ extern "C" void __cdecl Boss27_End(void) {
         BH_CALL(Sprite_PoseFromSet)(pose, At(::bof3::Img(boss_sf::at::kPoseSet.v)), 0x1800);
     }
     const unsigned char script = BossSe_Script;
+    // IDEAS I76: enemy 1 (Zig) fell and no member's turn ended the fight (Boss27_Event's bits 1 and 2)
+    if ((script & 6) == 2) bof3::Achievements_Event("fight_27_enemy_1_fell");
     if (script & 1) MoveScript_PartyRecords[0x65] = 0xF;
     if (script & 2) MoveScript_PartyRecords[0x65] = 7;
     if (script & 4) MoveScript_PartyRecords[0x65] = 0x14;

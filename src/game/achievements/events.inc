@@ -53,6 +53,8 @@ ACH_EVENT(ending_power)     // Scena15_Run5 step 0xE: the other answer's ending,
 ACH_EVENT(logs_20)          // EffectKind55_Finish: 20 or more logs when the clock ends
 ACH_EVENT(highlow_won)      // CommuHiLo_Payout: the fourth card turned and the round not lost
 ACH_EVENT(numbers_won)      // CommuHitBlow_Score: three hits
+ACH_EVENT(fight_22_round_10)        // Achievements_RoundCounted: event fight 22's round counter reaches 10
+ACH_EVENT(fight_27_enemy_1_fell)    // Boss27_End: enemy 1 fell (script bit 1) with no member's turn (bit 2 clear)
 
 // Items (draft 1, 5, 8): key item 1; category 3 item 0x33; category 1 item 25.
 ACH_KEY_ITEM(key_item, 1)

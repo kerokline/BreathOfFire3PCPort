@@ -655,6 +655,30 @@
    "description": "Defeat a Berserker.",
    "points": 10,
    "event": "enemy_kind_180"
+  },
+  {
+   "id": 90,
+   "title": "My Hero",
+   "description": "Win the fight with Balio and Sunder in the Wyndian Dungeon.",
+   "points": 10,
+   "type": "missable",
+   "event": "fight_won_16"
+  },
+  {
+   "id": 91,
+   "title": "Surprisingly Tough",
+   "description": "Last 10 turns against Garr in the arena.",
+   "points": 10,
+   "type": "missable",
+   "event": "fight_22_round_10"
+  },
+  {
+   "id": 92,
+   "title": "Excellent Trainer",
+   "description": "Let Beyd defeat Zig with no help from your party.",
+   "points": 10,
+   "type": "missable",
+   "event": "fight_27_enemy_1_fell"
   }
  ],
  "leaderboards": [
