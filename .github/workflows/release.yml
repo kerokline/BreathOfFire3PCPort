@@ -36,6 +36,15 @@
 # build, not beside it. DXVK-native is built from its
 # pinned source in every release run, with no DXVK cache, so the notices
 # make_release.py copies come from the tree the libraries were built from.
+#
+# The ARM64 Linux tarball (the owner, 2026-12-09, after the Pi's runs of
+# docs/arm64-linux-round.md and the Switch's of the Android round): job
+# `linux` is a matrix of two, x86_64 on ubuntu-24.04 and aarch64 on
+# ubuntu-24.04-arm (GitHub's ARM64 runner, native as build.yml's
+# linux-aarch64 job is), each with its preset (BOF3X_LINUX_PRESET), so
+# bof3x-<tag>-linux-aarch64.tar.gz and its symbols zip go on the release
+# beside the x86_64 ones, attested the same way. Either leg failing blocks
+# the release, as the x86_64 one alone did.
 name: Release
 
 on:
@@ -51,9 +60,10 @@ on:
 permissions:
   contents: write
 
-# Concurrency is per job, not for the workflow: the two build jobs share a
-# group that a newer push to main cancels (a tag's never), and job `publish`
-# has a group that never cancels (below).
+# Concurrency is per job, not for the workflow: the build jobs (`release`
+# and each leg of `linux`, a group each) are cancelled by a newer push to
+# main (a tag's never), and job `publish` has a group that never cancels
+# (below).
 
 env:
   # Keep in step with build.yml (docs/SCAFFOLDING.md section 4).
@@ -165,7 +175,7 @@ jobs:
           set -euo pipefail
           python tools/strip_symbols.py --build build --out "build/release/bof3x-$TAG-win-symbols.zip"
           python tools/strip_symbols.py --build build-x86_64 --out "build/release/bof3x-$TAG-win-x64-symbols.zip"
-          echo "SYMBOLS=build/release/bof3x-$TAG-win-symbols.zip build/release/bof3x-$TAG-win-x64-symbols.zip build/release/bof3x-$TAG-linux-x86_64-symbols.zip" >> "$GITHUB_ENV"
+          echo "SYMBOLS=build/release/bof3x-$TAG-win-symbols.zip build/release/bof3x-$TAG-win-x64-symbols.zip build/release/bof3x-$TAG-linux-x86_64-symbols.zip build/release/bof3x-$TAG-linux-aarch64-symbols.zip" >> "$GITHUB_ENV"
 
       # Authenticode (2026-10-16, docs/releases/README.md "Signing"): the three
       # binaries of each width are signed with the owner's Azure Trusted
@@ -258,18 +268,22 @@ jobs:
             echo "data/furigana/readings.toml is not in this commit: no furigana mod zip"
           fi
 
-      # The tarball job `linux` made and its symbols zip, beside the zips.
-      - name: Fetch the Linux tarball
+      # The tarballs job `linux` made (x86_64 and aarch64) and their symbols
+      # zips, beside the zips.
+      - name: Fetch the Linux tarballs
         uses: actions/download-artifact@v8
         with:
-          name: linux-tarball
+          pattern: linux-tarball-*
+          merge-multiple: true
           path: build/release
 
-      - name: The Linux tarball is there
+      - name: The Linux tarballs are there
         run: |
           set -euo pipefail
-          test -s "build/release/bof3x-$TAG-linux-x86_64.tar.gz"
-          tar -tzf "build/release/bof3x-$TAG-linux-x86_64.tar.gz" > /dev/null
+          for arch in x86_64 aarch64; do
+            test -s "build/release/bof3x-$TAG-linux-$arch.tar.gz"
+            tar -tzf "build/release/bof3x-$TAG-linux-$arch.tar.gz" > /dev/null
+          done
           for z in $SYMBOLS; do test -s "$z"; python -m zipfile -l "$z" > /dev/null; done
 
       # The files to job `publish`, which a newer push does not cancel.
@@ -283,12 +297,26 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # The Linux tarball, built before the `release` job, which needs it.
+  # The Linux tarballs, built before the `release` job, which needs them: one
+  # leg for each architecture, on a runner of that architecture.
   linux:
-    name: ${{ github.ref_type == 'branch' && 'Latest build' || 'Draft release' }} (Linux tarball)
-    runs-on: ubuntu-24.04
+    name: ${{ github.ref_type == 'branch' && 'Latest build' || 'Draft release' }} (Linux tarball, ${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    env:
+      # .github/scripts/linux-build.sh builds and reads build-<preset>/.
+      BOF3X_LINUX_PRESET: linux-${{ matrix.arch }}
+      ARCH: ${{ matrix.arch }}
+    # One group for each leg: one group for both would make the second leg
+    # wait for the first, or cancel it on a push to main.
     concurrency:
-      group: release-build-${{ github.ref }}
+      group: release-build-${{ github.ref }}-linux-${{ matrix.arch }}
       cancel-in-progress: ${{ github.ref_type == 'branch' }}
     # This job's own permissions (they replace the workflow's): the checkout,
     # and what actions/attest needs to sign and store the attestation.
@@ -342,7 +370,7 @@ jobs:
       - name: Check the ELFs and their libraries
         run: .github/scripts/linux-build.sh check
 
-      # The ELF's start with no game data, as build.yml's job: a based ELF that
+      # The ELF's start with no game data, as build.yml's jobs: a based ELF that
       # does not reach its first read of game data is not released.
       - name: The ELF's start with no game data
         run: .github/scripts/linux-build.sh start
@@ -352,39 +380,39 @@ jobs:
       # log's "build:" line prints it).
       - name: Keep the symbols, strip the binaries
         run: |
-          python tools/strip_symbols.py --linux --build build-linux-x86_64 \
-            --out "build/release/bof3x-$TAG-linux-x86_64-symbols.zip"
+          python tools/strip_symbols.py --linux --build "build-linux-$ARCH" \
+            --out "build/release/bof3x-$TAG-linux-$ARCH-symbols.zip"
 
       # The ELF, the launcher, the three libraries, the importer and its data,
       # the notices; no Python and no game data (the script checks).
       - name: Lay out the tarball
         run: |
           set -euo pipefail
-          python tools/make_release.py --linux --version "$VERSION" --build build-linux-x86_64 \
-            --out "build/release/bof3x-$TAG-linux-x86_64.tar.gz"
-          tar -tvzf "build/release/bof3x-$TAG-linux-x86_64.tar.gz" | awk '$1 ~ /^-rwx/ {print $1, $6}'
+          python tools/make_release.py --linux --version "$VERSION" --build "build-linux-$ARCH" \
+            --out "build/release/bof3x-$TAG-linux-$ARCH.tar.gz"
+          tar -tvzf "build/release/bof3x-$TAG-linux-$ARCH.tar.gz" | awk '$1 ~ /^-rwx/ {print $1, $6}'
 
       # The tarball's signature (the owner, 2026-11-22): a SLSA build
       # provenance attestation over the file's sha256, signed with a Sigstore
       # certificate issued to this workflow run and kept by GitHub for the
       # repository. A player checks a download with
-      #   gh attestation verify bof3x-<tag>-linux-x86_64.tar.gz --repo <owner>/<repository>
+      #   gh attestation verify bof3x-<tag>-linux-<arch>.tar.gz --repo <owner>/<repository>
       # A failure here fails the job, so no release goes out with an unsigned
       # tarball.
       - name: Attest the tarball
         uses: actions/attest@v4
         with:
-          subject-path: build/release/bof3x-${{ env.TAG }}-linux-x86_64.tar.gz
+          subject-path: build/release/bof3x-${{ env.TAG }}-linux-${{ matrix.arch }}.tar.gz
 
       # A .tar.gz keeps the files' modes inside it; the artifact's own zip
       # only carries it to the next job.
       - name: Hand the tarball to the release job
         uses: actions/upload-artifact@v7
         with:
-          name: linux-tarball
+          name: linux-tarball-${{ matrix.arch }}
           path: |
-            build/release/bof3x-${{ env.TAG }}-linux-x86_64.tar.gz
-            build/release/bof3x-${{ env.TAG }}-linux-x86_64-symbols.zip
+            build/release/bof3x-${{ env.TAG }}-linux-${{ matrix.arch }}.tar.gz
+            build/release/bof3x-${{ env.TAG }}-linux-${{ matrix.arch }}-symbols.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -433,10 +461,12 @@ jobs:
           set -euo pipefail
           ls -l build/release
           symbols=""
-          for f in "bof3x-$TAG-win.zip" "bof3x-$TAG-win-x64.zip" "bof3x-$TAG-linux-x86_64.tar.gz"; do
+          for f in "bof3x-$TAG-win.zip" "bof3x-$TAG-win-x64.zip" "bof3x-$TAG-linux-x86_64.tar.gz" \
+                   "bof3x-$TAG-linux-aarch64.tar.gz"; do
             test -s "build/release/$f"
           done
-          for f in "bof3x-$TAG-win-symbols.zip" "bof3x-$TAG-win-x64-symbols.zip" "bof3x-$TAG-linux-x86_64-symbols.zip"; do
+          for f in "bof3x-$TAG-win-symbols.zip" "bof3x-$TAG-win-x64-symbols.zip" "bof3x-$TAG-linux-x86_64-symbols.zip" \
+                   "bof3x-$TAG-linux-aarch64-symbols.zip"; do
             test -s "build/release/$f"
             symbols="$symbols build/release/$f"
           done
@@ -468,8 +498,8 @@ jobs:
         run: |
           set -euo pipefail
           gh release create "$TAG" "build/release/bof3x-$TAG-win.zip" "build/release/bof3x-$TAG-win-x64.zip" \
-            "build/release/bof3x-$TAG-linux-x86_64.tar.gz" ${MOD_ZIPS:-} $SYMBOLS \
-            --draft --prerelease --verify-tag \
+            "build/release/bof3x-$TAG-linux-x86_64.tar.gz" "build/release/bof3x-$TAG-linux-aarch64.tar.gz" \
+            ${MOD_ZIPS:-} $SYMBOLS --draft --prerelease --verify-tag \
             --title "Breath of Fire III - bof3x $TAG" \
             --notes-file "docs/releases/$TAG.md"
 
@@ -496,14 +526,17 @@ jobs:
             echo "\`bof3x-latest-win-x64.zip\` is a 64-bit build of the same files."
             echo
             echo "Linux (x86_64): \`bof3x-latest-linux-x86_64.tar.gz\`. Unpack it and run \`./bof3x-launcher\`."
-            echo "It needs Python 3 and a Vulkan 1.3 driver from the system (README, the Linux section)."
+            echo "Linux (ARM64): \`bof3x-latest-linux-aarch64.tar.gz\`, the same files for 64-bit ARM computers"
+            echo "such as the Raspberry Pi 4."
+            echo "Both need Python 3 and a Vulkan 1.3 driver from the system (README, the Linux section)."
             echo
             echo "The files with \`-symbols.zip\` in the name are for developers. They hold the debug"
             echo "information of the programs. You do not need them to play."
           } > "$notes"
           if gh release view latest >/dev/null 2>&1; then
             gh release upload latest "build/release/bof3x-latest-win.zip" "build/release/bof3x-latest-win-x64.zip" \
-              "build/release/bof3x-latest-linux-x86_64.tar.gz" ${MOD_ZIPS:-} $SYMBOLS --clobber
+              "build/release/bof3x-latest-linux-x86_64.tar.gz" "build/release/bof3x-latest-linux-aarch64.tar.gz" \
+              ${MOD_ZIPS:-} $SYMBOLS --clobber
             git tag -f latest "$GITHUB_SHA"
             git push -f origin latest
             gh release edit latest --prerelease --latest=false --title "Latest build (main)" --notes-file "$notes"
@@ -511,8 +544,8 @@ jobs:
             git tag -f latest "$GITHUB_SHA"
             git push -f origin latest
             gh release create latest "build/release/bof3x-latest-win.zip" "build/release/bof3x-latest-win-x64.zip" \
-              "build/release/bof3x-latest-linux-x86_64.tar.gz" ${MOD_ZIPS:-} $SYMBOLS \
-              --prerelease --latest=false --verify-tag --title "Latest build (main)" --notes-file "$notes"
+              "build/release/bof3x-latest-linux-x86_64.tar.gz" "build/release/bof3x-latest-linux-aarch64.tar.gz" \
+              ${MOD_ZIPS:-} $SYMBOLS --prerelease --latest=false --verify-tag --title "Latest build (main)" --notes-file "$notes"
           fi
 
   # The Android APK (docs/android-round.md, section 6, call 5): the game's

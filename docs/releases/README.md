@@ -110,8 +110,8 @@ So `release.yml` runs `tools/strip_symbols.py` in both jobs, after the build
 and **before the signing** (a strip after Authenticode breaks the signature):
 
 - each binary **as built** goes into a symbols zip, an asset beside the
-  downloads: `bof3x-<tag>-win-symbols.zip`, `-win-x64-symbols.zip` and
-  `-linux-x86_64-symbols.zip`;
+  downloads: `bof3x-<tag>-win-symbols.zip`, `-win-x64-symbols.zip`,
+  `-linux-x86_64-symbols.zip` and `-linux-aarch64-symbols.zip`;
 - the build's own file is then stripped of its `.debug_*` sections
   (`strip --strip-debug`: the symbol table stays).
 
@@ -241,6 +241,20 @@ gh attestation verify bof3x-<tag>-linux-x86_64.tar.gz --repo kerokline/BreathOfF
 It passes only for a file this repository's workflow built, byte for byte.
 The Windows zips are not attested; their binaries carry Authenticode. If the
 attestation step fails, the Linux job fails and there is no release.
+
+**The ARM64 tarball (2026-12-09, the owner's call; after the Pi's runs of
+[`../arm64-linux-round.md`](../arm64-linux-round.md) and the arm64 code's
+runs on the Switch).** Job `linux` is a matrix of two legs: `x86_64` on
+`ubuntu-24.04` and `aarch64` on `ubuntu-24.04-arm`, GitHub's ARM64 runner,
+native as `build.yml`'s `linux-aarch64` job is. Each leg sets
+`BOF3X_LINUX_PRESET=linux-<arch>`, so `linux-build.sh` builds
+`build-linux-<arch>/`, and runs the same steps and the same lines with that
+folder. `make_release.py --linux` reads the architecture from the ELF's
+`e_machine` and names the tarball, its folder and its README after it
+(`bof3x-<tag>-linux-aarch64.tar.gz`; the program loader it accepts is
+`ld-linux-aarch64.so.1` there). Each leg attests its own tarball, and either
+leg failing blocks the release. To check the ARM64 download, give its name
+to the `gh attestation verify` line above.
 
 **In `release.yml`** (since 2026-11-22; first run for a tag at
 `v0.1.0-beta.2`): job `linux`

@@ -45,7 +45,10 @@ The Linux tarball (docs/linux-round.md, group D2; section 6, calls 3 and 5):
 
 writes bof3x-V-linux-x86_64.tar.gz from the linux-x86_64 preset's build (the
 based ELF, linked PIE, since docs/wide-image-stage-d.md WD1-l: a narrow,
-non-PIE ELF left in an older build folder is refused), one
+non-PIE ELF left in an older build folder is refused). The architecture is
+read from the ELF's e_machine: --build build-linux-aarch64 (the
+linux-aarch64 preset, docs/arm64-linux-round.md) writes
+bof3x-V-linux-aarch64.tar.gz, the same layout with an ARM64 README. One
 folder of the same name inside it, portable as the zip is (the home is the
 executable's folder):
 
@@ -449,8 +452,23 @@ LINUX_PROGRAMS = ("bof3x", "bof3x-launcher")
 # Libraries a player's system holds (glibc, the C++ runtime): the one kind
 # of NEEDED name allowed that the folder does not hold. Anything else is a
 # library the tarball would need and does not carry, and the script stops.
-LINUX_SYSTEM_LIBS = ("libc.so.6", "libm.so.6", "libstdc++.so.6", "libgcc_s.so.1", "ld-linux-x86-64.so.2",
-                     "libdl.so.2", "libpthread.so.0", "librt.so.1")
+LINUX_SYSTEM_LIBS = ("libc.so.6", "libm.so.6", "libstdc++.so.6", "libgcc_s.so.1", "libdl.so.2", "libpthread.so.0",
+                     "librt.so.1")
+# The two architectures a tarball is made for, by the ELF's e_machine: the
+# name in the file names (the preset's), the README's words, and the
+# program loader, the one system library whose name differs.
+LINUX_ARCHES = {
+    62: {"arch": "x86_64", "words": "x86-64", "system": "x86-64", "loader": "ld-linux-x86-64.so.2",
+         "tested": "This is the first Linux build. It ran only on a computer with no screen and\n"
+                   "with a software graphics driver. Nobody has played it on a graphics card or\n"
+                   "heard its sound yet. Please tell us what you see.\n"},
+    183: {"arch": "aarch64", "words": "ARM64 (aarch64)", "system": "ARM64", "loader": "ld-linux-aarch64.so.1",
+          "tested": "This is the first ARM64 Linux build. It ran on a Raspberry Pi 4 (Debian 13,\n"
+                    "the Mesa V3DV Vulkan driver). On the Pi 4 the game uses the SDL GPU\n"
+                    "renderer, because that graphics chip cannot run DXVK. The launcher\n"
+                    "starts the game with the first renderer that can start. Please tell us what\n"
+                    "you see on other ARM64 computers.\n"},
+}
 # The notices of the third-party work in the two shipped libraries the zip
 # does not have, from the trees the build fetched (docs/THIRD_PARTY.md
 # sections 2 and 8): (folder in licenses/, tree, the file in it, a text the
@@ -561,20 +579,17 @@ def requirement_names(path):
     return names
 
 
-README_LINUX = """Breath of Fire III - bof3x {version} ({stage}), Linux x86-64
-=================================================================
+README_LINUX = """Breath of Fire III - bof3x {version} ({stage}), Linux {words}
+{rule}
 
 A renovation of the 2001 PC port of Breath of Fire III. This download holds
 no game data. You supply your own copy of the game.
 
-This is the first Linux build. It ran only on a computer with no screen and
-with a software graphics driver. Nobody has played it on a graphics card or
-heard its sound yet. Please tell us what you see.
-
+{tested}
 What you need
 -------------
 
-- A 64-bit Linux system (x86-64) with {glibc} or newer and the GNU C++
+- A 64-bit Linux system ({system}) with {glibc} or newer and the GNU C++
   library with {glibcxx} or newer.
 - A Vulkan 1.3 graphics driver (Mesa or your graphics card's driver).
 - X11 or Wayland.
@@ -589,8 +604,8 @@ How to start
 ------------
 
 1. Extract this folder to a place you can write to, e.g. ~/Games:
-     tar -xzf bof3x-*-linux-x86_64.tar.gz -C ~/Games
-2. Open a terminal in the folder bof3x-{version}-linux-x86_64.
+     tar -xzf bof3x-*-linux-{arch}.tar.gz -C ~/Games
+2. Open a terminal in the folder bof3x-{version}-linux-{arch}.
 3. Make a Python environment for the setup in runtime/python:
      python3 -m venv runtime/python
      runtime/python/bin/pip install -r runtime/tools/requirements.txt
@@ -641,17 +656,25 @@ def main_linux(a):
                          "without it waits on call 7 of docs/sdl-gpu-s4-s5-round.md. Use a default build." % build)
     missing = [f for f in LINUX_BUILD_FILES if not os.path.isfile(os.path.join(build, f))]
     if missing:
-        raise SystemExit("%s lacks %s: build first, on Linux (cmake --preset linux-x86_64 && cmake --build %s)"
-                         % (build, ", ".join(missing), os.path.basename(os.path.normpath(build))))
+        folder = os.path.basename(os.path.normpath(build))
+        preset = folder[len("build-"):] if folder.startswith("build-linux-") else "linux-x86_64"
+        raise SystemExit("%s lacks %s: build first, on Linux (cmake --preset %s && cmake --build %s)"
+                         % (build, ", ".join(missing), preset, folder))
     # The based ELF only (docs/wide-image-stage-d.md WD1-l): type ET_DYN (3) at
     # e_type, offset 16 of the ELF header. The narrow ELF of a build folder
     # configured before the flip is ET_EXEC (2), linked at 0x10000000.
     with open(os.path.join(build, "bof3x"), "rb") as f:
-        head = f.read(18)
+        head = f.read(20)
     if head[:4] != b"\x7fELF" or int.from_bytes(head[16:18], "little") != 3:
         raise SystemExit("%s/bof3x is not the based ELF (an ELF of type DYN, linked PIE): configure again with the "
-                         "linux-x86_64 preset (BOF3X_BASED ON) and build" % build)
-    name = "bof3x-%s-linux-x86_64" % a.version
+                         "linux-x86_64 or linux-aarch64 preset (BOF3X_BASED ON) and build" % build)
+    # The architecture, from e_machine (offset 18): it names the tarball.
+    machine = int.from_bytes(head[18:20], "little")
+    if machine not in LINUX_ARCHES:
+        raise SystemExit("%s/bof3x: e_machine %d is neither x86-64 (62) nor aarch64 (183)" % (build, machine))
+    arch = LINUX_ARCHES[machine]
+    system_libs = LINUX_SYSTEM_LIBS + (arch["loader"],)
+    name = "bof3x-%s-linux-%s" % (a.version, arch["arch"])
     out = os.path.abspath(a.out or os.path.join(ROOT, "build", "release", name + ".tar.gz"))
 
     # The tag the ELF carries (src/version.h.in BOF3X_VERSION_TAG; a quicksave's
@@ -694,10 +717,11 @@ def main_linux(a):
             raise SystemExit("%s: RUNPATH %s, RPATH %s - the release needs RUNPATH $ORIGIN alone "
                              "(cmake/linux_target.cmake)" % (f, runpath or "none", rpath or "none"))
     for f, (needed, _, _, _) in elf.items():
-        foreign = [n for n in needed if n not in LINUX_BUILD_FILES and n not in LINUX_SYSTEM_LIBS]
+        foreign = [n for n in needed if n not in LINUX_BUILD_FILES and n not in system_libs]
         if foreign:
-            raise SystemExit("%s needs %s, which the tarball does not hold and LINUX_SYSTEM_LIBS does not name"
-                             % (f, ", ".join(foreign)))
+            raise SystemExit("%s needs %s, which the tarball does not hold and LINUX_SYSTEM_LIBS (with the %s "
+                             "loader) does not name"
+                             % (f, ", ".join(foreign), arch["arch"]))
         # A bundled library a library needs must be loaded already by the
         # programs (their RUNPATH does not reach a library's own NEEDED).
         if f not in LINUX_PROGRAMS:
@@ -756,8 +780,11 @@ def main_linux(a):
             os.makedirs(os.path.dirname(t), exist_ok=True)
             (shutil.copytree if os.path.isdir(s) else shutil.copyfile)(s, t)
         with open(os.path.join(top, "README.txt"), "w", encoding="utf-8", newline="\n") as f:
+            title = "Breath of Fire III - bof3x %s (%s), Linux %s" % (a.version, stage_word, arch["words"])
             f.write(README_LINUX.format(version=a.version, stage=stage_word, stage_note=stage_note,
-                                        glibc=glibc.replace("GLIBC_", "glibc "), glibcxx=glibcxx))
+                                        glibc=glibc.replace("GLIBC_", "glibc "), glibcxx=glibcxx,
+                                        words=arch["words"], system=arch["system"], arch=arch["arch"], tested=arch["tested"],
+                                        rule="=" * len(title)))
         bad = scan(stage)
         if bad:
             raise SystemExit("game data in the release - refusing to write it:\n  " + "\n  ".join(bad[:20]))
@@ -816,12 +843,13 @@ def main():
     ap.add_argument("--version", required=True, help="the release's tag, e.g. v0.1.0-alpha.1")
     ap.add_argument("--build", help="where cmake built the launcher (default build/; with --linux build-linux-x86_64/)")
     ap.add_argument("--out", help="the zip (default build/release/bof3x-VERSION-win.zip; with --linux "
-                                  "build/release/bof3x-VERSION-linux-x86_64.tar.gz)")
+                                  "build/release/bof3x-VERSION-linux-ARCH.tar.gz, ARCH read from the ELF)")
     ap.add_argument("--downloads", default=os.path.join(ROOT, "build", "release-downloads"),
                     help="where the pinned downloads are kept between runs")
     ap.add_argument("--stage", help="lay the release out here and keep it (default a temporary folder)")
     ap.add_argument("--linux", action="store_true",
-                    help="the Linux tarball from the linux-x86_64 preset's build, in place of the Windows zip")
+                    help="the Linux tarball from the linux-x86_64 or linux-aarch64 preset's build, in place of "
+                         "the Windows zip")
     ap.add_argument("--keep-debug", action="store_true",
                     help="take binaries that still hold debug sections (default: refuse; tools/strip_symbols.py)")
     a = ap.parse_args()

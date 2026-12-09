@@ -80,11 +80,13 @@ copies.
 As multiple people have made it through the whole game, I'm officially calling
 the builds beta now, not alpha. See the [releases page](https://github.com/kerokline/BreathOfFire3PCPort/releases) for details.
 
-Each release has three downloads:
+Each release has four downloads:
 
 - `bof3x-<version>-win.zip`: the 32-bit Windows build. Use this one on Windows.
 - `bof3x-<version>-win-x64.zip`: the 64-bit Windows build of the same files.
 - `bof3x-<version>-linux-x86_64.tar.gz`: the Linux build (see "Linux" below).
+- `bof3x-<version>-linux-aarch64.tar.gz`: the Linux build for 64-bit ARM
+  computers, such as the Raspberry Pi 4 (see "Linux" below).
 
 The `-symbols` zips are for crash reports only. You do not need them to play.
 
@@ -98,6 +100,13 @@ picture, the sound and the controls were right. On ten scripted routes it
 computes the same game as the Windows builds. Nobody has played it further,
 or on another desktop or graphics card. If you try it, please tell us what
 you see.
+
+There is also a build for 64-bit ARM Linux:
+`bof3x-<version>-linux-aarch64.tar.gz`. It ran on a Raspberry Pi 4 with
+Debian 13. On the Pi 4 the game uses the SDL GPU renderer, because that
+graphics chip cannot run DXVK; the launcher selects a renderer that can
+start. On ten scripted routes it computes the same game as the x86-64 Linux
+build. The steps below are the same for both builds.
 
 What you need:
 
