@@ -268,6 +268,7 @@ bool PcToPsx(const Block& pc, std::uint8_t* psx, std::string& why) {
 void ClearPcOnly(Block& block) {
     block[0x1040] = 0;
     block[0x1041] = 0;  // Solo_ChampionMark, ours (DIV-0228)
+    for (unsigned at = kRankedMark; at < kRankedEnd; ++at) block[at] = 0;  // the ranked run's fields, ours (DIV-0255)
     block[0x7C] = block[0x7D] = 0;
     Seal(block);
 }

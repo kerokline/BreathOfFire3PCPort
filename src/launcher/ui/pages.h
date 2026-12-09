@@ -43,6 +43,10 @@ struct Pages {
     std::vector<int> choice;
     // The Jukebox's battle-chord box: -1 untouched, 0 off, 1 on (stage P5).
     int chord = -1;
+    // Achievements: the Ranked run box is ticked and can be used, as the page
+    // shows it now (Recomp Achievements chosen there and usable; the owner's
+    // call 3 of 2026-12-09). The Cheats pages are then grey.
+    bool ranked_on = false;
     // Raised when the language, the cache folder or the preset changes: a
     // page that shows what follows them (the row above the text, the preset's
     // list, the suites, the music sources) makes it again when this differs
@@ -128,7 +132,7 @@ void VersionsOpen(Pages& p);
 void VersionsApply(Pages& p);
 void VersionsGraphicsPage(Pages& p);
 void VersionsDataPage(Pages& p);
-// Game Options, Cheats, two pages (page_cheats.cpp).
+// Game Options, Cheats, three pages (page_cheats.cpp); grey while Pages::ranked_on.
 void CheatsOpen(Pages& p);
 void CheatsApply(Pages& p);
 void CheatsPage1(Pages& p);

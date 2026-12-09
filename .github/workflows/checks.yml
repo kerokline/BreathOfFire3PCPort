@@ -112,6 +112,9 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: The achievements list against the events the game fires
+        run: python tools/achievements/check_list.py
+
       - name: Divergence and ownership ledgers
         run: python tools/ledger_check.py --verbose
 

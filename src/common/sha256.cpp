@@ -130,4 +130,37 @@ bool Sha256HexBytes(const void* data, std::size_t size, std::string& hex) {
     return true;
 }
 
+void Sha256Bytes(const void* data, std::size_t size, unsigned char digest[32]) {
+    Sha256 sha;
+    sha.Update(data, size);
+    std::uint8_t out[32];
+    sha.Finish(out);
+    std::memcpy(digest, out, 32);
+}
+
+void HmacSha256(const void* key, std::size_t key_size, const void* data, std::size_t size, unsigned char digest[32]) {
+    std::uint8_t k[64] = {};
+    if (key_size > 64) {
+        Sha256Bytes(key, key_size, k);
+    } else {
+        std::memcpy(k, key, key_size);
+    }
+    std::uint8_t pad[64];
+    std::uint8_t inner[32];
+    for (int i = 0; i < 64; ++i) pad[i] = k[i] ^ 0x36;
+    {
+        Sha256 sha;
+        sha.Update(pad, 64);
+        sha.Update(data, size);
+        sha.Finish(inner);
+    }
+    for (int i = 0; i < 64; ++i) pad[i] = k[i] ^ 0x5C;
+    Sha256 sha;
+    sha.Update(pad, 64);
+    sha.Update(inner, 32);
+    std::uint8_t out[32];
+    sha.Finish(out);
+    std::memcpy(digest, out, 32);
+}
+
 }  // namespace bof3x

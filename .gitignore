@@ -206,3 +206,6 @@ docs/gitIgnored/
 
 # Each machine's own environment notes (CLAUDE.md "Environment notes")
 CLAUDE.local.md
+
+# The ranked saves' key (docs/achievements-recomp.md 7): written by the release workflow from a secret
+src/game/achievements/ranked_key.inc

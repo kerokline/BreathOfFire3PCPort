@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 254 entries, DIV-0001..0254, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 255 entries, DIV-0001..0255, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -19629,3 +19629,54 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - no tick runs while paused, and the game clock is held
+
+### Ranked runs: a mark, a frame count and a keyed tag in the save
+
+- **ID:** DIV-0255
+- **Date:** 2026-12-09
+- **Subsystem:** achievements (`src/game/achievements/achievements.cpp`;
+  the launcher's Achievements and Cheats pages, `src/launcher/config.cpp`;
+  [`achievements-draft.md`](achievements-draft.md) 9c and 9d,
+  [`achievements-round.md`](achievements-round.md) stage B)
+- **Tier:** Sensible
+- **Original behaviour:** the game has no achievements, no run of a marked
+  kind, and no code that reads or writes bytes `+0x1042..+0x10AB` of the
+  save block.
+- **New behaviour:** the Ranked option (the launcher's `ranked=1`, handed
+  over as `BOF3X_RANKED=1` with Recomp Achievements; off by default). With
+  it on the launcher gives the game no cheat and shows the Cheats pages
+  grey. In the game, a New Game started with it on writes a mark of ours,
+  `+0x1042` = 1; while the block in play carries the mark, `+0x1043` (4
+  bytes) counts logic frames; a save written from it carries a keyed tag
+  at `+0x1047` (8 bytes: HMAC-SHA256 of the block under the release's key,
+  cut to 8), and the block's checksum is made again over it. The mark is
+  cleared in the running game, so the run is Casual from there and so is
+  every save written from it, by: a load with Ranked off or not usable (no
+  key in the build, a cheat on); a load whose tag does not match; a
+  quickload. A quicksave's save half never carries the mark. A report to
+  RecompLauncher made without the option on and the mark set is said
+  Casual first (`rl_ach_casual`), and the library keeps the session Casual
+  from there. With the option off and no marked save loaded, the game
+  writes none of these bytes and plays as before.
+- **Rationale:** the owner's design of 2026-12-04 and call of 2026-12-09
+  (Ranked in `beta.3`): leaderboards and Ranked unlocks need runs with no
+  cheats, no save states and no edited saves. The key is not in the
+  repository, so a development build or a fork makes no ranked save. The
+  scheme raises the bar; it is not proof (draft 9d).
+- **Also in the PSX version?** No.
+- **Verification:** 2026-12-09, Windows, the 64-bit build with a local
+  key, Test Mode, `balioAndSunder_2` from crafted saves
+  ([`achievements-recomp.md`](achievements-recomp.md) 7): a marked save
+  with a right tag loads as ranked, fight 16's unlock is not Casual, and
+  the save the recipe writes carries the mark, the count and a tag that an
+  outside HMAC agrees with. Not run: a ranked New Game itself; a quickload
+  in a ranked run; the launcher's pages on screen.
+- **Reversible?** Yes: the box off, `BOF3X_RANKED` unset. A save that
+  carries the mark loads as a Casual one then, and the mark leaves it.
+- **Switch:** ini:ranked=1
+- **Default:** off - the box starts off
+- **Player:** yes
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the three fields are bytes no code read or wrote before, 0 in every earlier quicksave, and 0 means no ranked run; a quickload clears the mark whatever the file holds

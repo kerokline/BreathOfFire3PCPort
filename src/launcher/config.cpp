@@ -326,6 +326,7 @@ void ConfigLoad(const std::string& text, Config& cfg, std::string& error) {
             if (value == "0") cfg.cheats.learn = false;
             else if (value == "1") cfg.cheats.learn = true;
         } else if (key == "achievements") {  // IDEAS I76: a word of kAchievementsWords, else none
+            cfg.achievements_chosen = true;   // the owner's call 1 of 2026-12-09: a key is a choice, a bad word too
             bool known = false;
             for (std::size_t i = 0; i < std::size(kAchievementsWords); ++i)
                 if (value == kAchievementsWords[i]) {
@@ -337,6 +338,9 @@ void ConfigLoad(const std::string& text, Config& cfg, std::string& error) {
                 std::fprintf(stderr, "bof3x-launcher: bof3x.ini's achievements=%s is not none, retroachievements or "
                              "recomp; achievements are off\n", value.c_str());
             }
+        } else if (key == "ranked") {  // the owner's call 2 of 2026-12-09
+            if (value == "0") cfg.ranked = false;
+            else if (value == "1") cfg.ranked = true;
         } else if (key.compare(0, 4, "key.") == 0) {
             if (!keys_seen) cfg.bindings.keys.clear();
             keys_seen = true;
@@ -384,9 +388,9 @@ bool ConfigSetLine(Config& cfg, const std::string& key_in, const std::string& va
     const std::string line = key + "=" + value;
     const std::vector<std::string> lines = SplitLines(ConfigText(cfg));
     // A key of the file: one it writes, or one it writes only once it is
-    // chosen (language=, the function keys) or only when it differs from the
-    // defaults (the keys, the pad).
-    bool known = key == "language";
+    // chosen (language=, achievements=, the function keys) or only when it
+    // differs from the defaults (the keys, the pad).
+    bool known = key == "language" || key == "achievements";
     for (const char* family : {"key.", "pad.", "fkey.", "fpad."})
         known = known || (key.size() > std::strlen(family) && key.compare(0, std::strlen(family), family) == 0);
     for (const std::string& l : lines) known = known || (!l.empty() && l[0] != '#' && l.compare(0, key.size() + 1, key + "=") == 0);
@@ -533,11 +537,19 @@ std::string ConfigText(const Config& cfg) {
     out += std::string("cheat.no_fail=") + (cfg.cheats.no_fail ? "1" : "0") + "\r\n";
     out += std::string("cheat.learn=") + (cfg.cheats.learn ? "1" : "0") + "\r\n";
     out += "cheat.faerie=" + std::to_string(cfg.cheats.faerie) + "\r\n";
-    out += "# achievements (Game Options, Achievements; IDEAS I76): none (the default) | retroachievements (the\r\n";
-    out += "# PlayStation set, casual mode, with your RetroAchievements account; needs the USA PlayStation disc among the\r\n";
-    out += "# sources) | recomp (Recomp Achievements; start the game from RecompLauncher). This release has no\r\n";
+    out += "# achievements (Game Options, Achievements; IDEAS I76): none | retroachievements (the PlayStation set,\r\n";
+    out += "# casual mode, with your RetroAchievements account; needs the USA PlayStation disc among the sources) |\r\n";
+    out += "# recomp (Recomp Achievements; start the game from RecompLauncher). This release has no\r\n";
     out += "# RetroAchievements client yet: the game gets nothing from retroachievements\r\n";
-    out += std::string("achievements=") + kAchievementsWords[static_cast<int>(cfg.achievements)] + "\r\n";
+    // The owner's call 1 of 2026-12-09: only a choice is written, so that a
+    // start outside RecompLauncher does not fix the default to none.
+    if (cfg.achievements_chosen)
+        out += std::string("achievements=") + kAchievementsWords[static_cast<int>(cfg.achievements)] + "\r\n";
+    else
+        out += "# achievements= not chosen yet: the default (recomp when RecompLauncher starts the launcher, else none)\r\n";
+    out += "# ranked (Game Options, Achievements, Ranked run): 1 turns off all cheats (the cheat. lines stay as\r\n";
+    out += "# they are) and makes a new game a ranked run, only while achievements is recomp and can be used | 0\r\n";
+    out += std::string("ranked=") + (cfg.ranked ? "1" : "0") + "\r\n";
     out += "# the keyboard: key.KEY=action (docs/controls.md; actions up down left right cross circle square\r\n";
     out += "# triangle l1 l2 r1 r2 start select, joined with +); at most 32 lines. Replaces the game's own table\r\n";
     out += "# (BOF3.CFG lines 3+) when it differs from the default, which is that table.\r\n";
@@ -759,16 +771,38 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
     // started the launcher, so RL_SESSION reaches the game with the rest of this
     // environment); otherwise a stderr line and nothing. The library makes every
     // call in the game, none here (docs/retroachievements-feasibility.md 5a).
-    // An environment's BOF3X_ACHIEVEMENTS wins, as for every key.
-    if (bof3::os::GetEnvW(L"BOF3X_ACHIEVEMENTS", nullptr, 0) == 0 && cfg.achievements != Achievements::kNone) {
+    // An environment's BOF3X_ACHIEVEMENTS wins, as for every key. The setting
+    // is the one in use (ConfigAchievementsEffective, the owner's call 1 of
+    // 2026-12-09): with no achievements= line, recomp under RecompLauncher.
+    const bool recomp_session = bof3::os::GetEnvW(L"RL_SESSION", nullptr, 0) > 0;
+    const Achievements achievements = ConfigAchievementsEffective(cfg, recomp_session);
+    const bool achievements_env = bof3::os::GetEnvW(L"BOF3X_ACHIEVEMENTS", nullptr, 0) > 0;
+    if (!achievements_env && achievements != Achievements::kNone) {
         const AchievementsState s = ConfigAchievementsState(cfg);
-        const bool retro = cfg.achievements == Achievements::kRetro;
+        const bool retro = achievements == Achievements::kRetro;
         if (!retro && s.recomp_enabled)
             SetEnv("BOF3X_ACHIEVEMENTS", "recomp");
         else
             std::fprintf(stderr, "bof3x-launcher: bof3x.ini's achievements=%s is not given to the game: %s\n",
-                         kAchievementsWords[static_cast<int>(cfg.achievements)],
+                         kAchievementsWords[static_cast<int>(achievements)],
                          ConfigToUtf8(retro ? s.retro_why : s.recomp_why).c_str());
+    }
+    // The owner's calls 2 and 3 of 2026-12-09: ranked=1 goes to the game as
+    // BOF3X_RANKED=1, and holds back every cheat below, only while the
+    // launcher's own setting hands the game Recomp Achievements
+    // (ConfigRankedUsable) and the environment does not name other
+    // achievements. An environment's BOF3X_RANKED wins, as for every key.
+    bool ranked = false;
+    if (cfg.ranked) {
+        char env_ach[32];
+        const std::uint32_t n = bof3::os::GetEnv("BOF3X_ACHIEVEMENTS", env_ach, sizeof env_ach);
+        const bool env_recomp = !achievements_env || (n > 0 && n < sizeof env_ach && std::string(env_ach) == "recomp");
+        ranked = ConfigRankedUsable(cfg, recomp_session) && env_recomp;
+        if (!ranked)
+            std::fprintf(stderr, "bof3x-launcher: bof3x.ini's ranked=1 is not given to the game: Ranked needs Recomp "
+                         "Achievements; the cheats are given as bof3x.ini has them\n");
+        else if (bof3::os::GetEnvW(L"BOF3X_RANKED", nullptr, 0) == 0)
+            SetEnv("BOF3X_RANKED", "1");
     }
 
     // DIV-0087: the cache root and the music source, as the ini has them; the
@@ -858,20 +892,28 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
         SetEnvW(L"BOF3X_SCALE", k);
     }
 
-    if (bof3::os::GetEnvW(L"BOF3X_EXP", existing, 64) == 0 && cfg.cheats.exp != 1)
-        SetEnv("BOF3X_EXP", std::to_string(cfg.cheats.exp).c_str());
-    if (bof3::os::GetEnvW(L"BOF3X_ZENNY", existing, 64) == 0 && cfg.cheats.zenny != 1)
-        SetEnv("BOF3X_ZENNY", std::to_string(cfg.cheats.zenny).c_str());
-    if (bof3::os::GetEnvW(L"BOF3X_STEAL", existing, 64) == 0 && cfg.cheats.steal)
+    // Ranked (above): no cheat from the ini; its cheat. lines are kept as they
+    // are, so that ranked=0 brings them back. An environment's own are its own.
+    const Config::Cheats no_cheats{};
+    const Config::Cheats& cheats = ranked ? no_cheats : cfg.cheats;
+    if (ranked && (cfg.cheats.exp != 1 || cfg.cheats.zenny != 1 || cfg.cheats.steal || cfg.cheats.enemy_info ||
+                   cfg.cheats.no_fail || cfg.cheats.learn || cfg.cheats.faerie != 1))
+        std::fprintf(stderr, "bof3x-launcher: bof3x.ini's cheats are not given to the game: ranked=1 turns off all "
+                     "cheats\n");
+    if (bof3::os::GetEnvW(L"BOF3X_EXP", existing, 64) == 0 && cheats.exp != 1)
+        SetEnv("BOF3X_EXP", std::to_string(cheats.exp).c_str());
+    if (bof3::os::GetEnvW(L"BOF3X_ZENNY", existing, 64) == 0 && cheats.zenny != 1)
+        SetEnv("BOF3X_ZENNY", std::to_string(cheats.zenny).c_str());
+    if (bof3::os::GetEnvW(L"BOF3X_STEAL", existing, 64) == 0 && cheats.steal)
         SetEnvW(L"BOF3X_STEAL", L"1");
-    if (bof3::os::GetEnvW(L"BOF3X_ENEMY_INFO", existing, 64) == 0 && cfg.cheats.enemy_info)
+    if (bof3::os::GetEnvW(L"BOF3X_ENEMY_INFO", existing, 64) == 0 && cheats.enemy_info)
         SetEnvW(L"BOF3X_ENEMY_INFO", L"1");
-    if (bof3::os::GetEnvW(L"BOF3X_NO_FAIL", existing, 64) == 0 && cfg.cheats.no_fail)
+    if (bof3::os::GetEnvW(L"BOF3X_NO_FAIL", existing, 64) == 0 && cheats.no_fail)
         SetEnvW(L"BOF3X_NO_FAIL", L"1");
-    if (bof3::os::GetEnvW(L"BOF3X_LEARN", existing, 64) == 0 && cfg.cheats.learn)
+    if (bof3::os::GetEnvW(L"BOF3X_LEARN", existing, 64) == 0 && cheats.learn)
         SetEnvW(L"BOF3X_LEARN", L"1");
-    if (bof3::os::GetEnvW(L"BOF3X_FAERIE", existing, 64) == 0 && cfg.cheats.faerie != 1)
-        SetEnv("BOF3X_FAERIE", std::to_string(cfg.cheats.faerie).c_str());
+    if (bof3::os::GetEnvW(L"BOF3X_FAERIE", existing, 64) == 0 && cheats.faerie != 1)
+        SetEnv("BOF3X_FAERIE", std::to_string(cheats.faerie).c_str());
 
     // The function keys: BOF3X_FKEYS only when they differ from what the game
     // builds without it (the defaults and BOF3X_RUBY_KEY's key), so an ini
@@ -1532,6 +1574,18 @@ AchievementsState ConfigAchievementsState(const Config& cfg) {
     return ConfigAchievementsState(m.sources, bof3::os::GetEnvW(L"RL_SESSION", nullptr, 0) > 0);
 }
 
+Achievements ConfigAchievementsEffective(const Config& cfg, bool recomp_session, AchievementsClients clients) {
+    if (cfg.achievements_chosen) return cfg.achievements;
+    return recomp_session && clients.recomp ? Achievements::kRecomp : Achievements::kNone;
+}
+
+bool ConfigRankedUsable(const Config& cfg, bool recomp_session, AchievementsClients clients) {
+    // Recomp Achievements can be used exactly when ConfigAchievementsState says
+    // so: its client is in the release and RecompLauncher started the launcher.
+    return cfg.ranked && clients.recomp && recomp_session &&
+           ConfigAchievementsEffective(cfg, recomp_session, clients) == Achievements::kRecomp;
+}
+
 std::vector<std::string> ConfigCodeNamesKnown() {
     return std::vector<std::string>(bof3::code_names::kNames, bof3::code_names::kNames + bof3::code_names::kCount);
 }
@@ -1998,7 +2052,7 @@ const char* IniVariable(std::string_view key) {
         {"cheat.no_fail", "BOF3X_NO_FAIL"}, {"cheat.learn", "BOF3X_LEARN"},
         {"cheat.faerie", "BOF3X_FAERIE"},
         {"desert_faerie", "BOF3X_DESERT_FAERIE"}, {"solo.champion", "BOF3X_SOLO"},
-        {"achievements", "BOF3X_ACHIEVEMENTS"}};
+        {"achievements", "BOF3X_ACHIEVEMENTS"}, {"ranked", "BOF3X_RANKED"}};
     for (const auto& [k, v] : kFeeds)
         if (key == k) return v;
     return nullptr;

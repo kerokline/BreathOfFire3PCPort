@@ -141,6 +141,15 @@ jobs:
         with:
           python-version: "3.13"
 
+      # The ranked saves' key (DIV-0255, docs/achievements-recomp.md 3b): not in
+      # the repository. Without the secret (a fork) the build has no key and
+      # makes no ranked run, and the log says so. Every artefact gets the same
+      # key, so a ranked save moves between them.
+      - name: The ranked saves' key
+        env:
+          BOF3X_RANKED_KEY: ${{ secrets.BOF3X_RANKED_KEY }}
+        run: python3 tools/achievements/write_ranked_key.py
+
       - name: Configure
         # The tag goes into every binary's ProductVersion (src/version.rc).
         run: cmake --preset i686 -DBOF3X_VERSION_TAG="$VERSION"
@@ -348,6 +357,15 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+
+      # The ranked saves' key (DIV-0255, docs/achievements-recomp.md 3b): not in
+      # the repository. Without the secret (a fork) the build has no key and
+      # makes no ranked run, and the log says so. Every artefact gets the same
+      # key, so a ranked save moves between them.
+      - name: The ranked saves' key
+        env:
+          BOF3X_RANKED_KEY: ${{ secrets.BOF3X_RANKED_KEY }}
+        run: python3 tools/achievements/write_ranked_key.py
 
       - name: Install the build's packages (meson, glslang, ccache, SDL3's headers)
         run: .github/scripts/linux-build.sh deps
@@ -627,6 +645,15 @@ jobs:
             !~/.gradle/caches/modules-2/gc.properties
           key: gradle-android-${{ hashFiles('android/**/*.gradle', 'android/gradle.properties') }}
           restore-keys: gradle-android-
+
+      # The ranked saves' key (DIV-0255, docs/achievements-recomp.md 3b): not in
+      # the repository. Without the secret (a fork) the build has no key and
+      # makes no ranked run, and the log says so. Every artefact gets the same
+      # key, so a ranked save moves between them.
+      - name: The ranked saves' key
+        env:
+          BOF3X_RANKED_KEY: ${{ secrets.BOF3X_RANKED_KEY }}
+        run: python3 tools/achievements/write_ranked_key.py
 
       - name: Build and sign the APK
         if: env.SIGN == '1'

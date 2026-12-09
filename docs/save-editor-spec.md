@@ -291,6 +291,9 @@ UNTOUCHED there means no code in our source reaches the bytes.
 | `+0x103C` | 4 | Untouched | P | UNTOUCHED [E](save-block/range-e-tail.md) |
 | `+0x1040` | 1 | **This project's own, not Capcom's:** the mountain-passes bits of DIV-0191, bit 0 only. The original ignores it | A | READ [E](save-block/range-e-tail.md); MEASURED 0 or 1, 1 in 9 saves |
 | `+0x1041` | 1 | **This project's own, not Capcom's:** the solo-character champion of DIV-0228: 0 for no solo run, else the champion's character record + 1 (1, 2, 3, 5, 6 or 7). The original ignores it | A | READ [E](save-block/range-e-tail.md) |
+| `+0x1042` | 1 | **This project's own (DIV-0255):** the ranked mark: 1 in a ranked run, else 0. Set at a New Game with the Ranked option on; cleared by a load with Ranked off, a tag that does not match, or a quickload. **An editor writes 0 here on every write** | A | READ `achievements.cpp` |
+| `+0x1043` | 4 | **Ours (DIV-0255):** the ranked run's logic frames since New Game, u32 little-endian, not aligned. Counted only while `+0x1042` is not 0 | A | READ `achievements.cpp` |
+| `+0x1047` | 8 | **Ours (DIV-0255):** the ranked save's tag: HMAC-SHA256 of the block (with `+0x70..+0x71` and these 8 bytes as 0) under the release's key, cut to 8 bytes. An editor has no key: **it writes 0 here and at `+0x1042`** | A | READ `achievements.cpp` |
 | `+0x1042` | 106 | Untouched | P | UNTOUCHED [E](save-block/range-e-tail.md) |
 | `+0x10AC` | 4 | **The Definitive Edition mod's, not Capcom's:** the town warp's visited towns of DIV-0225 (bits 0..30 the towns, bit 31 "forgotten"). The original ignores it; a card conversion keeps it, since the hack's PlayStation game reads it the same | A | READ [`town-warp.md`](town-warp.md) 1 and 5 |
 

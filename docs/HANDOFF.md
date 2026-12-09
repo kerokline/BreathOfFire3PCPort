@@ -220,7 +220,7 @@ backlog worked through.
      DRAFT); the launcher's `achievements=` setting and its page, and the class-C pairing, on branch
      `achievements/ra-pairing` (2026-12-08), with Recomp Achievements' game side (the SDK linked, `fight_won_<id>`;
      [`achievements-recomp.md`](achievements-recomp.md)). **Next (Recomp):** the owner's real list (names, points,
-     which fights; `tools/achievements/test-events.json` is a test list), a quickload under Test Mode, and one run
+     which fights; since 2026-12-09 `tools/achievements/list.json`, 85 rows, and the round's plan [`achievements-round.md`](achievements-round.md)), a quickload under Test Mode, and one run
      under RecompLauncher. **RA, the places are found (2026-12-08):** the tool run on the cache
      (`python -I tools/ra_coverage.py CDImage/ralibretro/RACache/Data 11269`; the owner moved RALibretro to
      `CDImage/`), every one of the set's 681 addresses has a PC answer, and the US/JP shift starts at US

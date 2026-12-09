@@ -1,5 +1,7 @@
 # tools/typed_left.py: the raw data sites the census counts, with the reason each is left raw, keyed by place, not line (docs/typed-data-round.md 3, "C0 as run"). Addresses, names and reasons only.
 #file	function	shape	accessor	expr	n	address	family	reason	evidence	source
+src/game/achievements/achievements.cpp	Block	global	Img	save_menu::at::kGameBlock	0	0x9039e0	-	no-entry	at::kGameBlock 0x9039e0 -	b0
+src/game/achievements/achievements.cpp	ReportBoards	global	Img	battle_phases::at::kTurnCounter	0	0x904b90	-	no-entry	at::kTurnCounter 0x904b90 -	b0
 src/game/area/area_00.cpp	CursorRow	global	Mem	AreaW0c_ChoiceAnswer_addr	0	0x7dee67	-	layout-copy	a copy of a file-local helper the source-layout round's mover made (its readers moved to several files); the original's rows give: harness, seam	stage-b
 src/game/area/area_00.cpp	CursorRow	global	Mem	at::kMessage	0	0x7dee48	-	no-entry	at::kMessage 0x7dee48 -	b0
 src/game/area/area_00.cpp	Area00_ChoiceVars3And6	global	Mem	at::kVar3	0	0x903848	-	no-entry	at::kVar3 0x903848 -	b0

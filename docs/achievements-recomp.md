@@ -69,10 +69,212 @@ design (draft 9c) is a later step and decides these.
   that a fight the story goes on from after a loss (1, 4, 6, 7, 13, 22) has
   bit 1 clear then.
 
+## 3a. The scan of the save block (2026-12-09)
+
+`src/game/achievements/events.inc` lists every event name the game can
+fire, one macro line each; `achievements.cpp` builds its tests from it.
+Each line but the fights' is a test of the live save block (`0x9039E0`)
+that is true or false now: a bit set (`gene_<n>`, `master_open_<n>`,
+`formation_<n>`), every bit of a range set (`genes_all`,
+`master_open_wyndia_four`, `masters_open_all`), a count of bits or of
+bytes that are not 0 at a value (`chests_50`, `chests_100`, `searches_60`,
+`skills_15`, `skills_45`, `skills_75`, `fish_kinds_1`, `fish_kinds_23`,
+`faerie_population_20`), a byte at a value (`fish_rank_12`,
+`faerie_culture_7`). 52 tests.
+
+- **In play:** `Achievements_Frame` scans every 60th pass of the loop and
+  fires the name of each test that turned true (`rl_ach_event`).
+- **After a load** (a slot or a quickload): every test true in the loaded
+  block goes out as `rl_ach_event_earlier`, kept by RecompLauncher and
+  never Ranked, and nothing fires live for it.
+- **In the attract demo** (`Cond_ByteFA` 16) the answers are taken with no
+  report, so the demo's block unlocks nothing.
+- A count that falls (the faerie population) fires again only after it
+  rises again; RecompLauncher already has the unlock by then.
+
+**Run 2026-12-09** (Windows, the 64-bit build, Test Mode, `dragonGene`
+under `en-US`): the load reported 6 of 52 as earlier (`gene_0`, `gene_6`,
+`master_open_0`, `master_open_1`, `skills_15`, `fish_kinds_1`); the
+pick-up then fired `gene_11` live. Not checked: that the first 23 bytes of
+`+0x70C` are the 23 kinds; the demo's rule in play; a count passing its
+value live.
+
 Why generic names: a list row such as the draft's "D... D... Dragon?!" can
 point at whichever event fits, and the port's code holds no list. The
 draft's other trigger kinds (a save-block bit going from 0 to 1, a count
 reaching a value, a scenario step) get names of the same shape when built.
+
+## 3b. Ranked runs (2026-12-09; DIV-0255)
+
+The owner's design ([`achievements-draft.md`](achievements-draft.md) 9c,
+9d), built for `beta.3`.
+
+| Piece | Where |
+|---|---|
+| The option | the launcher's `ranked=1`, a box under Recomp Achievements; handed over as `BOF3X_RANKED=1`, and no cheat is handed over with it ([`launcher-settings.md`](launcher-settings.md)) |
+| Usable | `Achievements_Start`: `BOF3X_RANKED=1`, the release's key in the build, no cheat on |
+| The mark, `+0x1042` | `Achievements_NewGame` (`TitleFlow_NewGameRecords`, beside the solo stamp): 1 when usable, else 0 |
+| The frame count, `+0x1043` (u32) | `Achievements_Frame`: one a logic frame while the block in play carries the mark |
+| The tag, `+0x1047` (8 bytes) | `Achievements_SaveBuilt`, after `Save_BuildBlock` in `FieldSave_Write` and `Save_QuickWrite`: HMAC-SHA256 of the block (checksum and tag bytes as 0) cut to 8; the checksum made again |
+| The check at a load | `Achievements_SaveLoaded`: the mark is cleared when Ranked is not usable or the tag does not match |
+| A quickload | `Achievements_Quickloaded`: the mark is cleared. A quicksave's save half never carries it (`Achievements_SaveHalfBuilt`) |
+| Casual | every live report says `rl_ach_casual("unranked")` first unless the option is usable and the mark is set |
+
+**The key** is not in the repository. A build reads
+`src/game/achievements/ranked_key.inc` (ignored by git) when it is there:
+a list of at least 16 byte values, `0x12, 0x34, ...`. The release workflow
+writes it before each of its three builds (Windows, Linux, Android) with
+`tools/achievements/write_ranked_key.py`, from the secret
+`BOF3X_RANKED_KEY`: 32 to 128 hex digits, the same for every artefact, so a
+ranked save moves between them. The secret is the owner's to make, once: a
+new key makes every ranked save Casual. The workflow has not run with it.
+A build without the file logs "no ranked key" and every run is Casual.
+
+**Limits.** `rl_ach_casual` holds for the rest of the session: after one
+report made outside a ranked run, later reports are Casual until the game
+is started again, a ranked save loaded in between as well. The launcher's save editor clears the 13 bytes on every write
+(`save::ClearRanked` in `WritePcFile`, and on a write to a PlayStation
+card; `save_tests` 123 checks, 0 failures); the web editor fork in
+`../bof3-save-editor` does not yet. Not built: and an answer for fast-forward, the solo mode, mods
+and the other items of [`achievements-round.md`](achievements-round.md)
+B2 item 2 (none of them makes a run Casual today).
+
+**Runs 2026-12-09** (Windows, the 64-bit build with a local key, Test
+Mode, `balioAndSunder_2` from saves crafted outside the game with the
+same key: mark 1, count 1000):
+
+| Save | `BOF3X_RANKED` | At the load | Fight 16's unlock | The save the recipe writes (slot 6) |
+|---|---|---|---|---|
+| right tag | 1 | "the tag matches" | not Casual | mark 1, count 22,366, a tag an outside HMAC agrees with, checksum right |
+| tag off by one bit | 1 | mark cleared, "does not match" | Casual (`unranked`) | mark 0, count still 1000 |
+| right tag | unset | mark cleared, "Ranked off" | Casual (`unranked`) | mark 0, count still 1000 |
+
+Not run: a ranked New Game itself, a quickload in a ranked run, a build
+with no key, the self-tests with these calls in.
+
+## 3c. The other events and the list (2026-12-09)
+
+`events.inc` holds 155 names. Beside the fights and section 3a's tests:
+
+| Names | Fired by |
+|---|---|
+| `chapter_1`..`chapter_15`, `chapter_17` | `Achievements_ChapterStarts` at `Area_Enter`'s chapter advance (`item_trade.cpp`); a loaded save reports every chapter up to its own (block `+0`) as earlier. 16 is the attract demo's and has no name |
+| `story_ch3_flag_21`, `story_ch4_flag_12`, `story_ch10_flag_18` | the scan: scenario flags in the save (`+0x5CA` bit 5, `+0x5D1` bit 4, `+0x602` bit 2). The names say the flag; which scene each is is the draft's reading |
+| `key_item_1`, `item_3_51`, `item_1_25` | the scan: the key-item list (`+0xB74`), and an inventory list holding the id with a count (`+0x774 + 0x80 * category`, counts `0x200` after). An item worn or in the rod slot is not in a list |
+| `faerie_shops_full_0`..`_2`, `faerie_songs_40` | the scan: two kind-5 buildings of one row at level 11; the kind-`0xB` building at level 39. Which row is which shop, and that 39 can be reached, are not measured |
+| `logs_20` | `EffectKind55_Finish`: the count's low 7 bits at 20 or more |
+| `highlow_won`, `numbers_won` | `CommuHiLo_Payout` (the fourth card, not lost), `CommuHitBlow_Score` (three hits) |
+| `ending_power` | `Scena15_Run5` step `0xE` |
+
+**Masters done** (the owner, 2026-12-09: the masters window marks a
+master whose teaching is complete). `master_done_0`..`master_done_16` and
+`masters_done_all` ask the game's own test, `MasterWin_Available`
+(`0x59C780`, `shop_win_2.cpp`), which `MasterWin_DrawList` uses to choose
+between the text mark `0x66A2D8` and icon 6: every skill of the master's
+list is known (a character holds it, or the shared list does); for masters
+11, 13 and 14 the formation bits 3, 4 and 5 of `+0x681`; for master 12
+story flag `0x6C`. No list of skills is in our code. The list has two
+rows: "Master Apprentice" (`masters_open_all`, all 17 opened) and "Master
+Masters" (`masters_done_all`). Run 2026-12-09: the `preMyriaFight` save
+holds all 17 and `masters_done_all`; the `dragonGene` save holds
+`master_done_0` and `master_done_1` only. Not checked: that the text mark
+is the star the owner sees and icon 6 the dot; and a skill known once and
+then lost would clear the test (the unlock is kept by then).
+
+The four last rows go through `Achievements_Event(name)`, which refuses a
+name that is not an `ACH_EVENT` line.
+
+**The list**, `tools/achievements/list.json`: 86 rows, 615 points, the
+draft's names and points. `tools/achievements/check_list.py` (in
+`checks.yml`) holds it to the hub's format and to `events.inc`: unique ids
+and events, and no row whose event the game cannot fire. Six rows of the
+draft are not on it, because no event exists for them yet: the twelve
+Samples (no saved mark of all ten fights was found), the three challenges
+of draft 2 (each needs a fact from inside its fight; the Beyd flags the
+draft cites were not confirmed in `boss_25.cpp`), and the ArchMage and the
+Berserker (their kind numbers are game data not read). One text is this
+note's, not the draft's: the three formation
+rows are named Chain, Magic and Refuge from `save-names.tsv`. Only Myria's
+row has a `type` (`win`); `progression`, `missable` and `bonus` are the
+owner's to give. `versions` is `>=0.1.1-beta.3, latest`. Read from RecompLauncher's source
+at `3f52f31` (`ach.rs` `version_ok`, `boot.rs` `ver_key`): commas are
+either-or, spaces join; a version is its first three dotted numbers plus
+the last number of the part after `-`, so a beta is written
+`0.1.1-beta.3`, never `0.1.1.3` (a fourth dotted number is dropped and the
+version then counts as the release, after every beta). The rolling build's
+tag is `latest`, which reads as 0.0.0: no `>=` line matches it, and a bare
+`latest` alternative does (a bare word compares the first three numbers).
+The line matches `beta.3` whether its tag is `v0.1.1-beta.3` or
+`v0.1.2-beta.3`, and not `beta.2`, which fires no events. Not seen in
+RecompLauncher itself.
+
+**Runs 2026-12-09** (Windows, 64-bit, Test Mode): `bunyanHouseChoppingMiniGame`
+fired `logs_20`; `fairyVillage`'s load reported 34 of 78 as earlier. Against
+`list.json`: `genmelFlier` unlocked "Read All About It" (`key_item_1`);
+`badEnding` unlocked "Submission" (`ending_power`); `goodEnding` unlocked
+"Against the Goddess" (`fight_won_55`, so Myria's win reaches
+`GameMode5_Leave` with the won bit set) and then "Freedom" (`chapter_17`).
+The `preMyriaFight` save's load reported 70 of 78 as earlier, the three
+shop rows and the population among them. Not fired yet in any run: the
+card games, the rod, the GooKingSword, the songs, the three story flags
+live, a count passing its value live.
+
+## 3d. The leaderboards (2026-12-09)
+
+Reported once, by `rl_ach_lboard`, when fight 55 is won in a ranked run
+(`Achievements_BattleOver`); outside a ranked run nothing is sent. The ids
+are `list.json`'s `leaderboards` rows, and `check_list.py` holds the two
+together.
+
+| Id | Board | Value | Format |
+|--:|---|---|---|
+| 1 | Fastest Clear | the run's logic frames (`+0x1043`) times 2: 60ths of a second, since a logic frame is 1/30 s (DIV-0034's measure) and the `frames` format is read at 60 a second (rcheevos' `FRAMES`) | `frames` |
+| 2 | Lowest Level | `CharacterRecords[0].level` | `value` |
+| 3 | Fewest Battles | the save's battle count, `+0x754` | `value` |
+| 4 | Fewest Rounds Against Myria | the battle's round counter `0x904B90`, 1 in the first round | `value` |
+
+All four are lower-is-better. **Run 2026-12-09** (Test Mode, `goodEnding`
+from a `preMyriaFight` save crafted with the mark, a count of 1000 and a
+right tag): with `BOF3X_RANKED=1` the four went out as 35,480 (17,740
+frames), 46, 1,316 and 6, before `fight_won_55`; with Ranked off the mark
+was cleared at the load and no board was sent. Not seen: how RecompLauncher
+shows a `frames` value (Test Mode prints the number; its `List:` line counts
+only memory leaderboards, so it reads 0), and the boards in the hub.
+
+## 3e. The "now playing" text (not built)
+
+The hub's page for a list has a **Now Playing Text** part that cannot be
+edited there: for a port it says the port sets the line from its own code
+(the owner saw it, 2026-12-09). The call is `rl_ach_presence(const char*
+text)` (`rl_achievements.h`; `docs/adding-it.md` "Leaderboards and now
+playing"): the line a player's profile shows while they play, sent only
+when it changes. A memory list would carry an rcheevos `rich_presence`
+script in its place; an events list such as ours has no such key.
+
+**The game does not call it yet**, so a profile shows no line. What the
+line says is the owner's call. What the game can already read without new
+work: the chapter (`Cond_ByteFA`), Ryu's level, the play clock, and in a
+ranked run the mark. A place name would need the save menu's place text.
+
+## 3f. The hub: the draft, its review and the testing mode
+
+From the owner, 2026-12-09 (seen on the hub, not in its source): a list can
+be claimed and uploaded before developer approval; an uploaded list is a
+draft and has a review step before it is the official list (who reviews is
+not known); and an account can turn on a **testing mode** that makes
+RecompLauncher use the draft in place of the official list. The owner's
+account has it on. The install under test must be a build that fires the
+events: `beta.2` and a `latest` built before this work merged fire none.
+
+**First run under RecompLauncher, 2026-12-09** (the owner; this branch's
+64-bit build copied into the RecompLauncher install, a local ranked key,
+the hub's draft list through the testing mode): the game connected
+(`breathoffire3pcport 0.1.2`), `BOF3X_RANKED=1` came from the launcher's
+Ranked run box, a New Game started a ranked run, and `fight_won_1`,
+`fight_won_4`, `fight_won_6` and `chapter_1` went out (`bof3x.log`). The
+owner saw an achievement unlock in RecompLauncher with its badge. This is
+also the first ranked New Game seen. Not seen yet: the "earlier" batch at a
+load, a Casual session, and a leaderboard value in the hub.
 
 ## 4. Testing without RecompLauncher
 
@@ -80,11 +282,11 @@ The library's Test Mode: with `RL_ACH_TEST` naming an events list and no
 `RL_SESSION`, every event, save load and Casual mark is written to the
 console and to `rl_achievements_test.log` (or `RL_ACH_TEST_LOG`), with the
 row's title; a name not on the list is marked PROBLEM.
-`tools/achievements/test-events.json` is a list of the 55 fight events for
-it, with placeholder titles; it is not the list players see.
+`tools/achievements/list.json` is the list for it: the same file the
+developer hub takes (section 3c).
 
 ```
-BOF3X_ACHIEVEMENTS=recomp RL_ACH_TEST=tools/achievements/test-events.json \
+BOF3X_ACHIEVEMENTS=recomp RL_ACH_TEST=tools/achievements/list.json \
   python3 tools/input_run.py ... <a recipe with an event fight>
 ```
 
@@ -113,7 +315,7 @@ The game's own log also has an `achieve` line for each call.
   `-Wnull-pointer-subtraction`).
 - Test Mode, 2026-12-08, the Pi, headless (`BOF3X_RENDER_API=sdlgpu`,
   llvmpipe), `--lang en-US`, with `BOF3X_ACHIEVEMENTS=recomp` and
-  `RL_ACH_TEST=tools/achievements/test-events.json`:
+  `RL_ACH_TEST=tools/achievements/test-events.json` (the 55-row placeholder list of that day, since replaced by `list.json`):
   - `ammoniteBoss`: the fight is won. The Test Mode log reads `Unlocked #38
     "Fight 38 won" from event "fight_won_38"`; the game's log has `achieve
     event fight_won_38` after DIV-0092's `event battle 38 over` line, so the

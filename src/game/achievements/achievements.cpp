@@ -5,10 +5,17 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <string>
+#include <vector>
 
 #include <rl_achievements.h>
 
+#include "bof3/symbols.gen.h"
+#include "common/image_base.h"
+#include "common/sha256.h"
+#include "game/battle_phases_callees.h"
 #include "game/cheats.h"
+#include "game/save_menu_callees.h"
 #include "hook/log.h"
 #include "os/env.h"
 #include "version.gen.h"
@@ -22,6 +29,69 @@ constexpr const char* kCatalogId = "breathoffire3pcport";
 
 bool g_on = false;       // BOF3X_ACHIEVEMENTS=recomp, and Achievements_Start ran
 bool g_started = false;  // Achievements_Start ran (it runs once)
+bool g_ranked = false;   // the Ranked option can make and keep ranked runs this session (Achievements_Start)
+bool g_casual_said = false;   // rl_ach_casual went out: the library keeps the session Casual from there
+
+// ---- Ranked runs (docs/achievements-draft.md 9c, 9d; DIV-0255) ------------
+//
+// Three fields of ours in the save block's free tail, after Solo_ChampionMark
+// (+0x1041): the ranked mark, the run's count of logic frames, and a keyed tag
+// over the block. Capcom's code addresses none of them (Solo_ChampionMark's
+// evidence in symbols.toml covers +0x1041..+0x10AB).
+constexpr unsigned kBlockBytes = 0x10B0;
+constexpr unsigned kChecksumAt = 0x70;         // u16: the sum of the block's bytes with this field 0
+constexpr unsigned kRankedMarkAt = 0x1042;     // u8: 1 in a ranked run, else 0
+constexpr unsigned kRankedFramesAt = 0x1043;   // u32, little-endian, not aligned: logic frames since New Game
+constexpr unsigned kRankedTagAt = 0x1047;      // 8 bytes: HMAC-SHA256 of the block under the release's key, cut to 8
+constexpr unsigned kRankedTagBytes = 8;
+
+// The release's key. It is not in the repository: the release workflow writes
+// ranked_key.inc (untracked) from a secret, as a list of byte values. A build
+// without the file has no key and makes no ranked run, which is the point
+// (draft 9d): a development build or a fork cannot write a ranked save.
+constexpr unsigned char kRankedKey[] = {
+#if __has_include("game/achievements/ranked_key.inc")
+#include "game/achievements/ranked_key.inc"
+#else
+    0
+#endif
+};
+#if __has_include("game/achievements/ranked_key.inc")
+constexpr bool kRankedKeyPresent = sizeof kRankedKey >= 16;
+#else
+constexpr bool kRankedKeyPresent = false;
+#endif
+
+unsigned char* Block() { return Wide(unsigned char*, Img(save_menu::at::kGameBlock.v)); }
+
+// The tag of a block: its bytes with the checksum and the tag's own bytes 0.
+void RankedTag(const unsigned char* block, unsigned char tag[kRankedTagBytes]) {
+    static unsigned char copy[kBlockBytes];
+    std::memcpy(copy, block, kBlockBytes);
+    copy[kChecksumAt] = copy[kChecksumAt + 1] = 0;
+    std::memset(copy + kRankedTagAt, 0, kRankedTagBytes);
+    unsigned char digest[32];
+    bof3x::HmacSha256(kRankedKey, sizeof kRankedKey, copy, kBlockBytes, digest);
+    std::memcpy(tag, digest, kRankedTagBytes);
+}
+
+void RankedClear(const char* why) {
+    unsigned char* block = Block();
+    if (block[kRankedMarkAt] == 0) return;
+    block[kRankedMarkAt] = 0;
+    Log("ranked      the run is Casual from here: %s", why);
+}
+
+// Whether a report made now is from a ranked run: the option on and usable,
+// and the save in play carries the mark.
+bool RankedNow() { return g_ranked && Block()[kRankedMarkAt] != 0; }
+
+void SayCasual(const char* reason) {
+    if (g_casual_said) return;
+    g_casual_said = true;
+    rl_ach_casual(reason);
+    Log("achieve     this session's unlocks are Casual (%s)", reason);
+}
 
 // The cheats (game/cheats.h) that change what play gives: any of them on
 // makes the session's unlocks Casual (docs/achievements-draft.md 9c). Each by
@@ -39,8 +109,166 @@ const char* CheatOn() {
 }
 
 void Event(const char* name) {
+    if (!RankedNow()) SayCasual("unranked");   // before the report, so RecompLauncher's Ranked and ours agree
     rl_ach_event(name);
     Log("achieve     event %s", name);
+}
+
+// ---- The scan of the save block (docs/achievements-round.md A3) ----------
+//
+// Each line of events.inc but the fights' is a test of the live save block
+// that is true or false now. The scan keeps each test's last answer and fires
+// the name when an answer turns true in play. After a load every true answer
+// is reported as held earlier (rl_ach_event_earlier: kept by RecompLauncher,
+// never Ranked), and in the attract demo the answers are taken with no
+// report, so the demo's own block unlocks nothing.
+
+constexpr int kDemoChapter = 16;               // Cond_ByteFA in the attract demo (solo.h; Area_Enter skips it in play)
+constexpr unsigned kScanEvery = 60;            // passes of the loop between two scans: about a second
+
+enum class Test { BitSet, BitsAll, BitCount, ByteCount, ByteMin, Item, KeyItem, Building, Chapter, MastersDone };
+
+struct Watch {
+    std::string name;
+    Test test;
+    // BitSet: a the bit. BitsAll: a..b. BitCount: a bits. ByteCount: a bytes, stride b. Item: a the id (offset
+    // the category's id list). KeyItem: a the id. Building: a the kind, b the row (255 any), value the level,
+    // extra the count. MastersDone: masters a..b, by the game's own test. Chapter: value the chapter; never true in the scan, held by a load at that chapter or past it.
+    unsigned offset, a, b, value, extra = 0;
+    bool last = false;
+};
+
+std::vector<Watch> g_watch;
+std::vector<std::string> g_events;   // the ACH_EVENT names
+unsigned g_pass = 0;
+
+std::string Numbered(const char* prefix, unsigned n) { return std::string(prefix) + "_" + std::to_string(n); }
+
+void AddWatch(std::string name, Test test, unsigned offset, unsigned a, unsigned b, unsigned value) {
+    unsigned end = offset + 1;   // one past the last byte the test reads
+    switch (test) {
+        case Test::BitSet: end = offset + a / 8 + 1; break;
+        case Test::BitsAll: end = offset + b / 8 + 1; break;
+        case Test::BitCount: end = offset + (a + 7) / 8; break;
+        case Test::ByteCount: end = offset + (a - 1) * b + 1; break;
+        case Test::ByteMin: break;
+        case Test::Item: end = offset + 0x200 + 0x80; break;
+        case Test::KeyItem: end = offset + 0x20; break;
+        case Test::Building: end = offset + 8 * 8; break;
+        case Test::Chapter: break;
+        case Test::MastersDone: break;
+    }
+    if (end > kBlockBytes) Fatal("achievements: the event %s reads past the save block (+0x%X)", name.c_str(), end);
+    g_watch.push_back({std::move(name), test, offset, a, b, value});
+}
+
+void BuildWatches() {
+#define ACH_FIGHT_EACH(prefix, first, last)
+#define ACH_BIT_EACH(prefix, offset, first, last)     for (unsigned n = (first); n <= (last); ++n) AddWatch(Numbered(#prefix, n), Test::BitSet, (offset), n, 0, 0);
+#define ACH_BIT_ALL(name, offset, first, last) AddWatch(#name, Test::BitsAll, (offset), (first), (last), 0);
+#define ACH_BIT_COUNT(prefix, offset, bits, value)     AddWatch(Numbered(#prefix, (value)), Test::BitCount, (offset), (bits), 0, (value));
+#define ACH_BYTE_COUNT(prefix, offset, count, stride, value)     AddWatch(Numbered(#prefix, (value)), Test::ByteCount, (offset), (count), (stride), (value));
+#define ACH_BYTE_MIN(prefix, offset, value) AddWatch(Numbered(#prefix, (value)), Test::ByteMin, (offset), 0, 0, (value));
+#define ACH_ITEM(prefix, category, id) \
+    AddWatch(Numbered(Numbered(#prefix, (category)).c_str(), (id)), Test::Item, 0x774 + 0x80 * (category), (id), 0, 0);
+#define ACH_KEY_ITEM(prefix, id) AddWatch(Numbered(#prefix, (id)), Test::KeyItem, 0xB74, (id), 0, 0);
+#define ACH_BUILDING(name, kind, row, level, count) \
+    AddWatch(#name, Test::Building, 0xED0, (kind), (row), (level)); \
+    g_watch.back().extra = (count);
+#define ACH_CHAPTER_EACH(prefix, first, last) \
+    for (unsigned n = (first); n <= (last); ++n) AddWatch(Numbered(#prefix, n), Test::Chapter, 0, 0, 0, n);
+#define ACH_MASTER_DONE_EACH(prefix, first, last)     for (unsigned n = (first); n <= (last); ++n) AddWatch(Numbered(#prefix, n), Test::MastersDone, 0, n, n, 0);
+#define ACH_MASTER_DONE_ALL(name, first, last) AddWatch(#name, Test::MastersDone, 0, (first), (last), 0);
+#define ACH_EVENT(name) g_events.push_back(#name);
+#include "game/achievements/events.inc"
+#undef ACH_ITEM
+#undef ACH_KEY_ITEM
+#undef ACH_BUILDING
+#undef ACH_CHAPTER_EACH
+#undef ACH_EVENT
+#undef ACH_MASTER_DONE_EACH
+#undef ACH_MASTER_DONE_ALL
+#undef ACH_FIGHT_EACH
+#undef ACH_BIT_EACH
+#undef ACH_BIT_ALL
+#undef ACH_BIT_COUNT
+#undef ACH_BYTE_COUNT
+#undef ACH_BYTE_MIN
+}
+
+bool Holds(const Watch& w, const unsigned char* block) {
+    const unsigned char* p = block + w.offset;
+    const auto bit = [p](unsigned n) { return (p[n / 8] >> (n % 8)) & 1u; };
+    switch (w.test) {
+        case Test::BitSet: return bit(w.a) != 0;
+        case Test::BitsAll:
+            for (unsigned n = w.a; n <= w.b; ++n)
+                if (!bit(n)) return false;
+            return true;
+        case Test::BitCount: {
+            unsigned count = 0;
+            for (unsigned n = 0; n < w.a; ++n) count += bit(n);
+            return count >= w.value;
+        }
+        case Test::ByteCount: {
+            unsigned count = 0;
+            for (unsigned i = 0; i < w.a; ++i) count += p[i * w.b] != 0;
+            return count >= w.value;
+        }
+        case Test::ByteMin: return *p >= w.value;
+        case Test::Item:
+            for (unsigned i = 0; i < 0x80; ++i)
+                if (p[i] == w.a && p[0x200 + i] != 0) return true;
+            return false;
+        case Test::KeyItem:
+            for (unsigned i = 0; i < 0x20; ++i)
+                if (p[i] == w.a) return true;
+            return false;
+        case Test::Building: {
+            unsigned count = 0;
+            for (unsigned i = 0; i < 8; ++i) {
+                const unsigned char* r = p + 8 * i;
+                count += r[0] == w.a && (w.b == 255 || r[1] == w.b) && r[3] >= w.value;
+            }
+            return count >= w.extra;
+        }
+        case Test::Chapter: return false;
+        case Test::MastersDone:
+            // The masters window's mark (MasterWin_DrawList): the game's own
+            // function over its own lists, so no list of skills is held here.
+            for (unsigned n = w.a; n <= w.b; ++n)
+                if (::MasterWin_Available(n) == 0) return false;
+            return true;
+    }
+    Fatal("achievements: a watch with no test");
+}
+
+enum class Report { Live, Earlier, None };
+
+void Scan(Report report) {
+    const unsigned char* block = Block();
+    unsigned earlier = 0;
+    // The chapter the block holds: Save_BuildBlock copies Cond_ByteFA's dword to
+    // +0, so a loaded block names its chapter there. 16 is the demo's.
+    const unsigned chapter = block[0];
+    for (Watch& w : g_watch) {
+        if (w.test == Test::Chapter) {
+            if (report == Report::Earlier && chapter != static_cast<unsigned>(kDemoChapter) && w.value <= chapter) {
+                rl_ach_event_earlier(w.name.c_str());
+                ++earlier;
+            }
+            continue;
+        }
+        const bool now = Holds(w, block);
+        if (report == Report::Earlier && now) {
+            rl_ach_event_earlier(w.name.c_str());
+            ++earlier;
+        } else if (report == Report::Live && now && !w.last) {
+            Event(w.name.c_str());
+        }
+        w.last = now;
+    }
+    if (report == Report::Earlier) Log("achieve     the loaded save holds %u of %u events: reported as earlier", earlier, static_cast<unsigned>(g_watch.size()));
 }
 
 }  // namespace
@@ -55,35 +283,162 @@ void Achievements_Start() {
         Fatal("BOF3X_ACHIEVEMENTS must be none or recomp: this release has no RetroAchievements client");
     rl_ach_set_info(kCatalogId, BOF3X_VERSION_STR);
     const int connected = rl_ach_init("", nullptr, nullptr);
+    BuildWatches();
     g_on = true;
     Log("achieve     Recomp Achievements: %s (BOF3X_ACHIEVEMENTS=recomp, %s %s)",
         connected ? "connected to RecompLauncher" : "not connected (no RecompLauncher session; RL_ACH_TEST is its test mode)",
         kCatalogId, BOF3X_VERSION_STR);
-    if (const char* cheat = CheatOn()) {
-        rl_ach_casual("cheats");
-        Log("achieve     %s is on: this session's unlocks are Casual", cheat);
+    const char* cheat = CheatOn();
+    if (cheat) {
+        Log("achieve     %s is on", cheat);
+        SayCasual("cheats");
+    }
+    // The Ranked option (the launcher's ranked=1, BOF3X_RANKED=1): usable with
+    // the release's key in the build and no cheat on.
+    char ranked[8];
+    const std::uint32_t rn = os::GetEnv("BOF3X_RANKED", ranked, sizeof ranked);
+    if (rn != 0 && !(rn == 1 && (ranked[0] == '0' || ranked[0] == '1'))) Fatal("BOF3X_RANKED must be 0 or 1");
+    if (rn == 1 && ranked[0] == '1') {
+        g_ranked = kRankedKeyPresent && !cheat;
+        Log("ranked      BOF3X_RANKED=1: %s", g_ranked ? "on - a New Game starts a ranked run"
+            : !kRankedKeyPresent ? "not usable - this build has no ranked key, so every run is Casual"
+            : "not usable - a cheat is on, so every run is Casual");
     }
 }
 
+void Achievements_NewGame() {
+    if (!g_started) return;
+    unsigned char* block = Block();
+    block[kRankedMarkAt] = g_ranked ? 1 : 0;
+    std::memset(block + kRankedFramesAt, 0, 4);
+    std::memset(block + kRankedTagAt, 0, kRankedTagBytes);
+    if (g_ranked) Log("ranked      New Game: a ranked run starts");
+}
+
+void Achievements_SaveBuilt(unsigned char* staging) {
+    if (!g_started || staging[kRankedMarkAt] == 0) return;
+    if (!g_ranked) Fatal("ranked: a save holds the ranked mark with Ranked off (a load should have cleared it)");
+    RankedTag(staging, staging + kRankedTagAt);
+    unsigned sum = 0;
+    staging[kChecksumAt] = staging[kChecksumAt + 1] = 0;
+    for (unsigned i = 0; i < kBlockBytes; ++i) sum += staging[i];
+    staging[kChecksumAt] = static_cast<unsigned char>(sum);
+    staging[kChecksumAt + 1] = static_cast<unsigned char>(sum >> 8);
+    Log("ranked      a ranked save: tagged");
+}
+
+void Achievements_SaveHalfBuilt(unsigned char* half) {
+    if (!g_started || half[kRankedMarkAt] == 0) return;
+    // A quicksave's save half loads like a quicksave: never ranked. The mark
+    // leaves the copy; the checksum is the sum of the bytes, so it falls by it.
+    const unsigned sum = (half[kChecksumAt] | half[kChecksumAt + 1] << 8) - half[kRankedMarkAt];
+    half[kRankedMarkAt] = 0;
+    half[kChecksumAt] = static_cast<unsigned char>(sum);
+    half[kChecksumAt + 1] = static_cast<unsigned char>(sum >> 8);
+}
+
 void Achievements_Frame() {
-    if (g_on) rl_ach_frame();
+    if (g_started) {
+        // The ranked run's clock: one a logic frame, in menus, movies and
+        // loads alike, while the block in play carries the mark (draft 9a).
+        unsigned char* block = Block();
+        if (block[kRankedMarkAt] != 0) {
+            std::uint32_t frames;
+            std::memcpy(&frames, block + kRankedFramesAt, 4);
+            if (frames != 0xFFFFFFFFu) ++frames;
+            std::memcpy(block + kRankedFramesAt, &frames, 4);
+        }
+    }
+    if (!g_on) return;
+    rl_ach_frame();
+    if (++g_pass < kScanEvery) return;
+    g_pass = 0;
+    Scan(Cond_ByteFA == kDemoChapter ? Report::None : Report::Live);
 }
 
 void Achievements_SaveLoaded() {
+    if (g_started && Block()[kRankedMarkAt] != 0) {
+        // A save with the mark stays ranked only with Ranked on now and its tag
+        // right (draft 9c answer 1, 9d). Otherwise this session plays it as
+        // Casual, and so does every save written from it.
+        unsigned char tag[kRankedTagBytes];
+        if (!g_ranked) {
+            RankedClear("a ranked save was loaded with Ranked off or not usable");
+        } else if (RankedTag(Block(), tag), std::memcmp(tag, Block() + kRankedTagAt, kRankedTagBytes) != 0) {
+            RankedClear("the loaded save's ranked tag does not match its contents");
+        } else {
+            Log("ranked      a ranked save loaded: the tag matches");
+        }
+    }
     if (!g_on) return;
     rl_ach_save_loaded();
     Log("achieve     save loaded");
+    Scan(Report::Earlier);
 }
 
 void Achievements_Quickloaded() {
+    if (g_started) RankedClear("a quickload");   // draft 9c answer 2
     if (!g_on) return;
-    rl_ach_casual("save_state");
+    SayCasual("save_state");
     rl_ach_save_loaded();
-    Log("achieve     quickload: this session's unlocks are Casual");
+    Scan(Report::Earlier);
 }
+
+void Achievements_ChapterStarts(unsigned chapter) {
+    if (!g_on || chapter == static_cast<unsigned>(kDemoChapter)) return;
+    const std::string name = Numbered("chapter", chapter);
+    for (const Watch& w : g_watch)
+        if (w.test == Test::Chapter && w.name == name) {
+            Event(name.c_str());
+            return;
+        }
+    Fatal("achievements: chapter %u starts, and events.inc has no name for it", chapter);
+}
+
+void Achievements_Event(const char* name) {
+    if (!g_started) return;   // not our WinMain: a self-test or Capcom's loop runs the caller
+    bool known = false;
+    for (const std::string& e : g_events) known = known || e == name;
+    if (g_on && !known) Fatal("achievements: the event %s is not an ACH_EVENT line of events.inc", name);
+    if (g_on) Event(name);
+}
+
+namespace {
+
+// The leaderboards (docs/achievements-draft.md 9a): the ids are list.json's
+// `leaderboards` rows. Reported once, when fight 55 (Myria) is won in a
+// ranked run; outside a ranked run nothing is sent, not a Casual value.
+constexpr unsigned kMyriaFight = 55;
+constexpr std::uint32_t kBoardClearTime = 1;      // the run's logic frames, as 60ths of a second (a logic frame is 1/30 s)
+constexpr std::uint32_t kBoardRyuLevel = 2;       // CharacterRecords[0].level
+constexpr std::uint32_t kBoardBattles = 3;        // the save's battle count, +0x754
+constexpr std::uint32_t kBoardMyriaRounds = 4;    // battle_phases::at::kTurnCounter, 1 in the first round
+constexpr unsigned kBattleCountAt = 0x754;
+
+std::int32_t BoardValue(std::uint64_t v) { return v > 0x7FFFFFFFu ? 0x7FFFFFFF : static_cast<std::int32_t>(v); }
+
+void Board(std::uint32_t id, std::int32_t value, const char* what) {
+    rl_ach_lboard(id, value);
+    Log("achieve     leaderboard %u (%s): %d", id, what, value);
+}
+
+void ReportBoards() {
+    const unsigned char* block = Block();
+    std::uint32_t frames, battles, rounds;
+    std::memcpy(&frames, block + kRankedFramesAt, 4);
+    std::memcpy(&battles, block + kBattleCountAt, 4);
+    std::memcpy(&rounds, Wide(const unsigned char*, Img(battle_phases::at::kTurnCounter.v)), 4);
+    Board(kBoardClearTime, BoardValue(std::uint64_t{frames} * 2), "the clear's time, 60ths of a second");
+    Board(kBoardRyuLevel, CharacterRecords[0].level, "Ryu's level");
+    Board(kBoardBattles, BoardValue(battles), "battles");
+    Board(kBoardMyriaRounds, BoardValue(rounds), "rounds against Myria");
+}
+
+}  // namespace
 
 void Achievements_BattleOver(unsigned event_id, unsigned end_flags) {
     if (!g_on || event_id == 0 || !(end_flags & 2)) return;
+    if (event_id == kMyriaFight && RankedNow()) ReportBoards();
     char name[24];
     std::snprintf(name, sizeof name, "fight_won_%u", event_id);
     Event(name);

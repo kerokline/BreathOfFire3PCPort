@@ -1,0 +1,642 @@
+{
+ "format": 1,
+ "game": "breathoffire3pcport",
+ "source": "events",
+ "console": "psx",
+ "versions": ">=0.1.1-beta.3, latest",
+ "achievements": [
+  {
+   "id": 1,
+   "title": "\"D... D... Dragon?!\"",
+   "description": "Escape the Dauna Mines as a whelp.",
+   "points": 5,
+   "event": "chapter_1"
+  },
+  {
+   "id": 2,
+   "title": "Nue Hunter",
+   "description": "Defeat the Nue on Mt. Glaus.",
+   "points": 5,
+   "event": "fight_won_3"
+  },
+  {
+   "id": 3,
+   "title": "Coop Cleared",
+   "description": "Defeat Rocky.",
+   "points": 5,
+   "event": "fight_won_14"
+  },
+  {
+   "id": 4,
+   "title": "Exorcist",
+   "description": "Defeat Amalgam at McNeil Manor.",
+   "points": 5,
+   "event": "fight_won_12"
+  },
+  {
+   "id": 5,
+   "title": "\"You cannot tell them about me...\"",
+   "description": "Defeat the Mutant at the Dump.",
+   "points": 5,
+   "event": "fight_won_17"
+  },
+  {
+   "id": 6,
+   "title": "They Had It Coming",
+   "description": "Defeat Stallion at Maekyss Gorge.",
+   "points": 5,
+   "event": "fight_won_24"
+  },
+  {
+   "id": 7,
+   "title": "One Ugly Eyeball",
+   "description": "Defeat Gazer at the lighthouse.",
+   "points": 5,
+   "event": "fight_won_28"
+  },
+  {
+   "id": 8,
+   "title": "\"Oi!\"",
+   "description": "Defeat the threat to the faerie village.",
+   "points": 5,
+   "event": "fight_won_29"
+  },
+  {
+   "id": 9,
+   "title": "Old Man of the Mountain",
+   "description": "Defeat Gisshan and his two companions on Mt. Zublo.",
+   "points": 10,
+   "event": "fight_won_30"
+  },
+  {
+   "id": 10,
+   "title": "A Crisis of Faith",
+   "description": "Defeat the guardian of Angel Tower.",
+   "points": 5,
+   "event": "fight_won_31"
+  },
+  {
+   "id": 11,
+   "title": "\"That... is no dragon\"",
+   "description": "Defeat the Dragon Zombie in the Dauna Mines.",
+   "points": 5,
+   "event": "fight_won_32"
+  },
+  {
+   "id": 12,
+   "title": "\"Don't this just beat all\"",
+   "description": "Defeat Mikba at the checkpoint.",
+   "points": 10,
+   "event": "fight_won_34"
+  },
+  {
+   "id": 13,
+   "title": "Slugger",
+   "description": "Defeat the HugeSlug at the plant.",
+   "points": 5,
+   "event": "fight_won_53"
+  },
+  {
+   "id": 14,
+   "title": "Repsol's Regret",
+   "description": "Defeat Shroom at the plant.",
+   "points": 5,
+   "event": "fight_won_54"
+  },
+  {
+   "id": 15,
+   "title": "\"... to make allies out of enemies...\"",
+   "description": "Defeat Gaist at the cliff.",
+   "points": 10,
+   "event": "fight_won_35"
+  },
+  {
+   "id": 16,
+   "title": "A Real Big Fish",
+   "description": "Defeat Angler at Steel Beach.",
+   "points": 5,
+   "event": "fight_won_36"
+  },
+  {
+   "id": 17,
+   "title": "Clear the Deck!",
+   "description": "Defeat the Ammonites on the Black Ship.",
+   "points": 5,
+   "event": "fight_won_38"
+  },
+  {
+   "id": 18,
+   "title": "\"the true power of the Brood...\"",
+   "description": "Defeat the Elder at Dragnier.",
+   "points": 10,
+   "event": "fight_won_37"
+  },
+  {
+   "id": 19,
+   "title": "That's No Hill!",
+   "description": "Defeat Manmo in the Desert of Death.",
+   "points": 5,
+   "event": "fight_won_49"
+  },
+  {
+   "id": 20,
+   "title": "Should Have Let It Sleep",
+   "description": "Defeat the Chimera at Myria Station.",
+   "points": 10,
+   "event": "fight_won_50"
+  },
+  {
+   "id": 21,
+   "title": "Dreamy",
+   "description": "Defeat Arwan.",
+   "points": 10,
+   "event": "fight_won_51"
+  },
+  {
+   "id": 22,
+   "title": "Old Friend",
+   "description": "Defeat the Dragon Lord.",
+   "points": 10,
+   "event": "fight_won_52"
+  },
+  {
+   "id": 23,
+   "title": "Against the Goddess",
+   "description": "Defeat Myria.",
+   "points": 25,
+   "type": "win",
+   "event": "fight_won_55"
+  },
+  {
+   "id": 24,
+   "title": "Chop Chop",
+   "description": "Cut 20 or more logs for Bunyan.",
+   "points": 5,
+   "event": "logs_20"
+  },
+  {
+   "id": 25,
+   "title": "Hide and Seek",
+   "description": "Find the four children in Wyndia.",
+   "points": 5,
+   "event": "story_ch3_flag_21"
+  },
+  {
+   "id": 26,
+   "title": "Read All About It",
+   "description": "Get the Flier in Genmel.",
+   "points": 5,
+   "event": "key_item_1"
+  },
+  {
+   "id": 27,
+   "title": "Mostly a Success",
+   "description": "Escape from Momo's tower.",
+   "points": 5,
+   "event": "story_ch4_flag_12"
+  },
+  {
+   "id": 28,
+   "title": "Seaworthy",
+   "description": "Repair the ship and sail.",
+   "points": 5,
+   "event": "story_ch10_flag_18"
+  },
+  {
+   "id": 29,
+   "title": "Freedom",
+   "description": "See the true ending.",
+   "points": 10,
+   "event": "chapter_17"
+  },
+  {
+   "id": 30,
+   "title": "Submission",
+   "description": "Give up your power and see that ending.",
+   "points": 10,
+   "event": "ending_power"
+  },
+  {
+   "id": 31,
+   "title": "Gene: Flame",
+   "description": "Get the Flame gene.",
+   "points": 5,
+   "event": "gene_0"
+  },
+  {
+   "id": 32,
+   "title": "Gene: Defender",
+   "description": "Get the Defender gene.",
+   "points": 5,
+   "event": "gene_6"
+  },
+  {
+   "id": 33,
+   "title": "Gene: Shadow & Fusion",
+   "description": "Get the Shadow and Fusion genes.",
+   "points": 5,
+   "event": "gene_16"
+  },
+  {
+   "id": 34,
+   "title": "Gene: Infinity",
+   "description": "Get the Infinity gene.",
+   "points": 5,
+   "event": "gene_17"
+  },
+  {
+   "id": 35,
+   "title": "Gene: Frost",
+   "description": "Get the Frost gene.",
+   "points": 5,
+   "event": "gene_1"
+  },
+  {
+   "id": 36,
+   "title": "Gene: Thunder",
+   "description": "Get the Thunder gene.",
+   "points": 5,
+   "event": "gene_2"
+  },
+  {
+   "id": 37,
+   "title": "Gene: Reverse",
+   "description": "Get the Reverse gene.",
+   "points": 5,
+   "event": "gene_11"
+  },
+  {
+   "id": 38,
+   "title": "Gene: Eldritch",
+   "description": "Get the Eldritch gene.",
+   "points": 5,
+   "event": "gene_7"
+  },
+  {
+   "id": 39,
+   "title": "Gene: Miracle",
+   "description": "Get the Miracle gene.",
+   "points": 5,
+   "event": "gene_8"
+  },
+  {
+   "id": 40,
+   "title": "Gene: Force",
+   "description": "Get the Force gene.",
+   "points": 5,
+   "event": "gene_5"
+  },
+  {
+   "id": 41,
+   "title": "Gene: Gross",
+   "description": "Get the Gross gene.",
+   "points": 5,
+   "event": "gene_9"
+  },
+  {
+   "id": 42,
+   "title": "Gene: Thorn",
+   "description": "Get the Thorn gene.",
+   "points": 5,
+   "event": "gene_10"
+  },
+  {
+   "id": 43,
+   "title": "Gene: ???",
+   "description": "Get the ??? gene.",
+   "points": 5,
+   "event": "gene_13"
+  },
+  {
+   "id": 44,
+   "title": "Gene: Mutant",
+   "description": "Get the Mutant gene.",
+   "points": 5,
+   "event": "gene_12"
+  },
+  {
+   "id": 45,
+   "title": "Gene: Trance",
+   "description": "Get the Trance gene.",
+   "points": 5,
+   "event": "gene_14"
+  },
+  {
+   "id": 46,
+   "title": "Gene: Failure",
+   "description": "Get the Failure gene.",
+   "points": 5,
+   "event": "gene_15"
+  },
+  {
+   "id": 47,
+   "title": "Gene: Radiance",
+   "description": "Get the Radiance gene.",
+   "points": 5,
+   "event": "gene_4"
+  },
+  {
+   "id": 48,
+   "title": "Full Brood",
+   "description": "Get all 18 genes.",
+   "points": 25,
+   "event": "genes_all"
+  },
+  {
+   "id": 49,
+   "title": "Master: Mygas",
+   "description": "Become an apprentice of Mygas.",
+   "points": 5,
+   "event": "master_open_1"
+  },
+  {
+   "id": 50,
+   "title": "Master: Bunyan",
+   "description": "Become an apprentice of Bunyan.",
+   "points": 5,
+   "event": "master_open_0"
+  },
+  {
+   "id": 51,
+   "title": "Master: Durandal",
+   "description": "Become an apprentice of Durandal.",
+   "points": 5,
+   "event": "master_open_5"
+  },
+  {
+   "id": 52,
+   "title": "Master: Giotto",
+   "description": "Become an apprentice of Giotto.",
+   "points": 5,
+   "event": "master_open_6"
+  },
+  {
+   "id": 53,
+   "title": "Master: Fahl",
+   "description": "Become an apprentice of Fahl.",
+   "points": 5,
+   "event": "master_open_4"
+  },
+  {
+   "id": 54,
+   "title": "Master: Meryleep",
+   "description": "Become an apprentice of Meryleep.",
+   "points": 5,
+   "event": "master_open_16"
+  },
+  {
+   "id": 55,
+   "title": "Master: D'lonzo",
+   "description": "Become an apprentice of D'lonzo.",
+   "points": 5,
+   "event": "master_open_3"
+  },
+  {
+   "id": 56,
+   "title": "Master: Hondara",
+   "description": "Become an apprentice of Hondara.",
+   "points": 5,
+   "event": "master_open_7"
+  },
+  {
+   "id": 57,
+   "title": "Master: Emitai",
+   "description": "Become an apprentice of Emitai.",
+   "points": 5,
+   "event": "master_open_8"
+  },
+  {
+   "id": 58,
+   "title": "Master: Hachio",
+   "description": "Become an apprentice of Hachio.",
+   "points": 5,
+   "event": "master_open_10"
+  },
+  {
+   "id": 59,
+   "title": "Master: Deis",
+   "description": "Become an apprentice of Deis.",
+   "points": 5,
+   "event": "master_open_9"
+  },
+  {
+   "id": 60,
+   "title": "Master: Ladon",
+   "description": "Become an apprentice of Ladon.",
+   "points": 5,
+   "event": "master_open_15"
+  },
+  {
+   "id": 61,
+   "title": "Master: Yggdrasil",
+   "description": "Become an apprentice of Yggdrasil.",
+   "points": 5,
+   "event": "master_open_2"
+  },
+  {
+   "id": 62,
+   "title": "Master: The Four of Wyndia",
+   "description": "Become an apprentice of Bais, Lang, Lee and Wynn.",
+   "points": 5,
+   "event": "master_open_wyndia_four"
+  },
+  {
+   "id": 63,
+   "title": "Master Apprentice",
+   "description": "Become an apprentice of every Master.",
+   "points": 10,
+   "event": "masters_open_all"
+  },
+  {
+   "id": 86,
+   "title": "Master Masters",
+   "description": "Learn every skill and formation from every Master.",
+   "points": 25,
+   "event": "masters_done_all"
+  },
+  {
+   "id": 64,
+   "title": "Formation: Chain",
+   "description": "Learn the Chain formation.",
+   "points": 5,
+   "event": "formation_3"
+  },
+  {
+   "id": 65,
+   "title": "Formation: Magic",
+   "description": "Learn the Magic formation.",
+   "points": 5,
+   "event": "formation_4"
+  },
+  {
+   "id": 66,
+   "title": "Formation: Refuge",
+   "description": "Learn the Refuge formation.",
+   "points": 5,
+   "event": "formation_5"
+  },
+  {
+   "id": 67,
+   "title": "Nibble Nibble",
+   "description": "Catch a fish.",
+   "points": 5,
+   "event": "fish_kinds_1"
+  },
+  {
+   "id": 68,
+   "title": "Full Creel",
+   "description": "Catch one fish of each kind.",
+   "points": 10,
+   "event": "fish_kinds_23"
+  },
+  {
+   "id": 69,
+   "title": "Rodmaster",
+   "description": "Reach the Rodmaster rank.",
+   "points": 10,
+   "event": "fish_rank_12"
+  },
+  {
+   "id": 70,
+   "title": "Simply the Best",
+   "description": "Get the Master's Rod.",
+   "points": 10,
+   "event": "item_3_51"
+  },
+  {
+   "id": 71,
+   "title": "Cultured",
+   "description": "Raise the village to culture rank 7.",
+   "points": 10,
+   "event": "faerie_culture_7"
+  },
+  {
+   "id": 72,
+   "title": "Full House",
+   "description": "Grow the village to its largest size.",
+   "points": 5,
+   "event": "faerie_population_20"
+  },
+  {
+   "id": 73,
+   "title": "Jukebox",
+   "description": "Teach the faeries 40 songs.",
+   "points": 5,
+   "event": "faerie_songs_40"
+  },
+  {
+   "id": 74,
+   "title": "Item Shops",
+   "description": "Fully stock both item shops.",
+   "points": 5,
+   "event": "faerie_shops_full_1"
+  },
+  {
+   "id": 75,
+   "title": "Weapon Shops",
+   "description": "Fully stock both weapon shops.",
+   "points": 5,
+   "event": "faerie_shops_full_0"
+  },
+  {
+   "id": 76,
+   "title": "Handyman Shops",
+   "description": "Fully stock both handyman shops.",
+   "points": 5,
+   "event": "faerie_shops_full_2"
+  },
+  {
+   "id": 77,
+   "title": "Card Shark",
+   "description": "Win a game of High & Low.",
+   "points": 5,
+   "event": "highlow_won"
+  },
+  {
+   "id": 78,
+   "title": "Pure Luck",
+   "description": "Win a game of Numbers.",
+   "points": 5,
+   "event": "numbers_won"
+  },
+  {
+   "id": 79,
+   "title": "Treasure Seeker",
+   "description": "Open 50 chests or bags.",
+   "points": 5,
+   "event": "chests_50"
+  },
+  {
+   "id": 80,
+   "title": "Treasure Hunter",
+   "description": "Open 100 chests or bags.",
+   "points": 10,
+   "event": "chests_100"
+  },
+  {
+   "id": 81,
+   "title": "Whats In Here...",
+   "description": "Search 60 drawers, shelves and other places.",
+   "points": 10,
+   "event": "searches_60"
+  },
+  {
+   "id": 82,
+   "title": "Noted",
+   "description": "Record 15 skills in the skill notes.",
+   "points": 5,
+   "event": "skills_15"
+  },
+  {
+   "id": 83,
+   "title": "Potent Notables",
+   "description": "Record 45 skills in the skill notes.",
+   "points": 10,
+   "event": "skills_45"
+  },
+  {
+   "id": 84,
+   "title": "Omniscient",
+   "description": "Record 75 skills in the skill notes.",
+   "points": 25,
+   "event": "skills_75"
+  },
+  {
+   "id": 85,
+   "title": "1 In 256",
+   "description": "Get the GooKingSword.",
+   "points": 25,
+   "event": "item_1_25"
+  }
+ ],
+ "leaderboards": [
+  {
+   "id": 1,
+   "title": "Fastest Clear",
+   "description": "The time of a ranked run from New Game to the defeat of Myria.",
+   "format": "frames",
+   "lower_is_better": true
+  },
+  {
+   "id": 2,
+   "title": "Lowest Level",
+   "description": "Ryu's level when Myria falls in a ranked run.",
+   "format": "value",
+   "lower_is_better": true
+  },
+  {
+   "id": 3,
+   "title": "Fewest Battles",
+   "description": "The number of battles in a ranked run when Myria falls.",
+   "format": "value",
+   "lower_is_better": true
+  },
+  {
+   "id": 4,
+   "title": "Fewest Rounds Against Myria",
+   "description": "The number of rounds of the fight with Myria in a ranked run.",
+   "format": "value",
+   "lower_is_better": true
+  }
+ ]
+}

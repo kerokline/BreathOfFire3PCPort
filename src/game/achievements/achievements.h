@@ -22,12 +22,32 @@ void Achievements_Start();
 // Once per game logic frame (the WinMain loop, after the tasks ran).
 void Achievements_Frame();
 
+// TitleFlow_NewGameRecords, with the solo mode's stamp: the ranked mark (1
+// with the Ranked option on and usable, else 0), the run's frame count and
+// the tag, all three ours in the save block's free tail (+0x1042..+0x104E).
+void Achievements_NewGame();
+
+// After Save_BuildBlock, before the file is written: a block that carries the
+// ranked mark gets its keyed tag, and its checksum made again over it.
+void Achievements_SaveBuilt(unsigned char* staging);
+
+// A quicksave's save half, after its copy: the ranked mark leaves the copy
+// (a save half loads like a quicksave, which is never ranked).
+void Achievements_SaveHalfBuilt(unsigned char* half);
+
 // A save slot was loaded into the block (LoadMenu_Read's good checksum).
 void Achievements_SaveLoaded();
 
 // A quicksave was restored (snapshot.cpp DoLoad's success): a save state, so
 // the session's unlocks are Casual from here, and the block is a loaded one.
 void Achievements_Quickloaded();
+
+// Area_Enter's chapter advance: chapter `chapter` starts. Fires chapter_<n>.
+void Achievements_ChapterStarts(unsigned chapter);
+
+// A step nothing saves, from its own place in the code: `name` is an
+// ACH_EVENT line of events.inc (anything else is a Fatal with achievements on).
+void Achievements_Event(const char* name);
 
 // GameMode5_Leave, on the way back to the field, before EventBattle_Id is
 // cleared: `event_id` is the event fight's id (1..55, 0 for a random battle)

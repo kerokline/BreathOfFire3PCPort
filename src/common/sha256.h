@@ -19,4 +19,10 @@ bool Sha256Hex(const wchar_t* path, std::string& hex, std::string& why);
 // The SHA-256 of `size` bytes in memory, the same way. Always true.
 bool Sha256HexBytes(const void* data, std::size_t size, std::string& hex);
 
+// The SHA-256 of `size` bytes in memory as its 32 bytes.
+void Sha256Bytes(const void* data, std::size_t size, unsigned char digest[32]);
+
+// HMAC-SHA256 (RFC 2104) of `size` bytes under `key`, as its 32 bytes.
+void HmacSha256(const void* key, std::size_t key_size, const void* data, std::size_t size, unsigned char digest[32]);
+
 }  // namespace bof3x
