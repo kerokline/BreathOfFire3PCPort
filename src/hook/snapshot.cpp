@@ -933,6 +933,7 @@ void GameSaveHalf(unsigned char* to) {
     Rest2c_Slot = 0;
     orig::Save_BuildBlock();
     std::memcpy(to, Save_Staging, kSaveHalf);
+    Achievements_SaveHalfBuilt(to);   // DIV-0255: a save half is never ranked
     SaveTail_Write(to + save_tail::kBlockBytes);
 }
 

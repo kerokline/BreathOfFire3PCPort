@@ -104,6 +104,50 @@ point at whichever event fits, and the port's code holds no list. The
 draft's other trigger kinds (a save-block bit going from 0 to 1, a count
 reaching a value, a scenario step) get names of the same shape when built.
 
+## 3b. Ranked runs (2026-12-09; DIV-0255)
+
+The owner's design ([`achievements-draft.md`](achievements-draft.md) 9c,
+9d), built for `beta.3`.
+
+| Piece | Where |
+|---|---|
+| The option | the launcher's `ranked=1`, a box under Recomp Achievements; handed over as `BOF3X_RANKED=1`, and no cheat is handed over with it ([`launcher-settings.md`](launcher-settings.md)) |
+| Usable | `Achievements_Start`: `BOF3X_RANKED=1`, the release's key in the build, no cheat on |
+| The mark, `+0x1042` | `Achievements_NewGame` (`TitleFlow_NewGameRecords`, beside the solo stamp): 1 when usable, else 0 |
+| The frame count, `+0x1043` (u32) | `Achievements_Frame`: one a logic frame while the block in play carries the mark |
+| The tag, `+0x1047` (8 bytes) | `Achievements_SaveBuilt`, after `Save_BuildBlock` in `FieldSave_Write` and `Save_QuickWrite`: HMAC-SHA256 of the block (checksum and tag bytes as 0) cut to 8; the checksum made again |
+| The check at a load | `Achievements_SaveLoaded`: the mark is cleared when Ranked is not usable or the tag does not match |
+| A quickload | `Achievements_Quickloaded`: the mark is cleared. A quicksave's save half never carries it (`Achievements_SaveHalfBuilt`) |
+| Casual | every live report says `rl_ach_casual("unranked")` first unless the option is usable and the mark is set |
+
+**The key** is not in the repository. A build reads
+`src/game/achievements/ranked_key.inc` (ignored by git) when it is there:
+a list of at least 16 byte values, `0x12, 0x34, ...`. The release workflow
+is to write it from a secret before the build (**not done yet**: the
+secret is the owner's to make, and the same key goes to every artefact).
+A build without the file logs "no ranked key" and every run is Casual.
+
+**Limits.** `rl_ach_casual` holds for the rest of the session: after one
+report made outside a ranked run, later reports are Casual until the game
+is started again, a ranked save loaded in between as well. Not built: the
+leaderboards (`rl_ach_lboard` at fight 55), the save editor's clearing of
+the mark and the tag, and an answer for fast-forward, the solo mode, mods
+and the other items of [`achievements-round.md`](achievements-round.md)
+B2 item 2 (none of them makes a run Casual today).
+
+**Runs 2026-12-09** (Windows, the 64-bit build with a local key, Test
+Mode, `balioAndSunder_2` from saves crafted outside the game with the
+same key: mark 1, count 1000):
+
+| Save | `BOF3X_RANKED` | At the load | Fight 16's unlock | The save the recipe writes (slot 6) |
+|---|---|---|---|---|
+| right tag | 1 | "the tag matches" | not Casual | mark 1, count 22,366, a tag an outside HMAC agrees with, checksum right |
+| tag off by one bit | 1 | mark cleared, "does not match" | Casual (`unranked`) | mark 0, count still 1000 |
+| right tag | unset | mark cleared, "Ranked off" | Casual (`unranked`) | mark 0, count still 1000 |
+
+Not run: a ranked New Game itself, a quickload in a ranked run, a build
+with no key, the self-tests with these calls in.
+
 ## 4. Testing without RecompLauncher
 
 The library's Test Mode: with `RL_ACH_TEST` naming an events list and no

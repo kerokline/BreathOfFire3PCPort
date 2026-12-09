@@ -12,6 +12,7 @@
 
 #include "bof3/symbols.gen.h"
 #include "common/image_base.h"
+#include "common/sha256.h"
 #include "game/cheats.h"
 #include "hook/log.h"
 #include "os/env.h"
@@ -26,6 +27,70 @@ constexpr const char* kCatalogId = "breathoffire3pcport";
 
 bool g_on = false;       // BOF3X_ACHIEVEMENTS=recomp, and Achievements_Start ran
 bool g_started = false;  // Achievements_Start ran (it runs once)
+bool g_ranked = false;   // the Ranked option can make and keep ranked runs this session (Achievements_Start)
+bool g_casual_said = false;   // rl_ach_casual went out: the library keeps the session Casual from there
+
+// ---- Ranked runs (docs/achievements-draft.md 9c, 9d; DIV-0255) ------------
+//
+// Three fields of ours in the save block's free tail, after Solo_ChampionMark
+// (+0x1041): the ranked mark, the run's count of logic frames, and a keyed tag
+// over the block. Capcom's code addresses none of them (Solo_ChampionMark's
+// evidence in symbols.toml covers +0x1041..+0x10AB).
+constexpr std::uint32_t kBlockVa = 0x9039E0;   // the live save block, 0x10B0 bytes (save-interchange.md)
+constexpr unsigned kBlockBytes = 0x10B0;
+constexpr unsigned kChecksumAt = 0x70;         // u16: the sum of the block's bytes with this field 0
+constexpr unsigned kRankedMarkAt = 0x1042;     // u8: 1 in a ranked run, else 0
+constexpr unsigned kRankedFramesAt = 0x1043;   // u32, little-endian, not aligned: logic frames since New Game
+constexpr unsigned kRankedTagAt = 0x1047;      // 8 bytes: HMAC-SHA256 of the block under the release's key, cut to 8
+constexpr unsigned kRankedTagBytes = 8;
+
+// The release's key. It is not in the repository: the release workflow writes
+// ranked_key.inc (untracked) from a secret, as a list of byte values. A build
+// without the file has no key and makes no ranked run, which is the point
+// (draft 9d): a development build or a fork cannot write a ranked save.
+constexpr unsigned char kRankedKey[] = {
+#if __has_include("game/achievements/ranked_key.inc")
+#include "game/achievements/ranked_key.inc"
+#else
+    0
+#endif
+};
+#if __has_include("game/achievements/ranked_key.inc")
+constexpr bool kRankedKeyPresent = sizeof kRankedKey >= 16;
+#else
+constexpr bool kRankedKeyPresent = false;
+#endif
+
+unsigned char* Block() { return Wide(unsigned char*, Img(kBlockVa)); }
+
+// The tag of a block: its bytes with the checksum and the tag's own bytes 0.
+void RankedTag(const unsigned char* block, unsigned char tag[kRankedTagBytes]) {
+    static unsigned char copy[kBlockBytes];
+    std::memcpy(copy, block, kBlockBytes);
+    copy[kChecksumAt] = copy[kChecksumAt + 1] = 0;
+    std::memset(copy + kRankedTagAt, 0, kRankedTagBytes);
+    unsigned char digest[32];
+    bof3x::HmacSha256(kRankedKey, sizeof kRankedKey, copy, kBlockBytes, digest);
+    std::memcpy(tag, digest, kRankedTagBytes);
+}
+
+void RankedClear(const char* why) {
+    unsigned char* block = Block();
+    if (block[kRankedMarkAt] == 0) return;
+    block[kRankedMarkAt] = 0;
+    Log("ranked      the run is Casual from here: %s", why);
+}
+
+// Whether a report made now is from a ranked run: the option on and usable,
+// and the save in play carries the mark.
+bool RankedNow() { return g_ranked && Block()[kRankedMarkAt] != 0; }
+
+void SayCasual(const char* reason) {
+    if (g_casual_said) return;
+    g_casual_said = true;
+    rl_ach_casual(reason);
+    Log("achieve     this session's unlocks are Casual (%s)", reason);
+}
 
 // The cheats (game/cheats.h) that change what play gives: any of them on
 // makes the session's unlocks Casual (docs/achievements-draft.md 9c). Each by
@@ -43,6 +108,7 @@ const char* CheatOn() {
 }
 
 void Event(const char* name) {
+    if (!RankedNow()) SayCasual("unranked");   // before the report, so RecompLauncher's Ranked and ours agree
     rl_ach_event(name);
     Log("achieve     event %s", name);
 }
@@ -56,8 +122,6 @@ void Event(const char* name) {
 // never Ranked), and in the attract demo the answers are taken with no
 // report, so the demo's own block unlocks nothing.
 
-constexpr std::uint32_t kBlockVa = 0x9039E0;   // the live save block, 0x10B0 bytes (save-interchange.md)
-constexpr unsigned kBlockBytes = 0x10B0;
 constexpr int kDemoChapter = 16;               // Cond_ByteFA in the attract demo (solo.h; Area_Enter skips it in play)
 constexpr unsigned kScanEvery = 60;            // passes of the loop between two scans: about a second
 
@@ -131,7 +195,7 @@ bool Holds(const Watch& w, const unsigned char* block) {
 enum class Report { Live, Earlier, None };
 
 void Scan(Report report) {
-    const unsigned char* block = Wide(const unsigned char*, Img(kBlockVa));
+    const unsigned char* block = Block();
     unsigned earlier = 0;
     for (Watch& w : g_watch) {
         const bool now = Holds(w, block);
@@ -163,13 +227,67 @@ void Achievements_Start() {
     Log("achieve     Recomp Achievements: %s (BOF3X_ACHIEVEMENTS=recomp, %s %s)",
         connected ? "connected to RecompLauncher" : "not connected (no RecompLauncher session; RL_ACH_TEST is its test mode)",
         kCatalogId, BOF3X_VERSION_STR);
-    if (const char* cheat = CheatOn()) {
-        rl_ach_casual("cheats");
-        Log("achieve     %s is on: this session's unlocks are Casual", cheat);
+    const char* cheat = CheatOn();
+    if (cheat) {
+        Log("achieve     %s is on", cheat);
+        SayCasual("cheats");
+    }
+    // The Ranked option (the launcher's ranked=1, BOF3X_RANKED=1): usable with
+    // the release's key in the build and no cheat on.
+    char ranked[8];
+    const std::uint32_t rn = os::GetEnv("BOF3X_RANKED", ranked, sizeof ranked);
+    if (rn != 0 && !(rn == 1 && (ranked[0] == '0' || ranked[0] == '1'))) Fatal("BOF3X_RANKED must be 0 or 1");
+    if (rn == 1 && ranked[0] == '1') {
+        g_ranked = kRankedKeyPresent && !cheat;
+        Log("ranked      BOF3X_RANKED=1: %s", g_ranked ? "on - a New Game starts a ranked run"
+            : !kRankedKeyPresent ? "not usable - this build has no ranked key, so every run is Casual"
+            : "not usable - a cheat is on, so every run is Casual");
     }
 }
 
+void Achievements_NewGame() {
+    if (!g_started) return;
+    unsigned char* block = Block();
+    block[kRankedMarkAt] = g_ranked ? 1 : 0;
+    std::memset(block + kRankedFramesAt, 0, 4);
+    std::memset(block + kRankedTagAt, 0, kRankedTagBytes);
+    if (g_ranked) Log("ranked      New Game: a ranked run starts");
+}
+
+void Achievements_SaveBuilt(unsigned char* staging) {
+    if (!g_started || staging[kRankedMarkAt] == 0) return;
+    if (!g_ranked) Fatal("ranked: a save holds the ranked mark with Ranked off (a load should have cleared it)");
+    RankedTag(staging, staging + kRankedTagAt);
+    unsigned sum = 0;
+    staging[kChecksumAt] = staging[kChecksumAt + 1] = 0;
+    for (unsigned i = 0; i < kBlockBytes; ++i) sum += staging[i];
+    staging[kChecksumAt] = static_cast<unsigned char>(sum);
+    staging[kChecksumAt + 1] = static_cast<unsigned char>(sum >> 8);
+    Log("ranked      a ranked save: tagged");
+}
+
+void Achievements_SaveHalfBuilt(unsigned char* half) {
+    if (!g_started || half[kRankedMarkAt] == 0) return;
+    // A quicksave's save half loads like a quicksave: never ranked. The mark
+    // leaves the copy; the checksum is the sum of the bytes, so it falls by it.
+    const unsigned sum = (half[kChecksumAt] | half[kChecksumAt + 1] << 8) - half[kRankedMarkAt];
+    half[kRankedMarkAt] = 0;
+    half[kChecksumAt] = static_cast<unsigned char>(sum);
+    half[kChecksumAt + 1] = static_cast<unsigned char>(sum >> 8);
+}
+
 void Achievements_Frame() {
+    if (g_started) {
+        // The ranked run's clock: one a logic frame, in menus, movies and
+        // loads alike, while the block in play carries the mark (draft 9a).
+        unsigned char* block = Block();
+        if (block[kRankedMarkAt] != 0) {
+            std::uint32_t frames;
+            std::memcpy(&frames, block + kRankedFramesAt, 4);
+            if (frames != 0xFFFFFFFFu) ++frames;
+            std::memcpy(block + kRankedFramesAt, &frames, 4);
+        }
+    }
     if (!g_on) return;
     rl_ach_frame();
     if (++g_pass < kScanEvery) return;
@@ -178,6 +296,19 @@ void Achievements_Frame() {
 }
 
 void Achievements_SaveLoaded() {
+    if (g_started && Block()[kRankedMarkAt] != 0) {
+        // A save with the mark stays ranked only with Ranked on now and its tag
+        // right (draft 9c answer 1, 9d). Otherwise this session plays it as
+        // Casual, and so does every save written from it.
+        unsigned char tag[kRankedTagBytes];
+        if (!g_ranked) {
+            RankedClear("a ranked save was loaded with Ranked off or not usable");
+        } else if (RankedTag(Block(), tag), std::memcmp(tag, Block() + kRankedTagAt, kRankedTagBytes) != 0) {
+            RankedClear("the loaded save's ranked tag does not match its contents");
+        } else {
+            Log("ranked      a ranked save loaded: the tag matches");
+        }
+    }
     if (!g_on) return;
     rl_ach_save_loaded();
     Log("achieve     save loaded");
@@ -185,10 +316,10 @@ void Achievements_SaveLoaded() {
 }
 
 void Achievements_Quickloaded() {
+    if (g_started) RankedClear("a quickload");   // draft 9c answer 2
     if (!g_on) return;
-    rl_ach_casual("save_state");
+    SayCasual("save_state");
     rl_ach_save_loaded();
-    Log("achieve     quickload: this session's unlocks are Casual");
     Scan(Report::Earlier);
 }
 
