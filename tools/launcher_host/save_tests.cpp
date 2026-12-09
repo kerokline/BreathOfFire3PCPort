@@ -334,6 +334,27 @@ void TestCard(const fs::path& temp) {
     Expect(PcToPsx(b, psx, why) && psx[0x90 + 5] == 9 && psx[0x90 + 6] == 12, "the record moves four bytes for the card");
     Block back{};
     Expect(PsxToPc(psx, back, why) && back == b, "the two layouts go there and back");
+    {
+        // DIV-0255: the ranked run's 13 bytes leave a block, and its checksum stays as right or as wrong as it was.
+        Block ranked = b;
+        ranked[0x1042] = 1;
+        ranked[0x1043] = 0x10;
+        ranked[0x1046] = 0x20;
+        for (unsigned at = 0x1047; at < 0x104F; ++at) ranked[at] = static_cast<std::uint8_t>(0xA0 + at);
+        Seal(ranked);
+        Block cleared = ranked;
+        ClearRanked(cleared);
+        bool zero = true;
+        for (unsigned at = 0x1042; at < 0x104F; ++at) zero = zero && cleared[at] == 0;
+        Expect(zero && cleared[0x1041] == ranked[0x1041] && cleared[0x104F] == ranked[0x104F],
+               "ClearRanked zeroes +0x1042..+0x104E and nothing beside them");
+        Expect(Checksum(cleared) == StoredChecksum(cleared) && cleared == b, "a cleared block's checksum is right, and it is the block without the fields");
+        Block wrong = ranked;
+        wrong[0x70] ^= 5;
+        const int off = static_cast<int>(StoredChecksum(wrong)) - static_cast<int>(Checksum(wrong));
+        ClearRanked(wrong);
+        Expect(static_cast<int>(StoredChecksum(wrong)) - static_cast<int>(Checksum(wrong)) == off, "a wrong checksum stays as wrong after ClearRanked");
+    }
     Expect(Checksum(back) == StoredChecksum(back), "the checksum holds in both layouts");
     Block longer = b;
     longer[0x90 + 5] = 'x';

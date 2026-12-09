@@ -132,8 +132,10 @@ A build without the file logs "no ranked key" and every run is Casual.
 
 **Limits.** `rl_ach_casual` holds for the rest of the session: after one
 report made outside a ranked run, later reports are Casual until the game
-is started again, a ranked save loaded in between as well. Not built: the save editor's clearing of
-the mark and the tag, and an answer for fast-forward, the solo mode, mods
+is started again, a ranked save loaded in between as well. The launcher's save editor clears the 13 bytes on every write
+(`save::ClearRanked` in `WritePcFile`, and on a write to a PlayStation
+card; `save_tests` 123 checks, 0 failures); the web editor fork in
+`../bof3-save-editor` does not yet. Not built: and an answer for fast-forward, the solo mode, mods
 and the other items of [`achievements-round.md`](achievements-round.md)
 B2 item 2 (none of them makes a run Casual today).
 

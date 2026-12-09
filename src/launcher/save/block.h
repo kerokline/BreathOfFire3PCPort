@@ -36,6 +36,14 @@ std::uint16_t StoredChecksum(const Block& block);
 // Writes the checksum of the block as it is now.
 void Seal(Block& block);
 
+// DIV-0255, the game's ranked run: its mark (+0x1042), its frame count
+// (+0x1043, 4 bytes) and its keyed tag (+0x1047, 8 bytes), all ours. The
+// editor has no key, so a save it writes is never ranked: ClearRanked zeroes
+// the 13 bytes and takes what they summed to off the stored checksum.
+// WritePcFile does it to every block it writes.
+inline constexpr unsigned kRankedMark = 0x1042, kRankedEnd = 0x104F;
+void ClearRanked(Block& block);
+
 // The install's names, for the lists a field offers. Empty where the install
 // has none the launcher can read (save_names.cpp).
 struct Names {

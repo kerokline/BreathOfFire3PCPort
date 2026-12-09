@@ -1234,10 +1234,23 @@ bool WritePcFile(const std::wstring& path, const Block& block, const std::wstrin
 
 bool WritePcFile(const std::wstring& path, const Block& block, const Tail& tail, const std::wstring& backup_dir,
                  std::wstring& backup, std::string& why) {
+    Block out = block;
+    ClearRanked(out);   // DIV-0255: no save this editor writes is a ranked one
     std::vector<char> bytes(kPcFileSize, 0);
-    std::memcpy(bytes.data(), block.data(), kBlockSize);
+    std::memcpy(bytes.data(), out.data(), kBlockSize);
     std::memcpy(bytes.data() + kBlockSize, tail.data(), kTailSize);
     return WriteKept(path, bytes, backup_dir, backup, why);
+}
+
+void ClearRanked(Block& block) {
+    unsigned taken = 0;
+    for (unsigned at = kRankedMark; at < kRankedEnd; ++at) {
+        taken += block[at];
+        block[at] = 0;
+    }
+    // The checksum is the sum of the bytes: it falls by what left, so a sum
+    // that was right stays right and one that was wrong stays as wrong.
+    Put(block, 0x70, 2, static_cast<std::uint16_t>(StoredChecksum(block) - taken));
 }
 
 Tail KeptTail(const Block& before, const Block& now, const Tail& tail) {
