@@ -1853,6 +1853,12 @@ int C7ChildMain(int argc, char** argv) {
     std::error_code ec;
     const std::u8string leaf = std::filesystem::current_path(ec).filename().u8string();
     std::printf("folder=%s\n", std::string(leaf.begin(), leaf.end()).c_str());
+    // Its standard input, a line at a time, when the parent says it gave one
+    // (a child that inherits its parent's input must not wait on it).
+    for (char line[128]; os::GetEnv("BOF3X_C7_INPUT", v, sizeof v) && std::fgets(line, sizeof line, stdin);) {
+        line[std::strcspn(line, "\r\n")] = 0;
+        std::printf("input=%s\n", line);
+    }
     std::fflush(stdout);
     std::fprintf(stderr, "on stderr\n");
     return 7;
@@ -1944,6 +1950,28 @@ void TestProcess() {
     CHECK(has("arg=say \"hi\""));
     CHECK(has("folder=bof3x_c7_\xC3\xA9\xE4\xB8\xAD\xD0\x96"));
     CHECK(has("on stderr"));
+    {
+        // ChildSpec::input: the bytes are the child's standard input, then its end
+        os::ChildSpec fed = spec;
+        fed.args = {};
+        fed.env.push_back({L"BOF3X_C7_INPUT", L"1"});
+        fed.input = "first line\nsecond\n";
+        std::string got;
+        const bool fed_started = os::ChildStart(fed, &child, &error);
+        CHECK(fed_started);
+        if (fed_started) {
+            char buf[256];
+            for (std::int64_t n; (n = os::ChildRead(child, buf, sizeof buf)) > 0;) got.append(buf, static_cast<std::size_t>(n));
+            std::uint32_t code = 0;
+            CHECK(os::ChildWait(child, &code));
+            CHECK(code == 7);
+            os::ChildClose(child);
+        }
+        CHECK(got.find("input=first line") != std::string::npos && got.find("input=second") != std::string::npos);
+        fed.input.assign(4097, 'x');   // more than a pipe takes at once: refused, nothing started
+        CHECK(!os::ChildStart(fed, &child, &error));
+        std::printf("process: input - a child reads the bytes given as its standard input\n");
+    }
     char v[8];
     CHECK(os::GetEnv("BOF3X_C7_PASSED", v, sizeof v) == 0);   // the child's alone
     CHECK(os::SetEnvW(L"BOF3X_C7_INHERITED", nullptr));

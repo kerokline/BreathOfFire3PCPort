@@ -539,8 +539,8 @@ std::string ConfigText(const Config& cfg) {
     out += "cheat.faerie=" + std::to_string(cfg.cheats.faerie) + "\r\n";
     out += "# achievements (Game Options, Achievements; IDEAS I76): none | retroachievements (the PlayStation set,\r\n";
     out += "# casual mode, with your RetroAchievements account; needs the USA PlayStation disc among the sources) |\r\n";
-    out += "# recomp (Recomp Achievements; start the game from RecompLauncher). This release has no\r\n";
-    out += "# RetroAchievements client yet: the game gets nothing from retroachievements\r\n";
+    out += "# recomp (Recomp Achievements; start the game from RecompLauncher). Sign in to RetroAchievements\r\n";
+    out += "# on the Achievements page: the password is not kept\r\n";
     // The owner's call 1 of 2026-12-09: only a choice is written, so that a
     // start outside RecompLauncher does not fix the default to none.
     if (cfg.achievements_chosen)
@@ -780,9 +780,25 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
     if (!achievements_env && achievements != Achievements::kNone) {
         const AchievementsState s = ConfigAchievementsState(cfg);
         const bool retro = achievements == Achievements::kRetro;
-        if (!retro && s.recomp_enabled)
+        std::string disc;   // RetroAchievements' hash of the player's own US disc
+        std::wstring disc_why;
+        if (retro && s.retro_enabled) disc = ConfigRetroHash(cfg, &disc_why);
+        if (!retro && s.recomp_enabled) {
             SetEnv("BOF3X_ACHIEVEMENTS", "recomp");
-        else
+        } else if (retro && !disc.empty()) {
+            // RetroAchievements: the game's library names the game by the
+            // hash of the player's own disc, worked out at setup, and keeps
+            // the sign-in in the home (never in the game folder, which
+            // RecompLauncher's cloud copies). An environment's own
+            // BOF3X_RA_HASH, BOF3X_RA_DISC or BOF3X_RA_DIR wins.
+            SetEnv("BOF3X_ACHIEVEMENTS", "retroachievements");
+            if (bof3::os::GetEnvW(L"BOF3X_RA_HASH", nullptr, 0) == 0 && bof3::os::GetEnvW(L"BOF3X_RA_DISC", nullptr, 0) == 0)
+                SetEnv("BOF3X_RA_HASH", disc.c_str());
+            if (bof3::os::GetEnvW(L"BOF3X_RA_DIR", nullptr, 0) == 0) SetEnvW(L"BOF3X_RA_DIR", HomeDir().c_str());
+        } else if (retro && s.retro_enabled) {
+            std::fprintf(stderr, "bof3x-launcher: bof3x.ini's achievements=retroachievements is not given to the game: %s\n",
+                         ConfigToUtf8(disc_why).c_str());
+        } else
             std::fprintf(stderr, "bof3x-launcher: bof3x.ini's achievements=%s is not given to the game: %s\n",
                          kAchievementsWords[static_cast<int>(achievements)],
                          ConfigToUtf8(retro ? s.retro_why : s.recomp_why).c_str());
@@ -1567,6 +1583,15 @@ AchievementsState ConfigAchievementsState(const std::vector<std::string>& source
     else
         s.recomp_enabled = true;
     return s;
+}
+
+std::string ConfigRetroHash(const Config& cfg, std::wstring* why) {
+    const CacheManifest m = KindManifest(ConfigCacheRoot(cfg));   // a copy, as ConfigOriginalAvailable's
+    if (!m.ra_hash.empty()) return m.ra_hash;
+    if (why)
+        *why = L"RetroAchievements needs the fingerprint of the USA PlayStation disc. This install was built before "
+               L"the launcher kept it. Build the install again (Data, Sources).";
+    return std::string();
 }
 
 AchievementsState ConfigAchievementsState(const Config& cfg) {

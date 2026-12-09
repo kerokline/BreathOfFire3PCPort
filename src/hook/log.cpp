@@ -205,6 +205,10 @@ int Format(char* buf, int cap, const char* fmt, va_list ap) {
 // its base, on Windows); the log is that module's path with the extension
 // .log: bof3x.dll -> bof3x.log.
 void LogOpen(void* dll_module) {
+    // The account mode (Achievements_Account: the launcher's RetroAchievements
+    // sign-in runs the program for a moment, with no game) opens no log: the
+    // file is the last game's, which a player sends with a report.
+    if (os::GetEnv("BOF3X_RA_ACCOUNT", nullptr, 0) > 0) return;
 #if defined(__ANDROID__)
     // Android (docs/android-round.md 8.3, seam 8): the module is libmain.so in
     // the app's library folder, which the app cannot write. The log is

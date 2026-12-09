@@ -76,6 +76,7 @@ import seq          # noqa: E402  (base/bgm/, docs/seq-import.md)
 import ppms         # noqa: E402  (base/bgm/ from a PSP disc, docs/psp-music.md)
 import psp_standins  # noqa: E402  (a PSP-only base, docs/psp-stand-ins.md)
 import psp_layers   # noqa: E402  (the suites' engine half: opt/ layers beside a PSX base, docs/launcher-suites.md 9)
+import ra_hash      # noqa: E402  (the manifest's [retroachievements], docs/achievements-round.md C1 item 6)
 
 RECIPE = os.path.join(ROOT, "recipes", "pc-zh.toml")
 PREFER = os.path.join(ROOT, "recipes", "prefer.toml")
@@ -1283,6 +1284,7 @@ def cmd_build(a):
     with Step(a.out, None, "manifest"):
         write_manifest(a.out, a.recipe or RECIPE, rec, sources, assets, loc_assets, opt_assets, a.opt_recipe, exe,
                        bgm, psp_snd, getattr(a, "prefer", None), psx_jingles)
+        ra_hash.record(sources, a.out)    # [retroachievements]: the US PlayStation disc's hash, that disc alone
     with timed("base/fmv"):
         with Step(a.out, None, "fmv", *(s.id for s in sources)):   # measured even when kept: its own rule decides
             fmv_build(sources, a.out, reuse)   # base/fmv/ (docs/fmv-import.md); its [fmv] after the manifest

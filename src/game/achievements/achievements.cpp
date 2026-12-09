@@ -5,19 +5,24 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <chrono>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include <rl_achievements.h>
+#include <rl_retroachievements.h>
 
 #include "bof3/symbols.gen.h"
 #include "common/image_base.h"
 #include "common/sha256.h"
+#include "game/achievements/ra_view.h"
 #include "game/battle_phases_callees.h"
 #include "game/cheats.h"
 #include "game/save_menu_callees.h"
 #include "hook/log.h"
 #include "os/env.h"
+#include "os/wide_text.h"
 #include "version.gen.h"
 
 namespace bof3 {
@@ -28,6 +33,7 @@ namespace {
 constexpr const char* kCatalogId = "breathoffire3pcport";
 
 bool g_on = false;       // BOF3X_ACHIEVEMENTS=recomp, and Achievements_Start ran
+bool g_ra = false;       // BOF3X_ACHIEVEMENTS=retroachievements, and the library's RetroAchievements part is on
 bool g_started = false;  // Achievements_Start ran (it runs once)
 bool g_ranked = false;   // the Ranked option can make and keep ranked runs this session (Achievements_Start)
 bool g_fight27_helped = false;   // Achievements_Fight27: a member acted in the fight under way
@@ -272,7 +278,191 @@ void Scan(Report report) {
     if (report == Report::Earlier) Log("achieve     the loaded save holds %u of %u events: reported as earlier", earlier, static_cast<unsigned>(g_watch.size()));
 }
 
+// ---- RetroAchievements (docs/achievements-round.md stage C) ---------------
+//
+// The PlayStation set (RA game 11269) in casual mode, by the library's
+// RetroAchievements part: it reads memory through RaView_Read, talks to
+// retroachievements.org itself and keeps the player's sign-in as a token in
+// the folder BOF3X_RA_DIR names. None of the port's own events or its Ranked option belong to it.
+
+// A notice, to the log. The pop-up in the game is stage D. The sign-in
+// notices' text names the account, so only their kind is logged.
+void RetroNotice(const rl_ra_notice_t* n, void*) {
+    switch (n->kind) {
+        case RL_RA_NOTICE_SIGNED_IN: Log("retro       signed in"); return;
+        case RL_RA_NOTICE_SIGN_IN_FAILED: Log("retro       the sign-in failed"); return;
+        case RL_RA_NOTICE_SIGN_IN_AGAIN: Log("retro       the kept sign-in no longer works: sign in again"); return;
+        case RL_RA_NOTICE_GAME_READY: Log("retro       the set is on: %s - %s", n->title, n->text); return;
+        case RL_RA_NOTICE_GAME_NOT_FOUND: Log("retro       RetroAchievements does not know this disc: no set this session"); return;
+        case RL_RA_NOTICE_UNLOCK: Log("retro       unlock %u: %s (%u points)", n->id, n->title, n->points); return;
+        case RL_RA_NOTICE_COMPLETED: Log("retro       the set is complete: %s", n->title); return;
+        case RL_RA_NOTICE_PROGRESS: Log("retro       progress %u: %s %s", n->id, n->title, n->text); return;
+        case RL_RA_NOTICE_PROGRESS_HIDE: return;
+        case RL_RA_NOTICE_CHALLENGE_SHOW: Log("retro       challenge %u under way: %s", n->id, n->title); return;
+        case RL_RA_NOTICE_CHALLENGE_HIDE: Log("retro       challenge %u over", n->id); return;
+        case RL_RA_NOTICE_SERVER_ERROR: Log("retro       the server refused a request: %s", n->text); return;
+        case RL_RA_NOTICE_DISCONNECTED: Log("retro       offline: unlocks are kept and sent later"); return;
+        case RL_RA_NOTICE_RECONNECTED: Log("retro       online again: what waited was sent"); return;
+    }
+    Fatal("retro: the library sent a notice of a kind this build does not know (%d)", n->kind);
+}
+
+// rcheevos' own lines. The one this build needs is the warning that an
+// achievement was turned off for an address the view does not answer; the
+// rest can name the account, so they stay out of the log.
+void RetroLibraryLine(const char* line, void*) {
+    if (std::strstr(line, "Invalid address") != nullptr) Log("retro       %s", line);
+}
+
+// The folder for retroachievements.json: the account's name and a token,
+// never the password. The launcher names it (the home, not the game folder, which
+// RecompLauncher's cloud copies); the game does not know the home.
+std::string RetroDir(const char* asked_by) {
+    wchar_t dir[1024];
+    const std::uint32_t n = os::GetEnvW(L"BOF3X_RA_DIR", dir, 1024);
+    if (n == 0 || n >= 1024) Fatal("%s needs BOF3X_RA_DIR: the folder that keeps the sign-in", asked_by);
+    return os::Utf8OfWide(std::wstring(dir, n));
+}
+
+void StartRetro() {
+    if (!rl_ra_available()) Fatal("BOF3X_ACHIEVEMENTS=retroachievements: this build has no RetroAchievements client");
+    // The player's own US PlayStation disc: RetroAchievements names the game
+    // by a hash of its boot file. BOF3X_RA_HASH is that hash, which setup
+    // worked out from the player's disc (tools/ra_hash.py, the cache
+    // manifest's [retroachievements]); BOF3X_RA_DISC is the disc itself (a
+    // .cue, or a single .bin), from which the library works it out. No hash
+    // from anywhere else (feasibility doc 7, the owner's call 3).
+    char hash[40];
+    const std::uint32_t hn = os::GetEnv("BOF3X_RA_HASH", hash, sizeof hash);
+    wchar_t disc[1024];
+    const std::uint32_t dn = hn ? 0 : os::GetEnvW(L"BOF3X_RA_DISC", disc, 1024);
+    if (hn) {
+        bool hex = hn == 32;
+        for (std::uint32_t i = 0; hex && i < hn; ++i) hex = (hash[i] >= '0' && hash[i] <= '9') || (hash[i] >= 'a' && hash[i] <= 'f');
+        if (!hex) Fatal("BOF3X_RA_HASH is not 32 lower-case hex digits");
+    } else if (dn == 0 || dn >= 1024) {
+        Fatal("BOF3X_ACHIEVEMENTS=retroachievements needs BOF3X_RA_HASH (the hash of the USA PlayStation disc, from "
+              "setup) or BOF3X_RA_DISC (the path of that disc's image)");
+    }
+    const std::string dir = RetroDir("BOF3X_ACHIEVEMENTS=retroachievements");
+    RaView_Check();
+    rl_ach_init("psx", RaView_Read, nullptr);
+    rl_ra_set_data_dir(dir.c_str());
+    rl_ra_on_notice(RetroNotice, nullptr);
+    rl_ra_on_log(RetroLibraryLine, nullptr);
+    if (!rl_ra_enable("bof3x", BOF3X_VERSION_STR))
+        Fatal("retro: the library refused to start as bof3x %s", BOF3X_VERSION_STR);
+    if (hn)
+        rl_ra_load_game_hash(hash);
+    else
+        rl_ra_load_game_file(os::Utf8OfWide(std::wstring(disc, dn)).c_str());
+    g_ra = true;
+    Log("achieve     RetroAchievements: on, casual mode (BOF3X_ACHIEVEMENTS=retroachievements, %s)", rl_ra_user_agent());
+    // Cheats do not stop the checks (the owner, 2026-12-09): this client is
+    // casual mode only, where RetroAchievements has no rule against them, so
+    // rl_ra_hold is not called. A hardcore mode, if RetroAchievements allows
+    // one here, brings its own rules for what must be off.
+    if (const char* cheat = CheatOn()) Log("retro       %s is on: achievements are checked as usual (casual mode)", cheat);
+}
+
+// ---- The account mode (docs/achievements-round.md C1a item 8) -------------
+//
+// The launcher's sign-in boxes run bof3x in this mode: no game, no window.
+// The library's calls stay in the game's program, and the launcher only
+// starts it and reads one line back.
+
+int g_account_notice = 0;        // the last sign-in notice's kind
+std::string g_account_text;      // its text (a failure's reason, in the library's words)
+
+void AccountNotice(const rl_ra_notice_t* n, void*) {
+    if (n->kind != RL_RA_NOTICE_SIGNED_IN && n->kind != RL_RA_NOTICE_SIGN_IN_FAILED && n->kind != RL_RA_NOTICE_SIGN_IN_AGAIN) return;
+    g_account_notice = n->kind;
+    g_account_text = n->text;
+}
+
+std::uint32_t NoMemory(std::uint32_t, std::uint8_t*, std::uint32_t, void*) { return 0; }
+
+// Runs the library's idle call until `done` or `seconds` pass. Whether done.
+template <class Done>
+bool AccountWait(int seconds, Done done) {
+    for (int i = 0; i < seconds * 20; ++i) {
+        rl_ra_idle();
+        if (done()) return true;
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+    return false;
+}
+
+// One line of standard input, its line end taken off. False at the input's end.
+bool AccountLine(std::string* line) {
+    char text[512];
+    if (std::fgets(text, sizeof text, stdin) == nullptr) return false;
+    std::size_t n = std::strlen(text);
+    while (n > 0 && (text[n - 1] == '\n' || text[n - 1] == '\r')) --n;
+    line->assign(text, n);
+    for (std::size_t i = 0; i < sizeof text; ++i) static_cast<volatile char*>(text)[i] = 0;   // a password does not stay on the stack
+    return true;
+}
+
+void AccountSay(const char* word, const std::string& text) {
+    std::printf("%s%s%s\n", word, text.empty() ? "" : " ", text.c_str());
+    std::fflush(stdout);
+}
+
 }  // namespace
+
+int Achievements_Account() {
+    char mode[16];
+    const std::uint32_t n = os::GetEnv("BOF3X_RA_ACCOUNT", mode, sizeof mode);
+    if (n == 0) return -1;
+    const std::string what(mode, n < sizeof mode ? n : 0);
+    if (what != "status" && what != "signin" && what != "signout")
+        Fatal("BOF3X_RA_ACCOUNT must be status, signin or signout");
+    if (!rl_ra_available()) Fatal("BOF3X_RA_ACCOUNT: this build has no RetroAchievements client");
+    const std::string dir = RetroDir("BOF3X_RA_ACCOUNT");
+    rl_ach_init("psx", NoMemory, nullptr);
+    rl_ra_set_data_dir(dir.c_str());
+    rl_ra_on_notice(AccountNotice, nullptr);
+    if (!rl_ra_enable("bof3x", BOF3X_VERSION_STR)) Fatal("retro: the library refused to start as bof3x %s", BOF3X_VERSION_STR);
+    Log("retro       account mode: %s", what.c_str());
+    // A kept sign-in is tried first (the library does it at rl_ra_enable).
+    const bool settled = AccountWait(30, [] { return rl_ra_status() != RL_RA_SIGNING_IN; });
+    int code = 0;
+    if (what == "signout") {
+        rl_ra_logout();
+        AccountSay("signed-out", "");
+    } else if (what == "signin") {
+        std::string user, password;
+        if (!AccountLine(&user) || !AccountLine(&password) || user.empty() || password.empty())
+            Fatal("BOF3X_RA_ACCOUNT=signin reads the user name and the password as two lines of standard input");
+        g_account_notice = 0;
+        rl_ra_login(user.c_str(), password.c_str());
+        for (char& c : password) static_cast<volatile char&>(c) = 0;
+        const bool answered = AccountWait(60, [] { return g_account_notice != 0; });
+        if (answered && g_account_notice == RL_RA_NOTICE_SIGNED_IN) {
+            AccountSay("signed-in", rl_ra_user());
+        } else {
+            AccountSay("failed", answered ? g_account_text : std::string("RetroAchievements did not answer."));
+            code = 2;
+        }
+    } else if (!settled) {
+        AccountSay("failed", "RetroAchievements did not answer.");
+        code = 2;
+    } else if (g_account_notice == RL_RA_NOTICE_SIGN_IN_AGAIN) {
+        AccountSay("signed-out", "expired");   // the kept sign-in no longer works
+    } else if (rl_ra_status() == RL_RA_SIGNED_IN || rl_ra_status() == RL_RA_ACTIVE || rl_ra_status() == RL_RA_LOADING) {
+        AccountSay("signed-in", rl_ra_user());
+    } else if (g_account_notice == RL_RA_NOTICE_SIGN_IN_FAILED) {
+        // A kept sign-in that could not be checked (no connection): the token stays.
+        AccountSay("failed", g_account_text);
+        code = 2;
+    } else {
+        AccountSay("signed-out", "");
+    }
+    Log("retro       account mode: done, code %d", code);
+    rl_ach_shutdown();
+    return code;
+}
 
 void Achievements_Start() {
     if (g_started) Fatal("Achievements_Start ran twice");
@@ -280,8 +470,12 @@ void Achievements_Start() {
     char text[32];
     const std::uint32_t n = os::GetEnv("BOF3X_ACHIEVEMENTS", text, sizeof text);
     if (n == 0 || (n < sizeof text && std::strcmp(text, "none") == 0)) return;
+    if (n < sizeof text && std::strcmp(text, "retroachievements") == 0) {
+        StartRetro();
+        return;
+    }
     if (n >= sizeof text || std::strcmp(text, "recomp") != 0)
-        Fatal("BOF3X_ACHIEVEMENTS must be none or recomp: this release has no RetroAchievements client");
+        Fatal("BOF3X_ACHIEVEMENTS must be none, retroachievements or recomp");
     rl_ach_set_info(kCatalogId, BOF3X_VERSION_STR);
     const int connected = rl_ach_init("", nullptr, nullptr);
     BuildWatches();
@@ -350,6 +544,7 @@ void Achievements_Frame() {
             std::memcpy(block + kRankedFramesAt, &frames, 4);
         }
     }
+    if (g_ra) rl_ach_frame();   // the library's frame call runs the RetroAchievements rules too
     if (!g_on) return;
     rl_ach_frame();
     if (++g_pass < kScanEvery) return;
@@ -380,6 +575,10 @@ void Achievements_SaveLoaded() {
 void Achievements_Quickloaded() {
     if (g_started) RankedClear("a quickload");   // draft 9c answer 2
     g_fight27_helped = true;   // the mark is not in a snapshot: a fight 27 loaded into is not vouched for
+    // A quicksave holds none of the rules' progress yet (achievements-round.md
+    // C1 item 10): the library's call for a state saved without it starts
+    // every half-done rule again.
+    if (g_ra) rl_ra_state_load(nullptr, 0);
     if (!g_on) return;
     SayCasual("save_state");
     rl_ach_save_loaded();

@@ -4,8 +4,10 @@
 # licence was read (Recomp Achievements License 1.0 at 89f4c47b, 2026-12-08):
 # a later commit may change the terms. Its own build file (sdk/) makes the
 # static library rl_achievements, with rcheevos and cJSON (both MIT) inside.
-# RetroAchievements' part stays off (RL_ACH_RETROACHIEVEMENTS, its default):
-# that client is a later round. Included by CMakeLists.txt (Windows and
+# RetroAchievements' part is on (RL_ACH_RETROACHIEVEMENTS: rcheevos' client,
+# api and hash parts, WinHTTP on Windows; docs/achievements-round.md stage C),
+# but for Android, where the library has no HTTP of its own (rl_ra_set_http)
+# and none is written yet. Included by CMakeLists.txt (Windows and
 # Linux, before the project's add_compile_options) and by
 # cmake/android_game.cmake; the game links rl_achievements
 # (src/game/achievements/achievements.cpp is the one file that includes it).
@@ -13,5 +15,9 @@ FetchContent_Declare(rl_achievements
   GIT_REPOSITORY https://github.com/elripalda/RecompAchievements.git
   GIT_TAG 89f4c47bbf52bdb0e786273b970b51e8d3a5c075
   SOURCE_SUBDIR sdk)
-set(RL_ACH_RETROACHIEVEMENTS OFF CACHE BOOL "" FORCE)
+if(ANDROID)
+  set(RL_ACH_RETROACHIEVEMENTS OFF CACHE BOOL "" FORCE)
+else()
+  set(RL_ACH_RETROACHIEVEMENTS ON CACHE BOOL "" FORCE)
+endif()
 FetchContent_MakeAvailable(rl_achievements)
