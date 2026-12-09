@@ -2873,6 +2873,7 @@ void TestAchievements() {
         for (int session = 0; session <= 1; ++session) {
             bof3x::Config c;
             c.achievements = id;
+            c.achievements_chosen = true;
             bof3::os::SetEnv("BOF3X_ACHIEVEMENTS", nullptr);
             bof3::os::SetEnv("RL_SESSION", session ? "/tmp/rl-test-session" : nullptr);
             bof3x::ConfigApplyEnvironment(game, c, false);
@@ -2887,10 +2888,160 @@ void TestAchievements() {
     bof3::os::SetEnv("BOF3X_ACHIEVEMENTS", "none");
     bof3x::Config r;
     r.achievements = Achievements::kRecomp;
+    r.achievements_chosen = true;
     bof3x::ConfigApplyEnvironment(game, r, false);
     Check(Env("BOF3X_ACHIEVEMENTS") == "none", "a BOF3X_ACHIEVEMENTS already set is kept", Env("BOF3X_ACHIEVEMENTS"));
     bof3::os::SetEnv("BOF3X_ACHIEVEMENTS", nullptr);
     bof3::os::SetEnv("RL_SESSION", nullptr);
+
+    // The owner's call 1 of 2026-12-09: not chosen, Recomp Achievements under
+    // RecompLauncher's session (with its client in the release), else none.
+    const bof3x::AchievementsClients recomp_only{false, true}, no_recomp{true, false};
+    bof3x::Config fresh;
+    Check(!fresh.achievements_chosen && !fresh.ranked, "a new Config has no achievements choice and ranked off");
+    Check(bof3x::ConfigAchievementsEffective(fresh, true, recomp_only) == Achievements::kRecomp,
+          "not chosen, with RL_SESSION: Recomp Achievements");
+    Check(bof3x::ConfigAchievementsEffective(fresh, false, recomp_only) == Achievements::kNone,
+          "not chosen, without RL_SESSION: none");
+    Check(bof3x::ConfigAchievementsEffective(fresh, true, no_recomp) == Achievements::kNone,
+          "not chosen, no Recomp Achievements client: none");
+    Check(bof3x::ConfigAchievementsEffective(fresh, true) == Achievements::kRecomp,
+          "not chosen, with RL_SESSION, this release's clients: Recomp Achievements");
+    WriteAll(a, "[bof3x]\r\nachievements=none\r\n");
+    bof3x::Config explicit_none;
+    Check(bof3x::ConfigLoad(a, explicit_none, err) && explicit_none.achievements_chosen &&
+              bof3x::ConfigAchievementsEffective(explicit_none, true, recomp_only) == Achievements::kNone,
+          "an explicit achievements=none under RL_SESSION stays none");
+    // The round trip: not chosen stays not chosen; a choice is written.
+    WriteAll(a, "[bof3x]\r\n");
+    bof3x::Config unchosen;
+    Check(bof3x::ConfigLoad(a, unchosen, err) && !unchosen.achievements_chosen, "no achievements= line: not chosen");
+    Check(bof3x::ConfigSave(a, unchosen), "save");
+    {
+        const std::string text = ReadAll(a);
+        Check(text.find("\nachievements=") == std::string::npos &&
+                  text.find("# achievements= not chosen yet") != std::string::npos,
+              "not chosen: no achievements= line written, the comment says so");
+        bof3x::Config again;
+        Check(bof3x::ConfigLoad(a, again, err) && !again.achievements_chosen, "not chosen stays not chosen");
+    }
+    unchosen.achievements = Achievements::kNone;
+    unchosen.achievements_chosen = true;
+    Check(bof3x::ConfigSave(a, unchosen) && ReadAll(a).find("\r\nachievements=none\r\n") != std::string::npos,
+          "chosen none is written");
+    bof3x::Config set_unchosen;
+    Check(bof3x::ConfigSetLine(set_unchosen, "achievements", "none", why) && set_unchosen.achievements_chosen &&
+              set_unchosen.achievements == Achievements::kNone,
+          "--set achievements=none on a Config with no choice", why);
+
+    // ranked=: parse and write.
+    for (const char* v : {"0", "1"}) {
+        WriteAll(a, std::string("[bof3x]\r\nranked=") + v + "\r\n");
+        bof3x::Config c;
+        Check(bof3x::ConfigLoad(a, c, err) && c.ranked == (v[0] == '1'), (std::string("ranked=") + v + " read").c_str());
+        Check(bof3x::ConfigSave(a, c) && ReadAll(a).find(std::string("\r\nranked=") + v + "\r\n") != std::string::npos,
+              (std::string("ranked=") + v + " written").c_str());
+    }
+    WriteAll(a, "[bof3x]\r\nranked=yes\r\n");
+    bof3x::Config bad_ranked;
+    Check(bof3x::ConfigLoad(a, bad_ranked, err) && !bad_ranked.ranked, "ranked=yes is off");
+    bof3x::Config set_ranked;
+    Check(bof3x::ConfigSetLine(set_ranked, "ranked", "1", why) && set_ranked.ranked, "--set ranked=1", why);
+    Remove(a);
+
+    // ConfigRankedUsable: on, and Recomp Achievements in use and usable.
+    bof3x::Config rk;
+    rk.ranked = true;
+    Check(bof3x::ConfigRankedUsable(rk, true, recomp_only), "ranked, not chosen, RL_SESSION: usable");
+    Check(!bof3x::ConfigRankedUsable(rk, false, recomp_only), "ranked without RL_SESSION: not usable");
+    Check(!bof3x::ConfigRankedUsable(rk, true, no_recomp), "ranked with no Recomp client: not usable");
+    rk.achievements_chosen = true;
+    rk.achievements = Achievements::kNone;
+    Check(!bof3x::ConfigRankedUsable(rk, true, recomp_only), "ranked with achievements=none: not usable");
+    rk.achievements = Achievements::kRecomp;
+    Check(bof3x::ConfigRankedUsable(rk, true, recomp_only), "ranked with achievements=recomp: usable");
+    rk.ranked = false;
+    Check(!bof3x::ConfigRankedUsable(rk, true, recomp_only), "ranked off: not usable");
+
+    // The hand-over: BOF3X_ACHIEVEMENTS for the default, BOF3X_RANKED, and the
+    // cheats held back under Ranked and handed over without it.
+    const char* cheat_vars[] = {"BOF3X_EXP", "BOF3X_ZENNY", "BOF3X_STEAL", "BOF3X_ENEMY_INFO",
+                                "BOF3X_NO_FAIL", "BOF3X_LEARN", "BOF3X_FAERIE"};
+    auto clear = [&] {
+        for (const char* v : cheat_vars) bof3::os::SetEnv(v, nullptr);
+        for (const char* v : {"BOF3X_ACHIEVEMENTS", "BOF3X_RANKED", "RL_SESSION"}) bof3::os::SetEnv(v, nullptr);
+    };
+    auto cheating = [] {
+        bof3x::Config c;
+        c.cheats.exp = 4;
+        c.cheats.zenny = 3;
+        c.cheats.faerie = 10;
+        c.cheats.steal = c.cheats.enemy_info = c.cheats.no_fail = c.cheats.learn = true;
+        return c;
+    };
+    auto cheats_given = [&] {
+        return Env("BOF3X_EXP") == "4" && Env("BOF3X_ZENNY") == "3" && Env("BOF3X_FAERIE") == "10" &&
+               Env("BOF3X_STEAL") == "1" && Env("BOF3X_ENEMY_INFO") == "1" && Env("BOF3X_NO_FAIL") == "1" &&
+               Env("BOF3X_LEARN") == "1";
+    };
+    auto no_cheats_given = [&] {
+        for (const char* v : cheat_vars)
+            if (!Env(v).empty()) return false;
+        return true;
+    };
+    struct Case {
+        const char* what;
+        bool session, chosen;
+        Achievements word;
+        bool ranked;
+        const char* env_ach;   // the environment's own BOF3X_ACHIEVEMENTS, or null
+        const char* want_ach;
+        bool want_ranked;
+    };
+    const Case cases[] = {
+        {"not chosen, RL_SESSION, ranked off", true, false, Achievements::kNone, false, nullptr, "recomp", false},
+        {"not chosen, RL_SESSION, ranked on", true, false, Achievements::kNone, true, nullptr, "recomp", true},
+        {"not chosen, no RL_SESSION, ranked on", false, false, Achievements::kNone, true, nullptr, "", false},
+        {"none chosen, RL_SESSION, ranked on", true, true, Achievements::kNone, true, nullptr, "", false},
+        {"recomp chosen, RL_SESSION, ranked on", true, true, Achievements::kRecomp, true, nullptr, "recomp", true},
+        {"recomp chosen, no RL_SESSION, ranked on", false, true, Achievements::kRecomp, true, nullptr, "", false},
+        {"retroachievements chosen, RL_SESSION, ranked on", true, true, Achievements::kRetro, true, nullptr, "", false},
+        {"recomp, RL_SESSION, ranked on, the environment's none", true, true, Achievements::kRecomp, true, "none",
+         "none", false},
+        {"recomp, RL_SESSION, ranked on, the environment's recomp", true, true, Achievements::kRecomp, true, "recomp",
+         "recomp", true},
+    };
+    for (const Case& k : cases) {
+        clear();
+        bof3x::Config c = cheating();
+        c.achievements = k.word;
+        c.achievements_chosen = k.chosen;
+        c.ranked = k.ranked;
+        if (k.session) bof3::os::SetEnv("RL_SESSION", "/tmp/rl-test-session");
+        if (k.env_ach) bof3::os::SetEnv("BOF3X_ACHIEVEMENTS", k.env_ach);
+        bof3x::ConfigApplyEnvironment(game, c, false);
+        Check(Env("BOF3X_ACHIEVEMENTS") == k.want_ach, (std::string("BOF3X_ACHIEVEMENTS: ") + k.what).c_str(),
+              Env("BOF3X_ACHIEVEMENTS"));
+        Check(Env("BOF3X_RANKED") == (k.want_ranked ? "1" : ""), (std::string("BOF3X_RANKED: ") + k.what).c_str(),
+              Env("BOF3X_RANKED"));
+        Check(k.want_ranked ? no_cheats_given() : cheats_given(),
+              (std::string(k.want_ranked ? "no cheat given: " : "the cheats given: ") + k.what).c_str());
+        Check(c.cheats.exp == 4 && c.cheats.steal, (std::string("the cheats kept in the settings: ") + k.what).c_str());
+    }
+    // An environment's own BOF3X_RANKED and cheats win.
+    clear();
+    {
+        bof3x::Config c = cheating();
+        c.ranked = true;
+        bof3::os::SetEnv("RL_SESSION", "/tmp/rl-test-session");
+        bof3::os::SetEnv("BOF3X_RANKED", "0");
+        bof3::os::SetEnv("BOF3X_EXP", "2");
+        bof3x::ConfigApplyEnvironment(game, c, false);
+        Check(Env("BOF3X_RANKED") == "0", "an environment's BOF3X_RANKED is kept", Env("BOF3X_RANKED"));
+        Check(Env("BOF3X_EXP") == "2" && Env("BOF3X_ZENNY").empty(),
+              "under Ranked: an environment's cheat is kept, the ini's are not given");
+    }
+    clear();
     ClearEnv();
 }
 

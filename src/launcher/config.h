@@ -297,6 +297,18 @@ struct Config {
     // kept and shown only, while the release has no client for it
     // (kAchievementsClients).
     Achievements achievements = Achievements::kNone;
+    // The owner's call 1 of 2026-12-09: whether the player chose, that is,
+    // the ini holds an achievements= key or the Achievements page was
+    // changed. Not chosen, the setting in use is ConfigAchievementsEffective's
+    // default (Recomp Achievements when RecompLauncher started the launcher),
+    // and the ini writes no achievements= line, so a start outside
+    // RecompLauncher does not fix the default to none.
+    bool achievements_chosen = false;
+    // The owner's call 2 of 2026-12-09: ranked=0|1, the Achievements page's
+    // Ranked run box. It goes to the game as BOF3X_RANKED=1, and holds back
+    // every cheat (the cheat.* lines are kept as written), only while Recomp
+    // Achievements is the setting in use and can be used (ConfigRankedUsable).
+    bool ranked = false;
     // The physical bindings (docs/controls.md section 4.2, DIV-0050): the
     // keyboard's (scancode -> PlayStation bits) table, which replaces the
     // game's own when it differs from the default (BOF3X_KEYS; unset, the
@@ -649,6 +661,16 @@ AchievementsState ConfigAchievementsState(const std::vector<std::string>& source
                                           AchievementsClients clients = kAchievementsClients);
 // The same for `cfg`'s cache (ConfigCacheRoot's manifest) and this process's environment.
 AchievementsState ConfigAchievementsState(const Config& cfg);
+// The achievements setting in use (the owner's call 1 of 2026-12-09): the
+// player's choice when there is one (Config::achievements_chosen); else Recomp
+// Achievements when RecompLauncher started the launcher (`recomp_session`)
+// and the release has its client, else none.
+Achievements ConfigAchievementsEffective(const Config& cfg, bool recomp_session,
+                                         AchievementsClients clients = kAchievementsClients);
+// Whether ranked=1 can be used (the owner's calls 2 and 3 of 2026-12-09): the
+// box is on, and Recomp Achievements is the setting in use and can be used.
+// Then the launcher hands over BOF3X_RANKED=1 and no cheat.
+bool ConfigRankedUsable(const Config& cfg, bool recomp_session, AchievementsClients clients = kAchievementsClients);
 // Whether `sources` (a manifest's [[source]] builds) holds the US PlayStation
 // disc's build (psx-us): the disc RetroAchievements' set for game 11269 is
 // written against and names by its hash. The owner's call of 2026-12-08
