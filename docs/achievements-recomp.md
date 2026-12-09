@@ -69,6 +69,36 @@ design (draft 9c) is a later step and decides these.
   that a fight the story goes on from after a loss (1, 4, 6, 7, 13, 22) has
   bit 1 clear then.
 
+## 3a. The scan of the save block (2026-12-09)
+
+`src/game/achievements/events.inc` lists every event name the game can
+fire, one macro line each; `achievements.cpp` builds its tests from it.
+Each line but the fights' is a test of the live save block (`0x9039E0`)
+that is true or false now: a bit set (`gene_<n>`, `master_open_<n>`,
+`formation_<n>`), every bit of a range set (`genes_all`,
+`master_open_wyndia_four`, `masters_open_all`), a count of bits or of
+bytes that are not 0 at a value (`chests_50`, `chests_100`, `searches_60`,
+`skills_15`, `skills_45`, `skills_75`, `fish_kinds_1`, `fish_kinds_23`,
+`faerie_population_20`), a byte at a value (`fish_rank_12`,
+`faerie_culture_7`). 52 tests.
+
+- **In play:** `Achievements_Frame` scans every 60th pass of the loop and
+  fires the name of each test that turned true (`rl_ach_event`).
+- **After a load** (a slot or a quickload): every test true in the loaded
+  block goes out as `rl_ach_event_earlier`, kept by RecompLauncher and
+  never Ranked, and nothing fires live for it.
+- **In the attract demo** (`Cond_ByteFA` 16) the answers are taken with no
+  report, so the demo's block unlocks nothing.
+- A count that falls (the faerie population) fires again only after it
+  rises again; RecompLauncher already has the unlock by then.
+
+**Run 2026-12-09** (Windows, the 64-bit build, Test Mode, `dragonGene`
+under `en-US`): the load reported 6 of 52 as earlier (`gene_0`, `gene_6`,
+`master_open_0`, `master_open_1`, `skills_15`, `fish_kinds_1`); the
+pick-up then fired `gene_11` live. Not checked: that the first 23 bytes of
+`+0x70C` are the 23 kinds; the demo's rule in play; a count passing its
+value live.
+
 Why generic names: a list row such as the draft's "D... D... Dragon?!" can
 point at whichever event fits, and the port's code holds no list. The
 draft's other trigger kinds (a save-block bit going from 0 to 1, a count

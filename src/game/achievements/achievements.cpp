@@ -5,9 +5,13 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <string>
+#include <vector>
 
 #include <rl_achievements.h>
 
+#include "bof3/symbols.gen.h"
+#include "common/image_base.h"
 #include "game/cheats.h"
 #include "hook/log.h"
 #include "os/env.h"
@@ -43,6 +47,105 @@ void Event(const char* name) {
     Log("achieve     event %s", name);
 }
 
+// ---- The scan of the save block (docs/achievements-round.md A3) ----------
+//
+// Each line of events.inc but the fights' is a test of the live save block
+// that is true or false now. The scan keeps each test's last answer and fires
+// the name when an answer turns true in play. After a load every true answer
+// is reported as held earlier (rl_ach_event_earlier: kept by RecompLauncher,
+// never Ranked), and in the attract demo the answers are taken with no
+// report, so the demo's own block unlocks nothing.
+
+constexpr std::uint32_t kBlockVa = 0x9039E0;   // the live save block, 0x10B0 bytes (save-interchange.md)
+constexpr unsigned kBlockBytes = 0x10B0;
+constexpr int kDemoChapter = 16;               // Cond_ByteFA in the attract demo (solo.h; Area_Enter skips it in play)
+constexpr unsigned kScanEvery = 60;            // passes of the loop between two scans: about a second
+
+enum class Test { BitSet, BitsAll, BitCount, ByteCount, ByteMin };
+
+struct Watch {
+    std::string name;
+    Test test;
+    unsigned offset, a, b, value;   // BitSet: a the bit. BitsAll: a..b. BitCount: a bits. ByteCount: a bytes, stride b.
+    bool last = false;
+};
+
+std::vector<Watch> g_watch;
+unsigned g_pass = 0;
+
+std::string Numbered(const char* prefix, unsigned n) { return std::string(prefix) + "_" + std::to_string(n); }
+
+void AddWatch(std::string name, Test test, unsigned offset, unsigned a, unsigned b, unsigned value) {
+    unsigned end = offset + 1;   // one past the last byte the test reads
+    switch (test) {
+        case Test::BitSet: end = offset + a / 8 + 1; break;
+        case Test::BitsAll: end = offset + b / 8 + 1; break;
+        case Test::BitCount: end = offset + (a + 7) / 8; break;
+        case Test::ByteCount: end = offset + (a - 1) * b + 1; break;
+        case Test::ByteMin: break;
+    }
+    if (end > kBlockBytes) Fatal("achievements: the event %s reads past the save block (+0x%X)", name.c_str(), end);
+    g_watch.push_back({std::move(name), test, offset, a, b, value});
+}
+
+void BuildWatches() {
+#define ACH_FIGHT_EACH(prefix, first, last)
+#define ACH_BIT_EACH(prefix, offset, first, last)     for (unsigned n = (first); n <= (last); ++n) AddWatch(Numbered(#prefix, n), Test::BitSet, (offset), n, 0, 0);
+#define ACH_BIT_ALL(name, offset, first, last) AddWatch(#name, Test::BitsAll, (offset), (first), (last), 0);
+#define ACH_BIT_COUNT(prefix, offset, bits, value)     AddWatch(Numbered(#prefix, (value)), Test::BitCount, (offset), (bits), 0, (value));
+#define ACH_BYTE_COUNT(prefix, offset, count, stride, value)     AddWatch(Numbered(#prefix, (value)), Test::ByteCount, (offset), (count), (stride), (value));
+#define ACH_BYTE_MIN(prefix, offset, value) AddWatch(Numbered(#prefix, (value)), Test::ByteMin, (offset), 0, 0, (value));
+#include "game/achievements/events.inc"
+#undef ACH_FIGHT_EACH
+#undef ACH_BIT_EACH
+#undef ACH_BIT_ALL
+#undef ACH_BIT_COUNT
+#undef ACH_BYTE_COUNT
+#undef ACH_BYTE_MIN
+}
+
+bool Holds(const Watch& w, const unsigned char* block) {
+    const unsigned char* p = block + w.offset;
+    const auto bit = [p](unsigned n) { return (p[n / 8] >> (n % 8)) & 1u; };
+    switch (w.test) {
+        case Test::BitSet: return bit(w.a) != 0;
+        case Test::BitsAll:
+            for (unsigned n = w.a; n <= w.b; ++n)
+                if (!bit(n)) return false;
+            return true;
+        case Test::BitCount: {
+            unsigned count = 0;
+            for (unsigned n = 0; n < w.a; ++n) count += bit(n);
+            return count >= w.value;
+        }
+        case Test::ByteCount: {
+            unsigned count = 0;
+            for (unsigned i = 0; i < w.a; ++i) count += p[i * w.b] != 0;
+            return count >= w.value;
+        }
+        case Test::ByteMin: return *p >= w.value;
+    }
+    Fatal("achievements: a watch with no test");
+}
+
+enum class Report { Live, Earlier, None };
+
+void Scan(Report report) {
+    const unsigned char* block = Wide(const unsigned char*, Img(kBlockVa));
+    unsigned earlier = 0;
+    for (Watch& w : g_watch) {
+        const bool now = Holds(w, block);
+        if (report == Report::Earlier && now) {
+            rl_ach_event_earlier(w.name.c_str());
+            ++earlier;
+        } else if (report == Report::Live && now && !w.last) {
+            Event(w.name.c_str());
+        }
+        w.last = now;
+    }
+    if (report == Report::Earlier) Log("achieve     the loaded save holds %u of %u events: reported as earlier", earlier, static_cast<unsigned>(g_watch.size()));
+}
+
 }  // namespace
 
 void Achievements_Start() {
@@ -55,6 +158,7 @@ void Achievements_Start() {
         Fatal("BOF3X_ACHIEVEMENTS must be none or recomp: this release has no RetroAchievements client");
     rl_ach_set_info(kCatalogId, BOF3X_VERSION_STR);
     const int connected = rl_ach_init("", nullptr, nullptr);
+    BuildWatches();
     g_on = true;
     Log("achieve     Recomp Achievements: %s (BOF3X_ACHIEVEMENTS=recomp, %s %s)",
         connected ? "connected to RecompLauncher" : "not connected (no RecompLauncher session; RL_ACH_TEST is its test mode)",
@@ -66,13 +170,18 @@ void Achievements_Start() {
 }
 
 void Achievements_Frame() {
-    if (g_on) rl_ach_frame();
+    if (!g_on) return;
+    rl_ach_frame();
+    if (++g_pass < kScanEvery) return;
+    g_pass = 0;
+    Scan(Cond_ByteFA == kDemoChapter ? Report::None : Report::Live);
 }
 
 void Achievements_SaveLoaded() {
     if (!g_on) return;
     rl_ach_save_loaded();
     Log("achieve     save loaded");
+    Scan(Report::Earlier);
 }
 
 void Achievements_Quickloaded() {
@@ -80,6 +189,7 @@ void Achievements_Quickloaded() {
     rl_ach_casual("save_state");
     rl_ach_save_loaded();
     Log("achieve     quickload: this session's unlocks are Casual");
+    Scan(Report::Earlier);
 }
 
 void Achievements_BattleOver(unsigned event_id, unsigned end_flags) {

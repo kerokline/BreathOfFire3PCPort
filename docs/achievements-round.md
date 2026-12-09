@@ -1,0 +1,378 @@
+# The achievements round
+
+**Status:** PLAN (2026-12-09; nothing here is built by this note. The owner's ask: the first draft of every achievement uploaded before `beta.3`, and a plan for the rest.)
+
+One plan for what is left of achievements (IDEAS I76, issue 313). It joins
+four notes and does not repeat their findings:
+
+| Note | Holds |
+|---|---|
+| [`achievements-draft.md`](achievements-draft.md) | The port's own list: 91 rows, their triggers, the owner's Ranked and board calls (9a to 9d) |
+| [`achievements-recomp.md`](achievements-recomp.md) | What is built for Recomp Achievements: the library, the calls, `fight_won_<id>` |
+| [`retroachievements-feasibility.md`](retroachievements-feasibility.md) | RetroAchievements (RA): the policy, the owner's calls, every address of set 11269 paired (sections 8, 9) |
+| [`recomplauncher.md`](recomplauncher.md) | RecompLauncher itself: the manifest, the session, the wait, the exit codes |
+
+Four stages. Stage A is the one `beta.3` waits for; B, C and D do not gate
+it.
+
+| Stage | What | Gate |
+|---|---|---|
+| A | The port's list, every row fired by the game, the first draft in RecompLauncher's developer hub | before `beta.3` |
+| B | Ranked runs and the leaderboards | after A |
+| C | RetroAchievements: the unknowns, then the build | after A; needs D |
+| D | Pop-ups in the game: the notice and its badge | with C |
+
+## 1. Where things stand (2026-12-09)
+
+**Who does what, read from the two SDKs' own guides** (the library at the
+pinned commit `89f4c47b`, `README.md`, `docs/SPEC.md`, `docs/adding-it.md`,
+`docs/retroachievements.md`; RecompLauncher's source at `3f52f31`):
+
+| | Recomp Achievements | RetroAchievements |
+|---|---|---|
+| The account and the sign-in | RecompLauncher's. The game never sees it | Inside the game: `rl_ra_login(user, password)` once, then a token the library keeps in a folder we name (`rl_ra_set_data_dir`) |
+| The server | RecompLauncher talks to it; the game sends lines on a local pipe (`RL_SESSION`) | The library talks to retroachievements.org from the game, on its own threads (WinHTTP; the system's libcurl on Linux; on Android we give it the HTTP calls, `rl_ra_set_http`) |
+| The list | Ours, hosted in the developer hub; the game fires named events | RA's set 11269 as it is; the library reads PlayStation memory through a reader we give it |
+| The pop-up | RecompLauncher shows it (its `quiet` line tells a game to show none) | Ours to draw: `rl_ra_on_notice` hands each one over |
+| Works without RecompLauncher | No | Yes |
+
+So the library already carries most of what
+`retroachievements-feasibility.md` section 7 listed as "not designed" for
+RA: the HTTP calls, the token, the disc's fingerprint, casual-only, the
+User-Agent. What stays ours for RA is the memory reader, the sign-in boxes,
+and the pop-ups.
+
+**Built** (`achievements-recomp.md`): the setting
+`achievements=none|retroachievements|recomp`, the library in the build, the
+start, the frame call, the save-loaded call, the Casual marks for cheats and
+a quickload, and `fight_won_<id>` for the 55 event fights. Test Mode on the
+Pi: fight 38 unlocks, the scripted loss of fight 13 does not.
+
+**Measured 2026-12-09 on the owner's RecompLauncher install**
+(0.95.0-beta.1): RecompLauncher opens an achievements session at each Play
+and ends it when the game closes (its trail). With the launcher's wait
+(PR 344) the session lasts from Play to the game's close. The install's
+`bof3x.ini` has `achievements=none`, so the game's side has not run under a
+real session yet. RecompLauncher's local store holds no list for the game.
+
+**Not built:** only the rows a won event fight marks have an event that
+can fire today; the bit, count and story rows have none (how many rows are
+of each kind is counted when `list.json` is written, A2). No Ranked option,
+no board, no RA client, no pop-up.
+
+## 2. Stage A: the list, complete, in the hub (before `beta.3`)
+
+### A1. What the hub takes (from `docs/SPEC.md`)
+
+One JSON file per game, written or pasted in the developer hub
+(recompstore.com/hub, PC recomps, Achievements) once the game is claimed
+there. The owner's claim was waiting for approval on 2026-12-09.
+
+```json
+{
+  "format": 1,
+  "game": "breathoffire3pcport",
+  "source": "events",
+  "console": "psx",
+  "versions": ">=0.1.0",
+  "achievements": [
+    {"id": 1, "title": "...", "description": "...", "points": 10, "type": "progression", "event": "fight_won_1"}
+  ]
+}
+```
+
+Per row: `id` (ours, never reused), `title`, `description`, `points` (5, 10,
+25 or 50), `event` (the name the game fires), and where it applies `type`
+(`progression`, `win`, `missable`) or `bonus: true`. `console` is `psx`
+here by the game's origin; the SDK's events example passes its console the
+same way, and whether an events list needs it is not read. The list can change in
+the hub without a release; the event names in the game cannot, so they are
+fixed first.
+
+What the format decides for us:
+
+- **Beaten** needs every `progression` row and one `win` row; **Mastered**
+  needs every row that is not `bonus`. So each row of the draft gets one of
+  four marks: story rows `progression`, Myria `win`, draft section 2
+  `missable`, and the owner chooses which rows are `bonus` (not needed for
+  Mastered).
+- **Points have a 50.** The draft uses 5 / 10 / 25.
+- **No badge pictures.** Every achievement shows the same star in version 1
+  of the format. Nothing to draw or upload.
+- **`voids`** names settings of RecompLauncher's own boot profile. Our
+  settings are in our launcher, so the game says Casual itself
+  (`rl_ach_casual`), as it does now. No `voids`.
+- **`versions`** ties the list to game versions; on another version
+  RecompLauncher sends no list ("list paused" in its dev log). **Read from
+  its source** (`ach.rs` `version_ok`, `boot.rs` `ver_key`, at `3f52f31`):
+  the version compared is the one RecompLauncher recorded at install, the
+  release's tag without its `v` (the owner's install: tag `v0.1.1-beta.2`,
+  version `0.1.1-beta.2`), not what the game says of itself. A version is
+  four numbers: `0.1.1-beta.2` is 0, 1, 1, 2, and **a version with no
+  pre-release part counts after all of its betas**. Only the last number of
+  the pre-release part is read, not its word. So:
+  - `">=0.1.1"` does **not** match `0.1.1-beta.3` (a beta is before its
+    release);
+  - `">=0.1.1-beta.3"` matches `beta.3` and everything later; `">=0.1.0"`
+    matches every `0.1.1` beta;
+  - `alpha.5` counts above `beta.2` of the same numbers (5 against 2). No
+    list should name an alpha.
+  The first list's line: `">=<beta.3's tag without the v>"`. A fresh
+  install of `beta.3` through RecompLauncher confirms it (the owner's
+  check): the Achievements tab says why when a list is paused.
+
+### A2. The list in the repository
+
+The list is the port's own text (the draft's names and descriptions were
+written for this project), so it lives in the repository and the hub gets a
+copy:
+
+- `tools/achievements/list.json`: the file the hub takes, the one source.
+  It replaces `test-events.json` (55 placeholder rows) as Test Mode's list.
+- A check (`tools/achievements/check_list.py`, in `checks.yml`): the format
+  above; ids and event names unique; every event name is one the game can
+  fire (a table of names in `src/game/achievements/`, read by the check);
+  every name the game can fire is on the list or marked "not used yet".
+- `achievements-draft.md` stays the reasoning; a row's text is changed in
+  `list.json`.
+
+### A3. The events to build
+
+One place fires each kind, as the draft's "How the port reports them" says.
+Names are generic and stable; the list maps them to rows.
+
+| Kind | Rows (draft sections) | Event names | Where it fires | State |
+|---|--:|---|---|---|
+| Fight won | the draft's "F n" rows | `fight_won_<id>` | `GameMode5_Leave` | Built. Not checked in play: Myria (55), and that the six scripted losses leave the won bit clear |
+| Save-block bit, 0 to 1 | genes (3, 18), masters and formations (4, 18), enemy kinds beaten (8) | `gene_<n>`, `master_open_<n>`, `formation_<n>`, `enemy_kind_<n>` | one scan of the named bit ranges, once a second and after each load | Built 2026-12-09 but the enemy kinds (their two ids are not read): `events.inc`, [`achievements-recomp.md`](achievements-recomp.md) 3a |
+| Save-block count reaches a value | fishing (5), the faerie village (6), collection (7) | `<what>_<value>`, one name per threshold on the list | the same scan | Built 2026-12-09 for the counts and the two ranks; the shops, the songs, the two items and the card games are not |
+| Story step | story (1) that no fight marks, the two endings, the minigames | `story_<step>` | the step's own `scena_sc*.cpp` place, or a scenario flag in the same scan where one exists | To build; the draft names each place |
+
+The scan is one function over the save block (`save-editor-spec.md` has the
+offsets): it keeps the last values it saw, fires a name when a bit rises or
+a count passes a threshold, and does nothing in the frames a load is in
+progress.
+
+**What a loaded save already holds.** After `rl_ach_save_loaded()` the scan
+runs once over the loaded block and reports every bit and count already
+there with `rl_ach_event_earlier(name)`: kept by RecompLauncher, never
+Ranked. Fight and story events have no bit of their own in every case; where
+a scenario flag proves a fight was won, the scan reports it as earlier too,
+and where none does, the row is earned only by play. Which fights have such
+a flag is a reading task (`boss-fights.md`).
+
+**The draft's open readings** ("Totals and what is open": Hide and Seek,
+Momo's tower, the two endings, the rank names, the merchants' order, the
+song cap, the GooKingSword's id) are each settled before its row's event is
+written, by one read or one check in play. A row that cannot be settled in
+time is left off the first upload, not guessed.
+
+### A4. The owner's calls for the first upload
+
+From the draft's "Decisions for the owner", plus what the format adds:
+
+1. Which rows to cut or add; masters by opening or by last skill.
+2. Whether draft section 2 (the missable challenges) is in the first list.
+3. Names and descriptions, final for the draft upload.
+4. Points on the hub's scale, with or without 50s.
+5. Which rows are `bonus`.
+6. The solo rows (draft 9b): on the first list as Casual-open rows, or held
+   for stage B.
+
+### A5. Checks before the upload
+
+1. **Test Mode, every kind.** `RL_ACH_TEST=tools/achievements/list.json`
+   with recipes: an event fight won, a gene taken, a count passed, a story
+   step, a save loaded that already holds unlocks (they come as "earlier"),
+   a quickload (Casual). A name not on the list is marked PROBLEM.
+2. **The library's fake launcher** (`sdk/tests/fake_launcher.py`): the
+   lines the game sends, on Windows and on Linux.
+3. **One run under RecompLauncher** with the list as a draft in the hub and
+   `achievements=recomp`: an unlock, its pop-up over our window (windowed
+   and full screen; RecompLauncher draws it, not us), the unlock in the
+   launcher's Achievements tab, and an event with no row (what the launcher
+   does with it is not known).
+4. **Android and Linux:** the channel differs there (`tcp:` on Android, a
+   socket on Linux). One unlock on each, or a line in the release notes
+   that says they are not checked.
+
+### A6. Done when
+
+The list in the hub holds every row the owner kept; each row's event has
+fired once in Test Mode; one unlock has been seen in RecompLauncher; the
+`versions` line matches `beta.3`.
+
+## 3. Stage B: Ranked runs and the leaderboards
+
+The design is the owner's (draft 9a, 9c, 9d; calls of 2026-12-04). This
+stage builds it. Nothing below is a new decision except the items marked
+open.
+
+### B1. What to build
+
+| Piece | Where | From |
+|---|---|---|
+| The launcher's Ranked check box; with it on, every cheat off and grey | the launcher's Game Options page, `bof3x.ini` | 9c. The launcher makes no library call (`retroachievements-feasibility.md` 5a, risk 1) |
+| The ranked byte, set at New Game with Ranked on | save block `+0x1042` | 9c, answer 4 |
+| The run's frame count, one per logic tick from New Game | save block `+0x1043..+0x1046` | 9a |
+| The keyed tag over the block, written at each ranked save, checked at load | save block `+0x1047..+0x104E`; the key from a GitHub secret at release build | 9d |
+| A save written with Ranked off, a quickload, or a tag that does not match: the run is Casual from there | the save and load paths, `DoLoad` | 9c, answers 1 and 2 |
+| `rl_ach_casual(...)` before any report unless Ranked is on now and the save carries the byte | `src/game/achievements/` | 9c, "The check" |
+| The boards: fastest clear, lowest level, fewest battles, fewest turns against Myria | `rl_ach_lboard(id, value)` when fight 55 is won; `leaderboards` rows in `list.json` (`format`: `frames` for the first, `value` for the rest, `lower_is_better`) | 9a |
+| The save editor clears the byte and the tag on every write | `../bof3-save-editor` | 9c |
+| The three new save fields in the save's table | [`save-editor-spec.md`](save-editor-spec.md) | 9c |
+| A ledger entry: a mode that locks options and three new save fields | [`DIVERGENCE.md`](DIVERGENCE.md) | 9c |
+
+### B2. Open, to settle before building
+
+1. **The tick.** Which counter is "one per logic tick" (the state-hash
+   tools count one), its rate, and that it runs in menus, movies and loads
+   as 9a asks. The board's `frames` format shows a time from a count: at
+   what rate does RecompLauncher read frames? If its rate is fixed and is
+   not ours, report milliseconds computed from our count instead.
+2. **What else is Casual.** `achievements-recomp.md` section 2 left these
+   out on purpose until Ranked: fast-forward (DIV-0048), the frame between
+   frames (DIV-0230), the solo mode, the `on=` behaviours, the desert
+   faerie (DIV-0204), mods, a language layer. A board that times a run
+   needs an answer for each. The frame count does not change with
+   fast-forward, so it may stay allowed; the owner's call.
+3. **The key.** Chosen once (changing it makes every ranked save Casual).
+   Where a build without the secret stands: it makes no ranked saves, which
+   is the point (9d). Does the Linux tarball, the Android package and the
+   Flatpak build get the same key? Each is a release artefact of ours.
+4. **A ranked run across devices.** A save copied by RecompLauncher's cloud
+   to another PC of the same player: RecompLauncher's own "copied save"
+   check may mark it Casual whatever our tag says. Read its rule before
+   promising it.
+5. **The solo rows** (9b): Ranked only, or open; "champion if present";
+   the level-1 start as its own tier.
+6. **The board's entry when the run is Casual.** Draft 9a: a value counts
+   only from a ranked run. So with the byte clear the game sends no
+   `rl_ach_lboard` at all, not a Casual one.
+
+### B3. Checks
+
+A ranked New Game to a save and back (the byte, the count and the tag
+hold); each way to Casual (Ranked off at save, a quickload, an edited byte,
+an edited block with the old tag, a dev build's save); the editor's write;
+the board line in Test Mode at a crafted fight 55; the cheats grey with
+Ranked on.
+
+## 4. Stage C: RetroAchievements
+
+The places are found: every address of set 11269 has a PC answer
+(`retroachievements-feasibility.md` 9a). The library carries the client
+(section 1 above). What is left is unknowns first, then a small build.
+
+### C1. Unknowns to investigate
+
+| # | Unknown | How to settle it |
+|---|---|---|
+| 1 | **Values, not only places.** No achievement has been watched firing | With the reader built: the 16 save-block-only achievements first, then one battle achievement, in an install built from the US disc. The library's `ra_check` tool lists the set with the owner's own account before any of our code runs |
+| 2 | **The casino's cards** (18 addresses, 2 achievements) are inferred; the Western discs load `COMMU02B`, only `COMMU02` was read | Read `COMMU02B` on the US disc |
+| 3 | **Text bytes.** One achievement compares an item name's bytes (9f); another language's text will not match | List which installs hold the US disc's bytes there. The owner accepts the difference for casual mode (call 3); the launcher's page should say it |
+| 4 | **Overlay addresses** mean their variable only while that overlay is loaded | The reader answers 0 outside it, or what the PlayStation would hold; decide per range and check against RALibretro's behaviour on one |
+| 5 | **Our divergences against RA's rules.** The no-fail minigames (DIV-0188) and the fishing, woodcutting and casino achievements; every cheat; mods | Survey the ledger against the set's subjects. The library's rule: `rl_ra_hold(1)` while a gameplay-changing mod or cheat is on. Which of ours count is the owner's call, the same list as B2 item 2 |
+| 6 | **The fingerprint.** RA names the game by a hash of the disc (`SYSTEM.CNF`'s boot file). The install is built from the disc; is the disc still there at play? | `sources.toml` holds the disc's path: `rl_ra_load_game_file(path)` while it exists. If the player moved the disc: hash once at setup and keep the hash (`rl_ra_load_game_hash`), which stays honest because the hash is of the player's own disc. The owner's call 3 forbids a hash we did not compute from their disc |
+| 7 | **`psx` through this library.** Its guide lists `psx` as a console; whether its hash code reads a `.cue`/`.bin` pair, a `.chd` and each form our importer takes is not read | Read the pinned rcheevos' hash code and try `ra_check` on each form we accept |
+| 8 | **The sign-in's place.** The library's sign-in is a call in the game's process; our rule keeps library calls out of the launcher | Options: (a) boxes in the game (the quick menu or a first-run screen), (b) the launcher runs `bof3x.exe` in a sign-in mode that draws nothing and ends, (c) read the licence again for `rl_ra_*` in our own launcher: the rule came from section 3 of a licence about Recomp Achievements' launcher terms, and RA's part talks to RA, not to RecompLauncher. (c) first: it is a reading task and may make (a) and (b) unneeded |
+| 9 | **The token's folder.** A token is account data | In the home, not in `game\`: RecompLauncher's cloud copies only `game/BISLPS*.DAT`, so it would not upload it; keep it out of the logs (`log-paths.md` covers paths, not this). Android: the app's own folder |
+| 10 | **The quicksave.** The library wants its state stored with a save state (`rl_ra_state_save` / `_load`) and `rl_ra_reset()` at a reset | The quicksave format gains a block; a quicksave from before has none. Read `quicksave.md` for where a new block goes |
+| 11 | **The wide image (I53)** moves memory | The reader is a table of ranges over symbols, not fixed PC numbers; check it against a moved image |
+| 12 | **Pause.** `rl_ra_idle()` about once a second while paused | Where our loop does not call `rl_ach_frame` (it calls it every pass today, paused or not: nothing to do unless that changes) |
+| 13 | **Both services in one build.** The setting runs one at a time; the library builds both in with `RL_ACH_RETROACHIEVEMENTS=ON` | The licence note (5a) was read for Recomp Achievements alone: read it again for this build. `THIRD_PARTY.md` section 9 gains rcheevos' `hash` part if it is new |
+| 14 | **RA's hardcore page** was not read; hardcore is closed to recomps | Read it once, so nothing built now has to be undone later. No hardcore work |
+| 15 | **The credit.** "Powered by RetroAchievements (retroachievements.org)" where it is used | The launcher's Achievements page and the README |
+
+### C2. The build, once the unknowns allow
+
+1. The reader: `tools/ra_coverage.py`'s tables become a generated range
+   table in the game (block, paired, rule, synthetic), PlayStation address
+   in, bytes out. US-disc addresses.
+2. `rl_ach_init("psx", reader, NULL)` when the setting is
+   `retroachievements`; `rl_ra_set_data_dir`, `rl_ra_enable("bof3x",
+   <version>)`, the fingerprint (C1 item 6).
+3. The sign-in (C1 item 8) and the launcher's page: signed in as, sign out,
+   "achievements are casual", the list (`rl_ra_list`), the credit.
+4. The notices through stage D.
+5. `rl_ra_hold` from the same test that says Casual for Recomp
+   Achievements (one function, two services).
+6. The library's `test_ra` runs the flow against a pretend server; then the
+   owner's account and one real unlock.
+
+## 5. Stage D: pop-ups in the game
+
+**Why we need our own.** RetroAchievements' notices are ours to draw: the
+library hands over a kind, a title, a text, points and a picture address
+(`rl_ra_on_notice`), and asks that they be marked as RetroAchievements'.
+Recomp Achievements' pop-ups are RecompLauncher's, and it tells the game to
+show none; ours stays silent in that mode unless check A5 item 3 shows that
+RecompLauncher's cannot be seen over our window in full screen, on Linux or
+on Android.
+
+### D1. What a notice is
+
+| Kind (the library's) | Shown as |
+|---|---|
+| unlock | a card: badge, title, points, "RetroAchievements" |
+| set completed | a larger card |
+| progress ("12/30"), challenge under way | a small corner mark, until hidden |
+| game ready ("3 of 40 unlocked (casual)") | a short line at the start of play |
+| signed in, sign-in failed, sign in again, no set for this copy, server error, offline and back | a short line; the sign-in ones also beside the sign-in boxes |
+
+### D2. Design questions
+
+1. **The layer.** Drawn after the game's frame, in the window's own pixels,
+   so it is sharp at every scale and filter and is not part of a capture of
+   the game's frame or of the state hash. The quick menu
+   (`src/game/menu/quick_menu.cpp`) draws inside the game's frame with the
+   game's font; a notice is not game content and should not use the game's
+   window code. Read how the renderers (Direct3D 11, SDL GPU, Vulkan paths)
+   can take one more textured quad and a line of text after the scale step.
+2. **The text.** Titles and descriptions come from RA in RA's words, in
+   Latin script; our own lines ("Signed in", "Offline") are ours and follow
+   the STE rule. The font: the launcher's (Droid Sans is in the tree), not
+   the game's glyph set.
+3. **The badge.** A picture address; the download is ours. The library's
+   HTTP is not offered for it, so: a small fetch of our own on a worker
+   thread, a cache in the home (not `game\`), a decode (PNG), and a plain
+   star until it arrives. Never block a frame. Android needs the same HTTP
+   path as `rl_ra_set_http`.
+4. **The queue.** One card at a time, a few seconds each, several unlocks
+   in a row, a burst after a load joined into one line.
+5. **Where and how long.** A corner that the game's own windows use least;
+   the owner tunes it by eye from captures. A setting for off, and for the
+   corner.
+6. **Sound.** A short sound of our own, or none. Not a game sound. The
+   owner's call.
+7. **Pause, movies, the quick menu, fast-forward.** A card waits while a
+   movie plays? Shown over the quick menu? Its time counted in real time,
+   not game frames.
+8. **The ledger.** The game shows something it did not: an entry, with the
+   setting that turns it off.
+9. **Reuse.** The same card can serve Recomp Achievements where
+   RecompLauncher's pop-up is not seen (if A5 shows that), and later
+   notices of our own (a quicksave made, a route recorded). Build it as a
+   notice queue with a draw step, not as an RA feature.
+
+### D3. Checks
+
+Each kind shown from a test switch with no server (a list of fake notices);
+every renderer; windowed, full screen and each scale; a capture of the
+game's frame holds no card; the state hash of a run is the same with cards
+on and off.
+
+## 6. Order, and what `beta.3` needs
+
+1. **Now:** the owner's calls A4; the hub claim.
+2. **Build A3** (the scan, the story events, the "earlier" reports),
+   `list.json` and its check. Settle the draft's open readings as each row
+   is reached.
+3. **A5's checks, then the upload.** `beta.3` after A6.
+4. **In parallel, reading only:** C1 items 2, 7, 8(c), 13, 14 and D2
+   item 1. None changes the game.
+5. **After `beta.3`:** stage B (it changes the save format and needs a
+   ledger entry, so it is not rushed into the tag), then D, then C2.
+
+Not in this round: the PSP-only tiers (the draft's second list), RA's
+hardcore, a PC-only RA set, segment boards.
