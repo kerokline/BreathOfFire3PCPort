@@ -55,4 +55,19 @@ void Achievements_Event(const char* name);
 // fight_won_<id> for an event fight won.
 void Achievements_BattleOver(unsigned event_id, unsigned end_flags);
 
+// Event fight 27 (Beyd against Zig), from boss_25.cpp. Starts: Boss27_Setup.
+// MemberActed: a party member took a turn that is not a Defend, whether the
+// game's own test saw it or not (its test sleeps while script bit 3 is set).
+// Enemy1Fell: Boss27_End with Zig down and the game's caught bit clear; fires
+// fight_27_no_help when no MemberActed came since Starts. A quickload sets
+// the mark: the mark is not in a snapshot, so the fight cannot be vouched for.
+enum class Fight27 { Starts, MemberActed, Enemy1Fell };
+void Achievements_Fight27(Fight27 what);
+
+// The battle's round counter (0x904B90, 1 in the first round) was counted up
+// to `round`, at a round's end (BattleTurnSteps' round step). Fires
+// fight_22_round_10 when event fight 22's tenth round starts: the round the
+// fight's enemy data has an AI row for (condition 0x14, EnemyAI_ChooseActions).
+void Achievements_RoundCounted(unsigned round);
+
 }  // namespace bof3

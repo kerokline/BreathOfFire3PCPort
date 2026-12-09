@@ -5,6 +5,7 @@
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
+#include "game/achievements/achievements.h"
 #include "game/boss/boss_25_callees.h"
 #include "game/boss_harness.h"
 #include "game/boss_se_callees.h"
@@ -307,7 +308,10 @@ extern "C" void __cdecl Boss26_End(void) {
 
 // original 0x43C480: Boss_SetupTable[27]. The hooks: end Boss27_End, exit
 // Boss27_Exit, event Boss27_Event.
-extern "C" void __cdecl Boss27_Setup(void) { StoreHooksBossSf(::bof3::Code(bof3::addr::Boss27_End), ::bof3::Code(bof3::addr::Boss27_Exit), ::bof3::Code(bof3::addr::Boss27_Event)); }
+extern "C" void __cdecl Boss27_Setup(void) {
+    bof3::Achievements_Fight27(bof3::Fight27::Starts);   // IDEAS I76: our own mark of a member's help, clear
+    StoreHooksBossSf(::bof3::Code(bof3::addr::Boss27_End), ::bof3::Code(bof3::addr::Boss27_Exit), ::bof3::Code(bof3::addr::Boss27_Event));
+}
 
 // original 0x43C4A0: the event hook, by the code's low byte; al 0 on every
 // path.
@@ -336,12 +340,20 @@ extern "C" unsigned char __cdecl Boss27_Event(unsigned code) {
             Battle_EndFlags |= 4;
             return 0;
         }
-        if (Battle_EndFlags == 0 && (BossSe_Script & 8) == 0) {
+        // The original makes the member's test only with script bit 3 clear. Ours
+        // reads the same two bytes with the bit set as well (reads only), for
+        // IDEAS I76: a member's turn that is not a Defend is help, seen by the
+        // enemy or not. That mark is ours (achievements.cpp); the fight does not
+        // see it.
+        if (Battle_EndFlags == 0) {
             const unsigned char who = B(::bof3::Img(at::kOrderBefore.v) + BossSe_RoundSlot);
             if (who <= 2 && (At(::bof3::Img(ObjTrio_addr) + who * boss_sf::at::kPartyStride)[0x130] & 3) == 0) {
-                const unsigned char script = BossSe_Script;
-                Battle_EndFlags = 4;
-                BossSe_Script = static_cast<unsigned char>(script | 4);
+                bof3::Achievements_Fight27(bof3::Fight27::MemberActed);
+                if ((BossSe_Script & 8) == 0) {
+                    const unsigned char script = BossSe_Script;
+                    Battle_EndFlags = 4;
+                    BossSe_Script = static_cast<unsigned char>(script | 4);
+                }
             }
         }
         const unsigned char script = BossSe_Script;
@@ -381,6 +393,8 @@ extern "C" void __cdecl Boss27_End(void) {
         BH_CALL(Sprite_PoseFromSet)(pose, At(::bof3::Img(boss_sf::at::kPoseSet.v)), 0x1800);
     }
     const unsigned char script = BossSe_Script;
+    // IDEAS I76: enemy 1 (Zig) fell and no member's turn ended the fight (Boss27_Event's bits 1 and 2)
+    if ((script & 6) == 2) bof3::Achievements_Fight27(bof3::Fight27::Enemy1Fell);
     if (script & 1) MoveScript_PartyRecords[0x65] = 0xF;
     if (script & 2) MoveScript_PartyRecords[0x65] = 7;
     if (script & 4) MoveScript_PartyRecords[0x65] = 0x14;

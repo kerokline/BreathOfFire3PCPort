@@ -154,7 +154,7 @@ with no key, the self-tests with these calls in.
 
 ## 3c. The other events and the list (2026-12-09)
 
-`events.inc` holds 155 names. Beside the fights and section 3a's tests:
+`events.inc` holds 160 names. Beside the fights and section 3a's tests:
 
 | Names | Fired by |
 |---|---|
@@ -184,19 +184,84 @@ then lost would clear the test (the unlock is kept by then).
 The four last rows go through `Achievements_Event(name)`, which refuses a
 name that is not an `ACH_EVENT` line.
 
-**The list**, `tools/achievements/list.json`: 86 rows, 615 points, the
+**Enemy kinds beaten** (2026-12-09). `samples_beaten_all` is bits 151 to
+162 of `+0x688` all set: the twelve Samples' kinds, each set when a Sample
+falls (`Battle_EnemyDefeated`). The owner's rule: the row is for every
+Sample beaten, not for one fight. Chapter 15's flags for the ten fights
+(32, 34, 37, 39 to 42, 44, 46, 47; `Scena15_Run2` step 5) say the same on
+the saves read, and were not used: the kinds are one range and are the
+row's own words. `enemy_kind_124` and `enemy_kind_180` are the ArchMage's
+and the Berserker's bits. Both are ordinary enemies, met only after the
+game is cleared, in the area beside Caer Xhan (the owner, 2026-12-09). The
+kinds were read with `tools/bank_names.py` from two installs (the owner's
+and the disc-built `i130`): the same numbers on both. Run 2026-12-09
+(Windows, 64-bit, Test Mode): the `preMyriaFight` save's load reported 89
+of 99 as earlier, "Memory Lane" among them, and neither rare enemy (the
+save has neither bit). Not seen: any of the three fired live.
+
+**The three challenges** (draft 2; 2026-12-09).
+
+- **My Hero** is `fight_won_16`, no new event. The owner: a win of the
+  second Balio and Sunder fight gives the result screen, a loss does not.
+  `Boss16_End` agrees: with the won bit it stores the EXP and goes to the
+  win's end (`0x446DE0`); without it, to the end with no result
+  (`0x446E20`).
+- **Surprisingly Tough** is `fight_22_round_10`, from
+  `Achievements_RoundCounted` at the round step's count
+  (`battle_action.cpp`, where `0x904B90` goes up): event fight 22, the
+  counter at 10. The owner changed 15 turns to 10 for the fight's own
+  trigger. Measured: `EnemyAI_ChooseActions` has a condition `0x14`, "the
+  turn counter is 10", and the one enemy record of area 80 (the fight's
+  area, kind 84) has a row with it (the owner's install, read
+  2026-12-09). `Boss22_End` ends the fight the same way whatever its end,
+  so the won bit says nothing here.
+- **Excellent Trainer** is `fight_27_no_help`, from `Achievements_Fight27`
+  (called by `boss_25.cpp`): at `Boss27_End` enemy 1 is down, the game's
+  caught bit is clear, and our own mark of help is clear. The game's bits,
+  read again in `Boss27_Event`: enemy 0 falling sets script bit 0
+  (`0x904AAD`), enemy 1 falling sets bit 1, and a member's turn whose
+  `+0x130` has neither bit 0 nor bit 1 sets bit 2 and ends the fight at
+  once. Enemy 0 is Beyd and enemy 1 Zig
+  ([`solo-character-combat.md`](solo-character-combat.md) 10). That bits 0
+  and 1 of `+0x130` are the Defend states is a reading (`battle_obj.cpp`:
+  bit 1 picks a pose, bit 0 raises the evade), not measured in play.
+  **The game's bit 2 is "caught", not "helped"**: the member's turn is
+  tested only while script bit 3 is clear, and `BossZig_Step5Fire` sets
+  bit 3 (through bit 4) on one roll in four after an action of Zig's, who
+  then skips his actions (`BossZig_HookPick`) until he is hit
+  (`BossZig_HookHit`). A member's turn in that window leaves no mark of the
+  game's. **So the mark is ours** (the owner, 2026-12-09: a true "no help"
+  test): `Boss27_Event` makes the game's own test a second time without
+  the bit-3 guard and tells `Achievements_Fight27`, which keeps one flag
+  outside the game's memory, cleared at `Boss27_Setup`. The fight does not
+  read it, so nothing in play changes and there is no ledger entry. The
+  flag is not in a quicksave, so a quickload sets it: a fight loaded into
+  cannot earn the row.
+
+**Runs 2026-12-09** (Windows, 64-bit, Test Mode): `balioAndSunder_2` won
+fight 16 and unlocked "My Hero". `preGarrFight` reaches fight 31, the other
+Garr fight, and `preBeyd` the training (the owner): neither reaches its
+row's fight, and `fight_22_round_10` and the fight 27 event stayed
+quiet in both. **Neither has been seen firing**: no save or recipe reaches
+fight 22 or fight 27. The self-tests (32-bit, a clean launcher folder,
+`BOF3X_SHADOW=*`) ran to their end (exit 0). `boss_sf` and `battle_turn_steps`, the
+two modules with the new calls, have 0 mismatches. The only lines that
+count mismatches are `gte_ratan2`'s two logged x87 control words, which
+its own lines call "not the gate".
+
+**The list**, `tools/achievements/list.json`: 92 rows, 675 points, the
 draft's names and points. `tools/achievements/check_list.py` (in
 `checks.yml`) holds it to the hub's format and to `events.inc`: unique ids
-and events, and no row whose event the game cannot fire. Six rows of the
-draft are not on it, because no event exists for them yet: the twelve
-Samples (no saved mark of all ten fights was found), the three challenges
-of draft 2 (each needs a fact from inside its fight; the Beyd flags the
-draft cites were not confirmed in `boss_25.cpp`), and the ArchMage and the
-Berserker (their kind numbers are game data not read). One text is this
+and events, and no row whose event the game cannot fire. Every row of the
+draft is on it. One text is this
 note's, not the draft's: the three formation
-rows are named Chain, Magic and Refuge from `save-names.tsv`. Only Myria's
-row has a `type` (`win`); `progression`, `missable` and `bonus` are the
-owner's to give. `versions` is `>=0.1.1-beta.3, latest`. Read from RecompLauncher's source
+rows are named Chain, Magic and Refuge from `save-names.tsv`. The types
+are the owner's (2026-12-09): Myria's row is the one `win`; every other
+`fight_won_<id>` row, the whelp's escape, Hide and Seek, Mostly a Success,
+Seaworthy and Freedom are `progression`; Chop Chop and the three challenges
+are `missable` (the owner, the same day); the rest
+have no type, Submission, the Samples and the two rare enemies among them.
+So Beaten is every `progression` row and Myria's. `versions` is `>=0.1.1-beta.3, latest`. Read from RecompLauncher's source
 at `3f52f31` (`ach.rs` `version_ok`, `boot.rs` `ver_key`): commas are
 either-or, spaces join; a version is its first three dotted numbers plus
 the last number of the part after `-`, so a beta is written

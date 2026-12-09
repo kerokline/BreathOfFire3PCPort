@@ -53,6 +53,8 @@ ACH_EVENT(ending_power)     // Scena15_Run5 step 0xE: the other answer's ending,
 ACH_EVENT(logs_20)          // EffectKind55_Finish: 20 or more logs when the clock ends
 ACH_EVENT(highlow_won)      // CommuHiLo_Payout: the fourth card turned and the round not lost
 ACH_EVENT(numbers_won)      // CommuHitBlow_Score: three hits
+ACH_EVENT(fight_22_round_10)        // Achievements_RoundCounted: event fight 22's round counter reaches 10
+ACH_EVENT(fight_27_no_help)         // Achievements_Fight27: enemy 1 fell at Boss27_End and no member took a turn but a Defend
 
 // Items (draft 1, 5, 8): key item 1; category 3 item 0x33; category 1 item 25.
 ACH_KEY_ITEM(key_item, 1)
@@ -74,6 +76,17 @@ ACH_MASTER_DONE_ALL(masters_done_all, 0, 16)
 // Formations, +0x681. Bits 0..2 are set at a new game; 3, 4 and 5 are
 // taught by masters.
 ACH_BIT_EACH(formation, 0x681, 3, 5)
+
+// Enemy kinds beaten, +0x688, 256 bits: bit = the kind byte of the enemy's
+// data record, set when an enemy of the kind falls (Battle_EnemyDefeated
+// through Battle_SetEnemyKindFlag). Kinds 151..162 are Samples 1..12 (the
+// ten event fights 39..48 at Myria Station); 124 and 180 are the two rare
+// enemies of draft 8, met only after the game is cleared (the owner,
+// 2026-12-09). The kinds were read from two installs with
+// tools/bank_names.py (docs/achievements-recomp.md 3c).
+ACH_BIT_ALL(samples_beaten_all, 0x688, 151, 162)
+ACH_BIT_EACH(enemy_kind, 0x688, 124, 124)
+ACH_BIT_EACH(enemy_kind, 0x688, 180, 180)
 
 // Collection (draft 7): chest and field-object contents +0x6EC, passage
 // finds +0x72C, abilities learnt +0x6A8, 256 bits each.

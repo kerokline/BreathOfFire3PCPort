@@ -30,6 +30,7 @@ constexpr const char* kCatalogId = "breathoffire3pcport";
 bool g_on = false;       // BOF3X_ACHIEVEMENTS=recomp, and Achievements_Start ran
 bool g_started = false;  // Achievements_Start ran (it runs once)
 bool g_ranked = false;   // the Ranked option can make and keep ranked runs this session (Achievements_Start)
+bool g_fight27_helped = false;   // Achievements_Fight27: a member acted in the fight under way
 bool g_casual_said = false;   // rl_ach_casual went out: the library keeps the session Casual from there
 
 // ---- Ranked runs (docs/achievements-draft.md 9c, 9d; DIV-0255) ------------
@@ -378,6 +379,7 @@ void Achievements_SaveLoaded() {
 
 void Achievements_Quickloaded() {
     if (g_started) RankedClear("a quickload");   // draft 9c answer 2
+    g_fight27_helped = true;   // the mark is not in a snapshot: a fight 27 loaded into is not vouched for
     if (!g_on) return;
     SayCasual("save_state");
     rl_ach_save_loaded();
@@ -415,6 +417,10 @@ constexpr std::uint32_t kBoardBattles = 3;        // the save's battle count, +0
 constexpr std::uint32_t kBoardMyriaRounds = 4;    // battle_phases::at::kTurnCounter, 1 in the first round
 constexpr unsigned kBattleCountAt = 0x754;
 
+// Draft 2's "Surprisingly Tough": event fight 22 reaches its tenth round.
+constexpr unsigned kGarrArenaFight = 22;
+constexpr unsigned kGarrRounds = 10;
+
 std::int32_t BoardValue(std::uint64_t v) { return v > 0x7FFFFFFFu ? 0x7FFFFFFF : static_cast<std::int32_t>(v); }
 
 void Board(std::uint32_t id, std::int32_t value, const char* what) {
@@ -435,6 +441,25 @@ void ReportBoards() {
 }
 
 }  // namespace
+
+void Achievements_Fight27(Fight27 what) {
+    switch (what) {
+        case Fight27::Starts: g_fight27_helped = false; return;
+        case Fight27::MemberActed:
+            if (!g_fight27_helped && g_on) Log("achieve     fight 27: a party member acted, so fight_27_no_help is lost");
+            g_fight27_helped = true;
+            return;
+        case Fight27::Enemy1Fell:
+            if (!g_fight27_helped) Achievements_Event("fight_27_no_help");
+            return;
+    }
+    Fatal("Achievements_Fight27: no such step");
+}
+
+void Achievements_RoundCounted(unsigned round) {
+    if (!g_on || EventBattle_Id != kGarrArenaFight || round != kGarrRounds) return;
+    Event("fight_22_round_10");
+}
 
 void Achievements_BattleOver(unsigned event_id, unsigned end_flags) {
     if (!g_on || event_id == 0 || !(end_flags & 2)) return;

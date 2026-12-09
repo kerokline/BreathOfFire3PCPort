@@ -59,7 +59,7 @@ Descriptions follow the STE rule for player-facing text outside the game
 | `boss_chimera` | Should Have Let It Sleep | Defeat the Chimera at Myria Station. | 10 | F 50 |
 | `boss_arwan` | Dreamy | Defeat Arwan. | 10 | F 51 |
 | `boss_dragon_lord` | Old Friend | Defeat the Dragon Lord. | 10 | F 52 |
-| `boss_samples` | Memory Lane | Defeat all twelve Samples at Myria Station. | 10 | F 39 to 48, all won |
+| `boss_samples` | Memory Lane | Defeat all twelve Samples at Myria Station. | 10 | Bit: the twelve Samples' kinds, 151 to 162 of `+0x688`, all set (built 2026-12-09 as `samples_beaten_all`). Every Sample beaten, not one fight (the owner, 2026-12-09) |
 | `boss_myria` | Against the Goddess | Defeat Myria. | 25 | F 55 (win condition) |
 
 | `side_logs` | Chop Chop | Cut 20 or more logs for Bunyan. | 5 | The count is the low 7 bits of `0x90384B`, read in `EffectKind55_Finish` when the clock ends (`src/game/effect/effect_kind_54.cpp:442`); not saved. The game's own pass mark is 16, so **20 is this list's bar**, not the game's (kept at 20, the owner's call 2026-12-04) (a recorded run reached 21, `docs/cheats.md`). Judge by the count: the no-fail cheat passes any count |
@@ -77,9 +77,9 @@ fight, read by the same battle-end hook.
 
 | Key | Name | Description | Pts | Trigger |
 |---|---|---|--:|---|
-| `ch_balio_sunder` | My Hero | In the Wyndian Dungeon, fight Balio and Sunder and do not let Ryu fall. | 10 | F 16, with Ryu's HP above 0 at every round's end |
-| `ch_garr_turns` | Surprisingly Tough | Last 15 turns against Garr in the arena. | 10 | Fight 22 reaches round 15 |
-| `ch_beyd` | Excellent Trainer | Let Beyd defeat Zig with no help from your party. | 10 | Fight 27 (`0x1B`, not 25 or 26: those are Beyd's earlier bout; `docs/boss-fights.md:91`, `docs/solo-character-combat.md`). The game itself tracks help: `Boss27_Event` (`src/game/boss/boss_25.cpp`) sets `BossSe_Script` (`0x904AAD`) bit 1 when Zig falls and bit 2 when a party member takes a turn that is not flagged as Defend or Attack (`+0x130 & 3 == 0`). Trigger: at fight 27's end, bit 1 set and bit 2 clear: the game's own help test (the owner's call, 2026-12-04) |
+| `ch_balio_sunder` | My Hero | In the Wyndian Dungeon, fight Balio and Sunder and do not let Ryu fall. | 10 | F 16 won: `fight_won_16` (the owner, 2026-12-09: the win gives the result screen, a loss does not). `Boss16_End`'s won branch is the one that goes to the win's end (`0x446DE0`) with the EXP; the other goes on with no result (`boss_nina.cpp`) |
+| `ch_garr_turns` | Surprisingly Tough | Last 10 turns against Garr in the arena. | 10 | Fight 22's round counter (`0x904B90`) reaches 10: `fight_22_round_10`. 10, not 15, is the owner's call (2026-12-09), after the fight's own AI row for the tenth round |
+| `ch_beyd` | Excellent Trainer | Let Beyd defeat Zig with no help from your party. | 10 | Fight 27 (`0x1B`, not 25 or 26: those are Beyd's earlier bout; `docs/boss-fights.md:91`, `docs/solo-character-combat.md`). The game itself tracks help: `Boss27_Event` (`src/game/boss/boss_25.cpp`) sets `BossSe_Script` (`0x904AAD`) bit 1 when Zig falls and bit 2 when a party member takes a turn that is not flagged as Defend or Attack (`+0x130 & 3 == 0`). Trigger: at fight 27's end, bit 1 set and bit 2 clear: the game's own help test (the owner's call, 2026-12-04). Read again 2026-12-09: the game's bit 2 is "caught" (its test sleeps while Zig is in a state of his own), so the owner's call that day is a mark of our own for any member's turn that is not a Defend. Built as `fight_27_no_help` ([`achievements-recomp.md`](achievements-recomp.md) 3c) |
 
 ## 3. Dragon genes (18)
 
@@ -223,9 +223,12 @@ Both sets count these; the thresholds are this draft's.
 
 | Key | Name | Description | Pts | Trigger |
 |---|---|---|--:|---|
-| `rare_archmage` | Mage Breaker | Defeat an ArchMage. | 10 | Bit: the ArchMage's kind in `+0x688` |
-| `rare_berserker` | Berserker Down | Defeat a Berserker. | 10 | Bit: the Berserker's kind in `+0x688` |
+| `rare_archmage` | Mage Breaker | Defeat an ArchMage. | 10 | Bit: the ArchMage's kind, 124, in `+0x688` (`enemy_kind_124`) |
+| `rare_berserker` | Berserker Down | Defeat a Berserker. | 10 | Bit: the Berserker's kind, 180, in `+0x688` (`enemy_kind_180`) |
 | `rare_gooking_sword` | 1 In 256 | Get the GooKingSword. | 25 | Weapon id 25 (`0x19`) added to the inventory (the list at `+0x7F4`). Id from the sibling's `names/items.toml` and the save editor fork; not checked on the PC's own tables. The drop table that gives it was not found, so the hook is `Inventory_Add` for weapon 25 |
+
+Both are ordinary enemies whose fights come only after the game is cleared,
+in the area beside Caer Xhan (the owner, 2026-12-09).
 
 Both sets add a "without changing form" condition to the first two; this draft
 leaves it out, so that they are not missable.
