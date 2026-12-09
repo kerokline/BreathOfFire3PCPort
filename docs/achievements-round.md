@@ -284,7 +284,125 @@ The places are found: every address of set 11269 has a PC answer
 | 14 | **RA's hardcore page** was not read; hardcore is closed to recomps | Read it once, so nothing built now has to be undone later. No hardcore work |
 | 15 | **The credit.** "Powered by RetroAchievements (retroachievements.org)" where it is used | The launcher's Achievements page and the README |
 
+### C1a. What the reading settled (2026-12-09)
+
+Read: the library at the pinned commit `89f4c47b` (`LICENSE`,
+`docs/retroachievements.md`, `sdk/CMakeLists.txt`, `sdk/src/rl_ra.c`,
+`sdk/tests/ra_check.c`) and the rcheevos inside it
+(`src/hash/rc_hash.c`, `rc_hash_disc.c`, `rc_cdreader.c`,
+`src/client/rc_client_do_frame.c`, `src/runtime/rc_consoleinfo.c`).
+
+| # | Settled | How |
+|---|---|---|
+| 7 | **A `.cue` hashes, and so does a single `.bin`. A `.chd` and a `.zip` do not.** | `rc_hash_psx` opens track 1, reads `SYSTEM.CNF`'s `BOOT` line and hashes the boot file's name and its bytes (the size from the PS-X EXE header, plus 2048). The library's own disc reader opens `.cue` and `.gdi`, and anything else as one raw track (`cdreader_open_track_iterator`); a `.bin` over 32 MB is tried as a PlayStation disc. It has no `.chd` reader, and the build sets `RC_HASH_NO_ZIP`. Our importer takes `.cue`/`.bin` and `.zip`: a zipped disc needs item 6's second road (the hash kept at setup, computed from the player's own disc bytes by the same rule) |
+| 8 | **(c) does not make (a) and (b) unneeded.** The licence makes no difference between `rl_ach_*` and `rl_ra_*`: both are "the Software", and section 3 is about any use "in or for a Launcher". Our launcher reads as part of the Game, as before (feasibility doc 5a, risk 1), and the margin that put every `rl_ach_*` call in the game holds for `rl_ra_*` the same | Proposed: road (b). The launcher takes the name and the password in its own boxes and starts `bof3x.exe` in a sign-in mode that draws nothing: it reads the two on its standard input, calls `rl_ra_login`, waits for the notice, and ends with a code. Only the token stays, in the home. Sign-out and the list (`rl_ra_list`) go the same way. The owner's call |
+| 13 | **Both services in one build: allowed.** Section 2 covers the whole Software for a Game, and `rl_retroachievements.h` is under the same licence. The added rcheevos sources (`client`, `api`, `hash`) are the same MIT rcheevos; `RC_HASH_NO_ENCRYPTED` leaves the 3DS decryption out | `THIRD_PARTY.md` section 9 says it. One note: with `retroachievements` chosen under RecompLauncher, `rl_ach_init` still opens RecompLauncher's channel; the game then sends it no event |
+| 14 | **Hardcore: nothing built here has to be undone.** Hardcore forbids loading a state, cheats, and slow or stepped time; a client must be validated by RA for it, and a User-Agent RA does not know has its hardcore unlocks made casual by the server. The library never turns hardcore on | RA's FAQ and the rcheevos wiki's `rc_client` integration page, read 2026-12-09. RA's "global leaderboard and achievement hardcore rules" page and its docs' own `rc_client` page gave 404 that day and were not read |
+
+Also read, and it shapes the reader: **an address the reader does not answer
+turns the achievement off, not wrong.** At a set's load rcheevos reads one
+byte at every address (`rc_client_validate_addresses`); a read that gives 0
+bytes marks every achievement and leaderboard that uses the address
+"Unsupported" and stops checking it. So the view answers 0 bytes for what
+has no PC home, and never a made-up value. RA's PlayStation addresses are
+`0x000000..0x1FFFFF` for the main memory and `0x200000..0x2003FF` for the
+scratchpad (`rc_consoleinfo.c`); the set reads none of the scratchpad.
+
 ### C2. The build, once the unknowns allow
+
+**Built 2026-12-09** (branch `achievements/ra-client`): steps 1 and 2 and
+the log half of step 4, with nothing yet watched against the server.
+
+- The library's RetroAchievements part is on for Windows and Linux
+  (`cmake/rl_achievements.cmake`); Android stays off until it has an HTTP
+  path (`rl_ra_set_http`).
+- The reader, `src/game/achievements/ra_view.cpp`: the tool's tables as
+  `constexpr` ranges, each PC address through `Img()` (so a moved image
+  reads right, item 11), with `static_assert`s on one sample of each rule
+  and a start-up check that no two ranges overlap. It is written by hand
+  beside the tool, not generated: change the two together. The port's own
+  bytes in the save block's free tail (+0x1041..+0x10AB) read as 0, which
+  is what the PlayStation holds there.
+- `BOF3X_ACHIEVEMENTS=retroachievements` (`Achievements_Start`): needs
+  `BOF3X_RA_HASH` (the hash of the player's US disc, from setup; below) or
+  `BOF3X_RA_DISC`, the path of that disc's image (`.cue` or one `.bin`,
+  for a hand-set environment), and `BOF3X_RA_DIR`, the folder for `retroachievements.json`
+  (the token, item 9: the launcher will name the home; the desktop game
+  does not link `common/home.cpp`), and is a Fatal without either.
+  `rl_ach_init("psx", RaView_Read)`, `rl_ra_enable("bof3x", <version>)`,
+  `rl_ra_load_game_file`.
+- Notices go to the log as `retro` lines (the sign-in ones without their
+  text, which names the account). Of rcheevos' own lines only the
+  "Invalid address" warnings are logged.
+- A cheat does not hold the rules (below; the first build's `rl_ra_hold(1)` is out). A quickload
+  starts every half-done rule again (`rl_ra_state_load(NULL, 0)`), until a
+  quicksave holds the rules' state (item 10).
+- **The sign-in, road (b) (the owner's call, 2026-12-09).** The game
+  program has an account mode (`Achievements_Account`, called by both exe
+  hosts before anything of the game is set up): `BOF3X_RA_ACCOUNT=status`,
+  `signin` or `signout`, with `BOF3X_RA_DIR`. `signin` reads the user name
+  and the password as two lines of standard input and nothing else carries
+  them. One line comes back on standard output: `signed-in <name>`,
+  `signed-out`, `signed-out expired`, or `failed <why>` (exit code 2). The
+  mode opens no log (`LogOpen`), so the last game's `bof3x.log` stays.
+- The launcher's Achievements page has one line of the account and an
+  Account... button, which shows the account in place of the tabs, as
+  SatPixie's Options... does (the owner, 2026-12-09: the window has room
+  for what hardcore mode will need). The window has the notice (the
+  launcher keeps a token and the user name in `retroachievements.json` in
+  the home, never the password; the file's path is shown), the boxes (user
+  name, password shown as dots, "Make an account token"; or "Signed in as"
+  and "Delete the account token"), and the credit line. The page asks the
+  status once when it opens. The password box is cleared when the sign-in
+  starts and when the window closes. The launcher makes no library call: it starts the game
+  program (`ToolRun::StartProgram`) with the input on a pipe
+  (`os::ChildSpec::input`, new in the seam, at most 4096 bytes).
+- The launcher's choice is open (`kAchievementsClients{true, true}`) for an
+  install built from the US disc. At a start it hands over
+  `BOF3X_ACHIEVEMENTS=retroachievements`, `BOF3X_RA_HASH` and
+  `BOF3X_RA_DIR` (the home) when the cache's manifest holds the disc's
+  hash (`ConfigRetroHash`); for a cache built before the hash was kept it
+  hands over nothing and says why, on stderr and on the page (build the
+  install again).
+- **The hash at setup (item 6; the owner, 2026-12-09: from the US
+  PlayStation disc only).** `tools/ra_hash.py` works out RetroAchievements'
+  PlayStation hash (rcheevos' `rc_hash_psx`: the MD5 of the boot file's
+  name and its bytes) from the disc the player gave, in whatever form
+  setup read it (a `.zip` too). The importer's manifest step writes it as
+  `[retroachievements] build = "psx-us"`, `hash = ...`, for build `psx-us`
+  alone; `ManifestRead` keeps it only for that build and only as 32 hex
+  digits. The game hands it to `rl_ra_load_game_hash`. No hash is in the
+  repository and none comes from a list. Measured 2026-12-09: on the
+  owner's US disc `ra_hash.py` and rcheevos' own `rc_hash_generate` (the
+  pinned library, built for the test) gave the same 32 digits, and a setup
+  from that disc into `D:\bof3x-runs\ra\home` wrote the table.
+
+- **Cheats do not hold the checks (the owner, 2026-12-09).** The first
+  build called `rl_ra_hold(1)` while a cheat was on, which was not the
+  owner's call and is stricter than casual mode asks. It is taken out: with
+  no hardcore mode here there is no reason to block cheats, and when
+  RetroAchievements allows one it will say what must be off. Measured the
+  same day on the owner's install (`bof3x.log`): signed in, the set loaded
+  by the hash (99 achievements, casual), no "Invalid address" line.
+
+- **The first live unlock (2026-12-09, the owner's play).** A new game on
+  the owner's install, cheats on, RetroAchievements chosen: `bof3x.log`
+  has `retro       unlock 106960` (3 points), and the owner saw the unlock
+  on the account's page at RetroAchievements. This proves the sign-in, the
+  hash, the reader for that rule's addresses, and the send. The other 98
+  rules have no live proof.
+
+Checked: `config_tests` 5,600 checks and `os_tests` 680 checks, 0 failures
+(Windows; the new input pipe has a test there, its POSIX half is not run).
+The account mode answered `signed-out` for `status` and `signout` with no
+sign-in kept. The page and the account window were drawn in a check
+(`--script "open game 4; ...; press Account...##ra; ..."`). The sign-in and a game start with the hash
+are the owner's, below. No name or
+password was sent to RetroAchievements from this work; the first is the
+owner's.
+
+Not built: the quicksave block (item 10), `rl_ra_idle` (item 12), the pop-ups
+(stage D), the list on the launcher's page, the credit in the README.
 
 1. The reader: `tools/ra_coverage.py`'s tables become a generated range
    table in the game (block, paired, rule, synthetic), PlayStation address
@@ -295,7 +413,7 @@ The places are found: every address of set 11269 has a PC answer
 3. The sign-in (C1 item 8) and the launcher's page: signed in as, sign out,
    "achievements are casual", the list (`rl_ra_list`), the credit.
 4. The notices through stage D.
-5. `rl_ra_hold` from the same test that says Casual for Recomp
+5. (Dropped 2026-12-09, the owner: cheats do not hold casual mode.) `rl_ra_hold` from the same test that says Casual for Recomp
    Achievements (one function, two services).
 6. The library's `test_ra` runs the flow against a pretend server; then the
    owner's account and one real unlock.
