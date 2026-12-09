@@ -7614,10 +7614,10 @@ src/game/boss/boss_25.cpp	Boss26_End	global	At	ObjTrio_addr + m * boss_se::at::k
 src/game/boss/boss_25.cpp	Boss26_End	record	Long	p + 0x90	0	-	stride=0x14c	width	PartyMember +0x90 w4	b1-battle
 src/game/boss/boss_25.cpp	Boss26_End	global	At	boss_se::at::kPoseSet	0	0x8c5d80	-	no-entry	at::kPoseSet 0x8c5d80 -	b0
 src/game/boss/boss_25.cpp	Boss26_End	global	B	boss_se::at::kScriptVar3	0	0x903848	-	no-entry	at::kScriptVar3 0x903848 -	b0
-src/game/boss/boss_25.cpp	Boss27_Setup	global	At	Battle_Enemies_addr + 0x92	0	0x93b9f2	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Battle_Enemies_addr - -)	c4-tc
-src/game/boss/boss_25.cpp	Boss27_Setup	global	B	at::kOrderBefore	0	0x904acb	-	no-entry	at::kOrderBefore 0x904acb -	b0
-src/game/boss/boss_25.cpp	Boss27_Setup	global	At	ObjTrio_addr + who * boss_sf::at::kPartyStride	0	0x802d40	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (ObjTrio_addr - -)	c4-tc
-src/game/boss/boss_25.cpp	Boss27_Setup	global	At	Battle_Enemies_addr + 0x128	0	0x93ba88	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Battle_Enemies_addr - -)	c4-tc
+src/game/boss/boss_25.cpp	Boss27_Event	global	At	Battle_Enemies_addr + 0x92	0	0x93b9f2	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Battle_Enemies_addr - -)	c4-tc
+src/game/boss/boss_25.cpp	Boss27_Event	global	B	at::kOrderBefore	0	0x904acb	-	no-entry	at::kOrderBefore 0x904acb -	b0
+src/game/boss/boss_25.cpp	Boss27_Event	global	At	ObjTrio_addr + who * boss_sf::at::kPartyStride	0	0x802d40	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (ObjTrio_addr - -)	c4-tc
+src/game/boss/boss_25.cpp	Boss27_Event	global	At	Battle_Enemies_addr + 0x128	0	0x93ba88	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Battle_Enemies_addr - -)	c4-tc
 src/game/boss/boss_25.cpp	Boss27_End	global	At	ObjTrio_addr + m * boss_sf::at::kPartyStride	0	0x802d40	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (ObjTrio_addr - -)	c4-tc
 src/game/boss/boss_25.cpp	Boss27_End	record	Long	p + 0x90	0	-	stride=0x14c	width	PartyMember +0x90 w4	b1-battle
 src/game/boss/boss_25.cpp	Boss27_End	global	At	boss_sf::at::kPoseSet	0	0x8c5d80	-	no-entry	at::kPoseSet 0x8c5d80 -	b0
