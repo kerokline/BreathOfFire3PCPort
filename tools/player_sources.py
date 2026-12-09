@@ -917,7 +917,11 @@ def cmd_setup(a):
 
     os.makedirs(h, exist_ok=True)
     logp = os.path.join(h, "setup.log")
-    with open(logp, "w", encoding="utf-8") as log:
+    import log_paths
+    with open(logp, "w", encoding="utf-8") as fh, contextlib.closing(log_paths.ShortLog(fh, log_paths.player_rules(h))) as log:
+        # setup.log leaves the machine with a report (docs/log-paths.md): every
+        # line goes through `log`, which writes the home as {install}, the
+        # user's folder as ~ and a source's folder as {sources}.
         try:
             game, cache = run_setup(a, h, log, progress, total)
         except SetupError as e:
@@ -970,6 +974,9 @@ def run_setup(a, h, log, progress, total):
     rows = load_sources(h)
     if not rows:
         raise SetupError("No sources are listed: add the PC game folder, a PlayStation disc or a PSP disc first.")
+    if hasattr(log, "hide"):
+        for r in rows:      # a disc image's folder, or the folder a PC game folder is in
+            log.hide(os.path.dirname(os.path.abspath(r["path"])), "{sources}")
     for r in rows:
         if not os.path.exists(r["path"]):
             raise SetupError("A listed source is no longer there (%s): add it again or remove it." % r["path"])

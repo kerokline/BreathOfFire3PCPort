@@ -36,6 +36,12 @@ void StartSay(const std::wstring& line);
 // launcher waits for it and ends with its exit code (launcher.cpp's header).
 bool StartSelfTestOnly();
 
+// Whether this launcher stays until the game ends and ends with the game's
+// exit code: under RecompLauncher (it sets RECOMPLAUNCHER=1 for every program
+// it starts, and shows its crash report only for the code of that program),
+// and with BOF3X_WAIT set (a developer's run). The window is closed by then.
+bool StartWaitsForGame();
+
 // A part of a path written with backslashes, with the system's separator.
 std::wstring StartSep(const wchar_t* part);
 bool StartFileExists(const std::wstring& path);
@@ -126,6 +132,7 @@ void StartApply(const std::wstring& game_dir, Config& cfg, bool hosted, bool exe
 // launcher's fence of a moved image (Windows only): the child starts suspended,
 // the call runs, then the child runs. Under a self-test: the pid line, the wait
 // and the exit code line, `*waited` true and the game's exit code returned.
+// The same wait, after the "started" line, under StartWaitsForGame.
 // Else the "started" line on stdout and 0.
 std::uint32_t StartGame(const std::wstring& program, const std::vector<std::wstring>& args,
                         const std::wstring& game_dir, void (*while_suspended)(bof3::os::Child&), bool* waited);

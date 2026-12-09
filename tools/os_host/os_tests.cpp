@@ -2,6 +2,7 @@
 // built on: every service the engine uses, with synthetic data only. Built
 // with the system compiler on Linux (src/os/posix) and with llvm-mingw on
 // Windows (src/os/win32), both in CI. See tools/os_host/CMakeLists.txt.
+#include "common/log_paths.h"
 #include "common/sha256.h"
 #include "common/strto32.h"
 #include "os/fp_control.h"
@@ -2289,6 +2290,48 @@ void TestPlacedStack() {
     CHECK(os::MemHolders(lo, hi).empty());   // given back: nothing holds it
 }
 
+// common/log_paths.h: a folder of the player's machine shown short in a log line.
+std::string Short(const std::string& line, const std::vector<bof3::PathRule>& rules) {
+    std::string t = line;
+    t.resize(bof3::ShortenPaths(t.data(), t.size(), rules.data(), rules.size()));
+    return t;
+}
+
+void TestLogPaths() {
+    const std::string home = "C:|Users|Ann Lee|Games|bof3x", user = "C:|Users|Ann Lee";
+    auto W = [](std::string s) { for (char& c : s) if (c == '|') c = '\\'; return s; };
+    const std::string h = W(home), u = W(user);
+    const std::vector<bof3::PathRule> r{{h.data(), h.size(), "{install}", 9}, {u.data(), u.size(), "~", 1}};
+    CHECK(Short(W("open  slot 0  C:|Users|Ann Lee|Games|bof3x|cache|base|dat|FIRST.DAT"), r) ==
+          W("open  slot 0  {install}|cache|base|dat|FIRST.DAT"));
+    CHECK(Short(W("the cache C:|Users|Ann Lee|Games|bof3x checked"), r) == "the cache {install} checked");
+    CHECK(Short(W("from C:|Users|Ann Lee|Discs|a b.cue)"), r) == W("from ~|Discs|a b.cue)"));
+    // Either separator, either case; the separators after the folder stay as written.
+    CHECK(Short("to c:/users/ann lee/games/BOF3X/tools/x.txt (F12)", r) == "to {install}/tools/x.txt (F12)");
+    // A longer name that starts the same is another folder; it is still inside the user's.
+    CHECK(Short(W("C:|Users|Ann Lee|Games|bof3x-old|a"), r) == W("~|Games|bof3x-old|a"));
+    CHECK(Short(W("C:|Users|Ann Leeds|a"), r) == W("C:|Users|Ann Leeds|a"));
+    // Windows' long form, and two paths on one line.
+    CHECK(Short(W("||?|C:|Users|Ann Lee|x and C:|Users|Ann Lee|Games|bof3x|y"), r) == W("||?|~|x and {install}|y"));
+    // Nothing of the player's on the line: unchanged. No rule: unchanged.
+    CHECK(Short(W("D:|Games|other|a.dat"), r) == W("D:|Games|other|a.dat"));
+    CHECK(Short(W("C:|Users|Ann Lee|a"), {}) == W("C:|Users|Ann Lee|a"));
+    // POSIX: the user's folder is not the tail of another path.
+    const std::string ph = "/home/ann/bof3x", pu = "/home/ann";
+    const std::vector<bof3::PathRule> p{{ph.data(), ph.size(), "{install}", 9}, {pu.data(), pu.size(), "~", 1}};
+    CHECK(Short("open /home/ann/bof3x/cache/a and /home/ann/.config/b", p) == "open {install}/cache/a and ~/.config/b");
+    CHECK(Short("open /mnt/home/ann/a", p) == "open /mnt/home/ann/a");
+    CHECK(Short("/home/anna/a", p) == "/home/anna/a");
+    // A rule must fit: a folder shorter than what stands for it, or a drive's root, is left.
+    const std::string tiny = W("D:|g"), root = W("C:|");
+    CHECK(!bof3::PathRuleFits({tiny.data(), tiny.size(), "{install}", 9}));
+    CHECK(!bof3::PathRuleFits({root.data(), 2, "~", 1}));
+    CHECK(Short(W("D:|g|cache|a"), {{tiny.data(), tiny.size(), "{install}", 9}}) == W("D:|g|cache|a"));
+    // Bytes above ASCII must be equal (a folder named in Chinese).
+    const std::string zh = W("D:|") + "\xE6\xB8\xB8\xE6\x88\x8F" + W("|bof3x");
+    CHECK(Short(zh + W("|cache|a"), {{zh.data(), zh.size(), "{install}", 9}}) == W("{install}|cache|a"));
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -2311,6 +2354,7 @@ int main(int argc, char** argv) {
     TestFileMove();
     TestWindowKey();
     TestCaseCheck();
+    TestLogPaths();
     TestCaseFold();
     TestNamedEventClose();
     TestProcess();
