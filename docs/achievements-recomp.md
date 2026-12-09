@@ -208,10 +208,11 @@ challenges of draft 2 (each needs a fact from inside its fight; the Beyd
 flags the draft cites were not confirmed in `boss_25.cpp`). One text is this
 note's, not the draft's: the three formation
 rows are named Chain, Magic and Refuge from `save-names.tsv`. The types
-are the owner's (2026-12-09): every `fight_won_<id>` row is `win`; the
-whelp's escape, Hide and Seek, Mostly a Success, Seaworthy, Freedom and
-Submission are `progression`; Chop Chop is `missable`; the rest have no
-type. `versions` is `>=0.1.1-beta.3, latest`. Read from RecompLauncher's source
+are the owner's (2026-12-09): Myria's row is the one `win`; every other
+`fight_won_<id>` row, the whelp's escape, Hide and Seek, Mostly a Success,
+Seaworthy and Freedom are `progression`; Chop Chop is `missable`; the rest
+have no type, Submission, the Samples and the two rare enemies among them.
+So Beaten is every `progression` row and Myria's. `versions` is `>=0.1.1-beta.3, latest`. Read from RecompLauncher's source
 at `3f52f31` (`ach.rs` `version_ok`, `boot.rs` `ver_key`): commas are
 either-or, spaces join; a version is its first three dotted numbers plus
 the last number of the part after `-`, so a beta is written
