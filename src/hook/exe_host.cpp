@@ -43,6 +43,7 @@
 #include "bof3/symbols.gen.h"
 #include "common/cache_manifest.h"
 #include "common/sha256.h"
+#include "game/achievements/achievements.h"
 #include "game/crt_rest.h"
 #include "game/rdata_consts.h"
 #include "game/shell.h"
@@ -816,6 +817,10 @@ extern "C" __declspec(dllexport) int __cdecl Engine_Main(void* hinstance, const 
     entered = true;
     if (!IsExeHost()) Fatal("Engine_Main in the hosted build: only bof3x.exe's entry calls it");
     HandOffToLauncher();
+    if (const int account = Achievements_Account(); account >= 0) {   // BOF3X_RA_ACCOUNT: the sign-in mode, no game
+        LogClose();
+        TerminateProcess(GetCurrentProcess(), static_cast<UINT>(account));
+    }
     HMODULE module = nullptr;
     GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                        reinterpret_cast<LPCWSTR>(&Engine_Main), &module);

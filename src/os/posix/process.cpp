@@ -111,19 +111,27 @@ bool ChildStart(const ChildSpec& spec, Child* child, std::uint32_t* error) noexc
     }
     char* const* const env = spec.env.empty() ? environ : envp.data();
 
-    int out[2] = {-1, -1}, report[2] = {-1, -1};
+    int out[2] = {-1, -1}, report[2] = {-1, -1}, in[2] = {-1, -1};
+    const bool input = spec.capture && !spec.input.empty();
+    if (spec.input.size() > 4096) return fail(EINVAL);   // a pipe holds at least 4096 bytes (PIPE_BUF): the write cannot wait
     if (spec.capture && pipe2(out, O_CLOEXEC) != 0) return fail(errno);
+    if (input && pipe2(in, O_CLOEXEC) != 0) {
+        const int e = errno;
+        close(out[0]), close(out[1]);
+        return fail(e);
+    }
     if (pipe2(report, O_CLOEXEC) != 0) {
         const int e = errno;
         if (out[0] != -1) close(out[0]), close(out[1]);
+        if (in[0] != -1) close(in[0]), close(in[1]);
         return fail(e);
     }
     int nul = -1;
-    if (spec.capture) nul = open("/dev/null", O_RDONLY | O_CLOEXEC);
+    if (spec.capture && !input) nul = open("/dev/null", O_RDONLY | O_CLOEXEC);
     const pid_t pid = fork();
     if (pid < 0) {
         const int e = errno;
-        for (int fd : {out[0], out[1], report[0], report[1], nul})
+        for (int fd : {out[0], out[1], report[0], report[1], nul, in[0], in[1]})
             if (fd != -1) close(fd);
         return fail(e);
     }
@@ -131,7 +139,8 @@ bool ChildStart(const ChildSpec& spec, Child* child, std::uint32_t* error) noexc
         // The child: only async-signal-safe calls from here to the exec.
         int e = 0;
         if (spec.capture) {
-            if ((nul != -1 && dup2(nul, 0) < 0) || dup2(out[1], 1) < 0 || dup2(out[1], 2) < 0) e = errno;
+            if ((nul != -1 && dup2(nul, 0) < 0) || (input && dup2(in[0], 0) < 0) || dup2(out[1], 1) < 0 || dup2(out[1], 2) < 0)
+                e = errno;
         }
         if (!e && !directory.empty() && chdir(directory.c_str()) != 0) e = errno;
         if (!e) {
@@ -144,6 +153,11 @@ bool ChildStart(const ChildSpec& spec, Child* child, std::uint32_t* error) noexc
     close(report[1]);
     if (out[1] != -1) close(out[1]);
     if (nul != -1) close(nul);
+    if (input) {
+        close(in[0]);
+        WriteAll(in[1], spec.input.data(), spec.input.size());   // at most 4096 bytes: the pipe takes them at once
+        close(in[1]);
+    }
     // The exec closes the report pipe (O_CLOEXEC): nothing read is a start.
     int e = 0;
     ssize_t got;

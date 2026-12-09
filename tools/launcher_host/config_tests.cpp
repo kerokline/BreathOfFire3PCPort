@@ -2849,8 +2849,8 @@ void TestAchievements() {
     Check(!s.retro_enabled && !s.recomp_enabled && s.retro_why.find(L"yet") != std::wstring::npos &&
               s.recomp_why.find(L"yet") != std::wstring::npos,
           "no client in the release: both grey, and said");
-    Check(!bof3x::kAchievementsClients.retro && bof3x::kAchievementsClients.recomp,
-          "this release has Recomp Achievements' client and not RetroAchievements'");
+    Check(bof3x::kAchievementsClients.retro && bof3x::kAchievementsClients.recomp,
+          "this release has both clients: Recomp Achievements' and RetroAchievements'");
     s = bof3x::ConfigAchievementsState(psx, true, both);
     Check(s.retro_enabled && s.recomp_enabled && s.retro_why.empty() && s.recomp_why.empty(),
           "the US PlayStation disc and RecompLauncher's session: both can be chosen");
@@ -2893,6 +2893,68 @@ void TestAchievements() {
     Check(Env("BOF3X_ACHIEVEMENTS") == "none", "a BOF3X_ACHIEVEMENTS already set is kept", Env("BOF3X_ACHIEVEMENTS"));
     bof3::os::SetEnv("BOF3X_ACHIEVEMENTS", nullptr);
     bof3::os::SetEnv("RL_SESSION", nullptr);
+
+    // RetroAchievements' hand-over (docs/achievements-round.md C1 item 6, C1a
+    // item 8): the cache manifest's [retroachievements] hash, which setup
+    // worked out from the player's own US PlayStation disc, goes to the game.
+    // Only a psx-us table's, and only 32 hex digits. One home (the process
+    // keeps its home), and a manifest of another size for each case (a
+    // manifest read is kept by its path, size and time).
+    {
+        const std::string hash = "0123456789abcdef0123456789abcdef";
+        const struct {
+            const char* what;
+            std::string table;
+            bool given;
+        } cases[] = {
+            {"a psx-us hash", "[retroachievements]\nbuild = \"psx-us\"\nhash = \"" + hash + "\"\n", true},
+            {"no table", "", false},
+            {"another build's hash",
+             "[retroachievements]\nbuild = \"psx-eu-en\"\nhash = \"" + hash + "\"\n", false},
+            {"a short hash", "[retroachievements]\nbuild = \"psx-us\"\nhash = \"0123abcd\"\n", false},
+            {"a hash that is not hex",
+             "[retroachievements]\nbuild = \"psx-us\"\nhash = \"0123456789abcdef0123456789abcdeg\"\n", false},
+        };
+        const std::wstring home = Temp(L"bof3x_ra_home");
+        MakeDirs(home + P(L"\\cache"));
+        bof3::os::SetEnvW(L"BOF3X_HOME", home.c_str());
+        std::string pad;
+        for (const auto& d : cases) {
+            WriteAll(home + P(L"\\cache\\manifest.toml"), "[[source]]\nbuild = \"psx-us\"\n" + d.table + (pad += "#"));
+            const std::string what = d.what;
+            for (const char* v : {"BOF3X_ACHIEVEMENTS", "BOF3X_RA_HASH", "BOF3X_RA_DISC", "BOF3X_RA_DIR"}) bof3::os::SetEnv(v, nullptr);
+            bof3x::Config c;
+            c.achievements = Achievements::kRetro;
+            c.achievements_chosen = true;
+            std::wstring why;
+            const std::string got = bof3x::ConfigRetroHash(c, &why);
+            Check(got == (d.given ? hash : std::string()) && why.empty() == d.given, ("ConfigRetroHash for " + what).c_str(), got);
+            bof3x::ConfigApplyEnvironment(game, c, false);
+            Check(Env("BOF3X_ACHIEVEMENTS") == (d.given ? "retroachievements" : "") &&
+                      Env("BOF3X_RA_HASH") == (d.given ? hash : std::string()) && Env("BOF3X_RA_DISC").empty() &&
+                      Env("BOF3X_RA_DIR") == (d.given ? bof3x::ConfigToUtf8(home) : std::string()),
+                  ("the RetroAchievements hand-over for " + what).c_str(), Env("BOF3X_ACHIEVEMENTS") + " " + Env("BOF3X_RA_HASH"));
+        }
+        // An environment's own folder, and its own hash or disc, are kept.
+        WriteAll(home + P(L"\\cache\\manifest.toml"), "[[source]]\nbuild = \"psx-us\"\n" + cases[0].table);
+        for (const char* own : {"BOF3X_RA_HASH", "BOF3X_RA_DISC"}) {
+            for (const char* v : {"BOF3X_ACHIEVEMENTS", "BOF3X_RA_HASH", "BOF3X_RA_DISC"}) bof3::os::SetEnv(v, nullptr);
+            bof3::os::SetEnv(own, "mine");
+            bof3::os::SetEnv("BOF3X_RA_DIR", "E:\\keep");
+            bof3x::Config c;
+            c.achievements = Achievements::kRetro;
+            c.achievements_chosen = true;
+            bof3x::ConfigApplyEnvironment(game, c, false);
+            const std::string other = Env(own == std::string("BOF3X_RA_HASH") ? "BOF3X_RA_DISC" : "BOF3X_RA_HASH");
+            Check(Env("BOF3X_ACHIEVEMENTS") == "retroachievements" && Env(own) == "mine" && other.empty() &&
+                      Env("BOF3X_RA_DIR") == "E:\\keep",
+                  (std::string("an environment's own ") + own + " and BOF3X_RA_DIR are kept").c_str(), Env(own) + " " + other);
+        }
+        // The home as the checks after this want it: a US disc and no hash.
+        WriteAll(home + P(L"\\cache\\manifest.toml"), "[[source]]\nbuild = \"psx-us\"\n##########");
+        for (const char* v : {"BOF3X_ACHIEVEMENTS", "BOF3X_RA_HASH", "BOF3X_RA_DISC", "BOF3X_RA_DIR"}) bof3::os::SetEnv(v, nullptr);
+        bof3::os::SetEnvW(L"BOF3X_HOME", nullptr);
+    }
 
     // The owner's call 1 of 2026-12-09: not chosen, Recomp Achievements under
     // RecompLauncher's session (with its client in the release), else none.

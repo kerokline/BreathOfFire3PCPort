@@ -174,6 +174,8 @@ bool Slider(const char* label, int* value, int low, int high);
 // A check sets it to a step, as Slider.
 bool SliderShowing(const char* label, int* value, int low, int high, const char* shown);
 bool Edit(const char* label, std::string* text);
+// An edit field that shows a dot for each character: a password.
+bool EditSecret(const char* label, std::string* text);
 // A list with one line chosen; Size gives its box.
 bool List(const char* label, int* index, const std::vector<std::string>& items);
 // A text. With a width from Size it wraps at that width.

@@ -46,6 +46,13 @@ struct ChildSpec {
     // as it is (Windows: no environment block of its own).
     std::vector<std::pair<std::wstring, std::wstring>> env;
     bool capture = false;     // stdout and stderr on one pipe (ChildRead), stdin the null device
+    // With `capture`, and not empty: these bytes are the child's stdin, and
+    // then its end, in place of the null device. For a secret that must not
+    // be an argument or a variable (the RetroAchievements sign-in,
+    // docs/achievements-round.md C1a item 8). At most 4096 bytes, so the
+    // write cannot wait on a child that does not read: more is refused
+    // (Windows: ERROR_INVALID_PARAMETER; POSIX: EINVAL).
+    std::string input;
     bool no_window = false;   // Windows: CREATE_NO_WINDOW (no console for a console program). POSIX: no meaning
     bool suspended = false;   // Windows: CREATE_SUSPENDED, until ChildResume. POSIX: ChildStart refuses it (EINVAL)
     // The child writes where this process writes: when this process's stdout

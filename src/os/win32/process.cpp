@@ -91,7 +91,12 @@ bool ChildStart(const ChildSpec& spec, Child* child, std::uint32_t* error) noexc
         }
         STARTUPINFOW si{};
         si.cb = sizeof si;
-        HANDLE rd = nullptr, wr = nullptr, nul = INVALID_HANDLE_VALUE;
+        HANDLE rd = nullptr, wr = nullptr, nul = INVALID_HANDLE_VALUE, in_rd = nullptr, in_wr = nullptr;
+        const bool input = spec.capture && !spec.input.empty();
+        if (spec.input.size() > 4096) {
+            if (error) *error = ERROR_INVALID_PARAMETER;
+            return false;
+        }
         if (spec.capture) {
             SECURITY_ATTRIBUTES sa{sizeof sa, nullptr, TRUE};
             if (!CreatePipe(&rd, &wr, &sa, 0)) {
@@ -99,9 +104,20 @@ bool ChildStart(const ChildSpec& spec, Child* child, std::uint32_t* error) noexc
                 return false;
             }
             SetHandleInformation(rd, HANDLE_FLAG_INHERIT, 0);
-            nul = CreateFileW(L"NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &sa, OPEN_EXISTING, 0, nullptr);
+            if (input) {
+                // The child's stdin: the read end inherited, the write end ours alone.
+                if (!CreatePipe(&in_rd, &in_wr, &sa, 4096)) {
+                    if (error) *error = GetLastError();
+                    CloseHandle(rd);
+                    CloseHandle(wr);
+                    return false;
+                }
+                SetHandleInformation(in_wr, HANDLE_FLAG_INHERIT, 0);
+            } else {
+                nul = CreateFileW(L"NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &sa, OPEN_EXISTING, 0, nullptr);
+            }
             si.dwFlags = STARTF_USESTDHANDLES;
-            si.hStdInput = nul;
+            si.hStdInput = input ? in_rd : nul;
             si.hStdOutput = wr;
             si.hStdError = wr;
         }
@@ -126,6 +142,13 @@ bool ChildStart(const ChildSpec& spec, Child* child, std::uint32_t* error) noexc
         const DWORD why = ok ? 0 : GetLastError();
         if (wr) CloseHandle(wr);
         if (nul != INVALID_HANDLE_VALUE) CloseHandle(nul);
+        if (in_rd) CloseHandle(in_rd);
+        if (in_wr) {
+            // The pipe holds 4096 bytes, so this does not wait for the child.
+            DWORD wrote = 0;
+            if (ok) WriteFile(in_wr, spec.input.data(), static_cast<DWORD>(spec.input.size()), &wrote, nullptr);
+            CloseHandle(in_wr);
+        }
         if (!ok) {
             if (rd) CloseHandle(rd);
             if (error) *error = why;

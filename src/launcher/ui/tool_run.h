@@ -79,6 +79,11 @@ public:
     // False with `error` (a sentence for the log) when it could not start.
     bool Start(const Runtime& rt, const std::wstring& script, const std::vector<std::wstring>& args,
                const std::wstring& directory, const ToolEnv& env, std::wstring* error);
+    // The same for a program that is not a Python script: `program args`, with
+    // `input` as its standard input (os/process.h ChildSpec::input; empty:
+    // none). For the game's account mode (page_achievements.cpp).
+    bool StartProgram(const std::wstring& program, const std::vector<std::wstring>& args,
+                      const std::wstring& directory, const ToolEnv& env, const std::string& input, std::wstring* error);
     // Started and its end not yet taken.
     bool Busy() const;
     // The next line the child wrote, UTF-8, its line end taken off. False: none waiting.
@@ -92,6 +97,7 @@ public:
     struct Shared;
 
 private:
+    bool Adopt(std::shared_ptr<Shared> next);   // a started child becomes this runner's: its reader thread starts
     std::shared_ptr<Shared> s_;
 };
 

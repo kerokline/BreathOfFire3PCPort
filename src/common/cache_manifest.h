@@ -22,6 +22,9 @@
 //                             that layer): the kind of a cache from before install_kind
 //   [cache] bgm               the first row's source build (base/bgm/)
 //   [snd] build               base/snd/'s build
+//   [retroachievements] build, hash
+//                             RetroAchievements' hash of the US PlayStation disc
+//                             (tools/ra_hash.py; docs/achievements-round.md C1 item 6)
 //   [snd_jingles] build       the build of the PlayStation disc's 11 jingles (DIV-0129)
 //   [snd_jingles] dir         their folder: base/snd on a PSX-only install, base/psx-jingles
 //                             beside a PC install (DIV-0150); absent is base/snd (a cache
@@ -53,6 +56,11 @@ struct CacheManifest {
     std::string snd_jingles_dir;                 // [snd_jingles] dir (DIV-0150), or "" (base/snd)
     std::vector<std::string> opt_layers;         // the opt/ layers listed ([cache] opt, [psp_layers] rows), distinct
     std::string install_kind;                    // [build] install_kind: "pc", "disc", or "" (absent: an older cache)
+    // [retroachievements] hash: RetroAchievements' hash of the player's own US
+    // PlayStation disc (tools/ra_hash.py), 32 hex digits, kept only when the
+    // table's build is "psx-us"; else "" (a cache with no US disc, or one
+    // built before the table).
+    std::string ra_hash;
     bool zh_rows = false;                        // [cache] assets holds a row of the loc/zh-CN layer
     // A value the reader cannot honour, as one sentence naming the key and
     // its value; empty when none. The launcher refuses to start on it and
