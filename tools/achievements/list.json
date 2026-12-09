@@ -608,5 +608,35 @@
    "points": 25,
    "event": "masters_done_all"
   }
+ ],
+ "leaderboards": [
+  {
+   "id": 1,
+   "title": "Fastest Clear",
+   "description": "The time of a ranked run from New Game to the defeat of Myria.",
+   "format": "frames",
+   "lower_is_better": true
+  },
+  {
+   "id": 2,
+   "title": "Lowest Level",
+   "description": "Ryu's level when Myria falls in a ranked run.",
+   "format": "value",
+   "lower_is_better": true
+  },
+  {
+   "id": 3,
+   "title": "Fewest Battles",
+   "description": "The number of battles in a ranked run when Myria falls.",
+   "format": "value",
+   "lower_is_better": true
+  },
+  {
+   "id": 4,
+   "title": "Fewest Rounds Against Myria",
+   "description": "The number of rounds of the fight with Myria in a ranked run.",
+   "format": "value",
+   "lower_is_better": true
+  }
  ]
 }

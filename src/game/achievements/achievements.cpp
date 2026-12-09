@@ -402,8 +402,43 @@ void Achievements_Event(const char* name) {
     if (g_on) Event(name);
 }
 
+namespace {
+
+// The leaderboards (docs/achievements-draft.md 9a): the ids are list.json's
+// `leaderboards` rows. Reported once, when fight 55 (Myria) is won in a
+// ranked run; outside a ranked run nothing is sent, not a Casual value.
+constexpr unsigned kMyriaFight = 55;
+constexpr std::uint32_t kBoardClearTime = 1;      // the run's logic frames, as 60ths of a second (a logic frame is 1/30 s)
+constexpr std::uint32_t kBoardRyuLevel = 2;       // CharacterRecords[0].level
+constexpr std::uint32_t kBoardBattles = 3;        // the save's battle count, +0x754
+constexpr std::uint32_t kBoardMyriaRounds = 4;    // the battle's round counter 0x904B90, 1 in the first round
+constexpr unsigned kBattleCountAt = 0x754;
+constexpr std::uint32_t kRoundCounterVa = 0x904B90;
+
+std::int32_t BoardValue(std::uint64_t v) { return v > 0x7FFFFFFFu ? 0x7FFFFFFF : static_cast<std::int32_t>(v); }
+
+void Board(std::uint32_t id, std::int32_t value, const char* what) {
+    rl_ach_lboard(id, value);
+    Log("achieve     leaderboard %u (%s): %d", id, what, value);
+}
+
+void ReportBoards() {
+    const unsigned char* block = Block();
+    std::uint32_t frames, battles, rounds;
+    std::memcpy(&frames, block + kRankedFramesAt, 4);
+    std::memcpy(&battles, block + kBattleCountAt, 4);
+    std::memcpy(&rounds, Wide(const unsigned char*, Img(kRoundCounterVa)), 4);
+    Board(kBoardClearTime, BoardValue(std::uint64_t{frames} * 2), "the clear's time, 60ths of a second");
+    Board(kBoardRyuLevel, CharacterRecords[0].level, "Ryu's level");
+    Board(kBoardBattles, BoardValue(battles), "battles");
+    Board(kBoardMyriaRounds, BoardValue(rounds), "rounds against Myria");
+}
+
+}  // namespace
+
 void Achievements_BattleOver(unsigned event_id, unsigned end_flags) {
     if (!g_on || event_id == 0 || !(end_flags & 2)) return;
+    if (event_id == kMyriaFight && RankedNow()) ReportBoards();
     char name[24];
     std::snprintf(name, sizeof name, "fight_won_%u", event_id);
     Event(name);

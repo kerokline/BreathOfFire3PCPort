@@ -132,8 +132,7 @@ A build without the file logs "no ranked key" and every run is Casual.
 
 **Limits.** `rl_ach_casual` holds for the rest of the session: after one
 report made outside a ranked run, later reports are Casual until the game
-is started again, a ranked save loaded in between as well. Not built: the
-leaderboards (`rl_ach_lboard` at fight 55), the save editor's clearing of
+is started again, a ranked save loaded in between as well. Not built: the save editor's clearing of
 the mark and the tag, and an answer for fast-forward, the solo mode, mods
 and the other items of [`achievements-round.md`](achievements-round.md)
 B2 item 2 (none of them makes a run Casual today).
@@ -208,6 +207,28 @@ The `preMyriaFight` save's load reported 70 of 78 as earlier, the three
 shop rows and the population among them. Not fired yet in any run: the
 card games, the rod, the GooKingSword, the songs, the three story flags
 live, a count passing its value live.
+
+## 3d. The leaderboards (2026-12-09)
+
+Reported once, by `rl_ach_lboard`, when fight 55 is won in a ranked run
+(`Achievements_BattleOver`); outside a ranked run nothing is sent. The ids
+are `list.json`'s `leaderboards` rows, and `check_list.py` holds the two
+together.
+
+| Id | Board | Value | Format |
+|--:|---|---|---|
+| 1 | Fastest Clear | the run's logic frames (`+0x1043`) times 2: 60ths of a second, since a logic frame is 1/30 s (DIV-0034's measure) and the `frames` format is read at 60 a second (rcheevos' `FRAMES`) | `frames` |
+| 2 | Lowest Level | `CharacterRecords[0].level` | `value` |
+| 3 | Fewest Battles | the save's battle count, `+0x754` | `value` |
+| 4 | Fewest Rounds Against Myria | the battle's round counter `0x904B90`, 1 in the first round | `value` |
+
+All four are lower-is-better. **Run 2026-12-09** (Test Mode, `goodEnding`
+from a `preMyriaFight` save crafted with the mark, a count of 1000 and a
+right tag): with `BOF3X_RANKED=1` the four went out as 35,480 (17,740
+frames), 46, 1,316 and 6, before `fight_won_55`; with Ranked off the mark
+was cleared at the load and no board was sent. Not seen: how RecompLauncher
+shows a `frames` value (Test Mode prints the number; its `List:` line counts
+only memory leaderboards, so it reads 0), and the boards in the hub.
 
 ## 4. Testing without RecompLauncher
 

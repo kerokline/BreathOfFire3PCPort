@@ -119,6 +119,29 @@ def main():
             bad.append("%s: the event %s is also row id %r's" % (where, ev, used[ev]))
         else:
             used[ev] = rid
+    # The leaderboards: the ids are the ones achievements.cpp reports (kBoard*).
+    board_ids = set(int(m) for m in re.findall(r"constexpr std::uint32_t kBoard\w+ = (\d+);",
+                                               open(os.path.join(ROOT, "src", "game", "achievements", "achievements.cpp"),
+                                                    encoding="utf-8").read()))
+    formats = ("score", "time", "frames", "millisecs", "seconds", "minutes", "value")
+    seen = set()
+    for i, b in enumerate(doc.get("leaderboards", [])):
+        where = "leaderboard %d (id %r)" % (i + 1, b.get("id"))
+        for k in set(b) - {"id", "title", "description", "format", "lower_is_better"}:
+            bad.append("%s: an unknown key %s" % (where, k))
+        if b.get("id") in seen:
+            bad.append("%s: the id is used twice" % where)
+        seen.add(b.get("id"))
+        if b.get("id") not in board_ids:
+            bad.append("%s: the game reports no board of this id (achievements.cpp kBoard*)" % where)
+        if not isinstance(b.get("title"), str) or not b["title"].strip():
+            bad.append("%s: no title" % where)
+        if b.get("format") not in formats:
+            bad.append("%s: format %r is not one of %s" % (where, b.get("format"), formats))
+        if "lower_is_better" in b and not isinstance(b["lower_is_better"], bool):
+            bad.append("%s: lower_is_better is not true or false" % where)
+    for missing in sorted(board_ids - seen):
+        bad.append("the game reports board %d and the list has no such leaderboard" % missing)
     if wins == 0:
         bad.append("no row has type win: the list can never be Beaten")
     unused = [n for n in names if n not in used]
