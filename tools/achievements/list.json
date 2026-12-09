@@ -448,6 +448,13 @@
    "event": "masters_open_all"
   },
   {
+   "id": 86,
+   "title": "Master Masters",
+   "description": "Learn every skill and formation from every Master.",
+   "points": 25,
+   "event": "masters_done_all"
+  },
+  {
    "id": 64,
    "title": "Formation: Chain",
    "description": "Learn the Chain formation.",
@@ -600,13 +607,6 @@
    "description": "Get the GooKingSword.",
    "points": 25,
    "event": "item_1_25"
-  },
-  {
-   "id": 86,
-   "title": "Master Masters",
-   "description": "Learn every skill and formation from every Master.",
-   "points": 25,
-   "event": "masters_done_all"
   }
  ],
  "leaderboards": [

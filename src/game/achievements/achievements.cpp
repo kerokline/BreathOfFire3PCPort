@@ -13,7 +13,9 @@
 #include "bof3/symbols.gen.h"
 #include "common/image_base.h"
 #include "common/sha256.h"
+#include "game/battle_phases_callees.h"
 #include "game/cheats.h"
+#include "game/save_menu_callees.h"
 #include "hook/log.h"
 #include "os/env.h"
 #include "version.gen.h"
@@ -36,7 +38,6 @@ bool g_casual_said = false;   // rl_ach_casual went out: the library keeps the s
 // (+0x1041): the ranked mark, the run's count of logic frames, and a keyed tag
 // over the block. Capcom's code addresses none of them (Solo_ChampionMark's
 // evidence in symbols.toml covers +0x1041..+0x10AB).
-constexpr std::uint32_t kBlockVa = 0x9039E0;   // the live save block, 0x10B0 bytes (save-interchange.md)
 constexpr unsigned kBlockBytes = 0x10B0;
 constexpr unsigned kChecksumAt = 0x70;         // u16: the sum of the block's bytes with this field 0
 constexpr unsigned kRankedMarkAt = 0x1042;     // u8: 1 in a ranked run, else 0
@@ -61,7 +62,7 @@ constexpr bool kRankedKeyPresent = sizeof kRankedKey >= 16;
 constexpr bool kRankedKeyPresent = false;
 #endif
 
-unsigned char* Block() { return Wide(unsigned char*, Img(kBlockVa)); }
+unsigned char* Block() { return Wide(unsigned char*, Img(save_menu::at::kGameBlock.v)); }
 
 // The tag of a block: its bytes with the checksum and the tag's own bytes 0.
 void RankedTag(const unsigned char* block, unsigned char tag[kRankedTagBytes]) {
@@ -411,9 +412,8 @@ constexpr unsigned kMyriaFight = 55;
 constexpr std::uint32_t kBoardClearTime = 1;      // the run's logic frames, as 60ths of a second (a logic frame is 1/30 s)
 constexpr std::uint32_t kBoardRyuLevel = 2;       // CharacterRecords[0].level
 constexpr std::uint32_t kBoardBattles = 3;        // the save's battle count, +0x754
-constexpr std::uint32_t kBoardMyriaRounds = 4;    // the battle's round counter 0x904B90, 1 in the first round
+constexpr std::uint32_t kBoardMyriaRounds = 4;    // battle_phases::at::kTurnCounter, 1 in the first round
 constexpr unsigned kBattleCountAt = 0x754;
-constexpr std::uint32_t kRoundCounterVa = 0x904B90;
 
 std::int32_t BoardValue(std::uint64_t v) { return v > 0x7FFFFFFFu ? 0x7FFFFFFF : static_cast<std::int32_t>(v); }
 
@@ -427,7 +427,7 @@ void ReportBoards() {
     std::uint32_t frames, battles, rounds;
     std::memcpy(&frames, block + kRankedFramesAt, 4);
     std::memcpy(&battles, block + kBattleCountAt, 4);
-    std::memcpy(&rounds, Wide(const unsigned char*, Img(kRoundCounterVa)), 4);
+    std::memcpy(&rounds, Wide(const unsigned char*, Img(battle_phases::at::kTurnCounter.v)), 4);
     Board(kBoardClearTime, BoardValue(std::uint64_t{frames} * 2), "the clear's time, 60ths of a second");
     Board(kBoardRyuLevel, CharacterRecords[0].level, "Ryu's level");
     Board(kBoardBattles, BoardValue(battles), "battles");
