@@ -13,5 +13,9 @@
   "actions": [
     { "id": "open_saves", "label": "Open the save folder", "help": "Opens the folder that holds your saves and quicksaves.", "open": "saves" },
     { "id": "open_logs", "label": "Open the log folder", "help": "Opens the folder that holds bof3x.log.", "open": "logs" }
-  ]
+  ],
+  "exit_codes": {
+    "1": "ok",
+    "3": "The game found a problem and stopped. The last line of bof3x.log tells you the cause. Use Open the log folder to find the file."
+  }
 }

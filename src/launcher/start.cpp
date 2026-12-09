@@ -102,6 +102,10 @@ void StartSay(const std::wstring& line) { bof3::os::PrintW(stderr, L"bof3x-launc
 
 bool StartSelfTestOnly() { return bof3::os::GetEnvW(L"BOF3X_SELFTEST_ONLY", nullptr, 0) > 0; }
 
+bool StartWaitsForGame() {
+    return bof3::os::GetEnvW(L"RECOMPLAUNCHER", nullptr, 0) > 0 || bof3::os::GetEnvW(L"BOF3X_WAIT", nullptr, 0) > 0;
+}
+
 std::wstring StartSep(const wchar_t* part) {
     std::wstring s(part);
     for (wchar_t& c : s)
@@ -357,6 +361,15 @@ std::uint32_t StartGame(const std::wstring& program, const std::vector<std::wstr
         return code;
     }
     bof3::os::PrintW(stdout, L"bof3x-launcher: started " + program + L" (pid " + Num(child.pid) + L")\n");
+    if (StartWaitsForGame()) {
+        // The launcher that started us reads our exit code as the game's
+        // (docs/recomplauncher.md): no window is open here, so we wait unseen.
+        std::fflush(stdout);
+        std::uint32_t code = 1;
+        bof3::os::ChildWait(child, &code);
+        *waited = true;
+        return code;
+    }
     bof3::os::ChildClose(child);
     return 0;
 }
