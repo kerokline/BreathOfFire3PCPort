@@ -340,20 +340,20 @@ extern "C" unsigned char __cdecl Boss27_Event(unsigned code) {
             Battle_EndFlags |= 4;
             return 0;
         }
-        // IDEAS I76: the game's own test below, without its bit-3 guard: a member's
-        // turn that is not a Defend is help, seen by the enemy or not. Read only;
-        // the mark is ours (achievements.cpp) and the fight does not see it.
+        // The original makes the member's test only with script bit 3 clear. Ours
+        // reads the same two bytes with the bit set as well (reads only), for
+        // IDEAS I76: a member's turn that is not a Defend is help, seen by the
+        // enemy or not. That mark is ours (achievements.cpp); the fight does not
+        // see it.
         if (Battle_EndFlags == 0) {
-            const unsigned char turn = B(::bof3::Img(at::kOrderBefore.v) + BossSe_RoundSlot);
-            if (turn <= 2 && (At(::bof3::Img(ObjTrio_addr) + turn * boss_sf::at::kPartyStride)[0x130] & 3) == 0)
-                bof3::Achievements_Fight27(bof3::Fight27::MemberActed);
-        }
-        if (Battle_EndFlags == 0 && (BossSe_Script & 8) == 0) {
             const unsigned char who = B(::bof3::Img(at::kOrderBefore.v) + BossSe_RoundSlot);
             if (who <= 2 && (At(::bof3::Img(ObjTrio_addr) + who * boss_sf::at::kPartyStride)[0x130] & 3) == 0) {
-                const unsigned char script = BossSe_Script;
-                Battle_EndFlags = 4;
-                BossSe_Script = static_cast<unsigned char>(script | 4);
+                bof3::Achievements_Fight27(bof3::Fight27::MemberActed);
+                if ((BossSe_Script & 8) == 0) {
+                    const unsigned char script = BossSe_Script;
+                    Battle_EndFlags = 4;
+                    BossSe_Script = static_cast<unsigned char>(script | 4);
+                }
             }
         }
         const unsigned char script = BossSe_Script;
