@@ -440,9 +440,10 @@ extern "C" void __cdecl EffectKind55_Tick(void) {
 // count - Scena01_Scene06 step 0x14 reads it as the chop won (step 0x19, the
 // scene's end) where a clear bit sends the scene to step 0x15, the retry.
 extern "C" void __cdecl EffectKind55_Finish(void) {
+    const unsigned char count = B(::bof3::Img(at::kScore.v));   // read once: the game's test below and the event's
     // IDEAS I76: the count is the score's low 7 bits; 20 is the list's bar, not the game's 16.
-    if ((B(::bof3::Img(at::kScore.v)) & 0x7F) >= 20) bof3::Achievements_Event("logs_20");
-    if (B(::bof3::Img(at::kScore.v)) >= 0x10 || Cheats_MinigameNoFail()) {
+    if ((count & 0x7F) >= 20) bof3::Achievements_Event("logs_20");
+    if (count >= 0x10 || Cheats_MinigameNoFail()) {
         const auto score = static_cast<unsigned char>(B(::bof3::Img(at::kScore.v)) | 0x80);
         const auto cue = static_cast<unsigned char>(B(::bof3::Img(at::kCue.v)) | 0x80);
         B(::bof3::Img(at::kScore.v)) = score;
