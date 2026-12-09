@@ -45,7 +45,8 @@ struct Pages {
     int chord = -1;
     // Achievements: the Ranked run box is ticked and can be used, as the page
     // shows it now (Recomp Achievements chosen there and usable; the owner's
-    // call 3 of 2026-12-09). The Cheats pages are then grey.
+    // call 3 of 2026-12-09). The Cheats pages are then grey, and so are the
+    // Extras that change play and the mods that change more than text.
     bool ranked_on = false;
     // Raised when the language, the cache folder or the preset changes: a
     // page that shows what follows them (the row above the text, the preset's

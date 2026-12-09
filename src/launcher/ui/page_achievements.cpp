@@ -19,7 +19,8 @@
 // the player moved the choice - an untouched page leaves "not chosen" as it
 // is. Under Recomp Achievements, the Ranked run box (ranked=): grey unless
 // Recomp Achievements is the choice on the page and can be used. Ticked and
-// usable, it sets Pages::ranked_on, and the Cheats pages are grey.
+// usable, it sets Pages::ranked_on, and the Cheats pages, two of the Extras
+// and the mods that change more than text are grey.
 #include "launcher/ui/pages.h"
 
 #include "common/cache_manifest.h"
@@ -113,8 +114,8 @@ void AchievementsPage(Pages& p) {
     Place(Dx(31), Dy(110));
     Size(Dx(250));
     if (!ranked_enabled) Grey(kRankedWhy);
-    Label("Turns off all cheats. A new game that you start with this on is a ranked run. Only a ranked run can go "
-          "on the leaderboards.");
+    Label("Turns off all cheats, the extras that change play, and each mod that changes more than text. A new game "
+          "that you start with this on is a ranked run. Only a ranked run can go on the leaderboards.");
     p.ranked_on = b.ranked && ranked_enabled;
 
     Place(Dx(7), Dy(142));

@@ -135,9 +135,26 @@ report made outside a ranked run, later reports are Casual until the game
 is started again, a ranked save loaded in between as well. The launcher's save editor clears the 13 bytes on every write
 (`save::ClearRanked` in `WritePcFile`, and on a write to a PlayStation
 card; `save_tests` 123 checks, 0 failures); the web editor fork in
-`../bof3-save-editor` does not yet. Not built: and an answer for fast-forward, the solo mode, mods
-and the other items of [`achievements-round.md`](achievements-round.md)
-B2 item 2 (none of them makes a run Casual today).
+`../bof3-save-editor` does not yet.
+
+**What else Ranked turns off (2026-12-09, the owner's call).** As the
+cheats: the launcher does not give the game the blue skill name
+(`BOF3X_UNLEARNED_BLUE`, DIV-0179), the desert entrance
+(`BOF3X_DESERT_FAERIE`, DIV-0204), or a mod that changes more than text,
+and shows them grey; `bof3x.ini` keeps their lines. A mod is text only
+(`ConfigModTextOnly`) when it is a reading row, or a disc-patch mod that
+needs no behaviour and whose build made no layer `mod-<id>` (what no
+language owns, its table cells too; [`mods.md`](mods.md) 10), so that only
+its text layers `mod-<id>-<tag>` exist. A table-edit mod never is. The
+game's own test, for an environment set by hand (`RankedHold`): either
+variable at 1, or a `mod-` layer in `BOF3X_OPT` whose name does not end in
+a language tag, and Ranked is not usable for the session. Checked:
+`config_tests`. Not run: the game's half, and the pages on screen.
+
+Not built: an answer for fast-forward, the solo mode, the ini's own `on=`
+behaviours and the other items of
+[`achievements-round.md`](achievements-round.md) B2 item 2 (none of them
+makes a run Casual today).
 
 **Runs 2026-12-09** (Windows, the 64-bit build with a local key, Test
 Mode, `balioAndSunder_2` from saves crafted outside the game with the

@@ -236,6 +236,12 @@ open.
    faerie (DIV-0204), mods, a language layer. A board that times a run
    needs an answer for each. The frame count does not change with
    fast-forward, so it may stay allowed; the owner's call.
+   **Settled 2026-12-09 (the owner):** a mod that changes more than text,
+   the desert faerie and the blue skill name (DIV-0179) are off under
+   Ranked, grey in the launcher as the cheats are; a text-only mod, a
+   language layer and furigana stay on
+   ([`achievements-recomp.md`](achievements-recomp.md) 3b). Still open:
+   fast-forward, the frame between frames, the solo mode, the ini's `on=`.
 3. **The key.** Chosen once (changing it makes every ranked save Casual).
    Where a build without the secret stands: it makes no ranked saves, which
    is the point (9d). Does the Linux tarball, the Android package and the

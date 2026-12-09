@@ -342,6 +342,12 @@ the mod stays installed and built and its layers are not handed to the game
 (`mods_off=<id>` in `bof3x.ini`). A reading-row mod has no box: Settings'
 *Row above the text* chooses it.
 
+**In a ranked run** (DIV-0255, the owner's call of 2026-12-09): only a mod
+that changes text and nothing else is on. A `table-edit` mod is off. A
+`disc-patch` mod is off when it needs a behaviour or its build made the
+layer `mod-<id>`; with only its text layers it stays on. The row is grey
+and `mods_off=` does not change.
+
 ```toml
 # mod.toml
 [mod]

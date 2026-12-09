@@ -748,9 +748,20 @@ std::vector<ModInfo> ConfigModsInstalled(const std::wstring& home);
 // A mod that needs a behaviour `known` (null: ConfigBehavioursKnown) lacks is
 // left off with a line that names it (docs/mods.md 11): never handed over.
 // `asks`, when given, gets each mod whose layers were added, with its needs.
+// `ranked` (the hand-over under Ranked, DIV-0255): a mod that is not text only
+// (ConfigModTextOnly) is left off with a line; mods_off is not changed.
 std::string ConfigModLayers(const std::wstring& home, const std::wstring& cache, const std::string& wanted,
                             const std::string& language = std::string(), const std::string& mods_off = std::string(),
-                            std::vector<ModAsk>* asks = nullptr, const std::vector<std::string>* known = nullptr);
+                            std::vector<ModAsk>* asks = nullptr, const std::vector<std::string>* known = nullptr,
+                            bool ranked = false);
+// Whether a mod changes text and nothing else (the owner's call of 2026-12-09:
+// such a mod stays on in a ranked run, every other is off). A reading-row mod
+// is. A table-edit mod is not. A disc-patch mod is when it needs no behaviour
+// (`needs_any` false) and its build made no layer mod-<id> in `cache` - the
+// layer of what no language owns, its table cells too (docs/mods.md 10) - so
+// that only its text layers mod-<id>-<tag> exist. The game's own test is the
+// same by the layers' names (achievements.cpp RankedHold).
+bool ConfigModTextOnly(const std::string& kind, const std::string& id, bool needs_any, const std::wstring& cache);
 // `list` (names, comma-separated, spaces around a name allowed) names `name`.
 bool ConfigListHas(const std::string& list, const std::string& name);
 // `list` with `name` added at its end (on = false: taken out wherever it is).
