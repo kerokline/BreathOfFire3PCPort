@@ -266,6 +266,16 @@ RecompLauncher use the draft in place of the official list. The owner's
 account has it on. The install under test must be a build that fires the
 events: `beta.2` and a `latest` built before this work merged fire none.
 
+**First run under RecompLauncher, 2026-12-09** (the owner; this branch's
+64-bit build copied into the RecompLauncher install, a local ranked key,
+the hub's draft list through the testing mode): the game connected
+(`breathoffire3pcport 0.1.2`), `BOF3X_RANKED=1` came from the launcher's
+Ranked run box, a New Game started a ranked run, and `fight_won_1`,
+`fight_won_4`, `fight_won_6` and `chapter_1` went out (`bof3x.log`). The
+owner saw an achievement unlock in RecompLauncher with its badge. This is
+also the first ranked New Game seen. Not seen yet: the "earlier" batch at a
+load, a Casual session, and a leaderboard value in the hub.
+
 ## 4. Testing without RecompLauncher
 
 The library's Test Mode: with `RL_ACH_TEST` naming an events list and no
