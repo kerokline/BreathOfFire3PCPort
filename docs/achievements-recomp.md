@@ -244,8 +244,10 @@ Garr fight, and `preBeyd` the training (the owner): neither reaches its
 row's fight, and `fight_22_round_10` and the fight 27 event stayed
 quiet in both. **Neither has been seen firing**: no save or recipe reaches
 fight 22 or fight 27. The self-tests (32-bit, a clean launcher folder,
-`BOF3X_SHADOW=*`) ran to their end with 0 mismatches, `boss_sf` and
-`battle_turn_steps`, the two modules with the new calls, among them.
+`BOF3X_SHADOW=*`) ran to their end (exit 0). `boss_sf` and `battle_turn_steps`, the
+two modules with the new calls, have 0 mismatches. The only lines that
+count mismatches are `gte_ratan2`'s two logged x87 control words, which
+its own lines call "not the gate".
 
 **The list**, `tools/achievements/list.json`: 92 rows, 675 points, the
 draft's names and points. `tools/achievements/check_list.py` (in
