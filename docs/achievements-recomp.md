@@ -20,7 +20,7 @@ release, and the port's names only have to stay stable.
 |---|---|---|
 | The player's choice | Game Options, Achievements; `achievements=recomp` ([`launcher-settings.md`](launcher-settings.md)) | Grey unless RecompLauncher started the launcher (`RL_SESSION` in its environment) |
 | The hand-over | `ConfigApplyEnvironment` (`src/launcher/config.cpp`) | `BOF3X_ACHIEVEMENTS=recomp` when the choice can be used; else a stderr line. An environment's own value wins. The launcher makes no `rl_ach_*` call (feasibility doc 5a, risk 1) |
-| The start | `Achievements_Start`, top of our `Game_WinMain` (`src/game/platform/magic_080.cpp`) | Reads `BOF3X_ACHIEVEMENTS`: unset or `none`, off; `recomp`, `rl_ach_set_info("breathoffire3pcport", <version>)` and `rl_ach_init("", NULL, NULL)` (events only, no memory reader); anything else is a Fatal |
+| The start | `Achievements_Start`, top of our `Game_WinMain` (`src/game/platform/magic_080.cpp`) | Reads `BOF3X_ACHIEVEMENTS`: unset or `none`, off; `recomp`, `rl_ach_set_info("breathoffire3pcport", <version>)` and `rl_ach_init("", NULL, NULL)` (events only, no memory reader); `retroachievements` starts the other service ([`achievements-round.md`](achievements-round.md) C1a, C2); anything else is a Fatal |
 
 Not under `BOF3X_ORIGINAL=Game_WinMain` (Capcom's loop runs, ours does not)
 and not under `BOF3X_SELFTEST_ONLY` (the process ends before WinMain). The

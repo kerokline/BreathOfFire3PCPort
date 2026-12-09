@@ -76,7 +76,7 @@ bool Contains(const std::vector<std::string>& v, const std::string& s) {
 CacheManifest ManifestParse(const std::string& text) {
     CacheManifest m;
     m.present = true;
-    std::string table, array_key, exe_build;
+    std::string table, array_key, exe_build, ra_build, ra_hash;
     bool in_array = false, tables_given = false;
     auto list_layer = [&m](const std::string& name) {
         if (!name.empty() && !Contains(m.opt_layers, name)) m.opt_layers.push_back(name);
@@ -163,8 +163,16 @@ CacheManifest ManifestParse(const std::string& text) {
             if (OneString(value, s)) m.snd_jingles_build = s;
         } else if (table == "snd_jingles" && key == "dir") {
             if (OneString(value, s)) m.snd_jingles_dir = s;
+        } else if (table == "retroachievements" && key == "build") {
+            if (OneString(value, s)) ra_build = s;
+        } else if (table == "retroachievements" && key == "hash") {
+            if (OneString(value, s)) ra_hash = s;
         }
     }
+    // The hash counts only as the US PlayStation disc's, and only as 32 hex digits.
+    bool hex = ra_hash.size() == 32;
+    for (const char c : ra_hash) hex = hex && ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'));
+    if (hex && ra_build == "psx-us") m.ra_hash = ra_hash;
     if (!tables_given && !exe_build.empty()) m.exe_tables_from.push_back(exe_build);
     return m;
 }

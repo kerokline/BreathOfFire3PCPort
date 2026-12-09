@@ -21,9 +21,22 @@
 // Recomp Achievements is the choice on the page and can be used. Ticked and
 // usable, it sets Pages::ranked_on, and the Cheats pages, two of the Extras
 // and the mods that change more than text are grey.
+//
+// The RetroAchievements sign-in (docs/achievements-round.md C1a item 8): a
+// user name box, a password box and Sign in, or "Signed in as" and Sign out.
+// The launcher makes no call of the achievements library. It starts the game
+// program in its account mode (BOF3X_RA_ACCOUNT, Achievements_Account: no
+// game, no window), gives the name and the password on the program's
+// standard input alone, and reads one line back. The password is never
+// written to a file, an argument or a variable, and the box is cleared when
+// the sign-in starts. The sign-in is kept as a token in the home
+// (retroachievements.json), which the game reads at its start.
 #include "launcher/ui/pages.h"
 
 #include "common/cache_manifest.h"
+#include "common/home.h"
+#include "launcher/start.h"
+#include "launcher/ui/tool_run.h"
 #include "launcher/ui/ui.h"
 #include "os/env.h"
 
@@ -42,6 +55,84 @@ struct Boxes {
     unsigned stamp = 0;
 };
 Boxes g_boxes;
+
+// The RetroAchievements account, as the game program's account mode says it.
+struct Account {
+    enum class State { kUnknown, kSignedOut, kSignedIn };
+    State state = State::kUnknown;
+    bool asked = false;             // the status was asked for since the page opened
+    std::string mode;               // the run under way: status, signin or signout
+    std::string name;               // the account's name, when signed in
+    std::string user, password;     // the boxes
+    std::string said;               // the line under the boxes
+    std::string disc_why;           // why the game cannot read the disc, or empty
+};
+Account g_account;
+ToolRun g_account_run;
+
+std::wstring GameProgram() {
+#if defined(_WIN32)
+    return StartOwnDirectory() + StartSep(L"\\bof3x.exe");
+#else
+    return StartOwnDirectory() + StartSep(L"\\bof3x");
+#endif
+}
+
+// Starts the game program in its account mode. `input`: its standard input.
+void AccountStart(const char* mode, const std::string& input) {
+    Account& a = g_account;
+    const std::wstring program = GameProgram();
+    if (!StartFileExists(program)) {
+        a.said = "The launcher cannot find the game program.";
+        return;
+    }
+    // RL_SESSION and BOF3X_ACHIEVEMENTS removed: the account mode is not a
+    // game, and RecompLauncher's channel has no part in it.
+    const ToolEnv env = {{L"BOF3X_LAUNCHER", L"1"},
+                         {L"BOF3X_RA_ACCOUNT", std::wstring(mode, mode + std::char_traits<char>::length(mode))},
+                         {L"BOF3X_RA_DIR", HomeDir()},
+                         {L"RL_SESSION", L""},
+                         {L"BOF3X_ACHIEVEMENTS", L""}};
+    std::wstring error;
+    if (!g_account_run.StartProgram(program, {}, StartOwnDirectory(), env, input, &error)) {
+        a.said = "The launcher cannot start the game program.";
+        return;
+    }
+    a.mode = mode;
+    a.said = a.mode == "signin" ? "Asking RetroAchievements for a token..." : a.mode == "signout" ? "Deleting the token..." : "";
+}
+
+// The run's one line: "signed-in <name>", "signed-out", "signed-out expired"
+// or "failed <why>" (achievements.h).
+void AccountLine(const std::string& line) {
+    Account& a = g_account;
+    if (line.compare(0, 10, "signed-in ") == 0) {
+        a.state = Account::State::kSignedIn;
+        a.name = line.substr(10);
+        a.said.clear();
+    } else if (line.compare(0, 10, "signed-out") == 0) {
+        a.state = Account::State::kSignedOut;
+        a.name.clear();
+        a.said = line == "signed-out expired" ? "Your sign-in is too old. Sign in again." : "";
+    } else if (line.compare(0, 7, "failed ") == 0) {
+        // A sign-in that failed leaves the account signed out. A status that
+        // failed (no connection) leaves what is kept as it is: not known.
+        if (a.mode == "signin") a.state = Account::State::kSignedOut;
+        a.said = line.substr(7);
+    }
+}
+
+void AccountPoll() {
+    Account& a = g_account;
+    std::string line;
+    while (g_account_run.NextLine(&line)) AccountLine(line);
+    std::uint32_t code = 0;
+    if (!a.mode.empty() && g_account_run.Ended(&code)) {
+        // A code that is not the mode's own (0, or 2 with its "failed" line): the program stopped.
+        if (code != 0 && code != 2) a.said = "The game program stopped before it gave an answer.";
+        a.mode.clear();
+    }
+}
 
 bool RecompSession() { return bof3::os::GetEnvW(L"RL_SESSION", nullptr, 0) > 0; }
 
@@ -65,6 +156,9 @@ bool RankedEnabled(const Boxes& b, bool recomp_enabled) {
 
 void AchievementsOpen(Pages& p) {
     g_boxes = Boxes{};
+    g_account_run.Stop();
+    g_account = Account{};
+    p.retro_open = false;
     const bool session = RecompSession();
     g_boxes.choice = g_boxes.opened = static_cast<int>(ConfigAchievementsEffective(*p.cfg, session));
     g_boxes.ranked = p.cfg->ranked;
@@ -89,41 +183,141 @@ void AchievementsPage(Pages& p) {
     Place(Dx(7), Dy(12));
     Radio("No achievements##none", &b.choice, static_cast<int>(Achievements::kNone));
 
-    Place(Dx(7), Dy(30));
+    Place(Dx(7), Dy(26));
     if (!s.retro_enabled) Grey(b.retro_why.c_str());
     Radio("RetroAchievements##retro", &b.choice, static_cast<int>(Achievements::kRetro));
-    Place(Dx(19), Dy(42));
+    Place(Dx(19), Dy(38));
     Size(Dx(262));
     if (!s.retro_enabled) Grey(b.retro_why.c_str());
-    Label("Uses the achievements of the PlayStation version. Sign in with your RetroAchievements account. "
-          "Unlocks are in casual mode only.");
+    Label("Uses the achievements of the PlayStation version. Unlocks are in casual mode only.");
 
-    Place(Dx(7), Dy(70));
+    // The account (the file's head). The status is asked for once, when the
+    // page first shows the choice as usable.
+    Account& a = g_account;
+    AccountPoll();
+    if (s.retro_enabled && !a.asked) {
+        a.asked = true;
+        std::wstring disc_why;
+        ConfigRetroHash(*p.cfg, &disc_why);
+        a.disc_why = PagesText(disc_why);
+        AccountStart("status", std::string());
+    }
+    // One line of the account and the button to its own window (the owner,
+    // 2026-12-09: as SatPixie's Options...).
+    Place(Dx(19), Dy(53));
+    Size(Dx(200));
+    if (!s.retro_enabled) Grey(b.retro_why.c_str());
+    Label(a.state == Account::State::kSignedIn ? ("Signed in as " + a.name + ".").c_str()
+          : a.state == Account::State::kSignedOut ? "Not signed in."
+          : !a.mode.empty() ? "Checking the account..." : "");
+    Place(Dx(226), Dy(51));
+    Size(Dx(54), Dy(12));
+    if (!s.retro_enabled) Grey(b.retro_why.c_str());
+    if (Button("Account...##ra") && s.retro_enabled) p.retro_open = true;
+    Place(Dx(19), Dy(66));
+    Size(Dx(262));
+    Label(a.disc_why.c_str());
+
+    Place(Dx(7), Dy(84));
     if (!s.recomp_enabled) Grey(b.recomp_why.c_str());
     Radio("Recomp Achievements##recomp", &b.choice, static_cast<int>(Achievements::kRecomp));
-    Place(Dx(19), Dy(82));
+    Place(Dx(19), Dy(96));
     Size(Dx(262));
     if (!s.recomp_enabled) Grey(b.recomp_why.c_str());
     Label("Uses the achievements of this version of the game. RecompLauncher records the unlocks.");
 
     // Ranked, under Recomp Achievements (the owner's call 2 of 2026-12-09).
     const bool ranked_enabled = RankedEnabled(b, s.recomp_enabled);
-    Place(Dx(19), Dy(98));
+    Place(Dx(19), Dy(114));
     if (!ranked_enabled) Grey(kRankedWhy);
     Check("Ranked run##ranked", &b.ranked);
-    Place(Dx(31), Dy(110));
+    Place(Dx(31), Dy(126));
     Size(Dx(250));
     if (!ranked_enabled) Grey(kRankedWhy);
     Label("Turns off all cheats, the extras that change play, and each mod that changes more than text. A new game "
           "that you start with this on is a ranked run. Only a ranked run can go on the leaderboards.");
     p.ranked_on = b.ranked && ranked_enabled;
 
-    Place(Dx(7), Dy(142));
+    Place(Dx(7), Dy(152));
     Size(Dx(274));
     std::string why = b.retro_why;
     if (!b.recomp_why.empty()) why += (why.empty() ? "" : "\n") + b.recomp_why;
     Label(why.c_str());
     GroupEnd();
+}
+
+// The RetroAchievements account, in place of the tabs (frame.cpp). A sign-in
+// makes an account token: the game program asks RetroAchievements for it with
+// the name and the password, and keeps the token alone.
+void RetroAccountPage(Pages& p) {
+    Account& a = g_account;
+    AccountPoll();
+    const bool busy = !a.mode.empty();
+    const char* const busy_why = "Wait until the launcher has the answer.";
+
+    Place(0, 0);
+    Label("RetroAchievements account");
+
+    GroupBegin("Account token", 0, Dy(12), Dx(350), Dy(112));
+    Place(Dx(7), Dy(12));
+    Size(Dx(336));
+    Label(("The launcher does not keep your password. It sends your user name and your password to "
+           "RetroAchievements one time, and RetroAchievements gives an account token. The launcher keeps the token "
+           "and your user name in this file on this computer:\n" + PagesText(HomeDir() + StartSep(L"\\retroachievements.json"))).c_str());
+
+    if (a.state == Account::State::kSignedIn) {
+        Place(Dx(7), Dy(66));
+        Size(Dx(220));
+        Label(("Signed in as " + a.name + ".").c_str());
+        Place(Dx(233), Dy(64));
+        Size(Dx(110), Dy(12));
+        if (busy) Grey(busy_why);
+        if (Button("Delete the account token##ra") && !busy) AccountStart("signout", std::string());
+    } else {
+        Place(Dx(7), Dy(66));
+        Size(Dx(40));
+        Label("User name:");
+        Place(Dx(49), Dy(64));
+        Size(Dx(100));
+        Edit("ra_user", &a.user);
+        Place(Dx(7), Dy(82));
+        Size(Dx(40));
+        Label("Password:");
+        Place(Dx(49), Dy(80));
+        Size(Dx(100));
+        EditSecret("ra_password", &a.password);
+        Place(Dx(157), Dy(80));
+        Size(Dx(110), Dy(12));
+        const bool filled = !a.user.empty() && !a.password.empty();
+        if (busy) Grey(busy_why);
+        else if (!filled) Grey("Type your user name and your password.");
+        if (Button("Make an account token##ra") && !busy && filled) {
+            // The two lines of the program's standard input, and nothing else
+            // holds the password: the box is cleared here.
+            std::string input = a.user + "\n" + a.password + "\n";
+            for (char& c : a.password) c = 0;
+            a.password.clear();
+            AccountStart("signin", input);
+            for (char& c : input) c = 0;
+        }
+    }
+    Place(Dx(7), Dy(98));
+    Size(Dx(336));
+    Label(a.said.c_str());
+    GroupEnd();
+
+    Place(0, Dy(130));
+    Size(Dx(290));
+    Label("Powered by RetroAchievements (retroachievements.org).");
+
+    Place(Dx(350 - 52), Dy(200));
+    Size(Dx(52), 23);
+    if (Button("Close") || Pressed(Press::kBack)) {
+        // The password box does not stay filled behind a closed window.
+        for (char& c : a.password) c = 0;
+        a.password.clear();
+        p.retro_open = false;
+    }
 }
 
 }  // namespace bof3x::ui

@@ -58,6 +58,8 @@ struct Pages {
     bool applied = false;
     // Settings' Options...: SatPixie's options are shown in place of the tabs' page.
     bool satpixie_open = false;
+    // Achievements' Account...: the RetroAchievements account is shown in place of the tabs' page.
+    bool retro_open = false;
     // A Controls cell was used: the bind capture is shown in place of the tabs' page.
     bool capture_open = false;
     // The Sources page (stage P4) is shown in place of the title page or the
@@ -147,6 +149,8 @@ void SoloPage(Pages& p);
 void AchievementsOpen(Pages& p);
 void AchievementsApply(Pages& p);
 void AchievementsPage(Pages& p);
+// The RetroAchievements account, shown from Achievements' Account... (page_achievements.cpp).
+void RetroAccountPage(Pages& p);
 // Data: the cache folder (page_data.cpp).
 void DataOpen(Pages& p);
 void DataApply(Pages& p);

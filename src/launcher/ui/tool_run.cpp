@@ -323,6 +323,31 @@ bool ToolRun::Start(const Runtime& rt, const std::wstring& script, const std::ve
     // A new state each run: a reader of an older child still holds its own.
     auto next = std::make_shared<Shared>();
     if (!StartChild(rt, script, args, directory, env, &next->child, error)) return false;
+    return Adopt(std::move(next));
+}
+
+bool ToolRun::StartProgram(const std::wstring& program, const std::vector<std::wstring>& args,
+                           const std::wstring& directory, const ToolEnv& env, const std::string& input,
+                           std::wstring* error) {
+    if (Busy()) return false;
+    auto next = std::make_shared<Shared>();
+    bof3::os::ChildSpec spec;
+    spec.program = program;
+    spec.args = args;
+    spec.directory = directory;
+    spec.env = env;
+    spec.capture = true;
+    spec.no_window = true;
+    spec.input = input;
+    std::uint32_t why = 0;
+    if (!bof3::os::ChildStart(spec, &next->child, &why)) {
+        if (error) *error = L"Cannot start " + program + L" (error " + std::to_wstring(why) + L").";
+        return false;
+    }
+    return Adopt(std::move(next));
+}
+
+bool ToolRun::Adopt(std::shared_ptr<Shared> next) {
     next->stop = next->child;
     next->busy = true;
     {

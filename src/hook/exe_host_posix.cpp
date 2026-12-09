@@ -53,6 +53,7 @@
 #include "bof3/symbols.gen.h"
 #include "common/cache_manifest.h"
 #include "common/sha256.h"
+#include "game/achievements/achievements.h"
 #include "game/draw_pool_room.h"
 #include "game/platform/game_window_native.h"
 #include "game/rdata_consts.h"
@@ -870,6 +871,11 @@ void EngineMain(void* p) {
     if (!IsExeHost()) Fatal("Engine_Main in the hosted build: only bof3x's start-up calls it");
     // 4. The hand-off to the launcher beside us.
     HandOffToLauncher();
+    if (const int account = Achievements_Account(); account >= 0) {   // BOF3X_RA_ACCOUNT: the sign-in mode, no game
+        LogClose();
+        std::fflush(nullptr);
+        std::_Exit(account);
+    }
     // 5. The module: the ELF's own (one image, no DLL), found in step 2.
     void* const module = run.module;
     // 1 (the hinstance): Capcom's WinMain received the image's base, which

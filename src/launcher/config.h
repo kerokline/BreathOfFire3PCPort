@@ -293,9 +293,10 @@ struct Config {
     // retroachievements | recomp (kAchievementsWords; Game Options,
     // Achievements). Any other value is dropped to none and said on stderr,
     // as preset= is. recomp goes to the game as BOF3X_ACHIEVEMENTS=recomp when
-    // the choice can be used (ConfigApplyEnvironment); retroachievements is
-    // kept and shown only, while the release has no client for it
-    // (kAchievementsClients).
+    // the choice can be used (ConfigApplyEnvironment); retroachievements goes
+    // as BOF3X_ACHIEVEMENTS=retroachievements with BOF3X_RA_HASH and
+    // BOF3X_RA_DIR when the choice can be used and the cache holds the
+    // disc's hash (ConfigRetroHash).
     Achievements achievements = Achievements::kNone;
     // The owner's call 1 of 2026-12-09: whether the player chose, that is,
     // the ini holds an achievements= key or the Achievements page was
@@ -640,9 +641,10 @@ inline constexpr const char* kAchievementsWords[] = {"none", "retroachievements"
 struct AchievementsClients {
     bool retro = false, recomp = false;
 };
-// Recomp Achievements' client is in (src/game/achievements/, docs/achievements-recomp.md);
-// RetroAchievements' is not.
-inline constexpr AchievementsClients kAchievementsClients{false, true};
+// Both clients are in (src/game/achievements/): Recomp Achievements'
+// (docs/achievements-recomp.md) and RetroAchievements' (the library's
+// RetroAchievements part and ra_view.cpp, docs/achievements-round.md stage C).
+inline constexpr AchievementsClients kAchievementsClients{true, true};
 // What the Achievements page shows: whether each service can be chosen, and
 // why not (empty when it can). "No achievements" can always be chosen.
 //  - RetroAchievements: the client is in the release, and the install was
@@ -677,6 +679,13 @@ bool ConfigRankedUsable(const Config& cfg, bool recomp_session, AchievementsClie
 // (docs/retroachievements-feasibility.md 7, call 3): no other disc opens the
 // choice, and no hash is made up for an install without that disc.
 bool ConfigSourcesHaveUsPlayStation(const std::vector<std::string>& sources);
+// RetroAchievements' hash of the player's own US PlayStation disc, which the
+// game gives the library to name the game by (BOF3X_RA_HASH): the cache
+// manifest's [retroachievements] hash, worked out at setup from that disc
+// alone (tools/ra_hash.py; docs/achievements-round.md C1 item 6). Empty for a
+// cache built before the hash was kept, with `why` a sentence for the page
+// and for stderr.
+std::string ConfigRetroHash(const Config& cfg, std::wstring* why);
 
 // The New Game round (docs/new-game-round.md 5 and 4c-LT): two boxes on the
 // Mods tab's Extras, Page 2, that stand for code names in off= (BOF3X_OFF,

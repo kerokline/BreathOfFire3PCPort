@@ -138,6 +138,15 @@ FrameAsk Configure(FrameState& state, Pages& pages) {
         if (Pressed(Press::kBack)) pages.satpixie_open = false;
         return FrameAsk::kNone;
     }
+    // The RetroAchievements account, from Achievements' Account...: the same
+    // way. Escape and the pad's circle close it as its Close.
+    if (pages.retro_open) {
+        AreaBegin("##retro", kMargin, kTabsY, kPictureW - 2 * kMargin, kPictureH - kTabsY - kBottom);
+        RetroAccountPage(pages);
+        AreaEnd();
+        if (Pressed(Press::kBack)) pages.retro_open = false;
+        return FrameAsk::kNone;
+    }
     // The bind capture, from a Controls cell: in place of the tabs and their
     // page until it has its answer (the Win32 launcher shows a window of its
     // own). Escape, the pad's circle and Start are its inputs, not Back or Play.

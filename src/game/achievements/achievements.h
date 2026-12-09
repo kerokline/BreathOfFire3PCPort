@@ -14,10 +14,24 @@
 namespace bof3 {
 
 // Once, at the top of our Game_WinMain: reads BOF3X_ACHIEVEMENTS (unset or
-// "none": off; "recomp": on; anything else is a Fatal - this release has no
-// RetroAchievements client) and, when on, starts the library and tells it
-// whether a cheat is on (rl_ach_casual). Cheats_Inject has run by then.
+// "none": off; "recomp": Recomp Achievements; "retroachievements": the
+// PlayStation set in casual mode, which needs BOF3X_RA_DISC, the path of the
+// player's USA PlayStation disc image, and BOF3X_RA_DIR, the folder that
+// keeps the sign-in, and reads memory through ra_view.h;
+// anything else is a Fatal) and, when on, starts the library and tells it
+// whether a cheat is on. Cheats_Inject has run by then.
 void Achievements_Start();
+
+// The account mode, for the launcher's RetroAchievements sign-in boxes
+// (docs/achievements-round.md C1a item 8): the exe host calls this before
+// anything of the game is set up. -1 when BOF3X_RA_ACCOUNT is not set: the
+// game starts as usual. Else the process's exit code: the mode ran and the
+// host ends the process. BOF3X_RA_ACCOUNT is status, signin or signout, and
+// BOF3X_RA_DIR names the folder that keeps the sign-in. signin reads the
+// user name and the password as two lines of standard input, and nothing
+// else carries them. One line goes to standard output: "signed-in <name>",
+// "signed-out", "signed-out expired", or "failed <why>" (exit code 2).
+int Achievements_Account();
 
 // Once per game logic frame (the WinMain loop, after the tasks ran).
 void Achievements_Frame();

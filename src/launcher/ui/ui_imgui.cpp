@@ -793,6 +793,21 @@ bool Edit(const char* label, std::string* text) {
     return changed;
 }
 
+bool EditSecret(const char* label, std::string* text) {
+    Placed p;
+    p.Width();
+    bool changed = false;
+    std::string test;
+    if (TestTake(label, p.grey, &test)) {
+        changed = test != *text;
+        *text = test;
+    }
+    ImGui::PushID(label);
+    changed |= ImGui::InputText("##edit", text, ImGuiInputTextFlags_Password);
+    ImGui::PopID();
+    return changed;
+}
+
 bool List(const char* label, int* index, const std::vector<std::string>& items) {
     Placed p;
     bool changed = false;

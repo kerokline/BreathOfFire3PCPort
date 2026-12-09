@@ -545,7 +545,12 @@ at commit `89f4c47bbf52bdb0e786273b970b51e8d3a5c075` (2026-12-07) at
 configure time and builds its `sdk/` into the static library
 `rl_achievements`, which the game links: the `rl_ach_*` calls that report
 achievements to RecompLauncher. Nothing of it is copied into this
-repository. Its RetroAchievements part (`RL_ACH_RETROACHIEVEMENTS`) is off.
+repository. Its RetroAchievements part (`RL_ACH_RETROACHIEVEMENTS`) is on
+for Windows and Linux since 2026-12-09 and off for Android
+([`achievements-round.md`](achievements-round.md) C1a): it adds rcheevos'
+`client`, `api` and `hash` sources, which are the same rcheevos under the
+same MIT notice below, and links Windows' own `winhttp`. The licence's
+section 2 covers the whole of the Software, this part with it.
 
 The commit is pinned because the terms are "version 1.0" of a young
 project: a later commit may change them. Read at this commit on 2026-12-08
