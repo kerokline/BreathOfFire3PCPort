@@ -18,15 +18,14 @@ Classes, best first (RANK):
   B synth       no PC variable; the view answers a constant (the CD loader)
   C pairable    a variable named on both sides, its PC address not yet
                 paired per field
-  C doubtful    a JP-keyed pair in the band where the US layout's 4-byte
-                shift starts; the boundary is not measured
   D unknown     nothing in either repo
   X no PC home  a character-record byte the PC record has no room for
 
 RA's set is written against the US disc (SLUS-00422); our PSX names (the
 sibling's symbols.toml) are the JP disc's (SLPS-00990), whose work area sits
-4 bytes lower from somewhere after 0x80143F06. Every address here is US.
-See docs/retroachievements-feasibility.md, sections 2 and 8.
+4 bytes lower from JP 0x80143F44 on (the US disc has a byte at 0x80143F44
+that the JP disc has not). Every address here is US.
+See docs/retroachievements-feasibility.md, sections 2, 8 and 9.
 """
 import json, re, sys, collections, io
 
@@ -37,7 +36,7 @@ SIZE = {"H": 1, "": 2, " ": 2, "W": 3, "X": 4, "I": 2, "J": 3, "G": 4,
         "L": 1, "U": 1, "K": 1, "M": 1, "N": 1, "O": 1, "P": 1, "Q": 1,
         "R": 1, "S": 1, "T": 1}
 OPER = re.compile(r"(f[FBHIMLX]|0x)([HXMNOPQRSTLUWKIJG ]?)([0-9a-fA-F]+)")
-RANK = ["A block", "B paired", "B rule", "B synth", "C pairable", "C doubtful", "D unknown", "X no PC home"]
+RANK = ["A block", "B paired", "B rule", "B synth", "C pairable", "D unknown", "X no PC home"]
 
 # --- mappings (US PSX physical -> PC) --------------------------------------
 # The save block: US SLUS_004.22 0x8014EAF8..0x8014EB14 clears 0x10B0 bytes
@@ -55,6 +54,10 @@ PAIRS = {
     (0x143F03, 1): (0x8034F1, "Cond_ByteFD, the zone id"),
     (0x143F04, 2): (0x802290, "the previous area"),
     (0x143F06, 1): (0x905E68, "the previous zone"),
+    (0x143F22, 2): (0x905B80, "Field_StepCount (below the shift's start: US = JP)"),
+    (0x146258, 2): (0x9039A2, "Field_ScriptFlags u16 (bit 8: ScriptFlags_Set40 / Clear40)"),
+    (0x146864, 4): (0x903848, "the four script counters (MoveScript_Variable cases 3..6)"),
+    (0x1490D8, 16 * 0x20): (0x904CE0, "Text_Records (16 x 0x20, text control 0x07 nn)"),
     (0x1462E0, 0x100): (0x904AA0, "battle globals (one offset; Battle_Init's 21 resets)"),
     (0x146870, 16): (0x8034E0, "Scenario state (live)"),
     (0x148330, 22 * 0x24): (0x803160, "window records (22 x 0x24)"),
@@ -73,14 +76,18 @@ RULE_PAIRS = {
 }
 # The CD loader: the PC loads synchronously (File_LoadDone 0x454810 returns 1).
 SYNTH = {
-    (0x146490, 2): (0, "CD watchdog counter: 0"),
+    # One achievement tests the dword at 0x146490 for not 0 (the count and
+    # the retry word after it): zero only at a load's first step. Not 0 here.
+    (0x146490, 2): (0x12D, "CD watchdog counter: 0x12D, its limit (never 0)"),
+    (0x146492, 2): (0, "CD retry countdown: 0"),
     (0x146494, 1): (3, "loader state: 3, done"),
 }
-# JP-keyed pairs whose US address is not settled (the shift's start).
-DOUBT = {
-    (0x143F22, 2): "Field_StepCount (JP 0x80143F22 = PC 0x905B80)",
-    (0x146254, 1): "Field_ScriptFlags (JP 0x80146254 = PC 0x9039A2)",
-}
+# The sprite head: the first 0x74 bytes of an effect object, a battle party
+# record and an enemy record, at the same offsets on the PC (records.h
+# SpriteHead; the PC's head is 0x80 long, three floats added at +0x74).
+HEAD_LEN = 0x74
+# Effect objects: US 0x80143FC8 + 0x74 n, PC Effect_Objects 0x7E11E0 + 0x80 n.
+EFFECT_PSX, EFFECT_STRIDE, EFFECT_PC, EFFECT_PC_STRIDE, EFFECT_N = 0x143FC8, 0x74, 0x7E11E0, 0x80, 20
 
 # Enemy working records: US 0x801EB630 + 0x118 n, PC 0x93B960 + 0x128 n; an
 # offset from +0x7C on is 0x10 later on the PC; +1..+3 (the state) the same.
@@ -117,21 +124,21 @@ def classify(a, size):
     base, v = in_table(SYNTH, a)
     if base is not None:
         return "B synth", None, v[1]
-    base, v = in_table(DOUBT, a)
-    if base is not None:
-        return "C doubtful", None, v
+    if EFFECT_PSX <= a < EFFECT_PSX + EFFECT_STRIDE * EFFECT_N:
+        n, o = divmod(a - EFFECT_PSX, EFFECT_STRIDE)
+        return "B rule", EFFECT_PC + EFFECT_PC_STRIDE * n + o, f"effect object {n} +{o:#x}"
     if ENEMY_PSX <= a < ENEMY_PSX + ENEMY_STRIDE * ENEMY_N:
         n, o = divmod(a - ENEMY_PSX, ENEMY_STRIDE)
         pc = ENEMY_PC + ENEMY_PC_STRIDE * n
         if o >= 0x7C:
             return "B rule", pc + o + 0x10, f"enemy {n} +{o:#x} (PC +{o + 0x10:#x})"
-        if 1 <= o <= 3:
+        if o < HEAD_LEN:
             return "B rule", pc + o, f"enemy {n} head +{o:#x}"
-        return "C pairable", None, f"enemy {n} sprite head +{o:#x}"
+        return "C pairable", None, f"enemy {n} +{o:#x} (between the head and the kind)"
     if PARTY_PSX <= a < PARTY_PSX + PARTY_STRIDE * PARTY_N:
         k, o = divmod(a - PARTY_PSX, PARTY_STRIDE)
         pc = PARTY_PC + PARTY_PC_STRIDE * k
-        if 1 <= o <= 3:
+        if o < HEAD_LEN:
             return "B rule", pc + o, f"party {k} head +{o:#x}"
         if 0x74 <= o <= 0x78 or o >= 0x118:
             return "B rule", pc + o + 0xC, f"party {k} +{o:#x} (PC +{o + 0xC:#x})"
@@ -139,7 +146,6 @@ def classify(a, size):
             return "B rule", pc + o + 0x10, f"party {k} +{o:#x} (PC +{o + 0x10:#x})"
         if 0x114 <= o < 0x118:
             return "X no PC home", None, f"party {k} char rec tail +{o:#x}"
-        return "C pairable", None, f"party {k} sprite head +{o:#x}"
     return "D unknown", None, ""
 
 
