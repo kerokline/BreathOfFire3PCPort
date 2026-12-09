@@ -256,6 +256,16 @@ line says is the owner's call. What the game can already read without new
 work: the chapter (`Cond_ByteFA`), Ryu's level, the play clock, and in a
 ranked run the mark. A place name would need the save menu's place text.
 
+## 3f. The hub: the draft, its review and the testing mode
+
+From the owner, 2026-12-09 (seen on the hub, not in its source): a list can
+be claimed and uploaded before developer approval; an uploaded list is a
+draft and has a review step before it is the official list (who reviews is
+not known); and an account can turn on a **testing mode** that makes
+RecompLauncher use the draft in place of the official list. The owner's
+account has it on. The install under test must be a build that fires the
+events: `beta.2` and a `latest` built before this work merged fire none.
+
 ## 4. Testing without RecompLauncher
 
 The library's Test Mode: with `RL_ACH_TEST` naming an events list and no
