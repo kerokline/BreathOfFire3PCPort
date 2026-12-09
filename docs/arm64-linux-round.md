@@ -767,6 +767,12 @@ written. Call 3's wait is over: the x87 round's end pass merged with PR #324
    I73's host needs when A2 has run, and decide then whether A3 takes them.
 5. ~~The SSE intrinsics: plain C++, or NEON.~~ No call is left: wave X4
    found no intrinsic in use (1.3).
+6. **The release artefact (wave A3).** *Answered 2026-12-09:* the owner
+   called for it, as the Pi's runs passed and the arm64 code runs on the
+   Switch. `release.yml`'s job `linux` builds
+   `bof3x-<tag>-linux-aarch64.tar.gz` on `ubuntu-24.04-arm` beside the
+   x86-64 tarball ([`releases/README.md`](releases/README.md), "The ARM64
+   tarball").
 
 ## 7. Not verified
 

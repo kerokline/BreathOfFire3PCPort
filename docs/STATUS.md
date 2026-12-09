@@ -48,8 +48,10 @@ the Pi 4** (no `depthClamp`), so SDL GPU is the one renderer there; SDL GPU itse
 x86 ends in the crash reporter is DIV-0252. `build.yml` has a `linux-aarch64` job, native on GitHub's ARM64 runner
 (it passed on the merge: `gh run list --branch main`, 2026-12-07). **Not run** (round doc 3, its last passage, and
 section 7): the Myria fight's recipe under the guard; MP3 music on the Pi; the short launcher reasons on the Pi; a
-watch on `mprotect` with `PROT_EXEC` in a based run; the window dragged, the focus changed, an input method. No
-release artefact for aarch64 is made: that waits for the owner's call (round doc 3, wave A3).
+watch on `mprotect` with `PROT_EXEC` in a based run; the window dragged, the focus changed, an input method. **The
+release artefact for aarch64** (the owner's call, 2026-12-09; round doc section 6, call 6): `release.yml`'s job `linux`
+is a matrix of x86_64 and aarch64, and the second leg makes `bof3x-<tag>-linux-aarch64.tar.gz` on GitHub's ARM64
+runner ([`releases/README.md`](releases/README.md), "The ARM64 tarball"); no release run has made one yet.
 
 **The x87 rewrite, track X of the x87 round, 2026-12-05..06 (IDEAS I75 step 1; branch `x87/round` off PR #320's head
 `9d82f217`, merged as PR #324, `main` `94537475`, 2026-12-06; [`x87-yield-round.md`](x87-yield-round.md) section 8,
