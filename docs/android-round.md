@@ -1136,6 +1136,13 @@ under their own names, and a switch shows or hides the system bars.
   `SDLGenericMotionListener_API29`, a class SDL uses from API 29 alone. No
   finding in our Java. The native side is compiled for API 26, which refuses
   a newer function (9.3).
+  *Since 2026-12-09 a release build runs no lint (`checkReleaseBuilds
+  false`, `android/app/build.gradle`): `lintVital`'s libraries are in no
+  debug build's downloads, so the Gradle cache did not hold them, and Maven
+  Central answered 429 for them in release run 48369626703. The task list
+  of `assembleGameRelease --dry-run` loses the four `lintVital` tasks and
+  `extractProguardFiles` and no other (58 tasks to 53). Lint by hand is
+  `lintGameDebug`.*
 - **Not verified:** the bars on Android 8 to 10; a release-signed APK beside
   the debug one on one device; the picture on Android 8.0 (14.6). *The bars:
   14.6 and 14.7 (the emulator); the picture on 8.0: 14.6 (no Vulkan in that

@@ -198,8 +198,15 @@ android {
             }
         }
     }
+    // No lint in a release build. assembleRelease runs lintVital, whose own
+    // libraries (lint-gradle and what it needs) no debug build fetches, so
+    // the cache build.yml writes does not hold them and each release run
+    // asked Maven Central for them: it answered 429 on 2026-12-09 (run
+    // 48369626703) and the APK was not made. With abortOnError false the
+    // check stopped no build. Lint is run by hand: the lintGameDebug task.
     lint {
         abortOnError = false
+        checkReleaseBuilds = false
     }
 }
 
