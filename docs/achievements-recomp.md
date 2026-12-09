@@ -123,8 +123,11 @@ The owner's design ([`achievements-draft.md`](achievements-draft.md) 9c,
 **The key** is not in the repository. A build reads
 `src/game/achievements/ranked_key.inc` (ignored by git) when it is there:
 a list of at least 16 byte values, `0x12, 0x34, ...`. The release workflow
-is to write it from a secret before the build (**not done yet**: the
-secret is the owner's to make, and the same key goes to every artefact).
+writes it before each of its three builds (Windows, Linux, Android) with
+`tools/achievements/write_ranked_key.py`, from the secret
+`BOF3X_RANKED_KEY`: 32 to 128 hex digits, the same for every artefact, so a
+ranked save moves between them. The secret is the owner's to make, once: a
+new key makes every ranked save Casual. The workflow has not run with it.
 A build without the file logs "no ranked key" and every run is Casual.
 
 **Limits.** `rl_ach_casual` holds for the rest of the session: after one
