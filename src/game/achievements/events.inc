@@ -75,6 +75,17 @@ ACH_MASTER_DONE_ALL(masters_done_all, 0, 16)
 // taught by masters.
 ACH_BIT_EACH(formation, 0x681, 3, 5)
 
+// Enemy kinds beaten, +0x688, 256 bits: bit = the kind byte of the enemy's
+// data record, set when an enemy of the kind falls (Battle_EnemyDefeated
+// through Battle_SetEnemyKindFlag). Kinds 151..162 are Samples 1..12 (the
+// ten event fights 39..48 at Myria Station); 124 and 180 are the two rare
+// enemies of draft 8, met only after the game is cleared (the owner,
+// 2026-12-09). The kinds were read from two installs with
+// tools/bank_names.py (docs/achievements-recomp.md 3c).
+ACH_BIT_ALL(samples_beaten_all, 0x688, 151, 162)
+ACH_BIT_EACH(enemy_kind, 0x688, 124, 124)
+ACH_BIT_EACH(enemy_kind, 0x688, 180, 180)
+
 // Collection (draft 7): chest and field-object contents +0x6EC, passage
 // finds +0x72C, abilities learnt +0x6A8, 256 bits each.
 ACH_BIT_COUNT(chests, 0x6EC, 256, 50)

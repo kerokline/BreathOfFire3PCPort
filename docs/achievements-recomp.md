@@ -154,7 +154,7 @@ with no key, the self-tests with these calls in.
 
 ## 3c. The other events and the list (2026-12-09)
 
-`events.inc` holds 155 names. Beside the fights and section 3a's tests:
+`events.inc` holds 158 names. Beside the fights and section 3a's tests:
 
 | Names | Fired by |
 |---|---|
@@ -184,19 +184,34 @@ then lost would clear the test (the unlock is kept by then).
 The four last rows go through `Achievements_Event(name)`, which refuses a
 name that is not an `ACH_EVENT` line.
 
-**The list**, `tools/achievements/list.json`: 86 rows, 615 points, the
+**Enemy kinds beaten** (2026-12-09). `samples_beaten_all` is bits 151 to
+162 of `+0x688` all set: the twelve Samples' kinds, each set when a Sample
+falls (`Battle_EnemyDefeated`). The owner's rule: the row is for every
+Sample beaten, not for one fight. Chapter 15's flags for the ten fights
+(32, 34, 37, 39 to 42, 44, 46, 47; `Scena15_Run2` step 5) say the same on
+the saves read, and were not used: the kinds are one range and are the
+row's own words. `enemy_kind_124` and `enemy_kind_180` are the ArchMage's
+and the Berserker's bits. Both are ordinary enemies, met only after the
+game is cleared, in the area beside Caer Xhan (the owner, 2026-12-09). The
+kinds were read with `tools/bank_names.py` from two installs (the owner's
+and the disc-built `i130`): the same numbers on both. Run 2026-12-09
+(Windows, 64-bit, Test Mode): the `preMyriaFight` save's load reported 89
+of 99 as earlier, "Memory Lane" among them, and neither rare enemy (the
+save has neither bit). Not seen: any of the three fired live.
+
+**The list**, `tools/achievements/list.json`: 89 rows, 645 points, the
 draft's names and points. `tools/achievements/check_list.py` (in
 `checks.yml`) holds it to the hub's format and to `events.inc`: unique ids
-and events, and no row whose event the game cannot fire. Six rows of the
-draft are not on it, because no event exists for them yet: the twelve
-Samples (no saved mark of all ten fights was found), the three challenges
-of draft 2 (each needs a fact from inside its fight; the Beyd flags the
-draft cites were not confirmed in `boss_25.cpp`), and the ArchMage and the
-Berserker (their kind numbers are game data not read). One text is this
+and events, and no row whose event the game cannot fire. Three rows of the
+draft are not on it, because no event exists for them yet: the three
+challenges of draft 2 (each needs a fact from inside its fight; the Beyd
+flags the draft cites were not confirmed in `boss_25.cpp`). One text is this
 note's, not the draft's: the three formation
-rows are named Chain, Magic and Refuge from `save-names.tsv`. Only Myria's
-row has a `type` (`win`); `progression`, `missable` and `bonus` are the
-owner's to give. `versions` is `>=0.1.1-beta.3, latest`. Read from RecompLauncher's source
+rows are named Chain, Magic and Refuge from `save-names.tsv`. The types
+are the owner's (2026-12-09): every `fight_won_<id>` row is `win`; the
+whelp's escape, Hide and Seek, Mostly a Success, Seaworthy, Freedom and
+Submission are `progression`; Chop Chop is `missable`; the rest have no
+type. `versions` is `>=0.1.1-beta.3, latest`. Read from RecompLauncher's source
 at `3f52f31` (`ach.rs` `version_ok`, `boot.rs` `ver_key`): commas are
 either-or, spaces join; a version is its first three dotted numbers plus
 the last number of the part after `-`, so a beta is written

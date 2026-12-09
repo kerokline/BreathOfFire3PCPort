@@ -59,7 +59,7 @@ Descriptions follow the STE rule for player-facing text outside the game
 | `boss_chimera` | Should Have Let It Sleep | Defeat the Chimera at Myria Station. | 10 | F 50 |
 | `boss_arwan` | Dreamy | Defeat Arwan. | 10 | F 51 |
 | `boss_dragon_lord` | Old Friend | Defeat the Dragon Lord. | 10 | F 52 |
-| `boss_samples` | Memory Lane | Defeat all twelve Samples at Myria Station. | 10 | F 39 to 48, all won |
+| `boss_samples` | Memory Lane | Defeat all twelve Samples at Myria Station. | 10 | Bit: the twelve Samples' kinds, 151 to 162 of `+0x688`, all set (built 2026-12-09 as `samples_beaten_all`). Every Sample beaten, not one fight (the owner, 2026-12-09) |
 | `boss_myria` | Against the Goddess | Defeat Myria. | 25 | F 55 (win condition) |
 
 | `side_logs` | Chop Chop | Cut 20 or more logs for Bunyan. | 5 | The count is the low 7 bits of `0x90384B`, read in `EffectKind55_Finish` when the clock ends (`src/game/effect/effect_kind_54.cpp:442`); not saved. The game's own pass mark is 16, so **20 is this list's bar**, not the game's (kept at 20, the owner's call 2026-12-04) (a recorded run reached 21, `docs/cheats.md`). Judge by the count: the no-fail cheat passes any count |
@@ -223,9 +223,12 @@ Both sets count these; the thresholds are this draft's.
 
 | Key | Name | Description | Pts | Trigger |
 |---|---|---|--:|---|
-| `rare_archmage` | Mage Breaker | Defeat an ArchMage. | 10 | Bit: the ArchMage's kind in `+0x688` |
-| `rare_berserker` | Berserker Down | Defeat a Berserker. | 10 | Bit: the Berserker's kind in `+0x688` |
+| `rare_archmage` | Mage Breaker | Defeat an ArchMage. | 10 | Bit: the ArchMage's kind, 124, in `+0x688` (`enemy_kind_124`) |
+| `rare_berserker` | Berserker Down | Defeat a Berserker. | 10 | Bit: the Berserker's kind, 180, in `+0x688` (`enemy_kind_180`) |
 | `rare_gooking_sword` | 1 In 256 | Get the GooKingSword. | 25 | Weapon id 25 (`0x19`) added to the inventory (the list at `+0x7F4`). Id from the sibling's `names/items.toml` and the save editor fork; not checked on the PC's own tables. The drop table that gives it was not found, so the hook is `Inventory_Add` for weapon 25 |
+
+Both are ordinary enemies whose fights come only after the game is cleared,
+in the area beside Caer Xhan (the owner, 2026-12-09).
 
 Both sets add a "without changing form" condition to the first two; this draft
 leaves it out, so that they are not missable.

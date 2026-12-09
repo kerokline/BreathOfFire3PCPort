@@ -10,6 +10,7 @@
    "title": "\"D... D... Dragon?!\"",
    "description": "Escape the Dauna Mines as a whelp.",
    "points": 5,
+   "type": "progression",
    "event": "chapter_1"
   },
   {
@@ -17,6 +18,7 @@
    "title": "Nue Hunter",
    "description": "Defeat the Nue on Mt. Glaus.",
    "points": 5,
+   "type": "win",
    "event": "fight_won_3"
   },
   {
@@ -24,6 +26,7 @@
    "title": "Coop Cleared",
    "description": "Defeat Rocky.",
    "points": 5,
+   "type": "win",
    "event": "fight_won_14"
   },
   {
@@ -31,6 +34,7 @@
    "title": "Exorcist",
    "description": "Defeat Amalgam at McNeil Manor.",
    "points": 5,
+   "type": "win",
    "event": "fight_won_12"
   },
   {
@@ -38,6 +42,7 @@
    "title": "\"You cannot tell them about me...\"",
    "description": "Defeat the Mutant at the Dump.",
    "points": 5,
+   "type": "win",
    "event": "fight_won_17"
   },
   {
@@ -45,6 +50,7 @@
    "title": "They Had It Coming",
    "description": "Defeat Stallion at Maekyss Gorge.",
    "points": 5,
+   "type": "win",
    "event": "fight_won_24"
   },
   {
@@ -52,6 +58,7 @@
    "title": "One Ugly Eyeball",
    "description": "Defeat Gazer at the lighthouse.",
    "points": 5,
+   "type": "win",
    "event": "fight_won_28"
   },
   {
@@ -59,6 +66,7 @@
    "title": "\"Oi!\"",
    "description": "Defeat the threat to the faerie village.",
    "points": 5,
+   "type": "win",
    "event": "fight_won_29"
   },
   {
@@ -66,6 +74,7 @@
    "title": "Old Man of the Mountain",
    "description": "Defeat Gisshan and his two companions on Mt. Zublo.",
    "points": 10,
+   "type": "win",
    "event": "fight_won_30"
   },
   {
@@ -73,6 +82,7 @@
    "title": "A Crisis of Faith",
    "description": "Defeat the guardian of Angel Tower.",
    "points": 5,
+   "type": "win",
    "event": "fight_won_31"
   },
   {
@@ -80,6 +90,7 @@
    "title": "\"That... is no dragon\"",
    "description": "Defeat the Dragon Zombie in the Dauna Mines.",
    "points": 5,
+   "type": "win",
    "event": "fight_won_32"
   },
   {
@@ -87,6 +98,7 @@
    "title": "\"Don't this just beat all\"",
    "description": "Defeat Mikba at the checkpoint.",
    "points": 10,
+   "type": "win",
    "event": "fight_won_34"
   },
   {
@@ -94,6 +106,7 @@
    "title": "Slugger",
    "description": "Defeat the HugeSlug at the plant.",
    "points": 5,
+   "type": "win",
    "event": "fight_won_53"
   },
   {
@@ -101,6 +114,7 @@
    "title": "Repsol's Regret",
    "description": "Defeat Shroom at the plant.",
    "points": 5,
+   "type": "win",
    "event": "fight_won_54"
   },
   {
@@ -108,6 +122,7 @@
    "title": "\"... to make allies out of enemies...\"",
    "description": "Defeat Gaist at the cliff.",
    "points": 10,
+   "type": "win",
    "event": "fight_won_35"
   },
   {
@@ -115,6 +130,7 @@
    "title": "A Real Big Fish",
    "description": "Defeat Angler at Steel Beach.",
    "points": 5,
+   "type": "win",
    "event": "fight_won_36"
   },
   {
@@ -122,6 +138,7 @@
    "title": "Clear the Deck!",
    "description": "Defeat the Ammonites on the Black Ship.",
    "points": 5,
+   "type": "win",
    "event": "fight_won_38"
   },
   {
@@ -129,6 +146,7 @@
    "title": "\"the true power of the Brood...\"",
    "description": "Defeat the Elder at Dragnier.",
    "points": 10,
+   "type": "win",
    "event": "fight_won_37"
   },
   {
@@ -136,6 +154,7 @@
    "title": "That's No Hill!",
    "description": "Defeat Manmo in the Desert of Death.",
    "points": 5,
+   "type": "win",
    "event": "fight_won_49"
   },
   {
@@ -143,6 +162,7 @@
    "title": "Should Have Let It Sleep",
    "description": "Defeat the Chimera at Myria Station.",
    "points": 10,
+   "type": "win",
    "event": "fight_won_50"
   },
   {
@@ -150,6 +170,7 @@
    "title": "Dreamy",
    "description": "Defeat Arwan.",
    "points": 10,
+   "type": "win",
    "event": "fight_won_51"
   },
   {
@@ -157,7 +178,15 @@
    "title": "Old Friend",
    "description": "Defeat the Dragon Lord.",
    "points": 10,
+   "type": "win",
    "event": "fight_won_52"
+  },
+  {
+   "id": 87,
+   "title": "Memory Lane",
+   "description": "Defeat all twelve Samples at Myria Station.",
+   "points": 10,
+   "event": "samples_beaten_all"
   },
   {
    "id": 23,
@@ -172,6 +201,7 @@
    "title": "Chop Chop",
    "description": "Cut 20 or more logs for Bunyan.",
    "points": 5,
+   "type": "missable",
    "event": "logs_20"
   },
   {
@@ -179,6 +209,7 @@
    "title": "Hide and Seek",
    "description": "Find the four children in Wyndia.",
    "points": 5,
+   "type": "progression",
    "event": "story_ch3_flag_21"
   },
   {
@@ -193,6 +224,7 @@
    "title": "Mostly a Success",
    "description": "Escape from Momo's tower.",
    "points": 5,
+   "type": "progression",
    "event": "story_ch4_flag_12"
   },
   {
@@ -200,6 +232,7 @@
    "title": "Seaworthy",
    "description": "Repair the ship and sail.",
    "points": 5,
+   "type": "progression",
    "event": "story_ch10_flag_18"
   },
   {
@@ -207,6 +240,7 @@
    "title": "Freedom",
    "description": "See the true ending.",
    "points": 10,
+   "type": "progression",
    "event": "chapter_17"
   },
   {
@@ -214,6 +248,7 @@
    "title": "Submission",
    "description": "Give up your power and see that ending.",
    "points": 10,
+   "type": "progression",
    "event": "ending_power"
   },
   {
@@ -607,6 +642,20 @@
    "description": "Get the GooKingSword.",
    "points": 25,
    "event": "item_1_25"
+  },
+  {
+   "id": 88,
+   "title": "Mage Breaker",
+   "description": "Defeat an ArchMage.",
+   "points": 10,
+   "event": "enemy_kind_124"
+  },
+  {
+   "id": 89,
+   "title": "Berserker Down",
+   "description": "Defeat a Berserker.",
+   "points": 10,
+   "event": "enemy_kind_180"
   }
  ],
  "leaderboards": [
