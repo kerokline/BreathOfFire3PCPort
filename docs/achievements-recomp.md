@@ -24,8 +24,24 @@ release, and the port's names only have to stay stable.
 
 Not under `BOF3X_ORIGINAL=Game_WinMain` (Capcom's loop runs, ours does not)
 and not under `BOF3X_SELFTEST_ONLY` (the process ends before WinMain). The
-game finds `RL_SESSION` itself, in the environment the launcher passes on;
-on Android the library reads it from the intent through SDL.
+game finds `RL_SESSION` itself, in the environment the launcher passes on.
+
+**On Android** RecompLauncher puts `RL_SESSION` in the intent that opens the
+app, as a string extra (the SDK's `docs/SPEC.md`, "On Android"), and there is
+no environment from it. The start (`src/hook/android_start.cpp`, step 3b,
+`IntentSession`) reads the extra through JNI and sets it as `RL_SESSION`
+before the launcher's steps, so `ConfigApplyEnvironment` sees the session as
+on a computer and gives `BOF3X_ACHIEVEMENTS=recomp`; the library then finds
+it with `getenv`. Without that step the setting was never given to the game
+on Android (`0bb1f8af` and before). The value is a key for one start and is
+never logged: the start says only whether there was one. A run file's
+`RL_SESSION` wins. The game's manifest (`android/app/src/game`) asks for
+`android.permission.INTERNET`, which the SDK's channel needs: a TCP
+connection to `127.0.0.1` on the device itself. The probes do not ask for it.
+
+A limit: the activity is `singleInstance`, so a start from RecompLauncher
+while the game already runs goes to the running game (`onNewIntent`) and its
+new session is not read; the game keeps the session it started with.
 
 ## 2. The calls and where they are
 
@@ -408,5 +424,20 @@ The game's own log also has an `achieve` line for each call.
     and nothing unlocks - the fight the party loses and the story goes on.
   - A recipe played in the wrong language falls out of step and never
     reaches its fight: recipes are recorded under `en-US`, so pass `--lang`.
+- Android, 2026-12-09, the emulator `bof3x35` (API 35, x86-64), the game's
+  debug build of branch `android/recomp-session`: started with `am start -S
+  -n io.github.kerokline.bof3x.debug/org.bof3x.app.Bof3xActivity --es
+  RL_SESSION tcp:<port>:<key>` and `nc -l -p <port>` on the device in
+  RecompLauncher's place, in a home whose `bof3x.ini` has no
+  `achievements=` line. The listener got the key line and then
+  `{"t":"hello","sdk":1,"console":"","memory":false,"game":"breathoffire3pcport","version":"0.1.2"}`;
+  the game's log has `start       RecompLauncher's session: the intent's
+  RL_SESSION (its key not logged)` and `achieve     Recomp Achievements:
+  connected to RecompLauncher`. The key is not in the log.
+  On the Switch the same build read the session (the same start line), but
+  a listener on the computer reached through `adb reverse` got no
+  connection in 60 s, and the log's last line was `Engine_Main:
+  Game_WinMain`; the process was stopped from outside both times. Not
+  explained; RecompLauncher on the device itself is the test that counts.
 - **Not run:** a quickload (`Quickloaded`'s Casual mark), the cheats check,
   and any run under RecompLauncher itself (a real `RL_SESSION`).

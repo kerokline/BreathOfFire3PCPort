@@ -20,6 +20,13 @@
 //   3. The home (bof3x::AndroidHome, the app's external files folder), set as
 //      BOF3X_HOME; with a run, the exit file <home>/runs/<name>.exit set, so
 //      that every end from here writes its code there (os/android.h).
+//   3b. RecompLauncher's session: the intent's extra RL_SESSION, which
+//      RecompLauncher for Android gives where a computer's gives the
+//      environment variable (the Recomp Achievements SDK's docs/SPEC.md,
+//      "On Android"), set as RL_SESSION, so the launcher's steps see the
+//      session as they do on a computer (config.cpp: achievements=recomp is
+//      given to the game only under one). Its value is a key for one start
+//      and is never logged. A run file's RL_SESSION wins.
 //   4. With a run, the run file <home>/runs/<name>.env: NAME=VALUE lines, set
 //      in the environment before the launcher's steps, so they win over
 //      bof3x.ini as the environment wins on a computer. Then the environment
@@ -249,6 +256,55 @@ void GiveBars() {
         bars.empty() ? "(not set)" : bars.c_str());
 }
 
+// Step 3b: the intent's string extra RL_SESSION, or empty. Through JNI on
+// SDL_main's thread, before the environment is said to be set (os::GetEnv is
+// not used). The value is not logged: it is the key of one start.
+std::string IntentSession() {
+    JNIEnv* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    jobject activity = static_cast<jobject>(SDL_GetAndroidActivity());
+    if (env == nullptr || activity == nullptr)
+        Fatal("start: SDL gives no %s for the intent's RL_SESSION (%s)",
+              env == nullptr ? "JNI environment" : "activity", SDL_GetError());
+    std::string value;
+    bool failed = false;
+    jclass cls = env->GetObjectClass(activity);
+    jmethodID get_intent = cls != nullptr ? env->GetMethodID(cls, "getIntent", "()Landroid/content/Intent;") : nullptr;
+    jobject intent = get_intent != nullptr ? env->CallObjectMethod(activity, get_intent) : nullptr;
+    failed = cls == nullptr || get_intent == nullptr || env->ExceptionCheck();
+    if (!failed && intent != nullptr) {
+        jclass icls = env->GetObjectClass(intent);
+        jmethodID get_extra =
+            icls != nullptr ? env->GetMethodID(icls, "getStringExtra", "(Ljava/lang/String;)Ljava/lang/String;") : nullptr;
+        jstring key = env->NewStringUTF("RL_SESSION");
+        jstring got = get_extra != nullptr && key != nullptr
+                          ? static_cast<jstring>(env->CallObjectMethod(intent, get_extra, key))
+                          : nullptr;
+        failed = icls == nullptr || get_extra == nullptr || key == nullptr || env->ExceptionCheck();
+        if (!failed && got != nullptr) {
+            const char* text = env->GetStringUTFChars(got, nullptr);
+            if (text != nullptr) {
+                value = text;
+                env->ReleaseStringUTFChars(got, text);
+            } else
+                failed = true;
+        }
+        if (got != nullptr) env->DeleteLocalRef(got);
+        if (key != nullptr) env->DeleteLocalRef(key);
+        if (icls != nullptr) env->DeleteLocalRef(icls);
+    }
+    if (env->ExceptionCheck()) {
+        env->ExceptionDescribe();   // to the system log
+        env->ExceptionClear();
+    }
+    if (intent != nullptr) env->DeleteLocalRef(intent);
+    if (cls != nullptr) env->DeleteLocalRef(cls);
+    env->DeleteLocalRef(activity);
+    if (failed)
+        Fatal("start: the intent's extra RL_SESSION cannot be read (Activity.getIntent, Intent.getStringExtra); the "
+              "system log has the Java exception");
+    return value;
+}
+
 }  // namespace
 
 // The launcher's refusals (launcher/start.h: each main defines StartDie): a
@@ -284,6 +340,11 @@ int main(int argc, char* argv[]) {
         Fatal("start: the exit file %s%s.exit cannot be made ready (errno %u)", runs.c_str(), run.c_str(),
               bof3::os::LastError());
 
+    // 3b. RecompLauncher's session, from the intent (a run file's wins: step 4).
+    const std::string session = IntentSession();
+    if (!session.empty() && !bof3::os::SetEnv("RL_SESSION", session.c_str()))
+        Fatal("start: the system did not set RL_SESSION (errno %u)", bof3::os::LastError());
+
     // 4. The run file, then the environment is set.
     std::vector<std::string> run_names;
     if (!run.empty()) run_names = ReadRunFile(runs + run + ".env");
@@ -305,6 +366,8 @@ int main(int argc, char* argv[]) {
     }
     Say("Android: the home is %s; %s", home.c_str(),
         run.empty() ? "no run (a player's start)" : ("the run " + run + ", its exit file " + runs + run + ".exit").c_str());
+    Say("RecompLauncher's session: %s", session.empty() ? "none (the intent has no RL_SESSION)"
+                                                         : "the intent's RL_SESSION (its key not logged)");
     if (!run.empty()) {
         std::string set;
         for (const std::string& n : run_names) set += " " + n + "=" + EnvText(n.c_str());
