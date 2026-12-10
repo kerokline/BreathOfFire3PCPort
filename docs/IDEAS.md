@@ -122,6 +122,7 @@ rule ([`README.md`](README.md)) here too.
 | I75 | Android: an ARM64 build (the 111 live x87 blocks rewritten and fuzzed, the task switch, the bind table's x86 rows), then an app (a `.so` in a Java process, a second renderer backend, one process, touch, the install) | platform | LOW | open 2026-11-27 (the owner; issue #292): source counts measured, nothing built; first step two probes (the tree and low memory on a Raspberry Pi 4; low memory inside an app in the x86-64 emulator), the second of which decides whether it waits for the wide image (I53); **the Android low-memory probe run 2026-11-30** ([`platform-probes.md`](platform-probes.md)): the narrow image fits in an app's process in the emulator, so I53 is not a gate on that evidence; **the Pi's probes run 2026-12-03** ([`x87-arm64-probes.md`](x87-arm64-probes.md)): both probes pass, the tree compiles for ARM64 but 82 of 847 files, and step 1's scope grows by 27 `long double` files; 2026-12-04, the owner (PR #320, call 5; discussion #291): Android handhelds with physical controls are in 1.0, after macOS; phone apps come after 1.0; **2026-12-07: steps 1 and 2 are done** (the x87 round, PR #324; the ARM64 Linux round, PR #331: the game runs on the Pi, [`arm64-linux-round.md`](arm64-linux-round.md)), step 3's backend is in the tree (I63), and the owner's word of that day stages the app half as a round with the owner's Switch (LineageOS) as the test bed, before the macOS build and in the next beta ([`android-round.md`](android-round.md), DRAFT); **2026-12-08: steps 4 and 5 in progress** on branch `android/round` (PR #335, not merged): the game links for Android and runs on the owner's Switch and in the emulator, the ten routes and the takes across pass on the Switch ([`android-round.md`](android-round.md) 12, 13); owed: the owner's play (proof 5), the release job's first run, the rest in section 15 |
 | I76 | Achievements: RetroAchievements (the PlayStation set through a PS1-shaped memory view, or a PC-only set) or Recomp Achievements (RecompLauncher, `events` calls) | platform / player feature | MEDIUM | open 2026-12-02 (the owner): **measured** ([`retroachievements-feasibility.md`](retroachievements-feasibility.md)): 76 of 100 achievements read only addresses with a PC home today, 17 more need pairs named on both sides, 7 need new reading; RA's acceptance of a non-emulator client and hardcore validation are RA's to answer; Recomp Achievements compared the same day (its own licence, launcher-started, Casual not hardcore); **2026-12-07: RA allows recomps and decomps its existing sets in casual mode with no approval; the owner's calls: a three-way setting (none, RA with a login, Recomp Achievements) and the PlayStation set, not the PSP's**; **2026-12-08: the setting is in the launcher, both services grey (no client yet); the class-C addresses paired; RA's set is keyed to the US disc, our PSX names to the JP disc (feasibility doc 8); Recomp Achievements' first event, `fight_won_<id>`, built and seen to unlock under Test Mode ([`achievements-recomp.md`](achievements-recomp.md))** |
 | I77 | The Western discs' second Hi/Lo payout row and number-game prize set, as a toggle | game behaviour | MEDIUM | open 2026-12-06 (the owner): **measured** ([`rom-editor-v21.md`](rom-editor-v21.md) 4), nothing built; which village object carries trigger 7 is not read |
+| I78 | Android cloud saves through RecompLauncher: our own save door (a provider that answers RecompLauncher alone) | platform / player feature | HIGH | **scheduled for v0.3.1** (the owner, 2026-12-09); nothing built |
 
 ---
 
@@ -3010,3 +3011,33 @@ Read the village's object data for the object whose trigger is 7 (areas 175..185
 
 ### Outcome
 _(2026-12-06) open; measured, nothing built._
+
+## I78 — Android cloud saves: our own save door for RecompLauncher
+
+**Ask (2026-12-09, the owner):** "we can write our own door ... Lets log that as the path to cloud saves on android as part of a beta 0.3.1".
+**Kind:** platform / player feature. **Feasibility:** HIGH: the protocol is documented and the app is ours.   **Gated on:** nobody. **Scheduled:** v0.3.1.
+
+RecompLauncher on Android backs up a game's saves only where it can read them. The app keeps its install and its saves in its own storage, `Android/data/io.github.kerokline.bof3x/files` (`getExternalFilesDir(null)`, `Bof3xActivity.java:106`), with the saves at `game/BISLPS*.DAT` as on the PC. Since Android 11 no other app can read that folder, so RecompLauncher cannot back the saves up (a known issue in [`releases/v0.3.0-beta.3.md`](releases/v0.3.0-beta.3.md)). The path is not the problem: any path in the app's own storage is closed in the same way.
+
+RecompLauncher's developer guide gives two ways out (`docs/DEVELOPERS.md` in `elripalda/RecompLauncher`, sections "`android_saves` and `android_saves_shared`" and "Save door", read 2026-12-09): saves in shared storage under All files access, named by `android_saves`; or a "save door", a content provider in the app that answers RecompLauncher alone. The owner chose the door: no permission, nothing for the player to set, and the saves stay private.
+
+**Not their file.** Their `RecompSaveDoor.java` is in a GPL-3.0 repository and carries no licence of its own. GPLv3 section 7 forbids PolyForm Noncommercial's field-of-use restriction, so it cannot go in this repo ([`LICENSING.md`](LICENSING.md) 4; CLAUDE.md rule 5). We write our own from the guide's description, without reading their source. (The owner, 2026-12-09: this repo has no commercial future; a store version would be a separate branched repo. That changes the commercial reason, not the licence conflict.)
+
+### What the guide asks of a door
+- A provider with authority `${applicationId}.recompsaves`, exported, with a `recomplauncher.saves` meta-data that names the save folders (`{files}`, `{data}` or `{external}`, then plain folder names, `;` between them).
+- A `<queries>` entry for package `com.recomplauncher.app`, so the app can check the caller.
+- Every request checked against RecompLauncher's package name and signing certificate; anything else gets nothing.
+- The launcher copies while the game is closed: before Play and after the player comes back.
+- Phone and PC sharing one save: `android_saves_shared: true` in the PC release's `recomplauncher.json`, with the same number of places, in the same order, as `saves`.
+
+### What is missing
+- **The request protocol itself** (the provider's paths, the calls RecompLauncher makes, how a file list and a file's bytes go back). The guide names the parts, not the wire format. Find it from a description: RecompLauncher's docs, its Discord, or a question to its author. Do not read their GPL file to get it.
+- **Only the saves.** The guide asks for the folder that holds the saves, not game data; ours, `game/`, also holds `DAT/` and the rest of the install. Our door can answer for `BISLPS*.DAT` alone, or the saves can move to a folder of their own (a change the PC side would have to share for `android_saves_shared`).
+- **RecompLauncher's signing certificate** to check against: its digest from a released RecompLauncher APK.
+- **The test:** a RecompLauncher on the Switch backs up a save, the save is deleted, RecompLauncher puts it back; and with `android_saves_shared`, a save made on the PC reaches the Switch.
+
+### First concrete step
+Get the door's protocol as a description (ask RecompLauncher's author, or find it in their docs) and write it into this entry.
+
+### Outcome
+_(2026-12-09) scheduled for v0.3.1; nothing built._
