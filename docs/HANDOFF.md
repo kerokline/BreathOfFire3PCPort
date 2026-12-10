@@ -25,7 +25,10 @@ last recorded at `a7c7a9e5`, [`STATUS.md`](STATUS.md) "Where we are"; not measur
 list --state merged`, 2026-12-08). **The Android round is on branch `android/round`, PR #335, open** (item 5). **Releases:** `v0.1.0-beta.1` (2026-11-09), `v0.1.0-beta.2`
 (2026-11-24) and `v0.1.1-beta.2` (2026-11-28) are published as pre-releases (`gh release list`, 2026-12-06). PR #304
 merged the notes for `v0.1.2-beta.2` and set the version to 0.1.2; **no `v0.1.2-beta.2` tag or release exists**
-(`git tag`, 2026-12-06), so everything merged after PR #297 is unreleased. **Since the last pass (`main` `428d07e0`,
+(`git tag`, 2026-12-06), so everything merged after PR #297 is unreleased. **The cut, 2026-12-09:** the next beta is
+`v0.1.2-beta.3` (notes [`releases/v0.1.2-beta.3.md`](releases/v0.1.2-beta.3.md)); tag the notes' merge, check the
+draft (R3: the signing step on the based PE, `make_exe.py --verify-only --based`, Defender on the based exe; the APK
+and the aarch64 tarball on a tag's run for the first time), then the owner publishes. **Since the last pass (`main` `428d07e0`,
 PR #319) `main` took** stage D of the wide-image round, with Y2b (PR #320, 2026-12-05), the truth pass of 2026-12-04
 (PR #321), the achievements draft and the RetroAchievements feasibility (PR #322), `Shisu_DrawModel`'s PSX twin read
 (PR #323), the x87 round (PR #324, with its lanes PR #325 and PR #326), the yield track's Y2c (PR #327) and Y2d (PR

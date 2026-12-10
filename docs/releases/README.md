@@ -296,7 +296,12 @@ releases after `v0.1.0-beta.2` raised the patch number and kept `beta.2`
 (`v0.1.1-beta.2`, PR #297; `v0.1.2-beta.2`, PR #304, notes only). The
 pre-release flag stays on until the owner says otherwise. The owner's call of
 2026-12-04: no beta until the wide-image round's stage D, the x87 rewrite
-and the native macOS ARM64 build land; then 1.0.
+and the native macOS ARM64 build land; then 1.0. Changed 2026-12-07: the
+next beta carries the Android app and does not wait for the macOS build
+([`../HANDOFF.md`](../HANDOFF.md) item 5). That beta is `v0.1.2-beta.3`
+(the owner's word, 2026-12-09: "close out the beta.3 release"), which holds
+the untagged `v0.1.2-beta.2`'s fixes; the macOS build goes in a later beta
+or in 1.0.
 The bundled Python's version and the wheels' versions are pinned in
 `tools/make_release.py` (`PYTHON_VERSION`, `WHEELS`) - change a pin and its
 sha256 together, each measured and compared with the publisher's own digest.
