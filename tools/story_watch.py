@@ -367,7 +367,7 @@ class Watch:
                 ('chests', self.names['chest']), ('passages', self.names['passage'])))))
         print('type a note and press Enter at any time; Ctrl+C stops.')
         t0 = time.time()
-        waiting = False
+        waiting = unreadable = False
         while not self.a.seconds or time.time() - t0 < self.a.seconds:
             if self.game is None:
                 pid = find_game()
@@ -380,10 +380,22 @@ class Watch:
                 waiting = False
                 self.game = ts.Game(pid)
                 self.last = None
+            first = self.last is None
             if not self.step():
+                if first:
+                    # Attached but nothing read: the addresses are not where this
+                    # build keeps them. Say so once, then try again in a while.
+                    if not unreadable:
+                        print('the game is running but its memory could not be read at the game\'s addresses '
+                              '(tools/proc_image.py places them); trying again every 5 s.', flush=True)
+                        unreadable = True
+                    self.game = None
+                    time.sleep(5)
+                    continue
                 print('the game closed.', flush=True)
                 self.game = None
                 continue
+            unreadable = False
             while not notes.empty():
                 self.note(notes.get())
             time.sleep(0.01)
