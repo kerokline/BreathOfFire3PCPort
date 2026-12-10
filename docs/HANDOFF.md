@@ -26,9 +26,9 @@ list --state merged`, 2026-12-08). **The Android round is on branch `android/rou
 (2026-11-24) and `v0.1.1-beta.2` (2026-11-28) are published as pre-releases (`gh release list`, 2026-12-06). PR #304
 merged the notes for `v0.1.2-beta.2` and set the version to 0.1.2; **no `v0.1.2-beta.2` tag or release exists**
 (`git tag`, 2026-12-06), so everything merged after PR #297 is unreleased. **The cut, 2026-12-09:** the next beta is
-`v0.3.0-beta.3` (notes [`releases/v0.3.0-beta.3.md`](releases/v0.3.0-beta.3.md)); tag the notes' merge, check the
-draft (R3: the signing step on the based PE, `make_exe.py --verify-only --based`, Defender on the based exe; the APK
-and the aarch64 tarball on a tag's run for the first time), then the owner publishes. **Then v0.3.1:** Android cloud saves through our own save door (IDEAS I78, the owner 2026-12-09). **Since the last pass (`main` `428d07e0`,
+`v0.3.0-beta.3` (notes [`releases/v0.3.0-beta.3.md`](releases/v0.3.0-beta.3.md)); tagged 2026-12-10 at `402ee11e` (the PR #351
+merge); release run 48455381930 passed every job, the APK and the aarch64 tarball on a tag's run for the first time,
+and R3 is proven (item 1). **Left: the owner publishes the draft.** **Then v0.3.1:** Android cloud saves through our own save door (IDEAS I78, the owner 2026-12-09). **Since the last pass (`main` `428d07e0`,
 PR #319) `main` took** stage D of the wide-image round, with Y2b (PR #320, 2026-12-05), the truth pass of 2026-12-04
 (PR #321), the achievements draft and the RetroAchievements feasibility (PR #322), `Shisu_DrawModel`'s PSX twin read
 (PR #323), the x87 round (PR #324, with its lanes PR #325 and PR #326), the yield track's Y2c (PR #327) and Y2d (PR
@@ -50,8 +50,7 @@ backlog worked through.
    (sections 3b to 3e and 9 for what ran). The
    `x86_64` and `linux-x86_64` presets build the based image, the `-based` presets are gone, a 64-bit tree configured
    with `BOF3X_BASED` OFF is refused, and the end proof passed on both systems (Windows 3e, the laptop 9.7);
-   [`STATUS.md`](STATUS.md) has the paragraph. **Left:** R3, a signed based PE, is proven by the next beta's release
-   run (call 9: jsign on the based PE, `make_exe.py --verify-only --based`, Defender). Stage C's open findings F1 to F5
+   [`STATUS.md`](STATUS.md) has the paragraph. **R3, a signed based PE: proven** (call 9) by release run 48455381930 of tag `v0.3.0-beta.3` (2026-12-10): jsign signed all six binaries; `make_exe.py --verify-only --based` read `build-x86_64/bof3x.exe` as `PE32+ based`, base `0x140000000`, certificate table present; on the owner's Windows desktop the draft's `win-x64.zip` gave `Valid`, timestamped, for `bof3x.exe`, `bof3x.dll` and `bof3x-launcher.exe` (`Get-AuthenticodeSignature`), and a Defender scan (`MpCmdRun -Scan -ScanType 3`) of the unzipped files found no threats. Stage C's open findings F1 to F5
    were all closed in stage D (stage D doc 1.2).
    - **Behind it:** stage A (PR #307), stage B (PRs #312, #315), stage C (PR #316;
      [`wide-image-stage-c.md`](wide-image-stage-c.md) section 11, "Stage C as run").

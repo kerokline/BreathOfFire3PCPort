@@ -584,7 +584,7 @@ exact PID at any `FATAL:` line, and no run raised one.
 |---|---|---|---|
 | R1 | A removal moves the 32-bit build (the `#else` trap of 1.3) | 1.3: the narrow branches are shared with i686 | WD0-c's "which builds compile it" column; i686 `codegen_same` after every unit |
 | R2 | Wine lacks `MEM_ADDRESS_REQUIREMENTS` or places the window differently, so the `win-x64` zip stops working for tier 1 players. **Retired for Wine 10 / Proton 10.0-4**: the window by WD0-p, the start-up's stack check by WD1-s (section 3b) | WD0-p under UMU-Proton 10.0-4 and Proton's wine | WD0-p's probe, before any of D1 |
-| R3 | The based PE trips the signing step or Windows Defender (memory "Defender and the launcher": local launcher builds were quarantined before) | not run: no based PE has been signed | WD1-w's release dry run; a signed based exe started on the desktop |
+| R3 | The based PE trips the signing step or Windows Defender (memory "Defender and the launcher": local launcher builds were quarantined before) | **proven 2026-12-10** by the `v0.3.0-beta.3` release run (item 9 of section 7) | WD1-w's release dry run; a signed based exe started on the desktop |
 | R4 | A player's beta.2 quicksave does not load in the based build | WC4-r and WC3-q load narrow takes PORTABLE in the based build at stage C's tips; not with beta.2's own files | WD1's gate 3 with takes made by the beta.2 binaries |
 | R5 | The references drift: a route change on `main` during the stage leaves no narrow build to re-record against | the round doc's rule | WD0-x copies the references once; a `main` change that moves a route is merged into the round only with the round's owner's word, and named |
 | R6 | Linux players' quicksaves never load EXACT (F1) | WC3-q | call 1's rule: by-name loading satisfies the requirement |
@@ -690,7 +690,7 @@ commit; one owner per file across both machines.
    leaves it.
 
 9. **R3, a signed based PE: proven by the next beta's release run** (the
-   owner, 2026-12-04). The signing secrets are the Azure Trusted Signing
+   owner, 2026-12-04). **Done 2026-12-10:** release run 48455381930 of tag `v0.3.0-beta.3` (2026-12-10): jsign signed all six binaries; `make_exe.py --verify-only --based` read `build-x86_64/bof3x.exe` as `PE32+ based`, base `0x140000000`, certificate table present; on the owner's Windows desktop the draft's `win-x64.zip` gave `Valid`, timestamped, for `bof3x.exe`, `bof3x.dll` and `bof3x-launcher.exe` (`Get-AuthenticodeSignature`), and a Defender scan (`MpCmdRun -Scan -ScanType 3`) of the unzipped files found no threats. The signing secrets are the Azure Trusted Signing
    identity's, not a binary's (`release.yml`'s "Sign the binaries" step),
    so the based exe needs none of its own. What is open is the file: jsign
    on the based PE, the signed layout check (`make_exe.py --verify-only
