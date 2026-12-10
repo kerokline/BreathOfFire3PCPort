@@ -28,7 +28,7 @@ merged the notes for `v0.1.2-beta.2` and set the version to 0.1.2; **no `v0.1.2-
 (`git tag`, 2026-12-06), so everything merged after PR #297 is unreleased. **The cut, 2026-12-09:** the next beta is
 `v0.3.0-beta.3` (notes [`releases/v0.3.0-beta.3.md`](releases/v0.3.0-beta.3.md)); tagged 2026-12-10 at `402ee11e` (the PR #351
 merge); release run 48455381930 passed every job, the APK and the aarch64 tarball on a tag's run for the first time,
-and R3 is proven (item 1). **Left: the owner publishes the draft.** **Then v0.3.1:** Android cloud saves through our own save door (IDEAS I78, the owner 2026-12-09). **Since the last pass (`main` `428d07e0`,
+and R3 is proven (item 1). **Published.** **2026-12-10: `v0.3.1-beta.3`** is a fix release for beta.3's 64-bit wide start (PR #354, notes [`releases/v0.3.1-beta.3.md`](releases/v0.3.1-beta.3.md)); the owner publishes its draft. **Then the next release:** Android cloud saves through our own save door (IDEAS I78, the owner 2026-12-09). **Since the last pass (`main` `428d07e0`,
 PR #319) `main` took** stage D of the wide-image round, with Y2b (PR #320, 2026-12-05), the truth pass of 2026-12-04
 (PR #321), the achievements draft and the RetroAchievements feasibility (PR #322), `Shisu_DrawModel`'s PSX twin read
 (PR #323), the x87 round (PR #324, with its lanes PR #325 and PR #326), the yield track's Y2c (PR #327) and Y2d (PR
