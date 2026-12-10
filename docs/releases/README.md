@@ -1,6 +1,6 @@
 # Releases: how one is cut
 
-**Status:** IN PROGRESS (2026-10-15; checked 2026-12-04: ten tags pushed, `v0.1.0-alpha.1` to `v0.1.1-beta.2`; the last published pre-releases are `v0.1.0-beta.2`, 2026-11-24, and `v0.1.1-beta.2`, 2026-11-28, each with the two Windows zips, the Linux tarball and three symbols zips; the notes `v0.1.2-beta.2.md` are merged (PR #304) and not tagged)
+**Status:** IN PROGRESS (2026-10-15; checked 2026-12-04: ten tags pushed, `v0.1.0-alpha.1` to `v0.1.1-beta.2`; the last published pre-releases are `v0.1.0-beta.2`, 2026-11-24, and `v0.1.1-beta.2`, 2026-11-28, each with the two Windows zips, the Linux tarball and three symbols zips; the notes `v0.1.2-beta.2.md` are merged (PR #304) and not tagged; 2026-12-09: `v0.1.2-beta.2` is folded into `v0.1.2-beta.3`, whose notes `v0.1.2-beta.3.md` carry its changes, and `v0.1.2-beta.2.md` stays as the record)
 
 A release is a zip a player unzips and runs: `bof3x-launcher.exe`,
 `bof3x.dll`, `bof3x.exe`, the Jukebox's `music-names.tsv`, the save
