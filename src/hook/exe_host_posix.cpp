@@ -960,6 +960,15 @@ void EngineMain(void* p) {
     run.code = ::Game_WinMain(hinstance, nullptr, line, show);   // 25
     GapWatch_Flush();
     Log("Engine_Main: Game_WinMain returned %d, the exit code", run.code);
+    // 26. What DllMain's DLL_PROCESS_DETACH does on Windows, which an ELF has
+    // no hook for (hook/dllmain.cpp): the recipe's end - `done` for a `quit`
+    // step, FAILED for any other step still current - then the WAV dump's
+    // close and the stack watch's exit line. Without it no recipe that quits
+    // the game ever logged `done` here, and input_run.py called every such
+    // route unfinished (2026-12-10, f9ExitMode and goodEnding).
+    InputScript_Stop();
+    WavDump_Stop();
+    StackWatch_Exit();
 }
 
 // An address inside this ELF, for its module (os::ModuleImage).

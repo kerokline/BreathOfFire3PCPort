@@ -9,6 +9,8 @@
 # recipe frame 0. BOF3X_LANG=en-US BOF3X_FILTER=point - play it back with the same
 # language, since text timing differs between them. F12 wrote the shots;
 # F1..F11, and any key that ended a pause, are `key KEY 0` steps.
+# The second F9, in the pause, is the owner's quit: the `quit` at the end makes
+# the game's exit the recipe's `done` (docs/widths-good-ending.md 3).
 hold start 2
 wait 36
 hold start 6
@@ -653,4 +655,4 @@ wait 150
 key f9 0   # recipe frame 37180
 wait 22
 key f9 0   # recipe frame 37202, paused
-wait 1
+quit
