@@ -1,6 +1,6 @@
 # Releases: how one is cut
 
-**Status:** IN PROGRESS (2026-10-15; checked 2026-12-04: ten tags pushed, `v0.1.0-alpha.1` to `v0.1.1-beta.2`; the last published pre-releases are `v0.1.0-beta.2`, 2026-11-24, and `v0.1.1-beta.2`, 2026-11-28, each with the two Windows zips, the Linux tarball and three symbols zips; the notes `v0.1.2-beta.2.md` are merged (PR #304) and not tagged; 2026-12-09: `v0.1.2-beta.2` is folded into `v0.3.0-beta.3`, whose notes `v0.3.0-beta.3.md` carry its changes, and `v0.1.2-beta.2.md` stays as the record)
+**Status:** IN PROGRESS (2026-10-15; checked 2026-12-04: ten tags pushed, `v0.1.0-alpha.1` to `v0.1.1-beta.2`; the last published pre-releases are `v0.1.0-beta.2`, 2026-11-24, and `v0.1.1-beta.2`, 2026-11-28, each with the two Windows zips, the Linux tarball and three symbols zips; the notes `v0.1.2-beta.2.md` are merged (PR #304) and not tagged; 2026-12-09: `v0.1.2-beta.2` is folded into `v0.3.0-beta.3`, whose notes `v0.3.0-beta.3.md` carry its changes, and `v0.1.2-beta.2.md` stays as the record; 2026-12-10: `v0.3.1-beta.3`, a fix release for beta.3's 64-bit start with a wide picture, PR #354)
 
 A release is a zip a player unzips and runs: `bof3x-launcher.exe`,
 `bof3x.dll`, `bof3x.exe`, the Jukebox's `music-names.tsv`, the save
@@ -305,6 +305,8 @@ number follows the beta number** (`v0.3.0-beta.3`, then `v0.4.0-beta.4`;
 the owner, 2026-12-09), so that each beta raises the version RecompLauncher
 compares, not only the pre-release part. `project(VERSION)` in
 `CMakeLists.txt` is set to the coming release's number in the notes' PR.
+A fix release between betas raises the patch number and keeps the beta
+number, as before: `v0.3.1-beta.3` (the owner, 2026-12-10).
 The bundled Python's version and the wheels' versions are pinned in
 `tools/make_release.py` (`PYTHON_VERSION`, `WHEELS`) - change a pin and its
 sha256 together, each measured and compared with the publisher's own digest.

@@ -1673,10 +1673,10 @@ literal	src/game/platform/d3d.cpp	0x5A5B21	1	constexpr std::uint32_t kMinFilterI
 literal	src/game/platform/d3d.cpp	0x5A5B34	1	constexpr std::uint32_t kMagFilterImm = 0x5A5B34;
 literal	src/game/platform/d_input.cpp	0x5C4828	1	constexpr rdata::Const kKeyboardGuid{0x5C4828};
 literal	src/game/platform/sound_sp.cpp	0x00400000	1	SetDw(world.sprite + 0x34, 0x00400000u); SetS16(world.sprite + 0x2E, 0xA0); Law(world.sprite, &l, &r, &full);
-literal	src/game/platform/widescreen.cpp	0x51097E	1	{0x51097E, 0x5C4240, &g_wide_lo, 0x5C4240},
-literal	src/game/platform/widescreen.cpp	0x510991	1	{0x510991, 0x5C423C, &g_wide_hi, 0x5C423C},
-literal	src/game/platform/widescreen.cpp	0x5109BB	1	{0x5109BB, 0x5C4234, &g_narrow_lo, 0x5C4234},
-literal	src/game/platform/widescreen.cpp	0x5109D2	1	{0x5109D2, 0x5C4230, &g_narrow_hi, 0x5C4230},
+literal	src/game/platform/widescreen.cpp	0x51097E	1	{0x51097E, 0x5C4240, kWideLo, 0x5C4240},
+literal	src/game/platform/widescreen.cpp	0x510991	1	{0x510991, 0x5C423C, kWideHi, 0x5C423C},
+literal	src/game/platform/widescreen.cpp	0x5109BB	1	{0x5109BB, 0x5C4234, kNarrowLo, 0x5C4234},
+literal	src/game/platform/widescreen.cpp	0x5109D2	1	{0x5109D2, 0x5C4230, kNarrowHi, 0x5C4230},
 literal	src/game/platform/widescreen.cpp	0x596920	1	{" ", 0x596920, &::MenuSlide_LeftOff170, 0x596926, -0x20, kLt},
 literal	src/game/platform/widescreen.cpp	0x596926	1	{" ", 0x596920, &::MenuSlide_LeftOff170, 0x596926, -0x20, kLt},
 literal	src/game/platform/widescreen.cpp	0x5989F0	1	{" ", 0x5989F0, nullptr, 0x598A08, 0x20, kGe},
@@ -1705,10 +1705,10 @@ literal	src/game/platform/widescreen.cpp	0x59B440	1	{" ", 0x59B440, &::MenuWin_S
 literal	src/game/platform/widescreen.cpp	0x59B446	1	{" ", 0x59B440, &::MenuWin_SlideOutLeft, 0x59B446, -0x20, kLt},
 literal	src/game/platform/widescreen.cpp	0x59C130	1	{" ", 0x59C130, &::MasterWin_SlideOut, 0x59C136, -0x20, kLt},
 literal	src/game/platform/widescreen.cpp	0x59C136	1	{" ", 0x59C130, &::MasterWin_SlideOut, 0x59C136, -0x20, kLt},
-literal	src/game/platform/widescreen.cpp	0x5C4230	2	{0x5109D2, 0x5C4230, &g_narrow_hi, 0x5C4230},
-literal	src/game/platform/widescreen.cpp	0x5C4234	2	{0x5109BB, 0x5C4234, &g_narrow_lo, 0x5C4234},
-literal	src/game/platform/widescreen.cpp	0x5C423C	2	{0x510991, 0x5C423C, &g_wide_hi, 0x5C423C},
-literal	src/game/platform/widescreen.cpp	0x5C4240	2	{0x51097E, 0x5C4240, &g_wide_lo, 0x5C4240},
+literal	src/game/platform/widescreen.cpp	0x5C4230	2	{0x5109D2, 0x5C4230, kNarrowHi, 0x5C4230},
+literal	src/game/platform/widescreen.cpp	0x5C4234	2	{0x5109BB, 0x5C4234, kNarrowLo, 0x5C4234},
+literal	src/game/platform/widescreen.cpp	0x5C423C	2	{0x510991, 0x5C423C, kWideHi, 0x5C423C},
+literal	src/game/platform/widescreen.cpp	0x5C4240	2	{0x51097E, 0x5C4240, kWideLo, 0x5C4240},
 literal	src/game/psx_rest_callees.h	0x6BEA04	1	constexpr U kBackdropPairs = 0x6BEA04;
 literal	src/game/psx_rest_callees.h	0x6C3A40	1	constexpr U kClutRowsEnd = 0x6C3A40;
 literal	src/game/psx_rest_callees.h	0x6C9F40	1	constexpr U kTexCacheEnd = 0x6C9F40;

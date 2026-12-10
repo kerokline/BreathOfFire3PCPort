@@ -99,20 +99,30 @@ static_assert(rule::SlideMap(390, 53) == 443 && rule::SlideMap(-70, 53) == -123 
 static_assert(rule::ShadeMap(0, 53) == -53 && rule::ShadeMap(220, 53) == 273 && rule::ShadeMap(400, 120) == 520 &&
                   rule::ShadeMap(10, 0) == 10 && rule::ShadeMap(410, 0) == 410, "area 172's shade map");
 
-float g_wide_lo = -200.0f, g_wide_hi = 520.0f;     // set by Widescreen_Inject when wide; named only once patched
-float g_narrow_lo = -50.0f, g_narrow_hi = 370.0f;
+// The four range floats: set by Widescreen_Inject when wide; named only once
+// patched. The patch writes their address into a 4-byte operand, so in the
+// based build they lie in the room of ours (docs/based-image-census.md 10.3),
+// as g_slides does; a plain static of the executable lies above the window
+// and Low32 refuses it (v0.3.0-beta.3, the owner's 16:9 start, 2026-12-10).
+// Taken at the first ask, whatever the order of the files' initialisers.
+enum : unsigned { kWideLo, kWideHi, kNarrowLo, kNarrowHi, kRangeCount };
+float* Ranges() {
+    static BOF3_IN_WINDOW(float[kRangeCount], ranges, {-200.0f, 520.0f, -50.0f, 370.0f});
+    return ranges;
+}
 
 struct Site {
-    U at;          // the 4-byte operand of an fcomp dword ptr [mem] in 0x510780
-    U rdata;       // the .rdata float it names in the original
-    float* ours;   // the copy it names when the view is wide
-    U now;         // the address it names in this build (Widescreen_RangeOperand): rdata, or ours once patched
+    U at;            // the 4-byte operand of an fcomp dword ptr [mem] in 0x510780
+    U rdata;         // the .rdata float it names in the original
+    unsigned which;  // the copy it names when the view is wide: Ranges()[which]
+    U now;           // the address it names in this build (Widescreen_RangeOperand): rdata, or ours once patched
+    float* ours() const { return &Ranges()[which]; }
 };
 Site g_sites[] = {
-    {0x51097E, 0x5C4240, &g_wide_lo, 0x5C4240},       // fcomp [-200.0], wide x range, low
-    {0x510991, 0x5C423C, &g_wide_hi, 0x5C423C},       // fcomp [520.0], wide x range, high
-    {0x5109BB, 0x5C4234, &g_narrow_lo, 0x5C4234},     // fcomp [-50.0], narrow x range, low
-    {0x5109D2, 0x5C4230, &g_narrow_hi, 0x5C4230},     // fcomp [370.0], narrow x range, high
+    {0x51097E, 0x5C4240, kWideLo, 0x5C4240},       // fcomp [-200.0], wide x range, low
+    {0x510991, 0x5C423C, kWideHi, 0x5C423C},       // fcomp [520.0], wide x range, high
+    {0x5109BB, 0x5C4234, kNarrowLo, 0x5C4234},     // fcomp [-50.0], narrow x range, low
+    {0x5109D2, 0x5C4230, kNarrowHi, 0x5C4230},     // fcomp [370.0], narrow x range, high
 };
 
 // The menu boxes that slide off the screen's edge - the field menu's time
@@ -370,7 +380,7 @@ U Widescreen_RangeOperand(unsigned at) {
 
 float Widescreen_RangeValue(unsigned at) {
     for (const Site& s : g_sites)
-        if (s.at == at) return *s.ours;
+        if (s.at == at) return *s.ours();
     bof3::Fatal("widescreen: 0x%X is not one of DIV-0041's area-map range operands", at);
 }
 
@@ -447,13 +457,13 @@ void Widescreen_Inject() {
     if (columns == 0) return;
     // What the culls, the inset and the staging go by: the picture's columns, but 16:9's under the 16:10 picture.
     const U logic = Widescreen_LogicColumns();
-    g_wide_lo = rule::RangeLo(-200.0f, logic);
-    g_wide_hi = rule::RangeHi(520.0f, logic);
-    g_narrow_lo = rule::RangeLo(-50.0f, logic);
-    g_narrow_hi = rule::RangeHi(370.0f, logic);
+    Ranges()[kWideLo] = rule::RangeLo(-200.0f, logic);
+    Ranges()[kWideHi] = rule::RangeHi(520.0f, logic);
+    Ranges()[kNarrowLo] = rule::RangeLo(-50.0f, logic);
+    Ranges()[kNarrowHi] = rule::RangeHi(370.0f, logic);
     for (Site& s : g_sites) {
         std::uint8_t expected[4], replacement[4];
-        const U ours = Low32(s.ours);
+        const U ours = Low32(&Ranges()[s.which]);   // a float of ours in the room, not a function
         std::memcpy(expected, &s.rdata, 4);
         std::memcpy(replacement, &ours, 4);
         if (bof3::PatchBytes("Widescreen", s.at, expected, replacement, 4)) s.now = ours;
@@ -506,8 +516,8 @@ void Widescreen_Inject() {
     bof3::Log("DIV-0041    widescreen: %u columns a side (%u x 240), culls and staging at %u; terrain cull [%.0f, %.0f]; area-map frame ranges "
               "[%.0f, %.0f] and [%.0f, %.0f]; menu backdrop %u pair(s) more a side; cell inset asked %u lower a side "
               "(ceil(columns / 20)), applied %u%s (BOF3X_WIDE, BOF3X_WIDE_TERRAIN, BOF3X_WIDE_INSET)",
-              columns, 320 + 2 * columns, logic, Widescreen_TerrainLo, Widescreen_TerrainHi, g_wide_lo, g_wide_hi, g_narrow_lo,
-              g_narrow_hi, g_backdrop_pairs, inset_asked, g_inset_columns,
+              columns, 320 + 2 * columns, logic, Widescreen_TerrainLo, Widescreen_TerrainHi, Ranges()[kWideLo], Ranges()[kWideHi], Ranges()[kNarrowLo],
+              Ranges()[kNarrowHi], g_backdrop_pairs, inset_asked, g_inset_columns,
               g_inset_columns >= kLargestInset ? " - the original's largest inset is 6, so the whole 28-column ring is walked"
                                                : "");
 }
