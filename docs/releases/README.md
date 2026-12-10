@@ -1,6 +1,6 @@
 # Releases: how one is cut
 
-**Status:** IN PROGRESS (2026-10-15; checked 2026-12-04: ten tags pushed, `v0.1.0-alpha.1` to `v0.1.1-beta.2`; the last published pre-releases are `v0.1.0-beta.2`, 2026-11-24, and `v0.1.1-beta.2`, 2026-11-28, each with the two Windows zips, the Linux tarball and three symbols zips; the notes `v0.1.2-beta.2.md` are merged (PR #304) and not tagged; 2026-12-09: `v0.1.2-beta.2` is folded into `v0.1.2-beta.3`, whose notes `v0.1.2-beta.3.md` carry its changes, and `v0.1.2-beta.2.md` stays as the record)
+**Status:** IN PROGRESS (2026-10-15; checked 2026-12-04: ten tags pushed, `v0.1.0-alpha.1` to `v0.1.1-beta.2`; the last published pre-releases are `v0.1.0-beta.2`, 2026-11-24, and `v0.1.1-beta.2`, 2026-11-28, each with the two Windows zips, the Linux tarball and three symbols zips; the notes `v0.1.2-beta.2.md` are merged (PR #304) and not tagged; 2026-12-09: `v0.1.2-beta.2` is folded into `v0.3.0-beta.3`, whose notes `v0.3.0-beta.3.md` carry its changes, and `v0.1.2-beta.2.md` stays as the record)
 
 A release is a zip a player unzips and runs: `bof3x-launcher.exe`,
 `bof3x.dll`, `bof3x.exe`, the Jukebox's `music-names.tsv`, the save
@@ -298,10 +298,13 @@ pre-release flag stays on until the owner says otherwise. The owner's call of
 2026-12-04: no beta until the wide-image round's stage D, the x87 rewrite
 and the native macOS ARM64 build land; then 1.0. Changed 2026-12-07: the
 next beta carries the Android app and does not wait for the macOS build
-([`../HANDOFF.md`](../HANDOFF.md) item 5). That beta is `v0.1.2-beta.3`
-(the owner's word, 2026-12-09: "close out the beta.3 release"), which holds
-the untagged `v0.1.2-beta.2`'s fixes; the macOS build goes in a later beta
-or in 1.0.
+([`../HANDOFF.md`](../HANDOFF.md) item 5). That beta is `v0.3.0-beta.3`
+(the owner, 2026-12-09), which holds the untagged `v0.1.2-beta.2`'s fixes;
+the macOS build goes in a later beta or in 1.0. **From beta.3 on, the minor
+number follows the beta number** (`v0.3.0-beta.3`, then `v0.4.0-beta.4`;
+the owner, 2026-12-09), so that each beta raises the version RecompLauncher
+compares, not only the pre-release part. `project(VERSION)` in
+`CMakeLists.txt` is set to the coming release's number in the notes' PR.
 The bundled Python's version and the wheels' versions are pinned in
 `tools/make_release.py` (`PYTHON_VERSION`, `WHEELS`) - change a pin and its
 sha256 together, each measured and compared with the publisher's own digest.

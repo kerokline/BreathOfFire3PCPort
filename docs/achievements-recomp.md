@@ -303,7 +303,7 @@ version then counts as the release, after every beta). The rolling build's
 tag is `latest`, which reads as 0.0.0: no `>=` line matches it, and a bare
 `latest` alternative does (a bare word compares the first three numbers).
 The line matches `beta.3` whether its tag is `v0.1.1-beta.3` or
-`v0.1.2-beta.3`, and not `beta.2`, which fires no events. Not seen in
+`v0.3.0-beta.3`, and not `beta.2`, which fires no events. Not seen in
 RecompLauncher itself.
 
 **Runs 2026-12-09** (Windows, 64-bit, Test Mode): `bunyanHouseChoppingMiniGame`
