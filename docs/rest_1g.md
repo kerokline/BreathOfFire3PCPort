@@ -532,6 +532,52 @@ the extents read here.
 
 ## 12. The fishing records' fields (2026-11-08)
 
-From the US fishing overlay and the group's code. Rod: `+0` cast speed, `+1`
-sweep, `+2` distance, `+3` cursor size, `+4..+6` speeds, `+7` the held-reel
-speed, `+8` / `+9` the snap values. Lure: `+0`, `+4`, `+8` float rates.
+From the US fishing overlay and the group's code. Rod: `+0` the cast meter's
+step, `+1` its motion, `+2` distance, `+3` the box's size, `+4..+7` the box's speeds, `+8` /
+`+9` the snap and break waits. Lure: `+0`, `+4`, `+8` float rates.
+
+**The box and the arrow** (corrected 2026-12-09; the first reading called `+3`
+a cursor and `+7` a held-reel speed). While a fish is on the line
+(`Fish_Hooked`, `FishingPanel_S4Run` and the mark `EffectKind0C_Aim`, which
+effect record 5 runs), the panel draws an **arrow**, the fish's tension (its
+`+0xA`, -0x30..0x30), and a **box**, the bar the player keeps around the arrow.
+The box's word `+0x30` in record 5 is its centre: the mark is drawn from
+`+0x30 - 4 * [+3] + 0xAD`, `([+3] + 3) * 8` wide, and the arrow at
+`+0xA + 0xB9`, so the two meet when `+0x30` equals the tension. Each frame
+`+0x30` moves by record 5's `+0x10`, held to `4 * [+3] - 0x24 .. (9 - [+3]) * 4`.
+The fish is drawn in while the tension is above `+0x30`.
+
+- `+0`, `+1`: the cast's power meter (`EffectKind03_Start` / `_Fade`), a
+  level 0..0xFF drawn as a bar. `+0` (unsigned) is its step a frame; 0 stops
+  it. `+1` is its motion: 0 up and down between 0 and 0xFF, 1 up to 0xFF and
+  back to 0 at once, 2 speeding up by `+0` a frame and bouncing off 0xFF until
+  it stops at 0. Any other value: the meter does not move.
+- `+2` (unsigned): the cast's distance. The lure's rise is
+  `[+2] * meter / 255 + 8` (`EffectKind05_Start`, record 2's `+0xC` the meter).
+- `+3`: the box's half-width less 3 (in steps of 4 pixels a side). It also
+  sets the window `Fish_Hooked` tests (`+0x30` -/+ 4 * ([+3] + 3)), the
+  arrow's tug on a reel press (`0xFE - [+3]` into the fish's `+0x1C`), the
+  blink of a held reel (`3 >> [+3]` of `Frame_Counter`), and the box's travel.
+- `+4..+7` (signed bytes): the values `FishingPanel_S4Run` writes to record 5's `+0x10`, the
+  box's speed, by the pad (`0x20` the reel button; `0xC000` left or down,
+  `0x3000` up or right, `docs/controls.md`'s bits):
+
+  | Byte | Written when |
+  |---|---|
+  | `+4` | the reel button held, no direction held |
+  | `+5` | the frame left or down is pressed. It stays for 8 frames (the fish's `+9` counts them), then `+0x10` is 0 while the direction stays held |
+  | `+6` | up or right held. The fish's `+0x1C` is set to 0, so the reel's tug stops |
+  | `+7` | the reel button pressed or held while left or down is held and its 8 frames are not out (`FishingPanel_S4Pose`); after them, `+4` |
+
+  With no input `+0x10` is 0, and the mark moves itself by -1 or 1 a frame
+  toward the arrow after the arrow is outside its margin for 15 frames.
+  Which way each byte moves the box is the sign of the rod's value: not
+  measured here.
+- `+8` (unsigned): frames the tension stays above the window before `Fish_Chance` may
+  snap the line (only while `+0x10` is negative and the fish moves).
+- `+9` (unsigned): frames below the window before `Fish_Chance` may let the fish go.
+
+Read from the code (`src/game/field/fishing_panel.cpp` `FishingPanel_S4Run`,
+`FishingPanel_S4Pose`, `FishingPanel_S4Blink`, `Fish_Hooked`;
+`src/game/effect/effect_kind_0f.cpp` `EffectKind03_Start`, `EffectKind03_Fade`,
+`EffectKind05_Start`, `EffectKind0C_Aim`), not played.
