@@ -463,7 +463,7 @@ void Widescreen_Inject() {
     Ranges()[kNarrowHi] = rule::RangeHi(370.0f, logic);
     for (Site& s : g_sites) {
         std::uint8_t expected[4], replacement[4];
-        const U ours = Low32(s.ours());
+        const U ours = Low32(&Ranges()[s.which]);   // a float of ours in the room, not a function
         std::memcpy(expected, &s.rdata, 4);
         std::memcpy(replacement, &ours, 4);
         if (bof3::PatchBytes("Widescreen", s.at, expected, replacement, 4)) s.now = ours;
