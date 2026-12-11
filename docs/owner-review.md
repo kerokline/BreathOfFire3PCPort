@@ -50,6 +50,29 @@ hand, so they are approximate.
 - **Some harness roots were deleted** (`b_rc`, `abj`, `abu`, `g_d321`: the rows say so). Those sheets must be
   made again before you can look at them, or the row can be retired by a look in play.
 
+## 2026-12-11, owed items found only in session notes
+
+Gathered when the session notes were moved into the docs: things the owner said they would do, or
+that were left for their look, that no row here carried. Each was checked against this list and the doc
+named; the items those notes held that are done since (the `orig5` re-record, `fusionEarly`'s play, the
+box set's song names in `data/music-names.tsv`, the empty save slot's label and the Western u16 fields,
+fight 34's save and trial switch, issues #163 and #190, both closed) are not listed. Issue #190 (the gene
+window crash) closed 2026-11-22 unreproduced; its analysis, for a recurrence, is
+[`stale-overlay-state.md`](stale-overlay-state.md)'s.
+
+- **Two saves for the every-door sweep** (Record; [`door-sweep.md`](door-sweep.md) 4b, the owner's word
+  of 2026-10-25): a save standing in area 54 after the rocket arrival, and a save on the boat in the
+  stretch of play before the teleporter replaces it, for sailing into the Middle Sea (area 121). Save
+  there (F12 or a diary save); the save goes into `tools/recipe_saves/` as the sweep's donor.
+- **A save for the solo-character mode's one-on-one series** (Record;
+  [`solo-character-combat.md`](solo-character-combat.md) 12): a save in chapter 5 in area 79 before the
+  series' first bout (before "Take your places please!"). With it the champion's win and the rest of the
+  series can be proved; today the win is argued from the code only. Fight 22 has no save that reaches it
+  either (section 15). (Mikba, fight 34, has one since: the owner's `mikbaFight`, section 14.)
+- **F6 / F7 on screen** (Eye; DIVERGENCE.md's quicksave entry): whether a quicksave or quickload shows its
+  confirmation line ("Quicksave OK", "Quickload", a refusal) in play. The ledger says the line reaches
+  the log only while our back buffer is in use, as F12's "Save OK" does.
+
 ## 2026-11-29, tails and wings behind furniture, feet whole (branch `fix/layering-opaque-box`, merged as PR #303, 2026-11-30)
 
 [`layering-opaque-box.md`](layering-opaque-box.md), DIV-0071's amendment. Built and checked in captures at

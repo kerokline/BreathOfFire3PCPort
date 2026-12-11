@@ -364,6 +364,36 @@ checked against; sample A alone 84%, which agrees with the validation's
 84.6%. The fixes were made on sample A, so its after-fix 30 of 31 is not
 a measurement; sample B is.
 
+## 5a. Areas the owner identified
+
+The faerie village above is the first of several areas whose meaning in
+play came from the owner, not from the code. They are game facts in the
+owner's words, kept apart from what was measured. Before asking what an
+area is, look it up in the sibling's `names/places.toml` (the developers'
+map names; the sibling marks the dev labels and the English as hypothesis)
+and `data/save-names.tsv`; describe a disc string in romaji or translation
+here rather than pasting it.
+
+| Area | The owner's identification | Where it is written up |
+|---|---|---|
+| 75 | The rope pull: the other puller is on the player's side, and the pulls must stay in time or the rope snaps. The owner's name for that side is **pullingPartner** (not "rival", not "other"), 2026-11-24 | `Area75_PartnerPress` and the partner's counter, [`area_w1f.md`](area_w1f.md) 1.1; the no-fail switch, [`cheats.md`](cheats.md) 7 |
+| 104 | The race against the tides to the legendary mariner's home; the gauge is the boat engine's stamina; the four puffs are steam from the funnel, not a wake (2026-12-03, two screenshots; the disc's label is "time attack") | [`area_w2e.md`](area_w2e.md) 3; the names followed the same day |
+| 111 | Reached from the container ship (area 86); leads to Relay Point A and the antenna alignment minigame. Its 7 x 7 grid is the three-platform sliding game, the owner's name **slidingPlatforms** (not "blocks", not "puzzle grid"), 2026-11-24. The owner remembers an item in the middle, the area's text a door-switch terminal: unresolved. A separate four-button, four-platform game is nearby (perhaps area 112, not read) | [`area_w2f.md`](area_w2f.md) 1.2 |
+| 175..185 | The faerie village (the developers' "community") | above, R0008 / R0011 |
+| 189 | The Desert of Death | `data/save-names.tsv` |
+
+**Angel Tower** is measured, not the owner's: from the every-door sweep's
+link map (the world map's entry, area 88), areas 82 (the entrance), 84 and
+83 (the interior, no messages; 83 holds the pit room, whose pit links to 85)
+and 85 (below the pit: its enemy table is Garr alone, and 83 is its one
+link). Area 85 was called "the top" until 2026-11-24, when the enemy table
+and link lists were read. The investigation of the PlayStation ledge skip
+the owner showed in a video is on the unmerged branch
+`gameplay/angel-tower-skip` (`docs/angel-tower-ledge.md` there, which
+still says "the top"): measured and unexplained, every placement function
+and table the same on PSX, PSP and PC; its next step is the crafted save on
+the PlayStation ([`psx-twin-check.md`](psx-twin-check.md) 3a).
+
 ## 6. The boot-resident 891, from their tables
 
 `boot_tables.tsv` / `boot_members.tsv`: each boot-resident start's

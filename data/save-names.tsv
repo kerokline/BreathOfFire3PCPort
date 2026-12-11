@@ -169,9 +169,9 @@ area	77	Lighthouse				cited	../BreathOfFire3Recomp/names/places.toml id 77 en "L
 area	79	Contest of Champions - arena (Claw, Patrio)				measured	enemy table (AREA079.DAT, en-US names) and the link lists (Area_Descriptors +0x20, BOF3.exe), read 2026-11-24: Claw, Cawer, Patrio, Dodai; links 78, 80, 81
 area	80	Contest of Champions - arena (Garr)				measured	enemy table (AREA080.DAT, en-US names) and the link lists (Area_Descriptors +0x20, BOF3.exe), read 2026-11-24: Garr alone; links 79
 area	81	Contest of Champions - arena (Emitai)				measured	enemy table (AREA081.DAT, en-US names) and the link lists (Area_Descriptors +0x20, BOF3.exe), read 2026-11-24: Emitai and two Golems; links 79
-area	82	Angel Tower - entrance				cited	memory/angel-tower-areas.md ("82 (entrance)"); link 88 -> 82 measured
+area	82	Angel Tower - entrance				cited	docs/labelling-pass.md 5a ("areas 82 (the entrance)"); link 88 -> 82 measured
 area	83	Angel Tower - block room				cited	tools/recipe_saves/README.md:24 ("Angel Tower's block room (AREA083)"); docs/DIVERGENCE.md:5812
-area	84	Angel Tower - inside				cited	memory/angel-tower-areas.md ("84 and 83 (interior")
+area	84	Angel Tower - inside				cited	docs/labelling-pass.md 5a ("84 and 83 (the interior")
 area	85	Angel Tower - below the pit (Garr fight)				measured	enemy table (AREA085.DAT, en-US names) and the link lists (Area_Descriptors +0x20, BOF3.exe), read 2026-11-24: Garr alone; its one link is area 83, the pit room (docs/angel-tower-ledge.md). Was "top" until 2026-11-24
 area	86	Container ship				cited	../BreathOfFire3Recomp/names/areas.toml AREA086 "Container Ship"
 area	87	World map - Rhapala Region				measured	game/game/DAT/en-US.AREA087.DAT msg 0 "Rhapala Region"

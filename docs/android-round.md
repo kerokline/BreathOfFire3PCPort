@@ -991,7 +991,9 @@ equal to its own side's live run on every tick.
 | Linux at k 2 to the Switch at k 3 | `combat`, 900 | (k differs) | equal, 1,792 ticks |
 
 The coordinator ran `quicksave_check.py cross` again on one row of each
-direction with the same result.
+direction with the same result. As for proof 1, the runners are scratch
+scripts, not committed: `D:\bof3x-runs\android\n2-scratch\n3\qs\run2.sh`
+(the Switch's side) and `wsl_qs.sh` beside it (the Linux side).
 
 - **The exact load in one process runs on the Switch** (`quicksave_check.py
   inproc`: the 300 ticks after the restore equal the 300 after the take, on

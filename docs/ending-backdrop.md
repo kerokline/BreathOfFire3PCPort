@@ -31,6 +31,13 @@ the intro's camera pull-back 2,300..2,700; the roll follows.
 The chapter's party is placed by the chapter, not the save: Rei, Ryu, Nina
 and Momo stand on the dune whatever the donor save's party.
 
+The method is not the ending's: for any chapter-driven scene, craft the
+save (chapter byte, state 0, checksum) rather than hunt for a route, since
+state 0 runs the chapter's Start and the Start does its own placement.
+Chapter 17 worked at the first try. Run it from a launcher copy in a scratch
+folder (`bof3x-launcher.exe`, `bof3x.dll`, `bof3x.exe`) with
+`--slot0-shared` when another session's game is up.
+
 ## 2. What draws it
 
 Measured on the captures (every row of the sky and the far dunes

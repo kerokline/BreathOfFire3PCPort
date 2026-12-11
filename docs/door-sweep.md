@@ -243,6 +243,16 @@ map (92.2 / 92.4 in section 4).
 | 121.7 | Plain run: the `goto` into 121 came from area 104 with 104's message open (mode 4). Tap run: 121.6, 121.7 and 121.8's door to 104 completes, and area 104's script sends the party back to 121 (mode 2). | measured; owner: area 121 (Middle Sea, map 7) is an event area too, sailed into from the world map, returning the player to the world map at once | Not a free door for the sweep. **To record (owner, 2026-10-25):** a save on the boat, in the window before the teleporter replaces it - the owner tried the Dock (area 128) from a chapter 6 craft (no boat), a chapter 9 craft (the boat, but it will not start) and the chapter 14 `adult_ryu` craft (past the boat's use), so only a save from the right stretch of play sails into 121. Listed with the area 54 rocket route. |
 | 122.0 | Nothing of area 122's own: the plain run's `goto` came from area 104 in mode 4. In the tap run the `goto` came from 121 in mode 2 and the door reached area 45 in mode 2 on both installs, no taps. | measured; area 122 has no code (`area_w3b.md`); owner: working out area 122 ("kenju A045") themselves | None for the sweep; what a player meets there is the owner's to say. |
 
+**The donor saves.** The direct form crafts position only, never story
+state, so the area 54 and area 121 doors cannot be driven honestly without a
+real save, and only play reaches those points. When the owner is at either
+one, the ask is a save there (F12 or a diary save), copied into
+`tools/recipe_saves/` under a route name and given to the sweep as its
+donor. For reading a save's party: the child-era member ids are the roster
+order, Ryu 0, Nina 1, Garr 2, Teepo 3, Rei 4, Momo 5, Peco 6; adult Ryu is
+7 and adult Nina 8 (read from the owner's chapter 9 saves through
+`Party_Join` and `Character_IndexById`, 2026-10-25).
+
 **The re-runs** (root `door135`, worktree build of this branch, `--speed 4`,
 48 doors planned in the six areas, none shadowed):
 

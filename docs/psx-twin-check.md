@@ -65,6 +65,20 @@ before the compares, the leader's record against record 0), and that order
 is what survives: a `andi 0xF0` before the range test is the same bug
 however the compares are spelt.
 
+**What the overlay reload hides (2026-10-07).** Matching logic is not
+matching state. The PlayStation's enemy objects (`0x801EB5A0`, stride
+`0x118`) sit inside `BATTLE.EMI#3`'s file image (`0x801D0C00..0x801ED93F`,
+md5 `8a80230e`, all zeros there), which is read from disc over the field
+overlay at every battle entry; the PC's (`0x93B960`) are `.bss`, zeroed once
+at process start, and `BattleEnemy_ClearStates` clears only bytes `+0..+4`
+at a fight's end. So anything the PlayStation "resets by reload" persists on
+the PC. Found behind the owner's Volt report: the AI row-done byte `+0xF1`
+(PSX `+0xE1`) stayed set from an earlier fight, the logic matched the twin
+line for line, and the verdict was the port's (DIV-0082,
+[`battle_sprites.md`](battle_sprites.md) 3). For an "enemy behaves so on the
+first fight only / on some slots only" report, suspect object bytes outside
+the spawn's clear list before suspecting the logic.
+
 ## 3. Where things are
 
 | | |
@@ -74,6 +88,41 @@ however the compares are spelt.
 | Battles | the `BIN/BATTLE/*.EMI` and `BIN/BOSS/BOSS*.EMI` - the boss overlays repeat the battle engine's code (47 copies of one block showed up in a disc-wide scan), so a scan over the whole image is noise there |
 | Areas | `BIN/WORLDnn/AREAnnn.EMI`; the PC's `DAT/AREAnnn.DAT` sections are mostly byte-identical to them ([`DAT_CONTAINER.md`](DAT_CONTAINER.md)), so a *data* question (a cell plane, a table) can be read on the PC side |
 | Names | `../BreathOfFire3Recomp/names/places.toml` (the areas, with the developers' map names), `names/*.toml`, `symbols.toml`; `docs/PC_PORT_CROSS_REFERENCE.md` there |
+
+## 3a. When reading is not enough: run the PlayStation
+
+Some questions are about what the PlayStation *draws*, not what its code
+says. The sibling's Mednafen oracle (`../BreathOfFire3Recomp/tools/mednafen_ctl.py`)
+answers them:
+
+- **A PC save on a PlayStation card.** A PC recipe save's `0x10B0`-byte
+  block drops into a JP memory card at `slot * 0x2000 + 0x200`, its checksum
+  at `+0x70` unchanged (`tools/save_convert.py pc2psx` does it;
+  [`layering-opaque-box.md`](layering-opaque-box.md) 8 used it).
+  `mednafen_ctl.py launch --card X` overwrites the sibling's JP cards: back
+  them up first and put them back after.
+- **A crafted save keeps the parent's scenario block** (Mednafen, JP and US
+  discs, 2026-10-26). A save crafted the way the PC recipe saves were (the
+  scenario bytes at `+0x08` zeroed, "state 2, run 0, step 0") loads with the
+  leader walking up and down 16- and 24-unit steps freely; the real rules
+  come back only after a link transition. Keeping the parent save's whole
+  scenario block and changing only `+0x24` (area), `+0x27` (facing) and
+  `+0x28` / `+0x2C` (x, z) loads straight into the real rules. The first
+  Angel Tower trial "walked onto" the walkway this way and looked like a
+  PlayStation-only walk difference; it was the crafted save. Before trusting
+  a walk or placement result, test the ring step: from (56.5, 48.5) in area
+  83 the leader must not reach z 49.5. (The trial's RAM reader, with the US
+  disc's +4 shift, and its waypoint walker were scratch scripts, not in
+  `tools/`; worth moving there if the oracle is used again - IDEAS I52.)
+- **A save state holds the VRAM.** That settled issue 191: the rectangle
+  was empty on the PlayStation (D405).
+
+A "data or engine" question can be split without the emulator (issue 142,
+D360): a US-disc install drew the same frames (so not the data), the twin
+map called the JP / US path exact (so not the engine's logic), and then an
+upload log showed the drawn frame could not be the entry's. The PlayStation
+GPU samples VRAM at each draw; the PC's `D3d_CellTexture` cache keys on the
+cell records and the CLUT, so it kept a stale composition (DIV-0181).
 
 ## 4. Done so far
 

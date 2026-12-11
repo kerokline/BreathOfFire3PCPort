@@ -176,7 +176,10 @@ the same kind of noise falling where the pair happened to agree, not yet
 measured down to its bytes (section 5). So: **record references and run
 checks with the machine quiet**, as the frame hash's always were, and read a
 reported page that is also in the `--noise` list as noise until a dump says
-otherwise.
+otherwise. The next day (2026-10-05) a check run while a wave's agents were
+building showed the references disagreeing on 117 pages and ours
+"differing" on 15; the same check on a quiet machine was identical. Never run
+a live check beside builds.
 
 **A skip list that only adds ranges (2026-10-11).** A page's hash depends on
 the skip list only where a range lies on it, so a run hashed under a list
@@ -279,7 +282,9 @@ is no longer needed for these two; it still holds for a hosted side under
 `--original "*"` (Capcom's WinMain keeps its skip) and for whatever a busy
 machine does that is not yet named. The pages two runs of one build split
 on a quiet machine too (`0x6C3000`'s texture cache, section 6) are not
-this.
+this. A page's name in a diff lists the page's first symbols, not the bytes
+that moved: the older sections' "sound page" `0x7DE000` is these two
+classes, not sound.
 
 **The method, for a difference that will not recur.** A hash file holds a
 hash a page, not bytes, and a dump needs the difference to happen again at
@@ -354,6 +359,17 @@ of the same tick as three runs of bytes a tick behind.
   was identical to ours at `4962b89`. **From `BOF3SH3` on (2026-10-10) the
   hash names those pointers by their text** (section 7), so an overlay pair
   is meant to outlive builds too; that is measured offline and owed live.
+- **Chinese against Chinese is the primary A/B** (the owner's decision,
+  2026-10-04 evening): no language overlay, so no keep list and no DLL
+  pointers in the tables, and the pairs outlive builds. English stays a
+  smoke test on our side only (the route runs to `done`, `randlog` equals the
+  recording). The routes were recorded under English and text timing
+  differs, so each was tried under `--lang original` on the original side;
+  one that drifts there is the owner's choice between an English pair and a
+  re-recording under Chinese. The original side's crash at `0x5A9E45` on the
+  fishing and Manillo routes was this collision - English text loaded under
+  Capcom's banner draw - not a game defect
+  ([`takeover-queue-round14.md`](takeover-queue-round14.md)).
 - **The route pairs re-recorded 2026-10-20** as `cn_<route>_orig3` / `_orig3b`
   (the conditions of the `orig2` pairs; launcher copies of `main` `84e43c32`'s
   build; 173 ranges), the `orig2` pairs being stale on the save-slot pages

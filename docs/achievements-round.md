@@ -60,6 +60,15 @@ can fire today; the bit, count and story rows have none (how many rows are
 of each kind is counted when `list.json` is written, A2). No Ranked option,
 no board, no RA client, no pop-up.
 
+**The ranked key's secret** (`BOF3X_RANKED_KEY`, [`achievements-recomp.md`](achievements-recomp.md)):
+the owner said on 2026-12-09 that it is made, and the repository's secrets
+list it from that day (`gh secret list`, 2026-12-11). Release builds have
+used it since: the `v0.3.1-beta.3` run of 2026-12-10 (run 48563462573) logs
+"ranked key: 32 bytes written" in the "Draft release" job and both Linux
+tarball jobs. (So
+`achievements-recomp.md`'s "The workflow has not run with it" is out of
+date.) A ranked save from such a build, saved and loaded, is not recorded.
+
 ## 2. Stage A: the list, complete, in the hub (before `beta.3`)
 
 ### A1. What the hub takes (from `docs/SPEC.md`)
@@ -173,7 +182,9 @@ From the draft's "Decisions for the owner", plus what the format adds:
 
 1. Which rows to cut or add; masters by opening or by last skill.
 2. Whether draft section 2 (the missable challenges) is in the first list.
-3. Names and descriptions, final for the draft upload.
+3. Names and descriptions, final for the draft upload. The owner renamed
+   draft achievements themselves (2026-12-04): their names are kept, not
+   reworded by an agent.
 4. Points on the hub's scale, with or without 50s.
 5. Which rows are `bonus`.
 6. The solo rows (draft 9b): on the first list as Casual-open rows, or held

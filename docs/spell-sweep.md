@@ -34,7 +34,7 @@ has them or DIV-0045's cheat").
 
 ## 1. What it is
 
-`tools/spell_sweep.py`. A **harness, not a route**: every recipe it writes
+`tools/spell_sweep.py` (PR #155, merged 2026-10-26). A **harness, not a route**: every recipe it writes
 pokes the game's memory (the `poke` step of
 [`input-script.md`](input-script.md) 3, "an experiment's tool: a recipe with
 a poke is not a player's route"), so nothing here is a player's path and no

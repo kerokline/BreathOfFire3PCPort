@@ -96,6 +96,19 @@ every few days under the same validated identity, and reputation
 (two years at most): when signing starts failing with an authentication
 error, make a new one and replace the secret.
 
+**A 403 from the signing endpoint is authorisation, not credentials.** The
+*Signer* role must be assigned to the App Registration itself (its service
+principal, type "App"), not only to the owner's user: that was the first
+failure, before signing went in with PR #72 (merged 2026-10-16; the first
+signed "latest" passed the same day). A signed executable reads "signed
+(certificate table present)" from `make_exe.py --verify-only`.
+
+Follow-ups listed 2026-10-17 and not recorded as done (the jar's pin read
+again in `release.yml` 2026-12-11): a VirusTotal rescan of a signed build;
+false-positive reports to Microsoft and Avira; the jsign jar pinned by hash
+(`release.yml` pins its version and prints the jar's sha256, but does not
+check it; 7.6's is `6cf58aa080e7ff82656f320cff8d4a3bff30408df8766806dcba3740dd839fa5`).
+
 ## Symbols (2026-11-23)
 
 The presets build `RelWithDebInfo`, so a binary as built holds its DWARF:

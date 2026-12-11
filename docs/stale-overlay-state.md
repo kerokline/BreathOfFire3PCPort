@@ -221,6 +221,17 @@ revisit) - unread.
   record row appeared (stale, carried or the overlay map). The check that
   would settle it: a body that opens the gene menu in the station's boss rush
   (area 142, the owner's suspicion), after an AFTER that fights there.
+  The crash's reading (2026-11-03, from the reporter's registers against the
+  `latest` build `72e7cbe7`: edi / esi / edx = the record + 0xB / + 8 /
+  + 0x14): record 21 (`0x803454`, the gene grid's slot) run as kind 4, its
+  `+8` (the grid's columns) read as a gauge kind of 3 or more, which sends
+  `Window_DispatchKind`'s unbounded stack table (D46) into data. No code of
+  ours gives record 21 handler 3. Not reproduced: the owner's `issue190` route
+  and ten fuzz seeds in the gene menu (`D:\bof3x-runs\i190`); the reporter's
+  Cheat Engine table (discussion 180) holds static values only and touches no
+  gene-menu window. The crash log's area is 0x8E (142). The issue was closed
+  2026-11-22, not seen since the alphas; a recurrence starts here, with a
+  save in that boss rush and `watch` on records 16..21.
 - **ScrubOasis's "stuck" windows read as the wrong type**: the same records;
   same check. Not run.
 - Neither is proven a member; both are now a run of `revisit_diff.py` away
