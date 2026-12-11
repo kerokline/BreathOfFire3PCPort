@@ -516,7 +516,9 @@ Each kind shown from a test switch with no server (a list of fake notices);
 every renderer; windowed, full screen and each scale; a capture of the
 game's frame holds no card; the state hash of a run is the same with cards
 on and off. For the badges: a sign-in with no connection keeps the token
-and fetches the pictures at the next `status` run; a sign-out deletes the
+and fetches the pictures at the next `status` run; a server that does
+not answer releases the page within 20 seconds, during the sign-in and
+during the badges; a sign-out deletes the
 folder; a run stopped in the middle of the fetch leaves no partial file.
 
 ### D4. The badges: fetched at the sign-in (the owner's call, 2026-12-11)
@@ -558,6 +560,38 @@ fetched in the same run, so play never waits on the network for a picture.
    there shows a plain star. The game makes no request for a badge.
 7. **Sign out** deletes the token and the `badges/` folder with it.
 
+**The page waits for the run, 15 seconds at most (the owner's call,
+2026-12-11).** The page already greys its buttons while an account run is
+under way (`RetroAccountPage`'s `busy`), but nothing limits how long that
+lasts: the game program waits 30 seconds for a kept token and then 60
+for an answer to a sign-in (`AccountWait`). The new limits are:
+
+- **One limit, 15 seconds, for each wait on RetroAchievements:** the kept
+  token's check, the answer to a sign-in, the set's load, and each badge.
+  It is a limit on silence, not on the whole run. So 192 badges can take
+  longer than 15 seconds in total, but one request that does not answer
+  in 15 seconds stops the run. `AccountWait(30, ...)` and
+  `AccountWait(60, ...)` both become 15.
+- **The page holds while the run works.** The boxes, both buttons and
+  **Play** are grey, and the line under the boxes says what the run waits
+  for: "Asking RetroAchievements for a token...", then "Getting the
+  achievement pictures (n of 192)...". The run writes one line for each
+  stage (`badges <n> <of>`), so the page can show the count. Play is held
+  so that the game does not start and read the token or the cache while
+  the account run still writes them.
+- **The launcher's own limit.** If the run writes no line for 20 seconds
+  (the 15-second limit and some time to start), the launcher stops it
+  and says "RetroAchievements did not answer in 15 seconds. Try again
+  later." This also covers a run that stopped responding.
+- **What a timeout leaves.** During the sign-in: no token, signed out,
+  the line above. During the badges: the token stays and the account is
+  signed in. The page says "Some achievement pictures are missing. The
+  launcher gets them the next time you open this page." (item 5). Files
+  are renamed only when complete, so a stopped run leaves no partial picture.
+- **The status run** (when the page opens) holds the page in the same way,
+  but it holds Play only while it fetches badges. Checking a kept token
+  does not hold Play: the game checks the token again at its start.
+
 **To check before building item 1.** Loading the set in the account run
 may start an RA session (`rc_client` sends a "start session" when a game
 loads), which can show on the player's RA profile as "playing Breath of
@@ -573,7 +607,7 @@ gets.
 |---|---|---|
 | D-1 | The notice queue: kinds, times in real seconds, a burst joined into one line; a test switch (`BOF3X_NOTICE_TEST`) that feeds a list of fake notices with no server | Each D1 kind goes through the queue in the log, in order, with its times |
 | D-2 | The draw step after the scale step, on each renderer: one textured quad (the badge), text in Droid Sans, a panel behind it | Each kind drawn from the test switch on each renderer, windowed and full screen, at each scale |
-| D-3 | The badges (D4): the account run's fetch and the cache, then the card's read | A sign-in on a `psx-us` install leaves 192 files; a card shows its badge; a missing file shows the star |
+| D-3 | The badges (D4): the account run's fetch and the cache, the 15-second limits and the page's hold, then the card's read | A sign-in on a `psx-us` install leaves 192 files; a card shows its badge; a missing file shows the star; a server that does not answer (`test_ra`'s pretend server, held) frees the page in 20 seconds with the line above |
 | D-4 | The setting (off, the corner) on the launcher's page, the ledger entry, our own lines in STE | `config_tests` passes; the entry is in `DIVERGENCE.md` |
 | D-5 | Sound: the owner's call (D2 item 6) | As the owner decides |
 
