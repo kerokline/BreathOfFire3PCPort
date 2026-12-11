@@ -1030,6 +1030,10 @@ void MusicSynth::Flush() {
             t.pitch[v] = sreg_[v].pitch;
             t.note[v] = voices_[v].note;
             t.vag[v] = voices_[v].vag;
+        }
+        // Only the sequencer's voices have an allocator view; envx and keyed
+        // of voices kSeqVoices..23 stay 0 from t's initialiser.
+        for (int v = 0; v < kSeqVoices; ++v) {
             t.envx[v] = trace_envx_[v];
             t.keyed[v] = trace_keyed_[v];
         }
