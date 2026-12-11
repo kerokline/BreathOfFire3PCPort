@@ -1,6 +1,6 @@
 # The achievements round
 
-**Status:** PLAN (2026-12-09; nothing here is built by this note. The owner's ask: the first draft of every achievement uploaded before `beta.3`, and a plan for the rest.)
+**Status:** PLAN (2026-12-09; nothing here is built by this note. The owner's ask: the first draft of every achievement uploaded before `beta.3`, and a plan for the rest. Stage D rewritten 2026-12-11: RALibretro's pop-ups read, the badges fetched at the sign-in.)
 
 One plan for what is left of achievements (IDEAS I76, issue 313). It joins
 four notes and does not repeat their findings:
@@ -423,7 +423,7 @@ Not built: the quicksave block (item 10), `rl_ra_idle` (item 12), the pop-ups
    <version>)`, the fingerprint (C1 item 6).
 3. The sign-in (C1 item 8) and the launcher's page: signed in as, sign out,
    "achievements are casual", the list (`rl_ra_list`), the credit.
-4. The notices through stage D.
+4. The notices through stage D (its badges are fetched at the sign-in: D4).
 5. (Dropped 2026-12-09, the owner: cheats do not hold casual mode.) `rl_ra_hold` from the same test that says Casual for Recomp
    Achievements (one function, two services).
 6. The library's `test_ra` runs the flow against a pretend server; then the
@@ -433,11 +433,40 @@ Not built: the quicksave block (item 10), `rl_ra_idle` (item 12), the pop-ups
 
 **Why we need our own.** RetroAchievements' notices are ours to draw: the
 library hands over a kind, a title, a text, points and a picture address
-(`rl_ra_on_notice`), and asks that they be marked as RetroAchievements'.
-Recomp Achievements' pop-ups are RecompLauncher's, and it tells the game to
-show none; ours stays silent in that mode unless check A5 item 3 shows that
-RecompLauncher's cannot be seen over our window in full screen, on Linux or
-on Android.
+(`rl_ra_on_notice`, `rl_ra_notice_t.image_url`), and asks that they be marked
+as RetroAchievements'. Today `RetroNotice` in
+`src/game/achievements/achievements.cpp` writes each one to the log and
+nothing more. Recomp Achievements' pop-ups are RecompLauncher's, and it tells
+the game to show none; ours stays silent in that mode unless check A5 item 3
+shows that RecompLauncher's cannot be seen over our window in full screen, on
+Linux or on Android.
+
+### D0. What RALibretro does, and why we do not use it (read 2026-12-11)
+
+RALibretro's pop-ups are not its own: they are `RA_Integration.dll`
+(RAIntegration, RetroAchievements' toolkit for desktop emulators), read in
+the owner's kit under `CDImage/ralibretro` (git-ignored). Its strings name
+`OverlayManager`, `PopupMessageViewModel`, `OverlayWindow::CreateOverlayWindow`
+and `LocalBadgesModel`. What the kit holds:
+
+| Part | What it is |
+|---|---|
+| `Overlay/theme.json` | The pop-up's look: one font (Tahoma), sizes 26 / 18 / 16 for title, subtitle and detail; a background for each mode (softcore, hardcore, mastery), a border, a text shadow, a colour for the title, the description and the detail |
+| `Overlay/*.wav` | A sound for each kind: `unlock`, `rareunlock`, `info`, `login`, `acherror`, `lb`, `lbcancel` |
+| `RACache/Badge/` | The badges: `<BadgeName>.png` and `<BadgeName>_lock.png`, 64 x 64 PNG. Set 11269 (`RACache/Data/11269.json`): 100 achievements, 96 badge names, both forms of each present, 707 KB for all of them |
+| `RAPrefs_RALibRetro.cfg` | A corner for each kind: unlock and information bottom-left, mastery top-middle, challenge and leaderboard counter bottom-right. (This file also holds the owner's RA token: it stays where it is.) |
+
+**Not used as code, for three reasons.** (1) It is Windows only and draws
+in a window of its own over the emulator's, which is the case D2 item 1
+avoids (full screen, Linux, Android). (2) It is a different client: it
+takes the place of rcheevos' `rc_client`, which our library already runs
+through `RaView_Read`, and it brings RA's hardcore and developer tools,
+which this round leaves out. (3) The sounds and the background are RA's
+files; their terms are not read, so we ship none of them.
+
+**Used as a reference:** the card's layout (a 64-pixel badge left, title,
+description, points), the badge's two forms and their names, and the corner
+for each kind as our first defaults.
 
 ### D1. What a notice is
 
@@ -462,18 +491,15 @@ on Android.
    Latin script; our own lines ("Signed in", "Offline") are ours and follow
    the STE rule. The font: the launcher's (Droid Sans is in the tree), not
    the game's glyph set.
-3. **The badge.** A picture address; the download is ours. The library's
-   HTTP is not offered for it, so: a small fetch of our own on a worker
-   thread, a cache in the home (not `game\`), a decode (PNG), and a plain
-   star until it arrives. Never block a frame. Android needs the same HTTP
-   path as `rl_ra_set_http`.
+3. **The badge.** Settled in D4: fetched at the sign-in, kept in the home,
+   read from disk during play.
 4. **The queue.** One card at a time, a few seconds each, several unlocks
    in a row, a burst after a load joined into one line.
-5. **Where and how long.** A corner that the game's own windows use least;
-   the owner tunes it by eye from captures. A setting for off, and for the
-   corner.
-6. **Sound.** A short sound of our own, or none. Not a game sound. The
-   owner's call.
+5. **Where and how long.** First defaults from D0 (unlock bottom-left,
+   completed top-middle, challenge and progress bottom-right); the owner
+   tunes them by eye from captures. A setting for off, and for the corner.
+6. **Sound.** A short sound of our own, or none. Not a game sound, and not
+   RA's `unlock.wav`. The owner's call.
 7. **Pause, movies, the quick menu, fast-forward.** A card waits while a
    movie plays? Shown over the quick menu? Its time counted in real time,
    not game frames.
@@ -489,7 +515,67 @@ on Android.
 Each kind shown from a test switch with no server (a list of fake notices);
 every renderer; windowed, full screen and each scale; a capture of the
 game's frame holds no card; the state hash of a run is the same with cards
-on and off.
+on and off. For the badges: a sign-in with no connection keeps the token
+and fetches the pictures at the next `status` run; a sign-out deletes the
+folder; a run stopped in the middle of the fetch leaves no partial file.
+
+### D4. The badges: fetched at the sign-in (the owner's call, 2026-12-11)
+
+The launcher's "Make an account token" button already runs the game program
+once, in account mode (`BOF3X_RA_ACCOUNT=signin`, `Achievements_Account`),
+and that run writes `retroachievements.json` to the home. The badges are
+fetched in the same run, so play never waits on the network for a picture.
+
+1. **After `signed-in`,** when the launcher also gives `BOF3X_RA_HASH` (a
+   `psx-us` install; on any other install RA is grey and no badge is
+   needed), the run loads the set by hash (`rl_ra_load_game_hash`), waits
+   for `RL_RA_NOTICE_GAME_READY`, and reads every achievement's
+   `image_url` with `rl_ra_list`.
+2. **Both forms.** `rl_ra_list` gives the unlocked badge for an unlocked
+   achievement and the locked one otherwise. RA names them
+   `<BadgeName>.png` and `<BadgeName>_lock.png` at the same address (D0),
+   so the run makes the other name from the one it has and fetches both.
+   About 192 files, about 0.7 MB for set 11269.
+3. **The cache:** `<home>/retroachievements/badges/`, beside the token,
+   not in `game\` (RecompLauncher's cloud copies `game\`). A file is
+   written under a temporary name and renamed when whole, so a run that is
+   stopped leaves no half picture. A file already there is not fetched
+   again; a badge RA changes later has a new `BadgeName`, so names never go
+   stale.
+4. **The fetch.** The library offers no HTTP for this, so the account run
+   fetches them itself: WinHTTP on Windows, the same path as
+   `rl_ra_set_http` on Android, and on Linux what the library's own HTTP
+   uses there. One request at a time is enough for 192 small files; the
+   launcher's line says "Getting the achievement pictures (n of 192)...".
+   A failure leaves the token as it is: the account is signed in, and
+   the pictures that are missing are fetched next time.
+5. **Next time:** the launcher's `status` run (each time the page opens)
+   does step 1 again, but fetches only the files that are not there. So
+   a set that RA revises, or a sign-in made with no connection, gets its
+   pictures later without a new sign-in.
+6. **In play:** the card reads `<BadgeName>.png` from the cache (the name
+   is the last part of `image_url`) and decodes the PNG once. A file not
+   there shows a plain star. The game makes no request for a badge.
+7. **Sign out** deletes the token and the `badges/` folder with it.
+
+**To check before building item 1.** Loading the set in the account run
+may start an RA session (`rc_client` sends a "start session" when a game
+loads), which can show on the player's RA profile as "playing Breath of
+Fire III" for a moment. Read `rl_ra.c`'s load path and the server's reply
+with `test_ra`'s pretend server. If it does, ask RecompLauncher's
+maintainer for a call that returns the set's list without a session,
+or read the patch data's badge names from the reply the load already
+gets.
+
+### D5. The build, in steps
+
+| Step | What | Done when |
+|---|---|---|
+| D-1 | The notice queue: kinds, times in real seconds, a burst joined into one line; a test switch (`BOF3X_NOTICE_TEST`) that feeds a list of fake notices with no server | Each D1 kind goes through the queue in the log, in order, with its times |
+| D-2 | The draw step after the scale step, on each renderer: one textured quad (the badge), text in Droid Sans, a panel behind it | Each kind drawn from the test switch on each renderer, windowed and full screen, at each scale |
+| D-3 | The badges (D4): the account run's fetch and the cache, then the card's read | A sign-in on a `psx-us` install leaves 192 files; a card shows its badge; a missing file shows the star |
+| D-4 | The setting (off, the corner) on the launcher's page, the ledger entry, our own lines in STE | `config_tests` passes; the entry is in `DIVERGENCE.md` |
+| D-5 | Sound: the owner's call (D2 item 6) | As the owner decides |
 
 ## 6. Order, and what `beta.3` needs
 
