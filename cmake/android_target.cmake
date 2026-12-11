@@ -70,6 +70,12 @@ FetchContent_Declare(SDL3
   GIT_TAG ${BOF3X_SDL_TAG}
   GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(SDL3)
+# SDL's own sources compile without warnings, as in CMakeLists.txt.
+foreach(_sdl_target SDL3-shared SDL3-static SDL3_test SDL_uclibc)
+  if(TARGET ${_sdl_target})
+    target_compile_options(${_sdl_target} PRIVATE -w)
+  endif()
+endforeach()
 foreach(_sdl_out SDL_GPU_VULKAN SDL_VIDEO_VULKAN)
   get_directory_property(_sdl_value DIRECTORY "${SDL3_SOURCE_DIR}" DEFINITION ${_sdl_out})
   if(NOT _sdl_value)
