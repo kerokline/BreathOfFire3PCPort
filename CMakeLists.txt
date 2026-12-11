@@ -218,6 +218,15 @@ FetchContent_Declare(SDL3
   GIT_TAG release-3.4.16
   GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(SDL3)
+# SDL's own sources compile without warnings: the project's -Wall -Wextra
+# above reach them too, and they gave about 1,500-1,800 lines in each desktop
+# job of build.yml, about 95% of each job's warnings. They are SDL's to fix,
+# not ours, and they hid ours. -w changes no code, only the diagnostics.
+foreach(_sdl_target SDL3-shared SDL3-static SDL3_test SDL_uclibc)
+  if(TARGET ${_sdl_target})
+    target_compile_options(${_sdl_target} PRIVATE -w)
+  endif()
+endforeach()
 if(WIN32)
   # SDL's own answer to the block above: the names its build file set for its
   # configuration header (the header itself is written when the build files
