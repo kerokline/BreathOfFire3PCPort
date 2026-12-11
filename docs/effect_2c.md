@@ -438,7 +438,11 @@ any:
   battle-tagged record; the reporter's crash is the overrun, likely with the Gaist in record 2.
   The same day the owner's natural save put the Gaist in record 2 (2,201 particles) and crashed;
   **fixed by DIV-0186**: the particles in a room of ours for all 5,760 (`BOF3X_OFF=AshRoom` for
-  the original's). The PlayStation's array (`0x800E7500`, 12 bytes each) has room for the Gaist.
+  the original's). The PlayStation's array (`0x800E7500`, 12 bytes each) has room for the Gaist:
+  the same unbounded loop, about 4,672 particles before `0x800F5000` (read in the US and JP
+  `AREA120.EMI#13`). The owner chose the buffer over a cap at 1,881; merged as PR #167
+  (2026-10-29), which closed issue #163 the same day. The full account, the counts per
+  install and the twin's record reading, is known-defects.md D217.
 - **`EffectKind43_SparksRun` phases above 4 never end.** (D238) A spark whose phase is
   5 or more is drawn each frame and never taken out of use. The phase after
   rising is `1 + the record's +6 + 1`, and only kind 0x43's states write `+6`

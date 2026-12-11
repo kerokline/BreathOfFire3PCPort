@@ -395,7 +395,14 @@ sets the cue's bit 7 at any count. Verification (`C:\Users\kerok\bof3x-runs\rope
   (`chop_nopress.txt`, the sheets `sheet_chop_np_*.png`): unset, the count's bit 7 alone at 12,396, the cue's clear, Bunyan's "Humph! Only 0...?", "I'm afraid you haven't learned your lesson yet...", "Try again" and a second thirty seconds from 12,848;
   with the switch, both bits at 12,396, Bunyan's "Hmmm... 0", "Not bad...", Teepo's "There! We worked, didn't we" and the scene's end;
 - the recording as made (21 hits, the chop won) replays the same with the
-  switch unset.
+  switch unset. It ends on the title after F9 twice from the field (pause,
+  then restart), so its tail is a `wait`, not a `quit`.
+
+The full `BOF3X_SHADOW='*'` run outside the repo wants `--game` as an
+absolute path to the tooling install (`<repo>\bof3`). The rope pull, the
+valve and the chop merged as PR #172 once the owner had seen the pages, a
+pull with the box on, the chop and its count box under `en-US`
+(2026-10-31).
 
 The count's one-glyph word after the number, which the owner saw during the
 same recording, is a localisation defect, not a cheat's business: DIV-0064's
@@ -458,6 +465,14 @@ Verification (`D:\bof3x-runs\vin1103`):
 - live, the recording as made (the counts 1, 15, 2, 5; the score 0x76 at
   recipe frame 1,845): unset, the rank 1 and "You got Wisdom Seed!"; with the
   switch, the score 0xB4, the rank 5 and "You got Shaman'sRing!".
+
+`vinegarMinigame` is the owner's name for the well, not the docs'. The well
+and the shisu joined the switch as PR #198. A public write-up of the shisu
+(a GameFAQs thread, "Shisu Quest Reverse Engineered") gives the same score
+formula and thresholds as `Shisu_Score` / `Shisu_Result` read here - an
+outside cross-check, not the source of the reading. The owner played with
+the no-fail cheats on 2026-11-07 and found them working
+([`owner-review.md`](owner-review.md)).
 
 **The shisu's ingredients in Parch** (2026-11-21, IDEAS I72; the owner's
 call: "replace the first 4 items (vitamin, antidote, eye drops, panacea)").
