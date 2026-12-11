@@ -1,6 +1,6 @@
 # Breath of Fire III — Chinese PC Port: renovation & uplift plan
 
-**Status:** DRAFT (2026-09-18; phase 0 note updated 2026-09-19; a progress note in §5 and one line in §6, 2026-09-24; the §5 note brought to round ten, 2026-09-28; a line for 2026-10-12 in §5; a line for 2026-12-04 in §5). Scoping document. The plan's text below is the plan of 2026-09-18; the dated notes at the head of §5 say what was built.
+**Status:** DRAFT (2026-09-18; phase 0 note updated 2026-09-19; a progress note in §5 and one line in §6, 2026-09-24; the §5 note brought to round ten, 2026-09-28; a line for 2026-10-12 in §5; a line for 2026-12-04 in §5; a line for 2026-12-11 in §5). Scoping document. The plan's text below is the plan of 2026-09-18; the dated notes at the head of §5 say what was built.
 
 **Update 2026-09-18:** §8 step 2 — the load-bearing experiment — has been run and
 **passed**, twice (text engine, then battle engine). See [`kinship-probe-text-engine.md`](kinship-probe-text-engine.md).
@@ -379,6 +379,20 @@ the ledger. The owner's order of 2026-12-04: stage D, then the x87 rewrite
 ([`x87-arm64-probes.md`](x87-arm64-probes.md)), then a native macOS ARM64
 build; no beta release until those land; then 1.0. The last published
 releases are `v0.1.0-beta.2` (2026-11-24) and `v0.1.1-beta.2` (2026-11-28).
+**As of 2026-12-11** (`main` `7c8a2348`): the order of 2026-12-04 is spent and
+was changed on the way. Stage D merged as PR #320, the x87 rewrite as PR #324,
+and an ARM64 Linux build as PR #331 (the Raspberry Pi 4). On 2026-12-07 the
+owner moved an Android build for handhelds with physical controls ahead of
+macOS and let the next beta go without macOS. The Android round merged as
+PR #335 (the owner's play still to be recorded). `v0.3.0-beta.3` and its fix
+release `v0.3.1-beta.3` were published on 2026-12-10, with Windows (both
+widths), Linux (x86-64 and aarch64) and the Android app. Achievements
+(Recomp Achievements, Ranked runs, RetroAchievements in casual mode) are in
+`main` (PRs #338 to #349). Scheduled next: Android cloud saves through our
+own save door (IDEAS I78). Planned: the achievements' pop-ups in the game
+([`achievements-round.md`](achievements-round.md) section 5). Then the native
+macOS ARM64 build (IDEAS I73), in a later beta or in 1.0, and then 1.0.
+[`HANDOFF.md`](HANDOFF.md) item 5 says what 1.0 holds.
 [`STATUS.md`](STATUS.md) is authoritative.
 
 ### Phase 0 — Our own scaffolding (weeks)
