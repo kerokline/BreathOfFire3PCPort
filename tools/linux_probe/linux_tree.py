@@ -22,6 +22,8 @@ nothing into the repository but the list, and only when asked.
                              installed include/dxvk
              --rl-ach DIR    RecompLauncher's achievements SDK's include folder (cmake/rl_achievements.cmake; default:
                              the first build*/_deps/rl_achievements-src/sdk/include)
+             --imgui DIR     Dear ImGui's source tree, for imstb_truetype.h (src/render/text_face.cpp;
+                             cmake/overlay_text.cmake; default: the first build*/_deps/imgui-src)
              --work DIR      where the generated headers go (default: a temporary directory)
              --jobs N
              --target T  clang's target (default x86_64-linux-gnu; aarch64-linux-gnu for IDEAS I75's Pi probe). Not
@@ -409,6 +411,7 @@ def main():
     ap.add_argument('--sdl')
     ap.add_argument('--dxvk')
     ap.add_argument('--rl-ach')
+    ap.add_argument('--imgui')
     ap.add_argument('--work')
     ap.add_argument('--jobs', type=int, default=os.cpu_count() or 4)
     ap.add_argument('--write', action='store_true')
@@ -472,6 +475,10 @@ def main():
     rl_ach = a.rl_ach or next(iter(sorted(glob.glob(os.path.join(ROOT, 'build*', '_deps', 'rl_achievements-src', 'sdk', 'include')))), None)
     if rl_ach:
         flags += ['-I', rl_ach]
+    # stb_truetype's header, in Dear ImGui's tree (src/render/text_face.cpp; cmake/overlay_text.cmake).
+    imgui = a.imgui or next(iter(sorted(glob.glob(os.path.join(ROOT, 'build*', '_deps', 'imgui-src')))), None)
+    if imgui:
+        flags += ['-I', imgui]
     if a.sysroot:
         flags.append('--sysroot=' + a.sysroot)
     dxvk_root = a.dxvk or next(iter(sorted(glob.glob(os.path.join(ROOT, 'build*', '_deps', 'dxvk-src', 'include', 'native')))), None)

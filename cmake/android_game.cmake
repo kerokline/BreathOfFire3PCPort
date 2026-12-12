@@ -112,7 +112,10 @@ target_link_options(main PRIVATE -Wl,-Bsymbolic -Wl,--pack-dyn-relocs=none -Wl,-
 # IDEAS I76: Recomp Achievements (cmake/rl_achievements.cmake); on Android the library reads
 # RL_SESSION from the intent that opened the app, through SDL's activity.
 include("${_bof3x_root}/cmake/rl_achievements.cmake")
-target_link_libraries(main PRIVATE bof3x_media bof3x_os rl_achievements)
+# The notices' text: Droid Sans and stb_truetype (docs/achievements-round.md D-2).
+include("${_bof3x_root}/cmake/overlay_text.cmake")
+target_compile_options(bof3x_overlay_text PRIVATE ${_bof3x_options})
+target_link_libraries(main PRIVATE bof3x_media bof3x_os rl_achievements bof3x_overlay_text)
 
 # The order of the start (seam 3): the window's constructor first among ours,
 # read off the linked library before Gradle strips the APK's copy.

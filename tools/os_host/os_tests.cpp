@@ -3,6 +3,8 @@
 // with the system compiler on Linux (src/os/posix) and with llvm-mingw on
 // Windows (src/os/win32), both in CI. See tools/os_host/CMakeLists.txt.
 #include "common/log_paths.h"
+#include "common/badge_names.h"
+#include "common/notice_queue.h"
 #include "common/sha256.h"
 #include "common/strto32.h"
 #include "os/fp_control.h"
@@ -2362,6 +2364,224 @@ void TestLogPaths() {
 
 }  // namespace
 
+// common/notice_queue.h: the notice queue (docs/achievements-round.md stage D,
+// step D-1), run on times of the test's own.
+struct NoticeSeen {
+    bof3::NoticeEvent event;
+    bof3::NoticeKind kind;
+    std::uint32_t id;
+    std::uint32_t count;
+    std::uint32_t points;
+    std::uint64_t at;
+};
+
+void NoticeListen(bof3::NoticeEvent event, const bof3::Notice& n, std::uint64_t now_ms, void* ud) {
+    static_cast<std::vector<NoticeSeen>*>(ud)->push_back({event, n.kind, n.id, n.count, n.points, now_ms});
+}
+
+bof3::Notice NoticeOf(bof3::NoticeKind kind, std::uint32_t id, std::uint32_t points = 0, const char* source = "test") {
+    bof3::Notice n;
+    n.kind = kind;
+    n.id = id;
+    n.points = points;
+    n.source = source;
+    n.title = "t" + std::to_string(id);
+    return n;
+}
+
+void TestNoticeQueue() {
+    using bof3::Notice;
+    using bof3::NoticeEvent;
+    using bof3::NoticeKind;
+    using bof3::NoticeQueue;
+    const std::uint64_t t0 = 1'000'000;   // a clock that does not start at 0
+
+    {   // One at a time, in order, each for its own time, a gap between two.
+        NoticeQueue q;
+        std::vector<NoticeSeen> seen;
+        q.Listen(NoticeListen, &seen);
+        CHECK(q.Empty() && q.Shown() == nullptr);
+        CHECK(q.Post(NoticeOf(NoticeKind::Line, 1), t0));
+        CHECK(q.Post(NoticeOf(NoticeKind::Card, 2, 5), t0));
+        CHECK(q.Post(NoticeOf(NoticeKind::BigCard, 3), t0));
+        CHECK(q.Shown() == nullptr && q.Waiting() == 3);   // nothing is shown before an Advance
+        q.Advance(t0);
+        CHECK(q.Shown() && q.Shown()->id == 1 && q.ShownAt() == t0 && q.Waiting() == 2);
+        q.Advance(t0 + NoticeQueue::kLineMs - 1);
+        CHECK(q.Shown() && q.Shown()->id == 1);
+        q.Advance(t0 + NoticeQueue::kLineMs);   // over: hidden, and the gap starts
+        CHECK(q.Shown() == nullptr && q.Waiting() == 2);
+        q.Advance(t0 + NoticeQueue::kLineMs + NoticeQueue::kGapMs - 1);
+        CHECK(q.Shown() == nullptr);
+        const std::uint64_t t1 = t0 + NoticeQueue::kLineMs + NoticeQueue::kGapMs;
+        q.Advance(t1);
+        CHECK(q.Shown() && q.Shown()->id == 2 && q.Shown()->points == 5 && q.ShownAt() == t1);
+        // A late frame (a long load): the card ends at that frame, and the next starts a gap after it.
+        const std::uint64_t t2 = t1 + NoticeQueue::kCardMs + 700;
+        q.Advance(t2);
+        CHECK(q.Shown() == nullptr);
+        q.Advance(t2 + NoticeQueue::kGapMs);
+        CHECK(q.Shown() && q.Shown()->id == 3);
+        q.Advance(t2 + NoticeQueue::kGapMs + NoticeQueue::kBigCardMs - 1);
+        CHECK(q.Shown() != nullptr);
+        q.Advance(t2 + NoticeQueue::kGapMs + NoticeQueue::kBigCardMs);
+        CHECK(q.Shown() == nullptr && q.Empty());
+        CHECK(seen.size() == 6);
+        if (seen.size() == 6) {
+            CHECK(seen[0].event == NoticeEvent::Show && seen[0].id == 1 && seen[0].at == t0);
+            CHECK(seen[1].event == NoticeEvent::Hide && seen[1].id == 1 && seen[1].at == t0 + NoticeQueue::kLineMs);
+            CHECK(seen[2].event == NoticeEvent::Show && seen[2].id == 2 && seen[2].at == t1);
+            CHECK(seen[3].event == NoticeEvent::Hide && seen[3].id == 2 && seen[3].at == t2);
+            CHECK(seen[4].event == NoticeEvent::Show && seen[4].id == 3);
+            CHECK(seen[5].event == NoticeEvent::Hide && seen[5].kind == NoticeKind::BigCard);
+        }
+        // A message posted with nothing shown and the gap long over starts at the next Advance.
+        CHECK(q.Post(NoticeOf(NoticeKind::Line, 4), t2 + 60'000));
+        q.Advance(t2 + 60'000);
+        CHECK(q.Shown() && q.Shown()->id == 4);
+    }
+
+    {   // The kinds each call takes.
+        NoticeQueue q;
+        CHECK(!q.Post(NoticeOf(NoticeKind::Progress, 1), t0));
+        CHECK(!q.Post(NoticeOf(NoticeKind::Challenge, 1), t0));
+        CHECK(!q.Post(NoticeOf(NoticeKind::Joined, 1), t0));
+        CHECK(!q.MarkShow(NoticeOf(NoticeKind::Card, 1), t0));
+        CHECK(!q.MarkShow(NoticeOf(NoticeKind::Line, 1), t0));
+        CHECK(q.Empty());
+        CHECK(NoticeQueue::ShownMs(NoticeKind::Progress) == 0 && NoticeQueue::ShownMs(NoticeKind::Challenge) == 0);
+        CHECK(NoticeQueue::ShownMs(NoticeKind::Joined) == NoticeQueue::kJoinedMs);
+    }
+
+    {   // A run of cards: up to kJoinOver wait as cards; one more joins them all, in the first one's place.
+        NoticeQueue q;
+        std::vector<NoticeSeen> seen;
+        q.Listen(NoticeListen, &seen);
+        CHECK(q.Post(NoticeOf(NoticeKind::Card, 10, 1), t0));
+        q.Advance(t0);   // card 10 is shown: it is not part of what waits
+        CHECK(q.Post(NoticeOf(NoticeKind::Line, 20), t0));
+        for (std::uint32_t i = 0; i < NoticeQueue::kJoinOver; ++i) CHECK(q.Post(NoticeOf(NoticeKind::Card, 11 + i, 10), t0));
+        CHECK(q.Waiting() == 1 + NoticeQueue::kJoinOver);
+        CHECK(q.Post(NoticeOf(NoticeKind::Line, 21), t0));
+        seen.clear();
+        CHECK(q.Post(NoticeOf(NoticeKind::Card, 30, 7), t0));   // the one too many
+        CHECK(q.Waiting() == 3);   // line 20, the joined message, line 21
+        CHECK(seen.size() == 1 && seen[0].event == NoticeEvent::Join && seen[0].kind == NoticeKind::Joined);
+        CHECK(seen[0].count == NoticeQueue::kJoinOver + 1 && seen[0].points == 10 * NoticeQueue::kJoinOver + 7);
+        CHECK(q.Post(NoticeOf(NoticeKind::Card, 31, 3), t0));   // a later card goes into the waiting joined message
+        CHECK(q.Waiting() == 3 && seen.size() == 2 && seen[1].count == NoticeQueue::kJoinOver + 2);
+        CHECK(q.Post(NoticeOf(NoticeKind::Card, 40, 100, "other"), t0));   // another source's card is not joined
+        CHECK(q.Waiting() == 4);
+        CHECK(q.Shown() && q.Shown()->id == 10 && q.Shown()->kind == NoticeKind::Card);   // the shown card is as it was
+        // The order they are shown in: line 20, joined, line 21, the other source's card.
+        std::uint64_t t = t0 + NoticeQueue::kCardMs;
+        q.Advance(t);
+        t += NoticeQueue::kGapMs;
+        q.Advance(t);
+        CHECK(q.Shown() && q.Shown()->id == 20);
+        t += NoticeQueue::kLineMs;
+        q.Advance(t);
+        t += NoticeQueue::kGapMs;
+        q.Advance(t);
+        CHECK(q.Shown() && q.Shown()->kind == NoticeKind::Joined && q.Shown()->count == NoticeQueue::kJoinOver + 2 &&
+              q.Shown()->points == 10 * NoticeQueue::kJoinOver + 10 && q.Shown()->source == "test");
+        CHECK(q.Post(NoticeOf(NoticeKind::Card, 50, 1), t));   // a joined message that is shown takes no more cards
+        CHECK(q.Shown()->count == NoticeQueue::kJoinOver + 2 && q.Waiting() == 3);
+        t += NoticeQueue::kJoinedMs;
+        q.Advance(t);
+        t += NoticeQueue::kGapMs;
+        q.Advance(t);
+        CHECK(q.Shown() && q.Shown()->id == 21);
+        t += NoticeQueue::kLineMs + NoticeQueue::kGapMs;
+        q.Advance(t - NoticeQueue::kGapMs);
+        q.Advance(t);
+        CHECK(q.Shown() && q.Shown()->id == 40 && q.Shown()->source == "other");
+    }
+
+    {   // The lane is full: the oldest waiting line goes, a card never does while a line waits.
+        NoticeQueue q;
+        std::vector<NoticeSeen> seen;
+        q.Listen(NoticeListen, &seen);
+        CHECK(q.Post(NoticeOf(NoticeKind::BigCard, 900), t0));
+        for (std::uint32_t i = 1; i < NoticeQueue::kWaitingMax; ++i) CHECK(q.Post(NoticeOf(NoticeKind::Line, i), t0));
+        CHECK(q.Waiting() == NoticeQueue::kWaitingMax && seen.empty());
+        CHECK(q.Post(NoticeOf(NoticeKind::Line, 500), t0));
+        CHECK(q.Waiting() == NoticeQueue::kWaitingMax);
+        CHECK(seen.size() == 1 && seen[0].event == NoticeEvent::Drop && seen[0].id == 1);
+        q.Advance(t0);
+        CHECK(q.Shown() && q.Shown()->id == 900);
+        // With no line waiting, the oldest message goes.
+        NoticeQueue b;
+        seen.clear();
+        b.Listen(NoticeListen, &seen);
+        for (std::uint32_t i = 0; i <= NoticeQueue::kWaitingMax; ++i) CHECK(b.Post(NoticeOf(NoticeKind::BigCard, 100 + i), t0));
+        CHECK(b.Waiting() == NoticeQueue::kWaitingMax && seen.size() == 1 && seen[0].event == NoticeEvent::Drop && seen[0].id == 100);
+    }
+
+    {   // Marks: shown at once, kept until hidden, beside the messages.
+        NoticeQueue q;
+        std::vector<NoticeSeen> seen;
+        q.Listen(NoticeListen, &seen);
+        Notice p = NoticeOf(NoticeKind::Progress, 7);
+        p.text = "12/30";
+        CHECK(q.MarkShow(p, t0));
+        CHECK(q.Progress() && q.Progress()->text == "12/30" && !q.Empty());
+        p.text = "13/30";
+        CHECK(q.MarkShow(p, t0 + 10));
+        CHECK(q.Progress() && q.Progress()->text == "13/30");
+        Notice other = NoticeOf(NoticeKind::Progress, 8);   // another achievement's progress takes the one place
+        CHECK(q.MarkShow(other, t0 + 20));
+        CHECK(q.Progress() && q.Progress()->id == 8);
+        CHECK(q.MarkShow(NoticeOf(NoticeKind::Challenge, 1), t0 + 30));
+        CHECK(q.MarkShow(NoticeOf(NoticeKind::Challenge, 2), t0 + 30));
+        CHECK(q.MarkShow(NoticeOf(NoticeKind::Challenge, 1), t0 + 40));   // the same id: new words, not a second mark
+        CHECK(q.Challenges().size() == 2);
+        q.Advance(t0 + 10'000'000);   // no time ends a mark
+        CHECK(q.Progress() && q.Challenges().size() == 2 && q.Shown() == nullptr);
+        q.MarkHide(NoticeKind::Challenge, 99, t0 + 50);   // not shown: nothing
+        CHECK(q.Challenges().size() == 2);
+        q.MarkHide(NoticeKind::Challenge, 1, t0 + 50);
+        CHECK(q.Challenges().size() == 1 && q.Challenges()[0].id == 2);
+        q.MarkHide(NoticeKind::Progress, 0, t0 + 60);
+        CHECK(q.Progress() == nullptr);
+        q.MarkHide(NoticeKind::Progress, 0, t0 + 60);   // again: nothing
+        q.MarkHide(NoticeKind::Card, 2, t0 + 60);       // not a mark: nothing
+        q.MarkHide(NoticeKind::Challenge, 2, t0 + 70);
+        CHECK(q.Empty());
+        const NoticeEvent want[] = {NoticeEvent::MarkShow, NoticeEvent::MarkChange, NoticeEvent::MarkChange, NoticeEvent::MarkShow,
+                                    NoticeEvent::MarkShow, NoticeEvent::MarkChange, NoticeEvent::MarkHide, NoticeEvent::MarkHide,
+                                    NoticeEvent::MarkHide};
+        CHECK(seen.size() == std::size(want));
+        for (std::size_t i = 0; i < seen.size() && i < std::size(want); ++i) CHECK(seen[i].event == want[i]);
+    }
+}
+
+// common/badge_names.h: a badge's file name from a server's address (stage D, step D-3).
+// Nothing but a plain last part may reach a path.
+void TestBadgeNames() {
+    using bof3::BadgeFileOf;
+    using bof3::BadgeOtherForm;
+    const std::string base = "https://media.example.org/Badge/";
+    CHECK(BadgeFileOf(base + "116812.png") == "116812.png");
+    CHECK(BadgeFileOf(base + "116812_lock.png") == "116812_lock.png");
+    CHECK(BadgeFileOf("http://media.example.org/Badge/1.png").empty());      // not https
+    CHECK(BadgeFileOf("https://1.png").empty());                             // no path
+    CHECK(BadgeFileOf(base + "a%2Fb.png").empty());                          // a character outside the set
+    CHECK(BadgeFileOf(base + "a\\b.png").empty());
+    CHECK(BadgeFileOf(base + "..png").empty());                              // starts with a point
+    CHECK(BadgeFileOf(base + ".png").empty());                               // too short
+    CHECK(BadgeFileOf(base + "1.png?x=1").empty());
+    CHECK(BadgeFileOf(base + "1.jpg").empty());
+    CHECK(BadgeFileOf(base + std::string(61, 'a') + ".png").empty());        // 65 characters
+    CHECK(BadgeFileOf(base + std::string(60, 'a') + ".png").size() == 64);
+    CHECK(BadgeFileOf("").empty());
+    CHECK(BadgeOtherForm(base + "116812.png") == base + "116812_lock.png");
+    CHECK(BadgeOtherForm(base + "116812_lock.png") == base + "116812.png");
+    CHECK(BadgeOtherForm(base + "_lock.png").empty());                       // no name before it: no other form
+    CHECK(BadgeOtherForm("http://x/1.png").empty());
+    CHECK(BadgeOtherForm(base + std::string(58, 'a') + ".png").empty());     // the other form's name is too long
+}
+
 int main(int argc, char** argv) {
     if (C7IsRelay()) return C7RelayMain();               // TestProcess's relay (stage P6)
     if (C7IsChild()) return C7ChildMain(argc, argv);   // TestProcess's child
@@ -2383,6 +2603,8 @@ int main(int argc, char** argv) {
     TestWindowKey();
     TestCaseCheck();
     TestLogPaths();
+    TestNoticeQueue();
+    TestBadgeNames();
     TestCaseFold();
     TestNamedEventClose();
     TestProcess();

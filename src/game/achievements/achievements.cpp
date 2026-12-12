@@ -8,6 +8,7 @@
 #include <chrono>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include <rl_achievements.h>
@@ -16,10 +17,13 @@
 #include "bof3/symbols.gen.h"
 #include "common/image_base.h"
 #include "common/sha256.h"
+#include "common/badge_names.h"
+#include "game/achievements/badges.h"
 #include "game/achievements/ra_view.h"
 #include "game/battle_phases_callees.h"
 #include "game/cheats.h"
 #include "game/language_tags.h"
+#include "game/notice/notice.h"
 #include "game/save_menu_callees.h"
 #include "hook/log.h"
 #include "os/env.h"
@@ -316,9 +320,90 @@ void Scan(Report report) {
 // retroachievements.org itself and keeps the player's sign-in as a token in
 // the folder BOF3X_RA_DIR names. None of the port's own events or its Ranked option belong to it.
 
-// A notice, to the log. The pop-up in the game is stage D. The sign-in
-// notices' text names the account, so only their kind is logged.
+// A notice, as the notice queue takes it (docs/achievements-round.md stage D,
+// step D-1; the draw step is D-2). The library's words are shown as they
+// are; the lines with no words of the library's are ours, in Simplified
+// Technical English. The picture is the last part of the library's address:
+// the file's name in the badge cache (D4 item 6).
+constexpr const char* kRetroSource = "RetroAchievements";
+std::string g_retro_badges;   // the badge cache's folder (game/achievements/badges.h), set by StartRetro
+
+Notice RetroMade(NoticeKind kind, const char* what, const rl_ra_notice_t* n, const char* title, const char* text) {
+    Notice made;
+    made.kind = kind;
+    made.what = what;
+    made.id = n->id;
+    made.source = kRetroSource;
+    made.title = title;
+    made.text = text;
+    made.points = n->points;
+    // The picture: its file's name in the badge cache. A notice on show
+    // wants its picture before the ones the set's list asked for.
+    made.image = BadgeFileOf(n->image_url);
+    if (!made.image.empty()) {
+        made.image_dir = g_retro_badges;
+        Badges_Want(n->image_url, true);
+    }
+    return made;
+}
+
+// Every badge of the set, in both forms, for the cache (badges.h). The list
+// gives the form the player has now; the other one's address is made from it.
+void RetroWantBadge(const rl_ra_achievement_t* a, void*) {
+    Badges_Want(a->image_url);
+    const std::string other = BadgeOtherForm(a->image_url);
+    if (!other.empty()) Badges_Want(other.c_str());
+}
+
+void RetroQueue(const rl_ra_notice_t* n) {
+    switch (n->kind) {
+        case RL_RA_NOTICE_SIGNED_IN: {   // the text names the account
+            Notice made = RetroMade(NoticeKind::Line, "signed-in", n, n->text, "");
+            made.named = true;
+            Notice_Post(std::move(made));
+            return;
+        }
+        case RL_RA_NOTICE_SIGN_IN_FAILED: {   // the reason can name the account
+            Notice made = RetroMade(NoticeKind::Line, "sign-in-failed", n, "The sign-in failed.", n->text);
+            made.named = true;
+            Notice_Post(std::move(made));
+            return;
+        }
+        case RL_RA_NOTICE_SIGN_IN_AGAIN:
+            Notice_Post(RetroMade(NoticeKind::Line, "sign-in-again", n, "Sign in again in the launcher.", ""));
+            return;
+        case RL_RA_NOTICE_GAME_READY:
+            Notice_Post(RetroMade(NoticeKind::Line, "game-ready", n, n->title, n->text));
+            rl_ra_list(RetroWantBadge, nullptr);   // the set is loaded: what the cache lacks is fetched during play
+            return;
+        case RL_RA_NOTICE_GAME_NOT_FOUND:
+            Notice_Post(RetroMade(NoticeKind::Line, "no-set", n, "No achievements for this disc.", ""));
+            return;
+        case RL_RA_NOTICE_UNLOCK: Notice_Post(RetroMade(NoticeKind::Card, "unlock", n, n->title, n->text)); return;
+        case RL_RA_NOTICE_COMPLETED: Notice_Post(RetroMade(NoticeKind::BigCard, "completed", n, n->title, n->text)); return;
+        case RL_RA_NOTICE_PROGRESS: Notice_MarkShow(RetroMade(NoticeKind::Progress, "progress", n, n->title, n->text)); return;
+        case RL_RA_NOTICE_PROGRESS_HIDE: Notice_MarkHide(NoticeKind::Progress, n->id); return;
+        case RL_RA_NOTICE_CHALLENGE_SHOW:
+            Notice_MarkShow(RetroMade(NoticeKind::Challenge, "challenge", n, n->title, n->text));
+            return;
+        case RL_RA_NOTICE_CHALLENGE_HIDE: Notice_MarkHide(NoticeKind::Challenge, n->id); return;
+        case RL_RA_NOTICE_SERVER_ERROR:
+            Notice_Post(RetroMade(NoticeKind::Line, "server-error", n, "The server refused a request.", n->text));
+            return;
+        case RL_RA_NOTICE_DISCONNECTED:
+            Notice_Post(RetroMade(NoticeKind::Line, "offline", n, "Offline. Unlocks are kept and sent later.", ""));
+            return;
+        case RL_RA_NOTICE_RECONNECTED:
+            Notice_Post(RetroMade(NoticeKind::Line, "online", n, "Online again. The kept unlocks were sent.", ""));
+            return;
+    }
+    Fatal("retro: the library sent a notice of a kind this build does not know (%d)", n->kind);
+}
+
+// A notice: to the queue, and to the log in the library's own terms. The
+// sign-in notices' text names the account, so only their kind is logged.
 void RetroNotice(const rl_ra_notice_t* n, void*) {
+    RetroQueue(n);
     switch (n->kind) {
         case RL_RA_NOTICE_SIGNED_IN: Log("retro       signed in"); return;
         case RL_RA_NOTICE_SIGN_IN_FAILED: Log("retro       the sign-in failed"); return;
@@ -387,6 +472,8 @@ void StartRetro() {
         rl_ra_load_game_hash(hash);
     else
         rl_ra_load_game_file(os::Utf8OfWide(std::wstring(disc, dn)).c_str());
+    g_retro_badges = Badges_Folder(dir);
+    Badges_Start(dir, rl_ra_user_agent());
     g_ra = true;
     Log("achieve     RetroAchievements: on, casual mode (BOF3X_ACHIEVEMENTS=retroachievements, %s)", rl_ra_user_agent());
     // Cheats do not stop the checks (the owner, 2026-12-09): this client is
@@ -412,6 +499,11 @@ void AccountNotice(const rl_ra_notice_t* n, void*) {
 }
 
 std::uint32_t NoMemory(std::uint32_t, std::uint8_t*, std::uint32_t, void*) { return 0; }
+
+// The longest wait on RetroAchievements in the account run, for the kept
+// token's check and for a sign-in's answer (the owner's call, 2026-12-11:
+// 15 seconds). The run ends by itself, so the launcher's page has no stop.
+constexpr int kAccountWaitS = 15;
 
 // Runs the library's idle call until `done` or `seconds` pass. Whether done.
 template <class Done>
@@ -457,10 +549,11 @@ int Achievements_Account() {
     if (!rl_ra_enable("bof3x", BOF3X_VERSION_STR)) Fatal("retro: the library refused to start as bof3x %s", BOF3X_VERSION_STR);
     Log("retro       account mode: %s", what.c_str());
     // A kept sign-in is tried first (the library does it at rl_ra_enable).
-    const bool settled = AccountWait(30, [] { return rl_ra_status() != RL_RA_SIGNING_IN; });
+    const bool settled = AccountWait(kAccountWaitS, [] { return rl_ra_status() != RL_RA_SIGNING_IN; });
     int code = 0;
     if (what == "signout") {
         rl_ra_logout();
+        Badges_Delete(dir);   // the pictures go with the token (D4 item 7)
         AccountSay("signed-out", "");
     } else if (what == "signin") {
         std::string user, password;
@@ -469,8 +562,9 @@ int Achievements_Account() {
         g_account_notice = 0;
         rl_ra_login(user.c_str(), password.c_str());
         for (char& c : password) static_cast<volatile char&>(c) = 0;
-        const bool answered = AccountWait(60, [] { return g_account_notice != 0; });
+        const bool answered = AccountWait(kAccountWaitS, [] { return g_account_notice != 0; });
         if (answered && g_account_notice == RL_RA_NOTICE_SIGNED_IN) {
+            Badges_MakeFolder(dir);   // empty: the game fills it during play (badges.h)
             AccountSay("signed-in", rl_ra_user());
         } else {
             AccountSay("failed", answered ? g_account_text : std::string("RetroAchievements did not answer."));
@@ -581,7 +675,10 @@ void Achievements_Frame() {
             std::memcpy(block + kRankedFramesAt, &frames, 4);
         }
     }
-    if (g_ra) rl_ach_frame();   // the library's frame call runs the RetroAchievements rules too
+    if (g_ra) {
+        rl_ach_frame();   // the library's frame call runs the RetroAchievements rules too
+        Badges_Frame();   // an answer taken, the next badge asked for; never a wait
+    }
     if (!g_on) return;
     rl_ach_frame();
     if (++g_pass < kScanEvery) return;

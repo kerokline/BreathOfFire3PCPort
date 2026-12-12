@@ -342,7 +342,17 @@ build 113". The README repeats them. The fetched tree holds no NOTICE file
 for the font, so section 4(d) asks nothing more. Which font ships, for the text and for the
 banner, was the owner's call ([`launcher-portable.md`](launcher-portable.md)
 section 7, call 2): Droid Sans stays the text font (the owner, 2026-11-20),
-and the banner's font is section 7's. It holds no Japanese or
+and the banner's font is section 7's. **In the game too, since 2026-12-12**
+([`achievements-round.md`](achievements-round.md) stage D, step D-2): the
+notices the game draws on its window use the same font file, built into the
+game's program as bytes by the same tool (`cmake/overlay_text.cmake`,
+`cmake/imgui_source.cmake`), and draw it with `imstb_truetype.h` from the
+same fetched tree: stb_truetype by Sean Barrett, which its own text offers
+under the MIT licence or as public domain, and which Dear ImGui's
+`LICENSE.txt` in the release covers as part of that tree.
+`src/render/text_face.cpp` is the one file that includes it. Nothing new is
+copied into this repository and the release's `licenses\` folders are as
+before. It holds no Japanese or
 Chinese: the pages that show such text (the Jukebox's titles, a save's
 names) need a font that does before stage P5.
 

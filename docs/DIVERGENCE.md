@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 255 entries, DIV-0001..0255, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 256 entries, DIV-0001..0256, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -19705,3 +19705,49 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - the three fields are bytes no code read or wrote before, 0 in every earlier quicksave, and 0 means no ranked run; a quickload clears the mark whatever the file holds
+
+### Notices on the window: an achievement's card, a line, a mark
+
+- **ID:** DIV-0256
+- **Date:** 2026-12-12
+- **Subsystem:** notices (`src/common/notice_queue.cpp`,
+  `src/game/notice/`, the overlay of `src/render/render_common.h` in
+  `render_d3d11.cpp` and `render_sdlgpu.cpp`;
+  [`achievements-round.md`](achievements-round.md) stage D)
+- **Tier:** Extension
+- **Original behaviour:** the game shows its own picture and nothing over
+  it; it has no achievements and no notice of anything outside the game.
+- **New behaviour:** with RetroAchievements on (the launcher's
+  `achievements=retroachievements`), each notice of its client is shown on
+  the window for a few seconds: an unlock as a card (its badge, the title, the description, the points,
+  "RetroAchievements"), the set's completion as a larger card, progress and
+  challenges as small marks in a corner, and the rest (signed in, the set
+  ready, offline) as a short line. It is drawn after the game's picture is
+  scaled, in the window's pixels, in Droid Sans: it is not in the game's
+  target, in a frame saved from it, or in any game state, and it takes no
+  input. Nothing is shown during a movie. The badges are RetroAchievements'
+  own pictures: after the set is ready the game fetches the ones it does
+  not have, one at a time in the background, into
+  `retroachievements/badges/` in the home (step D-3); a badge not there yet
+  is a star. Signing out deletes them.
+- **Rationale:** the owner's ask of 2026-12-12 (the badge display for
+  RetroAchievements). RetroAchievements leaves the pop-up to the client and
+  asks that it be marked as RetroAchievements'.
+- **Also in the PSX version?** No.
+- **Verification:** 2026-12-12, Windows, the 64-bit build, made-up notices
+  (`BOF3X_NOTICE_TEST=1`) with a frame saved after each
+  (`BOF3X_NOTICE_SHOTS`, `BOF3X_SHOT_PICTURE`): every kind on Direct3D 11
+  and on the SDL GPU renderer (Direct3D 12 driver; the Vulkan driver for the
+  first kinds), at scales 2, 3 and 4, with the SatPixie look and without;
+  a frame of the target saved in the same run holds no card. Not run: a
+  notice from RetroAchievements itself, full screen, Linux, Android, the
+  32-bit build on screen (it builds), a state hash with cards on and off.
+- **Reversible?** Yes: `achievements=none`. No setting turns the notices
+  alone off yet (stage D's step D-4).
+- **Switch:** none
+- **Default:** off - shown only with RetroAchievements on, or with the test switch
+- **Player:** never
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the queue and its pictures are outside the game's memory and in no quicksave

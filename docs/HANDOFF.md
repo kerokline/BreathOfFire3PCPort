@@ -233,8 +233,12 @@ that backlog worked through.
      RecompLauncher sent `fight_won_1`, `fight_won_4`, `fight_won_6` and `chapter_1`, and an unlock showed in
      RecompLauncher (achievements-recomp.md 3f); RA unlock 106960 reached the owner's account page
      (achievements-round.md 4; the other 98 rules have no live proof). **Next:** stage D, the pop-ups in the game and
-     the badges fetched at the sign-in (achievements-round.md 5, planned 2026-12-11, nothing built; its first step is
-     D-1, the notice queue). **Not run:** a quickload's Casual mark, the cheats check (achievements-recomp.md 6); the
+     the badges fetched at the sign-in (achievements-round.md 5, planned 2026-12-11). Steps D-1, the notice queue, and D-2, the
+     draw step (DIV-0256), are built on branch `feat/notice-queue` (2026-12-12, not merged; "D-1 as built" and "D-2 as
+     built" there): cards, lines and marks on the window on both renderers. Step D-3, the badges, is built on the
+     same branch (2026-12-12, "D-3 as built"): the game fetches them in the background during play (the
+     owner's call that day; a set's load starts an RA session, so the account run fetches nothing), a star until a
+     file is there. **Not seen:** the whole badge path with a real account. The next step is D-4, the setting. **Not run:** a quickload's Casual mark, the cheats check (achievements-recomp.md 6); the
      hub's "now playing" text (`rl_ach_presence`, 3e) is not built. **Traps:** RA's set is keyed to the US disc, the
      sibling's PSX names to the JP disc (feasibility doc 8a); the CD watchdog's constant must not be 0 (9g); the gift
      shop achievement compares the item name's text bytes (9f).
