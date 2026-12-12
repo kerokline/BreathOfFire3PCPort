@@ -1,6 +1,6 @@
 # The achievements round
 
-**Status:** PLAN (2026-12-09; nothing here is built by this note. The owner's ask: the first draft of every achievement uploaded before `beta.3`, and a plan for the rest. Stage D rewritten 2026-12-11: RALibretro's pop-ups read, the badges fetched at the sign-in. Stage D's steps D-1, the notice queue, and D-2, the draw step, are built: 2026-12-12, section 5 "D-1 as built" and "D-2 as built"; the badge is a star until D-3. Step D-3, the badges, is built on branch `feat/notice-badges`, 2026-12-12, "D-3 as built": the owner changed D4 that day, and the game fetches the badges in the background while it is played.)
+**Status:** PLAN (2026-12-09; nothing here is built by this note. The owner's ask: the first draft of every achievement uploaded before `beta.3`, and a plan for the rest. Stage D rewritten 2026-12-11: RALibretro's pop-ups read, the badges fetched at the sign-in. Stage D's steps D-1, the notice queue, and D-2, the draw step, are built: 2026-12-12, section 5 "D-1 as built" and "D-2 as built"; the badge is a star until D-3. Step D-3, the badges, is built on the same branch, 2026-12-12, "D-3 as built": the owner changed D4 that day, and the game fetches the badges in the background while it is played.)
 
 One plan for what is left of achievements (IDEAS I76, issue 313). It joins
 four notes and does not repeat their findings:
@@ -750,7 +750,7 @@ a real RetroAchievements notice. Nothing is drawn during a movie
 keeps half-size letters, and a long card can then be wider than the
 picture.
 
-### D-3 as built (2026-12-12, branch `feat/notice-badges`, on `feat/notice-queue`)
+### D-3 as built (2026-12-12, branch `feat/notice-queue`)
 
 **The owner's call, 2026-12-12.** The list of a set's badges comes only
 with the set's load, and a load starts an RA session (read in
