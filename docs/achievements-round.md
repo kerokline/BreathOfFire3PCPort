@@ -475,6 +475,15 @@ through `RaView_Read`, and it brings RA's hardcore and developer tools,
 which this round leaves out. (3) The sounds and the background are RA's
 files; their terms are not read, so we ship none of them.
 
+**The sounds, read 2026-12-12.** The seven `.wav` files are in
+RetroAchievements' `RAInterface` repository (`overlay/`), which is under
+the MIT licence. A `sounds.txt` beside them says where each one is from:
+`unlock` is the Xbox 360's achievement sound, `rareunlock` is from Super
+Mario 64, and the other five are effects of Super Mario Bros. 3. A licence
+cannot grant what its giver does not hold, so reason (3) stands and is
+firmer. (Steam Achievement Notifier, which the owner has used, has three
+sounds and no licence at all for them or for its code: read the same day.)
+
 **Used as a reference:** the card's layout (a 64-pixel badge left, title,
 description, points), the badge's two forms and their names, and the corner
 for each kind as our first defaults.
@@ -631,7 +640,7 @@ gets.
 | D-2 | **Built 2026-12-12** ("D-2 as built", below; Linux, Android and full screen not seen). The draw step after the scale step, on each renderer: one textured quad (the badge), text in Droid Sans, a panel behind it | Each kind drawn from the test switch on each renderer, windowed and full screen, at each scale |
 | D-3 | **Built 2026-12-12** ("D-3 as built", below; changed that day: the game fetches in play, not the account run). The badges (D4): the account run's fetch and the cache, the 15-second limits and the page's hold, then the card's read | A sign-in on a `psx-us` install leaves 192 files; a card shows its badge; a missing file shows the star; a server that does not answer (`test_ra`'s pretend server, held) frees the page in 20 seconds with the line above |
 | D-4 | The setting (off, the corner) on the launcher's page, the ledger entry, our own lines in STE | `config_tests` passes; the entry is in `DIVERGENCE.md` |
-| D-5 | Sound: the owner's call (D2 item 6) | As the owner decides |
+| D-5 | **Built 2026-12-12** ("D-5 as built", below; DIV-0257; not yet heard from the game). Sound: the owner's call (D2 item 6): a drum of the PlayStation's own bank, played high | As the owner decides |
 
 ### D-1 as built (2026-12-12, branch `feat/notice-queue`)
 
@@ -814,6 +823,69 @@ list, 192 files, a real unlock's badge on its card): it needs the owner's
 sign-in and a session on the owner's account. Linux (libcurl's path) and
 the 32-bit build on screen. The time one `SDL_LoadPNG` takes on the
 present's thread was not measured (a 4 KB file, once for each picture).
+
+### D-5 as built (2026-12-12, branch `feat/notice-sound`; DIV-0257)
+
+**The owner's calls, 2026-12-12.** D2 item 6 said "not a game sound". The
+owner changed that: a drum of the game's own music, played high with
+reverb, so that the sound is of a piece with the game and close in spirit
+to a console's unlock sound. The repository holds the recipe; the sample
+stays in the player's bank (CLAUDE.md rule 1).
+
+- **Why this works with no game data in the tree.** The PlayStation's music
+  is a list of note events and a bank of short recorded samples, one for
+  each instrument. `src/audio/spu.cpp` (our model of the sound chip) plays a
+  sample at any rate. So the game reads one sample from the player's own
+  bank and plays it once.
+- **Chosen by ear.** A host tool rendered two drums at seven pitches and
+  four reverbs each: the snare that opens song 000 (bank `BGM000`, the drum
+  kit's note 40) and the drum that opens song 017 (bank `BGM013`, program
+  7, note 42). The owner chose the second, with the game's own reverb, and
+  then asked for it higher three times: the choice is the highest pitch the
+  chip has. The renders are in `D:\bof3x-runs\ding1212` (game data: not in
+  the repository).
+- **The recipe** (`kHit` in `src/game/notice/notice_sound.cpp`): bank
+  `BGM013`; the tone of program 7 whose range holds note 42; PITCH `0x3FFF`
+  (four times the sample's own rate; the song plays it at `0x0574`, about a
+  third); the tone's own envelope; both sides at `0x2800`; the Room reverb
+  at the music's depth; key off after half a second. The tone is found by
+  program and note, as the song finds it, not by the sample's number.
+- **Always the PlayStation's bank** (the owner's call): `<BOF3X_CACHE>\base\bgm\bank\BGM013.DAT`,
+  whatever music plays. RetroAchievements needs the US disc, so a player
+  who sees a card has that bank. No cache, a cache with a PSP base (its
+  `base\bgm` is the PSP's), or no such file: no sound, and one log line
+  says why. A notice of our own on a PC-only install is silent too.
+- **Which notices sound** (the owner agreed): an unlock's card and the
+  set's larger card. A run of cards joined into one message sounds once. A
+  line and a mark are silent. The set's card has the same sound for now.
+- **The parts.** `src/audio/bank_hit.h` (`psx::RenderBankHit`, portable):
+  the tone looked up, the sample put in the model's memory, one voice keyed
+  on, rendered until the voice is off and 50 ms are quiet.
+  `notice_sound.cpp`: the bank read and the samples made at the first card
+  (29,762 samples, 0.67 s, with the owner's cache), then kept.
+  `SoundSdl_PlayOnce` (`src/audio/sound_sdl.cpp`): one sound of ours added
+  to the mix beside the game's buffers; a second call while it plays starts
+  it again. `notice.cpp`: the queue's listener calls it at a card's `Show`.
+- **The level is fixed.** No volume setting of the game's or of ours for
+  effects was found to follow, so the sound has the level of the renders
+  the owner chose from. The mono setting needs nothing: the hit is in the
+  centre (the reverb's echo differs a little between the sides).
+- **The setting.** Step D-4's "off" will turn the cards and the sound off
+  together: the sound plays only when a card comes on.
+
+**Seen (Windows, 2026-12-12).**
+
+| Check | Result |
+|---|---|
+| `seq_tests` "one note of a bank" (a made-up bank) | The render, its cut end, the same samples twice, and four refusals: 70 checks, 0 failures |
+| The 64-bit game's self-test (`BOF3X_SELFTEST_ONLY=1`) | The mixer adds a once-only sound across two passes and drops it: 0 mismatches, exit code 0 |
+| The 64-bit game, `BOF3X_NOTICE_TEST=1`, the owner's cache | The log: the sound is made (bank `BGM013`, program 7, note 42, pitch `3FFF`, 29,762 samples) and played at the first card |
+| The 32-bit build | Compiles and links |
+
+**Not done:** the sound heard from the game (the owner chose from host
+renders of the same recipe; the game's own was not listened to); its level
+beside the game's music and effects; Linux and Android (not built); a real
+unlock. **Known:** during a movie no card is drawn, but the sound plays.
 
 ## 6. Order, and what `beta.3` needs
 

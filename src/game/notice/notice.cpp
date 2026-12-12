@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "game/notice/notice_draw.h"
+#include "game/notice/notice_sound.h"
 #include "hook/log.h"
 #include "os/clock.h"
 #include "os/env.h"
@@ -109,10 +110,20 @@ void ToLog(NoticeEvent event, const Notice& n, std::uint64_t now_ms, void*) {
     }
 }
 
+// Every change of the queue: the log's line, and the sound when an
+// achievement's card comes on (D-5, DIV-0257): an unlock's card, the set's
+// larger card, and the one message a run of cards was joined into, which so
+// sounds once. A line and a mark are silent.
+void Changed(NoticeEvent event, const Notice& n, std::uint64_t now_ms, void* ud) {
+    ToLog(event, n, now_ms, ud);
+    if (event == NoticeEvent::Show && (n.kind == NoticeKind::Card || n.kind == NoticeKind::BigCard || n.kind == NoticeKind::Joined))
+        NoticeSound_Play();
+}
+
 void Listen() {
     if (g_listening) return;
     g_listening = true;
-    Queue().Listen(ToLog, nullptr);
+    Queue().Listen(Changed, nullptr);
 }
 
 // ---- BOF3X_NOTICE_TEST: made-up notices, no server (achievements-round.md D3) ----
