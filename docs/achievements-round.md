@@ -640,7 +640,7 @@ gets.
 | D-2 | **Built 2026-12-12** ("D-2 as built", below; Linux, Android and full screen not seen). The draw step after the scale step, on each renderer: one textured quad (the badge), text in Droid Sans, a panel behind it | Each kind drawn from the test switch on each renderer, windowed and full screen, at each scale |
 | D-3 | **Built 2026-12-12** ("D-3 as built", below; changed that day: the game fetches in play, not the account run). The badges (D4): the account run's fetch and the cache, the 15-second limits and the page's hold, then the card's read | A sign-in on a `psx-us` install leaves 192 files; a card shows its badge; a missing file shows the star; a server that does not answer (`test_ra`'s pretend server, held) frees the page in 20 seconds with the line above |
 | D-4 | The setting (off, the corner) on the launcher's page, the ledger entry, our own lines in STE | `config_tests` passes; the entry is in `DIVERGENCE.md` |
-| D-5 | **Built 2026-12-12** ("D-5 as built", below; DIV-0257; not yet heard from the game). Sound: the owner's call (D2 item 6): a drum of the PlayStation's own bank, played high | As the owner decides |
+| D-5 | **Built 2026-12-12** ("D-5 as built", below; DIV-0257; six real unlocks' cards in the owner's play, the sound made at the first). Sound: the owner's call (D2 item 6): a drum of the PlayStation's own bank, played high | As the owner decides |
 
 ### D-1 as built (2026-12-12, branch `feat/notice-queue`)
 
@@ -881,11 +881,21 @@ stays in the player's bank (CLAUDE.md rule 1).
 | The 64-bit game's self-test (`BOF3X_SELFTEST_ONLY=1`) | The mixer adds a once-only sound across two passes and drops it: 0 mismatches, exit code 0 |
 | The 64-bit game, `BOF3X_NOTICE_TEST=1`, the owner's cache | The log: the sound is made (bank `BGM013`, program 7, note 42, pitch `3FFF`, 29,762 samples) and played at the first card |
 | The 32-bit build | Compiles and links |
+| The owner heard the test list's card in the 64-bit game | "I liked it" |
+| The owner's play, the 32-bit build in `game\`, a real account (103 min, the log) | 194 badges fetched, 0 failed. 6 unlocks, each a card with its badge's name on the log line; the sound made at the first card (the same 29,762 samples) and no "not played" line. 76 progress marks. The owner: "it triggered plenty of achievements" |
 
-**Not done:** the sound heard from the game (the owner chose from host
-renders of the same recipe; the game's own was not listened to); its level
-beside the game's music and effects; Linux and Android (not built); a real
-unlock. **Known:** during a movie no card is drawn, but the sound plays.
+**Not done:** the owner's word on the sound's level beside the game's music
+and effects, and on the badges as drawn (the log has their names only);
+Linux and Android (not built). **Known:** during a movie no card is drawn,
+but the sound plays.
+
+**Open, from the same log: one progress mark comes on again with no change.**
+Achievement 107183's mark came on 46 times in 103 minutes while its count
+went only from 1 to 4 of 18 (24 times at "4/18"). The two other measured
+achievements (107249, 106959) showed a new count each time. Not looked into:
+whether rcheevos sends the event again for a value that moved and came back,
+or our side should keep the last count shown and drop a repeat. It belongs
+with the queue (D-1), not with the sound.
 
 ## 6. Order, and what `beta.3` needs
 
