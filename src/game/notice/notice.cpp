@@ -80,6 +80,7 @@ const char* EventWord(NoticeEvent event) {
         case NoticeEvent::MarkShow: return "mark";
         case NoticeEvent::MarkChange: return "mark new";
         case NoticeEvent::MarkHide: return "mark off";
+        case NoticeEvent::MarkSame: return "mark same";
     }
     Fatal("notice: an event this build does not know (%d)", static_cast<int>(event));
 }

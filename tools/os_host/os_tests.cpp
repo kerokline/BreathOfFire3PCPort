@@ -2518,6 +2518,40 @@ void TestNoticeQueue() {
         CHECK(b.Waiting() == NoticeQueue::kWaitingMax && seen.size() == 1 && seen[0].event == NoticeEvent::Drop && seen[0].id == 100);
     }
 
+    {   // A Progress mark with the words its achievement showed last is not shown again.
+        NoticeQueue q;
+        std::vector<NoticeSeen> seen;
+        q.Listen(NoticeListen, &seen);
+        Notice p = NoticeOf(NoticeKind::Progress, 7);
+        p.text = "4/18";
+        CHECK(q.MarkShow(p, t0));
+        q.MarkHide(NoticeKind::Progress, 0, t0 + 10);
+        CHECK(q.MarkShow(p, t0 + 20));   // the same words: no mark
+        CHECK(q.Progress() == nullptr && q.Empty());
+        q.MarkHide(NoticeKind::Progress, 0, t0 + 30);   // its hide: nothing
+        Notice o = NoticeOf(NoticeKind::Progress, 8);
+        o.text = "4/18";
+        CHECK(q.MarkShow(o, t0 + 40));   // another achievement with the same words is shown
+        CHECK(q.Progress() && q.Progress()->id == 8);
+        CHECK(q.MarkShow(p, t0 + 50));   // the first one again while the other is on: the other stays
+        CHECK(q.Progress() && q.Progress()->id == 8);
+        p.text = "5/18";
+        CHECK(q.MarkShow(p, t0 + 60));   // new words: shown
+        CHECK(q.Progress() && q.Progress()->id == 7 && q.Progress()->text == "5/18");
+        p.text = "4/18";
+        CHECK(q.MarkShow(p, t0 + 70));   // the count before, after another: shown (an older save was loaded)
+        CHECK(q.Progress() && q.Progress()->text == "4/18");
+        Notice s = NoticeOf(NoticeKind::Progress, 7);
+        s.source = "another source";
+        s.text = "4/18";
+        CHECK(q.MarkShow(s, t0 + 80));   // the same id of another source is not the same achievement
+        CHECK(q.Progress() && q.Progress()->source == "another source");
+        const NoticeEvent want[] = {NoticeEvent::MarkShow, NoticeEvent::MarkHide, NoticeEvent::MarkSame, NoticeEvent::MarkShow,
+                                    NoticeEvent::MarkSame, NoticeEvent::MarkChange, NoticeEvent::MarkChange, NoticeEvent::MarkChange};
+        CHECK(seen.size() == sizeof(want) / sizeof(want[0]));
+        for (std::size_t i = 0; i < seen.size() && i < sizeof(want) / sizeof(want[0]); ++i) CHECK(seen[i].event == want[i]);
+    }
+
     {   // Marks: shown at once, kept until hidden, beside the messages.
         NoticeQueue q;
         std::vector<NoticeSeen> seen;

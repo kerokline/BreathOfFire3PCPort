@@ -889,13 +889,26 @@ and effects, and on the badges as drawn (the log has their names only);
 Linux and Android (not built). **Known:** during a movie no card is drawn,
 but the sound plays.
 
-**Open, from the same log: one progress mark comes on again with no change.**
-Achievement 107183's mark came on 46 times in 103 minutes while its count
-went only from 1 to 4 of 18 (24 times at "4/18"). The two other measured
-achievements (107249, 106959) showed a new count each time. Not looked into:
-whether rcheevos sends the event again for a value that moved and came back,
-or our side should keep the last count shown and drop a repeat. It belongs
-with the queue (D-1), not with the sound.
+**From the same log: one progress mark came on again with no change (closed
+2026-12-12).** Achievement 107183's mark came on 46 times in 103 minutes
+while its count went only from 1 to 4 of 18 (24 times at "4/18"); the owner
+saw it at each area load. The two other measured achievements (107249,
+106959) showed a new count each time.
+
+- **Cause.** rcheevos sends the progress event when an achievement's measured
+  value is not the value of the frame before
+  (`rc_client_do_frame.c`, "if the measured value changed"), and it does not
+  send one for a fall to 0 (0 is not more than the tracker's 0). So a count
+  that goes to 0 and comes back, as this one does at an area load, gives the
+  same words again each time. The rule is RetroAchievements'; we do not
+  change when it is read.
+- **Fix, in the queue.** `NoticeQueue::MarkShow` keeps the last words shown
+  for each source and id. A Progress mark with those same words is not shown:
+  the event `MarkSame`, the log's `mark same`. New words are shown, also a
+  count from before (an older save loaded). Challenge marks are not changed.
+- **Seen.** `os_tests` at both widths (869 and 855 checks, 0 failed), with a
+  block for this in `TestNoticeQueue`; both Windows games build. Not yet seen
+  in play.
 
 ## 6. Order, and what `beta.3` needs
 

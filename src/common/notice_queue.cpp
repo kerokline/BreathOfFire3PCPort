@@ -93,6 +93,16 @@ bool NoticeQueue::Post(Notice notice, std::uint64_t now_ms) {
 
 bool NoticeQueue::MarkShow(Notice notice, std::uint64_t now_ms) {
     if (notice.kind == NoticeKind::Progress) {
+        ProgressSeen* seen = nullptr;
+        for (ProgressSeen& row : progress_seen_) {
+            if (row.id == notice.id && row.source == notice.source) seen = &row;
+        }
+        if (seen && seen->text == notice.text) {
+            Tell(NoticeEvent::MarkSame, notice, now_ms);
+            return true;
+        }
+        if (seen) seen->text = notice.text;
+        else progress_seen_.push_back({notice.source, notice.id, notice.text});
         const bool change = progress_.has_value();
         progress_ = std::move(notice);
         Tell(change ? NoticeEvent::MarkChange : NoticeEvent::MarkShow, *progress_, now_ms);
