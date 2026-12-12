@@ -1,6 +1,6 @@
 # The achievements round
 
-**Status:** PLAN (2026-12-09; nothing here is built by this note. The owner's ask: the first draft of every achievement uploaded before `beta.3`, and a plan for the rest. Stage D rewritten 2026-12-11: RALibretro's pop-ups read, the badges fetched at the sign-in.)
+**Status:** PLAN (2026-12-09; nothing here is built by this note. The owner's ask: the first draft of every achievement uploaded before `beta.3`, and a plan for the rest. Stage D rewritten 2026-12-11: RALibretro's pop-ups read, the badges fetched at the sign-in. Stage D's step D-1, the notice queue, is built: 2026-12-12, section 5 "D-1 as built"; nothing is drawn yet.)
 
 One plan for what is left of achievements (IDEAS I76, issue 313). It joins
 four notes and does not repeat their findings:
@@ -616,11 +616,71 @@ gets.
 
 | Step | What | Done when |
 |---|---|---|
-| D-1 | The notice queue: kinds, times in real seconds, a burst joined into one line; a test switch (`BOF3X_NOTICE_TEST`) that feeds a list of fake notices with no server | Each D1 kind goes through the queue in the log, in order, with its times |
+| D-1 | **Built 2026-12-12** ("D-1 as built", below). The notice queue: kinds, times in real seconds, a burst joined into one line; a test switch (`BOF3X_NOTICE_TEST`) that feeds a list of fake notices with no server | Each D1 kind goes through the queue in the log, in order, with its times |
 | D-2 | The draw step after the scale step, on each renderer: one textured quad (the badge), text in Droid Sans, a panel behind it | Each kind drawn from the test switch on each renderer, windowed and full screen, at each scale |
 | D-3 | The badges (D4): the account run's fetch and the cache, the 15-second limits and the page's hold, then the card's read | A sign-in on a `psx-us` install leaves 192 files; a card shows its badge; a missing file shows the star; a server that does not answer (`test_ra`'s pretend server, held) frees the page in 20 seconds with the line above |
 | D-4 | The setting (off, the corner) on the launcher's page, the ledger entry, our own lines in STE | `config_tests` passes; the entry is in `DIVERGENCE.md` |
 | D-5 | Sound: the owner's call (D2 item 6) | As the owner decides |
+
+### D-1 as built (2026-12-12, branch `feat/notice-queue`)
+
+The queue shows nothing yet: each change is a line in `bof3x.log`. No
+ledger entry until something is drawn (D-4).
+
+| Part | Where |
+|---|---|
+| The queue: no system calls, the caller gives the time in real milliseconds | `src/common/notice_queue.h`, `.cpp` |
+| The game's side: the loop's clock (`os::TickMs64`), the log lines, the test list | `src/game/notice/notice.h`, `.cpp`; `Notice_Start` and `Notice_Frame` beside the achievements calls in our `Game_WinMain` |
+| RetroAchievements' notices go to the queue and, as before, to the log | `RetroQueue` in `src/game/achievements/achievements.cpp` |
+| Tests on times of their own | `TestNoticeQueue` in `tools/os_host/os_tests.cpp` |
+
+**Two lanes.** Messages (card, big card, line) are shown one at a time, in
+the order posted, with 250 ms of nothing between two. Marks (progress,
+challenge) are shown at once, beside the messages, and stay until the
+poster hides them: one progress mark (a new one takes its place), one
+challenge mark for each id.
+
+**First values, for the owner to tune from captures in D-2** (the constants
+at the top of `NoticeQueue`):
+
+| What | Value |
+|---|---|
+| A card (an unlock) | 5 s |
+| The big card (the set completed) | 8 s |
+| A line | 4 s |
+| The gap between two messages | 0.25 s |
+| A run of cards (D2 item 4) | Up to 3 cards of one source can wait as cards. One more makes all that wait into one "joined" message (their count and the sum of their points, 5 s), in the first one's place; later cards go into it until it is shown. The card that is shown stays as it is |
+| The lane's room | 32 messages waiting. One more drops the oldest waiting line (a `drop` line in the log); a card is dropped only when no line waits |
+
+**How D1's kinds go in.** Unlock: a card. Set completed: the big card.
+Progress and challenge: the marks. Every other kind: a line. The library's
+words are shown as they are; where it gives none the line is ours, in STE
+(`RetroQueue`; D-4 reads them again). The picture's name is the last part
+of the library's `image_url` (D4 item 6). A notice whose words name the
+account (signed in, the sign-in failed) is marked `named`, and the log
+gives its kind alone.
+
+**The test switch.** `BOF3X_NOTICE_TEST=1` feeds 24 made-up notices from
+the loop's first frame: one of each D1 kind, then six cards at one moment,
+then the lines and the big card. It needs no server and no achievements
+setting; any other value is a Fatal.
+
+**Proof (2026-12-12).** `os_tests`: 829 checks, 0 failed (x86_64, this
+machine). The 32-bit build, `attract_run.py --minutes 2 --no-front` with
+the switch set, root `C:\Users\kerok\bof3x-runs\notice-queue`: every kind in
+`L32\bof3x.log` in order with its times (line 0.000 to 4.000, card 8.547
+to 13.547, the six cards joined at 20.016 as "6, 21 points", the big card
+50.922 to 58.922, "the test list is done"). The 64-bit build gave the same
+lines to 20.016 s, where the run ended: `attract_watch.py` stopped with an
+error on that launcher copy, not read further.
+
+**Not done, and open for D-2.** A card's time runs while a movie plays and
+while the game is paused (D2 item 7 is not decided). `Notice_Frame` runs in
+the loop alone; whether the loop turns during a movie in play is not read.
+The words of a joined message are the
+draw step's to make from the count and the points. No setting turns the
+queue off (D-4). RetroAchievements' notices through the queue are not seen
+live: the library's calls are as before and the mapping is by reading.
 
 ## 6. Order, and what `beta.3` needs
 

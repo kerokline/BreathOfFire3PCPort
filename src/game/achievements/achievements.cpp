@@ -8,6 +8,7 @@
 #include <chrono>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include <rl_achievements.h>
@@ -20,6 +21,7 @@
 #include "game/battle_phases_callees.h"
 #include "game/cheats.h"
 #include "game/language_tags.h"
+#include "game/notice/notice.h"
 #include "game/save_menu_callees.h"
 #include "hook/log.h"
 #include "os/env.h"
@@ -316,9 +318,73 @@ void Scan(Report report) {
 // retroachievements.org itself and keeps the player's sign-in as a token in
 // the folder BOF3X_RA_DIR names. None of the port's own events or its Ranked option belong to it.
 
-// A notice, to the log. The pop-up in the game is stage D. The sign-in
-// notices' text names the account, so only their kind is logged.
+// A notice, as the notice queue takes it (docs/achievements-round.md stage D,
+// step D-1; the draw step is D-2). The library's words are shown as they
+// are; the lines with no words of the library's are ours, in Simplified
+// Technical English. The picture is the last part of the library's address:
+// the file's name in the badge cache (D4 item 6).
+constexpr const char* kRetroSource = "RetroAchievements";
+
+Notice RetroMade(NoticeKind kind, const char* what, const rl_ra_notice_t* n, const char* title, const char* text) {
+    Notice made;
+    made.kind = kind;
+    made.what = what;
+    made.id = n->id;
+    made.source = kRetroSource;
+    made.title = title;
+    made.text = text;
+    made.points = n->points;
+    const char* slash = std::strrchr(n->image_url, '/');
+    made.image = slash ? slash + 1 : n->image_url;
+    return made;
+}
+
+void RetroQueue(const rl_ra_notice_t* n) {
+    switch (n->kind) {
+        case RL_RA_NOTICE_SIGNED_IN: {   // the text names the account
+            Notice made = RetroMade(NoticeKind::Line, "signed-in", n, n->text, "");
+            made.named = true;
+            Notice_Post(std::move(made));
+            return;
+        }
+        case RL_RA_NOTICE_SIGN_IN_FAILED: {   // the reason can name the account
+            Notice made = RetroMade(NoticeKind::Line, "sign-in-failed", n, "The sign-in failed.", n->text);
+            made.named = true;
+            Notice_Post(std::move(made));
+            return;
+        }
+        case RL_RA_NOTICE_SIGN_IN_AGAIN:
+            Notice_Post(RetroMade(NoticeKind::Line, "sign-in-again", n, "Sign in again in the launcher.", ""));
+            return;
+        case RL_RA_NOTICE_GAME_READY: Notice_Post(RetroMade(NoticeKind::Line, "game-ready", n, n->title, n->text)); return;
+        case RL_RA_NOTICE_GAME_NOT_FOUND:
+            Notice_Post(RetroMade(NoticeKind::Line, "no-set", n, "No achievements for this disc.", ""));
+            return;
+        case RL_RA_NOTICE_UNLOCK: Notice_Post(RetroMade(NoticeKind::Card, "unlock", n, n->title, n->text)); return;
+        case RL_RA_NOTICE_COMPLETED: Notice_Post(RetroMade(NoticeKind::BigCard, "completed", n, n->title, n->text)); return;
+        case RL_RA_NOTICE_PROGRESS: Notice_MarkShow(RetroMade(NoticeKind::Progress, "progress", n, n->title, n->text)); return;
+        case RL_RA_NOTICE_PROGRESS_HIDE: Notice_MarkHide(NoticeKind::Progress, n->id); return;
+        case RL_RA_NOTICE_CHALLENGE_SHOW:
+            Notice_MarkShow(RetroMade(NoticeKind::Challenge, "challenge", n, n->title, n->text));
+            return;
+        case RL_RA_NOTICE_CHALLENGE_HIDE: Notice_MarkHide(NoticeKind::Challenge, n->id); return;
+        case RL_RA_NOTICE_SERVER_ERROR:
+            Notice_Post(RetroMade(NoticeKind::Line, "server-error", n, "The server refused a request.", n->text));
+            return;
+        case RL_RA_NOTICE_DISCONNECTED:
+            Notice_Post(RetroMade(NoticeKind::Line, "offline", n, "Offline. Unlocks are kept and sent later.", ""));
+            return;
+        case RL_RA_NOTICE_RECONNECTED:
+            Notice_Post(RetroMade(NoticeKind::Line, "online", n, "Online again. The kept unlocks were sent.", ""));
+            return;
+    }
+    Fatal("retro: the library sent a notice of a kind this build does not know (%d)", n->kind);
+}
+
+// A notice: to the queue, and to the log in the library's own terms. The
+// sign-in notices' text names the account, so only their kind is logged.
 void RetroNotice(const rl_ra_notice_t* n, void*) {
+    RetroQueue(n);
     switch (n->kind) {
         case RL_RA_NOTICE_SIGNED_IN: Log("retro       signed in"); return;
         case RL_RA_NOTICE_SIGN_IN_FAILED: Log("retro       the sign-in failed"); return;
