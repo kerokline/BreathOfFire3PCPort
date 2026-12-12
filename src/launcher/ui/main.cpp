@@ -492,8 +492,20 @@ struct Session {
                 return;
             }
         }
-        if (want_window == 1 || (want_window == -1 && cfg.show_launcher)) ShowWindow();
-        else phase = Phase::kNoWindow;   // the settings as they are: no page is opened, nothing is saved
+        if (want_window == 1 || (want_window == -1 && cfg.show_launcher)) {
+            ShowWindow();
+        } else {
+            phase = Phase::kNoWindow;   // the settings as they are: no page is opened
+            // Nothing is saved, with one exception (DIV-0102 as amended
+            // 2026-12-12): under show_launcher=0 a language that the start
+            // chose (the first that the install holds) is written, so that
+            // bof3x.ini - and a settings page that reads it, RecompLauncher's -
+            // says what is played. With the window, Play's save writes it.
+            // Never under --no-config or a self-test: a script's start leaves
+            // the file as it is.
+            if (want_window == -1 && !bof3x::StartSelfTestOnly() && bof3x::ConfigLanguageDefaulted(cfg))
+                Save("the language of this install");
+        }
     }
 
     void ShowWindow() {
@@ -898,7 +910,8 @@ int main(int argc, char* argv[]) {
     g_window_open = false;
 
     if (s.phase == Session::Phase::kOver) return 0;   // the start ended: what it saved is saved
-    // kNoWindow: --no-config or show_launcher=0 - the settings as read, nothing saved (as the Win32 launcher)
+    // kNoWindow: --no-config or show_launcher=0 - the settings as read, nothing saved (as the Win32 launcher;
+    // but Find's one save, of the language that the start chose under show_launcher=0)
     if (s.phase != Session::Phase::kNoWindow) {
         if (s.closed && s.phase == Session::Phase::kSources && s.set_up_page) {
             s.Save("the Sources page");   // Locate ffmpeg's choice, kept whatever happened

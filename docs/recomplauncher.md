@@ -2,7 +2,8 @@
 
 **Status:** DRAFT (2026-12-02; the file is checked against the SDK's JSON
 schema; no release carries it yet, and it has not been loaded in
-RecompLauncher.)
+RecompLauncher. 2026-12-12: seven settings rows, section 4, checked against
+the schema and not loaded in RecompLauncher.)
 
 [RecompLauncher](https://recomplauncher.com) installs games from their
 developers' GitHub releases. The port is listed there
@@ -28,9 +29,11 @@ allowed: the launcher unwraps a single top folder.
 | `start.program` | `bof3x-launcher.exe`, then `bof3x-launcher` | Play opens our own launcher, which does the install from the player's copy (the Sources page) and starts the game. The first name that exists runs: the Windows zip has the first, the Linux tarball the second |
 | `inputs` | none | "Leave the inputs out if your recomp finds the game itself." Our launcher asks for the PC folder, the PlayStation disc or the PSP disc, checks it and builds the install ([`install-sources.md`](install-sources.md)) |
 | `saves` | `{install}/game/BISLPS*.DAT` | The saves and the quicksaves (`install-sources.md` section 2). The launcher backs them up after each session and syncs them for players who sign in |
+| `config` | `{install}/bof3x.ini`, format `ini` | The launcher's settings file; RecompLauncher edits its lines (section 4) |
+| `settings` | seven rows | The settings a player chooses before the game starts (section 4) |
 | `folders` | `saves`: `{install}/game`; `logs`: `{install}` | The launcher attaches the newest `.log` (`bof3x.log`) to a crash report |
 | `actions` | open the save folder; open the log folder | Two buttons on the game's page |
-| `exit_codes` | `"3"`: a sentence that names `bof3x.log` | The game's `Fatal` ends with 3; the launcher passes it on (section 4, the wait) |
+| `exit_codes` | `"3"`: a sentence that names `bof3x.log` | The game's `Fatal` ends with 3; the launcher passes it on (section 3, the wait) |
 
 Already true, so no change was needed:
 
@@ -98,3 +101,67 @@ Already true, so no change was needed:
 - **Checking it in the launcher.** Settings > Developers > Developer tools,
   then "Add a build" on an unzipped release folder, shows the file's check.
   Not done here.
+
+## 4. The settings rows
+
+Added 2026-12-12. The SDK reference was read again that day (sections
+"`config`: your settings files" and "`settings`: what the player can
+change").
+
+RecompLauncher edits an INI file line by line: it changes the keys a row
+names and keeps the comments, the order and every other key. A key in a
+section is written `Section/Key`, so `bof3x/api` is `api=` under `[bof3x]`.
+Our launcher reads `bof3x.ini` at each start (`ConfigLoad`,
+`src/launcher/config.cpp`), so a row needs no code of ours.
+
+**The owner's split (2026-12-12).** RecompLauncher's page gets the settings a
+player chooses before the game starts, where each choice is one of a fixed
+few values. What a player changes while the game is on the screen (the
+SatPixie parameters, the text speed, the cheats, the controls) is for the
+settings panel in the game ([`IDEAS.md`](IDEAS.md) I33, "Settings in the
+game"). What depends on the install or is a list (the sources, the mods, the
+suites, `off=` and `on=`) stays in our launcher's window.
+
+| Group | Row | Choices | Keys |
+|---|---|---|---|
+| Picture | Graphics API | Direct3D 11, Direct3D 12, Vulkan | `api` |
+| Picture | Display | Full screen, Window | `display` |
+| Picture | Picture shape | 4:3, 16:9, 16:10, 21:9 | `wide` (0, 1, 3, 2) |
+| Picture | Look | Smooth, Sharp, CRT | `filter` and `screen` |
+| Picture | Smooth motion | Off, On | `interp` |
+| Game | Language | the five disc languages, then Chinese (PC version) | `language` |
+| Game | Settings window | Open before the game, Do not open | `show_launcher` |
+
+- **Graphics API** needs no check on RecompLauncher's side: when the computer
+  cannot start the API in the file, our launcher sends the default API
+  (`ConfigApiPlayed`).
+- **Settings window** lets a player who uses these rows start the game with
+  no window of ours. With `show_launcher=0` the Sources page's first run and
+  the stale-install question still come first (`src/launcher/ui/main.cpp`,
+  the comment at its top).
+- **Language cannot be grey.** The owner's rule is that a choice the install
+  cannot play is shown grey with its reason. A RecompLauncher row is grey
+  only by another key's value (`when`), not by what the install holds, so
+  all six show on every install. A language the install does not hold: on a
+  PC install the game plays the Chinese text; on an install without it our
+  launcher stops and names the languages held (`ConfigResolveLanguage`).
+- **The Language row shows what is played.** An install without the Chinese
+  text starts in the first language it holds, and the launcher writes that
+  as a `language=` line: at Play's save, or at a start with no window
+  (DIV-0102 as amended 2026-12-12). A PC install writes no line and plays
+  the Chinese text, which is the row's `defaults`. A source added later does
+  not change the line.
+- **Left out for that reason:** the preset (PSP needs a PSP source) and the
+  music source.
+- **Left out, a different shape:** the key and pad bindings. Their row is one
+  line per action; ours is one line per key. [`IDEAS.md`](IDEAS.md) I79 is a
+  way to take them, parked.
+- **A file RecompLauncher makes.** If a player changes a row before our
+  launcher has written `bof3x.ini`, the file holds only those keys. Every
+  other key then has its default. `ConfigSeedFromGameCfg` does not run for a
+  file that exists, which changes nothing on an install with no `BOF3.CFG`
+  yet.
+
+Not done: the rows have not been seen in RecompLauncher. The check is
+section 3's "Checking it in the launcher", then: change a row, and read that
+only its keys changed in `bof3x.ini`.

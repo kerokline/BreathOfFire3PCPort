@@ -1,6 +1,6 @@
 # Ideas — intake for unscheduled proposals
 
-**Status:** IN PROGRESS (2026-10-22, I21 and I50 built; 55 entries, I1..I55 - see the index for each one's state; 2026-10-31, the index brought to I33's, I43's and I44's outcomes; 2026-11-01, I53 the wide image, I54 state as named data, I55 the readable form of the cache; 2026-11-03, I56 the solo-character challenge, I57 the Traditional Chinese PC CD; 2026-11-06..14, I58..I68, each with its own date in the index; 2026-11-15, I34's and I56's rows brought to their merges, PRs #247 and #240; 2026-11-23, I73 a native macOS build, and a staleness pass of the index: the rows of I33, I34, I37, I38, I43, I44, I56 and I69..I72 brought to their merges, the missing rows of I62..I64 added; the rows marked open were not each measured again; 2026-11-26, I74 bug reports with a state attached; 2026-11-27, I75 Android; 2026-12-02, I76 RetroAchievements; 2026-12-04, a truth pass of the index against the merged PRs: the rows of I9, I53, I54, I56, I62, I63, I73 and I75 brought to their merges and the owner's calls of that day; the other rows were not each measured again; 2026-12-07, the rows of I73 and I75 brought to the PR #331 merge and the owner's word of that day; 2026-12-08, I75's row brought to the Android round's tip, PR #335)
+**Status:** IN PROGRESS (2026-10-22, I21 and I50 built; 55 entries, I1..I55 - see the index for each one's state; 2026-10-31, the index brought to I33's, I43's and I44's outcomes; 2026-11-01, I53 the wide image, I54 state as named data, I55 the readable form of the cache; 2026-11-03, I56 the solo-character challenge, I57 the Traditional Chinese PC CD; 2026-11-06..14, I58..I68, each with its own date in the index; 2026-11-15, I34's and I56's rows brought to their merges, PRs #247 and #240; 2026-11-23, I73 a native macOS build, and a staleness pass of the index: the rows of I33, I34, I37, I38, I43, I44, I56 and I69..I72 brought to their merges, the missing rows of I62..I64 added; the rows marked open were not each measured again; 2026-11-26, I74 bug reports with a state attached; 2026-11-27, I75 Android; 2026-12-02, I76 RetroAchievements; 2026-12-04, a truth pass of the index against the merged PRs: the rows of I9, I53, I54, I56, I62, I63, I73 and I75 brought to their merges and the owner's calls of that day; the other rows were not each measured again; 2026-12-07, the rows of I73 and I75 brought to the PR #331 merge and the owner's word of that day; 2026-12-08, I75's row brought to the Android round's tip, PR #335; 2026-12-12, I79 the bindings on RecompLauncher's page)
 
 Nothing here is scheduled. This is the intake: an idea lands here with a
 feasibility rating and a first step, and leaves when it is promoted, built, or
@@ -123,6 +123,7 @@ rule ([`README.md`](README.md)) here too.
 | I76 | Achievements: RetroAchievements (the PlayStation set through a PS1-shaped memory view, or a PC-only set) or Recomp Achievements (RecompLauncher, `events` calls) | platform / player feature | MEDIUM | open 2026-12-02 (the owner): **measured** ([`retroachievements-feasibility.md`](retroachievements-feasibility.md)): 76 of 100 achievements read only addresses with a PC home today, 17 more need pairs named on both sides, 7 need new reading; RA's acceptance of a non-emulator client and hardcore validation are RA's to answer; Recomp Achievements compared the same day (its own licence, launcher-started, Casual not hardcore); **2026-12-07: RA allows recomps and decomps its existing sets in casual mode with no approval; the owner's calls: a three-way setting (none, RA with a login, Recomp Achievements) and the PlayStation set, not the PSP's**; **2026-12-08: the setting is in the launcher, both services grey (no client yet); the class-C addresses paired; RA's set is keyed to the US disc, our PSX names to the JP disc (feasibility doc 8); Recomp Achievements' first event, `fight_won_<id>`, built and seen to unlock under Test Mode ([`achievements-recomp.md`](achievements-recomp.md))** |
 | I77 | The Western discs' second Hi/Lo payout row and number-game prize set, as a toggle | game behaviour | MEDIUM | open 2026-12-06 (the owner): **measured** ([`rom-editor-v21.md`](rom-editor-v21.md) 4), nothing built; which village object carries trigger 7 is not read |
 | I78 | Android cloud saves through RecompLauncher: our own save door (a provider that answers RecompLauncher alone) | platform / player feature | HIGH | **scheduled for v0.3.1** (the owner, 2026-12-09); nothing built |
+| I79 | The key and pad bindings on RecompLauncher's settings page, through a mirror file that the launcher reconciles at start | platform / player feature | MEDIUM | open 2026-12-12 (the owner: "worth an investigation later"); nothing built; first step a try in RecompLauncher's Developer tab |
 
 ---
 
@@ -3041,3 +3042,28 @@ Get the door's protocol as a description (ask RecompLauncher's author, or find i
 
 ### Outcome
 _(2026-12-09) scheduled for v0.3.1; nothing built._
+
+## I79 — The bindings on RecompLauncher's settings page, through a mirror file
+
+**Ask (2026-12-12, the owner):** "Maybe what we need is a 'recomplauncheronly' area that we reconcile against our list on launch. That way, we could accept their mappings from the ui, but wouldnt need to change the non-recomplauncher paths/functionality". Parked the same day: "worth an investigation later".
+**Kind:** platform / player feature. **Feasibility:** MEDIUM: one unknown, which a try in RecompLauncher settles.   **Gated on:** nobody.
+
+RecompLauncher's settings page has a `bindings` row: one line per action, with the action's keys joined by a separator (`key.cross=Space|Return`), up to `max` keys per action (2 by default, 8 at most). The rules are from the SDK's one-file reference, `recomplauncher-agent.md` in `elripalda/RecompLauncher-SDK`, sections "`settings`: what the player can change" and the JSON schema, read 2026-12-12. Our `bof3x.ini` holds the same table the other way: one line per key (`key.S=cross`, `key.Numpad9=up+right`; `pad.south=cross`). So their page cannot write our lines ([`recomplauncher.md`](recomplauncher.md) 4).
+
+### What already exists
+- `bof3x.ini`'s `key.KEY=action` and `pad.INPUT=action` lines, their reader and writer (`src/launcher/config.cpp`, `src/input/bindings.h`), and the Controls tab.
+- The function keys are already one line per action (`fkey.quicksave=F6`, `fpad.quicksave=none`; `src/input/function_keys.h`), the shape their row writes.
+- `recomplauncher.json`'s `config` takes more than one file, and a setting names its file with `in`.
+
+### What is missing
+- **The mirror file**: a file of its own beside `bof3x.ini`, one line per action in RecompLauncher's key names, which the launcher writes from our table after each save of the bindings. `bof3x.ini` and `ConfigSave` do not change, and with no such file the launcher does what it does today.
+- **The reconcile at start**: a mirror that differs from what our table would give was changed on RecompLauncher's page, and those actions go into our table. A hash of our binding lines, kept in the mirror, tells that case from a hand edit of `bof3x.ini` (the hash is then stale, and our lines win).
+- **What their names cannot say**: their key list has no numpad keys and one Shift; ours has `Numpad1`..`Numpad9` and `LShift`. The reconcile changes only the keys their names can say and keeps the others.
+- **The pad**: their pad buttons go in the keys' line, with their names (A, B, LB); ours is a table of its own with positional names (south, east) and `pad.layout`.
+- **Not known: one key on two actions.** Our numpad diagonals are one key on two actions (`up+right`). The SDK names no rule for a key that a second action takes. Without it the diagonals stay ours alone.
+
+### First concrete step
+In RecompLauncher's Developer tab ("Add a build" on a folder with a test `recomplauncher.json` and a small INI): give one key to two actions and read what the page writes; read the names it writes for the numpad keys, the two Shift keys and the pad's buttons.
+
+### Outcome
+_(2026-12-12) parked by the owner; nothing built._

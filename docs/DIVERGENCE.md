@@ -8983,6 +8983,25 @@ designed in rather than bolted on.
   (13 install kinds, with and without a `BOF3.exe` beside the game, 0
   errors), the same answers as `cache_manifest.cpp`; the hosted suite (X1's
   run). Not played.
+- **Amended 2026-12-12 (the owner: "make that list explicit (by writing the
+  first tag) instead of leaving it blank"): the default language is written
+  to `bof3x.ini`.** The default itself is as before: the first language held
+  in the engine's list. With the window, Play's save already wrote it as a
+  `language=` line. A start with no window under `show_launcher=0` saved
+  nothing, so the file named no language while the game played one. Now that
+  start saves the ini when the language is the start's own choice
+  (`ConfigLanguageDefaulted`; `src/launcher/ui/main.cpp` `Find`). Not under
+  `--no-config` or a self-test: a script's start leaves the file as it is. A
+  PC install writes no line: its default, `original`, is what a missing line
+  means. Why: RecompLauncher's settings page reads the file
+  ([`recomplauncher.md`](recomplauncher.md) 4), and a player who adds a
+  source later keeps the language that the file names. Verification:
+  `tools/launcher_host` `config_tests` 5,628 checks, 0 failures
+  (`TestLanguageDefaulted`: a US-disc cache with two languages held gives
+  `en-US`, the save writes `language=en-US`, read again it is named; a named
+  language and a PC install are not the start's choice); `bof3x_launcher`
+  builds. **Not run:** no start under `show_launcher=0` on a disc-only
+  install was made.
 - **Reversible?** A PC install, or a cache built with the PC's `DAT\` among
   its sources, holds the Chinese layer and `original` plays as before.
 - **Switch:** none
