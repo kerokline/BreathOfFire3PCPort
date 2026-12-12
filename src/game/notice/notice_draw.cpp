@@ -30,9 +30,12 @@ using render::Canvas;
 using render::U;
 
 // The look's first values, for the owner to tune from captures (D2 item 5).
-constexpr std::uint32_t kPanel = 0x1C2029, kEdge = 0x566078, kEdgeBig = 0xE9C349;
-constexpr std::uint32_t kTitle = 0xFFFFFF, kText = 0xC9CED8, kDim = 0x8E96A6, kGold = 0xE9C349;
-constexpr std::uint32_t kTile = 0x2B3140, kStarDim = 0x9AA3B5;
+// A colour from its three parts, not one six-digit hex number: a number of that
+// shape reads as an address of the image (tools/reloc_census.py; CLAUDE.md rule 3).
+constexpr std::uint32_t Rgb(unsigned r, unsigned g, unsigned b) { return (r << 16) | (g << 8) | b; }
+constexpr std::uint32_t kPanel = Rgb(28, 32, 41), kEdge = Rgb(86, 96, 120), kEdgeBig = Rgb(233, 195, 73);
+constexpr std::uint32_t kTitle = Rgb(255, 255, 255), kText = Rgb(201, 206, 216), kDim = Rgb(142, 150, 166), kGold = Rgb(233, 195, 73);
+constexpr std::uint32_t kTile = Rgb(43, 49, 64), kStarDim = Rgb(154, 163, 181);
 constexpr float kMargin = 12;        // from the picture's edge, points
 constexpr float kPad = 10;           // inside a panel
 constexpr float kBadge = 64;         // RetroAchievements' badge is 64 x 64
