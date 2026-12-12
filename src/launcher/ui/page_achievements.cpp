@@ -33,8 +33,12 @@
 // (retroachievements.json), which the game reads at its start.
 #include "launcher/ui/pages.h"
 
+#include <string>
+#include <vector>
+
 #include "common/cache_manifest.h"
 #include "common/home.h"
+#include "common/notice_place.h"
 #include "launcher/start.h"
 #include "launcher/ui/tool_run.h"
 #include "launcher/ui/ui.h"
@@ -45,11 +49,15 @@ namespace bof3x::ui {
 namespace {
 
 const char kRankedWhy[] = "Ranked needs Recomp Achievements.";
+const char kNoticesWhy[] = "Only RetroAchievements shows notices.";
+// kNoticePlaceWords' order.
+const std::vector<std::string> kNoticeItems = {"Bottom left", "Bottom right", "Top left", "Top right", "Off"};
 
 struct Boxes {
     int choice = 0;   // Achievements' order: kNone, kRetro, kRecomp
     int opened = 0;   // the choice the page opened with (the setting in use)
     bool ranked = false;
+    int notices = 0;   // NoticePlace's order
     AchievementsState state;
     std::string retro_why, recomp_why;
     unsigned stamp = 0;
@@ -162,6 +170,7 @@ void AchievementsOpen(Pages& p) {
     const bool session = RecompSession();
     g_boxes.choice = g_boxes.opened = static_cast<int>(ConfigAchievementsEffective(*p.cfg, session));
     g_boxes.ranked = p.cfg->ranked;
+    g_boxes.notices = static_cast<int>(p.cfg->notices);
     // Recomp Achievements' state does not follow the sources: no manifest is read here.
     p.ranked_on = g_boxes.ranked && RankedEnabled(g_boxes, ConfigAchievementsState({}, session).recomp_enabled);
 }
@@ -172,6 +181,7 @@ void AchievementsApply(Pages& p) {
         p.cfg->achievements_chosen = true;
     }
     p.cfg->ranked = g_boxes.ranked;
+    p.cfg->notices = static_cast<NoticePlace>(g_boxes.notices);
 }
 
 void AchievementsPage(Pages& p) {
@@ -179,7 +189,7 @@ void AchievementsPage(Pages& p) {
     AchievementsRefresh(p);
     const AchievementsState& s = b.state;
 
-    GroupBegin("Achievements", 0, 0, Dx(286), Dy(176));
+    GroupBegin("Achievements", 0, 0, Dx(286), Dy(190));
     Place(Dx(7), Dy(12));
     Radio("No achievements##none", &b.choice, static_cast<int>(Achievements::kNone));
 
@@ -218,27 +228,39 @@ void AchievementsPage(Pages& p) {
     Size(Dx(262));
     Label(a.disc_why.c_str());
 
-    Place(Dx(7), Dy(84));
+    // The notices' corner, or off (notices=; achievements-round.md D-4).
+    // Only RetroAchievements has notices: grey unless it is the choice.
+    const bool notices_enabled = s.retro_enabled && b.choice == static_cast<int>(Achievements::kRetro);
+    Place(Dx(19), Dy(82));
+    Size(Dx(56));
+    if (!notices_enabled) Grey(kNoticesWhy);
+    Label("Show notices:");
+    Place(Dx(77), Dy(80));
+    Size(Dx(70));
+    if (!notices_enabled) Grey(kNoticesWhy);
+    Combo("notices", &b.notices, kNoticeItems);
+
+    Place(Dx(7), Dy(98));
     if (!s.recomp_enabled) Grey(b.recomp_why.c_str());
     Radio("Recomp Achievements##recomp", &b.choice, static_cast<int>(Achievements::kRecomp));
-    Place(Dx(19), Dy(96));
+    Place(Dx(19), Dy(110));
     Size(Dx(262));
     if (!s.recomp_enabled) Grey(b.recomp_why.c_str());
     Label("Uses the achievements of this version of the game. RecompLauncher records the unlocks.");
 
     // Ranked, under Recomp Achievements (the owner's call 2 of 2026-12-09).
     const bool ranked_enabled = RankedEnabled(b, s.recomp_enabled);
-    Place(Dx(19), Dy(114));
+    Place(Dx(19), Dy(128));
     if (!ranked_enabled) Grey(kRankedWhy);
     Check("Ranked run##ranked", &b.ranked);
-    Place(Dx(31), Dy(126));
+    Place(Dx(31), Dy(140));
     Size(Dx(250));
     if (!ranked_enabled) Grey(kRankedWhy);
     Label("Turns off all cheats, the extras that change play, and each mod that changes more than text. A new game "
           "that you start with this on is a ranked run. Only a ranked run can go on the leaderboards.");
     p.ranked_on = b.ranked && ranked_enabled;
 
-    Place(Dx(7), Dy(152));
+    Place(Dx(7), Dy(166));
     Size(Dx(274));
     std::string why = b.retro_why;
     if (!b.recomp_why.empty()) why += (why.empty() ? "" : "\n") + b.recomp_why;

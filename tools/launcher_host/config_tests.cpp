@@ -2821,6 +2821,51 @@ void TestSetLine() {
     Remove(ini);
 }
 
+// docs/achievements-round.md step D-4: notices=, the notices' corner or off
+// (DIV-0256, DIV-0257), and its hand-over as BOF3X_NOTICES.
+void TestNotices() {
+    using bof3x::NoticePlace;
+    const std::wstring a = Temp(L"bof3x_config_tests_notices.ini");
+    std::string err;
+    Check(bof3x::kNoticePlaces == 5 && bof3x::kNoticePlaceDefault == NoticePlace::kBottomLeft, "five places, bottom-left the default");
+    bof3x::Config none;
+    WriteAll(a, "[bof3x]\r\n");
+    Check(bof3x::ConfigLoad(a, none, err) && none.notices == NoticePlace::kBottomLeft, "no notices= line is bottom-left");
+    for (std::size_t i = 0; i < bof3x::kNoticePlaces; ++i) {
+        const std::string word = bof3x::kNoticePlaceWords[i];
+        WriteAll(a, "[bof3x]\r\nnotices=" + word + "\r\n");
+        bof3x::Config c;
+        Check(bof3x::ConfigLoad(a, c, err) && err.empty() && c.notices == static_cast<NoticePlace>(i), ("notices=" + word + " read").c_str());
+        Check(bof3x::ConfigSave(a, c), "save");
+        Check(ReadAll(a).find("\r\nnotices=" + word + "\r\n") != std::string::npos, ("the notices=" + word + " line written").c_str());
+    }
+    for (const char* bad : {"", "left", "Off", "bottom_left", "0"}) {
+        WriteAll(a, std::string("[bof3x]\r\nnotices=") + bad + "\r\n");
+        bof3x::Config c;
+        Check(bof3x::ConfigLoad(a, c, err) && c.notices == NoticePlace::kBottomLeft,
+              (std::string("notices=") + bad + " is read as bottom-left").c_str());
+    }
+
+    // The hand-over: BOF3X_NOTICES only when the place is not the default; an environment's own is kept.
+    const std::wstring game = Temp(L"bof3x_config_tests_notices_game");
+    MakeDirs(game + P(L"\\DAT"));
+    for (std::size_t i = 0; i < bof3x::kNoticePlaces; ++i) {
+        bof3x::Config c;
+        c.notices = static_cast<NoticePlace>(i);
+        bof3::os::SetEnv("BOF3X_NOTICES", nullptr);
+        bof3x::ConfigApplyEnvironment(game, c, false);
+        const std::string want = i == 0 ? "" : bof3x::kNoticePlaceWords[i];
+        Check(Env("BOF3X_NOTICES") == want, (std::string("BOF3X_NOTICES for notices=") + bof3x::kNoticePlaceWords[i]).c_str(),
+              Env("BOF3X_NOTICES"));
+    }
+    bof3::os::SetEnv("BOF3X_NOTICES", "top-right");
+    bof3x::Config off;
+    off.notices = NoticePlace::kOff;
+    bof3x::ConfigApplyEnvironment(game, off, false);
+    Check(Env("BOF3X_NOTICES") == "top-right", "a BOF3X_NOTICES already set is kept", Env("BOF3X_NOTICES"));
+    bof3::os::SetEnv("BOF3X_NOTICES", nullptr);
+}
+
 // IDEAS I76: achievements= and the Achievements page's state
 // (docs/retroachievements-feasibility.md 7).
 void TestAchievements() {
@@ -3189,6 +3234,8 @@ int main() {
     TestFnKeys();
     std::printf("achievements= (IDEAS I76)\n");
     TestAchievements();
+    std::printf("notices= (achievements-round.md D-4)\n");
+    TestNotices();
     std::printf("--set (the launcher with no window)\n");
     TestSetLine();
     std::printf("%d checks, %d failures\n", g_checks, g_failures);

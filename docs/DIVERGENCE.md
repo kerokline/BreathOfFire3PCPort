@@ -19742,11 +19742,17 @@ designed in rather than bolted on.
   a frame of the target saved in the same run holds no card. Not run: a
   notice from RetroAchievements itself, full screen, Linux, Android, the
   32-bit build on screen (it builds), a state hash with cards on and off.
-- **Reversible?** Yes: `achievements=none`. No setting turns the notices
-  alone off yet (stage D's step D-4).
-- **Switch:** none
+- **Reversible?** Yes: `notices=off` (the launcher's Game Options,
+  Achievements, Show notices; `BOF3X_NOTICES=off`), which turns off the
+  notices and their sound (DIV-0257) and nothing else: unlocks are still
+  made and written to the log, and no badge is fetched. The same key's other
+  words name the messages' corner: `bottom-left` (the default),
+  `bottom-right`, `top-left`, `top-right`; the marks are on the other side
+  of the same edge and the set's larger card stays top-middle (step D-4,
+  2026-12-12). Also `achievements=none`.
+- **Switch:** ini:notices=off
 - **Default:** off - shown only with RetroAchievements on, or with the test switch
-- **Player:** never
+- **Player:** yes - a launcher key (`src/launcher/config.cpp`)
 - **Toward:** none
 - **Languages:** any
 - **State:** active
@@ -19795,13 +19801,13 @@ designed in rather than bolted on.
   from the game by the owner (the choice was made from host renders of the
   same recipe); Linux and Android built or run; a real RetroAchievements
   unlock.
-- **Reversible?** Yes: `achievements=none`. No setting turns the sound
-  alone off yet (step D-4's setting will turn the cards and the sound off
-  together). Known: during a movie no card is drawn (DIV-0256) but the
-  sound still plays.
-- **Switch:** none
+- **Reversible?** Yes: `notices=off` (DIV-0256's key: the cards and the
+  sound go off together, the owner's call of 2026-12-12; no key turns the
+  sound alone off). Also `achievements=none`. Known: during a movie no card
+  is drawn (DIV-0256) but the sound still plays.
+- **Switch:** ini:notices=off
 - **Default:** off - heard only with RetroAchievements on, or with the test switch
-- **Player:** never
+- **Player:** yes - a launcher key (`src/launcher/config.cpp`)
 - **Toward:** none
 - **Languages:** any
 - **State:** active

@@ -341,6 +341,10 @@ void ConfigLoad(const std::string& text, Config& cfg, std::string& error) {
         } else if (key == "ranked") {  // the owner's call 2 of 2026-12-09
             if (value == "0") cfg.ranked = false;
             else if (value == "1") cfg.ranked = true;
+        } else if (key == "notices") {  // achievements-round.md D-4: a word of kNoticePlaceWords
+            if (!NoticePlaceOf(value, &cfg.notices))
+                std::fprintf(stderr, "bof3x-launcher: bof3x.ini's notices=%s is not bottom-left, bottom-right, top-left, "
+                             "top-right or off; the notices are bottom-left\n", value.c_str());
         } else if (key.compare(0, 4, "key.") == 0) {
             if (!keys_seen) cfg.bindings.keys.clear();
             keys_seen = true;
@@ -551,6 +555,10 @@ std::string ConfigText(const Config& cfg) {
     out += "# and each mod that changes more than text (their lines stay as they are) and makes a new game a ranked\r\n";
     out += "# run, only while achievements is recomp and can be used | 0\r\n";
     out += std::string("ranked=") + (cfg.ranked ? "1" : "0") + "\r\n";
+    out += "# notices (Game Options, Achievements, Show notices): where the game shows a notice during play (an\r\n";
+    out += "# unlock, a message from RetroAchievements): bottom-left | bottom-right | top-left | top-right | off\r\n";
+    out += "# (no notice and no sound)\r\n";
+    out += std::string("notices=") + kNoticePlaceWords[static_cast<int>(cfg.notices)] + "\r\n";
     out += "# the keyboard: key.KEY=action (docs/controls.md; actions up down left right cross circle square\r\n";
     out += "# triangle l1 l2 r1 r2 start select, joined with +); at most 32 lines. Replaces the game's own table\r\n";
     out += "# (BOF3.CFG lines 3+) when it differs from the default, which is that table.\r\n";
@@ -847,6 +855,10 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
     if (bof3::os::GetEnvW(L"BOF3X_FILTER", existing, 64) == 0 &&
         cfg.filter == Filter::kPoint)
         SetEnvW(L"BOF3X_FILTER", L"point");
+
+    // achievements-round.md D-4: the notices' corner, or off (DIV-0256, DIV-0257).
+    if (bof3::os::GetEnvW(L"BOF3X_NOTICES", existing, 64) == 0 && cfg.notices != kNoticePlaceDefault)
+        SetEnv("BOF3X_NOTICES", kNoticePlaceWords[static_cast<int>(cfg.notices)]);
 
     if (bof3::os::GetEnvW(L"BOF3X_BACKGROUND", existing, 64) == 0 && !cfg.background)
         SetEnvW(L"BOF3X_BACKGROUND", L"0");
@@ -2100,7 +2112,8 @@ const char* IniVariable(std::string_view key) {
         {"cheat.no_fail", "BOF3X_NO_FAIL"}, {"cheat.learn", "BOF3X_LEARN"},
         {"cheat.faerie", "BOF3X_FAERIE"},
         {"desert_faerie", "BOF3X_DESERT_FAERIE"}, {"solo.champion", "BOF3X_SOLO"},
-        {"achievements", "BOF3X_ACHIEVEMENTS"}, {"ranked", "BOF3X_RANKED"}};
+        {"achievements", "BOF3X_ACHIEVEMENTS"}, {"ranked", "BOF3X_RANKED"},
+        {"notices", "BOF3X_NOTICES"}};
     for (const auto& [k, v] : kFeeds)
         if (key == k) return v;
     return nullptr;

@@ -21,6 +21,7 @@
 #include <utility>
 #include <vector>
 
+#include "common/notice_place.h"
 #include "game/language_tags.h"
 #include "input/bindings.h"
 #include "input/function_keys.h"
@@ -310,6 +311,13 @@ struct Config {
     // every cheat (the cheat.* lines are kept as written), only while Recomp
     // Achievements is the setting in use and can be used (ConfigRankedUsable).
     bool ranked = false;
+    // docs/achievements-round.md step D-4 (DIV-0256, DIV-0257): notices=, a
+    // word of kNoticePlaceWords - the corner of the notices that the game
+    // shows during play (an achievement's card, a line), or off, which also
+    // turns their sound off. Any other word is said on stderr and the line is
+    // read as the default. It goes to the game as BOF3X_NOTICES when it is
+    // not the default (ConfigApplyEnvironment).
+    NoticePlace notices = kNoticePlaceDefault;
     // The physical bindings (docs/controls.md section 4.2, DIV-0050): the
     // keyboard's (scancode -> PlayStation bits) table, which replaces the
     // game's own when it differs from the default (BOF3X_KEYS; unset, the

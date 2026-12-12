@@ -240,7 +240,7 @@ that backlog worked through.
      owner's call that day; a set's load starts an RA session, so the account run fetches nothing), a star until a
      file is there. Step D-5, the sound (DIV-0257), is built on branch `feat/notice-sound` (2026-12-12, not merged;
      "D-5 as built"): a drum of the PlayStation's bank `BGM013` played high when a card comes on, silent with no
-     PlayStation bank. **Not seen:** the whole badge path with a real account; the sound heard from the game. The next step is D-4, the setting. **Not run:** a quickload's Casual mark, the cheats check (achievements-recomp.md 6); the
+     PlayStation bank. **Seen in the owner's play (2026-12-12):** the badge path with a real account, six unlocks' cards, the sound. **D-4, the setting (`notices=`: a corner or off), is built** on branch `feat/notice-setting` (on top of `feat/notice-sound`), not merged; its page is not looked at on screen. Next: the hub's "now playing" text (`rl_ach_presence`). **Not run:** a quickload's Casual mark, the cheats check (achievements-recomp.md 6); the
      hub's "now playing" text (`rl_ach_presence`, 3e) is not built. **Traps:** RA's set is keyed to the US disc, the
      sibling's PSX names to the JP disc (feasibility doc 8a); the CD watchdog's constant must not be 0 (9g); the gift
      shop achievement compares the item name's text bytes (9f).
