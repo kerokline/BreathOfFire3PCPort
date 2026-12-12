@@ -229,6 +229,11 @@ bool g_on = false;         // the slot bound to Create
 bool g_patched = false;    // the PatchBytes made (its OFF answer logged); the self-test skips it
 std::uint64_t g_frames_out = 0;   // frames the device took
 
+// A sound of ours beside the game's buffers (SoundSdl_PlayOnce): the caller's
+// 44,100 Hz stereo samples, mixed once from `g_once_at`; null when none plays.
+const std::int16_t* g_once = nullptr;
+unsigned g_once_frames = 0, g_once_at = 0;
+
 // BOF3X_MUSIC_LOG=1 (sound.cpp's switch, read here apart): a line at each
 // secondary buffer's Play and at its first mix after it, with the device's
 // frame count - where a sound starts as the device hears it, against where
@@ -362,6 +367,14 @@ void RenderLocked(std::int16_t* out, unsigned n) {
         for (unsigned i = 0; i < kPool; ++i) {
             Buffer& b = g_pool[i];
             if (b.live && b.playing && !b.primary) MixInto(&b, acc, m);
+        }
+        if (g_once) {
+            const unsigned left = g_once_frames - g_once_at;
+            const unsigned k = left < m ? left : m;
+            const std::int16_t* src = g_once + static_cast<std::size_t>(g_once_at) * kOutChannels;
+            for (unsigned i = 0; i < k * kOutChannels; ++i) acc[i] += src[i];
+            g_once_at += k;
+            if (g_once_at == g_once_frames) g_once = nullptr;
         }
         for (unsigned i = 0; i < m * kOutChannels; ++i) {
             const std::int32_t v = acc[i];
@@ -1194,6 +1207,24 @@ void SelfTest() {
     SDL_CHECK(Method<MCall>(device, 0x08)(device) == 0, "the device released");
     SDL_CHECK(g_live == live_before && g_device.refs == 0 && g_stream == nullptr, "not everything was put back (%u live)", g_live);
 
+    // A sound of ours (SoundSdl_PlayOnce): refused with no stream; mixed once
+    // from its start, across two passes, then gone.
+    {
+        static const std::int16_t once[6] = {100, -100, 200, -200, 300, -300};
+        SDL_CHECK(!SoundSdl_PlayOnce(once, 3) && g_once == nullptr, "PlayOnce took a sound with no stream open");
+        g_once = once;
+        g_once_frames = 3;
+        g_once_at = 0;
+        std::int16_t out[8];
+        Pull(out, 2);
+        SDL_CHECK(out[0] == 100 && out[1] == -100 && out[2] == 200 && out[3] == -200 && g_once == once,
+                  "the once-only sound's first pass (%d %d %d %d)", out[0], out[1], out[2], out[3]);
+        Pull(out, 4);
+        bool rest = out[0] == 300 && out[1] == -300 && g_once == nullptr;
+        for (int i = 2; i < 8; ++i) rest = rest && out[i] == 0;
+        SDL_CHECK(rest, "the once-only sound's end (%d %d %d %d)", out[0], out[1], out[2], out[3]);
+    }
+
     // The SDL3 device itself, once: opened as Create opens it, closed as Release
     // does - in bof3x.exe only. Hosted, this runs inside DllMain under the
     // loader lock, where SDL's audio start (a device thread, COM) deadlocked
@@ -1232,6 +1263,16 @@ void SelfTest() {
 // --- The start-up -------------------------------------------------------------------
 
 bool SoundSdl_On() { return g_on; }
+
+bool SoundSdl_PlayOnce(const std::int16_t* stereo, unsigned frames) {
+    if (!stereo || frames == 0) Fatal("SoundSdl_PlayOnce: no samples");
+    Guard g;
+    if (!g_stream) return false;
+    g_once = stereo;
+    g_once_frames = frames;
+    g_once_at = 0;
+    return true;
+}
 
 bool SoundSdl_IsCreate(const void* fn) { return fn == reinterpret_cast<const void*>(&Create); }
 

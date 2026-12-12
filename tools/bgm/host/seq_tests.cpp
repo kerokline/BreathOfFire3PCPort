@@ -4,6 +4,7 @@
 // VSyncs from libsnd's tick arithmetic, note2pitch's table and octave shift,
 // the voice volume formula, and the aborts. docs/libsnd-reading.md is the
 // reading each expectation comes from.
+#include "audio/bank_hit.h"
 #include "audio/seq.h"
 #include "audio/song.h"
 
@@ -367,6 +368,47 @@ void TestLoaders() {
 
 } // namespace
 
+// audio/bank_hit.h: one note of a bank through the SPU model alone (the
+// notices' sound, achievements-round.md D-5).
+void TestBankHit() {
+    psx::Bank bank = MakeBank();   // one looping sample, program 0, every note
+    auto spu = std::make_unique<psx::Spu>();
+    std::vector<std::int16_t> low, high, again;
+    psx::BankHit hit;
+    hit.program = 0;
+    hit.note = 42;
+    hit.pitch = 0x1000;
+    hit.volume = 0x2800;
+    hit.held_frames = 4410;
+    hit.max_frames = 88200;
+    CHECK(psx::RenderBankHit(bank, hit, spu.get(), &low));
+    // sound from the key on, past the key off (the release and the echo), and an end before the limit
+    CHECK(low.size() / 2 > 4410 && low.size() / 2 < 88200);
+    long long energy = 0;
+    for (std::int16_t v : low) energy += static_cast<long long>(v) * v;
+    CHECK(energy > 0);
+    // the quiet run at the end is cut: the last frame is above the threshold
+    const std::size_t n = low.size();
+    CHECK(n >= 2 && (std::abs(low[n - 2]) > psx::kBankHitQuiet || std::abs(low[n - 1]) > psx::kBankHitQuiet));
+    // the same call makes the same samples (the two sides differ: the reverb's echo is not the same on both)
+    CHECK(psx::RenderBankHit(bank, hit, spu.get(), &again) && again == low);
+    // another pitch is another sound
+    hit.pitch = 0x3FFF;
+    CHECK(psx::RenderBankHit(bank, hit, spu.get(), &high) && high != low);
+    // refused, with nothing left in the buffer: a program without tones, a note no tone holds, a sample past the bank's end
+    hit.program = 1;
+    CHECK(!psx::RenderBankHit(bank, hit, spu.get(), &high) && high.empty());
+    hit.program = 0;
+    bank.tones[0].min = 50;
+    CHECK(!psx::RenderBankHit(bank, hit, spu.get(), &high) && high.empty());
+    bank.tones[0].min = 0;
+    bank.samples[0].size += 16;
+    CHECK(!psx::RenderBankHit(bank, hit, spu.get(), &high) && high.empty());
+    bank.samples[0].size -= 16;
+    bank.tones[0].vag = 2;
+    CHECK(!psx::RenderBankHit(bank, hit, spu.get(), &high) && high.empty());
+}
+
 int main(int argc, char** argv) {
     abort_check::ChildMode(argc, argv);
     struct {
@@ -380,6 +422,7 @@ int main(int argc, char** argv) {
         {"bank change to a smaller bank", TestBankChange},
         {"a stopped song run out", TestRunOut},
         {"loaders", TestLoaders},
+        {"one note of a bank", TestBankHit},
     };
     for (auto& t : tests) {
         const int before = g_failures;
