@@ -3,6 +3,7 @@
 // with the system compiler on Linux (src/os/posix) and with llvm-mingw on
 // Windows (src/os/win32), both in CI. See tools/os_host/CMakeLists.txt.
 #include "common/log_paths.h"
+#include "common/badge_names.h"
 #include "common/notice_queue.h"
 #include "common/sha256.h"
 #include "common/strto32.h"
@@ -2555,6 +2556,32 @@ void TestNoticeQueue() {
     }
 }
 
+// common/badge_names.h: a badge's file name from a server's address (stage D, step D-3).
+// Nothing but a plain last part may reach a path.
+void TestBadgeNames() {
+    using bof3::BadgeFileOf;
+    using bof3::BadgeOtherForm;
+    const std::string base = "https://media.example.org/Badge/";
+    CHECK(BadgeFileOf(base + "116812.png") == "116812.png");
+    CHECK(BadgeFileOf(base + "116812_lock.png") == "116812_lock.png");
+    CHECK(BadgeFileOf("http://media.example.org/Badge/1.png").empty());      // not https
+    CHECK(BadgeFileOf("https://1.png").empty());                             // no path
+    CHECK(BadgeFileOf(base + "a%2Fb.png").empty());                          // a character outside the set
+    CHECK(BadgeFileOf(base + "a\\b.png").empty());
+    CHECK(BadgeFileOf(base + "..png").empty());                              // starts with a point
+    CHECK(BadgeFileOf(base + ".png").empty());                               // too short
+    CHECK(BadgeFileOf(base + "1.png?x=1").empty());
+    CHECK(BadgeFileOf(base + "1.jpg").empty());
+    CHECK(BadgeFileOf(base + std::string(61, 'a') + ".png").empty());        // 65 characters
+    CHECK(BadgeFileOf(base + std::string(60, 'a') + ".png").size() == 64);
+    CHECK(BadgeFileOf("").empty());
+    CHECK(BadgeOtherForm(base + "116812.png") == base + "116812_lock.png");
+    CHECK(BadgeOtherForm(base + "116812_lock.png") == base + "116812.png");
+    CHECK(BadgeOtherForm(base + "_lock.png").empty());                       // no name before it: no other form
+    CHECK(BadgeOtherForm("http://x/1.png").empty());
+    CHECK(BadgeOtherForm(base + std::string(58, 'a') + ".png").empty());     // the other form's name is too long
+}
+
 int main(int argc, char** argv) {
     if (C7IsRelay()) return C7RelayMain();               // TestProcess's relay (stage P6)
     if (C7IsChild()) return C7ChildMain(argc, argv);   // TestProcess's child
@@ -2577,6 +2604,7 @@ int main(int argc, char** argv) {
     TestCaseCheck();
     TestLogPaths();
     TestNoticeQueue();
+    TestBadgeNames();
     TestCaseFold();
     TestNamedEventClose();
     TestProcess();

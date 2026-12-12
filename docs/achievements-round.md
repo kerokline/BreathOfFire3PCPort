@@ -1,6 +1,6 @@
 # The achievements round
 
-**Status:** PLAN (2026-12-09; nothing here is built by this note. The owner's ask: the first draft of every achievement uploaded before `beta.3`, and a plan for the rest. Stage D rewritten 2026-12-11: RALibretro's pop-ups read, the badges fetched at the sign-in. Stage D's steps D-1, the notice queue, and D-2, the draw step, are built: 2026-12-12, section 5 "D-1 as built" and "D-2 as built"; the badge is a star until D-3.)
+**Status:** PLAN (2026-12-09; nothing here is built by this note. The owner's ask: the first draft of every achievement uploaded before `beta.3`, and a plan for the rest. Stage D rewritten 2026-12-11: RALibretro's pop-ups read, the badges fetched at the sign-in. Stage D's steps D-1, the notice queue, and D-2, the draw step, are built: 2026-12-12, section 5 "D-1 as built" and "D-2 as built"; the badge is a star until D-3. Step D-3, the badges, is built on branch `feat/notice-badges`, 2026-12-12, "D-3 as built": the owner changed D4 that day, and the game fetches the badges in the background while it is played.)
 
 One plan for what is left of achievements (IDEAS I76, issue 313). It joins
 four notes and does not repeat their findings:
@@ -534,6 +534,17 @@ folder; a run stopped in the middle of the fetch leaves no partial file.
 
 ### D4. The badges: fetched at the sign-in (the owner's call, 2026-12-11)
 
+> **Changed 2026-12-12 (the owner's call).** The check at this section's end
+> found that a load of the set starts an RA session
+> (`rc_client_begin_start_session`, `rc_client_load.c`, in every load). So
+> the account run does not load the set and fetches nothing. The game
+> fetches the badges in the background while it is played, and a card shows
+> a star until its file is there. Items 2, 3 and 7 and the 15-second limit
+> on the two sign-in waits are built as written. Items 1, 4, 5 and 6, the
+> page's hold of Play, the `badges <n> <of>` lines and the launcher's
+> 20-second stop are not built and are not planned. "D-3 as built" below is
+> the record; the text here is the plan as it was.
+
 The launcher's "Make an account token" button already runs the game program
 once, in account mode (`BOF3X_RA_ACCOUNT=signin`, `Achievements_Account`),
 and that run writes `retroachievements.json` to the home. The badges are
@@ -618,7 +629,7 @@ gets.
 |---|---|---|
 | D-1 | **Built 2026-12-12** ("D-1 as built", below). The notice queue: kinds, times in real seconds, a burst joined into one line; a test switch (`BOF3X_NOTICE_TEST`) that feeds a list of fake notices with no server | Each D1 kind goes through the queue in the log, in order, with its times |
 | D-2 | **Built 2026-12-12** ("D-2 as built", below; Linux, Android and full screen not seen). The draw step after the scale step, on each renderer: one textured quad (the badge), text in Droid Sans, a panel behind it | Each kind drawn from the test switch on each renderer, windowed and full screen, at each scale |
-| D-3 | The badges (D4): the account run's fetch and the cache, the 15-second limits and the page's hold, then the card's read | A sign-in on a `psx-us` install leaves 192 files; a card shows its badge; a missing file shows the star; a server that does not answer (`test_ra`'s pretend server, held) frees the page in 20 seconds with the line above |
+| D-3 | **Built 2026-12-12** ("D-3 as built", below; changed that day: the game fetches in play, not the account run). The badges (D4): the account run's fetch and the cache, the 15-second limits and the page's hold, then the card's read | A sign-in on a `psx-us` install leaves 192 files; a card shows its badge; a missing file shows the star; a server that does not answer (`test_ra`'s pretend server, held) frees the page in 20 seconds with the line above |
 | D-4 | The setting (off, the corner) on the launcher's page, the ledger entry, our own lines in STE | `config_tests` passes; the entry is in `DIVERGENCE.md` |
 | D-5 | Sound: the owner's call (D2 item 6) | As the owner decides |
 
@@ -738,6 +749,71 @@ a real RetroAchievements notice. Nothing is drawn during a movie
 (`PresentMovie` has no overlay; D2 item 7). A window under 360 lines high
 keeps half-size letters, and a long card can then be wider than the
 picture.
+
+### D-3 as built (2026-12-12, branch `feat/notice-badges`, on `feat/notice-queue`)
+
+**The owner's call, 2026-12-12.** The list of a set's badges comes only
+with the set's load, and a load starts an RA session (read in
+`rc_client_load.c` at the library's pin: `rc_client_begin_start_session`
+runs in each load, with no switch). In the account run that would show the
+player as playing each time the launcher's page opens. The owner's answer:
+make the cache's folder at the sign-in, and let the game fill it during
+play. So the session that the fetch needs is the real one.
+
+- **The folder:** `<BOF3X_RA_DIR>/retroachievements/badges/`. The account
+  run's sign-in makes it, empty. The sign-out deletes it and every file in
+  it (`Badges_Delete`), with the token.
+- **The fetch** (`src/game/achievements/badges.cpp`). At
+  `RL_RA_NOTICE_GAME_READY` the game reads the set with `rl_ra_list` and
+  asks for each badge in both forms (`common/badge_names.h` makes the other
+  form's address). A file in the folder is not asked for. The rest are
+  fetched one at a time: `Badges_Frame`, once a pass of the loop, takes an
+  answer if one came and starts the next request. The loop never waits.
+  The request is the library's own (`rl__ra_http_builtin`: WinHTTP, or
+  libcurl on Linux), on the library's thread. That name is not in the
+  library's public header; `badges.cpp` declares it, so a rename at a later
+  pin fails the link. Android's build has no RetroAchievements part, and
+  fetches nothing.
+- **What is kept:** an answer with status 200, the PNG signature and at
+  most 1 MB, written as `<name>.part` and renamed when whole. Three
+  failures in a row end the fetch for the session, with one log line; the
+  next start tries again.
+- **A server's address and a path.** Only the address's last part names
+  the file, and only when the address is `https` and the part is 5 to 64
+  of letters, digits, `_`, `-` and `.`, does not start with a point and
+  ends in `.png` (`BadgeFileOf`; `os_tests` has its cases).
+- **A notice's own badge first.** A notice that is posted asks for its
+  picture before the ones that wait. When a file arrives
+  (`Notice_PicturesChanged`), a notice on show is drawn again with it.
+- **The read** (`src/game/notice/picture_file.cpp`, `notice_draw.cpp`):
+  SDL's `SDL_LoadPNG` (SDL 3.4; nothing new is vendored), mixed over the
+  tile's colour where the file is not opaque, kept in memory by path (256
+  at most). The card, the progress mark and each challenge mark draw their
+  picture; a file not there is the star. The joined message keeps the
+  star.
+- **The limits.** `AccountWait` is 15 seconds for the kept token's check
+  and for the sign-in's answer (was 30 and 60). The account run ends by
+  itself, so the launcher's page needs no stop of its own.
+- **`BOF3X_NOTICE_TEST_PICTURES=<folder>`** gives the test list's notices
+  a folder to read their pictures from (`00101.png` and the rest of
+  `kTest`'s names), to see a badge with no server.
+
+**Seen (Windows, 64-bit, 2026-12-12).**
+
+| Check | Result |
+|---|---|
+| The test list with ten made-up PNG files, SDL GPU, scale 3 | The card, the completed card, the progress mark and one challenge mark show their pictures; the challenge with no file shows the star; a see-through corner is mixed over the tile |
+| A host program with `badges.cpp` and the library, against RA's media address | One badge's two forms fetched (64 x 64 PNG, 3.6 KB and 3.1 KB); an `http` address and an address with `%2F` refused; a name RA does not have: status 404, logged |
+| The same again | Nothing asked for: the cache holds both |
+| A host name that does not resolve, five badges | Three failures, then "no more this session" |
+| `BOF3X_RA_ACCOUNT=signout` on that home | `signed-out`, the `retroachievements` folder gone |
+| `os_tests` | 847 checks, 0 failed (18 new, `TestBadgeNames`) |
+
+**Not seen:** the whole path in the game with a real account (the set's
+list, 192 files, a real unlock's badge on its card): it needs the owner's
+sign-in and a session on the owner's account. Linux (libcurl's path) and
+the 32-bit build on screen. The time one `SDL_LoadPNG` takes on the
+present's thread was not measured (a 4 KB file, once for each picture).
 
 ## 6. Order, and what `beta.3` needs
 

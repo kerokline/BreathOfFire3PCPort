@@ -31,6 +31,7 @@ bool g_listening = false;
 bool g_test = false;             // BOF3X_NOTICE_TEST=1
 std::size_t g_test_next = 0;     // the next row of kTest
 bool g_test_done_said = false;
+std::string g_test_pictures;     // BOF3X_NOTICE_TEST_PICTURES: a folder the made-up notices read their pictures from
 std::uint64_t g_zero_ms = 0;     // the first Notice_Frame's time: log lines count from it
 bool g_zero_set = false;
 
@@ -179,6 +180,7 @@ void TestFeed(std::uint64_t now_ms) {
         n.text = row.text;
         n.points = row.points;
         n.image = row.image;
+        n.image_dir = g_test_pictures;
         n.named = std::strcmp(row.what, "signed-in") == 0;   // as the real one is
         const bool ok = row.act == Do::Post ? Queue().Post(std::move(n), now_ms) : Queue().MarkShow(std::move(n), now_ms);
         if (!ok) Fatal("BOF3X_NOTICE_TEST: row %u of the list has a kind its call does not take", static_cast<unsigned>(g_test_next - 1));
@@ -203,6 +205,11 @@ void Notice_Start() {
     if (n != 1 || text[0] != '1') Fatal("BOF3X_NOTICE_TEST must be 1 (the list of made-up notices) or not set");
     g_test = true;
     Listen();
+    // A folder of pictures for the made-up notices (the names in kTest), to see a badge drawn with no server.
+    static char pictures[os::kMaxPath];   // static: not a large frame; one start, one thread
+    const std::uint32_t pn = os::GetEnv("BOF3X_NOTICE_TEST_PICTURES", pictures, sizeof pictures);
+    if (pn >= sizeof pictures) Fatal("BOF3X_NOTICE_TEST_PICTURES: the folder's name is too long");
+    g_test_pictures.assign(pictures, pn);
     Log("notice      BOF3X_NOTICE_TEST=1: %u made-up notices from the first frame (stage D)",
         static_cast<unsigned>(sizeof kTest / sizeof kTest[0]));
 }
@@ -238,6 +245,12 @@ void Notice_MarkHide(NoticeKind kind, std::uint32_t id) {
     if (kind != NoticeKind::Progress && kind != NoticeKind::Challenge) Fatal("Notice_MarkHide: not a mark kind (%s)", KindWord(kind));
     Queue().MarkHide(kind, id, Now());
 }
+
+namespace {
+unsigned g_pictures = 0;
+}
+void Notice_PicturesChanged() { ++g_pictures; }
+unsigned Notice_PictureCount() { return g_pictures; }
 
 const NoticeQueue& Notice_Queue() { return Queue(); }
 

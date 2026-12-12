@@ -19719,14 +19719,17 @@ designed in rather than bolted on.
   it; it has no achievements and no notice of anything outside the game.
 - **New behaviour:** with RetroAchievements on (the launcher's
   `achievements=retroachievements`), each notice of its client is shown on
-  the window for a few seconds: an unlock as a card (a star in the badge's
-  place until stage D's step D-3, the title, the description, the points,
+  the window for a few seconds: an unlock as a card (its badge, the title, the description, the points,
   "RetroAchievements"), the set's completion as a larger card, progress and
   challenges as small marks in a corner, and the rest (signed in, the set
   ready, offline) as a short line. It is drawn after the game's picture is
   scaled, in the window's pixels, in Droid Sans: it is not in the game's
   target, in a frame saved from it, or in any game state, and it takes no
-  input. Nothing is shown during a movie.
+  input. Nothing is shown during a movie. The badges are RetroAchievements'
+  own pictures: after the set is ready the game fetches the ones it does
+  not have, one at a time in the background, into
+  `retroachievements/badges/` in the home (step D-3); a badge not there yet
+  is a star. Signing out deletes them.
 - **Rationale:** the owner's ask of 2026-12-12 (the badge display for
   RetroAchievements). RetroAchievements leaves the pop-up to the client and
   asks that it be marked as RetroAchievements'.

@@ -43,6 +43,7 @@ struct Notice {
     std::string title;
     std::string text;
     std::string image;         // a picture's file name in the poster's cache, or ""
+    std::string image_dir;     // that cache's folder (UTF-8), or "": the draw step reads image_dir/image; not for a log
     std::uint32_t points = 0;  // a Joined notice: the sum
     std::uint32_t count = 1;   // a Joined notice: how many cards it holds
     bool named = false;        // the words name the player's account: a log gets `what` alone

@@ -30,6 +30,11 @@ void Notice_Post(Notice notice);
 void Notice_MarkShow(Notice notice);
 void Notice_MarkHide(NoticeKind kind, std::uint32_t id);
 
+// A picture file came to a poster's cache: a notice on show is drawn again
+// with it. The count goes up by one each call; the draw step reads it.
+void Notice_PicturesChanged();
+unsigned Notice_PictureCount();
+
 // For the draw step: what is shown now.
 const NoticeQueue& Notice_Queue();
 

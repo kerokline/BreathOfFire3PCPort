@@ -13,10 +13,12 @@
 
 #include <cmath>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <vector>
 
 #include "game/notice/notice.h"
+#include "game/notice/picture_file.h"
 #include "hook/log.h"
 #include "os/clock.h"
 #include "render/render_common.h"
@@ -93,10 +95,43 @@ void Panel(Canvas& c, int w, int h, float s, std::uint32_t edge) {
     c.Frame(0, 0, w, h, Px(1.5f, s), edge);
 }
 
-// The badge's place: a tile and a star (the picture itself is step D-3's).
-void Badge(Canvas& c, int x, int y, int side, std::uint32_t star) {
+// The pictures read from a poster's cache (step D-3), by path. A file that
+// was not there is tried again only after Notice_PicturesChanged: `tried` is
+// the count it was last tried at. At most kPicturesKept are held (a set has
+// 192; one is 16 KB): past that the table is emptied and read again as needed.
+struct Kept {
+    render::PictureFile file;
+    bool there = false;
+    unsigned tried = 0;
+};
+std::map<std::string, Kept> g_pictures;
+constexpr std::size_t kPicturesKept = 256;
+
+const render::PictureFile* PictureOf(const Notice& n) {
+    if (n.image.empty() || n.image_dir.empty()) return nullptr;
+    const std::string path = n.image_dir + "/" + n.image;
+    const unsigned count = Notice_PictureCount();
+    auto it = g_pictures.find(path);
+    if (it != g_pictures.end() && (it->second.there || it->second.tried == count)) return it->second.there ? &it->second.file : nullptr;
+    if (it == g_pictures.end()) {
+        if (g_pictures.size() >= kPicturesKept) g_pictures.clear();
+        it = g_pictures.emplace(path, Kept{}).first;
+    }
+    it->second.tried = count;
+    it->second.there = render::PictureRead(path, kTile, &it->second.file);
+    return it->second.there ? &it->second.file : nullptr;
+}
+
+// What a slot's key says of a notice's picture: made again when the file comes.
+const char* PictureKey(const Notice& n) { return PictureOf(n) ? "|p" : "|s"; }
+
+// The badge's place: the notice's picture from its poster's cache, or a tile
+// and a star while the cache does not hold it.
+void Badge(Canvas& c, int x, int y, int side, std::uint32_t star, const Notice* n = nullptr) {
     c.Fill(x, y, side, side, kTile);
-    c.Star(x, y, side, star);
+    const render::PictureFile* p = n ? PictureOf(*n) : nullptr;
+    if (p) c.Picture(x, y, side, side, p->bgrx.data(), p->w, p->h);
+    else c.Star(x, y, side, star);
 }
 
 // A card: badge left; title, up to two lines of text, and a foot line right.
@@ -119,7 +154,7 @@ void MakeCard(Canvas& c, const Notice& n, float s, float room, bool big) {
     const int inner = static_cast<int>(std::ceil(std::fmax(lines_h, static_cast<float>(badge))));
     const int w = pad + badge + gap + static_cast<int>(std::ceil(col)) + pad, h = inner + 2 * pad;
     Panel(c, w, h, s, big ? kEdgeBig : kEdge);
-    Badge(c, pad, pad + (inner - badge) / 2, badge, kGold);
+    Badge(c, pad, pad + (inner - badge) / 2, badge, kGold, &n);
     const float x = static_cast<float>(pad + badge + gap);
     float y = static_cast<float>(pad) + (static_cast<float>(inner) - lines_h) / 2;
     if (!title.empty()) render::TextDraw(c, x, y + tm.ascent, title[0], title_px, kTitle);
@@ -185,17 +220,17 @@ void MakeProgress(Canvas& c, const Notice& n, float s) {
     const render::TextMetrics m = render::TextMetricsAt(px);
     const int text_w = static_cast<int>(std::ceil(render::TextWidth(n.text, px)));
     Panel(c, pad + badge + gap + text_w + pad, badge + 2 * pad, s, kEdge);
-    Badge(c, pad, pad, badge, kStarDim);
+    Badge(c, pad, pad, badge, kStarDim, &n);
     render::TextDraw(c, static_cast<float>(pad + badge + gap), static_cast<float>(pad) + (static_cast<float>(badge) - m.line) / 2 + m.ascent,
                      n.text, px, kTitle);
 }
 
 // The challenge marks: one small badge for each, in a row.
-void MakeChallenges(Canvas& c, std::size_t count, float s) {
+void MakeChallenges(Canvas& c, const std::vector<Notice>& marks, float s) {
     const int pad = Px(6, s), badge = Px(kSmallBadge, s), gap = Px(6, s);
-    const int n = static_cast<int>(count);
+    const int n = static_cast<int>(marks.size());
     Panel(c, 2 * pad + n * badge + (n - 1) * gap, badge + 2 * pad, s, kEdge);
-    for (int i = 0; i < n; ++i) Badge(c, pad + i * (badge + gap), pad, badge, kStarDim);
+    for (int i = 0; i < n; ++i) Badge(c, pad + i * (badge + gap), pad, badge, kStarDim, &marks[static_cast<std::size_t>(i)]);
 }
 
 // The slot's picture is made again when `key` is not what it holds.
@@ -232,7 +267,7 @@ U Overlay(U, U, const render::PictureRect& r, render::OverlayItem* items) {
 
     if (const Notice* n = q.Shown()) {
         Slot& slot = g_slot[0];
-        if (Stale(slot, size + std::to_string(q.ShownAt()) + "|" + std::to_string(static_cast<int>(n->kind)) + "|" + n->title)) {
+        if (Stale(slot, size + std::to_string(q.ShownAt()) + "|" + std::to_string(static_cast<int>(n->kind)) + "|" + n->title + PictureKey(*n))) {
             switch (n->kind) {
                 case NoticeKind::Card: MakeCard(slot.canvas, *n, s, room, false); break;
                 case NoticeKind::BigCard: MakeCard(slot.canvas, *n, s, room, true); break;
@@ -261,14 +296,16 @@ U Overlay(U, U, const render::PictureRect& r, render::OverlayItem* items) {
     int mark_bottom = bottom - margin;
     if (const Notice* p = q.Progress()) {
         Slot& slot = g_slot[1];
-        if (Stale(slot, size + p->text)) MakeProgress(slot.canvas, *p, s);
+        if (Stale(slot, size + p->text + "|" + p->image + PictureKey(*p))) MakeProgress(slot.canvas, *p, s);
         const int w = static_cast<int>(slot.canvas.w), h = static_cast<int>(slot.canvas.h);
         items[1] = Item(slot, right - margin - w, mark_bottom - h, kMarkAlpha);
         mark_bottom -= h + Px(6, s);
     }
     if (!q.Challenges().empty()) {
         Slot& slot = g_slot[2];
-        if (Stale(slot, size + std::to_string(q.Challenges().size()))) MakeChallenges(slot.canvas, q.Challenges().size(), s);
+        std::string key = size;
+        for (const Notice& mark : q.Challenges()) key += mark.image + PictureKey(mark);
+        if (Stale(slot, key)) MakeChallenges(slot.canvas, q.Challenges(), s);
         const int w = static_cast<int>(slot.canvas.w), h = static_cast<int>(slot.canvas.h);
         items[2] = Item(slot, right - margin - w, mark_bottom - h, kMarkAlpha);
     }
