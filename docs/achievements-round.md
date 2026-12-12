@@ -884,10 +884,10 @@ stays in the player's bank (CLAUDE.md rule 1).
 | The owner heard the test list's card in the 64-bit game | "I liked it" |
 | The owner's play, the 32-bit build in `game\`, a real account (103 min, the log) | 194 badges fetched, 0 failed. 6 unlocks, each a card with its badge's name on the log line; the sound made at the first card (the same 29,762 samples) and no "not played" line. 76 progress marks. The owner: "it triggered plenty of achievements" |
 
-**Not done:** the owner's word on the sound's level beside the game's music
-and effects, and on the badges as drawn (the log has their names only);
-Linux and Android (not built). **Known:** during a movie no card is drawn,
-but the sound plays.
+**The owner, after that play (2026-12-12):** the sound "was there but not
+obtrusive", so its fixed level stays; "the badges all loaded with their
+expected cards". **Not done:** Linux and Android (not built). **Known:**
+during a movie no card is drawn, but the sound plays.
 
 **From the same log: one progress mark came on again with no change (closed
 2026-12-12).** Achievement 107183's mark came on 46 times in 103 minutes
