@@ -1,6 +1,6 @@
 # The achievements round
 
-**Status:** PLAN (2026-12-09; nothing here is built by this note. The owner's ask: the first draft of every achievement uploaded before `beta.3`, and a plan for the rest. Stage D rewritten 2026-12-11: RALibretro's pop-ups read, the badges fetched at the sign-in. Stage D's step D-1, the notice queue, is built: 2026-12-12, section 5 "D-1 as built"; nothing is drawn yet.)
+**Status:** PLAN (2026-12-09; nothing here is built by this note. The owner's ask: the first draft of every achievement uploaded before `beta.3`, and a plan for the rest. Stage D rewritten 2026-12-11: RALibretro's pop-ups read, the badges fetched at the sign-in. Stage D's steps D-1, the notice queue, and D-2, the draw step, are built: 2026-12-12, section 5 "D-1 as built" and "D-2 as built"; the badge is a star until D-3.)
 
 One plan for what is left of achievements (IDEAS I76, issue 313). It joins
 four notes and does not repeat their findings:
@@ -617,7 +617,7 @@ gets.
 | Step | What | Done when |
 |---|---|---|
 | D-1 | **Built 2026-12-12** ("D-1 as built", below). The notice queue: kinds, times in real seconds, a burst joined into one line; a test switch (`BOF3X_NOTICE_TEST`) that feeds a list of fake notices with no server | Each D1 kind goes through the queue in the log, in order, with its times |
-| D-2 | The draw step after the scale step, on each renderer: one textured quad (the badge), text in Droid Sans, a panel behind it | Each kind drawn from the test switch on each renderer, windowed and full screen, at each scale |
+| D-2 | **Built 2026-12-12** ("D-2 as built", below; Linux, Android and full screen not seen). The draw step after the scale step, on each renderer: one textured quad (the badge), text in Droid Sans, a panel behind it | Each kind drawn from the test switch on each renderer, windowed and full screen, at each scale |
 | D-3 | The badges (D4): the account run's fetch and the cache, the 15-second limits and the page's hold, then the card's read | A sign-in on a `psx-us` install leaves 192 files; a card shows its badge; a missing file shows the star; a server that does not answer (`test_ra`'s pretend server, held) frees the page in 20 seconds with the line above |
 | D-4 | The setting (off, the corner) on the launcher's page, the ledger entry, our own lines in STE | `config_tests` passes; the entry is in `DIVERGENCE.md` |
 | D-5 | Sound: the owner's call (D2 item 6) | As the owner decides |
@@ -681,6 +681,63 @@ The words of a joined message are the
 draw step's to make from the count and the points. No setting turns the
 queue off (D-4). RetroAchievements' notices through the queue are not seen
 live: the library's calls are as before and the mapping is by reading.
+
+### D-2 as built (2026-12-12, branch `feat/notice-queue`; DIV-0256)
+
+**The layer (D2 item 1).** Each notice is made into one opaque picture in
+memory (a panel, text, the badge's place) and the renderer draws it as one
+quad after the scale step and any look, in the window's pixels. It uses
+the present's own shaders: the present pass already samples a texture
+into a viewport, so the quad's place is the viewport, and it is mixed with
+what is under it by one number for the whole picture (Direct3D 11's blend
+factor, SDL GPU's blend constants). So no shader was added, on either
+backend, and none waits for macOS. The cost: no see-through edge and no
+round corner, only a whole card that fades.
+
+| Part | Where |
+|---|---|
+| The overlay: up to 3 pictures a present, each with a place and an alpha | `OverlayItem`, `SetOverlay` in `src/render/render_common.h` |
+| Direct3D 11: a texture for each slot, a blend state by blend factor | `DrawOverlay` in `render_d3d11.cpp`, in `Show`, before the present |
+| SDL GPU: the same, a pipeline of the present's shaders with constant blend | `OverlayLoad`, `OverlayDraw` in `render_sdlgpu.cpp` |
+| Text and shapes into a picture: Droid Sans by stb_truetype | `src/render/text_face.cpp`, the library `bof3x_overlay_text` (`cmake/overlay_text.cmake`; THIRD_PARTY section 6) |
+| The pictures: card, big card, joined, line, the two marks | `src/game/notice/notice_draw.cpp` |
+
+**The look, first values for the owner to tune** (the constants at the top
+of `notice_draw.cpp`). Sizes are points, 1/720 of the height of the game's
+picture on the window, and never under half size. A card: a 64-point badge
+(a gold star on a tile until D-3), the title at 22 points, up to two lines
+of text at 15, a foot line with the source and the points. The big card
+has a 26-point title and a gold edge. A line: the source, small, over the
+words at 16 points. Messages are bottom-left and the big card top-middle;
+the marks are bottom-right, challenges over progress (D0's corners). A
+message fades in over 0.2 s and out over 0.3 s at 95 %; marks are at 90 %.
+A text that does not fit ends in three points.
+
+**A second test switch.** `BOF3X_NOTICE_SHOTS=<folder>` saves a frame 0.7 s
+after each notice comes on. With `BOF3X_SHOT_PICTURE` the frame is what the
+window shows, the notice in it; without, it is the game's target.
+
+**Proof (2026-12-12, Windows, the 64-bit build, the test list).**
+
+| Run | Seen in the saved frames |
+|---|---|
+| Direct3D 11, scale 2, clean | line, card, the marks (the run ended at 20 s) |
+| SDL GPU (Direct3D 12 driver), scale 3, clean | all 13 frames: every kind, "the test list is done" |
+| Direct3D 11, scale 4, SatPixie | card and mark, sharp over the look |
+| SDL GPU (Vulkan driver), scale 2, SatPixie | card and mark |
+| Direct3D 11, scale 2, no `BOF3X_SHOT_PICTURE` | the target: no card in it (D3) |
+
+The 32-bit build builds; `os_census`, `frame_census --check` and
+`os_tests` pass; `text_face.cpp` and the queue compile under g++ 15 and
+clang 21 in the WSL.
+
+**Not done.** Full screen and a fit that is not a whole multiple; Linux
+and Android (built by CI alone so far); the 32-bit build on screen; a
+state hash with cards on and off (nothing here writes the game's memory);
+a real RetroAchievements notice. Nothing is drawn during a movie
+(`PresentMovie` has no overlay; D2 item 7). A window under 360 lines high
+keeps half-size letters, and a long card can then be wider than the
+picture.
 
 ## 6. Order, and what `beta.3` needs
 

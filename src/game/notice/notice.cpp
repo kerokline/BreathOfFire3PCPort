@@ -3,12 +3,17 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
+#include <string>
 #include <utility>
 
+#include "game/notice/notice_draw.h"
 #include "hook/log.h"
 #include "os/clock.h"
 #include "os/env.h"
+#include "os/file.h"
+#include "render/render_backend.h"
 
 namespace bof3 {
 
@@ -29,7 +34,28 @@ bool g_test_done_said = false;
 std::uint64_t g_zero_ms = 0;     // the first Notice_Frame's time: log lines count from it
 bool g_zero_set = false;
 
+// BOF3X_NOTICE_SHOTS=<folder>, diagnostic: a frame saved a little after each
+// notice comes on, for the owner to tune the look from. With
+// BOF3X_SHOT_PICTURE the frame is the picture the window shows, the notice
+// in it; without, the game's target, which holds no notice.
+std::wstring g_shots;            // the folder, or empty
+std::uint64_t g_shot_due_ms = 0; // 0: none waits
+const char* g_shot_what = "";
+unsigned g_shot_count = 0;
+constexpr std::uint32_t kShotAfterMs = 700;   // past the fade in
+
 std::uint64_t Now() { return os::TickMs64(); }
+
+void ShotIfDue(std::uint64_t now) {
+    if (g_shot_due_ms == 0 || now < g_shot_due_ms) return;
+    g_shot_due_ms = 0;
+    char name[64];
+    std::snprintf(name, sizeof name, "/notice-%02u-%s.bmp", ++g_shot_count, g_shot_what);
+    std::wstring path = g_shots;
+    for (const char* c = name; *c; ++c) path += static_cast<wchar_t>(*c);
+    const bool ok = render::SaveFrame(path.c_str());
+    Log("notice      shot %s: %s", name + 1, ok ? "saved" : "NOT saved");
+}
 
 const char* KindWord(NoticeKind kind) {
     switch (kind) {
@@ -65,6 +91,10 @@ void ToLog(NoticeEvent event, const Notice& n, std::uint64_t now_ms, void*) {
     const char* ev = EventWord(event);
     const char* kind = KindWord(n.kind);
     const char* src = n.source.c_str();
+    if (!g_shots.empty() && (event == NoticeEvent::Show || event == NoticeEvent::MarkShow || event == NoticeEvent::MarkChange)) {
+        g_shot_due_ms = now_ms + kShotAfterMs;
+        g_shot_what = n.what;
+    }
     if (n.kind == NoticeKind::Joined) {
         Log("notice      %5u.%03u %-8s %-9s %s: %u, %u points (%s)", s, ms, ev, kind, n.what, n.count, n.points, src);
     } else if (n.named) {
@@ -158,13 +188,22 @@ void TestFeed(std::uint64_t now_ms) {
 }  // namespace
 
 void Notice_Start() {
+    NoticeDraw_Start();
+    static wchar_t dir[os::kMaxPath];   // static: not a large frame (tools/frame_census.py); one start, one thread
+    const std::uint32_t dn = os::GetEnvW(L"BOF3X_NOTICE_SHOTS", dir, os::kMaxPath);
+    if (dn >= os::kMaxPath) Fatal("BOF3X_NOTICE_SHOTS: the folder's name is too long");
+    if (dn > 0) {
+        g_shots.assign(dir, dn);
+        Listen();
+        Log("notice      BOF3X_NOTICE_SHOTS: a frame is saved %u ms after each notice comes on", kShotAfterMs);
+    }
     char text[8];
     const std::uint32_t n = os::GetEnv("BOF3X_NOTICE_TEST", text, sizeof text);
     if (n == 0) return;
     if (n != 1 || text[0] != '1') Fatal("BOF3X_NOTICE_TEST must be 1 (the list of made-up notices) or not set");
     g_test = true;
     Listen();
-    Log("notice      BOF3X_NOTICE_TEST=1: %u made-up notices from the first frame; nothing is drawn yet (stage D, step D-1)",
+    Log("notice      BOF3X_NOTICE_TEST=1: %u made-up notices from the first frame (stage D)",
         static_cast<unsigned>(sizeof kTest / sizeof kTest[0]));
 }
 
@@ -176,6 +215,7 @@ void Notice_Frame() {
     }
     if (g_test) TestFeed(now);
     Queue().Advance(now);
+    ShotIfDue(now);
     if (g_test && !g_test_done_said && g_test_next == sizeof kTest / sizeof kTest[0] && Queue().Empty()) {
         g_test_done_said = true;
         Log("notice      the test list is done");

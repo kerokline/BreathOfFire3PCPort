@@ -185,6 +185,19 @@ bool StpFactors(U src, U dst) {
     return src_ok && dst_ok;
 }
 
+namespace {
+OverlayFn g_overlay;
+}
+
+void SetOverlay(OverlayFn fn) { g_overlay = fn; }
+
+U OverlayItems(U client_w, U client_h, const PictureRect& picture, OverlayItem* items) {
+    if (!g_overlay) return 0;
+    const U n = g_overlay(client_w, client_h, picture, items);
+    if (n > kOverlaySlots) bof3::Fatal("render: the overlay gave %u items, the slots are %u", n, kOverlaySlots);
+    return n;
+}
+
 PictureRect PresentRect(U cw, U ch, U target_w, U target_h, bool snap) {
     const U kx = cw / target_w, ky = ch / target_h;
     const U k = snap ? (kx < ky ? kx : ky) : 0;

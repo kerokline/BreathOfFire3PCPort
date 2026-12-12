@@ -1,0 +1,279 @@
+// The notices' pictures (docs/achievements-round.md stage D, step D-2): what
+// the notice queue shows now, each as one opaque picture for the renderer's
+// overlay (render/render_common.h) - a panel, text in Droid Sans, a badge.
+//
+// Sizes are in points, 1/720 of the height of the game's picture on the
+// window, so a card takes the same part of the picture at every window size
+// and its letters are drawn at the window's own pixels. A picture is made
+// again only when its words or the size change. Called by the present, on
+// the render stack and the loop's thread.
+//
+// The badge is a plain star until step D-3 reads the pictures from the cache.
+#include "game/notice/notice_draw.h"
+
+#include <cmath>
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "game/notice/notice.h"
+#include "hook/log.h"
+#include "os/clock.h"
+#include "render/render_common.h"
+#include "render/text_face.h"
+
+namespace bof3 {
+
+namespace {
+
+using render::Canvas;
+using render::U;
+
+// The look's first values, for the owner to tune from captures (D2 item 5).
+constexpr std::uint32_t kPanel = 0x1C2029, kEdge = 0x566078, kEdgeBig = 0xE9C349;
+constexpr std::uint32_t kTitle = 0xFFFFFF, kText = 0xC9CED8, kDim = 0x8E96A6, kGold = 0xE9C349;
+constexpr std::uint32_t kTile = 0x2B3140, kStarDim = 0x9AA3B5;
+constexpr float kMargin = 12;        // from the picture's edge, points
+constexpr float kPad = 10;           // inside a panel
+constexpr float kBadge = 64;         // RetroAchievements' badge is 64 x 64
+constexpr float kSmallBadge = 28;    // a mark's
+constexpr float kTitlePt = 22, kBigTitlePt = 26, kTextPt = 15, kFootPt = 12, kLinePt = 16, kLabelPt = 11, kMarkPt = 18;
+constexpr float kTextMin = 220, kTextMax = 380, kLineMax = 520;   // a text column's width
+constexpr float kAlpha = 0.95f, kMarkAlpha = 0.9f;
+constexpr std::uint32_t kFadeInMs = 200, kFadeOutMs = 300;
+constexpr float kLeastScale = 0.5f;  // under a 360-line picture the letters stay this size
+
+struct Slot {
+    Canvas canvas;
+    std::string key;   // what the canvas holds: made again when this changes
+    U version = 0;
+};
+Slot g_slot[render::kOverlaySlots];   // 0: the message, 1: the progress mark, 2: the challenge marks
+
+int Px(float pt, float s) {
+    const int v = static_cast<int>(std::lround(pt * s));
+    return v < 1 ? 1 : v;
+}
+
+std::string Points(std::uint32_t n) { return n == 1 ? "1 point" : std::to_string(n) + " points"; }
+
+// `text` in at most `lines` lines of `width` pixels, cut at spaces; what does
+// not fit the last line ends in three points.
+std::vector<std::string> Wrap(const std::string& text, float px, float width, unsigned lines) {
+    std::vector<std::string> out;
+    std::string rest = text;
+    while (!rest.empty() && out.size() < lines) {
+        if (render::TextWidth(rest, px) <= width) {
+            out.push_back(rest);
+            break;
+        }
+        if (out.size() + 1 == lines) {
+            const float dots = render::TextWidth("...", px);
+            std::string cut = rest.substr(0, render::TextFit(rest, px, width - dots));
+            while (!cut.empty() && cut.back() == ' ') cut.pop_back();
+            out.push_back(cut + "...");
+            break;
+        }
+        std::size_t fit = render::TextFit(rest, px, width);
+        if (fit == 0) break;   // not one letter fits: nothing more to draw
+        std::size_t at = rest.rfind(' ', fit);
+        if (at == std::string::npos || at == 0) at = fit;   // one long word: cut it
+        out.push_back(rest.substr(0, at));
+        rest.erase(0, at);
+        while (!rest.empty() && rest.front() == ' ') rest.erase(0, 1);
+    }
+    return out;
+}
+
+void Panel(Canvas& c, int w, int h, float s, std::uint32_t edge) {
+    c.Reset(static_cast<unsigned>(w), static_cast<unsigned>(h), kPanel);
+    c.Frame(0, 0, w, h, Px(1.5f, s), edge);
+}
+
+// The badge's place: a tile and a star (the picture itself is step D-3's).
+void Badge(Canvas& c, int x, int y, int side, std::uint32_t star) {
+    c.Fill(x, y, side, side, kTile);
+    c.Star(x, y, side, star);
+}
+
+// A card: badge left; title, up to two lines of text, and a foot line right.
+void MakeCard(Canvas& c, const Notice& n, float s, float room, bool big) {
+    const float title_px = (big ? kBigTitlePt : kTitlePt) * s, text_px = kTextPt * s, foot_px = kFootPt * s;
+    const int pad = Px(kPad, s), badge = Px(kBadge, s), gap = Px(12, s);
+    float col_max = kTextMax * s;
+    if (col_max > room - 2 * pad - badge - gap) col_max = room - 2 * pad - badge - gap;
+    const std::vector<std::string> title = Wrap(n.title, title_px, col_max, 1);
+    const std::vector<std::string> text = Wrap(n.text, text_px, col_max, 2);
+    std::string foot = n.source;
+    if (n.points) foot += "  \xC2\xB7  " + Points(n.points);
+    float col = kTextMin * s;
+    for (const std::string& line : title) col = std::fmax(col, render::TextWidth(line, title_px));
+    for (const std::string& line : text) col = std::fmax(col, render::TextWidth(line, text_px));
+    col = std::fmax(col, render::TextWidth(foot, foot_px));
+    if (col > col_max) col = col_max;
+    const render::TextMetrics tm = render::TextMetricsAt(title_px), xm = render::TextMetricsAt(text_px), fm = render::TextMetricsAt(foot_px);
+    const float lines_h = tm.line + xm.line * static_cast<float>(text.size()) + 4 * s + fm.line;
+    const int inner = static_cast<int>(std::ceil(std::fmax(lines_h, static_cast<float>(badge))));
+    const int w = pad + badge + gap + static_cast<int>(std::ceil(col)) + pad, h = inner + 2 * pad;
+    Panel(c, w, h, s, big ? kEdgeBig : kEdge);
+    Badge(c, pad, pad + (inner - badge) / 2, badge, kGold);
+    const float x = static_cast<float>(pad + badge + gap);
+    float y = static_cast<float>(pad) + (static_cast<float>(inner) - lines_h) / 2;
+    if (!title.empty()) render::TextDraw(c, x, y + tm.ascent, title[0], title_px, kTitle);
+    y += tm.line;
+    for (const std::string& line : text) {
+        render::TextDraw(c, x, y + xm.ascent, line, text_px, kText);
+        y += xm.line;
+    }
+    y += 4 * s;
+    const float after = render::TextDraw(c, x, y + fm.ascent, n.source, foot_px, kDim);
+    if (n.points) render::TextDraw(c, after, y + fm.ascent, "  \xC2\xB7  " + Points(n.points), foot_px, kGold);
+}
+
+// Cards joined by the queue: a small star, how many, and their points.
+void MakeJoined(Canvas& c, const Notice& n, float s) {
+    const float title_px = kTitlePt * s, foot_px = kFootPt * s;
+    const int pad = Px(kPad, s), badge = Px(40, s), gap = Px(12, s);
+    const std::string title = std::to_string(n.count) + " achievements unlocked";
+    std::string foot = n.source;
+    const std::string points = "  \xC2\xB7  " + Points(n.points);
+    const render::TextMetrics tm = render::TextMetricsAt(title_px), fm = render::TextMetricsAt(foot_px);
+    const float col = std::fmax(render::TextWidth(title, title_px), render::TextWidth(foot + points, foot_px));
+    const float lines_h = tm.line + fm.line;
+    const int inner = static_cast<int>(std::ceil(std::fmax(lines_h, static_cast<float>(badge))));
+    Panel(c, pad + badge + gap + static_cast<int>(std::ceil(col)) + pad, inner + 2 * pad, s, kEdge);
+    Badge(c, pad, pad + (inner - badge) / 2, badge, kGold);
+    const float x = static_cast<float>(pad + badge + gap);
+    const float y = static_cast<float>(pad) + (static_cast<float>(inner) - lines_h) / 2;
+    render::TextDraw(c, x, y + tm.ascent, title, title_px, kTitle);
+    const float after = render::TextDraw(c, x, y + tm.line + fm.ascent, foot, foot_px, kDim);
+    render::TextDraw(c, after, y + tm.line + fm.ascent, points, foot_px, kGold);
+}
+
+// A short line: whose it is, small, then the words.
+void MakeLine(Canvas& c, const Notice& n, float s, float room) {
+    const float label_px = kLabelPt * s, line_px = kLinePt * s;
+    const int pad = Px(kPad, s);
+    float col_max = kLineMax * s;
+    if (col_max > room - 2 * pad) col_max = room - 2 * pad;
+    const std::string words = n.text.empty() ? n.title : n.title + "  " + n.text;
+    const std::vector<std::string> line = Wrap(words, line_px, col_max, 1);
+    const render::TextMetrics lm = render::TextMetricsAt(label_px), wm = render::TextMetricsAt(line_px);
+    float col = render::TextWidth(n.source, label_px);
+    if (!line.empty()) col = std::fmax(col, render::TextWidth(line[0], line_px));
+    const int w = static_cast<int>(std::ceil(col)) + 2 * pad, h = static_cast<int>(std::ceil(lm.line + wm.line)) + 2 * pad;
+    Panel(c, w, h, s, kEdge);
+    render::TextDraw(c, static_cast<float>(pad), static_cast<float>(pad) + lm.ascent, n.source, label_px, kDim);
+    if (line.empty()) return;
+    // The title white, the rest of the line grey: the title is the start of line[0] unless it was cut.
+    const float base = static_cast<float>(pad) + lm.line + wm.ascent;
+    if (line[0].size() > n.title.size() && line[0].compare(0, n.title.size(), n.title) == 0) {
+        const float after = render::TextDraw(c, static_cast<float>(pad), base, n.title, line_px, kTitle);
+        render::TextDraw(c, after, base, line[0].substr(n.title.size()), line_px, kText);
+    } else {
+        render::TextDraw(c, static_cast<float>(pad), base, line[0], line_px, kTitle);
+    }
+}
+
+// The progress mark: a small badge and the count ("12/30").
+void MakeProgress(Canvas& c, const Notice& n, float s) {
+    const float px = kMarkPt * s;
+    const int pad = Px(6, s), badge = Px(kSmallBadge, s), gap = Px(8, s);
+    const render::TextMetrics m = render::TextMetricsAt(px);
+    const int text_w = static_cast<int>(std::ceil(render::TextWidth(n.text, px)));
+    Panel(c, pad + badge + gap + text_w + pad, badge + 2 * pad, s, kEdge);
+    Badge(c, pad, pad, badge, kStarDim);
+    render::TextDraw(c, static_cast<float>(pad + badge + gap), static_cast<float>(pad) + (static_cast<float>(badge) - m.line) / 2 + m.ascent,
+                     n.text, px, kTitle);
+}
+
+// The challenge marks: one small badge for each, in a row.
+void MakeChallenges(Canvas& c, std::size_t count, float s) {
+    const int pad = Px(6, s), badge = Px(kSmallBadge, s), gap = Px(6, s);
+    const int n = static_cast<int>(count);
+    Panel(c, 2 * pad + n * badge + (n - 1) * gap, badge + 2 * pad, s, kEdge);
+    for (int i = 0; i < n; ++i) Badge(c, pad + i * (badge + gap), pad, badge, kStarDim);
+}
+
+// The slot's picture is made again when `key` is not what it holds.
+bool Stale(Slot& slot, const std::string& key) {
+    if (slot.key == key && slot.canvas.w != 0) return false;
+    slot.key = key;
+    ++slot.version;
+    return true;
+}
+
+render::OverlayItem Item(const Slot& slot, int x, int y, float alpha) {
+    render::OverlayItem item = {};
+    item.bgrx = slot.canvas.bgrx.data();
+    item.w = slot.canvas.w;
+    item.h = slot.canvas.h;
+    item.version = slot.version;
+    item.x = x;
+    item.y = y;
+    item.alpha = alpha;
+    return item;
+}
+
+U Overlay(U, U, const render::PictureRect& r, render::OverlayItem* items) {
+    const NoticeQueue& q = Notice_Queue();
+    if (q.Empty() || r.w == 0 || r.h == 0) return 0;
+    if (!render::TextReady()) Fatal("notice: the built-in text font (Droid Sans) cannot be read");
+    float s = static_cast<float>(r.h) / 720.0f;
+    if (s < kLeastScale) s = kLeastScale;
+    const int margin = Px(kMargin, s);
+    const float room = static_cast<float>(r.w) - 2.0f * static_cast<float>(margin);
+    const std::string size = std::to_string(r.w) + "x" + std::to_string(r.h) + "|";
+    for (U i = 0; i < render::kOverlaySlots; ++i) items[i] = {};
+    const int left = static_cast<int>(r.x), top = static_cast<int>(r.y), right = left + static_cast<int>(r.w), bottom = top + static_cast<int>(r.h);
+
+    if (const Notice* n = q.Shown()) {
+        Slot& slot = g_slot[0];
+        if (Stale(slot, size + std::to_string(q.ShownAt()) + "|" + std::to_string(static_cast<int>(n->kind)) + "|" + n->title)) {
+            switch (n->kind) {
+                case NoticeKind::Card: MakeCard(slot.canvas, *n, s, room, false); break;
+                case NoticeKind::BigCard: MakeCard(slot.canvas, *n, s, room, true); break;
+                case NoticeKind::Line: MakeLine(slot.canvas, *n, s, room); break;
+                case NoticeKind::Joined: MakeJoined(slot.canvas, *n, s); break;
+                case NoticeKind::Progress:
+                case NoticeKind::Challenge: Fatal("notice: a mark in the message lane");
+            }
+        }
+        // In and out over a part of a second, by the clock the queue runs on.
+        const std::uint64_t now = os::TickMs64();
+        const std::uint64_t age = now > q.ShownAt() ? now - q.ShownAt() : 0;
+        const std::uint64_t whole = NoticeQueue::ShownMs(n->kind);
+        float alpha = kAlpha;
+        if (age < kFadeInMs) alpha *= static_cast<float>(age) / kFadeInMs;
+        else if (age + kFadeOutMs > whole) alpha *= age >= whole ? 0.0f : static_cast<float>(whole - age) / kFadeOutMs;
+        const int w = static_cast<int>(slot.canvas.w), h = static_cast<int>(slot.canvas.h);
+        // The big card top-middle; every other message bottom-left (D0's corners).
+        if (n->kind == NoticeKind::BigCard)
+            items[0] = Item(slot, left + (static_cast<int>(r.w) - w) / 2, top + margin, alpha);
+        else
+            items[0] = Item(slot, left + margin, bottom - margin - h, alpha);
+    }
+
+    // The marks bottom-right: the progress mark lowest, the challenges over it.
+    int mark_bottom = bottom - margin;
+    if (const Notice* p = q.Progress()) {
+        Slot& slot = g_slot[1];
+        if (Stale(slot, size + p->text)) MakeProgress(slot.canvas, *p, s);
+        const int w = static_cast<int>(slot.canvas.w), h = static_cast<int>(slot.canvas.h);
+        items[1] = Item(slot, right - margin - w, mark_bottom - h, kMarkAlpha);
+        mark_bottom -= h + Px(6, s);
+    }
+    if (!q.Challenges().empty()) {
+        Slot& slot = g_slot[2];
+        if (Stale(slot, size + std::to_string(q.Challenges().size()))) MakeChallenges(slot.canvas, q.Challenges().size(), s);
+        const int w = static_cast<int>(slot.canvas.w), h = static_cast<int>(slot.canvas.h);
+        items[2] = Item(slot, right - margin - w, mark_bottom - h, kMarkAlpha);
+    }
+    return render::kOverlaySlots;
+}
+
+}  // namespace
+
+void NoticeDraw_Start() { render::SetOverlay(Overlay); }
+
+}  // namespace bof3

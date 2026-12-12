@@ -798,6 +798,86 @@ bool WindowBuffers(U* cw, U* ch) {
     return true;
 }
 
+// The overlay (render_common.h): each item's picture in a texture of its
+// slot, drawn on `out` as one quad by the present's shaders, mixed by the
+// blend factor. After the picture and its look, before the present.
+struct OverlayTexture {
+    ID3D11Texture2D* texture;
+    ID3D11ShaderResourceView* srv;
+    U w, h, version;
+};
+OverlayTexture g_overlay_tex[kOverlaySlots];
+ID3D11BlendState* g_blend_overlay;
+
+void DrawOverlay(ID3D11RenderTargetView* out, U cw, U ch, const PictureRect& r) {
+    OverlayItem items[kOverlaySlots];
+    const U n = OverlayItems(cw, ch, r, items);
+    bool set = false;
+    for (U i = 0; i < n; ++i) {
+        const OverlayItem& item = items[i];
+        if (item.w == 0 || item.h == 0 || !item.bgrx || item.alpha <= 0) continue;
+        OverlayTexture& t = g_overlay_tex[i];
+        if (!t.texture || t.w != item.w || t.h != item.h) {
+            Release(t.srv);
+            Release(t.texture);
+            D3D11_TEXTURE2D_DESC d = {};
+            d.Width = item.w;
+            d.Height = item.h;
+            d.MipLevels = 1;
+            d.ArraySize = 1;
+            d.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+            d.SampleDesc.Count = 1;
+            d.Usage = D3D11_USAGE_DEFAULT;
+            d.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+            Check(g_device->CreateTexture2D(&d, nullptr, &t.texture), "CreateTexture2D (overlay)");
+            Check(g_device->CreateShaderResourceView(t.texture, nullptr, &t.srv), "CreateShaderResourceView (overlay)");
+            t.w = item.w;
+            t.h = item.h;
+            t.version = item.version - 1;   // not this one: loaded below
+        }
+        if (t.version != item.version) {
+            g_ctx->UpdateSubresource(t.texture, 0, nullptr, item.bgrx, item.w * 4, 0);
+            t.version = item.version;
+        }
+        if (!set) {
+            set = true;
+            if (!g_blend_overlay) {
+                D3D11_BLEND_DESC d = {};
+                d.RenderTarget[0].BlendEnable = TRUE;
+                d.RenderTarget[0].SrcBlend = D3D11_BLEND_BLEND_FACTOR;
+                d.RenderTarget[0].DestBlend = D3D11_BLEND_INV_BLEND_FACTOR;
+                d.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
+                d.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ONE;
+                d.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_ZERO;
+                d.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD;
+                d.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+                Check(g_device->CreateBlendState(&d, &g_blend_overlay), "CreateBlendState (overlay)");
+            }
+            g_ctx->OMSetRenderTargets(1, &out, nullptr);
+            g_ctx->RSSetState(nullptr);
+            g_ctx->IASetInputLayout(nullptr);
+            g_ctx->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
+            g_ctx->VSSetShader(g_present_vs, nullptr, 0);
+            g_ctx->PSSetShader(g_present_ps, nullptr, 0);
+            g_ctx->PSSetSamplers(0, 1, &g_sampler_present_point);   // one texel a pixel
+        }
+        const float a = item.alpha > 1 ? 1 : item.alpha;
+        const float factor[4] = {a, a, a, a};
+        g_ctx->OMSetBlendState(g_blend_overlay, factor, 0xFFFFFFFF);
+        const D3D11_VIEWPORT vp = {static_cast<float>(item.x), static_cast<float>(item.y), static_cast<float>(item.w),
+                                   static_cast<float>(item.h), 0, 1};
+        g_ctx->RSSetViewports(1, &vp);
+        g_ctx->PSSetShaderResources(0, 1, &t.srv);
+        g_ctx->Draw(4, 0);
+    }
+    if (set) {
+        ID3D11ShaderResourceView* none = nullptr;
+        g_ctx->PSSetShaderResources(0, 1, &none);
+        const float factor[4] = {0, 0, 0, 0};
+        g_ctx->OMSetBlendState(g_blend_off, factor, 0xFFFFFFFF);
+    }
+}
+
 // BOF3X_SHOT_PICTURE: the picture just drawn into g_shown, copied to the back
 // buffer for the present.
 void ShownToWindow() {
@@ -850,6 +930,7 @@ void Show(bool in_between) {
     g_picture_time += step;
     if (g_look == Look::kSatpixie) {
         SatpixieDraw(g_ctx, g_target_srv, out, vp, g_picture_time);
+        DrawOverlay(out, cw, ch, r);
         ShownToWindow();
         const HRESULT hr = g_swap->Present(g_opt.vsync ? 1 : 0, 0);
         if (FAILED(hr) && hr != DXGI_STATUS_OCCLUDED) Check(hr, "Present");
@@ -865,6 +946,7 @@ void Show(bool in_between) {
     g_ctx->Draw(4, 0);
     ID3D11ShaderResourceView* none = nullptr;
     g_ctx->PSSetShaderResources(0, 1, &none);
+    DrawOverlay(out, cw, ch, r);
     ShownToWindow();
     const HRESULT hr = g_swap->Present(g_opt.vsync ? 1 : 0, 0);
     if (FAILED(hr) && hr != DXGI_STATUS_OCCLUDED) Check(hr, "Present");
