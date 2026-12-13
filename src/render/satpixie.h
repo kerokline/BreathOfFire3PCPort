@@ -28,6 +28,13 @@ void SatpixieInit(ID3D11Device* device, U target_w, U target_h, U k);
 // DIV-0042: the target changed size; the textures follow.
 void SatpixieResize(ID3D11Device* device, U target_w, U target_h, U k);
 
+// The look switched on during play (live_look.h): SatpixieInit the first
+// time, else the textures made again at the target's size now (it may have
+// changed while the look was off). Either way they are cleared, so the first
+// picture accumulates over black and not over the trail of the last time
+// the look was on.
+void SatpixieStart(ID3D11Device* device, ID3D11DeviceContext* ctx, U target_w, U target_h, U k);
+
 // Draws the target onto `window` inside `picture`. `time` is the picture's
 // time in game frames, for the look's animation (it goes on by half a frame
 // with the in-between, interp.h). The trail fades by its knob on every

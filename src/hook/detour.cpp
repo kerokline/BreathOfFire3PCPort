@@ -426,6 +426,12 @@ int g_early_count = 0;
 bool g_early_closed = false;
 }  // namespace
 
+// detour.h: the same answer as CodeOff, without counting the name as asked
+// for (the caller asks during play, after InjectReport).
+const char* CodeNameOff(const char* name) {
+    return WantsOriginal(name) ? "BOF3X_ORIGINAL" : WantsOff(name) ? "BOF3X_OFF" : nullptr;
+}
+
 bool IsEnabled(std::uint32_t original) {
     for (int i = 0; i < g_enabled + g_disabled; ++i)
         if (g_owned[i] == original) return g_owned_on[i];

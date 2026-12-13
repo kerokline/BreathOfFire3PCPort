@@ -22,6 +22,7 @@
 #include "game/gfx_texcache.h"
 #include "game/gfx_clut.h"
 #include "game/cheats.h"
+#include "game/config_pages.h"
 #include "game/psp_code.h"
 #include "game/solo/solo.h"
 #include "game/core/new_game.h"
@@ -2832,6 +2833,8 @@ void InjectAll() {
     new_game::Arm();            // the New Game round's TF (new_game.h): NewGameNameEntry and NewGameOptions, and the
                                 // snapshot participant NEWGAME - after every module's self-test (save_menu's fuzz compared
                                 // Capcom's TitleFlow_NewGame with both 0); BOF3X_SHADOW=new_game its own first
+    config_pages::Arm();        // DIV-0258 (game/config_pages.h): the Config screen's QoL and Cheat pages - after every
+                                // module's self-test (rest_4f's fuzz compared Capcom's Config screen with the pages off)
     shoulder_glyphs::Arm();     // DIV-0138 (docs/button-shoulder-corner.md): the item lists' L1 / R1 corner as sigma has
                                 // it - after sigma::Arm and after every module's self-test (menu_windows' compared the original's
                                 // Menu_DrawPiece)

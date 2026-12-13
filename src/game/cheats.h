@@ -81,3 +81,31 @@ std::uint32_t Cheats_PilferRollMask();
 // The same for Steal's roll, ours since round nine (SkillSteal_Roll,
 // src/game/magic_steal.cpp): the byte at 0x4F51EF after the patch.
 std::uint32_t Cheats_StealRollMask();
+
+// DIV-0258, the options pages in the game (src/game/config_pages.h): a cheat
+// changed during play. Until then every value above is the one Cheats_Inject
+// read at the start.
+enum class Cheat : std::uint8_t { Exp, Zenny, Faerie, Steal, Learn, EnemyInfo, kCount };
+
+// What the cheat holds now: a multiplier 0..10, or 0 / 1.
+std::uint32_t Cheats_Value(Cheat cheat);
+
+// Null when the pages may change the cheat; else why not, for the log: a
+// function that the cheat lives in is not ours in this start (each module's
+// inject says so through Cheats_Forbid), the hosted build for the steal rolls
+// (their patch is in Capcom's code there), or a mod's behaviour that holds the
+// switch on (DIV-0244).
+const char* Cheats_Refused(Cheat cheat);
+
+// A module's inject, for a function of its cheat that is not ours: the pages
+// then leave the cheat alone. `why` is a string literal.
+void Cheats_Forbid(Cheat cheat, const char* why);
+
+// True when FasterFaerieVillage (DIV-0245) is on: the village's speed 1 then
+// means the mod's speed, as the launcher's slider at 1 does, so the pages do
+// not offer 1.
+bool Cheats_FaerieModOn();
+
+// Sets the cheat (a multiplier 0..10, or 0 / 1) and logs the change. A Fatal
+// when Cheats_Refused(cheat) is not null, or on a value out of range.
+void Cheats_Set(Cheat cheat, std::uint32_t value);

@@ -2670,7 +2670,7 @@ _(2026-11-11) open; nothing built._
 Nothing is designed: which toggles, whether they are the launcher's switches or a set of their own, and where "inside the game" the menu opens are the owner's to say.
 
 ### Outcome
-_(2026-11-12) open; nothing built._
+_(2026-12-12) built, not played: DIV-0258, [`config-pages.md`](config-pages.md). The owner's calls of the day chose the rows (QoL: smooth motion, the filter as PC / PSX / CRT, instant text, learnable skill names; Cheat: EXP, zenny and faerie speed as 0 / 1 / 5 / 10, Perfect Steal, Perfect Learn, Enemy Info), the page buttons (three on the title's third row, four in play), and "Disabled: xxx" on a row that cannot change._
 
 ## I66 — Solo character: a champion whose record is at 0 HP when a battle starts
 

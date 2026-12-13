@@ -8,6 +8,7 @@
 #include "hook/behaviour.h"
 #include "hook/code_bytes.h"
 #include "hook/detour.h"
+#include "hook/host.h"
 #include "hook/log.h"
 #include "os/os.h"
 
@@ -109,6 +110,8 @@ bool g_enemy_info = false;
 bool g_no_fail = false;
 bool g_learn = false;
 std::uint32_t g_faerie = 1;
+bool g_learn_mod = false;    // DIV-0244's behaviour holds the learn switch on (Cheats_Refused)
+bool g_faerie_mod = false;   // DIV-0245's behaviour is on (Cheats_FaerieModOn)
 // The roll masks: the imm32 at kPilferMaskImm / kStealMaskImm in this build -
 // 0xFF, or 0 once DIV-0046's patch goes in. Values of ours, never read from
 // the code (docs/operand-store.md); hosted, Operands_Check compares them.
@@ -167,6 +170,7 @@ void Cheats_Inject() {
     // DIV-0244: a mod's behaviour ExamineAlwaysLearns turns the same switch on.
     const bool learn_env = Flag("BOF3X_LEARN");
     g_learn = learn_env || bof3::BehaviourOn(bof3::behaviours::Id::ExamineAlwaysLearns);
+    g_learn_mod = bof3::BehaviourOn(bof3::behaviours::Id::ExamineAlwaysLearns);
     if (g_learn)
         bof3::Log("DIV-0226    a member that watches an enemy always learns its skill (%s)",
                   learn_env ? "BOF3X_LEARN" : "DIV-0244, the behaviour ExamineAlwaysLearns");
@@ -180,6 +184,7 @@ void Cheats_Inject() {
     g_faerie = Multiplier("BOF3X_FAERIE");
     const bool faerie_mod = !faerie_env && bof3::BehaviourOn(bof3::behaviours::Id::FasterFaerieVillage);
     if (faerie_mod) g_faerie = kModFaerieSpeed;
+    g_faerie_mod = bof3::BehaviourOn(bof3::behaviours::Id::FasterFaerieVillage);
     if (g_faerie != 1)
         bof3::Log("DIV-0243    the faerie village counts each battle %u times (%s)", (std::uint32_t)g_faerie,
                   faerie_mod ? "DIV-0245, the behaviour FasterFaerieVillage" : "BOF3X_FAERIE");
@@ -215,4 +220,81 @@ std::uint32_t Cheats_FaerieSteps(std::uint32_t q, std::uint32_t level) {
     if (g_faerie <= 1) return q;
     const std::uint32_t room = level < 0xFF ? 0xFFu - level : 0u;
     return q < room ? q : room;
+}
+
+// --- DIV-0258: a cheat changed during play (src/game/config_pages.h) --------
+
+namespace {
+
+const char* g_forbidden[static_cast<unsigned>(Cheat::kCount)] = {};
+
+}  // namespace
+
+void Cheats_Forbid(Cheat cheat, const char* why) {
+    const auto i = static_cast<unsigned>(cheat);
+    if (i >= static_cast<unsigned>(Cheat::kCount)) bof3::Fatal("Cheats_Forbid: cheat %u", i);
+    if (g_forbidden[i] == nullptr) g_forbidden[i] = why;
+}
+
+bool Cheats_FaerieModOn() { return g_faerie_mod; }
+
+std::uint32_t Cheats_Value(Cheat cheat) {
+    switch (cheat) {
+    case Cheat::Exp: return g_exp;
+    case Cheat::Zenny: return g_zenny;
+    case Cheat::Faerie: return g_faerie;
+    case Cheat::Steal: return (g_pilfer_mask == 0 && g_steal_mask == 0) ? 1u : 0u;
+    case Cheat::Learn: return g_learn ? 1u : 0u;
+    case Cheat::EnemyInfo: return g_enemy_info ? 1u : 0u;
+    default: bof3::Fatal("Cheats_Value: cheat %u", static_cast<unsigned>(cheat));
+    }
+}
+
+const char* Cheats_Refused(Cheat cheat) {
+    const auto i = static_cast<unsigned>(cheat);
+    if (i >= static_cast<unsigned>(Cheat::kCount)) bof3::Fatal("Cheats_Refused: cheat %u", i);
+    if (g_forbidden[i] != nullptr) return g_forbidden[i];
+    if (cheat == Cheat::Learn && g_learn_mod) return "a mod's behaviour ExamineAlwaysLearns holds it on";
+    if (cheat == Cheat::Steal) {
+        // Hosted, the cheat is six bytes in each of Capcom's two rolls, written
+        // once at the start; here the two masks are values of ours.
+        if (!bof3::IsExeHost()) return "the hosted build patches Capcom's steal rolls at the start";
+        if (bof3::CodeNameOff("Cheat_StealAlways")) return "Cheat_StealAlways is turned off (BOF3X_OFF)";
+    }
+    return nullptr;
+}
+
+void Cheats_Set(Cheat cheat, std::uint32_t value) {
+    if (const char* why = Cheats_Refused(cheat)) bof3::Fatal("Cheats_Set: cheat %u cannot change: %s", static_cast<unsigned>(cheat), why);
+    const bool multiplier = cheat == Cheat::Exp || cheat == Cheat::Zenny || cheat == Cheat::Faerie;
+    if (value > (multiplier ? static_cast<std::uint32_t>(kMultiplierMax) : 1u))
+        bof3::Fatal("Cheats_Set: cheat %u to %u", static_cast<unsigned>(cheat), value);
+    switch (cheat) {
+    case Cheat::Exp:
+        g_exp = value;
+        bof3::Log("DIV-0045    EXP x%u (the options pages, DIV-0258)", value);
+        break;
+    case Cheat::Zenny:
+        g_zenny = value;
+        bof3::Log("DIV-0045    zenny x%u (the options pages, DIV-0258)", value);
+        break;
+    case Cheat::Faerie:
+        g_faerie = value;
+        bof3::Log("DIV-0243    the faerie village counts each battle %u times (the options pages, DIV-0258)", value);
+        break;
+    case Cheat::Steal:
+        g_pilfer_mask = g_steal_mask = value ? 0u : 0xFFu;
+        bof3::Log("DIV-0046    steal %s (the options pages, DIV-0258)", value ? "always succeeds" : "rolls as the original");
+        break;
+    case Cheat::Learn:
+        g_learn = value != 0;
+        bof3::Log("DIV-0226    a member that watches an enemy %s (the options pages, DIV-0258)",
+                  value ? "always learns its skill" : "rolls for its skill as the original");
+        break;
+    case Cheat::EnemyInfo:
+        g_enemy_info = value != 0;
+        bof3::Log("DIV-0187    every enemy's HP gauge and Identify stats: %s (the options pages, DIV-0258)", value ? "shown" : "as the original");
+        break;
+    default: bof3::Fatal("Cheats_Set: cheat %u", static_cast<unsigned>(cheat));
+    }
 }

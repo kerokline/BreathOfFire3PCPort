@@ -40,8 +40,16 @@ struct Stats {
     U cut;           // rule 8: 1 when the whole frame was shown unmoved
 };
 
-// BOF3X_INTERP set and not 0.
+// BOF3X_INTERP set and not 0, read at the first call; or the value SetOn
+// last gave.
 bool On();
+
+// Smooth motion turned on or off during play (live_look.h), at a frame
+// boundary: everything kept for the in-between is dropped - the kept frame,
+// the motions Build gave it, the primitives' names and the frame's notes -
+// so the first in-between after turning on pairs the frame with one kept
+// after it, and nothing of the time before is used.
+void SetOn(bool on);
 
 // Keeps `frame` as the frame the next Build moves back towards.
 void Keep(const Frame& frame);

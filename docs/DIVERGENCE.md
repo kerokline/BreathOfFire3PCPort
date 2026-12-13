@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 257 entries, DIV-0001..0257, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 258 entries, DIV-0001..0258, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -19825,3 +19825,66 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - the samples are outside the game's memory and in no quicksave
+
+### Two options pages on the Config screen, QoL and Cheat, changed during play
+
+- **ID:** DIV-0258
+- **Date:** 2026-12-12
+- **Subsystem:** menu (`src/game/menu/config_pages.cpp` the pages' model;
+  `src/game/core/title.cpp` the Config screen's draw and input, "DIV-0258";
+  `Menu_DrawButtonRowWith` in `src/game/menu/menu.cpp`; the setters
+  `Cheats_Set` in `src/game/core/cheats.cpp` and `render::live` in
+  `src/render/live_look.cpp`; [`config-pages.md`](config-pages.md); IDEAS I65)
+- **Tier:** Extension
+- **Original behaviour:** the Config screen (`ConfigScreen_Run` `0x460CB0`,
+  ours since round fourteen, [`rest_4f.md`](rest_4f.md)) has one panel of six
+  rows under two buttons, Quit and Init; on the top bar left and right flip
+  the hand between the two. This project's own settings (the cheats of
+  DIV-0045, DIV-0046, DIV-0187, DIV-0226 and DIV-0243, the text speed of
+  DIV-0158, the blue skill names of DIV-0179, the filter of DIV-0012, the
+  SatPixie look of DIV-0043, smooth motion of DIV-0230) are chosen in the
+  launcher and read by the game once, at the start.
+- **New behaviour:** the Config screen has two more panels, QoL and Cheat,
+  and a button for each panel that is not shown: in play Quit, Init and two
+  of Config / QoL / Cheat; on the title menu's third row QoL and Cheat alone
+  (three buttons, the screen opens on QoL); New Game's options screen
+  (DIV-0232) is as it was. On the top bar left and right step through every
+  button and wrap; a page's button shows the page and the hand stays; Init
+  on a page of ours sets that page's rows to the launcher's defaults. The
+  rows (the owner's lists of 2026-12-12): QoL - 60 FPS (Off / On), Filter (PC
+  / PSX / CRT: the linear filter, the point filter, the point filter with
+  SatPixie; SatPixie's own options stay the launcher's), Fast Text (Off /
+  On, DIV-0158's switch), Blue Skill (Off / On); Cheat - EXP, Zenny and
+  Faerie Spd (0 / 1 / 5 / 10 each; a value the launcher set that is none of
+  the four lights no choice and stays until the row is moved), Perf.Steal,
+  Perf.Learn, Enemy Info (Off / On). A change takes effect at once - the
+  filter, the look and smooth motion at the next frame boundary - and is
+  written to `bof3x.ini` beside the game when the screen closes (the
+  launcher's keys; one line replaced or added for each key, every other byte
+  kept), not under an input script and not when the file is absent. A row
+  that cannot change shows "Disabled" and a reason in place of its choices,
+  and the banner says why: in a session that can make ranked runs (DIV-0255)
+  every cheat and Blue Skill ("Disabled: Ranked"); Perf.Learn while a mod's
+  behaviour holds it on (DIV-0244); a row whose function is not ours in this
+  start, and the steal rolls in the hosted build. With DIV-0245's mod on the
+  faerie speed has no choice 1. A cheat turned on makes the session's
+  Recomp Achievements unlocks Casual from then to its end, as a start with
+  the cheat on does. The minigames' cheat (DIV-0188) has no row: the page
+  has six.
+- **Rationale:** the owner's ask of 2026-11-12 (IDEAS I65) and calls of
+  2026-12-12: a player should not leave the game to turn a quality-of-life
+  setting or a cheat on or off. The settings that need a restart stay in
+  the launcher (language, the suites, mods, the preset, `off=`, the wide
+  picture, the graphics API, the cache folder).
+- **Also in the PSX version?** No. The PlayStation's Config screen is the
+  original's one panel.
+- **Verification:** see [`config-pages.md`](config-pages.md) section 5.
+- **Reversible?** Yes: `off=ConfigPages` (the screen is then the
+  original's, and every setting is the launcher's alone).
+- **Switch:** ConfigPages
+- **Default:** on - under its languages
+- **Player:** yes - BOF3X_OFF=ConfigPages (ini off=)
+- **Toward:** none
+- **Languages:** en-US, en-150, fr-FR, de-DE
+- **State:** active
+- **Saved state:** unchanged - the page shown is ours, outside the game's memory and in no quicksave; a quickload into the open screen brings the cursor inside the page shown

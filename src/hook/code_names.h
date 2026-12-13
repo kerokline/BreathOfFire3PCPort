@@ -10,7 +10,7 @@
 
 namespace bof3::code_names {
 
-constexpr int kCount = 107;
+constexpr int kCount = 108;
 constexpr const char* kNames[kCount] = {
     "ApplyMatrixLVExact",
     "Area135MarkerPlaced",
@@ -36,6 +36,7 @@ constexpr const char* kNames[kCount] = {
     "ConfigController",
     "ConfigJapaneseIcons",
     "ConfigLabelJapanese",
+    "ConfigPages",
     "ConfigText",
     "DesertDirections",
     "DiagonalIdentity",

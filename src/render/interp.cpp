@@ -185,37 +185,55 @@ bool g_debug;
 bool g_figures;
 U g_figures_fc;
 
+namespace {
+int g_on = -1;   // -1 until BOF3X_INTERP is read; then 0 or 1, which SetOn changes during play (live_look.h)
+}  // namespace
+
 bool On() {
-    static int on = -1;
-    if (on < 0) {
+    if (g_on < 0) {
         char v[8] = "";
-        on = (bof3::os::GetEnv("BOF3X_INTERP", v, sizeof v) > 0 && v[0] != '0') ? 1 : 0;
+        g_on = (bof3::os::GetEnv("BOF3X_INTERP", v, sizeof v) > 0 && v[0] != '0') ? 1 : 0;
     }
-    return on != 0;
+    return g_on != 0;
+}
+
+void SetOn(bool on) {
+    g_on = on ? 1 : 0;
+    g_kept = false;
+    g_vertices.clear();
+    g_entries.clear();
+    g_by_exact.clear();
+    g_by_loose.clear();
+    g_built.clear();
+    g_built_valid = false;
+    g_prim_tags.clear();
+    g_notes.clear();
 }
 
 bool IdentOn() { return On(); }
 
 namespace {
 // BOF3X_INTERP_IDENT=0: the names are kept and logged, rule 0 is not applied
-// (for an A/B of the rule).
+// (for an A/B of the rule). The variable is read once; On() is asked each
+// time, since smooth motion can be turned on during play.
 bool IdentRuleOn() {
-    static int on = -1;
-    if (on < 0) {
+    static int off = -1;
+    if (off < 0) {
         char v[8] = "";
-        on = (On() && !(bof3::os::GetEnv("BOF3X_INTERP_IDENT", v, sizeof v) > 0 && v[0] == '0')) ? 1 : 0;
+        off = (bof3::os::GetEnv("BOF3X_INTERP_IDENT", v, sizeof v) > 0 && v[0] == '0') ? 1 : 0;
     }
-    return on != 0;
+    return On() && off == 0;
 }
 // BOF3X_INTERP_ITEMS=0: the map draw items' numbers are kept and logged, the
-// matcher does not pair by them (for an A/B of the rule).
+// matcher does not pair by them (for an A/B of the rule). Read as
+// IdentRuleOn's.
 bool ItemRuleOn() {
-    static int on = -1;
-    if (on < 0) {
+    static int off = -1;
+    if (off < 0) {
         char v[8] = "";
-        on = (On() && !(bof3::os::GetEnv("BOF3X_INTERP_ITEMS", v, sizeof v) > 0 && v[0] == '0')) ? 1 : 0;
+        off = (bof3::os::GetEnv("BOF3X_INTERP_ITEMS", v, sizeof v) > 0 && v[0] == '0') ? 1 : 0;
     }
-    return on != 0;
+    return On() && off == 0;
 }
 }  // namespace
 

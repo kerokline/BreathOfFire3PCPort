@@ -214,6 +214,7 @@ src/render/render_common.cpp
 src/render/render_backend.cpp
 src/render/render_d3d11.cpp
 src/render/satpixie.cpp
+src/render/live_look.cpp
 src/render/gfx_snapshot.cpp
 src/game/battle/battle_window_draw.cpp
 src/game/battle/battle_window_draw_fuzz.cpp
@@ -1001,6 +1002,7 @@ src/game/platform/cfg.cpp
 src/game/shop/rest_2h_fuzz.cpp
 src/game/field/rest_2f.cpp
 src/game/menu/config_menu.cpp
+src/game/menu/config_pages.cpp
 src/game/field/rest_2f_fuzz.cpp
 src/game/shop/rest_2c.cpp
 src/game/field/party_form.cpp

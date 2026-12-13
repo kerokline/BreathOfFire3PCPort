@@ -780,6 +780,31 @@ extern "C" void __cdecl Menu_DrawButtonRow(int x, int y, int set, int sel, int) 
     } while (i < sets[s5]);
 }
 
+// DIVERGENCE DIV-0258 (game/config_pages.h): the Config screen's top bar with
+// its pages' buttons - Menu_DrawButtonRow's buttons of `set`, then `extras`
+// more to their right, each a box, its pieces and a label of ours (plain
+// text; a Latin layer's single-byte cells are the dialogue font's letters),
+// centred as the row centres a verb. A button is greyed as the row greys
+// one: every button but the selected one when the selection is a button.
+void Menu_DrawButtonRowWith(int x, int y, int set, int sel, const char* const* extra, unsigned extras) {
+    const unsigned s5 = (static_cast<unsigned>(set) & 0xFF) * 5;
+    const unsigned char* const sets = At(::bof3::Img(Menu_ButtonSets_addr));
+    const unsigned own = sets[s5];
+    const unsigned count = own + extras;
+    const auto selected = static_cast<unsigned char>(sel);
+    for (unsigned i = 0; i < count; ++i) {
+        const int bx = x + 48 * static_cast<int>(i);
+        menu_windows::g.box(bx, y, 0x2D, 0x14, 0, static_cast<unsigned char>(Config_WindowColour));
+        const unsigned char colour = (selected >= count || i == selected) ? 0 : 7;
+        const unsigned char* const text =
+            i < own ? Ptr(::bof3::Img(menu_windows::at::kVerbPointers.v) + sets[s5 + 1 + i] * 4u)
+                    : reinterpret_cast<const unsigned char*>(extra[i - own]);
+        const unsigned n = menu_windows::g.char_count(text);
+        menu_windows::g.verb_label(x + 0x16 + 6 * (8 * static_cast<int>(i) - static_cast<int>(n)), y + 3, colour, 0x10, text);
+        menu_windows::g.pieces(bx, y, At(::bof3::Img(i == selected ? 0x663440 : 0x663428)), 0);
+    }
+}
+
 // original 0x5749F0 (PSX 0x801DA988): an item's price, the u16 of its record -
 // weapons (category 1) 0x65746A + 28 id, armour (2) 0x657D80 + 26 id,
 // accessories (3) 0x658466 + 24 id, any other category a consumable, 0x656B3C

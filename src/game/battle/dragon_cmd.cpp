@@ -3157,8 +3157,10 @@ void DragonCmd_Inject() {
     // DIV-0226 answers in Battle_MemberRollByAction; Capcom's body would roll
     // as before and the cheat would be silently off. After the bind: IsEnabled
     // answers "not ours" for a function no Inject has named yet.
-    if (Cheats_LearnAlways() && !bof3::IsEnabled(bof3::addr::Battle_MemberRollByAction))
-        bof3::Fatal("BOF3X_LEARN=1 needs Battle_MemberRollByAction ours, and it is disabled");
+    if (!bof3::IsEnabled(bof3::addr::Battle_MemberRollByAction)) {
+        if (Cheats_LearnAlways()) bof3::Fatal("BOF3X_LEARN=1 needs Battle_MemberRollByAction ours, and it is disabled");
+        Cheats_Forbid(Cheat::Learn, "Battle_MemberRollByAction is not ours in this start");   // DIV-0258: not from the pages either
+    }
     BOF3_INJECT(Battle_ActionBitSet);
     BOF3_INJECT(Battle_MemberListFull);
     BOF3_INJECT(Battle_SettleFlag8);
