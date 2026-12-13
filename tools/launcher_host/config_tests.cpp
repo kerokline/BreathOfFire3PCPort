@@ -1721,6 +1721,58 @@ void TestExeFileDeveloper() {
     ClearEnv();
 }
 
+// DIV-0102 as amended 2026-12-12: the language that the start chooses on an
+// install without the Chinese text is one the ini then names.
+void TestLanguageDefaulted() {
+    ClearEnv();
+    std::error_code ec;
+    const std::wstring disc = Temp(L"bof3x_lang_disc"), pc = Temp(L"bof3x_lang_pc"), cache = Temp(L"bof3x_lang_cache");
+    std::filesystem::remove_all(bof3::os::PathW(disc), ec);
+    std::filesystem::remove_all(bof3::os::PathW(cache), ec);
+    // The cache's record says what the install is (DIV-0102 as amended 2026-11-19): built from the US disc alone.
+    MakeDirs(cache);
+    WriteAll(cache + P(L"\\manifest.toml"), KindManifest("psx", "psx-us", "disc", "psx-us", false));
+    std::filesystem::remove_all(bof3::os::PathW(pc), ec);
+    MakeDirs(disc + P(L"\\DAT"));
+    WriteAll(disc + P(L"\\DAT\\fr-FR.FIRST.DAT"), "");
+    WriteAll(disc + P(L"\\DAT\\en-US.FIRST.DAT"), "");
+    MakeDirs(pc + P(L"\\DAT"));
+    WriteAll(pc + P(L"\\DAT\\FIRST.DAT"), "");
+    WriteAll(pc + P(L"\\BOF3.exe"), "");
+    WriteAll(pc + P(L"\\DAT\\en-US.FIRST.DAT"), "");
+    const std::wstring ini = disc + P(L"\\bof3x.ini");
+    std::string why;
+
+    bof3x::Config c;
+    c.cache = bof3x::ConfigToUtf8(cache);
+    Check(!bof3x::ConfigLanguageDefaulted(c), "no start yet: no language chosen for the player");
+    Check(bof3x::ConfigResolveLanguage(disc, c, why) && c.language == "en-US", "discs only, no language=: the first held",
+          c.language + " " + why);
+    Check(bof3x::ConfigLanguageDefaulted(c), "  and that is the start's choice");
+    Check(bof3x::ConfigSave(ini, c) && ReadAll(ini).find("\r\nlanguage=en-US\r\n") != std::string::npos,
+          "  the ini names it when saved");
+    bof3x::Config back;
+    bof3x::ConfigLoad(ini, back, why);
+    Check(back.language == "en-US" && back.language_named && !bof3x::ConfigLanguageDefaulted(back),
+          "  read again, the language is named: no second save");
+
+    bof3x::Config named;
+    named.cache = bof3x::ConfigToUtf8(cache);
+    named.language = "fr-FR";
+    named.language_named = true;
+    Check(bof3x::ConfigResolveLanguage(disc, named, why) && named.language == "fr-FR" &&
+              !bof3x::ConfigLanguageDefaulted(named),
+          "a named language held: kept, not the start's choice");
+
+    bof3x::Config p;
+    Check(bof3x::ConfigResolveLanguage(pc, p, why) && p.language == "original" && !bof3x::ConfigLanguageDefaulted(p),
+          "a PC install: the Chinese text, and no line to write", p.language + " " + why);
+    std::filesystem::remove_all(bof3::os::PathW(disc), ec);
+    std::filesystem::remove_all(bof3::os::PathW(pc), ec);
+    std::filesystem::remove_all(bof3::os::PathW(cache), ec);
+    ClearEnv();
+}
+
 // The plan at launch on a fake install: what goes to BOF3X_OFF, which ini
 // values the game gets, which env values are set, and the install rules.
 void TestPresetPlan() {
@@ -3172,6 +3224,7 @@ int main() {
     std::printf("the presets against tools/ledger_registry.py presets\n");
     TestPresetsFixture();
     std::printf("the presets' plan at launch\n");
+    TestLanguageDefaulted();
     TestPresetPlan();
     std::printf("wide= (DIV-0041: off, 16:9, 21:9, 16:10)\n");
     TestWide();

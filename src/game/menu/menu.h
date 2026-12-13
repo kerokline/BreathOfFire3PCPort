@@ -4,3 +4,7 @@
 
 void Menu_Inject();
 void MenuFromFieldO_Inject();
+
+// DIV-0258 (game/config_pages.h; menu.cpp): Menu_DrawButtonRow's buttons of
+// `set` and `extras` more to their right, labelled with plain text of ours.
+void Menu_DrawButtonRowWith(int x, int y, int set, int sel, const char* const* extra, unsigned extras);

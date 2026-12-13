@@ -548,6 +548,13 @@ bool ConfigOriginalAvailable(const std::wstring& game_dir, const std::wstring& c
 // with neither the environment nor the ini naming one, the language becomes
 // the first held in kLanguages' order (said on stderr).
 bool ConfigResolveLanguage(const std::wstring& game_dir, Config& cfg, std::string& error, bool hosted = false);
+// Whether `cfg`'s language is ConfigResolveLanguage's own choice: nothing
+// named one (no language= line, no choice in the window), and the language is
+// not the default "original" - the first language an install without the
+// Chinese text holds. ConfigText writes such a language as a language= line,
+// and a start with no window saves the ini for it (launcher/ui/main.cpp
+// Find; DIV-0102 as amended 2026-12-12), so that the file says what is played.
+bool ConfigLanguageDefaulted(const Config& cfg);
 
 // False, with `error` naming the tag to use, when the environment's
 // BOF3X_LANG is a retired bare code (en, fr, de, ja; DIV-0005): the launcher

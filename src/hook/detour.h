@@ -163,6 +163,11 @@ bool IsOwned(std::uint32_t original);
 // BOF3X_CALLTRACE_REACH, which arms those.
 bool IsEnabled(std::uint32_t original);
 
+// Null, or the variable that turns the code name off in this start
+// ("BOF3X_ORIGINAL" or "BOF3X_OFF"): for a switch of ours that changes during
+// play and so cannot ask through PatchBytes (DIV-0258's steal rolls).
+const char* CodeNameOff(const char* name);
+
 // Every address passed to Inject, in order: [0, OwnedCount()). For the exe
 // host's check that .stub holds nothing but the jmps (exe_host.cpp).
 int OwnedCount();

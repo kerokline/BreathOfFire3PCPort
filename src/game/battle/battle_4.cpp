@@ -418,8 +418,10 @@ void Battle4FromBattleSprites_Inject() {
     // DIV-0187 writes the enemy's +0x8F here; Capcom's Battle_SetupEnemy
     // would write the kind's bit and the cheat would be silently half off. After the bind:
     // IsEnabled answers "not ours" for a function no Inject has named yet.
-    if (Cheats_EnemyInfoShown() && !bof3::IsEnabled(bof3::addr::Battle_SetupEnemy))
-        bof3::Fatal("BOF3X_ENEMY_INFO=1 needs Battle_SetupEnemy ours, and it is disabled");
+    if (!bof3::IsEnabled(bof3::addr::Battle_SetupEnemy)) {
+        if (Cheats_EnemyInfoShown()) bof3::Fatal("BOF3X_ENEMY_INFO=1 needs Battle_SetupEnemy ours, and it is disabled");
+        Cheats_Forbid(Cheat::EnemyInfo, "Battle_SetupEnemy is not ours in this start");   // DIV-0258: not from the pages either
+    }
 }
 
 void Battle4FromBossSpawn_Inject() {
@@ -436,6 +438,8 @@ void Battle4FromRest3g_Inject() {
     BOF3_INJECT(Battle_PlaceBossActor);
     // DIV-0187 writes a boss's +0x8F here; Capcom's Battle_PlaceBossActor
     // would clear it and the cheat would miss every boss. After the bind.
-    if (Cheats_EnemyInfoShown() && !bof3::IsEnabled(bof3::addr::Battle_PlaceBossActor))
-        bof3::Fatal("BOF3X_ENEMY_INFO=1 needs Battle_PlaceBossActor ours, and it is disabled");
+    if (!bof3::IsEnabled(bof3::addr::Battle_PlaceBossActor)) {
+        if (Cheats_EnemyInfoShown()) bof3::Fatal("BOF3X_ENEMY_INFO=1 needs Battle_PlaceBossActor ours, and it is disabled");
+        Cheats_Forbid(Cheat::EnemyInfo, "Battle_PlaceBossActor is not ours in this start");   // DIV-0258
+    }
 }

@@ -6,6 +6,82 @@
     "program": ["bof3x-launcher.exe", "bof3x-launcher"]
   },
   "saves": ["{install}/game/BISLPS*.DAT"],
+  "config": [
+    { "id": "main", "format": "ini", "file": [{ "path": "{install}/bof3x.ini" }] }
+  ],
+  "settings": [
+    {
+      "id": "api", "label": "Graphics API", "group": "Picture",
+      "help": "The system that draws the picture. If your computer cannot start the one you choose, the game uses another.",
+      "choices": [
+        { "label": "Direct3D 11", "set": { "bof3x/api": "d3d11" } },
+        { "label": "Direct3D 12", "set": { "bof3x/api": "d3d12" } },
+        { "label": "Vulkan", "set": { "bof3x/api": "vulkan" } }
+      ],
+      "defaults": { "bof3x/api": "d3d11" }
+    },
+    {
+      "id": "display", "label": "Display", "group": "Picture",
+      "help": "Full screen, or a window that you can move and resize.",
+      "choices": [
+        { "label": "Full screen", "set": { "bof3x/display": "fullscreen" } },
+        { "label": "Window", "set": { "bof3x/display": "windowed" } }
+      ],
+      "defaults": { "bof3x/display": "fullscreen" }
+    },
+    {
+      "id": "wide", "label": "Picture shape", "group": "Picture",
+      "help": "4:3 is the original picture. The other shapes show more of each scene.",
+      "choices": [
+        { "label": "4:3", "set": { "bof3x/wide": "0" } },
+        { "label": "16:9", "set": { "bof3x/wide": "1" } },
+        { "label": "16:10", "set": { "bof3x/wide": "3" } },
+        { "label": "21:9", "set": { "bof3x/wide": "2" } }
+      ],
+      "defaults": { "bof3x/wide": "0" }
+    },
+    {
+      "id": "look", "label": "Look", "group": "Picture",
+      "help": "Smooth blends the pixels. Sharp shows each pixel. CRT looks like an old television.",
+      "choices": [
+        { "label": "Smooth", "set": { "bof3x/filter": "linear", "bof3x/screen": "clean" } },
+        { "label": "Sharp", "set": { "bof3x/filter": "point", "bof3x/screen": "clean" } },
+        { "label": "CRT", "set": { "bof3x/filter": "point", "bof3x/screen": "satpixie" } }
+      ],
+      "defaults": { "bof3x/filter": "linear", "bof3x/screen": "clean" }
+    },
+    {
+      "id": "interp", "label": "Smooth motion", "group": "Picture",
+      "help": "Shows 60 pictures each second. This option is experimental.",
+      "choices": [
+        { "label": "Off", "set": { "bof3x/interp": "0" } },
+        { "label": "On", "set": { "bof3x/interp": "1" } }
+      ],
+      "defaults": { "bof3x/interp": "0" }
+    },
+    {
+      "id": "language", "label": "Language", "group": "Game",
+      "help": "The game can use only the languages that your copies of the game hold.",
+      "choices": [
+        { "label": "English (US PlayStation)", "set": { "bof3x/language": "en-US" } },
+        { "label": "English (European PlayStation)", "set": { "bof3x/language": "en-150" } },
+        { "label": "French", "set": { "bof3x/language": "fr-FR" } },
+        { "label": "German", "set": { "bof3x/language": "de-DE" } },
+        { "label": "Japanese", "set": { "bof3x/language": "ja-JP" } },
+        { "label": "Chinese (PC version)", "set": { "bof3x/language": "original" } }
+      ],
+      "defaults": { "bof3x/language": "original" }
+    },
+    {
+      "id": "window", "label": "Settings window", "group": "Game",
+      "help": "The game's own settings window has more options. It can open each time you press Play.",
+      "choices": [
+        { "label": "Open before the game", "set": { "bof3x/show_launcher": "1" } },
+        { "label": "Do not open", "set": { "bof3x/show_launcher": "0" } }
+      ],
+      "defaults": { "bof3x/show_launcher": "1" }
+    }
+  ],
   "folders": {
     "saves": [{ "path": "{install}/game" }],
     "logs": [{ "path": "{install}" }]

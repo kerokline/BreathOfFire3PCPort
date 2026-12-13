@@ -632,6 +632,23 @@ void Achievements_Start() {
     }
 }
 
+// DIV-0258 (src/game/config_pages.h): true while this session can make and
+// keep ranked runs. The options pages then change no cheat and no extra that
+// RankedHold names, as the launcher sends none of them under Ranked.
+bool Achievements_RankedSession() { return g_ranked; }
+
+// DIV-0258: a cheat changed during play. With one on, this session's unlocks
+// are Casual from now to its end (SayCasual says it once), as when the
+// session starts with a cheat on. Nothing when Recomp Achievements is off.
+void Achievements_CheatChanged() {
+    if (!g_on) return;
+    if (g_ranked) Fatal("achievements: a cheat changed in a session that can make ranked runs");
+    const char* cheat = CheatOn();
+    if (!cheat) return;
+    Log("achieve     %s is on (the options pages)", cheat);
+    SayCasual("cheats");
+}
+
 void Achievements_NewGame() {
     if (!g_started) return;
     unsigned char* block = Block();

@@ -1962,6 +1962,10 @@ std::string ConfigRubyPlayable(const std::wstring& game_dir, const std::string& 
     return layer;
 }
 
+bool ConfigLanguageDefaulted(const Config& cfg) {
+    return !cfg.language_named && cfg.language != kLanguageOriginal;
+}
+
 bool ConfigCheckEnvironmentLanguage(std::string& error) {
     char lang[16];
     const std::uint32_t n = bof3::os::GetEnv("BOF3X_LANG", lang, sizeof lang);

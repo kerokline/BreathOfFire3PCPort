@@ -7,6 +7,7 @@
 8400	static	gapwatch.cpp	_ZN4bof317GapWatch_SelfTestEv	self-test
 8224	static	detour.cpp	_ZN4bof312_GLOBAL__N_17CodeOffEPKc	start-up
 8212	static	detour.cpp	_ZN4bof36InjectEPKcjPvb	start-up
+8196	static	detour.cpp	_ZN4bof311CodeNameOffEPKc	start-up
 8192	static	detour.cpp	_ZN4bof311WantsShadowEPKc	start-up
 6936	static	fb_grab.cpp	_ZN6render7fb_grab8SelfTestEv	self-test
 5956	static	sound_ours.cpp	_ZN14sound_snapshot12_GLOBAL__N_18FadeCaseEPKcPFvvEiiS4_b	self-test

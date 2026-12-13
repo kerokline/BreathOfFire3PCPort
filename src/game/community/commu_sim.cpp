@@ -909,7 +909,7 @@ void CommuSim_Inject() {
     BOF3_INJECT(CommuPose_KindD);
     // DIV-0243 counts the village's battles in these; Capcom's body would count
     // one a battle as before and the cheat would be silently half off.
-    if (Cheats_FaerieSpeed() != 1) {
+    {
         static constexpr struct { std::uint32_t at; const char* name; } kNeeds[] = {
             {bof3::addr::CommuSim_Population, "CommuSim_Population"},
             {bof3::addr::CommuSim_Mood, "CommuSim_Mood"},
@@ -922,6 +922,9 @@ void CommuSim_Inject() {
             {bof3::addr::CommuPose_Kind8, "CommuPose_Kind8"},
         };
         for (const auto& need : kNeeds)
-            if (!bof3::IsEnabled(need.at)) bof3::Fatal("BOF3X_FAERIE needs %s ours, and it is disabled", need.name);
+            if (!bof3::IsEnabled(need.at)) {
+                if (Cheats_FaerieSpeed() != 1) bof3::Fatal("BOF3X_FAERIE needs %s ours, and it is disabled", need.name);
+                Cheats_Forbid(Cheat::Faerie, "a function of the faerie village is not ours in this start");   // DIV-0258: not from the pages either
+            }
     }
 }

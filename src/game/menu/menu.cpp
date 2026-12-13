@@ -730,6 +730,10 @@ extern "C" unsigned char __cdecl Menu_YesNo() {
     return 0;
 }
 
+// The button sets' table and a verb's text, for the two button rows below.
+const unsigned char* ButtonSetsTable() { return At(::bof3::Img(Menu_ButtonSets_addr)); }
+const unsigned char* VerbText(unsigned verb) { return Ptr(::bof3::Img(menu_windows::at::kVerbPointers.v) + verb * 4u); }
+
 // original 0x574890 (PSX 0x801DA738 and three more overlays' copies): the
 // buttons above a menu panel (DIV-0018, docs/config-screen.md section 8). For
 // each of Menu_ButtonSets[set].count: the box (x + 48 i, y, 0x2D, 0x14) in the
@@ -745,7 +749,7 @@ extern "C" unsigned char __cdecl Menu_YesNo() {
 // through MenuVerbs_DrawLabel, as the patched original has it.
 extern "C" void __cdecl Menu_DrawButtonRow(int x, int y, int set, int sel, int) {
     const unsigned s5 = (static_cast<unsigned>(set) & 0xFF) * 5;
-    const unsigned char* const sets = At(::bof3::Img(Menu_ButtonSets_addr));
+    const unsigned char* const sets = ButtonSetsTable();
     if (sets[s5] == 0) return;
     const auto selected = static_cast<unsigned char>(sel);
     unsigned char i = 0;
@@ -772,12 +776,37 @@ extern "C" void __cdecl Menu_DrawButtonRow(int x, int y, int set, int sel, int) 
                 if ((menu_windows::g.count_owned(0, 0x58, 0) & 0xFFFF) == 0) colour = 7;
             }
         }
-        const unsigned char* const text = Ptr(::bof3::Img(menu_windows::at::kVerbPointers.v) + verb * 4u);
+        const unsigned char* const text = VerbText(verb);
         const unsigned n = menu_windows::g.char_count(text);
         menu_windows::g.verb_label(x + 0x16 + 6 * (8 * i - static_cast<int>(n)), y + 3, colour, 0x10, text);
         menu_windows::g.pieces(bx, y, At(::bof3::Img(i == selected ? 0x663440 : 0x663428)), 0);
         ++i;
     } while (i < sets[s5]);
+}
+
+// DIVERGENCE DIV-0258 (game/config_pages.h): the Config screen's top bar with
+// its pages' buttons - Menu_DrawButtonRow's buttons of `set`, then `extras`
+// more to their right, each a box, its pieces and a label of ours (plain
+// text; a Latin layer's single-byte cells are the dialogue font's letters),
+// centred as the row centres a verb. A button is greyed as the row greys
+// one: every button but the selected one when the selection is a button.
+void Menu_DrawButtonRowWith(int x, int y, int set, int sel, const char* const* extra, unsigned extras) {
+    const unsigned s5 = (static_cast<unsigned>(set) & 0xFF) * 5;
+    const unsigned char* const sets = ButtonSetsTable();
+    const unsigned own = sets[s5];
+    const unsigned count = own + extras;
+    const auto selected = static_cast<unsigned char>(sel);
+    for (unsigned i = 0; i < count; ++i) {
+        const int bx = x + 48 * static_cast<int>(i);
+        menu_windows::g.box(bx, y, 0x2D, 0x14, 0, static_cast<unsigned char>(Config_WindowColour));
+        const unsigned char colour = (selected >= count || i == selected) ? 0 : 7;
+        const unsigned char* const text =
+            i < own ? VerbText(sets[s5 + 1 + i])
+                    : reinterpret_cast<const unsigned char*>(extra[i - own]);
+        const unsigned n = menu_windows::g.char_count(text);
+        menu_windows::g.verb_label(x + 0x16 + 6 * (8 * static_cast<int>(i) - static_cast<int>(n)), y + 3, colour, 0x10, text);
+        menu_windows::g.pieces(bx, y, At(::bof3::Img(i == selected ? 0x663440 : 0x663428)), 0);
+    }
 }
 
 // original 0x5749F0 (PSX 0x801DA988): an item's price, the u16 of its record -
