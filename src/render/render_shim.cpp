@@ -21,6 +21,7 @@
 #include "render/fb_grab.h"
 #include "render/interp.h"
 #include "render/interp_ident.h"
+#include "render/live_look.h"
 #include "os/os.h"
 
 namespace render {
@@ -488,6 +489,10 @@ void Present() {
     }
     if (g_present) g_present(g_frame);
     ++g_presents;
+    // A filter, look or smooth motion chosen during play (live_look.h) takes
+    // effect here: the frame just shown was drawn wholly in the old, the one
+    // recorded next is wholly in the new.
+    live::FrameBoundary();
     ResetFrame();
     ReleaseDeferred();
 }

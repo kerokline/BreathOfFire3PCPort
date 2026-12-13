@@ -32,6 +32,7 @@
 #include "common/sha256.h"
 #include "hook/log.h"
 #include "render/fb_grab.h"
+#include "render/live_look.h"
 #include "render/render_common.h"
 #include "render/render_window.h"
 #include "render/satpixie.h"
@@ -1159,6 +1160,18 @@ void InitOnFiber(const Options& options) {
               g_level, g_window_w, g_window_h, g_target_w, g_target_h, options.logical_w, options.logical_h, options.scale,
               options.pad_x, options.point_filter ? "point" : "linear");
     bof3::Log("DIV-0042    present: %s", options.snap ? "whole multiples of the picture" : "the picture fitted to the client");
+    render::live::Started(options.point_filter, g_look == Look::kSatpixie);
+}
+
+// The filter and the look chosen during play (live_look.h), at the start of
+// each present: the present pass's sampler, and SatPixie made or remade on
+// its first picture after it is chosen.
+void FollowLiveLook() {
+    g_opt.point_filter = render::live::PresentPointFilter();
+    const Look want = render::live::PresentSatpixie() ? Look::kSatpixie : Look::kClean;
+    if (want == g_look) return;
+    if (want == Look::kSatpixie) SatpixieStart(g_device, g_ctx, g_target_w, g_target_h, g_scale);
+    g_look = want;
 }
 
 // --- the fiber ----------------------------------------------------------------------------
@@ -1260,6 +1273,7 @@ void ApplyPendingScale() {
 
 void PresentOnFiber(Frame& frame) {
     FpuGuard fpu;
+    FollowLiveLook();
     RunFrame(frame);
     Show(g_job_in_between);
     // PROTOTYPE (interp.h): an in-between picture is the frame still to be

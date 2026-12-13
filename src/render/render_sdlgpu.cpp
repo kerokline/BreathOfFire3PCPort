@@ -59,6 +59,7 @@
 #include "os/os.h"
 #include "os/own_stack.h"
 #include "render/fb_grab.h"
+#include "render/live_look.h"
 #include "render/render_common.h"
 #include "render/satpixie_params.h"
 #include "render/sdlgpu_surface.h"
@@ -1868,6 +1869,23 @@ void InitOnStack(const Options& options) {
               SDL_GetGPUDeviceDriver(g_device), cw, ch, g_target_w, g_target_h, options.logical_w, options.logical_h,
               options.scale, options.pad_x, options.point_filter ? "point" : "linear");
     bof3::Log("DIV-0042    present: %s", options.snap ? "whole multiples of the picture" : "the picture fitted to the client");
+    render::live::Started(options.point_filter, g_look == Look::kSatpixie);
+}
+
+// The filter and the look chosen during play (live_look.h), at the start of
+// each present and before its command buffer: the present pass's sampler,
+// and SatPixie made the first time it is chosen, else its textures made
+// again at the target's size and cleared (SatpixieMakeSized submits its own
+// command buffer, ahead of the frame's).
+void FollowLiveLook() {
+    g_opt.point_filter = render::live::PresentPointFilter();
+    const Look want = render::live::PresentSatpixie() ? Look::kSatpixie : Look::kClean;
+    if (want == g_look) return;
+    if (want == Look::kSatpixie) {
+        if (!g_sat_accumulate) SatpixieInit(g_target_w, g_target_h);
+        else SatpixieMakeSized(g_target_w, g_target_h);
+    }
+    g_look = want;
 }
 
 // DIV-0042: the target remade at the scale RequestScale asked for, as
@@ -1886,6 +1904,7 @@ void ApplyPendingScale() {
 
 void PresentOnStack(Frame& frame, bool in_between) {
     FpuGuard fpu;
+    FollowLiveLook();
     RunFrame(frame);
     Show(in_between);
     // PROTOTYPE (interp.h): an in-between picture is the frame still to be

@@ -10,6 +10,7 @@
 #include "bof3/symbols.gen.h"
 #include "game/area_data_reload.h"
 #include "game/button_text.h"
+#include "game/config_pages.h"
 #include "game/config_text.h"
 #include "game/core/title_callees.h"
 #include "game/draw_emit.h"
@@ -22,6 +23,7 @@
 #include "game/lang_layout.h"
 #include "game/layering.h"
 #include "game/map_rim.h"
+#include "game/menu/menu.h"
 #include "game/menu_frame.h"
 #include "game/mode_flow.h"
 #include "game/mode_flow_callees.h"
@@ -393,6 +395,10 @@ using DrawText = const unsigned char* (__cdecl*)(int, int, int, int, const unsig
 unsigned char& BRest4f(U a) { return move_script::At(a)[0]; }
 
 U LRest4f(U a) { return static_cast<U>(Long(move_script::At(a))); }
+// The Config screen's two words every state reads: its frame counter byte and
+// the pressed-buttons dword.
+unsigned char& ConfigCounter() { return BRest4f(::bof3::Img(rest_4f::at::kCounter.v)); }
+U ConfigPressed() { return LRest4f(::bof3::Img(rest_4f::at::kPressedDword.v)); }
 
 U WRest4f(U a) { return move_script::Word(move_script::At(a)); }
 
@@ -464,7 +470,7 @@ void SetDefaults() {
 // (signed compares, as the original's jle / jns); `down_first` tests 0x8000
 // first (row 2's order).
 void StepSetting(U cell, int top, bool down_first) {
-    const U p = LRest4f(::bof3::Img(rest_4f::at::kPressedDword.v));
+    const U p = ConfigPressed();
     const auto up = [&] {
         Sound(0x101);
         const unsigned char v = static_cast<unsigned char>(BRest4f(cell) + 1);
@@ -963,6 +969,317 @@ extern "C" void __cdecl CommuRank_DrawTile(int x, int y, unsigned u, unsigned v,
     Commit(0x1C);
 }
 
+// --- DIVERGENCE DIV-0258: the Config screen's pages of ours (game/config_pages.h) ----------
+//
+// config_pages holds what a page is; here is how the Config screen draws one
+// and steps it, with the screen's own boxes, hand, sounds and fonts. Every
+// function below runs only while config_pages::Shown(); with it false the
+// screen's functions are the original's to the byte (rest_4f's fuzz).
+namespace {
+
+// The 8 x 8 UI set a Latin layer appends (tools/loc_build.py: SMALL_APPEND_AT
+// 0xA00, a hundred cells in the donor's code order from FIRST_CODE 0x30, then
+// a blank for the space): what Text_DrawSmall wants a Config row's text in,
+// two bytes a character (docs/config-screen.md section 4). A letter's or a
+// digit's donor code is its ASCII code; the punctuation is ASCII_OF's.
+constexpr unsigned kPagesUiSet = 0xA00;
+constexpr unsigned kPagesUiFirst = 0x30;
+constexpr unsigned kPagesUiSpace = kPagesUiSet + 100;
+
+unsigned PagesDonorCode(char c) {
+    if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) return static_cast<unsigned char>(c);
+    switch (c) {
+    case '(': return 0x3A;
+    case ')': return 0x3B;
+    case ',': return 0x3C;
+    case '-': return 0x3D;
+    case '.': return 0x3E;
+    case '/': return 0x3F;
+    case '=': return 0x40;
+    case '?': return 0x5C;
+    case '&': return 0x8D;
+    case '\'': return 0x8E;
+    case ':': return 0x8F;
+    case ';': return 0x91;
+    default: bof3::Fatal("Config pages: the character 0x%02X of a row's text has no cell in the 8 x 8 set", static_cast<unsigned char>(c));
+    }
+}
+
+// `text` in the UI set's codes; the answer is its characters.
+struct PagesSmallText {
+    unsigned char bytes[2 * 24 + 1];
+    int chars;
+};
+PagesSmallText PagesSmall(const char* text) {
+    PagesSmallText out{};
+    const std::size_t n = std::strlen(text);
+    if (n > 24) bof3::Fatal("Config pages: \"%s\" is over 24 characters", text);
+    for (std::size_t i = 0; i < n; ++i) {
+        const unsigned g = text[i] == ' ' ? kPagesUiSpace : kPagesUiSet + PagesDonorCode(text[i]) - kPagesUiFirst;
+        out.bytes[2 * i] = static_cast<unsigned char>(0x80 | (g >> 8));
+        out.bytes[2 * i + 1] = static_cast<unsigned char>(g);
+    }
+    out.chars = static_cast<int>(n);
+    return out;
+}
+
+// A row's text under the cursor, large: the same characters from the dialogue
+// font's copy of the set (DIV-0017; ConfigText_DrawSelected's swap, glyph
+// 0xA00 + i to kDialogueGlyphs + i). Made from the characters and not from the
+// UI codes, which that function reads to a NUL: the digit 0 is the set's
+// first cell, the code 0x8A 0x00, and a 0 byte inside a code ends its read
+// (Text_DrawSmall reads a code's second byte whatever it is, so the small
+// draw takes it).
+void PagesBig(int x, int y, int colour, const char* text) {
+    unsigned char big[2 * 24 + 1];
+    const std::size_t n = std::strlen(text);
+    if (n > 24) bof3::Fatal("Config pages: \"%s\" is over 24 characters", text);
+    for (std::size_t i = 0; i < n; ++i) {
+        const unsigned g = text[i] == ' ' ? kPagesUiSpace : kDialogueGlyphs + PagesDonorCode(text[i]) - kPagesUiFirst;
+        big[2 * i] = static_cast<unsigned char>(0x80 | (g >> 8));
+        big[2 * i + 1] = static_cast<unsigned char>(g);
+    }
+    big[2 * n] = 0;
+    SH_CALL(Text_DrawAt)(x, y, colour, 0xFF, big);
+}
+
+// The banner's line, in the dialogue font: plain text (a Latin layer's
+// single-byte cells), where TitleText draws a system message.
+void PagesBanner(const char* text) {
+    SH_CALL(Text_DrawAt)(0x1C, 0x13, 0, 0xFF, reinterpret_cast<const unsigned char*>(text));
+}
+
+// A row of a page at (x, y), as Config_DrawRowLabel and Config_DrawRowOptions draw one of
+// the game's: the box, the label right-aligned on the labels' edge (large,
+// with the hand, under the cursor), the line, and the choices centred on
+// their x - the one in effect red, and large under the cursor. A disabled
+// row has its words in grey where the choices are. `row` null: an empty row,
+// the box and the line (the game's sixth row has no choices either).
+void PagesDrawRow(int x, int y, const config_pages::Row* row, unsigned state) {
+    const int s = static_cast<int>(state & 0xFF);
+    SH_CALL(Menu_DrawBox)(x, y - s, 0xF9, 2 * s + 0xB, 0, static_cast<unsigned char>(Config_WindowColour));
+    const ConfigTextOperands& ops = ConfigText_Operands();
+    if (row != nullptr) {
+        const PagesSmallText label = PagesSmall(row->label);
+        const int len = 2 * label.chars;   // bytes, as the original's strlen
+        if (s == 3) {
+            const int width = ops.label_x4 ? len * 4 : len * 6;
+            PagesBig(x - width + ops.anchor, y - 1, 0, row->label);
+            if (FieldS_Step != 1) SH_CALL(Menu_DrawHand)(x + 4, y, 0);
+        } else {
+            SH_CALL(Text_DrawSmall)(x - len * 4 + ops.anchor, y + 1, 0, 0xFF, label.bytes);
+        }
+    }
+    unsigned char* const prim = Gfx_PacketNext;
+    SH_CALL(Gpu_SetLineF2)(prim);
+    const int xs = static_cast<int>((static_cast<U>(x) & 0xFFFFu) + 0x74);
+    const int ys = static_cast<int>(static_cast<U>(y) & 0xFFFFu);
+    const float fx = static_cast<float>(xs);
+    const float y0 = static_cast<float>(ys - s + 1);
+    const float y1 = static_cast<float>(s + ys + 9);
+    std::memcpy(prim + 0x14, &fx, 4);
+    std::memcpy(prim + 8, &fx, 4);
+    prim[4] = prim[5] = 0x80;
+    std::memcpy(prim + 0xC, &y0, 4);
+    prim[6] = 0x80;
+    std::memcpy(prim + 0x18, &y1, 4);
+    SH_CALL(Gfx_CommitPrim)(1, 0x20);
+    if (row == nullptr) return;
+    if (row->disabled != nullptr) {
+        const PagesSmallText words = PagesSmall(row->disabled);
+        SH_CALL(Text_DrawSmall)(x + 0x74 + 4, y + 1, 7, 0xFF, words.bytes);
+        return;
+    }
+    for (unsigned i = 0; i < row->count; ++i) {
+        const PagesSmallText text = PagesSmall(row->option[i]);
+        const bool chosen = row->chosen == static_cast<int>(i);
+        const int colour = chosen ? 2 : 0;
+        if (chosen && s == 3) {
+            const int width = ops.option_x8 ? text.chars * 8 : text.chars * 12;
+            PagesBig(row->x[i] - width / 2 + x + 0x74, y - 2, colour, row->option[i]);
+        } else {
+            SH_CALL(Text_DrawSmall)(row->x[i] - (text.chars * 8) / 2 + x + 0x74, y + 1, static_cast<U>(colour), 0xFF, text.bytes);
+        }
+    }
+}
+
+// Config_DrawPanel's, for a page: the frame and six rows, the page's first and empty
+// ones after them.
+void PagesDrawPanel(int x, int y) {
+    SH_WORD(Frame, MenuFrame_Draw())(x, y, 0x21, 0xD);
+    const unsigned rows = config_pages::Rows();
+    int row_y = y + 9;
+    for (unsigned row = 0; row < 6; ++row) {
+        const U state = RowState(row);
+        if (row < rows) {
+            const config_pages::Row view = config_pages::RowAt(row);
+            PagesDrawRow(x + 5, row_y, &view, state);
+        } else {
+            PagesDrawRow(x + 5, row_y, nullptr, 0);
+        }
+        row_y += 0xF;
+    }
+}
+
+// ConfigScreen_DrawButtons', with pages: the game's Quit and Init, then a button for
+// each page that is not shown.
+// The row is kept centred where the game's two buttons are (the owner's call,
+// 2026-12-12): each added button moves it half a button's pitch left.
+int PagesButtonsShift() { return 24 * (static_cast<int>(config_pages::Buttons()) - 2); }
+void PagesTopHand() { SH_CALL(Menu_DrawHand)(CursorS() * 48 + 0x76 - PagesButtonsShift(), 0x2A, 0); }
+
+void PagesDrawButtons(int sel, int x, int y) {
+    x -= PagesButtonsShift();
+    const char* extra[2] = {nullptr, nullptr};
+    const unsigned buttons = config_pages::Buttons();
+    for (unsigned b = 2; b < buttons; ++b) extra[b - 2] = config_pages::PageName(config_pages::ButtonPage(b));
+    Menu_DrawButtonRowWith(x, y, 6, sel, extra, buttons - 2);
+}
+
+// The cursor byte brought inside `first`..`last`: a quickload into the
+// screen keeps the game's cursor and not the page (the page is ours, in no
+// snapshot), so the cursor can name a row or a button the page lacks.
+void PagesClampCursor(int first, int last) {
+    const int c = CursorS();
+    if (c < first) MenuLists_Cursor = static_cast<unsigned char>(first);
+    else if (c > last) MenuLists_Cursor = static_cast<unsigned char>(last);
+}
+
+// ConfigScreen_TopBar's, with pages. The same screen, sounds and leaving as the
+// original's; what differs: left and right step through every button and
+// wrap (the original flips between its two); up enters the page's last row;
+// Init on a page of ours sets that page's defaults; a page's button shows
+// the page, and the hand stays, on the button that now opens the page left.
+void PagesTopBar() {
+    const unsigned buttons = config_pages::Buttons();
+    PagesClampCursor(0, static_cast<int>(buttons) - 1);
+    const unsigned char bd = Config_Background;
+    ConfigCounter() = 0;
+    SH_CALL(Menu_DrawBackdrop)(bd);
+    TitleBox(0x10);
+    const unsigned cursor = static_cast<unsigned char>(MenuLists_Cursor);
+    if (cursor < 2) TitleText(CursorId());
+    else PagesBanner(config_pages::ButtonBanner(cursor));
+    SH_CALL(Config_DrawPanel)(0x1C, 0x40);
+    SH_CALL(ConfigScreen_DrawButtons)(0xFF, 0x70, 0x26);
+    PagesTopHand();
+    const U rep = Repeat();
+    if (rep & 0x2000) {
+        Sound(0x101);
+        MenuLists_Cursor = static_cast<unsigned char>((cursor + 1) % buttons);
+    } else if (rep & 0x8000) {
+        Sound(0x101);
+        MenuLists_Cursor = static_cast<unsigned char>((cursor + buttons - 1) % buttons);
+    }
+    const unsigned rows = config_pages::Now() == config_pages::Page::kConfig ? 6 : config_pages::Rows();
+    if (rep & 0x1000) {
+        Sound(0x100);
+        const unsigned char st = FieldS_Step;
+        MenuLists_Cursor = static_cast<unsigned char>(2 + rows - 1);
+        FieldS_Step = static_cast<unsigned char>(st + 1);
+        return;
+    }
+    if (rep & 0x4000) {
+        Sound(0x100);
+        const unsigned char st = FieldS_Step;
+        MenuLists_Cursor = 2;
+        FieldS_Step = static_cast<unsigned char>(st + 1);
+        return;
+    }
+    const U pressed = ConfigPressed();
+    if (Field_ConfirmButtons & pressed & 0xFFFFu) {
+        const unsigned at = static_cast<unsigned char>(MenuLists_Cursor);
+        if (at == 0) {
+            if (Game_Step != 4) {
+                Sound(0x106);
+                Sound(0x102);
+            }
+            const unsigned char st = FieldS_Step;
+            Rest2d_MenuSub = 0;
+            ConfigCounter() = 0;
+            FieldS_Step = static_cast<unsigned char>(st + 3);
+            return;
+        }
+        if (at == 1) {
+            Sound(0x104);
+            SH_CALL(ConfigScreen_DrawButtons)(1, 0x70, 0x26);
+            PagesTopHand();
+            if (config_pages::Now() == config_pages::Page::kConfig) SetDefaults();
+            else config_pages::Defaults();
+            return;
+        }
+        Sound(0x101);
+        config_pages::Show(config_pages::ButtonPage(at));
+        return;
+    }
+    if (Game_Step == 4) {
+        if (!(pressed & 0x800)) return;
+    } else {
+        if (!(Field_CancelButtons & pressed & 0xFFFFu)) return;
+        Sound(0x106);
+        Sound(0x102);
+    }
+    const unsigned char st = FieldS_Step;
+    ConfigCounter() = 0;
+    Rest2d_MenuSub = 0;
+    FieldS_Step = static_cast<unsigned char>(st + 3);
+}
+
+// ConfigScreen_Rows', on a page of ours: the cursor 2.. names the page's rows.
+// Left and right change the row under the cursor (sound 0x101 when it
+// changed; a disabled row is silent); up and down move the cursor and leave
+// to the top bar past either end; a cancel button or 0x800 goes to the top
+// bar - all as the original's rows.
+void PagesRows() {
+    const int last = 2 + static_cast<int>(config_pages::Rows()) - 1;
+    PagesClampCursor(2, last);
+    Backdrop();
+    TitleBox(0x10);
+    const unsigned row = static_cast<unsigned>(CursorS() - 2);
+    PagesBanner(config_pages::RowAt(row).banner);
+    SH_CALL(Config_DrawPanel)(0x1C, 0x40);
+    SH_CALL(ConfigScreen_DrawButtons)(static_cast<unsigned char>(MenuLists_Cursor), 0x70, 0x26);
+    const U held = ConfigPressed();
+    const int dir = (held & 0x2000) ? 1 : (held & 0x8000) ? -1 : 0;
+    if (dir != 0 && config_pages::Step(row, dir)) Sound(0x101);
+    const U rep = Repeat();
+    if (rep & 0x1000) {
+        Sound(0x100);
+        const int c = CursorS() - 1;
+        MenuLists_Cursor = static_cast<unsigned char>(c);
+        if (c < 2) {
+            const unsigned char st = FieldS_Step;
+            MenuLists_Cursor = 0;
+            FieldS_Step = static_cast<unsigned char>(st - 1);
+        }
+        ConfigCounter() = 1;
+        return;
+    }
+    if (rep & 0x4000) {
+        Sound(0x100);
+        const int c = CursorS() + 1;
+        MenuLists_Cursor = static_cast<unsigned char>(c);
+        if (c > last) {
+            const unsigned char st = FieldS_Step;
+            MenuLists_Cursor = 0;
+            FieldS_Step = static_cast<unsigned char>(st - 1);
+        }
+        ConfigCounter() = 1;
+        return;
+    }
+    const U cancel = Field_CancelButtons | 0x800u;
+    if (Input_Pressed & cancel) {
+        Sound(0x106);
+        const unsigned char st = FieldS_Step;
+        MenuLists_Cursor = 0;
+        FieldS_Step = static_cast<unsigned char>(st - 1);
+    }
+    const unsigned char n = ConfigCounter();
+    if (n < 3) ConfigCounter() = static_cast<unsigned char>(n + 1);
+}
+
+}  // namespace
+
 // original 0x460CB0 (ConfigMenu_Body's tail jump; hidden in 0x460C40): jmp
 // [ConfigScreen_States + 0x929F02 * 4] - 0 the opening, 1 the top bar, 2 the
 // rows, 3 the controller panel, 4 the closing. Unbounded: ours aborts past 5.
@@ -974,6 +1291,11 @@ extern "C" void __cdecl ConfigScreen_Run(void) {
 // 0x929F03 * 4] - 0 a fade started, 1 its wait, 2 the slide in
 // (ConfigMenu_Open sets 2). Unbounded: ours aborts past 3.
 extern "C" void __cdecl ConfigScreen_OpenRun(void) {
+    // DIV-0258: the page the screen starts on, by where it opened - the title's
+    // Config (Game_Step 4) with the title cursor on its third row, or after
+    // New Game (the cursor 0, new_game.h), or the field menu's.
+    config_pages::Opening(Game_Step != 4 ? config_pages::Where::kPlay
+                          : SaveMenu_Cursor == 2 ? config_pages::Where::kTitleRow : config_pages::Where::kNewGame);
     Dispatch("ConfigScreen_OpenRun", ::bof3::Img(ConfigScreen_OpenStates_addr), rest_4f::at::kConfigOpenCount, Rest2d_MenuSub,
              "the opening byte 0x929F03");
 }
@@ -998,7 +1320,7 @@ extern "C" void __cdecl ConfigScreen_OpenWait(void) {
     SH_CALL(ConfigScreen_DrawButtons)(0xFF, 0x70, 0x26);
     if (Transition_Busy != 0) return;
     const unsigned char st = FieldS_Step;
-    BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 0;
+    ConfigCounter() = 0;
     Rest2d_MenuSub = 0;
     FieldS_Step = static_cast<unsigned char>(st + 1);
 }
@@ -1008,18 +1330,18 @@ extern "C" void __cdecl ConfigScreen_OpenWait(void) {
 // each draw): the banner box at y 0x10 - 16c, the panel at x 0x1C + 64c, the top
 // bar at y 0x26 - 16c; the counter down one, at 0 the state on (0x929F03 0).
 extern "C" void __cdecl ConfigScreen_SlideIn(void) {
-    const unsigned char c0 = BRest4f(::bof3::Img(rest_4f::at::kCounter.v));
+    const unsigned char c0 = ConfigCounter();
     MenuLists_Cursor = 0;
     if (c0 == 5) Sound(0x102);
     Backdrop();
-    TitleBox(0x10 - static_cast<int>(BRest4f(::bof3::Img(rest_4f::at::kCounter.v))) * 16);
-    SH_CALL(Config_DrawPanel)(static_cast<int>(BRest4f(::bof3::Img(rest_4f::at::kCounter.v))) * 64 + 0x1C, 0x40);
-    SH_CALL(ConfigScreen_DrawButtons)(0xFF, 0x70, 0x26 - static_cast<int>(BRest4f(::bof3::Img(rest_4f::at::kCounter.v))) * 16);
-    const unsigned char n = static_cast<unsigned char>(BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) - 1);
-    BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = n;
+    TitleBox(0x10 - static_cast<int>(ConfigCounter()) * 16);
+    SH_CALL(Config_DrawPanel)(static_cast<int>(ConfigCounter()) * 64 + 0x1C, 0x40);
+    SH_CALL(ConfigScreen_DrawButtons)(0xFF, 0x70, 0x26 - static_cast<int>(ConfigCounter()) * 16);
+    const unsigned char n = static_cast<unsigned char>(ConfigCounter() - 1);
+    ConfigCounter() = n;
     if (n != 0) return;
     const unsigned char st = FieldS_Step;
-    BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 0;
+    ConfigCounter() = 0;
     Rest2d_MenuSub = 0;
     FieldS_Step = static_cast<unsigned char>(st + 1);
 }
@@ -1036,8 +1358,12 @@ extern "C" void __cdecl ConfigScreen_SlideIn(void) {
 // 4, bit 0x800 leaves without a sound; elsewhere a cancel button leaves with the
 // two sounds.
 extern "C" void __cdecl ConfigScreen_TopBar(void) {
+    if (config_pages::Shown()) {   // DIV-0258
+        PagesTopBar();
+        return;
+    }
     const unsigned char bd = Config_Background;
-    BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 0;
+    ConfigCounter() = 0;
     SH_CALL(Menu_DrawBackdrop)(bd);
     TitleBox(0x10);
     TitleText(CursorId());
@@ -1063,7 +1389,7 @@ extern "C" void __cdecl ConfigScreen_TopBar(void) {
         FieldS_Step = static_cast<unsigned char>(st + 1);
         return;
     }
-    const U pressed = LRest4f(::bof3::Img(rest_4f::at::kPressedDword.v));
+    const U pressed = ConfigPressed();
     if (Field_ConfirmButtons & pressed & 0xFFFFu) {
         if (static_cast<unsigned char>(MenuLists_Cursor) == 0) {
             if (Game_Step != 4) {
@@ -1072,7 +1398,7 @@ extern "C" void __cdecl ConfigScreen_TopBar(void) {
             }
             const unsigned char st = FieldS_Step;
             Rest2d_MenuSub = 0;
-            BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 0;
+            ConfigCounter() = 0;
             FieldS_Step = static_cast<unsigned char>(st + 3);
             return;
         }
@@ -1090,7 +1416,7 @@ extern "C" void __cdecl ConfigScreen_TopBar(void) {
         Sound(0x102);
     }
     const unsigned char st = FieldS_Step;
-    BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 0;
+    ConfigCounter() = 0;
     Rest2d_MenuSub = 0;
     FieldS_Step = static_cast<unsigned char>(st + 3);
 }
@@ -1106,6 +1432,10 @@ extern "C" void __cdecl ConfigScreen_TopBar(void) {
 // the same; either sets the counter to 1. Else a cancel button or 0x800 back to
 // the top bar (sound 0x106), and the counter up one while below 3.
 extern "C" void __cdecl ConfigScreen_Rows(void) {
+    if (config_pages::Now() != config_pages::Page::kConfig) {   // DIV-0258: a page of ours
+        PagesRows();
+        return;
+    }
     Backdrop();
     TitleBox(0x10);
     TitleText(CursorId());
@@ -1113,7 +1443,7 @@ extern "C" void __cdecl ConfigScreen_Rows(void) {
     SH_CALL(ConfigScreen_DrawButtons)(static_cast<unsigned char>(MenuLists_Cursor), 0x70, 0x26);
     const U row = static_cast<U>(CursorS() - 2);
     if (row <= 5) {
-        const U held = LRest4f(::bof3::Img(rest_4f::at::kPressedDword.v));
+        const U held = ConfigPressed();
         switch (row) {
         case 0: StepSetting(::bof3::Img(ModeFlow_ConfigBytes_addr), 2, false); break;
         case 1: StepSetting(::bof3::Img(Config_WindowColour_addr), 3, false); break;
@@ -1153,7 +1483,7 @@ extern "C" void __cdecl ConfigScreen_Rows(void) {
             MenuLists_Cursor = 0;
             FieldS_Step = static_cast<unsigned char>(st - 1);
         }
-        BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 1;
+        ConfigCounter() = 1;
         return;
     }
     if (rep & 0x4000) {
@@ -1165,7 +1495,7 @@ extern "C" void __cdecl ConfigScreen_Rows(void) {
             MenuLists_Cursor = 0;
             FieldS_Step = static_cast<unsigned char>(st - 1);
         }
-        BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 1;
+        ConfigCounter() = 1;
         return;
     }
     const U cancel = Field_CancelButtons | 0x800u;
@@ -1175,8 +1505,8 @@ extern "C" void __cdecl ConfigScreen_Rows(void) {
         MenuLists_Cursor = 0;
         FieldS_Step = static_cast<unsigned char>(st - 1);
     }
-    const unsigned char n = BRest4f(::bof3::Img(rest_4f::at::kCounter.v));
-    if (n < 3) BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = static_cast<unsigned char>(n + 1);
+    const unsigned char n = ConfigCounter();
+    if (n < 3) ConfigCounter() = static_cast<unsigned char>(n + 1);
 }
 
 // original 0x4613B0 (ConfigScreen_States[3]; in no list of the cut, inside the
@@ -1248,7 +1578,7 @@ extern "C" void __cdecl ConfigScreen_Controller(void) {
         MenuLists_Cursor = 8;
         return;
     }
-    const U p = LRest4f(::bof3::Img(rest_4f::at::kPressedDword.v));
+    const U p = ConfigPressed();
     if (p & 0xA000) {
         Sound(0x101);
         const unsigned char st = FieldS_Step;
@@ -1270,6 +1600,7 @@ extern "C" void __cdecl ConfigScreen_Controller(void) {
 // draw, as the slide in) with no button lit, the counter up one, at 5 the
 // screen's step 0x929F01 up one (ConfigMenu_Close).
 extern "C" void __cdecl ConfigScreen_SlideOut(void) {
+    config_pages::Closing();   // DIV-0258: the settings changed on the pages, to bof3x.ini (nothing when none changed)
     Backdrop();
     if (Game_Step == 4) {
         TitleBox(0x10);
@@ -1279,17 +1610,21 @@ extern "C" void __cdecl ConfigScreen_SlideOut(void) {
         Game_Step = 5;
         return;
     }
-    TitleBox(0x10 - static_cast<int>(BRest4f(::bof3::Img(rest_4f::at::kCounter.v))) * 16);
-    SH_CALL(Config_DrawPanel)(static_cast<int>(BRest4f(::bof3::Img(rest_4f::at::kCounter.v))) * 64 + 0x1C, 0x40);
-    SH_CALL(ConfigScreen_DrawButtons)(0, 0x70, 0x26 - static_cast<int>(BRest4f(::bof3::Img(rest_4f::at::kCounter.v))) * 16);
-    const unsigned char n = static_cast<unsigned char>(BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) + 1);
-    BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = n;
+    TitleBox(0x10 - static_cast<int>(ConfigCounter()) * 16);
+    SH_CALL(Config_DrawPanel)(static_cast<int>(ConfigCounter()) * 64 + 0x1C, 0x40);
+    SH_CALL(ConfigScreen_DrawButtons)(0, 0x70, 0x26 - static_cast<int>(ConfigCounter()) * 16);
+    const unsigned char n = static_cast<unsigned char>(ConfigCounter() + 1);
+    ConfigCounter() = n;
     if (n == 5) FieldS_State = static_cast<unsigned char>(FieldS_State + 1);
 }
 
 // original 0x4616F0 (cdecl (sel, x, y)): Menu_DrawButtonRow(x, y, set 6, sel,
 // the style byte - the callee's unused fifth).
 extern "C" void __cdecl ConfigScreen_DrawButtons(int sel, int x, int y) {
+    if (config_pages::Shown()) {   // DIV-0258: a button for each page that is not shown
+        PagesDrawButtons(sel, x, y);
+        return;
+    }
     SH_CALL(Menu_DrawButtonRow)(x, y, 6, sel, static_cast<unsigned char>(Config_WindowColour));
 }
 
@@ -1299,6 +1634,10 @@ extern "C" void __cdecl ConfigScreen_DrawButtons(int sel, int x, int y) {
 // menu_frame.cpp holds it); then for each row at (x + 5, y + 9 + 15 * row): Config_DrawRowLabel
 // and Config_DrawRowOptions, each with the row's state (RowState, read afresh).
 extern "C" void __cdecl Config_DrawPanel(int x, int y) {
+    if (config_pages::Now() != config_pages::Page::kConfig) {   // DIV-0258: a page of ours
+        PagesDrawPanel(x, y);
+        return;
+    }
     const unsigned char settings[6] = {static_cast<unsigned char>(ModeFlow_ConfigBytes), static_cast<unsigned char>(Config_WindowColour), Config_Background, Rest4f_Setting3, FieldE2_RunDefault, 0};
     SH_WORD(Frame, MenuFrame_Draw())(x, y, 0x21, 0xD);
     const int x5 = x + 5;

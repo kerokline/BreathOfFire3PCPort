@@ -395,6 +395,13 @@ void SatpixieInit(ID3D11Device* device, U target_w, U target_h, U) {
     SatpixieLogLook(target_w, target_h);
 }
 
+void SatpixieStart(ID3D11Device* device, ID3D11DeviceContext* ctx, U target_w, U target_h, U k) {
+    if (!g_vs) SatpixieInit(device, target_w, target_h, k);
+    else MakeSized(device, target_w, target_h);
+    const float clear[4] = {0, 0, 0, 0};   // as render_sdlgpu.cpp's SatpixieMakeSized clears them
+    for (int i = 0; i < kTextures; ++i) ctx->ClearRenderTargetView(g_rtv[i], clear);
+}
+
 void SatpixieDraw(ID3D11DeviceContext* ctx, ID3D11ShaderResourceView* target, ID3D11RenderTargetView* window,
                   const D3D11_VIEWPORT& picture, double time) {
     g_p.frame_count = static_cast<float>(time);

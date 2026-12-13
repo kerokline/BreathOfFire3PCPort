@@ -76,6 +76,7 @@
 #include "hook/stallwatch.h"
 #include "hook/stp_census.h"
 #include "render/fb_grab.h"
+#include "render/live_look.h"
 #include "render/render_backend.h"
 #include "render/render_shim.h"
 #include "os/os.h"
@@ -860,6 +861,9 @@ render::Options ReadOptions(void* hwnd, bool borderless) {
         if (std::strcmp(text, "point") == 0) o.point_filter = true;
         else if (std::strcmp(text, "linear") != 0) bof3::Fatal("BOF3X_FILTER=%s: point or linear", text);
     }
+    // A set-up after the first (F7) keeps the filter chosen during play
+    // (render/live_look.h); the first takes BOF3X_FILTER's.
+    o.point_filter = render::live::SetupPointFilter(o.point_filter);
     o.vsync = bof3::os::GetEnv("BOF3X_VSYNC", nullptr, 0) > 0;
     o.snap = DisplaySetup_Snap();
     return o;
@@ -3941,8 +3945,11 @@ void D3dFromD3dRest_Inject() {
 // of w texels then covers its 2w pixels two to a texel exactly; with the
 // original's far edge the last texel would get one.
 //
-// An environment variable, not a key, because the game's input is unread; a
-// live toggle would call SetTextureStageState itself (docs/IDEAS.md).
+// An environment variable, not a key, because the game's input is unread.
+// This patch is Capcom's renderer's alone: our display set-up (Display_Setup,
+// which replaces 0x5A5160) takes BOF3X_FILTER in ReadOptions, and there the
+// filter can also be changed during play (render/live_look.h). Under
+// Capcom's renderer that is refused; its code is not patched during play.
 
 namespace {
 
