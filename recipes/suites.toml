@@ -30,10 +30,15 @@
 # page are the owner's open calls (docs/psp-only-round.md section 7 item 3);
 # the placement below is the proposal in docs/launcher-suites.md section 6.
 # No game data: names, ids and builds only.
+#
+# `list` is the one line the launcher's page shows under a suite: what the
+# PSP's version changes, in the owner's words (2026-12-12). The members' labels
+# are in the reasons only.
 
 [[suite]]
 id = "graphics"
 label = "Graphics"
+list = "Stallion's palettes, demo badges, minor tile or palette changes"
 what = "the PSP's art: Stallion's palettes (P6), the area tiles and palettes it redrew or blanked, its map-band edits, the demo's badge"
 
 [[suite.member]]
@@ -83,6 +88,7 @@ over_psx = "layer"
 [[suite]]
 id = "audio"
 label = "Audio"
+list = "effects and voices"
 what = "the PSP's effects and voices (ATRAC3plus, decoded by the player's ffmpeg); its music and jingles are the Music box's choice (DIV-0150)"
 
 [[suite.member]]
@@ -96,6 +102,7 @@ over_psx = "layer"
 [[suite]]
 id = "data"
 label = "Data"
+list = "Peco's level 36, Fairy Tiara classification, small renames, Ryu's Doraemon frame, Beyd and Zigg fight loss, Myria's stealable item"
 what = "the PSP's game data: roster index 6's level table and consumable 87, its item and ability renames, Ryu's form data (P8), and its two battle rules (a loss that goes on in fight 27, Myria's item)"
 
 [[suite.member]]

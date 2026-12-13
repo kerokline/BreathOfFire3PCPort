@@ -42,7 +42,7 @@ OVER = {"layer": "kLayer", "engine": "kEngine", "none": "kNone", "switch": "kSwi
 CODES = ["duel-loss", "myria-item"]
 ROLES = {"pc-port": "kPc", "psx-disc": "kPsx", "psp-disc": "kPsp"}
 DEFAULT_LAYERS = {"area4-walls"}                   # importer.py DEFAULT_OPT; config.h kOptDefault
-MEMBERS_MAX = {"graphics": 6, "audio": 4, "data": 6}   # the member lines each suite has (src/launcher/ui/page_versions.cpp kMemberPlaces; launcher.rc's until stage P6)
+MEMBERS_MAX = {"graphics": 6, "audio": 4, "data": 6}   # the members a suite can have (launcher.rc's member lines; the SDL page shows the suite's `list` line)
 
 
 def _load(path):
@@ -86,7 +86,7 @@ def check(suites=None, opt=None, fixtures=None, psp_layers=None):
         errs.append("suites: %s, not the owner's three %s in that order" % (ids, SUITE_IDS))
     seen, placed, codes_placed = set(), {}, {}
     for s in cat.get("suite", []):
-        for key in ("label", "what"):
+        for key in ("label", "list", "what"):
             if not isinstance(s.get(key), str) or not s[key] or not _printable(s[key]):
                 errs.append("suite %s: `%s` missing or not printable ASCII" % (s.get("id"), key))
         places = MEMBERS_MAX.get(s.get("id"), 0)
@@ -190,10 +190,11 @@ def generate(suites=None, fixtures=None, psp_layers=None):
         if b.get("role") in ROLES:
             out.append('    {"%s", Role::%s},' % (b["id"], ROLES[b["role"]]))
     out += ["};", "",
-            "struct SuiteInfo {", "    const char* id;", "    const wchar_t* label;", "    const wchar_t* what;", "};",
+            "struct SuiteInfo {", "    const char* id;", "    const wchar_t* label;", "    const wchar_t* list;",
+            "    const wchar_t* what;", "};",
             "inline constexpr SuiteInfo kSuites[] = {"]
     for s in cat["suite"]:
-        out.append('    {"%s", %s, %s},' % (s["id"], _w(s["label"]), _w(s["what"])))
+        out.append('    {"%s", %s, %s, %s},' % (s["id"], _w(s["label"]), _w(s["list"]), _w(s["what"])))
     out += ["};", "",
             "// `from`: comma-separated build ids. `layer`: the opt/ layer, or nullptr. `why`: the",
             "// greyed reason beside a PlayStation base, or nullptr when it plays today. `code`: a",

@@ -29,6 +29,7 @@ namespace {
 struct Boxes {
     std::string note;                 // the line under the box's title (IDC_SUITENOTE)
     std::vector<std::string> labels;  // "Graphics:"
+    std::vector<std::string> lists;   // what the PSP's version changes, one line (suites.toml `list`)
     std::vector<std::string> why;     // each suite's reason line (kSuiteWhy)
     std::string shared;               // the reason that two or more suites have, said once under the note
     unsigned stamp = 0;
@@ -75,6 +76,7 @@ void SuitesRefresh(Pages& p) {
 
     b.labels.assign(p.suites.size(), std::string());
     b.why.assign(p.suites.size(), std::string());
+    b.lists.assign(p.suites.size(), std::string());
     // Why a side is grey, for each suite. The same words for each suite that
     // has any are said once, under the note (the owner, 2026-12-12: one page,
     // and no scroll where that can be).
@@ -95,6 +97,7 @@ void SuitesRefresh(Pages& p) {
     for (std::size_t i = 0; i < p.suites.size(); ++i) {
         const SuiteState& s = p.suites[i];
         b.labels[i] = PagesText(std::wstring(s.info->label) + L":");
+        b.lists[i] = PagesText(s.info->list);
         int& choice = p.choice[i];
         if ((choice == 0 && !s.psx_enabled) || (choice == 1 && !s.psp_enabled)) choice = -1;
         const int shown = choice >= 0 ? choice : s.side == SuiteSide::kPsx ? 0 : s.side == SuiteSide::kPsp ? 1 : -1;
@@ -107,8 +110,9 @@ void SuitesRefresh(Pages& p) {
             if (it == notes.end()) notes.emplace_back(m.note, m.info->label);
             else it->second += std::wstring(L", ") + m.info->label;
         }
-        // A suite with a grey side shows that reason alone: each grey member
-        // has its own reason where the pointer rests on it.
+        // A suite with a grey side shows that reason alone. With both sides
+        // open, a member the PSP's version cannot play here is named with its
+        // reason: the PlayStation's version of that member stays.
         std::wstring why;
         if (shared.empty()) why += side[i];
         if (shown < 0) why += L"bof3x.ini (opt=, psp=) sets part of this group. Select a version to change it. ";
@@ -120,10 +124,18 @@ void SuitesRefresh(Pages& p) {
 }
 
 // The page's box and its texts, in dialog units. The box is as wide as the
-// page less its scroll bar; a suite's members are in three columns under its
-// label line, and its reason line under them is as high as its text.
-constexpr float kBoxW = 338, kTextX = 16, kTextW = kBoxW - kTextX - 8, kMemberRow = 9, kSuiteGap = 7;
-constexpr float kMemberX[] = {16, 123, 230};
+// page less its scroll bar. Under a suite's label line is its list line, what
+// the PSP's version changes (the owner's words, 2026-12-12, in place of a
+// line for each member), and its reason line; each is as high as its text.
+constexpr float kBoxW = 338, kTextX = 16, kTextW = kBoxW - kTextX - 8, kSuiteGap = 7;
+
+// The dialog units a suite's rows take under its label line.
+float SuiteTextHeight(std::size_t i) {
+    const Boxes& b = g_boxes;
+    float h = 11 + LabelHeight(b.lists[i].c_str(), Dx(kTextW)) / Dy(1);
+    if (!b.why[i].empty()) h += 1 + LabelHeight(b.why[i].c_str(), Dx(kTextW)) / Dy(1);
+    return h;
+}
 
 // Suite `i` with its label line at `y` dialog units in the group. Returns the
 // line for the suite after it.
@@ -151,22 +163,18 @@ float SuiteRows(Pages& p, std::size_t i, float y) {
     if (Radio(((s.psp_base ? "PSP (base)" : "PSP") + std::string("##") + id + "-psp").c_str(), &shown, 1))
         choice = 1;
 
-    // The members, grey when the PSP's version cannot play them here.
-    const std::size_t columns = std::size(kMemberX);
-    for (std::size_t k = 0; k < s.members.size(); ++k) {
-        const SuiteMemberState& m = s.members[k];
-        const std::string note = PagesText(m.note);
-        Place(Dx(kMemberX[k % columns]), Dy(y + 11 + kMemberRow * static_cast<float>(k / columns)));
-        if (!m.available) Grey(note.c_str());
-        Label(PagesText(m.info->label).c_str());
-    }
-    y += 11 + kMemberRow * static_cast<float>((s.members.size() + columns - 1) / columns);
+    // The list, grey with the side's reason when the PSP's version cannot be used.
+    const float list_h = LabelHeight(b.lists[i].c_str(), Dx(kTextW)) / Dy(1);
+    Place(Dx(kTextX), Dy(y + 11));
+    Size(Dx(kTextW));
+    if (!s.psp_enabled) Grey(psp_why.c_str());
+    Label(b.lists[i].c_str());
     if (!b.why[i].empty()) {
-        Place(Dx(kTextX), Dy(y + 1));
+        Place(Dx(kTextX), Dy(y + 11 + list_h + 1));
         Size(Dx(kTextW));
         Label(b.why[i].c_str());
-        y += 1 + LabelHeight(b.why[i].c_str(), Dx(kTextW)) / Dy(1);
     }
+    y += SuiteTextHeight(i);
     return y + kSuiteGap;
 }
 
@@ -202,11 +210,7 @@ void VersionsPage(Pages& p) {
     const float shared_h = b.shared.empty() ? 0 : 2 + LabelHeight(b.shared.c_str(), Dx(kBoxW - 16)) / Dy(1);
     const float first = 12 + note_h + shared_h + 4;
     float h = first;
-    for (std::size_t i = 0; i < p.suites.size(); ++i) {
-        const std::size_t columns = std::size(kMemberX);
-        h += 11 + kMemberRow * static_cast<float>((p.suites[i].members.size() + columns - 1) / columns) + kSuiteGap;
-        if (!g_boxes.why[i].empty()) h += 1 + LabelHeight(g_boxes.why[i].c_str(), Dx(kTextW)) / Dy(1);
-    }
+    for (std::size_t i = 0; i < p.suites.size(); ++i) h += SuiteTextHeight(i) + kSuiteGap;
     GroupBegin("PlayStation or PSP version", 0, 0, Dx(kBoxW), Dy(h));
     Place(Dx(8), Dy(12));
     Size(Dx(kBoxW - 16));

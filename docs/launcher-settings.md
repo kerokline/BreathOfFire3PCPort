@@ -161,7 +161,9 @@ From the owner's two mock-ups. One `DIALOGEX` (`IDD_CONFIG`) with two faces:
   suite pages as one, "Release Differences", and names the solo character's
   sub-tab "Game Modes", where later modes go; on the one page a reason that
   each grey group has is said once under the note, and a group with a grey
-  side shows no line for its items, whose reasons stay on each item; the Achievements page's
+  side shows no line for its items; under each group one line says what
+  the PSP version changes (`list` in `recipes/suites.toml`, the owner's
+  words), in place of a line for each item; the Achievements page's
   Account... button is "Configure...", and its screen has the account and
   the notices' list); Data the cache
   folder and Sources.... **Mods** lists the player's mods - each a `.zip`
