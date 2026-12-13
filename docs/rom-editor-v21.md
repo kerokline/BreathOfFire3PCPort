@@ -190,6 +190,71 @@ larger `+0x30`. So the reel and left move the box left, right moves it right,
 as the editor's labels say ([`rest_1g.md`](rest_1g.md) 12 had the direction as
 not measured).
 
-**For mods of ours:** a mod that changes `Master_AbilityGrants` leaves a
+**For mods of ours (2.2a):** a mod that changes `Master_AbilityGrants` leaves a
 master's star wrong unless it changes that master's requirement list too (the
 editor's own warning, and the two tables are separate on the PC).
+
+## 8. An editor-made disc as a `disc-patch` mod (measured 2026-12-13)
+
+Asked by the owner: could a patch made with this editor be taken as a mod?
+**Measured:** a copy of the US data track with one byte changed at the
+editor's own offset in sixteen of its areas, at every copy the editor writes,
+then `tools/disc_patch_census.py` on the pair (2 seconds; 55 files differ, 28
+rows; `D:\bof3x-runs\ed22\census.tsv`). The mod build itself
+(`disc_patch_build.py`) was **not run**: "placed" below is the census's
+reading, not a built layer. Not in the test: shop stock, the character
+records and the enemy tables (the Definitive Edition build carries all
+three, [`disc-patch-round.md`](disc-patch-round.md)), faerie traits, and the
+items, weapons, armour and abilities the editor finds by name.
+
+| Editor area | The census | So |
+|---|---|---|
+| Dragon gene costs | data, `DragonGene_Costs` | placed |
+| Master bonuses, learned skills | data, `Master_GrowthBias`, `Master_AbilityGrants` | placed |
+| Fish kinds, fish merchant trades | data, `Fish_Kinds`, `ItemTrade_Records` | placed |
+| Rod records | data, PC `0x66A4E8` (named only as an offset past `Item_IconByKind`) | placed as a raw range: a disc-built install only, until the table is catalogued ([`disc-patch-round.md`](disc-patch-round.md) 3b, call 6) |
+| Master bonus text | kept, `AFLDKWA` dat 0 | the text layer, the disc's language |
+| Healing amounts in battle | code, `BATTLE` section 15, two functions with no PC twin recorded | **not carried** |
+| Random battle steps | code, `Field_LeaderStepLands` | **not carried** |
+| Battles counted | code, `GameMode_Field` | **not carried** |
+| Clock and lock-out timers | code, `Game_ClockTick`, `MAGIC062` | **not carried** |
+| Casino number game | code, `COMMU02` | **not carried** |
+| Fishing rank thresholds | one code row, one data row `exe_maps` does not place | **not carried** |
+| Hi/Lo payouts | data, no PC address | **not carried** (section 4: the PC has no second row) |
+
+The test's short patterns also matched bytes the editor does not write (the
+4-byte timer pattern: 14 places, among them two sound banks and area 82's
+choice messages). Those rows are the test's, not the editor's.
+
+**What is missing.** The editor's table and text edits are what the kind
+already carries. Its other edits are numbers inside code. Our answer to a
+code edit is a behaviour, which is on or off ([`mods.md`](mods.md) 11); it
+does not hold a number a modder chose. Carrying these needs a number a mod
+can set and the code reads in place of its immediate. Nothing does that today.
+
+**Other limits.**
+
+- The package is an xdelta against `psx-us` with the result's hash in
+  `mod.toml`. An edit of the EU disc, another patch format, or an xdelta under
+  LZMA is refused.
+- The editor accepts values our code aborts on, where the original ran on
+  into memory: spot counts that sum past 30 fish records, trade stock numbers
+  above 54 ([`rest_1g.md`](rest_1g.md) 7, section 3 fault 5). Only
+  `shop_records` has a build-time `range` today.
+
+**The editor's limits as a check on ours.** Its 1,600 numeric boxes have
+three kinds of limit (counted from the form's code):
+
+| Kind | Examples | Use to us |
+|---|---|---|
+| The storage width | 0..255 (361 boxes), 0..65535, -128..127 for rod `+4..+7` | a second reading of a field's width and sign, to hold against our typed records. Not a domain |
+| The author's reading of a set's size | item numbers to 91, weapons 82, armour 67, accessories 51, abilities 226, resistances 0..7, faerie traits 0..5, a drop's category 0..3, lures 0..9, 12 a spot count | leads for `range` rows in the table files, each to be read from the reader's code first |
+| Round numbers of his own | 999, 1000 (300 before 2.2), 9999, 56000, 250 | none |
+
+Two cautions. The limits are inferred, and three were wrong in 2.1 (section
+3, faults 1, 3 and 4). And a width can be narrower than the game's: a heal
+amount is written as `0x100 - value` in one byte, the low byte of a negative
+16-bit immediate, so the editor reaches 1..255 where the instruction holds
+more. For a fuzz the list says which inputs a modder can reach, so which
+ranges a function must hold or refuse. It is not an oracle: the shadow
+against the original is.
