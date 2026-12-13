@@ -571,8 +571,10 @@ The fish is drawn in while the tension is above `+0x30`.
 
   With no input `+0x10` is 0, and the mark moves itself by -1 or 1 a frame
   toward the arrow after the arrow is outside its margin for 15 frames.
-  Which way each byte moves the box is the sign of the rod's value: not
-  measured here.
+  Which way each byte moves the box is the sign of the rod's value. On the
+  six shipped rods `+4`, `+5` and `+7` are negative (the box moves left) and
+  `+6` is positive (right): the US disc's records, 2026-12-13
+  ([`rom-editor-v21.md`](rom-editor-v21.md) 7).
 - `+8` (unsigned): frames the tension stays above the window before `Fish_Chance` may
   snap the line (only while `+0x10` is negative and the fish moves).
 - `+9` (unsigned): frames below the window before `Fish_Chance` may let the fish go.

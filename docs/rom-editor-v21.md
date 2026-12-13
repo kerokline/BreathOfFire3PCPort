@@ -5,7 +5,8 @@ run. Its patch targets were located on the US disc (the EU and JP discs for
 section 4) and matched against `BOF3.exe` and our source. Nothing in the game
 changed; this note names eleven tables (`symbols.toml`), corrects three of our
 own notes, and records one difference between the Western discs and the PC
-(section 4) that is the owner's to decide.
+(section 4) that is the owner's to decide. Version 2.2a was read on
+2026-12-13: section 7.
 
 "Breath of Fire 3 (PS1) ROM Editor" version 2.1 (Tony H, 2026-11-16) is the
 tool several players use to mod the PlayStation release. It is a peer tool: we
@@ -134,3 +135,61 @@ for its function and its rewards, for later.
 - `field_e2_callees.h` gave a trade record's first two bytes as category then
   item. It is item then category, as `effect_1g_callees.h` has it.
 - `save-block/range-a-head.md` `+0x1A`: the Western discs' use (section 4).
+
+## 7. Version 2.2a (read 2026-12-13)
+
+Version 2.2a (Tony H, 2026-12-13) was read the same way: disassembled, never
+run, its open and patch routines compared line by line with 2.1's. Its fishing
+page credits the owner, Naro and Navarchos. Most of what is new in it came
+from section 3 and from [`rest_1g.md`](rest_1g.md) 12, so little of it is new
+to us.
+
+**What changed**
+
+- **Patch writes the open page only** (a test of the selected tab before each
+  area). The areas' offsets are the same but for two patterns that moved: the
+  fishing pattern is now eight bytes, 0x74 before the old one, and the master
+  pattern's bonuses are at `+0x10E` (were `+0xC`).
+- **A rod page** in place of the casting power control (fault 1, fixed): six
+  rods, the ten bytes of each, at the old fishing pattern `- 0x2A + 10 k` as
+  section 3 gave it, written to every match (the three area copies). Bytes
+  `+4..+7` are read and written as signed. Its default table is the US disc's
+  (the 60 bytes are found three times in track 1).
+- **"Fight" is no longer written** (fault 2): the 23 writes are gone; the
+  boxes are still read.
+- **"Length required" has a least value of 5** (fault 3; it was 1). That is
+  enough: `Fish_Spawn` faults on 0 and never ends on 1
+  ([`rest_1g.md`](rest_1g.md) 7).
+- **Masters 3**, a new page: the six (level, ability) pairs of a master, 12
+  bytes each, 17 masters, and "starred" lists of at most five ability numbers.
+  The first is our `Master_AbilityGrants`. The second is by its shape the
+  0xFF-ended lists `MasterWin_Requirements` points at (17 masters, none for
+  masters 0xB..0xE, which is the range `MasterWin_Available` leaves out); the
+  bytes were not matched on the disc.
+- Faults 4 to 10 are as they were (no change in the code that writes them).
+  The editor's own notes page lists the fish merchant's records 11..54 and its
+  empty shops as still to do, and a lure page (sink and float) as planned.
+
+**Its rod labels against ours.** The labels are Navarchos' readings. Ours are
+from the code (`Fish_Hooked`, `FishingPanel_S4Run`, `EffectKind03_*`).
+
+| Byte | The editor | Ours | |
+|---|---|---|---|
+| `+0` | Casting power speed | the meter's step a frame | The same |
+| `+1` | Sweep: 0 linear both ways, 1 linear one way, 2 quadratic both ways | 0, 1, 2 the same three motions | The same |
+| `+2` | Maximum distance; half of it is metres | the lure's rise, `[+2] * meter / 255 + 8` | The metres are the editor's: we found no readout of them, not checked |
+| `+3` | Reeling cursor size; "best not above 9" | the box's half-width less 3 | The same. At 9 the box's travel is `0 .. 0` (`4 * [+3] - 0x24 .. (9 - [+3]) * 4`); above 9 the low bound is over the high one |
+| `+4` | Cursor return speed, to the left on the reel button | reel held, no direction | The same |
+| `+5`, `+6` | Cursor left speed, right speed | left or down pressed; up or right held | The same |
+| `+7` | Cursor "held" speed | reel with left or down, in the 8 frames after the press | **Differs.** The label is our first reading, corrected 2026-12-09 |
+| `+8`, `+9` | Snapping left / right **tension**: the tension at which the rod snaps | **frames** the arrow is past the box's edge before `Fish_Chance` is asked | **Differs.** The sides agree (`+8` the arrow right of the box, `+9` left of it). The value is a count: `Fish_Hooked` compares it with the fish's `+0xB`, which goes up one a frame outside the window and back to 0 inside. The tension edges are the box's own (`+3`). The two end differently: `+8` leads to the leader's stage 6, `+9` to stage 7 |
+
+**Closed by the default table:** on all six shipped rods `+4`, `+5` and `+7`
+are negative and `+6` is positive, and the box is drawn at a larger x for a
+larger `+0x30`. So the reel and left move the box left, right moves it right,
+as the editor's labels say ([`rest_1g.md`](rest_1g.md) 12 had the direction as
+not measured).
+
+**For mods of ours:** a mod that changes `Master_AbilityGrants` leaves a
+master's star wrong unless it changes that master's requirement list too (the
+editor's own warning, and the two tables are separate on the PC).
