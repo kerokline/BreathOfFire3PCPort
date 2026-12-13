@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 256 entries, DIV-0001..0256, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 257 entries, DIV-0001..0257, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -19751,3 +19751,58 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - the queue and its pictures are outside the game's memory and in no quicksave
+
+### A sound when an achievement's card comes on
+
+- **ID:** DIV-0257
+- **Date:** 2026-12-12
+- **Subsystem:** notices (`src/game/notice/notice_sound.cpp`,
+  `src/audio/bank_hit.h`, `SoundSdl_PlayOnce` in `src/audio/sound_sdl.cpp`;
+  [`achievements-round.md`](achievements-round.md) stage D, step D-5)
+- **Tier:** Extension
+- **Original behaviour:** the game plays its own music and effects and no
+  other sound; it has no achievements.
+- **New behaviour:** when a card of DIV-0256 comes on (an unlock's card, the
+  set's larger card, or the one message a run of cards is joined into, which
+  so sounds once), the game plays one short sound. A line and a mark are
+  silent. The sound is one hit of a drum of the PlayStation's own music
+  bank: the tone of program 7 for note 42 in bank `BGM013` (the drum that
+  opens song 017), played at the most the SPU plays a sample, four times
+  its own rate, with the tone's own envelope and the game's reverb (the Room
+  preset at the music's depth). It is made once, at the first card, by the
+  SPU model of DIV-0087 from `base\bgm\bank\BGM013.DAT` of the importer's
+  cache, and added to the SDL sound output's mix (DIV-0201) at a fixed
+  level. The repository holds the recipe, not the sample. Always the
+  PlayStation's bank, whatever music plays. With no cache, a cache whose
+  base is the PSP's, or no such bank, there is no sound and one log line
+  says why; the same with Windows' DirectSound in place of the SDL output
+  (`BOF3X_OFF=SoundSdl`).
+- **Rationale:** the owner's calls of 2026-12-12: a sound of a piece with
+  the game and in the spirit of a console's unlock sound, chosen by ear from
+  renders of two drums at several pitches and reverbs; always the
+  PlayStation's bank (RetroAchievements needs the US disc, so a player who
+  sees a card has it); a PC-only install stays silent. Not
+  RetroAchievements' own sounds: `sounds.txt` beside them in RAInterface
+  says they are taken from an Xbox 360 and from two Super Mario games, so
+  that repository's MIT licence cannot grant them.
+- **Also in the PSX version?** No.
+- **Verification:** 2026-12-12, Windows. Host: `seq_tests` "one note of a
+  bank" (the render, its end, its refusals; 70 checks, 0 failures). The
+  64-bit game: the sound layer's self-test mixes a once-only sound across
+  two passes (0 mismatches); with `BOF3X_NOTICE_TEST=1` and the owner's
+  cache the log says the sound is made (29,762 samples, 0.67 s) and played
+  at the first card. The 32-bit build compiles. Not done: the sound heard
+  from the game by the owner (the choice was made from host renders of the
+  same recipe); Linux and Android built or run; a real RetroAchievements
+  unlock.
+- **Reversible?** Yes: `achievements=none`. No setting turns the sound
+  alone off yet (step D-4's setting will turn the cards and the sound off
+  together). Known: during a movie no card is drawn (DIV-0256) but the
+  sound still plays.
+- **Switch:** none
+- **Default:** off - heard only with RetroAchievements on, or with the test switch
+- **Player:** never
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the samples are outside the game's memory and in no quicksave

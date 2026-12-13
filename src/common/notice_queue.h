@@ -15,6 +15,9 @@
 //    Joined message that holds their count and their points.
 //  - Marks (Progress, Challenge): shown at once and kept until hidden. One
 //    Progress mark (a new one takes its place); one Challenge mark per id.
+//    A Progress mark with the words its achievement showed last is not shown
+//    again (a count that goes away and comes back, as when memory is loaded
+//    again, makes the poster send it again).
 #pragma once
 
 #include <cstddef>
@@ -57,6 +60,7 @@ enum class NoticeEvent : std::uint8_t {
     MarkShow,    // a mark is now shown
     MarkChange,  // a shown mark has new words
     MarkHide,
+    MarkSame,    // a Progress mark with the words its id showed last: not shown
 };
 
 class NoticeQueue {
@@ -80,7 +84,8 @@ public:
     bool Post(Notice notice, std::uint64_t now_ms);
 
     // A Progress or Challenge mark is shown, or a shown one (Challenge: the same id) gets new words.
-    // False, and nothing done, for any other kind.
+    // A Progress mark whose words are the last ones shown for its source and id is not shown again
+    // (true, and a MarkSame event). False, and nothing done, for any other kind.
     bool MarkShow(Notice notice, std::uint64_t now_ms);
     // The Progress mark (the id is not read), or the Challenge mark of this id, goes. Nothing if it is not shown.
     void MarkHide(NoticeKind kind, std::uint32_t id, std::uint64_t now_ms);
@@ -104,6 +109,12 @@ private:
     std::uint64_t shown_at_ = 0;
     std::uint64_t free_at_ = 0;   // no message starts before this (the gap after the last one)
     std::optional<Notice> progress_;
+    struct ProgressSeen {
+        std::string source;
+        std::uint32_t id;
+        std::string text;
+    };
+    std::vector<ProgressSeen> progress_seen_;   // the last words shown for each achievement; one row an id, never removed
     std::vector<Notice> challenges_;
     Listener listener_ = nullptr;
     void* listener_ud_ = nullptr;

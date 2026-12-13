@@ -318,7 +318,7 @@ inline constexpr Switch kSwitches[kSwitchCount] = {
     {SwitchForm::Ini, "ini:ranked=1", 4, 6},   // DIV-0255
 };
 
-inline constexpr std::size_t kEntryCount = 256;
+inline constexpr std::size_t kEntryCount = 257;
 inline constexpr Entry kEntries[kEntryCount] = {
     {1, "Re-encode `capcom.avi` from Indeo 5 to Cinepak",
      Tier::Intent, State::Active, 0, 0, 0, true, Player::Never, 0, kLangAny},
@@ -831,6 +831,8 @@ inline constexpr Entry kEntries[kEntryCount] = {
     {255, "Ranked runs: a mark, a frame count and a keyed tag in the save",
      Tier::Sensible, State::Active, 0, 242, 1, false, Player::Yes, 0, kLangAny},
     {256, "Notices on the window: an achievement's card, a line, a mark",
+     Tier::Extension, State::Active, 0, 243, 0, false, Player::Never, 0, kLangAny},
+    {257, "A sound when an achievement's card comes on",
      Tier::Extension, State::Active, 0, 243, 0, false, Player::Never, 0, kLangAny},
 };
 
