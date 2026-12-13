@@ -1,6 +1,6 @@
 # The Config screen's QoL and Cheat pages (DIV-0258)
 
-**Status:** BUILT, SEEN IN CAPTURES, NOT PLAYED (2026-12-12). Section 5 says what was checked
+**Status:** BUILT, SEEN IN CAPTURES, FIRST PLAY BY THE OWNER (2026-12-12). Section 5 says what was checked
 and what was not. IDEAS I65; the owner's calls of 2026-12-12 (section 1).
 
 Two options pages of ours on the game's Config screen, so that a player turns
@@ -178,6 +178,12 @@ a clean copy of the four launcher files in `C:\Users\kerok\bof3x-runs\cfgpages\L
   the large draw of the digit 0 ended the game (its UI code holds a 0 byte;
   `PagesBig` now builds the large text from the characters), and the button
   "Config" ran past its box (the button is now "Game").
+- **The owner's play, the same day** (the build of `6c4052f4` in `game\`,
+  the play ini: SatPixie at the start, `unlearned_blue=1`, RetroAchievements
+  on, `ranked=0`). Confirmed, in the owner's words "I can confirm all those
+  4": CRT left and chosen again in play keeps the SatPixie options; a row
+  changed in play is the launcher's value at the next start; Blue Skill
+  shows On at the start; a cheat turned on gives the Casual notice.
 - Not seen: a disabled row; the wide pictures; French and German; the
   controller row's place (it is on the Game page only); Init on a page.
 - No setting was changed during play: not a cheat, not the text speed, not
