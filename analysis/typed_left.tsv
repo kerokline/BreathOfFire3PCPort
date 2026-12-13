@@ -9378,6 +9378,8 @@ src/game/core/title.cpp	ItemList	record	L	bof3::addr::Inventory_IdLists + 4 * ta
 src/game/core/title.cpp	ListHeading	global	At	kTextBuffer	0	0x904ba0	-	no-entry	at::kTextBuffer 0x904ba0 -	b0
 src/game/core/title.cpp	ListHeading	global	At	kTextBuffer	1	0x904ba0	-	no-entry	at::kTextBuffer 0x904ba0 -	b0
 src/game/core/title.cpp	ListHeading	global	At	kOneGlyph	0	0x669f08	-	no-entry	kOneGlyph 0x669f08 -	b0
+src/game/core/title.cpp	void	global	BRest4f	rest_4f::at::kCounter	0	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
+src/game/core/title.cpp	void	global	LRest4f	rest_4f::at::kPressedDword	0	0x7e1bec	-	width	at::kPressedDword 0x7e1bec Input_Pressed	b0
 src/game/core/title.cpp	CursorId	global	LRest4f	rest_4f::at::kCounter	0	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
 src/game/core/title.cpp	SetDefaults	global	SetWRest4f	rest_4f::at::kButtons	0	0x903580	-	width	at::kButtons 0x903580 Gfx_UnpackScratch+0x1f000	b0
 src/game/core/title.cpp	SetDefaults	global	SetWRest4f	rest_4f::at::kButtons	1	0x903580	-	width	at::kButtons 0x903580 Gfx_UnpackScratch+0x1f000	b0
@@ -9385,7 +9387,6 @@ src/game/core/title.cpp	SetDefaults	global	SetWRest4f	rest_4f::at::kButtons	2	0x
 src/game/core/title.cpp	SetDefaults	global	SetWRest4f	rest_4f::at::kButtons	3	0x903580	-	width	at::kButtons 0x903580 Gfx_UnpackScratch+0x1f000	b0
 src/game/core/title.cpp	SetDefaults	global	SetWRest4f	rest_4f::at::kButtons	4	0x903580	-	width	at::kButtons 0x903580 Gfx_UnpackScratch+0x1f000	b0
 src/game/core/title.cpp	SetDefaults	global	SetWRest4f	rest_4f::at::kButtons	5	0x903580	-	width	at::kButtons 0x903580 Gfx_UnpackScratch+0x1f000	b0
-src/game/core/title.cpp	StepSetting	global	LRest4f	rest_4f::at::kPressedDword	0	0x7e1bec	-	width	at::kPressedDword 0x7e1bec Input_Pressed	b0
 src/game/core/title.cpp	PspSprite	record	SetWord	prim + 0x18	0	-	-	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
 src/game/core/title.cpp	PspSprite	record	SetWord	prim + 0x1A	0	-	-	platform	host or platform buffer (packet, vertex, texture cell, DirectDraw / DirectSound descriptor, task stack, TEB), not one of the nine game records (-)	b1-scen_ui
 src/game/core/title.cpp	CommuItem_Choose	global	L	kWin0	0	0x803160	-	no-entry	kWin0 0x803160 -	b0
@@ -9408,23 +9409,6 @@ src/game/core/title.cpp	CommuRank_DrawListC	global	SetL	kTextRecords	0	0x904ce0	
 src/game/core/title.cpp	CommuRank_DrawListC	global	W	kPairMessages	1	0x653180	-	no-entry	kPairMessages 0x653180 -	b0
 src/game/core/title.cpp	CommuRank_DrawBackdrop	global	At	kTilesTop	0	0x6531a0	-	no-entry	kTilesTop 0x6531a0 -	b0
 src/game/core/title.cpp	CommuRank_DrawBackdrop	global	At	kTilesBottom	0	0x6531c0	-	no-entry	kTilesBottom 0x6531c0 -	b0
-src/game/core/title.cpp	ConfigScreen_OpenWait	global	BRest4f	rest_4f::at::kCounter	0	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_SlideIn	global	BRest4f	rest_4f::at::kCounter	0	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_SlideIn	global	BRest4f	rest_4f::at::kCounter	1	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_SlideIn	global	BRest4f	rest_4f::at::kCounter	2	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_SlideIn	global	BRest4f	rest_4f::at::kCounter	3	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_SlideIn	global	BRest4f	rest_4f::at::kCounter	4	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_SlideIn	global	BRest4f	rest_4f::at::kCounter	5	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_SlideIn	global	BRest4f	rest_4f::at::kCounter	6	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_TopBar	global	BRest4f	rest_4f::at::kCounter	0	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_TopBar	global	LRest4f	rest_4f::at::kPressedDword	0	0x7e1bec	-	width	at::kPressedDword 0x7e1bec Input_Pressed	b0
-src/game/core/title.cpp	ConfigScreen_TopBar	global	BRest4f	rest_4f::at::kCounter	1	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_TopBar	global	BRest4f	rest_4f::at::kCounter	2	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_Rows	global	LRest4f	rest_4f::at::kPressedDword	0	0x7e1bec	-	width	at::kPressedDword 0x7e1bec Input_Pressed	b0
-src/game/core/title.cpp	ConfigScreen_Rows	global	BRest4f	rest_4f::at::kCounter	0	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_Rows	global	BRest4f	rest_4f::at::kCounter	1	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_Rows	global	BRest4f	rest_4f::at::kCounter	2	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_Rows	global	BRest4f	rest_4f::at::kCounter	3	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
 src/game/core/title.cpp	ConfigScreen_Controller	global	SetWRest4f	rest_4f::at::kButtons	0	0x903580	-	width	at::kButtons 0x903580 Gfx_UnpackScratch+0x1f000	b0
 src/game/core/title.cpp	ConfigScreen_Controller	global	WRest4f	rest_4f::at::kButtons	0	0x903580	-	width	at::kButtons 0x903580 Gfx_UnpackScratch+0x1f000	b0
 src/game/core/title.cpp	ConfigScreen_Controller	global	WRest4f	rest_4f::at::kButtons	1	0x903580	-	index	at::kButtons 0x903580 Gfx_UnpackScratch+0x1f000	b0
@@ -9434,12 +9418,6 @@ src/game/core/title.cpp	ConfigScreen_Controller	global	BRest4f	rest_4f::at::kPad
 src/game/core/title.cpp	ConfigScreen_Controller	global	SetWRest4f	rest_4f::at::kButtons	1	0x903580	-	index	at::kButtons 0x903580 Gfx_UnpackScratch+0x1f000	b0
 src/game/core/title.cpp	ConfigScreen_Controller	global	SetWRest4f	rest_4f::at::kButtons	2	0x903580	-	width	at::kButtons 0x903580 Gfx_UnpackScratch+0x1f000	b0
 src/game/core/title.cpp	ConfigScreen_Controller	global	WRest4f	rest_4f::at::kButtons	2	0x903580	-	width	at::kButtons 0x903580 Gfx_UnpackScratch+0x1f000	b0
-src/game/core/title.cpp	ConfigScreen_Controller	global	LRest4f	rest_4f::at::kPressedDword	0	0x7e1bec	-	width	at::kPressedDword 0x7e1bec Input_Pressed	b0
-src/game/core/title.cpp	ConfigScreen_SlideOut	global	BRest4f	rest_4f::at::kCounter	0	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_SlideOut	global	BRest4f	rest_4f::at::kCounter	1	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_SlideOut	global	BRest4f	rest_4f::at::kCounter	2	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_SlideOut	global	BRest4f	rest_4f::at::kCounter	3	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
-src/game/core/title.cpp	ConfigScreen_SlideOut	global	BRest4f	rest_4f::at::kCounter	4	0x929f04	-	no-entry	at::kCounter 0x929f04 -	b0
 src/game/core/title.cpp	Config_DrawRowOptions	global	BRest4f	rest_4f::at::kOptionFirst	0	0x653808	-	no-entry	at::kOptionFirst 0x653808 -	b0
 src/game/core/title.cpp	Config_DrawRowOptions	global	BRest4f	rest_4f::at::kOptionCount	0	0x653810	-	no-entry	at::kOptionCount 0x653810 -	b0
 src/game/core/title.cpp	Config_DrawRowOptions	global	-	rest_4f::at::kOptionRecords	0	0x6536f8	-	no-entry	at::kOptionRecords 0x6536f8 -	b0
@@ -22877,8 +22855,8 @@ src/game/menu/menu.cpp	Menu_DrawMoneyBox	global	At	Menu_PlayTimePieces_addr	0	0x
 src/game/menu/menu.cpp	Menu_DrawMoneyBox	global	At	Menu_PlayTimePieces_addr + 0xc	0	0x6633c0	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Menu_PlayTimePieces_addr - -)	c4-tc
 src/game/menu/menu.cpp	Menu_DrawPlayTime	global	Byte	kClockHours	0	0x9040c8	-	no-entry	kClockHours 0x9040c8 -	b0
 src/game/menu/menu.cpp	Menu_YesNo	global	At	Input_Pressed_addr	0	0x7e1bec	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Input_Pressed_addr - -)	c4-tc
-src/game/menu/menu.cpp	Menu_DrawButtonRow	global	At	Menu_ButtonSets_addr	0	0x66383c	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Menu_ButtonSets_addr - -)	c4-tc
-src/game/menu/menu.cpp	Menu_DrawButtonRow	global	Ptr	menu_windows::at::kVerbPointers	0	0x6637e4	-	pointer-in-integer	at::kVerbPointers 0x6637e4 Menu_VerbPointers	b0
+src/game/menu/menu.cpp	ButtonSetsTable	global	At	Menu_ButtonSets_addr	0	0x66383c	-	ptr	a pointer form: the address is handed on as a pointer, not read or written here (rule 4) (Menu_ButtonSets_addr - -)	c4-tc
+src/game/menu/menu.cpp	ButtonSetsTable	global	Ptr	menu_windows::at::kVerbPointers	0	0x6637e4	-	pointer-in-integer	at::kVerbPointers 0x6637e4 Menu_VerbPointers	b0
 src/game/menu/menu.cpp	Item_BasePrice	raw	At	0x65746A + i * 28	0	0x65746a	-	no-struct	the item tables' records (22, 28, 26, 24 bytes): no records.h struct	c2-scen_ui
 src/game/menu/menu.cpp	Item_BasePrice	raw	At	0x657D80 + i * 26	0	0x657d80	-	no-struct	the item tables' records (22, 28, 26, 24 bytes): no records.h struct	c2-scen_ui
 src/game/menu/menu.cpp	Item_BasePrice	raw	At	0x658466 + i * 24	0	0x658466	-	no-struct	the item tables' records (22, 28, 26, 24 bytes): no records.h struct	c2-scen_ui
