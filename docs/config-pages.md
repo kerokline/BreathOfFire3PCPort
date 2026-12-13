@@ -44,6 +44,10 @@ round fourteen ([`rest_4f.md`](rest_4f.md); the code is in
 | The title menu's third row (`Game_Step` 4, `SaveMenu_Cursor` 2) | QoL, Cheat | 3 | QoL |
 | New Game's options (DIV-0232; `Game_Step` 4, the cursor 0) | Config | Capcom's 2 | Config |
 
+- **The button row** stays centred where the game's two buttons are: each
+  added button moves the row 24 units left (the owner's call, 2026-12-12).
+  The buttons' words are Game (the game's own page), QoL and Cht (the Cheat
+  page; the owner's word, five letters crowd a button).
 - **Top bar.** Left and right step through every button and wrap (the
   original flips between its two). A page's button shows that page; the hand
   stays, on the button that now opens the page left. Up enters the page's

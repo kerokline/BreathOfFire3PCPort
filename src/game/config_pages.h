@@ -60,7 +60,7 @@ unsigned Buttons();
 // Button 2 or 3: the page it opens. A Fatal on another number.
 Page ButtonPage(unsigned button);
 
-// The page's name on its button: "Game" (the game's own page), "QoL", "Cheat".
+// The page's name on its button: "Game" (the game's own page), "QoL", "Cht" (the Cheat page).
 const char* PageName(Page page);
 
 // The banner's line while the hand is on button 2 or 3.

@@ -469,7 +469,7 @@ const char* PageName(Page page) {
     switch (page) {
     case Page::kConfig: return "Game";   // five letters fill a button: "Config" ran past its box (the capture of 2026-12-12)
     case Page::kQol: return "QoL";
-    case Page::kCheat: return "Cheat";
+    case Page::kCheat: return "Cht";   // the owner's word, 2026-12-12: five letters crowd a button
     }
     bof3::Fatal("config_pages: page %u", static_cast<unsigned>(page));
 }

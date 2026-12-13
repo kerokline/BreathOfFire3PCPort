@@ -1119,7 +1119,13 @@ void PagesDrawPanel(int x, int y) {
 
 // ConfigScreen_DrawButtons', with pages: the game's Quit and Init, then a button for
 // each page that is not shown.
+// The row is kept centred where the game's two buttons are (the owner's call,
+// 2026-12-12): each added button moves it half a button's pitch left.
+int PagesButtonsShift() { return 24 * (static_cast<int>(config_pages::Buttons()) - 2); }
+void PagesTopHand() { SH_CALL(Menu_DrawHand)(CursorS() * 48 + 0x76 - PagesButtonsShift(), 0x2A, 0); }
+
 void PagesDrawButtons(int sel, int x, int y) {
+    x -= PagesButtonsShift();
     const char* extra[2] = {nullptr, nullptr};
     const unsigned buttons = config_pages::Buttons();
     for (unsigned b = 2; b < buttons; ++b) extra[b - 2] = config_pages::PageName(config_pages::ButtonPage(b));
@@ -1152,7 +1158,7 @@ void PagesTopBar() {
     else PagesBanner(config_pages::ButtonBanner(cursor));
     SH_CALL(Config_DrawPanel)(0x1C, 0x40);
     SH_CALL(ConfigScreen_DrawButtons)(0xFF, 0x70, 0x26);
-    TopHand();
+    PagesTopHand();
     const U rep = Repeat();
     if (rep & 0x2000) {
         Sound(0x101);
@@ -1193,7 +1199,7 @@ void PagesTopBar() {
         if (at == 1) {
             Sound(0x104);
             SH_CALL(ConfigScreen_DrawButtons)(1, 0x70, 0x26);
-            TopHand();
+            PagesTopHand();
             if (config_pages::Now() == config_pages::Page::kConfig) SetDefaults();
             else config_pages::Defaults();
             return;
