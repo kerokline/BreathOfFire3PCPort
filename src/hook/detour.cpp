@@ -427,7 +427,8 @@ bool g_early_closed = false;
 }  // namespace
 
 // detour.h: the same answer as CodeOff, without counting the name as asked
-// for (the caller asks during play, after InjectReport).
+// for. A start-up question: WantsOriginal's list is 8 KB of stack, so a caller
+// keeps the answer (cheats.cpp) and does not ask during play.
 const char* CodeNameOff(const char* name) {
     return WantsOriginal(name) ? "BOF3X_ORIGINAL" : WantsOff(name) ? "BOF3X_OFF" : nullptr;
 }

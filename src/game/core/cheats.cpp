@@ -112,6 +112,8 @@ bool g_learn = false;
 std::uint32_t g_faerie = 1;
 bool g_learn_mod = false;    // DIV-0244's behaviour holds the learn switch on (Cheats_Refused)
 bool g_faerie_mod = false;   // DIV-0245's behaviour is on (Cheats_FaerieModOn)
+bool g_steal_off = false;    // the code name Cheat_StealAlways is turned off: asked once, at the start (the
+                             // question reads the list into 8 KB of stack, too much for a call during play)
 // The roll masks: the imm32 at kPilferMaskImm / kStealMaskImm in this build -
 // 0xFF, or 0 once DIV-0046's patch goes in. Values of ours, never read from
 // the code (docs/operand-store.md); hosted, Operands_Check compares them.
@@ -171,6 +173,7 @@ void Cheats_Inject() {
     const bool learn_env = Flag("BOF3X_LEARN");
     g_learn = learn_env || bof3::BehaviourOn(bof3::behaviours::Id::ExamineAlwaysLearns);
     g_learn_mod = bof3::BehaviourOn(bof3::behaviours::Id::ExamineAlwaysLearns);
+    g_steal_off = bof3::CodeNameOff("Cheat_StealAlways") != nullptr;
     if (g_learn)
         bof3::Log("DIV-0226    a member that watches an enemy always learns its skill (%s)",
                   learn_env ? "BOF3X_LEARN" : "DIV-0244, the behaviour ExamineAlwaysLearns");
@@ -259,7 +262,7 @@ const char* Cheats_Refused(Cheat cheat) {
         // Hosted, the cheat is six bytes in each of Capcom's two rolls, written
         // once at the start; here the two masks are values of ours.
         if (!bof3::IsExeHost()) return "the hosted build patches Capcom's steal rolls at the start";
-        if (bof3::CodeNameOff("Cheat_StealAlways")) return "Cheat_StealAlways is turned off (BOF3X_OFF)";
+        if (g_steal_off) return "Cheat_StealAlways is turned off (BOF3X_OFF)";
     }
     return nullptr;
 }
