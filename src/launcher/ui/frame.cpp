@@ -46,12 +46,11 @@ constexpr SubPage kSubPages[] = {
     {1, "Shoulders, Start and Select", nullptr, ControlsPage2},
     {1, "Function keys", nullptr, FnKeysPage},
     {2, nullptr, nullptr, MusicPage},
-    {3, "Graphics and audio", nullptr, VersionsGraphicsPage},
-    {3, "Data", nullptr, VersionsDataPage},
+    {3, "Release Differences", nullptr, VersionsPage},
     {3, "Cheats", "Page 1", CheatsPage1},
     {3, "Cheats", "Page 2", CheatsPage2},
     {3, "Cheats", "Page 3", CheatsPage3},
-    {3, "Solo character", nullptr, SoloPage},
+    {3, "Game Modes", nullptr, SoloPage},
     {3, "Achievements", nullptr, AchievementsPage},
     {4, "Data", nullptr, ModsPage},
     {4, "Extras", "Page 1", ExtrasPage},
@@ -138,7 +137,7 @@ FrameAsk Configure(FrameState& state, Pages& pages) {
         if (Pressed(Press::kBack)) pages.satpixie_open = false;
         return FrameAsk::kNone;
     }
-    // The RetroAchievements account, from Achievements' Account...: the same
+    // The RetroAchievements account, from Achievements' Configure...: the same
     // way. Escape and the pad's circle close it as its Close.
     if (pages.retro_open) {
         AreaBegin("##retro", kMargin, kTabsY, kPictureW - 2 * kMargin, kPictureH - kTabsY - kBottom);

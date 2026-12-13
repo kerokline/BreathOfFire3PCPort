@@ -185,7 +185,7 @@ struct Config {
     // BOF3X_OFF it is given). Empty (the default): no champion. Kept as
     // written, as on= is: a value that is no champion reaches the game, which
     // stops and names it. The mode and its option are behaviours in on= (the
-    // Solo character page's two boxes edit that line, ConfigBehaviourEdit).
+    // Game Modes page's two boxes edit that line, ConfigBehaviourEdit).
     std::string solo_champion;
     // DIV-0157 as amended 2026-11-11 (docs/disc-patch-round.md 4): the ids of
     // the installed mods the player turned off on the Mods tab (the check box
@@ -625,7 +625,7 @@ inline constexpr SoloChampion kSoloChampions[] = {
 };
 // The place of `id` in kSoloChampions, or -1 (an empty id, or one that is no champion).
 int ConfigSoloChampionIndex(const std::string& id);
-// What the Solo character page shows for `cfg` (on=, off=, solo.champion=):
+// What the Game Modes page shows for `cfg` (on=, off=, solo.champion=):
 // each box as on= asks for it; whether the mode's box can be changed (greyed
 // when `known`, the release's behaviours - null: ConfigBehavioursKnown - lacks
 // either name, or off= turns SoloCharacter off); whether the champion can be
@@ -864,7 +864,7 @@ std::string ConfigRubyPlayable(const std::wstring& game_dir, const std::string& 
 //
 // PSP alone also sets settings (PresetPlan::sets, the owner's calls of
 // 2026-11-23): wide=1, the 16:9 picture; each of the three suites at the PSP's
-// side, as the Graphics and audio and the Data pages write that choice
+// side, as the Release Differences page writes that choice
 // (SuitesOptEdit, SuitesPspEdit: opt= and psp=); and music=psp. A suite or
 // the music this install cannot play is left as it is and listed "not on this
 // install"; a setting whose variable the environment has is kept.

@@ -483,7 +483,7 @@ std::string ConfigText(const Config& cfg) {
     out += "# adds the behaviours it needs. A name that off= also gives stays off. Empty: only the mods' behaviours.\r\n";
     out += "# If a name is not a behaviour of this release, the game stops and shows a message\r\n";
     out += "on=" + cfg.on + "\r\n";
-    out += "# the solo character's champion (Game Options, Solo character; docs/solo-character-round.md):\r\n";
+    out += "# the solo character's champion (Game Options, Game Modes; docs/solo-character-round.md):\r\n";
     out += "# ryu | nina | garr | rei | momo | peco, or empty for none. The game gets it (BOF3X_SOLO) only\r\n";
     out += "# while on= turns on SoloCharacter. A save keeps the champion that the game wrote into it first\r\n";
     out += "solo.champion=" + cfg.solo_champion + "\r\n";
@@ -555,7 +555,7 @@ std::string ConfigText(const Config& cfg) {
     out += "# and each mod that changes more than text (their lines stay as they are) and makes a new game a ranked\r\n";
     out += "# run, only while achievements is recomp and can be used | 0\r\n";
     out += std::string("ranked=") + (cfg.ranked ? "1" : "0") + "\r\n";
-    out += "# notices (Game Options, Achievements, Show notices): where the game shows a notice during play (an\r\n";
+    out += "# notices (Game Options, Achievements, Configure..., Show notices): where the game shows a notice during play (an\r\n";
     out += "# unlock, a message from RetroAchievements): bottom-left | bottom-right | top-left | top-right | off\r\n";
     out += "# (no notice and no sound)\r\n";
     out += std::string("notices=") + kNoticePlaceWords[static_cast<int>(cfg.notices)] + "\r\n";
@@ -2156,7 +2156,7 @@ void PresetSetIni(PresetPlan& plan, const std::string& key, const std::string& v
     plan.ini.emplace_back(key, value);
 }
 
-// The three suites for this install, as the Graphics and audio and the Data
+// The three suites for this install, as the Release Differences
 // pages evaluate them (page_versions.cpp SuitesRefresh), over the cache the
 // settings name; `opt` the opt= they start from.
 std::vector<SuiteState> PresetSuites(const std::wstring& game_dir, const Config& cfg, const std::string& language,

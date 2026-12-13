@@ -1,7 +1,9 @@
-// Game Options: Graphics and audio, and Data - the three suites (launcher.rc
-// IDD_PAGE_VERSIONS, IDD_PAGE_VERSIONS2; docs/launcher-suites.md).
-// config_dialog.cpp's SuitesRefresh, SuiteRadioClicked and the suites' part of
-// ReadBack, less the windows. The texts are the Win32 pages', word for word.
+// Game Options, Release Differences: the three suites (docs/launcher-suites.md;
+// the Win32 launcher's two pages IDD_PAGE_VERSIONS and IDD_PAGE_VERSIONS2,
+// "Graphics and audio" and "Data", as one page since 2026-12-12, the owner's
+// call). config_dialog.cpp's SuitesRefresh, SuiteRadioClicked and the suites'
+// part of ReadBack, less the windows. The texts are the Win32 pages', word for
+// word.
 //
 // Graphics, audio and data, each the PlayStation's version or the PSP's
 // (recipes/suites.toml). Every suite is shown whatever the install; a side the
@@ -28,6 +30,7 @@ struct Boxes {
     std::string note;                 // the line under the box's title (IDC_SUITENOTE)
     std::vector<std::string> labels;  // "Graphics:"
     std::vector<std::string> why;     // each suite's reason line (kSuiteWhy)
+    std::string shared;               // the reason that two or more suites have, said once under the note
     unsigned stamp = 0;
 };
 Boxes g_boxes;
@@ -72,6 +75,23 @@ void SuitesRefresh(Pages& p) {
 
     b.labels.assign(p.suites.size(), std::string());
     b.why.assign(p.suites.size(), std::string());
+    // Why a side is grey, for each suite. The same words for each suite that
+    // has any are said once, under the note (the owner, 2026-12-12: one page,
+    // and no scroll where that can be).
+    std::vector<std::wstring> side(p.suites.size());
+    std::wstring shared;
+    int with_side = 0;
+    bool alike = true;
+    for (std::size_t i = 0; i < p.suites.size(); ++i) {
+        const SuiteState& s = p.suites[i];
+        if (!s.psx_enabled && !s.psx_why.empty()) side[i] += s.psx_why + L" ";
+        if (!s.psp_enabled && !s.psp_why.empty() && s.psp_why != s.psx_why) side[i] += s.psp_why + L" ";
+        if (side[i].empty()) continue;
+        if (with_side++ == 0) shared = side[i];
+        else if (side[i] != shared) alike = false;
+    }
+    if (with_side < 2 || !alike) shared.clear();
+    b.shared = PagesText(shared.empty() ? shared : shared.substr(0, shared.size() - 1));
     for (std::size_t i = 0; i < p.suites.size(); ++i) {
         const SuiteState& s = p.suites[i];
         b.labels[i] = PagesText(std::wstring(s.info->label) + L":");
@@ -87,28 +107,28 @@ void SuitesRefresh(Pages& p) {
             if (it == notes.end()) notes.emplace_back(m.note, m.info->label);
             else it->second += std::wstring(L", ") + m.info->label;
         }
+        // A suite with a grey side shows that reason alone: each grey member
+        // has its own reason where the pointer rests on it.
         std::wstring why;
-        if (!s.psx_enabled && !s.psx_why.empty()) why += s.psx_why + L" ";
-        if (!s.psp_enabled && !s.psp_why.empty() && s.psp_why != s.psx_why) why += s.psp_why + L" ";
+        if (shared.empty()) why += side[i];
         if (shown < 0) why += L"bof3x.ini (opt=, psp=) sets part of this group. Select a version to change it. ";
-        for (const auto& [n, who] : notes) why += who + L": " + n + L". ";
+        if (side[i].empty())
+            for (const auto& [n, who] : notes) why += who + L": " + n + L". ";
         if (!why.empty()) why.pop_back();
         b.why[i] = PagesText(why);
     }
 }
 
-// The member lines' places in dialog units, from the suite's label line:
-// two columns, three rows on Graphics (its reason line three lines high,
-// since the demo's badge members, DIV-0249), two on audio, three on Data.
-struct MemberPlace {
-    float x, dy;
-};
-constexpr MemberPlace kMemberPlaces[] = {{16, 11}, {138, 11}, {16, 20}, {138, 20}, {16, 29}, {138, 29}};
+// The page's box and its texts, in dialog units. The box is as wide as the
+// page less its scroll bar; a suite's members are in three columns under its
+// label line, and its reason line under them is as high as its text.
+constexpr float kBoxW = 338, kTextX = 16, kTextW = kBoxW - kTextX - 8, kMemberRow = 9, kSuiteGap = 7;
+constexpr float kMemberX[] = {16, 123, 230};
 
-// Suite `i` with its label line at `y` dialog units in the group, and its
-// reason line `why_y` below that line, `why_h` high.
-void SuiteRows(Pages& p, std::size_t i, float y, float why_y, float why_h) {
-    if (i >= p.suites.size()) return;
+// Suite `i` with its label line at `y` dialog units in the group. Returns the
+// line for the suite after it.
+float SuiteRows(Pages& p, std::size_t i, float y) {
+    if (i >= p.suites.size()) return y;
     const SuiteState& s = p.suites[i];
     const Boxes& b = g_boxes;
     Place(Dx(8), Dy(y));
@@ -132,16 +152,22 @@ void SuiteRows(Pages& p, std::size_t i, float y, float why_y, float why_h) {
         choice = 1;
 
     // The members, grey when the PSP's version cannot play them here.
-    for (std::size_t k = 0; k < s.members.size() && k < std::size(kMemberPlaces); ++k) {
+    const std::size_t columns = std::size(kMemberX);
+    for (std::size_t k = 0; k < s.members.size(); ++k) {
         const SuiteMemberState& m = s.members[k];
         const std::string note = PagesText(m.note);
-        Place(Dx(kMemberPlaces[k].x), Dy(y + kMemberPlaces[k].dy));
+        Place(Dx(kMemberX[k % columns]), Dy(y + 11 + kMemberRow * static_cast<float>(k / columns)));
         if (!m.available) Grey(note.c_str());
         Label(PagesText(m.info->label).c_str());
     }
-    Place(Dx(16), Dy(y + why_y));
-    Size(Dx(244), Dy(why_h));
-    Label(b.why[i].c_str());
+    y += 11 + kMemberRow * static_cast<float>((s.members.size() + columns - 1) / columns);
+    if (!b.why[i].empty()) {
+        Place(Dx(kTextX), Dy(y + 1));
+        Size(Dx(kTextW));
+        Label(b.why[i].c_str());
+        y += 1 + LabelHeight(b.why[i].c_str(), Dx(kTextW)) / Dy(1);
+    }
+    return y + kSuiteGap;
 }
 
 }  // namespace
@@ -167,21 +193,31 @@ void VersionsApply(Pages& p) {
     cfg.psp = SuitesPspEdit(cfg.psp, p.suites, p.choice);   // DIV-0108: the code members
 }
 
-void VersionsGraphicsPage(Pages& p) {
+// The three suites, one under the other. The box is as high as its rows: the
+// page scrolls where an install's reason lines are long (ui.h AreaBegin).
+void VersionsPage(Pages& p) {
     SuitesRefresh(p);
-    GroupBegin("PlayStation or PSP version", 0, 0, Dx(263), Dy(176));
+    const Boxes& b = g_boxes;
+    const float note_h = LabelHeight(b.note.c_str(), Dx(kBoxW - 16)) / Dy(1);
+    const float shared_h = b.shared.empty() ? 0 : 2 + LabelHeight(b.shared.c_str(), Dx(kBoxW - 16)) / Dy(1);
+    const float first = 12 + note_h + shared_h + 4;
+    float h = first;
+    for (std::size_t i = 0; i < p.suites.size(); ++i) {
+        const std::size_t columns = std::size(kMemberX);
+        h += 11 + kMemberRow * static_cast<float>((p.suites[i].members.size() + columns - 1) / columns) + kSuiteGap;
+        if (!g_boxes.why[i].empty()) h += 1 + LabelHeight(g_boxes.why[i].c_str(), Dx(kTextW)) / Dy(1);
+    }
+    GroupBegin("PlayStation or PSP version", 0, 0, Dx(kBoxW), Dy(h));
     Place(Dx(8), Dy(12));
-    Size(Dx(248), Dy(18));
-    Label(g_boxes.note.c_str());
-    SuiteRows(p, 0, 34, 39, 27);
-    SuiteRows(p, 1, 104, 30, 36);
-    GroupEnd();
-}
-
-void VersionsDataPage(Pages& p) {
-    SuitesRefresh(p);
-    GroupBegin("PlayStation or PSP version##data", 0, 0, Dx(263), Dy(104));
-    SuiteRows(p, 2, 14, 39, 45);
+    Size(Dx(kBoxW - 16));
+    Label(b.note.c_str());
+    if (!b.shared.empty()) {
+        Place(Dx(8), Dy(12 + note_h + 2));
+        Size(Dx(kBoxW - 16));
+        Label(b.shared.c_str());
+    }
+    float y = first;
+    for (std::size_t i = 0; i < p.suites.size(); ++i) y = SuiteRows(p, i, y);
     GroupEnd();
 }
 

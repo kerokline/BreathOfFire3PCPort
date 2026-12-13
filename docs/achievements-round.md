@@ -932,7 +932,7 @@ the game: `bottom-left` (the default), `bottom-right`, `top-left`,
 | The corners | `Overlay` in `src/game/notice/notice_draw.cpp` |
 | RetroAchievements with notices off | `RetroNotice` in `src/game/achievements/achievements.cpp` |
 | The launcher: the key, the ini's comment, the hand-over (only when not the default; an environment's value wins) | `ConfigLoad`, `ConfigSave`, `ConfigApplyEnvironment`, `IniVariable` in `src/launcher/config.cpp` |
-| The page: "Show notices:" and a list, under RetroAchievements, grey unless RetroAchievements is the choice and can be used | `src/launcher/ui/page_achievements.cpp` (the group is 14 units taller; Recomp Achievements and Ranked moved down) |
+| The page: "Show notices:" and a list, grey unless RetroAchievements is the choice. First built under RetroAchievements on the Achievements page; moved the same day (the owner's call) to the screen that the page's button shows, in a "Notices" box under the account. The button is now "Configure...", not "Account..." | `RetroAccountPage` in `src/launcher/ui/page_achievements.cpp` |
 | The ledger | DIV-0256 and DIV-0257: `Switch: ini:notices=off`, `Player: yes`. `Default: off` as before, so no preset sets the key |
 
 **The page's words (STE).** The label "Show notices:"; the list "Bottom
