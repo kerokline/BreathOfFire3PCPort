@@ -478,6 +478,34 @@ void TestSuites() {
     Check(Member(Suite(v, "data"), "psp-names-en-150").note.empty(), "under en-US the renames play, no note");
     Check(bof3x::SuitesOptEdit("psp-art,psp-tiles,area4-walls", walls, v, {0, -1, -1}) == "area4-walls",
           "back to the PlayStation's graphics: the walls stay");
+
+    // 3a. The owner's case of 2026-12-12: US and Japanese PlayStation discs and
+    // the European PSP disc, Japanese played, the PSP's data chosen. The PSP's
+    // Japanese renames need a disc the install has not: the suite is offered
+    // without them, and the PlayStation's Japanese text stays (the English
+    // renames are written, and the engine plays a text layer only under its
+    // own language: dat_load.cpp, SamePrimaryLanguage).
+    {
+        const char manifest[] =
+            "[meta]\ntarget = \"pc-zh\"\n\n[build]\nbase_policy = \"psx\"\nexe_tables_from = [\"psx-us\"]\n\n"
+            "[[source]]\nbuild = \"psx-us\"\npath = \"us.cue\"\n\n[[source]]\nbuild = \"psx-jp\"\npath = \"jp.cue\"\n\n"
+            "[[source]]\nbuild = \"psp-eu\"\npath = \"eu.iso\"\n";
+        const std::vector<std::string> built{"psp-tables", "psp-names-en-150", "psp-ryu-forms"};
+        const auto w = bof3x::SuitesEvaluate(Inputs(manifest, built, "ja-JP", "", walls));
+        const bof3x::SuiteState& dj = Suite(w, "data");
+        Check(dj.psx_enabled && dj.psp_enabled, "US + JP PlayStation + PSP-EU, Japanese: the PSP's data is offered");
+        Check(!Member(dj, "psp-names-ja-JP").available && Narrow(Member(dj, "psp-names-ja-JP").note) == "needs psp-jp",
+              "  the Japanese renames need psp-jp", Narrow(Member(dj, "psp-names-ja-JP").note));
+        Check(Narrow(Member(dj, "psp-names-en-150").note) == "only with English text",
+              "  the English renames play only with English text", Narrow(Member(dj, "psp-names-en-150").note));
+        Check(Member(dj, "psp-tables").available && Member(dj, "psp-ryu-forms").available &&
+                  Member(dj, "psp-duel-loss").available && Member(dj, "psp-myria-item").available,
+              "  the tables, Ryu's forms and the two battle rules play");
+        Check(bof3x::SuitesOptEdit("", walls, w, {-1, -1, 1}) == "psp-tables,psp-names-en-150,psp-ryu-forms,area4-walls",
+              "  the PSP's data writes the layers the install has", bof3x::SuitesOptEdit("", walls, w, {-1, -1, 1}));
+        Check(bof3x::SuitesPspEdit("", w, {-1, -1, 1}) == "duel-loss,myria-item", "  and both battle rules",
+              bof3x::SuitesPspEdit("", w, {-1, -1, 1}));
+    }
     Check(bof3x::SuitesOptEdit("psp-art,psp-tiles", walls, v, {0, -1, -1}) == "none",
           "the PlayStation's graphics over a list without the walls: none");
     // A list from the PSP extras boxes: one layer of the suite is a partial suite, kept as written.

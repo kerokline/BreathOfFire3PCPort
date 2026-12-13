@@ -189,7 +189,7 @@ void AchievementsPage(Pages& p) {
     AchievementsRefresh(p);
     const AchievementsState& s = b.state;
 
-    GroupBegin("Achievements", 0, 0, Dx(286), Dy(190));
+    GroupBegin("Achievements", 0, 0, Dx(286), Dy(176));
     Place(Dx(7), Dy(12));
     Radio("No achievements##none", &b.choice, static_cast<int>(Achievements::kNone));
 
@@ -223,44 +223,32 @@ void AchievementsPage(Pages& p) {
     Place(Dx(226), Dy(51));
     Size(Dx(54), Dy(12));
     if (!s.retro_enabled) Grey(b.retro_why.c_str());
-    if (Button("Account...##ra") && s.retro_enabled) p.retro_open = true;
+    if (Button("Configure...##ra") && s.retro_enabled) p.retro_open = true;
     Place(Dx(19), Dy(66));
     Size(Dx(262));
     Label(a.disc_why.c_str());
 
-    // The notices' corner, or off (notices=; achievements-round.md D-4).
-    // Only RetroAchievements has notices: grey unless it is the choice.
-    const bool notices_enabled = s.retro_enabled && b.choice == static_cast<int>(Achievements::kRetro);
-    Place(Dx(19), Dy(82));
-    Size(Dx(56));
-    if (!notices_enabled) Grey(kNoticesWhy);
-    Label("Show notices:");
-    Place(Dx(77), Dy(80));
-    Size(Dx(70));
-    if (!notices_enabled) Grey(kNoticesWhy);
-    Combo("notices", &b.notices, kNoticeItems);
-
-    Place(Dx(7), Dy(98));
+    Place(Dx(7), Dy(84));
     if (!s.recomp_enabled) Grey(b.recomp_why.c_str());
     Radio("Recomp Achievements##recomp", &b.choice, static_cast<int>(Achievements::kRecomp));
-    Place(Dx(19), Dy(110));
+    Place(Dx(19), Dy(96));
     Size(Dx(262));
     if (!s.recomp_enabled) Grey(b.recomp_why.c_str());
     Label("Uses the achievements of this version of the game. RecompLauncher records the unlocks.");
 
     // Ranked, under Recomp Achievements (the owner's call 2 of 2026-12-09).
     const bool ranked_enabled = RankedEnabled(b, s.recomp_enabled);
-    Place(Dx(19), Dy(128));
+    Place(Dx(19), Dy(114));
     if (!ranked_enabled) Grey(kRankedWhy);
     Check("Ranked run##ranked", &b.ranked);
-    Place(Dx(31), Dy(140));
+    Place(Dx(31), Dy(126));
     Size(Dx(250));
     if (!ranked_enabled) Grey(kRankedWhy);
     Label("Turns off all cheats, the extras that change play, and each mod that changes more than text. A new game "
           "that you start with this on is a ranked run. Only a ranked run can go on the leaderboards.");
     p.ranked_on = b.ranked && ranked_enabled;
 
-    Place(Dx(7), Dy(166));
+    Place(Dx(7), Dy(152));
     Size(Dx(274));
     std::string why = b.retro_why;
     if (!b.recomp_why.empty()) why += (why.empty() ? "" : "\n") + b.recomp_why;
@@ -278,7 +266,7 @@ void RetroAccountPage(Pages& p) {
     const char* const busy_why = "Wait until the launcher has the answer.";
 
     Place(0, 0);
-    Label("RetroAchievements account");
+    Label("RetroAchievements");
 
     GroupBegin("Account token", 0, Dy(12), Dx(350), Dy(112));
     Place(Dx(7), Dy(12));
@@ -328,7 +316,22 @@ void RetroAccountPage(Pages& p) {
     Label(a.said.c_str());
     GroupEnd();
 
-    Place(0, Dy(130));
+    // The notices' corner, or off (notices=; achievements-round.md D-4).
+    // Only RetroAchievements has notices: grey unless it is the choice on the
+    // Achievements page.
+    const bool notices_enabled = g_boxes.choice == static_cast<int>(Achievements::kRetro);
+    GroupBegin("Notices", 0, Dy(130), Dx(350), Dy(30));
+    Place(Dx(7), Dy(14));
+    Size(Dx(56));
+    if (!notices_enabled) Grey(kNoticesWhy);
+    Label("Show notices:");
+    Place(Dx(65), Dy(12));
+    Size(Dx(70));
+    if (!notices_enabled) Grey(kNoticesWhy);
+    Combo("notices", &g_boxes.notices, kNoticeItems);
+    GroupEnd();
+
+    Place(0, Dy(166));
     Size(Dx(290));
     Label("Powered by RetroAchievements (retroachievements.org).");
 

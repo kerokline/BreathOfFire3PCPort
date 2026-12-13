@@ -58,7 +58,7 @@ struct Pages {
     bool applied = false;
     // Settings' Options...: SatPixie's options are shown in place of the tabs' page.
     bool satpixie_open = false;
-    // Achievements' Account...: the RetroAchievements account is shown in place of the tabs' page.
+    // Achievements' Configure...: the RetroAchievements account is shown in place of the tabs' page.
     bool retro_open = false;
     // A Controls cell was used: the bind capture is shown in place of the tabs' page.
     bool capture_open = false;
@@ -130,18 +130,17 @@ void NewGamePage(Pages& p);
 void MusicOpen(Pages& p);
 void MusicApply(Pages& p);
 void MusicPage(Pages& p);
-// Game Options: Graphics and audio, and Data - the three suites (page_versions.cpp).
+// Game Options, Release Differences: the three suites on one page (page_versions.cpp).
 void VersionsOpen(Pages& p);
 void VersionsApply(Pages& p);
-void VersionsGraphicsPage(Pages& p);
-void VersionsDataPage(Pages& p);
+void VersionsPage(Pages& p);
 // Game Options, Cheats, three pages (page_cheats.cpp); grey while Pages::ranked_on.
 void CheatsOpen(Pages& p);
 void CheatsApply(Pages& p);
 void CheatsPage1(Pages& p);
 void CheatsPage2(Pages& p);
 void CheatsPage3(Pages& p);
-// Game Options, Solo character (page_solo.cpp).
+// Game Options, Game Modes: the solo character (page_solo.cpp).
 void SoloOpen(Pages& p);
 void SoloApply(Pages& p);
 void SoloPage(Pages& p);
@@ -149,7 +148,8 @@ void SoloPage(Pages& p);
 void AchievementsOpen(Pages& p);
 void AchievementsApply(Pages& p);
 void AchievementsPage(Pages& p);
-// The RetroAchievements account, shown from Achievements' Account... (page_achievements.cpp).
+// The RetroAchievements account, and the notices' place, shown from Achievements' Configure...
+// (page_achievements.cpp).
 void RetroAccountPage(Pages& p);
 // Data: the cache folder (page_data.cpp).
 void DataOpen(Pages& p);
