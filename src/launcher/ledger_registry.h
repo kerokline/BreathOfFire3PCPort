@@ -71,7 +71,7 @@ struct Entry {
     std::uint8_t languages;        // kLang* bits, or kLangAny
 };
 
-inline constexpr std::size_t kSwitchCount = 244;
+inline constexpr std::size_t kSwitchCount = 246;
 inline constexpr Switch kSwitches[kSwitchCount] = {
     {SwitchForm::Name, "Save_WriteFile", 0, 14},   // DIV-0002
     {SwitchForm::Name, "File_OpenWrite", 0, 14},   // DIV-0003
@@ -316,6 +316,8 @@ inline constexpr Switch kSwitches[kSwitchCount] = {
     {SwitchForm::Name, "SongStartsQuiet", 0, 15},   // DIV-0250
     {SwitchForm::Ini, "ini:api=d3d11", 4, 3},   // DIV-0251
     {SwitchForm::Ini, "ini:ranked=1", 4, 6},   // DIV-0255
+    {SwitchForm::Ini, "ini:notices=off", 4, 7},   // DIV-0256
+    {SwitchForm::Ini, "ini:notices=off", 4, 7},   // DIV-0257
     {SwitchForm::Name, "ConfigPages", 0, 11},   // DIV-0258
 };
 
@@ -832,11 +834,11 @@ inline constexpr Entry kEntries[kEntryCount] = {
     {255, "Ranked runs: a mark, a frame count and a keyed tag in the save",
      Tier::Sensible, State::Active, 0, 242, 1, false, Player::Yes, 0, kLangAny},
     {256, "Notices on the window: an achievement's card, a line, a mark",
-     Tier::Extension, State::Active, 0, 243, 0, false, Player::Never, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 243, 1, false, Player::Yes, 0, kLangAny},
     {257, "A sound when an achievement's card comes on",
-     Tier::Extension, State::Active, 0, 243, 0, false, Player::Never, 0, kLangAny},
+     Tier::Extension, State::Active, 0, 244, 1, false, Player::Yes, 0, kLangAny},
     {258, "Two options pages on the Config screen, QoL and Cheat, changed during play",
-     Tier::Extension, State::Active, 0, 243, 1, true, Player::Yes, 0, kLangEnUs | kLangEn150 | kLangFrFr | kLangDeDe},
+     Tier::Extension, State::Active, 0, 245, 1, true, Player::Yes, 0, kLangEnUs | kLangEn150 | kLangFrFr | kLangDeDe},
 };
 
 // The switches of one entry.

@@ -33,8 +33,12 @@
 // (retroachievements.json), which the game reads at its start.
 #include "launcher/ui/pages.h"
 
+#include <string>
+#include <vector>
+
 #include "common/cache_manifest.h"
 #include "common/home.h"
+#include "common/notice_place.h"
 #include "launcher/start.h"
 #include "launcher/ui/tool_run.h"
 #include "launcher/ui/ui.h"
@@ -45,11 +49,15 @@ namespace bof3x::ui {
 namespace {
 
 const char kRankedWhy[] = "Ranked needs Recomp Achievements.";
+const char kNoticesWhy[] = "Only RetroAchievements shows notices.";
+// kNoticePlaceWords' order.
+const std::vector<std::string> kNoticeItems = {"Bottom left", "Bottom right", "Top left", "Top right", "Off"};
 
 struct Boxes {
     int choice = 0;   // Achievements' order: kNone, kRetro, kRecomp
     int opened = 0;   // the choice the page opened with (the setting in use)
     bool ranked = false;
+    int notices = 0;   // NoticePlace's order
     AchievementsState state;
     std::string retro_why, recomp_why;
     unsigned stamp = 0;
@@ -162,6 +170,7 @@ void AchievementsOpen(Pages& p) {
     const bool session = RecompSession();
     g_boxes.choice = g_boxes.opened = static_cast<int>(ConfigAchievementsEffective(*p.cfg, session));
     g_boxes.ranked = p.cfg->ranked;
+    g_boxes.notices = static_cast<int>(p.cfg->notices);
     // Recomp Achievements' state does not follow the sources: no manifest is read here.
     p.ranked_on = g_boxes.ranked && RankedEnabled(g_boxes, ConfigAchievementsState({}, session).recomp_enabled);
 }
@@ -172,6 +181,7 @@ void AchievementsApply(Pages& p) {
         p.cfg->achievements_chosen = true;
     }
     p.cfg->ranked = g_boxes.ranked;
+    p.cfg->notices = static_cast<NoticePlace>(g_boxes.notices);
 }
 
 void AchievementsPage(Pages& p) {
@@ -213,7 +223,7 @@ void AchievementsPage(Pages& p) {
     Place(Dx(226), Dy(51));
     Size(Dx(54), Dy(12));
     if (!s.retro_enabled) Grey(b.retro_why.c_str());
-    if (Button("Account...##ra") && s.retro_enabled) p.retro_open = true;
+    if (Button("Configure...##ra") && s.retro_enabled) p.retro_open = true;
     Place(Dx(19), Dy(66));
     Size(Dx(262));
     Label(a.disc_why.c_str());
@@ -256,7 +266,7 @@ void RetroAccountPage(Pages& p) {
     const char* const busy_why = "Wait until the launcher has the answer.";
 
     Place(0, 0);
-    Label("RetroAchievements account");
+    Label("RetroAchievements");
 
     GroupBegin("Account token", 0, Dy(12), Dx(350), Dy(112));
     Place(Dx(7), Dy(12));
@@ -306,7 +316,22 @@ void RetroAccountPage(Pages& p) {
     Label(a.said.c_str());
     GroupEnd();
 
-    Place(0, Dy(130));
+    // The notices' corner, or off (notices=; achievements-round.md D-4).
+    // Only RetroAchievements has notices: grey unless it is the choice on the
+    // Achievements page.
+    const bool notices_enabled = g_boxes.choice == static_cast<int>(Achievements::kRetro);
+    GroupBegin("Notices", 0, Dy(130), Dx(350), Dy(30));
+    Place(Dx(7), Dy(14));
+    Size(Dx(56));
+    if (!notices_enabled) Grey(kNoticesWhy);
+    Label("Show notices:");
+    Place(Dx(65), Dy(12));
+    Size(Dx(70));
+    if (!notices_enabled) Grey(kNoticesWhy);
+    Combo("notices", &g_boxes.notices, kNoticeItems);
+    GroupEnd();
+
+    Place(0, Dy(166));
     Size(Dx(290));
     Label("Powered by RetroAchievements (retroachievements.org).");
 

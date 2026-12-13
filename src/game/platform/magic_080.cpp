@@ -684,8 +684,8 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
             if (g_speed != 1) bof3::Log("DIV-0048    speed x%d from the start (BOF3X_SPEED)", g_speed);
         }
     }
+    bof3::Notice_Start();         // achievements-round.md D-1, D-4: BOF3X_NOTICES and BOF3X_NOTICE_TEST, once; before a poster starts
     bof3::Achievements_Start();   // IDEAS I76: BOF3X_ACHIEVEMENTS, once; only in our WinMain, as the frame's call is
-    bof3::Notice_Start();         // achievements-round.md D-1: BOF3X_NOTICE_TEST, once
 
     if (!bof3::orig::Disc_Probe(StrWinMain(::bof3::Img(kStrCapcomAvi.v)), StrWinMain(::bof3::Img(kStrBof3Exe.v)))) {
         // DIVERGENCE DIV-0100: the probe's local test is CAPCOM.AVI in the

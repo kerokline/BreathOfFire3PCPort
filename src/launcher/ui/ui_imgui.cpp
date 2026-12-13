@@ -843,6 +843,11 @@ void Label(const char* text) {
     if (p.w > 0) ImGui::PopTextWrapPos();
 }
 
+float LabelHeight(const char* text, float w) {
+    if (!text || !*text) return 0;
+    return ImGui::CalcTextSize(text, nullptr, false, w > 0 ? S(w) : -1.0f).y / S(1);
+}
+
 void ReadText(const char* label, const std::string& text) {
     Placed p;
     ImGui::PushID(label);

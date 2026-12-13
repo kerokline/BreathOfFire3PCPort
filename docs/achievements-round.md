@@ -639,7 +639,7 @@ gets.
 | D-1 | **Built 2026-12-12** ("D-1 as built", below). The notice queue: kinds, times in real seconds, a burst joined into one line; a test switch (`BOF3X_NOTICE_TEST`) that feeds a list of fake notices with no server | Each D1 kind goes through the queue in the log, in order, with its times |
 | D-2 | **Built 2026-12-12** ("D-2 as built", below; Linux, Android and full screen not seen). The draw step after the scale step, on each renderer: one textured quad (the badge), text in Droid Sans, a panel behind it | Each kind drawn from the test switch on each renderer, windowed and full screen, at each scale |
 | D-3 | **Built 2026-12-12** ("D-3 as built", below; changed that day: the game fetches in play, not the account run). The badges (D4): the account run's fetch and the cache, the 15-second limits and the page's hold, then the card's read | A sign-in on a `psx-us` install leaves 192 files; a card shows its badge; a missing file shows the star; a server that does not answer (`test_ra`'s pretend server, held) frees the page in 20 seconds with the line above |
-| D-4 | The setting (off, the corner) on the launcher's page, the ledger entry, our own lines in STE | `config_tests` passes; the entry is in `DIVERGENCE.md` |
+| D-4 | **Built 2026-12-12** ("D-4 as built", below; branch `feat/notice-setting`). The setting (off, the corner) on the launcher's page, the ledger entry, our own lines in STE | `config_tests` passes; the entry is in `DIVERGENCE.md` |
 | D-5 | **Built 2026-12-12** ("D-5 as built", below; DIV-0257; six real unlocks' cards in the owner's play, the sound made at the first). Sound: the owner's call (D2 item 6): a drum of the PlayStation's own bank, played high | As the owner decides |
 
 ### D-1 as built (2026-12-12, branch `feat/notice-queue`)
@@ -909,6 +909,50 @@ saw it at each area load. The two other measured achievements (107249,
 - **Seen.** `os_tests` at both widths (869 and 855 checks, 0 failed), with a
   block for this in `TestNoticeQueue`; both Windows games build. Not yet seen
   in play.
+
+### D-4 as built (2026-12-12, branch `feat/notice-setting`; DIV-0256, DIV-0257)
+
+**One setting, five words.** `notices=` in `bof3x.ini`, `BOF3X_NOTICES` to
+the game: `bottom-left` (the default), `bottom-right`, `top-left`,
+`top-right`, `off`. The words are in one place for the launcher and the game
+(`kNoticePlaceWords`, `src/common/notice_place.h`).
+
+| Word | What the game does |
+|---|---|
+| A corner | The messages (a card, a line, a joined run) are in that corner. The marks are on the other side of the same edge, the progress mark nearest the edge. The set's larger card is top-middle always |
+| `off` | Nothing is drawn, queued or sounded (`Notice_Off`): the posting calls do nothing, RetroAchievements' notices go to the log alone and no badge is fetched. Unlocks are still made. `BOF3X_NOTICE_TEST` is not read |
+| Any other word | The game stops with a message. The launcher says it on stderr and reads `bottom-left` |
+
+**The parts.**
+
+| Part | Where |
+|---|---|
+| The words and their order | `src/common/notice_place.h` |
+| The game: the read, off, the place | `Notice_Start`, `Notice_Off`, `Notice_Place` in `src/game/notice/notice.cpp`; `Notice_Start` now runs before `Achievements_Start`, so a poster never posts before the setting is read |
+| The corners | `Overlay` in `src/game/notice/notice_draw.cpp` |
+| RetroAchievements with notices off | `RetroNotice` in `src/game/achievements/achievements.cpp` |
+| The launcher: the key, the ini's comment, the hand-over (only when not the default; an environment's value wins) | `ConfigLoad`, `ConfigSave`, `ConfigApplyEnvironment`, `IniVariable` in `src/launcher/config.cpp` |
+| The page: "Show notices:" and a list, grey unless RetroAchievements is the choice. First built under RetroAchievements on the Achievements page; moved the same day (the owner's call) to the screen that the page's button shows, in a "Notices" box under the account. The button is now "Configure...", not "Account..." | `RetroAccountPage` in `src/launcher/ui/page_achievements.cpp` |
+| The ledger | DIV-0256 and DIV-0257: `Switch: ini:notices=off`, `Player: yes`. `Default: off` as before, so no preset sets the key |
+
+**The page's words (STE).** The label "Show notices:"; the list "Bottom
+left", "Bottom right", "Top left", "Top right", "Off"; the grey reason "Only
+RetroAchievements shows notices."
+
+**Seen (Windows, 2026-12-12).**
+
+| Check | Result |
+|---|---|
+| `config_tests`, a new block `TestNotices` | Each word read and written, five bad words read as the default, the hand-over for each word, an environment's value kept: 5,685 checks, 0 failures |
+| The 64-bit game, the test list, `BOF3X_NOTICES=top-right`, window captures | The card top-right, the challenge mark top-left |
+| The same, `bottom-right` | The card bottom-right, the mark bottom-left |
+| The same, `off` | One log line ("no notice is shown and no sound is played"), no other notice line, no frame saved; the game ran |
+| Both Windows games and the launcher's tests | Build |
+
+**Not done:** the launcher's page looked at on screen (the row is by
+reading the layout's numbers); `top-left`, and a line or the progress mark
+in a top corner, in a capture; Linux and Android (not built); the setting
+in the owner's play.
 
 ## 6. Order, and what `beta.3` needs
 

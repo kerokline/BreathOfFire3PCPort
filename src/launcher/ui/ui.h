@@ -180,6 +180,9 @@ bool EditSecret(const char* label, std::string* text);
 bool List(const char* label, int* index, const std::vector<std::string>& items);
 // A text. With a width from Size it wraps at that width.
 void Label(const char* text);
+// The height of `text` as a Label `w` wide shows it, in the same pixels as
+// Place and Size: a page puts the next row under a text of any length.
+float LabelHeight(const char* text, float w);
 // A text on one line, cut at Size's width with "..." where it does not fit:
 // at its end, or in its middle (`middle`, for a path: its start and its last
 // part stay). The whole text shows when the pointer rests on a cut one. The

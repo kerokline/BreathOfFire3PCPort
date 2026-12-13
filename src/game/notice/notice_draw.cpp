@@ -264,6 +264,7 @@ U Overlay(U, U, const render::PictureRect& r, render::OverlayItem* items) {
     const std::string size = std::to_string(r.w) + "x" + std::to_string(r.h) + "|";
     for (U i = 0; i < render::kOverlaySlots; ++i) items[i] = {};
     const int left = static_cast<int>(r.x), top = static_cast<int>(r.y), right = left + static_cast<int>(r.w), bottom = top + static_cast<int>(r.h);
+    const bool on_top = bof3x::NoticePlaceTop(Notice_Place()), msg_right = bof3x::NoticePlaceRight(Notice_Place());
 
     if (const Notice* n = q.Shown()) {
         Slot& slot = g_slot[0];
@@ -285,29 +286,35 @@ U Overlay(U, U, const render::PictureRect& r, render::OverlayItem* items) {
         if (age < kFadeInMs) alpha *= static_cast<float>(age) / kFadeInMs;
         else if (age + kFadeOutMs > whole) alpha *= age >= whole ? 0.0f : static_cast<float>(whole - age) / kFadeOutMs;
         const int w = static_cast<int>(slot.canvas.w), h = static_cast<int>(slot.canvas.h);
-        // The big card top-middle; every other message bottom-left (D0's corners).
+        // The big card top-middle; every other message in the setting's
+        // corner (BOF3X_NOTICES; bottom-left unless set, D0's corners).
         if (n->kind == NoticeKind::BigCard)
             items[0] = Item(slot, left + (static_cast<int>(r.w) - w) / 2, top + margin, alpha);
         else
-            items[0] = Item(slot, left + margin, bottom - margin - h, alpha);
+            items[0] = Item(slot, msg_right ? right - margin - w : left + margin, on_top ? top + margin : bottom - margin - h, alpha);
     }
 
-    // The marks bottom-right: the progress mark lowest, the challenges over it.
-    int mark_bottom = bottom - margin;
+    // The marks on the other side of the same edge: the progress mark
+    // nearest the edge, the challenges next to it.
+    int mark_edge = on_top ? top + margin : bottom - margin;
+    const auto mark_item = [&](Slot& slot) {
+        const int w = static_cast<int>(slot.canvas.w), h = static_cast<int>(slot.canvas.h);
+        const int x = msg_right ? left + margin : right - margin - w;
+        const int y = on_top ? mark_edge : mark_edge - h;
+        mark_edge += on_top ? h + Px(6, s) : -(h + Px(6, s));
+        return Item(slot, x, y, kMarkAlpha);
+    };
     if (const Notice* p = q.Progress()) {
         Slot& slot = g_slot[1];
         if (Stale(slot, size + p->text + "|" + p->image + PictureKey(*p))) MakeProgress(slot.canvas, *p, s);
-        const int w = static_cast<int>(slot.canvas.w), h = static_cast<int>(slot.canvas.h);
-        items[1] = Item(slot, right - margin - w, mark_bottom - h, kMarkAlpha);
-        mark_bottom -= h + Px(6, s);
+        items[1] = mark_item(slot);
     }
     if (!q.Challenges().empty()) {
         Slot& slot = g_slot[2];
         std::string key = size;
         for (const Notice& mark : q.Challenges()) key += mark.image + PictureKey(mark);
         if (Stale(slot, key)) MakeChallenges(slot.canvas, q.Challenges(), s);
-        const int w = static_cast<int>(slot.canvas.w), h = static_cast<int>(slot.canvas.h);
-        items[2] = Item(slot, right - margin - w, mark_bottom - h, kMarkAlpha);
+        items[2] = mark_item(slot);
     }
     return render::kOverlaySlots;
 }

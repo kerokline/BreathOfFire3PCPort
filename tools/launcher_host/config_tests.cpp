@@ -478,6 +478,34 @@ void TestSuites() {
     Check(Member(Suite(v, "data"), "psp-names-en-150").note.empty(), "under en-US the renames play, no note");
     Check(bof3x::SuitesOptEdit("psp-art,psp-tiles,area4-walls", walls, v, {0, -1, -1}) == "area4-walls",
           "back to the PlayStation's graphics: the walls stay");
+
+    // 3a. The owner's case of 2026-12-12: US and Japanese PlayStation discs and
+    // the European PSP disc, Japanese played, the PSP's data chosen. The PSP's
+    // Japanese renames need a disc the install has not: the suite is offered
+    // without them, and the PlayStation's Japanese text stays (the English
+    // renames are written, and the engine plays a text layer only under its
+    // own language: dat_load.cpp, SamePrimaryLanguage).
+    {
+        const char manifest[] =
+            "[meta]\ntarget = \"pc-zh\"\n\n[build]\nbase_policy = \"psx\"\nexe_tables_from = [\"psx-us\"]\n\n"
+            "[[source]]\nbuild = \"psx-us\"\npath = \"us.cue\"\n\n[[source]]\nbuild = \"psx-jp\"\npath = \"jp.cue\"\n\n"
+            "[[source]]\nbuild = \"psp-eu\"\npath = \"eu.iso\"\n";
+        const std::vector<std::string> built{"psp-tables", "psp-names-en-150", "psp-ryu-forms"};
+        const auto w = bof3x::SuitesEvaluate(Inputs(manifest, built, "ja-JP", "", walls));
+        const bof3x::SuiteState& dj = Suite(w, "data");
+        Check(dj.psx_enabled && dj.psp_enabled, "US + JP PlayStation + PSP-EU, Japanese: the PSP's data is offered");
+        Check(!Member(dj, "psp-names-ja-JP").available && Narrow(Member(dj, "psp-names-ja-JP").note) == "needs psp-jp",
+              "  the Japanese renames need psp-jp", Narrow(Member(dj, "psp-names-ja-JP").note));
+        Check(Narrow(Member(dj, "psp-names-en-150").note) == "only with English text",
+              "  the English renames play only with English text", Narrow(Member(dj, "psp-names-en-150").note));
+        Check(Member(dj, "psp-tables").available && Member(dj, "psp-ryu-forms").available &&
+                  Member(dj, "psp-duel-loss").available && Member(dj, "psp-myria-item").available,
+              "  the tables, Ryu's forms and the two battle rules play");
+        Check(bof3x::SuitesOptEdit("", walls, w, {-1, -1, 1}) == "psp-tables,psp-names-en-150,psp-ryu-forms,area4-walls",
+              "  the PSP's data writes the layers the install has", bof3x::SuitesOptEdit("", walls, w, {-1, -1, 1}));
+        Check(bof3x::SuitesPspEdit("", w, {-1, -1, 1}) == "duel-loss,myria-item", "  and both battle rules",
+              bof3x::SuitesPspEdit("", w, {-1, -1, 1}));
+    }
     Check(bof3x::SuitesOptEdit("psp-art,psp-tiles", walls, v, {0, -1, -1}) == "none",
           "the PlayStation's graphics over a list without the walls: none");
     // A list from the PSP extras boxes: one layer of the suite is a partial suite, kept as written.
@@ -2873,6 +2901,51 @@ void TestSetLine() {
     Remove(ini);
 }
 
+// docs/achievements-round.md step D-4: notices=, the notices' corner or off
+// (DIV-0256, DIV-0257), and its hand-over as BOF3X_NOTICES.
+void TestNotices() {
+    using bof3x::NoticePlace;
+    const std::wstring a = Temp(L"bof3x_config_tests_notices.ini");
+    std::string err;
+    Check(bof3x::kNoticePlaces == 5 && bof3x::kNoticePlaceDefault == NoticePlace::kBottomLeft, "five places, bottom-left the default");
+    bof3x::Config none;
+    WriteAll(a, "[bof3x]\r\n");
+    Check(bof3x::ConfigLoad(a, none, err) && none.notices == NoticePlace::kBottomLeft, "no notices= line is bottom-left");
+    for (std::size_t i = 0; i < bof3x::kNoticePlaces; ++i) {
+        const std::string word = bof3x::kNoticePlaceWords[i];
+        WriteAll(a, "[bof3x]\r\nnotices=" + word + "\r\n");
+        bof3x::Config c;
+        Check(bof3x::ConfigLoad(a, c, err) && err.empty() && c.notices == static_cast<NoticePlace>(i), ("notices=" + word + " read").c_str());
+        Check(bof3x::ConfigSave(a, c), "save");
+        Check(ReadAll(a).find("\r\nnotices=" + word + "\r\n") != std::string::npos, ("the notices=" + word + " line written").c_str());
+    }
+    for (const char* bad : {"", "left", "Off", "bottom_left", "0"}) {
+        WriteAll(a, std::string("[bof3x]\r\nnotices=") + bad + "\r\n");
+        bof3x::Config c;
+        Check(bof3x::ConfigLoad(a, c, err) && c.notices == NoticePlace::kBottomLeft,
+              (std::string("notices=") + bad + " is read as bottom-left").c_str());
+    }
+
+    // The hand-over: BOF3X_NOTICES only when the place is not the default; an environment's own is kept.
+    const std::wstring game = Temp(L"bof3x_config_tests_notices_game");
+    MakeDirs(game + P(L"\\DAT"));
+    for (std::size_t i = 0; i < bof3x::kNoticePlaces; ++i) {
+        bof3x::Config c;
+        c.notices = static_cast<NoticePlace>(i);
+        bof3::os::SetEnv("BOF3X_NOTICES", nullptr);
+        bof3x::ConfigApplyEnvironment(game, c, false);
+        const std::string want = i == 0 ? "" : bof3x::kNoticePlaceWords[i];
+        Check(Env("BOF3X_NOTICES") == want, (std::string("BOF3X_NOTICES for notices=") + bof3x::kNoticePlaceWords[i]).c_str(),
+              Env("BOF3X_NOTICES"));
+    }
+    bof3::os::SetEnv("BOF3X_NOTICES", "top-right");
+    bof3x::Config off;
+    off.notices = NoticePlace::kOff;
+    bof3x::ConfigApplyEnvironment(game, off, false);
+    Check(Env("BOF3X_NOTICES") == "top-right", "a BOF3X_NOTICES already set is kept", Env("BOF3X_NOTICES"));
+    bof3::os::SetEnv("BOF3X_NOTICES", nullptr);
+}
+
 // IDEAS I76: achievements= and the Achievements page's state
 // (docs/retroachievements-feasibility.md 7).
 void TestAchievements() {
@@ -3242,6 +3315,8 @@ int main() {
     TestFnKeys();
     std::printf("achievements= (IDEAS I76)\n");
     TestAchievements();
+    std::printf("notices= (achievements-round.md D-4)\n");
+    TestNotices();
     std::printf("--set (the launcher with no window)\n");
     TestSetLine();
     std::printf("%d checks, %d failures\n", g_checks, g_failures);

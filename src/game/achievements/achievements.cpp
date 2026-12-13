@@ -403,7 +403,7 @@ void RetroQueue(const rl_ra_notice_t* n) {
 // A notice: to the queue, and to the log in the library's own terms. The
 // sign-in notices' text names the account, so only their kind is logged.
 void RetroNotice(const rl_ra_notice_t* n, void*) {
-    RetroQueue(n);
+    if (!Notice_Off()) RetroQueue(n);   // BOF3X_NOTICES=off: the log alone, and no badge is fetched
     switch (n->kind) {
         case RL_RA_NOTICE_SIGNED_IN: Log("retro       signed in"); return;
         case RL_RA_NOTICE_SIGN_IN_FAILED: Log("retro       the sign-in failed"); return;

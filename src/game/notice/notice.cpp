@@ -30,6 +30,7 @@ NoticeQueue& Queue() {
 
 bool g_listening = false;
 bool g_test = false;             // BOF3X_NOTICE_TEST=1
+bof3x::NoticePlace g_place = bof3x::kNoticePlaceDefault;   // BOF3X_NOTICES (DIV-0256)
 std::size_t g_test_next = 0;     // the next row of kTest
 bool g_test_done_said = false;
 std::string g_test_pictures;     // BOF3X_NOTICE_TEST_PICTURES: a folder the made-up notices read their pictures from
@@ -202,6 +203,17 @@ void TestFeed(std::uint64_t now_ms) {
 }  // namespace
 
 void Notice_Start() {
+    // The setting (step D-4; the launcher's notices=): a corner, or off.
+    char place[16];
+    const std::uint32_t pl = os::GetEnv("BOF3X_NOTICES", place, sizeof place);
+    if (pl >= sizeof place || (pl > 0 && !bof3x::NoticePlaceOf(std::string_view(place, pl), &g_place)))
+        Fatal("BOF3X_NOTICES must be bottom-left, bottom-right, top-left, top-right or off, or not set");
+    if (g_place == bof3x::NoticePlace::kOff) {
+        // Nothing is drawn, queued or sounded, and the test list is not read.
+        Log("notice      BOF3X_NOTICES=off: no notice is shown and no sound is played (DIV-0256, DIV-0257)");
+        return;
+    }
+    if (pl > 0) Log("notice      BOF3X_NOTICES=%s: the messages' corner", bof3x::kNoticePlaceWords[static_cast<int>(g_place)]);
     NoticeDraw_Start();
     static wchar_t dir[os::kMaxPath];   // static: not a large frame (tools/frame_census.py); one start, one thread
     const std::uint32_t dn = os::GetEnvW(L"BOF3X_NOTICE_SHOTS", dir, os::kMaxPath);
@@ -226,7 +238,11 @@ void Notice_Start() {
         static_cast<unsigned>(sizeof kTest / sizeof kTest[0]));
 }
 
+bool Notice_Off() { return g_place == bof3x::NoticePlace::kOff; }
+bof3x::NoticePlace Notice_Place() { return g_place; }
+
 void Notice_Frame() {
+    if (Notice_Off()) return;
     const std::uint64_t now = Now();
     if (!g_zero_set) {
         g_zero_set = true;
@@ -242,12 +258,14 @@ void Notice_Frame() {
 }
 
 void Notice_Post(Notice notice) {
+    if (Notice_Off()) return;
     Listen();
     const NoticeKind kind = notice.kind;
     if (!Queue().Post(std::move(notice), Now())) Fatal("Notice_Post: not a message kind (%s)", KindWord(kind));
 }
 
 void Notice_MarkShow(Notice notice) {
+    if (Notice_Off()) return;
     Listen();
     const NoticeKind kind = notice.kind;
     if (!Queue().MarkShow(std::move(notice), Now())) Fatal("Notice_MarkShow: not a mark kind (%s)", KindWord(kind));
@@ -255,6 +273,7 @@ void Notice_MarkShow(Notice notice) {
 
 void Notice_MarkHide(NoticeKind kind, std::uint32_t id) {
     if (kind != NoticeKind::Progress && kind != NoticeKind::Challenge) Fatal("Notice_MarkHide: not a mark kind (%s)", KindWord(kind));
+    if (Notice_Off()) return;
     Queue().MarkHide(kind, id, Now());
 }
 
