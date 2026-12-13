@@ -395,6 +395,10 @@ using DrawText = const unsigned char* (__cdecl*)(int, int, int, int, const unsig
 unsigned char& BRest4f(U a) { return move_script::At(a)[0]; }
 
 U LRest4f(U a) { return static_cast<U>(Long(move_script::At(a))); }
+// The Config screen's two words every state reads: its frame counter byte and
+// the pressed-buttons dword.
+unsigned char& ConfigCounter() { return BRest4f(::bof3::Img(rest_4f::at::kCounter.v)); }
+U ConfigPressed() { return LRest4f(::bof3::Img(rest_4f::at::kPressedDword.v)); }
 
 U WRest4f(U a) { return move_script::Word(move_script::At(a)); }
 
@@ -466,7 +470,7 @@ void SetDefaults() {
 // (signed compares, as the original's jle / jns); `down_first` tests 0x8000
 // first (row 2's order).
 void StepSetting(U cell, int top, bool down_first) {
-    const U p = LRest4f(::bof3::Img(rest_4f::at::kPressedDword.v));
+    const U p = ConfigPressed();
     const auto up = [&] {
         Sound(0x101);
         const unsigned char v = static_cast<unsigned char>(BRest4f(cell) + 1);
@@ -1150,7 +1154,7 @@ void PagesTopBar() {
     const unsigned buttons = config_pages::Buttons();
     PagesClampCursor(0, static_cast<int>(buttons) - 1);
     const unsigned char bd = Config_Background;
-    BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 0;
+    ConfigCounter() = 0;
     SH_CALL(Menu_DrawBackdrop)(bd);
     TitleBox(0x10);
     const unsigned cursor = static_cast<unsigned char>(MenuLists_Cursor);
@@ -1182,7 +1186,7 @@ void PagesTopBar() {
         FieldS_Step = static_cast<unsigned char>(st + 1);
         return;
     }
-    const U pressed = LRest4f(::bof3::Img(rest_4f::at::kPressedDword.v));
+    const U pressed = ConfigPressed();
     if (Field_ConfirmButtons & pressed & 0xFFFFu) {
         const unsigned at = static_cast<unsigned char>(MenuLists_Cursor);
         if (at == 0) {
@@ -1192,7 +1196,7 @@ void PagesTopBar() {
             }
             const unsigned char st = FieldS_Step;
             Rest2d_MenuSub = 0;
-            BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 0;
+            ConfigCounter() = 0;
             FieldS_Step = static_cast<unsigned char>(st + 3);
             return;
         }
@@ -1216,7 +1220,7 @@ void PagesTopBar() {
         Sound(0x102);
     }
     const unsigned char st = FieldS_Step;
-    BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 0;
+    ConfigCounter() = 0;
     Rest2d_MenuSub = 0;
     FieldS_Step = static_cast<unsigned char>(st + 3);
 }
@@ -1235,7 +1239,7 @@ void PagesRows() {
     PagesBanner(config_pages::RowAt(row).banner);
     SH_CALL(Config_DrawPanel)(0x1C, 0x40);
     SH_CALL(ConfigScreen_DrawButtons)(static_cast<unsigned char>(MenuLists_Cursor), 0x70, 0x26);
-    const U held = LRest4f(::bof3::Img(rest_4f::at::kPressedDword.v));
+    const U held = ConfigPressed();
     const int dir = (held & 0x2000) ? 1 : (held & 0x8000) ? -1 : 0;
     if (dir != 0 && config_pages::Step(row, dir)) Sound(0x101);
     const U rep = Repeat();
@@ -1248,7 +1252,7 @@ void PagesRows() {
             MenuLists_Cursor = 0;
             FieldS_Step = static_cast<unsigned char>(st - 1);
         }
-        BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 1;
+        ConfigCounter() = 1;
         return;
     }
     if (rep & 0x4000) {
@@ -1260,7 +1264,7 @@ void PagesRows() {
             MenuLists_Cursor = 0;
             FieldS_Step = static_cast<unsigned char>(st - 1);
         }
-        BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 1;
+        ConfigCounter() = 1;
         return;
     }
     const U cancel = Field_CancelButtons | 0x800u;
@@ -1270,8 +1274,8 @@ void PagesRows() {
         MenuLists_Cursor = 0;
         FieldS_Step = static_cast<unsigned char>(st - 1);
     }
-    const unsigned char n = BRest4f(::bof3::Img(rest_4f::at::kCounter.v));
-    if (n < 3) BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = static_cast<unsigned char>(n + 1);
+    const unsigned char n = ConfigCounter();
+    if (n < 3) ConfigCounter() = static_cast<unsigned char>(n + 1);
 }
 
 }  // namespace
@@ -1316,7 +1320,7 @@ extern "C" void __cdecl ConfigScreen_OpenWait(void) {
     SH_CALL(ConfigScreen_DrawButtons)(0xFF, 0x70, 0x26);
     if (Transition_Busy != 0) return;
     const unsigned char st = FieldS_Step;
-    BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 0;
+    ConfigCounter() = 0;
     Rest2d_MenuSub = 0;
     FieldS_Step = static_cast<unsigned char>(st + 1);
 }
@@ -1326,18 +1330,18 @@ extern "C" void __cdecl ConfigScreen_OpenWait(void) {
 // each draw): the banner box at y 0x10 - 16c, the panel at x 0x1C + 64c, the top
 // bar at y 0x26 - 16c; the counter down one, at 0 the state on (0x929F03 0).
 extern "C" void __cdecl ConfigScreen_SlideIn(void) {
-    const unsigned char c0 = BRest4f(::bof3::Img(rest_4f::at::kCounter.v));
+    const unsigned char c0 = ConfigCounter();
     MenuLists_Cursor = 0;
     if (c0 == 5) Sound(0x102);
     Backdrop();
-    TitleBox(0x10 - static_cast<int>(BRest4f(::bof3::Img(rest_4f::at::kCounter.v))) * 16);
-    SH_CALL(Config_DrawPanel)(static_cast<int>(BRest4f(::bof3::Img(rest_4f::at::kCounter.v))) * 64 + 0x1C, 0x40);
-    SH_CALL(ConfigScreen_DrawButtons)(0xFF, 0x70, 0x26 - static_cast<int>(BRest4f(::bof3::Img(rest_4f::at::kCounter.v))) * 16);
-    const unsigned char n = static_cast<unsigned char>(BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) - 1);
-    BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = n;
+    TitleBox(0x10 - static_cast<int>(ConfigCounter()) * 16);
+    SH_CALL(Config_DrawPanel)(static_cast<int>(ConfigCounter()) * 64 + 0x1C, 0x40);
+    SH_CALL(ConfigScreen_DrawButtons)(0xFF, 0x70, 0x26 - static_cast<int>(ConfigCounter()) * 16);
+    const unsigned char n = static_cast<unsigned char>(ConfigCounter() - 1);
+    ConfigCounter() = n;
     if (n != 0) return;
     const unsigned char st = FieldS_Step;
-    BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 0;
+    ConfigCounter() = 0;
     Rest2d_MenuSub = 0;
     FieldS_Step = static_cast<unsigned char>(st + 1);
 }
@@ -1359,7 +1363,7 @@ extern "C" void __cdecl ConfigScreen_TopBar(void) {
         return;
     }
     const unsigned char bd = Config_Background;
-    BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 0;
+    ConfigCounter() = 0;
     SH_CALL(Menu_DrawBackdrop)(bd);
     TitleBox(0x10);
     TitleText(CursorId());
@@ -1385,7 +1389,7 @@ extern "C" void __cdecl ConfigScreen_TopBar(void) {
         FieldS_Step = static_cast<unsigned char>(st + 1);
         return;
     }
-    const U pressed = LRest4f(::bof3::Img(rest_4f::at::kPressedDword.v));
+    const U pressed = ConfigPressed();
     if (Field_ConfirmButtons & pressed & 0xFFFFu) {
         if (static_cast<unsigned char>(MenuLists_Cursor) == 0) {
             if (Game_Step != 4) {
@@ -1394,7 +1398,7 @@ extern "C" void __cdecl ConfigScreen_TopBar(void) {
             }
             const unsigned char st = FieldS_Step;
             Rest2d_MenuSub = 0;
-            BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 0;
+            ConfigCounter() = 0;
             FieldS_Step = static_cast<unsigned char>(st + 3);
             return;
         }
@@ -1412,7 +1416,7 @@ extern "C" void __cdecl ConfigScreen_TopBar(void) {
         Sound(0x102);
     }
     const unsigned char st = FieldS_Step;
-    BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 0;
+    ConfigCounter() = 0;
     Rest2d_MenuSub = 0;
     FieldS_Step = static_cast<unsigned char>(st + 3);
 }
@@ -1439,7 +1443,7 @@ extern "C" void __cdecl ConfigScreen_Rows(void) {
     SH_CALL(ConfigScreen_DrawButtons)(static_cast<unsigned char>(MenuLists_Cursor), 0x70, 0x26);
     const U row = static_cast<U>(CursorS() - 2);
     if (row <= 5) {
-        const U held = LRest4f(::bof3::Img(rest_4f::at::kPressedDword.v));
+        const U held = ConfigPressed();
         switch (row) {
         case 0: StepSetting(::bof3::Img(ModeFlow_ConfigBytes_addr), 2, false); break;
         case 1: StepSetting(::bof3::Img(Config_WindowColour_addr), 3, false); break;
@@ -1479,7 +1483,7 @@ extern "C" void __cdecl ConfigScreen_Rows(void) {
             MenuLists_Cursor = 0;
             FieldS_Step = static_cast<unsigned char>(st - 1);
         }
-        BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 1;
+        ConfigCounter() = 1;
         return;
     }
     if (rep & 0x4000) {
@@ -1491,7 +1495,7 @@ extern "C" void __cdecl ConfigScreen_Rows(void) {
             MenuLists_Cursor = 0;
             FieldS_Step = static_cast<unsigned char>(st - 1);
         }
-        BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = 1;
+        ConfigCounter() = 1;
         return;
     }
     const U cancel = Field_CancelButtons | 0x800u;
@@ -1501,8 +1505,8 @@ extern "C" void __cdecl ConfigScreen_Rows(void) {
         MenuLists_Cursor = 0;
         FieldS_Step = static_cast<unsigned char>(st - 1);
     }
-    const unsigned char n = BRest4f(::bof3::Img(rest_4f::at::kCounter.v));
-    if (n < 3) BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = static_cast<unsigned char>(n + 1);
+    const unsigned char n = ConfigCounter();
+    if (n < 3) ConfigCounter() = static_cast<unsigned char>(n + 1);
 }
 
 // original 0x4613B0 (ConfigScreen_States[3]; in no list of the cut, inside the
@@ -1574,7 +1578,7 @@ extern "C" void __cdecl ConfigScreen_Controller(void) {
         MenuLists_Cursor = 8;
         return;
     }
-    const U p = LRest4f(::bof3::Img(rest_4f::at::kPressedDword.v));
+    const U p = ConfigPressed();
     if (p & 0xA000) {
         Sound(0x101);
         const unsigned char st = FieldS_Step;
@@ -1606,11 +1610,11 @@ extern "C" void __cdecl ConfigScreen_SlideOut(void) {
         Game_Step = 5;
         return;
     }
-    TitleBox(0x10 - static_cast<int>(BRest4f(::bof3::Img(rest_4f::at::kCounter.v))) * 16);
-    SH_CALL(Config_DrawPanel)(static_cast<int>(BRest4f(::bof3::Img(rest_4f::at::kCounter.v))) * 64 + 0x1C, 0x40);
-    SH_CALL(ConfigScreen_DrawButtons)(0, 0x70, 0x26 - static_cast<int>(BRest4f(::bof3::Img(rest_4f::at::kCounter.v))) * 16);
-    const unsigned char n = static_cast<unsigned char>(BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) + 1);
-    BRest4f(::bof3::Img(rest_4f::at::kCounter.v)) = n;
+    TitleBox(0x10 - static_cast<int>(ConfigCounter()) * 16);
+    SH_CALL(Config_DrawPanel)(static_cast<int>(ConfigCounter()) * 64 + 0x1C, 0x40);
+    SH_CALL(ConfigScreen_DrawButtons)(0, 0x70, 0x26 - static_cast<int>(ConfigCounter()) * 16);
+    const unsigned char n = static_cast<unsigned char>(ConfigCounter() + 1);
+    ConfigCounter() = n;
     if (n == 5) FieldS_State = static_cast<unsigned char>(FieldS_State + 1);
 }
 
