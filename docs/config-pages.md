@@ -201,6 +201,6 @@ a clean copy of the four launcher files in `C:\Users\kerok\bof3x-runs\cfgpages\L
   (`src/launcher/config.cpp`). CRT chosen in play after a start with another
   look uses SatPixie's default parameters until the next start.
 - **F7** (a second display set-up) keeps the filter chosen in play; not seen.
-- **The presets.** The entry is an Extension, so "Repaired" turns the pages
-  off. If the pages should stay under "Repaired", the tier is the owner's
-  call (as DIV-0231's and DIV-0232's was).
+- **The presets.** The entry is an Extension, so "As shipped" and
+  "Repaired" turn the pages off. The owner's call, 2026-12-12: "Keep them
+  off in repaired".
