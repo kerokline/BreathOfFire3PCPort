@@ -1019,6 +1019,26 @@ PagesSmallText PagesSmall(const char* text) {
     return out;
 }
 
+// A row's text under the cursor, large: the same characters from the dialogue
+// font's copy of the set (DIV-0017; ConfigText_DrawSelected's swap, glyph
+// 0xA00 + i to kDialogueGlyphs + i). Made from the characters and not from the
+// UI codes, which that function reads to a NUL: the digit 0 is the set's
+// first cell, the code 0x8A 0x00, and a 0 byte inside a code ends its read
+// (Text_DrawSmall reads a code's second byte whatever it is, so the small
+// draw takes it).
+void PagesBig(int x, int y, int colour, const char* text) {
+    unsigned char big[2 * 24 + 1];
+    const std::size_t n = std::strlen(text);
+    if (n > 24) bof3::Fatal("Config pages: \"%s\" is over 24 characters", text);
+    for (std::size_t i = 0; i < n; ++i) {
+        const unsigned g = text[i] == ' ' ? kPagesUiSpace : kDialogueGlyphs + PagesDonorCode(text[i]) - kPagesUiFirst;
+        big[2 * i] = static_cast<unsigned char>(0x80 | (g >> 8));
+        big[2 * i + 1] = static_cast<unsigned char>(g);
+    }
+    big[2 * n] = 0;
+    SH_CALL(Text_DrawAt)(x, y, colour, 0xFF, big);
+}
+
 // The banner's line, in the dialogue font: plain text (a Latin layer's
 // single-byte cells), where TitleText draws a system message.
 void PagesBanner(const char* text) {
@@ -1040,7 +1060,7 @@ void PagesDrawRow(int x, int y, const config_pages::Row* row, unsigned state) {
         const int len = 2 * label.chars;   // bytes, as the original's strlen
         if (s == 3) {
             const int width = ops.label_x4 ? len * 4 : len * 6;
-            SH_WORD(DrawText, ops.big_draw)(x - width + ops.anchor, y - 1, 0, 0xFF, label.bytes);
+            PagesBig(x - width + ops.anchor, y - 1, 0, row->label);
             if (FieldS_Step != 1) SH_CALL(Menu_DrawHand)(x + 4, y, 0);
         } else {
             SH_CALL(Text_DrawSmall)(x - len * 4 + ops.anchor, y + 1, 0, 0xFF, label.bytes);
@@ -1072,7 +1092,7 @@ void PagesDrawRow(int x, int y, const config_pages::Row* row, unsigned state) {
         const int colour = chosen ? 2 : 0;
         if (chosen && s == 3) {
             const int width = ops.option_x8 ? text.chars * 8 : text.chars * 12;
-            SH_WORD(DrawText, ops.big_draw)(row->x[i] - width / 2 + x + 0x74, y - 2, colour, 0xFF, text.bytes);
+            PagesBig(row->x[i] - width / 2 + x + 0x74, y - 2, colour, row->option[i]);
         } else {
             SH_CALL(Text_DrawSmall)(row->x[i] - (text.chars * 8) / 2 + x + 0x74, y + 1, static_cast<U>(colour), 0xFF, text.bytes);
         }

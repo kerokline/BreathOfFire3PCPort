@@ -467,7 +467,7 @@ Page ButtonPage(unsigned button) {
 
 const char* PageName(Page page) {
     switch (page) {
-    case Page::kConfig: return "Config";
+    case Page::kConfig: return "Game";   // five letters fill a button: "Config" ran past its box (the capture of 2026-12-12)
     case Page::kQol: return "QoL";
     case Page::kCheat: return "Cheat";
     }
@@ -476,7 +476,7 @@ const char* PageName(Page page) {
 
 const char* ButtonBanner(unsigned button) {
     switch (ButtonPage(button)) {
-    case Page::kConfig: return "Open the Config options";
+    case Page::kConfig: return "Open the game's options";
     case Page::kQol: return "Open the QoL options";
     case Page::kCheat: return "Open the Cheat options";
     }

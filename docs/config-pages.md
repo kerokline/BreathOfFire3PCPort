@@ -1,6 +1,6 @@
 # The Config screen's QoL and Cheat pages (DIV-0258)
 
-**Status:** BUILT, NOT PLAYED (2026-12-12). Section 5 says what was checked
+**Status:** BUILT, SEEN IN CAPTURES, NOT PLAYED (2026-12-12). Section 5 says what was checked
 and what was not. IDEAS I65; the owner's calls of 2026-12-12 (section 1).
 
 Two options pages of ours on the game's Config screen, so that a player turns
@@ -40,7 +40,7 @@ round fourteen ([`rest_4f.md`](rest_4f.md); the code is in
 
 | Where the screen opens | Pages | Buttons | Opens on |
 |---|---|---|---|
-| The field menu's Config (`Game_Step` not 4) | Config, QoL, Cheat | 4 | Config |
+| The field menu's Config (`Game_Step` not 4) | Game (the game's own), QoL, Cheat | 4 | Game |
 | The title menu's third row (`Game_Step` 4, `SaveMenu_Cursor` 2) | QoL, Cheat | 3 | QoL |
 | New Game's options (DIV-0232; `Game_Step` 4, the cursor 0) | Config | Capcom's 2 | Config |
 
@@ -165,9 +165,17 @@ a clean copy of the four launcher files in `C:\Users\kerok\bof3x-runs\cfgpages\L
 
 **Not done:**
 
-- **No page was drawn or stepped.** No game was run with a Latin layer; the
-  pages' draw and input in `title.cpp` are compiled and not seen. The owner
-  tests the pull request's parts together.
+- **Seen in captures, the same day** (the exe host, `en-US`, 4:3, the root
+  `C:\Users\kerok\bof3x-runs\cfgpages`, recipes `pages_title` and
+  `pages_play` there): the title's third row opens on QoL with three
+  buttons; the field menu's Config has four; each page's rows, the large
+  row under the hand, the banner lines, the page swap by button, and the
+  steps 60 FPS Off to On and EXP 1 to 5 drawn. Two faults found and fixed:
+  the large draw of the digit 0 ended the game (its UI code holds a 0 byte;
+  `PagesBig` now builds the large text from the characters), and the button
+  "Config" ran past its box (the button is now "Game").
+- Not seen: a disabled row; the wide pictures; French and German; the
+  controller row's place (it is on the Game page only); Init on a page.
 - No setting was changed during play: not a cheat, not the text speed, not
   the look, not smooth motion (`render::live` was built and linked, never
   run). No `bof3x.ini` was written by the game.

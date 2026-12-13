@@ -19846,7 +19846,7 @@ designed in rather than bolted on.
   launcher and read by the game once, at the start.
 - **New behaviour:** the Config screen has two more panels, QoL and Cheat,
   and a button for each panel that is not shown: in play Quit, Init and two
-  of Config / QoL / Cheat; on the title menu's third row QoL and Cheat alone
+  of Game / QoL / Cheat (Game the game's own page); on the title menu's third row QoL and Cheat alone
   (three buttons, the screen opens on QoL); New Game's options screen
   (DIV-0232) is as it was. On the top bar left and right step through every
   button and wrap; a page's button shows the page and the hand stays; Init
