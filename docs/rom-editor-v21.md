@@ -242,7 +242,7 @@ can set and the code reads in place of its immediate. Nothing does that today.
   above 54 ([`rest_1g.md`](rest_1g.md) 7, section 3 fault 5). Only
   `shop_records` has a build-time `range` today.
 
-**The editor's limits as a check on ours.** Its 1,600 numeric boxes have
+**The editor's limits as a check on ours.** Its 1,440 numeric boxes have
 three kinds of limit (counted from the form's code):
 
 | Kind | Examples | Use to us |
