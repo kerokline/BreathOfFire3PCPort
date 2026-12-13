@@ -131,6 +131,34 @@ struct PictureRect {
 };
 PictureRect PresentRect(U cw, U ch, U target_w, U target_h, bool snap);
 
+// The overlay (docs/achievements-round.md stage D, step D-2): pictures drawn
+// on the window after the present's scale step and any look, in the window's
+// own pixels - so they are sharp at every scale and filter, and are in no
+// saved frame of the target and no state hash. What the game shows that is
+// not game content (the notices) is drawn so.
+//
+// One opaque picture for each item, drawn as one quad by the present's own
+// shaders, mixed with what is under it by one number for the whole picture
+// (`alpha`): no shader of its own on either backend. The backend keeps a
+// texture for each slot and loads the pixels again when `version` or the
+// size changes.
+struct OverlayItem {
+    const unsigned char* bgrx;   // w * h pixels, B, G, R, X bytes, rows top-down, w * 4 bytes each; the owner's until the next call
+    U w, h;
+    U version;                   // changes when the pixels do
+    int x, y;                    // the top-left corner in the client
+    float alpha;                 // 0 (not seen) to 1 (covers what is under it)
+};
+constexpr U kOverlaySlots = 3;
+// Called by each present with a picture to show, on the render stack: the
+// client's size and where the game's picture is on it. Fills items[0..n) -
+// an item's place in the array is its slot - and returns n <= kOverlaySlots;
+// an item with w 0 is not drawn.
+using OverlayFn = U (*)(U client_w, U client_h, const PictureRect& picture, OverlayItem* items);
+void SetOverlay(OverlayFn fn);
+// For the backends: 0 with no function set.
+U OverlayItems(U client_w, U client_h, const PictureRect& picture, OverlayItem* items);
+
 // Writes `bgra` (rows top-down, `pitch` bytes apart, B, G, R, X bytes a
 // pixel) bottom-up as a 24-bit BMP: no compressor to carry, and PIL reads it.
 // False, with the reason logged, when the file cannot be written.

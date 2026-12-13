@@ -1,6 +1,6 @@
 # The achievements round
 
-**Status:** PLAN (2026-12-09; nothing here is built by this note. The owner's ask: the first draft of every achievement uploaded before `beta.3`, and a plan for the rest. Stage D rewritten 2026-12-11: RALibretro's pop-ups read, the badges fetched at the sign-in.)
+**Status:** PLAN (2026-12-09; nothing here is built by this note. The owner's ask: the first draft of every achievement uploaded before `beta.3`, and a plan for the rest. Stage D rewritten 2026-12-11: RALibretro's pop-ups read, the badges fetched at the sign-in. Stage D's steps D-1, the notice queue, and D-2, the draw step, are built: 2026-12-12, section 5 "D-1 as built" and "D-2 as built"; the badge is a star until D-3. Step D-3, the badges, is built on the same branch, 2026-12-12, "D-3 as built": the owner changed D4 that day, and the game fetches the badges in the background while it is played.)
 
 One plan for what is left of achievements (IDEAS I76, issue 313). It joins
 four notes and does not repeat their findings:
@@ -475,6 +475,15 @@ through `RaView_Read`, and it brings RA's hardcore and developer tools,
 which this round leaves out. (3) The sounds and the background are RA's
 files; their terms are not read, so we ship none of them.
 
+**The sounds, read 2026-12-12.** The seven `.wav` files are in
+RetroAchievements' `RAInterface` repository (`overlay/`), which is under
+the MIT licence. A `sounds.txt` beside them says where each one is from:
+`unlock` is the Xbox 360's achievement sound, `rareunlock` is from Super
+Mario 64, and the other five are effects of Super Mario Bros. 3. A licence
+cannot grant what its giver does not hold, so reason (3) stands and is
+firmer. (Steam Achievement Notifier, which the owner has used, has three
+sounds and no licence at all for them or for its code: read the same day.)
+
 **Used as a reference:** the card's layout (a 64-pixel badge left, title,
 description, points), the badge's two forms and their names, and the corner
 for each kind as our first defaults.
@@ -533,6 +542,17 @@ during the badges; a sign-out deletes the
 folder; a run stopped in the middle of the fetch leaves no partial file.
 
 ### D4. The badges: fetched at the sign-in (the owner's call, 2026-12-11)
+
+> **Changed 2026-12-12 (the owner's call).** The check at this section's end
+> found that a load of the set starts an RA session
+> (`rc_client_begin_start_session`, `rc_client_load.c`, in every load). So
+> the account run does not load the set and fetches nothing. The game
+> fetches the badges in the background while it is played, and a card shows
+> a star until its file is there. Items 2, 3 and 7 and the 15-second limit
+> on the two sign-in waits are built as written. Items 1, 4, 5 and 6, the
+> page's hold of Play, the `badges <n> <of>` lines and the launcher's
+> 20-second stop are not built and are not planned. "D-3 as built" below is
+> the record; the text here is the plan as it was.
 
 The launcher's "Make an account token" button already runs the game program
 once, in account mode (`BOF3X_RA_ACCOUNT=signin`, `Achievements_Account`),
@@ -616,11 +636,279 @@ gets.
 
 | Step | What | Done when |
 |---|---|---|
-| D-1 | The notice queue: kinds, times in real seconds, a burst joined into one line; a test switch (`BOF3X_NOTICE_TEST`) that feeds a list of fake notices with no server | Each D1 kind goes through the queue in the log, in order, with its times |
-| D-2 | The draw step after the scale step, on each renderer: one textured quad (the badge), text in Droid Sans, a panel behind it | Each kind drawn from the test switch on each renderer, windowed and full screen, at each scale |
-| D-3 | The badges (D4): the account run's fetch and the cache, the 15-second limits and the page's hold, then the card's read | A sign-in on a `psx-us` install leaves 192 files; a card shows its badge; a missing file shows the star; a server that does not answer (`test_ra`'s pretend server, held) frees the page in 20 seconds with the line above |
+| D-1 | **Built 2026-12-12** ("D-1 as built", below). The notice queue: kinds, times in real seconds, a burst joined into one line; a test switch (`BOF3X_NOTICE_TEST`) that feeds a list of fake notices with no server | Each D1 kind goes through the queue in the log, in order, with its times |
+| D-2 | **Built 2026-12-12** ("D-2 as built", below; Linux, Android and full screen not seen). The draw step after the scale step, on each renderer: one textured quad (the badge), text in Droid Sans, a panel behind it | Each kind drawn from the test switch on each renderer, windowed and full screen, at each scale |
+| D-3 | **Built 2026-12-12** ("D-3 as built", below; changed that day: the game fetches in play, not the account run). The badges (D4): the account run's fetch and the cache, the 15-second limits and the page's hold, then the card's read | A sign-in on a `psx-us` install leaves 192 files; a card shows its badge; a missing file shows the star; a server that does not answer (`test_ra`'s pretend server, held) frees the page in 20 seconds with the line above |
 | D-4 | The setting (off, the corner) on the launcher's page, the ledger entry, our own lines in STE | `config_tests` passes; the entry is in `DIVERGENCE.md` |
-| D-5 | Sound: the owner's call (D2 item 6) | As the owner decides |
+| D-5 | **Built 2026-12-12** ("D-5 as built", below; DIV-0257; six real unlocks' cards in the owner's play, the sound made at the first). Sound: the owner's call (D2 item 6): a drum of the PlayStation's own bank, played high | As the owner decides |
+
+### D-1 as built (2026-12-12, branch `feat/notice-queue`)
+
+The queue shows nothing yet: each change is a line in `bof3x.log`. No
+ledger entry until something is drawn (D-4).
+
+| Part | Where |
+|---|---|
+| The queue: no system calls, the caller gives the time in real milliseconds | `src/common/notice_queue.h`, `.cpp` |
+| The game's side: the loop's clock (`os::TickMs64`), the log lines, the test list | `src/game/notice/notice.h`, `.cpp`; `Notice_Start` and `Notice_Frame` beside the achievements calls in our `Game_WinMain` |
+| RetroAchievements' notices go to the queue and, as before, to the log | `RetroQueue` in `src/game/achievements/achievements.cpp` |
+| Tests on times of their own | `TestNoticeQueue` in `tools/os_host/os_tests.cpp` |
+
+**Two lanes.** Messages (card, big card, line) are shown one at a time, in
+the order posted, with 250 ms of nothing between two. Marks (progress,
+challenge) are shown at once, beside the messages, and stay until the
+poster hides them: one progress mark (a new one takes its place), one
+challenge mark for each id.
+
+**First values, for the owner to tune from captures in D-2** (the constants
+at the top of `NoticeQueue`):
+
+| What | Value |
+|---|---|
+| A card (an unlock) | 5 s |
+| The big card (the set completed) | 8 s |
+| A line | 4 s |
+| The gap between two messages | 0.25 s |
+| A run of cards (D2 item 4) | Up to 3 cards of one source can wait as cards. One more makes all that wait into one "joined" message (their count and the sum of their points, 5 s), in the first one's place; later cards go into it until it is shown. The card that is shown stays as it is |
+| The lane's room | 32 messages waiting. One more drops the oldest waiting line (a `drop` line in the log); a card is dropped only when no line waits |
+
+**How D1's kinds go in.** Unlock: a card. Set completed: the big card.
+Progress and challenge: the marks. Every other kind: a line. The library's
+words are shown as they are; where it gives none the line is ours, in STE
+(`RetroQueue`; D-4 reads them again). The picture's name is the last part
+of the library's `image_url` (D4 item 6). A notice whose words name the
+account (signed in, the sign-in failed) is marked `named`, and the log
+gives its kind alone.
+
+**The test switch.** `BOF3X_NOTICE_TEST=1` feeds 24 made-up notices from
+the loop's first frame: one of each D1 kind, then six cards at one moment,
+then the lines and the big card. It needs no server and no achievements
+setting; any other value is a Fatal.
+
+**Proof (2026-12-12).** `os_tests`: 829 checks, 0 failed (x86_64, this
+machine). The 32-bit build, `attract_run.py --minutes 2 --no-front` with
+the switch set, root `C:\Users\kerok\bof3x-runs\notice-queue`: every kind in
+`L32\bof3x.log` in order with its times (line 0.000 to 4.000, card 8.547
+to 13.547, the six cards joined at 20.016 as "6, 21 points", the big card
+50.922 to 58.922, "the test list is done"). The 64-bit build gave the same
+lines to 20.016 s, where the run ended: `attract_watch.py` stopped with an
+error on that launcher copy, not read further.
+
+**Not done, and open for D-2.** A card's time runs while a movie plays and
+while the game is paused (D2 item 7 is not decided). `Notice_Frame` runs in
+the loop alone; whether the loop turns during a movie in play is not read.
+The words of a joined message are the
+draw step's to make from the count and the points. No setting turns the
+queue off (D-4). RetroAchievements' notices through the queue are not seen
+live: the library's calls are as before and the mapping is by reading.
+
+### D-2 as built (2026-12-12, branch `feat/notice-queue`; DIV-0256)
+
+**The layer (D2 item 1).** Each notice is made into one opaque picture in
+memory (a panel, text, the badge's place) and the renderer draws it as one
+quad after the scale step and any look, in the window's pixels. It uses
+the present's own shaders: the present pass already samples a texture
+into a viewport, so the quad's place is the viewport, and it is mixed with
+what is under it by one number for the whole picture (Direct3D 11's blend
+factor, SDL GPU's blend constants). So no shader was added, on either
+backend, and none waits for macOS. The cost: no see-through edge and no
+round corner, only a whole card that fades.
+
+| Part | Where |
+|---|---|
+| The overlay: up to 3 pictures a present, each with a place and an alpha | `OverlayItem`, `SetOverlay` in `src/render/render_common.h` |
+| Direct3D 11: a texture for each slot, a blend state by blend factor | `DrawOverlay` in `render_d3d11.cpp`, in `Show`, before the present |
+| SDL GPU: the same, a pipeline of the present's shaders with constant blend | `OverlayLoad`, `OverlayDraw` in `render_sdlgpu.cpp` |
+| Text and shapes into a picture: Droid Sans by stb_truetype | `src/render/text_face.cpp`, the library `bof3x_overlay_text` (`cmake/overlay_text.cmake`; THIRD_PARTY section 6) |
+| The pictures: card, big card, joined, line, the two marks | `src/game/notice/notice_draw.cpp` |
+
+**The look, first values for the owner to tune** (the constants at the top
+of `notice_draw.cpp`). Sizes are points, 1/720 of the height of the game's
+picture on the window, and never under half size. A card: a 64-point badge
+(a gold star on a tile until D-3), the title at 22 points, up to two lines
+of text at 15, a foot line with the source and the points. The big card
+has a 26-point title and a gold edge. A line: the source, small, over the
+words at 16 points. Messages are bottom-left and the big card top-middle;
+the marks are bottom-right, challenges over progress (D0's corners). A
+message fades in over 0.2 s and out over 0.3 s at 95 %; marks are at 90 %.
+A text that does not fit ends in three points.
+
+**A second test switch.** `BOF3X_NOTICE_SHOTS=<folder>` saves a frame 0.7 s
+after each notice comes on. With `BOF3X_SHOT_PICTURE` the frame is what the
+window shows, the notice in it; without, it is the game's target.
+
+**Proof (2026-12-12, Windows, the 64-bit build, the test list).**
+
+| Run | Seen in the saved frames |
+|---|---|
+| Direct3D 11, scale 2, clean | line, card, the marks (the run ended at 20 s) |
+| SDL GPU (Direct3D 12 driver), scale 3, clean | all 13 frames: every kind, "the test list is done" |
+| Direct3D 11, scale 4, SatPixie | card and mark, sharp over the look |
+| SDL GPU (Vulkan driver), scale 2, SatPixie | card and mark |
+| Direct3D 11, scale 2, no `BOF3X_SHOT_PICTURE` | the target: no card in it (D3) |
+
+The 32-bit build builds; `os_census`, `frame_census --check` and
+`os_tests` pass; `text_face.cpp` and the queue compile under g++ 15 and
+clang 21 in the WSL.
+
+**Not done.** Full screen and a fit that is not a whole multiple; Linux
+and Android (built by CI alone so far); the 32-bit build on screen; a
+state hash with cards on and off (nothing here writes the game's memory);
+a real RetroAchievements notice. Nothing is drawn during a movie
+(`PresentMovie` has no overlay; D2 item 7). A window under 360 lines high
+keeps half-size letters, and a long card can then be wider than the
+picture.
+
+### D-3 as built (2026-12-12, branch `feat/notice-queue`)
+
+**The owner's call, 2026-12-12.** The list of a set's badges comes only
+with the set's load, and a load starts an RA session (read in
+`rc_client_load.c` at the library's pin: `rc_client_begin_start_session`
+runs in each load, with no switch). In the account run that would show the
+player as playing each time the launcher's page opens. The owner's answer:
+make the cache's folder at the sign-in, and let the game fill it during
+play. So the session that the fetch needs is the real one.
+
+- **The folder:** `<BOF3X_RA_DIR>/retroachievements/badges/`. The account
+  run's sign-in makes it, empty. The sign-out deletes it and every file in
+  it (`Badges_Delete`), with the token.
+- **The fetch** (`src/game/achievements/badges.cpp`). At
+  `RL_RA_NOTICE_GAME_READY` the game reads the set with `rl_ra_list` and
+  asks for each badge in both forms (`common/badge_names.h` makes the other
+  form's address). A file in the folder is not asked for. The rest are
+  fetched one at a time: `Badges_Frame`, once a pass of the loop, takes an
+  answer if one came and starts the next request. The loop never waits.
+  The request is the library's own (`rl__ra_http_builtin`: WinHTTP, or
+  libcurl on Linux), on the library's thread. That name is not in the
+  library's public header; `badges.cpp` declares it, so a rename at a later
+  pin fails the link. Android's build has no RetroAchievements part, and
+  fetches nothing.
+- **What is kept:** an answer with status 200, the PNG signature and at
+  most 1 MB, written as `<name>.part` and renamed when whole. Three
+  failures in a row end the fetch for the session, with one log line; the
+  next start tries again.
+- **A server's address and a path.** Only the address's last part names
+  the file, and only when the address is `https` and the part is 5 to 64
+  of letters, digits, `_`, `-` and `.`, does not start with a point and
+  ends in `.png` (`BadgeFileOf`; `os_tests` has its cases).
+- **A notice's own badge first.** A notice that is posted asks for its
+  picture before the ones that wait. When a file arrives
+  (`Notice_PicturesChanged`), a notice on show is drawn again with it.
+- **The read** (`src/game/notice/picture_file.cpp`, `notice_draw.cpp`):
+  SDL's `SDL_LoadPNG` (SDL 3.4; nothing new is vendored), mixed over the
+  tile's colour where the file is not opaque, kept in memory by path (256
+  at most). The card, the progress mark and each challenge mark draw their
+  picture; a file not there is the star. The joined message keeps the
+  star.
+- **The limits.** `AccountWait` is 15 seconds for the kept token's check
+  and for the sign-in's answer (was 30 and 60). The account run ends by
+  itself, so the launcher's page needs no stop of its own.
+- **`BOF3X_NOTICE_TEST_PICTURES=<folder>`** gives the test list's notices
+  a folder to read their pictures from (`00101.png` and the rest of
+  `kTest`'s names), to see a badge with no server.
+
+**Seen (Windows, 64-bit, 2026-12-12).**
+
+| Check | Result |
+|---|---|
+| The test list with ten made-up PNG files, SDL GPU, scale 3 | The card, the completed card, the progress mark and one challenge mark show their pictures; the challenge with no file shows the star; a see-through corner is mixed over the tile |
+| A host program with `badges.cpp` and the library, against RA's media address | One badge's two forms fetched (64 x 64 PNG, 3.6 KB and 3.1 KB); an `http` address and an address with `%2F` refused; a name RA does not have: status 404, logged |
+| The same again | Nothing asked for: the cache holds both |
+| A host name that does not resolve, five badges | Three failures, then "no more this session" |
+| `BOF3X_RA_ACCOUNT=signout` on that home | `signed-out`, the `retroachievements` folder gone |
+| `os_tests` | 847 checks, 0 failed (18 new, `TestBadgeNames`) |
+
+**Not seen:** the whole path in the game with a real account (the set's
+list, 192 files, a real unlock's badge on its card): it needs the owner's
+sign-in and a session on the owner's account. Linux (libcurl's path) and
+the 32-bit build on screen. The time one `SDL_LoadPNG` takes on the
+present's thread was not measured (a 4 KB file, once for each picture).
+
+### D-5 as built (2026-12-12, branch `feat/notice-sound`; DIV-0257)
+
+**The owner's calls, 2026-12-12.** D2 item 6 said "not a game sound". The
+owner changed that: a drum of the game's own music, played high with
+reverb, so that the sound is of a piece with the game and close in spirit
+to a console's unlock sound. The repository holds the recipe; the sample
+stays in the player's bank (CLAUDE.md rule 1).
+
+- **Why this works with no game data in the tree.** The PlayStation's music
+  is a list of note events and a bank of short recorded samples, one for
+  each instrument. `src/audio/spu.cpp` (our model of the sound chip) plays a
+  sample at any rate. So the game reads one sample from the player's own
+  bank and plays it once.
+- **Chosen by ear.** A host tool rendered two drums at seven pitches and
+  four reverbs each: the snare that opens song 000 (bank `BGM000`, the drum
+  kit's note 40) and the drum that opens song 017 (bank `BGM013`, program
+  7, note 42). The owner chose the second, with the game's own reverb, and
+  then asked for it higher three times: the choice is the highest pitch the
+  chip has. The renders are in `D:\bof3x-runs\ding1212` (game data: not in
+  the repository).
+- **The recipe** (`kHit` in `src/game/notice/notice_sound.cpp`): bank
+  `BGM013`; the tone of program 7 whose range holds note 42; PITCH `0x3FFF`
+  (four times the sample's own rate; the song plays it at `0x0574`, about a
+  third); the tone's own envelope; both sides at `0x2800`; the Room reverb
+  at the music's depth; key off after half a second. The tone is found by
+  program and note, as the song finds it, not by the sample's number.
+- **Always the PlayStation's bank** (the owner's call): `<BOF3X_CACHE>\base\bgm\bank\BGM013.DAT`,
+  whatever music plays. RetroAchievements needs the US disc, so a player
+  who sees a card has that bank. No cache, a cache with a PSP base (its
+  `base\bgm` is the PSP's), or no such file: no sound, and one log line
+  says why. A notice of our own on a PC-only install is silent too.
+- **Which notices sound** (the owner agreed): an unlock's card and the
+  set's larger card. A run of cards joined into one message sounds once. A
+  line and a mark are silent. The set's card has the same sound for now.
+- **The parts.** `src/audio/bank_hit.h` (`psx::RenderBankHit`, portable):
+  the tone looked up, the sample put in the model's memory, one voice keyed
+  on, rendered until the voice is off and 50 ms are quiet.
+  `notice_sound.cpp`: the bank read and the samples made at the first card
+  (29,762 samples, 0.67 s, with the owner's cache), then kept.
+  `SoundSdl_PlayOnce` (`src/audio/sound_sdl.cpp`): one sound of ours added
+  to the mix beside the game's buffers; a second call while it plays starts
+  it again. `notice.cpp`: the queue's listener calls it at a card's `Show`.
+- **The level is fixed.** No volume setting of the game's or of ours for
+  effects was found to follow, so the sound has the level of the renders
+  the owner chose from. The mono setting needs nothing: the hit is in the
+  centre (the reverb's echo differs a little between the sides).
+- **The setting.** Step D-4's "off" will turn the cards and the sound off
+  together: the sound plays only when a card comes on.
+
+**Seen (Windows, 2026-12-12).**
+
+| Check | Result |
+|---|---|
+| `seq_tests` "one note of a bank" (a made-up bank) | The render, its cut end, the same samples twice, and four refusals: 70 checks, 0 failures |
+| The 64-bit game's self-test (`BOF3X_SELFTEST_ONLY=1`) | The mixer adds a once-only sound across two passes and drops it: 0 mismatches, exit code 0 |
+| The 64-bit game, `BOF3X_NOTICE_TEST=1`, the owner's cache | The log: the sound is made (bank `BGM013`, program 7, note 42, pitch `3FFF`, 29,762 samples) and played at the first card |
+| The 32-bit build | Compiles and links |
+| The owner heard the test list's card in the 64-bit game | "I liked it" |
+| The owner's play, the 32-bit build in `game\`, a real account (103 min, the log) | 194 badges fetched, 0 failed. 6 unlocks, each a card with its badge's name on the log line; the sound made at the first card (the same 29,762 samples) and no "not played" line. 76 progress marks. The owner: "it triggered plenty of achievements" |
+
+**The owner, after that play (2026-12-12):** the sound "was there but not
+obtrusive", so its fixed level stays; "the badges all loaded with their
+expected cards". **Not done:** Linux and Android (not built). **Known:**
+during a movie no card is drawn, but the sound plays.
+
+**From the same log: one progress mark came on again with no change (closed
+2026-12-12).** Achievement 107183's mark came on 46 times in 103 minutes
+while its count went only from 1 to 4 of 18 (24 times at "4/18"); the owner
+saw it at each area load. The two other measured achievements (107249,
+106959) showed a new count each time.
+
+- **Cause.** rcheevos sends the progress event when an achievement's measured
+  value is not the value of the frame before
+  (`rc_client_do_frame.c`, "if the measured value changed"), and it does not
+  send one for a fall to 0 (0 is not more than the tracker's 0). So a count
+  that goes to 0 and comes back, as this one does at an area load, gives the
+  same words again each time. The rule is RetroAchievements'; we do not
+  change when it is read.
+- **Fix, in the queue.** `NoticeQueue::MarkShow` keeps the last words shown
+  for each source and id. A Progress mark with those same words is not shown:
+  the event `MarkSame`, the log's `mark same`. New words are shown, also a
+  count from before (an older save loaded). Challenge marks are not changed.
+- **Seen.** `os_tests` at both widths (869 and 855 checks, 0 failed), with a
+  block for this in `TestNoticeQueue`; both Windows games build. Not yet seen
+  in play.
 
 ## 6. Order, and what `beta.3` needs
 

@@ -1869,118 +1869,137 @@ site	src/render/render_d3d11.cpp	729	type	type_only	type	UINT
 site	src/render/render_d3d11.cpp	737	const	graphics	const	D3D11_VIEWPORT
 site	src/render/render_d3d11.cpp	776	type	graphics	type	ID3D11ShaderResourceView
 site	src/render/render_d3d11.cpp	793	const	graphics	const	DXGI_FORMAT_UNKNOWN
-site	src/render/render_d3d11.cpp	806	type	graphics	type	ID3D11Texture2D
-site	src/render/render_d3d11.cpp	807	type	graphics	type	ID3D11Texture2D
-site	src/render/render_d3d11.cpp	820	type	graphics	type	ID3D11RenderTargetView
-site	src/render/render_d3d11.cpp	825	const	graphics	const	D3D11_TEXTURE2D_DESC
-site	src/render/render_d3d11.cpp	830	const	graphics	const	DXGI_FORMAT_B8G8R8A8_UNORM
-site	src/render/render_d3d11.cpp	832	const	graphics	const	D3D11_USAGE_DEFAULT
-site	src/render/render_d3d11.cpp	833	const	graphics	const	D3D11_BIND_RENDER_TARGET
-site	src/render/render_d3d11.cpp	844	const	graphics	const	D3D11_VIEWPORT
-site	src/render/render_d3d11.cpp	854	type	type_only	type	HRESULT
-site	src/render/render_d3d11.cpp	855	const	graphics	const	DXGI_STATUS_OCCLUDED
-site	src/render/render_d3d11.cpp	855	const	process	const	FAILED
+site	src/render/render_d3d11.cpp	805	type	graphics	type	ID3D11Texture2D
+site	src/render/render_d3d11.cpp	806	type	graphics	type	ID3D11ShaderResourceView
+site	src/render/render_d3d11.cpp	810	type	graphics	type	ID3D11BlendState
+site	src/render/render_d3d11.cpp	812	type	graphics	type	ID3D11RenderTargetView
+site	src/render/render_d3d11.cpp	823	const	graphics	const	D3D11_TEXTURE2D_DESC
+site	src/render/render_d3d11.cpp	828	const	graphics	const	DXGI_FORMAT_B8G8R8A8_UNORM
+site	src/render/render_d3d11.cpp	830	const	graphics	const	D3D11_USAGE_DEFAULT
+site	src/render/render_d3d11.cpp	831	const	graphics	const	D3D11_BIND_SHADER_RESOURCE
+site	src/render/render_d3d11.cpp	845	const	graphics	const	D3D11_BLEND_DESC
+site	src/render/render_d3d11.cpp	847	const	graphics	const	D3D11_BLEND_BLEND_FACTOR
+site	src/render/render_d3d11.cpp	848	const	graphics	const	D3D11_BLEND_INV_BLEND_FACTOR
+site	src/render/render_d3d11.cpp	849	const	graphics	const	D3D11_BLEND_OP_ADD
+site	src/render/render_d3d11.cpp	850	const	graphics	const	D3D11_BLEND_ONE
+site	src/render/render_d3d11.cpp	851	const	graphics	const	D3D11_BLEND_ZERO
+site	src/render/render_d3d11.cpp	852	const	graphics	const	D3D11_BLEND_OP_ADD
+site	src/render/render_d3d11.cpp	853	const	graphics	const	D3D11_COLOR_WRITE_ENABLE_ALL
 site	src/render/render_d3d11.cpp	859	const	graphics	const	D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP
-site	src/render/render_d3d11.cpp	863	type	graphics	type	ID3D11SamplerState
-site	src/render/render_d3d11.cpp	866	type	graphics	type	ID3D11ShaderResourceView
-site	src/render/render_d3d11.cpp	869	type	type_only	type	HRESULT
-site	src/render/render_d3d11.cpp	870	const	graphics	const	DXGI_STATUS_OCCLUDED
-site	src/render/render_d3d11.cpp	870	const	process	const	FAILED
-site	src/render/render_d3d11.cpp	879	const	graphics	const	D3D_FEATURE_LEVEL
-site	src/render/render_d3d11.cpp	912	const	graphics	const	DXGI_SWAP_CHAIN_DESC
-site	src/render/render_d3d11.cpp	920	const	graphics	const	DXGI_FORMAT_B8G8R8A8_UNORM
-site	src/render/render_d3d11.cpp	921	const	graphics	const	DXGI_USAGE_RENDER_TARGET_OUTPUT
-site	src/render/render_d3d11.cpp	922	type	type_only	type	HWND
-site	src/render/render_d3d11.cpp	925	const	graphics	const	DXGI_SWAP_EFFECT_DISCARD
-site	src/render/render_d3d11.cpp	925	const	graphics	const	DXGI_SWAP_EFFECT_FLIP_DISCARD
-site	src/render/render_d3d11.cpp	925	const	graphics	const	DXGI_SWAP_EFFECT_SEQUENTIAL
-site	src/render/render_d3d11.cpp	927	const	graphics	const	D3D_FEATURE_LEVEL
-site	src/render/render_d3d11.cpp	927	const	graphics	const	D3D_FEATURE_LEVEL_10_0
-site	src/render/render_d3d11.cpp	927	const	graphics	const	D3D_FEATURE_LEVEL_10_1
-site	src/render/render_d3d11.cpp	927	const	graphics	const	D3D_FEATURE_LEVEL_11_0
-site	src/render/render_d3d11.cpp	928	const	graphics	const	D3D_FEATURE_LEVEL
-site	src/render/render_d3d11.cpp	929	const	graphics	const	D3D11_CREATE_DEVICE_BGRA_SUPPORT
-site	src/render/render_d3d11.cpp	929	type	type_only	type	UINT
-site	src/render/render_d3d11.cpp	930	const	graphics	const	D3D11_CREATE_DEVICE_DEBUG
-site	src/render/render_d3d11.cpp	934	call	graphics	d3d	D3D11CreateDeviceAndSwapChain
-site	src/render/render_d3d11.cpp	934	const	graphics	const	D3D_DRIVER_TYPE_HARDWARE
-site	src/render/render_d3d11.cpp	934	type	type_only	type	HRESULT
-site	src/render/render_d3d11.cpp	935	const	graphics	const	D3D11_SDK_VERSION
-site	src/render/render_d3d11.cpp	936	const	graphics	const	D3D11_CREATE_DEVICE_DEBUG
+site	src/render/render_d3d11.cpp	867	const	graphics	const	D3D11_VIEWPORT
+site	src/render/render_d3d11.cpp	874	type	graphics	type	ID3D11ShaderResourceView
+site	src/render/render_d3d11.cpp	886	type	graphics	type	ID3D11Texture2D
+site	src/render/render_d3d11.cpp	887	type	graphics	type	ID3D11Texture2D
+site	src/render/render_d3d11.cpp	900	type	graphics	type	ID3D11RenderTargetView
+site	src/render/render_d3d11.cpp	905	const	graphics	const	D3D11_TEXTURE2D_DESC
+site	src/render/render_d3d11.cpp	910	const	graphics	const	DXGI_FORMAT_B8G8R8A8_UNORM
+site	src/render/render_d3d11.cpp	912	const	graphics	const	D3D11_USAGE_DEFAULT
+site	src/render/render_d3d11.cpp	913	const	graphics	const	D3D11_BIND_RENDER_TARGET
+site	src/render/render_d3d11.cpp	924	const	graphics	const	D3D11_VIEWPORT
+site	src/render/render_d3d11.cpp	935	type	type_only	type	HRESULT
+site	src/render/render_d3d11.cpp	936	const	graphics	const	DXGI_STATUS_OCCLUDED
 site	src/render/render_d3d11.cpp	936	const	process	const	FAILED
-site	src/render/render_d3d11.cpp	938	const	graphics	const	D3D11_CREATE_DEVICE_DEBUG
-site	src/render/render_d3d11.cpp	939	call	graphics	d3d	D3D11CreateDeviceAndSwapChain
-site	src/render/render_d3d11.cpp	939	const	graphics	const	D3D_DRIVER_TYPE_HARDWARE
-site	src/render/render_d3d11.cpp	940	const	graphics	const	D3D11_SDK_VERSION
-site	src/render/render_d3d11.cpp	944	type	graphics	type	IDXGIDevice
-site	src/render/render_d3d11.cpp	945	const	process	const	SUCCEEDED
-site	src/render/render_d3d11.cpp	945	type	graphics	type	IDXGIDevice
-site	src/render/render_d3d11.cpp	946	type	graphics	type	IDXGIAdapter
-site	src/render/render_d3d11.cpp	947	const	process	const	SUCCEEDED
-site	src/render/render_d3d11.cpp	948	type	graphics	type	IDXGIFactory
-site	src/render/render_d3d11.cpp	949	const	process	const	SUCCEEDED
-site	src/render/render_d3d11.cpp	949	type	graphics	type	IDXGIFactory
-site	src/render/render_d3d11.cpp	951	type	type_only	type	HWND
-site	src/render/render_d3d11.cpp	952	const	graphics	const	DXGI_MWA_NO_ALT_ENTER
-site	src/render/render_d3d11.cpp	952	const	graphics	const	DXGI_MWA_NO_WINDOW_CHANGES
-site	src/render/render_d3d11.cpp	968	type	graphics	type	ID3D11Texture2D
-site	src/render/render_d3d11.cpp	969	type	graphics	type	ID3D11ShaderResourceView
-site	src/render/render_d3d11.cpp	1024	const	graphics	const	D3D11_BLEND_DESC
-site	src/render/render_d3d11.cpp	1026	const	graphics	const	D3D11_BLEND_SRC1_ALPHA
-site	src/render/render_d3d11.cpp	1027	const	graphics	const	D3D11_BLEND_SRC1_COLOR
-site	src/render/render_d3d11.cpp	1028	const	graphics	const	D3D11_BLEND_OP_ADD
-site	src/render/render_d3d11.cpp	1029	const	graphics	const	D3D11_BLEND_ONE
-site	src/render/render_d3d11.cpp	1030	const	graphics	const	D3D11_BLEND_ZERO
-site	src/render/render_d3d11.cpp	1031	const	graphics	const	D3D11_BLEND_OP_ADD
-site	src/render/render_d3d11.cpp	1032	const	graphics	const	D3D11_COLOR_WRITE_ENABLE_ALL
-site	src/render/render_d3d11.cpp	1035	const	graphics	const	D3D11_INPUT_ELEMENT_DESC
-site	src/render/render_d3d11.cpp	1036	const	graphics	const	D3D11_INPUT_PER_VERTEX_DATA
-site	src/render/render_d3d11.cpp	1036	const	graphics	const	DXGI_FORMAT_R32G32B32A32_FLOAT
-site	src/render/render_d3d11.cpp	1037	const	graphics	const	D3D11_INPUT_PER_VERTEX_DATA
-site	src/render/render_d3d11.cpp	1037	const	graphics	const	DXGI_FORMAT_B8G8R8A8_UNORM
-site	src/render/render_d3d11.cpp	1038	const	graphics	const	D3D11_INPUT_PER_VERTEX_DATA
-site	src/render/render_d3d11.cpp	1038	const	graphics	const	DXGI_FORMAT_B8G8R8A8_UNORM
-site	src/render/render_d3d11.cpp	1039	const	graphics	const	D3D11_INPUT_PER_VERTEX_DATA
-site	src/render/render_d3d11.cpp	1039	const	graphics	const	DXGI_FORMAT_R32G32_FLOAT
-site	src/render/render_d3d11.cpp	1053	const	graphics	const	D3D11_BUFFER_DESC
-site	src/render/render_d3d11.cpp	1055	const	graphics	const	D3D11_USAGE_DYNAMIC
-site	src/render/render_d3d11.cpp	1056	const	graphics	const	D3D11_BIND_VERTEX_BUFFER
-site	src/render/render_d3d11.cpp	1057	const	graphics	const	D3D11_CPU_ACCESS_WRITE
-site	src/render/render_d3d11.cpp	1065	const	graphics	const	D3D11_RASTERIZER_DESC
-site	src/render/render_d3d11.cpp	1066	const	graphics	const	D3D11_FILL_SOLID
-site	src/render/render_d3d11.cpp	1067	const	graphics	const	D3D11_CULL_NONE
-site	src/render/render_d3d11.cpp	1070	const	graphics	const	D3D11_BLEND_DESC
-site	src/render/render_d3d11.cpp	1071	const	graphics	const	D3D11_COLOR_WRITE_ENABLE_ALL
-site	src/render/render_d3d11.cpp	1207	type	graphics	type	ID3D11Texture2D
-site	src/render/render_d3d11.cpp	1208	const	graphics	const	D3D11_TEXTURE2D_DESC
-site	src/render/render_d3d11.cpp	1210	const	graphics	const	D3D11_USAGE_STAGING
-site	src/render/render_d3d11.cpp	1212	const	graphics	const	D3D11_CPU_ACCESS_READ
-site	src/render/render_d3d11.cpp	1214	type	graphics	type	ID3D11Texture2D
-site	src/render/render_d3d11.cpp	1215	const	process	const	FAILED
-site	src/render/render_d3d11.cpp	1220	const	graphics	const	D3D11_MAPPED_SUBRESOURCE
-site	src/render/render_d3d11.cpp	1221	const	graphics	const	D3D11_MAP_READ
-site	src/render/render_d3d11.cpp	1221	const	process	const	FAILED
-site	src/render/render_d3d11.cpp	1253	const	graphics	const	D3D11_TEXTURE2D_DESC
-site	src/render/render_d3d11.cpp	1259	const	graphics	const	D3D11_TEXTURE2D_DESC
-site	src/render/render_d3d11.cpp	1264	const	graphics	const	DXGI_FORMAT_B8G8R8A8_UNORM
-site	src/render/render_d3d11.cpp	1266	const	graphics	const	D3D11_USAGE_DEFAULT
-site	src/render/render_d3d11.cpp	1267	const	graphics	const	D3D11_BIND_RENDER_TARGET
-site	src/render/render_d3d11.cpp	1267	const	graphics	const	D3D11_BIND_SHADER_RESOURCE
-site	src/render/render_d3d11.cpp	1268	const	graphics	const	D3D11_RESOURCE_MISC_GENERATE_MIPS
-site	src/render/render_d3d11.cpp	1299	const	graphics	const	D3D11_BLEND_DESC
-site	src/render/render_d3d11.cpp	1300	const	graphics	const	D3D11_COLOR_WRITE_ENABLE_ALL
-site	src/render/render_d3d11.cpp	1314	const	graphics	const	D3D11_VIEWPORT
-site	src/render/render_d3d11.cpp	1321	const	graphics	const	D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP
-site	src/render/render_d3d11.cpp	1325	type	graphics	type	ID3D11SamplerState
-site	src/render/render_d3d11.cpp	1328	type	graphics	type	ID3D11ShaderResourceView
-site	src/render/render_d3d11.cpp	1332	type	graphics	type	ID3D11Texture2D
-site	src/render/render_d3d11.cpp	1333	type	graphics	type	ID3D11Texture2D
-site	src/render/render_d3d11.cpp	1337	type	type_only	type	HRESULT
-site	src/render/render_d3d11.cpp	1338	const	graphics	const	DXGI_STATUS_OCCLUDED
-site	src/render/render_d3d11.cpp	1338	const	process	const	FAILED
-site	src/render/render_d3d11.cpp	1404	type	type_only	type	RECT
-site	src/render/render_d3d11.cpp	1405	call	window	geometry	GetClientRect
-site	src/render/render_d3d11.cpp	1405	type	type_only	type	HWND
+site	src/render/render_d3d11.cpp	940	const	graphics	const	D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP
+site	src/render/render_d3d11.cpp	944	type	graphics	type	ID3D11SamplerState
+site	src/render/render_d3d11.cpp	947	type	graphics	type	ID3D11ShaderResourceView
+site	src/render/render_d3d11.cpp	951	type	type_only	type	HRESULT
+site	src/render/render_d3d11.cpp	952	const	graphics	const	DXGI_STATUS_OCCLUDED
+site	src/render/render_d3d11.cpp	952	const	process	const	FAILED
+site	src/render/render_d3d11.cpp	961	const	graphics	const	D3D_FEATURE_LEVEL
+site	src/render/render_d3d11.cpp	994	const	graphics	const	DXGI_SWAP_CHAIN_DESC
+site	src/render/render_d3d11.cpp	1002	const	graphics	const	DXGI_FORMAT_B8G8R8A8_UNORM
+site	src/render/render_d3d11.cpp	1003	const	graphics	const	DXGI_USAGE_RENDER_TARGET_OUTPUT
+site	src/render/render_d3d11.cpp	1004	type	type_only	type	HWND
+site	src/render/render_d3d11.cpp	1007	const	graphics	const	DXGI_SWAP_EFFECT_DISCARD
+site	src/render/render_d3d11.cpp	1007	const	graphics	const	DXGI_SWAP_EFFECT_FLIP_DISCARD
+site	src/render/render_d3d11.cpp	1007	const	graphics	const	DXGI_SWAP_EFFECT_SEQUENTIAL
+site	src/render/render_d3d11.cpp	1009	const	graphics	const	D3D_FEATURE_LEVEL
+site	src/render/render_d3d11.cpp	1009	const	graphics	const	D3D_FEATURE_LEVEL_10_0
+site	src/render/render_d3d11.cpp	1009	const	graphics	const	D3D_FEATURE_LEVEL_10_1
+site	src/render/render_d3d11.cpp	1009	const	graphics	const	D3D_FEATURE_LEVEL_11_0
+site	src/render/render_d3d11.cpp	1010	const	graphics	const	D3D_FEATURE_LEVEL
+site	src/render/render_d3d11.cpp	1011	const	graphics	const	D3D11_CREATE_DEVICE_BGRA_SUPPORT
+site	src/render/render_d3d11.cpp	1011	type	type_only	type	UINT
+site	src/render/render_d3d11.cpp	1012	const	graphics	const	D3D11_CREATE_DEVICE_DEBUG
+site	src/render/render_d3d11.cpp	1016	call	graphics	d3d	D3D11CreateDeviceAndSwapChain
+site	src/render/render_d3d11.cpp	1016	const	graphics	const	D3D_DRIVER_TYPE_HARDWARE
+site	src/render/render_d3d11.cpp	1016	type	type_only	type	HRESULT
+site	src/render/render_d3d11.cpp	1017	const	graphics	const	D3D11_SDK_VERSION
+site	src/render/render_d3d11.cpp	1018	const	graphics	const	D3D11_CREATE_DEVICE_DEBUG
+site	src/render/render_d3d11.cpp	1018	const	process	const	FAILED
+site	src/render/render_d3d11.cpp	1020	const	graphics	const	D3D11_CREATE_DEVICE_DEBUG
+site	src/render/render_d3d11.cpp	1021	call	graphics	d3d	D3D11CreateDeviceAndSwapChain
+site	src/render/render_d3d11.cpp	1021	const	graphics	const	D3D_DRIVER_TYPE_HARDWARE
+site	src/render/render_d3d11.cpp	1022	const	graphics	const	D3D11_SDK_VERSION
+site	src/render/render_d3d11.cpp	1026	type	graphics	type	IDXGIDevice
+site	src/render/render_d3d11.cpp	1027	const	process	const	SUCCEEDED
+site	src/render/render_d3d11.cpp	1027	type	graphics	type	IDXGIDevice
+site	src/render/render_d3d11.cpp	1028	type	graphics	type	IDXGIAdapter
+site	src/render/render_d3d11.cpp	1029	const	process	const	SUCCEEDED
+site	src/render/render_d3d11.cpp	1030	type	graphics	type	IDXGIFactory
+site	src/render/render_d3d11.cpp	1031	const	process	const	SUCCEEDED
+site	src/render/render_d3d11.cpp	1031	type	graphics	type	IDXGIFactory
+site	src/render/render_d3d11.cpp	1033	type	type_only	type	HWND
+site	src/render/render_d3d11.cpp	1034	const	graphics	const	DXGI_MWA_NO_ALT_ENTER
+site	src/render/render_d3d11.cpp	1034	const	graphics	const	DXGI_MWA_NO_WINDOW_CHANGES
+site	src/render/render_d3d11.cpp	1050	type	graphics	type	ID3D11Texture2D
+site	src/render/render_d3d11.cpp	1051	type	graphics	type	ID3D11ShaderResourceView
+site	src/render/render_d3d11.cpp	1106	const	graphics	const	D3D11_BLEND_DESC
+site	src/render/render_d3d11.cpp	1108	const	graphics	const	D3D11_BLEND_SRC1_ALPHA
+site	src/render/render_d3d11.cpp	1109	const	graphics	const	D3D11_BLEND_SRC1_COLOR
+site	src/render/render_d3d11.cpp	1110	const	graphics	const	D3D11_BLEND_OP_ADD
+site	src/render/render_d3d11.cpp	1111	const	graphics	const	D3D11_BLEND_ONE
+site	src/render/render_d3d11.cpp	1112	const	graphics	const	D3D11_BLEND_ZERO
+site	src/render/render_d3d11.cpp	1113	const	graphics	const	D3D11_BLEND_OP_ADD
+site	src/render/render_d3d11.cpp	1114	const	graphics	const	D3D11_COLOR_WRITE_ENABLE_ALL
+site	src/render/render_d3d11.cpp	1117	const	graphics	const	D3D11_INPUT_ELEMENT_DESC
+site	src/render/render_d3d11.cpp	1118	const	graphics	const	D3D11_INPUT_PER_VERTEX_DATA
+site	src/render/render_d3d11.cpp	1118	const	graphics	const	DXGI_FORMAT_R32G32B32A32_FLOAT
+site	src/render/render_d3d11.cpp	1119	const	graphics	const	D3D11_INPUT_PER_VERTEX_DATA
+site	src/render/render_d3d11.cpp	1119	const	graphics	const	DXGI_FORMAT_B8G8R8A8_UNORM
+site	src/render/render_d3d11.cpp	1120	const	graphics	const	D3D11_INPUT_PER_VERTEX_DATA
+site	src/render/render_d3d11.cpp	1120	const	graphics	const	DXGI_FORMAT_B8G8R8A8_UNORM
+site	src/render/render_d3d11.cpp	1121	const	graphics	const	D3D11_INPUT_PER_VERTEX_DATA
+site	src/render/render_d3d11.cpp	1121	const	graphics	const	DXGI_FORMAT_R32G32_FLOAT
+site	src/render/render_d3d11.cpp	1135	const	graphics	const	D3D11_BUFFER_DESC
+site	src/render/render_d3d11.cpp	1137	const	graphics	const	D3D11_USAGE_DYNAMIC
+site	src/render/render_d3d11.cpp	1138	const	graphics	const	D3D11_BIND_VERTEX_BUFFER
+site	src/render/render_d3d11.cpp	1139	const	graphics	const	D3D11_CPU_ACCESS_WRITE
+site	src/render/render_d3d11.cpp	1147	const	graphics	const	D3D11_RASTERIZER_DESC
+site	src/render/render_d3d11.cpp	1148	const	graphics	const	D3D11_FILL_SOLID
+site	src/render/render_d3d11.cpp	1149	const	graphics	const	D3D11_CULL_NONE
+site	src/render/render_d3d11.cpp	1152	const	graphics	const	D3D11_BLEND_DESC
+site	src/render/render_d3d11.cpp	1153	const	graphics	const	D3D11_COLOR_WRITE_ENABLE_ALL
+site	src/render/render_d3d11.cpp	1289	type	graphics	type	ID3D11Texture2D
+site	src/render/render_d3d11.cpp	1290	const	graphics	const	D3D11_TEXTURE2D_DESC
+site	src/render/render_d3d11.cpp	1292	const	graphics	const	D3D11_USAGE_STAGING
+site	src/render/render_d3d11.cpp	1294	const	graphics	const	D3D11_CPU_ACCESS_READ
+site	src/render/render_d3d11.cpp	1296	type	graphics	type	ID3D11Texture2D
+site	src/render/render_d3d11.cpp	1297	const	process	const	FAILED
+site	src/render/render_d3d11.cpp	1302	const	graphics	const	D3D11_MAPPED_SUBRESOURCE
+site	src/render/render_d3d11.cpp	1303	const	graphics	const	D3D11_MAP_READ
+site	src/render/render_d3d11.cpp	1303	const	process	const	FAILED
+site	src/render/render_d3d11.cpp	1335	const	graphics	const	D3D11_TEXTURE2D_DESC
+site	src/render/render_d3d11.cpp	1341	const	graphics	const	D3D11_TEXTURE2D_DESC
+site	src/render/render_d3d11.cpp	1346	const	graphics	const	DXGI_FORMAT_B8G8R8A8_UNORM
+site	src/render/render_d3d11.cpp	1348	const	graphics	const	D3D11_USAGE_DEFAULT
+site	src/render/render_d3d11.cpp	1349	const	graphics	const	D3D11_BIND_RENDER_TARGET
+site	src/render/render_d3d11.cpp	1349	const	graphics	const	D3D11_BIND_SHADER_RESOURCE
+site	src/render/render_d3d11.cpp	1350	const	graphics	const	D3D11_RESOURCE_MISC_GENERATE_MIPS
+site	src/render/render_d3d11.cpp	1381	const	graphics	const	D3D11_BLEND_DESC
+site	src/render/render_d3d11.cpp	1382	const	graphics	const	D3D11_COLOR_WRITE_ENABLE_ALL
+site	src/render/render_d3d11.cpp	1396	const	graphics	const	D3D11_VIEWPORT
+site	src/render/render_d3d11.cpp	1403	const	graphics	const	D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP
+site	src/render/render_d3d11.cpp	1407	type	graphics	type	ID3D11SamplerState
+site	src/render/render_d3d11.cpp	1410	type	graphics	type	ID3D11ShaderResourceView
+site	src/render/render_d3d11.cpp	1414	type	graphics	type	ID3D11Texture2D
+site	src/render/render_d3d11.cpp	1415	type	graphics	type	ID3D11Texture2D
+site	src/render/render_d3d11.cpp	1419	type	type_only	type	HRESULT
+site	src/render/render_d3d11.cpp	1420	const	graphics	const	DXGI_STATUS_OCCLUDED
+site	src/render/render_d3d11.cpp	1420	const	process	const	FAILED
+site	src/render/render_d3d11.cpp	1486	type	type_only	type	RECT
+site	src/render/render_d3d11.cpp	1487	call	window	geometry	GetClientRect
+site	src/render/render_d3d11.cpp	1487	type	type_only	type	HWND
 site	src/render/satpixie.cpp	236	type	graphics	type	ID3D11VertexShader
 site	src/render/satpixie.cpp	237	type	graphics	type	ID3D11PixelShader
 site	src/render/satpixie.cpp	238	type	graphics	type	ID3D11PixelShader
@@ -2084,10 +2103,10 @@ file	src/os/win32/thread_start.cpp	os	live	api	process,thread,type_only	9
 file	src/os/win32/wide_file.cpp	os	live	api	file,type_only	59
 file	src/os/win32/wide_text.cpp	os	live	api	dialog,process,type_only	13
 file	src/os/win32/window_key.cpp	os	live	api	type_only,window	8
-file	src/render/render_d3d11.cpp	render	live		graphics,process,type_only,window	231
+file	src/render/render_d3d11.cpp	render	live		graphics,process,type_only,window	250
 file	src/render/satpixie.cpp	render	live		graphics,process,type_only	50
 file	src/render/satpixie.h	render	live		graphics	7
-#count	sites	2038
+#count	sites	2057
 #count	files_with_a_site	48
 #count	class:clock	11
 #count	class:crt	30
@@ -2095,7 +2114,7 @@ file	src/render/satpixie.h	render	live		graphics	7
 #count	class:fault	50
 #count	class:fiber	7
 #count	class:file	140
-#count	class:graphics	256
+#count	class:graphics	275
 #count	class:harness-only	327
 #count	class:input	22
 #count	class:launcher	121
@@ -2107,10 +2126,10 @@ file	src/render/satpixie.h	render	live		graphics	7
 #count	class:umbrella	38
 #count	class:window	174
 #count	kind:call	575
-#count	kind:const	737
+#count	kind:const	751
 #count	kind:include	57
-#count	kind:type	669
-#count	live_sites	1590
+#count	kind:type	674
+#count	live_sites	1609
 #count	call_or_keyword_class:clock	14
 #count	call_or_keyword_class:crt	11
 #count	call_or_keyword_class:dialog	1

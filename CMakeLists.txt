@@ -271,11 +271,7 @@ endif()
 # core files and its two SDL3 backends are compiled here into a static library
 # that only the drawn launcher links (and its std::string helper). Only src/launcher/ui/ui_imgui.cpp
 # includes its headers; the pages name the widgets of src/launcher/ui/ui.h.
-FetchContent_Declare(imgui
-  GIT_REPOSITORY https://github.com/ocornut/imgui.git
-  GIT_TAG v1.92.9b
-  GIT_SHALLOW TRUE)
-FetchContent_MakeAvailable(imgui)
+include(cmake/imgui_source.cmake)   # the tag is there: the game's notice text reads the same tree
 add_library(bof3x_imgui STATIC
   "${imgui_SOURCE_DIR}/imgui.cpp"
   "${imgui_SOURCE_DIR}/imgui_draw.cpp"
@@ -404,6 +400,8 @@ include(cmake/game_sources.cmake)
 # The operating-system seam (src/os/os.h): one header per service, one backend
 # folder per system. Nothing outside it names a system.
 add_subdirectory(src/os)
+# The game's notice text: Droid Sans and stb_truetype (docs/achievements-round.md D-2).
+include(cmake/overlay_text.cmake)
 # The list itself, in link order (cmake/dll_sources.cmake: the Android build
 # reads it too):
 include(cmake/dll_sources.cmake)
@@ -470,7 +468,8 @@ set_target_properties(bof3x PROPERTIES PREFIX "" OUTPUT_NAME "bof3x")
 # (src/game/rdata_consts.cpp); no import of dinput.dll, which pad_read.cpp
 # loads itself.
 target_link_libraries(bof3x PRIVATE bof3x_media d3d11 dxgi d3dcompiler_47 uuid winmm ole32 windowscodecs dinput dxguid SDL3::SDL3-static bof3x_os
-  rl_achievements)   # IDEAS I76: Recomp Achievements (cmake/rl_achievements.cmake)
+  rl_achievements    # IDEAS I76: Recomp Achievements (cmake/rl_achievements.cmake)
+  bof3x_overlay_text)   # the notices' text (cmake/overlay_text.cmake)
 # The 32-bit DLL (the hosted build and the 32-bit exe host) takes a fixed
 # load address (the owner, 2026-10-19; docs/quicksave.md 4a). Since stage D
 # (docs/wide-image-stage-d.md, WD2-k) it is the only DLL that does. A

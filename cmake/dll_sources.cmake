@@ -18,6 +18,7 @@ set(_dll_sources
   src/common/sha256.cpp
   src/common/file_token.cpp
   src/common/cache_manifest.cpp
+  src/common/notice_queue.cpp
   src/hook/bind.cpp
   src/hook/detour.cpp
   src/hook/behaviour.cpp

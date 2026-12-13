@@ -475,6 +475,7 @@ SDL_GPUShader* g_scene_fs;
 SDL_GPUShader* g_present_vs;
 SDL_GPUShader* g_present_fs;
 SDL_GPUGraphicsPipeline* g_present_pipe;
+SDL_GPUGraphicsPipeline* g_overlay_pipe;   // the present's shaders, mixed by the blend constants (the overlay)
 SDL_GPUBuffer* g_vertices;
 U g_vertex_capacity;
 SDL_GPUSampler* g_sampler_point;            // wrap, as the game's textures are addressed
@@ -1468,6 +1469,63 @@ void SatpixiePass(SDL_GPUGraphicsPipeline* pipe, SDL_GPUTexture* out, bool clear
 
 // The target drawn onto `window` inside `r` through the look's four passes,
 // as satpixie.cpp's SatpixieDraw. `time` is the picture's time in game frames.
+// The overlay (render_common.h), as render_d3d11.cpp's DrawOverlay: each
+// item's picture in a texture of its slot, drawn as one quad by the present's
+// shaders through a pipeline that mixes by the blend constants.
+struct OverlayTexture {
+    SDL_GPUTexture* texture;
+    U w, h, version;
+};
+OverlayTexture g_overlay_tex[kOverlaySlots];
+OverlayItem g_overlay_items[kOverlaySlots];
+U g_overlay_n;
+
+// Before the window's passes: a copy pass cannot run inside a render pass.
+void OverlayLoad(U cw, U ch, const PictureRect& r) {
+    g_overlay_n = OverlayItems(cw, ch, r, g_overlay_items);
+    for (U i = 0; i < g_overlay_n; ++i) {
+        const OverlayItem& item = g_overlay_items[i];
+        if (item.w == 0 || item.h == 0 || !item.bgrx || item.alpha <= 0) continue;
+        OverlayTexture& t = g_overlay_tex[i];
+        if (!t.texture || t.w != item.w || t.h != item.h) {
+            Release(t.texture);
+            t.texture = MakeTexture(item.w, item.h, kFormat, SDL_GPU_TEXTUREUSAGE_SAMPLER, 1, "SDL_CreateGPUTexture (overlay)");
+            t.w = item.w;
+            t.h = item.h;
+            t.version = item.version - 1;   // not this one: loaded below
+        }
+        if (t.version != item.version) {
+            PutTexture(t.texture, item.bgrx, item.w, item.h, 4);
+            t.version = item.version;
+        }
+    }
+}
+
+void OverlayDraw(SDL_GPUTexture* out) {
+    SDL_GPURenderPass* pass = nullptr;
+    for (U i = 0; i < g_overlay_n; ++i) {
+        const OverlayItem& item = g_overlay_items[i];
+        if (item.w == 0 || item.h == 0 || !item.bgrx || item.alpha <= 0) continue;
+        if (!pass) {
+            SDL_GPUColorTargetInfo target = {};
+            target.texture = out;
+            target.load_op = SDL_GPU_LOADOP_LOAD;
+            target.store_op = SDL_GPU_STOREOP_STORE;
+            pass = Made(SDL_BeginGPURenderPass(g_cmd, &target, 1, nullptr), "SDL_BeginGPURenderPass (overlay)");
+            SDL_BindGPUGraphicsPipeline(pass, g_overlay_pipe);
+        }
+        const float a = item.alpha > 1 ? 1 : item.alpha;
+        SDL_SetGPUBlendConstants(pass, SDL_FColor{a, a, a, a});
+        const SDL_GPUViewport vp = {static_cast<float>(item.x), static_cast<float>(item.y), static_cast<float>(item.w),
+                                    static_cast<float>(item.h), 0, 1};
+        SDL_SetGPUViewport(pass, &vp);
+        const SDL_GPUTextureSamplerBinding binding = {g_overlay_tex[i].texture, g_sampler_present_point};   // one texel a pixel
+        SDL_BindGPUFragmentSamplers(pass, 0, &binding, 1);
+        SDL_DrawGPUPrimitives(pass, 4, 1, 0, 0);
+    }
+    if (pass) SDL_EndGPURenderPass(pass);
+}
+
 void SatpixieDraw(SDL_GPUTexture* window, SDL_GPUTexture* copy, const PictureRect& r, double time) {
     SatpixieParams& p = SatpixieKnobs();
     p.frame_count = static_cast<float>(time);
@@ -1508,6 +1566,7 @@ void Show(bool in_between) {
             }
             copy = g_shown;
         }
+        OverlayLoad(cw, ch, r);
         if (g_look == Look::kSatpixie) {
             SatpixieDraw(window, copy, r, g_picture_time);
         } else {
@@ -1516,6 +1575,8 @@ void Show(bool in_between) {
                     DrawPicture(out, g_target, g_opt.point_filter ? g_sampler_present_point : g_sampler_present_linear,
                                 static_cast<float>(r.x), static_cast<float>(r.y), static_cast<float>(r.w), static_cast<float>(r.h));
         }
+        for (SDL_GPUTexture* out : {window, copy})
+            if (out) OverlayDraw(out);
     }
     if (g_shot_picture) g_shown_stale = window == nullptr;
     Submit();
@@ -1727,6 +1788,8 @@ void MakeDevice(const Options& options) {
     g_present_vs = MakeShader(kShPresentVertex);
     g_present_fs = MakeShader(kShPresentFragment);
     g_present_pipe = MakePipeline(g_present_vs, g_present_fs, false, SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, g_swap_format, {});
+    g_overlay_pipe = MakePipeline(g_present_vs, g_present_fs, false, SDL_GPU_PRIMITIVETYPE_TRIANGLESTRIP, g_swap_format,
+                                  Blend(SDL_GPU_BLENDFACTOR_CONSTANT_COLOR, SDL_GPU_BLENDFACTOR_ONE_MINUS_CONSTANT_COLOR));
     g_sampler_present_point = MakeSampler(true, true);
     g_sampler_present_linear = MakeSampler(false, true);
     SDL_GPUTransferBufferCreateInfo upload = {};

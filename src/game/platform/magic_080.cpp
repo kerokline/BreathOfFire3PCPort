@@ -14,6 +14,7 @@
 #include "common/home.h"             // the F11 frames' folder on Android (SaveFrameBesideDll)
 #include "common/strto32.h"
 #include "game/achievements/achievements.h"
+#include "game/notice/notice.h"
 #include "game/area_backdrop_callees.h"
 #include "game/display_setup.h"
 #include "game/effect_5a_callees.h"
@@ -684,6 +685,7 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
         }
     }
     bof3::Achievements_Start();   // IDEAS I76: BOF3X_ACHIEVEMENTS, once; only in our WinMain, as the frame's call is
+    bof3::Notice_Start();         // achievements-round.md D-1: BOF3X_NOTICE_TEST, once
 
     if (!bof3::orig::Disc_Probe(StrWinMain(::bof3::Img(kStrCapcomAvi.v)), StrWinMain(::bof3::Img(kStrBof3Exe.v)))) {
         // DIVERGENCE DIV-0100: the probe's local test is CAPCOM.AVI in the
@@ -985,6 +987,7 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
                 bof3::Snapshot_Pending();
                 bof3::QuickMenu_AfterPoint();   // F5's menu: a load it asked ran, or stays open refused
                 bof3::Achievements_Frame();     // IDEAS I76: once a pass, paused or not (the library's channel)
+                bof3::Notice_Frame();           // achievements-round.md D-1: the notice queue's times, in real time (log only)
                 task_census::Frame();           // BOF3X_TASKCENSUS, diagnostic only: reads the task records and slices
                 task_guard::AfterFrame();       // BOF3X_TASKGUARD, diagnostic only: keeps the tasks' stacks, paints the room
             }

@@ -157,7 +157,8 @@ if(CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
   target_link_options(bof3x PRIVATE -Wl,-z,separate-code)
 endif()
 target_link_libraries(bof3x PRIVATE bof3x_media ${_bof3x_dxvk_headers} ${BOF3X_SDL} bof3x_os ${BOF3X_DXVK_LIBRARIES}
-  rl_achievements)   # IDEAS I76: Recomp Achievements (cmake/rl_achievements.cmake)
+  rl_achievements    # IDEAS I76: Recomp Achievements (cmake/rl_achievements.cmake)
+  bof3x_overlay_text)   # the notices' text (cmake/overlay_text.cmake)
 
 # --- the three libraries beside the ELF (wave B, B1; the owner's call 3 of
 # 2026-11-20) -------------------------------------------------------------------

@@ -15,6 +15,8 @@
 // a log line and the slot is bound to ours regardless.
 #pragma once
 
+#include <cstdint>
+
 namespace bof3 {
 
 // Both hosts, once the import slot holds a function (hosted: the loader
@@ -25,6 +27,14 @@ void SoundSdl_Start();
 
 // True when the slot was bound to our Create.
 bool SoundSdl_On();
+
+// A sound of ours, not the game's: `frames` of 44,100 Hz 16-bit stereo added
+// to the mix once, from its start, at full level. A call while one plays
+// takes its place. The samples are read on the device's thread until the
+// sound ends, so they must stay where they are. False, and nothing played,
+// when the device stream is not open (no device, the game has not made its
+// DirectSound object yet, or Windows' DirectSound has the slot).
+bool SoundSdl_PlayOnce(const std::int16_t* stereo, unsigned frames);
 
 // True when `fn` is our Create: the WAV dump asks before it wraps the slot's
 // function (wav_dump.cpp), as it checks for DSOUND.dll's own export.
