@@ -114,6 +114,9 @@ PROVIDES = {"numpy": "numpy", "PIL": "pillow", "capstone": "capstone"}
 NOT_BUNDLED = {
     "ahocorasick": "exe_twins.py runs()/places(): the recipe generators (exe_tables.py map/places), the owner's",
     "inventory": "seq.py cmd_verify: tools/bgm/inventory.py, which needs the sibling checkout",
+    "compression": "chd.py _zstd_module: Python 3.14's own compression.zstd; the bundled 3.13 has none",
+    "zstandard": "chd.py _zstd_module: a CHD packed with Zstandard (chdman's zstd / cdzs); chd.py refuses one with a "
+                 "sentence without it (the owner's call on bundling it is open, IDEAS I41)",
     "sudachipy": "ruby_build.py Reader: the reading-row builder's tokeniser; mods.py's setup step refuses loudly "
                  "without it (reading-row-round.md 6, the owner's call on bundling SudachiPy and its dictionary)",
 }
@@ -314,9 +317,12 @@ movie repair and the PSP's sound effects and logo movie need ffmpeg. Get a Windo
 from https://ffmpeg.org/download.html#build-windows and either put it on your
 PATH or locate ffmpeg.exe in the launcher. Then run setup again.
 
-Not supported yet: .chd and .cso images (convert them back to .cue/.bin or
-.iso), 2048-byte .iso images of a PlayStation disc (they lose the disc's
-audio and movie sectors).
+A .chd image is read (chdman's createcd or createdvd), but not one packed
+with Zstandard: convert that one back to .cue/.bin or .iso (chdman extractcd
+or extractdvd).
+
+Not supported yet: .cso images (convert them back to .iso), 2048-byte .iso
+images of a PlayStation disc (they lose the disc's audio and movie sectors).
 
 {stage_note} See
 the release notes for what is known. Licences: LICENSE (this project),
@@ -633,9 +639,12 @@ game/. The settings (bof3x.ini), the log (bof3x.log) and the graphics logs
 also stay here. Your own files are only read, never changed. To use another
 folder for these files, set BOF3X_HOME.
 
-Not supported yet: .chd and .cso images (convert them back to .cue/.bin or
-.iso), 2048-byte .iso images of a PlayStation disc (they lose the disc's
-audio and movie sectors). The Linux build has no developer launcher: the
+A .chd image is read (chdman's createcd or createdvd), but not one packed
+with Zstandard: convert that one back to .cue/.bin or .iso (chdman extractcd
+or extractdvd).
+
+Not supported yet: .cso images (convert them back to .iso), 2048-byte .iso
+images of a PlayStation disc (they lose the disc's audio and movie sectors). The Linux build has no developer launcher: the
 hosted build and a moved image are on Windows only.
 
 {stage_note} See

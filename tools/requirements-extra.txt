@@ -11,6 +11,9 @@ sudachidict-core==20260723
 # pyahocorasick: exe_twins.py runs() and places(), the recipe generators
 # (exe_tables.py map and places).
 pyahocorasick==2.3.1
+# zstandard: chd.py, for a CHD packed with Zstandard (chdman's zstd / cdzs) on a
+# Python before 3.14. Python 3.14 reads one with its own compression.zstd.
+zstandard==0.24.0
 # numpy: at3.py `recipe` (the PSP sound recipe's alignment). numpy 2.2.6 has
 # wheels for CPython 3.10 to 3.13 only: on 3.14 pip builds it from source,
 # which needs the Python headers (python3-dev). The Windows release bundles it

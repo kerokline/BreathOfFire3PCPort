@@ -120,7 +120,7 @@ def identify(path):
     manifest whole, or (a single file) a catalogued artifact's sha256; None
     otherwise. Unknown builds import nothing."""
     import region_diff
-    if os.path.isfile(path) and not re.search(r"\.(cue|bin|iso)$", path, re.I):
+    if os.path.isfile(path) and not re.search(r"\.(cue|bin|iso|chd)$", path, re.I):
         with open(path, "rb") as f:
             h = sha(f.read())
         for b in _fixtures()["build"]:

@@ -60,7 +60,7 @@ ROLE_ORDER = {"pc-folder": 0, "pc-disc": 0, "pc-exe": 0, "psx": 1, "psp": 2}
 # (fixtures.toml pc-zh `iso`); setup lays the CD out as a folder.
 PC_KINDS = ("pc-folder", "pc-disc")
 SHIPPED_DAT = r"[A-Z0-9_]+\.DAT"
-CD_EXT = (".cue", ".bin", ".iso")
+CD_EXT = (".cue", ".bin", ".iso", ".chd")
 # MCI fails to open a movie whose full path is around 160 characters
 # (docs/disc-only-install.md section 1, docs/fmv-import.md).
 MCI_PATH_LIMIT = 150
@@ -253,8 +253,12 @@ def identify(path, tmp=None):
         with open(path, "rb") as f:
             magic = f.read(8)
         if ext == ".chd" or magic.startswith(b"MComprHD"):
-            return result(shown, kind=None, problem="CHD images are not supported yet; convert it back to .cue/.bin "
-                          "(chdman extractcd) and add the .cue.")
+            import chd
+            try:                                    # the CHD's own refusals, each one sentence (tools/chd.py)
+                chd.open_image(path).close()
+            except chd.ChdError as e:
+                return result(shown, problem=str(e))
+            return identify_disc(path, shown)
         if ext in (".cso", ".zso") or magic[:4] in (b"CISO", b"ZISO"):
             return result(shown, problem="Compressed PSP images (.cso) are not supported yet; convert it back to a "
                           "plain .iso and add that.")
@@ -471,9 +475,9 @@ def unpack_zip(path, tmp):
     mem = _zip_members(z)
     names = {i.filename.replace("\\", "/"): i for i in mem}
     low = {n.lower(): n for n in names}
-    bad = [n for n in names if n.lower().endswith((".chd", ".cso", ".7z", ".rar"))]
+    bad = [n for n in names if n.lower().endswith((".cso", ".7z", ".rar"))]
     cues = sorted(n for n in names if n.lower().endswith(".cue"))
-    isos = sorted(n for n in names if n.lower().endswith((".iso", ".bin")))
+    isos = sorted(n for n in names if n.lower().endswith((".iso", ".bin", ".chd")))
     exes = sorted(n for n in names if n.lower().rsplit("/", 1)[-1] == "bof3.exe")
     if len(cues) + (len(isos) if not cues else 0) + len(exes) == 0:
         if bad:
@@ -637,7 +641,7 @@ def cmd_sources(a):
 # A folder that is not the PC game's is searched for sources (the owner,
 # 2026-10-15): a folder of disc images, each in a folder of its own or not.
 SCAN_DEPTH = 4                         # folders below the one chosen
-SCAN_EXT = (".cue", ".iso", ".zip")    # and a .bin with no .cue beside it
+SCAN_EXT = (".cue", ".iso", ".chd", ".zip")    # and a .bin with no .cue beside it
 # The order a scan adds discs in (the owner, 2026-10-15): the PlayStation's,
 # the USA disc first so that it is a disc-only install's base (section 3),
 # then the PSP's, Europe before Japan. A base already in the list stays the

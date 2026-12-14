@@ -6860,7 +6860,7 @@ def reset_donor():
     set_button_area("", None, False)
 
 
-DISC_EXT = (".cue", ".iso", ".bin")
+DISC_EXT = (".cue", ".iso", ".bin", ".chd")
 
 
 def scan_discs(directory):

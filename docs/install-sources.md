@@ -127,8 +127,56 @@ link). Every line is flushed.
 | A `.cue` / `.bin` (`psx`) | the ISO 9660 tree file by file against the five PSX manifests | the tree matches and the image is raw (2,352-byte sectors) |
 | A PSP `.iso` (`psp`) | the tree against the two PSP manifests | the tree matches |
 | A `.zip` of any of these | first, without unpacking: a member whose size and sha256 are a catalogued data track or PSP image; else the `.cue` and the data track it names (or the lone `.iso`/`.bin`, or the whole folder holding `BOF3.exe`) unpacked to the temp folder, identified, deleted | as above |
-| `.chd`, `.cso` / `.zso` (by extension or magic) | - | never yet: "not supported yet", convert back (IDEAS I41) |
+| A `.chd` (by extension or magic) of a PlayStation disc or a PSP disc | the image the CHD was made from, read by `tools/chd.py`, then as the `.bin` or the `.iso` is (section 4.3) | as that image; a CHD the reader does not take says why in one sentence |
+| `.cso` / `.zso` (by extension or magic) | - | never yet: "not supported yet", convert back (IDEAS I41) |
 | `.7z`, `.rar`, ... ; `.ecm`, `.pbp`, `.mdf`, `.nrg` ... | - | never: "only .zip archives are read" / "this image format is not read" |
+
+### 4.3 A CHD (2026-12-14)
+
+`tools/chd.py` reads a version 5 CHD as the image it was made from, and
+`psx_disc.Disc` opens one as it opens a `.bin` or an `.iso`: a CD's first
+track as raw 2,352-byte sectors (`chdman createcd`), or the `.iso`'s bytes
+(`createdvd`, `createraw`). It is written from the format with the standard
+library: the hunk map's Huffman code, the codecs `cdlz`, `cdzl`, `lzma`,
+`zlib` and stored and repeated hunks, and the sync and P / Q parity that
+`chdman` takes out of a data sector. A sector's parity is computed only when
+a read reaches it, since an import reads a sector's 2,048 data bytes.
+
+**Zstandard** (`zstd`, `cdzs`) is read by Python 3.14's own module or by the
+`zstandard` package (`requirements-extra.txt`). The Windows release's bundled
+Python 3.13 has neither, so there a CHD packed with Zstandard is refused with
+a sentence; bundling it is the owner's call. **Refused, each with a
+sentence:** versions before 5, a CHD that needs a parent, and a hunk packed
+with FLAC (`cdfl`, which `chdman` uses for CD audio; no data track held has
+one), `huff` or `avhu`.
+
+**Measured on the desktop, 2026-12-14**, on the owner's CHDs of five held
+releases (CPython 3.13.9 with `zstandard` 0.24.0):
+
+| CHD | Hunks, by codec | The image's sha256 | Install from the CHD against the plain image |
+|---|---|---|---|
+| PlayStation, USA | track 1: `cdlz` 21,789, `cdzl` 1,752 | equal to the first 188,324 sectors of the held `.bin` (which holds the audio track after them) | 4,070 files, 4,060 the same |
+| PlayStation, France | track 1: `cdlz` 21,742, `cdzl` 1,787 | equal to the held `(Track 1).bin` | 4,070 files, 4,061 the same |
+| PlayStation, Germany | track 1: `cdlz` and `cdzl` | equal to the held `(Track 1).bin` | 4,070 files, 4,061 the same |
+| PSP, Europe | `zstd` 59,853, repeated 115,471, stored 21,636 (hunks of 2,048) | equal to the held `.iso` | 4,085 files, 4,076 the same |
+| PSP, Japan | `zstd` 60,105, repeated 116,827, stored 20,316 | equal to the held `.iso` | 4,085 files, 4,076 the same |
+
+Each install is `importer.py setup` on a new home with that one source, exit
+code 0 in all ten runs. The files that differ are the same nine or ten in
+every pair, and none is game data: `cache/manifest.toml` (the source's file
+name and the time built), `cache/base/exe/data.toml` (the source's file
+name), and `cache/build-keys/*.json` (the tools' functions each step ran,
+which name `chd.py`). A setup from a PlayStation CHD took 134 to 142 s
+against 103 to 105 s from the `.cue`; from a PSP CHD 265 and 331 s against
+233 and 301 s. `identify` on the five CHDs took 26 s together.
+
+**Not verified:** a PlayStation CHD of the Japan or Europe release (the
+owner's two were replaced by the PSP ones of the same file names before they
+were hashed; their headers read as the others'); a CHD packed with `cdzs`
+(made only by the self-test); a mod built from a CHD source
+(`disc_patch_build.py` writes the CHD's data track to a scratch file first;
+not run); the launcher's file picker with `*.chd` (built, not opened);
+RecompLauncher's check of a `.chd`.
 
 An unmatched disc says what it is when it can: its serial from `SYSTEM.CNF`
 (PSX) or `UMD_DATA.BIN` (PSP); a serial of a catalogued release with files
@@ -444,7 +492,7 @@ downloads cached.
 
 ## 7. Not done
 
-- The C++ importer (IDEAS I40) and CHD / CSO readers (I41).
+- The C++ importer (IDEAS I40) and a CSO reader (I41; the CHD reader is section 4.3).
 - A `.zip` of a PC game folder: written (`unpack_zip` unpacks the folder
   holding `BOF3.exe` whole) but not run - no such zip is held.
 - The Indeo re-encode was measured through `copy_pc` alone, not inside a
