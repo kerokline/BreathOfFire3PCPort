@@ -1203,6 +1203,325 @@ reading. Where they now differ from this document:
 2,048-byte PlayStation `.iso`, an empty optional `other` input, the guide's
 step rules of section 5, and all of it on Windows.
 
+## L2-p as run (lane `rl-l2-p`, 2026-12-14)
+
+Unit L2-p of section 3, seams 3, 4 and 5: the setup step with no window,
+and the file's `inputs`, `prepare` and its exit codes. Branch `rl/l2-p` from
+`recomplauncher/round` at `1266f191`. Ledger: DIV-NEW-l2p (the number is
+the merge's). The guides were read again for the step's rules at
+RecompLauncher `87a64313` (`docs/DEVELOPERS.md` "prepare: your own setup
+step", "dumps", "IDs for each console"; `docs/SETUP-INPUTS.md`), the
+newest commit of its `main` on that day (`git fetch`: no change). Where
+the guide did not say a thing, its code was read for the fact alone and
+nothing was copied (it is GPL-3.0): `src-tauri/src/lib.rs` (how the step's
+lines are read, how `dumps` are read), `profile.rs` and `roms.rs` (how
+`check.ids` is read).
+
+### 1. The design
+
+- **One mode of our launcher**, `bof3x-launcher --prepare --copy=<path>`
+  (`src/launcher/ui/prepare.cpp`; the argument in `main.cpp`). No window,
+  no message box, no question, no game.
+- **The importer decides, the step orders.** It runs the importer's own
+  commands, the ones the Sources page runs, built in one place
+  (`tool_run.h`, "The importer's commands"; the page now calls them too):
+  `identify --json`, `sources list`, `sources remove` and `sources add`,
+  `stale` (through the page's own `SourcesCheckStale`, with its stamp), and
+  `setup --json-progress`. So the step and the Sources page work on one
+  `sources.toml` and make one install.
+- **The order:** Python is checked (`-c`: 3.11 or newer, Pillow and
+  capstone); the copy is identified; a copy already listed is not added
+  again, a listed copy of the same release at another path is replaced;
+  with no new release in the list and an install that `stale` finds
+  current, `progress 1 Already built` and 0; else `setup`.
+- **The lines:** `progress <0..1> <text>`: 0 to 0.05 for the checks,
+  then the importer's `progress <done> <total> <text>` mapped to 0.05 to
+  0.97, then 1. After 60 s with no line the last line is said again with
+  the minutes it has run, so the hour's stop never comes and the player
+  sees the step work. `wrong-input game <reason>` for a copy that is not
+  ours. Every other end prints its reason last, where RecompLauncher's
+  short log shows it.
+- **`setup.log`:** the run's lines are added at the end of the home's
+  `setup.log`, under a line with the date, the folders written short as
+  the importer writes them ([`log-paths.md`](log-paths.md): `{install}`,
+  `{sources}`, `~`). The importer's `setup` makes the file anew when it
+  runs, so a build's log is the importer's lines, then the step's.
+- **The temp folder:** under RecompLauncher (`RECOMPLAUNCHER` set) the
+  step's own `TMPDIR`/`TEMP`/`TMP`, which RecompLauncher makes in
+  `{install}/.recomplauncher-tmp` and removes however the step ends (its
+  guide). Else `<home>/setup-tmp`, made empty at the start and removed at
+  the end. Either is given to every importer run as `TMPDIR`, `TEMP` and
+  `TMP`, so the language layer's game folder (L0-w W.2) and the build's
+  records stay inside the install.
+- **ffmpeg:** found as the Sources page finds it (`ffmpeg=` of `bof3x.ini`,
+  `BOF3X_FFMPEG`, the launcher's folder, the working folder, `PATH`) and
+  given to the importer as `BOF3X_FFMPEG`, so the two agree. A PSP disc
+  that would be the install's only source and no ffmpeg: code 23 before
+  the list is changed. A PC copy with no ffmpeg builds, as on the Sources
+  page, without the logo movie's repair (the importer says so in a line).
+- **The flag's name:** `--copy`, one argument (`--copy={input:game}`), the
+  form the guide asks for with `keeps_copy`. `--game` keeps its meaning.
+
+### 2. The exit codes
+
+| Code | When | The last line (and `exit_codes`' sentence) |
+|---|---|---|
+| 0 | Built, or already built | `progress 1 Ready to play` / `progress 1 Already built` |
+| 20 | The copy is not a source of ours | `wrong-input game <reason>`: the importer's sentence (`identify`), or the step's for a path that is not there, a `.bin`, and a folder that holds the game folder one level down |
+| 21 | The importer cannot run | The runtime's sentence (no importer, no Python), or "Python does not have the package Pillow ...", or "... needs Python 3.11 or newer ..." |
+| 22 | The release's Python (64-bit in both Windows zips, L0-m M.1) on a 32-bit Windows | "The setup of the game needs a 64-bit Windows ..." (`PROCESSOR_ARCHITECTURE=x86` with no `PROCESSOR_ARCHITEW6432`, or the start's error 193) |
+| 23 | A PSP disc would be the only source, and no ffmpeg | "A PSP disc needs the program ffmpeg for its sound and its movie ..." |
+| 24 | The importer's `setup` (or a list command) stopped, or the install is not whole after it | "The setup of the game data stopped: <the importer's error line>" |
+| 25 | No copy given and none listed; the home not found; the temp folder not made | "No copy of the game was given, and the list of copies is empty ..." |
+
+Not 1 and not 3: our launcher passes the game's code through at Play, and
+`"1": "ok"` and `"3"` (Fatal) mean the game's end. RecompLauncher reads
+`exit_codes` for the game's end only (`lib.rs:4281`); a step that fails
+shows as "Its setup step stopped with code N." with the step's last ten
+lines (`lib.rs:5474`). So the sentence a player reads on a failed setup is
+the step's last line, and `exit_codes` holds the same sentence for the
+record.
+
+### 3. What changed in `recomplauncher.json`
+
+- **`inputs`:** one input `game`. Its label names `.cue` and `.zip`: without
+  `.cue` RecompLauncher passes a disc's first `.bin` (L0-i 1), and without
+  `.zip` it refuses a `.zip` as "a compressed file" (`profile.rs`
+  `packed_by_name`: a `.zip` passes only when the label or `name` names
+  it). Formats: a file (`cue`, `iso`, `zip`) or a folder. A `help` line.
+- **`check.ids`:** the seven disc releases' serials from "L0-m (measures)
+  as run" M.5 (`SLPS-00990`, `SLUS-00422`, `SLES-01304`, `SLES-01319`,
+  `SLES-01320`, `ULJM-05029`, `ULES-00193`); the PC game's row stays empty.
+  The guide says one input may list the IDs of several copies ("When one
+  input takes copies from two consoles ... list both consoles' IDs"), and
+  a copy whose ID RecompLauncher cannot read is not refused (`profile.rs`
+  `wrong_copy_id`: "One whose ID can't be read isn't refused"). By its code
+  it reads a PlayStation disc's serial from `SYSTEM.CNF` through a `.cue`'s
+  data track (`roms.rs` `copy_id`); it reads none from a PSP `.iso`
+  (`Iso::Psp`), from the PC CD's `.iso` (no `SYSTEM.CNF`), from a PC folder
+  (no `param.sfo`) or from a `.zip`. So the check is true where it is read
+  (another PlayStation game's disc is refused with its serial), passes
+  every other copy to our step, which checks each by its hashes, and earns
+  "Verified Copies". The PSP serials are listed for a later RecompLauncher
+  that reads them.
+- **No `dumps`:** RecompLauncher reads the picked file whole and compares
+  its CRC32 (`lib.rs` `setup_work`, `read_whole`). The picked file of a
+  PlayStation copy is the `.cue` sheet, whose CRC32 is no disc's, so every
+  PlayStation copy would be told it "isn't a known clean dump"; a PC folder
+  is not read; a `.zip` or the PC CD's `.iso` would be read whole for
+  nothing. Only a PSP `.iso` would match. That is not true for the one
+  input, so the check of the bytes stays our step's.
+- **`prepare`:** `program` the same two launchers as `start`; `args`
+  `["--prepare", "--copy={input:game}"]`; `label` "Makes the game data from
+  your copy"; `done` `["{install}/cache/manifest.toml"]`, which every build
+  writes anew (a played-in-place PC folder has no `{install}/game`, so the
+  game folder is not in `done`). No `keeps_copy`: `setup` reads the copies
+  again (the cache keeps the game's data, not the copy). No `env`.
+  `start.args` still names no `{input:game}` (L0-i 5).
+- **`exit_codes`:** `"20"` to `"25"`, each a sentence of the table above.
+
+### 4. The proofs on Windows (the desktop)
+
+Each with this branch's `build\bof3x-launcher.exe` (i686) and
+`BOF3X_HOME` naming a home under `D:\bof3x-runs\rl0\l2p\`; the discs read
+from `D:\bof3x-runs\discs` and the PC game from the main checkout's
+`bof3\`, neither written. The runs that set up or started the game held
+the machine's lock (`D:\bof3x-runs\rl0\game.lock`).
+
+- **A US PlayStation `.cue` into an empty home, through the step alone**
+  (`--prepare "--copy=...\Breath of Fire III (USA).cue"`): exit 0 in 107 s.
+  Its lines, with the seconds since the start:
+
+  ```
+  0s   progress 0.000 Checking your copy of the game
+  2s   progress 0.020 Found: PlayStation, USA
+  3s   progress 0.040 Added your copy to the list of copies of the game
+  3s   progress 0.050 Building the game data. This can take some minutes.
+  4s   progress 0.357 Building the data cache from PlayStation, USA (several minutes)
+  47s  progress 0.357 Building the data cache: the executable's tables done
+  104s progress 0.357 Building the data cache: language layer en-US done
+  105s progress 0.663 Laying out the game folder with en-US
+  106s progress 0.970 Replacing the previous install
+  106s progress 0.970 Checking the new game data
+  107s progress 1 Ready to play
+  ```
+
+  The home then held `sources.toml` (one row, `psx-us`), `cache\`,
+  `game\` and `setup.log`: the importer's log (102.5 s of setup) and, at
+  its end, the step's block with `done game={install}\game
+  cache={install}\cache`. No `setup-tmp\` was left. No line came more than
+  57 s after the one before it, so no keep-alive line was needed in this
+  run (the keep-alive was seen with a stand-in, below).
+- **The game from that install:** `tools/attract_run.py --minutes 1.5
+  --lang en-US --game <home>\game --launcher build\bof3x-launcher.exe`
+  (the launcher with `--no-config`): 2,697 frames in 90 s; `bof3x.log`
+  read the cache of that home (`DIV-0089 the cache ... checked`, language
+  en-US from the cache's loc layer); the title was passed and the attract
+  demos ran (the recording's `msg` went 0x07, 0x08, 0x0c, 0x0d, 0x0e,
+  0x0f).
+- **Again, the same copy:** `progress 0.000`, `0.020 Found`, `0.045
+  Checking the game data`, `progress 1 Already built`, exit 0 in 1.6 s.
+  With no `--copy`: the same in 0.6 s. The list still had one row.
+- **The same release at another path** (a junction to the discs' folder):
+  "Your copy replaces the copy at ...", the list's one row now the new
+  path, then `progress 1 Already built`, exit 0 in 2.9 s.
+- **The Sources page on the same home** (`--check --start --script "wait
+  60; open data; press Sources...; wait 60; report sources; press Build
+  the install; wait 900; report sources"`): the page listed `source 0:
+  PlayStation, USA` with the step's path, built from it (`setup --home
+  <home> --json-progress`, 22 s with the build's reuse), "The install is
+  ready.", exit 0. The step run after it: `progress 1 Already built` in
+  2.3 s. (`tools/launcher_host/ui_compare.py`, which the brief names, is
+  not in the tree: it went with the Win32 window in stage P6,
+  [`launcher-portable.md`](launcher-portable.md). The page's own `--check`
+  driver stands in.)
+- **Wrong inputs** (an empty home each time; exit 20, `wrong-input game`
+  and the reason, nothing added to the list):
+
+  | Given | The reason |
+  |---|---|
+  | A folder of text files | the importer's reason (`identify`) |
+  | The folder above a game folder | `This folder holds the game folder "BOF3". Choose that folder.` |
+  | The US disc's `.bin` alone | `This is a .bin file. Choose the .cue file of the disc. It is in the same folder.` |
+  | A file `game.chd` | the importer's sentence for a CHD file |
+  | A path that is not there | `The file or folder is not there. Choose your copy of the game again.` |
+  | A `.cue` without its `.bin` | the importer's |
+
+- **No importer:** `BOF3X_PYTHON` naming no program: 21 and the
+  runtime's sentence. A venv with no packages: 21, "Python does not have
+  the package Pillow. ...". `--prepare` with no `--copy` and an empty list:
+  25. `--prepare --game X` and `--copy` alone: refused, exit 1.
+- **A PSP disc with no ffmpeg** (the European PSP `.iso`, `PATH` without
+  ffmpeg, an empty home): 23 in 9 s, the sentence last and in
+  `setup.log`, no `sources.toml` written.
+- **The keep-alive and code 24** (the Linux build in the WSL, with a
+  stand-in for Python and the importer whose `setup` says one line, is
+  silent 130 s and stops with `error`): `progress 0.357 Stand-in build`
+  at 1 s, `... (1 min)` at 61 s, `... (2 min)` at 121 s, then the error
+  line and "The setup of the game data stopped: ..." last, exit 24.
+- **The PC game and a `.zip` identify** with the step's command
+  (`importer.py identify --json`): the main checkout's `bof3\` is `pc-zh`
+  (`pc-folder`); a `.zip` of the US disc is `psx-us`; a `.zip` of the PC
+  CD is `pc-disc`. Neither was built through the step here.
+- **The temp folder** (after commit `420a6cc0`, which writes it to
+  `setup.log`): with `RECOMPLAUNCHER=1` and `TEMP` set, `temp folder:
+  D:\...\rltmp`; without, `temp folder: {install}\setup-tmp`, gone after
+  the run. On Linux under `bz` with `TMPDIR={install}/.recomplauncher-tmp`:
+  `temp folder: {install}/.recomplauncher-tmp`.
+
+### 5. Under RecompLauncher (Linux, the WSL's Bazzite userspace)
+
+RecompLauncher 0.95.0-beta.2 with test control (`tc.py`, `snap.sh`), the
+discs read-only at `/discs`. The launcher: this branch built with the
+`linux-x86_64` preset (`-DSDL_X11_XTEST=OFF`) in `~/src/rl-l2p`, laid out
+by `make_release.py --linux --keep-debug` into
+`~/bazzite-sbx/work/l2p/b1` (beside `work/l0tab`; nothing of L0's was
+changed). Its `recomplauncher.json` is this branch's with `name` changed
+to "L2-p setup step test", so that "Add a build" (`dev_add`) did not take
+the id of L0's local build. Bazzite's Python 3.15 has Pillow and not
+capstone, so the folder has the venv a Linux player makes
+(`runtime/python`, `--system-site-packages`, `pip install
+capstone==5.0.9`). The lock was held for the RecompLauncher runs.
+
+- **The file's check** (`dev_check`): no red line; "1 named setup inputs;
+  multidisc hashing deferred"; "Setup step: bof3x-launcher"; the two
+  fresh-folder warnings of [`recomplauncher.md`](recomplauncher.md) 5.2.
+  The Developer tab says "Needs a One-Time Step". The Overview's Launcher
+  Support box: **Full Support**, Easy Setup, Game Settings, Full Setup
+  Step, Verified Copies and Cloud Saves on ("From the project"); Handheld
+  Rating not yet.
+- **The copy page:** Play opened "Insert Your Copy" with the input's label
+  and "Makes the game data from your copy". The US `.cue` was picked in
+  RecompLauncher's picker, then Set Up.
+- **The progress on its screen:** "Setting up", "Reading your copy",
+  "Checking your copy", "Getting the extras" and our text under it
+  ("Building the data cache from PlayStation, USA (several minutes)").
+  RecompLauncher's events carried each of our lines with its fraction:
+  0, 0.02, 0.04, 0.05, 0.357 (three texts), 0.663, 0.97 (two), 1 "Ready to
+  play", then "Your files are set up." and "Ready to Play", 79 s in all.
+  The importer's own time: 73.5 s. The install then had `cache/`, `game/`,
+  `sources.toml` (`/discs/Breath of Fire III (USA).cue`, `psx-us`) and
+  `setup.log`; no `.recomplauncher-tmp`.
+- **Play** started our launcher (its window, the default of `show_launcher`
+  for a folder with no `bof3x.ini`); the setup step did not run at Play.
+  The window was closed with SIGTERM: RecompLauncher's event "stopped",
+  code 0.
+- **The step again** (the Developer tab's Easy Setup, the same `.cue`,
+  "Used last time", Set Up): `Checking your copy of the game`, `Found:
+  PlayStation, USA`, `Checking the game data`, `progress 1 Already built`,
+  "Your files are set up.", 2.2 s.
+- **`wrong-input`, the round trip:** a `.zip` holding one text file: our
+  step ended 20 and RecompLauncher went back to "Insert Your Copy" with the
+  pick kept and our reason under the file's name and as a message ("This
+  .zip holds no disc image (.cue/.bin or .iso) and no game folder with
+  BOF3.exe."). Its event text: `WRONG_INPUT|game|<reason>` and "Its setup
+  step stopped with code 20.". The list kept its one row.
+- **A folder of text files** (`picks/plain`): RecompLauncher gave its
+  parent (`/work/l0tab/picks`), as L0-i saw. That parent holds L0's
+  stand-in game folder `pcstand`, so our reason was `This folder holds the
+  game folder "pcstand". Choose that folder.`: true for the folder the step
+  got, though not the one the player picked.
+- **`verified` stayed empty** in every setup event: the badge "Matches the
+  verified ... disc" comes from `dumps` only (the guide, "Only a file with
+  `dumps` is read whole"). `check.ids` counts for Verified Copies in the
+  support box. A disc of another game was not tried (none in the sandbox).
+- **Not done in the sandbox:** the game itself from this install (L0
+  started one in [`recomplauncher.md`](recomplauncher.md) 5.4; Play here
+  stopped at our window), a PSP or PC copy, the 1 GB free-space rule.
+
+### 6. The gates
+
+- **Both Windows widths build** (`build`, i686; `build-x86_64`): no
+  warning in a file this unit touched. The 64-bit launcher's step: the
+  parent-folder case, exit 20 as the 32-bit one.
+- **The launcher's host tests** (`tools/launcher_host`, a host build of
+  this branch): `config_tests` 5,717 checks, 0 failures; `save_tests` 123
+  checks, 0 failures.
+- **`codegen_same`**, the i686 build of `1266f191` against this branch's
+  (before `420a6cc0`): 1,162 objects compared (code and data); 4 differ,
+  all the launcher's: `main.cpp`, `page_sources.cpp` and `tool_run.cpp`
+  (changed), `prepare.cpp` (new). No object of the game moved.
+- **The schema:** the file is valid against the live schema
+  (`jsonschema` 4.25.0, Draft 7, 0 errors; the live schema's sha256 the
+  same as L0-m's copy). The schema is not in the tree.
+- **`ledger_check`:** with the placeholder id it reports "0 ID lines"
+  for the new entry (the id must be `DIV-NNNN`); with the id written as
+  `DIV-0259` for the test, only the Status line's count differs. The
+  coordinator numbers it at the merge.
+
+### 7. For the owner
+
+- **The `.bin` is refused** with a sentence that asks for the `.cue`. The
+  importer could read a single-track `.bin`, but a `.bin` from
+  RecompLauncher means a label without `.cue`, and the `.cue` reads every
+  track.
+- **`check.ids` and no `dumps`** (section 3). A `dumps` list would read
+  every PlayStation player's `.cue` sheet as a bad dump.
+- **The language a disc-only install starts in.** The file's language row
+  shows "Chinese (PC version)" (`original`) as the default (L1's keys).
+  A disc-only install has no Chinese text, and our launcher takes the
+  first language the install holds when the ini has none (DIV-0102). If
+  RecompLauncher writes `language=original` into a new `bof3x.ini`, a
+  disc-only player could be refused at Play. Not seen here (no row was
+  pressed); for L1 and L3 to check.
+- **The setup codes in `exit_codes`** are for the record: RecompLauncher
+  reads `exit_codes` at the game's end only. A player sees the step's last
+  line, which holds the same sentence.
+
+### 8. Not verified
+
+- **RecompLauncher on Windows** (the owner's): the copy page, the `.cue`,
+  the step's console (our launcher is a GUI program there; the lines on
+  stdout reached a pipe in every Windows run here, not RecompLauncher's
+  reader).
+- A PC game folder and a PC CD `.iso` or `.zip` built through the step
+  (identified only); a PSP disc with ffmpeg through the step; two copies.
+- A step run that the hour's limit would stop: the keep-alive was seen
+  with a stand-in, not in a real build longer than a minute of silence.
+- The 32-bit Windows end (22): no 32-bit Windows here; the test reads the
+  environment only.
+- RecompLauncher's 1 GB free-space rule, and a full disc during a build.
+
 ## 7. Not verified
 
 - **Everything RecompLauncher does is from its guides, not from a run.**
