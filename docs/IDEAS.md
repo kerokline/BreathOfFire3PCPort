@@ -2837,6 +2837,8 @@ _(2026-11-30) The second probe is run, on GitHub's `macos-15` and `macos-15-inte
 
 _(2026-12-04) The based image is every 64-bit build's since the wide-image round's stage D (PR #320; its end proof open): the based ELF links PIE on Linux, and the narrow image this entry first assumed is removed from the source ([`wide-image-stage-d.md`](wide-image-stage-d.md) 3b, 3c). The order stands (stage D doc, call 4): the x87 rewrite (I75 step 1), then this build, then a beta. Nothing is built or run on a Mac._
 
+_(2026-12-13) Staged as a round at the owner's word: [`macos-round.md`](macos-round.md), DRAFT. Its ten calls are not answered and nothing is launched. The first probe of "First concrete step" (the compile list for a Mac target) is still not run; it is that round's unit M0-l._
+
 ## I74 — Bug reports with a state attached
 
 **Ask (2026-11-26, the owner):** asked what the state-by-name change (I54) opens up; of the answers, chose this one to write down so it is not forgotten: a player on a release build sends a quicksave with a report, and a developer's build loads it at the same frame.
