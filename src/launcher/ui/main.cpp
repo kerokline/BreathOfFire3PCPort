@@ -35,6 +35,13 @@
 // --set and --list change one setting in bof3x.ini or show the settings, and
 // stop: no window, no game (the launcher with no window of stage P0 had them).
 //
+// --prepare is RecompLauncher's setup step (recomplauncher.json's `prepare`,
+// launcher/ui/prepare.h): no window, no question and no game. It adds the
+// player's copy (--copy=<path>, one argument; or --copy <path>) to the home's
+// sources.toml, builds the install with the importer as the Sources page does,
+// prints `progress` lines, and ends with a code of prepare.h. --copy is not
+// --game: --game names the install's game folder, --copy the player's copy.
+//
 // A refusal (StartDie) is said on stderr and ends the launcher with exit code
 // 1. It is also shown in a message box, but only where a player can be looking
 // and no script waits (docs/HANDOFF.md, Traps): not under --check, not under
@@ -123,6 +130,7 @@
 #include "launcher/start.h"
 #include "launcher/ui/frame.h"
 #include "launcher/ui/pages.h"
+#include "launcher/ui/prepare.h"
 #include "launcher/ui/tool_run.h"
 #include "launcher/ui/ui.h"
 
@@ -155,6 +163,7 @@ const char kUsage[] =
     "usage: bof3x-launcher [--game <folder>] [--config|--no-config] [--host exe|bof3] [--scale <number>]\n"
     "                      [--script <steps>] [-- <arguments for the game>]\n"
     "       bof3x-launcher [--game <folder>] [--set <key>=<value>]... [--list]\n"
+    "       bof3x-launcher --prepare [--copy=<file or folder>]\n"
     "       bof3x-launcher --check [--start] [--ini <file>] [--game <folder>] [--save <file>] [--script <steps>]\n"
     "                      [--page <name>] [--sub <n>] [--sheet <n>] [--keys <list>] [--capture <file.png>]\n"
     "                      [--scale <number>]\n"
@@ -167,6 +176,10 @@ const char kUsage[] =
     "                        launcher (bof3x-launcher-dev.exe) starts on Windows.\n"
     "  --set <key>=<value>   Changes one setting in bof3x.ini, then stops. You can use --set more than one time.\n"
     "  --list                Shows the settings in bof3x.ini, then stops.\n"
+    "  --prepare             Sets up the game from your copy with no window, then stops. RecompLauncher uses it.\n"
+    "  --copy=<path>         With --prepare: your copy of the game. It is the PC game folder, its CD's .iso, a .zip,\n"
+    "                        a PlayStation disc's .cue or a PSP disc's .iso. Without it, the setup uses the copies\n"
+    "                        that the install has already.\n"
     "  --scale <number>      The size of the window: 1 is 640 x 480. Without it, the launcher uses the scale of the display.\n"
     "  --check               Shows no window and starts no game. Use it to check a page.\n"
     "  --start               With --check: first do the start of the window (find the game, read --ini, the Sources\n"
@@ -751,6 +764,9 @@ int main(int argc, char* argv[]) {
     std::vector<std::string> steps;
     std::vector<std::pair<std::string, std::string>> sets;
     bool check = false, start = false, list = false;
+    bool prepare = false, copy_given = false;
+    std::wstring copy;
+    int others = 0;   // arguments that are not --prepare's
     int want_window = -1;   // --config 1, --no-config 0, neither: show_launcher decides
     int host_asked = -1;    // --host: 0 exe, 1 bof3; -1 not given
     int sub = 0, sheet = 0;
@@ -763,6 +779,17 @@ int main(int argc, char* argv[]) {
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         const bool more = i + 1 < argc;
+        if (arg == "--prepare") {
+            prepare = true;
+            continue;
+        }
+        if (arg.compare(0, 7, "--copy=") == 0 || (arg == "--copy" && more)) {
+            if (copy_given) Refuse("--copy can be given one time only.");
+            copy_given = true;
+            copy = bof3::os::ToWide(arg == "--copy" ? argv[++i] : arg.c_str() + 7);
+            continue;
+        }
+        ++others;
         if (arg == "--game" && more) {
             named = bof3::os::ToWide(argv[++i]);
         } else if (arg == "--config") {
@@ -814,6 +841,12 @@ int main(int argc, char* argv[]) {
         } else {
             Refuse("The argument " + arg + " is not known.");
         }
+    }
+    if (copy_given && !prepare) Refuse("--copy is for --prepare. The game folder of the install is --game.");
+    if (prepare) {
+        if (others > 0) Refuse("--prepare takes --copy only.");
+        g_no_box = true;   // the step asks nothing: no message box, ever
+        return ui::PrepareRun(copy, bof3x::StartOwnDirectory() + bof3x::StartSep(L"\\bof3x.ini"));
     }
     g_check = check;
     // The box rule (the header): no box under --no-config, a self-test, or a script's file or pipe.
