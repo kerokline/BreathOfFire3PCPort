@@ -1,5 +1,5 @@
 // The game's activity (docs/android-round.md section 8.4, the harness's road
-// H2; unit N1-so): SDL's own activity, with four changes.
+// H2; unit N1-so): SDL's own activity, with five changes.
 //
 // 1. The run's name. SDL hands what getArguments() returns to SDL_main as
 //    argv[1].. after "app_process" (SDL_android.c nativeRunMain), and SDL's own
@@ -44,6 +44,9 @@
 //    bof3x.settings; res/xml/shortcuts.xml of src/gameDebug and
 //    src/gameRelease), which shows it before SDL_main runs, as the import's
 //    screen does. Never on a start with a run.
+//
+// 5. The save door's word that the game may be running (onStart, onStop;
+//    Bof3xSaveDoor, DIV-NEW-l2s).
 package org.bof3x.app;
 
 import android.content.Intent;
@@ -430,6 +433,23 @@ public class Bof3xActivity extends SDLActivity {
             return true;
         }
         return super.sendCommand(command, data);
+    }
+
+    // The save door (Bof3xSaveDoor) refuses changes while the activity is
+    // started. On Android 7 and later SDL resumes the game's thread in
+    // onStart and pauses it in onStop (SDLActivity, mHasMultiWindow), and a
+    // paused thread runs no tick (DIV-0254). So the flag is set before SDL's
+    // onStart and cleared after SDL's onStop: it covers every tick.
+    @Override
+    protected void onStart() {
+        Bof3xSaveDoor.activityStarted(true);
+        super.onStart();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        Bof3xSaveDoor.activityStarted(false);
     }
 
     @Override

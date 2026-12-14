@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The save door's test caller (android/doorcaller/build.gradle): no
+     activity; its instrumentation runs one step per
+     "am instrument -w -e op <step> ..." (DoorCaller.java). The <queries>
+     entries let it see the game's two providers on Android 11 and later, as
+     RecompLauncher's QUERY_ALL_PACKAGES lets it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries>
+        <provider android:authorities="io.github.kerokline.bof3x.recompsaves" />
+        <provider android:authorities="io.github.kerokline.bof3x.debug.recompsaves" />
+    </queries>
+    <application android:label="bof3x save door test caller" android:allowBackup="false" />
+    <instrumentation android:name="org.bof3x.doorcaller.DoorCaller"
+        android:targetPackage="${applicationId}"
+        android:label="bof3x save door test caller" />
+</manifest>

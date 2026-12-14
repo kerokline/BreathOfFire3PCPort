@@ -1,0 +1,42 @@
+// The save door's test caller (docs/android-save-door.md, "Our door, as
+// built"; section 5 of the description is its plan): a small app with no
+// screen and no native code whose instrumentation makes, one step per run,
+// the Android calls RecompLauncher makes to a door, and prints each answer.
+// It is its own APK (build-android/gradle/doorcaller/outputs/apk/debug/), never
+// part of the game's; android/doorcaller/run_tests.sh drives it on an
+// emulator. The game's debug build answers it only when that build is given
+// -Pbof3x.doorTestCaller=<this app's id>:<its certificate's SHA-256>
+// (android/app/build.gradle).
+//
+// Its application id is org.bof3x.tmp.doorcaller, under the probes' temporary
+// ids; -Pbof3x.doorCallerId=<id> builds it under another (the test of a
+// caller that names RecompLauncher's package but has not its key).
+
+plugins {
+    id 'com.android.application'
+}
+
+def prop = { String name ->
+    def v = project.findProperty(name)
+    if (v == null || v.toString().isEmpty()) {
+        throw new GradleException("Fatal: the Gradle property ${name} is not set (android/gradle.properties)")
+    }
+    return v.toString()
+}
+
+android {
+    namespace = "org.bof3x.doorcaller"
+    compileSdk = prop('bof3x.compileSdk').toInteger()
+    buildToolsVersion = prop('bof3x.buildTools')
+    defaultConfig {
+        applicationId((project.findProperty('bof3x.doorCallerId') ?: 'org.bof3x.tmp.doorcaller').toString())
+        minSdk = prop('bof3x.minSdk').toInteger()
+        targetSdk = prop('bof3x.targetSdk').toInteger()
+        versionCode 1
+        versionName '1'
+    }
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
+    }
+}

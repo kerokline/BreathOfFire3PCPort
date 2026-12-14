@@ -6,13 +6,27 @@
      application id: src/gameDebug and src/gameRelease, res/xml/shortcuts.xml.
      INTERNET: Recomp Achievements' channel to RecompLauncher for Android, a
      TCP connection to 127.0.0.1 on the device itself (the SDK's
-     docs/adding-it.md, "Android builds"); the game opens no other. -->
+     docs/adding-it.md, "Android builds"); the game opens no other.
+     The save door (org.bof3x.app.Bof3xSaveDoor; docs/android-save-door.md):
+     a provider of authority <application id>.recompsaves, exported with no
+     permission so that RecompLauncher can reach it; the door itself answers
+     RecompLauncher alone, by the caller's package and signing certificate.
+     The <queries> entry lets the door read RecompLauncher's package and
+     certificate on Android 11 and later. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
+    <queries>
+        <package android:name="com.recomplauncher.app" />
+    </queries>
     <application>
         <activity android:name="org.bof3x.app.Bof3xActivity" tools:node="merge">
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
+        <provider android:name="org.bof3x.app.Bof3xSaveDoor"
+            android:authorities="${applicationId}.recompsaves"
+            android:exported="true"
+            android:grantUriPermissions="false"
+            tools:ignore="ExportedContentProvider" />
     </application>
 </manifest>

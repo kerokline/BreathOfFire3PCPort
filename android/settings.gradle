@@ -5,3 +5,5 @@
 // version and the Android Gradle plugin's version together.
 rootProject.name = 'bof3x-android'
 include ':app'
+// The save door's test caller (android/doorcaller): its own APK, never in the game's.
+include ':doorcaller'
