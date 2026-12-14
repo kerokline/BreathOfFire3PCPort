@@ -3043,10 +3043,44 @@ RecompLauncher's developer guide gives two ways out (`docs/DEVELOPERS.md` in `el
 ### First concrete step
 Get the door's protocol as a description (ask RecompLauncher's author, or find it in their docs) and write it into this entry.
 
+### The door as RecompLauncher's docs describe it (L0-p, 2026-12-14)
+Read at `elripalda/RecompLauncher` `87a64313` (2026-12-13): `docs/DEVELOPERS.md:778`..`844`, `docs/ANDROID.md:98`..`107`, and `docs/BUILDING.md:328`..`353` (the guide to building the launcher, which describes the launcher's half). For the sharing rule alone, `src-tauri/src/cloud.rs:744`..`781`. **`docs/android/RecompSaveDoor.java` was not opened.** The launcher's own door code (`src-tauri/src/door.rs`, `SaveDoors.kt`, the `ApkPlugin.kt` that `BUILDING.md` names) was not opened either (this entry's rule: "without reading their source").
+
+What the docs give:
+- **The provider.** Authority `<applicationId>.recompsaves` (ours would be `io.github.kerokline.bof3x.recompsaves`), exported, no permission. Meta-data `recomplauncher.saves`: folders separated by `;`, each `{files}` (`getFilesDir()`), `{data}` (the app's whole private folder) or `{external}` (`getExternalFilesDir(null)`), then plain folder names. Ours would be `{external}/game`. A `<queries>` entry for `com.recomplauncher.app`. (`DEVELOPERS.md:813`..`836`.)
+- **Finding it.** Each time the launcher's Library follows the device (at start, and when the launcher comes back to the front), it asks each installed game whether it has a door, and how many save folders the door names (`BUILDING.md:344`..`346`, `:398`..`400`).
+- **The places.** A door game's save places are `{door}/0`, `{door}/1`, and on, in the order the meta-data names its folders. `android_saves`, from the website's listing or from the PC file, wins over a door (`BUILDING.md:346`..`347`; `DEVELOPERS.md:840`).
+- **Reading (pull).** Before anything reads the saves (a backup, a cloud upload), the launcher brings a copy up to date through the door, into `.savedoor` in the game's folder in the launcher's own storage. A door that does not answer is an error, never an empty save (`BUILDING.md:347`..`350`).
+- **Writing (push).** A restore sends the copy back through the door before the restore counts as done. Files go up under a temporary name and are moved into place, so the game never finds half a save (`BUILDING.md:350`..`352`).
+- **When.** Only while the game is closed: before Play, and when the player comes back to the launcher. Android does not tell the launcher that a game closed, so Play marks a session open and the copy is made when the launcher is in front again (`DEVELOPERS.md:842`..`843`; `BUILDING.md:331`..`333`).
+- **The caller check.** The door answers only RecompLauncher, by its package name and its signing certificate. RecompLauncher's releases are signed with its own key, so a door never opens for a build that someone else signed (`DEVELOPERS.md:807`, `:843`..`844`).
+- **`android_saves_shared`** (in the PC release's `recomplauncher.json`; the website's listing can also set it, and the listing wins, `DEVELOPERS.md:799`..`800`). Without it the phone's copies go to the cloud under `<id>.android`, apart from the PC's. With it the phone uses the PC's own copies under `<id>`, and a restore puts the copy's first save place into this device's first place, and so on; a copy from the other kind of device whose places do not line up is refused (`BUILDING.md:333`..`339`; `cloud.rs:759`..`769`). For a door game the developer's `android_saves_shared` counts with no `android_saves` (`cloud.rs:771`..`781`), as the guide says; the schema's own text ("Needs android_saves") says otherwise. What this asks of us: our PC `saves` is one place, the file pattern `{install}/game/BISLPS*.DAT`; the door names one folder, `{door}/0`. Whether a PC place that is a file pattern lines up with a door folder is not described. And the quicksave question of the round's call 7 stands.
+
+What is missing - the request protocol itself:
+1. The content URIs the launcher asks for (a folder's index, a file's name, a path below it).
+2. Which provider calls it makes: `query` for a list, `call` for the count of folders, `openFile` (or `openAssetFile`, `openTypedAssetFile`) for bytes, and with which modes (`r`, `w`, `wt`).
+3. A list's columns (name, size, time) and whether it goes into folders below the named one.
+4. How "moved into place" is asked: a `call` method, a rename by URI, or the door's own choice.
+5. Whether a restore deletes files that the copy does not have, and how.
+6. The caller check: which identity (`Binder.getCallingUid()` and its packages), which certificate digest (SHA-256 of each signer, the signing lineage after a key rotation), and RecompLauncher's digest itself.
+7. Whether a door may answer for some files of a folder only (for us, `BISLPS*.DAT` in `game/`, which also holds the install), or must answer for the whole folder.
+8. A size limit, and what the launcher does when the game is running.
+9. Whether the protocol has a version, so a door can tell an older launcher.
+
+**RecompLauncher's certificate digest: not read.** Reading it needs RecompLauncher's APK downloaded (`RecompLauncher_0.95.0-beta.2_arm64.apk`, 29,664,493 bytes, release `v0.95.0-beta.2` of `elripalda/RecompLauncher`, 2026-12-12). The download was held for the owner's word, so no digest is written here. Then, without running it: `C:/Android/Sdk/build-tools/35.0.0/apksigner.bat verify --print-certs <apk>`, the line `Signer #1 certificate SHA-256 digest`. Its docs and workflows hold no digest (search of `*.md`, `*.yml`, `*.json` at `87a64313`). (`android_sig` in the website's list is our APK's digest, not RecompLauncher's.)
+
+**Two ways to the rest.** (a) Ask the author (draft below). (b) Read the launcher's own client code (`door.rs`, `SaveDoors.kt`, `ApkPlugin.kt`) for the facts alone, as `lib.rs` and `assets.rs` were read for the picker. That code is not `RecompSaveDoor.java`, but this entry says "without reading their source", so (b) is the owner's call.
+
+Draft to RecompLauncher's author (not sent):
+
+> Hello. I am writing a save door for an Android port (Breath of Fire III PC Port, package `io.github.kerokline.bof3x`). It is our own code, from your guide's description, because our project's licence cannot take GPL-3.0 code. DEVELOPERS.md and BUILDING.md describe what the door does, but not the requests. Can you describe them, in words or as a short spec? (1) The URIs the launcher asks for. (2) Which provider calls it makes (`query`, `call`, `openFile` and so on) and with which modes. (3) The columns of a list, and whether a list includes sub-folders. (4) How a file sent under a temporary name is moved into place, and whether a restore deletes files. (5) How the door should check the caller, and the SHA-256 digest of the certificate that signs RecompLauncher's Android releases. (6) Whether a door may list only some files of a folder: our saves are `game/BISLPS*.DAT`, and `game/` also holds the game's data. (7) Whether there is a size limit, and whether the protocol has a version. Thank you.
+
 ### Outcome
 _(2026-12-09) scheduled for v0.3.1; nothing built._
 
 _(2026-12-13) Staged as unit L2-s of [`recomplauncher-round.md`](recomplauncher-round.md), DRAFT, not launched. RecompLauncher's guide was read again that day and still gives no request protocol, so the first step stands (the round's L0-p). The door's folder and shared saves are the round's call 7._
+
+_(2026-12-14) L0-p read RecompLauncher's docs again (`87a64313`): the launcher's half is described (section above), the request protocol is not, and the certificate digest is not read (the APK's download waits for the owner's word). The header's "the protocol is documented" is not so. L2-s stays blocked on the draft question, or on the owner's call to read the launcher's client code for the facts._
 
 ## I79 — The bindings on RecompLauncher's settings page, through a mirror file
 

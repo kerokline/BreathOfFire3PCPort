@@ -323,6 +323,341 @@ follows each.
 15. **Launch.** L0 on one word; L1 and L2 on a second, when L0's answers
     say how large L2-p and L2-s are.
 
+## L0-n as run
+
+Lane `rl-l0-read`, 2026-12-14. A reading only: no RecompLauncher ran, and
+no game. Read at `elripalda/RecompLauncher` `87a64313` (2026-12-13),
+`elripalda/RecompLauncher-SDK` `d434aa01` and
+`elripalda/RecompAchievements` `3b95f14d`, cloned under
+`D:\bof3x-runs\rl0\ext\`. The picker was read for the facts alone, as
+[`recomplauncher.md`](recomplauncher.md) 3 read `lib.rs`. Nothing of it is
+copied here. Below, "RL" is that repository at `87a64313`.
+
+### Two rules, in order
+
+**First, the store's pattern.** The website's game list
+(`https://recomplauncher.com/pc-catalog.json`, read 2026-12-14 11:39 UTC)
+names one file pattern for each system of each game. Ours, entry
+`breathoffire3pcport`, field `assets`:
+
+| System | Pattern in the list |
+|---|---|
+| Windows | `bof3x-*-win-x64.zip` |
+| Linux | `bof3x-*-linux-x86_64.tar.gz` |
+| Android | `bof3x-*-android.apk` |
+
+The developer sets these on the listing's Systems card in the developer
+hub, and the team approves (RL `docs/ANDROID.md:124`..`126`). `*` matches
+any run of letters, case is ignored (RL `src-tauri/src/assets.rs:45`). When
+the pattern matches a file for this processor, that file is the build
+(`assets.rs:474`..`486`). **This is why the 64-bit zip was taken on
+2026-12-08**, not the words in the names. When the pattern matches files
+for another processor only, the word rule below decides
+(`assets.rs:269`..`280`, `:487`..`496`). **When the pattern matches nothing
+in a release, that release has no build for the system** (`assets.rs:491`).
+The install then takes the newest older release that has one
+(RL `src-tauri/src/lib.rs:509`, `:526`..`531`). For Windows "the list is
+the source of truth" (`lib.rs:502`). So a rename that the pattern does not
+match keeps Windows players on the last release that it matches, with no
+error. The list also holds the release the store checked (`tag`, today
+`v0.4.0-beta.4`); an install takes that one unless the player picks another
+(`lib.rs:511`..`525`).
+
+**Second, the words (the fallback).** Used when the list names no pattern
+for the system, or names a file for another processor only. A file's name
+is cut into words at every character that is not a letter or a digit,
+after `x86_64` and `x86-64` are made one word, `x64` (`assets.rs:72`..`82`).
+Then:
+
+- **Never a build:** a name that ends `.sha256`, `.sig`, `.asc` or `.pdb`,
+  or has a word `symbols`, `pdb`, `debug`, `dbg`, `source`, `sources` or
+  `src` (`assets.rs:123`..`130`); a compiler or SDK by its own name
+  (`:159`..`173`); a name that ends `.apk`, `.ipa`, `.nsp`, `.xci`, `.nro`,
+  `.vpk` or `.pkg`, or with a console or phone word after its version, such
+  as `android`, `apk`, `switch`, `psp` (`:175`..`192`); a 32-bit ARM word
+  (`armhf`, `armv7` and the like) on any processor (`:194`..`200`).
+- **Another system:** a name with another system's word and none of this
+  system's is refused (`:207`..`211`). Windows words: `windows`, `win`,
+  `win64`, `win32`, `win10`, `msvc`, `pc`. Linux: `linux`, `appimage`,
+  `ubuntu`, `debian`, `steamdeck`, `deck`. macOS: `macos`, `mac`, `osx`,
+  `darwin`, `apple`, `dmg`, `universal` (`:84`..`88`).
+- **Another processor:** on an x64 launcher, a name with an ARM word
+  (`arm64`, `aarch64`, `arm`) and no x64 word is refused; on an ARM64
+  launcher, the reverse. x64 words: `x64` (so `x86_64`), `amd64`, `win64`,
+  `64bit` (`:89`..`91`, `:201`..`204`). **`x86` alone is no word of
+  either**: a 32-bit name is not refused for its processor.
+- **A tool:** a name with a tool word (`server`, `shader`, `patch`,
+  `config` and 25 more, RL `src-tauri/src/install.rs:1357`) that the
+  release's other builds lack is never guessed as the game
+  (`assets.rs:132`..`145`).
+- **The score** of what is left (`assets.rs:213`..`267`): 50 for this
+  system's word, 20 for this processor's word, then by kind: on Windows a
+  `.zip` 12; on Linux an AppImage 14, a tarball 12, a `.zip` 8. Less for
+  `server`, `editor`, `tools`, `sdk` and the like (60), `setup` or
+  `installer` (15), `playtest` (5). Every file that can run is lifted by
+  1,000, so **a file with no system word is still a build**, below any file
+  that names the system. The highest score wins; of equals, the last
+  (`:499`..`505`).
+- **The list to change build** (Change Build) has only what the pattern
+  matches, when it matches, and drops files that do not name the system
+  when others do (`:337`..`370`). A name with `x86`, `i386`, `i686`,
+  `win32` or `32bit` and no x64 word is shown as "32-Bit" (`:379`..`394`).
+
+**Android** (the launcher on a phone) takes the APK that the list's
+Android pattern matches and nothing else (RL
+`src-tauri/src/catalog.rs:279`..`285`). It then checks the package name and
+the signing certificate's SHA-256 against the list (`catalog.rs:286`..`300`;
+ours in the list: `io.github.kerokline.bof3x`, `android_sig`
+`4ee8d17a…fdff01`). Which APK the website picks when a release has
+several ("arm64 or universal", RL `docs/ANDROID.md:35`..`37`, `:64`..`65`)
+is the website's code, which is not public.
+
+**Linux with Proton on**, at a first install of a game whose list names
+both Linux and Windows: the player is asked once, the Linux build first
+(`lib.rs:540`..`558`).
+
+**RecompLauncher's own builds** (release `v0.95.0-beta.2`, 2026-12-12,
+`gh release view`): Windows x64 (`_x64-setup.exe`), Linux x64 (`_amd64`
+AppImage and deb, an x86_64 Arch package), macOS ARM64 (`_aarch64.dmg`),
+Android ARM64 (`_arm64.apk`). **No Windows ARM64 and no Linux ARM64
+build.** Its processor is fixed when it is built (`assets.rs:37`..`43`), so
+on a Windows ARM PC it runs as x64 and takes what x64 takes. Our
+`linux-aarch64` tarball reaches only a RecompLauncher built from source on
+an ARM64 Linux machine.
+
+### Our ten files, and what each launcher takes today
+
+`v0.4.0-beta.4` (2026-12-13) and `latest` (main, the same ten names with
+`latest` for the version) both hold ten files (`gh release view`
+2026-12-14; section 3's "seven" counted no symbols zips). Scores are the
+word rule's; "pattern" means the list's pattern decides.
+
+| File (`<v>` = `v0.4.0-beta.4` or `latest`) | Windows x64 | Linux x64 | Linux ARM64 (built from source) | Android |
+|---|---|---|---|---|
+| `bof3x-<v>-win.zip` (32-bit) | not matched by the pattern; words 1,062 | refused, Windows word | refused, Windows word | not an APK |
+| `bof3x-<v>-win-x64.zip` | **taken** (pattern); words 1,082 | refused | refused | not an APK |
+| `bof3x-<v>-win-symbols.zip`, `-win-x64-symbols.zip` | never (`symbols`) | never | never | not an APK |
+| `bof3x-<v>-linux-x86_64.tar.gz` | refused (a tarball on Windows needs a Windows word) | **taken** (pattern); words 1,082 | refused, x64 word | not an APK |
+| `bof3x-<v>-linux-aarch64.tar.gz` | refused | refused, ARM word | **taken** by words, 1,082 (the pattern names only an x64 file) | not an APK |
+| `bof3x-<v>-linux-*-symbols.zip` (two) | never | never | never | not an APK |
+| `bof3x-<v>-android.apk` | never (`.apk`) | never | never | **taken** (pattern) |
+| `furigana-0.1.1.zip` | not matched; words 1,012 | not matched; words 1,008 | words 1,008 | not an APK |
+
+So today, with the list's patterns: Windows takes the 64-bit zip, Linux
+x64 the x86-64 tarball, a phone the APK, from either release, since `*`
+matches `latest` as it matches a version. **`furigana-*.zip` is never
+taken**: no pattern matches it, and in the word rule every build that
+names the system outscores it. It would be taken only from a release with
+no build at all for that system; no release of ours is like that. It needs
+no change. No word of the rule marks a file as a mod; `modkit` (less 60)
+would say something false.
+
+### The names under call 2, road (b)
+
+Road (b) wants the 64-bit zip taken and the 32-bit zip never taken. The
+pattern does that today, and the word rule does it too while the 64-bit
+zip is in the release (1,082 against 1,062). No word keeps a 32-bit zip out
+in every case: if a release had no 64-bit zip, the 32-bit zip would be
+taken. That needs no word; it needs the 64-bit zip in every release, which
+`release.yml` already checks (`:482`..`487`).
+
+**Recommended (A), no change on the website:**
+
+| Now | Proposed |
+|---|---|
+| `bof3x-<v>-win.zip` | `bof3x-<v>-win-x86.zip` |
+| `bof3x-<v>-win-symbols.zip` | `bof3x-<v>-win-x86-symbols.zip` |
+| every other file | unchanged |
+
+The 64-bit zip keeps the name the pattern matches. `x86` tells a person
+which zip is 32-bit, and Change Build would label it "32-Bit Portable".
+The picker's result does not change.
+
+**(B), the guide's spelling, only with the website changed on the same
+day:** `bof3x-<v>-windows-x64.zip`, `-windows-x86.zip`,
+`-windows-x64-symbols.zip`, `-windows-x86-symbols.zip`,
+`-android-arm64.apk` (the guide's form, RL `docs/ANDROID.md:16`; the APK
+also holds x86-64 code, list field `android_abis`); the Linux names as
+now. The owner changes the Windows pattern to `bof3x-*-windows-x64.zip`
+and the Android one to `bof3x-*-android-arm64.apk` on the Systems card, and
+the team approves, before the first release with the new names. If not,
+Windows players stay on `v0.4.0-beta.4` with no message, and phones do not
+see the new APK. (B) gives players nothing (A) does not.
+
+### Every place in our tree that names the files (for L1-n)
+
+Read at `726dc3fa` with `git grep`. Release notes of past releases stay as
+they were.
+
+- `.github/workflows/release.yml`: the header (`:5`..`9`, `:17`, the
+  `latest` fixed link), the symbols step (`:179`..`187`), the two zips
+  (`:252`..`259`), the check of the files (`:482`..`487`), the draft
+  (`:518`..`519`), the `latest` notes (`:543`..`547`, which call the 32-bit
+  zip the default), the `latest` upload and create (`:555`..`556`,
+  `:564`..`565`); the APK lines (`:675`..`704`) only under (B).
+- `tools/make_release.py`: the module text (`:10`..`11`), `WIDTH_NOTE_64`
+  (`:340`..`345`, which names the 32-bit zip as the default and must turn
+  round: the note goes to the 32-bit zip and says the 64-bit zip is the
+  default), the `--out` help (`:845`) and the default name (`:871`).
+- `tools/strip_symbols.py:4` (usage text).
+- `README.md:83`..`91` ("four downloads"; "Use this one on Windows" is on
+  the 32-bit zip).
+- `docs/releases/README.md`: `:41`..`42`, `:126`..`127`, `:158`,
+  `:169`..`173` (the `latest` link), `:193`..`200`; and the next release's
+  notes, `docs/releases/v0.4.1-*.md`.
+- `docs/recomplauncher.md` 3 ("Two Windows zips").
+- Docs that name the 32-bit zip as the default in passing (one or two
+  lines each): `STATUS.md`, `HANDOFF.md`, `PLAN.md`, `SCAFFOLDING.md`,
+  `android-round.md`, `owner-review.md`, `state-hash-clean-install.md`,
+  `wide-image-stage-d.md`, `x64-build-round.md` (`git grep -c` on
+  `win\.zip|win-x64\.zip|win-symbols|android\.apk`).
+- **Not in the tree:** the `latest` release itself. `gh release upload
+  --clobber` replaces files of the same name and never removes old names,
+  so after the rename `latest` would still hold the old
+  `bof3x-latest-win.zip` and `-win-symbols.zip` of the last build before
+  it. L1-n deletes those two once (`gh release delete-asset latest ...`),
+  and a link to `releases/download/latest/bof3x-latest-win.zip` then ends.
+  Under (B), the website's patterns too.
+
+No source file names a release file (`git grep` of `src`, `android`,
+`tools` but the two above: none).
+
+## L0-m (schema) as run
+
+Lane `rl-l0-read`, 2026-12-14. The commits are those of "L0-n as run".
+
+### Which schema is live
+
+Three copies exist, and they differ:
+
+| Copy | Top-level keys | Licence |
+|---|---|---|
+| `https://recomplauncher.com/schema/recomplauncher.json` (our file's `$schema`), fetched 2026-12-14 11:38 UTC | 22 | not stated |
+| RL `docs/recomplauncher.schema.json` at `87a64313` (last changed in `afdc0a04`, 2026-12-12) | the same 22 | the repository's, GPL-3.0 |
+| SDK `schema/recomplauncher.json` at `d434aa01` | 19: no `retroachievements`, `android_saves`, `android_saves_shared` | MIT (SDK `README.md:31`) |
+
+**The live schema is RL's file, byte for byte**: the URL and
+`raw.githubusercontent.com/elripalda/RecompLauncher/87a64313…/docs/recomplauncher.schema.json`
+have the same SHA-256, `475d28c99bf72580c8cd6d4904d338587fea9cce3f8d2ef1670e4e02ce47916f`
+(`curl`, `sha256sum`, `cmp`). The SDK's copy is behind it; RL's
+`patch-notes/0.95-beta-2.md` ("For the website (SDK guide)") asks for the
+three keys to be added there. All three are JSON Schema draft 7, refuse
+unknown top-level keys (`additionalProperties: false`) and require only
+`format`.
+
+### The keys, in the live schema
+
+| Key | Accepted | Shape |
+|---|---|---|
+| `retroachievements` | yes (SDK: no) | boolean, default false |
+| `android_saves` | yes (SDK: no) | array of strings, each starting `{storage}/` |
+| `android_saves_shared` | yes (SDK: no) | boolean, default false. Its description says "Needs android_saves", but no rule in the schema enforces that, and RL's code counts it for a save door with no `android_saves` (`src-tauri/src/cloud.rs:771`..`781`; IDEAS I78) |
+| `looks` | yes | object, no other keys: `allowed` (boolean, default true), `reason` (string), `graphics` (one of `d3d12`, `d3d11`, `d3d9`, `opengl`, `vulkan`), `graphics_key` (string, a settings key), `in` (string, default `main`, a `config` id), `lines` (integer, 0 or more) |
+| `system` | yes | object of `windows` (`version`, `graphics`), `linux` (`glibc`, `graphics`), `macos` (`version`, `graphics`); no other keys. `version` and `glibc` match digits with dots (`10`, `10.0.19041`, `2.35`). `graphics` is an object whose keys are `vulkan`, `opengl`, `d3d12`, `d3d11`, `d3d9`, `metal` and whose values are digits with dots or underscores (`1.3`, `11_0`) |
+| `inputs` | yes | array of at most 32 objects. `id` and `label` required; `formats` (at least one `{type: file or folder, extensions, requires}`) required unless the input has `shared`. `role` one of `game` (default), `disc`, `dlc`, `update`, `key`, `runtime`, `other`. Also `help`, `optional`, `shared`, `destination`, `check` (`file`, `xdvdfs`, `iso9660`, `nup_build_id`, `n64_id`, `ids`), `dumps` (`name`, `crc32`, `size`), `contains`, `into`, `name`, `extract`, `sha256`. Role `other` may not have `check`, `dumps`, `extract`, `sha256` or `contains` |
+| `prepare` | yes | object, `program` required (array of at least one string); `args`, `label`, `done`, `env`, `keeps_copy` (boolean), `options` (ticks with `id`, `label`, `args`); no other keys |
+| `done` | inside `prepare` only | array of strings ("files the step leaves, under `{install}` or `{data}`") |
+| `exit_codes` | yes | object, any key, string values; `"ok"` marks a normal close |
+| `{data}` | not a key | a path token. The schema checks no path's contents: `saves`, `done` and `folders` paths are free strings. The rule that paths stay under `{install}` or `{data}` is the Developer tab's (RL `docs/DEVELOPERS.md:114`..`116`), not the schema's |
+
+### Our file against it
+
+Validated with Python's `jsonschema` 4.25.0, `Draft7Validator` (each
+schema passes `check_schema` first), the file at `726dc3fa`, by a script
+in the session's scratchpad:
+
+| Case | Live | SDK |
+|---|---|---|
+| `recomplauncher.json` as it is | valid | valid |
+| + `"retroachievements": true` | valid | refused: unknown key |
+| + `"android_saves_shared": true` alone | valid | refused: unknown key |
+| + `looks` `{graphics_key: "bof3x/api", in: "main"}` | valid | valid |
+| + `looks` `{allowed: false, reason}` | valid | valid |
+| + `system` (Windows `10`, `d3d11` `11_0`; Linux `2.35`, `vulkan` `1.1`; trial values, not measured) | valid | valid |
+| + an `inputs` row with no `formats`, + `prepare` | refused: `'formats' is a required property` | the same |
+| + all of the above at once, the input with `formats` | valid | not run |
+
+So **seam 13 is open on the live schema**: L1-f may write
+`retroachievements`. A check against the SDK's copy would refuse it.
+Whether `graphics_key` takes our `Section/Key` form (`bof3x/api`) is not
+said: the guide's example is a bare key (`graphics_api`,
+`docs/DEVELOPERS.md:1139`). The schema takes any string, so L0-d's
+Developer tab answers it.
+
+### A schema step in `checks.yml` (for L1-f)
+
+- **Not the SDK's copy.** It is MIT and could be carried with a notice in
+  `THIRD_PARTY.md`, but it refuses keys the launcher reads.
+- **Not a copy of RL's file in our tree.** It sits in a GPL-3.0
+  repository with no licence of its own, so it cannot be carried
+  ([`LICENSING.md`](LICENSING.md) 4).
+- **Proposed:** a small tool of ours (`tools/recomplauncher_check.py`)
+  downloads RL's file at one pinned commit from
+  `raw.githubusercontent.com`, refuses it unless its SHA-256 is the one
+  written in the tool, and validates `recomplauncher.json` with
+  `jsonschema` (pinned, `pip install jsonschema==4.25.0`) as draft 7. A
+  pinned commit's file never changes, so the step goes red only for our own
+  change, or when GitHub cannot be reached. Nothing of RL's file enters the
+  tree: the tool holds a URL, a commit and a hash. The pin today: commit
+  `87a643135dd8b728278515a7f212109e6c9d1b91` (or `afdc0a04`, the same
+  file), SHA-256 `475d28c9…2e47916f`. Moving the pin is one change of two
+  values. A second check, not a gate (a weekly job, or `--live` by hand),
+  compares the pinned file with the URL and says when the live schema has
+  moved.
+- The `checks.yml` `ledgers` job already has Python 3.13 and runs
+  `check_list.py` (`:115`..`116`); the step fits beside it.
+
+### Seam 14: icons in `list.json`
+
+RecompAchievements `3b95f14d`, `docs/SPEC.md:39`: each achievement may have
+an optional `icon`: a built-in name (`trophy`, `star`, `crown` and 49
+more), with a colour after a colon if wanted (`trophy:blue`), or a picture
+uploaded in the website's List Builder, which writes a
+`/media/ach/<game>/<file>` path. With no `icon` the achievement shows the
+plain star. `docs/SPEC.md:52`: SVG is best; a square PNG or WebP of 256
+pixels or more works.
+
+For us: `tools/achievements/check_list.py:25` lists the keys a row may
+have, and `icon` is not one, so `check_list.py` in CI would refuse a row
+with it today. A built-in name carries no picture, so it raises no
+data question. An uploaded picture is a file on the website, not in our
+tree; one made from game art would still be the hard rule 1 question,
+and is the owner's. Whether to carry icons at all is still the hub's (who
+keeps the list there) and the owner's; if yes, L1 adds `icon` to
+`ROW_KEYS` and a check that the name is one of the built-in ones.
+
+### The guides against this outline (read 2026-12-13)
+
+- **Seam 1 and section 1.2 ("A Windows player gets the developer's
+  build"):** the cause is the list's pattern `bof3x-*-win-x64.zip`, set
+  on the website, not the words. Road (a) would have been a change of
+  that pattern alone.
+- **Seam 1, "which words the picker reads is not read":** read, above.
+  The guide still says only "the system and the processor" and `arm64`
+  (RL `docs/DEVELOPERS.md:61`..`63`; the SDK reference
+  `recomplauncher-agent.md:98`..`100`); the code refuses more words than
+  the guide names (`dbg`, `sources`, `src`; `.pdb`).
+- **Seam 10, "the guide still gives no request protocol":** still true of
+  `DEVELOPERS.md` and `ANDROID.md`. RL's `docs/BUILDING.md:342`..`353`,
+  a guide for building the launcher, describes the launcher's side of the
+  door (when it asks, `{door}/0`, `{door}/1`, the copy in `.savedoor`, a
+  file sent under a temporary name and moved). Its wire format is still
+  not described (IDEAS I78).
+- **Seam 11 ("the name lacks `arm64`"):** the phone takes the APK by the
+  list's pattern `bof3x-*-android.apk`, which our name matches. The list
+  already reads the APK's processors (`arm64-v8a`, `x86_64`).
+- **Seam 13:** the SDK's schema still lacks the key; the live schema
+  (RL's) has it. The two guides are the SDK's at `d434aa01` (unchanged
+  since 2026-12-11) and RL's at `87a64313`.
+- **Section 5 ("whether RecompLauncher has an ARM64 Linux build is not
+  read"):** it has none (`v0.95.0-beta.2`). Done-criterion 1's ARM64
+  Linux reading has no RecompLauncher to run on but one built from source.
+- **`android_saves_shared` with a door:** `DEVELOPERS.md:837`..`839`
+  says to write it for a door; the schema's own text says it "Needs
+  android_saves". RL's code follows the guide (`cloud.rs:771`..`781`).
+- RecompLauncher's newest release is `v0.95.0-beta.2` (2026-12-12); the
+  outline names `0.95.0-beta.1`.
+
 ## 7. Not verified
 
 - **Everything RecompLauncher does is from its guides, not from a run.**
