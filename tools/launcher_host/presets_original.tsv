@@ -259,6 +259,10 @@ original	as-shipped	already-off	DIV-0255	ini:ranked=1	Ranked runs: a mark, a fra
 original	as-shipped	already-off	DIV-0256	ini:notices=off	Notices on the window: an achievement's card, a line, a mark	Default off: already off
 original	as-shipped	already-off	DIV-0257	ini:notices=off	A sound when an achievement's card comes on	Default off: already off
 original	as-shipped	skipped-language	DIV-0258	ConfigPages	Two options pages on the Config screen, QoL and Cheat, changed during play	acts only under en-US, en-150, fr-FR, de-DE
+original	as-shipped	never	DIV-0259	none	RecompLauncher on Android backs up and restores the saves through a door of ours	Player never: Forced or one-way
+original	as-shipped	never	DIV-0260	none	RecompLauncher sets the game up from the player's copy, with no window of ours	Player never: Forced or one-way
+original	as-shipped	never	DIV-0261	none	Under RecompLauncher's Big Picture: no settings window and full screen	Player never: Forced or one-way
+original	as-shipped	never	DIV-0262	none	The "now playing" line to RecompLauncher	Player never: Forced or one-way
 original	repaired	skipped-language	DIV-0005	lang	Walk a language overlay after each `DAT` file	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	repaired	skipped-language	DIV-0006	lang	Advance the dialogue pen by the glyph's width	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	repaired	skipped-language	DIV-0007	lang	Move the system message pool out of the area script's way	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
@@ -431,6 +435,10 @@ original	repaired	already-off	DIV-0255	ini:ranked=1	Ranked runs: a mark, a frame
 original	repaired	already-off	DIV-0256	ini:notices=off	Notices on the window: an achievement's card, a line, a mark	Default off: already off
 original	repaired	already-off	DIV-0257	ini:notices=off	A sound when an achievement's card comes on	Default off: already off
 original	repaired	skipped-language	DIV-0258	ConfigPages	Two options pages on the Config screen, QoL and Cheat, changed during play	acts only under en-US, en-150, fr-FR, de-DE
+original	repaired	never	DIV-0259	none	RecompLauncher on Android backs up and restores the saves through a door of ours	Player never: Forced or one-way
+original	repaired	never	DIV-0260	none	RecompLauncher sets the game up from the player's copy, with no window of ours	Player never: Forced or one-way
+original	repaired	never	DIV-0261	none	Under RecompLauncher's Big Picture: no settings window and full screen	Player never: Forced or one-way
+original	repaired	never	DIV-0262	none	The "now playing" line to RecompLauncher	Player never: Forced or one-way
 original	playstation	also-available	DIV-0012	ini:filter=linear	Offer point sampling as a choice of look	Default off: the preset keeps it on, so switch it on yourself
 original	playstation	already-off	DIV-0041	ini:wide=0	A 384, 426 or 560 x 240 picture: the view widened by 32, 53 or 120 columns a side	Default off: already off
 original	playstation	already-off	DIV-0086	ini:opt=	Optional layers from the player's PSP disc, walked after the language overlay	Default off: already off
