@@ -29,13 +29,14 @@ allowed: the launcher unwraps a single top folder.
 | Part | Value | Why |
 |---|---|---|
 | `start.program` | `bof3x-launcher.exe`, then `bof3x-launcher` | Play opens our own launcher, which does the install from the player's copy (the Sources page) and starts the game. The first name that exists runs: the Windows zip has the first, the Linux tarball the second |
-| `inputs` | none | "Leave the inputs out if your recomp finds the game itself." Our launcher asks for the PC folder, the PlayStation disc or the PSP disc, checks it and builds the install ([`install-sources.md`](install-sources.md)) |
+| `inputs` | one, `game`: a `.cue`, `.iso` or `.zip` file, or a folder; `check.ids` the seven disc releases' serials | RecompLauncher's setup screen asks for the copy (Easy Setup). Any one of our sources (the owner's call 3, 2026-12-13); more are added later on our Sources page. The label names `.cue` and `.zip`, or RecompLauncher passes a disc's `.bin` and refuses a `.zip` ([`recomplauncher-round.md`](recomplauncher-round.md) "L0-i as run" and "L2-p as run"). No `dumps`: RecompLauncher would read the `.cue` sheet whole, not the disc |
+| `prepare` | `bof3x-launcher --prepare --copy={input:game}`; `done`: `{install}/cache/manifest.toml` | The setup step with no window ([`launcher-settings.md`](launcher-settings.md) 4): it adds the copy to `sources.toml`, says "Already built" for a current install, else builds it with the importer. No `keeps_copy`: a new build reads the copies again |
 | `saves` | `{install}/game/BISLPS*.DAT` | The saves and the quicksaves (`install-sources.md` section 2). The launcher backs them up after each session and syncs them for players who sign in |
 | `config` | `{install}/bof3x.ini`, format `ini` | The launcher's settings file; RecompLauncher edits its lines (section 4) |
 | `settings` | seven rows | The settings a player chooses before the game starts (section 4) |
 | `folders` | `saves`: `{install}/game`; `logs`: `{install}` | The launcher attaches the newest `.log` (`bof3x.log`) to a crash report |
 | `actions` | open the save folder; open the log folder | Two buttons on the game's page |
-| `exit_codes` | `"3"`: a sentence that names `bof3x.log` | The game's `Fatal` ends with 3; the launcher passes it on (section 3, the wait) |
+| `exit_codes` | `"1"`: ok; `"3"`: a sentence that names `bof3x.log`; `"20"` to `"25"`: the setup step's ends | The game's `Fatal` ends with 3; the launcher passes it on (section 3, the wait). The setup step's codes are said there too, but RecompLauncher shows a failed setup step as "Its setup step stopped with code N." and the step's last lines, which carry the same sentence |
 
 Already true, so no change was needed:
 

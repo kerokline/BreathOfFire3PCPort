@@ -633,6 +633,33 @@ build/bof3x-launcher.exe --game bof3 --config     # dialog, always
 build/bof3x-launcher.exe --game bof3 --no-config  # never; for scripted runs
 ```
 
+**The setup with no window: `--prepare`** (2026-12-14, DIV-NEW-l2p;
+[`recomplauncher-round.md`](recomplauncher-round.md) "L2-p as run").
+
+```
+bof3x-launcher --prepare --copy=<file or folder>   # RecompLauncher's setup step
+bof3x-launcher --prepare                           # build again from the copies listed already
+```
+
+It opens no window, asks nothing and starts no game. `--copy` is the
+player's copy: the PC game folder, its CD's `.iso`, a PlayStation disc's
+`.cue`, a PSP disc's `.iso`, or a `.zip` of one of them. Write it as one
+argument (`--copy=<path>`); `--copy <path>` is read too. It is not `--game`,
+which names an install's game folder; `--copy` without `--prepare`, and
+`--prepare` with any argument but `--copy`, stop with exit code 1. The step
+adds the copy to the home's `sources.toml` (the same list the Sources page
+shows), prints `progress 1 Already built` and ends with 0 when `stale` finds
+the install current, else builds it with the importer's `setup`. Its lines
+on stdout are RecompLauncher's: `progress <0..1> <text>`, and
+`wrong-input game <reason>` for a copy that is not one of ours. Each other
+end prints its reason last. Exit codes: 0 ready; 20 not a copy of ours; 21
+the importer cannot run (no Python, older than 3.11, or without the
+packages of `requirements.txt`); 22 a 32-bit Windows (the release's Python
+is 64-bit); 23 a PSP disc alone and no ffmpeg; 24 the build stopped; 25 no
+copy given and none listed. The run's lines are added to `setup.log` in
+the home. It reads `ffmpeg=` from `bof3x.ini` (then `BOF3X_FFMPEG`, the
+launcher's folder and `PATH`) and gives the importer the one it found.
+
 **Double-clicking `bof3x.exe`** (2026-10-15, the owner) starts the game as
 the launcher would: the game is not where the install's folders and settings
 are resolved, so `bof3x.exe` started by anything but the launcher (which sets
