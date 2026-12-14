@@ -100,7 +100,9 @@ include(FetchContent)
 # in the ELF would give the process two copies and DXVK's surface would be
 # made from the other copy's window. The Linux build copies libSDL3.so.0
 # beside bof3x (cmake/linux_target.cmake). BOF3X_SDL names the target to link.
-if(WIN32)
+# macOS (docs/macos-round.md, M0-b): static, as on Windows - no DXVK opens
+# SDL there (the round's call 4 recommends it; the owner has not answered).
+if(WIN32 OR APPLE)
   set(SDL_SHARED OFF CACHE BOOL "" FORCE)
   set(SDL_STATIC ON CACHE BOOL "" FORCE)
   set(BOF3X_SDL SDL3::SDL3-static)
@@ -146,7 +148,11 @@ if(WIN32)
 endif()
 # Off Windows the picture is DXVK-native's, which makes its Vulkan surface
 # from SDL's window (SDL_Vulkan_CreateSurface): SDL's Vulkan support stays in.
-if(NOT WIN32)
+# macOS has no DXVK and draws through SDL's Metal driver (docs/macos-round.md,
+# seam 1): Metal on, Vulkan left off by the line above.
+if(APPLE)
+  set(SDL_METAL ON CACHE BOOL "" FORCE)
+elseif(NOT WIN32)
   set(SDL_VULKAN ON CACHE BOOL "" FORCE)
   # SDL refuses to configure for Linux without the X11 or Wayland headers (it
   # loads both at run time, but compiles against their headers). A sysroot
@@ -442,6 +448,12 @@ if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND NOT BOF3X_BASED)
     "BOF3X_BASED is OFF in a 64-bit Windows tree: the narrow 64-bit Windows build is retired, the based one is "
     "the x86_64 preset (docs/wide-image-stage-d.md, WD1-w). Configure with `cmake --preset x86_64`, or pass "
     "-DBOF3X_BASED=ON to an older build-x86_64 whose cache still says OFF.")
+endif()
+# macOS (docs/macos-round.md, wave M0): cmake/macos_target.cmake, in place
+# of everything below, as Linux's file is.
+if(APPLE)
+  include(cmake/macos_target.cmake)
+  return()
 endif()
 if(NOT WIN32)
   include(cmake/linux_target.cmake)

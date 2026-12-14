@@ -45,6 +45,15 @@ nothing into the repository but the list, and only when asked.
     python tools/linux_probe/linux_tree.py --check --target aarch64-linux-android26 --codegen   # Android's list
                                                            # (docs/android-round.md section 2, proof 4)
 
+    python3 tools/linux_probe/linux_tree.py --check --target arm64-apple-macos15 --codegen   # the Mac's list, on a
+                                                           # Mac (docs/macos-round.md section 2, proof 6)
+
+macOS (docs/macos-round.md, M0-l): `--target arm64-apple-macos15` (the least version, call 8) is compiled on a Mac
+with Apple's clang++, which finds the SDK by itself (xcrun): no --sysroot and no --dxvk. The Mac build has no
+Direct3D 11 (seam 1: BOF3X_D3D11=OFF), so the target always reads as --no-d3d11 does (D3D11_ONLY's files left out,
+-DBOF3X_D3D11=0, no DXVK header), and its list is written in that view; --write needs --codegen, as for aarch64.
+Run anywhere else, the target finds no SDK and every file fails on its first system header: the probe says so.
+
 Android (docs/android-round.md, N0-l): `--target aarch64-linux-android26` (the least API, call 9) is compiled with
 the NDK's own clang++, which brings bionic's headers and libc++ and needs no --sysroot: --clang names it, else
 --ndk DIR, else $ANDROID_NDK_HOME, $ANDROID_NDK_ROOT or $ANDROID_NDK_LATEST_HOME, else the highest
@@ -145,6 +154,7 @@ LISTS = {
     'x86_64-linux-gnu': LIST,
     'aarch64-linux-gnu': 'analysis/linux_tree_aarch64.tsv',
     'aarch64-linux-android26': 'analysis/linux_tree_android_aarch64.tsv',
+    'arm64-apple-macos15': 'analysis/linux_tree_macos_arm64.tsv',
 }
 ANDROID_HEADER = ('# tools/linux_probe/linux_tree.py --target {target} --codegen: the source files that bionic or the '
                   "NDK's compiler refuse for {target} (the assembler reads each asm block), and why. File names and "
@@ -152,6 +162,12 @@ ANDROID_HEADER = ('# tools/linux_probe/linux_tree.py --target {target} --codegen
                   '# Written by --write: every row is the word of one run, {run}. No DXVK headers: Android has no '
                   'Direct3D 11 (seam 1), so a d3d11.h row is that seam.\n'
                   '#file\treason\terrors\n')
+MACOS_HEADER = ('# tools/linux_probe/linux_tree.py --target {target} --codegen: the source files that do not compile '
+                'for {target} (the assembler reads each asm block), and why. File names and reasons only '
+                '(docs/macos-round.md section 1.3 and wave M0, M0-l).\n'
+                '# Written by --write: every row is the word of one run, {run}. The view of a build with '
+                'BOF3X_D3D11=OFF (seam 1): no DXVK header, the Direct3D 11 files left out.\n'
+                '#file\treason\terrors\n')
 AARCH64_HEADER = ('# tools/linux_probe/linux_tree.py --target aarch64-linux-gnu --codegen: the source files that do not '
                   'compile for aarch64-linux-gnu (the assembler reads each asm block), and why. File names and reasons '
                   'only (docs/arm64-linux-round.md 1.2).\n'
@@ -200,7 +216,8 @@ def reason(errs):
     if any("'va_start' used in Win64 ABI function" in e for e in errs):
         return 'va_start'
     if any('constraint' in e or 'invalid instruction' in e or 'unrecognized instruction' in e
-           or 'unknown register' in e or 'invalid operand' in e for e in errs):
+           or 'unknown register' in e or 'invalid operand' in e
+           or 'relocations must be GOT relative' in e or 'fixup kind' in e for e in errs):   # Mach-O's assembler (seam 10)
         return 'asm'
     if any(': error: [api] ' in e for e in errs):   # compile_one's mark: declared at a later Android API alone
         return 'api'
@@ -231,6 +248,10 @@ API_MAX = None
 
 def android(target):
     return '-linux-android' in target
+
+
+def darwin(target):
+    return '-apple-macos' in target
 
 
 def find_ndk(given):
@@ -384,7 +405,7 @@ def cmake_list(src, out, no_d3d11=False):
 
 def header_for(sysroot):
     """The header --write gives the list of TARGET: x86-64's is fixed (HEADER); aarch64's and Android's name the run."""
-    if TARGET not in ('aarch64-linux-gnu',) and not android(TARGET):
+    if TARGET not in ('aarch64-linux-gnu',) and not android(TARGET) and not darwin(TARGET):
         return HEADER
     r = subprocess.run([CLANG, '--version'], capture_output=True, text=True)
     version = (r.stdout.strip().splitlines() or ['clang++ (version not read)'])[0]
@@ -395,6 +416,10 @@ def header_for(sysroot):
             kv = dict(l.split(' = ', 1) for l in open(props, encoding='utf-8').read().splitlines() if ' = ' in l)
             rev = f"NDK {kv.get('Pkg.ReleaseName', '?')} ({kv.get('Pkg.Revision', '?')})"
         return ANDROID_HEADER.format(target=TARGET, run=f'{rev}: {version}, on an {platform.machine()} machine')
+    if darwin(TARGET):
+        sdk = subprocess.run(['xcrun', '--show-sdk-version'], capture_output=True, text=True).stdout.strip() or '?'
+        return MACOS_HEADER.format(target=TARGET, run=f'{version}, SDK {sdk}, on an {platform.machine()} '
+                                   f'{platform.system()} {platform.mac_ver()[0]} machine')
     run = (f'{version}, on an {platform.machine()} machine, '
            + ('--sysroot given' if sysroot else 'its own headers (no --sysroot)'))
     return AARCH64_HEADER.format(run=run)
@@ -429,7 +454,7 @@ def main():
     if a.target not in LISTS and (a.write or a.check):
         sys.exit(f'linux_tree: --write and --check read and write a target\'s own list ({", ".join(LISTS)}); '
                  f'there is none for --target {a.target}')
-    if (a.target == 'aarch64-linux-gnu' or android(a.target)) and a.write and not a.codegen:
+    if (a.target == 'aarch64-linux-gnu' or android(a.target) or darwin(a.target)) and a.write and not a.codegen:
         sys.exit(f'linux_tree: --write for {a.target} needs --codegen: -fsyntax-only does not run the assembler '
                  'and would drop the asm rows')
     TARGET, CODEGEN, LIST = a.target, a.codegen, LISTS.get(a.target, LIST)
@@ -455,7 +480,12 @@ def main():
         API_MAX = json.load(open(os.path.join(NDK, 'meta', 'platforms.json'), encoding='utf-8'))['max']
     elif a.clang:
         CLANG = a.clang
-    elif a.ndk:
+    if darwin(TARGET):
+        if a.dxvk or a.sysroot:
+            sys.exit('linux_tree: --dxvk and --sysroot are refused for a macOS target: the Mac build has no Direct3D 11 '
+                     '(seam 1), and Apple\'s clang++ finds its SDK by itself')
+        a.no_d3d11 = True   # the Mac build's view (BOF3X_D3D11=OFF), the list's too
+    if a.ndk and not android(TARGET):
         sys.exit(f'linux_tree: --ndk is for an Android target; --target is {TARGET}')
     where = 'Linux' if TARGET == 'x86_64-linux-gnu' else TARGET
 
@@ -506,7 +536,8 @@ def main():
     bad = {f: (reason(e), len(e)) for f, e in res.items() if e}
     if len(bad) == len(files):
         sys.exit(f'linux_tree: no file compiled; {CLANG} does not find the C++ headers ('
-                 + ('the NDK\'s sysroot' if android(TARGET) else 'pass --sysroot') + '), or is absent')
+                 + ('the NDK\'s sysroot' if android(TARGET) else 'a Mac\'s SDK: run it on a Mac' if darwin(TARGET)
+                    else 'pass --sysroot') + '), or is absent')
     why = collections.Counter(r for r, _ in bad.values())
     print(f'linux_tree: {len(files)} files, {len(files) - len(bad)} compile for {TARGET}{" (codegen)" if CODEGEN else ""}, {len(bad)} do not; '
           f'{len(WINDOWS_ONLY)} Windows-only files left out'

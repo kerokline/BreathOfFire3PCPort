@@ -1,7 +1,8 @@
 # The native macOS build, on Metal: the round outline
 
-**Status:** DRAFT (2026-12-13; staged at the owner's word, **nothing built,
-nothing launched**). IDEAS I73. Every line that names the source was read at
+**Status:** DRAFT (2026-12-13; staged at the owner's word). **Wave M0 ran
+2026-12-14** on GitHub's runners and the desktop (section 3, "Wave M0 as
+run"); the waves after it are not launched. IDEAS I73. Every line that names the source was read at
 `1fa158ed` on the Windows desktop. No Mac ran anything for this document: what
 is known of macOS is the two probes of 2026-11-30 and 2026-12-01 on GitHub's
 runners ([`platform-probes.md`](platform-probes.md) 3 and 6). A line that says
@@ -49,20 +50,20 @@ game on the owner's Mac, draws through Metal by SDL's GPU API, and gives the
 
 ### 1.2 What no machine has done
 
-- **No file of `src/` has been compiled for macOS.** I73's first probe, the
-  compile list, was never run. `src/`, `cmake/` and `CMakeLists.txt` hold no
-  `__APPLE__` test (grep, 2026-12-13); only the two platform probes do.
-- **No Metal shader exists.** `kShaderRows` is 2, SPIR-V and DXBC
-  (`src/render/render_sdlgpu.cpp:596`). Stage S5a's 5D (the MSL row) and 5E
-  (the GPU probe with no game in it) are not built: there is no
-  `shaders_msl.h`, no `tools/platform_probe/gpu_probe.cpp`, and no tool in the
-  repository names `spirv-cross`.
+- **No file of `src/` has been compiled for macOS** (true when this was
+  written). Since wave M0: 844 of 859 compile on the runner, and the list
+  holds the 15 that do not. `src/` still holds no `__APPLE__` test.
+- **No Metal shader exists** (true when this was written). `kShaderRows` is
+  2, SPIR-V and DXBC (`src/render/render_sdlgpu.cpp:596`). Since wave M0:
+  `src/render/shaders_msl.h` (5D's text) and `tools/platform_probe/gpu_probe.cpp`
+  (5E) exist and run on the runner's Metal device; no game file uses them.
 - **The game has not run on 16 KB pages.** Apple silicon uses 16 KB pages.
   The Pi and the Switch use 4 KB. The probes passed on 16 KB; the 16 KB
   emulator image was not run with the game
   ([`android-round.md`](android-round.md) 15.4).
 - **Nothing of ours has run on a Mac with a screen.** The runners are virtual.
-- **No preset, no toolchain file, no release job, no player's page.**
+- **No release job, no player's page.** The preset and `cmake/macos_target.cmake`
+  are wave M0's (M0-b); they build SDL and the probes, not the game.
 
 ### 1.3 The seams
 
@@ -78,7 +79,7 @@ does not have. "Where" is today's source.
 | 5 | **A mapping at one place and no other** | `MAP_FIXED_NOREPLACE`: `memory.cpp:45`, `addr_window.cpp:62` | macOS has no such flag, and a hint is moved without a word ([`platform-probes.md`](platform-probes.md) 3.1). The probe's way: `mach_vm_allocate` with `VM_FLAGS_FIXED`, which refuses a used range |
 | 6 | **The low fence** | `addr_window.cpp` reserves [64 KB, 4 GB) | Nothing to reserve: `__PAGEZERO` holds it (1.1). The seam is a test that says so at start, and stops by name if it is ever false |
 | 7 | **The load address** | `FixLoadAddress`: `personality(ADDR_NO_RANDOMIZE)` and a second start (`process.cpp:233`) so an EXACT quicksave finds its code | macOS has no `personality`. The launcher starts the game, and `posix_spawn` has a flag that turns the slide off (from memory; "not tried", [`platform-probes.md`](platform-probes.md) 3, item 3). Or the Android answer: takes load by name only (call 6) |
-| 8 | **The signal context** | `cpu_context.h:44`, `:57`, `:72` and `crash_posix.cpp:159`..`178`, `:344`..`387` read Linux's `mcontext_t` (`c.pc`, `c.sp`, `greg_t`) | Darwin's context has other names and is reached through a pointer (from memory). **An unmapped word raises `SIGBUS` there, not `SIGSEGV`**: all nine of the window probe's words did ([`platform-probes.md`](platform-probes.md) 6). Every handler that waits for one signal is read: the crash catcher, `text.cpp`'s fault, the stack watch, the task guard |
+| 8 | **The signal context** | `cpu_context.h:44`, `:57`, `:72` and `crash_posix.cpp:159`..`178`, `:344`..`387` read Linux's `mcontext_t` (`c.pc`, `c.sp`, `greg_t`) | Darwin's context has other names and is reached through a pointer (measured in M0-c). **Both signals come:** an unmapped word raises `SIGSEGV`, a mapped page without the access raises `SIGBUS` (M0-c); the window probe's nine words were reserved pages and all raised `SIGBUS` ([`platform-probes.md`](platform-probes.md) 6). Every handler that waits for one signal is read: the crash catcher, `text.cpp`'s fault, the stack watch, the task guard |
 | 9 | **The stacks** | `own_stack.cpp` and `placed.cpp` take `getcontext`, `makecontext`, `swapcontext` unless `__ANDROID__` (`own_stack.cpp:37`..`46`, `placed.cpp:22`..`26`) | macOS marks the three as deprecated (from memory; "not looked up", [`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) 7). Proposed: the Android body, which needs none of them (call 5) |
 | 10 | **The assembler's spelling** | `:lo12:` page relocations in `task_switch_aarch64.h:136`, `:246`, `:325` and `register_entry_aarch64.h:46`..`77`; `.type`, `.size`, `.hidden` in `own_stack.cpp:241`..`308` | Mach-O spells them `@PAGE` and `@PAGEOFF` and has no `.type` or `.size`; the header says so itself (`register_entry_aarch64.h:30`..`33`). One macro pair for the two spellings. The `_` prefix is already `BOF3_SYM`'s (`common/asm_name.h:19`) |
 | 11 | **Apple's ARM64 calling rule** | `task_switch_aarch64.h:261`, `:277` save and load `x18`. `register_entry_aarch64.h:26`..`28` forwards stack arguments "where they lie" | Apple reserves `x18` and packs stack arguments by their own size, and passes every variadic argument on the stack (from memory). Each asm block and each entry with more than eight arguments is read against Apple's rule, as `asm_by_abi.py` read the x86-64 blocks against Win64's |
@@ -141,6 +142,303 @@ All of it runs on GitHub's runners or the desktop. None needs the owner's Mac.
 | **M0-s** the start order | A probe, no game code: which of a constructor by priority, a `__mod_init_func` entry and a loader program runs before every other initialiser on macOS, static SDL and shared (seam 2) | the probe's lines on the runner |
 | **M0-c** the census | Each asm block read against Apple's rule (seam 11); each `SIGSEGV` handler listed (seam 8); each `0x1000` that means a page (seam 12). A census row for each so the counts are a ratchet | the tables; `width_census.py --check` |
 | **M0-r** the references | Which references the ten routes are held to, where they are, and that they are fresh | a note in this doc |
+
+### Wave M0 as run (2026-12-14)
+
+The lane ran on branch `macos/m0-work` (worktree `D:\bof3x-runs\macos\m0`),
+based on `726dc3fa`. Every Mac line below is from GitHub's `macos-15` runner,
+by the `Probes` workflow's new `macos-m0` job
+(`tools/platform_probe/mac_m0.sh`): runs 49285358720 and 49289708059. No game
+data went to a runner. The runner is macOS 15.8.3 (24H241), an "Apple M1
+(Virtual)" with 3 cores and 16 KB pages, Apple clang 17.0.0
+(clang-1700.0.13.5), SDK 15.5, CMake 4.5.1, Python 3.15.2. The first run's
+`macos-15` job got no runner in 15 minutes and was cancelled (run
+49282529204), and so did the third (49286940637); the others got one at
+once.
+
+**M0-l as run: done.** `linux_tree.py` takes `--target arm64-apple-macos15`
+(Apple's clang finds the SDK itself; the target always reads as
+`--no-d3d11`, the Mac build's view). On the runner: **859 files, 844
+compile, 15 do not** (225 s, `--codegen`). The list is
+`analysis/linux_tree_macos_arm64.tsv`, committed from the runner's
+`--write`, and held by `--check` on the Mac. Each row's first error:
+
+| File | Reason | First error | Seam |
+|---|---|---|---|
+| `src/game/core/sound.cpp`, `src/game/platform/music.cpp` | `malloc.h` | no such header on a Mac | 13 |
+| `src/game/core/task.cpp` (42), `src/game/field/field_6.cpp` (12) | `asm` | "ADR/ADRP relocations must be GOT relative": the `:lo12:` spelling (`task_switch_aarch64.h:176`; `field_6.cpp:2375`, the `SCENARIO_CALL` macro) | 10 |
+| `src/hook/crash_posix.cpp`, `src/os/posix/module.cpp` | `link.h` | no `dl_iterate_phdr` header | 3 |
+| `src/hook/exe_host_posix.cpp` | `type` | `.preinit_array` is not a Mach-O section specifier (`:261`) | 2 |
+| `src/os/posix/case_fold.cpp` (4), `src/os/posix/wide_file.cpp` (2) | `type` | `struct stat` has no `st_mtim` / `st_ctim` (Darwin spells them `st_mtimespec`) | 14 (new: not in the table) |
+| `src/os/posix/memory.cpp` | `name` | `MAP_FIXED_NOREPLACE` | 5 |
+| `src/os/posix/named_event.cpp` | `name` | `TIMER_ABSTIME` (`clock_nanosleep`) | 13 |
+| `src/os/posix/own_stack.cpp` (6), `src/os/posix/placed.cpp` (5) | `name` | "The deprecated ucontext routines require _XOPEN_SOURCE to be defined"; then `MAP_STACK` (own_stack) | 9 |
+| `src/os/posix/process.cpp` | `sys/personality.h` | no such header | 7 |
+| `src/os/posix/thread.cpp` | `name` | `pthread_getattr_np` | 13 (new: not in the table) |
+
+What the list does not show: a file stops at its first fatal error, so
+what lies behind a missing header (`crash_posix.cpp`'s Linux signal context,
+seam 8) is not counted. The census (M0-c) reads those lines. Seam 4's
+`/proc` reads compile on a Mac (the paths are strings) and fail at run
+time: no compile can find them. The game's other 844 files, `src/game`
+nearly whole, compile for the Mac today. The two rows the table lacked are
+`thread.cpp` (the stack's extent of a thread) and the `stat` time fields.
+
+**M0-b as run: done.** `--preset macos-arm64` (`CMakePresets.json`:
+`CMAKE_OSX_ARCHITECTURES=arm64`, `CMAKE_OSX_DEPLOYMENT_TARGET=15.0`,
+`BOF3X_BASED=ON`, `BOF3X_D3D11=OFF`, Ninja, no toolchain file) and
+`cmake/macos_target.cmake`, which `CMakeLists.txt` includes under `APPLE` in
+place of Linux's file. It checks the processor, the least version, the based
+image and no Direct3D 11, then what SDL made of the switches (`SDL_GPU_METAL`
+and `SDL_VIDEO_METAL` on, `SDL_GPU_VULKAN` and `SDL_VIDEO_VULKAN` off). SDL is
+static there (call 4's recommendation; `CMakeLists.txt` takes `WIN32 OR
+APPLE`), with `SDL_METAL` on. The game's targets are not configured: M1 adds
+them when the list is empty. On the runner: the configure passes in 50 s
+(SDL: video `cocoa dummy offscreen`, render `metal`, GPU `metal`, audio
+`coreaudio`); target `bof3x_m0` (SDL, Dear ImGui, the generated headers, the
+GPU probe) builds in 23 s; `otool -l` of the probe gives `minos 15.0`, `sdk
+15.5`. Of the libraries M0 leaves out of `all`: `rl_achievements` and
+`bof3x_overlay_text` **build** (so the achievements' library builds on a Mac
+for free, section 4); `bof3x_os` stops at `case_fold.cpp` (the list's row).
+SDL 3.4.16's Metal driver asks no more than macOS 15: its `@available` tests
+name macOS 10.14, 10.15 and 11 at most (`SDL_gpu_metal.m`, read), and it asks
+`MTLGPUFamilyMac2` of the device (`:4555`..`4556`).
+**What `linux_target.cmake` assumes that a Mac lacks** (read; written in
+`macos_target.cmake`'s head): the `__cdecl` line by `CMAKE_SYSTEM_PROCESSOR`
+(CMake says `arm64` on a Mac, not `aarch64`); `-pie` (ld64 links PIE by
+default and has no such flag); RUNPATH `$ORIGIN` and `--enable-new-dtags`
+(Mach-O's spelling is `@executable_path`); `-z separate-code` (an ELF
+option); the copy of `libSDL3.so.0` beside the ELF (SDL is static here). The
+source list's rule (`--cmake-list`) serves the Mac as it is.
+**No other build's objects moved:** `codegen_same.py` on i686, `build/` of the
+base `726dc3fa` against `build/` of the lane's tree, 1,162 objects, 0 differ;
+on the x86_64 preset the same, 885 objects, 0 differ (the base's worktree
+renamed to a path of the lane's length first: with `base` against `m0`, 459
+objects differed by a shifted `__FILE__` string alone, two bytes in each
+`leaq`). Every `CMakeLists.txt` line that moved is under `APPLE` or a
+comment. The Linux and Android builds were not built by the lane: their
+compile commands cannot change (no source file moved, the CMake lines are
+under `APPLE`). Not run: `build.yml` on the branch, and the x86-64 and
+aarch64 lists' `--check` (their files and flags did not change).
+
+**M0-x as run: done, proof 2 holds.** `tools/probes/x87_native_probe.cpp` on
+the runner, Apple clang 17.0.0 with the game's flags: **`-O0` and `-O2` print
+the expected file line for line** (24 lines). Without `-ffp-contract=off
+-fsigned-char` the `-O2` output differs: the two flags matter on this
+compiler, as on the Pi's.
+
+**M0-g as run: done; the Metal half answered on a virtual device.**
+`tools/compile_shaders_msl.py` writes `src/render/shaders_msl.h` from the
+committed SPIR-V (not the GLSL) with spirv-cross `vulkan-sdk-1.4.335.0`
+(built in the WSL; the header names it): `--msl --msl-version 20100
+--msl-decoration-binding --msl-default-point-size 1`, and a second form of
+each shader with `--msl-invariant-float-math`. Each shader carries the GLSL's
+hash, the SPIR-V's hash and a key; `--check` needs no tool. No game file
+includes it yet (M1-r). Read against 1.3's list of
+[`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md): `invariant` is kept
+(`float4 gl_Position [[position, invariant]]`), the two `fma`s are kept, the
+remainder is written out as the GLSL has it; `clamp` becomes `fast::clamp`.
+`tools/platform_probe/gpu_probe.cpp` is 5E: the device as `CreateDeviceWith`
+asks it, the eight shaders from the committed headers, the pipelines as
+`MakePipeline` makes them (twelve: six scene modes, present, overlay, the
+look's four), the two formats, the draws through each shader and flag, a
+4,480 x 1,920 target, a 333 x 217 mip chain; each result read back, its
+FNV-1a digest printed and its bytes kept. It builds with this build's SDL on
+a Mac and with SDL alone elsewhere (`tools/platform_probe/gpu_probe/`).
+- **llvmpipe first.** The WSL (Mesa 26.0.8, LLVM 21.1.8) runs it with no
+  failure, the same digests twice. The `Probes` workflow's new `linux-gpu`
+  job (Mesa 25.2.8, LLVM 20.1.2) runs it with no failure, but **the two
+  llvmpipes do not agree**: the scene by 16 pixels of 307,200 (each byte at
+  most 1 off), the linear present by 552,144 of 1,228,800 (at most 2). So a
+  reference digest is one Mesa version's, and a Metal picture is compared by
+  counting pixels, not by digest.
+- **Metal: the runner has a device that draws and reads back.** SDL gives
+  `metal` on "Apple Paravirtual device", shader formats MSL and metallib, both
+  formats usable. All eight shaders compile in all three forms (plain,
+  precise, and plain with `#pragma METAL fp math_mode(safe)` first: Metal's
+  compiler takes the pragma), every pipeline is made, every draw reads back:
+  0 failures.
+- **One defect found and fixed in the text:** the GLSL writes no point size,
+  and the first run (49285358720) drew the probe's 64 one-pixel points as
+  blots (82 and 253 pixels on two rows where llvmpipe has 64 on one), and
+  other blots in each form. The header now has `--msl-default-point-size 1`;
+  run 49289708059 draws the 64 points on one row, as llvmpipe does. On Vulkan
+  an unwritten point size is not defined either; llvmpipe gives 1. The GLSL
+  is not changed: that is the renderer's (M1-r).
+- **The three forms (run 49289708059):** the scene, the presents, the
+  overlay, the accumulate pass, the 4,480 x 1,920 target and the mip chain
+  are **identical** in plain, precise and pragma. Only the look's blurs (695
+  and 1,389 pixels, each 1 level) and its picture (982,235 pixels, at most 5
+  levels) move with the math mode. The pragma's picture is nearer the
+  precise form's than the plain one's.
+- **Against llvmpipe (the CI's)**, pixels differing, the plain form: the
+  scene 63,618 of 307,200 (bytes up to 255 off), the point present 254,472 of
+  1,228,800, the linear present 576,413 (up to 146), the look's picture
+  1,205,242 (up to 28), the mip chain 8,318 of 17,928 (up to 2: the driver's
+  own downsampling). The scene's differences lie in the blended quads, the
+  draw-by-texel quads (a texel picked at an edge is a full-scale
+  difference) and the lines; the textured quad with no blend does not
+  differ. The math mode does not explain them (the forms agree there): the
+  raster, the blend and the texel pick do. Which of them is the device's and
+  which an Apple GPU shares is M2's question.
+- **What this does not settle:** the runner's device is paravirtual, not an
+  Apple GPU; which form the game takes (plain, precise, the pragma) is for M2
+  against the owner's Mac and the Linux shots. SDL makes the Metal library with
+  `options:nil` (`SDL_gpu_metal.m:865`), so Metal's default math mode applies;
+  the pragma is the one way the text can change it without a change asked of
+  SDL.
+
+**M0-s as run: done** (`tools/platform_probe/start_order/`; run
+49289708059). Each initialiser prints a line as it runs; the program links a
+shared `libdep.dylib` (standing for a shared SDL) and SDL's static library.
+- **A shared library's initialisers all run before any of the program's**:
+  libdep's constructor and C++ static are lines 1 and 2, before every
+  initialiser of `start_static`.
+- **In the program, by file:** the `__mod_init_func` entry put there by hand
+  ran first (line 3), then `constructor(101)`, `constructor(65535)`, the
+  plain constructor and the C++ static of the same file, and only then the
+  second file's `constructor(101)` and static. **A priority orders a file's
+  own initialisers and does not reach across files**; the compiler gives no
+  warning. The linked program has an `__init_offsets` section (28 bytes), not
+  `__mod_init_func`: the linker moved the entry there.
+- **SDL's static library has no initialiser** (0 objects with either
+  section), so a static SDL adds nothing to the order (call 4).
+- **The window's place** [0x200000000000, +4 GB) is free at the program's
+  first initialiser (the first region at or above it is at 0x600000000000).
+- **The loader road:** `start_loader`'s `main` runs after libdep's
+  initialisers (lines 1, 2) and before every initialiser of `libgame.dylib`
+  (lines 4 to 10); it maps the window's place with `mach_vm_allocate` and
+  `VM_FLAGS_FIXED` (0, mapped), and the library's first initialiser then
+  finds the place taken. **Only the loader runs before every initialiser of
+  the game.** A first constructor of the program runs after every shared
+  library's, which nothing of ours may then rely on having mapped first;
+  with SDL static and no other library of ours, what runs before it is the
+  system's libraries alone.
+- **The load address (call 6):** `posix_spawn` with flag 0x0100: both
+  children at `0x100000000`, slide 0; plain children slid (`0x798000`,
+  `0x2c0c000`).
+
+**M0-c as run: done.** `tools/mac_census.py` writes
+`analysis/mac_census.tsv` and holds it (`--check`): **186 sites**. Keys are
+(class, file, function, token, code), so a line that moves or a comment edit
+does not move a row.
+- **Seam 11, Apple's calling rule, measured** with clang 22.1.8 on the desktop
+  (`--target=arm64-apple-macos15` against `aarch64-linux-gnu`, `-S`) and Apple
+  clang 17 on the runner: Apple packs stack arguments past the eighth at their
+  size (`strb w0, [sp]`, `strh w0, [sp, #2]`, `str w0, [sp, #4]`; Linux: 8-byte
+  slots); a variadic call puts every variadic argument on the stack (`stp x9,
+  x8, [sp]` before `bl _vf`; Linux: in registers); the caller extends a `char`
+  or `short` argument (`sxtb w0, w0`) and the callee extends its result; clang
+  never gives x18 a value on the Apple target (0 lines on both compilers for a
+  function with 30 live values at `-O2`; 9 lines on Linux). **23 asm sites: 19
+  hold, 3 have no instruction, 1 breaks** - `Task_SetStackBase`
+  (`task_switch_aarch64.h:261`, `:277`) saves and loads x18 around its call.
+  It is reached only with `BOF3X_STACKWATCH=1`, which stops by name on POSIX
+  today; M1-a drops x18 from the pair. No register entry has more than eight
+  arguments or reads one from the stack, and no naked function is variadic.
+  Seam 10, measured on the desktop: `:lo12:` fails on the Apple target ("must
+  be GOT relative"), `_sym@PAGE` / `_sym@PAGEOFF` assembles.
+- **Seam 8, the handlers: one.** `OnSignal` (`crash_posix.cpp:503`, over
+  `kSignals` at `:90`) already takes `SIGBUS` with `SIGSEGV`, and `Fill`
+  (`:189`) reads `si_addr` for both. `OnTrap` takes `SIGTRAP`. `text.cpp`'s
+  fault, the stack watch and the task guard install none on POSIX (each is a
+  `Fatal` or paints stacks). 27 rows break: the Linux context's names
+  (`cpu_context.h:44`, `:57`, `:72`; `crash_aarch64.h:91`..`94`;
+  `crash_posix.cpp:176`..`178`, `:353`..`387`), `ESR_MAGIC`, `SI_KERNEL`,
+  `si_code <= 0` as "sent" (`:188`, `:222`), and `SignalName`'s Linux numbers
+  (`crash.cpp:106`..`110`). `tools/probes/crash_context_probe.cpp:394` waits
+  for `SIGSEGV` and would get `SIGBUS` (outside `src/`, not a row).
+  **Measured on the runner** (`tools/platform_probe/signal_probe.cpp`, run
+  49289708059): `SIGBUS` is 10 (7 is `SIGEMT`), `SI_USER` is 0x10001, there
+  is no `SI_KERNEL`, `PIPE_BUF` is 512, `MINSIGSTKSZ` 32,768 (the crash
+  catcher's alternate stack is 64 KB, enough), the page 16,384, and
+  `uc_mcontext` **is a pointer** (`uc->uc_mcontext->__ss.__pc` read the
+  faulting pc). Which signal: a read or write of an **unmapped** address,
+  under 4 GB (0x1000, 0x7fff0000, 0xfffff000) or above (0x300000000000),
+  raises **`SIGSEGV`** (`si_code` 2); a **mapped page without the access** -
+  `PROT_NONE`, a write to a read-only page, a call into a page that is not
+  executable, a file mapped past its end - raises **`SIGBUS`** (`si_code`
+  1). So the window probe's nine words (all `SIGBUS`,
+  [`platform-probes.md`](platform-probes.md) 6) were in reserved pages, and
+  the based image will see both signals: `SIGSEGV` for the low 4 GB,
+  `SIGBUS` inside the window. `__builtin_trap` raises `SIGTRAP`.
+  `raise(SIGSEGV)` arrives with `si_code` 2 and `si_addr` 0, and
+  `kill(SIGUSR1)` with `si_code` 0: `crash_posix.cpp`'s `si_code <= 0` test
+  for "sent" does not hold on a Mac (M1-c).
+- **Seam 12, the pages: 44 rows**, none edited (hard rule 3): 6 read the size
+  from the system, 4 are already 16 KB (`window_layout.h:85`, `:86`, the stack's
+  guard), 4 are 4 KB and hold under 16 KB (`heap_arena.cpp`'s checks, whose
+  every reserve is by 64 KB; `snapshot.cpp:94`'s touch), and 30 are not pages
+  (the PE header's `0x1000`, buffer sizes, units). One finding by reading:
+  `exe_host_posix.cpp:222` commits `.game` and `.pool`, [0x5C4000, 0x987000),
+  whose end is not on a 16 KB edge; if the system rounds the length up, the
+  first 4 KB of the closed reach above it opens. **Measured:**
+  `mprotect` of 0x1000 bytes at a page's start closes the whole 16 KB page (a
+  write at +0x1000 faults), a length of a page and one byte closes two pages,
+  and a start that is not on a 16 KB edge is refused (`EINVAL`), as is a
+  `MAP_FIXED` mapping there. So the finding holds if that commit goes through
+  `mprotect`; M1-h reads it.
+- `width_census.py --check`, `reloc_census.py --check`, `os_census.py
+  --check` and `mac_census.py --check` pass at the lane's tip; no source file
+  changed, so no cast was added and `ast_cast_census.py` was not run.
+
+**M0-r as run: done, by reading** (no game was run; a worker read the docs,
+the runs on this desktop and `git log`).
+- **The routes:** `field_menu`, `menu_screens`, `combat`, `shop`,
+  `dragonTransform`, `cutsceneAndNue`, `whelpBoss`,
+  `worldMapAndAreaTransition`, `caughFish`, `masterAndManillo`
+  (`tools/recipes/<route>.txt`). The hash is the game's `BOF3X_STATEHASH`
+  with `tools/statehash_skip.txt` (list hash `AFD29A9A`), under `BOF3X_OPT=none
+  BOF3X_LAYERING=0 BOF3X_SCALE=2`, the recipe saves and the `orig6` install;
+  `tools/statehash.py diff` compares, to the shorter file.
+- **The references are the two kept narrow sets**, never made again:
+  `win64-narrow` at `D:\bof3x-runs\sd\refs\win64-narrow\` (this desktop; 22
+  run files of 2026-12-03 and a `SHA256SUMS` that passes today; from
+  `wide-image/stage-c` `08c27d37`), and `linux-narrow` at
+  `~/bof3x-runs/refs/linux-narrow/` on the laptop (from `1ee0bf5d`; not on
+  this desktop). The Pi's proof 1 was held to `linux-narrow`; Android's to
+  `win64-narrow`, since the other was not reachable. The two agree on every
+  compared tick of nine routes; `shop` differs in its DIV-0201 jingle window.
+- **Fresh: expected, not measured at the tip.** The last ten-route check
+  against both was the x87 round's end pass (2026-12-06, `3bbe308c`): 10 of 10
+  on each. Since then no commit touched the ten recipes, the skip list,
+  `statehash.py`, `statehash.cpp` or `input_run.py`; 50 commits touched
+  `src/game`, read as ARM64 and Android arms, switches off by default, and
+  the Config pages (DIV-0258), which `config_pages.cpp:445` shows only under
+  a Latin language overlay, which the references do not run. No run at the
+  tip is recorded. Before M3-p: the ten routes at the round's base on the
+  desktop (based x86-64 against `win64-narrow`) or the laptop (against
+  `linux-narrow`), and a route that differs is named, not re-recorded.
+- **For the Mac:** `linux-narrow` is the nearer set (a POSIX harness, the
+  Pi's), copied from the laptop with its `SHA256SUMS`. `input_run.py` refuses
+  every system but Windows unless `--host linux` (`:319`..`320`); whether
+  that path runs on Darwin was not read. Android's run showed that a forced
+  scale and the colour depth break byte identity: the Mac's window may too.
+
+**What wave M0 changes for M1 and M2.**
+- M1 is 15 files in the list and what lies behind their first errors. M1-o
+  takes `memory`, `module`, `named_event`, `process`, `thread`, `case_fold`,
+  `wide_file`, and `malloc.h` in `sound.cpp` and `music.cpp`; M1-a takes
+  `task.cpp` and `field_6.cpp` (the `@PAGE` spelling), `own_stack` and
+  `placed`, and x18 in `Task_SetStackBase`; M1-c takes `crash_posix.cpp`,
+  `cpu_context.h`, `crash_aarch64.h` and `crash.cpp`'s signal names, with both
+  `SIGSEGV` and `SIGBUS` as faults and no `si_code <= 0` test; M1-h takes
+  `exe_host_posix.cpp`.
+- **M1-h's start, on M0-s's evidence:** a first constructor cannot run
+  before every initialiser (every shared library's runs first, and a
+  priority does not cross files). Either the window is mapped by a loader
+  program before `dlopen` of the game (the one road that runs first), or the
+  host shows that no initialiser before it maps anything the window needs
+  (with SDL static, only the system's libraries run before it, and the
+  window's place was free at the first constructor on the runner). The unit
+  decides and says why.
+- **The load address:** the spawn flag works, so EXACT takes are in reach
+  (call 6).
+- **M1-r:** the MSL row with point size 1; the form (plain, precise or the
+  pragma) is chosen against the owner's Mac in M2.
+- **M2:** the runner links and runs the probes and has a Metal device; it
+  cannot run the game (no game data on a runner), so the first start is the
+  owner's Mac, as planned.
 
 ### Wave M1, the seams (files mostly disjoint)
 
@@ -209,6 +507,37 @@ its seam's file and written up here.
 **Answered 2026-12-13:** calls 8 and 11 ("Both those recommendations make
 sense - lets set macOS 15 as the target, and start with apple silicon
 builds only"). The others are open. A recommendation follows each.
+
+**What wave M0 measured for the open calls (2026-12-14; section 3, "Wave M0
+as run").** Evidence and a recommendation only; the calls stay the owner's.
+- **Call 4, SDL static or shared.** Static SDL 3.4.16 configures, builds and
+  links on the runner with its Metal driver (M0-b). Its static library has no
+  initialiser section (0 objects with `__mod_init_func` or `__init_offsets`),
+  so it adds nothing to the start order; a shared library's initialisers run
+  before every one of the program's (M0-s). *Recommended, now on evidence:*
+  static.
+- **Call 5, the stack switch.** The SDK marks `getcontext`, `makecontext` and
+  `swapcontext` "first deprecated in macOS 10.6 - No longer supported", and
+  its `ucontext.h` stops a file that does not define `_XOPEN_SOURCE`: that is
+  the first error of `own_stack.cpp` and `placed.cpp` in the Mac's list.
+  With `_XOPEN_SOURCE` defined the three still compile and run on the
+  runner: a coroutine made by `makecontext` ran and `swapcontext` came back. *Recommended, unchanged:* the Android body
+  (`Bof3Os_StackSwitch`) for both files.
+- **Call 6, quicksaves and the load address.** The spawn flag holds on the
+  runner: two children started with `_POSIX_SPAWN_DISABLE_ASLR` (0x0100) both
+  load at `0x100000000` with slide 0; two plain children slide (`0x4c5c000`,
+  `0x2ed4000`). The flag is not in the public `spawn.h` (it is XNU's,
+  `bsd/sys/spawn_internal.h`, from memory of the source; the value worked).
+  *Recommended:* the launcher starts the game with the flag, so a Mac loads
+  EXACT takes as Linux does; the load by name stays behind it for a system
+  where the flag stops working. Checked again on the owner's Mac in M2.
+- **Call 7, Python and `ffmpeg`.** Not answered: the runner has Python 3.15.2
+  and no `ffmpeg` on `PATH`, but a runner is not a new Mac.
+- **Call 10, launch.** M0's list says how large M1 is: **15 files of 859**,
+  in 8 seams (2, 3, 5, 7, 9, 10, 13, 14), plus what lies behind the missing
+  header that stops 5 of them (`crash_posix.cpp`'s context above all). The game's other 844 files compile
+  for the Mac as they stand.
+- Calls 1, 2, 3 and 9: nothing measured.
 
 1. **The Mac, and who runs it.** Which Mac (the processor, the macOS
    version), and how the game's runs happen there: a Claude Code session on
@@ -285,23 +614,47 @@ builds only"). The others are open. A recommendation follows each.
 
 ## 7. Not verified
 
-- **Every "from memory" line**: Darwin's signal context names and its
-  pointer; that `ucontext`'s three calls are deprecated and whether they
-  still work on ARM64; that Mach-O has no `.preinit_array` and what order
-  dyld runs initialisers in; the spawn flag that turns the slide off; Apple's
-  ARM64 calling rule (`x18`, packed stack arguments, variadics); which of
-  seam 13's names Darwin lacks; the default file system's case rule; where a
-  downloaded app runs from; that a new Mac has no Python 3.11; the `PATH` of
-  a program started from the Finder; that an ARM64 binary must carry at least
-  an ad hoc signature. Wave M0 measures or reads each before M1 relies on it.
+- **The "from memory" lines, after wave M0** (section 3, "Wave M0 as run").
+  *Measured on the `macos-15` runner:* `uc_mcontext` is a pointer and its pc
+  is `__ss.__pc`; `SIGBUS` is 10, `SI_USER` 0x10001, no `SI_KERNEL`, and an
+  unmapped word raises `SIGSEGV` while a mapped page without the access
+  raises `SIGBUS`; `ucontext`'s three calls are deprecated ("first deprecated
+  in macOS 10.6 - No longer supported"), need `_XOPEN_SOURCE`, and still run;
+  Mach-O takes no `.preinit_array` (the compiler refuses the section name),
+  and dyld runs a shared library's initialisers before the program's, a
+  file's by priority and the files in link order; the spawn flag 0x0100 turns
+  the slide off; Apple's calling rule (packed stack arguments, variadics on
+  the stack, x18 never given a value, the caller's extension of `char` and
+  `short`; also measured with LLVM's clang on the desktop); the names of
+  seam 13 that Darwin lacks (`malloc.h`, `TIMER_ABSTIME`,
+  `pthread_getattr_np`, `MAP_STACK`, `MAP_FIXED_NOREPLACE`, `st_mtim`); the
+  runner's file system finds `dat` for `DAT` (case-insensitive). *Still from
+  memory:* that a Darwin kernel may change x18 (the verdict rests on Apple's
+  rule and on clang never using it); where the spawn flag is declared
+  (XNU's `spawn_internal.h`); Darwin's other context names (`__es`, the
+  registers); `pipe2`, `renameat2`, `sem_timedwait` and `syscall(SYS_gettid)`,
+  which the list does not reach behind its first errors; where a downloaded
+  app runs from; that a new Mac has no Python 3.11 (the runner has 3.15); the
+  `PATH` of a program started from the Finder; that an ARM64 binary must
+  carry at least an ad hoc signature (the runner's programs had no signing
+  step and ran; that the linker signed them ad hoc is from memory, and
+  `codesign -dv` was not run).
 - **macOS 26**, a hardened runtime, and a real Mac: all three are still as
-  [`platform-probes.md`](platform-probes.md) 5 left them.
-- **Metal:** that `spirv-cross` keeps `invariant` and the `fma`s, SDL's
-  binding order for MSL, Metal's default math mode
-  ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) 7). Which 2D renderer
-  SDL gives the launcher on a Mac.
-- **The seam table is a grep and a reading, not a compile.** The Linux and
-  Android rounds both found rows the table did not have. M0-l is the check.
+  [`platform-probes.md`](platform-probes.md) 5 left them. The runner is a
+  virtual M1 with a paravirtual GPU.
+- **Metal:** read and measured in M0-g: `spirv-cross` keeps `invariant` and
+  the `fma`s; SDL's binding order holds by `--msl-decoration-binding` (every
+  draw reads back on the runner); SDL makes its library with `options:nil`,
+  and the math mode moves the look's blurs and picture only. Not known: what
+  an Apple GPU (not the paravirtual one) draws, and which of the three forms
+  the game should take. Which 2D renderer SDL gives the launcher on a Mac:
+  SDL's configure names `metal` as its one render driver (M0-b); not run.
+- **The seam table was a grep and a reading.** M0-l's compile added two rows
+  (`thread.cpp`, the `stat` time fields) and stops at each file's first
+  fatal error, so the rows behind a missing header are the census's reading,
+  not a compile.
+- **The reference digests of the GPU probe are one Mesa's.** Two llvmpipes
+  (Mesa 25.2.8 and 26.0.8) disagree on every picture but the 1 x 1 mip.
 - **Whether the detour's read-write path is the only write the based host
   makes to a mapped page with code in it.** Read for ARM64 Linux (1.1); a
   run with a watch on `mprotect` was never made
