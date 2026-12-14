@@ -28,7 +28,6 @@
 
 #include <cinttypes>
 #include <cstdio>
-#include <cwctype>
 #include <filesystem>
 
 namespace bof3x::ui {
@@ -96,10 +95,8 @@ void FfmpegNote(State& s) {
 
 bool Start(State& s, Job job, const std::vector<std::wstring>& args) {
     if (!s.rt.error.empty() || s.job != kNone) return false;
-    ToolEnv env = {{L"PYTHONUTF8", L"1"}, {L"PYTHONIOENCODING", L"utf-8"}, {L"PYTHONUNBUFFERED", L"1"}};
-    if (!s.p->cfg->ffmpeg.empty()) env.push_back({L"BOF3X_FFMPEG", WideOf(s.p->cfg->ffmpeg)});
     std::wstring error;
-    if (!g_run.Start(s.rt, s.rt.script, args, s.home, env, &error)) {
+    if (!g_run.Start(s.rt, s.rt.script, args, s.home, ImporterEnv(s.p->cfg->ffmpeg), &error)) {
         Log(s, Utf8Of(error));
         return false;
     }
@@ -111,7 +108,7 @@ void StartList(State& s) {
     s.rows.clear();
     s.paths.clear();
     s.sel = -1;
-    Start(s, kList, {L"sources", L"--home", s.home, L"list", L"--json"});
+    Start(s, kList, ImporterListArgs(s.home));
 }
 
 void StartSetup(State& s) {
@@ -120,31 +117,7 @@ void StartSetup(State& s) {
     Log(s, "Building the install in " + Utf8Of(s.home) + "...");
     // A PC folder set up in place: the importer builds the home's cache from the
     // sources and lays out no game folder; the folder is the game folder still.
-    std::vector<std::wstring> args = {L"setup", L"--home", s.home, L"--json-progress"};
-    if (!s.in_place.empty()) {
-        args.push_back(L"--game-in-place");
-        args.push_back(s.in_place);
-    }
-    Start(s, kSetup, args);
-}
-
-// Whether two paths name the same folder: made absolute, the trailing
-// separator dropped, case not counted where the system does not count it
-// (Windows).
-bool SamePath(const std::wstring& a, const std::wstring& b) {
-    auto full = [](const std::wstring& p) {
-        std::wstring out;
-        if (!bof3::os::FullPathW(p, &out)) out = p;
-        while (out.size() > 3 && (out.back() == L'\\' || out.back() == L'/')) out.pop_back();
-        return out;
-    };
-    std::wstring x = full(a), y = full(b);
-    if (x.empty()) return false;
-    if (kWindowsNames) {
-        for (wchar_t& c : x) c = static_cast<wchar_t>(std::towupper(c));
-        for (wchar_t& c : y) c = static_cast<wchar_t>(std::towupper(c));
-    }
-    return x == y;
+    Start(s, kSetup, ImporterSetupArgs(s.home, s.in_place));
 }
 
 std::string Trimmed(const std::string& text) {
@@ -166,12 +139,12 @@ void Add(State& s) {
     s.added = false;
     s.status = "Checking the copy (approximately 1 minute for each disc)...";
     Log(s, "Checking " + Utf8Of(path) + "...");
-    Start(s, kAdd, {L"sources", L"--home", s.home, L"add", path, L"--json"});
+    Start(s, kAdd, ImporterAddArgs(s.home, path));
 }
 
 void Remove(State& s) {
     if (s.sel < 0 || static_cast<std::size_t>(s.sel) >= s.paths.size()) return;
-    Start(s, kRemove, {L"sources", L"--home", s.home, L"remove", s.paths[static_cast<std::size_t>(s.sel)]});
+    Start(s, kRemove, ImporterRemoveArgs(s.home, s.paths[static_cast<std::size_t>(s.sel)]));
 }
 
 void OnLine(State& s, Job job, const std::string& line) {
@@ -189,22 +162,17 @@ void OnLine(State& s, Job job, const std::string& line) {
         const std::string path = JsonString(line, "path");
         const bool ok = JsonTrue(line, "ok");
         s.added = s.added || ok;
-        if (ok && !s.folder.empty() && SamePath(WideOf(path), s.folder)) s.in_place = s.folder;
+        if (ok && !s.folder.empty() && ToolSamePath(WideOf(path), s.folder)) s.in_place = s.folder;
         if (ok) Log(s, "Recognised: " + label + " (" + path + ").");
         else Log(s, "Not added: " + path + ": " + (problem.empty() ? std::string("this release is not known.") : problem));
         return;
     }
-    if (job == kSetup && line.compare(0, 9, "progress ") == 0) {
-        unsigned done = 0, total = 0;
-        int used = 0;
-        if (std::sscanf(line.c_str() + 9, "%u %u %n", &done, &total, &used) >= 2 && total > 0) {
-            s.total = total;
-            s.done = done;
-            const std::string what = line.substr(9 + static_cast<std::size_t>(used));
-            s.status = "Step " + std::to_string(done) + " of " + std::to_string(total) + ": " + what;
-            Log(s, what);
-            return;
-        }
+    if (ImporterProgress step; job == kSetup && ImporterProgressLine(line, &step)) {
+        s.total = step.total;
+        s.done = step.done;
+        s.status = "Step " + std::to_string(step.done) + " of " + std::to_string(step.total) + ": " + step.what;
+        Log(s, step.what);
+        return;
     }
     if (job == kSetup && line.compare(0, 6, "error ") == 0) {
         Log(s, "Error: " + line.substr(6));
@@ -235,7 +203,7 @@ void OnDone(State& s, Job job, std::uint32_t code) {
             // a listed source, else added first (the importer identifies it).
             s.folder_asked = true;
             for (const std::wstring& p : s.paths)
-                if (SamePath(p, s.folder)) s.in_place = s.folder;
+                if (ToolSamePath(p, s.folder)) s.in_place = s.folder;
             if (!s.in_place.empty()) {
                 StartSetup(s);
             } else {
@@ -511,7 +479,7 @@ StaleCheck SourcesCheckStale() {
     if (!stamp.empty() && ReadSmall(remembered) == stamp) return check;    // judged fresh by this launcher and importer
     std::string out;
     std::uint32_t code = 1;
-    if (!ToolCapture(rt, {L"stale", L"--home", home}, home, 120000, &out, &code)) {
+    if (!ToolCapture(rt, ImporterStaleArgs(home), home, 120000, &out, &code)) {
         check.error = "The importer cannot check this install (it did not finish).";
         return check;
     }
