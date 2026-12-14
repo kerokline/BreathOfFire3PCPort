@@ -23,7 +23,9 @@ game on the owner's Mac, draws through Metal by SDL's GPU API, and gives the
   ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) 6, call 8).
 - The betas ship signed ad hoc and not notarised (stage D doc 7, call 6, as
   [`HANDOFF.md`](HANDOFF.md) item 5 records it).
-- The build goes in a later beta or in 1.0 (the owner, 2026-12-07).
+- The build goes in a later beta or in 1.0 (the owner, 2026-12-07). **Since
+  2026-12-13: it waits for 1.0**; the RecompLauncher round goes first, in a
+  0.4.1 release ([`recomplauncher-round.md`](recomplauncher-round.md) 6, call 14).
 - The least version is macOS 15, and the first builds are Apple silicon
   alone (the owner, 2026-12-13; section 6, calls 8 and 11).
 

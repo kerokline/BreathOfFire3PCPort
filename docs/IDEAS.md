@@ -3046,6 +3046,8 @@ Get the door's protocol as a description (ask RecompLauncher's author, or find i
 ### Outcome
 _(2026-12-09) scheduled for v0.3.1; nothing built._
 
+_(2026-12-13) Staged as unit L2-s of [`recomplauncher-round.md`](recomplauncher-round.md), DRAFT, not launched. RecompLauncher's guide was read again that day and still gives no request protocol, so the first step stands (the round's L0-p). The door's folder and shared saves are the round's call 7._
+
 ## I79 — The bindings on RecompLauncher's settings page, through a mirror file
 
 **Ask (2026-12-12, the owner):** "Maybe what we need is a 'recomplauncheronly' area that we reconcile against our list on launch. That way, we could accept their mappings from the ui, but wouldnt need to change the non-recomplauncher paths/functionality". Parked the same day: "worth an investigation later".
@@ -3070,6 +3072,8 @@ In RecompLauncher's Developer tab ("Add a build" on a folder with a test `recomp
 
 ### Outcome
 _(2026-12-12) parked by the owner; nothing built._
+
+_(2026-12-13) Still parked. Its first step, the try in the Developer tab, is carried by unit L0-d of [`recomplauncher-round.md`](recomplauncher-round.md), which is not launched._
 
 ## I80 — A map from stored bytes to the functions that touch them
 
