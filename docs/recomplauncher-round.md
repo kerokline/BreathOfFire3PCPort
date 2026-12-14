@@ -1010,6 +1010,199 @@ match the form we read: its row stays empty for `ids` and `dumps`.
 - The live schema (`retroachievements`, `android_saves_shared`, `looks`):
   the third part of L0-m, not this lane's.
 
+## L0-i as run (lane `rl-l0-tab`, 2026-12-14)
+
+**The machine** is L0-d's: RecompLauncher 0.95.0-beta.2 on Linux, in the
+WSL's Bazzite userspace, driven by test control
+([`recomplauncher.md`](recomplauncher.md) 5). Nothing was released or
+pushed. Each test is a folder under `~/bazzite-sbx/work/l0tab` with a
+`recomplauncher.json`, added with "Add a build" (`dev_add`). Its setup step
+is a stand-in, `prep.sh`: it writes its arguments and the `RECOMPLAUNCHER*`
+variables to `prep.log`, prints `progress` lines and ends with 0. Its
+program, `game.sh`, writes its arguments to `start.log`. The files were
+picked in RecompLauncher's own picker (Linux has no system picker there).
+
+**What was picked:** the US PlayStation disc's `.cue` and the PSP discs'
+`.iso` from `D:\bof3x-runs\discs` (seen read-only in the sandbox at
+`/discs`; nothing was copied, and the stand-in step reads nothing); a
+`.zip` that holds one text file; folders of text files; a folder of empty
+stand-in files named as a PC game folder is (`BOF3.EXE`, `DAT/FIRST.DAT`,
+`BGM/BGM001.MP3`). **A real PC game folder was not picked:** the sandbox
+has none.
+
+### 1. One `game` input that takes a file or a folder
+
+The file: one input `game`, formats `file` (`cue`, `iso`, `zip`) and
+`folder`; `prepare.args` `["--prepare", "--copy={input:game}"]`;
+`start.args` `["--copy={input:game}"]`.
+
+**The screen** (`snap.sh` after Play): one page, "Insert Your Copy". It has
+the drop area ("Drop your game file here"), the input's label, the three
+extensions as chips, "Choose File" and "Choose Folder", then "Then" and
+`prepare.label`, then "Set Up", which is grey until a file is picked. The
+input's `help` line did not show on this page (it did show for a role
+`other` row, section 3). After Set Up: "Your files are set up.", "Ready to
+Play".
+
+**What `{input:game}` held** (`prep.log`; `start.log` got the same path at
+Play):
+
+| Picked | `{input:game}` |
+|---|---|
+| The US disc's `.cue`, with a label that names `.cue` | the `.cue` |
+| The same `.cue`, with a label that does not name `.cue` | `.../Breath of Fire III (USA).bin`: the first data track |
+| The `.zip` | the `.zip`, not unpacked |
+| The folder of empty stand-in files (`BOF3.EXE` and the rest) | that folder |
+| A folder with one text file, or with `DAT/README.txt` only | **its parent folder** (`/work/l0tab/picks`) |
+| A folder with one text file and an empty subfolder, in a folder of folders only | refused: "That folder only has pictures, videos or documents in it. Pick the folder with your copy of the game." |
+
+- **The `.cue` rule is the label's text.** RecompLauncher's guide says it:
+  "If your game reads that sheet, name it in `label`". Both files listed
+  `cue` in `extensions`; only the label differed.
+- **RecompLauncher looks into a folder before it passes it.** The parent
+  was passed even when the folder's path was given straight to the
+  backend (`launcher_command setup_inputs_run` with `copy`), so it is not
+  the picker. A folder with a program in it was passed as it is. Whether a
+  real PC folder passes as it is: not seen (no PC folder on that machine).
+- **The step's surroundings:** its working folder is `{install}` (`cwd`
+  in `prep.log`). It gets `RECOMPLAUNCHER=1`, `RECOMPLAUNCHER_VERSION`
+  and `RECOMPLAUNCHER_DATA={install}/recompdata`; RecompLauncher makes that
+  folder, empty. Its `progress` lines reach the screen: the events were
+  `step extras`, `pct 0.2 "Reading your copy"`, `pct 0.6 "Building the data
+  cache"`, `pct 1 "Done"`, then `step done`.
+- **`wrong-input`:** a step that printed `wrong-input game <reason>` and
+  ended with 2 sent the player back to the copy page. The reason showed
+  under the file's name and as a message, and the pick was kept.
+- **The picker names files by its own scanner.** In `/discs` it showed the
+  US `.cue` as "BreathOfFire3" and the European PSP `.iso` as **"Valkyria
+  Chronicles III Recompiled"**, a wrong game. A player sees that name. A
+  `check` on our input (L0-m's ids) may change it; that is not tried.
+  RecompLauncher's author may want to know.
+
+### 2. Two editions (three were tried)
+
+The file: inputs `pc` (a folder or an `.iso`), `psx` (a `.cue`), `psp` (an
+`.iso`); `games` `pc` (`console` `pc`), `psx` (`ps1`, `edition_of` `pc`),
+`psp` (`psp`, `edition_of` `pc`), each with its own `args` and `inputs`;
+one shared `prepare` that names all three inputs.
+
+- The check said "One game in 3 editions: players pick theirs in Easy
+  Setup", with no warning about `console` or `edition_of`.
+- **The screen:** first "Which Edition Do You Have?", three cards ("PC /
+  Breath of Fire III (PC)", "PlayStation / ...", "PSP / ...") and "Have
+  more than one? Pick one. You can change it later from the game's "…"
+  menu." After "PlayStation": one copy page that asks for the `.cue` only.
+- **What the step got:** `--prepare --psx=<the .cue>`. The arguments of
+  the two other inputs were left out. Play gave `--edition=psx --copy=<the
+  .cue>`.
+- So one edition is set up at a time, and the guide says that a change of
+  edition drops the old one's setup. **An install made of several sources
+  cannot be said with editions.** This is what call 3 read.
+
+### 3. Extra inputs of role `other`
+
+The file: the one-input file of section 1, plus `more1` ("Another copy",
+role `other`, optional, a file or a folder, with a `help` line) and
+`more2` ("A PSP disc", role `other`, optional, an `.iso`).
+
+- **The screen has two steps:** "1 Game" and "2 Add-ons". Game has the copy
+  page and "Next". Add-ons says "Files you have for it. All optional, and
+  you can add them later.", then a row for each input with its label, its
+  `help` line, its chips and its buttons, then "Game files 1 of 1 ready",
+  "Add-ons 0 of 2 added", "Back" and "Set Up".
+- **What the step got**, with all three picked: `--copy=<US .cue>`,
+  `--more=<European .cue>`, `--more=<Japanese PSP .iso>`. A role `other`
+  input got the `.cue` though its label does not name `.cue`. An optional
+  input left empty leaves its argument out (the guide; not measured here:
+  both were picked).
+- **It works, but RecompLauncher's rules say no.** SETUP-INPUTS.md: role
+  `other` is "Never for the game itself, a disc, DLC, an update". A second
+  copy of the game is the game. Whether RecompLauncher's team would refuse
+  such a file is not known.
+
+### 4. Call 3, on this evidence
+
+**RecompLauncher can do the owner's choice, "one input that takes any of
+our sources".** One input `game`, with a `file` format for the files we
+read and a `folder` format, passes one path to the setup step. The step
+must tell a PC folder, a `.zip`, an `.iso` and a `.cue` apart by itself (as
+`importer.py identify` does today). Two conditions:
+
+1. The label must name `.cue`, or a PlayStation copy reaches the step as
+   its `.bin`.
+2. A folder is passed as it is only when RecompLauncher sees a game in it.
+   An odd folder reaches the step as its parent, or is refused. The step
+   must check what it gets and say `wrong-input game <reason>`.
+
+More sources are added later in our own window, as call 3 says. Editions
+do not fit. Role `other` works but is against RecompLauncher's own rule.
+
+### 5. What this changes for L1-f and L2-p
+
+- **L2-p, the label:** it names `.cue` (and our other files). Whether
+  `importer.py` takes a `.bin` alone was not read; if a label ever loses
+  the word, it must.
+- **L2-p, the check of the copy:** RecompLauncher checks only the shape (and
+  a `check` if we give one). Our step checks the rest and answers with
+  `wrong-input game <reason>` and a code other than 0. A folder may come as
+  its parent.
+- **L2-p, the flag's name:** the file chooses the flag (`--copy=` worked).
+  The clash of seam 5 with our `--game` is ours to settle by name; nothing
+  in RecompLauncher needs `--game`.
+- **L2-p, the guide's rules for the step that are not in section 3 above:**
+  `TMPDIR`, `TEMP` and `TMP` are `{install}/.recomplauncher-tmp`; the step
+  starts only with 1 GB free; a step silent for an hour is stopped; a step
+  may hand off to another program if `done` lists its files; `keeps_copy`
+  lets a new release build again without the copy. None of these was
+  measured here.
+- **L2-p, Play after the setup:** `start.args` should not name
+  `{input:game}`. The guide: with every `done` file there, the game plays
+  without asking for the copy "unless `start` uses `{input:game}`". Our
+  launcher reads the install, not the copy.
+- **L2-p and L3-p, the Developer tab** needs the owner's verified account
+  on his machines ([`recomplauncher.md`](recomplauncher.md) 5.1).
+- **L1-f and L0-m, the schema:** RecompLauncher's own schema
+  (`docs/recomplauncher.schema.json` in its repository at `87a64313`) has
+  `retroachievements` and `android_saves_shared`; the SDK's one-file
+  reference at `d434aa01` names neither (grep). Seam 13's question is then
+  which schema the `$schema` address serves; that is L0-m's.
+- **L1-f, seam 9:** the looks are not Windows-only any more
+  ([`recomplauncher.md`](recomplauncher.md) 5.7: vkBasalt on Linux).
+
+### 6. The guides, read again
+
+Read 2026-12-14: RecompLauncher `main` at `87a64313` (2026-12-13), its
+`docs/DEVELOPERS.md`, `docs/SETUP-INPUTS.md`, `docs/TEST-CONTROL.md`,
+`docs/ANDROID.md` and `docs/recomplauncher.schema.json`; the SDK's
+`recomplauncher-agent.md` at `d434aa01`, not changed since the header's
+reading. Where they now differ from this document:
+
+- **Editions are in RecompLauncher** since 2026-12-12 (its PR #1409):
+  "Launchers older than 0.95 Beta 2 show each edition as a game of its
+  own".
+- **Role `other`** is written down with its scope (section 3 above). The
+  L0-i row of section 3 lists it as a shape to try; the guide rules it out
+  for a source.
+- **A `.cue` is passed as the sheet only when the label names it** (section
+  1 above).
+- **The setup step has more rules** than seam 4 lists: `wrong-input`, the
+  hand-off, `keeps_copy`, the temp folder, the 1 GB rule, a Windows step
+  run through Proton on Linux with `Z:\` paths.
+- **The looks:** DEVELOPERS.md says "on Windows" and ReShade. The app on
+  Linux says vkBasalt. Seam 9 and call 10 assume Windows only.
+- **The Developer tools need a verified developer**, or a local build
+  already there (the window's code). The guide does not say so.
+- **Verified Copies** counts `dumps`, `check.ids`, `check.nup_build_id` or
+  `check.n64_id` on the game input; `check.iso9660` alone does not count.
+  Seam 3 names `ids` and `dumps` only.
+- Section 7's first line (no `{data}`, no `inputs`, no `system` in an older
+  reference) still holds for the SDK's file; RecompLauncher's own guide is
+  the newer of the two.
+
+**Not verified in L0-i:** a real PC game folder, a PC CD `.iso`, a
+2,048-byte PlayStation `.iso`, an empty optional `other` input, the guide's
+step rules of section 5, and all of it on Windows.
+
 ## 7. Not verified
 
 - **Everything RecompLauncher does is from its guides, not from a run.**

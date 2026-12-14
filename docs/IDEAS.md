@@ -3109,6 +3109,8 @@ _(2026-12-12) parked by the owner; nothing built._
 
 _(2026-12-13) Still parked. Its first step, the try in the Developer tab, is carried by unit L0-d of [`recomplauncher-round.md`](recomplauncher-round.md), which is not launched._
 
+_(2026-12-14) First step done on Linux, RecompLauncher 0.95.0-beta.2 ([`recomplauncher.md`](recomplauncher.md) 5.6): one key on two actions is allowed and kept on both; the numpad digits are written `Numpad 9`; both Shift keys are `Shift`; Escape cannot be bound; a pad button is written by the pad's kind (`A` or `Cross`) in the same line as the keys. Still parked._
+
 ## I80 — A map from stored bytes to the functions that touch them
 
 **Ask (2026-12-13, the owner):** "a map of various bytes through to functions that touch them. Like an emi table/list/etc to function map. So that we could go forward and backward from usage to stored form." With it, what we could do as code audits now and what a deeper audit would give, written up to run later.
