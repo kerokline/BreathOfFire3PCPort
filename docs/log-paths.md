@@ -73,8 +73,13 @@ developer's run.
 - A minidump (`bof3x.dmp`) holds module paths and memory. Nothing sends it;
   a player who attaches one sends what it holds.
 - The launcher's stderr lines (`StartSay`, `StartDie`) name full paths.
-  RecompLauncher does not capture them as far as its source shows; they are
-  the player's own terminal.
+  Outside RecompLauncher they are the player's own terminal. **Corrected
+  2026-12-14:** RecompLauncher does capture them: it sends a game's stdout
+  and stderr to its own `game-output` file (its `lib.rs` 3914-3920, read for
+  the fact), which its crash window can show and a report can send. Not
+  changed here. Under RecompLauncher a refusal also writes
+  `bof3x-launcher.log` in `{install}` (DIV-0263) with the folders written
+  short by the rule of section 2, `{install}` and `~`.
 - Text the game itself reads from a file and logs is not a path of ours and
   is not looked at.
 

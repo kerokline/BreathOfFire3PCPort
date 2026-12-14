@@ -2052,6 +2052,112 @@ PSP disc alone) the PC's Chinese text does not exist.
 1 and 2 together cover both the general silence and this case. None was
 implemented here.
 
+## The silent refusal, as fixed (lane `rl-refuse`, 2026-12-14)
+
+Fix 1 of the three above, built on branch `rl/refuse` from
+`recomplauncher/round` at `4f7d240d`; ledger DIV-0263. **Fixes 2 and 3 are
+not built: they are the owner's call.** So `language=original` on a
+disc-only install is still refused (DIV-0102 as it was), and the
+manifest's `language` row still shows "Chinese (PC version)" as its
+default; what changed is that the player now sees the refusal.
+
+**What it does.** When RecompLauncher started the launcher to play
+(`RECOMPLAUNCHER` set, read through `StartRecompMode`; not `--check`,
+`--prepare`, `--set` or `--list`), `StartDie` (`src/launcher/ui/main.cpp`)
+still prints its sentence on stderr (and opens the box where the box rule
+allows), then:
+
+- writes the sentence to **`bof3x-launcher.log`** beside the launcher, a
+  new file each time: a line with the date and the code, the sentence,
+  and a line that says what the short paths mean. The folders are written
+  short by [`log-paths.md`](log-paths.md)'s rule (`{install}`, `~`;
+  `BOF3X_LOG_PATHS=full` leaves them);
+- ends with **31** when `bof3x.ini`'s `language=` (or the window's choice)
+  names a language that the install does not hold and it holds another
+  (`ConfigResolveLanguage`'s new `not_held`, `src/launcher/config.cpp`);
+  else with **30**.
+
+| Code | `exit_codes`' sentence |
+|---|---|
+| 30 | The game did not start. The reason is in bof3x-launcher.log. Use Open the log folder to find the file. |
+| 31 | The game did not start. This install does not have the language that you chose. Choose a different language in the game's settings, then play again. |
+
+**Why a file of ours.** RecompLauncher's file of what the game printed is
+its own (`game-output/<id>.log` in its data folder, `lib.rs` 3914-3920 and
+8554, read for the fact), not under the game's folder, and not one a
+player is told about. Its crash window shows the newest log of the game's
+own folders written since Play (`recent_log_path`, `own_log`, `lib.rs`
+7659-7720), which `bof3x-launcher.log` in `{install}` (the manifest's
+`folders.logs`) is. Measured below: the window shows it.
+
+**The codes.** Free in the tree: 1 is the game's normal close and the
+launcher's refusals outside RecompLauncher, 2 the game's account mode, 3
+the game's `Fatal`, 20 to 25 the setup step's (`ui/prepare.h`), 127 a POSIX
+child that did not start; the game's other ends are Windows' exception
+codes. `--prepare` keeps its own codes; `Refuse` (a command line we do not
+know) still ends with 1: RecompLauncher's `start` gives no argument.
+
+**Every `StartDie` call was read** (`start.cpp` 21, two of them
+Android's only; `ui/main.cpp` 11; the developer launcher's and Android's
+mains define their own): each is a
+refusal or a failure before the game starts (a file missing, a setting it
+cannot use, no game data, a language not held, a process that did not
+start, the window that did not open). None is a normal end. A normal close
+of the game still returns the game's code from `StartGame`.
+
+### The proofs
+
+On Windows, the 32-bit build of `rl/refuse` and the gate's 32-bit build of
+the tip (`D:\bof3x-runs\rl0\gate\T32`) as the base, swapped into one
+disc-only install (a copy of the gate's US install,
+`D:\bof3x-runs\rl0\refuse\us`), RecompLauncher's environment set by hand
+as L2-m did (`RECOMPLAUNCHER=1`, `RECOMPLAUNCHER_MODE=desktop`,
+`RECOMPLAUNCHER_PAD=xbox`, output to a file); "plain" is the same with no
+`RECOMPLAUNCHER*` variable. The lock was held for each run.
+
+| `bof3x.ini` | Under RecompLauncher: base / new | Plain: base / new | stderr base vs new |
+|---|---|---|---|
+| `language=original` | 1 / **31**, `bof3x-launcher.log` | 1 / 1, no file | equal, both cases |
+| `language=ja-JP` (not built here) | 1 / **31** | 1 / 1 | equal |
+| `language=en-US`, `psp=bogus` | 1 / **30**; the log shows `{install}\bof3x.ini says psp=bogus ...` | 1 / 1 | equal |
+| `language=en-US`, `show_launcher=0`, the game played 25 s and closed (`taskkill`, no `/F`) | 1 / 1 | with `BOF3X_WAIT=1`: 1 / 1; without: 0 / 0 (the launcher does not wait) | - |
+
+- **The box outside RecompLauncher** (`language=original`, started with no
+  redirection): both builds open a `#32770` box with the title "Breath of
+  Fire III - bof3x"; its text, read from the box's controls, is the same
+  in both; closed, both end 1. No `bof3x-launcher.log` is written.
+- **The 64-bit build:** `language=original`, 31 under RecompLauncher, 1
+  plain.
+- **Under RecompLauncher 0.95.0-beta.2** (the Bazzite sandbox): the branch's
+  Linux `bof3x-launcher` (`linux-x86_64` preset, `-DSDL_X11_XTEST=OFF`, in
+  `~/src/rl-refuse`) put into a copy of the gate's `work/gate/b1`
+  (`work/refuse/b1`, its `recomplauncher.json` this branch's with `name`
+  "Refusal fix test"), `dev_add`, Easy Setup from the US `.cue` ("Already
+  built"), then Play. With `language=original`: "Refusal Fix Test Closed
+  Unexpectedly", under "What This Code Means" and again as the message the
+  sentence of 31, then "From /work/refuse/b1/bof3x-launcher.log" and the
+  file's lines; the event `stopped`, code 31, `secs` 0. With
+  `language=en-US` and `psp=bogus`: the same window with the sentence of
+  30 and the psp sentence from the file, `{install}/bof3x.ini`; code 30.
+  Before this fix the same Play gave code 0 and "Ready to Play" (the gate,
+  row 6f).
+
+**The gates.** Both Windows widths build (rc 0; 453 warnings at i686 and
+430 at x86_64, the gate tip's counts; none in a changed file).
+`tools/launcher_host`: `config_tests` 5,812 checks, 0 failures (five new
+checks of `not_held`), `save_tests` 123 checks, 0 failures.
+`codegen_same`, the gate's i686 tip build against this branch's: 1,163
+objects, 6 differ, all the launchers': `config.cpp`, `start.cpp` and
+`ui/main.cpp` of `bof3x-launcher`, `config.cpp`, `start.cpp` and
+`launcher.cpp` of the developer launcher. No object of the game moved.
+`recomplauncher_check.py` with the live schema: valid. `ledger_check`: 263
+entries, 0 errors; `ledger_registry.py --check`: ok; the presets fixtures
+made again.
+
+**Not verified:** RecompLauncher on Windows (the owner's); Proton; Android
+(not changed: its `StartDie` takes the kind and does not read it); a
+refusal under Big Picture (the same code path).
+
 ## 7. Not verified
 
 - **Everything RecompLauncher does is from its guides, not from a run.**

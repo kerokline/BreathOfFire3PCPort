@@ -746,6 +746,23 @@ typing; and the rebuild question is the system's message box (SDL's), which
 a pad cannot answer. A first setup from Big Picture
 needs a keyboard and a mouse, or RecompLauncher's own setup (L2-p).
 
+**A refusal under RecompLauncher** (2026-12-14, DIV-0263;
+[`recomplauncher-round.md`](recomplauncher-round.md) "The silent refusal,
+as fixed"). When RecompLauncher started the launcher to play
+(`RECOMPLAUNCHER` set; not `--check`, `--prepare`, `--set` or `--list`), a
+refusal of the start (`StartDie`) does not end with exit code 1, which
+`recomplauncher.json` maps to `"ok"` (the game's normal close). It writes its
+sentence to `bof3x-launcher.log` beside the launcher (a new file each time,
+the date and the code first, folders written short as in `bof3x.log`) and
+ends with **31** when `bof3x.ini`'s `language=` (or the window's choice)
+names a language that the install does not hold, else **30**. RecompLauncher
+shows each code's sentence from `exit_codes`: 30 names
+`bof3x-launcher.log` and "Open the log folder"; 31 says to choose a
+different language in the game's settings. The sentence is also on stderr,
+as before. Outside RecompLauncher a refusal is as before: exit code 1, the
+message box where the box rule allows it, no file. A normal close of the
+game still ends with the game's own code.
+
 **Scripted runs inherit the settings file.** The launcher fills in
 `BOF3X_LANG` and `BOF3X_FILTER` from `bof3x.ini` only when the variable is
 unset or empty; a value already in the environment wins. (That was the whole
