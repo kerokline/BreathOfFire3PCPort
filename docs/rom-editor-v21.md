@@ -5,7 +5,8 @@ run. Its patch targets were located on the US disc (the EU and JP discs for
 section 4) and matched against `BOF3.exe` and our source. Nothing in the game
 changed; this note names eleven tables (`symbols.toml`), corrects three of our
 own notes, and records one difference between the Western discs and the PC
-(section 4) that is the owner's to decide.
+(section 4) that is the owner's to decide. Version 2.2a was read on
+2026-12-13: section 7.
 
 "Breath of Fire 3 (PS1) ROM Editor" version 2.1 (Tony H, 2026-11-16) is the
 tool several players use to mod the PlayStation release. It is a peer tool: we
@@ -134,3 +135,126 @@ for its function and its rewards, for later.
 - `field_e2_callees.h` gave a trade record's first two bytes as category then
   item. It is item then category, as `effect_1g_callees.h` has it.
 - `save-block/range-a-head.md` `+0x1A`: the Western discs' use (section 4).
+
+## 7. Version 2.2a (read 2026-12-13)
+
+Version 2.2a (Tony H, 2026-12-13) was read the same way: disassembled, never
+run, its open and patch routines compared line by line with 2.1's. Its fishing
+page credits the owner, Naro and Navarchos. Most of what is new in it came
+from section 3 and from [`rest_1g.md`](rest_1g.md) 12, so little of it is new
+to us.
+
+**What changed**
+
+- **Patch writes the open page only** (a test of the selected tab before each
+  area). The areas' offsets are the same but for two patterns that moved: the
+  fishing pattern is now eight bytes, 0x74 before the old one, and the master
+  pattern's bonuses are at `+0x10E` (were `+0xC`).
+- **A rod page** in place of the casting power control (fault 1, fixed): six
+  rods, the ten bytes of each, at the old fishing pattern `- 0x2A + 10 k` as
+  section 3 gave it, written to every match (the three area copies). Bytes
+  `+4..+7` are read and written as signed. Its default table is the US disc's
+  (the 60 bytes are found three times in track 1).
+- **"Fight" is no longer written** (fault 2): the 23 writes are gone; the
+  boxes are still read.
+- **"Length required" has a least value of 5** (fault 3; it was 1). That is
+  enough: `Fish_Spawn` faults on 0 and never ends on 1
+  ([`rest_1g.md`](rest_1g.md) 7).
+- **Masters 3**, a new page: the six (level, ability) pairs of a master, 12
+  bytes each, 17 masters, and "starred" lists of at most five ability numbers.
+  The first is our `Master_AbilityGrants`. The second is by its shape the
+  0xFF-ended lists `MasterWin_Requirements` points at (17 masters, none for
+  masters 0xB..0xE, which is the range `MasterWin_Available` leaves out); the
+  bytes were not matched on the disc.
+- Faults 4 to 10 are as they were (no change in the code that writes them).
+  The editor's own notes page lists the fish merchant's records 11..54 and its
+  empty shops as still to do, and a lure page (sink and float) as planned.
+
+**Its rod labels against ours.** The labels are Navarchos' readings. Ours are
+from the code (`Fish_Hooked`, `FishingPanel_S4Run`, `EffectKind03_*`).
+
+| Byte | The editor | Ours | |
+|---|---|---|---|
+| `+0` | Casting power speed | the meter's step a frame | The same |
+| `+1` | Sweep: 0 linear both ways, 1 linear one way, 2 quadratic both ways | 0, 1, 2 the same three motions | The same |
+| `+2` | Maximum distance; half of it is metres | the lure's rise, `[+2] * meter / 255 + 8` | The metres are the editor's: we found no readout of them, not checked |
+| `+3` | Reeling cursor size; "best not above 9" | the box's half-width less 3 | The same. At 9 the box's travel is `0 .. 0` (`4 * [+3] - 0x24 .. (9 - [+3]) * 4`); above 9 the low bound is over the high one |
+| `+4` | Cursor return speed, to the left on the reel button | reel held, no direction | The same |
+| `+5`, `+6` | Cursor left speed, right speed | left or down pressed; up or right held | The same |
+| `+7` | Cursor "held" speed | reel with left or down, in the 8 frames after the press | **Differs.** The label is our first reading, corrected 2026-12-09 |
+| `+8`, `+9` | Snapping left / right **tension**: the tension at which the rod snaps | **frames** the arrow is past the box's edge before `Fish_Chance` is asked | **Differs.** The sides agree (`+8` the arrow right of the box, `+9` left of it). The value is a count: `Fish_Hooked` compares it with the fish's `+0xB`, which goes up one a frame outside the window and back to 0 inside. The tension edges are the box's own (`+3`). The two end differently: `+8` leads to the leader's stage 6, `+9` to stage 7 |
+
+**Closed by the default table:** on all six shipped rods `+4`, `+5` and `+7`
+are negative and `+6` is positive, and the box is drawn at a larger x for a
+larger `+0x30`. So the reel and left move the box left, right moves it right,
+as the editor's labels say ([`rest_1g.md`](rest_1g.md) 12 had the direction as
+not measured).
+
+**For mods of ours (2.2a):** a mod that changes `Master_AbilityGrants` leaves a
+master's star wrong unless it changes that master's requirement list too (the
+editor's own warning, and the two tables are separate on the PC).
+
+## 8. An editor-made disc as a `disc-patch` mod (measured 2026-12-13)
+
+Asked by the owner: could a patch made with this editor be taken as a mod?
+**Measured:** a copy of the US data track with one byte changed at the
+editor's own offset in sixteen of its areas, at every copy the editor writes,
+then `tools/disc_patch_census.py` on the pair (2 seconds; 55 files differ, 28
+rows; `D:\bof3x-runs\ed22\census.tsv`). The mod build itself
+(`disc_patch_build.py`) was **not run**: "placed" below is the census's
+reading, not a built layer. Not in the test: shop stock, the character
+records and the enemy tables (the Definitive Edition build carries all
+three, [`disc-patch-round.md`](disc-patch-round.md)), faerie traits, and the
+items, weapons, armour and abilities the editor finds by name.
+
+| Editor area | The census | So |
+|---|---|---|
+| Dragon gene costs | data, `DragonGene_Costs` | placed |
+| Master bonuses, learned skills | data, `Master_GrowthBias`, `Master_AbilityGrants` | placed |
+| Fish kinds, fish merchant trades | data, `Fish_Kinds`, `ItemTrade_Records` | placed |
+| Rod records | data, PC `0x66A4E8` (named only as an offset past `Item_IconByKind`) | placed as a raw range: a disc-built install only, until the table is catalogued ([`disc-patch-round.md`](disc-patch-round.md) 3b, call 6) |
+| Master bonus text | kept, `AFLDKWA` dat 0 | the text layer, the disc's language |
+| Healing amounts in battle | code, `BATTLE` section 15, two functions with no PC twin recorded | **not carried** |
+| Random battle steps | code, `Field_LeaderStepLands` | **not carried** |
+| Battles counted | code, `GameMode_Field` | **not carried** |
+| Clock and lock-out timers | code, `Game_ClockTick`, `MAGIC062` | **not carried** |
+| Casino number game | code, `COMMU02` | **not carried** |
+| Fishing rank thresholds | one code row, one data row `exe_maps` does not place | **not carried** |
+| Hi/Lo payouts | data, no PC address | **not carried** (section 4: the PC has no second row) |
+
+The test's short patterns also matched bytes the editor does not write (the
+4-byte timer pattern: 14 places, among them two sound banks and area 82's
+choice messages). Those rows are the test's, not the editor's.
+
+**What is missing.** The editor's table and text edits are what the kind
+already carries. Its other edits are numbers inside code. Our answer to a
+code edit is a behaviour, which is on or off ([`mods.md`](mods.md) 11); it
+does not hold a number a modder chose. Carrying these needs a number a mod
+can set and the code reads in place of its immediate. Nothing does that today.
+
+**Other limits.**
+
+- The package is an xdelta against `psx-us` with the result's hash in
+  `mod.toml`. An edit of the EU disc, another patch format, or an xdelta under
+  LZMA is refused.
+- The editor accepts values our code aborts on, where the original ran on
+  into memory: spot counts that sum past 30 fish records, trade stock numbers
+  above 54 ([`rest_1g.md`](rest_1g.md) 7, section 3 fault 5). Only
+  `shop_records` has a build-time `range` today.
+
+**The editor's limits as a check on ours.** Its 1,440 numeric boxes have
+three kinds of limit (counted from the form's code):
+
+| Kind | Examples | Use to us |
+|---|---|---|
+| The storage width | 0..255 (361 boxes), 0..65535, -128..127 for rod `+4..+7` | a second reading of a field's width and sign, to hold against our typed records. Not a domain |
+| The author's reading of a set's size | item numbers to 91, weapons 82, armour 67, accessories 51, abilities 226, resistances 0..7, faerie traits 0..5, a drop's category 0..3, lures 0..9, 12 a spot count | leads for `range` rows in the table files, each to be read from the reader's code first |
+| Round numbers of his own | 999, 1000 (300 before 2.2), 9999, 56000, 250 | none |
+
+Two cautions. The limits are inferred, and three were wrong in 2.1 (section
+3, faults 1, 3 and 4). And a width can be narrower than the game's: a heal
+amount is written as `0x100 - value` in one byte, the low byte of a negative
+16-bit immediate, so the editor reaches 1..255 where the instruction holds
+more. For a fuzz the list says which inputs a modder can reach, so which
+ranges a function must hold or refuse. It is not an oracle: the shadow
+against the original is.

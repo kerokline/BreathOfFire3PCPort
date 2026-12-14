@@ -124,6 +124,7 @@ rule ([`README.md`](README.md)) here too.
 | I77 | The Western discs' second Hi/Lo payout row and number-game prize set, as a toggle | game behaviour | MEDIUM | open 2026-12-06 (the owner): **measured** ([`rom-editor-v21.md`](rom-editor-v21.md) 4), nothing built; which village object carries trigger 7 is not read |
 | I78 | Android cloud saves through RecompLauncher: our own save door (a provider that answers RecompLauncher alone) | platform / player feature | HIGH | **scheduled for v0.3.1** (the owner, 2026-12-09); nothing built |
 | I79 | The key and pad bindings on RecompLauncher's settings page, through a mirror file that the launcher reconciles at start | platform / player feature | MEDIUM | open 2026-12-12 (the owner: "worth an investigation later"); nothing built; first step a try in RecompLauncher's Developer tab |
+| I80 | A map from stored bytes (a disc file, section and offset) to the functions that touch them, both ways, and six code audits beside it | tooling / audit | HIGH for the static join, MEDIUM for the rest | open 2026-12-13 (the owner's ask); proposed in [`data-map-audit.md`](data-map-audit.md), nothing built |
 
 ---
 
@@ -3067,3 +3068,24 @@ In RecompLauncher's Developer tab ("Add a build" on a folder with a test `recomp
 
 ### Outcome
 _(2026-12-12) parked by the owner; nothing built._
+
+## I80 — A map from stored bytes to the functions that touch them
+
+**Ask (2026-12-13, the owner):** "a map of various bytes through to functions that touch them. Like an emi table/list/etc to function map. So that we could go forward and backward from usage to stored form." With it, what we could do as code audits now and what a deeper audit would give, written up to run later.
+**Kind:** tooling / audit. **Feasibility:** HIGH for the static join (every link is held, each in its own file), MEDIUM for pointers handed on, kept chunks and numbers in code.   **Gated on:** nobody.
+
+The proposal is [`data-map-audit.md`](data-map-audit.md): six audits that need no new tool (set sizes, width and sign, unbounded indexes, numbers in code, copies, a number held twice), and a generated map `analysis/datamap.tsv` in six stages with a tool that answers stored-to-usage and usage-to-stored.
+
+### What already exists
+- The links, apart: `exe_maps/` and the place recipes (disc to `.data`), the importer's recipe rows (disc to DAT chunk), `symbols.toml` (address to name), the table files' fields, `analysis/pc_xref.json` (address to instruction, a local file), `analysis/data_census.tsv` (our source's accesses), the twin columns, `BOF3X_GAPWATCH`.
+- `tools/disc_patch_census.py`: the forward question for one patched disc.
+
+### What is missing
+- The join, as one file with a check, and the tool that reads it both ways.
+- Accesses no static file sees: a table through a pointer handed on, a kept chunk at an arena address made at run time, a number that is an immediate.
+
+### First concrete step
+Stage D1 of the note with audit A1: make `pc_xref.json` a generated file, join it with `exe_maps/psx-us.tsv`, `symbols.toml` and `data_census.tsv`, and count the named tables with no accessor found. That count sizes the reading stages.
+
+### Outcome
+_(2026-12-13) open; proposed, nothing built. The owner's four calls are in the note's section 4._
