@@ -1949,6 +1949,109 @@ RecompLauncher session, where the line is meant to show on the profile.
   the `snprintf` lines of `Presence`; to send none, remove the call of
   `Presence` in `Achievements_Frame`. Either way the ledger entry follows.
 
+## The gate on the merged tip (lane `rl-gate`, 2026-12-14)
+
+The merged tip `64ad7221` (branch `recomplauncher/round`), built and run as
+one for the first time, in the worktree `.claude/worktrees/rl-gate` (branch
+`rl/gate`). The base for the comparisons is `main` at `726dc3fa`, built in a
+second worktree under the root. The harness root is
+`D:\bof3x-runs\rl0\gate`; every raw log named below is under its `logs\`,
+`sh\` or `ach\`, not in the repo. One defect of the merge was found and
+fixed (`9abc12d3`, row 2b). One design defect was found and not fixed: the
+language default (below the table).
+
+| # | Check | Command (short) | Result |
+|---|---|---|---|
+| 1a | Windows, both widths | `cmake --preset i686`, `--preset x86_64`, full builds; the base the same | all four rc 0. No warning in a file of the round (`achievements.cpp`, `ledger_registry`, `launcher/start.*`, `ui/main.cpp`, `page_sources`, `prepare.*`, `tool_run.*`); 453 warnings in all at i686, 430 at x86_64, none new in those files |
+| 1b | Linux ELF and launcher | `cmake --preset linux-x86_64 -DSDL_X11_XTEST=OFF` in the WSL's `~/src/rl-gate` | rc 0; 666 warnings in all, none in the round's files. Built at `64ad7221` (`9abc12d3` changes no binary) |
+| 1c | Android debug and release APKs | `android/build.sh --sdl ... assembleDebug -Pbof3x.doorTestCaller=...`; `assembleGameRelease` with a throwaway key | both rc 0; the release APK is signed by the throwaway key (`apksigner verify`), and the key's folder was deleted after. No warning in the round's files |
+| 2a | CI's python steps | the 34 steps of `checks.yml` that need no game data, `recomplauncher_check.py --schema .../raw-schema-87a64313.json` among them | all rc 0 |
+| 2b | Launcher host tests | `tools/launcher_host`: `config_tests`, `save_tests` | **red at the merge**: `config_tests` 20 failures (DIV-0259..0262 have no row in the presets fixtures; "262 ours, 258 the tool's"). A merge slip: the merge made `ledger_registry.h` again and not the two fixtures. Fixed in `9abc12d3` (`ledger_registry.py presets` for `original` and `en-US`): 5,789 checks, 0 failures. `save_tests` 123 checks, 0 failures |
+| 2c | The censuses | `width_census --check`, `reloc_census --check`, `os_census --headers` (and `--check`, `--boundary`), `ast_cast_census build-x86_64 --check` (a configure with `compile_commands.json`, as build.yml) | all ok; `ast_cast_census` 905 units |
+| 2d | The Linux and Android lists | `linux_tree.py --check` and `fnptr_census --check` in the WSL; `linux_tree.py --check --target aarch64-linux-android26 --codegen` with the NDK | Linux: ok, 861 files, 0 waiting; `fnptr_census` 0 failing, 16 waiting. Android: ok, 862 files, 860 compile, the 2 that wait need `d3d11.h` |
+| 3 | No game object moved | `codegen_same.py`, i686, the base `726dc3fa` against the tip | 1,162 objects, 9 differ, each expected: `achievements.cpp` (L2-a); `start.cpp` of the launcher and of the dev launcher (L2-m); `ui/main.cpp` (L2-p, L2-m); `ui/page_sources.cpp`, `ui/tool_run.cpp`, new `ui/prepare.cpp` (L2-p); `config.cpp` of the launcher and of the dev launcher (source unchanged: it includes `ledger_registry.h` through `config.h`, and the registry has four entries more). No other object |
+| 4 | Self-tests | `BOF3X_SELFTEST_ONLY=1 BOF3X_SHADOW='*'` hosted (32-bit, the main checkout's `bof3`); the exe host at 32 bits, at the moved base `0xA00000`, at 64 bits | all four: process exit 0, "self-test only: done". Hosted: 1,368 s, 0 mismatches in every gate; the only mismatch lines are `gte_ratan2`'s logged control words `037F` and `007F`, which its log calls "not the gate: a word the game never sets" (not compared with `main`'s log) |
+| 5 | The ten state-hash routes | `input_run.py` per route, base and tip, 64-bit exe host, the gate's own orig6-shaped install, then `statehash.py diff --skip-list` | all ten **identical** on every compared tick, with no noise to explain (`shop` 3,137 ticks included): field_menu 1,409, menu_screens 1,729, combat 2,561, shop 3,137, dragonTransform 4,289, cutsceneAndNue 7,361, whelpBoss 13,121, worldMapAndAreaTransition 2,113, caughFish 3,841, masterAndManillo 5,505. Each run rc 0 on its first try, the machine quiet before and after; `BOF3.CFG` still `0\r\n1\r\n` at the end. Achievements off |
+| 5b | Music | `music_heard.py` on `combat` and `whelpBoss`, the tip | both pass: `combat` 4 tracks, 40 ring lines; `whelpBoss` 6 tracks, 164 ring lines; heard advanced on every playing stretch |
+| 6a | `--prepare` from a release-shaped folder | the 64-bit zip of row 7 unpacked; `RECOMPLAUNCHER=1 bof3x-launcher --prepare --copy=<US .cue>`; again from the European PSP `.iso` | US: exit 0 in 296 s, "Ready to play"; the keep-alive lines ("(1 min)", "(2 min)") during the build. PSP: exit 0 in 352 s (language en-150), keep-alive lines to "(4 min)" during the logo conversion |
+| 6b | Play, no `bof3x.ini` | the US and PSP installs above, `RECOMPLAUNCHER=1`, output to a file as RecompLauncher does; Play pressed in our window | both: "a disc-only install, no Chinese text: language en-US (en-150), the first it holds (DIV-0102)"; the game started and passed the title into the attract areas; `language=` written to the ini |
+| 6c | Play, the manifest's defaults as `bof3x.ini` | `[bof3x]` with every `settings[].defaults` key (`language=original` among them); and an ini of the one key a player's pick of "Chinese (PC version)" writes | **red, both installs, both inis**: the launcher exits 1 in 1-2 s, no game, no message box. See below |
+| 6d | Big Picture | `RECOMPLAUNCHER_MODE=bigpicture`, the US install, its ini at `display=windowed`, `show_launcher=1` | no window of ours (the "settings window does not open" line), "display fullscreen for this run, not windowed. bof3x.ini does not change."; the game log: borderless 3440 x 1440. The ini after is byte-equal to the one before. The game closed: launcher exit 1. A made Fatal (`off=gate_not_a_code_name`): the game's FATAL line, launcher exit 3 |
+| 6e | "now playing" | `combat_exp` recipe on the US install, `BOF3X_ACHIEVEMENTS=recomp`, `RL_ACH_TEST=tools/achievements/list.json` | our log: `now playing: Chapter 1 - Ryu level 1`; the SDK's Test Mode log: `Now playing: Chapter 1 - Ryu level 1`, after `chapter_1` reported from the save as earlier |
+| 6f | Under RecompLauncher 0.95.0-beta.2 (Bazzite sandbox) | the Linux release of the tip in `work/gate/b1`; test control: `dev_add`, `dev_check`, `setup_copy` (the US `.cue`), `set_game_setting`, `play` | Developer check: no red line, the same lines as L2-p's (two fresh-folder warnings). Easy Setup: "Ready to play", "Your files are set up." **Play from that install reached the title** (`window` row "Do not open", `display` row "Window"): our launcher chose en-US, Direct3D 11 through DXVK, the game passed the title into the attract area; ended with SIGTERM, RecompLauncher's event "stopped", code 0. The two row changes wrote `show_launcher=0` and `display=windowed`, nothing else. Launcher Support: Full Support, "From the project"; Easy Setup, Game Settings, Full Setup Step, Verified Copies, Cloud Saves on; Handheld Rating not |
+| 6g | Android, emulator `bof3x35` (`-gpu host`, no window) | the debug APK installed with `-r` over `io.github.kerokline.bof3x.debug`; started; `android/doorcaller/run_tests.sh refuse-shell accept started` with the debug app's own `game/` set aside and put back | install "Success"; the app started and its activity was in front; its log reached the title's data (`DEMO.DAT`, track 141), `RecompLauncher's session: none`. Door: `refuse-shell` 10 ok, `accept` 98 ok, `started` 10 ok, 0 failures. `io.github.kerokline.bof3x` was not touched; the Switch was not used |
+| 7 | Release shape | `make_release.py` for `build-x86_64` and for `build`; `release.yml` read with `yaml`, each `run:` through `bash -n` | `bof3x-vgate-win-x64.zip` (1,225 files) and `bof3x-vgate-win-x86.zip`; `recomplauncher.json` at the top of each; only the x86 README has the 32-bit note. The pinned downloads came from a cache copy whose files match the pins. `release.yml`: 40 `run:` blocks, 0 `bash -n` failures |
+
+**Not run:** the state-hash routes at 32 bits (time); `refuse-caller` of the
+door's tests (it wants a caller with another key or id, or a build that
+does not accept it); a PSP or PC copy through
+RecompLauncher's Easy Setup; Big Picture and "now playing" under a real
+RecompLauncher session (both were run with the environment set by hand).
+
+### The language default: a silent refusal under RecompLauncher
+
+The manifest's `language` row has the default "Chinese (PC version)"
+(`language=original`), and RecompLauncher shows all six choices on every
+install. On a disc-only install (the US PlayStation disc, or the European
+PSP disc alone) the PC's Chinese text does not exist.
+
+- **What happens at Play.** With `language=original` in `bof3x.ini`,
+  `ConfigResolveLanguage` (`src/launcher/config.cpp`) refuses: the launcher
+  ends through `StartDie` with **exit code 1** after 1 to 2 s, and no game
+  starts. The sentence, on stderr only:
+
+  > bof3x.ini's language=original asks for the port's Chinese text.
+  >
+  > This is a disc-only install: its cache is not built from the PC game
+  > and has no loc\zh-CN layer, so the port's Chinese text is not there and
+  > the game would play without text (DIV-0102).
+  >
+  > The languages it holds: en-US.
+
+  (`en-150` on the PSP install.) The same on the US and the PSP install,
+  with the full-defaults ini and with the one-key ini.
+- **What the player sees: nothing.** Under RecompLauncher the launcher's
+  stdout and stderr go to a file (RecompLauncher `lib.rs` 3914-3920, read
+  for facts), so `OutputRedirected()` is true and no message box opens
+  (`g_no_box`, `src/launcher/ui/main.cpp` 860). Exit code 1 is `"ok"` in
+  our `exit_codes`, which RecompLauncher maps to a normal close (`lib.rs`
+  4216). Measured in the sandbox (row 6f): the language row set to
+  "Chinese (PC version)", Play: RecompLauncher's event "stopped", code 0;
+  its window shows "Ready to Play" again and no message. The sentence is
+  only in RecompLauncher's game-output file.
+- **How the ini gets the key.** RecompLauncher writes only the keys a
+  player changes (row 6f: two rows, two keys). So with no pick the launcher
+  chooses the first held language and plays (row 6b). The refusal comes
+  when a player picks "Chinese (PC version)" on a disc-only install, or
+  after anything that writes the defaults. The row's default also shows
+  "Chinese (PC version)" on a disc-only install where the game plays in
+  English: wrong, but harmless by itself.
+- **The same holds for every refusal under RecompLauncher**, not only this
+  one: each `StartDie` ends 1, which is "ok", with no box. This is the
+  design of L2-p's exit codes and the no-box rule together, not a merge
+  slip, so it is not fixed here.
+
+**Fixes, smallest first, each a design choice for the owner:**
+
+1. **The launcher, under `RECOMPLAUNCHER`, ends a refusal with a code that
+   is not "ok"** (for example 3, or a new code with its own `exit_codes`
+   sentence). RecompLauncher then shows "Closed Unexpectedly" with that
+   sentence. Fixes every silent refusal at once. Costs: one code for many
+   causes, so the sentence must be general ("The launcher stopped before
+   the game. Its reason is in the game's output."); the codes are part of
+   DIV-0260.
+2. **`language=original` on a disc-only install falls back to the first
+   held language** with a log line, as no `language=` does. The game plays.
+   Costs: amends DIV-0102 (a named language is today a promise); a player
+   who picks Chinese gets English with no sign of it under RecompLauncher.
+3. **The manifest's default changes** (to "English (US PlayStation)").
+   Fixes only what the row displays: the default is not written to the
+   ini, so it changes no Play; and it is wrong for a PC install, whose
+   game is the Chinese one.
+
+1 and 2 together cover both the general silence and this case. None was
+implemented here.
+
 ## 7. Not verified
 
 - **Everything RecompLauncher does is from its guides, not from a run.**
