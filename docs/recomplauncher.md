@@ -33,7 +33,8 @@ allowed: the launcher unwraps a single top folder.
 | Part | Value | Why |
 |---|---|---|
 | `start.program` | `bof3x-launcher.exe`, then `bof3x-launcher` | Play opens our own launcher, which does the install from the player's copy (the Sources page) and starts the game. The first name that exists runs: the Windows zip has the first, the Linux tarball the second |
-| `inputs` | none | "Leave the inputs out if your recomp finds the game itself." Our launcher asks for the PC folder, the PlayStation disc or the PSP disc, checks it and builds the install ([`install-sources.md`](install-sources.md)) |
+| `inputs` | one, `game`: a `.cue`, `.iso` or `.zip` file, or a folder; `check.ids` the seven disc releases' serials | RecompLauncher's setup screen asks for the copy (Easy Setup). Any one of our sources (the owner's call 3, 2026-12-13); more are added later on our Sources page. The label names `.cue` and `.zip`, or RecompLauncher passes a disc's `.bin` and refuses a `.zip` ([`recomplauncher-round.md`](recomplauncher-round.md) "L0-i as run" and "L2-p as run"). No `dumps`: RecompLauncher would read the `.cue` sheet whole, not the disc |
+| `prepare` | `bof3x-launcher --prepare --copy={input:game}`; `done`: `{install}/cache/manifest.toml` | The setup step with no window ([`launcher-settings.md`](launcher-settings.md) 4): it adds the copy to `sources.toml`, says "Already built" for a current install, else builds it with the importer. No `keeps_copy`: a new build reads the copies again |
 | `system` | Windows `10`, graphics `d3d11` `10_0`; Linux glibc `2.38`, graphics `vulkan` `1.3` | What a PC needs. RecompLauncher checks the Windows version and the glibc, warns an older PC and still starts the game; it only shows the graphics line. Each value is measured or read ([`recomplauncher-round.md`](recomplauncher-round.md) "L1 as run") |
 | `retroachievements` | `true` | The game signs in to RetroAchievements itself, in casual mode (PR #348). The game's page shows a note |
 | `saves` | `{install}/game/BISLPS0*.DAT` | The saves only, `BISLPS00.DAT` to `BISLPS0F.DAT` (`install-sources.md` section 2); the quicksaves `BISLPS1*.DAT` are not backed up (the owner, 2026-12-14). RecompLauncher matches `*` alone, so `BISLPS0?.DAT` would match nothing. The launcher backs them up after each session and syncs them for players who sign in |
@@ -42,7 +43,7 @@ allowed: the launcher unwraps a single top folder.
 | `folders` | `saves`: `{install}/game`; `logs`: `{install}` | The launcher attaches the newest `.log` (`bof3x.log`) to a crash report |
 | `actions` | open the save folder; open the log folder | Two buttons on the game's page |
 | `looks` | `allowed: false`, with a reason that names the Look row | RecompLauncher's Looks (ReShade on Windows, vkBasalt on Linux) are off for the game: it has its own filters, and no one has tried a shader filter with it. The reason shows to the player |
-| `exit_codes` | `"3"`: a sentence that names `bof3x.log` | The game's `Fatal` ends with 3; the launcher passes it on (section 3, the wait) |
+| `exit_codes` | `"1"`: ok; `"3"`: a sentence that names `bof3x.log`; `"20"` to `"25"`: the setup step's ends | The game's `Fatal` ends with 3; the launcher passes it on (section 3, the wait). The setup step's codes are said there too, but RecompLauncher shows a failed setup step as "Its setup step stopped with code N." and the step's last lines, which carry the same sentence |
 
 Already true, so no change was needed:
 

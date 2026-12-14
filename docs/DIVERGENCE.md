@@ -19958,3 +19958,58 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - the door copies whole save files and writes no byte that the restored copy did not hold
+
+### RecompLauncher sets the game up from the player's copy, with no window of ours
+
+- **ID:** DIV-NEW-l2p
+- **Date:** 2026-12-14
+- **Subsystem:** launcher (`src/launcher/ui/prepare.cpp`, the argument in
+  `src/launcher/ui/main.cpp`, the importer's commands shared with the
+  Sources page in `src/launcher/ui/tool_run.cpp`; `recomplauncher.json`'s
+  `inputs`, `prepare` and exit codes 20 to 25;
+  [`recomplauncher-round.md`](recomplauncher-round.md) "L2-p as run")
+- **Tier:** Sensible - platform only: how an install is made, not what the game does
+- **Original behaviour:** the shipped port installs from its CD with its own
+  setup program. This project's launcher makes an install only in its window:
+  the Sources page takes the player's copies and runs `tools/importer.py`
+  (`setup`), and its first run opens before the game when there is no
+  install. Under RecompLauncher, Play started our launcher, and the player
+  gave the copy in our window ([`recomplauncher.md`](recomplauncher.md) 2,
+  "inputs: none").
+- **New behaviour:** `bof3x-launcher --prepare --copy=<path>` makes or checks
+  the install with no window and no question. It checks the copy with the
+  importer's `identify`, adds it to the home's `sources.toml` (a listed copy
+  of the same release at another path is replaced), runs `stale` and prints
+  `progress 1 Already built` when the install is current, else runs the
+  importer's `setup` and prints its steps as `progress <0..1> <text>`, with a
+  line at least once a minute. A copy that is not a source of ours ends with
+  `wrong-input game <reason>` and code 20 (a `.bin` too: the step asks for
+  the `.cue`); no Python, a Python older than 3.11 or without Pillow and
+  capstone ends with 21, the release's 64-bit Python on a 32-bit Windows
+  with 22, a PSP disc alone with no ffmpeg with 23 (before the list
+  changes), a build that stops with 24, no copy and none listed with 25.
+  Each end prints its reason last and adds the run's lines to `setup.log`,
+  folders written short. The importer's temp files go to RecompLauncher's
+  temp folder for the step, else to `<home>/setup-tmp`, removed at the end.
+  `recomplauncher.json` asks for one `game` input (a `.cue`, `.iso` or `.zip`
+  file, or a folder) and runs the step as `prepare`. With no argument the
+  launcher, its window and the Sources page do what they did.
+- **Rationale:** the owner's call 3 of 2026-12-13 ("Easy setup should
+  hopefully take any one of our sources") and seams 3 to 5 of
+  [`recomplauncher-round.md`](recomplauncher-round.md): RecompLauncher sets a
+  game up on its own screen, from a step that asks nothing. The step is the
+  Sources page's commands in another order, so the two make the same
+  install from the same list. `--copy` is a new name because `--game` names
+  the install's game folder.
+- **Also in the PSX version?** No: the PlayStation has no setup.
+- **Verification:** [`recomplauncher-round.md`](recomplauncher-round.md)
+  "L2-p as run".
+- **Reversible?** Yes: the step runs only when it is asked for; a
+  RecompLauncher player can still add copies on the Sources page.
+- **Switch:** none
+- **Default:** on
+- **Player:** never - the step runs only when RecompLauncher or a player asks for it
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the step makes the install, not the game's memory; the saves are carried by the importer's `setup` as before
