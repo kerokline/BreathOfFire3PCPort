@@ -633,6 +633,33 @@ build/bof3x-launcher.exe --game bof3 --config     # dialog, always
 build/bof3x-launcher.exe --game bof3 --no-config  # never; for scripted runs
 ```
 
+**The setup with no window: `--prepare`** (2026-12-14, DIV-0260;
+[`recomplauncher-round.md`](recomplauncher-round.md) "L2-p as run").
+
+```
+bof3x-launcher --prepare --copy=<file or folder>   # RecompLauncher's setup step
+bof3x-launcher --prepare                           # build again from the copies listed already
+```
+
+It opens no window, asks nothing and starts no game. `--copy` is the
+player's copy: the PC game folder, its CD's `.iso`, a PlayStation disc's
+`.cue`, a PSP disc's `.iso`, or a `.zip` of one of them. Write it as one
+argument (`--copy=<path>`); `--copy <path>` is read too. It is not `--game`,
+which names an install's game folder; `--copy` without `--prepare`, and
+`--prepare` with any argument but `--copy`, stop with exit code 1. The step
+adds the copy to the home's `sources.toml` (the same list the Sources page
+shows), prints `progress 1 Already built` and ends with 0 when `stale` finds
+the install current, else builds it with the importer's `setup`. Its lines
+on stdout are RecompLauncher's: `progress <0..1> <text>`, and
+`wrong-input game <reason>` for a copy that is not one of ours. Each other
+end prints its reason last. Exit codes: 0 ready; 20 not a copy of ours; 21
+the importer cannot run (no Python, older than 3.11, or without the
+packages of `requirements.txt`); 22 a 32-bit Windows (the release's Python
+is 64-bit); 23 a PSP disc alone and no ffmpeg; 24 the build stopped; 25 no
+copy given and none listed. The run's lines are added to `setup.log` in
+the home. It reads `ffmpeg=` from `bof3x.ini` (then `BOF3X_FFMPEG`, the
+launcher's folder and `PATH`) and gives the importer the one it found.
+
 **Double-clicking `bof3x.exe`** (2026-10-15, the owner) starts the game as
 the launcher would: the game is not where the install's folders and settings
 are resolved, so `bof3x.exe` started by anything but the launcher (which sets
@@ -697,6 +724,44 @@ The dialog's **"Show this window at start"** box (until 2026-10-24 "Show this wi
 `--config` is the way back, and the dialog says so on its face. Closing the
 window, or pressing Exit, starts nothing and saves nothing - unless Back has
 applied Configure's pages first (section 2a).
+
+**Under RecompLauncher's Big Picture** (2026-12-14, DIV-0261;
+[`recomplauncher-round.md`](recomplauncher-round.md) seam 8, call 5 not
+answered, its recommendation built). When RecompLauncher started the
+launcher (`RECOMPLAUNCHER` set) and `RECOMPLAUNCHER_MODE=bigpicture`, an
+install that is ready starts the game with no window, whatever
+`show_launcher` says, and the game is full screen for that run (BOF3.CFG's
+line 1 is `1`), whatever `display=` or the preset says. `bof3x.ini` keeps
+both lines as the player set them. `--config` still opens the window. No
+install, or an install an older release built, opens the Sources page or
+the rebuild question first, as before; the game then starts with no window.
+`desktop`, no mode and a mode that is not known change nothing.
+`RECOMPLAUNCHER_PAD` is read and said on stderr in the line
+`RecompLauncher started this launcher: mode ..., pad ...`; it changes
+nothing, since the game's prompts are its own text. **What a pad cannot
+do** there: a pad reaches the Sources page's File... and Folder... and
+presses them (measured with `--check --start --keys`), but they open the
+system's own file dialog, which a pad cannot work; the source box needs
+typing; and the rebuild question is the system's message box (SDL's), which
+a pad cannot answer. A first setup from Big Picture
+needs a keyboard and a mouse, or RecompLauncher's own setup (L2-p).
+
+**A refusal under RecompLauncher** (2026-12-14, DIV-0263;
+[`recomplauncher-round.md`](recomplauncher-round.md) "The silent refusal,
+as fixed"). When RecompLauncher started the launcher to play
+(`RECOMPLAUNCHER` set; not `--check`, `--prepare`, `--set` or `--list`), a
+refusal of the start (`StartDie`) does not end with exit code 1, which
+`recomplauncher.json` maps to `"ok"` (the game's normal close). It writes its
+sentence to `bof3x-launcher.log` beside the launcher (a new file each time,
+the date and the code first, folders written short as in `bof3x.log`) and
+ends with **31** when `bof3x.ini`'s `language=` (or the window's choice)
+names a language that the install does not hold, else **30**. RecompLauncher
+shows each code's sentence from `exit_codes`: 30 names
+`bof3x-launcher.log` and "Open the log folder"; 31 says to choose a
+different language in the game's settings. The sentence is also on stderr,
+as before. Outside RecompLauncher a refusal is as before: exit code 1, the
+message box where the box rule allows it, no file. A normal close of the
+game still ends with the game's own code.
 
 **Scripted runs inherit the settings file.** The launcher fills in
 `BOF3X_LANG` and `BOF3X_FILTER` from `bof3x.ini` only when the variable is

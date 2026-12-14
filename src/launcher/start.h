@@ -23,9 +23,27 @@ struct Child;
 
 namespace bof3x {
 
+// What a refusal is, for the exit code under RecompLauncher (DIV-0263).
+enum class StartRefusal {
+    kGeneral,       // any refusal: the game did not start
+    kLanguageHere,  // bof3x.ini's language= names a language this install does not hold (ConfigResolveLanguage's not_held)
+};
+
+// The exit codes of a refusal under RecompLauncher (DIV-0263), also in
+// recomplauncher.json's exit_codes with their sentences. Not 1: RecompLauncher
+// reads 1 as "ok", the game's normal close, and shows nothing. Not 3 (the
+// game's Fatal), not 20 to 25 (the setup step's, ui/prepare.h), not 2 (the
+// game's account mode), not 127 (a POSIX child that did not start).
+constexpr int kStartExitRefused = 30;
+constexpr int kStartExitLanguage = 31;
+
 // Every refusal of these steps: `message` on stderr (and, by launcher.cpp, in
 // a message box), and the launcher ends with exit code 1. Defined by each main.
-[[noreturn]] void StartDie(const std::wstring& message);
+// The window's main (ui/main.cpp), started by RecompLauncher to play, also
+// writes `message` to bof3x-launcher.log beside it and ends with
+// kStartExitRefused, or kStartExitLanguage for `kind` kLanguageHere
+// (DIV-0263); the other mains read no `kind`.
+[[noreturn]] void StartDie(const std::wstring& message, StartRefusal kind = StartRefusal::kGeneral);
 
 // A narrow text as the wide message text a "%hs" made of it (os/wide_text.h).
 std::wstring StartWide(const std::string& narrow);
@@ -41,6 +59,26 @@ bool StartSelfTestOnly();
 // it starts, and shows its crash report only for the code of that program),
 // and with BOF3X_WAIT set (a developer's run). The window is closed by then.
 bool StartWaitsForGame();
+
+// RecompLauncher's mode (docs/recomplauncher-round.md seam 8, call 5;
+// DIV-0261). RecompLauncher sets RECOMPLAUNCHER_MODE for every program it
+// starts: `bigpicture` when Play was pressed in its Big Picture mode, else
+// `desktop` (its docs/DEVELOPERS.md, "Every game the launcher starts also gets
+// these"). Read only under RecompLauncher (RECOMPLAUNCHER set), and never on
+// Android, where RecompLauncher passes no environment (an intent's extras).
+// Any other value is said on stderr (StartRecompSay) and is read as desktop.
+enum class RecompMode {
+    kNone,         // RecompLauncher did not start us (or Android): nothing changes
+    kDesktop,      // `desktop`, unset, or a value we do not know: nothing changes
+    kBigPicture,   // `bigpicture`: no window of ours when the install is ready, and full screen for this run
+};
+RecompMode StartRecompMode();
+
+// One line on stderr, once a run, under RecompLauncher: the mode and the pad
+// (RECOMPLAUNCHER_PAD, `xbox` or `playstation`) as given, and what the mode
+// changes. The pad's kind changes nothing a player sees: the game's button
+// prompts are its own text (call 5).
+void StartRecompSay();
 
 // A part of a path written with backslashes, with the system's separator.
 std::wstring StartSep(const wchar_t* part);

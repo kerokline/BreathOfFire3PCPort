@@ -52,6 +52,11 @@ std::wstring FindProgram(const std::wstring& name);
 // A part of a path written with backslashes, with this system's separator.
 std::wstring ToolSep(const wchar_t* part);
 
+// Whether two paths name the same file or folder: made absolute, the trailing
+// separator dropped, case not counted where the system does not count it
+// (Windows).
+bool ToolSamePath(const std::wstring& a, const std::wstring& b);
+
 // ---- A flat JSON object, as the importer prints one ---------------------------
 
 bool IsJsonObject(const std::string& line);
@@ -108,6 +113,39 @@ bool ToolsBusy();
 int ToolsEnd();
 // A check prints each child's start (its process id and arguments) on stdout.
 void ToolsSayStarts(bool on);
+
+// ---- The importer's commands (docs/install-sources.md 4) ----------------------
+//
+// The command lines and the child's environment that the Sources page
+// (page_sources.cpp) and the setup step with no window (prepare.cpp, the
+// launcher's --prepare) both give tools/importer.py, so that the two run the
+// importer the same way on the same <home>/sources.toml.
+
+// The child's variables over this process's: Python's text in UTF-8 and not
+// held back (a line reaches the reader when it is printed), and BOF3X_FFMPEG
+// when bof3x.ini names an ffmpeg (ffmpeg=, UTF-8; empty: none named).
+ToolEnv ImporterEnv(const std::string& ffmpeg);
+
+// `sources --home H list --json`, `... add PATH --json`, `... remove PATH`.
+std::vector<std::wstring> ImporterListArgs(const std::wstring& home);
+std::vector<std::wstring> ImporterAddArgs(const std::wstring& home, const std::wstring& path);
+std::vector<std::wstring> ImporterRemoveArgs(const std::wstring& home, const std::wstring& path);
+// `setup --home H --json-progress`, and `--game-in-place DIR` when `in_place`
+// names the PC folder that stays the game folder.
+std::vector<std::wstring> ImporterSetupArgs(const std::wstring& home, const std::wstring& in_place);
+// `identify --json --home H PATH`: one JSON object (path, ok, build, kind,
+// label, problem); a .zip is unpacked under H's cache\tmp.
+std::vector<std::wstring> ImporterIdentifyArgs(const std::wstring& home, const std::wstring& path);
+// `stale --home H` (docs/install-staleness.md).
+std::vector<std::wstring> ImporterStaleArgs(const std::wstring& home);
+
+// A `progress <done> <total> <text>` line of `setup --json-progress`: true
+// with its parts, false for any other line.
+struct ImporterProgress {
+    unsigned done = 0, total = 0;
+    std::string what;
+};
+bool ImporterProgressLine(const std::string& line, ImporterProgress* out);
 
 // Runs `script args` to its end with no window and returns its merged output
 // and exit code; false when it could not start or ran past `timeout_ms`

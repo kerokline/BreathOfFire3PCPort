@@ -554,8 +554,13 @@ bool ConfigOriginalAvailable(const std::wstring& game_dir, const std::wstring& c
 // BOF3X_LANG says "original" or a tag not held, when bof3x.ini's language=
 // (or the dialog) names "original" or a tag not held, or when none is held;
 // with neither the environment nor the ini naming one, the language becomes
-// the first held in kLanguages' order (said on stderr).
-bool ConfigResolveLanguage(const std::wstring& game_dir, Config& cfg, std::string& error, bool hosted = false);
+// the first held in kLanguages' order (said on stderr). `not_held`, when
+// given, is set true for the one refusal a player's choice in a settings page
+// makes - bof3x.ini's language= (or the dialog) names a language this install
+// does not hold, and it holds at least one - and false for every other end
+// (DIV-0263: RecompLauncher's exit code 31).
+bool ConfigResolveLanguage(const std::wstring& game_dir, Config& cfg, std::string& error, bool hosted = false,
+                           bool* not_held = nullptr);
 // Whether `cfg`'s language is ConfigResolveLanguage's own choice: nothing
 // named one (no language= line, no choice in the window), and the language is
 // not the default "original" - the first language an install without the

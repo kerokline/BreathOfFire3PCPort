@@ -7,7 +7,10 @@
 # The default task is assembleDebug: both flavours (empty, gpuPadProbe), both
 # ABIs, signed with the debug key of the machine (~/.android/debug.keystore,
 # which the Android Gradle plugin makes on first use). The APKs land in
-# build-android/gradle/app/outputs/apk/<flavour>/debug/.
+# build-android/gradle/app/outputs/apk/<flavour>/debug/. assembleDebug also
+# builds the save door's test caller (android/doorcaller), a separate APK in
+# build-android/gradle/doorcaller/outputs/apk/debug/; assembleGameRelease does
+# not.
 #
 # SDL: the tag CMakeLists.txt pins (its "GIT_TAG release-N.N.N" line, as
 # build.yml reads it). --sdl DIR (or BOF3X_SDL_DIR) names a tree of that tag

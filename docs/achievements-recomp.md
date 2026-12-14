@@ -339,7 +339,7 @@ was cleared at the load and no board was sent. Not seen: how RecompLauncher
 shows a `frames` value (Test Mode prints the number; its `List:` line counts
 only memory leaderboards, so it reads 0), and the boards in the hub.
 
-## 3e. The "now playing" text (not built)
+## 3e. The "now playing" text (built 2026-12-14, DIV-0262)
 
 The hub's page for a list has a **Now Playing Text** part that cannot be
 edited there: for a port it says the port sets the line from its own code
@@ -349,10 +349,24 @@ playing"): the line a player's profile shows while they play, sent only
 when it changes. A memory list would carry an rcheevos `rich_presence`
 script in its place; an events list such as ours has no such key.
 
-**The game does not call it yet**, so a profile shows no line. What the
-line says is the owner's call. What the game can already read without new
-work: the chapter (`Cond_ByteFA`), Ryu's level, the play clock, and in a
-ranked run the mark. A place name would need the save menu's place text.
+What the line says is the owner's call (call 6 of
+[`recomplauncher-round.md`](recomplauncher-round.md)), not answered when it
+was built; the recommendation is built: what the game already reads, the
+chapter (`Cond_ByteFA`), Ryu's level and, in a ranked run, the mark. The
+play clock is not in the line (it would change at every look), and a place
+name would need the save menu's place text, which is the game's.
+
+**Built** (`Presence` in `achievements.cpp`, branch `rl/l2-ma`): with
+`BOF3X_ACHIEVEMENTS=recomp`, once a New Game or a load has put a game in
+play, every fifth scan of the save block (about every 5 seconds) makes
+`Chapter <n> - Ryu level <l>`, with ` - Ranked run` in a ranked run;
+chapter 0, a New Game's opening before `chapter_1`, says `Opening`. Nothing
+in the attract demo or with Ryu's level 0 (after the ending). The library
+sends a line only when it differs from the last one sent, and again after a
+new connection; the game's log has `achieve     now playing: ...` at each
+change. The words are ours, in English, whatever the game's language. The
+runs in Test Mode are in recomplauncher-round.md, "L2-m and L2-a as run".
+Not seen: the line on a RecompLauncher profile.
 
 ## 3f. The hub: the draft, its review and the testing mode
 

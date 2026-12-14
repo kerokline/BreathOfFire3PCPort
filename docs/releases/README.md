@@ -27,6 +27,22 @@ game-data kind or any file whose hash `fixtures.toml` catalogues.
    the ffmpeg link, known issues). Read [`../STATUS.md`](../STATUS.md) and
    the README's status line first; a release note never claims more than
    they do. Commit it on `main` (signed off, rule 7).
+
+   **The downloads' names since `v0.4.1`** (the owner's call 2 of
+   2026-12-13): the "In the downloads" section names
+   `bof3x-<tag>-win-x64.zip` first, as the default, and
+   `-win-x86.zip` as the 32-bit build, for compatibility and for
+   developers; the symbols zips are `-win-x64-symbols.zip` and
+   `-win-x86-symbols.zip`. **The first release with these names** says so
+   to players, in its own words or these: "The 64-bit Windows zip
+   (`-win-x64.zip`) is now the default. The 32-bit zip is now named
+   `-win-x86.zip`, for compatibility and for developers. If you used the
+   32-bit zip, you can use the 64-bit zip: unzip it over your folder. Your
+   install and your saves stay. The game can refuse a quicksave from the
+   32-bit build, as it can refuse one from an older release." (The two
+   widths share the saves; a quicksave of the other width is refused with
+   its save offered, [`../STATUS.md`](../STATUS.md) on the 64-bit build.)
+   Past notes keep the names they were written with.
 2. Tag that commit and push the tag:
 
    ```
@@ -38,11 +54,16 @@ game-data kind or any file whose hash `fixtures.toml` catalogues.
    `build.yml` does, in both widths, runs `tools/importer.py check`, lays
    out the zips with `tools/make_release.py --version <tag>`, and creates a
    **draft pre-release** with the zips attached and the notes file as its
-   text. It stops if the notes file is missing. Two zips: `bof3x-<tag>-win.zip`
-   is the 32-bit build, the player's default; `bof3x-<tag>-win-x64.zip` is
-   the 64-bit developer build of the same files
+   text. It stops if the notes file is missing. Two zips:
+   `bof3x-<tag>-win-x64.zip` is the 64-bit build, the players' default;
+   `bof3x-<tag>-win-x86.zip` is the 32-bit build of the same files, for
+   compatibility and for developers
    ([`../x64-build-round.md`](../x64-build-round.md) 6). Both need the same
-   copy of the game. The Linux tarball is built first and goes on the same
+   copy of the game. Until `v0.4.0-beta.4` the 32-bit zip was the default
+   and was named `bof3x-<tag>-win.zip`; the owner's call 2 of 2026-12-13
+   turned it round ([`../recomplauncher-round.md`](../recomplauncher-round.md)
+   "L1 as run"). RecompLauncher's store takes the Windows zip by its
+   pattern `bof3x-*-win-x64.zip`: keep that name. The Linux tarball is built first and goes on the same
    draft ("The Linux tarball" below).
 4. The owner reads the draft on GitHub, downloads the zip, tries it on a
    clean folder, and presses **Publish**. Nothing is public before that
@@ -123,7 +144,7 @@ So `release.yml` runs `tools/strip_symbols.py` in both jobs, after the build
 and **before the signing** (a strip after Authenticode breaks the signature):
 
 - each binary **as built** goes into a symbols zip, an asset beside the
-  downloads: `bof3x-<tag>-win-symbols.zip`, `-win-x64-symbols.zip`,
+  downloads: `bof3x-<tag>-win-x86-symbols.zip`, `-win-x64-symbols.zip`,
   `-linux-x86_64-symbols.zip` and `-linux-aarch64-symbols.zip`;
 - the build's own file is then stripped of its `.debug_*` sections
   (`strip --strip-debug`: the symbol table stays).
@@ -155,8 +176,8 @@ same).
 By hand, the same two steps before the zip:
 
 ```
-python tools/strip_symbols.py --build build --out build/release/bof3x-<tag>-win-symbols.zip
-python tools/make_release.py --version <tag>
+python tools/strip_symbols.py --build build-x86_64 --out build/release/bof3x-<tag>-win-x64-symbols.zip
+python tools/make_release.py --version <tag> --build build-x86_64
 ```
 
 ## The latest build (2026-10-15)
@@ -166,11 +187,28 @@ them as the pre-release **"Latest build (main)"**, tag `latest`, always at the
 same address:
 
 ```
-https://github.com/kerokline/BreathOfFire3PCPort/releases/download/latest/bof3x-latest-win.zip
+https://github.com/kerokline/BreathOfFire3PCPort/releases/download/latest/bof3x-latest-win-x64.zip
 ```
 
-That is the 32-bit build, the default. The 64-bit developer build sits
-beside it as `bof3x-latest-win-x64.zip`.
+That is the 64-bit build, the default. The 32-bit build sits beside it as
+`bof3x-latest-win-x86.zip`, for compatibility and for developers.
+
+**The old names on `latest` (2026-12-14).** Until the rename the 32-bit zip
+was `bof3x-latest-win.zip`, with `bof3x-latest-win-symbols.zip`. `gh release
+upload --clobber` replaces a file of the same name only, so the old two stay
+on `latest` after the rename. The `Latest pre-release` step of
+`release.yml` deletes these two exact names from `latest` after it puts the
+new files up, and skips a name that is not there. If that step warns that it
+could not, delete them by hand:
+
+```
+gh release delete-asset latest bof3x-latest-win.zip --yes
+gh release delete-asset latest bof3x-latest-win-symbols.zip --yes
+```
+
+After that, a link to `releases/download/latest/bof3x-latest-win.zip` ends
+in GitHub's "Not Found". A published `v*` release keeps the names it was
+made with.
 
 `release.yml`, when run for a branch: the `latest` tag is moved to the commit,
 the zips (`make_release.py --version latest-<commit>`) replace the ones there,
@@ -190,15 +228,17 @@ public, so the latest build is too.
 
 ```
 cmake --preset i686 && cmake --build build
-python tools/strip_symbols.py --build build --out build/release/bof3x-v0.1.0-alpha.1-win-symbols.zip
+python tools/strip_symbols.py --build build --out build/release/bof3x-v0.1.0-alpha.1-win-x86-symbols.zip
 python tools/make_release.py --version v0.1.0-alpha.1
 ```
 
-writes `build/release/bof3x-v0.1.0-alpha.1-win.zip`. For the 64-bit developer
-build, `cmake --preset x86_64 && cmake --build build-x86_64` and then
+writes `build/release/bof3x-v0.1.0-alpha.1-win-x86.zip`, the 32-bit build.
+For the 64-bit build, the players' default,
+`cmake --preset x86_64 && cmake --build build-x86_64` and then
 `make_release.py --version v0.1.0-alpha.1 --build build-x86_64` writes
 `bof3x-v0.1.0-alpha.1-win-x64.zip`: the script reads the width from the
-build's `bof3x.exe` and adds one paragraph to that zip's `README.txt`.
+build's `bof3x.exe`, names the zip by it, and adds one paragraph to the
+32-bit zip's `README.txt` (which zip is the default).
 Downloads (python.org's embeddable package and three PyPI wheels) are pinned
 by version and sha256 in the script and kept in `build/release-downloads/`,
 so a second run is offline. To try the bundle without the system Python:

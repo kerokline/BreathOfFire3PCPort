@@ -1,10 +1,12 @@
 # Handoff — next session
 
-**Status:** IN PROGRESS (2026-12-11: a truth pass at `main` `7c8a2348`, the PR #355 merge (`git ls-remote origin
-main`); no pull request is open (`gh pr list`, 2026-12-11); the last published releases are `v0.3.0-beta.3` and
-`v0.3.1-beta.3`, both 2026-12-10 (`gh release list`). Rewritten on 2026-12-06; on 2026-12-11 this header, the
-paragraph, item 5, item 7's achievements entry, "In flight" and "Waiting on someone else" were brought to `7c8a2348`;
-items 1 to 4, 6 and 8 onward are as on 2026-12-08 but for lines found false.)
+**Status:** IN PROGRESS (2026-12-14: a truth pass at the branch `recomplauncher/round` `64ad7221`, unpushed: `main`
+`726dc3fa`, the PR #367 merge (`git ls-remote origin main`), with the RecompLauncher round's five lanes merged on top,
+not in `main` yet and not released; no pull request is open (`gh pr list`, 2026-12-14); the last published release
+is `v0.4.0-beta.4`, 2026-12-13 (`gh release list`). Rewritten on 2026-12-06; on 2026-12-14 this header, the
+paragraph, item 0 (new), item 5, item 7's achievements entry, "How to run things"' build line, "In flight" and
+"Waiting on someone else" were brought to `64ad7221`; items 1 to 4, 6 and 8 onward are as on 2026-12-08 but for
+lines found false.)
 [`STATUS.md`](STATUS.md) says where the project stands. This file is what to
 pick up, how, and the traps already paid for. It **points at evidence rather
 than restating it**.
@@ -18,33 +20,71 @@ the investigation docs; anything durable moves to `STATUS.md`.
 ## Where things stand in one paragraph
 
 **10,088 functions are ours in the exe host, 10,087 in a hosted run** (the game's own code is all ours since PR #43;
-last recorded at `a7c7a9e5`, [`STATUS.md`](STATUS.md) "Where we are"; not measured since). **`main` is `7c8a2348`**
-(PR #355, merged 2026-12-10); no pull request is open. **Since the last pass (`main` `8850851a`, PR #334, 2026-12-08)
-`main` took** the Android round (PR #335, merged 2026-12-08 before the owner's play, at the owner's word; item 5); the
-achievements round (PRs #338, #340, #345, #346, #348, #349: the launcher's setting, Recomp Achievements' events and
-list, Ranked runs and four leaderboards (DIV-0255), and RetroAchievements' client in casual mode for a US-disc install;
-item 7); RecompLauncher's session on Android (PR #350); a release build of the app with no lint (PR #347); logs that name
-no account and no full path (PR #344); the ARM64 Linux tarball in the release (PR #343); the README's links to the site
-and its wiki (PRs #341, #342); CI's Gradle cache (PR #339); an `os_tests` fix (PR #337); the Android release job's docs
-(PR #336); the beta.3 notes (PR #351); R3 proven (PR #353); `rest_1g`'s rod record (PR #352); the fix for beta.3's
-64-bit wide start (PR #354); and the Linux ELF's recipe quit and four-width check (PR #355) (`gh pr list --state
-merged`, 2026-12-11). [`STATUS.md`](STATUS.md) has a line for most of them. **Releases**, all pre-releases:
-`v0.1.0-beta.1` (2026-11-09), `v0.1.0-beta.2` (2026-11-24), `v0.1.1-beta.2` (2026-11-28), **`v0.3.0-beta.3`**
-(tagged at `402ee11e`, the PR #351 merge; release run 48455381930 passed every job, made the APK and the aarch64
-tarball on a tag's run for the first time, and proved R3, item 1) and **`v0.3.1-beta.3`** (PR #354, a fix release),
-both published 2026-12-10. `v0.1.2-beta.2` was never tagged; its fixes went out in beta.3. **What is scheduled**
-(the owner's calls): the next release carries Android cloud saves through our own save door (IDEAS I78, 2026-12-09;
-item 5). I78 says "v0.3.1", but that number went to the fix release of 2026-12-10, so the next one's number is the
-owner's: a fix release is `v0.3.2-beta.3`, a beta `v0.4.0-beta.4` ([`releases/README.md`](releases/README.md)
-"Versions"). Achievements' stage D, the pop-ups in the game, is planned (2026-12-11, [`achievements-round.md`](achievements-round.md)
-section 5; item 7) and not given a place in the order. The native macOS build (IDEAS I73) goes in a later beta or in
-1.0 (the owner, 2026-12-07); then 1.0 (item 5 says what it holds). **The order of 2026-12-04 is spent:** stage D, the
-x87 rewrite and the ARM64 Linux round are done (items 1, 3, 4), and beta.3 shipped Android without macOS, as the owner
-decided on 2026-12-07. The open issues are #109 (a randomizer), #292 (Android) and #313 (achievements) (`gh issue
-list`, 2026-12-11). Owed throughout: the owner's play, eye and ear ([`owner-review.md`](owner-review.md)); 1.0 needs
-that backlog worked through.
+last recorded at `a7c7a9e5`, [`STATUS.md`](STATUS.md) "Where we are"; not measured since). **`main` is `726dc3fa`**
+(PR #367, merged 2026-12-14); no pull request is open. **The branch `recomplauncher/round`** (tip `64ad7221`,
+unpushed) is `main` with the RecompLauncher round's waves L0 to L2 merged on top: on the branch, not in `main` yet,
+and not released (item 0). **Since the last pass (`main` `7c8a2348`, PR #355, 2026-12-11) `main` took**
+achievements' stage D, the notices on the window with their badges, their sound and their corner setting (PRs #359,
+#361, and #362 and #363 by way of #364; DIV-0256, DIV-0257; item 7); the Config screen's QoL and Cheat pages and
+seven settings rows on RecompLauncher's page (PR #360; DIV-0258); a fix of the music tick trace and SDL built
+without warnings (PR #357); and docs: stage D's plan (PR #356), the session notes moved out of one machine's memory
+into [`session-practice.md`](session-practice.md) and fourteen docs (PR #358), ROM Editor 2.2a and the data-map
+proposal (PR #365, IDEAS I80), the macOS round staged (PR #366) and the RecompLauncher round staged (PR #367)
+(`gh pr view`, 2026-12-14). [`STATUS.md`](STATUS.md) has a line for each. **Releases**, all pre-releases:
+`v0.1.0-beta.1` (2026-11-09), `v0.1.0-beta.2` (2026-11-24), `v0.1.1-beta.2` (2026-11-28), `v0.3.0-beta.3` (tagged at
+`402ee11e`; release run 48455381930 proved R3, item 1), `v0.3.1-beta.3` (PR #354, a fix release), both 2026-12-10,
+and **`v0.4.0-beta.4`** (2026-12-13, tagged at `f9cb20c3`, the PR #364 merge; release run 49075898884 passed every
+job). `v0.1.2-beta.2` was never tagged; its fixes went out in beta.3. **What is scheduled** (the owner's call 14 of
+the RecompLauncher round, 2026-12-13): that round goes out in a **0.4.1** release, not cut; **the native macOS build
+waits for 1.0** (item 5). Achievements' stage D is merged and released (item 7). **The order of 2026-12-04 is
+spent:** stage D, the x87 rewrite and the ARM64 Linux round are done (items 1, 3, 4), and beta.3 shipped Android
+without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a randomizer) and #292 (Android); #313
+(achievements) closed on 2026-12-13 (`gh issue list`, 2026-12-14). Owed throughout: the owner's play, eye and ear
+([`owner-review.md`](owner-review.md)); 1.0 needs that backlog worked through.
 
 ## Pick up here
+
+0. **The RecompLauncher round: waves L0 to L2 are merged on the branch `recomplauncher/round` (tip `64ad7221`,
+   unpushed); not in `main` yet, and not released. It is for a 0.4.1 release that is not cut.** The outline and
+   each lane's record are [`recomplauncher-round.md`](recomplauncher-round.md) ("L0-n as run" to "L2-m and L2-a as
+   run"); the file is [`recomplauncher.md`](recomplauncher.md); the door is
+   [`android-save-door.md`](android-save-door.md); the ledger entries are DIV-0259 to DIV-0263. **A gate ran on the merged tip** (the round doc, "The gate on the
+   merged tip": the builds at both Windows widths, Linux and Android, CI's steps, 0 game objects moved, the ten
+   routes hash-equal to `main` at 64 bits, Easy Setup then Play under RecompLauncher on Linux). It found that a
+   refusal of our launcher was silent under RecompLauncher; **that is fixed** (DIV-0263: exit 30 or 31 and
+   `bof3x-launcher.log`; "The silent refusal, as fixed"). The gate's other two options, a fall-back language
+   and another default on the language row, are not built and are the owner's call.
+   [`STATUS.md`](STATUS.md) has the paragraph. **What the branch holds:** the 64-bit Windows zip is the players'
+   default and the 32-bit zip is `bof3x-<v>-win-x86.zip`; `recomplauncher.json` has `inputs`, `prepare`, `system`,
+   `retroachievements`, `saves` (the saves alone), `looks` and `exit_codes`, and `tools/recomplauncher_check.py`
+   holds it to RecompLauncher's schema in `checks.yml`; `bof3x-launcher --prepare --copy=<path>`, the setup step
+   with no window (DIV-0260); Big Picture (DIV-0261); the "now playing" line (DIV-0262); the Android save door
+   (DIV-0259), built from a description by an agent that never saw RecompLauncher's code and tested on the
+   emulators at API 35, 29 and 26 with a test caller of ours, **not yet met by the real RecompLauncher**. The home's
+   move to `{data}` (L2-h) is dropped from this round to the macOS round (L0-w, W.3 item 7).
+   **Next:** wave L3 (the round doc, section 3): the proofs on the
+   owner's machines (L3-p), the 0.4.1 release and its notes (L3-r: the notes say the rename to players,
+   [`releases/README.md`](releases/README.md) step 1), the docs (L3-d), the owner's page (L3-o). The owner's rows
+   are in [`owner-review.md`](owner-review.md), "2026-12-14".
+   **The owner's open calls** (each points at its section):
+   - **Shared saves between the phone and a PC** (call 7, `android_saves_shared`): the door is built for layout A,
+     no sharing; layout B, sixteen places on both sides, is one function's change
+     ([`android-save-door.md`](android-save-door.md) 3 and 7.2).
+   - **A restore while the game is paused in the background** (the door's question 7.7.3): writes are refused only
+     while the game's activity is started; a restore under a game alive in the background is taken, and its save
+     menu shows the old slots until it lists the folder again (7.4).
+   - **Key rotation** (question 7.7.2): the door takes RecompLauncher's current signer alone; a rotated key would
+     need its new digest, or a check through the key's lineage.
+   - **Defaults built without an answer, each reversible** (the round doc's "The calls this lane decided" under
+     "L1 as run", and "The calls defaulted, and how to reverse each" under "L2-m and L2-a as run"): Big Picture
+     skips our window and starts full screen (call 5); the "now playing" line's words (call 6); `looks.allowed:
+     false` (call 10); the README badge (call 11); no Android TV (call 13).
+   - **Two setup choices** ("L2-p as run", section 7): "Verified Copies" by the discs' serials (`check.ids`) and not
+     by `dumps`, since RecompLauncher would read the `.cue` sheet as the dump; a `.bin` given alone is refused with
+     a sentence that asks for the `.cue`.
+   **Not verified** (each lane's list): nothing of the round under RecompLauncher on Windows; the release workflow
+   with the new names and the delete step on `latest`; a PC or PSP copy through the setup step; Big Picture under
+   RecompLauncher's own mode; the line on a profile.
 
 1. **The wide-image round's stage D: every 64-bit build based. Done: merged as PR #320 (`d25140cc`, 2026-12-05,
    `gh pr view 320`), with Y2b in it (`65e12eb9`).** [`wide-image-stage-d.md`](wide-image-stage-d.md) is in `main`
@@ -132,20 +172,25 @@ that backlog worked through.
    play of 2026-12-09 covers it; **(b)** without the owner: the ten routes under `BOF3X_D3D11=OFF` on Linux against
    the Linux references (N0-d); a CI step for `BOF3X_D3D11=OFF` and one for the Android list's `--check`; an Android
    host for `tools/input_run.py`; the routes and takes again on an APK of the tip; **(c)** the player's page, not
-   written (3, wave N3); **(d)** Android cloud saves (IDEAS I78, scheduled for the next release): our own save door,
-   a content provider that answers RecompLauncher alone. Its first step is the door's request protocol, from
-   RecompLauncher's docs or its author, **never from their GPL-3.0 `RecompSaveDoor.java`** (I78 "Not their file";
-   [`LICENSING.md`](LICENSING.md) 4); nothing is built. **Trap:** the emulator's `-gpu swiftshader_indirect` ends or
+   written (3, wave N3); **(d)** Android cloud saves (IDEAS I78): our own save door is built on the branch
+   `recomplauncher/round` (DIV-0259, item 0), from a description of RecompLauncher's client
+   ([`android-save-door.md`](android-save-door.md)), **never from their GPL-3.0 `RecompSaveDoor.java`** (I78 "Not
+   their file"; [`LICENSING.md`](LICENSING.md) 4); its proof with the real RecompLauncher is the owner's, on the
+   Switch. **Trap:** the emulator's `-gpu swiftshader_indirect` ends or
    hangs the emulator at the first movie's draw; the game's runs use `-gpu host` with no window (11.3, 14.7).
    **Calls that stand:** handhelds with physical controls first, no touch layer; phone apps after 1.0 (PR #320, call
    5); the engine as a `.so` in SDL's Android project, a sideloaded APK; API 26 the least version, Android 10 the
    supported floor ([`android-round.md`](android-round.md) section 6).
-   **Then native macOS ARM64 (IDEAS I73), in a later beta or in 1.0.** ARM64 macOS refuses a `__PAGEZERO` below
-   4 GB, so it needs the based image ([`platform-probes.md`](platform-probes.md)), which every 64-bit build now is
-   (item 1); the window probe passes there (stage A). It shares the ARM64 round's waves A1 to A3 but for the host (a
-   Mach-O, its start-up, its signal context) and the renderer (Metal by SDL's GPU API, the SDL GPU round's S5, item
-   6); no outline is written ([`arm64-linux-round.md`](arm64-linux-round.md) section 4; its call 4, "read I73's
-   host needs when A2 has run", is not done). **macOS betas ship ad-hoc signed, not notarised** (stage D doc 7, call
+   **Then native macOS ARM64 (IDEAS I73), for 1.0** (the owner, 2026-12-13: the RecompLauncher round's 0.4.1 goes
+   first, "and then macOS waits for 1.0"; [`recomplauncher-round.md`](recomplauncher-round.md) 6, call 14). ARM64
+   macOS refuses a `__PAGEZERO` below 4 GB, so it needs the based image ([`platform-probes.md`](platform-probes.md)),
+   which every 64-bit build now is (item 1); the window probe passes there (stage A). The outline is
+   [`macos-round.md`](macos-round.md) (PR #366, staged 2026-12-13): ARM64 only, Metal by SDL's GPU API, macOS 15 the
+   least version, Apple silicon alone to start; eighteen seams, seven proofs, waves M0 to M3, nine of eleven calls
+   open. **Wave M0 ran on 2026-12-14** on the branch `macos/m0-work` (pushed, no pull request, not merged), on
+   GitHub's `macos-15` runner and the desktop; its findings are only on that branch: `git show
+   macos/m0-work:docs/macos-round.md`, "Wave M0 as run" (among them the compile list, 844 of 859 files). The waves
+   after M0 wait for 1.0's turn. **macOS betas ship ad-hoc signed, not notarised** (stage D doc 7, call
    6); whether the window needs a hardened-runtime entitlement is not checked. The owner has a Mac to test on
    ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) section 6, call 8). The release routine is
    [`releases/README.md`](releases/README.md). **What 1.0 holds** (stage D doc 7, call 6): the
@@ -221,27 +266,28 @@ that backlog worked through.
      added by hand on the Mods tab ([`image-layer-round.md`](image-layer-round.md) 6a); IDEAS I58's next step, EMI patch
      mods; issue #109 (a randomizer): nothing staged, the `table-edit` kind (DIV-0213) the likely base; issue #313
      (achievements): its own entry below.
-   - **Achievements (IDEAS I76, issue #313).** The plan is [`achievements-round.md`](achievements-round.md); what is
-     built is in [`achievements-recomp.md`](achievements-recomp.md) (Recomp Achievements, Ranked, the boards) and
+   - **Achievements (IDEAS I76, issue #313, closed 2026-12-13).** The plan is
+     [`achievements-round.md`](achievements-round.md); what is built is in
+     [`achievements-recomp.md`](achievements-recomp.md) (Recomp Achievements, Ranked, the boards) and
      [`retroachievements-feasibility.md`](retroachievements-feasibility.md) (RA). **In `main`:** the launcher's
      `achievements=none|retroachievements|recomp` setting and Recomp Achievements' game side (PR #338); every address
      of RA's set 11269 paired to the PC, the RA choice open only for a US-disc build (PR #340); 160 event names, with
      `tools/achievements/list.json` held to them by `check_list.py` in CI, Ranked runs (DIV-0255) and four
      leaderboards (PRs #345, #346); Ranked turns off the extras that change play and the mods of more than text (PR
-     #349); RetroAchievements' client in casual mode, with the sign-in on the launcher's page (PR #348).
-     `recomplauncher.json` is in the release (PR #314). **Seen live (2026-12-09, the owner):** a ranked New Game under
+     #349); RetroAchievements' client in casual mode, with the sign-in on the launcher's page (PR #348); **stage D,
+     the notices on the window** (achievements-round.md 5, "D-1 as built" to "D-4 as built"): the queue, the draw
+     step on both renderers and the badges fetched during play (PR #359, DIV-0256), the card's drum of the
+     PlayStation's bank `BGM013`, silent with no PlayStation bank (PR #361, DIV-0257), and `notices=`, a corner or
+     off, behind the Achievements page's **Configure...** (PR #362 by way of #364); all released in
+     `v0.4.0-beta.4`. `recomplauncher.json` is in the release (PR #314). **Seen live:** a ranked New Game under
      RecompLauncher sent `fight_won_1`, `fight_won_4`, `fight_won_6` and `chapter_1`, and an unlock showed in
-     RecompLauncher (achievements-recomp.md 3f); RA unlock 106960 reached the owner's account page
-     (achievements-round.md 4; the other 98 rules have no live proof). **Next:** stage D, the pop-ups in the game and
-     the badges fetched at the sign-in (achievements-round.md 5, planned 2026-12-11). Steps D-1, the notice queue, and D-2, the
-     draw step (DIV-0256), are in `main` (PR #359, 2026-12-12; "D-1 as built" and "D-2 as
-     built" there): cards, lines and marks on the window on both renderers. Step D-3, the badges, is in `main`
-     with them ("D-3 as built"): the game fetches them in the background during play (the
-     owner's call that day; a set's load starts an RA session, so the account run fetches nothing), a star until a
-     file is there. Step D-5, the sound (DIV-0257), is built on branch `feat/notice-sound` (2026-12-12, not merged;
-     "D-5 as built"): a drum of the PlayStation's bank `BGM013` played high when a card comes on, silent with no
-     PlayStation bank. **Seen in the owner's play (2026-12-12):** the badge path with a real account, six unlocks' cards, the sound. **D-4, the setting (`notices=`: a corner or off), is built** on branch `feat/notice-setting` (on top of `feat/notice-sound`), not merged; its page is not looked at on screen. Next: the hub's "now playing" text (`rl_ach_presence`). **Not run:** a quickload's Casual mark, the cheats check (achievements-recomp.md 6); the
-     hub's "now playing" text (`rl_ach_presence`, 3e) is not built. **Traps:** RA's set is keyed to the US disc, the
+     RecompLauncher (2026-12-09, the owner; achievements-recomp.md 3f); RA unlock 106960 reached the owner's account
+     page (2026-12-09; achievements-round.md 4; the other 98 rules have no live proof); in the owner's play of
+     2026-12-12 (the 32-bit build, a real account), 194 badges fetched and six unlocks' cards with their badges and
+     the sound (achievements-round.md "D-5 as built"). **On the branch `recomplauncher/round`, not in `main` yet:**
+     the hub's "now playing" line (`rl_ach_presence`, DIV-0262, item 0), seen in Test Mode only. **Not run:** a
+     quickload's Casual mark, the cheats check (achievements-recomp.md 6); the notices on Linux and Android on screen;
+     the `notices=` page looked at on screen, and the setting in play. **Traps:** RA's set is keyed to the US disc, the
      sibling's PSX names to the JP disc (feasibility doc 8a); the CD watchdog's constant must not be 0 (9g); the gift
      shop achievement compares the item name's text bytes (9f).
 
@@ -391,7 +437,9 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
 
 - **Build:** `cmake --preset i686 && cmake --build build` - llvm-mingw's `i686-w64-mingw32-clang++` (the `retcomm`
   toolchain under `~/.local/share`), **not** MSYS2's. The first configure fetches SDL3 (network). The 64-bit
-  developer build: `cmake --preset x86_64 && cmake --build build-x86_64` (exe host only;
+  build: `cmake --preset x86_64 && cmake --build build-x86_64` (exe host only; the players' default since the
+  owner's call of 2026-12-13, on the branch `recomplauncher/round` the release's `-win-x64.zip` beside the 32-bit
+  `-win-x86.zip`, item 0;
   [`x64-build-round.md`](x64-build-round.md)). Since stage D (item 1) both 64-bit presets build the based image
   ([`based-image-design.md`](based-image-design.md)); `x86_64-based` and `linux-x86_64-based` are gone, and a 64-bit
   tree configured with `BOF3X_BASED` OFF is refused. The Linux ELF: `linux-x86_64`, in the WSL or on the laptop
@@ -496,27 +544,29 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
 
 ## In flight / uncommitted
 
-- **Open pull requests (2026-12-11, `gh pr list`):** none.
+- **Open pull requests (2026-12-14, `gh pr list`):** none.
 - **Branches with patches not in `main`** (`git cherry origin/main <branch>` over every local branch and every branch
-  on `origin`, 2026-12-11; the DCO rewrite makes an ancestry check useless, Traps): on `origin`, `arm64/pi-taskstack`
-  (one commit, the Pi's own task-switch probe; not merged: the round kept A1-t's rewrite of the same file); local
-  only: `gameplay/angel-tower-skip` (one commit, 2026-10-27, the Angel Tower skip measured and unexplained, IDEAS I32
-  P1; held, not for merge), `docs/linux-laptop-catalog` (one commit, 2026-11-26, what only the Linux laptop can run;
-  unpushed on purpose, offered when Linux checks come up), `render/vulkan-toggle-v0` (one commit, 2026-11-18, the V0
-  probe of DXVK against Microsoft's Direct3D 11 on Windows), `docs/ra-notices-plan` (2026-12-11, stage D's plan
-  and this pass, until its pull request). Every other branch has nothing outside `main`, the branches of PRs #335 to
-  #355 on `origin` included (they can be deleted from `origin`; the owner's call). `docs/idea-android` and `docs/idea-android-switch` were deleted from `origin` on 2026-12-06
+  on `origin`, 2026-12-14; the DCO rewrite makes an ancestry check useless, Traps): **`recomplauncher/round`** (local,
+  unpushed; item 0), and its lanes `rl/l0-read`, `rl/l0-census`, `rl/l0-tab`, `rl/door-read`, `rl/l1`, `rl/l2-s`,
+  `rl/l2-p`, `rl/l2-ma`, each with nothing outside that branch (`git cherry recomplauncher/round <lane>`), and two
+  branches on top of it, `rl/gate` (the round's gate) and `rl/docs` (this pass); **`macos/m0-work`** (on `origin`,
+  six commits, no pull request; item 5); on `origin`, `arm64/pi-taskstack` (one commit, the Pi's own task-switch
+  probe; not merged: the round kept A1-t's rewrite of the same file); local only: `gameplay/angel-tower-skip` (one
+  commit, 2026-10-27, the Angel Tower skip measured and unexplained, IDEAS I32 P1; held, not for merge),
+  `docs/linux-laptop-catalog` (one commit, 2026-11-26, what only the Linux laptop can run; unpushed on purpose,
+  offered when Linux checks come up), `render/vulkan-toggle-v0` (one commit, 2026-11-18, the V0 probe of DXVK
+  against Microsoft's Direct3D 11 on Windows). Every other branch has nothing outside `main`, the branches of PRs
+  #356 to #367 included. `docs/idea-android` and `docs/idea-android-switch` were deleted from `origin` on 2026-12-06
   at the owner's word; IDEAS I75's device note keeps what they said. Branches that live only on the Linux laptop or
   the Pi are not verified from the desktop.
-- **Worktrees:** `git worktree list` holds 120 on 2026-12-11, the main checkout included (99 on 2026-12-07). The 21 made
-  since are not sorted; this pass's is `.claude\worktrees\ra-notices`. On 2026-12-07 the 99 were on merged branches or
-  detached heads, removable once their scratch is read: the ARM64 round's under `D:\bof3x-runs\arm64\` (`rtip` on `arm64/round`, `base` detached at
-  `94537475`, each unit's scratch folder beside them), the x87 round's 23 under `D:\bof3x-runs\x87\`, stage D's 17 under `D:\bof3x-runs\sd\`, stages B and
-  C's under `sb2\` and `sc\`, `sbn\wt`, `y2d-recipe`, `C:\Users\kerok\Documents\GitHub\bof3pc-*` (stage D, the
-  2026-12-04 truth pass, the Shisu read, the SDL GPU review) and `.claude\worktrees\*`; `D:\bof3x-runs\lxcat` holds
-  `docs/linux-laptop-catalog`. The scratch roots under `D:\bof3x-runs\` and `C:\Users\kerok\bof3x-runs\` are
-  game-derived and the owner's to delete; `D:\bof3x-runs\discs` (the seven discs extracted), `i130`, `orig6` and
-  `frost` are kept.
+- **Worktrees:** `git worktree list` holds 20 on 2026-12-14, the main checkout included (120 on 2026-12-11; the
+  merged rounds' worktrees are gone, and when is not recorded here). Beside the main checkout: the RecompLauncher
+  round's lanes, its gate and this pass under `.claude\worktrees\rl-*`, with `D:\bof3x-runs\rl0\gate\base` and
+  `D:\bof3x-runs\rl0\l2p\base` (detached at `726dc3fa` and `1266f191`); `.claude\worktrees\ach-round`,
+  `memory-sort`, `notice-setting` and `rl-settings` on branches merged since; `D:\bof3x-runs\macos\m0` on
+  `macos/m0-work`; `D:\bof3x-runs\lxcat` on `docs/linux-laptop-catalog`. The scratch roots under `D:\bof3x-runs\`
+  and `C:\Users\kerok\bof3x-runs\` are game-derived and the owner's to delete; `D:\bof3x-runs\discs` (the seven
+  discs extracted), `i130`, `orig6` and `frost` are kept.
 - **The save editor's next steps** (talked about 2026-11-10; [`save-editor.md`](save-editor.md),
   [`save-editor-spec.md`](save-editor-spec.md) 16): the knowledge map for the link lists (IDEAS I58); names still
   missing or doubtful (72 of 200 areas had no name on 2026-11-10, before PR #287 named 40 more; rows of
@@ -541,7 +591,9 @@ Local only, gitignored, worth keeping:
 
 ## Traps already paid for
 
-_One line each, with a pointer. Add when something costs more than an hour._
+_One line each, with a pointer. Add when something costs more than an hour. The methods and traps moved out of
+session notes on 2026-12-11 (PR #358) are [`session-practice.md`](session-practice.md), which points back here where a
+trap is already listed._
 
 - **A unit that adds a cast runs `width_census.py --check` before its push** (2026-12-03, PR #316's comments): WC2-s
   added three census rows and the merge failed the check; `reloc_census.py --check` failed on the round tip the same
@@ -914,14 +966,16 @@ _One line each, with a pointer. Add when something costs more than an hour._
 
 ## Waiting on someone else
 
-- **The owner:** proof 5 of the Android round (item 5); the next release's number (the paragraph); the calls the x87
-  round left (item 3: the harness's random stream);
+- **The owner:** proof 5 of the Android round (item 5); the RecompLauncher round's proofs on the owner's machines
+  (RecompLauncher on Windows, and the save door against the real RecompLauncher on the Switch) and its open calls
+  (item 0); the calls the x87 round left (item 3: the harness's random stream);
   [`owner-review.md`](owner-review.md) - its sections from
   the newest, then the older eye, ear and play checks and open calls; 1.0 needs that backlog worked through.
 - **frost (raulcorreia7):** the Linux round's people's checks on his machine (D3: tier 1's rows 5, 7 and 9 to 12 under
   Proton, [`linux-round.md`](linux-round.md) 2c).
 - **Testers:** discussion #291's AYN Odin 2 Portal owner for the Android handheld (item 5); the owner's own Mac for macOS
   (item 5).
-- **RecompLauncher's author:** the save door's request protocol and RecompLauncher's signing certificate, for IDEAS
-  I78 (item 5), unless its docs give them.
+- **RecompLauncher's author:** nothing at present. The save door's protocol was read from RecompLauncher's client code
+  for the facts, and its signing certificate measured from its release APK (2026-12-14,
+  [`android-save-door.md`](android-save-door.md) 1 and 4); what their own door does is left unread (its section 6).
 - **TheRealBiggs** - not yet contacted ([`STATUS.md`](STATUS.md) obligations).

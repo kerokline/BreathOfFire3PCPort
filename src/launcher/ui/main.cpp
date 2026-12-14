@@ -35,12 +35,32 @@
 // --set and --list change one setting in bof3x.ini or show the settings, and
 // stop: no window, no game (the launcher with no window of stage P0 had them).
 //
+// --prepare is RecompLauncher's setup step (recomplauncher.json's `prepare`,
+// launcher/ui/prepare.h): no window, no question and no game. It adds the
+// player's copy (--copy=<path>, one argument; or --copy <path>) to the home's
+// sources.toml, builds the install with the importer as the Sources page does,
+// prints `progress` lines, and ends with a code of prepare.h. --copy is not
+// --game: --game names the install's game folder, --copy the player's copy.
+//
 // A refusal (StartDie) is said on stderr and ends the launcher with exit code
 // 1. It is also shown in a message box, but only where a player can be looking
 // and no script waits (docs/HANDOFF.md, Traps): not under --check, not under
 // --no-config, not under a self-test, and not when stdout and stderr both go
 // to a file or a pipe (os/process.h OutputRedirected). That covers a failed
 // hand-over to the developer launcher in a scripted run.
+//
+// Under RecompLauncher (RECOMPLAUNCHER set; the start to play, not --check,
+// --prepare, --set or --list) a refusal ends with another code (DIV-0263):
+// RecompLauncher sends our output to a file of its own, so no box opens, and
+// it reads exit code 1 as the game's normal close ("ok" in
+// recomplauncher.json), so a refusal that ended 1 showed the player nothing.
+// There a refusal also writes its sentence to
+// bof3x-launcher.log beside the launcher (the folder RecompLauncher's "Open
+// the log folder" opens, paths written short as in bof3x.log), and ends with
+// 31 when bof3x.ini names a language that the install does not hold, else 30
+// (launcher/start.h). recomplauncher.json's exit_codes give each its
+// sentence, which RecompLauncher shows in its window. A normal close of the
+// game still ends with the game's own code.
 //
 // The start with the window, as launcher.cpp's was (its lines 418-500): the game folder found, the
 // settings read (launcher/start.h), then the Sources page first when there is
@@ -116,6 +136,7 @@
 // Its arguments are UTF-8 on both systems (SDL's main). The texts are the
 // player's (CLAUDE.md, ASD-STE100).
 #include "common/home.h"
+#include "common/log_paths.h"
 #include "input/bindings.h"
 #include "input/key_sdl.h"
 #include "launcher/config.h"
@@ -123,6 +144,7 @@
 #include "launcher/start.h"
 #include "launcher/ui/frame.h"
 #include "launcher/ui/pages.h"
+#include "launcher/ui/prepare.h"
 #include "launcher/ui/tool_run.h"
 #include "launcher/ui/ui.h"
 
@@ -135,8 +157,11 @@
 
 #include <SDL3/SDL_main.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <ctime>
 #include <cwchar>
 #include <filesystem>
 #include <initializer_list>
@@ -155,6 +180,7 @@ const char kUsage[] =
     "usage: bof3x-launcher [--game <folder>] [--config|--no-config] [--host exe|bof3] [--scale <number>]\n"
     "                      [--script <steps>] [-- <arguments for the game>]\n"
     "       bof3x-launcher [--game <folder>] [--set <key>=<value>]... [--list]\n"
+    "       bof3x-launcher --prepare [--copy=<file or folder>]\n"
     "       bof3x-launcher --check [--start] [--ini <file>] [--game <folder>] [--save <file>] [--script <steps>]\n"
     "                      [--page <name>] [--sub <n>] [--sheet <n>] [--keys <list>] [--capture <file.png>]\n"
     "                      [--scale <number>]\n"
@@ -167,6 +193,10 @@ const char kUsage[] =
     "                        launcher (bof3x-launcher-dev.exe) starts on Windows.\n"
     "  --set <key>=<value>   Changes one setting in bof3x.ini, then stops. You can use --set more than one time.\n"
     "  --list                Shows the settings in bof3x.ini, then stops.\n"
+    "  --prepare             Sets up the game from your copy with no window, then stops. RecompLauncher uses it.\n"
+    "  --copy=<path>         With --prepare: your copy of the game. It is the PC game folder, its CD's .iso, a .zip,\n"
+    "                        a PlayStation disc's .cue or a PSP disc's .iso. Without it, the setup uses the copies\n"
+    "                        that the install has already.\n"
     "  --scale <number>      The size of the window: 1 is 640 x 480. Without it, the launcher uses the scale of the display.\n"
     "  --check               Shows no window and starts no game. Use it to check a page.\n"
     "  --start               With --check: first do the start of the window (find the game, read --ini, the Sources\n"
@@ -189,6 +219,7 @@ const char kUsage[] =
 bool g_window_open = false;
 bool g_check = false;        // --check: no window, message, question or picker on the screen
 bool g_no_box = false;       // a refusal shows no message box (the rule in the header above)
+bool g_recomp_codes = false; // RecompLauncher's play start: a refusal ends 30 or 31 and writes bof3x-launcher.log (DIV-0263)
 std::string g_banner_font;   // --banner-font
 double g_scale = 0;          // --scale
 std::string g_samples;       // --samples (stage P5)
@@ -492,9 +523,16 @@ struct Session {
                 return;
             }
         }
-        if (want_window == 1 || (want_window == -1 && cfg.show_launcher)) {
+        // DIV-0261: under RecompLauncher's Big Picture the window does not
+        // open when the install is ready, whatever show_launcher says; --config
+        // still opens it. No install and a stale install opened their pages above.
+        const bool big_picture = bof3x::StartRecompMode() == bof3x::RecompMode::kBigPicture;
+        if (want_window == 1 || (want_window == -1 && cfg.show_launcher && !big_picture)) {
             ShowWindow();
         } else {
+            if (big_picture && want_window == -1 && cfg.show_launcher)
+                bof3x::StartSay(L"RecompLauncher's Big Picture: the settings window does not open (show_launcher=1 "
+                                L"in bof3x.ini does not change)\n");
             phase = Phase::kNoWindow;   // the settings as they are: no page is opened
             // Nothing is saved, with one exception (DIV-0102 as amended
             // 2026-12-12): under show_launcher=0 a language that the start
@@ -729,11 +767,68 @@ int Check(const std::wstring& game_dir, const std::string& ini, const std::strin
 
 }  // namespace
 
+namespace {
+
+// DIV-0263: a refusal under RecompLauncher, as bof3x-launcher.log beside this
+// launcher, made anew each time: its folder ({install}) is the manifest's
+// folders.logs, which RecompLauncher opens for "Open the log folder", shows
+// the newest log of when the game ends with an error, and sends the end of
+// with a report. So the folders are written short as in bof3x.log
+// (docs/log-paths.md): this launcher's folder as {install}, the user's folder
+// as ~; BOF3X_LOG_PATHS=full leaves them whole. Not StartOwnDirectory, which
+// can itself refuse: a refusal that cannot find the folder writes no file.
+void WriteRefusalLog(const std::wstring& message, int code) {
+    std::string self;
+    if (!bof3::os::ExecutablePath(&self)) return;
+    const std::size_t cut = self.find_last_of("\\/");
+    if (cut == std::string::npos) return;
+    const std::string own = self.substr(0, cut);
+    std::vector<std::pair<std::string, std::string>> rules;
+    char mode[16];
+    const std::uint32_t got = bof3::os::GetEnv("BOF3X_LOG_PATHS", mode, sizeof mode);
+    if (!(got == 4 && std::memcmp(mode, "full", 4) == 0)) {
+        rules.emplace_back(own, "{install}");
+        char user[1024];
+#if defined(_WIN32)
+        const std::uint32_t n = bof3::os::GetEnv("USERPROFILE", user, sizeof user);
+#else
+        const std::uint32_t n = bof3::os::GetEnv("HOME", user, sizeof user);
+#endif
+        if (n > 0 && n < sizeof user) rules.emplace_back(std::string(user, n), "~");
+        for (auto& r : rules)
+            while (r.first.size() > 3 && (r.first.back() == '\\' || r.first.back() == '/')) r.first.pop_back();
+        std::stable_sort(rules.begin(), rules.end(),
+                         [](const auto& a, const auto& b) { return a.first.size() > b.first.size(); });
+    }
+    std::vector<bof3::PathRule> r;
+    for (const auto& [from, to] : rules) r.push_back({from.c_str(), from.size(), to.c_str(), to.size()});
+    std::string text = bof3::os::ToUtf8(message.c_str());
+    text.resize(bof3::ShortenPaths(text.data(), text.size(), r.data(), r.size()));
+    char when[32] = "";
+    const std::time_t now = std::time(nullptr);
+    if (const std::tm* t = std::localtime(&now)) std::strftime(when, sizeof when, "%Y-%m-%d %H:%M:%S", t);
+    const std::string head = std::string("bof3x-launcher, ") + when + ": the game did not start (exit code " +
+                             std::to_string(code) + "). The reason:\n\n";
+    const std::string tail = rules.empty() ? "\n" : "\n\n(Paths shown short: {install} is this log's folder, ~ is the user's folder.)\n";
+    const std::wstring path = bof3::os::ToWide(own.c_str()) + bof3x::StartSep(L"\\bof3x-launcher.log");
+    if (!bof3::os::WriteWholeW(path, head + text + tail))
+        bof3::os::PrintW(stderr, L"bof3x-launcher: cannot write " + path + L"\n");
+}
+
+}  // namespace
+
 // The start's refusals (launcher/start.h): on stderr, and in a message box
 // only where no script waits for the launcher (g_no_box, the header's rule).
-[[noreturn]] void bof3x::StartDie(const std::wstring& message) {
+// Exit code 1; under RecompLauncher 30 or 31, with bof3x-launcher.log (the
+// header's rule, DIV-0263).
+[[noreturn]] void bof3x::StartDie(const std::wstring& message, StartRefusal kind) {
     bof3::os::PrintW(stderr, L"bof3x-launcher: " + message + L"\n");
     if (!g_check && !g_no_box) ui::Message(kTitle, bof3::os::ToUtf8(message.c_str()).c_str(), true);
+    if (g_recomp_codes) {
+        const int code = kind == StartRefusal::kLanguageHere ? kStartExitLanguage : kStartExitRefused;
+        WriteRefusalLog(message, code);
+        Leave(code);
+    }
     Leave(1);
 }
 
@@ -751,6 +846,9 @@ int main(int argc, char* argv[]) {
     std::vector<std::string> steps;
     std::vector<std::pair<std::string, std::string>> sets;
     bool check = false, start = false, list = false;
+    bool prepare = false, copy_given = false;
+    std::wstring copy;
+    int others = 0;   // arguments that are not --prepare's
     int want_window = -1;   // --config 1, --no-config 0, neither: show_launcher decides
     int host_asked = -1;    // --host: 0 exe, 1 bof3; -1 not given
     int sub = 0, sheet = 0;
@@ -763,6 +861,17 @@ int main(int argc, char* argv[]) {
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         const bool more = i + 1 < argc;
+        if (arg == "--prepare") {
+            prepare = true;
+            continue;
+        }
+        if (arg.compare(0, 7, "--copy=") == 0 || (arg == "--copy" && more)) {
+            if (copy_given) Refuse("--copy can be given one time only.");
+            copy_given = true;
+            copy = bof3::os::ToWide(arg == "--copy" ? argv[++i] : arg.c_str() + 7);
+            continue;
+        }
+        ++others;
         if (arg == "--game" && more) {
             named = bof3::os::ToWide(argv[++i]);
         } else if (arg == "--config") {
@@ -815,6 +924,12 @@ int main(int argc, char* argv[]) {
             Refuse("The argument " + arg + " is not known.");
         }
     }
+    if (copy_given && !prepare) Refuse("--copy is for --prepare. The game folder of the install is --game.");
+    if (prepare) {
+        if (others > 0) Refuse("--prepare takes --copy only.");
+        g_no_box = true;   // the step asks nothing: no message box, ever
+        return ui::PrepareRun(copy, bof3x::StartOwnDirectory() + bof3x::StartSep(L"\\bof3x.ini"));
+    }
     g_check = check;
     // The box rule (the header): no box under --no-config, a self-test, or a script's file or pipe.
     g_no_box = want_window == 0 || bof3x::StartSelfTestOnly() || bof3::os::OutputRedirected();
@@ -850,6 +965,10 @@ int main(int argc, char* argv[]) {
         if (list) List(cfg);
         return 0;
     }
+
+    // DIV-0263: RecompLauncher's start to play (not a check, not --set or
+    // --list) ends a refusal with its own codes and bof3x-launcher.log.
+    g_recomp_codes = bof3x::StartRecompMode() != bof3x::RecompMode::kNone;
 
     if (named.empty()) {
         wchar_t env[1024];
@@ -890,6 +1009,7 @@ int main(int argc, char* argv[]) {
                                         : L" is missing; it belongs next to this launcher."));
     RemoveOldIconFiles(own);
 
+    bof3x::StartRecompSay();   // DIV-0261: RecompLauncher's mode and pad, once
     Session s;
     s.start = true;
     s.want_window = want_window;
@@ -925,7 +1045,10 @@ int main(int argc, char* argv[]) {
         ui::PagesApply(s.pages);
         // DIV-0102: the window's choice of language, under the cache it may have changed.
         std::string why;
-        if (!bof3x::ConfigResolveLanguage(s.game_dir, s.cfg, why)) bof3x::StartDie(bof3x::StartWide(why));
+        bool not_held = false;
+        if (!bof3x::ConfigResolveLanguage(s.game_dir, s.cfg, why, false, &not_held))
+            bof3x::StartDie(bof3x::StartWide(why),
+                            not_held ? bof3x::StartRefusal::kLanguageHere : bof3x::StartRefusal::kGeneral);
         s.Save("play");
     }
 

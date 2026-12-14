@@ -79,6 +79,16 @@ if (!(versionCodeProp.toString() ==~ /[1-9][0-9]{0,8}/)) {
     throw new GradleException("Fatal: bof3x.versionCode is '${versionCodeProp}': a whole number from 1")
 }
 
+// The save door's test caller, for a debug build only (android/doorcaller,
+// docs/android-save-door.md "Our door, as built"):
+//   -Pbof3x.doorTestCaller=<package>:<SHA-256 of its signing certificate, 64 lower-case hex>
+// Without it a debug build's door answers RecompLauncher alone, as a release
+// build's does.
+def doorTestCaller = (project.findProperty('bof3x.doorTestCaller') ?: '').toString()
+if (!doorTestCaller.isEmpty() && !(doorTestCaller ==~ /[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+:[0-9a-f]{64}/)) {
+    throw new GradleException("Fatal: bof3x.doorTestCaller is '${doorTestCaller}': <package>:<64 lower-case hex digits>")
+}
+
 def sdlDir = file(prop('bof3x.sdlDir'))
 def sdlJava = new File(sdlDir, 'android-project/app/src/main/java')
 if (!new File(sdlJava, 'org/libsdl/app/SDLActivity.java').isFile()) {
@@ -190,12 +200,23 @@ android {
             }
         }
     }
+    buildFeatures {
+        buildConfig = true   // the debug build type's DOOR_TEST_CALLER (below)
+    }
     buildTypes {
         release {
             minifyEnabled false
             if (haveReleaseKey) {
                 signingConfig signingConfigs.release
             }
+        }
+        debug {
+            // The save door's test caller (docs/android-save-door.md, "Our
+            // door, as built"; android/doorcaller): the debug build type alone,
+            // and only when this build is given one. The release build type
+            // has no such field, and its src/release Bof3xDoorCallers answers
+            // RecompLauncher alone.
+            buildConfigField "String", "DOOR_TEST_CALLER", "\"${doorTestCaller}\""
         }
     }
     // No lint in a release build. assembleRelease runs lintVital, whose own

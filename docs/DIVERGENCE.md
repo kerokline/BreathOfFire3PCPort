@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 258 entries, DIV-0001..0258, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 263 entries, DIV-0001..0263, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -19894,3 +19894,286 @@ designed in rather than bolted on.
 - **Languages:** en-US, en-150, fr-FR, de-DE
 - **State:** active
 - **Saved state:** unchanged - the page shown is ours, outside the game's memory and in no quicksave; a quickload into the open screen brings the cursor inside the page shown
+
+### RecompLauncher on Android backs up and restores the saves through a door of ours
+
+- **ID:** DIV-0259
+- **Date:** 2026-12-14
+- **Subsystem:** platform (`android/app/src/main/java/org/bof3x/app/Bof3xSaveDoor.java`,
+  `Bof3xDoorCallers.java` of `src/debug` and `src/release`, the game's
+  flavour's `AndroidManifest.xml`, `Bof3xActivity.java` `onStart` /
+  `onStop`; [`android-save-door.md`](android-save-door.md) section 7; IDEAS
+  I78; [`recomplauncher-round.md`](recomplauncher-round.md) unit L2-s)
+- **Tier:** Extension
+- **Original behaviour:** the game's saves are files that the game alone
+  reads and writes; no other program is given them. The Android app had no
+  provider, so RecompLauncher on Android could not back up the saves.
+- **New behaviour:** the Android app holds a content provider,
+  `<application id>.recompsaves`, through which RecompLauncher (package
+  `com.recomplauncher.app` signed by its release key, SHA-256
+  `d8da3307...cace3c5`; every other caller refused, `adb shell` included)
+  lists, reads, replaces and deletes the save files `game/BISLPS00.DAT` ..
+  `BISLPS0F.DAT` and nothing else: not the quicksaves `BISLPS10..1F`, not
+  `BOF3.CFG`, not `DAT/`, `BGM/` or `SND/`. They appear as one save place
+  (layout A). A restore writes each save under `<name>.rl-part` and renames
+  it over the save. While the game's activity is started (on screen, split
+  screen included) the door refuses every write, move and delete and still
+  answers reads: on Android 7 and later SDL runs the game's thread only
+  between the activity's `onStart` and `onStop` (`SDLActivity`,
+  `mHasMultiWindow`), and a paused thread runs no tick (DIV-0254), so no
+  tick reads or writes a save during a restore. A restore while the game is
+  paused in the background is taken; the game's in-game save menu then shows
+  the slots as they were until the game saves or goes through the title's
+  Load ([`save-files.md`](save-files.md) section 3, DIV-0002). No game code
+  changes; a debug build given `-Pbof3x.doorTestCaller` also answers one
+  test caller, a release build never.
+- **Rationale:** the owner's I78 (v0.3.1) and the RecompLauncher round's
+  seam 10: Android cloud saves through RecompLauncher, with a door of our
+  own written from our description of the protocol. The saves alone,
+  because the game folder also holds the install (hundreds of MB) and the
+  quicksaves, which another build refuses (DIV-0145). Writes refused while
+  the game runs because the launcher does not check that the game is
+  closed.
+- **Also in the PSX version?** No.
+- **Verification:** 2026-12-14, the emulators at API 35, 29 and 26, with
+  made-up files of the save names and a test caller of ours
+  (`android/doorcaller`, `run_tests.sh`): every refusal from `adb shell
+  content`, from the test caller signed with another key and from one named
+  `com.recomplauncher.app` under our key; the accepted path (list, sizes,
+  times, reads equal to the files, write and move, a shorter write, delete,
+  a push as the launcher makes it), 59 attacks refused with the folder's
+  hashes unchanged; writes refused and reads answered while the activity was
+  started, taken after Home; the release APK holds no test caller and
+  refused it (API 29). [`android-save-door.md`](android-save-door.md) 7.5.
+  **Not verified:** RecompLauncher itself on a device (its certificate
+  check, a backup and a restore from its screen; the round's
+  done-criterion 5 on the owner's Switch); a restore under the running game
+  with real saves.
+- **Reversible?** No switch. A player who does not use RecompLauncher meets
+  nothing: the door does only what RecompLauncher asks.
+- **Switch:** none
+- **Default:** on
+- **Player:** never - Extension: it acts only on RecompLauncher's backup and restore
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the door copies whole save files and writes no byte that the restored copy did not hold
+
+### RecompLauncher sets the game up from the player's copy, with no window of ours
+
+- **ID:** DIV-0260
+- **Date:** 2026-12-14
+- **Subsystem:** launcher (`src/launcher/ui/prepare.cpp`, the argument in
+  `src/launcher/ui/main.cpp`, the importer's commands shared with the
+  Sources page in `src/launcher/ui/tool_run.cpp`; `recomplauncher.json`'s
+  `inputs`, `prepare` and exit codes 20 to 25;
+  [`recomplauncher-round.md`](recomplauncher-round.md) "L2-p as run")
+- **Tier:** Sensible - platform only: how an install is made, not what the game does
+- **Original behaviour:** the shipped port installs from its CD with its own
+  setup program. This project's launcher makes an install only in its window:
+  the Sources page takes the player's copies and runs `tools/importer.py`
+  (`setup`), and its first run opens before the game when there is no
+  install. Under RecompLauncher, Play started our launcher, and the player
+  gave the copy in our window ([`recomplauncher.md`](recomplauncher.md) 2,
+  "inputs: none").
+- **New behaviour:** `bof3x-launcher --prepare --copy=<path>` makes or checks
+  the install with no window and no question. It checks the copy with the
+  importer's `identify`, adds it to the home's `sources.toml` (a listed copy
+  of the same release at another path is replaced), runs `stale` and prints
+  `progress 1 Already built` when the install is current, else runs the
+  importer's `setup` and prints its steps as `progress <0..1> <text>`, with a
+  line at least once a minute. A copy that is not a source of ours ends with
+  `wrong-input game <reason>` and code 20 (a `.bin` too: the step asks for
+  the `.cue`); no Python, a Python older than 3.11 or without Pillow and
+  capstone ends with 21, the release's 64-bit Python on a 32-bit Windows
+  with 22, a PSP disc alone with no ffmpeg with 23 (before the list
+  changes), a build that stops with 24, no copy and none listed with 25.
+  Each end prints its reason last and adds the run's lines to `setup.log`,
+  folders written short. The importer's temp files go to RecompLauncher's
+  temp folder for the step, else to `<home>/setup-tmp`, removed at the end.
+  `recomplauncher.json` asks for one `game` input (a `.cue`, `.iso` or `.zip`
+  file, or a folder) and runs the step as `prepare`. With no argument the
+  launcher, its window and the Sources page do what they did.
+- **Rationale:** the owner's call 3 of 2026-12-13 ("Easy setup should
+  hopefully take any one of our sources") and seams 3 to 5 of
+  [`recomplauncher-round.md`](recomplauncher-round.md): RecompLauncher sets a
+  game up on its own screen, from a step that asks nothing. The step is the
+  Sources page's commands in another order, so the two make the same
+  install from the same list. `--copy` is a new name because `--game` names
+  the install's game folder.
+- **Also in the PSX version?** No: the PlayStation has no setup.
+- **Verification:** [`recomplauncher-round.md`](recomplauncher-round.md)
+  "L2-p as run".
+- **Reversible?** Yes: the step runs only when it is asked for; a
+  RecompLauncher player can still add copies on the Sources page.
+- **Switch:** none
+- **Default:** on
+- **Player:** never - the step runs only when RecompLauncher or a player asks for it
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the step makes the install, not the game's memory; the saves are carried by the importer's `setup` as before
+
+### Under RecompLauncher's Big Picture: no settings window and full screen
+
+- **ID:** DIV-0261
+- **Date:** 2026-12-14
+- **Subsystem:** platform (the launcher: `StartRecompMode`, `StartRecompSay`
+  and `StartApply` in `src/launcher/start.cpp`, the window's choice in
+  `Session::Find`, `src/launcher/ui/main.cpp`;
+  [`recomplauncher-round.md`](recomplauncher-round.md) seam 8, call 5,
+  "L2-m and L2-a as run")
+- **Tier:** Extension - a launcher of someone else's asks for it
+- **Original behaviour:** the PC port has no launcher of its own and no
+  RecompLauncher. This project's launcher, before this entry, did the same
+  under RecompLauncher as anywhere: `show_launcher` decided whether its
+  settings window opened, and `display=` in `bof3x.ini` decided full screen
+  or a window (BOF3.CFG's line 1, DIV-0032). Neither `RECOMPLAUNCHER_MODE`
+  nor `RECOMPLAUNCHER_PAD` was read (grep of `src`, 2026-12-13).
+- **New behaviour:** when RecompLauncher started the launcher
+  (`RECOMPLAUNCHER` set) and `RECOMPLAUNCHER_MODE` is `bigpicture` (Play
+  pressed in RecompLauncher's Big Picture mode): with the install ready, the
+  settings window does not open, whatever `show_launcher` says, and the game
+  starts; the game is full screen for this run, whatever `display=` (or the
+  preset) says: BOF3.CFG's line 1 is written as `1`. `bof3x.ini` is not
+  written for either: `display=` and `show_launcher=` keep the player's
+  values. `--config` still opens the window. With no install, or an install
+  that an older release built (the rebuild question), the launcher does
+  what it did before: the Sources page or the question comes first, and
+  after a build the game starts with no window. `desktop`, an unset mode
+  and a value that is not known change nothing; a value that is not known is
+  said on stderr. `RECOMPLAUNCHER_PAD` (`xbox` or `playstation`) is read and
+  said on stderr only: the game's button prompts are its own text. Not on
+  Android, where RecompLauncher gives no environment.
+- **Rationale:** RecompLauncher's guide asks a game started from Big
+  Picture to skip its own launcher window and open full screen ("Use them
+  to fit in", `docs/DEVELOPERS.md`, read 2026-12-14); a player there may
+  have no keyboard in reach. The owner has not answered call 5; this is its
+  recommendation. The ini is not written so that the player's choices for a
+  desktop start stay as they are.
+- **Also in the PSX version?** No (no launcher).
+- **Verification:** 2026-12-14, Windows, the 32-bit build, the harness
+  root `D:\bof3x-runs\rl0\l2ma` (recomplauncher-round.md "L2-m and L2-a as
+  run"): under `bigpicture` with `display=windowed` and `show_launcher=1`
+  the game started with no window of ours, its log says `DIV-0032 window
+  borderless: 0,0 3440 x 1440`, a screen capture shows the game on the whole
+  screen, and `bof3x.ini`'s SHA-256 is the same after the run. Against the
+  base commit's build, with a stand-in for `bof3x.exe` that writes its
+  command line, folder and environment: unset, `desktop` and a value that is
+  not known, through the window's Play and through `--no-config`, give the
+  same command line, folder, environment, `bof3x.ini` and BOF3.CFG (5
+  cases, all equal). Not seen: RecompLauncher's own Big Picture.
+- **Reversible?** Yes, from RecompLauncher's side: Play from its desktop
+  mode, or `RECOMPLAUNCHER_MODE` unset. `--config` opens the window. No key
+  of ours turns it off.
+- **Switch:** none - the variable is RecompLauncher's, not a name of ours
+- **Default:** on - under RecompLauncher's Big Picture only
+- **Player:** never - RecompLauncher's desktop mode is the player's way back, not a switch of the game's
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the launcher's start only; nothing in the game's memory or a save
+
+### The "now playing" line to RecompLauncher
+
+- **ID:** DIV-0262
+- **Date:** 2026-12-14
+- **Subsystem:** achievements (`Presence` and its calls in
+  `src/game/achievements/achievements.cpp`;
+  [`achievements-recomp.md`](achievements-recomp.md) 3e;
+  [`recomplauncher-round.md`](recomplauncher-round.md) seam 12, call 6)
+- **Tier:** Extension
+- **Original behaviour:** the game has no achievements and reports nothing
+  to any launcher. With Recomp Achievements on, this project sent events,
+  loads and Casual marks, and no "now playing" line: a RecompLauncher
+  profile showed none (achievements-recomp.md 3e, before this entry).
+- **New behaviour:** with Recomp Achievements in use
+  (`BOF3X_ACHIEVEMENTS=recomp`), once a New Game or a load has put a game in
+  play, the game sends RecompLauncher a line of our own words through
+  `rl_ach_presence`: `Chapter <n> - Ryu level <l>`, and ` - Ranked run` at
+  its end in a ranked run (DIV-0255). `<n>` is the scenario chapter
+  (`Cond_ByteFA`, the number the `chapter_<n>` events carry); chapter 0, a
+  New Game's opening before `chapter_1`, is `Opening` in place of
+  `Chapter 0`. `<l>` is `CharacterRecords[0]`'s level (leaderboard 2's
+  value). The line is made
+  about every 5 seconds (every fifth scan of the save block); the library
+  sends it only when it is not the last line sent, and again to a new
+  connection. Nothing in the attract demo (chapter 16) or with Ryu's level 0
+  (no game: after the ending the records are cleared; the last line stays),
+  and nothing when Recomp Achievements is not in use.
+  The game's own log has an `achieve now playing` line at each change.
+- **Rationale:** RecompLauncher shows the line on a player's profile, and
+  its hub says a port sets it from its own code (the owner saw it,
+  2026-12-09). The owner has not answered call 6; this is its
+  recommendation: the three parts the game already reads. No text of the
+  game's is used (hard rule 1).
+- **Also in the PSX version?** No.
+- **Verification:** see recomplauncher-round.md "L2-m and L2-a as run".
+- **Reversible?** Only with the rest of Recomp Achievements:
+  `achievements=none` (or another choice) in the launcher, or
+  `BOF3X_ACHIEVEMENTS` unset. No switch of its own.
+- **Switch:** none - `achievements=` turns off every report to RecompLauncher with it, far wider than this entry
+- **Default:** on - with Recomp Achievements in use
+- **Player:** never - no name turns the line off alone
+- **Toward:** none
+- **Languages:** any - the line's words are ours, in English, whatever the game's language
+- **State:** active
+- **Saved state:** unchanged - the line reads the game's memory and writes none of it
+
+### Under RecompLauncher a refusal of the launcher ends with its own code and log
+
+- **ID:** DIV-0263
+- **Date:** 2026-12-14
+- **Subsystem:** launcher (`StartDie` and `WriteRefusalLog` in
+  `src/launcher/ui/main.cpp`, the codes and `StartRefusal` in
+  `src/launcher/start.h`, `ConfigResolveLanguage`'s `not_held` in
+  `src/launcher/config.cpp`; `recomplauncher.json`'s exit codes 30 and 31;
+  [`recomplauncher-round.md`](recomplauncher-round.md) "The silent refusal,
+  as fixed")
+- **Tier:** Sensible - platform only: how a refusal is reported, not what the game does
+- **Original behaviour:** the PC port has no launcher of its own. This
+  project's launcher, before this entry, ended every refusal of its start
+  (`StartDie`: a setting it cannot use, no game data, a missing file, a
+  language the install does not hold) with exit code 1 and its sentence on
+  stderr, and in a message box only when its output was not redirected.
+  Under RecompLauncher the output goes to RecompLauncher's own file, so no
+  box opened, and `recomplauncher.json` maps 1 to `"ok"` (a normal close of
+  the game also gives 1), so RecompLauncher showed "Ready to Play" again and
+  no message (the gate on the merged tip, `language=original` on a
+  disc-only install).
+- **New behaviour:** when RecompLauncher started the launcher to play
+  (`RECOMPLAUNCHER` set; not `--check`, `--prepare`, `--set` or `--list`),
+  a refusal still prints its sentence on stderr, then writes it to
+  `bof3x-launcher.log` beside the launcher (a new file each time, a line with
+  the date and the code first, folders written short as in `bof3x.log`,
+  [`log-paths.md`](log-paths.md)), and ends with **31** when `bof3x.ini`'s
+  `language=` (or the window's choice) names a language that the install
+  does not hold and it holds another, else with **30**. The two rows of
+  `exit_codes`: 30 "The game did not start. The reason is in
+  bof3x-launcher.log. Use Open the log folder to find the file."; 31 "The
+  game did not start. This install does not have the language that you
+  chose. Choose a different language in the game's settings, then play
+  again." The "Open the log folder" action's help names the new file too.
+  Outside RecompLauncher nothing changes: exit code 1, the same box, the
+  same text, no file. A normal close of the game still ends with the
+  game's own code (1), a `Fatal` with 3.
+- **Rationale:** a refusal that the player cannot see is the worst end a
+  start can have: the player presses Play and nothing happens. Fix 1 of
+  the gate's three (recomplauncher-round.md, "The language default"); fixes
+  2 and 3 (fall back from `language=original`, change the manifest's
+  default) are the owner's call and are not built. The language gets its
+  own code because RecompLauncher's settings row offers every language on
+  every install, so it is the refusal a player can make by a choice, and
+  its sentence can say what to do.
+- **Also in the PSX version?** No (no launcher).
+- **Verification:** [`recomplauncher-round.md`](recomplauncher-round.md)
+  "The silent refusal, as fixed".
+- **Reversible?** Yes: the codes apply only under RecompLauncher; a start
+  from anywhere else is as before.
+- **Switch:** none - the variable is RecompLauncher's, not a name of ours
+- **Default:** on - under RecompLauncher only
+- **Player:** never - no name turns it off; the codes are what RecompLauncher reads
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the launcher's start only; nothing in the game's memory or a save

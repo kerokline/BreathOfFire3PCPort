@@ -313,6 +313,43 @@ void Scan(Report report) {
     if (report == Report::Earlier) Log("achieve     the loaded save holds %u of %u events: reported as earlier", earlier, static_cast<unsigned>(g_watch.size()));
 }
 
+// ---- The "now playing" line (docs/achievements-recomp.md 3e; DIV-0262) --
+//
+// The line a player's profile shows while they play: the chapter
+// (Cond_ByteFA, the number the chapter_<n> events carry; 0, a New Game's
+// opening before chapter_1, is "Opening"), Ryu's level
+// (CharacterRecords[0], leaderboard 2's value) and, in a ranked run, the mark
+// (RankedNow). Our own words and numbers: no text of the game's. Looked at
+// every kPresenceEvery scans, about every 5 seconds (the SDK's docs/SPEC.md:
+// "at most about every 5 seconds"); the library sends a line only when it is
+// not the last one sent, and sends it again to a new connection. Only for a
+// game in play: from a New Game or a load on, never in the attract demo
+// (chapter 16) or with Ryu's level 0.
+
+constexpr unsigned kPresenceEvery = 5;   // scans (kScanEvery passes each) between two looks
+unsigned g_presence_scans = 0;
+bool g_in_play = false;        // a New Game or a load made the block in play the player's
+std::string g_presence;        // the last line made, for the log
+
+void Presence() {
+    if (!g_in_play) return;
+    const unsigned chapter = static_cast<unsigned char>(Cond_ByteFA);
+    if (chapter == static_cast<unsigned>(kDemoChapter)) return;
+    // Level 0 is no game in play: after the ending the records are cleared
+    // (badEnding's run, 2026-12-14, made "Ryu level 0"). The last line stays.
+    const unsigned level = CharacterRecords[0].level;
+    if (level == 0) return;
+    char part[16];
+    if (chapter == 0) std::snprintf(part, sizeof part, "Opening");
+    else std::snprintf(part, sizeof part, "Chapter %u", chapter);
+    char line[64];
+    std::snprintf(line, sizeof line, "%s - Ryu level %u%s", part, level, RankedNow() ? " - Ranked run" : "");
+    rl_ach_presence(line);
+    if (g_presence == line) return;
+    g_presence = line;
+    Log("achieve     now playing: %s", line);
+}
+
 // ---- RetroAchievements (docs/achievements-round.md stage C) ---------------
 //
 // The PlayStation set (RA game 11269) in casual mode, by the library's
@@ -655,6 +692,7 @@ void Achievements_NewGame() {
     block[kRankedMarkAt] = g_ranked ? 1 : 0;
     std::memset(block + kRankedFramesAt, 0, 4);
     std::memset(block + kRankedTagAt, 0, kRankedTagBytes);
+    g_in_play = true;   // the "now playing" line from here
     if (g_ranked) Log("ranked      New Game: a ranked run starts");
 }
 
@@ -701,6 +739,9 @@ void Achievements_Frame() {
     if (++g_pass < kScanEvery) return;
     g_pass = 0;
     Scan(Cond_ByteFA == kDemoChapter ? Report::None : Report::Live);
+    if (++g_presence_scans < kPresenceEvery) return;
+    g_presence_scans = 0;
+    Presence();
 }
 
 void Achievements_SaveLoaded() {
@@ -718,6 +759,7 @@ void Achievements_SaveLoaded() {
         }
     }
     if (!g_on) return;
+    g_in_play = true;   // the "now playing" line from here
     rl_ach_save_loaded();
     Log("achieve     save loaded");
     Scan(Report::Earlier);
@@ -731,6 +773,7 @@ void Achievements_Quickloaded() {
     // every half-done rule again.
     if (g_ra) rl_ra_state_load(nullptr, 0);
     if (!g_on) return;
+    g_in_play = true;   // the "now playing" line from here
     SayCasual("save_state");
     rl_ach_save_loaded();
     Scan(Report::Earlier);
