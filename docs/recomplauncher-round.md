@@ -809,7 +809,11 @@ it talks over a pipe or a socket (`rl_achievements.c:159`..`190`).
    and Linux. One note for call 7: `saves` is `BISLPS*.DAT`, which takes the
    quicksaves (`BISLPS10`..`1F`) with the saves today, and `BISLPS10.TMP`
    does not match it. If the backup should hold the saves alone, the
-   pattern is `BISLPS0?.DAT`.
+   pattern is `BISLPS0?.DAT`. *(Corrected 2026-12-14, lane `rl-door-read`:
+   RecompLauncher's only wildcard is `*`, so `BISLPS0?.DAT` names one file
+   of that literal name and backs up nothing; the pattern is
+   `BISLPS0*.DAT`. For shared saves with the door no pattern lines up at
+   all: [`android-save-door.md`](android-save-door.md) 3.)*
 7. **For L2-h:** by this table, L2-h is the Mac's, not this round's: the
    five branches and the `HomeDir` step above, in M1-h. If the owner
    moves the home anyway, L2-h also needs the five branches on Windows and
