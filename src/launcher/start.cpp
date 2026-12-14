@@ -258,7 +258,9 @@ StartSetUp StartReadSettings(const std::wstring& ini, const std::wstring& game_d
     // refused here, before the dialog; the default becomes a language
     // held. Not asked before a set-up: there is no language to hold yet, and
     // the next pass, after the page, asks it of the install the page made.
-    if (set_up == StartSetUp::kNone && !ConfigResolveLanguage(game_dir, cfg, why, hosted)) StartDie(StartWide(why));
+    bool not_held = false;
+    if (set_up == StartSetUp::kNone && !ConfigResolveLanguage(game_dir, cfg, why, hosted, &not_held))
+        StartDie(StartWide(why), not_held ? StartRefusal::kLanguageHere : StartRefusal::kGeneral);
     // DIV-0086 / DIV-0080: a bad opt= is refused, not dropped - dropped, it
     // would read as empty and play the default layers the player may have
     // meant to turn off.

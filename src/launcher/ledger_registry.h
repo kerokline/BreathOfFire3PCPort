@@ -321,7 +321,7 @@ inline constexpr Switch kSwitches[kSwitchCount] = {
     {SwitchForm::Name, "ConfigPages", 0, 11},   // DIV-0258
 };
 
-inline constexpr std::size_t kEntryCount = 262;
+inline constexpr std::size_t kEntryCount = 263;
 inline constexpr Entry kEntries[kEntryCount] = {
     {1, "Re-encode `capcom.avi` from Indeo 5 to Cinepak",
      Tier::Intent, State::Active, 0, 0, 0, true, Player::Never, 0, kLangAny},
@@ -847,6 +847,8 @@ inline constexpr Entry kEntries[kEntryCount] = {
      Tier::Extension, State::Active, 0, 246, 0, true, Player::Never, 0, kLangAny},
     {262, "The \"now playing\" line to RecompLauncher",
      Tier::Extension, State::Active, 0, 246, 0, true, Player::Never, 0, kLangAny},
+    {263, "Under RecompLauncher a refusal of the launcher ends with its own code and log",
+     Tier::Sensible, State::Active, 0, 246, 0, true, Player::Never, 0, kLangAny},
 };
 
 // The switches of one entry.

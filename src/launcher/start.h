@@ -23,9 +23,27 @@ struct Child;
 
 namespace bof3x {
 
+// What a refusal is, for the exit code under RecompLauncher (DIV-0263).
+enum class StartRefusal {
+    kGeneral,       // any refusal: the game did not start
+    kLanguageHere,  // bof3x.ini's language= names a language this install does not hold (ConfigResolveLanguage's not_held)
+};
+
+// The exit codes of a refusal under RecompLauncher (DIV-0263), also in
+// recomplauncher.json's exit_codes with their sentences. Not 1: RecompLauncher
+// reads 1 as "ok", the game's normal close, and shows nothing. Not 3 (the
+// game's Fatal), not 20 to 25 (the setup step's, ui/prepare.h), not 2 (the
+// game's account mode), not 127 (a POSIX child that did not start).
+constexpr int kStartExitRefused = 30;
+constexpr int kStartExitLanguage = 31;
+
 // Every refusal of these steps: `message` on stderr (and, by launcher.cpp, in
 // a message box), and the launcher ends with exit code 1. Defined by each main.
-[[noreturn]] void StartDie(const std::wstring& message);
+// The window's main (ui/main.cpp), started by RecompLauncher to play, also
+// writes `message` to bof3x-launcher.log beside it and ends with
+// kStartExitRefused, or kStartExitLanguage for `kind` kLanguageHere
+// (DIV-0263); the other mains read no `kind`.
+[[noreturn]] void StartDie(const std::wstring& message, StartRefusal kind = StartRefusal::kGeneral);
 
 // A narrow text as the wide message text a "%hs" made of it (os/wide_text.h).
 std::wstring StartWide(const std::string& narrow);

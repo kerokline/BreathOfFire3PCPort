@@ -1792,6 +1792,33 @@ void TestLanguageDefaulted() {
               !bof3x::ConfigLanguageDefaulted(named),
           "a named language held: kept, not the start's choice");
 
+    // DIV-0263: which refusal is the player's choice of a language not held
+    // (RecompLauncher's exit code 31), and which is not.
+    bool not_held = true;
+    Check(bof3x::ConfigResolveLanguage(disc, named, why, false, &not_held) && !not_held,
+          "a named language held: not_held false");
+    bof3x::Config orig;
+    orig.cache = bof3x::ConfigToUtf8(cache);
+    orig.language = "original";
+    orig.language_named = true;
+    not_held = false;
+    Check(!bof3x::ConfigResolveLanguage(disc, orig, why, false, &not_held) && not_held &&
+              why.find("language=original") != std::string::npos,
+          "language=original on discs only: refused, not_held true", why);
+    bof3x::Config ja;
+    ja.cache = bof3x::ConfigToUtf8(cache);
+    ja.language = "ja-JP";
+    ja.language_named = true;
+    not_held = false;
+    Check(!bof3x::ConfigResolveLanguage(disc, ja, why, false, &not_held) && not_held,
+          "language=ja-JP not built: refused, not_held true", why);
+    Check(!bof3x::ConfigResolveLanguage(disc, ja, why), "  and the same without not_held", why);
+    bof3::os::SetEnv("BOF3X_LANG", "original");
+    not_held = true;
+    Check(!bof3x::ConfigResolveLanguage(disc, orig, why, false, &not_held) && !not_held,
+          "BOF3X_LANG=original: refused, not_held false (the environment, not a choice in the settings)", why);
+    bof3::os::SetEnv("BOF3X_LANG", nullptr);
+
     bof3x::Config p;
     Check(bof3x::ConfigResolveLanguage(pc, p, why) && p.language == "original" && !bof3x::ConfigLanguageDefaulted(p),
           "a PC install: the Chinese text, and no line to write", p.language + " " + why);
