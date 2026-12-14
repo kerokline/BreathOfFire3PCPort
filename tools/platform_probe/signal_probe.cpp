@@ -117,8 +117,8 @@ int main() {
 #endif
     std::printf("; SEGV_MAPERR %d, SEGV_ACCERR %d, BUS_ADRALN %d, BUS_ADRERR %d, BUS_OBJERR %d\n", SEGV_MAPERR,
                 SEGV_ACCERR, BUS_ADRALN, BUS_ADRERR, BUS_OBJERR);
-    std::printf("PIPE_BUF %d, MINSIGSTKSZ %ld, SIGSTKSZ %ld, sysconf(_SC_PAGESIZE) %ld, getpagesize() %d\n", PIPE_BUF,
-                static_cast<long>(MINSIGSTKSZ), static_cast<long>(SIGSTKSZ), sysconf(_SC_PAGESIZE), getpagesize());
+    std::printf("PIPE_BUF %d, MINSIGSTKSZ %ld, SIGSTKSZ %ld, sysconf(_SC_PAGESIZE) %ld\n", PIPE_BUF,
+                static_cast<long>(MINSIGSTKSZ), static_cast<long>(SIGSTKSZ), sysconf(_SC_PAGESIZE));
     std::printf("ucontext_t %zu bytes; uc_mcontext is %s (%zu bytes)\n", sizeof(ucontext_t),
                 std::is_pointer_v<decltype(ucontext_t::uc_mcontext)> ? "a pointer" : "held by value",
                 sizeof(ucontext_t::uc_mcontext));

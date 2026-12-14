@@ -216,7 +216,8 @@ def reason(errs):
     if any("'va_start' used in Win64 ABI function" in e for e in errs):
         return 'va_start'
     if any('constraint' in e or 'invalid instruction' in e or 'unrecognized instruction' in e
-           or 'unknown register' in e or 'invalid operand' in e for e in errs):
+           or 'unknown register' in e or 'invalid operand' in e
+           or 'relocations must be GOT relative' in e or 'fixup kind' in e for e in errs):   # Mach-O's assembler (seam 10)
         return 'asm'
     if any(': error: [api] ' in e for e in errs):   # compile_one's mark: declared at a later Android API alone
         return 'api'

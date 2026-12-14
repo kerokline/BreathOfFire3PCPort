@@ -9,7 +9,8 @@ unit M0-g). The source is src/render/shaders_spirv.h, the SPIR-V the build
 already carries (tools/compile_shaders_spirv.py), not the GLSL: so the Metal
 text is a translation of the same bytes Vulkan runs. Two forms of each shader:
 
-  k<Name>          `--msl --msl-version 20100 --msl-decoration-binding`
+  k<Name>          `--msl --msl-version 20100 --msl-decoration-binding
+                   --msl-default-point-size 1`
   k<Name>Precise   the same and `--msl-invariant-float-math`: every float add,
                    subtract and multiply written as an fma in an optnone
                    function, so Metal's compiler cannot fuse or reorder them
@@ -19,7 +20,10 @@ binding: in SDL's sets (textures of a fragment shader set 2, uniforms set 3)
 the bindings start at 0, so texture and sampler N are [[texture(N)]] and
 [[sampler(N)]] and uniform block N is [[buffer(N)]], which is SDL's order for
 MSL (SDL_gpu.h, SDL_CreateGPUShader). The entry point is spirv-cross's
-`main0`, which is also SDL's default for MSL.
+`main0`, which is also SDL's default for MSL. `--msl-default-point-size 1`:
+the GLSL writes no gl_PointSize, and on the macos-15 runner's Metal device a
+point list drawn without one gave blots, not 1-pixel points (the GPU probe,
+run 49285358720; docs/macos-round.md, "M0-g as run").
 
 Each shader records three hashes: k<Name>SourceSha256 (the GLSL the SPIR-V
 was made from, copied from shaders_spirv.h, so a game row can check the text
@@ -43,7 +47,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPIRV = os.path.join(ROOT, 'src', 'render', 'shaders_spirv.h')
 OUT = os.path.join(ROOT, 'src', 'render', 'shaders_msl.h')
-BASE = ['--msl', '--msl-version', '20100', '--msl-decoration-binding']
+BASE = ['--msl', '--msl-version', '20100', '--msl-decoration-binding', '--msl-default-point-size', '1']
 FORMS = [('', BASE), ('Precise', BASE + ['--msl-invariant-float-math'])]
 NAMES = ['SceneVertex', 'SceneFragment', 'PresentVertex', 'PresentFragment', 'SatpixieAccumulate',
          'SatpixieBlurHoriz', 'SatpixieBlurVert', 'SatpixiePicture']

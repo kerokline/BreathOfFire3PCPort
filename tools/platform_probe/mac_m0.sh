@@ -130,7 +130,7 @@ cat "$out/x87.txt"
         -framework CoreFoundation -framework Foundation -liconv"
     clang++ -std=c++20 -O1 -dynamiclib "$so/start_order_dep.cpp" -install_name @rpath/libdep.dylib -o "$b/libdep.dylib" &&
     clang++ -std=c++20 -O1 $sdl_inc "$so/start_order.cpp" "$so/start_order_other.cpp" -L"$b" -ldep -Wl,-rpath,@executable_path \
-        $sdl_lib $fw -o "$b/start_static" 2>&1 | grep -v '^ld: warning: ignoring duplicate libraries' &&
+        $sdl_lib $fw -o "$b/start_static" &&
     clang++ -std=c++20 -O1 -DSO_LIBRARY -dynamiclib "$so/start_order.cpp" "$so/start_order_other.cpp" -L"$b" -ldep \
         -Wl,-rpath,@loader_path -install_name @rpath/libgame.dylib -o "$b/libgame.dylib" &&
     clang++ -std=c++20 -O1 "$so/start_order_loader.cpp" -L"$b" -ldep -Wl,-rpath,@executable_path -o "$b/start_loader"
