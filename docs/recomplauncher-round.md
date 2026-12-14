@@ -1207,6 +1207,205 @@ reading. Where they now differ from this document:
 2,048-byte PlayStation `.iso`, an empty optional `other` input, the guide's
 step rules of section 5, and all of it on Windows.
 
+## L1 as run
+
+Lane `rl-l1`, branch `rl/l1` from `recomplauncher/round` at `1266f191`,
+2026-12-14, on the owner's Windows desktop. Units L1-n, L1-f and L1-b. No
+game code changed: nothing under `src/` or `android/`. No RecompLauncher
+ran, nothing was pushed, and no release or store listing was touched. The
+owner's answers of 2026-12-14 settled calls 2, 4 and 7's backup half; calls
+10, 11 and 13 were not answered, and this lane took the outline's
+recommendation for each (below, "The calls this lane decided").
+
+### L1-n, the names
+
+By call 2, road (b), and L0-n's option (A): the 64-bit build is the players'
+default on every system, and only the 32-bit zip and its symbols zip are
+renamed. Every other name stays, so the store's patterns
+(`bof3x-*-win-x64.zip`, `bof3x-*-linux-x86_64.tar.gz`,
+`bof3x-*-android.apk`) match as before.
+
+| Was | Is |
+|---|---|
+| `bof3x-<v>-win.zip` (32-bit, the default) | `bof3x-<v>-win-x86.zip` (32-bit, for compatibility and for developers) |
+| `bof3x-<v>-win-symbols.zip` | `bof3x-<v>-win-x86-symbols.zip` |
+| `bof3x-<v>-win-x64.zip` (64-bit, for developers) | the same name, now the default |
+
+Changed, one place each:
+
+- `.github/workflows/release.yml`: the header, the symbols step, the zips
+  step, the check of the files, the draft, the `latest` notes (now "Take
+  `bof3x-latest-win-x64.zip`: it is a 64-bit build, and the default"), the
+  `latest` upload and create. The x64 zip is named first in the draft,
+  the `latest` upload and the notes.
+- **The old names on `latest`:** the `Latest pre-release` step now deletes
+  `bof3x-latest-win.zip` and `bof3x-latest-win-symbols.zip` from `latest`,
+  those two exact names and that release only, after the new files are up,
+  the tag moved and the notes written. A name that is not there is
+  skipped, so the step does nothing after its first run; a failed delete
+  is a warning, not a failure, since the build is published by then.
+  Checked with a stand-in `gh` (a shell function) in three cases: the two
+  old names present (two deletes), absent (none), `gh release view`
+  failing (none, the step goes on). The two commands are also in
+  `docs/releases/README.md` "The latest build" as a step by hand. **Not
+  run against GitHub.**
+- `tools/make_release.py`: the module text; `WIDTH_NOTE_64` is now
+  `WIDTH_NOTE_32`, appended to the 32-bit zip's `README.txt` alone ("This
+  zip is the 32-bit build (bof3x-*-win-x86.zip), for compatibility and for
+  developers. The 64-bit zip (bof3x-*-win-x64.zip) is the default."); the
+  default `--out` is `-win-x64.zip` or `-win-x86.zip` by the build's width.
+- `tools/strip_symbols.py` (usage), `README.md` (the downloads list),
+  `docs/releases/README.md` (the steps, the symbols list, the `latest` link,
+  the local build; and step 1 now says what the next notes name, with a
+  suggested paragraph for players), `.github/workflows/build.yml` (a
+  comment), `docs/SCAFFOLDING.md`, `docs/recomplauncher.md` 3.
+
+**Left as written, as history** (each a dated record of a round or a
+measurement, true of its day): `docs/releases/v*.md`;
+`docs/recomplauncher-round.md` L0-n and earlier sections;
+`docs/STATUS.md` (the 64-bit round's entry, 2026-11-07, lines 513..531);
+`docs/x64-build-round.md`, `docs/linux-round.md:60`,
+`docs/owner-review.md` (2026-11-07), `docs/state-hash-clean-install.md`
+(the builds of a run at `65b7810f`). `git grep -n -E 'win\.zip|win-symbols'`
+outside these finds only the new names and the deliberate mentions of the
+old ones (the `release.yml` delete step, `docs/releases/README.md`,
+`README.md`'s "Releases before `v0.4.1` call it", `docs/recomplauncher.md`
+3, `docs/SCAFFOLDING.md`).
+
+### L1-f, the file
+
+| Key | Value | Where the value comes from |
+|---|---|---|
+| `system.windows.version` | `"10"` | The owner, 2026-12-14: Windows 10 64-bit for both Windows builds. M.1: the imports say Windows 7 SP1 with updates could play and 8.1 64-bit could set up; nobody ran either. The schema has no word for "64-bit": the 32-bit zip's game runs on a 32-bit Windows but its setup does not (the bundled Python is amd64, M.1). RecompLauncher runs on x64 Windows only (L0-n), so on its road the point is moot |
+| `system.windows.graphics` | `{"d3d11": "10_0"}` | The default renderer (`api=d3d11`, the file's `defaults`) asks feature levels 11_0, 10_1, 10_0 (M.3, source `render_d3d11.cpp:1010`). The other two rows are left out: the page shows the line as "what the game needs", and a player needs one API, not all three. For the record: `d3d12` asks feature level 11_0 (M.3, source), `vulkan` an instance of 1.0 (M.3, source; the device's extensions not read) |
+| `system.linux.glibc` | `"2.38"` | M.2, measured on both `v0.4.0-beta.4` tarballs: every binary's highest `GLIBC_` need. It is the glibc of the build machine (`ubuntu-24.04`); a change of the runner changes it |
+| `system.linux.graphics` | `{"vulkan": "1.3"}` | The default renderer on Linux is `d3d11` through DXVK-native v3.1.1, which asks Vulkan 1.3 (M.3: the version measured in the tarball's `libdxvk_d3d11.so.0`, the 1.3 read in DXVK's source at the pin). The README and the `latest` notes already say "a Vulkan 1.3 driver". The `vulkan` renderer asks 1.0 (M.3) |
+| `retroachievements` | `true` | The release signs in to RetroAchievements itself, in casual mode (PR #348; seam 13). The live schema takes the key (L0-m) |
+| `saves` | `["{install}/game/BISLPS0*.DAT"]` | The owner, 2026-12-14: the saves only, not the quicksaves. **`?` is not a wildcard there**: the schema says "files matching a * pattern", RecompLauncher's guide says "A `*` matches files in the last part of the path only" (`docs/DEVELOPERS.md:725`, and `:794`..`:795` for `android_saves`; the door lane found the same, [`android-save-door.md`](android-save-door.md) 3 on `recomplauncher/round`), and RecompLauncher's matcher (`wild` in `src-tauri/src/saves.rs:331`..`353` at `87a64313`, read for the fact) splits the pattern at `*` alone and compares the rest letter for letter; `look` (`:463`..`470`) uses it only when the last part has a `*`, else it takes the path as one file. So `BISLPS0?.DAT` would back up nothing. `BISLPS0*.DAT` takes `BISLPS00.DAT`..`BISLPS0F.DAT` and not `BISLPS10`..`1F` or `BISLPS10.TMP`. One entry, changed in place: the schema's own rule for a move ("keep the same number of entries in the same order and change each path in place") |
+| `looks` | `{"allowed": false, "reason": "The game has its own looks. Use the Look setting: Smooth, Sharp or CRT. Shader filters are not tested with this game."}` | Call 10, decided here (below) |
+
+The `libstdc++` need (`GLIBCXX_3.4.31`, GCC 13's; M.2) **cannot be said in
+the file**: `system.linux` takes `glibc` and `graphics` only, with no other
+key (`additionalProperties: false`). It stays where it is said today: the
+tarball's `README.txt`, which `make_release.py --linux` writes from the
+binaries (`docs/releases/README.md`, "The Linux tarball").
+
+No `system.macos`: no Mac build ships ([`macos-round.md`](macos-round.md)
+M3-k). No Android part: the schema has none.
+
+**The schema step.** `tools/recomplauncher_check.py`, as L0-m (schema)
+proposed: it downloads `docs/recomplauncher.schema.json` of
+`elripalda/RecompLauncher` at `87a643135dd8b728278515a7f212109e6c9d1b91`
+from `raw.githubusercontent.com`, refuses it unless its SHA-256 is
+`475d28c99bf72580c8cd6d4904d338587fea9cce3f8d2ef1670e4e02ce47916f`, checks
+the schema and validates the file as draft 7. It also plants an unknown
+top-level key in a copy of the file and stops if the schema takes it (a
+schema that refuses nothing proves nothing), and it checks what the schema
+does not: a `saves` path with `?` or `[`, or with `*` before its last part.
+`--schema PATH` reads a copy on disk instead (offline); it must have the
+same hash, and a copy with CRLF line ends (a git checkout with
+`core.autocrlf`, as on this desktop) is named as such. A network failure is
+exit 2 with a sentence that names the address and `--schema`. **The schema
+file is never in the tree**: the tool holds a URL, a commit and a hash.
+`checks.yml`'s `ledgers` job runs it after `pip install jsonschema==4.25.0`.
+
+Run on the desktop (Python 3.13.9, `jsonschema` 4.25.0):
+
+| Case | Result |
+|---|---|
+| The file, schema downloaded | valid, exit 0 |
+| The file, `--schema` the raw copy in `D:\bof3x-runs\rl0\ext\live\raw-schema-87a64313.json` | valid, exit 0 |
+| A copy with a top-level `systems` key | `Additional properties are not allowed ('systems' was unexpected)`, exit 1 |
+| A copy with `system.windows.graphics` `{"directx": "11"}` | `'directx' is not one of [...]`, exit 1 |
+| A copy with `saves` `BISLPS0?.DAT` | the `?` line, exit 1 |
+| `--schema` the CRLF checkout of the same file | refused, named as CRLF, exit 2 |
+| `--schema` a missing file | a sentence, exit 2 |
+| The address made unreachable (`nonexistent.invalid`) | "cannot download the schema from ... Check the network, or give a copy with --schema PATH.", exit 2 |
+
+**Not loaded in RecompLauncher.** The Developer tab was not run on this
+file (L3-p or the owner). What the page shows for `system`, `looks` and the
+RetroAchievements note is from the schema's and the guide's text.
+
+### L1-b, the badge
+
+Under the README's title, the SDK's own snippet
+(`recomplauncher-agent.md:18`..`20` at `d434aa01`: "Use this exactly")
+with our page, `https://recomplauncher.com/game/breathoffire3pcport` (the
+store's entry id, L0-n). The two pictures are on recomplauncher.com and are
+not in the tree. Its own commit, so it can be dropped.
+
+### The calls this lane decided (the owner may reverse each)
+
+- **Call 10, the looks: `"allowed": false`.** Nobody has tried ReShade (or
+  vkBasalt) with the game on any machine (L0-d 5.7), so `graphics_key`
+  would let RecompLauncher offer a thing no one has seen work, and leaving
+  `looks` out does the same by RecompLauncher's own guess. `allowed: false`
+  is true today by the schema's own first reason, "your recomp has its own
+  filters": the Look row (Smooth, Sharp, CRT) and the game's `screen=`
+  filters. The reason says the filters are not tested, which is the fact.
+  To reverse after a test: `"looks": {"graphics_key": "bof3x/api"}` (whether
+  `graphics_key` takes the `Section/Key` form is still not known, L0-m).
+- **Call 11, the badge: yes**, under the title, in its own commit.
+- **Call 13, Android TV: no.** No leanback category and no banner; nothing
+  in `android/` changed.
+
+### The ledger
+
+**No `DIVERGENCE.md` entry.** The game does the same on both widths (the
+64-bit round: "the 64-bit build adds no behaviour", [`STATUS.md`](STATUS.md)),
+and the ledger's "What counts" leaves out the build system and tooling. What
+changes is which zip is called the default, the names, and what
+RecompLauncher backs up and shows; none of it is the game's behaviour
+against the original. If the coordinator reads the brief's "player-visible"
+more widely, the entry would be one, `DIV-NEW-l1`, for the backup's scope.
+
+### What a player on `latest` sees at the merge
+
+RecompLauncher offers `latest` to players (call 12), so a push to `main`
+reaches them with no tag of ours:
+
+- **Windows, through RecompLauncher:** nothing changes in the download. The
+  store's pattern `bof3x-*-win-x64.zip` matches `bof3x-latest-win-x64.zip`,
+  as it did; the old and the new 32-bit names are matched by no pattern, and
+  Change Build lists only what the pattern matches (L0-n). For the few
+  seconds between the upload and the delete, `latest` holds the old 32-bit
+  zip of the build before beside the new files; no pattern takes it.
+- **The new file in that zip:** a PC older than Windows 10, or a Linux
+  system with a glibc older than 2.38, is shown in red and told at Play,
+  and the game still starts (the guide: "never stops the game"). The Looks
+  are off for the game, with our reason; a player who had set Looks on it
+  loses them (what RecompLauncher does with ReShade files already in the
+  folder is not read). The page gains the RetroAchievements note. The next
+  backups hold the saves alone; backups made before keep the quicksaves they
+  hold. What a restore of such an older backup does was not read.
+- **Linux and Android, through RecompLauncher:** no name changed. The same.
+- **A player who downloads from GitHub:** the `latest` notes now say to take
+  the 64-bit zip. A link or a bookmark to
+  `releases/download/latest/bof3x-latest-win.zip` ends in "Not Found" after
+  the first `main` build with the new names. A player who unzips the 64-bit
+  zip over a 32-bit folder keeps the install and the saves (one layout, the
+  same bundled amd64 Python); a quicksave of the 32-bit build is refused
+  with its save offered, as one from an older build is.
+- **Tagged releases** keep their names. The store's checked tag is
+  `v0.4.0-beta.4`, so a fresh RecompLauncher install on Windows still takes
+  that release's `-win-x64.zip` unless the player picks `latest`.
+
+### Not verified in L1
+
+- The release workflow was not run: the renamed files, the new `latest`
+  notes and the delete step are read and checked by parse, `bash -n` and a
+  stand-in `gh`, not by a run on GitHub.
+- `make_release.py` was not run to a zip (that needs the pinned downloads
+  and a stripped build). Run: `--help`; the refusal of a build folder with
+  no files; and, from the module, `exe_width` on this desktop's `build\`
+  (32) and `build-x86_64\` (64) with the name and the note each gets
+  (`-win-x86.zip` with the note, `-win-x64.zip` without).
+- The file in RecompLauncher's Developer tab: not run.
+- The Windows floor and the glibc are floors by headers and imports
+  (L0-m M.6); no program ran on Windows 7, 8 or 8.1 or on glibc 2.38
+  exactly.
+- `checks.yml`'s new step ran on this desktop, not on a runner.
+
 ## 7. Not verified
 
 - **Everything RecompLauncher does is from its guides, not from a run.**

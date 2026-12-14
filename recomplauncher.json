@@ -5,7 +5,12 @@
   "start": {
     "program": ["bof3x-launcher.exe", "bof3x-launcher"]
   },
-  "saves": ["{install}/game/BISLPS*.DAT"],
+  "system": {
+    "windows": { "version": "10", "graphics": { "d3d11": "10_0" } },
+    "linux": { "glibc": "2.38", "graphics": { "vulkan": "1.3" } }
+  },
+  "retroachievements": true,
+  "saves": ["{install}/game/BISLPS0*.DAT"],
   "config": [
     { "id": "main", "format": "ini", "file": [{ "path": "{install}/bof3x.ini" }] }
   ],
@@ -82,6 +87,10 @@
       "defaults": { "bof3x/show_launcher": "1" }
     }
   ],
+  "looks": {
+    "allowed": false,
+    "reason": "The game has its own looks. Use the Look setting: Smooth, Sharp or CRT. Shader filters are not tested with this game."
+  },
   "folders": {
     "saves": [{ "path": "{install}/game" }],
     "logs": [{ "path": "{install}" }]

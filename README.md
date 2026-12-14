@@ -1,5 +1,7 @@
 # Breath of Fire III — PC Port
 
+<a href="https://recomplauncher.com/game/breathoffire3pcport"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 <!-- game-art -->
 <p align="center"><img width="424" height="240" alt="Widescreen Start Page" src="docs/images/widescreenIntro.png" /></p>
 <p align="center"><img width="560" height="240" alt="Ending Ultrawide Frame" src="docs/images/ultrawideEnding.png" /></p>
@@ -82,8 +84,10 @@ the builds beta now, not alpha. See the [releases page](https://github.com/kerok
 
 Each release has four downloads:
 
-- `bof3x-<version>-win.zip`: the 32-bit Windows build. Use this one on Windows.
-- `bof3x-<version>-win-x64.zip`: the 64-bit Windows build of the same files.
+- `bof3x-<version>-win-x64.zip`: the 64-bit Windows build. Use this one on Windows.
+- `bof3x-<version>-win-x86.zip`: the 32-bit Windows build of the same files,
+  for compatibility and for developers. Releases before `v0.4.1` call it
+  `bof3x-<version>-win.zip`, and call it the default.
 - `bof3x-<version>-linux-x86_64.tar.gz`: the Linux build (see "Linux" below).
 - `bof3x-<version>-linux-aarch64.tar.gz`: the Linux build for 64-bit ARM
   computers, such as the Raspberry Pi 4 (see "Linux" below).

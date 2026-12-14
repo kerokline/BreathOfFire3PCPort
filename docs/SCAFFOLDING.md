@@ -279,9 +279,13 @@ that loads into `BOF3.exe`: the hosted mode, the shadow fuzz and
 round's stage D (2026-11-07) CI runs the `x86_64` preset as a second job
 that must pass like the `i686` one - the same link, import check and
 artefact upload - and the release carries it as a second zip,
-`bof3x-<tag>-win-x64.zip`, the developer's build; the `i686` zip,
-`bof3x-<tag>-win.zip`, stays the player's default
-([`releases/README.md`](releases/README.md)).
+`bof3x-<tag>-win-x64.zip`. Until `v0.4.0-beta.4` that zip was the
+developer's build and the `i686` zip, `bof3x-<tag>-win.zip`, the player's
+default. Since the owner's call 2 of 2026-12-13 the 64-bit zip is the
+players' default and the `i686` zip is `bof3x-<tag>-win-x86.zip`, for
+compatibility and for developers
+([`releases/README.md`](releases/README.md);
+[`recomplauncher-round.md`](recomplauncher-round.md) "L1 as run").
 
 **Since the wide-image round's stage D** ([`wide-image-stage-d.md`](wide-image-stage-d.md)
 3b, WD1-w and WD1-l, 2026-12-04) **every 64-bit build is the based image**

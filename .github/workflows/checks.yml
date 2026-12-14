@@ -1,5 +1,11 @@
 # Repository checks that read only the repository and no game data.
 #
+#   tools/recomplauncher_check.py
+#                           recomplauncher.json against RecompLauncher's own
+#                           schema, fetched at a pinned commit and refused
+#                           unless its SHA-256 is the pinned one (the schema
+#                           is never in the tree); a planted unknown key must
+#                           fail; `saves` wildcards RecompLauncher matches
 #   tools/ledger_check.py   the divergence ledger (CLAUDE.md rule 2), the
 #                           symbols.toml impl lines against the detours in src/,
 #                           and rule 4's stub markers
@@ -114,6 +120,14 @@ jobs:
 
       - name: The achievements list against the events the game fires
         run: python tools/achievements/check_list.py
+
+      # RecompLauncher's schema at one pinned commit, fetched and checked by
+      # its SHA-256; the schema file is never in the tree (GPL-3.0,
+      # docs/LICENSING.md 4; docs/recomplauncher-round.md "L1 as run").
+      - name: recomplauncher.json against RecompLauncher's schema (pinned)
+        run: |
+          python -m pip install --quiet jsonschema==4.25.0
+          python tools/recomplauncher_check.py
 
       - name: Divergence and ownership ledgers
         run: python tools/ledger_check.py --verbose

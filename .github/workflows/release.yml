@@ -2,11 +2,13 @@
 # lay out the player's zip with tools/make_release.py (the launcher, the DLL,
 # bof3x.exe and a bundled Python importer; no game data, which the script
 # checks), and attach it to a DRAFT pre-release. Publishing stays the owner's
-# click on GitHub (docs/releases/README.md). A second zip, -win-x64, holds
-# the 64-bit developer build of the same three binaries
-# (docs/x64-build-round.md 6), the based image since the wide-image round's
-# stage D (docs/wide-image-stage-d.md, WD1-w); the 32-bit zip stays the
-# player's default.
+# click on GitHub (docs/releases/README.md). Two zips hold the same three
+# binaries at two widths: -win-x64, the 64-bit build (docs/x64-build-round.md
+# 6), the based image since the wide-image round's stage D
+# (docs/wide-image-stage-d.md, WD1-w), is the players' default; -win-x86, the
+# 32-bit build, is for compatibility and for developers (the owner's call 2
+# of 2026-12-13, docs/recomplauncher-round.md "L1 as run"). RecompLauncher's
+# store takes the zip its pattern bof3x-*-win-x64.zip matches.
 #
 # The release notes are docs/releases/<tag>.md, written before the tag is
 # pushed; the job stops if that file is missing.
@@ -14,8 +16,9 @@
 # A push to main builds the same zips as "latest" (the owner, 2026-10-15: easy
 # to install current builds): the `latest` tag moves to that commit and the
 # published pre-release "latest" gets the new zips, always at
-# releases/download/latest/bof3x-latest-win.zip (and -win-x64.zip). It is
-# never marked GitHub's latest release, so a published v* release keeps that.
+# releases/download/latest/bof3x-latest-win-x64.zip (and -win-x86.zip). It
+# is never marked GitHub's latest release, so a published v* release keeps
+# that.
 #
 # The Linux tarball (docs/linux-round.md, groups D1 and D2): job `linux`
 # builds it beside the zips on ubuntu-24.04 with D1's script
@@ -157,7 +160,7 @@ jobs:
       - name: Build
         run: cmake --build build
 
-      # The 64-bit developer build (docs/x64-build-round.md 6): the same
+      # The 64-bit build, the players' default since 2026-12-13 (docs/x64-build-round.md 6): the same
       # source with the x86_64 preset, in build-x86_64 - the based image
       # (docs/based-image-design.md 13; docs/wide-image-stage-d.md, WD1-w):
       # bof3x.dll linked high and the based bof3x.exe. Built before the
@@ -176,15 +179,15 @@ jobs:
       # build (2026-11-23, docs/releases/README.md "Symbols"): the presets build
       # RelWithDebInfo, and the DWARF was three quarters of bof3x.dll and of the
       # launcher. tools/strip_symbols.py keeps each binary as built in
-      # bof3x-<tag>-win[-x64]-symbols.zip, then strips the build's file. Before
+      # bof3x-<tag>-win-x86|x64-symbols.zip, then strips the build's file. Before
       # the signing: a strip after Authenticode breaks the signature.
       # make_release.py refuses a binary that still holds debug sections.
       - name: Keep the symbols, strip the binaries
         run: |
           set -euo pipefail
-          python tools/strip_symbols.py --build build --out "build/release/bof3x-$TAG-win-symbols.zip"
+          python tools/strip_symbols.py --build build --out "build/release/bof3x-$TAG-win-x86-symbols.zip"
           python tools/strip_symbols.py --build build-x86_64 --out "build/release/bof3x-$TAG-win-x64-symbols.zip"
-          echo "SYMBOLS=build/release/bof3x-$TAG-win-symbols.zip build/release/bof3x-$TAG-win-x64-symbols.zip build/release/bof3x-$TAG-linux-x86_64-symbols.zip build/release/bof3x-$TAG-linux-aarch64-symbols.zip" >> "$GITHUB_ENV"
+          echo "SYMBOLS=build/release/bof3x-$TAG-win-x86-symbols.zip build/release/bof3x-$TAG-win-x64-symbols.zip build/release/bof3x-$TAG-linux-x86_64-symbols.zip build/release/bof3x-$TAG-linux-aarch64-symbols.zip" >> "$GITHUB_ENV"
 
       # Authenticode (2026-10-16, docs/releases/README.md "Signing"): the three
       # binaries of each width are signed with the owner's Azure Trusted
@@ -249,13 +252,14 @@ jobs:
             grep -q 'signed (certificate table present)' verify.txt
           done
 
-      # Two zips: -win is the player's default (the 32-bit build), -win-x64
-      # the 64-bit developer build (the based image: make_release.py checks
-      # that its bof3x.exe is the based one). Same layout, same bundled importer.
+      # Two zips: -win-x64 is the players' default (the 64-bit build, the based
+      # image: make_release.py checks that its bof3x.exe is the based one),
+      # -win-x86 the 32-bit build, for compatibility and for developers. Same
+      # layout, same bundled importer.
       - name: Lay out the release zips
         run: |
           set -euo pipefail
-          python tools/make_release.py --version "$VERSION" --build build --out "build/release/bof3x-$TAG-win.zip"
+          python tools/make_release.py --version "$VERSION" --build build --out "build/release/bof3x-$TAG-win-x86.zip"
           python tools/make_release.py --version "$VERSION" --build build-x86_64 --out "build/release/bof3x-$TAG-win-x64.zip"
 
       # The furigana readings as the project's first mod (docs/mods.md; the
@@ -479,11 +483,11 @@ jobs:
           set -euo pipefail
           ls -l build/release
           symbols=""
-          for f in "bof3x-$TAG-win.zip" "bof3x-$TAG-win-x64.zip" "bof3x-$TAG-linux-x86_64.tar.gz" \
+          for f in "bof3x-$TAG-win-x64.zip" "bof3x-$TAG-win-x86.zip" "bof3x-$TAG-linux-x86_64.tar.gz" \
                    "bof3x-$TAG-linux-aarch64.tar.gz"; do
             test -s "build/release/$f"
           done
-          for f in "bof3x-$TAG-win-symbols.zip" "bof3x-$TAG-win-x64-symbols.zip" "bof3x-$TAG-linux-x86_64-symbols.zip" \
+          for f in "bof3x-$TAG-win-x86-symbols.zip" "bof3x-$TAG-win-x64-symbols.zip" "bof3x-$TAG-linux-x86_64-symbols.zip" \
                    "bof3x-$TAG-linux-aarch64-symbols.zip"; do
             test -s "build/release/$f"
             symbols="$symbols build/release/$f"
@@ -515,7 +519,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release create "$TAG" "build/release/bof3x-$TAG-win.zip" "build/release/bof3x-$TAG-win-x64.zip" \
+          gh release create "$TAG" "build/release/bof3x-$TAG-win-x64.zip" "build/release/bof3x-$TAG-win-x86.zip" \
             "build/release/bof3x-$TAG-linux-x86_64.tar.gz" "build/release/bof3x-$TAG-linux-aarch64.tar.gz" \
             ${MOD_ZIPS:-} $SYMBOLS --draft --prerelease --verify-tag \
             --title "Breath of Fire III - bof3x $TAG" \
@@ -540,8 +544,8 @@ jobs:
             echo "The zip holds no game data: unzip it into a folder, and run \`bof3x-launcher.exe\`."
             echo "You can add your copy of the game on the Sources page which loads."
             echo
-            echo "Windows: Take \`bof3x-latest-win.zip\`: it is a 32-bit build, and the default."
-            echo "\`bof3x-latest-win-x64.zip\` is a 64-bit build of the same files."
+            echo "Windows: Take \`bof3x-latest-win-x64.zip\`: it is a 64-bit build, and the default."
+            echo "\`bof3x-latest-win-x86.zip\` is a 32-bit build of the same files, for compatibility and for developers."
             echo
             echo "Linux (x86_64): \`bof3x-latest-linux-x86_64.tar.gz\`. Unpack it and run \`./bof3x-launcher\`."
             echo "Linux (ARM64): \`bof3x-latest-linux-aarch64.tar.gz\`, the same files for 64-bit ARM computers"
@@ -552,16 +556,30 @@ jobs:
             echo "information of the programs. You do not need them to play."
           } > "$notes"
           if gh release view latest >/dev/null 2>&1; then
-            gh release upload latest "build/release/bof3x-latest-win.zip" "build/release/bof3x-latest-win-x64.zip" \
+            gh release upload latest "build/release/bof3x-latest-win-x64.zip" "build/release/bof3x-latest-win-x86.zip" \
               "build/release/bof3x-latest-linux-x86_64.tar.gz" "build/release/bof3x-latest-linux-aarch64.tar.gz" \
               ${MOD_ZIPS:-} $SYMBOLS --clobber
             git tag -f latest "$GITHUB_SHA"
             git push -f origin latest
             gh release edit latest --prerelease --latest=false --title "Latest build (main)" --notes-file "$notes"
+            # The 32-bit zip's old names (bof3x-latest-win.zip and its symbols
+            # zip, before the rename to -win-x86 of 2026-12-14). --clobber
+            # replaces a file of the same name only, so the last build before
+            # the rename left them here. These two exact names, on "latest"
+            # alone, after the new files are up; a name that is not there is
+            # skipped, so every later run does nothing. A failure is a
+            # warning: the build is published by then.
+            have="$(gh release view latest --json assets --jq '.assets[].name')" || have=""
+            for old in bof3x-latest-win.zip bof3x-latest-win-symbols.zip; do
+              if grep -qxF "$old" <<<"$have"; then
+                gh release delete-asset latest "$old" --yes \
+                  || echo "::warning::could not delete the old file $old from \"latest\": delete it by hand (docs/releases/README.md)"
+              fi
+            done
           else
             git tag -f latest "$GITHUB_SHA"
             git push -f origin latest
-            gh release create latest "build/release/bof3x-latest-win.zip" "build/release/bof3x-latest-win-x64.zip" \
+            gh release create latest "build/release/bof3x-latest-win-x64.zip" "build/release/bof3x-latest-win-x86.zip" \
               "build/release/bof3x-latest-linux-x86_64.tar.gz" "build/release/bof3x-latest-linux-aarch64.tar.gz" \
               ${MOD_ZIPS:-} $SYMBOLS --prerelease --latest=false --verify-tag --title "Latest build (main)" --notes-file "$notes"
           fi

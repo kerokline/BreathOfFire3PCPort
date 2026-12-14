@@ -5,7 +5,11 @@ schema; no release carries it yet, and it has not been loaded in
 RecompLauncher. 2026-12-12: seven settings rows, section 4, checked against
 the schema and not loaded in RecompLauncher. 2026-12-14: loaded in the
 Developer tab of RecompLauncher 0.95.0-beta.2 on Linux, section 5; the
-Windows checks are still open.)
+Windows checks are still open. 2026-12-14, wave L1 of
+[`recomplauncher-round.md`](recomplauncher-round.md): `system`,
+`retroachievements` and `looks` added, `saves` narrowed to the saves, the
+32-bit zip renamed; the file is held to RecompLauncher's own schema in CI;
+not loaded in RecompLauncher since.)
 
 [RecompLauncher](https://recomplauncher.com) installs games from their
 developers' GitHub releases. The port is listed there
@@ -30,11 +34,14 @@ allowed: the launcher unwraps a single top folder.
 |---|---|---|
 | `start.program` | `bof3x-launcher.exe`, then `bof3x-launcher` | Play opens our own launcher, which does the install from the player's copy (the Sources page) and starts the game. The first name that exists runs: the Windows zip has the first, the Linux tarball the second |
 | `inputs` | none | "Leave the inputs out if your recomp finds the game itself." Our launcher asks for the PC folder, the PlayStation disc or the PSP disc, checks it and builds the install ([`install-sources.md`](install-sources.md)) |
-| `saves` | `{install}/game/BISLPS*.DAT` | The saves and the quicksaves (`install-sources.md` section 2). The launcher backs them up after each session and syncs them for players who sign in |
+| `system` | Windows `10`, graphics `d3d11` `10_0`; Linux glibc `2.38`, graphics `vulkan` `1.3` | What a PC needs. RecompLauncher checks the Windows version and the glibc, warns an older PC and still starts the game; it only shows the graphics line. Each value is measured or read ([`recomplauncher-round.md`](recomplauncher-round.md) "L1 as run") |
+| `retroachievements` | `true` | The game signs in to RetroAchievements itself, in casual mode (PR #348). The game's page shows a note |
+| `saves` | `{install}/game/BISLPS0*.DAT` | The saves only, `BISLPS00.DAT` to `BISLPS0F.DAT` (`install-sources.md` section 2); the quicksaves `BISLPS1*.DAT` are not backed up (the owner, 2026-12-14). RecompLauncher matches `*` alone, so `BISLPS0?.DAT` would match nothing. The launcher backs them up after each session and syncs them for players who sign in |
 | `config` | `{install}/bof3x.ini`, format `ini` | The launcher's settings file; RecompLauncher edits its lines (section 4) |
 | `settings` | seven rows | The settings a player chooses before the game starts (section 4) |
 | `folders` | `saves`: `{install}/game`; `logs`: `{install}` | The launcher attaches the newest `.log` (`bof3x.log`) to a crash report |
 | `actions` | open the save folder; open the log folder | Two buttons on the game's page |
+| `looks` | `allowed: false`, with a reason that names the Look row | RecompLauncher's Looks (ReShade on Windows, vkBasalt on Linux) are off for the game: it has its own filters, and no one has tried a shader filter with it. The reason shows to the player |
 | `exit_codes` | `"3"`: a sentence that names `bof3x.log` | The game's `Fatal` ends with 3; the launcher passes it on (section 3, the wait) |
 
 Already true, so no change was needed:
@@ -53,15 +60,16 @@ Already true, so no change was needed:
   *full* release and treats pre-releases as betas, which RecompLauncher's
   team opens on request. Until a full release exists, players get nothing,
   unless the beta is opened.
-- **Two Windows zips.** The launcher picks a download by the words in its
-  name. `bof3x-<tag>-win.zip` (32-bit, the players' default) and
-  `bof3x-<tag>-win-x64.zip` (64-bit, for developers) both say Windows, and
-  only the second says `x64`, so it may be the one picked. **Measured
-  2026-12-08: it is.** The owner's install through RecompLauncher
-  0.95.0-beta.1 holds the 64-bit files (`bof3x.exe` is PE32+), and the
-  launcher offers no choice of the two. Ways
-  out: name the 32-bit zip `-win-x86`, or ask RecompLauncher which rule it
-  uses.
+- **Two Windows zips.** Until `v0.4.0-beta.4`: `bof3x-<tag>-win.zip`
+  (32-bit, then the default) and `bof3x-<tag>-win-x64.zip` (64-bit). The
+  owner's install through RecompLauncher 0.95.0-beta.1 held the 64-bit
+  files (measured 2026-12-08: `bof3x.exe` is PE32+). The cause is the store's
+  pattern for our Windows build, `bof3x-*-win-x64.zip`, not the words in
+  the names ([`recomplauncher-round.md`](recomplauncher-round.md) "L0-n as
+  run"). **Since 2026-12-14 (wave L1, the owner's call 2):** the 64-bit zip
+  is the players' default everywhere and keeps its name, so the pattern
+  still matches it; the 32-bit zip is `bof3x-<tag>-win-x86.zip`, for
+  compatibility and for developers.
 - **Easy Setup** (the launcher asks for the player's copy and passes it to
   the game) needs a windowless `--prepare --game <path>` mode in our launcher,
   with `progress` lines, and inputs with checks per release. That is a code
@@ -101,7 +109,8 @@ Already true, so no change was needed:
   after a play, `setup.log` after a build. Both show paths short
   ([`log-paths.md`](log-paths.md)).
 - **The badge.** The SDK asks for a "Get it on RecompLauncher" badge near the
-  top of the README. Not added; the owner's call.
+  top of the README. Added under the README's title on 2026-12-14 (wave L1,
+  call 11, in a commit of its own so that it can be dropped).
 - **Checking it in the launcher.** Settings > Developers > Developer tools,
   then "Add a build" on an unzipped release folder, shows the file's check.
   Done on Linux on 2026-12-14 (section 5).
