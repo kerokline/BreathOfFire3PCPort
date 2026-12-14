@@ -1349,7 +1349,7 @@ gains, for RecompLauncher's Android cloud saves:
 
 No permission is added. The probes' flavours do not register the provider.
 `Bof3xActivity` tells the door when it starts and stops (the door refuses
-changes while it is started; DIV-NEW-l2s). Each build type has its own
+changes while it is started; DIV-0259). Each build type has its own
 `Bof3xDoorCallers` (`src/debug`, `src/release`); the debug build type has a
 `BuildConfig` field `DOOR_TEST_CALLER`, empty unless the build is given
 `-Pbof3x.doorTestCaller`. `assembleDebug` also builds the door's test caller,

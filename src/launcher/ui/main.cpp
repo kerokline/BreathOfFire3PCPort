@@ -505,9 +505,16 @@ struct Session {
                 return;
             }
         }
-        if (want_window == 1 || (want_window == -1 && cfg.show_launcher)) {
+        // DIV-0261: under RecompLauncher's Big Picture the window does not
+        // open when the install is ready, whatever show_launcher says; --config
+        // still opens it. No install and a stale install opened their pages above.
+        const bool big_picture = bof3x::StartRecompMode() == bof3x::RecompMode::kBigPicture;
+        if (want_window == 1 || (want_window == -1 && cfg.show_launcher && !big_picture)) {
             ShowWindow();
         } else {
+            if (big_picture && want_window == -1 && cfg.show_launcher)
+                bof3x::StartSay(L"RecompLauncher's Big Picture: the settings window does not open (show_launcher=1 "
+                                L"in bof3x.ini does not change)\n");
             phase = Phase::kNoWindow;   // the settings as they are: no page is opened
             // Nothing is saved, with one exception (DIV-0102 as amended
             // 2026-12-12): under show_launcher=0 a language that the start
@@ -923,6 +930,7 @@ int main(int argc, char* argv[]) {
                                         : L" is missing; it belongs next to this launcher."));
     RemoveOldIconFiles(own);
 
+    bof3x::StartRecompSay();   // DIV-0261: RecompLauncher's mode and pad, once
     Session s;
     s.start = true;
     s.want_window = want_window;

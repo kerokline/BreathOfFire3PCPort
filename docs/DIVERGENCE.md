@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 258 entries, DIV-0001..0258, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 262 entries, DIV-0001..0262, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -19897,7 +19897,7 @@ designed in rather than bolted on.
 
 ### RecompLauncher on Android backs up and restores the saves through a door of ours
 
-- **ID:** DIV-NEW-l2s
+- **ID:** DIV-0259
 - **Date:** 2026-12-14
 - **Subsystem:** platform (`android/app/src/main/java/org/bof3x/app/Bof3xSaveDoor.java`,
   `Bof3xDoorCallers.java` of `src/debug` and `src/release`, the game's
@@ -19961,7 +19961,7 @@ designed in rather than bolted on.
 
 ### RecompLauncher sets the game up from the player's copy, with no window of ours
 
-- **ID:** DIV-NEW-l2p
+- **ID:** DIV-0260
 - **Date:** 2026-12-14
 - **Subsystem:** launcher (`src/launcher/ui/prepare.cpp`, the argument in
   `src/launcher/ui/main.cpp`, the importer's commands shared with the
@@ -20013,3 +20013,109 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - the step makes the install, not the game's memory; the saves are carried by the importer's `setup` as before
+
+### Under RecompLauncher's Big Picture: no settings window and full screen
+
+- **ID:** DIV-0261
+- **Date:** 2026-12-14
+- **Subsystem:** platform (the launcher: `StartRecompMode`, `StartRecompSay`
+  and `StartApply` in `src/launcher/start.cpp`, the window's choice in
+  `Session::Find`, `src/launcher/ui/main.cpp`;
+  [`recomplauncher-round.md`](recomplauncher-round.md) seam 8, call 5,
+  "L2-m and L2-a as run")
+- **Tier:** Extension - a launcher of someone else's asks for it
+- **Original behaviour:** the PC port has no launcher of its own and no
+  RecompLauncher. This project's launcher, before this entry, did the same
+  under RecompLauncher as anywhere: `show_launcher` decided whether its
+  settings window opened, and `display=` in `bof3x.ini` decided full screen
+  or a window (BOF3.CFG's line 1, DIV-0032). Neither `RECOMPLAUNCHER_MODE`
+  nor `RECOMPLAUNCHER_PAD` was read (grep of `src`, 2026-12-13).
+- **New behaviour:** when RecompLauncher started the launcher
+  (`RECOMPLAUNCHER` set) and `RECOMPLAUNCHER_MODE` is `bigpicture` (Play
+  pressed in RecompLauncher's Big Picture mode): with the install ready, the
+  settings window does not open, whatever `show_launcher` says, and the game
+  starts; the game is full screen for this run, whatever `display=` (or the
+  preset) says: BOF3.CFG's line 1 is written as `1`. `bof3x.ini` is not
+  written for either: `display=` and `show_launcher=` keep the player's
+  values. `--config` still opens the window. With no install, or an install
+  that an older release built (the rebuild question), the launcher does
+  what it did before: the Sources page or the question comes first, and
+  after a build the game starts with no window. `desktop`, an unset mode
+  and a value that is not known change nothing; a value that is not known is
+  said on stderr. `RECOMPLAUNCHER_PAD` (`xbox` or `playstation`) is read and
+  said on stderr only: the game's button prompts are its own text. Not on
+  Android, where RecompLauncher gives no environment.
+- **Rationale:** RecompLauncher's guide asks a game started from Big
+  Picture to skip its own launcher window and open full screen ("Use them
+  to fit in", `docs/DEVELOPERS.md`, read 2026-12-14); a player there may
+  have no keyboard in reach. The owner has not answered call 5; this is its
+  recommendation. The ini is not written so that the player's choices for a
+  desktop start stay as they are.
+- **Also in the PSX version?** No (no launcher).
+- **Verification:** 2026-12-14, Windows, the 32-bit build, the harness
+  root `D:\bof3x-runs\rl0\l2ma` (recomplauncher-round.md "L2-m and L2-a as
+  run"): under `bigpicture` with `display=windowed` and `show_launcher=1`
+  the game started with no window of ours, its log says `DIV-0032 window
+  borderless: 0,0 3440 x 1440`, a screen capture shows the game on the whole
+  screen, and `bof3x.ini`'s SHA-256 is the same after the run. Against the
+  base commit's build, with a stand-in for `bof3x.exe` that writes its
+  command line, folder and environment: unset, `desktop` and a value that is
+  not known, through the window's Play and through `--no-config`, give the
+  same command line, folder, environment, `bof3x.ini` and BOF3.CFG (5
+  cases, all equal). Not seen: RecompLauncher's own Big Picture.
+- **Reversible?** Yes, from RecompLauncher's side: Play from its desktop
+  mode, or `RECOMPLAUNCHER_MODE` unset. `--config` opens the window. No key
+  of ours turns it off.
+- **Switch:** none - the variable is RecompLauncher's, not a name of ours
+- **Default:** on - under RecompLauncher's Big Picture only
+- **Player:** never - RecompLauncher's desktop mode is the player's way back, not a switch of the game's
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the launcher's start only; nothing in the game's memory or a save
+
+### The "now playing" line to RecompLauncher
+
+- **ID:** DIV-0262
+- **Date:** 2026-12-14
+- **Subsystem:** achievements (`Presence` and its calls in
+  `src/game/achievements/achievements.cpp`;
+  [`achievements-recomp.md`](achievements-recomp.md) 3e;
+  [`recomplauncher-round.md`](recomplauncher-round.md) seam 12, call 6)
+- **Tier:** Extension
+- **Original behaviour:** the game has no achievements and reports nothing
+  to any launcher. With Recomp Achievements on, this project sent events,
+  loads and Casual marks, and no "now playing" line: a RecompLauncher
+  profile showed none (achievements-recomp.md 3e, before this entry).
+- **New behaviour:** with Recomp Achievements in use
+  (`BOF3X_ACHIEVEMENTS=recomp`), once a New Game or a load has put a game in
+  play, the game sends RecompLauncher a line of our own words through
+  `rl_ach_presence`: `Chapter <n> - Ryu level <l>`, and ` - Ranked run` at
+  its end in a ranked run (DIV-0255). `<n>` is the scenario chapter
+  (`Cond_ByteFA`, the number the `chapter_<n>` events carry); chapter 0, a
+  New Game's opening before `chapter_1`, is `Opening` in place of
+  `Chapter 0`. `<l>` is `CharacterRecords[0]`'s level (leaderboard 2's
+  value). The line is made
+  about every 5 seconds (every fifth scan of the save block); the library
+  sends it only when it is not the last line sent, and again to a new
+  connection. Nothing in the attract demo (chapter 16) or with Ryu's level 0
+  (no game: after the ending the records are cleared; the last line stays),
+  and nothing when Recomp Achievements is not in use.
+  The game's own log has an `achieve now playing` line at each change.
+- **Rationale:** RecompLauncher shows the line on a player's profile, and
+  its hub says a port sets it from its own code (the owner saw it,
+  2026-12-09). The owner has not answered call 6; this is its
+  recommendation: the three parts the game already reads. No text of the
+  game's is used (hard rule 1).
+- **Also in the PSX version?** No.
+- **Verification:** see recomplauncher-round.md "L2-m and L2-a as run".
+- **Reversible?** Only with the rest of Recomp Achievements:
+  `achievements=none` (or another choice) in the launcher, or
+  `BOF3X_ACHIEVEMENTS` unset. No switch of its own.
+- **Switch:** none - `achievements=` turns off every report to RecompLauncher with it, far wider than this entry
+- **Default:** on - with Recomp Achievements in use
+- **Player:** never - no name turns the line off alone
+- **Toward:** none
+- **Languages:** any - the line's words are ours, in English, whatever the game's language
+- **State:** active
+- **Saved state:** unchanged - the line reads the game's memory and writes none of it

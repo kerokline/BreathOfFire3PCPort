@@ -321,7 +321,7 @@ inline constexpr Switch kSwitches[kSwitchCount] = {
     {SwitchForm::Name, "ConfigPages", 0, 11},   // DIV-0258
 };
 
-inline constexpr std::size_t kEntryCount = 258;
+inline constexpr std::size_t kEntryCount = 262;
 inline constexpr Entry kEntries[kEntryCount] = {
     {1, "Re-encode `capcom.avi` from Indeo 5 to Cinepak",
      Tier::Intent, State::Active, 0, 0, 0, true, Player::Never, 0, kLangAny},
@@ -839,6 +839,14 @@ inline constexpr Entry kEntries[kEntryCount] = {
      Tier::Extension, State::Active, 0, 244, 1, false, Player::Yes, 0, kLangAny},
     {258, "Two options pages on the Config screen, QoL and Cheat, changed during play",
      Tier::Extension, State::Active, 0, 245, 1, true, Player::Yes, 0, kLangEnUs | kLangEn150 | kLangFrFr | kLangDeDe},
+    {259, "RecompLauncher on Android backs up and restores the saves through a door of ours",
+     Tier::Extension, State::Active, 0, 246, 0, true, Player::Never, 0, kLangAny},
+    {260, "RecompLauncher sets the game up from the player's copy, with no window of ours",
+     Tier::Sensible, State::Active, 0, 246, 0, true, Player::Never, 0, kLangAny},
+    {261, "Under RecompLauncher's Big Picture: no settings window and full screen",
+     Tier::Extension, State::Active, 0, 246, 0, true, Player::Never, 0, kLangAny},
+    {262, "The \"now playing\" line to RecompLauncher",
+     Tier::Extension, State::Active, 0, 246, 0, true, Player::Never, 0, kLangAny},
 };
 
 // The switches of one entry.

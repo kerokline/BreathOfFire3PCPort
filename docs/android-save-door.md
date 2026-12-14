@@ -599,7 +599,7 @@ restore made from the launcher (the game then in the background) is taken;
 one made with the game on screen beside it (split screen) is refused with
 "The game is open. Close the game, then try again." (the `why` text and the
 log; the launcher shows its own error). The ledger entry is
-`DIV-NEW-l2s` in [`DIVERGENCE.md`](DIVERGENCE.md).
+`DIV-0259` in [`DIVERGENCE.md`](DIVERGENCE.md).
 
 What this leaves: a restore under a game that is alive in the background
 (paused, not ended) changes files the game listed before. The game keeps

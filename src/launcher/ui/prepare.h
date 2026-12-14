@@ -1,5 +1,5 @@
 // The setup step with no window: bof3x-launcher --prepare --copy=<path>
-// (docs/recomplauncher-round.md "L2-p as run"; DIV-NEW-l2p).
+// (docs/recomplauncher-round.md "L2-p as run"; DIV-0260).
 //
 // RecompLauncher runs it as recomplauncher.json's `prepare` step, after the
 // player gives a copy of the game on its own setup screen (Easy Setup). It

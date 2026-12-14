@@ -1412,7 +1412,7 @@ Unit L2-s, seam 10: **our own Android save door**, built on branch
 `rl/l2-s` from [`android-save-door.md`](android-save-door.md) sections 1, 2
 and 5 and Android's API alone (clean room: no RecompLauncher source, no copy
 of their door, none of their prose docs was read by the builder). The full
-account is that file's section 7; the ledger entry `DIV-NEW-l2s`.
+account is that file's section 7; the ledger entry `DIV-0259`.
 
 **What was built** (`android/` alone; no `src/`, no `recomplauncher.json`):
 
@@ -1463,7 +1463,7 @@ a restore from its screen, and what it shows on a refusal: done-criterion
 
 Unit L2-p of section 3, seams 3, 4 and 5: the setup step with no window,
 and the file's `inputs`, `prepare` and its exit codes. Branch `rl/l2-p` from
-`recomplauncher/round` at `1266f191`. Ledger: DIV-NEW-l2p (the number is
+`recomplauncher/round` at `1266f191`. Ledger: DIV-0260 (the number is
 the merge's). The guides were read again for the step's rules at
 RecompLauncher `87a64313` (`docs/DEVELOPERS.md` "prepare: your own setup
 step", "dumps", "IDs for each console"; `docs/SETUP-INPUTS.md`), the
@@ -1777,6 +1777,177 @@ capstone==5.0.9`). The lock was held for the RecompLauncher runs.
 - The 32-bit Windows end (22): no 32-bit Windows here; the test reads the
   environment only.
 - RecompLauncher's 1 GB free-space rule, and a full disc during a build.
+
+## L2-m and L2-a as run (lane `rl-l2-ma`, 2026-12-14)
+
+**The machine:** the owner's Windows desktop, branch `rl/l2-ma` from
+`recomplauncher/round` `1266f191`. The harness root is
+`D:\bof3x-runs\rl0\l2ma`: `base\` holds the four files of the base commit's
+32-bit build, `new\` this branch's, `home\` the install the runs start
+(`bof3x.ini` with `cache=` naming `analysis\cache\pc-plus-us`,
+`language=en-US`, `display=windowed`, `show_launcher=1`; `game\` a folder
+of copied small files and junctions to the main checkout's `bof3\DAT`,
+`BGM`, `SND`). Every run that started the game held
+`D:\bof3x-runs\rl0\game.lock`. **No RecompLauncher ran:** the variables
+were set by hand. Neither call was answered by the owner; each unit builds
+the recommendation of section 6.
+
+### L2-m, the mode (seam 8, call 5)
+
+**What it does.** `StartRecompMode` (`src/launcher/start.cpp`) reads
+`RECOMPLAUNCHER_MODE` only when `RECOMPLAUNCHER` is set, and never on
+Android. The values are RecompLauncher's (its `docs/DEVELOPERS.md`, the
+table "Every game the launcher starts also gets these", read 2026-12-14 in
+the clone at `D:\bof3x-runs\rl0\ext\RecompLauncher`): `bigpicture` when Play
+was pressed in Big Picture mode, else `desktop`; `RECOMPLAUNCHER_PAD` is
+`xbox` or `playstation`. Under `bigpicture`:
+
+| Case | What happens | Where |
+|---|---|---|
+| The install is ready | No window of ours, whatever `show_launcher` says; the game starts | `Session::Find` (`src/launcher/ui/main.cpp`) |
+| Full screen | BOF3.CFG's line 1 is `1` for this run, after the preset, whatever `display=` says; `bof3x.ini` is not written | `StartApply` (`start.cpp`) |
+| `--config` | The window opens, as before | `Find` |
+| No install | The Sources page opens first, as before (the window is a normal window, not full screen); after a build the game starts with no window | `Find`, `StartSetUpFor` |
+| An install an older release built | The rebuild question comes first, as before; Yes opens the Sources page with the rebuild, then the game starts with no window | `Find` |
+| Android | Nothing: RecompLauncher gives the app no environment | `StartRecompMode` |
+
+`desktop`, no mode and a mode that is not known change nothing; the line
+`RecompLauncher started this launcher: mode ..., pad ...` says the mode, the
+pad and what changes, once a start, on stderr. The pad's kind changes
+nothing: the game's prompts are its own text. One exception to "the ini is
+not written", older than this unit and kept: with no `language=` in the
+ini, a start with no window writes the language it chose (DIV-0102 as
+amended 2026-12-12), as under `show_launcher=0`.
+
+**What a pad cannot reach** (`--check --start --keys`, an empty home under
+`bigpicture`, the importer present): the Sources page opens; the pad moves
+the focus over its buttons (captures `out\navB*.png` of the root: Close, then Get ffmpeg,
+Folder..., File...), and `pad-cross` on File... opens the picker (the check's
+`pick` answered it, `navC.png`). But the picker is the system's own file
+dialog (SDL's `SDL_ShowFileDialogWithProperties`), which a pad cannot work;
+the "Add a source" box needs typing; and the rebuild question is SDL's
+message box, which a pad cannot answer. (These three are by reading what
+the dialog and the box are; no real pad was tried on them.) So a first setup or a rebuild from
+Big Picture needs a keyboard and a mouse today. RecompLauncher's own setup
+(Easy Setup, L2-p) is the road a pad can take; a question drawn in our
+window in place of the message box would close the second gap.
+
+**Proofs.**
+
+1. **Big Picture starts the game full screen with no window of ours.**
+   `RECOMPLAUNCHER=1 RECOMPLAUNCHER_MODE=bigpicture RECOMPLAUNCHER_PAD=xbox`,
+   no arguments, the real game: stderr has the mode line, "the settings
+   window does not open (show_launcher=1 in bof3x.ini does not change)" and
+   "display fullscreen for this run, not windowed"; no `scale ..., renderer`
+   line (the window's first line) is printed; the game's log has
+   `DIV-0032 window borderless: 0,0 3440 x 1440` (the whole display); a
+   screen capture 25 s in shows the game on the whole screen
+   (`out\real_big_screen.png`, a picture of the game: not in the
+   repository). The launcher waited for the game and ended with its code
+   (1, from the `taskkill` that ended it).
+2. **The ini on disk is byte-identical after the run**: SHA-256 `cd7d6d56...`
+   before and after. BOF3.CFG's line 1 went from `0` to `1`.
+3. **Unset and `desktop` give what the base commit gave.** A stand-in for
+   `bof3x.exe` (a 30-line program of the scratchpad, not in the tree) writes
+   its command line, working folder and sorted environment. Base build and
+   this build, the same home and ini, five cases: no variable through the
+   window's Play (`--script "press Play"`), `desktop` with `pad
+   playstation` through Play, no variable with `--no-config`, `desktop`
+   with `--no-config`, and the unknown mode `tv` through Play. In all five
+   the command line, the folder, the environment (116 to 120 lines, the
+   stand-in's own file name aside), `bof3x.ini` after and BOF3.CFG after are
+   equal; stderr differs by the one mode line under `RECOMPLAUNCHER`. The
+   base build under `bigpicture` opens the window (its `scale 1, renderer
+   direct3d11` line) and writes line 1 as `0`; this build with `--config`
+   under `bigpicture` opens the window and writes `1`.
+   (`tools/launcher_host/ui_compare.py` is gone since the cutover,
+   [`launcher-portable.md`](launcher-portable.md) 14, so this stand-in is the
+   comparison.)
+4. **No install:** the same variables in an empty home: the Sources page
+   opened on the screen (first run), and in `--check --start` (`check: the
+   Sources page opened (first run)`). The launcher was ended by hand.
+
+**Not run:** a stale install under `bigpicture` (the order in `Find` is
+unchanged and was read, not run); the 64-bit build's launcher (built, not
+started); Linux. **Not seen:** RecompLauncher's own Big Picture and what it
+sets: the owner's.
+
+### L2-a, "now playing" (seam 12, call 6)
+
+**What it does.** `Presence` (`src/game/achievements/achievements.cpp`),
+called every fifth scan of the save block (about every 5 seconds) while
+Recomp Achievements is in use and a New Game or a load has put a game in
+play, sends `rl_ach_presence` the line `Chapter <n> - Ryu level <l>`, with
+` - Ranked run` at its end in a ranked run. Chapter 0, a New Game's opening
+before `chapter_1`, says `Opening`. Nothing in the attract demo (chapter 16)
+or with Ryu's level 0 (after the ending the records are cleared: the last
+line stays). The words are ours; no text of the game's is read. The
+launcher makes no `rl_ach_*` call.
+
+**The SDK's limits** (`rl_achievements.h` and `sdk/src/rl_achievements.c`
+at the pin `89f4c47b`; `docs/SPEC.md`): the line is kept in 256 bytes (255
+characters, cut beyond); `rl_ach_presence` sends only a line that is not the
+last one sent, and after a new connection the last one is forgotten so the
+next call sends again; it is a live-only line (dropped when there is no
+connection, never queued). SPEC.md: "Sent when it changes, at most about
+every 5 seconds" - the library does not hold a port to it, so the 5 seconds
+are ours. Our longest line, `Chapter 17 - Ryu level 99 - Ranked run`, is 38 characters.
+
+**Proofs** (Test Mode: `BOF3X_ACHIEVEMENTS=recomp`,
+`RL_ACH_TEST=tools/achievements/list.json`, `input_run.py --lang en-US`):
+
+| Run | Recipe (save) | The lines sent (Test Mode's `Now playing:`) | What it shows |
+|---|---|---|---|
+| `combat_new` | `combat_exp` (`combat`), 3,764 frames | `Chapter 1 - Ryu level 1`, once | A loaded save; about 20 looks at the same state over the run, one line sent |
+| `whelp2` | `whelpBoss` (`whelp_boss`), 13,181 frames | `Opening - Ryu level 1`, then `Chapter 1 - Ryu level 1` | A chapter change: the second line comes at `chapter_1` |
+| `bad2` | `badEnding` (`preMyriaFight`), 3,703 frames | `Chapter 15 - Ryu level 46`, once | After the ending the records are cleared; no line follows |
+| `bc_ranked2` | `battle_commands` (New Game), 3,530 frames, `BOF3X_RANKED=1`, a build with a local ranked key (not kept) | `Opening - Ryu level 1 - Ranked run` | A New Game and the ranked mark |
+
+Each line is also in the game's log as `achieve     now playing: ...`, once
+for each change. An earlier build (no `Opening`, no level-0 test) sent
+nothing in the opening and sent `Chapter 15 - Ryu level 0` after
+`badEnding`'s ending; both were changed, and the four runs above are of the
+final build. **No level-up** was reached: no short recipe has one (Ryu
+stayed at level 1 through `whelpBoss`'s fight).
+
+**The line does not move game state.** `combat_exp` with the line on
+(`BOF3X_ACHIEVEMENTS=recomp`, Test Mode, the skip list
+`tools/statehash_skip.txt`), twice on the base commit's build and once on
+this branch's: `statehash.py check` "identical on all 3713 compared ticks",
+the two references disagreeing on 0 pages; `statehash.py diff` of one base
+run against the new one, identical. The new run sent its line (`Chapter 1 -
+Ryu level 1`).
+
+### The gates
+
+- Both Windows widths build: `cmake --preset i686` and `--preset x86_64`
+  in the worktree's own `build` and `build-x86_64`; no warning in the three
+  changed source files.
+- `tools/launcher_host`, built with llvm-mingw's `x86_64-w64-mingw32-clang++`:
+  `config_tests` 5,717 checks, 0 failures; `save_tests` 123 checks, 0
+  failures.
+- `BOF3X_SELFTEST_ONLY=1 BOF3X_SHADOW='*'`, an ini-less copy of this
+  branch's 32-bit files in `D:\bof3x-runs\rl0\l2ma\L`, `--game` the main
+  checkout's `bof3`: the game process ended 0 ("self-test only: done"); no
+  shadow module reports a mismatch.
+- `tools/achievements/check_list.py`: 92 rows, 160 events, exit 0.
+- `tools/ledger_check.py` with the two entries numbered 0259 and 0260 for
+  the check (then put back): 260 entries, 0 errors. `ledger_registry.py
+  --check` wants the two new records: the registry is made again when the
+  entries are numbered at the merge.
+
+**Not run:** a level-up (no short recipe reached one); a quickload; a real
+RecompLauncher session, where the line is meant to show on the profile.
+
+### The calls defaulted, and how to reverse each
+
+- **Call 5:** under `bigpicture` no window and full screen. To reverse:
+  remove the `big_picture` test in `Session::Find` and the block after
+  `ConfigPresetApply` in `StartApply`; the mode line can stay. For "full
+  screen only" or "no window only", remove one of the two.
+- **Call 6:** the chapter, Ryu's level and the mark. To change the words:
+  the `snprintf` lines of `Presence`; to send none, remove the call of
+  `Presence` in `Achievements_Frame`. Either way the ledger entry follows.
 
 ## 7. Not verified
 

@@ -46,7 +46,7 @@
 //    screen does. Never on a start with a run.
 //
 // 5. The save door's word that the game may be running (onStart, onStop;
-//    Bof3xSaveDoor, DIV-NEW-l2s).
+//    Bof3xSaveDoor, DIV-0259).
 package org.bof3x.app;
 
 import android.content.Intent;

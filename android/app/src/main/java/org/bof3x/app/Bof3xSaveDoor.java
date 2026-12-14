@@ -25,7 +25,7 @@
 // first and throws SecurityException to anyone else, adb's shell included.
 //
 // While the game's activity is started, writes, moves and deletes are refused
-// and reads are allowed (DIV-NEW-l2s): SDL runs the game's thread only between
+// and reads are allowed (DIV-0259): SDL runs the game's thread only between
 // the activity's onStart and onStop on Android 7 and later, and the game then
 // may open or list its saves at any tick. Stopped, SDL holds the thread
 // (DIV-0254), so no tick reads a save while the door changes one.
