@@ -1332,6 +1332,31 @@ owner's to read with `keytool -list -v`); `gh attestation verify` printed
 no line that was read here; a tag's run (the draft road), which this push
 does not take; an upgrade from one release-signed APK to the next.
 
+### 14.10 The save door in the manifest (RecompLauncher round, unit L2-s, 2026-12-14)
+
+The game's flavour's manifest (`android/app/src/game/AndroidManifest.xml`)
+gains, for RecompLauncher's Android cloud saves:
+
+- a **provider**, `org.bof3x.app.Bof3xSaveDoor`, authority
+  `${applicationId}.recompsaves` (`io.github.kerokline.bof3x.recompsaves`;
+  the debug build's `io.github.kerokline.bof3x.debug.recompsaves`, read
+  from both APKs with `aapt2`), `exported` true with no permission and
+  `grantUriPermissions` false. The door checks each caller itself and
+  answers RecompLauncher alone; it serves the sixteen save files of
+  `game/` and nothing else;
+- a **`<queries>`** entry for the package `com.recomplauncher.app`, so the
+  door can read RecompLauncher's certificate on Android 11 and later.
+
+No permission is added. The probes' flavours do not register the provider.
+`Bof3xActivity` tells the door when it starts and stops (the door refuses
+changes while it is started; DIV-NEW-l2s). Each build type has its own
+`Bof3xDoorCallers` (`src/debug`, `src/release`); the debug build type has a
+`BuildConfig` field `DOOR_TEST_CALLER`, empty unless the build is given
+`-Pbof3x.doorTestCaller`. `assembleDebug` also builds the door's test caller,
+`android/doorcaller` (its own APK, `org.bof3x.tmp.doorcaller`, no native
+code); `assembleGameRelease` does not. The protocol, the design and the
+tests: [`android-save-door.md`](android-save-door.md) section 7.
+
 ## 15. What the round still owes (2026-12-08)
 
 The one list of what is open, made from section 7, 8.6 and the "not

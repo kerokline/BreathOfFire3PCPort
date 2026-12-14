@@ -1,7 +1,8 @@
 # The save door's protocol, from RecompLauncher's client
 
 **Status:** DRAFT (read 2026-12-14, lane `rl-door-read` of the RecompLauncher
-round; nothing built, no RecompLauncher ran). The description a builder writes
+round; no RecompLauncher ran). Our door built and tested on emulators the
+same day, lane `rl-l2-s`: section 7. The description a builder writes
 our own door from ([`IDEAS.md`](IDEAS.md) I78, unit L2-s of
 [`recomplauncher-round.md`](recomplauncher-round.md), its seam 10 and call 7).
 
@@ -491,3 +492,307 @@ Only this run proves the certificate check against the real caller.
   layout, where no quicksave is synced.
 - **beta.1's certificate:** not measured (only beta.2 was downloaded); the docs
   say the key is the same.
+
+## 7. Our door, as built (lane `rl-l2-s`, 2026-12-14)
+
+Unit L2-s of [`recomplauncher-round.md`](recomplauncher-round.md). Built
+from sections 1, 2 and 5 of this description and Android's public API
+documentation alone: no RecompLauncher source, no copy of their door and
+none of their prose docs was opened by the builder (clean room; section 7.8).
+
+### 7.1 What was built
+
+- **The provider** `org.bof3x.app.Bof3xSaveDoor`
+  (`android/app/src/main/java/org/bof3x/app/Bof3xSaveDoor.java`), registered
+  in the game's flavour alone (`android/app/src/game/AndroidManifest.xml`):
+  authority `${applicationId}.recompsaves`, `exported` true, no
+  `android:permission`, `grantUriPermissions` false. The probes' flavours
+  compile the class and do not register it.
+- **`<queries>`** names `com.recomplauncher.app` (same manifest), so the
+  door may read its package and certificate on Android 11 and later.
+- **No `recomplauncher.saves` meta-data.** 1.1 says no client code reads
+  it, and its form is in the docs this lane may not read; our door keeps its
+  layout in code (7.2). Question 7.7.1.
+- **The calls** (1.3): `call` answers `info`, `list`, `move`, `delete`; an
+  unknown method throws `IllegalArgumentException`. `openFile` serves `r`
+  for a save and `wt` (or `w`; either makes the file new and empty) for its
+  `.rl-part` name; every other mode throws `FileNotFoundException`.
+  `query`, `getType`, `insert`, `update` and the provider's `delete` check
+  the caller and then throw `UnsupportedOperationException` (CLAUDE.md rule
+  4: never an empty answer).
+- **What it serves:** `<home>/game/BISLPS00.DAT` .. `BISLPS0F.DAT` alone,
+  the home being `getExternalFilesDir(null)` as the game's start takes it
+  (`src/common/home.cpp` `AndroidHome`; the start's game folder is
+  `<home>/game`, `src/hook/android_start.cpp` step 7). A caller's path is
+  never turned into a file name: it is compared, whole, with the sixteen
+  paths the layout function makes (and the sixteen with `.rl-part`), and the
+  file is then named from the slot's number. A file URI must be
+  `content://<authority>/<path>` with no query and no fragment, and its
+  *encoded* path must be the path itself (every character of a served path
+  is one `Uri.encode` leaves alone), so `..`, `%2F`, `%42`, an absolute
+  path, another folder, another case, `DAT/`, `BOF3.CFG`, the
+  quicksaves, `.TMP` files and any 17th name match nothing. (A doubled
+  `/` reaches the door as the plain path on Android 10 and later, which
+  drop empty path segments first: 7.5 step 9.)
+- **`move`** wants `arg` = a served `.rl-part` path and `to` = the same path
+  without the suffix; the temporary file must exist; then `rename(2)`
+  (`android.system.Os.rename`) in the same folder, which is atomic and
+  replaces the save. The new save's time is the write's (the launcher's next
+  pull reads it again once; nothing else follows from it).
+- **`delete`** wants a served save that exists. Refusals of `move` and
+  `delete` answer `ok` false with a `why` string of ours (1.1: extra keys
+  are ignored); the door logs each refusal under the tag `bof3x-door`.
+- **`list`**: the saves that exist, in slot order, three arrays of one
+  length; `times` is `File.lastModified()` (ms). No `game/` folder (no
+  install yet): three empty arrays. No storage (`getExternalFilesDir`
+  null), or a `game` that is not a listable folder: `error`, never an empty
+  list (1.7).
+- **No `game/` folder, no write:** a write, `move` or `delete` is refused
+  while `game/` does not exist, so a restore never makes a game folder ahead
+  of the import (whose copy wants the home without one).
+
+### 7.2 The layout behind one function
+
+`Bof3xSaveDoor.doorPath(int slot)` gives a slot's path in the protocol. It
+is the only place the layout lives: `places()` is the highest folder number
+it gives plus one, `list` names each existing save by it, and every
+caller's path is checked against it. **Layout A** is built:
+`return "0/" + saveName(slot);` (one place, folder `0`). **Layout B**
+(section 3; sixteen places, `N/BISLPS0<N in hex>.DAT`) is that one line made
+`return slot + "/" + saveName(slot);`. Nothing names
+`android_saves_shared`; `recomplauncher.json` is not touched.
+
+### 7.3 The caller check
+
+Every entry point (the four calls, `openFile`, and the five unsupported
+ones) first takes `Binder.getCallingUid()`, asks
+`PackageManager.getPackagesForUid`, and accepts the call only when one of
+those packages is in the build's list of (package, certificate SHA-256)
+pairs **and** that package is signed now by exactly one certificate with
+that digest. API 28 and later: `GET_SIGNING_CERTIFICATES`,
+`SigningInfo.getApkContentsSigners()` (the current signers, not the
+rotation history). API 26 and 27: `GET_SIGNATURES`,
+`PackageInfo.signatures` (the only road there; the old unchecked-chain flaw
+was closed in Android 4.4). Anything else throws `SecurityException`. No
+package name a caller passes is read.
+
+The list is one class per build type: `src/release/.../Bof3xDoorCallers.java`
+holds RecompLauncher's pair alone (`com.recomplauncher.app`,
+`d8da3307...cace3c5`, section 4); `src/debug/.../Bof3xDoorCallers.java` holds
+it plus, only when the build is given
+`-Pbof3x.doorTestCaller=<package>:<sha-256>` (checked for form in
+`android/app/build.gradle`), one test caller, through the debug build
+type's `BuildConfig.DOOR_TEST_CALLER`. The release build type has neither
+the field nor the code.
+
+### 7.4 While the game runs
+
+The launcher does not check that the game is closed (1.6). The door refuses
+**writes, moves and deletes while the game's activity is started** and
+allows reads (`list`, `info`, `r`). Why that edge: SDL resumes the game's
+thread in `onStart` and pauses it in `onStop` on Android 7 and later
+(`SDLActivity.java`, `mHasMultiWindow`, at the pinned tag 3.4.16), and with
+block-on-pause (DIV-0254, `src/game/platform/app_life.h`) a paused thread
+runs no tick, so it cannot list, read or write a save. `Bof3xActivity` sets
+the flag before SDL's `onStart` and clears it after SDL's `onStop`. A
+restore made from the launcher (the game then in the background) is taken;
+one made with the game on screen beside it (split screen) is refused with
+"The game is open. Close the game, then try again." (the `why` text and the
+log; the launcher shows its own error). The ledger entry is
+`DIV-NEW-l2s` in [`DIVERGENCE.md`](DIVERGENCE.md).
+
+What this leaves: a restore under a game that is alive in the background
+(paused, not ended) changes files the game listed before. The game keeps
+its own table of the saves (`Save_Directory`), filled by `Save_ListFiles`
+in the title's load flow and, since DIV-0002, after each save
+(`src/game/field/save.cpp`); the in-game save menu rebuilds its slots from
+that table without listing the folder again
+([`save-files.md`](save-files.md) section 3). So after such a restore the
+in-game save menu shows the slots as they were until the game saves or
+goes back through the title's Load, which list the folder again. The
+stricter rule, refuse changes while the game's process holds a started
+game at all, would make every restore with the game still in the recent
+apps fail until the player ends it; question 7.7.3. Not tested: it needs
+the game running with real data.
+
+### 7.5 The tests, as run (2026-12-14)
+
+**The test caller** is `android/doorcaller` (its own APK,
+`org.bof3x.tmp.doorcaller`; never in the game's): an instrumentation that
+makes one call per `am instrument` run with the Android calls 1.1 and 1.3
+name (`resolveContentProvider`, `ContentResolver.call`, `openInputStream`,
+`openOutputStream(uri, "wt")`, `query`, `getType`) and prints the answer.
+`android/doorcaller/run_tests.sh` drives it in four parts (`refuse-shell`,
+`accept`, `refuse-caller`, `started`). The game's debug APK was built with
+`-Pbof3x.doorTestCaller=org.bof3x.tmp.doorcaller:<SHA-256 of this
+machine's debug key>`; the release APK was built with the same property
+given, to show it is ignored there, and signed with a throwaway key made
+for the run (not the owner's key; deleted with the scratch folder).
+
+**The files.** In `<home>/game/` of the debug app: `BISLPS00.DAT` (9,000
+bytes), `BISLPS03.DAT` (7,000), `BISLPS0A.DAT` (5,000), `BISLPS10.DAT`,
+`BISLPS10.TMP`, `BOF3.CFG`, `DAT/A.DAT`, `BGM/B.BGM`, `SND/C.SND`: random
+bytes from the device's `/dev/urandom`, no save and no game data. Each
+emulator's own install of the debug app was renamed aside for the run and
+put back after (`ls` before and after the same).
+
+**Where:** the emulators `bof3x35` (API 35), `bof3x29` (API 29, the
+supported floor) and `bof3x26` (API 26, the least version; the
+`GET_SIGNATURES` road). Every part passed on all three:
+
+| Part | API 35 | API 29 | API 26 |
+|---|---|---|---|
+| `refuse-shell` (5.1 steps 1..6): `content call` `info`, `list`, `move`, `delete`; `content read`, `write`, `query`, `gettype`: each a `SecurityException` ("This save door answers RecompLauncher only."); no `.rl-part`; the folder's hashes the same | 10 ok | 10 ok | 10 ok (Android 8's `content` has no `write`: it printed its usage) |
+| `accept` (5.2 steps 1..12, below) | 98 ok | 98 ok | 98 ok |
+| `started` (7.4) | 10 ok | 10 ok | 10 ok |
+| `refuse-caller`, the test caller signed with another key | 8 ok | - | 8 ok |
+| `refuse-caller`, the test caller built as `com.recomplauncher.app` with the debug key (RecompLauncher's name, not its key) | 8 ok | - | 8 ok |
+| `refuse-caller` and `refuse-shell` against the **release** APK (`io.github.kerokline.bof3x`): the test caller the debug build accepts is refused | - | 18 ok | - |
+
+`accept`, each step of 5.2 with what it showed:
+
+1. `resolveContentProvider` gives our package, `exported` true.
+2. `info`: `places` = 1.
+3. `list`: `files` = `[0/BISLPS00.DAT, 0/BISLPS03.DAT, 0/BISLPS0A.DAT]`,
+   `sizes` = `[9000, 7000, 5000]`, `times` = each file's `stat %Y` times
+   1000 plus its milliseconds; no `error`; no quicksave, `.TMP`, `DAT/`,
+   `BGM/`, `SND/` or `BOF3.CFG`.
+4. Each listed save read: its SHA-256 equals `sha256sum` of the file.
+5. `0/BISLPS03.DAT.rl-part` written (3,000 bytes): the save unchanged, the
+   `.rl-part` holds the bytes; `move` `ok` true: the save holds them, no
+   `.rl-part` left. A new slot `0/BISLPS05.DAT` the same way: made.
+6. 5,000 bytes then 100 bytes to the same `.rl-part`, then `move`: the save
+   is 100 bytes, the short write's.
+7. `delete 0/BISLPS0A.DAT`: `ok` true, gone.
+8. A push as 1.5 makes it (copy = 00 and 03; the game 00, 03, 05): two
+   writes and moves, `list` gives 00, 03, 05, `delete 0/BISLPS05.DAT`, `list`
+   gives 00 and 03, with the copy's bytes.
+9. Refused, each: 14 writes by path (`0/BOF3.CFG.rl-part`,
+   `0/BISLPS10.DAT.rl-part`, `0/BISLPS10.TMP.rl-part`,
+   `0/../BISLPS00.DAT.rl-part`, `../game/BISLPS00.DAT.rl-part`,
+   `1/BISLPS00.DAT.rl-part`, `0/DAT/A.DAT.rl-part`, `DAT/A.DAT.rl-part`,
+   `0/BISLPS0G.DAT.rl-part`, `0/bislps00.dat.rl-part`, the save's own name
+   `0/BISLPS00.DAT`, the absolute path of the save plus `.rl-part`,
+   `0/BISLPS00.DAT.rl-part/x`, `.RL-PART`); 7 raw URIs (`..`, `%42`, `%2F`,
+   a query, a fragment, another authority, an absolute path); modes `rw` and
+   `wa`; 12 reads (`BOF3.CFG`, a quicksave, `.TMP`, a `.rl-part`, `DAT/`,
+   `..`, folder `1`, lower case, a deleted save, a 17th name, an absolute
+   path) and 2 raw ones; 8 moves (to another save, to a quicksave, to `../`,
+   of `BOF3.CFG`, of a quicksave, of a temporary that does not exist, of a
+   save onto itself, with no `to`); 11 deletes (a quicksave, `0/DAT`,
+   `BOF3.CFG`, `.TMP`, `..`, an absolute path, folder `1`, a deleted save, a
+   `.rl-part`, `DAT/A.DAT`, `0`); `query` (`UnsupportedOperationException`),
+   `getType` (see below), an unknown method (`IllegalArgumentException`). The
+   folder's every hash the same before and after.
+   **A doubled `/`** (`content://<authority>//0/BISLPS00.DAT.rl-part`): on
+   API 29 and 35 it was taken and wrote the served temporary file
+   `BISLPS00.DAT.rl-part` and nothing else; on API 26 it was refused.
+   Android's provider transport drops empty path segments before the
+   provider sees the URI on the newer versions, so the door is handed the
+   plain path; it names the same served file. The test checks that it lands
+   there alone.
+10. No save in `game/`: three empty arrays. `game/` absent: three empty
+    arrays, a write refused, and no `game/` made.
+11. `am force-stop`, no process (`pidof` none); `info` answers and starts the
+    process; its `/proc/<pid>/maps` holds no `libmain.so` and no
+    `libSDL3.so` (no game code runs).
+12. Every file but the saves (7 files) has its first SHA-256.
+
+`started`: with the game's activity started (the import's screen, as
+`game/DAT` was absent, so `SDL_main` never ran on the made-up files),
+`list` and a read were answered, a write threw `FileNotFoundException: The
+game is open. Close the game, then try again.`, `move` and `delete`
+answered `ok` false, and the folder did not change; after Home (the
+activity stopped) a write and its `move` were taken, and the log said
+"stopped: the door takes changes".
+
+**`getType`** throws in the door to every caller, but a caller of
+`ContentResolver.getType` gets `null` on API 29 and 35 (the system asks the
+provider itself and answers null when it throws; on API 35 the door's log
+names the app's own uid as the caller). Nothing is served either way.
+
+**The release APK** (`app-game-release.apk`, `aapt2 dump badging`: package
+`io.github.kerokline.bof3x`): its manifest's provider has the authority
+`io.github.kerokline.bof3x.recompsaves`; its `classes.dex` holds
+RecompLauncher's digest once, and neither the test caller's digest
+(`699580b9...`), nor the string `org.bof3x.tmp.doorcaller`, nor a field
+`DOOR_TEST_CALLER` (`grep -c` and `dexdump`); the debug APK holds all three.
+On the API 29 emulator the release door refused the test caller that the
+debug door accepted.
+
+**Lint** (`lintGameDebug`, `:doorcaller:lintDebug`): no finding in the
+door, `Bof3xDoorCallers`, the game's manifest or `Bof3xActivity`; every
+error is in SDL's own Java (Bluetooth permissions, `NewApi`
+`InputDevice#isExternal`), and the warnings are SDL's or in files this
+lane did not change. The test caller: two warnings on its manifest
+(`allowBackup`, no icon).
+
+**Harness changes after the runs.** The API 35 and 29 runs made the files
+with `head -c`; Android 8's toybox has none, so the script makes them with
+`dd` since, and the API 26 run used that. The checks did not change.
+
+### 7.6 The description's inferred facts, against these runs
+
+- **`openInputStream` reaches `openFile(uri, "r")`, and
+  `openOutputStream(uri, "wt")` reaches `openFile(uri, "wt")`** (1.3):
+  confirmed on API 26, 29 and 35 (steps 4 and 5).
+- **A `move` replaces the save** (1.3): ours does (`rename(2)`), steps 5,
+  6 and 8.
+- **The abstract methods throw** (1.3): `query` and `getType` refused as
+  above; `insert` and `update` are the same code and were not called.
+- **Empty against error** (1.7): an absent `game/` and an empty one give
+  three empty arrays (step 10). The `error` answer for no storage could not
+  be made on an emulator: **not tested**.
+- **The caller check of 1.9:** confirmed against the test caller with
+  both certificate roads (API 26 `GET_SIGNATURES`; API 29 and 35
+  `SigningInfo`), and refused for another key and for RecompLauncher's
+  package name under our key. **Against RecompLauncher itself: not
+  tested** (5.3).
+- **Package visibility:** on API 35 the door read the test caller's
+  package and certificate with no `<queries>` entry naming it: a caller of
+  a provider is visible to the provider. RecompLauncher's package is in our
+  `<queries>` all the same, as the convention asks.
+- **A provider call starts the process with no activity** (1.6, 5.2 step
+  11): confirmed, and no native library is loaded.
+- **Section 2's guards:** confirmed by step 9.
+- **Not testable here:** a debug build that the player adds to
+  RecompLauncher by hand is asked (1.1); RecompLauncher's handshake at sync,
+  its pull and push, its texts.
+
+### 7.7 Questions the description left
+
+1. **`recomplauncher.saves` meta-data.** Not built (7.1). If a later
+   launcher reads it, its form is in the docs this lane did not read.
+2. **Key rotation.** The door takes RecompLauncher's *current* signer
+   alone. If RecompLauncher ever rotates its key (APK signature v3 with a
+   lineage), the door refuses it until the new digest is added;
+   `PackageManager.hasSigningCertificate` would take a rotated key through
+   its lineage. Section 4 measured v2 only and their docs say the key never
+   changes.
+3. **The game running** (7.4): refuse changes while the activity is
+   started (built), or while the game's process holds a started game at
+   all (every restore then fails until the player ends the game)?
+4. **A refusal mid-push** leaves the files before it moved (1.5); which
+   text RecompLauncher shows for `ok` false and for an exception from
+   `openOutputStream` was not seen.
+5. **`delete` of a save that is not there** answers `ok` false. The
+   launcher deletes only listed paths, so this needs a race (the game
+   deleted it between the `list` and the `delete`); `ok` true would make
+   that push succeed.
+6. **The time of a restored save** is the time of its write, not the
+   backup's. The launcher's next pull then reads it again once (sizes or
+   times differ, 1.4). Whether RecompLauncher counts that as a change of
+   the saves (a new cloud copy) was not seen.
+7. **A leftover `.rl-part`** (a push stopped between the write and the
+   `move`) stays in `game/` until the next push of that slot overwrites it.
+   The game never lists it (its pattern `BISLPS0?.DAT` matches whole names,
+   `src/os/file.cpp` `Match`), and the door never lists or reads it.
+
+### 7.8 The clean room
+
+The builder of this section (lane `rl-l2-s`) read this description,
+[`recomplauncher-round.md`](recomplauncher-round.md), our own code and
+docs, and Android's public API, and nothing else of RecompLauncher's: no
+source file, no copy of their `RecompSaveDoor.java`, no prose doc of
+theirs, no decompiled APK, nothing under `D:\bof3x-runs\rl0\ext\`. The
+certificate digest is section 4's measurement, copied from this file.
