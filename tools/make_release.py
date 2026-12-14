@@ -6,11 +6,12 @@
 
 docs/releases/README.md says how a release is cut; docs/install-sources.md
 section 2 is the layout this writes, which the launcher relies on. Two
-widths make two zips from the same layout: --build build (the i686 preset,
-the player's default, -win.zip) and --build build-x86_64 (the x86_64 preset,
-the 64-bit developer build, -win-x64.zip; docs/x64-build-round.md 6). The
-width is read from the build's bof3x.exe; only the README's last paragraph
-differs, and the bundled importer is the same amd64 Python either way. The
+widths make two zips from the same layout: --build build-x86_64 (the x86_64
+preset, the 64-bit build, the players' default, -win-x64.zip) and --build
+build (the i686 preset, the 32-bit build, for compatibility and for
+developers, -win-x86.zip; docs/recomplauncher-round.md "L1 as run", the
+owner's call 2 of 2026-12-13). The width is read from the build's bof3x.exe;
+only the README's last paragraph differs, and the bundled importer is the same amd64 Python either way. The
 64-bit build is the based image (docs/based-image-design.md 13;
 docs/wide-image-stage-d.md, WD1-w): its bof3x.exe is read back by
 tools/make_exe.py --verify-only --based (the layout's stamp, .text, .idata
@@ -337,12 +338,14 @@ def stage_of(version: str) -> tuple[str, str]:
     return "build", "This is a build from the project's main branch, not a release."
 
 
-# Appended to the README of the -win-x64 zip alone; the -win zip's README is
-# unchanged. The player is told which zip is the default in one sentence.
-WIDTH_NOTE_64 = """
-This zip is the 64-bit build (bof3x-*-win-x64.zip), made for developers. The
-32-bit zip (bof3x-*-win.zip) is the default. Both need the same copy of the
-game.
+# Appended to the README of the -win-x86 zip alone; the -win-x64 zip's README
+# has no such paragraph. The player is told which zip is the default in one
+# sentence (the owner's call 2 of 2026-12-13: the 64-bit build is the
+# players' build on every system; docs/recomplauncher-round.md "L1 as run").
+WIDTH_NOTE_32 = """
+This zip is the 32-bit build (bof3x-*-win-x86.zip), for compatibility and for
+developers. The 64-bit zip (bof3x-*-win-x64.zip) is the default. Both need the
+same copy of the game.
 """
 
 RUNTIME_NOTES = """Third-party software in runtime\\ (the bundled importer)
@@ -842,7 +845,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--version", required=True, help="the release's tag, e.g. v0.1.0-alpha.1")
     ap.add_argument("--build", help="where cmake built the launcher (default build/; with --linux build-linux-x86_64/)")
-    ap.add_argument("--out", help="the zip (default build/release/bof3x-VERSION-win.zip; with --linux "
+    ap.add_argument("--out", help="the zip (default build/release/bof3x-VERSION-win-x64.zip or -win-x86.zip by the "
+                                  "build's width; with --linux "
                                   "build/release/bof3x-VERSION-linux-ARCH.tar.gz, ARCH read from the ELF)")
     ap.add_argument("--downloads", default=os.path.join(ROOT, "build", "release-downloads"),
                     help="where the pinned downloads are kept between runs")
@@ -868,7 +872,7 @@ def main():
     width = exe_width(os.path.join(a.build, "bof3x.exe"))
     based_line = based_exe(a.build) if width == 64 else ""
     out = os.path.abspath(a.out or os.path.join(ROOT, "build", "release",
-                                                "bof3x-%s-win%s.zip" % (a.version, "-x64" if width == 64 else "")))
+                                                "bof3x-%s-win-%s.zip" % (a.version, "x64" if width == 64 else "x86")))
     tools, third = reached_tools()
     bundled = {PROVIDES[k] for k in third if k in PROVIDES}
     unknown = sorted(k for k in third if k not in PROVIDES and k not in NOT_BUNDLED)
@@ -925,7 +929,7 @@ def main():
             (shutil.copytree if os.path.isdir(s) else shutil.copy2)(s, t)
         with open(os.path.join(stage, "README.txt"), "w", encoding="utf-8", newline="\r\n") as f:
             f.write(README.format(version=a.version, stage=stage_word, stage_note=stage_note,
-                                  width_note=WIDTH_NOTE_64 if width == 64 else ""))
+                                  width_note=WIDTH_NOTE_32 if width == 32 else ""))
         with open(os.path.join(stage, "THIRD_PARTY_RUNTIME.txt"), "w", encoding="utf-8", newline="\r\n") as f:
             f.write(RUNTIME_NOTES.format(py=PYTHON_VERSION, pth=PTH,
                                          wheels="\n".join("  %s (%s)" % (w[0], w[1]) for w in WHEELS)))

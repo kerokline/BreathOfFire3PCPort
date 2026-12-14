@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Take the debug information out of a build's binaries, and keep it.
 
-    python tools/strip_symbols.py --build build --out build/release/bof3x-<tag>-win-symbols.zip
+    python tools/strip_symbols.py --build build --out build/release/bof3x-<tag>-win-x86-symbols.zip
     python tools/strip_symbols.py --build build-linux-x86_64 --linux --out ...-linux-x86_64-symbols.zip
     python tools/strip_symbols.py --check FILE...      # 0 when no file holds debug sections
 
