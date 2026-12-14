@@ -308,8 +308,9 @@ std::string IntentSession() {
 }  // namespace
 
 // The launcher's refusals (launcher/start.h: each main defines StartDie): a
-// Fatal, with the launcher's own sentence.
-[[noreturn]] void bof3x::StartDie(const std::wstring& message) {
+// Fatal, with the launcher's own sentence. The kind is not read: on Android
+// RecompLauncher reads no exit code of ours (DIV-0263 is the desktop's).
+[[noreturn]] void bof3x::StartDie(const std::wstring& message, StartRefusal) {
     Fatal("start: %s", bof3::os::ToUtf8(message.c_str()).c_str());
 }
 

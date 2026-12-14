@@ -115,7 +115,7 @@
   },
   "actions": [
     { "id": "open_saves", "label": "Open the save folder", "help": "Opens the folder that holds your saves and quicksaves.", "open": "saves" },
-    { "id": "open_logs", "label": "Open the log folder", "help": "Opens the folder that holds bof3x.log.", "open": "logs" }
+    { "id": "open_logs", "label": "Open the log folder", "help": "Opens the folder that holds bof3x.log and bof3x-launcher.log.", "open": "logs" }
   ],
   "exit_codes": {
     "1": "ok",
@@ -125,6 +125,8 @@
     "22": "The setup of the game needs a 64-bit Windows.",
     "23": "A PSP disc needs the program ffmpeg for its sound and its movie. Install ffmpeg, then set up the game again.",
     "24": "The setup of the game data stopped. setup.log in the game's folder tells you the cause.",
-    "25": "The setup did not get a copy of the game. Choose your copy of the game, then set up again."
+    "25": "The setup did not get a copy of the game. Choose your copy of the game, then set up again.",
+    "30": "The game did not start. The reason is in bof3x-launcher.log. Use Open the log folder to find the file.",
+    "31": "The game did not start. This install does not have the language that you chose. Choose a different language in the game's settings, then play again."
   }
 }

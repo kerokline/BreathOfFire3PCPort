@@ -1370,7 +1370,8 @@ bool ConfigOriginalAvailable(const std::wstring& game_dir, const std::wstring& c
     return InstallChineseText(m, zh_layer, LauncherAsk(game_dir, hosted));
 }
 
-bool ConfigResolveLanguage(const std::wstring& game_dir, Config& cfg, std::string& error, bool hosted) {
+bool ConfigResolveLanguage(const std::wstring& game_dir, Config& cfg, std::string& error, bool hosted, bool* not_held) {
+    if (not_held) *not_held = false;
     const std::wstring cache = ConfigCacheDataRoot(cfg);
     if (ConfigOriginalAvailable(game_dir, cache, hosted)) return true;
     const std::vector<std::string> held = ConfigLanguagesAvailable(game_dir, cache);
@@ -1397,6 +1398,7 @@ bool ConfigResolveLanguage(const std::wstring& game_dir, Config& cfg, std::strin
     }
     if (cfg.language_named) {
         if (std::find(held.begin(), held.end(), cfg.language) != held.end()) return true;
+        if (not_held) *not_held = !held.empty();
         error = "bof3x.ini's language=" + cfg.language +
                 (cfg.language == kLanguageOriginal ? " asks for the port's Chinese text.\n\n" : " is not built here.\n\n") +
                 why;

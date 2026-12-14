@@ -214,8 +214,9 @@ void FenceSuspended(bof3::os::Child& child) {
 
 }  // namespace
 
-// The start's refusals (launcher/start.h): Die's own.
-[[noreturn]] void bof3x::StartDie(const std::wstring& message) { Die(L"%ls", message.c_str()); }
+// The start's refusals (launcher/start.h): Die's own, exit code 1. The kind
+// is not read: RecompLauncher starts the window's launcher, never this one.
+[[noreturn]] void bof3x::StartDie(const std::wstring& message, StartRefusal) { Die(L"%ls", message.c_str()); }
 
 int wmain(int argc, wchar_t** argv) {
     // A windowed program started from a terminal writes its lines there.

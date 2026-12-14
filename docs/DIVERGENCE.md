@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 262 entries, DIV-0001..0262, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 263 entries, DIV-0001..0263, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -20119,3 +20119,61 @@ designed in rather than bolted on.
 - **Languages:** any - the line's words are ours, in English, whatever the game's language
 - **State:** active
 - **Saved state:** unchanged - the line reads the game's memory and writes none of it
+
+### Under RecompLauncher a refusal of the launcher ends with its own code and log
+
+- **ID:** DIV-0263
+- **Date:** 2026-12-14
+- **Subsystem:** launcher (`StartDie` and `WriteRefusalLog` in
+  `src/launcher/ui/main.cpp`, the codes and `StartRefusal` in
+  `src/launcher/start.h`, `ConfigResolveLanguage`'s `not_held` in
+  `src/launcher/config.cpp`; `recomplauncher.json`'s exit codes 30 and 31;
+  [`recomplauncher-round.md`](recomplauncher-round.md) "The silent refusal,
+  as fixed")
+- **Tier:** Sensible - platform only: how a refusal is reported, not what the game does
+- **Original behaviour:** the PC port has no launcher of its own. This
+  project's launcher, before this entry, ended every refusal of its start
+  (`StartDie`: a setting it cannot use, no game data, a missing file, a
+  language the install does not hold) with exit code 1 and its sentence on
+  stderr, and in a message box only when its output was not redirected.
+  Under RecompLauncher the output goes to RecompLauncher's own file, so no
+  box opened, and `recomplauncher.json` maps 1 to `"ok"` (a normal close of
+  the game also gives 1), so RecompLauncher showed "Ready to Play" again and
+  no message (the gate on the merged tip, `language=original` on a
+  disc-only install).
+- **New behaviour:** when RecompLauncher started the launcher to play
+  (`RECOMPLAUNCHER` set; not `--check`, `--prepare`, `--set` or `--list`),
+  a refusal still prints its sentence on stderr, then writes it to
+  `bof3x-launcher.log` beside the launcher (a new file each time, a line with
+  the date and the code first, folders written short as in `bof3x.log`,
+  [`log-paths.md`](log-paths.md)), and ends with **31** when `bof3x.ini`'s
+  `language=` (or the window's choice) names a language that the install
+  does not hold and it holds another, else with **30**. The two rows of
+  `exit_codes`: 30 "The game did not start. The reason is in
+  bof3x-launcher.log. Use Open the log folder to find the file."; 31 "The
+  game did not start. This install does not have the language that you
+  chose. Choose a different language in the game's settings, then play
+  again." The "Open the log folder" action's help names the new file too.
+  Outside RecompLauncher nothing changes: exit code 1, the same box, the
+  same text, no file. A normal close of the game still ends with the
+  game's own code (1), a `Fatal` with 3.
+- **Rationale:** a refusal that the player cannot see is the worst end a
+  start can have: the player presses Play and nothing happens. Fix 1 of
+  the gate's three (recomplauncher-round.md, "The language default"); fixes
+  2 and 3 (fall back from `language=original`, change the manifest's
+  default) are the owner's call and are not built. The language gets its
+  own code because RecompLauncher's settings row offers every language on
+  every install, so it is the refusal a player can make by a choice, and
+  its sentence can say what to do.
+- **Also in the PSX version?** No (no launcher).
+- **Verification:** [`recomplauncher-round.md`](recomplauncher-round.md)
+  "The silent refusal, as fixed".
+- **Reversible?** Yes: the codes apply only under RecompLauncher; a start
+  from anywhere else is as before.
+- **Switch:** none - the variable is RecompLauncher's, not a name of ours
+- **Default:** on - under RecompLauncher only
+- **Player:** never - no name turns it off; the codes are what RecompLauncher reads
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the launcher's start only; nothing in the game's memory or a save
