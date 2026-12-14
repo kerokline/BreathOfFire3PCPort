@@ -106,6 +106,49 @@ bool StartWaitsForGame() {
     return bof3::os::GetEnvW(L"RECOMPLAUNCHER", nullptr, 0) > 0 || bof3::os::GetEnvW(L"BOF3X_WAIT", nullptr, 0) > 0;
 }
 
+namespace {
+
+// RECOMPLAUNCHER_MODE or RECOMPLAUNCHER_PAD, empty when unset; a value too
+// long for a word of theirs is kept as "(too long)" for the line.
+std::wstring RecompWord(const wchar_t* name) {
+    wchar_t value[32];
+    const std::uint32_t n = bof3::os::GetEnvW(name, value, 32);
+    if (n == 0) return std::wstring();
+    if (n >= 32) return L"(too long)";
+    return std::wstring(value, n);
+}
+
+}  // namespace
+
+RecompMode StartRecompMode() {
+#if defined(__ANDROID__)
+    return RecompMode::kNone;   // no environment from RecompLauncher on Android: the intent (android_start.cpp)
+#else
+    if (bof3::os::GetEnvW(L"RECOMPLAUNCHER", nullptr, 0) == 0) return RecompMode::kNone;
+    return RecompWord(L"RECOMPLAUNCHER_MODE") == L"bigpicture" ? RecompMode::kBigPicture : RecompMode::kDesktop;
+#endif
+}
+
+void StartRecompSay() {
+    static bool said = false;
+    if (said) return;
+    said = true;
+    const RecompMode mode = StartRecompMode();
+    if (mode == RecompMode::kNone) return;
+    const std::wstring word = RecompWord(L"RECOMPLAUNCHER_MODE");
+    const std::wstring pad = RecompWord(L"RECOMPLAUNCHER_PAD");
+    std::wstring line = L"RecompLauncher started this launcher: mode " + (word.empty() ? L"not set" : word) +
+                        L", pad " + (pad.empty() ? L"not set" : pad) + L". ";
+    if (mode == RecompMode::kBigPicture)
+        line += L"Big Picture: the settings window does not open when the install is ready, and the game starts full "
+                L"screen for this run. bof3x.ini keeps its display= and show_launcher=.";
+    else if (!word.empty() && word != L"desktop")
+        line += L"This mode is not known: the start is as for desktop.";
+    else
+        line += L"The start does not change.";
+    StartSay(line + L" The pad does not change the game's button prompts.\n");
+}
+
 std::wstring StartSep(const wchar_t* part) {
     std::wstring s(part);
     for (wchar_t& c : s)
@@ -319,7 +362,15 @@ void StartApply(const std::wstring& game_dir, Config& cfg, bool hosted, bool exe
     if (!ConfigPresetFromEnvironment(cfg, preset_error)) StartDie(StartWide(preset_error));
     const PresetPlan plan = ConfigPresetPlan(game_dir, cfg, cfg.preset, ConfigLanguagePlayed(game_dir, cfg));
     ConfigPresetReport(plan);
-    const Config played = ConfigPresetApply(cfg, plan);
+    Config played = ConfigPresetApply(cfg, plan);
+    // DIV-NEW-l2m: RecompLauncher's Big Picture asks for full screen. For this
+    // run only, after the preset (which can name display= too): BOF3.CFG's line
+    // 1 says it, and bof3x.ini keeps the player's display=.
+    if (StartRecompMode() == RecompMode::kBigPicture && played.display != Display::kFullscreen) {
+        played.display = Display::kFullscreen;
+        StartSay(L"RecompLauncher's Big Picture: display fullscreen for this run, not windowed. "
+                 L"bof3x.ini does not change.\n");
+    }
 
     std::wstring cfg_error;
     if (!StartSelfTestOnly() && !ConfigApplyGameCfg(game_dir, played, cfg_error))

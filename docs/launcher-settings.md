@@ -698,6 +698,27 @@ The dialog's **"Show this window at start"** box (until 2026-10-24 "Show this wi
 window, or pressing Exit, starts nothing and saves nothing - unless Back has
 applied Configure's pages first (section 2a).
 
+**Under RecompLauncher's Big Picture** (2026-12-14, DIV-NEW-l2m;
+[`recomplauncher-round.md`](recomplauncher-round.md) seam 8, call 5 not
+answered, its recommendation built). When RecompLauncher started the
+launcher (`RECOMPLAUNCHER` set) and `RECOMPLAUNCHER_MODE=bigpicture`, an
+install that is ready starts the game with no window, whatever
+`show_launcher` says, and the game is full screen for that run (BOF3.CFG's
+line 1 is `1`), whatever `display=` or the preset says. `bof3x.ini` keeps
+both lines as the player set them. `--config` still opens the window. No
+install, or an install an older release built, opens the Sources page or
+the rebuild question first, as before; the game then starts with no window.
+`desktop`, no mode and a mode that is not known change nothing.
+`RECOMPLAUNCHER_PAD` is read and said on stderr in the line
+`RecompLauncher started this launcher: mode ..., pad ...`; it changes
+nothing, since the game's prompts are its own text. **What a pad cannot
+do** there: a pad reaches the Sources page's File... and Folder... and
+presses them (measured with `--check --start --keys`), but they open the
+system's own file dialog, which a pad cannot work; the source box needs
+typing; and the rebuild question is the system's message box (SDL's), which
+a pad cannot answer. A first setup from Big Picture
+needs a keyboard and a mouse, or RecompLauncher's own setup (L2-p).
+
 **Scripted runs inherit the settings file.** The launcher fills in
 `BOF3X_LANG` and `BOF3X_FILTER` from `bof3x.ini` only when the variable is
 unset or empty; a value already in the environment wins. (That was the whole

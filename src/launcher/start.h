@@ -42,6 +42,26 @@ bool StartSelfTestOnly();
 // and with BOF3X_WAIT set (a developer's run). The window is closed by then.
 bool StartWaitsForGame();
 
+// RecompLauncher's mode (docs/recomplauncher-round.md seam 8, call 5;
+// DIV-NEW-l2m). RecompLauncher sets RECOMPLAUNCHER_MODE for every program it
+// starts: `bigpicture` when Play was pressed in its Big Picture mode, else
+// `desktop` (its docs/DEVELOPERS.md, "Every game the launcher starts also gets
+// these"). Read only under RecompLauncher (RECOMPLAUNCHER set), and never on
+// Android, where RecompLauncher passes no environment (an intent's extras).
+// Any other value is said on stderr (StartRecompSay) and is read as desktop.
+enum class RecompMode {
+    kNone,         // RecompLauncher did not start us (or Android): nothing changes
+    kDesktop,      // `desktop`, unset, or a value we do not know: nothing changes
+    kBigPicture,   // `bigpicture`: no window of ours when the install is ready, and full screen for this run
+};
+RecompMode StartRecompMode();
+
+// One line on stderr, once a run, under RecompLauncher: the mode and the pad
+// (RECOMPLAUNCHER_PAD, `xbox` or `playstation`) as given, and what the mode
+// changes. The pad's kind changes nothing a player sees: the game's button
+// prompts are its own text (call 5).
+void StartRecompSay();
+
 // A part of a path written with backslashes, with the system's separator.
 std::wstring StartSep(const wchar_t* part);
 bool StartFileExists(const std::wstring& path);
