@@ -1,6 +1,6 @@
 # Owner review list - things that want the owner's eye or ear
 
-**Status:** IN PROGRESS (2026-10-06; rewritten through 2026-10-31, the docs audit's section "2026-10-28..31" at the top and its strikes, the away day's lines under "To review in play", "Decisions the measurements raised" and "Parked"; the sound-layer round's section at the top; 2026-11-11: the sound-layer listens and the save editor's three checks struck at the owner's word; 2026-11-12: the owner's play of `main` `db9619da` struck; 2026-11-14: the New Game round's section, merged as PR #247 on 2026-11-15; 2026-11-16: the owner's word on New Game, smooth motion, the solo mode and the two romhacks; 2026-12-04: a truth pass before 1.0 - rows the file's own later answers, STATUS, the ledger or a merged PR have closed are marked done, superseded or duplicate in place, nothing deleted or struck, and the summary below added) - started the morning after the platform
+**Status:** IN PROGRESS (2026-10-06; rewritten through 2026-10-31, the docs audit's section "2026-10-28..31" at the top and its strikes, the away day's lines under "To review in play", "Decisions the measurements raised" and "Parked"; the sound-layer round's section at the top; 2026-11-11: the sound-layer listens and the save editor's three checks struck at the owner's word; 2026-11-12: the owner's play of `main` `db9619da` struck; 2026-11-14: the New Game round's section, merged as PR #247 on 2026-11-15; 2026-11-16: the owner's word on New Game, smooth motion, the solo mode and the two romhacks; 2026-12-04: a truth pass before 1.0 - rows the file's own later answers, STATUS, the ledger or a merged PR have closed are marked done, superseded or duplicate in place, nothing deleted or struck, and the summary below added; 2026-12-14: the RecompLauncher round's rows and the Android round's proof 5) - started the morning after the platform
 round merged (PR #42), from the calls [`platform-round.md`](platform-round.md)
 section 4 and [`round-14-cleanup.md`](round-14-cleanup.md) section 5
 gathered. One list, so the questions only the owner can settle in play are
@@ -49,6 +49,39 @@ hand, so they are approximate.
   rows are the "Installs" row of the table. One session on each kind of install closes most of them.
 - **Some harness roots were deleted** (`b_rc`, `abj`, `abu`, `g_d321`: the rows say so). Those sheets must be
   made again before you can look at them, or the row can be retired by a look in play.
+
+## 2026-12-14, the RecompLauncher round and the Android round (branch `recomplauncher/round`, not in `main` yet)
+
+What the RecompLauncher round left to the owner's hands and eyes
+([`recomplauncher-round.md`](recomplauncher-round.md), its proofs in section 2 and each lane's "Not verified"), and
+the Android round's last proof. RecompLauncher runs on the owner's machines alone, so these are the owner's. The
+owner's open calls on the round are in [`HANDOFF.md`](HANDOFF.md) item 0.
+
+- **RecompLauncher on Windows** (Play and Eye; [`recomplauncher.md`](recomplauncher.md) 5.7, the round doc "L2-p as
+  run" 8): in Settings > Developers, "Add a build" on an unzipped release folder made from the branch. Look for: no
+  red line in the file's check; the seven settings rows (change one, then read `bof3x.ini`: only that row's keys
+  change); Play waits for the game and ends with its code, 1 for a close and 3 for a `Fatal` made on purpose; Easy
+  Setup with a disc's `.cue` (the step's lines on RecompLauncher's screen, then "Ready to play"); and on a
+  disc-only install, whether the Language row writes `language=original` and the start then refuses (not seen).
+  The Looks: the file says `looks.allowed: false`; try ReShade with each graphics API (and vkBasalt on Linux)
+  before that is reversed (call 10). Also Play from RecompLauncher's Big Picture on a ready install: no window of
+  ours and the game full screen (DIV-0261); and the "now playing" line on your profile (DIV-0262).
+- **The save door with the real RecompLauncher, on the Switch** (Play; [`android-save-door.md`](android-save-door.md)
+  5.3, the RecompLauncher round's proof 5): our APK of the branch beside RecompLauncher's Android build. RecompLauncher backs up a
+  save, the save is deleted, RecompLauncher puts it back. Look for what RecompLauncher shows when the door refuses
+  (the game open beside it in split screen). The door was tested only on emulators with a test caller of ours.
+- **The `latest` release's two old file names** (Check; [`releases/README.md`](releases/README.md) "The latest
+  build"): after the first `main` build with the new names, `latest` must not hold `bof3x-latest-win.zip` or
+  `bof3x-latest-win-symbols.zip`. If that run's "Latest pre-release" step warns, run the two `gh release
+  delete-asset` lines there by hand. The step was not run on GitHub.
+- **The v0.4.1 notes' rename paragraph** (Read; [`releases/README.md`](releases/README.md) "Cutting one", step 1):
+  the first release with the new names tells players that the 64-bit zip (`-win-x64.zip`) is now the default and
+  that the 32-bit zip is now `-win-x86.zip`. Read it in the notes before the tag.
+- **Proof 5 of the Android round** (Play; [`android-round.md`](android-round.md) 15.2): on the Switch, from an
+  install, with the attached controls, through a save, a battle, an area change and a movie, and the app survives
+  Home and a return. With it: the sound by ear, a Joy-Con press in the app, ZR pressed again, whether a pad reaches
+  F5's menu, the game's Config swap screen as the remap, and the picture in scenes with heavy transparency. Or your
+  word that the play of 2026-12-09 covers it.
 
 ## 2026-12-11, owed items found only in session notes
 
