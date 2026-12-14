@@ -19894,3 +19894,67 @@ designed in rather than bolted on.
 - **Languages:** en-US, en-150, fr-FR, de-DE
 - **State:** active
 - **Saved state:** unchanged - the page shown is ours, outside the game's memory and in no quicksave; a quickload into the open screen brings the cursor inside the page shown
+
+### RecompLauncher on Android backs up and restores the saves through a door of ours
+
+- **ID:** DIV-NEW-l2s
+- **Date:** 2026-12-14
+- **Subsystem:** platform (`android/app/src/main/java/org/bof3x/app/Bof3xSaveDoor.java`,
+  `Bof3xDoorCallers.java` of `src/debug` and `src/release`, the game's
+  flavour's `AndroidManifest.xml`, `Bof3xActivity.java` `onStart` /
+  `onStop`; [`android-save-door.md`](android-save-door.md) section 7; IDEAS
+  I78; [`recomplauncher-round.md`](recomplauncher-round.md) unit L2-s)
+- **Tier:** Extension
+- **Original behaviour:** the game's saves are files that the game alone
+  reads and writes; no other program is given them. The Android app had no
+  provider, so RecompLauncher on Android could not back up the saves.
+- **New behaviour:** the Android app holds a content provider,
+  `<application id>.recompsaves`, through which RecompLauncher (package
+  `com.recomplauncher.app` signed by its release key, SHA-256
+  `d8da3307...cace3c5`; every other caller refused, `adb shell` included)
+  lists, reads, replaces and deletes the save files `game/BISLPS00.DAT` ..
+  `BISLPS0F.DAT` and nothing else: not the quicksaves `BISLPS10..1F`, not
+  `BOF3.CFG`, not `DAT/`, `BGM/` or `SND/`. They appear as one save place
+  (layout A). A restore writes each save under `<name>.rl-part` and renames
+  it over the save. While the game's activity is started (on screen, split
+  screen included) the door refuses every write, move and delete and still
+  answers reads: on Android 7 and later SDL runs the game's thread only
+  between the activity's `onStart` and `onStop` (`SDLActivity`,
+  `mHasMultiWindow`), and a paused thread runs no tick (DIV-0254), so no
+  tick reads or writes a save during a restore. A restore while the game is
+  paused in the background is taken; the game's in-game save menu then shows
+  the slots as they were until the game saves or goes through the title's
+  Load ([`save-files.md`](save-files.md) section 3, DIV-0002). No game code
+  changes; a debug build given `-Pbof3x.doorTestCaller` also answers one
+  test caller, a release build never.
+- **Rationale:** the owner's I78 (v0.3.1) and the RecompLauncher round's
+  seam 10: Android cloud saves through RecompLauncher, with a door of our
+  own written from our description of the protocol. The saves alone,
+  because the game folder also holds the install (hundreds of MB) and the
+  quicksaves, which another build refuses (DIV-0145). Writes refused while
+  the game runs because the launcher does not check that the game is
+  closed.
+- **Also in the PSX version?** No.
+- **Verification:** 2026-12-14, the emulators at API 35, 29 and 26, with
+  made-up files of the save names and a test caller of ours
+  (`android/doorcaller`, `run_tests.sh`): every refusal from `adb shell
+  content`, from the test caller signed with another key and from one named
+  `com.recomplauncher.app` under our key; the accepted path (list, sizes,
+  times, reads equal to the files, write and move, a shorter write, delete,
+  a push as the launcher makes it), 59 attacks refused with the folder's
+  hashes unchanged; writes refused and reads answered while the activity was
+  started, taken after Home; the release APK holds no test caller and
+  refused it (API 29). [`android-save-door.md`](android-save-door.md) 7.5.
+  **Not verified:** RecompLauncher itself on a device (its certificate
+  check, a backup and a restore from its screen; the round's
+  done-criterion 5 on the owner's Switch); a restore under the running game
+  with real saves.
+- **Reversible?** No switch. A player who does not use RecompLauncher meets
+  nothing: the door does only what RecompLauncher asks.
+- **Switch:** none
+- **Default:** on
+- **Player:** never - Extension: it acts only on RecompLauncher's backup and restore
+- **Toward:** none
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the door copies whole save files and writes no byte that the restored copy did not hold

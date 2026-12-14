@@ -1406,6 +1406,59 @@ reaches them with no tag of ours:
   exactly.
 - `checks.yml`'s new step ran on this desktop, not on a runner.
 
+## L2-s as run (lane `rl-l2-s`, 2026-12-14)
+
+Unit L2-s, seam 10: **our own Android save door**, built on branch
+`rl/l2-s` from [`android-save-door.md`](android-save-door.md) sections 1, 2
+and 5 and Android's API alone (clean room: no RecompLauncher source, no copy
+of their door, none of their prose docs was read by the builder). The full
+account is that file's section 7; the ledger entry `DIV-NEW-l2s`.
+
+**What was built** (`android/` alone; no `src/`, no `recomplauncher.json`):
+
+- `Bof3xSaveDoor`, a provider of authority `${applicationId}.recompsaves`,
+  in the game's flavour: `call` `info`, `list`, `move`, `delete`;
+  `openFile` `r` and `wt`; every other entry point refused. It serves
+  `<home>/game/BISLPS00.DAT` .. `BISLPS0F.DAT` alone; a caller's path is
+  compared whole with the sixteen served paths (and their `.rl-part`
+  forms) and never made into a file name. A `move` is `rename(2)` in the
+  same folder.
+- **Layout A**, call 7 still open: `places` = 1, folder `0` lists the saves
+  that exist. The layout is one function, `doorPath(slot)`; layout B
+  (sixteen places for one copy shared with the PC) is that one line
+  changed. No `android_saves_shared`.
+- **The caller check:** the binder's calling uid, its packages, and the
+  package's one current signing certificate (API 28+ `SigningInfo`, API
+  26-27 `GET_SIGNATURES`) against `com.recomplauncher.app` and
+  `d8da3307...cace3c5`. A debug build given
+  `-Pbof3x.doorTestCaller=<pkg>:<sha-256>` accepts one more caller; the
+  release build type has no such code (shown from the release APK's dex).
+- **The game running:** writes, moves and deletes refused while the game's
+  activity is started (SDL runs the game only between `onStart` and
+  `onStop`; DIV-0254); reads answered.
+- `<queries>` for `com.recomplauncher.app`; no `recomplauncher.saves`
+  meta-data (no client reads it).
+- A test caller, `android/doorcaller`, and `run_tests.sh`.
+
+**Run:** emulators API 35, 29 and 26, made-up files under the save names:
+`adb shell content` refused on every entry point; the test caller refused
+when signed with another key and when built as `com.recomplauncher.app`
+under our key; the accepted path of description 5.2 (98 checks: list,
+sizes, ms times, reads equal to the files, write and move, truncation,
+delete, a push as the launcher makes it, 59 attacks refused with the
+folder unchanged, empty and absent `game/`, a call with no process starts
+it and loads no game library); writes refused while the activity was
+started; the release APK refused the test caller (API 29). Lint: no
+finding in the lane's files. The i686 build is untouched (no file outside
+`android/` and `docs/` changed).
+
+**Open:** the questions of [`android-save-door.md`](android-save-door.md)
+7.7 (key rotation, the stricter running-game rule, `delete` of a missing
+save, the restored file's time). **Only RecompLauncher on a device can
+show** its certificate check passing, its handshake at sync, a backup and
+a restore from its screen, and what it shows on a refusal: done-criterion
+5, on the owner's Switch.
+
 ## 7. Not verified
 
 - **Everything RecompLauncher does is from its guides, not from a run.**
