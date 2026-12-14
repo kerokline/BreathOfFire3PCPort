@@ -2,8 +2,8 @@
 # Written by --write: every row is the word of one run, Apple clang version 17.0.0 (clang-1700.0.13.5), SDK 15.5, on an arm64 Darwin 15.8.3 machine. The view of a build with BOF3X_D3D11=OFF (seam 1): no DXVK header, the Direct3D 11 files left out.
 #file	reason	errors
 src/game/core/sound.cpp	malloc.h	1
-src/game/core/task.cpp	type	42
-src/game/field/field_6.cpp	type	12
+src/game/core/task.cpp	asm	42
+src/game/field/field_6.cpp	asm	12
 src/game/platform/music.cpp	malloc.h	1
 src/hook/crash_posix.cpp	link.h	1
 src/hook/exe_host_posix.cpp	type	1
