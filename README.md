@@ -1,5 +1,7 @@
 # Breath of Fire III — PC Port
 
+<a href="https://recomplauncher.com/game/breathoffire3pcport"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 <!-- game-art -->
 <p align="center"><img width="424" height="240" alt="Widescreen Start Page" src="docs/images/widescreenIntro.png" /></p>
 <p align="center"><img width="560" height="240" alt="Ending Ultrawide Frame" src="docs/images/ultrawideEnding.png" /></p>

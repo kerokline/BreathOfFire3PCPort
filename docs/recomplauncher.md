@@ -109,7 +109,8 @@ Already true, so no change was needed:
   after a play, `setup.log` after a build. Both show paths short
   ([`log-paths.md`](log-paths.md)).
 - **The badge.** The SDK asks for a "Get it on RecompLauncher" badge near the
-  top of the README. Not added; the owner's call.
+  top of the README. Added under the README's title on 2026-12-14 (wave L1,
+  call 11, in a commit of its own so that it can be dropped).
 - **Checking it in the launcher.** Settings > Developers > Developer tools,
   then "Add a build" on an unzipped release folder, shows the file's check.
   Done on Linux on 2026-12-14 (section 5).
