@@ -17,6 +17,12 @@
 # build: the scripts end 0 when they ran to their end, and the answers are the
 # text in the job's summary and its artifact. Layout constants only; no game
 # data is read or needed.
+#
+# Wave M0 of the native macOS round (docs/macos-round.md section 3) adds two
+# jobs: macos-m0 (tools/platform_probe/mac_m0.sh on macos-15: the build's
+# configure and SDL, the Mac's compile list, the arithmetic probe, the start
+# order, the signals, and the GPU probe on Metal) and linux-gpu (the GPU probe
+# on llvmpipe, the reference digests). By hand, `job` runs one of them alone.
 name: Probes
 
 on:
@@ -25,6 +31,12 @@ on:
       - "tools/platform_probe/**"
       - ".github/workflows/probes.yml"
   workflow_dispatch:
+    inputs:
+      job:
+        description: "Which jobs: all, or one of the macOS round's alone"
+        type: choice
+        default: all
+        options: [all, macos-m0, linux-gpu, m0]
 
 permissions:
   contents: read
@@ -42,6 +54,7 @@ jobs:
         # macos-15 is Apple silicon; macos-15-intel is x86-64. On 2026-11-30 macos-26
         # got no runner in 15 minutes and macos-14 was cancelled at once.
         runner: [macos-15, macos-15-intel]
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'all'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     steps:
@@ -94,6 +107,7 @@ jobs:
             target: google_apis_ps16k
             experimental: true
     continue-on-error: ${{ matrix.experimental }}
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'all'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -151,6 +165,7 @@ jobs:
         # ubuntu-24.04-arm is GitHub's ARM64 Linux runner: the first ARM64 run of the stack
         # switch and the code-word call (the Pi's processor; docs/platform-probes.md 5).
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'all'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     steps:
@@ -200,6 +215,7 @@ jobs:
 
   windows:
     name: Windows window (windows-latest)
+    if: github.event_name != 'workflow_dispatch' || inputs.job == 'all'
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
@@ -227,4 +243,86 @@ jobs:
         with:
           name: window-windows-latest
           path: answers/*.txt
+          if-no-files-found: warn
+
+  macos-m0:
+    name: macOS round, wave M0 (macos-15)
+    if: github.event_name != 'workflow_dispatch' || contains(fromJSON('["all", "macos-m0", "m0"]'), inputs.job)
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Ninja
+        run: command -v ninja || brew install ninja
+
+      - name: Wave M0 (tools/platform_probe/mac_m0.sh)
+        run: bash tools/platform_probe/mac_m0.sh answers
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            for f in machine build x87 start signal gpu; do
+              echo "### M0, $f"
+              echo '```'
+              cat "answers/$f.txt" 2>/dev/null || true
+              echo '```'
+            done
+            echo '### M0, list (the head)'
+            echo '```'
+            head -60 answers/list.txt 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: m0-macos-15
+          path: |
+            answers/*.txt
+            answers/*.tsv
+            answers/*.log
+            answers/*.out
+            answers/gpu/*.raw
+          if-no-files-found: warn
+
+  linux-gpu:
+    name: GPU probe on llvmpipe (ubuntu-24.04)
+    if: github.event_name != 'workflow_dispatch' || contains(fromJSON('["all", "linux-gpu", "m0"]'), inputs.job)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Mesa's software Vulkan and the build tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q mesa-vulkan-drivers libvulkan-dev ninja-build clang
+
+      - name: Build and run the GPU probe (SDL's offscreen video, llvmpipe)
+        run: |
+          mkdir -p answers/gpu
+          cmake -S tools/platform_probe/gpu_probe -B build-gpu-probe -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DSDL_X11_XTEST=OFF > answers/gpu_build.log 2>&1
+          cmake --build build-gpu-probe >> answers/gpu_build.log 2>&1 || tail -30 answers/gpu_build.log
+          SDL_VIDEO_DRIVER=offscreen build-gpu-probe/gpu_probe answers/gpu 2>&1 | tee answers/gpu.txt
+          exit 0
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '### GPU probe, llvmpipe'
+            echo '```'
+            cat answers/gpu.txt 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gpu-llvmpipe
+          path: |
+            answers/*.txt
+            answers/*.log
+            answers/gpu/*.raw
           if-no-files-found: warn

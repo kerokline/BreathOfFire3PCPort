@@ -34,6 +34,19 @@
       "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "BOF3X_BASED": "ON" }
     },
     {
+      "name": "macos-arm64",
+      "displayName": "macOS on Apple silicon, Apple's clang, the based image with no Direct3D 11 (docs/macos-round.md, M0-b): on a Mac with Xcode's command-line tools; macOS 15 the least version (call 8). Wave M0 builds SDL and the probes; the game's targets are wave M1's",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-macos-arm64",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_OSX_ARCHITECTURES": "arm64",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "15.0",
+        "BOF3X_BASED": "ON",
+        "BOF3X_D3D11": "OFF"
+      }
+    },
+    {
       "name": "android-arm64-v8a",
       "displayName": "Android ARM64, the NDK (cmake/android-ndk.cmake): SDL and libmain.so alone, no game code yet (docs/android-round.md, N0-b); the APK is android/build.sh's",
       "generator": "Ninja",
@@ -55,6 +68,7 @@
     { "name": "x86_64", "configurePreset": "x86_64" },
     { "name": "linux-x86_64", "configurePreset": "linux-x86_64" },
     { "name": "linux-aarch64", "configurePreset": "linux-aarch64" },
+    { "name": "macos-arm64", "configurePreset": "macos-arm64" },
     { "name": "android-arm64-v8a", "configurePreset": "android-arm64-v8a" },
     { "name": "android-x86_64", "configurePreset": "android-x86_64" }
   ]
