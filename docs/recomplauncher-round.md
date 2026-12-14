@@ -1,7 +1,14 @@
 # What is left with RecompLauncher: the round outline
 
-**Status:** DRAFT (2026-12-13; staged at the owner's word, **nothing built,
-nothing launched**). Every line that names our source was read at `main`
+**Status:** IN PROGRESS (2026-12-14: **waves L0, L1 and L2 ran, and a gate on
+the merged tip**, on the branch `recomplauncher/round`; wave L3, the owner's
+proofs and the 0.4.1 release, is left. Each lane's record is a section "as
+run" below, from "L0-n as run" to "The silent refusal, as fixed"; where one
+differs from sections 1 to 5, the record is right and the outline is the plan
+as it stood on 2026-12-13. The owner answered calls 1 to 5, 12 and 14 (each
+lane's record says how it was built); the calls still open are in
+[`HANDOFF.md`](HANDOFF.md) item 0. The home's move, L2-h, left this round for
+the macOS round.) **The outline, as staged on 2026-12-13:** every line that names our source was read at `main`
 `44a41a08` (the PR #366 merge) on the Pi. What RecompLauncher asks was read
 the same day in three places: the SDK's one-file reference
 (`recomplauncher-agent.md`, `elripalda/RecompLauncher-SDK` at `d434aa01`,
@@ -1357,7 +1364,7 @@ and the ledger's "What counts" leaves out the build system and tooling. What
 changes is which zip is called the default, the names, and what
 RecompLauncher backs up and shows; none of it is the game's behaviour
 against the original. If the coordinator reads the brief's "player-visible"
-more widely, the entry would be one, `DIV-NEW-l1`, for the backup's scope.
+more widely, the entry would be one new entry, for the backup's scope.
 
 ### What a player on `latest` sees at the merge
 

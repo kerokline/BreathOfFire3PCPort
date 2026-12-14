@@ -48,7 +48,12 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    unpushed); not in `main` yet, and not released. It is for a 0.4.1 release that is not cut.** The outline and
    each lane's record are [`recomplauncher-round.md`](recomplauncher-round.md) ("L0-n as run" to "L2-m and L2-a as
    run"); the file is [`recomplauncher.md`](recomplauncher.md); the door is
-   [`android-save-door.md`](android-save-door.md); the ledger entries are DIV-0259 to DIV-0262.
+   [`android-save-door.md`](android-save-door.md); the ledger entries are DIV-0259 to DIV-0263. **A gate ran on the merged tip** (the round doc, "The gate on the
+   merged tip": the builds at both Windows widths, Linux and Android, CI's steps, 0 game objects moved, the ten
+   routes hash-equal to `main` at 64 bits, Easy Setup then Play under RecompLauncher on Linux). It found that a
+   refusal of our launcher was silent under RecompLauncher; **that is fixed** (DIV-0263: exit 30 or 31 and
+   `bof3x-launcher.log`; "The silent refusal, as fixed"). The gate's other two options, a fall-back language
+   and another default on the language row, are not built and are the owner's call.
    [`STATUS.md`](STATUS.md) has the paragraph. **What the branch holds:** the 64-bit Windows zip is the players'
    default and the 32-bit zip is `bof3x-<v>-win-x86.zip`; `recomplauncher.json` has `inputs`, `prepare`, `system`,
    `retroachievements`, `saves` (the saves alone), `looks` and `exit_codes`, and `tools/recomplauncher_check.py`
