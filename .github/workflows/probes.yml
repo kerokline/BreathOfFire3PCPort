@@ -298,11 +298,14 @@ jobs:
       - name: Mesa's software Vulkan and the build tools
         run: sudo apt-get update -q && sudo apt-get install -y -q mesa-vulkan-drivers libvulkan-dev ninja-build clang
 
+      # SDL_UNIX_CONSOLE_BUILD: SDL with no X11 or Wayland (the runner has neither's headers); its
+      # offscreen video driver still gives the Vulkan driver a device.
       - name: Build and run the GPU probe (SDL's offscreen video, llvmpipe)
         run: |
           mkdir -p answers/gpu
           cmake -S tools/platform_probe/gpu_probe -B build-gpu-probe -G Ninja -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DSDL_X11_XTEST=OFF > answers/gpu_build.log 2>&1
+            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DSDL_UNIX_CONSOLE_BUILD=ON -DSDL_X11_XTEST=OFF > answers/gpu_build.log 2>&1 \
+            || tail -30 answers/gpu_build.log
           cmake --build build-gpu-probe >> answers/gpu_build.log 2>&1 || tail -30 answers/gpu_build.log
           SDL_VIDEO_DRIVER=offscreen build-gpu-probe/gpu_probe answers/gpu 2>&1 | tee answers/gpu.txt
           exit 0
