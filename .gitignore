@@ -73,6 +73,11 @@ layout.bin
 !/analysis/linux_tree_aarch64.tsv
 # ...and its Android list, the NDK's --codegen word (docs/android-round.md, N0-l).
 !/analysis/linux_tree_android_aarch64.tsv
+# ...and its macOS list, the macos-15 runner's --codegen word (docs/macos-round.md, M0-l).
+!/analysis/linux_tree_macos_arm64.tsv
+# ...and the macOS census (docs/macos-round.md, M0-c): our file names, functions
+# and reasons; tools/mac_census.py --check.
+!/analysis/mac_census.tsv
 # ...and the ledger's switch inventory: names and file:line from src/ and
 # docs/DIVERGENCE.md only (tools/ledger_switches.py, the ledger-fields round).
 !/analysis/ledger_switches.tsv

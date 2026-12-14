@@ -1,0 +1,203 @@
+# analysis/mac_census.tsv: the asm an aarch64 build compiles read against Apple's ARM64 calling rule, the signal sites and the page constants in src/ (tools/mac_census.py; docs/macos-round.md 1.3 seams 8, 11, 12, wave M0, unit M0-c). Our own file names, functions, source lines and reasons only. Keyed by (class, file, context, token, code); line is where it was read.
+#row	class	file	line	context	token	x18	verdict	reason	code
+site	asm-apple	src/common/asm_name.h	20	#define BOF3_ASM_NAME	asm		no_instruction	an asm label on a declaration (BOF3_SYM gives the `_` prefix on Mach-O); no instruction	#define BOF3_ASM_NAME(name) __asm__(BOF3_SYM(name))
+site	asm-apple	src/game/core/mode_tasks.cpp	331	RunTask	asm		no_instruction	an empty barrier, `asm volatile("" ::: "memory")`	asm volatile("" ::: " ");
+site	asm-apple	src/game/core/sound.cpp	633	Sound_StopMusic	asm		holds	BOF3_A64_TABLE_JUMP: x16 only, x0..x8, q0..q7 and sp untouched, so any argument count and any packing reach the target as the Apple-compiled caller put them; no x18 (the :lo12: spelling is seam 10)	__asm__ volatile(BOF3_A64_TABLE_JUMP(SoundRest_g) : : " "(offsetof(sound_rest::Callees, halt)));
+site	asm-apple	src/game/core/sound.cpp	646	Sound_ResumeAll	asm		holds	BOF3_A64_TABLE_JUMP: as Sound_StopMusic	__asm__ volatile(BOF3_A64_TABLE_JUMP(SoundRest_g) : : " "(offsetof(sound_rest::Callees, resume)));
+site	asm-apple	src/game/core/sound.cpp	688	Sound_MusicPlaying	asm		holds	BOF3_A64_TABLE_JUMP: as Sound_StopMusic	__asm__ volatile(BOF3_A64_TABLE_JUMP(SoundRest_g) : : " "(offsetof(sound_rest::Callees, music_playing)));
+site	asm-apple	src/game/field/area_map.cpp	3110	MoveCmd_TestFB	asm		holds	`b FieldMisc_TestFB`: a tail jump, w0, w1, lr and the stack left as the caller put them; caller and callee are both compiled for Apple, so the packed stack and the caller-extended narrow arguments are theirs	asm(" " BOF3_SYM(FieldMisc_TestFB));
+site	asm-apple	src/game/field/area_map.cpp	3120	MoveCmd_TestFC	asm		holds	`b FieldMisc_TestFC`: as MoveCmd_TestFB	asm(" " BOF3_SYM(FieldMisc_TestFC));
+site	asm-apple	src/game/field/field_4.cpp	165	DirectionInPointer	asm		holds	`ldrb` and `bfi` on compiler-given registers (operands, not a call); clang allocates no x18 on Apple	__asm__ volatile(" " : " "(v), " "(byte) : " "(sc) : " ");
+site	asm-apple	src/game/field/field_6.cpp	2375	Scenario_CallA	asm		holds	BOF3_A64_SCENARIO_CALL: x9..x12, x16 scratch; x0..x8 and q0..q7 saved in a 0xE0 frame and sp back to its arrival value before `br`, so stack arguments lie where the caller packed them; w0 & 0xFF is a zero-extended 32-bit `unsigned` (Scenario_CallA(unsigned)); Scenario_CodeLookup(uint32_t) gets w0 = a 32-bit word; no x18	asm(BOF3_A64_SCENARIO_CALL
+site	asm-apple	src/game/field/field_6.cpp	2425	Scenario_CallB	asm		holds	BOF3_A64_SCENARIO_CALL: as Scenario_CallA	asm(BOF3_A64_SCENARIO_CALL
+site	asm-apple	src/game/field/party_action.cpp	1457	Form2BeginRest1e	asm		no_instruction	an empty template, `asm volatile("" : "+r"(upper))`: a value kept in a register	asm volatile("" : " "(upper));
+site	asm-apple	src/game/magic/breath_mote.cpp	729	Port_DroppedCall	asm		holds	a lone `ret` in a naked function: nothing read or written	asm volatile(" ");
+site	asm-apple	src/game/magic/magic_fx_4.cpp	69	AnimationInPointer	asm		holds	`ldrb`, `add`, `bfi` on compiler-given registers (operands, not a call)	__asm__ volatile(" "
+site	asm-apple	src/game/platform/magic_080.cpp	1039	Cfg_Load	asm		holds	BOF3_A64_CFG_FRAME: no argument in, x0 = the frame out to a one-argument body; fp/lr pair kept, sp 16-aligned; no x18	asm(BOF3_A64_CFG_FRAME(Shell_CfgLoadFrame));
+site	asm-apple	src/game/task_switch_aarch64.h	175	Task_RunAll	asm		holds	no argument; saves AAPCS64 callee-saved x19..x30, d8..d15 (Apple keeps the same set); no x18; x9..x14 scratch	asm(BOF3_TASK_BTI
+site	asm-apple	src/game/task_switch_aarch64.h	218	Task_BackToScheduler	asm		holds	reached by `b`; x9..x12 scratch; no x18	asm(BOF3_TASK_BTI
+site	asm-apple	src/game/task_switch_aarch64.h	235	Task_SetStackBase	asm	x18	breaks	the watch path saves and reloads x18 around its `bl` (`stp x18, x30` / `ldp x18, x30`): Apple reserves x18 and a program must not write it; the reload writes back a value the system may have changed. Only on BOF3X_STACKWATCH=1, which is a Fatal on POSIX (stackwatch_posix.cpp), so never reached today; clang does not warn (the register is in the template text, not a clobber)	asm(BOF3_TASK_BTI
+site	asm-apple	src/game/task_switch_aarch64.h	293	Task_Sleep	asm		holds	one `int` argument in w0, stored with `strh` (the low 16 bits): Apple's caller extension does not matter; no x18	asm(BOF3_TASK_BTI
+site	asm-apple	src/game/task_switch_aarch64.h	319	Task_Restart	asm		holds	one pointer argument in x0; no x18	asm(BOF3_TASK_BTI
+site	asm-apple	src/game/task_switch_aarch64.h	353	Task_Exit	asm		holds	no argument; no x18	asm(BOF3_TASK_BTI
+site	asm-apple	src/os/fp_control.h	64	Fpcr	asm		holds	`mrs %0, fpcr`: no argument, no stack, no x18	__asm__ volatile(" " : " "(v));
+site	asm-apple	src/os/fp_control.h	67	SetFpcr	asm		holds	`msr fpcr, %0`: no argument, no stack, no x18	inline void SetFpcr(std::uint64_t v) { __asm__ volatile(" " : : " "(v)); }
+site	asm-apple	src/os/posix/own_stack.cpp	240	file	asm		holds	Bof3Os_StackSwitch(void**, void*): two pointer arguments in x0, x1; saves x19..x30, d8..d15, FPCR, FPSR; never touches x18 (its comment: Android's platform register). The `.type`, `.size`, `.hidden` spelling and the bare symbol name are seam 10, not the calling rule	asm(R
+site	signal	src/hook/cpu_context.h	44	CtxIp	.pc		breaks	Linux's mcontext_t member (c.pc), the aarch64 arm; Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	return c.pc;
+site	signal	src/hook/cpu_context.h	57	CtxSp	.sp		breaks	Linux's mcontext_t member (c.sp); Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	return c.sp;
+site	signal	src/hook/cpu_context.h	72	CtxSetIp	.pc		breaks	Linux's member, written (c.pc = ip); Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	c.pc = ip;
+site	signal	src/hook/crash.cpp	106	SignalName	case 4		breaks	the numbers are Linux's (4 SIGILL, 6 SIGABRT, 7 SIGBUS, 8 SIGFPE, 11 SIGSEGV; the function's comment says so). On Darwin SIGBUS is 10 and 7 is SIGEMT (from memory), so a macOS SIGBUS is named `a signal`	case 4: return " ";
+site	signal	src/hook/crash.cpp	107	SignalName	case 6		breaks	the numbers are Linux's (4 SIGILL, 6 SIGABRT, 7 SIGBUS, 8 SIGFPE, 11 SIGSEGV; the function's comment says so). On Darwin SIGBUS is 10 and 7 is SIGEMT (from memory), so a macOS SIGBUS is named `a signal`	case 6: return " ";
+site	signal	src/hook/crash.cpp	108	SignalName	case 7		breaks	the numbers are Linux's (4 SIGILL, 6 SIGABRT, 7 SIGBUS, 8 SIGFPE, 11 SIGSEGV; the function's comment says so). On Darwin SIGBUS is 10 and 7 is SIGEMT (from memory), so a macOS SIGBUS is named `a signal`	case 7: return " ";
+site	signal	src/hook/crash.cpp	109	SignalName	case 8		breaks	the numbers are Linux's (4 SIGILL, 6 SIGABRT, 7 SIGBUS, 8 SIGFPE, 11 SIGSEGV; the function's comment says so). On Darwin SIGBUS is 10 and 7 is SIGEMT (from memory), so a macOS SIGBUS is named `a signal`	case 8: return " ";
+site	signal	src/hook/crash.cpp	110	SignalName	case 11		breaks	the numbers are Linux's (4 SIGILL, 6 SIGABRT, 7 SIGBUS, 8 SIGFPE, 11 SIGSEGV; the function's comment says so). On Darwin SIGBUS is 10 and 7 is SIGEMT (from memory), so a macOS SIGBUS is named `a signal`	case 11: return " ";
+site	signal	src/hook/crash_aarch64.h	91	FillRegisters	.regs		breaks	Linux's mcontext_t members (regs[31], pstate, fault_address, the __reserved records' esr); Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	for (int i = 0; i < 31; ++i) r.x[i] = m.regs[i];
+site	signal	src/hook/crash_aarch64.h	92	FillRegisters	.pstate		breaks	Linux's mcontext_t members (regs[31], pstate, fault_address, the __reserved records' esr); Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	r.pstate = m.pstate;
+site	signal	src/hook/crash_aarch64.h	92	FillRegisters	.pstate		breaks	Linux's mcontext_t members (regs[31], pstate, fault_address, the __reserved records' esr); Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	r.pstate = m.pstate;
+site	signal	src/hook/crash_aarch64.h	93	FillRegisters	.fault_address		breaks	Linux's mcontext_t members (regs[31], pstate, fault_address, the __reserved records' esr); Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	r.fault_address = m.fault_address;
+site	signal	src/hook/crash_aarch64.h	93	FillRegisters	.fault_address		breaks	Linux's mcontext_t members (regs[31], pstate, fault_address, the __reserved records' esr); Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	r.fault_address = m.fault_address;
+site	signal	src/hook/crash_aarch64.h	94	FillRegisters	.__reserved		breaks	Linux's mcontext_t members (regs[31], pstate, fault_address, the __reserved records' esr); Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	r.esr = EsrOf(m.__reserved, sizeof m.__reserved);
+site	signal	src/hook/crash_aarch64.h	94	FillRegisters	.__reserved		breaks	Linux's mcontext_t members (regs[31], pstate, fault_address, the __reserved records' esr); Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	r.esr = EsrOf(m.__reserved, sizeof m.__reserved);
+site	signal	src/hook/crash_posix.cpp	90	file	SIGABRT		holds	kSignals: a POSIX name	constexpr int kSignals[] = {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT};
+site	signal	src/hook/crash_posix.cpp	90	file	SIGBUS		holds	kSignals: the catcher arms SIGBUS too, which macOS ARM64 raises for an unmapped word (platform-probes.md 6)	constexpr int kSignals[] = {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT};
+site	signal	src/hook/crash_posix.cpp	90	file	SIGFPE		holds	kSignals: a POSIX name	constexpr int kSignals[] = {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT};
+site	signal	src/hook/crash_posix.cpp	90	file	SIGILL		holds	kSignals: a POSIX name	constexpr int kSignals[] = {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT};
+site	signal	src/hook/crash_posix.cpp	90	file	SIGSEGV		holds	kSignals: the catcher arms SIGSEGV	constexpr int kSignals[] = {SIGSEGV, SIGBUS, SIGILL, SIGFPE, SIGABRT};
+site	signal	src/hook/crash_posix.cpp	94	file	sigaction		holds	g_old[NSIG], g_old_trap, Handled's parameter: struct sigaction, POSIX	struct sigaction g_old[NSIG];
+site	signal	src/hook/crash_posix.cpp	124	Name	SIGILL		holds	the names by the POSIX constants, not numbers: right on Darwin	case SIGILL: return " ";
+site	signal	src/hook/crash_posix.cpp	125	Name	SIGABRT		holds	the names by the POSIX constants, not numbers: right on Darwin	case SIGABRT: return " ";
+site	signal	src/hook/crash_posix.cpp	126	Name	SIGBUS		holds	the names by the POSIX constants, not numbers: right on Darwin	case SIGBUS: return " ";
+site	signal	src/hook/crash_posix.cpp	127	Name	SIGFPE		holds	the names by the POSIX constants, not numbers: right on Darwin	case SIGFPE: return " ";
+site	signal	src/hook/crash_posix.cpp	128	Name	SIGSEGV		holds	the names by the POSIX constants, not numbers: right on Darwin	case SIGSEGV: return " ";
+site	signal	src/hook/crash_posix.cpp	129	Name	SIGTRAP		holds	the names by the POSIX constants, not numbers: right on Darwin	case SIGTRAP: return " ";
+site	signal	src/hook/crash_posix.cpp	135	file	sigaction		holds	g_old[NSIG], g_old_trap, Handled's parameter: struct sigaction, POSIX	bool Handled(const struct sigaction& old) {
+site	signal	src/hook/crash_posix.cpp	136	Handled	SA_SIGINFO		holds	SA_SIGINFO, sa_sigaction: POSIX	if (old.sa_flags & SA_SIGINFO) return old.sa_sigaction != nullptr;
+site	signal	src/hook/crash_posix.cpp	150	file	ucontext_t		holds	Fill's parameter type: POSIX's name	void Fill(int sig, const siginfo_t* si, const ucontext_t* uc) {
+site	signal	src/hook/crash_posix.cpp	156	Fill	si_code		holds	the sub-code copied into the report: POSIX	f.sub_code = si->si_code;
+site	signal	src/hook/crash_posix.cpp	159	Fill	greg_t		other_arm	the x86 arms (gregs): not compiled for ARM64	const greg_t* g = uc->uc_mcontext.gregs;
+site	signal	src/hook/crash_posix.cpp	159	Fill	uc_mcontext		other_arm	the x86 arms (gregs)	const greg_t* g = uc->uc_mcontext.gregs;
+site	signal	src/hook/crash_posix.cpp	162	Fill	REG_RAX		other_arm	the x86 arms (gregs): not compiled for ARM64	f.ax = g[REG_RAX], f.bx = g[REG_RBX], f.cx = g[REG_RCX], f.dx = g[REG_RDX], f.si = g[REG_RSI], f.di = g[REG_RDI];
+site	signal	src/hook/crash_posix.cpp	162	Fill	REG_RBX		other_arm	the x86 arms (gregs): not compiled for ARM64	f.ax = g[REG_RAX], f.bx = g[REG_RBX], f.cx = g[REG_RCX], f.dx = g[REG_RDX], f.si = g[REG_RSI], f.di = g[REG_RDI];
+site	signal	src/hook/crash_posix.cpp	162	Fill	REG_RCX		other_arm	the x86 arms (gregs): not compiled for ARM64	f.ax = g[REG_RAX], f.bx = g[REG_RBX], f.cx = g[REG_RCX], f.dx = g[REG_RDX], f.si = g[REG_RSI], f.di = g[REG_RDI];
+site	signal	src/hook/crash_posix.cpp	162	Fill	REG_RDI		other_arm	the x86 arms (gregs): not compiled for ARM64	f.ax = g[REG_RAX], f.bx = g[REG_RBX], f.cx = g[REG_RCX], f.dx = g[REG_RDX], f.si = g[REG_RSI], f.di = g[REG_RDI];
+site	signal	src/hook/crash_posix.cpp	162	Fill	REG_RDX		other_arm	the x86 arms (gregs): not compiled for ARM64	f.ax = g[REG_RAX], f.bx = g[REG_RBX], f.cx = g[REG_RCX], f.dx = g[REG_RDX], f.si = g[REG_RSI], f.di = g[REG_RDI];
+site	signal	src/hook/crash_posix.cpp	162	Fill	REG_RSI		other_arm	the x86 arms (gregs): not compiled for ARM64	f.ax = g[REG_RAX], f.bx = g[REG_RBX], f.cx = g[REG_RCX], f.dx = g[REG_RDX], f.si = g[REG_RSI], f.di = g[REG_RDI];
+site	signal	src/hook/crash_posix.cpp	163	Fill	REG_R10		other_arm	the x86 arms (gregs): not compiled for ARM64	f.r8 = g[REG_R8], f.r9 = g[REG_R9], f.r10 = g[REG_R10], f.r11 = g[REG_R11];
+site	signal	src/hook/crash_posix.cpp	163	Fill	REG_R11		other_arm	the x86 arms (gregs): not compiled for ARM64	f.r8 = g[REG_R8], f.r9 = g[REG_R9], f.r10 = g[REG_R10], f.r11 = g[REG_R11];
+site	signal	src/hook/crash_posix.cpp	163	Fill	REG_R8		other_arm	the x86 arms (gregs): not compiled for ARM64	f.r8 = g[REG_R8], f.r9 = g[REG_R9], f.r10 = g[REG_R10], f.r11 = g[REG_R11];
+site	signal	src/hook/crash_posix.cpp	163	Fill	REG_R9		other_arm	the x86 arms (gregs): not compiled for ARM64	f.r8 = g[REG_R8], f.r9 = g[REG_R9], f.r10 = g[REG_R10], f.r11 = g[REG_R11];
+site	signal	src/hook/crash_posix.cpp	164	Fill	REG_R12		other_arm	the x86 arms (gregs): not compiled for ARM64	f.r12 = g[REG_R12], f.r13 = g[REG_R13], f.r14 = g[REG_R14], f.r15 = g[REG_R15];
+site	signal	src/hook/crash_posix.cpp	164	Fill	REG_R13		other_arm	the x86 arms (gregs): not compiled for ARM64	f.r12 = g[REG_R12], f.r13 = g[REG_R13], f.r14 = g[REG_R14], f.r15 = g[REG_R15];
+site	signal	src/hook/crash_posix.cpp	164	Fill	REG_R14		other_arm	the x86 arms (gregs): not compiled for ARM64	f.r12 = g[REG_R12], f.r13 = g[REG_R13], f.r14 = g[REG_R14], f.r15 = g[REG_R15];
+site	signal	src/hook/crash_posix.cpp	164	Fill	REG_R15		other_arm	the x86 arms (gregs): not compiled for ARM64	f.r12 = g[REG_R12], f.r13 = g[REG_R13], f.r14 = g[REG_R14], f.r15 = g[REG_R15];
+site	signal	src/hook/crash_posix.cpp	165	Fill	.sp		holds	f.sp: the report's own field, not the context	f.bp = g[REG_RBP], f.sp = g[REG_RSP], f.ip = g[REG_RIP];
+site	signal	src/hook/crash_posix.cpp	165	Fill	REG_RBP		other_arm	the x86 arms (gregs): not compiled for ARM64	f.bp = g[REG_RBP], f.sp = g[REG_RSP], f.ip = g[REG_RIP];
+site	signal	src/hook/crash_posix.cpp	165	Fill	REG_RIP		other_arm	the x86 arms (gregs): not compiled for ARM64	f.bp = g[REG_RBP], f.sp = g[REG_RSP], f.ip = g[REG_RIP];
+site	signal	src/hook/crash_posix.cpp	165	Fill	REG_RSP		other_arm	the x86 arms (gregs): not compiled for ARM64	f.bp = g[REG_RBP], f.sp = g[REG_RSP], f.ip = g[REG_RIP];
+site	signal	src/hook/crash_posix.cpp	166	Fill	REG_EFL		other_arm	the x86 arms (gregs): not compiled for ARM64	f.flags = static_cast<std::uint32_t>(g[REG_EFL]);
+site	signal	src/hook/crash_posix.cpp	167	Fill	REG_ERR		other_arm	the x86 arms (gregs): not compiled for ARM64	const std::uintptr_t err = g[REG_ERR], trap = g[REG_TRAPNO];
+site	signal	src/hook/crash_posix.cpp	167	Fill	REG_TRAPNO		other_arm	the x86 arms (gregs): not compiled for ARM64	const std::uintptr_t err = g[REG_ERR], trap = g[REG_TRAPNO];
+site	signal	src/hook/crash_posix.cpp	169	Fill	REG_EAX		other_arm	the x86 arms (gregs): not compiled for ARM64	f.ax = g[REG_EAX], f.bx = g[REG_EBX], f.cx = g[REG_ECX], f.dx = g[REG_EDX], f.si = g[REG_ESI], f.di = g[REG_EDI];
+site	signal	src/hook/crash_posix.cpp	169	Fill	REG_EBX		other_arm	the x86 arms (gregs): not compiled for ARM64	f.ax = g[REG_EAX], f.bx = g[REG_EBX], f.cx = g[REG_ECX], f.dx = g[REG_EDX], f.si = g[REG_ESI], f.di = g[REG_EDI];
+site	signal	src/hook/crash_posix.cpp	169	Fill	REG_ECX		other_arm	the x86 arms (gregs): not compiled for ARM64	f.ax = g[REG_EAX], f.bx = g[REG_EBX], f.cx = g[REG_ECX], f.dx = g[REG_EDX], f.si = g[REG_ESI], f.di = g[REG_EDI];
+site	signal	src/hook/crash_posix.cpp	169	Fill	REG_EDI		other_arm	the x86 arms (gregs): not compiled for ARM64	f.ax = g[REG_EAX], f.bx = g[REG_EBX], f.cx = g[REG_ECX], f.dx = g[REG_EDX], f.si = g[REG_ESI], f.di = g[REG_EDI];
+site	signal	src/hook/crash_posix.cpp	169	Fill	REG_EDX		other_arm	the x86 arms (gregs): not compiled for ARM64	f.ax = g[REG_EAX], f.bx = g[REG_EBX], f.cx = g[REG_ECX], f.dx = g[REG_EDX], f.si = g[REG_ESI], f.di = g[REG_EDI];
+site	signal	src/hook/crash_posix.cpp	169	Fill	REG_ESI		other_arm	the x86 arms (gregs): not compiled for ARM64	f.ax = g[REG_EAX], f.bx = g[REG_EBX], f.cx = g[REG_ECX], f.dx = g[REG_EDX], f.si = g[REG_ESI], f.di = g[REG_EDI];
+site	signal	src/hook/crash_posix.cpp	170	Fill	.sp		holds	f.sp: the report's own field, not the context	f.bp = g[REG_EBP], f.sp = g[REG_ESP], f.ip = g[REG_EIP];
+site	signal	src/hook/crash_posix.cpp	170	Fill	REG_EBP		other_arm	the x86 arms (gregs): not compiled for ARM64	f.bp = g[REG_EBP], f.sp = g[REG_ESP], f.ip = g[REG_EIP];
+site	signal	src/hook/crash_posix.cpp	170	Fill	REG_EIP		other_arm	the x86 arms (gregs): not compiled for ARM64	f.bp = g[REG_EBP], f.sp = g[REG_ESP], f.ip = g[REG_EIP];
+site	signal	src/hook/crash_posix.cpp	170	Fill	REG_ESP		other_arm	the x86 arms (gregs): not compiled for ARM64	f.bp = g[REG_EBP], f.sp = g[REG_ESP], f.ip = g[REG_EIP];
+site	signal	src/hook/crash_posix.cpp	171	Fill	REG_EFL		other_arm	the x86 arms (gregs): not compiled for ARM64	f.flags = static_cast<std::uint32_t>(g[REG_EFL]);
+site	signal	src/hook/crash_posix.cpp	172	Fill	REG_ERR		other_arm	the x86 arms (gregs): not compiled for ARM64	const std::uintptr_t err = g[REG_ERR], trap = g[REG_TRAPNO];
+site	signal	src/hook/crash_posix.cpp	172	Fill	REG_TRAPNO		other_arm	the x86 arms (gregs): not compiled for ARM64	const std::uintptr_t err = g[REG_ERR], trap = g[REG_TRAPNO];
+site	signal	src/hook/crash_posix.cpp	176	Fill	ESR_MAGIC		breaks	asm/sigcontext.h's, Linux alone: Darwin has no record list (the syndrome is __es.__esr, from memory)	static_assert(a64::kEsrMagic == ESR_MAGIC, " ");
+site	signal	src/hook/crash_posix.cpp	177	Fill	uc_mcontext		breaks	the aarch64 arm hands uc->uc_mcontext by value to FillRegisters, CtxIp and CtxSp; Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	a64::FillRegisters(uc->uc_mcontext, f.a64);
+site	signal	src/hook/crash_posix.cpp	178	Fill	.sp		holds	f.sp: the report's own field, not the context	f.ip = CtxIp(uc->uc_mcontext), f.sp = CtxSp(uc->uc_mcontext);
+site	signal	src/hook/crash_posix.cpp	178	Fill	uc_mcontext		breaks	the aarch64 arm hands uc->uc_mcontext by value to FillRegisters, CtxIp and CtxSp; Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	f.ip = CtxIp(uc->uc_mcontext), f.sp = CtxSp(uc->uc_mcontext);
+site	signal	src/hook/crash_posix.cpp	178	Fill	uc_mcontext		breaks	the aarch64 arm hands uc->uc_mcontext by value to FillRegisters, CtxIp and CtxSp; Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	f.ip = CtxIp(uc->uc_mcontext), f.sp = CtxSp(uc->uc_mcontext);
+site	signal	src/hook/crash_posix.cpp	180	Fill	.pstate		holds	f.a64.pstate: the report's own field, not the context	f.flags = static_cast<std::uint32_t>(f.a64.pstate);
+site	signal	src/hook/crash_posix.cpp	188	Fill	SI_KERNEL		breaks	Linux alone: Darwin's signal.h has no SI_KERNEL (from memory); the `sent` test wants a Darwin form	const bool sent = si->si_code <= 0 || si->si_code == SI_KERNEL;
+site	signal	src/hook/crash_posix.cpp	188	Fill	si_code		breaks	`si_code <= 0` as `sent by kill or raise` is Linux's numbering (SI_USER 0); Darwin's SI_USER is 0x10001 (from memory): to be measured in M1-c	const bool sent = si->si_code <= 0 || si->si_code == SI_KERNEL;
+site	signal	src/hook/crash_posix.cpp	188	Fill	si_code		breaks	`si_code <= 0` as `sent by kill or raise` is Linux's numbering (SI_USER 0); Darwin's SI_USER is 0x10001 (from memory): to be measured in M1-c	const bool sent = si->si_code <= 0 || si->si_code == SI_KERNEL;
+site	signal	src/hook/crash_posix.cpp	189	Fill	SIGBUS		holds	as SIGSEGV in Fill	if ((sig == SIGSEGV || sig == SIGBUS) && !sent) {
+site	signal	src/hook/crash_posix.cpp	189	Fill	SIGSEGV		holds	the access address is read for SIGSEGV or SIGBUS: both, so macOS's SIGBUS for an unmapped word is named	if ((sig == SIGSEGV || sig == SIGBUS) && !sent) {
+site	signal	src/hook/crash_posix.cpp	190	Fill	si_addr		holds	POSIX	f.access_at = reinterpret_cast<std::uintptr_t>(si->si_addr);
+site	signal	src/hook/crash_posix.cpp	209	PassOn	sigaction		holds	sigaction, SA_SIGINFO, sa_sigaction: POSIX	const struct sigaction& old = g_old[sig];
+site	signal	src/hook/crash_posix.cpp	210	PassOn	SA_SIGINFO		holds	sigaction, SA_SIGINFO, sa_sigaction: POSIX	if (old.sa_flags & SA_SIGINFO) {
+site	signal	src/hook/crash_posix.cpp	219	PassOn	sigaction		holds	sigaction, SA_SIGINFO, sa_sigaction: POSIX	sigaction(sig, &old, nullptr);
+site	signal	src/hook/crash_posix.cpp	222	PassOn	si_code		breaks	`si_code <= 0` re-raises a sent signal: Linux's numbering; Darwin's SI_USER is 0x10001 (from memory): to be measured in M1-c	if (si->si_code <= 0) raise(sig);
+site	signal	src/hook/crash_posix.cpp	232	OnSignal	ucontext_t		holds	a cast; POSIX	Fill(sig, si, static_cast<const ucontext_t*>(uc));
+site	signal	src/hook/crash_posix.cpp	339	file	sigaction		holds	g_old[NSIG], g_old_trap, Handled's parameter: struct sigaction, POSIX	struct sigaction g_old_trap;
+site	signal	src/hook/crash_posix.cpp	344	OnTrap	greg_t		other_arm	the x86 arms (gregs)	const greg_t* g = static_cast<const ucontext_t*>(uc)->uc_mcontext.gregs;
+site	signal	src/hook/crash_posix.cpp	344	OnTrap	uc_mcontext		other_arm	the x86 arms (gregs)	const greg_t* g = static_cast<const ucontext_t*>(uc)->uc_mcontext.gregs;
+site	signal	src/hook/crash_posix.cpp	344	OnTrap	ucontext_t		holds	a cast; POSIX	const greg_t* g = static_cast<const ucontext_t*>(uc)->uc_mcontext.gregs;
+site	signal	src/hook/crash_posix.cpp	347	OnTrap	REG_RIP		other_arm	the x86 arms (gregs)	const std::uintptr_t ip = g[REG_RIP], sp = g[REG_RSP];
+site	signal	src/hook/crash_posix.cpp	347	OnTrap	REG_RSP		other_arm	the x86 arms (gregs)	const std::uintptr_t ip = g[REG_RIP], sp = g[REG_RSP];
+site	signal	src/hook/crash_posix.cpp	349	OnTrap	REG_EIP		other_arm	the x86 arms (gregs)	const std::uintptr_t ip = g[REG_EIP], sp = g[REG_ESP];
+site	signal	src/hook/crash_posix.cpp	349	OnTrap	REG_ESP		other_arm	the x86 arms (gregs)	const std::uintptr_t ip = g[REG_EIP], sp = g[REG_ESP];
+site	signal	src/hook/crash_posix.cpp	353	OnTrap	mcontext_t		breaks	as uc_mcontext in OnTrap	const mcontext_t& m = static_cast<const ucontext_t*>(uc)->uc_mcontext;
+site	signal	src/hook/crash_posix.cpp	353	OnTrap	uc_mcontext		breaks	the aarch64 arm binds `const mcontext_t& m` to uc_mcontext and hands it to CtxIp / CtxSp; Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	const mcontext_t& m = static_cast<const ucontext_t*>(uc)->uc_mcontext;
+site	signal	src/hook/crash_posix.cpp	353	OnTrap	ucontext_t		holds	a cast; POSIX	const mcontext_t& m = static_cast<const ucontext_t*>(uc)->uc_mcontext;
+site	signal	src/hook/crash_posix.cpp	359	OnTrap	si_code		holds	printed and named in the Fatal: POSIX	std::snprintf(what, sizeof what, " ", sig, si->si_code);
+site	signal	src/hook/crash_posix.cpp	361	OnTrap	.pstate		breaks	m.pstate: Linux's member; Darwin's flags are __ss.__cpsr (from memory)	g_on_break(what, ip, sp, static_cast<std::uint32_t>(m.pstate));
+site	signal	src/hook/crash_posix.cpp	363	OnTrap	REG_EFL		other_arm	the x86 arms (gregs)	g_on_break(what, ip, sp, static_cast<std::uint32_t>(g[REG_EFL]));
+site	signal	src/hook/crash_posix.cpp	366	OnTrap	SA_SIGINFO		holds	sigaction, SA_SIGINFO: POSIX	if (g_old_trap.sa_flags & SA_SIGINFO) {
+site	signal	src/hook/crash_posix.cpp	380	OnTrap	greg_t		other_arm	the x86 arms (gregs)	const greg_t* g = static_cast<const ucontext_t*>(uc)->uc_mcontext.gregs;
+site	signal	src/hook/crash_posix.cpp	380	OnTrap	uc_mcontext		other_arm	the x86 arms (gregs)	const greg_t* g = static_cast<const ucontext_t*>(uc)->uc_mcontext.gregs;
+site	signal	src/hook/crash_posix.cpp	380	OnTrap	ucontext_t		holds	a cast; POSIX	const greg_t* g = static_cast<const ucontext_t*>(uc)->uc_mcontext.gregs;
+site	signal	src/hook/crash_posix.cpp	383	OnTrap	REG_RIP		other_arm	the x86 arms (gregs)	const std::uintptr_t ip = g[REG_RIP];
+site	signal	src/hook/crash_posix.cpp	385	OnTrap	REG_EIP		other_arm	the x86 arms (gregs)	const std::uintptr_t ip = g[REG_EIP];
+site	signal	src/hook/crash_posix.cpp	387	OnTrap	uc_mcontext		breaks	the aarch64 arm binds `const mcontext_t& m` to uc_mcontext and hands it to CtxIp / CtxSp; Darwin's uc_mcontext is a pointer to its own record, with the registers in a thread state (from memory: __ss.__x, __fp, __lr, __sp, __pc, __cpsr) and the fault in an exception state (__es.__far, __es.__esr)	const std::uintptr_t ip = CtxIp(static_cast<const ucontext_t*>(uc)->uc_mcontext);
+site	signal	src/hook/crash_posix.cpp	387	OnTrap	ucontext_t		holds	a cast; POSIX	const std::uintptr_t ip = CtxIp(static_cast<const ucontext_t*>(uc)->uc_mcontext);
+site	signal	src/hook/crash_posix.cpp	391	OnTrap	si_code		holds	printed and named in the Fatal: POSIX	Fatal(" ", sig, si->si_code,
+site	signal	src/hook/crash_posix.cpp	394	OnTrap	sigaction		holds	sigaction, SA_SIGINFO: POSIX	sigaction(sig, &g_old_trap, nullptr);
+site	signal	src/hook/crash_posix.cpp	408	Crash_WatchBreaks	sigaction		holds	SIGTRAP with SA_SIGINFO | SA_ONSTACK: POSIX; that macOS raises SIGTRAP for `brk` is from memory	struct sigaction sa{};
+site	signal	src/hook/crash_posix.cpp	410	Crash_WatchBreaks	SA_ONSTACK		holds	SIGTRAP with SA_SIGINFO | SA_ONSTACK: POSIX; that macOS raises SIGTRAP for `brk` is from memory	sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
+site	signal	src/hook/crash_posix.cpp	410	Crash_WatchBreaks	SA_SIGINFO		holds	SIGTRAP with SA_SIGINFO | SA_ONSTACK: POSIX; that macOS raises SIGTRAP for `brk` is from memory	sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
+site	signal	src/hook/crash_posix.cpp	412	Crash_WatchBreaks	SIGTRAP		holds	SIGTRAP with SA_SIGINFO | SA_ONSTACK: POSIX; that macOS raises SIGTRAP for `brk` is from memory	return sigaction(SIGTRAP, &sa, &g_old_trap) == 0;
+site	signal	src/hook/crash_posix.cpp	412	Crash_WatchBreaks	sigaction		holds	SIGTRAP with SA_SIGINFO | SA_ONSTACK: POSIX; that macOS raises SIGTRAP for `brk` is from memory	return sigaction(SIGTRAP, &sa, &g_old_trap) == 0;
+site	signal	src/hook/crash_posix.cpp	497	Crash_Start	sigaltstack		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, from memory) and sigaction for kSignals: POSIX. Its log line's `signals 4, 6, 7, 8, 11` (a string, so not a row) is Linux's numbering	if (sigaltstack(&alt, nullptr) != 0) Fatal(" ", errno);
+site	signal	src/hook/crash_posix.cpp	498	Crash_Start	sigaction		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, from memory) and sigaction for kSignals: POSIX. Its log line's `signals 4, 6, 7, 8, 11` (a string, so not a row) is Linux's numbering	struct sigaction sa{};
+site	signal	src/hook/crash_posix.cpp	500	Crash_Start	SA_ONSTACK		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, from memory) and sigaction for kSignals: POSIX. Its log line's `signals 4, 6, 7, 8, 11` (a string, so not a row) is Linux's numbering	sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
+site	signal	src/hook/crash_posix.cpp	500	Crash_Start	SA_SIGINFO		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, from memory) and sigaction for kSignals: POSIX. Its log line's `signals 4, 6, 7, 8, 11` (a string, so not a row) is Linux's numbering	sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
+site	signal	src/hook/crash_posix.cpp	503	Crash_Start	sigaction		holds	sigaltstack (64 KB; Darwin's MINSIGSTKSZ is 32 KB, from memory) and sigaction for kSignals: POSIX. Its log line's `signals 4, 6, 7, 8, 11` (a string, so not a row) is Linux's numbering	if (sigaction(sig, &sa, &g_old[sig]) != 0) Fatal(" ", sig, errno);
+site	signal	src/os/posix/process.cpp	209	ChildEnd	SIGKILL		holds	sends SIGKILL (9 by POSIX's XSI on both systems); no handler	return child.process != -1 && kill(static_cast<pid_t>(child.process), SIGKILL) == 0;
+site	page	src/hook/bind.cpp	245	file	0x1000		not_page	kOwnBytes: the retired narrow build's thunk page, a count of own-page tokens	constexpr std::uint32_t kOwnBytes = 0x1000;
+site	page	src/hook/bind.cpp	596	Bind_Report	0x1000		not_page	kPage: a log line's count of Capcom's .data pages (VA arithmetic), no protection	constexpr std::uint32_t kLo = 0x5DA000, kHi = 0x93E000, kPage = 0x1000;
+site	page	src/hook/code_bytes.cpp	33	Add	0x1000		not_page	an operand run's size cap	if (n == 0 || n > 0x1000) Fatal(" ", site, (unsigned)va, (unsigned)n);
+site	page	src/hook/crash.cpp	155	file	0x1000		not_page	kOwnPageBytes: the own page's tokens, no memory behind them	constexpr std::uint32_t kOwnPageBytes = 0x1000, kOwnStride = 16, kOwnFirst = 16;
+site	page	src/hook/crash_posix.cpp	486	Crash_Start	_SC_PAGESIZE		page_sysconf	g_page: the stack-overflow test's page under the armed stack	const long page = sysconf(_SC_PAGESIZE);
+site	page	src/hook/detour.cpp	27	file	16384		not_page	kMaxOwned: a count of functions	constexpr int kMaxOwned = 16384;
+site	page	src/hook/draw_order.cpp	242	TagList	4096		not_page	a walk's step cap	for (unsigned steps = 0; p != 0 && steps < 4096; ++steps) {
+site	page	src/hook/exe_host_posix.cpp	334	Fence	0x1000		not_page	the PE header's own size in a refusal's range (row 1a); its comment says so	RefuseRange(" ", Native(ImageBase()), Native(ImageBase() + 0x1000), r.header_errno);
+site	page	src/hook/exe_host_posix.cpp	394	CheckLayout	0x1000		not_page	the PE header's own size (design 2.5); its comment says so	CheckSection(" ", kImageBase, 0x1000, false);
+site	page	src/hook/exe_icon_sdl.cpp	130	EnvPath	4096		not_page	a path buffer	char buf[4096];
+site	page	src/hook/exe_image.cpp	192	ReadWhole	4096		not_page	a read buffer	char buf[4096];
+site	page	src/hook/exe_image.cpp	1065	ReadText	4096		not_page	a read buffer	char buf[4096];
+site	page	src/hook/exe_image.cpp	1170	ExeImage_OptSelfTest	0x1000		not_page	a self-test image's VA	constexpr std::uint32_t kVa = 0x1000, kSize = 64;
+site	page	src/hook/exe_image.cpp	1210	ExeImage_OptSelfTest	0x1000		not_page	a self-test image's VA	im.ranges = {{0x1000, 0x1010, " ", ""}, {0x1010, 0x1040, " ", ""}};
+site	page	src/hook/exe_image.cpp	1307	ExeImage_OptSelfTest	0x1000		not_page	a self-test image's VA	mapped_ok.ranges = {{0x1000, 0x1010, " ", ""}, {0x1010, 0x1020, " ", " "}, {0x1020, 0x1040, " ", ""}};
+site	page	src/hook/exe_image.cpp	1339	ExeImage_OptSelfTest	0x1000		not_page	a self-test image's VA	must.ranges = {{0x1000, 0x1018, " ", ""}, {0x1018, 0x1040, " ", ""}};
+site	page	src/hook/exe_own.cpp	233	GpuGteConstants	0x1000		not_page	the GTE's fixed-point one (1.0 as 4.12)	const std::int16_t one = 0x1000;
+site	page	src/hook/exe_window.h	18	file	0x1000		not_page	kImageSpan: the PE header's 0x1000 in the image's span	inline constexpr std::uint32_t kImageSpan = 0x1000 + exe_layout::kStubSize + exe_layout::kGameSize + exe_layout::kPoolSize;
+site	page	src/hook/input_script.cpp	194	file	0x1000		not_page	the pad's button bits	{" ", 0x0100}, {" ", 0x0800}, {" ", 0x1000}, {" ", 0x2000},
+site	page	src/hook/input_script.cpp	195	file	0x4000		not_page	the pad's button bits	{" ", 0x4000}, {" ", 0x8000},
+site	page	src/hook/log.cpp	220	LogOpen	4096		not_page	a path buffer	char home[4096];
+site	page	src/hook/snapshot.cpp	90	file	0x4000		not_page	kSlice: a 32-bit build's task slice	constexpr U kSlice = sizeof(void*) == 8 ? 0x8000 : 0x4000;
+site	page	src/hook/snapshot.cpp	94	file	0x1000		page_4k_holds	kPage: CurrentSpan rounds .bss's end for the hosted build (not a Mac build); ArenaReady touches one byte every 4 KB, finer than 16 KB, so every page is still touched; the self-test aligns a stand-in arena	constexpr U kPage = 0x1000;
+site	page	src/hook/snapshot.cpp	279	file	0x1000		not_page	a game range's size in the quicksave's list of ranges (the row names Gfx_ClutRows)	{0x6C2A40, 0x1000, " "},
+site	page	src/hook/snapshot.cpp	476	EnvValue	16384		not_page	a text buffer	static char text[16384];
+site	page	src/hook/statehash.cpp	146	file	0x1000		not_page	kPage: the state hash's block of the image (its file format), never mapped or protected by it	constexpr std::uint32_t kPage = 0x1000;
+site	page	src/hook/stp_census.cpp	92	SampleCells	4096		not_page	a walk's cell cap	for (unsigned n = 0; n < count && n < 4096; ++n) {
+site	page	src/hook/window_layout.h	76	file	0x1000		not_page	the PE header's own size (kStubVa - kImageBase), a layout fact; on 16 KB pages it shares a page with .stub's first 0x3000 bytes, and both are closed (the assert after it)	static_assert(kHeader.hi - kHeader.lo == 0x1000, " ");
+site	page	src/hook/window_layout.h	85	file	0x4000		page_16k	the stack's guard and the stack on whole 16 KB pages (design 2.5): holds on 16 KB pages	static_assert(kStackGuard.lo % 0x4000 == 0 && kStackGuard.hi - kStackGuard.lo == 0x4000, " ");
+site	page	src/hook/window_layout.h	85	file	0x4000		page_16k	the stack's guard and the stack on whole 16 KB pages (design 2.5): holds on 16 KB pages	static_assert(kStackGuard.lo % 0x4000 == 0 && kStackGuard.hi - kStackGuard.lo == 0x4000, " ");
+site	page	src/hook/window_layout.h	86	file	0x4000		page_16k	the stack's guard and the stack on whole 16 KB pages (design 2.5): holds on 16 KB pages	static_assert(kStack.lo % 0x4000 == 0 && kStack.hi % 0x4000 == 0, " ");
+site	page	src/hook/window_layout.h	86	file	0x4000		page_16k	the stack's guard and the stack on whole 16 KB pages (design 2.5): holds on 16 KB pages	static_assert(kStack.lo % 0x4000 == 0 && kStack.hi % 0x4000 == 0, " ");
+site	page	src/os/heap_arena.cpp	106	OpenAt	0x1000		page_4k_holds	a 4 KB-aligned base and size are accepted; Open reserves and CommitTo commits by kGrain (64 KB), so every commit is whole 16 KB pages	if (base_ != 0 || b == 0 || b % 0x1000 != 0 || bytes < kMinBlock || bytes % 0x1000 != 0 ||
+site	page	src/os/heap_arena.cpp	106	OpenAt	0x1000		page_4k_holds	a 4 KB-aligned base and size are accepted; Open reserves and CommitTo commits by kGrain (64 KB), so every commit is whole 16 KB pages	if (base_ != 0 || b == 0 || b % 0x1000 != 0 || bytes < kMinBlock || bytes % 0x1000 != 0 ||
+site	page	src/os/heap_arena.cpp	124	OpenInWindow	0x1000		page_4k_holds	the size is checked against 4 KB, the base against kGrain (64 KB); CommitTo commits by kGrain	if (base_ != 0 || b == 0 || b % kGrain != 0 || bytes < kMinBlock || bytes % 0x1000 != 0 || window % k4G != 0 ||
+site	page	src/os/posix/addr_window.cpp	139	HeldRanges	4096		not_page	a /proc/self/maps line buffer (seam 4)	char buf[4096];
+site	page	src/os/posix/addr_window.cpp	180	FenceRange	getpagesize		page_sysconf	the low fence's halving stops at a page (seam 6: no fence on macOS)	const std::uint64_t page = static_cast<std::uint64_t>(getpagesize());
+site	page	src/os/posix/addr_window.cpp	268	FenceRange	getpagesize		page_sysconf	the low fence's halving stops at a page (seam 6: no fence on macOS)	Fence(lo, hi, static_cast<std::uint64_t>(getpagesize()), out);
+site	page	src/os/posix/env.cpp	83	ExecutablePath	4096		not_page	a path buffer (PATH_MAX's size)	char path[4096];
+site	page	src/os/posix/memory.cpp	36	PageSize	_SC_PAGESIZE		page_sysconf	the system's page; PageSpan (MemProtect, MemRestore) and MemQuery round by it	static const std::size_t n = static_cast<std::size_t>(sysconf(_SC_PAGESIZE));
+site	page	src/os/posix/module.cpp	60	ModuleImage	_SC_PAGESIZE		page_sysconf	a module's load address, its first segment's page (dl_iterate_phdr: seam 3 on macOS)	const long page = sysconf(_SC_PAGESIZE);
+site	page	src/os/posix/own_stack.cpp	110	PageBytes	_SC_PAGESIZE		page_sysconf	the own stack's guard, a whole system page (its comment: 4 KB is wrong on 16 KB)	const long page = sysconf(_SC_PAGESIZE);
+site	page	src/os/posix/process.cpp	116	ChildStart	4096		not_page	a child's input cap: its comment says a pipe holds PIPE_BUF, at least 4096. Darwin's PIPE_BUF is 512 (from memory) while a pipe holds 16 KB or more, so the cap holds by the capacity, not by PIPE_BUF: to be read in M1-o	if (spec.input.size() > 4096) return fail(EINVAL);
+site	page	src/os/posix/running.cpp	52	ProgramsRunning	4096		not_page	a /proc link buffer (seam 4)	char link[4096];
+#count	sites	186
+#count	class:asm-apple	23
+#count	class:signal	119
+#count	class:page	44
+#count	asm-apple:breaks	1
+#count	asm-apple:holds	19
+#count	asm-apple:no_instruction	3
+#count	signal:breaks	27
+#count	signal:holds	47
+#count	signal:other_arm	45
+#count	page:not_page	30
+#count	page:page_16k	4
+#count	page:page_4k_holds	4
+#count	page:page_sysconf	6
+#count	asm-apple:names_x18	1
