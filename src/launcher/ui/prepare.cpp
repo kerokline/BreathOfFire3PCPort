@@ -392,6 +392,7 @@ int PrepareRun(const std::wstring& given, const std::wstring& ini) {
         }
         tmp = s.own_tmp;
     }
+    s.said.push_back("temp folder: " + U8(tmp));   // setup.log only
     const std::wstring ffmpeg = FindFfmpeg(s.cfg);
     s.env = ImporterEnv(U8(ffmpeg));   // the ffmpeg found here is the one the importer uses
     for (const wchar_t* name : {L"TMPDIR", L"TEMP", L"TMP"}) s.env.push_back({name, tmp});
