@@ -53,6 +53,7 @@
 #include "hook/detour.h"
 #include "hook/host.h"
 #include "hook/log.h"
+#include "os/clock.h"
 #include "hook/run_speed.h"
 #include "hook/snapshot.h"
 #include "input/sigma.h"
@@ -710,14 +711,49 @@ int Sound_PauseAllEax(void) {
     return SoundRest_g.halt();
 }
 
+namespace {
+void TickFade();
+// D449 (docs/music-thread-round.md section 10): a tick of 3 ms or more can
+// make a picture late, so it names what it was made of. Counter values at the
+// tick's five points; the sequencer's own account of its part.
+void LongTick(const std::uint64_t t[5]) {
+    const double per = 1000.0 / static_cast<double>(bof3::os::CounterFrequency());
+    const double all = static_cast<double>(t[4] - t[0]) * per;
+    if (all < 3.0) return;
+    const music_seq::Cost c = music_seq::TakeCost();
+    bof3::Log("D449        Sound_Tick took %.1f ms in frame %u: the pump %.1f, the ring-out %.1f, the jingle %.1f, the fade %.1f. "
+              "The sequencer's part: %.1f waited for the second thread's half, %.1f for the rest of a first half, %.1f to render %u bytes here (%s), %.1f to "
+              "copy the synth for the next half, %.1f for the kept state, %.1f for a half thrown away, %.1f the resume, "
+              "%.1f the start, %.1f the ring-out's render",
+              all, static_cast<unsigned>(Frame_Counter), static_cast<double>(t[1] - t[0]) * per,
+              static_cast<double>(t[2] - t[1]) * per, static_cast<double>(t[3] - t[2]) * per,
+              static_cast<double>(t[4] - t[3]) * per, c.waited_ms, c.settle_ms, c.here_ms, static_cast<unsigned>(c.here_bytes),
+              c.here_bytes ? c.here_why : "none", c.copy_ms, c.snapshot_ms, c.drop_ms, c.resume_ms, c.begin_ms, c.tail_ms);
+}
+}  // namespace
+
 extern "C" void __cdecl Sound_Tick(void) {
 #if defined(__i386__)
     bof3::x87::WordCheck(bof3::x87::Sampled::Sound_Tick);   // BOF3X_X87CW (x87_word.h)
 #endif
+    music_seq::TakeCost();    // the logic's calls since the last tick are not this tick's
+    std::uint64_t t[5];
+    t[0] = bof3::os::Counter();
     sound::g.music_pump();
+    t[1] = bof3::os::Counter();
     sound::RingOutTick();     // DIV-0173 as amended: a cut song's notes ring out
+    t[2] = bof3::os::Counter();
     sound_in::JingleFrame();  // DIV-0177: once a logic frame, the jingle's end and its song's resume
     if (sound::MusicLogOn()) sound::RingLog();  // the music log's ear: no behaviour
+    t[3] = bof3::os::Counter();
+    TickFade();
+    t[4] = bof3::os::Counter();
+    LongTick(t);
+}
+
+namespace {
+// Sound_Tick's own part, after its three calls: the fade's step.
+void TickFade() {
     if (Music_FadeCount == 0) return;
     if (sound::g_fade_per_frame) {
         if (sound::g_stop_unseen) {
@@ -737,6 +773,7 @@ extern "C" void __cdecl Sound_Tick(void) {
     sound::g.music_stop();
     Music_Track = 0xFF;
 }
+}  // namespace
 
 // 0x587CD0; callers LoadDatFile (0x454704, ours) and 0x4547E9, for each
 // kind-2 chunk: bank = the chunk's tag. The record is Sound_Banks +
