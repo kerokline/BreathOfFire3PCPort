@@ -250,6 +250,19 @@ bool Probe(unsigned track, int* size) {
     return true;
 }
 
+namespace {
+Cost g_cost;
+double MsSince(std::uint64_t t0) {
+    return static_cast<double>(bof3::os::Counter() - t0) * 1000.0 / static_cast<double>(bof3::os::CounterFrequency());
+}
+}  // namespace
+
+Cost TakeCost() {
+    const Cost cost = g_cost;
+    g_cost = Cost{};
+    return cost;
+}
+
 bool LoadFile(unsigned track) {
     if (!g_s.armed) return false;
     char path[kPathMax + 1];
@@ -259,6 +272,7 @@ bool LoadFile(unsigned track) {
         return false;
     }
     Objects();
+    const std::uint64_t t0 = bof3::os::Counter();
     const int handle = g.file_open(path, 0, 0);
     if (handle == -1) bof3::Fatal("DIV-0087: %s is there but does not open", path);
     // as the original's MP3: the old file freed once the new one has opened
@@ -271,12 +285,16 @@ bool LoadFile(unsigned track) {
     const unsigned got = g.file_read(handle, file, static_cast<unsigned>(size));
     g.file_close(handle);
     if (got != static_cast<unsigned>(size)) bof3::Fatal("DIV-0087: %s: read %u of %d bytes", path, got, size);
+    g_cost.file_ms += MsSince(t0);
+    const std::uint64_t t1 = bof3::os::Counter();
     // Arm checked every song and bank of the cache; these are the same checks
     // again, for a cache changed while the game runs.
     g_parsing = path;
     psx::LoadSong(static_cast<const std::uint8_t*>(file), static_cast<std::size_t>(size), g_s.song);
     g_parsing = nullptr;
     CheckSong(path, track, *g_s.song);
+    g_cost.song_ms += MsSince(t1);
+    const std::uint64_t t2 = bof3::os::Counter();
     // The song's bank from its own directory. A layer's bank may bear a base
     // bank's name (the PSP's are named as the PSX's), so the file, not the
     // name, says whether the bank held is the one wanted.
@@ -288,6 +306,7 @@ bool LoadFile(unsigned track) {
         g_s.bank_path.clear();
         ParseBank(path, bytes, g_s.song->bank, g_s.bank);
         g_s.bank_path = path;
+        g_cost.bank_file_ms += MsSince(t2);
     }
     g_s.song_from = dir.substr(std::strlen(g_s.root) + 1);
     Music_FileLoops = static_cast<int>(g_s.song->flags & 1);
@@ -318,10 +337,346 @@ void NoteStop() {
 }
 }  // namespace
 
+// --- The ring's next half, rendered ahead (docs/music-thread-round.md) --------
+// Stepping the SPU's 24 voices for half the ring (18,432 samples) is 4 to 6 ms,
+// and Music_Pump did it on the game's thread inside the frame's wait: with
+// smooth motion on, a picture came late for it (166 of 203 slow pictures on
+// one route). So when Decode has given a half of the ring's size, it copies
+// the synth (and DIV-0250's tail, when one is mixed) and a second thread
+// renders the half after it from the copies; the next Decode of that size and
+// mono setting hands that half over and changes the copies for the seam's
+// synths. The seam's own synth is never stepped by the thread, so it stands
+// where the ring's count says (sound::g_ring.written) for every reader, as it
+// did. Whatever changes what the next half would be - a start, a stop, a
+// release, the ring-out, the resume, a Decode of another size or mono
+// setting - throws the half away first (AheadDrop), and that Decode renders in
+// place, as before. A copy renders what its original renders (D447's oracle),
+// so the ring is given the same samples either way; the self-test compares
+// the two.
+// BOF3X_MUSIC_THREAD (tooling): 0, every half rendered in place; check, each
+// half made ahead is also rendered on the game's thread, from a second copy
+// taken with the first, and the game stops if the two are not the same bytes
+// (the proof on the thread itself: the self-tests run where none starts, and
+// two runs' WAV dumps differ by the pump's timing whatever the build).
+namespace {
+// What a half is rendered with: the song's synth and DIV-0250's tail under it.
+struct Mix {
+    psx::MusicSynth* synth;
+    psx::MusicSynth* tail;
+    bool tail_on;
+    std::uint64_t tail_run, tail_quiet;
+};
+
+// `size` bytes into dst from `m`, in pieces of kPiece frames through `piece`
+// and `tail_piece` (the caller's: one pair a thread). True when a once-only
+// song ended: the rest is zeros. `cancel` set ends it early, the result then
+// worth nothing.
+bool RenderMix(Mix& m, bool mono, std::int16_t* piece, std::int16_t* tail_piece, unsigned char* dst, int size,
+               const std::atomic<bool>* cancel) {
+    m.synth->SetMono(mono);
+    const int frames = size / 4;
+    int done = 0;
+    while (done < frames) {
+        if (cancel && cancel->load()) return false;
+        const int n = frames - done < kPiece ? frames - done : kPiece;
+        m.synth->Render(piece, n);
+        if (m.tail_on) {
+            // DIV-0250: the last song's tail, from its own synth, under this one
+            m.tail->SetMono(mono);
+            m.tail->Render(tail_piece, n);
+            for (int i = 0; i < 2 * n; ++i) {
+                if (tail_piece[i] == 0) {
+                    ++m.tail_quiet;
+                    continue;
+                }
+                m.tail_quiet = 0;
+                const int sum = piece[i] + tail_piece[i];
+                piece[i] = static_cast<std::int16_t>(sum > 32767 ? 32767 : sum < -32768 ? -32768 : sum);
+            }
+            m.tail_run += static_cast<std::uint64_t>(n);
+            // off: no voice sounds and a second (2 x 44,100 values) of it was zero - past any echo of the reverb
+            if ((!m.tail->Sounding() && m.tail_quiet >= 2 * 44100) || m.tail_run >= kRunOutMax) m.tail_on = false;
+        }
+        std::memcpy(dst + static_cast<std::size_t>(done) * 4, piece, static_cast<std::size_t>(n) * 4);
+        done += n;
+        if (m.synth->Ended()) break;
+    }
+    std::memset(dst + static_cast<std::size_t>(done) * 4, 0, static_cast<std::size_t>(size - done * 4));
+    return m.synth->Ended();
+}
+
+struct Ahead {
+    bool on = false;                   // Arm sets it, after the self-tests; the self-test for its own case
+    bool on_caller = false;            // the self-test's: the half is rendered in AheadKick, on the caller's thread
+    bool no_thread = false;            // the thread could not be made: every half in place from then on
+    bool check = false;                // BOF3X_MUSIC_THREAD=check
+    Mix check_mix = {};                // its copies, taken with the job's
+    std::uint32_t checked = 0;         // halves compared, since the last line
+    bof3::os::Thread thread = nullptr;
+    bof3::os::Event go = nullptr;      // auto-reset: a job waits
+    bof3::os::Event done = nullptr;    // manual-reset: the thread holds no job
+    std::atomic<bool> cancel{false};
+    // The job. The game's thread writes these only while `done` is set.
+    bool live = false;                 // `half` holds the next half, or will
+    Mix mix = {};                      // the copies (ours, kept between jobs) and the tail's counts
+    bool mono = false;
+    int size = 0;
+    bool finished = false;             // RenderMix's answer
+    double ms = 0.0;                   // what the render took
+    // For the log, since the last line.
+    unsigned track = 0;                // Begin's
+    std::uint32_t made = 0, taken = 0, thrown = 0;
+    double ms_sum = 0.0, ms_max = 0.0, waited_max = 0.0, copy_max = 0.0;
+    const char* by = nullptr;          // what last threw a half away or stood in one's way, until the next is begun: the long tick's line
+    // Step two (docs/music-thread-round.md section 10).
+    bool step2 = false;                // Arm sets it with `on` (BOF3X_MUSIC_THREAD=half: not); the self-test for its own case
+    // The rest of a stream's first half: DecodeFirst renders kFirstBytes of it
+    // in the call, and the job renders the `pre` bytes after them before its
+    // half, writes them to the ring itself and leaves copies of the synths as
+    // they then stand in `mid`. Until Settle has taken those, the seam's
+    // synths stand `pre` bytes behind the ring's count (`pre_owed`).
+    int pre = 0;
+    unsigned pre_at = 0;               // their place in the ring
+    bool pre_owed = false;
+    bool pre_waits = false;            // the job is made and not begun: FirstGo begins it
+    bool pre_finished = false;         // RenderMix's answer for them: no half follows
+    bool mid_tail = false;             // the tail was on when the job was made: `mid` holds a copy of it
+    Mix mid = {};
+    bof3::os::Event pre_done = nullptr;   // manual-reset: the `pre` bytes are in the ring and `mid` is made
+    void* ring = nullptr;              // FirstGo's
+    RingWrite write = nullptr;
+    double pre_ms = 0.0;               // what they took; the longest, since the last line
+    double pre_ms_max = 0.0;
+    std::uint32_t firsts = 0;          // first halves given so, since the last line
+    std::uint32_t all_taken = 0, all_thrown = 0;   // since the start: the self-test reads them
+};
+Ahead g_ahead;
+// The thread's own: the game's thread reads `g_ahead_half` only while `done` is set.
+unsigned char g_ahead_half[sound::kHalf];
+unsigned char g_ahead_pre[sound::kHalf];
+// The part of a stream's first half rendered in Music_Start's frame: 4,096
+// samples, 93 ms of sound and a quarter of the half's 4 to 10 ms. The thread
+// has that long to render and write the rest (it took 4 to 10 ms for a whole
+// half on the desktop); what comes late is heard as the zeros written first.
+constexpr int kFirstBytes = 4 * kPiece * 4;
+std::int16_t g_ahead_piece[2 * kPiece], g_ahead_tail_piece[2 * kPiece];
+// The game's thread's own. Statics, not locals (docs/known-defects.md D444):
+// two pieces on the stack were 8 KB of the 16 KB a task's slice or the loop's
+// room holds. Nothing is held in them between two calls.
+std::int16_t g_piece[2 * kPiece], g_tail_piece[2 * kPiece];
+unsigned char g_check_half[sound::kHalf];
+
+void AheadRun() {
+    Ahead& a = g_ahead;
+    std::uint64_t t0 = bof3::os::Counter();
+    if (a.pre != 0) {
+        // not cancelled: these bytes are the stream's own, owed to the ring
+        a.pre_finished = RenderMix(a.mix, a.mono, g_ahead_piece, g_ahead_tail_piece, g_ahead_pre, a.pre, nullptr);
+        a.write(a.ring, g_ahead_pre, a.pre_at, static_cast<unsigned>(a.pre));
+        *a.mid.synth = *a.mix.synth;
+        if (a.mid_tail) *a.mid.tail = *a.mix.tail;
+        a.mid.tail_on = a.mix.tail_on;
+        a.mid.tail_run = a.mix.tail_run;
+        a.mid.tail_quiet = a.mix.tail_quiet;
+        a.pre_ms = MsSince(t0);
+        if (!a.on_caller) bof3::os::EventSet(a.pre_done);
+        if (a.pre_finished) {
+            a.finished = true;
+            a.ms = 0.0;
+            return;
+        }
+        t0 = bof3::os::Counter();
+    }
+    a.finished = RenderMix(a.mix, a.mono, g_ahead_piece, g_ahead_tail_piece, g_ahead_half, a.size, &a.cancel);
+    a.ms = MsSince(t0);
+}
+
+void AheadThread(void*) {
+    for (;;) {
+        bof3::os::EventWait(g_ahead.go, bof3::os::kWaitForever);
+        AheadRun();
+        bof3::os::EventSet(g_ahead.done);
+    }
+}
+
+// The rest of the stream's first half, when a job still owes it: waited for,
+// and the copies it left are the seam's synths from here on, which then stand
+// where the ring's count says. First in everything that reads or steps them.
+void Settle() {
+    Ahead& a = g_ahead;
+    if (!a.pre_owed) return;
+    if (a.pre_waits) bof3::Fatal("DIV-0087: the rest of a stream's first half was made and never begun (DecodeFirst without FirstGo)");
+    const std::uint64_t t0 = bof3::os::Counter();
+    if (a.thread && !a.on_caller) bof3::os::EventWait(a.pre_done, bof3::os::kWaitForever);
+    g_cost.settle_ms += MsSince(t0);
+    if (a.check) {
+        // BOF3X_MUSIC_THREAD=check: the same bytes from the second copy, here
+        const bool finished = RenderMix(a.check_mix, a.mono, g_piece, g_tail_piece, g_check_half, a.pre, nullptr);
+        std::size_t at = 0;
+        while (at < static_cast<std::size_t>(a.pre) && g_check_half[at] == g_ahead_pre[at]) ++at;
+        if (at != static_cast<std::size_t>(a.pre) || finished != a.pre_finished || a.check_mix.tail_on != a.mid.tail_on ||
+            a.check_mix.tail_run != a.mid.tail_run || a.check_mix.tail_quiet != a.mid.tail_quiet)
+            bof3::Fatal("DIV-0087: BOF3X_MUSIC_THREAD=check: track %03u, the rest of the first half the second thread "
+                        "rendered is not the one rendered here from the same state: first other byte %u of %d, the "
+                        "song's end %d against %d, the tail on %d against %d",
+                        a.track, static_cast<unsigned>(at), a.pre, a.pre_finished ? 1 : 0, finished ? 1 : 0,
+                        a.mid.tail_on ? 1 : 0, a.check_mix.tail_on ? 1 : 0);
+        ++a.checked;
+    }
+    std::swap(g_s.synth, a.mid.synth);
+    if (a.mid_tail) std::swap(g_s.tail, a.mid.tail);
+    g_s.tail_on = a.mid.tail_on;
+    g_s.tail_run = a.mid.tail_run;
+    g_s.tail_quiet = a.mid.tail_quiet;
+    a.pre_owed = false;
+    ++a.firsts;
+    if (a.pre_ms > a.pre_ms_max) a.pre_ms_max = a.pre_ms;
+    if (a.pre_finished) {
+        // the song ended inside its first half: the job made no half after it
+        if (a.thread && !a.on_caller) bof3::os::EventWait(a.done, bof3::os::kWaitForever);
+        a.live = false;
+        --a.made;
+    }
+}
+
+// The half made ahead, if any, thrown away: the thread holds no job from here
+// on. Before anything that changes what the seam's synths render next. `by`
+// names the caller for the log.
+void AheadDrop(const char* by) {
+    Settle();
+    Ahead& a = g_ahead;
+    a.by = by;
+    if (!a.live) return;
+    const std::uint64_t t0 = bof3::os::Counter();
+    a.cancel.store(true);
+    if (a.thread && !a.on_caller) bof3::os::EventWait(a.done, bof3::os::kWaitForever);
+    a.cancel.store(false);
+    g_cost.drop_ms += MsSince(t0);
+    a.live = false;
+    ++a.thrown;
+    ++a.all_thrown;
+}
+
+// The second thread, made at the first call. False where none starts: every
+// half is then rendered in place.
+bool AheadThreadUp() {
+    Ahead& a = g_ahead;
+    if (a.no_thread) return false;
+    if (a.on_caller || a.thread) return true;
+    a.go = bof3::os::EventCreate(false, false);
+    a.done = bof3::os::EventCreate(true, true);
+    a.pre_done = bof3::os::EventCreate(true, true);
+    if (a.go && a.done && a.pre_done) a.thread = bof3::os::StartThread(AheadThread, nullptr);
+    if (!a.thread) {
+        a.no_thread = true;
+        bof3::Log("DIV-0087    no second thread for the music's synthesis: every half is rendered on the game's");
+        return false;
+    }
+    return true;
+}
+
+void AheadGo() {
+    Ahead& a = g_ahead;
+    if (a.on_caller) {
+        AheadRun();
+        return;
+    }
+    if (a.pre != 0) bof3::os::EventReset(a.pre_done);
+    bof3::os::EventReset(a.done);
+    bof3::os::EventSet(a.go);
+}
+
+// After Decode gave `size` bytes at `mono`: the half after it, begun. With
+// `pre`, DecodeFirst's: the job is the `pre` bytes that come first and then
+// the half, made and not begun.
+void AheadKick(int size, bool mono, int pre = 0) {
+    Ahead& a = g_ahead;
+    if (!a.on || size != static_cast<int>(sound::kHalf) || !g_s.active) return;
+    if (!AheadThreadUp()) return;
+    const std::uint64_t t0 = bof3::os::Counter();
+    if (!a.mix.synth) a.mix.synth = new psx::MusicSynth;
+    *a.mix.synth = *g_s.synth;
+    if (g_s.tail_on) {
+        if (!a.mix.tail) a.mix.tail = new psx::MusicSynth;
+        *a.mix.tail = *g_s.tail;
+    }
+    a.mix.tail_on = g_s.tail_on;
+    a.mix.tail_run = g_s.tail_run;
+    a.mix.tail_quiet = g_s.tail_quiet;
+    if (a.check) {
+        if (!a.check_mix.synth) a.check_mix.synth = new psx::MusicSynth;
+        *a.check_mix.synth = *g_s.synth;
+        if (g_s.tail_on) {
+            if (!a.check_mix.tail) a.check_mix.tail = new psx::MusicSynth;
+            *a.check_mix.tail = *g_s.tail;
+        }
+        a.check_mix.tail_on = g_s.tail_on;
+        a.check_mix.tail_run = g_s.tail_run;
+        a.check_mix.tail_quiet = g_s.tail_quiet;
+    }
+    a.pre = pre;
+    if (pre != 0) {
+        if (!a.mid.synth) a.mid.synth = new psx::MusicSynth;
+        a.mid_tail = g_s.tail_on;
+        if (a.mid_tail && !a.mid.tail) a.mid.tail = new psx::MusicSynth;
+        a.pre_at = static_cast<unsigned>(size - pre);
+        a.pre_owed = a.pre_waits = true;
+    }
+    a.mono = mono;
+    a.size = size;
+    a.live = true;
+    a.by = nullptr;
+    ++a.made;
+    const double copy = MsSince(t0);
+    if (copy > a.copy_max) a.copy_max = copy;
+    g_cost.copy_ms += copy;
+    if (pre == 0) AheadGo();
+}
+
+// BOF3X_MUSIC_THREAD=check: the half the thread made against the same half
+// rendered here from the second copy. The game stops on a difference.
+void AheadCheck() {
+    Ahead& a = g_ahead;
+    const bool finished = RenderMix(a.check_mix, a.mono, g_piece, g_tail_piece, g_check_half, a.size, nullptr);
+    std::size_t at = 0;
+    while (at < static_cast<std::size_t>(a.size) && g_check_half[at] == g_ahead_half[at]) ++at;
+    if (at != static_cast<std::size_t>(a.size) || finished != a.finished || a.check_mix.tail_on != a.mix.tail_on ||
+        a.check_mix.tail_run != a.mix.tail_run || a.check_mix.tail_quiet != a.mix.tail_quiet)
+        bof3::Fatal("DIV-0087: BOF3X_MUSIC_THREAD=check: track %03u, a half the second thread rendered is not the half "
+                    "rendered here from the same state: first other byte %u of %d, the song's end %d against %d, the "
+                    "tail on %d against %d",
+                    a.track, static_cast<unsigned>(at), a.size, a.finished ? 1 : 0, finished ? 1 : 0, a.mix.tail_on ? 1 : 0,
+                    a.check_mix.tail_on ? 1 : 0);
+    ++a.checked;
+}
+
+// One line for the stream that ends, when halves were made ahead for it.
+void AheadLog() {
+    Ahead& a = g_ahead;
+    if (a.checked != 0)
+        bof3::Log("DIV-0087    track %03u: BOF3X_MUSIC_THREAD=check: %u halves the second thread rendered were each the "
+                  "bytes of the same half rendered on the game's thread",
+                  a.track, static_cast<unsigned>(a.checked));
+    a.checked = 0;
+    if (a.made != 0)
+        bof3::Log("DIV-0087    track %03u: %u halves of the ring rendered ahead on the second thread (%.1f ms each, %.1f at most; "
+                  "%.2f ms at most to copy the synth), %u given to the ring, %u thrown away; the game's thread waited %.1f ms "
+                  "at most for one; %u first halves had their rest from the thread (%.1f ms at most)",
+                  a.track, static_cast<unsigned>(a.made), a.taken ? a.ms_sum / a.taken : 0.0, a.ms_max, a.copy_max,
+                  static_cast<unsigned>(a.taken), static_cast<unsigned>(a.thrown), a.waited_max,
+                  static_cast<unsigned>(a.firsts), a.pre_ms_max);
+    a.made = a.taken = a.thrown = a.firsts = 0;
+    a.ms_sum = a.ms_max = a.waited_max = a.copy_max = a.pre_ms_max = 0.0;
+}
+}  // namespace
+
 void Begin() {
     Objects();
+    AheadDrop("a start");
+    g_ahead.track = g_s.track;
     ++g_stream;
     g_s.tail_on = false;
+    const std::uint64_t t0 = bof3::os::Counter();
     if (g_song_starts_quiet) {
         // DIV-0250: before the bank changes under the old song's voices
         const std::uint32_t now = static_cast<std::uint32_t>(Frame_Counter);
@@ -349,9 +704,12 @@ void Begin() {
         }
     }
     g_s.stop_seen = false;
+    g_cost.run_out_ms += MsSince(t0);
     if (g_s.synth_bank != g_s.bank_path) {
+        const std::uint64_t t1 = bof3::os::Counter();
         g_s.synth->LoadBank(*g_s.bank);
         g_s.synth_bank = g_s.bank_path;
+        g_cost.bank_ms += MsSince(t1);
     }
     g_s.synth->SetMono(Mono());
     // At sequence volume 127 from the first tick: a ramp to 1 over one frame
@@ -361,55 +719,106 @@ void Begin() {
     g_s.synth->Play(*g_s.song, 1, 1);
     g_s.synth->SetVolume(127, 127);
     g_s.active = true;
+    g_cost.begin_ms += MsSince(t0);
     bof3::Log("DIV-0087    track %03u from the cache: %s\\%03u.DAT, bank %s, %s", g_s.track, g_s.song_from.c_str(),
               g_s.track, g_s.song->bank.c_str(), (g_s.song->flags & 1) ? "looping" : "once");
 }
 
 bool Active() { return g_s.active; }
 
+bool FirstShort() {
+    Ahead& a = g_ahead;
+    return g_s.active && a.on && a.step2 && AheadThreadUp();
+}
+
+void DecodeFirst(unsigned char* dst, int size) {
+    Ahead& a = g_ahead;
+    if (size != static_cast<int>(sound::kHalf) || !FirstShort()) {
+        Decode(dst, size);
+        return;
+    }
+    AheadDrop("the first piece of a stream");
+    const bool mono = Mono();
+    const std::uint64_t t0 = bof3::os::Counter();
+    Mix m = {g_s.synth, g_s.tail, g_s.tail_on, g_s.tail_run, g_s.tail_quiet};
+    const bool finished = RenderMix(m, mono, g_piece, g_tail_piece, dst, kFirstBytes, nullptr);
+    g_s.tail_on = m.tail_on;
+    g_s.tail_run = m.tail_run;
+    g_s.tail_quiet = m.tail_quiet;
+    std::memset(dst + kFirstBytes, 0, static_cast<std::size_t>(size - kFirstBytes));
+    g_cost.here_ms += MsSince(t0);
+    g_cost.here_bytes += static_cast<std::uint32_t>(kFirstBytes);
+    g_cost.here_why = a.by;
+    if (finished) {
+        Music_Finished = 1;
+        return;
+    }
+    AheadKick(size, mono, size - kFirstBytes);
+}
+
+void FirstGo(void* ring, RingWrite write) {
+    Ahead& a = g_ahead;
+    if (!a.pre_waits) return;
+    a.pre_waits = false;
+    a.ring = ring;
+    a.write = write;
+    AheadGo();
+}
+
+bool HalfReady() {
+    Ahead& a = g_ahead;
+    if (!a.step2 || !a.live || a.on_caller || !a.thread) return true;
+    return bof3::os::EventWait(a.done, 0) == bof3::os::WaitResult::Signalled;
+}
+
 void Decode(unsigned char* dst, int size) {
     if (size <= 0) return;
-    g_s.synth->SetMono(Mono());
-    const int frames = size / 4;
-    // Statics, not locals (docs/known-defects.md D444): two of these on the
-    // stack were 8 KB of the 16 KB a task's slice or the loop's room holds.
-    // One thread renders, and neither holds anything between two calls.
-    static std::int16_t piece[2 * kPiece];
-    int done = 0;
-    while (done < frames) {
-        const int n = frames - done < kPiece ? frames - done : kPiece;
-        g_s.synth->Render(piece, n);
-        if (g_s.tail_on) {
-            // DIV-0250: the last song's tail, from its own synth, under this one
-            static std::int16_t tail[2 * kPiece];
-            g_s.tail->SetMono(Mono());
-            g_s.tail->Render(tail, n);
-            for (int i = 0; i < 2 * n; ++i) {
-                if (tail[i] == 0) {
-                    ++g_s.tail_quiet;
-                    continue;
-                }
-                g_s.tail_quiet = 0;
-                const int sum = piece[i] + tail[i];
-                piece[i] = static_cast<std::int16_t>(sum > 32767 ? 32767 : sum < -32768 ? -32768 : sum);
-            }
-            g_s.tail_run += static_cast<std::uint64_t>(n);
-            // off: no voice sounds and a second (2 x 44,100 values) of it was zero - past any echo of the reverb
-            if ((!g_s.tail->Sounding() && g_s.tail_quiet >= 2 * 44100) || g_s.tail_run >= kRunOutMax) g_s.tail_on = false;
-        }
-        std::memcpy(dst + static_cast<std::size_t>(done) * 4, piece, static_cast<std::size_t>(n) * 4);
-        done += n;
-        if (g_s.synth->Ended()) {
-            std::memset(dst + static_cast<std::size_t>(done) * 4, 0, static_cast<std::size_t>(size - done * 4));
-            Music_Finished = 1;
-            return;
-        }
+    Settle();
+    const bool mono = Mono();
+    Ahead& a = g_ahead;
+    bool finished;
+    if (a.live && a.size == size && a.mono == mono) {
+        // the half made ahead: the copies it was rendered from are the seam's synths from here on
+        const std::uint64_t t0 = bof3::os::Counter();
+        if (a.thread && !a.on_caller) bof3::os::EventWait(a.done, bof3::os::kWaitForever);
+        const double waited = MsSince(t0);
+        if (waited > a.waited_max) a.waited_max = waited;
+        g_cost.waited_ms += waited;
+        if (a.check) AheadCheck();
+        std::memcpy(dst, g_ahead_half, static_cast<std::size_t>(size));
+        std::swap(g_s.synth, a.mix.synth);
+        if (g_s.tail_on) std::swap(g_s.tail, a.mix.tail);
+        g_s.tail_on = a.mix.tail_on;
+        g_s.tail_run = a.mix.tail_run;
+        g_s.tail_quiet = a.mix.tail_quiet;
+        finished = a.finished;
+        a.live = false;
+        ++a.taken;
+        ++a.all_taken;
+        a.ms_sum += a.ms;
+        if (a.ms > a.ms_max) a.ms_max = a.ms;
+    } else {
+        if (a.live) AheadDrop("a Decode of another size or mono setting");
+        const std::uint64_t t0 = bof3::os::Counter();
+        Mix m = {g_s.synth, g_s.tail, g_s.tail_on, g_s.tail_run, g_s.tail_quiet};
+        finished = RenderMix(m, mono, g_piece, g_tail_piece, dst, size, nullptr);
+        g_cost.here_ms += MsSince(t0);
+        g_cost.here_bytes += static_cast<std::uint32_t>(size);
+        g_cost.here_why = !a.on || a.no_thread ? "no second thread" : a.by ? a.by : "none was begun";
+        g_s.tail_on = m.tail_on;
+        g_s.tail_run = m.tail_run;
+        g_s.tail_quiet = m.tail_quiet;
     }
-    std::memset(dst + static_cast<std::size_t>(done) * 4, 0, static_cast<std::size_t>(size - done * 4));
+    if (finished) {
+        Music_Finished = 1;
+        return;
+    }
+    AheadKick(size, mono);
 }
 
 std::uint32_t Fold(std::uint32_t heard) {
     if (!g_s.synth) return heard;
+    Settle();
     const int jumps = g_s.synth->LoopJumps();
     const std::uint64_t first = g_s.synth->FirstLoopJumpSample(), last = g_s.synth->LastLoopJumpSample();
     if (jumps < 2 || heard < first || last <= first) return heard;
@@ -530,7 +939,9 @@ void PreparedDrop() {
 
 void Snapshot(std::uint32_t ring_samples) {
     if (Mode() != ResumeMode::kState || !g_s.active || !g_s.synth) return;
+    Settle();
     const std::uint64_t t0 = bof3::os::Counter();
+    struct Add { std::uint64_t t0; ~Add() { g_cost.snapshot_ms += MsSince(t0); } } add{t0};
     Kept& k = g_kept[g_kept_next++ % 4];
     if (!k.synth) k.synth = new psx::MusicSynth;
     *k.synth = *g_s.synth;
@@ -545,6 +956,8 @@ void Snapshot(std::uint32_t ring_samples) {
 }
 
 std::uint32_t RenderTail(unsigned char* dst, unsigned size) {
+    AheadDrop("the ring-out");
+    struct Add { std::uint64_t t0; ~Add() { g_cost.tail_ms += MsSince(t0); } } add{bof3::os::Counter()};
     unsigned done = 0;
     while (done < size) {
         const unsigned n = size - done < kPiece * 4u ? size - done : kPiece * 4u;
@@ -555,11 +968,14 @@ std::uint32_t RenderTail(unsigned char* dst, unsigned size) {
         if (zero && !g_s.synth->Sounding() && !g_s.tail_on) break;
     }
     std::memset(dst + done, 0, size - done);
+    // Music_Pump's next half from where this leaves the synth: begun now, so that pump finds it made
+    if (g_ahead.step2) AheadKick(static_cast<int>(sound::kHalf), Mono());
     return done / 4;
 }
 
 void Prepare(unsigned track, std::uint32_t sample, std::uint32_t heard, bool now) {
     if (!g_s.active || !g_s.synth || !g_s.song_file || g_s.track != track) return;
+    Settle();
     Prepared& p = g_prepared;
     PreparedDrop();
     if (!now && Mode() == ResumeMode::kForward) return;
@@ -633,6 +1049,8 @@ void Prepare(unsigned track, std::uint32_t sample, std::uint32_t heard, bool now
 }
 
 bool FastForward(std::uint32_t frames) {
+    AheadDrop("the resume");
+    struct Add { std::uint64_t t0; ~Add() { g_cost.resume_ms += MsSince(t0); } } add{bof3::os::Counter()};
     Prepared& p = g_prepared;
     if (p.live && p.track == g_s.track && p.sample == frames && p.bank_path == g_s.bank_path && p.mono == Mono() &&
         g_s.song_file && p.file.size() == g_s.song_size && std::memcmp(p.file.data(), g_s.song_file, g_s.song_size) == 0) {
@@ -670,14 +1088,20 @@ std::int32_t Level(float volume) {
     return std::lround(4000.0 * std::log10(v / 127.0));
 }
 
+void Quiesce() { Settle(); }
+
 void Release() {
+    AheadDrop("a release");
+    AheadLog();
     NoteStop();
     if (g_s.synth) g_s.synth->Stop();
     g_s.active = false;
 }
 
 void Stop() {
+    Settle();
     if (g_s.synth && g_s.active) {
+        AheadDrop("a stop");
         NoteStop();
         g_s.synth->Stop();
     }
@@ -757,6 +1181,24 @@ void Arm() {
         bof3::PatchBytes("SongStartsQuiet", &g_song_starts_quiet, &was, &is, 1);
         bof3::Log("DIV-0250    a sequenced song starts after the last one's notes and echo have run out, unheard "
                   "(on unless the line above says OFF)");
+    }
+    {
+        // The ring's next half on a second thread: after every self-test, as DIV-0250's switch
+        char text[8] = "";
+        const std::uint32_t t = bof3::os::GetEnv("BOF3X_MUSIC_THREAD", text, sizeof text);
+        if (t >= sizeof text || (t != 0 && std::strcmp(text, "0") != 0 && std::strcmp(text, "1") != 0 &&
+                                 std::strcmp(text, "half") != 0 && std::strcmp(text, "check") != 0))
+            bof3::Fatal("BOF3X_MUSIC_THREAD must be 0, 1, half or check");
+        g_ahead.on = t == 0 || text[0] != '0';
+        g_ahead.step2 = g_ahead.on && text[0] != 'h';
+        g_ahead.check = text[0] == 'c';
+        if (t != 0)
+            bof3::Log("DIV-0087    BOF3X_MUSIC_THREAD=%s: each half of the ring is rendered %s", text,
+                      g_ahead.check   ? "ahead, on a second thread, and again on the game's to compare the two"
+                      : g_ahead.step2 ? "ahead, on a second thread"
+                      : g_ahead.on    ? "ahead, on a second thread; a stream's first half whole in its first frame, and "
+                                        "the pump waits for a half not ready (step one alone)"
+                                      : "in the pump, on the game's thread");
     }
     char mode[8];
     const std::uint32_t m = bof3::os::GetEnv("BOF3X_MUSIC", mode, sizeof mode);
@@ -988,9 +1430,19 @@ void* __cdecl TestOpenDecoder(const void*, unsigned) {
 }
 // Music_CreateBuffer's work as far as the stream goes: its first half decoded
 // (through g.music_decode, ours); no DirectSound buffer.
+std::uint32_t g_test_rests = 0;   // first halves whose rest came through FirstGo's write
 void* __cdecl TestCreateBuffer() {
     const std::size_t at = g_capture->size();
     g_capture->resize(at + kHalf);
+    if (FirstShort()) {
+        // as Music_CreateBuffer under step two: the first piece, then the rest where the ring has it
+        DecodeFirst(g_capture->data() + at, static_cast<int>(kHalf));
+        FirstGo(nullptr, [](void*, const unsigned char* bytes, unsigned offset, unsigned size) {
+            std::memcpy(g_capture->data() + g_capture->size() - kHalf + offset, bytes, size);
+            ++g_test_rests;
+        });
+        return nullptr;
+    }
     g.music_decode(g_capture->data() + at, static_cast<int>(kHalf));
     return nullptr;
 }
@@ -1035,6 +1487,144 @@ bool Opened(const char* name) {
     for (const std::string& n : *g_names)
         if (n == name) return true;
     return false;
+}
+
+// The ring's halves made ahead (docs/music-thread-round.md section 4): one
+// run of the seam on new synths - a looping song, the same started over
+// itself (DIV-0250's tail mixed in), a half thrown away and rendered again, a
+// Decode of another size, a half at the other mono setting, a stop and its
+// ring-out, and a once-only song to its end - with `ahead` 0 every half in
+// place, 2 as 1 with step two (a stream's first half in two parts, a half
+// begun after the ring-out), 1 each made ahead on this thread (no thread starts inside a
+// self-test: they run under the loader's lock). Everything the seam gave, and
+// Music_Finished and the tail's flag after each call, into `out`.
+// The caller's stand-ins are in place.
+bool AheadRunCase(int ahead, std::vector<std::uint8_t>* capture, std::vector<std::uint8_t>* out, std::uint32_t* taken,
+                  std::uint32_t* thrown, int* failed_at) {
+    Ahead& a = g_ahead;
+    psx::MusicSynth* const game_synth = g_s.synth;
+    psx::MusicSynth* const game_tail = g_s.tail;
+    const std::string game_synth_bank = g_s.synth_bank, game_tail_bank = g_s.tail_bank;
+    g_s.synth = new psx::MusicSynth;
+    g_s.tail = nullptr;
+    g_s.synth_bank.clear();
+    g_s.tail_bank.clear();
+    g_s.tail_on = false;
+    g_s.stop_seen = false;
+    a.on = a.on_caller = ahead != 0;
+    a.step2 = ahead == 2;
+    const std::uint32_t taken_before = a.all_taken, thrown_before = a.all_thrown;
+    volatile unsigned char* const mono_at = Wide(volatile unsigned char*, ::bof3::Img(Rest4f_Setting3_addr));
+    const unsigned char mono_was = *mono_at;
+    capture->clear();
+    out->clear();
+    bool ok = true;
+    const auto check = [&](bool holds, int step) {
+        if (!holds && ok) *failed_at = step;
+        ok = ok && holds;
+    };
+    const auto flush = [&] {
+        out->insert(out->end(), capture->begin(), capture->end());
+        out->push_back(static_cast<std::uint8_t>(Music_Finished));
+        out->push_back(static_cast<std::uint8_t>(g_s.tail_on));
+        capture->clear();
+    };
+    const auto start = [&](unsigned track) {
+        check(Music_LoadFile(track) == 0, 1);
+        Music_Start(Music_File, static_cast<unsigned>(Music_FileSize), Music_FileLoops);
+        flush();
+    };
+    const auto halves = [&](int n, unsigned size = sound::kHalf) {
+        for (int i = 0; i < n && !Music_Finished; ++i) {
+            capture->resize(size);
+            Music_Decode(capture->data(), static_cast<int>(size));
+            flush();
+        }
+    };
+    g_song_starts_quiet = 1;
+    start(11);
+    halves(3);                 // to tick 64 of the song's second pass: two notes sound
+    start(11);                 // over itself: the tail kept, and copied with the synth
+    check(g_s.tail_on, 2);
+    halves(3);
+    AheadDrop("the self-test");   // a half made ahead and thrown away: the next is rendered again, in place
+    halves(1);
+    halves(1, 4096);           // another size: in place
+    halves(1);
+    *mono_at = static_cast<unsigned char>(!mono_was);   // made for the other setting: in place
+    halves(1);
+    *mono_at = mono_was;
+    halves(2);
+    Stop();
+    capture->resize(sound::kHalf);
+    const std::uint32_t tail_samples = RenderTail(capture->data(), sound::kHalf);
+    flush();
+    check(tail_samples != 0, 3);
+    start(8);                  // once only: its end comes through a half made ahead
+    halves(12);
+    check(Music_Finished == 1, 4);
+    Music_Finished = 0;
+    g_song_starts_quiet = 0;
+    AheadDrop("the self-test");
+    *taken = a.all_taken - taken_before;
+    *thrown = a.all_thrown - thrown_before;
+    a.on = a.on_caller = a.step2 = false;
+    a.made = a.taken = a.thrown = a.firsts = 0;
+    a.ms_sum = a.ms_max = a.waited_max = a.copy_max = a.pre_ms_max = 0.0;
+    delete g_s.synth;
+    delete g_s.tail;
+    g_s.synth = game_synth;
+    g_s.tail = game_tail;
+    g_s.synth_bank = game_synth_bank;
+    g_s.tail_bank = game_tail_bank;
+    g_s.tail_on = false;
+    g_s.stop_seen = false;
+    return ok;
+}
+
+// Not inlined: SelfTest's frame is at the frame census's limit.
+__attribute__((noinline)) void AheadSelfTest(std::vector<std::uint8_t>* capture, const std::string& base_dir) {
+    g_s.dirs.assign(1, base_dir);
+    static std::vector<std::uint8_t> in_place, ahead, two;
+    static std::uint32_t taken[3] = {}, thrown[3] = {};
+    int failed_at = 0;   // 1 a song's load, 2 the tail not kept, 3 no ring-out, 4 the once-only song not ended
+    g_test_rests = 0;
+    const bool ran = AheadRunCase(0, capture, &in_place, &taken[0], &thrown[0], &failed_at) &&
+                     AheadRunCase(1, capture, &ahead, &taken[1], &thrown[1], &failed_at) && g_test_rests == 0 &&
+                     AheadRunCase(2, capture, &two, &taken[2], &thrown[2], &failed_at);
+    std::int64_t energy = 0;
+    for (std::size_t i = 0; i + 1 < in_place.size(); i += 2) {
+        std::int16_t v;
+        std::memcpy(&v, &in_place[i], 2);
+        energy += static_cast<std::int64_t>(v) * v;
+    }
+    // In place nothing is made ahead; made ahead, most halves are taken and the five changes each throw one away.
+    // Step two's run has three starts, each first half in two parts, and takes the half begun after the ring-out's render.
+    const bool counts = taken[0] == 0 && thrown[0] == 0 && taken[1] >= 8 && thrown[1] >= 5 && taken[2] >= 8 &&
+                        thrown[2] >= 5 && g_test_rests == 3;
+    if (!ran || energy <= 0 || !counts || in_place != ahead || in_place != two)
+        bof3::Fatal("DIV-0087 self-test: the ring's halves made ahead: the run %s (step %d), %u bytes with sound in them "
+                    "%s; made ahead %s (%u taken, %u thrown away); with a first half in two parts %s (%u taken, %u "
+                    "thrown away, %u rests)",
+                    ran ? "ok" : "WRONG", failed_at, static_cast<unsigned>(in_place.size()), energy > 0 ? "ok" : "WRONG",
+                    in_place == ahead ? "the same bytes" : "OTHER BYTES", static_cast<unsigned>(taken[1]),
+                    static_cast<unsigned>(thrown[1]), in_place == two ? "the same bytes" : "OTHER BYTES",
+                    static_cast<unsigned>(taken[2]), static_cast<unsigned>(thrown[2]), static_cast<unsigned>(g_test_rests));
+    bof3::Log("shadow      DIV-0087 self-test: the same run with each stream's first half in two parts - 4,096 samples in "
+              "the call and the rest through the job's own write - and a half begun after the ring-out: the same bytes "
+              "(%u halves taken, %u thrown away, %u first halves)",
+              static_cast<unsigned>(taken[2]), static_cast<unsigned>(thrown[2]), static_cast<unsigned>(g_test_rests));
+    bof3::Log("shadow      DIV-0087 self-test: the ring's halves made ahead from copies of the synth - a looping song, one "
+              "started over itself with its tail, a half thrown away and rendered again, another size, the other mono "
+              "setting, a stop's ring-out and a once-only song's end - give the bytes of the same run rendered in place "
+              "(%u bytes): %u halves taken and %u thrown away (on this thread: none starts inside a self-test)",
+              static_cast<unsigned>(in_place.size()), static_cast<unsigned>(taken[1]), static_cast<unsigned>(thrown[1]));
+    in_place.clear();
+    in_place.shrink_to_fit();
+    ahead.clear();
+    ahead.shrink_to_fit();
+    two.clear();
+    two.shrink_to_fit();
 }
 
 }  // namespace
@@ -1414,6 +2004,9 @@ void SelfTest() {
                            snd_dir + "\\ABC.DAT" == sp;
     g_s.source = 0;
     const bool stream_legacy = !StreamPath("ABC", sp, sizeof sp);
+
+    // 9. The ring's halves made ahead, against the same run in place (its own Fatal and line).
+    AheadSelfTest(&capture, base_dir);
 
     Music_Release();
     const bool released = !Active() && !Music_Data;

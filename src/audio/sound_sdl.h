@@ -46,6 +46,12 @@ bool SoundSdl_IsCreate(const void* fn);
 // when `buffer` is no buffer of this device's (a self-test's).
 void SoundSdl_SlewVolume(void* buffer, unsigned frames);
 
+// `size` bytes at `offset` of `buffer`'s data replaced by `bytes`, from any
+// thread (the mixer's lock): the music's second thread bringing the rest of
+// a stream's first half (music_seq.h FirstGo). False, nothing written, when
+// `buffer` is no live buffer of this device's or the range is not inside it.
+bool SoundSdl_Write(void* buffer, unsigned offset, const void* bytes, unsigned size);
+
 // BOF3X_MUSIC_META=1 (tooling, sound_sdl.cpp MusicMeta): on.
 bool SoundSdl_MusicMeta();
 

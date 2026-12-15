@@ -81,7 +81,43 @@ bool Active();
 // Music_Decode for the synth: `size` bytes of 44,100 Hz 16-bit stereo. When a
 // song that plays once has ended, the rest is zeros and Music_Finished is set,
 // as the MP3 path does at its end of stream.
+// After a call for half the ring (sound::kHalf, Music_CreateBuffer's and
+// Music_Pump's), the half after it is rendered ahead on a second thread, from
+// copies of the synth and of DIV-0250's tail, and the next such call hands it
+// over: the pump's 4 to 6 ms of synthesis is off the game's thread
+// (docs/music-thread-round.md). The seam's synth still stands where the
+// ring's count says, and Begin, Stop, Release, FastForward and a Decode of
+// another size or mono setting throw the half away and go on as before, so
+// the ring is given the same samples (the self-test's case 9).
+// BOF3X_MUSIC_THREAD (tooling): 0 renders every half in the call, as before |
+// check renders each half both ways and stops the game on a difference.
 void Decode(unsigned char* dst, int size);
+
+// Step two of the same round (docs/music-thread-round.md section 10), with
+// the thread on and not under BOF3X_MUSIC_THREAD=half.
+//
+// A stream's first half, for Music_CreateBuffer: DecodeFirst renders its first
+// 4,096 samples into dst and zeros after them, where Decode rendered all
+// 18,432 in the song's first frame (4 to 10 ms of the logic). The caller
+// writes dst to the ring and calls FirstGo; the second thread then renders
+// the rest, gives it to `write` (on that thread: the ring's bytes from
+// `offset`), and goes on to the half after. The stream is the same samples;
+// what the thread brings later than the cursor needs it is heard as the
+// zeros. Until the rest is in the ring the seam's synths stand behind the
+// ring's count, and every function here that reads or steps them waits for
+// it first (Quiesce is that wait alone: before the ring is released).
+// FirstShort: DecodeFirst would do so (a synth's stream, a thread);
+// otherwise it is Decode.
+using RingWrite = void (*)(void* ring, const unsigned char* bytes, unsigned offset, unsigned size);
+bool FirstShort();
+void DecodeFirst(unsigned char* dst, int size);
+void FirstGo(void* ring, RingWrite write);
+void Quiesce();
+// Music_Pump, before it asks Decode for a half: false while the second thread
+// still renders that half. The pump then asks again on a later spin of the
+// frame's wait, where it waited 3 to 10 ms at a stream's first pump (which
+// comes a frame after the start; the cursor needs 0.418 s to reach the half).
+bool HalfReady();
 
 // The music's resume after a battle (DIV-0092, docs/music-seq-engine.md
 // section 8). Fold: `heard`, a sample of the synth's stream since Begin, as
@@ -122,6 +158,26 @@ void Snapshot(std::uint32_t ring_samples);
 // piece of it is all zero, the rest of `size` bytes zeroed. The samples
 // rendered. DIV-0173 as amended: a cut song's notes, for the ring.
 std::uint32_t RenderTail(unsigned char* dst, unsigned size);
+
+// What the game's thread spent in this file since the last TakeCost, in
+// milliseconds: for the two log lines of docs/music-thread-round.md section
+// 10 (a Sound_Tick of 3 ms or more, sound.cpp; a song's start, Music_Start).
+// Measures only; nothing reads it to decide anything.
+struct Cost {
+    double file_ms = 0, song_ms = 0, bank_file_ms = 0;   // LoadFile: the song's file read | parsed and checked | its bank read and parsed, when it changed
+    double begin_ms = 0, run_out_ms = 0, bank_ms = 0;    // Begin, all of it | DIV-0250's run-out in it | the bank into the synth, when it changed
+    double resume_ms = 0;                                // FastForward, either way
+    double snapshot_ms = 0;                              // Snapshot's copy
+    double here_ms = 0;                                  // Decode rendering in the call
+    std::uint32_t here_bytes = 0;
+    const char* here_why = "";                           // why the last such Decode had no half made ahead
+    double waited_ms = 0;                                // Decode waiting for the second thread's half
+    double settle_ms = 0;                                // waiting for the rest of a stream's first half
+    double copy_ms = 0;                                  // the synth copied for the next half
+    double drop_ms = 0;                                  // waiting for the thread to leave a half thrown away
+    double tail_ms = 0;                                  // RenderTail, all of it (its Decodes are in here_ms too)
+};
+Cost TakeCost();
 
 // Music_SetVolume for the synth's stream: the game's 0..127 as DirectSound
 // hundredths of a decibel by libsnd's sequence-volume law - the volume

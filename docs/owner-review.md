@@ -1094,6 +1094,21 @@ checkout's `analysis/` (never in the tree).
 
 ## To review in play
 
+**The music's synthesis on a second thread** (2026-12-15, branch `music/synth-thread`;
+[`music-thread-round.md`](music-thread-round.md) 9, known-defects D449):
+
+- **By eye, smooth motion on:** a walk through a town and a few battles. The pictures' pace should be steadier
+  than before (measured: 39 slow pictures on a twelve-minute route where there were 250). `BOF3X_MUSIC_THREAD=0` in
+  the environment is the game as it was, to compare.
+- **By ear, at every song's start (step two, section 11):** the first tenth of a second of a song. Only its first
+  93 ms are rendered before it plays; the second thread brings the rest of the first 0.4 s. A short gap or a
+  click about a tenth of a second into a song is this change (`BOF3X_MUSIC_THREAD=half` is the game without it).
+  Most worth a listen on the slowest machine at hand.
+- **By ear:** nothing should have changed. Listen at the moments that throw a rendered half away: a battle's
+  start and end, the inn's night and morning, an item jingle and the song after it, a song cut by a scene change
+  (its notes ring out), and a quicksave and quickload inside a fade. A wrong note, a repeat of a third of a
+  second, or a gap there is this change.
+
 **The away day of 2026-10-27** (`away1027/integration`, merged as PR #158; [`HANDOFF.md`](HANDOFF.md) item 1):
 
 - **Area 9 on a PSP-built install** ([`install-gap-labels.md`](install-gap-labels.md) 9): its entry script was

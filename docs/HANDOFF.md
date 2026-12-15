@@ -45,11 +45,23 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
 
 ## Pick up here
 
-- **Staged, not started (the owner's ask, 2026-12-15): the music's synthesis on its own thread.**
-  [`music-thread-round.md`](music-thread-round.md) has the measurement (smooth motion on, `balioAndSunder_2`: 166
-  of 203 slow pictures follow a `Music_Pump` decode on the game's thread), the design, what must stay bit for bit
-  and the steps; step 1 is the before numbers. It builds on PR 376's kept-state resume (D447), so start from a
-  `main` that has it.
+- **The music's synthesis on its own thread: steps one and two are built (branch `music/synth-thread`, PR 377,
+  2026-12-15), the owner's ear and eye owed, and the Linux laptop, the Pi and Android not run.** [`music-thread-round.md`](music-thread-round.md) section 9 is the record: the ring's
+  next half is rendered ahead on a second thread from copies of the synth (the seam's synth still stands at the
+  ring's count, so nothing that reads it changed), `BOF3X_MUSIC_THREAD=0` is the pump as it was and `=check` renders
+  each half both ways. On `balioAndSunder_2` with smooth motion on: slow pictures 251 and 246 before, 39 and 41
+  after. **Step two (section 11):** the pump keeps a notification whose half is not ready and answers it on a
+  later spin; a stream's first half is 4,096 samples in `Music_Start`'s frame and the rest written to the ring
+  by the thread, and until `Settle` has run the seam's synth stands behind the ring's count (**a new reader of
+  `g_s.synth` calls `Settle` first**). Long ticks 23 before, 9 after, all the ring-out's render, which is left
+  by measurement; slow pictures 37 before, 28 and 26 after. **Next: the machines the owner ordered** (the Linux
+  laptop, the Pi, Android), once: `BOF3X_MUSIC_THREAD=check` on a route, and each stream's release line for how
+  long the thread took over a first half's rest (it has 93 ms; `kFirstBytes` in `music_seq.cpp` is the room).
+  The MP3 path stays as it is (the owner's order). A `D449` log line names every `Sound_Tick` of 3 ms or more
+  and every song's start. A new
+  case that needs the thread itself cannot be a self-test: they run under the loader's lock, where a thread does
+  not start (the first build of case 9 hung there) - use `=check` on a route. Two WAV dumps of one route differ
+  by the pump's timing whatever the build, so the dump proves nothing about the music's samples.
 
 0. **The RecompLauncher round: waves L0 to L2 are in `main` (PR #368, merged 2026-12-14; the branch
    `recomplauncher/round`); not released. It is for a 0.4.1 release that is not cut.** The outline and

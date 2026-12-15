@@ -42,6 +42,7 @@
 #include "hook/detour.h"
 #include "hook/host.h"
 #include "hook/log.h"
+#include "os/clock.h"
 #include "hook/run_speed.h"
 #include "hook/snapshot.h"
 #include "input/sigma.h"
@@ -478,6 +479,11 @@ extern "C" void __cdecl SndBuf_Release(void* buffer) {
     sound::Method<sound::ComCall>(buffer, sound::kRelease)(buffer);
 }
 
+namespace {
+// D449: the notification Music_Pump took and has not answered yet (0 or 1), or -1.
+int g_pump_owes = -1;
+}  // namespace
+
 // original 0x5A6CC0: starts the music stream from a BGM file in memory:
 // whatever was streaming released, the file copied (the decoder reads it from
 // the copy), the decoder opened, the streaming buffer made with its first
@@ -490,8 +496,15 @@ extern "C" void __cdecl SndBuf_Release(void* buffer) {
 extern "C" void __cdecl Music_Start(const void* file, unsigned size, int loops) {
     MUSIC_LOG("Music_Start(%p, %u, %d) track %u from %p", Frame_Counter, file, size, loops, (unsigned)Music_Track, __builtin_return_address(0));
     if (!Snd_Device) return;
+    // D449 (docs/music-thread-round.md section 10): what a sequenced song's start is made of, for its log line.
+    const std::uint64_t t_start = bof3::os::Counter();
+    const auto ms_since = [](std::uint64_t t0) {
+        return static_cast<double>(bof3::os::Counter() - t0) * 1000.0 / static_cast<double>(bof3::os::CounterFrequency());
+    };
     sound::g_ring_out.pending = false;   // DIV-0173 as amended: this stream replaces the ring
+    g_pump_owes = -1;                    // D449: so does it a half the pump still owed the last one
     if (Music_Data) sound::g.music_release();
+    const double release_ms = ms_since(t_start);
     void* const copy = sound::g.malloc(size);
     Music_Data = copy;
     std::memcpy(copy, file, size);
@@ -527,7 +540,9 @@ extern "C" void __cdecl Music_Start(const void* file, unsigned size, int loops) 
         }
     }
     music_seq::Snapshot(sound::g_ring.written);   // D447, BOF3X_RESUME=state
+    const std::uint64_t t_buffer = bof3::os::Counter();
     void* const buffer = sound::g.music_create_buffer();
+    const double buffer_ms = ms_since(t_buffer);
     Music_Buffer = buffer;
     // DIV-0173 as amended: a fade's step, one a logic frame, is reached over
     // that frame (1001/30 ms of 44,100 Hz) - a line where it was a stair.
@@ -550,6 +565,16 @@ extern "C" void __cdecl Music_Start(const void* file, unsigned size, int loops) 
     }
     Music_Finished = 0;
     Music_Loops = loops;
+    if (music_seq::Active()) {
+        const music_seq::Cost c = music_seq::TakeCost();
+        bof3::Log("D449        track %03d started in frame %u: Music_Start %.1f ms (the last stream's release %.1f; the run-out "
+                  "%.1f; the bank into the synth %.1f; the resume %.1f; the kept state %.1f; the buffer made and its first "
+                  "half %.1f, of it %.1f to render %u bytes and %.1f to copy the synth for the next). Before it, the "
+                  "song's file: %.1f ms to read, %.1f to parse, %.1f for its bank's file",
+                  static_cast<int>(Music_LoadedTrack), static_cast<unsigned>(Frame_Counter), ms_since(t_start), release_ms,
+                  c.run_out_ms, c.bank_ms, c.resume_ms, c.snapshot_ms, buffer_ms, c.here_ms, static_cast<unsigned>(c.here_bytes),
+                  c.copy_ms, c.file_ms, c.song_ms, c.bank_file_ms);
+    }
 }
 
 // original 0x5A6D60: an MP3 decoder on `size` bytes at `file`, read from
@@ -657,6 +682,16 @@ extern "C" void* __cdecl Music_CreateBuffer(void) {
     void* buffer = nullptr;
     if (sound::Method<ComCreate>(device, kCreateSoundBuffer)(device, Snd_BufferDesc, &buffer, nullptr) != 0) return nullptr;
     buffer = sound::OutObject(buffer);
+    if (bof3::SoundSdl_On() && music_seq::FirstShort()) {
+        // D449 (music_seq.h DecodeFirst): the half's first piece now, the rest from the second thread
+        music_seq::DecodeFirst(Music_Staging, kHalf);
+        sound::g.sndbuf_write(buffer, Music_Staging, 0, kHalf);
+        music_seq::FirstGo(buffer, [](void* ring, const unsigned char* bytes, unsigned offset, unsigned size) {
+            if (!bof3::SoundSdl_Write(ring, offset, bytes, size))
+                bof3::Fatal("D449: the rest of the music's first half (%u bytes at %u) has no ring to go to", size, offset);
+        });
+        return buffer;
+    }
     sound::g.music_decode(Music_Staging, kHalf);
     sound::g.sndbuf_write(buffer, Music_Staging, 0, kHalf);
     return buffer;
@@ -819,6 +854,8 @@ extern "C" int __cdecl Music_Resume(void) {
 // is cleared before the events are closed, the second event read after the
 // first is.
 extern "C" void __cdecl Music_Release(void) {
+    music_seq::Quiesce();   // D449: the second thread writes the ring no more
+    g_pump_owes = -1;
     void* const buffer = Music_Buffer;
     if (buffer) {
         if (Playing(buffer, 0)) {
@@ -913,6 +950,17 @@ extern "C" __attribute__((naked)) int __cdecl SndStream_IsPlaying(void) {
 }
 #endif
 
+namespace {
+// Music_Pump's work for one notification: the half behind the cursor filled.
+void PumpHalf(unsigned signalled) {
+    music_seq::Snapshot(sound::g_ring.written);   // D447, BOF3X_RESUME=state
+    sound::g.music_decode(Music_Staging, kHalf);
+    sound::g.sndbuf_write(Music_Buffer, Music_Staging, signalled != 0 ? 0 : kHalf, kHalf);
+    sound::g_ring.half_base[signalled != 0 ? 0 : 1] = sound::g_ring.written;  // DIV-0092's resume: the ring's bookkeeping
+    sound::g_ring.written += kHalfSamples;
+}
+}  // namespace
+
 // original 0x5A7230: keeps the stream fed - on every spin of WinMain's frame
 // wait, through Sound_Tick, so no logging here. Without waiting, asks which
 // half the play cursor has just entered: event 0 (the start) means the second
@@ -923,6 +971,15 @@ extern "C" __attribute__((naked)) int __cdecl SndStream_IsPlaying(void) {
 // DIV-0087: the synth's stream has no decoder and is fed all the same.
 extern "C" void __cdecl Music_Pump(void) {
     if ((!Music_Decoder && !music_seq::Active()) || !Music_Buffer) return;
+    // D449 (music_seq.h HalfReady): a half asked for while the second thread
+    // still renders it is given on a later spin; the notification is taken.
+    if (g_pump_owes >= 0) {
+        if (!music_seq::HalfReady()) return;
+        const unsigned owed = static_cast<unsigned>(g_pump_owes);
+        g_pump_owes = -1;
+        PumpHalf(owed);
+        return;
+    }
 #if defined(__i386__)
     const unsigned signalled = sound::g.msg_wait(2, Music_Events, 0, 0, 0xFF);
 #else
@@ -939,11 +996,11 @@ extern "C" void __cdecl Music_Pump(void) {
         Music_Finished = 0;
         return;
     }
-    music_seq::Snapshot(sound::g_ring.written);   // D447, BOF3X_RESUME=state
-    sound::g.music_decode(Music_Staging, kHalf);
-    sound::g.sndbuf_write(Music_Buffer, Music_Staging, signalled != 0 ? 0 : kHalf, kHalf);
-    sound::g_ring.half_base[signalled != 0 ? 0 : 1] = sound::g_ring.written;  // DIV-0092's resume: the ring's bookkeeping
-    sound::g_ring.written += kHalfSamples;
+    if (music_seq::Active() && !music_seq::HalfReady()) {
+        g_pump_owes = static_cast<int>(signalled);
+        return;
+    }
+    PumpHalf(signalled);
 }
 
 void Music_Inject() {

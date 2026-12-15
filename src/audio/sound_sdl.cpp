@@ -1415,6 +1415,15 @@ void SoundSdl_SlewVolume(void* buffer, unsigned frames) {
     if (b->live) b->slew = frames;
 }
 
+bool SoundSdl_Write(void* buffer, unsigned offset, const void* bytes, unsigned size) {
+    if (!InPool(buffer)) return false;
+    Guard g;
+    Buffer* const b = Self(buffer);
+    if (!b->live || !b->data || offset > b->size || size > b->size - offset) return false;
+    std::memcpy(b->data + offset, bytes, size);
+    return true;
+}
+
 bool SoundSdl_IsCreate(const void* fn) { return fn == reinterpret_cast<const void*>(&Create); }
 
 void SoundSdl_Start() {
