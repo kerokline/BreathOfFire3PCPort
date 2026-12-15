@@ -189,6 +189,8 @@ void PresentInBetween();
 // since the last frame put, so the frame drawn after a late one is not shown
 // on its own (docs/frame-interpolation.md section 6, item 18).
 U PresentCount();
+// How many in-betweens PresentInBetween has shown (BOF3X_FPS_LOG=2's frame line).
+U InBetweenCount();
 // A pass of WinMain's loop that drew and shows no in-between, for the
 // statistics lines (BOF3X_INTERP_STATS); `why` is one word.
 void NoInBetween(const char* why);

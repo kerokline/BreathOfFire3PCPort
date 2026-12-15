@@ -40,4 +40,13 @@ bool SoundSdl_PlayOnce(const std::int16_t* stereo, unsigned frames);
 // function (wav_dump.cpp), as it checks for DSOUND.dll's own export.
 bool SoundSdl_IsCreate(const void* fn);
 
+// DIV-0173 as amended 2026-12-14: a SetVolume or SetPan on `buffer` while it
+// plays is reached over `frames` output frames in a straight line, not in
+// one step (0, a buffer's first state: in one step, as DirectSound). Nothing
+// when `buffer` is no buffer of this device's (a self-test's).
+void SoundSdl_SlewVolume(void* buffer, unsigned frames);
+
+// BOF3X_MUSIC_META=1 (tooling, sound_sdl.cpp MusicMeta): on.
+bool SoundSdl_MusicMeta();
+
 }  // namespace bof3

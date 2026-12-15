@@ -3937,6 +3937,29 @@ designed in rather than bolted on.
 - **Also in the PSX version?** No.
 - **Tooling that comes with it:** `BOF3X_FPS_LOG=1` writes one `fps` line a
   second to the log - frames drawn, logic frames, the speed in force.
+  Since 2026-12-14 it also writes a `hitch` line for each pass that took
+  over a period and a half, or whose draw or logic took over half a period:
+  the `Frame_Counter` its logic ran at (as `BOF3X_DATLOG` logs it) and the
+  three times. `BOF3X_FPS_LOG=2` adds a `frame` line for every pass: its
+  start, its length, the draw, the logic, when it showed its frame and its
+  in-between, the wait for the deadline, the wait's longest `Sound_Tick`
+  and the in-between's build and present. `tools/frame_times.py <log>`
+  reads them: the engine's and the presented intervals, each with its mean,
+  1% low and 0.1% low and its longest spikes by `Frame_Counter`, with the
+  files `BOF3X_DATLOG=1` logged within two frames. For a report of stutter
+  where a battle ends (the RecompLauncher hub, 2026-12-14). Read on one
+  two-minute attract run, window not in front, D3D11, smooth motion on:
+  29.97 engine and 59.88 presented a second, and about a dozen passes of
+  54-86 ms whose draw and logic were under 1 ms and whose wait held a
+  `Sound_Tick` of 22-62 ms. A third run the same evening did not repeat
+  them: every `Sound_Tick` over 2 ms (307 of them) was `Music_Pump`'s
+  decode of half the ring, 4-6 ms each and 10.8 ms at most, once in about
+  12.5 frames (a probe in `Music_Pump`, since removed); the engine's 1% low
+  was 27.3 a second and the presented 49.8, the longest pass 42.7 ms. The
+  second run had 960 such ticks, three times the pump's calls, so its long
+  ones were the main thread losing the processor inside the wait, which
+  spins on `Sound_Tick` (cause not found; the machine was not quiet). Not
+  yet read in play or across a battle's end.
 - **Tooling, 2026-10-03 (no behaviour of play changes):** `BOF3X_SPEED=n`
   (1..64) starts a run at that speed, for scripted runs nobody watches
   (`input_run.py --speed N`). Two things keep a recipe recorded at speed 1 in
@@ -13603,6 +13626,62 @@ designed in rather than bolted on.
     stopped. On the PC it would have played on at nothing. The PlayStation's stop is final too.
   - Known edge: a `Sound_ResumeAll` inside a cut's fade window plays the rest of the fade from where it was
     cut, as the build without the cut would.
+- **Amended 2026-12-14 (the owner's ear and call): a cut song's notes ring out.** The owner, after
+  battles on the sequenced music: "a little 'click' or 'tick' as the songs switch sometimes ... the harsh
+  'end' or 'cut' from each track", and, asked: "go ahead and let the playing notes ring out." The cut
+  above stopped the sound buffer at whatever sample it stood on, where the PlayStation's `SsSepStop` keys
+  the voices off and the SPU plays their releases and the reverb's echo.
+  - **Now, for a sequenced song (DIV-0087):** `sound_st::CutStop` stops the synth's song - its notes keyed
+    off - and leaves the buffer playing (`sound::RingOutArm`). In that frame's wait, `sound::RingOutTick`
+    (from `Sound_Tick`) replaces what the ring still holds of the song ahead of the ear - from 20 ms past
+    the write cursor to the end of that half, and the other half when it was already written - with the
+    synth's render from there (`music_seq::RenderTail`: until no voice sounds and a piece is all zero),
+    its first 256 samples a ramp from what the ring held (`sound::RingBlend`), then silence. Capcom's
+    fade, which every word of still steps as before, lowers the buffer over `frames` logic frames and
+    stops it at its end, as it did before this entry. So the song ends within a frame of the stop and its
+    notes release under that fade.
+  - **Not changed:** a `Music_Play` in the cut's own frame (the battle's start, the fanfares): its
+    `Music_Start` drops the turn and DIV-0250 keeps the notes under the new song, as before. An MP3
+    stream has no notes to release and is stopped at once, as before - its cut still lands on any sample.
+    With DIV-0028 off the fade is over inside the frame and so is the ring-out.
+  - **The notes are the ones the synth held, not the ones heard:** the synth runs 0.42 to 0.84 s ahead
+    of the ear (DIV-0092), as DIV-0250's kept tail already does.
+  - **The fade's steps are a line (same day, the owner: "it quieted, and then ticked").** Capcom's fade
+    sets the buffer's level once a logic frame - ten jumps for `Music_FadeOutStop(10)`, the last two of
+    13 and 43 dB - and the mixer applied each in one sample, which ticks on a note that is dying away.
+    Now a level or pan set on the music's buffer while it plays is reached in a straight line over one
+    logic frame (1,471 output frames; `SoundSdl_SlewVolume`, set at `Music_Start`). Every fade of the
+    music, in and out, MP3 and sequenced, is the same levels at the same frames, a frame's width late
+    at most. Other buffers are as before. A level set within a frame of the buffer's Play is taken at
+    once: the first build ramped `Music_FadeIn`'s starting 0 down from full, and the owner heard the
+    resumed song "audible before the fade and then dropped back". So that build took a level set in
+    the Play's first frame at once, and the owner still heard a tick at the song's restart "like 3/4
+    times". Not found in a capture (the WAV dump is taken before the mixer); the likely cause is the
+    device thread mixing between `Music_Start`'s Play, at the buffer's old level, and `Music_FadeIn`'s 0
+    a moment later, which is as old as the port. Now the music's buffer rises from nothing over 5 ms at
+    each Play, and a level set in that first frame is reached in 5 ms. This also softens a quickload's
+    restart of a song in the middle of a wave. The owner still heard it, "about 1/2 the time".
+  - **Found with a capture of the mixer's output (`BOF3X_MIX_PCM=<file>`, tooling, added for it): a
+    new song plays at full level until the fade's first step.** Capcom's `Music_Play` sets the music's
+    level to 0 and then calls `Music_Start`, which makes a new buffer - at DirectSound's full level -
+    and plays it; the level reaches that buffer only at the fade's first step, in the next
+    `Sound_Tick`. Of the 14 music starts at the capture's end, 9 open with about 15 ms at peaks of
+    4,000 to 8,600 and then fall to the fade's 10 to 100; the others begin at the fade's level (the
+    step came first). The battle's song and the fanfare do it as the resumed song does. Now
+    `Music_Start` gives the new buffer the music's level (`Music_SetVolume(Music_Volume)`) before its
+    Play. With `StopCuts`' byte, so the self-tests run Capcom's order. Not yet heard by the owner.
+  - **Tooling, the music's numbers:** `BOF3X_MUSIC_META=1` logs a `music_meta` line at each `Music_Start`
+    (Frame_Counter, track, the ring's first stream sample), each Play of the music's buffer (its level), 50 ms
+    later (the peak and RMS it gave the mix) and each Stop (frames played, level, the last 10 ms' peak, the
+    largest gain step in one output frame); `tools/music_meta.py` tabulates a log and compares two. Two attract
+    runs of one build agree on all 5 plays. The fault found above reads there as a first 50 ms far over its
+    level. `BOF3X_MIX_PCM=<file>` writes the mix itself, for a hunt.
+  - **Tooling:** `BOF3X_RINGOUT=0` gives the cut as first made, to hear the two. No switch of its own:
+    `StopCuts` off gives Capcom's fade.
+  - **Verification:** hosted `BOF3X_SHADOW=mode_rest,sound,mode_flow,window_task` exit 0 and the exe
+    host's self-tests exit 0; two attract runs with `BOF3X_MUSIC_LOG=1`, the demo's two stops logged
+    `ring out: 25115 samples` and `20903 samples` (0.57 and 0.47 s), no pass slower for it
+    (`tools/frame_times.py`). **Not yet heard by the owner; a battle's end not yet run.**
 - **Rationale:** the PSX twin rule ([`psx-twin-check.md`](psx-twin-check.md)).
   - `Music_FadeOutStop`'s own twin is the JP disc's `0x801626C0` (US `0x80161CD0`). It calls `0x8015DF44`
     (US `0x8015D554`), which sets `SsSepSetDecrescendo` (JP `0x8016B9CC`, US `0x8016B054`) and calls

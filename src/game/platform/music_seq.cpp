@@ -7,6 +7,7 @@
 #include <fstream>
 #include <system_error>
 
+#include <atomic>
 #include <cmath>
 #include <cstdarg>
 #include <cstdio>
@@ -24,7 +25,9 @@
 #include "game/sound_callees.h"
 #include "hook/detour.h"
 #include "hook/log.h"
+#include "os/event.h"
 #include "os/os.h"
+#include "os/thread.h"
 
 namespace music_seq {
 namespace {
@@ -306,6 +309,7 @@ bool IsSong(const void* file, unsigned size) {
 std::uint8_t g_song_starts_quiet = 0;
 
 namespace {
+std::uint32_t g_stream = 0;   // Begin's count: which stream a kept state is of (D447, BOF3X_RESUME=state)
 // Before a stop of the synth: the frame, when the stop ends a playing song.
 void NoteStop() {
     if (!g_s.synth || !g_s.synth->Playing()) return;
@@ -316,6 +320,7 @@ void NoteStop() {
 
 void Begin() {
     Objects();
+    ++g_stream;
     g_s.tail_on = false;
     if (g_song_starts_quiet) {
         // DIV-0250: before the bank changes under the old song's voices
@@ -413,7 +418,229 @@ std::uint32_t Fold(std::uint32_t heard) {
     return static_cast<std::uint32_t>(first + (heard - first) % period);
 }
 
+// --- The resume, prepared ahead (docs/known-defects.md D447) ------------------
+// FastForward steps the SPU's 24 voices for every sample from the song's top
+// to the resume point: about 3 ms for each second of the song, in the one
+// logic frame that starts the field's song after a battle (133 to 767 ms
+// measured). The point is known when the battle starts (music_resume::
+// Remember), so a synth of its own is brought to it then, on a second thread,
+// from copies of the song and the bank; FastForward takes that synth in place
+// of the seam's when the song, the bank, the point and the mono setting are
+// the ones it was made from, and waits for it when it is not ready yet. What
+// the taken synth then renders is what a new synth renders after the same
+// calls (the self-test's oracle).
+namespace {
+struct Prepared {
+    bof3::os::Thread thread = nullptr;
+    bof3::os::Event go = nullptr;      // auto-reset: a job waits
+    bof3::os::Event done = nullptr;    // manual-reset: the thread holds no job
+    std::atomic<bool> cancel{false};
+    // The job. The game's thread writes these only while `done` is set.
+    bool live = false;                 // `synth` holds a job's result, or will
+    psx::MusicSynth* synth = nullptr;
+    psx::Song song;
+    psx::Bank bank;
+    std::vector<std::uint8_t> file;    // the song file's bytes
+    std::string bank_path;
+    unsigned track = 0;
+    std::uint32_t sample = 0;
+    bool mono = false;
+    bool reached = false;              // FastForward's answer
+    double ms = 0.0;                   // what it took
+    const char* how = "";              // for the log: where the work was done
+};
+Prepared g_prepared;
+
+// BOF3X_RESUME (music_seq.h).
+enum class ResumeMode { kThread, kForward, kState };
+ResumeMode Mode() {
+    static int mode = -1;
+    if (mode < 0) {
+        char text[16] = "";
+        const std::uint32_t n = bof3::os::GetEnv("BOF3X_RESUME", text, sizeof text);
+        if (n == 0 || std::strcmp(text, "thread") == 0) mode = static_cast<int>(ResumeMode::kThread);
+        else if (n < sizeof text && std::strcmp(text, "forward") == 0) mode = static_cast<int>(ResumeMode::kForward);
+        else if (n < sizeof text && std::strcmp(text, "state") == 0) mode = static_cast<int>(ResumeMode::kState);
+        else bof3::Fatal("BOF3X_RESUME must be thread, forward or state");
+        if (n != 0) bof3::Log("D447        BOF3X_RESUME=%s", text);
+    }
+    return static_cast<ResumeMode>(mode);
+}
+
+// BOF3X_RESUME=state: the synth as it stood before each half of the ring
+// was rendered. `stream` is Begin's count, so a copy of another stream's
+// synth is never taken.
+struct Kept {
+    psx::MusicSynth* synth = nullptr;
+    std::uint32_t ring_samples = 0;
+    unsigned track = 0;
+    std::uint32_t stream = 0;
+    bool valid = false;
+};
+Kept g_kept[4];
+unsigned g_kept_next = 0;
+std::uint32_t g_kept_count = 0;        // copies made, and what they took: for the log
+double g_kept_ms = 0.0, g_kept_ms_max = 0.0;
+std::uint32_t g_prepared_taken = 0;    // the self-test reads it
+
+// Begin's calls on the seam's synth and FastForward's, on the job's. In
+// pieces of a tenth of a second, so a job no longer wanted ends soon: each
+// piece's VSync ticks and voice steps are the whole's, and the reverb unit a
+// piece clears is cleared again by the last.
+void PreparedRun() {
+    Prepared& p = g_prepared;
+    const std::uint64_t t0 = bof3::os::Counter();
+    p.synth->LoadBank(p.bank);
+    p.synth->SetMono(p.mono);
+    p.synth->Play(p.song, 1, 1);
+    p.synth->SetVolume(127, 127);
+    std::uint32_t left = p.sample;
+    bool reached = true;
+    do {
+        const std::uint32_t n = left < 4410 ? left : 4410;
+        reached = p.synth->FastForward(n);
+        left -= n;
+    } while (reached && left != 0 && !p.cancel.load());
+    p.reached = reached;
+    p.ms = static_cast<double>(bof3::os::Counter() - t0) * 1000.0 / static_cast<double>(bof3::os::CounterFrequency());
+}
+
+void PreparedThread(void*) {
+    for (;;) {
+        bof3::os::EventWait(g_prepared.go, bof3::os::kWaitForever);
+        PreparedRun();
+        bof3::os::EventSet(g_prepared.done);
+    }
+}
+
+// The thread holds no job from here on, and its synth is given back.
+void PreparedDrop() {
+    Prepared& p = g_prepared;
+    if (!p.live) return;
+    p.cancel.store(true);
+    if (p.thread) bof3::os::EventWait(p.done, bof3::os::kWaitForever);
+    p.cancel.store(false);
+    delete p.synth;
+    p.synth = nullptr;
+    p.live = false;
+}
+}  // namespace
+
+void Snapshot(std::uint32_t ring_samples) {
+    if (Mode() != ResumeMode::kState || !g_s.active || !g_s.synth) return;
+    const std::uint64_t t0 = bof3::os::Counter();
+    Kept& k = g_kept[g_kept_next++ % 4];
+    if (!k.synth) k.synth = new psx::MusicSynth;
+    *k.synth = *g_s.synth;
+    k.ring_samples = ring_samples;
+    k.track = g_s.track;
+    k.stream = g_stream;
+    k.valid = true;
+    const double ms = static_cast<double>(bof3::os::Counter() - t0) * 1000.0 / static_cast<double>(bof3::os::CounterFrequency());
+    ++g_kept_count;
+    g_kept_ms += ms;
+    if (ms > g_kept_ms_max) g_kept_ms_max = ms;
+}
+
+std::uint32_t RenderTail(unsigned char* dst, unsigned size) {
+    unsigned done = 0;
+    while (done < size) {
+        const unsigned n = size - done < kPiece * 4u ? size - done : kPiece * 4u;
+        Decode(dst + done, static_cast<int>(n));
+        bool zero = true;
+        for (unsigned i = 0; i < n && zero; ++i) zero = dst[done + i] == 0;
+        done += n;
+        if (zero && !g_s.synth->Sounding() && !g_s.tail_on) break;
+    }
+    std::memset(dst + done, 0, size - done);
+    return done / 4;
+}
+
+void Prepare(unsigned track, std::uint32_t sample, std::uint32_t heard, bool now) {
+    if (!g_s.active || !g_s.synth || !g_s.song_file || g_s.track != track) return;
+    Prepared& p = g_prepared;
+    PreparedDrop();
+    if (!now && Mode() == ResumeMode::kForward) return;
+    if (!now && Mode() == ResumeMode::kState) {
+        const Kept* from = nullptr;
+        for (const Kept& k : g_kept)
+            if (k.valid && k.stream == g_stream && k.track == track && k.ring_samples <= heard &&
+                (!from || k.ring_samples > from->ring_samples))
+                from = &k;
+        if (from) {
+            const std::uint64_t t0 = bof3::os::Counter();
+            p.synth = new psx::MusicSynth(*from->synth);
+            // Rendered, not skipped: the reverb's memory goes on from the copy's.
+            static std::int16_t unheard[2 * kPiece];   // static: a task's slice is 16 KB (known-defects D444)
+            std::uint32_t left = heard - from->ring_samples;
+            while (left != 0) {
+                const std::uint32_t n = left < static_cast<std::uint32_t>(kPiece) ? left : static_cast<std::uint32_t>(kPiece);
+                p.synth->Render(unheard, static_cast<int>(n));
+                left -= n;
+            }
+            const std::uint8_t* const bytes = static_cast<const std::uint8_t*>(g_s.song_file);
+            p.file.assign(bytes, bytes + g_s.song_size);
+            p.bank_path = g_s.bank_path;
+            p.track = track;
+            p.sample = sample;
+            p.mono = Mono();
+            p.reached = !p.synth->Ended();
+            p.ms = static_cast<double>(bof3::os::Counter() - t0) * 1000.0 / static_cast<double>(bof3::os::CounterFrequency());
+            p.how = "from a kept state, in the battle's first frame";
+            p.live = true;
+            bof3::Log("D447        track %03u's state kept %u samples before the point heard (%u): %.1f ms to copy it and render to the "
+                      "point; %u states kept so far, %.2f ms each, %.2f ms at most",
+                      track, static_cast<unsigned>(heard - from->ring_samples), static_cast<unsigned>(heard), p.ms,
+                      static_cast<unsigned>(g_kept_count), g_kept_count ? g_kept_ms / g_kept_count : 0.0, g_kept_ms_max);
+            return;
+        }
+        bof3::Log("D447        track %03u: no state kept at or before sample %u: the second thread's replay instead", track,
+                  static_cast<unsigned>(heard));
+    }
+    if (!now && !p.thread) {
+        p.go = bof3::os::EventCreate(false, false);
+        p.done = bof3::os::EventCreate(true, true);
+        if (p.go && p.done) p.thread = bof3::os::StartThread(PreparedThread, nullptr);
+        if (!p.thread) return;   // no thread: the resume is FastForward's on the game's, as it was
+    }
+    p.synth = new psx::MusicSynth;
+    p.song = *g_s.song;
+    p.bank = *g_s.bank;
+    const std::uint8_t* const bytes = static_cast<const std::uint8_t*>(g_s.song_file);
+    p.file.assign(bytes, bytes + g_s.song_size);
+    p.bank_path = g_s.bank_path;
+    p.track = track;
+    p.sample = sample;
+    p.mono = Mono();
+    p.how = "on the second thread";
+    p.live = true;
+    if (now) {
+        PreparedRun();
+        return;
+    }
+    bof3::os::EventReset(p.done);
+    bof3::os::EventSet(p.go);
+}
+
 bool FastForward(std::uint32_t frames) {
+    Prepared& p = g_prepared;
+    if (p.live && p.track == g_s.track && p.sample == frames && p.bank_path == g_s.bank_path && p.mono == Mono() &&
+        g_s.song_file && p.file.size() == g_s.song_size && std::memcmp(p.file.data(), g_s.song_file, g_s.song_size) == 0) {
+        const std::uint64_t t0 = bof3::os::Counter();
+        if (p.thread) bof3::os::EventWait(p.done, bof3::os::kWaitForever);
+        const double waited = static_cast<double>(bof3::os::Counter() - t0) * 1000.0 / static_cast<double>(bof3::os::CounterFrequency());
+        // The seam's synth holds only Begin's Play of this song, nothing heard
+        // (the last song's notes ran out in it, or are the tail's).
+        delete g_s.synth;
+        g_s.synth = p.synth;
+        g_s.synth_bank = p.bank_path;
+        p.synth = nullptr;
+        p.live = false;
+        ++g_prepared_taken;
+        bof3::Log("D447        track %03u's resume at sample %u was made ahead: %.1f ms %s, %.1f ms waited for here",
+                  g_s.track, static_cast<unsigned>(frames), p.ms, p.how, waited);
+        return p.reached;
+    }
     g_s.synth->SetMono(Mono());
     return g_s.synth->FastForward(frames);
 }
@@ -1021,12 +1248,25 @@ void SelfTest() {
     psx::MusicSynth* const game_synth = g_s.synth;
     const std::string game_synth_bank = g_s.synth_bank;
     const auto resumed = [&](unsigned track, const std::vector<std::uint8_t>& song, std::uint32_t at, std::uint32_t expect,
-                             long long* energy_out) {
+                             std::int64_t* energy_out, bool ahead = false) {
         g_s.synth = new psx::MusicSynth;
         g_s.synth_bank.clear();
         capture.clear();
+        bool ok = true;
+        if (ahead) {
+            // D447: the resume made ahead (on this thread: the self-test may
+            // run where a thread cannot start), as Remember asks for it while
+            // the song plays; Music_Start's FastForward must then take it.
+            ok = Music_LoadFile(track) == 0;
+            Music_Start(Music_File, static_cast<unsigned>(Music_FileSize), Music_FileLoops);
+            const std::uint32_t taken = g_prepared_taken;
+            Prepare(track, at, at, true);
+            ok = ok && g_prepared.live && g_prepared_taken == taken;
+            capture.clear();
+        }
+        const std::uint32_t taken_before = g_prepared_taken;
         music_resume::Pend(track, at);
-        bool ok = Music_LoadFile(track) == 0;
+        ok = ok && Music_LoadFile(track) == 0;
         Music_Start(Music_File, static_cast<unsigned>(Music_FileSize), Music_FileLoops);
         for (int i = 0; i < 2; ++i) {
             const std::size_t n = capture.size();
@@ -1052,15 +1292,21 @@ void SelfTest() {
         for (std::size_t i = 2 * static_cast<std::size_t>(expect); i < r.size(); ++i) e += static_cast<long long>(r[i]) * r[i];
         *energy_out = e;
         ok = ok && Active() && std::memcmp(capture.data(), r.data() + 2 * static_cast<std::size_t>(expect), capture.size()) == 0;
+        ok = ok && g_prepared_taken == taken_before + (ahead ? 1u : 0u);
         delete oracle;
         delete g_s.synth;
         g_s.synth = game_synth;
         return ok;
     };
     const std::uint32_t mid = 44100u * 66 / 96;
-    long long resume_energy = 0, past_energy = 0;
+    std::int64_t resume_energy = 0, past_energy = 0;
     const bool resume_mid = resumed(12, dry_song, mid, mid, &resume_energy) && resume_energy > 0;
     const bool resume_past = resumed(13, dry_once, 44100u * 30, 0, &past_energy) && past_energy > 0;
+    static std::int64_t ahead_energy, ahead_past_energy;   // static: the frame census holds this function's frame
+    ahead_energy = ahead_past_energy = 0;
+    const bool resume_ahead = resumed(12, dry_song, mid, mid, &ahead_energy, true) && ahead_energy == resume_energy &&
+                              resumed(13, dry_once, 44100u * 30, 0, &ahead_past_energy, true) && ahead_past_energy == past_energy;
+    if (!resume_ahead) bof3::Fatal("D447 self-test: the resume made ahead is not the resume made at the song's start");
     g_s.synth = game_synth;
     g_s.synth_bank = game_synth_bank;
     psx::MusicSynth* const looper = new psx::MusicSynth;
