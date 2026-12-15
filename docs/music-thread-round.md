@@ -974,6 +974,12 @@ the same notes, and three halves.
   other four were thrown away with no ring-out asking (the same nine
   ring-outs as before; why those four have none was not looked at).
 
+- **Gates** (section 9's): the hosted self-test with every shadow, the
+  exe host and the moved base, each rc 0; the width, OS, TU, frame and
+  ledger censuses; the i686 and x86-64 Windows builds; the Linux x86-64
+  build in WSL with `linux_tree` and `fnptr_census`. Not run here:
+  `ast_cast_census` (CI's), `=check` on the Linux build.
+
 ### 14.5 Not done
 
 - **Not heard.** The ring-out is now written when the notes are ready,
