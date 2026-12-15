@@ -26,8 +26,8 @@ what the step was *measured* to read:
 
 | Part | How measured |
 |---|---|
-| **code** | each function of `tools/` that ran, by file and qualified name, with a digest of its compiled body (bytecode, names, constants, flags; no line numbers). `sys.monitoring` `PY_START`, `DISABLE` after the first call: about free. A child Python the step starts (`loc_build.py`) records into the same step through `BOF3X_STEP_RECORD`. |
-| **globals** | every data-like module-level value of a loaded `tools/` module whose name a recorded function's code names (`co_names`): a constant table, `FMV_ARGS`. Digested in a **fresh interpreter**, so a memo filled during the build never counts. |
+| **code** | each function of `tools/` that ran, by file and qualified name, with a digest of its compiled body (bytecode, names, constants, flags; no line numbers). `sys.monitoring` `PY_START`, `DISABLE` after the first call: about free. A tool the step runs (`loc_build.py`) runs in the setup's own process (`build_reuse.run_tool`, since 2026-12-14: section 6) and records into the same step through `BOF3X_STEP_RECORD`, from its import of `build_reuse` on, as a child Python once did. |
+| **globals** | every data-like module-level value of a loaded `tools/` module whose name a recorded function's code names (`co_names`): a constant table, `FMV_ARGS`. Digested with every `tools/` module **loaded anew** (a fresh interpreter until 2026-12-14), so a memo filled during the build never counts. |
 | **data** | every file of the release's data (`SHIPPED_DATA`: `recipes/`, `fixtures/`, `exe_maps/`, ...) the step opened, with its sha256 - an audit hook on `open`. |
 | **inputs** | what the caller names: source discs, the player's ffmpeg, digests of earlier steps' output (a language layer keys on `base/dat` and `base/exe`). |
 
@@ -125,7 +125,8 @@ outside any step. `opt` (10 s) was measured but always rebuilt, and every kept
 piece was copied out of the previous cache. Three changes:
 
 - **The reading-row layers are steps.** `build_reuse.ChildStep` records only
-  the child Python a step starts (`subprocess.run(cmd, env=st.env())`), so
+  the child Python a step starts (`subprocess.run(cmd, env=st.env())`; a
+  `run_tool` run in the same process since 2026-12-14, section 6), so
   several can be open at once from threads; `Step`'s one recorder per process
   forbids that. Each second-language pair and each mod layer is one, named for
   its layer, with inputs beside the measured code: the text layers the builder
@@ -139,7 +140,8 @@ piece was copied out of the previous cache. Three changes:
   taken whole with its rows (`build-keys/opt.rows.json`) when its record holds;
   its inputs now name the sources as well as the layers.
 - **The second-language builders run side by side**, one per processor
-  (`build_second_layers`, a thread pool; one builder took 6.4 s and peaked
+  (until 2026-12-14, when they ran one after another in one process:
+  section 6; `build_second_layers`, a thread pool; one builder took 6.4 s and peaked
   near 35 MB). The log lines, the swaps into `opt/` and the manifest rows
   follow in the pairs' order, so the cache is the same bytes whatever order
   they finish in. A failure leaves no record for its pair, removes every
@@ -152,7 +154,8 @@ piece was copied out of the previous cache. Three changes:
   step does today. A forced failure after the takes (a builder made to exit 1)
   left the previous install byte-identical, 12,148 files of 12,148.
 
-Also: `_globals` asks a fresh interpreter for each module value once per run,
+Also: `_globals` asks a fresh interpreter (the modules loaded anew since
+2026-12-14, section 6) for each module value once per run,
 not once per step (about half a second each, some forty steps a setup).
 
 Measured on this machine, a copy of the owner's home
@@ -171,3 +174,39 @@ Every file of the cache and the game folder was the same bytes as the old
 code's (12,148 files) but `manifest.toml`, whose `built =` time differs. With
 the statement added, `stale` named exactly the twenty pairs (not the mod,
 which does not run that function); setup rebuilt those twenty and kept the mod.
+
+## 6. One process (2026-12-14)
+
+The Android install round ([`android-install-round.md`](android-install-round.md)
+8.3; the owner's call 9) takes every child Python out of a setup, on every
+system: an app has no Python program to start. `build_reuse.run_tool(script,
+argv, env=None)` runs a tool in the setup's own process the way a child ran
+it, and `_globals` loads the modules anew in the same way:
+
+- every loaded `tools/` module is taken out of `sys.modules` for the run, so
+  the run imports its own (a module's globals, `loc_build`'s disc state
+  among them, start as a new interpreter has them), and the first ones are
+  put back after it; `sys.argv`, `sys.path`, the environment, the working
+  folder and the three streams are saved and put back, also when the tool
+  raises; the streams are `StringIO`s, so no file descriptor is used;
+- a `SystemExit` gives the exit code and stderr text a child gave, and an
+  uncaught exception its traceback from the script's own first frame, so
+  each failure message a player sees is the same text; `KeyboardInterrupt`
+  goes through;
+- the run's record is the child's: the step's recorder is off for the run,
+  and the run's first `import build_reuse` (which gets the process's one
+  module back) starts the run's record when `BOF3X_STEP_RECORD` names a
+  step's file, as the import did in a child; it is appended to that file at
+  the run's end. `ChildStep` keeps its meaning: only the builder's run is
+  recorded.
+
+The second-language builders now run one after another, in the pairs'
+order, up to the first that fails (one recorder and one `sys.stdout` cannot
+serve threads): on a computer with many languages that step takes longer
+than in section 5's table, which had them side by side. The sites:
+`build_reuse._globals`, `importer.build_languages` and
+`build_languages_disc_only` (`loc_build.py all`),
+`player_sources.build_second_layers` (`ruby_build.py second`, which ran
+with `-I`), `mods.build_layer` (a reading-row mod's builder) and
+`disc_patch_build.run_loc` (`disc_patch_build.py _loc`). The mods
+self-test still starts `mods.py` as a child; it is not a setup's step.

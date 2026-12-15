@@ -53,7 +53,6 @@ import json
 import os
 import shutil
 import struct
-import subprocess
 import sys
 
 import chd
@@ -1086,20 +1085,23 @@ def run_loc(mode, tag, build_id, orig_path, patched_path, cache, pc_rows, work, 
     """loc_build.py on the hybrid disc, the way the install's layer was built:
     the folder of its containers, and the folder of the names containers for
     `enemy_names` (DAT names) - with, when `warp_lba` names the town warp's
-    file (DIV-0225), its text payload as the file WARP_TEXT_FILE there. A
-    child process: loc_build.py keeps a disc's state in its module.
+    file (DIV-0225), its text payload as the file WARP_TEXT_FILE there. Run
+    as `disc_patch_build.py _loc` by build_reuse.run_tool, which loads the
+    tools modules anew for it: loc_build.py keeps a disc's state in its
+    module, and cmd_loc sets its disc_opener and image_overlay.
 
     `port` (another language's text, port_text): {"disc": that language's
     disc, "dir": write_ported's folder}. The builder then reads that disc with
     the ported sections in it, and the image as the install has it."""
     import importer
+    from build_reuse import run_tool
     names_dir = os.path.join(work, "names")
     os.makedirs(names_dir)
     jobs = os.path.join(work, "names.json")
     with open(jobs, "w") as f:
         json.dump({"enemy": sorted(enemy_names), "warp": warp_lba, "port": port}, f)
-    cmd = [sys.executable, os.path.abspath(__file__), "_loc", orig_path, patched_path, jobs, names_dir, build_id,
-           "all", "--disc", port["disc"] if port else orig_path, "--lang", tag]
+    cmd = ["_loc", orig_path, patched_path, jobs, names_dir, build_id, "all", "--disc",
+           port["disc"] if port else orig_path, "--lang", tag]
     view = None
     try:
         if mode == "cache":
@@ -1125,7 +1127,7 @@ def run_loc(mode, tag, build_id, orig_path, patched_path, cache, pc_rows, work, 
                 importer._place(importer.in_any_case(pc_dat, name), os.path.join(game, "DAT", name))
             cmd += ["--game", game]
             out = os.path.join(work, "loc")
-        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        p = run_tool(os.path.abspath(__file__), cmd)
         for line in (p.stdout + p.stderr).splitlines():
             say("  " + line, quiet=True)
         if p.returncode != 0:
@@ -1146,7 +1148,7 @@ def run_loc(mode, tag, build_id, orig_path, patched_path, cache, pc_rows, work, 
 
 
 def cmd_loc(argv):
-    """The child of run_loc: loc_build.py with the hybrid disc, then the names
+    """run_loc's run of this file: loc_build.py with the hybrid disc, then the names
     of the enemy tables the patch changed, made by loc_build's own converter
     from the patched disc while its language is still set up."""
     orig_path, patched_path, jobs, names_dir, build_id = argv[:5]

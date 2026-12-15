@@ -15,17 +15,18 @@ built inside a `Step`, which MEASURES what the step reads and keeps it in
   globals  the module-level values of tools/ those functions name (a table
            like psp_exe.TWINS, a constant): every data-like global of a
            loaded tools module whose name a recorded function's code names,
-           its value digested in a fresh interpreter (so a memo's contents,
-           filled during the build, never count).
+           its value digested with the modules loaded anew (so a memo's
+           contents, filled during the build, never count).
   data     every file of the release's data (SHIPPED_DATA: recipes/,
            fixtures/, ...) the step opened, with its sha256 - by an audit hook.
   inputs   what the caller says the step draws on: the source discs, the
            player's ffmpeg, digests of earlier steps' output.
   python   the interpreter's version.
 
-A child Python a step starts (loc_build.py) records into the same step: the
-step names a file in BOF3X_STEP_RECORD, and this module, imported by the
-child, appends the child's run to it at exit.
+A tool a step runs (loc_build.py) runs in this process (run_tool, which a
+setup uses where it once started a child Python) and records into the same
+step: the step names a file in BOF3X_STEP_RECORD, and the run's import of
+this module starts the run's record, appended to that file at the run's end.
 
 What a memo carries from one step to the next would be read without being
 measured, so every step starts with the memos of tools/ emptied: each
@@ -42,12 +43,10 @@ call it - which that function's own digest catches.
 
 Nothing installs or walks build-keys/."""
 import ast
-import atexit
 import hashlib
 import json
 import os
 import re
-import subprocess
 import sys
 import tempfile
 
@@ -86,7 +85,7 @@ MEMOS = [("cache_inventory", "_psp_table", None), ("exe_tables", "_PC_POINTER_BY
          ("psp_standins", "_table", None), ("record_sizes", "_cache", dict), ("record_sizes", "_parsed", dict),
          ("region_diff", "_CODE_MEMO", dict), ("vag", "_CACHE", dict)]
 # Run-time-written globals of tools that are no memo of a build step: loc_build.py
-# runs in a process of its own for each step; the others are not the setup's
+# is loaded anew for each run a step makes of it (run_tool); the others are not the setup's
 # (mem_dump's _move is the open game process's image move, proc_image.py;
 # move_funcs's _eol is the checkout's line ending, the source mover's;
 # linux_run's _mount_root is WSL's drive mount, read once for a harness run;
@@ -213,9 +212,10 @@ def _canon(v, depth=0):
 
 
 def _globals_here(wanted):
-    """{module: {name: digest}} for the data-like globals named, in THIS
-    interpreter (a fresh one: _globals). A module that will not import, or a
-    name that is no longer there or not data-like, gets "gone"."""
+    """{module: {name: digest}} for the data-like globals named, as the
+    modules now loaded give them (_globals loads them anew first). A module
+    that will not import, or a name that is no longer there or not
+    data-like, gets "gone"."""
     sys.path.insert(0, _TOOLS)
     out = {}
     for mod, names in wanted.items():
@@ -235,30 +235,241 @@ _globals_memo = {}      # (module, name): digest - a module's source does not ch
 
 
 def _globals(wanted):
-    """_globals_here in a fresh interpreter: the values as the modules define
-    them, not as a build has filled them. Each value is asked for once per
-    run: a setup judges and records some forty steps, and each fresh
-    interpreter costs about half a second."""
+    """_globals_here with every tools module loaded anew (_globals_fresh): the
+    values as the modules define them, not as a build has filled them. Each
+    value is asked for once per run: a setup judges and records some forty
+    steps, and each new load of the modules costs about half a second."""
     if not wanted:
         return {}
     missing = {m: [n for n in names if (m, n) not in _globals_memo] for m, names in wanted.items()}
     missing = {m: names for m, names in missing.items() if names}
     if missing:
-        env = dict(os.environ)
-        env.pop(RECORD_ENV, None)
-        r = subprocess.run([sys.executable, os.path.abspath(__file__), "globals"], input=json.dumps(missing),
-                           capture_output=True, text=True, env=env)
-        if r.returncode:
-            raise RuntimeError("build_reuse globals failed:\n%s%s" % (r.stdout, r.stderr))
-        for m, row in json.loads(r.stdout).items():
+        for m, row in _globals_fresh(missing).items():
             for n, h in row.items():
                 _globals_memo[(m, n)] = h
     return {m: {n: _globals_memo[(m, n)] for n in names} for m, names in wanted.items()}
 
 
+# ---------------------------------------------------------------- one process
+#
+# A setup runs every tool in its own process, on every system (the Android
+# install round, docs/android-install-round.md 8.3: an app has no Python
+# program to start). What a child Python gave, the two functions below give
+# in this interpreter: tools modules as a new interpreter has them (each one
+# loaded taken out of sys.modules for the run, loaded anew by it, and the
+# first ones put back after), sys.argv, sys.path, os.environ, the working
+# folder and the three streams saved and put back, the output captured, an
+# exit code and stderr text as the child's, and a run's record kept the way
+# the child kept it. Nothing here uses a file descriptor of the process.
+
+def _tools_name(path):
+    """The module name of a top-level tools/*.py, or None."""
+    rel = _rel(path) if path else None
+    if rel and rel.startswith("tools/") and rel.endswith(".py") and "/" not in rel[6:]:
+        return rel[6:-3]
+    return None
+
+
+def _tool_keys():
+    """The sys.modules keys whose module is a top-level tools/*.py, but __main__."""
+    return [k for k, m in list(sys.modules.items()) if k != "__main__" and _tools_name(getattr(m, "__file__", None))]
+
+
+class _Clean:
+    """The process as a new interpreter would start a tool: every loaded tools
+    module out of sys.modules (put back at the end, and those the block loaded
+    dropped), `environ` as the environment, the streams StringIOs; sys.argv,
+    sys.path, the environment, the working folder and the streams put back at
+    the end, whatever the block raised. `loaded` is then the tools modules the
+    block left loaded, by name, as _loaded_tools gives them."""
+
+    def __init__(self, environ):
+        self.environ = environ
+        self.out, self.err = None, None
+        self.loaded = set()
+
+    def __enter__(self):
+        import io
+        self.stash = {k: sys.modules.pop(k) for k in _tool_keys()}
+        self.path, self.argv = list(sys.path), list(sys.argv)
+        self.saved_env = dict(os.environ)
+        self.streams = (sys.stdin, sys.stdout, sys.stderr)
+        self.cwd = os.getcwd()
+        if self.environ != self.saved_env:
+            os.environ.clear()
+            os.environ.update(self.environ)
+        self.out, self.err = io.StringIO(), io.StringIO()
+        sys.stdin, sys.stdout, sys.stderr = io.StringIO(), self.out, self.err
+        return self
+
+    def __exit__(self, *exc):
+        sys.stdin, sys.stdout, sys.stderr = self.streams
+        self.loaded = {_tools_name(sys.modules[k].__file__) for k in _tool_keys()}
+        for k in _tool_keys():
+            del sys.modules[k]
+        sys.modules.update(self.stash)
+        self.stash = None
+        sys.path[:] = self.path
+        sys.argv[:] = self.argv
+        if dict(os.environ) != self.saved_env:
+            os.environ.clear()
+            os.environ.update(self.saved_env)
+        if os.getcwd() != self.cwd:
+            os.chdir(self.cwd)
+        return False
+
+
+class _Paused:
+    """The step's recorder off for the block (what runs in it is not the
+    step's own code), and on again after with what it had recorded."""
+
+    def __enter__(self):
+        self.was = _rec.on
+        if self.was:
+            self.code, self.data, _ = _rec.stop()
+        return self
+
+    def __exit__(self, *exc):
+        if self.was:
+            _rec.start()
+            _rec.code |= self.code
+            _rec.data |= self.data
+        return False
+
+
+def _globals_fresh(wanted):
+    """_globals_here as `build_reuse.py globals` gave it in a child Python:
+    every tools module (this one too) loaded anew, the step's record file not
+    named, the step's recorder off."""
+    import gc
+    import traceback
+    env = dict(os.environ)
+    env.pop(RECORD_ENV, None)
+    got = None
+    try:
+        with _Paused(), _Clean(env) as box:
+            try:
+                got = _globals_here(wanted)
+            except KeyboardInterrupt:
+                raise
+            except BaseException:     # a module's import that ends the interpreter (SystemExit)
+                traceback.print_exc(file=sys.stderr)
+    finally:
+        gc.collect()
+    if got is None:
+        raise RuntimeError("build_reuse globals failed:\n%s%s" % (box.out.getvalue(), box.err.getvalue()))
+    return got
+
+
+class ToolRun:
+    """What a tool's run gave: returncode, stdout, stderr (text)."""
+
+    def __init__(self, returncode, stdout, stderr):
+        self.returncode, self.stdout, self.stderr = returncode, stdout, stderr
+
+
+class _RecordFromImport:
+    """A sys.meta_path finder for one run_tool run. The run's first `import
+    build_reuse` gets this module back (a process has one recorder and one
+    audit hook) and, as this module's import did in a child Python a step
+    started, starts the run's record when the environment names a step's
+    record file: what ran before that import is not the run's record."""
+
+    def __init__(self, me):
+        self.me, self.path = me, None
+
+    def find_spec(self, name, path=None, target=None):
+        if name != "build_reuse":
+            return None
+        import importlib.util
+        return importlib.util.spec_from_loader(name, self)
+
+    def create_module(self, spec):
+        return None
+
+    def exec_module(self, module):
+        sys.modules["build_reuse"] = self.me     # the import machinery returns what is in sys.modules
+        path = os.environ.get(RECORD_ENV)
+        if path and self.path is None:
+            self.path = path
+            _rec.start()
+
+
+def _exit_code(e, err):
+    """A child Python's exit code for SystemExit `e`, and its stderr text into `err`."""
+    if e.code is None:
+        return 0
+    if isinstance(e.code, int):
+        return e.code
+    print(e.code, file=err)
+    return 1
+
+
+def _child_traceback(e, script):
+    """The traceback a child Python running `script` prints for `e`: from the
+    script's own first frame, without the frames that ran it here."""
+    import traceback
+    tb, want = e.__traceback__, os.path.normcase(os.path.abspath(script))
+    while tb is not None and os.path.normcase(os.path.abspath(tb.tb_frame.f_code.co_filename)) != want:
+        tb = tb.tb_next
+    return "".join(traceback.format_exception(type(e), e, tb))
+
+
+def run_tool(script, argv, env=None):
+    """`python script argv...` as a child Python ran it, with its stdout and
+    stderr captured (`env`: its environment, else this process's), in this
+    process (the section's head). Returns a ToolRun: the exit code and the
+    two texts as the child gave them - a SystemExit's code, or its text on
+    stderr and 1; an uncaught exception's traceback on stderr and 1.
+    KeyboardInterrupt is not caught.
+
+    When the environment names a step's record file (BOF3X_STEP_RECORD: a
+    Step's, or a ChildStep's env()), the run is recorded into it as a child
+    recorded itself, from its first import of this module to its end; the
+    step's own recorder is off meanwhile."""
+    import gc
+    import runpy
+    me = sys.modules.get("build_reuse")
+    if me is None or me.__dict__ is not globals():
+        raise RuntimeError("build_reuse.run_tool needs this module imported as build_reuse")
+    finder = _RecordFromImport(me)
+    code = 0
+    try:
+        with _Paused(), _Clean(dict(os.environ) if env is None else dict(env)) as box:
+            sys.argv[:] = [script] + list(argv)
+            sys.path.insert(0, os.path.dirname(os.path.abspath(script)))
+            sys.meta_path.insert(0, finder)
+            try:
+                if not os.path.isfile(script):
+                    # a child's text, but "python" for the interpreter's path, which no setup step reads
+                    print("python: can't open file %r: [Errno 2] No such file or directory"
+                          % os.path.abspath(script), file=sys.stderr)
+                    code = 2
+                else:
+                    runpy.run_path(script, run_name="__main__")
+            except SystemExit as e:
+                code = _exit_code(e, sys.stderr)
+            except KeyboardInterrupt:
+                raise
+            except BaseException as e:
+                sys.stderr.write(_child_traceback(e, script))
+                code = 1
+            finally:
+                sys.meta_path.remove(finder)
+                if finder.path:
+                    ran, data, _ = _rec.stop()
+        if finder.path:
+            mods = box.loaded | ({_tools_name(script)} - {None})
+            with open(finder.path, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"code": sorted(ran), "data": sorted(data), "modules": sorted(mods)}) + "\n")
+        return ToolRun(code, box.out.getvalue(), box.err.getvalue())
+    finally:
+        gc.collect()
+
+
 def _data_globals(mods):
-    """{module: set of its data-like global names} in a fresh interpreter's
-    view is _globals' job; here the candidates: every top-level assignment
+    """{module: set of its data-like global names} as the modules define them
+    is _globals' job; here the candidates: every top-level assignment
     target of each module's source."""
     out = {}
     for mod in mods:
@@ -511,14 +722,13 @@ class Step:
 
 
 class ChildStep(Step):
-    """A step whose piece one child Python makes - a builder run as
-    subprocess.run(cmd, env=st.env()) - so only the child's run is recorded.
-    It starts no recorder in this process, so several can be open at once,
-    from threads: setup builds its second-language layers side by side this
-    way. The builder must import build_reuse (ruby_build.py does, first). A
-    child that recorded nothing - a stand-in builder, one that does not
-    import it - leaves no record, so the piece is built again next time: a
-    record of no code would hold for every release."""
+    """A step whose piece one builder run makes - run_tool(builder, argv,
+    env=st.env()) - so only that run is recorded, from its import of
+    build_reuse on, and not the caller's code around it. The builder must
+    import build_reuse (ruby_build.py does, first). A run that recorded
+    nothing - a stand-in builder, one that does not import it - leaves no
+    record, so the piece is built again next time: a record of no code would
+    hold for every release."""
 
     def __enter__(self):
         self._open_child()
@@ -584,23 +794,6 @@ def packages(prefix):
         if name.startswith(prefix):
             got.add("%s=%s" % (name, d.version))
     return ";".join(sorted(got)) or "no " + prefix
-
-
-def _child_start():
-    """In a Python a step started: record this run into the step's file."""
-    path = os.environ.get(RECORD_ENV)
-    if not path or _rec.on or __name__ == "__main__":
-        return
-    _rec.start()
-
-    def done():
-        code, data, mods = _rec.stop()
-        with open(path, "a", encoding="utf-8") as fh:
-            fh.write(json.dumps({"code": sorted(code), "data": sorted(data), "modules": sorted(mods)}) + "\n")
-    atexit.register(done)
-
-
-_child_start()
 
 
 # ---------------------------------------------------------------- the rest
@@ -709,9 +902,6 @@ def lint():
 
 
 def main(argv):
-    if argv[:1] == ["globals"]:
-        json.dump(_globals_here(json.load(sys.stdin)), sys.stdout)
-        return 0
     if argv[:1] == ["lint"]:
         bad = lint()
         for mod, n in bad:
@@ -722,7 +912,7 @@ def main(argv):
         for step, why in stale(argv[1]):
             print("%s: %s" % (step, why))
         return 0
-    print("usage: build_reuse.py lint | stale CACHE | globals (stdin: {module: [name]})", file=sys.stderr)
+    print("usage: build_reuse.py lint | stale CACHE", file=sys.stderr)
     return 2
 
 
