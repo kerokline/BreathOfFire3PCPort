@@ -228,7 +228,10 @@ listens (the tool run alone, a check). It works through a run because
 run loads before its own `import build_reuse` does not import it to report
 (that import starts the run's record); it takes `progress` from
 `sys.modules` if a setup has it loaded (`xa._say`, `seq._say`,
-`exe_tables._say`, `region_diff.tree_hashes`). `progress` is this module's
-code, so a step's record does not measure it; the tools' calls to it are
-in their own code and are measured. [`install-sources.md`](install-sources.md)
+`exe_tables._say`, `region_diff.tree_hashes`). Neither `progress` (this
+module's code) nor the sink is measured: the recorder is off while the
+sink runs, and a function it calls then is not disabled for the step, so
+a later call of it from the step's own code is recorded. A change to the
+lines alone makes no step stale; the tools' calls to `progress` are in
+their own code and are measured. [`install-sources.md`](install-sources.md)
 section 4 states the lines.

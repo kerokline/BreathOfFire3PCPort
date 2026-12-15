@@ -536,7 +536,9 @@ class _Recorder:
         return code, data, _loaded_tools()
 
     def _py_start(self, co, offset):
-        rel = _rel(co.co_filename) if self.on else None
+        if not self.on:
+            return None         # off for a moment (progress's sink): not disabled, a later call is recorded
+        rel = _rel(co.co_filename)
         # not this module: the measuring (its audit hook runs on every open), not the making; FORMAT covers it
         if rel and rel.startswith("tools/") and rel.endswith(".py") and rel != "tools/build_reuse.py":
             self.code.add((rel, co.co_qualname))
@@ -794,10 +796,15 @@ def progress(part, done, total):
     in its own units (files, bytes, sectors), `total` known before the loop
     starts. `part` is a short key that setup names for the player (setup's
     PARTS). Nothing happens when no setup listens: the tool run alone, or a
-    check. Not measured (this module is not a step's code)."""
+    check. Not measured: neither this module nor the sink (setup's lines are
+    not what a step makes, and a change to them alone makes no step stale)."""
     sink = _progress.sink
     if sink is not None:
-        sink(part, done, total)
+        was, _rec.on = _rec.on, False
+        try:
+            sink(part, done, total)
+        finally:
+            _rec.on = was
 
 
 def take(src, dst):

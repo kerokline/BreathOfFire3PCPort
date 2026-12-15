@@ -3520,9 +3520,11 @@ def convert_labels(game, start, battle, shop=None, commu=(), magic=None, bate=No
                  (lambda at: find_hashed(start, size0, PC_SHA["formation pair 0"], at)))
         same = ((lambda got: b"".join(got) == pairs) if pairs is not None else
                 (lambda got: sha_hex(b"".join(got)) == PC_SHA["formation pairs"]))
-        at, found = first(0), None
+        at, found, said = first(0), None, -1
         while at >= 0 and not found:
-            step(at / len(start))
+            if 1000 * at // len(start) != said:      # a thousandth of the module at most once
+                said = 1000 * at // len(start)
+                step(said / 1000)
             for stride in name_len:
                 base = at - (stride - 12)
                 if base >= 0 and same(disc_pairs(base, stride)):
