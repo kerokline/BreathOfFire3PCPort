@@ -193,7 +193,9 @@ def lay_out_pc(src, out):
                 p = os.path.join(out, *name.split("/"))
                 os.makedirs(os.path.dirname(p), exist_ok=True)
                 with open(p, "wb") as f:
-                    f.write(d.read(n))
+                    lba, size = d.files[n]
+                    for piece in d.pieces(lba, size):      # never a file whole: the CD's movie
+                        f.write(piece)
         finally:
             d.f.close()
     for r in _pc_build().get("cd_pressing", []):
@@ -383,8 +385,7 @@ def identify_disc(path, shown):
     cooked_psx = platform == "psx" and not d.raw
     have = {}
     for n in sorted(d.files):
-        b = d.read(n)
-        have[n] = (len(b), hashlib.sha256(b).hexdigest())
+        have[n] = d.sha256(n)         # in pieces: the largest file is 80 MB
     best = None
     for b in _fixtures()["build"]:
         for name, art in b.get("artifacts", {}).items():
@@ -431,12 +432,11 @@ def identify_pc_disc(d, shown):
     """The PC game's CD as an .iso (fixtures.toml pc-zh `iso`): its BOF3.exe
     by sha256 and its DAT tree by pc_dat_check, read from the image."""
     pc = _pc_build()
-    exe_ok = hashlib.sha256(d.read("BOF3.EXE")).hexdigest() == pc["artifacts"]["exe"]["sha256"]
+    exe_ok = d.sha256("BOF3.EXE")[1] == pc["artifacts"]["exe"]["sha256"]
     have = {}
     for n in d.files:
         if n.startswith("DAT/") and n.count("/") == 1 and re.fullmatch(SHIPPED_DAT, n[4:]):
-            b = d.read(n)
-            have[n[4:]] = (len(b), hashlib.sha256(b).hexdigest())
+            have[n[4:]] = d.sha256(n)
     bad, repairs, total = pc_dat_check(have)
     if exe_ok and not bad:
         r = result(shown, True, "pc-zh", "pc-disc", PC_DISC_LABEL)

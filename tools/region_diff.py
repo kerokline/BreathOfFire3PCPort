@@ -515,27 +515,33 @@ def cmd_pc(a):
     print("pc-zh vs psx-jp:", res["summary"])
 
 
-def tree_files(path):
-    """(name, bytes) for every file of a disc image, or of a directory (a PC
-    install's DAT/), names relative and upper-case with forward slashes."""
+def tree_hashes(path):
+    """(name, size, sha256 hex) for every file of a disc image, or of a
+    directory (a PC install's DAT/), names relative and upper-case with
+    forward slashes. Each file is read in pieces, never held whole (a disc's
+    largest file is 80 MB)."""
     if os.path.isdir(path):
         # Upper-case the reported name only: on a case-sensitive file system
         # the file must be opened under its own spelling (`de.AREA000.DAT`).
         rels = sorted((os.path.relpath(os.path.join(r, f), path).replace("\\", "/")
                        for r, _, fs in os.walk(path) for f in fs), key=str.upper)
         for rel in rels:
+            h, size = hashlib.sha256(), 0
             with open(os.path.join(path, rel), "rb") as f:
-                yield rel.upper(), f.read()
+                for piece in iter(lambda: f.read(1 << 20), b""):
+                    h.update(piece)
+                    size += len(piece)
+            yield rel.upper(), size, h.hexdigest()
     else:
         d = psx_disc.Disc(path)
         for n in sorted(d.files):
-            yield n, d.read(n)
+            yield (n,) + d.sha256(n)
 
 
 def manifest(path, match=None):
     """The per-file manifest: one `name<TAB>size<TAB>sha256` line per file, and
     its own sha256 - the identity fixtures.toml records for a tree."""
-    lines = ["%s\t%d\t%s" % (n, len(b), hashlib.sha256(b).hexdigest()) for n, b in tree_files(path)
+    lines = ["%s\t%d\t%s" % (n, size, h) for n, size, h in tree_hashes(path)
              if not match or re.fullmatch(match, n)]
     body = "\n".join(lines) + "\n"
     return body, len(lines), sum(int(l.split("\t")[1]) for l in lines), hashlib.sha256(body.encode()).hexdigest()

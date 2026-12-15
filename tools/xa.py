@@ -192,14 +192,54 @@ def clip(raws):
     return wave(resample(mono))
 
 
-def disc_clips(disc_path):
-    """{stream file: (boot EXE offset, [(channel, start, sectors)], {channel: [raw sectors]})}."""
+class _Lazy:
+    """A channel's audio sectors as their LBAs, each sector read from the
+    image when a clip takes it: `channels` holds every raw sector of a stream
+    (95 MB of S_XA00.STR), this none (disc_clips `lazy`)."""
+
+    def __init__(self, disc):
+        self.disc, self.lbas = disc, []
+
+    def __len__(self):
+        return len(self.lbas)
+
+    def __getitem__(self, i):
+        out = []
+        for lba in (self.lbas[i] if isinstance(i, slice) else [self.lbas[i]]):
+            self.disc.f.seek(lba * RAW)
+            out.append(self.disc.f.read(RAW))
+        return out if isinstance(i, slice) else out[0]
+
+
+def lazy_channels(disc, name):
+    """`channels(sectors(disc, name))` as _Lazy lists: each sector's subheader
+    read, the sectors themselves left on the disc."""
+    if not disc.raw:
+        raise SystemExit("XA needs a raw (2,352-byte sector) image")
+    lba, size = disc.files[name]
+    out = collections.defaultdict(lambda: _Lazy(disc))
+    for i in range(size // psx_disc.USER):
+        disc.f.seek((lba + i) * RAW + 16)
+        sub = disc.f.read(4)
+        if is_audio(sub):
+            out[sub[1]].lbas.append(lba + i)
+    return out
+
+
+def disc_clips(disc_path, names=None, lazy=False):
+    """{stream file: (boot EXE offset, [(channel, start, sectors)], {channel: [raw sectors]})}.
+    `names`: those streams alone (else every one of STREAMS); `lazy`: each
+    channel a _Lazy list, read as its clips are taken (a few clips of a large
+    stream: the jingles), else every sector held (many clips: one read of
+    the image, which a CHD decodes once)."""
     disc = psx_disc.Disc(disc_path)
     boot = next(k for k in disc.files if re.match(r"S[LC][PUE][SM]_\d{3}\.\d{2}$", k))
     exe = disc.read(boot)
     out = {}
     for _, name in STREAMS:
-        chans = channels(sectors(disc, name))
+        if names is not None and name not in names:
+            continue
+        chans = lazy_channels(disc, name) if lazy else channels(sectors(disc, name))
         counts = [len(chans[c]) for c in range(len(chans))]
         found = stream_lists(exe, counts)
         if not found:
@@ -302,7 +342,7 @@ def build(disc_path, out, recipe=None):
     it has one, else the PC file's `sha256`). Returns the number written."""
     with open(recipe or RECIPE, "rb") as fh:
         rec = tomllib.load(fh)
-    cl = disc_clips(disc_path)
+    cl = disc_clips(disc_path, {r["stream"] for r in rec["file"] if r["how"] == "wave-from-xa"})
     os.makedirs(out, exist_ok=True)
     done = set()
     for r in rec["file"]:
@@ -368,7 +408,8 @@ def jingles(disc_path, out, recipe=None):
     ({name: sha256 of what was written}, [why a jingle was not written])."""
     with open(recipe or RECIPE, "rb") as fh:
         rec = tomllib.load(fh)
-    cl = disc_clips(disc_path)
+    # 11 clips of the 95 MB S_XA00.STR: each read as it is taken
+    cl = disc_clips(disc_path, {r["stream"] for r in rec["file"] if r["kind"] == 0}, lazy=True)
     os.makedirs(out, exist_ok=True)
     written, skipped = {}, []
     for r in rec["file"]:

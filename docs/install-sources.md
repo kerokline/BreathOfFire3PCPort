@@ -496,6 +496,52 @@ downloads cached.
 - **The launcher's paths:** `<launcher dir>\runtime\python\python.exe` and
   `<launcher dir>\runtime\tools\importer.py`.
 
+### 6.2 Memory (2026-12-14)
+
+A setup and `sources add` peaked at about 280 MB, because every file of a
+disc was read whole to be hashed (the identification of `add`, and
+`importer.identify` at a setup's start): `psx_disc.Disc.extent` held up to
+three copies of the largest file (`S_XA00.STR`, 82.8 MB). And the sound step
+held every raw sector of the three XA streams (140 MB) to write the clips of
+two of them and 11 jingles of the third. Now (the Android install round,
+[`android-install-round.md`](android-install-round.md), unit I1-m):
+
+- `Disc.pieces(lba, size)` reads a file as pieces of at most `RUN` (256)
+  sectors, sector by sector as before; `Disc.sha256(name)` hashes a file
+  from its pieces; `region_diff.tree_hashes` (the per-file manifest) and
+  `player_sources.identify_disc` hash that way, and `lay_out_pc` copies the
+  PC CD's files that way. `extent` joins the pieces (two copies of a file,
+  no longer three).
+- `xa.disc_clips(path, names, lazy)` reads only the streams asked for;
+  `xa.build` asks for the two its clips come from, `xa.jingles` for
+  `S_XA00.STR` alone and lazily: a channel is a list of sector numbers, a
+  sector read as its clip takes it (11 clips; a CHD's hunks of them are
+  decoded again, and the US CHD's sound step took 31.9 s against 38.2 s
+  before, on a loaded machine: not slower).
+
+The same bytes out: every data file of `game\` and `cache\` equal by sha256
+on the gate's jobs; `cache\build-keys` records differ by the changed
+functions alone.
+
+Measured on the desktop (CPython 3.13.9, Windows' peak working set of the
+one process; another unit's setups and an emulator ran at the same time):
+
+| | Before | After |
+|---|---|---|
+| `sources add`, US `.cue` | 280 MB | 48 MB |
+| `sources add`, US `.chd` | 282 MB | 49 MB |
+| `setup`, US `.cue` | 283 MB | 157 MB |
+| `setup`, US `.chd` | 287 MB | 166 MB |
+| `setup`, US + Japan `.cue` | 283 MB | 160 MB |
+
+By step (US `.cue`, the largest resident size sampled each 10 ms in the
+setup's process): the base step 121 to 107 MB, the sound 161 to 108 MB,
+`loc_build` 114 and 113 MB. **What is left:** the executable's tables, 159
+and 152 MB, now the peak - `exe_tables.disc_image` holds every overlay
+section of the disc (`exe_twins.sources`) and a list of 638,976 owners, one
+for each byte of the image; and about 100 MB that the process holds between
+steps (the modules, the interpreter's freed and kept memory).
+
 ## 7. Not done
 
 - The C++ importer (IDEAS I40) and a CSO reader (I41; the CHD reader is section 4.3).
