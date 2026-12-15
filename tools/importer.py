@@ -71,7 +71,7 @@ import type1        # noqa: E402
 import vag          # noqa: E402  (wave-from-vag, docs/sound-import.md)
 import xa           # noqa: E402  (wave-from-xa)
 import at3          # noqa: E402  (psp-at3, docs/psp-only-build.md 2.1.1)
-from build_reuse import Step, read_rows, take, tree_digest, write_rows   # noqa: E402  (IDEAS I42, HANDOFF 11)
+from build_reuse import Step, read_rows, run_tool, take, tree_digest, write_rows   # noqa: E402  (IDEAS I42, HANDOFF 11)
 import seq          # noqa: E402  (base/bgm/, docs/seq-import.md)
 import ppms         # noqa: E402  (base/bgm/ from a PSP disc, docs/psp-music.md)
 import psp_standins  # noqa: E402  (a PSP-only base, docs/psp-stand-ins.md)
@@ -1381,7 +1381,6 @@ def build_languages(asked, sources, out, reuse=None):
     key - the donor, the PC sources, the layers built before it in this run
     (the French and German borrow the English one's row), the code."""
     import shutil
-    import subprocess
     import tempfile
     pc = next((s for s in sources if isinstance(s, PcSource)), None)
     exe = next((s for s in sources if isinstance(s, ExeSource)), None)
@@ -1411,9 +1410,8 @@ def build_languages(asked, sources, out, reuse=None):
                     for name in os.listdir(d):
                         shutil.copyfile(os.path.join(d, name), os.path.join(game, "DAT", tag + "." + name))
                 else:
-                    r = subprocess.run([sys.executable, os.path.join(TOOLS, "loc_build.py"), "all", "--disc",
-                                        donor.path, "--build", donor.id, "--game", game, "--lang", tag],
-                                       capture_output=True, text=True)
+                    r = run_tool(os.path.join(TOOLS, "loc_build.py"), ["all", "--disc", donor.path, "--build",
+                                                                       donor.id, "--game", game, "--lang", tag])
                     if r.returncode:
                         raise SystemExit("loc_build.py --lang %s failed:\n%s%s" % (tag, r.stdout, r.stderr))
                     os.makedirs(d, exist_ok=True)
@@ -1436,7 +1434,6 @@ def build_languages_disc_only(asked, sources, out, reuse=None):
     `reuse`: a previous cache whose layer is taken when built under the same
     key - the donor, this cache's base/dat/ and base/exe/, the layers built
     before it in this run, the code."""
-    import subprocess
     assets = []
     base = None
     for tag, donor in resolve_languages(asked, sources):
@@ -1453,8 +1450,8 @@ def build_languages_disc_only(asked, sources, out, reuse=None):
             if src:
                 take(src, d)
             else:
-                r = subprocess.run([sys.executable, os.path.join(TOOLS, "loc_build.py"), "all", "--disc", donor.path,
-                                    "--build", donor.id, "--cache", out, "--lang", tag], capture_output=True, text=True)
+                r = run_tool(os.path.join(TOOLS, "loc_build.py"), ["all", "--disc", donor.path, "--build", donor.id,
+                                                                   "--cache", out, "--lang", tag])
                 if r.returncode:
                     raise SystemExit("loc_build.py --cache --lang %s failed:\n%s%s" % (tag, r.stdout, r.stderr))
         names = sorted(os.listdir(d))

@@ -1081,7 +1081,7 @@ def build_layer(cache, layer, kind, base, readings, where, what, say, builder=No
     previous cache whose layer is taken when its record holds - the builder's
     code and data/furigana the same, the readings, the base's text layer (and
     zh-CN's) the same bytes, the same SudachiPy."""
-    from build_reuse import ChildStep, packages, take, tree_digest
+    from build_reuse import ChildStep, packages, run_tool, take, tree_digest
     k = KINDS[kind]
     builder = builder or builder_path(kind)
     if not os.path.isfile(builder):
@@ -1107,10 +1107,8 @@ def build_layer(cache, layer, kind, base, readings, where, what, say, builder=No
             else:
                 # --out is the directory the builder writes its DATs into: the layer's
                 # dat/ (docs/reading-row.md 1.1: cache/opt/<layer>/dat/<NAME>.DAT).
-                cmd = [sys.executable, builder, k["mode"], "--cache", cache, "--lang", base, "--readings", readings,
-                       "--out", os.path.join(work, "dat")]
-                p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                                   env=st.env())
+                p = run_tool(builder, [k["mode"], "--cache", cache, "--lang", base, "--readings", readings,
+                                       "--out", os.path.join(work, "dat")], env=st.env())
                 for line in (p.stdout + p.stderr).splitlines():
                     say("  " + line, quiet=True)
                 if p.returncode != 0:

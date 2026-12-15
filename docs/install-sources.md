@@ -581,6 +581,9 @@ selftest` gave 0 errors. No `setup` was run: that needs game data.
   links to ffmpeg's builds for this system.
 - External programs: ffmpeg (`--ffmpeg`, then `BOF3X_FFMPEG`, then the
   `PATH` by `shutil.which`); the player's font upscaler command
-  (`loc_build.py`, split by `shlex` in POSIX mode off Windows); every other
-  child process is `sys.executable` running one of our scripts. `.7z` is read
+  (`loc_build.py`, split by `shlex` in POSIX mode off Windows). No other
+  program is started: our own scripts, which a setup once started as child
+  Pythons, run in the setup's own process since 2026-12-14
+  (`build_reuse.run_tool`, [`install-staleness.md`](install-staleness.md)
+  6; an Android app has no Python program to start). `.7z` is read
   by `sevenzip.py` in Python, and no 7-Zip program is started.

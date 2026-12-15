@@ -20,7 +20,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import time
 import uuid
@@ -275,6 +274,11 @@ def identify(path, tmp=None):
         return identify_file(path, shown)
     except Exception as e:      # never a traceback for the launcher: one sentence
         return result(shown, problem="This could not be read (%s)." % _one_line(e))
+    except SystemExit as e:
+        import psx_disc
+        if isinstance(e, psx_disc.Incomplete):     # a file of the image past its end (identify_disc's reads)
+            return result(shown, problem=str(e.code))
+        raise
 
 
 def _one_line(e):
@@ -368,6 +372,8 @@ def identify_disc(path, shown):
             return result(shown, problem="This .cue names \"%s\", which is not in the same folder." % m.group(1))
     try:
         d = psx_disc.Disc(path)
+    except psx_disc.Incomplete as e:        # the file cut short: one sentence that names it
+        return result(shown, problem=str(e.code))
     except (SystemExit, OSError, ValueError, IndexError):
         return result(shown, problem="This is not a disc image with a readable file system (an audio track such "
                                      "as Track 2, or a damaged file); choose the .cue or the data track.")
@@ -818,12 +824,11 @@ def build_second_layers(cache, say, pairs=None, reuse=None):
     its layer): `reuse`, a previous cache whose layer is taken when its record
     holds - the builder's code and data/furigana the same, the three text
     layers it reads (the two languages' and zh-CN's) the same bytes, the same
-    SudachiPy. The builders run side by side, one per processor; the log,
-    the swaps and the manifest rows follow in the pairs' order, so the cache is
-    the same whatever order they finish in."""
+    SudachiPy. The builders run one after another in this process
+    (build_reuse.run_tool), in the pairs' order, up to the first that fails;
+    the log, the swaps and the manifest rows follow in that order."""
     import mods
-    from concurrent.futures import ThreadPoolExecutor
-    from build_reuse import ChildStep, packages, take, tree_digest
+    from build_reuse import ChildStep, packages, run_tool, take, tree_digest
     builder = os.path.join(TOOLS, "ruby_build.py")
     if not os.path.isfile(builder):
         raise SetupError("The second-language rows need tools/ruby_build.py, and this release does not have it.")
@@ -851,10 +856,8 @@ def build_second_layers(cache, say, pairs=None, reuse=None):
                     take(kept, work)
                     lines.append("  %s: the previous cache's, built the same way" % layer)
                     return layer, lines, None
-                cmd = [sys.executable, "-I", builder, "second", "--cache", cache, "--lang", main, "--over", over,
-                       "--out", os.path.join(work, "dat")]
-                p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                                   env=st.env())
+                p = run_tool(builder, ["second", "--cache", cache, "--lang", main, "--over", over, "--out",
+                                       os.path.join(work, "dat")], env=st.env())
                 lines += ["  " + line for line in (p.stdout + p.stderr).splitlines()]
                 dd = os.path.join(work, "dat")
                 dats = [n for n in os.listdir(dd) if n.upper().endswith(".DAT")] if os.path.isdir(dd) else []
@@ -867,8 +870,11 @@ def build_second_layers(cache, say, pairs=None, reuse=None):
             return layer, lines, str(e)
         return layer, lines, None
 
-    with ThreadPoolExecutor(max_workers=min(len(pairs), os.cpu_count() or 1)) as pool:
-        results = list(pool.map(one, pairs))
+    results = []
+    for pair in pairs:
+        results.append(one(pair))
+        if results[-1][2]:
+            break
     failed = next((r for r in results if r[2]), None)
     if failed:
         for line in failed[1]:
