@@ -210,3 +210,20 @@ than in section 5's table, which had them side by side. The sites:
 with `-I`), `mods.build_layer` (a reading-row mod's builder) and
 `disc_patch_build.run_loc` (`disc_patch_build.py _loc`). The mods
 self-test still starts `mods.py` as a child; it is not a setup's step.
+
+## 7. The second-language rows only when asked (2026-12-14)
+
+The owner's call (DIV-0156 as amended 2026-12-14): `setup` builds the
+`ruby-<second>-<main>` layers only with `--second-rows` (the Sources page's
+box, `second_rows=`). Without it no pair's step runs, so the new cache holds
+no such layer and no `build-keys/ruby-<second>-<main>.json`: `stale` has
+nothing of them to judge, and an install without them is never offered a
+rebuild for them (`fresh` measured on both kinds,
+[`reading-row-second.md`](reading-row-second.md) 5a). A player who turns the
+box on after a build builds from the Sources page; that setup takes every
+other piece from the cache as any setup does and builds only the pairs (63 s
+against 212 s for the whole install, two languages). A setup without the
+switch over an install with the rows drops them. The launcher's start turns
+the box on for an ini with no `second_rows=` line when the home's cache holds
+such a layer, so an install from before the change keeps its rows; nothing
+of this reads the cache's records.
