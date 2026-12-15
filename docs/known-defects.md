@@ -12371,7 +12371,7 @@ was not measured. The change that removes it is in the ledger (DIV-0173,
   on 2026-12-15 from DIV-0173's amendment: the comment in `Music_Start` cited
   the number before the entry existed.
 
-## D449 — The music's synthesis ran inside the frame's wait: with smooth motion on, a picture came up to 11 ms late about once in twelve frames (ours, DIV-0087's sequencer; found 2026-12-14 and measured 2026-12-15; fixed 2026-12-15 for the pump, not for a song's first frame)
+## D449 — The music's synthesis ran inside the frame's wait: with smooth motion on, a picture came up to 11 ms late about once in twelve frames (ours, DIV-0087's sequencer; found 2026-12-14 and measured 2026-12-15; fixed 2026-12-15 for the pump and for a song's first frame, not for the ring-out's render)
 
 **Who saw it, in which configuration:** no report names it. Found in the
 probe for D447 (2026-12-14, an attract run: all 307 `Sound_Tick` calls over
@@ -12401,10 +12401,16 @@ from copies of the synth ([`music-thread-round.md`](music-thread-round.md)
 2 and 4 of them the music's; presented 1% low 52.31 and 52.23.
 `BOF3X_MUSIC_THREAD=0` is the pump as it was.
 
-- **Not done:** the first pump of each stream still waits for the half the
-  thread has just begun (2.6 to 9.7 ms: the 23 and 24). `Music_Start`
-  renders a song's first half in the song's first frame (9 to 12 ms of
-  logic). The MP3 path decodes in the pump as before; its cost is not
+- **Step two, the same day** ([`music-thread-round.md`](music-thread-round.md)
+  11): the first pump of a stream no longer waits for its half, and
+  `Music_Start` renders 4,096 samples of the first half, the thread the
+  rest (1.1 to 2.8 ms where it was 4.5 to 10.8). The same route, two runs:
+  a `Sound_Tick` of 3 ms or more in 9 passes; 28 and 26 slow pictures, 2 the
+  music's and 4 the logic's (14 before).
+- **Not done:** the ring-out's render (`RenderTail`, a cut song's notes)
+  is on the game's thread, 4.5 to 8.8 ms about once a scene change: the 9
+  passes. Measured to make no slow picture of its own, and left. The MP3
+  path decodes in the pump as before (the owner's order); its cost is not
   measured.
 - **Not measured:** with the window in front, on the Linux machines, on
   Android. Not seen by the owner.

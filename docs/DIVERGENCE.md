@@ -7385,6 +7385,25 @@ designed in rather than bolted on.
   pictures more than 20 ms late 251 and 246 before, 39 and 41 after. The
   MP3 path and a song's first frame are as they were. Not heard or seen
   by the owner.
+
+  **Amended 2026-12-15, step two (the same round, section 11):** two
+  changes more in when, none in what. `Music_CreateBuffer` renders the
+  first 4,096 samples of a sequenced stream's first half in the call and
+  writes zeros after them; the second thread renders the other 14,336 and
+  writes them to the ring itself (93 ms before the cursor reaches them;
+  it took 3.3 to 7.7 ms). Before, the whole half was rendered in the
+  song's first frame, 4.5 to 10.8 ms of the logic. And `Music_Pump`, when
+  the half it is asked for is still being rendered, keeps the notification
+  and gives the half on a later spin of the frame's wait, where it waited
+  3 to 10 ms. Capcom's order (the whole first half decoded before the
+  buffer plays; a notification answered in the call that takes it) holds
+  with the thread off and in the self-tests. The same samples: case 9's
+  third run (1,257,508 bytes) and `=check` on `genmelFlier` (426 halves
+  and rests). `BOF3X_MUSIC_THREAD=half` (tooling) is step one alone.
+  Measured on the same route: a `Sound_Tick` of 3 ms or more in 9 passes
+  (the ring-out's render, left on the game's thread); slow pictures 28
+  and 26. Not heard or seen by the owner; a rest that came late would be
+  a gap 93 ms into a song.
 - **Switch:** ini:music=pc - `music=mp3` is read as `pc` (`src/launcher/config.cpp` `ConfigMusicSource`); an empty `music=` is `psx`
 - **Default:** on - wherever the player has a cache
 - **Player:** yes

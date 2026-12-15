@@ -2,9 +2,12 @@
 
 **Status:** MEASURED, 2026-12-15: step one is built on branch
 `music/synth-thread`, PR 377 (section 9: what was built, where it departs
-from section 3, and the numbers). **Step two is staged in section 10, not
-started:** the long ticks that are left, and a song's first frame. Not heard or seen by the owner; the MP3 path
-and a song's first frame are as they were. Sections 1 to 8 are the staging
+from section 3, and the numbers). **Step two is built on the same branch
+(section 11: measured, built, and the numbers):** a stream's first pump no
+longer waits, and a song's first frame renders a quarter of its first half.
+The ring-out's render is left on the game's thread, by measurement. Not
+heard or seen by the owner; the MP3 path is as it was (the owner's order);
+the Linux laptop, the Pi and Android are not run. Sections 1 to 8 are the staging
 text as written before the build, kept as the record of the plan.
 Asked by the owner the same day ("it would be worth it to run the
 synthesizer in a separate thread ... write up a doc staging that for the
@@ -360,7 +363,7 @@ builds; in the WSL the Linux x86-64 build, `linux_tree.py --check` and
 - Section 6's step 6: the song's first frame and the MP3 path. The log's
   `waited` figure and the 14 logic pictures are what it would remove.
 
-## 10. Step two, staged (2026-12-15; not started, nothing of it built)
+## 10. Step two, staged (2026-12-15; built since: section 11)
 
 Asked by the owner on 2026-12-15 after step one: stage the pump's
 remainder and the song's start for a next session; **the MP3 path stays as
@@ -529,3 +532,164 @@ a thread hangs, it does not fail; `input_run.py` on an ini-less launcher
 copy wants `--game <repo>/game/game` and `--env
 BOF3X_CACHE=<repo>/game/cache`, and `genmelFlier` wants `--env
 BOF3X_TEXT_SPEED=1`.
+
+## 11. Step two, as built (2026-12-15, branch `music/synth-thread`)
+
+### 11.1 What the two log lines showed (10.5 step 1)
+
+Two lines, always on, tagged `D449`: `Sound_Tick took N ms in frame F: ...`
+for every tick of 3 ms or more (the pump, the ring-out, the jingle, the
+fade, and the sequencer's own account of its part: `music_seq::Cost`), and
+`track NNN started in frame F: Music_Start N ms (...)` at every sequenced
+start. One run of each route before anything else was built (`bs_a.log`,
+`flier_a.log`; the root `C:\Users\kerok\bof3x-runs\mt2`, scratch).
+
+- **A song's start is its first half's render and nothing else.** 14 starts
+  on `balioAndSunder_2`, 6 on `genmelFlier`: `Music_Start` 4.5 to 6.4 ms, of
+  it 4.2 to 6.0 the render of the 73,728 bytes; **9.2 to 10.8 ms at the five
+  starts with DIV-0250's tail under them** (a battle's start: two synths
+  stepped). The file's read 0.1 ms, its parse under 0.05, the bank's file
+  0.0 to 0.3, the bank into the synth 0.0 to 0.4, the last stream's release
+  under 0.05, the resume under 0.05 (made ahead, D447), the run-out 0.0 to
+  0.1 and once 1.0 (7,497 samples). So 10.3's step 3 (the run-out and the
+  bank) has nothing to remove.
+- **The 14 long ticks at a start** are the wait for the second thread's
+  half, as section 10.1 said: 3.2 to 4.8 ms, 8.4 to 10.4 at the starts with
+  a tail (the thread renders two synths too).
+- **The nine far from a start are the ring-out.** `RenderTail` on the
+  game's thread, 4.5 to 8.8 ms for 70,472 to 140,528 bytes (the notes
+  until they are silent), at `Frame_Counter` 157, 837, 1110, 1717, 2807,
+  5102, 7873, 9586 and 15288; and **the pump after it**, 4.2 to 4.8 ms
+  (frames 165, 1717, 5102, 7873, 9590), which rendered in place because the
+  ring-out's `Decode` of another size had thrown the half away and nothing
+  began another. Section 10.1's first suspect (a pump after a `Stop`) was
+  the second of these; `RenderTail` was the first.
+- **Which of them a picture pays for** (`slow.py` in the root: each slow
+  picture with the `D449` lines of its pass and the one before). On
+  `balioAndSunder_2`, of 37 slow pictures, 16 stand at a start: the frame of
+  `Music_Start` (the logic's) or the pass of the first pump (the music's).
+  **A ring-out with no start beside it made no slow picture** on either
+  route (seven of them); the two that stand at one (837, 7873) share the
+  frame with a start. The other 21 are the in-between's build and have no
+  music line.
+
+### 11.2 What was built
+
+- **The pump does not wait** (10.2 step 2, the second way).
+  `music_seq::HalfReady` is false while the thread still renders the half;
+  `Music_Pump` then keeps the notification it took (`g_pump_owes`, 0 or 1)
+  and gives that half on a later spin of the frame's wait. `Music_Start`
+  and `Music_Release` forget it; after a `Stop` the half is not live, so
+  the next pump renders it in place, as before. The ring's count moves with
+  the write, as it always did.
+- **A half is begun after the ring-out** (10.2 step 3): `RenderTail` ends
+  with `AheadKick`, so the pump that follows finds its half made.
+- **The ring-out's own render stays on the game's thread.** Measured: 4.5
+  to 8.8 ms, about once a scene change, and no slow picture of its own. To
+  move it, the seam's synth would stand behind the ring's count until the
+  thread was done, and the ring-out writes ahead of the play cursor with
+  20 ms of room: a deadline of its own for no picture gained.
+- **A stream's first half in two parts** (10.3 step 2).
+  `Music_CreateBuffer` calls `music_seq::DecodeFirst`: 4,096 samples
+  (`kFirstBytes`, four pieces of 1,024: 93 ms of sound) rendered in the
+  call, zeros after them, written to the ring as before; then `FirstGo`.
+  The thread's job is the other 14,336 samples and then the half after:
+  it renders the rest from its copies, **writes them to the ring itself**
+  (`bof3::SoundSdl_Write`, under the mixer's lock), leaves copies of the
+  synths as they then stand (`mid`), and goes on. The thread writes, not
+  the pump, so a long frame at a song's start (a scene's load) cannot
+  make the rest late.
+  - **The seam's synth stands 14,336 samples behind the ring's count**
+    until `Settle` has taken `mid` (a wait for the thread only inside the
+    3 to 8 ms the rest takes). `Settle` is first in everything that reads
+    or steps the seam's synths: `Decode`, `Fold`, `Snapshot`, `Prepare`,
+    `Stop`, and through `AheadDrop` in `Begin`, `FastForward`,
+    `RenderTail` and `Release`. This is the "first half is owed" state of
+    10.3; section 9's "no reader can forget to ask" holds no more for this
+    one window, and a new reader of `g_s.synth` must call it.
+  - The rest is never cancelled (it is the stream's own); only the half
+    after it is. `Music_Release` waits for it (`music_seq::Quiesce`)
+    before the ring is released.
+  - Only with our sound layer (`SoundSdl_On`) and a thread; otherwise the
+    whole half in the call, as before.
+- **`BOF3X_MUSIC_THREAD=half`** (tooling) is step one alone: the first half
+  whole in its frame, the pump waiting, no half after the ring-out. `0` is
+  still the pump and the start as they were before step one; `check` covers
+  the new path (the rest is rendered again on the game's thread at
+  `Settle` and compared, bytes and the tail's counts).
+- Capcom's order of calls changes only where these are on, and they are
+  armed with the thread, after the self-tests.
+
+### 11.3 The same samples
+
+- **The self-test's case 9, a third run** (`AheadRunCase(2)`): the same run
+  of the seam with each of its three starts' first half in two parts (the
+  rest through the job's own write, into the place the ring has it) and
+  the half begun after the ring-out: the bytes of the run rendered in
+  place, 1,257,508; 9 halves taken, 7 thrown away, 3 first halves. On the
+  caller's thread, as the second run.
+- **On the thread:** `BOF3X_MUSIC_THREAD=check` on `genmelFlier`, Windows:
+  426 halves and rests in five streams, none different.
+- A split first half is the same `RenderMix` run cut at a piece boundary:
+  the same `Render` calls of 1,024 samples in the same order.
+
+### 11.4 The numbers
+
+`balioAndSunder_2` to its end, section 9's switches, `--no-front`, the
+machine idle. "Step one" is `bs_a.log` (this session, the two log lines
+only), which agrees with section 9's table (23 and 24; 39 and 41).
+
+| | step one | step two, run 1 | run 2 |
+|---|---|---|---|
+| Passes with a `Sound_Tick` of 3 ms or more | 23 | 9 | 9 |
+| - the longest, ms | 10.6 | 8.6 | 8.7 |
+| Slow pictures, of 43,671 | 37 | 28 | 26 |
+| - the music's | 2 | 2 | 2 |
+| - the logic's | 14 | 4 | 4 |
+| - the in-between's build | 20 | 21 | 19 |
+| - none of these | 1 | 1 | 1 |
+| The logic's longest frame, ms | 15.7 | 7.9 | 7.4 |
+| Presented, 1% low (mean 59.94 a second) | 52.57 | 53.00 | 53.11 |
+| Presented, 0.1% low | 42.96 | 45.52 | 45.46 |
+| Engine, 1% low (mean 29.97) | 29.37 | 29.63 | 29.67 |
+| Engine, 0.1% low | 25.53 | 27.86 | 27.92 |
+
+- **`Music_Start`**: 1.1 to 1.7 ms, 2.4 to 2.8 at the starts with a tail
+  (4.5 to 10.8 before); of it 0.9 to 1.2 and 1.9 to 2.5 the render of the
+  16,384 bytes.
+- **The rest of a first half on the thread**: 3.3 to 4.8 ms, 7.0 to 7.7
+  with a tail, of the 93 ms it has.
+- **The game's thread waited for no half**: `waited 0.0 ms at most` in
+  every stream of the three runs.
+- **The nine long ticks left are the nine ring-outs**, 4.5 to 8.6 ms; the
+  pump after each no longer renders.
+- **The logic's four slow pictures** are battle starts (frames 926, 1541,
+  2104) and one scene's start: a logic of 4.0 to 7.9 ms of which
+  `Music_Start` is 2.4 to 2.8. The rest is not the music's and is not
+  looked into here.
+- `genmelFlier`, one run a side: a `Sound_Tick` of 3 ms or more in 10
+  passes and 3 (the three ring-outs); slow pictures 20 and 13, the music's
+  3 and 0, the logic's 7 and 1.
+
+**Gates run** (the desktop): the hosted sound self-test and the three
+self-test gates of section 9; `width_census`, `os_census`, `tu_census`,
+`frame_census build --check` and the three ledger checks; the i686 and
+x86-64 Windows builds; in the WSL the Linux x86-64 build,
+`linux_tree.py --check` and `fnptr_census.py --check`. Not run here:
+`ast_cast_census.py` (the local x86-64 folder has no compile database; CI
+runs it), and `=check` on the Linux build.
+
+### 11.5 Not done, not measured
+
+- The ring-out's render (above: left, by measurement).
+- The MP3 path (the owner's order).
+- **The Linux laptop, the Pi and Android**, which the owner ordered to run
+  once after step two: not run. On a slow machine the question is whether
+  the thread brings a first half's rest inside its 93 ms; the stream's
+  release line gives the time (`first halves had their rest from the
+  thread (N ms at most)`).
+- With the window in front. The owner's ear at a song's start: a late rest
+  would be a gap 93 ms into a song, and D448's tick was found there by ear.
+- Whether the log lines cost anything a player could see: they read the
+  clock five times a spin of the wait and are always on (the owner,
+  2026-12-15: an outside measurement of a release package is not wanted).

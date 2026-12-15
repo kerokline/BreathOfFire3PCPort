@@ -45,16 +45,20 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
 
 ## Pick up here
 
-- **The music's synthesis on its own thread: step one is built (branch `music/synth-thread`, 2026-12-15), the
-  owner's ear and eye owed.** [`music-thread-round.md`](music-thread-round.md) section 9 is the record: the ring's
+- **The music's synthesis on its own thread: steps one and two are built (branch `music/synth-thread`, PR 377,
+  2026-12-15), the owner's ear and eye owed, and the Linux laptop, the Pi and Android not run.** [`music-thread-round.md`](music-thread-round.md) section 9 is the record: the ring's
   next half is rendered ahead on a second thread from copies of the synth (the seam's synth still stands at the
   ring's count, so nothing that reads it changed), `BOF3X_MUSIC_THREAD=0` is the pump as it was and `=check` renders
   each half both ways. On `balioAndSunder_2` with smooth motion on: slow pictures 251 and 246 before, 39 and 41
-  after. **Staged, not started: step two, section 10** - the 23 or 24 long ticks left (14 are a stream's first
-  pump waiting for the thread; the cause of the other 9 is not established: its first step is a log line that
-  names them) and a song's first frame (9 to 12 ms of logic; measure what it is made of before the shorter
-  first write the section plans). The owner's order, 2026-12-15: the MP3 path stays as it is; the Linux laptop,
-  the Pi and Android run once, after step two. A new
+  after. **Step two (section 11):** the pump keeps a notification whose half is not ready and answers it on a
+  later spin; a stream's first half is 4,096 samples in `Music_Start`'s frame and the rest written to the ring
+  by the thread, and until `Settle` has run the seam's synth stands behind the ring's count (**a new reader of
+  `g_s.synth` calls `Settle` first**). Long ticks 23 before, 9 after, all the ring-out's render, which is left
+  by measurement; slow pictures 37 before, 28 and 26 after. **Next: the machines the owner ordered** (the Linux
+  laptop, the Pi, Android), once: `BOF3X_MUSIC_THREAD=check` on a route, and each stream's release line for how
+  long the thread took over a first half's rest (it has 93 ms; `kFirstBytes` in `music_seq.cpp` is the room).
+  The MP3 path stays as it is (the owner's order). A `D449` log line names every `Sound_Tick` of 3 ms or more
+  and every song's start. A new
   case that needs the thread itself cannot be a self-test: they run under the loader's lock, where a thread does
   not start (the first build of case 9 hung there) - use `=check` on a route. Two WAV dumps of one route differ
   by the pump's timing whatever the build, so the dump proves nothing about the music's samples.
