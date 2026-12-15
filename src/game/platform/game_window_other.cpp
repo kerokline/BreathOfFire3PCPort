@@ -86,7 +86,7 @@ void BeforeDestroy(SDL_Window*) {}
 
 // Capcom's procedure and ours are the Win32 path's class procedure, which
 // this system has not.
-extern "C" std::int32_t __stdcall Game_WndProc(void*, unsigned int, unsigned int, std::int32_t) {
+extern "C" std::intptr_t __stdcall Game_WndProc(void*, unsigned int, std::uintptr_t, std::intptr_t) {
     bof3::Fatal("Game_WndProc: a Win32 window procedure was called, and this system has no Win32 window (docs/linux-round.md, R6)");
 }
 

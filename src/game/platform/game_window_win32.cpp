@@ -147,6 +147,10 @@ void* Create(void* hinstance, bool borderless) {
     const DWORD style = borderless ? kBorderlessStyle : kWindowedStyle;
     HWND hwnd = CreateWindowExA(0, StrImage(::bof3::Img(kStrClass.v)), kTitle, style, r.left, r.top, r.right - r.left,
                                 r.bottom - r.top, nullptr, nullptr, static_cast<HINSTANCE>(hinstance), nullptr);
+    // No window is a Fatal here, with the system's reason: the original went
+    // on with a null handle, and the first to fail was the renderer's swap
+    // chain, which named neither the window nor the cause (issue 379).
+    if (!hwnd) bof3::Fatal("game_window: CreateWindowExA made no window: error %u", static_cast<unsigned>(GetLastError()));
     Game_Hwnd.SetValue(hwnd);   // a value, never window + word (docs/based-image-design.md 5.4)
     bof3::Log("DIV-0032    window %s: %ld,%ld %ld x %ld%s", borderless ? "borderless" : "windowed", r.left, r.top,
               r.right - r.left, r.bottom - r.top, win_main::g_background ? "; DIV-0033 runs unfocused" : "");
@@ -374,7 +378,13 @@ void BeforeDestroy(SDL_Window*) {
 
 // ---- the port's window procedure (the Win32 path's class procedure) ----------
 
-extern "C" std::int32_t __stdcall Game_WndProc(void* hwnd_, unsigned int msg, unsigned int wparam, std::int32_t lparam) {
+// The parameters and the result are WPARAM's, LPARAM's and LRESULT's widths:
+// 32 bits on i686, where the types are the ones this had (unsigned int, int),
+// and 64 on x86-64, where Windows calls the class procedure with pointers in
+// lparam (WM_NCCREATE's CREATESTRUCT, WM_GETMINMAXINFO's, WM_SIZING's RECT).
+// With 32-bit parameters there, the half a pointer lost went on to
+// DefWindowProcA, and CreateWindowExA made no window (issue 379).
+extern "C" std::intptr_t __stdcall Game_WndProc(void* hwnd_, unsigned int msg, std::uintptr_t wparam, std::intptr_t lparam) {
     using namespace game_window;
     HWND hwnd = static_cast<HWND>(hwnd_);
     switch (msg) {
@@ -422,13 +432,13 @@ extern "C" std::int32_t __stdcall Game_WndProc(void* hwnd_, unsigned int msg, un
         WinGame_Activate(wparam != 0);
         return 0;
     case WM_KEYDOWN:
-        WinGame_Key(wparam, lparam);
+        WinGame_Key(static_cast<unsigned>(wparam), static_cast<std::int32_t>(lparam));
         return 0;
     case WM_SYSKEYDOWN:
         if (wparam == VK_F10 || wparam == VK_MENU) return 1;
         break;
     case WM_SYSCOMMAND: {
-        const unsigned int command = wparam & 0xFFF0;
+        const unsigned int command = static_cast<unsigned int>(wparam) & 0xFFF0;
         if (command == SC_SCREENSAVE || command == SC_MONITORPOWER) return 1;
         break;
     }
@@ -438,5 +448,5 @@ extern "C" std::int32_t __stdcall Game_WndProc(void* hwnd_, unsigned int msg, un
     default:
         break;
     }
-    return static_cast<std::int32_t>(DefWindowProcA(hwnd, msg, wparam, lparam));
+    return static_cast<std::intptr_t>(DefWindowProcA(hwnd, msg, wparam, lparam));
 }

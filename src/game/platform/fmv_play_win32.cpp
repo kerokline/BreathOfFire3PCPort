@@ -77,10 +77,13 @@ void Draw(const Picture& p, bool border) {
 
 // SetWindowLongPtrA / GWLP_WNDPROC: SetWindowLongA / GWL_WNDPROC on i686
 // (the SDK's own aliases), the pointer-wide form on x86-64, where the 32-bit
-// one does not exist.
+// one does not exist. The procedure is the function behind the code word
+// (CodeFn, as win32::Register's for Game_WndProc): the word itself is a token
+// in the based build, no address Windows can call.
 std::intptr_t Subclass(void* window) {
-    return static_cast<std::intptr_t>(SetWindowLongPtrA(static_cast<HWND>(window), GWLP_WNDPROC,
-                                                        static_cast<LONG_PTR>(::bof3::Code(bof3::addr::Fmv_WndProc))));
+    return static_cast<std::intptr_t>(
+        SetWindowLongPtrA(static_cast<HWND>(window), GWLP_WNDPROC,
+                          reinterpret_cast<LONG_PTR>(CodeFn(WNDPROC, ::bof3::Code(bof3::addr::Fmv_WndProc)))));
 }
 
 void Unsubclass(void* window, std::intptr_t saved) {
@@ -127,7 +130,7 @@ void WaitMessages(unsigned ms) { MsgWaitForMultipleObjects(0, nullptr, FALSE, ms
 // (Pause) in place of the MCI strings; the video's end is the loop's own,
 // so MM_MCINOTIFY never arrives (the case is kept, harmless); WM_PAINT
 // draws the current frame again, which MCI's window did for itself.
-std::int32_t __stdcall fmv_play::native::WndProc(void* hwnd_, unsigned msg, unsigned wparam, std::int32_t lparam) {
+std::intptr_t __stdcall fmv_play::native::WndProc(void* hwnd_, unsigned msg, std::uintptr_t wparam, std::intptr_t lparam) {
     using namespace fmv_play;
     HWND hwnd = static_cast<HWND>(hwnd_);
     switch (msg) {
@@ -157,11 +160,11 @@ std::int32_t __stdcall fmv_play::native::WndProc(void* hwnd_, unsigned msg, unsi
             EndPaint(hwnd, &ps);
             return 0;
         }
-        return static_cast<std::int32_t>(DefWindowProcA(hwnd, msg, wparam, static_cast<LPARAM>(lparam)));
+        return static_cast<std::intptr_t>(DefWindowProcA(hwnd, msg, wparam, static_cast<LPARAM>(lparam)));
     case MM_MCINOTIFY:
         if (wparam == MCI_NOTIFY_SUCCESSFUL) Fmv_Playing = 0;
         return 0;
     default:
-        return static_cast<std::int32_t>(DefWindowProcA(hwnd, msg, wparam, static_cast<LPARAM>(lparam)));
+        return static_cast<std::intptr_t>(DefWindowProcA(hwnd, msg, wparam, static_cast<LPARAM>(lparam)));
     }
 }

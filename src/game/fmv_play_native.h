@@ -67,7 +67,8 @@ void WaitMessages(unsigned ms);
 // The Win32 path's procedure: the body of Fmv_WndProc (0x59E570), whose definition
 // is in its unit's file, battle/battle_menu_win.cpp. Windows only.
 #ifdef _WIN32
-std::int32_t __stdcall WndProc(void* hwnd, unsigned msg, unsigned wparam, std::int32_t lparam);
+// WPARAM's, LPARAM's and LRESULT's widths, as Game_WndProc (game_window_win32.cpp).
+std::intptr_t __stdcall WndProc(void* hwnd, unsigned msg, std::uintptr_t wparam, std::intptr_t lparam);
 #endif
 
 }  // namespace native

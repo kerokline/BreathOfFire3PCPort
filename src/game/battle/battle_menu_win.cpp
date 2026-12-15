@@ -1301,7 +1301,7 @@ extern "C" void __cdecl Fmv_Play(const char* filename, void* hwnd, int fullscree
 // the Win32 window path's (BOF3X_OFF=WindowSdl; platform/fmv_play_win32.cpp holds
 // its body and the record of the original's cases); a system with no Win32 window
 // has no caller for it.
-extern "C" std::int32_t __stdcall Fmv_WndProc(void* hwnd, unsigned msg, unsigned wparam, std::int32_t lparam) {
+extern "C" std::intptr_t __stdcall Fmv_WndProc(void* hwnd, unsigned msg, std::uintptr_t wparam, std::intptr_t lparam) {
 #ifdef _WIN32
     return fmv_play::native::WndProc(hwnd, msg, wparam, lparam);
 #else
