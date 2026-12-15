@@ -201,6 +201,12 @@ void ConfigLoad(const std::string& text, Config& cfg, std::string& error) {
                 cfg.ruby_ui = value == "1";
                 cfg.ruby_ui_named = true;
             }
+        } else if (key == "second_rows") {
+            // whether a build makes the second-language rows (Data, Sources); a build's, not the game's
+            if (value == "0" || value == "1") {
+                cfg.second_rows = value == "1";
+                cfg.second_rows_named = true;
+            }
         } else if (key == "opt") {
             // Kept as written, valid or not: dropping a bad value would play
             // the default layers instead, so the launcher refuses it
@@ -392,9 +398,9 @@ bool ConfigSetLine(Config& cfg, const std::string& key_in, const std::string& va
     const std::string line = key + "=" + value;
     const std::vector<std::string> lines = SplitLines(ConfigText(cfg));
     // A key of the file: one it writes, or one it writes only once it is
-    // chosen (language=, achievements=, the function keys) or only when it
-    // differs from the defaults (the keys, the pad).
-    bool known = key == "language" || key == "achievements";
+    // chosen (language=, achievements=, second_rows=, the function keys) or
+    // only when it differs from the defaults (the keys, the pad).
+    bool known = key == "language" || key == "achievements" || key == "second_rows";
     for (const char* family : {"key.", "pad.", "fkey.", "fpad."})
         known = known || (key.size() > std::strlen(family) && key.compare(0, std::strlen(family), family) == 0);
     for (const std::string& l : lines) known = known || (!l.empty() && l[0] != '#' && l.compare(0, key.size() + 1, key + "=") == 0);
@@ -452,6 +458,16 @@ std::string ConfigText(const Config& cfg) {
     out += "# 1: Settings shows the Row above the text box (Mods, Extra; turned on when a reading-row mod is\r\n";
     out += "# added). Display only: ruby= above is given to the game either way\r\n";
     out += std::string("ruby_ui=") + (cfg.ruby_ui ? "1" : "0") + "\r\n";
+    out += "# 1: a build of the install (Data, Sources) also makes the second-language rows, every pair of the text\r\n";
+    out += "# languages held - the build takes longer (DIV-0156) | 0: it does not, and the Row above the text offers\r\n";
+    out += "# only furigana and the mods\r\n";
+    // Only a choice is written: with none, the start turns it on when the
+    // install already holds the rows (ConfigSecondRowsDefault), so a save that
+    // did not ask (--set) does not fix it to 0.
+    if (cfg.second_rows_named)
+        out += std::string("second_rows=") + (cfg.second_rows ? "1" : "0") + "\r\n";
+    else
+        out += "# second_rows= not chosen yet: the default (1 when the install holds the rows, else 0)\r\n";
     out += "# 1: Msg Speed's Med. plays at Fast and Fast prints each page at once (DIV-0158, Mods, Extras)\r\n";
     out += "# | 0 the original's three speeds\r\n";
     out += std::string("text_speed=") + (cfg.text_faster ? "1" : "0") + "\r\n";
@@ -1889,6 +1905,34 @@ void ConfigRubyUiDefault(Config& cfg, const std::wstring& home) {
         }
 }
 
+bool ConfigCacheHasSecondRows(const std::wstring& cache) {
+    if (cache.empty()) return false;
+    for (const LanguageInfo& over : kLanguages)
+        for (const LanguageInfo& main : kLanguages) {
+            if (&over == &main) continue;
+            const std::string layer = std::string("ruby-") + over.code + "-" + main.code;
+            if (bof3::os::IsDirectoryW(cache + Sep(L"\\opt\\") + ConfigFromUtf8(layer))) return true;
+        }
+    return false;
+}
+
+void ConfigSecondRowsDefault(Config& cfg, const std::wstring& cache) {
+    if (cfg.second_rows_named) return;
+    cfg.second_rows = ConfigCacheHasSecondRows(cache);
+}
+
+std::vector<std::string> ConfigSourcesTextLanguages(const std::vector<std::string>& builds) {
+    std::vector<std::string> out;
+    for (const std::string& b : builds)
+        for (const suites_gen::BuildInfo& info : suites_gen::kBuilds) {
+            if (b != info.id || info.role == suites_gen::Role::kPc || !ConfigLanguageKnown(info.tag) ||
+                std::string_view(info.tag) == kLanguageOriginal)
+                continue;
+            if (std::find(out.begin(), out.end(), info.tag) == out.end()) out.push_back(info.tag);
+        }
+    return out;
+}
+
 std::string ConfigRubyLayer(const std::string& ruby, const std::string& language) {
     if (ruby.empty() || language.empty() || language == kLanguageOriginal) return std::string();
     return "ruby-" + ruby + "-" + language;
@@ -1922,7 +1966,9 @@ std::vector<RubyChoice> ConfigRubyChoices(const std::wstring& game_dir, const st
         for (const LanguageInfo& lang : kLanguages)
             if (tag == lang.code) c.label = lang.label;
         if (chinese) c.why = L"not with Chinese text: select a different language";
-        else if (!built(tag)) c.why = L"not built in this install";
+        // DIV-0156 as amended 2026-12-14: built only when the player asks, by the
+        // Sources page's box "Build second-language rows" (second_rows=)
+        else if (!built(tag)) c.why = L"not built: select the second-language rows on Data, Sources, then build";
         out.push_back(c);
     }
     // Any other ruby-<x>-<language> layer there is (a layer of a release newer

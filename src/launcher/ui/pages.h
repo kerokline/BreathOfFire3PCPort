@@ -186,6 +186,9 @@ void SourcesPoll(Pages& p);
 // The page as text, for a check's `report sources`: the intro, the folders,
 // the list, the status, the progress and the log.
 std::string SourcesText();
+// The label of the Sources page's box for the second-language rows (second_rows=):
+// Settings' Row above the text names it in the reason of a row not built.
+extern const char kSecondRowsBox[];
 
 // The home's install against this release (sources_dialog.h SourcesCheckStale,
 // docs/install-staleness.md): `importer.py stale --home H`, run once for each

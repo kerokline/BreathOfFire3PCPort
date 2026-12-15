@@ -99,6 +99,7 @@ struct Step {
     std::vector<std::string> said;          // every line printed, for setup.log
     double place = 0;                       // the bar, never moved back
     std::string text;                       // the last progress line's text
+    std::string latest;                     // the importer's last progress text, said or not (KeepAlive)
     Clock::time_point text_at = Clock::now(), last_out = Clock::now();
 };
 
@@ -119,14 +120,25 @@ std::string Place(double place) {
 void Progress(Step& s, double place, const std::string& text) {
     s.place = std::clamp(place, s.place, 1.0);
     s.text = OneLine(text);
+    s.latest = s.text;
     s.text_at = Clock::now();
     Say(s, "progress " + Place(s.place) + " " + s.text);
 }
 
-// The last progress line again, with the minutes since it was first said.
+// A progress line of the importer's that the step does not say (the same part
+// as the last line said, at another percent): the bar's place and the text
+// move for the next line said, a keep-alive's too.
+void Advance(Step& s, double place, const std::string& text) {
+    s.place = std::clamp(place, s.place, 1.0);
+    s.latest = OneLine(text);
+}
+
+// The last progress line again, at the bar's place now and with the
+// importer's last text (its part's percent), and the minutes since the line
+// was first said.
 void KeepAlive(Step& s) {
     const auto minutes = std::chrono::duration_cast<std::chrono::minutes>(Clock::now() - s.text_at).count();
-    Say(s, "progress " + Place(s.place) + " " + s.text + " (" + std::to_string(minutes < 1 ? 1 : minutes) + " min)");
+    Say(s, "progress " + Place(s.place) + " " + s.latest + " (" + std::to_string(minutes < 1 ? 1 : minutes) + " min)");
 }
 
 // ---- setup.log ----------------------------------------------------------------
@@ -358,6 +370,10 @@ int PrepareRun(const std::wstring& given, const std::wstring& ini) {
     // file (a retired language) is the start's to say, not the setup's.
     std::string why;
     ConfigLoad(ini, s.cfg, why);
+    // second_rows=: a build of an install that holds the second-language rows
+    // keeps them when the ini names no choice (ConfigSecondRowsDefault); a
+    // first install gets none unless the ini asks (DIV-0156 as amended 2026-12-14).
+    ConfigSecondRowsDefault(s.cfg, HomeCacheDefault());
     if (!s.cfg.cache.empty())
         Say(s, "Note: bof3x.ini names another cache folder (cache=). The setup builds the cache of this install.");
 
@@ -514,12 +530,22 @@ int PrepareRun(const std::wstring& given, const std::wstring& ini) {
     Progress(s, kChecked, "Building the game data. This can take some minutes.");
     std::string error;
     bool done = false;
+    // The importer says a part's percent about once a second: a line is said
+    // when the part changes (ImporterLogPick), so this step's lines and
+    // setup.log read as before with one line for each part, and the place of
+    // the lines between moves the bar of the next line said.
+    ImporterLogPick picked;
     const Ran built = Run(
-        s, false, ImporterSetupArgs(s.home, std::wstring()),
+        s, false, ImporterSetupArgs(s.home, std::wstring(), s.cfg.second_rows),
         [&](const std::string& line) {
-            if (ImporterProgress p; ImporterProgressLine(line, &p)) {
-                const double part = static_cast<double>(std::min(p.done, p.total)) / static_cast<double>(p.total);
-                Progress(s, kChecked + (kBuilt - kChecked) * part, p.what);
+            if (ImporterProgress p; ImporterProgressLine(line, true, &p)) {
+                // The whole setup's part done (--permille), else the step's place.
+                const double part =
+                    p.permille >= 0 ? p.permille / 1000.0
+                                    : static_cast<double>(std::min(p.done, p.total)) / static_cast<double>(p.total);
+                const double place = kChecked + (kBuilt - kChecked) * part;
+                if (const std::string said = picked.Take(p.what); !said.empty()) Progress(s, place, said);
+                else Advance(s, place, p.what);
             } else if (line.compare(0, 6, "error ") == 0) {
                 error = line.substr(6);
                 Say(s, line);

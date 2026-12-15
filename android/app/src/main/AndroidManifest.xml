@@ -4,8 +4,10 @@
      change, org.bof3x.app.Bof3xActivity (android/app/src/main/java; unit
      N1-so): the harness's extra bof3x.run reaches SDL_main; the system
      bars are hidden; in the game's flavour a start with no install shows
-     the import's screen (Bof3xImport), which needs no permission: Android's
-     folder picker grants the read of the folder the player picks. The application
+     the import's screen (Bof3xImport), whose folder copy needs no permission:
+     Android's folder picker grants the read of the folder the player picks,
+     and its file picker the read of a disc file (the second road, whose
+     service and permissions are the game flavour's manifest's). The application
      id is the flavour's (android/app/build.gradle). Touch is not required:
      the app is for handhelds with physical controls. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"

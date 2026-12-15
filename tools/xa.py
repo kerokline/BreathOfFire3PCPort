@@ -59,17 +59,27 @@ STREAMS = ((0, "BIN/SCE_XA/S_XA00.STR"), (1, "BIN/BMAG_XA/MAGIC00.STR"), (2, "BI
 PC_NAME_TABLES = 0x6653B0
 
 
-def sectors(disc, name):
+def _say():
+    """build_reuse.progress when a setup has it loaded (never imported here:
+    a tool's run imports it first), else nothing."""
+    return getattr(sys.modules.get("build_reuse"), "progress", None) or (lambda *a: None)
+
+
+def sectors(disc, name, say=None):
     """[(subheader bytes, raw sector)] for every sector of a file's extent,
-    read from the raw image (the ISO size counts 2,048-byte sectors)."""
+    read from the raw image (the ISO size counts 2,048-byte sectors).
+    `say(done, total)`: the sectors read, each 256."""
     if not disc.raw:
         raise SystemExit("XA needs a raw (2,352-byte sector) image")
     lba, size = disc.files[name]
     out = []
-    for i in range(size // psx_disc.USER):
+    n = size // psx_disc.USER
+    for i in range(n):
         disc.f.seek((lba + i) * RAW)
         raw = disc.f.read(RAW)
         out.append((raw[16:20], raw))
+        if say and (i + 1) % 256 == 0:
+            say(i + 1, n)
     return out
 
 
@@ -192,14 +202,64 @@ def clip(raws):
     return wave(resample(mono))
 
 
-def disc_clips(disc_path):
-    """{stream file: (boot EXE offset, [(channel, start, sectors)], {channel: [raw sectors]})}."""
+class _Lazy:
+    """A channel's audio sectors as their LBAs, each sector read from the
+    image when a clip takes it: `channels` holds every raw sector of a stream
+    (95 MB of S_XA00.STR), this none (disc_clips `lazy`)."""
+
+    def __init__(self, disc):
+        self.disc, self.lbas = disc, []
+
+    def __len__(self):
+        return len(self.lbas)
+
+    def __getitem__(self, i):
+        out = []
+        for lba in (self.lbas[i] if isinstance(i, slice) else [self.lbas[i]]):
+            self.disc.f.seek(lba * RAW)
+            out.append(self.disc.f.read(RAW))
+        return out if isinstance(i, slice) else out[0]
+
+
+def lazy_channels(disc, name, say=None):
+    """`channels(sectors(disc, name))` as _Lazy lists: each sector's subheader
+    read, the sectors themselves left on the disc. `say` as sectors'."""
+    if not disc.raw:
+        raise SystemExit("XA needs a raw (2,352-byte sector) image")
+    lba, size = disc.files[name]
+    out = collections.defaultdict(lambda: _Lazy(disc))
+    n = size // psx_disc.USER
+    for i in range(n):
+        disc.f.seek((lba + i) * RAW + 16)
+        sub = disc.f.read(4)
+        if is_audio(sub):
+            out[sub[1]].lbas.append(lba + i)
+        if say and (i + 1) % 256 == 0:
+            say(i + 1, n)
+    return out
+
+
+def disc_clips(disc_path, names=None, lazy=False, say=None):
+    """{stream file: (boot EXE offset, [(channel, start, sectors)], {channel: [raw sectors]})}.
+    `names`: those streams alone (else every one of STREAMS); `lazy`: each
+    channel a _Lazy list, read as its clips are taken (a few clips of a large
+    stream: the jingles), else every sector held (many clips: one read of
+    the image, which a CHD decodes once). `say(done, total)`: the sectors
+    of the streams read so far, of all of them."""
     disc = psx_disc.Disc(disc_path)
     boot = next(k for k in disc.files if re.match(r"S[LC][PUE][SM]_\d{3}\.\d{2}$", k))
     exe = disc.read(boot)
     out = {}
+    read = [name for _, name in STREAMS if names is None or name in names]
+    total, before = sum(disc.files[n][1] // psx_disc.USER for n in read), 0
     for _, name in STREAMS:
-        chans = channels(sectors(disc, name))
+        if name not in read:
+            continue
+        one = (lambda d, n, b=before: say(b + d, total)) if say else None
+        chans = lazy_channels(disc, name, one) if lazy else channels(sectors(disc, name, one))
+        before += disc.files[name][1] // psx_disc.USER
+        if say:
+            say(before, total)
         counts = [len(chans[c]) for c in range(len(chans))]
         found = stream_lists(exe, counts)
         if not found:
@@ -302,12 +362,22 @@ def build(disc_path, out, recipe=None):
     it has one, else the PC file's `sha256`). Returns the number written."""
     with open(recipe or RECIPE, "rb") as fh:
         rec = tomllib.load(fh)
-    cl = disc_clips(disc_path)
+    # a setup is told the sectors read, then the sectors of the clips written (part "sound")
+    say, each = _say(), {}
+    for r in rec["file"]:
+        if r["how"] == "wave-from-xa":
+            each.setdefault(r["name"], r["sectors"])
+    clips = sum(each.values())
+    head = clips // 9          # the streams' reading, a tenth of the part's units: it is a tenth of its time
+    cl = disc_clips(disc_path, {r["stream"] for r in rec["file"] if r["how"] == "wave-from-xa"},
+                    say=lambda d, t: say("sound", head * d // t, head + clips))
     os.makedirs(out, exist_ok=True)
-    done = set()
+    done, made = set(), 0
     for r in rec["file"]:
         if r["how"] != "wave-from-xa" or r["name"] in done:
             continue           # five names are two stream ids each, the same clip
+        say("sound", head + made, head + clips)
+        made += r["sectors"]
         _, _, chans, _ = cl[r["stream"]]
         body = clip(chans[r["channel"]][r["start"]:r["start"] + r["sectors"]])
         if sha(body) != r.get("wave", r["sha256"]):
@@ -368,12 +438,19 @@ def jingles(disc_path, out, recipe=None):
     ({name: sha256 of what was written}, [why a jingle was not written])."""
     with open(recipe or RECIPE, "rb") as fh:
         rec = tomllib.load(fh)
-    cl = disc_clips(disc_path)
+    # 11 clips of the 95 MB S_XA00.STR: each read as it is taken (part "jingles", as build's "sound")
+    say = _say()
+    clips = sum(r["sectors"] for r in rec["file"] if r["kind"] == 0)
+    head = clips // 9
+    cl = disc_clips(disc_path, {r["stream"] for r in rec["file"] if r["kind"] == 0}, lazy=True,
+                    say=lambda d, t: say("jingles", head * d // t, head + clips))
     os.makedirs(out, exist_ok=True)
-    written, skipped = {}, []
+    written, skipped, made = {}, [], 0
     for r in rec["file"]:
         if r["kind"] != 0:
             continue
+        say("jingles", head + made, head + clips)
+        made += r["sectors"]
         _, _, chans, _ = cl[r["stream"]]
         try:
             body = clip_file(chans[r["channel"]][r["start"]:r["start"] + r["sectors"]])

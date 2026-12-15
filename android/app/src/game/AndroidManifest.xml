@@ -12,10 +12,24 @@
      permission so that RecompLauncher can reach it; the door itself answers
      RecompLauncher alone, by the caller's package and signing certificate.
      The <queries> entry lets the door read RecompLauncher's package and
-     certificate on Android 11 and later. -->
+     certificate on Android 11 and later.
+     The setup process (org.bof3x.app.Bof3xSetup$Host, below).
+     The install made from a disc file (docs/android-install-round.md, unit
+     I1-u; org.bof3x.app.Bof3xDiscRoad): a foreground service of type
+     dataSync (org.bof3x.app.Bof3xWork) while the copy and the setup run, so
+     that Android keeps the app's two processes while the player uses another
+     app; FOREGROUND_SERVICE and, from Android 14, FOREGROUND_SERVICE_DATA_SYNC
+     for it; WAKE_LOCK, a partial wake lock while it runs (the screen can go
+     off); POST_NOTIFICATIONS (Android 13 and later), asked once and not
+     needed: without it the work runs the same and shows no notification. -->
+
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <queries>
         <package android:name="com.recomplauncher.app" />
     </queries>
@@ -28,5 +42,16 @@
             android:exported="true"
             android:grantUriPermissions="false"
             tools:ignore="ExportedContentProvider" />
+        <!-- The importer's process (org.bof3x.app.Bof3xSetup; docs/android-install-round.md,
+             I1-i): python.org's CPython runs tools/importer.py there, never in the game's
+             process; not exported, bound by the app alone. -->
+        <service android:name="org.bof3x.app.Bof3xSetup$Host"
+            android:process=":setup"
+            android:exported="false" />
+        <!-- The install's foreground service (org.bof3x.app.Bof3xWork; I1-u): in the
+             game's process, where the copy runs and the setup process is bound from. -->
+        <service android:name="org.bof3x.app.Bof3xWork"
+            android:foregroundServiceType="dataSync"
+            android:exported="false" />
     </application>
 </manifest>

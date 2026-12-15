@@ -12,12 +12,14 @@
 // (python tools/suites.py gen --out <scratch>/gen/launcher/suites.gen.h):
 //   g++ -std=c++20 -Wall -Wextra -Isrc -I<scratch>/gen -DBOF3X_LAUNCHER_HOST_DIR='"tools/launcher_host"'
 //       tools/launcher_host/config_tests.cpp src/launcher/config.cpp src/launcher/suites.cpp
+//       src/launcher/ui/importer_progress.cpp
 //       src/common/cache_manifest.cpp src/common/home.cpp src/input/bindings.cpp src/input/function_keys.cpp
 //       src/os/posix/*.cpp src/os/file.cpp src/os/heap_arena.cpp -o /tmp/config_tests -lpthread -ldl
 #include "common/home.h"
 #include "launcher/config.h"
 #include "launcher/start.h"   // StartSetUpFor alone: inline, nothing of start.cpp linked
 #include "launcher/suites.h"
+#include "launcher/ui/tool_run.h"   // the importer's setup lines alone: importer_progress.cpp
 
 #include "os/env.h"
 #include "os/path_file.h"
@@ -2892,6 +2894,83 @@ void TestRuby() {
     Remove(a);
 }
 
+// The second-language rows' build box (DIV-0156 as amended 2026-12-14; the
+// Sources page): second_rows=0|1, written only when chosen; an ini without
+// the line is on when the home's cache holds a second-language layer
+// (ConfigSecondRowsDefault), so a build keeps the rows an older one made; a
+// mod's reading-row layer does not count. The box is grey below two text
+// languages among the sources (ConfigSourcesTextLanguages). A row not built
+// says on Settings where to build it.
+void TestSecondRows() {
+    const std::wstring a = Temp(L"bof3x_second_rows.ini");
+    std::string err;
+    bof3x::Config d;
+    Check(!d.second_rows && !d.second_rows_named && bof3x::ConfigSave(a, d) &&
+              ReadAll(a).find("\r\nsecond_rows=") == std::string::npos &&
+              ReadAll(a).find("# second_rows= not chosen yet") != std::string::npos,
+          "second_rows: off by default; not chosen, a comment in place of the line");
+    struct Case {
+        const char* line;
+        bool want, named;
+    } cases[] = {{"second_rows=1", true, true}, {"second_rows=0", false, true}, {"second_rows=2", false, false},
+                 {"second_rows=yes", false, false}, {"second_rows=", false, false}, {"# no line", false, false}};
+    const std::wstring held = Temp(L"bof3x_second_rows_held");
+    MakeDirs(held + P(L"\\opt\\ruby-en-US-ja-JP\\dat"));
+    const std::wstring modonly = Temp(L"bof3x_second_rows_mod");
+    MakeDirs(modonly + P(L"\\opt\\ruby-furigana-ja-JP\\dat"));
+    MakeDirs(modonly + P(L"\\opt\\ruby-ja-JP-ja-JP\\dat"));   // not a pair: the same tag twice
+    Check(bof3x::ConfigCacheHasSecondRows(held), "a cache with opt\\ruby-en-US-ja-JP holds the rows");
+    Check(!bof3x::ConfigCacheHasSecondRows(modonly) && !bof3x::ConfigCacheHasSecondRows(std::wstring()) &&
+              !bof3x::ConfigCacheHasSecondRows(Temp(L"bof3x_second_rows_none")),
+          "a mod's layer, a same-tag name, no cache and an empty one: no rows");
+    for (const Case& k : cases) {
+        WriteAll(a, std::string("[bof3x]\r\n") + k.line + "\r\n");
+        bof3x::Config c;
+        Check(bof3x::ConfigLoad(a, c, err) && err.empty() && c.second_rows == k.want && c.second_rows_named == k.named,
+              k.line, c.second_rows ? "1" : "0");
+        const std::string want_line = k.named ? std::string("\r\nsecond_rows=") + (k.want ? "1" : "0") + "\r\n"
+                                              : std::string("# second_rows= not chosen yet");
+        Check(bof3x::ConfigSave(a, c) && ReadAll(a).find(want_line) != std::string::npos, "  written back as read");
+        bof3x::Config h = c;
+        bof3x::ConfigSecondRowsDefault(h, held);
+        Check(h.second_rows == (k.named ? k.want : true) && h.second_rows_named == k.named,
+              "  the home's cache holds the rows: on unless named");
+        bof3x::Config m = c;
+        bof3x::ConfigSecondRowsDefault(m, modonly);
+        Check(m.second_rows == k.want, "  a cache with a mod's layer only: as read");
+        // the default is not written: a save after it still says not chosen
+        Check(bof3x::ConfigSave(a, h) && (k.named || ReadAll(a).find("# second_rows= not chosen yet") != std::string::npos),
+              "  the start's default is not written as a choice");
+    }
+    std::string why;
+    bof3x::Config sl;
+    Check(bof3x::ConfigSetLine(sl, "second_rows", "1", why) && sl.second_rows && sl.second_rows_named,
+          "--set second_rows=1", why);
+    Check(!bof3x::ConfigSetLine(sl, "second_rows", "maybe", why) && sl.second_rows, "--set second_rows=maybe refused");
+
+    using V = std::vector<std::string>;
+    Check(bof3x::ConfigSourcesTextLanguages({"psx-us", "psx-jp"}) == V{"en-US", "ja-JP"}, "US and Japan discs: two");
+    Check(bof3x::ConfigSourcesTextLanguages({"pc-zh", "psx-us"}) == V{"en-US"}, "the PC game and the US disc: one");
+    Check(bof3x::ConfigSourcesTextLanguages({"psx-jp", "psp-jp"}) == V{"ja-JP"}, "the two Japanese discs: one");
+    Check(bof3x::ConfigSourcesTextLanguages({"psx-eu-en", "psp-eu", "psx-fr", ""}) == V{"en-150", "fr-FR"},
+          "European English twice, French, an unknown row: two");
+
+    // Settings' Row above the text: another held language not built says where to build it
+    const std::wstring game = Temp(L"bof3x_second_rows_game");
+    MakeDirs(game + P(L"\\DAT"));
+    const std::wstring cache = Temp(L"bof3x_second_rows_cache");
+    for (const wchar_t* tag : {L"ja-JP", L"en-US"}) {
+        MakeDirs(cache + P(L"\\loc\\") + tag + P(L"\\dat"));
+        WriteAll(cache + P(L"\\loc\\") + tag + P(L"\\dat\\FIRST.DAT"), "");
+    }
+    const std::vector<bof3x::RubyChoice> c = bof3x::ConfigRubyChoices(game, "ja-JP", cache, cache,
+                                                                       Temp(L"bof3x_second_rows_nohome"));
+    Check(c.size() == 2 && c[1].id == "en-US" &&
+              c[1].why == L"not built: select the second-language rows on Data, Sources, then build",
+          "Row above the text: English not built, the reason names the Sources page's box");
+    Remove(a);
+}
+
 // The launcher's --set (ConfigSetLine; launcher/ui/main.cpp, headless.cpp's until stage P6): a
 // setting changed as its line of bof3x.ini would be, refused when the key is
 // none of the file's or the value is not one it takes; and the text ConfigSave
@@ -3281,7 +3360,91 @@ void TestAchievements() {
     ClearEnv();
 }
 
+// setup's command line and its progress lines (src/launcher/ui/importer_progress.cpp;
+// docs/install-sources.md 4): the two forms, a malformed line, a text that
+// starts with a number, the percent's end and the log's pick.
+void TestImporterProgress() {
+    using bof3x::ui::ImporterLogPick;
+    using bof3x::ui::ImporterProgress;
+    using bof3x::ui::ImporterProgressLine;
+    using bof3x::ui::ImporterProgressStem;
+    const std::vector<std::wstring> args = bof3x::ui::ImporterSetupArgs(L"H", L"", true);
+    Check(args.size() == 6 && args[0] == L"setup" && args[3] == L"--json-progress" && args[4] == L"--permille" &&
+              args[5] == L"--second-rows",
+          "setup --home H --json-progress --permille --second-rows");
+    const std::vector<std::wstring> in_place = bof3x::ui::ImporterSetupArgs(L"H", L"G", false);
+    Check(in_place.size() == 7 && in_place[4] == L"--permille" && in_place[5] == L"--game-in-place" && in_place[6] == L"G",
+          "setup ... --permille --game-in-place G");
+
+    ImporterProgress p;
+    Check(ImporterProgressLine("progress 1 3 412 Building the data cache: language layer en-US, 12 %", true, &p) &&
+              p.done == 1 && p.total == 3 && p.permille == 412 &&
+              p.what == "Building the data cache: language layer en-US, 12 %",
+          "the three-number form", p.what);
+    Check(ImporterProgressLine("progress 3 3 1000 Replacing the previous install", true, &p) && p.permille == 1000 &&
+              p.what == "Replacing the previous install",
+          "permille 1000");
+    p = ImporterProgress{};
+    Check(ImporterProgressLine("progress 2 3 Laying out the game folder with en-US", true, &p) && p.done == 2 &&
+              p.total == 3 && p.permille == -1 && p.what == "Laying out the game folder with en-US",
+          "the two-number form, permille asked: an older importer's line", p.what);
+    Check(ImporterProgressLine("progress 1 3 12 files copied", false, &p) && p.done == 1 && p.total == 3 &&
+              p.permille == -1 && p.what == "12 files copied",
+          "the two-number form, a text that starts with a number", p.what);
+    Check(ImporterProgressLine("progress 1 3 0 12 files copied", true, &p) && p.permille == 0 &&
+              p.what == "12 files copied",
+          "the three-number form, a text that starts with a number", p.what);
+    Check(ImporterProgressLine("progress 1 3", false, &p) && p.what.empty(), "no text");
+    Check(ImporterProgressLine("progress 1 3 500", true, &p) && p.permille == 500 && p.what.empty(), "permille, no text");
+    Check(!ImporterProgressLine("progress 1 3 1001 Too far", true, &p), "a permille over 1000 is malformed");
+    Check(!ImporterProgressLine("progress 1 0 Nothing", true, &p), "total 0 is malformed");
+    Check(!ImporterProgressLine("progress one 3 Text", true, &p), "a word for a number is malformed");
+    Check(!ImporterProgressLine("progress 1", true, &p), "one number is malformed");
+    Check(!ImporterProgressLine("progress -1 3 Text", true, &p), "a sign is malformed");
+    Check(!ImporterProgressLine("progress 1 3x Text", false, &p), "a number run into a word is malformed");
+    Check(!ImporterProgressLine("progress", true, &p) && !ImporterProgressLine("", true, &p), "no numbers");
+    Check(!ImporterProgressLine("done game=G cache=C", true, &p), "a done line is no progress line");
+    Check(!ImporterProgressLine("error The disc is not there.", true, &p), "an error line is no progress line");
+
+    Check(ImporterProgressStem("Building the data cache: the sound, 45 %") == "Building the data cache: the sound",
+          "the stem of a part's line");
+    Check(ImporterProgressStem("Laying out the game folder: 80 %") == "Laying out the game folder",
+          "the stem of a step's text alone");
+    Check(ImporterProgressStem("Building the data cache: language layer en-US, 100 %") ==
+              "Building the data cache: language layer en-US",
+          "100 %");
+    Check(ImporterProgressStem("Laying out the game folder with en-US") == "Laying out the game folder with en-US",
+          "a step's line is its own stem");
+    Check(ImporterProgressStem("Takes about 5 %") == "Takes about 5 %", "a percent with no ', ' or ': ' stays");
+    Check(ImporterProgressStem(" %") == " %" && ImporterProgressStem(": %") == ": %" && ImporterProgressStem("%").size() == 1,
+          "short texts stay");
+
+    ImporterLogPick pick;
+    std::vector<std::string> logged;
+    for (const char* what : {"Building the data cache from PlayStation, USA (several minutes)",
+                             "Building the data cache: checking the sources, 0 %",
+                             "Building the data cache: checking the sources, 51 %",
+                             "Building the data cache: checking the sources, 100 %",
+                             "Building the data cache: the sound, 3 %", "Building the data cache: the sound, 45 %",
+                             "Building the data cache: the sound, 45 %", "",
+                             "Building the data cache: the executable's tables done",
+                             "Laying out the game folder with en-US", "Laying out the game folder: 10 %",
+                             "Laying out the game folder: 80 %"})
+        if (const std::string l = pick.Take(what); !l.empty()) logged.push_back(l);
+    const std::vector<std::string> want = {"Building the data cache from PlayStation, USA (several minutes)",
+                                           "Building the data cache: checking the sources",
+                                           "Building the data cache: the sound",
+                                           "Building the data cache: the executable's tables done",
+                                           "Laying out the game folder with en-US",
+                                           "Laying out the game folder"};
+    std::string got;
+    for (const std::string& l : logged) got += l + " | ";
+    Check(logged == want, "the log takes one line for each part", got);
+}
+
 int main() {
+    std::printf("setup's progress lines (docs/install-sources.md 4)\n");
+    TestImporterProgress();
     std::printf("home defaults (docs/install-sources.md)\n");
     TestHomeDefaults();
     std::printf("the folder a home plays in place (docs/exe-retire-round.md X6)\n");
@@ -3338,6 +3501,8 @@ int main() {
     TestCacheCodePage();
     std::printf("the row above the text (docs/mods.md)\n");
     TestRuby();
+    std::printf("the second-language rows' build box (second_rows=, DIV-0156)\n");
+    TestSecondRows();
     std::printf("the function keys (fkey., fpad., BOF3X_FKEYS)\n");
     TestFnKeys();
     std::printf("achievements= (IDEAS I76)\n");

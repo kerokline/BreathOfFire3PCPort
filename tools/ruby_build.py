@@ -1861,7 +1861,8 @@ def cmd_second(args):
     written = set()
     longest = (0, "")
     kinds = {"area": collections.Counter(), "pool": collections.Counter()}
-    for name in names:
+    for k, name in enumerate(names):
+        build_reuse.progress("rows", k, len(names))       # a setup's progress: the pair it runs (player_sources)
         mblocks = src.blocks(args.lang, name) or {}
         sblocks = src.blocks(args.over, name) or {}
         bblocks = src.blocks("base", name) or {}
@@ -2031,7 +2032,8 @@ def cmd_furigana(args):
     written = set()
     kinds = {"area": collections.Counter(), "pool": collections.Counter()}
     distinct = {"area": (set(), set()), "pool": (set(), set())}   # by bytes, across blocks
-    for name in names:
+    for k, name in enumerate(names):
+        build_reuse.progress("mod", k, len(names))       # a setup's progress: the mod it builds (player_sources)
         chunks = []
         for label, tag, half, block in src.blocks(name):
             totals["blocks"] += 1

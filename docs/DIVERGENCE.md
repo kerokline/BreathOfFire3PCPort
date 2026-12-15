@@ -12636,8 +12636,33 @@ designed in rather than bolted on.
   pages with the name on its own row and the arrow on the first
   (`opening_en-US_over_ja-JP_rows_kept.png` in
   `C:\Users\kerok\bof3x-runs\rr_nr\sheets\`).
+- **Amended 2026-12-14 (the Android install round, unit I1-r): the layers
+  are built only when the player asks.** The owner: "since the reading rows
+  take a while, can we make them optional on the build screen instead of on
+  by default? and then grey out the option in the menu if it has not been
+  built?" **What changes:** `importer.py setup` builds the pairs only with
+  `--second-rows`; without it no pair is built and no
+  `ruby-<second>-<main>` layer of the previous cache is kept. The launcher's
+  Sources page (Data, Sources...) has a check box, "Build second-language rows
+  (takes more time)", `second_rows=0|1` in `bof3x.ini`, **off by
+  default**, grey when the sources hold fewer than two text languages; an ini
+  with no `second_rows=` line is on when the home's cache already holds such
+  a layer, so an install built before this change keeps its rows at its next
+  build. Ticking it turns `ruby_ui=` on (Settings shows the Row above the
+  text box). On Settings a held language whose layer is not built stays
+  listed, grey, "not built: select the second-language rows on Data,
+  Sources, then build". `--prepare` (RecompLauncher's setup) follows the
+  same ini rule; the Android app's setup gives no switch. **Why:** since the
+  one-process change of the same day the builders run one after another, and
+  twenty pairs (five languages) took about two minutes of a setup that most
+  players do not use. What a built layer draws is unchanged. **Verification:**
+  [`reading-row-second.md`](reading-row-second.md) 5a (the same files with
+  the switch as before it; without, the same less the layers and their
+  records); `config_tests` (the ini line, the default from the cache, the
+  grey's languages, the reason).
 - **Reversible?** Off by default (*Row above the text: None*); F4 and
-  `BOF3X_ORIGINAL=MsgBox_Step` as DIV-0155.
+  `BOF3X_ORIGINAL=MsgBox_Step` as DIV-0155. Not built by default since
+  2026-12-14 (the amendment above).
 - **Switch:** ini:ruby= - the launcher's Row above the text: None, as DIV-0155
 - **Default:** off
 - **Player:** yes - a launcher key

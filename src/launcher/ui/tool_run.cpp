@@ -452,31 +452,14 @@ std::vector<std::wstring> ImporterRemoveArgs(const std::wstring& home, const std
     return {L"sources", L"--home", home, L"remove", path};
 }
 
-std::vector<std::wstring> ImporterSetupArgs(const std::wstring& home, const std::wstring& in_place) {
-    std::vector<std::wstring> args = {L"setup", L"--home", home, L"--json-progress"};
-    if (!in_place.empty()) {
-        args.push_back(L"--game-in-place");
-        args.push_back(in_place);
-    }
-    return args;
-}
+// ImporterSetupArgs and the reading of setup's lines: importer_progress.cpp,
+// with no call past the standard library (tools/launcher_host's tests link it).
 
 std::vector<std::wstring> ImporterIdentifyArgs(const std::wstring& home, const std::wstring& path) {
     return {L"identify", L"--json", L"--home", home, path};
 }
 
 std::vector<std::wstring> ImporterStaleArgs(const std::wstring& home) { return {L"stale", L"--home", home}; }
-
-bool ImporterProgressLine(const std::string& line, ImporterProgress* out) {
-    if (line.compare(0, 9, "progress ") != 0) return false;
-    unsigned done = 0, total = 0;
-    int used = 0;
-    if (std::sscanf(line.c_str() + 9, "%u %u %n", &done, &total, &used) < 2 || total == 0) return false;
-    out->done = done;
-    out->total = total;
-    out->what = line.substr(9 + static_cast<std::size_t>(used));
-    return true;
-}
 
 // ---- To its end ---------------------------------------------------------------
 

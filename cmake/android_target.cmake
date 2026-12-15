@@ -154,4 +154,6 @@ endif()
 if(BOF3X_ANDROID_MAIN STREQUAL "game")
   # The game (wave N2): cmake/android_game.cmake.
   include("${CMAKE_CURRENT_LIST_DIR}/android_game.cmake")
+  # The importer's interpreter, for Bof3xSetup's setup process (docs/android-install-round.md, I1-i).
+  include("${CMAKE_CURRENT_LIST_DIR}/android_python.cmake")
 endif()

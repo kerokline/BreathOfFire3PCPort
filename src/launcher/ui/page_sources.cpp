@@ -33,6 +33,7 @@
 namespace bof3x::ui {
 
 const char kRebuildTitle[] = "Breath of Fire III - the install is out of date";
+const char kSecondRowsBox[] = "Build second-language rows (takes more time)";
 
 namespace {
 
@@ -66,6 +67,7 @@ struct State {
     bool asking_stop = false;   // the Stop question is open
     std::vector<std::wstring> paths;   // the list's, in order
     std::vector<std::string> rows;
+    std::vector<std::string> builds;   // each listed source's build id (fixtures.toml), for the rows' box
     int sel = -1;
     // A game folder with no image, to set up in place: added once the list is
     // read, unless listed already; `in_place` is it once it is a listed
@@ -75,6 +77,7 @@ struct State {
     std::wstring in_place;
     std::string intro, home_line, ffnote, path, status, log;
     unsigned done = 0, total = 100;   // the progress bar's place and range (a Win32 bar starts at 0 of 100)
+    ImporterLogPick picked;           // the build's progress lines the log took
 };
 State g_s;
 ToolRun g_run;
@@ -107,17 +110,20 @@ bool Start(State& s, Job job, const std::vector<std::wstring>& args) {
 void StartList(State& s) {
     s.rows.clear();
     s.paths.clear();
+    s.builds.clear();
     s.sel = -1;
     Start(s, kList, ImporterListArgs(s.home));
 }
 
 void StartSetup(State& s) {
     s.done = 0;
+    s.picked = ImporterLogPick{};
     s.status = "Building the install...";
     Log(s, "Building the install in " + Utf8Of(s.home) + "...");
     // A PC folder set up in place: the importer builds the home's cache from the
     // sources and lays out no game folder; the folder is the game folder still.
-    Start(s, kSetup, ImporterSetupArgs(s.home, s.in_place));
+    // The second-language rows only when the box asks (second_rows=).
+    Start(s, kSetup, ImporterSetupArgs(s.home, s.in_place, s.p->cfg->second_rows));
 }
 
 std::string Trimmed(const std::string& text) {
@@ -154,6 +160,7 @@ void OnLine(State& s, Job job, const std::string& line) {
         if (!JsonTrue(line, "ok")) row = "[problem] " + row;
         s.rows.push_back(row);
         s.paths.push_back(WideOf(path));
+        s.builds.push_back(JsonString(line, "build"));
         return;
     }
     if (job == kAdd && IsJsonObject(line)) {
@@ -167,11 +174,20 @@ void OnLine(State& s, Job job, const std::string& line) {
         else Log(s, "Not added: " + path + ": " + (problem.empty() ? std::string("this release is not known.") : problem));
         return;
     }
-    if (ImporterProgress step; job == kSetup && ImporterProgressLine(line, &step)) {
-        s.total = step.total;
-        s.done = step.done;
+    if (ImporterProgress step; job == kSetup && ImporterProgressLine(line, true, &step)) {
+        // The bar: the whole setup's part done (--permille), else the step's
+        // place (an importer that gives no permille). The status has the
+        // step and the line's text, its part's percent too; the log has a
+        // line for each part only (ImporterLogPick).
+        if (step.permille >= 0) {
+            s.total = 1000;
+            s.done = static_cast<unsigned>(step.permille);
+        } else {
+            s.total = step.total;
+            s.done = step.done;
+        }
         s.status = "Step " + std::to_string(step.done) + " of " + std::to_string(step.total) + ": " + step.what;
-        Log(s, step.what);
+        if (const std::string logged = s.picked.Take(step.what); !logged.empty()) Log(s, logged);
         return;
     }
     if (job == kSetup && line.compare(0, 6, "error ") == 0) {
@@ -248,6 +264,25 @@ void OnDone(State& s, Job job, std::uint32_t code) {
     default:
         return;
     }
+}
+
+// The second-language rows' box changed (DIV-0156 as amended 2026-12-14):
+// second_rows= is the player's choice from now on. On, Settings shows the Row
+// above the text box (ruby_ui=), as the add of a reading-row mod does on Mods,
+// so the rows the next build makes can be chosen. Kept in the settings, saved
+// on any way out.
+void SecondRows(State& s, bool on) {
+    Config& cfg = *s.p->cfg;
+    cfg.second_rows = on;
+    cfg.second_rows_named = true;
+    if (on) {
+        s.p->ruby_ui = true;
+        cfg.ruby_ui = true;
+        cfg.ruby_ui_named = true;
+    }
+    s.p->applied = true;
+    s.status = on ? "The next build makes the second-language rows. To make them now, select Build the install."
+                  : "The next build does not make the second-language rows.";
 }
 
 // Close, or Stop while a child runs (the Win32 page's IDCANCEL).
@@ -349,6 +384,16 @@ void SourcesPage(Pages& p) {
     Place(0, Dy(106));
     Size(Dx(346));
     Label(s.ffnote.c_str());
+    // The second-language rows (the owner's call of 2026-12-14): off by
+    // default, as they make a build with many languages much longer. Grey
+    // with fewer than two text languages among the sources: no pair to build.
+    Place(0, Dy(124));
+    Size(Dx(180));
+    if (!runnable) Grey(why);
+    else if (ConfigSourcesTextLanguages(s.builds).size() < 2)
+        Grey("The rows need two or more text languages. Add a disc of a different language.");
+    if (bool on = p.cfg->second_rows; Check(kSecondRowsBox, &on)) SecondRows(s, on);
+
     Place(Dx(184), Dy(123));
     Size(Dx(76), Dy(14));
     if (!idle) Grey("The importer is running.");
@@ -400,6 +445,9 @@ std::string SourcesText() {
     const State& s = g_s;
     std::string out = "intro: " + s.intro + "\n" + s.home_line + "\n" + s.ffnote + "\n";
     for (std::size_t i = 0; i < s.rows.size(); ++i) out += "source " + std::to_string(i) + ": " + s.rows[i] + "\n";
+    if (s.p && s.p->cfg)
+        out += std::string("second-language rows: ") + (s.p->cfg->second_rows ? "on" : "off") + ", " +
+               std::to_string(ConfigSourcesTextLanguages(s.builds).size()) + " text language(s) among the sources\n";
     out += "status: " + s.status + "\n";
     out += "progress: " + std::to_string(s.done) + " of " + std::to_string(s.total) + "\n";
     std::size_t from = 0;

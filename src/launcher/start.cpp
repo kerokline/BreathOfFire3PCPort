@@ -225,6 +225,9 @@ StartSetUp StartReadSettings(const std::wstring& ini, const std::wstring& game_d
     // An ini without ruby_ui= (older than the toggle): on when a
     // reading-row mod is installed (docs/launcher-settings.md 2a, Extra).
     ConfigRubyUiDefault(cfg, HomeDir());
+    // An ini without second_rows=: on when the home's cache holds the
+    // second-language rows, so the next build keeps them (DIV-0156 as amended 2026-12-14).
+    ConfigSecondRowsDefault(cfg, HomeCacheDefault());
     if (!ConfigCheckEnvironmentLanguage(why)) StartDie(StartWide(why));
     // What the Sources page sets up first (StartSetUpFor, docs/exe-retire-round.md
     // X3): no install at all - no game folder (InstallGameFolder), no cache, no

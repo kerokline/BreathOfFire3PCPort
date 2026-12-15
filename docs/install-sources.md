@@ -85,7 +85,7 @@ warning on stderr) is shown in a log box.
 | `sources --home H list --json` | one identify-shaped object a line, in list order; `ok` false and a `problem` when the path is gone | 0 |
 | `sources --home H add PATH --json` | one identify-shaped object (the stored, absolute path when added); for a folder that is not the PC game's, a line `Found N possible sources in PATH...`, an object for each, and `Added A of the N found.` | 0 added (any, for a folder), 1 refused |
 | `sources --home H remove PATH` | `removed: PATH` or `not in the list: PATH` | 0 / 1 |
-| `setup --home H --json-progress [--ffmpeg EXE]` | `progress <done> <total> <text>` lines, then `done game=<path> cache=<path>`, or `error <sentence>` | 0 / 1 |
+| `setup --home H --json-progress [--permille] [--ffmpeg EXE] [--second-rows]` (`--second-rows` since 2026-12-14: also the second-language reading-row layers, [`reading-row-second.md`](reading-row-second.md) 5; the Sources page's box, `second_rows=`) | `progress <done> <total> <text>` lines (with `--permille`, `progress <done> <total> <permille> <text>`), then `done game=<path> cache=<path>`, or `error <sentence>` | 0 / 1 |
 
 The object: `{"path", "ok", "build", "kind", "label", "problem"}` - `build` a
 `fixtures.toml` id or null, `kind` one of `pc-exe`, `pc-folder`, `psx`, `psp`
@@ -116,6 +116,115 @@ why on its own line. Nothing in the folder is changed.
 cache builds (each language layer, the movie's conversion) and warnings as
 `progress` lines that do not advance (a long path; no ffmpeg, naming the
 link). Every line is flushed.
+
+**Progress inside a step (2026-12-14, the Android install round, unit
+I1-m).** Before, the first step of a disc's setup held one line for 98 % of
+the time: 67 to 114 s with no line. Now each long part of a step says how
+far it is, in lines of the same form:
+
+    progress <done> <total> <step's short text>: <part>, <N> %
+    progress 1 3 Building the data cache: the sound, 45 %
+    progress 1 3 Building the data cache: language layer en-US, 12 %
+    progress 2 3 Laying out the game folder: 80 %
+
+- `<done>` and `<total>` are the step's, as in the step's own line before
+  it; the short text is the step's line without its detail ("Building the
+  data cache", "Laying out the game folder", "Unpacking the .zip",
+  "Building the mods", "Building the second-language rows"). `<part>` is
+  one of: checking the sources, the game files, the sound, the music, the
+  executable's tables, language layer `<tag>`, a mod's name; with none
+  (`<text>: <N> %`) for the lay-out, the unpacking and the second-language
+  rows. `N` is that part's percent and never goes down.
+- `N` comes from work done against a total known before the part starts:
+  bytes hashed (checking the sources) or unpacked, containers written (the
+  game files, the lay-out), sectors read and clips made (the sound), songs
+  and banks (the music), modules read and stages ended (the executable's
+  tables), containers read and the place in START.EMI searched (a language
+  layer), files of each pair (the second-language rows), mods started and
+  ended. The tools say it through `build_reuse.progress(part, done,
+  total)` ([`install-staleness.md`](install-staleness.md) section 6);
+  setup (`player_sources._Lines`) makes the lines. A part's report after a
+  later part has reported is not said (a mod's build runs the language
+  builder again).
+- **When:** a line when a part starts; one when its percent changes, but
+  not within 1 s of the last line; the same line again after 1.5 s while
+  the part works; never two within 0.1 s. Only with `--json-progress`: the
+  console has the build's own lines.
+- **For a reader that does not know them nothing is new:** the lines are
+  `progress` lines with the step's numbers. A launcher before unit I1-l
+  showed each as it shows a step's line ("Step 1 of 3: Building the data
+  cache: the sound, 45 %") and added each to the Sources page's log: about
+  one line a second (section 6.3 counts them). What the launcher does with
+  them now is below.
+
+**`--permille`** (new; a reader that does not give it gets the lines above
+unchanged): every `progress` line, a step's own too, carries a third
+number after `<total>`: the part of the whole setup done, in thousandths,
+0 to 1000, never lower than on the line before.
+
+    progress 1 3 412 Building the data cache: language layer en-US, 12 %
+
+It is the parts' percents weighted by their share of a first setup's time
+on the desktop (`player_sources.PARTS`, from the times of section 6.3) in
+the order the setup runs them. A part this setup runs without a weight (a
+PC source's copy, a PSP disc's sound) does not move it, and a part taken
+from the previous cache moves it at once; the `done` line means 1000. A
+reader that gives `--permille` reads three numbers, then the text.
+
+**What the launcher does with them (2026-12-15, the Android install
+round, unit I1-l).** `src/launcher/ui/importer_progress.cpp` (declared in
+`ui/tool_run.h`; the standard library only, so `tools/launcher_host`'s
+`config_tests` link it):
+
+- `ImporterSetupArgs` gives `setup --home H --json-progress --permille`.
+  The importer is the release's own, beside the launcher (`FindRuntime`),
+  so it takes the flag; an importer before I1-m refuses it (argparse) and
+  the build stops - only a launcher run against an older source checkout
+  meets that.
+- `ImporterProgressLine(line, permille, &p)` reads the numbers by hand,
+  digits each and a space after: with `permille` true a third number,
+  0 to 1000, goes to `ImporterProgress::permille` and `what` is the text
+  after it; a line with no third number (an older importer's) is read as
+  two numbers and a text, `permille` -1. A third number over 1000, a
+  sign, a word in place of a number, `total` 0 or one number alone is no
+  progress line. With `permille` false the text is everything after the
+  second number, a number at its start too ("12 files copied").
+- `ImporterProgressStem` takes the ", N %" (after a part's words) or
+  ": N %" (after the step's short text alone) off a text; any other text
+  is itself. `ImporterLogPick::Take` gives a text's stem when it differs
+  from the last stem it gave, else nothing.
+- **The Sources page** (`page_sources.cpp`, the `kSetup` branch) draws its
+  bar from `permille / 1000` (from `done / total` on a line without one),
+  keeps its status "Step <done> of <total>: <what>", the part and its
+  percent included ("Step 1 of 3: Building the data cache: the sound,
+  24 %"), and adds to its log the stem `ImporterLogPick` gives: the step's
+  lines as before and one line for each part, with no percent.
+- **`--prepare`** (`prepare.cpp`) places the build's lines at `kChecked +
+  (kBuilt - kChecked) * permille / 1000` (`... * done / total` without
+  one) and says a line (and `setup.log` keeps it) only for the stem
+  `ImporterLogPick` gives, its text the stem. A line not said still moves
+  the place and the text of the next line said; the keep-alive after 60 s
+  says the place then and the importer's last text, its percent included.
+  The lines stay `progress <0..1> <text>`, never lower than the one before.
+
+**Measured (2026-12-15, the desktop, the i686 build, the US PlayStation
+`.cue` into new homes under `D:\bof3x-runs\i1\l\homes`).** The importer
+alone (`setup --json-progress --permille`): 53 `progress` lines in the
+build. The Sources page (`--check --script "open data; press Sources...;
+...; set ##path=<cue>; press Add; rest 8; shot ...; report sources; ..."`):
+its log took 12 of them - the step's five lines and the seven parts
+(checking the sources, the game files, the sound, the music, the
+executable's tables, language layer en-US, the lay-out) - and its reports
+mid-build read "Step 1 of 3: Building the data cache: the game files,
+37 %" at 95 of 1000, "... the sound, 24 %" at 343, "... the sound, 65 %"
+at 548, "... language layer en-US, 0 %" at 870. `--prepare --copy=<cue>`:
+18 lines in 56 s, exit 0, the build's at 0.050, 0.050, 0.067 (the game
+files), 0.254 (the sound), 0.714 (the music), 0.748 and 0.850 (the
+executable's tables), 0.850 and 0.935 (language layer en-US), 0.935 twice
+(the lay-out), 0.970; again on the same home, `progress 1 Already built`
+in 1.4 s. **Not seen:** the keep-alive's new text (no 60 s gap in these
+builds), RecompLauncher's screen with the new places, the Android build's
+page (the brief's: no device).
 
 ### 4.1 What is a source, and the answers
 
@@ -496,6 +605,103 @@ downloads cached.
 - **The launcher's paths:** `<launcher dir>\runtime\python\python.exe` and
   `<launcher dir>\runtime\tools\importer.py`.
 
+### 6.2 Memory (2026-12-14)
+
+A setup and `sources add` peaked at about 280 MB, because every file of a
+disc was read whole to be hashed (the identification of `add`, and
+`importer.identify` at a setup's start): `psx_disc.Disc.extent` held up to
+three copies of the largest file (`S_XA00.STR`, 82.8 MB). And the sound step
+held every raw sector of the three XA streams (140 MB) to write the clips of
+two of them and 11 jingles of the third. Now (the Android install round,
+[`android-install-round.md`](android-install-round.md), unit I1-m):
+
+- `Disc.pieces(lba, size)` reads a file as pieces of at most `RUN` (256)
+  sectors, sector by sector as before; `Disc.sha256(name)` hashes a file
+  from its pieces; `region_diff.tree_hashes` (the per-file manifest) and
+  `player_sources.identify_disc` hash that way, and `lay_out_pc` copies the
+  PC CD's files that way. `extent` joins the pieces (two copies of a file,
+  no longer three).
+- `xa.disc_clips(path, names, lazy)` reads only the streams asked for;
+  `xa.build` asks for the two its clips come from, `xa.jingles` for
+  `S_XA00.STR` alone and lazily: a channel is a list of sector numbers, a
+  sector read as its clip takes it (11 clips; a CHD's hunks of them are
+  decoded again, and the US CHD's sound step took 31.9 s against 38.2 s
+  before, on a loaded machine: not slower).
+
+The same bytes out: every data file of `game\` and `cache\` equal by sha256
+on the gate's jobs; `cache\build-keys` records differ by the changed
+functions alone.
+
+Measured on the desktop (CPython 3.13.9, Windows' peak working set of the
+one process; another unit's setups and an emulator ran at the same time):
+
+| | Before | After |
+|---|---|---|
+| `sources add`, US `.cue` | 280 MB | 48 MB |
+| `sources add`, US `.chd` | 282 MB | 49 MB |
+| `setup`, US `.cue` | 283 MB | 157 MB |
+| `setup`, US `.chd` | 287 MB | 166 MB |
+| `setup`, US + Japan `.cue` | 283 MB | 160 MB |
+
+By step (US `.cue`, the largest resident size sampled each 10 ms in the
+setup's process): the base step 121 to 107 MB, the sound 161 to 108 MB,
+`loc_build` 114 and 113 MB. **What is left:** the executable's tables, 159
+and 152 MB, now the peak - `exe_tables.disc_image` holds every overlay
+section of the disc (`exe_twins.sources`) and a list of 638,976 owners, one
+for each byte of the image; and about 100 MB that the process holds between
+steps (the modules, the interpreter's freed and kept memory). A
+disc-patch mod's build (the Definitive Edition, `disc_patch_build`) peaks
+at 956 MB: it is not a first setup, and it is not changed here.
+
+### 6.3 Progress lines and the labels' search (2026-12-14)
+
+Section 4 states the lines. Measured on the desktop as section 6.2 (the
+machine loaded by another unit; `--json-progress`, the gate's jobs):
+
+| Setup | Before: lines, longest gap, time | After: lines, longest gap, time |
+|---|---|---|
+| US `.cue` | 6, 113.9 s, 169 s | 55, 2.6 s, 55 s |
+| US `.chd` | 6, 111.1 s, 223 s | 83, 4.2 s, 93 s |
+| US + Japan `.cue` | 9, 62.4 s, 191 s | 93, 2.5 s, 96 s |
+| Japan `.cue` + the furigana mod | 9, -, 106 s | 72, 10.4 s, 80 s |
+| US `.cue` + the Definitive Edition | 24, -, 189 s | 86, 17.9 s, 104 s |
+
+The gaps over 2 s that are left: the end of a measured step (its record:
+the tools' modules loaded again and its files hashed, 2 to 4 s from a
+CHD), `exe_tables.write_exe` (2.5 s), and the stages of a disc-patch mod's
+build (the patch applied, the discs compared, the text built: 7 to 18 s),
+which say their own lines between them.
+
+**The labels' search.** Half of a disc's setup went to one loop:
+`loc_build.convert_labels` looks for the PC's ten formation records in
+START.EMI at each place the first record's pairs are found, and at each
+place it built the anchors' bytes again (`anchor`, which builds its table
+of pieces and walks a disc image's ranges each call). The loop now takes
+the two anchors' bytes (or, where an image does not carry them, their
+hashes, as `find_anchor` and `same_anchor` did) once: a language layer from
+a disc takes about 4 s in place of about 60 s, with the same bytes out.
+
+### 6.4 No temporary file outside the home (2026-12-15)
+
+A setup's measured steps named their tool runs' records in a file of
+`tempfile.mkstemp` (one a step, in the system's temporary folder); since
+the runs are in the setup's own process (install-staleness section 6) the
+records are held in memory (`build_reuse._Runs`). A `.zip` source is
+unpacked under `<home>\cache\tmp` (`bof3x_home.tmp_dir`, as before; only
+`identify` without `--home` and outside an install uses the system's
+folder). Measured with an audit hook on every write, folder and rename in
+the process (`sources add`, then `setup --json-progress`), with `TEMP`,
+`TMP` and `TMPDIR` naming a folder that does not exist:
+
+| Source | Before (3753ae32) | After |
+|---|---|---|
+| US `.cue` | 9 record files made, written and removed in the user's `AppData\Local\Temp` (where `tempfile` falls back when the three name no folder), after 3 tries in the missing folder and a probe file | none |
+| US `.chd` | - | none |
+| US `.zip` (the `.cue` and `.bin` in it) | - | none |
+
+Each setup ended with code 0 and the same files. So a setup needs no
+`TMPDIR`: the Android host's `<home>/.bof3x-tmp` is not used by it.
+
 ## 7. Not done
 
 - The C++ importer (IDEAS I40) and a CSO reader (I41; the CHD reader is section 4.3).
@@ -581,6 +787,9 @@ selftest` gave 0 errors. No `setup` was run: that needs game data.
   links to ffmpeg's builds for this system.
 - External programs: ffmpeg (`--ffmpeg`, then `BOF3X_FFMPEG`, then the
   `PATH` by `shutil.which`); the player's font upscaler command
-  (`loc_build.py`, split by `shlex` in POSIX mode off Windows); every other
-  child process is `sys.executable` running one of our scripts. `.7z` is read
+  (`loc_build.py`, split by `shlex` in POSIX mode off Windows). No other
+  program is started: our own scripts, which a setup once started as child
+  Pythons, run in the setup's own process since 2026-12-14
+  (`build_reuse.run_tool`, [`install-staleness.md`](install-staleness.md)
+  6; an Android app has no Python program to start). `.7z` is read
   by `sevenzip.py` in Python, and no 7-Zip program is started.

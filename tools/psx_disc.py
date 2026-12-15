@@ -13,6 +13,7 @@ Extracted files are game data: scratch or analysis/ only, never committed
 (CLAUDE.md rule 1).
 """
 import argparse
+import hashlib
 import os
 import re
 import struct
@@ -21,7 +22,13 @@ import sys
 import chd
 
 RAW, USER, USER_OFF = 2352, 2048, 24
+RUN = 256                   # sectors in one piece of Disc.pieces: 512 KB
 SYNC = b"\x00" + b"\xff" * 10 + b"\x00"
+
+
+class Incomplete(SystemExit):
+    """A read past the end of the image: the file is cut short (or its file
+    system is damaged). Its text is one sentence that names the file."""
 
 
 class Disc:
@@ -32,6 +39,7 @@ class Disc:
             if not m:
                 raise SystemExit("%s: no BINARY FILE line" % path)
             path = os.path.join(os.path.dirname(os.path.abspath(path)), m.group(1))
+        self.path = path
         if path.lower().endswith(".chd") or chd.is_chd(path):
             try:
                 self.f = chd.open_image(path)       # the image the CHD was made from, as a file
@@ -43,27 +51,48 @@ class Disc:
             self.size = os.path.getsize(path)
         self.f.seek(16 * RAW)
         self.raw = self.f.read(12) == SYNC
-        if self.sector(16)[1:6] != b"CD001":
+        try:
+            pvd = self.sector(16)
+        except Incomplete:              # shorter than 17 sectors: no file system at all
+            pvd = b""
+        if pvd[1:6] != b"CD001":
             raise SystemExit("%s: no ISO9660 volume descriptor at LBA 16" % path)
         self.files = {}
-        root = self.sector(16)[156:190]
+        self._dirs = set()
+        root = pvd[156:190]
         self._walk(struct.unpack_from("<I", root, 2)[0], struct.unpack_from("<I", root, 10)[0], "")
 
     def sector(self, lba):
+        """The 2048 user bytes of sector `lba`; Incomplete past the image's end."""
         if self.raw:
             self.f.seek(lba * RAW + USER_OFF)
         else:
             self.f.seek(lba * USER)
-        return self.f.read(USER)
+        got = self.f.read(USER)          # a CHD cut short raises chd.ChdError, its own sentence
+        if len(got) != USER:
+            raise Incomplete("%s is not complete: the file stops before the data that its file system points to."
+                             % os.path.basename(self.path))
+        return got
+
+    def pieces(self, lba, size):
+        """The `size` bytes from sector `lba` on, in order, in pieces of at most
+        RUN sectors' user bytes: a file read without holding it whole (a hash
+        of an 80 MB movie). Read sector by sector, as `sector` reads them."""
+        while size > 0:
+            n = min(RUN, -(-size // USER))
+            piece = b"".join([self.sector(lba + i) for i in range(n)])
+            if len(piece) > size:
+                piece = piece[:size]
+            yield piece
+            lba, size = lba + n, size - len(piece)
 
     def extent(self, lba, size):
-        out = bytearray()
-        while len(out) < size:
-            out += self.sector(lba)
-            lba += 1
-        return bytes(out[:size])
+        return b"".join(list(self.pieces(lba, size)))
 
     def _walk(self, lba, size, prefix):
+        if lba in self._dirs:      # a damaged tree: a folder inside itself, which would recurse without end
+            raise SystemExit("%s: the file system holds a folder inside itself" % self.path)
+        self._dirs.add(lba)
         d, pos = self.extent(lba, size), 0
         while pos < len(d):
             n = d[pos]
@@ -85,6 +114,14 @@ class Disc:
     def read(self, name):
         lba, size = self.files[name.upper().replace("\\", "/")]
         return self.extent(lba, size)
+
+    def sha256(self, name):
+        """(size, sha256 hex) of file `name`, read in pieces (`pieces`)."""
+        lba, size = self.files[name.upper().replace("\\", "/")]
+        h = hashlib.sha256()
+        for piece in self.pieces(lba, size):
+            h.update(piece)
+        return size, h.hexdigest()
 
     def find(self, basename):
         """Full paths whose last component is basename (case-insensitive)."""

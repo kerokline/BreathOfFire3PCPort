@@ -14,7 +14,9 @@
 //    -S stops a running copy first: the activity is singleInstance, so without
 //    it a second start goes to the running game and its extra is not read.
 //
-// 2. The import (Bof3xImport; the owner's call of 2026-12-08). In the game's
+// 2. The import (Bof3xImport; the owner's call of 2026-12-08), and its
+//    second road, the install made here from a disc file (Bof3xDiscRoad;
+//    docs/android-install-round.md, unit I1-u). In the game's
 //    flavour (the resource bof3x_import, android/app/build.gradle), a start
 //    with no run whose home holds no install shows the import's screen in
 //    place of SDL's surface, so SDL_main waits; after the copy SDL's layout is
@@ -137,6 +139,27 @@ public class Bof3xActivity extends SDLActivity {
         }
         File partial = new File(home, Bof3xImport.PARTIAL);
         String why = Bof3xImport.noInstall(home);
+        if (why == null && Bof3xDiscRoad.marked(home)) {
+            // The second road was cut after the setup made the install: its
+            // copy of the disc and its mark are deleted; the game starts.
+            new Thread(() -> {
+                try {
+                    Bof3xDiscRoad.recover(this, home);
+                } catch (IOException | Bof3xDisc.Stop e) {
+                    Log.e(Bof3xImport.TAG, "the second road's leftovers cannot be deleted", e);
+                }
+            }, "bof3x-disc-recover").start();
+        } else if (!Bof3xDiscRoad.marked(home)) {
+            // A copy of a disc with no mark (none is made so; a copy of an
+            // older build): deleted.
+            new Thread(() -> {
+                try {
+                    Bof3xDisc.cleanAtStart(home);
+                } catch (Bof3xDisc.Stop e) {
+                    Log.e(Bof3xImport.TAG, "the disc copy cannot be deleted", e);
+                }
+            }, "bof3x-disc-clean").start();
+        }
         if (why == null) {
             if (partial.exists()) {
                 // An import was cut after its last move: what is left is not used.
@@ -187,7 +210,7 @@ public class Bof3xActivity extends SDLActivity {
     private void showImport(String why) {
         Log.i(Bof3xImport.TAG, "no install in the home: " + why);
         mImport = new Bof3xImport(this, mHome);
-        mImport.show(new File(mHome, Bof3xImport.PARTIAL).exists());
+        mImport.show(new File(mHome, Bof3xImport.PARTIAL).exists(), Bof3xDiscRoad.marked(mHome));
     }
 
     /** The settings screen of the shortcut ends: the game, or the import's screen when the home has no install. */
@@ -261,7 +284,20 @@ public class Bof3xActivity extends SDLActivity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == Bof3xImport.PICK_REQUEST && mImport != null) {
             mImport.picked(resultCode, data);
+        } else if (requestCode == Bof3xDisc.PICK_REQUEST && mImport != null) {
+            mImport.discPicked(resultCode, data);
         }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        if (requestCode == Bof3xImport.NOTIFY_REQUEST) {
+            // The import's own question (the notification permission): not SDL's, so not passed on.
+            boolean granted = grantResults.length > 0 && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            Log.i(Bof3xImport.TAG, "the notification permission is " + (granted ? "granted" : "refused"));
+            return;
+        }
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
     @Override

@@ -173,7 +173,7 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    play of 2026-12-09 covers it; **(b)** without the owner: the ten routes under `BOF3X_D3D11=OFF` on Linux against
    the Linux references (N0-d); a CI step for `BOF3X_D3D11=OFF` and one for the Android list's `--check`; an Android
    host for `tools/input_run.py`; the routes and takes again on an APK of the tip; **(e)** the install made on the device: staged 2026-12-14 as
-   [`android-install-round.md`](android-install-round.md) (IDEAS I81), nothing built, its wave I0 first; **(c)** the player's page, not
+   [`android-install-round.md`](android-install-round.md) (IDEAS I81); **waves I1 and I2 ran on 2026-12-15 on the unpushed branch `android-install/round`** (its sections 9 and 10: the app makes the install from one picked PlayStation disc file, on the Switch in 13 min from a `.bin` and 25 from a `.chd`, every data file as the desktop's, and the ten routes hold on it; open: the bar's weights, a `Sound_Tick` hitch on the Switch, the swap window, calls 6 and 10); **its wave I0 ran on 2026-12-14** (its section 8: python.org's CPython 3.14 in a probe app made the US install in the emulator, every data file as the desktop's; one process gives the same install on the desktop; the picked file must be copied into the home), units I0-a (the Pi) and I0-r (the Switch, the owner's) not run, calls 1, 9 and 10 with the owner, wave I1 next; **(c)** the player's page, not
    written (3, wave N3); **(d)** Android cloud saves (IDEAS I78): our own save door is built and in `main`
    (PR #368; DIV-0259, item 0), from a description of RecompLauncher's client
    ([`android-save-door.md`](android-save-door.md)), **never from their GPL-3.0 `RecompSaveDoor.java`** (I78 "Not
