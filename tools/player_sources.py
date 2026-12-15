@@ -472,12 +472,51 @@ def _whole_file_match(z, info):
     return next(((b, name) for b, name, art in cands if art["sha256"] == h), None)
 
 
-def unpack_zip(path, tmp):
+class _Counted:
+    """A zip member open for reading that tells build_reuse.progress the
+    bytes read so far, of `of` (_CountingZip)."""
+
+    def __init__(self, f, z):
+        self.f, self.z = f, z
+
+    def read(self, n=-1):
+        b = self.f.read(n)
+        if b:
+            import build_reuse
+            self.z.done += len(b)
+            build_reuse.progress(self.z.part, self.z.done, self.z.of)
+        return b
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.f.close()
+        return False
+
+    def __getattr__(self, k):
+        return getattr(self.f, k)
+
+
+class _CountingZip(zipfile.ZipFile):
+    """A ZipFile whose extract and extractall say how far they are: `part`
+    (a key of setup's PARTS, or None for nothing said), `of` the bytes the
+    caller will extract."""
+
+    part, of, done = None, 0, 0
+
+    def open(self, name, mode="r", pwd=None, **kw):
+        f = super().open(name, mode, pwd, **kw)
+        return _Counted(f, self) if mode == "r" and self.part else f
+
+
+def unpack_zip(path, tmp, part=None):
     """Unpack what a .zip's source needs into a new folder under `tmp`:
     (the source's path inside it, the folder to delete). A .cue and the files
     it names; else a lone .iso or .bin; else a folder holding BOF3.exe, whole.
-    Raises ValueError with the player's sentence when the zip holds none."""
-    z = zipfile.ZipFile(path)
+    Raises ValueError with the player's sentence when the zip holds none.
+    `part`: the key setup's progress lines know the unpacking by."""
+    z = _CountingZip(path)
     mem = _zip_members(z)
     names = {i.filename.replace("\\", "/"): i for i in mem}
     low = {n.lower(): n for n in names}
@@ -505,17 +544,20 @@ def unpack_zip(path, tmp):
                 if n is None:
                     raise ValueError("The .cue in this .zip names \"%s\", which the .zip does not hold." % f)
                 want.append(n)
+            z.part, z.of = part, sum(names[n].file_size for n in want)
             for n in want:
                 z.extract(names[n], out)
             return os.path.join(out, *cue.split("/")), out
         if exes:
             if len(exes) > 1:
                 raise ValueError("This .zip holds more than one BOF3.exe; one game folder per .zip, please.")
+            z.part, z.of = part, sum(i.file_size for i in mem)
             z.extractall(out)
             folder = exes[0].rsplit("/", 1)[0] if "/" in exes[0] else ""
             return os.path.join(out, *folder.split("/")) if folder else out, out
         if len(isos) > 1:
             raise ValueError("This .zip holds several images and no .cue; add the .cue/.bin or .iso itself.")
+        z.part, z.of = part, names[isos[0]].file_size
         z.extract(names[isos[0]], out)
         return os.path.join(out, *isos[0].split("/")), out
     except BaseException:
@@ -871,8 +913,11 @@ def build_second_layers(cache, say, pairs=None, reuse=None):
         return layer, lines, None
 
     results = []
-    for pair in pairs:
+    import build_reuse
+    for i, pair in enumerate(pairs):
+        build_reuse.progress("rows %d" % i, 0, 1)      # a setup's progress: each pair as it starts and ends
         results.append(one(pair))
+        build_reuse.progress("rows %d" % i, 1, 1)
         if results[-1][2]:
             break
     failed = next((r for r in results if r[2]), None)
@@ -913,41 +958,139 @@ def _rmtree(p):
         shutil.rmtree(p, ignore_errors=False)
 
 
+# The parts of a setup's work that say how far they are (build_reuse.progress):
+# the key a tool reports, the words of its progress line, and its weight - its
+# seconds in a first setup on the desktop (2026-12-14: the US and Japan discs as
+# .cue; docs/install-sources.md section 6.3), which places the part in the
+# whole for --permille. A key ending in a space takes a word after it (a
+# source's path, a language's tag, a mod's name, a pair's number). Parts with
+# the same words are one part to the player; no words: the step's text alone.
+PARTS = {
+    "unpack ": ("", 4),
+    "disc ": ("checking the sources", 1),
+    "chunks": ("the game files", 11),
+    "sound": ("the sound", 25),
+    "jingles": ("the sound", 2),
+    "music": ("the music", 2),
+    "exe": ("the executable's tables", 6),
+    "loc ": ("language layer %s", 5),
+    "mod ": ("%s", 10),
+    "rows ": ("", 6),
+    "layout ": ("", 1),
+}
+
+
+def _part_key(key):
+    """A part's key with a path after it ("disc <path>", "unpack <path>") in
+    one form, as the plan and the tool may write the path differently."""
+    kind, _, rest = key.partition(" ")
+    return "%s %s" % (kind, _norm(rest)) if kind in ("disc", "unpack") and rest else key
+
+
+class _Lines:
+    """setup's stdout lines (docs/install-sources.md section 4): `progress
+    <done> <total> [<permille>] <text>`. Called with a text, a step's line, as
+    setup always printed them; `part` is build_reuse.progress's sink, a line
+    in the step that runs: its text the step's, then the part's words and its
+    percent. Those lines go only to a reader of --json-progress: one when a
+    part starts, then one when its percent changes but not within 1 s of the
+    last, and the same again after 1.5 s while the part reports; never two
+    within 0.1 s. A percent or a permille never goes down: a report for a
+    part before the last one that reported is not said."""
+
+    def __init__(self, out, fine, permille):
+        self.out, self.fine, self.permille = out, fine, permille
+        self.done, self.total = 0, 0
+        self.text = ""
+        self.plan = []          # [(key, words, weight)], in the order setup runs them
+        self.at = 0.0           # the whole's part done, 0..1
+        self.pct = {}           # words -> the last percent said
+        self.last = (0.0, None, None)      # (time, words, percent) of the last part line
+        self.started = {}       # "rows" -> "rows 2": the part of that kind that last started
+        self.latest = -1        # the plan's index of the last part that reported
+
+    def set_plan(self, parts):
+        """`parts`: [key] in the order setup runs them, each key PARTS's (with
+        its word after the space where PARTS's key has one)."""
+        self.plan = []
+        for key in parts:
+            base = key if key in PARTS else key.split(" ", 1)[0] + " "
+            words, weight = PARTS[base]
+            self.plan.append((_part_key(key), words % key.split(" ", 1)[1] if "%s" in words else words, weight))
+
+    def __call__(self, text, step=True, short=None):
+        """A step's line (`short`: its text in the part lines that follow, the
+        text itself by default), or with step=False a line in the step."""
+        if step:
+            self.done += 1
+            self.text = short or text
+        self._write(text)
+
+    def _write(self, text):
+        p = "%d " % min(1000, int(self.at * 1000)) if self.permille else ""
+        self.out.write("progress %d %d %s%s\n" % (min(self.done, self.total), self.total, p, text))
+        self.out.flush()
+
+    def part(self, key, done, total):
+        key = _part_key(key)
+        if " " in key:
+            self.started[key.split(" ", 1)[0]] = key
+        else:       # a tool's run that does not know which of its kind it is ("rows"): the last started
+            key = self.started.get(key, key)
+        i = next((i for i, row in enumerate(self.plan) if row[0] == key), None)
+        if i is None or total <= 0 or i < self.latest:
+            return          # not planned, or a part before the one that runs (a mod's build runs loc_build again)
+        self.latest = i
+        words = self.plan[i][1]
+        frac = min(1.0, max(0.0, done / total))
+        whole = sum(w for _, _, w in self.plan) or 1
+        self.at = max(self.at, (sum(w for _, _, w in self.plan[:i]) + self.plan[i][2] * frac) / whole)
+        group = [n for n, row in enumerate(self.plan) if row[1] == words]
+        gw = sum(self.plan[n][2] for n in group) or 1
+        pct = int(100 * (sum(self.plan[n][2] for n in group if n < i) + self.plan[i][2] * frac) / gw)
+        pct = max(pct, self.pct.get(words, 0))
+        self.pct[words] = pct
+        now = time.monotonic()
+        t, w0, p0 = self.last
+        if not self.fine or now - t < 0.1 or words == w0 and now - t < (1.0 if pct != p0 else 1.5):
+            return
+        self.last = (now, words, pct)
+        self._write("%s: %s%d %%" % (self.text, words + ", " if words else "", pct))
+
+
 def cmd_setup(a):
     h = os.path.abspath(a.home)
-    total = [0]
-    done = [0]
-    out = sys.stdout        # the launcher's pipe; the build's own prints are redirected away from it
-
-    def progress(text, step=True):
-        if step:
-            done[0] += 1
-        out.write("progress %d %d %s\n" % (min(done[0], total[0]), total[0], text))
-        out.flush()
-
+    import build_reuse
+    # the launcher's pipe; the build's own prints are redirected away from it
+    progress = _Lines(sys.stdout, a.json_progress, a.json_progress and getattr(a, "permille", False))
     os.makedirs(h, exist_ok=True)
     logp = os.path.join(h, "setup.log")
     import log_paths
-    with open(logp, "w", encoding="utf-8") as fh, contextlib.closing(log_paths.ShortLog(fh, log_paths.player_rules(h))) as log:
-        # setup.log leaves the machine with a report (docs/log-paths.md): every
-        # line goes through `log`, which writes the home as {install}, the
-        # user's folder as ~ and a source's folder as {sources}.
-        try:
-            game, cache = run_setup(a, h, log, progress, total)
-        except SetupError as e:
-            print("error %s" % e, flush=True)
-            log.write("error %s\n" % e)
-            return 1
-        except SystemExit as e:        # the importer's own refusals
-            msg = _one_line(e.code if isinstance(e.code, str) else e) or "the build stopped"
-            print("error %s (details in %s)" % (msg, logp), flush=True)
-            log.write("error %s\n" % e)
-            return 1
-        except Exception as e:
-            import traceback
-            traceback.print_exc(file=log)
-            print("error %s: %s (details in %s)" % (type(e).__name__, _one_line(e), logp), flush=True)
-            return 1
+    was = build_reuse.progress_sink(progress.part)
+    try:
+        with open(logp, "w", encoding="utf-8") as fh, \
+                contextlib.closing(log_paths.ShortLog(fh, log_paths.player_rules(h))) as log:
+            # setup.log leaves the machine with a report (docs/log-paths.md): every
+            # line goes through `log`, which writes the home as {install}, the
+            # user's folder as ~ and a source's folder as {sources}.
+            try:
+                game, cache = run_setup(a, h, log, progress)
+            except SetupError as e:
+                print("error %s" % e, flush=True)
+                log.write("error %s\n" % e)
+                return 1
+            except SystemExit as e:        # the importer's own refusals
+                msg = _one_line(e.code if isinstance(e.code, str) else e) or "the build stopped"
+                print("error %s (details in %s)" % (msg, logp), flush=True)
+                log.write("error %s\n" % e)
+                return 1
+            except Exception as e:
+                import traceback
+                traceback.print_exc(file=log)
+                print("error %s: %s (details in %s)" % (type(e).__name__, _one_line(e), logp), flush=True)
+                return 1
+    finally:
+        build_reuse.progress_sink(was)
     print("done game=%s cache=%s" % (game, cache), flush=True)
     return 0
 
@@ -975,7 +1118,7 @@ class _Times:
         self.log.write("  %-34s %7.1f s\n" % ("total", time.perf_counter() - self.start))
 
 
-def run_setup(a, h, log, progress, total):
+def run_setup(a, h, log, progress):
     import argparse
     import at3
     from build_reuse import Step
@@ -1014,8 +1157,18 @@ def run_setup(a, h, log, progress, total):
     mod_rows = mods.load_rows(h)
     seconds = len(langs) > 1     # every ordered pair of held text layers gets its reading-row layer
     # in place: no copy of the PC game's files and no game folder laid out
-    total[0] = len(zips) + 1 + (0 if in_place else (1 if pc else 0) + 1) + 1 + (1 if mod_rows else 0) + \
+    progress.total = len(zips) + 1 + (0 if in_place else (1 if pc else 0) + 1) + 1 + (1 if mod_rows else 0) + \
         (1 if seconds else 0)
+
+    def plan(src):
+        """The parts this setup runs, for --permille (PARTS): `src` the
+        build's source paths (a .zip's own path until it is unpacked)."""
+        disc = any(r["kind"] == "psx" for r in rows)
+        pairs = len(langs) * (len(langs) - 1)
+        progress.set_plan(["unpack " + r["path"] for r in zips] + ["disc " + p for p in src] + ["chunks"]
+                          + (["sound", "jingles"] if disc else []) + ["music", "exe"] + ["loc " + t for t in langs]
+                          + ["mod " + r["name"] for r in mod_rows] + ["rows %d" % i for i in range(pairs)]
+                          + ([] if in_place else ["layout base", "layout layers"]))
     game, cache = os.path.join(h, "game"), os.path.join(h, "cache")
     new_game, new_cache = game + ".new", cache + ".new"
     tmp = os.path.join(cache, "tmp")
@@ -1052,13 +1205,14 @@ def run_setup(a, h, log, progress, total):
     for p in (new_game, new_cache):
         _rmtree(p)
     unpacked, paths = [], {}
+    plan([r["path"] for r in rows])
     try:
         for r in zips:
-            progress("Unpacking %s" % r["label"])
+            progress("Unpacking %s" % r["label"], short="Unpacking the .zip")
             os.makedirs(tmp, exist_ok=True)
             try:
                 with times.step("unpack " + r["build"]):
-                    inner, folder = unpack_zip(r["path"], tmp)
+                    inner, folder = unpack_zip(r["path"], tmp, "unpack " + r["path"])
             except ValueError as e:
                 raise SetupError(str(e))
             unpacked.append(folder)
@@ -1079,7 +1233,9 @@ def run_setup(a, h, log, progress, total):
                 src += [_child(p, "DAT", True), _child(p, "BOF3.exe", False)]
             else:
                 src.append(p)
-        progress("Building the data cache from %s (several minutes)" % ", ".join(r["label"] for r in rows))
+        plan(src)
+        progress("Building the data cache from %s (several minutes)" % ", ".join(r["label"] for r in rows),
+                 short="Building the data cache")
         # The install's current cache: what it already made the same way is taken, not made again (IDEAS I42).
         reuse = cache if os.path.isfile(os.path.join(cache, "manifest.toml")) else None
         ns = argparse.Namespace(source=src, out=new_cache, lang=list(langs), opt=[], no_opt=[], preset=None,
@@ -1091,7 +1247,7 @@ def run_setup(a, h, log, progress, total):
             # Each mod's layer into the new cache, after its language layers
             # (docs/mods.md 4): a mod whose language the install lacks is said and
             # skipped; one that cannot be built stops the setup (CLAUDE.md rule 4).
-            progress("Building the mods: %s" % ", ".join(r["name"] for r in mod_rows))
+            progress("Building the mods: %s" % ", ".join(r["name"] for r in mod_rows), short="Building the mods")
             def say(text, quiet=False):
                 log.write(text + "\n")
                 if not quiet:
@@ -1107,7 +1263,8 @@ def run_setup(a, h, log, progress, total):
             # every ordered pair of held text layers, after the mods' step, so the
             # launcher's Row above the text lists each other held language.
             progress("Building the second-language rows: %d pairs of %s"
-                     % (len(pairs), ", ".join(sorted({m for _, m in pairs}))), step=seconds)
+                     % (len(pairs), ", ".join(sorted({m for _, m in pairs}))), step=seconds,
+                     short="Building the second-language rows")
 
             def say2(text, quiet=False):
                 log.write(text + "\n")
@@ -1126,7 +1283,8 @@ def run_setup(a, h, log, progress, total):
                 with contextlib.redirect_stdout(_Log(log, echo, lambda line: None)), times.step("copy the PC game"), \
                         Step(new_cache, None, "game-pc", pc["build"]):     # measured: `stale` (HANDOFF item 11)
                     copy_pc(paths.get(pc["path"], pc["path"]), new_game, ffmpeg, log, progress)
-            progress("Laying out the game folder" + (" with %s" % ", ".join(langs) if langs else ""))
+            progress("Laying out the game folder" + (" with %s" % ", ".join(langs) if langs else ""),
+                     short="Laying out the game folder")
             ns = argparse.Namespace(cache=new_cache, game=new_game, base=not pc, lang=list(langs), opt=[], no_opt=[])
             with contextlib.redirect_stdout(_Log(log, echo, lambda line: None)), times.step("install (lay out game)"), \
                     Step(new_cache, None, "game-install", *langs):

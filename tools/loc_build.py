@@ -3342,7 +3342,7 @@ def village_ja(game, commu):
 JA_WORDS = []               # every Japanese string label_chunk takes (convert_exe_ja's BOOT.BIN check)
 
 
-def convert_exe_ja(src, disc):
+def convert_exe_ja(src, disc, step=None):
     """The exe's own strings for a ja-JP layer from the Japan disc (D280):
     kind 7 (the Config screen), 8 (the menu verbs), 10 (the default names),
     11 (the merchant), 9 and 12 (the battle's commands and messages) and the
@@ -3350,7 +3350,8 @@ def convert_exe_ja(src, disc):
     disc's EMIs are the Japan disc's own modules, so they are read there too,
     and each word is looked for in BOOT.BIN's data, where the PSP's own code
     reads it (reported, as convert_fishing_ja's check is). Prints its report;
-    returns the chunks."""
+    returns the chunks. `step`: convert_labels'.
+    """
     global donor_pointers
     if not donor_ja:
         raise SystemExit("the exe's strings (Japanese): not a Japanese disc")
@@ -3385,7 +3386,8 @@ def convert_exe_ja(src, disc):
             words += raws
         labels, lines = convert_labels(src, start, battle, shop, commu, sections("MAGIC060.EMI"), sections("BATE.EMI"),
                                        sections("BOSS025.EMI"), sections("SCENA10.EMI"), status,
-                                       None if is_psp(disc) else sections("MAGIC003.EMI"), sections("AREA008.EMI"))
+                                       None if is_psp(disc) else sections("MAGIC003.EMI"), sections("AREA008.EMI"),
+                                       step=step)
     finally:
         donor_pointers = saved
     if is_psp(disc):
@@ -3413,11 +3415,14 @@ def convert_exe_ja(src, disc):
 
 
 def convert_labels(game, start, battle, shop=None, commu=(), magic=None, bate=None, boss=None, scena10=None,
-                   status=None, magic003=None, area008=None):
+                   status=None, magic003=None, area008=None, step=None):
     """[(kind, tag, payload)] and a report, from the whole START.EMI, BATTLE.EMI and SHOP.EMI (each may
     be None), every COMMU*.EMI (the faerie village's overlays), the sections of MAGIC060.EMI,
     BATE.EMI and BOSS025.EMI (code_label_chunks), SCENA10.EMI (group 20), MAGIC003.EMI
-    (group 24) and WORLD00/AREA008.EMI (group 25), and the whole STATUS.EMI (group 23)."""
+    (group 24) and WORLD00/AREA008.EMI (group 25), and the whole STATUS.EMI (group 23).
+    `step(fraction)`: told how far the search for the formation records is in START.EMI, which is
+    most of a disc-only layer's time (a setup's progress)."""
+    step = step or (lambda f: None)
     chunks, report = [], []
     panel_labels = list_title = None
     cut = lambda blob, at, size: blob[at:at + size].split(b"\0")[0]
@@ -3506,10 +3511,18 @@ def convert_labels(game, start, battle, shop=None, commu=(), magic=None, bate=No
         name_len = {20: 7, 22: 8}
         disc_pairs = lambda base, stride: [start[base + stride * i + stride - 12:base + stride * (i + 1)]
                                            for i in range(LABEL_FORMATION_COUNT)]
-        first = lambda at: find_anchor(game, start, "formation pair 0", at)
-        same = lambda got: same_anchor(game, "formation pairs", b"".join(got))
+        # find_anchor and same_anchor, with the two anchors' bytes (or their absence) taken once:
+        # the loop calls them thousands of times, and each anchor() builds its table and walks a
+        # disc image's ranges (a minute of a disc's setup, 2026-12-14).
+        pair0, pairs = anchor(game, "formation pair 0"), anchor(game, "formation pairs")
+        size0 = sum(n for _, n in anchor_pieces("formation pair 0"))
+        first = ((lambda at: start.find(pair0, at)) if pair0 is not None else
+                 (lambda at: find_hashed(start, size0, PC_SHA["formation pair 0"], at)))
+        same = ((lambda got: b"".join(got) == pairs) if pairs is not None else
+                (lambda got: sha_hex(b"".join(got)) == PC_SHA["formation pairs"]))
         at, found = first(0), None
         while at >= 0 and not found:
+            step(at / len(start))
             for stride in name_len:
                 base = at - (stride - 12)
                 if base >= 0 and same(disc_pairs(base, stride)):
@@ -3518,6 +3531,7 @@ def convert_labels(game, start, battle, shop=None, commu=(), magic=None, bate=No
             at = first(at + 1)
         if not found:
             raise SystemExit("labels: START.EMI has no run of the PC's ten formation records")
+        step(1.0)
         base, stride = found
         names = [cut(start, base + stride * i, name_len[stride]) for i in range(LABEL_FORMATION_COUNT)]
         chunks.append(label_chunk(10, names, report))
@@ -7005,6 +7019,10 @@ def build_all(args, disc_path):
         dat_dir(src.game)
         check_anchors(src)      # the disc-only build's hashes are this exe's (PC_SHA)
     disc = open_disc(disc_path)
+    # A setup's part "loc <tag>", in thousandths of the layer: the labels' search for the formation
+    # records is 95 % of a disc-only layer's time on the desktop (2026-12-14), the rest before and after.
+    part = "loc %s" % args.lang
+    build_reuse.progress(part, 0, 1000)
     overlays = {"FIRST.DAT": build_font(args, disc)}
     overlays["FIRST.DAT"] += build_pause(args, overlays["FIRST.DAT"])   # after the glyphs it names
     if not args.pc_white:
@@ -7016,7 +7034,9 @@ def build_all(args, disc_path):
     corrections = []    # DIV-0203's report, a line a message
     rmap, how = release_map(disc)
     psp_eu = is_psp(disc) and not donor_ja
-    for name in src.names():
+    containers = src.names()
+    for i, name in enumerate(containers):
+        build_reuse.progress(part, 30 * i // len(containers), 1000)
         stem = os.path.splitext(name)[0]
         if args.only and stem.upper() not in (args.only.upper(), "FIRST"):
             continue
@@ -7151,13 +7171,15 @@ def build_all(args, disc_path):
                                                 disc.text_end)
         else:
             status_emi = disc.find("STATUS.EMI")
+            build_reuse.progress(part, 30, 1000)
             labels, report = convert_labels(src, read_module(start_emi) if start_emi else None,
                                             read_module(battle_emi) if battle_emi else None,
                                             read_module(shop_emi) if shop_emi else None, commu,
                                             module_sections(disc, "MAGIC060.EMI"), module_sections(disc, "BATE.EMI"),
                                             module_sections(disc, "BOSS025.EMI"), module_sections(disc, "SCENA10.EMI"),
                                             read_module(status_emi) if status_emi else None,
-                                            module_sections(disc, "MAGIC003.EMI"), module_sections(disc, "AREA008.EMI"))
+                                            module_sections(disc, "MAGIC003.EMI"), module_sections(disc, "AREA008.EMI"),
+                                            step=lambda f: build_reuse.progress(part, 30 + int(950 * f), 1000))
         overlays["FIRST.DAT"] += labels
         print("labels: " + (", ".join(report) if report else "not found on this disc"))
     if not donor_ja and not is_psp(disc) and not args.only:
@@ -7179,7 +7201,9 @@ def build_all(args, disc_path):
         overlays["FIRST.DAT"] += names
         print("names: " + ", ".join(report))
     if donor_ja and not args.only:
-        overlays["FIRST.DAT"] += convert_exe_ja(src, disc)
+        build_reuse.progress(part, 30, 1000)
+        overlays["FIRST.DAT"] += convert_exe_ja(src, disc, step=lambda f: build_reuse.progress(part, 30 + int(950 * f),
+                                                                                                1000))
     print("enemy names: %d (%d kept)" % (enemies, kept_enemy))
     print("button codes: %d in the dialogue, by %s (docs/button-dialogue.md)" % (sum(button_counts.values()), how))
     for line in button_report(button_counts):
@@ -7244,8 +7268,10 @@ def build_all(args, disc_path):
         if donor_ja and ja_small:
             # The legend's 8 x 8 glyphs, after the pair codes (call 9).
             overlays["FIRST.DAT"] = ja_small_chunks(overlays["FIRST.DAT"])
+    build_reuse.progress(part, 980, 1000)
     for name, chunks in overlays.items():
         write_overlay(src.out_path(args.lang, name), chunks)
+    build_reuse.progress(part, 1000, 1000)
     how = "left empty, disc-only" if src.disc_only else "kept as shipped"
     print("%d overlay files in %s: %d area texts (%d slots %s), %d system pools (%d %s)"
           % (len(overlays), os.path.dirname(src.out_path(args.lang, "FIRST.DAT")), texts, kept_text, how,

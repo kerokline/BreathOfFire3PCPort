@@ -210,3 +210,18 @@ than in section 5's table, which had them side by side. The sites:
 with `-I`), `mods.build_layer` (a reading-row mod's builder) and
 `disc_patch_build.run_loc` (`disc_patch_build.py _loc`). The mods
 self-test still starts `mods.py` as a child; it is not a setup's step.
+
+**Progress through a run (2026-12-14, unit I1-m).** A run's stdout and
+stderr stay captured, so a tool cannot print a setup's progress line. It
+calls `build_reuse.progress(part, done, total)` instead: the call goes to
+the sink setup set with `build_reuse.progress_sink` (`player_sources._Lines`,
+which writes the setup's own stdout), and does nothing when no setup
+listens (the tool run alone, a check). It works through a run because
+`build_reuse` is the one module a run does not load anew. A tool that the
+run loads before its own `import build_reuse` does not import it to report
+(that import starts the run's record); it takes `progress` from
+`sys.modules` if a setup has it loaded (`xa._say`, `seq._say`,
+`exe_tables._say`, `region_diff.tree_hashes`). `progress` is this module's
+code, so a step's record does not measure it; the tools' calls to it are
+in their own code and are measured. [`install-sources.md`](install-sources.md)
+section 4 states the lines.

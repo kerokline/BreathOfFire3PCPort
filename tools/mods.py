@@ -1223,7 +1223,10 @@ def setup_step(h, cache, say, only=None, builder=None, reuse=None):
                 "the Sources page)" % (r["id"], r["name"], needs))
             skipped.append(r["id"])
             continue
+        from build_reuse import progress        # a setup's progress: each mod as it starts and ends
+        progress("mod " + r["name"], 0, 1)
         got = build_one(h, cache, r, say, builder, reuse)
+        progress("mod " + r["name"], 1, 1)
         done += got if isinstance(got, list) else [got]
     return done, skipped
 

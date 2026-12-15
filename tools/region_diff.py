@@ -519,23 +519,37 @@ def tree_hashes(path):
     """(name, size, sha256 hex) for every file of a disc image, or of a
     directory (a PC install's DAT/), names relative and upper-case with
     forward slashes. Each file is read in pieces, never held whole (a disc's
-    largest file is 80 MB)."""
+    largest file is 80 MB); a setup is told the bytes hashed (part "disc
+    <path>", build_reuse.progress; not imported here: a tool's run imports it
+    first, and its import starts the run's record)."""
+    say = getattr(sys.modules.get("build_reuse"), "progress", None) or (lambda *a: None)
+    done = 0
     if os.path.isdir(path):
         # Upper-case the reported name only: on a case-sensitive file system
         # the file must be opened under its own spelling (`de.AREA000.DAT`).
         rels = sorted((os.path.relpath(os.path.join(r, f), path).replace("\\", "/")
                        for r, _, fs in os.walk(path) for f in fs), key=str.upper)
+        total = sum(os.path.getsize(os.path.join(path, rel)) for rel in rels)
         for rel in rels:
             h, size = hashlib.sha256(), 0
             with open(os.path.join(path, rel), "rb") as f:
                 for piece in iter(lambda: f.read(1 << 20), b""):
                     h.update(piece)
                     size += len(piece)
+                    say("disc " + path, done + size, total)
+            done += size
             yield rel.upper(), size, h.hexdigest()
     else:
         d = psx_disc.Disc(path)
+        total = sum(size for _, size in d.files.values())
         for n in sorted(d.files):
-            yield (n,) + d.sha256(n)
+            h = hashlib.sha256()
+            lba, size = d.files[n]
+            for piece in d.pieces(lba, size):
+                h.update(piece)
+                done += len(piece)
+                say("disc " + path, done, total)
+            yield n, size, h.hexdigest()
 
 
 def manifest(path, match=None):

@@ -753,6 +753,41 @@ class ChildStep(Step):
         return False
 
 
+# ---------------------------------------------------------------- progress
+
+class _Progress:
+    """Where a setup's long work says how far it is (`progress`): the sink
+    setup sets (player_sources.cmd_setup, its `progress` lines,
+    docs/install-sources.md section 4). Held here because a run_tool run loads
+    every other tools module anew and this one not (_RecordFromImport), so a
+    tool's run reports to the setup that runs it; its stdout and stderr stay
+    captured, and only the sink writes to the setup's stdout."""
+
+    def __init__(self):
+        self.sink = None
+
+
+_progress = _Progress()
+
+
+def progress_sink(sink):
+    """`sink(part, done, total)` the process's progress sink from now (None: no
+    sink); returns the sink before it, to put back."""
+    was, _progress.sink = _progress.sink, sink
+    return was
+
+
+def progress(part, done, total):
+    """`done` of `total` units of `part` are done: a tool's long loop says so,
+    in its own units (files, bytes, sectors), `total` known before the loop
+    starts. `part` is a short key that setup names for the player (setup's
+    PARTS). Nothing happens when no setup listens: the tool run alone, or a
+    check. Not measured (this module is not a step's code)."""
+    sink = _progress.sink
+    if sink is not None:
+        sink(part, done, total)
+
+
 def take(src, dst):
     """The previous cache's piece `src` (a file, or a folder whole) into the
     new cache at `dst`, each file hard-linked rather than copied: setup swaps
