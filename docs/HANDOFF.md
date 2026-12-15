@@ -45,6 +45,12 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
 
 ## Pick up here
 
+- **Staged, not started (the owner's ask, 2026-12-15): the music's synthesis on its own thread.**
+  [`music-thread-round.md`](music-thread-round.md) has the measurement (smooth motion on, `balioAndSunder_2`: 166
+  of 203 slow pictures follow a `Music_Pump` decode on the game's thread), the design, what must stay bit for bit
+  and the steps; step 1 is the before numbers. It builds on PR 376's kept-state resume (D447), so start from a
+  `main` that has it.
+
 0. **The RecompLauncher round: waves L0 to L2 are in `main` (PR #368, merged 2026-12-14; the branch
    `recomplauncher/round`); not released. It is for a 0.4.1 release that is not cut.** The outline and
    each lane's record are [`recomplauncher-round.md`](recomplauncher-round.md) ("L0-n as run" to "L2-m and L2-a as
