@@ -45,6 +45,12 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
 
 ## Pick up here
 
+- **Staged, not started (the owner's ask, 2026-12-15): the music's synthesis on its own thread.**
+  [`music-thread-round.md`](music-thread-round.md) has the measurement (smooth motion on, `balioAndSunder_2`: 166
+  of 203 slow pictures follow a `Music_Pump` decode on the game's thread), the design, what must stay bit for bit
+  and the steps; step 1 is the before numbers. It builds on PR 376's kept-state resume (D447), so start from a
+  `main` that has it.
+
 0. **The RecompLauncher round: waves L0 to L2 are in `main` (PR #368, merged 2026-12-14; the branch
    `recomplauncher/round`); not released. It is for a 0.4.1 release that is not cut.** The outline and
    each lane's record are [`recomplauncher-round.md`](recomplauncher-round.md) ("L0-n as run" to "L2-m and L2-a as
@@ -520,7 +526,12 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
   the next route overwrites it, and keep per route `python tools/frame_times.py <log>`'s head (mean, 1% low, 0.1%
   low, longest; engine and presented) and `python tools/music_meta.py <log> --tsv` (each music start's track,
   resume sample and level, the level of its first 50 ms and last 10 ms, its largest gain step). `music_meta.py
-  A.log B.log` compares two runs: the track, sample and levels equal, the decibel readings within 6 dB. What to
+  A.log B.log` compares two runs: the track and levels equal, a resume's sample within 4,096 (`--samples`; it is
+  the device's heard position at the halt, so it moves by a device period between runs and by far more on a
+  slower machine), the decibel readings within 6 dB. From the first Linux runs (the laptop's 40 and the Pi's 20,
+  commit `6c45397e`, 2026-12-15; their files are on those machines, `~/bof3x-runs/refs/linux-pr374/` on the
+  laptop): the readings at a fade's ends (`head_peak`, `tail_peak`) moved by more than 6 dB between two runs of
+  one build on four routes of ten, so a difference there alone is the clock's, not a change. What to
   know first: (1) the `frame` line is written by our `WinMain`, so Capcom's side (`--original "*,-Game_Clock"`)
   has none, and its pace is not the game's anyway (Traps, the all-original run); the `music_meta` lines are the
   device's, ours on both sides (DIV-0201). (2) Frame times are the machine's as well as the build's: compare runs

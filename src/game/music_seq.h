@@ -106,9 +106,11 @@ bool FastForward(std::uint32_t frames);
 // state's method reads it.
 //
 // BOF3X_RESUME (tooling, to compare the methods; the log's D447 line names
-// the one used): thread, the default, as above | forward: nothing is made
-// ahead and FastForward steps the seam's synth in the song's first frame, as
-// before D447 | state: the PlayStation's way - Snapshot keeps a copy of the
+// the one used): thread: the replay on the second thread, as above, which
+// state also falls back to when no copy is at or before `heard` | forward:
+// nothing is made ahead and FastForward steps the seam's synth in the song's
+// first frame, as before D447 | state, the default (the owner, 2026-12-15):
+// the PlayStation's way - Snapshot keeps a copy of the
 // synth each time the ring is about to be given half a ring of it (the last
 // four, with the ring's sample count), and Prepare copies the newest one at
 // or before `heard` and renders, unheard, the samples between. What it

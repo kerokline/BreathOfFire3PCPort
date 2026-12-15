@@ -501,6 +501,7 @@ bool Heard(unsigned* track_out, unsigned* sample_out) {
     if (!HeardFolded(buffer, static_cast<std::uint32_t>(Music_FileSize), &heard, &folded)) return false;
     *track_out = track;
     *sample_out = folded;
+    music_seq::Prepare(track, folded, heard);  // D447: DIV-0169's morning takes the synth made during the night
     MUSIC_LOG("heard track %u at sample %u (heard %u; %u written, the ring %u samples ahead)", Frame_Counter, track,
               folded, heard, sound::g_ring.written, sound::g_ring.written - heard);
     return true;
@@ -516,6 +517,7 @@ bool Kept(unsigned* track_out, unsigned* sample_out, bool* playing_out) {
     *track_out = track;
     *sample_out = folded;
     *playing_out = playing;
+    music_seq::Prepare(track, folded, heard);  // D447: DIV-0177's resume takes the synth made while the jingle plays
     MUSIC_LOG("kept track %u at sample %u, %s (heard %u; %u written)", Frame_Counter, track, folded,
               playing ? "playing" : "halted", heard, sound::g_ring.written);
     return true;

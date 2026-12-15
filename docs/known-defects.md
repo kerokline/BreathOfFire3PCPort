@@ -12298,9 +12298,46 @@ calling thread, as a thread cannot start under the loader lock).
   song goes on in the pass it was in, its reverb with it, where the replay
   starts in the first pass with the reverb empty. The `D447` lines give its
   cost. `BOF3X_RESUME=forward` is the resume as it was before this entry;
-  `thread`, the default, the fix above. Tooling: no self-test covers
-  `state` yet, and which of the two stays is the owner's to say after
-  hearing them.
+  `thread`, the fix above. **`state` is the default from 2026-12-15, the
+  owner's call** ("State mode should be default, right?"; they played on
+  it the evening of 2026-12-14): 2.7 to 4.7 ms at a battle's start and
+  2.2 ms at the inn's nightfall, where the thread's replay took 17 to 539
+  ms of a second core. The thread stays as what `state` falls back to
+  when no copy is at or before the sample heard. A once-only song asked
+  past its end takes no kept state and starts as before D447. Self-test
+  (`BOF3X_SHADOW=sound`): the resume from a kept state is the render from
+  the top at that sample, bit for bit, for the looping test song mid-note
+  (a bank with no reverb, in its first pass).
+- **The inn's morning and the jingles' resumes had the same replay
+  (2026-12-15).** The fix above reached only `music_resume::Remember`, the
+  battle's take. DIV-0169's morning and DIV-0177's two resumes after a
+  jingle start the song again through `sound_in.cpp`'s `StartAgain`, which
+  pends the sample and so ran `FastForward` in the frame. The overnight
+  runs of the route `shop` (`tools/recipes/shop.txt`) found it on every
+  machine, with no `D447` line at the frame: 838 to 840 ms on the Linux
+  laptop (Radeon Vega 8, three passes, `Frame_Counter` 2728, 3.21 M
+  samples), 3,704 and 3,684 ms on the Raspberry Pi 4 (2685, 6.41 M), and
+  549.6 ms on the Windows desktop (2864, 3.40 M; logic 516.4 ms). Now
+  `music_resume::Heard` (the nightfall's take) and `music_resume::Kept`
+  (the jingle's) call `music_seq::Prepare` as `Remember` does. Measured on
+  the desktop, the same route: `thread`, 538.6 ms on the second thread and
+  0.0 ms waited for, the longest pass of the run 42.8 ms; `state`, 2.2 ms
+  in the frame of the halt, the longest pass 40.8 ms. Every resume goes
+  through `Music_Start`'s two `ResumeSkip` calls (`music.cpp`): the pended
+  sample, which only `Arm` (the battle) and `Pend` (`StartAgain`: the
+  morning, and the jingle's two) set, and a quickload's restore. A resume
+  with no synth made ahead that costs 5 ms or more now logs `D447 ...
+  was replayed in this frame`, so a path still without one names itself.
+  A jingle's resume in play, the route `genmelFlier`
+  (`tools/recipes/genmelFlier.txt`; the desktop, 2026-12-15): the item
+  jingle `ITEM01` takes track 52 halted at sample 5.45 M (`Frame_Counter`
+  10358) and the game's `Music_Resume` starts it again at 10472. With
+  `BOF3X_RESUME=forward`, the resume as it was: 797.7 ms replayed in the
+  frame, the pass 837.7 ms (logic 804.4). With no switch: 4.1 ms from a
+  kept state at the take, 0.0 ms waited for, that pass 43.7 ms (logic
+  10.4), the longest of the run. Not run: the jingle over a playing song
+  (`JingleFrame`'s resume), and the Linux builds.
 - **Not done:** a battle shorter than the job still waits for the rest of
   it at the song's start (not seen). The MP3 path's resume (`ResumeSkip`'s
-  decode loop) was not measured.
+  decode loop) was not measured. A quickload's restore still replays in
+  its frame.
