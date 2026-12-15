@@ -3937,6 +3937,29 @@ designed in rather than bolted on.
 - **Also in the PSX version?** No.
 - **Tooling that comes with it:** `BOF3X_FPS_LOG=1` writes one `fps` line a
   second to the log - frames drawn, logic frames, the speed in force.
+  Since 2026-12-14 it also writes a `hitch` line for each pass that took
+  over a period and a half, or whose draw or logic took over half a period:
+  the `Frame_Counter` its logic ran at (as `BOF3X_DATLOG` logs it) and the
+  three times. `BOF3X_FPS_LOG=2` adds a `frame` line for every pass: its
+  start, its length, the draw, the logic, when it showed its frame and its
+  in-between, the wait for the deadline, the wait's longest `Sound_Tick`
+  and the in-between's build and present. `tools/frame_times.py <log>`
+  reads them: the engine's and the presented intervals, each with its mean,
+  1% low and 0.1% low and its longest spikes by `Frame_Counter`, with the
+  files `BOF3X_DATLOG=1` logged within two frames. For a report of stutter
+  where a battle ends (the RecompLauncher hub, 2026-12-14). Read on one
+  two-minute attract run, window not in front, D3D11, smooth motion on:
+  29.97 engine and 59.88 presented a second, and about a dozen passes of
+  54-86 ms whose draw and logic were under 1 ms and whose wait held a
+  `Sound_Tick` of 22-62 ms. A third run the same evening did not repeat
+  them: every `Sound_Tick` over 2 ms (307 of them) was `Music_Pump`'s
+  decode of half the ring, 4-6 ms each and 10.8 ms at most, once in about
+  12.5 frames (a probe in `Music_Pump`, since removed); the engine's 1% low
+  was 27.3 a second and the presented 49.8, the longest pass 42.7 ms. The
+  second run had 960 such ticks, three times the pump's calls, so its long
+  ones were the main thread losing the processor inside the wait, which
+  spins on `Sound_Tick` (cause not found; the machine was not quiet). Not
+  yet read in play or across a battle's end.
 - **Tooling, 2026-10-03 (no behaviour of play changes):** `BOF3X_SPEED=n`
   (1..64) starts a run at that speed, for scripted runs nobody watches
   (`input_run.py --speed N`). Two things keep a recipe recorded at speed 1 in
