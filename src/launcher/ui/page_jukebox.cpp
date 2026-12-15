@@ -103,6 +103,7 @@ struct State {
     int group = kSongs;
     std::wstring dat[kSources], snd[kSources];   // where a source's containers and voice lines are; "" when it has none
     std::wstring dat_why[kSources], snd_why[kSources];
+    bool psp_same = false;             // a PSP disc is a source, and base\\dat is another's: the same banks but one
     std::vector<Entry> view;           // the first list: `group`'s entries from `source`, under `filter`
     std::vector<Filter> filters;       // the second list: empty for the songs and the spells
     std::vector<std::string> filter_items;
@@ -471,7 +472,7 @@ void FindEffects(State& s) {
         if (psx) s.dat[kPsx] = s.root + L"\\base\\dat\\";
         else s.dat_why[kPsx] = L"The cache was not built from a PlayStation disc. Add one on Data, Sources.";
         if (psp && !psx && disc_install) s.dat[kPsp] = s.root + L"\\base\\dat\\";
-        else if (psp) s.dat_why[kPsp] = L"The cache has the sound effects of another source.";
+        else if (psp) s.dat_why[kPsp] = L"PSP bank identical to PSX.";   // docs/psp-only-build.md 2.1; SetGroupSources
         else s.dat_why[kPsp] = L"The cache was not built from a PSP disc.";
         // [snd] is written for a PSP disc's alone (importer.py); without it a
         // PlayStation disc among the sources is what base\\snd was cut from
@@ -483,6 +484,7 @@ void FindEffects(State& s) {
             s.snd[kPsp] = s.root + L"\\opt\\" + layer + L"\\snd\\";
         else s.snd_why[kPsp] = L"The cache has no " + layer + L" layer. Build it with a PSP disc.";
     }
+    s.psp_same = !s.root.empty() && psp && s.dat[kPsp].empty();
     if (disc_install) {
         s.dat_why[kPc] = s.snd_why[kPc] = L"The game folder was made from a disc, not from the PC port.";
     } else {
@@ -791,6 +793,8 @@ void SetGroupSources(State& s) {
         } else {
             have = !(s.group == kVoices ? s.snd : s.dat)[i].empty();
             why = (s.group == kVoices ? s.snd_why : s.dat_why)[i];
+            // 16 battle containers share the one bank that is not the same
+            if (s.group == kMisc && i == kPsp && s.psp_same) why = L"PSP banks identical to PSX, but for one battle chord.";
         }
         s.have[i] = have;
         s.group_why[i] = have && songs ? std::wstring() : why;

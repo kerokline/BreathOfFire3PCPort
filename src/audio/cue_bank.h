@@ -40,7 +40,7 @@ inline constexpr unsigned kCues = 24, kVoicesPerCue = 4, kEntries = 64;
 inline constexpr std::size_t kVoiceTable = 0x180, kBankHead = 0x380, kChunkHead = 16;
 inline constexpr std::uint32_t kRateMin = 100;   // the mixer's least (sound_sdl.cpp kFrequencyMin)
 
-inline std::uint32_t Word(const std::uint8_t* p) {
+inline std::uint32_t Le32(const std::uint8_t* p) {
     return static_cast<std::uint32_t>(p[0]) | static_cast<std::uint32_t>(p[1]) << 8 |
            static_cast<std::uint32_t>(p[2]) << 16 | static_cast<std::uint32_t>(p[3]) << 24;
 }
@@ -50,7 +50,7 @@ inline std::uint32_t Word(const std::uint8_t* p) {
 // 2026-12-15). False, with `why`, for any other.
 inline bool ReadWave(const std::uint8_t* p, std::size_t size, std::vector<std::int16_t>* pcm, std::uint32_t* rate,
                      std::string* why) {
-    if (size < 44 || std::memcmp(p, "RIFF", 4) != 0 || std::memcmp(p + 8, "WAVEfmt ", 8) != 0 || Word(p + 16) != 16 ||
+    if (size < 44 || std::memcmp(p, "RIFF", 4) != 0 || std::memcmp(p + 8, "WAVEfmt ", 8) != 0 || Le32(p + 16) != 16 ||
         std::memcmp(p + 36, "data", 4) != 0) {
         *why = "not a WAV in the game's form";
         return false;
@@ -59,12 +59,12 @@ inline bool ReadWave(const std::uint8_t* p, std::size_t size, std::vector<std::i
         *why = "a WAV that is not 16-bit mono PCM";
         return false;
     }
-    const std::size_t bytes = Word(p + 40);
+    const std::size_t bytes = Le32(p + 40);
     if (bytes > size - 44 || bytes < 2) {
         *why = "a WAV whose samples run past its end";
         return false;
     }
-    *rate = Word(p + 24);
+    *rate = Le32(p + 24);
     pcm->resize(bytes / 2);
     for (std::size_t i = 0; i < pcm->size(); ++i)
         (*pcm)[i] = static_cast<std::int16_t>(static_cast<std::uint16_t>(p[44 + 2 * i] | p[45 + 2 * i] << 8));
@@ -78,8 +78,8 @@ inline bool ReadContainer(const std::uint8_t* file, std::size_t size, std::vecto
     std::size_t at = 0;
     while (at + kChunkHead <= size) {
         const std::uint8_t kind = file[at];
-        const std::uint32_t tag = Word(file + at + 4);
-        const std::size_t bytes = Word(file + at + 8);
+        const std::uint32_t tag = Le32(file + at + 4);
+        const std::size_t bytes = Le32(file + at + 8);
         if (bytes > size - at - kChunkHead) {
             *why = "a chunk runs past the end of the file";
             return false;
@@ -95,15 +95,15 @@ inline bool ReadContainer(const std::uint8_t* file, std::size_t size, std::vecto
             Cue cue;
             cue.id = tag << 8 | c;
             for (unsigned w = 0; w < kVoicesPerCue; ++w) {
-                const std::uint32_t word = Word(bank + 16 * c + 4 * w);
+                const std::uint32_t word = Le32(bank + 16 * c + 4 * w);
                 const unsigned entry = word & 0xFF;
                 if (word == 0 || entry == 0xFF) continue;   // no voice; a stop
                 if (entry >= kEntries) {
                     *why = "a sound that names a sample past the bank's table";
                     return false;
                 }
-                const std::size_t from = Word(bank + kVoiceTable + 8 * entry);
-                const std::size_t length = Word(bank + kVoiceTable + 8 * entry + 4);
+                const std::size_t from = Le32(bank + kVoiceTable + 8 * entry);
+                const std::size_t length = Le32(bank + kVoiceTable + 8 * entry + 4);
                 if (from > bytes || length > bytes - from) {
                     *why = "a sample that runs past its bank";
                     return false;

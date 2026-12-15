@@ -310,7 +310,7 @@ has no DIVERGENCE entry.
 ## 7. The effects and the voice lines
 
 **Status:** BUILT 2026-12-15 (`feat/jukebox-effects`, issue 381); checked in the launcher's `--check`
-mode, **not yet heard**. The owner's layout: four buttons under the sources - **Songs**,
+mode, then in the owner's hands the same day ("This is great"). The owner's layout: four buttons under the sources - **Songs**,
 **Misc. Effects**, **Voices**, **Spells** - and, for two of them, a second list under the first.
 
 | List | First list | Second list | From |
@@ -363,4 +363,5 @@ source with none is grey with its reason, list by list.
 - **A song** (005, 600,000 bytes) equals the launcher's before this change.
 - `tools/launcher_host`'s `config_tests` has the bank reader's checks, five refusals among them.
 
-Not run: a PSP-only install, Linux, and the pad in the new lists.
+Not run: a PSP-only install, Linux, and the pad in the new lists. The PSP's effects beside another
+source are IDEAS I82.
