@@ -242,7 +242,7 @@ final class Bof3xDiscRoad {
             final String[] error = {null};
             final boolean[] doneLine = {false};
             long t2 = System.nanoTime();
-            rc = session.run(new String[] {"setup", "--home", home.getAbsolutePath(), "--json-progress"},
+            rc = session.run(new String[] {"setup", "--home", home.getAbsolutePath(), "--json-progress", "--permille"},
                     line -> onSetupLine(line, error, doneLine));
             Log.i(TAG, "setup: exit " + rc + " after " + ms(t2) + " ms, done line " + doneLine[0] + ", error " + error[0]);
             if (cancel.get() && rc != 0) throw new Cancelled();
@@ -348,6 +348,13 @@ final class Bof3xDiscRoad {
         }
         if (m <= 0) return;
         int p = (int) Math.max(0, Math.min(1000, (long) Math.max(n - 1, 0) * 1000 / m));
+        // With --permille (unit I1-m) the third number is the whole setup's
+        // part done, of 1000: the bar is drawn from it. A line with no such
+        // number is drawn from the step numbers.
+        if (f.length > 3) {
+            String[] g = f[3].split("\\s+", 2);
+            if (g[0].matches("\\d{1,4}")) p = Math.min(1000, Integer.parseInt(g[0]));
+        }
         if (p > lastProgress) lastProgress = p;
         screen.setupProgress(lastProgress, Math.min(Math.max(n, 1), m), m);
         Bof3xWork.update(context, s(R.string.work_setup_step, Math.min(Math.max(n, 1), m), m), lastProgress);
