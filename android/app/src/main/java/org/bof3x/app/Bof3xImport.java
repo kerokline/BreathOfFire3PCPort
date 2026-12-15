@@ -42,6 +42,19 @@
 // works, the Settings button opens the settings screen (Bof3xSettings), whose
 // Back button comes back here.
 //
+// The second road (docs/android-install-round.md, unit I1-u): the Select disc
+// file button. Android's file picker (Bof3xDisc.pickIntent), then the work of
+// Bof3xDiscRoad on a thread of its own: the free space, the copy of the disc
+// file into the home, the importer's answer, the setup in the setup process,
+// the copy deleted. This screen shows each step's sentence and a bar (the
+// copy's bytes; the setup's progress lines, and the time since its start
+// each second, since its first step holds for most of its time). A Cancel
+// button, pressed twice, stops the work and the home is put back as it was. A
+// foreground service (Bof3xWork) keeps the two processes while the player
+// uses another app; its notification shows the step. On a start after a cut
+// the screen first puts the home back and says that the install did not
+// finish (Bof3xDiscRoad.recover).
+//
 // What happens when the copy is cut: the copy runs on while the app is in the
 // background (Home, another app) and on a rotation (the activity handles its
 // own configuration changes, so it is not made again). If the system ends the
@@ -50,13 +63,19 @@
 // continues.
 package org.bof3x.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Typeface;
 import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.DocumentsContract;
 import android.provider.DocumentsContract.Document;
 import android.text.format.Formatter;
@@ -108,6 +127,19 @@ final class Bof3xImport {
     private Button exit;
     private Button start;
     private Button settings;
+    private Button disc;
+    private Button cancel;
+    /** A sentence under the buttons: the Cancel button's second press. */
+    private TextView note;
+    /** The second road's work while it runs; null otherwise. UI thread. */
+    private Bof3xDiscRoad road;
+    /** Cancel was pressed once. UI thread. */
+    private boolean cancelArmed;
+    /** The setup's start (elapsedRealtime) while the setup step runs, else 0; its step and steps. UI thread. */
+    private long setupStart;
+    private int setupStep, setupSteps;
+    private final Handler tick = new Handler(Looper.getMainLooper());
+    private final Runnable ticker = this::showSetupTime;
     /** The screen's view, put back after the settings screen. */
     private View root;
     /** A thread works (cleaning or copying): the buttons wait. Read and written on the UI thread. */
@@ -170,8 +202,13 @@ final class Bof3xImport {
         return b;
     }
 
-    /** Puts the screen in the activity. With leftover set, a partial copy of an earlier start is deleted first. */
-    void show(boolean leftover) {
+    /**
+     * Puts the screen in the activity. With leftover set, a partial copy of an
+     * earlier start is deleted first; with interrupted set (the second road's
+     * mark is in the home and no install), the home is put back first and the
+     * screen says that the last install did not finish.
+     */
+    void show(boolean leftover, boolean interrupted) {
         LinearLayout col = new LinearLayout(activity);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(dp(32), dp(24), dp(32), dp(24));
@@ -183,6 +220,9 @@ final class Bof3xImport {
         TextView need = text(17);
         need.setText(R.string.import_need);
         col.addView(need);
+        TextView discHow = text(17);
+        discHow.setText(R.string.disc_how);
+        col.addView(discHow);
         TextView how = text(17);
         how.setText(R.string.import_how);
         col.addView(how);
@@ -190,16 +230,28 @@ final class Bof3xImport {
         LinearLayout row = new LinearLayout(activity);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(12), 0, dp(12));
+        row.setPadding(0, dp(12), 0, dp(4));
+        disc = button(R.string.disc_choose, v -> discPick());
         choose = button(R.string.import_choose, v -> pick());
         start = button(R.string.import_start, v -> activity.importFinished());
-        exit = button(R.string.import_exit, v -> activity.importExit());
-        settings = button(R.string.settings_open, v -> activity.settingsFromImport());
+        cancel = button(R.string.disc_cancel, v -> cancelPressed());
+        row.addView(disc);
         row.addView(choose);
         row.addView(start);
-        row.addView(settings);
-        row.addView(exit);
+        row.addView(cancel);
         col.addView(row);
+        LinearLayout row2 = new LinearLayout(activity);
+        row2.setOrientation(LinearLayout.HORIZONTAL);
+        row2.setGravity(Gravity.CENTER_VERTICAL);
+        row2.setPadding(0, dp(4), 0, dp(12));
+        settings = button(R.string.settings_open, v -> activity.settingsFromImport());
+        exit = button(R.string.import_exit, v -> activity.importExit());
+        row2.addView(settings);
+        row2.addView(exit);
+        col.addView(row2);
+        note = text(17);
+        note.setVisibility(View.GONE);
+        col.addView(note);
 
         message = text(17);
         col.addView(message);
@@ -220,7 +272,9 @@ final class Bof3xImport {
         root = scroll;
         activity.setContentView(scroll);
 
-        if (leftover) {
+        if (interrupted) {
+            recover(leftover);
+        } else if (leftover) {
             clean();
         } else {
             ready(null);
@@ -230,23 +284,32 @@ final class Bof3xImport {
     /** The first screen: Select folder and Exit, with a sentence when one is given. UI thread. */
     private void ready(String sentence) {
         busy = false;
+        road = null;
+        stopSetupTime();
         activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         message.setText(sentence == null ? "" : sentence);
         progress.setVisibility(View.GONE);
         progressText.setVisibility(View.GONE);
+        note.setVisibility(View.GONE);
+        disc.setVisibility(View.VISIBLE);
+        disc.setEnabled(true);
         choose.setVisibility(View.VISIBLE);
         choose.setEnabled(true);
         exit.setVisibility(View.VISIBLE);
         exit.setEnabled(true);
         settings.setVisibility(View.VISIBLE);
         start.setVisibility(View.GONE);
-        choose.requestFocus();
+        cancel.setVisibility(View.GONE);
+        disc.requestFocus();
     }
 
     /** A thread works: the buttons are hidden, so that a press does nothing. UI thread. */
     private void working(String sentence) {
         busy = true;
         message.setText(sentence);
+        disc.setVisibility(View.GONE);
+        cancel.setVisibility(View.GONE);
+        note.setVisibility(View.GONE);
         choose.setVisibility(View.GONE);
         exit.setVisibility(View.GONE);
         start.setVisibility(View.GONE);
@@ -270,7 +333,8 @@ final class Bof3xImport {
     void focusDefault() {
         View focus = activity.getCurrentFocus();
         if (focus instanceof Button && focus.isFocused() && focus.isShown()) return;
-        Button b = start.getVisibility() == View.VISIBLE ? start : choose.getVisibility() == View.VISIBLE ? choose : null;
+        // Never Cancel: a press with no focus must not stop the work.
+        Button b = start.getVisibility() == View.VISIBLE ? start : disc.getVisibility() == View.VISIBLE ? disc : null;
         if (b != null) b.requestFocusFromTouch();
     }
 
@@ -283,7 +347,10 @@ final class Bof3xImport {
     /** Back: ends the app on the first screen; during a copy it says that the copy continues. UI thread. */
     void back() {
         Log.i(TAG, busy ? "back during the copy: it continues" : "back on the screen: the app ends");
-        if (busy) {
+        if (busy && road != null) {
+            note.setText(R.string.disc_busy);
+            note.setVisibility(View.VISIBLE);
+        } else if (busy) {
             message.setText(R.string.import_copy_busy);
         } else {
             activity.importExit();
@@ -308,9 +375,211 @@ final class Bof3xImport {
             final String sentence = failed;
             post(() -> {
                 ready(sentence);
-                if (sentence != null) choose.setEnabled(false);
+                if (sentence != null) {
+                    choose.setEnabled(false);
+                    disc.setEnabled(false);
+                }
             });
         }, "bof3x-import-clean").start();
+    }
+
+    // --- The second road: a disc file ----------------------------------------------
+
+    /** The start after a cut of the second road: the home put back (and a partial folder copy deleted), then the sentence. */
+    private void recover(boolean leftover) {
+        working(activity.getString(R.string.disc_recovering));
+        progress.setIndeterminate(true);
+        progress.setVisibility(View.VISIBLE);
+        new Thread(() -> {
+            String sentence;
+            try {
+                if (leftover) deleteTree(partial.toPath());
+                sentence = Bof3xDiscRoad.recover(activity, home)
+                        ? activity.getString(R.string.disc_interrupted) : null;
+            } catch (IOException | Bof3xDisc.Stop e) {
+                Log.e(TAG, "the home cannot be put back after the cut", e);
+                sentence = activity.getString(R.string.import_clean_failed, home.getPath(), e.toString());
+                final String s = sentence;
+                post(() -> {
+                    ready(s);
+                    choose.setEnabled(false);
+                    disc.setEnabled(false);
+                });
+                return;
+            }
+            final String s = sentence;
+            post(() -> {
+                if (Bof3xImport.noInstall(home) == null) {
+                    // The cut came after the setup made the install: the game, as after a finished install.
+                    activity.importFinished();
+                } else {
+                    ready(s);
+                }
+            });
+        }, "bof3x-disc-recover").start();
+    }
+
+    private void discPick() {
+        if (busy) return;
+        try {
+            activity.startActivityForResult(Bof3xDisc.pickIntent(), Bof3xDisc.PICK_REQUEST);
+        } catch (ActivityNotFoundException e) {
+            Log.e(TAG, "no activity takes ACTION_OPEN_DOCUMENT", e);
+            ready(activity.getString(R.string.disc_no_picker));
+        }
+    }
+
+    /**
+     * The notification permission (Android 13 and later), asked once, when
+     * the first work starts. The answer is not waited for and not needed: the
+     * work runs the same, and without the permission Android shows no
+     * notification.
+     */
+    private void askNotifications() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        if (activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
+        SharedPreferences p = activity.getSharedPreferences("bof3x", android.content.Context.MODE_PRIVATE);
+        if (p.getBoolean("notifications_asked", false)) return;
+        p.edit().putBoolean("notifications_asked", true).apply();
+        Log.i(TAG, "asking for the notification permission (once)");
+        activity.requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, NOTIFY_REQUEST);
+    }
+
+    /** requestPermissions' code for the notification permission. */
+    static final int NOTIFY_REQUEST = 0x4236;
+
+    /** The file picker's answer (Bof3xActivity.onActivityResult). UI thread. */
+    void discPicked(int result, Intent data) {
+        if (busy) return;
+        if (result != Activity.RESULT_OK || data == null) {
+            Log.i(TAG, "the file picker gave no file (result " + result + ")");
+            ready(null);
+            return;
+        }
+        working("");
+        cancelArmed = false;
+        activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        final Bof3xDiscRoad r = new Bof3xDiscRoad(activity, home, new DiscScreen());
+        road = r;
+        askNotifications();
+        new Thread(() -> r.run(result, data), "bof3x-disc-road").start();
+    }
+
+    private void cancelPressed() {
+        Bof3xDiscRoad r = road;
+        if (r == null) return;
+        if (!cancelArmed) {
+            cancelArmed = true;
+            note.setText(R.string.disc_cancel_again);
+            note.setVisibility(View.VISIBLE);
+            Log.i(TAG, "Cancel pressed once");
+            return;
+        }
+        Log.i(TAG, "Cancel pressed again: the work stops");
+        cancel.setEnabled(false);
+        note.setVisibility(View.GONE);
+        r.cancel();
+    }
+
+    /** m:ss, or h:mm:ss. */
+    private static String clock(long ms) {
+        long sec = ms / 1000;
+        return sec >= 3600 ? String.format(java.util.Locale.ROOT, "%d:%02d:%02d", sec / 3600, sec / 60 % 60, sec % 60)
+                : String.format(java.util.Locale.ROOT, "%d:%02d", sec / 60, sec % 60);
+    }
+
+    private void showSetupTime() {
+        if (setupStart == 0) return;
+        String t = clock(android.os.SystemClock.elapsedRealtime() - setupStart);
+        progressText.setText(setupSteps > 0
+                ? activity.getString(R.string.disc_setup_progress, setupStep, setupSteps, t)
+                : activity.getString(R.string.disc_setup_time, t));
+        progressText.setVisibility(View.VISIBLE);
+        tick.postDelayed(ticker, 1000);
+    }
+
+    private void stopSetupTime() {
+        setupStart = 0;
+        tick.removeCallbacks(ticker);
+    }
+
+    /** What the road shows, posted to the UI thread. */
+    private final class DiscScreen implements Bof3xDiscRoad.Screen {
+        @Override
+        public void phase(Bof3xDiscRoad.Phase phase, String sentence) {
+            post(() -> {
+                if (road == null) return;
+                message.setText(sentence);
+                boolean bar = phase == Bof3xDiscRoad.Phase.COPY || phase == Bof3xDiscRoad.Phase.SETUP;
+                progress.setIndeterminate(!bar);
+                progress.setProgress(0);
+                progress.setVisibility(View.VISIBLE);
+                progressText.setVisibility(View.GONE);
+                boolean stoppable = phase == Bof3xDiscRoad.Phase.COPY || phase == Bof3xDiscRoad.Phase.IDENTIFY
+                        || phase == Bof3xDiscRoad.Phase.SETUP;
+                cancel.setVisibility(stoppable ? View.VISIBLE : View.GONE);
+                if (!stoppable) note.setVisibility(View.GONE);
+                stopSetupTime();
+                if (phase == Bof3xDiscRoad.Phase.SETUP) {
+                    setupStart = android.os.SystemClock.elapsedRealtime();
+                    setupStep = setupSteps = 0;
+                    showSetupTime();
+                }
+            });
+        }
+
+        @Override
+        public void copied(long done, long total) {
+            post(() -> {
+                if (road == null) return;
+                progress.setProgress(total > 0 ? (int) (done * 1000 / total) : 0);
+                progressText.setText(total > 0 ? activity.getString(R.string.disc_copy_progress, size(done), size(total))
+                        : activity.getString(R.string.disc_copy_progress_unknown, size(done)));
+                progressText.setVisibility(View.VISIBLE);
+            });
+        }
+
+        @Override
+        public void setupProgress(int perThousand, int step, int steps) {
+            post(() -> {
+                if (road == null) return;
+                if (perThousand > progress.getProgress()) progress.setProgress(perThousand);
+                if (steps > 0) {
+                    setupStep = step;
+                    setupSteps = steps;
+                }
+            });
+        }
+
+        @Override
+        public void finished(String sentence) {
+            post(() -> {
+                Log.i(TAG, "the second road's install is complete");
+                busy = false;
+                road = null;
+                stopSetupTime();
+                activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                message.setText(sentence);
+                progress.setIndeterminate(false);
+                progress.setProgress(1000);
+                cancel.setVisibility(View.GONE);
+                note.setVisibility(View.GONE);
+                start.setVisibility(View.VISIBLE);
+                settings.setVisibility(View.VISIBLE);
+                exit.setVisibility(View.GONE);
+                choose.setVisibility(View.GONE);
+                disc.setVisibility(View.GONE);
+                start.requestFocus();
+            });
+        }
+
+        @Override
+        public void stopped(String sentence) {
+            post(() -> {
+                Log.i(TAG, "the second road stopped: " + sentence);
+                ready(sentence);
+            });
+        }
     }
 
     // --- 2 to 6. The pick and the copy -----------------------------------------
@@ -410,6 +679,7 @@ final class Bof3xImport {
                 settings.setVisibility(View.VISIBLE);
                 exit.setVisibility(View.GONE);
                 choose.setVisibility(View.GONE);
+                disc.setVisibility(View.GONE);
                 start.requestFocus();
             });
         } catch (Stop e) {
@@ -540,6 +810,7 @@ final class Bof3xImport {
         post(() -> {
             activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             message.setText(R.string.import_copying);
+            progress.setIndeterminate(false);
             progress.setProgress(0);
             progress.setVisibility(View.VISIBLE);
             progressText.setText(activity.getString(R.string.import_progress, 0, count, size(0), size(total)));

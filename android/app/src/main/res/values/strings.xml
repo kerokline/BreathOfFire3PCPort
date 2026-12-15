@@ -6,9 +6,12 @@
      meaning, labels that say what the control does. The app's name is the
      flavour's (android/app/build.gradle, resValue app_name). -->
 <resources>
-    <string name="import_title">Copy the game install to this device</string>
-    <string name="import_need">This app needs a game install. Make the install on a computer with the bof3x launcher or the importer. Then copy the install folder to this device, for example to the Download folder.</string>
-    <string name="import_how">Use the Select folder button to select the install folder. The install folder has the game folder and the cache folder in it. The app copies the install into its own folder.</string>
+    <string name="import_title">Make the game install on this device</string>
+    <string name="import_need">This app needs a game install. The app can make the install from a disc file of Breath of Fire III for the PlayStation. Or you can make the install on a computer and copy it to this device.</string>
+    <!-- The second road (Bof3xDiscRoad): the install made on the device from a disc file. -->
+    <string name="disc_how">To make the install from a disc file, use the Select disc file button. Select a .chd file, a .bin file, an .iso file or a .zip file of the disc. If the disc has a .cue file, select the .cue file and its .bin file together. The app can use the discs from the USA, Japan, Europe, France and Germany. The install takes some minutes.</string>
+    <string name="import_how">To copy an install from a computer, make the install on the computer with the bof3x launcher or the importer. Copy the install folder to this device, for example to the Download folder. Then use the Select folder button to select the install folder. The install folder has the game folder and the cache folder in it.</string>
+    <string name="disc_choose">Select disc file</string>
     <string name="import_choose">Select folder</string>
     <string name="import_exit">Exit</string>
     <string name="import_start">Start the game</string>
@@ -43,6 +46,74 @@
     <string name="import_not_install">The copy is not a complete install, and the app did not use it. Select the install folder again.</string>
     <string name="import_move_failed">The app cannot move the copy into its folder (%1$s).</string>
     <string name="import_clean_failed">The app cannot delete %1$s (%2$s). Delete it with a computer and adb, then start the app again.</string>
+
+    <!-- The second road's work (Bof3xDiscRoad). %1$s is a file name or a list of file names. -->
+    <string name="disc_examining">The app examines %1$s.</string>
+    <string name="disc_copying">The app copies the disc file %1$s into its folder.</string>
+    <!-- %1$s and %2$s are sizes. -->
+    <string name="disc_copy_progress">%1$s of %2$s copied</string>
+    <string name="disc_copy_progress_unknown">%1$s copied</string>
+    <string name="disc_identifying">The app examines the disc.</string>
+    <string name="disc_setup">The app makes the install. This takes some minutes. You can use other apps, and the screen can go off. Do not stop the app.</string>
+    <!-- %1$d and %2$d are step numbers, %3$s is a time, for example 2:05. -->
+    <string name="disc_setup_progress">Step %1$d of %2$d. Time since the start: %3$s</string>
+    <!-- Before the first step number is known. %1$s is a time. -->
+    <string name="disc_setup_time">Time since the start: %1$s</string>
+    <string name="disc_cleaning">The app deletes its copy of the disc file.</string>
+    <string name="disc_cancel">Cancel</string>
+    <string name="disc_cancel_again">To stop the install, select Cancel again.</string>
+    <string name="disc_busy">The work continues. To stop it, select Cancel.</string>
+    <string name="disc_recovering">The app deletes the files of the last install, which did not finish.</string>
+    <!-- %1$s is the disc file's name. -->
+    <string name="disc_done">The install is complete. The app deleted its copy of the disc file. Keep the disc file %1$s: after an update, the app can ask for it again.</string>
+
+    <!-- The second road stopped. The app folder is as it was before. -->
+    <string name="disc_cancelled">The install is stopped. The app deleted its copy of the disc file and the files of the install.</string>
+    <string name="disc_interrupted">The last install did not finish, because the app stopped before the end. The app deleted the files of that install. Select the disc file again.</string>
+    <string name="disc_process_ended">The install did not finish, because the system stopped the installer. The app deleted the files of that install. Select the disc file again.</string>
+    <!-- %1$d is a code, %2$s a log file. -->
+    <string name="disc_no_start">The app cannot start the installer on this device (code %1$d). The log is the file %2$s.</string>
+    <string name="disc_identify_failed">The app cannot examine the disc (code %1$d). The log is the file %2$s.</string>
+    <!-- %1$s is the installer's reason (its own words), %2$s a log file. -->
+    <string name="disc_setup_failed">The install stopped (%1$s). The app deleted the files of that install. The log is the file %2$s.</string>
+    <!-- %1$s and %2$s are sizes. -->
+    <string name="disc_space">The install needs %1$s of free space. The device has %2$s. Make space on the device, then select the disc file again.</string>
+    <string name="disc_full">The device storage became full during the copy. Make space on the device, then select the disc file again.</string>
+
+    <!-- What the device refuses (seam 10). -->
+    <string name="disc_psp">This is a disc of the PSP version. The app cannot make the install from a PSP disc on this device. Make the install on a computer with the bof3x launcher, then use the Select folder button to copy it.</string>
+    <string name="disc_pc">This is the PC version of the game. The app cannot make the install from the PC version on this device. Make the install on a computer with the bof3x launcher, then use the Select folder button to copy it.</string>
+    <!-- %1$s is the disc file's name. -->
+    <string name="disc_incomplete">The disc file %1$s is not complete: the file stops before its end. Copy the complete disc file to this device again, then select it.</string>
+    <string name="disc_cooked">This .iso file of the PlayStation disc does not have the sound and the films of the disc. Select a .chd file, a .bin file, or the .cue file and its .bin file.</string>
+    <string name="disc_differs">This PlayStation disc is not an original disc of Breath of Fire III, or the disc file is changed or damaged. Select a disc file of an original disc.</string>
+    <string name="disc_not_game">This file is not a disc of Breath of Fire III for the PlayStation. The app can use the discs from the USA, Japan, Europe, France and Germany.</string>
+
+    <!-- The pick refused before the copy (Bof3xDisc's ids). %1$s is a file name. -->
+    <string name="disc_same_name">You selected two files with the name %1$s. Select the files of one disc again.</string>
+    <string name="disc_no_name">The system gave no name for a file that you selected. Select only one disc file.</string>
+    <string name="disc_two_discs">You selected the files of more than one disc. Select the files of one disc.</string>
+    <string name="disc_extra_file">The file %1$s is not a file of the disc. Select only the files of the disc.</string>
+    <string name="disc_cue_no_track">The .cue file %1$s does not name a data track. Select the .chd file or the .bin file of the disc.</string>
+    <string name="disc_cue_path">The .cue file %1$s names its data track in a different folder. Select the .bin file of the disc, or a .chd file.</string>
+    <string name="disc_cue_alone">The .cue file %1$s cannot be used without its .bin file. Select the .cue file and its .bin file together, or select only the .bin file.</string>
+    <string name="disc_empty">The file %1$s is empty. Select the disc file again.</string>
+    <string name="disc_not_a_disc">The file %1$s is not a disc file that the app can use. Select a .chd file, a .bin file, an .iso file, a .zip file, or a .cue file and its .bin file.</string>
+    <string name="disc_access_lost">The app cannot get access to the file %1$s. Select the disc file again.</string>
+    <string name="disc_read_failed">The app cannot read the file %1$s. Select the disc file again.</string>
+    <!-- %1$s is a file, %2$s the system's reason. -->
+    <string name="disc_write_failed">The app cannot write the copy of %1$s (%2$s).</string>
+    <string name="disc_length_differs">The size of the file %1$s changed during the copy. Select the disc file again.</string>
+    <string name="disc_no_picker">This device has no app that can select a file. Make the install on a computer and use the Select folder button.</string>
+
+    <!-- The notification while the install is made (Bof3xWork). -->
+    <string name="work_channel">Install</string>
+    <string name="work_title">The game install</string>
+    <string name="work_copying">The app copies the disc file.</string>
+    <string name="work_identifying">The app examines the disc.</string>
+    <string name="work_setup">The app makes the install.</string>
+    <!-- %1$d and %2$d are step numbers. -->
+    <string name="work_setup_step">The app makes the install. Step %1$d of %2$d.</string>
 
     <!-- The settings screen (Bof3xSettings): from the import's screen, and
          from the app's shortcut on its icon (src/gameDebug and src/gameRelease, res/xml/shortcuts.xml). -->
