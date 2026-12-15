@@ -1299,7 +1299,7 @@ void SelfTest() {
         return ok;
     };
     const std::uint32_t mid = 44100u * 66 / 96;
-    long long resume_energy = 0, past_energy = 0;
+    std::int64_t resume_energy = 0, past_energy = 0;
     const bool resume_mid = resumed(12, dry_song, mid, mid, &resume_energy) && resume_energy > 0;
     const bool resume_past = resumed(13, dry_once, 44100u * 30, 0, &past_energy) && past_energy > 0;
     static std::int64_t ahead_energy, ahead_past_energy;   // static: the frame census holds this function's frame
