@@ -12328,8 +12328,15 @@ calling thread, as a thread cannot start under the loader lock).
   morning, and the jingle's two) set, and a quickload's restore. A resume
   with no synth made ahead that costs 5 ms or more now logs `D447 ...
   was replayed in this frame`, so a path still without one names itself.
-  Not run: a jingle's resume in play (no route has one over a long-played
-  song), and the Linux builds.
+  A jingle's resume in play, the route `genmelFlier`
+  (`tools/recipes/genmelFlier.txt`; the desktop, 2026-12-15): the item
+  jingle `ITEM01` takes track 52 halted at sample 5.45 M (`Frame_Counter`
+  10358) and the game's `Music_Resume` starts it again at 10472. With
+  `BOF3X_RESUME=forward`, the resume as it was: 797.7 ms replayed in the
+  frame, the pass 837.7 ms (logic 804.4). With no switch: 4.1 ms from a
+  kept state at the take, 0.0 ms waited for, that pass 43.7 ms (logic
+  10.4), the longest of the run. Not run: the jingle over a playing song
+  (`JingleFrame`'s resume), and the Linux builds.
 - **Not done:** a battle shorter than the job still waits for the rest of
   it at the song's start (not seen). The MP3 path's resume (`ResumeSkip`'s
   decode loop) was not measured. A quickload's restore still replays in
