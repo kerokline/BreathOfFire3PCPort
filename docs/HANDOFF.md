@@ -50,8 +50,11 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
   next half is rendered ahead on a second thread from copies of the synth (the seam's synth still stands at the
   ring's count, so nothing that reads it changed), `BOF3X_MUSIC_THREAD=0` is the pump as it was and `=check` renders
   each half both ways. On `balioAndSunder_2` with smooth motion on: slow pictures 251 and 246 before, 39 and 41
-  after. **Left:** the first pump of each stream waits 2 to 10 ms for the thread, a song's first frame still
-  renders its first half, and the MP3 path is untouched (section 6's step 6; measure the MP3 pump first). A new
+  after. **Staged, not started: step two, section 10** - the 23 or 24 long ticks left (14 are a stream's first
+  pump waiting for the thread; the cause of the other 9 is not established: its first step is a log line that
+  names them) and a song's first frame (9 to 12 ms of logic; measure what it is made of before the shorter
+  first write the section plans). The owner's order, 2026-12-15: the MP3 path stays as it is; the Linux laptop,
+  the Pi and Android run once, after step two. A new
   case that needs the thread itself cannot be a self-test: they run under the loader's lock, where a thread does
   not start (the first build of case 9 hung there) - use `=check` on a route. Two WAV dumps of one route differ
   by the pump's timing whatever the build, so the dump proves nothing about the music's samples.
