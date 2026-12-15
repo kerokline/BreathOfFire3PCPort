@@ -672,3 +672,161 @@ The unit's sketch of the pick and the copy is in its report
   `-wipe-data` and `-partition-size`; the emulator refused the size after
   it had deleted the device's own user data (two installed apps of the
   game, six probe apps). The device was set up again the same day.
+
+## 9. Wave I1: what was built (2026-12-14 and 15, the desktop and the emulators)
+
+Seven units, each a worker in its own worktree under `D:\bof3x-runs\i1`,
+merged one at a time into `android-install/round`. The numbers are each
+unit's own (`D:\bof3x-runs\i1\<unit>\`); "checked" names what the
+coordinator ran or read again.
+
+| Unit | What it built | Its gate, as run |
+|---|---|---|
+| I1-c | No child Python in a setup: every tool runs in the one process (`build_reuse.run_tool`). A damaged image ends with one sentence, where it looped until killed | 15 jobs (five discs as `.cue` and `.chd`, US plus Japan, a setup over an install, the furigana mod, the disc patch, a failing case): every data file of `game/` and `cache/` equal by sha256 before and after |
+| I1-i | python.org's CPython 3.14.11 and the importer in the APK, fetched at build by pinned hash; `Bof3xSetup` runs a command in the `:setup` process | A US setup in the API 35 emulator equal to the desktop's but for the named files; the game started from it |
+| I1-s | `Bof3xDisc`: the pick, the first refusals, the copy into the home | API 26 and 29: a picker run, a pipe provider, a cancel, a kill in the copy, too little space |
+| I1-r | The second-language rows are built only with `--second-rows`; a box on Data, Sources (off by default; on when the install holds such rows); Settings says how to build a row that is not built. DIV-0156 amended | With the box on, the same 5,003 files as before; off, 424 files fewer (two `opt/ruby-*` layers and their records) and `stale` reads fresh. Checked: the counts, two captures |
+| I1-u | The screen's second road (`Bof3xDiscRoad`, `Bof3xWork`): pick, copy, setup with a bar, refusals, cancel, and the home put back after a cut | Table below. Checked: its proof 1 table and one run's log |
+| I1-m | Disc files read in pieces; progress lines in the long first step (`--permille`); no file outside the home; the language layer's label search done once | The 15 jobs equal again. Peak 155 to 178 MB (was about 285); US setup 53 s (was 111). Checked: a US plus Japan setup with rows at the merged tip, 69 s, 5,003 files, 14 bookkeeping files differ |
+| I1-l | The computers' launcher reads the part done: the bar follows the whole setup, the log has one line per part | 5,877 config checks, 0 failures; the same tests under g++ in the WSL; `--prepare` ends 0 |
+
+**I1-u's runs, a fresh APK and the disc alone in Downloads (x86-64
+emulators):**
+
+| Android | Disc file | Pick to title |
+|---|---|---|
+| API 35 | US `.bin` | 152 s |
+| API 35 | Japan `.cue` + `.bin` | 174 s |
+| API 35 | US `.zip` | 154 s |
+| API 35 | US `.chd` | 396 s (a notification question stood unanswered; the work took 188 s) |
+| API 29 | US `.chd` | 244 s |
+| API 26 | US `.chd` | the install in 187 s; no title (no Vulkan in that image) |
+
+Each install equals the desktop's by sha256 but for ten named files:
+`cache/manifest.toml` and nine `cache/build-keys/*.json`.
+
+**What a player meets that is new:** the app asks for the notification
+permission at the first setup (a refusal does not stop the setup); the
+source row stays after the disc copy is deleted (seam 11, call 4), so a
+later setup with the file gone stops before it changes anything.
+
+**Costs and faults found, not fixed here:**
+
+- The second-language step is serial on computers (one process). The
+  docs' 124 s for 20 pairs is the figure from before it was parallel.
+- The disc-patch mod peaks near 0.93 GB, as before this round.
+- **The swap window.** A cut between `game` to `game.old` and `game.new`
+  to `game` can let the next setup delete `game.old`, which may hold
+  saves. The disc road restores around it; the folder import and a
+  computer's setup do not.
+- `importer.py verify --cache` ends 1 on an install with second-language
+  rows or `opt/area4-walls`, on a computer too.
+- A launcher of this round with an importer from before it fails on
+  `--permille`.
+- The Android screen has no box for the second-language rows: the device
+  builds none.
+- The Data, Sources page showed an empty "Your sources" in one capture
+  taken in a first build. Not looked into.
+
+## 10. Wave I2: the Switch (2026-12-15, 01:10 to 06:15)
+
+Unit I2-s, on the owner's Switch (LineageOS, Tegra X1, arm64), at the
+owner's word. The APK is the round's `b76abea4` built as its own app,
+`io.github.kerokline.bof3x.i2s` (48,983,912 B, `check_apk.sh` 0). Notes
+and raw files: `D:\bof3x-runs\i2\s\` (`as-run.md`, `p1-*.sha`,
+`ref\`, `wsl\`). Checked by the coordinator: the hash lists counted
+again, the twenty routes' result lines, and the Switch's packages and
+Downloads read after the run.
+
+### 10.1 Proof 3 on arm64: the install made on the device
+
+Driven as a player: the pad on our screen, taps in Android's picker.
+
+| Disc file | Copy | Identify | Setup | Pick to finished | Peak PSS, app / setup |
+|---|---|---|---|---|---|
+| US `.chd` | 3.0 s | 130.4 s | 1,347 s | 1,483 s | 116.7 / 176.7 MB |
+| US `.cue` + two tracks | 8.4 s | 18.0 s | 764 s | 793 s | 118.5 / 165.1 MB |
+| Europe `.chd` | 2.4 s | 128.9 s | 1,334 s | 1,468 s | 118.3 / 177.1 MB |
+| Japan `.cue` + `.bin` | 5.3 s | 17.6 s | 752 s | 778 s | 118.7 / 164.9 MB |
+| US `.zip` | 3.8 s | 25.9 s | 749 s | 782 s | 116.5 / 165.5 MB |
+
+- Every run reached the title, drawn by Vulkan.
+- One run with the APK from before I1-m (US `.chd`): 2,408 s. Its
+  language step took 958 s; after I1-m, 147 s.
+- The Switch's profile holds the CPU at 1.224 GHz of 2.091; the heat
+  reading stayed under 37 C.
+- **The bar** never goes down and ends at 1000. It stands at 0 through
+  the identify (130 s for a `.chd`, which prints no line), and for 65 s
+  at 870 (the language layer's first percent). The weights do not fit
+  this device: the sound is 220 to 690, the language layer 870 to 962.
+
+### 10.2 Proof 1 on the device
+
+sha256 of every file of `game/` and `cache/` against a desktop setup from
+the same disc at the same commit: 4,070 of 4,070 files (Japan 4,068),
+and the same ten named files differ, on all seven installs. **Pass.**
+
+### 10.3 The app's life, and the refusals
+
+- **A forced stop** in the language step: the next start says the setup
+  was cut, and the home is as before the pick. **Pass.**
+- **Home, the screen off, another app in front:** the setup ended away,
+  exit 0 after 807.8 s; on return the finished sentence stands. **Pass.**
+- **Refusals,** the home's listing equal before and after each: a PSP
+  `.iso` (22 s), a PSP `.chd` (102 s, the identify), a PSP `.zip`
+  (12 s), a `.cue` alone (3 s, before any copy), a text file (3 s).
+- A file pushed with `adb` is not in the picker until the media scanner
+  has run. The picker opens at Recent.
+
+### 10.4 RecompLauncher (I0-r, in part)
+
+Its app 0.95.0-beta.2 is installed and declares a documents provider
+(`com.recomplauncher.app.copies`), but **no root of it shows in the
+picker**. Most likely it holds no copy to show. Picking from its place is
+not verified.
+
+### 10.5 The ten routes
+
+- **(a) The references' install** (orig6's, pushed into the test app's
+  home, 6,702 of 6,702 files equal): ten done, no FATAL, no CRASH.
+  Against `win64-narrow` every route differs on the four pages
+  `0x66B000`, `0x7C9000`, `0x7DE000`, `0x939000` and nothing else;
+  against the x86-64 Linux build at k 3, on `0x939000` alone (shop also
+  its known jingle window). `android-round.md` section 12's result, at
+  this tip.
+- **(b) The install made on the device** (US, `en-US`): ten done; against
+  the Linux build on a desktop-made install from the same disc,
+  `0x939000` alone. **Proof 1's accepted terms hold on the device-made
+  install.**
+- **A harness fault found on the way:** a disc-only install has no
+  `BOF3.CFG`, so the first pass ran with `Cfg_Fullscreen` 1 and page
+  `0x65D000` differed. The runner now writes the run's `BOF3.CFG` as the
+  desktop harness does. Any route runner on a disc-only install needs
+  the same.
+- **(c) Frame times and music, the first Switch references**
+  (`ref\frames_*`, `ref\music_*`; pacing on, k 3): the mean is 33.36 ms
+  on every route; the engine's 1 % lows are 9.9 to 13.8 a second, the
+  longest pass 78 to 130 ms.
+- **A finding, not looked into:** about 7 % of passes hold a
+  `Sound_Tick` of about 40 ms (to 59), every 12 to 13 frames, and those
+  passes run about 70 ms. field_menu 109 of 1,589 passes, combat 202 of
+  2,642, whelpBoss 784 of 13,281; the WSL runs have none. It sets the
+  lows above.
+
+### 10.6 Not verified
+
+- `verify --cache` by the device's own interpreter; a reboot in a setup.
+- RecompLauncher's place in the picker (10.4); I0-a, the Pi's pace.
+- The PC-source, cooked `.iso` and changed-disc refusals.
+- Japan's routes; the page comparisons were not counted again by the
+  coordinator.
+- A music level compared against a real output on a computer: the WSL's
+  device is a dummy.
+- An APK or a launcher built from the round's last tip by the
+  coordinator; CI.
+
+### 10.7 Left on the Switch
+
+The test app with the install it made from the owner's US `.zip`. The
+owner's two apps, their homes, and the owner's files in Downloads are as
+they were (sha256 equal at the start and the end). No setting changed.
