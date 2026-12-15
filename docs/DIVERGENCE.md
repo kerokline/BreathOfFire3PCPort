@@ -7365,6 +7365,26 @@ designed in rather than bolted on.
   `BOF3X_OPT` with a `bgm` part is looked in before `base\bgm` (the last
   named first), and a song's bank is held by its file path, not its name.
   A PSP-only cache's `base\bgm` is the PSP's own music (DIV-0105).
+
+  **Amended 2026-12-15 (the music-thread round,
+  [`music-thread-round.md`](music-thread-round.md) 9; known-defects D449):**
+  when the synthesis is done, not what it makes. After `music_seq::Decode`
+  has given half the ring, a second thread renders the half after it from
+  copies of the synth and of DIV-0250's tail, and the next `Decode` hands
+  it to the ring and takes the copies as the seam's synths; before, the
+  pump rendered each half on the game's thread, 4 to 6 ms inside the
+  frame's wait, and a picture of smooth motion came late for it. The ring
+  is given the same samples: the self-test's case 9 compares one run of
+  the seam both ways (1,257,508 bytes), and `BOF3X_MUSIC_THREAD=check`
+  renders every half both ways in play and stops the game on a difference
+  (the route `genmelFlier`: 420 halves on Windows, 421 on the Linux build,
+  none different). `BOF3X_MUSIC_THREAD=0` (tooling, no player setting):
+  every half in the pump, as before. Where no thread starts, the same.
+  Measured on `balioAndSunder_2` with smooth motion on, two runs a side: a
+  `Sound_Tick` of 3 ms or more in 1,504 passes before and 23 or 24 after;
+  pictures more than 20 ms late 251 and 246 before, 39 and 41 after. The
+  MP3 path and a song's first frame are as they were. Not heard or seen
+  by the owner.
 - **Switch:** ini:music=pc - `music=mp3` is read as `pc` (`src/launcher/config.cpp` `ConfigMusicSource`); an empty `music=` is `psx`
 - **Default:** on - wherever the player has a cache
 - **Player:** yes

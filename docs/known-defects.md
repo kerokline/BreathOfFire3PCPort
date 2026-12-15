@@ -12341,3 +12341,70 @@ calling thread, as a thread cannot start under the loader lock).
   it at the song's start (not seen). The MP3 path's resume (`ResumeSkip`'s
   decode loop) was not measured. A quickload's restore still replays in
   its frame.
+
+## D448 — A new song played at the device's full level until the fade's first step: up to a frame of it loud before the fade in (Capcom's order on our mixer, DIV-0173's amendment; found and fixed 2026-12-14)
+
+**Who saw it, in which configuration:** the owner, 2026-12-14, by ear: a
+tick at a song's restart after a battle, "like 3/4 times", then "about 1/2
+the time" after the first two attempts. Found in a capture of the mixer's
+output (`BOF3X_MIX_PCM=<file>`, tooling added for it); the WAV dump did not
+show it, since it is taken before the mixer.
+
+**What happens:** Capcom's `Music_Play` sets the music's level to 0 and then
+calls `Music_Start`, which makes a new buffer, at DirectSound's full level,
+and plays it. The level reaches the new buffer only at the fade's first
+step, in the next `Sound_Tick`. Of the 14 music starts at the capture's end,
+9 open with about 15 ms at peaks of 4,000 to 8,600 and then fall to the
+fade's 10 to 100; the others begin at the fade's level (the step came
+first). The battle's song and the fanfare do it as the resumed song does.
+
+**Why it is a defect and not a ledger entry:** nobody chose the loud start.
+The order is Capcom's; whether the 2001 port on DirectSound let it be heard
+was not measured. The change that removes it is in the ledger (DIV-0173,
+"Amended 2026-12-14").
+
+**The fix:** `Music_Start` gives the new buffer the music's level
+(`Music_SetVolume(Music_Volume)`) before its Play (`music.cpp`), with
+`StopCuts`' byte, so the self-tests run Capcom's order.
+
+- **Not done:** not yet heard by the owner as fixed. This entry was written
+  on 2026-12-15 from DIV-0173's amendment: the comment in `Music_Start` cited
+  the number before the entry existed.
+
+## D449 — The music's synthesis ran inside the frame's wait: with smooth motion on, a picture came up to 11 ms late about once in twelve frames (ours, DIV-0087's sequencer; found 2026-12-14 and measured 2026-12-15; fixed 2026-12-15 for the pump, not for a song's first frame)
+
+**Who saw it, in which configuration:** no report names it. Found in the
+probe for D447 (2026-12-14, an attract run: all 307 `Sound_Tick` calls over
+2 ms were `Music_Pump`, 4 to 6 ms each, 10.8 ms at most), then measured with
+smooth motion on (`BOF3X_INTERP=1`, `BOF3X_FPS_LOG=2`). Any install whose
+music is the sequencer's (DIV-0087).
+
+**What happens:** the sequenced music is a software model of the
+PlayStation's sound chip, and `Music_Pump` stepped its 24 voices for half
+the ring (18,432 samples) on the game's thread, from `Sound_Tick` inside
+the frame's wait. The engine's own 30 a second loses no frame to it; the
+in-between picture of smooth motion, which is shown in the middle of that
+wait, comes late. The route `balioAndSunder_2` on the Windows desktop
+(21,836 passes, two runs): a `Sound_Tick` of 3 ms or more in 1,504 passes,
+15.5 ms at most; of 43,671 pictures, 251 and 246 came more than 20 ms after
+the one before, 218 and 213 of them after such a tick; presented 1% low
+48.04 and 48.15 a second of a mean 59.94.
+
+**Why it is a defect and not a ledger entry:** nobody chose the late
+pictures. On the PlayStation the chip did this work and the processor only
+ran the sequencer.
+
+**The fix:** the ring's next half is rendered ahead on a second thread,
+from copies of the synth ([`music-thread-round.md`](music-thread-round.md)
+9; DIV-0087, "Amended 2026-12-15"). The same route, two runs: a
+`Sound_Tick` of 3 ms or more in 23 and 24 passes; 39 and 41 slow pictures,
+2 and 4 of them the music's; presented 1% low 52.31 and 52.23.
+`BOF3X_MUSIC_THREAD=0` is the pump as it was.
+
+- **Not done:** the first pump of each stream still waits for the half the
+  thread has just begun (2.6 to 9.7 ms: the 23 and 24). `Music_Start`
+  renders a song's first half in the song's first frame (9 to 12 ms of
+  logic). The MP3 path decodes in the pump as before; its cost is not
+  measured.
+- **Not measured:** with the window in front, on the Linux machines, on
+  Android. Not seen by the owner.

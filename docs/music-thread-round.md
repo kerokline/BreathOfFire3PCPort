@@ -1,6 +1,10 @@
 # The music's synthesis on its own thread: a round, staged
 
-**Status:** DRAFT, 2026-12-15. Staged, not started: no code of it exists.
+**Status:** MEASURED, 2026-12-15: step one is built on branch
+`music/synth-thread` (section 9: what was built, where it departs from
+section 3, and the numbers). Not heard or seen by the owner; the MP3 path
+and a song's first frame are as they were. Sections 1 to 8 are the staging
+text as written before the build, kept as the record of the plan.
 Asked by the owner the same day ("it would be worth it to run the
 synthesizer in a separate thread ... write up a doc staging that for the
 next session"). Staged on branch `fix/inn-resume-ahead` (PR 376), whose
@@ -231,3 +235,126 @@ in-between's slow pictures as found in section 1.
   game thread's statics.
 - `frame_times.py`'s presented figures need the window in front; a run with
   `--no-front` is not comparable with one without.
+
+## 9. As built (2026-12-15, branch `music/synth-thread`)
+
+**What was built.** Section 3's worker, with one change of shape: **the
+thread renders from copies, and the seam's own synth is never stepped by
+it.** When `music_seq::Decode` has given half the ring (`sound::kHalf`
+bytes: `Music_CreateBuffer`'s first half and every `Music_Pump`), it copies
+the synth, and DIV-0250's tail when one is mixed, and the thread
+(`AheadThread`, the shape of `PreparedThread`) renders the half after it
+from the copies into a buffer of its own. The next `Decode` of that size
+and mono setting copies that buffer out and exchanges the pointers: the
+copies become the seam's synths. So `g_s.synth` stands at
+`sound::g_ring.written` at every moment, as before, and section 2's readers
+(`Fold`, `Snapshot`, `Prepare`, the quicksave's take, DIV-0250's test in
+`Begin`) need no quiesce and are unchanged. Section 3 had the thread step
+the seam's synth and put a kept copy back at each quiesce; the copy is made
+either way, and this way a reader cannot forget to ask.
+
+- **What throws the half away** (`AheadDrop`: the thread is told to stop at
+  its next 1,024-sample piece and waited for): `Begin`, `Stop`, `Release`,
+  `FastForward`, and a `Decode` of another size (the ring-out's
+  `RenderTail`) or the other mono setting. That `Decode` renders in place,
+  as before. Nothing else writes the seam's synths.
+- **`Music_Finished`** is set on the game's thread when the half is handed
+  over, as `Decode` set it when it rendered there; the thread only reports
+  that the song ended.
+- **Where no thread starts** every half is rendered in place: one log line,
+  once.
+- **`BOF3X_MUSIC_THREAD`** (tooling): `0` every half in place | `check`
+  each half is rendered both ways, the second on the game's thread from a
+  second copy, and the game stops if the bytes, the song's end or the
+  tail's counts differ.
+- **The log:** at each stream's release, one `DIV-0087    track NNN: N
+  halves of the ring rendered ahead ...` line: the count, the thread's time
+  for a half, the copy's time, how many were given and thrown away, and the
+  longest wait of the game's thread for one.
+- Not built, as planned: the MP3 path (its pump decodes on the game's
+  thread), and the first half of a song (`Music_Start` renders it in the
+  song's first frame).
+
+**The proof that the samples are the same.**
+
+- The self-test's case 9 (`AheadSelfTest`, `BOF3X_SHADOW=sound`): one run of
+  the seam - a looping song, the same started over itself (the tail kept
+  and copied), a half thrown away and rendered again, a `Decode` of 4,096
+  bytes, a half at the other mono setting, a stop and its ring-out, a
+  once-only song to its end - in place, and again with each half made ahead:
+  the same 1,257,508 bytes, `Music_Finished` and the tail's flag after each
+  call included; 9 halves taken, 6 thrown away. Made ahead **on the
+  caller's thread**: a self-test runs under the loader's lock, where a new
+  thread does not start (the first build of the case hung there).
+- On the thread itself, `BOF3X_MUSIC_THREAD=check` on the route
+  `genmelFlier` (a battle, DIV-0250's start in the stop's frame, the item
+  jingle and DIV-0177's resume from a kept state): Windows, 420 halves in
+  five streams, each the bytes of the half rendered on the game's thread;
+  the Linux build in the WSL, 421. No difference, so no stop.
+- **The WAV dump cannot show it.** Two runs of `genmelFlier` with
+  `BOF3X_MUSIC_THREAD=0` differ from each other in 7.08 M of 16.2 M sample
+  frames, from 17.4 s on; `0` against the thread differs in 6.95 M, from
+  24.1 s. The pump's time against the dump's clock moves from run to run
+  whatever the build ([`wav-dump.md`](wav-dump.md)'s "equal sample for
+  sample" was two runs of `combat.txt`, in October).
+
+**The numbers.** The Windows desktop, the route `balioAndSunder_2` to its
+end (21,836 passes, 728.6 s), `BOF3X_INTERP=1 BOF3X_RENDER_API=sdlgpu
+BOF3X_FPS_LOG=2 BOF3X_DATLOG=1`, `--no-front`, the machine otherwise idle,
+two runs of each side in turn. Slow pictures are those more than 20 ms
+after the one before, sorted by section 1's rule (the script reproduces
+section 1's 203 = 166 + 19 + 17 + 1 from that run's log).
+
+| | thread off, run 1 | run 2 | thread on, run 1 | run 2 |
+|---|---|---|---|---|
+| Passes with a `Sound_Tick` of 3 ms or more | 1,504 | 1,504 | 23 | 24 |
+| Slow pictures, of 43,671 | 251 | 246 | 39 | 41 |
+| - the music's | 218 | 213 | 2 | 4 |
+| - the logic's | 14 | 14 | 14 | 14 |
+| - the in-between's build | 18 | 18 | 22 | 22 |
+| - none of these | 1 | 1 | 1 | 1 |
+| Presented, 1% low (mean 59.94 a second) | 48.04 | 48.15 | 52.31 | 52.23 |
+| Presented, 0.1% low | 39.70 | 39.58 | 42.80 | 42.51 |
+| Engine, 1% low (mean 29.97) | 26.95 | 26.92 | 29.39 | 29.35 |
+| Engine, 0.1% low | 24.08 | 24.12 | 25.62 | 25.39 |
+| Longest pass, ms | 47.8 | 48.9 | 48.0 | 48.2 |
+
+- No pass of the four runs was without a frame, and every pass showed its
+  in-between.
+- **What is left with the thread on.** The 23 or 24 long ticks: the first
+  pump of each stream comes in the frame of `Music_Start` or the one after,
+  and waits for a half the thread began a moment before (the two runs'
+  log lines, the longest wait of each stream: 2.6 to 6.3 ms; 8.4 to 9.7 ms
+  in the three streams of track 151 and in track 085's, where the thread's
+  own longest render was 10.3 to 14.9 ms).
+  The logic's 14 are unchanged: among them each song's first frame, which
+  still renders its first half (section 3's second step). The longest pass
+  is not the music's on either side.
+- The thread's render of a half: 4.6 to 7.4 ms, the mean of each stream.
+  The copy of the synth, on the game's thread: 0.04 to 0.30 ms, the longest
+  of each stream.
+- `genmelFlier`, one run a side (11,052 passes): a `Sound_Tick` of 3 ms or
+  more in 435 passes with the thread off, in 10 with it on.
+- A first pair of `balioAndSunder_2` ran while this session's CI steps did:
+  its thread-off side lost 1,418 frames to the load and is not in the
+  table. A timing run wants the machine idle.
+
+**Gates run** (2026-12-15, the desktop): hosted `BOF3X_SHADOW='*'` exit 0
+(13,107 `shadow` lines; the only `MISMATCH` lines are `gte_ratan2`'s under
+control words the game never sets, "logged, not the gate"), the exe host
+and the moved base exit 0; every `python tools/` step of `checks.yml`;
+`frame_census build --check` (the new case is its own function, not
+inlined: inlined, `SelfTest` grew 16 bytes); the i686 and x86-64 Windows
+builds; in the WSL the Linux x86-64 build, `linux_tree.py --check` and
+`fnptr_census.py --check`.
+
+**Not done, not measured.**
+
+- With the window in front (every run above is `--no-front`, compared with
+  its like; section 1's run was in front and its thread-off figures agree:
+  1% low 48.12).
+- The routes `shop` and a second `genmelFlier` with the thread on and off
+  under the same idle conditions; the laptop and the Pi; Android; ARM64.
+- The owner's ear and eye ([`owner-review.md`](owner-review.md)).
+- Section 6's step 6: the song's first frame and the MP3 path. The log's
+  `waited` figure and the 14 logic pictures are what it would remove.
