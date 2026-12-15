@@ -1,6 +1,6 @@
 # Third-party code carried in this repository
 
-**Status:** CURRENT (2026-11-22; section 9 added 2026-12-08)
+**Status:** CURRENT (2026-11-22; section 9 added 2026-12-08, section 10 2026-12-14)
 
 `CLAUDE.md` rule 5 keeps this list short: nothing copyleft, nothing whose
 terms we could not grant on at a handoff ([`LICENSING.md`](LICENSING.md)
@@ -645,3 +645,24 @@ within 30 days of hearing from us, the first time.
 **cJSON** (`sdk/third_party/cjson`, 1.7) is MIT, "Copyright (c) 2009-2017
 Dave Gamble and cJSON contributors". Each notice is the standard MIT text,
 word for word as section 5's but for its copyright line.
+
+## 10. The CHD format (`tools/chd.py`; known, not carried)
+
+`tools/chd.py` reads MAME's CHD images (docs/install-sources.md 4.3). The
+format has no specification but MAME's source: the version 5 header and hunk
+map, the map's Huffman code, the CD codecs and the CD frame are what
+`chd.cpp`, `chdcodec.cpp`, `huffman.cpp` and `cdrom.cpp` of
+<https://github.com/mamedev/mame> define (BSD-3-Clause), and libchdr
+(<https://github.com/rtissera/libchdr>, BSD-3-Clause) reads the same. The
+Python was written on 2026-12-14 from the writer's knowledge of that format,
+with no file of either project open and no line of either in this
+repository; what it shares with them is the format - the field offsets, the
+entry types of the map, the bit order. The parity of a CD sector is the
+CD-ROM standard's (ECMA-130). It was proved against data and not against
+that source: seven CHDs give their plain images' sha256. Listed here so the
+origin of the format knowledge is on record; no notice is owed for it.
+
+The `zstandard` package that the Windows release bundles for a CHD packed
+with Zstandard is not in this repository: it is a pinned wheel that
+`tools/make_release.py` fetches, and the release's `THIRD_PARTY_RUNTIME.txt`
+names it and its licence.
