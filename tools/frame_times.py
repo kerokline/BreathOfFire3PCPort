@@ -38,8 +38,14 @@ FRAME = re.compile(
 DATLOG = re.compile(r"datlog\s+f(\d+) area (\d+) mode (\d+) file (0x[0-9A-Fa-f]+) (.*?) caller ")
 
 # A gap this long between two passes is time away from the game (the window
-# not active, a debugger), not a frame: the series is cut there.
+# not active, a debugger), not a frame: the series is cut there. A pass whose
+# own draw and logic took half of it is a frame however long (the Pi's 3.7 s
+# resume, 2026-12-15, was cut by the length alone and left out of its table).
 BREAK_MS = 2000.0
+
+
+def is_break(fr):
+    return fr[2] >= BREAK_MS and fr[3] + fr[4] < fr[2] / 2
 
 
 def low(intervals, fraction):
@@ -95,7 +101,8 @@ def main():
         return out
 
     # Engine: each pass is one interval, unless it is a break.
-    engine = [(fr[2], fr) for fr in frames if fr[2] < BREAK_MS]
+    engine = [(fr[2], fr) for fr in frames if not is_break(fr)]
+    breaks = [fr for fr in frames if is_break(fr)]
     # Presented: every present's time, in order; an interval belongs to the
     # pass whose present ends it.
     presents = []   # (time, fc, kind)
@@ -112,6 +119,9 @@ def main():
     mids = sum(1 for fr in frames if fr[6] >= 0)
     print(f"{len(frames)} passes, Frame_Counter {frames[0][0]}..{frames[-1][0]}, {span / 1000.0:.1f} s")
     print(f"{undrawn} passes showed no frame; {mids} showed an in-between")
+    for fr in breaks:
+        print(f"left out as time away from the game: Frame_Counter {fr[0]}, {fr[2]:.1f} ms "
+              f"(draw {fr[3]:.1f}, logic {fr[4]:.1f})")
     print()
     summary("engine", [g for g, _ in engine])
     print()

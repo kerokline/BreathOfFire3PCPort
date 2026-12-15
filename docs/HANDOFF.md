@@ -520,7 +520,12 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
   the next route overwrites it, and keep per route `python tools/frame_times.py <log>`'s head (mean, 1% low, 0.1%
   low, longest; engine and presented) and `python tools/music_meta.py <log> --tsv` (each music start's track,
   resume sample and level, the level of its first 50 ms and last 10 ms, its largest gain step). `music_meta.py
-  A.log B.log` compares two runs: the track, sample and levels equal, the decibel readings within 6 dB. What to
+  A.log B.log` compares two runs: the track and levels equal, a resume's sample within 4,096 (`--samples`; it is
+  the device's heard position at the halt, so it moves by a device period between runs and by far more on a
+  slower machine), the decibel readings within 6 dB. From the first Linux runs (the laptop's 40 and the Pi's 20,
+  commit `6c45397e`, 2026-12-15; their files are on those machines, `~/bof3x-runs/refs/linux-pr374/` on the
+  laptop): the readings at a fade's ends (`head_peak`, `tail_peak`) moved by more than 6 dB between two runs of
+  one build on four routes of ten, so a difference there alone is the clock's, not a change. What to
   know first: (1) the `frame` line is written by our `WinMain`, so Capcom's side (`--original "*,-Game_Clock"`)
   has none, and its pace is not the game's anyway (Traps, the all-original run); the `music_meta` lines are the
   device's, ours on both sides (DIV-0201). (2) Frame times are the machine's as well as the build's: compare runs

@@ -586,7 +586,7 @@ void Prepare(unsigned track, std::uint32_t sample, std::uint32_t heard, bool now
             p.mono = Mono();
             p.reached = !p.synth->Ended();
             p.ms = static_cast<double>(bof3::os::Counter() - t0) * 1000.0 / static_cast<double>(bof3::os::CounterFrequency());
-            p.how = "from a kept state, in the battle's first frame";
+            p.how = "from a kept state, in the frame of the halt";
             p.live = true;
             bof3::Log("D447        track %03u's state kept %u samples before the point heard (%u): %.1f ms to copy it and render to the "
                       "point; %u states kept so far, %.2f ms each, %.2f ms at most",
@@ -642,7 +642,14 @@ bool FastForward(std::uint32_t frames) {
         return p.reached;
     }
     g_s.synth->SetMono(Mono());
-    return g_s.synth->FastForward(frames);
+    const std::uint64_t t0 = bof3::os::Counter();
+    const bool reached = g_s.synth->FastForward(frames);
+    const double ms = static_cast<double>(bof3::os::Counter() - t0) * 1000.0 / static_cast<double>(bof3::os::CounterFrequency());
+    // A resume with no synth made ahead, where the frame can feel it: the line names the path still to be given one.
+    if (ms >= 5.0)
+        bof3::Log("D447        track %03u's resume at sample %u was replayed in this frame: %.1f ms on the game's thread",
+                  g_s.track, static_cast<unsigned>(frames), ms);
+    return reached;
 }
 
 std::int32_t Level(float volume) {

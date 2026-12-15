@@ -20,7 +20,7 @@ samples.
   python tools/music_meta.py LOG --tsv      the same, tab-separated
   python tools/music_meta.py A.log B.log    B against A, row by row
 
-In a comparison the track, the sample and the levels are the game's logic and
+In a comparison the track and the levels are the game's logic and
 must be equal; the decibel readings depend on where the device's thread stood
 and are equal within --tolerance (6 dB), a reading under -50 dB taken as -50
 (two kinds of near silence are not a difference). Exit 1 when a row differs.
@@ -36,7 +36,7 @@ STOP = re.compile(r'^music_meta  stop: after (\d+) frames, level (-?\d+) hundred
                   r'last 10 ms peak (-?[\d.]+) dB, largest gain step (-?[\d.]+) dB')
 
 COLUMNS = ('fc', 'track', 'sample', 'level', 'head_peak', 'head_rms', 'frames', 'stop_level', 'tail_peak', 'step')
-EXACT = ('track', 'sample', 'level', 'stop_level')
+EXACT = ('track', 'level', 'stop_level')
 NEAR = ('head_peak', 'head_rms', 'tail_peak', 'step')
 FLOOR = -50.0
 
@@ -95,7 +95,7 @@ def table(rows, tsv):
           '(largest gain change in one output frame, of full scale): dB.' % len(rows))
 
 
-def compare(a, b, tolerance):
+def compare(a, b, tolerance, samples):
     bad = 0
     if len(a) != len(b):
         print('%d plays against %d' % (len(a), len(b)))
@@ -105,6 +105,9 @@ def compare(a, b, tolerance):
         for c in EXACT:
             if x[c] != y[c]:
                 diffs.append('%s %s -> %s' % (c, cell(x[c]), cell(y[c])))
+        # A resume's sample is the device's heard position at the halt: it moves by a device period between runs.
+        if (x['sample'] == 0) != (y['sample'] == 0) or abs(x['sample'] - y['sample']) > samples:
+            diffs.append('sample %s -> %s' % (cell(x['sample']), cell(y['sample'])))
         for c in NEAR:
             if (x[c] is None) != (y[c] is None) or (x[c] is not None and abs(max(x[c], FLOOR) - max(y[c], FLOOR)) > tolerance):
                 diffs.append('%s %s -> %s' % (c, cell(x[c]), cell(y[c])))
@@ -121,12 +124,13 @@ def main():
     p.add_argument('other', nargs='?', help='a second log: compared against the first')
     p.add_argument('--tsv', action='store_true')
     p.add_argument('--tolerance', type=float, default=6.0, help='decibels two readings may differ by (default 6)')
+    p.add_argument('--samples', type=int, default=4096, help='samples two resume points may differ by (default 4096)')
     a = p.parse_args()
     rows = read(a.log)
     if a.other is None:
         table(rows, a.tsv)
         return 0
-    return compare(rows, read(a.other), a.tolerance)
+    return compare(rows, read(a.other), a.tolerance, a.samples)
 
 
 if __name__ == '__main__':
