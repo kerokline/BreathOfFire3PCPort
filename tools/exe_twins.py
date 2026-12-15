@@ -150,8 +150,10 @@ def emi_sections(blob):
         pos += ((size + 0x7FF) >> 11) * 0x800
 
 
-def sources(disc):
-    """(file, section, base address, bytes) for everything searched."""
+def sources(disc, say=None):
+    """(file, section, base address, bytes) for everything searched. `say(f)`:
+    told how far it is, f from 0 to 1, by the modules read (a setup's progress:
+    a CHD's are decoded)."""
     out = []
     psp = "SYSTEM.CNF" not in disc.files
     if not psp:
@@ -167,9 +169,10 @@ def sources(disc):
         phoff, = struct.unpack_from("<I", elf, 28)
         _, off, va, _, fs, _, _, _ = struct.unpack_from("<8I", elf, phoff)
         out.append(("BOOT.BIN", None, va, elf[off:off + fs]))
-    for p in sorted(disc.files):
-        if not p.endswith(".EMI"):
-            continue
+    emis = [p for p in sorted(disc.files) if p.endswith(".EMI")]
+    for k, p in enumerate(emis):
+        if say:
+            say(k / len(emis))
         blob = disc.read(p)
         if blob[8:16] != b"MATH_TBL":
             continue

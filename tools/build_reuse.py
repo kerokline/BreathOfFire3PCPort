@@ -48,7 +48,6 @@ import json
 import os
 import re
 import sys
-import tempfile
 
 _TOOLS = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_TOOLS)
@@ -339,7 +338,7 @@ class _Paused:
 
 def _globals_fresh(wanted):
     """_globals_here as `build_reuse.py globals` gave it in a child Python:
-    every tools module (this one too) loaded anew, the step's record file not
+    every tools module (this one too) loaded anew, the step's runs (_Runs) not
     named, the step's recorder off."""
     import gc
     import traceback
@@ -373,7 +372,7 @@ class _RecordFromImport:
     build_reuse` gets this module back (a process has one recorder and one
     audit hook) and, as this module's import did in a child Python a step
     started, starts the run's record when the environment names a step's
-    record file: what ran before that import is not the run's record."""
+    runs (_Runs): what ran before that import is not the run's record."""
 
     def __init__(self, me):
         self.me, self.path = me, None
@@ -389,9 +388,9 @@ class _RecordFromImport:
 
     def exec_module(self, module):
         sys.modules["build_reuse"] = self.me     # the import machinery returns what is in sys.modules
-        path = os.environ.get(RECORD_ENV)
-        if path and self.path is None:
-            self.path = path
+        name = os.environ.get(RECORD_ENV)
+        if name in _runs.held and self.path is None:
+            self.path = name
             _rec.start()
 
 
@@ -423,8 +422,8 @@ def run_tool(script, argv, env=None):
     stderr and 1; an uncaught exception's traceback on stderr and 1.
     KeyboardInterrupt is not caught.
 
-    When the environment names a step's record file (BOF3X_STEP_RECORD: a
-    Step's, or a ChildStep's env()), the run is recorded into it as a child
+    When the environment names a step's runs (BOF3X_STEP_RECORD: a Step's,
+    or a ChildStep's env(); _Runs), the run is recorded there as a child
     recorded itself, from its first import of this module to its end; the
     step's own recorder is off meanwhile."""
     import gc
@@ -460,8 +459,7 @@ def run_tool(script, argv, env=None):
                     ran, data, _ = _rec.stop()
         if finder.path:
             mods = box.loaded | ({_tools_name(script)} - {None})
-            with open(finder.path, "a", encoding="utf-8") as fh:
-                fh.write(json.dumps({"code": sorted(ran), "data": sorted(data), "modules": sorted(mods)}) + "\n")
+            _runs.held[finder.path].append({"code": set(ran), "data": set(data), "modules": set(mods)})
         return ToolRun(code, box.out.getvalue(), box.err.getvalue())
     finally:
         gc.collect()
@@ -538,7 +536,9 @@ class _Recorder:
         return code, data, _loaded_tools()
 
     def _py_start(self, co, offset):
-        rel = _rel(co.co_filename) if self.on else None
+        if not self.on:
+            return None         # off for a moment (progress's sink): not disabled, a later call is recorded
+        rel = _rel(co.co_filename)
         # not this module: the measuring (its audit hook runs on every open), not the making; FORMAT covers it
         if rel and rel.startswith("tools/") and rel.endswith(".py") and rel != "tools/build_reuse.py":
             self.code.add((rel, co.co_qualname))
@@ -569,6 +569,28 @@ def _loaded_tools():
 
 
 _rec = _Recorder()
+
+
+class _Runs:
+    """The records of the tool runs a step's run_tool runs made, held in
+    memory by the step's name for them (`held`: name -> [record]). The name
+    goes in BOF3X_STEP_RECORD, as a file's path did when the runs were child
+    Pythons: a run is recorded only when the environment names a step that
+    is open here. One process makes and reads them, so a setup writes no
+    temporary file for them (the Android install round, unit I1-m)."""
+
+    def __init__(self):
+        self.made = 0
+        self.held = {}
+
+    def open(self):
+        self.made += 1
+        name = "bof3x-step-%d" % self.made
+        self.held[name] = []
+        return name
+
+
+_runs = _Runs()
 
 
 def _record(code, data, mods, inputs):
@@ -666,8 +688,7 @@ class Step:
         return self
 
     def _open_child(self):
-        fd, self.child = tempfile.mkstemp(prefix="bof3x-step-", suffix=".jsonl")
-        os.close(fd)
+        self.child = _runs.open()
 
     def previous(self, rel=None):
         """The previous cache's `rel` folder (or True with no `rel`) when its
@@ -697,21 +718,14 @@ class Step:
         return False
 
     def _children(self, code, data, mods):
-        """The child runs' records added to code, data and mods; the record
-        file removed. Returns how many runs there were."""
-        runs = 0
-        try:
-            with open(self.child, encoding="utf-8") as fh:
-                for line in fh:
-                    got = json.loads(line)
-                    code |= {tuple(x) for x in got["code"]}
-                    data |= set(got["data"])
-                    mods |= set(got["modules"])
-                    runs += 1
-        except (OSError, ValueError):
-            pass
-        os.remove(self.child)
-        return runs
+        """The child runs' records added to code, data and mods, and let go
+        (_Runs). Returns how many runs there were."""
+        got = _runs.held.pop(self.child, [])
+        for run in got:
+            code |= run["code"]
+            data |= run["data"]
+            mods |= run["modules"]
+        return len(got)
 
     def _write(self, code, data, mods):
         rec = dict(self.adopted, inputs=self.inputs) if self.adopted else _record(code, data, mods, self.inputs)
@@ -735,7 +749,7 @@ class ChildStep(Step):
         return self
 
     def env(self):
-        """The child's environment: this process's, and this step's record file."""
+        """The child's environment: this process's, and this step's runs (_Runs)."""
         return dict(os.environ, **{RECORD_ENV: self.child})
 
     def __exit__(self, kind, value, tb):
@@ -751,6 +765,46 @@ class ChildStep(Step):
             except OSError:
                 pass
         return False
+
+
+# ---------------------------------------------------------------- progress
+
+class _Progress:
+    """Where a setup's long work says how far it is (`progress`): the sink
+    setup sets (player_sources.cmd_setup, its `progress` lines,
+    docs/install-sources.md section 4). Held here because a run_tool run loads
+    every other tools module anew and this one not (_RecordFromImport), so a
+    tool's run reports to the setup that runs it; its stdout and stderr stay
+    captured, and only the sink writes to the setup's stdout."""
+
+    def __init__(self):
+        self.sink = None
+
+
+_progress = _Progress()
+
+
+def progress_sink(sink):
+    """`sink(part, done, total)` the process's progress sink from now (None: no
+    sink); returns the sink before it, to put back."""
+    was, _progress.sink = _progress.sink, sink
+    return was
+
+
+def progress(part, done, total):
+    """`done` of `total` units of `part` are done: a tool's long loop says so,
+    in its own units (files, bytes, sectors), `total` known before the loop
+    starts. `part` is a short key that setup names for the player (setup's
+    PARTS). Nothing happens when no setup listens: the tool run alone, or a
+    check. Not measured: neither this module nor the sink (setup's lines are
+    not what a step makes, and a change to them alone makes no step stale)."""
+    sink = _progress.sink
+    if sink is not None:
+        was, _rec.on = _rec.on, False
+        try:
+            sink(part, done, total)
+        finally:
+            _rec.on = was
 
 
 def take(src, dst):

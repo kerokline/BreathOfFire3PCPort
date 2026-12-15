@@ -927,7 +927,7 @@ def load_recipe(path=RECIPE):
     return out
 
 
-def fill(disc, bid, owner, rows=None, srcs=None, ranges=None, img=None):
+def fill(disc, bid, owner, rows=None, srcs=None, ranges=None, img=None, say=None):
     """The PSP fills for a PSP build's image (exe_tables.disc_image's call): [(pc,
     bytes, where, disc address)] for the runs of each recipe row's bytes that nothing
     has filled yet. No row for another build. `srcs`: exe_twins.sources as
@@ -941,15 +941,19 @@ def fill(disc, bid, owner, rows=None, srcs=None, ranges=None, img=None):
     by construction (the recipe keeps no other); a byte that already equals the
     twin's, and every byte of a segment from the twin's own file, keep their
     owner, so no disc value is lost and nothing placed by those bytes moves
-    (taking the equal bytes too moved 13 of the PSP's places, measured 2026-10-17)."""
+    (taking the equal bytes too moved 13 of the PSP's places, measured 2026-10-17).
+    `say(f)`: told how far it is, f from 0 to 1 (exe_tables.disc_image's)."""
+    say = say or (lambda f: None)
     rows = load_recipe()[bid] if rows is None else rows
     if not rows or _RECIPE_BASE:
         return []
     elf = boot_bin(disc) if bid in PSP else None
     srcs = sources_of(disc) if srcs is None else srcs
+    say(0.1)
     rule = id_rule(disc_ids(disc, bid, srcs, elf))
     out = []
-    for row in rows:
+    for n, row in enumerate(rows):
+        say(0.5 + 0.5 * n / len(rows))
         if row["rule"] == "unwide":
             continue                                  # applied after the fills (unwide)
         lo, raw, mask = build_fill(row, disc, elf, rule, srcs)

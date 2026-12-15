@@ -13,6 +13,7 @@ Extracted files are game data: scratch or analysis/ only, never committed
 (CLAUDE.md rule 1).
 """
 import argparse
+import hashlib
 import os
 import re
 import struct
@@ -21,6 +22,7 @@ import sys
 import chd
 
 RAW, USER, USER_OFF = 2352, 2048, 24
+RUN = 256                   # sectors in one piece of Disc.pieces: 512 KB
 SYNC = b"\x00" + b"\xff" * 10 + b"\x00"
 
 
@@ -72,12 +74,20 @@ class Disc:
                              % os.path.basename(self.path))
         return got
 
+    def pieces(self, lba, size):
+        """The `size` bytes from sector `lba` on, in order, in pieces of at most
+        RUN sectors' user bytes: a file read without holding it whole (a hash
+        of an 80 MB movie). Read sector by sector, as `sector` reads them."""
+        while size > 0:
+            n = min(RUN, -(-size // USER))
+            piece = b"".join([self.sector(lba + i) for i in range(n)])
+            if len(piece) > size:
+                piece = piece[:size]
+            yield piece
+            lba, size = lba + n, size - len(piece)
+
     def extent(self, lba, size):
-        out = bytearray()
-        while len(out) < size:
-            out += self.sector(lba)
-            lba += 1
-        return bytes(out[:size])
+        return b"".join(list(self.pieces(lba, size)))
 
     def _walk(self, lba, size, prefix):
         if lba in self._dirs:      # a damaged tree: a folder inside itself, which would recurse without end
@@ -104,6 +114,14 @@ class Disc:
     def read(self, name):
         lba, size = self.files[name.upper().replace("\\", "/")]
         return self.extent(lba, size)
+
+    def sha256(self, name):
+        """(size, sha256 hex) of file `name`, read in pieces (`pieces`)."""
+        lba, size = self.files[name.upper().replace("\\", "/")]
+        h = hashlib.sha256()
+        for piece in self.pieces(lba, size):
+            h.update(piece)
+        return size, h.hexdigest()
 
     def find(self, basename):
         """Full paths whose last component is basename (case-insensitive)."""

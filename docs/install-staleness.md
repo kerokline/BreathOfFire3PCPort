@@ -196,9 +196,16 @@ it, and `_globals` loads the modules anew in the same way:
 - the run's record is the child's: the step's recorder is off for the run,
   and the run's first `import build_reuse` (which gets the process's one
   module back) starts the run's record when `BOF3X_STEP_RECORD` names a
-  step's file, as the import did in a child; it is appended to that file at
+  step, as the import did in a child; it is added to the step's runs at
   the run's end. `ChildStep` keeps its meaning: only the builder's run is
   recorded.
+- the step's runs are held in memory (`build_reuse._Runs`; 2026-12-14, unit
+  I1-m): `BOF3X_STEP_RECORD` names them (`bof3x-step-<n>`) where it named a
+  temporary file of `tempfile.mkstemp` while the runs were child Pythons,
+  and a run is recorded only when the name is a step open in this
+  process. So a disc's setup writes no file outside its home and needs no
+  `TMPDIR` ([`install-sources.md`](install-sources.md) section 6.4 shows
+  it).
 
 The second-language builders now run one after another, in the pairs'
 order, up to the first that fails (one recorder and one `sys.stdout` cannot
@@ -210,6 +217,24 @@ than in section 5's table, which had them side by side. The sites:
 with `-I`), `mods.build_layer` (a reading-row mod's builder) and
 `disc_patch_build.run_loc` (`disc_patch_build.py _loc`). The mods
 self-test still starts `mods.py` as a child; it is not a setup's step.
+
+**Progress through a run (2026-12-14, unit I1-m).** A run's stdout and
+stderr stay captured, so a tool cannot print a setup's progress line. It
+calls `build_reuse.progress(part, done, total)` instead: the call goes to
+the sink setup set with `build_reuse.progress_sink` (`player_sources._Lines`,
+which writes the setup's own stdout), and does nothing when no setup
+listens (the tool run alone, a check). It works through a run because
+`build_reuse` is the one module a run does not load anew. A tool that the
+run loads before its own `import build_reuse` does not import it to report
+(that import starts the run's record); it takes `progress` from
+`sys.modules` if a setup has it loaded (`xa._say`, `seq._say`,
+`exe_tables._say`, `region_diff.tree_hashes`). Neither `progress` (this
+module's code) nor the sink is measured: the recorder is off while the
+sink runs, and a function it calls then is not disabled for the step, so
+a later call of it from the step's own code is recorded. A change to the
+lines alone makes no step stale; the tools' calls to `progress` are in
+their own code and are measured. [`install-sources.md`](install-sources.md)
+section 4 states the lines.
 
 ## 7. The second-language rows only when asked (2026-12-14)
 

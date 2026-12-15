@@ -353,6 +353,13 @@ def songs(disc, bid=None):
 
 # ---------------------------------------------------------------- build
 
+def _say():
+    """build_reuse.progress when a setup has it loaded (never imported here:
+    a tool's run imports it first, and that import starts the run's record),
+    else nothing."""
+    return getattr(sys.modules.get("build_reuse"), "progress", None) or (lambda *a: None)
+
+
 def build(disc_path, out, bid=None):
     """base/bgm/ under `out` from a PSX disc: every song and every bank a song
     names. Returns (build id, [(path under out, source, sha256)], stats)."""
@@ -363,7 +370,9 @@ def build(disc_path, out, bid=None):
     os.makedirs(os.path.join(d, "bank"), exist_ok=True)
     rows, st, seps, banks = [], collections.Counter(), {}, {}
     st["empty"] = []
-    for s in table:
+    say = _say()            # a setup's part "music": each song, then each bank, as much as the songs
+    for i, s in enumerate(table):
+        say("music", i, 2 * len(table))
         if s["emi"] not in seps:
             secs = region_diff.emi_sections_blob(disc.read("BIN/" + s["emi"]))
             seps[s["emi"]] = read_sep(secs[s["sep"]][3])
@@ -382,7 +391,8 @@ def build(disc_path, out, bid=None):
         st["song_bytes"] += len(body)
         if not any(e[1] & 0xF0 == 0x90 and e[3] for e in sub["events"]):
             st["empty"].append(s["song"])
-    for emi in sorted(banks):
+    for j, emi in enumerate(sorted(banks)):
+        say("music", len(table) + len(table) * j // len(banks), 2 * len(table))
         s = next(x for x in table if x["emi"] == emi)
         v = parse_vab(*banks[emi])
         body = bank_bytes(s["name"], v)

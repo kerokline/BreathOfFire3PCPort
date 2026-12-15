@@ -386,7 +386,7 @@ def pc_pointer_bytes():
     return _PC_POINTER_BYTES[stamp]
 
 
-def disc_image(disc, bid, places=(), imm=None):
+def disc_image(disc, bid, places=(), imm=None, say=None):
     """(image, owner, ranges) from a disc alone, before the pointer mask: the
     0x9C000-byte image, a per-byte list of which range wrote it (None:
     nothing), and the ranges [pc, end, how, file, address of pc]. `places`:
@@ -394,9 +394,12 @@ def disc_image(disc, bid, places=(), imm=None):
     map's segments and before the catalogued tables). `imm`: the owning-function
     rows (recipes/exe-imm.tsv's for the build when None; none while psp_exe's
     recipe builds its base image), applied last to the bytes nothing else
-    filled, as `place` ranges whose `from` ends `:imm` / `:immref`."""
+    filled, as `place` ranges whose `from` ends `:imm` / `:immref`. `say(f)`:
+    told how far it is, f from 0 to 1 (a setup's progress; psp_exe.fill is most
+    of its time)."""
+    say = say or (lambda f: None)
     cat, syms, builds = tables.load()
-    src = {(f, s): (base, blob) for f, s, base, blob in exe_twins.sources(disc)}
+    src = {(f, s): (base, blob) for f, s, base, blob in exe_twins.sources(disc, lambda f: say(0.15 * f))}
     img, owner, ranges = bytearray(DATA_HI - DATA_LO), [None] * (DATA_HI - DATA_LO), []
 
     def put(lo, raw, how, where, addr):
@@ -448,8 +451,11 @@ def disc_image(disc, bid, places=(), imm=None):
         else:
             put(lo, tables.psx_bytes(disc, p, hi - lo), "table", where, p["addr"])
     import psp_exe   # a PSP build: the game values its disc carries in another shape (docs/psp-image.md)
-    for lo, raw, where, addr in psp_exe.fill(disc, bid, owner, srcs=src, ranges=ranges, img=img):
+    say(0.2)
+    for lo, raw, where, addr in psp_exe.fill(disc, bid, owner, srcs=src, ranges=ranges, img=img,
+                                             say=lambda f: say(0.2 + 0.7 * f)):
         put(lo, raw, "place", where, addr)
+    say(0.9)
     for lo, raw, where, addr in psp_exe.unwide(bid, img, owner):   # the PSP's 16:9 side placements undone
         put(lo, raw, "place", where, addr)
     if imm is None:
@@ -467,6 +473,7 @@ def disc_image(disc, bid, places=(), imm=None):
                 put(lo + i, raw[i:j], "place", "%s#%d:%s" % (row["file"], row["section"], row["kind"]),
                     addr + i if row["kind"] == "immref" else addr)
                 i = j
+    say(1.0)
     return img, owner, ranges
 
 
@@ -1500,17 +1507,28 @@ def apply_layout(img, owner, ranges, values):
     return n
 
 
-def disc_built(disc, bid, pointers, refused):
+def disc_built(disc, bid, pointers, refused, stage=None):
     """The disc's image as base/exe/ holds it: placed, the pointer words
     masked, the data pointers the rule rebuilds written back but those the
     recipe refuses for this build, then every pointer word still unfilled from
-    the layout table. (image, owner, ranges, rebuilt, outcomes)."""
-    img, owner, ranges = disc_image(disc, bid, load_places().get(bid, ()))
+    the layout table. (image, owner, ranges, rebuilt, outcomes). `stage(k)`:
+    told 1 to 6 as each stage ends, and the first stage's part done (a setup's
+    progress)."""
+    stage = stage or (lambda k: None)
+    stage(0)
+    img, owner, ranges = disc_image(disc, bid, load_places().get(bid, ()), say=stage)
+    stage(1)
     rebuilt, c, _ = rebuild_candidates(img, owner, ranges, pointers)
+    stage(2)
     mask(img, owner, pointers)
+    stage(3)
     c["refused"] = sum(1 for a in rebuilt if a in refused)
     c["written"] = apply_rebuild(img, owner, ranges, rebuilt, refused)
-    c["layout"] = apply_layout(img, owner, ranges, layout_values())
+    stage(4)
+    values = layout_values()
+    stage(5)
+    c["layout"] = apply_layout(img, owner, ranges, values)
+    stage(6)
     return img, owner, ranges, rebuilt, c
 
 
@@ -2035,6 +2053,13 @@ def read_image(d, errs=None):
     return meta, bytes(img)
 
 
+def _say():
+    """build_reuse.progress when a setup has it loaded (never imported here:
+    a tool's run imports it first, and that import starts the run's record),
+    else nothing."""
+    return getattr(sys.modules.get("build_reuse"), "progress", None) or (lambda *a: None)
+
+
 def build_from(path, bid, out):
     """base/exe/ from one source: BOF3.exe (a copy) or a disc (the recipe's
     pointer list applied). Returns (build, sha256 of the image)."""
@@ -2046,8 +2071,13 @@ def build_from(path, bid, out):
     if bid not in rec.get("build", {}):
         fail("recipes/exe.toml has no image for %s" % bid)
     pointers = load_pointers()
-    img, owner, ranges, _, _ = disc_built(psx_disc.Disc(path), bid, pointers, load_rebuild_refused()[bid])
+    # a setup's part "exe", in sevenths: the disc's image 4 (its stage 1, 3 s of a desktop's 6), the
+    # other five stages 1, then the write 2
+    say = _say()
+    img, owner, ranges, _, _ = disc_built(psx_disc.Disc(path), bid, pointers, load_rebuild_refused()[bid],
+                                          lambda k: say("exe", 4 * k if k <= 1 else 4 + (k - 1) / 5, 7))
     h = write_exe(out, bid, path, img, rec["build"][PC]["bss_end"], ranges, owner, pointers)
+    say("exe", 7, 7)
     if h != rec["build"][bid]["sha256"]:
         fail("the %s image hashes %s, recipes/exe.toml says %s" % (bid, h, rec["build"][bid]["sha256"]))
     return bid, h
