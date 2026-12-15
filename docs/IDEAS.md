@@ -1,6 +1,6 @@
 # Ideas — intake for unscheduled proposals
 
-**Status:** IN PROGRESS (2026-10-22, I21 and I50 built; 55 entries, I1..I55 - see the index for each one's state; 2026-10-31, the index brought to I33's, I43's and I44's outcomes; 2026-11-01, I53 the wide image, I54 state as named data, I55 the readable form of the cache; 2026-11-03, I56 the solo-character challenge, I57 the Traditional Chinese PC CD; 2026-11-06..14, I58..I68, each with its own date in the index; 2026-11-15, I34's and I56's rows brought to their merges, PRs #247 and #240; 2026-11-23, I73 a native macOS build, and a staleness pass of the index: the rows of I33, I34, I37, I38, I43, I44, I56 and I69..I72 brought to their merges, the missing rows of I62..I64 added; the rows marked open were not each measured again; 2026-11-26, I74 bug reports with a state attached; 2026-11-27, I75 Android; 2026-12-02, I76 RetroAchievements; 2026-12-04, a truth pass of the index against the merged PRs: the rows of I9, I53, I54, I56, I62, I63, I73 and I75 brought to their merges and the owner's calls of that day; the other rows were not each measured again; 2026-12-07, the rows of I73 and I75 brought to the PR #331 merge and the owner's word of that day; 2026-12-08, I75's row brought to the Android round's tip, PR #335; 2026-12-12, I79 the bindings on RecompLauncher's page)
+**Status:** IN PROGRESS (2026-10-22, I21 and I50 built; 55 entries, I1..I55 - see the index for each one's state; 2026-10-31, the index brought to I33's, I43's and I44's outcomes; 2026-11-01, I53 the wide image, I54 state as named data, I55 the readable form of the cache; 2026-11-03, I56 the solo-character challenge, I57 the Traditional Chinese PC CD; 2026-11-06..14, I58..I68, each with its own date in the index; 2026-11-15, I34's and I56's rows brought to their merges, PRs #247 and #240; 2026-11-23, I73 a native macOS build, and a staleness pass of the index: the rows of I33, I34, I37, I38, I43, I44, I56 and I69..I72 brought to their merges, the missing rows of I62..I64 added; the rows marked open were not each measured again; 2026-11-26, I74 bug reports with a state attached; 2026-11-27, I75 Android; 2026-12-02, I76 RetroAchievements; 2026-12-04, a truth pass of the index against the merged PRs: the rows of I9, I53, I54, I56, I62, I63, I73 and I75 brought to their merges and the owner's calls of that day; the other rows were not each measured again; 2026-12-07, the rows of I73 and I75 brought to the PR #331 merge and the owner's word of that day; 2026-12-08, I75's row brought to the Android round's tip, PR #335; 2026-12-12, I79 the bindings on RecompLauncher's page; 2026-12-14, I81 the install made on the Android device)
 
 Nothing here is scheduled. This is the intake: an idea lands here with a
 feasibility rating and a first step, and leaves when it is promoted, built, or
@@ -125,6 +125,7 @@ rule ([`README.md`](README.md)) here too.
 | I78 | Android cloud saves through RecompLauncher: our own save door (a provider that answers RecompLauncher alone) | platform / player feature | HIGH | **scheduled for v0.3.1** (the owner, 2026-12-09); nothing built |
 | I79 | The key and pad bindings on RecompLauncher's settings page, through a mirror file that the launcher reconciles at start | platform / player feature | MEDIUM | open 2026-12-12 (the owner: "worth an investigation later"); nothing built; first step a try in RecompLauncher's Developer tab |
 | I80 | A map from stored bytes (a disc file, section and offset) to the functions that touch them, both ways, and six code audits beside it | tooling / audit | HIGH for the static join, MEDIUM for the rest | open 2026-12-13 (the owner's ask); proposed in [`data-map-audit.md`](data-map-audit.md), nothing built |
+| I81 | The install made on the Android device from a PlayStation disc file, with the importer and a CPython in the APK | platform / player feature | MEDIUM | open 2026-12-14 (the owner); staged as [`android-install-round.md`](android-install-round.md), nothing built; first step its wave I0 |
 
 ---
 
@@ -3142,3 +3143,26 @@ Stage D1 of the note with audit A1: make `pc_xref.json` a generated file, join i
 
 ### Outcome
 _(2026-12-13) open; proposed, nothing built. The owner's four calls are in the note's section 4._
+
+## I81 — The install made on the Android device
+
+**Ask (2026-12-14, the owner):** "I'd like to brainstorm on what we can do to make the android installs easier", then, of RecompLauncher's Android app: "if we could get it to the place of installing locally, that would be a huge win", and "lets go ahead and stage the round".
+**Kind:** platform / player feature. **Feasibility:** MEDIUM: the importer needs nothing but Python's standard library for a PlayStation disc (measured), and no Python has run on Android for this project (not measured).   **Gated on:** the owner's calls in the round doc's section 6.
+
+Today an Android player makes the install on a computer and copies about 860 MB to the device ([`android-round.md`](android-round.md) 14.1). RecompLauncher's Android app offers the player's own disc file in Android's file picker, and runs nothing of ours before the app ([`android-install-round.md`](android-install-round.md) 1.3). So an install with no computer needs the importer on the device.
+
+### What already exists
+- The measurement of 2026-12-14 ([`android-install-round.md`](android-install-round.md) 1.2): each PlayStation disc alone sets up on the desktop with no `ffmpeg` and no third-party package.
+- The setup's contract (`setup --home HOME --json-progress`) and the app's import screen, which already checks, copies and reports.
+- I40, the importer in C++: the other road to the same place, larger, and not needed for this one.
+
+### What is missing
+- An interpreter in the APK, and the seven places where the importer starts a child Python made to run in one process.
+- A single-file pick and a disc read through it.
+- Everything on the device: the pace, the memory, the free space, the app's life during a setup of minutes.
+
+### First concrete step
+Wave I0 of the round doc: the trace finished with peak memory, the setup timed on the Pi, the interpreter candidates read with their licences, and three probes (the interpreter in the emulator, a single-file pick read with seeks, RecompLauncher's picker on the Switch).
+
+### Outcome
+_(2026-12-14) open; staged as a round, nothing built._

@@ -172,7 +172,8 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    F5's menu by pad, the game's Config swap screen, scenes with heavy transparency), or the owner's word that the
    play of 2026-12-09 covers it; **(b)** without the owner: the ten routes under `BOF3X_D3D11=OFF` on Linux against
    the Linux references (N0-d); a CI step for `BOF3X_D3D11=OFF` and one for the Android list's `--check`; an Android
-   host for `tools/input_run.py`; the routes and takes again on an APK of the tip; **(c)** the player's page, not
+   host for `tools/input_run.py`; the routes and takes again on an APK of the tip; **(e)** the install made on the device: staged 2026-12-14 as
+   [`android-install-round.md`](android-install-round.md) (IDEAS I81), nothing built, its wave I0 first; **(c)** the player's page, not
    written (3, wave N3); **(d)** Android cloud saves (IDEAS I78): our own save door is built and in `main`
    (PR #368; DIV-0259, item 0), from a description of RecompLauncher's client
    ([`android-save-door.md`](android-save-door.md)), **never from their GPL-3.0 `RecompSaveDoor.java`** (I78 "Not
