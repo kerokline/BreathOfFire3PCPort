@@ -1365,17 +1365,19 @@ bool AheadRunCase(int ahead, std::vector<std::uint8_t>* capture, std::vector<std
     return ok;
 }
 
-void AheadSelfTest(std::vector<std::uint8_t>* capture) {
+// Not inlined: SelfTest's frame is at the frame census's limit.
+__attribute__((noinline)) void AheadSelfTest(std::vector<std::uint8_t>* capture, const std::string& base_dir) {
+    g_s.dirs.assign(1, base_dir);
     static std::vector<std::uint8_t> in_place, ahead;
     std::uint32_t taken[2] = {}, thrown[2] = {};
     int failed_at = 0;   // 1 a song's load, 2 the tail not kept, 3 no ring-out, 4 the once-only song not ended
     const bool ran = AheadRunCase(0, capture, &in_place, &taken[0], &thrown[0], &failed_at) &&
                      AheadRunCase(1, capture, &ahead, &taken[1], &thrown[1], &failed_at);
-    long long energy = 0;
+    std::int64_t energy = 0;
     for (std::size_t i = 0; i + 1 < in_place.size(); i += 2) {
         std::int16_t v;
         std::memcpy(&v, &in_place[i], 2);
-        energy += static_cast<long long>(v) * v;
+        energy += static_cast<std::int64_t>(v) * v;
     }
     // In place nothing is made ahead; made ahead, most halves are taken and the five changes each throw one away.
     const bool counts = taken[0] == 0 && thrown[0] == 0 && taken[1] >= 8 && thrown[1] >= 5;
@@ -1400,7 +1402,6 @@ void AheadSelfTest(std::vector<std::uint8_t>* capture) {
 
 void SelfTest() {
     Objects();
-    AheadDrop();
     const sound::Callees saved_g = g;
     void* const file = Music_File;
     const int file_size = Music_FileSize, file_loops = Music_FileLoops, loaded = Music_LoadedTrack;
@@ -1776,8 +1777,7 @@ void SelfTest() {
     const bool stream_legacy = !StreamPath("ABC", sp, sizeof sp);
 
     // 9. The ring's halves made ahead, against the same run in place (its own Fatal and line).
-    g_s.dirs = {base_dir};
-    AheadSelfTest(&capture);
+    AheadSelfTest(&capture, base_dir);
 
     Music_Release();
     const bool released = !Active() && !Music_Data;
