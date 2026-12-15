@@ -274,6 +274,11 @@ def identify(path, tmp=None):
         return identify_file(path, shown)
     except Exception as e:      # never a traceback for the launcher: one sentence
         return result(shown, problem="This could not be read (%s)." % _one_line(e))
+    except SystemExit as e:
+        import psx_disc
+        if isinstance(e, psx_disc.Incomplete):     # a file of the image past its end (identify_disc's reads)
+            return result(shown, problem=str(e.code))
+        raise
 
 
 def _one_line(e):
@@ -367,6 +372,8 @@ def identify_disc(path, shown):
             return result(shown, problem="This .cue names \"%s\", which is not in the same folder." % m.group(1))
     try:
         d = psx_disc.Disc(path)
+    except psx_disc.Incomplete as e:        # the file cut short: one sentence that names it
+        return result(shown, problem=str(e.code))
     except (SystemExit, OSError, ValueError, IndexError):
         return result(shown, problem="This is not a disc image with a readable file system (an audio track such "
                                      "as Track 2, or a damaged file); choose the .cue or the data track.")
