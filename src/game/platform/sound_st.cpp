@@ -7,6 +7,7 @@
 #include <cstring>
 
 #include "bof3/symbols.gen.h"
+#include "game/sound.h"
 #include "game/sound_callees.h"
 #include "hook/detour.h"
 #include "hook/log.h"
@@ -43,6 +44,11 @@ void CutStop(int frames) {
     if (sound::MusicLogOn())
         bof3::Log("music_log   f%u StopCuts: Music_FadeOutStop(%d) cut, track %u", Frame_Counter, frames,
                   static_cast<unsigned>(Music_Track));
+    // Amended 2026-12-14: the synth's song is stopped as SsSepStop stops it
+    // - its notes keyed off - and the buffer plays their releases; Capcom's
+    // fade, which goes on stepping, lowers and then stops it as before
+    // DIV-0173. An MP3 has no notes to release and is stopped here, as it was.
+    if (sound::RingOutArm()) return;
     sound::g.music_stop();
 }
 

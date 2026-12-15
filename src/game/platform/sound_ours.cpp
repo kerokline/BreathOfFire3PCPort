@@ -43,6 +43,7 @@
 #include "hook/detour.h"
 #include "hook/host.h"
 #include "hook/log.h"
+#include "os/os.h"
 #include "hook/snapshot.h"
 
 namespace sound {
@@ -408,6 +409,49 @@ void RingLog() {
               playing ? "playing" : "halted");
 }
 
+// DIV-0173 as amended 2026-12-14 (sound.h).
+RingOut g_ring_out;
+
+bool RingOutArm() {
+    static int on = -1;   // BOF3X_RINGOUT=0 (tooling): the cut as DIV-0173 first made it, to hear the two
+    if (on < 0) {
+        char text[4];
+        on = !(bof3::os::GetEnv("BOF3X_RINGOUT", text, sizeof text) > 0 && text[0] == '0');
+        if (!on) bof3::Log("DIV-0173    BOF3X_RINGOUT=0: a cut song's notes do not ring out");
+    }
+    void* const buffer = Music_Buffer;
+    if (!on || !music_seq::Active() || !buffer || !Playing(buffer, 0)) return false;
+    music_seq::Stop();
+    g_ring_out.pending = true;
+    return true;
+}
+
+void RingOutTick() {
+    if (!g_ring_out.pending) return;
+    g_ring_out.pending = false;
+    void* const buffer = Music_Buffer;
+    if (!buffer || !music_seq::Active() || !Playing(buffer, 0)) return;
+    std::uint32_t play = 0, write = 0;
+    if (Method<ComPosition>(buffer, kGetCurrentPosition)(buffer, &play, &write) != 0 || play >= 2 * kHalf || write >= 2 * kHalf) return;
+    // From 20 ms past the write cursor (what the device may already hold) to
+    // the end of that half, and the other half too when the play cursor is
+    // in the same one: Music_Pump wrote it ahead. The half behind the cursor
+    // is Music_Pump's next, from the synth where this render leaves it.
+    constexpr std::uint32_t kPad = 882 * 4, kBlend = 256;
+    const std::uint32_t lead = (write + 2 * kHalf - play) % (2 * kHalf);
+    if (lead + kPad + kBlend * 4 >= kHalf) return;   // no cursor to trust: the song plays under the fade, as before DIV-0173
+    std::uint32_t start = (play + lead + kPad) % (2 * kHalf);
+    start -= start % 4;
+    const std::uint32_t size = kHalf - start % kHalf + (start / kHalf == play / kHalf ? kHalf : 0);
+    static unsigned char tail[2 * kHalf];   // static: the loop's room is small (known-defects D444)
+    const std::uint32_t rendered = music_seq::RenderTail(tail, size);
+    RingBlend(buffer, tail, start, size, kBlend);
+    // g_ring.track_stream stays: the stream is still the track's (the quicksave's SOUND reads it so, and a
+    // restore inside the fade plays the song under the rest of that fade).
+    MUSIC_LOG("ring out: %u samples of the stopped song's notes from byte 0x%X of the ring (play 0x%X), then silence", Frame_Counter,
+              rendered, start, play);
+}
+
 }  // namespace sound
 
 namespace music_resume {
@@ -423,6 +467,7 @@ void Remember() {
     sound::g_resume.remembered = true;
     sound::g_resume.track = track;
     sound::g_resume.sample = folded;
+    music_seq::Prepare(track, folded, heard);  // D447: the resume's synth, made while the battle plays
     MUSIC_LOG("remember track %u at sample %u (heard %u; %u written, the ring %u samples ahead)", Frame_Counter, track,
               folded, heard, sound::g_ring.written, sound::g_ring.written - heard);
 }

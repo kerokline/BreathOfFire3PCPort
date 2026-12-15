@@ -1,4 +1,5 @@
 // Moved here by tools/move_funcs.py from battle_items.cpp, psx_rest.cpp, save_menu.cpp, sound.cpp, sound_rest.cpp (docs/source-layout-round.md).
+#include "audio/sound_sdl.h"
 #include "game/platform/music.h"
 
 #include <chrono>
@@ -369,6 +370,34 @@ extern "C" std::int32_t __cdecl SndBuf_Write(void* buffer, const void* src, unsi
     return sound::Method<ComUnlock>(buffer, kUnlock)(buffer, first, first_bytes, second, second_bytes);
 }
 
+// DIV-0173 as amended (sound.h RingOut): the ring's bytes at `offset` replaced
+// by `src`, the first `blend` frames going from what the ring held to it in
+// a straight ramp, so the join is no step. 16-bit stereo; `offset` and
+// `size` are whole frames. Lock's failure or Unlock's result.
+namespace sound { std::int32_t RingBlend(void* buffer, const unsigned char* src, unsigned offset, unsigned size, unsigned blend) {
+    void* first = nullptr;
+    void* second = nullptr;
+    std::uint32_t first_bytes = 0, second_bytes = 0;
+    const std::int32_t result = Method<ComLock>(buffer, kLock)(buffer, offset, size, &first, &first_bytes, &second, &second_bytes, 0);
+    if (result != 0) return result;
+    if (first_bytes > size) first_bytes = size;
+    if (first_bytes + second_bytes > size) second_bytes = size - first_bytes;
+    const unsigned values = (first_bytes + second_bytes) / 2;
+    for (unsigned i = 0; i < values; ++i) {
+        unsigned char* const at = i * 2 < first_bytes ? static_cast<unsigned char*>(first) + i * 2
+                                                      : static_cast<unsigned char*>(second) + (i * 2 - first_bytes);
+        std::int16_t now, held;
+        std::memcpy(&now, src + i * 2, 2);
+        const unsigned frame = i / 2;
+        if (frame < blend) {
+            std::memcpy(&held, at, 2);
+            now = static_cast<std::int16_t>(held + (static_cast<int>(now) - held) * static_cast<int>(frame + 1) / static_cast<int>(blend));
+        }
+        std::memcpy(at, &now, 2);
+    }
+    return Method<ComUnlock>(buffer, kUnlock)(buffer, first, first_bytes, second, second_bytes);
+} }
+
 // SndBuf_Play's body with the loop flag as an argument of its own (sound.h):
 // plays a voice's buffer from the start at `frequency`, looping when `loops`
 // is 1; `wave` is the voice's wave, from which a lost buffer is written again
@@ -461,6 +490,7 @@ extern "C" void __cdecl SndBuf_Release(void* buffer) {
 extern "C" void __cdecl Music_Start(const void* file, unsigned size, int loops) {
     MUSIC_LOG("Music_Start(%p, %u, %d) track %u from %p", Frame_Counter, file, size, loops, (unsigned)Music_Track, __builtin_return_address(0));
     if (!Snd_Device) return;
+    sound::g_ring_out.pending = false;   // DIV-0173 as amended: this stream replaces the ring
     if (Music_Data) sound::g.music_release();
     void* const copy = sound::g.malloc(size);
     Music_Data = copy;
@@ -496,12 +526,22 @@ extern "C" void __cdecl Music_Start(const void* file, unsigned size, int loops) 
                       sound::g_ring.written == sound::g_resume.pending_sample ? "" : " (asked past its end: from the top)");
         }
     }
+    music_seq::Snapshot(sound::g_ring.written);   // D447, BOF3X_RESUME=state
     void* const buffer = sound::g.music_create_buffer();
     Music_Buffer = buffer;
+    // DIV-0173 as amended: a fade's step, one a logic frame, is reached over
+    // that frame (1001/30 ms of 44,100 Hz) - a line where it was a stair.
+    bof3::SoundSdl_SlewVolume(buffer, 1471);
     sound::g_ring.half_base[0] = sound::g_ring.written;  // Music_CreateBuffer wrote the first half
     sound::g_ring.written += kHalfSamples;
     if (buffer) {
         sound::g.music_set_notify(buffer);
+        // DIV-0173 as amended (D448): the new buffer is given the music's
+        // level before it plays. Capcom's Music_Play sets the level to 0 on
+        // the buffer before this one and starts this one at DirectSound's
+        // full level, where it stays until the fade's first step in the
+        // next Sound_Tick: up to a frame of the song at full level.
+        if (sound_st::g_stop_cuts) Music_SetVolume(Music_Volume);   // with DIV-0173's switch: armed after the self-tests, which run Capcom's order
         void* const playing = Music_Buffer;
         sound::Method<ComPlay>(playing, kPlay)(playing, 0, 0, 1);
     }
@@ -745,6 +785,7 @@ extern "C" __attribute__((naked)) int __cdecl Music_IsPlaying(void) {
 extern "C" void __cdecl Music_Stop(void) {
     MUSIC_LOG("Music_Stop track %u from %p", Frame_Counter, (unsigned)Music_Track, __builtin_return_address(0));
     music_seq::Stop();  // DIV-0087
+    sound::g_ring_out.pending = false;   // DIV-0173 as amended: a stop of the buffer itself
     void* const buffer = Music_Buffer;
     if (!buffer) return;
     if (!Playing(buffer, 0)) return;
@@ -895,6 +936,7 @@ extern "C" void __cdecl Music_Pump(void) {
         Music_Finished = 0;
         return;
     }
+    music_seq::Snapshot(sound::g_ring.written);   // D447, BOF3X_RESUME=state
     sound::g.music_decode(Music_Staging, kHalf);
     sound::g.sndbuf_write(Music_Buffer, Music_Staging, signalled != 0 ? 0 : kHalf, kHalf);
     sound::g_ring.half_base[signalled != 0 ? 0 : 1] = sound::g_ring.written;  // DIV-0092's resume: the ring's bookkeeping

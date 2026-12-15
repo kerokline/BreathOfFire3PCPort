@@ -715,6 +715,7 @@ extern "C" void __cdecl Sound_Tick(void) {
     bof3::x87::WordCheck(bof3::x87::Sampled::Sound_Tick);   // BOF3X_X87CW (x87_word.h)
 #endif
     sound::g.music_pump();
+    sound::RingOutTick();     // DIV-0173 as amended: a cut song's notes ring out
     sound_in::JingleFrame();  // DIV-0177: once a logic frame, the jingle's end and its song's resume
     if (sound::MusicLogOn()) sound::RingLog();  // the music log's ear: no behaviour
     if (Music_FadeCount == 0) return;

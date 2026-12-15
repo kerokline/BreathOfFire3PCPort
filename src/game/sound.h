@@ -93,6 +93,21 @@ extern RestoreSkip g_restore_skip;   // defined in sound.cpp (source-layout B0: 
 }  // namespace sound
 
 namespace sound {
+// DIV-0173 as amended 2026-12-14: a cut song's notes ring out (sound_ours.cpp).
+// RingOutArm, from sound_st::CutStop: when the stream is the synth's and it
+// plays, the synth's song is stopped (its notes keyed off) and the buffer
+// plays on; true then. RingOutTick, from Sound_Tick: in the first wait after
+// that, what the ring still holds of the song ahead of the play cursor is
+// replaced by the synth's render from there - the notes' releases and the
+// echo, then silence. A Music_Start or Music_Stop before it drops the turn
+// (a Music_Start in the cut's own frame keeps the notes under the new song,
+// DIV-0250). RingBlend (music.cpp): `size` bytes at `offset` of the ring
+// from `src`, the first `blend` frames a ramp from what the ring held.
+struct RingOut { bool pending = false; };
+extern RingOut g_ring_out;
+bool RingOutArm();
+void RingOutTick();
+std::int32_t RingBlend(void* buffer, const unsigned char* src, unsigned offset, unsigned size, unsigned blend);
 void FinishStoppingFade();   // defined in sound.cpp (named here for a moved reader: source-layout B6)
 void RingLog();   // defined in sound.cpp (named here for a moved reader: source-layout B6)
 }  // namespace sound

@@ -201,7 +201,11 @@ struct Buffer {
     std::uint64_t step;    // source frames an output frame advances, 32.32
     std::uint32_t frequency;   // 0: the format's rate
     std::int32_t volume, pan;   // LONGs: 32 bits in both widths, and on Linux, where `long` is 8 bytes
-    float gain_l, gain_r;
+    float gain_l, gain_r;   // what the level and pan ask for
+    float mix_l, mix_r;     // what the mix applies: the same, but for `slew`
+    unsigned slew;          // SoundSdl_SlewVolume: output frames a change made while playing takes (0: none)
+    unsigned slew_left;
+    unsigned since_play;    // output frames mixed since Play, up to `slew`: a level set sooner is the sound's first, taken at once
     unsigned notify_count;
     Notification notifies[kMaxNotify];
     bool fresh;            // played and not yet mixed: the music log's "first mixed" line (MusicLog)
@@ -277,12 +281,23 @@ float Gain(std::int32_t hundredths) {
     return static_cast<float>(std::pow(10.0, hundredths / 2000.0));
 }
 
+constexpr unsigned kSlewAttack = 220;   // output frames (5 ms): a slewed buffer's rise from nothing at Play
+
 void SetGains(Buffer* b) {
     const float v = Gain(b->volume);
     const float l = b->pan > 0 ? Gain(-b->pan) : 1.0f;
     const float r = b->pan < 0 ? Gain(b->pan) : 1.0f;
     b->gain_l = v * l;
     b->gain_r = v * r;
+    if (b->playing && b->slew != 0) {
+        // In the Play's first frame the level is the sound's first: reached in
+        // 5 ms, like the Play itself (BufPlay), not over a frame.
+        b->slew_left = b->since_play >= b->slew ? b->slew : kSlewAttack;
+    } else {
+        b->mix_l = b->gain_l;
+        b->mix_r = b->gain_r;
+        b->slew_left = 0;
+    }
 }
 
 std::uint32_t FramesOf(const Buffer* b) { return b->format.block ? b->size / b->format.block : 0; }
@@ -334,8 +349,17 @@ void MixInto(Buffer* b, std::int32_t* acc, unsigned n) {
         const int r0 = Sample(b, idx, 1), r1 = Sample(b, next, 1);
         const int l = l0 + static_cast<int>((static_cast<std::int64_t>(l1 - l0) * frac) >> 32);
         const int r = r0 + static_cast<int>((static_cast<std::int64_t>(r1 - r0) * frac) >> 32);
-        acc[2 * i] += static_cast<std::int32_t>(std::lrint(l * b->gain_l));
-        acc[2 * i + 1] += static_cast<std::int32_t>(std::lrint(r * b->gain_r));
+        if (b->since_play < b->slew) ++b->since_play;
+        if (b->slew_left != 0) {
+            b->mix_l += (b->gain_l - b->mix_l) / static_cast<float>(b->slew_left);
+            b->mix_r += (b->gain_r - b->mix_r) / static_cast<float>(b->slew_left);
+            if (--b->slew_left == 0) {
+                b->mix_l = b->gain_l;
+                b->mix_r = b->gain_r;
+            }
+        }
+        acc[2 * i] += static_cast<std::int32_t>(std::lrint(l * b->mix_l));
+        acc[2 * i + 1] += static_cast<std::int32_t>(std::lrint(r * b->mix_r));
         pos += b->step;
         advanced += b->step;
         if (pos >= end) {
@@ -356,6 +380,33 @@ void MixInto(Buffer* b, std::int32_t* acc, unsigned n) {
     }
     b->pos = pos;
     Signal(b, static_cast<std::uint32_t>(start >> 32), static_cast<std::uint32_t>(pos >> 32), wrapped, advanced >= end);
+}
+
+// BOF3X_MIX_PCM=<file> (tooling): what the device is given, as it is given -
+// 16-bit stereo at kOutRate with no header, frame N of the file the device
+// frame the log's "Play at device frame" lines count, less the first's.
+// The WAV dump (wav_dump.cpp) is taken before this mixer and cannot show a
+// fault made here.
+void MixDump(const std::int16_t* out, unsigned frames) {
+    static int state = 0;   // 0 not asked yet, 1 writing, 2 off
+    static std::FILE* file = nullptr;
+    static unsigned since_flush = 0;
+    if (state == 0) {
+        char path[520];
+        const std::uint32_t n = os::GetEnv("BOF3X_MIX_PCM", path, sizeof path);
+        file = n != 0 && n < sizeof path ? std::fopen(path, "wb") : nullptr;
+        state = file ? 1 : 2;
+        if (n != 0)
+            Log("sound_sdl   BOF3X_MIX_PCM: the mix %s, from device frame %llu", file ? "is written" : "could not be opened",
+                static_cast<unsigned long long>(g_frames_out));
+    }
+    if (state != 1) return;
+    std::fwrite(out, sizeof(std::int16_t) * kOutChannels, frames, file);
+    since_flush += frames;
+    if (since_flush >= kOutRate / 2) {
+        since_flush = 0;
+        std::fflush(file);
+    }
 }
 
 // `n` output frames of the mix into `out`, under the lock.
@@ -380,6 +431,7 @@ void RenderLocked(std::int16_t* out, unsigned n) {
             const std::int32_t v = acc[i];
             out[i] = static_cast<std::int16_t>(v > 32767 ? 32767 : v < -32768 ? -32768 : v);
         }
+        MixDump(out, m);
         out += m * kOutChannels;
         n -= m;
         g_frames_out += m;
@@ -535,6 +587,9 @@ long __stdcall DevCreateSoundBuffer(void* self, const void* desc, void** out, vo
     b->data = data;
     b->volume = 0;
     b->pan = 0;
+    b->slew = 0;
+    b->slew_left = 0;
+    b->since_play = 0;
     SetStep(b);
     SetGains(b);
     PutObject(out, b);
@@ -743,6 +798,11 @@ long __stdcall BufPlay(void* self, std::uint32_t, std::uint32_t, std::uint32_t f
     if (FramesOf(b) == 0) return kInvalidCall;
     b->playing = true;
     b->fresh = true;
+    b->since_play = 0;
+    if (b->slew != 0) {   // from nothing: the ring may start in the middle of a wave, and the game may set its level a moment after
+        b->mix_l = b->mix_r = 0.0f;
+        b->slew_left = kSlewAttack;
+    }
     if (MusicLog())
         Log("sound_sdl   buffer %p Play at device frame %llu, from its frame %u of %u (%u Hz%s)", static_cast<void*>(b),
             static_cast<unsigned long long>(g_frames_out), static_cast<unsigned>(b->pos >> 32), FramesOf(b), EffectiveRate(b),
@@ -1272,6 +1332,14 @@ bool SoundSdl_PlayOnce(const std::int16_t* stereo, unsigned frames) {
     g_once_frames = frames;
     g_once_at = 0;
     return true;
+}
+
+void SoundSdl_SlewVolume(void* buffer, unsigned frames) {
+    const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(buffer), lo = reinterpret_cast<std::uintptr_t>(g_pool);
+    if (at < lo || at >= lo + sizeof g_pool || (at - lo) % sizeof(Buffer) != 0) return;
+    Guard g;
+    Buffer* const b = Self(buffer);
+    if (b->live) b->slew = frames;
 }
 
 bool SoundSdl_IsCreate(const void* fn) { return fn == reinterpret_cast<const void*>(&Create); }
