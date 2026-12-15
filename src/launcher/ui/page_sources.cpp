@@ -77,6 +77,7 @@ struct State {
     std::wstring in_place;
     std::string intro, home_line, ffnote, path, status, log;
     unsigned done = 0, total = 100;   // the progress bar's place and range (a Win32 bar starts at 0 of 100)
+    ImporterLogPick picked;           // the build's progress lines the log took
 };
 State g_s;
 ToolRun g_run;
@@ -116,6 +117,7 @@ void StartList(State& s) {
 
 void StartSetup(State& s) {
     s.done = 0;
+    s.picked = ImporterLogPick{};
     s.status = "Building the install...";
     Log(s, "Building the install in " + Utf8Of(s.home) + "...");
     // A PC folder set up in place: the importer builds the home's cache from the
@@ -172,11 +174,20 @@ void OnLine(State& s, Job job, const std::string& line) {
         else Log(s, "Not added: " + path + ": " + (problem.empty() ? std::string("this release is not known.") : problem));
         return;
     }
-    if (ImporterProgress step; job == kSetup && ImporterProgressLine(line, &step)) {
-        s.total = step.total;
-        s.done = step.done;
+    if (ImporterProgress step; job == kSetup && ImporterProgressLine(line, true, &step)) {
+        // The bar: the whole setup's part done (--permille), else the step's
+        // place (an importer that gives no permille). The status has the
+        // step and the line's text, its part's percent too; the log has a
+        // line for each part only (ImporterLogPick).
+        if (step.permille >= 0) {
+            s.total = 1000;
+            s.done = static_cast<unsigned>(step.permille);
+        } else {
+            s.total = step.total;
+            s.done = step.done;
+        }
         s.status = "Step " + std::to_string(step.done) + " of " + std::to_string(step.total) + ": " + step.what;
-        Log(s, step.what);
+        if (const std::string logged = s.picked.Take(step.what); !logged.empty()) Log(s, logged);
         return;
     }
     if (job == kSetup && line.compare(0, 6, "error ") == 0) {

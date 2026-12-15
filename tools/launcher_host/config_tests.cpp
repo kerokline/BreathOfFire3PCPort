@@ -12,12 +12,14 @@
 // (python tools/suites.py gen --out <scratch>/gen/launcher/suites.gen.h):
 //   g++ -std=c++20 -Wall -Wextra -Isrc -I<scratch>/gen -DBOF3X_LAUNCHER_HOST_DIR='"tools/launcher_host"'
 //       tools/launcher_host/config_tests.cpp src/launcher/config.cpp src/launcher/suites.cpp
+//       src/launcher/ui/importer_progress.cpp
 //       src/common/cache_manifest.cpp src/common/home.cpp src/input/bindings.cpp src/input/function_keys.cpp
 //       src/os/posix/*.cpp src/os/file.cpp src/os/heap_arena.cpp -o /tmp/config_tests -lpthread -ldl
 #include "common/home.h"
 #include "launcher/config.h"
 #include "launcher/start.h"   // StartSetUpFor alone: inline, nothing of start.cpp linked
 #include "launcher/suites.h"
+#include "launcher/ui/tool_run.h"   // the importer's setup lines alone: importer_progress.cpp
 
 #include "os/env.h"
 #include "os/path_file.h"
@@ -3358,7 +3360,91 @@ void TestAchievements() {
     ClearEnv();
 }
 
+// setup's command line and its progress lines (src/launcher/ui/importer_progress.cpp;
+// docs/install-sources.md 4): the two forms, a malformed line, a text that
+// starts with a number, the percent's end and the log's pick.
+void TestImporterProgress() {
+    using bof3x::ui::ImporterLogPick;
+    using bof3x::ui::ImporterProgress;
+    using bof3x::ui::ImporterProgressLine;
+    using bof3x::ui::ImporterProgressStem;
+    const std::vector<std::wstring> args = bof3x::ui::ImporterSetupArgs(L"H", L"", true);
+    Check(args.size() == 6 && args[0] == L"setup" && args[3] == L"--json-progress" && args[4] == L"--permille" &&
+              args[5] == L"--second-rows",
+          "setup --home H --json-progress --permille --second-rows");
+    const std::vector<std::wstring> in_place = bof3x::ui::ImporterSetupArgs(L"H", L"G", false);
+    Check(in_place.size() == 7 && in_place[4] == L"--permille" && in_place[5] == L"--game-in-place" && in_place[6] == L"G",
+          "setup ... --permille --game-in-place G");
+
+    ImporterProgress p;
+    Check(ImporterProgressLine("progress 1 3 412 Building the data cache: language layer en-US, 12 %", true, &p) &&
+              p.done == 1 && p.total == 3 && p.permille == 412 &&
+              p.what == "Building the data cache: language layer en-US, 12 %",
+          "the three-number form", p.what);
+    Check(ImporterProgressLine("progress 3 3 1000 Replacing the previous install", true, &p) && p.permille == 1000 &&
+              p.what == "Replacing the previous install",
+          "permille 1000");
+    p = ImporterProgress{};
+    Check(ImporterProgressLine("progress 2 3 Laying out the game folder with en-US", true, &p) && p.done == 2 &&
+              p.total == 3 && p.permille == -1 && p.what == "Laying out the game folder with en-US",
+          "the two-number form, permille asked: an older importer's line", p.what);
+    Check(ImporterProgressLine("progress 1 3 12 files copied", false, &p) && p.done == 1 && p.total == 3 &&
+              p.permille == -1 && p.what == "12 files copied",
+          "the two-number form, a text that starts with a number", p.what);
+    Check(ImporterProgressLine("progress 1 3 0 12 files copied", true, &p) && p.permille == 0 &&
+              p.what == "12 files copied",
+          "the three-number form, a text that starts with a number", p.what);
+    Check(ImporterProgressLine("progress 1 3", false, &p) && p.what.empty(), "no text");
+    Check(ImporterProgressLine("progress 1 3 500", true, &p) && p.permille == 500 && p.what.empty(), "permille, no text");
+    Check(!ImporterProgressLine("progress 1 3 1001 Too far", true, &p), "a permille over 1000 is malformed");
+    Check(!ImporterProgressLine("progress 1 0 Nothing", true, &p), "total 0 is malformed");
+    Check(!ImporterProgressLine("progress one 3 Text", true, &p), "a word for a number is malformed");
+    Check(!ImporterProgressLine("progress 1", true, &p), "one number is malformed");
+    Check(!ImporterProgressLine("progress -1 3 Text", true, &p), "a sign is malformed");
+    Check(!ImporterProgressLine("progress 1 3x Text", false, &p), "a number run into a word is malformed");
+    Check(!ImporterProgressLine("progress", true, &p) && !ImporterProgressLine("", true, &p), "no numbers");
+    Check(!ImporterProgressLine("done game=G cache=C", true, &p), "a done line is no progress line");
+    Check(!ImporterProgressLine("error The disc is not there.", true, &p), "an error line is no progress line");
+
+    Check(ImporterProgressStem("Building the data cache: the sound, 45 %") == "Building the data cache: the sound",
+          "the stem of a part's line");
+    Check(ImporterProgressStem("Laying out the game folder: 80 %") == "Laying out the game folder",
+          "the stem of a step's text alone");
+    Check(ImporterProgressStem("Building the data cache: language layer en-US, 100 %") ==
+              "Building the data cache: language layer en-US",
+          "100 %");
+    Check(ImporterProgressStem("Laying out the game folder with en-US") == "Laying out the game folder with en-US",
+          "a step's line is its own stem");
+    Check(ImporterProgressStem("Takes about 5 %") == "Takes about 5 %", "a percent with no ', ' or ': ' stays");
+    Check(ImporterProgressStem(" %") == " %" && ImporterProgressStem(": %") == ": %" && ImporterProgressStem("%").size() == 1,
+          "short texts stay");
+
+    ImporterLogPick pick;
+    std::vector<std::string> logged;
+    for (const char* what : {"Building the data cache from PlayStation, USA (several minutes)",
+                             "Building the data cache: checking the sources, 0 %",
+                             "Building the data cache: checking the sources, 51 %",
+                             "Building the data cache: checking the sources, 100 %",
+                             "Building the data cache: the sound, 3 %", "Building the data cache: the sound, 45 %",
+                             "Building the data cache: the sound, 45 %", "",
+                             "Building the data cache: the executable's tables done",
+                             "Laying out the game folder with en-US", "Laying out the game folder: 10 %",
+                             "Laying out the game folder: 80 %"})
+        if (const std::string l = pick.Take(what); !l.empty()) logged.push_back(l);
+    const std::vector<std::string> want = {"Building the data cache from PlayStation, USA (several minutes)",
+                                           "Building the data cache: checking the sources",
+                                           "Building the data cache: the sound",
+                                           "Building the data cache: the executable's tables done",
+                                           "Laying out the game folder with en-US",
+                                           "Laying out the game folder"};
+    std::string got;
+    for (const std::string& l : logged) got += l + " | ";
+    Check(logged == want, "the log takes one line for each part", got);
+}
+
 int main() {
+    std::printf("setup's progress lines (docs/install-sources.md 4)\n");
+    TestImporterProgress();
     std::printf("home defaults (docs/install-sources.md)\n");
     TestHomeDefaults();
     std::printf("the folder a home plays in place (docs/exe-retire-round.md X6)\n");

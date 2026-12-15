@@ -150,11 +150,12 @@ far it is, in lines of the same form:
   not within 1 s of the last line; the same line again after 1.5 s while
   the part works; never two within 0.1 s. Only with `--json-progress`: the
   console has the build's own lines.
-- **For a reader of today nothing is new:** the lines are `progress` lines
-  with the step's numbers. The launcher shows each as it shows a step's
-  line ("Step 1 of 3: Building the data cache: the sound, 45 %") and adds
-  each to the Sources page's log: about one line a second (section 6.3
-  counts them).
+- **For a reader that does not know them nothing is new:** the lines are
+  `progress` lines with the step's numbers. A launcher before unit I1-l
+  showed each as it shows a step's line ("Step 1 of 3: Building the data
+  cache: the sound, 45 %") and added each to the Sources page's log: about
+  one line a second (section 6.3 counts them). What the launcher does with
+  them now is below.
 
 **`--permille`** (new; a reader that does not give it gets the lines above
 unchanged): every `progress` line, a step's own too, carries a third
@@ -170,27 +171,60 @@ PC source's copy, a PSP disc's sound) does not move it, and a part taken
 from the previous cache moves it at once; the `done` line means 1000. A
 reader that gives `--permille` reads three numbers, then the text.
 
-What the launcher (`src/launcher`) would change to draw a bar from it
-(not done in this unit; `ui/tool_run.cpp`, `ui/page_sources.cpp`,
-`ui/prepare.cpp`):
+**What the launcher does with them (2026-12-15, the Android install
+round, unit I1-l).** `src/launcher/ui/importer_progress.cpp` (declared in
+`ui/tool_run.h`; the standard library only, so `tools/launcher_host`'s
+`config_tests` link it):
 
-- `ImporterSetupArgs` adds `--permille` after `--json-progress`.
-- `ImporterProgressLine` reads `"%u %u %u %n"` and keeps the third number
-  in a new `ImporterProgress::permille` (0 to 1000); `what` is the text
-  after it. A line with two numbers only (an older importer) keeps the
-  bar as today, from `done / total`.
-- The Sources page (`page_sources.cpp`, the `kSetup` branch) takes its bar
-  from `permille / 1000` in place of `done / total` and keeps its status
-  "Step <done> of <total>: <what>". Its `Log(s, step.what)` and
-  `prepare.cpp`'s `Progress` (which `Say`s each line into the launcher's
-  log) take a part line about once a second: to keep the log as short as
-  it was, log a line only when `what` without its ", N %" / ": N %" end
-  differs from the last one logged.
-- `prepare.cpp`'s first-start build places `kChecked + (kBuilt - kChecked)
-  * permille / 1000` in place of `... * done / total`.
+- `ImporterSetupArgs` gives `setup --home H --json-progress --permille`.
+  The importer is the release's own, beside the launcher (`FindRuntime`),
+  so it takes the flag; an importer before I1-m refuses it (argparse) and
+  the build stops - only a launcher run against an older source checkout
+  meets that.
+- `ImporterProgressLine(line, permille, &p)` reads the numbers by hand,
+  digits each and a space after: with `permille` true a third number,
+  0 to 1000, goes to `ImporterProgress::permille` and `what` is the text
+  after it; a line with no third number (an older importer's) is read as
+  two numbers and a text, `permille` -1. A third number over 1000, a
+  sign, a word in place of a number, `total` 0 or one number alone is no
+  progress line. With `permille` false the text is everything after the
+  second number, a number at its start too ("12 files copied").
+- `ImporterProgressStem` takes the ", N %" (after a part's words) or
+  ": N %" (after the step's short text alone) off a text; any other text
+  is itself. `ImporterLogPick::Take` gives a text's stem when it differs
+  from the last stem it gave, else nothing.
+- **The Sources page** (`page_sources.cpp`, the `kSetup` branch) draws its
+  bar from `permille / 1000` (from `done / total` on a line without one),
+  keeps its status "Step <done> of <total>: <what>", the part and its
+  percent included ("Step 1 of 3: Building the data cache: the sound,
+  24 %"), and adds to its log the stem `ImporterLogPick` gives: the step's
+  lines as before and one line for each part, with no percent.
+- **`--prepare`** (`prepare.cpp`) places the build's lines at `kChecked +
+  (kBuilt - kChecked) * permille / 1000` (`... * done / total` without
+  one) and says a line (and `setup.log` keeps it) only for the stem
+  `ImporterLogPick` gives, its text the stem. A line not said still moves
+  the place and the text of the next line said; the keep-alive after 60 s
+  says the place then and the importer's last text, its percent included.
+  The lines stay `progress <0..1> <text>`, never lower than the one before.
 
-Without the change the launcher works as before, with the new lines in its
-status and its log.
+**Measured (2026-12-15, the desktop, the i686 build, the US PlayStation
+`.cue` into new homes under `D:\bof3x-runs\i1\l\homes`).** The importer
+alone (`setup --json-progress --permille`): 53 `progress` lines in the
+build. The Sources page (`--check --script "open data; press Sources...;
+...; set ##path=<cue>; press Add; rest 8; shot ...; report sources; ..."`):
+its log took 12 of them - the step's five lines and the seven parts
+(checking the sources, the game files, the sound, the music, the
+executable's tables, language layer en-US, the lay-out) - and its reports
+mid-build read "Step 1 of 3: Building the data cache: the game files,
+37 %" at 95 of 1000, "... the sound, 24 %" at 343, "... the sound, 65 %"
+at 548, "... language layer en-US, 0 %" at 870. `--prepare --copy=<cue>`:
+18 lines in 56 s, exit 0, the build's at 0.050, 0.050, 0.067 (the game
+files), 0.254 (the sound), 0.714 (the music), 0.748 and 0.850 (the
+executable's tables), 0.850 and 0.935 (language layer en-US), 0.935 twice
+(the lay-out), 0.970; again on the same home, `progress 1 Already built`
+in 1.4 s. **Not seen:** the keep-alive's new text (no 60 s gap in these
+builds), RecompLauncher's screen with the new places, the Android build's
+page (the brief's: no device).
 
 ### 4.1 What is a source, and the answers
 
