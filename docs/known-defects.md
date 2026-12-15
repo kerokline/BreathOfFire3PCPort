@@ -12298,9 +12298,16 @@ calling thread, as a thread cannot start under the loader lock).
   song goes on in the pass it was in, its reverb with it, where the replay
   starts in the first pass with the reverb empty. The `D447` lines give its
   cost. `BOF3X_RESUME=forward` is the resume as it was before this entry;
-  `thread`, the default, the fix above. Tooling: no self-test covers
-  `state` yet, and which of the two stays is the owner's to say after
-  hearing them.
+  `thread`, the fix above. **`state` is the default from 2026-12-15, the
+  owner's call** ("State mode should be default, right?"; they played on
+  it the evening of 2026-12-14): 2.7 to 4.7 ms at a battle's start and
+  2.2 ms at the inn's nightfall, where the thread's replay took 17 to 539
+  ms of a second core. The thread stays as what `state` falls back to
+  when no copy is at or before the sample heard. A once-only song asked
+  past its end takes no kept state and starts as before D447. Self-test
+  (`BOF3X_SHADOW=sound`): the resume from a kept state is the render from
+  the top at that sample, bit for bit, for the looping test song mid-note
+  (a bank with no reverb, in its first pass).
 - **The inn's morning and the jingles' resumes had the same replay
   (2026-12-15).** The fix above reached only `music_resume::Remember`, the
   battle's take. DIV-0169's morning and DIV-0177's two resumes after a

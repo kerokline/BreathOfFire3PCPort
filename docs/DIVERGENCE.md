@@ -7832,6 +7832,17 @@ designed in rather than bolted on.
   switch for the resume alone (the restart from the top under the fallback
   would be a code change: no `Arm` in `GameMode5_Leave`).
   A player turns it off with `BOF3X_OFF=AreaTrackFallback` (the ini's `off=`).
+- **Amended 2026-12-15 (known-defects D447; the owner's call):** the
+  sequenced song's resume, here and in DIV-0169's and DIV-0177's, starts
+  from a copy of the synth kept while the song played (the last four, one
+  before each half of the ring), rendered unheard to the sample heard - the
+  PlayStation's pause and replay in effect. It was a replay of the song
+  from its top to that sample, folded into the first pass of its loop, with
+  the reverb empty. So the song now goes on in the pass it was in with its
+  echo, which a listener hears only where a song's later passes differ from
+  its first, or in the first moment's echo. `BOF3X_RESUME=thread` is the
+  replay (on a second thread) and `forward` the replay in the frame, to
+  compare. The MP3 path is as it was.
 - **Switch:** AreaTrackFallback
 - **Default:** on
 - **Player:** yes - BOF3X_OFF=AreaTrackFallback (ini off=)
