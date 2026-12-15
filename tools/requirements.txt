@@ -14,3 +14,5 @@
 # generator that a setup never runs. tools/requirements-extra.txt has it.
 pillow==12.0.0      # loc_build.py, font_pc.py: the language layers' fonts
 capstone==5.0.9     # exe_tables.py, exe_imm.py: base/exe/, the executable's tables
+# chd.py: a CHD image packed with Zstandard. Python 3.14 reads one with its own module.
+zstandard==0.24.0; python_version < "3.14"

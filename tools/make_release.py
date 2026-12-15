@@ -27,8 +27,8 @@ laid out:
                           with rcheevos' and cJSON's notices) likewise,
                           droid-sans/ and tex-gyre-pagella/ from third_party/
     runtime/python/       python.org's embeddable CPython (amd64), its ._pth
-                          naming ../tools and Lib/site-packages; numpy, Pillow
-                          and capstone installed there from pinned wheels
+                          naming ../tools and Lib/site-packages; numpy, Pillow,
+                          capstone and zstandard installed there from pinned wheels
     runtime/tools/        the .py files tools/importer.py reaches, measured by
                           walking its imports (and the scripts it runs by path)
     runtime/fixtures.toml, fixtures/, recipes/, ...   what those files read
@@ -106,14 +106,20 @@ WHEELS = [
      "4cf7fed4b4580601c4345ceb5d4cbf5a980d030fd5ad07c4d2ec589f95f09905"),
     ("capstone==5.0.9", "capstone-5.0.9-py3-none-win_amd64.whl",
      "732cedbbb56d42e723f14d7af6387f1454194a820b4b96b56d1e53f865ef85d0"),
+    # added 2026-12-14 (the owner's call): chd.py's Zstandard hunks on the bundled Python 3.13, which has no
+    # compression.zstd. The hash is PyPI's published digest (its JSON for 0.24.0), checked again at download.
+    ("zstandard==0.24.0", "zstandard-0.24.0-cp313-cp313-win_amd64.whl",
+     "d64899cc0f33a8f446f1e60bffc21fa88b99f0e8208750d9144ea717610a80ce"),
 ]
 # Import name -> the wheel that provides it.
-PROVIDES = {"numpy": "numpy", "PIL": "pillow", "capstone": "capstone"}
+PROVIDES = {"numpy": "numpy", "PIL": "pillow", "capstone": "capstone", "zstandard": "zstandard"}
 # Third-party imports the reached tools make only on paths a player's import
 # never takes; not bundled. Each with where it is and why it is safe to omit.
 NOT_BUNDLED = {
     "ahocorasick": "exe_twins.py runs()/places(): the recipe generators (exe_tables.py map/places), the owner's",
     "inventory": "seq.py cmd_verify: tools/bgm/inventory.py, which needs the sibling checkout",
+    "compression": "chd.py _zstd_module: Python 3.14's own compression.zstd; the bundled 3.13 has none and takes "
+                   "the zstandard wheel instead",
     "sudachipy": "ruby_build.py Reader: the reading-row builder's tokeniser; mods.py's setup step refuses loudly "
                  "without it (reading-row-round.md 6, the owner's call on bundling SudachiPy and its dictionary)",
 }
@@ -314,9 +320,10 @@ movie repair and the PSP's sound effects and logo movie need ffmpeg. Get a Windo
 from https://ffmpeg.org/download.html#build-windows and either put it on your
 PATH or locate ffmpeg.exe in the launcher. Then run setup again.
 
-Not supported yet: .chd and .cso images (convert them back to .cue/.bin or
-.iso), 2048-byte .iso images of a PlayStation disc (they lose the disc's
-audio and movie sectors).
+A .chd image is read (chdman's createcd or createdvd).
+
+Not supported yet: .cso images (convert them back to .iso), 2048-byte .iso
+images of a PlayStation disc (they lose the disc's audio and movie sectors).
 
 {stage_note} See
 the release notes for what is known. Licences: LICENSE (this project),
@@ -367,6 +374,8 @@ runtime\\python\\Lib\\site-packages\\ (installed from PyPI wheels, unmodified)
     numpy    - BSD-3-Clause
     Pillow   - MIT-CMU (HPND)
     capstone - BSD-3-Clause
+    zstandard - BSD-3-Clause; it holds the Zstandard library, which is
+                BSD-3-Clause or GPL-2.0 at the taker's choice (taken as BSD)
 
 runtime\\tools\\, runtime\\fixtures*, runtime\\recipes\\ ... are this project's own
 files (LICENSE). They hold names, sizes and hashes, never game data.
@@ -633,9 +642,12 @@ game/. The settings (bof3x.ini), the log (bof3x.log) and the graphics logs
 also stay here. Your own files are only read, never changed. To use another
 folder for these files, set BOF3X_HOME.
 
-Not supported yet: .chd and .cso images (convert them back to .cue/.bin or
-.iso), 2048-byte .iso images of a PlayStation disc (they lose the disc's
-audio and movie sectors). The Linux build has no developer launcher: the
+A .chd image is read (chdman's createcd or createdvd). One that is packed
+with Zstandard needs Python 3.14 or newer, or the zstandard package, which
+runtime/tools/requirements.txt installs on an older Python.
+
+Not supported yet: .cso images (convert them back to .iso), 2048-byte .iso
+images of a PlayStation disc (they lose the disc's audio and movie sectors). The Linux build has no developer launcher: the
 hosted build and a moved image are on Windows only.
 
 {stage_note} See

@@ -2,7 +2,9 @@
 """Read files out of a PSX or PSP disc image's ISO9660 tree.
 
 Accepts a .cue (first BINARY track), a raw MODE2/2352 .bin, or a cooked
-2048-byte .iso - the PSP discs in fixtures.toml are the last kind. Read-only.
+2048-byte .iso - the PSP discs in fixtures.toml are the last kind - and a
+.chd of any of them (tools/chd.py: a CD's first track, or the .iso's bytes).
+Read-only.
 
     python tools/psx_disc.py ls   "CDImage/Breath of Fire III (USA).cue"
     python tools/psx_disc.py get  DISC BIN/WORLD00/AREA000.EMI --out <scratch>/AREA000.EMI
@@ -16,6 +18,8 @@ import re
 import struct
 import sys
 
+import chd
+
 RAW, USER, USER_OFF = 2352, 2048, 24
 SYNC = b"\x00" + b"\xff" * 10 + b"\x00"
 
@@ -28,7 +32,15 @@ class Disc:
             if not m:
                 raise SystemExit("%s: no BINARY FILE line" % path)
             path = os.path.join(os.path.dirname(os.path.abspath(path)), m.group(1))
-        self.f = open(path, "rb")
+        if path.lower().endswith(".chd") or chd.is_chd(path):
+            try:
+                self.f = chd.open_image(path)       # the image the CHD was made from, as a file
+            except chd.ChdError as e:
+                raise SystemExit("%s: %s" % (path, e))
+            self.size = self.f.size
+        else:
+            self.f = open(path, "rb")
+            self.size = os.path.getsize(path)
         self.f.seek(16 * RAW)
         self.raw = self.f.read(12) == SYNC
         if self.sector(16)[1:6] != b"CD001":
