@@ -166,9 +166,14 @@ Act Step(Menu& m, std::uint16_t pad, std::uint16_t confirm, std::uint16_t cancel
 
 // --- the lists -------------------------------------------------------------------
 
-// Ours, outside the span: a listing, not game state.
-unsigned char g_table[save_menu::kListEntries * save_menu::kEntryBytes];
-unsigned char g_summaries[16 * save_menu::kSummaryBytes];
+// Ours, outside the span: a listing, not game state. The save menu's
+// functions take each as a word of the game (save_menu::ListFiles,
+// ReadSummaries and DrawSlotsOver narrow the pointer with Low32, as for
+// Save_Directory and the summaries at 0x905BC0), so both lie in the room of
+// ours when based (docs/based-image-design.md 5.1): as plain statics they lay
+// outside the window, and F5 was a Fatal on the 64-bit build (issue 378).
+BOF3_IN_WINDOW(unsigned char[save_menu::kListEntries * save_menu::kEntryBytes], g_table);
+BOF3_IN_WINDOW(unsigned char[16 * save_menu::kSummaryBytes], g_summaries);
 
 // The summary of a quicksave's save half (0x1C bytes at 0xCA0, where the
 // save menu's reader looks), read with stdio: nothing of the game's file
