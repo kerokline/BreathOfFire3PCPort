@@ -81,6 +81,16 @@ bool Active();
 // Music_Decode for the synth: `size` bytes of 44,100 Hz 16-bit stereo. When a
 // song that plays once has ended, the rest is zeros and Music_Finished is set,
 // as the MP3 path does at its end of stream.
+// After a call for half the ring (sound::kHalf, Music_CreateBuffer's and
+// Music_Pump's), the half after it is rendered ahead on a second thread, from
+// copies of the synth and of DIV-0250's tail, and the next such call hands it
+// over: the pump's 4 to 6 ms of synthesis is off the game's thread
+// (docs/music-thread-round.md). The seam's synth still stands where the
+// ring's count says, and Begin, Stop, Release, FastForward and a Decode of
+// another size or mono setting throw the half away and go on as before, so
+// the ring is given the same samples (the self-test's case 9).
+// BOF3X_MUSIC_THREAD (tooling): 0 renders every half in the call, as before |
+// check renders each half both ways and stops the game on a difference.
 void Decode(unsigned char* dst, int size);
 
 // The music's resume after a battle (DIV-0092, docs/music-seq-engine.md
