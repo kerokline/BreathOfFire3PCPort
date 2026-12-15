@@ -264,7 +264,7 @@ this round changes; the release by call 6.
 
 1. **The road.** *I0's evidence is in 8.2: python.org's CPython 3.14 made
    the US install inside an app in the emulator, and the APK grows by about
-   10 to 13 MB. Not yet answered by the owner.* Carry a CPython in the APK and run the importer as it is
+   10 to 13 MB. **Answered 2026-12-14 (the owner): python.org's CPython 3.14 (8.5).*** Carry a CPython in the APK and run the importer as it is
    (this outline), or wait for the importer in C++ (I40). *Proposed: carry
    the interpreter. 1.2 shows a PlayStation disc's setup needs the standard
    library alone, so nothing has to be compiled for Android but the
@@ -632,10 +632,10 @@ The unit's sketch of the pick and the copy is in its report
 
 **For the owner, new with I0:**
 
-- **Call 1**, with 8.2's evidence. *Proposed: python.org's CPython 3.14
+- **Call 1**, with 8.2's evidence. **Answered 2026-12-14 (the owner, "Yes, both"):** *python.org's CPython 3.14
   package in the APK.*
 - **Call 9, the child Pythons.** One process on every system (8.3, (a)), or
-  a launcher in the APK and children as today (d). *Proposed: one process.*
+  a launcher in the APK and children as today (d). **Answered 2026-12-14 (the owner, "Yes, both"): one process.**
 - **Call 10, two interpreters.** The Windows release carries CPython 3.13
   and the device would carry 3.14, so an install copied from a computer
   reads as stale on the device, and the other way (8.3). It matters when
