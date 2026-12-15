@@ -7,6 +7,7 @@
     <application>
         <activity android:name="org.bof3x.app.Bof3xSetupProbe"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:configChanges="layoutDirection|locale|grammaticalGender|fontScale|fontWeightAdjustment|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation|density"
             android:exported="true" />
     </application>
 </manifest>

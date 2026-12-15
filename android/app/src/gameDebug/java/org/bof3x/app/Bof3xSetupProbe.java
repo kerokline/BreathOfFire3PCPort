@@ -27,6 +27,11 @@ public class Bof3xSetupProbe extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (b != null) {
+            // Made again by the system (its thread of the first is still running): nothing new to run.
+            Log.i(TAG, "the activity was made again; its commands are already running");
+            return;
+        }
         String cmds = getIntent().getStringExtra("cmds");
         boolean session = getIntent().getBooleanExtra("session", true);
         int hold = getIntent().getIntExtra("hold", 0);

@@ -22,7 +22,17 @@
 //   startProbe   the game's start without the game (android/native/start_probe.cpp,
 //                cmake/android_start_probe.cmake; unit N1-so)
 //   game         the game (src/hook/android_start.cpp and the Linux list,
-//                cmake/android_game.cmake; wave N2)
+//                cmake/android_game.cmake; wave N2), and the importer with
+//                python.org's CPython for Android (docs/android-install-round.md,
+//                unit I1-i): tools/android_payload.py writes the interpreter's
+//                assets under build-android/python (task bof3xPythonPayload,
+//                run by the host's Python, -Pbof3x.python), and
+//                cmake/android_python.cmake builds libbof3x_python.so, the
+//                interpreter's start that org.bof3x.app.Bof3xSetup calls in
+//                the ":setup" process. The debug build adds the probe
+//                org.bof3x.app.Bof3xSetupProbe (src/gameDebug). The game's
+//                debug id can be changed for a probe build with
+//                -Pbof3x.gameDebugId=<id>, so it does not replace an install.
 // The game's application id is io.github.kerokline.bof3x (the owner's call
 // of 2026-12-08, docs/android-round.md section 6, call 5): the release build's.
 // The game's debug build is io.github.kerokline.bof3x.debug, named
@@ -106,10 +116,14 @@ if (!new File(sdlJava, 'org/libsdl/app/SDLActivity.java').isFile()) {
 // (3.11 or later) is -Pbof3x.python (android/build.sh picks python3 or python).
 def pythonOut = new File(rootDir, '../build-android/python').canonicalFile
 def hostPython = (project.findProperty('bof3x.python') ?: 'python3').toString()
+// -Pbof3x.payloadTool=<another tree>/tools/android_payload.py packs that
+// tree's tools instead (a test build of a tools change not merged yet; unit
+// I1-i's proof took unit I1-c's one-process tools so).
+def payloadTool = (project.findProperty('bof3x.payloadTool') ?: new File(rootDir, '../tools/android_payload.py').canonicalPath).toString()
 def pythonPayload = tasks.register('bof3xPythonPayload', Exec) {
     description = 'tools/android_payload.py: the interpreter and the importer for the game\'s APK'
     workingDir new File(rootDir, '..')
-    commandLine hostPython, new File(rootDir, '../tools/android_payload.py').canonicalPath,
+    commandLine hostPython, payloadTool,
                 '--out', pythonOut.path, '--abis', prop('bof3x.abis')
     outputs.upToDateWhen { false }   // the tool decides, by its inputs' digest
 }

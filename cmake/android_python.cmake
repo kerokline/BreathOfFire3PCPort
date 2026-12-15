@@ -27,7 +27,7 @@ endif()
 
 add_library(bof3x_python SHARED "${CMAKE_CURRENT_LIST_DIR}/../android/native/bof3x_python.cpp")
 target_include_directories(bof3x_python PRIVATE "${_bof3x_py_include}")
-target_compile_options(bof3x_python PRIVATE -Wall -Wextra -Werror=return-type -Wno-deprecated-declarations
+target_compile_options(bof3x_python PRIVATE -Wall -Wextra -Werror=return-type -Wno-deprecated-declarations -fno-exceptions -fno-rtti
                        -Wno-missing-field-initializers)
 set_target_properties(bof3x_python PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 target_link_options(bof3x_python PRIVATE "-L${_bof3x_py_lib}" -Wl,--no-undefined)

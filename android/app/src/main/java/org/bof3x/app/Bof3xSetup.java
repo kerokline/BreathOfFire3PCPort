@@ -32,21 +32,28 @@
 //     process: no Python is loaded where the game runs, the setup's memory
 //     (about 300 MB at its peak) is the system's again when the command ends,
 //     and a crash of the interpreter ends that process alone (EXIT_ENDED).
-//     That process ends when the last Session closes; run() opens and closes
-//     one, so each run() has a fresh interpreter. A Session runs several
-//     commands in one interpreter (the tools' modules are loaded again for
-//     each; the interpreter itself is not finalised).
-//   - The first command after an install or an update of the app unpacks the
-//     payload into the app's files folder first (about 1,600 files, a few
-//     seconds; logged), and later commands do not.
+//     That process ends about a second after the last Session closes (a
+//     command still running ends with it); a Session opened in that second
+//     takes the same process. A Session runs several commands in one
+//     interpreter, one after another: the tools' modules are loaded again
+//     for each command and the interpreter is not finalised (CPython does not
+//     promise a second start in one process). run() is a Session of one
+//     command. Commands of two Sessions at once wait for each other.
+//   - The first command after an install or an update of the app whose
+//     payload changed unpacks it into the app's files folder first (659
+//     files, 37 MB, 1 to 2.3 s in the emulator; logged), and later commands
+//     do not. Its first commands then write the tools' bytecode (5.5 MB).
 //   - TMPDIR in that process is <home>/.bof3x-tmp, emptied when the process
 //     starts; bytecode goes to <files>/bof3x-python/pycache.
 //   - cancel() asks the running command to stop: KeyboardInterrupt in its
 //     thread at its next Python instruction, as Ctrl-C on a computer, so it
 //     leaves what Ctrl-C leaves there (the setup's *.new folders until the next
 //     setup). A long step inside one C call (a decompression) ends first.
-//     run() then returns 130. Closing the Session instead ends the process
-//     where it stands, as Android ending it would.
+//     run() then returns 130 (or the command's own code if it ended first),
+//     and the setup process ends after it: an interrupted interpreter takes
+//     no other command (a Session's next run() returns EXIT_ENDED; open a new
+//     one). Closing the Session instead ends the process where it stands, as
+//     Android ending it would.
 package org.bof3x.app;
 
 import android.app.Service;
@@ -279,54 +286,76 @@ public final class Bof3xSetup {
         static native int nativeRun(String[] argv, String home, Sink sink);
         static native void nativeCancel();
 
-        private final LinkedBlockingQueue<Runnable> mQueue = new LinkedBlockingQueue<>();
+        // One interpreter for the process, whichever Host instance (a bind
+        // after the last unbind makes a new one in the same process while it
+        // has not ended yet): its thread, its queue and its start are static.
+        private static final LinkedBlockingQueue<Runnable> sQueue = new LinkedBlockingQueue<>();
+        private static Thread sThread;
+        private static boolean sStarted;               // the python thread's alone
+        private static int sStartRc;                   // the python thread's alone
+        private static volatile boolean sReady;        // the interpreter has started: cancel() may reach it
+        private static volatile boolean sCancelled;    // a cancel came: this interpreter takes no more commands
+        private static File sHome;                     // the python thread's alone
+        private static final Handler sMain = new Handler(Looper.getMainLooper());
+        private static final Runnable sEnd = () -> {
+            android.util.Log.i(TAG, "no client: the setup process ends");
+            android.os.Process.killProcess(android.os.Process.myPid());
+        };
         private Messenger mMessenger;
-        private boolean mStarted;
-        private volatile boolean mReady;   // the interpreter has started: cancel() may reach it
-        private int mStartRc;
-        private File mHome;
 
         @Override public void onCreate() {
             super.onCreate();
+            sMain.removeCallbacks(sEnd);      // a new client came before the process ended
             mMessenger = new Messenger(new Handler(Looper.getMainLooper()) {
                 @Override public void handleMessage(Message m) {
                     if (m.what == MSG_RUN) {
                         final String[] argv = m.getData().getStringArray("argv");
                         final Messenger reply = m.replyTo;
-                        mQueue.add(() -> command(argv == null ? new String[0] : argv, reply));
+                        sQueue.add(() -> command(argv == null ? new String[0] : argv, reply));
                     } else if (m.what == MSG_CANCEL) {
-                        if (mReady) new Thread(Host::nativeCancel, "bof3x-setup-cancel").start();
+                        if (sReady) {
+                            sCancelled = true;
+                            new Thread(Host::nativeCancel, "bof3x-setup-cancel").start();
+                        }
                     }
                 }
             });
-            // The interpreter's own thread: 64 MB of stack for the importer's
-            // deepest recursion (the probe of wave I0 ran with as much).
-            Thread t = new Thread(null, () -> {
-                while (true) {
-                    try {
-                        mQueue.take().run();
-                    } catch (InterruptedException e) {
-                        return;
+            if (sThread == null) {
+                // The interpreter's own thread: 64 MB of stack for the importer's
+                // deepest recursion (the probe of wave I0 ran with as much).
+                sThread = new Thread(null, () -> {
+                    while (true) {
+                        try {
+                            sQueue.take().run();
+                        } catch (InterruptedException e) {
+                            return;
+                        }
                     }
-                }
-            }, "python", 64L << 20);
-            t.setDaemon(true);
-            t.start();
-            Log.i(TAG, "the setup process starts (pid " + android.os.Process.myPid() + ")");
+                }, "python", 64L << 20);
+                sThread.setDaemon(true);
+                sThread.start();
+                Log.i(TAG, "the setup process starts (pid " + android.os.Process.myPid() + ")");
+            }
         }
 
         @Override public IBinder onBind(Intent intent) {
+            sMain.removeCallbacks(sEnd);
             return mMessenger.getBinder();
         }
 
         @Override public boolean onUnbind(Intent intent) {
-            // No client: the interpreter cannot be finalised safely, so the
-            // process ends and its memory is the system's again.
-            Log.i(TAG, "no client: the setup process ends");
             stopSelf();
-            new Handler(Looper.getMainLooper()).postDelayed(
-                () -> android.os.Process.killProcess(android.os.Process.myPid()), 200);
             return false;
+        }
+
+        @Override public void onDestroy() {
+            // No client: the interpreter cannot be finalised safely, so the
+            // process ends and its memory is the system's again; a command
+            // still running ends with it, as when Android ends the process.
+            // A moment's grace for a bind already on its way (onCreate takes
+            // the end back).
+            sMain.postDelayed(sEnd, 1000);
+            super.onDestroy();
         }
 
         private static void send(Messenger to, Message m) {
@@ -343,16 +372,18 @@ public final class Bof3xSetup {
             log.write("== " + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(new Date())
                       + " importer.py " + String.join(" ", argv) + "\n");
             int rc;
-            if (!mStarted) {
-                mStarted = true;
-                mStartRc = start(log);
-                mReady = mStartRc == 0;
+            if (!sStarted) {
+                sStarted = true;
+                sStartRc = start(log);
+                sReady = sStartRc == 0;
             }
-            if (mStartRc != 0) {
+            if (sCancelled) {
+                rc = EXIT_ENDED;          // the process ends (below); this command never ran
+            } else if (sStartRc != 0) {
                 rc = EXIT_NO_START;
             } else {
                 Lines out = new Lines(log, reply);
-                rc = nativeRun(argv, mHome.getAbsolutePath(), out);
+                rc = nativeRun(argv, sHome.getAbsolutePath(), out);
                 out.flush();
             }
             long ms = SystemClock.elapsedRealtime() - t0;
@@ -362,12 +393,21 @@ public final class Bof3xSetup {
             Message done = Message.obtain(null, MSG_DONE);
             done.arg1 = rc;
             if (reply != null) send(reply, done);
+            if (sCancelled) {
+                // KeyboardInterrupt can land anywhere, in the standard
+                // library's own state too (a lock, a half-made import): the
+                // interrupted interpreter is not trusted with another
+                // command. The process ends; the Session's next run() returns
+                // EXIT_ENDED, and a new Session gets a new process.
+                android.util.Log.i(TAG, "after a cancel the setup process ends");
+                sMain.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 100);
+            }
         }
 
         /** The payload, TMPDIR and the interpreter; 0 or the step that failed (logged). */
         private int start(PyLog log) {
-            mHome = getExternalFilesDir(null);
-            if (mHome == null) {
+            sHome = getExternalFilesDir(null);
+            if (sHome == null) {
                 log.write("the system gives no external files folder (the home)\n");
                 return 1;
             }
@@ -387,7 +427,7 @@ public final class Bof3xSetup {
             // TMPDIR inside the home, made before Python starts on every API
             // level (Android 8.0 to 10 set none; docs/android-round.md 14.6);
             // the importer's tempfile.mkstemp lands there (build_reuse.py).
-            File tmp = new File(mHome, ".bof3x-tmp");
+            File tmp = new File(sHome, ".bof3x-tmp");
             try {
                 if (tmp.exists()) deleteTree(tmp);
                 if (!tmp.mkdirs()) throw new IOException("cannot make " + tmp);
@@ -403,6 +443,18 @@ public final class Bof3xSetup {
                 // files folder: the APK's lib/<abi>/ does not hold it (packed
                 // in the payload; tools/android_payload.py).
                 System.load(new File(root, "lib/libpython" + PY_XY + ".so").getAbsolutePath());
+                // Any other library of the payload's lib/ (libcrypto_python.so
+                // when it carries OpenSSL's _hashlib): loaded here so that an
+                // extension module that needs it by name finds it loaded.
+                File[] more = new File(root, "lib").listFiles();
+                if (more != null) {
+                    Arrays.sort(more);
+                    for (File f : more) {
+                        if (f.isFile() && f.getName().endsWith(".so") && !f.getName().startsWith("libpython")) {
+                            System.load(f.getAbsolutePath());
+                        }
+                    }
+                }
                 System.loadLibrary("bof3x_python");
             } catch (UnsatisfiedLinkError e) {
                 Log.e(TAG, "the interpreter's libraries cannot be loaded", e);

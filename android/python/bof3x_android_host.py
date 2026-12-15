@@ -57,6 +57,12 @@ def start(tools):
     TOOLS = os.path.abspath(tools)
     sys.stdout = sys.__stdout__ = _text(1)
     sys.stderr = sys.__stderr__ = _text(2)
+    try:
+        import _hashlib  # noqa: F401
+        hashes = "OpenSSL's (_hashlib)"
+    except ImportError:
+        hashes = "CPython's own (no _hashlib)"
+    print("bof3x_android_host: Python %s, hashlib %s" % (sys.version.split()[0], hashes), file=sys.stderr)
 
 
 def _drop_tools():

@@ -32,9 +32,10 @@
 #include <android/log.h>
 #include <jni.h>
 
+#include <stdlib.h>
+#include <string.h>
+
 #include <atomic>
-#include <string>
-#include <vector>
 
 namespace {
 
@@ -57,23 +58,32 @@ JNIEnv *Env() {
     return env;
 }
 
-std::string Utf(JNIEnv *env, jstring s) {
-    if (!s) return {};
+// A Java string as a malloc'd UTF-8 copy (Java's modified UTF-8; our
+// arguments and paths hold no NUL and no character outside the BMP that
+// matters here). The caller frees it.
+char *Utf(JNIEnv *env, jstring s) {
+    if (!s) return strdup("");
     const char *c = env->GetStringUTFChars(s, nullptr);
-    std::string out(c ? c : "");
+    char *out = strdup(c ? c : "");
     if (c) env->ReleaseStringUTFChars(s, c);
     return out;
 }
 
-std::vector<std::string> Utfs(JNIEnv *env, jobjectArray a) {
-    std::vector<std::string> out;
-    jsize n = a ? env->GetArrayLength(a) : 0;
-    for (jsize i = 0; i < n; i++) {
+// A String[] as malloc'd copies; *n is its length. FreeUtfs frees it.
+char **Utfs(JNIEnv *env, jobjectArray a, jsize *n) {
+    *n = a ? env->GetArrayLength(a) : 0;
+    char **out = static_cast<char **>(calloc(static_cast<size_t>(*n) + 1, sizeof(char *)));
+    for (jsize i = 0; i < *n; i++) {
         auto s = static_cast<jstring>(env->GetObjectArrayElement(a, i));
-        out.push_back(Utf(env, s));
+        out[i] = Utf(env, s);
         env->DeleteLocalRef(s);
     }
     return out;
+}
+
+void FreeUtfs(char **a, jsize n) {
+    for (jsize i = 0; i < n; i++) free(a[i]);
+    free(a);
 }
 
 // _bof3x_android.write(stream, data): to the running command's sink, else to logcat.
@@ -126,10 +136,10 @@ void LogPyError(const char *what) {
     Py_XDECREF(tb);
 }
 
-PyStatus SetPath(PyConfig *c, const std::vector<std::string> &paths) {
+PyStatus SetPath(PyConfig *c, char **paths, jsize n) {
     c->module_search_paths_set = 1;
-    for (const auto &p : paths) {
-        wchar_t *w = Py_DecodeLocale(p.c_str(), nullptr);
+    for (jsize i = 0; i < n; i++) {
+        wchar_t *w = Py_DecodeLocale(paths[i], nullptr);
         if (!w) return PyStatus_Error("a path cannot be decoded");
         PyStatus st = PyWideStringList_Append(&c->module_search_paths, w);
         PyMem_RawFree(w);
@@ -138,14 +148,25 @@ PyStatus SetPath(PyConfig *c, const std::vector<std::string> &paths) {
     return PyStatus_Ok();
 }
 
+jint Start(const char *root, char **paths, jsize npaths, const char *pycache, const char *tools, const char *host);
+
 // 0, or a code: 2 already started, 3 the interpreter did not start, 4 the host did not start.
 jint NativeStart(JNIEnv *env, jclass, jstring jroot, jobjectArray jpaths, jstring jpycache, jstring jtools,
                  jstring jhost) {
     if (g_host) return 2;
-    const std::string root = Utf(env, jroot), pycache = Utf(env, jpycache), tools = Utf(env, jtools),
-                      host = Utf(env, jhost);
-    const std::vector<std::string> paths = Utfs(env, jpaths);
+    char *root = Utf(env, jroot), *pycache = Utf(env, jpycache), *tools = Utf(env, jtools), *host = Utf(env, jhost);
+    jsize npaths = 0;
+    char **paths = Utfs(env, jpaths, &npaths);
+    jint rc = Start(root, paths, npaths, pycache, tools, host);
+    FreeUtfs(paths, npaths);
+    free(root);
+    free(pycache);
+    free(tools);
+    free(host);
+    return rc;
+}
 
+jint Start(const char *root, char **paths, jsize npaths, const char *pycache, const char *tools, const char *host) {
     PyPreConfig pre;
     PyPreConfig_InitIsolatedConfig(&pre);
     pre.utf8_mode = 1;
@@ -165,9 +186,9 @@ jint NativeStart(JNIEnv *env, jclass, jstring jroot, jobjectArray jpaths, jstrin
     const char *argv0[] = {"bof3x-setup"};
     st = PyConfig_SetBytesArgv(&c, 1, const_cast<char *const *>(argv0));
     if (!PyStatus_Exception(st)) st = PyConfig_SetBytesString(&c, &c.program_name, "bof3x-setup");
-    if (!PyStatus_Exception(st)) st = PyConfig_SetBytesString(&c, &c.home, root.c_str());
-    if (!PyStatus_Exception(st)) st = PyConfig_SetBytesString(&c, &c.pycache_prefix, pycache.c_str());
-    if (!PyStatus_Exception(st)) st = SetPath(&c, paths);
+    if (!PyStatus_Exception(st)) st = PyConfig_SetBytesString(&c, &c.home, root);
+    if (!PyStatus_Exception(st)) st = PyConfig_SetBytesString(&c, &c.pycache_prefix, pycache);
+    if (!PyStatus_Exception(st)) st = SetPath(&c, paths, npaths);
     if (!PyStatus_Exception(st)) st = Py_InitializeFromConfig(&c);
     PyConfig_Clear(&c);
     if (PyStatus_Exception(st)) {
@@ -175,8 +196,8 @@ jint NativeStart(JNIEnv *env, jclass, jstring jroot, jobjectArray jpaths, jstrin
                             st.err_msg ? st.err_msg : "?");
         return 3;
     }
-    PyObject *mod = PyImport_ImportModule(host.c_str());
-    PyObject *r = mod ? PyObject_CallMethod(mod, "start", "s", tools.c_str()) : nullptr;
+    PyObject *mod = PyImport_ImportModule(host);
+    PyObject *r = mod ? PyObject_CallMethod(mod, "start", "s", tools) : nullptr;
     if (!r) {
         LogPyError("the host did not start");
         Py_XDECREF(mod);
@@ -186,7 +207,7 @@ jint NativeStart(JNIEnv *env, jclass, jstring jroot, jobjectArray jpaths, jstrin
     Py_DECREF(r);
     g_host = mod;
     __android_log_print(ANDROID_LOG_INFO, kTag, "CPython %s started: home %s, pycache %s", Py_GetVersion(),
-                        root.c_str(), pycache.c_str());
+                        root, pycache);
     g_main = PyEval_SaveThread();
     return 0;
 }
@@ -194,16 +215,17 @@ jint NativeStart(JNIEnv *env, jclass, jstring jroot, jobjectArray jpaths, jstrin
 // The command's exit code; 125 when the host itself failed (printed to logcat), 126 when not started.
 jint NativeRun(JNIEnv *env, jclass, jobjectArray jargv, jstring jhome, jobject sink) {
     if (!g_host) return 126;
-    const std::vector<std::string> argv = Utfs(env, jargv);
-    const std::string home = Utf(env, jhome);
+    jsize argc = 0;
+    char **argv = Utfs(env, jargv, &argc);
+    char *home = Utf(env, jhome);
     PyEval_RestoreThread(g_main);
     g_sink = env->NewGlobalRef(sink);
     g_thread = PyThread_get_thread_ident();
     g_running = true;
     jint rc = 125;
     PyObject *list = PyList_New(0);
-    for (const auto &a : argv) {
-        PyObject *s = PyUnicode_FromString(a.c_str());
+    for (jsize i = 0; list && i < argc; i++) {
+        PyObject *s = PyUnicode_FromString(argv[i]);
         if (!s || PyList_Append(list, s) != 0) {
             Py_XDECREF(s);
             Py_CLEAR(list);
@@ -211,7 +233,7 @@ jint NativeRun(JNIEnv *env, jclass, jobjectArray jargv, jstring jhome, jobject s
         }
         Py_DECREF(s);
     }
-    PyObject *r = list ? PyObject_CallMethod(g_host, "run", "Os", list, home.c_str()) : nullptr;
+    PyObject *r = list ? PyObject_CallMethod(g_host, "run", "Os", list, home) : nullptr;
     if (r) {
         rc = static_cast<jint>(PyLong_AsLong(r));
         if (PyErr_Occurred()) {
@@ -232,6 +254,8 @@ jint NativeRun(JNIEnv *env, jclass, jobjectArray jargv, jstring jhome, jobject s
     g_sink = nullptr;
     env->DeleteGlobalRef(old);
     g_main = PyEval_SaveThread();
+    FreeUtfs(argv, argc);
+    free(home);
     return rc;
 }
 
