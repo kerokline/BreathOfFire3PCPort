@@ -34,6 +34,7 @@
 #   tools/vcdiff.py selftest the VCDIFF / xdelta reader on patches it makes itself
 #   tools/ppf.py selftest   the PPF 3.0 reader on patches it makes itself
 #   tools/sevenzip.py selftest  the .7z reader on archives it makes itself
+#   tools/chd.py selftest   the CHD reader on images it makes itself
 #   tools/disc_patch_build.py selftest  the disc-patch mod builder on synthetic EMIs
 #   tools/importer.py check the importer's recipes against fixtures/ (with
 #                           seq.py's round trip and fixtures/bgm.tsv's shape)
@@ -158,6 +159,9 @@ jobs:
 
       - name: .7z reader self-test
         run: python tools/sevenzip.py selftest
+
+      - name: CHD reader self-test
+        run: python tools/chd.py selftest
 
       - name: The table-edit mod builder's self-test (no game data)
         run: python tools/table_edit_build.py selftest

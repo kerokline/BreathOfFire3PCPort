@@ -8,10 +8,10 @@
   "inputs": [
     {
       "id": "game",
-      "label": "Your copy of the game: the PC game folder or its CD (.iso), a PlayStation disc (.cue), a PSP disc (.iso), or a .zip of one of them",
+      "label": "Your copy of the game: the PC game folder or its CD (.iso), a PlayStation disc (.cue or .chd), a PSP disc (.iso or .chd), or a .zip of one of them",
       "help": "The setup checks your copy and makes the game data from it. You can add more copies later on the Sources page of the game's settings window.",
       "formats": [
-        { "type": "file", "extensions": ["cue", "iso", "zip"] },
+        { "type": "file", "extensions": ["cue", "iso", "chd", "zip"] },
         { "type": "folder" }
       ],
       "check": { "ids": ["SLPS-00990", "SLUS-00422", "SLES-01304", "SLES-01319", "SLES-01320", "ULJM-05029", "ULES-00193"] }
@@ -120,7 +120,7 @@
   "exit_codes": {
     "1": "ok",
     "3": "The game found a problem and stopped. The last line of bof3x.log tells you the cause. Use Open the log folder to find the file.",
-    "20": "The setup cannot use the copy of the game that you chose. Choose your copy again: the PC game folder or its CD (.iso), a PlayStation disc (.cue), a PSP disc (.iso), or a .zip of one of them.",
+    "20": "The setup cannot use the copy of the game that you chose. Choose your copy again: the PC game folder or its CD (.iso), a PlayStation disc (.cue or .chd), a PSP disc (.iso or .chd), or a .zip of one of them.",
     "21": "The setup cannot run its importer. Python is missing, too old, or does not have the packages in runtime/tools/requirements.txt. README.txt tells how to install them.",
     "22": "The setup of the game needs a 64-bit Windows.",
     "23": "A PSP disc needs the program ffmpeg for its sound and its movie. Install ffmpeg, then set up the game again.",

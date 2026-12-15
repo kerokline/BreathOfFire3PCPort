@@ -56,6 +56,8 @@ import struct
 import subprocess
 import sys
 
+import chd
+
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
 
@@ -636,7 +638,7 @@ SECTOR = 2048
 
 def disc_sectors(disc):
     """How many sectors the image holds (a raw track 2352 bytes a sector, a cooked one 2048)."""
-    return os.path.getsize(disc.f.name) // (2352 if disc.raw else SECTOR)
+    return disc.size // (2352 if disc.raw else SECTOR)
 
 
 def owned_sectors(disc):
@@ -1657,6 +1659,20 @@ def build(home, cache, mod_folder, row, tag, where, say):
             raise Bad("the disc %s is not a raw image (2352 bytes a sector), and the patch is of a raw data track"
                       % disc_path)
         track = disc.f.name
+        if isinstance(disc.f, chd.Image):
+            # a patch is of the raw data track's bytes: a CHD's are written out once, beside the patched copy
+            track = os.path.join(work, "track.bin")
+            say("Unpacking the disc's data track from its CHD (about %d MiB, removed when the build ends)"
+                % (disc.size >> 20))
+            try:
+                with open(track, "wb") as f:
+                    disc.f.seek(0)
+                    for block in iter(lambda: disc.f.read(1 << 20), b""):
+                        f.write(block)
+            except chd.ChdError as e:
+                raise Bad("the disc %s cannot be read: %s" % (disc_path, e))
+            except OSError as e:
+                raise Bad("the scratch copy could not be written (%s)" % e)
         patched_path = os.path.join(work, "patched.bin")
         say("Applying %s to a scratch copy of the disc (about %d MiB, removed when the build ends)"
             % (row["patch"], os.path.getsize(track) >> 20))

@@ -127,8 +127,61 @@ link). Every line is flushed.
 | A `.cue` / `.bin` (`psx`) | the ISO 9660 tree file by file against the five PSX manifests | the tree matches and the image is raw (2,352-byte sectors) |
 | A PSP `.iso` (`psp`) | the tree against the two PSP manifests | the tree matches |
 | A `.zip` of any of these | first, without unpacking: a member whose size and sha256 are a catalogued data track or PSP image; else the `.cue` and the data track it names (or the lone `.iso`/`.bin`, or the whole folder holding `BOF3.exe`) unpacked to the temp folder, identified, deleted | as above |
-| `.chd`, `.cso` / `.zso` (by extension or magic) | - | never yet: "not supported yet", convert back (IDEAS I41) |
+| A `.chd` (by extension or magic) of a PlayStation disc or a PSP disc | the image the CHD was made from, read by `tools/chd.py`, then as the `.bin` or the `.iso` is (section 4.3) | as that image; a CHD the reader does not take says why in one sentence |
+| `.cso` / `.zso` (by extension or magic) | - | never yet: "not supported yet", convert back (IDEAS I41) |
 | `.7z`, `.rar`, ... ; `.ecm`, `.pbp`, `.mdf`, `.nrg` ... | - | never: "only .zip archives are read" / "this image format is not read" |
+
+### 4.3 A CHD (2026-12-14)
+
+`tools/chd.py` reads a version 5 CHD as the image it was made from, and
+`psx_disc.Disc` opens one as it opens a `.bin` or an `.iso`: a CD's first
+track as raw 2,352-byte sectors (`chdman createcd`), or the `.iso`'s bytes
+(`createdvd`, `createraw`). It is written from the format with the standard
+library: the hunk map's Huffman code, the codecs `cdlz`, `cdzl`, `lzma`,
+`zlib` and stored and repeated hunks, and the sync and P / Q parity that
+`chdman` takes out of a data sector. A sector's parity is computed only when
+a read reaches it, since an import reads a sector's 2,048 data bytes.
+
+**Zstandard** (`zstd`, `cdzs`) is read by Python 3.14's own module or by the
+`zstandard` package. The Windows release bundles that package for its Python
+3.13 (the owner's call, 2026-12-14: `make_release.py` `WHEELS`, zstandard
+0.24.0, BSD-3-Clause), and `requirements.txt` installs it on a Python before
+3.14. With neither, a CHD packed with Zstandard is refused with a sentence.
+**Measured in a staged release** (`make_release.py --stage`, the 32-bit
+build, 2026-12-14): its own `runtime\python\python.exe` (3.13.16) imports
+`zstandard` 0.24.0, passes `chd.py selftest`, gives the PSP Europe CHD the
+`.iso`'s sha256, and identifies a PSP and a PlayStation CHD. **Refused, each with a
+sentence:** versions before 5, a CHD that needs a parent, and a hunk packed
+with FLAC (`cdfl`, which `chdman` uses for CD audio; no data track held has
+one), `huff` or `avhu`.
+
+**Measured on the desktop, 2026-12-14**, on the owner's CHDs of the seven held
+disc releases (CPython 3.13.9 with `zstandard` 0.24.0):
+
+| CHD | Hunks, by codec | The image's sha256 | Install from the CHD against the plain image |
+|---|---|---|---|
+| PlayStation, USA | track 1: `cdlz` 21,789, `cdzl` 1,752 | equal to the first 188,324 sectors of the held `.bin` (which holds the audio track after them) | 4,070 files, 4,060 the same |
+| PlayStation, Japan | track 1: `cdlz` 21,733, `cdzl` 1,780 | equal to the first 188,102 sectors of the held `.bin` | 4,068 files, 4,060 the same |
+| PlayStation, Europe | track 1: `cdlz` 21,789, `cdzl` 1,745 | equal to the held `(Track 1).bin` | 4,070 files, 4,061 the same |
+| PlayStation, France | track 1: `cdlz` 21,742, `cdzl` 1,787 | equal to the held `(Track 1).bin` | 4,070 files, 4,061 the same |
+| PlayStation, Germany | track 1: `cdlz` 21,807, `cdzl` 1,730 | equal to the held `(Track 1).bin` | 4,070 files, 4,061 the same |
+| PSP, Europe | `zstd` 59,853, repeated 115,471, stored 21,636 (hunks of 2,048) | equal to the held `.iso` | 4,085 files, 4,076 the same |
+| PSP, Japan | `zstd` 60,105, repeated 116,827, stored 20,316 | equal to the held `.iso` | 4,085 files, 4,076 the same |
+
+Each install is `importer.py setup` on a new home with that one source, exit
+code 0 in all fourteen runs. The files that differ are the same eight to ten
+in every pair, and none is game data: `cache/manifest.toml` (the source's file
+name and the time built), `cache/base/exe/data.toml` (the source's file
+name), and `cache/build-keys/*.json` (the tools' functions each step ran,
+which name `chd.py`). A setup from a PlayStation CHD took 134 to 142 s
+against 103 to 105 s from the `.cue`; from a PSP CHD 265 and 331 s against
+233 and 301 s. `identify` on the five CHDs took 26 s together.
+
+**Not verified:** a CHD packed with `cdzs`
+(made only by the self-test); a mod built from a CHD source
+(`disc_patch_build.py` writes the CHD's data track to a scratch file first;
+not run); the launcher's file picker with `*.chd` (built, not opened);
+RecompLauncher's check of a `.chd`.
 
 An unmatched disc says what it is when it can: its serial from `SYSTEM.CNF`
 (PSX) or `UMD_DATA.BIN` (PSP); a serial of a catalogued release with files
@@ -417,7 +470,8 @@ downloads cached.
   `python313._pth` gains `../tools` and `Lib/site-packages`, so the importer
   and the wheels are found with no environment variable. `import site` stays
   off; in `._pth` mode `PYTHONPATH` and the user's site-packages are ignored.
-- **Wheels:** numpy 2.2.6, Pillow 12.0.0, capstone 5.0.9 for `win_amd64` /
+- **Wheels:** numpy 2.2.6, Pillow 12.0.0, capstone 5.0.9 and (since 2026-12-14, for a CHD
+  packed with Zstandard, section 4.3) zstandard 0.24.0 for `win_amd64` /
   cp313, each sha256 equal to PyPI's digest, installed with `pip install
   --target --platform win_amd64 --python-version 3.13 --only-binary=:all:`.
   numpy is used by `at3.py` (the PSP's sounds), Pillow by the language
@@ -444,7 +498,7 @@ downloads cached.
 
 ## 7. Not done
 
-- The C++ importer (IDEAS I40) and CHD / CSO readers (I41).
+- The C++ importer (IDEAS I40) and a CSO reader (I41; the CHD reader is section 4.3).
 - A `.zip` of a PC game folder: written (`unpack_zip` unpacks the folder
   holding `BOF3.exe` whole) but not run - no such zip is held.
 - The Indeo re-encode was measured through `copy_pc` alone, not inside a
@@ -486,6 +540,7 @@ scripts they run by path: `loc_build.py`, `ruby_build.py`,
 |---|---|---|---|
 | `PIL` | pillow 12.0.0 | `loc_build.py`, `font_pc.py` | `requirements.txt` |
 | `capstone` | capstone 5.0.9 | `exe_tables.py`, `exe_imm.py` | `requirements.txt` |
+| `zstandard` | zstandard 0.24.0, on a Python before 3.14 | `chd.py`, a CHD packed with Zstandard (section 4.3; added 2026-12-14) | `requirements.txt` |
 | `numpy` | numpy 2.2.6 | `at3.py recipe` only | `requirements-extra.txt` |
 | `sudachipy` | sudachipy 0.6.11, sudachidict-core 20260723 | `ruby_build.py` (a reading-row mod) | `requirements-extra.txt` |
 | `ahocorasick` | pyahocorasick 2.3.1 | `exe_twins.py` (recipe generators) | `requirements-extra.txt` |

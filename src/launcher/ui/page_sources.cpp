@@ -277,7 +277,7 @@ void SourcesBegin(Pages& p, bool first_run, bool rebuild, const std::wstring& fo
                   ? "This game folder is not set up yet. The importer checks the folder and makes the game data from it, "
                     "one time only. The game then starts from this folder, and your saves stay in it."
               : s.first_run ? "No install was found. To make one, add your copy of the game: the PC game folder, a "
-                              "PlayStation disc image (.cue/.bin or .zip) or a PSP .iso. The importer checks each copy "
+                              "PlayStation disc image (.cue/.bin, .chd or .zip) or a PSP disc image (.iso or .chd). The importer checks each copy "
                               "before it builds."
                             : "These are the copies of the game that this install uses. When you add a copy, the importer "
                               "checks it and builds the install again.";
@@ -331,7 +331,7 @@ void SourcesPage(Pages& p) {
     Size(Dx(50), Dy(14));
     if (!runnable) Grey(why);
     if (Button("File..."))
-        PickFile(kAskFile, "Game sources (*.cue, *.bin, *.iso, *.zip, BOF3.exe)", "cue;bin;iso;zip;exe",
+        PickFile(kAskFile, "Game sources (*.cue, *.bin, *.iso, *.chd, *.zip, BOF3.exe)", "cue;bin;iso;chd;zip;exe",
                  "Select a disc image, a .zip of a disc image, or BOF3.exe of the PC game");
     Place(Dx(242), Dy(88));
     Size(Dx(50), Dy(14));
