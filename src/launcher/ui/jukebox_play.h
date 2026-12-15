@@ -6,6 +6,8 @@
 // names no library and no operating system.
 #pragma once
 
+#include "audio/cue_bank.h"
+
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -30,6 +32,15 @@ std::unique_ptr<JukeStream> JukeMp3(const std::wstring& path, unsigned track, bo
 // A disc song from the cache through the engine's sequencer, with the bank of
 // its name from `bank_dir` (the song's own folder's bank\, DIV-0109).
 std::unique_ptr<JukeStream> JukeSeq(const std::wstring& song_path, const std::wstring& bank_dir);
+
+// A container's sound effects (audio/cue_bank.h), each with the file's own
+// number for it; a container with no sound has none. A malformed one ends the
+// launcher, naming it.
+std::vector<cue_bank::Cue> JukeCues(const std::wstring& path);
+// One of them, as the game plays it: once, or until stopped when it loops.
+std::unique_ptr<JukeStream> JukeCue(std::vector<cue_bank::Voice> voices);
+// A voice line: a numbered SND file, a WAV that plays once.
+std::unique_ptr<JukeStream> JukeVoice(const std::wstring& path);
 
 // The whole of a file, as the Win32 player's ReadWhole: a file that does not
 // open, is empty or larger than any song ends the launcher, naming it.

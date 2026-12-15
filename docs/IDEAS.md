@@ -126,6 +126,7 @@ rule ([`README.md`](README.md)) here too.
 | I79 | The key and pad bindings on RecompLauncher's settings page, through a mirror file that the launcher reconciles at start | platform / player feature | MEDIUM | open 2026-12-12 (the owner: "worth an investigation later"); nothing built; first step a try in RecompLauncher's Developer tab |
 | I80 | A map from stored bytes (a disc file, section and offset) to the functions that touch them, both ways, and six code audits beside it | tooling / audit | HIGH for the static join, MEDIUM for the rest | open 2026-12-13 (the owner's ask); proposed in [`data-map-audit.md`](data-map-audit.md), nothing built |
 | I81 | The install made on the Android device from a PlayStation disc file, with the importer and a CPython in the APK | platform / player feature | MEDIUM | open 2026-12-14 (the owner); staged as [`android-install-round.md`](android-install-round.md), nothing built; first step its wave I0 |
+| I82 | The Jukebox's misc. effects and spells from the PSP disc too, where a PlayStation disc or the PC game is also a source | player feature | HIGH | open 2026-12-15 (the owner, "for later"); nothing built; 885 of the 901 banks are known to be the same bytes |
 
 ---
 
@@ -3166,3 +3167,26 @@ Wave I0 of the round doc: the trace finished with peak memory, the setup timed o
 
 ### Outcome
 _(2026-12-14) open; staged as a round, nothing built._
+
+## I82 — The Jukebox's effects and spells from the PSP disc
+
+**Ask (2026-12-15, the owner, on issue 381's lists):** "add a idea for later to map the effects/spells to the psp discs (since it can't be that different from psx I'd think)".
+**Kind:** player feature. **Feasibility:** HIGH: the PSP's banks are read already and nearly all are the PlayStation's bytes.   **Gated on:** nobody.
+
+In the Jukebox ([`music-player.md`](music-player.md) section 7) the PSP source plays songs and voice lines, but is grey for Misc. Effects and Spells when the cache has a PlayStation disc or the PC game among its sources: the cache keeps one `base\dat`, and it is not the PSP's.
+
+### What already exists
+- The measurement ([`psp-only-build.md`](psp-only-build.md) 2.1): **885 of the 901** effect banks from either PSP disc are byte-identical to the PC's, which are the PlayStation's. The other 16 are one bank, shared by 16 battle containers, whose chord the PSP plays with one tone in place of two.
+- `tools/vag.py` `psp_vab` reads the PSP's banks, and a rule restores the dropped tone (901 of 901).
+- The layer `psp-chord-one-tone` is those 16 containers as the PSP plays them.
+- The Jukebox's `FindEffects` takes `base\dat` as the PSP's on an install from a PSP disc alone. That path is written and not run.
+
+### What is missing
+- The source beside another disc. The banks need no second copy: the PSP's list can be `base\dat` with the 16 containers from `psp-chord-one-tone` where the cache has that layer.
+- A run of the lists on a PSP-only install.
+
+### First concrete step
+Run the Jukebox's `--check` on a PSP-only install. Then light the PSP source in `FindEffects` from `base\dat` and the layer, and compare one of the 16 containers' chords between the two sources.
+
+### Outcome
+_(2026-12-15) open; nothing built._
