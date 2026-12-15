@@ -2892,6 +2892,83 @@ void TestRuby() {
     Remove(a);
 }
 
+// The second-language rows' build box (DIV-0156 as amended 2026-12-14; the
+// Sources page): second_rows=0|1, written only when chosen; an ini without
+// the line is on when the home's cache holds a second-language layer
+// (ConfigSecondRowsDefault), so a build keeps the rows an older one made; a
+// mod's reading-row layer does not count. The box is grey below two text
+// languages among the sources (ConfigSourcesTextLanguages). A row not built
+// says on Settings where to build it.
+void TestSecondRows() {
+    const std::wstring a = Temp(L"bof3x_second_rows.ini");
+    std::string err;
+    bof3x::Config d;
+    Check(!d.second_rows && !d.second_rows_named && bof3x::ConfigSave(a, d) &&
+              ReadAll(a).find("\r\nsecond_rows=") == std::string::npos &&
+              ReadAll(a).find("# second_rows= not chosen yet") != std::string::npos,
+          "second_rows: off by default; not chosen, a comment in place of the line");
+    struct Case {
+        const char* line;
+        bool want, named;
+    } cases[] = {{"second_rows=1", true, true}, {"second_rows=0", false, true}, {"second_rows=2", false, false},
+                 {"second_rows=yes", false, false}, {"second_rows=", false, false}, {"# no line", false, false}};
+    const std::wstring held = Temp(L"bof3x_second_rows_held");
+    MakeDirs(held + P(L"\\opt\\ruby-en-US-ja-JP\\dat"));
+    const std::wstring modonly = Temp(L"bof3x_second_rows_mod");
+    MakeDirs(modonly + P(L"\\opt\\ruby-furigana-ja-JP\\dat"));
+    MakeDirs(modonly + P(L"\\opt\\ruby-ja-JP-ja-JP\\dat"));   // not a pair: the same tag twice
+    Check(bof3x::ConfigCacheHasSecondRows(held), "a cache with opt\\ruby-en-US-ja-JP holds the rows");
+    Check(!bof3x::ConfigCacheHasSecondRows(modonly) && !bof3x::ConfigCacheHasSecondRows(std::wstring()) &&
+              !bof3x::ConfigCacheHasSecondRows(Temp(L"bof3x_second_rows_none")),
+          "a mod's layer, a same-tag name, no cache and an empty one: no rows");
+    for (const Case& k : cases) {
+        WriteAll(a, std::string("[bof3x]\r\n") + k.line + "\r\n");
+        bof3x::Config c;
+        Check(bof3x::ConfigLoad(a, c, err) && err.empty() && c.second_rows == k.want && c.second_rows_named == k.named,
+              k.line, c.second_rows ? "1" : "0");
+        const std::string want_line = k.named ? std::string("\r\nsecond_rows=") + (k.want ? "1" : "0") + "\r\n"
+                                              : std::string("# second_rows= not chosen yet");
+        Check(bof3x::ConfigSave(a, c) && ReadAll(a).find(want_line) != std::string::npos, "  written back as read");
+        bof3x::Config h = c;
+        bof3x::ConfigSecondRowsDefault(h, held);
+        Check(h.second_rows == (k.named ? k.want : true) && h.second_rows_named == k.named,
+              "  the home's cache holds the rows: on unless named");
+        bof3x::Config m = c;
+        bof3x::ConfigSecondRowsDefault(m, modonly);
+        Check(m.second_rows == k.want, "  a cache with a mod's layer only: as read");
+        // the default is not written: a save after it still says not chosen
+        Check(bof3x::ConfigSave(a, h) && (k.named || ReadAll(a).find("# second_rows= not chosen yet") != std::string::npos),
+              "  the start's default is not written as a choice");
+    }
+    std::string why;
+    bof3x::Config sl;
+    Check(bof3x::ConfigSetLine(sl, "second_rows", "1", why) && sl.second_rows && sl.second_rows_named,
+          "--set second_rows=1", why);
+    Check(!bof3x::ConfigSetLine(sl, "second_rows", "maybe", why) && sl.second_rows, "--set second_rows=maybe refused");
+
+    using V = std::vector<std::string>;
+    Check(bof3x::ConfigSourcesTextLanguages({"psx-us", "psx-jp"}) == V{"en-US", "ja-JP"}, "US and Japan discs: two");
+    Check(bof3x::ConfigSourcesTextLanguages({"pc-zh", "psx-us"}) == V{"en-US"}, "the PC game and the US disc: one");
+    Check(bof3x::ConfigSourcesTextLanguages({"psx-jp", "psp-jp"}) == V{"ja-JP"}, "the two Japanese discs: one");
+    Check(bof3x::ConfigSourcesTextLanguages({"psx-eu-en", "psp-eu", "psx-fr", ""}) == V{"en-150", "fr-FR"},
+          "European English twice, French, an unknown row: two");
+
+    // Settings' Row above the text: another held language not built says where to build it
+    const std::wstring game = Temp(L"bof3x_second_rows_game");
+    MakeDirs(game + P(L"\\DAT"));
+    const std::wstring cache = Temp(L"bof3x_second_rows_cache");
+    for (const wchar_t* tag : {L"ja-JP", L"en-US"}) {
+        MakeDirs(cache + P(L"\\loc\\") + tag + P(L"\\dat"));
+        WriteAll(cache + P(L"\\loc\\") + tag + P(L"\\dat\\FIRST.DAT"), "");
+    }
+    const std::vector<bof3x::RubyChoice> c = bof3x::ConfigRubyChoices(game, "ja-JP", cache, cache,
+                                                                       Temp(L"bof3x_second_rows_nohome"));
+    Check(c.size() == 2 && c[1].id == "en-US" &&
+              c[1].why == L"not built: select the second-language rows on Data, Sources, then build",
+          "Row above the text: English not built, the reason names the Sources page's box");
+    Remove(a);
+}
+
 // The launcher's --set (ConfigSetLine; launcher/ui/main.cpp, headless.cpp's until stage P6): a
 // setting changed as its line of bof3x.ini would be, refused when the key is
 // none of the file's or the value is not one it takes; and the text ConfigSave
@@ -3338,6 +3415,8 @@ int main() {
     TestCacheCodePage();
     std::printf("the row above the text (docs/mods.md)\n");
     TestRuby();
+    std::printf("the second-language rows' build box (second_rows=, DIV-0156)\n");
+    TestSecondRows();
     std::printf("the function keys (fkey., fpad., BOF3X_FKEYS)\n");
     TestFnKeys();
     std::printf("achievements= (IDEAS I76)\n");

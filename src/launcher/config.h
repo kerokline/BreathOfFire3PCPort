@@ -123,6 +123,17 @@ struct Config {
     // installed.
     bool ruby_ui = false;
     bool ruby_ui_named = false;
+    // Whether a build of the install makes the second-language reading-row
+    // layers ruby-<second>-<main> (DIV-0156 as amended 2026-12-14, the owner's
+    // call: off by default, a check box on Data, Sources). The Sources page
+    // hands it to tools/importer.py setup as --second-rows. second_rows=0|1;
+    // any other value is dropped, and the line is then as absent.
+    // second_rows_named: the ini had a valid line or the box was used. Without
+    // one, ConfigSecondRowsDefault turns it on when the home's cache already
+    // holds such a layer (so an install keeps its rows at its next build), and
+    // ConfigText writes a comment in place of the line, as for achievements=.
+    bool second_rows = false;
+    bool second_rows_named = false;
     // DIV-0158, the faster text (Mods, Extras): Msg Speed's Med. at Fast's
     // delays and Fast a page at once. text_speed=0|1 -> BOF3X_TEXT_SPEED; any
     // other value is dropped to the default (0, the original's), as snap= is.
@@ -806,6 +817,21 @@ std::string ConfigModHosted(const std::string& list, std::vector<std::string>& d
 // reading-row mod, so a player who installed the furigana mod before the box
 // was hidden still sees it. A named ruby_ui= is left as it is.
 void ConfigRubyUiDefault(Config& cfg, const std::wstring& home);
+
+// Whether `cache` holds a second-language layer: a folder opt\ruby-<a>-<b>
+// for two different tags of kLanguages (what setup --second-rows builds,
+// tools/player_sources.py build_second_layers). False for an empty `cache`.
+bool ConfigCacheHasSecondRows(const std::wstring& cache);
+// The start's rule for an ini without a second_rows= line: on when `cache`
+// (the home's, HomeCacheDefault - the one the Sources page builds) holds a
+// second-language layer, so that a build keeps the rows an older build made.
+// A named second_rows= is left as it is; second_rows_named stays as it was.
+void ConfigSecondRowsDefault(Config& cfg, const std::wstring& cache);
+// The text languages (kLanguages' tags) of `builds`, fixtures.toml build ids
+// as the source list names them: each PlayStation and PSP disc's tag, once,
+// in the builds' order (tools/player_sources.py languages_for). The PC
+// game's Chinese is not one: the second-language rows pair these alone.
+std::vector<std::string> ConfigSourcesTextLanguages(const std::vector<std::string>& builds);
 
 // ruby_key='s value as the DLL reads BOF3X_RUBY_KEY: "none" or "f1".."f12"
 // (any case in, lower case out), or empty when `value` is neither.
