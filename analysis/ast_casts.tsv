@@ -31,6 +31,5 @@ int	src/game/field/draw_pool.cpp	1	unsigned int	unsigned char *	auto* p = reinte
 int	src/game/field/draw_pool.cpp	1	unsigned int	const void *	if (!bof3::os::MemQuery(reinterpret_cast<const void*>(static_cast<std::uintptr_t>(at)), &mbi)) break;
 int	src/game/field/move_groups.cpp	1	unsigned int	unsigned char *	for (auto& s : g_scripts18) s = BOF3_VALUE_IN_POINTER(reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Next())));
 int	src/game/field/sprite_order.cpp	1	unsigned int	unsigned char *	for (auto& p : input) p = BOF3_VALUE_IN_POINTER(reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(Rng())));
-int	src/game/platform/game_window_win32.cpp	1	int	RECT *	Sizing(wparam, reinterpret_cast<RECT*>(lparam));
 int	src/game/platform/magic_080.cpp	1	unsigned int	void *	Game_HInstance.SetValue(BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::uintptr_t>(::bof3::ImageBase()))));
 int	src/launcher/ui/ui_imgui.cpp	3	int	void *	BOF3_VALUE_IN_POINTER(reinterpret_cast<void*>(static_cast<std::intptr_t>(ask))), props);
