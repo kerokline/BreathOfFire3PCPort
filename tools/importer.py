@@ -13,7 +13,7 @@ from.
     python tools/importer.py recipes  --dat DAT --disc JP --disc US ... [--out recipes/pc-zh.toml]
     python tools/importer.py identify [--json] PATH ...
     python tools/importer.py sources  --home HOME list [--json] | add PATH [--json] | remove PATH
-    python tools/importer.py setup    --home HOME [--json-progress] [--ffmpeg FFMPEG]
+    python tools/importer.py setup    --home HOME [--json-progress] [--ffmpeg FFMPEG] [--second-rows]
     python tools/importer.py build    --source PATH [--source PATH ...] [--preset NAME] [--lang TAG ...]
                                       [--opt LAYER ...] [--no-opt LAYER ...] --out CACHE
     python tools/importer.py verify   --cache CACHE
@@ -3122,6 +3122,10 @@ def main():
                    help="DIR, the PC game folder in the source list, stays the game folder: setup builds HOME/cache "
                         "alone, lays out no HOME/game and does not change DIR; kept in sources.toml for every later "
                         "setup (the launcher's set-up of a game folder that has no image, docs/exe-retire-round.md X3)")
+    p.add_argument("--second-rows", action="store_true",
+                   help="also build the second-language reading-row layers ruby-<second>-<main>, one for every "
+                        "ordered pair of held text languages (docs/reading-row-second.md 5; slow with many "
+                        "languages). Without it none is built, and none of the previous cache is kept")
     p = s.add_parser("build")
     p.add_argument("--source", action="append", required=True, help="a PC DAT/, BOF3.exe or a disc; order is preference")
     p.add_argument("--out", required=True)
