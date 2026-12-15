@@ -196,9 +196,16 @@ it, and `_globals` loads the modules anew in the same way:
 - the run's record is the child's: the step's recorder is off for the run,
   and the run's first `import build_reuse` (which gets the process's one
   module back) starts the run's record when `BOF3X_STEP_RECORD` names a
-  step's file, as the import did in a child; it is appended to that file at
+  step, as the import did in a child; it is added to the step's runs at
   the run's end. `ChildStep` keeps its meaning: only the builder's run is
   recorded.
+- the step's runs are held in memory (`build_reuse._Runs`; 2026-12-14, unit
+  I1-m): `BOF3X_STEP_RECORD` names them (`bof3x-step-<n>`) where it named a
+  temporary file of `tempfile.mkstemp` while the runs were child Pythons,
+  and a run is recorded only when the name is a step open in this
+  process. So a disc's setup writes no file outside its home and needs no
+  `TMPDIR` ([`install-sources.md`](install-sources.md) section 6.4 shows
+  it).
 
 The second-language builders now run one after another, in the pairs'
 order, up to the first that fails (one recorder and one `sys.stdout` cannot

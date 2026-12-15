@@ -647,6 +647,27 @@ the two anchors' bytes (or, where an image does not carry them, their
 hashes, as `find_anchor` and `same_anchor` did) once: a language layer from
 a disc takes about 4 s in place of about 60 s, with the same bytes out.
 
+### 6.4 No temporary file outside the home (2026-12-15)
+
+A setup's measured steps named their tool runs' records in a file of
+`tempfile.mkstemp` (one a step, in the system's temporary folder); since
+the runs are in the setup's own process (install-staleness section 6) the
+records are held in memory (`build_reuse._Runs`). A `.zip` source is
+unpacked under `<home>\cache\tmp` (`bof3x_home.tmp_dir`, as before; only
+`identify` without `--home` and outside an install uses the system's
+folder). Measured with an audit hook on every write, folder and rename in
+the process (`sources add`, then `setup --json-progress`), with `TEMP`,
+`TMP` and `TMPDIR` naming a folder that does not exist:
+
+| Source | Before (3753ae32) | After |
+|---|---|---|
+| US `.cue` | 9 record files made, written and removed in the user's `AppData\Local\Temp` (where `tempfile` falls back when the three name no folder), after 3 tries in the missing folder and a probe file | none |
+| US `.chd` | - | none |
+| US `.zip` (the `.cue` and `.bin` in it) | - | none |
+
+Each setup ended with code 0 and the same files. So a setup needs no
+`TMPDIR`: the Android host's `<home>/.bof3x-tmp` is not used by it.
+
 ## 7. Not done
 
 - The C++ importer (IDEAS I40) and a CSO reader (I41; the CHD reader is section 4.3).
