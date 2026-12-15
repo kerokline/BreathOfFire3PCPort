@@ -1,6 +1,6 @@
 # Third-party code carried in this repository
 
-**Status:** CURRENT (2026-11-22; section 9 added 2026-12-08, section 10 2026-12-14)
+**Status:** CURRENT (2026-11-22; section 9 added 2026-12-08, sections 10 and 11 2026-12-14)
 
 `CLAUDE.md` rule 5 keeps this list short: nothing copyleft, nothing whose
 terms we could not grant on at a handoff ([`LICENSING.md`](LICENSING.md)
@@ -666,3 +666,60 @@ The `zstandard` package that the Windows release bundles for a CHD packed
 with Zstandard is not in this repository: it is a pinned wheel that
 `tools/make_release.py` fetches, and the release's `THIRD_PARTY_RUNTIME.txt`
 names it and its licence.
+
+## 11. CPython for Android in the game's APK (the importer on the device; not in this repository)
+
+[`docs/android-install-round.md`](android-install-round.md), wave I1, unit
+I1-i (the owner's call 1 of that round). `tools/android_payload.py` fetches
+python.org's own Android packages of CPython 3.14.11
+(`python-3.14.11-aarch64-linux-android.tar.gz` and
+`python-3.14.11-x86_64-linux-android.tar.gz`, each pinned by the sha256 in
+its python.org Sigstore bundle) into `build-android/python`, at build time
+and never into the repository, and packs into the game's APK
+`libpython3.14.so`, the extension modules a setup can load and the standard
+library, cut (the tool's docstring lists the cut). Nothing is changed in
+them. CPython is under the PSF License Agreement, version 2, which is
+permissive.
+
+What the cut payload carries besides CPython's own code, read on 2026-12-14
+from each project's own text at the version the package's `android.py`
+names (its dependency list: `bzip2-1.0.8`, `libffi-3.4.4`, `xz-5.4.6`,
+`zstd-1.6.0`, `openssl-3.5.10`, `sqlite-3.53.4`):
+
+| Code | In | Licence | Copyleft |
+|---|---|---|---|
+| CPython | `libpython3.14.so`, the modules, the library | PSF License Agreement v2 (the package's `LICENSE.txt`) | no |
+| mimalloc, SipHash, David Gay's dtoa, cfuhash, GUS | `libpython3.14.so` | MIT, MIT, Gay's permissive notice, BSD-3-Clause, BSD-2-Clause (CPython's `Doc/license.rst`) | no |
+| the Mersenne Twister, libmpdec, expat, the Zstandard bindings, asyncio's uvloop parts | `_random`, `_decimal`, `pyexpat`, `_zstd`, `asyncio` | BSD-3-Clause, BSD-2-Clause, MIT, BSD-3-Clause, MIT (the same file) | no |
+| HACL* | `_md5`, `_sha1`, `_sha2`, `_sha3`, `_blake2`, `_hmac` | MIT (each file's head, `Modules/_hacl`) | no |
+| bzip2 1.0.8 | `_bz2` | bzip2's own BSD-style licence | no |
+| liblzma of xz 5.4.6 | `_lzma` | public domain (xz's `COPYING`; the GPL and LGPL there cover the command-line tools and scripts, which are not carried) | no |
+| zstd 1.6.0 | `_zstd` | BSD-3-Clause or GPL-2.0, at the taker's choice: taken under BSD-3-Clause, the `LICENSE` file | no (as taken) |
+| libffi 3.4.4 | `_ctypes` | MIT | no |
+| zlib | `zlib`, `binascii` | Android's own `libz.so`, not carried | - |
+| OpenSSL 3.5.10 | `_hashlib`, `libcrypto_python.so` | Apache License 2.0 | not carried (below) |
+| SQLite | `_sqlite3` | public domain | not carried |
+
+**OpenSSL is left out**: without `_hashlib`, `hashlib` takes CPython's own
+HACL* hashes. A US setup in the emulator (API 35, x86-64) made the same
+4,070 files, byte for byte, with and without it, in the same time (109 to
+111 s without, 110 and 114 s with, under load) and about the same peak
+memory (174 to 190 MB PSS without, 179 and 201 MB with) (the round's I1-i "as run", 2026-12-14). It saves about
+1.7 to 1.8 MB for each ABI in the APK (the ABI's zip, compressed). `tools/android_payload.py --openssl` would carry it,
+and then its Apache 2.0 text with it.
+
+**Where the notices go:** the APK's `assets/licenses/python/`, written by the
+tool at each build: CPython's `LICENSE.txt` from the package; CPython's
+`Doc/license.rst` of the tag `v3.14.11` (the incorporated software's
+notices, in full); HACL*'s MIT notice (the head of
+`Modules/_hacl/Hacl_Hash_SHA2.c` at that tag); expat's `COPYING`; bzip2's
+`LICENSE` (tag `bzip2-1.0.8`); xz's `COPYING` (`v5.4.6`); zstd's `LICENSE`
+(`v1.6.0`); libffi's `LICENSE` (`v3.4.4`); and a `README.txt` that says which
+file covers which module. Each fetched text is pinned by sha256 in the tool,
+as the packages are. The importer's own files in the payload are this
+project's (`LICENSE`).
+
+*The APK carried no notice file before this section: SDL3 (section 2),
+Recomp Achievements and its two (section 9) and Droid Sans (section 6, in
+the game's notices) are in it without one. Not this unit's to change;
+written down for the Android round.*

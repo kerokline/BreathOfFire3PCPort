@@ -21,9 +21,15 @@
 # android-project/gradlew, so Gradle's version and the Android Gradle plugin's
 # (android/build.gradle) are SDL's too.
 #
+# The game's flavour also carries python.org's CPython and the importer
+# (tools/android_payload.py, docs/android-install-round.md I1-i): its
+# downloads are kept in build-android/python/downloads, so a second build
+# needs no network.
+#
 # Wants: ANDROID_HOME with the platform, build-tools and NDK that
 # android/gradle.properties names; a JDK 17 or later; CMake 3.25 or later and
-# Ninja on PATH; git (without --sdl).
+# Ninja on PATH; git (without --sdl); Python 3.11 or later (python3 or
+# python, or BOF3X_PYTHON).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
@@ -73,6 +79,17 @@ case "$(uname -s)" in
         ANDROID_HOME="$(cygpath -m "$ANDROID_HOME")"
         ;;
 esac
+# The host's Python for tools/android_payload.py (the game's flavour carries
+# the importer and its interpreter; android/app/build.gradle runs it):
+# BOF3X_PYTHON, else python3 when it runs, else python. 3.11 or later.
+py="${BOF3X_PYTHON:-}"
+if [ -z "$py" ]; then
+    for c in python3 python; do
+        if "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)' >/dev/null 2>&1; then py="$c"; break; fi
+    done
+fi
+[ -n "$py" ] || { echo "Fatal: no Python 3.11 or later as python3 or python (set BOF3X_PYTHON)" >&2; exit 1; }
 echo "SDL $tag at $sdl"
+echo "Python for the payload: $py ($("$py" -c 'import sys; print(sys.version.split()[0])'))"
 echo "Gradle wrapper $gradlew"
-"$gradlew" --no-daemon -p "$proj" --project-cache-dir "$cache" "-Pbof3x.sdlDir=$sdl_arg" "$@"
+"$gradlew" --no-daemon -p "$proj" --project-cache-dir "$cache" "-Pbof3x.sdlDir=$sdl_arg" "-Pbof3x.python=$py" "$@"

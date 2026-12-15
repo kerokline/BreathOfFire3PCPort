@@ -532,7 +532,9 @@ jobs:
   # SDL tag CMakeLists.txt pins; the runner's Android SDK gets the packages
   # android/gradle.properties names, and its CMake and the apt Ninja build
   # the libraries. android/check_apk.sh checks both ABIs are in each APK and
-  # every library is laid out for 16 KB pages.
+  # every library is laid out for 16 KB pages. The game's flavour also carries
+  # python.org's CPython and the importer (tools/android_payload.py; the
+  # runner's python3 runs it), and check_apk.sh checks those libraries too.
   android:
     name: android (NDK, Gradle)
     runs-on: ubuntu-24.04
@@ -568,13 +570,26 @@ jobs:
           key: gradle-android-${{ hashFiles('android/**/*.gradle', 'android/gradle.properties') }}
           restore-keys: gradle-android-
 
+      # python.org's CPython for Android and the licence texts the game's APK
+      # carries (tools/android_payload.py, docs/android-install-round.md I1-i):
+      # pinned by sha256 in the tool, so the key is the tool. A miss fetches
+      # them again (about 46 MB from python.org).
+      - name: Cache the interpreter's downloads
+        uses: actions/cache@v6
+        with:
+          path: build-android/python/downloads
+          key: android-python-${{ hashFiles('tools/android_payload.py') }}
+          restore-keys: android-python-
+
       - name: Build the APKs
         run: bash android/build.sh assembleDebug
 
       - name: Check the APKs (both ABIs, 16 KB pages)
         run: bash android/check_apk.sh build-android/gradle/app/outputs/apk/*/debug/*.apk
 
-      # Our own code and SDL3's (zlib licence, docs/THIRD_PARTY.md). No game data.
+      # Our own code and SDL3's (zlib licence, docs/THIRD_PARTY.md); in the
+      # game's APK also CPython and what it carries (docs/THIRD_PARTY.md 11,
+      # its notices in assets/licenses/python). No game data.
       - name: Upload
         uses: actions/upload-artifact@v7
         with:

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The game's debug build alone: the setup's test entry
+     (org.bof3x.app.Bof3xSetupProbe; docs/android-install-round.md, I1-i), which
+     runs importer.py commands through Bof3xSetup from an adb intent. Not in a
+     release build. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name="org.bof3x.app.Bof3xSetupProbe"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:configChanges="layoutDirection|locale|grammaticalGender|fontScale|fontWeightAdjustment|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation|density"
+            android:exported="true" />
+    </application>
+</manifest>

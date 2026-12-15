@@ -12,7 +12,9 @@
      permission so that RecompLauncher can reach it; the door itself answers
      RecompLauncher alone, by the caller's package and signing certificate.
      The <queries> entry lets the door read RecompLauncher's package and
-     certificate on Android 11 and later. -->
+     certificate on Android 11 and later.
+     The setup process (org.bof3x.app.Bof3xSetup$Host, below). -->
+
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
@@ -28,5 +30,11 @@
             android:exported="true"
             android:grantUriPermissions="false"
             tools:ignore="ExportedContentProvider" />
+        <!-- The importer's process (org.bof3x.app.Bof3xSetup; docs/android-install-round.md,
+             I1-i): python.org's CPython runs tools/importer.py there, never in the game's
+             process; not exported, bound by the app alone. -->
+        <service android:name="org.bof3x.app.Bof3xSetup$Host"
+            android:process=":setup"
+            android:exported="false" />
     </application>
 </manifest>
