@@ -1,9 +1,8 @@
 # Handoff — next session
 
-**Status:** IN PROGRESS (2026-12-14: a truth pass written at the branch `recomplauncher/round` `64ad7221`; **since then that branch merged
-as PR #368 and `macos/m0-work` as PR #369, so `main` is `017817a6`** (`git ls-remote origin main`, the same day): the
-RecompLauncher round's waves L0 to L2 and the macOS round's wave M0 are in `main`, not released; the lines below
-that name the two branches were corrected after the merges; no pull request is open (`gh pr list`, 2026-12-14); the last published release
+**Status:** IN PROGRESS (2026-12-14: a truth pass at the branch `recomplauncher/round` `64ad7221`, unpushed: `main`
+`726dc3fa`, the PR #367 merge (`git ls-remote origin main`), with the RecompLauncher round's five lanes merged on top,
+not in `main` yet and not released; no pull request is open (`gh pr list`, 2026-12-14); the last published release
 is `v0.4.0-beta.4`, 2026-12-13 (`gh release list`). Rewritten on 2026-12-06; on 2026-12-14 this header, the
 paragraph, item 0 (new), item 5, item 7's achievements entry, "How to run things"' build line, "In flight" and
 "Waiting on someone else" were brought to `64ad7221`; items 1 to 4, 6 and 8 onward are as on 2026-12-08 but for
@@ -21,10 +20,10 @@ the investigation docs; anything durable moves to `STATUS.md`.
 ## Where things stand in one paragraph
 
 **10,088 functions are ours in the exe host, 10,087 in a hosted run** (the game's own code is all ours since PR #43;
-last recorded at `a7c7a9e5`, [`STATUS.md`](STATUS.md) "Where we are"; not measured since). **`main` is `017817a6`**
-(PR #369, merged 2026-12-14); no pull request is open. **The RecompLauncher round's waves L0 to L2 are in `main`**
-(PR #368, merged 2026-12-14, the branch `recomplauncher/round` at `64ad7221` with its gate and docs on top), and
-so is the macOS round's wave M0 (PR #369); neither is released (items 0 and 5). **Since the last pass (`main` `7c8a2348`, PR #355, 2026-12-11) `main` took**
+last recorded at `a7c7a9e5`, [`STATUS.md`](STATUS.md) "Where we are"; not measured since). **`main` is `726dc3fa`**
+(PR #367, merged 2026-12-14); no pull request is open. **The branch `recomplauncher/round`** (tip `64ad7221`,
+unpushed) is `main` with the RecompLauncher round's waves L0 to L2 merged on top: on the branch, not in `main` yet,
+and not released (item 0). **Since the last pass (`main` `7c8a2348`, PR #355, 2026-12-11) `main` took**
 achievements' stage D, the notices on the window with their badges, their sound and their corner setting (PRs #359,
 #361, and #362 and #363 by way of #364; DIV-0256, DIV-0257; item 7); the Config screen's QoL and Cheat pages and
 seven settings rows on RecompLauncher's page (PR #360; DIV-0258); a fix of the music tick trace and SDL built
@@ -45,8 +44,8 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
 
 ## Pick up here
 
-0. **The RecompLauncher round: waves L0 to L2 are in `main` (PR #368, merged 2026-12-14; the branch
-   `recomplauncher/round`); not released. It is for a 0.4.1 release that is not cut.** The outline and
+0. **The RecompLauncher round: waves L0 to L2 are merged on the branch `recomplauncher/round` (tip `64ad7221`,
+   unpushed); not in `main` yet, and not released. It is for a 0.4.1 release that is not cut.** The outline and
    each lane's record are [`recomplauncher-round.md`](recomplauncher-round.md) ("L0-n as run" to "L2-m and L2-a as
    run"); the file is [`recomplauncher.md`](recomplauncher.md); the door is
    [`android-save-door.md`](android-save-door.md); the ledger entries are DIV-0259 to DIV-0263. **A gate ran on the merged tip** (the round doc, "The gate on the
@@ -173,8 +172,8 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    play of 2026-12-09 covers it; **(b)** without the owner: the ten routes under `BOF3X_D3D11=OFF` on Linux against
    the Linux references (N0-d); a CI step for `BOF3X_D3D11=OFF` and one for the Android list's `--check`; an Android
    host for `tools/input_run.py`; the routes and takes again on an APK of the tip; **(c)** the player's page, not
-   written (3, wave N3); **(d)** Android cloud saves (IDEAS I78): our own save door is built and in `main`
-   (PR #368; DIV-0259, item 0), from a description of RecompLauncher's client
+   written (3, wave N3); **(d)** Android cloud saves (IDEAS I78): our own save door is built on the branch
+   `recomplauncher/round` (DIV-0259, item 0), from a description of RecompLauncher's client
    ([`android-save-door.md`](android-save-door.md)), **never from their GPL-3.0 `RecompSaveDoor.java`** (I78 "Not
    their file"; [`LICENSING.md`](LICENSING.md) 4); its proof with the real RecompLauncher is the owner's, on the
    Switch. **Trap:** the emulator's `-gpu swiftshader_indirect` ends or
@@ -188,9 +187,9 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    which every 64-bit build now is (item 1); the window probe passes there (stage A). The outline is
    [`macos-round.md`](macos-round.md) (PR #366, staged 2026-12-13): ARM64 only, Metal by SDL's GPU API, macOS 15 the
    least version, Apple silicon alone to start; eighteen seams, seven proofs, waves M0 to M3, nine of eleven calls
-   open. **Wave M0 ran on 2026-12-14** on the branch `macos/m0-work` (merged as PR #369 the same day), on
-   GitHub's `macos-15` runner and the desktop; its findings are in [`macos-round.md`](macos-round.md),
-   "Wave M0 as run" (among them the compile list, 844 of 859 files). The waves
+   open. **Wave M0 ran on 2026-12-14** on the branch `macos/m0-work` (pushed, no pull request, not merged), on
+   GitHub's `macos-15` runner and the desktop; its findings are only on that branch: `git show
+   macos/m0-work:docs/macos-round.md`, "Wave M0 as run" (among them the compile list, 844 of 859 files). The waves
    after M0 wait for 1.0's turn. **macOS betas ship ad-hoc signed, not notarised** (stage D doc 7, call
    6); whether the window needs a hardened-runtime entitlement is not checked. The owner has a Mac to test on
    ([`sdl-gpu-s4-s5-round.md`](sdl-gpu-s4-s5-round.md) section 6, call 8). The release routine is
@@ -206,14 +205,10 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    the default. **Left of S4:** the owner's look at the page and at a window under each entry (a drag, F8, borderless,
    minimise, the focus lost, 125 %, vsync), the ending's movie, frame times (4M item 1), and 4M's items 2 (a driver
    forced absent), 4 and 6. The look's grain under Vulkan on the RTX 3060 Ti is left at the owner's word (2026-11-30;
-   DIV-0043 not amended). **S5 was never launched as a round; later rounds built its parts** (read 2026-12-14 from the tree and those
-   rounds' docs, nothing run again): the build with no Direct3D 11 is the option `BOF3X_D3D11=OFF` (`CMakeLists.txt`,
-   the Android round's N0-d); S5a's 5B, the device asked for what is used, is the ARM64 round's A3-d
-   ([`macos-round.md`](macos-round.md) section 1); 5D and 5E, the MSL row (`src/render/shaders_msl.h`) and the GPU
-   probe (`tools/platform_probe/gpu_probe.cpp`), are the macOS round's M0-g (PR #369). Of S5b, the first picture on
-   each system, the Pi's is in the ARM64 round (item 4) and Android's in the Android round (item 5); the Mac's is the
-   macOS round's wave M1, not launched. The S4 and S5 round doc's own status line still says "staged and not
-   launched"; which of S5's twelve calls the later rounds answered is not checked. Found 2026-12-01 and not re-measured since:
+   DIV-0043 not amended). **S5 is staged, not launched:** S5a readies the renderer on the machines that exist (a build
+   with no Direct3D 11, the shaders as MSL, a GPU probe for the Pi, the Mac runners, Android); S5b, the first picture
+   on each system, waited for the based image and the x87 rewrite, both in `main` since PRs #320 and #324 (items 1
+   and 3); S5 is not launched (not verified since 2026-12-04). Found 2026-12-01 and not re-measured since:
    `quicksave_census.py check` had 783 objects with no rule (not in CI; its rules are behind the tree).
 
 7. **Owed from the merges since `v0.1.0-beta.1`** (each doc's own list is the authority; [`owner-review.md`](owner-review.md)
@@ -289,7 +284,7 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
      RecompLauncher (2026-12-09, the owner; achievements-recomp.md 3f); RA unlock 106960 reached the owner's account
      page (2026-12-09; achievements-round.md 4; the other 98 rules have no live proof); in the owner's play of
      2026-12-12 (the 32-bit build, a real account), 194 badges fetched and six unlocks' cards with their badges and
-     the sound (achievements-round.md "D-5 as built"). **In `main` since PR #368 (2026-12-14), not released:**
+     the sound (achievements-round.md "D-5 as built"). **On the branch `recomplauncher/round`, not in `main` yet:**
      the hub's "now playing" line (`rl_ach_presence`, DIV-0262, item 0), seen in Test Mode only. **Not run:** a
      quickload's Casual mark, the cheats check (achievements-recomp.md 6); the notices on Linux and Android on screen;
      the `notices=` page looked at on screen, and the setting in play. **Traps:** RA's set is keyed to the US disc, the
@@ -443,7 +438,7 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
 - **Build:** `cmake --preset i686 && cmake --build build` - llvm-mingw's `i686-w64-mingw32-clang++` (the `retcomm`
   toolchain under `~/.local/share`), **not** MSYS2's. The first configure fetches SDL3 (network). The 64-bit
   build: `cmake --preset x86_64 && cmake --build build-x86_64` (exe host only; the players' default since the
-  owner's call of 2026-12-13, since PR #368 the release's `-win-x64.zip` beside the 32-bit
+  owner's call of 2026-12-13, on the branch `recomplauncher/round` the release's `-win-x64.zip` beside the 32-bit
   `-win-x86.zip`, item 0;
   [`x64-build-round.md`](x64-build-round.md)). Since stage D (item 1) both 64-bit presets build the based image
   ([`based-image-design.md`](based-image-design.md)); `x86_64-based` and `linux-x86_64-based` are gone, and a 64-bit
@@ -551,8 +546,11 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
 
 - **Open pull requests (2026-12-14, `gh pr list`):** none.
 - **Branches with patches not in `main`** (`git cherry origin/main <branch>` over every local branch and every branch
-  on `origin`, 2026-12-14; the DCO rewrite makes an ancestry check useless, Traps): `recomplauncher/round` with its lanes (`rl/*`) and `macos/m0-work` were in this list when it was written; both
-  merged the same day as PRs #368 and #369 (the list was not run again after the merges); on `origin`, `arm64/pi-taskstack` (one commit, the Pi's own task-switch
+  on `origin`, 2026-12-14; the DCO rewrite makes an ancestry check useless, Traps): **`recomplauncher/round`** (local,
+  unpushed; item 0), and its lanes `rl/l0-read`, `rl/l0-census`, `rl/l0-tab`, `rl/door-read`, `rl/l1`, `rl/l2-s`,
+  `rl/l2-p`, `rl/l2-ma`, each with nothing outside that branch (`git cherry recomplauncher/round <lane>`), and two
+  branches on top of it, `rl/gate` (the round's gate) and `rl/docs` (this pass); **`macos/m0-work`** (on `origin`,
+  six commits, no pull request; item 5); on `origin`, `arm64/pi-taskstack` (one commit, the Pi's own task-switch
   probe; not merged: the round kept A1-t's rewrite of the same file); local only: `gameplay/angel-tower-skip` (one
   commit, 2026-10-27, the Angel Tower skip measured and unexplained, IDEAS I32 P1; held, not for merge),
   `docs/linux-laptop-catalog` (one commit, 2026-11-26, what only the Linux laptop can run; unpushed on purpose,
