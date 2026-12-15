@@ -12409,7 +12409,11 @@ from copies of the synth ([`music-thread-round.md`](music-thread-round.md)
   music's and 4 the logic's (14 before).
 - **Not done:** the ring-out's render (`RenderTail`, a cut song's notes)
   is on the game's thread, 4.5 to 8.8 ms about once a scene change: the 9
-  passes. Measured to make no slow picture of its own, and left. The MP3
+  passes. Measured on the desktop to make no slow picture of its own, and
+  left. **On the Pi 4 it is 20.6 to 37.6 ms** (its session's recheck,
+  2026-12-15, [`music-thread-round.md`](music-thread-round.md) 12: ten
+  ticks on the same route, the largest cost of the music there); its move
+  to the thread is staged in that document's section 13. The MP3
   path decodes in the pump as before (the owner's order); its cost is not
   measured.
 - **Not measured:** with the window in front, on the Linux machines, on

@@ -45,8 +45,9 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
 
 ## Pick up here
 
-- **The music's synthesis on its own thread: steps one and two are built (branch `music/synth-thread`, PR 377,
-  2026-12-15), the owner's ear and eye owed, and the Linux laptop, the Pi and Android not run.** [`music-thread-round.md`](music-thread-round.md) section 9 is the record: the ring's
+- **The music's synthesis on its own thread: steps one and two are in `main` (PR 377, 2026-12-15); step three,
+  the ring-out's render on the thread, is staged on branch `music/ring-out-thread` (section 13), not started.
+  The owner's ear and eye are owed; the Linux laptop and Android are not run.** [`music-thread-round.md`](music-thread-round.md) section 9 is the record: the ring's
   next half is rendered ahead on a second thread from copies of the synth (the seam's synth still stands at the
   ring's count, so nothing that reads it changed), `BOF3X_MUSIC_THREAD=0` is the pump as it was and `=check` renders
   each half both ways. On `balioAndSunder_2` with smooth motion on: slow pictures 251 and 246 before, 39 and 41
@@ -54,9 +55,12 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
   later spin; a stream's first half is 4,096 samples in `Music_Start`'s frame and the rest written to the ring
   by the thread, and until `Settle` has run the seam's synth stands behind the ring's count (**a new reader of
   `g_s.synth` calls `Settle` first**). Long ticks 23 before, 9 after, all the ring-out's render, which is left
-  by measurement; slow pictures 37 before, 28 and 26 after. **Next: the machines the owner ordered** (the Linux
-  laptop, the Pi, Android), once: `BOF3X_MUSIC_THREAD=check` on a route, and each stream's release line for how
-  long the thread took over a first half's rest (it has 93 ms; `kFirstBytes` in `music_seq.cpp` is the room).
+  by measurement; slow pictures 37 before, 28 and 26 after. **The Pi rechecked it (section 12, its session's report):** `=check` clean on 426 halves,
+  a first half's rest in 33 ms of its 93, long ticks 1,507 / 34 / 10 for `=0` / `=half` / step two; **the ten left
+  are ring-outs of 20.6 to 37.6 ms, a whole frame there**, and one start paid 33.8 ms for DIV-0250's run-out.
+  **Next: step three, section 13** - the tail made ahead between the stop and the tick; its proof is a fourth
+  run of case 9 and `=check`; the Pi's ten ticks are the measure. The run-out: measure which stop it follows
+  first (13.3). The laptop and Android still owe their one run.
   The MP3 path stays as it is (the owner's order). A `D449` log line names every `Sound_Tick` of 3 ms or more
   and every song's start. A new
   case that needs the thread itself cannot be a self-test: they run under the loader's lock, where a thread does
