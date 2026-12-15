@@ -265,7 +265,7 @@ final class Bof3xDiscRoad {
             finish();
             done = true;
             Log.i(TAG, "the install is in the home " + home + ", " + ms(t0) + " ms from the copy's start");
-            screen.finished(s(R.string.disc_done, plan.source().picked.name == null ? "" : plan.source().picked.name));
+            screen.finished(kept(plan));
         } catch (Cancelled e) {
             failed = s(R.string.disc_cancelled);
         } catch (Bof3xDisc.Stop e) {
@@ -300,6 +300,15 @@ final class Bof3xDiscRoad {
 
     private String log() {
         return new File(home, "setup.log").getPath();
+    }
+
+    /** The finished sentence: it names every file of the disc that the player picked (a .cue and its tracks too). */
+    private String kept(Bof3xDisc.Plan plan) {
+        List<Bof3xDisc.Picked> files = new ArrayList<>();
+        for (Bof3xDisc.Entry e : plan.copy) files.add(e.picked);
+        files.addAll(plan.skipped);
+        if (files.size() == 1) return s(R.string.disc_done, shown(files));
+        return s(R.string.disc_done_files, shown(files));
     }
 
     private static String shown(List<Bof3xDisc.Picked> picks) {

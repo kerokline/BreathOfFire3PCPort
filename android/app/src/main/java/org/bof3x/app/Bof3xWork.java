@@ -63,8 +63,7 @@ public final class Bof3xWork extends Service {
         Context app = c.getApplicationContext();
         Intent i = new Intent(app, Bof3xWork.class);
         try {
-            if (Build.VERSION.SDK_INT >= 26) app.startForegroundService(i);
-            else app.startService(i);
+            app.startForegroundService(i); // minSdk is 26
         } catch (RuntimeException e) {
             // Android 12 and later refuse a start from the background; the work
             // starts from the screen, so this is a failure to log, not to stop on.
@@ -100,7 +99,6 @@ public final class Bof3xWork extends Service {
     }
 
     private static void channel(Context c) {
-        if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null || nm.getNotificationChannel(CHANNEL) != null) return;
         NotificationChannel ch = new NotificationChannel(CHANNEL, c.getString(R.string.work_channel),
@@ -121,8 +119,7 @@ public final class Bof3xWork extends Service {
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent pi = PendingIntent.getActivity(c, 0, open,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL)
-                : new Notification.Builder(c);
+        Notification.Builder b = new Notification.Builder(c, CHANNEL);
         b.setSmallIcon(android.R.drawable.stat_sys_download)
                 .setContentTitle(c.getString(R.string.work_title))
                 .setContentText(text)

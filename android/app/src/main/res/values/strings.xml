@@ -66,6 +66,7 @@
     <string name="disc_recovering">The app deletes the files of the last install, which did not finish.</string>
     <!-- %1$s is the disc file's name. -->
     <string name="disc_done">The install is complete. The app deleted its copy of the disc file. Keep the disc file %1$s: after an update, the app can ask for it again.</string>
+    <string name="disc_done_files">The install is complete. The app deleted its copy of the disc files. Keep the disc files %1$s: after an update, the app can ask for them again.</string>
 
     <!-- The second road stopped. The app folder is as it was before. -->
     <string name="disc_cancelled">The install is stopped. The app deleted its copy of the disc file and the files of the install.</string>
