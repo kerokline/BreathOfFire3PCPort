@@ -2,7 +2,8 @@
 
 **Status:** DRAFT (2026-12-14; staged at the owner's word, "lets go ahead and
 stage the round"). Nothing is built and nothing ran on Android for this
-document. IDEAS I81. Section 1.2 is measured on the Windows desktop on
+document. A CHD is in the round's scope since 2026-12-14 (the owner's word,
+"update the round doc to include CHD in scope"; call 5). IDEAS I81. Section 1.2 is measured on the Windows desktop on
 2026-12-14 at `main` `017817a6`; every line that names the source was read at
 that commit. RecompLauncher's guide was read at `elripalda/RecompLauncher`
 `87a64313` (`docs/ANDROID.md`, `docs/DEVELOPERS.md`), their words and not a
@@ -110,8 +111,14 @@ logo movie is the disc's `CAPCOM30.STR`, copied; the engine decodes it
   once (`player_sources.py:866`, a `ThreadPoolExecutor`). No process pool.
 - **What the importer takes as a disc.** A `.cue` (its first BINARY track), a
   raw `.bin`, an `.iso`, or a `.zip` of one (`psx_disc.py:4`,
-  `player_sources.py:63`, `:640`). A CHD is refused with a sentence
-  (`player_sources.py:256`).
+  `player_sources.py:63`, `:640`). **Since `main` `1dc09703` (pull request
+  372, the same day) a CHD too:** `tools/chd.py` reads one with the standard
+  library ([`install-sources.md`](install-sources.md) 4.3), which makes the
+  reached modules 38. The five PlayStation CHDs measured there use `lzma`
+  and `zlib` only, and each gives the install its `.cue` gives; a setup from
+  one took 134 to 142 s against 103 to 105 s on the desktop. A CHD packed
+  with Zstandard needs Python 3.14 or the `zstandard` package, a native
+  wheel; none of the five PlayStation CHDs is one (the two PSP CHDs are).
 
 ### 1.3 What RecompLauncher's Android app does (their guide)
 
@@ -124,7 +131,8 @@ logo movie is the disc's `CAPCOM30.STR`, copied; the engine decodes it
   phone and offers them in Android's file picker, under RecompLauncher. So
   ask for the file with Android's picker (`ACTION_OPEN_DOCUMENT` or
   `ACTION_GET_CONTENT`)". The match uses our `inputs`: today one input,
-  `game`, with the extensions `cue`, `iso`, `zip`, a folder, and
+  `game`, with the extensions `cue`, `iso`, `chd` (since pull request 372),
+  `zip`, a folder, and
   `check.ids` of the seven disc serials (`recomplauncher.json`).
 - For a CD kept as several files, on a computer `{input:game}` is the disc's
   first data track, the `.bin`, unless the input's `label` names the `.cue`
@@ -148,7 +156,7 @@ logo movie is the disc's `CAPCOM30.STR`, copied; the engine decodes it
 |---|---|---|---|
 | 1 | **The interpreter** | None in the APK. The Windows release carries python.org's embeddable CPython 3.13.16 (`make_release.py:92`), with its licence text (`make_release.py:354`..`358`) | A CPython for `arm64-v8a` and `x86_64` Android inside the APK, standard library alone. Which build (python.org's Android package, one built from source, or a Gradle plugin that brings one), its size in the APK, its least Android version against our 26, and its licence read against [`LICENSING.md`](LICENSING.md) 4 before anything is vendored |
 | 2 | **The child Pythons** | Seven sites start `sys.executable` (1.2); a US setup starts ten | An app has no `python` program to start. Each site runs in the app's interpreter, or a program is packed where an app may execute it. `build_reuse.py:249` wants a module's globals unfilled, so "the same interpreter" needs a design, not an edit |
-| 3 | **The pick** | A folder (`ACTION_OPEN_DOCUMENT_TREE`) | A single file (`ACTION_OPEN_DOCUMENT`), which is where RecompLauncher's offer shows (1.3). A `.cue` picked alone gives no access to its `.bin`: the app takes the `.bin`, an `.iso` or a `.zip` |
+| 3 | **The pick** | A folder (`ACTION_OPEN_DOCUMENT_TREE`) | A single file (`ACTION_OPEN_DOCUMENT`), which is where RecompLauncher's offer shows (1.3). A `.cue` picked alone gives no access to its `.bin`: the app takes a `.chd` (one file for the whole disc, about 152 MB against 480 MB), the `.bin`, an `.iso` or a `.zip` |
 | 4 | **The file behind the pick** | The importer opens a path and seeks in it | A content URI is not a path. Two roads: copy the disc into the home first (about 700 MB more for a time), or read it through the file descriptor Android gives. Which one the importer's readers accept is a measurement |
 | 5 | **Free space** | The import screen checks the tree's size plus 64 MB (14.1) | The setup builds `game.new` and `cache.new` beside the old ones (`player_sources.py:1010`), so its peak is larger than the install. Measure it; check it before the start; one sentence when it is short |
 | 6 | **Time, heat, memory** | 101.9 s on the desktop for the US disc | The pace on the Switch and on a slow device; the peak memory; the screen kept on; the progress lines shown (the `--json-progress` contract exists) |
@@ -163,7 +171,7 @@ logo movie is the disc's `CAPCOM30.STR`, copied; the engine decodes it
 ## 2. What "done" means
 
 1. **The same install.** On the device, from each PlayStation disc the round
-   takes, `setup` ends with exit code 0 and every file of `game/` and
+   takes, as a `.bin` and as a `.chd`, `setup` ends with exit code 0 and every file of `game/` and
    `cache/` has the sha256 the desktop's setup gives from the same disc and
    the same commit. Named exceptions, if any, are listed with their reason.
    `importer.py verify --cache` passes on the device's cache.
@@ -178,7 +186,8 @@ logo movie is the disc's `CAPCOM30.STR`, copied; the engine decodes it
    picker, the game. The owner's.
 5. **A cut is safe.** The process ended in each step of the setup: the next
    start says what happened and a second setup ends as proof 1.
-6. **The refusals.** A PSP `.iso`, a PC folder's `.zip`, a `.cue` alone and a
+6. **The refusals.** A PSP `.iso` or `.chd`, a PC folder's `.zip`, a `.cue`
+   alone, a CHD packed with Zstandard (if call 5 leaves that out) and a
    file that is no disc each get one sentence, and the home is unchanged.
 7. **The size and the pace, written down.** The APK's size before and after;
    the setup's time and peak memory on the Switch.
@@ -189,20 +198,20 @@ logo movie is the disc's `CAPCOM30.STR`, copied; the engine decodes it
 
 | Unit | What | Gives |
 |---|---|---|
-| **I0-t** the trace, finished | Section 1.2's runs again with the peak memory and the peak disk use measured, and one run from a `.bin` with no `.cue` | seams 5 and 6 with numbers |
-| **I0-a** the pace on ARM64 | The same setup on the Pi (Linux, CPython) from the US disc | a floor for the Switch's time, before any Android work |
-| **I0-p** the interpreter | The candidates of seam 1 read: where each comes from, its licence, its size, its least Android version, whether it has every module of 1.2's list (`lzma`, `bz2`, `mmap`, `zlib`, `hashlib`). Then one of them started in the emulator from `adb shell` and from inside a probe app, running `importer.py check` | call 1 answered on evidence |
+| **I0-t** the trace, finished | Section 1.2's runs again with the peak memory and the peak disk use measured, and one run from a `.bin` with no `.cue` and one from a `.chd` | seams 5 and 6 with numbers |
+| **I0-a** the pace on ARM64 | The same setup on the Pi (Linux, CPython) from the US disc, as a `.cue` and as a `.chd` (the CHD's extra time is Python's work per hunk, so it grows on a slow device) | a floor for the Switch's time, before any Android work |
+| **I0-p** the interpreter | The candidates of seam 1 read: where each comes from, its licence, its size, its least Android version, whether it has every module of 1.2's list (`lzma`, `bz2`, `mmap`, `zlib`, `hashlib`; `lzma` is now needed for every PlayStation CHD, not only for a mod), and whether it is 3.14 or newer, which reads a Zstandard CHD with no wheel. Then one of them started in the emulator from `adb shell` and from inside a probe app, running `importer.py check` | call 1 answered on evidence |
 | **I0-c** the child Pythons | Each of the seven sites read: what it needs from a new process (clean globals, a working folder, captured output), and a design that gives it in one process | the design; no code |
 | **I0-f** the file | A probe app: `ACTION_OPEN_DOCUMENT`, then a read with seeks through the descriptor, and through a path if Android gives one, on API 26, 29 and 35 | seam 4 answered |
-| **I0-r** RecompLauncher on the device | The owner's Switch: what RecompLauncher's place in the picker shows for a `.cue` with its `.bin`, a `.bin` alone, an `.iso`, a `.zip`, and what our app receives | seams 3 and 12 answered |
+| **I0-r** RecompLauncher on the device | The owner's Switch: what RecompLauncher's place in the picker shows for a `.chd`, a `.cue` with its `.bin`, a `.bin` alone, an `.iso`, a `.zip`, and what our app receives | seams 3 and 12 answered |
 
 ### Wave I1, the seams (files mostly disjoint)
 
 | Unit | Seams | What |
 |---|---|---|
-| **I1-i** the interpreter in the APK | 1, 8 | The Gradle and CMake side: the interpreter, the standard library, our 37 modules and the recipe files in the package; started from Java or from the native side before the game |
+| **I1-i** the interpreter in the APK | 1, 8 | The Gradle and CMake side: the interpreter, the standard library, our 38 modules and the recipe files in the package; started from Java or from the native side before the game |
 | **I1-c** one process | 2 | The design of I0-c, built in `tools/` so the computers take the same path. The gate: every disc's setup on the desktop gives the same files as before, by sha256 |
-| **I1-s** the source | 3, 4 | The single-file pick, the disc reached by the road I0-f chose, the `.bin` with no `.cue` |
+| **I1-s** the source | 3, 4 | The single-file pick, the disc reached by the road I0-f chose, the `.chd`, the `.bin` with no `.cue` |
 | **I1-u** the screen | 5, 6, 7, 10 | The import screen's second road: the free-space check, the progress, the sentences for a refusal and for a cut. Simplified Technical English, as the screen's text is today |
 
 ### Wave I2, the first install on a device
@@ -223,7 +232,10 @@ this round changes; the release by call 6.
 - **A PSP source built on the device.** It needs an ATRAC3plus and H.264
   decoder (1.2). The device refuses it with a sentence (seam 10).
 - **A PC source built on the device.**
-- **A CHD.** The importer reads none on any system (1.2); call 5.
+- **A CHD packed with Zstandard, unless the interpreter is 3.14 or newer.**
+  It would need the `zstandard` wheel built for Android. A PlayStation CHD
+  with `chdman`'s own codecs is in the round (1.2, call 5).
+- **A PSP CHD.** As a PSP `.iso`: refused on the device with a sentence.
 - **A second source, a second language, the mods, the Sources page.** They
   are the launcher's, and the launcher's pages on the device are deferred
   ([`android-round.md`](android-round.md) 15.4).
@@ -253,10 +265,11 @@ this round changes; the release by call 6.
    more, so a new release can rebuild with no question; or deleted, and the
    app asks for it again when a release needs it. *Proposed: deleted, asked
    for again.*
-5. **A CHD.** RecompLauncher's table names CHD first for the PlayStation
-   (1.3), and the importer refuses one on every system. A reader is its own
-   piece of work. *Proposed: not this round; a sentence that says to convert
-   it, as today.*
+5. **A CHD. Answered 2026-12-14: in the round.** RecompLauncher's table
+   names CHD first for the PlayStation (1.3), the importer reads one since
+   pull request 372, and one file answers seam 3's `.cue` problem. *Left
+   open: a CHD packed with Zstandard on the device. Proposed: only if the
+   interpreter of call 1 is 3.14 or newer; no wheel built for it.*
 6. **The release.** Which version carries it: after 0.4.1 and before the
    macOS build, or with 1.0. *No proposal.*
 7. **The APK's size.** The interpreter and its library make the APK larger
