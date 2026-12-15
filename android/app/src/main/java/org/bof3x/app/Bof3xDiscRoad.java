@@ -36,9 +36,10 @@
 // What the setup itself cleans at its start (tools/player_sources.py
 // run_setup): game.new and cache.new; and at its end cache/tmp and the .old
 // folders of its swap. The setup process empties <home>/.bof3x-tmp when it
-// starts (Bof3xSetup). restore() deletes what the cut left all the same,
-// because the screen's free-space check comes before any setup runs and
-// would count a leftover game.new or cache.new as used space.
+// starts (Bof3xSetup). restore() deletes what the cut left all the same
+// (after it has ended any setup process), because the screen's free-space
+// check comes before any setup runs and would count a leftover game.new or
+// cache.new as used space, and so that the home is as it was.
 //
 // The source row (seam 11, call 4): it stays in sources.toml after the copy
 // is deleted, and names a file that is gone. Read at this commit: the game's
@@ -108,6 +109,8 @@ final class Bof3xDiscRoad {
     /** The home's files the road never deletes: the logs of the setup and of the interpreter. */
     static final Set<String> KEEP = new HashSet<>(Arrays.asList("python.log", "setup.log", MARK, MARK_NEW));
     static final String SOURCES = "sources.toml";
+    /** The setup process's TMPDIR in the home (Bof3xSetup.Host.start). */
+    static final String TMP = ".bof3x-tmp";
 
     /** What the screen shows. Called on the worker thread; the screen posts to its own. */
     interface Screen {
@@ -558,6 +561,16 @@ final class Bof3xDiscRoad {
                 if (before.contains(n) || KEEP.contains(n)) continue;
                 Bof3xImport.deleteTree(new File(home, n).toPath());
                 gone.add(n);
+            }
+        }
+        // The setup process's TMPDIR (Bof3xSetup): emptied at that process's
+        // start too, but a cut leaves the step records there until a next
+        // setup, and no setup process runs now (endSetupProcess above).
+        File[] tmp = new File(home, TMP).listFiles();
+        if (tmp != null) {
+            for (File t : tmp) {
+                Bof3xImport.deleteTree(t.toPath());
+                gone.add(TMP + "/" + t.getName());
             }
         }
         File saved = new File(mark, SOURCES);
