@@ -422,13 +422,15 @@ bool RingOutArm() {
     void* const buffer = Music_Buffer;
     if (!on || !music_seq::Active() || !buffer || !Playing(buffer, 0)) return false;
     music_seq::Stop();
+    music_seq::TailAhead();   // D449: the notes rendered on the second thread, between here and the tick
     g_ring_out.pending = true;
     return true;
 }
 
 void RingOutTick() {
     if (!g_ring_out.pending) return;
-    g_ring_out.pending = false;
+    // Cleared at every way out but one: the notes are not rendered yet (D449, below).
+    struct Clear { bool on = true; ~Clear() { if (on) g_ring_out.pending = false; } } clear;
     void* const buffer = Music_Buffer;
     if (!buffer || !music_seq::Active() || !Playing(buffer, 0)) return;
     std::uint32_t play = 0, write = 0;
@@ -443,6 +445,11 @@ void RingOutTick() {
     std::uint32_t start = (play + lead + kPad) % (2 * kHalf);
     start -= start % 4;
     const std::uint32_t size = kHalf - start % kHalf + (start / kHalf == play / kHalf ? kHalf : 0);
+    if (!music_seq::TailReady(size)) {
+        // D449: the second thread has not rendered this much of the notes yet: on a later spin, from the cursors as they then stand
+        clear.on = false;
+        return;
+    }
     static unsigned char tail[2 * kHalf];   // static: the loop's room is small (known-defects D444)
     const std::uint32_t rendered = music_seq::RenderTail(tail, size);
     RingBlend(buffer, tail, start, size, kBlend);

@@ -12407,13 +12407,18 @@ from copies of the synth ([`music-thread-round.md`](music-thread-round.md)
   rest (1.1 to 2.8 ms where it was 4.5 to 10.8). The same route, two runs:
   a `Sound_Tick` of 3 ms or more in 9 passes; 28 and 26 slow pictures, 2 the
   music's and 4 the logic's (14 before).
-- **Not done:** the ring-out's render (`RenderTail`, a cut song's notes)
-  is on the game's thread, 4.5 to 8.8 ms about once a scene change: the 9
-  passes. Measured on the desktop to make no slow picture of its own, and
-  left. **On the Pi 4 it is 20.6 to 37.6 ms** (its session's recheck,
-  2026-12-15, [`music-thread-round.md`](music-thread-round.md) 12: ten
-  ticks on the same route, the largest cost of the music there); its move
-  to the thread is staged in that document's section 13. The MP3
+- **Step three (2026-12-15, branch `music/ring-out-thread`, section 14):**
+  the ring-out's render (`RenderTail`, a cut song's notes) was on the
+  game's thread, 4.5 to 8.8 ms about once a scene change on the desktop
+  (the 9 passes) and **20.6 to 37.6 ms on the Pi 4** (its session's
+  recheck, [`music-thread-round.md`](music-thread-round.md) 12; up to 29.0
+  on the laptop, 12.1). The second thread now renders those notes from the
+  stop on, and the ring-out takes them when they are made. The desktop's
+  route, two runs: no `Sound_Tick` of 3 ms or more (the longest 1.2 ms),
+  25 and 25 slow pictures, none the music's.
+- **Not done:** the Pi's and the laptop's reruns of step three, which are
+  the measure of it. One run-out of 33.8 ms in a `Music_Start` on the Pi
+  (section 13.3) is not looked at. The MP3
   path decodes in the pump as before (the owner's order); its cost is not
   measured.
 - **Not measured:** with the window in front, on the Linux machines, on

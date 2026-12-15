@@ -46,8 +46,9 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
 ## Pick up here
 
 - **The music's synthesis on its own thread: steps one and two are in `main` (PR 377, 2026-12-15); step three,
-  the ring-out's render on the thread, is staged on branch `music/ring-out-thread` (section 13), not started.
-  The owner's ear and eye are owed; the Linux laptop and Android are not run.** [`music-thread-round.md`](music-thread-round.md) section 9 is the record: the ring's
+  the ring-out's notes rendered on the thread, is built on branch `music/ring-out-thread` (section 14): no long
+  `Sound_Tick` is left on the desktop's route. Owed: the Pi's and the laptop's reruns of it (their ten ring-outs of
+  20 to 38 ms are what it is for), the owner's ear and eye, Android, and the Pi's one run-out of 33.8 ms (13.3).** [`music-thread-round.md`](music-thread-round.md) section 9 is the record: the ring's
   next half is rendered ahead on a second thread from copies of the synth (the seam's synth still stands at the
   ring's count, so nothing that reads it changed), `BOF3X_MUSIC_THREAD=0` is the pump as it was and `=check` renders
   each half both ways. On `balioAndSunder_2` with smooth motion on: slow pictures 251 and 246 before, 39 and 41

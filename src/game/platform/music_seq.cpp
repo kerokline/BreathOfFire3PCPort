@@ -448,12 +448,30 @@ struct Ahead {
     double pre_ms = 0.0;               // what they took; the longest, since the last line
     double pre_ms_max = 0.0;
     std::uint32_t firsts = 0;          // first halves given so, since the last line
+    // Step three: a stopped song's notes for the ring-out (RenderTail), made
+    // between the stop and the tick that asks for them. The job runs
+    // RenderTail's loop from the copies into g_ahead_tailbuf, for three
+    // halves: the most a tick asks is under two, after a half Music_Pump may
+    // ask first (a notification in the tick of the ring-out; `tail_used`).
+    // `tail_prog` is how far it is; the takers need only their own bytes.
+    bool step3 = false;                // Arm sets it with `step2` (BOF3X_MUSIC_THREAD=two: not); the self-test for its own case
+    bool tail_job = false;             // the job the thread holds is this kind
+    bool tail_live = false;            // g_ahead_tailbuf holds the notes, or will
+    unsigned tail_T = 0;               // the bytes rendered, once the job is done
+    bool tail_ended = false;           // it ended at the notes' silence, not at its size or a cancel
+    std::atomic<unsigned> tail_prog{0};
+    unsigned tail_used = 0;            // bytes of it Decode gave the pump: the seam's synths stand that far behind
+    std::atomic<int> tail_fin{-1};     // the byte where the song ended in them, or -1 (a stopped song does not: then in place)
+    double tail_ms = 0.0, tail_ms_max = 0.0;
+    std::uint32_t tails = 0, tails_whole = 0, tails_part = 0;   // made | taken with the synths | taken in part, the seam owed
+    std::uint32_t all_tails_whole = 0, all_tails_part = 0;      // since the start: the self-test reads them
     std::uint32_t all_taken = 0, all_thrown = 0;   // since the start: the self-test reads them
 };
 Ahead g_ahead;
 // The thread's own: the game's thread reads `g_ahead_half` only while `done` is set.
 unsigned char g_ahead_half[sound::kHalf];
-unsigned char g_ahead_pre[sound::kHalf];
+unsigned char g_ahead_pre[3 * sound::kHalf];       // a first half's rest, or a ring-out's part rendered again unheard
+unsigned char g_ahead_tailbuf[3 * sound::kHalf];
 // The part of a stream's first half rendered in Music_Start's frame: 4,096
 // samples, 93 ms of sound and a quarter of the half's 4 to 10 ms. The thread
 // has that long to render and write the rest (it took 4 to 10 ms for a whole
@@ -464,15 +482,46 @@ std::int16_t g_ahead_piece[2 * kPiece], g_ahead_tail_piece[2 * kPiece];
 // two pieces on the stack were 8 KB of the 16 KB a task's slice or the loop's
 // room holds. Nothing is held in them between two calls.
 std::int16_t g_piece[2 * kPiece], g_tail_piece[2 * kPiece];
-unsigned char g_check_half[sound::kHalf];
+unsigned char g_check_half[3 * sound::kHalf];
+
+// RenderTail's loop on `m`: pieces of kPiece frames until one is all zero
+// with no voice sounding and no tail, or `size` bytes. The bytes rendered;
+// `fin` is given the byte where the song ended, if it did; `prog` the bytes
+// so far, after each piece; `ended` whether the loop ended at the silence.
+unsigned TailLoop(Mix& m, bool mono, std::int16_t* piece, std::int16_t* tail_piece, unsigned char* dst, unsigned size,
+                  const std::atomic<bool>* cancel, std::atomic<int>* fin, std::atomic<unsigned>* prog = nullptr, bool* ended = nullptr) {
+    unsigned done = 0;
+    if (ended) *ended = false;
+    while (done < size) {
+        if (cancel && cancel->load()) break;
+        const unsigned n = size - done < kPiece * 4u ? size - done : kPiece * 4u;
+        if (RenderMix(m, mono, piece, tail_piece, dst + done, static_cast<int>(n), nullptr) && fin->load() < 0)
+            fin->store(static_cast<int>(done));
+        bool zero = true;
+        for (unsigned i = 0; i < n && zero; ++i) zero = dst[done + i] == 0;
+        done += n;
+        if (prog) prog->store(done);
+        if (zero && !m.synth->Sounding() && !m.tail_on) {
+            if (ended) *ended = true;
+            break;
+        }
+    }
+    return done;
+}
 
 void AheadRun() {
     Ahead& a = g_ahead;
     std::uint64_t t0 = bof3::os::Counter();
+    if (a.tail_job) {
+        a.tail_T = TailLoop(a.mix, a.mono, g_ahead_piece, g_ahead_tail_piece, g_ahead_tailbuf, sizeof g_ahead_tailbuf,
+                            &a.cancel, &a.tail_fin, &a.tail_prog, &a.tail_ended);
+        a.tail_ms = MsSince(t0);
+        return;
+    }
     if (a.pre != 0) {
         // not cancelled: these bytes are the stream's own, owed to the ring
         a.pre_finished = RenderMix(a.mix, a.mono, g_ahead_piece, g_ahead_tail_piece, g_ahead_pre, a.pre, nullptr);
-        a.write(a.ring, g_ahead_pre, a.pre_at, static_cast<unsigned>(a.pre));
+        if (a.write) a.write(a.ring, g_ahead_pre, a.pre_at, static_cast<unsigned>(a.pre));   // none: a ring-out's part, unheard
         *a.mid.synth = *a.mix.synth;
         if (a.mid_tail) *a.mid.tail = *a.mix.tail;
         a.mid.tail_on = a.mix.tail_on;
@@ -502,8 +551,29 @@ void AheadThread(void*) {
 // The rest of the stream's first half, when a job still owes it: waited for,
 // and the copies it left are the seam's synths from here on, which then stand
 // where the ring's count says. First in everything that reads or steps them.
-void Settle() {
+void TailStop();
+void Settle(bool taker = false) {
     Ahead& a = g_ahead;
+    if (!taker && a.tail_live && a.tail_used != 0) {
+        // Decode gave the pump a half of a ring-out's notes and the ring-out has not come for the rest: the seam's
+        // synths are brought to that half here, as the pump's Decode in place would have left them.
+        TailStop();
+        const unsigned used = a.tail_used;
+        a.tail_live = false;
+        a.tail_used = 0;
+        ++a.thrown;
+        ++a.all_thrown;
+        const std::uint64_t t0 = bof3::os::Counter();
+        Mix m = {g_s.synth, g_s.tail, g_s.tail_on, g_s.tail_run, g_s.tail_quiet};
+        for (unsigned at = 0; at < used; at += sound::kHalf)
+            RenderMix(m, a.mono, g_piece, g_tail_piece, g_ahead_pre, static_cast<int>(sound::kHalf), nullptr);
+        g_s.tail_on = m.tail_on;
+        g_s.tail_run = m.tail_run;
+        g_s.tail_quiet = m.tail_quiet;
+        g_cost.here_ms += MsSince(t0);
+        g_cost.here_bytes += used;
+        g_cost.here_why = "a ring-out's notes given to the pump and not to the ring-out";
+    }
     if (!a.pre_owed) return;
     if (a.pre_waits) bof3::Fatal("DIV-0087: the rest of a stream's first half was made and never begun (DecodeFirst without FirstGo)");
     const std::uint64_t t0 = bof3::os::Counter();
@@ -529,14 +599,24 @@ void Settle() {
     g_s.tail_run = a.mid.tail_run;
     g_s.tail_quiet = a.mid.tail_quiet;
     a.pre_owed = false;
-    ++a.firsts;
-    if (a.pre_ms > a.pre_ms_max) a.pre_ms_max = a.pre_ms;
+    if (a.write) {
+        ++a.firsts;
+        if (a.pre_ms > a.pre_ms_max) a.pre_ms_max = a.pre_ms;
+    }
     if (a.pre_finished) {
         // the song ended inside its first half: the job made no half after it
         if (a.thread && !a.on_caller) bof3::os::EventWait(a.done, bof3::os::kWaitForever);
         a.live = false;
         --a.made;
     }
+}
+
+// The thread told to leave the ring-out's notes where it is, and waited for.
+void TailStop() {
+    Ahead& a = g_ahead;
+    a.cancel.store(true);
+    if (a.thread && !a.on_caller) bof3::os::EventWait(a.done, bof3::os::kWaitForever);
+    a.cancel.store(false);
 }
 
 // The half made ahead, if any, thrown away: the thread holds no job from here
@@ -546,13 +626,13 @@ void AheadDrop(const char* by) {
     Settle();
     Ahead& a = g_ahead;
     a.by = by;
-    if (!a.live) return;
+    if (!a.live && !a.tail_live) return;
     const std::uint64_t t0 = bof3::os::Counter();
     a.cancel.store(true);
     if (a.thread && !a.on_caller) bof3::os::EventWait(a.done, bof3::os::kWaitForever);
     a.cancel.store(false);
     g_cost.drop_ms += MsSince(t0);
-    a.live = false;
+    a.live = a.tail_live = false;
     ++a.thrown;
     ++a.all_thrown;
 }
@@ -586,14 +666,9 @@ void AheadGo() {
     bof3::os::EventSet(a.go);
 }
 
-// After Decode gave `size` bytes at `mono`: the half after it, begun. With
-// `pre`, DecodeFirst's: the job is the `pre` bytes that come first and then
-// the half, made and not begun.
-void AheadKick(int size, bool mono, int pre = 0) {
+// The job's copies of the seam's synths, and the check's.
+void AheadCopy() {
     Ahead& a = g_ahead;
-    if (!a.on || size != static_cast<int>(sound::kHalf) || !g_s.active) return;
-    if (!AheadThreadUp()) return;
-    const std::uint64_t t0 = bof3::os::Counter();
     if (!a.mix.synth) a.mix.synth = new psx::MusicSynth;
     *a.mix.synth = *g_s.synth;
     if (g_s.tail_on) {
@@ -614,13 +689,29 @@ void AheadKick(int size, bool mono, int pre = 0) {
         a.check_mix.tail_run = g_s.tail_run;
         a.check_mix.tail_quiet = g_s.tail_quiet;
     }
+}
+
+// After Decode gave `size` bytes at `mono`: the half after it, begun. With
+// `pre`, the job is the `pre` bytes that come first and then the half:
+// DecodeFirst's, made and not begun (FirstGo); `unheard`, RenderTail's, the
+// part of a ring-out the seam's synth is behind by, begun and written nowhere.
+void AheadKick(int size, bool mono, int pre = 0, bool unheard = false) {
+    Ahead& a = g_ahead;
+    if (!a.on || size != static_cast<int>(sound::kHalf) || !g_s.active) return;
+    if (!AheadThreadUp()) return;
+    const std::uint64_t t0 = bof3::os::Counter();
+    AheadCopy();
+    a.tail_job = false;
     a.pre = pre;
     if (pre != 0) {
         if (!a.mid.synth) a.mid.synth = new psx::MusicSynth;
         a.mid_tail = g_s.tail_on;
         if (a.mid_tail && !a.mid.tail) a.mid.tail = new psx::MusicSynth;
         a.pre_at = static_cast<unsigned>(size - pre);
-        a.pre_owed = a.pre_waits = true;
+        a.pre_owed = true;
+        a.pre_waits = !unheard;
+        a.write = nullptr;
+        a.ring = nullptr;
     }
     a.mono = mono;
     a.size = size;
@@ -630,7 +721,33 @@ void AheadKick(int size, bool mono, int pre = 0) {
     const double copy = MsSince(t0);
     if (copy > a.copy_max) a.copy_max = copy;
     g_cost.copy_ms += copy;
-    if (pre == 0) AheadGo();
+    if (pre == 0 || unheard) AheadGo();
+}
+
+// After Stop, when the ring-out will ask for the song's notes at the next
+// tick (step three): RenderTail's loop begun on the second thread, from
+// copies, for the most a tick can ask.
+void TailKick() {
+    Ahead& a = g_ahead;
+    if (!a.on || !a.step3 || !g_s.active || !g_s.synth) return;
+    AheadDrop("a stop");
+    if (!AheadThreadUp()) return;
+    const std::uint64_t t0 = bof3::os::Counter();
+    AheadCopy();
+    a.tail_job = true;
+    a.pre = 0;
+    a.mono = Mono();
+    a.tail_T = 0;
+    a.tail_fin.store(-1);
+    a.tail_prog.store(0);
+    a.tail_used = 0;
+    a.tail_live = true;
+    a.by = nullptr;
+    ++a.tails;
+    const double copy = MsSince(t0);
+    if (copy > a.copy_max) a.copy_max = copy;
+    g_cost.copy_ms += copy;
+    AheadGo();
 }
 
 // BOF3X_MUSIC_THREAD=check: the half the thread made against the same half
@@ -665,8 +782,13 @@ void AheadLog() {
                   a.track, static_cast<unsigned>(a.made), a.taken ? a.ms_sum / a.taken : 0.0, a.ms_max, a.copy_max,
                   static_cast<unsigned>(a.taken), static_cast<unsigned>(a.thrown), a.waited_max,
                   static_cast<unsigned>(a.firsts), a.pre_ms_max);
-    a.made = a.taken = a.thrown = a.firsts = 0;
-    a.ms_sum = a.ms_max = a.waited_max = a.copy_max = a.pre_ms_max = 0.0;
+    if (a.tails != 0)
+        bof3::Log("DIV-0087    track %03u: %u ring-outs had their notes rendered on the second thread (%.1f ms at most): %u "
+                  "taken whole, %u in part",
+                  a.track, static_cast<unsigned>(a.tails), a.tail_ms_max, static_cast<unsigned>(a.tails_whole),
+                  static_cast<unsigned>(a.tails_part));
+    a.made = a.taken = a.thrown = a.firsts = a.tails = a.tails_whole = a.tails_part = 0;
+    a.ms_sum = a.ms_max = a.waited_max = a.copy_max = a.pre_ms_max = a.tail_ms_max = 0.0;
 }
 }  // namespace
 
@@ -756,6 +878,19 @@ void DecodeFirst(unsigned char* dst, int size) {
     AheadKick(size, mono, size - kFirstBytes);
 }
 
+void TailAhead() { TailKick(); }
+
+namespace {
+// The ring-out's job has `size` bytes more than were taken, or is done.
+bool TailHas(unsigned size) {
+    Ahead& a = g_ahead;
+    if (a.on_caller || !a.thread) return true;
+    return a.tail_prog.load() >= a.tail_used + size || bof3::os::EventWait(a.done, 0) == bof3::os::WaitResult::Signalled;
+}
+}  // namespace
+
+bool TailReady(unsigned size) { return !g_ahead.tail_live || TailHas(size); }
+
 void FirstGo(void* ring, RingWrite write) {
     Ahead& a = g_ahead;
     if (!a.pre_waits) return;
@@ -767,16 +902,34 @@ void FirstGo(void* ring, RingWrite write) {
 
 bool HalfReady() {
     Ahead& a = g_ahead;
+    if (a.tail_live) return TailHas(sound::kHalf);   // the pump's half is the first of the ring-out's notes
     if (!a.step2 || !a.live || a.on_caller || !a.thread) return true;
     return bof3::os::EventWait(a.done, 0) == bof3::os::WaitResult::Signalled;
 }
 
 void Decode(unsigned char* dst, int size) {
     if (size <= 0) return;
-    Settle();
+    Settle(true);
     const bool mono = Mono();
     Ahead& a = g_ahead;
     bool finished;
+    if (a.tail_live && size == static_cast<int>(sound::kHalf) && a.mono == mono &&
+        a.tail_used + sound::kHalf <= sizeof g_ahead_tailbuf - 2 * sound::kHalf && TailHas(sound::kHalf) &&
+        a.tail_prog.load() >= a.tail_used + sound::kHalf && a.tail_fin.load() < 0) {
+        // Step three: Music_Pump asks between a stop and its ring-out. Its half is the first of the notes the
+        // thread renders, as it was the first the stopped synth rendered here; the ring-out takes on from it.
+        if (a.check) {
+            const bool ended = RenderMix(a.check_mix, mono, g_piece, g_tail_piece, g_check_half, size, nullptr);
+            if (ended || std::memcmp(g_check_half, g_ahead_tailbuf + a.tail_used, static_cast<std::size_t>(size)) != 0)
+                bof3::Fatal("DIV-0087: BOF3X_MUSIC_THREAD=check: track %03u, the pump's half of a ring-out's notes from "
+                            "the second thread is not the one rendered here from the same state (the song's end %d)",
+                            a.track, ended ? 1 : 0);
+            ++a.checked;
+        }
+        std::memcpy(dst, g_ahead_tailbuf + a.tail_used, static_cast<std::size_t>(size));
+        a.tail_used += sound::kHalf;
+        return;
+    }
     if (a.live && a.size == size && a.mono == mono) {
         // the half made ahead: the copies it was rendered from are the seam's synths from here on
         const std::uint64_t t0 = bof3::os::Counter();
@@ -798,7 +951,7 @@ void Decode(unsigned char* dst, int size) {
         a.ms_sum += a.ms;
         if (a.ms > a.ms_max) a.ms_max = a.ms;
     } else {
-        if (a.live) AheadDrop("a Decode of another size or mono setting");
+        if (a.live || a.tail_live) AheadDrop("a Decode of another size or mono setting");
         const std::uint64_t t0 = bof3::os::Counter();
         Mix m = {g_s.synth, g_s.tail, g_s.tail_on, g_s.tail_run, g_s.tail_quiet};
         finished = RenderMix(m, mono, g_piece, g_tail_piece, dst, size, nullptr);
@@ -956,8 +1109,68 @@ void Snapshot(std::uint32_t ring_samples) {
 }
 
 std::uint32_t RenderTail(unsigned char* dst, unsigned size) {
-    AheadDrop("the ring-out");
+    Settle(true);
     struct Add { std::uint64_t t0; ~Add() { g_cost.tail_ms += MsSince(t0); } } add{bof3::os::Counter()};
+    Ahead& a = g_ahead;
+    const bool mono = Mono();
+    if (a.tail_live && a.mono == mono && a.tail_used + size <= sizeof g_ahead_tailbuf) {
+        // Step three: the notes were rendered since the stop, from copies. The thread is stopped once it has
+        // the bytes asked for (TailReady said so; else it is waited for here).
+        const std::uint64_t t0 = bof3::os::Counter();
+        if (a.thread && !a.on_caller && a.tail_prog.load() < a.tail_used + size)
+            bof3::os::EventWait(a.done, bof3::os::kWaitForever);
+        TailStop();
+        g_cost.waited_ms += MsSince(t0);
+        const unsigned used = a.tail_used;
+        a.tail_live = false;
+        a.tail_used = 0;
+        a.by = "the ring-out";
+        if (a.tail_ms > a.tail_ms_max) a.tail_ms_max = a.tail_ms;
+        if (a.tail_fin.load() < 0 && (a.tail_ended || a.tail_T >= used + size) && a.tail_T >= used) {
+            const unsigned left = a.tail_T - used;
+            const unsigned n = left < size ? left : size;
+            const unsigned char* const notes = g_ahead_tailbuf + used;
+            if (a.check) {
+                // BOF3X_MUSIC_THREAD=check: the loop again, here, from the second copies, for this size
+                std::atomic<int> fin{-1};
+                const unsigned here = TailLoop(a.check_mix, mono, g_piece, g_tail_piece, g_check_half, size, nullptr, &fin);
+                unsigned at = 0;
+                while (at < n && at < here && g_check_half[at] == notes[at]) ++at;
+                if (here != n || at != n || fin.load() >= 0)
+                    bof3::Fatal("DIV-0087: BOF3X_MUSIC_THREAD=check: track %03u, a ring-out's notes from the second thread "
+                                "are not the ones rendered here from the same state: %u bytes of %u asked against %u, "
+                                "first other byte %u, the song's end %d",
+                                a.track, n, size, here, at, fin.load());
+                ++a.checked;
+            }
+            std::memcpy(dst, notes, n);
+            std::memset(dst + n, 0, size - n);
+            if (a.tail_ended && left <= size) {
+                // the notes ended inside what was asked: the copies stand where the loop here would have left the synths
+                std::swap(g_s.synth, a.mix.synth);
+                if (g_s.tail_on) std::swap(g_s.tail, a.mix.tail);
+                g_s.tail_on = a.mix.tail_on;
+                g_s.tail_run = a.mix.tail_run;
+                g_s.tail_quiet = a.mix.tail_quiet;
+                ++a.tails_whole;
+                ++a.all_tails_whole;
+                if (a.step2) AheadKick(static_cast<int>(sound::kHalf), mono);
+            } else {
+                // they go on past it: the seam's synths are `size` bytes behind until Settle, the job renders them again, unheard
+                ++a.tails_part;
+                ++a.all_tails_part;
+                AheadKick(static_cast<int>(sound::kHalf), mono, static_cast<int>(used + size), true);
+                if (!a.pre_owed) bof3::Fatal("DIV-0087: a ring-out taken in part and no job to bring the synth to it");
+            }
+            return n / 4;
+        }
+        // the song ended in them, or they ended before the pump's half did: in place, below, after that half
+        a.tail_live = true;
+        a.tail_used = used;
+        AheadDrop("the ring-out");
+    } else {
+        AheadDrop("the ring-out");
+    }
     unsigned done = 0;
     while (done < size) {
         const unsigned n = size - done < kPiece * 4u ? size - done : kPiece * 4u;
@@ -1187,15 +1400,19 @@ void Arm() {
         char text[8] = "";
         const std::uint32_t t = bof3::os::GetEnv("BOF3X_MUSIC_THREAD", text, sizeof text);
         if (t >= sizeof text || (t != 0 && std::strcmp(text, "0") != 0 && std::strcmp(text, "1") != 0 &&
-                                 std::strcmp(text, "half") != 0 && std::strcmp(text, "check") != 0))
-            bof3::Fatal("BOF3X_MUSIC_THREAD must be 0, 1, half or check");
+                                 std::strcmp(text, "half") != 0 && std::strcmp(text, "two") != 0 &&
+                                 std::strcmp(text, "check") != 0))
+            bof3::Fatal("BOF3X_MUSIC_THREAD must be 0, 1, half, two or check");
         g_ahead.on = t == 0 || text[0] != '0';
         g_ahead.step2 = g_ahead.on && text[0] != 'h';
+        g_ahead.step3 = g_ahead.step2 && text[0] != 't';
         g_ahead.check = text[0] == 'c';
         if (t != 0)
             bof3::Log("DIV-0087    BOF3X_MUSIC_THREAD=%s: each half of the ring is rendered %s", text,
                       g_ahead.check   ? "ahead, on a second thread, and again on the game's to compare the two"
-                      : g_ahead.step2 ? "ahead, on a second thread"
+                      : g_ahead.step3 ? "ahead, on a second thread"
+                      : g_ahead.step2 ? "ahead, on a second thread; a cut song's notes in the tick, on the game's "
+                                        "thread (steps one and two alone)"
                       : g_ahead.on    ? "ahead, on a second thread; a stream's first half whole in its first frame, and "
                                         "the pump waits for a half not ready (step one alone)"
                                       : "in the pump, on the game's thread");
@@ -1431,6 +1648,7 @@ void* __cdecl TestOpenDecoder(const void*, unsigned) {
 // Music_CreateBuffer's work as far as the stream goes: its first half decoded
 // (through g.music_decode, ours); no DirectSound buffer.
 std::uint32_t g_test_rests = 0;   // first halves whose rest came through FirstGo's write
+std::uint32_t g_test_tails[2];    // ring-outs taken from a job: whole, in part
 void* __cdecl TestCreateBuffer() {
     const std::size_t at = g_capture->size();
     g_capture->resize(at + kHalf);
@@ -1494,7 +1712,7 @@ bool Opened(const char* name) {
 // itself (DIV-0250's tail mixed in), a half thrown away and rendered again, a
 // Decode of another size, a half at the other mono setting, a stop and its
 // ring-out, and a once-only song to its end - with `ahead` 0 every half in
-// place, 2 as 1 with step two (a stream's first half in two parts, a half
+// place, 3 as 2 with step three (each ring-out's notes made ahead), 2 as 1 with step two (a stream's first half in two parts, a half
 // begun after the ring-out), 1 each made ahead on this thread (no thread starts inside a
 // self-test: they run under the loader's lock). Everything the seam gave, and
 // Music_Finished and the tail's flag after each call, into `out`.
@@ -1512,8 +1730,10 @@ bool AheadRunCase(int ahead, std::vector<std::uint8_t>* capture, std::vector<std
     g_s.tail_on = false;
     g_s.stop_seen = false;
     a.on = a.on_caller = ahead != 0;
-    a.step2 = ahead == 2;
+    a.step2 = ahead >= 2;
+    a.step3 = ahead == 3;
     const std::uint32_t taken_before = a.all_taken, thrown_before = a.all_thrown;
+    const std::uint32_t whole_before = a.all_tails_whole, part_before = a.all_tails_part;
     volatile unsigned char* const mono_at = Wide(volatile unsigned char*, ::bof3::Img(Rest4f_Setting3_addr));
     const unsigned char mono_was = *mono_at;
     capture->clear();
@@ -1555,11 +1775,22 @@ bool AheadRunCase(int ahead, std::vector<std::uint8_t>* capture, std::vector<std
     halves(1);
     *mono_at = mono_was;
     halves(2);
+    // a ring-out of 10,000 bytes, no whole number of pieces and inside the notes: the pump's halves go on in them
     Stop();
-    capture->resize(sound::kHalf);
-    const std::uint32_t tail_samples = RenderTail(capture->data(), sound::kHalf);
+    TailAhead();
+    capture->resize(10000);
+    check(RenderTail(capture->data(), 10000) == 2500, 5);
+    flush();
+    halves(2);
+    // and one of nearly two halves, of what is left of them (this song's notes do not end inside it: the case
+    // of notes that end inside what is asked is BOF3X_MUSIC_THREAD=check's, in play)
+    TailAhead();
+    halves(1);   // Music_Pump between the stop and its ring-out: the first half of the same notes
+    capture->resize(2 * sound::kHalf - 8);
+    const std::uint32_t tail_samples = RenderTail(capture->data(), 2 * sound::kHalf - 8);
     flush();
     check(tail_samples != 0, 3);
+    halves(1);
     start(8);                  // once only: its end comes through a half made ahead
     halves(12);
     check(Music_Finished == 1, 4);
@@ -1568,9 +1799,11 @@ bool AheadRunCase(int ahead, std::vector<std::uint8_t>* capture, std::vector<std
     AheadDrop("the self-test");
     *taken = a.all_taken - taken_before;
     *thrown = a.all_thrown - thrown_before;
-    a.on = a.on_caller = a.step2 = false;
-    a.made = a.taken = a.thrown = a.firsts = 0;
-    a.ms_sum = a.ms_max = a.waited_max = a.copy_max = a.pre_ms_max = 0.0;
+    a.on = a.on_caller = a.step2 = a.step3 = false;
+    g_test_tails[0] = a.all_tails_whole - whole_before;
+    g_test_tails[1] = a.all_tails_part - part_before;
+    a.made = a.taken = a.thrown = a.firsts = a.tails = a.tails_whole = a.tails_part = 0;
+    a.ms_sum = a.ms_max = a.waited_max = a.copy_max = a.pre_ms_max = a.tail_ms_max = 0.0;
     delete g_s.synth;
     delete g_s.tail;
     g_s.synth = game_synth;
@@ -1585,13 +1818,15 @@ bool AheadRunCase(int ahead, std::vector<std::uint8_t>* capture, std::vector<std
 // Not inlined: SelfTest's frame is at the frame census's limit.
 __attribute__((noinline)) void AheadSelfTest(std::vector<std::uint8_t>* capture, const std::string& base_dir) {
     g_s.dirs.assign(1, base_dir);
-    static std::vector<std::uint8_t> in_place, ahead, two;
-    static std::uint32_t taken[3] = {}, thrown[3] = {};
+    static std::vector<std::uint8_t> in_place, ahead, two, three;
+    static std::uint32_t taken[4] = {}, thrown[4] = {};
+    g_test_tails[0] = g_test_tails[1] = 0;
     int failed_at = 0;   // 1 a song's load, 2 the tail not kept, 3 no ring-out, 4 the once-only song not ended
     g_test_rests = 0;
     const bool ran = AheadRunCase(0, capture, &in_place, &taken[0], &thrown[0], &failed_at) &&
                      AheadRunCase(1, capture, &ahead, &taken[1], &thrown[1], &failed_at) && g_test_rests == 0 &&
-                     AheadRunCase(2, capture, &two, &taken[2], &thrown[2], &failed_at);
+                     AheadRunCase(2, capture, &two, &taken[2], &thrown[2], &failed_at) && g_test_tails[0] == 0 &&
+                     g_test_tails[1] == 0 && AheadRunCase(3, capture, &three, &taken[3], &thrown[3], &failed_at);
     std::int64_t energy = 0;
     for (std::size_t i = 0; i + 1 < in_place.size(); i += 2) {
         std::int16_t v;
@@ -1601,7 +1836,12 @@ __attribute__((noinline)) void AheadSelfTest(std::vector<std::uint8_t>* capture,
     // In place nothing is made ahead; made ahead, most halves are taken and the five changes each throw one away.
     // Step two's run has three starts, each first half in two parts, and takes the half begun after the ring-out's render.
     const bool counts = taken[0] == 0 && thrown[0] == 0 && taken[1] >= 8 && thrown[1] >= 5 && taken[2] >= 8 &&
-                        thrown[2] >= 5 && g_test_rests == 3;
+                        thrown[2] >= 5 && g_test_rests == 6 && g_test_tails[0] + g_test_tails[1] == 2;
+    if (ran && in_place != three)
+        bof3::Fatal("DIV-0087 self-test: the ring-outs' notes made ahead: OTHER BYTES than the run in place (%u bytes "
+                    "against %u; %u taken whole, %u in part)",
+                    static_cast<unsigned>(three.size()), static_cast<unsigned>(in_place.size()),
+                    static_cast<unsigned>(g_test_tails[0]), static_cast<unsigned>(g_test_tails[1]));
     if (!ran || energy <= 0 || !counts || in_place != ahead || in_place != two)
         bof3::Fatal("DIV-0087 self-test: the ring's halves made ahead: the run %s (step %d), %u bytes with sound in them "
                     "%s; made ahead %s (%u taken, %u thrown away); with a first half in two parts %s (%u taken, %u "
@@ -1623,8 +1863,15 @@ __attribute__((noinline)) void AheadSelfTest(std::vector<std::uint8_t>* capture,
     in_place.shrink_to_fit();
     ahead.clear();
     ahead.shrink_to_fit();
+    bof3::Log("shadow      DIV-0087 self-test: the same run with each ring-out's notes made ahead from copies after the "
+              "stop, one of 10,000 bytes and one of nearly two halves: the same bytes (%u taken with the synths, %u in part "
+              "and the synth brought to it unheard; %u halves taken, %u thrown away)",
+              static_cast<unsigned>(g_test_tails[0]), static_cast<unsigned>(g_test_tails[1]),
+              static_cast<unsigned>(taken[3]), static_cast<unsigned>(thrown[3]));
     two.clear();
     two.shrink_to_fit();
+    three.clear();
+    three.shrink_to_fit();
 }
 
 }  // namespace

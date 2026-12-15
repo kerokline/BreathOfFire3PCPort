@@ -7404,6 +7404,21 @@ designed in rather than bolted on.
   (the ring-out's render, left on the game's thread); slow pictures 28
   and 26. Not heard or seen by the owner; a rest that came late would be
   a gap 93 ms into a song.
+  **Amended 2026-12-15, step three (the same round, section 14):** one
+  change more in when. DIV-0173's ring-out rendered the cut song's notes
+  in the tick after the stop, on the game's thread (4.5 to 8.8 ms on the
+  desktop, 20.6 to 37.6 on the Pi 4). Now the second thread renders them
+  from copies from the moment of the stop, and the ring-out is written on
+  the first spin of the frame's wait that finds them made, from the play
+  cursor as it then stands: the same notes, begun as many milliseconds
+  later as the thread took. A half `Music_Pump` asks for in between is
+  the first half of those notes, as it was. With the thread off, and in
+  the self-tests, the order is as before. The same samples: case 9's
+  fourth run (1,636,150 bytes) and `=check` on two routes (432 and 1,015
+  compared, twelve ring-outs among them). `BOF3X_MUSIC_THREAD=two`
+  (tooling) is steps one and two alone. Measured: no `Sound_Tick` of 3 ms
+  or more is left on the route (9 before). Not heard; the case of notes
+  that end inside what the ring-out asks ran in no test.
 - **Switch:** ini:music=pc - `music=mp3` is read as `pc` (`src/launcher/config.cpp` `ConfigMusicSource`); an empty `music=` is `psx`
 - **Default:** on - wherever the player has a cache
 - **Player:** yes

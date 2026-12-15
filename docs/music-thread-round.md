@@ -7,10 +7,11 @@ from section 3, and the numbers). **Step two is built on the same branch
 longer waits, and a song's first frame renders a quarter of its first half.
 The ring-out's render was left on the game's thread, by the desktop's
 measurement. **The Pi's recheck (section 12) shows that render to be a whole
-frame there; step three, the ring-out on the thread, is staged in section
-13, not started** (branch `music/ring-out-thread`). Not heard or seen by
-the owner; the MP3 path is as it was (the owner's order); the Linux laptop
-and Android are not run. Sections 1 to 8 are the staging
+frame there; step three, the ring-out's notes rendered on the thread, is
+built on branch `music/ring-out-thread` (section 14: no long tick is left
+on the desktop's route; the Pi's and the laptop's reruns are owed).** Not heard or seen by
+the owner; the MP3 path is as it was (the owner's order); the Linux
+laptop's recheck is section 12.1; Android is not run. Sections 1 to 8 are the staging
 text as written before the build, kept as the record of the plan.
 Asked by the owner the same day ("it would be worth it to run the
 synthesizer in a separate thread ... write up a doc staging that for the
@@ -703,8 +704,7 @@ runs it), and `=check` on the Linux build.
 Asked by the owner after PR 377: the Pi's and the laptop's sessions were
 sent the branch and what to run. **This section is the Pi's session's
 report, not a measurement of this session's**: its logs are on the Pi
-(`~/bof3x-runs/mt377/`) and were not read here. The laptop has not
-answered.
+(`~/bof3x-runs/mt377/`) and were not read here. The laptop's is 12.1.
 
 The Pi 4 (4 Cortex-A72 at 1.8 GHz), build `da1d8f41` (PR 377's tip), preset
 `linux-aarch64`, in a window on the Pi's GPU with real audio, `--no-front`,
@@ -750,7 +750,38 @@ before.
   113 to 117 ms on every side, is not the music's.
 - Nobody heard the runs.
 
-## 13. Step three, staged: the ring-out's render on the thread (2026-12-15; not started)
+### 12.1 The laptop's recheck (2026-12-15, as its session reported)
+
+The same ask, the same standing: **the laptop's session's report**, its
+logs on the laptop (`~/bof3x-runs/mt1215/`), not read here. Ryzen 5 3500U,
+Radeon Vega 8 (RADV); build `da1d8f41`, preset `linux-x86_64`;
+`input_run.py --host linux --direct`, **headless** (offscreen video, dummy
+audio: nothing could be heard), one run at a time, the machine otherwise
+idle. Its slow pictures are counted by section 9's rule and not sorted by
+cause.
+
+- **The check.** `genmelFlier`: 427 halves and rests in five streams (11,
+  14, 90, 298, 14), none different.
+- **A first half's rest**: 31.9 and 31.1 ms at most of the 93 (13.7 to
+  18.3 ms for most starts; 28.2 to 31.9 at tracks 151, 085, 155 and 165).
+- **`balioAndSunder_2`**, section 9's switches, 21,835 passes, two runs a
+  side in turn:
+
+| | `=0` | `=half` (step one) | step two |
+|---|---|---|---|
+| `D449 Sound_Tick took` lines | 1,510 and 1,510 | 31 and 31 | 10 and 10 |
+| The longest, ms | - | 48.2 and 49.2 | 24.2 and 29.0 |
+| Pictures more than 20 ms late | 742 and 737 | 225 and 220 | 191 and 189 |
+| Presented, 1% low | 40.36 and 40.73 | 47.37 and 47.49 | 49.64 and 49.82 |
+| Presented, 0.1% low | 30.73 and 32.78 | 31.79 and 31.91 | 42.85 and 43.99 |
+| Engine, 1% low | 24.05 and 24.17 | 28.27 and 28.38 | 29.17 and 29.22 |
+| Engine, 0.1% low | 19.83 and 20.65 | 20.92 and 21.05 | 24.88 and 25.95 |
+
+- The ten long ticks left with step two are 24.2 and 29.0 ms at most: the
+  report does not name them; on the desktop and the Pi the ten or nine
+  left are the ring-outs.
+
+## 13. Step three, staged: the ring-out's render on the thread (2026-12-15; built since: section 14)
 
 Asked by the owner on 2026-12-15 after section 12. 13.1 is read from the
 code; 13.2 to 13.4 are a plan and have run nowhere.
@@ -858,3 +889,98 @@ job does not already cover it.
    (10 before, 20.6 to 37.6 ms each). The Pi's is the number that matters.
 4. Section 9's gates. The owner's ear at a cut: a scene change's stop, a
    battle's start, the inn.
+
+## 14. Step three, as built (2026-12-15, branch `music/ring-out-thread`)
+
+### 14.1 What was built
+
+- **At the stop** (`sound::RingOutArm`, after `music_seq::Stop`):
+  `music_seq::TailAhead` copies the stopped synths and the second thread
+  runs `RenderTail`'s loop from the copies into its own buffer, for three
+  halves at most.
+- **The ring-out does not wait** (`sound::RingOutTick`): it reads the
+  cursors, works out its `size`, and asks `music_seq::TailReady(size)`.
+  If the thread has not rendered that much, the ring-out stays pending and
+  asks on a later spin of the frame's wait, from the cursors as they then
+  stand. It takes its bytes while the thread still renders past them (the
+  thread is then told to stop).
+- **`RenderTail` takes the job's bytes.** When the notes fell silent inside
+  what was asked, the job's copies become the seam's synths. When they go
+  on past it, which is every ring-out measured, the seam's synths are that
+  many bytes behind: the thread renders the part again, written nowhere,
+  and then the half after it (step two's job of a first part and a half;
+  `Settle` is what any reader of the synth calls first).
+- **A pump in between** (found by the first build, 14.2): a notification
+  taken in the tick of the ring-out makes `Music_Pump` ask for a half
+  between the stop and the ring-out. `Decode` gives it the first half of
+  the same notes, and the ring-out takes on from there. If the ring-out
+  then never comes, `Settle` renders that half on the game's thread to
+  bring the synth to it (not seen on the routes).
+- **Falls back to the render in place** when the mono setting changed,
+  when the song ended inside the notes, or with no thread.
+- **`BOF3X_MUSIC_THREAD=two`** (tooling) is steps one and two alone.
+  `=check` also renders each ring-out's notes, and a pump's half of them,
+  on the game's thread from second copies and compares.
+
+### 14.2 The first build's fault
+
+The first build made the notes for two halves and let only the ring-out
+take them. `=check` was clean on both routes, and of nine ring-outs on
+`balioAndSunder_2` seven were taken; but in one of two timing runs two
+were rendered in place after all, at 26.5 and 13.4 ms (frames 1717 and
+7873: `the pump 9.5, the ring-out 17.0`). The pump's notification had come
+in the same tick, its `Decode` threw the job away, and both rendered on the
+game's thread: worse than step two's 8.6 ms. Hence the pump's half from
+the same notes, and three halves.
+
+### 14.3 The same samples
+
+- **Self-test, case 9, a fourth run**: the ring-outs' notes made ahead (on
+  the caller's thread: none starts inside a self-test), one of 10,000
+  bytes and one of nearly two halves after a pump's half. The same
+  1,636,150 bytes as the run in place (the run is longer than section
+  11's 1,257,508: the two ring-outs and the halves after them are new in
+  all four runs).
+- **`BOF3X_MUSIC_THREAD=check`**, Windows: `genmelFlier` 432 compared in
+  five streams, `balioAndSunder_2` 1,015 in thirteen, none different,
+  rc 0. They include the three and nine ring-outs.
+- **Not reached anywhere: notes that fall silent inside what the ring-out
+  asks.** Every ring-out of the self-test and of both routes was taken in
+  part (`0 taken whole`). That branch has run nowhere.
+
+### 14.4 The numbers (the desktop, section 11.4's method, `--no-front`)
+
+`balioAndSunder_2`, two runs a side; step two's are section 11.4's:
+
+| | step two | step three |
+|---|---|---|
+| `Sound_Tick` of 3 ms or more, passes | 9 and 9 | 0 and 0 |
+| of 1 ms or more | 11 | 2 and 0 |
+| The longest, ms | 8.6 | 1.2 and 0.7 |
+| Pictures more than 20 ms late | 28 and 26 | 25 and 25 |
+| of them the music's | 2 | 0 and 0 |
+| Presented, 1% low | 53.00 and 53.11 | 52.93 and 53.13 |
+| Presented, 0.1% low | 45.52 and 45.46 | 45.22 and 45.60 |
+| Engine, 1% low | 29.63 and 29.67 | 29.64 and 29.66 |
+
+- The thread rendered a ring-out's notes in 4.8 to 9.7 ms. `Music_Start`
+  is as it was, 1.1 to 2.8 ms.
+- `genmelFlier`: long ticks 3 before, 0 after; slow pictures 13 and 13.
+- **On the desktop the lows did not move**, as section 11 expected: the
+  ring-out made no slow picture there. The measure that matters is the
+  Pi's ten ticks of 20.6 to 37.6 ms and the laptop's ten of up to 29.0
+  (sections 12 and 12.1); neither is rerun yet.
+- Thirteen stops on the route made a job; nine ring-outs took one. The
+  other four were thrown away with no ring-out asking (the same nine
+  ring-outs as before; why those four have none was not looked at).
+
+### 14.5 Not done
+
+- **Not heard.** The ring-out is now written when the notes are ready,
+  not in the tick after the stop: later by the thread's render (under
+  10 ms here; it would be 20 to 40 ms on the Pi), from the cursors as
+  they then stand. How many spins a ring-out waited was not counted.
+- The Pi's and the laptop's reruns; Android; the window in front.
+- Section 13.3's run-out (33.8 ms once on the Pi): not measured, not
+  touched.
+- The branch of 14.3 that no run reached.
