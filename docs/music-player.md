@@ -18,7 +18,9 @@ Checked headless, **not heard**; their titles are the owner's to give.
 The owner asked for a music player reachable from the launcher, playing the
 songs from whichever of the PSX disc, the PSP disc and the PC port the install
 has, listed by disc name now and by natural names later (the owner's
-cataloguing job). Songs only, no effects.
+cataloguing job). Songs only, no effects - until 2026-12-15, when issue 381
+asked for the sound effects and the voice lines and the owner laid them out:
+section 7.
 
 ## 1. What it is
 
@@ -304,3 +306,61 @@ Not run: a real PSX-only cache's jingles.
 
 This is a launcher feature like the rest of the Jukebox: it changes nothing the game does, so it
 has no DIVERGENCE entry.
+
+## 7. The effects and the voice lines
+
+**Status:** BUILT 2026-12-15 (`feat/jukebox-effects`, issue 381); checked in the launcher's `--check`
+mode, **not yet heard**. The owner's layout: four buttons under the sources - **Songs**,
+**Misc. Effects**, **Voices**, **Spells** - and, for two of them, a second list under the first.
+
+| List | First list | Second list | From |
+|---|---|---|---|
+| Songs | the songs and the 11 streams, as before | none | sections 2 and 6 |
+| Misc. Effects | the sounds of a place, each different sound once | **Place**: seven families of containers (menus and shops, battle, the party, dragon forms, enemies, bosses, the party in the field), then the 200 areas | every `DAT` container but `MAGICNNN` |
+| Voices | a character's lines, by ability | **Character**: nine, then "Other lines" (`VOICE00` to `04`, whose use is not traced) | `SND\NNN_KK.DAT` |
+| Spells | the sounds of each `MAGICNNN.DAT` | none | 128 containers, 202 sounds |
+
+**What they are.** An effect is a cue of a kind-2 bank in a `DAT` container, which is an EMI's VAB on
+the disc ([`sound-import.md`](sound-import.md) 1 and 2). A voice line is not in an EMI: it is a clip
+of `BIN/BMAG_XA/MAGIC00.STR` (its section 3). `sound 205` is the number `Sound_PlayEffect` takes,
+bank << 8 | cue, so it is the number the code and these docs use.
+
+**The voice files' names, confirmed** (measured 2026-12-15 on `BOF3.exe`). `Battle_LoadSoundByKey`
+`0x446E40` takes its set from `BattleE3_SoundSet`, which `BattleAction_AbilityCommit` writes with the
+ability's id, and its key from the caster's `+0x89`, the character. In its lists (`0x6565BC`, 148 sets
+from the first to 229) the key is `KK` in every entry, and each of the 105 `NNN` groups they name is a
+list of the ability `NNN` itself; 41 groups also serve a second ability 84 to 104 higher, the same
+spell's other row. So **`NNN` is the ability's id and `KK` the character**: 0 to 6 Ryu, Nina, Garr,
+Teepo, Rei, Momo, Peco, 7 adult Ryu, 8 adult Nina ([`door-sweep.md`](door-sweep.md)). No list names the
+groups 027, 061 and 142 (24 clips).
+
+**Names** are rows of `data/music-names.tsv`, keyed `spell NNN`, `character K` and
+`effect FILE BCC` (its header says how). All 158 abilities that a `MAGICNNN` file or a voice line
+numbers have the US release's name; without a row the file's name shows. **No misc. effect is named
+yet**: those are the owner's to give. An `effect` row names the sound in that one container, not the
+same sound in another. An area's name is `data/save-names.tsv`'s. A `MAGICNNN` file that several
+spells share shows the name of spell NNN alone.
+
+**How they sound.** As in our game, not as on a PlayStation: `src/audio/cue_bank.h` reads the bank as
+`Snd_LoadBank` does and mixes the cue's voices by the game mixer's rule (`sound_sdl.cpp`), each at the
+cue word's rate, at full level and centred. The PC's bank has no volume, pan or reverb
+(`sound-import.md` 10). A looping effect loops until Stop. After Play, a new choice in an effect
+list sounds at once, until Stop.
+
+**The sources.** The cache's `base\dat` is the PlayStation disc's where one is a source of the cache,
+else the PSP's; `base\snd` likewise, or the PSP's from the `psp-snd` layer. The PC port's are the game
+folder's `DAT\` and `SND\`, and grey on a disc install, whose game folder is a copy of the cache's. A
+source with none is grey with its reason, list by list.
+
+**Checks, 2026-12-15** (`--check`, SDL's dummy driver):
+
+- **The samples** of four spell effects (four voices, three, a two-voice loop), one looping area effect
+  and two voice lines equal a separate Python render of the same files: greatest difference 0.
+- **Every entry of every list chosen and played** on the owner's install (PC, PlayStation and PSP): 202
+  spells, 880 voice lines (881 from the PC, with `019_02`), 2,176 effects over 207 places; the 2,176 from
+  the PC folder only. No refusal.
+- **A disc-only install** (PlayStation and PSP) and **a PC folder with no cache**: the right sources grey.
+- **A song** (005, 600,000 bytes) equals the launcher's before this change.
+- `tools/launcher_host`'s `config_tests` has the bank reader's checks, five refusals among them.
+
+Not run: a PSP-only install, Linux, and the pad in the new lists.
