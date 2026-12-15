@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The test app of org.bof3x.app.Bof3xDisc (android/discprobe/build.sh,
+     run_tests.sh). No permission: the picker and the provider's grant give
+     the read of each picked file. Never part of the game's APK. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.bof3x.tmp.discprobe">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <application android:label="discprobe" android:allowBackup="false">
+        <activity android:name="org.bof3x.discprobe.Probe" android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@android:style/Theme.Material.Light">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

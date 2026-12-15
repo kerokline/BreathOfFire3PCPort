@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The disc probe's two DocumentsProviders (android/discprobe): one hands out
+     a real file's descriptor, one a pipe, as a provider that streams does.
+     They show in the system's picker as two places. Test code only. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.bof3x.tmp.discprov">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    <application android:label="discprobe providers" android:allowBackup="false">
+        <provider android:name="org.bof3x.discprov.RealProvider"
+            android:authorities="org.bof3x.tmp.discprov.real"
+            android:exported="true" android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent-filter>
+        </provider>
+        <provider android:name="org.bof3x.discprov.PipeProvider"
+            android:authorities="org.bof3x.tmp.discprov.pipe"
+            android:exported="true" android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent-filter>
+        </provider>
+        <activity android:name="org.bof3x.discprov.Tool" android:exported="true"
+            android:theme="@android:style/Theme.Material.Light" />
+    </application>
+</manifest>
