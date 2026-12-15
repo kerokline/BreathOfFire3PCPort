@@ -174,7 +174,11 @@ Built from what exists, not from a table (`ConfigRubyChoices`):
    "not built".
 3. Every other held language: `ruby-<tag>-<language>`, the second-language
    layer group SB's step builds in stage B; greyed "its second-language layer
-   is not built in this install" until it is.
+   is not built in this install" until it is. Since 2026-12-14 setup builds
+   them only when asked (`setup --second-rows`, the Sources page's box,
+   `second_rows=`; [`reading-row-second.md`](reading-row-second.md) 5), and
+   the grey says "not built: select the second-language rows on Data,
+   Sources, then build".
 4. Any other `ruby-*-<language>` layer the cache's `opt\` or `DAT\` holds
    and the manifest lists, under its own name.
 

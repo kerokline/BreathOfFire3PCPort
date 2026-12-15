@@ -85,7 +85,7 @@ warning on stderr) is shown in a log box.
 | `sources --home H list --json` | one identify-shaped object a line, in list order; `ok` false and a `problem` when the path is gone | 0 |
 | `sources --home H add PATH --json` | one identify-shaped object (the stored, absolute path when added); for a folder that is not the PC game's, a line `Found N possible sources in PATH...`, an object for each, and `Added A of the N found.` | 0 added (any, for a folder), 1 refused |
 | `sources --home H remove PATH` | `removed: PATH` or `not in the list: PATH` | 0 / 1 |
-| `setup --home H --json-progress [--ffmpeg EXE]` | `progress <done> <total> <text>` lines, then `done game=<path> cache=<path>`, or `error <sentence>` | 0 / 1 |
+| `setup --home H --json-progress [--ffmpeg EXE] [--second-rows]` (`--second-rows` since 2026-12-14: also the second-language reading-row layers, [`reading-row-second.md`](reading-row-second.md) 5; the Sources page's box, `second_rows=`) | `progress <done> <total> <text>` lines, then `done game=<path> cache=<path>`, or `error <sentence>` | 0 / 1 |
 
 The object: `{"path", "ok", "build", "kind", "label", "problem"}` - `build` a
 `fixtures.toml` id or null, `kind` one of `pc-exe`, `pc-folder`, `psx`, `psp`

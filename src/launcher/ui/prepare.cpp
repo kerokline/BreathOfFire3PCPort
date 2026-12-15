@@ -358,6 +358,10 @@ int PrepareRun(const std::wstring& given, const std::wstring& ini) {
     // file (a retired language) is the start's to say, not the setup's.
     std::string why;
     ConfigLoad(ini, s.cfg, why);
+    // second_rows=: a build of an install that holds the second-language rows
+    // keeps them when the ini names no choice (ConfigSecondRowsDefault); a
+    // first install gets none unless the ini asks (DIV-0156 as amended 2026-12-14).
+    ConfigSecondRowsDefault(s.cfg, HomeCacheDefault());
     if (!s.cfg.cache.empty())
         Say(s, "Note: bof3x.ini names another cache folder (cache=). The setup builds the cache of this install.");
 
@@ -515,7 +519,7 @@ int PrepareRun(const std::wstring& given, const std::wstring& ini) {
     std::string error;
     bool done = false;
     const Ran built = Run(
-        s, false, ImporterSetupArgs(s.home, std::wstring()),
+        s, false, ImporterSetupArgs(s.home, std::wstring(), s.cfg.second_rows),
         [&](const std::string& line) {
             if (ImporterProgress p; ImporterProgressLine(line, &p)) {
                 const double part = static_cast<double>(std::min(p.done, p.total)) / static_cast<double>(p.total);

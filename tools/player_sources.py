@@ -1012,7 +1012,12 @@ def run_setup(a, h, log, progress, total):
     langs = languages_for(rows)
     import mods        # the player's mods (docs/mods.md): built after the language layers
     mod_rows = mods.load_rows(h)
-    seconds = len(langs) > 1     # every ordered pair of held text layers gets its reading-row layer
+    # The second-language rows only when asked (`--second-rows`, the launcher's
+    # build box; the owner's call of 2026-12-14, docs/reading-row-second.md 5):
+    # without it no pair is built, the step is not counted, and no
+    # ruby-<second>-<main> layer of the previous cache is carried over.
+    rows_asked = bool(getattr(a, "second_rows", False))
+    seconds = rows_asked and len(langs) > 1     # every ordered pair of held text layers gets its reading-row layer
     # in place: no copy of the PC game's files and no game folder laid out
     total[0] = len(zips) + 1 + (0 if in_place else (1 if pc else 0) + 1) + 1 + (1 if mod_rows else 0) + \
         (1 if seconds else 0)
@@ -1101,7 +1106,9 @@ def run_setup(a, h, log, progress, total):
                     mods.setup_step(h, new_cache, say, reuse=reuse)
             except mods.BuildError as e:
                 raise SetupError(str(e))
-        pairs = second_language_pairs(new_cache)
+        pairs = second_language_pairs(new_cache) if rows_asked else []
+        if not rows_asked:
+            log.write("second-language rows: not asked (setup --second-rows builds them), none built\n")
         if pairs:
             # The second-language reading-row layers (docs/reading-row-second.md 5):
             # every ordered pair of held text layers, after the mods' step, so the

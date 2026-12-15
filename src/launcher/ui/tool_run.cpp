@@ -452,12 +452,14 @@ std::vector<std::wstring> ImporterRemoveArgs(const std::wstring& home, const std
     return {L"sources", L"--home", home, L"remove", path};
 }
 
-std::vector<std::wstring> ImporterSetupArgs(const std::wstring& home, const std::wstring& in_place) {
+std::vector<std::wstring> ImporterSetupArgs(const std::wstring& home, const std::wstring& in_place,
+                                            bool second_rows) {
     std::vector<std::wstring> args = {L"setup", L"--home", home, L"--json-progress"};
     if (!in_place.empty()) {
         args.push_back(L"--game-in-place");
         args.push_back(in_place);
     }
+    if (second_rows) args.push_back(L"--second-rows");
     return args;
 }
 

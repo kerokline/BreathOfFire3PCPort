@@ -130,9 +130,12 @@ ToolEnv ImporterEnv(const std::string& ffmpeg);
 std::vector<std::wstring> ImporterListArgs(const std::wstring& home);
 std::vector<std::wstring> ImporterAddArgs(const std::wstring& home, const std::wstring& path);
 std::vector<std::wstring> ImporterRemoveArgs(const std::wstring& home, const std::wstring& path);
-// `setup --home H --json-progress`, and `--game-in-place DIR` when `in_place`
-// names the PC folder that stays the game folder.
-std::vector<std::wstring> ImporterSetupArgs(const std::wstring& home, const std::wstring& in_place);
+// `setup --home H --json-progress`, `--game-in-place DIR` when `in_place`
+// names the PC folder that stays the game folder, and `--second-rows` when
+// `second_rows` (bof3x.ini second_rows=, the Sources page's box): the build
+// then also makes the second-language reading-row layers.
+std::vector<std::wstring> ImporterSetupArgs(const std::wstring& home, const std::wstring& in_place,
+                                            bool second_rows);
 // `identify --json --home H PATH`: one JSON object (path, ok, build, kind,
 // label, problem); a .zip is unpacked under H's cache\tmp.
 std::vector<std::wstring> ImporterIdentifyArgs(const std::wstring& home, const std::wstring& path);

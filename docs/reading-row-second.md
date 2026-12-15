@@ -208,8 +208,22 @@ has ink is kept byte for byte (checked on read-back). The largest table is
 
 ## 5. `setup`
 
-`importer.py setup` (`tools/player_sources.py run_setup`) builds **every
-ordered pair of held text layers** after the mods' step
+**Only when asked** (the owner's call of 2026-12-14, DIV-0156 as amended
+that day): `importer.py setup --second-rows`, which the launcher gives when
+the Sources page's box "Build second-language rows (takes more time)" is
+ticked (`second_rows=1`, off by default; an ini with no line is on when the home's cache already holds such a layer). Without the switch
+setup builds no pair, counts no step for them, writes one `setup.log` line
+("second-language rows: not asked") and carries no `ruby-<second>-<main>`
+layer of the previous cache into the new one: the cache, its manifest and
+its `build-keys/` have none, `stale` has no record of them to judge, and
+Settings' Row above the text lists each other held language greyed, "not
+built: select the second-language rows on Data, Sources, then build". A
+later setup with the switch builds the pairs and takes the rest from the
+cache as any setup does (measured in section 5a). The furigana and other
+reading-row mods are the mods' step's, and are built either way.
+
+With the switch, `importer.py setup` (`tools/player_sources.py run_setup`)
+builds **every ordered pair of held text layers** after the mods' step
 (`build_second_layers`): for each tag the engine plays that the new cache
 holds (`loc/<tag>/dat/FIRST.DAT`), each other one over it. Each pair runs
 `ruby_build.py second --cache C --lang <main> --over <second> --out
@@ -222,6 +236,36 @@ the setup with an `error` line (rule 4); the install as it was is kept. Five
 held layers make 20 pairs, about 2.5 minutes; two make 2. Checked on a test
 cache with three layers (six pairs, the manifest rows, the files equal to
 the `--game` build's).
+
+## 5a. The switch as measured (2026-12-14, unit I1-r)
+
+Homes under `D:\bof3x-runs\i1\r\homes\`, each the US and Japanese
+PlayStation discs (`sources add` x2, then `setup --home`), on this machine
+while other units ran setups (the times are under load). Every file of
+`game\` and `cache\` hashed by sha256 (`D:\bof3x-runs\i1\r\logs\*.sha.tsv`,
+compared by `cmp.py` beside them):
+
+| Run | Code | Files | Rows step | Setup |
+|---|---|---|---|---|
+| base | the round's tip `3753ae32` (rows always) | 5,003 | 16.8 s | 213.5 s |
+| on | `--second-rows` | 5,003: equal to base but `cache/manifest.toml` (`built =`) | 17.3 s | 239.3 s |
+| off | no switch | 4,579: base less 424 files - `opt/ruby-en-US-ja-JP/` and `opt/ruby-ja-JP-en-US/` (211 `.DAT` each) and their two `build-keys/` records; `manifest.toml` less their 514 `opt` rows | none | 211.7 s |
+| off, then again with the switch | `--second-rows` over the install without rows | 5,003: equal to *on* but for the date | 22.6 s (both pairs built) | 63.3 s (the language layers, `snd` and `opt` taken) |
+| on, then again without | no switch over the install with rows | 4,579: equal to *off* but `manifest.toml`'s `built =` | none | 222.3 s |
+
+"But for the date": the run crossed midnight, and `base/exe/data.toml`
+records the day it was made (`generated =`), so the image's digest, and the
+two language layers' records that take it as input, differ between a cache
+made on the 14th and one made on the 15th. The same moved the last run's
+language layers to be rebuilt (212 s of build). Two languages make two
+pairs; five would make twenty, about 124 s one after another
+([`install-staleness.md`](install-staleness.md) 5 and 6).
+
+`importer.py stale` says `fresh` for both kinds of install. `importer.py
+verify` passes on the install without rows (exit 0) and fails on one with
+them, `verify opt/ruby-en-US-ja-JP: not a layer recipes/opt.toml knows`,
+with the round's tip's code as with this one: `verify` has never known the
+second-language layers. Open, not changed here.
 
 ## 6. The checks
 

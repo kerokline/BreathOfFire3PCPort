@@ -183,12 +183,12 @@ def generate(suites=None, fixtures=None, psp_layers=None):
            "enum class Role { kPc, kPsx, kPsp };",
            "enum class Kind { kOpt, kBgm, kSnd, kExe, kBase, kCode };",
            "enum class OverPsx { kLayer, kEngine, kNone, kSwitch };", "",
-           "struct BuildInfo {", "    const char* id;", "    Role role;", "};",
-           "// fixtures.toml's builds, in its order.",
+           "struct BuildInfo {", "    const char* id;", "    Role role;", "    const char* tag;", "};",
+           "// fixtures.toml's builds, in its order, with each one's language tag (its text layer's name).",
            "inline constexpr BuildInfo kBuilds[] = {"]
     for b in fx["build"]:
         if b.get("role") in ROLES:
-            out.append('    {"%s", Role::%s},' % (b["id"], ROLES[b["role"]]))
+            out.append('    {"%s", Role::%s, "%s"},' % (b["id"], ROLES[b["role"]], b["tag"]))
     out += ["};", "",
             "struct SuiteInfo {", "    const char* id;", "    const wchar_t* label;", "    const wchar_t* list;",
             "    const wchar_t* what;", "};",
