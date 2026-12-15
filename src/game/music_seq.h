@@ -96,6 +96,30 @@ std::uint32_t Fold(std::uint32_t heard);
 // starts from nothing. False when the song ended on the way (a once-only
 // song asked past its end); the caller then starts it again from the top.
 bool FastForward(std::uint32_t frames);
+// D447 (docs/known-defects.md): the same resume made ahead. While `track` is
+// the synth's playing song: a synth of its own is brought to `frames` samples
+// on a second thread (`now`: on this one, the self-test's), and the next
+// FastForward(frames) of that song, bank and mono setting takes it in place
+// of stepping the seam's synth there. Nothing when the track is not the
+// synth's; a job not taken is dropped at the next.
+// `heard` is the same point as the ring counts it, not folded: the kept
+// state's method reads it.
+//
+// BOF3X_RESUME (tooling, to compare the methods; the log's D447 line names
+// the one used): thread, the default, as above | forward: nothing is made
+// ahead and FastForward steps the seam's synth in the song's first frame, as
+// before D447 | state: the PlayStation's way - Snapshot keeps a copy of the
+// synth each time the ring is about to be given half a ring of it (the last
+// four, with the ring's sample count), and Prepare copies the newest one at
+// or before `heard` and renders, unheard, the samples between. What it
+// plays next is what the song itself would have played from there, its
+// reverb with it; it is in the pass it was in, not folded to the first.
+void Prepare(unsigned track, std::uint32_t frames, std::uint32_t heard, bool now = false);
+void Snapshot(std::uint32_t ring_samples);
+// After Stop: the synth rendered into `dst` until no voice sounds and a
+// piece of it is all zero, the rest of `size` bytes zeroed. The samples
+// rendered. DIV-0173 as amended: a cut song's notes, for the ring.
+std::uint32_t RenderTail(unsigned char* dst, unsigned size);
 
 // Music_SetVolume for the synth's stream: the game's 0..127 as DirectSound
 // hundredths of a decibel by libsnd's sequence-volume law - the volume

@@ -238,6 +238,7 @@ bool g_speed_scripted = false;
 unsigned g_late_every = 0;
 bool g_late_log = false;   // with BOF3X_LATE_EVERY or BOF3X_FPS_LOG: a line for each present DIV-0237 adds
 bool g_fps_log = false;   // BOF3X_FPS_LOG=1 (tooling): drawn and logic frames a second, to the log
+bool g_frame_log = false; // BOF3X_FPS_LOG=2 (tooling): that, and a "frame" line for every pass (tools/frame_times.py)
 
 #if defined(BOF3X_BASED)
 // The overlay's lines of ours: Overlay_Text, a word of the game, names each
@@ -668,7 +669,10 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
             if (end == nullptr || *end != '\0' || !(v >= 1.0 && v <= 1000.0)) bof3::Fatal("BOF3X_FRAME_MS must be 1..1000");
             g_frame_ms = v;
         }
-        if (bof3::os::GetEnv("BOF3X_FPS_LOG", text, sizeof text) > 0 && text[0] == '1') g_fps_log = true;
+        if (bof3::os::GetEnv("BOF3X_FPS_LOG", text, sizeof text) > 0 && (text[0] == '1' || text[0] == '2')) {
+            g_fps_log = true;
+            g_frame_log = text[0] == '2';
+        }
         if (bof3::os::GetEnv("BOF3X_LATE_EVERY", text, sizeof text) > 0 && std::atoi(text) > 1) {
             g_late_every = static_cast<unsigned>(std::atoi(text));
             bof3::Log("WinMain: BOF3X_LATE_EVERY: one pass in %u is not drawn", g_late_every);
@@ -777,6 +781,15 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
         std::int64_t q0 = 0, q1 = 0, q2 = 0;
         const std::uint64_t qpf = bof3::os::CounterFrequency();
         long long draw_ticks = 0, logic_ticks = 0;
+        // BOF3X_FPS_LOG: one pass - from the deadline's reading to the next -
+        // and the draw and the logic inside it, for the "hitch" line.
+        // BOF3X_FPS_LOG=2: when the pass showed its frame and its in-between
+        // (0: it did not), and the first pass's start, the "frame" line's zero.
+        std::int64_t q_pass = 0, q_first = 0, q_present = 0, q_mid = 0;
+        std::int64_t pass_draw = 0, pass_logic = 0;
+        // BOF3X_FPS_LOG=2: the wait as a whole, its longest Sound_Tick and
+        // the in-between's build and present inside it.
+        std::int64_t pass_wait = 0, pass_tick = 0, pass_mid = 0;
         bool quit = false;
         // DIV-0047: the deadline as base + frames * period against the
         // high-resolution clock (GameClock_NowMs: the tick slot steps 15.6 ms
@@ -813,7 +826,10 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
                     break;
                 }
                 WinGame_PadActions();   // the function keys' pad inputs (none bound: nothing read)
-                if (!App_Active) continue;
+                if (!App_Active) {
+                    q_pass = 0;   // BOF3X_FPS_LOG: time away is no hitch
+                    continue;
+                }
                 if (Game_RestartFlag) {
                     Game_RestartFlag = 0;
                     Task_SetStackBase();
@@ -845,6 +861,43 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
                     speed = want_speed;
                 }
                 double now = Now();
+                // BOF3X_FPS_LOG (tooling): a line for the pass just ended when it
+                // took over a period and a half, or its draw or its logic over
+                // half a period (the in-between is due half a period after the
+                // present). Frame_Counter is the one its logic ran at, as
+                // BOF3X_DATLOG logs it.
+                if (g_fps_log) {
+                    const std::int64_t q = static_cast<std::int64_t>(bof3::os::Counter());
+                    if (q_pass != 0) {
+                        const double ms = 1000.0 / static_cast<double>(qpf);
+                        const double period = g_frame_ms / speed;
+                        const double pass_ms = static_cast<double>(q - q_pass) * ms;
+                        const double draw_ms = static_cast<double>(pass_draw) * ms;
+                        const double logic_ms = static_cast<double>(pass_logic) * ms;
+                        if (pass_ms > period * 1.5 || draw_ms > period * 0.5 || logic_ms > period * 0.5)
+                            bof3::Log("hitch       Frame_Counter %u: pass %.1f ms, draw %.1f ms, logic %.1f ms",
+                                      static_cast<std::uint32_t>(Frame_Counter - 1), pass_ms, draw_ms, logic_ms);
+                        // BOF3X_FPS_LOG=2: every pass. t is the pass's start, ms from
+                        // the first; shown and mid are when it presented its frame
+                        // and its in-between, ms into the pass, -1 for none; wait is
+                        // the whole wait for the deadline, tick its longest
+                        // Sound_Tick, midms the in-between's build and present.
+                        // What is left of the pass is the message step, the
+                        // function keys and the calls after the logic.
+                        if (g_frame_log)
+                            bof3::Log("frame       fc %u t %.2f pass %.2f draw %.2f logic %.2f shown %.2f mid %.2f wait %.2f tick %.2f "
+                                      "midms %.2f",
+                                      static_cast<std::uint32_t>(Frame_Counter - 1), static_cast<double>(q_pass - q_first) * ms, pass_ms,
+                                      draw_ms, logic_ms, q_present ? static_cast<double>(q_present - q_pass) * ms : -1.0,
+                                      q_mid ? static_cast<double>(q_mid - q_pass) * ms : -1.0, static_cast<double>(pass_wait) * ms,
+                                      static_cast<double>(pass_tick) * ms, static_cast<double>(pass_mid) * ms);
+                    }
+                    if (q_first == 0) q_first = q;
+                    q_pass = q;
+                    pass_draw = pass_logic = 0;
+                    q_present = q_mid = 0;
+                    pass_wait = pass_tick = pass_mid = 0;
+                }
                 double deadline = deadline_base + static_cast<double>(deadline_frames) * (g_frame_ms / speed);
                 // DIV-0034: the debt clamp.
                 if (now - deadline > kMaxDebtMs) {
@@ -893,6 +946,7 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
                     // 21:9) and took so long that the next pass was late too
                     // (docs/frame-interpolation.md section 6, item 18).
                     const bool shown = render::PresentCount() != presents;
+                    if (g_frame_log && shown) q_present = static_cast<std::int64_t>(bof3::os::Counter());
                     in_between_due = speed == 1 && !Game_Paused && !bof3::InputScript_ShotPending();
                     if (in_between_due && !(shown && shown_last_pass)) {
                         in_between_due = false;
@@ -914,24 +968,40 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
                     if (g_fps_log) {
                         q1 = static_cast<std::int64_t>(bof3::os::Counter());
                         draw_ticks += q1 - q0;
+                        pass_draw = q1 - q0;
                     }
                     // DIV-0095: the exe host's icon, once the VRAM shadow holds
                     // its sheet; on this thread, which owns the window.
                     bof3::ExeIcon_Frame(hwnd);
                 }
                 // The wait: Sound_Tick on every spin, at least once a frame.
+                const std::int64_t q_wait = g_frame_log ? static_cast<std::int64_t>(bof3::os::Counter()) : 0;
                 for (;;) {
-                    Sound_Tick();
+                    if (g_frame_log) {
+                        const std::int64_t a = static_cast<std::int64_t>(bof3::os::Counter());
+                        Sound_Tick();
+                        pass_tick = std::max<std::int64_t>(pass_tick, static_cast<std::int64_t>(bof3::os::Counter()) - a);
+                    } else {
+                        Sound_Tick();
+                    }
                     now = Now();
                     // PROTOTYPE (render/interp.h): half a period after the present, the
                     // frame just recorded halfway back to the one on screen.
                     if (in_between_due && !(now < deadline - g_frame_ms / 2)) {
                         in_between_due = false;
+                        const unsigned mids = render::InBetweenCount();
+                        const std::int64_t a = g_frame_log ? static_cast<std::int64_t>(bof3::os::Counter()) : 0;
                         render::PresentInBetween();
+                        if (g_frame_log) {
+                            const std::int64_t b = static_cast<std::int64_t>(bof3::os::Counter());
+                            pass_mid = b - a;
+                            if (render::InBetweenCount() != mids) q_mid = b;
+                        }
                         InterpDump(L"mid");
                     }
                     if (!(now < deadline)) break;
                 }
+                if (g_frame_log) pass_wait = static_cast<std::int64_t>(bof3::os::Counter()) - q_wait;
                 if (last_tick - last_fps_tick > 1000) {
                     last_fps_tick = last_tick;
                     Crt_sprintf(fps, StrWinMain(::bof3::Img(kStrFrameRate.v)), frames_drawn);
@@ -979,6 +1049,7 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
                 if (g_fps_log) {
                     q1 = static_cast<std::int64_t>(bof3::os::Counter());
                     logic_ticks += q1 - q2;
+                    pass_logic = q1 - q2;
                 }
                 Frame_Counter += 1;
                 // The quicksave point (docs/quicksave.md 2): every task is

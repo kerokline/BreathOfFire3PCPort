@@ -12236,3 +12236,71 @@ in 78,000 rounds after it.
 
 - **Not done:** which NaN rule the old code broke; a run that shows the game
   giving such an operand.
+
+## D447 — The field song's resume after a battle replayed the song from its top inside one logic frame: a hitch of 0.1 to 0.8 s before control returns (ours, DIV-0092 on DIV-0087's sequencer; found 2026-12-14 from a RecompLauncher hub report; fixed 2026-12-14)
+
+**Who saw it, in which configuration:** a player on the RecompLauncher hub
+("stutters after battles end", Windows 11, a Ryzen and an RTX card), and
+then the owner on 2026-12-14 with `BOF3X_FPS_LOG=2`: "a slight hitch between
+when the battle summary ended and before character control resumed". Any
+install whose music is the sequencer's (DIV-0087), with DIV-0092's resume on.
+
+**What happens:** after a battle the area's song starts again at the sample
+that was heard when the battle began (DIV-0092). The sequencer cannot start
+at a sample: the notes held there, each channel's program, volume and bend,
+and each SPU voice's envelope and place in its sample come only from playing
+the events before it. So `Music_Start` called `MusicSynth::FastForward`,
+which runs every VSync tick and steps the 24 voices for every sample from
+the song's top, with nothing mixed - in the logic frame that starts the
+song. The owner's log (`tools/frame_times.py`, area 3, track 005, the
+`frame` line of the pass that logged `DIV-0087    track 005 from the
+cache`): logic 37, 133, 240, 323, 685, 767 and 609 ms after seven battles in
+a row; after leaving the area and coming back, 8 ms at the song's new start
+and then 29, 86 and 239 ms after three more. The time follows the point in
+the song, which `music_seq::Fold` keeps inside the first pass and first
+loop, so a song's loop length bounds it. Draw time in those passes was under
+1 ms: a faster machine shortens it only in proportion.
+
+**Why it is a defect and not a ledger entry:** nobody chose the wait. The
+resume is the ledger's (DIV-0092); the frame it stalled is not.
+
+**The fix:** the point is known when the battle starts
+(`music_resume::Remember`). `music_seq::Prepare` then brings a synth of its
+own to that sample on a second thread, from copies of the song and the bank
+(`src/game/platform/music_seq.cpp`), in pieces of a tenth of a second so a
+job no longer wanted ends soon. `music_seq::FastForward` takes that synth in
+place of the seam's when the track, the song file's bytes, the bank file,
+the sample and the mono setting are the ones it was made from - waiting for
+it if it is not ready - and logs a `D447` line with both times; otherwise it
+steps the seam's synth as before (the quicksave's rebuild, a jingle's end,
+the inn). The synth taken renders what a new synth renders after the same
+calls: the sound self-test's resume, made ahead, is the oracle's render bit
+for bit for a looping song mid-note and for a once-only song asked past its
+end (hosted `BOF3X_SHADOW=sound`, 2026-12-14; there the job runs on the
+calling thread, as a thread cannot start under the loader lock).
+
+- **Not the same as before, by a hair:** the seam's own synth carried its
+  history into the resume (the VSync's place inside a sample, the noise
+  generator, the reverb address's parity); the synth taken has none. Nothing
+  of that was chosen either way.
+- **Measured in play, 2026-12-14 (the owner, the same switches, area 20,
+  track 126, three battles in a row):** the pass that starts the song had
+  logic 11.0, 8.5 and 7.6 ms where the job had taken 23.3, 113.8 and
+  150.2 ms on the second thread, and waited 0.0 ms for it each time (the
+  three `D447` lines). The owner: "that definitely resolved the hitch I
+  felt". The longest pass of the 128 s was the first frame's load.
+- **A second method, to compare (the owner's ask, 2026-12-14):
+  `BOF3X_RESUME=state`.** The PlayStation's way: `music_seq::Snapshot` keeps
+  a copy of the synth each time the ring is about to be given half a ring
+  of it (the last four, with the ring's sample count); at the battle's
+  start `Prepare` copies the newest one at or before the sample heard and
+  renders, unheard, the up to 0.42 s between. No thread and no replay; the
+  song goes on in the pass it was in, its reverb with it, where the replay
+  starts in the first pass with the reverb empty. The `D447` lines give its
+  cost. `BOF3X_RESUME=forward` is the resume as it was before this entry;
+  `thread`, the default, the fix above. Tooling: no self-test covers
+  `state` yet, and which of the two stays is the owner's to say after
+  hearing them.
+- **Not done:** a battle shorter than the job still waits for the rest of
+  it at the song's start (not seen). The MP3 path's resume (`ResumeSkip`'s
+  decode loop) was not measured.

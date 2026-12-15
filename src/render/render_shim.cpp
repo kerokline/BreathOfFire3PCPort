@@ -1270,10 +1270,12 @@ namespace interp { extern bool g_debug; extern bool g_figures; extern U g_figure
 namespace {
 PresentFn g_in_between;
 Vertex* g_mid_vertices;
+U g_mid_presents;
 }  // namespace
 void SetInBetweenHook(PresentFn fn) { g_in_between = fn; }
 
 U PresentCount() { return g_presents; }
+U InBetweenCount() { return g_mid_presents; }
 
 void NoInBetween(const char* why) {
     if (interp::On() && InterpStatsOn()) bof3::Log("interp-stat fc %u none %s", static_cast<U>(Frame_Counter), why);
@@ -1316,6 +1318,7 @@ void PresentInBetween() {
         Frame mid = g_frame;
         mid.vertices = g_mid_vertices;
         g_in_between(mid);
+        ++g_mid_presents;
         if (InterpStatsOn())
             bof3::Log("interp-stat fc %u draws %u order %u exact %u loose %u carried %u gap %u lone %u far %u unmatched %u followed %u "
                       "moved %u snapped %u runs %u cut %u dropped %u ident %u item %u ms %.2f after %.1f",
