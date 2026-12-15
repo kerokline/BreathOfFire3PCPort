@@ -514,18 +514,22 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
   pair stale. Record or check only on a quiet machine. A build is also compared by `statehash.py diff` against a run
   of its base. Open from the `orig3` reading: which of the button round's glyph changes moves `masterAndManillo`'s
   pages, and `Sound_Banks`' heap pointers on whelpBoss (a skip-list candidate).
-  **With the next recording of the pairs (the owner's ask, 2026-12-15): the frame times and the mix, to compare
-  builds and releases.** Set `BOF3X_FPS_LOG=2` and `BOF3X_MIX_PCM=<run folder>\<route>.pcm` on our side's runs
-  (`_o7w32` / `_o7w64`'s successors), copy each route's `bof3x.log` beside its hash before the next route
-  overwrites it, and keep `python tools/frame_times.py <log>`'s head (mean, 1% low, 0.1% low, longest; engine and
-  presented) per route. What to know first: (1) the `frame` line is written by our `WinMain`, so Capcom's side
-  (`--original "*,-Game_Clock"`) has none, and its pace is not the game's anyway (Traps, the all-original run);
-  the mix is written on both sides, the device being ours (DIV-0201). (2) Frame times are the machine's as well
-  as the build's: compare runs of one machine, quiet, the window in front. (3) Two runs' mixes are not the same
-  samples - the game's thread and the device's are not in step - so compare them at the log's `Play at device
-  frame` lines (a song's first 50 ms, as DIV-0173's amendment was read), not byte for byte; no tool does that
-  yet. (4) A `.pcm` is the game's sound: it stays under `D:\bof3x-runs`, never in the repo (rule 1); the
-  numbers read from it may be written down.
+  **With the next recording of the pairs (the owner's ask, 2026-12-15): the frame times and the music's
+  numbers, to compare builds and releases.** Set `BOF3X_FPS_LOG=2` and `BOF3X_MUSIC_META=1` on our side's runs
+  (`_o7w32` / `_o7w64`'s successors, and a Linux machine's), copy each route's `bof3x.log` beside its hash before
+  the next route overwrites it, and keep per route `python tools/frame_times.py <log>`'s head (mean, 1% low, 0.1%
+  low, longest; engine and presented) and `python tools/music_meta.py <log> --tsv` (each music start's track,
+  resume sample and level, the level of its first 50 ms and last 10 ms, its largest gain step). `music_meta.py
+  A.log B.log` compares two runs: the track, sample and levels equal, the decibel readings within 6 dB. What to
+  know first: (1) the `frame` line is written by our `WinMain`, so Capcom's side (`--original "*,-Game_Clock"`)
+  has none, and its pace is not the game's anyway (Traps, the all-original run); the `music_meta` lines are the
+  device's, ours on both sides (DIV-0201). (2) Frame times are the machine's as well as the build's: compare runs
+  of one machine, quiet, the window in front. (3) The numbers hold none of the game's sound and may be committed.
+  The mix itself (`BOF3X_MIX_PCM=<file>`) is for a hunt: two runs' mixes are never the same samples, and a `.pcm`
+  is the game's sound - under `D:\bof3x-runs`, never in the repo (rule 1). (4) Open from the first table
+  (two attract runs, 2026-12-15): the play cut by a `Music_Play` in the same frame (DIV-0250's case; the demo's
+  track 6 at frame 4031) stops with a last 10 ms at -13 dB under a level of -84 dB - the old buffer is released
+  before its level's ramp has moved. Not heard as a fault by the owner at a battle's start; not looked into.
 - **Oracle:** `attract_run.py --out ref.tsv --original "*,-Game_Clock"`, the same without `--original`, then
   `attract_diff.py ref.tsv new.tsv` ([`attract-mode.md`](attract-mode.md) §6).
 - **Memory dump:** `attract_run.py --minutes 2.4` and within seconds `mem_dump.py --label X`; `mem_dump.py --compare A

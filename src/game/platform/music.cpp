@@ -541,6 +541,9 @@ extern "C" void __cdecl Music_Start(const void* file, unsigned size, int loops) 
         // the buffer before this one and starts this one at DirectSound's
         // full level, where it stays until the fade's first step in the
         // next Sound_Tick: up to a frame of the song at full level.
+        if (bof3::SoundSdl_MusicMeta())
+            bof3::Log("music_meta  start: Frame_Counter %u, track %d, from sample %u", static_cast<unsigned>(Frame_Counter),
+                      static_cast<int>(Music_LoadedTrack), static_cast<unsigned>(sound::g_ring.half_base[0]));
         if (sound_st::g_stop_cuts) Music_SetVolume(Music_Volume);   // with DIV-0173's switch: armed after the self-tests, which run Capcom's order
         void* const playing = Music_Buffer;
         sound::Method<ComPlay>(playing, kPlay)(playing, 0, 0, 1);

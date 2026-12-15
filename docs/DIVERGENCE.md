@@ -13645,6 +13645,12 @@ designed in rather than bolted on.
     step came first). The battle's song and the fanfare do it as the resumed song does. Now
     `Music_Start` gives the new buffer the music's level (`Music_SetVolume(Music_Volume)`) before its
     Play. With `StopCuts`' byte, so the self-tests run Capcom's order. Not yet heard by the owner.
+  - **Tooling, the music's numbers:** `BOF3X_MUSIC_META=1` logs a `music_meta` line at each `Music_Start`
+    (Frame_Counter, track, the ring's first stream sample), each Play of the music's buffer (its level), 50 ms
+    later (the peak and RMS it gave the mix) and each Stop (frames played, level, the last 10 ms' peak, the
+    largest gain step in one output frame); `tools/music_meta.py` tabulates a log and compares two. Two attract
+    runs of one build agree on all 5 plays. The fault found above reads there as a first 50 ms far over its
+    level. `BOF3X_MIX_PCM=<file>` writes the mix itself, for a hunt.
   - **Tooling:** `BOF3X_RINGOUT=0` gives the cut as first made, to hear the two. No switch of its own:
     `StopCuts` off gives Capcom's fade.
   - **Verification:** hosted `BOF3X_SHADOW=mode_rest,sound,mode_flow,window_task` exit 0 and the exe

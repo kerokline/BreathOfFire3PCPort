@@ -1248,7 +1248,7 @@ void SelfTest() {
     psx::MusicSynth* const game_synth = g_s.synth;
     const std::string game_synth_bank = g_s.synth_bank;
     const auto resumed = [&](unsigned track, const std::vector<std::uint8_t>& song, std::uint32_t at, std::uint32_t expect,
-                             long long* energy_out, bool ahead = false) {
+                             std::int64_t* energy_out, bool ahead = false) {
         g_s.synth = new psx::MusicSynth;
         g_s.synth_bank.clear();
         capture.clear();
@@ -1302,7 +1302,8 @@ void SelfTest() {
     long long resume_energy = 0, past_energy = 0;
     const bool resume_mid = resumed(12, dry_song, mid, mid, &resume_energy) && resume_energy > 0;
     const bool resume_past = resumed(13, dry_once, 44100u * 30, 0, &past_energy) && past_energy > 0;
-    long long ahead_energy = 0, ahead_past_energy = 0;
+    static std::int64_t ahead_energy, ahead_past_energy;   // static: the frame census holds this function's frame
+    ahead_energy = ahead_past_energy = 0;
     const bool resume_ahead = resumed(12, dry_song, mid, mid, &ahead_energy, true) && ahead_energy == resume_energy &&
                               resumed(13, dry_once, 44100u * 30, 0, &ahead_past_energy, true) && ahead_past_energy == past_energy;
     if (!resume_ahead) bof3::Fatal("D447 self-test: the resume made ahead is not the resume made at the song's start");

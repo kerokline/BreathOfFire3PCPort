@@ -205,6 +205,14 @@ struct Buffer {
     float mix_l, mix_r;     // what the mix applies: the same, but for `slew`
     unsigned slew;          // SoundSdl_SlewVolume: output frames a change made while playing takes (0: none)
     unsigned slew_left;
+    // BOF3X_MUSIC_META (MusicMeta): what a slewed buffer gave the mix.
+    unsigned head_n;        // output frames of the Play's first kMetaHead counted
+    std::int32_t head_peak;
+    double head_sq;
+    float jump;             // the largest change of gain from one output frame to the next, of full scale
+    std::uint32_t frames_played;   // output frames mixed since Play
+    std::int16_t last[441]; // the last 10 ms given, as magnitudes
+    unsigned last_at;
     unsigned since_play;    // output frames mixed since Play, up to `slew`: a level set sooner is the sound's first, taken at once
     unsigned notify_count;
     Notification notifies[kMaxNotify];
@@ -250,6 +258,20 @@ bool MusicLog() {
     return on;
 }
 
+// BOF3X_MUSIC_META=1 (tooling): a `music_meta` line for each Play and Stop
+// of a slewed buffer (the music's): its level, and what it gave the mix in
+// its first 50 ms and last 10 ms. Numbers of the sound, not the sound: what
+// two builds' runs are compared by (tools/music_meta.py).
+bool MusicMeta() {
+    static const bool on = [] {
+        const char* v = std::getenv("BOF3X_MUSIC_META");
+        return v && v[0] && v[0] != '0';
+    }();
+    return on;
+}
+constexpr unsigned kMetaHead = 2205;   // output frames: 50 ms
+double MetaDb(double amplitude) { return amplitude < 1.0 ? -99.0 : 20.0 * std::log10(amplitude / 32768.0); }
+
 Buffer* Self(void* p) { return static_cast<Buffer*>(p); }
 Buffer* OfNotify(void* p) {
     return reinterpret_cast<Buffer*>(static_cast<unsigned char*>(p) - offsetof(Buffer, notify_vtable));
@@ -257,9 +279,12 @@ Buffer* OfNotify(void* p) {
 
 // A method on an object that is not one of ours, or one already released:
 // the loud answer, never a read of free memory.
-void CheckBuffer(const Buffer* b, const char* method) {
+bool InPool(const void* b) {
     const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(b), lo = reinterpret_cast<std::uintptr_t>(g_pool);
-    if (at < lo || at >= lo + sizeof g_pool || (at - lo) % sizeof(Buffer) != 0)
+    return at >= lo && at < lo + sizeof g_pool && (at - lo) % sizeof(Buffer) == 0;
+}
+void CheckBuffer(const Buffer* b, const char* method) {
+    if (!InPool(b))
         Fatal("sound_sdl: %s on %p, which is no buffer of ours", method, static_cast<const void*>(b));
     if (!b->live) Fatal("sound_sdl: %s on buffer %p after its last Release", method, static_cast<const void*>(b));
 }
@@ -281,6 +306,14 @@ float Gain(std::int32_t hundredths) {
     return static_cast<float>(std::pow(10.0, hundredths / 2000.0));
 }
 
+// MusicMeta: a gain change in one output frame, the largest kept - as a
+// part of full scale, since what a step is heard as goes by its size, not
+// by its ratio (a step near silence is a large ratio and no sound).
+void MetaJump(Buffer* b, float from, float to) {
+    const float d = from > to ? from - to : to - from;
+    if (d > b->jump) b->jump = d;
+}
+
 constexpr unsigned kSlewAttack = 220;   // output frames (5 ms): a slewed buffer's rise from nothing at Play
 
 void SetGains(Buffer* b) {
@@ -294,6 +327,7 @@ void SetGains(Buffer* b) {
         // 5 ms, like the Play itself (BufPlay), not over a frame.
         b->slew_left = b->since_play >= b->slew ? b->slew : kSlewAttack;
     } else {
+        if (b->playing && b->slew != 0) MetaJump(b, b->mix_l, b->gain_l);
         b->mix_l = b->gain_l;
         b->mix_r = b->gain_r;
         b->slew_left = 0;
@@ -325,6 +359,12 @@ inline int Sample(const Buffer* b, std::uint32_t frame, unsigned ch) {
     return v;
 }
 
+void MetaHead(Buffer* b) {
+    if (!MusicMeta() || b->head_n == 0) return;
+    Log("music_meta  head: %u frames, peak %.1f dB, rms %.1f dB", b->head_n, MetaDb(b->head_peak),
+        MetaDb(std::sqrt(b->head_sq / (2.0 * b->head_n))));
+}
+
 // One buffer into `acc` (interleaved stereo, `n` frames), the cursor advanced.
 void MixInto(Buffer* b, std::int32_t* acc, unsigned n) {
     const std::uint32_t total = FramesOf(b);
@@ -351,15 +391,31 @@ void MixInto(Buffer* b, std::int32_t* acc, unsigned n) {
         const int r = r0 + static_cast<int>((static_cast<std::int64_t>(r1 - r0) * frac) >> 32);
         if (b->since_play < b->slew) ++b->since_play;
         if (b->slew_left != 0) {
+            const float before = b->mix_l;
             b->mix_l += (b->gain_l - b->mix_l) / static_cast<float>(b->slew_left);
+            MetaJump(b, before, b->mix_l);
             b->mix_r += (b->gain_r - b->mix_r) / static_cast<float>(b->slew_left);
             if (--b->slew_left == 0) {
                 b->mix_l = b->gain_l;
                 b->mix_r = b->gain_r;
             }
         }
-        acc[2 * i] += static_cast<std::int32_t>(std::lrint(l * b->mix_l));
-        acc[2 * i + 1] += static_cast<std::int32_t>(std::lrint(r * b->mix_r));
+        const std::int32_t out_l = static_cast<std::int32_t>(std::lrint(l * b->mix_l));
+        const std::int32_t out_r = static_cast<std::int32_t>(std::lrint(r * b->mix_r));
+        acc[2 * i] += out_l;
+        acc[2 * i + 1] += out_r;
+        if (b->slew != 0) {
+            std::int32_t mag = out_l < 0 ? -out_l : out_l;
+            if ((out_r < 0 ? -out_r : out_r) > mag) mag = out_r < 0 ? -out_r : out_r;
+            if (mag > 32767) mag = 32767;
+            b->last[b->last_at++ % 441] = static_cast<std::int16_t>(mag);
+            ++b->frames_played;
+            if (b->head_n < kMetaHead) {
+                if (mag > b->head_peak) b->head_peak = mag;
+                b->head_sq += static_cast<double>(out_l) * out_l + static_cast<double>(out_r) * out_r;
+                if (++b->head_n == kMetaHead) MetaHead(b);
+            }
+        }
         pos += b->step;
         advanced += b->step;
         if (pos >= end) {
@@ -397,8 +453,8 @@ void MixDump(const std::int16_t* out, unsigned frames) {
         file = n != 0 && n < sizeof path ? std::fopen(path, "wb") : nullptr;
         state = file ? 1 : 2;
         if (n != 0)
-            Log("sound_sdl   BOF3X_MIX_PCM: the mix %s, from device frame %llu", file ? "is written" : "could not be opened",
-                static_cast<unsigned long long>(g_frames_out));
+            Log("sound_sdl   BOF3X_MIX_PCM: the mix %s, from device frame %u", file ? "is written" : "could not be opened",
+                static_cast<unsigned>(g_frames_out));
     }
     if (state != 1) return;
     std::fwrite(out, sizeof(std::int16_t) * kOutChannels, frames, file);
@@ -798,6 +854,14 @@ long __stdcall BufPlay(void* self, std::uint32_t, std::uint32_t, std::uint32_t f
     if (FramesOf(b) == 0) return kInvalidCall;
     b->playing = true;
     b->fresh = true;
+    b->head_n = 0;
+    b->head_peak = 0;
+    b->head_sq = 0.0;
+    b->jump = 0.0f;
+    b->frames_played = 0;
+    b->last_at = 0;
+    std::memset(b->last, 0, sizeof b->last);
+    if (b->slew != 0 && MusicMeta()) Log("music_meta  play: level %d hundredths of a dB", static_cast<int>(b->volume));
     b->since_play = 0;
     if (b->slew != 0) {   // from nothing: the ring may start in the middle of a wave, and the game may set its level a moment after
         b->mix_l = b->mix_r = 0.0f;
@@ -871,6 +935,14 @@ long __stdcall BufStop(void* self) {
     Buffer* b = Self(self);
     CheckBuffer(b, "IDirectSoundBuffer::Stop");
     Guard g;
+    if (b->playing && b->slew != 0 && MusicMeta()) {
+        if (b->head_n < kMetaHead) MetaHead(b);
+        int peak = 0;
+        for (const std::int16_t v : b->last)
+            if (v > peak) peak = v;
+        Log("music_meta  stop: after %u frames, level %d hundredths of a dB, last 10 ms peak %.1f dB, largest gain step %.2f dB",
+            static_cast<unsigned>(b->frames_played), static_cast<int>(b->volume), MetaDb(peak), MetaDb(static_cast<double>(b->jump) * 32768.0));
+    }
     b->playing = false;   // the cursor stays: Play resumes from it (Music_Resume's Play with no rewind)
     return kOk;
 }
@@ -1334,9 +1406,10 @@ bool SoundSdl_PlayOnce(const std::int16_t* stereo, unsigned frames) {
     return true;
 }
 
+bool SoundSdl_MusicMeta() { return MusicMeta(); }
+
 void SoundSdl_SlewVolume(void* buffer, unsigned frames) {
-    const std::uintptr_t at = reinterpret_cast<std::uintptr_t>(buffer), lo = reinterpret_cast<std::uintptr_t>(g_pool);
-    if (at < lo || at >= lo + sizeof g_pool || (at - lo) % sizeof(Buffer) != 0) return;
+    if (!InPool(buffer)) return;
     Guard g;
     Buffer* const b = Self(buffer);
     if (b->live) b->slew = frames;

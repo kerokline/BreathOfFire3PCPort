@@ -786,10 +786,10 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
         // BOF3X_FPS_LOG=2: when the pass showed its frame and its in-between
         // (0: it did not), and the first pass's start, the "frame" line's zero.
         std::int64_t q_pass = 0, q_first = 0, q_present = 0, q_mid = 0;
-        long long pass_draw = 0, pass_logic = 0;
+        std::int64_t pass_draw = 0, pass_logic = 0;
         // BOF3X_FPS_LOG=2: the wait as a whole, its longest Sound_Tick and
         // the in-between's build and present inside it.
-        long long pass_wait = 0, pass_tick = 0, pass_mid = 0;
+        std::int64_t pass_wait = 0, pass_tick = 0, pass_mid = 0;
         bool quit = false;
         // DIV-0047: the deadline as base + frames * period against the
         // high-resolution clock (GameClock_NowMs: the tick slot steps 15.6 ms
@@ -980,7 +980,7 @@ extern "C" int __stdcall Game_WinMain(void* hinstance_, void* /*hprev*/, char* /
                     if (g_frame_log) {
                         const std::int64_t a = static_cast<std::int64_t>(bof3::os::Counter());
                         Sound_Tick();
-                        pass_tick = std::max<long long>(pass_tick, static_cast<std::int64_t>(bof3::os::Counter()) - a);
+                        pass_tick = std::max<std::int64_t>(pass_tick, static_cast<std::int64_t>(bof3::os::Counter()) - a);
                     } else {
                         Sound_Tick();
                     }

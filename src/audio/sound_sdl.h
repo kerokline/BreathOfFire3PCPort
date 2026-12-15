@@ -46,4 +46,7 @@ bool SoundSdl_IsCreate(const void* fn);
 // when `buffer` is no buffer of this device's (a self-test's).
 void SoundSdl_SlewVolume(void* buffer, unsigned frames);
 
+// BOF3X_MUSIC_META=1 (tooling, sound_sdl.cpp MusicMeta): on.
+bool SoundSdl_MusicMeta();
+
 }  // namespace bof3
