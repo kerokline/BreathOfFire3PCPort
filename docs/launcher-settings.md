@@ -652,7 +652,10 @@ adds the copy to the home's `sources.toml` (the same list the Sources page
 shows), prints `progress 1 Already built` and ends with 0 when `stale` finds
 the install current, else builds it with the importer's `setup`. Its lines
 on stdout are RecompLauncher's: `progress <0..1> <text>`, and
-`wrong-input game <reason>` for a copy that is not one of ours. Each other
+`wrong-input game <reason>` for a copy that is not one of ours. During the
+build the place is the importer's part of the whole setup done (`setup
+--permille`, [`install-sources.md`](install-sources.md) 4), and a line comes
+when the build starts a new part of a step, not at each percent. Each other
 end prints its reason last. Exit codes: 0 ready; 20 not a copy of ours; 21
 the importer cannot run (no Python, older than 3.11, or without the
 packages of `requirements.txt`); 22 a 32-bit Windows (the release's Python

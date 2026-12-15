@@ -130,10 +130,14 @@ ToolEnv ImporterEnv(const std::string& ffmpeg);
 std::vector<std::wstring> ImporterListArgs(const std::wstring& home);
 std::vector<std::wstring> ImporterAddArgs(const std::wstring& home, const std::wstring& path);
 std::vector<std::wstring> ImporterRemoveArgs(const std::wstring& home, const std::wstring& path);
-// `setup --home H --json-progress`, `--game-in-place DIR` when `in_place`
-// names the PC folder that stays the game folder, and `--second-rows` when
-// `second_rows` (bof3x.ini second_rows=, the Sources page's box): the build
-// then also makes the second-language reading-row layers.
+// `setup --home H --json-progress --permille`, `--game-in-place DIR` when
+// `in_place` names the PC folder that stays the game folder, and
+// `--second-rows` when `second_rows` (bof3x.ini second_rows=, the Sources
+// page's box): the build then also makes the second-language reading-row
+// layers. `--permille`: each progress line carries the whole setup's part
+// done (ImporterProgress::permille). The importer is the release's own, beside
+// the launcher (FindRuntime), so it takes the flag; an importer older than
+// 2026-12-14 refuses it (argparse) and the build stops.
 std::vector<std::wstring> ImporterSetupArgs(const std::wstring& home, const std::wstring& in_place,
                                             bool second_rows);
 // `identify --json --home H PATH`: one JSON object (path, ok, build, kind,
@@ -142,13 +146,36 @@ std::vector<std::wstring> ImporterIdentifyArgs(const std::wstring& home, const s
 // `stale --home H` (docs/install-staleness.md).
 std::vector<std::wstring> ImporterStaleArgs(const std::wstring& home);
 
-// A `progress <done> <total> <text>` line of `setup --json-progress`: true
-// with its parts, false for any other line.
+// A `progress <done> <total> [<permille>] <text>` line of `setup
+// --json-progress [--permille]` (docs/install-sources.md 4): true with its
+// parts, false for any other line. `permille` says whether the run was given
+// --permille: then a third number, 0 to 1000, is read into `permille`, and a
+// line with no third number (an older importer's) is read as two numbers and
+// a text, `permille` -1; a third number over 1000 is no progress line.
+// Without it the text is all after the second number, a number at its start
+// too. The step's numbers start at 1; `total` 0 is no progress line.
 struct ImporterProgress {
     unsigned done = 0, total = 0;
+    int permille = -1;   // the whole setup's part done, 0..1000; -1: the line has none
     std::string what;
 };
-bool ImporterProgressLine(const std::string& line, ImporterProgress* out);
+bool ImporterProgressLine(const std::string& line, bool permille, ImporterProgress* out);
+
+// A progress text without the percent a part's line ends with (", 45 %" after
+// the part's words, ": 80 %" after the step's short text alone): "Building the
+// data cache: the sound, 45 %" is "Building the data cache: the sound". Any
+// other text is itself.
+std::string ImporterProgressStem(const std::string& what);
+
+// Which progress lines a log keeps: setup says a part's percent about once a
+// second, and a log takes the first line of each part, as its stem, and every
+// line whose stem differs from the last one taken. So the log reads as it did
+// before the parts said how far they are, with one line for each part.
+struct ImporterLogPick {
+    std::string last;   // the stem last taken
+    // The stem to log, or empty when the line is the last one's part again.
+    std::string Take(const std::string& what);
+};
 
 // Runs `script args` to its end with no window and returns its merged output
 // and exit code; false when it could not start or ran past `timeout_ms`
