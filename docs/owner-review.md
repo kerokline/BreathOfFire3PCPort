@@ -1104,6 +1104,10 @@ checkout's `analysis/` (never in the tree).
   93 ms are rendered before it plays; the second thread brings the rest of the first 0.4 s. A short gap or a
   click about a tenth of a second into a song is this change (`BOF3X_MUSIC_THREAD=half` is the game without it).
   Most worth a listen on the slowest machine at hand.
+- **By ear, where a song is cut (step three, section 14):** a scene change that stops the music, a battle's
+  start, the inn. The cut song's last notes ring out as before, but they are now written when the second thread
+  has them, a few milliseconds after the tick that used to. A click or a jump at the cut, or the song going on a
+  moment too long under the fade, is this change (`BOF3X_MUSIC_THREAD=two` is the game without it).
 - **By ear:** nothing should have changed. Listen at the moments that throw a rendered half away: a battle's
   start and end, the inn's night and morning, an item jingle and the song after it, a song cut by a scene change
   (its notes ring out), and a quicksave and quickload inside a fade. A wrong note, a repeat of a third of a

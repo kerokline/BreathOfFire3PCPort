@@ -12407,9 +12407,26 @@ from copies of the synth ([`music-thread-round.md`](music-thread-round.md)
   rest (1.1 to 2.8 ms where it was 4.5 to 10.8). The same route, two runs:
   a `Sound_Tick` of 3 ms or more in 9 passes; 28 and 26 slow pictures, 2 the
   music's and 4 the logic's (14 before).
-- **Not done:** the ring-out's render (`RenderTail`, a cut song's notes)
-  is on the game's thread, 4.5 to 8.8 ms about once a scene change: the 9
-  passes. Measured to make no slow picture of its own, and left. The MP3
+- **Step three (2026-12-15, branch `music/ring-out-thread`, section 14):**
+  the ring-out's render (`RenderTail`, a cut song's notes) was on the
+  game's thread, 4.5 to 8.8 ms about once a scene change on the desktop
+  (the 9 passes) and **20.6 to 37.6 ms on the Pi 4** (its session's
+  recheck, [`music-thread-round.md`](music-thread-round.md) 12; up to 29.0
+  on the laptop, 12.1). The second thread now renders those notes from the
+  stop on, and the ring-out takes them when they are made. The desktop's
+  route, two runs: no `Sound_Tick` of 3 ms or more (the longest 1.2 ms),
+  25 and 25 slow pictures, none the music's. The Pi's and the laptop's
+  reruns (their sessions' reports, 14.6): no ring-out tick left of ten.
+- **Step three's own fault, found by those reruns and fixed the same day
+  (14.6):** a song that started a frame or two after a cut waited for the
+  thread, or rendered on the game's, to bring the cut song's synth to a
+  point nobody would hear: 19 and 38 ms more logic at two frames on the
+  Pi, 10 and 24 on the laptop, nothing on the desktop. It is dropped at
+  the release now: 15 to 17 and 21 ms of logic there on the Pi, where it
+  was 46 to 47 and 32 to 33 (its session's report). On the laptop 5.3
+  and 7.0 to 7.4, where it was 27 and 16.
+- **Not done:** one run-out of 33.8 ms in a `Music_Start` on the Pi (track
+  077's notes at track 049's start, section 14.6) is as it was. The MP3
   path decodes in the pump as before (the owner's order); its cost is not
   measured.
 - **Not measured:** with the window in front, on the Linux machines, on

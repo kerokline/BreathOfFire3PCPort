@@ -5,9 +5,15 @@
 from section 3, and the numbers). **Step two is built on the same branch
 (section 11: measured, built, and the numbers):** a stream's first pump no
 longer waits, and a song's first frame renders a quarter of its first half.
-The ring-out's render is left on the game's thread, by measurement. Not
-heard or seen by the owner; the MP3 path is as it was (the owner's order);
-the Linux laptop, the Pi and Android are not run. Sections 1 to 8 are the staging
+The ring-out's render was left on the game's thread, by the desktop's
+measurement. **The Pi's recheck (section 12) shows that render to be a whole
+frame there; step three, the ring-out's notes rendered on the thread, is
+built on branch `music/ring-out-thread` (section 14): no ring-out tick is
+left on the desktop, the Pi or the laptop. Their reruns found a wait it
+had put into two frames; that is fixed (14.6), by their runs of the fix
+too.** Not heard or seen by
+the owner; the MP3 path is as it was (the owner's order); the Linux
+laptop's recheck is section 12.1; Android is not run. Sections 1 to 8 are the staging
 text as written before the build, kept as the record of the plan.
 Asked by the owner the same day ("it would be worth it to run the
 synthesizer in a separate thread ... write up a doc staging that for the
@@ -681,10 +687,11 @@ runs it), and `=check` on the Linux build.
 
 ### 11.5 Not done, not measured
 
-- The ring-out's render (above: left, by measurement).
+- The ring-out's render (above: left, by the desktop's measurement;
+  section 12 is the Pi's, which says otherwise, and section 13 the plan).
 - The MP3 path (the owner's order).
-- **The Linux laptop, the Pi and Android**, which the owner ordered to run
-  once after step two: not run. On a slow machine the question is whether
+- **The Linux laptop and Android**, which the owner ordered to run once
+  after step two: not run (the Pi: section 12). On a slow machine the question is whether
   the thread brings a first half's rest inside its 93 ms; the stream's
   release line gives the time (`first halves had their rest from the
   thread (N ms at most)`).
@@ -693,3 +700,435 @@ runs it), and `=check` on the Linux build.
 - Whether the log lines cost anything a player could see: they read the
   clock five times a spin of the wait and are always on (the owner,
   2026-12-15: an outside measurement of a release package is not wanted).
+
+## 12. The Pi's recheck of step two (2026-12-15, as its session reported)
+
+Asked by the owner after PR 377: the Pi's and the laptop's sessions were
+sent the branch and what to run. **This section is the Pi's session's
+report, not a measurement of this session's**: its logs are on the Pi
+(`~/bof3x-runs/mt377/`) and were not read here. The laptop's is 12.1.
+
+The Pi 4 (4 Cortex-A72 at 1.8 GHz), build `da1d8f41` (PR 377's tip), preset
+`linux-aarch64`, in a window on the Pi's GPU with real audio, `--no-front`,
+`--direct --only-slot0`, `BOF3X_SCALE=2`, the machine otherwise idle. Every
+run ended with the recipe done. `balioAndSunder_2` had not run on the Pi
+before.
+
+- **The check.** `genmelFlier` under `BOF3X_MUSIC_THREAD=check`: 11 + 14 +
+  90 + 297 + 14 = 426 halves and rests in five streams, each the bytes of
+  the same one rendered on the game's thread. The desktop's count.
+- **A first half's rest has room.** The thread took 33.0 ms at most of its
+  93 ms (the check run; 32.8 and 32.7 on the timing runs): 14.6 to 18.1 ms
+  with one synth, 29.9 to 32.8 at tracks 151, 155, 165 and 085 (a tail
+  under them). The game's thread waited 0.0 ms at most in every stream.
+  `kFirstBytes` stays.
+- **`balioAndSunder_2`**, `BOF3X_INTERP=1 BOF3X_FPS_LOG=2 BOF3X_DATLOG=1`,
+  21,834 passes:
+
+| | `=0` | `=half` (step one) | step two, run 1 | run 2 |
+|---|---|---|---|---|
+| `D449 Sound_Tick took` lines (3 ms or more) | 1,507 | 34 | 10 | 10 |
+| The longest `Sound_Tick`, ms | 42.5 | 41.9 | 37.6 | 37.5 |
+| `Music_Start`, ms | 19.3 to 54.5 | 19.3 to 54.5 | 5.0 to 12.4 | and one of 39.8 |
+| The logic's longest frame, ms | 59.7 | 61.2 | 45.5 | 41.5 |
+| Pictures more than 20 ms late, of about 43,100 (the Pi's own count) | 2,853 | 1,540 | 1,493 | 1,510 |
+| Presented, 1% low (mean 59.14 to 59.21) | 24.21 | 30.47 | 31.42 | 31.94 |
+| Presented, 0.1% low | 15.63 | 15.64 | 17.93 | 18.40 |
+| Engine, 1% low (mean 29.97) | 16.38 | 17.73 | 17.92 | 18.17 |
+| Engine, 0.1% low | 10.38 | 10.28 | 10.48 | 10.72 |
+
+- **The ten long ticks left are ten ring-outs, 20.6 to 37.6 ms each**: the
+  same frames in both runs (157, 837, 1110, 1717, 2807, 4796, 6653, 8346,
+  13100, 20223), each `the pump 0.0, the ring-out N`. `RenderTail` is about
+  a whole 33 ms frame on the Pi, where it is 4.5 to 8.8 ms on the desktop.
+  It is the largest cost of the music there. Section 11.2 left it on the
+  game's thread because it made no slow picture on the desktop; that does
+  not hold on the Pi.
+- **One start paid 33.8 ms for the run-out** (track 049 in frame 21386: a
+  `Music_Start` of 39.8 ms): DIV-0250's unheard run of the last song's
+  notes, on the game's thread in `Begin`. The desktop's largest was 1.0 ms.
+- Most of the Pi's slow pictures are the drawing's (190 to 204 passes a run
+  showed no frame); they were not sorted by cause. The longest engine pass,
+  113 to 117 ms on every side, is not the music's.
+- Nobody heard the runs.
+
+### 12.1 The laptop's recheck (2026-12-15, as its session reported)
+
+The same ask, the same standing: **the laptop's session's report**, its
+logs on the laptop (`~/bof3x-runs/mt1215/`), not read here. Ryzen 5 3500U,
+Radeon Vega 8 (RADV); build `da1d8f41`, preset `linux-x86_64`;
+`input_run.py --host linux --direct`, **headless** (offscreen video, dummy
+audio: nothing could be heard), one run at a time, the machine otherwise
+idle. Its slow pictures are counted by section 9's rule and not sorted by
+cause.
+
+- **The check.** `genmelFlier`: 427 halves and rests in five streams (11,
+  14, 90, 298, 14), none different.
+- **A first half's rest**: 31.9 and 31.1 ms at most of the 93 (13.7 to
+  18.3 ms for most starts; 28.2 to 31.9 at tracks 151, 085, 155 and 165).
+- **`balioAndSunder_2`**, section 9's switches, 21,835 passes, two runs a
+  side in turn:
+
+| | `=0` | `=half` (step one) | step two |
+|---|---|---|---|
+| `D449 Sound_Tick took` lines | 1,510 and 1,510 | 31 and 31 | 10 and 10 |
+| The longest, ms | - | 48.2 and 49.2 | 24.2 and 29.0 |
+| Pictures more than 20 ms late | 742 and 737 | 225 and 220 | 191 and 189 |
+| Presented, 1% low | 40.36 and 40.73 | 47.37 and 47.49 | 49.64 and 49.82 |
+| Presented, 0.1% low | 30.73 and 32.78 | 31.79 and 31.91 | 42.85 and 43.99 |
+| Engine, 1% low | 24.05 and 24.17 | 28.27 and 28.38 | 29.17 and 29.22 |
+| Engine, 0.1% low | 19.83 and 20.65 | 20.92 and 21.05 | 24.88 and 25.95 |
+
+- The ten long ticks left with step two are 24.2 and 29.0 ms at most: the
+  report does not name them; on the desktop and the Pi the ten or nine
+  left are the ring-outs.
+
+## 13. Step three, staged: the ring-out's render on the thread (2026-12-15; built since: section 14)
+
+Asked by the owner on 2026-12-15 after section 12. 13.1 is read from the
+code; 13.2 to 13.4 are a plan and have run nowhere.
+
+### 13.1 What the ring-out does now
+
+`Music_FadeOutStop` with DIV-0173's cut (`sound_st::CutStop`) calls
+`sound::RingOutArm` in the logic: `music_seq::Stop`, and `pending` set.
+The next `Sound_Tick` runs `sound::RingOutTick`: it reads the play and
+write cursors, takes `start` (20 ms past the write cursor) and `size` (to
+the end of that half, and the other half too when the play cursor is in the
+same one: under two halves, 147,456 bytes), calls
+`music_seq::RenderTail(tail, size)` and blends the result over the ring
+from `start` (`RingBlend`). `RenderTail` renders pieces of 1,024 samples
+from the stopped synth until a piece is all zero with no voice sounding and
+no tail, or `size` is reached; the synth stays where that leaves it, and
+`Music_Pump`'s next half goes on from there (step two begins that half at
+`RenderTail`'s end).
+
+The cost is that render: every sample of the notes' release and the echo,
+0.4 to 0.8 s of them, in one tick.
+
+### 13.2 The plan
+
+**The tail is made ahead, between the stop and the tick.** The stop is in
+the logic; the tick that asks for the tail is the wait's first spin after
+it, with the frame's draw between. Nothing about the tail depends on the
+cursor but how much of it is taken.
+
+1. **At `RingOutArm`, after `Stop`: a job of a new kind.** From copies of
+   the stopped synth and of DIV-0250's tail, the thread runs `RenderTail`'s
+   own loop for the most the tick can ask (two halves) into a buffer of its
+   own, and keeps the count rendered, `T`. The seam's synth is not stepped,
+   as in step one.
+2. **`RingOutTick` does not wait.** While the job is not done it leaves
+   `pending` set and returns; a later spin reads the cursors again. `start`
+   is taken from the cursor at the spin that blends, so the 20 ms of room
+   is as it is now. (The stop's sound waits those few milliseconds more:
+   the song plays on under the fade for them, as it does now until the
+   next tick.)
+3. **At the take, `size` is known.** The bytes are the job's first `size`.
+   For the synth there are two cases:
+   - **The tail ended inside `size`** (`T` at most `size`): the job's
+     copies are the seam's synths from here on (step one's exchange). The
+     in-place loop would have rendered the same pieces and stopped at the
+     same one.
+   - **The tail is longer than `size`**: the seam's synth must stand at
+     `size`, and the job's copies stand at `T`. The seam is then **owed
+     `size` bytes**: step two's state, with nothing to write. The next job
+     renders those `size` bytes again from a second pair of copies taken
+     at the stop, unheard, then the half after; `Settle` takes the copies
+     it leaves. Every reader already calls `Settle`.
+4. **What throws the job away**: all that throws a half away (`Begin`,
+   `Release`, `FastForward`, a `Decode`). A start in the frame of the stop
+   (a battle's start) does so before any tick: the seam's synth was never
+   touched, so DIV-0250's test in `Begin` reads what it read before.
+5. **`BOF3X_MUSIC_THREAD`**: `0` and `half` render the tail in the tick, as
+   now; a new value for steps one and two alone, to compare; `check`
+   renders the tail again in the tick from a third pair of copies and
+   compares the `size` bytes, the count and the tail's flags.
+
+**Where it could differ from the tail rendered in place, and must not.**
+The job renders whole pieces of 1,024 samples; the in-place loop's last
+piece is a part of one when `size` is no multiple of 4,096 bytes. The
+first `size` bytes are the same only if a synth's `Render` of 1,024
+samples begins with what its `Render` of fewer gives, and DIV-0250's tail
+is switched off only at a piece's end. Both are read from the code as
+true and are **not measured**: the self-test's new case and `check` are
+what establish it. If it does not hold, the job renders its last piece as
+the in-place loop would for each of the sizes the tick can ask, which is
+not one size: then the plan is the "owed" case always (the job's bytes
+are not used past the last whole piece and the rest is rendered in the
+tick, at most one piece).
+
+### 13.3 The run-out
+
+`Begin`'s `StopAndRunOut` (DIV-0250, the last song stopped in an earlier
+frame) steps the chip until its voices are silent, at most ten seconds of
+samples, on the game's thread. Seen once on the Pi at 33.8 ms, and at 1.0
+ms at most on the desktop. **Measure before designing:**
+
+- which stop it follows. After a ring-out whose tail ended (13.2's first
+  case) the synth already stands at silence and the run-out has nothing to
+  do; a stop with no ring-out (`Music_Stop`, a release) leaves the notes
+  in the synth. The `D449` start line has the run-out's time; the line
+  before it in the log names the stop.
+- if it is worth a piece: the thread could run the stopped synth out
+  after any stop (the same job, nothing written), and `Begin` take the
+  copies when the job is done and the frame is a later one. What `Begin`
+  decides from the run-out is only its log line.
+
+Not part of step three unless the first measurement says the ring-out's
+job does not already cover it.
+
+### 13.4 Proof and steps
+
+1. The self-test's case 9: a fourth run with the tail made ahead on the
+   caller's thread, both cases of 13.2 step 3 (a `size` past the tail's
+   end, and one inside it that is no multiple of 4,096). The same bytes as
+   the run in place.
+2. `BOF3X_MUSIC_THREAD=check` on `genmelFlier` and `balioAndSunder_2`
+   (three and nine ring-outs on the desktop).
+3. The desktop's timing as section 11.4's (9 long ticks before; the
+   ring-outs' `D449` lines should be gone), then the Pi's as section 12's
+   (10 before, 20.6 to 37.6 ms each). The Pi's is the number that matters.
+4. Section 9's gates. The owner's ear at a cut: a scene change's stop, a
+   battle's start, the inn.
+
+## 14. Step three, as built (2026-12-15, branch `music/ring-out-thread`)
+
+### 14.1 What was built
+
+- **At the stop** (`sound::RingOutArm`, after `music_seq::Stop`):
+  `music_seq::TailAhead` copies the stopped synths and the second thread
+  runs `RenderTail`'s loop from the copies into its own buffer, for three
+  halves at most.
+- **The ring-out does not wait** (`sound::RingOutTick`): it reads the
+  cursors, works out its `size`, and asks `music_seq::TailReady(size)`.
+  If the thread has not rendered that much, the ring-out stays pending and
+  asks on a later spin of the frame's wait, from the cursors as they then
+  stand. It takes its bytes while the thread still renders past them (the
+  thread is then told to stop).
+- **`RenderTail` takes the job's bytes.** When the notes fell silent inside
+  what was asked, the job's copies become the seam's synths. When they go
+  on past it, which is every ring-out measured, the seam's synths are that
+  many bytes behind: the thread renders the part again, written nowhere,
+  and then the half after it (step two's job of a first part and a half;
+  `Settle` is what any reader of the synth calls first).
+- **A pump in between** (found by the first build, 14.2): a notification
+  taken in the tick of the ring-out makes `Music_Pump` ask for a half
+  between the stop and the ring-out. `Decode` gives it the first half of
+  the same notes, and the ring-out takes on from there. If the ring-out
+  then never comes, `Settle` renders that half on the game's thread to
+  bring the synth to it (not seen on the routes).
+- **Falls back to the render in place** when the mono setting changed,
+  when the song ended inside the notes, or with no thread.
+- **`BOF3X_MUSIC_THREAD=two`** (tooling) is steps one and two alone.
+  `=check` also renders each ring-out's notes, and a pump's half of them,
+  on the game's thread from second copies and compares.
+
+### 14.2 The first build's fault
+
+The first build made the notes for two halves and let only the ring-out
+take them. `=check` was clean on both routes, and of nine ring-outs on
+`balioAndSunder_2` seven were taken; but in one of two timing runs two
+were rendered in place after all, at 26.5 and 13.4 ms (frames 1717 and
+7873: `the pump 9.5, the ring-out 17.0`). The pump's notification had come
+in the same tick, its `Decode` threw the job away, and both rendered on the
+game's thread: worse than step two's 8.6 ms. Hence the pump's half from
+the same notes, and three halves.
+
+### 14.3 The same samples
+
+- **Self-test, case 9, a fourth run**: the ring-outs' notes made ahead (on
+  the caller's thread: none starts inside a self-test), one of 10,000
+  bytes and one of nearly two halves after a pump's half. The same
+  1,636,150 bytes as the run in place (the run is longer than section
+  11's 1,257,508: the two ring-outs and the halves after them are new in
+  all four runs).
+- **`BOF3X_MUSIC_THREAD=check`**, Windows: `genmelFlier` 432 compared in
+  five streams, `balioAndSunder_2` 1,015 in thirteen, none different,
+  rc 0. They include the three and nine ring-outs.
+- **Not reached anywhere: notes that fall silent inside what the ring-out
+  asks.** Every ring-out of the self-test and of both routes was taken in
+  part (`0 taken whole`). That branch has run nowhere.
+
+### 14.4 The numbers (the desktop, section 11.4's method, `--no-front`)
+
+`balioAndSunder_2`, two runs a side; step two's are section 11.4's:
+
+| | step two | step three |
+|---|---|---|
+| `Sound_Tick` of 3 ms or more, passes | 9 and 9 | 0 and 0 |
+| of 1 ms or more | 11 | 2 and 0 |
+| The longest, ms | 8.6 | 1.2 and 0.7 |
+| Pictures more than 20 ms late | 28 and 26 | 25 and 25 |
+| of them the music's | 2 | 0 and 0 |
+| Presented, 1% low | 53.00 and 53.11 | 52.93 and 53.13 |
+| Presented, 0.1% low | 45.52 and 45.46 | 45.22 and 45.60 |
+| Engine, 1% low | 29.63 and 29.67 | 29.64 and 29.66 |
+
+- The thread rendered a ring-out's notes in 4.8 to 9.7 ms. `Music_Start`
+  is as it was, 1.1 to 2.8 ms.
+- `genmelFlier`: long ticks 3 before, 0 after; slow pictures 13 and 13.
+- **On the desktop the lows did not move**, as section 11 expected: the
+  ring-out made no slow picture there. The measure that matters is the
+  Pi's ten ticks of 20.6 to 37.6 ms and the laptop's ten of up to 29.0
+  (sections 12 and 12.1): rerun since, 14.6.
+- Thirteen stops on the route made a job; nine ring-outs took one. The
+  other four were thrown away with no ring-out asking (the same nine
+  ring-outs as before; why those four have none was not looked at).
+
+- **Gates** (section 9's): the hosted self-test with every shadow, the
+  exe host and the moved base, each rc 0; the width, OS, TU, frame and
+  ledger censuses; the i686 and x86-64 Windows builds; the Linux x86-64
+  build in WSL with `linux_tree` and `fnptr_census`. Not run here:
+  `ast_cast_census` (CI's), `=check` on the Linux build.
+
+### 14.5 Not done
+
+- **Not heard.** The ring-out is now written when the notes are ready,
+  not in the tick after the stop: later by the thread's render (under
+  10 ms here; it would be 20 to 40 ms on the Pi), from the cursors as
+  they then stand. How many spins a ring-out waited was not counted.
+- Android; the window in
+  front.
+- Section 13.3's run-out (33.8 ms once on the Pi): not measured, not
+  touched.
+- The branch of 14.3 that no run reached.
+
+### 14.6 The Pi's and the laptop's reruns, and the wait they found (2026-12-15)
+
+Both are **their sessions' reports**, on `be9bf96b`, by the methods of
+sections 12 and 12.1; their logs (`~/bof3x-runs/mt3/` on the Pi,
+`~/bof3x-runs/mr1215/` on the laptop) were not read here.
+
+`balioAndSunder_2`, two runs a side, `=two` against step three:
+
+| | Pi, `=two` | Pi, step three | laptop, `=two` | laptop, step three |
+|---|---|---|---|---|
+| Ring-out ticks | 10 and 10, 19.6 to 59.6 ms | 0 and 0 | 10 and 10, 8.3 to 29.0 ms | 0 and 0 |
+| Other ticks of 3 ms or more | 1 and 3 | 2 and 1 (4.2 ms at most) | 1 and 0 | 0 and 0 |
+| **Frame 1719's logic, ms** | 8.5 | **46.1 and 47.0** | 3.08 | **27.1 and 26.9** |
+| **Frame 6653's logic, ms** | 13.9 | **33.0 and 32.3** | 5.19 | **15.7 and 15.8** |
+| Presented, 1% low | 31.96 and 31.75 | 31.98 and 31.89 | 49.76 and 49.89 | 49.68 and 49.70 |
+| Presented, 0.1% low | 18.33 and 18.42 | 18.20 and 18.27 | 43.85 and 44.47 | 42.46 and 42.88 |
+
+- `=check`: the Pi 428 compared on `genmelFlier` and 1,493 on
+  `balioAndSunder_2`, the laptop 429 on `genmelFlier`, none different. No
+  ring-out was taken whole on either.
+- **Step three had put a wait into two frames.** After a ring-out took its
+  bytes, the thread rendered the same part again, unheard, to bring the
+  seam's synth to it; or a pump's half had been taken and the ring-out had
+  not come, and the game's thread rendered that half itself to the same
+  end (the Pi's frame 1719: 73,728 bytes, 43 ms). The song released a frame
+  or two after its stop met that in `Settle`, for a synth whose notes
+  nobody would hear again. The desktop's thread was done by then, so its
+  runs did not show it.
+
+**The fix.**
+
+- `TailAbandon`, at `Quiesce` and `Release`: what the thread still does for
+  a cut song's notes is cancelled, and the synth stays where it stands.
+  The next start runs the notes left out to silence, as DIV-0250 does for
+  any song stopped in an earlier frame. Not in the frame of the stop
+  itself, where the start keeps the notes as its tail.
+- `Stop` of a song already stopped returns at once while the thread is
+  owed such a part. `Music_Stop` at the end of the fade reaches it just
+  before the release, and waited there first: with the release alone
+  changed, no run-out was logged at any start, so the wait was still paid.
+- A log line, `D449 Music_Release waited N ms for the second thread`, at 3
+  ms or more: no line covered this wait.
+
+**Proof.** Case 9 has a release right after a ring-out, with the second
+stop between them: the next song's bytes are those of a run where no
+ring-out was rendered (2,078,530 bytes, the same in all four runs).
+`=check` on Windows: `genmelFlier` 430 in five streams, `balioAndSunder_2`
+1,011 in thirteen, none different. Section 14.4's gates again, the same
+result.
+
+**What it costs, on the desktop** (two runs): the run-out is now real at
+four starts, 8,379 to 16,758 samples, 1.1 to 2.2 ms of the start's frame
+(frames 837, 1112, 2809 and 15398; 0.0 before). No `Sound_Tick` of 3 ms or
+more; 31 and 31 slow pictures (24 and 23 the in-between's build, 6 and 7
+the logic's, where 14.4's runs had 20 and 4); presented 1% low 52.71 and
+52.58, 0.1% low 44.79 and 44.57, a little under 14.4's. At the Pi's rate
+for a run-out (33.8 ms for 65,709 samples) those would be 4 to 9 ms there,
+in place of the 19 and 38 ms added: an estimate, which the Pi's run bears
+out.
+
+**The Pi's run of the fix** (its session's report, `e9259ca6`, the method
+of its last; logs in its `~/bof3x-runs/mt4/`, not read here),
+`balioAndSunder_2`, two runs:
+
+| Logic, ms | `=two` | before the fix | the fix |
+|---|---|---|---|
+| Frame 1719 | 8.5 | 46.1 and 47.0 | 16.6 and 14.8 |
+| Frame 6653 | 13.9 | 33.0 and 32.3 | 20.9 and 21.2 |
+
+- The 6 to 8 ms still over `=two` are the run-out, now in `Music_Start`:
+  4.7 to 6.8 ms at seven starts, 8,379 to 11,907 samples. Those starts
+  take 10.5 to 15.4 ms.
+- No `Music_Release waited` line in three runs.
+- `Sound_Tick` of 3 ms or more: 6 and 4, the longest 4.3 ms. Three of the
+  ten are ring-outs, of 3.1 to 3.3 ms, where the first build had none.
+- The thread's longest render of a ring-out's notes is 59.4 and 60.2 ms,
+  where it was about 40; why was not looked at. None was taken whole.
+- Presented 1% low 31.98 and 32.02, 0.1% low 18.33 and 18.37: as before.
+- `=check`: 1,489 compared in 17 streams, none different.
+
+**The laptop's run of the fix** (its session's report, `e9259ca6`, the
+method of its last; logs in its `~/bof3x-runs/mf1215/`, not read here),
+`balioAndSunder_2`, two runs:
+
+| Logic, ms | `=two` | before the fix | the fix |
+|---|---|---|---|
+| Frame 1719 | 3.08 | 27.1 and 26.9 | 5.35 and 5.30 |
+| Frame 6653 | 5.19 | 15.7 and 15.8 | 6.96 and 7.39 |
+
+- No `Music_Release waited` line and no `Sound_Tick` of 3 ms or more. The
+  run-outs at nine starts are 1.9 to 3.5 ms; track 077's at frame 21386 is
+  11.8, as before step three.
+- Presented 1% low 49.63 and 49.69, 0.1% low 43.06 and 43.81, where
+  `=two` had 43.85 and 44.47. Slow pictures 199 and 201, where the first
+  build had 188 and 194 and `=two` 189 and 188: about ten more, not looked
+  into.
+- `=check` on `genmelFlier`: 429 compared, none different.
+
+**Section 13.3's run-out, as the Pi's session read it:** track 049's start
+at frame 21386 runs out track 077, released 291 frames earlier (65,709
+samples, 33.7 to 34.0 ms, with and without step three). Not touched.
+
+### 14.7 A scratchy sound the owner heard, and the mix's clipping (2026-12-15)
+
+The owner heard the sound go "scratchy" at times in one desktop run
+(`balioAndSunder_2`, step three with the release's half of 14.6's fix),
+less of it in the next two playthroughs, and one full drop-out that was
+the wireless headset's, then near the end of its range. The owner takes
+the headset to be a likely cause. That run was not recorded.
+
+Two later runs were, with `BOF3X_MIX_PCM`, the thread on (14.6's build) and
+off:
+
+- **No harshness of the thread's.** The energy in the high frequencies has
+  the same median in every song but for a few per cent. Aligned at their
+  Plays, the songs that start from their top at frames 735, 837, 6269, 7873
+  and 10932 are the same to within 0 to 10 per cent over their first 1.2 s,
+  with the effects over them.
+- **Clicks** (the strongest class of the search): 4 on, 1 off. Four of the
+  five stand where the old buffer is cut as a new song starts: 37.1 s in
+  both captures, 30.9 and 404.3 s only with the thread on. How loud such a
+  cut is depends on where in the wave it falls. The last, 51.5 s, is 291 ms into a battle's song, where the
+  battle's effects begin: likely an effect cut, not confirmed.
+- **The mix clips, on and off alike:** 40 and 41 bursts in 12 minutes, up
+  to 5.6 ms long, at the same moments (heaviest at 75 to 105 s, 210 to 213
+  s and 493 to 510 s). Music and effects together pass the 16-bit range
+  and `RenderLocked` cuts them off. Whether it can be heard, and whether
+  the 2001 port's DirectSound or the PlayStation did the same there, is not
+  measured. Nothing was changed for it.
+- A capture of the mix cannot show a fault after it: the device, Windows,
+  a headset.
+
+### 14.8 The pictures still late on the desktop (a lead, not followed)
+
+Of 14.4's 25 slow pictures 20 are the in-between's build, at nearly the
+same frames in every run (215, 539, 737, 7874, 10933 and about a dozen
+smaller), many one or two frames after a file load. The first use of new
+textures is a guess. The owner wants it in a session of its own.

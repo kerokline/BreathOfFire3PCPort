@@ -119,6 +119,22 @@ void Quiesce();
 // comes a frame after the start; the cursor needs 0.418 s to reach the half).
 bool HalfReady();
 
+// Step three (docs/music-thread-round.md section 13), with the thread on and
+// not under BOF3X_MUSIC_THREAD=half or two. TailAhead, after the Stop of a
+// song whose notes the ring-out will ask for: RenderTail's loop is begun on
+// the second thread, from copies of the stopped synths, for the most a tick
+// asks and a half Music_Pump may ask before it (three halves). TailReady is
+// false until it has `size` bytes more than were taken: the ring-out then
+// asks on a later spin, and takes its bytes while the thread still renders
+// past them. A Decode of half the ring before the ring-out comes (a
+// notification in its tick) is given the first half of the same notes.
+// RenderTail takes the job's bytes - and its copies as
+// the seam's synths when the notes ended inside what was asked; when they go
+// on past it, the seam's synths stand that much behind until the thread has
+// rendered the part again, unheard (the first half's state, above).
+void TailAhead();
+bool TailReady(unsigned size);
+
 // The music's resume after a battle (DIV-0092, docs/music-seq-engine.md
 // section 8). Fold: `heard`, a sample of the synth's stream since Begin, as
 // the same point of the song inside its first pass and first loop: past the
