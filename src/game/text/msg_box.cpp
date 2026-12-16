@@ -155,7 +155,30 @@ constexpr unsigned kInstantGlyphsPerFrame = 1024;
 // Fast. Reset with the box.
 unsigned g_instant_page = 0;
 
+// DIV-0265, Auto Text: the frames the prompt on screen has waited. The
+// printer zeroes it as it takes a stop code that leads to one (0x00, 0x02,
+// 0x14). kAutoTextHeld: the player cancelled a choice list to read the
+// question again, so its arrow waits for a press.
+constexpr int kAutoTextHeld = -1;
+int g_auto_waited = 0;
+
+// One frame of a prompt: whether Auto Text takes it now.
+bool AutoTextDue() {
+    if (g_auto_text == AutoText::kOff || g_auto_waited == kAutoTextHeld) return false;
+    return static_cast<unsigned>(++g_auto_waited) > kAutoTextFrames[static_cast<int>(g_auto_text)];
+}
+
+// The mark in the box while Auto Text is on: the 8 x 8 font, at the right end
+// of the line under the third row, clear of the page arrow's usual place.
+constexpr int kAutoMarkDx = 155, kAutoMarkDy = 40;
+void DrawAutoMark() {
+    Text_DrawFont8(MsgBox_LineX + kAutoMarkDx, static_cast<int>(Msgbox_OriginY) + kAutoMarkDy, 0,
+                   reinterpret_cast<const unsigned char*>("AUTO"));
+}
+
 }  // namespace
+
+void AutoText_Restart() { g_auto_waited = 0; }
 
 }  // namespace msgbox
 
@@ -382,7 +405,10 @@ extern "C" unsigned char __cdecl MsgBox_FrameTask(void) {
     Msgbox_OriginY = static_cast<unsigned>(y + 6);
     msgbox::g.dispatch();
     msgbox::g.effect_task();
-    if ((B(kFlags) & 4) == 0) msgbox::g.step();
+    if ((B(kFlags) & 4) == 0) {
+        msgbox::g.step();
+        if (g_auto_text != AutoText::kOff) DrawAutoMark();   // DIV-0265
+    }
     return static_cast<unsigned char>((static_cast<unsigned char>(~B(kFlags)) >> 1) & 1);
 }
 
@@ -699,10 +725,12 @@ extern "C" void __cdecl MsgBox_StatePrint(void) {
                 }
                 again = false;
                 SetB(kState, 2);
+                AutoText_Restart();   // DIV-0265
                 break;
             case 0x02:
                 again = false;
                 SetB(kState, 3);
+                AutoText_Restart();   // DIV-0265
                 break;
             case 0x03: {
                 SetB(kFlags, B(kFlags) | 1u);
@@ -798,6 +826,7 @@ extern "C" void __cdecl MsgBox_StatePrint(void) {
                 const auto column = static_cast<unsigned char>(at[0] >> 4);
                 MenuWindows_ListSet = column;
                 SetB(kState, column == 0 ? 5 : 4);
+                AutoText_Restart();   // DIV-0265: state 4's first entry is the arrow
                 break;
             }
             case 0x16: {
@@ -869,9 +898,10 @@ extern "C" void __cdecl MsgBox_State2(void) { Call(msgbox::g.sub2, 2, ItemUse_Su
 
 // original 0x497EE0. Any button pressed - or either kept flag 0x40 / 0x80
 // still set - closes window 0 and holds the printer (flag 4).
+// DIVERGENCE DIV-0265: so does Auto Text, when the prompt has waited its frames.
 extern "C" void __cdecl MsgBox_State2Press(void) {
     auto* const win0 = rv::As<records::WindowRecord>(msgbox::At(::bof3::Img(WindowRecords_addr)) + 0 * sizeof(records::WindowRecord));
-    if (Input_Pressed == 0 && (B(kFlags) & 0xC0) == 0) return;
+    if (Input_Pressed == 0 && (B(kFlags) & 0xC0) == 0 && !AutoTextDue()) return;
     rv::Store<unsigned>(win0->state, win0->state + 1);
     const auto next = static_cast<unsigned char>(ItemUse_SubState + 1);
     SetB(kFlags, B(kFlags) | 4u);
@@ -892,6 +922,7 @@ extern "C" void __cdecl MsgBox_State3(void) { Call(msgbox::g.sub3, 2, ItemUse_Su
 // arrow under the box every frame (0x498D20 shows it only while bit 5 of the
 // frame counter is set - it blinks), and moves on once a button is pressed or
 // the kept flag 0x40 is set.
+// DIVERGENCE DIV-0265: or Auto Text's frames are over.
 //
 // As the original has it: the colour nibble 0x7DEE58 is zeroed on the way
 // out; the arrow's x is (window 0's row byte >> 1) + the box line start - 14
@@ -899,7 +930,7 @@ extern "C" void __cdecl MsgBox_State3(void) { Call(msgbox::g.sub3, 2, ItemUse_Su
 // 16 bits (movsx word at 0x498D7C), so the stale halves the original's
 // registers carry there cannot be observed.
 extern "C" void __cdecl MsgBox_State3Arrow(void) {
-    if (Input_Pressed != 0 || (B(kFlags) & 0x40) != 0) {
+    if (Input_Pressed != 0 || (B(kFlags) & 0x40) != 0 || AutoTextDue()) {
         const auto next = static_cast<unsigned char>(ItemUse_SubState + 1);
         ItemUse_ColorHigh = 0;
         ItemUse_SubState = next;
@@ -1008,6 +1039,7 @@ extern "C" void __cdecl MsgBox_ChoiceWaitShut(void) {
     if (win0->state != 2) return;
     SetW(kFlags, W(kFlags) ^ 4u);
     ItemUse_SubState = 0;
+    g_auto_waited = kAutoTextHeld;   // DIV-0265: back to the question by the player's cancel
 }
 
 // original 0x4981C0 (PSX 0x80151494): MsgBox_State4's entry 5. After the

@@ -45,10 +45,10 @@ last instruction (the two inline jump tables included in their owner's), not
 | `0x497B30` | `MsgBox_StatePrint` | 0x301 + 0x5C table | `0x8015096C` | 351 | state 0: eats codes, sets the per-character delay |
 | `0x497E90` | `MsgBox_StateDelay` | 0x16 | | | state 1: counts that delay down |
 | `0x497EB0` | `MsgBox_State2` | 0x22 | | | state 2, two entries |
-| `0x497EE0` | `MsgBox_State2Press` | 0x33 | | | a button (or a kept flag) closes window 0 |
+| `0x497EE0` | `MsgBox_State2Press` | 0x33 | | | a button (or a kept flag, or Auto Text's wait, DIV-0265) closes window 0 |
 | `0x497F20` | `MsgBox_State2Closed` | 0x11 | | 144 | window 0 at 4 -> flag 2, "the box is done" |
 | `0x497F40` | `MsgBox_State3` | 0x22 | | | state 3, two entries |
-| `0x497F70` | `MsgBox_State3Arrow` | 0x57 | | | the blinking "more" arrow; a button moves on |
+| `0x497F70` | `MsgBox_State3Arrow` | 0x57 | | | the blinking "more" arrow; a button moves on, or Auto Text's wait (DIV-0265) |
 | `0x497FD0` | `MsgBox_State3Step` | 0x76 | | | seven rows of scroll, then re-open or restart |
 | `0x498050` | `MsgBox_State4` | 0x52 | | | state 4, a choice list, eight entries |
 | `0x4980B0` | `MsgBox_ChoiceOpen` | 0x35 | | | claims window 1 kind 1 |

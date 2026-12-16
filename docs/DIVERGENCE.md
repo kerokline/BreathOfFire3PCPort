@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 264 entries, DIV-0001..0264, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 265 entries, DIV-0001..0265, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -20474,3 +20474,62 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - the levels are the sound buffers' and the synth's, not the game's memory
+
+### Auto Text: a text box goes on by itself
+
+- **ID:** DIV-0265
+- **Date:** 2026-12-16
+- **Subsystem:** the field and story message box (`MsgBox_State2Press`
+  `0x497EE0`, `MsgBox_State3Arrow` `0x497F70`; the wait's start in
+  `MsgBox_StatePrint` `0x497B30`, its hold in `MsgBox_ChoiceWaitShut`
+  `0x4981A0`; the mark in `MsgBox_FrameTask` `0x4977F0`, all in
+  `src/game/text/msg_box.cpp`; the setting in `src/game/text/msgbox.cpp`)
+- **Tier:** Extension - a player's option the original does not have
+- **Original behaviour:** the box waits for a press in three places: the
+  end of a message (code `0x00`), a page break (`0x02`) and the arrow before
+  a choice list (`0x14` with a column). A script that wants a box to close
+  by itself says so with `0x16 nn`, which waits `nn` frames and reads no
+  button (the opening's Gary and Mogu; 277 of the 11,521 area messages of
+  the US text, most with 16 to 96).
+- **New behaviour:** with the option on, each of the three waits ends by
+  itself after 48 (Slow), 32 (Medium) or 16 (Fast) frames, 30 a second, the
+  same for a short page and a long one (the owner's numbers, 2026-12-16). A
+  press still goes on at once.
+  - A choice is never answered: only the arrow before its list is passed.
+    After the player cancels a list to read the question again, that arrow
+    waits for a press.
+  - The printer, and the pacing floor of DIV-0158, come first: the wait
+    starts when the prompt does. `0x16`'s own closes are as before. A timed
+    close that the reading row turned into a stop (DIV-0155) is a message's
+    end like any other, so Auto Text passes it.
+  - Battle messages do not use this box and are as before.
+  - While it is on the box shows the word AUTO in its lower right corner.
+  - The launcher's Mods, Extras has the list "Auto text"; the Config
+    screen's QoL page has the row Auto Text (DIV-0258), written to
+    `bof3x.ini`; the function key F2 (DIV-0240's table, `auto_text`) turns it
+    off, or on at the speed it last had (Medium if none), and writes nothing.
+    An older ini that has F2 on another action keeps it there.
+- **Rationale:** a request for a text mode that needs no button. The waits
+  are in the two functions that test for the press, not in the script's
+  bytes: `0x00` also ends an inserted name and a choice's option, and `0x16`
+  in a page break's place would close the box with its other pages unread.
+- **Also in the PSX version?** No such option. The same three waits.
+- **Verification:** 2026-12-16, `en-US`, the 32-bit build, the exe host. The
+  box's state peeked each frame on the `liftScene` save: each prompt held 49,
+  33 and 17 frames (the frame that ends it counted) at Slow, Medium and
+  Fast. Area 99's lift scene (D357) played from the save on Auto Text Fast
+  with Faster text on, no button pressed: counter 0 from 0 to `0x2D`.
+  `fairyVillage`'s Yes / No stood 430 frames unanswered; the camp's list
+  opened by itself, and after a cancel its question stood 242 frames until a
+  press. F2 on, off and on in the scene, the QoL row and the AUTO mark seen
+  in captures, on the 64-bit build too. `tools/fkeys_host` and `tools/launcher_host`'s `config_tests`
+  pass. **Not checked:** the shops, the original Chinese text and the wide
+  pictures; no chapter was played through with it on.
+- **Reversible?** Off by default; `auto_text=off`.
+- **Switch:** ini:auto_text=off
+- **Default:** off
+- **Player:** yes - a launcher key (`src/launcher/config.cpp`)
+- **Toward:** none - no release has such a mode
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the setting and the wait are the DLL's own

@@ -455,10 +455,12 @@ key the pause has (DIV-0038).
 ### 7.2 What it does now
 
 - **One table** (`src/input/function_keys.h`), shared by the launcher and
-  the DLL: nine actions - code names `speed`, `reading_rows`, `quick_menu`,
+  the DLL: ten actions - code names `speed`, `auto_text`, `reading_rows`, `quick_menu`,
   `quicksave`, `quickload`, `window`, `pause`, `picture`, `save_write` - each
   with one key and one pad input, either of them none. Defaults: the keys
-  above, no pad input.
+  above and F2 for `auto_text` (Auto Text on or off, DIV-0265, 2026-12-16;
+  last in `kFnOrder`, so an action that an older ini has on F2 keeps it), no
+  pad input.
 - **Escape always pauses** (2026-12-16), beside the pause's own key and
   whatever the table holds (`FnActionOfKey`). It is no game button's key: the
   default table of section 1 gives it to cross, and both the launcher

@@ -590,6 +590,11 @@ void WinGame_Action(int act, bool repeat) {
         MsgBox_ReadingRowKey(repeat);
         return;
     }
+    // DIVERGENCE DIV-0265: Auto Text on or off (F2 by default).
+    if (Is(FnAction::kAutoText)) {
+        MsgBox_AutoTextKey(repeat);
+        return;
+    }
     if (Is(FnAction::kQuicksave)) {
         if (!repeat) bof3::Snapshot_RequestTake();
         return;
