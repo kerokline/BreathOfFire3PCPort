@@ -10,7 +10,7 @@
 
 namespace bof3::code_names {
 
-constexpr int kCount = 108;
+constexpr int kCount = 109;
 constexpr const char* kNames[kCount] = {
     "ApplyMatrixLVExact",
     "Area135MarkerPlaced",
@@ -88,6 +88,7 @@ constexpr const char* kNames[kCount] = {
     "PadReset",
     "PauseText",
     "PixelRoom",
+    "PsxSoundLevels",
     "QuadFarEdge",
     "SaveCameFrom",
     "SaveLists",

@@ -294,7 +294,9 @@ extern "C" void __cdecl Sound_Shutdown() {
 // device (Snd_LoadBank's voice entries); 0 when there is none.
 extern "C" void* __cdecl SndBuf_FromWave(const unsigned char* wave) {
     if (!Snd_Device) return nullptr;
-    return sound::g.sndbuf_create(wave);
+    void* const buffer = sound::g.sndbuf_create(wave);
+    sound_sp::PutBase(buffer, sound_sp::EffectBase());  // DIV-0264
+    return buffer;
 }
 
 // original 0x5A69E0: a static DirectSound buffer holding a RIFF WAVE's data:
@@ -450,6 +452,12 @@ namespace {
 // result is rounded to 53 bits: one double operation each, in this order. No
 // NaN is made here (the constants are finite and not zero), and _ftol gives
 // 0 for any NaN.
+// DIV-0264: `base` on top, not under DirectSound's -10000 (0: the original's).
+std::uint32_t Under(std::uint32_t hundredths, std::int32_t base) {
+    if (base == 0) return hundredths;
+    const std::int32_t v = static_cast<std::int32_t>(hundredths) + base;
+    return static_cast<std::uint32_t>(v < -10000 ? -10000 : v);
+}
 std::uint32_t Hundredths(double level) {
     const double inverse = static_cast<double>(*Wide(const float*, static_cast<std::uint32_t>(sound::kInverse127At)));
     const double scale = static_cast<double>(*Wide(const float*, static_cast<std::uint32_t>(sound::k10000At)));
@@ -469,7 +477,7 @@ std::uint32_t Hundredths(double level) {
 // (DSERR_INVALIDPARAM) and the original does not look at.
 extern "C" void __cdecl SndBuf_SetVolume(void* buffer, int level) {
     if (buffer == nullptr) return;
-    sound::Method<ComValue>(buffer, sound::kSetVolume)(buffer, Hundredths(static_cast<double>(level)));   // fild m32: exact
+    sound::Method<ComValue>(buffer, sound::kSetVolume)(buffer, Under(Hundredths(static_cast<double>(level)), sound_sp::EffectBase()));   // fild m32: exact
 }
 
 // original 0x5A6C90: SndBuf_Stop, then Release.
@@ -754,7 +762,7 @@ extern "C" void __cdecl Music_SetVolume(float volume) {
         return;
     }
     // fld m32: a signalling NaN comes in quiet, as the conversion to double makes it; _ftol gives 0 for either.
-    sound::Method<ComValue>(buffer, kSetVolume)(buffer, Hundredths(static_cast<double>(volume)));
+    sound::Method<ComValue>(buffer, kSetVolume)(buffer, Under(Hundredths(static_cast<double>(volume)), sound_sp::Mp3Base()));
 }
 
 // The two entries whose originals read the ecx their caller left: each passes
@@ -911,6 +919,7 @@ extern "C" void __cdecl SndStream_Play(const unsigned char* wave) {
     void* const buffer = battle_items::g.create_from_wave(wave);
     StreamBuffer() = buffer;
     if (buffer == nullptr) return;
+    sound_sp::PutBase(buffer, sound_sp::VoiceBase());  // DIV-0264
     MethodBattleItems<std::int32_t (__stdcall*)(void*, std::uint32_t)>(buffer, 0x34)(buffer, 0);
     void* b = StreamBuffer();
     if (MethodBattleItems<std::int32_t (__stdcall*)(void*, std::uint32_t, std::uint32_t, std::uint32_t)>(b, 0x30)(b, 0, 0, 0) != kBufferLostBattleItems)

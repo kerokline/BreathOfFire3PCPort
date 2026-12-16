@@ -45,10 +45,15 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
 
 ## Pick up here
 
+- **The PlayStation's sound levels are built (DIV-0264, D450; 2026-12-15, branch `sound/psx-levels`, on top of
+  PR 382's):** effects 8.5 dB down, songs at sequence volume 97, MP3s and voice lines to match, switch
+  `PsxSoundLevels`, on by default. The route `balioAndSunder_2` no longer clips, and the owner hears it as the
+  PlayStation's. Owed: an ear on a sound with a place (DIV-0171's, now up to 8.5 dB over a flat one; a spell or
+  the faerie village), on the voice lines, on the MP3 path, and on whether a movie is now too loud.
 - **The music's synthesis on its own thread: steps one and two are in `main` (PR 377, 2026-12-15); step three,
   the ring-out's notes rendered on the thread, is PR 382, branch `music/ring-out-thread` (section 14): no ring-out
   tick is left on the desktop, the Pi or the laptop. Its last fix (14.6) is borne out by the Pi's and the laptop's runs. Owed: the owner's ear and eye, Android, and the Pi's one run-out of 33.8 ms.
-  Leads left there: the mix clips about 40 times in that route, thread on or off (14.7), and 20 of the desktop's
+  A lead left there: 20 of the desktop's
   last 25 late pictures are slow in-between builds at the same frames every run (14.8, a session of its own).** [`music-thread-round.md`](music-thread-round.md) section 9 is the record: the ring's
   next half is rendered ahead on a second thread from copies of the synth (the seam's synth still stands at the
   ring's count, so nothing that reads it changed), `BOF3X_MUSIC_THREAD=0` is the pump as it was and `=check` renders

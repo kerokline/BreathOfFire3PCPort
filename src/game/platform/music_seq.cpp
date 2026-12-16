@@ -23,6 +23,7 @@
 #include "game/dat_cache.h"
 #include "game/music_resume.h"
 #include "game/sound_callees.h"
+#include "game/sound_sp.h"
 #include "hook/detour.h"
 #include "hook/log.h"
 #include "os/event.h"
@@ -864,7 +865,7 @@ void Begin() {
     // The game's fades act on the DirectSound buffer (Level), not here: the
     // ring renders 0.4 to 0.8 s ahead of what is heard.
     g_s.synth->Play(*g_s.song, 1, 1);
-    g_s.synth->SetVolume(127, 127);
+    g_s.synth->SetVolume(sound_sp::SongVolume(), sound_sp::SongVolume());  // DIV-0264: 97
     g_s.active = true;
     g_cost.begin_ms += MsSince(t0);
     bof3::Log("DIV-0087    track %03u from the cache: %s\\%03u.DAT, bank %s, %s", g_s.track, g_s.song_from.c_str(),
@@ -1082,7 +1083,7 @@ void PreparedRun() {
     p.synth->LoadBank(p.bank);
     p.synth->SetMono(p.mono);
     p.synth->Play(p.song, 1, 1);
-    p.synth->SetVolume(127, 127);
+    p.synth->SetVolume(sound_sp::SongVolume(), sound_sp::SongVolume());  // DIV-0264
     std::uint32_t left = p.sample;
     bool reached = true;
     do {

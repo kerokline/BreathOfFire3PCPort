@@ -489,6 +489,14 @@ which plays no effect. Left for the owner and the next session: read
 `SsUtKeyOnV` and the handlers' volume, then decide whether the effects move to
 the model (`owner-review.md` has no call for it yet).
 
+**Read since (2026-12-15, DIV-0264):** the volume and the pan of the two
+lists above are **not** lost by the port. `SE_Play` sets both sides of every
+voice of a cue with the pan flag to `0x17FF` after the key-on, over what the
+tone's volume and pan gave, and 10,534 of the 10,536 words are such cues. So
+a flat effect is centred, 8.5 dB under full, whatever its tone says; what
+the port lost was that one level. The reverb, the loop's release and the
+priority rule stand as written.
+
 ### 10.1 Two readings for whoever moves the effects onto the model (2026-10-21, static)
 
 - **A short program table (Capcom's, every PSX release).** `SE_CueSetup_Bank*`

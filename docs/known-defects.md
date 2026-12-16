@@ -12431,3 +12431,22 @@ from copies of the synth ([`music-thread-round.md`](music-thread-round.md)
   measured.
 - **Not measured:** with the window in front, on the Linux machines, on
   Android. Not seen by the owner.
+
+## D450 — The port plays every sound at full level: the effects stand too loud against the music, and the mix clips (the port's, and ours for the songs; found and fixed 2026-12-15)
+
+**What:** the PlayStation plays an effect 8.5 dB under full, a song 4.7 and
+a CD voice line 1.2; the port plays effects, MP3s and voice lines at full,
+and our synth played its songs at 127. Nina's theme (track 085) reaches the
+limit alone, and an effect over it passes it by about 4 dB.
+
+**Measured:** 2,283 samples at the limit in 106 bursts over the route
+`balioAndSunder_2` (728 s); none with the fix. A mix made outside the game
+from the song and the effects' own waves gives the capture's clipped
+samples (342 and 342 at one moment, 93 and 92 at another).
+
+**Heard:** the owner found the effects too loud in the scene where Nina
+unlocks a door over her theme. The crackling the owner first reported was
+the wireless headset at the end of its range: reproduced by walking away
+from the PC ([`music-thread-round.md`](music-thread-round.md) 14.7).
+
+**The fix:** DIV-0264, the PlayStation's levels.

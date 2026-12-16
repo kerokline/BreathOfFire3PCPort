@@ -13,6 +13,9 @@
 //     level (op BC, the scenario's three) play at it, and the ones gated by
 //     distance (ops BD and D1) play only near their object, quieter further.
 //
+//   DIVERGENCE DIV-0264 (switch PsxSoundLevels): the effects, the songs, the
+//     voice lines and the MP3s at the levels the PlayStation gives them.
+//
 // Each switch is a byte, 0 at build and during every module's self-test,
 // flipped by Arm() through bof3::PatchBytes after this module's own
 // self-test (BOF3X_SHADOW=sound_sp); BOF3X_ORIGINAL=<switch> keeps the PC's.
@@ -25,6 +28,23 @@ namespace sound_sp {
 extern std::uint8_t g_b8;        // DIV-0170
 extern std::uint8_t g_position;  // DIV-0171
 extern std::uint8_t g_level;     // DIV-0172
+extern std::uint8_t g_psx;       // DIV-0264
+
+// DIV-0264: the levels, in hundredths of a decibel under full, 0 with the
+// switch off.
+//   Effect  a bank's buffer: SE_Play's SsUtSetDetVVol(0x17FF, 0x17FF) of a
+//           full 0x3FFF, which 10,534 of the JP disc's 10,536 cue words get.
+//   Voice   CD audio at SsSetSerialVol(SS_SERIAL_A, 110, 110): 28,380 of 32,768.
+//   Mp3     the PC's MP3s against our synth at sequence volume 97: 1.56 dB
+//           louder, the median of 23 songs (quartiles 1.5 and 1.7).
+inline std::int32_t EffectBase() { return g_psx ? -852 : 0; }
+inline std::int32_t VoiceBase() { return g_psx ? -125 : 0; }
+inline std::int32_t Mp3Base() { return g_psx ? -156 : 0; }
+// The sequence volume a song plays at: Music_Play's crescendo to 100 ends at
+// 97 (libsnd-reading.md 5.1); 127 with the switch off.
+inline int SongVolume() { return g_psx ? 97 : 127; }
+// `base` put on a buffer just made; nothing at 0, as the port makes no call.
+void PutBase(void* buffer, std::int32_t base);
 
 // DIV-0170: op B8 b1 b2 b3 (MoveScript_GroupB 0x577280, where the PC calls
 // Port_DroppedCall 0x4DF820 with b2).
@@ -58,7 +78,7 @@ void PlayNear(unsigned short id, unsigned index);
 bool Routed();
 
 // After every module's self-test (inject_all.cpp): this module's own
-// (BOF3X_SHADOW=sound_sp), then the three switches.
+// (BOF3X_SHADOW=sound_sp), then the four switches.
 void Arm();
 
 }  // namespace sound_sp

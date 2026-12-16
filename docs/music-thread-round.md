@@ -1126,6 +1126,12 @@ off:
 - A capture of the mix cannot show a fault after it: the device, Windows,
   a headset.
 
+**Closed the same day.** The owner made the crackling again by walking to
+the far end of the house: it is the headset's connection. The clipping is
+real and its own fault, D450: the effects and the songs played above the
+PlayStation's levels. DIV-0264 gives them those, and the route no longer
+clips.
+
 ### 14.8 The pictures still late on the desktop (a lead, not followed)
 
 Of 14.4's 25 slow pictures 20 are the in-between's build, at nearly the
