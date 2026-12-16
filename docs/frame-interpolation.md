@@ -788,6 +788,61 @@ ear and the WAV A/B stay owed (IDEAS I68).
     Seen once, in play, on the build before the rule. Where to start if it
     comes back: a recording of the moment (`BOF3X_RECORD`), then the same
     spot with `interp=0` and with `screen=clean`.
+24. **The party jumps for one in-between as a battle ends** - *fixed
+    2026-12-16* (the owner: Rei "jumps" with smooth motion on, a quicksave
+    at the spot). The first case of item 20's "worst case not looked for":
+    the object rule 0 pairs by is a slot, and the slot changed figures.
+
+    **Replayed from the quicksave.** A recipe of `key f7` (the newest
+    quicksave, `BISLPS10.DAT`), circle after 60 frames, 360 frames more, on
+    a copy of the owner's install (their `bof3x.ini`, their build;
+    `--new-game-screens`, or the load is refused as "other settings",
+    since `input_run.py` turns those screens off by default). Restored at
+    Frame_Counter 1866: the victory window (1900), "You found 15 zenny"
+    (1930), the circle, the field. `BOF3X_INTERP_DUMP_EVERY=2` (1 is read
+    as the default 100); `tools/interp_holes.py --every 2 --min 20` flagged
+    one triple of 109, Frame_Counter 1958: 2,358 px in x 520..686, y
+    240..422, the party drawn up and right of both its frames and Rei's
+    tail drawn long. The same frame on a second run.
+
+    **The decision log** (`BOF3X_INTERP_DEBUG=1956-1960`): at 1958 the view
+    is still (every map item d 0) and the three figures stand where they
+    stood, to the tenth of a pixel, but the three party records
+    `0x802D40`, `0x802E8C`, `0x802FD8` (stride 0x14C, `symbols.toml`'s party
+    records) have each taken the next one's figure: (478.7, 359.3) is
+    `0x802E8C` at 1957 and `0x802D40` at 1958, (417.7, 399.3) `0x802FD8` then
+    `0x802E8C`, (353.8, 431.0) `0x802D40` then `0x802FD8`. Rule 0 moved two
+    of them by their records' steps, (61.0, -40.0) and (63.9, -31.7), under
+    the 96 px cap; the third had no kept draw left (`ident 3`,
+    `unmatched 1`). The battle and the field keep the party in those
+    records in their own orders, and the game writes them again as the
+    battle ends (the owner, 2026-12-16: the PSX keeps the battle party and
+    the field party apart for the overlays). The writing code is not read.
+
+    **The rule.** Before rule 0, an object is *relabelled* when it left its
+    place, another named object stood last frame where it stands now, and
+    another named object stands now where it stood (within 0.5 target px:
+    a place the game gives again is the same float). A relabelled object's
+    draw goes to the look rules, and its kept draw stays a candidate for
+    them. A walk's followers trail the leader by many frames, never one, so
+    a walk does not meet all three. `interp-dbg RELABEL` names each; the
+    `interp-stat` line counts them (`relabel N`, after `item`).
+
+    Measured on `main` `4ce8943a` with the change, the same quicksave (it
+    restored by the portable path): at 1958 the three records are
+    relabelled, nothing moves, and `interp_holes.py` flags 0 of 191 triples.
+    The picture read by eye: the party between its two frames.
+
+    Where else it fires, the same build, `--lang en-US`, the owner's
+    `bof3x.ini`, `BOF3X_INTERP_STATS`: combat 1 in-between of 2,274 drawn
+    (Frame_Counter 427, two records relabelled as the battle fades in; read
+    by eye, the party where it stands), pathCouple 0 of 575,
+    worldMapAndAreaTransition 0 of 1,050. With no object relabelled the
+    code is the code before, so every other in-between of the three is as
+    it was; combat's eight triples that `interp_holes.py --every 6` flags
+    (750, 1728, 1734 among them) are not this change's. One in-between in
+    six dumped made the dumped frames late on combat from about 1900 (the
+    SSD busy writing them); the matcher took 0.4 to 0.6 ms a frame.
 
 Done 2026-11-14: the `DIVERGENCE.md` entry (DIV-0230) and the launcher's
 box. Before it leaves "experimental": the black and shift checkers in `tools/`, the debug

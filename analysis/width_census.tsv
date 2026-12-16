@@ -7683,8 +7683,9 @@ site	src/render/gfx_snapshot.cpp	721	fmt_place	pointer	live	n.at	%08X	if (i == k
 site	src/render/gfx_snapshot.cpp	721	fmt_place	word	live	n.symbol	%08X	if (i == kKeptCount || n.at != n.symbol) Fatal("gfx_snapshot: kept range 0x%08X, symbols.toml says 0x%08X", n.at, n.symbol);
 site	src/render/gfx_snapshot.cpp	723	narrow_call	image	live	&D3d_ShadeModeCache	Va	if (Va(&D3d_ShadeModeCache) != ::bof3::Img(0x6C3A44)) Fatal(" ");
 site	src/render/interp.cpp	688	fmt_place	word	live	n.object	%08X	if (n.object != 0) bof3::Log("interp-dbg NOTE cmd %u object %08X stands (%.1f, %.1f)", n.index, n.object, n.x, n.y);
-site	src/render/interp.cpp	740	fmt_place	word	live	note->object	%08X	bof3::Log("interp-dbg IDENT cmd %u object %08X tex %u at (%.1f, %.1f) stands (%.1f, %.1f) d (%.1f, %.1f)", i, note->object,
-site	src/render/interp.cpp	1005	fmt_place	word	live	n.object	%08X	bof3::Log("interp-fig fc %u object %08X paired %d shown (%.2f, %.2f) kept %d stands (%.2f, %.2f) picture (%.2f, %.2f)",
+site	src/render/interp.cpp	764	fmt_place	word	live	n.object	%08X	bof3::Log("interp-dbg RELABEL cmd %u object %08X stands (%.1f, %.1f) stood (%.1f, %.1f): another object's place each way", n.index,
+site	src/render/interp.cpp	779	fmt_place	word	live	note->object	%08X	bof3::Log("interp-dbg IDENT cmd %u object %08X tex %u at (%.1f, %.1f) stands (%.1f, %.1f) d (%.1f, %.1f)", i, note->object,
+site	src/render/interp.cpp	1044	fmt_place	word	live	n.object	%08X	bof3::Log("interp-fig fc %u object %08X paired %d shown (%.2f, %.2f) kept %d stands (%.2f, %.2f) picture (%.2f, %.2f)",
 site	src/render/render_common.cpp	68	width_if	logic	live	FpuGuard_SelfTest	#if defined(__i386__) || defined(__x86_64__)	#if defined(__i386__) || defined(__x86_64__)
 site	src/render/render_common.cpp	85	fmt_place	word	live	mxcsr	%08X	bof3::Fatal("render: FpuGuard self-test: x87 word 0x%04X -> 0x%04X, MXCSR 0x%08X -> 0x%08X after the guard, "
 site	src/render/render_common.cpp	85	fmt_place	word	live	mxcsr0	%08X	bof3::Fatal("render: FpuGuard self-test: x87 word 0x%04X -> 0x%04X, MXCSR 0x%08X -> 0x%08X after the guard, "
@@ -12679,7 +12680,7 @@ file	src/render/gfx_snapshot.cpp	live	low32	helper_def	1
 file	src/render/gfx_snapshot.cpp	live	narrow_call	image	14
 file	src/render/gfx_snapshot.cpp	live	narrow_call	unread	10
 file	src/render/gfx_snapshot.cpp	live	sizeof_ptr	-	1
-file	src/render/interp.cpp	live	fmt_place	word	3
+file	src/render/interp.cpp	live	fmt_place	word	4
 file	src/render/render_common.cpp	live	fmt_place	word	3
 file	src/render/render_common.cpp	live	width_if	logic	1
 file	src/render/render_common.h	live	width_if	logic	3
