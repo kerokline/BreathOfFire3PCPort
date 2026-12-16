@@ -54,6 +54,7 @@
 #include <filesystem>
 #include <string>
 
+#include "bof3/symbols.gen.h"
 #include "common/sha256.h"
 #include "hook/log.h"
 #include "os/os.h"
@@ -755,6 +756,8 @@ SDL_GPUTexture* MakeTexture(U w, U h, SDL_GPUTextureFormat format, SDL_GPUTextur
     d.layer_count_or_depth = 1;
     d.num_levels = levels;
     d.sample_count = SDL_GPU_SAMPLECOUNT_1;
+    CostTimer timer(Cost().create);
+    ++Cost().made;
     return Made(SDL_CreateGPUTexture(g_device, &d), what);
 }
 
@@ -901,6 +904,7 @@ void Upload(U bytes, SDL_GPUTransferBuffer** buffer, U* offset, unsigned char** 
         SDL_GPUTransferBufferCreateInfo info = {};
         info.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
         info.size = std::max(aligned, kUploadBytes);
+        ++Cost().buffers;
         g_upload_now = Made(SDL_CreateGPUTransferBuffer(g_device, &info), "SDL_CreateGPUTransferBuffer");
         g_upload_size = info.size;
         g_upload_used = 0;
@@ -926,6 +930,9 @@ void EndFrameUploads() {
 // bytes_per_texel` apart) into `texture`. Ends the scene's pass: a copy pass
 // cannot run inside it.
 void PutTexture(SDL_GPUTexture* texture, const unsigned char* pixels, U w, U h, U bytes_per_texel) {
+    CostTimer timer(Cost().put);
+    ++Cost().uploads;
+    Cost().bytes += w * h * bytes_per_texel;
     EndPass();
     SDL_GPUTransferBuffer* buffer;
     U offset;
@@ -1275,6 +1282,7 @@ void Draw(const Frame& frame, const PipeState& s, U first, U count) {
 }
 
 void RunFrame(Frame& frame) {
+    CostTimer timer(Cost().run);
     BeginFrame();
     // Vertices, once, before the first pass.
     if (frame.n_vertices > 0) {
@@ -1334,6 +1342,7 @@ void RunFrame(Frame& frame) {
 
 // The frame's commands sent. The frame is over.
 void Submit() {
+    CostTimer timer(Cost().submit);
     EndFrameUploads();
     SDL_GPUCommandBuffer* cmd = g_cmd;
     g_cmd = nullptr;
@@ -1383,6 +1392,7 @@ SDL_GPUTexture* WindowTexture(U* w, U* h) {
     if (!ClientSize(&cw, &ch)) return nullptr;
     if (cw == 0 || ch == 0) return nullptr;
     SDL_GPUTexture* texture = nullptr;
+    CostTimer timer(Cost().acquire);
 #if defined(__ANDROID__)
     if (!AndroidSurfaceReady()) return nullptr;
     if (!SDL_WaitAndAcquireGPUSwapchainTexture(g_cmd, g_window, &texture, w, h) && !AndroidAcquireLostSurface())
@@ -1907,6 +1917,16 @@ void PresentOnStack(Frame& frame, bool in_between) {
     FollowLiveLook();
     RunFrame(frame);
     Show(in_between);
+    if (CostOn()) {
+        const PresentCost& c = Cost();
+        const double total = c.build + c.run + c.acquire + c.submit;
+        if (total >= kPresentCostMs)
+            bof3::Log("present     fc %u %s total %.2f build %.2f run %.2f create %.2f convert %.2f put %.2f acquire %.2f submit %.2f "
+                      "made %u uploads %u bytes %u buffers %u",
+                      static_cast<U>(Frame_Counter), in_between ? "mid" : "frame", total, c.build, c.run, c.create, c.convert, c.put,
+                      c.acquire, c.submit, c.made, c.uploads, c.bytes, c.buffers);
+        Cost() = {};
+    }
     // PROTOTYPE (interp.h): an in-between picture is the frame still to be
     // presented, so its surfaces and the target's size stay as they are.
     if (in_between) return;

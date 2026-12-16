@@ -76,7 +76,12 @@ gamepad layers (no video, audio or render) as a static library into
 DIV-0201; its video for the game's window, the Linux round; and since
 2026-11-20 its 2D renderer and file dialog, for the drawn launcher of
 section 6. `CMakeLists.txt` says which parts and why.)
-Nothing of SDL is copied into this repository. SDL is offered under the zlib
+Since 2026-12-16 the Windows builds change one file of it, SDL's Direct3D 12 GPU
+driver, by `cmake/patches/sdl-d3d12-texture-heaps.patch`, which
+`cmake/sdl_patches.cmake` applies at configure time
+([`slow-presents.md`](slow-presents.md)): **the SDL in those builds is an altered
+version, not the original.** But for that patch's context lines,
+nothing of SDL is copied into this repository. SDL is offered under the zlib
 licence, whose notice, taken from the repository's `LICENSE.txt` on
 2026-09-24, is:
 

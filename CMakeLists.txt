@@ -224,6 +224,7 @@ FetchContent_Declare(SDL3
   GIT_TAG release-3.4.16
   GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(SDL3)
+include(cmake/sdl_patches.cmake)   # ours, on SDL's tree (docs/THIRD_PARTY.md section 2)
 # SDL's own sources compile without warnings: the project's -Wall -Wextra
 # above reach them too, and they gave about 1,500-1,800 lines in each desktop
 # job of build.yml, about 95% of each job's warnings. They are SDL's to fix,

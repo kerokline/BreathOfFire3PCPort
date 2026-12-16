@@ -1,0 +1,262 @@
+SDL 3.4.16, src/gpu/d3d12/SDL_gpu_d3d12.c: small sampled textures are placed
+in shared 16 MB heaps in place of a committed resource each.
+
+This is BreathOfFire3PCPort's change and not SDL's (the zlib licence asks that
+an altered source say so). Why, and the measurements: docs/slow-presents.md.
+Applied by cmake/sdl_patches.cmake. SDL's main had no such change on
+2026-12-16; when BOF3X_SDL's tag moves, check whether it still does not.
+
+diff --git a/src/gpu/d3d12/SDL_gpu_d3d12.c b/src/gpu/d3d12/SDL_gpu_d3d12.c
+index 43015c82..5c725fe9 100644
+--- a/src/gpu/d3d12/SDL_gpu_d3d12.c
++++ b/src/gpu/d3d12/SDL_gpu_d3d12.c
+@@ -165,6 +165,7 @@ static const GUID D3D_IID_DXGI_DEBUG_ALL = { 0xe48ae283, 0xda80, 0x490b, { 0x87,
+ static const IID D3D_IID_ID3D12Device = { 0x189819f1, 0x1db6, 0x4b57, { 0xbe, 0x54, 0x18, 0x21, 0x33, 0x9b, 0x85, 0xf7 } };
+ static const IID D3D_IID_ID3D12CommandQueue = { 0x0ec870a6, 0x5d7e, 0x4c22, { 0x8c, 0xfc, 0x5b, 0xaa, 0xe0, 0x76, 0x16, 0xed } };
+ static const IID D3D_IID_ID3D12DescriptorHeap = { 0x8efb471d, 0x616c, 0x4f49, { 0x90, 0xf7, 0x12, 0x7b, 0xb7, 0x63, 0xfa, 0x51 } };
++static const IID D3D_IID_ID3D12Heap = { 0x6b3b2502, 0x6e51, 0x45b3, { 0x90, 0xee, 0x98, 0x84, 0x26, 0x5e, 0x8d, 0xf3 } };
+ static const IID D3D_IID_ID3D12Resource = { 0x696442be, 0xa72e, 0x4059, { 0xbc, 0x79, 0x5b, 0x5c, 0x98, 0x04, 0x0f, 0xad } };
+ static const IID D3D_IID_ID3D12CommandAllocator = { 0x6102dee4, 0xaf59, 0x4b09, { 0xb9, 0x99, 0xb4, 0x4d, 0x73, 0xf0, 0x9b, 0x24 } };
+ static const IID D3D_IID_ID3D12CommandList = { 0x7116d91c, 0xe7e4, 0x47ce, { 0xb8, 0xc6, 0xec, 0x81, 0x68, 0xf4, 0x37, 0xe5 } };
+@@ -814,6 +815,23 @@ typedef struct D3D12TextureSubresource
+     D3D12StagingDescriptor dsvHandle; // NULL if not a depth stencil target
+ } D3D12TextureSubresource;
+ 
++/* BreathOfFire3PCPort's change, not SDL's: a heap that small sampled textures
++ * are placed in. A committed resource is a heap of its own, about 0.2 ms to
++ * make and 0.1 ms to free on the machine measured; a placed one is
++ * microseconds. One byte a slot of 64 KB, the textures' alignment.
++ */
++#define D3D12_TEXTURE_HEAP_SLOT_SIZE    D3D12_DEFAULT_RESOURCE_PLACEMENT_ALIGNMENT
++#define D3D12_TEXTURE_HEAP_SLOTS        256
++#define D3D12_TEXTURE_HEAP_MAX_SLOTS    16
++
++typedef struct D3D12TextureHeap
++{
++    ID3D12Heap *handle;
++    SDL_Mutex *lock; // the renderer's textureHeapLock
++    Uint8 used[D3D12_TEXTURE_HEAP_SLOTS];
++    struct D3D12TextureHeap *next;
++} D3D12TextureHeap;
++
+ struct D3D12Texture
+ {
+     D3D12TextureContainer *container;
+@@ -825,6 +843,11 @@ struct D3D12Texture
+     ID3D12Resource *resource;
+     D3D12StagingDescriptor srvHandle;
+ 
++    D3D12TextureHeap *heap; // NULL: a committed resource
++    Uint32 heapFirstSlot;
++    Uint32 heapSlotCount;
++    bool needsAliasingBarrier; // placed, and not used by a command list yet
++
+     SDL_AtomicInt referenceCount;
+ };
+ 
+@@ -978,7 +1001,10 @@ struct D3D12Renderer
+     Uint32 computePipelinesToDestroyCount;
+     Uint32 computePipelinesToDestroyCapacity;
+ 
++    D3D12TextureHeap *textureHeaps;
++
+     // Locks
++    SDL_Mutex *textureHeapLock;
+     SDL_Mutex *acquireCommandBufferLock;
+     SDL_Mutex *acquireUniformBufferLock;
+     SDL_Mutex *submitLock;
+@@ -1421,6 +1447,14 @@ static void D3D12_INTERNAL_DestroyTexture(
+         ID3D12Resource_Release(texture->resource);
+     }
+ 
++    // A texture is destroyed once the commands that use it have run, so its
++    // slots are free for the next one now.
++    if (texture->heap) {
++        SDL_LockMutex(texture->heap->lock);
++        SDL_memset(texture->heap->used + texture->heapFirstSlot, 0, texture->heapSlotCount);
++        SDL_UnlockMutex(texture->heap->lock);
++    }
++
+     SDL_free(texture);
+ }
+ 
+@@ -1695,6 +1729,12 @@ static void D3D12_INTERNAL_DestroyRenderer(D3D12Renderer *renderer)
+         ID3D12CommandSignature_Release(renderer->indirectDispatchCommandSignature);
+         renderer->indirectDispatchCommandSignature = NULL;
+     }
++    while (renderer->textureHeaps) {
++        D3D12TextureHeap *heap = renderer->textureHeaps;
++        renderer->textureHeaps = heap->next;
++        ID3D12Heap_Release(heap->handle);
++        SDL_free(heap);
++    }
+ #if !(defined(SDL_PLATFORM_XBOXONE) || defined(SDL_PLATFORM_XBOXSERIES))
+     if (renderer->commandQueue) {
+         ID3D12CommandQueue_Release(renderer->commandQueue);
+@@ -1747,6 +1787,7 @@ static void D3D12_INTERNAL_DestroyRenderer(D3D12Renderer *renderer)
+         SDL_iconv_close(renderer->iconv);
+     }
+ 
++    SDL_DestroyMutex(renderer->textureHeapLock);
+     SDL_DestroyMutex(renderer->acquireCommandBufferLock);
+     SDL_DestroyMutex(renderer->acquireUniformBufferLock);
+     SDL_DestroyMutex(renderer->submitLock);
+@@ -1851,6 +1892,21 @@ static void D3D12_INTERNAL_TextureSubresourceBarrier(
+         (textureSubresource->parent->container->header.info.usage & SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE) ||
+         (textureSubresource->parent->container->header.info.usage & SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE);
+ 
++    // A placed texture's memory may have been another's: said before its
++    // first transition, which is the one before its first upload.
++    if (textureSubresource->parent->needsAliasingBarrier) {
++        D3D12_RESOURCE_BARRIER aliasing;
++        SDL_zero(aliasing);
++        aliasing.Type = D3D12_RESOURCE_BARRIER_TYPE_ALIASING;
++        aliasing.Aliasing.pResourceBefore = NULL;
++        aliasing.Aliasing.pResourceAfter = textureSubresource->parent->resource;
++        ID3D12GraphicsCommandList_ResourceBarrier(
++            commandBuffer->graphicsCommandList,
++            1,
++            &aliasing);
++        textureSubresource->parent->needsAliasingBarrier = false;
++    }
++
+     D3D12_INTERNAL_ResourceBarrier(
+         commandBuffer,
+         sourceState,
+@@ -3404,6 +3460,96 @@ static SDL_GPUShader *D3D12_CreateShader(
+     return (SDL_GPUShader *)shader;
+ }
+ 
++// Places the texture `desc` describes in a texture heap: its resource, with
++// texture->heap and its slots set, or NULL when the texture is too large for
++// one or Direct3D refuses (the caller then makes a committed resource).
++static ID3D12Resource *D3D12_INTERNAL_PlaceTexture(
++    D3D12Renderer *renderer,
++    D3D12Texture *texture,
++    const D3D12_RESOURCE_DESC *desc,
++    D3D12_RESOURCE_STATES initialState)
++{
++    D3D12_RESOURCE_ALLOCATION_INFO info;
++    ID3D12Resource *handle = NULL;
++    D3D12TextureHeap *heap;
++    Uint32 slots;
++    Uint32 first = 0;
++    HRESULT res;
++
++    D3D_CALL_RET(renderer->device, GetResourceAllocationInfo, &info, 0, 1, desc);
++    if (info.SizeInBytes == 0 ||
++        info.SizeInBytes > (UINT64)D3D12_TEXTURE_HEAP_MAX_SLOTS * D3D12_TEXTURE_HEAP_SLOT_SIZE ||
++        info.Alignment > D3D12_TEXTURE_HEAP_SLOT_SIZE) {
++        return NULL;
++    }
++    slots = (Uint32)((info.SizeInBytes + D3D12_TEXTURE_HEAP_SLOT_SIZE - 1) / D3D12_TEXTURE_HEAP_SLOT_SIZE);
++
++    SDL_LockMutex(renderer->textureHeapLock);
++
++    // The first run of free slots that is long enough
++    for (heap = renderer->textureHeaps; heap; heap = heap->next) {
++        Uint32 run = 0;
++        for (Uint32 i = 0; i < D3D12_TEXTURE_HEAP_SLOTS && run < slots; i += 1) {
++            run = heap->used[i] ? 0 : run + 1;
++            first = i + 1 - run;
++        }
++        if (run == slots) {
++            break;
++        }
++    }
++
++    if (!heap) {
++        D3D12_HEAP_DESC heapDesc;
++        SDL_zero(heapDesc);
++        heapDesc.SizeInBytes = (UINT64)D3D12_TEXTURE_HEAP_SLOTS * D3D12_TEXTURE_HEAP_SLOT_SIZE;
++        heapDesc.Properties.Type = D3D12_HEAP_TYPE_DEFAULT;
++        heapDesc.Alignment = D3D12_DEFAULT_RESOURCE_PLACEMENT_ALIGNMENT;
++        heapDesc.Flags = D3D12_HEAP_FLAG_ALLOW_ONLY_NON_RT_DS_TEXTURES;
++        heap = (D3D12TextureHeap *)SDL_calloc(1, sizeof(D3D12TextureHeap));
++        if (heap) {
++            res = ID3D12Device_CreateHeap(
++                renderer->device,
++                &heapDesc,
++                D3D_GUID(D3D_IID_ID3D12Heap),
++                (void **)&heap->handle);
++            if (FAILED(res)) {
++                SDL_free(heap);
++                heap = NULL;
++            }
++        }
++        if (!heap) {
++            SDL_UnlockMutex(renderer->textureHeapLock);
++            return NULL;
++        }
++        heap->lock = renderer->textureHeapLock;
++        heap->next = renderer->textureHeaps;
++        renderer->textureHeaps = heap;
++        first = 0;
++    }
++
++    res = ID3D12Device_CreatePlacedResource(
++        renderer->device,
++        heap->handle,
++        (UINT64)first * D3D12_TEXTURE_HEAP_SLOT_SIZE,
++        desc,
++        initialState,
++        NULL,
++        D3D_GUID(D3D_IID_ID3D12Resource),
++        (void **)&handle);
++    if (SUCCEEDED(res)) {
++        SDL_memset(heap->used + first, 1, slots);
++        texture->heap = heap;
++        texture->heapFirstSlot = first;
++        texture->heapSlotCount = slots;
++        texture->needsAliasingBarrier = true;
++    } else {
++        handle = NULL;
++    }
++
++    SDL_UnlockMutex(renderer->textureHeapLock);
++    return handle;
++}
++
+ static D3D12Texture *D3D12_INTERNAL_CreateTexture(
+     D3D12Renderer *renderer,
+     const SDL_GPUTextureCreateInfo *createinfo,
+@@ -3499,15 +3645,22 @@ static D3D12Texture *D3D12_INTERNAL_CreateTexture(
+ 
+     initialState = isSwapchainTexture ? D3D12_RESOURCE_STATE_PRESENT : D3D12_INTERNAL_DefaultTextureResourceState(createinfo->usage);
+ 
+-    res = ID3D12Device_CreateCommittedResource(
+-        renderer->device,
+-        &heapProperties,
+-        heapFlags,
+-        &desc,
+-        initialState,
+-        useClearValue ? &clearValue : NULL,
+-        D3D_GUID(D3D_IID_ID3D12Resource),
+-        (void **)&handle);
++    handle = NULL;
++    res = S_OK;
++    if (createinfo->usage == SDL_GPU_TEXTUREUSAGE_SAMPLER && !isSwapchainTexture && !isMultisample) {
++        handle = D3D12_INTERNAL_PlaceTexture(renderer, texture, &desc, initialState);
++    }
++    if (!handle) {
++        res = ID3D12Device_CreateCommittedResource(
++            renderer->device,
++            &heapProperties,
++            heapFlags,
++            &desc,
++            initialState,
++            useClearValue ? &clearValue : NULL,
++            D3D_GUID(D3D_IID_ID3D12Resource),
++            (void **)&handle);
++    }
+     if (FAILED(res)) {
+         D3D12_INTERNAL_SetError(renderer, "Failed to create texture!", res);
+         D3D12_INTERNAL_DestroyTexture(texture);
+@@ -9523,6 +9676,7 @@ static SDL_GPUDevice *D3D12_CreateDevice(bool debugMode, bool preferLowPower, SD
+     }
+ 
+     // Locks
++    renderer->textureHeapLock = SDL_CreateMutex();
+     renderer->acquireCommandBufferLock = SDL_CreateMutex();
+     renderer->acquireUniformBufferLock = SDL_CreateMutex();
+     renderer->submitLock = SDL_CreateMutex();

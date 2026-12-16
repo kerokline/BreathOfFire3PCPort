@@ -3943,7 +3943,9 @@ designed in rather than bolted on.
   three times. `BOF3X_FPS_LOG=2` adds a `frame` line for every pass: its
   start, its length, the draw, the logic, when it showed its frame and its
   in-between, the wait for the deadline, the wait's longest `Sound_Tick`
-  and the in-between's build and present. `tools/frame_times.py <log>`
+  and the in-between's build and present. Since 2026-12-16 it also adds a
+  `present` line for each present of 3 ms or more on the SDL GPU half, with
+  where its time went ([`slow-presents.md`](slow-presents.md) 4). `tools/frame_times.py <log>`
   reads them: the engine's and the presented intervals, each with its mean,
   1% low and 0.1% low and its longest spikes by `Frame_Counter`, with the
   files `BOF3X_DATLOG=1` logged within two frames. For a report of stutter

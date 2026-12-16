@@ -22,6 +22,7 @@
 #include "render/interp.h"
 #include "render/interp_ident.h"
 #include "render/live_look.h"
+#include "render/render_common.h"
 #include "os/os.h"
 
 namespace render {
@@ -1317,6 +1318,7 @@ void PresentInBetween() {
     if (built) {
         Frame mid = g_frame;
         mid.vertices = g_mid_vertices;
+        Cost().build = build_ms;
         g_in_between(mid);
         ++g_mid_presents;
         if (InterpStatsOn())

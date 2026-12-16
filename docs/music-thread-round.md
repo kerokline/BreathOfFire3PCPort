@@ -1138,3 +1138,8 @@ Of 14.4's 25 slow pictures 20 are the in-between's build, at nearly the
 same frames in every run (215, 539, 737, 7874, 10933 and about a dozen
 smaller), many one or two frames after a file load. The first use of new
 textures is a guess. The owner wants it in a session of its own.
+
+**Followed on 2026-12-16** ([`slow-presents.md`](slow-presents.md)): textures,
+made and freed, at about 0.25 and 0.1 ms each in SDL's Direct3D 12 driver,
+which these runs used. Fixed there by a patch of ours to SDL; Direct3D 11 and
+Vulkan never had it.
