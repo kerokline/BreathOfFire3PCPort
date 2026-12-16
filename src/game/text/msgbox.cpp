@@ -56,6 +56,8 @@ static_assert(sizeof kAutoTextFrames / sizeof kAutoTextFrames[0] == static_cast<
 static_assert(sizeof kAutoTextWords / sizeof kAutoTextWords[0] == static_cast<unsigned>(AutoText::kCount));
 namespace { AutoText g_auto_last = AutoText::kMed; }   // what the key turns on
 
+AutoText AutoText_KeySpeed() { return g_auto_last; }
+
 void AutoText_Set(AutoText value) {
     g_auto_text = value;
     if (value != AutoText::kOff) g_auto_last = value;
@@ -806,6 +808,17 @@ void MsgBox_ArmAfterBinds() {
     // Auto Text (DIV-0265): BOF3X_AUTO_TEXT = off (the default), slow, medium
     // or fast. Its homes are the two prompts and the printer that starts their
     // wait; with one of them Capcom's the key and the options page refuse too.
+    // BOF3X_AUTO_TEXT_SPEED = slow, medium (the default) or fast: the speed
+    // the key turns it on at while BOF3X_AUTO_TEXT is off.
+    {
+        char v[8] = "medium";
+        const std::uint32_t n = bof3::os::GetEnv("BOF3X_AUTO_TEXT_SPEED", v, sizeof v);
+        int found = 0;
+        for (int i = 1; n < sizeof v && i < static_cast<int>(AutoText::kCount); ++i)
+            if (std::strcmp(v, kAutoTextWords[i]) == 0) found = i;
+        if (found == 0) bof3::Fatal("BOF3X_AUTO_TEXT_SPEED is \"%s\": slow, medium or fast", n >= sizeof v ? "(too long)" : v);
+        g_auto_last = static_cast<AutoText>(found);
+    }
     {
         char v[8] = "off";
         const std::uint32_t n = bof3::os::GetEnv("BOF3X_AUTO_TEXT", v, sizeof v);
