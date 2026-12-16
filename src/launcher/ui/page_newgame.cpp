@@ -1,4 +1,5 @@
-// Mods, Extras, Page 2: New Game's two screens (launcher.rc IDD_PAGE_EXTRA2;
+// Mods, Extras, Page 2: New Game's two screens, and under them the desert map's
+// faerie village entrance (page_extras.cpp, ExtrasFaerieGroup) (launcher.rc IDD_PAGE_EXTRA2;
 // docs/new-game-round.md 5 and 4c-LT). config_dialog.cpp's NewGameRefresh,
 // NewGamePopulate and ApplyPages' ConfigNewGameOffEdit, less the windows. The
 // texts are the Win32 page's, word for word.
@@ -67,32 +68,34 @@ void NewGamePage(Pages& p) {
     NewGameRefresh(p);
     const NewGameState& s = b.state;
 
-    GroupBegin("New Game", 0, 0, Dx(336), Dy(162));
-    Place(Dx(7), Dy(14));
+    GroupBegin("New Game", 0, 0, Dx(336), Dy(115));
+    Place(Dx(7), Dy(11));
     if (!s.name_entry_enabled) Grey(b.names_why.c_str());
     if (Check("Show the name entry screen at New Game and in the faerie village##names", &b.names))
         b.names_box = b.names ? 1 : 0;
-    Place(Dx(19), Dy(27));
+    Place(Dx(19), Dy(22));
     Size(Dx(312));
     if (!s.name_entry_enabled) Grey(b.names_why.c_str());
     Label("You select the letters of a name on a grid, as in the PlayStation version. At New Game, you give a name to "
           "the hero. In the faerie village, you can change a name. Off: New Game does not ask for a name, and a name "
           "in the faerie village does not change.");
 
-    Place(Dx(7), Dy(63));
+    Place(Dx(7), Dy(49));
     if (!s.options_enabled) Grey(b.options_why.c_str());
     if (Check("Show the options screen at New Game, before the game starts##options", &b.options))
         b.options_box = b.options ? 1 : 0;
-    Place(Dx(19), Dy(76));
+    Place(Dx(19), Dy(60));
     Size(Dx(312));
     if (!s.options_enabled) Grey(b.options_why.c_str());
     Label("As in the PlayStation version. You can also change these settings from the title menu. Off: New Game "
           "starts the game immediately.");
 
-    Place(Dx(7), Dy(100));
+    Place(Dx(7), Dy(81));
     Size(Dx(324));
     Label(b.why.c_str());
     GroupEnd();
+
+    ExtrasFaerieGroup(p, Dy(118));
 }
 
 }  // namespace bof3x::ui

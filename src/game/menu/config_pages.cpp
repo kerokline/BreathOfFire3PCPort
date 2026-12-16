@@ -279,6 +279,7 @@ void SetAutoText(msgbox::AutoText value) {
     const char* const word = msgbox::kAutoTextWords[static_cast<int>(value)];
     bof3::Log("DIV-0265    auto text: %s (the options pages, DIV-0258)", word);
     Changed("auto_text", word);
+    Changed("auto_text_speed", msgbox::kAutoTextWords[static_cast<int>(msgbox::AutoText_KeySpeed())]);
 }
 
 bool StepKind(Kind k, int dir) {

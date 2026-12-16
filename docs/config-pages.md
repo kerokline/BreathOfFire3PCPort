@@ -71,7 +71,7 @@ brings the cursor inside the page shown.
 | QoL | 60 FPS | Off / On | smooth motion, DIV-0230 | `interp=` | the next frame boundary |
 | QoL | Filter | PC / PSX / CRT | DIV-0012 and DIV-0043 | `filter=` and `screen=` | the next frame boundary |
 | QoL | Fast Text | Off / On | DIV-0158 | `text_speed=` | the next message |
-| QoL | Auto Text | Off / Slow / Med / Fast | DIV-0265 | `auto_text=` | the prompt on screen, its wait starting over |
+| QoL | Auto Text | Off / Slow / Med / Fast | DIV-0265 | `auto_text=`, `auto_text_speed=` | the prompt on screen, its wait starting over |
 | QoL | Blue Skill | Off / On | DIV-0179 | `unlearned_blue=` | the next skill name drawn |
 | Cheat | EXP | 0 / 1 / 5 / 10 | DIV-0045 | `cheat.exp=` | the next enemy that falls |
 | Cheat | Zenny | 0 / 1 / 5 / 10 | DIV-0045 | `cheat.zenny=` | the next enemy that falls |
