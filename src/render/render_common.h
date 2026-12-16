@@ -111,6 +111,31 @@ struct Converted {
 // transparent.
 Converted Convert(const Surface* s, const unsigned char* pixels, bool keyed, U key);
 
+// BOF3X_FPS_LOG=2 (tooling): where one present's time goes, summed over its
+// textures, for the "present" line the SDL GPU half writes when a present
+// takes kPresentCostMs or more (docs/slow-presents.md). `build` is the
+// in-between's own (interp.h Build), put here by the shim.
+struct PresentCost {
+    double build, create, convert, put, run, acquire, submit;   // ms; run is the whole of RunFrame, the first four but build inside it
+    U made, uploads, bytes, buffers;                            // textures made, textures written, their bytes, upload buffers made
+};
+constexpr double kPresentCostMs = 3.0;
+PresentCost& Cost();
+bool CostOn();
+
+// Adds the time from its making to its end to `sum`, when CostOn().
+class CostTimer {
+public:
+    explicit CostTimer(double& sum);
+    ~CostTimer();
+    CostTimer(const CostTimer&) = delete;
+    CostTimer& operator=(const CostTimer&) = delete;
+
+private:
+    double& sum_;
+    std::uint64_t t0_;
+};
+
 // Two draws that one call can run: every field the GPU side reads is equal.
 // `flat` is not compared: DrawPrimitive already baked it into the vertices.
 bool SameState(const PipeState& a, const PipeState& b);

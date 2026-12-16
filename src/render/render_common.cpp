@@ -116,7 +116,26 @@ Look LookWanted() {
     bof3::Fatal("BOF3X_PRESENT=%s: clean or satpixie", n < sizeof text ? text : "...");
 }
 
+PresentCost& Cost() {
+    static PresentCost cost;
+    return cost;
+}
+
+bool CostOn() {
+    static const bool on = [] {
+        char v[8] = "";
+        return bof3::os::GetEnv("BOF3X_FPS_LOG", v, sizeof v) > 0 && v[0] == '2';
+    }();
+    return on;
+}
+
+CostTimer::CostTimer(double& sum) : sum_(sum), t0_(CostOn() ? bof3::os::Counter() : 0) {}
+CostTimer::~CostTimer() {
+    if (t0_) sum_ += static_cast<double>(bof3::os::Counter() - t0_) * 1000.0 / static_cast<double>(bof3::os::CounterFrequency());
+}
+
 Converted Convert(const Surface* s, const unsigned char* pixels, bool keyed, U key) {
+    CostTimer timer(Cost().convert);
     const U bytes = s->width * s->height * 4;
     if (bytes > g_scratch_bytes) {
         if (g_scratch) std::free(g_scratch);
