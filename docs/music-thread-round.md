@@ -1041,8 +1041,8 @@ sections 12 and 12.1; their logs (`~/bof3x-runs/mt3/` on the Pi,
 stop between them: the next song's bytes are those of a run where no
 ring-out was rendered (2,078,530 bytes, the same in all four runs).
 `=check` on Windows: `genmelFlier` 430 in five streams, `balioAndSunder_2`
-1,011 in thirteen, none different. Section 14.4's gates again, all but the
-Linux build, which follows the commit.
+1,011 in thirteen, none different. Section 14.4's gates again, the same
+result.
 
 **What it costs, on the desktop** (two runs): the run-out is now real at
 four starts, 8,379 to 16,758 samples, 1.1 to 2.2 ms of the start's frame
@@ -1074,11 +1074,10 @@ off:
   Plays, the songs that start from their top at frames 735, 837, 6269, 7873
   and 10932 are the same to within 0 to 10 per cent over their first 1.2 s,
   with the effects over them.
-- **Clicks** (the strongest class of the search): 4 on, 1 off. Three of the
-  five stand where the old buffer is cut as a new song starts, on and off
-  alike (37.1 s in both). One, 30.9 s, and one, 404.3 s, are such cuts seen
-  only with the thread on: how loud a cut is depends on where in the wave
-  it falls. The last, 51.5 s, is 291 ms into a battle's song, where the
+- **Clicks** (the strongest class of the search): 4 on, 1 off. Four of the
+  five stand where the old buffer is cut as a new song starts: 37.1 s in
+  both captures, 30.9 and 404.3 s only with the thread on. How loud such a
+  cut is depends on where in the wave it falls. The last, 51.5 s, is 291 ms into a battle's song, where the
   battle's effects begin: likely an effect cut, not confirmed.
 - **The mix clips, on and off alike:** 40 and 41 bursts in 12 minutes, up
   to 5.6 ms long, at the same moments (heaviest at 75 to 105 s, 210 to 213
