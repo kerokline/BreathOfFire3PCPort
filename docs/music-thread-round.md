@@ -10,8 +10,8 @@ measurement. **The Pi's recheck (section 12) shows that render to be a whole
 frame there; step three, the ring-out's notes rendered on the thread, is
 built on branch `music/ring-out-thread` (section 14): no ring-out tick is
 left on the desktop, the Pi or the laptop. Their reruns found a wait it
-had put into two frames; that is fixed (14.6), and the fix is not yet run
-on either.** Not heard or seen by
+had put into two frames; that is fixed (14.6), by the Pi's rerun too. The
+laptop's run of the fix is owed.** Not heard or seen by
 the owner; the MP3 path is as it was (the owner's order); the Linux
 laptop's recheck is section 12.1; Android is not run. Sections 1 to 8 are the staging
 text as written before the build, kept as the record of the plan.
@@ -988,7 +988,7 @@ the same notes, and three halves.
   not in the tick after the stop: later by the thread's render (under
   10 ms here; it would be 20 to 40 ms on the Pi), from the cursors as
   they then stand. How many spins a ring-out waited was not counted.
-- The Pi's and the laptop's runs of 14.6's fix; Android; the window in
+- The laptop's run of 14.6's fix; Android; the window in
   front.
 - Section 13.3's run-out (33.8 ms once on the Pi): not measured, not
   touched.
@@ -1051,8 +1051,30 @@ more; 31 and 31 slow pictures (24 and 23 the in-between's build, 6 and 7
 the logic's, where 14.4's runs had 20 and 4); presented 1% low 52.71 and
 52.58, 0.1% low 44.79 and 44.57, a little under 14.4's. At the Pi's rate
 for a run-out (33.8 ms for 65,709 samples) those would be 4 to 9 ms there,
-in place of the 19 and 38 ms added: an estimate. **Neither slow machine
-has run the fix.**
+in place of the 19 and 38 ms added: an estimate, which the Pi's run bears
+out.
+
+**The Pi's run of the fix** (its session's report, `e9259ca6`, the method
+of its last; logs in its `~/bof3x-runs/mt4/`, not read here),
+`balioAndSunder_2`, two runs:
+
+| Logic, ms | `=two` | before the fix | the fix |
+|---|---|---|---|
+| Frame 1719 | 8.5 | 46.1 and 47.0 | 16.6 and 14.8 |
+| Frame 6653 | 13.9 | 33.0 and 32.3 | 20.9 and 21.2 |
+
+- The 6 to 8 ms still over `=two` are the run-out, now in `Music_Start`:
+  4.7 to 6.8 ms at seven starts, 8,379 to 11,907 samples. Those starts
+  take 10.5 to 15.4 ms.
+- No `Music_Release waited` line in three runs.
+- `Sound_Tick` of 3 ms or more: 6 and 4, the longest 4.3 ms. Three of the
+  ten are ring-outs, of 3.1 to 3.3 ms, where the first build had none.
+- The thread's longest render of a ring-out's notes is 59.4 and 60.2 ms,
+  where it was about 40; why was not looked at. None was taken whole.
+- Presented 1% low 31.98 and 32.02, 0.1% low 18.33 and 18.37: as before.
+- `=check`: 1,489 compared in 17 streams, none different.
+
+**The laptop has not run the fix.**
 
 **Section 13.3's run-out, as the Pi's session read it:** track 049's start
 at frame 21386 runs out track 077, released 291 frames earlier (65,709
