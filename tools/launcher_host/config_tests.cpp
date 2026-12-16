@@ -16,6 +16,7 @@
 //       src/common/cache_manifest.cpp src/common/home.cpp src/input/bindings.cpp src/input/function_keys.cpp
 //       src/os/posix/*.cpp src/os/file.cpp src/os/heap_arena.cpp -o /tmp/config_tests -lpthread -ldl
 #include "common/home.h"
+#include "audio/cue_bank.h"
 #include "launcher/config.h"
 #include "launcher/start.h"   // StartSetUpFor alone: inline, nothing of start.cpp linked
 #include "launcher/suites.h"
@@ -3442,6 +3443,63 @@ void TestImporterProgress() {
     Check(logged == want, "the log takes one line for each part", got);
 }
 
+namespace {
+
+// The Jukebox's sound effects (docs/music-player.md section 7), on a bank made here.
+void TestCueBank() {
+    using Bytes = std::vector<std::uint8_t>;
+    const auto put = [](Bytes& b, std::size_t at, std::uint32_t v) {
+        for (int i = 0; i < 4; ++i) b[at + static_cast<std::size_t>(i)] = static_cast<std::uint8_t>(v >> (8 * i));
+    };
+    const std::size_t head = cue_bank::kChunkHead, bank = cue_bank::kBankHead;
+    Bytes f(head + bank + 48, 0);
+    f[0] = 2;
+    put(f, 4, 2);                                          // bank 2
+    put(f, 8, static_cast<std::uint32_t>(bank + 48));
+    put(f, head + 16 * 5, 22050u << 16 | 0x1001);          // cue 5: entry 1 at 22,050 Hz,
+    put(f, head + 16 * 5 + 4, 44100u << 16 | 0x9101);      //   and entry 1 at 44,100 Hz, looping
+    put(f, head + 16 * 6, 0x10FF);                         // cue 6: a stop word alone
+    put(f, head + cue_bank::kVoiceTable + 8, static_cast<std::uint32_t>(bank));
+    put(f, head + cue_bank::kVoiceTable + 12, 48);
+    std::uint8_t* const w = f.data() + head + bank;
+    std::memcpy(w, "RIFF\0\0\0\0WAVEfmt ", 16);
+    w[16] = 16; w[20] = 1; w[22] = 1; w[34] = 16;
+    put(f, head + bank + 24, 22050);
+    std::memcpy(w + 36, "data", 4);
+    w[40] = 4;
+    put(f, head + bank + 44, 200u << 16 | 100u);           // two samples: 100, 200
+
+    std::vector<cue_bank::Cue> cues;
+    std::string why;
+    Check(cue_bank::ReadContainer(f.data(), f.size(), &cues, &why), "a good bank reads", why);
+    Check(cues.size() == 1 && cues[0].id == 0x205 && cues[0].voices.size() == 2, "one cue, 0x205, of two voices; the stop left out");
+    if (cues.size() == 1 && cues[0].voices.size() == 2) {
+        Check(cues[0].Loops() && !cues[0].voices[0].loop && cues[0].voices[1].loop, "the loop bit is the word's");
+        std::int16_t out[12];
+        cue_bank::Mixer once({cues[0].voices[0]});
+        once.Render(out, 6);
+        Check(out[0] == 100 && out[2] == 150 && out[4] == 200 && out[6] == 200 && out[8] == 0, "half rate interpolates, then silence");
+        Check(once.Ended(), "a once-only sound ends");
+        cue_bank::Mixer loop({cues[0].voices[1]});
+        loop.Render(out, 6);
+        Check(out[0] == 100 && out[2] == 200 && out[4] == 100 && out[6] == 200 && !loop.Ended(), "a loop wraps and does not end");
+    }
+    const auto refused = [&](std::size_t at, std::uint32_t v, const char* what) {
+        Bytes bad = f;
+        put(bad, at, v);
+        std::vector<cue_bank::Cue> none;
+        std::string reason;
+        Check(!cue_bank::ReadContainer(bad.data(), bad.size(), &none, &reason) && !reason.empty(), what);
+    };
+    refused(8, 0x7FFFFFFF, "a chunk past the file is refused");
+    refused(head + cue_bank::kVoiceTable + 12, 0xFFFFFFF0u, "a sample past its bank is refused");
+    refused(head + 16 * 5, 22050u << 16 | 0x1041, "an entry past the table is refused");
+    refused(head + bank + 40, 4000, "a WAV longer than its entry is refused");
+    refused(head + 16 * 5, 5u << 16 | 0x1001, "a rate below the mixer's is refused");
+}
+
+}  // namespace
+
 int main() {
     std::printf("setup's progress lines (docs/install-sources.md 4)\n");
     TestImporterProgress();
@@ -3511,6 +3569,8 @@ int main() {
     TestNotices();
     std::printf("--set (the launcher with no window)\n");
     TestSetLine();
+    std::printf("the Jukebox's sound effects (docs/music-player.md 7)\n");
+    TestCueBank();
     std::printf("%d checks, %d failures\n", g_checks, g_failures);
     return g_failures ? 1 : 0;
 }

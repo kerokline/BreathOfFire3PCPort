@@ -15,6 +15,14 @@
 # Sound_LoadStream ids 0..10, docs/music-player.md section 6) names that stream; name is its						
 # file's until the owner gives a box_title. source file = the name is the file's own.						
 #						
+# The other lists (docs/music-player.md section 7): a row whose first field is						
+#   spell NNN         names ability NNN: its sounds (MAGICNNN.DAT) and its voice lines (NNN_KK.DAT).						
+#                     The US release's words, read by index from an install's English text.						
+#   character K       names the K of a voice line NNN_KK.DAT						
+#   effect FILE BCC   names one sound of a container: its file without .DAT and the number the						
+#                     Jukebox shows, e.g. effect AREA016 205. None is named yet: the owner's to give.						
+#   box_title is shown where it is set, else name. An area's name is data/save-names.tsv's.						
+#						
 # song	name	box_disc	box_track	box_title	source	note
 000	Country Living	5	7	Country Living	game	faerie village music menu row 0
 001	Half Asleep	5	23	Half Asleep	ossb	psf "Ghuh?"
@@ -194,3 +202,170 @@ GAAN01	GAAN01				file	stream 7, S_XA00.STR ch 0 from sector 718. Scena11_Scene6 
 PURE	PURE	7	24	Pure Again ~Staff Roll~	ossb	stream 8, S_XA00.STR ch 1, about 269 s. The staff roll: Scena17_Roll0 0x56C6D0 (scena_sc15.cpp:2055), Scena17_Roll1 waiting on Sound_StreamDone; also CommuTail60_Stream 0x457590 (rest_4b.cpp:468) when the byte 0x939A3C is 0
 DRAGON	DRAGON				file	stream 9, S_XA00.STR ch 2. FieldTail_FlagMessage 0x56DE50 (field_e2.cpp:1321), the one constant caller
 KARA	KARA				file	stream 10, S_XA00.STR ch 3. No constant caller; CommuTail60_Stream 0x457590 (rest_4b.cpp:468) loads it when the byte 0x939A3C is non-zero (else PURE). Event op 0x89 (move_groups.cpp) takes any id from script bytes: not traced
+character 0	Ryu (child)				measured	member id 0 (docs/door-sweep.md: the roster order, adult Ryu 7, adult Nina 8)
+character 1	Nina (child)				measured	member id 1 (docs/door-sweep.md: the roster order, adult Ryu 7, adult Nina 8)
+character 2	Garr				measured	member id 2 (docs/door-sweep.md: the roster order, adult Ryu 7, adult Nina 8)
+character 3	Teepo				measured	member id 3 (docs/door-sweep.md: the roster order, adult Ryu 7, adult Nina 8)
+character 4	Rei				measured	member id 4 (docs/door-sweep.md: the roster order, adult Ryu 7, adult Nina 8)
+character 5	Momo				measured	member id 5 (docs/door-sweep.md: the roster order, adult Ryu 7, adult Nina 8)
+character 6	Peco				measured	member id 6 (docs/door-sweep.md: the roster order, adult Ryu 7, adult Nina 8)
+character 7	Ryu (adult)				measured	member id 7 (docs/door-sweep.md: the roster order, adult Ryu 7, adult Nina 8)
+character 8	Nina (adult)				measured	member id 8 (docs/door-sweep.md: the roster order, adult Ryu 7, adult Nina 8)
+spell 003	Super Combo				us	en-US FIRST.DAT ability name 3
+spell 004	ThundrStrike				us	en-US FIRST.DAT ability name 4
+spell 005	Flame Strike				us	en-US FIRST.DAT ability name 5
+spell 006	Mind Sword				us	en-US FIRST.DAT ability name 6
+spell 008	Blind				us	en-US FIRST.DAT ability name 8
+spell 009	Chlorine				us	en-US FIRST.DAT ability name 9
+spell 012	Blitz				us	en-US FIRST.DAT ability name 12
+spell 013	Snap				us	en-US FIRST.DAT ability name 13
+spell 016	Air Raid				us	en-US FIRST.DAT ability name 16
+spell 017	Astral Warp				us	en-US FIRST.DAT ability name 17
+spell 018	Giant Growth				us	en-US FIRST.DAT ability name 18
+spell 019	Aura				us	en-US FIRST.DAT ability name 19
+spell 020	Disembowel				us	en-US FIRST.DAT ability name 20
+spell 021	Bonebreak				us	en-US FIRST.DAT ability name 21
+spell 027	Hypnotize				us	en-US FIRST.DAT ability name 27
+spell 029	Wind Strike				us	en-US FIRST.DAT ability name 29
+spell 030	Molasses				us	en-US FIRST.DAT ability name 30
+spell 031	Tarbaby				us	en-US FIRST.DAT ability name 31
+spell 032	Absorb				us	en-US FIRST.DAT ability name 32
+spell 033	Healing Herb				us	en-US FIRST.DAT ability name 33
+spell 034	Steroids				us	en-US FIRST.DAT ability name 34
+spell 035	Magic Belt				us	en-US FIRST.DAT ability name 35
+spell 036	Recall				us	en-US FIRST.DAT ability name 36
+spell 037	MagicShuffle				us	en-US FIRST.DAT ability name 37
+spell 038	War Shout				us	en-US FIRST.DAT ability name 38
+spell 039	Focus				us	en-US FIRST.DAT ability name 39
+spell 040	Enlighten				us	en-US FIRST.DAT ability name 40
+spell 041	Berserk				us	en-US FIRST.DAT ability name 41
+spell 042	Mind's Eye				us	en-US FIRST.DAT ability name 42
+spell 043	WardOfLight				us	en-US FIRST.DAT ability name 43
+spell 044	Evil Eye				us	en-US FIRST.DAT ability name 44
+spell 045	Bone Dart				us	en-US FIRST.DAT ability name 45
+spell 046	Firebreath				us	en-US FIRST.DAT ability name 46
+spell 047	Icebreath				us	en-US FIRST.DAT ability name 47
+spell 048	Dream Breath				us	en-US FIRST.DAT ability name 48
+spell 049	Frost Strike				us	en-US FIRST.DAT ability name 49
+spell 050	Pollen				us	en-US FIRST.DAT ability name 50
+spell 051	Venom Breath				us	en-US FIRST.DAT ability name 51
+spell 052	Ovum				us	en-US FIRST.DAT ability name 52
+spell 053	Lavaburst				us	en-US FIRST.DAT ability name 53
+spell 054	Howling				us	en-US FIRST.DAT ability name 54
+spell 055	Ebonfire				us	en-US FIRST.DAT ability name 55
+spell 056	Sacrifice				us	en-US FIRST.DAT ability name 56
+spell 057	Bone Dance				us	en-US FIRST.DAT ability name 57
+spell 058	Sanctuary				us	en-US FIRST.DAT ability name 58
+spell 059	Tornado				us	en-US FIRST.DAT ability name 59
+spell 060	Identify				us	en-US FIRST.DAT ability name 60
+spell 061	Target				us	en-US FIRST.DAT ability name 61
+spell 062	Celerity				us	en-US FIRST.DAT ability name 62
+spell 063	SuddenDeath				us	en-US FIRST.DAT ability name 63
+spell 064	Weretiger				us	en-US FIRST.DAT ability name 64
+spell 065	Pilfer				us	en-US FIRST.DAT ability name 65
+spell 066	Tsunami				us	en-US FIRST.DAT ability name 66
+spell 067	Chill				us	en-US FIRST.DAT ability name 67
+spell 068	Foretell				us	en-US FIRST.DAT ability name 68
+spell 069	Influence				us	en-US FIRST.DAT ability name 69
+spell 070	Heal				us	en-US FIRST.DAT ability name 70
+spell 071	Rejuvenate				us	en-US FIRST.DAT ability name 71
+spell 072	Restore				us	en-US FIRST.DAT ability name 72
+spell 073	Vitalize				us	en-US FIRST.DAT ability name 73
+spell 074	Vigor				us	en-US FIRST.DAT ability name 74
+spell 075	Purify				us	en-US FIRST.DAT ability name 75
+spell 076	Raise Dead				us	en-US FIRST.DAT ability name 76
+spell 077	Resurrect				us	en-US FIRST.DAT ability name 77
+spell 078	Leech Power				us	en-US FIRST.DAT ability name 78
+spell 079	Drain				us	en-US FIRST.DAT ability name 79
+spell 081	RottenBreath				us	en-US FIRST.DAT ability name 81
+spell 082	Protect				us	en-US FIRST.DAT ability name 82
+spell 083	Shield				us	en-US FIRST.DAT ability name 83
+spell 084	Speed				us	en-US FIRST.DAT ability name 84
+spell 085	Might				us	en-US FIRST.DAT ability name 85
+spell 086	Barrier				us	en-US FIRST.DAT ability name 86
+spell 087	Silence				us	en-US FIRST.DAT ability name 87
+spell 088	Slow				us	en-US FIRST.DAT ability name 88
+spell 089	Blunt				us	en-US FIRST.DAT ability name 89
+spell 090	Weaken				us	en-US FIRST.DAT ability name 90
+spell 091	Flare				us	en-US FIRST.DAT ability name 91
+spell 092	Fireblast				us	en-US FIRST.DAT ability name 92
+spell 093	Inferno				us	en-US FIRST.DAT ability name 93
+spell 094	Frost				us	en-US FIRST.DAT ability name 94
+spell 095	Iceblast				us	en-US FIRST.DAT ability name 95
+spell 096	Blizzard				us	en-US FIRST.DAT ability name 96
+spell 097	Jolt				us	en-US FIRST.DAT ability name 97
+spell 098	Lightning				us	en-US FIRST.DAT ability name 98
+spell 099	Myollnir				us	en-US FIRST.DAT ability name 99
+spell 100	Cyclone				us	en-US FIRST.DAT ability name 100
+spell 101	Typhoon				us	en-US FIRST.DAT ability name 101
+spell 102	Quake				us	en-US FIRST.DAT ability name 102
+spell 103	Simoon				us	en-US FIRST.DAT ability name 103
+spell 104	Sirocco				us	en-US FIRST.DAT ability name 104
+spell 105	Kyrie				us	en-US FIRST.DAT ability name 105
+spell 106	Death				us	en-US FIRST.DAT ability name 106
+spell 107	Sleep				us	en-US FIRST.DAT ability name 107
+spell 108	Confuse				us	en-US FIRST.DAT ability name 108
+spell 109	Depress				us	en-US FIRST.DAT ability name 109
+spell 110	Ragnarok				us	en-US FIRST.DAT ability name 110
+spell 111	Noting				us	en-US FIRST.DAT ability name 111
+spell 112	Noting				us	en-US FIRST.DAT ability name 112
+spell 113	Noting				us	en-US FIRST.DAT ability name 113
+spell 114	Fire Whip				us	en-US FIRST.DAT ability name 114
+spell 115	Remedy				us	en-US FIRST.DAT ability name 115
+spell 116	UtmostAttack				us	en-US FIRST.DAT ability name 116
+spell 117	Rest				us	en-US FIRST.DAT ability name 117
+spell 118	Burn				us	en-US FIRST.DAT ability name 118
+spell 120	Whelp Breath				us	en-US FIRST.DAT ability name 120
+spell 121	DragonBreath				us	en-US FIRST.DAT ability name 121
+spell 122	Flame Breath				us	en-US FIRST.DAT ability name 122
+spell 123	Frost Breath				us	en-US FIRST.DAT ability name 123
+spell 124	ThundrBreath				us	en-US FIRST.DAT ability name 124
+spell 125	DivineBreath				us	en-US FIRST.DAT ability name 125
+spell 126	ShadowBreath				us	en-US FIRST.DAT ability name 126
+spell 129	Holocaust				us	en-US FIRST.DAT ability name 129
+spell 130	Venom				us	en-US FIRST.DAT ability name 130
+spell 131	KaiserBreath				us	en-US FIRST.DAT ability name 131
+spell 132	Doom Breath				us	en-US FIRST.DAT ability name 132
+spell 133	Flame Claw				us	en-US FIRST.DAT ability name 133
+spell 134	Frost Claw				us	en-US FIRST.DAT ability name 134
+spell 135	Thunder Claw				us	en-US FIRST.DAT ability name 135
+spell 136	Shining Claw				us	en-US FIRST.DAT ability name 136
+spell 137	Corona				us	en-US FIRST.DAT ability name 137
+spell 138	Main Cannon				us	en-US FIRST.DAT ability name 138
+spell 140	Trump				us	en-US FIRST.DAT ability name 140
+spell 142	Syphon				us	en-US FIRST.DAT ability name 142
+spell 143	Thunder Clap				us	en-US FIRST.DAT ability name 143
+spell 144	Wall of Fire				us	en-US FIRST.DAT ability name 144
+spell 145	Noting				us	en-US FIRST.DAT ability name 145
+spell 146	Noting				us	en-US FIRST.DAT ability name 146
+spell 147	Noting				us	en-US FIRST.DAT ability name 147
+spell 149	Douse				us	en-US FIRST.DAT ability name 149
+spell 150	Eye Beam				us	en-US FIRST.DAT ability name 150
+spell 151	Accession				us	en-US FIRST.DAT ability name 151
+spell 152	Snooze				us	en-US FIRST.DAT ability name 152
+spell 153	Resist				us	en-US FIRST.DAT ability name 153
+spell 154	Mighty Chop				us	en-US FIRST.DAT ability name 154
+spell 156	Holy Strike				us	en-US FIRST.DAT ability name 156
+spell 157	Demonbane				us	en-US FIRST.DAT ability name 157
+spell 158	Charm				us	en-US FIRST.DAT ability name 158
+spell 159	Gloom				us	en-US FIRST.DAT ability name 159
+spell 161	Timed Blow				us	en-US FIRST.DAT ability name 161
+spell 162	Transfer				us	en-US FIRST.DAT ability name 162
+spell 163	Meditation				us	en-US FIRST.DAT ability name 163
+spell 166	Monopolize				us	en-US FIRST.DAT ability name 166
+spell 167	Last Resort				us	en-US FIRST.DAT ability name 167
+spell 168	Cure				us	en-US FIRST.DAT ability name 168
+spell 169	Benediction				us	en-US FIRST.DAT ability name 169
+spell 172	Magic Ball				us	en-US FIRST.DAT ability name 172
+spell 173	Intimidate				us	en-US FIRST.DAT ability name 173
+spell 213	Noting				us	en-US FIRST.DAT ability name 213
+spell 216	Steal				us	en-US FIRST.DAT ability name 216
+spell 218	Aura Breath				us	en-US FIRST.DAT ability name 218
+spell 219	Magma Breath				us	en-US FIRST.DAT ability name 219
+spell 220	Geo Breath				us	en-US FIRST.DAT ability name 220
+spell 221	Gaea'sBreath				us	en-US FIRST.DAT ability name 221
+spell 222	Combustion				us	en-US FIRST.DAT ability name 222
+spell 223	Tempest				us	en-US FIRST.DAT ability name 223
+spell 225	Temptation				us	en-US FIRST.DAT ability name 225
+spell 226	MeteorStrike				us	en-US FIRST.DAT ability name 226
+spell 227	MeteorStrike				us	en-US FIRST.DAT ability name 227

@@ -246,6 +246,18 @@ private:
     psx::Bank bank_;
 };
 
+// Sound effects and voice lines (docs/music-player.md section 7), through the
+// game mixer's rule.
+class CueStream : public JukeStream {
+public:
+    explicit CueStream(std::vector<cue_bank::Voice> voices) : mixer_(std::move(voices)) {}
+    void Render(std::int16_t* out, int frames) override { mixer_.Render(out, frames); }
+    bool Ended() const override { return mixer_.Ended(); }
+
+private:
+    cue_bank::Mixer mixer_;
+};
+
 // ---- the sound out: SDL's device stream, refilled in blocks of 2048 frames ---
 
 constexpr int kFrames = 2048;   // the Win32 player's buffer: 46 ms
@@ -297,6 +309,29 @@ std::unique_ptr<JukeStream> JukeMp3(const std::wstring& path, unsigned track, bo
 
 std::unique_ptr<JukeStream> JukeSeq(const std::wstring& song_path, const std::wstring& bank_dir) {
     return std::unique_ptr<JukeStream>(new SeqStream(song_path, bank_dir));
+}
+
+std::vector<cue_bank::Cue> JukeCues(const std::wstring& path) {
+    const std::vector<std::uint8_t> file = JukeReadWhole(path);
+    std::vector<cue_bank::Cue> cues;
+    std::string why;
+    if (!cue_bank::ReadContainer(file.data(), file.size(), &cues, &why))
+        JukeFatal(path + L" is not a valid container: " + WideOf(why.c_str()));
+    return cues;
+}
+
+std::unique_ptr<JukeStream> JukeCue(std::vector<cue_bank::Voice> voices) {
+    return std::unique_ptr<JukeStream>(new CueStream(std::move(voices)));
+}
+
+std::unique_ptr<JukeStream> JukeVoice(const std::wstring& path) {
+    const std::vector<std::uint8_t> file = JukeReadWhole(path);
+    std::vector<cue_bank::Voice> voices(1);
+    std::string why;
+    if (!cue_bank::ReadWave(file.data(), file.size(), &voices[0].pcm, &voices[0].rate, &why))
+        JukeFatal(path + L" is " + WideOf(why.c_str()));
+    if (voices[0].rate < cue_bank::kRateMin) JukeFatal(path + L" has a playback rate that is too low");
+    return JukeCue(std::move(voices));
 }
 
 void JukeArmAbort() { psx::SetMusicAbortHook(MusicAbort); }
