@@ -12423,8 +12423,8 @@ from copies of the synth ([`music-thread-round.md`](music-thread-round.md)
   point nobody would hear: 19 and 38 ms more logic at two frames on the
   Pi, 10 and 24 on the laptop, nothing on the desktop. It is dropped at
   the release now: 15 to 17 and 21 ms of logic there on the Pi, where it
-  was 46 to 47 and 32 to 33 (its session's report). Not yet run on the
-  laptop.
+  was 46 to 47 and 32 to 33 (its session's report). On the laptop 5.3
+  and 7.0 to 7.4, where it was 27 and 16.
 - **Not done:** one run-out of 33.8 ms in a `Music_Start` on the Pi (track
   077's notes at track 049's start, section 14.6) is as it was. The MP3
   path decodes in the pump as before (the owner's order); its cost is not

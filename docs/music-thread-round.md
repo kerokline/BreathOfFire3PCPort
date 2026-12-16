@@ -10,8 +10,8 @@ measurement. **The Pi's recheck (section 12) shows that render to be a whole
 frame there; step three, the ring-out's notes rendered on the thread, is
 built on branch `music/ring-out-thread` (section 14): no ring-out tick is
 left on the desktop, the Pi or the laptop. Their reruns found a wait it
-had put into two frames; that is fixed (14.6), by the Pi's rerun too. The
-laptop's run of the fix is owed.** Not heard or seen by
+had put into two frames; that is fixed (14.6), by their runs of the fix
+too.** Not heard or seen by
 the owner; the MP3 path is as it was (the owner's order); the Linux
 laptop's recheck is section 12.1; Android is not run. Sections 1 to 8 are the staging
 text as written before the build, kept as the record of the plan.
@@ -988,7 +988,7 @@ the same notes, and three halves.
   not in the tick after the stop: later by the thread's render (under
   10 ms here; it would be 20 to 40 ms on the Pi), from the cursors as
   they then stand. How many spins a ring-out waited was not counted.
-- The laptop's run of 14.6's fix; Android; the window in
+- Android; the window in
   front.
 - Section 13.3's run-out (33.8 ms once on the Pi): not measured, not
   touched.
@@ -1074,7 +1074,23 @@ of its last; logs in its `~/bof3x-runs/mt4/`, not read here),
 - Presented 1% low 31.98 and 32.02, 0.1% low 18.33 and 18.37: as before.
 - `=check`: 1,489 compared in 17 streams, none different.
 
-**The laptop has not run the fix.**
+**The laptop's run of the fix** (its session's report, `e9259ca6`, the
+method of its last; logs in its `~/bof3x-runs/mf1215/`, not read here),
+`balioAndSunder_2`, two runs:
+
+| Logic, ms | `=two` | before the fix | the fix |
+|---|---|---|---|
+| Frame 1719 | 3.08 | 27.1 and 26.9 | 5.35 and 5.30 |
+| Frame 6653 | 5.19 | 15.7 and 15.8 | 6.96 and 7.39 |
+
+- No `Music_Release waited` line and no `Sound_Tick` of 3 ms or more. The
+  run-outs at nine starts are 1.9 to 3.5 ms; track 077's at frame 21386 is
+  11.8, as before step three.
+- Presented 1% low 49.63 and 49.69, 0.1% low 43.06 and 43.81, where
+  `=two` had 43.85 and 44.47. Slow pictures 199 and 201, where the first
+  build had 188 and 194 and `=two` 189 and 188: about ten more, not looked
+  into.
+- `=check` on `genmelFlier`: 429 compared, none different.
 
 **Section 13.3's run-out, as the Pi's session read it:** track 049's start
 at frame 21386 runs out track 077, released 291 frames earlier (65,709

@@ -47,8 +47,7 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
 
 - **The music's synthesis on its own thread: steps one and two are in `main` (PR 377, 2026-12-15); step three,
   the ring-out's notes rendered on the thread, is PR 382, branch `music/ring-out-thread` (section 14): no ring-out
-  tick is left on the desktop, the Pi or the laptop. Owed: the laptop's run of its last fix (14.6:
-  frames 1719 and 6653 of `balioAndSunder_2`; the Pi's run bears it out), the owner's ear and eye, Android, and the Pi's one run-out of 33.8 ms.
+  tick is left on the desktop, the Pi or the laptop. Its last fix (14.6) is borne out by the Pi's and the laptop's runs. Owed: the owner's ear and eye, Android, and the Pi's one run-out of 33.8 ms.
   Leads left there: the mix clips about 40 times in that route, thread on or off (14.7), and 20 of the desktop's
   last 25 late pictures are slow in-between builds at the same frames every run (14.8, a session of its own).** [`music-thread-round.md`](music-thread-round.md) section 9 is the record: the ring's
   next half is rendered ahead on a second thread from copies of the synth (the seam's synth still stands at the
