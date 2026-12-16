@@ -7419,6 +7419,14 @@ designed in rather than bolted on.
   (tooling) is steps one and two alone. Measured: no `Sound_Tick` of 3 ms
   or more is left on the route (9 before). Not heard; the case of notes
   that end inside what the ring-out asks ran in no test.
+  **Amended 2026-12-15 (section 14.6):** a song released after its
+  ring-out, in a later frame than its stop, is dropped where its synth
+  stands, at the stop or the last half taken from it, and not brought to
+  the ring-out's end first: the Pi 4 and a laptop waited 10 to 38 ms of
+  the next song's frame for that. The notes left are run out unheard at
+  the next start, as DIV-0250 has it, from that earlier point. The next
+  song's samples are those of a start with no ring-out rendered (case 9,
+  2,078,530 bytes).
 - **Switch:** ini:music=pc - `music=mp3` is read as `pc` (`src/launcher/config.cpp` `ConfigMusicSource`); an empty `music=` is `psx`
 - **Default:** on - wherever the player has a cache
 - **Player:** yes

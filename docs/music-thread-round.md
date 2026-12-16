@@ -8,8 +8,10 @@ longer waits, and a song's first frame renders a quarter of its first half.
 The ring-out's render was left on the game's thread, by the desktop's
 measurement. **The Pi's recheck (section 12) shows that render to be a whole
 frame there; step three, the ring-out's notes rendered on the thread, is
-built on branch `music/ring-out-thread` (section 14: no long tick is left
-on the desktop's route; the Pi's and the laptop's reruns are owed).** Not heard or seen by
+built on branch `music/ring-out-thread` (section 14): no ring-out tick is
+left on the desktop, the Pi or the laptop. Their reruns found a wait it
+had put into two frames; that is fixed (14.6), and the fix is not yet run
+on either.** Not heard or seen by
 the owner; the MP3 path is as it was (the owner's order); the Linux
 laptop's recheck is section 12.1; Android is not run. Sections 1 to 8 are the staging
 text as written before the build, kept as the record of the plan.
@@ -969,7 +971,7 @@ the same notes, and three halves.
 - **On the desktop the lows did not move**, as section 11 expected: the
   ring-out made no slow picture there. The measure that matters is the
   Pi's ten ticks of 20.6 to 37.6 ms and the laptop's ten of up to 29.0
-  (sections 12 and 12.1); neither is rerun yet.
+  (sections 12 and 12.1): rerun since, 14.6.
 - Thirteen stops on the route made a job; nine ring-outs took one. The
   other four were thrown away with no ring-out asking (the same nine
   ring-outs as before; why those four have none was not looked at).
@@ -986,7 +988,110 @@ the same notes, and three halves.
   not in the tick after the stop: later by the thread's render (under
   10 ms here; it would be 20 to 40 ms on the Pi), from the cursors as
   they then stand. How many spins a ring-out waited was not counted.
-- The Pi's and the laptop's reruns; Android; the window in front.
+- The Pi's and the laptop's runs of 14.6's fix; Android; the window in
+  front.
 - Section 13.3's run-out (33.8 ms once on the Pi): not measured, not
   touched.
 - The branch of 14.3 that no run reached.
+
+### 14.6 The Pi's and the laptop's reruns, and the wait they found (2026-12-15)
+
+Both are **their sessions' reports**, on `be9bf96b`, by the methods of
+sections 12 and 12.1; their logs (`~/bof3x-runs/mt3/` on the Pi,
+`~/bof3x-runs/mr1215/` on the laptop) were not read here.
+
+`balioAndSunder_2`, two runs a side, `=two` against step three:
+
+| | Pi, `=two` | Pi, step three | laptop, `=two` | laptop, step three |
+|---|---|---|---|---|
+| Ring-out ticks | 10 and 10, 19.6 to 59.6 ms | 0 and 0 | 10 and 10, 8.3 to 29.0 ms | 0 and 0 |
+| Other ticks of 3 ms or more | 1 and 3 | 2 and 1 (4.2 ms at most) | 1 and 0 | 0 and 0 |
+| **Frame 1719's logic, ms** | 8.5 | **46.1 and 47.0** | 3.08 | **27.1 and 26.9** |
+| **Frame 6653's logic, ms** | 13.9 | **33.0 and 32.3** | 5.19 | **15.7 and 15.8** |
+| Presented, 1% low | 31.96 and 31.75 | 31.98 and 31.89 | 49.76 and 49.89 | 49.68 and 49.70 |
+| Presented, 0.1% low | 18.33 and 18.42 | 18.20 and 18.27 | 43.85 and 44.47 | 42.46 and 42.88 |
+
+- `=check`: the Pi 428 compared on `genmelFlier` and 1,493 on
+  `balioAndSunder_2`, the laptop 429 on `genmelFlier`, none different. No
+  ring-out was taken whole on either.
+- **Step three had put a wait into two frames.** After a ring-out took its
+  bytes, the thread rendered the same part again, unheard, to bring the
+  seam's synth to it; or a pump's half had been taken and the ring-out had
+  not come, and the game's thread rendered that half itself to the same
+  end (the Pi's frame 1719: 73,728 bytes, 43 ms). The song released a frame
+  or two after its stop met that in `Settle`, for a synth whose notes
+  nobody would hear again. The desktop's thread was done by then, so its
+  runs did not show it.
+
+**The fix.**
+
+- `TailAbandon`, at `Quiesce` and `Release`: what the thread still does for
+  a cut song's notes is cancelled, and the synth stays where it stands.
+  The next start runs the notes left out to silence, as DIV-0250 does for
+  any song stopped in an earlier frame. Not in the frame of the stop
+  itself, where the start keeps the notes as its tail.
+- `Stop` of a song already stopped returns at once while the thread is
+  owed such a part. `Music_Stop` at the end of the fade reaches it just
+  before the release, and waited there first: with the release alone
+  changed, no run-out was logged at any start, so the wait was still paid.
+- A log line, `D449 Music_Release waited N ms for the second thread`, at 3
+  ms or more: no line covered this wait.
+
+**Proof.** Case 9 has a release right after a ring-out, with the second
+stop between them: the next song's bytes are those of a run where no
+ring-out was rendered (2,078,530 bytes, the same in all four runs).
+`=check` on Windows: `genmelFlier` 430 in five streams, `balioAndSunder_2`
+1,011 in thirteen, none different. Section 14.4's gates again, all but the
+Linux build, which follows the commit.
+
+**What it costs, on the desktop** (two runs): the run-out is now real at
+four starts, 8,379 to 16,758 samples, 1.1 to 2.2 ms of the start's frame
+(frames 837, 1112, 2809 and 15398; 0.0 before). No `Sound_Tick` of 3 ms or
+more; 31 and 31 slow pictures (24 and 23 the in-between's build, 6 and 7
+the logic's, where 14.4's runs had 20 and 4); presented 1% low 52.71 and
+52.58, 0.1% low 44.79 and 44.57, a little under 14.4's. At the Pi's rate
+for a run-out (33.8 ms for 65,709 samples) those would be 4 to 9 ms there,
+in place of the 19 and 38 ms added: an estimate. **Neither slow machine
+has run the fix.**
+
+**Section 13.3's run-out, as the Pi's session read it:** track 049's start
+at frame 21386 runs out track 077, released 291 frames earlier (65,709
+samples, 33.7 to 34.0 ms, with and without step three). Not touched.
+
+### 14.7 A scratchy sound the owner heard, and the mix's clipping (2026-12-15)
+
+The owner heard the sound go "scratchy" at times in one desktop run
+(`balioAndSunder_2`, step three with the release's half of 14.6's fix),
+less of it in the next two playthroughs, and one full drop-out that was
+the wireless headset's, then near the end of its range. The owner takes
+the headset to be a likely cause. That run was not recorded.
+
+Two later runs were, with `BOF3X_MIX_PCM`, the thread on (14.6's build) and
+off:
+
+- **No harshness of the thread's.** The energy in the high frequencies has
+  the same median in every song but for a few per cent. Aligned at their
+  Plays, the songs that start from their top at frames 735, 837, 6269, 7873
+  and 10932 are the same to within 0 to 10 per cent over their first 1.2 s,
+  with the effects over them.
+- **Clicks** (the strongest class of the search): 4 on, 1 off. Three of the
+  five stand where the old buffer is cut as a new song starts, on and off
+  alike (37.1 s in both). One, 30.9 s, and one, 404.3 s, are such cuts seen
+  only with the thread on: how loud a cut is depends on where in the wave
+  it falls. The last, 51.5 s, is 291 ms into a battle's song, where the
+  battle's effects begin: likely an effect cut, not confirmed.
+- **The mix clips, on and off alike:** 40 and 41 bursts in 12 minutes, up
+  to 5.6 ms long, at the same moments (heaviest at 75 to 105 s, 210 to 213
+  s and 493 to 510 s). Music and effects together pass the 16-bit range
+  and `RenderLocked` cuts them off. Whether it can be heard, and whether
+  the 2001 port's DirectSound or the PlayStation did the same there, is not
+  measured. Nothing was changed for it.
+- A capture of the mix cannot show a fault after it: the device, Windows,
+  a headset.
+
+### 14.8 The pictures still late on the desktop (a lead, not followed)
+
+Of 14.4's 25 slow pictures 20 are the in-between's build, at nearly the
+same frames in every run (215, 539, 737, 7874, 10933 and about a dozen
+smaller), many one or two frames after a file load. The first use of new
+textures is a guess. The owner wants it in a session of its own.

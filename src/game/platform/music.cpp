@@ -854,7 +854,16 @@ extern "C" int __cdecl Music_Resume(void) {
 // is cleared before the events are closed, the second event read after the
 // first is.
 extern "C" void __cdecl Music_Release(void) {
-    music_seq::Quiesce();   // D449: the second thread writes the ring no more
+    {
+        // D449: the second thread writes the ring no more. A wait of 3 ms or more here is a picture's on a slow
+        // machine, and stands in no other line (Music_Start's and Sound_Tick's are measured apart).
+        const std::uint64_t t0 = bof3::os::Counter();
+        music_seq::Quiesce();
+        const double ms = static_cast<double>(bof3::os::Counter() - t0) * 1000.0 / static_cast<double>(bof3::os::CounterFrequency());
+        if (ms >= 3.0)
+            bof3::Log("D449        Music_Release waited %.1f ms for the second thread in frame %u", ms,
+                      static_cast<unsigned>(Frame_Counter));
+    }
     g_pump_owes = -1;
     void* const buffer = Music_Buffer;
     if (buffer) {

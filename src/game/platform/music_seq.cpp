@@ -465,6 +465,7 @@ struct Ahead {
     double tail_ms = 0.0, tail_ms_max = 0.0;
     std::uint32_t tails = 0, tails_whole = 0, tails_part = 0;   // made | taken with the synths | taken in part, the seam owed
     std::uint32_t all_tails_whole = 0, all_tails_part = 0;      // since the start: the self-test reads them
+    std::uint32_t all_abandoned = 0;   // TailAbandon's, the same
     std::uint32_t all_taken = 0, all_thrown = 0;   // since the start: the self-test reads them
 };
 Ahead g_ahead;
@@ -519,8 +520,8 @@ void AheadRun() {
         return;
     }
     if (a.pre != 0) {
-        // not cancelled: these bytes are the stream's own, owed to the ring
-        a.pre_finished = RenderMix(a.mix, a.mono, g_ahead_piece, g_ahead_tail_piece, g_ahead_pre, a.pre, nullptr);
+        // not cancelled when the bytes are the stream's own, owed to the ring; a ring-out's part, unheard, is (TailAbandon)
+        a.pre_finished = RenderMix(a.mix, a.mono, g_ahead_piece, g_ahead_tail_piece, g_ahead_pre, a.pre, a.write ? nullptr : &a.cancel);
         if (a.write) a.write(a.ring, g_ahead_pre, a.pre_at, static_cast<unsigned>(a.pre));   // none: a ring-out's part, unheard
         *a.mid.synth = *a.mix.synth;
         if (a.mid_tail) *a.mid.tail = *a.mix.tail;
@@ -617,6 +618,30 @@ void TailStop() {
     a.cancel.store(true);
     if (a.thread && !a.on_caller) bof3::os::EventWait(a.done, bof3::os::kWaitForever);
     a.cancel.store(false);
+}
+
+// At a release, what the thread still does for a cut song's notes is dropped:
+// the ring-out's job, or the part it took being rendered again, unheard, to
+// bring the seam's synths to it. The synths stay where they stand, at the
+// stop or a half before the ring-out's end. Nothing is heard of them again:
+// the next start is in a later frame than the stop, and runs the notes left
+// out to silence (Begin, DIV-0250). Settle waited for that part here, 24 ms
+// of a frame on a slow machine (known-defects D449). In the frame of the
+// stop itself the start keeps the notes as its tail: then nothing is dropped.
+void TailAbandon() {
+    Ahead& a = g_ahead;
+    const bool part = a.pre_owed && !a.pre_waits && !a.write;
+    if (!part && !a.tail_live) return;
+    if (g_s.stop_seen && g_s.stop_frame == static_cast<std::uint32_t>(Frame_Counter)) return;
+    const std::uint64_t t0 = bof3::os::Counter();
+    TailStop();
+    g_cost.drop_ms += MsSince(t0);
+    a.pre_owed = false;
+    a.live = a.tail_live = false;
+    a.tail_used = 0;
+    ++a.thrown;
+    ++a.all_thrown;
+    ++a.all_abandoned;
 }
 
 // The half made ahead, if any, thrown away: the thread holds no job from here
@@ -1301,9 +1326,13 @@ std::int32_t Level(float volume) {
     return std::lround(4000.0 * std::log10(v / 127.0));
 }
 
-void Quiesce() { Settle(); }
+void Quiesce() {
+    TailAbandon();
+    Settle();
+}
 
 void Release() {
+    TailAbandon();
     AheadDrop("a release");
     AheadLog();
     NoteStop();
@@ -1312,6 +1341,12 @@ void Release() {
 }
 
 void Stop() {
+    // A second stop of a song already stopped - Music_Stop at the end of the fade its ring-out went under - changes
+    // nothing in the synth, so it does not wait for what the thread still does for that ring-out (D449): the job
+    // stays, for a Decode to settle or the release to drop.
+    if (g_s.synth && g_s.active && !g_s.synth->Playing() &&
+        (g_ahead.tail_live || (g_ahead.pre_owed && !g_ahead.pre_waits && !g_ahead.write)))
+        return;
     Settle();
     if (g_s.synth && g_s.active) {
         AheadDrop("a stop");
@@ -1791,6 +1826,27 @@ bool AheadRunCase(int ahead, std::vector<std::uint8_t>* capture, std::vector<std
     flush();
     check(tail_samples != 0, 3);
     halves(1);
+    // A release right after a ring-out (TailAbandon): the next song's bytes are those of a run where no ring-out was
+    // rendered, so only the run with step three has one here, its own bytes left out.
+    start(11);
+    halves(2);
+    Stop();
+    --g_s.stop_frame;          // the start is a later frame's: no tail kept
+    if (ahead == 3) {
+        const std::uint32_t abandoned = a.all_abandoned;
+        TailAhead();
+        capture->resize(10000);
+        check(RenderTail(capture->data(), 10000) == 2500, 6);
+        capture->clear();
+        Stop();                // Music_Stop at the fade's end: the thread's part is still owed after it
+        check(a.pre_owed, 8);
+        Quiesce();
+        check(a.all_abandoned == abandoned + 1 && !a.pre_owed, 7);
+    }
+    Stop();
+    Release();
+    start(11);
+    halves(2);
     start(8);                  // once only: its end comes through a half made ahead
     halves(12);
     check(Music_Finished == 1, 4);
@@ -1834,9 +1890,9 @@ __attribute__((noinline)) void AheadSelfTest(std::vector<std::uint8_t>* capture,
         energy += static_cast<std::int64_t>(v) * v;
     }
     // In place nothing is made ahead; made ahead, most halves are taken and the five changes each throw one away.
-    // Step two's run has three starts, each first half in two parts, and takes the half begun after the ring-out's render.
+    // Step two's run has five starts, each first half in two parts, and takes the half begun after the ring-out's render.
     const bool counts = taken[0] == 0 && thrown[0] == 0 && taken[1] >= 8 && thrown[1] >= 5 && taken[2] >= 8 &&
-                        thrown[2] >= 5 && g_test_rests == 6 && g_test_tails[0] + g_test_tails[1] == 2;
+                        thrown[2] >= 5 && g_test_rests == 10 && g_test_tails[0] + g_test_tails[1] == 3;
     if (ran && in_place != three)
         bof3::Fatal("DIV-0087 self-test: the ring-outs' notes made ahead: OTHER BYTES than the run in place (%u bytes "
                     "against %u; %u taken whole, %u in part)",

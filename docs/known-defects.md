@@ -12415,10 +12415,16 @@ from copies of the synth ([`music-thread-round.md`](music-thread-round.md)
   on the laptop, 12.1). The second thread now renders those notes from the
   stop on, and the ring-out takes them when they are made. The desktop's
   route, two runs: no `Sound_Tick` of 3 ms or more (the longest 1.2 ms),
-  25 and 25 slow pictures, none the music's.
-- **Not done:** the Pi's and the laptop's reruns of step three, which are
-  the measure of it. One run-out of 33.8 ms in a `Music_Start` on the Pi
-  (section 13.3) is not looked at. The MP3
+  25 and 25 slow pictures, none the music's. The Pi's and the laptop's
+  reruns (their sessions' reports, 14.6): no ring-out tick left of ten.
+- **Step three's own fault, found by those reruns and fixed the same day
+  (14.6):** a song that started a frame or two after a cut waited for the
+  thread, or rendered on the game's, to bring the cut song's synth to a
+  point nobody would hear: 19 and 38 ms more logic at two frames on the
+  Pi, 10 and 24 on the laptop, nothing on the desktop. It is dropped at
+  the release now. The fix is not yet run on either machine.
+- **Not done:** one run-out of 33.8 ms in a `Music_Start` on the Pi (track
+  077's notes at track 049's start, section 14.6) is as it was. The MP3
   path decodes in the pump as before (the owner's order); its cost is not
   measured.
 - **Not measured:** with the window in front, on the Linux machines, on
