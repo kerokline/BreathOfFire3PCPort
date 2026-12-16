@@ -36,6 +36,7 @@ struct Stats {
     U lone;          // rule 4: a lone look-alike
     U by_ident;      // rule 0: the game's own object (interp_ident.h)
     U by_item;       // rule 0: the map draw item (interp_ident.h, NoteItem)
+    U relabelled;    // rule 0: objects whose names moved and not their figures (a battle's end), left to the look rules
     U broken_runs;   // rule 7: runs shown unmoved
     U cut;           // rule 8: 1 when the whole frame was shown unmoved
 };

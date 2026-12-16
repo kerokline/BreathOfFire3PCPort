@@ -728,10 +728,49 @@ bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
             if (e.item != 0) e.used = true;
     }
     if (IdentRuleOn()) {
+        // An object that is a slot, not a figure: the three party records
+        // (0x802D40, 0x802E8C, 0x802FD8) hold the battle's order in a battle
+        // and the field's on the field, and the game writes the figures into
+        // them again as a battle ends. At Frame_Counter 1958 of the owner's
+        // quicksave (2026-12-16) the three stood where they had stood, each
+        // under the next record's address, and rule 0 slid two of them
+        // 61 and 64 px toward their records' old places for one in-between
+        // (docs/frame-interpolation.md section 6, item 24). An object is taken
+        // as relabelled when it left its place, another named object stood
+        // last frame where it stands now, and another named object stands now
+        // where it stood: the names moved, not the figures. A walk's
+        // followers trail the leader by many frames, never by one, so a walk
+        // does not meet both. A relabelled object's draws go to the look
+        // rules, and its kept draw is a candidate for them.
+        static std::vector<U> relabelled;
+        relabelled.clear();
+        {
+            constexpr float kSame = 0.5f;   // target px: a place the game gives again is the same float
+            auto same = [](float ax, float ay, float bx, float by) { return std::fabs(ax - bx) <= kSame && std::fabs(ay - by) <= kSame; };
+            for (const DrawNote& n : g_notes) {
+                if (n.object == 0) continue;
+                const Entry* own = nullptr;
+                for (const Entry& e : g_entries)
+                    if (e.object == n.object) { own = &e; break; }
+                if (!own || same(own->ax, own->ay, n.x, n.y)) continue;
+                bool other_stood_here = false, other_stands_there = false;
+                for (const Entry& e : g_entries)
+                    if (e.object != 0 && e.object != n.object && same(e.ax, e.ay, n.x, n.y)) other_stood_here = true;
+                for (const DrawNote& m : g_notes)
+                    if (m.object != 0 && m.object != n.object && same(own->ax, own->ay, m.x, m.y)) other_stands_there = true;
+                if (!other_stood_here || !other_stands_there) continue;
+                relabelled.push_back(n.object);
+                if (g_debug)
+                    bof3::Log("interp-dbg  RELABEL cmd %u object %08X stands (%.1f, %.1f) stood (%.1f, %.1f): another object's place each way", n.index,
+                              n.object, n.x, n.y, own->ax, own->ay);
+            }
+        }
+        auto is_relabelled = [](U object) { return std::find(relabelled.begin(), relabelled.end(), object) != relabelled.end(); };
+        s.relabelled = static_cast<U>(relabelled.size());
         for (U i = 0; i < frame.n_commands; ++i) {
             const Command& c = frame.commands[i];
             const DrawNote* note = IsDraw(c) ? NoteOf(i) : nullptr;
-            if (!note || note->object == 0) continue;
+            if (!note || note->object == 0 || is_relabelled(note->object)) continue;
             for (Entry& e : g_entries) {
                 if (e.object != note->object || e.used) continue;
                 const float dx = e.ax - note->x, dy = e.ay - note->y;
@@ -755,7 +794,7 @@ bool Build(const Frame& frame, Vertex* out, float max_move, Stats* stats) {
             }
         }
         for (Entry& e : g_entries)
-            if (e.object != 0) e.used = true;
+            if (e.object != 0 && !is_relabelled(e.object)) e.used = true;
     }
     struct Last {
         const void* surface;
