@@ -36,7 +36,7 @@ proposal (PR #365, IDEAS I80), the macOS round staged (PR #366) and the RecompLa
 `402ee11e`; release run 48455381930 proved R3, item 1), `v0.3.1-beta.3` (PR #354, a fix release), both 2026-12-10,
 and **`v0.4.0-beta.4`** (2026-12-13, tagged at `f9cb20c3`, the PR #364 merge; release run 49075898884 passed every
 job). `v0.1.2-beta.2` was never tagged; its fixes went out in beta.3. **What is scheduled** (the owner's call 14 of
-the RecompLauncher round, 2026-12-13): that round goes out in a **0.4.1** release, not cut; **the native macOS build
+the RecompLauncher round, 2026-12-13): that round was for a 0.4.1 release; it goes out in **`v0.5.0-beta.5`** instead (the owner, 2026-12-15; notes and version in PR #384, the tag after its merge); **the native macOS build
 waits for 1.0** (item 5). Achievements' stage D is merged and released (item 7). **The order of 2026-12-04 is
 spent:** stage D, the x87 rewrite and the ARM64 Linux round are done (items 1, 3, 4), and beta.3 shipped Android
 without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a randomizer) and #292 (Android); #313
@@ -45,10 +45,15 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
 
 ## Pick up here
 
+- **The PlayStation's sound levels are built (DIV-0264, D450; 2026-12-15, branch `sound/psx-levels`, on top of
+  PR 382's):** effects 8.5 dB down, songs at sequence volume 97, MP3s and voice lines to match, switch
+  `PsxSoundLevels`, on by default. The route `balioAndSunder_2` no longer clips, and the owner hears it as the
+  PlayStation's. Owed: an ear on a sound with a place (DIV-0171's, now up to 8.5 dB over a flat one; a spell or
+  the faerie village), on the voice lines, on the MP3 path, and on whether a movie is now too loud.
 - **The music's synthesis on its own thread: steps one and two are in `main` (PR 377, 2026-12-15); step three,
   the ring-out's notes rendered on the thread, is PR 382, branch `music/ring-out-thread` (section 14): no ring-out
   tick is left on the desktop, the Pi or the laptop. Its last fix (14.6) is borne out by the Pi's and the laptop's runs. Owed: the owner's ear and eye, Android, and the Pi's one run-out of 33.8 ms.
-  Leads left there: the mix clips about 40 times in that route, thread on or off (14.7), and 20 of the desktop's
+  A lead left there: 20 of the desktop's
   last 25 late pictures are slow in-between builds at the same frames every run (14.8, a session of its own).** [`music-thread-round.md`](music-thread-round.md) section 9 is the record: the ring's
   next half is rendered ahead on a second thread from copies of the synth (the seam's synth still stands at the
   ring's count, so nothing that reads it changed), `BOF3X_MUSIC_THREAD=0` is the pump as it was and `=check` renders
@@ -69,7 +74,7 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
   by the pump's timing whatever the build, so the dump proves nothing about the music's samples.
 
 0. **The RecompLauncher round: waves L0 to L2 are in `main` (PR #368, merged 2026-12-14; the branch
-   `recomplauncher/round`); not released. It is for a 0.4.1 release that is not cut.** The outline and
+   `recomplauncher/round`); not released. It goes out in `v0.5.0-beta.5` (notes in PR #384), which took the place of the planned 0.4.1.** The outline and
    each lane's record are [`recomplauncher-round.md`](recomplauncher-round.md) ("L0-n as run" to "L2-m and L2-a as
    run"); the file is [`recomplauncher.md`](recomplauncher.md); the door is
    [`android-save-door.md`](android-save-door.md); the ledger entries are DIV-0259 to DIV-0263. **A gate ran on the merged tip** (the round doc, "The gate on the
@@ -87,7 +92,7 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    emulators at API 35, 29 and 26 with a test caller of ours, **not yet met by the real RecompLauncher**. The home's
    move to `{data}` (L2-h) is dropped from this round to the macOS round (L0-w, W.3 item 7).
    **Next:** wave L3 (the round doc, section 3): the proofs on the
-   owner's machines (L3-p), the 0.4.1 release and its notes (L3-r: the notes say the rename to players,
+   owner's machines (L3-p), the `v0.5.0-beta.5` release and its notes (L3-r: the notes say the rename to players,
    [`releases/README.md`](releases/README.md) step 1), the docs (L3-d), the owner's page (L3-o). The owner's rows
    are in [`owner-review.md`](owner-review.md), "2026-12-14".
    **The owner's open calls** (each points at its section):

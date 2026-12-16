@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 263 entries, DIV-0001..0263, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 264 entries, DIV-0001..0264, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -7310,8 +7310,9 @@ designed in rather than bolted on.
   8 frames, which libsnd's step arithmetic ends at **97**
   ([`libsnd-reading.md`](libsnd-reading.md) 5.1). The PC's `Music_Play`
   fades to its own 127 whatever the song. So a cache song plays at sequence
-  volume 127 at the end of a fade-in, about 2.3 dB above the PSX title's 97
-  by the square law. Which level is the owner's call. A once-only song's
+  volume 127 at the end of a fade-in, 4.7 dB above the PSX title's 97 by
+  the square law (measured on track 085, 2026-12-15; "about 2.3 dB" stood
+  here before). **Since DIV-0264 it plays at 97**, the owner's call. A once-only song's
   reverb tail is cut where its voices end, and the ring's last half is lost
   to the pump's stop as for an MP3. `Music_Loops` does not rewind a sequence
   (the loop is the data's). The synth's tick phase is arbitrary (0). After a
@@ -20354,3 +20355,84 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - the launcher's start only; nothing in the game's memory or a save
+
+### Effects, songs and voice lines play at the PlayStation's levels
+
+- **ID:** DIV-0264
+- **Date:** 2026-12-15
+- **Subsystem:** audio (`sound_sp::EffectBase`, `VoiceBase`, `Mp3Base`,
+  `SongVolume` in `src/game/sound_sp.h`; `SndBuf_FromWave`
+  `0x5A69C0`, `SndStream_Play` `0x5A7140`, `SndBuf_SetVolume` `0x5A6C60`
+  and `Music_SetVolume` `0x5A6FB0` in `src/game/platform/music.cpp`; the
+  synth's two starts in `src/game/platform/music_seq.cpp`)
+- **Tier:** Sensible - a port repair; the PlayStation's levels, which the
+  port's sound layer dropped
+- **Original behaviour:** every sound plays at its buffer's full level: the
+  effects, the voice lines, and the MP3s at volume 127. Measured in our
+  mixer's capture: a gain of 1.00 for each effect matched. Under DIV-0087
+  our own synth played a song at sequence volume 127 too. Together they
+  pass the 16-bit range and the mix is cut off: 2,283 samples in 106 bursts
+  over the 728 s of the route `balioAndSunder_2`
+  ([`known-defects.md`](known-defects.md) D450).
+- **New behaviour:**
+  - **An effect** plays 8.52 dB under full: its bank buffer is made at that
+    level, `0x17FF` of `0x3FFF`.
+  - **An effect with a place** (DIV-0171, DIV-0172) is heard by its own law
+    against that level, and so now above a flat play where the PlayStation
+    has it above, to full at `0x3FFF`. Before, a law's loudest was the flat
+    level, since a buffer cannot pass its own full.
+  - **A song of the synth** plays at sequence volume 97: 4.7 dB lower
+    (measured, track 085).
+  - **An MP3** (the songs and jingles of an install without a disc) plays
+    1.56 dB lower, to stand where the synth's songs now do.
+  - **A voice line** plays 1.25 dB lower.
+  - Chapter 13's `Sound_SetCueVolume` sets its level under the same 8.52 dB.
+  - Movies and the launcher's Jukebox are as before.
+- **Rationale:** the PlayStation's own code (JP `SLPS_009.90`, read
+  2026-12-15).
+  - `SE_Play` `0x8015E908` keys a cue with `SsUtKeyOnV` `0x8016ED78`, then,
+    for a cue whose entry has bit 7 of byte 1, sets both sides of the voice
+    to `0x17FF` with `SsUtSetDetVVol` `0x80170270`. That write lands on the
+    same two words as the key-on's volume, so the tone's volume and pan are
+    never heard. **10,534 of the JP disc's 10,536 playing cue words have
+    the bit.** The other two play 26.1 dB under full there (the tone's
+    volume, taken twice, then squared) and at the flat level here.
+  - `Music_Play` `0x80162610`: 126 of the disc's 134 calls ask for volume
+    100, 120 of them over 8 frames, which libsnd's steps end at 97
+    ([`libsnd-reading.md`](libsnd-reading.md) 5.1). Six ask for 80 to 110
+    (chapters 0, 13 and 16) and two were not read. All play at 97 here.
+  - CD audio: `SsSetSerialVol(SS_SERIAL_A, 110, 110)`, 28,380 of 32,768,
+    with the drive's own mix at 100 per cent (`0x80`).
+  - The MP3s: RMS over 50 s against our synth at 97, 23 songs: median 1.56
+    dB louder, quartiles 1.5 and 1.7.
+  - Lowering the effects alone would have put them 4.7 dB too low against
+    the music. Against it they are now 3.8 dB lower than they were.
+  - The owner's call (2026-12-15): build it, on by default, toward the
+    PlayStation.
+- **Also in the PSX version?** No: the levels above are the PlayStation's.
+- **Verification:** `BOF3X_SHADOW=sound_sp`: the base and five pairs worked
+  by hand (35 checks, 0 mismatches; it refused a base of -853 typed for
+  -852). `BOF3X_SHADOW='*'`, the exe host and the moved base: rc 0. The
+  fuzzes against Capcom's code run before the switch is armed.
+  `balioAndSunder_2` recorded with `BOF3X_MIX_PCM`, on and off: **0 samples
+  at the limit against 2,283**, peak 28,945 of 32,768, RMS -21.8 against
+  -16.9 dBFS; the 59 effects that could be matched to their wave all stand
+  between -7.5 and -12 dB with the switch, 58 of them within 1 dB of 8.5.
+  `BOF3X_MUSIC_THREAD=check` on `genmelFlier`: no half differs. **Heard by
+  the owner on the desktop:** with it, the route "sounds exactly like the
+  psx would"; with it off, the effects of the scene where Nina unlocks a
+  door were louder than they should be. **Not checked:** no sound with a
+  place above the flat level was seen on the route, so that part is the
+  self-test's only; the MP3 path and the voice lines were not listened to;
+  nothing was measured on a PlayStation or an emulator.
+- **Known and accepted:** the game as a whole is about 5 dB quieter, so a
+  movie is louder against it than before by as much.
+- **Reversible?** `BOF3X_ORIGINAL=PsxSoundLevels`.
+  A player turns it off with `BOF3X_OFF=PsxSoundLevels` (the ini's `off=`).
+- **Switch:** PsxSoundLevels
+- **Default:** on
+- **Player:** yes - BOF3X_OFF=PsxSoundLevels (ini off=)
+- **Toward:** psx - the PlayStation's levels; the PSP's were not read
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the levels are the sound buffers' and the synth's, not the game's memory

@@ -10,6 +10,10 @@
 //             (Sound_PlayById 0x587900; PSX US 0x8015D71C)
 //   DIV-0172  the level and the distance gate (ops BC / BD / D1, PSX US
 //             0x8015D7C8 / 0x8015D820; Scena01_Scene09's three calls)
+//   DIV-0264  the PlayStation's levels under all of it (sound_sp.h): a bank's
+//             buffer is made at EffectBase, which is then what it "had" to
+//             the two above, and their laws are read against 0x17FF, up to
+//             the 8.5 dB above a flat play that 0x3FFF is
 //
 // Everything this module keeps is DLL-side (the voices it has changed, a
 // level play in progress); the only game word it writes that the PC did not
@@ -35,6 +39,7 @@ namespace sound_sp {
 std::uint8_t g_b8 = 0;        // 1 through PatchBytes("MoveB8Restart")
 std::uint8_t g_position = 0;  // 1 through PatchBytes("SpriteVoicePosition")
 std::uint8_t g_level = 0;     // 1 through PatchBytes("SoundLevelGate")
+std::uint8_t g_psx = 0;       // 1 through PatchBytes("PsxSoundLevels")
 
 namespace {
 
@@ -155,16 +160,22 @@ void Put(Voice* v, std::int32_t volume, std::int32_t pan) {
     v->pan = pan;
 }
 
+constexpr std::int32_t kCueLevel = 0x17FF;   // a flat play's (SndQueueCue, below)
+
 // A PlayStation voice volume pair as a DirectSound volume and pan on top of
 // what the buffer had: each side `v` against `full` in hundredths of a
 // decibel (amplitude, 2000 log10), never above `full` - DirectSound cannot
 // play a buffer louder than its own level - and 0 as silence (-10000). The
 // louder side is the volume, the difference the pan (positive quietens the
 // left, negative the right).
+// DIVERGENCE DIV-0264: with the switch a buffer has the 8.5 dB above it that a
+// flat play leaves on the PlayStation, so `v` is heard against that play's
+// level whatever law gave it, and above it to full.
 std::int32_t Hundredths(std::int32_t v, std::int32_t full) {
     if (v <= 0) return -10000;
+    if (g_psx) full = kCueLevel;
     const std::int32_t h = std::lround(2000.0 * std::log10(static_cast<double>(v) / full));
-    return Clamp(h, -10000, 0);
+    return Clamp(h, -10000, -EffectBase());
 }
 void Mix(std::int32_t left, std::int32_t right, std::int32_t full, std::int32_t saved_volume, std::int32_t saved_pan, std::int32_t* volume,
          std::int32_t* pan) {
@@ -198,6 +209,11 @@ void BeforePlay(void* buffer) {
     if (!g_pending.on) return;
     Voice* const v = Take(buffer, nullptr);
     Put(v, Clamp(v->saved_volume + g_pending.volume, -10000, 0), Clamp(v->saved_pan + g_pending.pan, -10000, 10000));
+}
+
+// --- DIVERGENCE DIV-0264: a buffer just made -------------------------------
+void PutBase(void* buffer, std::int32_t base) {
+    if (buffer && base != 0) SetVolume(buffer, base);
 }
 
 // --- A bank reload ---------------------------------------------------------
@@ -349,7 +365,6 @@ namespace {
 // resetting them to 0x17FF unless the cue id has bits 12..15; every shipped
 // level call passes a 0x12xx cue. So 0x17FF is such a cue's ordinary level -
 // the PC's flat play - and a level is heard against it, never above it.
-constexpr std::int32_t kCueLevel = 0x17FF;
 
 void PlayAt(unsigned short id, std::int32_t left, std::int32_t right) {
     std::int32_t volume, pan;
@@ -649,6 +664,26 @@ void SelfTest() {
     OpB8(0, 0, 0x64);
     Check(g_starts == 0, "op B8 with no song loaded");
 
+    // DIV-0264: hand values. 2000 log10(0x17FF / 0x3FFF) = -852; a level
+    // above a flat play's is heard above it, to full and no further.
+    const std::uint8_t psx = g_psx;
+    g_psx = 1;
+    Check(EffectBase() == std::lround(2000.0 * std::log10(static_cast<double>(0x17FF) / 0x3FFF)), "DIV-0264: the base");
+    {
+        std::int32_t v, q;
+        Mix(0x3FFF, 0x3FFF, 0x3FFF, EffectBase(), 0, &v, &q);
+        Check(v == 0 && q == 0, "DIV-0264: 0x3FFF is full");
+        Mix(0x17FF, 0x17FF, 0x3FFF, EffectBase(), 0, &v, &q);
+        Check(v == EffectBase() && q == 0, "DIV-0264: 0x17FF is a flat play");
+        Mix(0x37FF, 0x37FF, 0x37FF, EffectBase(), 0, &v, &q);
+        Check(v == -116 && q == 0, "DIV-0264: the distance law's loudest, 1.16 dB under full");
+        Mix(0x3FFF, 0x17FF, 0x3FFF, EffectBase(), 0, &v, &q);
+        Check(v == 0 && q == EffectBase(), "DIV-0264: the pan is the sides' difference");
+        Mix(0, 0, 0x3FFF, EffectBase(), 0, &v, &q);
+        Check(v == -10000 && q == 0, "DIV-0264: silence");
+    }
+    g_psx = psx;
+
     // Everything back.
     g_b8 = keep[0]; g_position = keep[1]; g_level = keep[2];
     g_count = 0;
@@ -674,6 +709,10 @@ void Arm() {
     bof3::PatchBytes("SoundLevelGate", &g_level, &was, &is, 1);
     bof3::Log("DIV-0172    ops BC / BD / D1 and the scenario's level cues play at their level and only near their object "
               "(on unless the line above says OFF)");
+    bof3::PatchBytes("PsxSoundLevels", &g_psx, &was, &is, 1);
+    bof3::Log("DIV-0264    the PlayStation's levels: effects %d, voice lines %d, MP3s %d hundredths of a decibel, songs at "
+              "sequence volume %d (0, 0, 0 and 127 when the line above says OFF)",
+              static_cast<int>(EffectBase()), static_cast<int>(VoiceBase()), static_cast<int>(Mp3Base()), SongVolume());
 }
 
 }  // namespace sound_sp

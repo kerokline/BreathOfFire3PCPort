@@ -2944,7 +2944,7 @@ switch	Cell_Unpack4Flip	detour	costly		src/game/platform/cell.cpp:127	BOF3_INJEC
 switch	Cell_Unpack8	detour	costly		src/game/platform/cell.cpp:126	BOF3_INJECT
 switch	Cell_Unpack8Flip	detour	costly		src/game/platform/cell.cpp:128	BOF3_INJECT
 switch	CellTextureVram	code	yes		src/game/platform/d3d_draw.cpp:145	PatchBytes
-switch	Cfg_Load	detour	costly		src/game/platform/magic_080.cpp:1237	BOF3_INJECT
+switch	Cfg_Load	detour	costly		src/game/platform/magic_080.cpp:1308	BOF3_INJECT
 switch	Cfg_SetDefaultKeys	detour	costly		src/game/platform/cfg.cpp:70	BOF3_INJECT
 switch	Cfg_SetKeyTable	detour	costly		src/game/platform/cfg.cpp:69	BOF3_INJECT
 switch	CfgOwnKeyTable	code	yes		src/game/platform/shell.cpp:173	PatchBytes
@@ -3393,7 +3393,7 @@ switch	CureMote_Rise	detour	costly		src/game/magic/cure_mote.cpp:488	BOF3_INJECT
 switch	CureMote_Run	detour	costly		src/game/magic/cure_mote.cpp:486	BOF3_INJECT
 switch	CureMote_Task	detour	costly		src/game/magic/cure_mote.cpp:485	BOF3_INJECT
 switch	CureMote_Wait	detour	costly		src/game/magic/cure_mote.cpp:487	BOF3_INJECT
-switch	Cursor_Sync	detour	costly		src/game/platform/magic_080.cpp:1235	BOF3_INJECT
+switch	Cursor_Sync	detour	costly		src/game/platform/magic_080.cpp:1306	BOF3_INJECT
 switch	Cyclone_Start	detour	costly		src/game/magic/fx_funnel.cpp:500	BOF3_INJECT
 switch	Cyclone_Task	detour	costly		src/game/magic/fx_funnel.cpp:499	BOF3_INJECT
 switch	Cyclone_Wait	detour	costly		src/game/magic/fx_funnel.cpp:501	BOF3_INJECT
@@ -3925,7 +3925,7 @@ switch	EffectKind17_Settle	detour	costly		src/game/effect/effect_kind_17.cpp:775
 switch	EffectKind17_Slide	detour	costly		src/game/effect/effect_kind_17.cpp:774	BOF3_INJECT
 switch	EffectKind17_Start	detour	costly		src/game/effect/effect_kind_17.cpp:772	BOF3_INJECT
 switch	EffectKind17_TakeCell	detour	costly		src/game/effect/effect_kind_17.cpp:778	BOF3_INJECT
-switch	EffectKind18_01_Sunset	detour	costly		src/game/platform/magic_080.cpp:1242	BOF3_INJECT
+switch	EffectKind18_01_Sunset	detour	costly		src/game/platform/magic_080.cpp:1313	BOF3_INJECT
 switch	EffectKind18_04_DrawPanel	detour	costly		src/game/effect/effect_kind_18.cpp:861	BOF3_INJECT
 switch	EffectKind18_04_Open	detour	costly		src/game/effect/effect_kind_18.cpp:860	BOF3_INJECT
 switch	EffectKind18_04_Run	detour	costly		src/game/effect/effect_kind_18.cpp:856	BOF3_INJECT
@@ -6565,9 +6565,9 @@ switch	FxSpiral_Task	detour	costly		src/game/magic/fx_spiral.cpp:467	BOF3_INJECT
 switch	FxSpiral_Wait	detour	costly		src/game/magic/fx_spiral.cpp:468	BOF3_INJECT
 switch	Game_Clock	code	yes		src/game/platform/game_clock.cpp:104	PatchBytes
 switch	Game_ClockTick	detour	costly		src/game/core/transition.cpp:2227	BOF3_INJECT
-switch	Game_Init	detour	costly		src/game/platform/magic_080.cpp:1238	BOF3_INJECT
-switch	Game_WinMain	detour	costly		src/game/platform/magic_080.cpp:1236	BOF3_INJECT
-switch	Game_WndProc	detour	costly		src/game/platform/magic_080.cpp:1234	BOF3_INJECT
+switch	Game_Init	detour	costly		src/game/platform/magic_080.cpp:1309	BOF3_INJECT
+switch	Game_WinMain	detour	costly		src/game/platform/magic_080.cpp:1307	BOF3_INJECT
+switch	Game_WndProc	detour	costly		src/game/platform/magic_080.cpp:1305	BOF3_INJECT
 switch	GameMode10_Enter	detour	costly		src/game/core/transition.cpp:2286	BOF3_INJECT
 switch	GameMode10_Run	detour	costly		src/game/core/transition.cpp:2285	BOF3_INJECT
 switch	GameMode11_Frame	detour	costly		src/game/core/transition.cpp:2288	BOF3_INJECT
@@ -6652,7 +6652,7 @@ switch	GeoBreathRecord_Fly	detour	costly		src/game/magic/geo_breath_child.cpp:70
 switch	GeoBreathRecord_Run	detour	costly		src/game/magic/geo_breath_child.cpp:705	BOF3_INJECT
 switch	GeoBreathRecord_Start	detour	costly		src/game/magic/geo_breath_child.cpp:706	BOF3_INJECT
 switch	GeoBreathRecord_Task	detour	costly		src/game/magic/geo_breath_child.cpp:704	BOF3_INJECT
-switch	Gfx_BeginFrame	detour	costly		src/game/platform/magic_080.cpp:1240	BOF3_INJECT
+switch	Gfx_BeginFrame	detour	costly		src/game/platform/magic_080.cpp:1311	BOF3_INJECT
 switch	Gfx_ClearImage	detour	costly		src/game/platform/d3d.cpp:3839	BOF3_INJECT
 switch	Gfx_ClearPresent	detour	costly		src/game/platform/d3d.cpp:3846	BOF3_INJECT
 switch	Gfx_ClearRect	detour	costly		src/game/core/title.cpp:2614	BOF3_INJECT
@@ -6664,15 +6664,15 @@ switch	Gfx_ClutStripRestore	detour	costly		src/game/field/field_2.cpp:600	BOF3_I
 switch	Gfx_CommitPrim	detour	costly		src/game/core/title.cpp:2593	BOF3_INJECT
 switch	Gfx_ConvertRow	detour	costly		src/game/platform/d3d.cpp:3845	BOF3_INJECT
 switch	Gfx_DrawOTag	detour	costly		src/game/platform/d3d_draw.cpp:157	BOF3_INJECT
-switch	Gfx_DrawSkyGradient	detour	costly		src/game/platform/magic_080.cpp:1243	BOF3_INJECT
-switch	Gfx_DrawSunsetGlow	detour	costly		src/game/platform/magic_080.cpp:1244	BOF3_INJECT
+switch	Gfx_DrawSkyGradient	detour	costly		src/game/platform/magic_080.cpp:1314	BOF3_INJECT
+switch	Gfx_DrawSunsetGlow	detour	costly		src/game/platform/magic_080.cpp:1315	BOF3_INJECT
 switch	Gfx_FilterPoint	code	yes		src/game/platform/d3d.cpp:3972 src/game/platform/d3d.cpp:3973	PatchBytes
 switch	Gfx_FlushDirtyStrip	detour	costly		src/game/field/field_2.cpp:599	BOF3_INJECT
 switch	Gfx_FlushUploadQueue	detour	costly		src/game/core/title.cpp:2601	BOF3_INJECT
 switch	Gfx_FreeClutRows	detour	costly		src/game/platform/d3d.cpp:3896	BOF3_INJECT
-switch	Gfx_InitBufferBlock	detour	costly		src/game/platform/magic_080.cpp:1239	BOF3_INJECT
+switch	Gfx_InitBufferBlock	detour	costly		src/game/platform/magic_080.cpp:1310	BOF3_INJECT
 switch	Gfx_InvalidateTextures	detour	costly		src/game/platform/d3d.cpp:3840	BOF3_INJECT
-switch	Gfx_LinkOTags	detour	costly		src/game/platform/magic_080.cpp:1241	BOF3_INJECT
+switch	Gfx_LinkOTags	detour	costly		src/game/platform/magic_080.cpp:1312	BOF3_INJECT
 switch	Gfx_LoadImage	detour	costly		src/game/platform/d3d.cpp:3843	BOF3_INJECT
 switch	Gfx_LoadImageIfChanged	detour	costly		src/game/platform/d3d.cpp:3844	BOF3_INJECT
 switch	Gfx_MoveCells	detour	costly		src/game/platform/gfx.cpp:42	BOF3_INJECT
@@ -6916,7 +6916,7 @@ switch	InnPrompt_Greeting	detour	costly		src/game/shop/field_save.cpp:1063	BOF3_
 switch	InnPrompt_NotEnough	detour	costly		src/game/shop/field_save.cpp:1066	BOF3_INJECT
 switch	InnPrompt_TitleIn	detour	costly		src/game/shop/field_save.cpp:1062	BOF3_INJECT
 switch	Input_AutoRepeat	detour	costly		src/game/core/title.cpp:2610	BOF3_INJECT
-switch	Input_Latch	detour	costly		src/game/platform/magic_080.cpp:1233	BOF3_INJECT
+switch	Input_Latch	detour	costly		src/game/platform/magic_080.cpp:1304	BOF3_INJECT
 switch	InputRecord	instrument			src/hook/input_script.cpp:1237	RetargetCall
 switch	InputScript	instrument			src/hook/input_script.cpp:1413	RetargetCall
 switch	Intimidate_Start	detour	costly		src/game/magic/intimidate_trail.cpp:643	BOF3_INJECT
@@ -7195,14 +7195,14 @@ switch	LinkedObjectD_Run	detour	costly		src/game/scenario/linked_object.cpp:425	
 switch	LinkedObjectD_ShowAmount	detour	costly		src/game/scenario/linked_object.cpp:427	BOF3_INJECT
 switch	LinkedObjectD_WaitMessage	detour	costly		src/game/scenario/linked_object.cpp:428	BOF3_INJECT
 switch	LoadDatFile	detour	costly		src/game/battle/dragon_cmd.cpp:3177	BOF3_INJECT
-switch	LoadMenu_Apply	detour	costly		src/game/core/sound.cpp:1557	BOF3_INJECT
-switch	LoadMenu_Choose	detour	costly		src/game/core/sound.cpp:1552	BOF3_INJECT
-switch	LoadMenu_Confirm	detour	costly		src/game/core/sound.cpp:1553	BOF3_INJECT
-switch	LoadMenu_Error	detour	costly		src/game/core/sound.cpp:1555	BOF3_INJECT
-switch	LoadMenu_List	detour	costly		src/game/core/sound.cpp:1550	BOF3_INJECT
-switch	LoadMenu_Loaded	detour	costly		src/game/core/sound.cpp:1556	BOF3_INJECT
-switch	LoadMenu_Open	detour	costly		src/game/core/sound.cpp:1551	BOF3_INJECT
-switch	LoadMenu_Read	detour	costly		src/game/core/sound.cpp:1554	BOF3_INJECT
+switch	LoadMenu_Apply	detour	costly		src/game/core/sound.cpp:1595	BOF3_INJECT
+switch	LoadMenu_Choose	detour	costly		src/game/core/sound.cpp:1590	BOF3_INJECT
+switch	LoadMenu_Confirm	detour	costly		src/game/core/sound.cpp:1591	BOF3_INJECT
+switch	LoadMenu_Error	detour	costly		src/game/core/sound.cpp:1593	BOF3_INJECT
+switch	LoadMenu_List	detour	costly		src/game/core/sound.cpp:1588	BOF3_INJECT
+switch	LoadMenu_Loaded	detour	costly		src/game/core/sound.cpp:1594	BOF3_INJECT
+switch	LoadMenu_Open	detour	costly		src/game/core/sound.cpp:1589	BOF3_INJECT
+switch	LoadMenu_Read	detour	costly		src/game/core/sound.cpp:1592	BOF3_INJECT
 switch	Look_PadControl	detour	costly		src/game/core/transition.cpp:2270	BOF3_INJECT
 switch	Look_Return	detour	costly		src/game/core/transition.cpp:2271	BOF3_INJECT
 switch	Magic001_EndWhenChildDone	detour	costly		src/game/field/jump_child.cpp:364	BOF3_INJECT
@@ -7354,11 +7354,11 @@ switch	Magic074_SparkleRise	detour	costly		src/game/magic/sparkle.cpp:1397	BOF3_
 switch	Magic074_SparkleUpdate	detour	costly		src/game/magic/sparkle.cpp:1395	BOF3_INJECT
 switch	Magic074_Spawn	detour	costly		src/game/magic/sparkle.cpp:1387	BOF3_INJECT
 switch	Magic074_Task	detour	costly		src/game/magic/sparkle.cpp:1386	BOF3_INJECT
-switch	Magic080_DrawGlyphs	detour	costly		src/game/platform/magic_080.cpp:1232	BOF3_INJECT
-switch	Magic080_DrawText	detour	costly		src/game/platform/magic_080.cpp:1231	BOF3_INJECT
-switch	Magic080_Run	detour	costly		src/game/platform/magic_080.cpp:1230	BOF3_INJECT
-switch	Magic080_Start	detour	costly		src/game/platform/magic_080.cpp:1229	BOF3_INJECT
-switch	Magic080_Task	detour	costly		src/game/platform/magic_080.cpp:1228	BOF3_INJECT
+switch	Magic080_DrawGlyphs	detour	costly		src/game/platform/magic_080.cpp:1303	BOF3_INJECT
+switch	Magic080_DrawText	detour	costly		src/game/platform/magic_080.cpp:1302	BOF3_INJECT
+switch	Magic080_Run	detour	costly		src/game/platform/magic_080.cpp:1301	BOF3_INJECT
+switch	Magic080_Start	detour	costly		src/game/platform/magic_080.cpp:1300	BOF3_INJECT
+switch	Magic080_Task	detour	costly		src/game/platform/magic_080.cpp:1299	BOF3_INJECT
 switch	Magic087_Child	detour	costly		src/game/magic/magic_087.cpp:631	BOF3_INJECT
 switch	Magic087_ChildEnd	detour	costly		src/game/magic/magic_087.cpp:637	BOF3_INJECT
 switch	Magic087_ChildGrow	detour	costly		src/game/magic/magic_087.cpp:636	BOF3_INJECT
@@ -7888,7 +7888,7 @@ switch	MonopolizeMote_Launch	detour	costly		src/game/magic/monopolize_mote.cpp:3
 switch	MonopolizeMote_Run	detour	costly		src/game/magic/monopolize_mote.cpp:302	BOF3_INJECT
 switch	MonopolizeMote_Task	detour	costly		src/game/magic/monopolize_mote.cpp:301	BOF3_INJECT
 switch	MountainPasses	code	yes		src/game/field/event_script_ours.cpp:143	PatchBytes
-switch	MoveB8Restart	code	yes		src/game/platform/sound_sp.cpp:669	PatchBytes
+switch	MoveB8Restart	code	yes		src/game/platform/sound_sp.cpp:704	PatchBytes
 switch	MoveCmd_Attach	detour	costly		src/game/field/move_script.cpp:1282	BOF3_INJECT
 switch	MoveCmd_AttachMove	detour	costly		src/game/field/move_cmd.cpp:206	BOF3_INJECT
 switch	MoveCmd_AttachOffset	detour	costly		src/game/field/move_script.cpp:1280	BOF3_INJECT
@@ -7996,25 +7996,25 @@ switch	MsgBox_SysChoice8E	detour	costly		src/game/text/msg_box.cpp:1524	BOF3_INJ
 switch	MsgBox_SysChoice8F	detour	costly		src/game/text/msg_box.cpp:1525	BOF3_INJECT
 switch	MsgBox_SystemChoice	detour	costly		src/game/text/msg_box.cpp:1534	BOF3_INJECT
 switch	MsgBoxEffectSpaceSkips	code	yes		src/game/text/msgbox.cpp:760	PatchBytes
-switch	Music_CreateBuffer	detour	costly		src/game/platform/music.cpp:917	BOF3_INJECT
-switch	Music_Decode	detour	costly		src/game/platform/music.cpp:918	BOF3_INJECT
-switch	Music_FadeIn	detour	costly		src/game/core/sound.cpp:1532	BOF3_INJECT
-switch	Music_FadeOut	detour	costly		src/game/core/sound.cpp:1533	BOF3_INJECT
-switch	Music_FadeOutStop	detour	costly		src/game/core/sound.cpp:1529	BOF3_INJECT
-switch	Music_Halt	detour	costly		src/game/platform/music.cpp:920	BOF3_INJECT
-switch	Music_IsPlaying	detour	costly		src/game/platform/music.cpp:921	BOF3_INJECT
-switch	Music_LoadFile	detour	costly		src/game/core/sound.cpp:1527	BOF3_INJECT
-switch	Music_OpenDecoder	detour	costly		src/game/platform/music.cpp:915	BOF3_INJECT
-switch	Music_Play	detour	costly		src/game/core/sound.cpp:1528	BOF3_INJECT
-switch	Music_Pump	detour	costly		src/game/platform/music.cpp:928	BOF3_INJECT
-switch	Music_Release	detour	costly		src/game/platform/music.cpp:924	BOF3_INJECT
-switch	Music_Resume	detour	costly		src/game/platform/music.cpp:923	BOF3_INJECT
-switch	Music_SetNotify	detour	costly		src/game/platform/music.cpp:916	BOF3_INJECT
-switch	Music_SetVolume	detour	costly		src/game/platform/music.cpp:919	BOF3_INJECT
-switch	Music_Start	detour	costly		src/game/platform/music.cpp:914	BOF3_INJECT
-switch	Music_Stop	detour	costly		src/game/platform/music.cpp:922	BOF3_INJECT
-switch	MusicFadePerFrame	code	yes		src/game/platform/sound_ours.cpp:830	PatchBytes
-switch	MusicPlayRefusesNone	code	yes		src/game/platform/sound_ours.cpp:1342	PatchBytes
+switch	Music_CreateBuffer	detour	costly		src/game/platform/music.cpp:1037	BOF3_INJECT
+switch	Music_Decode	detour	costly		src/game/platform/music.cpp:1038	BOF3_INJECT
+switch	Music_FadeIn	detour	costly		src/game/core/sound.cpp:1570	BOF3_INJECT
+switch	Music_FadeOut	detour	costly		src/game/core/sound.cpp:1571	BOF3_INJECT
+switch	Music_FadeOutStop	detour	costly		src/game/core/sound.cpp:1567	BOF3_INJECT
+switch	Music_Halt	detour	costly		src/game/platform/music.cpp:1040	BOF3_INJECT
+switch	Music_IsPlaying	detour	costly		src/game/platform/music.cpp:1041	BOF3_INJECT
+switch	Music_LoadFile	detour	costly		src/game/core/sound.cpp:1565	BOF3_INJECT
+switch	Music_OpenDecoder	detour	costly		src/game/platform/music.cpp:1035	BOF3_INJECT
+switch	Music_Play	detour	costly		src/game/core/sound.cpp:1566	BOF3_INJECT
+switch	Music_Pump	detour	costly		src/game/platform/music.cpp:1048	BOF3_INJECT
+switch	Music_Release	detour	costly		src/game/platform/music.cpp:1044	BOF3_INJECT
+switch	Music_Resume	detour	costly		src/game/platform/music.cpp:1043	BOF3_INJECT
+switch	Music_SetNotify	detour	costly		src/game/platform/music.cpp:1036	BOF3_INJECT
+switch	Music_SetVolume	detour	costly		src/game/platform/music.cpp:1039	BOF3_INJECT
+switch	Music_Start	detour	costly		src/game/platform/music.cpp:1034	BOF3_INJECT
+switch	Music_Stop	detour	costly		src/game/platform/music.cpp:1042	BOF3_INJECT
+switch	MusicFadePerFrame	code	yes		src/game/platform/sound_ours.cpp:884	PatchBytes
+switch	MusicPlayRefusesNone	code	yes		src/game/platform/sound_ours.cpp:1396	PatchBytes
 switch	Myollnir_Darken	detour	costly		src/game/magic/myollnir.cpp:657	BOF3_INJECT
 switch	Myollnir_DrawBand	detour	costly		src/game/magic/myollnir.cpp:670	BOF3_INJECT
 switch	Myollnir_DrawFlash	detour	costly		src/game/magic/myollnir.cpp:677	BOF3_INJECT
@@ -8039,8 +8039,8 @@ switch	MyollnirRing_Grow	detour	costly		src/game/magic/myollnir.cpp:673	BOF3_INJ
 switch	MyollnirRing_Run	detour	costly		src/game/magic/myollnir.cpp:671	BOF3_INJECT
 switch	MyollnirRing_Start	detour	costly		src/game/magic/myollnir.cpp:672	BOF3_INJECT
 switch	NewGame_InitCharacters	detour	costly		src/game/battle/battle.cpp:157	BOF3_INJECT
-switch	NewGame_RollGrowth	detour	costly		src/game/core/sound.cpp:1561	BOF3_INJECT
-switch	NewGame_RollSum	detour	costly		src/game/core/sound.cpp:1562	BOF3_INJECT
+switch	NewGame_RollGrowth	detour	costly		src/game/core/sound.cpp:1599	BOF3_INJECT
+switch	NewGame_RollSum	detour	costly		src/game/core/sound.cpp:1600	BOF3_INJECT
 switch	NewGameNameEntry	code	yes		src/game/core/new_game.cpp:473	PatchBytes
 switch	NewGameOptions	code	yes		src/game/core/new_game.cpp:474	PatchBytes
 switch	NueStomp_Start	detour	costly		src/game/magic/nue_stomp_child.cpp:343	BOF3_INJECT
@@ -8060,7 +8060,7 @@ switch	NueStompChild_Task	detour	costly		src/game/magic/nue_stomp_child.cpp:344	
 switch	ObjTrio_ClearBit40	detour	costly		src/game/field/event_cond.cpp:1269	BOF3_INJECT
 switch	ObjTrio_SetBit40	detour	costly		src/game/field/event_cond.cpp:1270	BOF3_INJECT
 switch	ObjTrio_SwapFields	detour	costly		src/game/field/field_6.cpp:3367	BOF3_INJECT
-switch	OneShotKeyOff	code	yes		src/game/platform/sound_st.cpp:97	PatchBytes
+switch	OneShotKeyOff	code	yes		src/game/platform/sound_st.cpp:103	PatchBytes
 switch	Ovum_End	detour	costly		src/game/magic/ovum.cpp:175	BOF3_INJECT
 switch	Ovum_Spawn	detour	costly		src/game/magic/ovum.cpp:174	BOF3_INJECT
 switch	Ovum_Start	detour	costly		src/game/magic/ovum.cpp:173	BOF3_INJECT
@@ -8451,6 +8451,7 @@ switch	PollenMote_Task	detour	costly		src/game/magic/pollen_mote.cpp:388	BOF3_IN
 switch	Port_DroppedCall	detour	costly		src/game/magic/breath_mote.cpp:1617	BOF3_INJECT
 switch	Prim_SetShade	detour	costly		src/game/core/title.cpp:2626	BOF3_INJECT
 switch	Prim_SetTexture	detour	costly		src/game/field/area_map.cpp:3673	BOF3_INJECT
+switch	PsxSoundLevels	code	yes		src/game/platform/sound_sp.cpp:712	PatchBytes
 switch	Purify_Fade	detour	costly		src/game/magic/purify.cpp:207	BOF3_INJECT
 switch	Purify_Glow	detour	costly		src/game/magic/purify.cpp:206	BOF3_INJECT
 switch	Purify_Start	detour	costly		src/game/magic/purify.cpp:205	BOF3_INJECT
@@ -8556,12 +8557,12 @@ switch	Save_BuildBlock	detour	costly		src/game/shop/field_save.cpp:1096	BOF3_INJ
 switch	Save_ListFiles	detour	costly		src/game/field/save.cpp:96	BOF3_INJECT
 switch	Save_QuickWrite	detour	costly		src/game/shop/field_save.cpp:1099	BOF3_INJECT
 switch	Save_ReadFile	detour	costly		src/game/field/save.cpp:94	BOF3_INJECT
-switch	Save_ReadSummaries	detour	costly		src/game/core/sound.cpp:1566	BOF3_INJECT
+switch	Save_ReadSummaries	detour	costly		src/game/core/sound.cpp:1604	BOF3_INJECT
 switch	Save_WriteFile	detour	costly		src/game/field/save.cpp:95	BOF3_INJECT
 switch	SaveCameFrom	code	yes		src/game/core/save_tail.cpp:271	PatchBytes
 switch	SaveLists	code	yes		src/game/core/save_menu.cpp:231	PatchBytes
 switch	SaveMenu_DrawChoices	detour	costly		src/game/shop/field_save.cpp:1097	BOF3_INJECT
-switch	SaveMenu_DrawSlots	detour	costly		src/game/core/sound.cpp:1565	BOF3_INJECT
+switch	SaveMenu_DrawSlots	detour	costly		src/game/core/sound.cpp:1603	BOF3_INJECT
 switch	SaveNameInset	code	yes		src/game/menu/yes_no_layout.cpp:394	PatchBytes
 switch	SaveSlotBlank	code	yes		src/game/menu/menu.cpp:1573	PatchBytes
 switch	SaveSlotExpBar	code	yes		src/game/menu/menu.cpp:1581	PatchBytes
@@ -9539,36 +9540,36 @@ switch	SnapWave_Start	detour	costly		src/game/magic/snap_wave.cpp:642	BOF3_INJEC
 switch	SnapWave_Swing	detour	costly		src/game/magic/snap_wave.cpp:644	BOF3_INJECT
 switch	SnapWave_Task	detour	costly		src/game/magic/snap_wave.cpp:640	BOF3_INJECT
 switch	Snd_Init	detour	costly		src/game/platform/d3d.cpp:3909	BOF3_INJECT
-switch	Snd_LoadBank	detour	costly		src/game/core/sound.cpp:1537	BOF3_INJECT
+switch	Snd_LoadBank	detour	costly		src/game/core/sound.cpp:1575	BOF3_INJECT
 switch	Snd_LoadBankFile	detour	costly		src/game/battle/dragon_cmd.cpp:3178	BOF3_INJECT
-switch	SndBuf_CreateFromWave	detour	costly		src/game/platform/music.cpp:907	BOF3_INJECT
-switch	SndBuf_FromWave	detour	costly		src/game/platform/music.cpp:906	BOF3_INJECT
-switch	SndBuf_Play	detour	costly		src/game/platform/music.cpp:910	BOF3_INJECT
-switch	SndBuf_Release	detour	costly		src/game/platform/music.cpp:913	BOF3_INJECT
-switch	SndBuf_SetVolume	detour	costly		src/game/platform/music.cpp:912	BOF3_INJECT
-switch	SndBuf_Stop	detour	costly		src/game/platform/music.cpp:911	BOF3_INJECT
-switch	SndBuf_Write	detour	costly		src/game/platform/music.cpp:909	BOF3_INJECT
-switch	SndStream_IsPlaying	detour	costly		src/game/platform/music.cpp:927	BOF3_INJECT
-switch	SndStream_Play	detour	costly		src/game/platform/music.cpp:925	BOF3_INJECT
-switch	SndStream_Stop	detour	costly		src/game/platform/music.cpp:926	BOF3_INJECT
+switch	SndBuf_CreateFromWave	detour	costly		src/game/platform/music.cpp:1027	BOF3_INJECT
+switch	SndBuf_FromWave	detour	costly		src/game/platform/music.cpp:1026	BOF3_INJECT
+switch	SndBuf_Play	detour	costly		src/game/platform/music.cpp:1030	BOF3_INJECT
+switch	SndBuf_Release	detour	costly		src/game/platform/music.cpp:1033	BOF3_INJECT
+switch	SndBuf_SetVolume	detour	costly		src/game/platform/music.cpp:1032	BOF3_INJECT
+switch	SndBuf_Stop	detour	costly		src/game/platform/music.cpp:1031	BOF3_INJECT
+switch	SndBuf_Write	detour	costly		src/game/platform/music.cpp:1029	BOF3_INJECT
+switch	SndStream_IsPlaying	detour	costly		src/game/platform/music.cpp:1047	BOF3_INJECT
+switch	SndStream_Play	detour	costly		src/game/platform/music.cpp:1045	BOF3_INJECT
+switch	SndStream_Stop	detour	costly		src/game/platform/music.cpp:1046	BOF3_INJECT
 switch	SoloChampionIfPresent	behaviour	yes		src/game/solo/solo.cpp:165 src/game/solo/solo.cpp:213	BehaviourOn
 switch	SoloCharacter	behaviour	yes		src/game/solo/solo.cpp:163 src/game/solo/solo.cpp:212 src/game/solo/solo.cpp:252 src/game/solo/solo.cpp:270 src/game/solo/solo_battle.cpp:412	BehaviourOn
-switch	SongStartsQuiet	code	yes		src/game/platform/music_seq.cpp:513	PatchBytes
-switch	Sound_LoadStream	detour	costly		src/game/core/sound.cpp:1525	BOF3_INJECT
-switch	Sound_MusicPlaying	detour	costly		src/game/core/sound.cpp:1534	BOF3_INJECT
-switch	Sound_PauseAll	detour	costly		src/game/core/sound.cpp:1535	BOF3_INJECT
-switch	Sound_PlayById	detour	costly		src/game/core/sound.cpp:1524	BOF3_INJECT
-switch	Sound_PlayEffect	detour	costly		src/game/core/sound.cpp:1521	BOF3_INJECT
+switch	SongStartsQuiet	code	yes		src/game/platform/music_seq.cpp:1430	PatchBytes
+switch	Sound_LoadStream	detour	costly		src/game/core/sound.cpp:1563	BOF3_INJECT
+switch	Sound_MusicPlaying	detour	costly		src/game/core/sound.cpp:1572	BOF3_INJECT
+switch	Sound_PauseAll	detour	costly		src/game/core/sound.cpp:1573	BOF3_INJECT
+switch	Sound_PlayById	detour	costly		src/game/core/sound.cpp:1562	BOF3_INJECT
+switch	Sound_PlayEffect	detour	costly		src/game/core/sound.cpp:1559	BOF3_INJECT
 switch	Sound_PlayEffectUnlessNone	detour	costly		src/game/battle/enemy_op.cpp:1684	BOF3_INJECT
-switch	Sound_ResumeAll	detour	costly		src/game/core/sound.cpp:1531	BOF3_INJECT
-switch	Sound_SetCueVolume	detour	costly		src/game/core/sound.cpp:1523	BOF3_INJECT
-switch	Sound_Shutdown	detour	costly		src/game/platform/music.cpp:905	BOF3_INJECT
-switch	Sound_StopChannels	detour	costly		src/game/core/sound.cpp:1522	BOF3_INJECT
-switch	Sound_StopMusic	detour	costly		src/game/core/sound.cpp:1530	BOF3_INJECT
-switch	Sound_StreamDone	detour	costly		src/game/core/sound.cpp:1526	BOF3_INJECT
-switch	Sound_Tick	detour	costly		src/game/core/sound.cpp:1536	BOF3_INJECT
-switch	SoundLevelGate	code	yes		src/game/platform/sound_sp.cpp:674	PatchBytes
-switch	SoundSdl	code	yes		src/audio/sound_sdl.cpp:1307	PatchBytes
+switch	Sound_ResumeAll	detour	costly		src/game/core/sound.cpp:1569	BOF3_INJECT
+switch	Sound_SetCueVolume	detour	costly		src/game/core/sound.cpp:1561	BOF3_INJECT
+switch	Sound_Shutdown	detour	costly		src/game/platform/music.cpp:1025	BOF3_INJECT
+switch	Sound_StopChannels	detour	costly		src/game/core/sound.cpp:1560	BOF3_INJECT
+switch	Sound_StopMusic	detour	costly		src/game/core/sound.cpp:1568	BOF3_INJECT
+switch	Sound_StreamDone	detour	costly		src/game/core/sound.cpp:1564	BOF3_INJECT
+switch	Sound_Tick	detour	costly		src/game/core/sound.cpp:1574	BOF3_INJECT
+switch	SoundLevelGate	code	yes		src/game/platform/sound_sp.cpp:709	PatchBytes
+switch	SoundSdl	code	yes		src/audio/sound_sdl.cpp:1457	PatchBytes
 switch	Sparkle_Alloc	detour	costly		src/game/magic/sparkle.cpp:1342	BOF3_INJECT
 switch	Sparkle_Dispatch	detour	costly		src/game/magic/sparkle.cpp:1334	BOF3_INJECT
 switch	Sparkle_DrawDisc	detour	costly		src/game/magic/sparkle.cpp:1341	BOF3_INJECT
@@ -9701,7 +9702,7 @@ switch	SpriteClut_RestoreFxRow	detour	costly		src/game/magic/magic_fx_4.cpp:756	
 switch	SpriteClut_SetStp	detour	costly		src/game/magic/magic_fx_4.cpp:753	BOF3_INJECT
 switch	SpriteFarEdge	code	yes		src/game/platform/sprt_draw.cpp:143	PatchBytes
 switch	SpriteReachWord	code	yes		src/game/field/event_script_ours.cpp:167 src/game/field/sprite.cpp:704	PatchBytes
-switch	SpriteVoicePosition	code	yes		src/game/platform/sound_sp.cpp:671	PatchBytes
+switch	SpriteVoicePosition	code	yes		src/game/platform/sound_sp.cpp:706	PatchBytes
 switch	StartConfigBySource	code	yes		src/input/sigma.cpp:527	PatchBytes
 switch	Stat_AddCap100	detour	costly		src/game/menu/char.cpp:1110	BOF3_INJECT
 switch	Stat_AddCap99	detour	costly		src/game/menu/char.cpp:1106	BOF3_INJECT
@@ -9721,7 +9722,7 @@ switch	StealClone_Dispatch	detour	costly		src/game/magic/steal.cpp:292	BOF3_INJE
 switch	StealClone_Finish	detour	costly		src/game/magic/steal.cpp:295	BOF3_INJECT
 switch	StealClone_Run	detour	costly		src/game/magic/steal.cpp:294	BOF3_INJECT
 switch	StealClone_Task	detour	costly		src/game/magic/steal.cpp:293	BOF3_INJECT
-switch	StopCuts	code	yes		src/game/platform/sound_st.cpp:51	PatchBytes
+switch	StopCuts	code	yes		src/game/platform/sound_st.cpp:57	PatchBytes
 switch	StoreAskWord	code	yes		src/game/battle/dragon_cmd.cpp:3053	PatchBytes
 switch	StpBlend	code	yes		src/game/text/tex.cpp:291	PatchBytes
 switch	StpTexels	code	yes		src/game/text/tex.cpp:286	PatchBytes
@@ -9896,26 +9897,26 @@ switch	Title_StateMenu	detour	costly		src/game/core/title.cpp:2689	BOF3_INJECT
 switch	Title_StateStartDemo	detour	costly		src/game/core/title.cpp:2686	BOF3_INJECT
 switch	Title_StopMusic	detour	costly		src/game/core/title.cpp:2691	BOF3_INJECT
 switch	Title_Task	detour	costly		src/game/core/title.cpp:2618	BOF3_INJECT
-switch	TitleFlow_Begin	detour	costly		src/game/core/sound.cpp:1539	BOF3_INJECT
-switch	TitleFlow_EnterGame	detour	costly		src/game/core/sound.cpp:1558	BOF3_INJECT
-switch	TitleFlow_Load	detour	costly		src/game/core/sound.cpp:1549	BOF3_INJECT
-switch	TitleFlow_Menu	detour	costly		src/game/core/sound.cpp:1540	BOF3_INJECT
-switch	TitleFlow_NewGame	detour	costly		src/game/core/sound.cpp:1548	BOF3_INJECT
-switch	TitleFlow_Step	detour	costly		src/game/core/sound.cpp:1538	BOF3_INJECT
-switch	TitleMenu_Choose	detour	costly		src/game/core/sound.cpp:1546	BOF3_INJECT
-switch	TitleMenu_DrawFrame	detour	costly		src/game/core/sound.cpp:1563	BOF3_INJECT
-switch	TitleMenu_DrawPiece	detour	costly		src/game/core/sound.cpp:1564	BOF3_INJECT
-switch	TitleMenu_DrawRow	detour	costly		src/game/core/sound.cpp:1560	BOF3_INJECT
-switch	TitleMenu_DrawRows	detour	costly		src/game/core/sound.cpp:1559	BOF3_INJECT
-switch	TitleMenu_FrameUp	detour	costly		src/game/core/sound.cpp:1543	BOF3_INJECT
-switch	TitleMenu_Leave	detour	costly		src/game/core/sound.cpp:1547	BOF3_INJECT
-switch	TitleMenu_Open	detour	costly		src/game/core/sound.cpp:1541	BOF3_INJECT
-switch	TitleMenu_OpenWait	detour	costly		src/game/core/sound.cpp:1542	BOF3_INJECT
-switch	TitleMenu_RowsFadeIn	detour	costly		src/game/core/sound.cpp:1545	BOF3_INJECT
-switch	TitleMenu_RowsStart	detour	costly		src/game/core/sound.cpp:1544	BOF3_INJECT
+switch	TitleFlow_Begin	detour	costly		src/game/core/sound.cpp:1577	BOF3_INJECT
+switch	TitleFlow_EnterGame	detour	costly		src/game/core/sound.cpp:1596	BOF3_INJECT
+switch	TitleFlow_Load	detour	costly		src/game/core/sound.cpp:1587	BOF3_INJECT
+switch	TitleFlow_Menu	detour	costly		src/game/core/sound.cpp:1578	BOF3_INJECT
+switch	TitleFlow_NewGame	detour	costly		src/game/core/sound.cpp:1586	BOF3_INJECT
+switch	TitleFlow_Step	detour	costly		src/game/core/sound.cpp:1576	BOF3_INJECT
+switch	TitleMenu_Choose	detour	costly		src/game/core/sound.cpp:1584	BOF3_INJECT
+switch	TitleMenu_DrawFrame	detour	costly		src/game/core/sound.cpp:1601	BOF3_INJECT
+switch	TitleMenu_DrawPiece	detour	costly		src/game/core/sound.cpp:1602	BOF3_INJECT
+switch	TitleMenu_DrawRow	detour	costly		src/game/core/sound.cpp:1598	BOF3_INJECT
+switch	TitleMenu_DrawRows	detour	costly		src/game/core/sound.cpp:1597	BOF3_INJECT
+switch	TitleMenu_FrameUp	detour	costly		src/game/core/sound.cpp:1581	BOF3_INJECT
+switch	TitleMenu_Leave	detour	costly		src/game/core/sound.cpp:1585	BOF3_INJECT
+switch	TitleMenu_Open	detour	costly		src/game/core/sound.cpp:1579	BOF3_INJECT
+switch	TitleMenu_OpenWait	detour	costly		src/game/core/sound.cpp:1580	BOF3_INJECT
+switch	TitleMenu_RowsFadeIn	detour	costly		src/game/core/sound.cpp:1583	BOF3_INJECT
+switch	TitleMenu_RowsStart	detour	costly		src/game/core/sound.cpp:1582	BOF3_INJECT
 switch	TitleMenu_Widths	code	yes		src/game/core/title_menu.cpp:66	PatchBytes
-switch	TitleMode_Load	detour	costly		src/game/core/sound.cpp:1568	BOF3_INJECT
-switch	TitleTask_Run	detour	costly		src/game/core/sound.cpp:1567	BOF3_INJECT
+switch	TitleMode_Load	detour	costly		src/game/core/sound.cpp:1606	BOF3_INJECT
+switch	TitleTask_Run	detour	costly		src/game/core/sound.cpp:1605	BOF3_INJECT
 switch	Tornado_AverageHeight	detour	costly		src/game/magic/tornado_mote.cpp:679	BOF3_INJECT
 switch	Tornado_Spin	detour	costly		src/game/magic/tornado_mote.cpp:664	BOF3_INJECT
 switch	Tornado_Start	detour	costly		src/game/magic/tornado_mote.cpp:663	BOF3_INJECT
@@ -10070,7 +10071,7 @@ switch	WarShoutMote_Fade	detour	costly		src/game/magic/war_shout_mote.cpp:335	BO
 switch	WarShoutMote_Rise	detour	costly		src/game/magic/war_shout_mote.cpp:333	BOF3_INJECT
 switch	WarShoutMote_Run	detour	costly		src/game/magic/war_shout_mote.cpp:331	BOF3_INJECT
 switch	WavDump	instrument			src/hook/input_script.cpp:1379	RetargetCall
-switch	Wave_FindData	detour	costly		src/game/platform/music.cpp:908	BOF3_INJECT
+switch	Wave_FindData	detour	costly		src/game/platform/music.cpp:1028	BOF3_INJECT
 switch	Weretiger_Burst	detour	costly		src/game/magic/weretiger.cpp:859	BOF3_INJECT
 switch	Weretiger_Copy	detour	costly		src/game/magic/weretiger.cpp:860	BOF3_INJECT
 switch	Weretiger_DrawSprite	detour	costly		src/game/magic/weretiger.cpp:890	BOF3_INJECT
@@ -10215,8 +10216,8 @@ switch	WorldMapLegend	code	yes		src/game/area/world_map_ours.cpp:427	PatchBytes
 switch	YesNoLayout	code	yes		src/game/menu/yes_no_layout.cpp:356 src/game/menu/yes_no_layout.cpp:359 src/game/menu/yes_no_layout.cpp:362 src/game/menu/yes_no_layout.cpp:365	PatchBytes, RetargetCall
 switch	Zenny_Add	detour	costly		src/game/menu/char.cpp:1129	BOF3_INJECT
 switch	Zenny_Sub	detour	costly		src/game/menu/char.cpp:1128	BOF3_INJECT
-switch	env:BOF3X_ACHIEVEMENTS	launcher	yes		src/launcher/config.cpp:678 src/game/achievements/achievements.cpp:596 src/launcher/config.cpp:670 src/launcher/config.cpp:685 src/launcher/config.cpp:705 src/launcher/config.cpp:2119 src/launcher/ui/page_achievements.cpp:103	read in src/, set by the launcher
-switch	env:BOF3X_ANDROID_BARS	launcher	yes		src/launcher/config.cpp:893 src/hook/android_start.cpp:233 src/launcher/config.cpp:892	read in src/, set by the launcher
+switch	env:BOF3X_ACHIEVEMENTS	launcher	yes		src/launcher/config.cpp:694 src/game/achievements/achievements.cpp:633 src/launcher/config.cpp:686 src/launcher/config.cpp:701 src/launcher/config.cpp:721 src/launcher/config.cpp:2167 src/launcher/ui/page_achievements.cpp:103	read in src/, set by the launcher
+switch	env:BOF3X_ANDROID_BARS	launcher	yes		src/launcher/config.cpp:909 src/hook/android_start.cpp:233 src/launcher/config.cpp:908	read in src/, set by the launcher
 switch	env:BOF3X_AR1B_AREA	env	yes		src/game/area/area_w1b_fuzz.cpp:827	read in src/
 switch	env:BOF3X_AR1E_AREA	env	yes		src/game/area/area_w1e_fuzz.cpp:556	read in src/
 switch	env:BOF3X_AR2B_AREA	env	yes		src/game/area/area_w2b_fuzz.cpp:787	read in src/
@@ -10228,7 +10229,7 @@ switch	env:BOF3X_AR4A_AREA	env	yes		src/game/area/area_w4a_fuzz.cpp:688	read in 
 switch	env:BOF3X_AREA4_WALLS	env	yes		src/game/battle/dat_load.cpp:696	read in src/
 switch	env:BOF3X_ARENA	env	yes		src/game/crt_rest.cpp:406	read in src/
 switch	env:BOF3X_ASLR	env	yes		src/hook/android_start.cpp:159 src/hook/exe_host_posix.cpp:1015	read in src/
-switch	env:BOF3X_BACKGROUND	launcher	yes		src/launcher/config.cpp:864 src/game/platform/magic_080.cpp:663 src/launcher/config.cpp:863 src/launcher/config.cpp:2111	read in src/, set by the launcher
+switch	env:BOF3X_BACKGROUND	launcher	yes		src/launcher/config.cpp:880 src/game/platform/magic_080.cpp:664 src/launcher/config.cpp:879 src/launcher/config.cpp:2159	read in src/, set by the launcher
 switch	env:BOF3X_BANDLOG	env	yes		src/game/field/band_census.cpp:662	read in src/
 switch	env:BOF3X_BANDLOG_PARK	env	yes		src/game/field/band_census.cpp:665	read in src/
 switch	env:BOF3X_BANDLOG_SPAN	env	yes		src/game/field/band_census.cpp:666	read in src/
@@ -10254,9 +10255,9 @@ switch	env:BOF3X_BSI_RUN	env	yes		src/game/boss/boss_si_fuzz.cpp:152	read in src
 switch	env:BOF3X_BSJ_RUN	env	yes		src/game/boss/boss_sj_fuzz.cpp:323	read in src/
 switch	env:BOF3X_BW_TRACE	env	yes		src/game/battle/battle_windows_fuzz.cpp:746	read in src/
 switch	env:BOF3X_BWS_TRACE	env	yes		src/game/menu/battle_win_states_fuzz.cpp:534	read in src/
-switch	env:BOF3X_CACHE	launcher	yes		src/launcher/config.cpp:842 src/common/cache_manifest.cpp:245 src/game/core/psp_code.cpp:38 src/game/notice/notice_sound.cpp:49 src/game/platform/dat_cache.cpp:385 src/game/platform/music_seq.cpp:528 src/game/text/shoulder_glyphs.cpp:417 src/hook/exe_image.cpp:1089 src/input/sigma.cpp:140 src/launcher/config.cpp:840 src/launcher/config.cpp:844 src/launcher/config.cpp:1072 src/launcher/config.cpp:1355 src/launcher/config.cpp:2110 src/launcher/start.cpp:209 src/launcher/ui/main.cpp:485 src/launcher/ui/pages.cpp:44	read in src/, set by the launcher
-switch	env:BOF3X_CACHE_DATA	env	yes		src/game/platform/dat_cache.cpp:381 src/hook/exe_image.cpp:1086 src/launcher/config.cpp:1064 src/launcher/config.cpp:2094 src/launcher/start.cpp:208 src/launcher/ui/pages.cpp:58	read in src/
-switch	env:BOF3X_CALLTRACE	hosted-only	costly		src/hook/exe_host.cpp:116 src/launcher/launcher.cpp:74 src/game/crt_rest.cpp:633 src/hook/calltrace.cpp:318 src/hook/exe_host_posix.cpp:287 src/hook/input_script.cpp:1261 src/hook/windows_only.cpp:49 src/launcher/ui/main.cpp:239	read in src/, refused by bof3x.exe
+switch	env:BOF3X_CACHE	launcher	yes		src/launcher/config.cpp:858 src/common/cache_manifest.cpp:245 src/game/core/psp_code.cpp:38 src/game/notice/notice_sound.cpp:49 src/game/platform/dat_cache.cpp:385 src/game/platform/music_seq.cpp:1467 src/game/text/shoulder_glyphs.cpp:417 src/hook/exe_image.cpp:1089 src/input/sigma.cpp:140 src/launcher/config.cpp:856 src/launcher/config.cpp:860 src/launcher/config.cpp:1088 src/launcher/config.cpp:1371 src/launcher/config.cpp:2158 src/launcher/start.cpp:255 src/launcher/ui/main.cpp:516 src/launcher/ui/pages.cpp:44	read in src/, set by the launcher
+switch	env:BOF3X_CACHE_DATA	env	yes		src/game/platform/dat_cache.cpp:381 src/hook/exe_image.cpp:1086 src/launcher/config.cpp:1080 src/launcher/config.cpp:2142 src/launcher/start.cpp:254 src/launcher/ui/pages.cpp:58	read in src/
+switch	env:BOF3X_CALLTRACE	hosted-only	costly		src/hook/exe_host.cpp:116 src/launcher/launcher.cpp:74 src/game/crt_rest.cpp:633 src/hook/calltrace.cpp:318 src/hook/exe_host_posix.cpp:287 src/hook/input_script.cpp:1261 src/hook/windows_only.cpp:49 src/launcher/ui/main.cpp:270	read in src/, refused by bof3x.exe
 switch	env:BOF3X_CALLTRACE_DETAIL	env	yes		src/hook/calltrace.cpp:390	read in src/
 switch	env:BOF3X_CALLTRACE_MODE	env	yes		src/hook/calltrace.cpp:382	read in src/
 switch	env:BOF3X_CALLTRACE_REACH	env	yes		src/hook/calltrace.cpp:330	read in src/
@@ -10266,7 +10267,7 @@ switch	env:BOF3X_CASECHECK	env	yes		src/os/file.cpp:189	read in src/
 switch	env:BOF3X_CRASH_TEST	env	yes		src/hook/crash_posix.cpp:510 src/hook/crash_win32.cpp:299	read in src/
 switch	env:BOF3X_D3D_DEBUG	env	yes		src/render/render_d3d11.cpp:1013 src/render/render_sdlgpu.cpp:1776	read in src/
 switch	env:BOF3X_DATLOG	env	yes		src/game/battle/dat_load.cpp:934	read in src/
-switch	env:BOF3X_DESERT_FAERIE	launcher	yes		src/launcher/config.cpp:889 src/game/achievements/achievements.cpp:133 src/game/field/event_script_ours.cpp:153 src/hook/snapshot.cpp:530 src/launcher/config.cpp:888 src/launcher/config.cpp:2118	read in src/, set by the launcher
+switch	env:BOF3X_DESERT_FAERIE	launcher	yes		src/launcher/config.cpp:905 src/game/achievements/achievements.cpp:133 src/game/field/event_script_ours.cpp:153 src/hook/snapshot.cpp:530 src/launcher/config.cpp:904 src/launcher/config.cpp:2166	read in src/, set by the launcher
 switch	env:BOF3X_DRAWLOG_RGB	env	yes		src/render/render_shim.cpp:903	read in src/
 switch	env:BOF3X_DRAWORDER	env	yes		src/hook/draw_order.cpp:205	read in src/
 switch	env:BOF3X_E1A_ONLY	env	yes		src/game/effect/effect_1a_fuzz.cpp:504	read in src/
@@ -10316,27 +10317,27 @@ switch	env:BOF3X_EFFECTLOG	env	yes		src/game/effect/effect_gte.cpp:90 src/game/f
 switch	env:BOF3X_EGT_ONLY	env	yes		src/game/effect/effect_gte_fuzz.cpp:346	read in src/
 switch	env:BOF3X_EH_CONTROL	env	yes		src/game/boss_harness_eh.cpp:178	read in src/
 switch	env:BOF3X_EKH_CONTROL	env	yes		src/game/scenario_harness_ekh.cpp:171	read in src/
-switch	env:BOF3X_ENEMY_INFO	launcher	yes		src/launcher/config.cpp:949 src/game/achievements/achievements.cpp:116 src/game/core/cheats.cpp:166 src/launcher/config.cpp:948 src/launcher/config.cpp:2115	read in src/, set by the launcher
+switch	env:BOF3X_ENEMY_INFO	launcher	yes		src/launcher/config.cpp:965 src/game/achievements/achievements.cpp:116 src/game/core/cheats.cpp:166 src/launcher/config.cpp:964 src/launcher/config.cpp:2163	read in src/, set by the launcher
 switch	env:BOF3X_EVENT_OPS_ONLY	env	yes		src/game/field/event_ops_fuzz.cpp:1237	read in src/
-switch	env:BOF3X_EXEFILE	env	yes		src/common/cache_manifest.cpp:218 src/launcher/config.cpp:2099 src/launcher/start.cpp:43	read in src/
-switch	env:BOF3X_EXEIMAGE	env	yes		src/common/cache_manifest.cpp:245 src/hook/exe_host.cpp:377 src/hook/exe_host.cpp:390 src/hook/exe_host_posix.cpp:426 src/hook/exe_host_posix.cpp:440 src/hook/exe_image.cpp:120 src/launcher/config.cpp:1355 src/launcher/start.cpp:212 src/launcher/start.cpp:280 src/launcher/start.cpp:286 src/launcher/ui/main.cpp:486	read in src/
-switch	env:BOF3X_EXEIMAGE_STRICT	env	yes		src/hook/exe_image.cpp:214 src/launcher/config.cpp:2096	read in src/
+switch	env:BOF3X_EXEFILE	env	yes		src/common/cache_manifest.cpp:218 src/launcher/config.cpp:2147 src/launcher/start.cpp:43	read in src/
+switch	env:BOF3X_EXEIMAGE	env	yes		src/common/cache_manifest.cpp:245 src/hook/exe_host.cpp:377 src/hook/exe_host.cpp:390 src/hook/exe_host_posix.cpp:426 src/hook/exe_host_posix.cpp:440 src/hook/exe_image.cpp:120 src/launcher/config.cpp:1371 src/launcher/start.cpp:258 src/launcher/start.cpp:328 src/launcher/start.cpp:334 src/launcher/ui/main.cpp:517	read in src/
+switch	env:BOF3X_EXEIMAGE_STRICT	env	yes		src/hook/exe_image.cpp:214 src/launcher/config.cpp:2144	read in src/
 switch	env:BOF3X_EXITTRACE	env	yes		src/game/platform/win_main.cpp:207	read in src/
-switch	env:BOF3X_EXP	launcher	yes		src/launcher/config.cpp:943 src/game/achievements/achievements.cpp:113 src/game/core/cheats.cpp:162 src/launcher/config.cpp:942 src/launcher/config.cpp:2114	read in src/, set by the launcher
-switch	env:BOF3X_FAERIE	launcher	yes		src/launcher/config.cpp:955 src/game/achievements/achievements.cpp:119 src/game/core/cheats.cpp:186 src/game/core/cheats.cpp:187 src/game/core/cheats.cpp:193 src/launcher/config.cpp:954 src/launcher/config.cpp:2117	read in src/, set by the launcher
+switch	env:BOF3X_EXP	launcher	yes		src/launcher/config.cpp:959 src/game/achievements/achievements.cpp:113 src/game/core/cheats.cpp:162 src/launcher/config.cpp:958 src/launcher/config.cpp:2162	read in src/, set by the launcher
+switch	env:BOF3X_FAERIE	launcher	yes		src/launcher/config.cpp:971 src/game/achievements/achievements.cpp:119 src/game/core/cheats.cpp:186 src/game/core/cheats.cpp:187 src/game/core/cheats.cpp:193 src/launcher/config.cpp:970 src/launcher/config.cpp:2165	read in src/, set by the launcher
 switch	env:BOF3X_FBGRAB	env	yes		src/render/fb_grab.cpp:17	read in src/
 switch	env:BOF3X_FC2_ONLY	env	yes		src/game/effect/field_c2_fuzz.cpp:424	read in src/
 switch	env:BOF3X_FE2_ONLY	env	yes		src/game/field/field_e2_fuzz.cpp:877	read in src/
 switch	env:BOF3X_FE2_ROUNDS	env	yes		src/game/field/field_e2_fuzz.cpp:884	read in src/
-switch	env:BOF3X_FFMPEG	env	yes		src/launcher/ui/page_sources.cpp:87 src/launcher/ui/page_sources.cpp:100	read in src/
-switch	env:BOF3X_FILTER	launcher	yes		src/launcher/config.cpp:857 src/game/platform/d3d.cpp:860 src/game/platform/d3d.cpp:3963 src/hook/input_script.cpp:1226 src/launcher/config.cpp:855 src/launcher/config.cpp:2110 src/render/live_look.cpp:56	read in src/, set by the launcher
+switch	env:BOF3X_FFMPEG	env	yes		src/launcher/ui/page_sources.cpp:89 src/launcher/ui/prepare.cpp:304 src/launcher/ui/tool_run.cpp:439	read in src/
+switch	env:BOF3X_FILTER	launcher	yes		src/launcher/config.cpp:873 src/game/platform/d3d.cpp:860 src/game/platform/d3d.cpp:3963 src/hook/input_script.cpp:1226 src/launcher/config.cpp:871 src/launcher/config.cpp:2158 src/render/live_look.cpp:56	read in src/, set by the launcher
 switch	env:BOF3X_FIXED_BASE_EXEC	env	yes		src/os/posix/process.cpp:371	read in src/
-switch	env:BOF3X_FKEYS	launcher	yes		src/launcher/config.cpp:965 src/game/platform/function_keys_game.cpp:61 src/launcher/config.cpp:960	read in src/, set by the launcher
+switch	env:BOF3X_FKEYS	launcher	yes		src/launcher/config.cpp:981 src/game/platform/function_keys_game.cpp:61 src/launcher/config.cpp:976	read in src/, set by the launcher
 switch	env:BOF3X_FMV_SHOT_DIR	env	yes		src/game/battle/battle_menu_win.cpp:1098	read in src/
 switch	env:BOF3X_FO_ONLY	env	yes		src/game/field/field_o_fuzz.cpp:531	read in src/
 switch	env:BOF3X_FO_ROUNDS	env	yes		src/game/field/field_o_fuzz.cpp:548	read in src/
-switch	env:BOF3X_FPS_LOG	env	yes		src/game/platform/magic_080.cpp:671	read in src/
-switch	env:BOF3X_FRAME_MS	env	yes		src/game/platform/magic_080.cpp:664 src/hook/wav_dump.cpp:714	read in src/
+switch	env:BOF3X_FPS_LOG	env	yes		src/game/platform/magic_080.cpp:672	read in src/
+switch	env:BOF3X_FRAME_MS	env	yes		src/game/platform/magic_080.cpp:665 src/hook/wav_dump.cpp:714	read in src/
 switch	env:BOF3X_FRAMEHASH	env	yes		src/render/render_shim.cpp:353	read in src/
 switch	env:BOF3X_FS_RUN	env	yes		src/game/shop/field_s_fuzz.cpp:563	read in src/
 switch	env:BOF3X_GAPWATCH	env	yes		src/hook/gapwatch.cpp:674 src/hook/gapwatch.cpp:841 src/hook/snapshot.cpp:3008 src/hook/windows_only.cpp:53 src/hook/write_watch.cpp:193	read in src/
@@ -10345,23 +10346,23 @@ switch	env:BOF3X_GAPWATCH_CLASSES	env	yes		src/hook/gapwatch.cpp:853	read in src
 switch	env:BOF3X_GAPWATCH_DR	env	yes		src/hook/gapwatch.cpp:900	read in src/
 switch	env:BOF3X_GAPWATCH_PIN	env	yes		src/hook/gapwatch.cpp:905	read in src/
 switch	env:BOF3X_HANDOFF	env	yes		src/hook/android_start.cpp:162 src/hook/exe_host.cpp:731 src/hook/exe_host.cpp:739 src/hook/exe_host_posix.cpp:802 src/hook/exe_host_posix.cpp:810	read in src/
-switch	env:BOF3X_HOME	env	yes		src/common/home.cpp:41 src/hook/android_start.cpp:156 src/hook/android_start.cpp:325 src/hook/log.cpp:221	read in src/
+switch	env:BOF3X_HOME	env	yes		src/common/home.cpp:41 src/hook/android_start.cpp:156 src/hook/android_start.cpp:326 src/hook/log.cpp:221	read in src/
 switch	env:BOF3X_ICON_REF	env	yes		src/hook/exe_icon.cpp:286 src/hook/exe_icon_sdl.cpp:284	read in src/
 switch	env:BOF3X_ICON_VRAM	env	yes		src/hook/exe_host.cpp:862 src/hook/exe_host_posix.cpp:944 src/hook/exe_icon.cpp:284 src/hook/exe_icon_sdl.cpp:282	read in src/
-switch	env:BOF3X_IMAGEBASE	env	yes		src/hook/android_start.cpp:157 src/hook/exe_window_win32.cpp:80 src/hook/host.cpp:91 src/launcher/launcher.cpp:288 src/launcher/ui/main.cpp:879	read in src/
+switch	env:BOF3X_IMAGEBASE	env	yes		src/hook/android_start.cpp:157 src/hook/exe_window_win32.cpp:80 src/hook/host.cpp:91 src/launcher/launcher.cpp:289 src/launcher/ui/main.cpp:998	read in src/
 switch	env:BOF3X_INPUT	env	yes		src/game/crt_rest.cpp:631 src/game/menu/config_pages.cpp:526 src/game/platform/function_keys_game.cpp:63 src/hook/dllmain.cpp:65 src/hook/draw_order.cpp:216 src/hook/exe_host.cpp:843 src/hook/exe_host_posix.cpp:916 src/hook/exe_host_posix.cpp:920 src/hook/gapwatch.cpp:873 src/hook/input_script.cpp:1361 src/hook/wav_dump.cpp:696	read in src/
-switch	env:BOF3X_INTERP	launcher	yes		src/launcher/config.cpp:900 src/launcher/config.cpp:899 src/launcher/config.cpp:2113 src/render/interp.cpp:195	read in src/, set by the launcher
-switch	env:BOF3X_INTERP_DEBUG	env	yes		src/render/render_shim.cpp:1304	read in src/
+switch	env:BOF3X_INTERP	launcher	yes		src/launcher/config.cpp:916 src/launcher/config.cpp:915 src/launcher/config.cpp:2161 src/render/interp.cpp:195	read in src/, set by the launcher
+switch	env:BOF3X_INTERP_DEBUG	env	yes		src/render/render_shim.cpp:1306	read in src/
 switch	env:BOF3X_INTERP_DUMP	env	yes		src/game/platform/magic_080.cpp:200	read in src/
 switch	env:BOF3X_INTERP_DUMP_EVERY	env	yes		src/game/platform/magic_080.cpp:203	read in src/
 switch	env:BOF3X_INTERP_IDENT	env	yes		src/render/interp.cpp:223	read in src/
 switch	env:BOF3X_INTERP_ITEMS	env	yes		src/render/interp.cpp:234	read in src/
-switch	env:BOF3X_INTERP_MAX	env	yes		src/render/render_shim.cpp:1290	read in src/
+switch	env:BOF3X_INTERP_MAX	env	yes		src/render/render_shim.cpp:1292	read in src/
 switch	env:BOF3X_INTERP_STATS	env	yes		src/render/render_shim.cpp:478	read in src/
-switch	env:BOF3X_KEYS	launcher	yes		src/launcher/config.cpp:977 src/game/platform/d_input.cpp:246 src/launcher/config.cpp:974	read in src/, set by the launcher
-switch	env:BOF3X_LANG	launcher	yes		src/launcher/config.cpp:654 src/game/battle/dat_load.cpp:893 src/game/text/lang_layout.cpp:10 src/game/text/lang_layout.cpp:21 src/game/text/lang_layout.cpp:28 src/hook/input_script.cpp:1225 src/launcher/config.cpp:650 src/launcher/config.cpp:727 src/launcher/config.cpp:1387 src/launcher/config.cpp:1983 src/launcher/config.cpp:2108 src/launcher/config.cpp:2399	read in src/, set by the launcher
-switch	env:BOF3X_LATE_EVERY	env	yes		src/game/platform/magic_080.cpp:672	read in src/
-switch	env:BOF3X_LAUNCHER	env	yes		src/hook/android_start.cpp:161 src/hook/android_start.cpp:405 src/hook/exe_host.cpp:731 src/hook/exe_host_posix.cpp:798 src/hook/exe_host_posix.cpp:802 src/launcher/start.cpp:340 src/launcher/ui/page_achievements.cpp:99	read in src/
+switch	env:BOF3X_KEYS	launcher	yes		src/launcher/config.cpp:993 src/game/platform/d_input.cpp:246 src/launcher/config.cpp:990	read in src/, set by the launcher
+switch	env:BOF3X_LANG	launcher	yes		src/launcher/config.cpp:670 src/game/battle/dat_load.cpp:893 src/game/text/lang_layout.cpp:10 src/game/text/lang_layout.cpp:21 src/game/text/lang_layout.cpp:28 src/hook/input_script.cpp:1225 src/launcher/config.cpp:666 src/launcher/config.cpp:743 src/launcher/config.cpp:1404 src/launcher/config.cpp:2031 src/launcher/config.cpp:2156 src/launcher/config.cpp:2447	read in src/, set by the launcher
+switch	env:BOF3X_LATE_EVERY	env	yes		src/game/platform/magic_080.cpp:676	read in src/
+switch	env:BOF3X_LAUNCHER	env	yes		src/hook/android_start.cpp:161 src/hook/android_start.cpp:406 src/hook/exe_host.cpp:731 src/hook/exe_host_posix.cpp:798 src/hook/exe_host_posix.cpp:802 src/launcher/start.cpp:396 src/launcher/ui/page_achievements.cpp:99	read in src/
 switch	env:BOF3X_LAYERING	env	yes		src/game/field/layering.cpp:856 src/hook/snapshot.cpp:531	read in src/
 switch	env:BOF3X_LAYERING_AHEAD	env	yes		src/game/field/layering.cpp:858	read in src/
 switch	env:BOF3X_LAYERING_FEET	env	yes		src/game/field/layering.cpp:864	read in src/
@@ -10370,37 +10371,40 @@ switch	env:BOF3X_LAYERING_OPAQUE	env	yes		src/game/field/layering.cpp:863	read i
 switch	env:BOF3X_LAYERING_RECORDS	env	yes		src/game/field/layering.cpp:861	read in src/
 switch	env:BOF3X_LAYERING_RISE	env	yes		src/game/field/layering.cpp:859	read in src/
 switch	env:BOF3X_LAYERING_SPRITEBOX	env	yes		src/game/field/layering.cpp:862	read in src/
-switch	env:BOF3X_LEARN	launcher	yes		src/launcher/config.cpp:953 src/game/achievements/achievements.cpp:118 src/game/core/cheats.cpp:173 src/game/core/cheats.cpp:179 src/launcher/config.cpp:952 src/launcher/config.cpp:2116	read in src/, set by the launcher
+switch	env:BOF3X_LEARN	launcher	yes		src/launcher/config.cpp:969 src/game/achievements/achievements.cpp:118 src/game/core/cheats.cpp:173 src/game/core/cheats.cpp:179 src/launcher/config.cpp:968 src/launcher/config.cpp:2164	read in src/, set by the launcher
 switch	env:BOF3X_LINES	env	yes		src/game/platform/d3d_lines.cpp:117	read in src/
-switch	env:BOF3X_LOG_PATHS	env	yes		src/hook/log.cpp:76	read in src/
-switch	env:BOF3X_MP3	env	yes		src/audio/mp3.cpp:645 src/hook/exe_host.cpp:106 src/hook/exe_host_posix.cpp:281 src/launcher/launcher.cpp:77 src/launcher/ui/main.cpp:242	read in src/
+switch	env:BOF3X_LOG_PATHS	env	yes		src/hook/log.cpp:76 src/launcher/ui/main.cpp:788 src/launcher/ui/prepare.cpp:161	read in src/
+switch	env:BOF3X_MIX_PCM	env	yes		src/audio/sound_sdl.cpp:452	read in src/
+switch	env:BOF3X_MP3	env	yes		src/audio/mp3.cpp:645 src/hook/exe_host.cpp:106 src/hook/exe_host_posix.cpp:281 src/launcher/launcher.cpp:77 src/launcher/ui/main.cpp:273	read in src/
 switch	env:BOF3X_MP3=original	hosted-only	costly		src/hook/exe_host.cpp:106 src/launcher/launcher.cpp:77	refused by bof3x.exe
-switch	env:BOF3X_MP3_COMPARE	hosted-only	costly		src/hook/exe_host.cpp:113 src/launcher/launcher.cpp:74 src/audio/mp3.cpp:670 src/hook/exe_host_posix.cpp:284 src/launcher/ui/main.cpp:239	read in src/, refused by bof3x.exe
+switch	env:BOF3X_MP3_COMPARE	hosted-only	costly		src/hook/exe_host.cpp:113 src/launcher/launcher.cpp:74 src/audio/mp3.cpp:670 src/hook/exe_host_posix.cpp:284 src/launcher/ui/main.cpp:270	read in src/, refused by bof3x.exe
 switch	env:BOF3X_MP3_DUMP	env	yes		src/audio/mp3.cpp:548	read in src/
 switch	env:BOF3X_MP3_DUMP_FILES	env	yes		src/audio/mp3.cpp:549	read in src/
-switch	env:BOF3X_MUSIC	launcher	yes		src/launcher/config.cpp:851 src/game/platform/music_seq.cpp:518 src/launcher/config.cpp:848 src/launcher/config.cpp:2110 src/launcher/config.cpp:2237	read in src/, set by the launcher
-switch	env:BOF3X_MUSIC_LOG	env	yes		src/audio/sound_sdl.cpp:243 src/game/platform/sound_ours.cpp:79	read in src/
+switch	env:BOF3X_MUSIC	launcher	yes		src/launcher/config.cpp:867 src/game/platform/music_seq.cpp:1457 src/launcher/config.cpp:864 src/launcher/config.cpp:2158 src/launcher/config.cpp:2285	read in src/, set by the launcher
+switch	env:BOF3X_MUSIC_LOG	env	yes		src/audio/sound_sdl.cpp:255 src/game/platform/sound_ours.cpp:80	read in src/
 switch	env:BOF3X_MUSIC_LOOPS	env	yes		src/game/platform/music_loops.cpp:36	read in src/
+switch	env:BOF3X_MUSIC_META	env	yes		src/audio/sound_sdl.cpp:267	read in src/
+switch	env:BOF3X_MUSIC_THREAD	env	yes		src/game/platform/music_seq.cpp:1437	read in src/
 switch	env:BOF3X_MW_TRACE	env	yes		src/game/menu/menu_windows_fuzz.cpp:985	read in src/
-switch	env:BOF3X_NO_FAIL	launcher	yes		src/launcher/config.cpp:951 src/game/achievements/achievements.cpp:117 src/game/core/cheats.cpp:169 src/launcher/config.cpp:950 src/launcher/config.cpp:2116	read in src/, set by the launcher
+switch	env:BOF3X_NO_FAIL	launcher	yes		src/launcher/config.cpp:967 src/game/achievements/achievements.cpp:117 src/game/core/cheats.cpp:169 src/launcher/config.cpp:966 src/launcher/config.cpp:2164	read in src/, set by the launcher
 switch	env:BOF3X_NOTICE_SHOTS	env	yes		src/game/notice/notice.cpp:219	read in src/
 switch	env:BOF3X_NOTICE_TEST	env	yes		src/game/notice/notice.cpp:227	read in src/
 switch	env:BOF3X_NOTICE_TEST_PICTURES	env	yes		src/game/notice/notice.cpp:234	read in src/
-switch	env:BOF3X_NOTICES	launcher	yes		src/launcher/config.cpp:861 src/game/notice/notice.cpp:208 src/launcher/config.cpp:860 src/launcher/config.cpp:2120	read in src/, set by the launcher
-switch	env:BOF3X_OFF	launcher	yes		src/launcher/config.cpp:801 src/hook/behaviour.cpp:102 src/hook/detour.cpp:65 src/hook/detour.cpp:121 src/hook/detour.cpp:433 src/hook/snapshot.cpp:524 src/launcher/config.cpp:800 src/launcher/config.cpp:810 src/launcher/config.cpp:812 src/launcher/config.cpp:829 src/launcher/config.cpp:2109	read in src/, set by the launcher
-switch	env:BOF3X_ON	launcher	yes		src/launcher/config.cpp:817 src/hook/behaviour.cpp:99 src/hook/snapshot.cpp:526 src/launcher/config.cpp:808 src/launcher/config.cpp:829 src/launcher/config.cpp:2109	read in src/, set by the launcher
-switch	env:BOF3X_OPT	launcher	yes		src/launcher/config.cpp:777 src/game/achievements/achievements.cpp:138 src/game/battle/dat_load.cpp:638 src/hook/exe_image.cpp:1083 src/hook/snapshot.cpp:528 src/launcher/config.cpp:725 src/launcher/config.cpp:850 src/launcher/config.cpp:2108 src/launcher/config.cpp:2199 src/launcher/config.cpp:2213	read in src/, set by the launcher
-switch	env:BOF3X_ORIGINAL	hosted-only	costly		src/hook/exe_host.cpp:99 src/launcher/launcher.cpp:74 src/hook/detour.cpp:50 src/hook/detour.cpp:121 src/hook/detour.cpp:433 src/hook/detour.cpp:463 src/hook/exe_host_posix.cpp:274 src/hook/snapshot.cpp:525 src/launcher/ui/main.cpp:239	read in src/, refused by bof3x.exe
-switch	env:BOF3X_PAD	launcher	yes		src/launcher/config.cpp:986 src/game/platform/d_input.cpp:220 src/game/platform/pad_read.cpp:101 src/launcher/config.cpp:983	read in src/, set by the launcher
+switch	env:BOF3X_NOTICES	launcher	yes		src/launcher/config.cpp:877 src/game/notice/notice.cpp:208 src/launcher/config.cpp:876 src/launcher/config.cpp:2168	read in src/, set by the launcher
+switch	env:BOF3X_OFF	launcher	yes		src/launcher/config.cpp:817 src/hook/behaviour.cpp:102 src/hook/detour.cpp:65 src/hook/detour.cpp:121 src/hook/detour.cpp:433 src/hook/snapshot.cpp:524 src/launcher/config.cpp:816 src/launcher/config.cpp:826 src/launcher/config.cpp:828 src/launcher/config.cpp:845 src/launcher/config.cpp:2157	read in src/, set by the launcher
+switch	env:BOF3X_ON	launcher	yes		src/launcher/config.cpp:833 src/hook/behaviour.cpp:99 src/hook/snapshot.cpp:526 src/launcher/config.cpp:824 src/launcher/config.cpp:845 src/launcher/config.cpp:2157	read in src/, set by the launcher
+switch	env:BOF3X_OPT	launcher	yes		src/launcher/config.cpp:793 src/game/achievements/achievements.cpp:138 src/game/battle/dat_load.cpp:638 src/hook/exe_image.cpp:1083 src/hook/snapshot.cpp:528 src/launcher/config.cpp:741 src/launcher/config.cpp:866 src/launcher/config.cpp:2156 src/launcher/config.cpp:2247 src/launcher/config.cpp:2261	read in src/, set by the launcher
+switch	env:BOF3X_ORIGINAL	hosted-only	costly		src/hook/exe_host.cpp:99 src/launcher/launcher.cpp:74 src/hook/detour.cpp:50 src/hook/detour.cpp:121 src/hook/detour.cpp:433 src/hook/detour.cpp:463 src/hook/exe_host_posix.cpp:274 src/hook/snapshot.cpp:525 src/launcher/ui/main.cpp:270	read in src/, refused by bof3x.exe
+switch	env:BOF3X_PAD	launcher	yes		src/launcher/config.cpp:1002 src/game/platform/d_input.cpp:220 src/game/platform/pad_read.cpp:101 src/launcher/config.cpp:999	read in src/, set by the launcher
 switch	env:BOF3X_PAD_LAYOUT	env	yes		src/game/platform/d_input.cpp:203 src/game/platform/pad_read.cpp:84	read in src/
 switch	env:BOF3X_PILLARBOX	env	yes		src/game/platform/pillarbox.cpp:275	read in src/
 switch	env:BOF3X_PIXEL_OFFSET	env	yes		src/render/render_d3d11.cpp:376 src/render/render_sdlgpu.cpp:1810	read in src/
 switch	env:BOF3X_PM_ONLY	env	yes		src/game/core/mode_rest_fuzz.cpp:272	read in src/
 switch	env:BOF3X_POSELOG	env	yes		src/game/core/title.cpp:1977 src/game/field/sprite.cpp:250 src/game/platform/d3d_draw.cpp:115	read in src/
-switch	env:BOF3X_PRESENT	launcher	yes		src/launcher/config.cpp:867 src/launcher/config.cpp:866 src/launcher/config.cpp:2111 src/render/live_look.cpp:56 src/render/render_common.cpp:112	read in src/, set by the launcher
-switch	env:BOF3X_PRESET	env	yes		src/game/battle/dat_load.cpp:904 src/launcher/config.cpp:2349 src/launcher/config.cpp:2410	read in src/
-switch	env:BOF3X_PSP	launcher	yes		src/launcher/config.cpp:795 src/game/core/psp_code.cpp:52 src/game/core/psp_code.cpp:148 src/launcher/config.cpp:794 src/launcher/config.cpp:2109 src/launcher/config.cpp:2199 src/launcher/config.cpp:2214	read in src/, set by the launcher
-switch	env:BOF3X_PYTHON	env	yes		src/launcher/ui/tool_run.cpp:128	read in src/
+switch	env:BOF3X_PRESENT	launcher	yes		src/launcher/config.cpp:883 src/launcher/config.cpp:882 src/launcher/config.cpp:2159 src/render/live_look.cpp:56 src/render/render_common.cpp:112	read in src/, set by the launcher
+switch	env:BOF3X_PRESET	env	yes		src/game/battle/dat_load.cpp:904 src/launcher/config.cpp:2397 src/launcher/config.cpp:2458	read in src/
+switch	env:BOF3X_PSP	launcher	yes		src/launcher/config.cpp:811 src/game/core/psp_code.cpp:52 src/game/core/psp_code.cpp:148 src/launcher/config.cpp:810 src/launcher/config.cpp:2157 src/launcher/config.cpp:2247 src/launcher/config.cpp:2262	read in src/, set by the launcher
+switch	env:BOF3X_PYTHON	env	yes		src/launcher/ui/tool_run.cpp:129	read in src/
 switch	env:BOF3X_QSPORTABLE	env	yes		src/hook/snapshot.cpp:1829	read in src/
 switch	env:BOF3X_QSWORDS	env	yes		src/hook/snapshot.cpp:960	read in src/
 switch	env:BOF3X_R0A_ONLY	env	yes		src/game/field/rest_0a_fuzz.cpp:325	read in src/
@@ -10435,21 +10439,23 @@ switch	env:BOF3X_R4D_ONLY	env	yes		src/game/community/rest_4d_fuzz.cpp:969 src/g
 switch	env:BOF3X_R4E_ONLY	env	yes		src/game/community/rest_4e_fuzz.cpp:480	read in src/
 switch	env:BOF3X_R4F_ONLY	env	yes		src/game/effect/rest_4f_fuzz.cpp:632	read in src/
 switch	env:BOF3X_R4F_ROUNDS	env	yes		src/game/effect/rest_4f_fuzz.cpp:644	read in src/
-switch	env:BOF3X_RA_ACCOUNT	env	yes		src/game/achievements/achievements.cpp:539 src/game/achievements/achievements.cpp:545 src/hook/log.cpp:211 src/launcher/ui/page_achievements.cpp:100	read in src/
-switch	env:BOF3X_RA_DIR	launcher	yes		src/launcher/config.cpp:688 src/game/achievements/achievements.cpp:438 src/launcher/ui/page_achievements.cpp:101	read in src/, set by the launcher
-switch	env:BOF3X_RA_DISC	env	yes		src/game/achievements/achievements.cpp:454 src/launcher/config.cpp:686	read in src/
-switch	env:BOF3X_RA_HASH	launcher	yes		src/launcher/config.cpp:687 src/game/achievements/achievements.cpp:452 src/launcher/config.cpp:686	read in src/, set by the launcher
-switch	env:BOF3X_RANKED	launcher	yes		src/launcher/config.cpp:712 src/game/achievements/achievements.cpp:619 src/launcher/config.cpp:711 src/launcher/config.cpp:2119	read in src/, set by the launcher
+switch	env:BOF3X_RA_ACCOUNT	env	yes		src/game/achievements/achievements.cpp:576 src/game/achievements/achievements.cpp:582 src/hook/log.cpp:211 src/launcher/ui/page_achievements.cpp:100	read in src/
+switch	env:BOF3X_RA_DIR	launcher	yes		src/launcher/config.cpp:704 src/game/achievements/achievements.cpp:475 src/launcher/ui/page_achievements.cpp:101	read in src/, set by the launcher
+switch	env:BOF3X_RA_DISC	env	yes		src/game/achievements/achievements.cpp:491 src/launcher/config.cpp:702	read in src/
+switch	env:BOF3X_RA_HASH	launcher	yes		src/launcher/config.cpp:703 src/game/achievements/achievements.cpp:489 src/launcher/config.cpp:702	read in src/, set by the launcher
+switch	env:BOF3X_RANKED	launcher	yes		src/launcher/config.cpp:728 src/game/achievements/achievements.cpp:656 src/launcher/config.cpp:727 src/launcher/config.cpp:2167	read in src/, set by the launcher
 switch	env:BOF3X_RECORD	env	yes		src/game/crt_rest.cpp:632 src/game/menu/config_pages.cpp:526 src/game/platform/function_keys_game.cpp:63 src/hook/input_script.cpp:1360	read in src/
-switch	env:BOF3X_RENDER_API	launcher	yes		src/launcher/config.cpp:912 src/launcher/config.cpp:907 src/launcher/config.cpp:2113 src/render/render_backend.cpp:32	read in src/, set by the launcher
-switch	env:BOF3X_RUBY_KEY	launcher	yes		src/launcher/config.cpp:790 src/game/platform/function_keys_game.cpp:52 src/launcher/config.cpp:789 src/launcher/config.cpp:2109	read in src/, set by the launcher
-switch	env:BOF3X_SATPIXIE	launcher	yes		src/launcher/config.cpp:872 src/launcher/config.cpp:869 src/render/satpixie.cpp:281	read in src/, set by the launcher
-switch	env:BOF3X_SCALE	launcher	yes		src/launcher/config.cpp:931 src/game/platform/display_setup.cpp:88 src/launcher/config.cpp:929 src/launcher/config.cpp:2114	read in src/, set by the launcher
-switch	env:BOF3X_SDLGPU_DRIVER	launcher	yes		src/launcher/config.cpp:913 src/launcher/config.cpp:908 src/render/render_sdlgpu.cpp:1701 src/render/render_sdlgpu.cpp:1757	read in src/, set by the launcher
+switch	env:BOF3X_RENDER_API	launcher	yes		src/launcher/config.cpp:928 src/launcher/config.cpp:923 src/launcher/config.cpp:2161 src/render/render_backend.cpp:32	read in src/, set by the launcher
+switch	env:BOF3X_RESUME	env	yes		src/game/platform/music_seq.cpp:1049	read in src/
+switch	env:BOF3X_RINGOUT	env	yes		src/game/platform/sound_ours.cpp:419	read in src/
+switch	env:BOF3X_RUBY_KEY	launcher	yes		src/launcher/config.cpp:806 src/game/platform/function_keys_game.cpp:52 src/launcher/config.cpp:805 src/launcher/config.cpp:2157	read in src/, set by the launcher
+switch	env:BOF3X_SATPIXIE	launcher	yes		src/launcher/config.cpp:888 src/launcher/config.cpp:885 src/render/satpixie.cpp:281	read in src/, set by the launcher
+switch	env:BOF3X_SCALE	launcher	yes		src/launcher/config.cpp:947 src/game/platform/display_setup.cpp:88 src/launcher/config.cpp:945 src/launcher/config.cpp:2162	read in src/, set by the launcher
+switch	env:BOF3X_SDLGPU_DRIVER	launcher	yes		src/launcher/config.cpp:929 src/launcher/config.cpp:924 src/render/render_sdlgpu.cpp:1701 src/render/render_sdlgpu.cpp:1757	read in src/, set by the launcher
 switch	env:BOF3X_SDLGPU_STATS	env	yes		src/render/render_sdlgpu.cpp:1767	read in src/
 switch	env:BOF3X_SDLGPU_TEXEL	env	yes		src/render/render_sdlgpu.cpp:1769	read in src/
-switch	env:BOF3X_SELFTEST_ONLY	env	yes		src/audio/sound_sdl.cpp:1290 src/game/field/field_7.cpp:1548 src/game/menu/quick_menu.cpp:851 src/game/platform/sound_ours.cpp:1333 src/game/platform/x87_convert.cpp:228 src/game/solo/solo_rows.h:61 src/hook/behaviour.cpp:127 src/hook/bind.cpp:616 src/hook/dllmain.cpp:66 src/hook/dllmain.cpp:79 src/hook/exe_host.cpp:843 src/hook/exe_host.cpp:854 src/hook/exe_host_posix.cpp:916 src/hook/exe_host_posix.cpp:920 src/hook/exe_host_posix.cpp:932 src/hook/exe_image.cpp:644 src/hook/log.cpp:363 src/hook/log.cpp:366 src/hook/snapshot.cpp:3053 src/hook/statehash.cpp:622 src/launcher/start.cpp:103 src/render/gfx_snapshot.cpp:724	read in src/
-switch	env:BOF3X_SHADOW	hosted-only	costly		src/hook/exe_host.cpp:102 src/launcher/launcher.cpp:74 src/hook/detour.cpp:399 src/hook/exe_host_posix.cpp:277 src/launcher/ui/main.cpp:239	read in src/, refused by bof3x.exe
+switch	env:BOF3X_SELFTEST_ONLY	env	yes		src/audio/sound_sdl.cpp:1440 src/game/field/field_7.cpp:1548 src/game/menu/quick_menu.cpp:856 src/game/platform/sound_ours.cpp:1387 src/game/platform/x87_convert.cpp:228 src/game/solo/solo_rows.h:61 src/hook/behaviour.cpp:127 src/hook/bind.cpp:616 src/hook/dllmain.cpp:66 src/hook/dllmain.cpp:79 src/hook/exe_host.cpp:843 src/hook/exe_host.cpp:854 src/hook/exe_host_posix.cpp:916 src/hook/exe_host_posix.cpp:920 src/hook/exe_host_posix.cpp:932 src/hook/exe_image.cpp:644 src/hook/log.cpp:363 src/hook/log.cpp:366 src/hook/snapshot.cpp:3053 src/hook/statehash.cpp:622 src/launcher/start.cpp:103 src/render/gfx_snapshot.cpp:724	read in src/
+switch	env:BOF3X_SHADOW	hosted-only	costly		src/hook/exe_host.cpp:102 src/launcher/launcher.cpp:74 src/hook/detour.cpp:399 src/hook/exe_host_posix.cpp:277 src/launcher/ui/main.cpp:270	read in src/, refused by bof3x.exe
 switch	env:BOF3X_SHOT_DIR	env	yes		src/hook/input_script.cpp:1386	read in src/
 switch	env:BOF3X_SHOT_EVERY	env	yes		src/hook/input_script.cpp:1392	read in src/
 switch	env:BOF3X_SHOT_PICTURE	env	yes		src/render/render_d3d11.cpp:1015 src/render/render_sdlgpu.cpp:1774	read in src/
@@ -10457,9 +10463,9 @@ switch	env:BOF3X_SHOT_WAIT	env	yes		src/hook/android_start.cpp:160 src/hook/inpu
 switch	env:BOF3X_SIDE_DUP	env	yes		src/game/field/map_layers.cpp:128	read in src/
 switch	env:BOF3X_SIDE_ZERO	env	yes		src/game/field/map_layers.cpp:74	read in src/
 switch	env:BOF3X_SL_CONTROL	env	yes		src/game/platform/widescreen.cpp:272	read in src/
-switch	env:BOF3X_SNAP	launcher	yes		src/launcher/config.cpp:897 src/game/platform/display_setup.cpp:103 src/launcher/config.cpp:896 src/launcher/config.cpp:2112	read in src/, set by the launcher
-switch	env:BOF3X_SOLO	launcher	yes		src/launcher/config.cpp:830 src/game/solo/solo.cpp:199 src/hook/snapshot.cpp:527 src/launcher/config.cpp:828 src/launcher/config.cpp:2118	read in src/, set by the launcher
-switch	env:BOF3X_SPEED	env	yes		src/game/platform/magic_080.cpp:677 src/hook/wav_dump.cpp:722	read in src/
+switch	env:BOF3X_SNAP	launcher	yes		src/launcher/config.cpp:913 src/game/platform/display_setup.cpp:103 src/launcher/config.cpp:912 src/launcher/config.cpp:2160	read in src/, set by the launcher
+switch	env:BOF3X_SOLO	launcher	yes		src/launcher/config.cpp:846 src/game/solo/solo.cpp:199 src/hook/snapshot.cpp:527 src/launcher/config.cpp:844 src/launcher/config.cpp:2166	read in src/, set by the launcher
+switch	env:BOF3X_SPEED	env	yes		src/game/platform/magic_080.cpp:681 src/hook/wav_dump.cpp:722	read in src/
 switch	env:BOF3X_STACKWATCH	env	yes		src/hook/stackwatch_posix.cpp:59 src/hook/stackwatch_win32.cpp:331 src/hook/stackwatch_win32.cpp:333	read in src/
 switch	env:BOF3X_STALLWATCH	env	yes		src/hook/stallwatch.cpp:211	read in src/
 switch	env:BOF3X_STATEHASH	env	yes		src/hook/gapwatch.cpp:931 src/hook/statehash.cpp:624 src/hook/statehash.cpp:722	read in src/
@@ -10467,23 +10473,23 @@ switch	env:BOF3X_STATEHASH_DUMP	env	yes		src/hook/statehash.cpp:733	read in src/
 switch	env:BOF3X_STATEHASH_FOLD	env	yes		src/hook/statehash.cpp:635 src/hook/statehash.cpp:641	read in src/
 switch	env:BOF3X_STATEHASH_RAW	env	yes		src/hook/statehash.cpp:626	read in src/
 switch	env:BOF3X_STATEHASH_SKIP	env	yes		src/hook/statehash.cpp:728	read in src/
-switch	env:BOF3X_STEAL	launcher	yes		src/launcher/config.cpp:947 src/game/achievements/achievements.cpp:115 src/game/core/cheats.cpp:197 src/launcher/config.cpp:946 src/launcher/config.cpp:2115	read in src/, set by the launcher
+switch	env:BOF3X_STEAL	launcher	yes		src/launcher/config.cpp:963 src/game/achievements/achievements.cpp:115 src/game/core/cheats.cpp:197 src/launcher/config.cpp:962 src/launcher/config.cpp:2163	read in src/, set by the launcher
 switch	env:BOF3X_STPCENSUS	env	yes		src/hook/stp_census.cpp:128	read in src/
 switch	env:BOF3X_STPVIEW	env	yes		src/render/render_d3d11.cpp:1014 src/render/render_sdlgpu.cpp:1766	read in src/
 switch	env:BOF3X_SWAP	env	yes		src/render/render_d3d11.cpp:1000	read in src/
 switch	env:BOF3X_TASKCENSUS	env	yes		src/hook/task_census.cpp:153	read in src/
 switch	env:BOF3X_TASKGUARD	env	yes		src/hook/task_guard.cpp:105	read in src/
 switch	env:BOF3X_TEXPAGELOG	env	yes		src/game/platform/d3d.cpp:2467	read in src/
-switch	env:BOF3X_TEXT_SPEED	launcher	yes		src/launcher/config.cpp:876 src/game/text/msgbox.cpp:778 src/launcher/config.cpp:875 src/launcher/config.cpp:2111	read in src/, set by the launcher
+switch	env:BOF3X_TEXT_SPEED	launcher	yes		src/launcher/config.cpp:892 src/game/text/msgbox.cpp:778 src/launcher/config.cpp:891 src/launcher/config.cpp:2159	read in src/, set by the launcher
 switch	env:BOF3X_TEXTLOG	env	yes		src/game/text/text_draw.cpp:261	read in src/
 switch	env:BOF3X_TICK_BASE	env	yes		src/game/platform/game_clock.cpp:79	read in src/
 switch	env:BOF3X_TILE1	env	yes		src/game/platform/d3d.cpp:3916	read in src/
-switch	env:BOF3X_UNLEARNED_BLUE	launcher	yes		src/launcher/config.cpp:886 src/game/achievements/achievements.cpp:133 src/game/battle/battle_action.cpp:2289 src/launcher/config.cpp:885 src/launcher/config.cpp:2112	read in src/, set by the launcher
+switch	env:BOF3X_UNLEARNED_BLUE	launcher	yes		src/launcher/config.cpp:902 src/game/achievements/achievements.cpp:133 src/game/battle/battle_action.cpp:2289 src/launcher/config.cpp:901 src/launcher/config.cpp:2160	read in src/, set by the launcher
 switch	env:BOF3X_VSYNC	env	yes		src/game/platform/d3d.cpp:867 src/render/render_d3d11.cpp:1381 src/render/render_sdlgpu.cpp:2018	read in src/
 switch	env:BOF3X_WAIT	env	yes		src/launcher/start.cpp:106	read in src/
 switch	env:BOF3X_WAV_DIR	env	yes		src/hook/wav_dump.cpp:684	read in src/
 switch	env:BOF3X_WAV_LABEL	env	yes		src/hook/wav_dump.cpp:691	read in src/
-switch	env:BOF3X_WIDE	launcher	yes		src/launcher/config.cpp:926 src/game/platform/widescreen.cpp:391 src/launcher/config.cpp:925 src/launcher/config.cpp:2112 src/launcher/config.cpp:2186	read in src/, set by the launcher
+switch	env:BOF3X_WIDE	launcher	yes		src/launcher/config.cpp:942 src/game/platform/widescreen.cpp:391 src/launcher/config.cpp:941 src/launcher/config.cpp:2160 src/launcher/config.cpp:2234	read in src/, set by the launcher
 switch	env:BOF3X_WIDE_HIDE	env	yes		src/game/field/wide_staging.cpp:1243	read in src/
 switch	env:BOF3X_WIDE_INSET	env	yes		src/game/platform/widescreen.cpp:502	read in src/
 switch	env:BOF3X_WIDE_RING	env	yes		src/game/field/map_rim.cpp:684	read in src/
@@ -10501,51 +10507,52 @@ switch	env:BOF3X_X3F_ROUNDS	env	yes		src/game/effect/effect_x3f_fuzz.cpp:255	rea
 switch	env:BOF3X_X87C_ONLY	env	yes		src/game/effect/effect_x87c_fuzz.cpp:445	read in src/
 switch	env:BOF3X_X87C_ROUNDS	env	yes		src/game/effect/effect_x87c_fuzz.cpp:453	read in src/
 switch	env:BOF3X_X87CW	env	yes		src/game/platform/gte.cpp:311 src/game/platform/gte.cpp:345 src/game/platform/gte.cpp:932	read in src/
-switch	env:BOF3X_ZENNY	launcher	yes		src/launcher/config.cpp:945 src/game/achievements/achievements.cpp:114 src/game/core/cheats.cpp:163 src/launcher/config.cpp:944 src/launcher/config.cpp:2114	read in src/, set by the launcher
-switch	ini:achievements	launcher	yes		src/launcher/config.cpp:328	ini key
-switch	ini:android_bars	launcher	yes		src/launcher/config.cpp:289	ini key -> BOF3X_ANDROID_BARS
-switch	ini:api	launcher	yes		src/launcher/config.cpp:299	ini key
-switch	ini:background	launcher	yes		src/launcher/config.cpp:246	ini key -> BOF3X_BACKGROUND
-switch	ini:cache	launcher	yes		src/launcher/config.cpp:227	ini key -> BOF3X_CACHE
-switch	ini:cheat.enemy_info	launcher	yes		src/launcher/config.cpp:319	ini key
-switch	ini:cheat.exp	launcher	yes		src/launcher/config.cpp:307	ini key
-switch	ini:cheat.faerie	launcher	yes		src/launcher/config.cpp:307	ini key
-switch	ini:cheat.learn	launcher	yes		src/launcher/config.cpp:325	ini key
-switch	ini:cheat.no_fail	launcher	yes		src/launcher/config.cpp:322	ini key
-switch	ini:cheat.steal	launcher	yes		src/launcher/config.cpp:316	ini key
-switch	ini:cheat.zenny	launcher	yes		src/launcher/config.cpp:307	ini key
-switch	ini:desert_faerie	launcher	yes		src/launcher/config.cpp:285	ini key -> BOF3X_DESERT_FAERIE
-switch	ini:display	launcher	yes		src/launcher/config.cpp:237	ini key
-switch	ini:ffmpeg	launcher	yes		src/launcher/config.cpp:229	ini key
-switch	ini:filter	launcher	yes		src/launcher/config.cpp:234	ini key -> BOF3X_FILTER
-switch	ini:fkey.	launcher	yes		src/launcher/config.cpp:352	ini key
-switch	ini:fpad.	launcher	yes		src/launcher/config.cpp:352	ini key
-switch	ini:interp	launcher	yes		src/launcher/config.cpp:296	ini key -> BOF3X_INTERP
-switch	ini:key.	launcher	yes		src/launcher/config.cpp:348	ini key -> BOF3X_KEYS
+switch	env:BOF3X_ZENNY	launcher	yes		src/launcher/config.cpp:961 src/game/achievements/achievements.cpp:114 src/game/core/cheats.cpp:163 src/launcher/config.cpp:960 src/launcher/config.cpp:2162	read in src/, set by the launcher
+switch	ini:achievements	launcher	yes		src/launcher/config.cpp:334	ini key
+switch	ini:android_bars	launcher	yes		src/launcher/config.cpp:295	ini key -> BOF3X_ANDROID_BARS
+switch	ini:api	launcher	yes		src/launcher/config.cpp:305	ini key
+switch	ini:background	launcher	yes		src/launcher/config.cpp:252	ini key -> BOF3X_BACKGROUND
+switch	ini:cache	launcher	yes		src/launcher/config.cpp:233	ini key -> BOF3X_CACHE
+switch	ini:cheat.enemy_info	launcher	yes		src/launcher/config.cpp:325	ini key
+switch	ini:cheat.exp	launcher	yes		src/launcher/config.cpp:313	ini key
+switch	ini:cheat.faerie	launcher	yes		src/launcher/config.cpp:313	ini key
+switch	ini:cheat.learn	launcher	yes		src/launcher/config.cpp:331	ini key
+switch	ini:cheat.no_fail	launcher	yes		src/launcher/config.cpp:328	ini key
+switch	ini:cheat.steal	launcher	yes		src/launcher/config.cpp:322	ini key
+switch	ini:cheat.zenny	launcher	yes		src/launcher/config.cpp:313	ini key
+switch	ini:desert_faerie	launcher	yes		src/launcher/config.cpp:291	ini key -> BOF3X_DESERT_FAERIE
+switch	ini:display	launcher	yes		src/launcher/config.cpp:243	ini key
+switch	ini:ffmpeg	launcher	yes		src/launcher/config.cpp:235	ini key
+switch	ini:filter	launcher	yes		src/launcher/config.cpp:240	ini key -> BOF3X_FILTER
+switch	ini:fkey.	launcher	yes		src/launcher/config.cpp:358	ini key
+switch	ini:fpad.	launcher	yes		src/launcher/config.cpp:358	ini key
+switch	ini:interp	launcher	yes		src/launcher/config.cpp:302	ini key -> BOF3X_INTERP
+switch	ini:key.	launcher	yes		src/launcher/config.cpp:354	ini key -> BOF3X_KEYS
 switch	ini:language	launcher	yes		src/launcher/config.cpp:183	ini key -> BOF3X_ACHIEVEMENTS,BOF3X_LANG
-switch	ini:mods_off	launcher	yes		src/launcher/config.cpp:217	ini key -> BOF3X_OPT
-switch	ini:music	launcher	yes		src/launcher/config.cpp:231	ini key -> BOF3X_MUSIC
-switch	ini:notices	launcher	yes		src/launcher/config.cpp:344	ini key -> BOF3X_NOTICES
-switch	ini:off	launcher	yes		src/launcher/config.cpp:211	ini key -> BOF3X_OFF,BOF3X_ON
-switch	ini:on	launcher	yes		src/launcher/config.cpp:213	ini key -> BOF3X_ON
-switch	ini:opt	launcher	yes		src/launcher/config.cpp:204	ini key -> BOF3X_MUSIC,BOF3X_OPT
-switch	ini:pad.	launcher	yes		src/launcher/config.cpp:360	ini key -> BOF3X_PAD
-switch	ini:preset	launcher	yes		src/launcher/config.cpp:219	ini key
-switch	ini:psp	launcher	yes		src/launcher/config.cpp:209	ini key -> BOF3X_PSP
-switch	ini:ranked	launcher	yes		src/launcher/config.cpp:341	ini key
-switch	ini:renderer	launcher	yes		src/launcher/config.cpp:240	ini key
+switch	ini:mods_off	launcher	yes		src/launcher/config.cpp:223	ini key -> BOF3X_OPT
+switch	ini:music	launcher	yes		src/launcher/config.cpp:237	ini key -> BOF3X_MUSIC
+switch	ini:notices	launcher	yes		src/launcher/config.cpp:350	ini key -> BOF3X_NOTICES
+switch	ini:off	launcher	yes		src/launcher/config.cpp:217	ini key -> BOF3X_OFF,BOF3X_ON
+switch	ini:on	launcher	yes		src/launcher/config.cpp:219	ini key -> BOF3X_ON
+switch	ini:opt	launcher	yes		src/launcher/config.cpp:210	ini key -> BOF3X_MUSIC,BOF3X_OPT
+switch	ini:pad.	launcher	yes		src/launcher/config.cpp:366	ini key -> BOF3X_PAD
+switch	ini:preset	launcher	yes		src/launcher/config.cpp:225	ini key
+switch	ini:psp	launcher	yes		src/launcher/config.cpp:215	ini key -> BOF3X_PSP
+switch	ini:ranked	launcher	yes		src/launcher/config.cpp:347	ini key
+switch	ini:renderer	launcher	yes		src/launcher/config.cpp:246	ini key
 switch	ini:ruby	launcher	yes		src/launcher/config.cpp:191	ini key -> BOF3X_OPT
 switch	ini:ruby_key	launcher	yes		src/launcher/config.cpp:194	ini key -> BOF3X_RUBY_KEY
 switch	ini:ruby_ui	launcher	yes		src/launcher/config.cpp:198	ini key
-switch	ini:satpixie.	launcher	yes		src/launcher/config.cpp:254	ini key -> BOF3X_SATPIXIE
-switch	ini:scale	launcher	yes		src/launcher/config.cpp:364	ini key -> BOF3X_SCALE
-switch	ini:screen	launcher	yes		src/launcher/config.cpp:249	ini key -> BOF3X_PRESENT,BOF3X_SATPIXIE
-switch	ini:show_launcher	launcher	yes		src/launcher/config.cpp:243	ini key
-switch	ini:snap	launcher	yes		src/launcher/config.cpp:293	ini key -> BOF3X_SNAP
-switch	ini:solo.champion	launcher	yes		src/launcher/config.cpp:215	ini key -> BOF3X_SOLO
-switch	ini:text_speed	launcher	yes		src/launcher/config.cpp:279	ini key -> BOF3X_TEXT_SPEED
-switch	ini:unlearned_blue	launcher	yes		src/launcher/config.cpp:282	ini key -> BOF3X_UNLEARNED_BLUE
-switch	ini:wide	launcher	yes		src/launcher/config.cpp:302	ini key -> BOF3X_WIDE
+switch	ini:satpixie.	launcher	yes		src/launcher/config.cpp:260	ini key -> BOF3X_SATPIXIE
+switch	ini:scale	launcher	yes		src/launcher/config.cpp:370	ini key -> BOF3X_SCALE
+switch	ini:screen	launcher	yes		src/launcher/config.cpp:255	ini key -> BOF3X_PRESENT,BOF3X_SATPIXIE
+switch	ini:second_rows	launcher	yes		src/launcher/config.cpp:204	ini key
+switch	ini:show_launcher	launcher	yes		src/launcher/config.cpp:249	ini key
+switch	ini:snap	launcher	yes		src/launcher/config.cpp:299	ini key -> BOF3X_SNAP
+switch	ini:solo.champion	launcher	yes		src/launcher/config.cpp:221	ini key -> BOF3X_SOLO
+switch	ini:text_speed	launcher	yes		src/launcher/config.cpp:285	ini key -> BOF3X_TEXT_SPEED
+switch	ini:unlearned_blue	launcher	yes		src/launcher/config.cpp:288	ini key -> BOF3X_UNLEARNED_BLUE
+switch	ini:wide	launcher	yes		src/launcher/config.cpp:308	ini key -> BOF3X_WIDE
 switch	lang	launcher	yes		src/launcher/config.cpp:183	the language box (ini:language -> BOF3X_LANG)
 entry	DIV-0001					tier Intent; kind unparsed; Reversible? is 827 characters: read it by hand
 entry	DIV-0002	detour	costly	Save_WriteFile		tier Intent; kind detour
@@ -10633,7 +10640,7 @@ entry	DIV-0083	code,lang,launcher	yes	MasterPupilLabel, lang, env:BOF3X_OFF, ini
 entry	DIV-0084	code,lang,launcher	yes	FormationNameCentre, lang, env:BOF3X_OFF, ini:off		tier Sensible; kind code
 entry	DIV-0085	env	yes	env:BOF3X_SIDE_DUP, env:BOF3X_SIDE_ZERO		tier Intent; kind launcher
 entry	DIV-0086	detour,launcher	yes	env:BOF3X_OPT, ini:opt		tier Sensible; kind detour; Reversible? is 799 characters: read it by hand
-entry	DIV-0087	launcher	yes	env:BOF3X_MUSIC, env:BOF3X_CACHE, env:BOF3X_OPT, ini:music, ini:cache		tier Sensible; kind launcher
+entry	DIV-0087	env,launcher	yes	env:BOF3X_MUSIC, env:BOF3X_CACHE, env:BOF3X_OPT, env:BOF3X_MUSIC_THREAD, ini:music, ini:cache		tier Sensible; kind launcher; Reversible? is 4508 characters: read it by hand
 entry	DIV-0088	lang	yes	lang		tier Sensible; kind lang
 entry	DIV-0089	detour,env,launcher	yes	env:BOF3X_CACHE_DATA, env:BOF3X_CACHE		tier Sensible; kind detour
 entry	DIV-0090					tier Sensible; kind unparsed; Reversible? is 3450 characters: read it by hand
@@ -10805,3 +10812,9 @@ entry	DIV-0255	launcher	yes	env:BOF3X_RANKED		tier Sensible; kind launcher
 entry	DIV-0256	launcher	yes	env:BOF3X_NOTICES, ini:notices, ini:achievements		tier Extension; kind launcher
 entry	DIV-0257	launcher	yes	ini:notices, ini:achievements		tier Extension; kind launcher
 entry	DIV-0258	launcher	yes	ini:off		tier Extension; kind launcher
+entry	DIV-0259		never			tier Extension; kind no
+entry	DIV-0260					tier Sensible; kind unparsed
+entry	DIV-0261					tier Extension; kind unparsed
+entry	DIV-0262	launcher	yes	env:BOF3X_ACHIEVEMENTS, ini:achievements		tier Extension; kind launcher
+entry	DIV-0263					tier Sensible; kind unparsed
+entry	DIV-0264	code,launcher	yes	PsxSoundLevels, env:BOF3X_OFF, ini:off		tier Sensible; kind code
