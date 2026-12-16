@@ -25,7 +25,7 @@ original	as-shipped	never	DIV-0021	Gte_MulMatrix0	Zeros in the matrix product's 
 original	as-shipped	off	DIV-0022	Game_Clock	The game's clock starts with the game	Player yes
 original	as-shipped	never	DIV-0023	MapCell_DrawQuads, Sprite_ProjectA, MapCell_DrawFrames, MapCell_DrawShaded, MapCell_DrawSpinning, Mode11_ObjectDraw	Zeros in a map cell's vertex padding	Player never: Forced or one-way
 original	as-shipped	never	DIV-0024	Field_ObjectFadeOut, Field_ObjectFadeIn	A field fade past its jump table stops instead of jumping	Player never: Forced or one-way
-original	as-shipped	off	DIV-0025	GlyphTexelCentres	Glyphs sample texel centres	Player yes
+original	as-shipped	off	DIV-0025	GlyphTexelCentres	Glyphs sample texel centers	Player yes
 original	as-shipped	skipped-language	DIV-0026	ConfigController	The Config screen's controller panel: names at their own width, in the dialogue font, inside a wider frame	acts only under en-US, en-150, fr-FR, de-DE
 original	as-shipped	skipped-language	DIV-0027	YesNoLayout	The Yes / No chooser laid out for Latin text	acts only under en-US, en-150, fr-FR, de-DE
 original	as-shipped	off	DIV-0028	MusicFadePerFrame	Music fades step once per logic frame	Player yes
@@ -58,17 +58,17 @@ original	as-shipped	skipped-language	DIV-0054	lang	French and German overlays, w
 original	as-shipped	skipped-language	DIV-0055	lang	The world map's place plates from the donor disc	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	as-shipped	skipped-language	DIV-0056	lang	A Japanese overlay, and the layout switch for languages	acts only under ja-JP
 original	as-shipped	skipped-language	DIV-0057	lang	Two kana in one glyph code: pair codes for Japanese names	acts only under ja-JP
-original	as-shipped	skipped-language	DIV-0058	MenuTitleCentre	The field menu's screen title centred on its real width	acts only under en-US, en-150, fr-FR, de-DE
-original	as-shipped	skipped-language	DIV-0059	BattleListTitleCentre	The item and skill lists' title centred on its real width	acts only under en-US, en-150, fr-FR, de-DE
+original	as-shipped	skipped-language	DIV-0058	MenuTitleCentre	The field menu's screen title centered on its real width	acts only under en-US, en-150, fr-FR, de-DE
+original	as-shipped	skipped-language	DIV-0059	BattleListTitleCentre	The item and skill lists' title centered on its real width	acts only under en-US, en-150, fr-FR, de-DE
 original	as-shipped	skipped-language	DIV-0060	BattleResultExpLayout	The battle result's EXP line in the US layout	acts only under en-US, en-150, fr-FR, de-DE
-original	as-shipped	skipped-language	DIV-0061	BattleBannerCentre	The battle's action banners centred on their real width	acts only under en-US, en-150, fr-FR, de-DE
+original	as-shipped	skipped-language	DIV-0061	BattleBannerCentre	The battle's action banners centered on their real width	acts only under en-US, en-150, fr-FR, de-DE
 original	as-shipped	off	DIV-0062	DrawPool	The draw-item pool doubled: cells the wide view keeps ran it dry	Player yes
 original	as-shipped	never	DIV-0063	DragonForm_PartyRecipe	The party's dragon form with a partner missing: no form, where the original read its stack	Player never: Forced or one-way
 original	as-shipped	skipped-language	DIV-0064	lang	The short labels from a language overlay: status words, stats, item and skill types	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	as-shipped	off	DIV-0065	BattleEquipLabelsRow	The battle equip window's stat labels beside their own values	Player yes
 original	as-shipped	cannot	DIV-0066	Fmv_Play	A pad press skips an FMV as a key does	Player costly: the original is only Capcom's function; this build cannot
 original	as-shipped	inactive	DIV-0067	none	Withdrawn: the rising squares' random numbers from a generator of their own	State withdrawn: no preset switches it
-original	as-shipped	never	DIV-0068	EffectKind64_DrawGlow	Kind 0x64's glow: the rim vertices' depth the centre's	Player never: Forced or one-way
+original	as-shipped	never	DIV-0068	EffectKind64_DrawGlow	Kind 0x64's glow: the rim vertices' depth the center's	Player never: Forced or one-way
 original	as-shipped	skipped-language	DIV-0069	lang	The fishing minigame's text in the overlay's language, laid out for Latin letters	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	as-shipped	off	DIV-0070	MsgBoxEffectSpaceSkips	A space in a growing shout draws nothing	Player yes
 original	as-shipped	off	DIV-0071	env:BOF3X_LAYERING=0	Walkable floor does not cover a sprite's feet	Player yes
@@ -84,10 +84,10 @@ original	as-shipped	off	DIV-0080	ini:opt=none	Dauna Mine's minecart map is walle
 original	as-shipped	off	DIV-0081	env:BOF3X_MUSIC_LOOPS=0	The music loops inside its file, at the points the disc's sequence loops	Player yes
 original	as-shipped	cannot	DIV-0082	Battle_CopyEnemyData	The enemy AI rows' done bits cleared at spawn (the Volt's EXP bonus)	Player costly: the original is only Capcom's function; this build cannot
 original	as-shipped	skipped-language	DIV-0083	MasterPupilLabel	The master list's pupils box without the port's label	acts only under en-US, en-150, fr-FR, de-DE
-original	as-shipped	skipped-language	DIV-0084	FormationNameCentre	The formation screen's names centred in their boxes	acts only under en-US, en-150, fr-FR, de-DE
+original	as-shipped	skipped-language	DIV-0084	FormationNameCentre	The formation screen's names centered in their boxes	acts only under en-US, en-150, fr-FR, de-DE
 original	as-shipped	off	DIV-0085	env:BOF3X_SIDE_DUP=0	A side face gained at run time drawn with the cell's one side word (the sea bridge's "waterfall")	Player yes
 original	as-shipped	already-off	DIV-0086	ini:opt=	Optional layers from the player's PSP disc, walked after the language overlay	Default off: already off
-original	as-shipped	off	DIV-0087	ini:music=pc	The cache's songs synthesised from the disc's sequence, the MP3 the fallback	Player yes
+original	as-shipped	off	DIV-0087	ini:music=pc	The cache's songs synthesized from the disc's sequence, the MP3 the fallback	Player yes
 original	as-shipped	skipped-language	DIV-0088	lang	The faerie village's board buttons from the disc's own paint	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	as-shipped	off	DIV-0089	env:BOF3X_CACHE_DATA=0	The importer's cache read before the install's DAT\ and SND\	Player yes
 original	as-shipped	skipped-language	DIV-0090	none	A language layer built from the disc alone keeps nothing of the port's	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
@@ -120,7 +120,7 @@ original	as-shipped	off	DIV-0116	EncounterOnScreenLowerBounds	An encounter refus
 original	as-shipped	skipped-language	DIV-0117	lang	The Identify panel's small words: WEAK POINT on the weakness row, the disc's own item word and EXP label	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	as-shipped	skipped-language	DIV-0118	BattleExtra_EquipOpen	Beyd's name from the disc when the battle extra opens its equipment screen	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	as-shipped	skipped-language	DIV-0119	Boss26Fx_DrawCount	Fight 26's turn counter in the disc's words and layout	acts only under en-US, en-150, fr-FR, de-DE
-original	as-shipped	skipped-language	DIV-0120	CommuHiLo_DrawChoice	The hi-lo game's three choices from the disc, centred in their boxes	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
+original	as-shipped	skipped-language	DIV-0120	CommuHiLo_DrawChoice	The hi-lo game's three choices from the disc, centered in their boxes	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	as-shipped	off	DIV-0121	EdgeNoArea	A map edge that leads to no area holds, instead of crashing	Player yes
 original	as-shipped	off	DIV-0122	env:BOF3X_WIDE_STAGING=0	The wide modes re-stage the scenes' edge actors	Player yes
 original	as-shipped	off	DIV-0123	env:BOF3X_WIDE_STAGING=0	Case zero takes the PSP's staging in the wide modes	Player yes
@@ -159,7 +159,7 @@ original	as-shipped	skipped-language	DIV-0155	ini:ruby=	A reading row over the d
 original	as-shipped	skipped-language	DIV-0156	ini:ruby=	A second language in the reading row	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	as-shipped	skipped-language	DIV-0157	ini:ruby=	Mods: a player's zip built into an optional layer, chosen as the row above the text	acts only under ja-JP
 original	as-shipped	already-off	DIV-0158	ini:text_speed=0	The faster text: Msg Speed's Med. at Fast's pace, Fast a page at once	Default off: already off
-original	as-shipped	off	DIV-0159	DirectOpaque	A direct-colour page's texels are opaque but for 0: Amalgam's melt draws	Player yes
+original	as-shipped	off	DIV-0159	DirectOpaque	A direct-color page's texels are opaque but for 0: Amalgam's melt draws	Player yes
 original	as-shipped	off	DIV-0160	StpTexels	Semi-transparent primitives blend only the texels with bit 15 (the bit-15 round)	Player yes
 original	as-shipped	off	DIV-0161	BattleDrawSigned	Two battle draws take their coordinates signed: a box or cell partly off the left or top edge clips	Player yes
 original	as-shipped	off	DIV-0162	StoreAskWord	The dragon store prompt's hand reads its answer as the word every writer stores	Player yes
@@ -216,7 +216,7 @@ original	as-shipped	never	DIV-0212	env:BOF3X_EXEFILE=1	A PC install reads .data 
 original	as-shipped	already-off	DIV-0213	ini:opt=	A mod can change the numbers of the game's tables	Default off: already off
 original	as-shipped	never	DIV-0214	none	The PSX logo movie plays from the disc's own CAPCOM30.STR, decoded by our MDEC	Player never: Forced or one-way
 original	as-shipped	never	DIV-0215	none	The 11 PSX jingles are kept as XA clips and decoded and resampled by our code	Player never: Forced or one-way
-original	as-shipped	already-off	DIV-0216	DoubleHitSwords	Three swords hit twice: the Definitive Edition's attack hook, as a mod behaviour	Default off: already off
+original	as-shipped	already-off	DIV-0216	DoubleHitSwords	Three swords hit twice: the Definitive Edition's attack hook, as a mod behavior	Default off: already off
 original	as-shipped	already-off	DIV-0217	AllyAnywhere	A member change refused off the world map opens the party swap instead (a mod's)	Default off: already off
 original	as-shipped	already-off	DIV-0218	SmokeSkill	Smoke used in the field holds off encounters for 128 checks (a mod's)	Default off: already off
 original	as-shipped	already-off	DIV-0219	EasierMasters	A mod can make two masters' tests easier: ten weapons, and no item at area 91	Default off: already off
@@ -306,10 +306,10 @@ original	repaired	skipped-language	DIV-0054	lang	French and German overlays, wit
 original	repaired	skipped-language	DIV-0055	lang	The world map's place plates from the donor disc	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	repaired	skipped-language	DIV-0056	lang	A Japanese overlay, and the layout switch for languages	acts only under ja-JP
 original	repaired	skipped-language	DIV-0057	lang	Two kana in one glyph code: pair codes for Japanese names	acts only under ja-JP
-original	repaired	skipped-language	DIV-0058	MenuTitleCentre	The field menu's screen title centred on its real width	acts only under en-US, en-150, fr-FR, de-DE
-original	repaired	skipped-language	DIV-0059	BattleListTitleCentre	The item and skill lists' title centred on its real width	acts only under en-US, en-150, fr-FR, de-DE
+original	repaired	skipped-language	DIV-0058	MenuTitleCentre	The field menu's screen title centered on its real width	acts only under en-US, en-150, fr-FR, de-DE
+original	repaired	skipped-language	DIV-0059	BattleListTitleCentre	The item and skill lists' title centered on its real width	acts only under en-US, en-150, fr-FR, de-DE
 original	repaired	skipped-language	DIV-0060	BattleResultExpLayout	The battle result's EXP line in the US layout	acts only under en-US, en-150, fr-FR, de-DE
-original	repaired	skipped-language	DIV-0061	BattleBannerCentre	The battle's action banners centred on their real width	acts only under en-US, en-150, fr-FR, de-DE
+original	repaired	skipped-language	DIV-0061	BattleBannerCentre	The battle's action banners centered on their real width	acts only under en-US, en-150, fr-FR, de-DE
 original	repaired	off	DIV-0062	DrawPool	The draw-item pool doubled: cells the wide view keeps ran it dry	Player yes
 original	repaired	skipped-language	DIV-0064	lang	The short labels from a language overlay: status words, stats, item and skill types	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	repaired	off	DIV-0065	BattleEquipLabelsRow	The battle equip window's stat labels beside their own values	Player yes
@@ -318,9 +318,9 @@ original	repaired	inactive	DIV-0067	none	Withdrawn: the rising squares' random n
 original	repaired	skipped-language	DIV-0069	lang	The fishing minigame's text in the overlay's language, laid out for Latin letters	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	repaired	off	DIV-0078	CfgOwnKeyTable	BOF3.CFG's key lines cannot run off the end of Cfg_Load's frame	Player yes
 original	repaired	skipped-language	DIV-0083	MasterPupilLabel	The master list's pupils box without the port's label	acts only under en-US, en-150, fr-FR, de-DE
-original	repaired	skipped-language	DIV-0084	FormationNameCentre	The formation screen's names centred in their boxes	acts only under en-US, en-150, fr-FR, de-DE
+original	repaired	skipped-language	DIV-0084	FormationNameCentre	The formation screen's names centered in their boxes	acts only under en-US, en-150, fr-FR, de-DE
 original	repaired	already-off	DIV-0086	ini:opt=	Optional layers from the player's PSP disc, walked after the language overlay	Default off: already off
-original	repaired	off	DIV-0087	ini:music=pc	The cache's songs synthesised from the disc's sequence, the MP3 the fallback	Player yes
+original	repaired	off	DIV-0087	ini:music=pc	The cache's songs synthesized from the disc's sequence, the MP3 the fallback	Player yes
 original	repaired	skipped-language	DIV-0088	lang	The faerie village's board buttons from the disc's own paint	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	repaired	off	DIV-0089	env:BOF3X_CACHE_DATA=0	The importer's cache read before the install's DAT\ and SND\	Player yes
 original	repaired	skipped-language	DIV-0090	none	A language layer built from the disc alone keeps nothing of the port's	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
@@ -352,7 +352,7 @@ original	repaired	never	DIV-0115	none	Prefer the Japanese PlayStation disc's dat
 original	repaired	skipped-language	DIV-0117	lang	The Identify panel's small words: WEAK POINT on the weakness row, the disc's own item word and EXP label	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	repaired	skipped-language	DIV-0118	BattleExtra_EquipOpen	Beyd's name from the disc when the battle extra opens its equipment screen	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	repaired	skipped-language	DIV-0119	Boss26Fx_DrawCount	Fight 26's turn counter in the disc's words and layout	acts only under en-US, en-150, fr-FR, de-DE
-original	repaired	skipped-language	DIV-0120	CommuHiLo_DrawChoice	The hi-lo game's three choices from the disc, centred in their boxes	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
+original	repaired	skipped-language	DIV-0120	CommuHiLo_DrawChoice	The hi-lo game's three choices from the disc, centered in their boxes	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	repaired	off	DIV-0121	EdgeNoArea	A map edge that leads to no area holds, instead of crashing	Player yes
 original	repaired	off	DIV-0122	env:BOF3X_WIDE_STAGING=0	The wide modes re-stage the scenes' edge actors	Player yes
 original	repaired	off	DIV-0123	env:BOF3X_WIDE_STAGING=0	Case zero takes the PSP's staging in the wide modes	Player yes
@@ -403,7 +403,7 @@ original	repaired	never	DIV-0212	env:BOF3X_EXEFILE=1	A PC install reads .data fr
 original	repaired	already-off	DIV-0213	ini:opt=	A mod can change the numbers of the game's tables	Default off: already off
 original	repaired	never	DIV-0214	none	The PSX logo movie plays from the disc's own CAPCOM30.STR, decoded by our MDEC	Player never: Forced or one-way
 original	repaired	never	DIV-0215	none	The 11 PSX jingles are kept as XA clips and decoded and resampled by our code	Player never: Forced or one-way
-original	repaired	already-off	DIV-0216	DoubleHitSwords	Three swords hit twice: the Definitive Edition's attack hook, as a mod behaviour	Default off: already off
+original	repaired	already-off	DIV-0216	DoubleHitSwords	Three swords hit twice: the Definitive Edition's attack hook, as a mod behavior	Default off: already off
 original	repaired	already-off	DIV-0217	AllyAnywhere	A member change refused off the world map opens the party swap instead (a mod's)	Default off: already off
 original	repaired	already-off	DIV-0218	SmokeSkill	Smoke used in the field holds off encounters for 128 checks (a mod's)	Default off: already off
 original	repaired	already-off	DIV-0219	EasierMasters	A mod can make two masters' tests easier: ten weapons, and no item at area 91	Default off: already off
@@ -481,14 +481,14 @@ original	psp	skipped-language	DIV-0056	lang	A Japanese overlay, and the layout s
 original	psp	skipped-language	DIV-0057	lang	Two kana in one glyph code: pair codes for Japanese names	acts only under ja-JP
 original	psp	skipped-language	DIV-0064	lang	The short labels from a language overlay: status words, stats, item and skill types	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	psp	cannot	DIV-0066	Fmv_Play	A pad press skips an FMV as a key does	Player costly: the original is only Capcom's function; this build cannot
-original	psp	never	DIV-0068	EffectKind64_DrawGlow	Kind 0x64's glow: the rim vertices' depth the centre's	Player never: Forced or one-way
+original	psp	never	DIV-0068	EffectKind64_DrawGlow	Kind 0x64's glow: the rim vertices' depth the center's	Player never: Forced or one-way
 original	psp	skipped-language	DIV-0069	lang	The fishing minigame's text in the overlay's language, laid out for Latin letters	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	psp	never	DIV-0072	EffectKind18Sub4B_Run	A panel's far corners from the quad's own x, where the original reads a stack word it never wrote	Player never: Forced or one-way
 original	psp	never	DIV-0074	Battle_RandomLiveEnemy	A random enemy from the bytes the function wrote, where the original's four-byte list overflows into stale stack	Player never: Forced or one-way
 original	psp	off	DIV-0080	ini:opt=none	Dauna Mine's minecart map is walled as every later release walled it, from the player's Western disc	Player yes
 original	psp	cannot	DIV-0082	Battle_CopyEnemyData	The enemy AI rows' done bits cleared at spawn (the Volt's EXP bonus)	Player costly: the original is only Capcom's function; this build cannot
 original	psp	also-available	DIV-0086	ini:opt=	Optional layers from the player's PSP disc, walked after the language overlay	Default off: the preset keeps it on, so switch it on yourself
-original	psp	off	DIV-0087	ini:music=pc	The cache's songs synthesised from the disc's sequence, the MP3 the fallback	Player yes
+original	psp	off	DIV-0087	ini:music=pc	The cache's songs synthesized from the disc's sequence, the MP3 the fallback	Player yes
 original	psp	skipped-language	DIV-0088	lang	The faerie village's board buttons from the disc's own paint	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	psp	never	DIV-0096	none	A disc-only cache's party animation scripts are the disc's own	Player never: Forced or one-way
 original	psp	never	DIV-0099	none	A disc-only install shows the disc's Capcom logo movie, converted at import	Player never: Forced or one-way
@@ -503,7 +503,7 @@ original	psp	never	DIV-0115	none	Prefer the Japanese PlayStation disc's data ove
 original	psp	skipped-language	DIV-0117	lang	The Identify panel's small words: WEAK POINT on the weakness row, the disc's own item word and EXP label	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	psp	skipped-language	DIV-0118	BattleExtra_EquipOpen	Beyd's name from the disc when the battle extra opens its equipment screen	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	psp	skipped-language	DIV-0119	Boss26Fx_DrawCount	Fight 26's turn counter in the disc's words and layout	acts only under en-US, en-150, fr-FR, de-DE
-original	psp	skipped-language	DIV-0120	CommuHiLo_DrawChoice	The hi-lo game's three choices from the disc, centred in their boxes	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
+original	psp	skipped-language	DIV-0120	CommuHiLo_DrawChoice	The hi-lo game's three choices from the disc, centered in their boxes	acts only under en-US, en-150, fr-FR, de-DE, ja-JP
 original	psp	cannot	DIV-0129	Sound_StreamDone	A missing sound stream ends its wait; a PSX-only install has the 11 jingles	Player costly: the original is only Capcom's function; this build cannot
 original	psp	skipped-language	DIV-0141	lang	A PSP-EU layer's Config screen: the PSP's words, and four of ours	acts only under en-150
 original	psp	skipped-language	DIV-0148	lang	The staff roll follows the language: a US or PAL layer rolls its release's credits	acts only under en-US, en-150, fr-FR, de-DE

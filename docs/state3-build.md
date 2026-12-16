@@ -50,7 +50,7 @@ with the toolchain's CRT objects (a C `main` with a `.stub` array):
 | `-nostdlib`, the `.s` alone | `.text` `0x1000`, `.rdata`, `.buildid`, `.game` `0x4000`, `.stub` `0x37F000`, `.reloc` |
 | with the CRT | `.text` `0x1000`, `.rdata`, `.buildid`, `.data`, `.stub` `0x6000`, `.tls`, `.reloc`, the DWARF sections |
 
-lld ranks its output sections itself (code first) and does not honour the
+lld ranks its output sections itself (code first) and does not honor the
 input order, and it writes a `.reloc` even with `--disable-dynamicbase`.
 **The assembly route is closed**; the executable is written by
 `tools/make_exe.py`, the brief's recommendation.
@@ -93,7 +93,7 @@ build. The entry, as capstone reads it:
     push eax / call [GetCommandLineA] / push eax / push 0 / call [GetModuleHandleW] / push eax
     call [Engine_Main] / add esp, 0xc / push eax / call [ExitProcess] / int3
 
-Three choices the brief did not spell out, made to keep behaviour:
+Three choices the brief did not spell out, made to keep behavior:
 
 - **The subsystem and OS version are 4.0 and `DllCharacteristics` is 0**, as
   `BOF3.exe`'s (llvm-readobj, 2026-10-11): below 6.0 Windows keeps the old
@@ -193,7 +193,7 @@ as the main thread in the exe host; `statehash.cpp` already used constants
 The refusals, each run headless with `--host exe` (exit 3, the FATAL line):
 `BOF3X_SHADOW=*`, `BOF3X_ORIGINAL=Game_WinMain`, `BOF3X_MP3=original`,
 `BOF3X_CALLTRACE=x.txt`. **The call trace is refused in the exe host**, a
-decision the brief left to this build (section 12): the tracer recognises
+decision the brief left to this build (section 12): the tracer recognizes
 its own `int3` by address and resumes after putting the "original byte"
 back - on the fill, that byte is `0xCC` again, and the thread would trap
 forever; and every entry it could arm is either `int3` or a jmp of ours.
@@ -231,7 +231,7 @@ executable. `PatchBytes` and `RetargetCall` into Capcom's code range write
 the store instead of the code (checking `expected` against the file's
 bytes, as hosted they check the code), so every reader sees exactly what it
 sees hosted. The readers call `CodeBytes` / `CodeByte` / `CodeWord` /
-`CodeLong` / `CodeCallTarget`; no behaviour changes in either host. The
+`CodeLong` / `CodeCallTarget`; no behavior changes in either host. The
 exe-host self-test's store after `InjectAll`: 43 reads, 450 bytes (the
 config text's sites and the title widths join it when FIRST.DAT and
 START.DAT load). **The owner, 2026-10-11: the store stays as it is** until
@@ -544,7 +544,7 @@ slices' copy. 11.3's rule stands under the exe host's header: commit
    - **`0x93B908`**, a second word of the battle result's message beside the
      run-time slot `0x93B8E4` (dragonTransform tick 2500: `0x5D950756`
      against `0x5D740756`). At tick 3000 the word that differs raw is
-     `0x93B8E4`, which is normalised, and that tick is identical.
+     `0x93B8E4`, which is normalized, and that tick is identical.
    - **`MsgBoxState` `+0xC`, `+0x10`, `+0x14`** (`0x7DEE4C..0x7DEE57`: the
      box's string and stepper pointers; shop ticks 600 and 2000). Nothing
      else on `0x7DE000` outside the skip list differs.

@@ -11,8 +11,8 @@ retrofit.
    keeps a commercial handoff possible ([`docs/LICENSING.md`](docs/LICENSING.md)
    §3), so it is not relaxable for convenience.
 2. **Unledgered divergence is a bug.** Every intentional change to game
-   behaviour gets an entry in [`docs/DIVERGENCE.md`](docs/DIVERGENCE.md): what
-   the original did, what this does, why. A PR that changes behaviour without a
+   behavior gets an entry in [`docs/DIVERGENCE.md`](docs/DIVERGENCE.md): what
+   the original did, what this does, why. A PR that changes behavior without a
    ledger entry is incomplete, and will be asked for one.
 3. **Evidence over assertion.** A claim about the binary cites the measurement
    that produced it — the command, the script, the address, the trace. Not "the
@@ -127,7 +127,7 @@ description — techniques are not copyrightable. But **copying source in would 
 the commercial path**, because the project cannot grant terms it does not hold,
 and for GPL code there is no workaround at all
 ([`docs/LICENSING.md`](docs/LICENSING.md) §4). If you believe something genuinely
-must be vendored, open an issue first; it needs a licence decision, not a PR.
+must be vendored, open an issue first; it needs a license decision, not a PR.
 
 ### AI-assisted contributions
 
@@ -142,7 +142,7 @@ unreviewed.
 ## Licensing of your contribution — read this before your first PR
 
 Contributions are made under [PolyForm Noncommercial 1.0.0](LICENSE), the
-repository's licence.
+repository's license.
 
 **This project intends to remain relicensable.** The stated goal
 ([`docs/LICENSING.md`](docs/LICENSING.md)) is to keep the work open and viewable
@@ -150,10 +150,10 @@ while being able to hand a finished product to a distributor who would settle IP
 rights with Capcom. That requires being able to grant terms other than PolyForm
 Noncommercial — including, potentially, proprietary terms.
 
-A sign-off alone does **not** grant that right. A Contributor Licence Agreement
+A sign-off alone does **not** grant that right. A Contributor License Agreement
 is what does, and **this project does not have one yet.** Until it does:
 
-- Contributions are accepted under the repository licence as it stands.
+- Contributions are accepted under the repository license as it stands.
 - The intent above is disclosed up front so that nobody is surprised by it
   later. Contribute knowing that you may be asked to agree to a CLA, or to
   confirm a relicensing grant, before any commercial handoff.
@@ -200,7 +200,7 @@ gap ([`docs/LICENSING.md`](docs/LICENSING.md) §7).
   PSX side.
 - **No stubs.** A reimplemented function is fully implemented or it aborts
   loudly. `return 0;`, `// TODO` and `// for now` inside a function that has
-  replaced original code are silent behavioural forks.
+  replaced original code are silent behavioral forks.
 - **Tooling output belongs in `analysis/`**, which is gitignored because it is
   derived from copyrighted game code. The exceptions are the census and
   layout tables that `.gitignore` names one by one; they hold no game data.

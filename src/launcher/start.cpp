@@ -56,7 +56,7 @@ void CheckExe(const std::wstring& exe) {
         StartDie(exe + L" is not the build this project targets.\n\nsha256   " + StartWide(sha) + L"\nexpected " +
                  StartWide(kExpectedSha256) +
                  L"\n\nEvery address bof3x patches is specific to that one file; refusing to start. "
-                 L"If this is an uncatalogued release, see fixtures.toml.");
+                 L"If this is an uncataloged release, see fixtures.toml.");
 
     // The default key table is the engine's rule (input::DefaultKeys, the
     // owner's call of 2026-10-11); where the file is read, it must be

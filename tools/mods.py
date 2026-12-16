@@ -326,7 +326,7 @@ def check_meta(doc):
     extra = sorted(set(mod) - known)
     if extra:
         if extra[0] == "needs":
-            raise Refused("mod.toml: a %s mod cannot need behaviours (mod.needs is for %s mods)"
+            raise Refused("mod.toml: a %s mod cannot need behaviors (mod.needs is for %s mods)"
                           % (kind, " and ".join(NEEDS_KINDS)))
         raise Refused("mod.toml: [mod] has %s, which the tools do not know (id, name, version, kind, requires, "
                       "author, url, credit%s)" % (extra[0], ", needs" if kind in NEEDS_KINDS else ""))
@@ -359,15 +359,15 @@ def check_meta(doc):
         # whether this release has them is the list's `missing`, not a refusal - a newer release may
         needs = mod["needs"]
         if not isinstance(needs, list) or not all(isinstance(n, str) for n in needs):
-            raise Refused("mod.toml: mod.needs must be a list of behaviour names, e.g. [\"SmokeSkill\"]")
+            raise Refused("mod.toml: mod.needs must be a list of behavior names, e.g. [\"SmokeSkill\"]")
         if len(needs) > NEEDS_MAX:
-            raise Refused("mod.toml: mod.needs names %d behaviours, over the %d a mod may need" % (len(needs), NEEDS_MAX))
+            raise Refused("mod.toml: mod.needs names %d behaviors, over the %d a mod may need" % (len(needs), NEEDS_MAX))
         for n in needs:
             if not NEED_RE.fullmatch(n):
-                raise Refused("mod.toml: mod.needs names %s, which is not a behaviour name (a capital letter, then "
+                raise Refused("mod.toml: mod.needs names %s, which is not a behavior name (a capital letter, then "
                               "letters, digits or _, 48 at most)" % json.dumps(n))
         if len(set(needs)) != len(needs):
-            raise Refused("mod.toml: mod.needs names a behaviour twice")
+            raise Refused("mod.toml: mod.needs names a behavior twice")
         meta["needs"] = list(needs)
     t = doc.get(k["table"])
     if not isinstance(t, dict):
@@ -911,7 +911,7 @@ def _emit(o, as_json):
         if o.get("unverified"):
             extra += ("; " if extra else "") + "not in the list of known mods: its author and its function are not verified"
         if o.get("missing"):
-            extra += ("; " if extra else "") + "needs behaviours this release does not have: %s" % ", ".join(o["missing"])
+            extra += ("; " if extra else "") + "needs behaviors this release does not have: %s" % ", ".join(o["missing"])
         print("%s %s (%s%s, %s)%s" % (o["id"], o["version"], o["name"], by, o["kind"], ": " + extra if extra else ""),
               flush=True)
     else:
@@ -1494,7 +1494,7 @@ def selftest(keep=None):
             ("te_long_id", [("mod.toml", TE_MOD.replace(b'"sharper"', b'"a-mod-id-of-20-chars"')), ("edits.toml", TE_EDITS)])):
         te[name] = make_zip(os.path.join(root, name + ".zip"), members)
     for name, want in (("te_good", None), ("te_no_rows", "edits.toml: no [[set]] row"),
-                       ("te_unknown_table", "is not a table of the catalogue"), ("te_name", "a name is not a table's number"),
+                       ("te_unknown_table", "is not a table of the catalog"), ("te_name", "a name is not a table's number"),
                        ("te_holds_table", "game data"), ("te_long_id", "longer than the 23 characters")):
         try:
             meta, _ = read_zip(te[name])
@@ -1587,13 +1587,13 @@ def selftest(keep=None):
                                                skip='[{table = "shop_records", records = [40, 49]}]')),
                           ("hack.xdelta", patch)], None),
             ("dp_needs_not_list", [("mod.toml", dp_toml(needs='"SmokeSkill"')), ("hack.xdelta", patch)],
-             "mod.needs must be a list of behaviour names"),
+             "mod.needs must be a list of behavior names"),
             ("dp_needs_bad_name", [("mod.toml", dp_toml(needs='["smoke skill"]')), ("hack.xdelta", patch)],
-             "is not a behaviour name"),
+             "is not a behavior name"),
             ("dp_needs_twice", [("mod.toml", dp_toml(needs='["SelfTestAlpha", "SelfTestAlpha"]')), ("hack.xdelta", patch)],
-             "names a behaviour twice"),
+             "names a behavior twice"),
             ("dp_skip_table", [("mod.toml", dp_toml(skip='[{table = "hats", records = [0, 1]}]')), ("hack.xdelta", patch)],
-             "disc-patch.skip entry 1: table \"hats\" is not a table of the catalogue"),
+             "disc-patch.skip entry 1: table \"hats\" is not a table of the catalog"),
             ("dp_skip_records", [("mod.toml", dp_toml(skip='[{table = "shop_records", records = [40, 50]}]')),
                                  ("hack.xdelta", patch)], "records must be [first, last] inside shop_records (0 to 49)"),
             ("dp_skip_shape", [("mod.toml", dp_toml(skip='["shop_records"]')), ("hack.xdelta", patch)],
@@ -1601,7 +1601,7 @@ def selftest(keep=None):
             ("te_needs", [("mod.toml", TE_MOD.replace(b'requires = []', b'requires = []\nneeds = ["SelfTestAlpha"]')),
                           ("edits.toml", TE_EDITS)], None),
             ("rr_needs", [("mod.toml", GOOD_MOD.replace(b'kind = "reading-row"', b'kind = "reading-row"\nneeds = ["SelfTestAlpha"]')),
-                          ("readings.toml", GOOD_READINGS)], "a reading-row mod cannot need behaviours")):
+                          ("readings.toml", GOOD_READINGS)], "a reading-row mod cannot need behaviors")):
         dp[name] = make_zip(os.path.join(root, name + ".zip"), members)
         bound = RESULT_MAX
         try:
@@ -1615,7 +1615,7 @@ def selftest(keep=None):
             globals()["RESULT_MAX"] = bound
         if name == "te_needs":
             expect(got is None and meta["layer"] == "mod-sharper" and meta["needs"] == ["SelfTestAlpha"],
-                   "%s: a table-edit mod may need behaviours too" % name)
+                   "%s: a table-edit mod may need behaviors too" % name)
         elif name == "dp_needs":
             expect(got is None and meta["needs"] == ["SelfTestBeta", "SelfTestAlpha"]
                    and meta["skip"] == [["shop_records", 40, 49]],
@@ -1633,15 +1633,15 @@ def selftest(keep=None):
                 'constexpr int kCount = 2;\nconstexpr const char* kNames[kCount + 1] = {\n    "SelfTestAlpha",\n'
                 '    "SelfTestGamma",\n    nullptr,\n};\n\n}  // namespace bof3::behaviours\n')
     expect(release_behaviours(hdr) == ("SelfTestAlpha", "SelfTestGamma"),
-           "behaviours: the names of code_names.h's behaviours block, not its code names")
-    expect(release_behaviours(os.path.join(root, "none.h")) == (), "behaviours: no header, no behaviour")
+           "behaviors: the names of code_names.h's behaviors block, not its code names")
+    expect(release_behaviours(os.path.join(root, "none.h")) == (), "behaviors: no header, no behavior")
     expect(isinstance(release_behaviours(), tuple) and "SelfTestAlpha" not in release_behaviours(),
-           "behaviours: this checkout's header is read, and no test name is in it")
+           "behaviors: this checkout's header is read, and no test name is in it")
     o = obj({"id": "x", "kind": "disc-patch", "needs": ["SelfTestBeta", "SelfTestAlpha"]}, known=("SelfTestAlpha",))
     expect(o["behaviours"] == ["SelfTestBeta", "SelfTestAlpha"] and o["missing"] == ["SelfTestBeta"],
-           "behaviours: missing is what the release does not have, in the mod's order")
+           "behaviors: missing is what the release does not have, in the mod's order")
     o = obj({"id": "x", "kind": "disc-patch"}, known=())
-    expect(o["behaviours"] == [] and o["missing"] == [], "behaviours: a mod with no needs misses none")
+    expect(o["behaviours"] == [] and o["missing"] == [], "behaviors: a mod with no needs misses none")
     h2 = os.path.join(root, "home_needs")
     rc, out = run("add", dp["dp_needs"], "--home", h2, "--json")
     o = json.loads(out.splitlines()[-1])
@@ -1653,8 +1653,8 @@ def selftest(keep=None):
     expect(row2["needs"] == ["SelfTestBeta", "SelfTestAlpha"] and row2["skip"] == [["shop_records", 40, 49]],
            "  mods.toml keeps the needs and the skip (TOML the launcher reads)")
     rc, out = run("list", "--home", h2)
-    expect(rc == 0 and "needs behaviours this release does not have: SelfTestBeta, SelfTestAlpha" in out,
-           "  list: the missing behaviours named on the mod's line")
+    expect(rc == 0 and "needs behaviors this release does not have: SelfTestBeta, SelfTestAlpha" in out,
+           "  list: the missing behaviors named on the mod's line")
     rc, out = run("add", dp["dp_good"], "--home", h, "--json")
     o = json.loads(out.splitlines()[-1])
     expect(rc == 0 and o["ok"] and o["state"] == "needs" and o["needs"] == "en-US",
@@ -1755,7 +1755,7 @@ def selftest(keep=None):
     expect(meta["id"] == uid and meta["name"] == "Some Other Hack" and meta.get("unverified") is True
            and "author" not in meta and "needs" not in meta and "result_sha256" not in meta and meta["build"] == "psx-us"
            and len(max(layers_of(meta), key=len)) <= LAYER_MAX,
-           "a patch the list does not have: unverified, no author, no behaviour, an id from its sha256")
+           "a patch the list does not have: unverified, no author, no behavior, an id from its sha256")
     for name, want in (("notes.xdelta", "unknown format"), ("hack.xdelta.rar", "unpack it")):
         try:
             read_patch(files[name], kn)
@@ -1870,7 +1870,7 @@ def selftest(keep=None):
     o = json.loads(out.splitlines()[-1])
     expect(rc == 0 and o["ok"] and o["id"] == uid and o["unverified"] is True and o["author"] is None
            and o["behaviours"] == [] and o["known_now"] is None and o["state"] == "needs",
-           "add: a patch the list does not have is added unverified, with no author and no behaviour")
+           "add: a patch the list does not have is added unverified, with no author and no behavior")
     with open(mods_file(h3), encoding="utf-8") as f:
         text3 = f.read()
     row3 = [r for r in tomllib.loads(text3)["mod"] if r["id"] == uid][0]

@@ -176,7 +176,7 @@ void Cheats_Inject() {
     g_steal_off = bof3::CodeNameOff("Cheat_StealAlways") != nullptr;
     if (g_learn)
         bof3::Log("DIV-0226    a member that watches an enemy always learns its skill (%s)",
-                  learn_env ? "BOF3X_LEARN" : "DIV-0244, the behaviour ExamineAlwaysLearns");
+                  learn_env ? "BOF3X_LEARN" : "DIV-0244, the behavior ExamineAlwaysLearns");
 
     // DIV-0245: a mod's behaviour FasterFaerieVillage gives the speed
     // kModFaerieSpeed when BOF3X_FAERIE is unset. The launcher sends the
@@ -190,7 +190,7 @@ void Cheats_Inject() {
     g_faerie_mod = bof3::BehaviourOn(bof3::behaviours::Id::FasterFaerieVillage);
     if (g_faerie != 1)
         bof3::Log("DIV-0243    the faerie village counts each battle %u times (%s)", (std::uint32_t)g_faerie,
-                  faerie_mod ? "DIV-0245, the behaviour FasterFaerieVillage" : "BOF3X_FAERIE");
+                  faerie_mod ? "DIV-0245, the behavior FasterFaerieVillage" : "BOF3X_FAERIE");
 
     bof3::Operand("DIV-0046 Pilfer roll mask", kPilferMaskImm, &g_pilfer_mask, 4);
     bof3::Operand("DIV-0046 Steal roll mask", kStealMaskImm, &g_steal_mask, 4);
@@ -257,7 +257,7 @@ const char* Cheats_Refused(Cheat cheat) {
     const auto i = static_cast<unsigned>(cheat);
     if (i >= static_cast<unsigned>(Cheat::kCount)) bof3::Fatal("Cheats_Refused: cheat %u", i);
     if (g_forbidden[i] != nullptr) return g_forbidden[i];
-    if (cheat == Cheat::Learn && g_learn_mod) return "a mod's behaviour ExamineAlwaysLearns holds it on";
+    if (cheat == Cheat::Learn && g_learn_mod) return "a mod's behavior ExamineAlwaysLearns holds it on";
     if (cheat == Cheat::Steal) {
         // Hosted, the cheat is six bytes in each of Capcom's two rolls, written
         // once at the start; here the two masks are values of ours.

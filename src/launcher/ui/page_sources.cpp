@@ -170,7 +170,7 @@ void OnLine(State& s, Job job, const std::string& line) {
         const bool ok = JsonTrue(line, "ok");
         s.added = s.added || ok;
         if (ok && !s.folder.empty() && ToolSamePath(WideOf(path), s.folder)) s.in_place = s.folder;
-        if (ok) Log(s, "Recognised: " + label + " (" + path + ").");
+        if (ok) Log(s, "Recognized: " + label + " (" + path + ").");
         else Log(s, "Not added: " + path + ": " + (problem.empty() ? std::string("this release is not known.") : problem));
         return;
     }

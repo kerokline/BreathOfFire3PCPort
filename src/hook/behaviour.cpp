@@ -85,7 +85,7 @@ bool KnownBehaviour(const char* s, std::size_t n) {
 bool BehaviourOn(behaviours::Id id) {
     const int i = static_cast<int>(id);
     if (!g_read)
-        Fatal("the behaviour %s was asked about before BOF3X_ON was read (Behaviour_Read, first in InjectAll): the "
+        Fatal("the behavior %s was asked about before BOF3X_ON was read (Behaviour_Read, first in InjectAll): the "
               "answer would be \"off\" whatever the list says. Ask it from game code, not from a constructor or "
               "an Inject that runs before InjectAll",
               i >= 0 && i < behaviours::kCount ? behaviours::kNames[i] : "?");
@@ -106,8 +106,8 @@ void Behaviour_Read() {
     const char* bad = nullptr;
     std::size_t bad_len = 0;
     if (!BehaviourParse(on_list, behaviours::kNames, behaviours::kCount, g_on, true, &bad, &bad_len))
-        Fatal("BOF3X_ON names \"%.*s\", which is not a behaviour of this release. BOF3X_ON turns on the "
-              "behaviours a mod needs (docs/mods.md section 11); this release has %d: python "
+        Fatal("BOF3X_ON names \"%.*s\", which is not a behavior of this release. BOF3X_ON turns on the "
+              "behaviors a mod needs (docs/mods.md section 11); this release has %d: python "
               "tools/ledger_switches.py lists them in src/hook/code_names.h. A mod that needs it needs a newer release",
               (int)bad_len, bad, behaviours::kCount);
     BehaviourParse(off_list, behaviours::kNames, behaviours::kCount, off, false, nullptr, nullptr);
@@ -115,15 +115,15 @@ void Behaviour_Read() {
     for (int i = 0; i < behaviours::kCount; ++i) {
         if (g_on[i] && off[i]) {
             g_on[i] = false;
-            Log("behaviour OFF %-24s BOF3X_ON asks for it and BOF3X_OFF turns it off: off wins", behaviours::kNames[i]);
+            Log("behavior OFF %-24s BOF3X_ON asks for it and BOF3X_OFF turns it off: off wins", behaviours::kNames[i]);
         } else if (g_on[i]) {
-            Log("behaviour ON  %-24s (BOF3X_ON)", behaviours::kNames[i]);
+            Log("behavior ON  %-24s (BOF3X_ON)", behaviours::kNames[i]);
             ++count;
         }
     }
     g_read = true;
     if (*on_list) Log("BOF3X_ON=%s", on_list);
-    Log("behaviours: %d of %d on", count, behaviours::kCount);
+    Log("behaviors: %d of %d on", count, behaviours::kCount);
     if (IsExeHost() ? os::GetEnv("BOF3X_SELFTEST_ONLY", nullptr, 0) > 0 : WantsShadow("behaviours"))
         Behaviour_SelfTest();
 }
@@ -158,32 +158,32 @@ void Behaviour_SelfTest() {
         const char* bad = nullptr;
         std::size_t bad_len = 0;
         const bool ok = BehaviourParse(c.list, kNames, kN, on, true, &bad, &bad_len);
-        if (ok != c.ok) Fatal("behaviours self-test: \"%s\" parsed %s", c.list, ok ? "without a refusal" : "with a refusal");
+        if (ok != c.ok) Fatal("behaviors self-test: \"%s\" parsed %s", c.list, ok ? "without a refusal" : "with a refusal");
         if (ok) {
             for (int i = 0; i < kN; ++i)
                 if (on[i] != c.on[i])
-                    Fatal("behaviours self-test: \"%s\" gives %s %s", c.list, kNames[i], on[i] ? "on" : "off");
+                    Fatal("behaviors self-test: \"%s\" gives %s %s", c.list, kNames[i], on[i] ? "on" : "off");
         } else if (!bad || bad_len != std::strlen(c.bad) || std::memcmp(bad, c.bad, bad_len) != 0) {
-            Fatal("behaviours self-test: \"%s\" named the wrong token", c.list);
+            Fatal("behaviors self-test: \"%s\" named the wrong token", c.list);
         }
         ++checks;
     }
     // Not strict (BOF3X_OFF's walk): a token of another kind - a code name - is passed over.
     bool on[kN];
     if (!BehaviourParse("SunderLoop,SelfTestGamma", kNames, kN, on, false, nullptr, nullptr) || on[0] || on[1] || !on[2])
-        Fatal("behaviours self-test: BOF3X_OFF's walk did not pass a code name over");
+        Fatal("behaviors self-test: BOF3X_OFF's walk did not pass a code name over");
     ++checks;
     // Every generated name is itself and nothing else.
     for (int i = 0; i < behaviours::kCount; ++i) {
         if (!KnownBehaviour(behaviours::kNames[i], std::strlen(behaviours::kNames[i])))
-            Fatal("behaviours self-test: the generated name %s is not known", behaviours::kNames[i]);
+            Fatal("behaviors self-test: the generated name %s is not known", behaviours::kNames[i]);
         if (i > 0 && std::strcmp(behaviours::kNames[i - 1], behaviours::kNames[i]) >= 0)
-            Fatal("behaviours self-test: the generated names are not sorted at %s", behaviours::kNames[i]);
+            Fatal("behaviors self-test: the generated names are not sorted at %s", behaviours::kNames[i]);
         ++checks;
     }
-    if (KnownBehaviour("SelfTestAlpha", 13)) Fatal("behaviours self-test: a test name is in the generated list");
+    if (KnownBehaviour("SelfTestAlpha", 13)) Fatal("behaviors self-test: a test name is in the generated list");
     ++checks;
-    Log("behaviours self-test: %d checks passed", checks);
+    Log("behaviors self-test: %d checks passed", checks);
 }
 
 }  // namespace bof3

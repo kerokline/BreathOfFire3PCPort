@@ -8,7 +8,7 @@
 
 
 A renovation / overhaul of the 2001 Chinese PC port of *Breath of Fire III*:
-fix its bugs, modernise its platform, and consolidate QOL features that
+fix its bugs, modernize its platform, and consolidate QOL features that
 people have been adding over the years (simple cheats, difficulty mods, etc.)
 
 > **Status: Decompilations efforts are effectively completed. The original 
@@ -226,11 +226,11 @@ with or endorsed by Capcom. The third-party code and fonts that it carries
 Linux build) are listed with their notices in
 [`docs/THIRD_PARTY.md`](docs/THIRD_PARTY.md).
 
-[`docs/LICENSING.md`](docs/LICENSING.md) explains why that licence and what
+[`docs/LICENSING.md`](docs/LICENSING.md) explains why that license and what
 follows from it — including why no copyleft source is vendored here.
 
 ## Contributing
 
 [`CONTRIBUTING.md`](CONTRIBUTING.md). Three rules matter most: never commit game
-data, ledger every intentional behavioural change, and cite the measurement
+data, ledger every intentional behavioral change, and cite the measurement
 behind every claim. Commits must be signed off (`git commit -s`); CI checks it.

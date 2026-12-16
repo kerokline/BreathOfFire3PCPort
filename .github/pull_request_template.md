@@ -10,7 +10,7 @@
 - [ ] Every commit is signed off (`git commit -s`) — see [CONTRIBUTING.md](../CONTRIBUTING.md)
 - [ ] **No game data** in the diff, and none pasted into the description, commit
       messages or linked issues — not just files (`CLAUDE.md` rule 1)
-- [ ] Behavioural changes have a [`docs/DIVERGENCE.md`](../docs/DIVERGENCE.md)
+- [ ] Behavioral changes have a [`docs/DIVERGENCE.md`](../docs/DIVERGENCE.md)
       entry — what the original did, what this does, why. *A port bug fix still
       counts.*
 - [ ] Claims about the binary cite the measurement that produced them

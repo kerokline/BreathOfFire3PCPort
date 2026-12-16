@@ -109,7 +109,7 @@ that neither binary alone provides.
 *hypothesis* here until something on this side confirms it — `CLAUDE.md` rule 5's
 evidence discipline and `docs/README.md`'s tiering are unchanged by this
 document. What changes is the cost of verification, not its necessity: because
-bodies are recognisable by eye, `evidence` tier is usually one disassembly read
+bodies are recognizable by eye, `evidence` tier is usually one disassembly read
 away.
 
 **The honest bound.** Twelve functions across two subsystems, both core game
@@ -134,7 +134,7 @@ PlayStation version?" needs to distinguish "Capcom's porting house did that in
 2001" from "we did that on purpose" from "we broke it". The first is an
 observation to record; only the second is a decision to justify.
 
-So port divergences are catalogued in §3 of this document as they are found, and
+So port divergences are cataloged in §3 of this document as they are found, and
 `DIVERGENCE.md` stays what it is: the ledger of **our** intentional changes.
 
 ### The one that constrains the plan

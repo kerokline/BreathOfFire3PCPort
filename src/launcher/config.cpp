@@ -496,9 +496,9 @@ std::string ConfigText(const Config& cfg) {
     out += "# docs/launcher-settings.md). * turns off all code names. -name keeps that change on. Empty: none.\r\n";
     out += "# If a name is not a code name, the game stops and shows a message\r\n";
     out += "off=" + cfg.off + "\r\n";
-    out += "# the behaviours to turn on: names, comma-separated (BOF3X_ON, docs/mods.md 11). A mod that is on\r\n";
-    out += "# adds the behaviours it needs. A name that off= also gives stays off. Empty: only the mods' behaviours.\r\n";
-    out += "# If a name is not a behaviour of this release, the game stops and shows a message\r\n";
+    out += "# the behaviors to turn on: names, comma-separated (BOF3X_ON, docs/mods.md 11). A mod that is on\r\n";
+    out += "# adds the behaviors it needs. A name that off= also gives stays off. Empty: only the mods' behaviors.\r\n";
+    out += "# If a name is not a behavior of this release, the game stops and shows a message\r\n";
     out += "on=" + cfg.on + "\r\n";
     out += "# the solo character's champion (Game Options, Game Modes; docs/solo-character-round.md):\r\n";
     out += "# ryu | nina | garr | rei | momo | peco, or empty for none. The game gets it (BOF3X_SOLO) only\r\n";
@@ -834,7 +834,7 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
         for (const std::string& line : said) std::fprintf(stderr, "bof3x-launcher: %s\n", line.c_str());
         if (!on.empty()) SetEnv("BOF3X_ON", on.c_str());
     } else if (!asks.empty()) {
-        std::fprintf(stderr, "bof3x-launcher: BOF3X_ON is set in the environment, so the behaviours the mods need are "
+        std::fprintf(stderr, "bof3x-launcher: BOF3X_ON is set in the environment, so the behaviors the mods need are "
                      "not added to it\n");
     }
 
@@ -847,7 +847,7 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
         if (ConfigBehaviourOn(EnvValue("BOF3X_ON"), EnvValue("BOF3X_OFF"), kSoloBehaviour))
             SetEnv("BOF3X_SOLO", cfg.solo_champion.c_str());
         else
-            std::fprintf(stderr, "bof3x-launcher: bof3x.ini's solo.champion=%s is not given to the game: the behaviour "
+            std::fprintf(stderr, "bof3x-launcher: bof3x.ini's solo.champion=%s is not given to the game: the behavior "
                          "%s is off\n", cfg.solo_champion.c_str(), kSoloBehaviour);
     }
 
@@ -1596,7 +1596,7 @@ SoloState ConfigSoloState(const Config& cfg, bool mode_ticked, const std::vector
         s.choices_enabled = mode_ticked;
         s.if_present_enabled = mode_ticked && !ConfigListTurnsOff(cfg.off, kSoloIfPresentBehaviour);
         if (!mode_ticked)
-            s.why = L"Grey: turn on the solo character rule to change these settings.";
+            s.why = L"Gray: turn on the solo character rule to change these settings.";
         else if (!s.if_present_enabled)
             s.why = L"off= in bof3x.ini turns off SoloChampionIfPresent. That setting stays off.";
     }
@@ -1775,7 +1775,7 @@ std::string ConfigModOn(const std::vector<ModAsk>& asks, const std::string& play
                 cut += (cut.empty() ? "" : ", ") + n;
                 continue;
             }
-            said.push_back("the mod " + a.id + " (" + a.name + ") turns on the behaviour " + n);
+            said.push_back("the mod " + a.id + " (" + a.name + ") turns on the behavior " + n);
             if (!ConfigListHas(out, n)) out += (out.empty() ? "" : ",") + n;
         }
         if (!cut.empty())
@@ -1816,7 +1816,7 @@ std::string ConfigModLayers(const std::wstring& home, const std::wstring& cache,
         if (const std::vector<std::string> lack = ConfigBehavioursMissing(m.needs, have); !lack.empty()) {
             std::string names;
             for (const std::string& n : lack) names += (names.empty() ? "" : ", ") + n;
-            std::fprintf(stderr, "bof3x-launcher: the mod %s needs behaviours that this release does not have (%s); "
+            std::fprintf(stderr, "bof3x-launcher: the mod %s needs behaviors that this release does not have (%s); "
                          "left off\n", m.id.c_str(), names.c_str());
             continue;
         }

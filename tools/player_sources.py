@@ -405,7 +405,7 @@ def identify_disc(path, shown):
         b = best[0]
         if cooked_psx:
             return result(shown, False, b["id"], "psx", LABELS.get(b["id"]),
-                          "This is a 2048-byte .iso of the %s disc: its files match the catalogued release, but the "
+                          "This is a 2048-byte .iso of the %s disc: its files match the cataloged release, but the "
                           "format has lost the disc's audio and movie sectors, which the import needs. Use the "
                           ".bin/.cue (or a .zip of them)." % DISC_NAMES.get(b["id"], b["id"]))
         return result(shown, True, b["id"], b["id"].split("-", 1)[0], LABELS.get(b["id"]))
@@ -417,14 +417,14 @@ def identify_disc(path, shown):
     if best:
         b, n, tot = best
         return result(shown, False, None, platform, label,
-                      "This looks like the %s disc (%s), but %d of its %d files differ from the catalogued release "
+                      "This looks like the %s disc (%s), but %d of its %d files differ from the cataloged release "
                       "(a patched or damaged image?); nothing would be imported from it."
                       % (DISC_NAMES.get(b["id"], b["id"]), serial, n, tot))
     if platform is None:
         return result(shown, False, None, None, None,
                       "This disc image is neither a PlayStation nor a PSP disc of Breath of Fire III.")
     return result(shown, False, None, platform, label,
-                  "This %s disc%s is not a catalogued release of Breath of Fire III (a demo or another game?); "
+                  "This %s disc%s is not a cataloged release of Breath of Fire III (a demo or another game?); "
                   "nothing would be imported from it." % (what, " (%s)" % serial if serial else ""))
 
 

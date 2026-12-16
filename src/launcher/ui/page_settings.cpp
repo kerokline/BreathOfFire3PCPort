@@ -172,7 +172,7 @@ void PresetRefresh(Pages& p) {
         return;
     }
     if (!greyed.empty() || !suites.empty()) {
-        out += "\nThe preset sets these settings in place of yours (they are grey):";
+        out += "\nThe preset sets these settings in place of yours (they are gray):";
         std::size_t i = 0;
         for (const char* g : greyed) out += (i++ ? ", " : " ") + std::string(g);
         for (const std::string& g : suites) out += (i++ ? ", " : " ") + g;
@@ -391,7 +391,7 @@ void SettingsPage(Pages& p) {
     // Why a setting of this page is grey.
     if (PagesPresetSets(p, "display") || PagesPresetSets(p, "background") || PagesPresetSets(p, "wide")) {
         Place(0, Dy(166 - up));
-        Label("A grey setting: the preset (Preset page) sets it when the game starts.");
+        Label("A gray setting: the preset (Preset page) sets it when the game starts.");
     }
 }
 
@@ -440,7 +440,7 @@ void GraphicsPage(Pages& p) {
     GroupEnd();
     if (PagesPresetSets(p, "api")) {
         Place(0, Dy(98));
-        Label("A grey setting: the preset (Preset page) sets it when the game starts.");
+        Label("A gray setting: the preset (Preset page) sets it when the game starts.");
     }
 }
 

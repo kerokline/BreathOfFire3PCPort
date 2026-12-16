@@ -1759,7 +1759,7 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 
-### Glyphs sample texel centres
+### Glyphs sample texel centers
 
 - **ID:** DIV-0025
 - **Date:** 2026-09-22
@@ -4679,7 +4679,7 @@ designed in rather than bolted on.
 - **Languages:** ja-JP - kind 13, built for a Japanese disc alone (`tools/loc_build.py` `ja_pair_chunks`)
 - **State:** active
 
-### The field menu's screen title centred on its real width
+### The field menu's screen title centered on its real width
 
 - **ID:** DIV-0058
 - **Date:** 2026-09-27
@@ -4729,7 +4729,7 @@ designed in rather than bolted on.
 - **Languages:** en-US, en-150, fr-FR, de-DE - `Lang_Latin` (`src/game/menu_lists.cpp:633`)
 - **State:** active
 
-### The item and skill lists' title centred on its real width
+### The item and skill lists' title centered on its real width
 
 - **ID:** DIV-0059
 - **Date:** 2026-09-27
@@ -4837,7 +4837,7 @@ designed in rather than bolted on.
 - **Languages:** en-US, en-150, fr-FR, de-DE - `Lang_Latin` (`src/game/battle_result.cpp:487`)
 - **State:** active
 
-### The battle's action banners centred on their real width
+### The battle's action banners centered on their real width
 
 - **ID:** DIV-0061
 - **Date:** 2026-09-27
@@ -5625,7 +5625,7 @@ designed in rather than bolted on.
   recorded and scripted runs (`src/hook/input_script.cpp`), a counting
   replacement over a byte-copy of `rand` that changes no value.
 
-### Kind 0x64's glow: the rim vertices' depth the centre's
+### Kind 0x64's glow: the rim vertices' depth the center's
 
 - **ID:** DIV-0068
 - **Date:** 2026-10-03
@@ -7015,7 +7015,7 @@ designed in rather than bolted on.
 - **Languages:** en-US, en-150, fr-FR, de-DE - `Lang_Latin` (`src/game/rest_2h.cpp:882`)
 - **State:** active
 
-### The formation screen's names centred in their boxes
+### The formation screen's names centered in their boxes
 
 - **ID:** DIV-0084
 - **Date:** 2026-10-07
@@ -7225,7 +7225,7 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 
-### The cache's songs synthesised from the disc's sequence, the MP3 the fallback
+### The cache's songs synthesized from the disc's sequence, the MP3 the fallback
 
 - **ID:** DIV-0087
 - **Date:** 2026-10-08
@@ -10091,7 +10091,7 @@ designed in rather than bolted on.
 - **Languages:** en-US, en-150, fr-FR, de-DE - group 18 (`src/game/boss_sf.cpp:288`), not built for a Japanese disc
 - **State:** active
 
-### The hi-lo game's three choices from the disc, centred in their boxes
+### The hi-lo game's three choices from the disc, centered in their boxes
 
 - **ID:** DIV-0120
 - **Date:** 2026-10-13
@@ -13005,7 +13005,7 @@ designed in rather than bolted on.
   `BOF3X_TEXT_SPEED` 0 and 1: both exit 0 (the floor is off in the fuzz,
   which compares Capcom's printer with the option off).
 
-### A direct-colour page's texels are opaque but for 0: Amalgam's melt draws
+### A direct-color page's texels are opaque but for 0: Amalgam's melt draws
 
 - **ID:** DIV-0159
 - **Date:** 2026-10-23
@@ -16835,7 +16835,7 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 
-### Three swords hit twice: the Definitive Edition's attack hook, as a mod behaviour
+### Three swords hit twice: the Definitive Edition's attack hook, as a mod behavior
 
 - **ID:** DIV-0216
 - **Date:** 2026-11-12

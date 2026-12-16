@@ -18,7 +18,7 @@ nothing but the game they own. **No game data is in it** (CLAUDE.md rule 1):
 the player adds their own PC folder or disc images on the launcher's Sources
 page ([`../install-sources.md`](../install-sources.md)), and
 `tools/make_release.py` refuses to write a zip holding any file of a
-game-data kind or any file whose hash `fixtures.toml` catalogues.
+game-data kind or any file whose hash `fixtures.toml` catalogs.
 
 ## Cutting one
 
