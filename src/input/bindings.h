@@ -98,8 +98,8 @@ struct Bindings {
     Layout layout = Layout::kPositional;
 
     // The original's default key table, DefaultKeys() (the engine's rule,
-    // equal to Key_TableDefault in the player's BOF3.exe where there is one),
-    // and the DIV-0050 pad map.
+    // equal to Key_TableDefault in the player's BOF3.exe where there is one)
+    // less Escape (DropFixedKeys), and the DIV-0050 pad map.
     static Bindings Defaults();
     bool operator==(const Bindings& o) const;
     bool operator!=(const Bindings& o) const { return !(*this == o); }
@@ -120,6 +120,12 @@ bool KeysFromTable(const unsigned char* table, size_t bytes, std::vector<KeyBind
 // order Key_TableDefault 0x66C648 holds them.
 constexpr int kDefaultKeyCount = 24;
 const std::vector<KeyBinding>& DefaultKeys();
+
+// Takes out the keys no game button may hold: Escape, which the original's
+// table gives to cross and which always pauses here (DIV-0240;
+// input/function_keys.h FnActionOfKey). The game does not read it as a button
+// either, whatever its table holds (d_input.cpp KeyboardWord).
+void DropFixedKeys(std::vector<KeyBinding>& keys);
 
 // The same as Key_TableDefault's bytes: `bytes` (at most kKeyTableMax * 4)
 // of (u16 key, u16 bits) pairs, the entries past the rule's zero. What the

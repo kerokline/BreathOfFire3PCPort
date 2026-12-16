@@ -355,6 +355,7 @@ void ConfigLoad(const std::string& text, Config& cfg, std::string& error) {
             if (!keys_seen) cfg.bindings.keys.clear();
             keys_seen = true;
             input::ParseKeys(key.substr(4) + "=" + value, ',', cfg.bindings.keys);
+            input::DropFixedKeys(cfg.bindings.keys);   // an ini from before Escape was always the pause
         } else if (key.compare(0, 5, "fkey.") == 0 || key.compare(0, 5, "fpad.") == 0) {
             if (!fkeys_seen) cfg.fkeys = input::FnBindings::Defaults();
             fkeys_seen = true;
@@ -577,7 +578,8 @@ std::string ConfigText(const Config& cfg) {
     out += std::string("notices=") + kNoticePlaceWords[static_cast<int>(cfg.notices)] + "\r\n";
     out += "# the keyboard: key.KEY=action (docs/controls.md; actions up down left right cross circle square\r\n";
     out += "# triangle l1 l2 r1 r2 start select, joined with +); at most 32 lines. Replaces the game's own table\r\n";
-    out += "# (BOF3.CFG lines 3+) when it differs from the default, which is that table.\r\n";
+    out += "# (BOF3.CFG lines 3+) when it differs from the default, which is that table. The Esc key is not a\r\n";
+    out += "# button: it always pauses the game, as the pause key below does.\r\n";
     out += input::FormatKeys(cfg.bindings.keys, "key.", "\r\n");
     out += "# the pad: pad.INPUT=action, inputs south east west north lb rb lt rt start back guide ls rs\r\n";
     out += "# dpad_up/down/left/right ls_up/down/left/right rs_up/down/left/right; pad.layout positional |\r\n";

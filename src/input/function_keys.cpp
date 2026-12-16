@@ -5,6 +5,7 @@
 #include <cstddef>
 
 #include "input/bindings.h"
+#include "input/key_codes.h"
 
 namespace bof3x::input {
 namespace {
@@ -18,7 +19,7 @@ constexpr FnActionInfo kActions[kFnActionCount] = {
     {FnAction::kQuicksave, "quicksave", 0x40, "Make a quicksave", ""},                   // F6
     {FnAction::kQuickload, "quickload", 0x41, "Load the newest quicksave", ""},          // F7
     {FnAction::kWindow, "window", 0x42, "Full screen or window", ""},                    // F8, DIV-0032
-    {FnAction::kPause, "pause", 0x43, "Pause (twice: go to the title)", "Title: exit"},  // F9, Capcom's
+    {FnAction::kPause, "pause", 0x43, "Pause (twice: go to the title)", "Title: exit"},  // F9, Capcom's; Escape always
     {FnAction::kPicture, "picture", 0x57, "Save the picture to a file", "For tests"},    // F11, tooling
     {FnAction::kSaveWrite, "save_write", 0x58, "Save in the first save slot", "Capcom's key"},   // F12, Capcom's
 };
@@ -145,6 +146,7 @@ int FnKeyOfScan(int scan_and_extended) {
 
 int FnKeyOfMessage(unsigned vk, std::int32_t lparam) {
     if (vk >= 0x70 && vk <= 0x7B) return FnKeyOfF(static_cast<int>(vk - 0x70) + 1);
+    if (vk == static_cast<unsigned>(kVkEscape)) return kDikEscape;   // a recipe's has no scan code
     const int scan = static_cast<int>((static_cast<std::uint32_t>(lparam) >> 16) & 0xFF);
     if (scan == 0) return -1;
     int key = scan | ((static_cast<std::uint32_t>(lparam) & (1u << 24)) ? 0x80 : 0);
@@ -165,6 +167,7 @@ std::int32_t FnMessageBitsOfDik(int dik) {
 
 int FnActionOfKey(const FnBindings& b, int key) {
     if (key < 0) return -1;
+    if (key == kDikEscape) return static_cast<int>(FnAction::kPause);   // whatever the table holds
     for (FnAction a : kFnOrder)
         if (b.key[static_cast<int>(a)] == key) return static_cast<int>(a);
     return -1;

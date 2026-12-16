@@ -449,8 +449,8 @@ as `key` steps), the input recipes' `key f6` names
 (`src/hook/input_script.cpp`), the movie player (any key but Alt and F10
 skips, `src/game/fmv_play.cpp`), and the window procedures, which swallow
 F10 and Alt as `WM_SYSKEYDOWN` (`game_window_win32.cpp`) - so neither ever
-reaches `WinGame_Key` on Windows. The pause lines name F9: they are
-Capcom's text and its translations (DIV-0038), left as they are.
+reaches `WinGame_Key` on Windows. The pause lines name Esc and F9, whatever
+key the pause has (DIV-0038).
 
 ### 7.2 What it does now
 
@@ -459,6 +459,11 @@ Capcom's text and its translations (DIV-0038), left as they are.
   `quicksave`, `quickload`, `window`, `pause`, `picture`, `save_write` - each
   with one key and one pad input, either of them none. Defaults: the keys
   above, no pad input.
+- **Escape always pauses** (2026-12-16), beside the pause's own key and
+  whatever the table holds (`FnActionOfKey`). It is no game button's key: the
+  default table of section 1 gives it to cross, and both the launcher
+  (`DropFixedKeys`) and the game (`KeyboardWord`) pass over it. In the quick
+  menu it closes the menu. A held pause key does not repeat.
 - **Any key, any pad input.** A key is the number the Controls cells store
   (the set-1 scan code, the extended flag as bit 7). The game finds a key
   message's number with `FnKeyOfMessage`: F1..F12 by their virtual key, as

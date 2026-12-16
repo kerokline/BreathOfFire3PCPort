@@ -140,8 +140,8 @@ void TestMessages() {
     Check(in::FnKeyOfMessage(0x26, Msg(0x48, true)) == 0xC8, "Up: 0x48 extended is 0xC8");
     Check(in::FnKeyOfMessage(0x68, Msg(0x48, false)) == 0x48, "Numpad8: 0x48 plain");
     Check(in::FnKeyOfMessage(0x0D, Msg(0x1C, true)) == 0x9C, "the keypad's Enter: 0x9C");
-    Check(in::FnKeyOfMessage(0x13, Msg(0x45, false)) == 0x45, "Pause comes as 0x45 plain: 0x45, as the capture stores it");
-    Check(in::FnKeyOfMessage(0x90, Msg(0x45, true)) == 0xC5, "NumLock comes as 0x45 extended: 0xC5, as the capture");
+    Check(in::FnKeyOfMessage(0x13, Msg(0x45, false)) == 0xC5, "Pause comes as 0x45 plain: 0xC5, DirectInput's (D427)");
+    Check(in::FnKeyOfMessage(0x90, Msg(0x45, true)) == 0x45, "NumLock comes as 0x45 extended: 0x45, DirectInput's (D427)");
     Check(in::FnKeyOfMessage('Z', 1) == -1, "a recipe's Z: no scan code, no key");
     Check(in::FnKeyOfMessage('Q', Msg(0x40, false)) == -1, "F6's scan code under another virtual key: no key");
     Check(in::FnKeyOfMessage('Z', Msg(0x2C, false, true)) == 0x2C, "a repeat is the same key");
@@ -152,7 +152,7 @@ void TestMessages() {
         for (int n = 1; n <= 12; ++n) fkey = fkey || dik == in::FnKeyOfF(n);
         if (fkey) continue;           // F keys come by their virtual key (game_window.cpp VkOf)
         if (dik == 0x80) continue;    // scan code 0, extended: no key has it
-        const int want = dik == 0x45 ? 0xC5 : dik == 0xC5 ? 0x45 : dik;
+        const int want = dik;
         const int got = in::FnKeyOfMessage('A', 1 | in::FnMessageBitsOfDik(dik));
         if (got != want) {
             Check(false, "an SDL key's number read back", std::to_string(dik) + " -> " + std::to_string(got));
@@ -169,6 +169,22 @@ void TestOrder() {
     for (int a = 0; a < 9; ++a) Check(in::FnActionOfKey(b, b.key[a]) == a, "each default key starts its action");
     Check(in::FnActionOfKey(b, -1) == -1 && in::FnActionOfKey(b, 0x2C) == -1 && in::FnActionOfKey(b, 0x44) == -1,
           "none, Z and F10 start nothing");
+    // Escape: the pause, whatever the table holds, and no game button's key.
+    Check(in::FnKeyOfMessage(0x1B, Msg(0x01, false)) == 0x01 && in::FnKeyOfMessage(0x1B, 1) == 0x01,
+          "Escape's message, with a scan code and without (a recipe's)");
+    Check(in::FnActionOfKey(b, 0x01) == A(in::FnAction::kPause), "Escape pauses beside F9");
+    in::FnBindings e = b;
+    e.key[A(in::FnAction::kPause)] = in::FnKeyOfF(10);
+    e.key[A(in::FnAction::kQuickMenu)] = 0x01;
+    Check(in::FnActionOfKey(e, 0x01) == A(in::FnAction::kPause) && in::FnActionOfKey(e, in::FnKeyOfF(9)) == -1,
+          "the pause moved off F9, and Escape written for another action: Escape still pauses");
+    e.key[A(in::FnAction::kPause)] = -1;
+    Check(in::FnActionOfKey(e, 0x01) == A(in::FnAction::kPause), "no key for the pause: Escape still pauses");
+    bool listed = false, bound = false;
+    for (const in::KeyBinding& k : in::DefaultKeys()) listed = listed || k.dik == 0x01;
+    for (const in::KeyBinding& k : in::Bindings::Defaults().keys) bound = bound || k.dik == 0x01;
+    Check(listed && !bound, "the original's table has Escape, the bindings do not");
+    Check(in::Bindings::Defaults().keys.size() == in::DefaultKeys().size() - 1, "only Escape is dropped");
     // BOF3X_RUBY_KEY on another action's key, as Game_WndProc ordered them before.
     b.key[A(in::FnAction::kRows)] = in::FnKeyOfF(6);
     Check(in::FnActionOfKey(b, in::FnKeyOfF(6)) == A(in::FnAction::kRows), "f6: the row above the text, not the quicksave");

@@ -11,11 +11,12 @@ namespace bof3 {
 // action, WinGame_PadActions): `its_key`, the key or press is the one the
 // function keys' table gives the quick menu (F5 by default;
 // game/function_keys_game.h), opens the menu (pausing the game, as F9 does)
-// or closes it; while it is open every other key is the menu's and does
+// or closes it; `pause_key`, it is the pause's (F9 by default, and Escape),
+// closes it and opens nothing; while it is open every other key is the menu's and does
 // nothing (the pad drives it, not WM_KEYDOWN). `repeat`: a held key's
 // auto-repeat, which neither opens nor closes it. True when the key was
 // taken; false leaves it to the rest of WndProc.
-bool QuickMenu_Key(bool its_key, bool repeat);
+bool QuickMenu_Key(bool its_key, bool pause_key, bool repeat);
 
 // WinMain's loop, in the paused branch, once a frame: the menu's input and
 // draw when it is open (true), nothing otherwise (false: the pause lines are

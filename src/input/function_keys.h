@@ -8,7 +8,9 @@
 // (src/game/platform/function_keys_game.cpp).
 //
 // Each action holds at most one keyboard key and one pad input, either of
-// which may be none. A key is a number of the launcher's key cells (the PC
+// which may be none. Escape is not in the table: it always starts the pause,
+// beside the pause's own key (FnActionOfKey; the owner, 2026-12-16), and is no
+// game button's key. A key is a number of the launcher's key cells (the PC
 // set-1 scan code, the extended flag as bit 7: input/bindings.h's KeyName); a
 // pad input is input/bindings.h's PadInput. Nothing stops one key or pad input
 // from holding two things - two actions, or an action and a game button: the
@@ -94,10 +96,11 @@ int FnKeyOfScan(int scan_and_extended);
 // A key message's key number, as the launcher's capture stores the key:
 // `vk` and `lparam` as a WM_KEYDOWN carries them. F1..F12 by their virtual-key
 // numbers alone (0x70..0x7B: before this table the game compared nothing
-// else, and an input recipe's key carries no scan code); any other key by the
+// else, and an input recipe's key carries no scan code), and Escape by its own
+// (0x1B); any other key by the
 // scan code in bits 16..23 and the extended flag in bit 24 (scan | 0x80)
 // through FnKeyOfScan, as the capture's WH_KEYBOARD hook reads the same lParam. -1 when there is no
-// scan code (a recipe's key that is not an F key), or when the scan code is
+// scan code (a recipe's key that is neither an F key nor Escape), or when the scan code is
 // an F key's but the virtual key is not (a key some layout or tool remaps).
 int FnKeyOfMessage(unsigned vk, std::int32_t lparam);
 
@@ -110,8 +113,8 @@ int FnKeyOfMessage(unsigned vk, std::int32_t lparam);
 // numbers the capture stores). 0 for 0 or a number above 0xFF.
 std::int32_t FnMessageBitsOfDik(int dik);
 
-// The action `key` starts: the first in kFnOrder that holds it, or -1 (none,
-// or `key` is -1).
+// The action `key` starts: the pause for Escape, whatever `b` holds; else the
+// first in kFnOrder that holds it, or -1 (none, or `key` is -1).
 int FnActionOfKey(const FnBindings& b, int key);
 
 // For each entry of `values` (key numbers or pad inputs; -1 for an empty

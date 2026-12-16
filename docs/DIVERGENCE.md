@@ -2590,6 +2590,15 @@ designed in rather than bolted on.
   such screen), kept to one line each so the original two-line layout
   stays.
 - **Also in the PSX version?** No: the console has no F9.
+- **Amended 2026-12-16: the lines name Esc**, which now always pauses beside
+  F9 (DIV-0240): "Press Esc or F9 for the title screen", "Press Esc or F9 to
+  quit the game"; "Esc ou F9 pour l'écran titre", "Esc ou F9 pour quitter";
+  "Esc oder F9: zum Titelbildschirm", "Esc oder F9: Spiel beenden"; ESC か
+  F9 で タイトルへ, ESC か F9 で ゲームを おわる. "Again" went for the room: the
+  English line with it is wider than the screen. An install made before has
+  the old lines until its language layer is built again, which the launcher
+  offers. If F9 was moved to another key the lines still say F9; Esc is right
+  always.
 - **Verification:** [`window-modes.md`](window-modes.md) §6: both pairs
   captured in game at k = 3 (English, 2026-09-23). The per-language build:
   the four overlays built with the chunk, the rest of `FIRST.DAT`'s overlay
@@ -18956,6 +18965,33 @@ designed in rather than bolted on.
     window (Pause and NumLock bound to two buttons and a function key write
     `key.Pause=`, `key.NumLock=`, `fkey.picture=Pause`). **Not done:** the
     two keys pressed on a keyboard, in either launcher or in the game.
+  - **Amended 2026-12-16: Escape always pauses** (the owner, from issue 378:
+    "hardcode esc to the f9 function ... even if you remap f9"). The port
+    showed no way to leave the game but F9, named nowhere.
+    - Escape starts the pause whatever the table holds, beside the pause's own
+      key (`FnActionOfKey`): pause, again to the title, and there pause and
+      again to quit. It is no cell on the page, and a line there says so.
+    - **It is no game button's key any more.** The original's default table
+      gives it to cross (`Key_TableDefault` `0x66C648`, entry 14), beside X.
+      The launcher's bindings leave it out, an older ini's `key.Esc=` line is
+      dropped as it is read (`DropFixedKeys`), and the game passes over it in
+      whatever table it has, `BOF3.CFG`'s too (`d_input.cpp` `KeyboardWord`).
+      X is still cross by default; a player whose only cross key was Escape
+      has to bind another.
+    - In the quick menu, where Escape was cancel as cross, it closes the menu;
+      so does the pause's own key, which did nothing there.
+    - **A held pause key does not repeat.** The keyboard's repeats were
+      presses like any other, so F9 held for a second or so paused, went to
+      the title, paused and quit. One press is now one step, for both keys.
+    - The pause lines name it (DIV-0038, amended the same day).
+    - Verified 2026-12-16: `tools/fkeys_host` (the pause on Escape with the
+      pause's key moved, cleared, and Escape written for another action); one
+      run of a US-disc install (`C:\Users\kerok\bof3x-runs\esc1216`,
+      `esc.txt`) where Escape pauses the field, Space resumes, Escape twice
+      goes to the title and twice more ends the game, both screens captured.
+      The pause lines of the four languages build and fit (288 units at most).
+      **Not checked:** a real keyboard, a held key, the quick menu closed by
+      Escape, Linux and Android.
 - **Rationale:** the owner's ask and calls, 2026-11-18: the function keys
   on a page of their own, rebindable and not only shown; any keyboard key
   and any controller input "just like the others"; a double binding allowed
