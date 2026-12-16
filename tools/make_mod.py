@@ -122,7 +122,7 @@ def table_edit(src, dst, out, mod_id, name, version, author=None, url=None, cred
                     ignored += 1
                     continue
                 if col not in cols:
-                    raise SystemExit("make_mod table-edit: %s has a column %s the catalogue does not" % (fname, col))
+                    raise SystemExit("make_mod table-edit: %s has a column %s the catalog does not" % (fname, col))
                 try:
                     value = int(rb[col], 0)
                 except ValueError:

@@ -514,7 +514,7 @@ def case_fields(a):
     if other >= 0:
         code, reps, _ = run(a.ui, case, f'set advanced=1; set sections={other}; set fields=0; report saves; set value=1; '
                             'press Set', a.ini, expect_code=1)
-        expect(bool(reps) and reps[0].values['value'].endswith('(grey)') and
+        expect(bool(reps) and reps[0].values['value'].endswith('(gray)') and
                'You cannot change this field.' in reps[0].values['note'] and code == 1,
                'a preserved field: the value box and Set are grey, and the note says so')
 

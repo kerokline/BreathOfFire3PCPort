@@ -153,8 +153,8 @@ suites, `off=` and `on=`) stays in our launcher's window.
   no window of ours. With `show_launcher=0` the Sources page's first run and
   the stale-install question still come first (`src/launcher/ui/main.cpp`,
   the comment at its top).
-- **Language cannot be grey.** The owner's rule is that a choice the install
-  cannot play is shown grey with its reason. A RecompLauncher row is grey
+- **Language cannot be gray.** The owner's rule is that a choice the install
+  cannot play is shown gray with its reason. A RecompLauncher row is gray
   only by another key's value (`when`), not by what the install holds, so
   all six show on every install. A language the install does not hold: on a
   PC install the game plays the Chinese text; on an install without it our

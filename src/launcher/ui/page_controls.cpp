@@ -348,7 +348,7 @@ void FnKeysPage(Pages& p) {
     }
     GroupEnd();
     Place(Dx(7), Dy(153));
-    Label("Red text: one key or pad button does two or more things.");
+    Label("Red text: one key or pad button does two or more things. The Esc key always pauses the game.");
     Place(Dx(7), Dy(164));
     Label("Click a cell, then press a key or a pad button. Escape cancels.");
     Place(Dx(289), Dy(161));

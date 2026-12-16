@@ -326,7 +326,7 @@ TRANSFORMS = {"copy": lambda s: s, "type1": type1.decode, "widen": widen_enemies
 def open_source(path):
     ident = identify(path)
     if not ident:
-        raise SystemExit("%s: not a build fixtures.toml catalogues whole - nothing is imported from it" % path)
+        raise SystemExit("%s: not a build fixtures.toml catalogs whole - nothing is imported from it" % path)
     bid, art = ident
     if art == "exe":
         return ExeSource(bid, path)

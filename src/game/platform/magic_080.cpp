@@ -544,7 +544,11 @@ void WinGame_Action(int act, bool repeat) {
     const auto Is = [act](FnAction a) { return act == static_cast<int>(a); };
     // DIVERGENCE (the quicksave round's draft D, docs/quicksave.md, section QM): F5
     // opens the quick menu, pausing; while it is open every key is its own.
-    if (bof3::QuickMenu_Key(Is(FnAction::kQuickMenu), repeat)) return;
+    // The pause's keys close it too: Escape did as cross, before it was the pause.
+    if (bof3::QuickMenu_Key(Is(FnAction::kQuickMenu), Is(FnAction::kPause), repeat)) return;
+    // DIVERGENCE DIV-0240: a held pause key's repeats do nothing. They were
+    // presses like any other, so a held key paused, went to the title and quit.
+    if (Is(FnAction::kPause) && repeat) return;
     const bool was_paused = Game_Paused != 0;
     if (was_paused && !Is(FnAction::kPause)) {
         Game_Paused = 0;

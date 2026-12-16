@@ -241,9 +241,14 @@ void DefaultKeyTable(unsigned char* out, size_t bytes) {
     }
 }
 
+void DropFixedKeys(std::vector<KeyBinding>& keys) {
+    std::erase_if(keys, [](const KeyBinding& k) { return k.dik == kDikEscape; });
+}
+
 Bindings Bindings::Defaults() {
     Bindings b;
     b.keys = DefaultKeys();   // Key_TableDefault 0x66C648's 24 entries, as a rule (docs/controls.md section 1)
+    DropFixedKeys(b.keys);
     b.pad = {
         {PadInput::kSouth, kCross},    {PadInput::kEast, kCircle},     {PadInput::kWest, kSquare},
         {PadInput::kNorth, kTriangle}, {PadInput::kLb, kL1},           {PadInput::kRb, kR1},

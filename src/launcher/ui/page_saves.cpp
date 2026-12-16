@@ -1176,7 +1176,7 @@ std::string SavesText() {
         out += "field " + std::to_string(i) + ": " + r[0] + "\t" + r[1] + "\t" + r[2] +
                mark(static_cast<int>(i) == s.field_sel) + "\n";
     }
-    out += "value: " + s.value + (s.value_on ? "" : " (grey)") + "\n";
+    out += "value: " + s.value + (s.value_on ? "" : " (gray)") + "\n";
     out += "choices: " + std::to_string(s.choices.size()) + "\n";
     out += "note: " + s.note + "\n";
     out += std::string("advanced: ") + (s.advanced ? "on" : "off") + "\n";

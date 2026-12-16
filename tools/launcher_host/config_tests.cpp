@@ -914,8 +914,8 @@ void TestHostedOpt() {
         std::vector<std::string> said;
         std::string on = bof3x::ConfigModOn(asks, layers, "", "", said);
         Check(on == "SelfTestBeta,SelfTestAlpha", "ConfigModOn: two mods' needs in order, each name once", on);
-        Check(said.size() == 3 && said[0] == "the mod hack (H) turns on the behaviour SelfTestBeta" &&
-                  said[2] == "the mod t-mod (T) turns on the behaviour SelfTestAlpha",
+        Check(said.size() == 3 && said[0] == "the mod hack (H) turns on the behavior SelfTestBeta" &&
+                  said[2] == "the mod t-mod (T) turns on the behavior SelfTestAlpha",
               "ConfigModOn: a line for each behaviour, naming the mod that asked", said.empty() ? "" : said[0]);
         said.clear();
         on = bof3x::ConfigModOn(asks, layers, "SelfTestGamma, SelfTestAlpha", "", said);

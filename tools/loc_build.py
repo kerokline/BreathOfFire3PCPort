@@ -4631,20 +4631,21 @@ def build_font(args, disc):
 
 # DIV-0038: F9's pause lines, ours - the PlayStation has no such screen, and
 # the PC port's own are Chinese in the exe (src/game/pause_text.cpp). Four
-# lines: in game "F9 again" / "any other key", then on the title the same
-# pair. The wording is ours, agreed with the owner 2026-09-25. A language
+# lines: in game "Esc or F9" / "any other key", then on the title the same
+# pair. The wording is ours, agreed with the owner 2026-09-25;
+# Esc, which always pauses (DIV-0240), added 2026-12-16. A language
 # with no entry gets no chunk, and Capcom's lines stay.
 PAUSE_KIND = 14
 PAUSE_LINES = {
-    "en": ("Press F9 again for the title screen", "Press any other key to continue",
-           "Press F9 again to quit the game", "Any other key returns to the title"),
-    "fr": ("Appuyez sur F9 pour l'écran titre", "Une autre touche pour continuer",
-           "Appuyez sur F9 pour quitter", "Une autre touche : écran titre"),
-    "de": ("F9 erneut: zum Titelbildschirm", "Andere Taste: weiterspielen",
-           "F9 erneut: Spiel beenden", "Andere Taste: zum Titelbild"),
-    "ja": ("もういちど F9 で タイトルへ",
+    "en": ("Press Esc or F9 for the title screen", "Press any other key to continue",
+           "Press Esc or F9 to quit the game", "Any other key returns to the title"),
+    "fr": ("Esc ou F9 pour l'écran titre", "Une autre touche pour continuer",
+           "Esc ou F9 pour quitter", "Une autre touche : écran titre"),
+    "de": ("Esc oder F9: zum Titelbildschirm", "Andere Taste: weiterspielen",
+           "Esc oder F9: Spiel beenden", "Andere Taste: zum Titelbild"),
+    "ja": ("ESC か F9 で タイトルへ",
            "ほかの キーで つづける",
-           "もういちど F9 で ゲームを おわる",
+           "ESC か F9 で ゲームを おわる",
            "ほかの キーで タイトルへ"),
 }
 # Text -> donor codes, then encode_char as for the disc's own text. Latin:

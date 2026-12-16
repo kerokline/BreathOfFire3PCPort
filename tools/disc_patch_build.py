@@ -456,7 +456,7 @@ def parse_skip(value, cat=None):
             raise Bad("%s must have exactly two keys, table and records" % where)
         key, rg = e["table"], e["records"]
         if not isinstance(key, str) or key not in by_key:
-            raise Bad("%s: table %s is not a table of the catalogue (tables.py list names them)" % (where, json.dumps(key)))
+            raise Bad("%s: table %s is not a table of the catalog (tables.py list names them)" % (where, json.dumps(key)))
         t = by_key[key]
         if "symbol" not in t or "in_image" in t:
             raise Bad("%s: table %s is not a table file of the PC's data, so no cell of it is carried" % (where, key))
@@ -2248,8 +2248,8 @@ def selftest():
         p = os.path.join(root, "z6", "mod-x")
         expect(cells == [] and not os.path.exists(p) and placed["tables"] == 0,
                "zero records: a table left with no cell writes no table file")
-        refused(lambda: parse_skip([{"table": "hats", "records": [0, 1]}], tcat), "not a table of the catalogue",
-                "skip: a table the catalogue does not have")
+        refused(lambda: parse_skip([{"table": "hats", "records": [0, 1]}], tcat), "not a table of the catalog",
+                "skip: a table the catalog does not have")
         refused(lambda: parse_skip([{"table": "things", "records": [3, 5]}], tcat), "inside things (0 to 4)",
                 "skip: records past the table")
         refused(lambda: parse_skip([{"table": "things", "records": [3, 2]}], tcat), "[first, last]",

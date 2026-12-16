@@ -143,8 +143,8 @@ void ModsCredit(ModsState& s) {
     text += " Kind: " + r.kind + ".";
     if (!r.behaviours.empty()) {
         // where a behaviour is on because a mod asked, the mod says so (docs/mods.md 11)
-        text += (r.missing.empty() ? " When it is on, it turns on these behaviours of the game: "
-                                   : " It needs these behaviours of the game: ") + Joined(r.behaviours) + ".";
+        text += (r.missing.empty() ? " When it is on, it turns on these behaviors of the game: "
+                                   : " It needs these behaviors of the game: ") + Joined(r.behaviours) + ".";
         if (!r.missing.empty()) text += " This release does not have all of them, so the mod stays off.";
     }
     s.status = text;
@@ -451,7 +451,7 @@ std::string ModsText() {
         for (char& c : text)
             if (c == '\t') c = '|';
         out += "mod " + std::to_string(i) + ": " + (ModOnOff(r) ? (ConfigListHas(s.off, r.id) ? "[ ] " : "[x] ") : "") +
-               text + (greyed ? " (grey)" : "") + "\n";
+               text + (greyed ? " (gray)" : "") + "\n";
     }
     out += "mods_off: " + s.off + "\n";
     out += "status: " + s.status + "\n";

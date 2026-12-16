@@ -159,7 +159,7 @@ void SatpixiePage(Pages& p) {
     Label("Shadow mask:");
     Place(Dx(69), Dy(59));
     Size(Dx(120));
-    Combo("##mask", &b.mask, {"Off", "Brightness lines", "Colour stripes"});
+    Combo("##mask", &b.mask, {"Off", "Brightness lines", "Color stripes"});
     Place(Dx(19), Dy(74));
     Size(Dx(324));
     Label("On: the side bands of a wide picture stay bright. Off: the vignette covers the full picture.");

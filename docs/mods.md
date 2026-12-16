@@ -135,7 +135,7 @@ IDEAS I33), the list - name, author (`by ...`), version, state (2026-11-10,
 issue 216: the author in the row; the kind moved to the status line, which
 for the selected mod reads `<name> <version>, by <author>. <credit> <url>
 Kind: <kind>.`, or `The mod does not give its author.`) - owner-drawn so a mod the
-install cannot play is greyed with its reason (`needs ja-JP text: add that
+install cannot play is grayed with its reason (`needs ja-JP text: add that
 disc`, `not built: Data, Sources..., Build`, `built; over ja-JP text only`
 when another language is chosen in Settings, `problem: ...`), **Remove**, a
 path box with **Add zip...** (a file dialog, then the add) and **Add**, a
@@ -163,26 +163,26 @@ is not treated as none, since the owner's words were "hide the dropdown",
 and a player who hides it after choosing furigana keeps the furigana.
 
 **Row above the text** (Settings, under Language; `IDC_RUBY`): owner-drawn,
-every entry listed and the ones this install cannot play greyed with the
-reason (the owner's rule of 2026-10-10); a greyed entry cannot be picked.
+every entry listed and the ones this install cannot play grayed with the
+reason (the owner's rule of 2026-10-10); a grayed entry cannot be picked.
 Built from what exists, not from a table (`ConfigRubyChoices`):
 
 1. **None** - `ruby=` empty.
 2. Every installed `reading-row` mod (`<home>\mods.toml`): playable when its
-   `base` is the language chosen and `ruby-<id>-<base>` is built; else greyed
+   `base` is the language chosen and `ruby-<id>-<base>` is built; else grayed
    with "needs <tag> text", "over <base> text only: choose that language" or
    "not built".
 3. Every other held language: `ruby-<tag>-<language>`, the second-language
-   layer group SB's step builds in stage B; greyed "its second-language layer
+   layer group SB's step builds in stage B; grayed "its second-language layer
    is not built in this install" until it is. Since 2026-12-14 setup builds
    them only when asked (`setup --second-rows`, the Sources page's box,
    `second_rows=`; [`reading-row-second.md`](reading-row-second.md) 5), and
-   the grey says "not built: select the second-language rows on Data,
+   the gray says "not built: select the second-language rows on Data,
    Sources, then build".
 4. Any other `ruby-*-<language>` layer the cache's `opt\` or `DAT\` holds
    and the manifest lists, under its own name.
 
-Under the Chinese text every entry but None is greyed. The box redraws when
+Under the Chinese text every entry but None is grayed. The box redraws when
 the language, the cache folder or the mods change.
 
 **`ruby=` in `bof3x.ini`** holds the entry's id - a mod's id or a language
@@ -201,7 +201,7 @@ the DLL's 16), and `ConfigOptPlayable` then applies the DLL's own tests; a
 | None | `ruby=` | `area4-walls` |
 | Japanese (Furigana) (mod 0.1.0) | `ruby=furigana` | `area4-walls,ruby-furigana-ja-JP` |
 | English (US PlayStation script), its layer built | `ruby=en-US` | `area4-walls,ruby-en-US-ja-JP` |
-| German, its layer not built | (greyed: not taken) | - |
+| German, its layer not built | (grayed: not taken) | - |
 | `ruby=furigana` with `opt=none` | `ruby=furigana` | `ruby-furigana-ja-JP` |
 | `ruby=furigana`, language en-US | `ruby=furigana` (kept) | `area4-walls`; stderr: layer ruby-furigana-en-US is not there |
 
@@ -239,7 +239,7 @@ repository.
   manifest.
 - `config_tests` (host build): 278 checks, `TestRuby` among them (322 at group LX's end, the Extras toggle's among them).
 - `dialog_test.py`: all ok, 58 checks with the Mods tab and the box
-  (section 5's table, the Mods tab's add / refusal / list / greyed rows /
+  (section 5's table, the Mods tab's add / refusal / list / grayed rows /
   remove). It had stopped on main at the disc-only step (DIV-0102) and failed
   two DIV-0150 expectations; its fake disc-only caches now hold a language
   layer and the expectations follow DIV-0150.
@@ -304,7 +304,7 @@ value = 3
   --id <id> --title "<name>" --out <zip>`. A changed `name` is left out and
   said: a rename is a text mod. The CSVs are game data; they stay on the
   machine that made them.
-- **What `mods.py add` refuses:** a table the catalogue does not have, or one
+- **What `mods.py add` refuses:** a table the catalog does not have, or one
   that stays in the image; a record past the table; a field the table does
   not have; a value the type does not hold; `name`, or a byte in a name
   field; one cell set twice.
@@ -348,8 +348,8 @@ the mod stays installed and built and its layers are not handed to the game
 
 **In a ranked run** (DIV-0255, the owner's call of 2026-12-09): only a mod
 that changes text and nothing else is on. A `table-edit` mod is off. A
-`disc-patch` mod is off when it needs a behaviour or its build made the
-layer `mod-<id>`; with only its text layers it stays on. The row is grey
+`disc-patch` mod is off when it needs a behavior or its build made the
+layer `mod-<id>`; with only its text layers it stays on. The row is gray
 and `mods_off=` does not change.
 
 ```toml
@@ -377,14 +377,14 @@ result_sha256 = "..."     # of the data track the patch makes
 - The author's patch is not committed to this repository: it holds a few
   bytes of the game ([`romhack-mods.md`](romhack-mods.md) 8, M3).
 
-## 11. Behaviours a mod needs, `BOF3X_ON`, and what a build does not carry (2026-11-12)
+## 11. Behaviors a mod needs, `BOF3X_ON`, and what a build does not carry (2026-11-12)
 
 The design of [`romhack-mods.md`](romhack-mods.md) 4 item 4, built as the
-foundation of the behaviours round ([`disc-patch-round.md`](disc-patch-round.md)
+foundation of the behaviors round ([`disc-patch-round.md`](disc-patch-round.md)
 6a). A romhack's code edits are the PC's to reimplement; each one becomes a
-**behaviour**: a change of ours under its own ledger entry, **off by
+**behavior**: a change of ours under its own ledger entry, **off by
 default**, that a mod turns on by naming it. The mod stays data; the
-behaviours are reviewed code of ours.
+behaviors are reviewed code of ours.
 
 ### 11.1 The engine
 
@@ -392,11 +392,11 @@ behaviours are reviewed code of ours.
 |---|---|
 | The call | `bof3::BehaviourOn(bof3::behaviours::Id::<Name>)` (`src/hook/behaviour.h`): an array read, cheap in any frame |
 | The names | generated: `tools/ledger_switches.py` reads every such call in `src/` (class `behaviour`) and writes the enum `bof3::behaviours::Id` and its `kNames` into `src/hook/code_names.h`, beside the code names. `--check` fails on a stale header; the compiler fails on a name the header does not have |
-| The input | `BOF3X_ON=<names>`, `BOF3X_OFF`'s list syntax (a name, `*` for every behaviour, `-Name` to take one out; an exclusion wins wherever it stands). Read once by both hosts, first in `InjectAll` (`Behaviour_Read`) |
-| A name that is no behaviour of this build | a `Fatal` naming it: `BOF3X_ON names "X", which is not a behaviour of this release` |
+| The input | `BOF3X_ON=<names>`, `BOF3X_OFF`'s list syntax (a name, `*` for every behavior, `-Name` to take one out; an exclusion wins wherever it stands). Read once by both hosts, first in `InjectAll` (`Behaviour_Read`) |
+| A name that is no behavior of this build | a `Fatal` naming it: `BOF3X_ON names "X", which is not a behavior of this release` |
 | A name on | a log line, `behaviour ON  <Name> (BOF3X_ON)`, then `behaviours: N of M on` |
-| `BOF3X_OFF` names it too | it stays off, with a log line (`off wins`). `BOF3X_OFF` takes a behaviour name without the "not a code name" stop (`detour.cpp InjectReport`) |
-| An ask before the list is read | a `Fatal` naming the behaviour: the answer would be "off" whatever the list says (the hook-order trap PR 217's `IsEnabled` guard closes for detours) |
+| `BOF3X_OFF` names it too | it stays off, with a log line (`off wins`). `BOF3X_OFF` takes a behavior name without the "not a code name" stop (`detour.cpp InjectReport`) |
+| An ask before the list is read | a `Fatal` naming the behavior: the answer would be "off" whatever the list says (the hook-order trap PR 217's `IsEnabled` guard closes for detours) |
 | The self-test | `Behaviour_SelfTest`, under the exe host's `BOF3X_SELFTEST_ONLY` or `BOF3X_SHADOW=behaviours` hosted: the parser on a table of names of its own (`SelfTestAlpha`, `SelfTestBeta`, `SelfTestGamma`), never the generated list, so they need no ledger entry; a `Fatal` on a case that does not hold. `tools/ledger_check.py`'s own self-test puts a `SelfTestBehaviour` into a copy of the inventory to prove its checks |
 
 ### 11.2 `mod.toml`
@@ -415,7 +415,7 @@ skip = [{table = "shop_records", records = [40, 49]}]   # optional: records the 
 `reading-row` mod; `needs` that is not a list of names (a capital letter, then
 letters, digits or `_`, 48 at most), more than 32 of them, or a name twice; a
 `skip` that is not a list of at most 64 `{table, records}` entries, a table
-the catalogue does not have or that is no table file of the PC's data, or
+the catalog does not have or that is no table file of the PC's data, or
 records that are not `[first, last]` inside the table. A name this release
 does not have is **not** a refusal - a newer release may have it - but the
 mod's `missing`.
@@ -426,7 +426,7 @@ mod's `missing`.
   `[["shop_records", 40, 49]]`, the form a JSON list writes as TOML).
 - `list --json` and `add --json` give `behaviours` (the needs, in order) and
   `missing` (the ones this release does not have). The release's list is the
-  behaviours block of `src/hook/code_names.h`, the header the game and the
+  behaviors block of `src/hook/code_names.h`, the header the game and the
   launcher are built with; the release ships it beside the tools
   (`build_reuse.SHIPPED_DATA`). `list` without `--json` names the missing ones
   on the mod's line.
@@ -434,12 +434,12 @@ mod's `missing`.
 ### 11.4 The launcher
 
 - **The hand-over.** `ConfigModLayers` leaves off a mod that needs a
-  behaviour this release does not have, with a line on stderr naming them,
+  behavior this release does not have, with a line on stderr naming them,
   and records each mod it hands over with its needs (`ModAsk`). After the
   layers are final (`ConfigOptPlayable`, and the hosted build's cut),
   `ConfigModOn` writes `BOF3X_ON`: the ini's `on=` as written, then the needs
   of each mod whose layers all reached `BOF3X_OPT`, in the Mods tab's order,
-  each name once. So a mod's behaviours go with its layers, both or neither:
+  each name once. So a mod's behaviors go with its layers, both or neither:
   unticked (`mods_off=`), not built, under another language or past the 16
   layers, it gives none. An environment's `BOF3X_ON` wins, as for the others.
 - **`on=`** in `bof3x.ini`: the player's own list, kept as written, empty by
@@ -449,16 +449,16 @@ mod's `missing`.
   `BOF3X_ON`, the mod's layers still go, and stderr says `the mod <id>
   (<name>) is not complete: off= turns off <names>, which it needs. Its data
   is on`. The engine keeps the same rule for lists set by hand.
-- **Which mod asked.** For each behaviour a mod turns on, a stderr line at
-  start: `the mod <id> (<name>) turns on the behaviour <Name>`. On the Mods
+- **Which mod asked.** For each behavior a mod turns on, a stderr line at
+  start: `the mod <id> (<name>) turns on the behavior <Name>`. On the Mods
   tab, the selected mod's status line ends `When it is on, it turns on these
   behaviours of the game: <names>.` This is the smallest honest form of
   romhack-mods.md 5's "the Settings page says which mod asked": the Mods tab is
   where a mod is turned on and off, so the answer is there. A line on the
   Settings page is not built (the owner's call, if wanted).
-- **Greyed.** A mod with a `missing` behaviour is greyed on the Mods list,
+- **Grayed.** A mod with a `missing` behavior is grayed on the Mods list,
   `needs <names>: this release does not have it` (or `them`), its box does
-  not change, and its status line says `It needs these behaviours of the
+  not change, and its status line says `It needs these behaviors of the
   game: <names>. This release does not have all of them, so the mod stays
   off.`
 
@@ -472,7 +472,7 @@ mod's `missing`.
 | `outside_files`, `outside_bytes` | EMIs the patched disc holds in sectors its directory does not list (and where the original does not hold the same bytes) | `N files that the disc's directory does not list` |
 | `outside_sectors` | such sectors that are no EMI | `N other sectors that the disc's directory does not list` |
 
-A build that carries a behaviour's data says so in `[carried]`: `town_warp_towns` (11.7).
+A build that carries a behavior's data says so in `[carried]`: `town_warp_towns` (11.7).
 
 **The zero-record rule.** A record the original leaves entirely zero is not
 the mod's to fill unless every field of the patched record is inside its
@@ -489,7 +489,7 @@ reads one file's sections for the code that carries such a file later, and
 `disc_patch_census.py` gives each section a row with `where = outside`. None is
 carried into a layer as it is; the town warp's file gives its data to kind 21 (11.7).
 
-### 11.6 Building a behaviour: what its engineer adds
+### 11.6 Building a behavior: what its engineer adds
 
 Write the change in the game code behind `if
 (bof3::BehaviourOn(bof3::behaviours::Id::<Name>))` (include
@@ -501,22 +501,22 @@ tools/ledger_switches.py` and commit the regenerated `src/hook/code_names.h`
 the ledger entry with `- **Switch:** <Name>`, `- **Default:** off - a mod's
 needs or on= turns it on (docs/mods.md 11)` and `- **Player:** yes -
 BOF3X_ON, on=`, the other fields as for any entry. `tools/ledger_check.py`
-then checks both ways: a behaviour asked in `src/` that no entry's `Switch:`
+then checks both ways: a behavior asked in `src/` that no entry's `Switch:`
 names is an error (`has no ledger entry`), as is one named by two entries or
 by an entry whose `Default` is not `off`; an entry whose `Switch:` names a
-behaviour `src/` does not ask for is `nothing in src/ reads the name`.
+behavior `src/` does not ask for is `nothing in src/ reads the name`.
 Nothing in the launcher or in `mods.py` changes: both read the generated
 header. Prove it with a route under `BOF3X_ON=<Name>`, and the mod with its
 `needs` naming it.
 
 
-### 11.7 A behaviour's data from the mod: kind 21 (2026-11-12, DIV-0225)
+### 11.7 A behavior's data from the mod: kind 21 (2026-11-12, DIV-0225)
 
-A behaviour may need data that is the hack author's and so cannot be in this
+A behavior may need data that is the hack author's and so cannot be in this
 repository: the town warp's question, labels, place names and destination
 table (`TownWarp`, [`town-warp.md`](town-warp.md)). The builder reads such
 data from the patched disc on the player's machine and carries it in a chunk
-kind of ours that the engine passes over unless the behaviour is on - the
+kind of ours that the engine passes over unless the behavior is on - the
 pattern of `loc_build.py`'s kind 20, which only the launcher reads.
 
 | | |
@@ -538,7 +538,7 @@ beside the tools (`build_reuse.SHIPPED_DATA`). One `[[patch]]` a version of a
 romhack, with the keys of a `disc-patch` mod's `mod.toml` (10 and 11.2) and no
 `patch` file name: `id`, `name`, `version`, `author` (required), `url`,
 `credit`, `requires`, `needs`, `build`, `patch_sha256`, `result_sha256`,
-`skip`. It holds hashes, names and behaviour names; no byte of a patch or of
+`skip`. It holds hashes, names and behavior names; no byte of a patch or of
 the game. `mods.py load_known` checks each entry with `check_meta`, so an
 entry is refused for the same reasons a `mod.toml` is; a list that does not
 read stops `add` with its sentence.
@@ -551,8 +551,8 @@ read stops `add` with its sentence.
 
 | The file | What happens |
 |---|---|
-| Its sha256 is in the list | It is the list's mod: `H\mods\<id>\` takes the patch as `<id>-<version>.xdelta` and a `mod.toml` written from the entry, and `mods.toml`'s row is a `disc-patch` row like a zip's. The build, the layers and the behaviours are the same (measured: the layers are the same bytes, 7) |
-| A patch the tools read (VCDIFF or PPF 3.0) that is not in the list | Added as **unverified**: id `patch-<6 hex of its sha256>`, the name from the file's name, version `0`, the one disc the builder knows (`psx-us`), **no author, no behaviour, no result hash**. `mods.toml` keeps `unverified = true`. Its build carries the data and text a `disc-patch` build carries (11.5) and nothing of the patch's program. The builder does not compare what the patch made with a known disc; the patch's own window checksums say it is a patch of that disc, and a patch of another disc fails there with "the patch does not apply to the disc" |
+| Its sha256 is in the list | It is the list's mod: `H\mods\<id>\` takes the patch as `<id>-<version>.xdelta` and a `mod.toml` written from the entry, and `mods.toml`'s row is a `disc-patch` row like a zip's. The build, the layers and the behaviors are the same (measured: the layers are the same bytes, 7) |
+| A patch the tools read (VCDIFF or PPF 3.0) that is not in the list | Added as **unverified**: id `patch-<6 hex of its sha256>`, the name from the file's name, version `0`, the one disc the builder knows (`psx-us`), **no author, no behavior, no result hash**. `mods.toml` keeps `unverified = true`. Its build carries the data and text a `disc-patch` build carries (11.5) and nothing of the patch's program. The builder does not compare what the patch made with a known disc; the patch's own window checksums say it is a patch of that disc, and a patch of another disc fails there with "the patch does not apply to the disc" |
 | Anything else | Refused: `... cannot be applied: it is not a .zip mod and not a patch in a format the tools read (unknown format: ...)`. An archive the tools do not open (`.rar`, `.gz`, `.xz`) is refused with a sentence that says to unpack it and add the patch file that is in it. A `.7z`, and a `.zip` with no `mod.toml`, is an author's archive: 12.2 |
 
 `--json` gains `unverified` (true or false) for every mod, and for an
@@ -572,7 +572,7 @@ box of its kind and is on when built, as any `disc-patch` mod.
 **A new version of a romhack** needs its changes measured (as 1.4's were,
 [`disc-patch-round.md`](disc-patch-round.md) 6d) and a `[[patch]]` in the
 list. Until a release has it, that version is an unverified patch: its data
-and text, without the behaviours. That is not the hack as its author made
+and text, without the behaviors. That is not the hack as its author made
 it, and the launcher's sentence says so.
 
 **A zip of a `disc-patch` mod** is still read (10): the kind is the same and

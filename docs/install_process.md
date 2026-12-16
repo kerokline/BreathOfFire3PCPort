@@ -83,7 +83,7 @@ always wins over the home's defaults:
 | Settings, log, crash dumps, screenshots | beside the launcher and the DLL, as before |
 
 In a checkout the launcher sits in `build\`, which holds no `game\` or
-`cache\`, so every existing default and script keeps the behaviour it had.
+`cache\`, so every existing default and script keeps the behavior it had.
 
 ## The scripted process
 

@@ -55,6 +55,7 @@
 #include "hook/detour.h"
 #include "hook/log.h"
 #include "input/bindings.h"
+#include "input/key_codes.h"
 #include "input/key_sdl.h"
 #include "input/pad_sdl.h"
 #include "os/os.h"
@@ -100,11 +101,14 @@ enum class Reader : std::uint8_t {
 Reader g_reader = Reader::kUnset;
 
 // The table over the key bytes: the loop at 0x5A981F..0x5A984E.
+// DIVERGENCE DIV-0240: Escape is passed over. It always pauses
+// (input/function_keys.h), and the original's table gives it to cross as well.
 unsigned KeyboardWord() {
     unsigned word = 0;
     for (unsigned i = 0; i < kKeyTableEntries; ++i) {
         const unsigned short key = Key_Table[i * 2];
         if (key == 0) break;
+        if (key == input::kDikEscape) continue;
         if (Key_State[key]) word |= Key_Table[i * 2 + 1];
     }
     return word;

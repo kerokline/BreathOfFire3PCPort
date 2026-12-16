@@ -8,7 +8,7 @@ terms we could not grant on at a handoff ([`LICENSING.md`](LICENSING.md)
 which is all its terms ask.
 
 One entry is not permissive: section 9, Recomp Achievements' library,
-under its author's own licence. Its terms let any game ship it, paid or
+under its author's own license. Its terms let any game ship it, paid or
 free, without asking; we cannot relicense it, and need not, since a
 distributor ships it under those same terms with its notice
 ([`retroachievements-feasibility.md`](retroachievements-feasibility.md) 5a).
@@ -19,7 +19,7 @@ distributor ships it under those same terms with its notice
 [Conkwer/satpixie-crt-shader](https://github.com/Conkwer/satpixie-crt-shader)
 (`satpixie-crt.slangp` and its four `.slang` passes), a fork of Mattias
 Gustavsson's "newpixie" CRT shader as adapted for slang by hunterk. The
-repository offers it under the MIT licence or, alternatively, as public
+repository offers it under the MIT license or, alternatively, as public
 domain (the Unlicense); we take it under MIT and keep this notice, taken
 from the repository's `LICENSE` file on 2026-09-23:
 
@@ -82,7 +82,7 @@ driver, by `cmake/patches/sdl-d3d12-texture-heaps.patch`, which
 ([`slow-presents.md`](slow-presents.md)): **the SDL in those builds is an altered
 version, not the original.** But for that patch's context lines,
 nothing of SDL is copied into this repository. SDL is offered under the zlib
-licence, whose notice, taken from the repository's `LICENSE.txt` on
+license, whose notice, taken from the repository's `LICENSE.txt` on
 2026-09-24, is:
 
 ```
@@ -258,8 +258,8 @@ origin of that format knowledge is on record; no notice is owed for it.
 [`psx-media-round.md`](psx-media-round.md)) ports two parts of
 [bof3-player](https://github.com/raulcorreia7/bof3-player) at `da74b60`
 (2026-11-09), the work of frost (raulcorreia7), who also made the port, from
-Rust to C++: the MDEC's dequantisation, inverse DCT and
-colour conversion (`psx-machine/src/mdec.rs`) and the XA ADPCM sound-group
+Rust to C++: the MDEC's dequantization, inverse DCT and
+color conversion (`psx-machine/src/mdec.rs`) and the XA ADPCM sound-group
 decode (`psx-formats/src/xa.rs`, `adpcm.rs`). The STR frame assembly, the BS
 v2 bitstream reader and the resampler are this project's own, from psx-spx.
 bof3-player is MIT; its notice, from its `LICENSE`:
@@ -331,18 +331,18 @@ from the same fetched tree, built into the executable as a byte array at
 build time (`tools/embed_file.py`); the file is not copied into this
 repository. Dear ImGui's `docs/FONTS.md` gives it as "DroidSans.ttf, by Steve
 Matteson, Apache License 2.0". **Paid at stage P6 (2026-11-20):** the
-Apache License 2.0's text (its section 4(a) asks for a copy of the licence
+Apache License 2.0's text (its section 4(a) asks for a copy of the license
 with a redistribution) is in
 [`third_party/droid-sans/`](../third_party/droid-sans), taken from the
-licence's own text as a Debian system holds it
+license's own text as a Debian system holds it
 (`/usr/share/common-licenses/Apache-2.0`, sha256 `cfc7749b...bc523d30`, in
 full in the folder's `README-bof3x.txt`), and the release carries it with
 that README as `licenses\droid-sans\`. The font's own notices, read from
 the name table of the file the build embeds (sha256 `4e2371bc...401f581072ecd3`):
 copyright "Digitized data copyright (c) 2007, Google Corporation."; trademark
 "Droid is a trademark of Google and may be registered in certain
-jurisdictions."; maker Ascender Corporation; licence "Licensed under the
-Apache License, Version 2.0" with the licence's URL; version "Version 1.00
+jurisdictions."; maker Ascender Corporation; license "Licensed under the
+Apache License, Version 2.0" with the license's URL; version "Version 1.00
 build 113". The README repeats them. The fetched tree holds no NOTICE file
 for the font, so section 4(d) asks nothing more. Which font ships, for the text and for the
 banner, was the owner's call ([`launcher-portable.md`](launcher-portable.md)
@@ -353,7 +353,7 @@ notices the game draws on its window use the same font file, built into the
 game's program as bytes by the same tool (`cmake/overlay_text.cmake`,
 `cmake/imgui_source.cmake`), and draw it with `imstb_truetype.h` from the
 same fetched tree: stb_truetype by Sean Barrett, which its own text offers
-under the MIT licence or as public domain, and which Dear ImGui's
+under the MIT license or as public domain, and which Dear ImGui's
 `LICENSE.txt` in the release covers as part of that tree.
 `src/render/text_face.cpp` is the one file that includes it. Nothing new is
 copied into this repository and the release's `licenses\` folders are as
@@ -408,7 +408,7 @@ The font is offered under the GUST Font License, whose text is:
 % is part of all distributions of LaTeX version 2006/05/20 or later.
 ```
 
-**What the licence asks, as this project reads it** (a reading, not advice;
+**What the license asks, as this project reads it** (a reading, not advice;
 the LPPL 1.3c's text is in the folder):
 
 - The LPPL's clause 2 counts the distribution of a part of the Work as a
@@ -421,16 +421,16 @@ the LPPL 1.3c's text is in the folder):
   says the three. Clause 6a (a changed component names itself as changed
   when it is used with its Base Interpreter) is about use with TeX; the
   file is unchanged and keeps its name.
-- The GUST licence's own clause asks, and does not require, that a derived
+- The GUST license's own clause asks, and does not require, that a derived
   work's fonts take new names. The file is unchanged, so it keeps its name.
-- Clause 11: the licence puts no condition on works that are not the Work,
+- Clause 11: the license puts no condition on works that are not the Work,
   or on putting them together with it. It asks nothing of the launcher's
   own code. That is why it is here under `CLAUDE.md` rule 5: it is not a
   copyleft over the program, and what it asks travels with the font file
   as a notice does.
 
 **Paid at stage P6 (2026-11-20):** the folder's four text files (the
-licence, the LPPL text, the manifest, the README) go into every release zip
+license, the LPPL text, the manifest, the README) go into every release zip
 as `licenses\tex-gyre-pagella\` (`tools/make_release.py`), since the
 release distributes the font inside the program.
 
@@ -454,7 +454,7 @@ What is in the two libraries, read from the tree the build fetched
 (`build.ninja` compiles `subprojects/dxbc-spirv` and `subprojects/libdisplay-info`;
 meson found no system `libdisplay-info` and built its fallback subproject):
 
-| Work | How it is in the libraries | Licence | File, sha256 | In the tarball |
+| Work | How it is in the libraries | License | File, sha256 | In the tarball |
 |---|---|---|---|---|
 | DXVK | compiled | zlib/libpng | `LICENSE`, `a5cb1a6d...3e30ce64` | `licenses/dxvk/LICENSE` |
 | dxbc-spirv (Philip Rebohle) | compiled (DXVK's shader compiler) | MIT | `subprojects/dxbc-spirv/LICENSE`, `0f8a5e68...e0e69ad8` | `licenses/dxbc-spirv/LICENSE` |
@@ -471,7 +471,7 @@ compiled against the same headers since wave 2 (`cmake/dxvk_headers.cmake`).
 Nothing of them is vendored, and this project reads the use as that
 paragraph allows it (a reading, not advice; [`LICENSING.md`](LICENSING.md)
 section 4 is about vendoring copyleft source, which this is not). The
-tarball carries the README and the licence file so the notice travels with
+tarball carries the README and the license file so the notice travels with
 the libraries.
 
 **Checked at the source, 2026-11-22 (the owner asked).** In the fetched tree:
@@ -534,7 +534,7 @@ the tarball holds each file whole.
 
 **SDL3 on Linux** (section 2): the Linux build links SDL3 as a shared library
 and ships it as `libSDL3.so.0`, where Windows links it statically. Its
-licence is section 2's zlib notice; the tarball carries the fetched tree's
+license is section 2's zlib notice; the tarball carries the fetched tree's
 `LICENSE.txt` as `licenses/sdl3/LICENSE.txt`.
 
 **The C++ runtime inside DXVK's libraries.** DXVK's `meson.build` links its
@@ -564,18 +564,18 @@ repository. Its RetroAchievements part (`RL_ACH_RETROACHIEVEMENTS`) is on
 for Windows and Linux since 2026-12-09 and off for Android
 ([`achievements-round.md`](achievements-round.md) C1a): it adds rcheevos'
 `client`, `api` and `hash` sources, which are the same rcheevos under the
-same MIT notice below, and links Windows' own `winhttp`. The licence's
+same MIT notice below, and links Windows' own `winhttp`. The license's
 section 2 covers the whole of the Software, this part with it.
 
 The commit is pinned because the terms are "version 1.0" of a young
 project: a later commit may change them. Read at this commit on 2026-12-08
 (the reading: [`retroachievements-feasibility.md`](retroachievements-feasibility.md)
-5a). What it asks of us: keep its licence and copyright notice with any copy
+5a). What it asks of us: keep its license and copyright notice with any copy
 of its source, and keep the notices of rcheevos and cJSON (its section 2).
 We ship no copy of its source; the release carries the three notices below
 with the compiled library all the same.
 
-The library's licence, from the commit's `LICENSE`:
+The library's license, from the commit's `LICENSE`:
 
 ```
 Recomp Achievements License, version 1.0
@@ -670,7 +670,7 @@ origin of the format knowledge is on record; no notice is owed for it.
 The `zstandard` package that the Windows release bundles for a CHD packed
 with Zstandard is not in this repository: it is a pinned wheel that
 `tools/make_release.py` fetches, and the release's `THIRD_PARTY_RUNTIME.txt`
-names it and its licence.
+names it and its license.
 
 ## 11. CPython for Android in the game's APK (the importer on the device; not in this repository)
 
@@ -691,13 +691,13 @@ from each project's own text at the version the package's `android.py`
 names (its dependency list: `bzip2-1.0.8`, `libffi-3.4.4`, `xz-5.4.6`,
 `zstd-1.6.0`, `openssl-3.5.10`, `sqlite-3.53.4`):
 
-| Code | In | Licence | Copyleft |
+| Code | In | License | Copyleft |
 |---|---|---|---|
 | CPython | `libpython3.14.so`, the modules, the library | PSF License Agreement v2 (the package's `LICENSE.txt`) | no |
 | mimalloc, SipHash, David Gay's dtoa, cfuhash, GUS | `libpython3.14.so` | MIT, MIT, Gay's permissive notice, BSD-3-Clause, BSD-2-Clause (CPython's `Doc/license.rst`) | no |
 | the Mersenne Twister, libmpdec, expat, the Zstandard bindings, asyncio's uvloop parts | `_random`, `_decimal`, `pyexpat`, `_zstd`, `asyncio` | BSD-3-Clause, BSD-2-Clause, MIT, BSD-3-Clause, MIT (the same file) | no |
 | HACL* | `_md5`, `_sha1`, `_sha2`, `_sha3`, `_blake2`, `_hmac` | MIT (each file's head, `Modules/_hacl`) | no |
-| bzip2 1.0.8 | `_bz2` | bzip2's own BSD-style licence | no |
+| bzip2 1.0.8 | `_bz2` | bzip2's own BSD-style license | no |
 | liblzma of xz 5.4.6 | `_lzma` | public domain (xz's `COPYING`; the GPL and LGPL there cover the command-line tools and scripts, which are not carried) | no |
 | zstd 1.6.0 | `_zstd` | BSD-3-Clause or GPL-2.0, at the taker's choice: taken under BSD-3-Clause, the `LICENSE` file | no (as taken) |
 | libffi 3.4.4 | `_ctypes` | MIT | no |

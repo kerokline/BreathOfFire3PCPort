@@ -591,7 +591,7 @@ struct Session {
             ui::TestSet(widget.c_str(), verb == "set" ? rest.substr(eq + 1).c_str() : "1");
             for (int i = 0; i < 8 && ui::TestPending() && !Over(); ++i) Frames(1);
             if (ui::TestPending())
-                Fail(ui::TestGrey() ? "The widget \"" + widget + "\" is grey. The step \"" + step + "\" did nothing."
+                Fail(ui::TestGrey() ? "The widget \"" + widget + "\" is gray. The step \"" + step + "\" did nothing."
                                     : "The page does not show a widget \"" + widget + "\". The step \"" + step +
                                           "\" did nothing.");
             Frames(3);

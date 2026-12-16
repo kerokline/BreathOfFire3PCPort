@@ -105,7 +105,7 @@ def parse(doc, cat=None):
                       % (where, extra[0]))
         key = row.get("table")
         if not isinstance(key, str) or key not in by_key:
-            raise Bad("%s: table %s is not a table of the catalogue (tables.py list names them)"
+            raise Bad("%s: table %s is not a table of the catalog (tables.py list names them)"
                       % (where, json.dumps(key)))
         t = by_key[key]
         if "symbol" not in t:
@@ -203,7 +203,7 @@ def build(cache, layer, edits_path, where):
         if r is None:
             raise Bad("this install has no table file for %s; build the install again on the Sources page" % key)
         if (r[3], r[4]) != (t["count"], t["stride"]):
-            raise Bad("the install's %s is %d records of %d bytes, this release's catalogue %d of %d: build the "
+            raise Bad("the install's %s is %d records of %d bytes, this release's catalog %d of %d: build the "
                       "install again on the Sources page" % (key, r[3], r[4], t["count"], t["stride"]))
         if key not in bodies:
             with open(os.path.join(cache, "base", "exe", "tables", key + ".bin"), "rb") as f:
@@ -278,7 +278,7 @@ def selftest():
         ("no_rows", {}, "no [[set]] row"),
         ("extra_table", {"set": good["set"], "run": {"x": 1}}, "is not something an edits file has"),
         ("extra_key", {"set": [dict(good["set"][0], script="x")]}, "which a row does not have"),
-        ("unknown_table", {"set": [dict(good["set"][0], table="hats")]}, "is not a table of the catalogue"),
+        ("unknown_table", {"set": [dict(good["set"][0], table="hats")]}, "is not a table of the catalog"),
         ("in_image", {"set": [{"table": "key_defaults", "record": 0, "at": 0, "type": "u8", "value": 1}]},
          "is not a table a mod can change"),
         ("record_past", {"set": [dict(good["set"][0], record=t["count"])]}, "is not a record of weapons"),

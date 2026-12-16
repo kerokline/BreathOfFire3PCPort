@@ -995,13 +995,13 @@ std::string JukeboxText() {
         from = end + 1;
     }
     for (std::size_t i = 0; i < s.items.size(); ++i) {
-        out += "song " + std::to_string(i) + ": " + s.items[i] + (s.grey[i] ? "   [grey]" : "") +
+        out += "song " + std::to_string(i) + ": " + s.items[i] + (s.grey[i] ? "   [gray]" : "") +
                (static_cast<int>(i) == s.chosen ? "   [chosen]" : "") + "\n";
         if (s.grey[i]) out += "  why: " + ConfigToUtf8(s.view[i].why) + "\n";
     }
     out += "status: " + s.status + "\n";
     out += std::string("battle chord: ") + (s.chord.checked ? "on" : "off") +
-           (s.chord.enabled ? "" : ", grey (" + ConfigToUtf8(s.chord.why) + ")") + "\n";
+           (s.chord.enabled ? "" : ", gray (" + ConfigToUtf8(s.chord.why) + ")") + "\n";
     out += std::string("play and stop: ") + (s.first >= 0 && s.open ? "usable" : "grey") +
            "; sound device: " + (s.open ? "open (SDL's " + JukeOutDriver() + " driver)" : "not open") +
            "; playing: " + (s.playing ? "yes" : "no") + "\n";

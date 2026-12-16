@@ -97,8 +97,8 @@ PlayStation save with swapped buttons carries the swap into the PC.
   the *default* table's letters. They do not read the live table, so a
   `BOF3.CFG` that rebinds keys leaves the panel lying. (A latent defect of
   the 2001 port; worth a `known-defects.md` entry when this is built.)
-- **Right cell, coloured: the PlayStation button icon**, drawn as a glyph
-  through the text draw `0x516B30` in colour 2 or 3 - the one-byte codes
+- **Right cell, colored: the PlayStation button icon**, drawn as a glyph
+  through the text draw `0x516B30` in color 2 or 3 - the one-byte codes
   `b` `c` `d` `X` `f` `g` (`0x66A2E0..`) name the glyphs (code - `0x26`) that
   in the shipped Chinese table are the circle, cross, triangle, square, L1
   and R1 pictures. **The English overlay writes the US disc's letters over
@@ -145,7 +145,7 @@ difference).
 | 2 | Menu (`Field_MenuButton`) | triangle |
 | 3 | View | R1 |
 | 4 | Change | L1 |
-| 5 | none of the Config screen's lines; no instruction reads it alone (`LoadMenu_Apply` and the save writer move it with its neighbours) | select |
+| 5 | none of the Config screen's lines; no instruction reads it alone (`LoadMenu_Apply` and the save writer move it with its neighbors) | select |
 | 6 | Action | cross |
 | 7 | confirm (`Field_ConfirmButtons`) | circle, with L2 and R2 |
 | 8 | cancel (`Field_CancelButtons`) | cross |
@@ -307,7 +307,7 @@ Controller row needs.
   motors - **not a claim, a question for the owner**.
 - Steam Input / DualSense: XInput covers Xbox pads natively and everything
   Steam or DS4Windows presents as one. Native DualSense would need
-  `Windows.Gaming.Input` or SDL3 (zlib licence - compatible with
+  `Windows.Gaming.Input` or SDL3 (zlib license - compatible with
   [`LICENSING.md`](LICENSING.md), but a dependency the project has so far
   avoided); design the pad reader behind one small interface so either can
   replace XInput without touching the panel.
@@ -449,8 +449,8 @@ as `key` steps), the input recipes' `key f6` names
 (`src/hook/input_script.cpp`), the movie player (any key but Alt and F10
 skips, `src/game/fmv_play.cpp`), and the window procedures, which swallow
 F10 and Alt as `WM_SYSKEYDOWN` (`game_window_win32.cpp`) - so neither ever
-reaches `WinGame_Key` on Windows. The pause lines name F9: they are
-Capcom's text and its translations (DIV-0038), left as they are.
+reaches `WinGame_Key` on Windows. The pause lines name Esc and F9, whatever
+key the pause has (DIV-0038).
 
 ### 7.2 What it does now
 
@@ -459,6 +459,11 @@ Capcom's text and its translations (DIV-0038), left as they are.
   `quicksave`, `quickload`, `window`, `pause`, `picture`, `save_write` - each
   with one key and one pad input, either of them none. Defaults: the keys
   above, no pad input.
+- **Escape always pauses** (2026-12-16), beside the pause's own key and
+  whatever the table holds (`FnActionOfKey`). It is no game button's key: the
+  default table of section 1 gives it to cross, and both the launcher
+  (`DropFixedKeys`) and the game (`KeyboardWord`) pass over it. In the quick
+  menu it closes the menu. A held pause key does not repeat.
 - **Any key, any pad input.** A key is the number the Controls cells store
   (the set-1 scan code, the extended flag as bit 7). The game finds a key
   message's number with `FnKeyOfMessage`: F1..F12 by their virtual key, as
@@ -489,7 +494,7 @@ Capcom's text and its translations (DIV-0038), left as they are.
   play, paused and with the quick menu open; a movie has its own loop, so
   neither keys nor pad presses start an action during a movie (as before for
   keys). Under Capcom's WinMain (`BOF3X_ORIGINAL=Game_WinMain`) the pad
-  starts no action. Every action works from the pad; none is greyed.
+  starts no action. Every action works from the pad; none is grayed.
 - **F10 and Alt** are refused by the page's capture: Windows sends them as
   `WM_SYSKEYDOWN`, which never reaches the handler.
 - **The quick menu** closes with its own action's key or pad input.

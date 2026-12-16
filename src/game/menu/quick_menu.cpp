@@ -732,9 +732,9 @@ void CursorSelfTest() {
 
 namespace bof3 {
 
-bool QuickMenu_Key(bool its_key, bool repeat) {
+bool QuickMenu_Key(bool its_key, bool pause_key, bool repeat) {
     if (g_open) {
-        if (its_key && !repeat) Close("its key");
+        if ((its_key || pause_key) && !repeat) Close(its_key ? "its key" : "the pause's key");
         return true;   // every key is the menu's while it is open
     }
     if (!its_key) return false;

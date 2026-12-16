@@ -19,22 +19,22 @@ document is wrong and should be rewritten rather than worked around.
 
 ---
 
-## 1. The licence is the second question. The first is who owns the copyright.
+## 1. The license is the second question. The first is who owns the copyright.
 
-Any licence can be changed later — **for code you own**. The moment someone else
+Any license can be changed later — **for code you own**. The moment someone else
 contributes under [PolyForm Noncommercial](../LICENSE), their contribution is
 licensed *to this project* under PolyForm Noncommercial, and it cannot be
 relicensed to a distributor without going back and asking them. One unreachable
 contributor from three years hence blocks the handoff permanently, and no amount
 of later care fixes it.
 
-So the load-bearing instrument is a **contributor agreement**, not the licence.
+So the load-bearing instrument is a **contributor agreement**, not the license.
 Two shapes:
 
 | | What it does | For this goal |
 |---|---|---|
 | **DCO** (`Signed-off-by:`) | Contributor certifies they had the right to contribute | Necessary, **not sufficient** — grants no relicensing right |
-| **CLA** | Contributor grants this project a broad licence including the right to sublicense and relicense | This is the one that preserves the endgame |
+| **CLA** | Contributor grants this project a broad license including the right to sublicense and relicense | This is the one that preserves the endgame |
 
 **Decision: a CLA, or at minimum an explicit relicensing grant in
 `CONTRIBUTING.md`, before the first outside contribution is merged.** Cheap now,
@@ -48,12 +48,12 @@ request. That establishes provenance, which is needed regardless — but it is
 explicitly the half that does *not* unlock relicensing. The CLA half is still
 open; see §7.
 
-## 2. The licence: PolyForm Noncommercial, and why
+## 2. The license: PolyForm Noncommercial, and why
 
 It already does what the goal asks. Open and viewable, forkable for
 non-commercial use, and this project remains the only party able to grant
 commercial terms. With a contributor agreement behind it, a distributor can be
-handed *whatever* licence the deal requires — including a proprietary one —
+handed *whatever* license the deal requires — including a proprietary one —
 without renegotiating with anyone.
 
 **Direction of travel is the whole argument.** Restrictive → permissive is a
@@ -64,9 +64,9 @@ immediately and irreversibly.
 
 ### The alternatives, and why not
 
-- **Apache-2.0** — the licence a corporate legal team is most comfortable with,
+- **Apache-2.0** — the license a corporate legal team is most comfortable with,
   and it carries an explicit patent grant. It is the right answer *at handoff*,
-  if the deal wants an open licence. It is the wrong answer *now*, because it
+  if the deal wants an open license. It is the wrong answer *now*, because it
   gives away the exclusivity that makes this project worth a conversation.
 - **MIT** — same objection, minus the patent grant.
 - **GPL / AGPL** — does not forbid commercial distribution, but it is friction
@@ -141,12 +141,12 @@ source.
 
 ## 5. What licensing cannot fix
 
-A licence governs *this project's own contribution*. It cannot grant rights we do
+A license governs *this project's own contribution*. It cannot grant rights we do
 not hold.
 
 This project is a derivative of Capcom's binary in a way a clean-room
 reimplementation would not be — we read the disassembly directly, and that is the
-entire method ([`SHARED_SOURCE.md`](SHARED_SOURCE.md)). No licence choice changes
+entire method ([`SHARED_SOURCE.md`](SHARED_SOURCE.md)). No license choice changes
 that fact, and no contributor agreement makes it go away.
 
 **Capcom's cooperation is not a formality at the end. It is the thing the whole
@@ -168,13 +168,13 @@ valued:
   measurement that produced it
 - evidence tiering in [`symbols.toml`](../symbols.toml) — `evidence` vs
   `hypothesis`, never silently promoted
-- [`DIVERGENCE.md`](DIVERGENCE.md) — every intentional behavioural change,
+- [`DIVERGENCE.md`](DIVERGENCE.md) — every intentional behavioral change,
   attributed and dated
 - [`SHARED_SOURCE.md`](SHARED_SOURCE.md) §3 — what the *porting house* changed,
   kept separate from what we changed
 - `CLAUDE.md` rule 5 and [`THIRD_PARTY.md`](THIRD_PARTY.md) — no copyleft
   and no unlicensed third-party code; what is carried is permissive, listed
-  with its notice, so there is no licence contamination to untangle
+  with its notice, so there is no license contamination to untangle
 
 Together that is a **complete, auditable account of where every line came from**.
 Most projects in this space cannot produce one. It is exactly what makes a rights
@@ -205,6 +205,6 @@ pays beyond engineering.
   reproduced unmodified on purpose — its value is being the *same* document
   everyone else uses. The mismatch is noted rather than papered over, and is one
   of the things a legal review should confirm.
-- **Whether the handoff licence is proprietary or Apache-2.0** is a decision for
+- **Whether the handoff license is proprietary or Apache-2.0** is a decision for
   the deal, not for now. The point of §2 is that it stays a choice.
 - **No legal review has happened.** §5 says one should, before commitment.

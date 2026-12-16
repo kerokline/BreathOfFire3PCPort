@@ -1343,7 +1343,8 @@ void InputScript_RecordKey(unsigned vk, long lparam) {
     if (!g_rec) return;
     if (lparam & (1L << 30)) return;   // the keyboard's auto-repeat: the key was already down
     if (vk == static_cast<unsigned>(kc::kVkF12)) return;   // the shot, read from the key bytes (Record)
-    if ((vk < static_cast<unsigned>(kc::kVkF1) || vk > static_cast<unsigned>(kc::kVkF11)) && !Game_Paused)
+    if ((vk < static_cast<unsigned>(kc::kVkF1) || vk > static_cast<unsigned>(kc::kVkF11)) &&
+        vk != static_cast<unsigned>(kc::kVkEscape) && !Game_Paused)
         return;   // a mapped pad key is in the pad word
     RecordKey(vk);
 }

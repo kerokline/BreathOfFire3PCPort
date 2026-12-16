@@ -11,15 +11,15 @@ per-block constant delta. Eight text-engine functions are named in
 sibling repo's open `0x0C` question from the PC side.
 
 **Goal, as stated:** a **living game**, not an archival one. A *renovation* of
-the 2001 Chinese PC port — fix its bugs, modernise its platform, and be able to
+the 2001 Chinese PC port — fix its bugs, modernize its platform, and be able to
 **change and extend game logic**. The sibling project
 [`BreathOfFire3Recomp`](../../BreathOfFire3Recomp) is the archival counterpart
-and stays that way; §6 explains why that distinction, rather than any judgement
+and stays that way; §6 explains why that distinction, rather than any judgment
 about which version plays better, is what selects the PC port as this project's
 base — and why it makes the two projects unusually good collaborators.
 
 That goal is also what decides the architecture, and it rules out the obvious
-answer: a technique that preserves behaviour by construction cannot host a
+answer: a technique that preserves behavior by construction cannot host a
 project whose deliverable is deliberate divergence.
 
 ---
@@ -225,9 +225,9 @@ The flow is not one-way, and the PC port is the better source for some things:
   / `weight`, the equipment-id block ordering (§3 of the cross-reference doc).
 - **A PC-side answer to `0x801490CA`** — the open `0x0C` question.
 - **`bof3ext_resources` as an English menu corpus** — 360 files of item, weapon,
-  armour, accessory and skill names, menu tabs and categories, written without a
+  armor, accessory and skill names, menu tabs and categories, written without a
   JP byte budget. Exactly the categories the PSX translation scope deferred.
-  *(Licence unclear — see §7.)*
+  *(License unclear — see §7.)*
 
 ---
 
@@ -262,7 +262,7 @@ and it has practical consequences in three places:
 |---|---|
 | **The address corpus** (`bof3ext/src/bof3/*.ixx`) | ~11 modules of pure declarations — `Func<0x497740, …>`, struct layouts, global accessors. The genuinely valuable thing in the repo for us. |
 | **The control-code table** (`docs/translation.md`) | An independent derivation of the message vocabulary; already produced two corrections to the sibling repo's `TEXT_ENGINE.md`. |
-| **The caller-finding technique** | `DrawStringHook` takes `std::stacktrace::current()` on untranslated text to find which function is responsible. A *technique*, not code — and it generalises into an excellent decompilation work-queue generator. |
+| **The caller-finding technique** | `DrawStringHook` takes `std::stacktrace::current()` on untranslated text to find which function is responsible. A *technique*, not code — and it generalizes into an excellent decompilation work-queue generator. |
 
 Note what these have in common: they are **facts about Capcom's binary**, which
 that team discovered and we can rediscover. `GetText` is at `0x497740` because
@@ -308,7 +308,7 @@ Peer projects with a shared upstream and non-overlapping endpoints, which is a
 good position for exchange rather than an awkward one. We have a ~677-name
 corpus on the PSX side (§3) and a matcher that may name large parts of the PC
 binary (§3); they have years of accumulated knowledge of that binary's
-behaviour. Neither needs to adopt the other's architecture to trade findings,
+behavior. Neither needs to adopt the other's architecture to trade findings,
 and neither is obliged to. That is worth saying out loud when making contact:
 this is not a fork of their work and does not compete with it.
 
@@ -356,7 +356,7 @@ every function the recorded routes reach, every spell overlay, every chapter
 bank and every area overlay, the last three through fuzz harnesses that run
 Capcom's byte-copy beside ours in the process ([`magic_harness.md`](magic_harness.md)
 and its two siblings); the boss overlays are the next round. The phase-3
-exit test below is long passed; what remains of Capcom's code is catalogued
+exit test below is long passed; what remains of Capcom's code is cataloged
 in [`remaining-catalog.md`](remaining-catalog.md) (its counts of 2026-09-25)
 and the round docs' "left original" lists. **As of 2026-10-12:** 10,088 ours
 (the exe host's count), the game's own code all ours since PR #43; state 2
@@ -422,7 +422,7 @@ discipline `NAME_MAP.md` already imposes.
 
 ### Phase 2 — Instrumentation and coverage (weeks)
 Runtime call tracing from the injected DLL: which functions execute, how often,
-in which game state. Generalise the `DrawStringHook` stacktrace trick into a
+in which game state. Generalize the `DrawStringHook` stacktrace trick into a
 general "who called this" harvester. Feed it with play sessions the way
 `area_poller.py watch` already does on the PSX side, including the Chao2
 coverage estimator from `pc_coverage.py` — you will want the same honest answer
@@ -436,7 +436,7 @@ file I/O, DirectDraw replay) because it is the least game-specific and buys
 portability fastest; then the PSX-packet graphics layer; then menus; then
 battle; then field/script. Each replaced function gets an equivalence test.
 **Exit test per subsystem:** the original code path deleted, the subsystem
-refactorable, and every behavioural difference introduced along the way present
+refactorable, and every behavioral difference introduced along the way present
 in the divergence ledger (§6) — nothing drifted by accident.
 
 ### Phase 4 — Portability cutover (optional accelerator)
@@ -465,7 +465,7 @@ preservation rules:
 - *"Evidence over assertion. Accuracy claims are cross-referenced against an
   external comparative"* — psx-spx, the in-tree Beetle oracle, DuckStation,
   hardware test ROMs.
-- A faithful core proven first; enhancement legitimate only afterwards.
+- A faithful core proven first; enhancement legitimate only afterward.
 
 Every one of those encodes the same commitment: **the output should be
 equivalent to the original, and any divergence is a defect.** Modding hooks and
@@ -476,7 +476,7 @@ other title built on it.
 
 **A living game inverts the invariant.** Divergence is the product. You want to
 rebalance, fix *design* bugs and not just port bugs, restructure systems, add
-content. The original's behaviour is a starting point, not an oracle. A codebase
+content. The original's behavior is a starting point, not an oracle. A codebase
 whose correctness criterion is "matches the original" cannot host that work
 without one of the two goals corrupting the other.
 
@@ -495,17 +495,17 @@ unusually good collaborators:
 
 An archival build is the ideal **regression oracle for a living fork.** You have
 a provably faithful BoF3 sitting in the next directory. That means every
-behavioural difference in this project can be detected and attributed — you
+behavioral difference in this project can be detected and attributed — you
 always know exactly how far you have drifted from the original, and whether each
 step of drift was on purpose.
 
 Most renovation projects lose this. They diverge gradually, nobody records
 which changes were intentional, and five years in nobody can say whether a given
-oddity is a fix, a regression, or original behaviour. With the archival build as
+oddity is a fix, a regression, or original behavior. With the archival build as
 a control, that failure mode is avoidable — but only if you build for it
 deliberately:
 
-- **A divergence ledger.** Every intentional behavioural change gets an entry:
+- **A divergence ledger.** Every intentional behavioral change gets an entry:
   what the original did, what this does, and why. Not a changelog for players —
   an engineering record that keeps "we changed this" and "we broke this"
   distinguishable forever.
@@ -518,7 +518,7 @@ deliberately:
   adopt on day one and a great deal to retrofit later.
 
 This also explains why §2's option B is the wrong shape for this project and not
-merely inconvenient: static recompilation *preserves behaviour by construction*.
+merely inconvenient: static recompilation *preserves behavior by construction*.
 It is an archival technique. Reaching for it as a foundation would be building a
 second archival project by accident.
 
@@ -542,16 +542,16 @@ head of §5.*
   MIT.** TheRealBiggs licenses his other repositories under MIT
   (`Copyright (c) 2025 Biggs McWedge`), so the omission here reads as an
   oversight rather than a deliberate reservation of rights. That matters, but it
-  does not change what to do today: **absent a licence file the legal default is
+  does not change what to do today: **absent a license file the legal default is
   all-rights-reserved**, and a pattern of licensing other work permissively is
   evidence of intent, not a grant. Read the repo freely; vendor nothing until
   the file exists.
 
   The good news is that this makes the conversation easy — the ask is "would you
-  add the licence you meant to?", not a negotiation over terms. And MIT is
+  add the license you meant to?", not a negotiation over terms. And MIT is
   permissive enough for everything in this plan: use, modify, distribute,
   sublicense, with attribution. It is compatible with this repo's PolyForm
-  Noncommercial licence in the direction that matters (MIT code can live inside
+  Noncommercial license in the direction that matters (MIT code can live inside
   a more restrictively licensed project as long as its notice is retained), so
   vendored material would carry its MIT notice in a `THIRD_PARTY.md`.
 
@@ -562,7 +562,7 @@ head of §5.*
   gates only what we would actually copy, and the current answer is "nothing".
 
   What remains is narrower and mostly a matter of conduct: credit their prior
-  work where it corroborates ours, ask about the missing licence file before
+  work where it corroborates ours, ask about the missing license file before
   vendoring anything, and be clear when making contact that this is **not a
   fork of `bof3ext` and does not compete with it** — different endpoint,
   different architecture, shared upstream. Their roadmap (finish widescreen,
@@ -579,7 +579,7 @@ head of §5.*
   and the PSX disc disagree, the disc decides* — still governs the first
   question, and it has already been exercised twice, both times with the port
   moving the needle. But it no longer settles the second. A living project
-  answers "what was the original behaviour?" from the disc and "what should this
+  answers "what was the original behavior?" from the disc and "what should this
   game do?" for itself, and it must never let the second answer quietly
   overwrite the record of the first. That is what the divergence ledger (§6) is
   for.
@@ -587,7 +587,7 @@ head of §5.*
   retrofit. See §6.
 - **No stubs.** Inherited from `psxrecomp/CLAUDE.md`. A decompiled function is
   fully implemented or it aborts loudly. `return 0;` in a replaced function is a
-  silent behavioural fork that will cost weeks to find.
+  silent behavioral fork that will cost weeks to find.
 
 ---
 
