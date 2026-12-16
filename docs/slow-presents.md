@@ -127,10 +127,38 @@ frame with `create`, `convert` and `put` inside it, `acquire` the swap chain's
 texture (and SDL's freeing), `submit` the commands sent. The SDL GPU half
 writes it; Direct3D 11 does not.
 
-## 5. A lead, not followed
+## 5. A lead: a wait at every present, cause not found
 
 In the first two runs of the day the acquire waited 6 to 16 ms at **every**
-present for minutes at a time (frames 4,000 to 5,900 of one), with no texture
+present for up to a minute at a time (frames 788 to 1425, 2192 to 3810 and 3955
+to the end of one; seven stretches of 4 to 51 s in the other), with no texture
 made or freed, beginning and ending at different frames in each run. The owner
-was at the machine, and the window was not in front. The five runs after
-them had none. A covered window is a guess; it was not tried on purpose.
+was at the machine, and the window was not in front. The five runs after them
+had none.
+
+**The wait is the graphics', not the engine's.** In the longer run, over 5,518
+passes with the wait and 16,312 without: logic 0.08 and 0.09 ms a pass, 29.8 and
+30.0 passes a second, the two pictures of a pass about 16.4 ms each against about
+0.5. But the present is on the engine's thread, so the two waits take nearly the
+whole 33.3 ms: 30 passes of more than 50 ms against 1.
+
+**A covered window did not bring it back** (`balioAndSunder_2`, 25 s a phase,
+one run an API, present mode mailbox, one 60 Hz screen). A script put a window of
+its own over the game's:
+
+| In-between, median / longest ms | Direct3D 12 (game never active) | Vulkan (game always active) |
+|---|---|---|
+| Visible | 0.82 / 4.0 | 0.66 / 3.5 |
+| Covered | 0.80 / 2.0 | 0.59 / 1.2 |
+| Half covered | 0.94 / 2.3 | 0.62 / 2.2 |
+| Visible again | 0.56 / 1.5 | 0.28 / 0.7 |
+| Covered again | 0.54 / 1.4 | 0.30 / 0.6 |
+
+All ten phases ran 29.97 passes a second. So neither being inactive nor being
+covered is enough on Direct3D 12. The owner then put the game behind
+live windows (Direct3D 12, 3,348 frames, inactive and wholly covered by Chrome in
+every sample, two a second): no wait, the in-between 0.76 ms in the median and
+4.8 at the longest, 29.97 passes a second.
+
+Not tried: an inactive window on Vulkan, a
+minimized one, one being moved, another program drawing hard at the same time.
