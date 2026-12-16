@@ -1,6 +1,6 @@
 # Releases: how one is cut
 
-**Status:** IN PROGRESS (2026-10-15; checked 2026-12-04: ten tags pushed, `v0.1.0-alpha.1` to `v0.1.1-beta.2`; the last published pre-releases are `v0.1.0-beta.2`, 2026-11-24, and `v0.1.1-beta.2`, 2026-11-28, each with the two Windows zips, the Linux tarball and three symbols zips; the notes `v0.1.2-beta.2.md` are merged (PR #304) and not tagged; 2026-12-09: `v0.1.2-beta.2` is folded into `v0.3.0-beta.3`, whose notes `v0.3.0-beta.3.md` carry its changes, and `v0.1.2-beta.2.md` stays as the record; 2026-12-10: `v0.3.1-beta.3`, a fix release for beta.3's 64-bit start with a wide picture, PR #354; 2026-12-13: `v0.4.0-beta.4`, the fourth beta, notes in PR #364)
+**Status:** IN PROGRESS (2026-10-15; checked 2026-12-04: ten tags pushed, `v0.1.0-alpha.1` to `v0.1.1-beta.2`; the last published pre-releases are `v0.1.0-beta.2`, 2026-11-24, and `v0.1.1-beta.2`, 2026-11-28, each with the two Windows zips, the Linux tarball and three symbols zips; the notes `v0.1.2-beta.2.md` are merged (PR #304) and not tagged; 2026-12-09: `v0.1.2-beta.2` is folded into `v0.3.0-beta.3`, whose notes `v0.3.0-beta.3.md` carry its changes, and `v0.1.2-beta.2.md` stays as the record; 2026-12-10: `v0.3.1-beta.3`, a fix release for beta.3's 64-bit start with a wide picture, PR #354; 2026-12-13: `v0.4.0-beta.4`, the fourth beta, notes in PR #364; 2026-12-15: `v0.5.0-beta.5`, the fifth beta, notes in PR #384)
 
 A release is a zip a player unzips and runs: `bof3x-launcher.exe`,
 `bof3x.dll`, `bof3x.exe`, the Jukebox's `music-names.tsv`, the save
@@ -28,7 +28,7 @@ game-data kind or any file whose hash `fixtures.toml` catalogues.
    the README's status line first; a release note never claims more than
    they do. Commit it on `main` (signed off, rule 7).
 
-   **The downloads' names since `v0.4.1`** (the owner's call 2 of
+   **The downloads' names since `v0.5.0-beta.5`** (the owner's call 2 of
    2026-12-13): the "In the downloads" section names
    `bof3x-<tag>-win-x64.zip` first, as the default, and
    `-win-x86.zip` as the 32-bit build, for compatibility and for
@@ -354,7 +354,7 @@ next beta carries the Android app and does not wait for the macOS build
 ([`../HANDOFF.md`](../HANDOFF.md) item 5). That beta is `v0.3.0-beta.3`
 (the owner, 2026-12-09), which holds the untagged `v0.1.2-beta.2`'s fixes;
 the macOS build goes in a later beta or in 1.0. **From beta.3 on, the minor
-number follows the beta number** (`v0.3.0-beta.3`, then `v0.4.0-beta.4`;
+number follows the beta number** (`v0.3.0-beta.3`, then `v0.4.0-beta.4`, then `v0.5.0-beta.5`;
 the owner, 2026-12-09), so that each beta raises the version RecompLauncher
 compares, not only the pre-release part. `project(VERSION)` in
 `CMakeLists.txt` is set to the coming release's number in the notes' PR.

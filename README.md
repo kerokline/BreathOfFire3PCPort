@@ -86,7 +86,7 @@ Each release has four downloads:
 
 - `bof3x-<version>-win-x64.zip`: the 64-bit Windows build. Use this one on Windows.
 - `bof3x-<version>-win-x86.zip`: the 32-bit Windows build of the same files,
-  for compatibility and for developers. Releases before `v0.4.1` call it
+  for compatibility and for developers. Releases before `v0.5.0-beta.5` call it
   `bof3x-<version>-win.zip`, and call it the default.
 - `bof3x-<version>-linux-x86_64.tar.gz`: the Linux build (see "Linux" below).
 - `bof3x-<version>-linux-aarch64.tar.gz`: the Linux build for 64-bit ARM

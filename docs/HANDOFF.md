@@ -36,7 +36,7 @@ proposal (PR #365, IDEAS I80), the macOS round staged (PR #366) and the RecompLa
 `402ee11e`; release run 48455381930 proved R3, item 1), `v0.3.1-beta.3` (PR #354, a fix release), both 2026-12-10,
 and **`v0.4.0-beta.4`** (2026-12-13, tagged at `f9cb20c3`, the PR #364 merge; release run 49075898884 passed every
 job). `v0.1.2-beta.2` was never tagged; its fixes went out in beta.3. **What is scheduled** (the owner's call 14 of
-the RecompLauncher round, 2026-12-13): that round goes out in a **0.4.1** release, not cut; **the native macOS build
+the RecompLauncher round, 2026-12-13): that round was for a 0.4.1 release; it goes out in **`v0.5.0-beta.5`** instead (the owner, 2026-12-15; notes and version in PR #384, the tag after its merge); **the native macOS build
 waits for 1.0** (item 5). Achievements' stage D is merged and released (item 7). **The order of 2026-12-04 is
 spent:** stage D, the x87 rewrite and the ARM64 Linux round are done (items 1, 3, 4), and beta.3 shipped Android
 without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a randomizer) and #292 (Android); #313
@@ -74,7 +74,7 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
   by the pump's timing whatever the build, so the dump proves nothing about the music's samples.
 
 0. **The RecompLauncher round: waves L0 to L2 are in `main` (PR #368, merged 2026-12-14; the branch
-   `recomplauncher/round`); not released. It is for a 0.4.1 release that is not cut.** The outline and
+   `recomplauncher/round`); not released. It goes out in `v0.5.0-beta.5` (notes in PR #384), which took the place of the planned 0.4.1.** The outline and
    each lane's record are [`recomplauncher-round.md`](recomplauncher-round.md) ("L0-n as run" to "L2-m and L2-a as
    run"); the file is [`recomplauncher.md`](recomplauncher.md); the door is
    [`android-save-door.md`](android-save-door.md); the ledger entries are DIV-0259 to DIV-0263. **A gate ran on the merged tip** (the round doc, "The gate on the
@@ -92,7 +92,7 @@ without macOS, as the owner decided on 2026-12-07. The open issues are #109 (a r
    emulators at API 35, 29 and 26 with a test caller of ours, **not yet met by the real RecompLauncher**. The home's
    move to `{data}` (L2-h) is dropped from this round to the macOS round (L0-w, W.3 item 7).
    **Next:** wave L3 (the round doc, section 3): the proofs on the
-   owner's machines (L3-p), the 0.4.1 release and its notes (L3-r: the notes say the rename to players,
+   owner's machines (L3-p), the `v0.5.0-beta.5` release and its notes (L3-r: the notes say the rename to players,
    [`releases/README.md`](releases/README.md) step 1), the docs (L3-d), the owner's page (L3-o). The owner's rows
    are in [`owner-review.md`](owner-review.md), "2026-12-14".
    **The owner's open calls** (each points at its section):

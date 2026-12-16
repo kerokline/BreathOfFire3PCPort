@@ -74,7 +74,7 @@ owner's open calls on the round are in [`HANDOFF.md`](HANDOFF.md) item 0.
   build"): after the first `main` build with the new names, `latest` must not hold `bof3x-latest-win.zip` or
   `bof3x-latest-win-symbols.zip`. If that run's "Latest pre-release" step warns, run the two `gh release
   delete-asset` lines there by hand. The step was not run on GitHub.
-- **The v0.4.1 notes' rename paragraph** (Read; [`releases/README.md`](releases/README.md) "Cutting one", step 1):
+- **The `v0.5.0-beta.5` notes' rename paragraph** (Read; [`releases/v0.5.0-beta.5.md`](releases/v0.5.0-beta.5.md); [`releases/README.md`](releases/README.md) "Cutting one", step 1):
   the first release with the new names tells players that the 64-bit zip (`-win-x64.zip`) is now the default and
   that the 32-bit zip is now `-win-x86.zip`. Read it in the notes before the tag.
 - **Proof 5 of the Android round** (Play; [`android-round.md`](android-round.md) 15.2): on the Switch, from an
